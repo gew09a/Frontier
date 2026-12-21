@@ -4,13 +4,13 @@ Milestones run strictly in order. A milestone is done only when its command has 
 
 ## M1 — Responsive sandbox & authoritative netcode
 **Verify:** `npm run verify:m1`
-- [ ] 20 Hz authoritative WebSocket server; mean tick interval 50 ms ± 2 ms
-- [ ] 32 m × 32 m stylized field renders; 4 enemy archetypes roam
-- [ ] WASD + mouse-orbit; predicted movement responds on the next frame
-- [ ] Reconciliation error stays < 5 cm in steady running at 120 ms simulated RTT
-- [ ] Remote entities interpolate smoothly (no backward snaps)
-- [ ] Speed-hack / malformed / flooded input rejected by the validation layer
-- [ ] `window.__GAME_DEBUG__` exposes player, target, cooldowns, node, siege, FPS/draw calls, tick/ping
+- [x] 20 Hz authoritative WebSocket server; mean tick interval 50 ms ± 2 ms
+- [x] 32 m × 32 m stylized field renders; 4 enemy archetypes roam
+- [x] WASD + mouse-orbit; predicted movement responds on the next frame
+- [x] Reconciliation error stays < 5 cm in steady running at 120 ms simulated RTT
+- [x] Remote entities interpolate smoothly (no backward snaps)
+- [x] Speed-hack / malformed / flooded input rejected by the validation layer
+- [x] `window.__GAME_DEBUG__` exposes player, target, cooldowns, node, siege, FPS/draw calls, tick/ping
 
 ## M2 — Combat feel & starter classes (hard quality gate)
 **Verify:** `npm run verify:m2`

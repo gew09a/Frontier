@@ -1,0 +1,85 @@
+import type { EnemyEntity, Entity } from '../entities.ts';
+import type { Zone } from '../zone.ts';
+import { isClear, steerToward } from './steering.ts';
+import { stopMoving, type AiState } from './types.ts';
+
+/** Calm movement is a stroll; chasing (M2) uses pace 1. The contrast is what sells aggro. */
+const ROAM_PACE = 0.45;
+const PAUSE_MIN_MS = 1500;
+const PAUSE_MAX_MS = 5000;
+const ARRIVE_DIST = 0.12;
+/** Start easing off this far from the goal. */
+const SLOW_DIST = 0.7;
+const STUCK_MS = 900;
+/** Curious mobs glance at players this close. Pure body language, not aggro. */
+const NOTICE_RADIUS = 11;
+
+const nearby: Entity[] = [];
+
+function pickLook(zone: Zone, e: EnemyEntity): void {
+  const { ai, move } = e;
+  ai.nextLookAt = zone.now + 900 + zone.rng() * 1900;
+  if (zone.players.size > 0 && zone.rng() < 0.35) {
+    for (const o of zone.grid.query(move.x, move.z, NOTICE_RADIUS, nearby)) {
+      if (o.kind !== 'player' || o.state === 'dead') continue;
+      ai.lookYaw = Math.atan2(o.move.x - move.x, o.move.z - move.z);
+      return;
+    }
+  }
+  ai.lookYaw = move.yaw + (zone.rng() * 2 - 1) * 1.3;
+}
+
+export const idleState: AiState = {
+  enter(zone, e) {
+    stopMoving(e.ai);
+    e.ai.until = zone.now + PAUSE_MIN_MS + zone.rng() * (PAUSE_MAX_MS - PAUSE_MIN_MS);
+    // Settle first, then look: turning on the same frame it stops reads as robotic.
+    e.ai.lookYaw = e.move.yaw;
+    e.ai.nextLookAt = zone.now + 400 + zone.rng() * 900;
+  },
+  tick(zone, e) {
+    if (zone.now >= e.ai.nextLookAt) pickLook(zone, e);
+    return e.roam > 0 && zone.now >= e.ai.until ? 'roam' : null;
+  },
+};
+
+function pickGoal(zone: Zone, e: EnemyEntity): boolean {
+  // Prefer a walk worth taking, but accept short ones for enemies with a tiny patch.
+  const minTravel = Math.min(1.2, e.roam * 0.6);
+  for (let i = 0; i < 8; i++) {
+    const a = zone.rng() * Math.PI * 2;
+    const d = Math.sqrt(zone.rng()) * e.roam;
+    const x = e.home.x + Math.sin(a) * d, z = e.home.z + Math.cos(a) * d;
+    if (Math.hypot(x - e.move.x, z - e.move.z) < minTravel) continue;
+    if (!isClear(zone.collision, x, z, e.radius + 0.15, zone.keepOut)) continue;
+    e.ai.goalX = x;
+    e.ai.goalZ = z;
+    return true;
+  }
+  return false;
+}
+
+export const roamState: AiState = {
+  enter(zone, e) {
+    const { ai, move } = e;
+    if (!pickGoal(zone, e)) { ai.goalX = move.x; ai.goalZ = move.z; }
+    ai.bestDist = Infinity;
+    ai.bestAt = zone.now;
+  },
+  tick(zone, e) {
+    const { ai, move } = e;
+    const dist = Math.hypot(ai.goalX - move.x, ai.goalZ - move.z);
+    if (dist < ARRIVE_DIST) return 'idle';
+    if (dist < ai.bestDist - 0.05) { ai.bestDist = dist; ai.bestAt = zone.now; }
+    // Give up instead of rubbing against a rock or a friend.
+    else if (zone.now - ai.bestAt > STUCK_MS) return 'idle';
+
+    const dir = steerToward(zone.collision, move.x, move.z, ai.goalX, ai.goalZ, e.radius, ai.side, zone.keepOut);
+    ai.side = dir.side;
+    ai.wishX = dir.x;
+    ai.wishZ = dir.z;
+    ai.wishPace = ROAM_PACE * Math.min(1, 0.25 + 0.75 * (dist / SLOW_DIST));
+    if (dir.x !== 0 || dir.z !== 0) ai.lookYaw = Math.atan2(dir.x, dir.z);
+    return null;
+  },
+};

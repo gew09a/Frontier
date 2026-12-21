@@ -1,0 +1,246 @@
+import { performance } from 'node:perf_hooks';
+import { WebSocket } from 'ws';
+import {
+  INPUT_DT, PLAYER_SPEED, collisionForZone, copyMoveState, createMoveState, stepMovement, ZONES,
+  type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type GameEvent, type MoveCommand, type MoveState,
+  type SelfMove, type SelfState, type ServerMsg, type SnapMsg, type WireCommand, type ZoneDef,
+} from '@frontier/shared';
+
+/**
+ * Headless player. Speaks the real protocol over a real socket and predicts with the shared
+ * movement code, so integration and load tests see exactly what a browser client would.
+ */
+export interface BotOptions {
+  /** ws://host:port/ws */
+  url: string;
+  name?: string;
+  classId?: ClassId;
+  /** false: no automatic 60 Hz command stream; the test sends `input` itself. Default true. */
+  drive?: boolean;
+  /** Zone layout when the server runs a custom one. Defaults to the shared table. */
+  zoneDef?: ZoneDef;
+  /** Milliseconds between input messages (commands are batched in between). Default 33. */
+  sendEveryMs?: number;
+}
+
+export interface BotInput { mx: number; mz: number; yaw: number; jump: boolean }
+
+export interface ReconcileStats { count: number; mean: number; p95: number; max: number }
+
+export interface Bot {
+  readonly id: number;
+  readonly entities: ReadonlyMap<number, EntityFull>;
+  readonly me: EntityFull;
+  readonly self: SelfState;
+  /** Predicted movement: what a player would see for their own character. */
+  readonly predicted: MoveState;
+  /** Latest authoritative movement. */
+  readonly server: SelfMove | null;
+  readonly lastSnap: SnapMsg | null;
+  /** Everything received except snapshots and pongs. */
+  readonly messages: readonly ServerMsg[];
+  readonly events: readonly GameEvent[];
+  readonly lastSeq: number;
+  readonly rtt: number;
+  readonly closed: { code: number; reason: string } | null;
+  /** Held input, applied to every generated command until changed. `jump` fires once. */
+  readonly input: BotInput;
+  onSnap: ((snap: SnapMsg) => void) | null;
+  send(msg: ClientMsg): void;
+  sendRaw(data: string | Buffer): void;
+  /** Run one command through prediction and queue it for sending. */
+  step(cmd: Omit<WireCommandParts, 'seq'>): number;
+  moveToward(x: number, z: number): number;
+  stop(): void;
+  /** Distance between prediction and truth found at each reconciliation since the last reset. */
+  reconcileStats(): ReconcileStats;
+  resetStats(): void;
+  waitFor(what: string, predicate: () => boolean, timeoutMs?: number): Promise<void>;
+  close(): Promise<void>;
+}
+
+interface WireCommandParts { seq: number; mx: number; mz: number; yaw: number; jump: boolean }
+
+const round4 = (v: number): number => Math.round(v * 1e4) / 1e4;
+const POLL_MS = 8;
+/** Longest gap simulated in one go; a stalled test process should not dump seconds of input. */
+const MAX_STEPS_PER_POLL = 12;
+
+export function createBot(opts: BotOptions): Promise<Bot> {
+  const ws = new WebSocket(opts.url, { perMessageDeflate: false });
+  const entities = new Map<number, EntityFull>();
+  const messages: ServerMsg[] = [];
+  const events: GameEvent[] = [];
+  const pending: MoveCommand[] = [];
+  const outgoing: WireCommand[] = [];
+  const errors: number[] = [];
+  const input: BotInput = { mx: 0, mz: 0, yaw: Math.PI, jump: false };
+  const waiters = new Set<() => void>();
+  const sendEvery = opts.sendEveryMs ?? 33;
+
+  let id = 0, seq = 0, rtt = 0;
+  let me: EntityFull | null = null, self: SelfState | null = null;
+  let world: CollisionWorld | null = null, state: MoveState | null = null;
+  let truth: SelfMove | null = null, lastSnap: SnapMsg | null = null;
+  let speed = PLAYER_SPEED;
+  let closed: Bot['closed'] = null;
+  let clock = 0, owed = 0, lastFlush = 0, lastPing = 0;
+  let timer: NodeJS.Timeout | undefined;
+
+  const sendRaw = (data: string | Buffer): void => { if (ws.readyState === WebSocket.OPEN) ws.send(data); };
+  const send = (msg: ClientMsg): void => sendRaw(JSON.stringify(msg));
+  const wake = (): void => { for (const w of [...waiters]) w(); };
+
+  const step: Bot['step'] = (c) => {
+    if (!state || !world) throw new Error('bot has not joined yet');
+    // Rounded before use, so both sides simulate the very same numbers.
+    const cmd: MoveCommand = { seq: ++seq, mx: round4(c.mx), mz: round4(c.mz), yaw: round4(c.yaw), jump: c.jump };
+    stepMovement(state, cmd, speed, world);
+    pending.push(cmd);
+    outgoing.push([cmd.seq, cmd.mx, cmd.mz, cmd.yaw, cmd.jump ? 1 : 0]);
+    return cmd.seq;
+  };
+
+  const flush = (): void => {
+    while (outgoing.length > 0) send({ t: 'input', c: outgoing.splice(0, 30) });
+  };
+
+  const poll = (): void => {
+    const now = performance.now();
+    if (now - lastPing > 500) { lastPing = now; send({ t: 'ping', c: now }); }
+    if (opts.drive !== false && state) {
+      owed = Math.min(owed + (now - clock) / 1000, MAX_STEPS_PER_POLL * INPUT_DT);
+      while (owed >= INPUT_DT) {
+        owed -= INPUT_DT;
+        step(input);
+        input.jump = false;
+      }
+    }
+    clock = now;
+    if (now - lastFlush >= sendEvery) { lastFlush = now; flush(); }
+  };
+
+  const load = (zone: ZoneDef, x: number, z: number, yaw: number): void => {
+    world = collisionForZone(zone);
+    state = createMoveState(x, z, yaw, world);
+    pending.length = 0;
+    outgoing.length = 0;
+  };
+  const zoneDef = (zone: string): ZoneDef => {
+    const def = opts.zoneDef ?? ZONES[zone as keyof typeof ZONES];
+    if (!def) throw new Error(`bot has no layout for zone ${zone}`);
+    return def;
+  };
+
+  const reconcile = (m: SelfMove): void => {
+    truth = m;
+    speed = m.spd;
+    if (!state || !world) return;
+    let drop = 0;
+    while (drop < pending.length && pending[drop]!.seq <= m.ack) drop++;
+    pending.splice(0, drop);
+    const x = state.x, y = state.y, z = state.z;
+    copyMoveState({ x: m.x, y: m.y, z: m.z, vx: m.vx, vy: m.vy, vz: m.vz, yaw: state.yaw, grounded: m.g, dashT: m.dT, dashVx: m.dx, dashVz: m.dz }, state);
+    for (const cmd of pending) stepMovement(state, cmd, speed, world);
+    errors.push(Math.hypot(state.x - x, state.y - y, state.z - z));
+  };
+
+  const onSnap = (snap: SnapMsg): void => {
+    for (const e of snap.enter ?? []) entities.set(e.id, e);
+    for (const d of snap.upd ?? []) {
+      const e = entities.get(d.id);
+      if (!e) throw new Error(`protocol error: update for unknown entity ${d.id}`);
+      Object.assign(e, d);
+    }
+    for (const gone of snap.leave ?? []) {
+      if (!entities.delete(gone)) throw new Error(`protocol error: leave for unknown entity ${gone}`);
+    }
+    if (snap.self && self) Object.assign(self, snap.self);
+    if (snap.ev) events.push(...snap.ev);
+    me = entities.get(id) ?? me;
+    reconcile(snap.move);
+    lastSnap = snap;
+    bot.onSnap?.(snap);
+  };
+
+  const onMessage = (msg: ServerMsg): void => {
+    switch (msg.t) {
+      case 'snap': onSnap(msg); return;
+      case 'pong': rtt = performance.now() - msg.c; return;
+      case 'welcome':
+        id = msg.id; self = msg.self; me = msg.you;
+        entities.set(id, msg.you);
+        load(zoneDef(msg.zone), msg.you.x, msg.you.z, msg.you.yaw);
+        clock = performance.now();
+        break;
+      case 'zone':
+        entities.clear();
+        load(zoneDef(msg.zone), msg.x, msg.z, msg.yaw);
+        break;
+    }
+    messages.push(msg);
+  };
+
+  const waitFor: Bot['waitFor'] = (what, predicate, timeoutMs = 5000) => new Promise((resolve, reject) => {
+    const done = (err?: Error): void => { clearTimeout(limit); waiters.delete(check); if (err) reject(err); else resolve(); };
+    const check = (): void => { if (predicate()) done(); else if (closed) done(new Error(`connection closed (${closed.code} ${closed.reason}) while waiting for ${what}`)); };
+    const limit = setTimeout(() => done(new Error(`timed out waiting for ${what}`)), timeoutMs);
+    waiters.add(check);
+    check();
+  });
+
+  const bot: Bot = {
+    get id() { return id; },
+    entities,
+    get me() { return me!; },
+    get self() { return self!; },
+    get predicted() { return state!; },
+    get server() { return truth; },
+    get lastSnap() { return lastSnap; },
+    messages, events, input,
+    get lastSeq() { return seq; },
+    get rtt() { return rtt; },
+    get closed() { return closed; },
+    onSnap: null,
+    send, sendRaw, step,
+    moveToward(x, z) {
+      const dx = x - state!.x, dz = z - state!.z, d = Math.hypot(dx, dz);
+      if (d < 0.05) { input.mx = 0; input.mz = 0; return d; }
+      input.mx = dx / d; input.mz = dz / d; input.yaw = Math.atan2(dx, dz);
+      return d;
+    },
+    stop() { input.mx = 0; input.mz = 0; },
+    reconcileStats() {
+      const n = errors.length;
+      if (n === 0) return { count: 0, mean: 0, p95: 0, max: 0 };
+      const s = [...errors].sort((a, b) => a - b);
+      return { count: n, mean: s.reduce((a, b) => a + b, 0) / n, p95: s[Math.min(n - 1, Math.floor(n * 0.95))]!, max: s[n - 1]! };
+    },
+    resetStats() { errors.length = 0; },
+    waitFor,
+    close: () => new Promise((resolve) => {
+      if (ws.readyState === WebSocket.CLOSED) return resolve();
+      ws.once('close', () => resolve());
+      ws.close();
+    }),
+  };
+
+  return new Promise((resolve, reject) => {
+    ws.on('open', () => {
+      send({ t: 'join', name: opts.name ?? 'Bot', classId: opts.classId ?? 'warrior' });
+      timer = setInterval(poll, POLL_MS);
+    });
+    ws.on('message', (data) => {
+      onMessage(JSON.parse((data as Buffer).toString('utf8')) as ServerMsg);
+      wake();
+    });
+    ws.on('error', (err) => { reject(err); });
+    ws.on('close', (code, reason) => {
+      closed = { code, reason: reason.toString() };
+      clearInterval(timer);
+      wake();
+      reject(new Error(`closed before joining: ${code} ${closed.reason}`));
+    });
+    waitFor('welcome and first snapshot', () => id !== 0 && lastSnap !== null).then(() => resolve(bot), reject);
+  });
+}

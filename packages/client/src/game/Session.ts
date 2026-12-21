@@ -1,0 +1,191 @@
+import { collisionForZone, type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type SceneId, type ServerMsg, type SnapMsg, type ZoneId } from '@frontier/shared';
+import type { EventBus } from '../contracts.ts';
+import { createConnection, type Connection, type ConnectionStatus } from '../net/Connection.ts';
+import type { ClockSync } from '../net/ClockSync.ts';
+import type { InterpolationClock } from '../net/Interpolation.ts';
+import type { Prediction } from '../net/Prediction.ts';
+import type { CastPredictor } from './CastPredictor.ts';
+import type { EventTimeline } from './EventTimeline.ts';
+import type { GameEntity, GameState } from './State.ts';
+
+export interface JoinRequest { name: string; classId: ClassId; scene: SceneId | null }
+
+export interface SessionDeps {
+  url: string;
+  state: GameState;
+  bus: EventBus;
+  clock: ClockSync;
+  interp: InterpolationClock;
+  prediction: Prediction;
+  timeline: EventTimeline;
+  caster: CastPredictor;
+  /** The world around the player changed: build scenery, place the camera, forget old visuals. */
+  onWorld(world: CollisionWorld, yaw: number): void;
+  onRemove(e: GameEntity): void;
+  onStatus(status: ConnectionStatus, attempt: number): void;
+  /** The server refused to let us in; retrying will not help. */
+  onRefused(message: string): void;
+}
+
+export interface Session {
+  join(req: JoinRequest): void;
+  leave(): void;
+  send(msg: ClientMsg): void;
+  /** Send every command simulated since the last call. */
+  flushInput(): void;
+  update(nowMs: number): void;
+  readonly world: CollisionWorld | null;
+  readonly connection: Connection;
+  /** Position in the last authoritative state, for debugging. */
+  readonly confirmed: { x: number; z: number };
+}
+
+const PING_MS = 1000;
+/** Right after joining, a quick burst settles the clock before the first fight. */
+const BURST_PINGS = 6;
+const BURST_MS = 120;
+
+/** Turns server messages into client state. The only place that interprets the wire protocol. */
+export function createSession(d: SessionDeps): Session {
+  const { state, bus, clock, interp, prediction, timeline, caster } = d;
+  let who: JoinRequest | null = null;
+  let world: CollisionWorld | null = null;
+  let sceneSent = false;
+  const confirmed = { x: 0, z: 0 };
+  let nextPing = 0;
+  let pings = 0;
+
+  const send = (msg: ClientMsg) => connection.send(msg);
+
+  const removeEntity = (e: GameEntity) => {
+    d.onRemove(e);
+    state.entities.delete(e.id);
+    if (state.hoverId === e.id) state.hoverId = null;
+    if (state.targetId === e.id) {
+      state.targetId = null;
+      bus.emit({ e: 'local:target', id: null });
+    }
+  };
+
+  const enterWorld = (zone: ZoneId, x: number, z: number, yaw: number, freshSession: boolean) => {
+    state.setZone(zone);
+    if (!state.zoneDef) { d.onRefused(`This client does not know the zone "${zone}".`); return; }
+    world = collisionForZone(state.zoneDef);
+    timeline.clear();
+    interp.reset();
+    caster.reset();
+    prediction.reset(world, x, z, yaw, freshSession);
+    d.onWorld(world, yaw);
+    bus.emit({ e: 'local:zone', zone });
+  };
+
+  const onWelcome = (m: Extract<ServerMsg, { t: 'welcome' }>) => {
+    for (const e of [...state.entities.values()]) removeEntity(e);
+    state.selfId = m.id;
+    state.me = null;
+    state.self = m.self;
+    state.inv = m.inv;
+    state.dev = m.dev;
+    state.ephemeral = m.ephemeral;
+    state.connected = true;
+    clock.reset();
+    clock.seed(m.time, performance.now());
+    pings = 0; nextPing = 0;
+    enterWorld(m.zone, m.you.x, m.you.z, m.you.yaw, true);
+    state.enter(m.you, m.time, m.time);
+    caster.onSelf(m.self);
+    bus.emit({ e: 'local:inventory' });
+    if (who?.scene && m.dev && !sceneSent) {
+      sceneSent = true;
+      send({ t: 'dev', cmd: { k: 'scene', id: who.scene } });
+    }
+  };
+
+  const onZone = (m: Extract<ServerMsg, { t: 'zone' }>) => {
+    for (const e of [...state.entities.values()]) if (!e.isSelf) removeEntity(e);
+    enterWorld(m.zone, m.x, m.z, m.yaw, false);
+  };
+
+  const enter = (full: EntityFull, time: number, prev: number) => {
+    const known = state.entities.get(full.id);
+    // An id can come back as something else only after a server restart; do not reuse the body.
+    if (known && (known.kind !== full.k || known.def !== full.d)) removeEntity(known);
+    state.enter(full, time, prev);
+  };
+
+  const onSnap = (m: SnapMsg) => {
+    if (!state.connected) return;
+    interp.onSnapshot(m.time, m.tick, clock.serverNow(performance.now()));
+    const prev = interp.previousSnap;
+    if (m.enter) for (const e of m.enter) enter(e, m.time, prev);
+    if (m.upd) for (const u of m.upd) state.update(u, m.time, prev);
+    if (m.self) {
+      state.self = state.self ? { ...state.self, ...m.self } : null;
+      caster.onSelf(m.self);
+    }
+    prediction.reconcile(m.move);
+    confirmed.x = m.move.x; confirmed.z = m.move.z;
+    if (m.ev) {
+      for (const ev of m.ev) {
+        if (ev.e === 'castStop' && ev.src === state.selfId) caster.onCastStop(ev.abil, ev.reason);
+        timeline.push(ev, m.time, state.selfId);
+      }
+    }
+    // Last, so events of this tick can still name whoever just left.
+    if (m.leave) {
+      for (const id of m.leave) {
+        const e = state.entities.get(id);
+        if (e && !e.isSelf) removeEntity(e);
+      }
+    }
+  };
+
+  const onMessage = (m: ServerMsg) => {
+    switch (m.t) {
+      case 'snap': onSnap(m); break;
+      case 'welcome': onWelcome(m); break;
+      case 'zone': onZone(m); break;
+      case 'castResult': caster.onCastResult(m.req, m.ok, m.reason); break;
+      case 'pong': clock.onPong(m.c, m.s, performance.now()); break;
+      case 'inv': state.inv = m.inv; bus.emit({ e: 'local:inventory' }); break;
+      case 'chat': bus.emit({ e: 'local:chat', from: m.from, text: m.text, ch: m.ch }); break;
+      case 'notice': bus.emit({ e: 'local:notice', text: m.text, kind: m.kind }); break;
+      case 'error':
+        if (state.connected) bus.emit({ e: 'local:notice', text: m.message, kind: 'error' });
+        else { connection.close(); d.onRefused(m.message); }
+        break;
+    }
+  };
+
+  const connection = createConnection(d.url, {
+    onOpen() {
+      if (who) send({ t: 'join', name: who.name, classId: who.classId });
+    },
+    onMessage,
+    onStatus(status, attempt) {
+      if (status !== 'open') state.connected = false;
+      d.onStatus(status, attempt);
+    },
+  });
+
+  return {
+    join(req) { who = req; sceneSent = false; connection.open(); },
+    leave() { connection.close(); state.connected = false; },
+    send,
+    flushInput() {
+      while (prediction.unsent > 0) {
+        const c = prediction.takeBatch();
+        if (state.connected) send({ t: 'input', c });
+      }
+    },
+    update(nowMs) {
+      if (!state.connected || nowMs < nextPing) return;
+      nextPing = nowMs + (pings < BURST_PINGS ? BURST_MS : PING_MS);
+      pings++;
+      send({ t: 'ping', c: nowMs });
+    },
+    get world() { return world; },
+    connection,
+    confirmed,
+  };
+}

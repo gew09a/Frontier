@@ -1,0 +1,105 @@
+import { clientMsgSchema } from '@frontier/shared/validation';
+import type { ClientMsg } from '@frontier/shared';
+
+/**
+ * THE input validation layer. Every byte a client sends passes through `check` before anything
+ * else sees it, in the order cheapest-first: frame type → size → total rate → JSON → schema →
+ * per-type rate. What comes out is a well-formed ClientMsg; whether it is ALLOWED (range,
+ * cooldown, ownership) is decided by the system that owns the rule.
+ *
+ * Honest clients never fail these checks, so each failure is a strike. Strikes fade over time;
+ * collecting too many disconnects the client.
+ */
+
+/** 30 commands with full-precision floats are ~2 KB, so this is generous for every real message. */
+export const MAX_MESSAGE_BYTES = 4096;
+/** The socket library kills the connection outright above this, before buffering the payload. */
+export const SOCKET_MAX_PAYLOAD = 16 * 1024;
+
+const STRIKE_LIMIT = 12;
+const STRIKE_FADE_PER_SEC = 0.25;
+
+export type RejectCode = 'binary' | 'size' | 'json' | 'schema' | 'rate';
+export type Verdict =
+  | { ok: true; msg: ClientMsg }
+  | { ok: false; code: RejectCode; detail: string; /** Too many strikes: disconnect now. */ kick: boolean };
+
+interface Bucket { tokens: number; readonly perSec: number; readonly burst: number }
+
+/** [messages per second, burst]. Bursts absorb what a stalled TCP connection delivers at once. */
+const LIMITS: Readonly<Record<ClientMsg['t'], readonly [number, number]>> = {
+  join: [0.5, 3],
+  input: [75, 240],
+  target: [15, 30],
+  cast: [20, 30],
+  stopCast: [10, 20],
+  auto: [5, 10],
+  interact: [5, 10],
+  loot: [5, 10],
+  equip: [5, 10],
+  unequip: [5, 10],
+  destroyItem: [5, 10],
+  quest: [3, 6],
+  respawn: [1, 3],
+  chat: [1, 5],
+  ping: [5, 20],
+  dev: [10, 40],
+};
+const TOTAL_LIMIT = [120, 320] as const;
+
+function bucket([perSec, burst]: readonly [number, number]): Bucket {
+  return { tokens: burst, perSec, burst };
+}
+
+export interface Validator {
+  check(data: Buffer, isBinary: boolean, now: number): Verdict;
+  readonly strikes: number;
+}
+
+/** One per connection. `now` is in milliseconds and must not go backwards. */
+export function createValidator(startedAt: number): Validator {
+  const buckets = Object.fromEntries(Object.entries(LIMITS).map(([t, l]) => [t, bucket(l)])) as Record<ClientMsg['t'], Bucket>;
+  const total = bucket(TOTAL_LIMIT);
+  let last = startedAt;
+  let strikes = 0;
+
+  const refill = (now: number): void => {
+    const dt = Math.max(0, now - last) / 1000;
+    if (dt === 0) return;
+    last = now;
+    strikes = Math.max(0, strikes - dt * STRIKE_FADE_PER_SEC);
+    total.tokens = Math.min(total.burst, total.tokens + dt * total.perSec);
+    for (const t in buckets) {
+      const b = buckets[t as ClientMsg['t']];
+      b.tokens = Math.min(b.burst, b.tokens + dt * b.perSec);
+    }
+  };
+  const take = (b: Bucket): boolean => {
+    if (b.tokens < 1) return false;
+    b.tokens -= 1;
+    return true;
+  };
+  const reject = (code: RejectCode, detail: string): Verdict => {
+    strikes += 1;
+    return { ok: false, code, detail, kick: strikes >= STRIKE_LIMIT };
+  };
+
+  return {
+    check(data, isBinary, now) {
+      refill(now);
+      if (isBinary) return reject('binary', 'text frames only');
+      if (data.length > MAX_MESSAGE_BYTES) return reject('size', `message larger than ${MAX_MESSAGE_BYTES} bytes`);
+      if (!take(total)) return reject('rate', 'too many messages');
+      let raw: unknown;
+      try { raw = JSON.parse(data.toString('utf8')); } catch { return reject('json', 'not valid JSON'); }
+      const parsed = clientMsgSchema.safeParse(raw);
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0];
+        return reject('schema', issue ? `${issue.path.join('.') || 'message'}: ${issue.message}`.slice(0, 160) : 'invalid message');
+      }
+      if (!take(buckets[parsed.data.t])) return reject('rate', `too many ${parsed.data.t} messages`);
+      return { ok: true, msg: parsed.data };
+    },
+    get strikes() { return strikes; },
+  };
+}

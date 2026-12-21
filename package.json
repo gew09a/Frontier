@@ -9,6 +9,7 @@
     "typecheck": "npm run typecheck -ws --if-present && tsc -p tests/tsconfig.json --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "verify:m1": "node scripts/verify-m1.mjs",
     "build": "npm run build -w @frontier/client",
     "dev:server": "tsx watch packages/server/src/main.ts",
     "dev:client": "npm run dev -w @frontier/client"

@@ -1,0 +1,80 @@
+import { angleDelta } from './steering.ts';
+
+export interface TabCandidate { id: number; x: number; z: number; /** It is fighting me. */ engagedWithMe: boolean }
+export interface TabView { x: number; z: number; cameraYaw: number }
+
+const MAX_RANGE = 40;
+/** Half of the cone in front of the camera that counts as "in front". */
+const HALF_CONE = (62 * Math.PI) / 180;
+/** Something chewing on you may be tabbed to from any angle, but only up close. */
+const BEHIND_RANGE = 8;
+/** A pause this long means a new decision, not another step through the same pack. */
+const RESET_MS = 6000;
+
+/** Lower is better: near and centred first, attackers slightly favoured. */
+export function tabScore(v: TabView, c: TabCandidate): number | null {
+  const dx = c.x - v.x, dz = c.z - v.z;
+  const d = Math.hypot(dx, dz);
+  if (d > MAX_RANGE) return null;
+  const off = d < 0.5 ? 0 : Math.abs(angleDelta(v.cameraYaw, Math.atan2(dx, dz)));
+  if (off > HALF_CONE) {
+    if (!c.engagedWithMe || d > BEHIND_RANGE) return null;
+    return 100 + d;
+  }
+  const centred = off / HALF_CONE;
+  return (d + 3) * (1 + 1.4 * centred * centred) * (c.engagedWithMe ? 0.8 : 1);
+}
+
+export interface TabCycle {
+  next(view: TabView, candidates: readonly TabCandidate[], current: number | null, now: number): number | null;
+  previous(view: TabView, candidates: readonly TabCandidate[], current: number | null, now: number): number | null;
+  /** The player picked a target another way: start over from there. */
+  reset(): void;
+}
+
+/** Walks through everything in view once before repeating, and can walk back. */
+export function createTabCycle(): TabCycle {
+  let visited: number[] = [];
+  let lastAt = -Infinity;
+
+  const rank = (view: TabView, list: readonly TabCandidate[]): number[] =>
+    list.map((c) => ({ id: c.id, s: tabScore(view, c) }))
+      .filter((c): c is { id: number; s: number } => c.s !== null)
+      .sort((a, b) => a.s - b.s)
+      .map((c) => c.id);
+
+  const begin = (current: number | null, now: number) => {
+    if (now - lastAt > RESET_MS) visited = [];
+    lastAt = now;
+    if (current !== null && visited[visited.length - 1] !== current) visited.push(current);
+  };
+
+  return {
+    next(view, list, current, now) {
+      begin(current, now);
+      const ranked = rank(view, list);
+      if (ranked.length === 0) return null;
+      let pick = ranked.find((id) => !visited.includes(id));
+      if (pick === undefined) {
+        visited = current !== null ? [current] : [];
+        pick = ranked.find((id) => id !== current) ?? ranked[0]!;
+      }
+      if (pick !== current) visited.push(pick);
+      return pick;
+    },
+    previous(view, list, current, now) {
+      begin(current, now);
+      const ranked = rank(view, list);
+      if (ranked.length === 0) return null;
+      while (visited.length > 1) {
+        visited.pop();
+        const id = visited[visited.length - 1]!;
+        if (id !== current && list.some((c) => c.id === id)) return id;
+      }
+      const pick = [...ranked].reverse().find((id) => id !== current) ?? ranked[0]!;
+      visited = [pick];
+      return pick;
+    },
+    reset() { visited = []; },
+  };
+}

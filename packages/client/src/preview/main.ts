@@ -1,0 +1,121 @@
+import * as THREE from 'three';
+import { KNOWN_CHARACTERS } from '../render/characters/index.ts';
+import { createLightRig } from '../render/env/lights.ts';
+import { applyRendererGrade } from '../render/materials/index.ts';
+import { scaleOf, simulate, spawnUnit } from './simulate.ts';
+
+/**
+ * Dev-only turntable. Everything is driven by the query string so a headless browser can grab a
+ * single deterministic frame:
+ *   ?unit=brute&anim=slam&t=0.3[&yaw=30][&pitch=8][&dist=1][&dur=600]
+ *   ?mode=sheet[&anim=ready][&sil=1][&game=1]   every unit; game=1 frames them as seen at 25 m
+ *   ?mode=strip&unit=brute&anim=slam&from=0&to=0.6[&n=6][&yaw=60]
+ *   ?mode=env&cam=game|spawn|entry|arena|south|west|east|high|top[&units=1|fight|entry]
+ *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
+ */
+const q = new URLSearchParams(location.search);
+const num = (k: string, d: number) => { const v = q.get(k); return v === null ? d : Number(v); };
+const canvas = document.querySelector<HTMLCanvasElement>('#c')!;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight, false);
+applyRendererGrade(renderer);
+renderer.shadowMap.enabled = true;
+renderer.info.autoReset = false;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 600);
+const aspect = innerWidth / innerHeight;
+
+function tag(text: string, p: THREE.Vector3): void {
+  p.project(camera);
+  const d = document.createElement('div');
+  d.className = 'tag'; d.textContent = text;
+  d.style.left = `${(p.x * 0.5 + 0.5) * 100}%`; d.style.top = `${Math.min(97.5, (-p.y * 0.5 + 0.5) * 100)}%`;
+  document.body.append(d);
+}
+
+function studio(): void {
+  const rig = createLightRig();
+  rig.follow(new THREE.Vector3());
+  scene.add(rig.group);
+  scene.background = new THREE.Color(q.has('sil') ? '#e8e2d2' : '#9aa38c');
+  if (q.has('sil')) return;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ color: '#8b9058' }));
+  floor.receiveShadow = true;
+  scene.add(floor);
+}
+
+const flat = new THREE.MeshBasicMaterial({ color: '#15121c' });
+/** Everything in one flat dark tone: if it cannot be named here it will not read at range. */
+const silhouette = () => scene.traverse((o) => { if (o instanceof THREE.Mesh) o.material = flat; });
+
+function aim(target: THREE.Vector3, halfW: number, halfH: number, yaw: number, pitch: number, zoom: number): void {
+  const t = Math.tan((camera.fov * Math.PI) / 360), d = Math.max(halfH / t, halfW / (t * aspect)) * zoom;
+  camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(d).add(target);
+  camera.lookAt(target);
+  camera.updateMatrixWorld();
+}
+
+const mode = q.get('mode') ?? 'unit';
+const rad = Math.PI / 180;
+const dur = q.has('dur') ? num('dur', 0) : undefined;
+
+if (mode === 'unit') {
+  studio();
+  const unit = q.get('unit') ?? 'warrior', v = spawnUnit(unit);
+  simulate(v, unit, q.get('anim') ?? 'idle', num('t', 0), dur);
+  scene.add(v.object);
+  if (q.has('flash')) { v.flash(1); v.update(0, { speed: 0, moveAngle: 0, grounded: true, vy: 0 }); }
+  if (q.has('hl')) { v.setHighlight(true); v.update(0.2, { speed: 0, moveAngle: 0, grounded: true, vy: 0 }); }
+  aim(new THREE.Vector3(0, v.height * 0.5, 0), v.height * 0.72, v.height * 0.72, num('yaw', 28) * rad, num('pitch', 8) * rad, num('dist', 1));
+} else if (mode === 'turn') {
+  studio();
+  const unit = q.get('unit') ?? 'warrior', angles = [0, 45, 90, 135, 180, 270];
+  let h = 1;
+  const w = scaleOf(unit) * num('gap', 1.9);
+  angles.forEach((a, i) => {
+    const v = spawnUnit(unit); h = v.height;
+    simulate(v, unit, q.get('anim') ?? 'ready', num('t', 0), dur);
+    v.object.position.x = (i - (angles.length - 1) / 2) * w; v.object.rotation.y = a * rad; scene.add(v.object);
+  });
+  aim(new THREE.Vector3(0, h * 0.52, 0), (angles.length * w) / 2, h * 0.68, 0, num('pitch', 8) * rad, num('dist', 1));
+} else if (mode === 'strip') {
+  studio();
+  const unit = q.get('unit') ?? 'warrior', anim = q.get('anim') ?? 'attack', n = num('n', 6), from = num('from', 0), to = num('to', 0.5);
+  const w = scaleOf(unit) * num('gap', 2.3), yaw = num('yaw', 50) * rad;
+  let h = 1;
+  const tags: [string, THREE.Vector3][] = [];
+  for (let i = 0; i < n; i++) {
+    const v = spawnUnit(unit), t = from + ((to - from) * i) / (n - 1); h = v.height;
+    simulate(v, unit, anim, t, dur);
+    v.object.position.x = (i - (n - 1) / 2) * w; v.object.rotation.y = yaw; scene.add(v.object);
+    tags.push([`${Math.round(t * 1000)} ms`, new THREE.Vector3(v.object.position.x, 0, h * 0.75)]);
+  }
+  aim(new THREE.Vector3(0, h * 0.62, 0), (n * w) / 2, h * 0.9, 0, num('pitch', 6) * rad, num('dist', 1));
+  for (const [s, p] of tags) tag(s, p);
+} else if (mode === 'sheet') {
+  studio();
+  const units = q.get('units')?.split(',') ?? [...KNOWN_CHARACTERS], anim = q.get('anim') ?? 'ready';
+  const views = units.map((u) => { const v = spawnUnit(u); simulate(v, u, anim, num('t', 0)); return v; });
+  const widths = views.map((v, i) => Math.max(2.1, scaleOf(units[i]!) * 2.2) * num('gap', 1)), total = widths.reduce((a, b) => a + b, 0);
+  let x = -total / 2, hMax = 0;
+  const tags: [string, THREE.Vector3][] = [];
+  views.forEach((v, i) => {
+    v.object.position.x = x + widths[i]! / 2; x += widths[i]!; hMax = Math.max(hMax, v.height);
+    v.object.rotation.y = num('yaw', 25) * rad; scene.add(v.object);
+    tags.push([units[i]!, new THREE.Vector3(v.object.position.x, -0.25, 0)]);
+  });
+  if (q.has('game')) { camera.fov = 55; camera.updateProjectionMatrix(); camera.position.set(0, 3, 25); camera.lookAt(0, 1.2, 0); camera.updateMatrixWorld(); }
+  else aim(new THREE.Vector3(0, hMax * 0.48, 0), total / 2, hMax * 0.6, 0, num('pitch', 5) * rad, num('dist', 1));
+  if (!q.has('game')) for (const [s, p] of tags) tag(s, p);
+} else {
+  const { envScene, kitScene } = await import('./env-mode.ts');
+  if (mode === 'kit') { studio(); kitScene({ q, scene, camera, renderer }); } else envScene({ q, scene, camera, renderer });
+}
+
+if (q.has('sil')) silhouette();
+renderer.info.reset();
+renderer.render(scene, camera);
+const info = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs?.length ?? 0, geometries: renderer.info.memory.geometries };
+Object.assign(window, { __preview: info, __ready: true });

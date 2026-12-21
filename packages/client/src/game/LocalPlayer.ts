@@ -1,0 +1,176 @@
+import { INPUT_DT } from '@frontier/shared';
+import type { EventBus } from '../contracts.ts';
+import type { Input } from '../input/Input.ts';
+import { desiredFacing, moveDirection, turnToward, type FacingInput, type Vec2 } from '../input/steering.ts';
+import type { PredictedPose, Prediction } from '../net/Prediction.ts';
+import type { OrbitCamera } from '../render/camera.ts';
+import type { GameState } from './State.ts';
+
+/** Longest stretch simulated in one frame. Longer stalls are dropped: the server would not pay for them either. */
+const MAX_STEPS = 15;
+/** A jump pressed this long before touching down still counts. */
+const JUMP_BUFFER_MS = 130;
+const TURN_RATE = 14;
+/** Under mouselook the body has to keep up with the hand. */
+const LOOK_TURN_RATE = 32;
+/** After an instant attack the character keeps facing its victim this long, even on the run. */
+const ENGAGE_MS = 420;
+
+export interface LocalPlayer {
+  /** Movement keys held, airborne or dashing. Interrupts casting. */
+  readonly moving: boolean;
+  /** Heading the server believes in. */
+  readonly facing: number;
+  /** Heading that is drawn; chases `facing`. */
+  readonly visualYaw: number;
+  readonly pose: PredictedPose;
+  jump(nowMs: number): void;
+  /** Turn to a target because we are attacking it. `holdMs` 0 = until release(). */
+  engage(targetId: number, nowMs: number, holdMs?: number): void;
+  release(nowMs: number): void;
+  /**
+   * Simulate the next command now instead of at its due time (the clock is debited, so nobody
+   * gains speed). Used when an ability depends on the heading: the server judges it by the yaw
+   * of the last command, so that command must already carry the new one.
+   */
+  stepNow(nowMs: number): void;
+  /** Run the fixed steps that are due and update the drawn pose. */
+  update(dt: number, nowMs: number): void;
+  /** Test hook: world-space direction that replaces the keyboard. */
+  setOverride(x: number, z: number): void;
+  place(yaw: number): void;
+  /**
+   * Carry on after a pause without walking through the time that was lost. The next update runs a
+   * single command and sends it at once: the server only banks movement time for players it is
+   * hearing from, and would drop a burst that arrives out of silence.
+   */
+  resume(): void;
+  /** Stand still on the spot: the link is down and nothing we do counts. */
+  halt(): void;
+}
+
+export interface LocalPlayerDeps {
+  prediction: Prediction;
+  input: Input;
+  camera: OrbitCamera;
+  state: GameState;
+  bus: EventBus;
+  /** Put unsent commands on the wire. */
+  flush(): void;
+}
+
+export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
+  const { prediction, input, camera, state, bus } = d;
+  const pose: PredictedPose = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, speed: 0, grounded: true };
+  const dir: Vec2 = { x: 0, z: 0 };
+  const facingIn: FacingInput = {
+    current: 0, cameraYaw: 0, mouselook: false, moveX: 0, moveZ: 0, targetYaw: null, engaged: false, inCombat: false, dashing: false,
+  };
+  let override: Vec2 | null = null;
+  let acc = 0;
+  let facing = 0;
+  let visualYaw = 0;
+  let jumpUntil = -1;
+  let engagedId = -1;
+  let engagedUntil = 0;
+  let lastX = 0, lastZ = 0;
+  let resuming = false;
+
+  const yawTo = (id: number): number | null => {
+    const e = id === state.selfId ? undefined : state.entities.get(id);
+    if (!e) return null;
+    const dx = e.x - pose.x, dz = e.z - pose.z;
+    return dx * dx + dz * dz < 0.09 ? null : Math.atan2(dx, dz);
+  };
+
+  const readInput = () => {
+    const alive = state.me !== null && state.me.state !== 'dead';
+    if (!alive) { dir.x = dir.z = 0; return; }
+    if (override) { dir.x = override.x; dir.z = override.z; }
+    else moveDirection(input.forward, input.right, camera.yaw, dir);
+  };
+
+  const steer = (nowMs: number) => {
+    const me = state.me;
+    if (!me || me.state === 'dead') return;
+    const engaged = engagedId >= 0 && nowMs < engagedUntil;
+    const target = state.target;
+    facingIn.current = facing;
+    facingIn.cameraYaw = camera.yaw;
+    facingIn.mouselook = input.mouselook && !override;
+    facingIn.moveX = dir.x; facingIn.moveZ = dir.z;
+    facingIn.engaged = engaged;
+    facingIn.targetYaw = engaged ? yawTo(engagedId) : target && target.hostile && target.state !== 'dead' ? yawTo(target.id) : null;
+    facingIn.inCombat = me.state === 'combat' || (state.self?.combat ?? false);
+    facingIn.dashing = prediction.dashing;
+    facing = desiredFacing(facingIn);
+  };
+
+  const step = (nowMs: number) => {
+    const s = prediction.state;
+    const grounded = s.grounded, fall = s.vy;
+    const jump = grounded && nowMs < jumpUntil && !prediction.dashing;
+    if (jump) jumpUntil = -1;
+    prediction.step(dir.x, dir.z, facing, jump);
+    if (jump && !s.grounded) bus.emit({ e: 'local:jump' });
+    else if (!grounded && s.grounded) bus.emit({ e: 'local:land', speed: Math.abs(fall) });
+  };
+
+  return {
+    get moving() { return dir.x !== 0 || dir.z !== 0 || !prediction.state.grounded || prediction.dashing; },
+    get facing() { return facing; },
+    get visualYaw() { return visualYaw; },
+    pose,
+    jump(nowMs) { jumpUntil = nowMs + JUMP_BUFFER_MS; },
+    engage(id, nowMs, holdMs = ENGAGE_MS) {
+      engagedId = id;
+      engagedUntil = holdMs === 0 ? Infinity : nowMs + holdMs;
+    },
+    release(nowMs) { if (engagedUntil === Infinity) engagedUntil = nowMs; },
+    stepNow(nowMs) {
+      if (acc <= -INPUT_DT * 0.5) return;
+      readInput();
+      steer(nowMs);
+      step(nowMs);
+      acc -= INPUT_DT;
+    },
+    update(dt, nowMs) {
+      const resumed = resuming;
+      resuming = false;
+      if (resumed) { acc = 0; dt = INPUT_DT; }
+      acc += dt;
+      let steps = Math.max(0, Math.floor(acc / INPUT_DT));
+      acc -= steps * INPUT_DT;
+      if (steps > MAX_STEPS) steps = MAX_STEPS;
+      readInput();
+      steer(nowMs);
+      const turned = dir.x !== lastX || dir.z !== lastZ;
+      for (let i = 0; i < steps; i++) step(nowMs);
+      if (steps > 0) {
+        input.consumeTaps();
+        // Two commands per message, except when intent changes: that should reach the server first.
+        if (prediction.unsent >= 2 || turned || resumed) d.flush();
+        lastX = dir.x; lastZ = dir.z;
+      }
+      prediction.sample(acc / INPUT_DT, dt, pose);
+      visualYaw = turnToward(visualYaw, facing, (facingIn.mouselook ? LOOK_TURN_RATE : TURN_RATE) * dt);
+    },
+    setOverride(x, z) {
+      const m = Math.hypot(x, z);
+      override = m < 1e-6 ? null : { x: x / Math.max(1, m), z: z / Math.max(1, m) };
+    },
+    resume() { resuming = true; },
+    halt() {
+      pose.speed = pose.vx = pose.vy = pose.vz = 0;
+      dir.x = dir.z = 0;
+    },
+    place(yaw) {
+      facing = visualYaw = yaw;
+      acc = 0;
+      resuming = true;
+      jumpUntil = -1;
+      engagedId = -1; engagedUntil = 0;
+      prediction.sample(1, 0, pose);
+    },
+  };
+}

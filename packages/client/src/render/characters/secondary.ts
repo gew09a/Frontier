@@ -1,0 +1,125 @@
+import * as THREE from 'three';
+import { CH, type Pose } from './channels.ts';
+import { B, type Rig, type SkeletonInstance } from './rig.ts';
+
+/**
+ * Everything that follows rather than leads: capes, skirts, tails, bowstrings, floating charms.
+ * Cloth links are damped springs on two angles; cheap, stable at any frame rate, and never NaN.
+ */
+export interface SecondaryState { a: Float32Array; /** Last hand z per slot, for pendulums. */ hand: Float32Array; yaw: number; t: number }
+export const newSecondary = (rig: Rig, seed: number): SecondaryState => ({ a: new Float32Array(rig.extras.length * 4), hand: new Float32Array(rig.extras.length).fill(NaN), yaw: NaN, t: (seed % 97) * 0.37 });
+
+export interface SecondaryInput {
+  dt: number;
+  /** Forward and sideways speed (rig units), vertical speed, object yaw. */
+  fwd: number; side: number; vy: number; yaw: number;
+  /** 0 alive … 1 dead: cloth falls limp and floats sink. */
+  dead: number;
+  cast: number;
+}
+
+const E = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3(), q = new THREE.Quaternion(), qs = new THREE.Quaternion(), d = new THREE.Vector3();
+const DOWN = new THREE.Vector3(0, -1, 0), FWD = new THREE.Vector3(0, 0, 1);
+
+export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryState, p: Pose, i: SecondaryInput): void {
+  const { bones } = inst, { rest } = rig;
+  const dt = Math.min(i.dt, 1 / 20);
+  st.t += i.dt;
+  if (Number.isNaN(st.yaw)) st.yaw = i.yaw;
+  let dy = i.yaw - st.yaw;
+  while (dy > Math.PI) dy -= Math.PI * 2;
+  while (dy < -Math.PI) dy += Math.PI * 2;
+  st.yaw = i.yaw;
+  const yawRate = dt > 0 ? THREE.MathUtils.clamp(dy / dt, -12, 12) : 0;
+  const torso = p[CH.rootRx]! + p[CH.hipRx]! + p[CH.spRx]! + p[CH.chRx]!;
+  const torsoZ = p[CH.hipRz]! + p[CH.spRz]! + p[CH.chRz]!;
+
+  // Thigh directions in hip space, for skirts.
+  const rz = v.copy(DOWN).applyQuaternion(bones[B.legR]!.quaternion).z, rx = v.x;
+  const lz = v.copy(DOWN).applyQuaternion(bones[B.legL]!.quaternion).z, lx = v.x;
+  const alive = 1 - i.dead;
+
+  for (const x of rig.extras) {
+    const b = bones[x.bone]!, o = x.slot * 4, dr = x.drive, a = st.a;
+    const px = rest[x.bone * 3]! - rest[rig.parent[x.bone]! * 3]!, py = rest[x.bone * 3 + 1]! - rest[rig.parent[x.bone]! * 3 + 1]!, pz = rest[x.bone * 3 + 2]! - rest[rig.parent[x.bone]! * 3 + 2]!;
+    switch (dr.k) {
+      case 'cloth': {
+        const link = x.slot * 0.9, fl = dr.flutter ?? 1;
+        const flap = Math.sin(st.t * (5 + i.fwd * 0.9) + link * 1.7) * (0.02 + Math.min(0.09, i.fwd * 0.014)) * fl + Math.sin(st.t * 1.3 + link) * 0.03 * fl;
+        // Chest links hang in world space, so the torso's own lean is cancelled out.
+        const cancel = rig.parent[x.bone] === B.chest || rig.parent[x.bone] === B.head ? torso * alive : 0;
+        const tx = THREE.MathUtils.clamp(dr.back + dr.lift * i.fwd - i.vy * 0.05 - cancel + flap, dr.min ?? -0.3, dr.max ?? 1.5) * (0.25 + 0.75 * alive);
+        const tz = THREE.MathUtils.clamp((dr.side ?? 0) - yawRate * 0.07 - i.side * 0.04 - (cancel ? torsoZ : 0), -0.6, 0.6);
+        const n = 2, h = dt / n, damp = 2 * Math.sqrt(dr.stiff) * 0.55;
+        for (let s = 0; s < n; s++) {
+          a[o + 1] = a[o + 1]! + ((tx - a[o]!) * dr.stiff - a[o + 1]! * damp) * h; a[o] = a[o]! + a[o + 1]! * h;
+          a[o + 3] = a[o + 3]! + ((tz - a[o + 2]!) * dr.stiff - a[o + 3]! * damp) * h; a[o + 2] = a[o + 2]! + a[o + 3]! * h;
+        }
+        b.quaternion.setFromEuler(E.set(Math.max(dr.min ?? -0.3, a[o]!), 0, a[o + 2]!));
+        break;
+      }
+      case 'skirt': {
+        const flap = Math.sin(st.t * 6 + x.slot) * Math.min(0.06, i.fwd * 0.01) + Math.sin(st.t * 1.6 + x.slot * 2) * 0.02;
+        let tx = 0, tz = 0;
+        if (dr.face === 'F') tx = -Math.max(0, rz, lz) * dr.amount - flap;
+        else if (dr.face === 'B') tx = Math.max(0, -rz, -lz) * dr.amount + i.fwd * 0.018 + flap;
+        else if (dr.face === 'R') { tz = Math.min(0, rx) * dr.amount - Math.abs(flap); tx = -(rz) * 0.35; }
+        else { tz = Math.max(0, lx) * dr.amount + Math.abs(flap); tx = -(lz) * 0.35; }
+        const s = 1 - Math.exp(-dt * 26);
+        a[o] = a[o]! + (tx - a[o]!) * s; a[o + 2] = a[o + 2]! + (tz - a[o + 2]!) * s;
+        b.quaternion.setFromEuler(E.set(a[o]!, 0, a[o + 2]!));
+        break;
+      }
+      case 'float': {
+        const ph = st.t * dr.rate + x.slot * 2.1;
+        const orb = dr.orbit ?? 0;
+        b.position.set(px + Math.sin(ph * 0.8) * orb, py + Math.sin(ph) * dr.bob * alive - (rig.parent[x.bone] === B.root ? i.dead * Math.max(0, rest[x.bone * 3 + 1]! - 0.06) : 0), pz + Math.cos(ph * 0.8) * orb);
+        b.scale.setScalar(Math.max(0.001, 1 - i.dead * 0.75 + i.cast * 0.15));
+        b.quaternion.setFromEuler(E.set(Math.sin(ph * 0.7) * 0.15, (dr.spin ?? 0) * st.t, Math.cos(ph * 0.6) * 0.15));
+        break;
+      }
+      case 'hang': {
+        const wob = Math.sin(st.t * 2.3 + x.slot) * 0.07;
+        const tx = THREE.MathUtils.clamp(i.fwd * 0.1 - i.vy * 0.03, -0.9, 0.9) + wob, tz = THREE.MathUtils.clamp(-i.side * 0.1 - yawRate * 0.08, -0.8, 0.8) + wob * 0.6;
+        // Whipping the hand around throws the weight outward.
+        chestSpace(bones, B.padR, v);
+        const n = 2, h = dt / n, damp = 2 * Math.sqrt(dr.stiff) * 0.16;
+        const kx = THREE.MathUtils.clamp((v.z - (Number.isNaN(st.hand[x.slot]!) ? v.z : st.hand[x.slot]!)) / Math.max(dt, 0.004), -8, 8) * dr.swing;
+        st.hand[x.slot] = v.z;
+        for (let s = 0; s < n; s++) {
+          a[o + 1] = a[o + 1]! + ((tx - a[o]!) * dr.stiff - a[o + 1]! * damp - kx * 9) * h; a[o] = THREE.MathUtils.clamp(a[o]! + a[o + 1]! * h, -1.9, 1.9);
+          a[o + 3] = a[o + 3]! + ((tz - a[o + 2]!) * dr.stiff - a[o + 3]! * damp) * h; a[o + 2] = a[o + 2]! + a[o + 3]! * h;
+        }
+        q.identity();
+        for (let j = b.parent as THREE.Object3D | null; j && j !== inst.root; j = j.parent) q.premultiply(j.quaternion);
+        b.quaternion.copy(q.invert()).multiply(qs.setFromEuler(E.set(a[o]!, 0, a[o + 2]!)));
+        break;
+      }
+      case 'jaw': b.quaternion.setFromEuler(E.set(p[CH.jaw]!, 0, 0)); break;
+      case 'prop': b.scale.setScalar(Math.max(0.0001, p[CH.prop]!)); break;
+      case 'string': {
+        // Bowstring midpoint and arrow: pinned exactly to the draw hand, wherever the clip put it.
+        const k = THREE.MathUtils.clamp(p[CH.draw]!, 0, 1);
+        const hl = bones[B.handL]!;
+        chestSpace(bones, B.padL, v); chestSpace(bones, B.padR, d);
+        q.copy(bones[B.armL]!.quaternion).multiply(bones[B.foreL]!.quaternion).multiply(hl.quaternion).invert();
+        d.sub(v).applyQuaternion(q);
+        b.position.set(px + (d.x - px) * k, py + (d.y - py) * k, pz + (d.z - pz) * k);
+        const arrow = bones[x.bone + 1];
+        if (arrow && arrow.parent === hl) {
+          arrow.position.copy(b.position);
+          arrow.quaternion.setFromUnitVectors(FWD, v.set(px, py - 0.2, pz).sub(b.position).normalize());
+          arrow.scale.setScalar(k > 0.04 ? 1 : 0.0001);
+        }
+        break;
+      }
+      case 'glow': case 'none': break;
+    }
+  }
+}
+
+/** Position of a hand in chest space from its solved arm chain. `pad` is the pauldron bone index. */
+function chestSpace(bones: THREE.Bone[], pad: number, out: THREE.Vector3): void {
+  const arm = bones[pad + 1]!, fore = bones[pad + 2]!, hand = bones[pad + 3]!;
+  out.copy(hand.position).applyQuaternion(fore.quaternion).add(fore.position).applyQuaternion(arm.quaternion).add(arm.position);
+}

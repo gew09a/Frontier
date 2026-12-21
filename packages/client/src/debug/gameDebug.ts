@@ -1,0 +1,91 @@
+import type { ClientEvent } from '../contracts.ts';
+import type { Game } from '../game/Game.ts';
+import type { DebugEntity, GameDebug } from './types.ts';
+
+const EVENT_LOG = 200;
+
+export function installGameDebug(game: Game): GameDebug {
+  const { state, session, prediction, interp, clock, intents, caster, local, orbit, renderer } = game;
+  const log: { at: number; ev: ClientEvent }[] = [];
+  game.bus.tap((ev) => {
+    log.push({ at: performance.now(), ev });
+    if (log.length > EVENT_LOG) log.shift();
+  });
+
+  // Corrections per second over the last few seconds.
+  let rate = 0, rateFrom = prediction.correctionCount, rateAt = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    rate = Math.max(0, ((prediction.correctionCount - rateFrom) * 1000) / (now - rateAt));
+    rateFrom = prediction.correctionCount; rateAt = now;
+  }, 2000);
+
+  const describe = (id: number): DebugEntity | null => {
+    const e = state.entities.get(id);
+    if (!e) return null;
+    const me = state.me;
+    return {
+      id: e.id, kind: e.kind, def: e.def, name: e.name, x: e.x, y: e.y, z: e.z, yaw: e.yaw, speed: e.speed,
+      hp: e.hp, maxHp: e.maxHp, state: e.state, target: e.target, cast: e.cast, hostile: e.hostile, hasView: e.view !== null,
+      distance: me ? Math.hypot(e.x - me.x, e.z - me.z) : 0,
+    };
+  };
+  const left = (end: number) => Math.max(0, end - state.serverNow());
+
+  const api: GameDebug = {
+    get ready() { return state.connected && state.me !== null && state.me.view !== null; },
+    get player() {
+      const p = state.me;
+      if (!p) return null;
+      return {
+        id: p.id, name: p.name, classId: state.classId, level: p.level, x: p.x, y: p.y, z: p.z, yaw: p.yaw,
+        hp: p.hp, maxHp: p.maxHp, resource: state.self?.res ?? 0, state: p.state, server: { ...session.confirmed },
+      };
+    },
+    get target() { return state.targetId === null ? null : describe(state.targetId); },
+    get cooldowns() {
+      const out: Record<string, number> = {};
+      for (const a of game.abilities()) { const ms = left(state.cooldownEnd(a)); if (ms > 0) out[a] = ms; }
+      return out;
+    },
+    get gcdRemaining() { return left(state.gcdEnd); },
+    get cast() { return caster.cast; },
+    get queued() { return caster.queued; },
+    node: null,
+    siege: null,
+    get entities() { return [...state.entities.keys()].map((id) => describe(id)!).sort((a, b) => a.distance - b.distance); },
+    get camera() { return { yaw: orbit.yaw, pitch: orbit.pitch, distance: orbit.distance }; },
+    get fps() { return game.fps; },
+    get frameMs() { return game.frameMs; },
+    get drawCalls() { return renderer.stats.drawCalls; },
+    get triangles() { return renderer.stats.triangles; },
+    get pixelRatio() { return renderer.pixelRatio; },
+    get net() {
+      const renderTime = clock.at(performance.now()) - interp.delay;
+      let depth = 0;
+      for (const e of state.entities.values()) if (!e.isSelf) depth = Math.max(depth, e.track.bufferedAhead(renderTime));
+      return {
+        connected: state.connected, ping: clock.ping, jitter: clock.jitter, tick: interp.latestTick, tickRate: interp.tickRate,
+        reconError: prediction.errorStats(), corrections: prediction.correctionCount, correctionsPerSec: rate,
+        pendingCommands: prediction.pending, interpDelay: interp.delay, bufferDepth: depth,
+        bytesIn: session.connection.bytesIn, bytesPerSec: session.connection.bytesPerSecond,
+      };
+    },
+    events: log,
+    scene(id) { intents.dev({ k: 'scene', id }); },
+    dev(cmd) { intents.dev(cmd); },
+    castAbility(id) { intents.castAbility(id); },
+    setTarget(id) { intents.setTarget(id); },
+    targetNearest() { intents.targetNearest(); },
+    setMove(dx, dz) { local.setOverride(dx, dz); },
+    resetNetStats() { prediction.resetStats(); },
+    screenPos(id) {
+      const e = state.entities.get(id);
+      const at = { x: 0, y: 0, depth: 0 };
+      if (!e || !game.context.project(e.x, e.y + (e.view?.height ?? 1.8) * 0.55, e.z, at)) return null;
+      return at.x < 0 || at.y < 0 || at.x > renderer.width || at.y > renderer.height ? null : { x: at.x, y: at.y };
+    },
+  };
+  window.__GAME_DEBUG__ = api;
+  return api;
+}

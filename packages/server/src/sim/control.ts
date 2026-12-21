@@ -1,0 +1,128 @@
+import { MAX_BANKED_COMMANDS, COMMANDS_PER_TICK, INPUT_RATE, type ClientMsg, type MoveCommand, type WireCommand } from '@frontier/shared';
+
+/**
+ * A player's command stream: what arrived, how much real time they still have to spend on it,
+ * and the actions waiting for a specific movement step.
+ *
+ * Time budget: a command is 1/60 s of movement, so a player may only run as many commands as
+ * real time has passed. Unspent time is banked (up to MAX_BANKED_COMMANDS) so a network hiccup
+ * is caught up instead of being lost, but nobody can ever out-run the clock.
+ */
+export type CastIntent = Extract<ClientMsg, { t: 'cast' }>;
+
+export interface PendingAction {
+  /** Runs right after this movement command, so dashes and casts start on the client's step. */
+  afterSeq: number;
+  /** Server time it arrived; it stops waiting for its command after ACTION_WAIT_MS. */
+  at: number;
+  msg: CastIntent;
+}
+
+export interface PlayerControl {
+  queue: MoveCommand[];
+  /** Highest seq accepted from the wire; anything at or below is a duplicate. */
+  receivedSeq: number;
+  /** Last seq whose effect (or deliberate drop) is included in the player's MoveState. */
+  ackSeq: number;
+  /** Unspent movement time, in commands. */
+  bank: number;
+  /** Server time up to which `bank` has been credited; -1 before the first tick. */
+  creditedAt: number;
+  lastCommandAt: number;
+  /** Consecutive ticks without a command to run. */
+  dryTicks: number;
+  actions: PendingAction[];
+}
+
+/**
+ * Allowance everyone may hold without having earned it through missed ticks. Covers client clocks
+ * that run slightly fast; small enough that a 3 s speed-hack burst stays below 1.05x.
+ */
+const SOFT_BANK = 4;
+const DRIFT_ALLOWANCE = 0.02;
+/** After this long without commands the client is idle, not lagging: missed time is not owed. */
+const IDLE_MS = 1000;
+/** Commands left in the queue on purpose. Absorbs the 2-3-4 beat between 60 Hz and 20 Hz clocks. */
+const CUSHION = 1;
+/** Fastest catch-up, commands per tick (2x real time), so remote viewers never see a teleport. */
+const MAX_DRAIN = COMMANDS_PER_TICK * 2;
+/** Memory bound between two ticks; the per-tick trim is what enforces the time budget. */
+const HARD_QUEUE_CAP = 64;
+const ACTION_WAIT_MS = 250;
+const MAX_PENDING_ACTIONS = 8;
+
+export function createPlayerControl(): PlayerControl {
+  return { queue: [], receivedSeq: 0, ackSeq: 0, bank: SOFT_BANK, creditedAt: -1, lastCommandAt: 0, dryTicks: 0, actions: [] };
+}
+
+/** Accept a validated input message. Duplicate and out-of-date commands are ignored. */
+export function enqueueCommands(c: PlayerControl, commands: readonly WireCommand[], now: number): void {
+  for (const [seq, mx, mz, yaw, flags] of commands) {
+    if (seq <= c.receivedSeq) continue;
+    c.receivedSeq = seq;
+    c.queue.push({ seq, mx, mz, yaw, jump: (flags & 1) !== 0 });
+    c.lastCommandAt = now;
+  }
+  dropOldest(c, c.queue.length - HARD_QUEUE_CAP);
+}
+
+/**
+ * Dropping the OLDEST keeps the newest intent, so controls feel live right after a lag spike.
+ * The dropped seq counts as acked: the state "after" it is simply the current state, and the
+ * client reconciles from there.
+ */
+function dropOldest(c: PlayerControl, n: number): void {
+  if (n <= 0) return;
+  c.ackSeq = c.queue[n - 1]!.seq;
+  c.queue.splice(0, n);
+}
+
+/**
+ * Credit elapsed time, trim backlog that could never be paid for, and return how many commands
+ * to run this tick. The caller reports what it ran through `consumeCommands`.
+ */
+export function planCommands(c: PlayerControl, now: number): number {
+  // Credit by clock, not by tick: after a server hitch that skipped ticks, players keep the time.
+  const elapsed = c.creditedAt < 0 ? COMMANDS_PER_TICK : ((now - c.creditedAt) * INPUT_RATE) / 1000;
+  c.creditedAt = now;
+  c.bank += elapsed;
+  if (c.bank < SOFT_BANK + COMMANDS_PER_TICK) c.bank += elapsed * DRIFT_ALLOWANCE;
+  const idle = c.queue.length === 0 && now - c.lastCommandAt > IDLE_MS;
+  c.bank = Math.min(c.bank, idle ? SOFT_BANK : MAX_BANKED_COMMANDS);
+
+  const affordable = Math.floor(c.bank + 1e-6);
+  // Anything beyond the budget would sit in the queue as permanent input lag.
+  dropOldest(c, c.queue.length - affordable - CUSHION);
+
+  const backlog = c.queue.length - COMMANDS_PER_TICK - CUSHION;
+  const limit = backlog > 0 ? Math.min(MAX_DRAIN, COMMANDS_PER_TICK + Math.ceil(backlog / 3)) : COMMANDS_PER_TICK;
+  return Math.min(c.queue.length, affordable, limit);
+}
+
+export function consumeCommands(c: PlayerControl, n: number): void {
+  c.bank -= n;
+  c.dryTicks = n > 0 ? 0 : c.dryTicks + 1;
+  if (n > 0) c.queue.splice(0, n);
+}
+
+/** Forget queued movement (teleport, zone change, respawn). Seqs stay monotonic. */
+export function resetControl(c: PlayerControl): void {
+  c.queue.length = 0;
+  c.actions.length = 0;
+  c.ackSeq = c.receivedSeq;
+}
+
+/** Returns false when the player already has too many actions waiting. */
+export function queueAction(c: PlayerControl, msg: CastIntent, now: number): boolean {
+  if (c.actions.length >= MAX_PENDING_ACTIONS) return false;
+  c.actions.push({ afterSeq: msg.seq, at: now, msg });
+  return true;
+}
+
+/** Next action whose movement step has been simulated (or that has waited long enough), in order. */
+export function takeReadyAction(c: PlayerControl, now: number): CastIntent | null {
+  const head = c.actions[0];
+  if (!head || (head.afterSeq > c.ackSeq && now - head.at < ACTION_WAIT_MS)) return null;
+  c.actions.shift();
+  return head.msg;
+}

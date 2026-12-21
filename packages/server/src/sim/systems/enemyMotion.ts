@@ -1,0 +1,99 @@
+import { COMMANDS_PER_TICK, TICK_MS, resolveCollisions, stepMovement, type MoveCommand } from '@frontier/shared';
+import { getMoveSpeed, wrapAngle, type EnemyEntity, type Entity } from '../entities.ts';
+import type { Zone } from '../zone.ts';
+
+const DT = TICK_MS / 1000;
+/** Pace units per second: about a quarter second to reach a stroll. */
+const PACE_ACCEL = 2.2;
+const PACE_DECEL = 4;
+/** Personal space beyond touching bodies, and how hard overlap pushes (m/s). */
+const SPACING = 0.45;
+const SEPARATION_SPEED = 1.6;
+/** Turn rate (rad/s): proportional so heads settle into a direction, capped so turns take time. */
+const TURN_GAIN = 7;
+const TURN_MAX_WALK = 6.5;
+const TURN_MAX_IDLE = 2.4;
+
+const cmd: MoveCommand = { seq: 0, mx: 0, mz: 0, yaw: 0, jump: false };
+const near: Entity[] = [];
+const push = { x: 0, z: 0 };
+
+/** Soft push away from other enemies: they shoulder past each other instead of stacking. */
+function separation(zone: Zone, e: EnemyEntity): void {
+  push.x = 0;
+  push.z = 0;
+  // 2 m covers the largest neighbour radius in the enemy table.
+  for (const o of zone.grid.query(e.move.x, e.move.z, e.radius + 2 + SPACING, near)) {
+    if (o === e || o.kind !== 'enemy' || o.state === 'dead') continue;
+    const want = e.radius + o.radius + SPACING;
+    let dx = e.move.x - o.move.x, dz = e.move.z - o.move.z;
+    let d = Math.hypot(dx, dz);
+    if (d >= want) continue;
+    // Exactly stacked: split along a direction both agree on, by id.
+    if (d < 1e-3) { dx = e.id < o.id ? 1 : -1; dz = 0; d = 1; }
+    const w = d < e.radius + o.radius ? 1 : (want - d) / SPACING;
+    push.x += (dx / d) * w;
+    push.z += (dz / d) * w;
+  }
+  const m = Math.hypot(push.x, push.z);
+  // Dead zone: bodies at rest a little too close should not tremble.
+  if (m < 0.15) { push.x = 0; push.z = 0; }
+  else if (m > 1) { push.x /= m; push.z /= m; }
+}
+
+function turnToward(current: number, target: number, max: number): number {
+  const diff = wrapAngle(target - current);
+  const rate = Math.min(max, Math.abs(diff) * TURN_GAIN);
+  return Math.abs(diff) < 0.005 ? target : wrapAngle(current + Math.sign(diff) * Math.min(Math.abs(diff), rate * DT));
+}
+
+/**
+ * Turns AI wishes into motion through the shared stepMovement, so enemies get the same collision,
+ * gravity and dash behaviour as players (Lunge in M2 is just startDash on `e.move`).
+ */
+export function runEnemyMotion(zone: Zone): void {
+  for (const e of zone.enemies.values()) moveEnemy(zone, e);
+}
+
+function moveEnemy(zone: Zone, e: EnemyEntity): void {
+  const { ai, move } = e;
+  const speed = getMoveSpeed(e);
+  if (e.state === 'dead') { ai.wishPace = 0; ai.pace = 0; }
+
+  const walking = ai.wishPace > 0;
+  if (e.state !== 'dead') move.yaw = turnToward(move.yaw, ai.lookYaw, walking ? TURN_MAX_WALK : TURN_MAX_IDLE);
+
+  // Bodies turn before they walk: pace drops while facing away from the travel direction.
+  const facing = walking ? Math.max(0.1, Math.sin(move.yaw) * ai.wishX + Math.cos(move.yaw) * ai.wishZ) : 1;
+  const wantPace = ai.wishPace * facing;
+  const step = (wantPace > ai.pace ? PACE_ACCEL : PACE_DECEL) * DT;
+  ai.pace += Math.max(-step, Math.min(step, wantPace - ai.pace));
+
+  if (e.state === 'dead') { push.x = 0; push.z = 0; } else separation(zone, e);
+  let vx = ai.wishX * ai.pace * speed, vz = ai.wishZ * ai.pace * speed;
+  if (speed > 0) { vx += push.x * SEPARATION_SPEED; vz += push.z * SEPARATION_SPEED; }
+
+  // Most enemies stand still most of the time: skip the whole simulation for them.
+  if (vx === 0 && vz === 0 && move.vx === 0 && move.vz === 0 && move.grounded && move.dashT <= 0) { e.spd = 0; return; }
+
+  const x0 = move.x, z0 = move.z;
+  cmd.mx = speed > 0 ? vx / speed : 0;
+  cmd.mz = speed > 0 ? vz / speed : 0;
+  cmd.yaw = move.yaw;
+  for (let i = 0; i < COMMANDS_PER_TICK; i++) stepMovement(move, cmd, speed, zone.collision, e.radius);
+  keepOutOfSpawn(zone, e);
+  e.spd = Math.hypot(move.x - x0, move.z - z0) / DT;
+}
+
+/** Hard guarantee behind the steering: nothing (push, dash) moves an enemy into the safe circle. */
+function keepOutOfSpawn(zone: Zone, e: EnemyEntity): void {
+  const k = zone.keepOut, m = e.move;
+  const dx = m.x - k.x, dz = m.z - k.z;
+  const d = Math.hypot(dx, dz);
+  if (d >= k.r) return;
+  const ux = d > 1e-4 ? dx / d : 0, uz = d > 1e-4 ? dz / d : -1;
+  const p = resolveCollisions(zone.collision, k.x + ux * (k.r + 1e-3), k.z + uz * (k.r + 1e-3), e.radius);
+  m.x = p.x;
+  m.z = p.z;
+  if (m.grounded) m.y = zone.collision.height(m.x, m.z);
+}

@@ -1,0 +1,15 @@
+import { copyMoveState, createMoveState, resolveCollisions } from '@frontier/shared';
+import { resetControl } from './control.ts';
+import type { PlayerEntity } from './entities.ts';
+import type { Zone } from './zone.ts';
+
+/** Move a player instantly. The client drops its entities and prediction history on `zone`. */
+export function teleportPlayer(zone: Zone, p: PlayerEntity, x: number, z: number, yaw: number = p.move.yaw): void {
+  const at = resolveCollisions(zone.collision, x, z, p.radius);
+  copyMoveState(createMoveState(at.x, at.z, yaw, zone.collision), p.move);
+  resetControl(p.control);
+  p.spd = 0;
+  zone.grid.update(p);
+  p.viewReset = true;
+  p.outbox.push({ t: 'zone', zone: zone.def.id, x: p.move.x, z: p.move.z, yaw });
+}
