@@ -1,4 +1,5 @@
 import { AOI_ENTER, AOI_LEAVE, type EntityDelta, type EntityFull, type GameEvent, type SelfMove, type SelfState, type SnapMsg } from '@frontier/shared';
+import { canLoot } from '../sim/combat/loot.ts';
 import { getMoveSpeed, round2, type Entity, type PlayerEntity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
 
@@ -7,7 +8,13 @@ import type { Zone } from '../sim/zone.ts';
  * last sent. A tick's snapshot is the difference between that and the present, so the client
  * can rebuild full state from ordered deltas and an unchanged world costs almost nothing.
  */
-interface Known { sent: EntityFull; /** Tick it was last in range; anything older has left. */ seen: number }
+interface Known {
+  sent: EntityFull;
+  /** Tick it was last in range; anything older has left. */
+  seen: number;
+  /** Loot rights are personal, so this one field is tracked per viewer. */
+  loot: boolean;
+}
 
 export interface ClientView {
   known: Map<number, Known>;
@@ -25,12 +32,14 @@ export function createView(): ClientView {
 
 /** Prime the view with what `welcome` already told the client. */
 export function primeView(view: ClientView, me: PlayerEntity): void {
-  view.known.set(me.id, { sent: copyWire(me.wire), seen: -1 });
+  view.known.set(me.id, { sent: copyWire(me.wire), seen: -1, loot: false });
   view.self = { ...me.self };
 }
 
+/** The client dropped its world and its cast timers: send everything again, `self` included. */
 export function resetView(view: ClientView): void {
   view.known.clear();
+  view.self = null;
 }
 
 /** 1e-5: rounding must stay far below the 1 cm at which the client counts a correction. */
@@ -62,14 +71,17 @@ export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): S
     const known = view.known.get(e.id);
     if (known) {
       known.seen = zone.tick;
-      const delta = diffEntity(known.sent, e.wire, e === me);
+      let delta = diffEntity(known.sent, e.wire, e === me);
+      const loot = e.kind === 'enemy' && canLoot(e, me.id);
+      if (loot !== known.loot) (delta ??= { id: e.id }).loot = known.loot = loot;
       if (delta) (upd ??= []).push(delta);
       continue;
     }
     // Between the two radii only already-known entities stay visible, so edges do not flicker.
     if (e !== me && Math.hypot(e.move.x - me.move.x, e.move.z - me.move.z) > AOI_ENTER) continue;
-    view.known.set(e.id, { sent: copyWire(e.wire), seen: zone.tick });
-    (enter ??= []).push(e.wire);
+    const loot = e.kind === 'enemy' && canLoot(e, me.id);
+    view.known.set(e.id, { sent: copyWire(e.wire), seen: zone.tick, loot });
+    (enter ??= []).push(loot ? { ...e.wire, loot } : e.wire);
   }
   for (const [id, known] of view.known) {
     if (known.seen === zone.tick) continue;
@@ -119,7 +131,7 @@ function diffSelf(view: ClientView, cur: SelfState): Partial<SelfState> | null {
   const last = view.self;
   if (!last) {
     view.self = { ...cur };
-    return { ...cur };
+    return cur;
   }
   let d: Partial<SelfState> | null = null;
   for (const k of Object.keys(cur) as (keyof SelfState)[]) {

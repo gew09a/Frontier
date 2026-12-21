@@ -1,0 +1,110 @@
+import { expect, test, type Page } from '@playwright/test';
+import { createBot } from '../bots/client.ts';
+import { join, mark, photograph, pick, pressAndLook, read, since, stage, waitEvent, watchErrors, wsUrl } from './helpers.ts';
+
+test.describe.serial('M2 mage', () => {
+  let page: Page;
+  let errors: string[];
+  test.beforeAll(async ({ browser }) => {
+    page = await browser.newPage();
+    errors = watchErrors(page);
+    await join(page, { classId: 'mage', name: 'Isolde' });
+  });
+  test.afterAll(async () => { expect(errors).toEqual([]); await page.close(); });
+  const me = () => read(page, (d) => d.player!.id);
+
+  test('Firebolt: cast bar with the key press, damage at the end, mana spent', async () => {
+    await stage(page, 9, 6, { level: 6 });
+    const foe = await pick(page, 'brute');
+    const mana = await read(page, (d) => d.player!.resource);
+    const t = await mark(page);
+    const now = await pressAndLook(page, 1);
+    expect(now.events).toContain('local:cast');
+    expect(now.casting).toBe('firebolt');
+    const self = await me();
+    const hit = await waitEvent(page, t, 'Firebolt damage', (e) => e.e === 'dmg' && e.abil === 'firebolt' && e.src === self);
+    expect(hit.ev.dst).toBe(foe);
+    expect(hit.at - t).toBeGreaterThan(1500);
+    expect(await read(page, (d) => d.player!.resource)).toBeLessThan(mana);
+  });
+
+  test('stepping cancels the cast and nothing flies', async () => {
+    // The champion minds its own business at this distance, and nothing stands in between.
+    await stage(page, 0, 7, { level: 6 });
+    await pick(page, 'champion');
+    await page.keyboard.press('Digit1');
+    await page.waitForTimeout(400);
+    expect(await read(page, (d) => d.cast?.abil)).toBe('firebolt');
+    const t = await mark(page);
+    await page.keyboard.down('KeyD');
+    await page.waitForTimeout(250);
+    await page.keyboard.up('KeyD');
+    await waitEvent(page, t, 'a cancelled cast', (e) => e.e === 'local:castEnd' && e.completed === false);
+    expect(await read(page, (d) => d.gcdRemaining)).toBe(0);
+    await page.waitForTimeout(1500);
+    const self = await me();
+    expect((await since(page, t)).filter((x) => (x.ev.e === 'dmg' || x.ev.e === 'fire') && x.ev.src === self && x.ev.abil === 'firebolt')).toEqual([]);
+  });
+
+  test('Arcane Blast and Frost Nova: instant damage, and a slow that shows', async () => {
+    // A lucky Arcane Blast kills a skirmisher outright and leaves nobody to freeze; a Brute lives.
+    await stage(page, 9, 6, { level: 6 });
+    const brute = await pick(page, 'brute');
+    const self = await me();
+    const t = await mark(page);
+    await page.keyboard.press('Digit2');
+    await waitEvent(page, t, 'Arcane Blast damage', (e) => e.e === 'dmg' && e.abil === 'arcane_blast' && e.src === self);
+    await expect.poll(() => read(page, (d) => d.target?.distance ?? 99), { timeout: 12_000 }).toBeLessThan(6);
+    await page.waitForFunction(() => window.__GAME_DEBUG__!.gcdRemaining < 250);
+    await page.keyboard.press('Digit3');
+    await waitEvent(page, t, 'Frost Nova damage', (e) => e.e === 'dmg' && e.abil === 'frost_nova' && e.src === self && e.dst === brute);
+    await expect.poll(() => read(page, (d) => d.target?.auras ?? []), { timeout: 3000 }).toContain('frost_nova');
+  });
+
+  test('Arcane Mend heals me even with an enemy selected, and Shift+4 too', async () => {
+    await stage(page, 5.2, 6.5, { level: 6 });
+    await pick(page, 'skirmisher');
+    await expect.poll(() => read(page, (d) => d.player!.hp < d.player!.maxHp - 12), { timeout: 20_000 }).toBe(true);
+    const self = await me();
+    const before = await read(page, (d) => d.player!.hp);
+    let t = await mark(page);
+    await page.keyboard.press('Digit4');
+    const heal = await waitEvent(page, t, 'a heal', (e) => e.e === 'heal' && e.abil === 'arcane_mend');
+    expect(heal.ev).toMatchObject({ src: self, dst: self });
+    expect(Number(heal.ev.amt)).toBeGreaterThan(0);
+    // Hits keep coming in, so compare against what the heal alone explains.
+    const hurt = (await since(page, t)).filter((x) => x.ev.e === 'dmg' && x.ev.dst === self && x.at <= heal.at).reduce((s, x) => s + Number(x.ev.amt), 0);
+    expect(await read(page, (d) => d.player!.hp)).toBeGreaterThan(before - hurt - 25);
+    expect(await read(page, (d) => d.target?.hostile ?? true)).toBe(true);
+    t = await mark(page);
+    await page.keyboard.press('Shift+Digit4');
+    expect((await waitEvent(page, t, 'a self heal', (e) => e.e === 'heal' && e.abil === 'arcane_mend')).ev.dst).toBe(self);
+  });
+
+  test('Renewing Light ticks, Group Mend reaches a friend', async ({ baseURL }) => {
+    await stage(page, 0, 13, { level: 6 });
+    const bot = await createBot({ url: wsUrl(baseURL), name: 'Fenn', classId: 'warrior' });
+    try {
+      // Give both of us something to heal.
+      await stage(page, 5.2, 7, { level: 6 });
+      bot.send({ t: 'dev', cmd: { k: 'teleport', x: 3.8, z: 6.6 } });
+      await expect.poll(() => read(page, (d) => d.player!.hp < d.player!.maxHp || d.entities.some((e) => e.name === 'Fenn' && e.hp < e.maxHp)), { timeout: 20_000 }).toBe(true);
+      await page.evaluate(() => window.__GAME_DEBUG__!.setTarget(window.__GAME_DEBUG__!.player!.id));
+      const t = await mark(page);
+      const self = await me();
+      await page.keyboard.press('Digit5');
+      await expect.poll(() => read(page, (d) => d.player!.auras)).toContain('renewing_light');
+      await page.waitForTimeout(900);
+      await page.keyboard.press('Digit6');
+      await waitEvent(page, t, 'Group Mend on me', (e) => e.e === 'heal' && e.abil === 'group_mend' && e.dst === self);
+      await waitEvent(page, t, 'Group Mend on the friend', (e) => e.e === 'heal' && e.abil === 'group_mend' && e.dst === bot.id);
+      await expect.poll(async () => (await since(page, t)).filter((x) => x.ev.e === 'heal' && x.ev.kind === 'hot' && x.ev.dst === self).length, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
+    } finally { await bot.close(); }
+  });
+
+  test('picture: Firebolt landing', async () => {
+    await stage(page, 5.6, -2.2, { level: 8 });
+    await pick(page, 'brute');
+    await photograph(page, 'm2-mage', 'dmg', () => page.keyboard.press('Digit1'), 'firebolt');
+  });
+});

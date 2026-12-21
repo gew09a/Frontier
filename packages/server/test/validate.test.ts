@@ -47,10 +47,21 @@ describe('validation layer', () => {
     for (let i = 0; i < 180; i++) expect(code(v.check(input, false, 13_000))).toBe('ok');
   });
 
+  it('never kicks someone for holding a key down, it just ignores the surplus', () => {
+    const v = createValidator(0);
+    let passed = 0;
+    for (let i = 0; i < 30 * 60; i++) {
+      const r = v.check(buf({ t: 'loot', id: 4 }), false, (i * 1000) / 30);
+      if (r.ok) passed++; else expect(r).toMatchObject({ code: 'rate', kick: false });
+    }
+    expect(passed).toBeLessThan(5 * 60 + 15);
+    expect(v.strikes).toBe(0);
+  });
+
   it('kicks a flood quickly', () => {
     const v = createValidator(0);
     let n = 0;
     for (; n < 5000; n++) { const r = v.check(buf({ t: 'ping', c: 1 }), false, n * 0.1); if (!r.ok && r.kick) break; }
-    expect(n).toBeLessThan(60);
+    expect(n).toBeLessThan(400);
   });
 });

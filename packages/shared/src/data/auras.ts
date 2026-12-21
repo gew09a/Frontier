@@ -10,7 +10,10 @@ const list: AuraDef[] = [
   { id: 'crippling_ash', name: 'Crippling Ash', desc: 'Movement slowed by 35%.', school: 'shadow', harmful: true, durationMs: 3000, maxStacks: 1, speedMult: 0.65 },
   { id: 'brute_daze', name: 'Dazed', desc: 'Movement slowed by 50%.', school: 'physical', harmful: true, durationMs: 1800, maxStacks: 1, speedMult: 0.5 },
   { id: 'champion_enrage', name: 'Ashen Fury', desc: 'Damage increased by 35%.', school: 'fire', harmful: false, durationMs: 0, maxStacks: 1, damageDoneMult: 1.35 },
-  { id: 'spawn_shield', name: 'Safeguard', desc: 'Freshly risen. Immune until you act.', school: 'holy', harmful: false, durationMs: 3000, maxStacks: 1, damageTakenMult: 0 },
+  { id: 'spawn_shield', name: 'Safeguard', desc: 'Freshly risen. Immune until you act.', school: 'holy', harmful: false, durationMs: 3000, maxStacks: 1, damageTakenMult: 0, dropsOnAttack: true },
 ];
 
 export const AURAS: Readonly<Record<string, AuraDef>> = Object.fromEntries(list.map((a) => [a.id, a]));
+
+/** Given to players when they respawn. */
+export const RESPAWN_AURA = 'spawn_shield';

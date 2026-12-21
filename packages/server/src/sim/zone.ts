@@ -1,5 +1,6 @@
 import { collisionForZone, type CollisionWorld, type EnemySpawn, type GameEvent, type Rng, type ZoneDef } from '@frontier/shared';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
+import type { Impact, Telegraph } from './combat/model.ts';
 import { refreshWire, type EnemyEntity, type Entity, type PlayerEntity } from './entities.ts';
 
 /** Enemies never step inside this radius around the player spawn, whatever they are doing. */
@@ -31,6 +32,9 @@ export interface Zone {
   grid: EntityGrid;
   slots: SpawnSlot[];
   events: ZoneEvent[];
+  /** Projectiles in flight and blows being wound up. */
+  impacts: Impact[];
+  telegraphs: Telegraph[];
   keepOut: { x: number; z: number; r: number };
   rng: Rng;
   nextId(): number;
@@ -42,7 +46,7 @@ export interface Zone {
 export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: number): Zone {
   return {
     def, collision: collisionForZone(def), entities: new Map(), players: new Map(), enemies: new Map(),
-    grid: createEntityGrid(), slots: def.spawns.map((spawn) => ({ spawn, entityId: null, respawnAt: 0 })), events: [],
+    grid: createEntityGrid(), slots: def.spawns.map((spawn) => ({ spawn, entityId: null, respawnAt: 0 })), events: [], impacts: [], telegraphs: [],
     keepOut: { x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS },
     rng, nextId, tick: 0, now,
   };

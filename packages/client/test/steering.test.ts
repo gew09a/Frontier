@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { desiredFacing, moveDirection, turnToward, type FacingInput } from '../src/input/steering.ts';
+import { belongsToControl } from '../src/input/focus.ts';
 import { createBindings } from '../src/input/bindings.ts';
-import { createEventTimeline, isImmediate } from '../src/game/EventTimeline.ts';
 
 describe('steering', () => {
   const v = { x: 0, z: 0 };
@@ -35,6 +35,21 @@ describe('steering', () => {
   ])('%s', (_name, patch, want) => { expect(desiredFacing({ ...base, ...patch })).toBeCloseTo(want); });
 });
 
+describe('keyboard focus', () => {
+  const input = (type: string) => ({ tagName: 'INPUT', type });
+  it('gives text fields every key', () => {
+    for (const t of [input('text'), input('password'), { tagName: 'INPUT' }, { tagName: 'TEXTAREA' }, { tagName: 'DIV', isContentEditable: true }]) expect(belongsToControl(t, 'KeyW')).toBe(true);
+  });
+  it('lets the character walk while a slider or checkbox has the focus', () => {
+    expect(belongsToControl(input('range'), 'KeyW')).toBe(false);
+    expect(belongsToControl(input('range'), 'ArrowLeft')).toBe(true);
+    expect(belongsToControl(input('checkbox'), 'KeyS')).toBe(false);
+    expect(belongsToControl(input('checkbox'), 'Space')).toBe(true);
+    expect(belongsToControl({ tagName: 'BUTTON' }, 'Digit1')).toBe(false);
+    expect(belongsToControl(null, 'KeyW')).toBe(false);
+  });
+});
+
 describe('bindings', () => {
   const store = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); } }; };
   it('prefers exact chords and falls back to the bare key', () => {
@@ -44,6 +59,7 @@ describe('bindings', () => {
     expect(b.lookup('KeyW', true, false, false)).toBe('forward');
     expect(b.lookup('KeyW', false, true, false)).toBeNull();
     expect(b.lookup('KeyE', false, false, false)).toBe('strafeRight');
+    expect(b.lookup('Digit4', true, false, false)).toBe('self4');
   });
   it('rebinds, takes the key from its old owner and remembers', () => {
     const s = store();
@@ -54,30 +70,5 @@ describe('bindings', () => {
     expect(again.lookup('Space', false, false, false)).toBeNull();
     again.reset();
     expect(createBindings(s).lookup('Space', false, false, false)).toBe('jump');
-  });
-});
-
-describe('event timeline policy', () => {
-  it('shows what involves me at once and lets the rest wait for its bodies', () => {
-    const dmg = (src: number, dst: number) => ({ e: 'dmg', src, dst, abil: null, amt: 1, crit: false, school: 'physical', kind: 'auto' }) as const;
-    expect(isImmediate(dmg(1, 9), 1)).toBe(true);
-    expect(isImmediate(dmg(9, 1), 1)).toBe(true);
-    expect(isImmediate(dmg(8, 9), 1)).toBe(false);
-    expect(isImmediate({ e: 'castStop', src: 9, abil: 'x', reason: 'interrupted', by: 1 }, 1)).toBe(true);
-    expect(isImmediate({ e: 'castStop', src: 9, abil: 'x', reason: 'interrupted', by: 8 }, 1)).toBe(false);
-    expect(isImmediate({ e: 'teleStop', id: 4 }, 1)).toBe(true);
-  });
-
-  it('releases in order when the playhead arrives, and forgets what a sleeping tab missed', () => {
-    const seen: number[] = [];
-    const t = createEventTimeline((e) => { if (e.e === 'evade') seen.push(e.id); });
-    t.push({ e: 'evade', id: 1 }, 100, 99);
-    t.push({ e: 'evade', id: 2 }, 150, 99);
-    t.push({ e: 'evade', id: 3 }, 9000, 99);
-    t.release(99); expect(seen).toEqual([]);
-    t.release(120); expect(seen).toEqual([1]);
-    t.release(8000); expect(seen).toEqual([1]);
-    t.release(9001); expect(seen).toEqual([1, 3]);
-    expect(t.pending).toBe(0);
   });
 });

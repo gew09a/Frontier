@@ -94,9 +94,9 @@ describe('command queue and time budget', () => {
     expect(takeReadyAction(c, 50)).toBeNull();
     enqueueCommands(c, batch(4, 3), 100);
     tick(c, 100);
-    expect(takeReadyAction(c, 100)?.req).toBe(1);
+    expect(takeReadyAction(c, 100)?.msg).toMatchObject({ req: 1 });
     queueAction(c, { t: 'cast', req: 2, abil: 'disengage', target: null, seq: 9999 }, 100);
     expect(takeReadyAction(c, 200)).toBeNull();
-    expect(takeReadyAction(c, 400)?.req).toBe(2);
+    expect(takeReadyAction(c, 400)?.msg).toMatchObject({ req: 2 });
   });
 });

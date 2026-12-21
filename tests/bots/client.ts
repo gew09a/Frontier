@@ -1,7 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import { WebSocket } from 'ws';
 import {
-  INPUT_DT, PLAYER_SPEED, collisionForZone, copyMoveState, createMoveState, stepMovement, ZONES,
+  ABILITIES, INPUT_DT, PLAYER_SPEED, collisionForZone, copyMoveState, createMoveState, startDash, stepMovement, ZONES,
   type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type GameEvent, type MoveCommand, type MoveState,
   type SelfMove, type SelfState, type ServerMsg, type SnapMsg, type WireCommand, type ZoneDef,
 } from '@frontier/shared';
@@ -50,6 +50,10 @@ export interface Bot {
   sendRaw(data: string | Buffer): void;
   /** Run one command through prediction and queue it for sending. */
   step(cmd: Omit<WireCommandParts, 'seq'>): number;
+  /** Press an ability. Dashes are predicted on their exact step, like the browser client does. */
+  cast(abil: string, target?: number | null): number;
+  /** Estimated server clock, the one all event times are on. */
+  serverNow(): number;
   moveToward(x: number, z: number): number;
   stop(): void;
   /** Distance between prediction and truth found at each reconciliation since the last reset. */
@@ -78,7 +82,11 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   const waiters = new Set<() => void>();
   const sendEvery = opts.sendEveryMs ?? 33;
 
-  let id = 0, seq = 0, rtt = 0;
+  const dashes: { req: number; seq: number; yaw: number; distance: number; seconds: number; hop: number }[] = [];
+
+  let id = 0, seq = 0, rtt = 0, req = 0;
+  /** Server clock minus ours, from the fastest round trip seen: the least distorted one. */
+  let offset = 0, bestRtt = Infinity;
   let me: EntityFull | null = null, self: SelfState | null = null;
   let world: CollisionWorld | null = null, state: MoveState | null = null;
   let truth: SelfMove | null = null, lastSnap: SnapMsg | null = null;
@@ -105,6 +113,19 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     while (outgoing.length > 0) send({ t: 'input', c: outgoing.splice(0, 30) });
   };
 
+  const cast: Bot['cast'] = (abil, target = me?.tgt ?? null) => {
+    flush();
+    send({ t: 'cast', req: ++req, abil, target, seq });
+    for (const e of ABILITIES[abil]?.effects ?? []) {
+      // Same gate as the browser: nothing is predicted that we already know will be refused.
+      if (e.t !== 'dash' || !state || me?.st === 'dead' || (self?.cds[abil] ?? 0) > performance.now() + offset + rtt / 2) continue;
+      const d = { req, seq, yaw: state.yaw + (e.dir === 'back' ? Math.PI : 0), distance: e.distance, seconds: e.seconds, hop: e.hop };
+      dashes.push(d);
+      startDash(state, Math.sin(d.yaw), Math.cos(d.yaw), d.distance, d.seconds, d.hop);
+    }
+    return req;
+  };
+
   const poll = (): void => {
     const now = performance.now();
     if (now - lastPing > 500) { lastPing = now; send({ t: 'ping', c: now }); }
@@ -125,6 +146,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     state = createMoveState(x, z, yaw, world);
     pending.length = 0;
     outgoing.length = 0;
+    dashes.length = 0;
   };
   const zoneDef = (zone: string): ZoneDef => {
     const def = opts.zoneDef ?? ZONES[zone as keyof typeof ZONES];
@@ -141,7 +163,11 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     pending.splice(0, drop);
     const x = state.x, y = state.y, z = state.z;
     copyMoveState({ x: m.x, y: m.y, z: m.z, vx: m.vx, vy: m.vy, vz: m.vz, yaw: state.yaw, grounded: m.g, dashT: m.dT, dashVx: m.dx, dashVz: m.dz }, state);
-    for (const cmd of pending) stepMovement(state, cmd, speed, world);
+    while (dashes.length > 0 && dashes[0]!.seq <= m.ack) dashes.shift();
+    for (const cmd of pending) {
+      stepMovement(state, cmd, speed, world);
+      for (const d of dashes) if (d.seq === cmd.seq) startDash(state, Math.sin(d.yaw), Math.cos(d.yaw), d.distance, d.seconds, d.hop);
+    }
     errors.push(Math.hypot(state.x - x, state.y - y, state.z - z));
   };
 
@@ -166,13 +192,23 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   const onMessage = (msg: ServerMsg): void => {
     switch (msg.t) {
       case 'snap': onSnap(msg); return;
-      case 'pong': rtt = performance.now() - msg.c; return;
+      case 'pong': {
+        const now = performance.now();
+        rtt = now - msg.c;
+        if (rtt < bestRtt) { bestRtt = rtt; offset = msg.s + rtt / 2 - now; }
+        return;
+      }
       case 'welcome':
         id = msg.id; self = msg.self; me = msg.you;
         entities.set(id, msg.you);
         load(zoneDef(msg.zone), msg.you.x, msg.you.z, msg.you.yaw);
         clock = performance.now();
         break;
+      case 'castResult': {
+        const i = msg.ok ? -1 : dashes.findIndex((d) => d.req === msg.req);
+        if (i >= 0) dashes.splice(i, 1);
+        break;
+      }
       case 'zone':
         entities.clear();
         load(zoneDef(msg.zone), msg.x, msg.z, msg.yaw);
@@ -202,7 +238,8 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     get rtt() { return rtt; },
     get closed() { return closed; },
     onSnap: null,
-    send, sendRaw, step,
+    send, sendRaw, step, cast,
+    serverNow: () => performance.now() + offset,
     moveToward(x, z) {
       const dx = x - state!.x, dz = z - state!.z, d = Math.hypot(dx, dz);
       if (d < 0.05) { input.mx = 0; input.mz = 0; return d; }

@@ -11,7 +11,8 @@ const FAST_FPS = 58;
 
 export interface RenderStats { drawCalls: number; triangles: number }
 
-export interface RendererOptions { quality: 'auto' | 'low' | 'high'; settings: ClientSettings }
+export type RenderQuality = 'auto' | 'low' | 'high';
+export interface RendererOptions { quality: RenderQuality; settings: ClientSettings }
 
 /** Everything that is specific to one graphics API lives behind this, so WebGPU can be a second factory. */
 export interface GraphicsBackend {
@@ -55,6 +56,7 @@ export interface Renderer {
   readonly height: number;
   /** Current pixel ratio after automatic scaling. */
   readonly pixelRatio: number;
+  setQuality(q: RenderQuality): void;
   setEnvironment(env: EnvironmentView | null): void;
   /** The environment has already moved its sun, sky and shadow frustum for this frame. */
   render(frameMs: number): void;
@@ -62,8 +64,8 @@ export interface Renderer {
 }
 
 export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions): Renderer {
-  const low = opts.quality === 'low';
-  const backend = createWebGLBackend(canvas, !low);
+  let quality = opts.quality;
+  const backend = createWebGLBackend(canvas, quality !== 'low');
   const scene = new THREE.Scene();
   const fog = new THREE.Fog(0x1b1f2a, 30, 120);
   const background = new THREE.Color(0x1b1f2a);
@@ -83,7 +85,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   const applySize = () => {
     width = Math.max(1, window.innerWidth);
     height = Math.max(1, window.innerHeight);
-    ratio = low ? 0.5 : Math.max(0.5, Math.min(MAX_DPR, window.devicePixelRatio || 1) * scale);
+    ratio = quality === 'low' ? 0.5 : Math.max(0.5, Math.min(MAX_DPR, window.devicePixelRatio || 1) * scale);
     backend.setSize(width, height, ratio);
     camera.aspect = width / height;
     // Keep the horizontal view on narrow windows: seeing flankers matters more than seeing sky.
@@ -95,7 +97,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
 
   const adaptResolution = (frameMs: number) => {
     // A single hitch (loading, tab switch) says nothing about fill rate.
-    if (opts.quality !== 'auto' || frameMs > 250) return;
+    if (quality !== 'auto' || frameMs > 250) return;
     avgMs += (frameMs - avgMs) * 0.05;
     const fps = 1000 / avgMs;
     slowMs = fps < SLOW_FPS ? slowMs + frameMs : 0;
@@ -124,6 +126,11 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     get width() { return width; },
     get height() { return height; },
     get pixelRatio() { return ratio; },
+    setQuality(q) {
+      quality = q;
+      scale = 1;
+      applySize();
+    },
     setEnvironment(next) {
       if (env) { scene.remove(env.object); env.dispose(); }
       env = next;
@@ -132,7 +139,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     render(frameMs) {
       adaptResolution(frameMs);
       if (env) {
-        const shadows = opts.settings.shadows && !low;
+        const shadows = opts.settings.shadows && quality !== 'low';
         backend.setShadows(shadows);
         env.sun.castShadow = shadows;
         background.copy(env.mood.sky);

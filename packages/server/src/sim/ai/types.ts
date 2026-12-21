@@ -4,15 +4,18 @@ import type { Zone } from '../zone.ts';
 /**
  * Enemy brains are an explicit state machine: each state is `enter` + `tick`, and `tick` returns
  * the next state or null to stay. States only write `wish*` and `lookYaw`; enemyMotion turns
- * those into movement. M2 adds chase / attack / evade here, and the exhaustive table in
- * systems/enemyAi.ts then refuses to compile until each one has a handler.
+ * those into movement. The table in systems/enemyAi.ts is exhaustive over these ids.
+ *
+ *   idle ⇄ roam → alert → chase ⇄ attack ⇄ cast
+ *                    any of these → evade → idle
  */
-export type AiStateId = 'idle' | 'roam';
+export type AiStateId = 'idle' | 'roam' | 'alert' | 'chase' | 'attack' | 'cast' | 'evade';
 
 export interface EnemyAi {
   state: AiStateId;
-  /** Server time the state was entered (-1 = just spawned), and when it wants to end (state-specific). */
+  /** Server time the state was entered; -1 = requested, its `enter` has not run yet. */
   since: number;
+  /** When the state wants to end (state-specific). */
   until: number;
   /** Where it is walking. */
   goalX: number; goalZ: number;
@@ -23,11 +26,20 @@ export interface EnemyAi {
   pace: number;
   lookYaw: number;
   nextLookAt: number;
-  /** Side last used to get around an obstacle; keeps it from dithering left/right. */
+  /** Side it is getting around an obstacle on, 0 = none (see steering.ts). */
   side: number;
   /** Stuck detection while walking: closest it has been to the goal, and when that improved. */
   bestDist: number;
   bestAt: number;
+  /** Pulled: when the reaction delay is over. */
+  reactAt: number;
+  /** Last time it could attack or was getting somewhere. Standing helpless too long means evade. */
+  usefulAt: number;
+  /** Shuffling around while attacking: sideways drift on the ring around the target, and until when. */
+  drift: number;
+  nextDriftAt: number;
+  /** Ranged only: no stepping back before this time, so melee players are not kited forever. */
+  nextRetreatAt: number;
 }
 
 export interface AiState {
@@ -38,8 +50,15 @@ export interface AiState {
 export function createEnemyAi(yaw: number): EnemyAi {
   return {
     state: 'idle', since: -1, until: 0, goalX: 0, goalZ: 0, wishX: 0, wishZ: 0, wishPace: 0, pace: 0,
-    lookYaw: yaw, nextLookAt: 0, side: 1, bestDist: 0, bestAt: 0,
+    lookYaw: yaw, nextLookAt: 0, side: 0, bestDist: 0, bestAt: 0,
+    reactAt: 0, usefulAt: 0, drift: 0, nextDriftAt: 0, nextRetreatAt: 0,
   };
+}
+
+/** Change state from outside the AI (a pull, a hit). The AI system runs `enter` on its next turn. */
+export function requestState(e: EnemyEntity, state: AiStateId): void {
+  e.ai.state = state;
+  e.ai.since = -1;
 }
 
 export function stopMoving(ai: EnemyAi): void {

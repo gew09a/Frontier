@@ -108,7 +108,7 @@ describe('LocalPlayer', () => {
     expect(me.facing).toBeGreaterThan(1);
     expect(me.facing).toBeLessThan(2.2);
     // The drawn turn is quick but not a cut.
-    expect(Math.abs(me.visualYaw - Math.PI)).toBeLessThan(0.3);
+    expect(Math.abs(me.visualYaw - Math.PI)).toBeLessThan(0.6);
     for (let i = 0; i < 40; i++) frame(17);
     expect(me.facing).toBeCloseTo(Math.PI);
     expect(me.visualYaw).toBeCloseTo(Math.PI);

@@ -3,9 +3,11 @@ import {
   type CastFailReason, type ClientMsg, type CollisionWorld, type PlayerAbilityDef,
 } from '@frontier/shared';
 import type { EventBus, Intents } from '../contracts.ts';
-import { createTabCycle, type TabCandidate, type TabView } from '../input/tabTarget.ts';
+import { bestTarget, createTabCycle, type TabCandidate, type TabView } from '../input/tabTarget.ts';
 import type { Prediction } from '../net/Prediction.ts';
 import { CastPredictor } from './CastPredictor.ts';
+import type { EventDirector } from './combat/EventDirector.ts';
+import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
 import type { GameEntity, GameState } from './State.ts';
 
@@ -13,6 +15,8 @@ import type { GameEntity, GameState } from './State.ts';
 const INTERACT_RANGE = 4.5;
 
 export interface GameIntents extends Intents {
+  /** Shift+slot: use the ability on yourself where that makes sense. */
+  castSlotOnSelf(slot: number): void;
   targetPrevious(): void;
   /** F: loot the nearest corpse, else use the nearest object or person. */
   interactNearest(): void;
@@ -31,6 +35,8 @@ export interface IntentsDeps {
   flush(): void;
   local(): LocalPlayer;
   world(): CollisionWorld | null;
+  clock: ImpactClock;
+  director(): EventDirector;
   cameraYaw(): number;
 }
 
@@ -65,11 +71,11 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
   const caster = new CastPredictor({
     now: () => state.serverNow(),
     lead: () => Math.min(250, state.ping / 2),
-    self: () => state.self,
+    self: () => state.truth,
     level: () => state.me?.level ?? 1,
     auras: () => state.me?.auras ?? [],
     alive: () => state.me !== null && state.me.state !== 'dead',
-    moving: () => d.local().moving,
+    movingFor: () => d.local().movingFor,
     checkTarget,
     send(abil, target) {
       const req = nextReq++;
@@ -88,6 +94,19 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     },
     cancelMovement: (req) => prediction.cancelDash(req),
     confirmMovement: (req) => prediction.confirmDash(req),
+    release(def, target) {
+      const me = state.me;
+      if (!me) return;
+      const at = def.area.k === 'aroundTarget' ? state.entities.get(target ?? -1) ?? me : me;
+      const t = state.entities.get(target ?? -1);
+      const flight = def.projectileSpeed > 0 && t ? (Math.hypot(t.x - me.x, t.z - me.z) / def.projectileSpeed) * 1000 : def.impactDelayMs;
+      // For a finished cast the server has told us the exact end; a key press has to travel first.
+      const serverCast = def.castMs > 0 && me.cast?.abil === def.id ? me.cast.end : null;
+      d.director().predictFire({
+        abil: def.id, target, x: at.x, z: at.z, yaw: d.local().facing,
+        tick: serverCast ?? d.clock.castTick(state.serverNow()), learn: def.castMs === 0, delayMs: flight,
+      });
+    },
   });
 
   const candidates = (): TabCandidate[] => {
@@ -114,15 +133,24 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     if (id !== null) setTarget(id);
   };
 
+  /** Pick a fight: the best enemy in view, unless one is already selected. */
+  const acquire = () => {
+    const me = state.me;
+    if (!me || isLiveEnemy(state.target)) return;
+    view.x = me.x; view.z = me.z; view.cameraYaw = d.cameraYaw();
+    const id = bestTarget(view, candidates());
+    if (id !== null) setTarget(id);
+  };
+
   const setAuto = (on: boolean) => {
-    if (state.self) state.self = { ...state.self, auto: on };
+    if (state.truth) { state.truth = { ...state.truth, auto: on }; state.spend(caster.pendingCost); }
     send({ t: 'auto', on });
   };
 
   const resolveTarget = (def: PlayerAbilityDef, override: number | null | undefined): number | null => {
     if (override !== undefined && override !== null) return override;
     if (def.target === 'enemy') {
-      if (!isLiveEnemy(state.target)) cycle('next');
+      acquire();
       return state.targetId;
     }
     if (def.target === 'ally') {
@@ -137,6 +165,11 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       if (!state.classId) return;
       const def = abilitiesForClass(state.classId).find((a) => a.slot === slot);
       if (def) intents.castAbility(def.id);
+    },
+    castSlotOnSelf(slot) {
+      const def = state.classId ? abilitiesForClass(state.classId).find((a) => a.slot === slot) : undefined;
+      // On an attack, Shift is just a finger in the wrong place.
+      if (def) intents.castAbility(def.id, def.target === 'ally' ? state.selfId : undefined);
     },
     castAbility(abil, targetOverride) {
       const def = ABILITIES[abil];
@@ -157,7 +190,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     targetPrevious() { cycle('previous'); },
     toggleAuto() {
       const on = !(state.self?.auto ?? false);
-      if (on && !isLiveEnemy(state.target)) cycle('next');
+      if (on) acquire();
       setAuto(on);
     },
     interact(id) { send({ t: 'interact', id }); },

@@ -40,7 +40,7 @@ varying vec4 vTint;
 varying vec4 vState;
 `;
 
-/** Column layout of the state "bone": cast rgb+intensity, rim rgb+strength, tint rgb+amount, flash/emissive/highlight/- */
+/** Column layout of the state "bone": cast rgb+intensity, rim rgb+strength, tint rgb+amount, flash/emissive/highlight/flash rim bias */
 const SKIN_BODY = /* glsl */`
 {
   mat4 st = getBoneMatrix( 0.0 );

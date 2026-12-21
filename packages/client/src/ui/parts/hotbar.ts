@@ -1,0 +1,156 @@
+import { AURAS, abilitiesForClass, CLASSES, type ClassId, type PlayerAbilityDef, type WireAura } from '@frontier/shared';
+import type { ActionId } from '../../input/bindings.ts';
+import { animate, div, flagOf, h, keepFocusOut, textOf, varOf } from '../dom.ts';
+import { iconClass } from '../icons/index.ts';
+import { cooldownText } from '../logic/format.ts';
+import { outOfRange, sweepOf, type Sweep, type SweepInput } from '../logic/slot.ts';
+import { describe, facts, overTime } from '../logic/tooltip.ts';
+import type { Part, Ui } from '../ui.ts';
+import type { InterruptWatch } from './interrupt.ts';
+import { tipFacts, tipText, tipTitle } from './tooltip.ts';
+
+interface Slot {
+  el: HTMLButtonElement;
+  def: PlayerAbilityDef | null;
+  /** Aura this button toggles, e.g. Defensive Stance. */
+  toggles: string | null;
+  sweep(p: number): void;
+  count(t: string): void;
+  key(t: string): void;
+  sweeping(v: boolean): void;
+  cooling(v: boolean): void;
+  poor(v: boolean): void;
+  far(v: boolean): void;
+  queued(v: boolean): void;
+  on(v: boolean): void;
+  locked(v: boolean): void;
+  hint(v: boolean): void;
+  lock(t: string): void;
+  ring: HTMLElement;
+  wasCooling: boolean;
+}
+
+const hasAura = (auras: readonly WireAura[], id: string): boolean => { for (const a of auras) if (a.id === id) return true; return false; };
+
+export function createHotbar(ui: Ui, interrupt: InterruptWatch): Part {
+  const { state, intents } = ui.g;
+  const root = div('hb', ui.layers.dock);
+  root.setAttribute('role', 'toolbar');
+  root.setAttribute('aria-label', 'Abilities');
+  let slots: Slot[] = [];
+  let auto: Slot | null = null;
+  const byAbility = new Map<string, Slot>();
+  let cls: ClassId | null = null;
+
+  const doneMult = (): number => {
+    let m = 1;
+    for (const a of state.me?.auras ?? []) m *= AURAS[a.id]?.damageDoneMult ?? 1;
+    return m;
+  };
+
+  const build = (icon: string, label: string, extra = ''): Slot => {
+    const el = h('button', `hb__slot ${extra}`, root, { type: 'button', tabindex: '-1', 'aria-label': label });
+    keepFocusOut(el);
+    const face = div('hb__face', el);
+    div(`hb__art ${icon}`, face);
+    const sweep = div('hb__sweep', face);
+    div('hb__frame', el);
+    const ring = div('hb__ring', el);
+    const count = div('hb__count', el), key = div('hb__key', el);
+    const lock = div('hb__lock', el);
+    div(iconClass('gl', 'lock'), lock);
+    return {
+      el, ring, def: null, toggles: null, wasCooling: false,
+      sweep: varOf(sweep, '--p', 180), count: textOf(count), key: textOf(key), lock: textOf(div('hb__lv', lock)),
+      sweeping: flagOf(el, 'is-sweeping'), cooling: flagOf(el, 'is-cooling'), poor: flagOf(el, 'is-poor'), far: flagOf(el, 'is-far'),
+      queued: flagOf(el, 'is-queued'), on: flagOf(el, 'is-on'), locked: flagOf(el, 'is-locked'), hint: flagOf(el, 'is-hint'),
+    };
+  };
+
+  const rebuild = (c: ClassId) => {
+    cls = c;
+    root.replaceChildren();
+    byAbility.clear();
+    const autoDef = CLASSES[c].auto;
+    auto = build(iconClass('ab', `auto_${c}`), 'Auto-attack', 'hb__slot--auto');
+    auto.key(ui.key('toggleAuto'));
+    auto.el.addEventListener('click', () => intents.toggleAuto());
+    ui.tips.attach(auto.el, (into) => {
+      tipTitle(into, 'Auto-attack');
+      tipFacts(into, [autoDef.range > 5 ? `${autoDef.range} m range` : 'Melee', `every ${(autoDef.intervalMs / 1000).toFixed(1)} sec`]);
+      tipText(into, `Keep attacking your target between abilities. ${autoDef.resourceGain > 0 ? `Each hit builds ${autoDef.resourceGain} ${CLASSES[c].resource.name}.` : ''}`);
+      tipText(into, state.self?.auto ? 'On' : 'Off', 'is-dim');
+      return true;
+    });
+    slots = abilitiesForClass(c).map((def) => {
+      const s = build(iconClass('ab', def.id), def.name);
+      s.def = def;
+      const toggle = def.effects.find((e) => e.t === 'toggleAura');
+      s.toggles = toggle?.t === 'toggleAura' ? toggle.aura : null;
+      s.el.dataset.school = def.school;
+      s.key(ui.key(`slot${def.slot}` as ActionId));
+      s.lock(String(def.levelReq));
+      s.el.addEventListener('click', () => intents.castSlot(def.slot));
+      ui.tips.attach(s.el, (into) => {
+        const stats = { power: state.self?.stats.power ?? 0, done: doneMult() };
+        tipTitle(into, def.name);
+        tipFacts(into, facts(def));
+        tipText(into, describe(def, stats));
+        const more = overTime(def, stats);
+        if (more) tipText(into, more);
+        if ((state.me?.level ?? 1) < def.levelReq) tipText(into, `Unlocks at level ${def.levelReq}`, 'is-warn');
+        return true;
+      });
+      byAbility.set(def.id, s);
+      return s;
+    });
+  };
+
+  const press = (s: Slot | undefined) => {
+    if (!s) return;
+    animate(s.el, ui.calm ? [{ filter: 'brightness(1.6)' }, { filter: 'none' }]
+      : [{ transform: 'translateY(4px) scale(.93)', filter: 'brightness(1.75)' }, { transform: 'translateY(3px) scale(.95)', filter: 'brightness(1.25)', offset: 0.45 }, { transform: 'none', filter: 'none' }], 190);
+  };
+  ui.on('local:cast', (ev) => press(byAbility.get(ev.abil)));
+  // Refused by the server: the sweep is already gone. No "ready" pulse for something that never happened.
+  ui.on('local:rollback', (ev) => { const s = byAbility.get(ev.abil); if (s) s.wasCooling = false; });
+  ui.on('local:castFail', (ev) => {
+    const s = byAbility.get(ev.abil);
+    if (s && !ui.calm) animate(s.el, [0, -4, 4, -3, 2, 0].map((x) => ({ transform: `translateX(${x}px)` })), 200);
+  });
+
+  const input: SweepInput = { srv: 0, gcd: false, gcdStart: 0, gcdEnd: 0, cdEnd: 0, cdMs: 0 };
+  const sweep: Sweep = { p: 1, left: 0, cooling: false };
+
+  return {
+    update(_dt, _now, srv) {
+      const me = state.me, self = state.self, c = state.classId;
+      if (!me || !self || !c) return;
+      if (c !== cls) rebuild(c);
+      const t = state.target, queued = state.queued;
+      const stopIt = interrupt.key !== '' && !interrupt.far && !!t?.cast?.interruptible && t.hostile && srv < t.cast.end;
+      input.srv = srv; input.gcdStart = state.gcdStart; input.gcdEnd = state.gcdEnd;
+      for (const s of slots) {
+        const def = s.def!;
+        const locked = me.level < def.levelReq;
+        s.locked(locked);
+        input.gcd = def.gcd; input.cdEnd = state.cooldownEnd(def.id); input.cdMs = def.cooldownMs;
+        sweepOf(input, sweep);
+        s.sweeping(sweep.p < 1 && !locked);
+        s.sweep(sweep.p);
+        s.cooling(sweep.cooling);
+        s.count(locked ? '' : cooldownText(sweep.left));
+        if (s.wasCooling && !sweep.cooling && !locked) {
+          animate(s.ring, ui.calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'scale(.86)' }, { opacity: 0, transform: 'scale(1.42)' }], 420);
+        }
+        s.wasCooling = sweep.cooling;
+        s.poor(!locked && def.cost > self.res);
+        s.far(!locked && outOfRange(def, me, t));
+        s.queued(queued === def.id);
+        s.on(s.toggles !== null && hasAura(me.auras, s.toggles));
+        s.hint(stopIt && def.id === interrupt.abil);
+      }
+      auto?.on(self.auto);
+    },
+  };
+}

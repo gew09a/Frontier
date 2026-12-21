@@ -103,3 +103,122 @@ export function analysePaths(paths: readonly RecordedPath[]): { moved: number; f
   }
   return r;
 }
+
+/** The game socket behind the page's own origin, for bots that join the same world. */
+export const wsUrl = (baseURL: string | undefined, lag = false): string => `${baseURL!.replace('http', 'ws')}${lag ? '/ws-lag' : '/ws'}`;
+
+// ── Combat ──────────────────────────────────────────────────────────────────────
+
+export interface LoggedEvent { at: number; ev: { e: string } & Record<string, unknown> }
+
+/** Page time, to ask for everything that happened after it. */
+export const mark = (page: Page): Promise<number> => page.evaluate(() => performance.now());
+
+export const since = (page: Page, t: number): Promise<LoggedEvent[]> =>
+  page.evaluate((from) => window.__GAME_DEBUG__!.events.filter((x) => x.at >= from), t) as unknown as Promise<LoggedEvent[]>;
+
+/** Wait for a server event after `t`; fails with a readable list of what came instead. */
+export async function waitEvent(page: Page, t: number, what: string, match: (ev: LoggedEvent['ev']) => boolean, timeout = 15_000): Promise<LoggedEvent> {
+  const end = Date.now() + timeout;
+  for (;;) {
+    const list = await since(page, t);
+    const hit = list.find((x) => match(x.ev));
+    if (hit) return hit;
+    if (Date.now() > end) throw new Error(`no ${what} within ${timeout} ms. Events: ${list.filter((x) => x.ev.e !== 'local:footstep').map((x) => `${x.ev.e}${x.ev.abil ? `:${String(x.ev.abil)}` : ''}${x.ev.reason ? `(${String(x.ev.reason)})` : ''}`).slice(-40).join(' ')}`);
+    await page.waitForTimeout(60);
+  }
+}
+
+/** Stand at (x, z) with fresh enemies and full bars, looking north. */
+export async function stage(page: Page, x: number, z: number, o: { level?: number; reset?: boolean; god?: boolean } = {}): Promise<void> {
+  await page.evaluate(({ x, z, o }) => {
+    const d = window.__GAME_DEBUG__!;
+    d.setMove(0, 0);
+    if (o.level && d.player!.level !== o.level) d.dev({ k: 'level', level: o.level });
+    if (o.reset ?? true) d.dev({ k: 'resetZone' });
+    d.dev({ k: 'god', on: o.god ?? false });
+    d.dev({ k: 'heal' });
+    d.dev({ k: 'teleport', x, z });
+  }, { x, z, o });
+  await page.waitForFunction(({ x, z }) => {
+    const d = window.__GAME_DEBUG__!;
+    return d.player && Math.hypot(d.player.x - x, d.player.z - z) < 1.5 && d.entities.filter((e) => e.hostile && e.state !== 'dead').length >= 7 && d.entities.every((e) => e.hasView);
+  }, { x, z });
+  await page.waitForTimeout(250);
+}
+
+/** Esc closes windows one by one and then opens Settings, so stop as soon as none is left. */
+export async function closeWindows(page: Page): Promise<void> {
+  for (let i = 0; i < 6 && (await page.locator('.hud__windows .win:visible').count()) > 0; i++) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
+  }
+  await expect(page.locator('.hud__windows .win:visible')).toHaveCount(0);
+}
+
+/** Select the nearest living enemy of a kind, face it, and return its id. */
+export async function pick(page: Page, def: string): Promise<number> {
+  const id = await page.evaluate((want) => {
+    const d = window.__GAME_DEBUG__!;
+    const e = d.entities.find((x) => x.def === want && x.state !== 'dead' && x.state !== 'evade');
+    if (!e) return -1;
+    d.setTarget(e.id);
+    d.look(Math.atan2(e.x - d.player!.x, e.z - d.player!.z));
+    return e.id;
+  }, def);
+  expect(id, `a living ${def}`).toBeGreaterThanOrEqual(0);
+  return id;
+}
+
+/** Tag the nearest `n` enemies of a kind with the first ability and wait until they are all on top of me. */
+export async function pull(page: Page, def: string, n: number, within = 5): Promise<void> {
+  await expect(async () => {
+    const left = await page.evaluate(({ def, n, within }) => {
+      const d = window.__GAME_DEBUG__!;
+      const pack = d.entities.filter((e) => e.def === def && e.state !== 'dead').slice(0, n);
+      const idle = pack.find((e) => e.state !== 'combat');
+      if (idle) { d.setTarget(idle.id); d.look(Math.atan2(idle.x - d.player!.x, idle.z - d.player!.z)); d.castAbility(d.player!.classId === 'ranger' ? 'quick_shot' : d.player!.classId === 'mage' ? 'arcane_blast' : 'taunt'); }
+      return pack.filter((e) => e.state !== 'combat' || e.distance > within).length;
+    }, { def, n, within });
+    expect(left).toBe(0);
+  }).toPass({ timeout: 30_000, intervals: [400] });
+}
+
+export const KEY = (slot: number): string => `Digit${slot}`;
+
+/**
+ * Press an ability key and look at the very same call stack: what did the player get before any
+ * network or frame could have helped? Then look at the hotbar after one frame.
+ */
+export async function pressAndLook(page: Page, slot: number): Promise<{ events: string[]; gcd: number; casting: string | null; hotbar: string[] }> {
+  return page.evaluate(async (code) => {
+    const d = window.__GAME_DEBUG__!;
+    const n = d.events.length ? d.events[d.events.length - 1]!.at : 0;
+    const t = performance.now();
+    window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+    const events = d.events.filter((x) => x.at >= t && x.at >= n).map((x) => x.ev.e);
+    const now = { events, gcd: d.gcdRemaining, casting: d.cast?.abil ?? null };
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const hotbar = [...document.querySelectorAll<HTMLElement>('.hb__slot')].map((e) => e.className);
+    return { ...now, hotbar };
+  }, KEY(slot));
+}
+
+/** Freeze on the next matching event, photograph that exact frame at full quality, carry on. */
+export async function photograph(page: Page, name: string, event: string, act: () => Promise<unknown>, abil?: string, afterMs = 0): Promise<void> {
+  await page.evaluate(([e, a, ms]) => window.__GAME_DEBUG__!.freezeOn(e as never, a ?? undefined, ms), [event, abil ?? null, afterMs] as const);
+  await act();
+  try {
+    await page.waitForFunction(() => window.__GAME_DEBUG__!.frozen, null, { timeout: 30_000 });
+    await snap(page, name);
+  } finally { await page.evaluate(() => window.__GAME_DEBUG__!.freezeOn(null)); }
+}
+
+/** Full-quality picture of whatever is on screen now. */
+export async function snap(page: Page, name: string): Promise<void> {
+  await page.evaluate(() => window.__GAME_DEBUG__!.quality('high'));
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+  await page.screenshot({ path: `tests/e2e/screenshots/${name}.png` });
+  await page.evaluate(() => window.__GAME_DEBUG__!.quality('low'));
+}

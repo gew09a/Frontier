@@ -1,0 +1,198 @@
+import { ENEMY_ABILITIES } from '@frontier/shared';
+import { enemySwing } from '../combat/autoAttack.ts';
+import { canSee, distance } from '../combat/rules.ts';
+import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
+import type { Zone } from '../zone.ts';
+import { continueCast, tryAbility } from './abilities.ts';
+import { currentFoe } from './senses.ts';
+import { steerToward } from './steering.ts';
+import { stopMoving, type AiState, type AiStateId } from './types.ts';
+
+/** Distances beyond this make an enemy a ranged fighter. */
+const RANGED_FROM = 6;
+/** Slack between "close enough to stop" and "too far, move again", so nobody stutters on the edge. */
+const STOP_SLACK = 0.25;
+const GO_SLACK = 0.9;
+/** Free arc between two attackers around the same target, metres. */
+const ELBOW_ROOM = 0.35;
+/** Ranged enemies back off when the target is closer than this share of their preferred range... */
+const CROWDED = 0.45;
+/** ...for this long, and not again for a while. */
+const RETREAT_MS = 1100;
+const RETREAT_EVERY_MS = 7000;
+
+const isRanged = (e: EnemyEntity): boolean => e.def.preferredRange > RANGED_FROM;
+const yawTo = (e: Entity, t: Entity): number => Math.atan2(t.move.x - e.move.x, t.move.z - e.move.z);
+
+/** Farthest a ranged enemy stands from its target and still reaches it with its main spell. */
+function castReach(e: EnemyEntity): number {
+  let r = e.def.preferredRange;
+  for (const id of e.def.abilities) r = Math.max(r, (ENEMY_ABILITIES[id]?.ai.maxRange ?? 0) * 0.85);
+  return r;
+}
+
+function inPosition(zone: Zone, e: EnemyEntity, foe: PlayerEntity, slack: number): boolean {
+  const d = distance(e, foe);
+  return isRanged(e) ? d <= castReach(e) + slack && canSee(zone, e, foe) : d <= e.def.preferredRange + slack;
+}
+
+const near: Entity[] = [];
+
+/**
+ * Where on the ring around the target this enemy wants to stand: straight ahead, shifted away
+ * from others who fight the same target. A pack flows around the player instead of queueing.
+ */
+function ringBearing(zone: Zone, e: EnemyEntity, foe: PlayerEntity, ring: number): number {
+  const mine = yawTo(foe, e);
+  let shift = 0;
+  for (const o of zone.grid.query(foe.move.x, foe.move.z, ring + 3, near)) {
+    if (o === e || o.kind !== 'enemy' || o.target !== foe.id || o.state === 'dead') continue;
+    const need = (e.radius + o.radius + ELBOW_ROOM) / Math.max(1, ring);
+    let diff = mine - yawTo(foe, o);
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    if (Math.abs(diff) >= need) continue;
+    // Ties break by id, so two enemies in line step to opposite sides.
+    const side = Math.abs(diff) < 0.02 ? (e.id < o.id ? 1 : -1) : Math.sign(diff);
+    shift += side * (need - Math.abs(diff));
+  }
+  return mine + Math.max(-0.9, Math.min(0.9, shift));
+}
+
+function walkTo(zone: Zone, e: EnemyEntity, x: number, z: number, pace: number): void {
+  const { ai, move } = e;
+  // The safe circle is not an obstacle here: they run up to its edge and stand there, glaring.
+  const dir = steerToward(zone.collision, move.x, move.z, x, z, e.radius, ai.side);
+  ai.side = dir.side;
+  ai.wishX = dir.x;
+  ai.wishZ = dir.z;
+  ai.wishPace = dir.x === 0 && dir.z === 0 ? 0 : pace;
+}
+
+export const alertState: AiState = {
+  enter(zone, e) {
+    stopMoving(e.ai);
+    e.ai.bestDist = Infinity;
+    // The give-up clock starts with the fight, not with the spawn.
+    e.ai.usefulAt = zone.now;
+    e.state = 'combat';
+  },
+  tick(zone, e) {
+    const foe = currentFoe(zone, e);
+    if (!foe) return 'evade';
+    e.ai.lookYaw = yawTo(e, foe);
+    e.ai.usefulAt = zone.now;
+    if (zone.now < e.ai.reactAt) return null;
+    // Nobody opens with everything at once: abilities and first swings start a little apart.
+    e.nextAbilityAt = Math.max(e.nextAbilityAt, zone.now + 200 + zone.rng() * 600);
+    e.nextSwingAt = Math.max(e.nextSwingAt, zone.now + zone.rng() * 300);
+    return 'chase';
+  },
+};
+
+/**
+ * Being kited is normal, being stuck is not: running after a moving target counts as getting
+ * somewhere, and so does closing in on a standing one. Pacing in front of it does not.
+ */
+function noteProgress(zone: Zone, e: EnemyEntity, foe: PlayerEntity): void {
+  const { ai } = e;
+  const d = distance(e, foe);
+  const kited = foe.spd > 1 && e.spd > 1;
+  if (!kited && d > ai.bestDist - 0.1) return;
+  ai.bestDist = d;
+  ai.usefulAt = zone.now;
+}
+
+/** Things both fighting states do first. Returns the state to switch to, or the foe to fight. */
+function act(zone: Zone, e: EnemyEntity): AiStateId | PlayerEntity {
+  const foe = currentFoe(zone, e);
+  if (!foe) return 'evade';
+  const cast = tryAbility(zone, e, foe);
+  if (cast) return cast;
+  if (enemySwing(zone, e, foe)) e.ai.usefulAt = zone.now;
+  noteProgress(zone, e, foe);
+  return foe;
+}
+
+export const chaseState: AiState = {
+  enter() {},
+  tick(zone, e) {
+    const foe = act(zone, e);
+    if (typeof foe === 'string') return foe;
+    if (inPosition(zone, e, foe, STOP_SLACK)) return 'attack';
+    const { ai } = e;
+    if (isRanged(e)) walkTo(zone, e, foe.move.x, foe.move.z, 1);
+    else {
+      // Far away run straight at the target; pick a place on the ring only when it matters.
+      const ring = e.def.preferredRange;
+      const b = distance(e, foe) < ring + 4 ? ringBearing(zone, e, foe, ring) : yawTo(foe, e);
+      walkTo(zone, e, foe.move.x + Math.sin(b) * ring * 0.9, foe.move.z + Math.cos(b) * ring * 0.9, 1);
+    }
+    ai.lookYaw = ai.wishPace > 0 ? Math.atan2(ai.wishX, ai.wishZ) : yawTo(e, foe);
+    return null;
+  },
+};
+
+export const attackState: AiState = {
+  enter(zone, e) {
+    stopMoving(e.ai);
+    e.ai.drift = 0;
+    e.ai.nextDriftAt = zone.now + 1200 + zone.rng() * 2000;
+  },
+  tick(zone, e) {
+    const foe = act(zone, e);
+    if (typeof foe === 'string') return foe;
+    if (!inPosition(zone, e, foe, GO_SLACK)) return 'chase';
+    if (isRanged(e)) e.ai.usefulAt = zone.now;
+    e.ai.lookYaw = yawTo(e, foe);
+    if (isRanged(e)) reposition(zone, e, foe); else holdRing(zone, e, foe);
+    return null;
+  },
+};
+
+/** Melee: stay put, make room for friends, and shift weight now and then so the fight looks alive. */
+function holdRing(zone: Zone, e: EnemyEntity, foe: PlayerEntity): void {
+  const { ai } = e;
+  if (zone.now >= ai.nextDriftAt) {
+    // Alternates between a short sidestep and standing.
+    ai.drift = ai.drift !== 0 ? 0 : zone.rng() < 0.5 ? -0.35 : 0.35;
+    ai.nextDriftAt = zone.now + (ai.drift !== 0 ? 450 : 1600 + zone.rng() * 2400);
+  }
+  const ring = e.def.preferredRange;
+  const mine = yawTo(foe, e);
+  const b = ringBearing(zone, e, foe, ring) + ai.drift;
+  const d = distance(e, foe);
+  // Too close counts too: standing inside the player hides both of them.
+  const radial = Math.abs(d - ring) > 0.6;
+  if (Math.abs(b - mine) < 0.12 && !radial) { stopMoving(ai); return; }
+  walkTo(zone, e, foe.move.x + Math.sin(b) * ring, foe.move.z + Math.cos(b) * ring, 0.4);
+}
+
+/** Ranged: stand and cast; when crowded, back off briefly. */
+function reposition(zone: Zone, e: EnemyEntity, foe: PlayerEntity): void {
+  const { ai, move } = e;
+  if (zone.now < ai.until) {
+    const d = distance(e, foe) || 1;
+    walkTo(zone, e, move.x + ((move.x - foe.move.x) / d) * 3, move.z + ((move.z - foe.move.z) / d) * 3, 0.9);
+    return;
+  }
+  stopMoving(ai);
+  if (distance(e, foe) < e.def.preferredRange * CROWDED && zone.now >= ai.nextRetreatAt) {
+    ai.until = zone.now + RETREAT_MS;
+    ai.nextRetreatAt = zone.now + RETREAT_EVERY_MS;
+    // Retreating and casting exclude each other: this step costs them their next spell.
+    e.nextAbilityAt = Math.max(e.nextAbilityAt, ai.until);
+  }
+}
+
+export const castState: AiState = {
+  enter(_zone, e) { stopMoving(e.ai); },
+  tick(zone, e) {
+    if (!continueCast(zone, e)) return 'attack';
+    // Bolts keep tracking their victim; a drawn warning keeps the caster's heading.
+    if (e.casting && !e.casting.def.telegraph && e.casting.target !== null) {
+      const foe = zone.players.get(e.casting.target);
+      if (foe) e.ai.lookYaw = yawTo(e, foe);
+    }
+    return null;
+  },
+};

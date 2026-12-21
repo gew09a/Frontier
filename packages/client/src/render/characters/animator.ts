@@ -1,5 +1,5 @@
 import type { CharacterAction } from '../../contracts.ts';
-import { applyClip, clipWeight, poseDelta, type Clip } from './clip.ts';
+import { applyClip, clipWeight, CONTACT, poseDelta, type Clip } from './clip.ts';
 import { CH, newPose, type Pose, type PoseSpec } from './channels.ts';
 import { applyGait, newGait, type GaitStyle } from './locomotion.ts';
 import type { Rig, SkeletonInstance } from './rig.ts';
@@ -29,6 +29,21 @@ export interface MotionInput { speed: number; moveAngle: number; grounded: boole
 
 export interface Animator {
   play(a: CharacterAction, ms?: number): void;
+  /**
+   * Play an action whose contact pose must land in `contactIn` seconds. The wind-up starts at once
+   * at its own speed and waits at the top if there is time to spare, so a key press is answered
+   * immediately whatever the latency; if time is short it is compressed. `raised` skips the
+   * wind-up because a cast already did it.
+   */
+  strike(a: CharacterAction, contactIn: number, raised: boolean): void;
+  /** Correct the time left until contact. Ignored once the blow has landed. */
+  retime(contactIn: number): void;
+  /** Drop the current action without a pop. */
+  cancel(): void;
+  /** Recoil. `push` is the direction of the blow relative to facing: PI = straight back. */
+  hit(amount: number, push: number): void;
+  /** True while a strike has not landed yet. */
+  readonly winding: boolean;
   cast(kind: string | null, progress: number): void;
   combat(on: boolean): void;
   stun(on: boolean): void;
@@ -56,10 +71,12 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
   const transition = (sec: number) => { if (fresh) return; blendPending = true; blendDur = sec; };
 
   let action: Clip | null = null, actionT = 0, actionDur = 1;
+  /** Seconds until the strike pose must be on screen; negative = nobody is waiting for it. */
+  let contactIn = -1;
   const counter: Partial<Record<CharacterAction, number>> = {};
   let castClip: Clip | null = null, castKind = '', castP = 0, castAge = 0, lastCastKind = '', sinceCast = 9, lastCastP = 0;
   let ready = 0, readyTarget = 0, air = 0, stunW = 0, stunOn = false;
-  let flinchT = 9, flinchSide = 1, flinchAmp = 1;
+  let flinchT = 9, flinchSide = 1, flinchBack = 1, flinchAmp = 1;
   let landV = 0, landX = 0, wasGrounded = true, lastVy = 0;
   let deadOn = false, deadT = 0, castLevel = 0, deadLevel = 0;
 
@@ -74,16 +91,37 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
   return {
     get castLevel() { return castLevel; },
     get deadLevel() { return deadLevel; },
+    get winding() { return action !== null && contactIn >= 0 && actionT < CONTACT; },
+    strike(a, time, raised) {
+      if (deadOn) return;
+      const c = clipFor(a);
+      if (!c) return;
+      action = c;
+      actionDur = c.dur / 1000;
+      actionT = raised ? Math.max(0, c.entry) : 0;
+      contactIn = Math.max(0, time);
+      transition(raised ? 0.05 : 0.065);
+    },
+    retime(time) { if (action && contactIn >= 0 && actionT < CONTACT) contactIn = Math.max(0, time); },
+    cancel() { if (action) { action = null; contactIn = -1; transition(0.14); } },
+    hit(amount, push) {
+      if (deadOn) return;
+      flinchT = 0; flinchAmp = Math.min(1.5, amount);
+      flinchBack = -Math.cos(push);
+      // Pure front or back hits still need some twist, or repeated blows look like a hinge.
+      flinchSide = Math.abs(Math.sin(push)) > 0.35 ? Math.sign(Math.sin(push)) : -Math.sign(flinchSide);
+    },
     get footfalls() { return set.gait.hover ? 0 : gait.steps; },
     play(a, ms) {
       if (deadOn) return;
-      if (a === 'hit') { flinchT = 0; flinchSide = -flinchSide; flinchAmp = ms ? Math.min(1.4, ms / 220) : 1; return; }
+      if (a === 'hit') { flinchT = 0; flinchSide = -flinchSide; flinchBack = 1; flinchAmp = ms ? Math.min(1.4, ms / 220) : 1; return; }
       if (a === 'attack2') { counter.attack = 1; a = 'attack'; }
       if (a === 'jump' && !set.clips.jump) { landV += 1.6; return; }
       const c = clipFor(a);
       if (!c) return;
       const follows = sinceCast < 0.2 && lastCastP > 0.85 && (lastCastKind === a || (lastCastKind === 'channel' && (a === 'throw' || a === 'shoot')));
       action = c;
+      contactIn = -1;
       actionDur = Math.max(0.16, (ms ?? c.dur) / 1000);
       // Coming out of a finished wind-up the weapon is already up: go straight to the drop.
       actionT = follows ? Math.max(0, c.entry) : 0;
@@ -183,7 +221,15 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
 
         // 5. One-shot action.
         if (action) {
-          actionT += dt / actionDur;
+          if (contactIn >= 0 && actionT < CONTACT) {
+            const left = CONTACT - actionT;
+            contactIn = Math.max(0, contactIn - dt);
+            if (contactIn <= 0) { actionT = CONTACT; contactIn = -1; }
+            // Too slow at its own speed: compress what is left.
+            else if (left * actionDur >= contactIn) actionT += left * (dt / (contactIn + dt));
+            // Time to spare: wind up normally, then hang at the top until it is time to drop.
+            else if (actionT < action.entry) actionT = Math.min(action.entry, actionT + dt / actionDur);
+          } else actionT += dt / actionDur;
           if (actionT >= 1) action = null;
           else applyClip(action, actionT, clipWeight(action, actionT), lower, pose);
         }
@@ -192,9 +238,10 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
         flinchT += dt;
         if (flinchT < 0.45) {
           const e = (flinchT < 0.045 ? flinchT / 0.045 : Math.exp(-(flinchT - 0.045) * 9.5)) * set.flinch * flinchAmp;
-          pose[CH.spRx] = pose[CH.spRx]! - 0.3 * e; pose[CH.chRx] = pose[CH.chRx]! - 0.4 * e; pose[CH.hdRx] = pose[CH.hdRx]! + 0.55 * e;
+          const eb = e * flinchBack;
+          pose[CH.spRx] = pose[CH.spRx]! - 0.3 * eb; pose[CH.chRx] = pose[CH.chRx]! - 0.4 * eb; pose[CH.hdRx] = pose[CH.hdRx]! + 0.55 * eb;
           pose[CH.chRy] = pose[CH.chRy]! + 0.42 * e * flinchSide; pose[CH.chRz] = pose[CH.chRz]! + 0.16 * e * flinchSide; pose[CH.hdRy] = pose[CH.hdRy]! - 0.3 * e * flinchSide;
-          pose[CH.hipZ] = pose[CH.hipZ]! - 0.13 * e; pose[CH.hipY] = pose[CH.hipY]! - 0.07 * e;
+          pose[CH.hipZ] = pose[CH.hipZ]! - 0.13 * eb; pose[CH.hipY] = pose[CH.hipY]! - 0.07 * e;
           pose[CH.ry] = pose[CH.ry]! + 0.1 * e; pose[CH.ly] = pose[CH.ly]! + 0.13 * e; pose[CH.lz] = pose[CH.lz]! - 0.1 * e; pose[CH.rp] = pose[CH.rp]! - 0.35 * e;
         }
 

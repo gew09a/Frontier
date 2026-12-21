@@ -1,0 +1,45 @@
+import { MAX_LEVEL } from '@frontier/shared';
+import { animate, div, textOf } from '../dom.ts';
+import { amount, percent } from '../logic/format.ts';
+import type { Part, Ui } from '../ui.ts';
+import { createGauge } from './gauge.ts';
+import { tipText, tipTitle } from './tooltip.ts';
+
+const POP_MS = 1600;
+
+export function createXpBar(ui: Ui): Part {
+  const { state } = ui.g;
+  const el = div('xp', ui.layers.dock);
+  const bar = createGauge('xp__bar', el, false);
+  const pop = div('xp__pop', el);
+  pop.style.opacity = '0';
+  const popText = textOf(pop);
+  let level = -1, sum = 0, last = -1e9;
+  ui.tips.attach(el, (into) => {
+    const s = state.self, me = state.me;
+    if (!s || !me) return false;
+    tipTitle(into, me.level >= MAX_LEVEL ? 'Highest level reached' : `Level ${me.level}`);
+    if (s.xpNext > 0) tipText(into, `${amount(s.xp)} of ${amount(s.xpNext)} experience (${percent(s.xp / s.xpNext)})`);
+    return true;
+  });
+  ui.on('xp', (ev) => {
+    if (ev.amt <= 0) return;
+    const now = performance.now();
+    // A pulled pack dies together; one growing number beats five on top of each other.
+    sum = now - last < 1200 ? sum + ev.amt : ev.amt;
+    last = now;
+    popText(`+${amount(sum)} experience`);
+    animate(pop, ui.calm ? [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }]
+      : [{ opacity: 1, scale: 1.25 }, { scale: 1, offset: 0.12 }, { opacity: 1, offset: 0.7 }, { opacity: 0, scale: 1 }], POP_MS, 'linear');
+    if (!ui.g.settings.reduceFlashing) bar.flash(500);
+  });
+  return {
+    update(dt) {
+      const s = state.self, me = state.me;
+      if (!s || !me) return;
+      const f = s.xpNext > 0 ? s.xp / s.xpNext : 1;
+      if (me.level !== level) { level = me.level; bar.snap(0); }
+      bar.update(f, dt);
+    },
+  };
+}

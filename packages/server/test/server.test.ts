@@ -315,7 +315,7 @@ describe('dev commands and stubs', () => {
     await a.waitFor('notice', () => notices(a).some((n) => n.includes('M4')));
   });
 
-  it('refuses dev commands when they are disabled, and declines casts until M2', async () => {
+  it('refuses dev commands when they are disabled, and names the reason a cast is declined', async () => {
     const s = await boot({ devCommands: false });
     const a = await bot({ url: s.url });
     const before = { x: a.server!.x, z: a.server!.z };
@@ -324,6 +324,6 @@ describe('dev commands and stubs', () => {
     expect(a.server).toMatchObject(before);
     a.send({ t: 'cast', req: 5, abil: 'shield_slam', target: null, seq: a.lastSeq });
     await a.waitFor('castResult', () => ofType(a, 'castResult').length > 0);
-    expect(ofType(a, 'castResult')[0]).toEqual({ t: 'castResult', req: 5, ok: false, reason: 'unknown' });
+    expect(ofType(a, 'castResult')[0]).toEqual({ t: 'castResult', req: 5, ok: false, reason: 'noTarget' });
   });
 });

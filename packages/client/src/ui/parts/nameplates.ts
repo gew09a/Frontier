@@ -1,0 +1,204 @@
+import { AURAS, CLASSES, type ClassId } from '@frontier/shared';
+import type { ClientEntity } from '../../contracts.ts';
+import { div, flagOf, numberOf, oneOf, placeOf, shownOf, styleOf, textOf } from '../dom.ts';
+import { iconClass } from '../icons/index.ts';
+import { hasCompany } from '../logic/contested.ts';
+import { amount } from '../logic/format.ts';
+import { consider, rankOf } from '../logic/levels.ts';
+import { plateFade, sortPlates, stackPlates, type PlateBox } from '../logic/plates.ts';
+import { aggroCue } from '../logic/threat.ts';
+import type { Part, Ui } from '../ui.ts';
+import { createEnemyCast, type EnemyCast } from './enemyCast.ts';
+import { createGauge, type Gauge } from './gauge.ts';
+import type { InterruptWatch } from './interrupt.ts';
+
+/** Gap between the top of the head and the plate, in metres. */
+const HEADROOM = 0.32;
+const SPEECH_MS = 4200;
+/** Effects worth a mark over the head: they change what the enemy can do, or are mine to refresh. */
+const MARKS = 3;
+
+interface Plate extends PlateBox {
+  el: HTMLElement;
+  owner: number;
+  seen: number;
+  /** Displacement actually drawn; eases toward `lift` so stacks slide instead of snapping. */
+  drawn: number;
+  isSmall: boolean;
+  place(x: number, y: number): void;
+  alpha(v: string): void;
+  name(t: string): void;
+  level(v: number): void;
+  hpText(v: number): void;
+  gauge: Gauge;
+  cast: EnemyCast;
+  kind(v: string): void;
+  rank(v: string): void;
+  aggro(v: string): void;
+  con(v: string): void;
+  target(v: boolean): void;
+  hover(v: boolean): void;
+  slim(v: boolean): void;
+  bare(v: boolean): void;
+  loot(v: boolean): void;
+  marks: { el: HTMLElement; id: string; shown(v: boolean): void }[];
+  speech: { el: HTMLElement; text(t: string): void; shown(v: boolean): void; until: number };
+}
+
+export function createNameplates(ui: Ui, interrupt: InterruptWatch): Part {
+  const { state } = ui.g;
+  const layer = div('plates', ui.layers.world);
+  const free: Plate[] = [];
+  const live = new Map<number, Plate>();
+  const order: Plate[] = [];
+  const at = { x: 0, y: 0, depth: 0 };
+  /** With friends around, "it is after me" deserves a mark. Alone, everything is after me. */
+  const company = flagOf(layer, 'has-company');
+  let frame = 0;
+
+  const make = (): Plate => {
+    const el = div('np', layer);
+    const speechEl = div('np__speech', el);
+    const row = div('np__row', el);
+    div(`np__rank ${iconClass('gl', 'elite')}`, row);
+    div(`np__mine ${iconClass('gl', 'target')}`, row);
+    div(`np__loose ${iconClass('gl', 'loose')}`, row);
+    const name = div('np__name', row);
+    const marksEl = div('np__marks', row);
+    const bar = div('np__bar', el);
+    const gauge = createGauge('np__hp', bar);
+    const hpText = div('np__num', gauge.el);
+    const level = div('np__level', bar);
+    div('np__loot ic ic-gl-loot', el);
+    const cast = createEnemyCast(el, 'ec--plate');
+    const p: Plate = {
+      el, owner: -1, seen: 0, drawn: 0, isSmall: false, x: 0, y: 0, w: 0, h: 0, foot: 0, pinned: false, lift: 0,
+      place: placeOf(el), alpha: styleOf(el, 'opacity'),
+      name: textOf(name), level: numberOf(level, String), hpText: numberOf(hpText, amount), gauge, cast,
+      kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'), con: oneOf(level, 'con-'),
+      target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), slim: flagOf(el, 'is-slim'), bare: flagOf(el, 'is-bare'), loot: flagOf(el, 'is-loot'),
+      marks: Array.from({ length: MARKS }, () => { const m = div('np__mark ic', marksEl); m.hidden = true; return { el: m, id: '', shown: shownOf(m) }; }),
+      speech: { el: speechEl, text: textOf(speechEl), shown: shownOf(speechEl), until: 0 },
+    };
+    p.speech.shown(false);
+    return p;
+  };
+
+  const take = (e: ClientEntity): Plate => {
+    const p = free.pop() ?? make();
+    p.owner = e.id;
+    p.drawn = 0;
+    p.speech.until = 0; p.speech.shown(false);
+    p.gauge.snap(e.maxHp > 0 ? e.hp / e.maxHp : 0);
+    p.el.style.setProperty('--class', e.kind === 'player' ? CLASSES[e.def as ClassId]?.color ?? '#ecdcb4' : '');
+    p.el.hidden = false;
+    live.set(e.id, p);
+    order.push(p);
+    return p;
+  };
+  const drop = (id: number, p: Plate) => {
+    p.el.hidden = true;
+    p.owner = -1;
+    live.delete(id);
+    order.splice(order.indexOf(p), 1);
+    free.push(p);
+  };
+
+  ui.on('say', (ev) => {
+    const p = live.get(ev.id);
+    if (!p) return;
+    p.speech.text(ev.text);
+    p.speech.until = performance.now() + SPEECH_MS;
+  });
+
+  const marks = (p: Plate, e: ClientEntity) => {
+    let n = 0;
+    const mine = state.me!.id;
+    for (let i = 0; i < e.auras.length && n < MARKS; i++) {
+      const a = e.auras[i]!, def = AURAS[a.id];
+      if (!def || !(def.stun || def.speedMult !== undefined || def.damageDoneMult !== undefined || a.src === mine)) continue;
+      const m = p.marks[n++]!;
+      if (m.id !== a.id) { m.id = a.id; m.el.className = `np__mark ${iconClass('au', a.id)}`; }
+      m.shown(true);
+    }
+    for (let i = n; i < MARKS; i++) p.marks[i]!.shown(false);
+  };
+
+  /** Everything about the look of one plate. Returns its size through p.w/p.h. */
+  const dress = (p: Plate, e: ClientEntity, dt: number, srv: number, now: number, dist: number) => {
+    const me = state.me!;
+    const dead = e.state === 'dead';
+    const isTarget = state.targetId === e.id, isHover = state.hoverId === e.id;
+    const fighting = e.state === 'combat';
+    const casting = !dead && e.cast !== null && srv < e.cast.end;
+    p.kind(dead ? 'dead' : e.hostile ? 'foe' : e.kind === 'player' ? 'ally' : 'npc');
+    p.rank(e.kind === 'enemy' ? rankOf(e) : 'normal');
+    p.name(e.name);
+    p.target(isTarget);
+    p.hover(isHover);
+    p.loot(dead && e.lootable);
+    // A resting enemy across the field is scenery: name and a thin bar are enough.
+    const slim = !isTarget && !isHover && !fighting && !casting && e.hp >= e.maxHp && dist > 9;
+    const bare = e.kind === 'npc' || e.kind === 'object' || dead;
+    p.slim(slim);
+    p.bare(bare);
+    p.isSmall = slim || bare;
+    if (e.hostile) p.con(consider(e.level, me.level));
+    p.level(e.level);
+    p.aggro(e.hostile && !dead ? aggroCue(fighting && e.target !== null, e.target === me.id, state.classId === 'warrior') : 'idle');
+    p.gauge.update(e.maxHp > 0 ? e.hp / e.maxHp : 0, dt);
+    if (isTarget) p.hpText(e.hp);
+    p.cast.update(dead ? null : e.cast, srv, isTarget ? interrupt.key : '', interrupt.far);
+    marks(p, e);
+    p.speech.shown(p.speech.until > now);
+    p.pinned = isTarget;
+    const big = e.kind === 'enemy' ? rankOf(e) : 'normal';
+    const small = p.isSmall;
+    p.w = isTarget ? 182 : small ? 118 : big === 'normal' ? 142 : 166;
+    p.foot = small ? 6 : p.cast.visible ? (isTarget ? -10 : -4) : 20;
+    p.h = (isTarget ? 63 : small ? 38 : 51) - (small ? 0 : p.foot);
+  };
+
+  const wanted = (e: ClientEntity): boolean => {
+    if (e.isSelf || e.kind === 'object') return false;
+    return e.state !== 'dead' || e.lootable;
+  };
+
+  return {
+    update(dt, now, srv) {
+      const me = state.me;
+      frame++;
+      if (me) {
+        company(hasCompany(state));
+        for (const e of state.entities.values()) {
+          if (!wanted(e)) continue;
+          const dist = Math.hypot(e.x - me.x, e.z - me.z);
+          const isTarget = state.targetId === e.id;
+          const fade = isTarget ? 1 : plateFade(dist);
+          if (fade <= 0) continue;
+          const dead = e.state === 'dead';
+          if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;
+          const x = at.x / ui.scale, y = at.y / ui.scale;
+          if (x < -90 || x > ui.w + 90 || y < -20 || y > ui.h + 60) continue;
+          const p = live.get(e.id) ?? take(e);
+          p.seen = frame;
+          dress(p, e, dt, srv, now, dist);
+          p.x = x;
+          // A target whose head is above the screen edge keeps its plate in view.
+          p.y = Math.max(y, isTarget ? 74 : 40);
+          p.alpha((Math.round(fade * 20) / 20).toString());
+        }
+      }
+      for (const [id, p] of live) if (p.seen !== frame) drop(id, p);
+      sortPlates(order);
+      stackPlates(order);
+      const k = 1 - Math.exp(-dt * 16);
+      for (let i = 0; i < order.length; i++) {
+        const p = order[i]!;
+        p.drawn += (p.lift - p.drawn) * k;
+        if (Math.abs(p.lift - p.drawn) < 0.4) p.drawn = p.lift;
+        p.place(p.x, p.y - p.drawn);
+      }
+    },
+  };
+}

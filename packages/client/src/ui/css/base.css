@@ -1,0 +1,98 @@
+/*
+ * HUD look: painted timber, brass and parchment for the player's side; obsidian and ember for
+ * whatever wants to kill them. Flat facets, one hard light from the top left, ink outlines. No
+ * blur, no glass: the HUD should look carved out of the same world as the scene behind it.
+ */
+.hud {
+  --ink: #1b1322;
+  --timber: #4f3122; --timber-hi: #7a4f34; --timber-lo: #35200f;
+  --brass-hi: #ffd27a; --brass-mid: #d79f45; --brass-lo: #96602a;
+  --parch: #ecdcb4; --parch-hi: #fff6da; --parch-lo: #cdb584; --on-parch: #2f1b10; --on-parch-dim: #72533a;
+  --obsidian: #2a2138; --obsidian-hi: #4a3d5e; --obsidian-lo: #1a1426;
+  --bone: #fff3d8; --bone-dim: #cdbd9c;
+
+  --good: #7fd04a; --warn: #ffc02e; --bad: #ff4530;
+  --hp: #6cc23f; --hp-hurt: #f0b02c; --hp-low: #f04432;
+  --foe: #ee4a2c;
+  --stop: #ffcf2e;
+
+  --serif: "Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", "Iowan Old Style", Georgia, serif;
+  --sans: "Trebuchet MS", "Segoe UI", "Lucida Grande", system-ui, sans-serif;
+  --fat: "Segoe UI Black", "Arial Black", "Archivo Black", "Trebuchet MS", system-ui, sans-serif;
+
+  position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none;
+  font: 700 14px/1.25 var(--sans); color: var(--bone); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+}
+.hud.is-offline { visibility: hidden; }
+.hud *, .hud *::before, .hud *::after { box-sizing: border-box; }
+.hud [hidden] { display: none !important; }
+.hud button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
+.hud button:focus-visible, .hud input:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
+.hud__layer { position: absolute; inset: 0; }
+.hud__world { contain: strict; }
+.hud__dock button, .hud__dock .aura, .hud__dock .xp { pointer-events: auto; }
+
+.ic { background: center / 100% 100% no-repeat; }
+
+/* Anything printed straight onto the world or a bar carries its own ink. */
+.gauge, .np, .fct, .ec, .cb, .err, .note, .zone, .lvup, .chat__log, .perf, .xp__pop, .hb__count, .hb__key, .aura__time, .aura__n, .uf__level, .tot, .threat, .move {
+  -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
+}
+
+/* ── Bars ─────────────────────────────────────────────────────────────────── */
+.gauge { --c: var(--hp); position: relative; overflow: hidden; background: #150e1b; border: 2.5px solid var(--ink); contain: strict; }
+.gauge__fill, .gauge__ghost, .gauge__flash { position: absolute; inset: 0; }
+.gauge__fill {
+  background: linear-gradient(color-mix(in oklab, var(--c) 66%, #fff) 0 14%, color-mix(in oklab, var(--c) 86%, #fff) 14% 50%, var(--c) 50% 84%, color-mix(in oklab, var(--c) 72%, #1b1322) 84%);
+  box-shadow: 2px 0 0 color-mix(in oklab, var(--c) 40%, #fff); will-change: transform;
+}
+.gauge__ghost { background: #fff0c9; will-change: transform; }
+.gauge__flash { background: #fff; opacity: 0; }
+
+/* ── Key caps and buttons ─────────────────────────────────────────────────── */
+.keycap {
+  display: inline-block; min-width: 1.55em; padding: 0 .38em; font: 700 12px/1.5 var(--sans); text-align: center; white-space: nowrap;
+  color: var(--on-parch); background: linear-gradient(var(--parch-hi) 0 45%, var(--parch) 45%); border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 3px; -webkit-text-stroke: 0;
+}
+.hud .btn {
+  pointer-events: auto; padding: 5px 14px 6px; font: 700 14px/1.2 var(--sans); color: #2a1608; white-space: nowrap;
+  background: linear-gradient(#ffe09a 0 12%, #f0b44e 12% 52%, #d9953a 52%); border: 2.5px solid var(--ink); border-bottom-width: 5px;
+}
+.hud .btn:hover { filter: brightness(1.1); }
+.hud .btn:active { translate: 0 2px; border-bottom-width: 3px; margin-bottom: 2px; }
+.hud .btn--plain { background: linear-gradient(#fff6da 0 12%, #dcc798 12% 52%, #c4ab77 52%); }
+.hud .btn--bad { color: #fff3e4; background: linear-gradient(#ff9a80 0 12%, #d8432f 12% 52%, #b02c26 52%); -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; }
+.hud .btn--big { font-size: 20px; padding: 10px 26px 12px; }
+.hud .btn .keycap { margin-left: .7em; vertical-align: 2px; }
+
+/* ── Effect icons ─────────────────────────────────────────────────────────── */
+.auras { display: flex; gap: 3px; }
+.aura { position: relative; width: 31px; height: 31px; flex: none; border: 2.5px solid var(--ink); background: var(--ink); }
+.aura::after { content: ""; position: absolute; inset: 0; border: 2px solid #8fd05f; }
+.aura.is-bad::after { border-color: #ff4a36; }
+.aura__art { position: absolute; inset: 0; }
+.aura__sweep { position: absolute; inset: 0; background: conic-gradient(rgb(20 12 26 / .68) calc(var(--p, 0) * 1turn), transparent 0); }
+.aura__time { position: absolute; z-index: 1; left: -6px; right: -6px; bottom: -8px; text-align: center; font: 700 12px/1 var(--sans); }
+.aura__n { position: absolute; z-index: 1; right: -1px; top: -3px; font: 700 12px/1 var(--sans); }
+.aura.is-ending .aura__time { color: #ffd84a; }
+
+/* ── Tooltip ──────────────────────────────────────────────────────────────── */
+.tip {
+  position: absolute; left: 0; top: 0; z-index: 10; width: max-content; max-width: 288px; margin: 0; padding: 2px 5px 4px;
+  border: 13px solid transparent; border-image: var(--frame-slate) 18 fill / 15px stretch; font: 400 14px/1.4 var(--sans); color: var(--bone);
+}
+.tip__title { font: 700 17px/1.2 var(--serif); color: #ffe3a3; }
+.tip__facts { display: flex; flex-wrap: wrap; gap: 1px 14px; margin: 2px 0 5px; color: var(--bone-dim); font-size: 13px; }
+.tip__text + .tip__text { margin-top: 5px; }
+.tip .is-dim { color: var(--bone-dim); font-size: 13px; }
+.tip .is-warn { color: #ff9a80; }
+.tip__stats { font-weight: 700; }
+.tip__stats .is-up { color: #96e463; }
+.tip__stats .is-down { color: #ff8a76; }
+.tip__vs { margin-top: 7px; padding-top: 6px; border-top: 2px solid rgb(255 243 216 / .16); color: var(--bone-dim); font-size: 13px; }
+
+/* ── Mounting points for later milestones ─────────────────────────────────── */
+.mount { position: absolute; }
+.mount--banner { left: 50%; top: 12px; width: 560px; translate: -50% 0; }
+.mount--quests { right: 14px; top: 44px; width: 270px; }
+.mount--map { inset: 0; }

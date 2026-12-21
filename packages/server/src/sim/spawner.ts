@@ -1,6 +1,6 @@
 import { ENEMIES, resolveCollisions } from '@frontier/shared';
 import { createEnemy } from './entities.ts';
-import { addEntity, removeEntity, type SpawnSlot, type Zone } from './zone.ts';
+import { addEntity, emitAt, removeEntity, type SpawnSlot, type Zone } from './zone.ts';
 
 export function runSpawner(zone: Zone): void {
   for (const slot of zone.slots) {
@@ -20,5 +20,8 @@ function fillSlot(zone: Zone, slot: SpawnSlot): void {
 /** Dev `resetZone`: every enemy is replaced by a fresh one on the next tick. */
 export function resetEnemies(zone: Zone): void {
   for (const id of [...zone.enemies.keys()]) removeEntity(zone, id);
+  for (const t of zone.telegraphs) emitAt(zone, { e: 'teleStop', id: t.id }, t.x, t.z);
+  zone.telegraphs = [];
+  zone.impacts = [];
   for (const slot of zone.slots) { slot.entityId = null; slot.respawnAt = 0; }
 }

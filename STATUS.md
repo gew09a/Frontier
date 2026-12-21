@@ -1,12 +1,15 @@
 # STATUS
 
-**Current milestone:** M2 — in progress
+**Current milestone:** M3 — in progress
 
 | Milestone | State | Evidence |
 |---|---|---|
-| M1 | done | `npm run verify:m1`: 133 unit/integration tests, 16 browser tests. At 120 ms RTT: first step 3 ms after key-down, reconciliation error max 0.001 cm, 0 corrections through 300/700/1300 ms freezes. 25 bots: tick p95 1.0 ms. |
-| M2 | in progress | — |
-| M3–M7 | not started | — |
+| M1 | done | `npm run verify:m1`: at 120 ms RTT the first step is 3 ms after key-down; reconciliation error max 0.001 cm; 0 corrections through 300/700/1300 ms freezes. |
+| M2 | done | `npm run verify:m2`: 313 unit/integration tests, 43 browser tests, balance bands asserted. 0 cast rollbacks at 0/60/120/200 ms RTT. 25 bots fighting: tick p95 5.5 ms. VFX peak 9 draw calls. Audio mix peak −6.6 dBFS, 0 clipped samples. |
+| M3 | in progress | — |
+| M4–M7 | not started | — |
 
 ## Known issues
-- Verified on software rendering (no GPU in the build environment, ~15–18 fps). Feel at 60/144 Hz needs a human on real hardware.
+- Built and verified on software rendering (no GPU, ~15–19 fps). Feel at 60/144 Hz and the *sound* of the audio need a human on real hardware.
+- A slow landing mid-run causes a 35–45 cm correction at 120 ms RTT (eased out, visible if you look for it). Fix needs speed changes announced for a future command.
+- The loot window still offers "Wear" for an item equipped from the bag.

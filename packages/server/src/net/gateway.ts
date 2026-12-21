@@ -34,13 +34,19 @@ interface Session {
   validator: Validator;
   joined: { zone: Zone; player: PlayerEntity; view: ClientView } | null;
   closed: boolean;
-  alive: boolean;
+  /** Last answer to one of our pings, and the smoothed round trip they measure. */
+  lastPongAt: number;
+  rttMs: number;
   /** Last time we told the client one of its messages was invalid; never more than once a second. */
   scoldedAt: number;
   joinTimer: NodeJS.Timeout;
 }
 
-const HEARTBEAT_MS = 10_000;
+/** Doubles as the latency probe, so it runs often. */
+const PING_EVERY_MS = 1000;
+const DEAD_AFTER_MS = 20_000;
+/** Weight of a new RTT sample. */
+const RTT_BLEND = 0.25;
 const JOIN_TIMEOUT_MS = 15_000;
 const MAX_CONNECTIONS = 400;
 /** Unsent bytes at which a client stops getting snapshots, and at which we give up on it. */
@@ -101,6 +107,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const player = spawnPlayer(zone, uniqueName(world, msg.name ?? 'Wanderer'), msg.classId ?? 'warrior');
     const view = createView();
     primeView(view, player);
+    player.oneWayMs = s.rttMs / 2;
     s.joined = { zone, player, view };
     send(s, {
       t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), tick: zone.tick,
@@ -115,9 +122,10 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const verdict = s.validator.check(data, isBinary, now);
     if (!verdict.ok) {
       if (verdict.kick) return kick(s, 'kicked', 'Too many invalid messages.');
-      if (now - s.scoldedAt > 1000) {
+      // Surplus key presses are dropped without a word: a message for each would be the spam.
+      if (verdict.code !== 'rate' && now - s.scoldedAt > 1000) {
         s.scoldedAt = now;
-        send(s, { t: 'error', code: verdict.code === 'rate' ? 'rate_limited' : 'invalid_message', message: verdict.detail });
+        send(s, { t: 'error', code: 'invalid_message', message: verdict.detail });
       }
       return;
     }
@@ -137,12 +145,13 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const half = opts.simLatencyMs / 2;
     const s: Session = {
       ws, inbound: createDelayLine(half, opts.simJitterMs), outbound: createDelayLine(half, opts.simJitterMs),
-      validator: createValidator(performance.now()), joined: null, closed: false, alive: true, scoldedAt: -Infinity,
+      validator: createValidator(performance.now()), joined: null, closed: false, lastPongAt: performance.now(), rttMs: 0, scoldedAt: -Infinity,
       joinTimer: setTimeout(() => kick(s, 'join_timeout', 'No join message received.'), JOIN_TIMEOUT_MS),
     };
     sessions.add(s);
     ws.on('message', (data, isBinary) => s.inbound.push(() => onFrame(s, data as Buffer, isBinary)));
-    ws.on('pong', () => { s.alive = true; });
+    ws.on('pong', (data) => s.inbound.push(() => onPong(s, data)));
+    probe(s);
     // Protocol errors (oversized frame, bad UTF-8) also end in 'close', which does the cleanup.
     ws.on('error', () => {});
     ws.on('close', () => {
@@ -155,14 +164,34 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     });
   };
 
-  // Finds connections that died without a close (sleeping laptop, dropped wifi).
+  /**
+   * Browsers answer ws pings on their own, below any page script. The payload is our clock, so the
+   * trip is measured without asking the client for a number. Probes share the delay lines with
+   * real traffic, which keeps SIM_LATENCY_MS honest.
+   */
+  const probe = (s: Session): void => {
+    const sentAt = Buffer.allocUnsafe(8);
+    sentAt.writeDoubleBE(performance.now());
+    s.outbound.push(() => { if (s.ws.readyState === s.ws.OPEN) s.ws.ping(sentAt); });
+  };
+  const onPong = (s: Session, data: Buffer): void => {
+    const now = performance.now();
+    s.lastPongAt = now;
+    if (data.length !== 8) return;
+    const rtt = now - data.readDoubleBE();
+    // Unsolicited or doctored pongs: ignore anything that is not a plausible trip.
+    if (!(rtt >= 0 && rtt < 5000)) return;
+    s.rttMs = s.rttMs === 0 ? rtt : s.rttMs + (rtt - s.rttMs) * RTT_BLEND;
+    if (s.joined) s.joined.player.oneWayMs = s.rttMs / 2;
+  };
+
   const heartbeat = setInterval(() => {
+    const now = performance.now();
     for (const s of sessions) {
-      if (!s.alive) { s.ws.terminate(); continue; }
-      s.alive = false;
-      s.ws.ping();
+      // Died without a close: sleeping laptop, dropped wifi.
+      if (now - s.lastPongAt > DEAD_AFTER_MS) s.ws.terminate(); else probe(s);
     }
-  }, HEARTBEAT_MS);
+  }, PING_EVERY_MS);
 
   return {
     flushTick() {

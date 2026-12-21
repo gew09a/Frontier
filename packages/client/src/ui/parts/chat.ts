@@ -1,0 +1,67 @@
+import { div, flagOf, h } from '../dom.ts';
+import { keyLabel } from '../logic/format.ts';
+import type { Part, Ui } from '../ui.ts';
+
+const KEEP = 60;
+/** Lines fade from the world view after this long; opening the box brings them back. */
+const FRESH_MS = 11_000;
+
+export interface Chat extends Part { focus(): void; line(text: string, ch: 'say' | 'system' | 'crier', from?: string): void }
+
+export function createChat(ui: Ui): Chat {
+  const { state, intents } = ui.g;
+  const el = div('chat', ui.layers.dock);
+  const log = div('chat__log', el);
+  log.setAttribute('role', 'log');
+  const form = h('form', 'chat__form', el);
+  const input = h('input', 'chat__input', form, { type: 'text', maxlength: 200, autocomplete: 'off', spellcheck: 'false', placeholder: 'Say something', 'aria-label': 'Chat message' });
+  const hint = h('button', 'chat__hint', el, { type: 'button', tabindex: '-1' });
+  div('keycap', hint, keyLabel('Enter'));
+  hint.append('Chat');
+  const open = flagOf(el, 'is-open');
+  const lines: { el: HTMLElement; at: number; old: boolean }[] = [];
+
+  const line: Chat['line'] = (text, ch, from) => {
+    const n = div(`chat__line ch-${ch}`, log);
+    if (from) div('chat__from', n, `${from}:`);
+    n.append(from ? ` ${text}` : text);
+    lines.push({ el: n, at: performance.now(), old: false });
+    if (lines.length > KEEP) lines.shift()!.el.remove();
+    log.scrollTop = log.scrollHeight;
+  };
+  const focus = () => { open(true); input.focus(); log.scrollTop = log.scrollHeight; };
+  const close = () => { input.value = ''; open(false); input.blur(); };
+
+  hint.addEventListener('click', focus);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (text) intents.chat(text);
+    close();
+  });
+  // Typing belongs to the box. Esc leaves it without clearing the target or opening settings.
+  input.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.code === 'Escape') { e.preventDefault(); close(); }
+  });
+  input.addEventListener('blur', () => open(false));
+
+  ui.on('local:chat', (ev) => line(ev.text, ev.ch, ev.ch === 'say' ? ev.from : undefined));
+  ui.on('say', (ev) => {
+    const e = state.entities.get(ev.id);
+    // Players' words also arrive as chat; what enemies and townsfolk shout only comes this way.
+    if (e && e.kind !== 'player') line(ev.text, 'say', e.name);
+  });
+  ui.on('local:notice', (ev) => { if (ev.kind !== 'error' && ev.kind !== 'zone') line(ev.text, 'system'); });
+
+  return {
+    focus, line,
+    update(_dt, now) {
+      for (let i = lines.length - 1; i >= 0; i--) {
+        const l = lines[i]!;
+        if (l.old) break;
+        if (now - l.at > FRESH_MS) { l.old = true; l.el.classList.add('is-old'); }
+      }
+    },
+  };
+}

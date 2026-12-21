@@ -1,3 +1,11 @@
+import { runEnemyCasts } from './ai/abilities.ts';
+import { runAuras } from './combat/auras.ts';
+import { runPlayerSwings } from './combat/autoAttack.ts';
+import { runCorpses } from './combat/death.ts';
+import { runImpacts } from './combat/effects.ts';
+import { runPlayerCasts } from './combat/playerCasts.ts';
+import { runUpkeep } from './combat/resources.ts';
+import { runTelegraphs } from './combat/telegraphs.ts';
 import { refreshWire } from './entities.ts';
 import { runSpawner } from './spawner.ts';
 import { runEnemyAi } from './systems/enemyAi.ts';
@@ -8,13 +16,15 @@ import type { Zone } from './zone.ts';
 export type System = (zone: Zone) => void;
 
 /**
- * Fixed order; combat (M2) slots in where marked:
- *   player commands (movement, casts on their exact step)
- *   → [casts, projectile impacts, auras, regen] → spawner → enemy AI → enemy motion
- *   → [deaths, threat upkeep] → publish
- * Players act before enemies, so a dodge or an interrupt that arrived in time always wins the tick.
+ * Fixed order. Players act before enemies, so a dodge or an interrupt that arrived in time always
+ * wins the tick; telegraphs are judged right after movement, by where everyone actually is.
  */
-const SYSTEMS: readonly System[] = [runPlayerCommands, runSpawner, runEnemyAi, runEnemyMotion, publish];
+const SYSTEMS: readonly System[] = [
+  runPlayerCommands, runPlayerCasts, runPlayerSwings, runImpacts, runAuras,
+  runEnemyCasts, runTelegraphs,
+  runSpawner, runEnemyAi, runEnemyMotion,
+  runUpkeep, runCorpses, publish,
+];
 
 /** Advance one zone by exactly one 50 ms tick. */
 export function tickZone(zone: Zone, now: number): void {

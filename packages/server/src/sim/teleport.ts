@@ -1,4 +1,5 @@
 import { copyMoveState, createMoveState, resolveCollisions } from '@frontier/shared';
+import { resetCasting } from './combat/playerCasts.ts';
 import { resetControl } from './control.ts';
 import type { PlayerEntity } from './entities.ts';
 import type { Zone } from './zone.ts';
@@ -8,6 +9,8 @@ export function teleportPlayer(zone: Zone, p: PlayerEntity, x: number, z: number
   const at = resolveCollisions(zone.collision, x, z, p.radius);
   copyMoveState(createMoveState(at.x, at.z, yaw, zone.collision), p.move);
   resetControl(p.control);
+  // The client forgets its casts and timers on `zone`, so both sides start clean.
+  resetCasting(p);
   p.spd = 0;
   zone.grid.update(p);
   p.viewReset = true;

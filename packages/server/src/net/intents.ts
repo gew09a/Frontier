@@ -1,6 +1,6 @@
 import type { ClientMsg } from '@frontier/shared';
 import { runDevCommand } from '../dev/commands.ts';
-import { enqueueCommands, queueAction } from '../sim/control.ts';
+import { enqueueCommands, queueAction, type ActionIntent } from '../sim/control.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { emitAt, type Zone } from '../sim/zone.ts';
 
@@ -17,6 +17,12 @@ export interface IntentContext {
 type PlayerIntent = Exclude<ClientMsg, { t: 'join' } | { t: 'ping' }>;
 type Handlers = { [T in PlayerIntent['t']]: (ctx: IntentContext, msg: Extract<PlayerIntent, { t: T }>) => void };
 
+/** Actions wait their turn behind the movement commands sent before them (see sim/actions.ts). */
+const act = ({ player, now }: IntentContext, msg: ActionIntent): void => {
+  if (queueAction(player.control, msg, now) || msg.t !== 'cast') return;
+  player.outbox.push({ t: 'castResult', req: msg.req, ok: false, reason: 'casting' });
+};
+/** Quests and people to talk to arrive with the world (M4). */
 const later = (): void => {};
 
 /**
@@ -25,13 +31,15 @@ const later = (): void => {};
  */
 const HANDLERS: Handlers = {
   input: ({ player, now }, msg) => enqueueCommands(player.control, msg.c, now),
-  target: ({ zone, player }, msg) => {
-    // An unknown id is a race with something that just despawned, not an error.
-    if (msg.id === null || zone.entities.has(msg.id)) player.target = msg.id;
-  },
-  cast: ({ player, now }, msg) => {
-    if (!queueAction(player.control, msg, now)) player.outbox.push({ t: 'castResult', req: msg.req, ok: false, reason: 'casting' });
-  },
+  cast: act,
+  stopCast: act,
+  auto: act,
+  target: act,
+  loot: act,
+  equip: act,
+  unequip: act,
+  destroyItem: act,
+  respawn: act,
   chat: ({ zone, player, broadcastChat }, msg) => {
     // Control, zero-width and bidi-override characters: invisible, and only good for spoofing.
     const text = msg.text.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').trim();
@@ -43,15 +51,7 @@ const HANDLERS: Handlers = {
     if (devCommands) runDevCommand(zone, player, msg.cmd);
     else player.outbox.push({ t: 'notice', text: 'Dev commands are disabled on this server.', kind: 'error' });
   },
-  // Combat and loot: M2. Quests: M4.
-  stopCast: later,
-  auto: later,
   interact: later,
-  loot: later,
-  equip: later,
-  unequip: later,
-  destroyItem: later,
-  respawn: later,
   quest: later,
 };
 

@@ -1,0 +1,61 @@
+import { CLASSES, PARTY_HEAL_RADIUS, RANGE_TOLERANCE, lineOfSightBlocked } from '@frontier/shared';
+import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
+import type { Zone } from '../zone.ts';
+import type { Attacker } from './model.ts';
+
+/** Small shared questions about entities. Everything here is a pure read. */
+
+export const isAlive = (e: Entity | undefined | null): e is Entity => !!e && e.state !== 'dead';
+
+/** No PvP in v1: only the other side can ever be hurt. */
+export const isHostile = (a: { kind: Entity['kind'] }, b: Entity): boolean => a.kind !== b.kind;
+
+export const livingPlayer = (zone: Zone, id: number | null): PlayerEntity | null => {
+  const p = id === null ? undefined : zone.players.get(id);
+  return p && p.state !== 'dead' ? p : null;
+};
+export const livingEnemy = (zone: Zone, id: number | null): EnemyEntity | null => {
+  const e = id === null ? undefined : zone.enemies.get(id);
+  return e && e.state !== 'dead' ? e : null;
+};
+
+export function distance(a: Entity, b: Entity): number {
+  return Math.hypot(a.move.x - b.move.x, a.move.z - b.move.z);
+}
+/** Range is measured to the target's edge, so big enemies are not harder to reach. */
+export const edgeDistance = (from: Entity, to: Entity): number => distance(from, to) - to.radius;
+
+/** Players see others about this far in the past; a running target gets that much extra reach. */
+const VIEW_LAG_S = 0.17;
+
+/** Player range check, never stricter than the one the client already passed. */
+export function inPlayerRange(p: PlayerEntity, target: Entity, range: number): boolean {
+  return edgeDistance(p, target) <= range + RANGE_TOLERANCE + Math.min(1, target.spd * VIEW_LAG_S);
+}
+
+export function canSee(zone: Zone, a: Entity, b: Entity): boolean {
+  return a === b || !lineOfSightBlocked(zone.collision, a.move.x, a.move.z, b.move.x, b.move.z);
+}
+
+export function snapshotAttacker(e: Entity): Attacker {
+  return {
+    id: e.id, kind: e.kind, level: e.level, power: e.stats.power, crit: e.stats.crit, done: e.mods.done,
+    threat: e.mods.threat * (e.kind === 'player' ? CLASSES[e.classId].threatMult : 1),
+  };
+}
+
+const found: Entity[] = [];
+
+/** Living members of `side` whose body touches the circle, nearest first, at most `max`. */
+export function inCircle(zone: Zone, side: Entity['kind'], x: number, z: number, r: number, max: number): Entity[] {
+  // 2 m covers the biggest body radius, which the grid (centres only) does not know about.
+  const hits = zone.grid.query(x, z, r + 2, found).filter((e) => e.kind === side && e.state !== 'dead' && Math.hypot(e.move.x - x, e.move.z - z) <= r + e.radius);
+  if (hits.length > 1) hits.sort((a, b) => Math.hypot(a.move.x - x, a.move.z - z) - Math.hypot(b.move.x - x, b.move.z - z));
+  if (hits.length > max) hits.length = max;
+  return hits;
+}
+
+/** v1 has no parties: everyone nearby is your group. */
+export function groupAround(zone: Zone, p: Entity, r = PARTY_HEAL_RADIUS): Entity[] {
+  return inCircle(zone, 'player', p.move.x, p.move.z, r, Infinity);
+}

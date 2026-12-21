@@ -1,0 +1,120 @@
+import { ABILITIES, insideShape, type GameEvent } from '@frontier/shared';
+import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
+import type { Arena, SimPlayer } from './arena.ts';
+
+/** Simple, competent play. Deliberately human: things are seen, thought about, then answered. */
+export interface Skill {
+  /** Step out of telegraphs. */
+  dodge: boolean;
+  /** Interrupt interruptible casts when the class can. */
+  interrupt: boolean;
+  reactionMs: number;
+}
+export const GOOD: Skill = { dodge: true, interrupt: true, reactionMs: 350 };
+export const CARELESS: Skill = { dodge: false, interrupt: false, reactionMs: 350 };
+
+type Tele = Extract<GameEvent, { e: 'tele' }>;
+const MARGIN = 0.7;
+
+function dangers(a: Arena, skill: Skill): Tele[] {
+  const gone = new Set(a.events('teleStop').map((t) => t.id));
+  return a.events('tele').filter((t) => t.end > a.now - 50 && a.now >= t.start + skill.reactionMs && !gone.has(t.id));
+}
+const threatens = (t: Tele, x: number, z: number): boolean => insideShape(t.shape, t.x, t.z, t.yaw, x, z, MARGIN);
+
+/** Walk to the nearest safe spot. Returns true while busy surviving. */
+function dodge(a: Arena, s: SimPlayer, skill: Skill): boolean {
+  if (!skill.dodge) return false;
+  const active = dangers(a, skill);
+  const { x, z } = s.p.move;
+  if (!active.some((t) => threatens(t, x, z))) return false;
+  for (let d = 0.6; d < 12; d += 0.6) {
+    for (let i = 0; i < 16; i++) {
+      const angle = (i / 16) * Math.PI * 2;
+      const tx = x + Math.sin(angle) * d, tz = z + Math.cos(angle) * d;
+      if (active.some((t) => threatens(t, tx, tz))) continue;
+      s.walkTo(tx, tz);
+      return true;
+    }
+  }
+  return false;
+}
+
+const ready = (a: Arena, s: SimPlayer, abil: string): boolean => (s.p.self.cds[abil] ?? 0) <= a.now + 350 && s.p.self.res >= ABILITIES[abil]!.cost && s.p.level >= ABILITIES[abil]!.levelReq;
+/** Press once per opening: when nothing is queued and the GCD or cast is nearly over. */
+const open = (a: Arena, s: SimPlayer): boolean => !s.p.queued && Math.max(s.p.self.gcdEnd, s.p.casting?.end ?? 0) <= a.now + 300;
+const gap = (s: SimPlayer, e: EnemyEntity): number => Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z) - e.radius;
+
+/** Backing away works only while the enemy is still inside its leash. */
+const ROOM_M = 17;
+const fromHome = (s: SimPlayer, e: EnemyEntity): number => Math.hypot(s.p.move.x - e.home.x, s.p.move.z - e.home.z);
+
+function backOff(s: SimPlayer, e: EnemyEntity): void {
+  const dx = s.p.move.x - e.move.x, dz = s.p.move.z - e.move.z, d = Math.hypot(dx, dz) || 1;
+  s.walkTo(s.p.move.x + (dx / d) * 4, s.p.move.z + (dz / d) * 4);
+}
+
+export interface Role {
+  /** Melee holds this distance, ranged stays at least this far when free to move. */
+  target: () => EnemyEntity | null;
+  /** Group play: who the healer watches over. */
+  friends?: () => SimPlayer[];
+  tank?: boolean;
+}
+
+export function playWarrior(a: Arena, s: SimPlayer, role: Role, skill: Skill): void {
+  const e = role.target();
+  if (s.p.state === 'dead' || !e) { s.halt(); return; }
+  s.face(e.id);
+  if (!s.p.self.auto || s.p.target !== e.id) s.attack(e.id);
+  if (!dodge(a, s, skill)) {
+    // Do not walk back into a warning that is still on the ground.
+    const blocked = skill.dodge && dangers(a, skill).some((t) => threatens(t, e.move.x, e.move.z) || threatens(t, s.p.move.x + (e.move.x - s.p.move.x) * 0.4, s.p.move.z + (e.move.z - s.p.move.z) * 0.4));
+    if (gap(s, e) > 2.4 && !blocked) s.walkTo(e.move.x, e.move.z); else s.halt();
+  }
+  if (skill.interrupt && e.casting?.def.interruptible && a.now - e.casting.start >= skill.reactionMs && gap(s, e) < 3.5 && ready(a, s, 'shield_bash')) { s.cast('shield_bash', e.id); return; }
+  if (role.tank && e.target !== null && e.target !== s.p.id && ready(a, s, 'taunt') && a.now % 500 === 0) s.cast('taunt', e.id);
+  if (!open(a, s) || gap(s, e) > 3.5) return;
+  if (ready(a, s, 'shield_slam')) s.cast('shield_slam', e.id);
+  else if (ready(a, s, 'cleave')) s.cast('cleave');
+}
+
+export function playMage(a: Arena, s: SimPlayer, role: Role, skill: Skill): void {
+  const e = role.target();
+  if (s.p.state === 'dead') { s.halt(); return; }
+  if (dodge(a, s, skill)) return;
+  s.halt();
+  const hurt = role.friends?.().filter((f) => f.p.state !== 'dead' && f.p.hp < f.p.stats.maxHp * 0.6).sort((x, y) => x.p.hp / x.p.stats.maxHp - y.p.hp / y.p.stats.maxHp)[0];
+  if (!e) return;
+  s.face(e.id);
+  if (!s.p.self.auto || s.p.target !== e.id) s.attack(e.id);
+  // Slowed enemy at arm's length: walk out of its reach, using instants on the way.
+  if (!hurt && e.target === s.p.id && !s.p.casting && gap(s, e) < 8 && fromHome(s, e) < ROOM_M && e.activeAuras.some((x) => x.def.id === 'frost_nova' && x.end > a.now + 800)) {
+    backOff(s, e);
+    if (open(a, s) && ready(a, s, 'arcane_blast')) s.cast('arcane_blast', e.id);
+    return;
+  }
+  if (!open(a, s)) return;
+  if (hurt && ready(a, s, 'arcane_mend')) s.cast('arcane_mend', hurt.p.id);
+  // A healer with friends keeps enough mana for two heals.
+  else if (role.friends && s.p.self.res < 2 * ABILITIES.arcane_mend!.cost + 11) return;
+  else if (gap(s, e) < 5 && e.target === s.p.id && ready(a, s, 'frost_nova')) s.cast('frost_nova');
+  else if (ready(a, s, 'arcane_blast')) s.cast('arcane_blast', e.id);
+  else if (ready(a, s, 'firebolt')) s.cast('firebolt', e.id);
+}
+
+export function playRanger(a: Arena, s: SimPlayer, role: Role, skill: Skill): void {
+  const e = role.target();
+  if (s.p.state === 'dead' || !e) { s.halt(); return; }
+  s.face(e.id);
+  if (!s.p.self.auto || s.p.target !== e.id) s.attack(e.id);
+  if (dodge(a, s, skill)) { if (open(a, s)) s.cast('quick_shot', e.id); return; }
+  s.halt();
+  if (gap(s, e) < 3 && e.target === s.p.id && ready(a, s, 'disengage') && !s.p.casting && fromHome(s, e) < ROOM_M - 5) { s.cast('disengage', null); return; }
+  if (!open(a, s)) return;
+  if (ready(a, s, 'poison_arrow')) s.cast('poison_arrow', e.id);
+  else if (ready(a, s, 'aimed_shot')) s.cast('aimed_shot', e.id);
+  else s.cast('quick_shot', e.id);
+}
+
+export const PLAY = { warrior: playWarrior, mage: playMage, ranger: playRanger } as const;

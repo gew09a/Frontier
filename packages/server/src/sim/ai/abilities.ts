@@ -1,0 +1,105 @@
+import { ENEMY_ABILITIES, type EnemyAbilityDef } from '@frontier/shared';
+import { emitFire, fireAbility, runSelfEffects } from '../combat/effects.ts';
+import { canSee, edgeDistance, livingPlayer, snapshotAttacker } from '../combat/rules.ts';
+import { stopCasting } from '../combat/stopCasting.ts';
+import { commitTelegraphs, startTelegraphs } from '../combat/telegraphs.ts';
+import { round2, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
+import { emitAt, type Zone } from '../zone.ts';
+
+/** Enemies in the same fight never start casts closer together than this: every wind-up can be read. */
+const CAST_STAGGER_MS = 200;
+const SAME_FIGHT_M = 25;
+/** A cast target may drift this far past the range before the spell fizzles. */
+const FIZZLE_SLACK = 3;
+
+function usable(zone: Zone, e: EnemyEntity, def: EnemyAbilityDef, dist: number, sees: boolean): boolean {
+  const { ai } = def;
+  if (dist < ai.minRange || dist > ai.maxRange) return false;
+  if (ai.belowHp !== undefined && e.hp > e.stats.maxHp * ai.belowHp) return false;
+  if (ai.oncePerFight && e.spent.has(def.id)) return false;
+  if (def.interruptible && zone.now < e.lockedUntil) return false;
+  if ((e.cooldowns.get(def.id) ?? 0) > zone.now) return false;
+  return sees || def.target === 'none';
+}
+
+const pool: EnemyAbilityDef[] = [];
+
+/** Pick what to do next by weight, among everything that makes sense right now. */
+function choose(zone: Zone, e: EnemyEntity, foe: PlayerEntity): EnemyAbilityDef | null {
+  if (e.def.abilities.length === 0 || zone.now < e.nextAbilityAt) return null;
+  const dist = edgeDistance(e, foe), sees = canSee(zone, e, foe);
+  pool.length = 0;
+  let total = 0;
+  for (const id of e.def.abilities) {
+    const def = ENEMY_ABILITIES[id];
+    if (!def) throw new Error(`enemy ${e.def.id} has unknown ability ${id}`);
+    if (usable(zone, e, def, dist, sees)) { pool.push(def); total += def.ai.weight; }
+  }
+  let roll = zone.rng() * total;
+  for (const def of pool) { roll -= def.ai.weight; if (roll < 0) return def; }
+  return null;
+}
+
+const near: Entity[] = [];
+const othersCasting = (zone: Zone, e: EnemyEntity): boolean =>
+  zone.grid.query(e.move.x, e.move.z, SAME_FIGHT_M, near).some((o) => o.kind === 'enemy' && o !== e && zone.now - o.lastCastAt < CAST_STAGGER_MS);
+
+/** Start an ability if one fits. Returns 'cast' when the enemy is now casting. */
+export function tryAbility(zone: Zone, e: EnemyEntity, foe: PlayerEntity): 'cast' | null {
+  const def = choose(zone, e, foe);
+  if (!def || othersCasting(zone, e)) return null;
+  e.lastCastAt = zone.now;
+  e.ai.usefulAt = zone.now;
+  // Face the victim, and stay that way: a cone must point where its warning points.
+  const yaw = Math.atan2(foe.move.x - e.move.x, foe.move.z - e.move.z);
+  e.move.yaw = yaw;
+  e.ai.lookYaw = yaw;
+  const target = def.target === 'enemy' ? foe.id : null;
+  if (def.castMs === 0) {
+    finish(e, def, zone);
+    fireAbility(zone, e, def, target);
+    return null;
+  }
+  const start = zone.now, end = zone.now + def.castMs;
+  e.casting = { def, target, start, end };
+  e.cast = { abil: def.id, start: round2(start), end: round2(end), target, interruptible: def.interruptible };
+  emitAt(zone, { e: 'castStart', src: e.id, abil: def.id, target, start: e.cast.start, end: e.cast.end }, e.move.x, e.move.z);
+  startTelegraphs(zone, e, def, foe, start, end);
+  return 'cast';
+}
+
+function finish(e: EnemyEntity, def: EnemyAbilityDef, zone: Zone): void {
+  const [min, max] = e.def.abilityGapMs;
+  if (def.cooldownMs > 0) e.cooldowns.set(def.id, zone.now + def.cooldownMs);
+  if (def.ai.oncePerFight) e.spent.add(def.id);
+  e.nextAbilityAt = zone.now + min + zone.rng() * (max - min);
+}
+
+/** Advance the cast in progress. Returns false once there is none any more. */
+export function continueCast(zone: Zone, e: EnemyEntity): boolean {
+  const cast = e.casting;
+  if (!cast) return false;
+  const { def } = cast;
+  // A warning on the ground is a promise and always lands. Aimed spells need their victim.
+  const foe = def.telegraph ? null : livingPlayer(zone, cast.target);
+  if (cast.target !== null && !def.telegraph && !foe) { stopCasting(zone, e, 'invalid'); return false; }
+  if (zone.now < cast.end) return true;
+  if (foe && (edgeDistance(e, foe) > def.range + FIZZLE_SLACK || !canSee(zone, e, foe))) { stopCasting(zone, e, 'invalid'); return false; }
+  e.casting = null;
+  e.cast = null;
+  finish(e, def, zone);
+  if (def.telegraph) {
+    commitTelegraphs(zone, e);
+    emitFire(zone, e, def.id, cast.target, zone.now);
+    runSelfEffects(zone, e, snapshotAttacker(e), def, null);
+  } else fireAbility(zone, e, def, cast.target);
+  return false;
+}
+
+/**
+ * Finish casts on time. Runs after everything players did this tick, so an interrupt that arrived
+ * wins, and before telegraphs are judged, so a blow lands on the very tick its warning ends.
+ */
+export function runEnemyCasts(zone: Zone): void {
+  for (const e of zone.enemies.values()) if (e.casting && e.casting.end <= zone.now) continueCast(zone, e);
+}

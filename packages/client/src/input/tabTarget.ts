@@ -11,7 +11,7 @@ const BEHIND_RANGE = 8;
 /** A pause this long means a new decision, not another step through the same pack. */
 const RESET_MS = 6000;
 
-/** Lower is better: near and centred first, attackers slightly favoured. */
+/** Lower is better: near and centred first, attackers clearly favoured. */
 export function tabScore(v: TabView, c: TabCandidate): number | null {
   const dx = c.x - v.x, dz = c.z - v.z;
   const d = Math.hypot(dx, dz);
@@ -22,7 +22,18 @@ export function tabScore(v: TabView, c: TabCandidate): number | null {
     return 100 + d;
   }
   const centred = off / HALF_CONE;
-  return (d + 3) * (1 + 1.4 * centred * centred) * (c.engagedWithMe ? 0.8 : 1);
+  // Whoever is already fighting me comes first: after a kill, the next key press must land on them.
+  return (d + 3) * (1 + 1.4 * centred * centred) * (c.engagedWithMe ? 0.5 : 1);
+}
+
+/** The one to fight when nothing is selected: same taste as Tab, without its memory. */
+export function bestTarget(view: TabView, list: readonly TabCandidate[]): number | null {
+  let best: number | null = null, bestScore = Infinity;
+  for (const c of list) {
+    const s = tabScore(view, c);
+    if (s !== null && s < bestScore) { best = c.id; bestScore = s; }
+  }
+  return best;
 }
 
 export interface TabCycle {

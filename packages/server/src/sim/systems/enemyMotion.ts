@@ -5,7 +5,9 @@ import type { Zone } from '../zone.ts';
 const DT = TICK_MS / 1000;
 /** Pace units per second: about a quarter second to reach a stroll. */
 const PACE_ACCEL = 2.2;
-const PACE_DECEL = 4;
+/** In a fight they explode into motion instead of strolling off. */
+const PACE_ACCEL_COMBAT = 5;
+const PACE_DECEL = 6;
 /** Personal space beyond touching bodies, and how hard overlap pushes (m/s). */
 const SPACING = 0.45;
 const SEPARATION_SPEED = 1.6;
@@ -13,6 +15,7 @@ const SEPARATION_SPEED = 1.6;
 const TURN_GAIN = 7;
 const TURN_MAX_WALK = 6.5;
 const TURN_MAX_IDLE = 2.4;
+const TURN_MAX_COMBAT = 11;
 
 const cmd: MoveCommand = { seq: 0, mx: 0, mz: 0, yaw: 0, jump: false };
 const near: Entity[] = [];
@@ -57,20 +60,24 @@ export function runEnemyMotion(zone: Zone): void {
 
 function moveEnemy(zone: Zone, e: EnemyEntity): void {
   const { ai, move } = e;
-  const speed = getMoveSpeed(e);
+  const calm = e.state === 'idle';
+  // Pace above 1 (running home) raises the speed cap, because stepMovement clamps input to length 1.
+  const speed = getMoveSpeed(e) * Math.max(1, ai.wishPace);
+  const full = getMoveSpeed(e);
   if (e.state === 'dead') { ai.wishPace = 0; ai.pace = 0; }
 
   const walking = ai.wishPace > 0;
-  if (e.state !== 'dead') move.yaw = turnToward(move.yaw, ai.lookYaw, walking ? TURN_MAX_WALK : TURN_MAX_IDLE);
+  // Turning is free while standing in the open, but not for the stunned, nor against a drawn warning.
+  if (e.state !== 'dead' && !e.mods.stunned) move.yaw = turnToward(move.yaw, ai.lookYaw, !calm ? TURN_MAX_COMBAT : walking ? TURN_MAX_WALK : TURN_MAX_IDLE);
 
-  // Bodies turn before they walk: pace drops while facing away from the travel direction.
-  const facing = walking ? Math.max(0.1, Math.sin(move.yaw) * ai.wishX + Math.cos(move.yaw) * ai.wishZ) : 1;
+  // Bodies turn before they stroll. In a fight they also step sideways and backwards at will.
+  const facing = walking && calm ? Math.max(0.1, Math.sin(move.yaw) * ai.wishX + Math.cos(move.yaw) * ai.wishZ) : 1;
   const wantPace = ai.wishPace * facing;
-  const step = (wantPace > ai.pace ? PACE_ACCEL : PACE_DECEL) * DT;
+  const step = (wantPace > ai.pace ? (calm ? PACE_ACCEL : PACE_ACCEL_COMBAT) : PACE_DECEL) * DT;
   ai.pace += Math.max(-step, Math.min(step, wantPace - ai.pace));
 
   if (e.state === 'dead') { push.x = 0; push.z = 0; } else separation(zone, e);
-  let vx = ai.wishX * ai.pace * speed, vz = ai.wishZ * ai.pace * speed;
+  let vx = ai.wishX * ai.pace * full, vz = ai.wishZ * ai.pace * full;
   if (speed > 0) { vx += push.x * SEPARATION_SPEED; vz += push.z * SEPARATION_SPEED; }
 
   // Most enemies stand still most of the time: skip the whole simulation for them.

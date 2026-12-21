@@ -3,34 +3,20 @@ import { SANDBOX, abilitiesForClass, type ZoneDef } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext, GameModule } from '../contracts.ts';
 import { createBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
-import { createClockSync } from '../net/ClockSync.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
-import { InterpolationClock } from '../net/Interpolation.ts';
-import { Prediction } from '../net/Prediction.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter } from '../render/characters/index.ts';
 import { createEnvironment } from '../render/env/index.ts';
 import { createRenderer } from '../render/Renderer.ts';
 import { createTargetRing, ringColor } from '../render/targeting.ts';
 import { createActors } from './Actors.ts';
-import { createEventBus } from './EventBus.ts';
-import { createEventTimeline } from './EventTimeline.ts';
-import { createIntents } from './Intents.ts';
-import { createLocalPlayer } from './LocalPlayer.ts';
+import { createCombatActions } from './combat/CombatActions.ts';
+import { createDeathFlow } from './combat/deathFlow.ts';
+import { createCore } from './core.ts';
 import { MODULES } from './modules.ts';
 import type { LaunchParams } from './params.ts';
 import { createPicker } from './Picker.ts';
-import { createSession, type JoinRequest } from './Session.ts';
-import { GameState } from './State.ts';
-
-/** A frame longer than this is a stall, not motion; simulating it would only add to the stall. */
-const MAX_FRAME_S = 0.25;
-/**
- * After about a second of silence the server considers us idle and stops banking movement time, so
- * commands for that second would be thrown away and we would be pulled back. Past this point a
- * stall is a pause: carry on from where we stand. Kept below the server's limit by a round trip.
- */
-const PAUSE_MS = 650;
+import type { JoinRequest } from './Session.ts';
 
 const FIRST_PERSON_M = 1.2;
 
@@ -48,10 +34,6 @@ export interface GameOptions {
 /** Composition root: builds every system, wires them together and runs the frame loop. */
 export function createGame(o: GameOptions) {
   const { settings } = o;
-  const bus = createEventBus();
-  const clock = createClockSync();
-  const interp = new InterpolationClock();
-  const timeline = createEventTimeline(bus.emit);
   const renderer = createRenderer(o.canvas, { quality: o.params.quality, settings });
   const { scene, camera } = renderer;
   const orbit = createOrbitCamera(camera, settings);
@@ -59,25 +41,32 @@ export function createGame(o: GameOptions) {
   let zone: ZoneDef = SANDBOX;
   const groundHeight = (x: number, z: number) => zone.height(x, z);
 
-  const state: GameState = new GameState({
-    serverNow: () => clock.serverNow(performance.now()),
-    ping: () => clock.ping,
-    gcdStart: () => caster.gcdStart,
-    gcdEnd: () => caster.gcdEnd,
-    cooldownEnd: (abil) => caster.cooldownEnd(abil),
-    cast: () => caster.cast,
-    queued: () => caster.queued,
+  const core = createCore({
+    url: defaultSocketUrl(import.meta.env.DEV && o.params.lag ? '/ws-lag' : '/ws'),
+    zone, camera: orbit,
+    input: {
+      get forward() { return input.forward; },
+      get right() { return input.right; },
+      get mouselook() { return input.mouselook; },
+      consumeTaps: () => input.consumeTaps(),
+    },
+    beforeMove: (dt) => orbit.keyTurn(input.turn, input.pitch, dt),
+    onWorld(world, yaw) {
+      if (state.zoneDef) showZone(state.zoneDef);
+      orbit.setWorld(world);
+      orbit.snap(yaw);
+      mountModules();
+      o.onEntered();
+    },
+    onRemove: (e) => actors.remove(e),
+    onStatus(status, attempt) {
+      if (status !== 'open') input.releaseAll();
+      o.onStatus(status, attempt);
+    },
+    onRefused: o.onRefused,
+    onRetime: (abil, at) => combat.retime(abil, at),
   });
-  const prediction = new Prediction({ bounds: zone.bounds, height: zone.height, query: () => [] });
-
-  const { intents, caster } = createIntents({
-    state, bus, prediction,
-    send: (m) => session.send(m),
-    flush: () => session.flushInput(),
-    local: () => local,
-    world: () => session.world,
-    cameraYaw: () => orbit.yaw,
-  });
+  const { bus, state, clock, interp, impacts, prediction, intents, caster, director, local, session } = core;
 
   const bindings = createBindings(window.localStorage);
   const picker = createPicker(state, camera);
@@ -92,7 +81,10 @@ export function createGame(o: GameOptions) {
     cancel: () => { intents.cancel(); },
     debugOverlay: () => o.onToggleDebug(),
   };
-  for (let slot = 1; slot <= 6; slot++) runAction[`slot${slot}` as ActionId] = () => intents.castSlot(slot);
+  for (let slot = 1; slot <= 6; slot++) {
+    runAction[`slot${slot}` as ActionId] = () => intents.castSlot(slot);
+    runAction[`self${slot}` as ActionId] = () => intents.castSlotOnSelf(slot);
+  }
 
   const input = createInput(o.canvas, bindings, {
     onAction: (a) => { if (state.connected || a === 'debugOverlay') runAction[a]?.(); },
@@ -107,8 +99,9 @@ export function createGame(o: GameOptions) {
     onZoom: (steps) => { if (state.connected) orbit.zoom(steps); },
   });
 
-  const local = createLocalPlayer({ prediction, input, camera: orbit, state, bus, flush: () => session.flushInput() });
-  const actors = createActors({ scene, state, bus, local, groundHeight, createCharacter });
+  const actors = createActors({ scene, state, bus, createCharacter, isHeld: (id) => director.isHeld(id) });
+  const combat = createCombatActions({ state, bus, clock: impacts, settings, hitStop: (ids, ms) => actors.hitStop(ids, ms) });
+  const deathFlow = createDeathFlow({ state, bus, intents, camera: orbit });
   const ring = createTargetRing(groundHeight);
   scene.add(ring.object);
 
@@ -121,31 +114,6 @@ export function createGame(o: GameOptions) {
     env = createEnvironment(z);
     renderer.setEnvironment(env);
   };
-
-  const session = createSession({
-    url: defaultSocketUrl(import.meta.env.DEV && o.params.lag ? '/ws-lag' : '/ws'),
-    state, bus, clock, interp, prediction, timeline, caster,
-    onWorld(world, yaw) {
-      if (state.zoneDef) showZone(state.zoneDef);
-      orbit.setWorld(world);
-      orbit.snap(yaw);
-      local.place(yaw);
-      mountModules();
-      o.onEntered();
-    },
-    onRemove: (e) => actors.remove(e),
-    onStatus(status, attempt) {
-      if (status !== 'open') { input.releaseAll(); local.halt(); }
-      o.onStatus(status, attempt);
-    },
-    onRefused: o.onRefused,
-  });
-
-  // Attack what you are looking at: the body turns with the first frame of the ability.
-  bus.on('local:cast', (ev) => {
-    if (ev.target !== null && ev.target !== state.selfId) local.engage(ev.target, performance.now(), ev.instant ? undefined : 0);
-  });
-  bus.on('local:castEnd', () => local.release(performance.now()));
 
   const projected = new THREE.Vector3();
   const context: GameContext = {
@@ -183,32 +151,24 @@ export function createGame(o: GameOptions) {
   let backdrop: ((dt: number, timeSec: number) => void) | null = null;
 
   let raf = 0;
-  let last = 0;
   let frameAvg = 16.7;
   let frameMs = 0;
 
+  /** Debugging: hold the picture, so a single frame of a fight can be looked at. The world goes on. */
+  let frozen = false;
+  let freezeNext = false;
+
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
-    const elapsed = last ? now - last : 16.7;
-    last = now;
+    if (frozen) { renderer.render(0); return; }
+    const { dt, elapsed } = core.frame(now);
     frameMs = elapsed;
     if (elapsed > 0) frameAvg += (elapsed - frameAvg) * 0.08;
-    const dt = Math.min(MAX_FRAME_S, elapsed / 1000);
-    if (elapsed > PAUSE_MS) local.resume();
-
-    clock.update(now);
-    session.update(now);
     const me = state.me;
     if (me) {
-      if (state.connected) {
-        orbit.keyTurn(input.turn, input.pitch, dt);
-        local.update(dt, now);
-        caster.update();
-      }
-      interp.update(dt * 1000);
-      const renderTime = clock.at(now) - interp.delay;
-      timeline.release(renderTime);
-      actors.update(dt, now, renderTime, interp.latestSnap);
+      combat.update(state.serverNow());
+      deathFlow.update(now);
+      actors.update(dt);
       focus.set(me.x, me.y, me.z);
       orbit.update(dt, me.x, me.y, me.z);
       // Looking up from the ground pulls the camera into the body; first person beats seeing teeth.
@@ -220,14 +180,18 @@ export function createGame(o: GameOptions) {
     env?.update(dt, now / 1000, focus);
     for (const m of modules) m.update(dt, now);
     renderer.render(elapsed);
+    if (freezeNext) { frozen = true; freezeNext = false; session.hold(true); }
   };
 
   return {
-    state, bus, intents, caster, prediction, clock, interp, session, renderer, orbit, local, actors, input, bindings, context,
+    state, bus, intents, caster, prediction, clock, interp, session, renderer, orbit, local, actors, director, impacts, input, bindings, context,
     get fps() { return 1000 / frameAvg; },
     get frameMs() { return frameMs; },
     setBackdrop(fn: ((dt: number, timeSec: number) => void) | null) { backdrop = fn; },
     showZone,
+    get frozen() { return frozen; },
+    /** Stop after the current frame has been drawn, or carry on. */
+    freeze(on: boolean) { if (on) freezeNext = true; else { frozen = freezeNext = false; session.hold(false); } },
     /** Ability ids of the current class. */
     abilities: () => (state.classId ? abilitiesForClass(state.classId).map((a) => a.id) : []),
     start() { if (!raf) raf = requestAnimationFrame(frame); },

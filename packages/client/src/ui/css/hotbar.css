@@ -1,0 +1,79 @@
+.hb { position: absolute; left: 50%; bottom: 30px; translate: -50% 0; display: flex; align-items: flex-end; gap: 5px; }
+.hud .hb__slot { position: relative; width: 60px; height: 60px; flex: none; touch-action: manipulation; }
+.hud .hb__slot--auto { width: 50px; height: 50px; margin-right: 7px; }
+.hb__face { position: absolute; inset: 4px; overflow: hidden; background: var(--ink); clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px); }
+.hb__art { position: absolute; inset: 0; }
+.hb__frame { position: absolute; inset: 0; background: var(--frame-slot) center / 100% 100% no-repeat; }
+.hb__slot:hover .hb__art { filter: brightness(1.14); }
+.hb__slot:active .hb__face { translate: 0 2px; }
+
+/* One sweep for both clocks. The global one is pale and quick; a real cooldown is dark with a number. */
+.hb__sweep { position: absolute; inset: 0; display: none; background: conic-gradient(transparent calc(var(--p) * 1turn - 2deg), #fff3d2 0 calc(var(--p) * 1turn), rgb(22 13 28 / .56) 0); }
+.is-sweeping .hb__sweep { display: block; }
+.is-cooling .hb__sweep { background: conic-gradient(transparent calc(var(--p) * 1turn - 3deg), #ffd27a 0 calc(var(--p) * 1turn), rgb(22 13 28 / .78) 0); }
+.is-cooling .hb__art { filter: saturate(.55); }
+.hb__count { position: absolute; inset: 0; display: grid; place-items: center; font: 700 26px/1 var(--sans); color: #fff; -webkit-text-stroke-width: 4px; }
+
+.hb__key {
+  position: absolute; left: 50%; bottom: -9px; min-width: 23px; height: 20px; padding: 0 5px; translate: -50% 0; font: 700 14px/15px var(--sans); text-align: center;
+  color: var(--on-parch); background: linear-gradient(var(--parch-hi) 0 45%, var(--parch) 45%); border: 2.5px solid var(--ink); border-radius: 3px; -webkit-text-stroke: 0;
+}
+/* Out of range: the key you are about to press turns red. */
+.is-far .hb__key { color: #fff; background: linear-gradient(#ff7a62 0 45%, #d92a1e 45%); -webkit-text-stroke: 2.5px var(--ink); }
+.is-far .hb__art { filter: brightness(.72) saturate(.75); }
+/* Cannot pay for it: drained of colour. */
+.is-poor .hb__art { filter: grayscale(.92) brightness(.6); }
+.is-poor .hb__frame { background-image: var(--frame-slot-dark); }
+
+.hb__ring { position: absolute; inset: -2px; border: 4px solid #fff3b8; opacity: 0; clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); pointer-events: none; }
+
+/* On: stance or auto-attack running. A lit frame that stays lit. */
+.hb__slot.is-on::before, .hb__slot.is-queued::before, .hb__slot.is-hint::before {
+  content: ""; position: absolute; inset: -5px; background: var(--glow, #ffb52e);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+}
+.is-on { --glow: #ff9a2e; }
+.is-queued { --glow: #fff3d2; }
+.is-hint { --glow: #ffe23e; }
+.hb__slot.is-hint { animation: hb-hint .3s infinite alternate ease-out; }
+.hb__slot.is-hint::before { inset: -7px; }
+.hud.is-calm .hb__slot.is-hint { animation: none; }
+@keyframes hb-hint { to { translate: 0 -5px; } }
+
+.hb__lock { position: absolute; inset: 4px; display: none; }
+.is-locked .hb__lock { display: block; }
+.is-locked .hb__art { filter: grayscale(1) brightness(.34); }
+.is-locked .hb__frame { background-image: var(--frame-slot-dark); }
+.hb__lock .ic { position: absolute; left: 50%; top: 5px; width: 26px; height: 26px; translate: -50% 0; }
+.hb__lv { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font: 700 12px/1 var(--sans); color: var(--bone); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.hb__lv::before { content: "Lv "; }
+.is-locked .hb__key { opacity: .55; }
+
+/* ── My cast ──────────────────────────────────────────────────────────────── */
+.cb { --c: #ffc154; position: absolute; left: calc(50% - 147px); bottom: 112px; width: 330px; height: 30px; }
+.cb__icon { position: absolute; left: -36px; top: -3px; width: 36px; height: 36px; border: 3px solid var(--ink); }
+.cb__track { position: absolute; inset: 0; overflow: hidden; background: #170f1c; border: 3px solid var(--ink); box-shadow: inset 0 0 0 2px #a4682a; }
+.cb__fill { position: absolute; inset: 0; background: linear-gradient(color-mix(in oklab, var(--c) 55%, #fff) 0 16%, var(--c) 16% 56%, color-mix(in oklab, var(--c) 78%, #1b1322) 56%); box-shadow: 4px 0 0 #fff; will-change: transform; }
+/* The last stretch, where moving no longer breaks the cast. */
+.cb__slide { position: absolute; top: 0; bottom: 0; right: 0; background: rgb(255 243 210 / .3); }
+.cb__name { position: absolute; left: 11px; top: 50%; translate: 0 -50%; font: 700 16px/1 var(--sans); color: #fff; }
+.cb__time { position: absolute; right: 9px; top: 50%; translate: 0 -50%; font: 700 16px/1 var(--sans); color: #fff; }
+.cb__flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+.cb[data-school=fire] { --c: #ff8a2e; } .cb[data-school=frost] { --c: #55bdf0; } .cb[data-school=arcane] { --c: #b26ef2; }
+.cb[data-school=nature] { --c: #86cf46; } .cb[data-school=holy] { --c: #ffd24a; } .cb[data-school=physical] { --c: #e5b169; }
+.cb.is-done { transition: opacity .16s .1s; opacity: 0; }
+.cb.is-cancelled { transition: opacity .3s; opacity: 0; filter: grayscale(.8); }
+.cb.is-interrupted { --c: #e8291c; }
+
+/* ── Experience ───────────────────────────────────────────────────────────── */
+.xp { position: absolute; left: 50%; bottom: 5px; width: 452px; height: 13px; translate: -50% 0; }
+.xp__bar { --c: #b98bf0; position: absolute; inset: 0; }
+.xp__bar::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgb(27 19 34 / .62) 0 10%); }
+.xp__pop { position: absolute; left: 0; right: 0; bottom: 176px; text-align: center; font: 700 16px/1 var(--sans); color: #d9bbff; pointer-events: none; white-space: nowrap; }
+
+/* ── Corner menu ──────────────────────────────────────────────────────────── */
+.menu { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 7px; }
+.hud .menu__b { position: relative; width: 42px; height: 42px; border: 9px solid transparent; border-image: var(--frame-wood) 18 fill / 10px stretch; }
+.menu__art { position: absolute; inset: -3px; }
+.menu__b:hover .menu__art { scale: 1.12; }
+.menu__key { position: absolute; right: -11px; bottom: -12px; font-size: 11px; line-height: 1.25; border-bottom-width: 2px; padding: 0 .25em; }

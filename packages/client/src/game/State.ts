@@ -1,8 +1,9 @@
 import {
   CLASSES, ENEMIES, PLAYER_RADIUS, ZONES,
-  type ClassId, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type SelfState, type ZoneDef, type ZoneId,
+  type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type SelfState, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { ClientEntity, ClientState, PredictedCast } from '../contracts.ts';
+import type { FrontierCharacter } from '../render/characters/index.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
 
 /** Client entity plus the bookkeeping only the game core touches. */
@@ -14,12 +15,24 @@ export interface GameEntity extends ClientEntity {
   readonly scale: number;
   /** Vertical speed, for jump and landing poses. */
   vy: number;
-  /** Distance walked since the last footstep. */
-  stride: number;
   viewFailed: boolean;
   /** What the view was last told, so poses are only set when they change. */
   shownState: EntityState | null;
   shownCast: boolean;
+  shownStun: boolean;
+  /** Foot touchdowns already turned into footsteps. */
+  footfalls: number;
+  /** serverNow at which the current swing connects, and the ability it belongs to (null = auto). */
+  strikeAt: number;
+  strikeAbil: string | null;
+  /** Ability whose cast the body has already released, so its `fire` does not swing twice. */
+  releasedCast: string | null;
+  readonly rank: EnemyDef['rank'];
+  /** performance.now() of the last hit flash. */
+  flashedAt: number;
+  /** Shove from the last hit, in metres. Drawn only; the position is untouched. */
+  knockX: number; knockZ: number;
+  view: FrontierCharacter | null;
 }
 
 export interface StateSources {
@@ -40,6 +53,9 @@ export class GameState implements ClientState {
   readonly entities = new Map<number, GameEntity>();
   selfId = -1;
   me: GameEntity | null = null;
+  /** What the server last said about me. */
+  truth: SelfState | null = null;
+  /** The same with my own unconfirmed spending deducted: this is what the bars show. */
   self: SelfState | null = null;
   inv: InventoryState | null = null;
   targetId: number | null = null;
@@ -47,6 +63,7 @@ export class GameState implements ClientState {
   dev = false;
   ephemeral = false;
 
+  private shownFrom: SelfState | null = null;
   private readonly src: StateSources;
 
   constructor(src: StateSources) { this.src = src; }
@@ -60,6 +77,16 @@ export class GameState implements ClientState {
   get ping(): number { return this.src.ping(); }
   cooldownEnd(abil: string): number { return this.src.cooldownEnd(abil); }
   serverNow(): number { return this.src.serverNow(); }
+
+  spend(pending: number): void {
+    const t = this.truth;
+    if (!t) { this.self = null; return; }
+    const res = Math.max(0, t.res - pending);
+    // Keep the object while nothing changed, so readers can compare by reference.
+    if (this.shownFrom === t && this.self?.res === res) return;
+    this.shownFrom = t;
+    this.self = res === t.res ? t : { ...t, res };
+  }
 
   setZone(zone: ZoneId): void {
     this.zone = zone;
@@ -81,13 +108,27 @@ export class GameState implements ClientState {
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null,
-      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? 1, vy: 0, stride: 0, viewFailed: false, shownState: null, shownCast: false,
+      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? 1, vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, footfalls: 0,
+      strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0,
     };
     e.y = (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;
     e.track.push(time, prevTime, full.x, full.z, full.h, full.yaw);
     this.entities.set(full.id, e);
     if (isSelf) this.me = e;
     return e;
+  }
+
+  /**
+   * Health follows the hits that explain it. While effects on an entity are still waiting for
+   * their frame, its bar shows only what has been shown; otherwise it is simply the truth.
+   */
+  syncHealth(isHeld: (id: number) => boolean): void {
+    for (const e of this.entities.values()) if (e.hp !== e.net.hp && !isHeld(e.id)) e.hp = e.net.hp;
+  }
+
+  showHealthChange(id: number, delta: number): void {
+    const e = this.entities.get(id);
+    if (e) e.hp = Math.max(0, Math.min(e.maxHp, e.hp + delta));
   }
 
   update(delta: EntityDelta, time: number, prevTime: number): void {
@@ -102,7 +143,6 @@ export class GameState implements ClientState {
     if (moved && !e.isSelf) e.track.push(time, prevTime, n.x, n.z, n.h, n.yaw);
     if (d.n !== undefined) e.name = d.n;
     if (d.lvl !== undefined) e.level = d.lvl;
-    if (d.hp !== undefined) e.hp = d.hp;
     if (d.mhp !== undefined) e.maxHp = d.mhp;
     if (d.st !== undefined) e.state = d.st;
     if (d.tgt !== undefined) e.target = d.tgt;

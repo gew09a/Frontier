@@ -14,14 +14,14 @@ Milestones run strictly in order. A milestone is done only when its command has 
 
 ## M2 — Combat feel & starter classes (hard quality gate)
 **Verify:** `npm run verify:m2`
-- [ ] All 16 abilities work, server-authoritative, data-driven
-- [ ] GCD, cast bars, cooldown sweeps, 400 ms spell queue; client feedback on key-down, not on server reply
-- [ ] Threat tables, taunt, heal threat, leash/evade/reset
-- [ ] Interruptible Cultist cast; Brute slam and Champion telegraphs dodgeable at 120 ms RTT
-- [ ] Floating numbers, VFX, procedural audio on every hit/cast/heal
-- [ ] Loot, 3 gear slots, death + respawn
-- [ ] Vitest combat/threat suite; Playwright plays all three classes and captures screenshots
-- [ ] Screenshots reviewed by eye for readability
+- [x] All 16 abilities work, server-authoritative, data-driven
+- [x] GCD, cast bars, cooldown sweeps, 400 ms spell queue; client feedback on key-down, not on server reply
+- [x] Threat tables, taunt, heal threat, leash/evade/reset
+- [x] Interruptible Cultist cast; Brute slam and Champion telegraphs dodgeable at 120 ms RTT
+- [x] Floating numbers, VFX, procedural audio on every hit/cast/heal
+- [x] Loot, 3 gear slots, death + respawn
+- [x] Vitest combat/threat suite; Playwright plays all three classes and captures screenshots
+- [x] Screenshots reviewed by eye for readability
 
 ## M3 — Persistence & progression
 **Verify:** `npm run verify:m3`

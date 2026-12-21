@@ -3,7 +3,6 @@ import type { EventBus } from '../contracts.ts';
 import type { Input } from '../input/Input.ts';
 import { desiredFacing, moveDirection, turnToward, type FacingInput, type Vec2 } from '../input/steering.ts';
 import type { PredictedPose, Prediction } from '../net/Prediction.ts';
-import type { OrbitCamera } from '../render/camera.ts';
 import type { GameState } from './State.ts';
 
 /** Longest stretch simulated in one frame. Longer stalls are dropped: the server would not pay for them either. */
@@ -11,6 +10,8 @@ const MAX_STEPS = 15;
 /** A jump pressed this long before touching down still counts. */
 const JUMP_BUFFER_MS = 130;
 const TURN_RATE = 14;
+/** Acting on something snaps the body round: half a turn in a tenth of a second. */
+const ACT_TURN_RATE = 30;
 /** Under mouselook the body has to keep up with the hand. */
 const LOOK_TURN_RATE = 32;
 /** After an instant attack the character keeps facing its victim this long, even on the run. */
@@ -19,6 +20,8 @@ const ENGAGE_MS = 420;
 export interface LocalPlayer {
   /** Movement keys held, airborne or dashing. Interrupts casting. */
   readonly moving: boolean;
+  /** Simulated ms since the first command of the current movement; 0 = standing still. */
+  readonly movingFor: number;
   /** Heading the server believes in. */
   readonly facing: number;
   /** Heading that is drawn; chases `facing`. */
@@ -51,8 +54,8 @@ export interface LocalPlayer {
 
 export interface LocalPlayerDeps {
   prediction: Prediction;
-  input: Input;
-  camera: OrbitCamera;
+  input: Pick<Input, 'forward' | 'right' | 'mouselook' | 'consumeTaps'>;
+  camera: { readonly yaw: number };
   state: GameState;
   bus: EventBus;
   /** Put unsent commands on the wire. */
@@ -75,6 +78,8 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
   let engagedUntil = 0;
   let lastX = 0, lastZ = 0;
   let resuming = false;
+  /** First command of the current stretch of movement, or -1. */
+  let movingSeq = -1;
 
   const yawTo = (id: number): number | null => {
     const e = id === state.selfId ? undefined : state.entities.get(id);
@@ -112,12 +117,15 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
     const jump = grounded && nowMs < jumpUntil && !prediction.dashing;
     if (jump) jumpUntil = -1;
     prediction.step(dir.x, dir.z, facing, jump);
+    const moves = dir.x !== 0 || dir.z !== 0 || !s.grounded || prediction.dashing;
+    if (!moves) movingSeq = -1; else if (movingSeq < 0) movingSeq = prediction.seq;
     if (jump && !s.grounded) bus.emit({ e: 'local:jump' });
     else if (!grounded && s.grounded) bus.emit({ e: 'local:land', speed: Math.abs(fall) });
   };
 
   return {
     get moving() { return dir.x !== 0 || dir.z !== 0 || !prediction.state.grounded || prediction.dashing; },
+    get movingFor() { return movingSeq < 0 ? 0 : (prediction.seq - movingSeq + 1) * INPUT_DT * 1000; },
     get facing() { return facing; },
     get visualYaw() { return visualYaw; },
     pose,
@@ -153,7 +161,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
         lastX = dir.x; lastZ = dir.z;
       }
       prediction.sample(acc / INPUT_DT, dt, pose);
-      visualYaw = turnToward(visualYaw, facing, (facingIn.mouselook ? LOOK_TURN_RATE : TURN_RATE) * dt);
+      visualYaw = turnToward(visualYaw, facing, (facingIn.mouselook ? LOOK_TURN_RATE : facingIn.engaged ? ACT_TURN_RATE : TURN_RATE) * dt);
     },
     setOverride(x, z) {
       const m = Math.hypot(x, z);

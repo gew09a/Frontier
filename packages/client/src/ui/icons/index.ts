@@ -1,0 +1,33 @@
+import { ABILITY_ICONS, AURA_ICONS } from './abilities.ts';
+import { dataUri, ground, svg } from './draw.ts';
+import { CLASS_EMBLEMS, ENEMY_EMBLEMS, GLYPHS, ITEM_ICONS, SLOT_HINTS, UNKNOWN_EMBLEM } from './glyphs.ts';
+import { frames } from './frames.ts';
+
+/**
+ * Every icon becomes one CSS class with a data-URI background. Switching an icon is then a class
+ * change, the browser rasterises each drawing once, and no SVG nodes live in the page.
+ */
+export type IconFamily = 'ab' | 'au' | 'cl' | 'en' | 'it' | 'gl' | 'sl';
+
+const FAMILIES: Readonly<Record<IconFamily, Readonly<Record<string, string>>>> = {
+  ab: ABILITY_ICONS, au: AURA_ICONS, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS,
+};
+const FALLBACK = ground('#5b4f66', '#7a6c88', '#3a3044');
+
+export const iconClass = (family: IconFamily, id: string): string => `ic ic-${family}-${id in FAMILIES[family] ? id : 'unknown'}`;
+
+let sheet: HTMLStyleElement | null = null;
+
+/** Installs the icon and frame styles once per page. */
+export function installIcons(): void {
+  if (sheet) return;
+  const css: string[] = [];
+  for (const [family, icons] of Object.entries(FAMILIES)) {
+    for (const [id, art] of Object.entries(icons)) css.push(`.ic-${family}-${id}{background-image:${dataUri(svg(art))}}`);
+  }
+  for (const f of ['ab', 'au', 'it'] as const) css.push(`.ic-${f}-unknown{background-image:${dataUri(svg(FALLBACK))}}`);
+  css.push(`:root{${Object.entries(frames()).map(([k, v]) => `--frame-${k}:${v}`).join(';')}}`);
+  sheet = document.createElement('style');
+  sheet.textContent = css.join('\n');
+  document.head.appendChild(sheet);
+}

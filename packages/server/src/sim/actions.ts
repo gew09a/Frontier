@@ -1,0 +1,25 @@
+import { equipItem, destroyItem, lootCorpse, unequipItem } from './combat/loot.ts';
+import { handleCast, handleStopCast } from './combat/playerCasts.ts';
+import { respawn } from './combat/death.ts';
+import { livingEnemy } from './combat/rules.ts';
+import type { PendingAction } from './control.ts';
+import type { PlayerEntity } from './entities.ts';
+import type { Zone } from './zone.ts';
+
+/** Everything a player can do besides walking, executed in the order it was sent. */
+export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingAction): void {
+  switch (msg.t) {
+    case 'cast': handleCast(zone, p, msg, at); break;
+    case 'stopCast': handleStopCast(zone, p, at); break;
+    case 'target':
+      // An unknown id is a race with something that just despawned, not an error.
+      if (msg.id === null || zone.entities.has(msg.id)) p.target = msg.id;
+      break;
+    case 'auto': p.self.auto = msg.on && p.state !== 'dead' && livingEnemy(zone, p.target) !== null; break;
+    case 'respawn': respawn(zone, p); break;
+    case 'loot': lootCorpse(zone, p, msg.id); break;
+    case 'equip': equipItem(p, msg.uid); break;
+    case 'unequip': unequipItem(p, msg.slot); break;
+    case 'destroyItem': destroyItem(p, msg.uid); break;
+  }
+}

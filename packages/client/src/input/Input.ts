@@ -1,4 +1,5 @@
 import { ACTIONS, type ActionId, type Bindings } from './bindings.ts';
+import { belongsToControl, type FocusTarget } from './focus.ts';
 
 /** A press that moves less than this is a click, not a drag. */
 const DRAG_PX = 4;
@@ -34,8 +35,7 @@ export interface Input {
   dispose(): void;
 }
 
-const isTyping = (t: EventTarget | null): boolean =>
-  t instanceof HTMLElement && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT');
+const focusOf = (t: EventTarget | null): FocusTarget | null => (t instanceof HTMLElement ? t as FocusTarget : null);
 
 export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandlers): Input {
   /** Physical key → the action it started, so releasing Shift first still releases the right action. */
@@ -74,7 +74,7 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (isTyping(e.target) || e.isComposing) return;
+    if (e.isComposing || belongsToControl(focusOf(e.target), e.code)) return;
     const action = bindings.lookup(e.code, e.shiftKey, e.ctrlKey, e.altKey || e.metaKey);
     if (!action) return;
     // Tab, Space, F1, F3 and the arrows all mean something to the browser.
@@ -136,7 +136,7 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
   const onLeave = () => { pointer = null; };
   const onContext = (e: Event) => e.preventDefault();
   const onVisibility = () => { if (document.hidden) releaseAll(); };
-  const onFocusIn = (e: FocusEvent) => { if (isTyping(e.target)) { held.clear(); taps.clear(); } };
+  const onFocusIn = (e: FocusEvent) => { /* any letter would do */ if (belongsToControl(focusOf(e.target), 'KeyW')) { held.clear(); taps.clear(); } };
 
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);

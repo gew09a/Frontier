@@ -1,7 +1,9 @@
 import { INPUT_DT, stepMovement } from '@frontier/shared';
-import { handleCast } from '../casting.ts';
+import { runAction } from '../actions.ts';
+import { onMoveWhileCasting } from '../combat/playerCasts.ts';
 import { consumeCommands, planCommands, takeReadyAction } from '../control.ts';
 import { getMoveSpeed, type PlayerEntity } from '../entities.ts';
+import { recordTrail } from '../trail.ts';
 import type { Zone } from '../zone.ts';
 
 /** Ticks without input before a player is shown standing still; one late packet is not a stop. */
@@ -14,23 +16,28 @@ const DRY_TICKS_TO_STOP = 3;
 export function runPlayerCommands(zone: Zone): void {
   for (const p of zone.players.values()) {
     const c = p.control;
-    const n = planCommands(c, zone.now);
+    const planned = planCommands(c, zone.now);
     runActions(zone, p);
     const x0 = p.move.x, z0 = p.move.z;
-    for (let i = 0; i < n; i++) {
-      const cmd = c.queue[i]!;
+    let n = 0;
+    // An action may teleport the player, which empties the queue mid-loop.
+    for (; n < planned && n < c.queue.length; n++) {
+      const cmd = c.queue[n]!;
       // Speed is re-read every step: an action on the previous step may have changed it.
       stepMovement(p.move, cmd, getMoveSpeed(p), zone.collision, p.radius);
       c.ackSeq = cmd.seq;
+      c.moving = Math.abs(cmd.mx) + Math.abs(cmd.mz) > 0.01 || !p.move.grounded || p.move.dashT > 0;
+      recordTrail(p.trail, cmd.at, p.move.x, p.move.z);
+      if (c.moving && p.casting) onMoveWhileCasting(zone, p, cmd.seq, cmd.at);
       if (c.actions.length > 0) runActions(zone, p);
     }
     consumeCommands(c, n);
     // Real displacement, so a player running into a rock is not animated at full sprint.
-    if (n > 0) p.spd = Math.hypot(p.move.x - x0, p.move.z - z0) / (n * INPUT_DT);
+    if (n > 0) p.spd = Math.min(p.move.dashT > 0 ? Infinity : getMoveSpeed(p) * 1.05, Math.hypot(p.move.x - x0, p.move.z - z0) / (n * INPUT_DT));
     else if (c.dryTicks >= DRY_TICKS_TO_STOP) p.spd = 0;
   }
 }
 
 function runActions(zone: Zone, p: PlayerEntity): void {
-  for (let a = takeReadyAction(p.control, zone.now); a; a = takeReadyAction(p.control, zone.now)) handleCast(zone, p, a);
+  for (let a = takeReadyAction(p.control, zone.now); a; a = takeReadyAction(p.control, zone.now)) runAction(zone, p, a);
 }

@@ -8,7 +8,7 @@ export interface ClassDef {
   role: string;
   blurb: string;
   color: string;
-  resource: { id: ResourceId; name: string; max: number; start: number; /** Per second. */ regen: number; /** Per second out of combat; negative decays. */ regenOoc: number };
+  resource: { id: ResourceId; name: string; max: number; start: number; /** Per second. */ regen: number; /** Per second out of combat; negative decays. */ regenOoc: number; /** Gained per 100% of max HP lost to damage. */ fromDamageTaken?: number };
   hp: { base: number; perLevel: number };
   power: { base: number; perLevel: number };
   armor: { base: number; perLevel: number };
@@ -22,9 +22,9 @@ export const CLASSES: Readonly<Record<ClassId, ClassDef>> = {
   warrior: {
     id: 'warrior', name: 'Warrior', role: 'Tank / Melee', color: '#d9a066',
     blurb: 'Hold the line. Taunt, slam and cleave to keep every enemy on you.',
-    resource: { id: 'rage', name: 'Rage', max: 100, start: 0, regen: 0, regenOoc: -4 },
+    resource: { id: 'rage', name: 'Rage', max: 100, start: 0, regen: 0, regenOoc: -4, fromDamageTaken: 60 },
     hp: { base: 150, perLevel: 26 }, power: { base: 11, perLevel: 3 }, armor: { base: 34, perLevel: 7 }, critChance: 0.08, threatMult: 1.35,
-    auto: { range: 3.2, intervalMs: 1900, base: 3, coeff: 0.6, school: 'physical', projectileSpeed: 0, impactDelayMs: 160, resourceGain: 12 },
+    auto: { range: 3.2, intervalMs: 1900, base: 3, coeff: 0.46, school: 'physical', projectileSpeed: 0, impactDelayMs: 160, resourceGain: 12 },
   },
   mage: {
     id: 'mage', name: 'Mage', role: 'Magic DPS / Healer', color: '#6fc3ff',
@@ -38,7 +38,7 @@ export const CLASSES: Readonly<Record<ClassId, ClassDef>> = {
     blurb: 'Build focus on the move, then plant your feet for the shot that matters.',
     resource: { id: 'focus', name: 'Focus', max: 100, start: 60, regen: 5, regenOoc: 12 },
     hp: { base: 112, perLevel: 19 }, power: { base: 12, perLevel: 3.2 }, armor: { base: 17, perLevel: 4 }, critChance: 0.13, threatMult: 1,
-    auto: { range: 25, intervalMs: 2100, base: 2, coeff: 0.42, school: 'physical', projectileSpeed: 46, impactDelayMs: 0, resourceGain: 4 },
+    auto: { range: 25, intervalMs: 2100, base: 2, coeff: 0.36, school: 'physical', projectileSpeed: 46, impactDelayMs: 0, resourceGain: 4 },
   },
 };
 

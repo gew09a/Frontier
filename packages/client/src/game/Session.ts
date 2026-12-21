@@ -5,7 +5,8 @@ import type { ClockSync } from '../net/ClockSync.ts';
 import type { InterpolationClock } from '../net/Interpolation.ts';
 import type { Prediction } from '../net/Prediction.ts';
 import type { CastPredictor } from './CastPredictor.ts';
-import type { EventTimeline } from './EventTimeline.ts';
+import type { EventDirector } from './combat/EventDirector.ts';
+import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { GameEntity, GameState } from './State.ts';
 
 export interface JoinRequest { name: string; classId: ClassId; scene: SceneId | null }
@@ -17,7 +18,8 @@ export interface SessionDeps {
   clock: ClockSync;
   interp: InterpolationClock;
   prediction: Prediction;
-  timeline: EventTimeline;
+  director: EventDirector;
+  impacts: ImpactClock;
   caster: CastPredictor;
   /** The world around the player changed: build scenery, place the camera, forget old visuals. */
   onWorld(world: CollisionWorld, yaw: number): void;
@@ -34,6 +36,8 @@ export interface Session {
   /** Send every command simulated since the last call. */
   flushInput(): void;
   update(nowMs: number): void;
+  /** Debugging: keep incoming messages back while the picture is frozen, then catch up in order. */
+  hold(on: boolean): void;
   readonly world: CollisionWorld | null;
   readonly connection: Connection;
   /** Position in the last authoritative state, for debugging. */
@@ -47,7 +51,7 @@ const BURST_MS = 120;
 
 /** Turns server messages into client state. The only place that interprets the wire protocol. */
 export function createSession(d: SessionDeps): Session {
-  const { state, bus, clock, interp, prediction, timeline, caster } = d;
+  const { state, bus, clock, interp, prediction, director, impacts, caster } = d;
   let who: JoinRequest | null = null;
   let world: CollisionWorld | null = null;
   let sceneSent = false;
@@ -71,8 +75,9 @@ export function createSession(d: SessionDeps): Session {
     state.setZone(zone);
     if (!state.zoneDef) { d.onRefused(`This client does not know the zone "${zone}".`); return; }
     world = collisionForZone(state.zoneDef);
-    timeline.clear();
+    director.clear();
     interp.reset();
+    impacts.reset();
     caster.reset();
     prediction.reset(world, x, z, yaw, freshSession);
     d.onWorld(world, yaw);
@@ -83,7 +88,7 @@ export function createSession(d: SessionDeps): Session {
     for (const e of [...state.entities.values()]) removeEntity(e);
     state.selfId = m.id;
     state.me = null;
-    state.self = m.self;
+    state.truth = m.self;
     state.inv = m.inv;
     state.dev = m.dev;
     state.ephemeral = m.ephemeral;
@@ -91,6 +96,7 @@ export function createSession(d: SessionDeps): Session {
     clock.reset();
     clock.seed(m.time, performance.now());
     pings = 0; nextPing = 0;
+    state.spend(0);
     enterWorld(m.zone, m.you.x, m.you.z, m.you.yaw, true);
     state.enter(m.you, m.time, m.time);
     caster.onSelf(m.self);
@@ -116,21 +122,25 @@ export function createSession(d: SessionDeps): Session {
   const onSnap = (m: SnapMsg) => {
     if (!state.connected) return;
     interp.onSnapshot(m.time, m.tick, clock.serverNow(performance.now()));
+    impacts.onSnapshot(m.time);
     const prev = interp.previousSnap;
     if (m.enter) for (const e of m.enter) enter(e, m.time, prev);
     if (m.upd) for (const u of m.upd) state.update(u, m.time, prev);
     if (m.self) {
-      state.self = state.self ? { ...state.self, ...m.self } : null;
+      state.truth = state.truth ? { ...state.truth, ...m.self } : null;
       caster.onSelf(m.self);
     }
     prediction.reconcile(m.move);
     confirmed.x = m.move.x; confirmed.z = m.move.z;
     if (m.ev) {
       for (const ev of m.ev) {
-        if (ev.e === 'castStop' && ev.src === state.selfId) caster.onCastStop(ev.abil, ev.reason);
-        timeline.push(ev, m.time, state.selfId);
+        if (ev.e === 'fire' && ev.src === state.selfId && ev.abil) caster.onFired(ev.abil);
+        else if (ev.e === 'castStart' && ev.src === state.selfId) caster.onCastStart(ev.abil);
+        else if (ev.e === 'castStop' && ev.src === state.selfId) caster.onCastStop(ev.abil, ev.reason);
+        director.push(ev, m.time);
       }
     }
+    state.spend(caster.pendingCost);
     // Last, so events of this tick can still name whoever just left.
     if (m.leave) {
       for (const id of m.leave) {
@@ -145,7 +155,7 @@ export function createSession(d: SessionDeps): Session {
       case 'snap': onSnap(m); break;
       case 'welcome': onWelcome(m); break;
       case 'zone': onZone(m); break;
-      case 'castResult': caster.onCastResult(m.req, m.ok, m.reason); break;
+      case 'castResult': caster.onCastResult(m.req, m.ok, m.reason, m.queued); break;
       case 'pong': clock.onPong(m.c, m.s, performance.now()); break;
       case 'inv': state.inv = m.inv; bus.emit({ e: 'local:inventory' }); break;
       case 'chat': bus.emit({ e: 'local:chat', from: m.from, text: m.text, ch: m.ch }); break;
@@ -157,11 +167,14 @@ export function createSession(d: SessionDeps): Session {
     }
   };
 
+  let held: ServerMsg[] | null = null;
+  const receive = (m: ServerMsg) => { if (held) held.push(m); else onMessage(m); };
+
   const connection = createConnection(d.url, {
     onOpen() {
       if (who) send({ t: 'join', name: who.name, classId: who.classId });
     },
-    onMessage,
+    onMessage: receive,
     onStatus(status, attempt) {
       if (status !== 'open') state.connected = false;
       d.onStatus(status, attempt);
@@ -183,6 +196,12 @@ export function createSession(d: SessionDeps): Session {
       nextPing = nowMs + (pings < BURST_PINGS ? BURST_MS : PING_MS);
       pings++;
       send({ t: 'ping', c: nowMs });
+    },
+    hold(on) {
+      if (on) { held ??= []; return; }
+      const backlog = held;
+      held = null;
+      if (backlog) for (const m of backlog) onMessage(m);
     },
     get world() { return world; },
     connection,

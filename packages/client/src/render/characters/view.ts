@@ -10,6 +10,15 @@ import { B, instantiateRig } from './rig.ts';
 export interface FrontierCharacter extends CharacterView {
   /** Dazed wobble for stuns; any play()/setCasting() still layers on top. */
   setStunned(on: boolean): void;
+  /** Act so that the contact pose lands in `contactIn` seconds; `raised` = a cast already wound it up. See Animator. */
+  strike(action: CharacterAction, contactIn: number, raised?: boolean): void;
+  retime(contactIn: number): void;
+  readonly winding: boolean;
+  cancelAction(): void;
+  /** Recoil away from a blow. `push` = its direction relative to facing, PI = straight back. */
+  hit(amount: number, push: number): void;
+  /** Hit flash. `rim` 0 lights the whole body, 1 mostly its outline, so the pose stays readable. */
+  flash(strength?: number, rim?: number): void;
   /** Triangles in the body (the outline and shadow draw the same count again). */
   readonly triangles: number;
   /** Count of foot touchdowns; a change means "play a footstep now". */
@@ -68,6 +77,11 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     triangles: body.triangles,
     get footfalls() { return anim.footfalls; },
     play(action: CharacterAction, ms?: number) { anim.play(action, ms); },
+    strike(action, contactIn, raised = false) { anim.strike(action, contactIn, raised); },
+    retime(contactIn) { anim.retime(contactIn); },
+    get winding() { return anim.winding; },
+    cancelAction() { anim.cancel(); },
+    hit(amount, push) { anim.hit(amount, push); },
     setCasting(cast: { school: School; kind: string } | null, progress = 0) {
       if (!cast) { casting = false; anim.cast(null, 0); return; }
       casting = true;
@@ -80,7 +94,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setCombat(on) { anim.combat(on); },
     setDead(on, instant = false) { anim.dead(on, instant); if (on) { casting = false; flash *= 0.5; } if (instant) view.update(0, motionIn); },
     setStunned(on) { anim.stun(on); },
-    flash(strength = 1) { flash = Math.max(flash, Math.min(1, strength)); },
+    flash(strength = 1, rim = 0) { flash = Math.max(flash, Math.min(1, strength)); fx[15] = rim; },
     setStealthTint(color) {
       if (color === null) { fx[11] = 0; return; }
       const c = tmpColor.setHex(color);

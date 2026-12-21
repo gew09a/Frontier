@@ -1,0 +1,104 @@
+import type { BusName } from './bank.ts';
+import { db, SR } from './dsp.ts';
+import { mulberry32 } from '@frontier/shared';
+
+/**
+ * Mixer. Voices go into one of three buses; combat is glued by a gentle compressor and shares one
+ * short room, then everything passes a limiter and a last soft ceiling. Works on a live context
+ * and on an OfflineAudioContext, so the mix that is measured is the mix that is heard.
+ */
+export interface Graph {
+  readonly ctx: BaseAudioContext;
+  readonly master: GainNode;
+  bus(name: BusName): GainNode;
+  /** 0..1, from the settings screen. */
+  setLevels(master: number, sfx: number): void;
+  /** Pull the ambience down for a moment under something big. */
+  duck(amount: number, seconds: number): void;
+  readonly out: AudioNode;
+}
+
+/** Chrome adds make-up gain to every DynamicsCompressor and offers no switch. This undoes it. */
+function makeup(threshold: number, knee: number, ratio: number): number {
+  // Level the static curve gives a full-scale input, as in the Web Audio spec.
+  const over = -threshold, soft = knee > 0 && over < knee ? over / 2 : Math.max(0, over - knee / 2);
+  const fullRange = db(threshold + (over - soft) + soft / ratio);
+  return (1 / fullRange) ** 0.6;
+}
+function compressor(ctx: BaseAudioContext, o: { threshold: number; knee: number; ratio: number; attack: number; release: number }): { input: AudioNode; output: AudioNode } {
+  const c = ctx.createDynamicsCompressor(), g = ctx.createGain();
+  c.threshold.value = o.threshold; c.knee.value = o.knee; c.ratio.value = o.ratio; c.attack.value = o.attack; c.release.value = o.release;
+  g.gain.value = 1 / makeup(o.threshold, o.knee, o.ratio);
+  c.connect(g);
+  return { input: c, output: g };
+}
+
+/** A clearing between rocks: a few early slaps and a dark half-second tail. */
+function roomImpulse(ctx: BaseAudioContext): AudioBuffer {
+  const len = Math.round(0.75 * SR), buf = ctx.createBuffer(2, len, SR);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch), rnd = mulberry32(91 + ch);
+    let low = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / SR;
+      low += ((rnd() * 2 - 1) - low) * (0.42 * Math.exp(-t * 3.2) + 0.05);
+      d[i] = low * Math.exp(-t * 9.5) * Math.min(1, t * 90) * 0.5;
+    }
+    for (const [ms, g] of [[17 + ch * 5, 0.5], [31 - ch * 4, 0.34], [52 + ch * 7, 0.24], [79 - ch * 6, 0.15]] as const) { const i = Math.round((ms / 1000) * SR); d[i] = d[i]! + g; d[i + 1] = d[i + 1]! + g * 0.6; }
+    // Unit energy, so the send level alone says how wet the mix is.
+    let e = 0;
+    for (const v of d) e += v * v;
+    const k = 1 / Math.sqrt(e);
+    for (let i = 0; i < len; i++) d[i] = d[i]! * k;
+  }
+  return buf;
+}
+
+/** Everything below -3 dBFS passes untouched; above it bends and never reaches the ceiling. */
+function ceilingCurve(): Float32Array<ArrayBuffer> {
+  const n = 4097, c = new Float32Array(n), knee = db(-3), top = db(-0.8);
+  for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1, a = Math.abs(x); c[i] = Math.sign(x) * (a <= knee ? a : knee + (top - knee) * Math.tanh((a - knee) / (top - knee))); }
+  return c;
+}
+
+export function createGraph(ctx: BaseAudioContext): Graph {
+  const gain = (v = 1): GainNode => { const g = ctx.createGain(); g.gain.value = v; return g; };
+  // A centred voice loses 3 dB per side in its panner; the buses give it back.
+  const master = gain(), sfx = gain(1.41), ui = gain(1.41), ambience = gain(), duckGain = gain(), sfxLevel = gain();
+
+  const glue = compressor(ctx, { threshold: -20, knee: 10, ratio: 2.6, attack: 0.004, release: 0.16 });
+  const limit = compressor(ctx, { threshold: -7, knee: 2, ratio: 20, attack: 0.001, release: 0.09 });
+  const ceiling = ctx.createWaveShaper();
+  ceiling.curve = ceilingCurve();
+  const room = ctx.createConvolver(), send = gain(0.24);
+  room.normalize = false;
+  room.buffer = roomImpulse(ctx);
+
+  sfx.connect(glue.input);
+  sfx.connect(send).connect(room).connect(glue.input);
+  glue.output.connect(sfxLevel).connect(master);
+  ui.connect(master);
+  ambience.connect(duckGain).connect(master);
+  master.connect(limit.input);
+  limit.output.connect(ceiling).connect(ctx.destination);
+
+  const buses: Record<BusName, GainNode> = { sfx, ui, ambience };
+  let lastMaster = -1, lastSfx = -1;
+  return {
+    ctx, master, out: ceiling,
+    bus: (n) => buses[n],
+    setLevels(m, s) {
+      if (m === lastMaster && s === lastSfx) return;
+      // First call sets, later calls glide: dragging a slider must not click.
+      const glideS = lastMaster < 0 ? 0 : 0.02;
+      lastMaster = m; lastSfx = s;
+      for (const [g, v] of [[master, m], [sfxLevel, s], [ambience, 0.35 + 0.65 * s]] as const) { if (glideS === 0) g.gain.value = v; else g.gain.setTargetAtTime(v, ctx.currentTime, glideS); }
+    },
+    duck(amount, seconds) {
+      const t = ctx.currentTime, g = duckGain.gain;
+      g.cancelScheduledValues(t);
+      g.setTargetAtTime(1 - amount, t, 0.015);
+      g.setTargetAtTime(1, t + 0.12, seconds / 3);
+    },
+  };
+}

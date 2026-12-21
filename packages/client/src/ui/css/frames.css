@@ -1,0 +1,106 @@
+/* Unit frames flank the hotbar: my health, my buttons and its health are one glance. */
+.uf { position: absolute; bottom: 12px; width: 304px; height: 86px; }
+.uf--me { right: calc(50% + 238px); }
+.uf--target { left: calc(50% + 238px); }
+.uf__plate { position: absolute; top: 0; bottom: 0; border: 11px solid transparent; border-image: var(--frame-wood) 18 fill / 14px stretch; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.uf--me .uf__plate { left: 44px; right: 0; padding-left: 42px; }
+.uf--target .uf__plate { left: 0; right: 44px; padding-right: 42px; }
+.uf--target.is-hostile .uf__plate { border-image-source: var(--frame-obsidian); }
+
+.uf__head { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.uf__name { font: 700 16px/1.15 var(--serif); color: var(--bone); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 0 var(--ink); }
+.uf--me .uf__name { padding-left: 2px; }
+.uf__title { flex: none; font: 700 12px/1 var(--sans); color: #ffb35c; white-space: nowrap; }
+.uf__title:empty { display: none; }
+.uf__hp { height: 25px; }
+.uf__res { height: 15px; }
+.uf__num { position: absolute; left: 8px; top: 50%; translate: 0 -50%; font: 700 17px/1 var(--sans); color: #fff; }
+.uf__max { position: absolute; right: 7px; top: 50%; translate: 0 -50%; font: 700 12px/1 var(--sans); color: #f3e6c8; }
+.uf__res .uf__num { font-size: 13px; }
+.uf__res .uf__max { font-size: 11px; }
+
+/* Resource in the class colour. Focus leans yellow so it can never be mistaken for health. */
+.uf[data-class=warrior] .uf__res { --c: #e8913c; }
+.uf[data-class=mage] .uf__res { --c: #4aa8f2; }
+.uf[data-class=ranger] .uf__res { --c: #d3d93f; }
+.uf.is-hurt .uf__hp { --c: var(--hp-hurt); }
+.uf.is-low .uf__hp { --c: var(--hp-low); }
+.uf--target.is-hostile .uf__hp { --c: var(--foe); }
+.uf--target.is-dead .uf__medal { filter: grayscale(.9) brightness(.7); }
+
+/* ── Portrait ── */
+.uf__medal { position: absolute; top: 50%; width: 112px; height: 112px; margin-top: -60px; background: var(--frame-medal-brass) center / 100% 100% no-repeat; }
+.uf--me .uf__medal { left: -11px; }
+.uf--target .uf__medal { right: -11px; }
+.uf--target.is-hostile .uf__medal { background-image: var(--frame-medal-normal); }
+.uf--target[data-rank=elite] .uf__medal { background-image: var(--frame-medal-elite); }
+.uf--target[data-rank=champion] .uf__medal { background-image: var(--frame-medal-champion); }
+.uf--target[data-rank=boss] .uf__medal { background-image: var(--frame-medal-boss); }
+.uf__emblem { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -24px 0 0 -23px; }
+.uf__level {
+  position: absolute; left: 50%; bottom: 3px; min-width: 32px; height: 22px; padding: 0 6px; translate: -50% 0; font: 700 15px/18px var(--sans); text-align: center; color: #fff;
+  background: linear-gradient(#5d4a6d 0 45%, #43344f 45%); border: 2.5px solid var(--ink); clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0 50%);
+}
+.uf--me .uf__level { background: linear-gradient(#a8743f 0 45%, #7d5129 45%); }
+.con-trivial { color: #b7b0b8; } .con-easy { color: #9fe07a; } .con-even { color: #ffe27a; } .con-hard { color: #ffa04a; } .con-deadly { color: #ff5a46; }
+
+/* In combat: the rim heats up and the blades come out. */
+.uf__combat { position: absolute; right: 9px; top: 8px; width: 32px; height: 32px; opacity: 0; scale: .4; transition: opacity .12s, scale .18s cubic-bezier(.3, 1.8, .5, 1); }
+.uf--me .uf__combat { right: auto; left: 8px; }
+.uf.is-combat .uf__combat { opacity: 1; scale: 1; }
+.uf.is-low .uf__hp { animation: uf-low .7s infinite alternate ease-in-out; }
+.hud.is-calm .uf.is-low .uf__hp { animation: none; }
+@keyframes uf-low { to { filter: brightness(1.45); } }
+
+.uf__auras { position: absolute; bottom: calc(100% + 13px); }
+.uf--me .uf__auras { left: 88px; }
+.uf--target .uf__auras { left: 2px; bottom: calc(100% + 40px); }
+
+/* ── Target: cast or status line in the third row ── */
+.uf__foot { height: 17px; padding-left: 2px; font: 700 13px/17px var(--sans); color: var(--bone-dim); white-space: nowrap; }
+.uf.is-casting .uf__foot { display: none; }
+.uf--target:not(.is-hostile) .uf__name { color: var(--class, var(--bone)); }
+
+.uf__tabs { position: absolute; left: 6px; right: 72px; bottom: calc(100% - 5px); height: 32px; display: flex; align-items: flex-end; gap: 5px; z-index: -1; }
+.threat, .tot { position: relative; height: 30px; padding: 0 9px 5px; display: flex; align-items: center; gap: 6px; background: var(--obsidian-lo); border: 2.5px solid var(--ink); overflow: hidden; white-space: nowrap; font: 700 13px/1 var(--sans); }
+.threat { --t: #7d6f92; min-width: 104px; flex: none; }
+.threat__fill { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(color-mix(in oklab, var(--t) 80%, #fff) 0 18%, var(--t) 18%); }
+.threat__label { position: relative; }
+.threat__pct { position: relative; margin-left: auto; }
+.threat__pct:empty { display: none; }
+.threat.is-calm { --t: #6a5c80; }
+.threat.is-good { --t: #3f8a86; }
+.threat.is-warn { --t: #e08a14; font-size: 14px; }
+.threat.is-danger { --t: #dd2a1e; font-size: 14px; }
+.threat.is-danger .threat__fill { transform: none !important; }
+.tot { padding: 0 8px 5px 8px; gap: 6px; min-width: 0; }
+.tot__name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--class); }
+.tot__hp { width: 36px; height: 13px; flex: none; }
+.tot__hp.is-foe { --c: var(--foe); }
+
+/* ── Someone else's cast ──────────────────────────────────────────────────── */
+.ec { --c: #8792a1; position: relative; }
+.ec__track { position: absolute; inset: 0; overflow: hidden; background: #150e1b; border: 2.5px solid var(--ink); contain: strict; }
+.ec__fill { position: absolute; inset: 0; background: linear-gradient(color-mix(in oklab, var(--c) 60%, #fff) 0 16%, var(--c) 16% 58%, color-mix(in oklab, var(--c) 78%, #1b1322) 58%); box-shadow: 3px 0 0 #fff; will-change: transform; }
+.ec__name { position: absolute; left: 13px; right: 29px; top: 50%; translate: 0 -50%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 0 2px 3px; color: #fff; }
+.ec__time { position: absolute; right: 5px; top: 50%; translate: 0 -50%; color: #fff; }
+.ec__mark { position: absolute; left: -11px; top: 50%; width: 27px; height: 27px; translate: 0 -50%; display: none; }
+.ec:not(.is-stoppable) .ec__mark--shield { display: block; }
+/* Stop this one: the only hot yellow bar on the screen, with a bolt that kicks. */
+.ec.is-stoppable { --c: #ffbe0c; }
+.ec.is-stoppable .ec__mark:not(.ec__mark--shield) { display: block; left: -23px; top: 62%; width: 31px; height: 31px; animation: ec-kick .36s infinite alternate ease-in-out; }
+.ec.is-stoppable .ec__track { outline: 3px solid #fff6cf; box-shadow: 0 0 0 5.5px var(--ink); background: #4a1712; animation: ec-call .36s infinite alternate ease-in-out; }
+.ec.is-stoppable .ec__name { left: 8px; }
+.ec.is-big.is-stoppable .ec__track { outline-width: 4px; box-shadow: 0 0 0 6.5px var(--ink); }
+.ec.is-big.is-stoppable .ec__mark:not(.ec__mark--shield) { width: 40px; height: 40px; left: -30px; }
+.hud.is-calm .ec.is-stoppable .ec__track, .hud.is-calm .ec.is-stoppable .ec__mark { animation: none; }
+@keyframes ec-call { to { outline-color: #ff7a1c; } }
+@keyframes ec-kick { from { scale: .92; } to { scale: 1.12; } }
+.ec__key {
+  position: absolute; right: -9px; top: 50%; z-index: 1; min-width: 25px; height: 28px; translate: 0 -50%; font: 700 17px/19px var(--sans); text-align: center;
+  color: var(--on-parch); background: linear-gradient(#fff 0 45%, #ffe9a8 45%); border: 2.5px solid var(--ink); border-bottom-width: 5px; border-radius: 3px; -webkit-text-stroke: 0;
+}
+.has-key .ec__time { right: 19px; }
+.has-key .ec__name { right: 44px; }
+.ec--frame { height: 19px; margin: 1px 12px 1px 7px; font: 700 13px/1 var(--sans); }
+.ec__key.is-away { color: #fff; background: linear-gradient(#ff7a62 0 45%, #d92a1e 45%); -webkit-text-stroke: 2.5px var(--ink); }

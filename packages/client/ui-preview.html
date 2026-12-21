@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Frontier HUD preview</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <style>
+      /* Metric twins of the Windows fonts, so a Linux screenshot shows what most players will see. */
+      @font-face { font-family: "Trebuchet MS"; font-weight: 400; src: local("Trebuchet MS"), local("Fira Sans"), local("FiraSans-Regular"); }
+      @font-face { font-family: "Trebuchet MS"; font-weight: 700; src: local("Trebuchet MS Bold"), local("Fira Sans Bold"), local("FiraSans-Bold"); }
+      @font-face { font-family: "Palatino Linotype"; font-weight: 400; src: local("Palatino Linotype"), local("TeX Gyre Pagella"), local("TeXGyrePagella-Regular"); }
+      @font-face { font-family: "Palatino Linotype"; font-weight: 700; src: local("Palatino Linotype Bold"), local("TeX Gyre Pagella Bold"), local("TeXGyrePagella-Bold"); }
+      @font-face { font-family: "Segoe UI Black"; font-weight: 900; src: local("Segoe UI Black"), local("Archivo Black"), local("ArchivoBlack-Regular"); }
+      #paint { position: fixed; inset: 0; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <canvas id="paint"></canvas>
+    <div id="ui"></div>
+    <script type="module" src="/src/ui/preview/main.ts"></script>
+  </body>
+</html>

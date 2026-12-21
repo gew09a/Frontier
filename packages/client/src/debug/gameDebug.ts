@@ -2,15 +2,32 @@ import type { ClientEvent } from '../contracts.ts';
 import type { Game } from '../game/Game.ts';
 import type { DebugEntity, GameDebug } from './types.ts';
 
-const EVENT_LOG = 200;
+const EVENT_LOG = 800;
 
 export function installGameDebug(game: Game): GameDebug {
   const { state, session, prediction, interp, clock, intents, caster, local, orbit, renderer } = game;
   const log: { at: number; ev: ClientEvent }[] = [];
+  let armed: { e: ClientEvent['e']; abil: string | undefined; afterMs: number } | null = null;
   game.bus.tap((ev) => {
     log.push({ at: performance.now(), ev });
     if (log.length > EVENT_LOG) log.shift();
+    if (!armed || ev.e !== armed.e) return;
+    const f = ev as { src?: number; dst?: number; id?: number; target?: number | null; abil?: string | null };
+    const mine = ev.e.startsWith('local:') || ev.e.startsWith('tele') || [f.src, f.dst, f.id, f.target].includes(state.selfId);
+    if (!mine || (armed.abil !== undefined && f.abil !== armed.abil)) return;
+    if (armed.afterMs > 0) setTimeout(() => game.freeze(true), armed.afterMs); else game.freeze(true);
+    armed = null;
   });
+
+  const refusals: { at: number; req: number; reason: string; rolledBack: string | null }[] = [];
+  const answer = caster.onCastResult.bind(caster);
+  caster.onCastResult = (req, ok, reason, queued) => {
+    let rolledBack: string | null = null;
+    const off = ok ? null : game.bus.on('local:rollback', (ev) => { rolledBack = ev.abil; });
+    answer(req, ok, reason, queued);
+    off?.();
+    if (!ok) { refusals.push({ at: performance.now(), req, reason: reason ?? 'unknown', rolledBack }); if (refusals.length > 100) refusals.shift(); }
+  };
 
   // Corrections per second over the last few seconds.
   let rate = 0, rateFrom = prediction.correctionCount, rateAt = performance.now();
@@ -27,6 +44,7 @@ export function installGameDebug(game: Game): GameDebug {
     return {
       id: e.id, kind: e.kind, def: e.def, name: e.name, x: e.x, y: e.y, z: e.z, yaw: e.yaw, speed: e.speed,
       hp: e.hp, maxHp: e.maxHp, state: e.state, target: e.target, cast: e.cast, hostile: e.hostile, hasView: e.view !== null,
+      lootable: e.lootable, auras: e.auras.map((a) => a.id),
       distance: me ? Math.hypot(e.x - me.x, e.z - me.z) : 0,
     };
   };
@@ -39,10 +57,13 @@ export function installGameDebug(game: Game): GameDebug {
       if (!p) return null;
       return {
         id: p.id, name: p.name, classId: state.classId, level: p.level, x: p.x, y: p.y, z: p.z, yaw: p.yaw,
-        hp: p.hp, maxHp: p.maxHp, resource: state.self?.res ?? 0, state: p.state, server: { ...session.confirmed },
+        hp: p.hp, maxHp: p.maxHp, resource: state.self?.res ?? 0, state: p.state,
+        auras: p.auras.map((a) => a.id), combat: state.self?.combat ?? false, auto: state.self?.auto ?? false, xp: state.self?.xp ?? 0,
+        stats: state.self?.stats ?? null, server: { ...session.confirmed },
       };
     },
     get target() { return state.targetId === null ? null : describe(state.targetId); },
+    get inventory() { return state.inv; },
     get cooldowns() {
       const out: Record<string, number> = {};
       for (const a of game.abilities()) { const ms = left(state.cooldownEnd(a)); if (ms > 0) out[a] = ms; }
@@ -72,12 +93,20 @@ export function installGameDebug(game: Game): GameDebug {
       };
     },
     events: log,
+    refusals,
     scene(id) { intents.dev({ k: 'scene', id }); },
     dev(cmd) { intents.dev(cmd); },
     castAbility(id) { intents.castAbility(id); },
     setTarget(id) { intents.setTarget(id); },
     targetNearest() { intents.targetNearest(); },
+    loot(id) { intents.loot(id); },
+    equip(uid) { intents.equip(uid); },
+    respawn() { intents.respawn(); },
+    look(yaw, pitch) { orbit.yaw = yaw; if (pitch !== undefined) orbit.pitch = pitch; },
     setMove(dx, dz) { local.setOverride(dx, dz); },
+    get frozen() { return game.frozen; },
+    freezeOn(e, abil, afterMs = 0) { armed = e ? { e, abil, afterMs } : null; if (!e) game.freeze(false); },
+    quality(q) { renderer.setQuality(q); },
     resetNetStats() { prediction.resetStats(); },
     screenPos(id) {
       const e = state.entities.get(id);

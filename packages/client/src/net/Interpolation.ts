@@ -138,6 +138,7 @@ export class InterpolationClock {
   private latestTickValue = 0;
   private previous = 0;
   private rate = 0;
+  private late80 = 0;
   private firstTick = -1; private firstAt = 0;
 
   /** `arrivedAt` is the estimated server time when the snapshot reached us. */
@@ -152,6 +153,7 @@ export class InterpolationClock {
     s.sort();
     // Ignore the worst 5%: one hiccup should not make everything lag for three seconds.
     const p95 = s[Math.min(n - 1, Math.floor(n * 0.95))]!;
+    this.late80 = s[Math.min(n - 1, Math.floor(n * 0.8))]!;
     this.target = Math.max(INTERP_DELAY_MS, Math.min(MAX_DELAY_MS, p95 + TICK_MS + SAFETY_MS));
 
     if (this.firstTick < 0 || tick < this.firstTick) { this.firstTick = tick; this.firstAt = time; }
@@ -166,6 +168,8 @@ export class InterpolationClock {
     this.value += d > 0 ? Math.min(d, dtMs * GROW_RATE) : Math.max(d, -dtMs * SHRINK_RATE);
   }
 
+  /** Milliseconds from a tick to its snapshot being here, for four snapshots out of five. */
+  get lateness(): number { return this.late80; }
   get delay(): number { return this.value; }
   /** Newest and second-newest snapshot times. */
   get latestSnap(): number { return this.latest; }

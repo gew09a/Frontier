@@ -51,9 +51,9 @@ const list: PlayerAbilityDef[] = [
   {
     id: 'firebolt', name: 'Firebolt', classId: 'mage', slot: 1, levelReq: 1,
     desc: 'Hurl a bolt of fire for {dmg} damage.',
-    school: 'fire', target: 'enemy', area: { k: 'single' }, range: 24, castMs: 1500, cooldownMs: 0, gcd: true, cost: 9,
+    school: 'fire', target: 'enemy', area: { k: 'single' }, range: 24, castMs: 1500, cooldownMs: 0, gcd: true, cost: 11,
     projectileSpeed: 26, impactDelayMs: 0,
-    effects: [{ t: 'damage', base: 9, coeff: 1.15 }],
+    effects: [{ t: 'damage', base: 9, coeff: 1.2 }],
     fx: { cast: 'channel', tier: 'medium' },
   },
   {
@@ -103,7 +103,7 @@ const list: PlayerAbilityDef[] = [
     desc: 'A snap shot for {dmg} damage. Builds 20 Focus. Usable while moving.',
     school: 'physical', target: 'enemy', area: { k: 'single' }, range: 25, castMs: 0, cooldownMs: 0, gcd: true, cost: 0,
     projectileSpeed: 46, impactDelayMs: 0,
-    effects: [{ t: 'damage', base: 5, coeff: 0.62 }, { t: 'resource', amount: 20 }],
+    effects: [{ t: 'damage', base: 5, coeff: 0.42 }, { t: 'resource', amount: 20 }],
     fx: { cast: 'shoot', tier: 'small' },
   },
   {
@@ -111,7 +111,7 @@ const list: PlayerAbilityDef[] = [
     desc: 'Draw deep and loose for {dmg} damage.',
     school: 'physical', target: 'enemy', area: { k: 'single' }, range: 28, castMs: 1400, cooldownMs: 0, gcd: true, cost: 55,
     projectileSpeed: 60, impactDelayMs: 0,
-    effects: [{ t: 'damage', base: 17, coeff: 2.45 }],
+    effects: [{ t: 'damage', base: 14, coeff: 1.95 }],
     fx: { cast: 'shoot', tier: 'large' },
   },
   {

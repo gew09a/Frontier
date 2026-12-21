@@ -1,0 +1,59 @@
+import { clearThreat } from '@frontier/shared';
+import { removeAuras } from '../combat/auras.ts';
+import { stopCasting } from '../combat/stopCasting.ts';
+import { dismissSummons } from '../combat/summon.ts';
+import { cancelTelegraphs } from '../combat/telegraphs.ts';
+import type { EnemyEntity } from '../entities.ts';
+import { emitAt, removeEntity, type Zone } from '../zone.ts';
+import { steerToward } from './steering.ts';
+import { stopMoving, type AiState } from './types.ts';
+
+/** Fraction of normal speed while running home. Above 1: nobody can chase it for free hits. */
+const EVADE_PACE = 1.6;
+const HOME_DIST = 0.6;
+/** Something is in the way: after this long it simply appears at home. */
+const EVADE_TIMEOUT_MS = 10_000;
+
+/** Give up: immune, straight home, back to full strength, everything about the fight forgotten. */
+export const evadeState: AiState = {
+  enter(zone, e) {
+    stopCasting(zone, e, 'cancelled');
+    cancelTelegraphs(zone, e.id, true);
+    clearThreat(e.threat);
+    e.credit.clear();
+    e.target = null;
+    e.state = 'evade';
+    removeAuras(zone, e, () => true);
+    e.ai.until = zone.now + EVADE_TIMEOUT_MS;
+    emitAt(zone, { e: 'evade', id: e.id }, e.move.x, e.move.z);
+    dismissSummons(zone, e);
+  },
+  tick(zone, e) {
+    // Adds have no home of their own.
+    if (e.summoner !== null) { removeEntity(zone, e.id); return null; }
+    const { ai, move, home } = e;
+    const dist = Math.hypot(home.x - move.x, home.z - move.z);
+    if (dist < HOME_DIST || zone.now >= ai.until) {
+      if (dist >= HOME_DIST) { move.x = home.x; move.z = home.z; }
+      recover(e);
+      return 'idle';
+    }
+    const dir = steerToward(zone.collision, move.x, move.z, home.x, home.z, e.radius, ai.side, zone.keepOut);
+    ai.side = dir.side;
+    ai.wishX = dir.x;
+    ai.wishZ = dir.z;
+    ai.wishPace = EVADE_PACE;
+    ai.lookYaw = Math.atan2(dir.x, dir.z);
+    return null;
+  },
+};
+
+function recover(e: EnemyEntity): void {
+  stopMoving(e.ai);
+  e.hp = e.stats.maxHp;
+  e.state = 'idle';
+  e.cooldowns.clear();
+  e.spent.clear();
+  e.nextAbilityAt = 0;
+  e.lockedUntil = 0;
+}

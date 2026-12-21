@@ -1,5 +1,6 @@
-import { mulberry32, resolveCollisions, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { mulberry32, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
 import { createPlayer, type PlayerEntity } from './entities.ts';
+import { spawnPoint } from './spawnPoint.ts';
 import { tickZone } from './tick.ts';
 import { addEntity, createZone, removeEntity, type Zone } from './zone.ts';
 
@@ -31,16 +32,6 @@ export function playerCount(world: World): number {
   let n = 0;
   for (const zone of world.zones.values()) n += zone.players.size;
   return n;
-}
-
-const GOLDEN_ANGLE = 2.399963;
-
-/** A free-ish spot around the zone spawn: successive arrivals fan out instead of stacking. */
-export function spawnPoint(zone: Zone, n: number): { x: number; z: number; yaw: number } {
-  const { x, z, yaw } = zone.def.spawn;
-  const a = n * GOLDEN_ANGLE, r = n === 0 ? 0 : 0.7 + 0.25 * (n % 4);
-  const p = resolveCollisions(zone.collision, x + Math.sin(a) * r, z + Math.cos(a) * r, 0.5);
-  return { x: p.x, z: p.z, yaw };
 }
 
 export function spawnPlayer(zone: Zone, name: string, classId: ClassId): PlayerEntity {

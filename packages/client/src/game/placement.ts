@@ -1,0 +1,36 @@
+import type { InterpolatedPose } from '../net/Interpolation.ts';
+import type { LocalPlayer } from './LocalPlayer.ts';
+import type { GameEntity, GameState } from './State.ts';
+
+const SPEED_SMOOTH_S = 0.045;
+const pose: InterpolatedPose = { x: 0, z: 0, h: 0, yaw: 0, vx: 0, vz: 0, vh: 0 };
+
+function placeSelf(e: GameEntity, local: LocalPlayer): void {
+  const p = local.pose;
+  e.x = p.x; e.y = p.y; e.z = p.z;
+  e.yaw = local.visualYaw;
+  e.vx = p.vx; e.vz = p.vz; e.vy = p.vy;
+  e.speed = p.speed;
+  e.grounded = p.grounded;
+}
+
+function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: number, ground: (x: number, z: number) => number): void {
+  e.track.sample(renderTime, latestSnap, pose);
+  e.x = pose.x; e.z = pose.z; e.yaw = pose.yaw;
+  e.y = ground(pose.x, pose.z) + pose.h;
+  e.grounded = pose.h < 0.03;
+  e.vy = pose.vh;
+  const k = 1 - 0.5 ** (dt / SPEED_SMOOTH_S);
+  e.vx += (pose.vx - e.vx) * k;
+  e.vz += (pose.vz - e.vz) * k;
+  e.speed = Math.hypot(e.vx, e.vz);
+}
+
+/** Put every entity where the player should see it this frame: me predicted, the others interpolated. */
+export function placeEntities(state: GameState, local: LocalPlayer, dt: number, renderTime: number, latestSnap: number): void {
+  const zone = state.zoneDef;
+  if (!zone) return;
+  for (const e of state.entities.values()) {
+    if (e.isSelf) placeSelf(e, local); else placeRemote(e, dt, renderTime, latestSnap, zone.height);
+  }
+}

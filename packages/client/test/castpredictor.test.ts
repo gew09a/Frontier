@@ -9,7 +9,7 @@ const OW = 60;
 function setup() {
   const s = {
     now: 10_000,
-    moving: false, alive: true, level: 20,
+    moving: false, movingFor: 16, alive: true, released: [] as string[], level: 20,
     auras: [] as WireAura[],
     self: { res: 100, mres: 100 } as SelfState,
     targetFail: null as CastFailReason | null,
@@ -19,13 +19,14 @@ function setup() {
   };
   let req = 0;
   const p = new CastPredictor({
-    now: () => s.now, lead: () => OW, self: () => s.self, level: () => s.level, auras: () => s.auras, alive: () => s.alive, moving: () => s.moving,
+    now: () => s.now, lead: () => OW, self: () => s.self, level: () => s.level, auras: () => s.auras, alive: () => s.alive, movingFor: () => (s.moving ? s.movingFor : 0),
     checkTarget: () => s.targetFail,
     send(abil) { s.sent.push({ req: ++req, abil }); return req; },
     emit: (e) => { s.events.push(e); },
     startMovement(def) { if (def.id === 'disengage') s.dashes.push('start'); },
     cancelMovement() { s.dashes.push('cancel'); },
     confirmMovement() {},
+    release(def) { s.released.push(def.id); },
   });
   const advance = (ms: number, step = 16) => { for (let t = 0; t < ms; t += step) { s.now += Math.min(step, ms - t); p.update(); } };
   const names = () => s.events.map((e) => ('abil' in e ? `${e.e}:${e.abil}` : e.e));
@@ -61,6 +62,15 @@ describe('CastPredictor', () => {
     expect(t.p.gcdStart).toBe(10_000 + GCD_MS);
   });
 
+  it('gives a spell queued behind a cast its full length', () => {
+    t.p.press(ab('firebolt'), 5);
+    t.advance(1300);
+    t.p.press(ab('firebolt'), 5);
+    t.advance(230);
+    expect(t.names().slice(-2)).toEqual(['local:castEnd:firebolt', 'local:cast:firebolt']);
+    expect(t.p.cast).toMatchObject({ start: 11_500, end: 13_000 });
+  });
+
   it('runs a cast to the end and only then starts its cooldown', () => {
     t.p.press(ab('group_mend'), null);
     expect(t.p.cast).toMatchObject({ abil: 'group_mend', start: 10_000, end: 12_000, confirmed: false });
@@ -87,6 +97,59 @@ describe('CastPredictor', () => {
     t.s.moving = true;
     t.advance(SLIDE_CAST_MS);
     expect(t.s.events.at(-1)).toEqual({ e: 'local:castEnd', abil: 'firebolt', completed: true });
+  });
+
+  it('counts movement from its first step, even when one slow frame hides the finish', () => {
+    t.p.press(ab('firebolt'), 5);
+    t.advance(1200);
+    // A 400 ms hitch: the first step was 300 ms before the end, too early to slide.
+    t.s.now += 400; t.s.moving = true; t.s.movingFor = 400;
+    t.p.update();
+    expect(t.s.events.at(-1)).toEqual({ e: 'local:castEnd', abil: 'firebolt', completed: false });
+    expect(t.s.released).toEqual([]);
+  });
+
+  it('launches instants at once and cast spells when the bar completes', () => {
+    t.p.press(ab('arcane_blast'), 5);
+    expect(t.s.released).toEqual(['arcane_blast']);
+    t.advance(1000);
+    t.p.press(ab('firebolt'), 5);
+    expect(t.s.released).toHaveLength(1);
+    t.advance(1510);
+    expect(t.s.released).toEqual(['arcane_blast', 'firebolt']);
+  });
+
+  it('fires a queued instant on the run when movement cancels the cast before it', () => {
+    t.p.press(ab('firebolt'), 5);
+    t.advance(1150);
+    t.p.press(ab('arcane_blast'), 5);
+    expect(t.p.queued).toBe('arcane_blast');
+    t.s.moving = true;
+    t.advance(16);
+    expect(t.names().slice(-2)).toEqual(['local:castEnd:firebolt', 'local:cast:arcane_blast']);
+    expect(t.s.sent.map((x) => x.abil)).toEqual(['firebolt', 'arcane_blast', 'arcane_blast']);
+  });
+
+  it('does not let the late stop of a cancelled cast kill the next one', () => {
+    t.p.press(ab('firebolt'), 5);
+    t.s.moving = true; t.advance(16); t.s.moving = false;
+    t.p.press(ab('firebolt'), 5);
+    expect(t.p.cast).not.toBeNull();
+    // News about the first cast, one round trip later.
+    t.p.onCastStart('firebolt');
+    t.p.onCastStop('firebolt', 'moved');
+    expect(t.p.cast).not.toBeNull();
+    t.p.onCastStart('firebolt');
+    t.p.onCastStop('firebolt', 'interrupted');
+    expect(t.p.cast).toBeNull();
+  });
+
+  it('calls back a spell the server stopped after our bar was full', () => {
+    t.p.press(ab('firebolt'), 5);
+    t.p.onCastStart('firebolt');
+    t.advance(1510);
+    t.p.onCastStop('firebolt', 'invalid');
+    expect(t.names().slice(-2)).toEqual(['local:castEnd:firebolt', 'local:rollback:firebolt']);
   });
 
   it('forgives pressing a cast key a moment before letting go of W', () => {
@@ -169,6 +232,95 @@ describe('CastPredictor', () => {
     expect(t.s.events.at(-1)).toEqual({ e: 'local:castFail', abil: 'renewing_light', reason: 'resource' });
   });
 
+  it('counts what is spent but not yet confirmed, including the cast that is still running', () => {
+    t.s.self.res = 100;
+    t.p.press(ab('aimed_shot'), 5);
+    expect(t.p.pendingCost).toBe(0);
+    t.advance(1200);
+    // 100 - 55 leaves 45: a second one can never go off, so do not pretend.
+    t.p.press(ab('aimed_shot'), 5);
+    expect(t.s.events.at(-1)).toEqual({ e: 'local:castFail', abil: 'aimed_shot', reason: 'resource' });
+    t.advance(220);
+    expect(t.p.pendingCost).toBe(55);
+    t.s.self.res = 45;
+    t.p.onFired('aimed_shot');
+    expect(t.p.pendingCost).toBe(0);
+  });
+
+  it('is quiet when the target died while the key press travelled', () => {
+    t.p.press(ab('quick_shot'), 5);
+    t.p.onCastResult(1, false, 'badTarget');
+    expect(t.names()).toEqual(['local:cast:quick_shot', 'local:rollback:quick_shot']);
+  });
+
+  it('does not push a spell out of the server queue that has only just started here', () => {
+    t.p.press(ab('shield_bash'), 5);
+    t.p.press(ab('cleave'), null);
+    t.advance(8900);
+    t.p.press(ab('cleave'), null);
+    t.advance(700);
+    t.p.press(ab('cleave'), null);
+    t.advance(304);
+    const sent = t.s.sent.length;
+    // Bash has ~100 ms left and must wait; the cleave starts on the server only about now.
+    t.p.press(ab('shield_bash'), 5);
+    expect(t.p.queued).toBe('shield_bash');
+    expect(t.s.sent).toHaveLength(sent);
+    t.advance(64);
+    expect(t.s.sent).toHaveLength(sent + 1);
+  });
+
+  it('keeps an off-GCD ability that waits for its cooldown when a GCD ability goes off', () => {
+    t.p.press(ab('taunt'), 5);
+    t.advance(7700);
+    t.p.press(ab('taunt'), 5);
+    expect(t.p.queued).toBe('taunt');
+    t.p.press(ab('cleave'), null);
+    expect(t.names().at(-1)).toBe('local:cast:cleave');
+    expect(t.p.queued).toBe('taunt');
+    t.advance(320);
+    expect(t.names().at(-1)).toBe('local:cast:taunt');
+  });
+
+  it('follows a queued spell the server started before our own frame got to it', () => {
+    t.p.press(ab('quick_shot'), 5);
+    t.advance(800);
+    t.p.press(ab('quick_shot'), 5);
+    t.p.onCastResult(2, true, undefined, true);
+    t.advance(195);
+    // 5 ms to go here, but the server is already there.
+    t.p.onCastResult(2, true, undefined, false);
+    t.p.onSelf({ gcdEnd: 10_000 + 2000 + OW });
+    expect(t.names()).toEqual(['local:cast:quick_shot', 'local:cast:quick_shot']);
+    t.advance(100);
+    expect(t.names()).toHaveLength(2);
+  });
+
+  it('absorbs mashing: one queued spell, one message', () => {
+    t.p.press(ab('cleave'), null);
+    t.advance(700);
+    for (let i = 0; i < 8; i++) { t.p.press(ab('cleave'), null); t.advance(30); }
+    expect(t.s.sent).toHaveLength(2);
+    t.advance(100);
+    expect(t.names()).toEqual(['local:cast:cleave', 'local:cast:cleave']);
+  });
+
+  it('starts what is due before looking at a key that arrives after a slow frame', () => {
+    t.p.press(ab('quick_shot'), 5);
+    t.advance(800);
+    t.p.press(ab('quick_shot'), 5);
+    // A 300 ms hitch: the queued shot is overdue when the next key event is handled.
+    t.s.now += 300;
+    t.p.press(ab('quick_shot'), 5);
+    expect(t.s.sent).toHaveLength(2);
+    expect(t.names()).toEqual(['local:cast:quick_shot', 'local:cast:quick_shot']);
+    // A different button at that moment simply finds the GCD running.
+    t.advance(700); t.p.press(ab('quick_shot'), 5);
+    t.s.now += 300;
+    t.p.press(ab('poison_arrow'), 5);
+    expect(t.names().slice(-2)).toEqual(['local:cast:quick_shot', 'local:castFail:poison_arrow']);
+  });
+
   it('weaves off-GCD abilities without losing the queue', () => {
     t.p.press(ab('cleave'), null);
     t.advance(700);
@@ -200,7 +352,7 @@ describe('CastPredictor', () => {
     const start = () => { t.s.alive = true; t.s.auras = []; t.p.reset(); t.p.press(ab('firebolt'), 5); expect(t.p.cast).not.toBeNull(); };
     start(); t.s.auras = [{ id: 'shield_bash_stun', src: 1, end: 0, dur: 2000, n: 1 }]; t.p.update(); expect(t.p.cast).toBeNull();
     start(); t.s.alive = false; t.p.update(); expect(t.p.cast).toBeNull();
-    start(); t.p.onCastStop('firebolt', 'interrupted'); expect(t.p.cast).toBeNull();
+    start(); t.p.onCastStart('firebolt'); t.p.onCastStop('firebolt', 'interrupted'); expect(t.p.cast).toBeNull();
     start(); expect(t.p.stop()).toBe(true); expect(t.p.cast).toBeNull(); expect(t.p.stop()).toBe(false);
   });
 

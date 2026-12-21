@@ -87,6 +87,8 @@ export interface AuraDef {
   damageDoneMult?: number;
   threatMult?: number;
   stun?: boolean;
+  /** Removed as soon as the bearer does something hostile (respawn protection). */
+  dropsOnAttack?: boolean;
   /** Periodic damage or healing per tick, snapshotting the caster's power on application. */
   tick?: { everyMs: number; kind: 'damage' | 'heal'; base: number; coeff: number };
 }

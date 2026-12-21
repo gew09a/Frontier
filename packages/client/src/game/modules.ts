@@ -1,8 +1,10 @@
 import type { CreateModule } from '../contracts.ts';
-import { createTempHud } from './tempHud.ts';
+import { createAudio } from '../audio/index.ts';
+import { createVfx } from '../render/vfx/index.ts';
+import { createHud } from '../ui/index.ts';
 
 /**
- * Presentation plug-ins, mounted in this order once the player is in the world. M2 adds the HUD,
- * VFX and audio here (and removes the temporary HUD); nothing else in the game core changes.
+ * Presentation plug-ins, mounted in this order once the player is in the world. VFX and
+ * audio join the HUD here; nothing else in the game core changes.
  */
-export const MODULES: readonly CreateModule[] = [createTempHud];
+export const MODULES: readonly CreateModule[] = [createHud, createVfx, createAudio];

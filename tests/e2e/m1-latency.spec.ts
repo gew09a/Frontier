@@ -7,6 +7,11 @@ test.describe('M1 at 120 ms round trip', () => {
     await join(page, { lag: true });
     await page.waitForFunction(() => window.__GAME_DEBUG__!.net.ping >= 118);
 
+    // Nobody may interfere: a slow that lands mid-run is learned a round trip late, which is a
+    // correction of its own (about 40 cm here) and not what "steady" is about.
+    await page.evaluate(() => { const d = window.__GAME_DEBUG__!; for (const e of d.entities) if (e.hostile) d.dev({ k: 'kill', id: e.id }); });
+    await page.waitForFunction(() => window.__GAME_DEBUG__!.entities.every((e) => !e.hostile || e.state === 'dead'));
+
     // Laps around the open southern half, turning every half second.
     await page.evaluate(() => {
       let a = 0;

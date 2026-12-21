@@ -1,0 +1,52 @@
+import { addThreat, taunt } from '@frontier/shared';
+import { requestState } from '../ai/types.ts';
+import type { EnemyEntity, Entity } from '../entities.ts';
+import type { Zone } from '../zone.ts';
+import { distance, livingPlayer } from './rules.ts';
+
+/** Reaction time before a pulled enemy moves: long enough to read, short enough to matter. */
+const REACT_MS = 250;
+/** Friends notice a beat later, one after the other, so a pack pull unfolds instead of snapping. */
+const ASSIST_DELAY_MS = 180;
+
+const canFight = (e: EnemyEntity): boolean => e.state !== 'dead' && e.state !== 'evade';
+export const isEngaged = (e: EnemyEntity): boolean => e.threat.entries.size > 0;
+
+/** The only way onto a threat table. The first entry pulls the enemy and its nearby friends. */
+export function addThreatTo(zone: Zone, e: EnemyEntity, playerId: number, amount: number): void {
+  if (!canFight(e) || !livingPlayer(zone, playerId)) return;
+  const fresh = !isEngaged(e);
+  addThreat(e.threat, playerId, amount);
+  e.credit.add(playerId);
+  if (!fresh) return;
+  alert(zone, e, REACT_MS);
+  assist(zone, e, playerId);
+}
+
+function alert(zone: Zone, e: EnemyEntity, delay: number): void {
+  e.ai.reactAt = zone.now + delay;
+  e.lastCombatAt = zone.now;
+  requestState(e, 'alert');
+}
+
+const near: Entity[] = [];
+
+function assist(zone: Zone, e: EnemyEntity, playerId: number): void {
+  if (e.def.assistRadius <= 0) return;
+  let n = 0;
+  const friends = zone.grid.query(e.move.x, e.move.z, e.def.assistRadius, near)
+    .filter((o): o is EnemyEntity => o.kind === 'enemy' && o !== e && canFight(o) && !isEngaged(o))
+    .sort((a, b) => distance(a, e) - distance(b, e));
+  for (const o of friends) {
+    // Friends do not call friends of their own, or one pull would empty the field.
+    addThreat(o.threat, playerId, 1);
+    o.credit.add(playerId);
+    alert(zone, o, REACT_MS + ASSIST_DELAY_MS * ++n);
+  }
+}
+
+export function tauntEnemy(zone: Zone, e: EnemyEntity, playerId: number, ms: number): void {
+  if (!canFight(e)) return;
+  addThreatTo(zone, e, playerId, 1);
+  taunt(e.threat, playerId, zone.now, ms);
+}

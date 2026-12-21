@@ -5,6 +5,7 @@ import type { ClientSettings } from '../contracts.ts';
 const MIN_DISTANCE = 2.2;
 const MAX_DISTANCE = 17;
 const DEFAULT_DISTANCE = 9;
+const MOURNING_DISTANCE = 13;
 const ZOOM_STEP = 1.1;
 const MIN_PITCH = -0.35;
 const MAX_PITCH = 1.35;
@@ -39,6 +40,8 @@ export interface OrbitCamera {
   setWorld(world: CollisionWorld | null): void;
   /** Place the camera behind the pivot. The follow itself is rigid: input must never feel elastic. */
   update(dt: number, x: number, y: number, z: number): void;
+  /** Defeated: drift back and up from the body until told otherwise. */
+  setMourning(on: boolean): void;
   /** Put everything where it wants to be without easing (spawn, teleport). */
   snap(yaw: number): void;
 }
@@ -50,11 +53,14 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   let world: CollisionWorld | null = null;
   let wanted = DEFAULT_DISTANCE;
   let zoomed = DEFAULT_DISTANCE;
+  /** Actual distance this frame. */
+  let boom = DEFAULT_DISTANCE;
   /** Share of the boom that is free of walls, 0..1. */
   let clear = 1;
   /** Extra pitch that carries the view over an obstacle behind the player. */
   let lift = 0;
   let hitProp = false;
+  let mourning = 0, mourningTarget = 0;
   let trauma = 0;
   let time = 0;
   const pivot = new THREE.Vector3();
@@ -98,7 +104,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   const self: OrbitCamera = {
     yaw: 0,
     pitch: 0.37,
-    get distance() { return zoomed * clear; },
+    get distance() { return boom; },
     look(dx, dy) {
       const k = RADIANS_PER_PX * settings.mouseSensitivity;
       self.yaw -= dx * k;
@@ -114,24 +120,27 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     },
     shake(amount) { trauma = Math.min(1, trauma + Math.max(0, amount)); },
     setWorld(w) { world = w; },
+    setMourning(on) { mourningTarget = on ? 1 : 0; },
     update(dt, x, y, z) {
       time += dt;
+      mourning += (mourningTarget - mourning) * damp(0.9, dt);
       zoomed += (wanted - zoomed) * damp(0.045, dt);
+      const reach = zoomed + mourning * Math.max(0, MOURNING_DISTANCE - zoomed);
       const sy = Math.sin(self.yaw), cy = Math.cos(self.yaw);
       // Closing in, the pivot rises to the head and the view levels out over the shoulder.
       const near = 1 - Math.min(1, (zoomed - MIN_DISTANCE) / 6);
       pivot.set(x, y + PIVOT_HEIGHT + near * 0.15, z);
 
-      const up = wantedLift(zoomed);
+      const up = wantedLift(reach);
       lift += (up - lift) * damp(up > lift ? 0.1 : 0.2, dt);
-      const pitch = Math.min(MAX_PITCH, self.pitch + lift);
+      const pitch = Math.min(MAX_PITCH, self.pitch + lift + mourning * 0.28);
       const cp = Math.cos(pitch), sp = Math.sin(pitch);
       const bx = -sy * cp, by = sp, bz = -cy * cp;
 
-      const free = freeLength(pitch, zoomed) / zoomed;
+      const free = freeLength(pitch, reach) / reach;
       // Come in at once so walls never cut the view, ease back out so passing a rock does not pump.
       clear = free < clear ? clear + (free - clear) * damp(0.02, dt) : clear + (free - clear) * damp(0.16, dt);
-      const d = zoomed * clear;
+      const d = (boom = reach * clear);
       const side = near * 0.35;
       camera.position.set(pivot.x + bx * d - cy * side, pivot.y + by * d, pivot.z + bz * d + sy * side);
 
@@ -157,6 +166,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       zoomed = wanted;
       clear = 1;
       lift = 0;
+      mourning = mourningTarget = 0;
       trauma = 0;
     },
   };

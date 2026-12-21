@@ -1,0 +1,81 @@
+import { saveSettings } from '../../game/settings.ts';
+import { ACTION_IDS, ACTIONS, type ActionId } from '../../input/bindings.ts';
+import { div, h } from '../dom.ts';
+import { keyLabel } from '../logic/format.ts';
+import { savePrefs, SCALE_MAX, SCALE_MIN } from '../prefs.ts';
+import type { Ui } from '../ui.ts';
+import { UI_KEYS } from '../keys.ts';
+
+/** Actions people think of as one thing share a line. */
+const GROUPS: readonly { label: string; actions: readonly ActionId[] }[] = [
+  { label: 'Move', actions: ['forward', 'strafeLeft', 'back', 'strafeRight'] },
+  { label: 'Jump', actions: ['jump'] },
+  { label: 'Turn the camera', actions: ['turnLeft', 'turnRight', 'cameraUp', 'cameraDown'] },
+  { label: 'Abilities', actions: ['slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6'] },
+];
+
+/** Esc: sound, picture, mouse, HUD size and a list of every key. Changes apply at once. */
+export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (typeof ACTION_IDS)[number]): readonly string[] }): void {
+  const s = ui.g.settings;
+  let saveTimer = 0;
+  // Sliders fire on every pixel; storage does not need to hear about each one.
+  const save = () => { clearTimeout(saveTimer); saveTimer = window.setTimeout(() => { saveSettings(s); savePrefs(ui.prefs); }, 200); };
+
+  const win = ui.windows.create({ id: 'settings', title: 'Settings', modal: true, onOpen: () => { first?.focus({ preventScroll: true }); } });
+  const cols = div('set', win.body);
+  const left = div('set__col', cols), right = div('set__col', cols);
+
+  const group = (parent: Element, title: string) => { const g = h('fieldset', 'set__group', parent); h('legend', '', g, { text: title }); return g; };
+  const slider = (parent: Element, label: string, min: number, max: number, step: number, get: () => number, set: (v: number) => void, show: (v: number) => string) => {
+    const row = h('label', 'set__row', parent);
+    h('span', '', row, { text: label });
+    const input = h('input', 'slider', row, { type: 'range', min, max, step });
+    const out = h('output', '', row);
+    const paint = () => { out.textContent = show(get()); input.style.setProperty('--f', String((get() - min) / (max - min))); };
+    input.value = String(get());
+    paint();
+    input.addEventListener('input', () => { set(Number(input.value)); paint(); save(); });
+    return input;
+  };
+  const check = (parent: Element, label: string, note: string, get: () => boolean, set: (v: boolean) => void) => {
+    const row = h('label', 'set__check', parent);
+    const input = h('input', '', row, { type: 'checkbox' });
+    div('set__box', row);
+    const t = div('', row);
+    div('', t, label);
+    if (note) div('set__note', t, note);
+    input.checked = get();
+    input.addEventListener('change', () => { set(input.checked); save(); });
+  };
+  const pct = (v: number) => `${Math.round(v * 100)}%`;
+
+  const sound = group(left, 'Sound');
+  const first: HTMLInputElement | null = slider(sound, 'Volume', 0, 1, 0.05, () => s.master, (v) => { s.master = v; }, pct);
+  slider(sound, 'Effects', 0, 1, 0.05, () => s.sfx, (v) => { s.sfx = v; }, pct);
+  const view = group(left, 'View');
+  check(view, 'Camera shake', '', () => s.shake, (v) => { s.shake = v; });
+  check(view, 'Reduce flashing', 'Softer hits, steady warnings', () => s.reduceFlashing, (v) => { s.reduceFlashing = v; });
+  check(view, 'Shadows', 'Turn off for more speed', () => s.shadows, (v) => { s.shadows = v; });
+  const size = slider(view, 'HUD size', SCALE_MIN, SCALE_MAX, 0.05, () => ui.prefs.scale, (v) => { ui.prefs.scale = v; }, pct);
+  // Resizing under the cursor would drag the slider away from the mouse: apply on release.
+  size.addEventListener('change', () => o.rescale());
+  const mouse = group(left, 'Mouse');
+  slider(mouse, 'Sensitivity', 0.2, 3, 0.1, () => s.mouseSensitivity, (v) => { s.mouseSensitivity = v; }, (v) => `${v.toFixed(1)}×`);
+
+  const keys = group(right, 'Keys');
+  const table = div('keys', keys);
+  const row = (label: string, chords: readonly string[]) => {
+    div('keys__what', table, label);
+    const k = div('keys__caps', table);
+    for (const c of chords) div('keycap', k, keyLabel(c, true));
+  };
+  const listed = new Set<ActionId>();
+  for (const g of GROUPS) {
+    row(g.label, g.actions.flatMap((a) => o.keysFor(a).slice(0, g.actions.length > 1 ? 1 : undefined)));
+    for (const a of g.actions) listed.add(a);
+  }
+  row('Use on yourself', ['Shift+1–6']);
+  // Whatever gets added to the action map later still shows up.
+  for (const a of ACTION_IDS) if (!listed.has(a) && !/^(self\d|debugOverlay)$/.test(a)) row(ACTIONS[a].label, o.keysFor(a));
+  for (const k of UI_KEYS) row(k.label, k.codes);
+}

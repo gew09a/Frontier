@@ -33,7 +33,7 @@ export function createConnection(url: string, h: ConnectionHandlers): Connection
   let ws: WebSocket | null = null;
   let status: ConnectionStatus = 'idle';
   let attempt = 0;
-  let retry = 0;
+  let retry: ReturnType<typeof setTimeout> | undefined;
   let bytesIn = 0, messagesIn = 0;
   let rate = 0, windowStart = performance.now(), windowBytes = 0;
 
@@ -70,7 +70,7 @@ export function createConnection(url: string, h: ConnectionHandlers): Connection
       const wait = BACKOFF_MS[Math.min(attempt, BACKOFF_MS.length - 1)]! * (0.8 + Math.random() * 0.4);
       attempt++;
       setStatus('reconnecting', wait);
-      retry = window.setTimeout(connect, wait);
+      retry = setTimeout(connect, wait);
     };
   };
 

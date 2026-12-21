@@ -7,8 +7,10 @@ import type { ClientMsg } from '@frontier/shared';
  * per-type rate. What comes out is a well-formed ClientMsg; whether it is ALLOWED (range,
  * cooldown, ownership) is decided by the system that owns the rule.
  *
- * Honest clients never fail these checks, so each failure is a strike. Strikes fade over time;
- * collecting too many disconnects the client.
+ * Honest clients never send garbage or hundreds of messages a second, so those are strikes.
+ * Strikes fade over time; collecting too many disconnects the client. Going over the limit of a
+ * single message type is different: that is what a held key or a mashed button looks like, and it
+ * only costs the surplus messages.
  */
 
 /** 30 commands with full-precision floats are ~2 KB, so this is generous for every real message. */
@@ -79,9 +81,9 @@ export function createValidator(startedAt: number): Validator {
     b.tokens -= 1;
     return true;
   };
-  const reject = (code: RejectCode, detail: string): Verdict => {
-    strikes += 1;
-    return { ok: false, code, detail, kick: strikes >= STRIKE_LIMIT };
+  const reject = (code: RejectCode, detail: string, weight = 1): Verdict => {
+    strikes += weight;
+    return { ok: false, code, detail, kick: weight > 0 && strikes >= STRIKE_LIMIT };
   };
 
   return {
@@ -97,7 +99,7 @@ export function createValidator(startedAt: number): Validator {
         const issue = parsed.error.issues[0];
         return reject('schema', issue ? `${issue.path.join('.') || 'message'}: ${issue.message}`.slice(0, 160) : 'invalid message');
       }
-      if (!take(buckets[parsed.data.t])) return reject('rate', `too many ${parsed.data.t} messages`);
+      if (!take(buckets[parsed.data.t])) return reject('rate', `too many ${parsed.data.t} messages`, 0);
       return { ok: true, msg: parsed.data };
     },
     get strikes() { return strikes; },

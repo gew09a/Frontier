@@ -1,0 +1,57 @@
+import { ABILITIES, ENEMY_ABILITIES } from '@frontier/shared';
+import { div, h, keepFocusOut, shownOf, textOf } from '../dom.ts';
+import { iconClass } from '../icons/index.ts';
+import { amount } from '../logic/format.ts';
+import type { Part, Ui } from '../ui.ts';
+
+export interface DeathOverlay extends Part { readonly open: boolean; respawn(): void }
+
+/** A beat to see yourself fall before the screen closes in. */
+const DELAY_MS = 900;
+
+export function createDeath(ui: Ui): DeathOverlay {
+  const { state, intents } = ui.g;
+  const el = div('dead', ui.layers.over);
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', 'You died');
+  const shown = shownOf(el);
+  shown(false);
+  const box = div('dead__box', el);
+  div(`dead__skull ${iconClass('gl', 'skull')}`, box);
+  div('dead__title', box, 'You have fallen');
+  const cause = textOf(div('dead__cause', box));
+  const btn = h('button', 'btn btn--big', box, { type: 'button' });
+  btn.append('Rise again');
+  div('keycap', btn, 'R');
+  div('dead__hint', box, 'You return to the last safe spot. You keep everything.');
+  keepFocusOut(btn);
+
+  let killer = '', since = 0, asked = 0, open = false;
+  let last: { src: number; abil: string | null; amt: number } | null = null;
+  ui.on('dmg', (ev) => { if (ev.dst === state.me?.id && ev.amt > 0) last = { src: ev.src, abil: ev.abil, amt: ev.amt }; });
+  ui.on('death', (ev) => {
+    if (ev.id !== state.me?.id) return;
+    const by = ev.by === null ? undefined : state.entities.get(ev.by);
+    const abil = last?.abil ? (ENEMY_ABILITIES[last.abil] ?? ABILITIES[last.abil])?.name : null;
+    killer = by && by.id !== ev.id ? `${by.name} landed the last blow${last ? `: ${abil ?? 'a strike'} for ${amount(last.amt)}` : ''}.` : '';
+  });
+
+  const respawn = () => {
+    const now = performance.now();
+    if (!open || now - asked < 600) return;
+    asked = now;
+    intents.respawn();
+  };
+  btn.addEventListener('click', respawn);
+
+  return {
+    get open() { return open; },
+    respawn,
+    update(_dt, now) {
+      const dead = state.me?.state === 'dead';
+      if (!dead) { since = 0; if (open) { open = false; shown(false); last = null; killer = ''; } return; }
+      if (since === 0) since = now;
+      if (!open && now - since > DELAY_MS) { open = true; cause(killer); shown(true); }
+    },
+  };
+}

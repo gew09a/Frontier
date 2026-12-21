@@ -1,0 +1,91 @@
+import type { AuraDef, AuraMods, Effect, EnemyAbilityDef, PlayerAbilityDef, School, TelegraphShape } from '@frontier/shared';
+
+/** Plain-data records of the combat systems. All times are server ms. */
+
+/** Who did it and how strong they were when they did it. Outlives the attacker. */
+export interface Attacker {
+  id: number;
+  kind: 'player' | 'enemy';
+  level: number;
+  power: number;
+  crit: number;
+  /** Damage-done multiplier from auras. */
+  done: number;
+  /** Threat multiplier: class passive and auras. */
+  threat: number;
+}
+
+export interface ActiveAura {
+  def: AuraDef;
+  /** Strength is snapshotted when applied, so a DoT never changes behind the player's back. */
+  by: Attacker;
+  stacks: number;
+  /** Infinity for auras that last until cancelled. */
+  end: number;
+  /** Infinity for auras without periodic effects. */
+  nextTick: number;
+}
+
+export const NEUTRAL_MODS: Readonly<AuraMods> = { speed: 1, taken: 1, done: 1, threat: 1, stunned: false };
+
+/** A player's cast in progress. */
+export interface PlayerCast {
+  def: PlayerAbilityDef;
+  target: number | null;
+  start: number;
+  end: number;
+  /** Movement command (fractional) being issued on the client when the cast began. */
+  startSeq: number;
+}
+
+/** The one-slot spell queue. */
+export interface QueuedCast {
+  def: PlayerAbilityDef;
+  target: number | null;
+  req: number;
+  /** Arrival time, and the client's newest movement command at that moment. */
+  at: number;
+  seq: number;
+}
+
+export interface EnemyCast {
+  def: EnemyAbilityDef;
+  target: number | null;
+  start: number;
+  end: number;
+}
+
+/** What lands when something goes off. Auto-attacks and abilities share it. */
+export interface Payload {
+  /** Ability id, or null for auto-attacks. */
+  abil: string | null;
+  school: School;
+  effects: readonly Effect[];
+  kind: 'direct' | 'auto';
+}
+
+/** Effects on their way: a projectile in flight or the wind-up of a blow. */
+export interface Impact {
+  at: number;
+  by: Attacker;
+  payload: Payload;
+  /** Chosen when it was fired (homing). */
+  targets: readonly number[];
+  /** Or: whoever stands in this circle when it lands. */
+  zone: { x: number; z: number; r: number; max: number } | null;
+}
+
+/** A ground warning. Drawn from `start`, judged per player shortly after `end`. */
+export interface Telegraph {
+  id: number;
+  by: Attacker;
+  payload: Payload;
+  abil: string;
+  shape: TelegraphShape;
+  x: number; z: number; yaw: number;
+  start: number;
+  end: number;
+  /** The cast behind it finished, so an interrupt can no longer call it off. */
+  committed: boolean;
+  judged: Set<number>;
+}

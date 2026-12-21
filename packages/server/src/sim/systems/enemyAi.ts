@@ -1,11 +1,15 @@
-import type { AiState, AiStateId } from '../ai/types.ts';
+import { evadeState } from '../ai/evade.ts';
+import { alertState, attackState, castState, chaseState } from '../ai/fight.ts';
+import { lookForPrey } from '../ai/senses.ts';
+import { stopMoving, type AiState, type AiStateId } from '../ai/types.ts';
 import { idleState, roamState } from '../ai/wander.ts';
 import type { EnemyEntity } from '../entities.ts';
 import type { Zone } from '../zone.ts';
 
-const STATES: Readonly<Record<AiStateId, AiState>> = { idle: idleState, roam: roamState };
+const STATES: Readonly<Record<AiStateId, AiState>> = {
+  idle: idleState, roam: roamState, alert: alertState, chase: chaseState, attack: attackState, cast: castState, evade: evadeState,
+};
 
-/** Every transition goes through here, including ones forced from outside (aggro, death, leash). */
 export function setAiState(zone: Zone, e: EnemyEntity, next: AiStateId): void {
   e.ai.state = next;
   e.ai.since = zone.now;
@@ -15,7 +19,17 @@ export function setAiState(zone: Zone, e: EnemyEntity, next: AiStateId): void {
 export function runEnemyAi(zone: Zone): void {
   for (const e of zone.enemies.values()) {
     if (e.state === 'dead') continue;
-    // Just spawned: run the enter hook once so the first pause is randomised too.
+    // Stunned: no thoughts, no steps, and the swing in progress is lost.
+    if (e.mods.stunned) {
+      stopMoving(e.ai);
+      e.ai.pace = 0;
+      e.ai.usefulAt = zone.now;
+      e.nextSwingAt = Math.max(e.nextSwingAt, zone.now + 300);
+      continue;
+    }
+    // Newly spawned, or a state was requested from outside (pull, summon).
+    if (e.ai.since < 0) setAiState(zone, e, e.ai.state);
+    if (e.ai.state === 'idle' || e.ai.state === 'roam') lookForPrey(zone, e);
     if (e.ai.since < 0) setAiState(zone, e, e.ai.state);
     const next = STATES[e.ai.state].tick(zone, e);
     if (next) setAiState(zone, e, next);

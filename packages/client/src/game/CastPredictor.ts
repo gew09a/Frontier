@@ -20,8 +20,12 @@ export interface CastEnv {
   level(): number;
   auras(): readonly WireAura[];
   alive(): boolean;
-  /** Movement input held, airborne or dashing. */
-  moving(): boolean;
+  /**
+   * How long movement (keys, air, dash) has been going on, in simulated ms; 0 = standing still.
+   * Counted in commands because the server judges casts by the command that moved, not by when a
+   * packet arrived or a frame was drawn.
+   */
+  movingFor(): number;
   /** Target-dependent rules: existence, faction, range, line of sight. */
   checkTarget(def: PlayerAbilityDef, target: number | null): CastFailReason | null;
   /** Put the cast on the wire. Returns the request id. */
@@ -31,27 +35,55 @@ export interface CastEnv {
   startMovement(def: PlayerAbilityDef, req: number): void;
   cancelMovement(req: number): void;
   confirmMovement(req: number): void;
+  /** The ability goes off now, as far as the player can see: launch it. */
+  release(def: PlayerAbilityDef, target: number | null): void;
 }
 
 interface Sweep { start: number; end: number }
-interface Queued { def: PlayerAbilityDef; target: number | null; /** null = still held locally. */ req: number | null; /** Held casts give up at this time. */ until: number }
+interface Queued { def: PlayerAbilityDef; target: number | null; /** null = still held locally. */ req: number | null; /** Held casts give up at this time. */ until: number; /** When it may be put on the wire. */ sendAt: number }
 interface Request { req: number; def: PlayerAbilityDef; at: number; executed: boolean; confirmed: boolean; gcd: Sweep | null; cd: Sweep | null; prevGcd: Sweep }
 
 /** Letting go of W and pressing a cast key together should cast, whichever finger was faster. */
 const STILL_GRACE_MS = 180;
 /** Ignore differences this small between our timers and the server's: tick rounding and jitter. */
 const SYNC_TOLERANCE_MS = 130;
+/**
+ * The server has one queue slot. A spell sent ahead of time starts there one trip after it starts
+ * here, give or take jitter; anything that has to queue behind it must not arrive before that, or
+ * it would push the first one out.
+ */
+const QUEUE_SETTLE_MS = 60;
 const REQUEST_TTL_MS = 4000;
-const QUIET_REASONS: ReadonlySet<CastFailReason> = new Set(['gcd', 'cooldown', 'casting']);
+/** If the server never mentions a cost again we were wrong about it. */
+const UNPAID_TTL_MS = 1500;
+/**
+ * Refusals after our own checks passed that the player could not have avoided: lost timing races,
+ * and targets that died while the key press was on its way.
+ */
+const QUIET_REASONS: ReadonlySet<CastFailReason> = new Set(['gcd', 'cooldown', 'casting', 'badTarget', 'noTarget']);
 
 const isDash = (def: PlayerAbilityDef) => def.effects.some((e) => e.t === 'dash');
 
 export class CastPredictor {
   cast: PredictedCast | null = null;
   private castReq = -1;
+  /**
+   * Cast-time requests the server has not started yet, in order, and the one it started last. A
+   * castStop names only the ability; after "cancel, press it again" the stop of the first cast
+   * arrives while the second is already running here, and this is how we tell them apart.
+   */
+  private starts: { req: number; abil: string }[] = [];
+  private lastStarted = -1;
+  /** Spent here, not yet deducted by the server. */
+  private unpaid: { abil: string; cost: number; at: number }[] = [];
   private castDef: PlayerAbilityDef | null = null;
+  private castTarget: number | null = null;
   private gcd: Sweep = { start: 0, end: 0 };
   private readonly cds = new Map<string, Sweep>();
+  /** When the last completed cast ended. A spell queued behind it starts then, not at its long-gone GCD. */
+  private freeAt = 0;
+  /** When a spell that had been sent ahead of time last started here. */
+  private queuedStartAt = -Infinity;
   private queue: Queued | null = null;
   private requests: Request[] = [];
   private readonly env: CastEnv;
@@ -61,10 +93,18 @@ export class CastPredictor {
   get gcdStart(): number { return this.gcd.start; }
   get gcdEnd(): number { return this.gcd.end; }
   get queued(): string | null { return this.queue?.def.id ?? null; }
+  /** Resource spent locally that the server has not deducted yet, so the bar can drop at the key press. */
+  get pendingCost(): number {
+    let c = 0;
+    for (const u of this.unpaid) c += u.cost;
+    return c;
+  }
   cooldownEnd(abil: string): number { return this.cds.get(abil)?.end ?? 0; }
 
   reset(): void {
     this.cast = null; this.castDef = null; this.castReq = -1;
+    this.starts = []; this.lastStarted = -1; this.unpaid = [];
+    this.freeAt = 0; this.queuedStartAt = -Infinity;
     this.gcd = { start: 0, end: 0 };
     this.cds.clear();
     this.queue = null;
@@ -73,6 +113,12 @@ export class CastPredictor {
 
   /** Key-down on an ability. Everything the player sees about it happens before this returns. */
   press(def: PlayerAbilityDef, target: number | null): void {
+    // Keys arrive between frames. After a slow one, the bar may be full or a queued spell due without
+    // anyone having acted on it yet; that comes first, or this press would replace it here but not there.
+    const waiting = this.queue?.def;
+    this.update();
+    if (waiting === def && !this.queue) return;
+
     const fail = this.check(def, target);
     if (fail) { this.fail(def, fail); return; }
 
@@ -80,17 +126,20 @@ export class CastPredictor {
     const { at, reason } = this.readyAt(def, now);
     if (now < at) {
       if (at - now > SPELL_QUEUE_MS) { this.fail(def, reason); return; }
+      // Mashing: it is already lined up. Sending it again could only race with its own start.
+      if (this.queue?.def === def && this.queue.target === target) return;
       // Dashes stay here until ready: only then do we know which movement step they start on.
-      const req = isDash(def) ? null : this.request(def, target);
-      this.queue = { def, target, req, until: at + STILL_GRACE_MS };
+      const sendAt = isDash(def) ? Infinity : this.queuedStartAt + QUEUE_SETTLE_MS;
+      this.queue = { def, target, req: now >= sendAt ? this.request(def, target) : null, until: at + STILL_GRACE_MS, sendAt };
       return;
     }
-    if (def.castMs > 0 && this.env.moving()) {
-      this.queue = { def, target, req: null, until: now + STILL_GRACE_MS };
+    if (def.castMs > 0 && this.env.movingFor() > 0) {
+      this.queue = { def, target, req: null, until: now + STILL_GRACE_MS, sendAt: Infinity };
       return;
     }
-    // Weaving an off-GCD button must not throw away what is lined up behind the GCD.
-    if (def.gcd) this.queue = null;
+    // Only a rival for the GCD replaces what is waiting: an off-GCD button leaves the queue alone,
+    // and so does anything while an off-GCD ability waits out its own cooldown.
+    if (def.gcd && this.queue?.def.gcd) this.queue = null;
     this.execute(def, target, this.request(def, target), now);
   }
 
@@ -105,51 +154,79 @@ export class CastPredictor {
   /** Once per frame, after movement input is known. */
   update(): void {
     const now = this.env.now();
+    const movingFor = this.env.movingFor();
     if (this.cast && this.castDef) {
-      if (now >= this.cast.end) {
-        const def = this.castDef, end = this.cast.end;
-        this.endCast(true);
-        if (def.cooldownMs > 0) this.startCooldown(def, end);
-      } else if (!this.env.alive() || this.stunned()) {
+      if (!this.env.alive() || this.stunned()) this.endCast(false);
+      // Checked before completion: one slow frame can contain both the first step and the finish.
+      else if (movingFor > 0 && now - movingFor < this.cast.end - SLIDE_CAST_MS) {
         this.endCast(false);
-      } else if (this.env.moving() && now < this.cast.end - SLIDE_CAST_MS) {
-        this.endCast(false);
-      }
+        // The server drops its queue with the cast. An instant can still go off on the run: ask again.
+        if (this.queue) { this.queue.req = null; this.queue.sendAt = Infinity; }
+      } else if (now >= this.cast.end) this.completeCast(now);
     }
     const q = this.queue;
     if (q) {
       const { at, reason } = this.readyAt(q.def, now);
       if (!this.env.alive()) this.queue = null;
       else if (now >= at) {
-        if (q.def.castMs > 0 && this.env.moving()) {
-          // Already sent means the server is refusing it right now; held ones still get their grace.
-          if (q.req !== null || now >= q.until) { this.queue = null; this.fail(q.def, 'moving'); }
-        } else {
-          this.queue = null;
-          const fail = this.check(q.def, q.target);
-          if (fail) this.fail(q.def, fail);
-          // Chain from the moment it became ready, not from this frame, or slow frames would cost DPS.
-          else this.execute(q.def, q.target, q.req ?? this.request(q.def, q.target), q.req !== null ? Math.max(at, now - SPELL_QUEUE_MS) : now);
-        }
+        this.startQueued(q, at, now);
       } else if (at - now > SPELL_QUEUE_MS) {
         this.queue = null;
         this.fail(q.def, reason);
-      }
+      } else if (q.req === null && now >= q.sendAt) q.req = this.request(q.def, q.target);
     }
+    if (this.unpaid.length && now - this.unpaid[0]!.at > UNPAID_TTL_MS) this.unpaid.shift();
     if (this.requests.length && now - this.requests[0]!.at > REQUEST_TTL_MS) this.requests.shift();
   }
 
-  onCastResult(req: number, ok: boolean, reason: CastFailReason | undefined): void {
+  /** The bar is full: pay, start the cooldown, let the spell go. */
+  private completeCast(now: number): void {
+    const def = this.castDef, target = this.castTarget;
+    if (!this.cast || !def) return;
+    const end = this.cast.end;
+    this.freeAt = end;
+    this.endCast(true);
+    if (def.cooldownMs > 0) this.startCooldown(def, end);
+    this.spend(def, now);
+    this.env.release(def, target);
+  }
+
+  /** What was waiting is due: check it once more and go. */
+  private startQueued(q: Queued, at: number, now: number): void {
+    if (q.def.castMs > 0 && this.env.movingFor() > 0) {
+      // Already sent means the server is refusing it right now; held ones still get their grace.
+      if (q.req !== null || now >= q.until) { this.queue = null; this.fail(q.def, 'moving'); }
+      return;
+    }
+    this.queue = null;
+    const fail = this.check(q.def, q.target);
+    if (fail) { this.fail(q.def, fail); return; }
+    if (q.req !== null) this.queuedStartAt = now;
+    // Chain from the moment it became ready, not from this frame, or slow frames would cost DPS.
+    this.execute(q.def, q.target, q.req ?? this.request(q.def, q.target), q.req !== null ? Math.max(at, now - SPELL_QUEUE_MS) : now);
+  }
+
+  /** `queued`: accepted into the server's queue, not started yet. */
+  onCastResult(req: number, ok: boolean, reason: CastFailReason | undefined, queued = false): void {
     const i = this.requests.findIndex((r) => r.req === req);
     const r = this.requests[i];
     if (!r) return;
     if (ok) {
+      // On a very good line the server gets there before our next frame does. Follow at once, or its
+      // new timers would arrive first and make our own copy look too early.
+      const q = this.queue;
+      if (!queued && q?.req === req) {
+        const now = this.env.now();
+        this.completeCast(now);
+        this.startQueued(q, Math.min(now, this.readyAt(q.def, now).at), now);
+      }
       r.confirmed = true;
       if (this.cast && this.castReq === req) this.cast.confirmed = true;
       this.env.confirmMovement(req);
       return;
     }
     this.requests.splice(i, 1);
+    this.starts = this.starts.filter((x) => x.req !== req);
     const why = reason ?? 'unknown';
     if (this.queue?.req === req) {
       this.queue = null;
@@ -161,14 +238,37 @@ export class CastPredictor {
     if (r.gcd && this.gcd === r.gcd) this.gcd = r.prevGcd;
     if (r.cd && this.cds.get(r.def.id) === r.cd) this.cds.delete(r.def.id);
     this.env.cancelMovement(req);
+    this.onFired(r.def.id);
     this.env.emit({ e: 'local:rollback', abil: r.def.id });
     // Lost races stay quiet. A reason the player can act on (range, line of sight...) is shown.
     if (!QUIET_REASONS.has(why)) this.fail(r.def, why);
   }
 
+  onCastStart(abil: string): void {
+    const i = this.starts.findIndex((x) => x.abil === abil);
+    if (i < 0) return;
+    this.lastStarted = this.starts[i]!.req;
+    this.starts.splice(0, i + 1);
+  }
+
+  /** My ability went off on the server; the resource in the same snapshot already includes it. */
+  onFired(abil: string): void {
+    const i = this.unpaid.findIndex((u) => u.abil === abil);
+    if (i >= 0) this.unpaid.splice(i, 1);
+  }
+
   /** The server ended my cast: interrupted, stunned, out of sight... */
   onCastStop(abil: string, _reason: CastStopReason): void {
-    if (this.cast?.abil === abil) this.endCast(false);
+    if (this.cast && this.castReq === this.lastStarted) { this.endCast(false); return; }
+    if (this.queue?.req === this.lastStarted) { this.queue = null; return; }
+    // Our bar had already finished and the spell is in the air: call it back. A cast we cancelled
+    // ourselves is no longer listed, and its stop is old news.
+    const r = this.requests.find((x) => x.req === this.lastStarted && x.executed);
+    if (!r) return;
+    this.requests.splice(this.requests.indexOf(r), 1);
+    this.cds.delete(abil);
+    this.onFired(abil);
+    this.env.emit({ e: 'local:rollback', abil });
   }
 
   /** Merge authoritative timers. Only the fields present in the delta are looked at. */
@@ -203,7 +303,7 @@ export class CastPredictor {
     const t = this.env.checkTarget(def, target);
     if (t) return t;
     const self = this.env.self();
-    if (self && def.cost > 0 && self.res - this.unconfirmedCost() < def.cost) return 'resource';
+    if (self && def.cost > 0 && self.res - this.committed() < def.cost) return 'resource';
     return null;
   }
 
@@ -212,16 +312,14 @@ export class CastPredictor {
     return false;
   }
 
-  /** Costs of casts the server has not answered yet, so mashing cannot overspend locally. */
-  private unconfirmedCost(): number {
-    let c = 0;
-    for (const r of this.requests) if (r.executed && !r.confirmed && r.def.castMs === 0) c += r.def.cost;
-    return c;
+  /** What I have already spent, plus what the running cast will cost when it completes. */
+  private committed(): number {
+    return this.pendingCost + (this.castDef?.cost ?? 0);
   }
 
   private readyAt(def: PlayerAbilityDef, now: number): { at: number; reason: CastFailReason } {
-    let at = 0;
-    let reason: CastFailReason = 'gcd';
+    let at = this.freeAt;
+    let reason: CastFailReason = 'casting';
     if (def.gcd && this.gcd.end > at) { at = this.gcd.end; reason = 'gcd'; }
     const cd = this.cds.get(def.id);
     if (cd && cd.end > at) { at = cd.end; reason = 'cooldown'; }
@@ -231,6 +329,7 @@ export class CastPredictor {
 
   private request(def: PlayerAbilityDef, target: number | null): number {
     const req = this.env.send(def.id, target);
+    if (def.castMs > 0) this.starts.push({ req, abil: def.id });
     this.requests.push({ req, def, at: this.env.now(), executed: false, confirmed: false, gcd: null, cd: null, prevGcd: this.gcd });
     return req;
   }
@@ -246,12 +345,19 @@ export class CastPredictor {
     if (def.castMs > 0) {
       this.cast = { abil: def.id, start, end: start + def.castMs, confirmed: r?.confirmed ?? false };
       this.castDef = def;
+      this.castTarget = target;
       this.castReq = req;
     } else {
       if (def.cooldownMs > 0) { const cd = this.startCooldown(def, start); if (r) r.cd = cd; }
+      this.spend(def, this.env.now());
       this.env.startMovement(def, req);
     }
     this.env.emit({ e: 'local:cast', abil: def.id, target, instant: def.castMs === 0 });
+    if (def.castMs === 0) this.env.release(def, target);
+  }
+
+  private spend(def: PlayerAbilityDef, now: number): void {
+    if (def.cost > 0) this.unpaid.push({ abil: def.id, cost: def.cost, at: now });
   }
 
   private startCooldown(def: PlayerAbilityDef, start: number): Sweep {
@@ -263,6 +369,7 @@ export class CastPredictor {
   private endCast(completed: boolean): void {
     if (!this.cast) return;
     const abil = this.cast.abil;
+    if (!completed) this.requests = this.requests.filter((r) => r.req !== this.castReq);
     this.cast = null; this.castDef = null; this.castReq = -1;
     // A cancelled cast gives the GCD back, so a mistake costs time but never a second mistake.
     if (!completed) this.gcd = { start: 0, end: 0 };

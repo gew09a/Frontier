@@ -80,8 +80,4 @@ kbd { font: inherit; font-size: .86em; padding: .05em .45em; border: 1px solid r
   color: #d8f0c8; background: rgb(18 14 26 / .78); border-radius: 3px;
 }
 
-/* Temporary, removed with game/tempHud.ts in M2. */
-.temp-hud { position: absolute; left: .9rem; bottom: .8rem; display: grid; gap: .2rem; padding: .6rem .85rem; background: rgb(29 24 39 / .68); border-left: 4px solid var(--brass); }
-.temp-hud__keys { margin-top: .25rem; color: var(--cream-dim); font-size: .86rem; }
-
 @media (prefers-reduced-motion: reduce) { .class-card { transition: none; } }

@@ -9,17 +9,21 @@ import { MAX_BANKED_COMMANDS, COMMANDS_PER_TICK, INPUT_RATE, type ClientMsg, typ
  * is caught up instead of being lost, but nobody can ever out-run the clock.
  */
 export type CastIntent = Extract<ClientMsg, { t: 'cast' }>;
+export type ActionIntent = Extract<ClientMsg, { t: 'cast' | 'stopCast' | 'auto' | 'target' | 'respawn' | 'loot' | 'equip' | 'unequip' | 'destroyItem' }>;
 
 export interface PendingAction {
   /** Runs right after this movement command, so dashes and casts start on the client's step. */
   afterSeq: number;
   /** Server time it arrived; it stops waiting for its command after ACTION_WAIT_MS. */
   at: number;
-  msg: CastIntent;
+  msg: ActionIntent;
 }
 
+/** A movement command and when it reached us. */
+export interface TimedCommand extends MoveCommand { at: number }
+
 export interface PlayerControl {
-  queue: MoveCommand[];
+  queue: TimedCommand[];
   /** Highest seq accepted from the wire; anything at or below is a duplicate. */
   receivedSeq: number;
   /** Last seq whose effect (or deliberate drop) is included in the player's MoveState. */
@@ -31,6 +35,8 @@ export interface PlayerControl {
   lastCommandAt: number;
   /** Consecutive ticks without a command to run. */
   dryTicks: number;
+  /** The last command walked, jumped or dashed. This, not velocity, is what interrupts casting. */
+  moving: boolean;
   actions: PendingAction[];
 }
 
@@ -49,10 +55,10 @@ const MAX_DRAIN = COMMANDS_PER_TICK * 2;
 /** Memory bound between two ticks; the per-tick trim is what enforces the time budget. */
 const HARD_QUEUE_CAP = 64;
 const ACTION_WAIT_MS = 250;
-const MAX_PENDING_ACTIONS = 8;
+const MAX_PENDING_ACTIONS = 24;
 
 export function createPlayerControl(): PlayerControl {
-  return { queue: [], receivedSeq: 0, ackSeq: 0, bank: SOFT_BANK, creditedAt: -1, lastCommandAt: 0, dryTicks: 0, actions: [] };
+  return { queue: [], receivedSeq: 0, ackSeq: 0, bank: SOFT_BANK, creditedAt: -1, lastCommandAt: 0, dryTicks: 0, moving: false, actions: [] };
 }
 
 /** Accept a validated input message. Duplicate and out-of-date commands are ignored. */
@@ -60,7 +66,7 @@ export function enqueueCommands(c: PlayerControl, commands: readonly WireCommand
   for (const [seq, mx, mz, yaw, flags] of commands) {
     if (seq <= c.receivedSeq) continue;
     c.receivedSeq = seq;
-    c.queue.push({ seq, mx, mz, yaw, jump: (flags & 1) !== 0 });
+    c.queue.push({ seq, mx, mz, yaw, jump: (flags & 1) !== 0, at: now });
     c.lastCommandAt = now;
   }
   dropOldest(c, c.queue.length - HARD_QUEUE_CAP);
@@ -96,7 +102,16 @@ export function planCommands(c: PlayerControl, now: number): number {
 
   const backlog = c.queue.length - COMMANDS_PER_TICK - CUSHION;
   const limit = backlog > 0 ? Math.min(MAX_DRAIN, COMMANDS_PER_TICK + Math.ceil(backlog / 3)) : COMMANDS_PER_TICK;
-  return Math.min(c.queue.length, affordable, limit);
+  // A key press must not sit out a tick behind the cushion: run up to the command it waits for.
+  return Math.min(c.queue.length, affordable, Math.max(limit, Math.min(MAX_DRAIN, commandsBeforeActions(c))));
+}
+
+function commandsBeforeActions(c: PlayerControl): number {
+  if (c.actions.length === 0) return 0;
+  const last = c.actions[c.actions.length - 1]!.afterSeq;
+  let n = 0;
+  while (n < c.queue.length && c.queue[n]!.seq <= last) n++;
+  return n;
 }
 
 export function consumeCommands(c: PlayerControl, n: number): void {
@@ -108,21 +123,22 @@ export function consumeCommands(c: PlayerControl, n: number): void {
 /** Forget queued movement (teleport, zone change, respawn). Seqs stay monotonic. */
 export function resetControl(c: PlayerControl): void {
   c.queue.length = 0;
-  c.actions.length = 0;
+  c.moving = false;
+  // The client forgets its own casts at the same moment; other actions still make sense.
+  c.actions = c.actions.filter((a) => a.msg.t !== 'cast');
   c.ackSeq = c.receivedSeq;
 }
 
-/** Returns false when the player already has too many actions waiting. */
-export function queueAction(c: PlayerControl, msg: CastIntent, now: number): boolean {
+/** Actions run in the order they were sent. Returns false when too many are already waiting. */
+export function queueAction(c: PlayerControl, msg: ActionIntent, now: number): boolean {
   if (c.actions.length >= MAX_PENDING_ACTIONS) return false;
-  c.actions.push({ afterSeq: msg.seq, at: now, msg });
+  c.actions.push({ afterSeq: msg.t === 'cast' ? msg.seq : 0, at: now, msg });
   return true;
 }
 
 /** Next action whose movement step has been simulated (or that has waited long enough), in order. */
-export function takeReadyAction(c: PlayerControl, now: number): CastIntent | null {
+export function takeReadyAction(c: PlayerControl, now: number): PendingAction | null {
   const head = c.actions[0];
   if (!head || (head.afterSeq > c.ackSeq && now - head.at < ACTION_WAIT_MS)) return null;
-  c.actions.shift();
-  return head.msg;
+  return c.actions.shift()!;
 }
