@@ -1,0 +1,69 @@
+import { createCollisionWorld, type Bounds, type Collider, type CollisionWorld } from './world.ts';
+import type { EnemyId } from './data/enemies.ts';
+
+export type ZoneId = 'sandbox' | 'frontier';
+
+export interface EnemySpawn {
+  enemy: EnemyId;
+  x: number; z: number;
+  /** Wander radius around the spawn point. */
+  roam: number;
+  level?: number;
+  respawnMs?: number;
+}
+
+export interface ZoneDef {
+  id: ZoneId;
+  name: string;
+  bounds: Bounds;
+  colliders: Collider[];
+  /** Safe spot for spawning and respawning. */
+  spawn: { x: number; z: number; yaw: number };
+  spawns: EnemySpawn[];
+  height(x: number, z: number): number;
+}
+
+/** Soft rolling ground, flattened near the spawn so the first steps feel clean. */
+function sandboxHeight(x: number, z: number): number {
+  const n = Math.sin(x * 0.33 + 1.3) * Math.cos(z * 0.27 - 0.4) * 0.28 + Math.sin((x + z) * 0.19) * 0.22;
+  const fromSpawn = Math.min(1, Math.max(0, (Math.hypot(x, z - 13) - 2) / 6));
+  return n * fromSpawn;
+}
+
+const HALF = 16;
+
+/** The ~1,000 m² combat field. +z is the safe south edge; the Champion holds the north. */
+export const SANDBOX: ZoneDef = {
+  id: 'sandbox',
+  name: 'Proving Field',
+  bounds: { minX: -HALF, maxX: HALF, minZ: -HALF, maxZ: HALF },
+  colliders: [
+    { k: 'circle', x: -6.5, z: 3.5, r: 1.15, h: 2.6, tag: 'boulder' },
+    { k: 'circle', x: 7.2, z: 1.0, r: 0.95, h: 2.2, tag: 'boulder' },
+    { k: 'circle', x: -11.5, z: -4.5, r: 1.3, h: 3.0, tag: 'boulder' },
+    { k: 'circle', x: 3.4, z: -5.6, r: 0.8, h: 3.4, tag: 'pillar' },
+    { k: 'circle', x: -3.4, z: -5.6, r: 0.8, h: 3.4, tag: 'pillar' },
+    { k: 'circle', x: 12.6, z: 8.4, r: 0.55, h: 5, tag: 'tree' },
+    { k: 'circle', x: -13, z: 9.2, r: 0.55, h: 5, tag: 'tree' },
+    { k: 'circle', x: 13.4, z: -9.6, r: 0.5, h: 4, tag: 'deadtree' },
+    { k: 'box', x: 10.6, z: -3.4, hx: 1.6, hz: 0.35, yaw: 0.5, h: 1.1, tag: 'fence' },
+    { k: 'box', x: -9.4, z: 11.2, hx: 1.8, hz: 0.35, yaw: -0.35, h: 1.1, tag: 'fence' },
+  ],
+  spawn: { x: 0, z: 13.2, yaw: Math.PI },
+  spawns: [
+    { enemy: 'skirmisher', x: -5.5, z: -0.5, roam: 2.6 },
+    { enemy: 'skirmisher', x: 5.2, z: 4.0, roam: 2.6 },
+    { enemy: 'skirmisher', x: -11.5, z: 0.5, roam: 2.2 },
+    { enemy: 'cultist', x: 11.2, z: 1.6, roam: 1.8 },
+    { enemy: 'cultist', x: -9.5, z: -9.5, roam: 1.8 },
+    { enemy: 'brute', x: 9.5, z: -8.0, roam: 2.2 },
+    { enemy: 'champion', x: 0, z: -12, roam: 0.8 },
+  ],
+  height: sandboxHeight,
+};
+
+export const ZONES: Partial<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX };
+
+export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): CollisionWorld {
+  return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height);
+}

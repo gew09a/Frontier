@@ -1,0 +1,111 @@
+/** Static geometry both sides collide against, plus the terrain height function. */
+
+export type Collider =
+  | { k: 'circle'; x: number; z: number; r: number; /** Height; low props do not block line of sight. */ h: number; tag?: string }
+  | { k: 'box'; x: number; z: number; hx: number; hz: number; yaw: number; h: number; tag?: string };
+
+export interface Bounds { minX: number; maxX: number; minZ: number; maxZ: number }
+
+export interface CollisionWorld {
+  bounds: Bounds;
+  /** Colliders that could touch a circle at (x, z) with radius r. */
+  query(x: number, z: number, r: number): readonly Collider[];
+  height(x: number, z: number): number;
+}
+
+const CELL = 8;
+
+/** Uniform-grid collider index. Built once per zone (or again when a node changes tier). */
+export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number): CollisionWorld {
+  const cells = new Map<number, Collider[]>();
+  const key = (cx: number, cz: number) => (cx + 4096) * 8192 + (cz + 4096);
+  for (const c of colliders) {
+    const ext = c.k === 'circle' ? c.r : Math.hypot(c.hx, c.hz);
+    // Pad by the largest query radius we use so a single-cell lookup is enough.
+    const pad = ext + 2.5;
+    for (let cx = Math.floor((c.x - pad) / CELL); cx <= Math.floor((c.x + pad) / CELL); cx++) {
+      for (let cz = Math.floor((c.z - pad) / CELL); cz <= Math.floor((c.z + pad) / CELL); cz++) {
+        const k = key(cx, cz);
+        const list = cells.get(k);
+        if (list) list.push(c); else cells.set(k, [c]);
+      }
+    }
+  }
+  const none: Collider[] = [];
+  return {
+    bounds,
+    height,
+    query: (x, z) => cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? none,
+  };
+}
+
+const out = { x: 0, z: 0 };
+
+/** Push a circle out of everything it overlaps. Returns a shared object; copy the values out. */
+export function resolveCollisions(world: CollisionWorld, x: number, z: number, r: number): { x: number; z: number } {
+  const b = world.bounds;
+  for (let pass = 0; pass < 2; pass++) {
+    for (const c of world.query(x, z, r)) {
+      if (c.k === 'circle') {
+        const dx = x - c.x, dz = z - c.z;
+        const min = r + c.r;
+        const d2 = dx * dx + dz * dz;
+        if (d2 >= min * min) continue;
+        const d = Math.sqrt(d2);
+        if (d < 1e-6) { x = c.x + min; continue; }
+        x = c.x + (dx / d) * min;
+        z = c.z + (dz / d) * min;
+      } else {
+        const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
+        const dx = x - c.x, dz = z - c.z;
+        const lx = dx * co - dz * s;
+        const lz = dx * s + dz * co;
+        const qx = Math.max(-c.hx, Math.min(c.hx, lx));
+        const qz = Math.max(-c.hz, Math.min(c.hz, lz));
+        let nx = lx - qx, nz = lz - qz;
+        const d2 = nx * nx + nz * nz;
+        if (d2 >= r * r) continue;
+        let px: number, pz: number;
+        if (d2 > 1e-9) {
+          const d = Math.sqrt(d2);
+          nx /= d; nz /= d;
+          px = qx + nx * r; pz = qz + nz * r;
+        } else {
+          // Centre is inside the box: leave by the nearest face.
+          const ox = c.hx - Math.abs(lx), oz = c.hz - Math.abs(lz);
+          if (ox < oz) { px = Math.sign(lx || 1) * (c.hx + r); pz = lz; }
+          else { px = lx; pz = Math.sign(lz || 1) * (c.hz + r); }
+        }
+        x = c.x + px * co + pz * s;
+        z = c.z - px * s + pz * co;
+      }
+    }
+  }
+  out.x = Math.max(b.minX + r, Math.min(b.maxX - r, x));
+  out.z = Math.max(b.minZ + r, Math.min(b.maxZ - r, z));
+  return out;
+}
+
+/** True when a tall collider sits between two points. Low props never block. */
+export function lineOfSightBlocked(world: CollisionWorld, ax: number, az: number, bx: number, bz: number): boolean {
+  const dx = bx - ax, dz = bz - az;
+  const len = Math.hypot(dx, dz);
+  if (len < 0.01) return false;
+  const steps = Math.ceil(len / 0.4);
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const x = ax + dx * t, z = az + dz * t;
+    for (const c of world.query(x, z, 0)) {
+      if (c.h < 1.6) continue;
+      if (c.k === 'circle') {
+        if ((x - c.x) ** 2 + (z - c.z) ** 2 < c.r * c.r) return true;
+      } else {
+        const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
+        const lx = (x - c.x) * co - (z - c.z) * s;
+        const lz = (x - c.x) * s + (z - c.z) * co;
+        if (Math.abs(lx) < c.hx && Math.abs(lz) < c.hz) return true;
+      }
+    }
+  }
+  return false;
+}

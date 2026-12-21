@@ -1,0 +1,107 @@
+import { MAX_LEVEL } from './constants.ts';
+import { CLASSES } from './data/classes.ts';
+import type { EnemyDef } from './data/enemies.ts';
+import type { ItemInstance } from './data/items.ts';
+import type { AuraDef, ClassId, School } from './data/types.ts';
+import type { Rng } from './rng.ts';
+
+export interface CombatStats { maxHp: number; power: number; armor: number; crit: number }
+
+export function playerStats(classId: ClassId, level: number, gear: readonly (ItemInstance | null | undefined)[] = []): CombatStats {
+  const c = CLASSES[classId];
+  const l = level - 1;
+  const s: CombatStats = {
+    maxHp: c.hp.base + c.hp.perLevel * l,
+    power: c.power.base + c.power.perLevel * l,
+    armor: c.armor.base + c.armor.perLevel * l,
+    crit: c.critChance,
+  };
+  for (const g of gear) {
+    if (!g) continue;
+    s.maxHp += g.stats.hp ?? 0;
+    s.power += g.stats.power ?? 0;
+    s.armor += g.stats.armor ?? 0;
+    s.crit += g.stats.crit ?? 0;
+  }
+  s.crit = Math.min(0.5, s.crit);
+  return s;
+}
+
+export function enemyStats(def: EnemyDef, level: number): CombatStats {
+  const l = Math.max(0, level - def.level);
+  return { maxHp: Math.round(def.hp + def.hpPerLevel * l), power: def.power + def.powerPerLevel * l, armor: def.armor + 6 * l, crit: 0.04 };
+}
+
+/** Physical mitigation with diminishing returns, scaled to the attacker so armor ages with level. */
+export function armorMitigation(armor: number, attackerLevel: number): number {
+  if (armor <= 0) return 0;
+  return Math.min(0.7, armor / (armor + 95 + 42 * attackerLevel));
+}
+
+export const CRIT_MULT = 1.75;
+
+export interface DamageInput {
+  base: number; coeff: number; school: School;
+  attacker: { power: number; crit: number; level: number; doneMult: number };
+  defender: { armor: number; level: number; takenMult: number };
+}
+
+/** Level gap nudge: ±4% per level, capped, so over-levelled content hurts without one-shotting. */
+export function levelGapMult(attackerLevel: number, defenderLevel: number): number {
+  return Math.max(0.6, Math.min(1.4, 1 + 0.04 * (attackerLevel - defenderLevel)));
+}
+
+export function rollDamage(i: DamageInput, rng: Rng, canCrit = true): { amount: number; crit: boolean } {
+  const crit = canCrit && rng() < i.attacker.crit;
+  let v = (i.base + i.coeff * i.attacker.power) * (0.94 + rng() * 0.12);
+  if (crit) v *= CRIT_MULT;
+  if (i.school === 'physical') v *= 1 - armorMitigation(i.defender.armor, i.attacker.level);
+  v *= i.attacker.doneMult * i.defender.takenMult * levelGapMult(i.attacker.level, i.defender.level);
+  return { amount: i.defender.takenMult <= 0 ? 0 : Math.max(1, Math.round(v)), crit };
+}
+
+export function rollHeal(base: number, coeff: number, power: number, critChance: number, rng: Rng, canCrit = true): { amount: number; crit: boolean } {
+  const crit = canCrit && rng() < critChance;
+  return { amount: Math.max(1, Math.round((base + coeff * power) * (0.95 + rng() * 0.1) * (crit ? 1.5 : 1))), crit };
+}
+
+export interface AuraMods { speed: number; taken: number; done: number; threat: number; stunned: boolean }
+
+/** Slows do not stack: strongest wins. Everything else multiplies. */
+export function auraMods(auras: Iterable<{ def: AuraDef; stacks: number }>): AuraMods {
+  const m: AuraMods = { speed: 1, taken: 1, done: 1, threat: 1, stunned: false };
+  let slow = 1, haste = 1;
+  for (const { def } of auras) {
+    if (def.speedMult !== undefined) { if (def.speedMult < 1) slow = Math.min(slow, def.speedMult); else haste = Math.max(haste, def.speedMult); }
+    if (def.damageTakenMult !== undefined) m.taken *= def.damageTakenMult;
+    if (def.damageDoneMult !== undefined) m.done *= def.damageDoneMult;
+    if (def.threatMult !== undefined) m.threat *= def.threatMult;
+    if (def.stun) m.stunned = true;
+  }
+  m.speed = m.stunned ? 0 : slow * haste;
+  return m;
+}
+
+// ── Progression ─────────────────────────────────────────────────────────────────
+
+/** XP needed to go from `level` to `level + 1`. ~7 kills at level 1, ~40 same-level kills near the cap. */
+export function xpToNext(level: number): number {
+  if (level >= MAX_LEVEL) return 0;
+  return Math.round(200 + 95 * (level - 1) + 26 * (level - 1) ** 1.9);
+}
+
+export function xpForKill(baseXp: number, enemyLevel: number, playerLevel: number, groupSize: number): number {
+  const gap = enemyLevel - playerLevel;
+  if (gap <= -7) return 0;
+  const scale = 1 + 0.12 * (enemyLevel - 1);
+  const gapMult = gap >= 0 ? Math.min(1.3, 1 + gap * 0.06) : Math.max(0, 1 + gap * 0.14);
+  // Sharing costs a little, never punishes: 1, .75, .62, .55, .5 each.
+  const share = groupSize <= 1 ? 1 : 0.4 + 0.7 / groupSize;
+  return Math.round(baseXp * scale * gapMult * share);
+}
+
+export function applyXp(level: number, xp: number, gain: number): { level: number; xp: number; levelsGained: number } {
+  let l = level, x = xp + Math.max(0, gain), gained = 0;
+  while (l < MAX_LEVEL && x >= xpToNext(l)) { x -= xpToNext(l); l++; gained++; }
+  return { level: l, xp: l >= MAX_LEVEL ? 0 : x, levelsGained: gained };
+}

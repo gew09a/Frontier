@@ -1,0 +1,185 @@
+/**
+ * Seams between client modules. Each module implements or consumes these and nothing else of
+ * its neighbours, so rendering, UI, audio and netcode can evolve independently.
+ */
+import type * as THREE from 'three';
+import type {
+  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, SelfState, WireAura, WireCast, ZoneDef, ZoneId,
+} from '@frontier/shared';
+
+// ── State the presentation layer reads (never writes) ───────────────────────────
+
+export interface ClientEntity {
+  readonly id: number;
+  readonly kind: EntityKind;
+  /** Class id, enemy id, object def id. */
+  readonly def: string;
+  name: string;
+  level: number;
+  /** Rendered transform: interpolated for remotes, predicted + smoothed for self. y is world height. */
+  x: number; y: number; z: number; yaw: number;
+  /** Rendered horizontal speed (m/s) and velocity direction, for locomotion. */
+  speed: number; vx: number; vz: number;
+  grounded: boolean;
+  hp: number; maxHp: number;
+  state: EntityState;
+  target: number | null;
+  cast: WireCast | null;
+  auras: WireAura[];
+  lootable: boolean;
+  meta: Record<string, string | number | boolean | null>;
+  isSelf: boolean;
+  hostile: boolean;
+  /** Last raw server record, for debugging. */
+  net: EntityFull;
+  /** Character visual, once built. */
+  view: CharacterView | null;
+}
+
+/** Locally predicted cast/GCD so the UI reacts on key-down. Times are in server-clock ms. */
+export interface PredictedCast { abil: string; start: number; end: number; confirmed: boolean }
+
+export interface ClientState {
+  readonly connected: boolean;
+  readonly zone: ZoneId | null;
+  readonly zoneDef: ZoneDef | null;
+  readonly entities: ReadonlyMap<number, ClientEntity>;
+  readonly me: ClientEntity | null;
+  readonly classId: ClassId | null;
+  readonly self: SelfState | null;
+  readonly inv: InventoryState | null;
+  readonly targetId: number | null;
+  readonly target: ClientEntity | null;
+  readonly hoverId: number | null;
+  /** Prediction-aware view of the bar: use these, not `self`, for sweeps. */
+  readonly gcdEnd: number;
+  readonly gcdStart: number;
+  cooldownEnd(abil: string): number;
+  readonly cast: PredictedCast | null;
+  readonly queued: string | null;
+  /** Estimated server time right now (ms). */
+  serverNow(): number;
+  readonly ping: number;
+  readonly dev: boolean;
+  readonly ephemeral: boolean;
+}
+
+// ── Things the UI/input layer can ask for ───────────────────────────────────────
+
+export interface Intents {
+  castSlot(slot: number): void;
+  castAbility(abil: string, targetOverride?: number | null): void;
+  stopCast(): void;
+  setTarget(id: number | null): void;
+  targetNearest(): void;
+  toggleAuto(): void;
+  interact(id: number): void;
+  loot(id: number): void;
+  equip(uid: string): void;
+  unequip(slot: GearSlot): void;
+  destroyItem(uid: string): void;
+  quest(action: 'accept' | 'abandon' | 'turnin', questId: string): void;
+  respawn(): void;
+  chat(text: string): void;
+  dev(cmd: import('@frontier/shared').DevCommand): void;
+}
+
+// ── Events ──────────────────────────────────────────────────────────────────────
+
+/** Server events plus things only this client knows. UI, VFX and audio subscribe to these. */
+export type ClientEvent =
+  | GameEvent
+  /** Key-down on an ability that passed local checks: play feedback NOW, before the server answers. */
+  | { e: 'local:cast'; abil: string; target: number | null; instant: boolean }
+  | { e: 'local:castFail'; abil: string; reason: CastFailReason }
+  /** Server refused something we predicted: undo it quietly. */
+  | { e: 'local:rollback'; abil: string }
+  | { e: 'local:castEnd'; abil: string; completed: boolean }
+  | { e: 'local:target'; id: number | null }
+  | { e: 'local:footstep'; id: number; x: number; y: number; z: number }
+  | { e: 'local:jump' }
+  | { e: 'local:land'; speed: number }
+  | { e: 'local:zone'; zone: ZoneId }
+  | { e: 'local:inventory' }
+  | { e: 'local:notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
+  | { e: 'local:chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' };
+
+export type ClientEventOf<E extends ClientEvent['e']> = Extract<ClientEvent, { e: E }>;
+
+export interface EventBus {
+  on<E extends ClientEvent['e']>(type: E, fn: (ev: ClientEventOf<E>) => void): () => void;
+  emit(ev: ClientEvent): void;
+}
+
+// ── Characters ──────────────────────────────────────────────────────────────────
+
+export type CharacterAction =
+  | 'attack' | 'attack2' | 'swing' | 'bash' | 'slam' | 'shout' | 'throw' | 'shoot' | 'nova' | 'dash' | 'bless' | 'hit' | 'jump' | 'loot';
+
+export type AnchorName = 'head' | 'chest' | 'handR' | 'handL' | 'muzzle' | 'feet';
+
+export interface CharacterView {
+  readonly object: THREE.Object3D;
+  /** World-space height of the top of the head incl. scale; nameplates sit above it. */
+  readonly height: number;
+  readonly radius: number;
+  /** One-shot upper-body action. Must read clearly within ~120 ms of the call. */
+  play(action: CharacterAction, durationMs?: number): void;
+  /** Looping cast pose with school-coloured hand glow, or null to stop. progress 0..1. */
+  setCasting(cast: { school: import('@frontier/shared').School; kind: string } | null, progress?: number): void;
+  setCombat(inCombat: boolean): void;
+  setDead(dead: boolean, instant?: boolean): void;
+  /** Brief white-hot flash; strength 0..1. */
+  flash(strength?: number): void;
+  setStealthTint(color: number | null): void;
+  setHighlight(on: boolean): void;
+  /** Called every frame by the renderer. speed m/s; moveAngle = movement direction relative to facing (radians). */
+  update(dt: number, motion: { speed: number; moveAngle: number; grounded: boolean; vy: number }): void;
+  getAnchor(name: AnchorName, out: THREE.Vector3): THREE.Vector3;
+  dispose(): void;
+}
+
+export interface CharacterDesc { kind: EntityKind; def: string; seed: number; scale: number; level: number }
+/** render/characters/index.ts exports `createCharacter: CreateCharacter`. */
+export type CreateCharacter = (desc: CharacterDesc) => CharacterView;
+
+// ── Environment ─────────────────────────────────────────────────────────────────
+
+export interface EnvironmentView {
+  readonly object: THREE.Object3D;
+  readonly sun: THREE.DirectionalLight;
+  /** Fog/background/ambient mood; may be sampled by the renderer each frame. */
+  readonly mood: { sky: THREE.Color; fog: THREE.Color; fogNear: number; fogFar: number; exposure: number };
+  update(dt: number, timeSec: number, focus: THREE.Vector3): void;
+  dispose(): void;
+}
+/** render/env/index.ts exports `createEnvironment: CreateEnvironment`. */
+export type CreateEnvironment = (zone: ZoneDef) => EnvironmentView;
+
+// ── Plug-ins mounted by Game (M2+) ──────────────────────────────────────────────
+
+export interface GameContext {
+  state: ClientState;
+  intents: Intents;
+  bus: EventBus;
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  uiRoot: HTMLElement;
+  /** Add camera trauma 0..1 (screen shake). */
+  shake(amount: number): void;
+  /** Freeze only the two characters' animation for `ms`. Never pauses sim or input. */
+  hitStop(ids: readonly number[], ms: number): void;
+  groundHeight(x: number, z: number): number;
+  /** World → CSS pixels. Returns false when behind the camera. */
+  project(x: number, y: number, z: number, out: { x: number; y: number; depth: number }): boolean;
+  settings: ClientSettings;
+}
+
+export interface ClientSettings { master: number; sfx: number; shake: boolean; reduceFlashing: boolean; shadows: boolean; mouseSensitivity: number }
+
+export interface GameModule {
+  update(dt: number, nowMs: number): void;
+  dispose(): void;
+}
+/** Each of ui/index.ts, render/vfx/index.ts, audio/index.ts exports a `create…: CreateModule`. */
+export type CreateModule = (ctx: GameContext) => GameModule;
