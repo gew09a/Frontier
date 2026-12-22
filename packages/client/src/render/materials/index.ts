@@ -3,6 +3,7 @@ import * as THREE from 'three';
 export { PAL, SCHOOL_GLOW, tone, mixTone } from './palette.ts';
 export { createWorldMaterial, SPIN_ORBIT, structureDepthMaterial, toonBatchMaterial, toonCharacterMaterial, toonStructureMaterial, toonWorldMaterial, viewFocus, worldUniforms, type WorldVariant } from './toon.ts';
 export { outlineMaterial } from './outline.ts';
+export { loadSurfaces, SURFACES, surfaceUniforms, type Surface } from './surfaces.ts';
 
 /**
  * Renderer settings the palette was graded under. Call once after creating the renderer.

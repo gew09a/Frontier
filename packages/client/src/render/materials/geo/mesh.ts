@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { tone } from '../palette.ts';
+import type { Surface } from '../surfaces.ts';
 import { rotate, type Poly, type V3, type Xform } from './poly.ts';
+import { createWorldMeshBuilder } from './worldMesh.ts';
 
 /**
  * Bakes painted Polys into one BufferGeometry. All shading "texture" lives here: per-facet hue
@@ -23,6 +25,12 @@ export interface Paint {
   line?: number;
   /** Force every normal up; foliage then shades like the ground it stands on. */
   flatUp?: boolean;
+  /** World only: what it is made of. Picked from the colour if left out. */
+  surf?: Surface;
+  /** World only: normals point away from here (true: from the middle of the shape), so a clump of leaves shades as one. */
+  round?: V3 | true;
+  /** World only: degrees up to which neighbouring facets are shaded as one surface. 0: every facet by itself. */
+  crease?: number;
 }
 export interface Facet { g: number; x: number; y: number; z: number; nx: number; ny: number; nz: number }
 
@@ -41,8 +49,12 @@ export interface MeshBuilder {
 
 const hash = (n: number): number => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
-/** `skinned: false` skips the welded normals and weights that only characters use: several times faster. */
+/** Characters: hard facets under an ink line. `skinned: false` is for everything else: smooth, with surface textures. */
 export function createMeshBuilder(skinned = true): MeshBuilder {
+  return skinned ? createCharacterMeshBuilder() : createWorldMeshBuilder();
+}
+
+function createCharacterMeshBuilder(): MeshBuilder {
   const pos: number[] = [], nor: number[] = [], smo: number[] = [], col: number[] = [], fx: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [], dice: number[] = [];
   let parts = 0;
   const c = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 };
@@ -71,7 +83,7 @@ export function createMeshBuilder(skinned = true): MeshBuilder {
         if (!q) { q = { n: [0, 0, 0], c: [0, 0, 0], k: 0, tris: [] }; groups.set(id, q); }
         q.n[0] += nx; q.n[1] += ny; q.n[2] += nz; q.tris.push(t);
         for (const i of [a, b, d]) { q.c[0] += p[i]!; q.c[1] += p[i + 1]!; q.c[2] += p[i + 2]!; q.k++; }
-        if (skinned) for (let e = 0; e < 3; e++) {
+        for (let e = 0; e < 3; e++) {
           const k = key(f[t + e]!);
           let w = weld.get(k);
           if (!w) { w = [0, 0, 0]; weld.set(k, w); }
@@ -110,12 +122,12 @@ export function createMeshBuilder(skinned = true): MeshBuilder {
               pos.push(q[0]! + o[0], q[1]! + o[1], q[2]! + o[2]);
             } else pos.push(x + at[0], y + at[1], z + at[2]);
             if (paint.flatUp) nor.push(0, 1, 0); else nor.push(fn[0]!, fn[1]!, fn[2]!);
-            if (skinned) { const w = weld.get(key(vi))!, wl = Math.hypot(...w) || 1; smo.push(w[0] / wl, w[1] / wl, w[2] / wl); }
+            const w = weld.get(key(vi))!, wl = Math.hypot(...w) || 1;
+            smo.push(w[0] / wl, w[1] / wl, w[2] / wl);
             let m = 1;
             if (paint.fade) { const [y0, y1, k] = paint.fade; m = k + (1 - k) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); }
             col.push(c.r * m, c.g * m, c.b * m);
             fx.push(glow, paint.sway ? paint.sway(x, y, z) : paint.cast ?? 0, paint.line ?? 1);
-            if (!skinned) continue;
             dice.push(hash(seed + id * 5.31));
             const ws = typeof weights === 'function' ? weights(x, y, z) : weights;
             for (let k = 0; k < 4; k++) { si.push(ws[k]?.[0] ?? 0); sw.push(ws[k]?.[1] ?? 0); }

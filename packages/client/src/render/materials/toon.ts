@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { patchSeeThrough } from '../seeThrough.ts';
+import { CARD_LAYER, SURFACE_GLSL, surfaceUniforms } from './surfaces.ts';
 
 /**
  * The cel shader. Three patches on MeshToonMaterial so lights, shadows, fog, skinning and
@@ -20,6 +21,8 @@ export const worldUniforms = {
   uFogLift: { value: 0 },
   /** Haze colour toward the enemy (north) and how much of it applies; matches the sky's own northern horizon. */
   uFogNorth: { value: new THREE.Vector4(0, 0, 0, 0) },
+  /** The colours of the land, drained: a tint (rgb) and how much of its own colour everything keeps (w). Characters are not touched. */
+  uPall: { value: new THREE.Vector4(0.86, 0.88, 0.92, 0.66) },
 };
 
 /** Where the player is, so characters can drop outline and shadow far away. The environment keeps it current. */
@@ -34,6 +37,17 @@ vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
   float hi = smoothstep( 0.48, 0.56, t );
   float ramp = mid * 0.60 + hi * 0.34 + 0.10 * clamp( t, -0.4, 1.0 );
   return vec3( max( ramp, 0.0 ) );
+}
+`;
+
+/**
+ * The world is not drawn in steps: light rolls round it softly, a little past the edge, the way it
+ * does under a heavy sky. The characters keep their hard steps and ink, and so stand out from it.
+ */
+const SOFT_LIGHT = /* glsl */`
+vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
+  float t = dot( normal, lightDirection );
+  return vec3( mix( max( t, 0.0 ), smoothstep( -0.18, 0.95, t ), 0.55 ) );
 }
 `;
 
@@ -137,6 +151,12 @@ const SKIN_FRAG_OUT = /* glsl */`
 
 const WORLD_PARS = /* glsl */`
 attribute vec3 aFx;
+#ifdef SURFACED
+attribute vec3 aTex;
+attribute vec4 aTexN;
+varying vec3 vTex;
+varying vec4 vTexN;
+#endif
 varying float vGlow;
 varying float vFogLift;
 varying float vFogNorth;
@@ -226,8 +246,11 @@ const FOG_FRAG = THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(
  */
 const STEPPED_LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace(/\? (getShadow\([^;]*\)) : 1\.0;/g, '? mix( 1.0, smoothstep( 0.30, 0.62, $1 ), smoothstep( 0.10, 0.40, dot( geometryNormal, directLight.direction ) ) ) : 1.0;');
 
-function patchRamp(fragment: string): string {
-  return fragment.replace('#include <gradientmap_pars_fragment>', RAMP).replace('#include <lights_fragment_begin>', STEPPED_LIGHTS);
+/** Grazing light is where shadow maps go wrong; the falloff is dark there anyway. */
+const SOFT_LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace(/\? (getShadow\([^;]*\)) : 1\.0;/g, '? mix( 1.0, $1, smoothstep( 0.02, 0.30, dot( geometryNormal, directLight.direction ) ) ) : 1.0;');
+
+function patchRamp(fragment: string, soft: boolean): string {
+  return fragment.replace('#include <gradientmap_pars_fragment>', soft ? SOFT_LIGHT : RAMP).replace('#include <lights_fragment_begin>', soft ? SOFT_LIGHTS : STEPPED_LIGHTS);
 }
 
 function createCharacterMaterial(): THREE.MeshToonMaterial {
@@ -237,7 +260,7 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${SKIN_PARS}\nvoid main() {`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>\n${SKIN_BODY}`);
-    s.fragmentShader = patchRamp(s.fragmentShader)
+    s.fragmentShader = patchRamp(s.fragmentShader, false)
       .replace('void main() {', `${SKIN_FRAG_PARS}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${SKIN_FRAG_COLOR}`)
       .replace('#include <opaque_fragment>', `${SKIN_FRAG_OUT}\n#include <opaque_fragment>`);
@@ -258,12 +281,49 @@ const GLOW = /* glsl */`
 #endif
 `;
 
+/** Paint, then what it is painted on, then the pall over the land. */
+const WEAR = /* glsl */`
+#ifdef SURFACED
+if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
+  if ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} ) {
+    vec2 k = cardAt( vTex );
+    if ( k.y < 0.0 ) discard;
+    diffuseColor.rgb *= k.x;
+  } else {
+  int l = int( vTexN.w - 0.5 );
+  sPos = vTex;
+  Surf f = surfRound( l, vTex, vTexN.xyz, 1.0 );
+  diffuseColor.rgb *= f.tint * f.open;
+  sSlope = f.slope; sGloss = SURF_GLOSS[ l ] * ( 0.35 + 0.65 * f.h );
+  }
+}
+#endif
+#ifndef NO_PALL
+diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w, 1.0, min( vGlow, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( vGlow, 1.0 ) );
+#endif
+`;
+
+/** Wet stone, slate and iron catch the sky. Never a hard spot: there is no clear sun to make one. */
+const SHINE = /* glsl */`
+#if NUM_DIR_LIGHTS > 0
+if ( sGloss * uWet > 0.01 ) {
+  vec3 eye = normalize( vViewPosition ), h = normalize( eye + directionalLights[ 0 ].direction );
+  float up = max( dot( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ), 0.0 ), rim = pow( 1.0 - max( dot( normal, eye ), 0.0 ), 4.0 );
+  outgoingLight += sGloss * uWet * ( directionalLights[ 0 ].color * pow( max( dot( normal, h ), 0.0 ), 36.0 ) * 0.10 + hemisphereLights[ 0 ].skyColor * rim * ( 0.25 + 0.75 * up ) * 0.13 );
+}
+#endif
+`;
+
 export interface WorldVariant {
   key: string;
   /** Opens up between the camera and the player. For anything tall enough to hide someone; never the ground. */
   seeThrough?: boolean;
   /** Fog lift every fragment gets whatever its height, so buildings outlast the ground they stand on. */
   fogBase?: number;
+  /** False: no surface textures; smoke, light and water. A mesh without the attributes is drawn plain anyway. */
+  surfaced?: boolean;
+  /** False: the pall over the land does not touch it. */
+  pall?: boolean;
   /** Extra shader edits, applied last. */
   patch?: (s: THREE.WebGLProgramParametersWithUniforms) => void;
 }
@@ -277,15 +337,20 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uWind = worldUniforms.uWind;
     s.uniforms.uFogLift = worldUniforms.uFogLift;
     s.uniforms.uFogNorth = worldUniforms.uFogNorth;
+    s.uniforms.uPall = worldUniforms.uPall;
+    Object.assign(s.uniforms, surfaceUniforms);
+    const defines = `${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}`;
     s.vertexShader = s.vertexShader
-      .replace('void main() {', `${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
+      .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nspin( objectNormal, 0.0 );')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n${SWAY_BODY}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN;\n#endif\n${SWAY_BODY}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
-    s.fragmentShader = patchRamp(s.fragmentShader)
-      .replace('void main() {', 'varying float vGlow;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nvoid main() {')
-      .replace('#include <opaque_fragment>', `${GLOW}\n#include <opaque_fragment>`)
+    s.fragmentShader = patchRamp(s.fragmentShader, true)
+      .replace('void main() {', `${defines}varying float vGlow;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
+      .replace('#include <opaque_fragment>', `${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
       .replace('#include <fog_fragment>', FOG_FRAG);
     if (v.seeThrough) patchSeeThrough(s);
     v.patch?.(s);
@@ -328,9 +393,11 @@ export function structureDepthMaterial(): THREE.MeshDepthMaterial {
   m.onBeforeCompile = (s) => {
     s.uniforms.uTime = worldUniforms.uTime;
     s.uniforms.uWind = worldUniforms.uWind;
+    s.uniforms.uCards = surfaceUniforms.uCards;
     s.vertexShader = s.vertexShader
-      .replace('void main() {', `attribute vec3 aFx;\nuniform float uTime;\nuniform vec3 uWind;\n${SPIN_FN}\nvoid main() {`)
+      .replace('void main() {', `attribute vec3 aFx;\nattribute vec3 aTex;\nattribute vec4 aTexN;\nvarying vec4 vCard;\nuniform float uTime;\nuniform vec3 uWind;\n${SPIN_FN}\nvoid main() {\nvCard = vec4( aTex, aTexN.w );`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${SWAY_BODY}`);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vCard;\nuniform sampler2DArray uCards;\nvoid main() {\nif ( vCard.w > ${(CARD_LAYER - 0.5).toFixed(1)} && texture( uCards, vCard.xyz ).g < 0.42 ) discard;`);
   };
   m.customProgramCacheKey = () => 'frontier-structure-depth';
   return (structureDepth = m);

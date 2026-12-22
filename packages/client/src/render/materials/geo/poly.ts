@@ -4,7 +4,7 @@
  * Polys; shapes are built once and cached, so clarity beats speed here.
  */
 export type V3 = readonly [number, number, number];
-export interface Poly { p: number[]; f: number[]; g: number[] }
+export interface Poly { p: number[]; f: number[]; g: number[]; /** Degrees between facets that still count as one round surface; only the world's mesh builder asks. */ crease?: number; /** Foliage cards: u, v and card number per vertex. */ uv?: number[] }
 
 export interface Xform { p?: V3; /** Euler XYZ radians. */ r?: V3; s?: number | V3 }
 
@@ -30,7 +30,7 @@ export function xf(a: Poly, t: Xform): Poly {
   }
   const f = a.f.slice();
   if (s[0] * s[1] * s[2] < 0) for (let i = 0; i < f.length; i += 3) { const k = f[i + 1]!; f[i + 1] = f[i + 2]!; f[i + 2] = k; }
-  return { p, f, g: a.g.slice() };
+  return { p, f, g: a.g.slice(), crease: a.crease, uv: a.uv };
 }
 
 export const mirrorX = (a: Poly): Poly => xf(a, { s: [-1, 1, 1] });
@@ -38,11 +38,13 @@ export const mirrorX = (a: Poly): Poly => xf(a, { s: [-1, 1, 1] });
 export function warp(a: Poly, fn: (x: number, y: number, z: number) => V3): Poly {
   const p: number[] = [];
   for (let i = 0; i < a.p.length; i += 3) p.push(...fn(a.p[i]!, a.p[i + 1]!, a.p[i + 2]!));
-  return { p, f: a.f.slice(), g: a.g.slice() };
+  return { p, f: a.f.slice(), g: a.g.slice(), crease: a.crease, uv: a.uv };
 }
 
+/** Cards join cards; what is not a card may not be among them. */
 export function join(...list: Poly[]): Poly {
   const out: Poly = { p: [], f: [], g: [] };
+  if (list[0]?.uv) out.uv = list.flatMap((a) => a.uv ?? []);
   let base = 0, gBase = 0;
   for (const a of list) {
     for (const v of a.p) out.p.push(v);
@@ -51,6 +53,7 @@ export function join(...list: Poly[]): Poly {
     for (const g of a.g) { out.g.push(g + gBase); if (g > gm) gm = g; }
     base += a.p.length / 3;
     gBase += gm + 1;
+    if (a.crease !== undefined) out.crease = Math.max(out.crease ?? 0, a.crease);
   }
   return out;
 }
@@ -94,12 +97,15 @@ function sectionPoint(k: Ring, a: number, inset = 0): V3 {
   return [(k.x ?? 0) + dx, k.y + dz * (k.tz ?? 0) + dx * (k.tx ?? 0), (k.z ?? 0) + dz];
 }
 
+const ROUND = 78;
+
 /** The workhorse: skin a stack of rings (bottom to top). Every limb, helm, robe and rock starts here. */
 export function loft(rings: readonly Ring[], o: LoftOpts = {}): Poly {
   const n = o.n ?? 8;
   if (o.arc) return openLoft(rings, n, o.arc, o.thick ?? 0.02);
   const phase = o.phase ?? Math.PI / n;
-  const out: Poly = { p: [], f: [], g: [] };
+  // Meant to be round, whatever the number of sides: only what is as good as a corner stays one.
+  const out: Poly = { p: [], f: [], g: [], ...(n >= 5 && rings.every((k) => (k.sq ?? 0) < 0.6) ? { crease: ROUND } : {}) };
   let g = 0;
   for (const k of rings) for (let i = 0; i < n; i++) out.p.push(...sectionPoint(k, phase + (i / n) * Math.PI * 2));
   for (let j = 0; j + 1 < rings.length; j++) {
@@ -178,7 +184,7 @@ const norm = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l,
 
 /** Sweep an n-gon along a polyline: horns, claws, branches, bow limbs, straps. A radius of 0 makes a tip. */
 export function tube(path: readonly V3[], radii: readonly number[], n = 5, flat = 1): Poly {
-  const out: Poly = { p: [], f: [], g: [] };
+  const out: Poly = { p: [], f: [], g: [], ...(n >= 5 ? { crease: ROUND } : {}) };
   let g = 0;
   let side: V3 = [0, 0, 0];
   path.forEach((c, i) => {

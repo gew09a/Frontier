@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { ClientSettings, EnvironmentView } from '../contracts.ts';
 import { createAdaptive } from './adaptive.ts';
-import { applyRendererGrade } from './materials/index.ts';
+import { createFinish, type Finish } from './finish.ts';
+import { applyRendererGrade, loadSurfaces, surfaceUniforms } from './materials/index.ts';
 
 const MAX_DPR = 2;
 /** Parts of a scenery that are not in the same place in the next picture, or are only painted on the sky. */
@@ -18,9 +19,12 @@ export interface GraphicsBackend {
   render(scene: THREE.Scene, camera: THREE.Camera): void;
   /** Build the shaders of everything in `scene`, seen or not, without drawing it. */
   compile(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
+  upload(textures: readonly THREE.Texture[]): void;
   setSize(width: number, height: number, pixelRatio: number): void;
   setShadows(on: boolean): void;
   setExposure(v: number): void;
+  /** Gathered shade, bleeding light, grading. */
+  setFinish(on: boolean): void;
   /** What stands in front of nothing, as seen by this camera: one byte per pixel, bottom row first, 0 where the sky shows. */
   shapes(scene: THREE.Scene, camera: THREE.Camera, width: number, height: number): Uint8Array;
   readonly stats: RenderStats;
@@ -30,12 +34,19 @@ export interface GraphicsBackend {
 function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): GraphicsBackend {
   const gl = new THREE.WebGLRenderer({ canvas, antialias, powerPreference: 'high-performance', stencil: false });
   applyRendererGrade(gl);
-  gl.info.autoReset = true;
   const stats: RenderStats = { drawCalls: 0, triangles: 0 };
+  // Made when first wanted. Null after a failure: the game goes on without.
+  let finish: Finish | null | undefined, finished = false;
+  const px = new THREE.Vector2();
+  gl.info.autoReset = false;
   return {
     canvas,
     render(scene, camera) {
-      gl.render(scene, camera);
+      gl.info.reset();
+      if (finished && finish === undefined) {
+        try { finish = createFinish(gl); gl.getDrawingBufferSize(px); finish.setSize(px.x, px.y); } catch (err) { finish = null; console.warn('drawing without the finish', err); }
+      }
+      if (finished && finish) finish.render(scene, camera); else gl.render(scene, camera);
       stats.drawCalls = gl.info.render.calls;
       stats.triangles = gl.info.render.triangles;
     },
@@ -43,12 +54,16 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       // Without this extension there is nothing to wait for, and three.js complains about being asked to.
       if (gl.extensions.has('KHR_parallel_shader_compile')) await gl.compileAsync(scene, camera); else gl.compile(scene, camera);
     },
+    upload(textures) { for (const t of textures) gl.initTexture(t); },
     setSize(w, h, ratio) {
       gl.setPixelRatio(ratio);
       gl.setSize(w, h, false);
+      gl.getDrawingBufferSize(px);
+      finish?.setSize(px.x, px.y);
     },
     setShadows(on) { gl.shadowMap.enabled = on; },
     setExposure(v) { gl.toneMappingExposure = v; },
+    setFinish(on) { finished = on; },
     shapes(scene, camera, w, h) {
       const target = new THREE.WebGLRenderTarget(w, h), flat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: THREE.DoubleSide });
       const { background, overrideMaterial } = scene, shadows = gl.shadowMap.enabled, clear = gl.getClearColor(new THREE.Color()), clearAlpha = gl.getClearAlpha(), rgba = new Uint8Array(w * h * 4), out = new Uint8Array(w * h);
@@ -66,7 +81,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       return out;
     },
     stats,
-    dispose() { gl.dispose(); },
+    dispose() { finish?.dispose(); gl.dispose(); },
   };
 }
 
@@ -98,6 +113,8 @@ export interface Renderer {
 export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions): Renderer {
   let quality = opts.quality;
   const backend = createWebGLBackend(canvas, quality !== 'low');
+  // To the graphics card at once, not in the middle of the first step into the world.
+  void loadSurfaces().then((ok) => { if (ok && !lost) backend.upload([surfaceUniforms.uSurfTint.value, surfaceUniforms.uSurfBump.value, surfaceUniforms.uCards.value]); });
   const scene = new THREE.Scene();
   const fog = new THREE.Fog(0x1b1f2a, 30, 120);
   const background = new THREE.Color(0x1b1f2a);
@@ -134,6 +151,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     const shadows = opts.settings.shadows && quality !== 'low' && (fit.shadows || quality === 'high');
     backend.setShadows(shadows);
     e.sun.castShadow = shadows;
+    backend.setFinish(opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'));
   };
 
   const self: Renderer = {

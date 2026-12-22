@@ -11,7 +11,9 @@ export interface Adaptive {
   readonly scale: number;
   /** Even the smallest picture is too slow with shadows. Decided once: switching rebuilds every shader. */
   readonly shadows: boolean;
-  /** One frame of `ms`. Returns true when `scale` or `shadows` has changed. */
+  /** Gathered shade, bleeding light and grading (finish.ts). The first thing to go when a smaller picture alone is not enough. */
+  readonly finish: boolean;
+  /** One frame of `ms`. Returns true when anything has changed. */
   frame(ms: number): boolean;
   reset(): void;
 }
@@ -28,7 +30,7 @@ const SETTLE_FRAMES = 2;
 const FAST_WINDOWS = 5;
 
 export function createAdaptive(): Adaptive {
-  let scale = 1, shadows = true;
+  let scale = 1, shadows = true, finish = true;
   let sum = 0, frames = 0, skip = 0, hitches = 0, fast = 0;
   /** Frame time before the last step down; 0 when there is nothing to compare with. */
   let before = 0;
@@ -40,6 +42,7 @@ export function createAdaptive(): Adaptive {
   return {
     get scale() { return scale; },
     get shadows() { return shadows; },
+    get finish() { return finish; },
     frame(ms) {
       // A single hitch (loading, tab switch) says nothing about the machine. One after the other does.
       hitches = ms > HITCH_MS ? hitches + 1 : 0;
@@ -49,6 +52,8 @@ export function createAdaptive(): Adaptive {
       if (sum < WINDOW_MS || frames < WINDOW_FRAMES) return false;
       const mean = sum / frames, fps = 1000 / mean;
       sum = 0; frames = 0;
+      // It costs by the pixel, like everything else, but nobody loses a fight for want of it.
+      if (fps < SLOW_FPS && finish && (scale < 0.75 || fps < SLOW_FPS / 3)) { finish = false; before = 0; return changed(); }
       if (fps < SLOW_FPS && helps && scale > MIN_SCALE) {
         if (before > 0 && mean > before * 0.95 && scale < 0.8) { helps = false; before = 0; scale = 1; return changed(); }
         before = mean;
@@ -66,6 +71,6 @@ export function createAdaptive(): Adaptive {
       if (fast >= FAST_WINDOWS && scale < 1) { scale = Math.min(1, scale / STEP); before = 0; return changed(); }
       return false;
     },
-    reset() { scale = 1; before = 0; helps = true; changed(); },
+    reset() { scale = 1; before = 0; helps = true; finish = true; changed(); },
   };
 }

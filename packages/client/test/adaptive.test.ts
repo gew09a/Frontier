@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { createAdaptive, MIN_SCALE } from '../src/render/adaptive.ts';
 
 /** A machine: a fixed cost per picture, one that grows with the pixels, and one for shadows. */
-const play = (a: ReturnType<typeof createAdaptive>, cost: { fixed: number; pixels: number; shadows: number }, seconds: number): number => {
+const play = (a: ReturnType<typeof createAdaptive>, cost: { fixed: number; pixels: number; shadows: number; finish?: number }, seconds: number): number => {
   let t = 0, ms = 16.7;
   while (t < seconds * 1000) {
     // No screen shows more than its refresh rate.
-    ms = Math.max(16.7, cost.fixed + cost.pixels * a.scale ** 2 + (a.shadows ? cost.shadows : 0));
+    ms = Math.max(16.7, cost.fixed + cost.pixels * a.scale ** 2 + (a.shadows ? cost.shadows : 0) + (a.finish ? (cost.finish ?? 0) * a.scale ** 2 : 0));
     a.frame(ms);
     t += ms;
   }
@@ -25,6 +25,13 @@ describe('finding a resolution', () => {
     expect(play(a, { fixed: 5, pixels: 22, shadows: 2 }, 30)).toBeGreaterThan(50);
     expect(a.scale).toBeGreaterThan(MIN_SCALE);
     expect(a.shadows).toBe(true);
+  });
+
+  it('gives up the finish before the picture gets small', () => {
+    const a = createAdaptive();
+    expect(play(a, { fixed: 4, pixels: 13, shadows: 2, finish: 14 }, 30)).toBeGreaterThan(50);
+    expect(a.shadows).toBe(true);
+    expect(a.scale).toBeGreaterThan(0.6);
   });
 
   it('two pictures a second: smallest picture and no shadows within twenty seconds', () => {
