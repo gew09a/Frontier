@@ -1,0 +1,71 @@
+import type { BiomeId, RegionId, Site } from '../api.ts';
+
+/** What `scripts/worldgen/pack.py` writes: `land.json` says what lies where in `land.bin`. */
+export interface LayerMeta {
+  name: string;
+  /** Where in the file, how long there, and how long once inflated. */
+  at: number; bytes: number; raw: number;
+  /** u16 and d8 are stored as what a guess from the neighbours missed; u8 as it is. */
+  type: 'u16' | 'u8' | 'd8' | 'lines';
+  /** Points along a side, corner to corner over the whole map. */
+  n?: number;
+  counts?: number[]; kinds?: string[]; names?: string[];
+}
+export interface LakeDef { name: string; kind: 'lake' | 'swamp' | 'lava'; level: number }
+export interface LandMeta {
+  format: number; hash: string;
+  /** Height = low + step * stored. */
+  low: number; step: number;
+  biomes: BiomeId[]; regions: RegionId[];
+  lakes: LakeDef[]; layers: LayerMeta[]; sites: Site[];
+}
+/** Lines as stored, one array per number. `half` carries a flag for the ground under a road: see `ROAD_FLAG`. */
+export interface LineSet { x: Float32Array; z: Float32Array; level: Float32Array; half: Float32Array; flag: Uint8Array; /** First point of every line, and one past the last. */ start: Int32Array; kinds: string[]; names: string[] }
+export const ROAD_FLAG = { land: 0, ford: 1, bridge: 2 } as const;
+export interface LandData {
+  meta: LandMeta;
+  height: Uint16Array; heightN: number;
+  biomeA: Uint8Array; biomeB: Uint8Array; biomeW: Uint8Array; region: Uint8Array; lake: Uint8Array; calm: Uint8Array; crag: Uint8Array;
+  mapN: number;
+  rivers: LineSet; roads: LineSet;
+}
+
+/** How a layer is inflated is the reader's business: Node and browsers have different words for it. */
+export type Layers = Readonly<Record<string, Uint8Array>>;
+
+function guess16(raw: Uint8Array, n: number): Uint16Array {
+  const out = new Uint16Array(n * n), m = n * n;
+  for (let i = 0; i < m; i++) {
+    const f = raw[i]! | (raw[m + i]! << 8), left = f & 1 ? -((f + 1) >> 1) : f >> 1, c = i % n;
+    out[i] = left + (i < n ? (c ? out[i - 1]! : 0) : c ? out[i - 1]! + out[i - n]! - out[i - n - 1]! : out[i - n]!);
+  }
+  return out;
+}
+function guess8(raw: Uint8Array, n: number): Uint8Array {
+  const out = new Uint8Array(n * n);
+  for (let i = 0; i < out.length; i++) { const c = i % n; out[i] = raw[i]! + (i < n ? (c ? out[i - 1]! : 0) : c ? out[i - 1]! + out[i - n]! - out[i - n - 1]! : out[i - n]!); }
+  return out;
+}
+function linesOf(raw: Uint8Array, meta: LayerMeta): LineSet {
+  const counts = meta.counts!, m = counts.reduce((a, b) => a + b, 0), v = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), start = new Int32Array(counts.length + 1);
+  counts.forEach((c, i) => { start[i + 1] = start[i]! + c; });
+  const at = (q: number, i: number): number => v.getInt16((q * m + i) * 2, true), pick = (f: (i: number) => number) => Float32Array.from({ length: m }, (_, i) => f(i)), flag = new Uint8Array(m);
+  for (let i = 0; i < m; i++) flag[i] = Math.floor(at(3, i) / 10000);
+  return { x: pick((i) => at(0, i) / 5), z: pick((i) => at(1, i) / 5), level: pick((i) => at(2, i) * 0.025), half: pick((i) => (at(3, i) % 10000) * 0.02), flag, start, kinds: meta.kinds!, names: meta.names! };
+}
+
+export function decodeLand(meta: LandMeta, layers: Layers): LandData {
+  if (meta.format !== 1) throw new Error(`land.json: format ${meta.format}, not 1`);
+  const layer = (name: string): readonly [LayerMeta, Uint8Array] => {
+    const m = meta.layers.find((l) => l.name === name), raw = layers[name];
+    if (!m || !raw || raw.length !== m.raw) throw new Error(`the land has no sound layer "${name}"`);
+    return [m, raw];
+  };
+  const map = (name: string): Uint8Array => { const [m, raw] = layer(name); return m.type === 'd8' ? guess8(raw, m.n!) : raw; };
+  const [hm, hraw] = layer('height'), [rm, rraw] = layer('rivers'), [wm, wraw] = layer('roads');
+  return {
+    meta, height: guess16(hraw, hm.n!), heightN: hm.n!, mapN: layer('region')[0].n!,
+    biomeA: map('biomeA'), biomeB: map('biomeB'), biomeW: map('biomeW'), region: map('region'), lake: map('lake'), calm: map('calm'), crag: map('crag'),
+    rivers: linesOf(rraw, rm), roads: linesOf(wraw, wm),
+  };
+}

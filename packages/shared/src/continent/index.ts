@@ -11,10 +11,13 @@ export * from './collision.ts';
 export * from './wild.ts';
 export * from './ways.ts';
 export { STUB_LAND } from './stub.ts';
+export { createLand, GROUND_CELL, WATER_KINDS, type LandMeta, type LayerMeta, type Layers } from './land/index.ts';
 
 let land: Land = STUB_LAND;
 /** Puts the real land in place of the made-up one. Once per process, before anybody asks. */
 export function installLand(l: Land): void { land = l; }
+/** The land itself, for bulk questions (`sampleGrid`, rivers, lakes). */
+export const theLand = (): Land => land;
 export const landInstalled = (): boolean => land !== STUB_LAND;
 
 export const contHeight = (x: number, z: number): number => land.height(x, z);
