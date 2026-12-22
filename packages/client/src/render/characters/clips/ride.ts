@@ -4,7 +4,7 @@ import type { RigSpec } from '../rig.ts';
 
 /** Sitting on something that moves. The legs hold on, the back gives, the head looks where they are going. */
 
-export interface RideMotion { /** 0 on its feet … 1 on its wings. */ fly: number; /** Leaning, + to its right; nose down is +. */ bank: number; pitch: number; /** How hard it rows, and where in the beat it is. */ row: number; beat: number }
+export interface RideMotion { /** 0 on its feet … 1 on its wings. */ fly: number; /** Leaning, + to its right; nose down is +. */ bank: number; pitch: number; /** How hard it rows, and where in the beat it is. */ row: number; beat: number; /** Strokes so far; a change means one has just come down. */ beats: number }
 /** Hips to the sole of the foot when sitting, and how far out and forward the stirrup hangs. The saddle is built to the same numbers. */
 export const SEAT = { drop: 0.6, out: 0.43, ahead: 0.17, cushion: 0.12 } as const;
 

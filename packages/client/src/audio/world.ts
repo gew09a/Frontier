@@ -4,7 +4,7 @@ import { surfaceAt } from '../render/vfx/surface.ts';
 import { createAmbience } from './ambience.ts';
 import type { SoundName } from './bank.ts';
 import type { Mixer } from './mixer.ts';
-import { THING_SOUNDS, stepOf } from './table.ts';
+import { THING_SOUNDS, stepOf, wingOf } from './table.ts';
 
 /** Feet, rewards, meals, buttons and my own pulse. The weather has its own module. */
 export interface WorldAudio { update(dt: number): void; dispose(): void }
@@ -33,6 +33,14 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       const heavy = (e.view?.radius ?? 0.5) > 0.8, own = e === me;
       const name: SoundName = (e.kind === 'enemy' ? stepOf(e.def) : null) ?? (heavy ? 'step_heavy' : `step_${surfaceAt(state.zone, ev.x, ev.z)}`);
       mix.play(name, { at: own ? null : spot, gain: (own ? 0.85 : 0.7) * Math.min(1, 0.45 + e.speed / 11), rate: own ? 1 : 0.96 });
+    }),
+    bus.on('local:wingbeat', (ev) => {
+      const name = wingOf(ev.def);
+      if (!name) return;
+      spot.x = ev.x; spot.y = ev.y; spot.z = ev.z;
+      // Great wings are slow and deep. My own mount is with me all day: quieter.
+      const own = ev.id === state.me?.id, size = Math.min(3, Math.max(0.6, ev.size / 2));
+      mix.play(name, { at: own ? null : spot, gain: own ? 0.55 : Math.min(1.5, 0.6 + 0.4 * size), rate: size ** -0.35 });
     }),
     bus.on('local:jump', () => { mix.play('jump'); }),
     bus.on('local:land', (ev) => { mix.play('land', { gain: Math.min(1.2, 0.35 + ev.speed / 12) }); }),

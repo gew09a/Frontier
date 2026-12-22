@@ -40,6 +40,10 @@ export type Drive =
   | { k: 'jaw' } | { k: 'string'; axis: 'y'; pull: number } 
   /** Shown by the `prop` channel. A hand can hold one of two things: `alt` appears for negative values. */
   | { k: 'prop'; alt?: boolean }
+  /** Does what another bone does, `lag` seconds late and `mul` times as much: second pairs of arms, borrowed ones. `add` is how it hangs meanwhile. */
+  | { k: 'echo'; of: BoneName; lag: number; mul: number; add?: readonly [number, number, number] }
+  /** Beats like a wing about the long axis of its owner: `side` -1 right, +1 left. For small things; real wings have a motor. */
+  | { k: 'flap'; side: -1 | 1; rate: number; amp: number; rise?: number }
   /** Scaled by the view with cast intensity. */
   | { k: 'glow' } | { k: 'none' };
 

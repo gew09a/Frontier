@@ -149,6 +149,21 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
         }
         break;
       }
+      case 'echo': {
+        // The other bone, seen through a slow spring; what it had last frame is kept as a quaternion.
+        const o2 = bones[B[dr.of]]!.quaternion, w = 1 - Math.exp(-dt / Math.max(0.01, dr.lag));
+        if (a[o + 3] === 0) a[o + 3] = 1;
+        q.set(a[o]!, a[o + 1]!, a[o + 2]!, a[o + 3]!).slerp(qs.identity().slerp(o2, dr.mul), w);
+        a[o] = q.x; a[o + 1] = q.y; a[o + 2] = q.z; a[o + 3] = q.w;
+        b.quaternion.copy(q);
+        if (dr.add) b.quaternion.premultiply(qs.setFromEuler(E.set(...dr.add)));
+        break;
+      }
+      case 'flap': {
+        const ph = st.t * dr.rate * 6.283 + (x.slot >> 1) * 1.7, up = (Math.sin(ph) + 0.25 * Math.sin(ph * 2 + 0.6)) * dr.amp * alive + (dr.rise ?? 0.1) * alive - i.dead * 0.5;
+        b.quaternion.setFromEuler(E.set(-0.25 * Math.cos(ph) * alive, 0, dr.side * up));
+        break;
+      }
       case 'glow': case 'none': break;
     }
   }
