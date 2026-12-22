@@ -81,7 +81,7 @@ test.describe.serial('M2 world rules', () => {
     await stage(page, 2, 6, { level: 10 });
     await pick(page, 'brute');
     // Two thirds in: the fill is well under way and the body is wound up.
-    await photograph(page, 'm2-telegraph', 'tele', () => page.keyboard.press('Digit4'), 'e_ground_slam', 1100);
+    await photograph(page, 'm2-telegraph', 'tele', () => page.keyboard.press('Digit5'), 'e_ground_slam', 1100);
   });
 
   test('a right click starts the fight, and after the kill Tab finds the one still on me', async () => {
