@@ -1,5 +1,6 @@
 import { GEAR_SLOTS, type ClassId, type GearSlot, type InventoryState, type ItemInstance } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
+import type { QuestLogState } from '../world/types.ts';
 
 /** What survives a restart, as plain data. Everything else about a player starts fresh. */
 export interface CharacterState {
@@ -13,6 +14,8 @@ export interface CharacterState {
   resource: number | null;
   /** Shared with the live entity: inventories are replaced, never mutated (see entities.ts). */
   inv: InventoryState;
+  /** Shared and replaced as a whole, like `inv`. */
+  quests: QuestLogState;
 }
 
 /** A character taken out of the database for playing. */
@@ -26,17 +29,17 @@ export interface LoadedCharacter {
   state: CharacterState;
 }
 
-export function captureState(p: PlayerEntity, zone: string): CharacterState {
+export function captureState(p: PlayerEntity): CharacterState {
   return {
-    level: p.level, xp: Math.round(p.self.xp), zone,
+    level: p.level, xp: Math.round(p.self.xp), zone: p.zoneId,
     at: { x: p.move.x, z: p.move.z, yaw: Math.atan2(Math.sin(p.move.yaw), Math.cos(p.move.yaw)) },
-    hp: p.state === 'dead' ? 0 : p.hp, resource: p.self.res, inv: p.inv,
+    hp: p.state === 'dead' ? 0 : p.hp, resource: p.self.res, inv: p.inv, quests: p.quests,
   };
 }
 
 /** Anything worth a periodic save. Standing still and full costs nothing. */
 export function hasChanged(a: CharacterState, b: CharacterState): boolean {
-  return a.level !== b.level || a.inv !== b.inv || a.xp !== b.xp || a.zone !== b.zone || (a.hp === 0) !== (b.hp === 0)
+  return a.level !== b.level || a.inv !== b.inv || a.quests !== b.quests || a.xp !== b.xp || a.zone !== b.zone || (a.hp === 0) !== (b.hp === 0)
     || Math.abs((a.hp ?? 0) - (b.hp ?? 0)) >= 1 || Math.abs((a.resource ?? 0) - (b.resource ?? 0)) >= 1
     || !a.at || !b.at || Math.hypot(a.at.x - b.at.x, a.at.z - b.at.z) > 0.01 || Math.abs(a.at.yaw - b.at.yaw) > 0.01;
 }

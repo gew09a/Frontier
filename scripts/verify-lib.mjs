@@ -2,6 +2,7 @@
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import pg from 'pg';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const plain = (s) => s.replace(/\u001b\[[0-9;]*m/g, '');
@@ -11,8 +12,23 @@ export const KEEP = {
   types: /error TS\d+/,
   vitest: /^\s*(Test Files|Tests)\s|FAIL/,
   playwright: /^\s*\d+ (passed|failed|flaky|did not run)|recon avg|moved locally|roaming|remote sprint|freeze \d|champion down|Executable doesn't exist|^\s+\d+\) /,
+  restart: /^\s*(Test Files|Tests)\s|FAIL|^\s*[✓×]|^(kill -9|graceful)/,
   all: /\S/,
 };
+
+/** Finds a PostgreSQL for the persistence tests, or ends the run. Every suite creates databases of its own; they only have to know where. */
+export async function usePostgres() {
+  const local = (port) => `postgres://frontier:frontier@127.0.0.1:${port}/postgres`;
+  const places = [process.env.TEST_DATABASE_URL, local(process.env.POSTGRES_PORT || 5432), local(process.env.EMBEDDED_PG_PORT || 54329)].filter(Boolean);
+  for (const url of places) {
+    const client = new pg.Client({ connectionString: url, connectionTimeoutMillis: 5000 });
+    try { await client.connect(); await client.end(); } catch { continue; }
+    process.env.TEST_DATABASE_URL = process.env.DATABASE_URL = url;
+    return;
+  }
+  console.error('\n[verify] No PostgreSQL found. Start one with `npm run db:up` (or, without Docker, `npm run db:up -- --embedded`) and run this again.\n');
+  process.exit(1);
+}
 
 function run(step) {
   return new Promise((resolve) => {

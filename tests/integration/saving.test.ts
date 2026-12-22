@@ -3,6 +3,7 @@ import { INVENTORY_SIZE, playerStats, rollItem, type ItemInstance } from '@front
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createCharacterStore } from '../../packages/server/src/db/characters.ts';
 import { openDatabase } from '../../packages/server/src/db/database.ts';
+import type { ItemChanges } from '../../packages/server/src/db/state.ts';
 import { die } from '../../packages/server/src/sim/combat/death.ts';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import { boot, cleanup, createDatabase, createHero, play, sleep, sql, until, type Hero, type TestServer } from './support.ts';
@@ -107,8 +108,9 @@ describe('save and load', () => {
     b.stop();
     entity(s, hero).self.xp = 77;
     await until('the periodic save', async () => (await row(hero)).xp === 77);
-    await sleep(700);
-    const still = await row(hero);
+    // Standing still takes a moment to arrive in the database, longer on a busy machine.
+    let still = await row(hero);
+    await until('the last movement to be stored', async () => { const before = still.save_version; await sleep(700); still = await row(hero); return still.save_version === before; }, 15_000);
     expect(Math.hypot(still.x - b.server!.x, still.z - b.server!.z)).toBeLessThan(0.02);
     expect(still.z).toBeLessThan(11.5);
     await sleep(1000);
@@ -173,22 +175,22 @@ describe('order', () => {
     const first = (await store.open(await accountOf(hero), hero.character.id))!;
     const sword = item('sword');
     const at = (xp: number): typeof first.state => ({ ...first.state, xp, at: { x: 1, z: 1, yaw: 0 } });
-    const none = { remove: [], put: [] };
-    const bag = (i: ItemInstance): any => ({ remove: [], put: [{ ...i, location: 'bag', bag_pos: 0 }] });
-    expect(await store.save({ ...first, version: 6, state: at(60), items: bag(sword) })).toBe(true);
+    const none = { remove: [], put: [] }, quests = none, all: ItemChanges = { remove: 'all', put: [] };
+    const bag = (i: ItemInstance): ItemChanges => ({ remove: [], put: [{ ...i, location: 'bag', bag_pos: 0 }] });
+    expect(await store.save({ ...first, version: 6, state: at(60), items: bag(sword), quests })).toBe(true);
     // The late one also carries an item change, which must not get through either.
-    expect(await store.save({ ...first, version: 5, state: at(50), items: { remove: 'all', put: [] } })).toBe(false);
-    expect(await store.save({ ...first, version: 6, state: at(50), items: none })).toBe(false);
+    expect(await store.save({ ...first, version: 5, state: at(50), items: all, quests: { remove: 'others', put: [] } })).toBe(false);
+    expect(await store.save({ ...first, version: 6, state: at(50), items: none, quests })).toBe(false);
     expect(await row(hero)).toMatchObject({ xp: 60, save_version: '6' });
     expect(await itemRows(hero)).toHaveLength(1);
 
     const second = (await store.open(await accountOf(hero), hero.character.id))!;
     expect(second.version).toBe(6);
-    expect(await store.save({ ...first, version: 99, state: at(990), items: { remove: 'all', put: [] } })).toBe(false);
-    expect(await store.save({ ...second, version: 7, state: at(70), items: none })).toBe(true);
+    expect(await store.save({ ...first, version: 99, state: at(990), items: all, quests: { remove: 'others', put: [] } })).toBe(false);
+    expect(await store.save({ ...second, version: 7, state: at(70), items: none, quests })).toBe(true);
 
     const thief = (await store.open(await accountOf(other), other.character.id))!;
-    await expect(store.save({ ...thief, version: 1, state: at(5), items: bag(sword) })).rejects.toThrow(/character_items_pkey/);
+    await expect(store.save({ ...thief, version: 1, state: at(5), items: bag(sword), quests })).rejects.toThrow(/character_items_pkey/);
     // All or nothing: the row did not change either.
     expect(await row(other)).toMatchObject({ xp: 0, save_version: '0' });
     expect(await itemRows(other)).toEqual([]);

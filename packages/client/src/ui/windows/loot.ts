@@ -1,12 +1,13 @@
 import { canEquip, RARITY, type ItemInstance } from '@frontier/shared';
-import { animate, div, h, keepFocusOut } from '../dom.ts';
+import { div, h, keepFocusOut } from '../dom.ts';
+import type { Toaster } from '../parts/toaster.ts';
 import { iconClass } from '../icons/index.ts';
 import { compareItems, STAT_NAMES, statText, verdict } from '../logic/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
 import { whereIs, type Whereabouts } from '../logic/loot.ts';
 import { itemTip } from './items.ts';
 
-const WINDOW_MS = 9000, TOAST_MS = 5200, MAX_TOASTS = 4;
+const WINDOW_MS = 9000;
 
 const diffLine = (ui: Ui, item: ItemInstance): string => compareItems(item, ui.g.state.inv?.gear[item.slot] ?? null).slice(0, 3).map(({ k, d }) => `${statText(k, d)} ${STAT_NAMES[k]}`).join(', ');
 
@@ -14,23 +15,20 @@ const diffLine = (ui: Ui, item: ItemInstance): string => compareItems(item, ui.g
  * What the corpse gave me. Between fights that is a window with "Wear" buttons; in a fight it
  * shrinks to toasts at the side, because nothing may cover the battle.
  */
-export function createLoot(ui: Ui): Part {
+export function createLoot(ui: Ui, toaster: Toaster): Part {
   const { state, intents } = ui.g;
   let closeAt = 0;
   const win = ui.windows.create({ id: 'loot', title: 'Loot', onClose: () => { closeAt = 0; ui.tips.hide(); } });
   const list = div('loot', win.body);
   /** The window outlives a click in the bag, so every row follows the inventory. */
   const rows: { el: HTMLElement; refresh(): void }[] = [];
-  const stack = div('toasts', ui.layers.dock);
-  const toasts: { el: HTMLElement; until: number }[] = [];
   /** Items announced by a loot event; anything else that turns up in the bag gets a toast. */
   const told = new Set<string>();
   let known: Set<string> | null = null;
   /** The bag update can beat its loot event by a few frames; wait a moment before announcing it. */
   const fresh: { item: ItemInstance; at: number }[] = [];
 
-  const toast = (item: ItemInstance) => {
-    const el = div('toast', stack);
+  const toast = (item: ItemInstance) => toaster.show((el) => {
     el.dataset.rarity = item.rarity;
     div(`toast__art ${iconClass('it', item.base)}`, el);
     const t = div('toast__text', el);
@@ -38,10 +36,7 @@ export function createLoot(ui: Ui): Part {
     n.style.color = RARITY[item.rarity].color;
     div('toast__sub', t, diffLine(ui, item) || 'Added to your bag');
     if (verdict(item, state.inv?.gear[item.slot] ?? null) === 'better') div(`toast__up ${iconClass('gl', 'up')}`, el);
-    animate(el, ui.calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '40px 0' }, { opacity: 1, translate: '0 0' }], 180);
-    toasts.push({ el, until: performance.now() + TOAST_MS });
-    if (toasts.length > MAX_TOASTS) toasts.shift()!.el.remove();
-  };
+  });
 
   const row = (item: ItemInstance) => {
     const el = div('loot__row', list);
@@ -101,11 +96,6 @@ export function createLoot(ui: Ui): Part {
   return {
     update(_dt, now) {
       while (fresh.length && now - fresh[0]!.at > 700) { const f = fresh.shift()!; if (!told.has(f.item.uid)) { told.add(f.item.uid); toast(f.item); } }
-      if (toasts.length && now > toasts[0]!.until) {
-        const t = toasts.shift()!;
-        const a = t.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220 });
-        a.onfinish = () => t.el.remove();
-      }
       if (win.open && now > closeAt && closeAt > 0) ui.windows.toggle('loot', false);
     },
   };

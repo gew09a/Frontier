@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 export { PAL, SCHOOL_GLOW, tone, mixTone } from './palette.ts';
-export { toonCharacterMaterial, toonWorldMaterial, worldUniforms } from './toon.ts';
+export { createWorldMaterial, SPIN_ORBIT, structureDepthMaterial, toonBatchMaterial, toonCharacterMaterial, toonStructureMaterial, toonWorldMaterial, viewFocus, worldUniforms, type WorldVariant } from './toon.ts';
 export { outlineMaterial } from './outline.ts';
 
 /**

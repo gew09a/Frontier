@@ -6,19 +6,21 @@ import type { EventBus, Intents } from '../contracts.ts';
 import { bestTarget, createTabCycle, type TabCandidate, type TabView } from '../input/tabTarget.ts';
 import type { Prediction } from '../net/Prediction.ts';
 import { CastPredictor } from './CastPredictor.ts';
+import { reachTo, useOf } from './interaction.ts';
+import { WorldChannel } from './WorldChannel.ts';
 import type { EventDirector } from './combat/EventDirector.ts';
 import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
 import type { GameEntity, GameState } from './State.ts';
 
-/** How close you must stand to loot or talk. The server decides; this only picks what F means. */
-const INTERACT_RANGE = 4.5;
+/** What the server calls the wait before a thing gives way, per way of using it. */
+const CHANNEL_OF: Readonly<Record<string, string>> = { take: 'use_crate' };
 
 export interface GameIntents extends Intents {
   /** Shift+slot: use the ability on yourself where that makes sense. */
   castSlotOnSelf(slot: number): void;
   targetPrevious(): void;
-  /** F: loot the nearest corpse, else use the nearest object or person. */
+  /** F: whatever `state.interactId` points at. */
   interactNearest(): void;
   /** Right click: attack enemies, loot corpses, use everything else. */
   useEntity(id: number): void;
@@ -40,7 +42,7 @@ export interface IntentsDeps {
   cameraYaw(): number;
 }
 
-export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: CastPredictor } {
+export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: CastPredictor; channel: WorldChannel } {
   const { state, bus, prediction, send } = d;
   const tabs = createTabCycle();
   const view: TabView = { x: 0, z: 0, cameraYaw: 0 };
@@ -49,12 +51,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
   const canFight = (e: GameEntity): boolean => e.hostile && e.state !== 'dead' && e.state !== 'evade';
   const isLiveEnemy = (e: GameEntity | null | undefined): e is GameEntity => !!e && canFight(e);
 
-  /** Closest of what is drawn and what the server last said: being generous here only costs a refusal. */
-  const distanceTo = (e: GameEntity): number => {
-    const me = state.me;
-    if (!me) return Infinity;
-    return Math.min(Math.hypot(e.x - me.x, e.z - me.z), Math.hypot(e.net.x - me.x, e.net.z - me.z)) - e.radius;
-  };
+  const distanceTo = (e: GameEntity): number => (state.me ? reachTo(e, state.me) : Infinity);
 
   const checkTarget = (def: PlayerAbilityDef, id: number | null): CastFailReason | null => {
     if (def.target === 'self' || def.target === 'none') return null;
@@ -76,6 +73,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     auras: () => state.me?.auras ?? [],
     alive: () => state.me !== null && state.me.state !== 'dead',
     movingFor: () => d.local().movingFor,
+    busyUntil: () => channel.busyUntil,
     checkTarget,
     send(abil, target) {
       const req = nextReq++;
@@ -107,6 +105,15 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
         tick: serverCast ?? d.clock.castTick(state.serverNow()), learn: def.castMs === 0, delayMs: flight,
       });
     },
+  });
+
+  const channel = new WorldChannel({
+    now: () => state.serverNow(),
+    movingFor: () => d.local().movingFor,
+    free: () => caster.cast === null,
+    alive: () => state.me !== null && state.me.state !== 'dead',
+    use(id) { d.flush(); send({ t: 'interact', id }); },
+    refuse: () => bus.emit({ e: 'local:notice', text: 'Stand still to do that.', kind: 'error' }),
   });
 
   const candidates = (): TabCandidate[] => {
@@ -183,7 +190,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       caster.press(def, resolveTarget(def, targetOverride));
     },
     stopCast() {
-      if (caster.stop()) send({ t: 'stopCast' });
+      if (caster.stop() || channel.stop()) send({ t: 'stopCast' });
     },
     setTarget(id) { tabs.reset(); setTarget(id); },
     targetNearest() { cycle('next'); },
@@ -193,7 +200,14 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       if (on) acquire();
       setAuto(on);
     },
-    interact(id) { send({ t: 'interact', id }); },
+    interact(id) {
+      const e = state.entities.get(id);
+      if (!e) return;
+      // Turn to whoever is spoken to, without waiting for an answer.
+      d.local().engage(id, performance.now());
+      const ms = Number(e.meta.ms ?? 0), abil = CHANNEL_OF[useOf(e, state) ?? ''];
+      if (ms > 0 && abil) channel.press(id, abil, ms); else send({ t: 'interact', id });
+    },
     loot(id) { send({ t: 'loot', id }); },
     equip(uid) { send({ t: 'equip', uid }); },
     unequip(slot) { send({ t: 'unequip', slot }); },
@@ -204,16 +218,9 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     dev(cmd) { if (state.dev) send({ t: 'dev', cmd }); },
 
     interactNearest() {
-      let best: GameEntity | null = null;
-      let bestD = INTERACT_RANGE;
-      for (const e of state.entities.values()) {
-        if (e.isSelf || !(e.lootable || e.kind === 'npc' || e.kind === 'object')) continue;
-        // Loot first: it despawns, people do not.
-        const dist = distanceTo(e) - (e.lootable ? 2 : 0);
-        if (dist < bestD) { best = e; bestD = dist; }
-      }
-      if (!best) return;
-      if (best.lootable) intents.loot(best.id); else intents.interact(best.id);
+      const e = state.interactId === null ? undefined : state.entities.get(state.interactId);
+      if (!e) return;
+      if (e.lootable) intents.loot(e.id); else intents.interact(e.id);
     },
     useEntity(id) {
       const e = state.entities.get(id);
@@ -224,10 +231,10 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       else if (e.kind === 'npc' || e.kind === 'object') intents.interact(id);
     },
     cancel() {
-      if (caster.stop()) { send({ t: 'stopCast' }); return true; }
+      if (caster.stop() || channel.stop()) { send({ t: 'stopCast' }); return true; }
       if (state.targetId !== null) { intents.setTarget(null); return true; }
       return false;
     },
   };
-  return { intents, caster };
+  return { intents, caster, channel };
 }

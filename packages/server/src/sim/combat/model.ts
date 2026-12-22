@@ -1,4 +1,4 @@
-import type { AuraDef, AuraMods, Effect, EnemyAbilityDef, PlayerAbilityDef, School, TelegraphShape } from '@frontier/shared';
+import type { AbilityDef, AuraDef, AuraMods, Effect, EnemyAbilityDef, PlayerAbilityDef, School, TelegraphShape } from '@frontier/shared';
 
 /** Plain-data records of the combat systems. All times are server ms. */
 
@@ -28,15 +28,16 @@ export interface ActiveAura {
 
 export const NEUTRAL_MODS: Readonly<AuraMods> = { speed: 1, taken: 1, done: 1, threat: 1, stunned: false };
 
-/** A player's cast in progress. */
-export interface PlayerCast {
-  def: PlayerAbilityDef;
-  target: number | null;
+interface CastProgress {
   start: number;
   end: number;
   /** Movement command (fractional) being issued on the client when the cast began. */
   startSeq: number;
 }
+/** A player's cast in progress: a class ability, or work on an object in the world (`using`). */
+export type PlayerCast =
+  | (CastProgress & { def: PlayerAbilityDef; target: number | null; using: null })
+  | (CastProgress & { def: AbilityDef; target: null; using: number });
 
 /** The one-slot spell queue. */
 export interface QueuedCast {

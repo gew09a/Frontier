@@ -4,6 +4,7 @@ import { stopCasting } from '../combat/stopCasting.ts';
 import { dismissSummons } from '../combat/summon.ts';
 import { cancelTelegraphs } from '../combat/telegraphs.ts';
 import type { EnemyEntity } from '../entities.ts';
+import { nearbySafe } from '../safe.ts';
 import { emitAt, removeEntity, type Zone } from '../zone.ts';
 import { steerToward } from './steering.ts';
 import { stopMoving, type AiState } from './types.ts';
@@ -29,8 +30,8 @@ export const evadeState: AiState = {
     dismissSummons(zone, e);
   },
   tick(zone, e) {
-    // Adds have no home of their own.
-    if (e.summoner !== null) { removeEntity(zone, e.id); return null; }
+    // Adds have no home of their own, and neither has anyone whose camp is gone.
+    if (e.summoner !== null || e.slot?.retired) { removeEntity(zone, e.id); return null; }
     const { ai, move, home } = e;
     const dist = Math.hypot(home.x - move.x, home.z - move.z);
     if (dist < HOME_DIST || zone.now >= ai.until) {
@@ -38,7 +39,7 @@ export const evadeState: AiState = {
       recover(e);
       return 'idle';
     }
-    const dir = steerToward(zone.collision, move.x, move.z, home.x, home.z, e.radius, ai.side, zone.keepOut);
+    const dir = steerToward(zone.collision, move.x, move.z, home.x, home.z, e.radius, ai.side, nearbySafe(zone, move.x, move.z));
     ai.side = dir.side;
     ai.wishX = dir.x;
     ai.wishZ = dir.z;
@@ -56,4 +57,5 @@ function recover(e: EnemyEntity): void {
   e.spent.clear();
   e.nextAbilityAt = 0;
   e.lockedUntil = 0;
+  e.guardDamage = 0;
 }

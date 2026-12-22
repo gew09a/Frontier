@@ -9,7 +9,7 @@ import { createItemCell, SLOT_NAMES, type ItemCell } from './items.ts';
 export function createCharacterWindow(ui: Ui): Part {
   const { state, intents } = ui.g;
   let dirty = true;
-  const win = ui.windows.create({ id: 'character', title: 'Character', onOpen: () => { dirty = true; } });
+  const win = ui.windows.create({ id: 'character', title: 'Character', group: 'left', onOpen: () => { dirty = true; } });
   const who = div('who', win.body);
   const emblem = div('who__emblem ic', who);
   const whoText = div('who__text', who);

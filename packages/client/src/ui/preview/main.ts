@@ -23,7 +23,7 @@ let clock = 0;
 scene.run(fake, (ms, fn) => steps.push({ at: clock + ms, fn }), (code) => window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true })));
 
 const canvas = document.querySelector<HTMLCanvasElement>('#paint')!;
-const repaint = () => { fake.camera.aspect = innerWidth / innerHeight; fake.camera.updateProjectionMatrix(); paint(canvas, fake.camera, fake.state.entities.values(), scene.ash ?? -4); };
+const repaint = () => { fake.camera.aspect = innerWidth / innerHeight; fake.camera.updateProjectionMatrix(); paint(canvas, fake.camera, fake.state.entities.values(), scene.ash ?? -4, fake.base); };
 repaint();
 addEventListener('resize', repaint);
 

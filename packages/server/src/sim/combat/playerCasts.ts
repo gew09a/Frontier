@@ -1,4 +1,5 @@
-import { ABILITIES, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, type CastFailReason, type PlayerAbilityDef } from '@frontier/shared';
+import { ABILITIES, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, type AbilityDef, type CastFailReason, type PlayerAbilityDef } from '@frontier/shared';
+import { finishWork } from '../../world/interact.ts';
 import type { CastIntent } from '../control.ts';
 import type { PlayerEntity } from '../entities.ts';
 import { emitAt, type Zone } from '../zone.ts';
@@ -122,7 +123,7 @@ function begin(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, target: numbe
   startAutoAttack(zone, p, def, target);
   if (def.castMs === 0) return release(zone, p, def, target, start);
   const end = start + def.castMs;
-  p.casting = { def, target, start, end, startSeq };
+  p.casting = { def, target, using: null, start, end, startSeq };
   p.cast = { abil: def.id, start: round1(start), end: round1(end), target, interruptible: true };
   emitAt(zone, { e: 'castStart', src: p.id, abil: def.id, target, start: p.cast.start, end: p.cast.end }, p.move.x, p.move.z);
 }
@@ -144,6 +145,14 @@ function startAutoAttack(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, tar
   p.self.auto = true;
 }
 
+/** Begin working on an object: the same cast bar, interrupted by the same things, plus damage. */
+export function startWork(zone: Zone, p: PlayerEntity, def: AbilityDef, objectId: number, at: number): void {
+  const start = Math.max(at, p.busyUntil), end = start + def.castMs;
+  p.casting = { def, target: null, using: objectId, start, end, startSeq: p.control.ackSeq };
+  p.cast = { abil: def.id, start: round1(start), end: round1(end), target: objectId, interruptible: true };
+  emitAt(zone, { e: 'castStart', src: p.id, abil: def.id, target: objectId, start: p.cast.start, end: p.cast.end }, p.move.x, p.move.z);
+}
+
 /** Run the cast bar and the queue forward to `now`, possibly through several casts. */
 export function advanceCasting(zone: Zone, p: PlayerEntity, now: number): void {
   for (;;) {
@@ -163,7 +172,17 @@ export function advanceCasting(zone: Zone, p: PlayerEntity, now: number): void {
 }
 
 function complete(zone: Zone, p: PlayerEntity): void {
-  const { def, target, start, end } = p.casting!;
+  const cast = p.casting!;
+  const { start, end } = cast;
+  if (cast.using !== null) {
+    if (p.state === 'dead' || p.mods.stunned || !finishWork(zone, p, cast.using)) { stopCasting(zone, p, 'invalid'); return; }
+    p.casting = null;
+    p.cast = null;
+    p.busyUntil = end;
+    settleSwing(p, start, end);
+    return;
+  }
+  const { def, target } = cast;
   if (check(zone, p, def, target) !== null) { stopCasting(zone, p, 'invalid'); return; }
   p.casting = null;
   p.cast = null;

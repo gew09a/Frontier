@@ -312,7 +312,7 @@ describe('dev commands and stubs', () => {
     expect(a.server!.z).toBeCloseTo(13.2, 2);
     for (const id of oldIds) expect(a.entities.has(id)).toBe(false);
     a.send({ t: 'dev', cmd: { k: 'scene', id: 'active_siege' } });
-    await a.waitFor('notice', () => notices(a).some((n) => n.includes('M4')));
+    await a.waitFor('notice', () => notices(a).some((n) => n.includes('M5')));
   });
 
   it('refuses dev commands when they are disabled, and names the reason a cast is declined', async () => {

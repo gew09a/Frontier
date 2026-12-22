@@ -13,29 +13,46 @@ export interface CollisionWorld {
   height(x: number, z: number): number;
 }
 
+/** A collision world whose geometry can change while it is in use. */
+export interface MutableCollisionWorld extends CollisionWorld {
+  /**
+   * Replace part of the geometry: `remove` must be the very objects added earlier. Costs only the
+   * cells involved. New colliders go to the end of their cells, so replacing one node's buildings
+   * gives the same order, and therefore bit-identical collisions, as building everything anew.
+   */
+  swap(remove: readonly Collider[], add: readonly Collider[]): void;
+}
+
 const CELL = 8;
 
-/** Uniform-grid collider index. Built once per zone (or again when a node changes tier). */
-export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number): CollisionWorld {
+/** Uniform-grid collider index. */
+export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number): MutableCollisionWorld {
   const cells = new Map<number, Collider[]>();
   const key = (cx: number, cz: number) => (cx + 4096) * 8192 + (cz + 4096);
-  for (const c of colliders) {
+  const eachCell = (c: Collider, visit: (k: number) => void) => {
     const ext = c.k === 'circle' ? c.r : Math.hypot(c.hx, c.hz);
     // Pad by the largest query radius we use so a single-cell lookup is enough.
     const pad = ext + 2.5;
     for (let cx = Math.floor((c.x - pad) / CELL); cx <= Math.floor((c.x + pad) / CELL); cx++) {
-      for (let cz = Math.floor((c.z - pad) / CELL); cz <= Math.floor((c.z + pad) / CELL); cz++) {
-        const k = key(cx, cz);
-        const list = cells.get(k);
-        if (list) list.push(c); else cells.set(k, [c]);
-      }
+      for (let cz = Math.floor((c.z - pad) / CELL); cz <= Math.floor((c.z + pad) / CELL); cz++) visit(key(cx, cz));
     }
-  }
+  };
+  const add = (list: readonly Collider[]) => {
+    for (const c of list) eachCell(c, (k) => { const cell = cells.get(k); if (cell) cell.push(c); else cells.set(k, [c]); });
+  };
+  add(colliders);
   const none: Collider[] = [];
   return {
     bounds,
     height,
     query: (x, z) => cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? none,
+    swap(remove, fresh) {
+      const gone = new Set(remove);
+      const touched = new Set<number>();
+      for (const c of remove) eachCell(c, (k) => touched.add(k));
+      for (const k of touched) cells.set(k, cells.get(k)?.filter((c) => !gone.has(c)) ?? []);
+      add(fresh);
+    },
   };
 }
 

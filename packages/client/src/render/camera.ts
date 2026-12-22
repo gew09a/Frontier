@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import type { CollisionWorld } from '@frontier/shared';
+import type { Collider, CollisionWorld } from '@frontier/shared';
 import type { ClientSettings } from '../contracts.ts';
+import { BLOCKERS, type Blocker } from './seeThrough.ts';
 
 const MIN_DISTANCE = 2.2;
 const MAX_DISTANCE = 17;
@@ -16,22 +17,43 @@ const KEY_PITCH_RATE = 1.3;
 const PIVOT_HEIGHT = 1.65;
 const CLEARANCE = 0.35;
 const PROBE_STEP = 0.3;
-/**
- * A rock at your back must not push the camera into your helmet. Props never pull it closer than
- * this; they are single-sided, so for the moment the camera is inside one it sees right through.
- */
-const PROP_MIN_DISTANCE = 2.8;
-/** Meanwhile the view rises to look over the obstacle, by at most this much. */
-const MAX_LIFT = 0.75;
-const LIFT_STEP = 0.15;
+/** Things lower than this never hide anyone. */
+const TALL_M = 1.9;
+/** How near the sight line a wall has to be to open up, and how far it must be again to close. */
+const BLOCK_NEAR = 0.45;
+const BLOCK_FAR = 1.1;
+/** A gate is two posts to collide with, but one building to look at: this far from a post lies its middle. */
+const GATE_REACH = 4.5;
+/** One missing piece of a town wall is a keyhole. Its neighbours within this distance open with it. */
+const WALL_REACH = 6.5;
+const WALL = /(wall|palisade|gate)$/;
+
+const WILD: ReadonlySet<string> = new Set(['tree', 'pine', 'deadtree', 'boulder', 'obsidian', 'pillar', 'fence']);
+
+/** Is (x, z) inside a collider grown by `margin`? */
+function touches(c: Collider, x: number, z: number, margin: number): boolean {
+  if (c.k === 'circle') return (x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + margin) ** 2;
+  const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
+  return Math.abs((x - c.x) * co - (z - c.z) * s) < c.hx + margin && Math.abs((x - c.x) * s + (z - c.z) * co) < c.hz + margin;
+}
 
 const damp = (halfLife: number, dt: number) => 1 - 0.5 ** (dt / halfLife);
+
+interface Slot extends Blocker { of: Collider | null; seen: boolean }
 
 export interface OrbitCamera {
   /** Direction the camera looks, same convention as character yaw. */
   yaw: number;
   pitch: number;
   readonly distance: number;
+  /**
+   * 0..1: how much stands between the camera and the character. Buildings never move the camera,
+   * which in a town would jam it into the player's back at every corner; they open up instead
+   * (see seeThrough.ts).
+   */
+  readonly blocked: number;
+  /** The buildings in question, each opening and closing at its own pace. Pooled: read, do not keep. */
+  readonly blockers: readonly Blocker[];
   look(dxPx: number, dyPx: number): void;
   zoom(steps: number): void;
   keyTurn(turn: number, pitch: number, dt: number): void;
@@ -55,56 +77,73 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   let zoomed = DEFAULT_DISTANCE;
   /** Actual distance this frame. */
   let boom = DEFAULT_DISTANCE;
-  /** Share of the boom that is free of walls, 0..1. */
+  /** Share of the boom that is free of ground, 0..1. */
   let clear = 1;
-  /** Extra pitch that carries the view over an obstacle behind the player. */
-  let lift = 0;
-  let hitProp = false;
+  let blocked = 0;
+  const slots: Slot[] = Array.from({ length: BLOCKERS }, () => ({ of: null, seen: false, x: 0, z: 0, r: 0, w: 0 }));
   let mourning = 0, mourningTarget = 0;
   let trauma = 0;
   let time = 0;
   const pivot = new THREE.Vector3();
   const lookAt = new THREE.Vector3();
 
-  /** Longest unobstructed length of the boom from the pivot toward the camera. */
+  /** Longest stretch of the boom that stays above the ground. */
   const freeLength = (pitch: number, length: number): number => {
-    hitProp = false;
     if (!world) return length;
     const dx = -Math.sin(self.yaw) * Math.cos(pitch), dy = Math.sin(pitch), dz = -Math.cos(self.yaw) * Math.cos(pitch);
     for (let d = PROBE_STEP; d <= length; d += PROBE_STEP) {
-      const x = pivot.x + dx * d, y = pivot.y + dy * d, z = pivot.z + dz * d;
-      if (y < world.height(x, z) + CLEARANCE) return Math.max(0.6, d - PROBE_STEP);
-      for (const c of world.query(x, z, CLEARANCE)) {
-        // Trunks are thin: popping the camera for them is worse than a moment of occlusion.
-        if (c.tag === 'tree' || c.tag === 'deadtree') continue;
-        // Rocks and roofs taper: skimming the top edge hides nothing and buys a lot of view.
-        if (y > world.height(c.x, c.z) + c.h * 0.8 + CLEARANCE) continue;
-        if (c.k === 'circle') {
-          const r = c.r + CLEARANCE;
-          hitProp = (x - c.x) ** 2 + (z - c.z) ** 2 < r * r;
-        } else {
-          const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
-          const lx = (x - c.x) * co - (z - c.z) * s, lz = (x - c.x) * s + (z - c.z) * co;
-          hitProp = Math.abs(lx) < c.hx + CLEARANCE && Math.abs(lz) < c.hz + CLEARANCE;
-        }
-        if (hitProp) return Math.max(Math.min(length, PROP_MIN_DISTANCE), d - PROBE_STEP);
-      }
+      if (pivot.y + dy * d < world.height(pivot.x + dx * d, pivot.z + dz * d) + CLEARANCE) return Math.max(0.6, d - PROBE_STEP);
     }
     return length;
   };
 
-  /** Smallest extra pitch that shows the character from a comfortable distance, 0 if none is needed. */
-  const wantedLift = (length: number): number => {
-    const enough = Math.min(length, PROP_MIN_DISTANCE + 0.4);
-    if (freeLength(self.pitch, length) >= enough || !hitProp) return 0;
-    for (let l = LIFT_STEP; l < MAX_LIFT; l += LIFT_STEP) if (freeLength(self.pitch + l, length) >= enough) return l;
-    return MAX_LIFT;
+  /** Open this one, if there is a slot left. */
+  const open = (c: Collider): void => {
+    let slot: Slot | undefined;
+    for (const s of slots) { if (s.of === c) { s.seen = true; return; } if (s.of === null) slot ??= s; }
+    if (!slot) return;
+    slot.of = c; slot.seen = true; slot.w = 0;
+    slot.x = c.x; slot.z = c.z;
+    slot.r = c.tag?.endsWith('gate') ? GATE_REACH : 0.3;
+  };
+  const isOpen = (c: Collider): boolean => { for (const s of slots) if (s.of === c) return true; return false; };
+
+  /** Find what stands between the character and the camera, and open it; let go of what no longer does. */
+  const watchBlockers = (dt: number): void => {
+    for (const s of slots) s.seen = false;
+    const eye = camera.position;
+    const dx = eye.x - pivot.x, dy = eye.y - pivot.y, dz = eye.z - pivot.z;
+    const steps = world ? Math.ceil(Math.hypot(dx, dy, dz) / PROBE_STEP) : 0;
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps, x = pivot.x + dx * t, y = pivot.y + dy * t, z = pivot.z + dz * t;
+      for (const c of world!.query(x, z, BLOCK_FAR)) {
+        // Trunks are thin and rocks low: the small opening around the character is enough for those.
+        if (c.h < TALL_M || (c.tag !== undefined && WILD.has(c.tag))) continue;
+        // The wider margin grows with the distance: a wall in front of my nose is not behind my back.
+        const margin = isOpen(c) ? Math.max(BLOCK_NEAR, Math.min(BLOCK_FAR, i * PROBE_STEP)) : BLOCK_NEAR;
+        if (y > world!.height(c.x, c.z) + c.h + margin || !touches(c, x, z, margin)) continue;
+        open(c);
+        if (c.tag === undefined || !WALL.test(c.tag)) continue;
+        for (const n of world!.query(c.x, c.z, WALL_REACH)) {
+          if (n.tag !== undefined && WALL.test(n.tag) && (n.x - c.x) ** 2 + (n.z - c.z) ** 2 < WALL_REACH ** 2) open(n);
+        }
+      }
+    }
+    blocked = 0;
+    for (const s of slots) {
+      if (!s.of) continue;
+      s.w += ((s.seen ? 1 : 0) - s.w) * damp(s.seen ? 0.05 : 0.12, dt);
+      if (!s.seen && s.w < 0.01) { s.of = null; s.w = 0; }
+      blocked = Math.max(blocked, s.w);
+    }
   };
 
   const self: OrbitCamera = {
     yaw: 0,
     pitch: 0.37,
     get distance() { return boom; },
+    get blocked() { return blocked; },
+    blockers: slots,
     look(dx, dy) {
       const k = RADIANS_PER_PX * settings.mouseSensitivity;
       self.yaw -= dx * k;
@@ -131,18 +170,18 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       const near = 1 - Math.min(1, (zoomed - MIN_DISTANCE) / 6);
       pivot.set(x, y + PIVOT_HEIGHT + near * 0.15, z);
 
-      const up = wantedLift(reach);
-      lift += (up - lift) * damp(up > lift ? 0.1 : 0.2, dt);
-      const pitch = Math.min(MAX_PITCH, self.pitch + lift + mourning * 0.28);
+      const pitch = Math.min(MAX_PITCH, self.pitch + mourning * 0.28);
       const cp = Math.cos(pitch), sp = Math.sin(pitch);
       const bx = -sy * cp, by = sp, bz = -cy * cp;
 
       const free = freeLength(pitch, reach) / reach;
-      // Come in at once so walls never cut the view, ease back out so passing a rock does not pump.
+      // Come in at once so a slope never cuts the view, ease back out so a bump does not pump.
       clear = free < clear ? clear + (free - clear) * damp(0.02, dt) : clear + (free - clear) * damp(0.16, dt);
       const d = (boom = reach * clear);
       const side = near * 0.35;
       camera.position.set(pivot.x + bx * d - cy * side, pivot.y + by * d, pivot.z + bz * d + sy * side);
+
+      watchBlockers(dt);
 
       // Aim past the character: what matters is in front of it, not on top of it.
       const lead = 1.1;
@@ -165,7 +204,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       self.yaw = yaw;
       zoomed = wanted;
       clear = 1;
-      lift = 0;
+      blocked = 0;
+      for (const s of slots) { s.of = null; s.w = 0; }
       mourning = mourningTarget = 0;
       trauma = 0;
     },

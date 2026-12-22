@@ -54,7 +54,7 @@ const progress = (page: Page) => read(page, (d) => ({
 }));
 
 test.describe.serial('M3 accounts and characters', () => {
-  test('register, create, play, leave, log in again: it is all still there', async ({ page }) => {
+  test('register, create, play, leave, log in again: it is all still there', { tag: '@smoke' }, async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/?q=low');
     await expect(heading(page, 'Log in')).toBeVisible();
@@ -173,7 +173,7 @@ test.describe.serial('M3 accounts and characters', () => {
     await other.close();
   });
 
-  test('the server crashes in the middle of play: the same character comes back', async ({ page }) => {
+  test('the server crashes in the middle of play: the same character comes back', { tag: '@smoke' }, async ({ page }) => {
     await login(page);
     await page.getByRole('button', { name: /^Play/ }).click();
     await inWorld(page);

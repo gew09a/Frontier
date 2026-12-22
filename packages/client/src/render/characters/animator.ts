@@ -47,6 +47,8 @@ export interface Animator {
   cast(kind: string | null, progress: number): void;
   combat(on: boolean): void;
   stun(on: boolean): void;
+  /** Carrying something heavy: stoop, short of breath. */
+  burden(on: boolean): void;
   dead(on: boolean, instant: boolean): void;
   update(dt: number, m: MotionInput): void;
   /** 0..1, for glows. */
@@ -75,6 +77,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
   let contactIn = -1;
   const counter: Partial<Record<CharacterAction, number>> = {};
   let castClip: Clip | null = null, castKind = '', castP = 0, castAge = 0, lastCastKind = '', sinceCast = 9, lastCastP = 0;
+  let load = 0, loadOn = false;
   let ready = 0, readyTarget = 0, air = 0, stunW = 0, stunOn = false;
   let flinchT = 9, flinchSide = 1, flinchBack = 1, flinchAmp = 1;
   let landV = 0, landX = 0, wasGrounded = true, lastVy = 0;
@@ -149,6 +152,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
     },
     combat(on) { readyTarget = on ? 1 : 0; },
     stun(on) { if (on !== stunOn) { stunOn = on; if (on) { action = null; transition(0.1); } } },
+    burden(on) { loadOn = on; },
     dead(on, instant) {
       if (on === deadOn && !instant) return;
       deadOn = on;
@@ -196,6 +200,13 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
 
         // 2. Legs and torso follow the ground.
         applyGait(gait, rig.spec, set.gait, dt, speed, m.moveAngle, m.grounded, pose, set.run);
+
+        load += ((loadOn ? 1 : 0) - load) * (1 - Math.exp(-dt * 7));
+        if (load > 0.01) {
+          const heave = Math.sin(time * 3.1) * 0.02 * still;
+          pose[CH.spRx] = pose[CH.spRx]! + (0.2 + heave) * load; pose[CH.chRx] = pose[CH.chRx]! + 0.1 * load; pose[CH.hdRx] = pose[CH.hdRx]! - 0.24 * load;
+          pose[CH.hipY] = pose[CH.hipY]! - 0.045 * load; pose[CH.hipZ] = pose[CH.hipZ]! + 0.05 * load;
+        }
 
         // 3. Air: knees tuck on the way up, legs reach for the ground on the way down.
         air += ((m.grounded ? 0 : 1) - air) * (1 - Math.exp(-dt * 20));

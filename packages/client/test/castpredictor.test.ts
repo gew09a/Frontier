@@ -11,7 +11,7 @@ function setup() {
     now: 10_000,
     moving: false, movingFor: 16, alive: true, released: [] as string[], level: 20,
     auras: [] as WireAura[],
-    self: { res: 100, mres: 100 } as SelfState,
+    self: { res: 100, mres: 100, gcdEnd: 0, cds: {} as Record<string, number> } as SelfState,
     targetFail: null as CastFailReason | null,
     sent: [] as { req: number; abil: string }[],
     events: [] as ClientEvent[],
@@ -222,6 +222,69 @@ describe('CastPredictor', () => {
     t.p.onSelf({ gcdEnd: 0, cds: {} });
     expect(t.p.gcdEnd).toBe(11_000);
     expect(t.p.cooldownEnd('arcane_blast')).toBe(19_000);
+  });
+
+  /**
+   * On a busy machine the server starts an ability late, and its timers arrive while our own request
+   * is still unanswered. Ours then run out first, and the next press is refused.
+   */
+  describe('when the server is still cooling down and we are not', () => {
+    const refusedAt = (ability: string, reason: CastFailReason) => {
+      t.p.press(ab(ability), 5);
+      t.p.onCastResult(t.s.sent.at(-1)!.req, false, reason);
+    };
+
+    it('takes the cooldown from the server instead of forgetting it', () => {
+      t.s.self.cds = { arcane_blast: 14_000 };
+      t.s.self.gcdEnd = 0;
+      refusedAt('arcane_blast', 'cooldown');
+      expect(t.p.cooldownEnd('arcane_blast')).toBe(14_000 - OW);
+      expect(t.p.gcdEnd).toBe(0);
+      // Mashing the button must not go over the wire again and again.
+      for (let i = 0; i < 40; i++) { t.advance(50); t.p.press(ab('arcane_blast'), 5); }
+      expect(t.s.sent).toHaveLength(1);
+      t.advance(2000);
+      t.p.press(ab('arcane_blast'), 5);
+      expect(t.s.sent).toHaveLength(2);
+    });
+
+    it('does the same for the global cooldown', () => {
+      t.s.self.cds = {};
+      t.s.self.gcdEnd = 10_900;
+      refusedAt('quick_shot', 'gcd');
+      expect(t.p.gcdEnd).toBe(10_900 - OW);
+      t.p.press(ab('quick_shot'), 5);
+      expect(t.s.sent).toHaveLength(1);
+    });
+
+    it('holds back for a moment when the server has not said how long', () => {
+      t.s.self.cds = {};
+      t.s.self.gcdEnd = 0;
+      refusedAt('taunt', 'cooldown');
+      expect(t.p.cooldownEnd('taunt')).toBeGreaterThan(t.s.now + OW);
+      // Then it does.
+      t.s.self.cds = { taunt: 15_000 };
+      t.p.onSelf({ cds: t.s.self.cds });
+      expect(t.p.cooldownEnd('taunt')).toBe(15_000 - OW);
+    });
+
+    it('learns of a late start as soon as its request is answered, before anything is refused', () => {
+      t.p.press(ab('arcane_blast'), 5);
+      // Started 400 ms late over there; the timers overtake the answer.
+      t.s.self.cds = { arcane_blast: 10_400 + OW + 9000 };
+      t.s.self.gcdEnd = 10_400 + OW + GCD_MS;
+      t.p.onSelf({ gcdEnd: t.s.self.gcdEnd, cds: t.s.self.cds });
+      expect(t.p.cooldownEnd('arcane_blast')).toBe(19_000);
+      t.p.onCastResult(1, true, undefined);
+      expect(t.p.cooldownEnd('arcane_blast')).toBe(19_400);
+      expect(t.p.gcdEnd).toBe(10_400 + GCD_MS);
+    });
+
+    it('still forgets a cooldown that began with a press refused for another reason', () => {
+      t.s.self.cds = {};
+      refusedAt('arcane_blast', 'range');
+      expect(t.p.cooldownEnd('arcane_blast')).toBe(0);
+    });
   });
 
   it('checks resources including what is already in flight', () => {

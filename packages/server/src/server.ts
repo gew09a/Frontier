@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
-import { SANDBOX, type ZoneDef } from '@frontier/shared';
+import { FRONTIER, SANDBOX, type ZoneDef } from '@frontier/shared';
 import { assertRunnable, type ServerConfig } from './config.ts';
 import { DatabaseUnavailable } from './db/database.ts';
 import { openPersistence } from './db/persistence.ts';
@@ -11,16 +11,19 @@ import { createRouter, sendError, sendJson } from './http/router.ts';
 import { serveStatic } from './http/static.ts';
 import { createGateway } from './net/gateway.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
+import { saveAll } from './world/living.ts';
 import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts';
 
 export interface StartOptions extends Partial<ServerConfig> {
-  /** Defaults to the sandbox. Tests pass their own layouts. */
+  /** Defaults to the sandbox and the frontier. Tests pass their own layouts. */
   zones?: readonly ZoneDef[];
   /** Fixes all simulation randomness. */
   seed?: number;
   log?: (line: string) => void;
   /** Test hook: how often experience and position are saved. */
   saveEveryMs?: number;
+  /** Test hook: how often counters are stored. */
+  flushCountersMs?: number;
   /** The server has stopped itself because it could no longer save. */
   onGiveUp?: (unsaved: readonly string[]) => void;
 }
@@ -46,16 +49,21 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
     ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, devCommands: opts.devCommands ?? !production,
-    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, staticDir: opts.staticDir ?? null,
+    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, staticDir: opts.staticDir ?? null,
   };
   assertRunnable(config);
   const log = opts.log ?? ((line: string) => console.log(`[server] ${line}`));
   const startedAt = performance.now();
   // First of all: without a place to save there is no server.
   const persistence = config.ephemeral ? null
-    : await openPersistence({ databaseUrl: config.databaseUrl!, autoMigrate: config.autoMigrate, giveUpMs: config.dbDownLimitMs, saveEveryMs: opts.saveEveryMs, log });
+    : await openPersistence({ databaseUrl: config.databaseUrl!, autoMigrate: config.autoMigrate, giveUpMs: config.dbDownLimitMs, saveEveryMs: opts.saveEveryMs, flushCountersMs: opts.flushCountersMs, log });
   let closing: Promise<string[]> | undefined;
-  const world = createWorld(opts.zones ?? [SANDBOX], opts.seed ?? Date.now(), startedAt);
+  // Real characters live in the frontier; without a database everyone starts on the training ground.
+  const zones = opts.zones ?? [SANDBOX, FRONTIER];
+  const start = !config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined;
+  const world = createWorld(zones, opts.seed ?? Date.now(), startedAt, {
+    start, dayMs: config.dayMs, store: persistence?.world, snapshot: await persistence?.world.load() ?? null,
+  });
 
   const router = createRouter();
   const http = createServer((req, res) => {
@@ -119,6 +127,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     loop.stop();
     // Everyone leaves first, which hands their final state to the saver; then we wait for it.
     const sockets = gateway.close();
+    if (world.living) saveAll(world.living);
     const unsaved = await persistence?.close(DRAIN_MS) ?? [];
     if (unsaved.length > 0) log(`NOT SAVED: the latest changes of ${unsaved.join(', ')}`);
     await sockets;
@@ -131,7 +140,12 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   let warned = false;
   const watchdog = setInterval(() => {
     if (!persistence || closing) return;
-    const failing = Math.max(persistence.db.downForMs, persistence.saver.stuckForMs);
+    if (persistence.world.lost) {
+      gateway.broadcast({ t: 'notice', text: 'This world continues on another server. Please log in again.', kind: 'error' });
+      void close().then((unsaved) => opts.onGiveUp?.(unsaved));
+      return;
+    }
+    const failing = persistence.failingForMs;
     if (failing === 0) {
       if (warned) gateway.broadcast({ t: 'notice', text: 'Saving works again. Everything up to now is safe.', kind: 'info' });
       warned = false;

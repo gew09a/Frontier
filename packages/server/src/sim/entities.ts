@@ -1,11 +1,12 @@
 import {
-  CLASSES, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, enemyStats, playerStats, xpToNext,
-  type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityState, type InventoryState,
-  type ItemInstance, type MoveState, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast,
+  CARRY_SPEED, CLASSES, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, enemyStats, playerStats, xpToNext,
+  type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type InteractableId, type InventoryState,
+  type ItemInstance, type MoveState, type NodeId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type ZoneId,
 } from '@frontier/shared';
 import { createEnemyAi, type EnemyAi } from './ai/types.ts';
 import { NEUTRAL_MODS, type ActiveAura, type EnemyCast, type PlayerCast, type QueuedCast } from './combat/model.ts';
 import { createPlayerControl, type PlayerControl } from './control.ts';
+import { EMPTY_QUESTS, type QuestLogState } from '../world/types.ts';
 import { createTrail, type Trail } from './trail.ts';
 import type { SpawnSlot } from './zone.ts';
 
@@ -58,6 +59,12 @@ export interface PlayerEntity extends EntityBase {
   saveNow: boolean;
   self: SelfState;
   inv: InventoryState;
+  /** Zone it is in. Kept right by addEntity; the saver stores it. */
+  zoneId: ZoneId;
+  /** Replaced, never mutated, like `inv`. Every change goes through world/quests.ts. */
+  quests: QuestLogState;
+  /** Id of the supply quest whose crate is on this player's back. */
+  carrying: string | null;
   god: boolean;
   control: PlayerControl;
   casting: PlayerCast | null;
@@ -101,14 +108,31 @@ export interface EnemyEntity extends EntityBase {
   corpseUntil: number;
   /** Summoned by this enemy; such adds vanish instead of running home. */
   summoner: number | null;
+  /** Damage taken from town guards. Whoever lets them do the work gets nothing for it. */
+  guardDamage: number;
+  /** Simulated until then. Nobody is near enough to see it afterwards (see systems/sleep.ts). */
+  awakeUntil: number;
 }
 
-export type Entity = PlayerEntity | EnemyEntity;
+/** People and things of the living world. Nobody can hurt them; what F does is up to world/interact.ts. */
+export interface NpcEntity extends EntityBase {
+  kind: 'npc' | 'object';
+  role: InteractableId;
+  /** Null outside the frontier. */
+  node: NodeId | null;
+  casting: null;
+}
+
+export type Entity = PlayerEntity | EnemyEntity | NpcEntity;
 
 /** The one place speed modifiers plug in. Prediction gets the same number through SelfMove.spd. */
 export function getMoveSpeed(e: Entity): number {
   if (e.state === 'dead') return 0;
-  return (e.kind === 'player' ? PLAYER_SPEED : e.def.speed) * e.mods.speed;
+  switch (e.kind) {
+    case 'player': return PLAYER_SPEED * e.mods.speed * (e.carrying === null ? 1 : CARRY_SPEED);
+    case 'enemy': return e.def.speed * e.mods.speed;
+    default: return 0;
+  }
 }
 
 export function createPlayer(id: number, name: string, classId: ClassId, level: number, x: number, z: number, yaw: number, world: CollisionWorld): PlayerEntity {
@@ -124,7 +148,7 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
       stats: { power: stats.power, armor: stats.armor, crit: stats.crit }, threat: 0, queued: null,
     },
     inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {} },
-    god: false, control: createPlayerControl(), outbox: [], viewReset: false,
+    zoneId: 'sandbox', quests: EMPTY_QUESTS, carrying: null, god: false, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }
 
@@ -134,8 +158,16 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
     kind: 'enemy', id, name: def.name, level, def, slot, hp: stats.maxHp, stats, radius: def.radius,
     move: createMoveState(x, z, yaw, world), home: { x, z }, roam, ai: createEnemyAi(yaw),
     ...freshCombatState(), threat: createThreatTable(), credit: new Set(), casting: null, cooldowns: new Map(), spent: new Set(),
-    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null,
+    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, guardDamage: 0, awakeUntil: 0,
     wire: blankWire(id, 'enemy', def.id),
+  };
+}
+
+export function createNpc(id: number, role: InteractableId, name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld): NpcEntity {
+  const kind = role === 'elder' || role === 'merchant' || role === 'guard' || role === 'villager' ? 'npc' : 'object';
+  return {
+    kind, role, node, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0 }, radius: 0.5,
+    move: createMoveState(x, z, yaw, world), ...freshCombatState(), casting: null, wire: blankWire(id, kind, role),
   };
 }
 
@@ -146,7 +178,7 @@ function freshCombatState() {
   };
 }
 
-function blankWire(id: number, k: 'player' | 'enemy', d: string): EntityFull {
+function blankWire(id: number, k: EntityKind, d: string): EntityFull {
   return { id, k, d, n: '', lvl: 1, x: 0, z: 0, h: 0, yaw: 0, hp: 0, mhp: 0, st: 'idle', tgt: null, cast: null, auras: [], spd: 0 };
 }
 
@@ -177,4 +209,9 @@ export function refreshWire(e: Entity, world: CollisionWorld): void {
   w.cast = e.cast;
   w.auras = e.auras;
   w.spd = Math.round(e.spd * 10) / 10;
+  if (e.kind === 'player') w.meta = e.carrying !== null ? CARRYING : w.meta ? EMPTY_HANDED : undefined;
 }
+
+/** So others see the crate. Shared objects, because snapshots compare them by reference. */
+const CARRYING = { carrying: true };
+const EMPTY_HANDED = { carrying: false };

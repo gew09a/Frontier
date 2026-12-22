@@ -1,4 +1,5 @@
 import type { EnemyEntity, Entity } from '../entities.ts';
+import { nearbySafe } from '../safe.ts';
 import type { Zone } from '../zone.ts';
 import { isClear, steerToward } from './steering.ts';
 import { stopMoving, type AiState } from './types.ts';
@@ -46,12 +47,13 @@ export const idleState: AiState = {
 function pickGoal(zone: Zone, e: EnemyEntity): boolean {
   // Prefer a walk worth taking, but accept short ones for enemies with a tiny patch.
   const minTravel = Math.min(1.2, e.roam * 0.6);
+  const safe = nearbySafe(zone, e.home.x, e.home.z, e.roam + 3);
   for (let i = 0; i < 8; i++) {
     const a = zone.rng() * Math.PI * 2;
     const d = Math.sqrt(zone.rng()) * e.roam;
     const x = e.home.x + Math.sin(a) * d, z = e.home.z + Math.cos(a) * d;
     if (Math.hypot(x - e.move.x, z - e.move.z) < minTravel) continue;
-    if (!isClear(zone.collision, x, z, e.radius + 0.15, zone.keepOut)) continue;
+    if (!isClear(zone.collision, x, z, e.radius + 0.15, safe)) continue;
     e.ai.goalX = x;
     e.ai.goalZ = z;
     return true;
@@ -74,7 +76,7 @@ export const roamState: AiState = {
     // Give up instead of rubbing against a rock or a friend.
     else if (zone.now - ai.bestAt > STUCK_MS) return 'idle';
 
-    const dir = steerToward(zone.collision, move.x, move.z, ai.goalX, ai.goalZ, e.radius, ai.side, zone.keepOut);
+    const dir = steerToward(zone.collision, move.x, move.z, ai.goalX, ai.goalZ, e.radius, ai.side, nearbySafe(zone, move.x, move.z));
     ai.side = dir.side;
     ai.wishX = dir.x;
     ai.wishZ = dir.z;

@@ -3,7 +3,7 @@ import { respawn } from './combat/death.ts';
 import { clearQueue } from './combat/playerCasts.ts';
 import { stopCasting } from './combat/stopCasting.ts';
 import { createPlayerControl } from './control.ts';
-import { refreshWire, type PlayerEntity } from './entities.ts';
+import { getMoveSpeed, refreshWire, type PlayerEntity } from './entities.ts';
 import type { Zone } from './zone.ts';
 
 /**
@@ -17,7 +17,7 @@ export function reclaimPlayer(zone: Zone, p: PlayerEntity): void {
   stopCasting(zone, p, 'cancelled');
   p.target = null;
   p.self.auto = false;
-  p.control = createPlayerControl();
+  p.control = createPlayerControl(getMoveSpeed(p));
   copyMoveState(createMoveState(p.move.x, p.move.z, p.move.yaw, zone.collision), p.move);
   p.spd = 0;
   // Messages meant for the old connection. The welcome that follows says everything that matters.

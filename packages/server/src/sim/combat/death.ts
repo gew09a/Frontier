@@ -1,7 +1,8 @@
 import { CORPSE_MS, ENEMIES, RESPAWN_AURA, removeThreat } from '@frontier/shared';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import { teleportPlayer } from '../teleport.ts';
-import { spawnPoint } from '../spawnPoint.ts';
+import { onEnemyDied, onPlayerDied } from '../../world/events.ts';
+import { respawnPoint } from '../spawnPoint.ts';
 import { emitAt, removeEntity, type Zone } from '../zone.ts';
 import { applyAura } from './auras.ts';
 import { rollDrops } from './loot.ts';
@@ -22,13 +23,14 @@ export function die(zone: Zone, e: Entity, by: number | null): void {
   e.auras = [];
   e.mods = NEUTRAL_MODS;
   emitAt(zone, { e: 'death', id: e.id, by }, e.move.x, e.move.z);
-  if (e.kind === 'player') playerDied(zone, e); else enemyDied(zone, e);
+  if (e.kind === 'player') playerDied(zone, e); else if (e.kind === 'enemy') enemyDied(zone, e);
 }
 
 function playerDied(zone: Zone, p: PlayerEntity): void {
   clearQueue(p, 'dead');
   p.self.auto = false;
   for (const e of zone.enemies.values()) removeThreat(e.threat, p.id);
+  onPlayerDied(zone, p);
 }
 
 function enemyDied(zone: Zone, e: EnemyEntity): void {
@@ -38,21 +40,25 @@ function enemyDied(zone: Zone, e: EnemyEntity): void {
   e.threat.target = null;
   e.corpseUntil = zone.now + CORPSE_MS;
   // The next one is on its way; the body stays for the looters independently of that.
+  const { slot } = e;
   if (e.slot) {
     const wait = e.slot.spawn.respawnMs ?? ENEMIES[e.slot.spawn.enemy].respawnMs;
     e.slot.entityId = null;
     e.slot.respawnAt = wait > 0 ? zone.now + wait : Infinity;
     e.slot = null;
   }
-  const earners = [...e.credit].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p);
+  // Leading a pack to the town guards is a rescue, not a harvest.
+  const earned = e.guardDamage < e.stats.maxHp / 2;
+  const earners = earned ? [...e.credit].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p) : [];
   grantKillXp(zone, e, earners);
   rollDrops(zone, e, earners);
+  onEnemyDied(zone, e, slot, earners);
 }
 
-/** Player pressed "respawn": back at the zone spawn, whole, briefly untouchable. Nothing is lost. */
+/** Player pressed "respawn": back at the nearest safe waystone, whole, briefly untouchable. Nothing is lost. */
 export function respawn(zone: Zone, p: PlayerEntity): void {
   if (p.state !== 'dead') return;
-  const at = spawnPoint(zone, p.id % 8);
+  const at = respawnPoint(zone, p.move.x, p.move.z, p.id % 8);
   p.state = 'idle';
   p.hp = p.stats.maxHp;
   p.target = null;

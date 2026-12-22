@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER_SPEED } from '@frontier/shared';
+import { PLAYER_SPEED, paceNotice } from '@frontier/shared';
 import { Prediction, type PredictedPose } from '../src/net/Prediction.ts';
 import { FRAME_S, FakeServer, netLoop, world } from './helpers.ts';
 
@@ -57,6 +57,23 @@ describe('Prediction', () => {
     expect(client.state.z).toBeCloseTo(server.state.z, 6);
   });
 
+  it('slows down on the very command the server announced: no correction, going in or out', () => {
+    const run = (notice: number) => {
+      const client = new Prediction(world, -10, 10, 0);
+      const server = new FakeServer(-10, 10);
+      const loop = netLoop(client, server, 4, () => ({ x: 1, z: 0, yaw: Math.PI / 2 }));
+      for (let i = 0; i < 150; i++) {
+        if (i === 50) server.slowTo(PLAYER_SPEED * 0.5, notice);
+        if (i === 100) server.slowTo(PLAYER_SPEED, notice);
+        loop.frame();
+      }
+      return client.errorStats().max;
+    };
+    expect(run(paceNotice(66))).toBeLessThan(1e-9);
+    // What it is for: the same slow without notice.
+    expect(run(0)).toBeGreaterThan(0.25);
+  });
+
   it('halves the visual offset every 100 ms', () => {
     const p = new Prediction(world, 0, 10, 0);
     p.step(0, 0, 0, false);
@@ -79,7 +96,7 @@ describe('Prediction', () => {
     const server = new FakeServer(0, 10);
     const loop = netLoop(client, server, 4, circle);
     for (let i = 0; i < 120; i++) loop.frame();
-    server.speed = PLAYER_SPEED * 0.35;
+    server.slowTo(PLAYER_SPEED * 0.35, 0);
     for (let i = 0; i < 60; i++) loop.frame();
     expect(client.speed).toBeCloseTo(PLAYER_SPEED * 0.35);
     client.resetStats();

@@ -14,7 +14,7 @@ export function stopCasting(zone: Zone, e: Entity, reason: CastStopReason, by?: 
   e.cast = null;
   if (e.kind === 'player') {
     settleSwing(e, cast.start, zone.now);
-    e.self.gcdEnd = 0;
+    if (cast.def.gcd) e.self.gcdEnd = 0;
     e.busyUntil = zone.now;
   } else {
     cancelTelegraphs(zone, e.id, false);

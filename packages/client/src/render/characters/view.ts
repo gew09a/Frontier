@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ENEMIES, hashString, PLAYER_RADIUS, type EnemyId, type School } from '@frontier/shared';
 import type { AnchorName, CharacterAction, CharacterDesc, CharacterView } from '../../contracts.ts';
-import { outlineMaterial, SCHOOL_GLOW, tone, toonCharacterMaterial } from '../materials/index.ts';
+import { outlineMaterial, SCHOOL_GLOW, tone, toonCharacterMaterial, viewFocus } from '../materials/index.ts';
 import { createAnimator } from './animator.ts';
 import { buildBody, type BuiltBody, type CharacterDefinition } from './body.ts';
 import { B, instantiateRig } from './rig.ts';
@@ -68,12 +68,15 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   const muzzle = { idle: rig.index[def.muzzle.bone]!, cast: rig.index[(def.castMuzzle ?? def.muzzle).bone]! };
   const glows = (def.glows ?? ['glowR', 'glowL']).map((n) => inst.bones[rig.index[n]!]!);
   for (const b of [B.glowR, B.glowL]) inst.bones[b]!.scale.setScalar(0.0001);
+  const carry = rig.index.carry === undefined ? null : inst.bones[rig.index.carry]!;
+  let carryOn = false, carryT = 0;
+  carry?.scale.setScalar(0.0001);
   const motionIn = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 };
 
   const view: FrontierCharacter = {
     object,
     height: def.height * scale,
-    radius: ENEMIES[desc.def as EnemyId]?.radius ?? PLAYER_RADIUS,
+    radius: def.radius !== undefined ? def.radius * scale : ENEMIES[desc.def as EnemyId]?.radius ?? PLAYER_RADIUS,
     triangles: body.triangles,
     get footfalls() { return anim.footfalls; },
     play(action: CharacterAction, ms?: number) { anim.play(action, ms); },
@@ -100,14 +103,26 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       const c = tmpColor.setHex(color);
       fx[8] = c.r; fx[9] = c.g; fx[10] = c.b; fx[11] = 0.55;
     },
+    setCarrying(on) { carryOn = on; anim.burden(on); },
     setHighlight(on) { highlightTarget = on ? 1 : 0; },
     update(dt, motion) {
       if (disposed) return;
       motionIn.speed = motion.speed; motionIn.moveAngle = motion.moveAngle; motionIn.grounded = motion.grounded; motionIn.vy = motion.vy;
       motionIn.yaw = object.rotation.y;
       anim.update(dt, motionIn);
+      if (viewFocus.on) {
+        // Past ~35 m the ink line is thinner than a pixel, and the sun's shadow map ends at 20 m.
+        const d = Math.sqrt((object.position.x - viewFocus.x) ** 2 + (object.position.z - viewFocus.z) ** 2) - def.height * scale;
+        ink.visible = d < (ink.visible ? 36 : 33);
+        mesh.castShadow = d < 26;
+      }
       flash = Math.max(0, flash - dt * 9 * (0.35 + flash));
       highlight += (highlightTarget - highlight) * Math.min(1, dt * 18);
+      if (carry && carryT !== (carryOn ? 1 : 0)) {
+        carryT = carryOn ? Math.min(1, carryT + dt * 4.5) : Math.max(0, carryT - dt * 7);
+        // Lands on the back with a little bounce.
+        carry.scale.setScalar(Math.max(0.0001, carryOn ? carryT * (1 + 0.5 * Math.sin(carryT * Math.PI) * (1 - carryT)) : carryT));
+      }
       const lvl = anim.castLevel, dead = anim.deadLevel;
       fx[3] = 0.5 + lvl; fx[7] = rimBase * (1 - dead * 0.6); fx[12] = flash;
       // Embers flare while winding up and die with their owner.

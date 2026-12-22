@@ -1,4 +1,4 @@
-import type { CollisionWorld, ZoneDef } from '@frontier/shared';
+import type { CollisionWorld, NodeId, WireNode, ZoneDef } from '@frontier/shared';
 import type { Input } from '../input/Input.ts';
 import { createClockSync } from '../net/ClockSync.ts';
 import type { ConnectionStatus } from '../net/Connection.ts';
@@ -8,6 +8,7 @@ import { createEventDirector } from './combat/EventDirector.ts';
 import { createImpactClock } from './combat/ImpactClock.ts';
 import { createEventBus } from './EventBus.ts';
 import { createIntents } from './Intents.ts';
+import { findInteractable } from './interaction.ts';
 import { createLocalPlayer } from './LocalPlayer.ts';
 import { placeEntities } from './placement.ts';
 import { createSession } from './Session.ts';
@@ -21,6 +22,12 @@ const MAX_FRAME_S = 0.25;
  * stall is a pause: carry on from where we stand. Kept below the server's limit by a round trip.
  */
 const PAUSE_MS = 650;
+/**
+ * The browser stamps a frame with the moment it was due, which after a stall can lie most of the
+ * stall in the past. Believed as it is, that splits one long pause into two short ones, and the time
+ * lost comes back as movement the server no longer pays for. So a stamp may be this old, no older.
+ */
+const STALE_STAMP_MS = 40;
 
 export interface CoreOptions {
   url: string;
@@ -28,6 +35,8 @@ export interface CoreOptions {
   input: Pick<Input, 'forward' | 'right' | 'mouselook' | 'consumeTaps'>;
   camera: { readonly yaw: number };
   onWorld(world: CollisionWorld, yaw: number): void;
+  /** See SessionDeps.onNodes. */
+  onNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
   onRemove(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
   onRefused(message: string, code: string): void;
@@ -53,12 +62,12 @@ export function createCore(o: CoreOptions) {
     gcdStart: () => caster.gcdStart,
     gcdEnd: () => caster.gcdEnd,
     cooldownEnd: (abil) => caster.cooldownEnd(abil),
-    cast: () => caster.cast,
+    cast: () => caster.cast ?? channel.cast,
     queued: () => caster.queued,
   });
   const prediction = new Prediction({ bounds: o.zone.bounds, height: o.zone.height, query: () => [] });
 
-  const { intents, caster } = createIntents({
+  const { intents, caster, channel } = createIntents({
     state, bus, prediction, clock: impacts,
     send: (m) => session.send(m),
     flush: () => session.flushInput(),
@@ -83,11 +92,12 @@ export function createCore(o: CoreOptions) {
   bus.on('local:castEnd', () => local.release(performance.now()));
 
   const session = createSession({
-    url: o.url, state, bus, clock, interp, prediction, director, impacts, caster,
+    url: o.url, state, bus, clock, interp, prediction, director, impacts, caster, channel,
     onWorld(world, yaw) {
       local.place(yaw);
       o.onWorld(world, yaw);
     },
+    onNodes: (nodes) => o.onNodes?.(nodes),
     onRemove: o.onRemove,
     onStatus(status, attempt) {
       if (status !== 'open') local.halt();
@@ -101,7 +111,8 @@ export function createCore(o: CoreOptions) {
   return {
     bus, state, clock, interp, impacts, prediction, intents, caster, director, local, session,
     /** Advance everything to `now`. Returns the frame time (s), real time since the last frame (ms) and the time others are drawn at. */
-    frame(now: number): { dt: number; elapsed: number; renderTime: number } {
+    frame(stamp: number): { dt: number; elapsed: number; renderTime: number } {
+      const now = Math.max(stamp, performance.now() - STALE_STAMP_MS);
       const elapsed = last ? now - last : 16.7;
       last = now;
       const dt = Math.min(MAX_FRAME_S, elapsed / 1000);
@@ -114,10 +125,14 @@ export function createCore(o: CoreOptions) {
         if (state.connected) {
           o.beforeMove?.(dt);
           local.update(dt, now);
+          channel.update();
           caster.update();
           state.spend(caster.pendingCost);
         }
         placeEntities(state, local, dt, renderTime, interp.latestSnap);
+        state.locate();
+        // With both hands on a crate F does nothing, so nothing may offer it.
+        state.interactId = state.connected && !channel.cast ? findInteractable(state, o.camera.yaw) : null;
         director.update(renderTime);
         state.syncHealth(director.isHeld);
       }

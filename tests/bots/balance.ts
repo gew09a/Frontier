@@ -52,26 +52,33 @@ export function dress(p: PlayerEntity, level: number): void {
 
 export interface Raid { wins: number; seconds: number; deaths: number }
 
-/** Warrior + mage + ranger against the champion. */
-export function raid(skill: Skill, runs = 30): Raid {
+export interface RaidSetup {
+  boss?: EnemyId;
+  /** Of the boss and the party; the party wears typical gear. Undefined = the boss's own level, a naked level 1 party. */
+  level?: number;
+  /** First one tanks, mages keep everybody standing. */
+  party?: readonly ClassId[];
+}
+
+/** A group against a boss. Default: warrior, mage and ranger against the champion. */
+export function raid(skill: Skill, runs = 30, { boss: id = 'champion', level, party: classes = ['warrior', 'mage', 'ranger'] }: RaidSetup = {}): Raid {
   const seconds: number[] = [];
   let deaths = 0, wins = 0;
   for (let seed = 1; seed <= runs; seed++) {
-    const a = createArena(emptyField([{ enemy: 'champion', x: 0, z: 0, roam: 0, respawnMs: 1e9 }]), seed);
-    const boss = a.enemy('champion');
-    const w = a.join('warrior', 0, 6), m = a.join('mage', 4, 17), r = a.join('ranger', -4, 17);
-    const party = [w, m, r];
+    const a = createArena(emptyField([{ enemy: id, x: 0, z: 0, roam: 0, respawnMs: 1e9, ...(level ? { level } : {}) }]), seed);
+    const boss = a.enemy(id);
+    const party = classes.map((c, i) => a.join(c, i === 0 ? 0 : (i % 2 ? 1 : -1) * (3 + i), i === 0 ? 6 : 17));
+    if (level) for (const s of party) { dress(s.p, level); setLevel(a.zone, s.p, level); }
     // Adds first, then the boss. The tank stays on the boss.
     const add = () => [...a.zone.enemies.values()].find((e) => e.summoner === boss.id && e.state !== 'dead') ?? null;
     const bossUp = () => (boss.state === 'dead' ? null : boss);
     const pulled = () => boss.state === 'combat';
     const from = a.now;
-    a.run(LIMIT_MS, () => {
-      PLAY.warrior(a, w, { target: bossUp, tank: true }, skill);
-      if (pulled() && a.now - from > 2500) {
-        PLAY.mage(a, m, { target: () => add() ?? bossUp(), friends: () => party }, skill);
-        PLAY.ranger(a, r, { target: () => add() ?? bossUp() }, skill);
-      }
+    a.run(LIMIT_MS * 2, () => {
+      party.forEach((s, i) => {
+        if (i > 0 && !(pulled() && a.now - from > 2500)) return;
+        PLAY[classes[i]!](a, s, i === 0 ? { target: bossUp, tank: true } : { target: () => add() ?? bossUp(), friends: () => party }, skill);
+      });
       return boss.state === 'dead' || party.every((s) => s.p.state === 'dead') || (a.now - from > 6000 && !pulled());
     });
     deaths += party.filter((s) => s.p.state === 'dead').length;

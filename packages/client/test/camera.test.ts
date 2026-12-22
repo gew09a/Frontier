@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { SANDBOX } from '@frontier/shared';
+import { SANDBOX, createCollisionWorld, type Collider } from '@frontier/shared';
 import type { ClientSettings } from '../src/contracts.ts';
 import { createOrbitCamera } from '../src/render/camera.ts';
 import { pickBody, type PickBody } from '../src/render/targeting.ts';
@@ -47,21 +47,42 @@ describe('orbit camera', () => {
     }
   });
 
-  it('keeps its distance and looks over a rock at the player\'s back', () => {
+  it('never moves for a wall behind the player, and says that one is in the way', () => {
+    const wall: Collider = { k: 'box', x: 0, z: 3, hx: 6, hz: 0.8, yaw: 0, h: 5, tag: 'stone_wall' };
     const { cam, orbit } = rig();
-    const rock = SANDBOX.colliders[0]!;
-    if (rock.k !== 'circle') throw new Error('expected a boulder');
-    const x = rock.x, z = rock.z - rock.r - 0.5;
+    orbit.setWorld(createCollisionWorld(SANDBOX.bounds, [wall], () => 0));
     orbit.yaw = Math.PI;
-    const open = () => cam.position.y - world.height(x, z);
-    for (let k = 0; k < 90; k++) {
-      orbit.update(1 / 60, x, world.height(x, z), z);
-      expect(orbit.distance).toBeGreaterThan(2.5);
-    }
-    expect(Math.asin((open() - 1.65) / orbit.distance)).toBeGreaterThan(orbit.pitch + 0.3);
-    // Step away and the view settles back to the angle the player chose.
-    for (let k = 0; k < 200; k++) orbit.update(1 / 60, 0, world.height(0, 8), 8);
-    expect(orbit.distance).toBeCloseTo(9, 1);
+    const walk = (x: number, frames: number) => { for (let k = 0; k < frames; k++) { orbit.update(1 / 60, x, 0, 0); expect(orbit.distance).toBeCloseTo(9, 1); } };
+    walk(0, 40);
+    expect(cam.position.z).toBeGreaterThan(5);
+    expect(orbit.blocked).toBeGreaterThan(0.95);
+    // Opening and closing take a few frames each: neither may pop.
+    let last = orbit.blocked, step = 0;
+    for (let x = 0; x < 12; x += 0.1) { orbit.update(1 / 60, x, 0, 0); step = Math.max(step, Math.abs(orbit.blocked - last)); last = orbit.blocked; }
+    walk(12, 40);
+    expect(orbit.blocked).toBeLessThan(0.05);
+    expect(step).toBeLessThan(0.25);
+  });
+
+  it('opens a stretch of town wall, not a keyhole, and only the house in the way', () => {
+    const wall = (x: number): Collider => ({ k: 'box', x, z: 3, hx: 2.5, hz: 0.8, yaw: 0, h: 5, tag: 'stone_wall' });
+    const house: Collider = { k: 'box', x: 6, z: 6, hx: 2, hz: 1.5, yaw: 0, h: 5, tag: 'cottage' };
+    const { orbit } = rig();
+    orbit.setWorld(createCollisionWorld(SANDBOX.bounds, [wall(-10), wall(-5), wall(0), wall(5), wall(10), house], () => 0));
+    orbit.yaw = Math.PI;
+    const settle = (x: number, z: number) => { for (let k = 0; k < 90; k++) orbit.update(1 / 60, x, 0, z); return orbit.blockers.filter((b) => b.w > 0.9).map((b) => b.x).sort((a, b) => a - b); };
+    expect(settle(0, 0)).toEqual([-5, 0, 5]);
+    expect(settle(6, 4.2)).toEqual([6]);
+    expect(settle(-14, 8)).toEqual([]);
+  });
+
+  it('looks over what is lower than the line of sight without opening anything', () => {
+    const hut: Collider = { k: 'box', x: 0, z: 5, hx: 2, hz: 0.5, yaw: 0, h: 2, tag: 'ruin_wall' };
+    const { orbit } = rig();
+    orbit.setWorld(createCollisionWorld(SANDBOX.bounds, [hut], () => 0));
+    orbit.yaw = Math.PI;
+    for (let k = 0; k < 40; k++) orbit.update(1 / 60, 0, 0, 0);
+    expect(orbit.blocked).toBe(0);
   });
 
   it('shakes the picture only, and only for a moment', () => {

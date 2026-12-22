@@ -1,0 +1,130 @@
+import * as THREE from 'three';
+import { mulberry32 } from '@frontier/shared';
+import { createWorldMaterial } from '../../materials/index.ts';
+import { flower, grassTuft, pebble, propGeometry, type Prop } from '../kit/index.ts';
+import type { GroundData } from './ground.ts';
+import { tube } from '../../materials/geo/index.ts';
+import { part } from '../kit/prop.ts';
+import { PAL } from '../../materials/index.ts';
+
+/**
+ * Ground cover that exists only around the player. A fixed set of tufts lives on a tile that wraps
+ * with the player's position in the vertex shader, which also reads ground height, colour and mask:
+ * endless meadow, zero CPU, zero uploads, and nothing grows on roads or in town.
+ */
+const focus = { value: new THREE.Vector2() };
+
+const PARS = (k: Kind) => /* glsl */`
+uniform sampler2D uHeight, uGroundColor, uMask;
+uniform vec4 uRect;
+uniform vec2 uFocus;
+const float TILE = ${k.tile.toFixed(1)};
+float hgt( vec2 p ) {
+  // Exactly frontierHeight(): same grid, same diagonal.
+  vec2 g = clamp( ( p - uRect.xy ) / 2.5, vec2( 0.0 ), vec2( textureSize( uHeight, 0 ) ) - 1.0001 ), c = floor( g ), f = g - c;
+  ivec2 i = ivec2( c );
+  float a = texelFetch( uHeight, i, 0 ).r, b = texelFetch( uHeight, i + ivec2( 1, 0 ), 0 ).r, d = texelFetch( uHeight, i + ivec2( 0, 1 ), 0 ).r, e = texelFetch( uHeight, i + ivec2( 1, 1 ), 0 ).r;
+  return f.x >= f.y ? a + ( b - a ) * f.x + ( e - b ) * f.y : a + ( e - d ) * f.x + ( d - a ) * f.y;
+}
+float h1( vec2 p ) { return fract( sin( dot( p, vec2( 41.3, 289.1 ) ) ) * 43758.5453 ); }
+float n1( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h1( i ), h1( i + vec2( 1, 0 ) ), f.x ), mix( h1( i + vec2( 0, 1 ) ), h1( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+float ashOf( vec2 p ) { float w = sin( p.x * 0.045 + 0.9 ) * 14.0 + sin( p.x * 0.013 - p.y * 0.02 ) * 12.0; return 1.0 - smoothstep( -95.0, 5.0, p.y + w ); }
+vec3 vSpot;
+vec3 vPos;
+`;
+
+/** Runs first: decides where this instance is, whether it lives, and what colour it takes. */
+const PLACE = (k: Kind) => /* glsl */`
+{
+  vec2 b = instanceMatrix[3].xz;
+  b += floor( ( uFocus - b ) / TILE + 0.5 ) * TILE;
+  vec2 uv = ( b - uRect.xy ) / uRect.zw;
+  vec4 m = texture2D( uMask, uv ), gc = texture2D( uGroundColor, uv );
+  float r = h1( floor( b * 3.0 ) + 0.5 ), ash = ashOf( b ), alive;
+  ${k.live}
+  alive *= step( m.g, 0.4 ) * step( ( 1.0 - m.r ) * 8.0, 60.0 ) * step( 2.7 + r * 0.8, ( 1.0 - m.r ) * 8.0 );
+  alive *= step( 0.0, uv.x ) * step( uv.x, 1.0 ) * step( 0.0, uv.y ) * step( uv.y, 1.0 );
+  // Shrink toward the edge of the tile, so nothing pops in.
+  float edge = 1.0 - smoothstep( 0.36, 0.49, length( b - uFocus ) / TILE );
+  vSpot = vec3( b, alive * edge );
+  vPos = vec3( b.x, hgt( b ), b.y );
+  ${k.tint}
+}
+`;
+
+interface Kind { name: string; prop: Prop; count: number; tile: number; scale: readonly [number, number]; live: string; tint: string }
+
+const KINDS: readonly Kind[] = [
+  {
+    name: 'grass', prop: grassTuft(3, 0.46, 4), count: 3500, tile: 62, scale: [0.75, 1.6],
+    live: 'alive = step( r, gc.a * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) ) );',
+    tint: 'vColor.rgb = color.rgb * mix( gc.rgb * 1.32, vec3( 0.62, 0.55, 0.16 ), 0.18 * ( 1.0 - ash ) ) * ( 0.92 + 0.3 * h1( b ) );',
+  },
+  {
+    name: 'flower', prop: flower(9, '#ffffff'), count: 280, tile: 62, scale: [0.85, 1.35],
+    live: 'alive = step( 0.56, n1( b * 0.13 + 50.0 ) ) * step( ash, 0.12 ) * step( m.b, 0.1 );',
+    tint: 'float q = n1( b * 0.05 ); vec3 pet = q < 0.4 ? vec3( 1.0, 0.87, 0.62 ) : q < 0.62 ? vec3( 0.87, 0.32, 0.17 ) : vec3( 0.34, 0.69, 0.62 ); vColor.rgb = color.g > 0.8 ? color.rgb * pet : color.rgb;',
+  },
+  {
+    name: 'pebble', prop: pebble(5), count: 190, tile: 62, scale: [0.6, 2.2],
+    live: 'alive = step( r, 0.75 );',
+    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.95, 0.92, 0.88 ), gc.rgb * 1.5, 0.45 + 0.35 * ash ) * ( 0.75 + 0.4 * h1( b ) );',
+  },
+  {
+    // The north's answer to grass: charred stalks with a coal at the tip.
+    name: 'cinderweed', prop: cinderweed(), count: 420, tile: 62, scale: [0.7, 1.7],
+    live: 'alive = step( r, ( smoothstep( 0.45, 0.85, ash ) + smoothstep( 0.3, 0.6, m.b ) ) * smoothstep( 0.35, 0.65, n1( b * 0.11 ) ) );',
+    tint: '',
+  },
+];
+
+function cinderweed(): Prop {
+  const r = mulberry32(6), stalks = [0, 1, 2, 3].map((i) => { const a = i * 1.7 + r(), h = 0.34 + r() * 0.3, o = 0.05 + r() * 0.08; return { a, h, o }; });
+  const sway = (_x: number, y: number) => Math.max(0, y) * 0.22;
+  return stalks.flatMap(({ a, h, o }, i) => {
+    const X = Math.sin(a), Z = Math.cos(a), tip = [X * o * 3, h, Z * o * 3] as const;
+    const out: Prop = [part(tube([[X * o, -0.04, Z * o], [X * o * 1.6, h * 0.6, Z * o * 1.6], tip], [0.02, 0.013, 0.007], 3), { c: PAL.coal, sway, v: 0.1 })];
+    if (i % 2 === 0) out.push(part(tube([[tip[0], tip[1] - 0.02, tip[2]], [tip[0] * 1.15, tip[1] + 0.07, tip[2] * 1.15]], [0.026, 0.003], 4), { c: PAL.ember, glow: 0.8, sway, v: 0 }));
+    return out;
+  });
+}
+
+export interface Foliage { readonly object: THREE.Group; update(x: number, z: number, density: number): void; dispose(): void }
+
+export function createFoliage(g: GroundData): Foliage {
+  const object = new THREE.Group(), made: { mesh: THREE.InstancedMesh; mat: THREE.Material; n: number }[] = [];
+  object.name = 'foliage';
+  const rnd = mulberry32(31337), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
+  for (const k of KINDS) {
+    const mat = createWorldMaterial({
+      key: `cover-${k.name}`,
+      patch: (sh) => {
+        Object.assign(sh.uniforms, g.uniforms, { uFocus: focus });
+        sh.vertexShader = sh.vertexShader
+          .replace('void main() {', `${PARS(k)}\nvoid main() {`)
+          .replace('#include <color_vertex>', `#include <color_vertex>\n${PLACE(k)}`)
+          .replace('#include <project_vertex>', 'vec3 wpos = mat3( instanceMatrix ) * transformed * vSpot.z + vPos;\nvec4 mvPosition = viewMatrix * vec4( wpos, 1.0 );\ngl_Position = projectionMatrix * mvPosition;')
+          .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4( wpos, 1.0 );')
+          // Wind phase must come from the wrapped position, not from the tile.
+          .replace('vec3 wp = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;', 'vec3 wp = vPos + transformed;');
+      },
+    });
+    const mesh = new THREE.InstancedMesh(propGeometry(k.prop), mat, k.count);
+    for (let i = 0; i < k.count; i++) {
+      const size = k.scale[0] + (k.scale[1] - k.scale[0]) * rnd() ** 1.5;
+      mesh.setMatrixAt(i, m.compose(p.set((rnd() - 0.5) * k.tile, 0, (rnd() - 0.5) * k.tile), q.setFromAxisAngle(up, rnd() * 6.283), s.setScalar(size)));
+    }
+    mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = k.name;
+    object.add(mesh);
+    made.push({ mesh, mat, n: k.count });
+  }
+  return {
+    object,
+    update(x, z, density) {
+      focus.value.set(x, z);
+      // Instances are in random order, so drawing fewer thins evenly. Used inside walls, where little grows anyway.
+      for (const f of made) f.mesh.count = Math.round(f.n * density);
+    },
+    dispose() { for (const f of made) { f.mesh.geometry.dispose(); f.mesh.dispose(); f.mat.dispose(); } },
+  };
+}

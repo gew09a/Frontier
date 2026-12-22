@@ -65,6 +65,14 @@
 .hud.is-calm .np__loot { animation: none; }
 @keyframes np-loot { to { translate: 0 -6px; } }
 
+.np__sign { display: none; position: absolute; left: -18px; bottom: 28px; width: 36px; height: 36px; }
+.np__sign:is(.is-offer, .is-ready, .is-active) { display: block; }
+.np__sign:is(.is-hand, .is-crate, .is-travel) { display: block; left: -16px; width: 32px; height: 32px; }
+.np__sign.is-ready, .np__sign.is-hand, .np__sign.is-crate { animation: np-loot .7s infinite alternate ease-in-out; }
+.hud.is-calm .np__sign { animation: none; }
+.is-mute .np__row { display: none; }
+.is-mute .np__sign { bottom: 6px; }
+
 .np__marks { display: flex; gap: 2px; }
 .np__mark { width: 19px; height: 19px; border: 2px solid var(--ink); }
 .np__speech {

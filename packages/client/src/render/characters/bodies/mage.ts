@@ -2,6 +2,7 @@ import { PAL } from '../../materials/palette.ts';
 import { block, dome, join, loft, tube, warp, xf, type V3, type WeightFn } from '../../materials/geo/index.ts';
 import { chain, type Body, type CharacterDefinition } from '../body.ts';
 import { staffAnims } from '../clips/staff.ts';
+import { carryPack } from './carry.ts';
 import { belt, boot, castGlow, fist, limb } from '../parts.ts';
 import type { RigSpec } from '../rig.ts';
 
@@ -11,6 +12,7 @@ const RIG: RigSpec = {
   hipY: 0.84, hipW: 0.12, thigh: 0.36, shin: 0.34, ankle: 0.12, toe: 0.15, heel: 0.07,
   spineY: 0.98, chestY: 1.14, neckY: 1.44, shoulderX: 0.25, shoulderY: 1.37, upperArm: 0.28, foreArm: 0.27,
   extras: [
+    { name: 'carry', parent: 'chest', pos: [0, 1.36, -0.24], drive: { k: 'glow' } },
     { name: 'skirtF', parent: 'hips', pos: [0, 0.96, 0.1], drive: { k: 'skirt', face: 'F', amount: 0.62 } },
     { name: 'skirtB', parent: 'hips', pos: [0, 0.96, -0.1], drive: { k: 'skirt', face: 'B', amount: 0.7 } },
     { name: 'skirtR', parent: 'hips', pos: [-0.1, 0.96, 0], drive: { k: 'skirt', face: 'R', amount: 0.5 } },
@@ -127,5 +129,6 @@ export const mage: CharacterDefinition = {
     castGlow(b, 'glowL', 0.085, [0, -0.13, 0.05]);
     castGlow(b, 'glowS', 0.12);
     staff(b);
+    carryPack(b);
   },
 };

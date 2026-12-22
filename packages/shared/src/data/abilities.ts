@@ -1,4 +1,4 @@
-import type { ClassId, PlayerAbilityDef } from './types.ts';
+import type { AbilityDef, ClassId, PlayerAbilityDef } from './types.ts';
 
 /**
  * Player abilities. Everything about timing, cost and power is here; the engine only interprets.
@@ -145,3 +145,14 @@ export const ABILITIES: Readonly<Record<string, PlayerAbilityDef>> = Object.from
 export function abilitiesForClass(classId: ClassId): PlayerAbilityDef[] {
   return list.filter((a) => a.classId === classId).sort((a, b) => a.slot - b.slot);
 }
+
+/**
+ * Casts the server starts for a player who uses something in the world. They are on no hotbar and
+ * are never requested by id: the client learns of them through `castStart` and its own entity's `cast`.
+ */
+export const WORLD_ABILITIES: Readonly<Record<'use_crate', AbilityDef>> = {
+  use_crate: {
+    id: 'use_crate', name: 'Lifting a crate', desc: '', school: 'physical', target: 'none', area: { k: 'single' }, range: 0, castMs: 2000, cooldownMs: 0, gcd: false, cost: 0,
+    projectileSpeed: 0, impactDelayMs: 0, effects: [], breaksOnDamage: true, fx: { cast: 'channel', tier: 'small' },
+  },
+};

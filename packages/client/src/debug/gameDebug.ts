@@ -1,3 +1,4 @@
+import { NODES } from '@frontier/shared';
 import type { ClientEvent } from '../contracts.ts';
 import type { Game } from '../game/Game.ts';
 import type { DebugEntity, GameDebug } from './types.ts';
@@ -44,7 +45,7 @@ export function installGameDebug(game: Game): GameDebug {
     return {
       id: e.id, kind: e.kind, def: e.def, name: e.name, x: e.x, y: e.y, z: e.z, yaw: e.yaw, speed: e.speed,
       hp: e.hp, maxHp: e.maxHp, state: e.state, target: e.target, cast: e.cast, hostile: e.hostile, hasView: e.view !== null,
-      lootable: e.lootable, auras: e.auras.map((a) => a.id),
+      lootable: e.lootable, auras: e.auras.map((a) => a.id), meta: e.meta,
       distance: me ? Math.hypot(e.x - me.x, e.z - me.z) : 0,
     };
   };
@@ -59,7 +60,7 @@ export function installGameDebug(game: Game): GameDebug {
         id: p.id, name: p.name, classId: state.classId, level: p.level, x: p.x, y: p.y, z: p.z, yaw: p.yaw,
         hp: p.hp, maxHp: p.maxHp, resource: state.self?.res ?? 0, state: p.state,
         auras: p.auras.map((a) => a.id), combat: state.self?.combat ?? false, auto: state.self?.auto ?? false, xp: state.self?.xp ?? 0,
-        stats: state.self?.stats ?? null, server: { ...session.confirmed },
+        stats: state.self?.stats ?? null, node: state.currentNode, server: { ...session.confirmed },
       };
     },
     get target() { return state.targetId === null ? null : describe(state.targetId); },
@@ -70,14 +71,22 @@ export function installGameDebug(game: Game): GameDebug {
       return out;
     },
     get gcdRemaining() { return left(state.gcdEnd); },
-    get cast() { return caster.cast; },
+    get cast() { return state.cast; },
     get queued() { return caster.queued; },
-    node: null,
+    get zone() { return state.zone; },
+    get node() {
+      const n = state.currentNode === null ? undefined : state.world?.nodes.get(state.currentNode);
+      return n ? { ...n, name: NODES[n.id].name } : null;
+    },
+    get world() { const w = state.world; return w ? { day: w.day, nodes: Object.fromEntries(w.nodes) } : null; },
+    get quests() { return state.quests; },
+    get interactId() { return state.interactId; },
     siege: null,
     get entities() { return [...state.entities.keys()].map((id) => describe(id)!).sort((a, b) => a.distance - b.distance); },
-    get camera() { return { yaw: orbit.yaw, pitch: orbit.pitch, distance: orbit.distance }; },
+    get camera() { return { yaw: orbit.yaw, pitch: orbit.pitch, distance: orbit.distance, blocked: orbit.blocked }; },
     get fps() { return game.fps; },
     get frameMs() { return game.frameMs; },
+    get cpu() { return { ...game.cpu }; },
     get drawCalls() { return renderer.stats.drawCalls; },
     get triangles() { return renderer.stats.triangles; },
     get pixelRatio() { return renderer.pixelRatio; },
@@ -88,7 +97,7 @@ export function installGameDebug(game: Game): GameDebug {
       return {
         connected: state.connected, ping: clock.ping, jitter: clock.jitter, tick: interp.latestTick, tickRate: interp.tickRate,
         reconError: prediction.errorStats(), corrections: prediction.correctionCount, correctionsPerSec: rate,
-        pendingCommands: prediction.pending, interpDelay: interp.delay, bufferDepth: depth,
+        commands: prediction.seq, pendingCommands: prediction.pending, interpDelay: interp.delay, bufferDepth: depth,
         bytesIn: session.connection.bytesIn, bytesPerSec: session.connection.bytesPerSecond,
       };
     },
@@ -100,6 +109,7 @@ export function installGameDebug(game: Game): GameDebug {
     setTarget(id) { intents.setTarget(id); },
     targetNearest() { intents.targetNearest(); },
     loot(id) { intents.loot(id); },
+    interact(id) { intents.interact(id); },
     equip(uid) { intents.equip(uid); },
     respawn() { intents.respawn(); },
     look(yaw, pitch) { orbit.yaw = yaw; if (pitch !== undefined) orbit.pitch = pitch; },

@@ -2,10 +2,11 @@ import type { ClientMsg } from '@frontier/shared';
 import { runDevCommand } from '../dev/commands.ts';
 import { enqueueCommands, queueAction, type ActionIntent } from '../sim/control.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
-import { emitAt, type Zone } from '../sim/zone.ts';
+import { zoneOf, type World } from '../sim/world.ts';
+import { emitAt } from '../sim/zone.ts';
 
 export interface IntentContext {
-  zone: Zone;
+  world: World;
   player: PlayerEntity;
   now: number;
   devCommands: boolean;
@@ -22,8 +23,6 @@ const act = ({ player, now }: IntentContext, msg: ActionIntent): void => {
   if (queueAction(player.control, msg, now) || msg.t !== 'cast') return;
   player.outbox.push({ t: 'castResult', req: msg.req, ok: false, reason: 'casting' });
 };
-/** Quests and people to talk to arrive with the world (M4). */
-const later = (): void => {};
 
 /**
  * What each validated intent does between ticks. Handlers only record what the player wants;
@@ -40,19 +39,19 @@ const HANDLERS: Handlers = {
   unequip: act,
   destroyItem: act,
   respawn: act,
-  chat: ({ zone, player, broadcastChat }, msg) => {
+  chat: ({ world, player, broadcastChat }, msg) => {
     // Control, zero-width and bidi-override characters: invisible, and only good for spoofing.
     const text = msg.text.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').trim();
     if (!text) return;
     broadcastChat(player.name, text);
-    emitAt(zone, { e: 'say', id: player.id, text }, player.move.x, player.move.z);
+    emitAt(zoneOf(world, player), { e: 'say', id: player.id, text }, player.move.x, player.move.z);
   },
-  dev: ({ zone, player, devCommands }, msg) => {
-    if (devCommands) runDevCommand(zone, player, msg.cmd);
+  dev: ({ world, player, devCommands }, msg) => {
+    if (devCommands) runDevCommand(world, player, msg.cmd);
     else player.outbox.push({ t: 'notice', text: 'Dev commands are disabled on this server.', kind: 'error' });
   },
-  interact: later,
-  quest: later,
+  interact: act,
+  quest: act,
 };
 
 export function applyIntent(ctx: IntentContext, msg: PlayerIntent): void {

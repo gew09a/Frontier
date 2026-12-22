@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { patchSeeThrough } from '../seeThrough.ts';
 
 /**
  * The cel shader. Three patches on MeshToonMaterial so lights, shadows, fog, skinning and
@@ -15,7 +16,14 @@ import * as THREE from 'three';
 export const worldUniforms = {
   uTime: { value: 0 },
   uWind: { value: new THREE.Vector3(0.8, 0.35, 1) },
+  /** 0 = plain distance fog. 1 = fog hugs the ground, so tall things stay readable across the map. */
+  uFogLift: { value: 0 },
+  /** Haze colour toward the enemy (north) and how much of it applies; matches the sky's own northern horizon. */
+  uFogNorth: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
+
+/** Where the player is, so characters can drop outline and shadow far away. The environment keeps it current. */
+export const viewFocus = { on: false, x: 0, z: 0 };
 
 const RAMP = /* glsl */`
 vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
@@ -91,16 +99,38 @@ const SKIN_FRAG_OUT = /* glsl */`
 const WORLD_PARS = /* glsl */`
 attribute vec3 aFx;
 varying float vGlow;
+varying float vFogLift;
+varying float vFogNorth;
 uniform float uTime;
 uniform vec3 uWind;
+uniform float uFogLift;
+`;
+
+/**
+ * Turning parts without a CPU cost: a negative `aFx.y` means "rotate me". Down to -100 it is a wheel
+ * in the XY plane whose hub sits at height -aFx.y (windmill sails); below that, an orbit about the
+ * prop's own Y axis (floating rings and shards).
+ */
+export const SPIN_ORBIT = -1000;
+const SPIN_FN = /* glsl */`
+void spin( inout vec3 p, float hub ) {
+  // Anything above -0.5 is sway that rounded to just below zero, not a hub height.
+  if ( aFx.y > -0.5 ) return;
+  bool orbit = aFx.y < -100.0;
+  float a = uTime * ( orbit ? 0.22 : 0.55 ), c = cos( a ), s = sin( a );
+  if ( orbit ) p.xz = mat2( c, s, -s, c ) * p.xz;
+  else { p.y -= hub; p.xy = mat2( c, s, -s, c ) * p.xy; p.y += hub; }
+}
 `;
 
 /** Sway in world space so a field of tufts bends the same way whatever yaw each instance has. */
-const WORLD_BODY = /* glsl */`
-vGlow = aFx.x;
+const SWAY_BODY = /* glsl */`
+spin( transformed, -aFx.y );
 if ( aFx.y > 0.0 ) {
-  #ifdef USE_INSTANCING
+  #if defined( USE_INSTANCING )
     vec3 wp = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;
+  #elif defined( USE_BATCHING )
+    vec3 wp = ( modelMatrix * batchingMatrix * vec4( transformed, 1.0 ) ).xyz;
   #else
     vec3 wp = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
   #endif
@@ -109,10 +139,37 @@ if ( aFx.y > 0.0 ) {
   #ifdef USE_INSTANCING
     mat3 im = mat3( instanceMatrix );
     push = ( push * im ) / dot( im[1], im[1] );
+  #elif defined( USE_BATCHING )
+    mat3 im = mat3( batchingMatrix );
+    push = ( push * im ) / vec3( dot( im[0], im[0] ), max( dot( im[1], im[1] ), 0.01 ), dot( im[2], im[2] ) );
   #endif
   transformed += push;
 }
 `;
+
+/**
+ * Beyond FAR_START, depth is squeezed into what is left of the depth range. Landmarks half a
+ * kilometre away then never hit the far plane, whatever the camera uses, and still sort correctly.
+ */
+const FAR_BODY = /* glsl */`
+{
+  float d = -mvPosition.z;
+  const float D0 = 300.0;
+  if ( d > D0 ) {
+    float z0 = ( -projectionMatrix[2][2] * D0 + projectionMatrix[3][2] ) / D0;
+    gl_Position.z = gl_Position.w * ( z0 + ( 0.99999 - z0 ) * ( 1.0 - D0 / d ) );
+  }
+}
+`;
+
+/** World height comes back out of view space, so it is right for plain, instanced and batched meshes alike. */
+const FOG_VERT = /* glsl */`
+#include <fog_vertex>
+vFogLift = uFogLift * max( FOG_BASE, smoothstep( 6.0, 42.0, cameraPosition.y + dot( viewMatrix[1].xyz, mvPosition.xyz ) ) );
+vFogNorth = smoothstep( 0.05, 0.95, -dot( viewMatrix[2].xyz, normalize( mvPosition.xyz ) ) );
+`;
+const FOG_FRAG = THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 1.0 - vFogLift * 0.62 * exp( -vFogDepth / 900.0 );\n\tgl_FragColor.rgb = mix(')
+  .replace('fogColor,', 'mix( fogColor, uFogNorth.rgb, uFogNorth.a * vFogNorth ),');
 
 /**
  * Cast shadows get the same hard step as the ramp; PCF blur would smear airbrush gradients across
@@ -141,32 +198,92 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
   return m;
 }
 
-function createWorldMaterial(): THREE.MeshToonMaterial {
+/**
+ * Glowing facets. In the batched world large ones (furnace mouths, tower coals) keep a hue shift from
+ * hot centre to orange edge; pushed past 1.0 they would all clip to the same flat yellow.
+ */
+const GLOW = /* glsl */`
+#ifdef GLOW_SHAPED
+  outgoingLight = mix( outgoingLight, diffuseColor.rgb * mix( vec3( 0.92, 0.72, 0.62 ), vec3( 1.12, 1.08, 1.0 ), pow( max( dot( normal, normalize( vViewPosition ) ), 0.0 ), 1.5 ) ), min( vGlow, 1.0 ) );
+#else
+  outgoingLight = mix( outgoingLight, diffuseColor.rgb * ( 1.0 + vGlow * 0.6 ), min( vGlow, 1.0 ) );
+#endif
+`;
+
+export interface WorldVariant {
+  key: string;
+  /** Opens up between the camera and the player. For anything tall enough to hide someone; never the ground. */
+  seeThrough?: boolean;
+  /** Fog lift every fragment gets whatever its height, so buildings outlast the ground they stand on. */
+  fogBase?: number;
+  /** Extra shader edits, applied last. */
+  patch?: (s: THREE.WebGLProgramParametersWithUniforms) => void;
+}
+
+/** Toon material for anything that is not a character. Variants share the ramp, wind, fog and depth code. */
+export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
-  m.name = 'toon-world';
+  m.name = `toon-${v.key}`;
   m.onBeforeCompile = (s) => {
     s.uniforms.uTime = worldUniforms.uTime;
     s.uniforms.uWind = worldUniforms.uWind;
+    s.uniforms.uFogLift = worldUniforms.uFogLift;
+    s.uniforms.uFogNorth = worldUniforms.uFogNorth;
     s.vertexShader = s.vertexShader
-      .replace('void main() {', `${WORLD_PARS}\nvoid main() {`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${WORLD_BODY}`);
+      .replace('void main() {', `${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nspin( objectNormal, 0.0 );')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n${SWAY_BODY}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
+      .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader)
-      .replace('void main() {', 'varying float vGlow;\nvoid main() {')
-      .replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight, diffuseColor.rgb * ( 1.0 + vGlow * 0.6 ), min( vGlow, 1.0 ) );\n#include <opaque_fragment>');
+      .replace('void main() {', 'varying float vGlow;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nvoid main() {')
+      .replace('#include <opaque_fragment>', `${GLOW}\n#include <opaque_fragment>`)
+      .replace('#include <fog_fragment>', FOG_FRAG);
+    if (v.seeThrough) patchSeeThrough(s);
+    v.patch?.(s);
   };
-  m.customProgramCacheKey = () => 'frontier-toon-world';
+  m.customProgramCacheKey = () => `frontier-toon-${v.key}`;
   return m;
 }
 
 let characterMaterial: THREE.MeshToonMaterial | null = null;
 let worldMaterial: THREE.MeshToonMaterial | null = null;
+let structureMaterial: THREE.MeshToonMaterial | null = null;
+let batchMaterial: THREE.MeshToonMaterial | null = null;
+let structureDepth: THREE.MeshDepthMaterial | null = null;
 
 /** The one material every character shares. Never clone or dispose it per instance. */
 export function toonCharacterMaterial(): THREE.MeshToonMaterial {
   return (characterMaterial ??= createCharacterMaterial());
 }
 
-/** The one opaque material for terrain, props, foliage and cloth. Works with InstancedMesh. */
+/** Opaque world material: ground scenery, foliage, distant landmarks. Works with InstancedMesh and BatchedMesh. */
 export function toonWorldMaterial(): THREE.MeshToonMaterial {
-  return (worldMaterial ??= createWorldMaterial());
+  return (worldMaterial ??= createWorldMaterial({ key: 'world' }));
+}
+
+/** For buildings, walls, gates, towers and trees: same look, but it opens up between the camera and the player. */
+export function toonStructureMaterial(): THREE.MeshToonMaterial {
+  return (structureMaterial ??= createWorldMaterial({ key: 'structure', seeThrough: true, fogBase: 0.3 }));
+}
+
+/** The frontier's batched buildings: the structure material plus shaped glow. */
+export function toonBatchMaterial(): THREE.MeshToonMaterial {
+  return (batchMaterial ??= createWorldMaterial({ key: 'batch', seeThrough: true, fogBase: 0.3, patch: (s) => { s.fragmentShader = `#define GLOW_SHAPED\n${s.fragmentShader}`; } }));
+}
+
+/** Shadow pass for the same meshes, so sails and banners cast the shadow of where they are now. */
+export function structureDepthMaterial(): THREE.MeshDepthMaterial {
+  if (structureDepth) return structureDepth;
+  const m = new THREE.MeshDepthMaterial();
+  m.name = 'structure-depth';
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uTime = worldUniforms.uTime;
+    s.uniforms.uWind = worldUniforms.uWind;
+    s.vertexShader = s.vertexShader
+      .replace('void main() {', `attribute vec3 aFx;\nuniform float uTime;\nuniform vec3 uWind;\n${SPIN_FN}\nvoid main() {`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${SWAY_BODY}`);
+  };
+  m.customProgramCacheKey = () => 'frontier-structure-depth';
+  return (structureDepth = m);
 }

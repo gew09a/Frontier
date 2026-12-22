@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import {
   ABILITIES, abilitiesForClass, CLASSES, ENEMIES, ENEMY_ABILITIES, GCD_MS, playerStats, rollItem, SANDBOX, xpToNext,
-  type CastFailReason, type ClassId, type EnemyId, type EntityFull, type InventoryState, type Rarity, type SelfState, type WireAura,
+  FRONTIER, initialNodeStates, NODE_IDS, nodeAt, RUIN_RECLAIM_XP, TIER_XP, tierCap, xpRate,
+  type CastFailReason, type ClassId, type EnemyId, type EntityFull, type InventoryState, type NodeId, type NodeState, type NodeStates, type Rarity, type SelfState, type WireAura, type WireNode, type WireQuest,
 } from '@frontier/shared';
 import type { ClientEntity, ClientSettings, ClientState, EventBus, GameContext, Intents, PredictedCast } from '../../contracts.ts';
 import { createEventBus } from '../../game/EventBus.ts';
@@ -22,15 +23,22 @@ export interface Fake {
   cast(e: ClientEntity, abil: string, progress: number): void;
   target(e: ClientEntity | null): void;
   cooldown(abil: string, left: number): void;
+  /** Move the player and the camera to a place in the real world. */
+  readonly base: { x: number; z: number };
+  stand(x: number, z: number, yaw?: number): void;
+  /** Open world with these nodes changed from their starting state. Later calls are updates, with the event. */
+  world(changes: Partial<Record<NodeId, Partial<NodeState>>>): void;
+  person(kind: 'npc' | 'object', def: string, name: string, dx: number, dz: number, meta?: ClientEntity['meta']): ClientEntity;
+  quests(log: WireQuest[], carrying?: string | null): void;
   item(base: string, rarity: Rarity, ilvl: number): ReturnType<typeof rollItem>;
 }
 
 export function createFake(uiRoot: HTMLElement): Fake {
   const bus = createEventBus();
   const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 300);
-  camera.position.set(0, 5.4, 9.6);
-  camera.lookAt(0, 1.2, -2.5);
-  camera.updateMatrixWorld();
+  const base = { x: 0, z: 0 };
+  const aim = () => { camera.position.set(base.x, 5.4, base.z + 9.6); camera.lookAt(base.x, 1.2, base.z - 2.5); camera.updateMatrixWorld(); };
+  aim();
   const cds = new Map<string, number>();
   let gcd = { start: 0, end: 0 };
   let cast: PredictedCast | null = null;
@@ -57,7 +65,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     get gcdStart() { return gcd.start; }, get gcdEnd() { return gcd.end; },
     cooldownEnd: (a: string) => cds.get(a) ?? 0,
     get cast() { return cast; }, queued: null as string | null,
-    serverNow: now,
+    serverNow: now, world: null, quests: { log: [], carrying: null }, currentNode: null, interactId: null,
   } as unknown as Fake['state'];
 
   const finish = (completed: boolean) => {
@@ -96,7 +104,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     },
     unequip(slot) { const it = state.inv.gear[slot]; if (it) { state.inv.gear[slot] = null; state.inv.bag.push(it); bus.emit({ e: 'local:inventory' }); } },
     destroyItem(uid) { state.inv.bag = state.inv.bag.filter((b) => b.uid !== uid); bus.emit({ e: 'local:inventory' }); },
-    quest() {}, respawn() { state.me.state = 'idle'; state.me.hp = state.me.maxHp; }, chat(text) { bus.emit({ e: 'local:chat', from: state.me.name, text, ch: 'say' }); }, dev() {},
+    quest(action, id) { bus.emit({ e: 'local:notice', text: `${action} ${id}`, kind: 'info' }); }, respawn() { state.me.state = 'idle'; state.me.hp = state.me.maxHp; }, chat(text) { bus.emit({ e: 'local:chat', from: state.me.name, text, ch: 'say' }); }, dev() {},
   };
 
   const v = new THREE.Vector3();
@@ -119,8 +127,35 @@ export function createFake(uiRoot: HTMLElement): Fake {
     e.auras = [...e.auras, a];
   };
 
+  let nodes: NodeStates | null = null;
+  const wire = (s: NodeStates, id: NodeId): WireNode => {
+    const n = s[id], cap = tierCap(s, id);
+    return { id, owner: n.owner, tier: n.tier, xp: n.xp, need: n.ruined ? RUIN_RECLAIM_XP : n.tier >= 4 ? 0 : TIER_XP[n.tier]!, stronghold: n.stronghold, growth: n.strongholdGrowth, pressure: n.pressure, ruined: n.ruined, cap: cap.cap, capBy: cap.by, rate: xpRate(s, id), damage: 0 };
+  };
+
   return {
-    state, bus, ctx, camera, now, aura,
+    state, bus, ctx, camera, now, aura, base,
+    stand(x, z, yaw = Math.PI) {
+      base.x = x; base.z = z;
+      Object.assign(state.me, { x, z, yaw });
+      aim();
+      state.currentNode = nodeAt(x, z);
+    },
+    world(changes) {
+      const first = nodes === null;
+      nodes ??= initialNodeStates();
+      for (const [id, c] of Object.entries(changes)) Object.assign(nodes[id as NodeId], c);
+      const s = nodes;
+      Object.assign(state, { zone: 'frontier', zoneDef: FRONTIER, world: { day: 11.4, dayMs: 3_600_000, nodes: new Map(NODE_IDS.map((id) => [id, wire(s, id)])) } });
+      if (!first) bus.emit({ e: 'local:world', changed: NODE_IDS });
+    },
+    person(kind, def, name, dx, dz, meta = {}) {
+      const e = entity(kind, def, name, 1, 100, base.x + dx, base.z + dz, kind === 'npc' ? 1.9 : 1);
+      e.meta = meta;
+      state.entities.set(e.id, e);
+      return e;
+    },
+    quests(log, carrying = null) { state.quests = { log, carrying }; bus.emit({ e: 'local:quests' }); },
     player(classId, level) {
       const s = playerStats(classId, level);
       const me = entity('player', classId, 'Rowan', level, s.maxHp, 0, 0, 1.9);

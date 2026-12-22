@@ -1,8 +1,8 @@
 import {
-  CLASSES, ENEMIES, PLAYER_RADIUS, ZONES,
-  type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type SelfState, type ZoneDef, type ZoneId,
+  CLASSES, ENEMIES, NODES, PLAYER_RADIUS, ZONES, nodeAt,
+  type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireNode, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
-import type { ClientEntity, ClientState, PredictedCast } from '../contracts.ts';
+import type { ClientEntity, ClientState, PredictedCast, QuestView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
 
@@ -20,8 +20,11 @@ export interface GameEntity extends ClientEntity {
   shownState: EntityState | null;
   shownCast: boolean;
   shownStun: boolean;
+  shownCarry: boolean;
   /** Foot touchdowns already turned into footsteps. */
   footfalls: number;
+  /** Seconds of animation not yet played; see Actors. */
+  poseDebt: number;
   /** serverNow at which the current swing connects, and the ability it belongs to (null = auto). */
   strikeAt: number;
   strikeAbil: string | null;
@@ -35,6 +38,10 @@ export interface GameEntity extends ClientEntity {
   view: FrontierCharacter | null;
 }
 
+const NO_QUESTS: QuestView = { log: [], carrying: null };
+/** How far past a node's border you go before it lets go of you, and how much nearer another one must be to take over. */
+const BORDER_M = 6;
+
 export interface StateSources {
   serverNow(): number;
   ping(): number;
@@ -44,7 +51,6 @@ export interface StateSources {
   cast(): PredictedCast | null;
   queued(): string | null;
 }
-
 
 export class GameState implements ClientState {
   connected = false;
@@ -62,6 +68,11 @@ export class GameState implements ClientState {
   hoverId: number | null = null;
   dev = false;
   ephemeral = false;
+  quests: QuestView = NO_QUESTS;
+  currentNode: NodeId | null = null;
+  interactId: number | null = null;
+  /** The map outlives a visit to the sandbox: after joining, the server only sends what changes. */
+  private map: WorldView | null = null;
 
   private shownFrom: SelfState | null = null;
   private readonly src: StateSources;
@@ -77,6 +88,40 @@ export class GameState implements ClientState {
   get ping(): number { return this.src.ping(); }
   cooldownEnd(abil: string): number { return this.src.cooldownEnd(abil); }
   serverNow(): number { return this.src.serverNow(); }
+
+  get world(): WorldView | null { return this.zone === 'frontier' ? this.map : null; }
+
+  /** Returns the nodes the message was about. */
+  setWorld(m: Extract<ServerMsg, { t: 'world' }>): NodeId[] {
+    const nodes = new Map<NodeId, WireNode>(m.full ? undefined : this.map?.nodes);
+    for (const n of m.nodes) nodes.set(n.id, n);
+    this.map = { day: m.day, dayMs: m.dayMs, nodes };
+    return m.nodes.map((n) => n.id);
+  }
+
+  setQuests(m: Extract<ServerMsg, { t: 'quests' }>): void { this.quests = { log: m.log, carrying: m.carrying }; }
+
+  /** A new connection: nothing of the last character may show through on the next one. */
+  forgetWorld(): void {
+    this.map = null;
+    this.quests = NO_QUESTS;
+    this.currentNode = null;
+    this.interactId = null;
+  }
+
+  /** Which node am I in? Sticky, or a banner would flicker for someone fighting on the border. */
+  locate(): void {
+    const me = this.me;
+    if (!me || this.zone !== 'frontier') { this.currentNode = null; return; }
+    const here = nodeAt(me.x, me.z), cur = this.currentNode;
+    if (here === cur) return;
+    if (cur) {
+      const away = Math.hypot(NODES[cur].x - me.x, NODES[cur].z - me.z);
+      const other = here ? Math.hypot(NODES[here].x - me.x, NODES[here].z - me.z) : Infinity;
+      if (away < NODES[cur].influence + BORDER_M && other > away - BORDER_M) return;
+    }
+    this.currentNode = here;
+  }
 
   spend(pending: number): void {
     const t = this.truth;
@@ -108,7 +153,7 @@ export class GameState implements ClientState {
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null,
-      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? 1, vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, footfalls: 0,
+      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? 1, vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, shownCarry: false, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0,
     };
     e.y = (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;

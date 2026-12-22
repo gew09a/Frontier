@@ -21,3 +21,6 @@ export function pathDistance(path: readonly (readonly [number, number])[], x: nu
   }
   return best;
 }
+
+/** Length of (x, z). Math.hypot allocates on every call, so anything that runs per frame uses this. */
+export const dist = (x: number, z: number): number => Math.sqrt(x * x + z * z);

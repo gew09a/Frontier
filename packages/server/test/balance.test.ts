@@ -1,6 +1,7 @@
 import type { ClassId } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { dps, duel, manaSeconds, raid } from '../../../tests/bots/balance.ts';
+import { LEVELS, PARTIES } from '../../../tests/bots/frontierBalance.ts';
 import { CARELESS, GOOD } from '../../../tests/bots/rotations.ts';
 
 /**
@@ -45,5 +46,32 @@ describe('balance at level 1 without gear', () => {
     for (const ratio of [m / w, r / w]) { expect(ratio).toBeGreaterThan(1.15); expect(ratio).toBeLessThan(1.45); }
     expect(manaSeconds()).toBeGreaterThan(25);
     expect(manaSeconds()).toBeLessThan(40);
+  });
+});
+
+describe('balance of the frontier, typical gear', () => {
+  it.each(CLASSES)('%s takes on-level raiders at 5, 10, 15 and 20 without the fights stretching', (c) => {
+    for (const level of LEVELS) {
+      for (const enemy of ['skirmisher', 'cultist'] as const) {
+        const d = duel(c, enemy, GOOD, 6, level);
+        expect(d.kills, `${enemy} at ${level}`).toBe(1);
+        expect(d.seconds, `${enemy} at ${level}`).toBeGreaterThan(3);
+        expect(d.seconds, `${enemy} at ${level}`).toBeLessThan(10);
+      }
+      const brute = duel(c, 'brute', GOOD, 6, level);
+      expect(brute.kills).toBe(1);
+      expect(brute.seconds).toBeGreaterThan(9);
+      expect(brute.seconds).toBeLessThan(25);
+    }
+  });
+
+  it('a commander is a fight of one and a half to two and a half minutes for 3 to 5 careful players', () => {
+    for (const level of [11, 20]) for (const party of Object.values(PARTIES)) {
+      const good = raid(GOOD, 5, { boss: 'commander', level, party });
+      expect(good.wins).toBeGreaterThanOrEqual(0.8);
+      expect(good.seconds).toBeGreaterThan(80);
+      expect(good.seconds).toBeLessThan(170);
+      expect(raid(CARELESS, 4, { boss: 'commander', level, party }).wins).toBeLessThanOrEqual(0.25);
+    }
   });
 });

@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const root = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(import.meta.url);
@@ -30,7 +30,7 @@ export const wholeNumber = (value, name, max, fail) => {
 };
 
 export const SERVER = ['--import', 'tsx', 'packages/server/src/main.ts'];
-export const vite = () => join(dirname(require.resolve('vite/package.json')), 'bin', 'vite.js');
+export const VITE = ['--import', pathToFileURL(join(root, 'scripts', 'die-with-parent.mjs')).href, join(dirname(require.resolve('vite/package.json')), 'bin', 'vite.js')];
 
 const running = (c) => c.exitCode === null && c.signalCode === null;
 
@@ -46,7 +46,7 @@ export function createSupervisor(tag) {
   const end = (child, patient) => new Promise((resolve) => {
     if (!running(child)) { resolve(); return; }
     child.once('exit', resolve);
-    // Windows cannot ask a process to end, only end it. Where it matters there is a channel to ask through.
+    // Windows cannot ask a process to end, only end it. So everything we start has a channel to ask through.
     if (child.connected) child.send('shutdown', () => {}); else child.kill('SIGTERM');
     // Anything still alive after this has lost its chance to be polite.
     setTimeout(() => { if (running(child)) child.kill('SIGKILL'); }, patient).unref();
@@ -56,11 +56,13 @@ export function createSupervisor(tag) {
     get stopping() { return stopping; },
     /** Runs after all programs have ended: for what they depended on. */
     after(fn) { afterwards.push(fn); },
-    /** `asks`: the program saves its work when told to, so it is told, and given time. */
-    start(name, args, { cwd = root, env = {}, quiet = false, asks = false } = {}) {
-      const out = quiet ? 'ignore' : 'inherit';
-      const child = spawn(process.execPath, args, { cwd, env: { ...process.env, ...env }, stdio: asks ? ['ignore', out, 'inherit', 'ipc'] : ['ignore', out, 'inherit'] });
-      children.push({ child, patient: asks ? 20_000 : 3000 });
+    /**
+     * The program must end on the message 'shutdown', and when the channel closes: that is how it
+     * learns that this script was killed. `patient`: milliseconds it may take to finish its work.
+     */
+    start(name, args, { cwd = root, env = {}, quiet = false, patient = 3000 } = {}) {
+      const child = spawn(process.execPath, args, { cwd, env: { ...process.env, ...env }, stdio: ['ignore', quiet ? 'ignore' : 'inherit', 'inherit', 'ipc'] });
+      children.push({ child, patient });
       child.once('error', (err) => { console.error(`[${tag}] could not start the ${name}: ${err.message}`); sup.stop(1); });
       child.once('exit', (code, signal) => {
         if (stopping) return;

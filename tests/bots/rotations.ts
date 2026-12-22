@@ -54,6 +54,17 @@ function backOff(s: SimPlayer, e: EnemyEntity): void {
   s.walkTo(s.p.move.x + (dx / d) * 4, s.p.move.z + (dz / d) * 4);
 }
 
+/** Bosses wander while everyone dodges: keep up, but never across a warning. */
+const COMFORT_M = 19;
+function closeIn(a: Arena, s: SimPlayer, e: EnemyEntity, skill: Skill): boolean {
+  if (s.p.casting || gap(s, e) < COMFORT_M) return false;
+  const d = Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z) || 1;
+  const x = s.p.move.x + ((e.move.x - s.p.move.x) / d) * 2, z = s.p.move.z + ((e.move.z - s.p.move.z) / d) * 2;
+  if (skill.dodge && dangers(a, skill).some((t) => threatens(t, x, z))) return false;
+  s.walkTo(e.move.x, e.move.z);
+  return true;
+}
+
 export interface Role {
   /** Melee holds this distance, ranged stays at least this far when free to move. */
   target: () => EnemyEntity | null;
@@ -87,6 +98,7 @@ export function playMage(a: Arena, s: SimPlayer, role: Role, skill: Skill): void
   const hurt = role.friends?.().filter((f) => f.p.state !== 'dead' && f.p.hp < f.p.stats.maxHp * 0.6).sort((x, y) => x.p.hp / x.p.stats.maxHp - y.p.hp / y.p.stats.maxHp)[0];
   if (!e) return;
   s.face(e.id);
+  if (closeIn(a, s, e, skill)) return;
   if (!s.p.self.auto || s.p.target !== e.id) s.attack(e.id);
   // Slowed enemy at arm's length: walk out of its reach, using instants on the way.
   if (!hurt && e.target === s.p.id && !s.p.casting && gap(s, e) < 8 && fromHome(s, e) < ROOM_M && e.activeAuras.some((x) => x.def.id === 'frost_nova' && x.end > a.now + 800)) {
@@ -109,6 +121,7 @@ export function playRanger(a: Arena, s: SimPlayer, role: Role, skill: Skill): vo
   s.face(e.id);
   if (!s.p.self.auto || s.p.target !== e.id) s.attack(e.id);
   if (dodge(a, s, skill)) { if (open(a, s)) s.cast('quick_shot', e.id); return; }
+  if (closeIn(a, s, e, skill)) return;
   s.halt();
   if (gap(s, e) < 3 && e.target === s.p.id && ready(a, s, 'disengage') && !s.p.casting && fromHome(s, e) < ROOM_M - 5) { s.cast('disengage', null); return; }
   if (!open(a, s)) return;

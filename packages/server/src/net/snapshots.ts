@@ -1,7 +1,8 @@
 import { AOI_ENTER, AOI_LEAVE, type EntityDelta, type EntityFull, type GameEvent, type SelfMove, type SelfState, type SnapMsg } from '@frontier/shared';
 import { canLoot } from '../sim/combat/loot.ts';
-import { getMoveSpeed, round2, type Entity, type PlayerEntity } from '../sim/entities.ts';
+import { round2, type Entity, type NpcEntity, type PlayerEntity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
+import { interactMeta } from '../world/interact.ts';
 
 /**
  * Per-client snapshots. Each client has a ClientView: a copy of every entity exactly as it was
@@ -14,6 +15,8 @@ interface Known {
   seen: number;
   /** Loot rights are personal, so this one field is tracked per viewer. */
   loot: boolean;
+  /** So is what an object or a person can do for you. */
+  meta: EntityFull['meta'];
 }
 
 export interface ClientView {
@@ -32,7 +35,7 @@ export function createView(): ClientView {
 
 /** Prime the view with what `welcome` already told the client. */
 export function primeView(view: ClientView, me: PlayerEntity): void {
-  view.known.set(me.id, { sent: copyWire(me.wire), seen: -1, loot: false });
+  view.known.set(me.id, { sent: copyWire(me.wire), seen: -1, loot: false, meta: undefined });
   view.self = { ...me.self };
 }
 
@@ -49,11 +52,13 @@ export function selfMove(p: PlayerEntity): SelfMove {
   const m = p.move;
   return {
     ack: p.control.ackSeq, x: round5(m.x), y: round5(m.y), z: round5(m.z), vx: round5(m.vx), vy: round5(m.vy), vz: round5(m.vz),
-    g: m.grounded, dT: round5(m.dashT), dx: round5(m.dashVx), dz: round5(m.dashVz), spd: getMoveSpeed(p),
+    g: m.grounded, dT: round5(m.dashT), dx: round5(m.dashVx), dz: round5(m.dashVz), spd: p.control.pace.spd,
+    ...(p.control.pace.next ? { nx: p.control.pace.next } : {}),
   };
 }
 
 const inRange: Entity[] = [];
+const isNpc = (e: Entity): e is NpcEntity => e.kind === 'npc' || e.kind === 'object';
 
 /** Call every tick for every client, even when its snapshot is going to be skipped. */
 export function collectEvents(view: ClientView, zone: Zone, me: PlayerEntity): void {
@@ -74,14 +79,17 @@ export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): S
       let delta = diffEntity(known.sent, e.wire, e === me);
       const loot = e.kind === 'enemy' && canLoot(e, me.id);
       if (loot !== known.loot) (delta ??= { id: e.id }).loot = known.loot = loot;
+      const meta = isNpc(e) ? interactMeta(zone, me, e) : undefined;
+      if (meta !== known.meta) (delta ??= { id: e.id }).meta = known.meta = meta;
       if (delta) (upd ??= []).push(delta);
       continue;
     }
     // Between the two radii only already-known entities stay visible, so edges do not flicker.
     if (e !== me && Math.hypot(e.move.x - me.move.x, e.move.z - me.move.z) > AOI_ENTER) continue;
     const loot = e.kind === 'enemy' && canLoot(e, me.id);
-    view.known.set(e.id, { sent: copyWire(e.wire), seen: zone.tick, loot });
-    (enter ??= []).push(loot ? { ...e.wire, loot } : e.wire);
+    const meta = isNpc(e) ? interactMeta(zone, me, e) : undefined;
+    view.known.set(e.id, { sent: copyWire(e.wire), seen: zone.tick, loot, meta });
+    (enter ??= []).push(loot ? { ...e.wire, loot } : meta ? { ...e.wire, meta } : e.wire);
   }
   for (const [id, known] of view.known) {
     if (known.seen === zone.tick) continue;

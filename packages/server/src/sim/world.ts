@@ -1,8 +1,15 @@
-import { CLASSES, MAX_LEVEL, applyXp, mulberry32, resolveCollisions, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { CLASSES, MAX_LEVEL, NODES, applyXp, mulberry32, nodeAt, resolveCollisions, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { LoadedCharacter } from '../db/state.ts';
 import { recalcStats } from './combat/progression.ts';
 import { createPlayer, type PlayerEntity } from './entities.ts';
-import { spawnPoint } from './spawnPoint.ts';
+import { isAiGround } from '../world/events.ts';
+import { createLiving, type LivingWorld } from '../world/living.ts';
+import { dropCrate } from '../world/questLog.ts';
+import { canLeave } from '../world/reach.ts';
+import { addSandboxWaystone } from '../world/townsfolk.ts';
+import type { WorldSnapshot, WorldStore } from '../world/types.ts';
+import { respawnPoint, spawnPoint } from './spawnPoint.ts';
+import { teleportPlayer } from './teleport.ts';
 import { tickZone } from './tick.ts';
 import { addEntity, createZone, removeEntity, type Zone } from './zone.ts';
 
@@ -13,21 +20,64 @@ export interface World {
   now: number;
   /** Zone new characters enter. */
   startZone: Zone;
+  /** The frontier's node state, or null when only a sandbox runs. */
+  living: LivingWorld | null;
 }
 
-export function createWorld(defs: readonly ZoneDef[], seed: number, now: number): World {
+export interface WorldOptions {
+  /** Defaults to the first of `defs`. */
+  start?: ZoneId;
+  dayMs?: number;
+  store?: WorldStore;
+  snapshot?: WorldSnapshot | null;
+}
+
+const DAY_MS = 3_600_000;
+
+export function createWorld(defs: readonly ZoneDef[], seed: number, now: number, o: WorldOptions = {}): World {
   if (defs.length === 0) throw new Error('a world needs at least one zone');
   let id = 0;
   const nextId = (): number => ++id;
   const zones = new Map<ZoneId, Zone>();
   defs.forEach((def, i) => zones.set(def.id, createZone(def, mulberry32(seed + i * 7919), nextId, now)));
-  return { zones, tick: 0, now, startZone: zones.get(defs[0]!.id)! };
+  const startZone = zones.get(o.start ?? defs[0]!.id);
+  if (!startZone) throw new Error(`the start zone ${o.start} is not loaded`);
+  const frontier = zones.get('frontier'), sandbox = zones.get('sandbox');
+  let living: LivingWorld | null = null;
+  if (frontier) {
+    frontier.sleeps = true;
+    // Travel between the two is for real characters. The bare sandbox stays exactly what it is.
+    const travel = sandbox !== undefined && startZone === frontier;
+    living = createLiving(frontier, { store: o.store, snapshot: o.snapshot, dayMs: o.dayMs ?? DAY_MS, travel });
+    if (travel) addSandboxWaystone(sandbox);
+  }
+  return { zones, tick: 0, now, startZone, living };
 }
 
 export function tickWorld(world: World, now: number): void {
   world.tick++;
   world.now = now;
   for (const zone of world.zones.values()) tickZone(zone, now);
+  for (const zone of world.zones.values()) for (const d of zone.departures.splice(0)) movePlayer(world, d.player, d.to, d.at);
+}
+
+export const zoneOf = (world: World, p: PlayerEntity): Zone => world.zones.get(p.zoneId)!;
+
+/** Take a player to another zone (or another place in this one). Only between ticks: see Zone.departures. */
+export function movePlayer(world: World, p: PlayerEntity, to: ZoneId, at: { x: number; z: number; yaw: number } | null = null): boolean {
+  const from = zoneOf(world, p), zone = world.zones.get(to);
+  // Left the game in the same tick, or there is nowhere to go.
+  if (!zone || !from.players.has(p.id)) return false;
+  if (zone !== from) {
+    dropCrate(p);
+    p.target = null;
+    p.self.auto = false;
+    removeEntity(from, p.id);
+    addEntity(zone, p);
+  }
+  const spot = at ?? spawnPoint(zone, zone.players.size - 1);
+  teleportPlayer(zone, p, spot.x, spot.z, spot.yaw);
+  return true;
 }
 
 export function playerCount(world: World): number {
@@ -46,6 +96,18 @@ export function spawnPlayer(zone: Zone, name: string, classId: ClassId): PlayerE
 /** How far collisions may push a returning player before the saved spot counts as blocked. */
 const MAX_NUDGE = 1.5;
 
+/** The saved position, if someone can still stand there: the map may have changed in the meantime. */
+function savedSpot(zone: Zone, at: { x: number; z: number; yaw: number }): { x: number; z: number; yaw: number } | null {
+  const free = resolveCollisions(zone.collision, at.x, at.z, 0.5);
+  const x = free.x, z = free.z;
+  if (Math.hypot(x - at.x, z - at.z) > MAX_NUDGE) return null;
+  // Nobody wakes up inside a stronghold that was raised around them, or in a yard without an exit.
+  if (isAiGround(zone, x, z)) return null;
+  const node = zone.living ? nodeAt(x, z) : null;
+  if (node && Math.hypot(x - NODES[node].x, z - NODES[node].z) < NODES[node].radius + 6 && !canLeave(zone.collision, node, x, z, 0.45)) return null;
+  return { x, z, yaw: at.yaw };
+}
+
 /**
  * Bring a saved character back: same spot if it still exists and is free, otherwise (and after
  * dying) at the spawn. Effects, cooldowns and targets are not saved and start fresh.
@@ -54,11 +116,8 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   const { state } = c;
   const home = world.zones.get(state.zone as ZoneId);
   const zone = home ?? world.startZone;
-  let at = spawnPoint(zone, zone.players.size);
-  if (home && state.at && state.hp !== 0) {
-    const free = resolveCollisions(zone.collision, state.at.x, state.at.z, 0.5);
-    if (Math.hypot(free.x - state.at.x, free.z - state.at.z) <= MAX_NUDGE) at = { x: free.x, z: free.z, yaw: state.at.yaw };
-  }
+  let at = home && state.at ? respawnPoint(zone, state.at.x, state.at.z, zone.players.size) : spawnPoint(zone, zone.players.size);
+  if (home && state.at && state.hp !== 0) at = savedSpot(zone, state.at) ?? at;
   // Settles experience earned under an older, steeper curve.
   const { level, xp } = applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
   const p = createPlayer(zone.nextId(), c.name, c.classId, level, at.x, at.z, at.yaw, zone.collision);
@@ -66,6 +125,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.self.xp = xp;
   p.self.xpNext = xpToNext(level);
   p.inv = state.inv;
+  p.quests = state.quests;
   recalcStats(p);
   p.hp = state.hp ? Math.min(state.hp, p.stats.maxHp) : p.stats.maxHp;
   p.self.res = Math.min(state.resource ?? CLASSES[c.classId].resource.start, p.self.mres);

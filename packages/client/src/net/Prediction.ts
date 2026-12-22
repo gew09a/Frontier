@@ -1,11 +1,15 @@
 import {
-  INPUT_DT, PLAYER_SPEED, copyMoveState, createMoveState, startDash, stepMovement,
-  type CollisionWorld, type MoveCommand, type MoveState, type SelfMove, type WireCommand,
+  INPUT_DT, PLAYER_RADIUS, copyMoveState, createMoveState, createPace, paceAt, resolveCollisions, startDash, stepMovement,
+  type CollisionWorld, type MoveCommand, type MoveState, type Pace, type SelfMove, type WireCommand,
 } from '@frontier/shared';
 
 /** Commands kept for replay: 4 s at 60 Hz, far beyond any playable latency. */
 const RING = 256;
 const ERROR_HALF_LIFE_S = 0.1;
+/** Being shouldered aside by a building that has just gone up: metres, not centimetres, so take longer over it. */
+const SHOVE_HALF_LIFE_S = 0.16;
+/** For this many commands after buildings change, the server may still be moving us out of one. */
+const SHOVE_WINDOW = 60;
 /** Past this the correction is a teleport and must look like one. */
 const HARD_SNAP_M = 3;
 /** Below a centimetre a correction is invisible; do not count it as one. */
@@ -37,7 +41,10 @@ export class Prediction {
   private prevX = 0; private prevY = 0; private prevZ = 0;
   private lastAlpha = 1;
   private offX = 0; private offY = 0; private offZ = 0;
-  private speedValue = PLAYER_SPEED;
+  /** Speed per command, as the server announces it. */
+  private pace: Pace = createPace();
+  /** Newest command that may still be corrected by a shove rather than a teleport. */
+  private shoveUntil = -1;
   private readonly errors = new Float64Array(ERROR_WINDOW);
   private errorCount = 0;
   private lastError = 0;
@@ -56,7 +63,7 @@ export class Prediction {
   get seq(): number { return this.seqValue; }
   get acked(): number { return this.ackedSeq; }
   get pending(): number { return this.seqValue - this.ackedSeq; }
-  get speed(): number { return this.speedValue; }
+  get speed(): number { return paceAt(this.pace, this.seqValue + 1); }
   get dashing(): boolean { return this.state.dashT > 0; }
   /** Total visible corrections so far; the metrics layer turns it into a rate. */
   get correctionCount(): number { return this.corrections; }
@@ -67,10 +74,32 @@ export class Prediction {
     Object.assign(this.state, createMoveState(x, z, yaw, world));
     this.dashes.length = 0;
     this.offX = this.offY = this.offZ = 0;
-    if (restartSequence) { this.seqValue = 0; this.speedValue = PLAYER_SPEED; }
+    this.shoveUntil = -1;
+    if (restartSequence) { this.seqValue = 0; this.pace = createPace(); }
+    // Whatever was announced was about commands that no longer count.
+    this.pace.next = null;
     this.ackedSeq = this.seqValue;
     this.batchFrom = this.seqValue + 1;
     this.markPrev();
+  }
+
+  /**
+   * Buildings around us came or went. The world object is live, so prediction already uses the new
+   * ones; if one now stands where we do, step out of it at once but slide there on screen.
+   */
+  collisionChanged(): void {
+    this.shoveUntil = this.seqValue + SHOVE_WINDOW;
+    const s = this.state;
+    const free = resolveCollisions(this.world, s.x, s.z, PLAYER_RADIUS);
+    if (Math.hypot(free.x - s.x, free.z - s.z) < 1e-6) return;
+    const oldX = this.renderX(), oldY = this.renderY(), oldZ = this.renderZ();
+    const lift = s.y - this.world.height(s.x, s.z);
+    s.x = free.x; s.z = free.z;
+    s.y = this.world.height(s.x, s.z) + lift;
+    this.markPrev();
+    this.offX += oldX - this.renderX();
+    this.offY += oldY - this.renderY();
+    this.offZ += oldZ - this.renderZ();
   }
 
   /** Simulate one 1/60 s command now and remember it for sending and replay. */
@@ -82,7 +111,7 @@ export class Prediction {
     cmd.yaw = quantize(yaw);
     cmd.jump = jump;
     this.markPrev();
-    stepMovement(this.state, cmd, this.speedValue, this.world);
+    stepMovement(this.state, cmd, paceAt(this.pace, cmd.seq), this.world);
     if (this.pending >= RING) this.ackedSeq = this.seqValue - RING + 1;
   }
 
@@ -122,7 +151,8 @@ export class Prediction {
     copyMoveState(s, this.before);
     const oldX = this.renderX(), oldY = this.renderY(), oldZ = this.renderZ();
     this.ackedSeq = m.ack;
-    this.speedValue = m.spd;
+    this.pace.spd = m.spd;
+    this.pace.next = m.nx ?? null;
     s.x = m.x; s.y = m.y; s.z = m.z;
     s.vx = m.vx; s.vy = m.vy; s.vz = m.vz;
     s.grounded = m.g;
@@ -139,13 +169,13 @@ export class Prediction {
     }
     for (let q = m.ack + 1; q <= this.seqValue; q++) {
       if (q === this.seqValue) this.markPrev();
-      stepMovement(s, this.ring[q % RING]!, this.speedValue, this.world);
+      stepMovement(s, this.ring[q % RING]!, paceAt(this.pace, q), this.world);
       for (const d of this.dashes) if (d.seq === q) startDash(s, d.dx, d.dz, d.distance, d.seconds, d.hop);
     }
     s.yaw = this.before.yaw;
 
     const err = Math.hypot(s.x - this.before.x, s.y - this.before.y, s.z - this.before.z);
-    if (err > HARD_SNAP_M) {
+    if (err > HARD_SNAP_M && m.ack > this.shoveUntil) {
       this.offX = this.offY = this.offZ = 0;
     } else if (err > 0) {
       // Keep drawing where we were; the difference melts away in sample().
@@ -165,7 +195,7 @@ export class Prediction {
    * early (see LocalPlayer.stepNow); extending the line backwards keeps that seamless too.
    */
   sample(alpha: number, dt: number, out: PredictedPose): PredictedPose {
-    const k = 0.5 ** (dt / ERROR_HALF_LIFE_S);
+    const k = 0.5 ** (dt / (this.seqValue <= this.shoveUntil ? SHOVE_HALF_LIFE_S : ERROR_HALF_LIFE_S));
     this.offX *= k; this.offY *= k; this.offZ *= k;
     this.lastAlpha = Math.max(-1, Math.min(1, alpha));
     const s = this.state;

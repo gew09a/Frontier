@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { NODE_IDS, type NodeId } from './data/nodes.ts';
 import type { ClientMsg } from './protocol.ts';
 
 /**
@@ -13,6 +14,7 @@ const slot = z.enum(['weapon', 'armor', 'trinket']);
 const world = z.number().min(-5000).max(5000);
 const NAME_RULE = 'Names are 2 to 16 letters. Spaces, hyphens and apostrophes are fine after the first letter.';
 const characterName = z.string().trim().min(2, NAME_RULE).max(16, NAME_RULE).regex(/^[\p{L}][\p{L}' -]*$/u, NAME_RULE);
+const node = z.enum(NODE_IDS as [NodeId, ...NodeId[]]);
 const classId = z.enum(['warrior', 'mage', 'ranger']);
 
 const command = z.tuple([id, unit, unit, finite.refine((v) => Math.abs(v) < 1000), z.number().int().min(0).max(7)]);
@@ -26,6 +28,13 @@ const dev = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('god'), on: z.boolean() }),
   z.strictObject({ k: z.literal('giveItem'), base: key, ilvl: z.number().int().min(1).max(30) }),
   z.strictObject({ k: z.literal('kill'), id }),
+  z.strictObject({
+    k: z.literal('setNode'), node, tier: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(), owner: z.enum(['player', 'ai', 'neutral']).optional(),
+    stronghold: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).optional(), ruined: z.boolean().optional(), xp: z.number().min(0).max(100_000).optional(),
+  }),
+  z.strictObject({ k: z.literal('addNodeXp'), node, amount: z.number().min(0).max(100_000) }),
+  z.strictObject({ k: z.literal('advanceDays'), days: z.number().min(0).max(365) }),
+  z.strictObject({ k: z.literal('quest'), id: key, progress: z.number().int().min(0).max(1000) }),
 ]);
 
 export const clientMsgSchema = z.discriminatedUnion('t', [

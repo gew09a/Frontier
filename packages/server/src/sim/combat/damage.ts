@@ -5,6 +5,7 @@ import { die } from './death.ts';
 import type { Attacker } from './model.ts';
 import { gainResource } from './resources.ts';
 import { isHostile } from './rules.ts';
+import { stopCasting } from './stopCasting.ts';
 import { addThreatTo } from './threat.ts';
 
 export interface DamageSpec {
@@ -43,8 +44,11 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
   dst.lastCombatAt = zone.now;
   const attacker = zone.entities.get(by.id);
   if (attacker) attacker.lastCombatAt = zone.now;
-  if (dst.kind === 'enemy') addThreatTo(zone, dst, by.id, amount * (spec.threat ?? 1) * by.threat);
-  else {
+  if (dst.kind === 'enemy') {
+    if (attacker?.kind === 'npc') dst.guardDamage += amount;
+    addThreatTo(zone, dst, by.id, amount * (spec.threat ?? 1) * by.threat);
+  } else if (dst.kind === 'player') {
+    if (dst.casting?.def.breaksOnDamage) stopCasting(zone, dst, 'interrupted', by.id);
     const gain = CLASSES[dst.classId].resource.fromDamageTaken;
     if (gain) gainResource(dst, (gain * Math.min(amount, dst.stats.maxHp)) / dst.stats.maxHp);
   }

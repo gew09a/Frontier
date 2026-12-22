@@ -26,6 +26,8 @@ export interface CastEnv {
    * packet arrived or a frame was drawn.
    */
   movingFor(): number;
+  /** Until when my hands are busy with something that is not an ability (lifting a crate); 0 = free. */
+  busyUntil?(): number;
   /** Target-dependent rules: existence, faction, range, line of sight. */
   checkTarget(def: PlayerAbilityDef, target: number | null): CastFailReason | null;
   /** Put the cast on the wire. Returns the request id. */
@@ -54,6 +56,8 @@ const SYNC_TOLERANCE_MS = 130;
  */
 const QUEUE_SETTLE_MS = 60;
 const REQUEST_TTL_MS = 4000;
+/** Refused for a timer the server has not told us about yet: the next snapshot or two will. */
+const UNTOLD_WAIT_MS = 250;
 /** If the server never mentions a cost again we were wrong about it. */
 const UNPAID_TTL_MS = 1500;
 /**
@@ -221,6 +225,7 @@ export class CastPredictor {
         this.startQueued(q, Math.min(now, this.readyAt(q.def, now).at), now);
       }
       r.confirmed = true;
+      if (!queued) this.adoptTimers(r.def, SYNC_TOLERANCE_MS);
       if (this.cast && this.castReq === req) this.cast.confirmed = true;
       this.env.confirmMovement(req);
       return;
@@ -230,6 +235,7 @@ export class CastPredictor {
     const why = reason ?? 'unknown';
     if (this.queue?.req === req) {
       this.queue = null;
+      if (why === 'cooldown' || why === 'gcd') this.waitForServer(r.def, why);
       this.fail(r.def, why);
       return;
     }
@@ -237,11 +243,36 @@ export class CastPredictor {
     if (this.cast && this.castReq === req) this.endCast(false);
     if (r.gcd && this.gcd === r.gcd) this.gcd = r.prevGcd;
     if (r.cd && this.cds.get(r.def.id) === r.cd) this.cds.delete(r.def.id);
+    if (why === 'cooldown' || why === 'gcd') this.waitForServer(r.def, why);
     this.env.cancelMovement(req);
     this.onFired(r.def.id);
     this.env.emit({ e: 'local:rollback', abil: r.def.id });
     // Lost races stay quiet. A reason the player can act on (range, line of sight...) is shown.
     if (!QUIET_REASONS.has(why)) this.fail(r.def, why);
+  }
+
+  /** Our timer had run out and the server's had not: believe the server, or every press would only be refused again. */
+  private waitForServer(def: PlayerAbilityDef, reason: 'cooldown' | 'gcd'): void {
+    this.adoptTimers(def, 0);
+    const now = this.env.now();
+    // The numbers are on their way (they come with the snapshot, not with the refusal).
+    const until = now + UNTOLD_WAIT_MS;
+    if (reason === 'gcd') { if (this.gcd.end <= now) this.gcd = { start: now, end: until }; return; }
+    if (this.cooldownEnd(def.id) <= now) this.cds.set(def.id, { start: now, end: until });
+  }
+
+  /**
+   * Snapshots that arrive while a request is unanswered are not allowed to touch its timers, and a
+   * value is only sent once. So look again at what the server last said, once there is an answer.
+   */
+  private adoptTimers(def: PlayerAbilityDef, tolerance: number): void {
+    const self = this.env.self();
+    if (!self) return;
+    const now = this.env.now(), lead = this.env.lead();
+    const gcdEnd = self.gcdEnd - lead;
+    if (def.gcd && gcdEnd > Math.max(now, this.gcd.end) + tolerance) this.gcd = { start: gcdEnd - GCD_MS, end: gcdEnd };
+    const cdEnd = (self.cds[def.id] ?? 0) - lead;
+    if (cdEnd > Math.max(now, this.cooldownEnd(def.id)) + tolerance) this.cds.set(def.id, { start: this.cds.get(def.id)?.start ?? cdEnd - def.cooldownMs, end: cdEnd });
   }
 
   onCastStart(abil: string): void {
@@ -318,7 +349,7 @@ export class CastPredictor {
   }
 
   private readyAt(def: PlayerAbilityDef, now: number): { at: number; reason: CastFailReason } {
-    let at = this.freeAt;
+    let at = Math.max(this.freeAt, this.env.busyUntil?.() ?? 0);
     let reason: CastFailReason = 'casting';
     if (def.gcd && this.gcd.end > at) { at = this.gcd.end; reason = 'gcd'; }
     const cd = this.cds.get(def.id);

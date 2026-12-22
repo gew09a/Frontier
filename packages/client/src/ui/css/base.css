@@ -28,7 +28,7 @@
 .hud [hidden] { display: none !important; }
 .hud button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
 .hud button:focus-visible, .hud input:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
-.hud__layer { position: absolute; inset: 0; }
+.hud__layer { position: absolute; inset: 0; isolation: isolate; }
 .hud__world { contain: strict; }
 .hud__dock button, .hud__dock .aura, .hud__dock .xp { pointer-events: auto; }
 
@@ -93,6 +93,6 @@
 
 /* ── Mounting points for later milestones ─────────────────────────────────── */
 .mount { position: absolute; }
-.mount--banner { left: 50%; top: 12px; width: 560px; translate: -50% 0; }
+.mount--banner { left: calc(50% - 280px); top: 8px; width: 560px; display: flex; flex-direction: column; align-items: center; }
 .mount--quests { right: 14px; top: 44px; width: 270px; }
 .mount--map { inset: 0; }

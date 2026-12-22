@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { dockerState, startDocker } from './docker-postgres.mjs';
 import { startEmbedded } from './embedded-postgres.mjs';
-import { SERVER, createSupervisor, failer, isFree, root, runNode, vite, wholeNumber } from './run-lib.mjs';
+import { SERVER, VITE, createSupervisor, failer, isFree, root, runNode, wholeNumber } from './run-lib.mjs';
 
 const fail = failer('dev');
 const say = (line) => console.log(`[dev] ${line}`);
@@ -74,8 +74,8 @@ if (!sup.stopping) {
   if (code !== 0) await sup.stop(code);
 }
 if (!sup.stopping) {
-  sup.start('game server', SERVER, { env: { PORT: String(serverPort), DATABASE_URL: db.url }, asks: true });
-  sup.start('client', [vite()], { cwd: join(root, 'packages', 'client'), env: { PORT: String(serverPort), CLIENT_PORT: String(clientPort) }, quiet: true });
+  sup.start('game server', SERVER, { env: { PORT: String(serverPort), DATABASE_URL: db.url }, patient: 20_000 });
+  sup.start('client', VITE, { cwd: join(root, 'packages', 'client'), env: { PORT: String(serverPort), CLIENT_PORT: String(clientPort) }, quiet: true });
   const up = (await Promise.all([sup.ready(`http://127.0.0.1:${serverPort}/api/health`), sup.ready(`http://127.0.0.1:${clientPort}/`)])).every(Boolean);
   if (!sup.stopping) {
     if (!up) { console.error('[dev] did not come up within 30 seconds.'); void sup.stop(1); }

@@ -1,14 +1,22 @@
-import { ABILITIES, abilitiesForClass, CLASSES } from '@frontier/shared';
+import { ABILITIES, abilitiesForClass, CLASSES, type NodeId } from '@frontier/shared';
 import type { ActionId } from '../../input/bindings.ts';
 import { animate, div, h, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { failText, gate, type ErrorLine } from '../logic/errors.ts';
+import { nameOf, standing } from '../logic/world.ts';
 import type { Part, Ui } from '../ui.ts';
 
 const ERROR_MS = 1900, NOTICE_MS = 4200, ZONE_MS = 4200, LEVEL_MS = 5200, LEVEL_FIGHT_MS = 2800;
 
+export interface Announcer extends Part {
+  /** Until when a place name fills the top of the screen. */
+  readonly titleUntil: number;
+  /** A line of text under everything else at the top. */
+  note(text: string, kind: string): void;
+}
+
 /** Everything that speaks up in the middle for a moment: errors, notices, zone names, level-ups. */
-export function createAnnouncer(ui: Ui): Part {
+export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   const { state } = ui.g;
 
   // ── Why that key press did nothing ──
@@ -34,34 +42,36 @@ export function createAnnouncer(ui: Ui): Part {
     if (t) error(t);
   });
 
-  // Zone card, level-up and notices share one column, so they push each other down instead of overlapping.
-  const top = div('top', ui.layers.dock);
-
   // ── Notices ──
   const noteEl = div('note', top);
   const noteText = textOf(noteEl), noteShown = shownOf(noteEl);
   noteShown(false);
   let noteUntil = 0;
-  ui.on('local:notice', (ev) => {
-    if (ev.kind === 'error') { error(ev.text); return; }
-    if (ev.kind === 'zone') { card(ev.text); return; }
-    // Small talk goes to the chat log only.
-    if (ev.kind === 'info') return;
-    noteText(ev.text);
-    noteEl.dataset.kind = ev.kind;
+  const note = (text: string, kind: string) => {
+    noteText(text);
+    noteEl.dataset.kind = kind;
     noteShown(true);
     noteUntil = performance.now() + NOTICE_MS;
     if (!ui.calm) animate(noteEl, [{ opacity: 0, translate: '0 -8px' }, { opacity: 1, translate: '0 0' }], 180);
+  };
+  ui.on('local:notice', (ev) => {
+    if (ev.kind === 'error') { error(ev.text); return; }
+    // In the living world, parts/moments.ts knows what is really news.
+    if (ev.kind === 'zone') { if (!state.world) card(ev.text); return; }
+    // Small talk goes to the chat log only, and the quest tracker has its own way of telling.
+    if (ev.kind === 'info' || ev.kind === 'quest') return;
+    note(ev.text, ev.kind);
   });
 
   // ── Zone card ──
   const zoneEl = div('zone', top);
-  const zoneName = textOf(div('zone__name', zoneEl)), zoneShown = shownOf(zoneEl);
+  const zoneName = textOf(div('zone__name', zoneEl)), zoneSub = textOf(div('zone__sub', zoneEl)), zoneShown = shownOf(zoneEl);
   zoneShown(false);
   let zoneUntil = 0, lvUntil = 0;
-  const card = (text: string) => {
+  const card = (text: string, sub = '') => {
     if (performance.now() < lvUntil) return;
     zoneName(text);
+    zoneSub(sub);
     zoneShown(true);
     zoneUntil = performance.now() + ZONE_MS;
     animate(zoneEl, ui.calm ? [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }]
@@ -70,10 +80,26 @@ export function createAnnouncer(ui: Ui): Part {
   // Respawns and teleports inside a zone also arrive as zone messages; those are not news. Nor is
   // anybody interested mid-fight.
   let named: string | null = null;
+  /** In the open world the place I stand in is the better title, and the map arrives a moment later. */
+  let zoneAt = 0;
   const enterZone = () => {
     if (!state.zoneDef || state.zone === named || state.self?.combat) return;
     named = state.zone;
-    card(state.zoneDef.name);
+    if (state.zone === 'frontier') zoneAt = performance.now() + 1500; else card(state.zoneDef.name);
+  };
+  let node: NodeId | null = null;
+  const visited = new Set<NodeId>();
+  const watchNode = (now: number) => {
+    if (state.currentNode !== node) {
+      node = state.currentNode;
+      const n = node && state.world?.nodes.get(node);
+      if (node && n && !visited.has(node) && !state.self?.combat) {
+        visited.add(node);
+        zoneAt = 0;
+        card(nameOf(node), standing(n));
+      }
+    }
+    if (zoneAt && now > zoneAt) { zoneAt = 0; if (state.zoneDef) card(state.zoneDef.name); }
   };
   ui.on('local:zone', enterZone);
   // The HUD is mounted while entering the world, just before the event for the first zone.
@@ -112,7 +138,10 @@ export function createAnnouncer(ui: Ui): Part {
   });
 
   return {
+    get titleUntil() { return zoneUntil; },
+    note,
     update(_dt, now) {
+      watchNode(now);
       if (now > errUntil) errShown(false);
       if (now > noteUntil) noteShown(false);
       if (now > zoneUntil) zoneShown(false);

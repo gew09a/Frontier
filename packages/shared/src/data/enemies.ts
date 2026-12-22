@@ -104,9 +104,9 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
     auto: { range: 2.2, intervalMs: 1400, base: 1, coeff: 0.4, school: 'fire', impactDelayMs: 180 }, abilities: [], abilityGapMs: [1000, 2000], xp: 8, loot: 'none',
   },
   commander: {
-    id: 'commander', name: 'Ashen Commander', title: 'Stronghold Lord', rank: 'champion', level: 8, hp: 6200, hpPerLevel: 700, power: 11, powerPerLevel: 2.8, armor: 40, speed: 4.6, radius: 1.0, scale: 1.75,
+    id: 'commander', name: 'Ashen Commander', title: 'Stronghold Lord', rank: 'champion', level: 8, hp: 22500, hpPerLevel: 1950, power: 36, powerPerLevel: 9, armor: 40, speed: 4.6, radius: 1.0, scale: 1.75,
     aggroRadius: 9, assistRadius: 8, leashRadius: 30, respawnMs: 0, preferredRange: 3.2,
-    auto: { range: 4.2, intervalMs: 2300, base: 6, coeff: 0.75, school: 'physical', impactDelayMs: 380 }, abilities: ['e_sweeping_blade', 'e_ground_slam', 'e_dread_bolt'], abilityGapMs: [1600, 2800], stunImmune: true, xp: 420, loot: 'champion',
+    auto: { range: 4.2, intervalMs: 2300, base: 6, coeff: 0.75, school: 'physical', impactDelayMs: 380 }, abilities: ['e_sweeping_blade', 'e_ground_slam', 'e_dread_bolt', 'e_cinderfall'], abilityGapMs: [1600, 2800], stunImmune: true, xp: 420, loot: 'champion',
   },
   worldboss: {
     id: 'worldboss', name: 'Morghul', title: 'The Siegebreaker', rank: 'boss', level: 10, hp: 26000, hpPerLevel: 3000, power: 12, powerPerLevel: 2.9, armor: 48, speed: 4.2, radius: 1.8, scale: 2.8,

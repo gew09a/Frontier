@@ -80,7 +80,7 @@ export function applyGait(g: GaitState, s: RigSpec, st: GaitStyle, dt: number, s
   const duty = Math.min(0.62, (leg * (1.05 + 0.35 * run)) / cycle);
   const travel = cycle * duty;
 
-  const dl = Math.hypot(g.dirX, g.dirZ) || 1, dx = g.dirX / dl, dz = g.dirZ / dl;
+  const dl = Math.sqrt(g.dirX * g.dirX + g.dirZ * g.dirZ) || 1, dx = g.dirX / dl, dz = g.dirZ / dl;
   // Hips face the way we run; past 90° they face away from it (backpedal) instead of spinning round.
   let face = Math.atan2(dx, dz);
   const back = Math.abs(face) > Math.PI * 0.55;

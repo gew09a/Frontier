@@ -1,5 +1,5 @@
-import type * as THREE from 'three';
-import { ABILITIES, AURAS, ENEMY_ABILITIES, hashString, type School } from '@frontier/shared';
+import * as THREE from 'three';
+import { ABILITIES, AURAS, ENEMY_ABILITIES, WORLD_ABILITIES, hashString, type AbilityDef, type School } from '@frontier/shared';
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { angleDelta } from '../input/steering.ts';
@@ -10,6 +10,19 @@ const VIEWS_PER_FRAME = 2;
 const FOOTSTEP_RANGE = 24;
 /** A shove is over in a blink; longer and it reads as the server moving the body. */
 const KNOCK_HALF_LIFE_S = 0.055;
+/**
+ * Posing a body is the most expensive thing a crowd does. Nobody can tell a stride posed 30 times a
+ * second from one posed 60 times at this distance; positions are still updated every frame.
+ */
+const FULL_DETAIL_M = 20;
+const HALF_DETAIL_M = 38;
+/** Behind the camera only the timers matter: shadows and sounds of whoever is close come from full updates. */
+const UNSEEN_EVERY_S = 0.2;
+const UNSEEN_MIN_M = 12;
+/** The longest step the springs of an animation take in one go. */
+const MAX_POSE_S = 0.15;
+
+const ABILITY_LOOKS: Readonly<Record<string, AbilityDef>> = { ...ENEMY_ABILITIES, ...WORLD_ABILITIES, ...ABILITIES };
 
 export interface Actors {
   /** Pose and animate every body where the core has placed it. */
@@ -21,6 +34,7 @@ export interface Actors {
 
 export interface ActorsDeps {
   scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
   state: GameState;
   bus: EventBus;
   createCharacter(desc: CharacterDesc): FrontierCharacter;
@@ -33,6 +47,28 @@ export function createActors(d: ActorsDeps): Actors {
   const motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
   const castPose: { school: School; kind: string } = { school: 'physical', kind: '' };
   const frozen = new Map<number, number>();
+  const frustum = new THREE.Frustum();
+  const toClip = new THREE.Matrix4();
+  const bounds = new THREE.Sphere(new THREE.Vector3(), 2);
+  let frameNo = 0;
+
+  /** Seconds of animation to run now, or 0 to leave the pose as it is for this frame. */
+  const poseStep = (e: GameEntity, v: FrontierCharacter, dt: number, meX: number, meZ: number): number => {
+    e.poseDebt += dt;
+    const far2 = (e.x - meX) ** 2 + (e.z - meZ) ** 2;
+    let due = true;
+    if (!e.isSelf && e.id !== state.targetId) {
+      bounds.center.set(e.x, e.y + v.height * 0.5, e.z);
+      bounds.radius = v.height;
+      if (far2 > UNSEEN_MIN_M ** 2 && !frustum.intersectsSphere(bounds)) due = e.poseDebt >= UNSEEN_EVERY_S;
+      else if (far2 > HALF_DETAIL_M ** 2) due = (frameNo + e.id) % 3 === 0;
+      else if (far2 > FULL_DETAIL_M ** 2) due = (frameNo + e.id) % 2 === 0;
+    }
+    if (!due) return 0;
+    const step = Math.min(MAX_POSE_S, e.poseDebt);
+    e.poseDebt = 0;
+    return step;
+  };
 
   const build = (e: GameEntity): FrontierCharacter | null => {
     try {
@@ -43,6 +79,8 @@ export function createActors(d: ActorsDeps): Actors {
       view.object.rotation.y = e.yaw;
       // Already dead when we first see it: lie there, do not fall over again.
       if (e.state === 'dead') { view.setDead(true, true); e.shownState = 'dead'; }
+      // In the frontier the waystone is a building already; this one is only there to be clicked.
+      if (e.def === 'waystone' && state.zone === 'frontier') view.object.visible = false;
       scene.add(view.object);
       return view;
     } catch (err) {
@@ -69,9 +107,11 @@ export function createActors(d: ActorsDeps): Actors {
     let stunned = false;
     for (const a of e.auras) if (AURAS[a.id]?.stun) stunned = true;
     if (stunned !== e.shownStun) { e.shownStun = stunned; v.setStunned(stunned); }
+    const carrying = e.isSelf ? state.quests.carrying !== null : e.meta.carrying === true;
+    if (carrying !== e.shownCarry) { e.shownCarry = carrying; v.setCarrying?.(carrying); }
     // My own cast bar is the predicted one; it starts with the key press.
     const cast = e.isSelf ? state.cast : e.cast;
-    const def = cast ? ABILITIES[cast.abil] ?? ENEMY_ABILITIES[cast.abil] : undefined;
+    const def = cast ? ABILITY_LOOKS[cast.abil] : undefined;
     if (cast && def) {
       castPose.school = def.school;
       castPose.kind = def.fx.cast;
@@ -97,6 +137,9 @@ export function createActors(d: ActorsDeps): Actors {
     update(dt) {
       let budget = VIEWS_PER_FRAME;
       const serverNow = state.serverNow();
+      const meX = state.me?.x ?? 0, meZ = state.me?.z ?? 0;
+      frameNo++;
+      frustum.setFromProjectionMatrix(toClip.multiplyMatrices(d.camera.projectionMatrix, d.camera.matrixWorldInverse));
       for (const e of state.entities.values()) {
         if (!e.view && !e.viewFailed && (e.isSelf || budget-- > 0)) e.view = build(e);
         const v = e.view;
@@ -110,11 +153,13 @@ export function createActors(d: ActorsDeps): Actors {
         v.object.position.set(e.x + e.knockX, e.y, e.z + e.knockZ);
         v.object.rotation.y = e.yaw;
         applyState(e, v, serverNow);
+        const pose = animDt === 0 ? 0 : poseStep(e, v, animDt, meX, meZ);
+        if (pose === 0 && animDt > 0) continue;
         motion.speed = e.speed;
         motion.moveAngle = e.speed > 0.2 ? angleDelta(e.yaw, Math.atan2(e.vx, e.vz)) : 0;
         motion.grounded = e.grounded;
         motion.vy = e.vy;
-        v.update(animDt, motion);
+        v.update(pose, motion);
         footsteps(e, v);
       }
     },

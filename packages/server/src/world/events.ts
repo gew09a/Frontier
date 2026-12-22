@@ -1,0 +1,32 @@
+import { NODES, killNodeXp, nodeAt } from '@frontier/shared';
+import type { EnemyEntity, PlayerEntity } from '../sim/entities.ts';
+import type { SpawnSlot, Zone } from '../sim/zone.ts';
+import { giveNodeXp } from './growth.ts';
+import { creditKill, dropCrate } from './questLog.ts';
+import { onGarrisonLoss } from './strongholds.ts';
+
+/** Combat reports here; the living world draws its conclusions. No-ops in the sandbox. */
+
+/** `slot` is the spawn it came from (already free again), `earners` everyone with a share in the kill. */
+export function onEnemyDied(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void {
+  const w = zone.living;
+  if (!w) return;
+  const where = nodeAt(e.move.x, e.move.z);
+  if (earners.length > 0) {
+    w.store.count('kills', where, e.def.rank);
+    if (e.def.rank === 'champion' || e.def.rank === 'boss') w.store.count('boss_kills', where, e.def.id);
+    if (where) giveNodeXp(w, where, killNodeXp(e.def.rank, e.level), earners[0]);
+    for (const p of earners) creditKill(p, e);
+  }
+  if (slot) onGarrisonLoss(w, e, slot);
+}
+
+export function onPlayerDied(zone: Zone, p: PlayerEntity): void {
+  dropCrate(p);
+  zone.living?.store.count('deaths', nodeAt(p.move.x, p.move.z));
+}
+
+export const isAiGround = (zone: Zone, x: number, z: number): boolean => {
+  const id = zone.living ? nodeAt(x, z) : null;
+  return id !== null && zone.living!.states[id].owner === 'ai' && Math.hypot(x - NODES[id].x, z - NODES[id].z) < NODES[id].radius;
+};

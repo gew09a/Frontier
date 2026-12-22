@@ -9,11 +9,10 @@
  *
  * Mounting points for later milestones. They are empty, already placed, and scale with the HUD.
  * Fill them from a part of your own; do not move them.
- *   #hud-banner   top centre, 560 px wide. M4 node banner, M5 siege meter. The zone card and
- *                 notices sit below it and move down when it has content.
- *   #hud-quests   right edge, below the ping readout, 270 px wide. M4 quest tracker.
- *   #hud-map      full-screen sheet in the window layer. M4 world map: register it with
- *                 ui.windows.create({ id: 'map', ... }) and add KeyM to UI_KEYS and keys.ts.
+ *   #hud-siege    top centre, under the compass and the node sign, 560 px wide. M5 siege meter.
+ *                 Titles and news sit below: raise --top-y (parts/sign.ts) by its height.
+ *   #map-siege    top of the map's side panel. M5 state of the campaign.
+ *   .spot__siege  on the map, over each settlement. M5 mark for a node under siege.
  */
 import type { ClientEvent, ClientEventOf, CreateModule, GameModule } from '../contracts.ts';
 import { createBindings } from '../input/bindings.ts';
@@ -23,41 +22,52 @@ import './css/hotbar.css';
 import './css/world.css';
 import './css/notices.css';
 import './css/windows.css';
+import './css/frontier.css';
+import './css/map.css';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
 import { installKeys } from './keys.ts';
 import { keyLabel } from './logic/format.ts';
+import { createMapWindow } from './map/window.ts';
 import { createAnnouncer } from './parts/announce.ts';
 import { createCastBar } from './parts/castBar.ts';
 import { createChat } from './parts/chat.ts';
 import { createCombatText } from './parts/combatText.ts';
+import { createCompass } from './parts/compass.ts';
 import { createDeath } from './parts/death.ts';
 import { createHotbar } from './parts/hotbar.ts';
 import { createInterruptWatch } from './parts/interrupt.ts';
+import { createMoments } from './parts/moments.ts';
 import { createNameplates } from './parts/nameplates.ts';
 import { createPerf } from './parts/perf.ts';
 import { createPlayerFrame } from './parts/playerFrame.ts';
 import { createPrompt } from './parts/prompt.ts';
 import { createScreenEdge } from './parts/screenEdge.ts';
+import { createSign } from './parts/sign.ts';
 import { createTargetFrame } from './parts/targetFrame.ts';
+import { createToaster } from './parts/toaster.ts';
 import { createTips } from './parts/tooltip.ts';
+import { createTracker } from './parts/tracker.ts';
 import { createXpBar } from './parts/xpBar.ts';
 import { hudScale, loadPrefs } from './prefs.ts';
+import { createTracking } from './tracking.ts';
 import type { Part, Ui } from './ui.ts';
 import { createBagWindow } from './windows/bag.ts';
 import { createCharacterWindow } from './windows/character.ts';
 import { createLoot } from './windows/loot.ts';
 import { createWindows } from './windows/manager.ts';
 import { createMenu } from './windows/menu.ts';
+import { createOffersWindow } from './windows/offers.ts';
 import { createSettingsWindow } from './windows/settings.ts';
 
 export const createHud: CreateModule = (g): GameModule => {
   installIcons();
   const root = div('hud', g.uiRoot);
   const layers = { world: div('hud__layer hud__world', root), dock: div('hud__layer hud__dock', root), windows: div('hud__layer hud__windows', root), over: div('hud__layer hud__over', root) };
-  div('mount mount--banner', layers.dock).id = 'hud-banner';
-  div('mount mount--quests', layers.dock).id = 'hud-quests';
-  div('mount mount--map', layers.windows).id = 'hud-map';
+  const mount = (id: string, layer: HTMLElement) => { const el = div(`mount mount--${id}`, layer); el.id = `hud-${id}`; return el; };
+  const banner = mount('banner', layers.dock), questList = mount('quests', layers.dock), mapSheet = mount('map', layers.windows);
+  // Titles, level-ups, news and notices share one column, so they push each other down instead of overlapping.
+  const column = div('top', layers.dock);
 
   const prefs = loadPrefs();
   const bindings = createBindings(window.localStorage);
@@ -90,15 +100,17 @@ export const createHud: CreateModule = (g): GameModule => {
   const interrupt = createInterruptWatch(ui);
   const chat = createChat(ui);
   const death = createDeath(ui);
+  const toaster = createToaster(ui), tracking = createTracking(ui), offers = createOffersWindow(ui, tracking), announcer = createAnnouncer(ui, column);
+  const compass = createCompass(ui, banner, tracking), sign = createSign(ui, banner, root, announcer);
+  div('', banner).id = 'hud-siege';
   const parts: Part[] = [
     interrupt, createScreenEdge(ui), createNameplates(ui, interrupt), createCombatText(ui),
     createPlayerFrame(ui), createTargetFrame(ui, interrupt), createHotbar(ui, interrupt), createXpBar(ui), createCastBar(ui),
-    createPrompt(ui), createAnnouncer(ui), chat, createPerf(ui), death,
-    createCharacterWindow(ui), createBagWindow(ui), createLoot(ui),
+    createPrompt(ui), announcer, compass, sign, createTracker(ui, questList, tracking), createMoments(ui, column, toaster, announcer, tracking), chat, createPerf(ui), death,
+    createCharacterWindow(ui), createBagWindow(ui), createLoot(ui, toaster), toaster, offers, createMapWindow(ui, mapSheet, tracking), createMenu(ui),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
-  createMenu(ui);
-  off.push(installKeys(ui, chat, death));
+  off.push(installKeys(ui, chat, death, offers));
 
   const online = flagOf(root, 'is-offline'), calm = flagOf(root, 'is-calm'), deadFlag = flagOf(root, 'is-dead');
   return {

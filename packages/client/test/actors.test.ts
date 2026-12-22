@@ -1,0 +1,60 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import type { EntityFull } from '@frontier/shared';
+import { createActors } from '../src/game/Actors.ts';
+import { createEventBus } from '../src/game/EventBus.ts';
+import { GameState } from '../src/game/State.ts';
+import type { FrontierCharacter } from '../src/render/characters/index.ts';
+
+const DT = 1 / 60;
+
+/** A camera behind the player, looking north (-z), and bodies that only count what they are asked to do. */
+function stage(others: { id: number; z: number }[]) {
+  const camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 900);
+  camera.position.set(0, 4, 9);
+  camera.lookAt(0, 1, 0);
+  camera.updateMatrixWorld();
+  const state = new GameState({ serverNow: () => 0, ping: () => 0, gcdStart: () => 0, gcdEnd: () => 0, cooldownEnd: () => 0, cast: () => null, queued: () => null });
+  state.setZone('sandbox');
+  state.selfId = 1;
+  const full = (id: number, z: number): EntityFull => ({ id, k: 'player', d: 'warrior', n: `E${id}`, lvl: 1, x: 0, z, h: 0, yaw: 0, hp: 1, mhp: 1, st: 'idle', tgt: null, cast: null, auras: [], spd: 0 });
+  const asked = new Map<string, { calls: number; sec: number; longest: number }>();
+  const actors = createActors({
+    scene: new THREE.Scene(), camera, state, bus: createEventBus(), isHeld: () => false,
+    createCharacter(desc) {
+      const n = { calls: 0, sec: 0, longest: 0 };
+      asked.set(`${desc.seed}`, n);
+      const noop = () => {};
+      return {
+        object: new THREE.Group(), height: 1.8, radius: 0.45, footfalls: 0, setDead: noop, setCombat: noop, setStunned: noop, setCasting: noop, dispose: noop,
+        update(dt: number) { n.calls++; n.sec += dt; n.longest = Math.max(n.longest, dt); },
+      } as unknown as FrontierCharacter;
+    },
+  });
+  for (const o of [{ id: 1, z: 0 }, ...others]) state.enter(full(o.id, o.z), 0, 0);
+  // Bodies are built two per frame, in order.
+  const counts = () => [...asked.values()];
+  return { actors, state, counts };
+}
+
+describe('animating a crowd', () => {
+  it('poses who is near every frame, who is far less often, and loses no time over it', () => {
+    const { actors, state, counts } = stage([{ id: 2, z: -5 }, { id: 3, z: -28 }, { id: 4, z: -55 }, { id: 5, z: 40 }]);
+    for (let i = 0; i < 5; i++) actors.update(DT);
+    for (const c of counts()) { c.calls = 0; c.sec = 0; }
+    for (let i = 0; i < 120; i++) actors.update(DT);
+    const [me, near, mid, far, behind] = counts();
+    expect(me!.calls).toBe(120);
+    expect(near!.calls).toBe(120);
+    expect(mid!.calls).toBe(60);
+    expect(far!.calls).toBe(40);
+    expect(behind!.calls).toBeLessThan(12);
+    for (const c of [me!, near!, mid!, far!]) expect(c.sec).toBeCloseTo(2, 1);
+    for (const c of counts()) expect(c.longest).toBeLessThanOrEqual(0.151);
+    // Whoever I am fighting is worth every frame, however far.
+    state.targetId = 4;
+    far!.calls = 0;
+    for (let i = 0; i < 30; i++) actors.update(DT);
+    expect(far!.calls).toBe(30);
+  });
+});

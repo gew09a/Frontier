@@ -5,6 +5,7 @@ import { stopMoving, type AiState, type AiStateId } from '../ai/types.ts';
 import { idleState, roamState } from '../ai/wander.ts';
 import type { EnemyEntity } from '../entities.ts';
 import type { Zone } from '../zone.ts';
+import { isAsleep } from './sleep.ts';
 
 const STATES: Readonly<Record<AiStateId, AiState>> = {
   idle: idleState, roam: roamState, alert: alertState, chase: chaseState, attack: attackState, cast: castState, evade: evadeState,
@@ -18,7 +19,7 @@ export function setAiState(zone: Zone, e: EnemyEntity, next: AiStateId): void {
 
 export function runEnemyAi(zone: Zone): void {
   for (const e of zone.enemies.values()) {
-    if (e.state === 'dead') continue;
+    if (e.state === 'dead' || isAsleep(zone, e)) continue;
     // Stunned: no thoughts, no steps, and the swing in progress is lost.
     if (e.mods.stunned) {
       stopMoving(e.ai);

@@ -48,6 +48,8 @@ export interface AbilityDef {
   /** Delay between firing and landing when there is no projectile (swing wind-up, arrow rain). */
   impactDelayMs: number;
   effects: Effect[];
+  /** Taking damage ends the cast (picking things up, burning engines). */
+  breaksOnDamage?: boolean;
   /** Presentation hints. Server ignores these. */
   fx: { cast: 'swing' | 'bash' | 'slam' | 'shout' | 'channel' | 'throw' | 'shoot' | 'nova' | 'dash' | 'bless'; tier: 'small' | 'medium' | 'large' };
 }

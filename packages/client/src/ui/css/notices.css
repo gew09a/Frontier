@@ -1,8 +1,7 @@
 /* Short messages: above the bar, under the character's feet. */
 .err { position: absolute; left: 0; right: 0; bottom: 151px; text-align: center; font: 700 18px/1 var(--sans); color: #ff7a62; -webkit-text-stroke-width: 4px; }
-.top { position: absolute; left: 0; right: 0; top: 40px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-#hud-banner:not(:empty) ~ .top { top: 112px; }
-.note { order: 2; text-align: center; font: 700 19px/1.3 var(--sans); color: #ffe6a8; -webkit-text-stroke-width: 4px; }
+.top { position: absolute; left: 0; right: 0; top: var(--top-y, 40px); transition: top .2s; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.note { order: 2; max-width: 620px; text-align: center; text-wrap: balance; font: 700 19px/1.3 var(--sans); color: #ffe6a8; -webkit-text-stroke-width: 4px; }
 .note[data-kind=quest] { color: #ffd84a; } .note[data-kind=siege] { color: #ff8a4a; }
 
 .move { position: absolute; left: calc(50% - 75px); bottom: 174px; width: 150px; text-align: center; }
@@ -11,11 +10,15 @@
 .move__fill { position: absolute; inset: 0; background: #ffb02e; transform-origin: center; transform: scaleX(var(--p)); }
 .move.is-urgent .move__text { color: #ff4a30; } .move.is-urgent .move__fill { background: #ff4a30; }
 
+/* The two share a place: while I am doing something, that is what counts. */
+.cb:not([hidden]) ~ .prompt { visibility: hidden; }
 .prompt { position: absolute; left: 50%; bottom: 104px; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 1px 5px 1px 1px; border: 9px solid transparent; border-image: var(--frame-slate) 18 fill / 11px stretch; font: 700 14px/1.2 var(--sans); white-space: nowrap; }
 
 .zone { text-align: center; }
 .zone__name { display: inline-block; padding: 0 74px; font: 700 46px/1.15 var(--serif); color: #ffe9bd; -webkit-text-stroke-width: 7px; background: linear-gradient(var(--ink), var(--ink)) 0 58% / 58px 9px no-repeat, linear-gradient(var(--ink), var(--ink)) 100% 58% / 58px 9px no-repeat; position: relative; }
 .zone__name::before, .zone__name::after { content: ""; position: absolute; top: calc(58% - 5px); width: 52px; height: 4px; background: var(--brass-mid); }
+.zone__sub { margin-top: -2px; font: 700 18px/1.2 var(--sans); color: var(--bone); -webkit-text-stroke-width: 4px; }
+.zone__sub:empty { display: none; }
 .zone__name::before { left: 3px; } .zone__name::after { right: 3px; }
 
 .lvup { position: relative; width: 460px; text-align: center; }
@@ -65,4 +68,6 @@
 .toast__art { width: 38px; height: 38px; flex: none; }
 .toast__name { font: 700 15px/1.2 var(--serif); }
 .toast__sub { font: 400 13px/1.3 var(--sans); color: var(--bone-dim); }
+.toast.is-gold { border-image-source: var(--frame-wood); } .toast.is-gold .toast__name { color: #ffe08a; }
+.toast.is-bad { border-image-source: var(--frame-obsidian); } .toast.is-bad .toast__name { color: #ffb39c; }
 .toast__up { position: absolute; right: 0; top: 50%; width: 22px; height: 22px; margin-top: -11px; }

@@ -1,0 +1,56 @@
+import type { InteractMeta } from '@frontier/shared';
+import type { GameEntity, GameState } from './State.ts';
+
+/** How close you must stand to loot or talk. The server decides; this only picks what F means. */
+export const INTERACT_RANGE = 4.5;
+/** What F already points at stays chosen until something is clearly better, so the prompt holds still. */
+const STICKY_M = 0.7;
+/** Standing between two people, the one you look at counts as this much nearer. */
+const FACING_M = 1.6;
+const TARGET_M = 1.2;
+/**
+ * What matters more counts as this much nearer: loot despawns, a quest is why I am here, and small
+ * talk can wait. Without it a trader leaning on the crates would swallow the key press meant for them.
+ */
+const WORTH_M = { loot: 3, deliver: 2.5, take: 2, travel: 0, talk: 0 } as const;
+const MARK_M = 1.5;
+/** Everyone arrives a few steps from the waystone. The first F of a new player must not send them away again. */
+const TRAVEL_RANGE = 2;
+
+/** What using this thing would do for me, or null when F should ignore it. */
+export function useOf(e: GameEntity, state: Pick<GameState, 'quests'>): 'loot' | NonNullable<InteractMeta['use']> | null {
+  if (e.lootable) return 'loot';
+  if (e.kind !== 'npc' && e.kind !== 'object') return null;
+  const use = (e.meta as Partial<InteractMeta>).use ?? null;
+  // The quest log can be a moment ahead of the crate: while I hold one, it must not offer itself again.
+  return use === 'take' && state.quests.carrying ? null : use;
+}
+
+/** Closest of what is drawn and what the server last said: being generous here only costs a refusal. */
+export function reachTo(e: GameEntity, me: GameEntity): number {
+  return Math.min(Math.hypot(e.x - me.x, e.z - me.z), Math.hypot(e.net.x - me.x, e.net.z - me.z)) - e.radius;
+}
+
+/** The one thing F would act on now. The prompt shows the same answer. `facing` is where the camera looks. */
+export function findInteractable(state: GameState, facing: number): number | null {
+  const me = state.me;
+  if (!me || me.state === 'dead') return null;
+  const fx = Math.sin(facing), fz = Math.cos(facing);
+  let best: number | null = null;
+  let bestScore = Infinity;
+  for (const e of state.entities.values()) {
+    if (e.isSelf || (!e.lootable && e.kind !== 'npc' && e.kind !== 'object')) continue;
+    const reach = reachTo(e, me);
+    if (reach > INTERACT_RANGE) continue;
+    const use = useOf(e, state);
+    if (!use || (use === 'travel' && reach > TRAVEL_RANGE)) continue;
+    const dx = e.x - me.x, dz = e.z - me.z, len = Math.hypot(dx, dz) || 1;
+    let score = reach - ((dx * fx + dz * fz) / len) * FACING_M * 0.5;
+    score -= WORTH_M[use];
+    if (use === 'talk' && e.meta.mark) score -= MARK_M;
+    if (e.id === state.interactId) score -= STICKY_M;
+    if (e.id === state.targetId) score -= TARGET_M;
+    if (score < bestScore) { best = e.id; bestScore = score; }
+  }
+  return best;
+}

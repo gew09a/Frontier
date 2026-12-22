@@ -1,4 +1,4 @@
-import { MAX_BANKED_COMMANDS, COMMANDS_PER_TICK, INPUT_RATE, type ClientMsg, type MoveCommand, type WireCommand } from '@frontier/shared';
+import { MAX_BANKED_COMMANDS, COMMANDS_PER_TICK, INPUT_RATE, PLAYER_SPEED, createPace, type ClientMsg, type MoveCommand, type Pace, type WireCommand } from '@frontier/shared';
 
 /**
  * A player's command stream: what arrived, how much real time they still have to spend on it,
@@ -9,7 +9,7 @@ import { MAX_BANKED_COMMANDS, COMMANDS_PER_TICK, INPUT_RATE, type ClientMsg, typ
  * is caught up instead of being lost, but nobody can ever out-run the clock.
  */
 export type CastIntent = Extract<ClientMsg, { t: 'cast' }>;
-export type ActionIntent = Extract<ClientMsg, { t: 'cast' | 'stopCast' | 'auto' | 'target' | 'respawn' | 'loot' | 'equip' | 'unequip' | 'destroyItem' }>;
+export type ActionIntent = Extract<ClientMsg, { t: 'cast' | 'stopCast' | 'auto' | 'target' | 'respawn' | 'loot' | 'equip' | 'unequip' | 'destroyItem' | 'interact' | 'quest' }>;
 
 export interface PendingAction {
   /** Runs right after this movement command, so dashes and casts start on the client's step. */
@@ -37,6 +37,8 @@ export interface PlayerControl {
   dryTicks: number;
   /** The last command walked, jumped or dashed. This, not velocity, is what interrupts casting. */
   moving: boolean;
+  /** Speed the commands run at, and the change announced to the client. Not always getMoveSpeed(): see pace.ts. */
+  pace: Pace;
   actions: PendingAction[];
 }
 
@@ -57,8 +59,8 @@ const HARD_QUEUE_CAP = 64;
 const ACTION_WAIT_MS = 250;
 const MAX_PENDING_ACTIONS = 24;
 
-export function createPlayerControl(): PlayerControl {
-  return { queue: [], receivedSeq: 0, ackSeq: 0, bank: SOFT_BANK, creditedAt: -1, lastCommandAt: 0, dryTicks: 0, moving: false, actions: [] };
+export function createPlayerControl(speed: number = PLAYER_SPEED): PlayerControl {
+  return { queue: [], receivedSeq: 0, ackSeq: 0, bank: SOFT_BANK, creditedAt: -1, lastCommandAt: 0, dryTicks: 0, moving: false, pace: createPace(speed), actions: [] };
 }
 
 /** Accept a validated input message. Duplicate and out-of-date commands are ignored. */
@@ -120,10 +122,11 @@ export function consumeCommands(c: PlayerControl, n: number): void {
   if (n > 0) c.queue.splice(0, n);
 }
 
-/** Forget queued movement (teleport, zone change, respawn). Seqs stay monotonic. */
-export function resetControl(c: PlayerControl): void {
+/** Forget queued movement (teleport, zone change, respawn) and carry on at `speed`. Seqs stay monotonic. */
+export function resetControl(c: PlayerControl, speed: number): void {
   c.queue.length = 0;
   c.moving = false;
+  c.pace = createPace(speed);
   // The client forgets its own casts at the same moment; other actions still make sense.
   c.actions = c.actions.filter((a) => a.msg.t !== 'cast');
   c.ackSeq = c.receivedSeq;
@@ -132,7 +135,8 @@ export function resetControl(c: PlayerControl): void {
 /** Actions run in the order they were sent. Returns false when too many are already waiting. */
 export function queueAction(c: PlayerControl, msg: ActionIntent, now: number): boolean {
   if (c.actions.length >= MAX_PENDING_ACTIONS) return false;
-  c.actions.push({ afterSeq: msg.t === 'cast' ? msg.seq : 0, at: now, msg });
+  // Only casts name their step. Everything else happens where the player was when it was sent.
+  c.actions.push({ afterSeq: msg.t === 'cast' ? msg.seq : c.receivedSeq, at: now, msg });
   return true;
 }
 

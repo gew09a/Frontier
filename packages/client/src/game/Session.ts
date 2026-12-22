@@ -1,4 +1,7 @@
-import { collisionForZone, type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type SceneId, type ServerMsg, type SnapMsg, type ZoneId } from '@frontier/shared';
+import {
+  WORLD_ABILITIES, collisionForZone,
+  type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
+} from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
 import { createConnection, type Connection, type ConnectionStatus } from '../net/Connection.ts';
 import type { ClockSync } from '../net/ClockSync.ts';
@@ -7,6 +10,8 @@ import type { Prediction } from '../net/Prediction.ts';
 import type { CastPredictor } from './CastPredictor.ts';
 import type { EventDirector } from './combat/EventDirector.ts';
 import type { ImpactClock } from './combat/ImpactClock.ts';
+import type { WorldChannel } from './WorldChannel.ts';
+import { createNodeCollision, type NodeCollision } from './nodeCollision.ts';
 import type { GameEntity, GameState } from './State.ts';
 
 /** A character of a logged-in account, or a throwaway one where nothing is saved. */
@@ -25,8 +30,11 @@ export interface SessionDeps {
   director: EventDirector;
   impacts: ImpactClock;
   caster: CastPredictor;
+  channel: WorldChannel;
   /** The world around the player changed: build scenery, place the camera, forget old visuals. */
   onWorld(world: CollisionWorld, yaw: number): void;
+  /** Nodes changed: the buildings on screen must follow the ones we already collide with, in this same frame. */
+  onNodes(nodes: ReadonlyMap<NodeId, WireNode>): void;
   onRemove(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
   /** The server refused to let us in, or ended the session; retrying will not help. */
@@ -56,9 +64,11 @@ const BURST_MS = 120;
 
 /** Turns server messages into client state. The only place that interprets the wire protocol. */
 export function createSession(d: SessionDeps): Session {
-  const { state, bus, clock, interp, prediction, director, impacts, caster } = d;
+  const { state, bus, clock, interp, prediction, director, impacts, caster, channel } = d;
   let who: JoinRequest | null = null;
   let world: CollisionWorld | null = null;
+  /** Kept for good: it takes a moment to build and follows the map from then on. */
+  let nodeCollision: NodeCollision | null = null;
   let sceneSent = false;
   const confirmed = { x: 0, z: 0 };
   let nextPing = 0;
@@ -76,17 +86,35 @@ export function createSession(d: SessionDeps): Session {
     }
   };
 
+  const collisionOf = (zone: ZoneDef): CollisionWorld =>
+    zone.id === 'frontier' ? (nodeCollision ??= createNodeCollision()).world : collisionForZone(zone);
+
+  /** The full map comes before `welcome`, so the first frame already shows the right towns. */
+  const onNodes = (m: Extract<ServerMsg, { t: 'world' }>) => {
+    const changed = state.setWorld(m);
+    nodeCollision ??= createNodeCollision();
+    let rebuilt = false;
+    for (const n of m.nodes) rebuilt = nodeCollision.setNode(n.id, n) || rebuilt;
+    if (rebuilt && world === nodeCollision.world) prediction.collisionChanged();
+    if (!state.world) return;
+    d.onNodes(state.world.nodes);
+    bus.emit({ e: 'local:world', changed });
+  };
+
   const enterWorld = (zone: ZoneId, x: number, z: number, yaw: number, freshSession: boolean) => {
     state.setZone(zone);
     if (!state.zoneDef) { d.onRefused(`This client does not know the zone "${zone}".`, 'unknown_zone'); return; }
-    world = collisionForZone(state.zoneDef);
+    world = collisionOf(state.zoneDef);
     director.clear();
     interp.reset();
     impacts.reset();
     caster.reset();
+    channel.stop();
     prediction.reset(world, x, z, yaw, freshSession);
     d.onWorld(world, yaw);
+    if (state.world) d.onNodes(state.world.nodes);
     bus.emit({ e: 'local:zone', zone });
+    if (state.world) bus.emit({ e: 'local:world', changed: [...state.world.nodes.keys()] });
   };
 
   const onWelcome = (m: Extract<ServerMsg, { t: 'welcome' }>) => {
@@ -140,8 +168,8 @@ export function createSession(d: SessionDeps): Session {
     if (m.ev) {
       for (const ev of m.ev) {
         if (ev.e === 'fire' && ev.src === state.selfId && ev.abil) caster.onFired(ev.abil);
-        else if (ev.e === 'castStart' && ev.src === state.selfId) caster.onCastStart(ev.abil);
-        else if (ev.e === 'castStop' && ev.src === state.selfId) caster.onCastStop(ev.abil, ev.reason);
+        else if (ev.e === 'castStart' && ev.src === state.selfId) { if (ev.abil in WORLD_ABILITIES) channel.onCastStart(ev.abil, ev.start, ev.end); else caster.onCastStart(ev.abil); }
+        else if (ev.e === 'castStop' && ev.src === state.selfId) { if (ev.abil in WORLD_ABILITIES) channel.onCastStop(ev.abil); else caster.onCastStop(ev.abil, ev.reason); }
         director.push(ev, m.time);
       }
     }
@@ -163,6 +191,9 @@ export function createSession(d: SessionDeps): Session {
       case 'castResult': caster.onCastResult(m.req, m.ok, m.reason, m.queued); break;
       case 'pong': clock.onPong(m.c, m.s, performance.now()); break;
       case 'inv': state.inv = m.inv; bus.emit({ e: 'local:inventory' }); break;
+      case 'world': onNodes(m); break;
+      case 'quests': state.setQuests(m); bus.emit({ e: 'local:quests' }); break;
+      case 'offers': bus.emit({ e: 'local:offers', npc: m.npc, node: m.node, quests: m.quests }); break;
       case 'chat': bus.emit({ e: 'local:chat', from: m.from, text: m.text, ch: m.ch }); break;
       case 'notice': bus.emit({ e: 'local:notice', text: m.text, kind: m.kind }); break;
       case 'error':
@@ -178,6 +209,7 @@ export function createSession(d: SessionDeps): Session {
   const connection = createConnection(d.url, {
     onOpen() {
       if (!who) return;
+      state.forgetWorld();
       // Also after a dropped line: the same request brings the same character back.
       send('token' in who ? { t: 'join', token: who.token, characterId: who.characterId } : { t: 'join', name: who.name, classId: who.classId });
     },
@@ -200,6 +232,7 @@ export function createSession(d: SessionDeps): Session {
       state.me = null;
       state.truth = null;
       state.inv = null;
+      state.forgetWorld();
       state.spend(0);
       director.clear();
     },

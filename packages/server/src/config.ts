@@ -22,6 +22,8 @@ export interface ServerConfig {
   simLatencyMs: number;
   /** Dev only: random extra delay per direction, 0..n ms. Order is preserved. */
   simJitterMs: number;
+  /** Real milliseconds per game day. */
+  dayMs: number;
   /** Built client to serve, or null (Vite serves it in dev). */
   staticDir: string | null;
 }
@@ -34,6 +36,14 @@ function int(env: NodeJS.ProcessEnv, name: string, fallback: number, max: number
   if (raw === undefined || raw === '') return fallback;
   const v = Number(raw);
   if (!Number.isInteger(v) || v < min || v > max) throw new ConfigError(`${name} must be an integer between ${min} and ${max}, got "${raw}"`);
+  return v;
+}
+
+function positive(env: NodeJS.ProcessEnv, name: string, fallback: number, max: number): number {
+  const raw = env[name];
+  if (raw === undefined || raw === '') return fallback;
+  const v = Number(raw);
+  if (!(v > 0 && v <= max)) throw new ConfigError(`${name} must be a number above 0 and up to ${max}, got "${raw}"`);
   return v;
 }
 
@@ -73,6 +83,8 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
     devCommands: flag(env, 'DEV_COMMANDS', !production),
     simLatencyMs: int(env, 'SIM_LATENCY_MS', 0, 5000),
     simJitterMs: int(env, 'SIM_JITTER_MS', 0, 2000),
+    // Dev lives through a week in an evening; the real world takes real days.
+    dayMs: 3_600_000 / positive(env, 'GAME_DAYS_PER_REAL_HOUR', production ? 1 / 24 : 1, 10_000),
     staticDir: production ? fileURLToPath(new URL('../../client/dist', import.meta.url)) : null,
   };
   assertRunnable(config);

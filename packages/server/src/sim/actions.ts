@@ -1,3 +1,5 @@
+import { interact } from '../world/interact.ts';
+import { questAction } from '../world/questGiver.ts';
 import { equipItem, destroyItem, lootCorpse, unequipItem } from './combat/loot.ts';
 import { handleCast, handleStopCast } from './combat/playerCasts.ts';
 import { respawn } from './combat/death.ts';
@@ -21,5 +23,7 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'equip': equipItem(p, msg.uid); break;
     case 'unequip': unequipItem(p, msg.slot); break;
     case 'destroyItem': destroyItem(p, msg.uid); break;
+    case 'interact': interact(zone, p, msg.id, at); break;
+    case 'quest': questAction(zone, p, msg.action, msg.questId); break;
   }
 }

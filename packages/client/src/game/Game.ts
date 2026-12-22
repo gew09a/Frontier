@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SANDBOX, abilitiesForClass, type ZoneDef } from '@frontier/shared';
+import { SANDBOX, abilitiesForClass, heightGrid, worldScatter, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext, GameModule } from '../contracts.ts';
 import { createBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
@@ -8,6 +8,7 @@ import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter } from '../render/characters/index.ts';
 import { createEnvironment } from '../render/env/index.ts';
 import { createRenderer } from '../render/Renderer.ts';
+import { closeSeeThrough, updateSeeThrough } from '../render/seeThrough.ts';
 import { createTargetRing, ringColor } from '../render/targeting.ts';
 import { createActors } from './Actors.ts';
 import { createCombatActions } from './combat/CombatActions.ts';
@@ -60,6 +61,7 @@ export function createGame(o: GameOptions) {
       mountModules();
       o.onEntered();
     },
+    onNodes: (nodes) => env?.setNodes?.(nodes),
     onRemove: (e) => actors.remove(e),
     onStatus(status, attempt) {
       if (status !== 'open') input.releaseAll();
@@ -101,19 +103,19 @@ export function createGame(o: GameOptions) {
     onZoom: (steps) => { if (state.connected) orbit.zoom(steps); },
   });
 
-  const actors = createActors({ scene, state, bus, createCharacter, isHeld: (id) => director.isHeld(id) });
+  const actors = createActors({ scene, camera, state, bus, createCharacter, isHeld: (id) => director.isHeld(id) });
   const combat = createCombatActions({ state, bus, clock: impacts, settings, hitStop: (ids, ms) => actors.hitStop(ids, ms) });
   const deathFlow = createDeathFlow({ state, bus, intents, camera: orbit });
   const ring = createTargetRing(groundHeight);
   scene.add(ring.object);
 
   let env: EnvironmentView | null = null;
-  let envZone: ZoneDef | null = null;
+  /** Kept once built: a trip through the waystone and back must not cost two loading pauses. */
+  const environments = new Map<ZoneId, EnvironmentView>();
   const showZone = (z: ZoneDef) => {
     zone = z;
-    if (envZone === z) return;
-    envZone = z;
-    env = createEnvironment(z);
+    env = environments.get(z.id) ?? null;
+    if (!env) environments.set(z.id, (env = createEnvironment(z)));
     renderer.setEnvironment(env);
   };
 
@@ -157,6 +159,11 @@ export function createGame(o: GameOptions) {
   let frameAvg = 16.7;
   let frameMs = 0;
 
+  /** Where the frame goes, for the overlay: exponential averages in ms. */
+  const cpu = { sim: 0, actors: 0, env: 0, modules: 0, render: 0 };
+  let lap = 0;
+  const spent = (on: keyof typeof cpu) => { const t = performance.now(); cpu[on] += (Math.min(100, t - lap) - cpu[on]) * 0.05; lap = t; };
+
   /** Debugging: hold the picture, so a single frame of a fight can be looked at. The world goes on. */
   let frozen = false;
   let freezeNext = false;
@@ -164,7 +171,9 @@ export function createGame(o: GameOptions) {
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     if (frozen) { renderer.render(0); return; }
+    lap = performance.now();
     const { dt, elapsed } = core.frame(now);
+    spent('sim');
     frameMs = elapsed;
     if (elapsed > 0) frameAvg += (elapsed - frameAvg) * 0.08;
     const me = state.me;
@@ -172,17 +181,22 @@ export function createGame(o: GameOptions) {
       combat.update(state.serverNow());
       deathFlow.update(now);
       actors.update(dt);
+      spent('actors');
       focus.set(me.x, me.y, me.z);
       orbit.update(dt, me.x, me.y, me.z);
+      updateSeeThrough(camera, me.x, me.y, me.z, 1, orbit.blockers);
       // Looking up from the ground pulls the camera into the body; first person beats seeing teeth.
       if (me.view) me.view.object.visible = orbit.distance > FIRST_PERSON_M;
       hover();
       const t = state.target;
       ring.update(dt, t, t ? Math.max(0.75, (t.view?.radius ?? t.radius) * 1.25) : 1, t ? ringColor(t) : 0);
-    } else backdrop?.(dt, now / 1000);
+    } else { closeSeeThrough(); backdrop?.(dt, now / 1000); }
     env?.update(dt, now / 1000, focus);
+    spent('env');
     for (const m of modules) m.update(dt, now);
+    spent('modules');
     renderer.render(elapsed);
+    spent('render');
     if (freezeNext) { frozen = true; freezeNext = false; session.hold(true); }
   };
 
@@ -190,6 +204,7 @@ export function createGame(o: GameOptions) {
     state, bus, intents, caster, prediction, clock, interp, session, renderer, orbit, local, actors, director, impacts, input, bindings, context,
     get fps() { return 1000 / frameAvg; },
     get frameMs() { return frameMs; },
+    cpu,
     setBackdrop(fn: ((dt: number, timeSec: number) => void) | null) { backdrop = fn; },
     showZone,
     get frozen() { return frozen; },
@@ -197,7 +212,13 @@ export function createGame(o: GameOptions) {
     freeze(on: boolean) { if (on) freezeNext = true; else { frozen = freezeNext = false; session.hold(false); } },
     /** Ability ids of the current class. */
     abilities: () => (state.classId ? abilitiesForClass(state.classId).map((a) => a.id) : []),
-    start() { if (!raf) raf = requestAnimationFrame(frame); },
+    start() {
+      if (raf) return;
+      raf = requestAnimationFrame(frame);
+      // The frontier's ground and woods take a tenth of a second to work out. Do it while someone
+      // is still choosing a character, not in the first frame of the world.
+      setTimeout(() => { heightGrid(); worldScatter(); }, 1200);
+    },
     join(req: JoinRequest) { session.join(req); },
     /** Disconnect and clear the stage. The server learns of it from the closing socket. */
     leave() {
@@ -218,6 +239,7 @@ export function createGame(o: GameOptions) {
       actors.clear();
       ring.dispose();
       renderer.setEnvironment(null);
+      for (const e of environments.values()) e.dispose();
       renderer.dispose();
     },
   };

@@ -1,0 +1,297 @@
+import { NODES, NODE_IDS, type NodeId, type NodeState, type NodeStates } from '../data/nodes.ts';
+import { hashString, mulberry32 } from '../rng.ts';
+import type { Collider } from '../world.ts';
+import { ROADS, ashAt, roadDistance, FRONTIER_BOUNDS } from './terrain.ts';
+
+/**
+ * Where every building stands, as a pure function of node state. The server turns structures into
+ * colliders, the client turns the same structures into meshes, so what you see is what you bump into.
+ */
+export type StructureKind =
+  // player settlements
+  | 'waystone' | 'campfire' | 'tent' | 'cottage' | 'longhouse' | 'storehouse' | 'well' | 'field' | 'windmill' | 'smithy' | 'market' | 'chapel'
+  | 'palisade' | 'palisade_gate' | 'stone_wall' | 'stone_gate' | 'watchtower' | 'round_tower' | 'townhouse' | 'guildhall' | 'keep' | 'grand_spire' | 'statue' | 'banner'
+  // fallen ground
+  | 'ruin_wall' | 'ruin_house' | 'rubble'
+  // AI strongholds
+  | 'war_tent' | 'spike_wall' | 'spike_gate' | 'ember_brazier' | 'war_banner' | 'bone_totem' | 'obsidian_wall' | 'obsidian_gate' | 'obsidian_tower' | 'dark_keep' | 'cinder_citadel' | 'lava_forge' | 'cage';
+
+/** Footprint in metres at scale 1, before yaw. Boxes are half extents. h < 1.6 does not block sight. */
+export type Footprint = { k: 'circle'; r: number; h: number } | { k: 'box'; hx: number; hz: number; h: number } | { k: 'gate'; /** Clear opening half width. */ open: number; hx: number; hz: number; h: number } | { k: 'none' };
+
+export const FOOTPRINTS: Readonly<Record<StructureKind, Footprint>> = {
+  waystone: { k: 'circle', r: 0.9, h: 3.4 }, campfire: { k: 'circle', r: 0.7, h: 0.6 }, tent: { k: 'circle', r: 1.7, h: 2.2 },
+  cottage: { k: 'box', hx: 3, hz: 2.5, h: 4.6 }, longhouse: { k: 'box', hx: 5.4, hz: 3, h: 5.6 }, storehouse: { k: 'box', hx: 3.4, hz: 2.8, h: 5 },
+  well: { k: 'circle', r: 1.1, h: 1.4 }, field: { k: 'none' }, windmill: { k: 'circle', r: 2.4, h: 9 }, smithy: { k: 'box', hx: 3.4, hz: 2.7, h: 4.6 },
+  market: { k: 'box', hx: 1.8, hz: 1.1, h: 2.6 }, chapel: { k: 'box', hx: 3.2, hz: 5, h: 10 },
+  palisade: { k: 'box', hx: 2.5, hz: 0.35, h: 3 }, palisade_gate: { k: 'gate', open: 2.6, hx: 3.6, hz: 0.6, h: 5 },
+  stone_wall: { k: 'box', hx: 2.5, hz: 0.8, h: 5 }, stone_gate: { k: 'gate', open: 3, hx: 4.8, hz: 1.4, h: 8 },
+  watchtower: { k: 'circle', r: 1.5, h: 8 }, round_tower: { k: 'circle', r: 2.3, h: 10 }, townhouse: { k: 'box', hx: 2.6, hz: 2.6, h: 7.5 },
+  guildhall: { k: 'box', hx: 5, hz: 4, h: 9 }, keep: { k: 'box', hx: 6, hz: 6, h: 17 }, grand_spire: { k: 'circle', r: 6.5, h: 34 }, statue: { k: 'circle', r: 1.3, h: 5 }, banner: { k: 'circle', r: 0.2, h: 1 },
+  ruin_wall: { k: 'box', hx: 2.4, hz: 0.6, h: 1.8 }, ruin_house: { k: 'box', hx: 2.8, hz: 2.3, h: 2.4 }, rubble: { k: 'circle', r: 1.2, h: 0.9 },
+  war_tent: { k: 'circle', r: 2.2, h: 3.4 }, spike_wall: { k: 'box', hx: 2.5, hz: 0.5, h: 2.6 }, spike_gate: { k: 'gate', open: 3, hx: 4.2, hz: 0.7, h: 5 },
+  ember_brazier: { k: 'circle', r: 0.5, h: 1.5 }, war_banner: { k: 'circle', r: 0.35, h: 1.5 }, bone_totem: { k: 'circle', r: 0.7, h: 3.6 },
+  obsidian_wall: { k: 'box', hx: 2.5, hz: 1, h: 6.5 }, obsidian_gate: { k: 'gate', open: 3.4, hx: 5.4, hz: 1.7, h: 10 }, obsidian_tower: { k: 'circle', r: 2.4, h: 14 },
+  dark_keep: { k: 'box', hx: 6.5, hz: 6, h: 20 }, cinder_citadel: { k: 'circle', r: 10, h: 44 }, lava_forge: { k: 'box', hx: 3.6, hz: 3, h: 5 }, cage: { k: 'circle', r: 1.2, h: 2.6 },
+};
+
+export interface Structure { kind: StructureKind; x: number; z: number; yaw: number; s: number; /** Stable per slot: pick colour/shape variants from it. */ seed: number }
+
+/** Directions (radians, atan2(x, z)) in which roads leave a node. Gates go here; nothing else does. */
+export const roadExits: Readonly<Record<NodeId, number[]>> = Object.fromEntries(NODE_IDS.map((id) => {
+  const n = NODES[id];
+  return [id, ROADS.filter((r) => r.a === id || r.b === id).map((r) => {
+    const pts = r.a === id ? r.points : [...r.points].reverse();
+    const p = pts.find((q) => Math.hypot(q.x - n.x, q.z - n.z) > n.radius * 0.7) ?? pts[1]!;
+    return Math.atan2(p.x - n.x, p.z - n.z);
+  })];
+})) as Record<NodeId, number[]>;
+
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+/** Direction of the storehouse: the middle of the widest gap between roads, so carts never block a gate. */
+const storeAngle: Readonly<Record<NodeId, number>> = Object.fromEntries(NODE_IDS.map((id) => {
+  const e = [...roadExits[id]].sort((a, b) => a - b);
+  let best = 0, gap = -1;
+  e.forEach((a, i) => {
+    const g = (i + 1 < e.length ? e[i + 1]! : e[0]! + Math.PI * 2) - a;
+    if (g > gap) { gap = g; best = a + g / 2; }
+  });
+  // On a node with one very wide gap the landmark wants the middle: stand a third of the way in instead.
+  return [id, wrap(gap > Math.PI * 0.9 ? best - gap / 5 : best)];
+})) as Record<NodeId, number>;
+
+class Builder {
+  readonly out: Structure[] = [];
+  private readonly n: { x: number; z: number };
+  private readonly rng: () => number;
+  private readonly exits: number[];
+  /** Spots players and quests rely on: respawn, elder, storehouse chest. Nothing is built on them. */
+  private readonly keepFree: readonly { x: number; z: number }[];
+  constructor(id: NodeId, salt: string) { const p = nodePoints(id); this.keepFree = [p.giver, p.storehouse, p.respawn]; this.n = NODES[id]; this.rng = mulberry32(hashString(`${id}:${salt}`)); this.exits = roadExits[id]; }
+
+  at(kind: StructureKind, dx: number, dz: number, yaw = 0, s = 1): void {
+    this.out.push({ kind, x: this.n.x + dx, z: this.n.z + dz, yaw, s, seed: Math.floor(this.rng() * 1e9) });
+  }
+  polar(kind: StructureKind, a: number, d: number, yaw?: number, s = 1): void {
+    // Default: front (+z local) faces the node centre.
+    this.at(kind, Math.sin(a) * d, Math.cos(a) * d, yaw ?? a + Math.PI, s);
+  }
+  private clearOfRoad(a: number, d: number, halfWidth: number): boolean {
+    // True distance from the road's centre line, not arc length: the two differ a lot for wide buildings close in.
+    return this.exits.every((e) => { const w = Math.abs(wrap(a - e)); return (w < Math.PI / 2 ? Math.sin(w) : 1) * d > halfWidth + 2.6; });
+  }
+  private clearOfOthers(a: number, d: number, r: number): boolean {
+    const x = this.n.x + Math.sin(a) * d, z = this.n.z + Math.cos(a) * d;
+    for (const p of this.keepFree) if (Math.hypot(p.x - x, p.z - z) < r + 1.8) return false;
+    return this.out.every((o) => {
+      const f = FOOTPRINTS[o.kind];
+      const or = (f.k === 'circle' ? f.r : f.k === 'none' ? 2 : Math.hypot(f.hx, f.hz) * 0.88) * o.s;
+      return Math.hypot(o.x - x, o.z - z) > or + r + 0.9;
+    });
+  }
+  /** Place `count` of a kind on rings between d0 and d1, off the roads and off each other. */
+  scatter(kinds: StructureKind[], count: number, d0: number, d1: number, faceIn = true): void {
+    for (let i = 0, placed = 0; placed < count && i < count * 90; i++) {
+      // Move on to the next kind when one keeps failing, or a big hall with no room would block every house after it.
+      const kind = kinds[(placed + Math.floor(i / 40)) % kinds.length]!;
+      const f = FOOTPRINTS[kind];
+      const r = f.k === 'circle' ? f.r : f.k === 'none' ? 3 : Math.hypot(f.hx, f.hz) * 0.88;
+      const a = this.rng() * Math.PI * 2, d = d0 + this.rng() * (d1 - d0);
+      if (!this.clearOfRoad(a, d, r) || !this.clearOfOthers(a, d, r)) continue;
+      this.polar(kind, a, d, faceIn ? a + Math.PI + (this.rng() - 0.5) * 0.5 : this.rng() * Math.PI * 2, 0.94 + this.rng() * 0.12);
+      placed++;
+    }
+  }
+  /**
+   * The piece that gives a tier its skyline. Placed before walls and houses, as far from the roads
+   * as it can stand; a round one may shrink a little where many roads meet, but it is never left out.
+   */
+  landmark(kind: StructureKind, d0: number, d1: number, inside: number): void {
+    const f = FOOTPRINTS[kind];
+    if (f.k !== 'circle' && f.k !== 'box') throw new Error(`bad landmark ${kind}`);
+    const size = f.k === 'circle' ? f.r : Math.hypot(f.hx, f.hz) * 0.88;
+    let best = null as { a: number; d: number; s: number; score: number } | null;
+    for (const s of f.k === 'circle' ? [1, 0.88, 0.76, 0.66] : [1]) {
+      const r = size * s;
+      for (let d = d0; d <= d1; d += 0.5) {
+        if (d + r > inside) continue;
+        for (let i = 0; i < 72; i++) {
+          const a = (i / 72) * Math.PI * 2;
+          const road = Math.min(...this.exits.map((e) => { const w = Math.abs(wrap(a - e)); return (w < Math.PI / 2 ? Math.sin(w) : 1) * d - r; }));
+          // Cheap test first: most candidates are already worse than the best one.
+          if ((!best || road > best.score) && this.clearOfOthers(a, d, r)) best = { a, d, s, score: road };
+        }
+      }
+      if (best && best.score > 2.6) break;
+    }
+    if (best) this.polar(kind, best.a, best.d, undefined, best.s);
+  }
+  /** Closed wall ring with a gate on every road and optional towers. */
+  ring(wall: StructureKind, gate: StructureKind, radius: number, tower: StructureKind | null, towers: number): void {
+    const g = FOOTPRINTS[gate], w = FOOTPRINTS[wall];
+    if (g.k !== 'gate' || w.k !== 'box') throw new Error(`bad ring ${wall}/${gate}`);
+    const gateHalf = Math.asin(Math.min(1, g.hx / radius));
+    for (const e of this.exits) this.polar(gate, e, radius, e);
+    const sorted = [...this.exits].map(wrap).sort((a, b) => a - b);
+    sorted.forEach((e, i) => {
+      const from = e + gateHalf, next = i + 1 < sorted.length ? sorted[i + 1]! : sorted[0]! + Math.PI * 2;
+      const arc = next - gateHalf - from;
+      if (arc <= 0.02) return;
+      const count = Math.max(1, Math.round((arc * radius) / (w.hx * 2 * 0.98)));
+      for (let k = 0; k < count; k++) this.polar(wall, from + (arc * (k + 0.5)) / count, radius, from + (arc * (k + 0.5)) / count, (arc * radius) / (count * w.hx * 2 * 0.98));
+    });
+    if (!tower) return;
+    for (let i = 0; i < towers; i++) {
+      const a = (i / towers) * Math.PI * 2 + 0.2;
+      if (this.exits.every((e) => Math.abs(wrap(a - e)) > gateHalf + 0.16)) this.polar(tower, a, radius);
+    }
+  }
+}
+
+function playerSettlement(id: NodeId, tier: number): Structure[] {
+  const b = new Builder(id, 'town');
+  // The waystone is the respawn point and never moves. Quest giver and storehouse sit beside it at every tier.
+  b.at('waystone', 0, 0);
+  if (tier === 0) {
+    b.scatter(['campfire', 'banner'], 2, 3.5, 6);
+    b.scatter(['tent'], 3, 7, 11);
+    return b.out;
+  }
+  b.polar('storehouse', storeAngle[id], 12.5);
+  b.scatter(['banner'], 2, 3.2, 5.5);
+  if (tier === 1) {
+    b.scatter(['well'], 1, 7, 9);
+    b.scatter(['longhouse', 'cottage', 'cottage', 'cottage', 'cottage', 'cottage'], 7, 12, 21);
+    b.scatter(['windmill', 'field', 'field', 'field'], 4, 22, 28);
+    return b.out;
+  }
+  if (tier === 2) {
+    b.landmark('guildhall', 13, 19, 25);
+    b.ring('palisade', 'palisade_gate', 27, 'watchtower', 6);
+    b.scatter(['chapel', 'smithy', 'longhouse'], 3, 12, 20);
+    b.scatter(['well', 'market'], 4, 7.5, 11);
+    b.scatter(['cottage', 'townhouse'], 11, 11, 23);
+    return b.out;
+  }
+  if (tier === 3) {
+    b.landmark('keep', 14, 20, 27);
+    b.ring('stone_wall', 'stone_gate', 30, 'round_tower', 8);
+    b.scatter(['statue', 'well'], 2, 7, 10);
+    b.scatter(['chapel', 'guildhall', 'smithy', 'market', 'market', 'market'], 6, 10, 22);
+    b.scatter(['townhouse', 'townhouse', 'longhouse'], 15, 11, 26);
+    return b.out;
+  }
+  b.landmark('grand_spire', 14, 20, 28);
+  b.landmark('keep', 14, 20, 28);
+  b.ring('stone_wall', 'stone_gate', 31, 'round_tower', 14);
+  b.scatter(['statue', 'well', 'statue'], 3, 7, 10);
+  b.scatter(['guildhall', 'chapel', 'guildhall'], 3, 13, 23);
+  b.scatter(['market'], 4, 7, 11);
+  b.scatter(['townhouse'], 20, 10, 27);
+  return b.out;
+}
+
+function ruins(id: NodeId): Structure[] {
+  const b = new Builder(id, 'ruins');
+  b.at('waystone', 0, 0); b.scatter(['campfire'], 1, 4.5, 6);
+  b.scatter(['ruin_house', 'ruin_wall', 'rubble', 'rubble'], 22, 8, 27, false);
+  return b.out;
+}
+
+function stronghold(id: NodeId, level: number): Structure[] {
+  const b = new Builder(id, 'stronghold');
+  if (id === 'cinder_throne') {
+    b.at('cinder_citadel', 0, -14);
+    b.ring('obsidian_wall', 'obsidian_gate', 38, 'obsidian_tower', 14);
+    b.scatter(['dark_keep', 'lava_forge', 'lava_forge'], 4, 22, 28);
+    b.scatter(['bone_totem', 'ember_brazier', 'war_banner', 'cage'], 16, 12, 34);
+    return b.out;
+  }
+  if (level === 1) {
+    b.ring('spike_wall', 'spike_gate', 18, null, 0);
+    b.scatter(['war_tent'], 4, 8, 14); b.scatter(['ember_brazier', 'war_banner', 'bone_totem', 'cage'], 7, 5, 15);
+    b.polar('watchtower', roadExits[id][0]! + 0.5, 15);
+    return b.out;
+  }
+  if (level === 2) {
+    b.landmark('dark_keep', 11, 16, 23);
+    b.ring('obsidian_wall', 'obsidian_gate', 25, 'obsidian_tower', 6);
+    b.scatter(['lava_forge', 'war_tent', 'war_tent', 'war_tent', 'war_tent'], 5, 10, 21);
+    b.scatter(['ember_brazier', 'war_banner', 'bone_totem', 'cage'], 12, 6, 22);
+    return b.out;
+  }
+  b.landmark('cinder_citadel', 13, 19, 27);
+  b.landmark('dark_keep', 13, 19, 27);
+  b.ring('obsidian_wall', 'obsidian_gate', 30, 'obsidian_tower', 12);
+  b.scatter(['lava_forge'], 2, 13, 24);
+  b.scatter(['war_tent'], 5, 12, 26); b.scatter(['ember_brazier', 'war_banner', 'bone_totem', 'cage'], 16, 7, 27);
+  return b.out;
+}
+
+export function nodeLayout(id: NodeId, s: Pick<NodeState, 'owner' | 'tier' | 'stronghold' | 'ruined'>): Structure[] {
+  if (s.owner === 'ai') return stronghold(id, s.stronghold);
+  return s.ruined ? ruins(id) : playerSettlement(id, s.tier);
+}
+
+/** Interactable spots, fixed for the life of the node so quests can point at them. */
+export function nodePoints(id: NodeId): { giver: { x: number; z: number; yaw: number }; storehouse: { x: number; z: number }; respawn: { x: number; z: number } } {
+  const n = NODES[id];
+  const a = storeAngle[id];
+  // The chest stands in front of the storehouse door; the elder beside the waystone, facing the respawn spot.
+  return { giver: { x: n.x + 3.4, z: n.z - 2.6, yaw: Math.PI * 0.8 }, storehouse: { x: n.x + Math.sin(a) * 8.3, z: n.z + Math.cos(a) * 8.3 }, respawn: { x: n.x, z: n.z + 4.5 } };
+}
+
+export function structureColliders(list: readonly Structure[]): Collider[] {
+  const out: Collider[] = [];
+  for (const o of list) {
+    const f = FOOTPRINTS[o.kind];
+    if (f.k === 'none') continue;
+    if (f.k === 'circle') { out.push({ k: 'circle', x: o.x, z: o.z, r: f.r * o.s, h: f.h * o.s, tag: o.kind }); continue; }
+    if (f.k === 'box') { out.push({ k: 'box', x: o.x, z: o.z, hx: f.hx * o.s, hz: f.hz, yaw: o.yaw, h: f.h, tag: o.kind }); continue; }
+    // A gate is two posts either side of an opening.
+    const half = (f.hx - f.open) / 2, mid = f.open + half;
+    for (const side of [-1, 1]) out.push({ k: 'box', x: o.x + Math.cos(o.yaw) * mid * side, z: o.z - Math.sin(o.yaw) * mid * side, hx: half, hz: f.hz, yaw: o.yaw, h: f.h, tag: o.kind });
+  }
+  return out;
+}
+
+export type ScatterKind = 'tree' | 'pine' | 'deadtree' | 'boulder' | 'obsidian';
+export interface ScatterProp { kind: ScatterKind; x: number; z: number; r: number; h: number; s: number; yaw: number; seed: number }
+
+let scattered: ScatterProp[] | null = null;
+
+/** Wild trees and rocks between the nodes. Never on a road or inside a node's building ground. */
+export function worldScatter(): readonly ScatterProp[] {
+  if (scattered) return scattered;
+  const rng = mulberry32(424242);
+  const out: ScatterProp[] = [];
+  const b = FRONTIER_BOUNDS;
+  for (let i = 0; i < 9000 && out.length < 720; i++) {
+    const x = b.minX + 4 + rng() * (b.maxX - b.minX - 8), z = b.minZ + 4 + rng() * (b.maxZ - b.minZ - 8);
+    if (roadDistance(x, z) < 5.5) continue;
+    if (NODE_IDS.some((id) => Math.hypot(NODES[id].x - x, NODES[id].z - z) < NODES[id].radius + 7)) continue;
+    // Clumps: woods and rock fields with open ground between, not even noise.
+    const wood = Math.sin(x * 0.052 + 2) + Math.cos(z * 0.047 - 1) + Math.sin((x + z) * 0.031);
+    if (rng() > 0.25 + wood * 0.35) continue;
+    if (out.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < 12)) continue;
+    const ash = ashAt(x, z), roll = rng();
+    const kind: ScatterKind = ash > 0.6 ? (roll < 0.5 ? 'deadtree' : roll < 0.8 ? 'obsidian' : 'boulder') : ash > 0.25 ? (roll < 0.45 ? 'pine' : roll < 0.75 ? 'deadtree' : 'boulder') : roll < 0.5 ? 'tree' : roll < 0.82 ? 'pine' : 'boulder';
+    const s = 0.8 + rng() * 0.6;
+    const base = { tree: { r: 0.55, h: 5.5 }, pine: { r: 0.5, h: 6.5 }, deadtree: { r: 0.45, h: 4 }, boulder: { r: 1.2, h: 2.2 }, obsidian: { r: 0.9, h: 3 } }[kind];
+    out.push({ kind, x, z, r: base.r * s, h: base.h * s, s, yaw: rng() * Math.PI * 2, seed: Math.floor(rng() * 1e9) });
+  }
+  scattered = out;
+  return out;
+}
+
+/** The part of the map that never changes. Comes first in every collision index, on both sides. */
+export const scatterColliders = (): Collider[] => worldScatter().map((p) => ({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind }));
+
+export function frontierColliders(states: NodeStates): Collider[] {
+  return [
+    ...scatterColliders(),
+    ...NODE_IDS.flatMap((id) => structureColliders(nodeLayout(id, states[id]))),
+  ];
+}
+

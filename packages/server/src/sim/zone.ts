@@ -1,18 +1,28 @@
-import { collisionForZone, type CollisionWorld, type EnemySpawn, type GameEvent, type Rng, type ZoneDef } from '@frontier/shared';
+import { collisionForZone, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
 import type { Impact, Telegraph } from './combat/model.ts';
-import { refreshWire, type EnemyEntity, type Entity, type PlayerEntity } from './entities.ts';
+import type { LivingWorld } from '../world/living.ts';
+import { refreshWire, type EnemyEntity, type Entity, type NpcEntity, type PlayerEntity } from './entities.ts';
+import type { SafeCircle } from './safe.ts';
 
 /** Enemies never step inside this radius around the player spawn, whatever they are doing. */
 export const SPAWN_SAFE_RADIUS = 4;
 
-/** One line of zone.spawns: at most one living (or lootable) enemy at a time. */
+/** One line of the spawn list: at most one living enemy at a time. */
 export interface SpawnSlot {
-  spawn: EnemySpawn;
+  /** In the frontier it also says which node and which part of its forces it belongs to. */
+  spawn: EnemySpawn & Partial<Pick<NodeSpawn, 'node' | 'role' | 'camp'>>;
   entityId: number | null;
-  /** When entityId is null: server time to fill the slot. M2 sets it when a corpse is removed. */
+  /** When entityId is null: server time to fill the slot. */
   respawnAt: number;
+  /** The node changed and this spawn no longer exists: whoever is left of it goes away for good. */
+  retired: boolean;
 }
+
+export const createSlot = (spawn: SpawnSlot['spawn'], respawnAt = 0): SpawnSlot => ({ spawn, entityId: null, respawnAt, retired: false });
+
+/** A player on the way to another zone. Carried out between ticks, never in the middle of one. */
+export interface Departure { player: PlayerEntity; to: ZoneId; at: { x: number; z: number; yaw: number } | null }
 
 /** An event waiting to be delivered with this tick's snapshots. */
 export interface ZoneEvent {
@@ -24,18 +34,24 @@ export interface ZoneEvent {
 
 export interface Zone {
   def: ZoneDef;
-  collision: CollisionWorld;
+  collision: MutableCollisionWorld;
   entities: Map<number, Entity>;
   /** Kind-specific views of `entities`, so systems never filter. */
   players: Map<number, PlayerEntity>;
   enemies: Map<number, EnemyEntity>;
+  npcs: Map<number, NpcEntity>;
   grid: EntityGrid;
   slots: SpawnSlot[];
   events: ZoneEvent[];
   /** Projectiles in flight and blows being wound up. */
   impacts: Impact[];
   telegraphs: Telegraph[];
-  keepOut: { x: number; z: number; r: number };
+  safe: SafeCircle[];
+  /** Node state and everything built on it. Null in the sandbox. */
+  living: LivingWorld | null;
+  /** Too big to simulate where nobody is (see systems/sleep.ts). */
+  sleeps: boolean;
+  departures: Departure[];
   rng: Rng;
   nextId(): number;
   tick: number;
@@ -45,16 +61,18 @@ export interface Zone {
 
 export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: number): Zone {
   return {
-    def, collision: collisionForZone(def), entities: new Map(), players: new Map(), enemies: new Map(),
-    grid: createEntityGrid(), slots: def.spawns.map((spawn) => ({ spawn, entityId: null, respawnAt: 0 })), events: [], impacts: [], telegraphs: [],
-    keepOut: { x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS },
+    def, collision: collisionForZone(def), entities: new Map(), players: new Map(), enemies: new Map(), npcs: new Map(),
+    grid: createEntityGrid(), slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
+    safe: [{ x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, sleeps: false, departures: [],
     rng, nextId, tick: 0, now,
   };
 }
 
 export function addEntity(zone: Zone, e: Entity): void {
   zone.entities.set(e.id, e);
-  if (e.kind === 'player') zone.players.set(e.id, e); else zone.enemies.set(e.id, e);
+  if (e.kind === 'player') { zone.players.set(e.id, e); e.zoneId = zone.def.id; }
+  else if (e.kind === 'enemy') zone.enemies.set(e.id, e);
+  else zone.npcs.set(e.id, e);
   zone.grid.insert(e);
   refreshWire(e, zone.collision);
 }
@@ -65,6 +83,7 @@ export function removeEntity(zone: Zone, id: number): void {
   zone.entities.delete(id);
   zone.players.delete(id);
   zone.enemies.delete(id);
+  zone.npcs.delete(id);
   zone.grid.remove(e);
   for (const other of zone.entities.values()) if (other.target === id) other.target = null;
 }

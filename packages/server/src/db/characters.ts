@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type { ClassId, ZoneId } from '@frontier/shared';
 import { MAX_CHARACTERS, characterIdSchema, nameKey } from '@frontier/shared/validation';
 import { ApiError } from '../http/errors.ts';
-import type { Database } from './database.ts';
+import type { Database, Sql } from './database.ts';
+import { questLogFrom, type QuestChanges, type QuestRow } from './quests.ts';
 import { inventoryFrom, type CharacterState, type ItemChanges, type ItemRow, type LoadedCharacter } from './state.ts';
 
 /** A character as the selection screen sees it. */
@@ -14,6 +15,44 @@ export interface CharacterSave {
   version: number;
   state: CharacterState;
   items: ItemChanges;
+  quests: QuestChanges;
+}
+
+const isEmpty = (c: ItemChanges | QuestChanges): boolean => typeof c.remove !== 'string' && c.remove.length === 0 && c.put.length === 0;
+
+/**
+ * Everything one save has to say, on a connection that is already in a transaction. False: the row
+ * was not ours to write any more, and nothing was written.
+ */
+export async function writeCharacter(sql: Sql, { id, lease, version, state, items, quests }: CharacterSave): Promise<boolean> {
+  const row = await sql(
+    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, last_played_at = now()
+     where id = $1 and lease = $2 and save_version < $3 and deleted_at is null`,
+    [id, lease, version, state.level, state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource],
+  );
+  if (row.count !== 1) return false;
+  if (items.remove === 'all') await sql('delete from character_items where character_id = $1', [id]);
+  else if (items.remove.length > 0) await sql('delete from character_items where character_id = $1 and uid = any($2::uuid[])', [id, items.remove]);
+  if (items.put.length > 0) {
+    await sql(
+      `insert into character_items (character_id, uid, base, name, slot, rarity, ilvl, stats, location, bag_pos)
+       select $1, i.* from jsonb_to_recordset($2::jsonb) as i(uid uuid, base text, name text, slot text, rarity text, ilvl integer, stats jsonb, location text, bag_pos integer)`,
+      [id, JSON.stringify(items.put)],
+    );
+  }
+  if (quests.remove === 'others') await sql('delete from character_quests where character_id = $1 and quest_id <> all($2::text[])', [id, quests.put.map((q) => q.quest_id)]);
+  else if (quests.remove.length > 0) await sql('delete from character_quests where character_id = $1 and quest_id = any($2::text[])', [id, quests.remove]);
+  if (quests.put.length > 0) {
+    await sql(
+      `insert into character_quests as old (character_id, quest_id, status, def, progress, cooldown_until, accepted_at)
+       select $1, q.*, case when q.status <> 'cooldown' then now() end
+       from jsonb_to_recordset($2::jsonb) as q(quest_id text, status text, def jsonb, progress integer, cooldown_until double precision)
+       on conflict (character_id, quest_id) do update set status = excluded.status, def = excluded.def, progress = excluded.progress, cooldown_until = excluded.cooldown_until,
+         accepted_at = case when excluded.status <> 'cooldown' then coalesce(old.accepted_at, excluded.accepted_at) end`,
+      [id, JSON.stringify(quests.put)],
+    );
+  }
+  return true;
 }
 
 export interface CharacterStore {
@@ -25,7 +64,7 @@ export interface CharacterStore {
   find(accountId: string, id: string): Promise<{ id: string; name: string } | null>;
   /** Take the character for playing. From now on only saves with the returned lease count. */
   open(accountId: string, id: string): Promise<LoadedCharacter | null>;
-  /** One transaction: the row and its items, or nothing. False: superseded by a newer save or a newer lease. */
+  /** One transaction: the row, its items and its quests, or nothing. False: superseded by a newer save or a newer lease. */
   save(save: CharacterSave): Promise<boolean>;
   remove(accountId: string, id: string): Promise<boolean>;
 }
@@ -87,35 +126,19 @@ export function createCharacterStore(db: Database): CharacterStore {
         const c = found.rows[0];
         if (!c) return null;
         const items = await sql<ItemRow>('select uid, base, name, slot, rarity, ilvl, stats, location, bag_pos from character_items where character_id = $1', [id]);
+        const quests = await sql<QuestRow>('select quest_id, status, def, progress, cooldown_until from character_quests where character_id = $1 order by accepted_at, quest_id', [id]);
         return {
           id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version),
           state: {
             level: c.level, xp: c.xp, zone: c.zone, at: c.x === null ? null : { x: c.x, z: c.z!, yaw: c.yaw! },
-            hp: c.hp, resource: c.resource, inv: inventoryFrom(items.rows),
+            hp: c.hp, resource: c.resource, inv: inventoryFrom(items.rows), quests: questLogFrom(quests.rows),
           },
         };
       });
     },
 
-    async save({ id, lease, version, state, items }) {
-      const row = `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, last_played_at = now()
-        where id = $1 and lease = $2 and save_version < $3 and deleted_at is null`;
-      const values = [id, lease, version, state.level, state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource];
-      if (items.remove !== 'all' && items.remove.length === 0 && items.put.length === 0) return (await db.query(row, values)).count === 1;
-      return db.tx(async (sql) => {
-        if ((await sql(row, values)).count !== 1) return false;
-        if (items.remove === 'all') await sql('delete from character_items where character_id = $1', [id]);
-        else if (items.remove.length > 0) await sql('delete from character_items where character_id = $1 and uid = any($2::uuid[])', [id, items.remove]);
-        if (items.put.length > 0) {
-          await sql(
-            `insert into character_items (character_id, uid, base, name, slot, rarity, ilvl, stats, location, bag_pos)
-             select $1, i.* from jsonb_to_recordset($2::jsonb) as i(uid uuid, base text, name text, slot text, rarity text, ilvl integer, stats jsonb, location text, bag_pos integer)`,
-            [id, JSON.stringify(items.put)],
-          );
-        }
-        return true;
-      });
-    },
+    // The usual save is a single statement, and that is a transaction by itself.
+    save: (save) => (isEmpty(save.items) && isEmpty(save.quests) ? writeCharacter(db.query, save) : db.tx((sql) => writeCharacter(sql, save))),
 
     async remove(accountId, id) {
       if (!valid(id)) return false;

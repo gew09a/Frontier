@@ -2,6 +2,7 @@ import { PAL } from '../../materials/palette.ts';
 import { blade, block, cloth, clothRow, dome, fin, isBladeEdge, join, loft, warp, xf, type V3 } from '../../materials/geo/index.ts';
 import { chain, toGrip, type Body, type CharacterDefinition } from '../body.ts';
 import { swordShieldAnims } from '../clips/swordshield.ts';
+import { carryPack } from './carry.ts';
 import { belt, boot, castGlow, fist, limb, OUTLINES } from '../parts.ts';
 import type { RigSpec } from '../rig.ts';
 
@@ -11,6 +12,7 @@ export const HERO_RIG: RigSpec = {
   hipY: 0.86, hipW: 0.15, thigh: 0.36, shin: 0.34, ankle: 0.13, toe: 0.17, heel: 0.08,
   spineY: 1.0, chestY: 1.17, neckY: 1.53, shoulderX: 0.34, shoulderY: 1.43, upperArm: 0.29, foreArm: 0.28,
   extras: [
+    { name: 'carry', parent: 'chest', pos: [0, 1.42, -0.26], drive: { k: 'glow' } },
     { name: 'skirtF', parent: 'hips', pos: [0, 0.9, 0.17], drive: { k: 'skirt', face: 'F', amount: 0.85 } },
     { name: 'skirtB', parent: 'hips', pos: [0, 0.9, -0.17], drive: { k: 'skirt', face: 'B', amount: 0.85 } },
     { name: 'cape0', parent: 'chest', pos: [0, 1.44, -0.24], drive: { k: 'cloth', stiff: 55, lift: 0.062, back: 0.1, min: 0.04, max: 1.1 } },
@@ -128,6 +130,7 @@ export const warrior: CharacterDefinition = {
     });
 
     heroSword(b);
+    carryPack(b);
 
     // Kite shield: brass rim, sunk crimson field, cream chevrons, domed boss.
     const outline = OUTLINES.kite(0.66, 1.02);

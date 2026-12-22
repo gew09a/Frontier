@@ -33,10 +33,10 @@ Milestones run strictly in order. A milestone is done only when its command has 
 
 ## M4 — 9-node world & suppression
 **Verify:** `npm run verify:m4`
-- [ ] Contiguous 9-node world, distinct silhouette per tier and per stronghold level
-- [ ] Node XP → tier-up; suppression and min-distance rules enforced and unit-tested
-- [ ] Strongholds spread along edges; players can raze them; Heartland cannot be razed
-- [ ] Dev scenes `combat_sandbox`, `player_town`, `frontier_skirmish`, `ai_stronghold`
+- [x] Contiguous 9-node world, distinct silhouette per tier and per stronghold level
+- [x] Node XP → tier-up; suppression and min-distance rules enforced and unit-tested
+- [x] Strongholds spread along edges; players can raze them; Heartland cannot be razed
+- [x] Dev scenes `combat_sandbox`, `player_town`, `frontier_skirmish`, `ai_stronghold`
 
 ## M5 — Weeklong sieges
 **Verify:** `npm run verify:m5`

@@ -12,7 +12,8 @@ async function refusal(env: Record<string, string>, args: string[] = []): Promis
   return lines[0]!;
 }
 
-describe('the server refuses to start when it could not save', () => {
+/** Every case starts whole server processes, which takes seconds each on a busy machine. */
+describe('the server refuses to start when it could not save', { timeout: 90_000 }, () => {
   it('without a database configured', async () => {
     expect(await refusal({})).toMatch(/refusing to start: DATABASE_URL is not set/);
     expect(await refusal({ NODE_ENV: 'production' })).toMatch(/refusing to start: DATABASE_URL is not set/);

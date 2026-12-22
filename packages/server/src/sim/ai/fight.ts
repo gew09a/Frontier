@@ -2,6 +2,7 @@ import { ENEMY_ABILITIES } from '@frontier/shared';
 import { enemySwing } from '../combat/autoAttack.ts';
 import { canSee, distance } from '../combat/rules.ts';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
+import { inTown } from '../safe.ts';
 import type { Zone } from '../zone.ts';
 import { continueCast, tryAbility } from './abilities.ts';
 import { currentFoe } from './senses.ts';
@@ -106,6 +107,8 @@ function noteProgress(zone: Zone, e: EnemyEntity, foe: PlayerEntity): void {
 function act(zone: Zone, e: EnemyEntity): AiStateId | PlayerEntity {
   const foe = currentFoe(zone, e);
   if (!foe) return 'evade';
+  // Whoever is inside a town cannot be hurt from outside either.
+  if (inTown(zone, foe.move.x, foe.move.z)) return foe;
   const cast = tryAbility(zone, e, foe);
   if (cast) return cast;
   if (enemySwing(zone, e, foe)) e.ai.usefulAt = zone.now;
@@ -142,7 +145,7 @@ export const attackState: AiState = {
     const foe = act(zone, e);
     if (typeof foe === 'string') return foe;
     if (!inPosition(zone, e, foe, GO_SLACK)) return 'chase';
-    if (isRanged(e)) e.ai.usefulAt = zone.now;
+    if (isRanged(e) && !inTown(zone, foe.move.x, foe.move.z)) e.ai.usefulAt = zone.now;
     e.ai.lookYaw = yawTo(e, foe);
     if (isRanged(e)) reposition(zone, e, foe); else holdRing(zone, e, foe);
     return null;

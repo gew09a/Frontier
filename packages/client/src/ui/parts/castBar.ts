@@ -1,4 +1,4 @@
-import { ABILITIES, SLIDE_CAST_MS } from '@frontier/shared';
+import { ABILITIES, SLIDE_CAST_MS, WORLD_ABILITIES, type AbilityDef } from '@frontier/shared';
 import { animate, div, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { castText } from '../logic/format.ts';
@@ -51,10 +51,12 @@ export function createCastBar(ui: Ui): Part {
       const c = state.cast;
       if (c && (phase !== 'casting' || c.abil !== abil || c.start !== start)) {
         abil = c.abil; start = c.start; progress = 0; last = -1;
-        const def = ABILITIES[abil];
-        name(def?.name ?? '');
-        art.className = `cb__icon ${iconClass('ab', abil)}`;
+        const work = (WORLD_ABILITIES as Readonly<Record<string, AbilityDef>>)[abil], def = work ?? ABILITIES[abil];
+        name(def?.name ?? 'Working');
+        art.className = `cb__icon ${work ? iconClass('mk', abil === 'use_crate' ? 'crate' : 'hand') : iconClass('ab', abil)}`;
         el.dataset.school = def?.school ?? 'physical';
+        // Work with your hands ends with the first step, up to the last moment.
+        slide.hidden = !!work;
         slide.style.width = `${(SLIDE_CAST_MS / Math.max(1, c.end - c.start)) * 100}%`;
         enter('casting', now);
       } else if (!c && phase === 'casting') enter('cancelled', now);

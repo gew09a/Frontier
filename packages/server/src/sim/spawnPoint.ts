@@ -1,12 +1,29 @@
-import { resolveCollisions } from '@frontier/shared';
+import { NODES, NODE_IDS, nodePoints, resolveCollisions } from '@frontier/shared';
 import type { Zone } from './zone.ts';
 
 const GOLDEN_ANGLE = 2.399963;
 
-/** A free-ish spot around the zone spawn: successive arrivals fan out instead of stacking. */
-export function spawnPoint(zone: Zone, n: number): { x: number; z: number; yaw: number } {
-  const { x, z, yaw } = zone.def.spawn;
+function fanOut(zone: Zone, x: number, z: number, yaw: number, n: number): { x: number; z: number; yaw: number } {
   const a = n * GOLDEN_ANGLE, r = n === 0 ? 0 : 0.7 + 0.25 * (n % 4);
   const p = resolveCollisions(zone.collision, x + Math.sin(a) * r, z + Math.cos(a) * r, 0.5);
   return { x: p.x, z: p.z, yaw };
+}
+
+/** A free-ish spot around the zone spawn: successive arrivals fan out instead of stacking. */
+export function spawnPoint(zone: Zone, n: number): { x: number; z: number; yaw: number } {
+  const { x, z, yaw } = zone.def.spawn;
+  return fanOut(zone, x, z, yaw, n);
+}
+
+/** Where the dead come back: the nearest waystone that is neither in enemy hands nor in ruins. */
+export function respawnPoint(zone: Zone, x: number, z: number, n: number): { x: number; z: number; yaw: number } {
+  const { living } = zone;
+  if (!living) return spawnPoint(zone, n);
+  let best = NODES.dawnhold, bestD = Infinity;
+  for (const id of NODE_IDS) {
+    const s = living.states[id], d = Math.hypot(NODES[id].x - x, NODES[id].z - z);
+    if (s.owner !== 'ai' && !s.ruined && d < bestD) { best = NODES[id]; bestD = d; }
+  }
+  const at = nodePoints(best.id).respawn;
+  return fanOut(zone, at.x, at.z, Math.PI, n);
 }

@@ -1,0 +1,107 @@
+import { WORLD_ABILITIES, type InteractMeta } from '@frontier/shared';
+import { startWork } from '../sim/combat/playerCasts.ts';
+import type { NpcEntity, PlayerEntity } from '../sim/entities.ts';
+import { emitAt, type Zone } from '../sim/zone.ts';
+import { addProgress, dropCrate, findQuest } from './questLog.ts';
+import { completeQuest, elderBusiness, inReach, sendOffers } from './questGiver.ts';
+import type { QuestEntry } from './types.ts';
+
+/** What F does, object by object. `interactMeta` tells the client the same story in advance. */
+
+/** The supply quest this crate is for, if the player has one and free hands. */
+function questForCrate(p: PlayerEntity, crate: NpcEntity): QuestEntry | undefined {
+  if (p.carrying !== null) return undefined;
+  return p.quests.active.find((q) => q.status === 'active' && q.def.objective.t === 'deliver' && q.def.objective.from === crate.node);
+}
+function questForChest(p: PlayerEntity, chest: NpcEntity): QuestEntry | undefined {
+  const q = p.carrying === null ? undefined : findQuest(p, p.carrying);
+  return q?.def.objective.t === 'deliver' && q.def.objective.to === chest.node ? q : undefined;
+}
+
+const SMALL_TALK: Readonly<Record<'merchant' | 'villager' | 'guard', readonly string[]>> = {
+  merchant: ['Caravans come rarely these days. Ask me again when the roads are safe.', 'Nothing to sell yet, but I like your boots.'],
+  villager: ['Every raider you drop is one more roof we can finish.', 'My sister moved north. I have not had a letter since the ash came.', 'If the town grows any further, I will need directions to my own house.'],
+  guard: ['Stay inside the ring and nothing touches you.'],
+};
+
+const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
+
+export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): void {
+  const e = zone.npcs.get(id);
+  if (!e || p.state === 'dead') return;
+  if (!inReach(p, e)) return refuse(p, 'Too far away.');
+  const w = zone.living;
+  switch (e.role) {
+    case 'elder': if (w) sendOffers(w, p, e); return;
+    case 'supply_crate': return liftCrate(zone, p, e, at);
+    case 'storehouse_chest': return deliver(zone, p, e);
+    case 'waystone': return travel(zone, p);
+    case 'merchant': case 'villager': case 'guard': {
+      const lines = SMALL_TALK[e.role];
+      e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
+      emitAt(zone, { e: 'say', id: e.id, text: lines[(e.id + Math.floor(zone.now / 4000)) % lines.length]! }, e.move.x, e.move.z, p.id);
+      return;
+    }
+    default: // siege objects: M5
+  }
+}
+
+function liftCrate(zone: Zone, p: PlayerEntity, crate: NpcEntity, at: number): void {
+  if (p.carrying !== null) return refuse(p, 'Your hands are full already.');
+  if (!questForCrate(p, crate)) return refuse(p, 'Nobody asked you to move these.');
+  if (p.casting || p.mods.stunned) return;
+  const def = WORLD_ABILITIES.use_crate;
+  // The client has drawn its bar already and needs a clear no.
+  if (p.control.moving) { emitAt(zone, { e: 'castStop', src: p.id, abil: def.id, reason: 'moved' }, p.move.x, p.move.z, p.id); return; }
+  startWork(zone, p, def, crate.id, at);
+}
+
+/** The bar is full. Returns false if the object or the reason to use it is gone. */
+export function finishWork(zone: Zone, p: PlayerEntity, id: number): boolean {
+  const e = zone.npcs.get(id);
+  if (!e || !inReach(p, e) || e.role !== 'supply_crate') return false;
+  const q = questForCrate(p, e);
+  if (q?.def.objective.t !== 'deliver') return false;
+  p.carrying = q.def.id;
+  return true;
+}
+
+/** Supply runs end at the storehouse: no walk back to the elder with empty hands. */
+function deliver(zone: Zone, p: PlayerEntity, chest: NpcEntity): void {
+  const q = questForChest(p, chest);
+  if (!q || !zone.living) return refuse(p, p.carrying === null ? 'You carry nothing that belongs here.' : 'This crate is meant for somewhere else.');
+  const next = addProgress(p, q.def.id, 1);
+  if (next?.status === 'ready' && !completeQuest(zone.living, p, next)) return;
+  dropCrate(p);
+}
+
+function travel(zone: Zone, p: PlayerEntity): void {
+  if (p.self.combat) return refuse(p, 'The waystone stays silent while you are fighting.');
+  zone.departures.push({ player: p, to: zone.def.id === 'sandbox' ? 'frontier' : 'sandbox', at: null });
+}
+
+// ── What this viewer sees ───────────────────────────────────────────────────────
+
+const metas = new Map<string, Record<string, string | number | boolean | null>>();
+
+/** Equal metas are the same object, because snapshots compare by reference. */
+function intern(use: InteractMeta['use'], ms = 0, quest: InteractMeta['quest'] = null): Record<string, string | number | boolean | null> {
+  const key = `${use}|${ms}|${quest}`;
+  let m = metas.get(key);
+  if (!m) {
+    const meta: InteractMeta = { use, usable: use !== null, ms, quest, mark: quest === 'ready' ? '?' : quest === 'available' ? '!' : null };
+    metas.set(key, m = { ...meta });
+  }
+  return m;
+}
+
+export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> {
+  switch (e.role) {
+    case 'elder': return intern('talk', 0, zone.living && e.node ? elderBusiness(zone.living, p, e.node) : null);
+    case 'supply_crate': return questForCrate(p, e) ? intern('take', WORLD_ABILITIES.use_crate.castMs) : intern(null);
+    case 'storehouse_chest': return questForChest(p, e) ? intern('deliver') : intern(null);
+    case 'merchant': case 'villager': return intern('talk');
+    case 'waystone': return intern('travel');
+    default: return intern(null);
+  }
+}

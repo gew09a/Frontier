@@ -14,7 +14,7 @@ test.describe.serial('M2 warrior', () => {
   test.afterAll(async () => { expect(errors).toEqual([]); await page.close(); });
   const me = () => read(page, (d) => d.player!.id);
 
-  test('Shield Slam: answers inside the key event, then hurts and builds rage', async () => {
+  test('Shield Slam: answers inside the key event, then hurts and builds rage', { tag: '@smoke' }, async () => {
     await stage(page, 5.2, 7, { level: 6 });
     const foe = await pick(page, 'skirmisher');
     await expect.poll(() => read(page, (d) => d.target!.distance)).toBeLessThan(3.6);
@@ -33,7 +33,7 @@ test.describe.serial('M2 warrior', () => {
     expect((await since(page, t)).some((x) => x.ev.e === 'local:rollback')).toBe(false);
   });
 
-  test('Cleave hits everything in front', async () => {
+  test('Cleave hits everything in front', { tag: '@smoke' }, async () => {
     // Between the eastern and the western skirmisher. They wander, so call them over.
     await stage(page, 0, 3, { level: 6 });
     await pull(page, 'skirmisher', 2);

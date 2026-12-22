@@ -7,8 +7,11 @@ import type { Attacker } from './model.ts';
 
 export const isAlive = (e: Entity | undefined | null): e is Entity => !!e && e.state !== 'dead';
 
-/** No PvP in v1: only the other side can ever be hurt. */
-export const isHostile = (a: { kind: Entity['kind'] }, b: Entity): boolean => a.kind !== b.kind;
+/** No PvP in v1: only the other side can ever be hurt, and townsfolk by nobody. */
+export function isHostile(a: { kind: Entity['kind'] }, b: Entity): boolean {
+  if (b.kind === 'enemy') return a.kind !== 'enemy';
+  return b.kind === 'player' && a.kind === 'enemy';
+}
 
 export const livingPlayer = (zone: Zone, id: number | null): PlayerEntity | null => {
   const p = id === null ? undefined : zone.players.get(id);
@@ -39,7 +42,8 @@ export function canSee(zone: Zone, a: Entity, b: Entity): boolean {
 
 export function snapshotAttacker(e: Entity): Attacker {
   return {
-    id: e.id, kind: e.kind, level: e.level, power: e.stats.power, crit: e.stats.crit, done: e.mods.done,
+    // Guards fight on the players' side.
+    id: e.id, kind: e.kind === 'enemy' ? 'enemy' : 'player', level: e.level, power: e.stats.power, crit: e.stats.crit, done: e.mods.done,
     threat: e.mods.threat * (e.kind === 'player' ? CLASSES[e.classId].threatMult : 1),
   };
 }

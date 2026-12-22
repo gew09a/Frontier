@@ -4,7 +4,7 @@
  */
 import type * as THREE from 'three';
 import type {
-  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, SelfState, WireAura, WireCast, ZoneDef, ZoneId,
+  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireNode, WireQuest, ZoneDef, ZoneId,
 } from '@frontier/shared';
 
 // ── State the presentation layer reads (never writes) ───────────────────────────
@@ -39,6 +39,10 @@ export interface ClientEntity {
 /** Locally predicted cast/GCD so the UI reacts on key-down. Times are in server-clock ms. */
 export interface PredictedCast { abil: string; start: number; end: number; confirmed: boolean }
 
+/** The living map. A new object, with new WireNodes for whatever changed, after every 'world' message: compare by reference. */
+export interface WorldView { readonly day: number; readonly dayMs: number; readonly nodes: ReadonlyMap<NodeId, WireNode> }
+export interface QuestView { readonly log: readonly WireQuest[]; /** Quest whose supply crate I am carrying. */ readonly carrying: string | null }
+
 export interface ClientState {
   readonly connected: boolean;
   readonly zone: ZoneId | null;
@@ -62,6 +66,13 @@ export interface ClientState {
   readonly ping: number;
   readonly dev: boolean;
   readonly ephemeral: boolean;
+  /** Null in zones without nodes, and until the server has sent the map. */
+  readonly world: WorldView | null;
+  readonly quests: QuestView;
+  /** Node whose influence I am standing in. Sticky at the border, so a banner cannot flicker. */
+  readonly currentNode: NodeId | null;
+  /** What F would use or loot right now, or null. Show the prompt for this and it can never disagree with the key. */
+  readonly interactId: number | null;
 }
 
 // ── Things the UI/input layer can ask for ───────────────────────────────────────
@@ -101,6 +112,11 @@ export type ClientEvent =
   | { e: 'local:land'; speed: number }
   | { e: 'local:zone'; zone: ZoneId }
   | { e: 'local:inventory' }
+  /** state.world has been replaced; `changed` lists every node on the first message after joining. */
+  | { e: 'local:world'; changed: readonly NodeId[] }
+  | { e: 'local:quests' }
+  /** A quest giver answered: open the dialog. */
+  | { e: 'local:offers'; npc: number; node: NodeId; quests: readonly QuestOffer[] }
   | { e: 'local:notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { e: 'local:chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' };
 
@@ -133,6 +149,8 @@ export interface CharacterView {
   flash(strength?: number): void;
   setStealthTint(color: number | null): void;
   setHighlight(on: boolean): void;
+  /** Show or hide a supply crate in the arms. */
+  setCarrying?(on: boolean): void;
   /** Called every frame by the renderer. speed m/s; moveAngle = movement direction relative to facing (radians). */
   update(dt: number, motion: { speed: number; moveAngle: number; grounded: boolean; vy: number }): void;
   getAnchor(name: AnchorName, out: THREE.Vector3): THREE.Vector3;
@@ -150,6 +168,8 @@ export interface EnvironmentView {
   readonly sun: THREE.DirectionalLight;
   /** Fog/background/ambient mood; may be sampled by the renderer each frame. */
   readonly mood: { sky: THREE.Color; fog: THREE.Color; fogNear: number; fogFar: number; exposure: number };
+  /** Zones with nodes: build or rebuild what changed. Called with the full map every time it changes. */
+  setNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
   update(dt: number, timeSec: number, focus: THREE.Vector3): void;
   dispose(): void;
 }

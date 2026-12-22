@@ -1,4 +1,4 @@
-import { INPUT_DT, stepMovement } from '@frontier/shared';
+import { INPUT_DT, paceAt, paceNotice, planPace, settlePace, stepMovement } from '@frontier/shared';
 import { runAction } from '../actions.ts';
 import { onMoveWhileCasting } from '../combat/playerCasts.ts';
 import { consumeCommands, planCommands, takeReadyAction } from '../control.ts';
@@ -23,9 +23,11 @@ export function runPlayerCommands(zone: Zone): void {
     // An action may teleport the player, which empties the queue mid-loop.
     for (; n < planned && n < c.queue.length; n++) {
       const cmd = c.queue[n]!;
-      // Speed is re-read every step: an action on the previous step may have changed it.
-      stepMovement(p.move, cmd, getMoveSpeed(p), zone.collision, p.radius);
+      // Being stopped (stunned, dead) counts at once; every other change on the command it was announced for.
+      const speed = getMoveSpeed(p) === 0 ? 0 : paceAt(c.pace, cmd.seq);
+      stepMovement(p.move, cmd, speed, zone.collision, p.radius);
       c.ackSeq = cmd.seq;
+      settlePace(c.pace, cmd.seq);
       c.moving = Math.abs(cmd.mx) + Math.abs(cmd.mz) > 0.01 || !p.move.grounded || p.move.dashT > 0;
       recordTrail(p.trail, cmd.at, p.move.x, p.move.z);
       if (c.moving && p.casting) onMoveWhileCasting(zone, p, cmd.seq, cmd.at);
@@ -33,9 +35,14 @@ export function runPlayerCommands(zone: Zone): void {
     }
     consumeCommands(c, n);
     // Real displacement, so a player running into a rock is not animated at full sprint.
-    if (n > 0) p.spd = Math.min(p.move.dashT > 0 ? Infinity : getMoveSpeed(p) * 1.05, Math.hypot(p.move.x - x0, p.move.z - z0) / (n * INPUT_DT));
+    if (n > 0) p.spd = Math.min(p.move.dashT > 0 ? Infinity : c.pace.spd * 1.05, Math.hypot(p.move.x - x0, p.move.z - z0) / (n * INPUT_DT));
     else if (c.dryTicks >= DRY_TICKS_TO_STOP) p.spd = 0;
   }
+}
+
+/** After everything that can slow someone down or free them: tell the client before it happens. */
+export function runPace(zone: Zone): void {
+  for (const p of zone.players.values()) planPace(p.control.pace, getMoveSpeed(p), p.control.ackSeq, paceNotice(p.oneWayMs));
 }
 
 function runActions(zone: Zone, p: PlayerEntity): void {

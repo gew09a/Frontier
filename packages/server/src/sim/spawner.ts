@@ -1,10 +1,11 @@
 import { ENEMIES, resolveCollisions } from '@frontier/shared';
+import { mayAppear } from '../world/strongholds.ts';
 import { createEnemy } from './entities.ts';
 import { addEntity, emitAt, removeEntity, type SpawnSlot, type Zone } from './zone.ts';
 
 export function runSpawner(zone: Zone): void {
   for (const slot of zone.slots) {
-    if (slot.entityId === null && zone.now >= slot.respawnAt) fillSlot(zone, slot);
+    if (slot.entityId === null && zone.now >= slot.respawnAt && (!zone.living || mayAppear(zone, slot))) fillSlot(zone, slot);
   }
 }
 

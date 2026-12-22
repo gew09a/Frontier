@@ -1,5 +1,5 @@
 import {
-  INPUT_DT, PLAYER_SPEED, SANDBOX, collisionForZone, createMoveState, startDash, stepMovement,
+  INPUT_DT, SANDBOX, collisionForZone, createMoveState, createPace, paceAt, planPace, settlePace, startDash, stepMovement,
   type CollisionWorld, type MoveState, type SelfMove, type WireCommand,
 } from '@frontier/shared';
 import type { DashParams, Prediction } from '../src/net/Prediction.ts';
@@ -10,7 +10,7 @@ export const world: CollisionWorld = collisionForZone(SANDBOX);
 export class FakeServer {
   readonly state: MoveState;
   ack = 0;
-  speed = PLAYER_SPEED;
+  readonly pace = createPace();
   /** Per-coordinate rounding on the wire. */
   round = (v: number) => v;
   private skip = 0;
@@ -21,21 +21,26 @@ export class FakeServer {
 
   input(c: WireCommand[]): void { this.queue.push(...c); }
   dash(seq: number, p: DashParams): void { this.dashes.push({ ...p, seq }); }
+  /** Change speed. `notice` commands of warning, or 0 for at once. */
+  slowTo(speed: number, notice: number): void {
+    if (notice > 0) planPace(this.pace, speed, this.ack, notice); else { this.pace.spd = speed; this.pace.next = null; }
+  }
   /** Skip the next `n` commands the way the real server trims a backlog: acked, not simulated. */
   drop(n: number): void { this.skip += n; }
 
   tick(commands = 3): void {
     for (const [seq, mx, mz, yaw, flags] of this.queue.splice(0, commands)) {
       if (this.skip > 0) { this.skip--; this.ack = seq; continue; }
-      stepMovement(this.state, { seq, mx, mz, yaw, jump: (flags & 1) !== 0 }, this.speed, world);
+      stepMovement(this.state, { seq, mx, mz, yaw, jump: (flags & 1) !== 0 }, paceAt(this.pace, seq), world);
       this.ack = seq;
+      settlePace(this.pace, seq);
       for (const d of this.dashes) if (d.seq === seq) startDash(this.state, d.dx, d.dz, d.distance, d.seconds, d.hop);
     }
   }
 
   move(): SelfMove {
     const s = this.state, r = this.round;
-    return { ack: this.ack, x: r(s.x), y: r(s.y), z: r(s.z), vx: r(s.vx), vy: r(s.vy), vz: r(s.vz), g: s.grounded, dT: s.dashT, dx: s.dashVx, dz: s.dashVz, spd: this.speed };
+    return { ack: this.ack, x: r(s.x), y: r(s.y), z: r(s.z), vx: r(s.vx), vy: r(s.vy), vz: r(s.vz), g: s.grounded, dT: s.dashT, dx: s.dashVx, dz: s.dashVz, spd: this.pace.spd, ...(this.pace.next ? { nx: this.pace.next } : {}) };
   }
 }
 

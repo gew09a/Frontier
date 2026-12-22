@@ -1,9 +1,9 @@
 import { performance } from 'node:perf_hooks';
 import { WebSocket } from 'ws';
 import {
-  ABILITIES, INPUT_DT, PLAYER_SPEED, collisionForZone, copyMoveState, createMoveState, startDash, stepMovement, ZONES,
-  type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type GameEvent, type MoveCommand, type MoveState,
-  type SelfMove, type SelfState, type ServerMsg, type SnapMsg, type WireCommand, type ZoneDef,
+  ABILITIES, INPUT_DT, collisionForZone, copyMoveState, createMoveState, createPace, frontierColliders, initialNodeStates, paceAt, startDash, stepMovement, ZONES,
+  type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type GameEvent, type MoveCommand, type MoveState, type NodeId, type Pace, type NodeStates, type QuestOffer,
+  type SelfMove, type SelfState, type ServerMsg, type SnapMsg, type WireCommand, type WireNode, type WireQuest, type ZoneDef,
 } from '@frontier/shared';
 
 /**
@@ -40,6 +40,12 @@ export interface Bot {
   /** Latest authoritative movement. */
   readonly server: SelfMove | null;
   readonly lastSnap: SnapMsg | null;
+  /** The living map as this client was told. Empty on servers without one. */
+  readonly nodes: ReadonlyMap<NodeId, WireNode>;
+  readonly questLog: readonly WireQuest[];
+  readonly carrying: string | null;
+  /** Latest answer of a quest giver. */
+  readonly offers: readonly QuestOffer[];
   /** Everything received except snapshots and pongs. */
   readonly messages: readonly ServerMsg[];
   readonly events: readonly GameEvent[];
@@ -93,7 +99,9 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   let me: EntityFull | null = null, self: SelfState | null = null;
   let world: CollisionWorld | null = null, state: MoveState | null = null;
   let truth: SelfMove | null = null, lastSnap: SnapMsg | null = null;
-  let speed = PLAYER_SPEED;
+  const nodes = new Map<NodeId, WireNode>();
+  let questLog: WireQuest[] = [], carrying: string | null = null, offers: QuestOffer[] = [], here = '';
+  let pace: Pace = createPace();
   let closed: Bot['closed'] = null;
   let clock = 0, owed = 0, lastFlush = 0, lastPing = 0;
   let timer: NodeJS.Timeout | undefined;
@@ -106,7 +114,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     if (!state || !world) throw new Error('bot has not joined yet');
     // Rounded before use, so both sides simulate the very same numbers.
     const cmd: MoveCommand = { seq: ++seq, mx: round4(c.mx), mz: round4(c.mz), yaw: round4(c.yaw), jump: c.jump };
-    stepMovement(state, cmd, speed, world);
+    stepMovement(state, cmd, paceAt(pace, cmd.seq), world);
     pending.push(cmd);
     outgoing.push([cmd.seq, cmd.mx, cmd.mz, cmd.yaw, cmd.jump ? 1 : 0]);
     return cmd.seq;
@@ -144,8 +152,16 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     if (now - lastFlush >= sendEvery) { lastFlush = now; flush(); }
   };
 
+  /** Buildings follow node state, exactly as in the browser. */
+  const build = (zone: ZoneDef): CollisionWorld => {
+    if (zone.id !== 'frontier') return collisionForZone(zone);
+    const states: NodeStates = initialNodeStates();
+    for (const n of nodes.values()) states[n.id] = { ...states[n.id], owner: n.owner, tier: n.tier, stronghold: n.stronghold, ruined: n.ruined };
+    return collisionForZone(zone, frontierColliders(states));
+  };
   const load = (zone: ZoneDef, x: number, z: number, yaw: number): void => {
-    world = collisionForZone(zone);
+    here = zone.id;
+    world = build(zone);
     state = createMoveState(x, z, yaw, world);
     pending.length = 0;
     outgoing.length = 0;
@@ -159,7 +175,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
 
   const reconcile = (m: SelfMove): void => {
     truth = m;
-    speed = m.spd;
+    pace = { spd: m.spd, next: m.nx ?? null };
     if (!state || !world) return;
     let drop = 0;
     while (drop < pending.length && pending[drop]!.seq <= m.ack) drop++;
@@ -168,7 +184,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     copyMoveState({ x: m.x, y: m.y, z: m.z, vx: m.vx, vy: m.vy, vz: m.vz, yaw: state.yaw, grounded: m.g, dashT: m.dT, dashVx: m.dx, dashVz: m.dz }, state);
     while (dashes.length > 0 && dashes[0]!.seq <= m.ack) dashes.shift();
     for (const cmd of pending) {
-      stepMovement(state, cmd, speed, world);
+      stepMovement(state, cmd, paceAt(pace, cmd.seq), world);
       for (const d of dashes) if (d.seq === cmd.seq) startDash(state, Math.sin(d.yaw), Math.cos(d.yaw), d.distance, d.seconds, d.hop);
     }
     errors.push(Math.hypot(state.x - x, state.y - y, state.z - z));
@@ -207,6 +223,15 @@ export function createBot(opts: BotOptions): Promise<Bot> {
         load(zoneDef(msg.zone), msg.you.x, msg.you.z, msg.you.yaw);
         clock = performance.now();
         break;
+      case 'world': {
+        const shape = (n: WireNode | undefined): string => (n ? `${n.owner}${n.tier}${n.stronghold}${n.ruined}` : '');
+        const rebuilt = msg.nodes.some((n) => shape(nodes.get(n.id)) !== shape(n));
+        for (const n of msg.nodes) nodes.set(n.id, n);
+        if (rebuilt && here === 'frontier') world = build(zoneDef(here));
+        break;
+      }
+      case 'quests': questLog = msg.log; carrying = msg.carrying; break;
+      case 'offers': offers = msg.quests; break;
       case 'castResult': {
         const i = msg.ok ? -1 : dashes.findIndex((d) => d.req === msg.req);
         if (i >= 0) dashes.splice(i, 1);
@@ -236,7 +261,10 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     get predicted() { return state!; },
     get server() { return truth; },
     get lastSnap() { return lastSnap; },
-    messages, events, input,
+    messages, events, input, nodes,
+    get questLog() { return questLog; },
+    get carrying() { return carrying; },
+    get offers() { return offers; },
     get lastSeq() { return seq; },
     get rtt() { return rtt; },
     get closed() { return closed; },

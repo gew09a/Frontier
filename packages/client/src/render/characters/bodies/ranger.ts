@@ -2,6 +2,7 @@ import { PAL } from '../../materials/palette.ts';
 import { block, cloth, clothRow, join, loft, tube, warp, xf, type V3, type WeightFn } from '../../materials/geo/index.ts';
 import { chain, type Body, type CharacterDefinition } from '../body.ts';
 import { bowAnims } from '../clips/bow.ts';
+import { carryPack } from './carry.ts';
 import { belt, boot, castGlow, fist, limb } from '../parts.ts';
 import type { RigSpec } from '../rig.ts';
 
@@ -12,6 +13,7 @@ const RIG: RigSpec = {
   hipY: 0.92, hipW: 0.115, thigh: 0.4, shin: 0.38, ankle: 0.12, toe: 0.15, heel: 0.07,
   spineY: 1.05, chestY: 1.21, neckY: 1.5, shoulderX: 0.25, shoulderY: 1.45, upperArm: 0.29, foreArm: 0.28,
   extras: [
+    { name: 'carry', parent: 'chest', pos: [0, 1.44, -0.34], drive: { k: 'glow' } },
     { name: 'skirtF', parent: 'hips', pos: [0, 0.98, 0.13], drive: { k: 'skirt', face: 'F', amount: 0.8 } },
     { name: 'skirtB', parent: 'hips', pos: [0, 0.98, -0.13], drive: { k: 'skirt', face: 'B', amount: 0.8 } },
     { name: 'cape0', parent: 'chest', pos: [0, 1.5, -0.16], drive: { k: 'cloth', stiff: 60, lift: 0.062, back: 0.09, min: 0.02, max: 1.0 } },
@@ -110,5 +112,6 @@ export const ranger: CharacterDefinition = {
     b.part('padL', xf(loft([{ y: -0.15, rx: 0.12, rz: 0.15 }, { y: -0.04, rx: 0.135, rz: 0.165 }, { y: 0.07, rx: 0.1, rz: 0.12 }, { y: 0.11, rx: 0.04, rz: 0.05 }], { n: 7 }), { p: [0.05, 0.02, 0], r: [0, 0, -0.45] }), hide);
     b.part('padL', xf(loft([{ y: -0.175, rx: 0.122, rz: 0.153 }, { y: -0.135, rx: 0.138, rz: 0.17 }], { n: 7 }), { p: [0.05, 0.02, 0], r: [0, 0, -0.45] }), brass);
     longbow(b);
+    carryPack(b);
   },
 };

@@ -1,4 +1,4 @@
-import type { DevCommand, EntityKind, EntityState, InventoryState, SceneId, WireCast } from '@frontier/shared';
+import type { DevCommand, EntityKind, EntityState, InventoryState, NodeId, SceneId, WireCast, WireNode, WireQuest, ZoneId } from '@frontier/shared';
 import type { ClientEvent, PredictedCast } from '../contracts.ts';
 
 // Types only, so the end-to-end tests can use them without pulling in the client.
@@ -9,6 +9,7 @@ export interface DebugEntity {
   hp: number; maxHp: number; state: EntityState; target: number | null; cast: WireCast | null;
   hostile: boolean; hasView: boolean; lootable: boolean;
   auras: string[];
+  meta: Record<string, string | number | boolean | null>;
   /** Metres from the player. */
   distance: number;
 }
@@ -19,9 +20,14 @@ export interface DebugNet {
   /** Metres between prediction and server, over the last 100 snapshots (5 s). */
   reconError: { last: number; avg: number; max: number };
   corrections: number; correctionsPerSec: number;
+  /** Movement commands (1/60 s each) issued so far: the clock of my own movement, whatever the frame rate. */
+  commands: number;
   pendingCommands: number; interpDelay: number; bufferDepth: number;
   bytesIn: number; bytesPerSec: number;
 }
+
+/** Milliseconds of main-thread work per frame, smoothed. `render` includes waiting for a software GPU. */
+export interface DebugCpu { sim: number; actors: number; env: number; modules: number; render: number }
 
 /** What `window.__GAME_DEBUG__` offers. Reads are live getters; actions go through the normal intents. */
 export interface GameDebug {
@@ -30,6 +36,8 @@ export interface GameDebug {
     id: number; name: string; classId: string | null; level: number;
     x: number; y: number; z: number; yaw: number; hp: number; maxHp: number; resource: number; state: EntityState;
     auras: string[]; combat: boolean; auto: boolean; xp: number; stats: { power: number; armor: number; crit: number } | null;
+    /** Node whose influence the player stands in. */
+    node: NodeId | null;
     /** Position the server last confirmed. */
     server: { x: number; z: number };
   } | null;
@@ -40,14 +48,21 @@ export interface GameDebug {
   readonly gcdRemaining: number;
   readonly cast: PredictedCast | null;
   readonly queued: string | null;
-  /** World node the player stands in (M4). */
-  readonly node: null;
+  readonly zone: ZoneId | null;
+  /** The node the player stands in, as the server last described it. */
+  readonly node: (WireNode & { name: string }) | null;
+  /** The whole map, by node id; null outside the frontier. */
+  readonly world: { day: number; nodes: Record<string, WireNode> } | null;
+  readonly quests: { log: readonly WireQuest[]; carrying: string | null };
+  /** What F would act on. */
+  readonly interactId: number | null;
   /** Active siege (M5). */
   readonly siege: null;
   readonly entities: DebugEntity[];
-  readonly camera: { yaw: number; pitch: number; distance: number };
+  readonly camera: { yaw: number; pitch: number; distance: number; blocked: number };
   readonly fps: number;
   readonly frameMs: number;
+  readonly cpu: DebugCpu;
   readonly drawCalls: number;
   readonly triangles: number;
   readonly pixelRatio: number;
@@ -61,6 +76,8 @@ export interface GameDebug {
   setTarget(id: number | null): void;
   targetNearest(): void;
   loot(id: number): void;
+  /** Press F on something. */
+  interact(id: number): void;
   equip(uid: string): void;
   respawn(): void;
   look(yaw: number, pitch?: number): void;

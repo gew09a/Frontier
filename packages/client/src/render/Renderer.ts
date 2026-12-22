@@ -57,6 +57,7 @@ export interface Renderer {
   /** Current pixel ratio after automatic scaling. */
   readonly pixelRatio: number;
   setQuality(q: RenderQuality): void;
+  /** Show this scenery instead of the last one. The caller owns both. */
   setEnvironment(env: EnvironmentView | null): void;
   /** The environment has already moved its sun, sky and shadow frustum for this frame. */
   render(frameMs: number): void;
@@ -132,7 +133,8 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
       applySize();
     },
     setEnvironment(next) {
-      if (env) { scene.remove(env.object); env.dispose(); }
+      if (env === next) return;
+      if (env) scene.remove(env.object);
       env = next;
       if (next) scene.add(next.object);
     },

@@ -9,8 +9,10 @@ import type { Persistence } from '../db/persistence.ts';
 import { UNAVAILABLE } from '../http/errors.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { reclaimPlayer } from '../sim/reclaim.ts';
-import { despawnPlayer, spawnCharacter, spawnPlayer, uniqueName, type World } from '../sim/world.ts';
+import { despawnPlayer, spawnCharacter, spawnPlayer, uniqueName, zoneOf, type World } from '../sim/world.ts';
 import type { Zone } from '../sim/zone.ts';
+import { wholeWorld } from '../world/living.ts';
+import { forgetTold } from '../world/questLog.ts';
 import { applyIntent } from './intents.ts';
 import { createDelayLine, type DelayLine } from './latency.ts';
 import { buildSnapshot, collectEvents, createView, primeView, resetView, type ClientView } from './snapshots.ts';
@@ -42,7 +44,7 @@ interface Session {
   inbound: DelayLine;
   outbound: DelayLine;
   validator: Validator;
-  joined: { zone: Zone; player: PlayerEntity; view: ClientView } | null;
+  joined: { player: PlayerEntity; view: ClientView } | null;
   /** Login this connection joined with, and whether it is still being let in. */
   login: string | null;
   joining: boolean;
@@ -97,11 +99,11 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
 
   const leave = (s: Session): void => {
     if (!s.joined) return;
-    const { zone, player } = s.joined;
+    const { player } = s.joined;
     s.joined = null;
     if (player.characterId !== null) online.delete(player.characterId);
     persistence?.saver.detach(player);
-    despawnPlayer(zone, player);
+    despawnPlayer(zoneOf(world, player), player);
     opts.log(`${player.name} left`);
   };
 
@@ -123,8 +125,11 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const view = createView();
     primeView(view, player);
     player.oneWayMs = s.rttMs / 2;
-    s.joined = { zone, player, view };
+    s.joined = { player, view };
     if (player.characterId !== null) online.set(player.characterId, s);
+    // First the map: the client builds the zone from it when `welcome` arrives.
+    if (world.living) send(s, wholeWorld(world.living));
+    forgetTold(player);
     send(s, {
       t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), tick: zone.tick,
       self: player.self, you: player.wire, inv: player.inv, dev: opts.devCommands, ephemeral: persistence === null,
@@ -162,7 +167,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
         if (s.closed || closing) return;
         // Same character, new connection: a second window, or a reconnect before we noticed that the
         // old line is dead. The character stays in the world and only changes hands.
-        const { zone, player } = before.joined;
+        const { player } = before.joined, zone = zoneOf(world, player);
         before.joined = null;
         kick(before, 'replaced', 'This character was opened somewhere else.');
         reclaimPlayer(zone, player);
@@ -176,7 +181,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
       if (s.closed) return;
       if (closing) return kick(s, 'unavailable', UNAVAILABLE);
       const { zone, player } = spawnCharacter(world, saved);
-      p.saver.attach(player, zone, saved);
+      p.saver.attach(player, saved);
       enter(s, zone, player, 'joined');
     });
   };
@@ -208,7 +213,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     if (msg.t === 'join') return join(s, msg);
     // Intents before joining are a harmless race (keys held during login), so they are dropped quietly.
     if (!s.joined) return;
-    applyIntent({ zone: s.joined.zone, player: s.joined.player, now, devCommands: opts.devCommands, broadcastChat }, msg);
+    applyIntent({ world, player: s.joined.player, now, devCommands: opts.devCommands, broadcastChat }, msg);
   };
 
   const broadcastChat = (from: string, text: string): void => {
@@ -269,9 +274,12 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
 
   return {
     flushTick() {
+      const news = world.living?.announcements.splice(0) ?? [];
       for (const s of sessions) {
         if (!s.joined || s.closed) continue;
-        const { zone, player, view } = s.joined;
+        const { player, view } = s.joined, zone = zoneOf(world, player);
+        // Before the snapshot, so new walls are up on both sides when positions arrive.
+        for (const msg of news) send(s, msg);
         collectEvents(view, zone, player);
         for (const msg of player.outbox) send(s, msg);
         player.outbox.length = 0;

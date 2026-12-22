@@ -1,8 +1,8 @@
 import { performance } from 'node:perf_hooks';
 import type { PlayerEntity } from '../sim/entities.ts';
-import type { Zone } from '../sim/zone.ts';
-import type { CharacterStore } from './characters.ts';
+import type { CharacterSave, CharacterStore } from './characters.ts';
 import { DatabaseUnavailable, reason, type Database } from './database.ts';
+import { diffQuests } from './quests.ts';
 import { captureState, diffItems, hasChanged, type CharacterState, type LoadedCharacter } from './state.ts';
 
 /**
@@ -10,7 +10,7 @@ import { captureState, diffItems, hasChanged, type CharacterState, type LoadedCh
  * at every played character, copies what changed and stores it in the background.
  *
  * What a crash (kill -9, power cut) can cost, with the database reachable:
- *  - items, equipment and levels: saved right after the tick in which they changed, the same tick
+ *  - items, equipment, levels and quest progress: saved right after the tick in which they changed, the same tick
  *    that tells the player. In practice a few milliseconds, well under a second under load.
  *  - experience, position, health: at most SAVE_EVERY_MS plus one save, about 5 seconds.
  * A clean shutdown or disconnect costs nothing. While the database is unreachable nothing can be
@@ -19,6 +19,10 @@ import { captureState, diffItems, hasChanged, type CharacterState, type LoadedCh
  * Order: each character has at most one save under way and at most one waiting, which is always the
  * newest state. Versions only go up, and the row refuses anything that is not newer (see
  * CharacterStore.save), so a write that was held up somewhere can never undo a later one.
+ *
+ * Together with the world: some moments change a character and the map at once (turning in a quest).
+ * Such a character is LINKED: it is not saved on its own until the world saver has taken it along in
+ * the transaction that stores the map. See worldSaver.ts.
  */
 export const SAVE_EVERY_MS = 5000;
 
@@ -35,7 +39,7 @@ export interface SaverOptions {
 
 export interface Saver {
   /** Start watching a character that has just entered the world. */
-  attach(p: PlayerEntity, zone: Zone, loaded: LoadedCharacter): void;
+  attach(p: PlayerEntity, loaded: LoadedCharacter): void;
   /** It left the world: store its final state. Continues in the background until that is done. */
   detach(p: PlayerEntity): void;
   /** Call after every tick, also after a failed one. */
@@ -52,6 +56,23 @@ export interface Saver {
   readonly stuckForMs: number;
   /** A character can no longer be saved and must leave the world. */
   onLost: ((characterId: string, why: LossReason) => void) | null;
+
+  // For the world saver.
+  /** Runs at the end of afterTick. */
+  onTicked: (() => void) | null;
+  readonly players: Iterable<PlayerEntity>;
+  /** From now on these characters wait for the world to take them along. Unknown ids are ignored. */
+  link(characterIds: readonly string[]): void;
+  /** Resolves when no save of a linked character is under way; null when that is so already. */
+  linkedBusy(): Promise<unknown> | null;
+  /** Takes the present state of all linked characters. The answer must be given to `claim.done`. */
+  claimLinked(): LinkedClaim;
+}
+
+export interface LinkedClaim {
+  saves: CharacterSave[];
+  /** One result per save, or one error for all: `later` waits for the next world save, `alone` saves without it. */
+  done(outcome: readonly ('stored' | 'superseded' | { refused: unknown })[] | { failed: Error; then: 'later' | 'alone' }): void;
 }
 
 interface Entry {
@@ -59,16 +80,20 @@ interface Entry {
   name: string;
   lease: string;
   version: number;
-  live: { player: PlayerEntity; zone: Zone } | null;
+  live: PlayerEntity | null;
   latest: CharacterState;
   /** Waiting to be stored. Replaced by newer states, never queued up. */
   next: CharacterState | null;
-  /** Inventory known to be in the database; null when a save ended without a clear answer. */
-  stored: CharacterState['inv'] | null;
+  /** What is known to be in the database; null when a save ended without a clear answer. */
+  stored: Pick<CharacterState, 'inv' | 'quests'> | null;
   captured: number;
   confirmed: number;
   periodicAt: number;
   running: boolean;
+  /** Set while its own save is under way. */
+  work: Promise<void> | null;
+  /** Waits for the world saver. */
+  linked: boolean;
   failures: number;
   failingSince: number | null;
   refused: boolean;
@@ -83,11 +108,13 @@ export function createSaver(o: SaverOptions): Saver {
   const every = o.saveEveryMs ?? SAVE_EVERY_MS;
   const entries = new Map<string, Entry>();
   let stopped = false;
+  /** Shutting down: somebody is waiting, so failures are repeated quickly. */
+  let hurry = false;
 
   const capture = (e: Entry, state: CharacterState): void => {
     e.latest = e.next = state;
     e.captured++;
-    void pump(e);
+    pump(e);
   };
 
   const forget = (e: Entry): void => {
@@ -99,6 +126,7 @@ export function createSaver(o: SaverOptions): Saver {
   const lose = (e: Entry, why: LossReason): void => {
     e.next = null;
     e.live = null;
+    e.linked = false;
     forget(e);
     saver.onLost?.(e.id, why);
   };
@@ -118,38 +146,50 @@ export function createSaver(o: SaverOptions): Saver {
       }
     }
     if (stopped) return;
-    e.retry = setTimeout(() => { e.retry = undefined; void pump(e); }, Math.min(RETRY_MAX_MS, RETRY_MIN_MS * 2 ** (e.failures - 1)));
+    e.retry = setTimeout(() => { e.retry = undefined; pump(e); }, hurry ? RETRY_MIN_MS : Math.min(RETRY_MAX_MS, RETRY_MIN_MS * 2 ** (e.failures - 1)));
+  };
+
+  const toSave = (e: Entry, state: CharacterState): CharacterSave => ({
+    id: e.id, lease: e.lease, version: ++e.version, state, items: diffItems(e.stored?.inv ?? null, state.inv), quests: diffQuests(e.stored?.quests ?? null, state.quests),
+  });
+  const confirm = (e: Entry, state: CharacterState, upTo: number): void => {
+    e.stored = state;
+    e.confirmed = upTo;
+    e.failures = 0;
+    e.failingSince = null;
+    e.waiters = e.waiters.filter((w) => { if (w.upTo > upTo) return true; w.resolve(); return false; });
+  };
+  const superseded = (e: Entry): void => {
+    log(`${e.name} (${e.id}) was taken over elsewhere; this server no longer saves it`);
+    lose(e, 'superseded');
+  };
+  /** A save has ended, one way or the other. */
+  const finish = (e: Entry): void => {
+    e.running = false;
+    e.work = null;
+    if (e.waiters.length > 0 && (e.failingSince !== null || !db.up || !entries.has(e.id))) {
+      for (const w of e.waiters.splice(0)) w.reject(new DatabaseUnavailable('a save is waiting for the database'));
+    }
+    if (!e.live && !e.next && !e.linked) forget(e);
   };
 
   /** Stores whatever is waiting, one save after the other. Never throws. */
-  const pump = async (e: Entry): Promise<void> => {
-    if (e.running || e.retry || stopped) return;
+  const pump = (e: Entry): void => {
+    if (e.running || e.linked || e.retry || stopped || !e.next || !db.up) return;
     e.running = true;
-    while (e.next && db.up && !stopped) {
+    e.work = work(e).finally(() => finish(e));
+  };
+  const work = async (e: Entry): Promise<void> => {
+    while (e.next && !e.linked && db.up && !stopped) {
       const state = e.next, upTo = e.captured;
       e.next = null;
       try {
-        if (!(await store.save({ id: e.id, lease: e.lease, version: ++e.version, state, items: diffItems(e.stored, state.inv) }))) {
-          log(`${e.name} (${e.id}) was taken over elsewhere; this server no longer saves it`);
-          e.next = null;
-          lose(e, 'superseded');
-          break;
-        }
-        e.stored = state.inv;
-        e.confirmed = upTo;
-        e.failures = 0;
-        e.failingSince = null;
-        e.waiters = e.waiters.filter((w) => { if (w.upTo > upTo) return true; w.resolve(); return false; });
+        if (!(await store.save(toSave(e, state)))) return superseded(e);
+        confirm(e, state, upTo);
       } catch (err) {
-        failed(e, state, err);
-        break;
+        return failed(e, state, err);
       }
     }
-    e.running = false;
-    if (e.waiters.length > 0 && (e.next || !entries.has(e.id))) {
-      for (const w of e.waiters.splice(0)) w.reject(new DatabaseUnavailable('a save is waiting for the database'));
-    }
-    if (!e.live && !e.next) forget(e);
   };
 
   db.onChange((up) => {
@@ -158,26 +198,28 @@ export function createSaver(o: SaverOptions): Saver {
       if (!e.next) continue;
       // After an outage, at once. If the database answers but keeps failing saves, keep the slower pace.
       if (e.failures <= 1) { clearTimeout(e.retry); e.retry = undefined; }
-      void pump(e);
+      pump(e);
     }
   });
 
-  const isUnsaved = (e: Entry): boolean => e.next !== null || e.running;
+  const isUnsaved = (e: Entry): boolean => e.next !== null || e.running || e.linked;
 
   const saver: Saver = {
     onLost: null,
-    attach(player, zone, c) {
+    onTicked: null,
+    get players() { return [...entries.values()].flatMap((e) => (e.live ? [e.live] : [])); },
+    attach(player, c) {
       entries.set(c.id, {
-        id: c.id, name: c.name, lease: c.lease, version: c.version, live: { player, zone },
+        id: c.id, name: c.name, lease: c.lease, version: c.version, live: player,
         // Not what was loaded but what is there now: entering may have moved, revived or levelled them.
-        latest: { ...c.state, inv: player.inv }, next: null, stored: c.state.inv, captured: 0, confirmed: 0, periodicAt: performance.now() + every,
-        running: false, failures: 0, failingSince: null, refused: false, retry: undefined, waiters: [],
+        latest: { ...c.state, inv: player.inv }, next: null, stored: c.state, captured: 0, confirmed: 0, periodicAt: performance.now() + every,
+        running: false, work: null, linked: false, failures: 0, failingSince: null, refused: false, retry: undefined, waiters: [],
       });
     },
     detach(player) {
       const e = player.characterId === null ? undefined : entries.get(player.characterId);
-      if (!e?.live || e.live.player !== player) return;
-      const state = captureState(player, e.live.zone.def.id);
+      if (!e?.live || e.live !== player) return;
+      const state = captureState(player);
       e.live = null;
       if (hasChanged(state, e.latest)) capture(e, state);
       else if (!isUnsaved(e)) forget(e);
@@ -186,14 +228,60 @@ export function createSaver(o: SaverOptions): Saver {
       const now = performance.now();
       for (const e of entries.values()) {
         if (!e.live) continue;
-        const { player: p, zone } = e.live;
-        const milestone = p.saveNow || p.inv !== e.latest.inv || p.level !== e.latest.level;
+        const p = e.live;
+        const milestone = p.saveNow || p.inv !== e.latest.inv || p.quests !== e.latest.quests || p.level !== e.latest.level;
         if (!milestone && now < e.periodicAt) continue;
         e.periodicAt = now + every;
         p.saveNow = false;
-        const state = captureState(p, zone.def.id);
+        const state = captureState(p);
         if (milestone || hasChanged(state, e.latest)) capture(e, state);
       }
+      saver.onTicked?.();
+    },
+    link(ids) {
+      for (const id of ids) {
+        const e = entries.get(id);
+        if (!e?.live) continue;
+        e.linked = true;
+        // Captured at the end of this tick, when everything that belongs together has happened.
+        e.live.saveNow = true;
+      }
+    },
+    linkedBusy() {
+      const busy = [...entries.values()].filter((e) => e.linked && e.running);
+      return busy.length > 0 ? Promise.all(busy.map((e) => e.work)) : null;
+    },
+    claimLinked() {
+      const claimed = [...entries.values()].filter((e) => e.linked).map((e) => {
+        // The present, not the last capture: what the world has seen by now, the character has too.
+        if (e.live) { e.latest = e.next = captureState(e.live); e.captured++; }
+        const state = e.next!;
+        clearTimeout(e.retry);
+        e.retry = undefined;
+        e.next = null;
+        e.linked = false;
+        e.running = true;
+        return { e, state, upTo: e.captured, save: toSave(e, state) };
+      });
+      return {
+        saves: claimed.map((c) => c.save),
+        done(outcome) {
+          claimed.forEach(({ e, state, upTo }, i) => {
+            const mine = 'failed' in outcome ? outcome : outcome[i]!;
+            if (mine === 'stored') confirm(e, state, upTo);
+            else if (mine === 'superseded') superseded(e);
+            else if ('refused' in mine) failed(e, state, mine.refused);
+            else {
+              e.next ??= state;
+              e.stored = null;
+              e.failingSince ??= performance.now();
+              if (mine.then === 'later') e.linked = true;
+            }
+            finish(e);
+            pump(e);
+          });
+        },
+      };
     },
     settled(id) {
       const e = entries.get(id);
@@ -203,6 +291,8 @@ export function createSaver(o: SaverOptions): Saver {
     },
     async drain(timeoutMs) {
       const until = performance.now() + timeoutMs;
+      hurry = true;
+      for (const e of entries.values()) { clearTimeout(e.retry); e.retry = undefined; pump(e); }
       while (performance.now() < until && [...entries.values()].some(isUnsaved)) await new Promise((resolve) => { setTimeout(resolve, 10); });
       return [...entries.values()].filter(isUnsaved).map((e) => e.name);
     },

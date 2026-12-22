@@ -20,13 +20,14 @@ test.describe.serial('M2 ranger', () => {
     await page.keyboard.press('Digit3');
     await page.waitForTimeout(1100);
     const focus = await read(page, (d) => d.player!.resource);
-    await page.keyboard.down('KeyA');
+    // To the right: on the left a boulder comes between us and the brute, and the server rightly refuses.
+    await page.keyboard.down('KeyD');
     await page.waitForTimeout(150);
     const t = await mark(page);
     const now = await pressAndLook(page, 1);
     expect(now.events).toEqual(expect.arrayContaining(['local:cast', 'fire']));
     await waitEvent(page, t, 'Quick Shot damage', (e) => e.e === 'dmg' && e.abil === 'quick_shot' && e.src === self && e.dst === foe);
-    await page.keyboard.up('KeyA');
+    await page.keyboard.up('KeyD');
     expect(await read(page, (d) => d.player!.resource)).toBeGreaterThan(focus);
   });
 

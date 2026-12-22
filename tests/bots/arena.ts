@@ -4,7 +4,7 @@ import {
 } from '@frontier/shared';
 import { enqueueCommands, queueAction, type ActionIntent } from '../../packages/server/src/sim/control.ts';
 import type { EnemyEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
-import { createWorld, spawnPlayer, tickWorld, type World } from '../../packages/server/src/sim/world.ts';
+import { createWorld, spawnPlayer, tickWorld, type World, type WorldOptions } from '../../packages/server/src/sim/world.ts';
 import type { Zone } from '../../packages/server/src/sim/zone.ts';
 
 /**
@@ -50,8 +50,8 @@ export function emptyField(spawns: EnemySpawn[], half = 80): ZoneDef {
   };
 }
 
-export function createArena(zoneDef: ZoneDef, seed = 1): Arena {
-  const world = createWorld([zoneDef], seed, 1000);
+export function createArena(zoneDef: ZoneDef, seed = 1, options: WorldOptions = {}): Arena {
+  const world = createWorld([zoneDef], seed, 1000, options);
   const zone = world.startZone;
   const players: SimPlayer[] = [];
   const log: Arena['log'] = [];

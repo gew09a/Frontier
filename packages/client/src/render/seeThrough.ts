@@ -1,0 +1,112 @@
+import * as THREE from 'three';
+
+/**
+ * Buildings between the camera and the player open up instead of pushing the camera into the
+ * player's back. Everything is dithered: no sorting, no transparency, no pops.
+ *  - A small opening around the character, always there: a tree or a roof corner never hides you.
+ *  - Whatever hangs right in front of the lens dissolves.
+ *  - The very building in the way goes down to a low stub, as a whole: the fight behind it stays
+ *    visible and you can still tell where its walls run. Cutting only a hole into it leaves shutters
+ *    hanging in the air. This needs to know which building a fragment belongs to, so it works for a
+ *    BatchedMesh with one instance per building.
+ *
+ * Use it on anything tall enough to hide a person (buildings, walls, trees). Never on the ground.
+ */
+/** This many buildings can open at once. A stretch of town wall counts three or four. */
+export const BLOCKERS = 10;
+
+/** `w` 0..1 how far open. Whatever is built within `r` metres of (x, z) is meant. */
+export interface Blocker { x: number; z: number; r: number; w: number }
+
+export const seeThroughUniforms = {
+  /** The character's chest in view space; w = strength of every opening, 0..1. */
+  uSeeThrough: { value: new THREE.Vector4(0, 0, -10, 0) },
+  /** World up in view space; w = view-space offset of the character's feet along it. */
+  uSeeUp: { value: new THREE.Vector4(0, 1, 0, 0) },
+  /** Buildings in the way: x, z, radius around that, how far open. */
+  uSeeCut: { value: Array.from({ length: BLOCKERS }, () => new THREE.Vector4()) },
+};
+
+/** Radius of the small opening at the character, in metres, and its fully open part. */
+const NARROW = 1.35;
+const NARROW_CORE = 0.9;
+/** Height above the character's feet at which a cut wall ends. */
+const STUB = 0.75;
+/**
+ * Whatever hangs in the first part of the way from the eye to the character dissolves entirely: a
+ * branch or a beam that close fills half the screen and tells nobody anything.
+ */
+const NEAR_START = 0.42;
+const NEAR_END = 0.26;
+
+const f = (v: number) => v.toFixed(3);
+
+const VERT_PARS = /* glsl */`
+uniform vec4 uSeeCut[${BLOCKERS}];
+varying float vSeeCut;
+`;
+const VERT_BODY = /* glsl */`
+vSeeCut = 0.0;
+#ifdef USE_BATCHING
+  for ( int i = 0; i < ${BLOCKERS}; i ++ ) if ( distance( batchingMatrix[3].xz, uSeeCut[i].xy ) < uSeeCut[i].z ) vSeeCut = max( vSeeCut, uSeeCut[i].w );
+#endif
+`;
+
+const PARS = /* glsl */`
+varying float vSeeCut;
+uniform vec4 uSeeThrough;
+uniform vec4 uSeeUp;
+float seeThroughDither( vec2 p ) {
+  // Interleaved gradient noise: even coverage without a visible grid.
+  return fract( 52.9829189 * fract( dot( floor( p ), vec2( 0.06711056, 0.00583715 ) ) ) );
+}
+`;
+
+/** vViewPosition is minus the view-space position in every lit three.js material. */
+const DISCARD = /* glsl */`
+if ( uSeeThrough.w > 0.0 ) {
+  float seeOpen = 0.0;
+  float seeStub = smoothstep( ${f(STUB)}, ${f(STUB + 0.35)}, - dot( vViewPosition, uSeeUp.xyz ) - uSeeUp.w );
+  float seeShare = vViewPosition.z / max( - uSeeThrough.z, 0.1 );
+  if ( seeShare < 1.0 ) {
+    // Things right beside the character stay whole: leaning on a wall must not melt it.
+    float seeFront = smoothstep( 0.95, 0.86, seeShare );
+    vec2 seeOff = - vViewPosition.xy - uSeeThrough.xy * seeShare;
+    seeOpen = smoothstep( ${f(NEAR_START)}, ${f(NEAR_END)}, seeShare );
+    seeOpen = max( seeOpen, seeFront * smoothstep( ${f(NARROW)}, ${f(NARROW_CORE)}, length( seeOff ) / max( seeShare, 0.02 ) ) );
+  }
+  seeOpen = max( seeOpen, vSeeCut * seeStub );
+  if ( seeOpen * uSeeThrough.w > seeThroughDither( gl_FragCoord.xy ) ) discard;
+}
+`;
+
+/** Call from a material's onBeforeCompile, and add something to its customProgramCacheKey. */
+export function patchSeeThrough(shader: { uniforms: Record<string, THREE.IUniform>; vertexShader: string; fragmentShader: string }): void {
+  Object.assign(shader.uniforms, seeThroughUniforms);
+  shader.vertexShader = shader.vertexShader
+    .replace('void main() {', `${VERT_PARS}\nvoid main() {`)
+    .replace('#include <clipping_planes_vertex>', `#include <clipping_planes_vertex>\n${VERT_BODY}`);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('void main() {', `${PARS}\nvoid main() {`)
+    .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${DISCARD}`);
+}
+
+const v = new THREE.Vector3();
+
+/** Once per frame after the camera has moved. (x, y, z) are the character's feet; `blockers` comes from the orbit camera. */
+export function updateSeeThrough(camera: THREE.Camera, x: number, y: number, z: number, strength: number, blockers: readonly Blocker[] = []): void {
+  const view = camera.matrixWorldInverse;
+  v.set(x, y + 1.05, z).applyMatrix4(view);
+  seeThroughUniforms.uSeeThrough.value.set(v.x, v.y, v.z, strength);
+  v.set(x, y, z).applyMatrix4(view);
+  const m = view.elements, up = seeThroughUniforms.uSeeUp.value;
+  up.set(m[4]!, m[5]!, m[6]!, 0);
+  up.w = v.x * up.x + v.y * up.y + v.z * up.z;
+  for (let i = 0; i < BLOCKERS; i++) {
+    const b = blockers[i], cut = seeThroughUniforms.uSeeCut.value[i]!;
+    if (b && b.w > 0) cut.set(b.x, b.z, b.r, b.w); else cut.set(0, 0, -1, 0);
+  }
+}
+
+/** Nobody to look at (character select, previews): leave everything whole. */
+export function closeSeeThrough(): void { seeThroughUniforms.uSeeThrough.value.w = 0; }

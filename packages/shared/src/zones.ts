@@ -1,5 +1,7 @@
-import { createCollisionWorld, type Bounds, type Collider, type CollisionWorld } from './world.ts';
+import { createCollisionWorld, type Bounds, type Collider, type MutableCollisionWorld } from './world.ts';
 import type { EnemyId } from './data/enemies.ts';
+import { NODES } from './data/nodes.ts';
+import { FRONTIER_BOUNDS, frontierHeight } from './frontier/terrain.ts';
 
 export type ZoneId = 'sandbox' | 'frontier';
 
@@ -62,8 +64,22 @@ export const SANDBOX: ZoneDef = {
   height: sandboxHeight,
 };
 
-export const ZONES: Partial<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX };
+/**
+ * The contiguous 9-node world. Colliders and spawns depend on live node state, so they are not
+ * listed here: build them with frontierColliders(states) and frontierSpawns(states).
+ */
+export const FRONTIER: ZoneDef = {
+  id: 'frontier',
+  name: 'The Frontier',
+  bounds: FRONTIER_BOUNDS,
+  colliders: [],
+  spawn: { x: NODES.dawnhold.x, z: NODES.dawnhold.z + 4.5, yaw: Math.PI },
+  spawns: [],
+  height: frontierHeight,
+};
 
-export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): CollisionWorld {
+export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER };
+
+export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
   return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height);
 }

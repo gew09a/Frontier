@@ -1,5 +1,7 @@
 import type { ItemInstance, GearSlot, ItemStats } from './data/items.ts';
 import type { ClassId, School, TelegraphShape } from './data/types.ts';
+import type { NodeId, NodeOwner, NodeTier, StrongholdLevel } from './data/nodes.ts';
+import type { QuestDef } from './data/quests.ts';
 import type { ZoneId } from './zones.ts';
 
 /**
@@ -43,7 +45,14 @@ export type DevCommand =
   | { k: 'resetZone' }
   | { k: 'god'; on: boolean }
   | { k: 'giveItem'; base: string; ilvl: number }
-  | { k: 'kill'; id: number };
+  | { k: 'kill'; id: number }
+  /** Reshape the living world. Impossible combinations are corrected; the Heartland never changes hands. */
+  | { k: 'setNode'; node: NodeId; tier?: NodeTier; owner?: NodeOwner; stronghold?: StrongholdLevel; ruined?: boolean; xp?: number }
+  /** Through the real growth rules: suppression, caps, tier-ups. */
+  | { k: 'addNodeXp'; node: NodeId; amount: number }
+  | { k: 'advanceDays'; days: number }
+  /** Puts a node quest in the log if it is not there yet, and sets its progress. */
+  | { k: 'quest'; id: string; progress: number };
 
 // ── Server → client ─────────────────────────────────────────────────────────────
 
@@ -82,7 +91,7 @@ export interface EntityFull {
 export type EntityDelta = { id: number } & Partial<Omit<EntityFull, 'id' | 'k' | 'd'>>;
 
 /** Authoritative movement for reconciliation, taken right after command `ack`. */
-export interface SelfMove { ack: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: boolean; dT: number; dx: number; dz: number; /** Max speed used by the server for these steps. */ spd: number }
+export interface SelfMove { ack: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: boolean; dT: number; dx: number; dz: number; /** Speed right after command `ack`. */ spd: number; /** Announced change: from command [0] on the speed is [1]. See pace.ts. */ nx?: readonly [number, number] }
 
 export interface SelfState {
   res: number; mres: number;
@@ -126,6 +135,58 @@ export type GameEvent =
 
 export interface InventoryState { bag: ItemInstance[]; gear: Record<GearSlot, ItemInstance | null>; total: ItemStats }
 
+// ── World state (the living map) ────────────────────────────────────────────────
+
+/** Public view of one node. Both sides rebuild its buildings and colliders from (owner, tier, stronghold, ruined). */
+export interface WireNode {
+  id: NodeId;
+  owner: NodeOwner;
+  tier: NodeTier;
+  xp: number;
+  /** XP for the next tier (or to clear the ruins); 0 at the top. */
+  need: number;
+  stronghold: StrongholdLevel;
+  growth: number;
+  pressure: number;
+  ruined: boolean;
+  /** Highest tier allowed right now, and the larger node responsible when it is held down. */
+  cap: NodeTier;
+  capBy: NodeId | null;
+  /** 0–1 share of normal XP this node currently earns. */
+  rate: number;
+  /** 0 intact … 3 breached. Always 0 until sieges exist (M5). */
+  damage: 0 | 1 | 2 | 3;
+}
+
+export interface WireQuest {
+  def: QuestDef;
+  progress: number;
+  /** ready = go and turn it in. */
+  status: 'active' | 'ready';
+  /** Where to go now, for the map and tracker arrow. Null = anywhere in the node. */
+  goal: { x: number; z: number; r: number } | null;
+}
+export interface QuestOffer { def: QuestDef; status: 'available' | 'active' | 'ready' | 'cooldown' | 'level' | 'full'; /** Seconds until offered again. */ waitSec?: number }
+
+/** Things the client can press F on. Sent as entities of kind 'npc' or 'object'; `d` is one of these. */
+export type InteractableId = 'elder' | 'merchant' | 'guard' | 'villager' | 'supply_crate' | 'storehouse_chest' | 'siege_engine' | 'war_standard'
+  /** Travels between Dawnhold and the Proving Field. In the frontier it stands on the waystone building. */
+  | 'waystone';
+
+/** `EntityFull.meta` of npcs and objects, as this viewer sees them. */
+export interface InteractMeta {
+  /** What F does here, or null when it does nothing for this player right now. */
+  use: 'talk' | 'take' | 'deliver' | 'travel' | null;
+  /** This viewer can do something with it right now. No prompt and no marker otherwise. */
+  usable: boolean;
+  /** Channel length; 0 = at once. */
+  ms: number;
+  /** Quest givers: the most urgent thing they have for this viewer. */
+  quest: 'ready' | 'available' | 'active' | null;
+  /** The same as a marker over the head: ? = ready, ! = available. */
+  mark: '!' | '?' | null;
+}
+
 export interface SnapMsg {
   t: 'snap';
   tick: number;
@@ -146,6 +207,12 @@ export type ServerMsg =
   | { t: 'castResult'; req: number; ok: boolean; reason?: CastFailReason; queued?: boolean }
   | { t: 'inv'; inv: InventoryState }
   | { t: 'pong'; c: number; s: number }
+  /** Whole map on join, then only what changed. */
+  | { t: 'world'; full: boolean; day: number; dayMs: number; nodes: WireNode[] }
+  /** The whole quest log whenever any part of it changes. */
+  | { t: 'quests'; log: WireQuest[]; /** Carrying a supply crate for this quest: slower, dropped on death. */ carrying: string | null }
+  /** Answer to interacting with a quest giver. */
+  | { t: 'offers'; npc: number; node: NodeId; quests: QuestOffer[] }
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { t: 'error'; code: string; message: string };

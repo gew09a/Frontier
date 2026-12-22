@@ -11,6 +11,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=sheet[&anim=ready][&sil=1][&game=1]   every unit; game=1 frames them as seen at 25 m
  *   ?mode=strip&unit=brute&anim=slam&from=0&to=0.6[&n=6][&yaw=60]
  *   ?mode=env&cam=game|spawn|entry|arena|south|west|east|high|top[&units=1|fight|entry]
+ *   ?node=…, ?mode=tiers, ?mode=fly, ?mode=build   the frontier; see world-mode.ts
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
  */
 const q = new URLSearchParams(location.search);
@@ -57,7 +58,7 @@ function aim(target: THREE.Vector3, halfW: number, halfH: number, yaw: number, p
   camera.updateMatrixWorld();
 }
 
-const mode = q.get('mode') ?? 'unit';
+const mode = q.get('mode') ?? (q.has('node') ? 'node' : 'unit');
 const rad = Math.PI / 180;
 const dur = q.has('dur') ? num('dur', 0) : undefined;
 
@@ -66,6 +67,7 @@ if (mode === 'unit') {
   const unit = q.get('unit') ?? 'warrior', v = spawnUnit(unit);
   simulate(v, unit, q.get('anim') ?? 'idle', num('t', 0), dur);
   scene.add(v.object);
+  if (q.has('carry')) { v.setCarrying?.(true); for (let i = 0; i < 60; i++) v.update(1 / 60, { speed: 0, moveAngle: 0, grounded: true, vy: 0 }); }
   if (q.has('flash')) { v.flash(1); v.update(0, { speed: 0, moveAngle: 0, grounded: true, vy: 0 }); }
   if (q.has('hl')) { v.setHighlight(true); v.update(0.2, { speed: 0, moveAngle: 0, grounded: true, vy: 0 }); }
   aim(new THREE.Vector3(0, v.height * 0.5, 0), v.height * 0.72, v.height * 0.72, num('yaw', 28) * rad, num('pitch', 8) * rad, num('dist', 1));
@@ -109,13 +111,18 @@ if (mode === 'unit') {
   if (q.has('game')) { camera.fov = 55; camera.updateProjectionMatrix(); camera.position.set(0, 3, 25); camera.lookAt(0, 1.2, 0); camera.updateMatrixWorld(); }
   else aim(new THREE.Vector3(0, hMax * 0.48, 0), total / 2, hMax * 0.6, 0, num('pitch', 5) * rad, num('dist', 1));
   if (!q.has('game')) for (const [s, p] of tags) tag(s, p);
+} else if (['node', 'tiers', 'fly', 'build', 'kinds'].includes(mode)) {
+  const { worldScene } = await import('./world-mode.ts');
+  worldScene({ q, scene, camera, renderer });
 } else {
   const { envScene, kitScene } = await import('./env-mode.ts');
   if (mode === 'kit') { studio(); kitScene({ q, scene, camera, renderer }); } else envScene({ q, scene, camera, renderer });
 }
 
 if (q.has('sil')) silhouette();
-renderer.info.reset();
-renderer.render(scene, camera);
-const info = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs?.length ?? 0, geometries: renderer.info.memory.geometries };
+if (!('__tiled' in window)) {
+  renderer.info.reset();
+  renderer.render(scene, camera);
+}
+const info = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs?.length ?? 0, geometries: renderer.info.memory.geometries, ...(window as { __extra?: object }).__extra };
 Object.assign(window, { __preview: info, __ready: true });

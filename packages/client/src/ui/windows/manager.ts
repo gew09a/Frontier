@@ -8,7 +8,7 @@ export interface Win {
   readonly open: boolean;
   setTitle(t: string): void;
 }
-export interface WinOptions { id: string; title: string; cls?: string; /** Rebuild content when it opens. */ onOpen?(): void; onClose?(): void; /** Blocks the game's keys while focused. */ modal?: boolean }
+export interface WinOptions { id: string; title: string; cls?: string; /** Rebuild content when it opens. */ onOpen?(): void; onClose?(): void; /** Blocks the game's keys while focused. */ modal?: boolean; /** Same place on the screen: opening one closes the others. 'all' gives way to, and clears, everything. */ group?: 'left' | 'all' }
 
 export interface Windows {
   create(o: WinOptions): Win;
@@ -32,7 +32,11 @@ export function createWindows(layer: HTMLElement, onChange: () => void): Windows
     e.win.el.hidden = !on;
     const i = stack.indexOf(e);
     if (i >= 0) stack.splice(i, 1);
-    if (on) { stack.push(e); e.onOpen?.(); } else {
+    if (on) {
+      for (const o of [...stack]) if (e.group && (e.group === 'all' || o.group === e.group) || o.group === 'all') set(o, false);
+      stack.push(e);
+      e.onOpen?.();
+    } else {
       if (e.win.el.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
       e.onClose?.();
     }

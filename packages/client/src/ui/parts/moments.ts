@@ -1,0 +1,112 @@
+import type { NodeId } from '@frontier/shared';
+import { div, h, animate } from '../dom.ts';
+import { iconClass } from '../icons/index.ts';
+import { questNews, rewards, objective, progressText, task, type Log, type QuestNews } from '../logic/quests.ts';
+import { isNear, lineUp, nameOf, newsOf, type Nodes } from '../logic/world.ts';
+import type { Tracking } from '../tracking.ts';
+import type { Part, Ui } from '../ui.ts';
+import type { Announcer } from './announce.ts';
+import type { Toaster } from './toaster.ts';
+
+interface Moment { node: NodeId | null; tone: 'good' | 'bad' | 'quest'; icon: string; title: string; text: string }
+
+const SHOW_MS = 5200, FIGHT_MS = 3000;
+const QUEUE = 3;
+/** News from afar gives way to news from here, once it could be read. */
+const GLANCE_MS = 1800;
+/** The log I had when I logged in arrives within this time and is not news. */
+const BASELINE_MS = 3000;
+const CRIER_MS = 400;
+
+/** News of the war and of my own quests: a cloth banner for the big ones, toasts for the steps between. */
+export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, announcer: Announcer, tracking: Tracking): Part {
+  const { state } = ui.g;
+  const el = div('moment', column);
+  el.hidden = true;
+  el.setAttribute('role', 'status');
+  const queue: Moment[] = [];
+  const here = () => state.currentNode;
+  let until = 0, since = 0, current: Moment | null = null;
+
+  const show = (m: Moment, now: number) => {
+    const ms = state.self?.combat ? FIGHT_MS : SHOW_MS;
+    el.replaceChildren();
+    el.className = `moment is-${m.tone}${state.self?.combat ? ' is-small' : ''}`;
+    div(`moment__art ${m.icon}`, el);
+    const t = div('moment__text', el);
+    h('div', 'moment__title', t, { text: m.title });
+    div('moment__sub', t, m.text);
+    el.hidden = false;
+    until = now + ms;
+    since = now;
+    current = m;
+    animate(el, ui.calm ? [{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opacity: 1, offset: 0.92 }, { opacity: 0 }]
+      : [{ opacity: 0, scale: '.3 1' }, { opacity: 1, scale: '1.03 1', offset: 0.05 }, { scale: '1 1', offset: 0.075 }, { opacity: 1, scale: '1 1', offset: 0.93 }, { opacity: 0, scale: '1 1' }], ms, 'linear');
+  };
+  const push = (m: Moment) => lineUp(queue, m, here(), QUEUE);
+
+  // ── The war ──
+  let nodes: Nodes | null = state.world?.nodes ?? null;
+  const told: { name: string; at: number }[] = [];
+  ui.on('local:world', (ev) => {
+    const before = nodes, now = state.world?.nodes ?? null;
+    nodes = now;
+    if (!before || !now) return;
+    for (const id of ev.changed) {
+      const a = before.get(id), b = now.get(id);
+      const news = a && b ? newsOf(a, b, now) : null;
+      if (!news) continue;
+      push({ node: id, tone: news.tone, icon: iconClass('nd', news.icon), title: news.title, text: news.text });
+      told.push({ name: nameOf(id), at: performance.now() });
+      if (told.length > 9) told.shift();
+    }
+  });
+  // The town crier shouts about the same things. What he alone knows ("the commander has fallen!")
+  // still has to be seen; give the map a moment to say it first.
+  const cries: { text: string; at: number }[] = [];
+  ui.on('local:notice', (ev) => { if (ev.kind === 'zone' && state.world) cries.push({ text: ev.text, at: performance.now() }); });
+
+  // ── My quests ──
+  const start = performance.now();
+  let log: Log = state.quests, first = true;
+  const toast = (key: string, icon: string, title: string, sub: string, cls = '') => toaster.show((t) => {
+    if (cls) t.classList.add(cls);
+    div(`toast__art ${iconClass('mk', icon)}`, t);
+    const text = div('toast__text', t);
+    div('toast__name', text, title);
+    div('toast__sub', text, sub);
+  }, `quest:${key}`);
+  const tell = (n: QuestNews) => {
+    switch (n.t) {
+      case 'taken': toast(n.q.def.id, 'goal', n.q.def.name, task(n.q.def)); break;
+      case 'progress': toast(n.q.def.id, 'goal', n.q.def.name, progressText(n.q) || objective(n.q, state.quests.carrying)); break;
+      case 'ready': toast(n.q.def.id, 'ready', n.q.def.name, `Done. ${objective(n.q, null, state.world?.nodes)}`, 'is-gold'); break;
+      case 'dropped': toast(n.q.def.id, 'crate', 'You dropped the crate', objective(n.q, null), 'is-bad'); break;
+      case 'done': push({ node: null, tone: 'quest', icon: iconClass('mk', 'done'), title: n.def.name, text: `Complete. ${rewards(n.def).join(', ')}` }); break;
+    }
+  };
+  ui.on('local:quests', () => {
+    const before = log;
+    log = state.quests;
+    const baseline = first && performance.now() - start < BASELINE_MS;
+    first = false;
+    if (!baseline) for (const n of questNews(before, log, tracking.gaveUp)) tell(n);
+  });
+
+  return {
+    update(_dt, now) {
+      while (cries.length && now - cries[0]!.at > CRIER_MS) {
+        const c = cries.shift()!;
+        if (!told.some((t) => Math.abs(t.at - c.at) < CRIER_MS * 3 && c.text.includes(t.name))) announcer.note(c.text, 'zone');
+      }
+      const gives = !!current && queue.length > 0 && !isNear(current.node, here()) && isNear(queue[0]!.node, here()) && now - since > GLANCE_MS;
+      if (now < until && !gives) return;
+      current = null;
+      if (!el.hidden) el.hidden = true;
+      // One big thing at a time: a place name goes first.
+      if (now < announcer.titleUntil) return;
+      const next = queue.shift();
+      if (next) show(next, now);
+    },
+  };
+}

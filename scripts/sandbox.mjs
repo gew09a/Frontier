@@ -7,7 +7,7 @@
  */
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { SERVER, createSupervisor, failer, isFree, root, vite, wholeNumber } from './run-lib.mjs';
+import { SERVER, VITE, createSupervisor, failer, isFree, root, wholeNumber } from './run-lib.mjs';
 
 const fail = failer('sandbox');
 
@@ -29,7 +29,7 @@ for (const [port, flag, what] of [[serverPort, 'server-port', 'game server'], [c
 
 const sup = createSupervisor('sandbox');
 sup.start('game server', [...SERVER, '--ephemeral'], { env: { PORT: String(serverPort), SIM_LATENCY_MS: String(latency) } });
-sup.start('client', [vite()], { cwd: join(root, 'packages', 'client'), env: { PORT: String(serverPort), CLIENT_PORT: String(clientPort), VITE_CACHE_DIR: 'node_modules/.vite-sandbox' }, quiet: true });
+sup.start('client', VITE, { cwd: join(root, 'packages', 'client'), env: { PORT: String(serverPort), CLIENT_PORT: String(clientPort), VITE_CACHE_DIR: 'node_modules/.vite-sandbox' }, quiet: true });
 
 const up = (await Promise.all([sup.ready(`http://127.0.0.1:${serverPort}/api/health`), sup.ready(`http://127.0.0.1:${clientPort}/`)])).every(Boolean);
 if (!sup.stopping) {

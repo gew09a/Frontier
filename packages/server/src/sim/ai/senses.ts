@@ -2,6 +2,7 @@ import { selectTarget } from '@frontier/shared';
 import { addThreatTo } from '../combat/threat.ts';
 import { canSee, distance, edgeDistance, livingPlayer } from '../combat/rules.ts';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
+import { inTown } from '../safe.ts';
 import { emitAt, type Zone } from '../zone.ts';
 
 /** Close enough that a challenger pulls at the lower melee threshold. */
@@ -10,6 +11,8 @@ const MELEE_REACH = 3.5;
 const LOOK_EVERY_TICKS = 3;
 /** Helpless for this long (target unreachable) and the enemy gives up. */
 const GIVE_UP_MS = 6000;
+/** Prey that reached a town is lost: no point in standing at the gate. */
+const GIVE_UP_AT_TOWN_MS = 2000;
 
 const near: Entity[] = [];
 
@@ -19,7 +22,7 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   let best: PlayerEntity | null = null, bestD = Infinity;
   for (const o of zone.grid.query(e.move.x, e.move.z, e.def.aggroRadius, near)) {
     // Freshly risen players are left alone until they start something.
-    if (o.kind !== 'player' || o.state === 'dead' || o.mods.taken <= 0) continue;
+    if (o.kind !== 'player' || o.state === 'dead' || o.mods.taken <= 0 || inTown(zone, o.move.x, o.move.z)) continue;
     const d = distance(e, o);
     if (d < bestD && canSee(zone, e, o)) { best = o; bestD = d; }
   }
@@ -38,10 +41,12 @@ export function currentFoe(zone: Zone, e: EnemyEntity): PlayerEntity | null {
   );
   if (id === null) return null;
   if (Math.hypot(e.move.x - e.home.x, e.move.z - e.home.z) > e.def.leashRadius) return null;
-  if (e.summoner === null && zone.now - e.ai.usefulAt > GIVE_UP_MS) return null;
+  const foe = zone.players.get(id)!;
+  const patience = inTown(zone, foe.move.x, foe.move.z) ? GIVE_UP_AT_TOWN_MS : GIVE_UP_MS;
+  if (e.summoner === null && zone.now - e.ai.usefulAt > patience) return null;
   if (e.target !== id) {
     e.target = id;
     emitAt(zone, { e: 'aggro', id: e.id, target: id }, e.move.x, e.move.z);
   }
-  return zone.players.get(id)!;
+  return foe;
 }

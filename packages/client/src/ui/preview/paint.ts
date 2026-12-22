@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { ClientEntity } from '../../contracts.ts';
 
 /** Stand-in for the game world: same colours, same bright-grass / dark-ash split, no renderer. */
-export function paint(canvas: HTMLCanvasElement, camera: THREE.PerspectiveCamera, entities: Iterable<ClientEntity>, ash: number): void {
+export function paint(canvas: HTMLCanvasElement, camera: THREE.PerspectiveCamera, entities: Iterable<ClientEntity>, ash: number, base = { x: 0, z: 0 }): void {
   const w = (canvas.width = innerWidth), h = (canvas.height = innerHeight);
   const c = canvas.getContext('2d')!;
   let s = 11;
@@ -14,9 +14,11 @@ export function paint(canvas: HTMLCanvasElement, camera: THREE.PerspectiveCamera
     v.applyMatrix4(camera.projectionMatrix);
     return [(v.x / 2 + 0.5) * w, (0.5 - v.y / 2) * h, d];
   };
+  /** Ground and sky follow the player; people stand where they stand. */
+  const near = (x: number, y: number, z: number) => pt(x + base.x, y, z + base.z);
   const shape = (fill: string, pts: [number, number][]) => { c.fillStyle = fill; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); };
 
-  const horizon = pt(0, 0, -120)[1];
+  const horizon = near(0, 0, -120)[1];
   const sky = c.createLinearGradient(0, 0, 0, horizon);
   sky.addColorStop(0, '#8d8197'); sky.addColorStop(1, '#cfa49a');
   c.fillStyle = sky; c.fillRect(0, 0, w, h);
@@ -31,7 +33,7 @@ export function paint(canvas: HTMLCanvasElement, camera: THREE.PerspectiveCamera
   // Ground in facets: ash up north, grass at our feet.
   for (let z = -46; z < 9; z += 2) {
     for (let x = -46; x < 46; x += 2.6) {
-      const a = pt(x, 0, z), b = pt(x + 2.6, 0, z), d = pt(x, 0, z + 2), e = pt(x + 2.6, 0, z + 2);
+      const a = near(x, 0, z), b = near(x + 2.6, 0, z), d = near(x, 0, z + 2), e = near(x + 2.6, 0, z + 2);
       if (d[2] < 0.4 || e[2] < 0.4) continue;
       const mix = Math.max(0, Math.min(1, (ash - z + Math.sin(x * 0.4) * 1.8) / 4));
       const pick = (grass: string[], burnt: string[]) => (rnd() < mix ? burnt : grass)[Math.floor(rnd() * 3)]!;
@@ -44,6 +46,7 @@ export function paint(canvas: HTMLCanvasElement, camera: THREE.PerspectiveCamera
   const colors: Record<string, [string, string]> = {
     warrior: ['#b3aea2', '#a8313a'], mage: ['#2f8d8a', '#d79f45'], ranger: ['#3f6e55', '#81502f'],
     skirmisher: ['#6d5a60', '#dcc9a2'], cultist: ['#8a1a2a', '#4a1220'], brute: ['#8c7a78', '#352d43'], champion: ['#352d43', '#8a1a2a'], cinderling: ['#ff6a24', '#ffc25e'],
+    elder: ['#7b5a8c', '#ecdcb6'], guard: ['#8b97a1', '#2f8d8a'], villager: ['#a76d3f', '#c9b283'], merchant: ['#a8313a', '#d79f45'], supply_crate: ['#c98b45', '#8f5f28'], storehouse_chest: ['#8f6038', '#d79f45'],
     commander: ['#352d43', '#d79f45'], worldboss: ['#4a3d45', '#ff6a24'],
   };
   for (const e of [...entities].sort((a, b) => a.z - b.z)) {

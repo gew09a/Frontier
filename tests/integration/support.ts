@@ -6,7 +6,7 @@ import { afterAll, afterEach } from 'vitest';
 import { reason } from '../../packages/server/src/db/database.ts';
 import { startServer, type RunningServer, type StartOptions } from '../../packages/server/src/server.ts';
 import { accountApi, createBot, type AccountApi, type ApiCharacter, type Bot, type BotOptions } from '../bots/client.ts';
-import type { ClassId } from '@frontier/shared';
+import { SANDBOX, type ClassId } from '@frontier/shared';
 
 /**
  * Tools of the persistence tests. They always run against a real PostgreSQL server, in databases of
@@ -88,9 +88,10 @@ export async function sql<R extends object = Record<string, any>>(url: string, t
 
 export interface TestServer extends RunningServer { http: string; url: string; api: AccountApi; logs: string[] }
 
+/** The small zone of M1 to M3 unless told otherwise: what is tested here is saving, not the world. */
 export async function boot(databaseUrl: string, opts: StartOptions = {}): Promise<TestServer> {
   const logs: string[] = [];
-  const server = await startServer({ databaseUrl, ephemeral: false, production: false, seed: 7, rateLimitScale: 1000, log: (l) => logs.push(l), ...opts });
+  const server = await startServer({ databaseUrl, zones: [SANDBOX], ephemeral: false, production: false, seed: 7, rateLimitScale: 1000, log: (l) => logs.push(l), ...opts });
   cleanup(() => server.close());
   const http = `http://127.0.0.1:${server.port}`;
   return Object.assign(server, { http, url: `ws://127.0.0.1:${server.port}/ws`, api: accountApi(http), logs });
@@ -135,7 +136,7 @@ export async function createProxy(databaseUrl: string): Promise<Proxy> {
       from.on('error', () => {});
     }
   });
-  const listen = (): Promise<void> => new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', () => { port = (server.address() as AddressInfo).port; resolve(); }); });
+  const listen = (): Promise<void> => new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', () => { server.off('error', reject); port = (server.address() as AddressInfo).port; resolve(); }); });
   const stop = (): Promise<void> => new Promise((resolve) => { server.close(() => resolve()); for (const s of open) s.destroy(); });
   await listen();
   cleanup(() => (server.listening ? stop() : undefined));

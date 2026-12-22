@@ -18,7 +18,7 @@ const ROTATION: Record<ClassId, string[]> = {
   ranger: ['poison_arrow', 'volley', 'aimed_shot', 'quick_shot'],
 };
 
-interface Report { casts: number; rollbacks: string[]; races: number; fails: string[]; offBeat: number[]; hits: number }
+interface Report { casts: number; rollbacks: string[]; races: number; fails: string[]; offBeat: number[]; hits: number; /** Mean frame of the test client; longer than 16.7 ms when the machine is busy. */ frameMs: number }
 
 /** Everyone starts on a different enemy, so three players can share one server and one clock. */
 const START: Record<ClassId, { enemy: string; x: number; z: number }> = {
@@ -41,6 +41,9 @@ async function fight(p: Player, classId: ClassId, ms: number): Promise<Report> {
   const appointments: { abil: string | null; at: number; target: number | null }[] = [];
   const offBeat: number[] = [];
   let hits = 0;
+  let lastFrame = performance.now();
+  /** The last few frame times: a stall of the server shows up a little later than one of our own. */
+  const gaps: number[] = [];
   const untap = core.bus.tap((ev) => {
     if (ev.e === 'fire' && ev.src === state.selfId) appointments.push({ abil: ev.abil, at: ev.hitAt, target: ev.target });
     if (ev.e === 'dmg' && ev.src === state.selfId && ev.kind !== 'dot') {
@@ -48,7 +51,10 @@ async function fight(p: Player, classId: ClassId, ms: number): Promise<Report> {
       const now = state.serverNow();
       // `fire` is refined in place, so read the live object from the log.
       const fires = p.of('fire').filter((f) => f.src === state.selfId && f.abil === ev.abil);
-      offBeat.push(Math.min(...fires.map((f) => Math.abs(now - f.hitAt))));
+      // Server and players share this process: whenever it is kept waiting, ticks, packets and frames
+      // are all late together. That says nothing about the client, so the wait is taken off.
+      const stall = Math.max(performance.now() - lastFrame, ...gaps) - 17;
+      offBeat.push(Math.max(0, Math.min(...fires.map((f) => Math.abs(now - f.hitAt))) - Math.max(0, stall)));
     }
   });
 
@@ -71,7 +77,12 @@ async function fight(p: Player, classId: ClassId, ms: number): Promise<Report> {
   let nextStroll = performance.now() + 2500;
   let strollUntil = 0;
   let last = '';
+  let frames = 0;
   await p.run(ms, () => {
+    frames++;
+    gaps.push(performance.now() - lastFrame);
+    if (gaps.length > 12) gaps.shift();
+    lastFrame = performance.now();
     const now = performance.now();
     const t = state.target;
     const me = state.me!;
@@ -105,7 +116,7 @@ async function fight(p: Player, classId: ClassId, ms: number): Promise<Report> {
   await p.run(900);
   untap();
   return {
-    casts: p.count('local:cast'), rollbacks, races, hits, offBeat: offBeat.sort((a, b) => a - b),
+    casts: p.count('local:cast'), rollbacks, races, hits, offBeat: offBeat.sort((a, b) => a - b), frameMs: ms / frames,
     fails: p.of('local:castFail').map((e) => `${e.abil}:${e.reason}`),
   };
 }
@@ -125,14 +136,14 @@ describe('feel', () => {
       const reports = await Promise.all(players.map((p, i) => fight(p, classes[i]!, 9000)));
       reports.forEach((r, i) => {
         const pct = (q: number) => r.offBeat[Math.min(r.offBeat.length - 1, Math.floor(r.offBeat.length * q))] ?? NaN;
-        report(`rtt ${String(rtt).padStart(3)} ${classes[i]!.padEnd(7)}: ${r.casts} casts, ${r.rollbacks.length} rollbacks ${r.rollbacks.length ? `{${r.rollbacks.join(' | ')}} ` : ''}(+${r.races} dead targets), ${r.hits} hits, off-beat ms p50 ${pct(0.5).toFixed(0)} p90 ${pct(0.9).toFixed(0)} max ${pct(1).toFixed(0)}, refused locally [${[...new Set(r.fails)].join(', ')}]`);
+        report(`rtt ${String(rtt).padStart(3)} ${classes[i]!.padEnd(7)}: ${r.casts} casts, ${r.rollbacks.length} rollbacks ${r.rollbacks.length ? `{${r.rollbacks.join(' | ')}} ` : ''}(+${r.races} dead targets), ${r.hits} hits, frame ${r.frameMs.toFixed(0)} ms, off-beat beyond stalls ms p50 ${pct(0.5).toFixed(0)} p90 ${pct(0.9).toFixed(0)} max ${pct(1).toFixed(0)}, refused locally [${[...new Set(r.fails)].join(', ')}]`);
       });
       for (const r of reports) {
         const pct = (q: number) => r.offBeat[Math.min(r.offBeat.length - 1, Math.floor(r.offBeat.length * q))] ?? NaN;
         expect(r.casts).toBeGreaterThan(6);
         expect(r.rollbacks).toEqual([]);
         expect(r.hits).toBeGreaterThan(5);
-        // One 60 Hz frame at the median. The tail is late packets, which a busy test machine makes itself.
+        // One frame at the median. The tail is late packets, which a busy test machine makes itself.
         expect(pct(0.5)).toBeLessThan(17);
         expect(pct(0.9)).toBeLessThan(50);
       }

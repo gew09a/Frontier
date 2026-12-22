@@ -5,6 +5,8 @@ import { createCharacterStore, type CharacterStore } from './characters.ts';
 import { DatabaseUnavailable, describeUrl, openDatabase, reason, type Database } from './database.ts';
 import { migrate, pendingMigrations } from './migrate.ts';
 import { createSaver, type Saver } from './saver.ts';
+import { createWorldRows } from './world.ts';
+import { createWorldSaver, type WorldSaver } from './worldSaver.ts';
 
 /** Everything that outlives the process. Exists only when the database was there and up to date at startup. */
 export interface Persistence {
@@ -12,9 +14,13 @@ export interface Persistence {
   accounts: Accounts;
   characters: CharacterStore;
   saver: Saver;
+  /** The living world, already read (and created, the first time). */
+  world: WorldSaver;
+  /** How long nothing could be stored, for whatever reason. 0 while all is well. */
+  readonly failingForMs: number;
   /** One at a time per character: entering the world, taking over and deleting must not interleave. */
   exclusive<T>(characterId: string, work: () => Promise<T>): Promise<T>;
-  /** Stores what is left, then lets go of the database. Returns the names of characters that could not be saved. */
+  /** Stores what is left, then lets go of the database. Returns the names of what could not be saved. */
   close(drainMs: number): Promise<string[]>;
 }
 
@@ -23,6 +29,7 @@ export interface PersistenceOptions {
   autoMigrate: boolean;
   giveUpMs: number;
   saveEveryMs?: number;
+  flushCountersMs?: number;
   log(line: string): void;
 }
 
@@ -40,22 +47,29 @@ export async function openPersistence(o: PersistenceOptions): Promise<Persistenc
   const db = openDatabase({ url, log });
   const accounts = createAccounts(db);
   const characters = createCharacterStore(db);
+  const rows = createWorldRows(db);
+  let opened;
   try {
-    await Promise.all([accounts.sweep(), warmUp()]);
+    [opened] = await Promise.all([rows.open(), accounts.sweep(), warmUp()]);
   } catch (err) {
     await db.close();
     throw err instanceof DatabaseUnavailable ? new DatabaseUnavailable(`cannot use the database at ${describeUrl(url)}: ${reason(err)}`) : err;
   }
   const saver = createSaver({ db, store: characters, log, giveUpMs: o.giveUpMs, saveEveryMs: o.saveEveryMs });
+  const world = createWorldSaver({ db, rows, saver, world: opened, log, flushCountersMs: o.flushCountersMs });
   const sweeper = setInterval(() => { accounts.sweep().catch(() => {}); }, SWEEP_EVERY_MS).unref();
 
   return {
-    db, accounts, characters, saver,
+    db, accounts, characters, saver, world,
+    get failingForMs() { return Math.max(db.downForMs, saver.stuckForMs, world.stuckForMs); },
     exclusive: createKeyedLock(),
     async close(drainMs) {
       clearInterval(sweeper);
-      const lost = await saver.drain(drainMs);
+      // Together: linked characters are stored by the world.
+      const [lost, whole] = await Promise.all([saver.drain(drainMs), world.drain(drainMs)]);
+      if (!whole) lost.push('the world');
       saver.stop();
+      world.stop();
       // Connections stuck in a hung statement would hold this up for seconds; everything worth waiting for is done.
       await Promise.race([db.close(), new Promise((resolve) => { setTimeout(resolve, 1000).unref(); })]);
       return lost;

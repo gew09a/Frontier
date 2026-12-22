@@ -1,10 +1,11 @@
-import { AURAS, CLASSES, type ClassId } from '@frontier/shared';
+import { AURAS, CLASSES, nodeAt, type ClassId, type NodeId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, numberOf, oneOf, placeOf, shownOf, styleOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { hasCompany } from '../logic/contested.ts';
 import { amount } from '../logic/format.ts';
 import { consider, rankOf } from '../logic/levels.ts';
+import { markOf } from '../logic/quests.ts';
 import { plateFade, sortPlates, stackPlates, type PlateBox } from '../logic/plates.ts';
 import { aggroCue } from '../logic/threat.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -40,7 +41,10 @@ interface Plate extends PlateBox {
   hover(v: boolean): void;
   slim(v: boolean): void;
   bare(v: boolean): void;
+  mute(v: boolean): void;
   loot(v: boolean): void;
+  /** ! or ? over a quest giver, a hand over something I can use. */
+  sign(v: string): void;
   marks: { el: HTMLElement; id: string; shown(v: boolean): void }[];
   speech: { el: HTMLElement; text(t: string): void; shown(v: boolean): void; until: number };
 }
@@ -70,13 +74,16 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch): Part {
     const hpText = div('np__num', gauge.el);
     const level = div('np__level', bar);
     div('np__loot ic ic-gl-loot', el);
+    const sign = div('np__sign ic', el);
+    let signed = '';
     const cast = createEnemyCast(el, 'ec--plate');
     const p: Plate = {
       el, owner: -1, seen: 0, drawn: 0, isSmall: false, x: 0, y: 0, w: 0, h: 0, foot: 0, pinned: false, lift: 0,
       place: placeOf(el), alpha: styleOf(el, 'opacity'),
       name: textOf(name), level: numberOf(level, String), hpText: numberOf(hpText, amount), gauge, cast,
       kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'), con: oneOf(level, 'con-'),
-      target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), slim: flagOf(el, 'is-slim'), bare: flagOf(el, 'is-bare'), loot: flagOf(el, 'is-loot'),
+      target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), slim: flagOf(el, 'is-slim'), bare: flagOf(el, 'is-bare'), mute: flagOf(el, 'is-mute'), loot: flagOf(el, 'is-loot'),
+      sign(v) { if (v === signed) return; signed = v; sign.className = v ? `np__sign is-${v} ${iconClass('mk', v)}` : 'np__sign ic'; },
       marks: Array.from({ length: MARKS }, () => { const m = div('np__mark ic', marksEl); m.hidden = true; return { el: m, id: '', shown: shownOf(m) }; }),
       speech: { el: speechEl, text: textOf(speechEl), shown: shownOf(speechEl), until: 0 },
     };
@@ -150,6 +157,9 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch): Part {
     if (isTarget) p.hpText(e.hp);
     p.cast.update(dead ? null : e.cast, srv, isTarget ? interrupt.key : '', interrupt.far);
     marks(p, e);
+    p.sign(dead ? '' : signOf(e));
+    // Names of bystanders would bury a town; the ones worth talking to are marked.
+    p.mute(e.kind === 'npc' && !isTarget && !isHover && dist > (e.def === 'elder' ? 26 : 9) || e.kind === 'object' && dist > 14);
     p.speech.shown(p.speech.until > now);
     p.pinned = isTarget;
     const big = e.kind === 'enemy' ? rankOf(e) : 'normal';
@@ -159,8 +169,20 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch): Part {
     p.h = (isTarget ? 63 : small ? 38 : 51) - (small ? 0 : p.foot);
   };
 
+  /** Elders whose quests I am on. Refreshed with the log: asking where everybody stands every frame would be waste. */
+  let busyAt = new Set<NodeId>();
+  const seeQuests = () => { busyAt = new Set(state.quests.log.map((q) => q.def.giver)); };
+  seeQuests();
+  ui.on('local:quests', seeQuests);
+  const signOf = (e: ClientEntity): string => {
+    if (e.kind !== 'npc' && e.kind !== 'object') return '';
+    const at = e.def === 'elder' && busyAt.size > 0 ? nodeAt(e.x, e.z) : null;
+    return markOf(e, state.quests.carrying !== null, at !== null && busyAt.has(at));
+  };
+
   const wanted = (e: ClientEntity): boolean => {
-    if (e.isSelf || e.kind === 'object') return false;
+    if (e.isSelf) return false;
+    if (e.kind === 'object') return signOf(e) !== '';
     return e.state !== 'dead' || e.lootable;
   };
 
@@ -174,7 +196,8 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch): Part {
           if (!wanted(e)) continue;
           const dist = Math.hypot(e.x - me.x, e.z - me.z);
           const isTarget = state.targetId === e.id;
-          const fade = isTarget ? 1 : plateFade(dist);
+          // What I came for shows from across the town.
+          const fade = isTarget ? 1 : signOf(e) ? plateFade(dist, 45, 65) : plateFade(dist);
           if (fade <= 0) continue;
           const dead = e.state === 'dead';
           if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;

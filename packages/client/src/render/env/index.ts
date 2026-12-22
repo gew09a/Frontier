@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { mulberry32, type ZoneDef } from '@frontier/shared';
 import type { CreateEnvironment, EnvironmentView } from '../../contracts.ts';
-import { PAL, tone, toonWorldMaterial, worldUniforms } from '../materials/index.ts';
+import { PAL, tone, toonStructureMaterial, toonWorldMaterial, viewFocus, worldUniforms } from '../materials/index.ts';
 import { createMeshBuilder } from '../materials/geo/index.ts';
+import { createFrontier } from './frontier/index.ts';
 import { flower, grassTuft, pebble, propGeometry } from './kit/index.ts';
 import type { Layout } from './layout.ts';
 import { createLightRig } from './lights.ts';
@@ -14,6 +15,8 @@ import { buildTerrain } from './terrain.ts';
 
 export * as propKit from './kit/index.ts';
 export { createLightRig, SUN_DIR } from './lights.ts';
+export { groundTypeAt, groundTypeIn, type GroundType } from './frontier/ground.ts';
+export type { FrontierEnvironment } from './frontier/index.ts';
 
 /** Haze colour, shared by fog, terrain fade and the sky's horizon so the seam never shows. */
 const HORIZON = '#d3b39a';
@@ -23,7 +26,7 @@ const HORIZON = '#d3b39a';
  * renderer has to do. `mood` is there for fog, clear colour and exposure.
  */
 export const createEnvironment: CreateEnvironment = (zone: ZoneDef): EnvironmentView => {
-  // Other zones reuse the sandbox recipe until they bring their own Layout.
+  if (zone.id === 'frontier') return createFrontier(zone);
   const layout: Layout = sandboxLayout(zone);
   const object = new THREE.Group();
   object.name = `env:${zone.id}`;
@@ -37,7 +40,7 @@ export const createEnvironment: CreateEnvironment = (zone: ZoneDef): Environment
 
   const near = createMeshBuilder(), far = createMeshBuilder();
   layout.dress(near, far);
-  const props = new THREE.Mesh(own(near.build(false)), mat), skyline = new THREE.Mesh(own(far.build(false)), mat);
+  const props = new THREE.Mesh(own(near.build(false)), toonStructureMaterial()), skyline = new THREE.Mesh(own(far.build(false)), mat);
   props.name = 'props'; props.castShadow = true; props.receiveShadow = true;
   skyline.name = 'skyline';
   still(props); still(skyline);
@@ -73,12 +76,14 @@ export const createEnvironment: CreateEnvironment = (zone: ZoneDef): Environment
     mood: { sky: new THREE.Color('#a9bfc0'), fog: new THREE.Color(HORIZON), fogNear: 34, fogFar: 235, exposure: 1 },
     update(_dt, timeSec, focus) {
       worldUniforms.uTime.value = timeSec;
+      viewFocus.on = true; viewFocus.x = focus.x; viewFocus.z = focus.z;
       // A slow gust envelope so the whole field breathes together.
       worldUniforms.uWind.value.z = 0.75 + 0.45 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
       sky.position.set(focus.x, 0, focus.z);
       lights.follow(focus);
     },
     dispose() {
+      viewFocus.on = false;
       object.removeFromParent();
       object.traverse((o) => { if (o instanceof THREE.InstancedMesh) o.dispose(); });
       for (const g of owned) g.dispose();

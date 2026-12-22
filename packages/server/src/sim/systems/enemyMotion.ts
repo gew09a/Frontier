@@ -1,6 +1,8 @@
 import { COMMANDS_PER_TICK, TICK_MS, resolveCollisions, stepMovement, type MoveCommand } from '@frontier/shared';
 import { getMoveSpeed, wrapAngle, type EnemyEntity, type Entity } from '../entities.ts';
+import { nearbySafe } from '../safe.ts';
 import type { Zone } from '../zone.ts';
+import { isAsleep } from './sleep.ts';
 
 const DT = TICK_MS / 1000;
 /** Pace units per second: about a quarter second to reach a stroll. */
@@ -55,7 +57,7 @@ function turnToward(current: number, target: number, max: number): number {
  * gravity and dash behaviour as players (Lunge in M2 is just startDash on `e.move`).
  */
 export function runEnemyMotion(zone: Zone): void {
-  for (const e of zone.enemies.values()) moveEnemy(zone, e);
+  for (const e of zone.enemies.values()) if (!isAsleep(zone, e)) moveEnemy(zone, e);
 }
 
 function moveEnemy(zone: Zone, e: EnemyEntity): void {
@@ -94,10 +96,10 @@ function moveEnemy(zone: Zone, e: EnemyEntity): void {
 
 /** Hard guarantee behind the steering: nothing (push, dash) moves an enemy into the safe circle. */
 function keepOutOfSpawn(zone: Zone, e: EnemyEntity): void {
-  const k = zone.keepOut, m = e.move;
+  const m = e.move, k = nearbySafe(zone, m.x, m.z, 0);
+  if (!k) return;
   const dx = m.x - k.x, dz = m.z - k.z;
   const d = Math.hypot(dx, dz);
-  if (d >= k.r) return;
   const ux = d > 1e-4 ? dx / d : 0, uz = d > 1e-4 ? dz / d : -1;
   const p = resolveCollisions(zone.collision, k.x + ux * (k.r + 1e-3), k.z + uz * (k.r + 1e-3), e.radius);
   m.x = p.x;
