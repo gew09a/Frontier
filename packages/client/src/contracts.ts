@@ -203,7 +203,7 @@ export interface CharacterView {
   /** Show or hide a supply crate in the arms. */
   setCarrying?(on: boolean): void;
   /** Called every frame by the renderer. speed m/s; moveAngle = movement direction relative to facing (radians). */
-  update(dt: number, motion: { speed: number; moveAngle: number; grounded: boolean; vy: number }): void;
+  update(dt: number, motion: { speed: number; moveAngle: number; grounded: boolean; vy: number; /** On its wings, for bodies that have some: beats, banks and glides by itself. */ flying?: boolean }): void;
   getAnchor(name: AnchorName, out: THREE.Vector3): THREE.Vector3;
   dispose(): void;
 }
