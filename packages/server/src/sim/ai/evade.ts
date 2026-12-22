@@ -43,7 +43,7 @@ export const evadeState: AiState = {
       recover(e);
       return 'idle';
     }
-    const dir = steerToward(zone.collision, move.x, move.z, home.x, home.z, e.radius, ai.side, nearbySafe(zone, move.x, move.z));
+    const to = zone.dungeon?.way(e, home.x, home.z) ?? home, dir = steerToward(zone.collision, move.x, move.z, to.x, to.z, e.radius, ai.side, nearbySafe(zone, move.x, move.z));
     ai.side = dir.side;
     ai.wishX = dir.x;
     ai.wishZ = dir.z;

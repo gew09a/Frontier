@@ -26,7 +26,7 @@ export function stonesOfDawnhold(zone: Zone): number[] {
 }
 
 /** The rest of them, once all zones are there. A stone to a zone that is not loaded is not put up. */
-export function addStones(zones: ReadonlyMap<ZoneId, Zone>): void {
+export function addStones(zones: ReadonlyMap<string, Zone>): void {
   const yard = zones.get('sandbox'), vale = zones.get('briarvale'), frontier = zones.get('frontier');
   if (yard && (vale || frontier)) {
     const { x, z } = yard.def.spawn;

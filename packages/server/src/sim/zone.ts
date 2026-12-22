@@ -3,6 +3,7 @@ import type { Fault } from './faults.ts';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
 import type { Impact, Telegraph } from './combat/model.ts';
 import { bornWith } from '../world/affixes.ts';
+import type { DungeonLife } from '../world/instances/life.ts';
 import type { LivingWorld } from '../world/living.ts';
 import type { ValeLife } from '../world/vale/folk.ts';
 import { refreshWire, type EnemyEntity, type Entity, type NpcEntity, type PlayerEntity } from './entities.ts';
@@ -38,6 +39,8 @@ export interface ZoneEvent {
 }
 
 export interface Zone {
+  /** Its id, or `id#n` for a private copy (see world/instances/copies.ts). */
+  key: string;
   def: ZoneDef;
   collision: MutableCollisionWorld;
   /** The same ground as enemies walk it: they scramble up cliffs, or anybody with a bow could stand on one and never be reached. */
@@ -60,6 +63,8 @@ export interface Zone {
   living: LivingWorld | null;
   /** People and things of Briarvale. Null everywhere else. */
   vale: ValeLife | null;
+  /** Doors, water, bosses and scripts of a dungeon. Null everywhere else. */
+  dungeon: DungeonLife | null;
   /** Are there other zones to go to? */
   travel: boolean;
   /** Too big to simulate where nobody is (see systems/sleep.ts). */
@@ -77,12 +82,13 @@ export interface Zone {
   lateMs: number;
 }
 
-export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: number): Zone {
+export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: number, key: string = def.id): Zone {
   const collision = collisionForZone(def);
   return {
-    def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query }, entities: new Map(), players: new Map(), enemies: new Map(), npcs: new Map(),
+    // Indoors nobody scrambles anywhere: enemies take the stairs like everybody else.
+    key, def, collision, scramble: def.storey === undefined ? { bounds: collision.bounds, height: collision.height, query: collision.query } : collision, entities: new Map(), players: new Map(), enemies: new Map(), npcs: new Map(),
     grid: createEntityGrid(), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
-    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, travel: false, sleeps: false, departures: [], faults: [], broken: new Set(),
+    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, dungeon: null, travel: false, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
   };
 }
@@ -90,7 +96,7 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
 export function addEntity(zone: Zone, e: Entity): void {
   zone.roster = null;
   zone.entities.set(e.id, e);
-  if (e.kind === 'player') { zone.players.set(e.id, e); e.zoneId = zone.def.id; }
+  if (e.kind === 'player') { zone.players.set(e.id, e); e.zoneId = zone.def.id; e.zoneKey = zone.key; }
   else if (e.kind === 'enemy') { zone.enemies.set(e.id, e); bornWith(zone, e); }
   else zone.npcs.set(e.id, e);
   zone.grid.insert(e);

@@ -4,6 +4,7 @@ import { enqueueCommands, queueAction, type ActionIntent } from '../sim/control.
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { emitAt } from '../sim/zone.ts';
+import { partyCommand } from '../world/party/parties.ts';
 
 export interface IntentContext {
   world: World;
@@ -47,6 +48,7 @@ const HANDLERS: Handlers = {
     broadcastChat(player.name, text);
     emitAt(zoneOf(world, player), { e: 'say', id: player.id, text }, player.move.x, player.move.z);
   },
+  party: ({ world, player }, msg) => partyCommand(world, player, msg.cmd),
   dev: ({ world, player, devCommands }, msg) => {
     if (devCommands) runDevCommand(world, player, msg.cmd);
     else player.outbox.push({ t: 'notice', text: 'Dev commands are disabled on this server.', kind: 'error' });

@@ -57,6 +57,7 @@ const LIMITS: Readonly<Record<ClientMsg['t'], readonly [number, number]>> = {
   useGood: [4, 8],
   respawn: [1, 3],
   chat: [1, 5],
+  party: [3, 10],
   ping: [5, 20],
   dev: [10, 40],
 };

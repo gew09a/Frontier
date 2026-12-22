@@ -10,7 +10,8 @@ import { UNAVAILABLE } from '../http/errors.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { describeFault, type Fault } from '../sim/faults.ts';
 import { abandonPlayer, hasUnfinished, reclaimPlayer } from '../sim/reclaim.ts';
-import { despawnPlayer, spawnCharacter, spawnPlayer, uniqueName, zoneOf, type World } from '../sim/world.ts';
+import { despawnPlayer, partWith, spawnCharacter, spawnPlayer, uniqueName, zoneOf, type World } from '../sim/world.ts';
+import { forgetParty } from '../world/party/parties.ts';
 import type { Zone } from '../sim/zone.ts';
 import { wholeWorld } from '../world/living.ts';
 import { siegesFor, wholeWar } from '../world/siegeWire.ts';
@@ -151,6 +152,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const zone = zoneOf(world, player);
     // Someone with damaged data may not even be storable. They leave all the same.
     try { persistence?.saver.detach(player); } catch (err) { opts.log(`the last state of ${player.name} could not be saved: ${err instanceof Error ? err.stack : String(err)}`); }
+    partWith(world, player);
     despawnPlayer(zone, player);
     zone.broken.delete(player.id);
     opts.log(`${player.name} left`);
@@ -180,6 +182,8 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     if (world.living) { send(s, wholeWorld(world.living)); send(s, wholeWar(world.living, player)); }
     forgetTold(player);
     forgetTales(player);
+    forgetParty(player);
+    zone.dungeon?.forget(player);
     send(s, {
       t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), tick: zone.tick,
       self: player.self, you: player.wire, inv: player.inv, dev: opts.devCommands, ephemeral: persistence === null,

@@ -9,6 +9,7 @@ import { runTelegraphs } from './combat/telegraphs.ts';
 import { refreshWire, type Entity } from './entities.ts';
 import { forEach, type Fault } from './faults.ts';
 import { closeBanks } from '../world/bank.ts';
+import { runDungeon } from '../world/instances/run.ts';
 import { runLivingWorld } from '../world/living.ts';
 import { tellQuests } from '../world/questLog.ts';
 import { runGuards } from '../world/townsfolk.ts';
@@ -34,7 +35,7 @@ const SYSTEMS: readonly System[] = [
   runSpawner, wakeNeighbourhoods, runEnemyAi, runEnemyMotion,
   runUpkeep, runCorpses,
   // Last: the map changes when everyone has acted, and before anyone is told where things are.
-  runLivingWorld, runVale, closeBanks, closeCounters, tellQuests, tellTales, runPace, publish,
+  runLivingWorld, runVale, runDungeon, closeBanks, closeCounters, tellQuests, tellTales, runPace, publish,
 ];
 
 /**

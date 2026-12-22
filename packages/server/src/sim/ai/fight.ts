@@ -60,7 +60,9 @@ function ringBearing(zone: Zone, e: EnemyEntity, foe: PlayerEntity, ring: number
 }
 
 function walkTo(zone: Zone, e: EnemyEntity, x: number, z: number, pace: number): void {
-  const { ai, move } = e;
+  const { ai, move } = e, way = zone.dungeon?.way(e, x, z);
+  // Indoors: round the corner first.
+  if (way) { x = way.x; z = way.z; }
   // The safe circle is not an obstacle here: they run up to its edge and stand there, glaring.
   const dir = steerToward(zone.collision, move.x, move.z, x, z, e.radius, ai.side);
   ai.side = dir.side;

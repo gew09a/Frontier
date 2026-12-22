@@ -16,8 +16,9 @@ export function rollDrops(zone: Zone, e: EnemyEntity, earners: readonly PlayerEn
   const bonus = spoilsBonus(zone, e);
   for (const p of earners) {
     const items = rollLoot(e.def.loot, e.level, p.classId, zone.rng, randomUUID, bonus);
-    const { coins, goods } = rollSpoils(e.def.spoils, e.level, zone.rng);
-    if (items.length > 0 || coins > 0 || Object.keys(goods).length > 0) (e.loot ??= new Map()).set(p.id, { items, coins, goods });
+    const { coins, goods } = rollSpoils(e.def.spoils, e.level, zone.rng), more = zone.dungeon?.spoils(e, p);
+    if (more) { items.push(...more.items); for (const g in more.goods) goods[g] = (goods[g] ?? 0) + more.goods[g]!; }
+    if (items.length > 0 || coins > 0 || more || Object.keys(goods).length > 0) (e.loot ??= new Map()).set(p.id, { items, coins: coins + (more?.coins ?? 0), goods });
   }
 }
 

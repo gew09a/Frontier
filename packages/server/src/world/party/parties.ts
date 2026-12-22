@@ -1,0 +1,210 @@
+import { CLASSES, INVITE_MS, PARTY_MAX, type ClassId, type PartyCommand, type ServerMsg, type WireVitals } from '@frontier/shared';
+import type { PlayerEntity } from '../../sim/entities.ts';
+import type { World } from '../../sim/world.ts';
+import { adoptCopies, resetCopies } from '../instances/copies.ts';
+
+/**
+ * Up to five people who play together. A party is a matter of characters, not of connections: whoever
+ * drops out stays in it for a while and finds their place when they come back. Kept in memory, because
+ * nobody's progress hangs on it; a restart ends all of them.
+ */
+export interface Member {
+  /** Character id, or `#entity` where nothing is saved. */
+  who: string;
+  name: string; classId: ClassId; level: number;
+  /** Null while they are not in the world. */
+  player: PlayerEntity | null;
+  goneAt: number;
+}
+/** Replaced as a list, never mutated in place while others look at it: `version` goes up with every change. */
+export interface Party { id: number; leader: string; members: Member[]; version: number }
+interface Invite { party: Party | null; from: string; fromName: string; until: number }
+export interface Parties {
+  of: Map<string, Party>;
+  /** By who was asked. One at a time. */
+  invites: Map<string, Invite>;
+  next: number;
+}
+
+/** Gone for this long, and the others go on without them. */
+const KEEP_PLACE_MS = 10 * 60_000;
+const TELL_EVERY_TICKS = 5;
+
+export const createParties = (): Parties => ({ of: new Map(), invites: new Map(), next: 1 });
+export const whoIs = (p: PlayerEntity): string => p.characterId ?? `#${p.id}`;
+
+const tell = (p: PlayerEntity | null | undefined, msg: ServerMsg): void => { p?.outbox.push(msg); };
+const note = (p: PlayerEntity | null | undefined, text: string, kind: 'info' | 'error' = 'info'): void => tell(p, { t: 'notice', text, kind });
+const memberOf = (p: PlayerEntity): Member => ({ who: whoIs(p), name: p.name, classId: p.classId, level: p.level, player: p, goneAt: 0 });
+const everyone = function* (w: World): Generator<PlayerEntity> { for (const z of w.zones.values()) yield* z.players.values(); };
+const changed = (party: Party): void => { party.version++; };
+const announce = (party: Party, text: string, but?: PlayerEntity): void => { for (const m of party.members) if (m.player && m.player !== but) tell(m.player, { t: 'chat', from: '', text, ch: 'party' }); };
+
+export function partyCommand(w: World, p: PlayerEntity, cmd: PartyCommand): void {
+  const me = whoIs(p), { party } = p, leads = !party || party.leader === me;
+  switch (cmd.k) {
+    case 'invite': return invite(w, p, cmd.name, cmd.id);
+    case 'accept': return accept(w, p);
+    case 'decline': {
+      const i = w.parties.invites.get(me);
+      if (!i) return;
+      w.parties.invites.delete(me);
+      tell(p, { t: 'partyInvite', from: null, until: 0 });
+      note(online(w, i.from), `${p.name} would rather not.`);
+      return;
+    }
+    case 'leave':
+      if (!party) return note(p, 'You are not in a party.', 'error');
+      return remove(w, party, me, `${p.name} has left the party.`);
+    case 'kick': {
+      if (!party || !leads) return note(p, 'Only the leader can do that.', 'error');
+      const m = party.members.find((x) => x.who === cmd.who);
+      if (m && m.who !== me) remove(w, party, m.who, `${m.name} has been removed from the party.`);
+      return;
+    }
+    case 'lead': {
+      if (!party || !leads) return note(p, 'Only the leader can do that.', 'error');
+      const m = party.members.find((x) => x.who === cmd.who);
+      if (!m || !m.player || m.who === me) return;
+      party.leader = m.who;
+      changed(party);
+      announce(party, `${m.name} leads the party now.`);
+      return;
+    }
+    case 'say': {
+      const text = cmd.text.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').trim();
+      if (!party) return note(p, 'You are not in a party.', 'error');
+      if (text) for (const m of party.members) tell(m.player, { t: 'chat', from: p.name, text, ch: 'party' });
+      return;
+    }
+    case 'reset': {
+      if (!leads) return note(p, 'Only the leader can do that.', 'error');
+      const r = resetCopies(w, p);
+      return note(p, r === 'inside' ? 'Somebody is still inside.' : r === 'none' ? 'There is nothing to reset.' : 'Done. It will be as if you had never been there.', r === 'done' ? 'info' : 'error');
+    }
+  }
+}
+
+const online = (w: World, who: string): PlayerEntity | null => { for (const p of everyone(w)) if (whoIs(p) === who) return p; return null; };
+
+function invite(w: World, p: PlayerEntity, name: string | undefined, id: number | undefined): void {
+  const { party } = p, me = whoIs(p);
+  if (party && party.leader !== me) return note(p, 'Only the leader can invite people.', 'error');
+  if (party && party.members.length >= PARTY_MAX) return note(p, 'Your party is full.', 'error');
+  const wanted = name?.normalize('NFKC').toLowerCase();
+  let other: PlayerEntity | null = null;
+  for (const o of everyone(w)) if (id !== undefined ? o.id === id : o.name.toLowerCase() === wanted) { other = o; break; }
+  if (!other) return note(p, name ? `Nobody called ${name} is here at the moment.` : 'There is nobody there.', 'error');
+  if (other === p) return note(p, 'You are in good company already.', 'error');
+  if (other.party) return note(p, other.party === party ? `${other.name} is with you already.` : `${other.name} is in a party.`, 'error');
+  const theirs = whoIs(other), open = w.parties.invites.get(theirs);
+  if (open && open.until > w.now) return note(p, `${other.name} has been asked by somebody else just now.`, 'error');
+  w.parties.invites.set(theirs, { party, from: me, fromName: p.name, until: w.now + INVITE_MS });
+  tell(other, { t: 'partyInvite', from: p.name, until: w.now + INVITE_MS });
+  note(p, `You have asked ${other.name} to join you.`);
+}
+
+function accept(w: World, p: PlayerEntity): void {
+  const me = whoIs(p), i = w.parties.invites.get(me);
+  w.parties.invites.delete(me);
+  tell(p, { t: 'partyInvite', from: null, until: 0 });
+  if (!i || i.until <= w.now) return note(p, 'That invitation is no longer open.', 'error');
+  if (p.party) return note(p, 'You are in a party already.', 'error');
+  const host = online(w, i.from);
+  // The one who asked may have joined somebody else, or left, in the meantime.
+  let party = w.parties.of.get(i.from) ?? null;
+  if (party ? party.leader !== i.from && party !== i.party : !host) return note(p, `${i.fromName} is gone.`, 'error');
+  if (party && party.members.length >= PARTY_MAX) return note(p, 'That party is full by now.', 'error');
+  if (!party) {
+    party = { id: w.parties.next++, leader: i.from, members: [memberOf(host!)], version: 0 };
+    host!.party = party;
+    w.parties.of.set(i.from, party);
+    adoptCopies(w, party, i.from);
+  }
+  party.members = [...party.members, memberOf(p)];
+  p.party = party;
+  w.parties.of.set(me, party);
+  changed(party);
+  announce(party, `${p.name} has joined the party.`);
+}
+
+function remove(w: World, party: Party, who: string, text: string): void {
+  const m = party.members.find((x) => x.who === who);
+  if (!m) return;
+  announce(party, text);
+  party.members = party.members.filter((x) => x !== m);
+  w.parties.of.delete(who);
+  if (m.player) { m.player.party = null; tell(m.player, { t: 'party', party: null }); }
+  if (party.leader === who) party.leader = (party.members.find((x) => x.player) ?? party.members[0])?.who ?? '';
+  changed(party);
+  // One alone is no party.
+  if (party.members.length === 1) {
+    const last = party.members[0]!;
+    announce(party, 'The party is over.');
+    party.members = [];
+    w.parties.of.delete(last.who);
+    if (last.player) { last.player.party = null; tell(last.player, { t: 'party', party: null }); }
+    party.leader = last.who;
+  }
+}
+
+/** Somebody enters the world, or comes back to it: they find their place. */
+export function rejoinParty(w: World, p: PlayerEntity): void {
+  const party = w.parties.of.get(whoIs(p)), m = party?.members.find((x) => x.who === whoIs(p));
+  if (!party || !m) return;
+  m.player = p;
+  m.goneAt = 0;
+  p.party = party;
+  changed(party);
+}
+
+/** Somebody has left the world for good, or for now. */
+export function leaveWorldParty(w: World, p: PlayerEntity): void {
+  const who = whoIs(p), { party } = p;
+  w.parties.invites.delete(who);
+  if (!party) return;
+  p.party = null;
+  // Without a character id nobody can come back.
+  if (p.characterId === null) { party.members.find((m) => m.who === who)!.player = null; return remove(w, party, who, `${p.name} is gone.`); }
+  const m = party.members.find((x) => x.who === who);
+  if (!m) return;
+  m.player = null;
+  m.goneAt = w.now;
+  changed(party);
+}
+
+/** What each client was last told. */
+const told = new WeakMap<PlayerEntity, { party: Party | null; version: number; zones: string }>();
+/** The client starts from nothing. */
+export const forgetParty = (p: PlayerEntity): void => { told.delete(p); };
+
+/** Between ticks: who is where and how they are doing. */
+export function tendParties(w: World): void {
+  for (const [who, i] of w.parties.invites) if (i.until <= w.now) { w.parties.invites.delete(who); tell(online(w, who), { t: 'partyInvite', from: null, until: 0 }); }
+  if (w.parties.of.size === 0) return;
+  const seen = new Set<Party>();
+  for (const party of w.parties.of.values()) {
+    if (seen.has(party)) continue;
+    seen.add(party);
+    for (const m of [...party.members]) {
+      if (m.player) { if (m.level !== m.player.level) { m.level = m.player.level; changed(party); } } else if (w.now - m.goneAt > KEEP_PLACE_MS) remove(w, party, m.who, `${m.name} has been away for too long.`);
+    }
+    const zones = party.members.map((m) => m.player?.zoneKey ?? '-').join(), vitals = w.tick % TELL_EVERY_TICKS === 0;
+    let v: WireVitals[] | null = null;
+    for (const m of party.members) {
+      const p = m.player;
+      if (!p) continue;
+      const last = told.get(p);
+      if (last?.party !== party || last.version !== party.version || last.zones !== zones) {
+        told.set(p, { party, version: party.version, zones });
+        tell(p, { t: 'party', party: { leader: party.leader, me: m.who, members: party.members.map((o) => ({ who: o.who, id: o.player?.id ?? null, name: o.name, classId: o.classId, level: o.level, zone: o.player?.zoneId ?? null, here: o.player?.zoneKey === p.zoneKey })) } });
+      }
+      if (vitals) tell(p, { t: 'partyVitals', v: v ??= party.members.flatMap((o) => (o.player ? [vitalsOf(o.player)] : [])) });
+    }
+  }
+}
+
+const round = (n: number): number => Math.round(n * 10) / 10;
+function vitalsOf(p: PlayerEntity): WireVitals {
+  return [p.id, p.state === 'dead' ? 0 : Math.max(1, Math.round(p.hp)), Math.round(p.stats.maxHp), Math.floor(p.self.res), p.self.mres || CLASSES[p.classId].resource.max, round(p.move.x), round(p.move.z), p.state === 'dead' ? 1 : 0];
+}

@@ -46,9 +46,10 @@ export interface LoadedCharacter {
 
 export function captureState(p: PlayerEntity): CharacterState {
   return {
-    level: p.level, xp: Math.round(p.self.xp), zone: p.zoneId,
-    at: { x: p.move.x, z: p.move.z, yaw: Math.atan2(Math.sin(p.move.yaw), Math.cos(p.move.yaw)) },
-    hp: p.state === 'dead' ? 0 : p.hp, resource: p.self.res, inv: p.inv, bank: p.bank, quests: p.quests, tales: p.tales, skills: p.skills, seen: p.seen, claimed: p.claimedRewards,
+    // A place inside a private copy means nothing once the copy is gone: stored is the doorstep.
+    level: p.level, xp: Math.round(p.self.xp), zone: p.outside?.zone ?? p.zoneId,
+    at: p.outside ? { x: p.outside.x, z: p.outside.z, yaw: p.outside.yaw } : { x: p.move.x, z: p.move.z, yaw: Math.atan2(Math.sin(p.move.yaw), Math.cos(p.move.yaw)) },
+    hp: p.state !== 'dead' ? p.hp : p.outside ? Math.ceil(p.stats.maxHp * 0.4) : 0, resource: p.self.res, inv: p.inv, bank: p.bank, quests: p.quests, tales: p.tales, skills: p.skills, seen: p.seen, claimed: p.claimedRewards,
   };
 }
 

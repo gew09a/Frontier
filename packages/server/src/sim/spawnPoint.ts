@@ -18,6 +18,7 @@ export function spawnPoint(zone: Zone, n: number): { x: number; z: number; yaw: 
 /** Where the dead come back: the nearest waystone that is neither in enemy hands nor in ruins. */
 export function respawnPoint(zone: Zone, x: number, z: number, n: number): { x: number; z: number; yaw: number } {
   const { living } = zone;
+  if (zone.dungeon) { const c = zone.dungeon.checkpoint; return fanOut(zone, c.x, c.z, c.yaw, n); }
   if (zone.vale) {
     const near = VALE_RESPAWNS.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
     return fanOut(zone, near.x, near.z, near.yaw, n);

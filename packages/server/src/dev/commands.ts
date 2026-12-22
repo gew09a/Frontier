@@ -14,6 +14,7 @@ import { emitAt, type Zone } from '../sim/zone.ts';
 import { changePurse } from '../world/purse.ts';
 import { setTale } from '../world/vale/tales.ts';
 import { learnAll } from '../world/vale/training.ts';
+import { devDungeon, devDungeonAt } from '../world/instances/dev.ts';
 import { enterScene, runWorldCommand } from './worldCommands.ts';
 
 const note = (p: PlayerEntity, text: string, kind: 'info' | 'error' = 'info'): void => { p.outbox.push({ t: 'notice', text, kind }); };
@@ -29,6 +30,8 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
     }
     case 'teleport':
       return teleportPlayer(zone, p, cmd.x, cmd.z);
+    case 'dungeon': return devDungeon(world, p, cmd.id);
+    case 'dungeonAt': return devDungeonAt(zone, p, cmd.room, cmd.clear === true);
     case 'heal':
       restore(zone, p);
       return note(p, 'Restored.');
