@@ -9,7 +9,7 @@ import type { PlaceRow, RegionContent } from './author.ts';
 import { bookOf } from './books.ts';
 import { piecesOf, roomOf } from './camps.ts';
 import type { At, CampLook, Want } from './draft.ts';
-import { dry, fits, landKey, seek, siteNamed, surveyOf, unevenness, wants, type Spot } from './ground.ts';
+import { dry, fits, landKey, seek, siteNamed, sitesOf, surveyOf, unevenness, wants, type Spot } from './ground.ts';
 import { layOutHub, sizeOf, type Door, type HubPlan } from './hubs.ts';
 import type { RealmId } from './ids.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
@@ -117,6 +117,9 @@ function settle(book: RegionContent): RegionPlan {
     for (const want of new Set(h.build)) { const [kind, n = '1'] = want.split('*'), have = plan.structures.filter((s) => s.kind === kind).length; if (have < Number(n)) complain(`hub "${name}": room for ${have} of ${n} ${kind}`); }
   }
   for (const [name, a] of Object.entries(draft.areas)) { const id: RealmId = `${region}:${name}`; places.set(id, { row: book.places[id]!, outline: outlineOf(id, find.find(a.at), a.r, a), hub: null }); }
+
+  // Ground that belongs to somebody else: where towns may be founded, waystones, bridges, doors of dungeons.
+  for (const o of sitesOf(region)) { const r = { founding: o.r + 6, waystone: 7, bridge: o.r + 4, dungeon: 14, gate: 12 }[o.kind as 'gate']; if (r && roomy(o.x, o.z, 0)) taken.push({ x: o.x, z: o.z, r }); }
 
   // ── Somewhere in an area ──
   const steady = (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) < 0.55;

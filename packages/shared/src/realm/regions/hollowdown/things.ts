@@ -2,11 +2,11 @@ import type { GoodDraft, SpoilsDraft, ThingDraft, VendorDraft } from '../../draf
 
 export const THINGS: Readonly<Record<string, ThingDraft>> = {
   tally_stick: { name: 'Tally Stick', verb: 'Read the tally', doing: 'Counting notches', look: 'tally_post', area: 'sheepwalks' },
-  toll_bar: { name: 'Toll Bar', verb: 'Pull down the bar', doing: 'Pulling it down', look: 'stolen_crate', area: 'long_hedges', ms: 2200 },
+  toll_bar: { name: 'Toll Bar', verb: 'Pull down the bar', doing: 'Pulling it down', look: 'stolen_crate', area: 'long_hedges', n: 2, want: 'road', ms: 2200 },
   toll_chest: { name: 'Toll Chest', verb: 'Take it back', doing: 'Breaking the lock', look: 'stolen_crate', area: 'long_hedges' },
   stray_ewe: { name: 'Stray Ewe', verb: 'Turn her home', doing: 'Talking her round', look: 'sheep', area: 'sheepwalks', n: 12, want: 'open', apart: 30 },
   mutton: { name: 'Flat Stone', verb: 'Lay out the mutton', doing: 'Laying bait', look: 'wolf_snare', area: 'sheepwalks', n: 5, apart: 60 },
-  harpy_nest: { name: 'Harpy Nest', verb: 'Empty the nest', doing: 'Reaching in', look: 'egg_sac', area: 'nine_aunts', ms: 2000 },
+  harpy_nest: { name: 'Harpy Nest', verb: 'Empty the nest', doing: 'Reaching in', look: 'egg_sac', area: 'nine_aunts', n: 3, want: 'high', ms: 2000 },
   aunt_stone: { name: 'One of the Aunts', verb: 'Take a rubbing', doing: 'Rubbing charcoal', look: 'restless_grave', area: 'nine_aunts', n: 9, apart: 24, ms: 2600 },
   sheep_bell: { name: 'Belled Wether', verb: 'Unbuckle the bell', doing: 'Holding him still', look: 'sheep', area: 'wether_tor' },
   mill_grate: { name: 'Choked Grate', verb: 'Clear the grate', doing: 'Pulling it free', look: 'fishing_net', area: 'millrace', n: 3, want: 'shore', ms: 2400 },
@@ -16,6 +16,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   false_lamp: { name: 'Lamp on a Pole', verb: 'Put it out', doing: 'Putting it out', look: 'powder_keg', area: 'barge_graves', n: 3, want: 'shore' },
   pauper_grave: { name: 'Pauper\'s Grave', verb: 'Open it', doing: 'Digging', look: 'restless_grave', area: 'pennyfield', ms: 3000 },
   mooring_stake: { name: 'Mooring Stake', verb: 'Read the high mark', doing: 'Scraping off mud', look: 'tally_post', area: 'old_bed', n: 9, want: 'low', apart: 26 },
+  shut_door: { name: 'Doorstep', verb: 'Put down the bread', doing: 'Setting it down', look: 'seed_sack', area: 'home_farms' },
   chapel_candle: { name: 'Wayside Candle', verb: 'Light it', doing: 'Shielding the flame', look: 'moonpetal', area: 'abbey_water', n: 5, apart: 40 },
 };
 
@@ -45,6 +46,7 @@ export const VENDORS: Readonly<Record<string, VendorDraft>> = {
   armour: { title: 'Fitch, Leather and Mail', goods: [], racks: [{ slots: BODY, ilvl: 8, rarity: 'common' }, { slots: ['chest', 'legs', 'head'], ilvl: 10, rarity: 'uncommon' }, { slots: ['hands', 'feet', 'waist'], ilvl: 12, rarity: 'uncommon' }] },
   sundries: { title: 'Gaunt\'s Necessities', goods: ['bread', 'potion', 'swift', 'bark', 'might'], racks: [{ slots: ['back', 'neck'], ilvl: 9, rarity: 'common' }] },
   bellwethers: { title: 'The Three Bellwethers', goods: ['bread', 'stew', 'pasty'] },
+  ox_smithy: { title: 'Beckett\'s Forge', goods: ['potion', 'bark', 'might'], racks: [{ slots: ['weapon', 'offhand'], ilvl: 13, rarity: 'common' }, { slots: ['chest', 'legs', 'shoulders'], ilvl: 13, rarity: 'uncommon' }, { slots: ['weapon'], ilvl: 14, rarity: 'uncommon' }] },
   net_loft: { title: 'The Net Loft', goods: ['smoked_eel', 'trout', 'potion', 'swift'], racks: [{ slots: ['hands', 'feet'], ilvl: 11, rarity: 'uncommon' }] },
   reddle: { title: 'Out of the Red Cart', goods: ['potion', 'bark', 'might'], racks: [{ slots: ['ring', 'trinket', 'neck'], ilvl: 10, rarity: 'uncommon' }, { slots: ['ring'], ilvl: 13, rarity: 'rare' }] },
 };

@@ -1,4 +1,4 @@
-import { ask, collect, escort, explore, kill, use, useOn } from '../../../author.ts';
+import { ask, collect, escort, explore, kill, see, use, useOn } from '../../../author.ts';
 import type { TaleDraft } from '../../../draft.ts';
 
 /** Who was buried and who was not, and the way down to the abbey. Levels 10 to 14. */
@@ -20,7 +20,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
   pennyfield: {
     level: 11, name: 'Very Full, and Very Light', giver: 'crouch', ender: 'philippa', after: ['wrong_way', 'pennies'],
     text: 'I bury who can pay. For who can\'t, the parish gave the abbey a field, and the abbey did it for nothing. Three hundred in Pennyfield since I\'ve been sexton. I\'ve lowered some of them myself, for company.\n\nThey were heavy. I remember that. Poor people, half starved, and it took four of us. I\'ve been thinking about that at night. Take a spade and open six. If I\'m wrong, I\'ll ask their pardon by name.',
-    wait: 'South, on the way to the abbey. It\'s the field with too many crosses for its size.',
+    wait: 'South, down the fen road. It\'s the field with too many crosses for its size.',
     done: 'Stones. All of them?\n\nHe sold them the prayer, and he sold them the plot. And then he had the pennies, and he didn\'t even want the trouble of the digging. We sang over those. I led the singing.\n\nThank you. I should like to be by myself, please, and then I should like to go on.',
     goals: [use('pauper_grave', 6, 'Graves opened', 'pennyfield')], pay: { gear: ['shoulders', 'hands'] },
   },
@@ -40,7 +40,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
   },
   high_mark: {
     level: 12, name: 'Where the River Was', giver: 'philippa', ender: 'withy', after: ['forty_hundredweight'],
-    text: 'The Wend didn\'t flood us. People say flood, but a flood goes down again. It moved. It got up out of a bed it had lain in for longer than there\'s been a county, and it came over the fields, a mile, in one night, and went in at our door.\n\nWalk down the old bed for me. There are mooring stakes with the high water cut in them, year by year. Read me six. Then find Nan Withy, she traps eels there. She heard it go.',
+    text: 'The Wend didn\'t flood us. People say flood, but a flood goes down again. It moved. It got up out of a bed it had lain in for longer than there\'s been a county, and lay down further west. But it left an arm behind, over the fields, uphill, and in at our door.\n\nGo over the river and walk down the old bed for me. There are mooring stakes with the high water cut in them, year by year. Read me six. Then find Nan Withy, she traps eels there. She heard it go.',
     wait: 'It\'s dry. You\'ll keep expecting it not to be.',
     done: 'You\'ve been reading the stakes. I could have told you. It goes up a finger, a finger, a finger, every year they were putting people in with lead on. It wasn\'t rain. It was filling up.\n\nAnd then there\'s a year with no mark, and that\'s the year it went to give them back.',
     goals: [use('mooring_stake', 6, 'High marks read', 'old_bed'), { t: 'talk', label: 'Find Nan Withy' }], pay: { gear: ['feet', 'legs'] },
@@ -87,6 +87,27 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     done: 'Forty-one, and one more. Give me the names slowly.\n\nI\'ve a page here that\'s headed Sheep. I\'ll turn it over. There. Philippa will want to check it. She\'ll check it twice, and she\'ll say it\'s one short, and I\'ll tell her: no, love. We\'ve stopped there.',
     // The door of the dungeon for now. With the abbey merged: kill('abbot', 1, 'Abbot Corvane laid to rest', 'abbey_water', { inside: 'drowned_abbey' }).
     goals: [explore('abbey_water', 'The porter\'s lodge', { r: 26 })], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'epic', ilvl: 15 },
+  },
+  at_the_door: {
+    level: 13, name: 'Somebody at the Door', giver: 'beckett', after: ['walking_home'], weight: 1.3,
+    text: 'I sell bolts. Everybody in Oxcombe has one of my bolts, and I\'ve got the best one, and every night about ten somebody knocks. Two, and then one. That\'s how she knocked when she had her hands full.\n\nShe went over with the ferry, two winters back. I\'ve not opened. I sit with my back against it and she stands there till it gets light.\n\nShe can\'t stay here. You\'d know the way back down. Would you walk with her? She doesn\'t like the dark. She\'d never say so. I\'ll open the door. I\'ll do that part.',
+    wait: 'Go slow. She had a bad hip.',
+    done: 'I heard the two of you go down the lane. I heard her stop at the gate, and shut it after her. It never shuts, that gate, you have to lift it.\n\nShe lifted it.',
+    goals: [escort('edie', 'old_bed', [['ghoul', 'ghoul'], ['ghoul', 'gorged_ghoul'], ['ghoul', 'ghoul', 'ghoul']], 13, 'Edie Beckett seen home', 'She has stopped. She is looking at the boats, all of them moored, as if somebody had tidied. She pats your sleeve, twice, and then once.')], pay: { gear: ['ring', 'chest', 'waist'] },
+  },
+  bread: {
+    level: 13, name: 'Bread on the Step', giver: 'coram', after: ['high_mark'],
+    text: 'There\'s six farms out there and nobody in them. They didn\'t leave because of the dead ones. They left because the dead ones were so tired. They\'d come in from the field, sit down at the table, and look at the place where the plate goes.\n\nI can\'t have people back in there yet. But my wife\'s baked. Put a loaf on the step of each. If they\'ve something on the step, they mightn\'t want to come in.',
+    wait: 'On the step, and don\'t knock. We\'ve all rather gone off knocking.',
+    done: 'All six. She\'ll be pleased. She\'ll say what a waste of flour, and she\'ll do it again tomorrow.\n\nMy brother\'s is the one with the blue door. Did you see anybody? No. Well. He always did like the crust.',
+    goals: [use('shut_door', 6, 'Loaves put out', 'home_farms'), kill(['ghoul', 'gorged_ghoul'], 6, 'Ghouls driven off', 'home_farms')], pay: { gear: ['legs', 'feet'] },
+  },
+  who_sent_you: {
+    level: 12, name: 'Further Than the Ferry', giver: 'joan', ender: 'coram', after: ['high_mark'], weight: 0.5,
+    text: 'There\'s a village on the far bank. Oxcombe. I used to take the smith\'s wife over on market days, and she\'d bring me back a bun.\n\nNobody\'s rung for the ferry from that side in a month. They\'ve gone quiet, and I know what kind of quiet it is, because we\'ve got the same one. Would you go and see? There\'s bridges, up north, if you\'d sooner stay dry.',
+    wait: 'East, past the abbey stream, till you see the smith\'s smoke. If there\'s no smoke, knock loudly.',
+    done: 'You didn\'t knock! Sorry. Sorry, that isn\'t how one says good evening. It\'s only that you\'re the first in weeks who didn\'t knock.\n\nFrom Joan. Is she still charging a penny? God, I\'d pay two.',
+    goals: [see('Find the reeve of Oxcombe')],
   },
   names_for_maud: {
     level: 12, name: 'She Counts People Now', giver: 'maud', after: ['forty_hundredweight'],

@@ -1,15 +1,17 @@
 import { CONTINENT_CLIMB, type RegionId } from '../continent/api.ts';
-import { contHeight, contRoadDistance } from '../continent/index.ts';
-import { WADE, depthAt, surveyOf, type Spot } from './ground.ts';
+import { contHeight, contRoadDistance, waterAt } from '../continent/index.ts';
+import { surveyOf, type Spot } from './ground.ts';
 
-/** Where one can walk to from a point, on a grid over a whole region. For the validator: it takes a second or two. */
+/** Where one can get to on one's own feet from a point, and by swimming a river, on a grid over a whole region. For the validator: it takes a second or two. */
+/** Deeper than this one swims, on the surface. */
+const SWIM = 1.3;
 export const REACH_CELL = 4;
 export function walkFrom(region: RegionId, from: Spot): (x: number, z: number, within: number) => boolean {
   const s = surveyOf(region)!, m = 160, x0 = s.minX - m, z0 = s.minZ - m, w = Math.ceil((s.maxX - s.minX + 2 * m) / REACH_CELL), h = Math.ceil((s.maxZ - s.minZ + 2 * m) / REACH_CELL);
   // Asked for as the walk gets there: half of the square is some other country, or the sea. NaN: not asked yet.
   const high = new Float32Array(w * h).fill(NaN), seen = new Uint8Array(w * h), at = (x: number, z: number): number => Math.floor((z - z0) / REACH_CELL) * w + Math.floor((x - x0) / REACH_CELL);
   const ground = (i: number): number => {
-    if (Number.isNaN(high[i]!)) { const x = x0 + ((i % w) + 0.5) * REACH_CELL, z = z0 + (Math.floor(i / w) + 0.5) * REACH_CELL; high[i] = depthAt(x, z) > WADE && contRoadDistance(x, z) > 0 ? Infinity : contHeight(x, z); }
+    if (Number.isNaN(high[i]!)) { const x = x0 + ((i % w) + 0.5) * REACH_CELL, z = z0 + (Math.floor(i / w) + 0.5) * REACH_CELL; const w = waterAt(x, z); high[i] = !w || w.depth <= SWIM || contRoadDistance(x, z) <= 0 ? contHeight(x, z) : w.kind === 'lava' || w.kind === 'sea' ? Infinity : w.level - SWIM; }
     return high[i]!;
   };
   const up = CONTINENT_CLIMB * 0.95 * REACH_CELL, queue = [at(from.x, from.z)];

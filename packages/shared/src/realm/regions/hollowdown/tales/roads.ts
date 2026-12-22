@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const ROADS: Readonly<Record<string, TaleDraft>> = {
   arrivals: {
     level: 8, name: 'The Fourth One Was Stolen', giver: 'garrod', ender: 'maud', weight: 0.4,
-    text: 'That\'s as far as the coach goes. There used to be a fourth milestone, but somebody stole it, which tells you what kind of a country this is.\n\nWethercross is down the road. Ask for Maud Tansley, she\'s the bailiff. She\'ll want to know how many sheep you saw on the way. Don\'t round it up to be kind. She\'ll know.',
+    text: 'That\'s as far as the coach goes. There used to be a fourth milestone, but somebody stole it, which tells you what kind of a country this is.\n\nWethercross is down the road, past High Fold and through the hedges. Ask for Maud Tansley, she\'s the bailiff. She\'ll want to know how many sheep you saw on the way. Don\'t round it up to be kind. She\'ll know.',
     wait: 'Down the road until you see a stone sheep. If somebody asks you for a penny on the way, you\'ve met the other thing I meant to tell you about.',
     done: 'None. No, that\'s all right. The last three said "a few", and I could see them looking at the floor.\n\nYou came past the hedges on your own feet and with your purse still on. I can use somebody like that.',
     goals: [see('Speak with Maud Tansley')],
@@ -13,7 +13,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
   headcount: {
     level: 8, name: 'Nine Hundred Short', giver: 'maud', after: ['arrivals'],
     text: 'Every fold on the Sheepwalks has a post by the gate. One notch in, one notch out, and the two sides should come to the same.\n\nMine don\'t. I\'m nine hundred short on paper, and paper\'s the kindest way of looking at it. Go round and read me six of the posts. I\'d send my clerk, but I did send my clerk.',
-    wait: 'North, between here and High Fold. Look for hurdles and no sheep.',
+    wait: 'Back up to High Fold, and south of it on the grass. Look for hurdles and no sheep.',
     done: 'Forty in, eleven out. Sixty in, none. And here somebody\'s started a notch and stopped halfway through it.\n\nThat was his knife. I gave him that knife. Take something from the chest, I bought it for him to grow into.',
     goals: [use('tally_stick', 6, 'Tally posts read', 'sheepwalks')], pay: { gear: ['chest', 'legs'] },
   },
@@ -89,9 +89,9 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
   },
   wind_lesson: {
     level: 10, name: 'An Hour Before You Meet It', giver: 'tam', classId: 'ranger', after: ['arrivals'],
-    text: 'Anybody can hit what they\'re looking at. I want you to go and be looked at.\n\nThree places. The heel of the White Ewe, the old hurdle in the middle of the Sheepwalks, and the bank above the Millrace. Stand there until you know what\'s watching you and from where. Don\'t shoot it. Then come and tell me which way the wind was.',
+    text: 'Anybody can hit what they\'re looking at. I want you to go and be looked at.\n\nThree places. The bank above the Millrace, the old hurdle in the middle of the Sheepwalks, and the heel of the White Ewe. Stand there until you know what\'s watching you and from where. Don\'t shoot it. Then come and tell me which way the wind was.',
     wait: 'If you didn\'t see anything, go back. There was something.',
-    done: 'West, west, and at the mill none at all. Yes. Nothing stirs at the mill, not the wheels and not the willows, and that\'s why you\'ve still got your hand on your knife.\n\nThat\'s the lesson. The bow\'s only for afterwards. Take a better one.',
-    goals: [{ t: 'explore', area: 'white_ewe', at: by('white_ewe', 's', 70), r: 22, label: 'The heel of the White Ewe' }, { t: 'explore', area: 'sheepwalks', r: 26, label: 'The old hurdle' }, { t: 'explore', area: 'millrace', at: by('millrace', { want: 'high' }), r: 24, label: 'The bank above the mill' }], pay: { gear: ['weapon', 'offhand'], ilvl: 12 }, weight: 1.2,
+    done: 'At the mill none at all, and then west, and west. Yes. Nothing stirs at the mill, not the wheels and not the willows, and that\'s why you\'ve still got your hand on your knife.\n\nThat\'s the lesson. The bow\'s only for afterwards. Take a better one.',
+    goals: [{ t: 'explore', area: 'millrace', at: by('millrace', { want: 'high' }), r: 24, label: 'The bank above the mill' }, { t: 'explore', area: 'sheepwalks', r: 26, label: 'The old hurdle' }, { t: 'explore', area: 'white_ewe', at: by('white_ewe', 's', 70), r: 22, label: 'The heel of the White Ewe' }], pay: { gear: ['weapon', 'offhand'], ilvl: 12 }, weight: 1.2,
   },
 };

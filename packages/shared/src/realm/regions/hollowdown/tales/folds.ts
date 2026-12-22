@@ -6,7 +6,7 @@ export const FOLDS: Readonly<Record<string, TaleDraft>> = {
   to_the_fold: {
     level: 8, name: 'Up to High Fold', giver: 'maud', ender: 'noakes', after: ['headcount'], weight: 0.4,
     text: 'Gaffer Noakes has kept the High Fold for fifty years. He counts in the old way, yan, tan, tethera, and he\'s never been one out. At midsummer he sent me his number, and it was a word I had to look up.\n\nIt means "some".\n\nGo up and see him. Take him this tobacco. If he\'s started talking to the fence, sit with him a bit.',
-    wait: 'North over the Sheepwalks. Keep to the road, the grass has teeth in it.',
+    wait: 'West along the road until it runs out of hedge. Keep to the road, the grass has teeth in it.',
     done: 'From Maud? She\'ll be wanting a number. I\'ll give her one when there\'s one to give.\n\nSit. That\'s Rosamund\'s chair, but she\'s out whistling. She does it every evening. There\'s nothing left to come, but she does it.',
     goals: [see('Speak with Gaffer Noakes')],
   },
@@ -31,8 +31,15 @@ export const FOLDS: Readonly<Record<string, TaleDraft>> = {
     done: 'She\'s smaller than I thought. They always are, when they\'ve stopped.\n\nI was going to nail her to the barn. I think I\'ll put her up by Captain instead. She earned a hill. Don\'t tell my father, he\'ll say I\'ve gone soft, and then he\'ll come and help me dig.',
     goals: [[use('mutton', 3, 'Mutton laid out', 'sheepwalks')], [kill('grey_nan', 1, 'Grey Nan slain', 'sheepwalks')]], pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
   },
+  man_with_tape: {
+    level: 8, name: 'The Man With the Tape', giver: 'rosamund', ender: 'frye', after: ['to_the_fold'], weight: 0.4,
+    text: 'There\'s a scholar camped out by the White Ewe. He came up here in good shoes and asked my father who cut her, and my father told him the weather, and he wrote it down.\n\nNobody\'s seen him since Sunday. He pays for his milk, so I\'d like to know he\'s not dead. West, till you smell the sea. If he\'s talking to himself that\'s nothing, he does that.',
+    wait: 'If he offers you a biscuit, it\'s from Dawnhold, and it\'s from last year.',
+    done: 'Sunday? I have been here since Sunday? How very good of her. Is she the one with the whistle?\n\nI am quite well. I\'ve been measuring. Do sit down, only not there, that is where the hill was yesterday.',
+    goals: [see('Look in on Lucian Frye')],
+  },
   chalk_ewe: {
-    level: 9, name: 'The Ewe on the Hill', giver: 'frye', after: ['to_the_fold'],
+    level: 9, name: 'The Ewe on the Hill', giver: 'frye', after: ['man_with_tape'],
     text: 'You have seen her from the road, I suppose. A ewe, ninety paces from nose to tail, cut in the turf before anybody here could write. The village scours her every seven years. I asked who began it, and they changed the subject to weather.\n\nMy predecessor measured her in the year of the comet. I should like the same three points again. Stand on the nose, the heart and the tail, look down at the river from each, and tell me what you can see.',
     wait: 'Nose, heart, tail. Do not walk across the eye. I can\'t defend that scientifically.',
     done: 'From the nose you cannot see the river? He could. He is quite clear. "The Wend very fine from the nose."\n\nThen either the hill has grown, or she has turned her head. I shall write that the hill has grown.',
@@ -42,14 +49,14 @@ export const FOLDS: Readonly<Record<string, TaleDraft>> = {
   },
   nine_aunts: {
     level: 10, name: 'The Nine Aunts', giver: 'frye', after: ['chalk_ewe'],
-    text: 'North of here are nine stones. Aunt Bet, Aunt Sorrow, Aunt Nine-Times, and so on. They are said to be sisters who stood too long gossiping. It\'s always gossiping, have you noticed? Never a stone for a man who wouldn\'t stop explaining.\n\nThere are marks cut in them. Bring me rubbings from six. Harpies have moved in, which is not in my notes, because the notes stop the day he went up there.',
+    text: 'South of here, toward the cliffs, are nine stones. Aunt Bet, Aunt Sorrow, Aunt Nine-Times, and so on. They are said to be sisters who stood too long gossiping. It\'s always gossiping, have you noticed? Never a stone for a man who wouldn\'t stop explaining.\n\nThere are marks cut in them. Bring me rubbings from six. Harpies have moved in, which is not in my notes, because the notes stop the day he went up there.',
     wait: 'Lay the paper flat and rub sideways. Look up now and then.',
-    done: 'Good clean work, thank you. Bet, Sorrow, Long Meg, this is the one they call Quiet, and here... that\'s odd.\n\nThis stone has no marks at all. It\'s warm on the paper. How many did you say were standing there? No. No, count them for me again.',
+    done: 'Good clean work, thank you. Bet, Sorrow, Long Meg, this is the one they call Quiet, and here. Well, that\'s odd.\n\nThis stone has no marks at all. It\'s warm on the paper. How many did you say were standing there? No. No, count them for me again.',
     goals: [use('aunt_stone', 6, 'Rubbings taken', 'nine_aunts')], pay: { gear: ['shoulders', 'ring'] },
   },
   lambs: {
     level: 10, name: 'Taken Up', giver: 'noakes', after: ['yan_tan'],
-    text: 'A wolf takes from the edge. A thief takes at night. What does a man do about something that takes from the top?\n\nThey\'ve nests up by the Aunts. My lambs are in them, and they\'re not all eaten. They like them to keep. I can hear them from the yard when the wind\'s north, and I\'ve taken to sleeping in the longhouse, on the south side. Empty five of those nests for me.',
+    text: 'A wolf takes from the edge. A thief takes at night. What does a man do about something that takes from the top?\n\nThey\'ve nests up by the Aunts. My lambs are in them, and they\'re not all eaten. They like them to keep. I can hear them from the yard when the wind\'s off the sea, and I\'ve taken to sleeping on the other side of the longhouse. Empty five of those nests for me.',
     wait: 'Put your hand in slowly. If it\'s wool, pull. If it isn\'t, don\'t.',
     done: 'Three walking, and one I\'ll have to carry about in my coat till spring. That\'s all right. I\'ve got a big coat.\n\nHere. We had this on the wall for if things got bad. I don\'t know what we thought that would look like.',
     goals: [use('harpy_nest', 5, 'Nests emptied', 'nine_aunts'), kill(['harpy', 'harpy_scold'], 6, 'Harpies slain', 'nine_aunts')], pay: { gear: ['chest', 'feet'] },
@@ -84,9 +91,9 @@ export const FOLDS: Readonly<Record<string, TaleDraft>> = {
   },
   look_from_tor: {
     level: 11, name: 'All of It at Once', giver: 'frye', after: ['chalk_ewe'],
-    text: 'I need a map, and I have a bad stomach for heights. From the top of Wether Tor one is supposed to see the whole of the Wend, from the mills down to the sea. Would you go up and draw it? A line will do. I can put in the trees.\n\nOnly be exact about the river. I have four maps here from four different centuries, and it is in a different place on each of them, and always a little nearer the abbey.',
+    text: 'I need a map, and I have a bad stomach for heights. From the top of Wether Tor one is supposed to see the whole of the Wend, from the mills down to the fen. Would you go up and draw it? A line will do. I can put in the trees.\n\nOnly be exact about the river. I have four maps here from four different centuries, and it is in a different place on each of them, and always a little nearer the abbey.',
     wait: 'To the very top, please. My predecessor drew it from halfway up and put in a lake that was a cloud.',
-    done: 'You\'ve drawn it going round the abbey. Through the abbey. Well, one does make a slip at that height, one\'s hand...\n\nIt isn\'t a slip. Four hundred years it\'s been coming, a yard at a time, and two winters ago it ran the last mile in one night. What on earth did they have in there that it wanted back?',
+    done: 'You\'ve drawn it with an arm. Out to the side, over the fields and in at the abbey door. Well, one\'s hand does slip at that height.\n\nIt isn\'t a slip. Four hundred years it\'s been leaning that way, a yard at a time, and two winters ago it reached. What on earth did they have in there that it wanted back?',
     goals: [explore('wether_tor', 'The top of Wether Tor', { at: by('wether_tor', { want: 'high' }), r: 26 })], pay: { gear: 'trinket' }, weight: 0.8, minLevel: 10,
   },
 };
