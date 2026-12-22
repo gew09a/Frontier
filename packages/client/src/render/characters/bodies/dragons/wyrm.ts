@@ -63,7 +63,7 @@ function wyrmBody(b: Body, k: WyrmLook): void {
     b.part('root', b.mir(d, join(...[0, 1, 2].map((i) => tube([[0.47, 1.98 - i * 0.02, 0.2 - i * 0.2], [0.5 + i * 0.01, 1.72, 0.02 - i * 0.2], [0.47, 1.46, -0.06 - i * 0.2]].map((p) => p as unknown as V3), [0.012, 0.03, 0.01], 5)))), { c: c.flank, v: 0.05, top: 0.3, line: 0.4 }, t.w);
   });
 }
-export const wyrmAnim = dragonAnims({ k: 1.02, crouch: 0.2, thick: 0.5, tall: 1.6, slow: 1.35, neck: { s: 0.4, lift: 0.08 }, paws: true }, FLIGHT, { gait: { stride: 0.92, lift: 0.8, bob: 0.045 }, beast: { trot: 1.0, gallop: 2.0, flex: 0.5, roll: 1.5 }, flinch: 0.22 });
+export const wyrmAnim = dragonAnims({ k: 1.02, crouch: 0.2, thick: 0.5, tall: 1.6, slow: 1.35, neck: { s: 0.55, lift: 0.3 }, paws: true }, FLIGHT, { gait: { stride: 0.92, lift: 0.8, bob: 0.045 }, beast: { trot: 1.0, gallop: 2.0, flex: 0.5, roll: 1.5 }, flinch: 0.22 });
 export const makeWyrm = (k: WyrmLook, rim: string): CharacterDefinition => ({
   rig: RIG, anim: wyrmAnim, size: 1.9, height: 3.5, radius: 1.35, reach: 4.2, rim, rimStrength: 0.85, glows: ['glowM'], muzzle: { bone: 'head', at: [0, -0.05, 0.95] }, build: (b) => wyrmBody(b, k),
 });

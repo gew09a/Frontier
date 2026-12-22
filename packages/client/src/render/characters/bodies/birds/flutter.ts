@@ -1,6 +1,7 @@
 import { mulberry32 } from '@frontier/shared';
 import { block, fin, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import type { CharacterDefinition } from '../../body.ts';
+import { withPosture } from '../../clips/folk.ts';
 import { phantomAnims } from '../../clips/phantom.ts';
 import { castGlow, horn, limb } from '../../parts.ts';
 import type { ExtraBone, RigSpec } from '../../rig.ts';
@@ -26,9 +27,10 @@ const GULL: RigSpec = {
     { name: 'glowC', parent: 'chest', pos: [0, 2.2, 0.3], drive: { k: 'glow' } },
   ],
 };
-const gull = phantomAnims(GULL, { lunge: 0.42, slow: 0.86 });
+// Leaning into the wind with her claws out; the legs trail like a gull's.
+const gull = withPosture(GULL, phantomAnims(GULL, { lunge: 0.42, slow: 0.86 }), { hipRx: 0.22, spRx: 0.08, chRx: 0.02, hdRx: -0.26, rx: -0.5, ry: -0.02, rz: 0.3, rp: -0.3, re: 0.7, lx: 0.52, ly: 0.04, lz: 0.28, lp: -0.4, le: 0.7, fRy: 0.2, fRz: -0.16, fRp: 0.5, fLy: 0.3, fLz: -0.05, fLp: 0.35 }, { ry: 0.14, ly: 0.2, rz: 0.36, lz: 0.34, jaw: 0.2 });
 export const harpy: CharacterDefinition = {
-  rig: GULL, height: 2.12, radius: 0.6, reach: 1.9, headScale: 1.08, rim: '#eaf6ff', rimStrength: 0.9, muzzle: { bone: 'head', at: [0, 0, 0.2] }, castMuzzle: { bone: 'glowC', at: [0, 0, 0] }, glows: ['glowC'], castTint: '#a8e0ff',
+  rig: GULL, height: 2.12, radius: 0.6, reach: 1.9, headScale: 1.3, rim: '#eaf6ff', rimStrength: 0.9, muzzle: { bone: 'head', at: [0, 0, 0.2] }, castMuzzle: { bone: 'glowC', at: [0, 0, 0] }, glows: ['glowC'], castTint: '#a8e0ff',
   anim: { ...gull, idle: { breath: 1.5, rate: 1.9, sway: 1.6 }, flinch: 1.3 },
   build(b) {
     // A gull's colours on a woman nobody would invite in: white below, slate above, black at the tips.
@@ -44,9 +46,9 @@ export const harpy: CharacterDefinition = {
     // Face: hungry, sharp, more nose than is comfortable.
     b.part('head', loft([{ y: -0.02, rx: 0.045, rz: 0.055, z: 0.06 }, { y: 0.06, rx: 0.085, rz: 0.1, z: 0.035 }, { y: 0.16, rx: 0.112, rz: 0.13, z: 0.01 }, { y: 0.25, rx: 0.1, rz: 0.12, z: -0.01 }, { y: 0.31, rx: 0.04, rz: 0.05, z: -0.02 }], { n: 9 }), { v: 0.07, top: 0.12, c: (f) => (f.g % 9 === 2 ? '#b8907c' : '#d6bda4') });
     b.part('head', horn([[0, 0.175, 0.125], [0, 0.13, 0.205], [0, 0.08, 0.19], [0, 0.055, 0.17]], 0.036, 5), { c: '#c9a07c', v: 0.05 });
-    b.part('head', join(...[-1, 1].map((s) => xf(block(0.055, 0.022, 0.02, { bev: 0.006, tx: 0.6 }), { p: [s * 0.052, 0.158, 0.128], r: [0, s * 0.35, s * 0.4] }))), { c: '#ffe14a', glow: 0.95, v: 0, top: 0, line: 0 }); b.part('head', join(...[-1, 1].map((s) => horn([[s * 0.02, 0.17, 0.14], [s * 0.065, 0.195, 0.128], [s * 0.125, 0.235, 0.06]], 0.018, 4))), slate);
+    b.part('head', join(...[-1, 1].map((s) => xf(block(0.066, 0.034, 0.024, { bev: 0.008, tx: 0.6 }), { p: [s * 0.054, 0.156, 0.13], r: [0, s * 0.35, s * 0.4] }))), { c: '#ffe14a', glow: 0.95, v: 0, top: 0, line: 0 }); b.part('head', join(...[-1, 1].map((s) => horn([[s * 0.015, 0.172, 0.145], [s * 0.065, 0.205, 0.138], [s * 0.15, 0.27, 0.05]], 0.028, 4))), slate);
     b.part('jaw', loft([{ y: -0.055, rx: 0.025, rz: 0.025, z: 0.045 }, { y: -0.01, rx: 0.052, rz: 0.045, z: 0.03 }], { n: 7 }), skin); b.part('jaw', join(...[-0.03, -0.01, 0.012, 0.03].map((x) => horn([[x, -0.004, 0.068], [x, 0.012, 0.072], [x, 0.026, 0.07]], 0.007, 4))), { c: '#e6dcc0', v: 0.05, line: 0.4 });
-    b.part('hair0', join(...[-0.11, -0.07, -0.03, 0.01, 0.05, 0.09, 0.12].map((x, i) => tube([[x, 0.0, 0.1 - Math.abs(x) * 0.5], [x * 1.5, 0.05 - Math.abs(x) * 0.3, -0.05], [x * 2.0, -0.14 - (i % 3) * 0.06, -0.12], [x * 2.3, -0.38 - (i % 2) * 0.12, -0.09]], [0.03, 0.04, 0.03, 0.002], 4, 0.6))), { v: 0.12, top: 0.2, c: (f) => (f.y < -0.25 ? '#26242c' : f.g % 3 ? '#66727f' : '#4d5864') });
+    b.part('hair0', join(...[-0.11, -0.07, -0.03, 0.01, 0.05, 0.09, 0.12].map((x, i) => tube([[x * 0.8, 0.02, 0.06 - Math.abs(x) * 0.6], [x * 1.4, 0.06 - Math.abs(x) * 0.3, -0.06], [x * 2.0, -0.14 - (i % 3) * 0.06, -0.12], [x * 2.3, -0.38 - (i % 2) * 0.12, -0.09]], [0.03, 0.04, 0.03, 0.002], 4, 0.6))), { v: 0.12, top: 0.2, c: (f) => (f.y < -0.25 ? '#26242c' : f.g % 3 ? '#66727f' : '#4d5864') });
     b.sides((s, n) => {
       b.part(`arm${n}`, limb(0.3, 0.055, 0.042, { bulge: 0.12 }), skin); b.part(`fore${n}`, limb(0.31, 0.045, 0.032, { bulge: 0.16 }), skin); b.part(`fore${n}`, ruff(6, [0.04, 0.05], -0.04, 0.16, 0.034, { drop: 1, out: 0.3 }), white); clawHand(b, s, n, 0.095, 1.35, skin, claw);
       b.part(`leg${n}`, loft([{ y: -0.38, rx: 0.05, rz: 0.055 }, { y: -0.14, rx: 0.1, rz: 0.115 }, { y: 0.05, rx: 0.095, rz: 0.1 }], { n: 8 }), white); b.part(`leg${n}`, ruff(8, [0.05, 0.08], -0.22, 0.2, 0.05, { drop: 1, out: 0.3 }), white);
@@ -66,7 +68,7 @@ export const harpy: CharacterDefinition = {
 };
 
 // ── Bats ──
-const BATS = 11, spot = (i: number): V3 => { const a = i * 2.4, r = 0.24 + 0.4 * ((i * 0.37) % 1); return [Math.sin(a) * r * 1.25, 0.86 + ((i * 0.618) % 1) * 1.15, Math.cos(a) * r]; };
+const BATS = 15, spot = (i: number): V3 => { const a = i * 2.4, r = 0.2 + 0.52 * ((i * 0.37) % 1); return [Math.sin(a) * r * 1.25, 0.74 + ((i * 0.618) % 1) * 1.35, Math.cos(a) * r]; };
 const SWARM: RigSpec = {
   hipY: 0.9, hipW: 0.1, thigh: 0.36, shin: 0.36, ankle: 0.1, toe: 0.1, heel: 0.05, spineY: 1.05, chestY: 1.25, neckY: 1.5, shoulderX: 0.25, shoulderY: 1.42, upperArm: 0.3, foreArm: 0.3,
   extras: Array.from({ length: BATS }, (_, i): ExtraBone[] => { const p = spot(i), r = 3.0 + ((i * 0.41) % 1) * 1.4; return [{ name: `bat${i}`, parent: i % 3 === 0 ? 'chest' : 'root', pos: p, drive: { k: 'float', bob: 0.1 + (i % 3) * 0.05, rate: 2.0 + (i % 5) * 0.42, orbit: 0.16 + (i % 4) * 0.05 } }, flap(`b${i}R`, `bat${i}`, -1, [p[0] - 0.035, p[1], p[2]], r, 0.85, 0.2), flap(`b${i}L`, `bat${i}`, 1, [p[0] + 0.035, p[1], p[2]], r, 0.85, 0.2)]; }).flat(),
@@ -77,10 +79,10 @@ export const batSwarm: CharacterDefinition = {
   anim: { ...cloud, idle: { breath: 1.5, rate: 2.2, sway: 2 }, flinch: 1.6 },
   build(b) {
     for (let i = 0; i < BATS; i++) {
-      const k = 1.05 + ((i * 0.29) % 1) * 0.55, fur: Paint = { v: 0.14, top: 0.26, c: i % 3 === 0 ? '#6a5048' : i % 3 === 1 ? '#54454c' : '#7a5c4c' }, skin: Paint = { v: 0.1, top: 0.12, line: 0.7, c: (f) => (f.ny > 0 ? (f.g % 3 ? '#6b4048' : '#543440') : '#8c5658') }, z = (p: Poly) => xf(p, { s: k });
+      const k = 0.78 + ((i * 0.29) % 1) * 0.42, fur: Paint = { v: 0.14, top: 0.26, c: i % 3 === 0 ? '#77665c' : i % 3 === 1 ? '#5e5358' : '#8a705c' }, skin: Paint = { v: 0.1, top: 0.12, line: 0.7, c: (f) => (f.ny > 0 ? (f.g % 3 ? '#5f4a50' : '#4a3c44') : '#8a6a62') }, z = (p: Poly) => xf(p, { s: k });
       b.part(`bat${i}`, z(xf(loft([{ y: -0.1, r: 0.012 }, { y: -0.05, rx: 0.036, rz: 0.034 }, { y: 0.02, rx: 0.046, rz: 0.044 }, { y: 0.07, rx: 0.034, rz: 0.036 }, { y: 0.105, rx: 0.036, rz: 0.036 }, { y: 0.135, r: 0.016 }], { n: 7 }), { r: [Math.PI / 2 - 0.3, 0, 0] })), fur);
       b.part(`bat${i}`, z(join(...[-1, 1].map((s) => horn([[s * 0.02, 0.055, 0.1], [s * 0.038, 0.1, 0.095], [s * 0.05, 0.145, 0.075]], 0.02, 4)))), fur); b.part(`bat${i}`, z(join(...[-1, 1].map((s) => xf(rock(mulberry32(2), 0.009, { detail: 0, cuts: 0 }), { p: [s * 0.016, 0.045, 0.133] })))), { c: '#ff8a5a', glow: 1, v: 0, line: 0 });
-      for (const [s, n] of [[-1, 'R'], [1, 'L']] as const) b.part(`b${i}${n}`, z(b.mir(s, xf(fin([[0, 0, 0.06], [0, 0.1, 0.085], [0, 0.2, 0.05], [0, 0.29, -0.01]], [[0, 0.0, -0.08], [0, 0.09, -0.12], [0, 0.18, -0.09], [0, 0.31, -0.085]], 0.007, 0.004), { r: [0, 0, -Math.PI / 2] }))), skin);
+      for (const [s, n] of [[-1, 'R'], [1, 'L']] as const) b.part(`b${i}${n}`, z(b.mir(s, xf(fin([[0, 0, 0.05], [0, 0.07, 0.07], [0, 0.14, 0.1], [0, 0.21, 0.07], [0, 0.28, 0.02], [0, 0.35, -0.05]], [[0, 0.0, -0.08], [0, 0.07, -0.05], [0, 0.13, -0.14], [0, 0.2, -0.07], [0, 0.26, -0.15], [0, 0.36, -0.12]], 0.007, 0.004), { r: [0, 0, -Math.PI / 2] }))), skin);
     }
   },
 };
@@ -116,13 +118,13 @@ export const mothGiant: CharacterDefinition = {
       const m = (p: Poly) => b.mir(s, p), top = (a: string, c: string): Paint => ({ v: 0.09, top: 0.08, line: 0.7, glow: 0.1, c: (f) => (f.ny < 0 ? '#c9b48f' : f.g % 8 < 4 ? a : c) });
       // Feelers like ferns.
       b.part(`feel${n}`, m(join(tube([[0, 0, 0], [0.09, 0.12, 0.08], [0.24, 0.2, 0.12], [0.4, 0.17, 0.12]], [0.014, 0.013, 0.01, 0.002], 4), ...[0.2, 0.35, 0.5, 0.65, 0.8].flatMap((t) => { const p: V3 = [0.4 * t, 0.2 * Math.sin(t * 2.3), 0.12 * Math.min(1, t * 1.6)], l = 0.1 * (1 - t * 0.55); return [-1, 1].map((d) => tube([p, [p[0] + 0.03, p[1] + d * l * 0.5, p[2] + l * 0.3], [p[0] + 0.07, p[1] + d * l, p[2] + l * 0.4]], [0.006, 0.006, 0.001], 3)); }))), { c: '#7d6650', v: 0.1, line: 0.7 });
-      b.part(`fw${n}`, m(join(panel([[0, 0.1], [0.4, 0.3], [0.85, 0.34], [1.3, 0.2]], [[0, -0.12], [0.36, -0.16], [0.7, -0.2], [0.98, -0.28]]), xf(panel([[0.86, 0.33], [1.12, 0.29], [1.34, 0.18], [1.42, 0.0]], [[0.7, -0.2], [0.9, -0.27], [1.08, -0.32], [1.26, -0.26]]), { p: [0, 0.003, 0] }))), top('#8f7355', '#a88c68'));
-      b.part(`fw${n}`, m(join(tube([[0, 0.015, 0.09], [0.4, 0.015, 0.29], [0.85, 0.015, 0.33], [1.34, 0.01, 0.17]], [0.026, 0.024, 0.016, 0.004], 5), ...[[0.38, -0.12], [0.72, -0.18], [1.05, -0.3]].map(([x, z]) => tube([[0.02, 0.012, 0.04], [x! * 0.55, 0.014, 0.1 + z! * 0.2], [x!, 0.01, z!]], [0.012, 0.009, 0.003], 4)))), { c: '#5c4838', v: 0.08 });
-      b.part(`fw${n}`, m(join(spotOn(0.82, 0.08, 0.1, 0.012), ...[0.94, 1.08, 1.2].map((x, i) => spotOn(x, -0.17 + i * 0.03, 0.045 - i * 0.006, 0.012, 6)))), { c: '#3b2f38', v: 0.05, line: 0, top: 0 }); b.part(`fw${n}`, m(spotOn(0.82, 0.08, 0.055, 0.018)), { c: '#e8d7a0', v: 0, line: 0, glow: 0.4 });
-      b.part(`hw${n}`, m(join(panel([[0, 0.06], [0.3, 0.06], [0.62, 0.0], [0.82, -0.16]], [[0.0, -0.16], [0.16, -0.5], [0.4, -0.68], [0.7, -0.52]]))), top('#c98a4a', '#d9a05a'));
-      b.part(`hw${n}`, m(tube([[0.4, 0.0, -0.64], [0.46, 0.0, -0.84], [0.42, 0.0, -1.06], [0.48, 0.0, -1.2]], [0.045, 0.03, 0.028, 0.045], 4, 0.25)), { c: '#8f7355', v: 0.08 });
-      for (const [r, y, c, g] of [[0.19, 0.012, '#3b2f38', 0], [0.15, 0.018, '#e8d7a0', 0.3], [0.1, 0.024, '#c0402f', 0.4], [0.055, 0.03, '#17131a', 0]] as const) { b.part(`hw${n}`, m(spotOn(0.42, -0.24, r, y, 11)), { c, glow: g, v: 0, top: 0, line: 0 }); }
-      b.part(`hw${n}`, m(spotOn(0.45, -0.2, 0.02, 0.036, 6)), { c: '#ffffff', glow: 0.8, v: 0, line: 0 });
+      b.part(`fw${n}`, m(join(panel([[0, 0.1], [0.36, 0.36], [0.8, 0.52], [1.2, 0.5]], [[0, -0.14], [0.34, -0.26], [0.68, -0.36], [0.98, -0.42]]), xf(panel([[0.8, 0.515], [1.2, 0.49], [1.46, 0.38], [1.56, 0.12]], [[0.68, -0.36], [0.98, -0.43], [1.2, -0.44], [1.4, -0.26]]), { p: [0, 0.003, 0] }))), top('#8f7355', '#a88c68'));
+      b.part(`fw${n}`, m(join(tube([[0, 0.015, 0.09], [0.36, 0.015, 0.355], [0.8, 0.015, 0.51], [1.46, 0.01, 0.37]], [0.026, 0.024, 0.016, 0.004], 5), ...[[0.36, -0.24], [0.76, -0.36], [1.18, -0.42]].map(([x, z]) => tube([[0.02, 0.012, 0.04], [x! * 0.55, 0.014, 0.1 + z! * 0.2], [x!, 0.01, z!]], [0.012, 0.009, 0.003], 4)))), { c: '#5c4838', v: 0.08 });
+      b.part(`fw${n}`, m(join(spotOn(0.86, 0.14, 0.13, 0.012), ...[0.62, 0.84, 1.06, 1.26].map((x, i) => spotOn(x, -0.24 + i * 0.01, 0.055 - i * 0.004, 0.012, 6)))), { c: '#3b2f38', v: 0.05, line: 0, top: 0 }); b.part(`fw${n}`, m(spotOn(0.86, 0.14, 0.075, 0.018)), { c: '#e8d7a0', v: 0, line: 0, glow: 0.4 });
+      b.part(`hw${n}`, m(join(panel([[0, 0.06], [0.36, 0.08], [0.78, 0.0], [1.0, -0.22]], [[0.0, -0.2], [0.16, -0.66], [0.46, -0.88], [0.86, -0.66]]))), top('#c98a4a', '#d9a05a'));
+      b.part(`hw${n}`, m(tube([[0.44, 0.0, -0.84], [0.52, 0.0, -1.06], [0.47, 0.0, -1.3], [0.55, 0.0, -1.46]], [0.045, 0.03, 0.028, 0.045], 4, 0.25)), { c: '#8f7355', v: 0.08 });
+      for (const [r, y, c, g] of [[0.24, 0.012, '#3b2f38', 0], [0.19, 0.018, '#e8d7a0', 0.3], [0.125, 0.024, '#c0402f', 0.4], [0.07, 0.03, '#17131a', 0]] as const) { b.part(`hw${n}`, m(spotOn(0.5, -0.32, r, y, 11)), { c, glow: g, v: 0, top: 0, line: 0 }); }
+      b.part(`hw${n}`, m(spotOn(0.54, -0.27, 0.026, 0.036, 6)), { c: '#ffffff', glow: 0.8, v: 0, line: 0 });
     });
     for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1; b.part(`leg${i}`, tube([[0, 0.02, 0], [s * 0.09, -0.1, 0.05], [s * 0.05, -0.28, 0.07], [s * 0.08, -0.4, 0.13]], [0.024, 0.02, 0.014, 0.003], 5), dark); b.part(`dust${i}`, join(...[0, 1, 2].map((j) => xf(rock(mulberry32(i * 3 + j), 0.016, { detail: 0, cuts: 0 }), { p: [Math.sin(j * 2.1) * 0.07, j * 0.05, Math.cos(j * 2.1) * 0.07] }))), { c: '#f0e2a8', glow: 0.7, v: 0, line: 0 }); }
     castGlow(b, 'glowC', 0.16);

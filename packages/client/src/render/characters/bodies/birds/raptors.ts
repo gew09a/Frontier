@@ -8,7 +8,7 @@ import type { ExtraBone } from '../../rig.ts';
 import type { FlightStyle } from '../../wings/style.ts';
 import { talons, trunkOf, type Coat, type Trunk } from '../dragons/build.ts';
 import type { Station } from '../dragons/skin.ts';
-import { plumeWing, ruff, tailFan, type PlumeLook } from './plume.ts';
+import { lances, plumeWing, ruff, tailFan, type PlumeLook } from './plume.ts';
 
 /** The roc, which takes sheep, and has been known to take the shepherd; and the bird that comes after. */
 
@@ -71,7 +71,7 @@ export const roc: CharacterDefinition = {
     const coat: Coat = { back: '#5d4636', flank: '#866650', shade: '#725644', belly: '#d8c39c', scute: '#b0906a', ridge: '#c99a4c', skin: '', edge: '', under: '', eye: '' }, t = trunkOf(b, PLAN, BACK, coat, { n: 10, bands: 2 }), gold: Paint = { v: 0.12, top: 0.22, c: (f) => (f.g % 3 ? '#cf9f50' : '#b07f3a') }, brown: Paint = { v: 0.12, top: 0.2, c: (f) => (f.g % 4 ? '#866650' : '#6a5040') };
     b.part('root', breast(t, [0.42, 0.28, 0.14, 0.0, -0.14], 0.075), { v: 0.1, top: 0.1, c: (f) => (f.g % 3 ? '#e0cda8' : '#a88460') }, t.w);
     // Mane of lances from the crown to the shoulders.
-    b.part('chest', xf(join(ruff(11, [0.13, 0.2], 0.12, 0.3, 0.05, { from: -2.4, to: 2.4, drop: 0.85, out: 0.6 }), ruff(9, [0.15, 0.24], -0.02, 0.32, 0.055, { from: -2.2, to: 2.2, drop: 0.9, out: 0.6 })), { r: [0.5, Math.PI, 0], p: [0, 0.04, 0.04] }), gold, t.w);
+    b.part('root', lances(t, [[0.7, 0.3, 9], [0.62, 0.34, 11], [0.53, 0.36, 12], [0.42, 0.36, 12]], 2.2, 0.052), gold, t.w);
     raptorHead(b, { k: 1.12, long: 1.15, crown: '#cf9f50', cheek: '#e0c488', beak: { c: '#d9a441', v: 0.06, top: 0.2 }, tip: '#3a3236', eye: '#ffd23d', brow: { c: '#8f6a3a', v: 0.08, top: 0.2 } });
     b.part('crest', join(...[-0.09, -0.045, 0, 0.045, 0.09].map((x, i) => tube([[x, 0.02, 0.03], [x * 1.5, 0.12 - Math.abs(x), -0.12], [x * 2, 0.13 - Math.abs(x) * 1.6 + (i % 2) * 0.03, -0.34 + Math.abs(x)]], [0.03, 0.038, 0.002], 4, 0.4))), { v: 0.1, top: 0.2, c: (f) => (f.z < -0.2 ? '#5d4636' : '#cf9f50') });
     legsOf(b, PLAN, 1.12, brown, { c: '#c99a4c', v: 0.1, top: 0.2 }, CLAW);
