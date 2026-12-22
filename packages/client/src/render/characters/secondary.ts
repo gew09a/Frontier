@@ -16,6 +16,8 @@ export interface SecondaryInput {
   /** 0 alive … 1 dead: cloth falls limp and floats sink. */
   dead: number;
   cast: number;
+  /** Per extra joint, by slot: 0 = nothing hangs from it, leave it alone. */
+  used: Uint8Array | null;
 }
 
 const E = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3(), q = new THREE.Quaternion(), qs = new THREE.Quaternion(), d = new THREE.Vector3();
@@ -40,6 +42,7 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
   const alive = 1 - i.dead;
 
   for (const x of rig.extras) {
+    if (i.used && !i.used[x.slot]) continue;
     const b = bones[x.bone]!, o = x.slot * 4, dr = x.drive, a = st.a;
     const px = rest[x.bone * 3]! - rest[rig.parent[x.bone]! * 3]!, py = rest[x.bone * 3 + 1]! - rest[rig.parent[x.bone]! * 3 + 1]!, pz = rest[x.bone * 3 + 2]! - rest[rig.parent[x.bone]! * 3 + 2]!;
     switch (dr.k) {

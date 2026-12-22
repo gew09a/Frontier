@@ -65,6 +65,8 @@ export interface Animator {
   burden(on: boolean): void;
   /** Shorter, faster steps. The feet still never slide. */
   hurry(on: boolean): void;
+  /** Another weapon, another way to stand and strike. A blow already under way is finished as it began. `used`: which extra joints anything hangs from. */
+  restyle(next: AnimSet, used: Uint8Array | null): void;
   dead(on: boolean, instant: boolean): void;
   update(dt: number, m: MotionInput): void;
   /** 0..1, for glows. */
@@ -76,11 +78,14 @@ export interface Animator {
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => { const t = clamp01(x); return t * t * (3 - 2 * t); };
 
-export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, scale: number, seed: number): Animator {
+export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet, scale: number, seed: number): Animator {
+  // One object for a lifetime: the motor holds on to it, and `restyle` changes what is in it.
+  const set: AnimSet = { ...style };
+  let current = style;
   const pose = newPose(), last = newPose(), offset = newPose();
   const motor: Motor = rig.spec.plan?.k === 'beast' ? beastMotor(rig, inst, set, seed) : rig.spec.plan?.k === 'crawler' ? crawlerMotor(rig, inst, set, seed) : bipedMotor(rig, inst, set, seed);
   const { gait } = motor, sec = newSecondary(rig, seed);
-  const secIn: SecondaryInput = { dt: 0, fwd: 0, side: 0, vy: 0, yaw: 0, dead: 0, cast: 0 };
+  const secIn: SecondaryInput = { dt: 0, fwd: 0, side: 0, vy: 0, yaw: 0, dead: 0, cast: 0, used: null };
   let time = (seed % 1000) * 0.013;
   gait.phase = 0;
 
@@ -173,6 +178,16 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
     stun(on) { if (on !== stunOn) { stunOn = on; if (on) { action = null; transition(0.1); } } },
     burden(on) { loadOn = on; },
     hurry(on) { gait.step = on ? 0.7 : 1; },
+    restyle(next, used) {
+      secIn.used = used;
+      if (next === current) return;
+      current = next;
+      set.fidgets = undefined; set.beast = undefined;
+      Object.assign(set, next);
+      fidget = null;
+      if (castClip) castClip = (castSchool && set.casts[`${castKind}:${castSchool}`]) ?? set.casts[castKind] ?? set.casts.channel ?? null;
+      transition(0.22);
+    },
     dead(on, instant) {
       if (on === deadOn && !instant) return;
       deadOn = on;

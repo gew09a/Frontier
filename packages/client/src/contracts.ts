@@ -202,13 +202,21 @@ export interface CharacterView {
   setAffix?(affix: MobAffix | null, roused?: boolean): void;
   /** Show or hide a supply crate in the arms. */
   setCarrying?(on: boolean): void;
+  /** Players: change clothes. What is worn stays on until the new things are ready. `now`: no waiting. */
+  setGear?(gear: Readonly<Partial<Record<string, string>>> | null, now?: boolean): void;
   /** Called every frame by the renderer. speed m/s; moveAngle = movement direction relative to facing (radians). */
   update(dt: number, motion: { speed: number; moveAngle: number; grounded: boolean; vy: number }): void;
   getAnchor(name: AnchorName, out: THREE.Vector3): THREE.Vector3;
   dispose(): void;
 }
 
-export interface CharacterDesc { kind: EntityKind; def: string; seed: number; scale: number; level: number }
+export interface CharacterDesc {
+  kind: EntityKind; def: string; seed: number; scale: number; level: number;
+  /** Players: slot → look, as in `EntityFull.gear`. Missing or null: the class as everybody knows it. */
+  gear?: Readonly<Partial<Record<string, string>>> | null;
+  /** Players: do not make the clothes on the spot. Nobody is seen until they are done, a few frames later. */
+  later?: boolean;
+}
 /** render/characters/index.ts exports `createCharacter: CreateCharacter`. */
 export type CreateCharacter = (desc: CharacterDesc) => CharacterView;
 
