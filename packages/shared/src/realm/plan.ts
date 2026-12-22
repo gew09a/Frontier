@@ -1,0 +1,235 @@
+import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
+import { contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
+import type { EnemyId } from '../data/enemies.ts';
+import type { Structure } from '../frontier/layout.ts';
+import { hashString, mulberry32, type Rng } from '../rng.ts';
+import type { PersonId } from '../vale/people.ts';
+import type { ThingId } from '../vale/things.ts';
+import type { PlaceRow, RegionContent } from './author.ts';
+import { bookOf } from './books.ts';
+import { piecesOf, roomOf } from './camps.ts';
+import type { At, CampLook, Want } from './draft.ts';
+import { dry, fits, landKey, seek, siteNamed, surveyOf, unevenness, wants, type Spot } from './ground.ts';
+import { layOutHub, sizeOf, type Door, type HubPlan } from './hubs.ts';
+import type { RealmId } from './ids.ts';
+import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
+import type { PlaceId } from './tale.ts';
+import { evenly, wayBetween } from './ways.ts';
+
+/**
+ * Where everything in a region really is. Worked out once from what the author wrote and what the land is
+ * like, the first time somebody asks, and always with the same result: the server, prediction, the pictures
+ * and the map all come here. Every single thing draws its luck from its own name, so adding a camp does not
+ * move the others.
+ */
+export interface Place { row: PlaceRow; outline: Outline; hub: HubPlan | null }
+export interface RealmSpawn extends Spot { enemy: EnemyId; level: number; roam: number; /** Which group it stands in. */ camp: number; /** Null: open country. */ area: PlaceId | null; named?: boolean; respawnMs?: number; /** Its other places, for a rare one. */ haunts?: readonly Spot[]; /** Back and forth along this. */ route?: readonly Spot[] }
+export interface PlacedThing extends Door { id: ThingId }
+export interface Clearing extends Spot { r: number }
+export interface SafeSpot extends Spot { r: number; town: boolean }
+export interface RegionPlan {
+  region: RegionId; book: RegionContent;
+  places: ReadonlyMap<string, Place>;
+  structures: readonly Structure[];
+  people: ReadonlyMap<PersonId, Door>;
+  things: readonly PlacedThing[];
+  /** What the author has put somewhere. What roams between is worked out per cell (cell.ts). */
+  spawns: readonly RealmSpawn[];
+  guards: readonly Door[]; villagers: readonly Spot[]; chests: readonly Door[];
+  /** Where the dead wake up. */
+  wakes: readonly Door[];
+  /** No enemy enters: hubs, and a few steps round everybody who lives outside one. */
+  safe: readonly SafeSpot[];
+  /** Nothing grows here. */
+  clearings: readonly Clearing[];
+  /** What could not be put anywhere. The validator reads this out. */
+  complaints: readonly string[];
+}
+
+let plans = new Map<RegionId, RegionPlan>(), plannedFor: readonly Site[] | null = null;
+export function planOf(region: RegionId): RegionPlan | null {
+  if (plannedFor !== landKey()) { plans = new Map(); plannedFor = landKey(); }
+  const known = plans.get(region);
+  if (known) return known;
+  const book = bookOf(region);
+  if (!book) return null;
+  const plan = settle(book);
+  plans.set(region, plan);
+  return plan;
+}
+
+/** Hostile groups keep this far from people and from where the dead wake up. */
+const PEACE = 21;
+/** Camps want ground that does not differ by more than so much within them. */
+const LEVEL = 2.6;
+
+/** Resolves "300 metres north-east of the mill, by the water" to a point. */
+export function createLocator(book: RegionContent, complain: (text: string) => void): { site(name: string): Site | undefined; find(at: At, ok?: (x: number, z: number) => boolean, within?: number): Spot } {
+  const places = new Map<string, Spot>(), busy = new Set<string>(), { id, draft } = book;
+  const here = (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === id && contSlope(x, z, 3) < 0.5;
+  const named = (name: string): Spot => {
+    const known = places.get(name);
+    if (known) return known;
+    const own = draft.hubs[name]?.at ?? draft.areas[name]?.at, s = own ? undefined : siteNamed(id, name);
+    if (s) return s;
+    if (!own || busy.has(name)) { complain(own ? `"${name}" lies by itself: its place leads back to it` : `nobody knows a place called "${name}"`); return surveyOf(id)?.middle ?? { x: 0, z: 0 }; }
+    busy.add(name);
+    const spot = find(own);
+    busy.delete(name);
+    places.set(name, spot);
+    return spot;
+  };
+  const find = (at: At, ok = here, within = at.within ?? 120): Spot => {
+    const from = named(at.by);
+    let { x, z } = from;
+    if (at.dir) { x += Math.sin(COMPASS[at.dir]) * (at.dist ?? 0); z += Math.cos(COMPASS[at.dir]) * (at.dist ?? 0); }
+    if (at.toward) { const to = named(at.toward), dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1, k = at.dist !== undefined && at.share === undefined ? at.dist / l : at.share ?? 0.5, off = at.aside ?? 0; x += dx * k - (dz / l) * off; z += dz * k + (dx / l) * off; }
+    const wish = wants(at.want), wet = wish.includes('shallows'), good = wet ? (px: number, pz: number) => regionAt(px, pz) === id && fits('shallows', px, pz) > 0 : ok;
+    if (wish.length === 0 && good(x, z)) return { x, z };
+    const spot = seek({ x, z }, Math.max(within, wish.length ? 40 : 60), wish, good) ?? seek({ x, z }, within + 260, wish, good);
+    if (!spot) complain(`no fit ground near "${at.by}"${at.dir ? ` (${at.dist} m ${at.dir})` : ''}${wish.length ? ` that is ${wish.join(' and ')}` : ''}`);
+    return spot ?? { x, z };
+  };
+  return { site: (name) => (draft.hubs[name] || draft.areas[name] ? undefined : siteNamed(id, name)), find };
+}
+
+function settle(book: RegionContent): RegionPlan {
+  const { id: region, draft } = book, complaints: string[] = [], complain = (t: string): void => { complaints.push(t); }, find = createLocator(book, complain);
+  const structures: Structure[] = [], clearings: Clearing[] = [], spawns: RealmSpawn[] = [], people = new Map<PersonId, Door>(), things: PlacedThing[] = [], wakes: Door[] = [], safe: SafeSpot[] = [], guards: Door[] = [], villagers: Spot[] = [], chests: Door[] = [];
+  const places = new Map<string, Place>();
+  /** What must not stand on top of each other, and how much room each wants. */
+  const taken: Clearing[] = [];
+  const clear = (x: number, z: number, r: number, keep = r): void => { clearings.push({ x, z, r }); taken.push({ x, z, r: keep }); };
+  const roomy = (x: number, z: number, r: number): boolean => taken.every((t) => (t.x - x) ** 2 + (t.z - z) ** 2 > (t.r + r) ** 2);
+  const place = (name: string): Place => places.get(name.includes(':') ? name : `${region}:${name}`)!;
+
+  // ── Hubs, then areas: an area may lie by a hub, and a hub by an area ──
+  for (const [name, h] of Object.entries(draft.hubs)) {
+    const id: RealmId = `${region}:${name}`, spot = find.find(h.at), site = find.site(h.at.by), exact = site && Math.hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: { town: 60, village: 40, camp: 18 }[h.kind] }, plan = layOutHub(id, h, exact);
+    places.set(id, { row: book.places[id]!, outline: { ...outlineOf(id, plan.square, plan.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan });
+    structures.push(...plan.structures); guards.push(...plan.guards); villagers.push(...plan.villagers);
+    if (plan.chest) chests.push(plan.chest);
+    wakes.push(plan.wake); safe.push({ ...plan.square, r: plan.r + 7, town: true });
+    // In a town nothing grows but what was planted. In a village trees stand between the houses.
+    clear(plan.square.x, plan.square.z, h.kind === 'town' ? plan.r + 3 : 14, plan.r + 12);
+    for (const s of plan.structures) { const f = sizeOf(s.kind, s.s); clearings.push({ x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 2 }); }
+    if (plan.doors.size === 0) complain(`hub "${name}": nothing could be built there`);
+    for (const want of new Set(h.build)) { const [kind, n = '1'] = want.split('*'), have = plan.structures.filter((s) => s.kind === kind).length; if (have < Number(n)) complain(`hub "${name}": room for ${have} of ${n} ${kind}`); }
+  }
+  for (const [name, a] of Object.entries(draft.areas)) { const id: RealmId = `${region}:${name}`; places.set(id, { row: book.places[id]!, outline: outlineOf(id, find.find(a.at), a.r, a), hub: null }); }
+
+  // ── Somewhere in an area ──
+  const steady = (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 3) < 0.55;
+  const outOfTown = (x: number, z: number, far: number): boolean => safe.every((s) => Math.hypot(s.x - x, s.z - z) > s.r + far);
+  const somewhere = (area: string, rng: Rng, room: number, o: { deep?: number; road?: number; peace?: boolean; want?: readonly Want[]; flat?: boolean }): Spot | null => {
+    const { outline } = place(area), wish = o.want ?? [], wet = wish.includes('shallows');
+    let best: Spot | null = null, score = 0;
+    for (let i = 0; i < 420; i++) {
+      const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * (o.deep ?? 0.92) * edgeAt(outline, a), x = outline.x + Math.sin(a) * d, z = outline.z + Math.cos(a) * d;
+      if (wet ? regionAt(x, z) !== region || fits('shallows', x, z) === 0 : !steady(x, z)) continue;
+      if (contRoadDistance(x, z) < (o.road ?? 6) || !roomy(x, z, room) || (o.peace && !outOfTown(x, z, 14)) || (o.flat && unevenness(x, z, room * 0.8) > LEVEL)) continue;
+      const s = wish.length === 0 ? 1 : wish.reduce((sum, w, k) => sum + fits(w, x, z) / (k + 1), 0) + 0.01;
+      if (s > score) { score = s; best = { x, z }; }
+      if (score >= 1 || (i > 200 && best)) break;
+    }
+    return best;
+  };
+  /** Puts up a set piece. */
+  const build = (look: CampLook | undefined, at: Spot, rng: Rng, keep = 0): void => {
+    const yaw = rng() * Math.PI * 2, pieces = piecesOf(look, rng), c = Math.cos(yaw), s = Math.sin(yaw);
+    for (const [kind, dx, dz, turn = 0, size = 1] of pieces) {
+      const x = at.x + dx * c + dz * s, z = at.z - dx * s + dz * c, f = sizeOf(kind, size), r = Math.hypot(f.hx, f.hz);
+      if (!dry(x, z) || contRoadDistance(x, z) < r * 0.7) continue;
+      structures.push({ kind, x, z, yaw: yaw + turn, s: size, seed: Math.floor(rng() * 1e9) });
+      clearings.push({ x, z, r: r + 1.8 });
+    }
+    clear(at.x, at.z, pieces.length ? Math.min(12, roomOf(pieces)) : 3, Math.max(keep, roomOf(pieces)));
+  };
+  const freeOfWalls = (x: number, z: number, r = 0.8): boolean => { for (const s of structures) { if (Math.abs(s.x - x) > 12 || Math.abs(s.z - z) > 12) continue; const f = sizeOf(s.kind, s.s); if (Math.hypot(s.x - x, s.z - z) < Math.max(f.hx, f.hz) + r) return false; } return true; };
+  const beside = (at: Spot, rng: Rng, from: number, to: number, ok: (x: number, z: number) => boolean = steady): Spot => { for (let i = 0; i < 60; i++) { const a = rng() * Math.PI * 2, d = from + rng() * (to - from), x = at.x + Math.sin(a) * d, z = at.z + Math.cos(a) * d; if (ok(x, z) && freeOfWalls(x, z)) return { x, z }; } return at; };
+
+  // ── People: before their doors, or out in the country with a fire of their own ──
+  const crowd = new Map<string, number>();
+  for (const [name, d] of Object.entries(draft.people)) {
+    const id = `${region}:${name}` as PersonId, rng = mulberry32(hashString(id)), home = places.get(`${region}:${d.at}`);
+    if (!home) { complain(`${name} lives in "${d.at}", which is nowhere`); continue; }
+    if (home.hub) {
+      const { hub } = home, key = `${d.at}/${d.by ?? 'square'}`, n = crowd.get(key) ?? 0;
+      crowd.set(key, n + 1);
+      const door = d.by && d.by !== 'square' && d.by !== 'gate' ? hub.doors.get(d.by) : undefined;
+      if (d.by && d.by !== 'square' && d.by !== 'gate' && !door) complain(`${name} stands at "${d.by}" in ${d.at}, which was not built`);
+      const free = (x: number, z: number): boolean => dry(x, z) && freeOfWalls(x, z, 0.35) && [...people.values()].every((p) => Math.hypot(p.x - x, p.z - z) > 3.6);
+      let at: Door | null = null;
+      if (door) for (const off of [1.7, -1.7, 3.6, -3.6, 0, 5.2, -5.2]) { for (const out of [0, 1.2, 2.4]) { const x = door.x + Math.cos(door.yaw) * off + Math.sin(door.yaw) * out, z = door.z - Math.sin(door.yaw) * off + Math.cos(door.yaw) * out; if (free(x, z)) { at = { x, z, yaw: door.yaw + (rng() - 0.5) * 0.5 }; break; } } if (at) break; }
+      const gate = hub.gates[n % Math.max(1, hub.gates.length)], about: Spot = d.by === 'gate' && gate ? { x: gate.x - Math.sin(gate.yaw) * 7, z: gate.z - Math.cos(gate.yaw) * 7 } : door ?? hub.square;
+      for (let i = 0; i < 90 && !at; i++) { const a = rng() * Math.PI * 2, r = 3 + i * 0.12, x = about.x + Math.sin(a) * r, z = about.z + Math.cos(a) * r; if (free(x, z)) at = { x, z, yaw: Math.atan2(hub.square.x - x, hub.square.z - z) }; }
+      people.set(id, at ?? { x: about.x, z: about.z, yaw: 0 });
+      continue;
+    }
+    const at = d.spot ? find.find(d.spot, (x, z) => steady(x, z) && contRoadDistance(x, z) > 2.5 && roomy(x, z, 8)) : somewhere(d.at, rng, 9, { road: 4, want: ['road'], flat: true }) ?? home.outline;
+    build(d.camp ?? 'fire', at, rng);
+    const spot = beside(at, rng, 1.6, 3.4);
+    people.set(id, { ...spot, yaw: Math.atan2(at.x - spot.x, at.z - spot.z) + Math.PI + (rng() - 0.5) });
+    if (!safe.some((s) => Math.hypot(s.x - at.x, s.z - at.z) < 30)) { safe.push({ x: at.x, z: at.z, r: 9, town: false }); wakes.push({ ...beside(at, rng, 3.5, 6), yaw: 0 }); taken.push({ x: at.x, z: at.z, r: PEACE }); }
+  }
+
+  // ── Those with a name, each in their own place; then the camps; then what is lying about ──
+  let camp = 1;
+  const stand = (who: readonly EnemyId[], at: Spot, level: number, area: PlaceId | null, rng: Rng, more: Partial<RealmSpawn> = {}): void => {
+    const turn = rng() * Math.PI * 2;
+    who.forEach((enemy, k) => { const a = turn + (k / who.length) * Math.PI * 2, d = who.length === 1 ? 0 : 1.6 + who.length * 0.35; spawns.push({ enemy, x: at.x + Math.sin(a) * d, z: at.z + Math.cos(a) * d, level, roam: 2.5, camp, area, ...more }); });
+  };
+  const levelIn = (area: string, o: readonly [number, number] | undefined, rng: Rng): number => { const [lo, hi] = o ?? place(area).row.levels ?? book.def.levels; return lo + Math.floor(rng() * (hi - lo + 1)); };
+  for (const n of book.named) {
+    const rng = mulberry32(hashString(`${region} named ${n.enemy}`)), spots: Spot[] = [];
+    for (let i = 0; i < (n.places ?? 1); i++) {
+      const at = n.at && i === 0 ? find.find(n.at, (x, z) => steady(x, z) && outOfTown(x, z, 16) && roomy(x, z, 8)) : somewhere(n.area, rng, 14, { deep: n.places ? 0.9 : 0.5, peace: true, flat: true });
+      if (!at) { complain(`no room for ${n.enemy} in ${n.area}`); continue; }
+      build(n.look ?? 'bare', at, rng, 18);
+      spots.push(at);
+    }
+    if (!spots[0]) continue;
+    const at = beside(spots[0], rng, 0, 4);
+    stand([n.enemy], at, n.level, n.area, rng, { named: true, roam: 1.5, respawnMs: (n.every ?? (n.places ? 25 : 3)) * 60_000, ...(spots.length > 1 ? { haunts: spots } : {}) });
+    for (const g of n.guards) stand([g], beside(at, rng, 3.5, 6), Math.max(n.level - 1, 1), n.area, rng);
+    camp++;
+  }
+  const put = (id: ThingId, at: Spot, rng: Rng): void => { things.push({ id, x: at.x, z: at.z, yaw: rng() * Math.PI * 2 }); clear(at.x, at.z, 1.6, 2.4); };
+  book.camps.forEach((c, k) => {
+    for (let i = 0; i < (c.n ?? 1); i++) {
+      const rng = mulberry32(hashString(`${region} camp ${k} ${c.area} ${i}`)), room = Math.max(9, roomOf(piecesOf(c.look, mulberry32(1)))), hostile = c.who.length > 0, apart = (c.apart ?? 34) - room;
+      const at = c.at && i === 0 ? find.find(c.at, (x, z) => steady(x, z) && roomy(x, z, room * 0.7) && (!hostile || outOfTown(x, z, 14))) : somewhere(c.area, rng, Math.max(room, apart), { peace: hostile, flat: true, want: wants(c.at?.want) }) ?? somewhere(c.area, rng, room, { peace: hostile, want: wants(c.at?.want) });
+      if (!at) { complain(`no room for camp ${i + 1} (${typeof c.look === 'string' ? c.look : 'own layout'}) in ${c.area}`); continue; }
+      build(c.look, at, rng, hostile ? Math.max(room, 15) : room);
+      if (hostile) { stand(c.who, beside(at, rng, 1.5, 3.5), levelIn(c.area, c.levels, rng), c.area, rng); camp++; }
+      for (const [t, n] of Object.entries(c.things)) for (let j = 0; j < n; j++) put(t as ThingId, beside(at, rng, 2.5, room, (x, z) => steady(x, z) && things.every((o) => Math.hypot(o.x - x, o.z - z) > 1.8)), rng);
+    }
+  });
+  for (const t of Object.values(book.things)) for (let i = 0; i < (t.draft.n ?? 0); i++) {
+    const rng = mulberry32(hashString(`${t.id} ${i}`)), d = t.draft, want = wants(d.want), gap = (d.apart ?? 14) / 2;
+    const at = d.at ? find.find({ ...d.at, want: d.at.want ?? d.want }, (x, z) => steady(x, z) && things.every((o) => Math.hypot(o.x - x, o.z - z) > (d.apart ?? 6)) && freeOfWalls(x, z, 0.6), d.at.within ?? 40) : somewhere(d.area, rng, gap, { road: want.includes('road') ? 1 : 3, want });
+    if (at) put(t.id, at, rng); else complain(`room for ${i} of ${d.n} "${t.name}" in ${d.area}`);
+  }
+  // ── A stone to wake up at wherever it is a long way to the nearest ──
+  for (const p of places.values()) {
+    if (p.hub || wakes.some((w) => Math.hypot(w.x - p.outline.x, w.z - p.outline.z) < p.outline.r + 170)) continue;
+    const rng = mulberry32(hashString(`${p.row.id} wake`)), far = (o: Place): number => Math.hypot(o.outline.x - p.outline.x, o.outline.z - p.outline.z), town = [...places.values()].filter((o) => o.hub).sort((a, b) => far(a) - far(b))[0];
+    const a = town ? Math.atan2(town.outline.x - p.outline.x, town.outline.z - p.outline.z) : 0, d = edgeAt(p.outline, a) * 1.02, at = seek({ x: p.outline.x + Math.sin(a) * d, z: p.outline.z + Math.cos(a) * d }, 60, ['road', 'flat'], (x, z) => steady(x, z) && contRoadDistance(x, z) > 2 && roomy(x, z, 6));
+    if (!at) continue;
+    structures.push({ kind: 'waystone', x: at.x, z: at.z, yaw: a, s: 0.75, seed: hashString(p.row.id) });
+    clear(at.x, at.z, 4, PEACE - 6);
+    wakes.push({ ...beside(at, rng, 2, 3.5), yaw: a }); safe.push({ x: at.x, z: at.z, r: 8, town: false });
+  }
+  // ── Patrols ──
+  book.patrols.forEach((p, k) => {
+    const rng = mulberry32(hashString(`${region} patrol ${k}`)), a = find.find({ by: p.from }), b = find.find({ by: p.to }), way = evenly(wayBetween(a, b), 14).filter((q) => outOfTown(q.x, q.z, 12) && dry(q.x, q.z));
+    if (way.length < 3) { complain(`patrol ${k + 1}: no way from ${p.from} to ${p.to} outside of towns`); return; }
+    stand(p.who, way[0]!, p.level, null, rng, { route: way, roam: 0 });
+    camp++;
+  });
+  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, safe, clearings, complaints };
+}
+
+/** Sorted into cells, for those who look at one at a time. */
+export const cellKey = (cx: number, cz: number): number => (cx + 512) * 4096 + (cz + 512);
+export const cellOf = (v: number): number => Math.floor(v / CELL_M);

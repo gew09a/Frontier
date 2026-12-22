@@ -1,0 +1,30 @@
+import { CONTINENT_CLIMB, type RegionId } from '../continent/api.ts';
+import { contHeight, contRoadDistance } from '../continent/index.ts';
+import { WADE, depthAt, surveyOf, type Spot } from './ground.ts';
+
+/** Where one can walk to from a point, on a grid over a whole region. For the validator: it takes a second or two. */
+export const REACH_CELL = 4;
+export function walkFrom(region: RegionId, from: Spot): (x: number, z: number, within: number) => boolean {
+  const s = surveyOf(region)!, m = 160, x0 = s.minX - m, z0 = s.minZ - m, w = Math.ceil((s.maxX - s.minX + 2 * m) / REACH_CELL), h = Math.ceil((s.maxZ - s.minZ + 2 * m) / REACH_CELL);
+  // Asked for as the walk gets there: half of the square is some other country, or the sea. NaN: not asked yet.
+  const high = new Float32Array(w * h).fill(NaN), seen = new Uint8Array(w * h), at = (x: number, z: number): number => Math.floor((z - z0) / REACH_CELL) * w + Math.floor((x - x0) / REACH_CELL);
+  const ground = (i: number): number => {
+    if (Number.isNaN(high[i]!)) { const x = x0 + ((i % w) + 0.5) * REACH_CELL, z = z0 + (Math.floor(i / w) + 0.5) * REACH_CELL; high[i] = depthAt(x, z) > WADE && contRoadDistance(x, z) > 0 ? Infinity : contHeight(x, z); }
+    return high[i]!;
+  };
+  const up = CONTINENT_CLIMB * 0.95 * REACH_CELL, queue = [at(from.x, from.z)];
+  seen[queue[0]!] = 1;
+  for (let i = queue.pop(); i !== undefined; i = queue.pop()) {
+    const c = i % w;
+    for (const n of [c > 0 ? i - 1 : -1, c < w - 1 ? i + 1 : -1, i - w, i + w]) {
+      if (n < 0 || n >= seen.length || seen[n]) continue;
+      const d = ground(n) - ground(i);
+      // Both ways: what one can only fall into is a trap, not a place.
+      if (Math.abs(d) <= up) { seen[n] = 1; queue.push(n); }
+    }
+  }
+  return (x, z, within) => {
+    for (let dx = -within; dx <= within; dx += REACH_CELL / 2) for (let dz = -within; dz <= within; dz += REACH_CELL / 2) { const i = at(x + dx, z + dz); if (dx * dx + dz * dz <= within * within && seen[i]) return true; }
+    return false;
+  };
+}
