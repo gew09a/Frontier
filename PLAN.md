@@ -58,10 +58,10 @@ Milestones run strictly in order. A milestone is done only when its command has 
 
 ## M8 — Starting zone and look
 **Verify:** `npm run verify`
-- [ ] Briarvale: a zone of real size with a walled town, twelve areas, 20 enemy types, six named ones
-- [ ] 31 quests that can all be finished, in some order, with nothing but the map and the people in it
-- [ ] Merchants, trainers, inn, food and draughts, coins; every trade checked on the server and saved in one transaction
-- [ ] Characters from before are untouched: same place, same abilities
-- [ ] Balance measured with people as they are at that point (gear from quests so far, lessons so far)
-- [ ] World smooth and textured, darker in tone, in all three zones; telegraphs readable everywhere
-- [ ] A browser plays the first hour: quest, merchant, trainer, map, fight
+- [x] Briarvale: a zone of real size with a walled town, twelve areas, 20 enemy types, six named ones
+- [x] 34 quests that can all be finished, in some order, with nothing but the map and the people in it
+- [x] Merchants, trainers, inn, food and draughts, coins; every trade checked on the server and saved in one transaction
+- [x] Characters from before are untouched: same place, same abilities
+- [x] Balance measured with people as they are at that point (gear from quests so far, lessons so far)
+- [x] World smooth and textured, darker in tone, in all three zones; telegraphs readable everywhere
+- [x] A browser plays the first hour: quest, merchant, trainer, map, fight

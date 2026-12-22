@@ -241,7 +241,13 @@ test.describe.serial('M2 world rules', () => {
 
       const self = await me();
       await waitEvent(page, t, 'a champion telegraph', (e) => e.e === 'tele' && String(e.abil).startsWith('e_'), 40_000);
+      // The picture holds the tank still, for half a minute without a graphics card. Nobody should die of that.
+      const spare = async (on: boolean) => { await page.evaluate((v) => window.__GAME_DEBUG__!.dev({ k: 'god', on: v }), on); for (const b of bots) b.send({ t: 'dev', cmd: { k: 'god', on } }); };
+      await spare(true);
+      const began = Date.now();
       await photograph(page, 'm2-champion', 'dmg', async () => {}, 'shield_slam');
+      console.log(`    the picture took ${((Date.now() - began) / 1000).toFixed(1)} s`);
+      await spare(false);
       await waitEvent(page, t, "the champion's death", (e) => e.e === 'death' && e.id === champion, 90_000);
       const all = await since(page, t);
       const hitters = new Set(all.filter((x) => x.ev.e === 'dmg' && x.ev.dst === champion).map((x) => x.ev.src));

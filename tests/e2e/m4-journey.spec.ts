@@ -62,11 +62,11 @@ test.describe.serial('M4 a new player in the living world', () => {
     await page.waitForTimeout(1500);
     await snap(page, 'm4-arrival');
     await page.keyboard.press('KeyM');
-    await expect(page.locator('.map')).toBeVisible();
+    await expect(page.locator('.win--map .map')).toBeVisible();
     await page.waitForTimeout(500);
     await snap(page, 'm4-map');
     await page.keyboard.press('KeyM');
-    await expect(page.locator('.map')).toBeHidden();
+    await expect(page.locator('.win--map .map')).toBeHidden();
   });
 
   test('walks out through a town gate without catching on it', async () => {
@@ -227,7 +227,7 @@ test.describe.serial('M4 a new player in the living world', () => {
     await expect.poll(async () => (await node(page, 'millbrook')).xp).toBe(TIER_XP[2]);
     expect((await node(page, 'millbrook')).tier).toBe(2);
     await page.keyboard.press('KeyM');
-    await expect(page.locator('.map')).toBeVisible();
+    await expect(page.locator('.win--map .map')).toBeVisible();
     await page.locator('[data-node=millbrook]').click();
     await page.waitForTimeout(400);
     await snap(page, 'm4-map-suppressed');

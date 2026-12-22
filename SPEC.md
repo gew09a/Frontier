@@ -18,7 +18,7 @@ Browser-based, stylized 3D tab-target MMO. An AI Dungeon Master (DM) directs the
 
 ### Starting zone (`briarvale`, M8)
 - 640 m × 640 m, levels 1–8, twelve named areas around the walled town of Larkwell. New characters begin here; the coach on the Dawnhold Road links it to the frontier. It has no nodes, and sieges never reach it.
-- 21 people with names: quest givers, one trainer per class, merchants, an innkeeper, a coach. 31 quests ("tales") in six strands, each done once per character. 20 enemy types, about 300 of them; six named ones end the strands. A named enemy can be beaten alone and gains health and strength with every further player.
+- 21 people with names: quest givers, one trainer per class, merchants, an innkeeper, a coach. 34 quests ("tales") in six strands, each done once per character. 20 enemy types, about 300 of them; six named ones end the strands. A named enemy can be beaten alone and gains health and strength with every further player.
 - Coins (copper, silver, gold) and goods (food, draughts, odds and ends to sell). Merchants, buyback while the window is open.
 - New characters know two abilities. Trainers teach the rest and ranks 2–4 (+7 % each) for coins. Characters older than M8 know everything of their level, as before.
 - Potions share a 45 s timer and work in combat; food works only out of combat. A rest at the inn: 25 % more experience from kills for 20 min.
