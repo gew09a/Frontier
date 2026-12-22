@@ -1,6 +1,7 @@
 import { NODES, NODE_IDS, type NodeId, type NodeState, type NodeStates } from '../data/nodes.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import type { Collider } from '../world.ts';
+import type { GrowthKind } from '../continent/growth.ts';
 import { ROADS, ashAt, roadDistance, FRONTIER_BOUNDS } from './terrain.ts';
 
 /**
@@ -282,9 +283,12 @@ export function structureColliders(list: readonly Structure[]): Collider[] {
   return out;
 }
 
-export type ScatterKind = 'tree' | 'pine' | 'deadtree' | 'boulder' | 'obsidian'
+/** What the old frontier and Briarvale are planted with. */
+export type HomeScatterKind = 'tree' | 'pine' | 'deadtree' | 'boulder' | 'obsidian'
   /** Briarvale only. */
   | 'oak' | 'beech' | 'fir' | 'snag' | 'birch' | 'willow' | 'webtree';
+/** The rest grows on the continent: continent/growth.ts. */
+export type ScatterKind = HomeScatterKind | GrowthKind;
 export interface ScatterProp { kind: ScatterKind; x: number; z: number; r: number; h: number; s: number; yaw: number; seed: number }
 
 let scattered: ScatterProp[] | null = null;
@@ -304,9 +308,9 @@ export function worldScatter(): readonly ScatterProp[] {
     if (rng() > 0.25 + wood * 0.35) continue;
     if (out.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < 12)) continue;
     const ash = ashAt(x, z), roll = rng();
-    const kind: ScatterKind = ash > 0.6 ? (roll < 0.5 ? 'deadtree' : roll < 0.8 ? 'obsidian' : 'boulder') : ash > 0.25 ? (roll < 0.45 ? 'pine' : roll < 0.75 ? 'deadtree' : 'boulder') : roll < 0.5 ? 'tree' : roll < 0.82 ? 'pine' : 'boulder';
+    const kind: HomeScatterKind = ash > 0.6 ? (roll < 0.5 ? 'deadtree' : roll < 0.8 ? 'obsidian' : 'boulder') : ash > 0.25 ? (roll < 0.45 ? 'pine' : roll < 0.75 ? 'deadtree' : 'boulder') : roll < 0.5 ? 'tree' : roll < 0.82 ? 'pine' : 'boulder';
     const s = 0.8 + rng() * 0.6;
-    const base = { tree: { r: 0.55, h: 5.5 }, pine: { r: 0.5, h: 6.5 }, deadtree: { r: 0.45, h: 4 }, boulder: { r: 1.2, h: 2.2 }, obsidian: { r: 0.9, h: 3 } }[kind];
+    const base = { tree: { r: 0.55, h: 5.5 }, pine: { r: 0.5, h: 6.5 }, deadtree: { r: 0.45, h: 4 }, boulder: { r: 1.2, h: 2.2 }, obsidian: { r: 0.9, h: 3 } }[kind as 'tree' | 'pine' | 'deadtree' | 'boulder' | 'obsidian'];
     out.push({ kind, x, z, r: base.r * s, h: base.h * s, s, yaw: rng() * Math.PI * 2, seed: Math.floor(rng() * 1e9) });
   }
   scattered = out;
