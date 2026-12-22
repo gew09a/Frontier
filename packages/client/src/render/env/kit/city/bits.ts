@@ -16,15 +16,16 @@ export function footing(v: number, d: Detail): Prop {
   if (f.k !== 'box') return [];
   const w = f.hx * 2 + 0.24, z = f.hz * 2 + 0.24, out: Prop = [part(block(w * 1.03, DEEP, z * 1.03, { y0: -DEEP, tx: 0.97, tz: 0.97 }), FIELD)];
   // Big stones at the corners, where the weight is.
-  if (!d) out.push(part(join(...[-1, 1].flatMap((sx) => [-1, 1].flatMap((sz) => [0, 1, 2, 3].map((i) => xf(block(i % 2 ? 0.7 : 0.5, 0.46, i % 2 ? 0.5 : 0.7, { bev: 0.04 }), { p: [sx * (w / 2 - 0.2 + i * 0.012), -0.3 - i * 0.52, sz * (z / 2 - 0.2 + i * 0.012)] }))))), { ...FIELD, c: '#807767', fade: undefined })); 
+  if (!d) out.push(part(join(...[-1, 1].flatMap((sx) => [-1, 1].flatMap((sz) => [0, 1, 2, 3].map((i) => xf(block(i % 2 ? 0.7 : 0.5, 0.46, i % 2 ? 0.5 : 0.7, { bev: 0.04 }), { p: [sx * (w / 2 - 0.2 + i * 0.012), -0.3 - i * 0.52, sz * (z / 2 - 0.2 + i * 0.012)] }))))), { ...FIELD, c: '#807767', fade: [-9, -8, 1] }));
   return out;
 }
 
 /** Down from a door that ended up above the street. The top step is at the sill. */
 export function steps(_v: number, d: Detail): Prop {
   const out: Poly[] = [], n = d ? 5 : 11, rise = d ? 0.42 : 0.19, run = d ? 0.66 : 0.3;
-  for (let i = 0; i < n; i++) out.push(xf(block(1.9 + i * 0.03, rise * (n - i) + 0.1, run + 0.02, { y0: -rise * (n - i) - 0.1 - (i + 0) * 0 }), { p: [0, -i * rise + (n - i) * 0, 0.16 + i * run] }));
-  return [part(join(...out), { ...stone(2.6, '#7d7566', '#5e574c'), fade: undefined })];
+  // Each step is a block down to the lowest one: from the side it is a wall, not a ladder.
+  for (let i = 0; i < n; i++) out.push(xf(block(1.9 + i * 0.03, rise * (n - i), run + 0.02, { y0: -rise * n }), { p: [0, 0, 0.16 + i * run] }));
+  return [part(join(...out), { ...stone(2.6, '#7d7566', '#5e574c'), fade: [-9, -8, 1] })];
 }
 
 /** Beds with something to eat in them. Lies on the ground, 5.2 by 3. */
@@ -98,7 +99,7 @@ export function crane(_v: number, d: Detail): Prop {
 
 const HULL = (l: number, w: number, h: number): Poly => {
   const rings = [-1, -0.8, -0.45, 0, 0.45, 0.78, 1].map((t) => ({ t, w: w * Math.sqrt(Math.max(0.02, 1 - Math.abs(t) ** 2.6)), low: h * (0.12 + 0.55 * Math.abs(t) ** 3), up: h * (1 + 0.35 * t * t + (t < 0 ? 0.25 * t * t : 0.1 * t)) }));
-  return warp(xf(loft(rings.map((r) => ({ y: r.t * l, rx: Math.max(0.03, r.w), rz: 1, sq: 0.35 })), { n: 12 }), { r: [Math.PI / 2, 0, 0] }), (x, y, z) => { const t = Math.max(-1, Math.min(1, z / l)), i = Math.min(rings.length - 2, Math.max(0, rings.findIndex((r, k) => k + 1 < rings.length && rings[k + 1]!.t >= t))), a = rings[i]!, b = rings[i + 1]!, q = (t - a.t) / (b.t - a.t), low = a.low + (b.low - a.low) * q, up = a.up + (b.up - a.up) * q; return [x, y > 0 ? up * Math.min(1, y * 1.2) : low + (low - 0) * y, z]; });
+  return warp(xf(loft(rings.map((r) => ({ y: r.t * l, rx: Math.max(0.03, r.w), rz: 1, sq: 0.35 })), { n: 12 }), { r: [Math.PI / 2, 0, 0] }), (x, y, z) => { const t = Math.max(-1, Math.min(1, z / l)), i = Math.min(rings.length - 2, Math.max(0, rings.findIndex((r, k) => k + 1 < rings.length && rings[k + 1]!.t >= t))), a = rings[i]!, b = rings[i + 1]!, q = (t - a.t) / (b.t - a.t), low = a.low + (b.low - a.low) * q, up = a.up + (b.up - a.up) * q; return [x, y > 0 ? up * Math.min(1, y * 1.2) : low * (1 + y), z]; });
 };
 /** A fishing smack, sail furled: afloat with y = 0 at the water. */
 export function boat(v: number, d: Detail): Prop {

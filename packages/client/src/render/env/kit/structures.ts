@@ -16,6 +16,7 @@ import { bones, burrowHut, candleCluster, cliff, cocoon, mineEntrance, oreCart, 
 import { angelStatue, banditTent, barricade, brokenTower, castleGate, castleTower, castleWall, crypt, freshGrave, gibbet, gravestone, ironFence, lootPile, throneRuin, thornWall } from './vale/ruin.ts';
 import { archeryButt, barrels, cart, crates, flowerBed, hedge, lampPost, noticeBoard, signpost, trainingDummy, weaponRack } from './vale/street.ts';
 import { armory, fountain, inn, mageTower, store } from './vale/town.ts';
+import { cityKit, type CityKitId } from './city/index.ts';
 import type { Harm } from './wreck.ts';
 
 /** Column of smoke or steam a structure gives off: local position, puff size, how dark. */
@@ -29,7 +30,7 @@ export interface KitEntry {
 }
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
-export type KitId = StructureKind | 'fresh_grave' | 'ash_tower' | 'bush' | ScatterKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel';
+export type KitId = StructureKind | 'fresh_grave' | 'ash_tower' | 'bush' | ScatterKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | CityKitId;
 /** What a Metropolis builds where a City would build something plainer. Same footprints. */
 const METRO: Readonly<Partial<Record<StructureKind, KitId>>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', townhouse: 'metro_house', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel' };
 
@@ -50,7 +51,7 @@ const VALE_KIT: Readonly<Record<ValeStructureKind, KitEntry>> = {
 /** Undergrowth: hazel, dogwood in autumn, juniper, heather, and thorns that have seen better years. */
 const BUSHES: readonly Leaves[] = [BEECH, RUSSET, HEMLOCK, ['#4c3a47', '#725868', '#93788a'], SICKLY];
 
-export const KIT: Readonly<Record<KitId, KitEntry>> = {
+const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   ...VALE_KIT, fresh_grave: many(3, freshGrave),
   waystone: one(waystone), campfire: one(campfire, smoke(0, 1.5, 0, 0.13, 0.2)), tent: many(3, campTent),
   cottage: many(3, cottage, (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), longhouse: many(2, longhouse, () => smoke(2.2, 7.3, 0, 0.6)), storehouse: one(storehouse),
@@ -73,10 +74,12 @@ export const KIT: Readonly<Record<KitId, KitEntry>> = {
   obsidian: many(3, (v, d) => (d ? [part(shard(mulberry32(v + 5), 3.3, 0.6, 4, 0.12), { c: PAL.obsidian, v: 0.1, top: 0.3 })] : shards(3.2, 70 + v * 9, 5, v !== 1))),
 };
 
+export const KIT: Readonly<Record<KitId, KitEntry>> = { ...BASE, ...cityKit(BASE) };
+
 /** Kinds that only ever stand in Briarvale. */
 const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), 'fresh_grave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree']);
 /** Everything the frontier may need, wrecks aside. Briarvale names its own kinds. */
-export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(KIT) as KitId[]).filter((k) => !VALE_ONLY.has(k));
+export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(BASE) as KitId[]).filter((k) => !VALE_ONLY.has(k));
 
 /** Kinds a siege can visibly hurt. Waystone and storehouse always stand: respawn and quests depend on them. */
 const HURT: ReadonlySet<StructureKind> = new Set(['cottage', 'longhouse', 'smithy', 'market', 'chapel', 'townhouse', 'guildhall', 'windmill', 'field', 'well', 'palisade', 'palisade_gate', 'stone_wall', 'stone_gate', 'watchtower', 'round_tower', 'keep', 'grand_spire', 'statue', 'banner']);
