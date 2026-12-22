@@ -74,8 +74,7 @@ export const VALE_FX: Readonly<Record<string, AbilityFx>> = {
     cast: strain({ r: 1.1, dust: 26 }),
     ground: [dirt(12, 0.5, { along: [-4.5, -2], cone: 0.8, size: [0.24, 0.5] })],
     release: [{ k: 'line', glyph: 'streak', axis: 'along', ramp: 'wind', stage: [0.8, 2.6], ms: 340, len: [1.2, 3.2], width: [1.1, 0.5], follow: true, hold: 0.4, alpha: 0.6 }],
-    // The claws come first; the weight behind them needs another third of a second to arrive.
-    land: [...claws(2.8, 1.3, 'bone', { y: 0.8, ms: 300 }), { k: 'shake', amount: 0.22 }, { k: 'decal', at: 320, style: 'shock', ramp: 'dust', stage: [0.2, 2.2], ms: 420, r: [0.8, 2.9], width: 0.8, ease: 'outQ', hold: 0.25 }, dirt(14, 1.2, { at: 320, size: [0.24, 0.5] }), clods(9, 1.0, { at: 320 }), { k: 'shake', at: 320, amount: 0.2 }],
+    land: [...claws(2.8, 1.3, 'bone', { y: 0.8, ms: 300 }), { k: 'shake', amount: 0.36 }, { k: 'decal', at: 40, style: 'shock', ramp: 'dust', stage: [0.2, 2.2], ms: 420, r: [0.8, 2.9], width: 0.8, ease: 'outQ', hold: 0.25 }, dirt(14, 1.2, { at: 40, size: [0.24, 0.5] }), clods(9, 1.0, { at: 40 })],
   },
   e_call_pack: summons('wind', 7),
   e_maul_swipe: {

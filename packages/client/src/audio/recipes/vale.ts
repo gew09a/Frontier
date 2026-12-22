@@ -24,11 +24,11 @@ export const pounce = (t: Track): void => {
   t.voice({ dur: 0.26, f: glide(130, 215, 0.2), amp: bell(0.26, 0.4, 1), formants: [[470, 4, 1], [1080, 5, 0.6], [2250, 6, 0.2]], rough: 1, breath: 0.6 });
   t.noise({ dur: 0.42, f: (x) => 300 + 1000 * bell(0.42, 0.45, 1)(x), q: 1.1, amp: (x) => 0.9 * bell(0.42, 0.4, 1.4)(x) }); t.drive(1.4);
 };
-/** Claws first, then the weight: see e_pounce in the effects. */
+/** Claws, and the weight right behind them: see e_pounce in the effects. */
 export const pounceLand = (t: Track): void => {
   for (const at of [0, 0.022, 0.05]) t.noise({ at, dur: 0.13, f: glide(2300, 900, 0.1), q: 1.4, amp: (x) => 0.8 * perc(0.0015, 0.07)(x) });
   t.tone({ dur: 0.2, f: glide(150, 70, 0.06), amp: (x) => 0.9 * perc(0.002, 0.12)(x) });
-  boom(t, 0.32, 1.1); t.noise({ at: 0.32, dur: 0.4, type: 'lp', f: glide(2100, 260, 0.26), amp: (x) => 1.4 * perc(0.002, 0.24)(x) }); grit(t, 14, 0.34, 0.8, 1500, 0.3);
+  boom(t, 0.04, 1.1); t.noise({ at: 0.04, dur: 0.4, type: 'lp', f: glide(2100, 260, 0.26), amp: (x) => 1.4 * perc(0.002, 0.24)(x) }); grit(t, 14, 0.06, 0.52, 1500, 0.3);
   t.drive(1.9);
 };
 export const maul = (t: Track): void => {

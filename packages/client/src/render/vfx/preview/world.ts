@@ -175,13 +175,19 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
       }
       if (tg?.at === 'target' && def.fx.cast === 'throw') after(c.end - now - 560, () => { a.cast = null; a.view.play('throw', 800); });
       // Slams and sweeps drop out of the wind-up a beat before the end, so the weapon lands on it.
-      else if (tg && def.fx.cast !== 'shout') after(c.end - now - 80, () => { a.cast = null; a.view.setCasting(null); a.view.play(def.fx.cast as CharacterAction); });
+      else if (tg && def.fx.cast !== 'shout' && def.fx.cast !== 'dash') after(c.end - now - 80, () => { a.cast = null; a.view.setCasting(null); a.view.play(def.fx.cast as CharacterAction); });
+      // A leap leaves before its warning ends and lands with it.
+      if (tg) for (const ef of def.effects) if (ef.t === 'dash') after(c.end - now - ef.seconds * 1000, () => {
+        const d = tg.at === 'target' ? Math.max(0.5, dist(a, target) - 1.6) : ef.distance;
+        emit({ e: 'dash', id: a.id, leap: { abil, x: a.x, z: a.z, yaw: a.yaw } });
+        a.view.setCasting(null); a.view.strike('dash', ef.seconds, true);
+        dash(a, Math.sin(a.yaw) * d, Math.cos(a.yaw) * d, ef.seconds, ef.hop);
+      });
       after(c.end - now, () => {
         a.cast = null;
         if (!tg) { goOff(def, a, target, 0, {}); return; }
         if (def.fx.cast === 'shout') a.view.play('shout');
         emit({ e: 'fire', src: a.id, abil, target: null, x: a.x, z: a.z, yaw: a.yaw, at: now, hitAt: now + 35 });
-        for (const ef of def.effects) if (ef.t === 'dash') { const d = Math.min(ef.distance, tg.at === 'target' ? Math.max(0.5, dist(a, target) - 1.6) : Infinity); dash(a, Math.sin(a.yaw) * d, Math.cos(a.yaw) * d, ef.seconds, ef.hop); }
         if (tg.at !== 'scatter') after(35, () => hurt(a, target, abil, def.school));
       });
     },

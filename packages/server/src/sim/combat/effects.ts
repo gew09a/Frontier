@@ -70,13 +70,13 @@ export function launch(zone: Zone, impact: Impact): void {
 }
 
 /** The part of an ability that happens to its caster. */
-export function runSelfEffects(zone: Zone, src: Entity, by: Attacker, def: AbilityDef, target: Entity | null): void {
+export function runSelfEffects(zone: Zone, src: Entity, by: Attacker, def: AbilityDef, target: Entity | null, leapt = false): void {
   for (const f of def.effects) {
     switch (f.t) {
       case 'resource': if (src.kind === 'player') gainResource(src, f.amount); break;
       case 'aura': if (f.on === 'self') applyAura(zone, src, f.aura, by, zone.now); break;
       case 'toggleAura': toggleAura(zone, src, f.aura, by, zone.now); break;
-      case 'dash': dash(zone, src, f, target); break;
+      case 'dash': if (!leapt) dash(zone, src, f, target); break;
       case 'summon': if (src.kind === 'enemy') summon(zone, src, f.enemy, f.count); break;
       default: break;
     }
@@ -89,6 +89,15 @@ function dash(zone: Zone, src: Entity, f: { dir: 'back' | 'forward'; distance: n
   const reach = f.dir === 'forward' && target ? Math.max(0.5, distance(src, target) - src.radius - target.radius - 0.3) : Infinity;
   startDash(src.move, Math.sin(yaw), Math.cos(yaw), Math.min(f.distance, reach), f.seconds, f.hop);
   emitAt(zone, { e: 'dash', id: src.id }, src.move.x, src.move.z);
+}
+
+/** The leap at the end of a wind-up: to the middle of its warning, or as far as it goes along it. */
+export function leapAt(zone: Zone, src: Entity, abil: string, f: { distance: number; seconds: number; hop: number }, to: { x: number; z: number } | null): void {
+  const m = src.move, yaw = to ? Math.atan2(to.x - m.x, to.z - m.z) : m.yaw;
+  // Whoever still stands there is hit, not stood upon.
+  const far = to ? Math.max(0.5, Math.hypot(to.x - m.x, to.z - m.z) - src.radius - 0.5) : f.distance;
+  startDash(m, Math.sin(yaw), Math.cos(yaw), far, f.seconds, f.hop);
+  emitAt(zone, { e: 'dash', id: src.id, leap: { abil, x: round3(m.x), z: round3(m.z), yaw: round3(yaw) } }, m.x, m.z);
 }
 
 /** Land everything that is due, in the order it was meant to land. */

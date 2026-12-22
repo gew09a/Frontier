@@ -74,6 +74,19 @@ describe('director', () => {
     expect(s.log.at(-1)).toBe('late');
   });
 
+  it('shows the leap of a warned blow when it leaves the ground, and not again when it lands', () => {
+    const s = stage(), leap = { abil: 'e_pounce', x: 0, z: 0, yaw: 0 };
+    s.bus.emit({ e: 'dash', id: ME, leap });
+    expect(s.log).toEqual(['release e_pounce']);
+    s.at(460); s.fire('e_pounce', 460, null);
+    expect(s.log.filter((l) => l === 'release e_pounce')).toHaveLength(1);
+    // Called off in the air: the next one starts afresh.
+    s.bus.emit({ e: 'dash', id: ME, leap });
+    s.bus.emit({ e: 'castStop', src: ME, abil: 'e_pounce', reason: 'interrupted' });
+    s.fire('e_pounce', 900, null);
+    expect(s.log.filter((l) => l === 'release e_pounce')).toHaveLength(3);
+  });
+
   it('takes a refused cast back without an impact', () => {
     const s = stage();
     s.fire('quick_shot', 400);

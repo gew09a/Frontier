@@ -56,6 +56,8 @@ export interface EnemyCast {
   target: number | null;
   start: number;
   end: number;
+  /** Already in the air, on the way to where the warning is. */
+  leapt: boolean;
 }
 
 /** What lands when something goes off. Auto-attacks and abilities share it. */

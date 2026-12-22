@@ -333,3 +333,36 @@ describe('pulling an enemy that has been standing around', () => {
     expect(a.events('dmg').some((d) => d.src === e.id && d.dst === w.p.id)).toBe(true);
   });
 });
+
+describe('a leap at the end of a warning', () => {
+  const leaper = (enemy: 'greymaw' | 'rusk', abil: string, gap: number) => {
+    const a = createArena(emptyField([mob(enemy)]), 3);
+    const e = a.enemy(enemy);
+    e.def = { ...e.def, abilities: [abil], auto: { ...e.def.auto, range: -10 } };
+    const s = a.join('warrior', 0, gap);
+    a.run(15_000, () => e.casting !== null);
+    return { a, e, s, cast: e.casting! };
+  };
+
+  it('is in the air before the warning ends, lands in the middle of it, and leaps once', () => {
+    const { a, e, cast } = leaper('greymaw', 'e_pounce', 8);
+    const at = a.events('tele')[0]!;
+    a.run(3000, () => a.events('fire').some((f) => f.abil === 'e_pounce'));
+    const leaps = a.events('dash').filter((d) => d.id === e.id);
+    expect(leaps).toHaveLength(1);
+    expect(leaps[0]!.leap?.abil).toBe('e_pounce');
+    // Bodies are seen 110 ms late, so on screen it touches down as the circle closes.
+    expect(cast.end - leaps[0]!.t).toBeGreaterThanOrEqual(400);
+    expect(cast.end - leaps[0]!.t).toBeLessThanOrEqual(470);
+    expect(Math.hypot(e.move.x - at.x, e.move.z - at.z)).toBeLessThan(e.radius + 1.2);
+  });
+
+  it('runs along its line, and still hits whoever stays on it', () => {
+    const { a, e, s } = leaper('rusk', 'e_sabre_rush', 7);
+    const from = { x: e.move.x, z: e.move.z };
+    a.run(3000, () => a.events('dmg').some((d) => d.abil === 'e_sabre_rush'));
+    expect(a.events('dmg').filter((d) => d.abil === 'e_sabre_rush' && d.dst === s.p.id)).toHaveLength(1);
+    expect(Math.hypot(e.move.x - from.x, e.move.z - from.z)).toBeGreaterThan(5);
+    expect(a.events('dash').filter((d) => d.id === e.id)).toHaveLength(1);
+  });
+});

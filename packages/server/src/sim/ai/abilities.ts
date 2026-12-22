@@ -1,5 +1,5 @@
-import { ENEMY_ABILITIES, type EnemyAbilityDef } from '@frontier/shared';
-import { emitFire, fireAbility, runSelfEffects } from '../combat/effects.ts';
+import { ENEMY_ABILITIES, INTERP_DELAY_MS, type EnemyAbilityDef } from '@frontier/shared';
+import { emitFire, fireAbility, leapAt, runSelfEffects } from '../combat/effects.ts';
 import { canSee, edgeDistance, livingPlayer, snapshotAttacker } from '../combat/rules.ts';
 import { stopCasting } from '../combat/stopCasting.ts';
 import { commitTelegraphs, startTelegraphs } from '../combat/telegraphs.ts';
@@ -62,7 +62,7 @@ export function tryAbility(zone: Zone, e: EnemyEntity, foe: PlayerEntity): 'cast
     return null;
   }
   const start = zone.now, end = zone.now + def.castMs;
-  e.casting = { def, target, start, end };
+  e.casting = { def, target, start, end, leapt: false };
   e.cast = { abil: def.id, start: round2(start), end: round2(end), target, interruptible: def.interruptible };
   emitAt(zone, { e: 'castStart', src: e.id, abil: def.id, target, start: e.cast.start, end: e.cast.end }, e.move.x, e.move.z);
   startTelegraphs(zone, e, def, foe, start, end);
@@ -92,7 +92,7 @@ export function continueCast(zone: Zone, e: EnemyEntity): boolean {
   if (def.telegraph) {
     commitTelegraphs(zone, e);
     emitFire(zone, e, def.id, cast.target, zone.now);
-    runSelfEffects(zone, e, snapshotAttacker(e), def, null);
+    runSelfEffects(zone, e, snapshotAttacker(e), def, null, cast.leapt);
   } else fireAbility(zone, e, def, cast.target);
   return false;
 }
@@ -102,4 +102,15 @@ export function continueCast(zone: Zone, e: EnemyEntity): boolean {
  * wins, and before telegraphs are judged, so a blow lands on the very tick its warning ends.
  */
 export const runEnemyCasts = (zone: Zone): void => forEach(zone, zone.enemies, 'casting', finishDue);
-const finishDue = (zone: Zone, e: EnemyEntity): void => { if (e.casting && e.casting.end <= zone.now) continueCast(zone, e); };
+const finishDue = (zone: Zone, e: EnemyEntity): void => {
+  const cast = e.casting;
+  if (!cast) return;
+  if (cast.end <= zone.now) { continueCast(zone, e); return; }
+  if (cast.leapt || !cast.def.telegraph) return;
+  // A leap lands as its warning ends, not after. Others see bodies a little in the past, so it leaves earlier by that much.
+  const leap = cast.def.effects.find((f) => f.t === 'dash');
+  if (!leap || zone.now < cast.end - leap.seconds * 1000 - INTERP_DELAY_MS) return;
+  cast.leapt = true;
+  const at = cast.def.telegraph.at === 'target' ? zone.telegraphs.find((t) => t.by.id === e.id && t.abil === cast.def.id && !t.committed) : undefined;
+  leapAt(zone, e, cast.def.id, leap, at ?? null);
+};

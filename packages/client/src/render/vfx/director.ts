@@ -72,6 +72,8 @@ export function createDirector(bus: EventBus, serverNow: () => number, selfId: (
   const flights: Flight[] = [];
   const warnings: Warning[] = [];
   const pending: Pending[] = [];
+  /** In the air before their `fire`: what lets go of the ground has been shown. */
+  const leapt = new Set<number>();
   let lastFrame = -1;
   let seed = 1;
 
@@ -79,7 +81,7 @@ export function createDirector(bus: EventBus, serverNow: () => number, selfId: (
 
   const onFire = (ev: FireEvent) => {
     const def = abilityOf(ev.abil);
-    each((s) => s.release?.(ev, def));
+    if (!leapt.delete(ev.src) || ev.abil === null) each((s) => s.release?.(ev, def));
     if (ev.target !== null && hasFlight(ev, def)) {
       const f: Flight = { fire: ev, def, start: serverNow(), landed: 0, x: 0, y: 0, z: 0, placed: false, trail: 0, seed: seed++ };
       flights.push(f);
@@ -120,6 +122,13 @@ export function createDirector(bus: EventBus, serverNow: () => number, selfId: (
   const offs = [
     bus.on('local:cast', (ev) => each((s) => s.press?.(ev.abil, ev.target, ev.instant))),
     bus.on('fire', onFire),
+    bus.on('dash', ({ id, leap }) => {
+      if (!leap) return;
+      const def = abilityOf(leap.abil), at = serverNow();
+      leapt.add(id);
+      each((s) => s.release?.({ e: 'fire', src: id, abil: leap.abil, target: null, x: leap.x, z: leap.z, yaw: leap.yaw, at, hitAt: at }, def));
+    }),
+    bus.on('castStop', (ev) => leapt.delete(ev.src)),
     bus.on('dmg', onDamage),
     bus.on('heal', (ev) => { const def = abilityOf(ev.abil); if (ev.kind === 'direct') contact(ev.src, ev.abil); each((s) => s.heal?.(ev, def)); }),
     bus.on('local:rollback', (ev) => {
@@ -146,7 +155,7 @@ export function createDirector(bus: EventBus, serverNow: () => number, selfId: (
       w.state = 'stopped'; w.at = now;
       each((s) => s.warnStop?.(w));
     }),
-    bus.on('local:zone', () => { flights.length = 0; warnings.length = 0; pending.length = 0; }),
+    bus.on('local:zone', () => { flights.length = 0; warnings.length = 0; pending.length = 0; leapt.clear(); }),
   ];
 
   return {

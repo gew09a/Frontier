@@ -172,7 +172,8 @@ export type GameEvent =
   | { e: 'learned'; abil: string; rank: number }
   /** First time in a place. */
   | { e: 'discovered'; area: AreaId }
-  | { e: 'dash'; id: number }
+  /** `leap`: a wind-up that ends in this leap. It lands when the warning does, so it starts before the `fire`. */
+  | { e: 'dash'; id: number; leap?: { abil: string; x: number; z: number; yaw: number } }
   | { e: 'say'; id: number; text: string };
 
 export interface InventoryState { bag: ItemInstance[]; gear: Record<GearSlot, ItemInstance | null>; total: ItemStats; /** Copper. */ coins: number; /** Good → how many. Never zero. */ goods: Goods }

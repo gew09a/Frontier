@@ -118,7 +118,15 @@ export function createCombatActions(d: CombatActionsDeps): CombatActions {
 
   bus.on('fire', onFire);
   bus.on('dmg', onDamage);
-  bus.on('dash', (ev) => { const e = get(ev.id); if (e && !e.isSelf && !e.view?.winding) e.view?.play('dash'); });
+  bus.on('dash', (ev) => {
+    const e = get(ev.id);
+    if (!e || e.isSelf) return;
+    if (ev.leap && e.cast?.abil === ev.leap.abil && e.releasedCast !== ev.leap.abil) {
+      // The blow is the landing: the body is in the air until the warning ends.
+      e.releasedCast = ev.leap.abil;
+      strike(e, 'dash', clock.arrival(e.cast.end), ev.leap.abil, true);
+    } else if (!ev.leap && !e.view?.winding) e.view?.play('dash');
+  });
   bus.on('loot', () => state.me?.view?.play('loot'));
   bus.on('castStop', (ev) => {
     const e = get(ev.src);
