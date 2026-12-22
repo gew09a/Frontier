@@ -108,10 +108,16 @@ export interface Intents {
   toggleAuto(): void;
   interact(id: number): void;
   loot(id: number): void;
-  equip(uid: string): void;
-  unequip(slot: GearSlot): void;
+  /** `place`: which finger; left out, wherever it makes most sense. */
+  equip(uid: string, place?: GearSlot): void;
+  /** `at`: which square of the bag. */
+  unequip(slot: GearSlot, at?: number): void;
+  swapWorn(a: GearSlot, b: GearSlot): void;
   destroyItem(uid: string): void;
-  quest(action: 'accept' | 'abandon' | 'turnin', questId: string): void;
+  moveItem(uid: string, to: number): void;
+  sortBag(): void;
+  /** `rewardChoice`: handing in, which of the things offered. */
+  quest(action: 'accept' | 'abandon' | 'turnin', questId: string, rewardChoice?: number): void;
   /** Between bag and storehouse; the answer is a new state.bank and state.inv. */
   bank(action: 'deposit' | 'withdraw', uid: string): void;
   /** Something other than a quest from the person I am talking to. Answers: state.shop, state.trainer, or an aura. */

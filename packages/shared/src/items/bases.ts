@@ -21,6 +21,7 @@ const PIECE: Readonly<Record<ArmorClass, Readonly<Record<string, string>>>> = {
   leather: { head: 'Hood', shoulders: 'Spaulders', chest: 'Jerkin', wrists: 'Bracers', hands: 'Gloves', waist: 'Belt', legs: 'Breeches', feet: 'Boots' },
   mail: { head: 'Helm', shoulders: 'Pauldrons', chest: 'Hauberk', wrists: 'Vambraces', hands: 'Gauntlets', waist: 'Girdle', legs: 'Chausses', feet: 'Sabatons' },
 };
+export const ARMOR_NAMES: Readonly<Record<ArmorClass, string>> = { cloth: 'Cloth', leather: 'Leather', mail: 'Mail' };
 export const WEAPON_NAMES: Readonly<Record<WeaponType, string>> = {
   sword: 'Sword', axe: 'Axe', mace: 'Mace', dagger: 'Dagger', wand: 'Wand', bow: 'Bow', greatsword: 'Greatsword', greataxe: 'Greataxe', maul: 'Maul', staff: 'Staff',
   shield: 'Shield', offblade: 'Parrying Blade', orb: 'Orb', tome: 'Tome', quiver: 'Quiver',
