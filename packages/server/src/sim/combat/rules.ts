@@ -40,10 +40,13 @@ export function canSee(zone: Zone, a: Entity, b: Entity): boolean {
   return a === b || !lineOfSightBlocked(zone.collision, a.move.x, a.move.z, b.move.x, b.move.z);
 }
 
+/** A named enemy of Briarvale holds out longer, and hits harder, the more people it has against it. `share`: how much of that counts. */
+export const crowdFactor = (e: Entity, share: number): number => (e.kind === 'enemy' && e.def.crowd !== undefined ? 1 + e.def.crowd * share * Math.max(0, e.credit.size - 1) : 1);
+
 export function snapshotAttacker(e: Entity): Attacker {
   return {
     // Guards fight on the players' side.
-    id: e.id, kind: e.kind === 'enemy' ? 'enemy' : 'player', level: e.level, power: e.stats.power, crit: e.stats.crit, done: e.mods.done,
+    id: e.id, kind: e.kind === 'enemy' ? 'enemy' : 'player', level: e.level, power: e.stats.power, crit: e.stats.crit, done: e.mods.done * crowdFactor(e, 0.5),
     threat: e.mods.threat * (e.kind === 'player' ? CLASSES[e.classId].threatMult : 1),
     skill: 1,
   };

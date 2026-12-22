@@ -31,6 +31,8 @@ export interface EnemyDef {
   abilityGapMs: readonly [number, number];
   /** Stuns do not stick. Interrupts still work on interruptible casts. */
   stunImmune?: boolean;
+  /** Meant for one as well as for five: everybody who joins in makes it this much tougher, as a share of what it is alone. */
+  crowd?: number;
   xp: number;
   loot: string;
   /** What it has in its pockets besides gear (see SPOILS in goods.ts). */

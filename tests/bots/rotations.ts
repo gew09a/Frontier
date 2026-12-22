@@ -40,7 +40,7 @@ function dodge(a: Arena, s: SimPlayer, skill: Skill): boolean {
   return false;
 }
 
-const ready = (a: Arena, s: SimPlayer, abil: string): boolean => (s.p.self.cds[abil] ?? 0) <= a.now + 350 && s.p.self.res >= ABILITIES[abil]!.cost && s.p.level >= ABILITIES[abil]!.levelReq;
+const ready = (a: Arena, s: SimPlayer, abil: string): boolean => (s.p.self.cds[abil] ?? 0) <= a.now + 350 && s.p.self.res >= ABILITIES[abil]!.cost && s.p.level >= ABILITIES[abil]!.levelReq && (!s.p.skills || (s.p.skills[abil] ?? 0) > 0);
 /** Press once per opening: when nothing is queued and the GCD or cast is nearly over. */
 const open = (a: Arena, s: SimPlayer): boolean => !s.p.queued && Math.max(s.p.self.gcdEnd, s.p.casting?.end ?? 0) <= a.now + 300;
 const gap = (s: SimPlayer, e: EnemyEntity): number => Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z) - e.radius;

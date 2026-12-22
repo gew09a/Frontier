@@ -23,18 +23,18 @@ export interface AreaDef {
 const area = (id: AreaId, name: string, x: number, z: number, r: number, levels: AreaDef['levels'], blurb: string): AreaDef => ({ id, name, x, z, r, levels, blurb });
 
 export const AREAS: Readonly<Record<AreaId, AreaDef>> = {
-  larkwell: area('larkwell', 'Larkwell', 0, 120, 58, null, 'A walled market town. Trainers, merchants, an inn and a storehouse.'),
-  goldmeadow: area('goldmeadow', 'Goldmeadow Farms', -152, 186, 68, [1, 2], 'Wheat, a windmill, and boars that have found both.'),
-  southwood: area('southwood', 'The Southwood', 138, 226, 70, [1, 3], 'Old oaks. Wolves hunt under them, and bears further in.'),
-  stillmere: area('stillmere', 'Stillmere', 212, 52, 80, [3, 4], 'A cold lake with a fishing hamlet, and boglings in the reeds.'),
-  crossways: area('crossways', 'The Old North Road', 2, -12, 58, [2, 3], 'Wolves and boars cross here. So do people who should not.'),
-  candlepit: area('candlepit', 'Candlepit Quarry', -226, 38, 64, [3, 5], 'Abandoned to the burrowkin and their candles.'),
-  webwood: area('webwood', 'The Webwood', -186, -126, 82, [4, 6], 'Dark pines, strung with silk.'),
-  northwatch: area('northwatch', 'Northwatch Camp', 14, -98, 24, null, 'The town watch holds the road here.'),
-  redsash: area('redsash', 'Redsash Hold', 98, -172, 64, [5, 7], 'Bandits, in and around a broken tower.'),
-  barrowfield: area('barrowfield', 'The Barrowfield', 228, -176, 74, [6, 7], 'The dead of three wars, and they are not resting.'),
-  thornkeep: area('thornkeep', 'Thornkeep', -36, -256, 58, [7, 8], 'A ruined castle. Somebody still sits on its throne.'),
-  dawnroad: area('dawnroad', 'The Dawnhold Road', 296, 140, 26, null, 'East, out of the vale, to Dawnhold and the frontier.'),
+  larkwell: area('larkwell', 'Larkwell', 0, 120, 58, null, 'A walled town holding out. Trainers, merchants, an inn, and fresh graves by the gate.'),
+  goldmeadow: area('goldmeadow', 'Goldmeadow Farms', -152, 186, 68, [1, 2], 'The last wheat in the vale. Boars have been at the graves behind the barn.'),
+  southwood: area('southwood', 'The Southwood', 138, 226, 70, [1, 3], 'Old oaks and no birdsong. Wolves hunt under them, bears further in.'),
+  stillmere: area('stillmere', 'Stillmere', 212, 52, 80, [3, 4], 'A cold lake with an empty dock. Boglings sit along the shore at dusk.'),
+  crossways: area('crossways', 'The Old North Road', 2, -12, 58, [2, 3], 'Burnt carts on both sides. Wolves have learned to wait here.'),
+  candlepit: area('candlepit', 'Candlepit Quarry', -226, 38, 64, [3, 5], 'Forty men went down. There are lights in the tunnels, and they aren\'t miners.'),
+  webwood: area('webwood', 'The Webwood', -186, -126, 82, [4, 6], 'Dark pines strung with silk, and things hanging in it.'),
+  northwatch: area('northwatch', 'Northwatch Camp', 14, -98, 24, null, 'What\'s left of the town watch holds the road here.'),
+  redsash: area('redsash', 'Redsash Hold', 98, -172, 64, [5, 7], 'Deserters in a broken tower, wearing what they took from the dead.'),
+  barrowfield: area('barrowfield', 'The Barrowfield', 228, -176, 74, [6, 7], 'The dead of three wars. Somebody is calling the roll.'),
+  thornkeep: area('thornkeep', 'Thornkeep', -36, -256, 58, [7, 8], 'A ruined castle. Its last lord never left his chair.'),
+  dawnroad: area('dawnroad', 'The Dawnhold Road', 296, 140, 26, null, 'East, out of the vale, to Dawnhold and the burning frontier.'),
 };
 export const AREA_IDS = Object.keys(AREAS) as AreaId[];
 

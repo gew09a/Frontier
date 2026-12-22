@@ -36,28 +36,28 @@ const person = (id: PersonId, name: string, title: string, look: Look, area: Are
 };
 
 // Larkwell: offsets from the fountain.
-person('alda', 'Reeve Alda Marrin', 'Reeve of Larkwell', 'folk_reeve', 'larkwell', 4.6, 14.2, -2.5, {}, 'Forty years I have kept the ledgers of this town. I would like to keep them another ten.', 'If something howls, digs or wears a red sash, I want to hear about it.');
-person('hobb', 'Sergeant Hobb', 'Town Watch', 'folk_sergeant', 'larkwell', 3.4, -11.4, 0.3, {}, 'Gate opens at dawn, shuts at dusk, and I am tired at both.', 'The board behind me fills up faster than I can read it.');
-person('ysolde', 'Dame Ysolde Kerr', 'Warrior Trainer', 'folk_knight', 'larkwell', 34, 5.2, NORTH, { trainer: 'warrior' }, 'Feet first. Then the shield. The sword is what is left over.', 'The dummies never complain. Learn from them.');
-person('quillon', 'Magister Quillon', 'Mage Trainer', 'folk_magister', 'larkwell', -17.5, 20.5, 2.5, { trainer: 'mage' }, 'Do not touch the third shelf. Do not ask about the third shelf.', 'Fire is easy. Stopping is what I teach.');
-person('tamsin', 'Tamsin Vale', 'Ranger Trainer', 'folk_huntress', 'larkwell', -34.5, -14.5, EAST, { trainer: 'ranger' }, 'Breathe out. Then let go. Everything else is feathers.', 'You walk like a cart. We can work on that.');
-person('borin', 'Borin Ashhand', 'Weaponsmith', 'folk_smith', 'larkwell', 14.2, -13, -0.8, { vendor: 'weapons' }, 'If it breaks, bring me both halves.', 'Greta says I shout. I SAY IT IS THE HAMMERS.');
-person('greta', 'Greta Ashhand', 'Armourer', 'folk_armorer', 'larkwell', 23, -6.2, -0.9, { vendor: 'armor' }, 'My brother makes the holes. I make what keeps them out.', 'Stand straight. How am I supposed to measure that?');
-person('posy', 'Posy Larkin', 'Innkeeper', 'folk_innkeeper', 'larkwell', -15.2, -12, 0.8, { vendor: 'inn', inn: true }, 'Boots off, blades down, bowls up. Those are the rules.', 'The stew has been going since spring. It only gets better.');
-person('nell', 'Nell Barrowby', 'General Goods', 'folk_grocer', 'larkwell', -20.2, 7.2, EAST, { vendor: 'general' }, 'If I do not have it, you do not need it.', 'No, I will not take a tusk for a loaf. Two tusks.');
-person('wren', 'Sister Wren', 'Herbalist', 'folk_priestess', 'larkwell', 20.4, 14.2, -2.4, { vendor: 'herbs' }, 'Drink all of it. Yes, the bottom too.', 'The chapel is always open. The roof sees to that.');
-person('pip', 'Pip', 'Nobody\'s Apprentice', 'folk_child', 'larkwell', -4.2, 6.2, 1.1, {}, 'When I am big I am going to be a bear.', 'I have counted all the cobbles. There is one missing.');
+person('alda', 'Reeve Alda Marrin', 'Reeve of Larkwell', 'folk_reeve', 'larkwell', 4.6, 14.2, -2.5, {}, 'Forty years I\'ve kept this ledger. I used to write births in it.', 'If something howls, digs or wears a red sash, I want to hear about it before I hear it.');
+person('hobb', 'Sergeant Hobb', 'Town Watch', 'folk_sergeant', 'larkwell', 3.4, -11.4, 0.3, {}, 'The gate opens at dawn and shuts at dusk. If you\'re outside at dusk, make yourself small.', 'The board behind me fills up faster than I can find people to send.');
+person('ysolde', 'Dame Ysolde Kerr', 'Warrior Trainer', 'folk_knight', 'larkwell', 34, 5.2, NORTH, { trainer: 'warrior' }, 'Feet first, then the shield. The sword\'s for whoever\'s still standing after that.', 'Don\'t look at the scar, look at my hands. That\'s how I got the scar.');
+person('quillon', 'Magister Quillon', 'Mage Trainer', 'folk_magister', 'larkwell', -17.5, 20.5, 2.5, { trainer: 'mage' }, 'Don\'t touch the third shelf. My last apprentice is on the third shelf.', 'Any fool can start a fire. I had a colleague who couldn\'t stop one. This tower used to have a twin.');
+person('tamsin', 'Tamsin Vale', 'Ranger Trainer', 'folk_huntress', 'larkwell', -34.5, -14.5, EAST, { trainer: 'ranger' }, 'Breathe out, then let go. If your hands shake afterwards, good. Worry when they stop.', 'You walk like a cart. Things out there have been listening to carts all their lives.');
+person('borin', 'Borin Ashhand', 'Weaponsmith', 'folk_smith', 'larkwell', 14.2, -13, -0.8, { vendor: 'weapons' }, 'If it breaks, bring me both halves. IF YOU BREAK, bring me the sword.', 'Greta says I shout. It\'s so I can\'t hear the gate.');
+person('greta', 'Greta Ashhand', 'Armourer', 'folk_armorer', 'larkwell', 23, -6.2, -0.9, { vendor: 'armor' }, 'My brother makes the holes. I patch what comes back, and I scrub it first.', 'Stand straight. The last one I measured slouched, and it went in under the arm.');
+person('posy', 'Posy Larkin', 'Innkeeper', 'folk_innkeeper', 'larkwell', -15.2, -12, 0.8, { vendor: 'inn', inn: true }, 'Boots off, blades down, bowls up. If you\'re bleeding, bleed near the fire where I can see it.', 'The stew\'s been going since spring. Don\'t ask, just be glad it\'s hot.');
+person('nell', 'Nell Barrowby', 'General Goods', 'folk_grocer', 'larkwell', -20.2, 7.2, EAST, { vendor: 'general' }, 'I take coin, tusks and teeth. Not your own, love, not yet.', 'Half this stock belonged to somebody. They\'d want it used.');
+person('wren', 'Sister Wren', 'Herbalist', 'folk_priestess', 'larkwell', 20.4, 14.2, -2.4, { vendor: 'herbs' }, 'Drink all of it. The part that burns is the part that works.', 'The chapel\'s always open. The roof saw to that when it came down.');
+person('pip', 'Pip', 'Nobody\'s Apprentice', 'folk_child', 'larkwell', -4.2, 6.2, 1.1, {}, 'When I\'m big I\'m going to be a bear. Nobody digs up a bear.', 'I counted the cobbles. I counted the people too. The cobbles are winning.');
 // Outside the walls.
-person('odo', 'Odo Brannock', 'Farmer', 'folk_farmer', 'goldmeadow', 4.5, -3, 2.4, {}, 'Wheat grows by itself. It is everything else that needs watching.');
-person('marta', 'Marta Brannock', 'Farmer', 'folk_farmwife', 'goldmeadow', -4.2, 8.5, 2.2, {}, 'He talks to the scarecrow. I have heard them.');
-person('jory', 'Jory Wick', 'Trapper', 'folk_trapper', 'southwood', 116 - AREAS.southwood.x + 2.6, 188 - AREAS.southwood.z - 1.6, 3.6, {}, 'Quiet. You hear that? No. That is the trouble.');
-person('hesk', 'Old Hesk', 'Fisher', 'folk_fisher', 'stillmere', 172 - AREAS.stillmere.x + 2, 68 - AREAS.stillmere.z - 1.8, -2.2, { vendor: 'fish' }, 'Sixty years on this lake, and it has never once said thank you.');
-person('dunn', 'Foreman Dunn', 'Candlepit Quarry', 'folk_miner', 'candlepit', -176 - AREAS.candlepit.x - 0.5, 56 - AREAS.candlepit.z + 2, 0.4, {}, 'Good stone down there. Good men worked it. Now look.');
-person('elsbeth', 'Warden Elsbeth', 'Keeper of the Wood', 'folk_warden', 'webwood', -180 - AREAS.webwood.x + 1.6, -56 - AREAS.webwood.z + 1.4, -0.5, {}, 'I knew every tree in there by name. They do not answer any more.');
-person('vane', 'Corporal Vane', 'Northwatch', 'folk_corporal', 'northwatch', 3.6, -2.4, -0.6, {}, 'Two dozen men, one road, and the bandits have better boots.');
-person('silas', 'Silas Quick', 'Peddler', 'folk_peddler', 'northwatch', -6.4, 6.6, 1.4, { vendor: 'peddler' }, 'Everything here is legal somewhere.');
-person('cassian', 'Brother Cassian', 'Keeper of the Barrows', 'folk_monk', 'barrowfield', 196 - AREAS.barrowfield.x + 1.2, -152 - AREAS.barrowfield.z + 2, 1.1, {}, 'I say the words every evening. Lately somebody answers.');
-person('bram', 'Carter Bram', 'The Dawnhold Coach', 'folk_carter', 'dawnroad', 288 - AREAS.dawnroad.x + 3.4, 140 - AREAS.dawnroad.z + 3.4, -2.4, { coach: true }, 'Dawnhold and back, twice a week, if the road is still there.');
+person('odo', 'Odo Brannock', 'Farmer', 'folk_farmer', 'goldmeadow', 4.5, -3, 2.4, {}, 'The wheat doesn\'t care who\'s buried under it. I keep telling myself that.');
+person('marta', 'Marta Brannock', 'Farmer', 'folk_farmwife', 'goldmeadow', -4.2, 8.5, 2.2, {}, 'He talks to the scarecrow. Lately he waits for it to finish.');
+person('jory', 'Jory Wick', 'Trapper', 'folk_trapper', 'southwood', 116 - AREAS.southwood.x + 2.6, 188 - AREAS.southwood.z - 1.6, 3.6, {}, 'Quiet. Hear that? No. Not a bird, not since the new moon.');
+person('hesk', 'Old Hesk', 'Fisher', 'folk_fisher', 'stillmere', 172 - AREAS.stillmere.x + 2, 68 - AREAS.stillmere.z - 1.8, -2.2, { vendor: 'fish' }, 'Sixty years I\'ve taken from this lake. I suppose it was keeping count.');
+person('dunn', 'Foreman Dunn', 'Candlepit Quarry', 'folk_miner', 'candlepit', -176 - AREAS.candlepit.x - 0.5, 56 - AREAS.candlepit.z + 2, 0.4, {}, 'Good stone down there. Good men in it.');
+person('elsbeth', 'Warden Elsbeth', 'Keeper of the Wood', 'folk_warden', 'webwood', -180 - AREAS.webwood.x + 1.6, -56 - AREAS.webwood.z + 1.4, -0.5, {}, 'I knew every tree in there. Something\'s hung things on them.');
+person('vane', 'Corporal Vane', 'Northwatch', 'folk_corporal', 'northwatch', 3.6, -2.4, -0.6, {}, 'Two dozen men, one road. We stopped digging single graves in October.');
+person('silas', 'Silas Quick', 'Peddler', 'folk_peddler', 'northwatch', -6.4, 6.6, 1.4, { vendor: 'peddler' }, 'Everything on this cart fell off somebody. I never push.');
+person('cassian', 'Brother Cassian', 'Keeper of the Barrows', 'folk_monk', 'barrowfield', 196 - AREAS.barrowfield.x + 1.2, -152 - AREAS.barrowfield.z + 2, 1.1, {}, 'I say the words every evening. Lately there\'s a pause after, like somebody\'s thinking it over.');
+person('bram', 'Carter Bram', 'The Dawnhold Coach', 'folk_carter', 'dawnroad', 288 - AREAS.dawnroad.x + 3.4, 140 - AREAS.dawnroad.z + 3.4, -2.4, { coach: true }, 'Dawnhold and back, twice a week, if the road\'s still there. I don\'t take the horses past the third milestone after dark.');
 void SOUTH;
 
 export const PEOPLE: Readonly<Record<PersonId, PersonDef>> = Object.fromEntries(list.map((p) => [p.id, p])) as Record<PersonId, PersonDef>;
