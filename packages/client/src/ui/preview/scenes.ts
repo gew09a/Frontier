@@ -3,6 +3,7 @@ import type { ClientEntity } from '../../contracts.ts';
 import type { Fake } from './fake.ts';
 import { FRONTIER_SCENES } from './frontierScenes.ts';
 import { SIEGE_SCENES } from './siegeScenes.ts';
+import { TALENT_SCENES } from './talentScenes.ts';
 import { VALE_SCENES } from './valeScenes.ts';
 
 /** `at` runs a step a while after mounting; `freeze` is when the picture should be taken. */
@@ -27,6 +28,7 @@ export const SCENES: Record<string, Scene> = {
   ...FRONTIER_SCENES,
   ...SIEGE_SCENES,
   ...VALE_SCENES,
+  ...TALENT_SCENES,
   /** Nothing going on: how quiet is quiet? */
   idle: { freeze: 5200, run(f) {
     f.player('warrior', 1); f.state.self.combat = false; f.state.self.auto = false; f.state.self.res = 0;

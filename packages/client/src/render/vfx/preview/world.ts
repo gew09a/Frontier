@@ -98,6 +98,7 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
       case 'single': return target ? [target] : [];
       case 'aroundSelf': return foes.filter((e) => dist(e, src) <= ar.r);
       case 'aroundTarget': return target ? foes.filter((e) => dist(e, target) <= ar.r) : [];
+      case 'line': { const yaw = target ? Math.atan2(target.x - src.x, target.z - src.z) : src.yaw; return foes.filter((e) => insideShape({ k: 'line', len: ar.r, width: ar.width }, src.x, src.z, yaw, e.x, e.z, 0.4)); }
       case 'frontCone': return foes.filter((e) => insideShape({ k: 'cone', r: ar.r, angle: ar.angle }, src.x, src.z, src.yaw, e.x, e.z, 0.4));
     }
   };

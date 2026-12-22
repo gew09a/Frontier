@@ -112,6 +112,7 @@ describe('every talent that acts by itself acts', () => {
     w.s.cast('savage_strike', w.e.id);
     w.a.zone.rng = () => 0.01;
     w.a.run(4000);
+    damage(w.a.zone, snapshotAttacker(w.e), w.s.p, { base: 5, coeff: 0, school: 'physical', abil: null, kind: 'auto' });
     damage(w.a.zone, snapshotAttacker(w.e), w.s.p, { base: w.s.p.stats.maxHp * 0.7, coeff: 0, school: 'fire', abil: null, kind: 'direct' });
     w.e.casting = { def: { castMs: 5000, cooldownMs: 0 } as never, target: null, start: w.a.now, end: w.a.now + 5000, leapt: false };
     w.e.cast = { abil: 'e_ash_bolt', start: 0, end: 1e9, target: null, interruptible: true };

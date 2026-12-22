@@ -1,4 +1,4 @@
-import { ABILITIES, insideShape, type GameEvent } from '@frontier/shared';
+import { ABILITIES, insideShape, resolveAbility, type Ability, type GameEvent } from '@frontier/shared';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import type { Arena, SimPlayer } from './arena.ts';
 
@@ -23,7 +23,7 @@ function dangers(a: Arena, skill: Skill): Tele[] {
 const threatens = (t: Tele, x: number, z: number): boolean => insideShape(t.shape, t.x, t.z, t.yaw, x, z, MARGIN);
 
 /** Walk to the nearest safe spot. Returns true while busy surviving. */
-function dodge(a: Arena, s: SimPlayer, skill: Skill): boolean {
+export function dodge(a: Arena, s: SimPlayer, skill: Skill): boolean {
   if (!skill.dodge) return false;
   const active = dangers(a, skill);
   const { x, z } = s.p.move;
@@ -40,10 +40,19 @@ function dodge(a: Arena, s: SimPlayer, skill: Skill): boolean {
   return false;
 }
 
-const ready = (a: Arena, s: SimPlayer, abil: string): boolean => !(s.p.casting?.def.id === abil && s.p.casting.def.cooldownMs > 0) && (s.p.self.cds[abil] ?? 0) <= a.now + 350 && s.p.self.res >= ABILITIES[abil]!.cost && s.p.level >= ABILITIES[abil]!.levelReq && (!s.p.skills || (s.p.skills[abil] ?? 0) > 0);
+/** An ability as this player has it, or null while they do not. */
+export function mine(s: SimPlayer, abil: string): Ability | null {
+  const def = ABILITIES[abil]!;
+  if (s.p.level < def.levelReq || (!s.p.build.known[abil] && (def.talent || s.p.skills !== null))) return null;
+  return resolveAbility(abil, s.p.build);
+}
+export function ready(a: Arena, s: SimPlayer, abil: string): boolean {
+  const def = mine(s, abil);
+  return def !== null && !(s.p.casting?.def.id === abil && def.cooldownMs > 0) && (s.p.self.cds[abil] ?? 0) <= a.now + 350 && s.p.self.res >= def.cost;
+}
 /** Press once per opening: when nothing is queued and the GCD or cast is nearly over. */
-const open = (a: Arena, s: SimPlayer): boolean => !s.p.queued && Math.max(s.p.self.gcdEnd, s.p.casting?.end ?? 0) <= a.now + 300;
-const gap = (s: SimPlayer, e: EnemyEntity): number => Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z) - e.radius;
+export const open = (a: Arena, s: SimPlayer): boolean => !s.p.queued && Math.max(s.p.self.gcdEnd, s.p.casting?.end ?? 0) <= a.now + 300;
+export const gap = (s: SimPlayer, e: EnemyEntity): number => Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z) - e.radius;
 
 /** Backing away works only while the enemy is still inside its leash. */
 const ROOM_M = 17;
@@ -56,7 +65,7 @@ function backOff(s: SimPlayer, e: EnemyEntity): void {
 
 /** Bosses wander while everyone dodges: keep up, but never across a warning. */
 const COMFORT_M = 19;
-function closeIn(a: Arena, s: SimPlayer, e: EnemyEntity, skill: Skill): boolean {
+export function closeIn(a: Arena, s: SimPlayer, e: EnemyEntity, skill: Skill): boolean {
   if (s.p.casting || gap(s, e) < COMFORT_M) return false;
   const d = Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z) || 1;
   const x = s.p.move.x + ((e.move.x - s.p.move.x) / d) * 2, z = s.p.move.z + ((e.move.z - s.p.move.z) / d) * 2;
@@ -112,7 +121,7 @@ export function playMage(a: Arena, s: SimPlayer, role: Role, skill: Skill): void
   if (!open(a, s)) return;
   if (hurt && ready(a, s, 'arcane_mend')) s.cast('arcane_mend', hurt.p.id);
   // A healer with friends keeps enough mana for two heals.
-  else if (role.friends && s.p.self.res < 2 * ABILITIES.arcane_mend!.cost + 11) return;
+  else if (role.friends && mine(s, 'arcane_mend') && s.p.self.res < 2 * ABILITIES.arcane_mend!.cost + 11) return;
   else if (gap(s, e) < 5 && e.target === s.p.id && ready(a, s, 'frost_nova')) s.cast('frost_nova');
   else if (ready(a, s, 'arcane_blast')) s.cast('arcane_blast', e.id);
   // Two seconds of standing still: only for something that is not already biting.

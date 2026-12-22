@@ -1,7 +1,7 @@
 import { ABILITIES, abilitiesForClass, AREAS, CLASSES, type AreaId, type NodeId } from '@frontier/shared';
-import type { ActionId } from '../../input/bindings.ts';
 import { animate, div, h, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
+import { keyOfEntry } from '../logic/barKeys.ts';
 import { failText, gate, type ErrorLine } from '../logic/errors.ts';
 import { lessonName, newLessons, slotLesson } from '../logic/lessons.ts';
 import { nameOf, standing } from '../logic/world.ts';
