@@ -14,7 +14,7 @@ const files = readdirSync(new URL('../tests/e2e', import.meta.url)).filter((f) =
 const groups = [...new Set(files.map((f) => /^m\d+/.exec(f)?.[0] ?? f.replace('.spec.ts', '')))].sort();
 
 await usePostgres();
-await verify('M7', [
+await verify('M8', [
   ...TEST_STEPS,
   { name: 'Load test: bots', npm: 'bots', keep: KEEP.summary },
   { name: 'Production build', npm: 'build', keep: KEEP.build },
