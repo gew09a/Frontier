@@ -81,39 +81,46 @@ export function roots(r: Rng, n: number, trunk: number, reach: number, thick: nu
 
 // ── Crowns ──
 /** Leaves are gathered here in three tones, so that a crown is three parts however many clumps it has. */
-export interface Crown { dark: Poly; mid: Poly; light: Poly; hearts: Poly[] }
-export const crown = (): Crown => ({ dark: cards(), mid: cards(), light: cards(), hearts: [] });
+export interface Crown { dark: Poly; mid: Poly; light: Poly; /** Sprays that carry blossom, berries or snow. */ bloom: Poly; hearts: Poly[] }
+export const crown = (): Crown => ({ dark: cards(), mid: cards(), light: cards(), bloom: cards(), hearts: [] });
 export interface Puff {
   card: Card; n: number; size: number;
   /** How the sprays lie: every way, standing, level like shelves, or hanging. */
   lay?: 'any' | 'up' | 'flat' | 'hang';
   /** Lowest and highest part of the clump that has leaves, -1..1. */
   from?: number; to?: number;
-  /** Size of the dark heart that keeps the sky out, as a share of the clump. 0: none. */
+  /** Size of the dark inside that keeps the sky out, as a share of the clump. 0: none. */
   heart?: number;
   /** Where in the clump they begin, 0 middle .. 1 rim. */
   deep?: number;
+  /** This share of the sprays is of another card, and wears the bloom colour. */
+  bloom?: readonly [Card, number];
 }
 /** One clump of leaves round `at`, `rad` its half sizes. */
 export function puff(c: Crown, r: Rng, at: V3, rad: V3, o: Puff): void {
   const from = o.from ?? -0.8, to = o.to ?? 1, turn = r() * TAU, lay = o.lay ?? 'any', deep = o.deep ?? 0.45;
-  if (o.heart) c.hearts.push(xf(rock(r, 1, { detail: 0, cuts: 0, rough: 0.16 }), { p: at, s: [rad[0] * o.heart, rad[1] * o.heart, rad[2] * o.heart] }));
+  // The dark inside: dense sprays that keep the sky from showing through, never a shape of their own.
+  if (o.heart) for (let i = 0; i < 3; i++) { const a = i * 1.05 + r(), w = (rad[0] + rad[2]) * 1.5 * o.heart, h = rad[1] * 3 * o.heart; card('canopy', [at[0], at[1] - h * 0.5, at[2]], [(r() - 0.5) * 0.7, 1, (r() - 0.5) * 0.7], [Math.sin(a), 0, Math.cos(a)], w, h, c.dark); }
   for (let i = 0; i < o.n; i++) {
     const y = mix(to, from, (i + 0.5) / o.n), q = Math.sqrt(Math.max(0, 1 - y * y)), a = turn + i * 2.39996 + r() * 0.7, k = deep + r() * (0.96 - deep), X = Math.sin(a) * q, Z = Math.cos(a) * q, s = o.size * (0.72 + r() * 0.56);
-    const p: V3 = [at[0] + X * rad[0] * k, at[1] + y * rad[1] * k, at[2] + Z * rad[2] * k], light = y + (r() - 0.5) * 0.8, into = light > 0.35 ? c.light : light > -0.4 ? c.mid : c.dark;
-    if (lay === 'flat') { const b = a + (r() - 0.5); card(o.card, [p[0] - Math.sin(b) * s * 0.5, p[1], p[2] - Math.cos(b) * s * 0.5], [Math.sin(b), (r() - 0.5) * 0.3, Math.cos(b)], [(r() - 0.5) * 0.3, 1, (r() - 0.5) * 0.3], s, s, into); } else if (lay === 'hang') card(o.card, p, [(r() - 0.5) * 0.25, -1, (r() - 0.5) * 0.25], [Math.cos(a), 0, -Math.sin(a)], s * 0.7, s, into);
-    else if (lay === 'up') card(o.card, [p[0], p[1] - s * 0.4, p[2]], [X * 0.5 + (r() - 0.5) * 0.4, 1, Z * 0.5 + (r() - 0.5) * 0.4], [Math.cos(a) + (r() - 0.5), 0, -Math.sin(a) + (r() - 0.5)], s, s, into);
-    else card(o.card, [p[0], p[1] - s * 0.18, p[2]], [X + (r() - 0.5) * 1.5, y * 0.7 + (r() - 0.35) * 1.1, Z + (r() - 0.5) * 1.5], [r() - 0.5, (r() - 0.5) * 1.2, r() - 0.5], s, s, into);
+    const p: V3 = [at[0] + X * rad[0] * k, at[1] + y * rad[1] * k, at[2] + Z * rad[2] * k], light = y + (r() - 0.5) * 0.8, wears = o.bloom !== undefined && r() < o.bloom[1], kind = wears ? o.bloom![0] : o.card, into = wears ? c.bloom : light > 0.35 ? c.light : light > -0.4 ? c.mid : c.dark;
+    if (lay === 'flat') { const b = a + (r() - 0.5); card(kind, [p[0] - Math.sin(b) * s * 0.5, p[1], p[2] - Math.cos(b) * s * 0.5], [Math.sin(b), (r() - 0.5) * 0.3, Math.cos(b)], [(r() - 0.5) * 0.3, 1, (r() - 0.5) * 0.3], s, s, into); } else if (lay === 'hang') card(kind, p, [(r() - 0.5) * 0.25, -1, (r() - 0.5) * 0.25], [Math.cos(a), 0, -Math.sin(a)], s * 0.7, s, into);
+    else if (lay === 'up') card(kind, [p[0], p[1] - s * 0.4, p[2]], [X * 0.5 + (r() - 0.5) * 0.4, 1, Z * 0.5 + (r() - 0.5) * 0.4], [Math.cos(a) + (r() - 0.5), 0, -Math.sin(a) + (r() - 0.5)], s, s, into);
+    else card(kind, [p[0], p[1] - s * 0.18, p[2]], [X + (r() - 0.5) * 1.5, y * 0.7 + (r() - 0.35) * 1.1, Z + (r() - 0.5) * 1.5], [r() - 0.5, (r() - 0.5) * 1.2, r() - 0.5], s, s, into);
   }
 }
 export interface LeafPaint { round: V3; sway?: Paint['sway']; bloom?: string; glow?: number; v?: number }
+/** Halfway from one colour to the other. */
+export const between = (a: string, b: string, t = 0.5): string => `#${[1, 3, 5].map((i) => Math.round(mix(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, '0')).join('')}`;
 /** The finished crown. */
 export function leaves(c: Crown, leaf: Leaves, o: LeafPaint): Prop {
-  const out: Prop = [], more = { top: 0, round: o.round, ...(o.sway ? { sway: o.sway } : {}), ...(o.bloom ? { bloom: o.bloom } : {}), ...(o.glow ? { glow: o.glow } : {}) }, v = o.v ?? 0.18;
+  const out: Prop = [], more = { top: 0, round: o.round, ...(o.sway ? { sway: o.sway } : {}), ...(o.glow && !o.bloom ? { glow: o.glow } : {}) }, v = o.v ?? 0.12;
   if (c.hearts.length) out.push(part(join(...c.hearts), { c: leaf[0], v: 0.04, top: 0.1, round: o.round, surf: 'leaf', ...(o.sway ? { sway: o.sway } : {}) }));
-  if (c.dark.f.length) out.push(part(c.dark, { c: leaf[0], v: v * 0.6, ...more }));
+  // The tones stay close together: a crown is one thing with light on it, not a heap of coloured cards.
+  if (c.dark.f.length) out.push(part(c.dark, { c: between(leaf[0], leaf[1], 0.55), v: v * 0.6, ...more }));
   if (c.mid.f.length) out.push(part(c.mid, { c: leaf[1], v, ...more }));
-  if (c.light.f.length) out.push(part(c.light, { c: leaf[2], v, ...more }));
+  if (c.light.f.length) out.push(part(c.light, { c: between(leaf[1], leaf[2], 0.7), v, ...more }));
+  if (c.bloom.f.length) out.push(part(c.bloom, { c: leaf[1], v, ...more, bloom: o.bloom ?? '#f0eadc', ...(o.glow ? { glow: o.glow } : {}) }));
   return out;
 }
 
@@ -125,8 +132,8 @@ export const soft = (k = 0.62) => (_x: number, y: number): number => Math.max(0,
 /** Mast of a tree on the horizon. */
 export const pole = (h: number, r: number, c: Paint['c'], lean = 0): Prop[number] => part(tube([[0, -0.5, 0], [lean * 0.4, h * 0.5, 0], [lean, h, 0]], [r * 1.35, r, r * 0.35], 3), { c, v: 0.05, surf: 'none' });
 /** A crown on the horizon: a handful of big cards leaning out of the middle. */
-export function blot(c: Crown, r: Rng, kind: Card, at: V3, rx: number, ry: number, n: number, size = 1): void {
-  for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), high = i >= n / 2, q = high ? 0.22 : 0.5, s = Math.max(rx, ry) * 1.35 * size; card(kind, [at[0] + Math.sin(a) * rx * q, at[1] + ry * (high ? -0.25 : -0.95), at[2] + Math.cos(a) * rx * q], [Math.sin(a) * (high ? 0.25 : 0.6), 1, Math.cos(a) * (high ? 0.25 : 0.6)], [Math.cos(a) + r() - 0.5, 0.2, r() - 0.5 - Math.sin(a)], rx * 1.5 * size, s, high ? c.light : c.mid); }
+export function blot(c: Crown, r: Rng, kind: Card, at: V3, rx: number, ry: number, n: number, size = 1, bloom?: readonly [Card, number]): void {
+  for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), high = i >= n / 2, q = high ? 0.22 : 0.5, s = Math.max(rx, ry) * 1.35 * size, wears = bloom !== undefined && i % 4 < bloom[1] * 4; card(wears ? bloom[0] : kind, [at[0] + Math.sin(a) * rx * q, at[1] + ry * (high ? -0.25 : -0.95), at[2] + Math.cos(a) * rx * q], [Math.sin(a) * (high ? 0.25 : 0.6), 1, Math.cos(a) * (high ? 0.25 : 0.6)], [Math.cos(a) + r() - 0.5, 0.2, r() - 0.5 - Math.sin(a)], rx * 1.5 * size, s, wears ? c.bloom : high ? c.light : c.mid); }
 }
 /** A stone, near or far, on the spot. `crease` 0 keeps every face flat. */
 export const stone = (r: Rng, at: V3, s: V3, o: { detail?: number; cuts?: number; rough?: number; depth?: number; yaw?: number; tilt?: number } = {}): Poly => xf(rock(r, 1, { detail: o.detail ?? 1, cuts: o.cuts ?? 7, rough: o.rough ?? 0.07, depth: o.depth ?? 0.62 }), { s, r: [o.tilt ?? 0, o.yaw ?? r() * 6, 0], p: at });
