@@ -41,7 +41,7 @@ describe('the server refuses to start when it could not save', { timeout: 90_000
     const told = spawnServer({ ...env, AUTO_MIGRATE: '1' });
     const { api } = await ready(told);
     // Production has no dev commands and is strict about logins by default.
-    expect((await api.call('GET', '/api/config')).body).toEqual({ ephemeral: false, dev: false });
+    expect((await api.call('GET', '/api/config')).body).toEqual({ ephemeral: false, dev: false, startZone: 'briarvale' });
     told.process.kill('SIGKILL');
     await told.exited;
     // Up to date now, so no permission is needed.
