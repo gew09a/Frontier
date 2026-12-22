@@ -151,17 +151,27 @@ describe('gear', () => {
     expect([w.p.inv.gear.chest, w.p.inv.gear.finger1?.uid]).not.toContain(undefined);
   });
 
-  it('only weapons can be changed in a fight, and that costs a moment', () => {
-    const { a, w, send } = on(item('sword', 'sword'), item('plate', 'plate'));
-    w.p.lastCombatAt = a.now;
+  it('only weapons can be changed in a fight, and that costs a moment; when it is over, everything can', () => {
+    const a = createArena(emptyField([mob('skirmisher')]), 3), e = a.enemy('skirmisher'), w = a.join('warrior', 0, 6);
+    w.p.level = 5;
+    w.p.god = true;
+    w.p.inv = { ...w.p.inv, bag: [item('sword', 'sword'), item('plate', 'plate')] };
+    addThreatTo(a.zone, e, w.p.id, 5);
+    a.run(100);
+    w.do({ t: 'equip', uid: 'plate' });
+    w.do({ t: 'equip', uid: 'sword' });
     a.run(50);
-    expect(w.p.self.combat).toBe(true);
-    send({ t: 'equip', uid: 'plate' });
     expect(w.p.inv.gear.chest).toBeNull();
     expect(w.messages).toContainEqual({ t: 'notice', text: 'Only weapons can be changed in a fight.', kind: 'error' });
-    send({ t: 'equip', uid: 'sword' });
     expect(w.p.inv.gear.mainhand?.uid).toBe('sword');
     expect(w.p.self.gcdEnd).toBeGreaterThan(a.now + 500);
+    // The moment the last of them is down, still out of breath.
+    die(a.zone, e, w.p.id);
+    a.run(100);
+    expect(w.p.self.combat).toBe(true);
+    w.do({ t: 'equip', uid: 'plate' });
+    a.run(50);
+    expect(w.p.inv.gear.chest?.uid).toBe('plate');
   });
 
   it('the bag can be put in order, by hand and by itself', () => {

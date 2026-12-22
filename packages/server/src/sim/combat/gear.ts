@@ -11,17 +11,20 @@ import { recalcStats } from './progression.ts';
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 const isHand = (s: GearSlot): boolean => s === 'mainhand' || s === 'offhand';
 
-/** In a fight one can snatch up another weapon, which costs a moment. Nobody changes trousers in front of a wolf. */
+/**
+ * In a fight one can snatch up another weapon, which costs a moment. Nobody changes trousers in front of a wolf.
+ * A fight is somebody being after one (`engaged`), not the seconds after the last blow: what has just been looted can be put on.
+ */
 function mayChange(p: PlayerEntity, hands: boolean): boolean {
   if (p.casting) { refuse(p, 'You have your hands full.'); return false; }
-  if (!p.self.combat || hands) return true;
+  if (!p.engaged || hands) return true;
   refuse(p, 'Only weapons can be changed in a fight.');
   return false;
 }
 function change(zone: Zone, p: PlayerEntity, next: Pick<InventoryState, 'bag' | 'gear'>): void {
   p.inv = { ...p.inv, bag: next.bag, gear: next.gear };
   recalcStats(p);
-  if (p.self.combat) p.self.gcdEnd = Math.max(p.self.gcdEnd, Math.round((zone.now + GCD_MS) * 10) / 10);
+  if (p.engaged) p.self.gcdEnd = Math.max(p.self.gcdEnd, Math.round((zone.now + GCD_MS) * 10) / 10);
   sendInventory(p);
 }
 

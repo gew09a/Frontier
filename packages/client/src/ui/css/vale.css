@@ -37,8 +37,13 @@
 .talk__or { font-weight: 400; }
 .talk__page .offers__pay { align-items: center; margin: 10px 0 0; }
 .offers__pay .coins { color: var(--on-parch); }
-.talk__gifts { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
-.talk__gear { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.talk__gifts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 7px; }
+.talk__choose { margin-top: 9px; font: 700 15px/1.2 var(--serif); }
+.talk__gear { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.talk__gear--pick { padding: 3px 7px 3px 4px; border: 2.5px solid transparent; cursor: pointer; }
+.talk__gear--pick:hover { background: rgb(255 243 216 / .35); }
+.talk__gear--pick.is-chosen { background: var(--pick); border-color: var(--ink); }
+.talk__gear--pick .keycap { margin-left: auto; }
 .talk__page .offers__foot { flex: none; gap: 8px; padding-top: 2px; min-height: 46px; }
 .hud .talk__page .btn--big { padding-inline: 10px; font-size: 18px; }
 

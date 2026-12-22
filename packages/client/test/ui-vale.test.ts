@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AREA_IDS, AREAS, AURAS, enderOf, GOOD_IDS, GOODS, ITEM_BASES, itemPrice, LESSONS, PEOPLE, PERSON_IDS, rollItem, startingKnown, TALE_IDS, TALES, trainerOf, VENDORS, ABILITIES, ENEMIES, CLASS_IDS,
+  AREA_IDS, INVENTORY_SIZE, emptyGear, AREAS, AURAS, enderOf, GOOD_IDS, GOODS, ITEM_BASES, itemPrice, LESSONS, PEOPLE, PERSON_IDS, rollItem, startingKnown, TALE_IDS, TALES, trainerOf, VENDORS, ABILITIES, ENEMIES, CLASS_IDS,
   type InventoryState, type ItemInstance, type TaleOffer, type VendorId, type WireTale,
 } from '@frontier/shared';
 import { failText } from '../src/ui/logic/errors.ts';
@@ -8,6 +8,7 @@ import { bestGood, goodLine, useRefusal } from '../src/ui/logic/goods.ts';
 import { nextValeStep, valeHint, type ValeStepId, type ValeView } from '../src/ui/logic/guideVale.ts';
 import { gainsOf, lessonName, lessonRows, newLessons, nextRank, slotLesson } from '../src/ui/logic/lessons.ts';
 import { buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, takes, waresOf } from '../src/ui/logic/money.ts';
+import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
 import { areaBand, countText, goalLines, isErrand, markOver, nearestGoal, openLine, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
@@ -15,7 +16,7 @@ import { favourite, firstPage, goOn, paragraphs, talkRows, type TalkRow } from '
 import { iconIds } from '../src/ui/icons/index.ts';
 
 const item = (base: string, ilvl: number, rarity: ItemInstance['rarity'] = 'common') => rollItem(base, ilvl, rarity, () => 0.5, `${base}${ilvl}${rarity}`);
-const pockets = (o: Partial<InventoryState> = {}): InventoryState => ({ bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {}, ...o });
+const pockets = (o: Partial<InventoryState> = {}): InventoryState => ({ bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {}, ...o });
 const wire = (id: string, status: WireTale['status'] = 'active', parts: number[] = [0], goals: WireTale['goals'] = []): WireTale => ({ id: `tale:${id}`, status, parts, goals });
 const log = (list: WireTale[] = [], done: string[] = []): TaleLog => ({ log: list, done: new Set(done.map((d) => `tale:${d}`)) });
 const tale = (id: string) => TALES[`tale:${id}`]!;
@@ -40,15 +41,16 @@ describe('at the counter', () => {
     expect(buyRefusal(bread, pockets({ coins: 6 }))).toBeNull();
     expect(buyRefusal(bread, pockets({ coins: 4 }))).toBe('You need 2c more');
     expect(buyRefusal(bread, pockets({ coins: 400, goods: { bread: 99 } }))).toMatch(/more than 99/);
-    expect(buyRefusal(blade, pockets({ coins: 9999, bag: Array.from({ length: 24 }, (_, i) => item('charm', i)) }))).toBe('Your bag is full');
+    expect(buyRefusal(blade, pockets({ coins: 9999, bag: Array.from({ length: INVENTORY_SIZE }, (_, i) => item('charm', i)) }))).toBe('Your bag is full');
   });
   it('asks before I sell something better or rare, and never about the rest', () => {
-    const worn = item('sword', 3);
-    expect(sellQuestion(item('sword', 1), worn, 'warrior')).toBeNull();
-    expect(sellQuestion(item('sword', 8), worn, 'warrior')).toMatch(/better than what you wear/);
-    expect(sellQuestion(item('sword', 1, 'rare'), item('sword', 20), 'warrior')).toMatch(/It is rare/);
-    // What my class cannot use is never "better".
-    expect(sellQuestion(item('staff', 8), null, 'warrior')).toBeNull();
+    const worn = pockets({ gear: { ...emptyGear(), mainhand: item('sword', 3) } }), ask = (i: ItemInstance, level = 20): string | null => sellQuestion(i, verdictOf(i, worn, 'warrior', level));
+    expect(ask(item('sword', 1))).toBeNull();
+    expect(ask(item('sword', 8))).toMatch(/better than what you wear/);
+    expect(ask(item('sword', 1, 'rare'))).toMatch(/It is rare/);
+    // What my class cannot use is never "better", and neither is what I cannot wear yet.
+    expect(ask(item('staff', 8))).toBeNull();
+    expect(ask(item('sword', 18), 5)).toBeNull();
     expect(sellGoodQuestion(GOODS.tusk!, 5)).toBeNull();
     expect(sellGoodQuestion(GOODS.potion!, 2)).toMatch(/^Sell 2 of your Healing Draught for 16c\?/);
   });
