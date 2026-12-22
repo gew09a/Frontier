@@ -13,7 +13,9 @@ import { B, type AddBone, type ExtraBone, type PutBone, type RigSpec } from './r
  */
 
 /** One leg, top to bottom: thigh, shank, and the raised heel or pastern. `ball` = height of the paw joint. */
-export interface BeastLeg { x: number; z: number; a: number; b: number; c: number; ball: number; /** How far the lowest link leans back when standing (radians). */ lean: number }
+export interface BeastLeg { x: number; z: number; a: number; b: number; c: number; ball: number; /** How far the lowest link leans back when standing (radians). */ lean: number;
+  /** Knees and elbows point outward instead of ahead: 0 a horse, 1 a lizard. */ splay?: number;
+  /** How much further out than the hip the paw stands. */ out?: number }
 /** Joints as [y, z] in the rest pose, standing on straight legs. The stance lowers the body from there. */
 export interface BeastPlan { k: 'beast'; hips: readonly [number, number]; spine: readonly [number, number]; neck: readonly [number, number]; head: readonly [number, number]; hind: BeastLeg; fore: BeastLeg }
 
