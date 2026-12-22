@@ -66,7 +66,7 @@ ${SURFACE_GLSL}
 void main() {
   vec3 c = vC;
   if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
-    if ( vTexN.w > CARDS_FROM ) { vec2 k = cardAt( vTex ); if ( k.y < 0.0 ) discard; c *= k.x; }
+    if ( vTexN.w > CARDS_FROM ) { vec3 k = cardAt( vTex ); if ( k.y < 0.0 ) discard; c *= k.x; if ( vTexN.w > CARDS_FROM + 1.0 ) { vec3 b = vTexN.xyz / 127.0; c = mix( c, b * b * ( 0.35 + 0.5 * k.x ), k.z ); } }
     else { Surf f = surfRound( int( vTexN.w - 0.5 ), vTex, vTexN.xyz, 1.0 ); c *= f.tint * f.open; }
   }
   // Square roots, or everything dark would be one of ten steps.
