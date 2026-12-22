@@ -72,3 +72,11 @@ Milestones run strictly in order. A milestone is done only when its command has 
 - [ ] Warrior: Savage Strike and Cleave at level 1, as fast as the other two; shield and guard lessons later; threat comes from the stance
 - [ ] Characters from before get the new ability for the lesson they paid for
 - [ ] Bosses still hold with a guard who uses his stance (they had only been measured without)
+
+### M8.2 — Tall country (owner's request, 2026-12-22)
+**Verify:** `npm run verify`
+- [ ] Hills, scarps, a lake between bluffs; cliffs stop feet, hills stop sight; no trap, nothing out of reach
+- [ ] Distinct countries: old wood, fir wood, moor, farmland, lake basin, spider wood, graves, blight; each with its own ground, growth and light
+- [ ] Trees 15–35 m high, crowns over the camera, undergrowth between them
+- [ ] No place on the ground or on the map is a circle
+- [ ] Frame cost and loading time measured against the version before

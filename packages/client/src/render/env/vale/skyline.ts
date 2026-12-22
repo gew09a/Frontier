@@ -39,10 +39,10 @@ export function* hillSteps(): Steps<Hills> {
       const n = fbm(x * 0.045 + 3, z * 0.045), wild = smoothstep(-150, -330, z);
       out.copy(hex(n > 0.55 ? '#5a6140' : n > 0.42 ? '#434d34' : '#38422f')).lerp(hex('#716f4c'), smoothstep(0.6, 0.72, noise2(x * 0.02, z * 0.02)) * 0.7);
       out.lerp(hex('#443f4a'), wild * 0.45);
-      const up = Math.max(smoothstep(0.09, 0.28, slope), smoothstep(26, 58, y));
+      const up = Math.max(smoothstep(0.09, 0.28, slope), smoothstep(52, 92, y));
       out.lerp(hex(wild > 0.6 ? '#3b3843' : noise2(x * 0.04, z * 0.04) > 0.5 ? '#4a5054' : '#555a5c'), up * 0.94);
       // What little snow the wind has left.
-      out.lerp(hex('#8b9297'), smoothstep(70, 100, y + (noise2(x * 0.05, z * 0.05) - 0.5) * 24) * smoothstep(0.5, 0.2, slope) * 0.8);
+      out.lerp(hex('#8b9297'), smoothstep(105, 140, y + (noise2(x * 0.05, z * 0.05) - 0.5) * 24) * smoothstep(0.5, 0.2, slope) * 0.8);
       const road = Math.abs(z - GAP_Z - (x - B.maxX) * 0.03);
       if (x > B.maxX - 2) out.lerp(hex('#5f5040'), (1 - smoothstep(3, 8, road)) * 0.9);
     },
@@ -60,7 +60,7 @@ export function* hillSteps(): Steps<Hills> {
     const x = (r() - 0.5) * 900, z = (r() - 0.5) * 900, d = outsideOf(B, x, z);
     if (d < 3 || d > 125 || r() < d / 180 || gapAt(x, z) > 0.45) continue;
     const dead = z < -240 && Math.abs(x + 40) < 130, pick = r(), kind: Distant = dead ? (pick < 0.55 ? 'snag' : 'pine') : pick < 0.5 ? 'pine' : pick < 0.78 ? 'broad' : pick < 0.9 ? 'sickly' : pick < 0.95 ? 'autumn' : 'snag';
-    sides[z < B.minZ ? 'n' : z > B.maxZ ? 's' : x < 0 ? 'w' : 'e'].push({ kind, look: i, x, y: height(x, z) - 0.5, z, yaw: r() * 6, scale: 0.95 + r() * 0.7 });
+    sides[z < B.minZ ? 'n' : z > B.maxZ ? 's' : x < 0 ? 'w' : 'e'].push({ kind, look: i, x, y: height(x, z) - 0.5, z, yaw: r() * 6, scale: (kind === 'pine' ? 2.5 : 2.2) + r() * 1.1 });
     i++;
     if (i % 60 === 0) yield 0.5 + (0.3 * i) / 1000;
   }

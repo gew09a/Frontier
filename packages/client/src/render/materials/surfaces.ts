@@ -18,7 +18,7 @@ const LOOK: Record<(typeof SURFACES)[number], readonly [tile: number, depth: num
 };
 
 /** Pictures of foliage with holes in it, for flat cards. The order is that of make.py. */
-export const CARDS = ['broadleaf', 'conifer', 'twigs', 'tussock'] as const;
+export const CARDS = ['broadleaf', 'conifer', 'twigs', 'tussock', 'canopy'] as const;
 export type Card = (typeof CARDS)[number];
 /** What a vertex says instead of a surface when it belongs to a card. */
 export const CARD_LAYER = SURFACES.length + 1;

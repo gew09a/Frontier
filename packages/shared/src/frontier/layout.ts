@@ -284,7 +284,7 @@ export function structureColliders(list: readonly Structure[]): Collider[] {
 
 export type ScatterKind = 'tree' | 'pine' | 'deadtree' | 'boulder' | 'obsidian'
   /** Briarvale only. */
-  | 'oak' | 'birch' | 'willow' | 'webtree';
+  | 'oak' | 'beech' | 'fir' | 'snag' | 'birch' | 'willow' | 'webtree';
 export interface ScatterProp { kind: ScatterKind; x: number; z: number; r: number; h: number; s: number; yaw: number; seed: number }
 
 let scattered: ScatterProp[] | null = null;

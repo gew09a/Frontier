@@ -17,6 +17,7 @@ import { landSteps, SHARE, SHARES } from './land.ts';
 import { lifeSteps } from './life.ts';
 import { createValeMood } from './mood.ts';
 import { hillSteps } from './skyline.ts';
+import { bushes } from './undergrowth.ts';
 import { createWater } from './water.ts';
 
 /** Player movement that triggers a fresh near/far pass. */
@@ -33,7 +34,7 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][] }
 
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
-export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.map((s) => s.kind), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind)])];
+export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.map((s) => s.kind), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), 'bush'])];
 
 /** Briarvale, where every character begins. Built once, in pieces; nothing in it is ever rebuilt. */
 export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
@@ -49,7 +50,9 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const water = createWater(cover);
   yield 0.82;
   const hills = yield* from(0.82, 0.92, hillSteps());
-  const batch = yield* from(0.92, 0.95, worldBatchSteps(VALE_STRUCTURES.length + trees.length + DRESSING.length, kinds));
+  const low = bushes(cover);
+  yield 0.925;
+  const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length + trees.length + DRESSING.length + low.length, kinds));
   yield 0.95;
 
   const scale = { x: 1, y: 1, z: 1 }, share = new Float32Array(SHARES);
@@ -64,14 +67,18 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   for (const p of trees) {
     cover.shares(p.x, p.z, share);
     // A wood hides its own depths: trees in it may turn into silhouettes sooner than one that stands alone.
-    const lod = Math.max(share[SHARE.forest]!, share[SHARE.web]!) > 0.5 ? 40 : 56;
-    batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, valeHeight(p.x, p.z) - 0.05, p.z, p.yaw, p.s, p.s, p.s, lod, 260);
+    const lod = Math.max(share[SHARE.forest]!, share[SHARE.pine]!, share[SHARE.web]!) > 0.5 ? 40 : 56;
+    // Old trees are landmarks and stay as long as the hills do; what grows under them does not.
+    batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, valeHeight(p.x, p.z) - 0.05, p.z, p.yaw, p.s, p.s, p.s, lod, p.h > 10 ? 330 : 150);
   }
+  for (const u of low) batch.add('bush', u.look, u.x, valeHeight(u.x, u.z) - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 95);
   yield 0.97;
   const life = yield* from(0.97, 0.99, lifeSteps());
 
-  const puffs = createPuffs(), lights = createLightRig(), rnd = mulberry32(808), air = createAir(cover, rnd);
+  const puffs = createPuffs(), lights = createLightRig(32), rnd = mulberry32(808), air = createAir(cover, rnd);
   const sky = createSky({ zenith: '#5c6973', mid: '#8a969a', horizon: '#8f9893', smoke: '#495058', furnace: '#c98a58', cover: 1 });
+  // Leaves are thin: under the trees it is dim, not dark.
+  lights.sun.shadow.intensity = 0.74;
   sky.scale.setScalar(3.5);
   object.add(terrain.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, sky, lights.group);
 

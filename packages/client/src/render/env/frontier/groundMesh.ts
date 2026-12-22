@@ -19,8 +19,8 @@ export interface Land {
   readonly rows: readonly number[];
   /** Cells per triangle pair, and up to which distance from the player. Nearest first, the last one reaches everywhere. */
   readonly lods: readonly (readonly [step: number, within: number])[];
-  /** GLSL of the zone's own: `soil` changes `col` before roads are laid over it, `dirt` the colour of trodden earth. */
-  readonly paint?: { key: string; soil: string; dirt: string };
+  /** GLSL of the zone's own: `soil` changes `col` before roads are laid over it, `dirt` the colour of trodden earth, `crag` that of bare `rock`. `bed`: how large its stones are, and how much wider than high. */
+  readonly paint?: { key: string; soil: string; dirt: string; crag?: string; bed?: readonly [tile: number, flat: number] };
 }
 
 /**
@@ -101,9 +101,12 @@ const FRAG = /* glsl */`
   // Rock wherever it is too steep for anything to hold on.
   float steep = smoothstep( 0.80, 0.66, vUp.y + ( n - 0.5 ) * 0.12 );
   if ( steep > 0.0 ) {
-    Surf crag = surfRound( SURF_STONE, vWorld, vUp, 1.6 );
+    Surf crag = surfRound( SURF_STONE, vWorld * CRAG_AS, vUp, CRAG_TILE );
     float k = surfEdge( s, crag, steep, 0.2 );
-    col = mix( col, mix( vec3( 0.150, 0.138, 0.120 ), col, 0.35 ), k ); s = surfOver( s, crag, steep, 0.2 ); gloss = mix( gloss, 0.4, k );
+    vec3 rock = vec3( 0.150, 0.138, 0.120 );
+    float dye = 0.35;
+    // CRAG
+    col = mix( col, mix( rock, col, dye ), k ); s = surfOver( s, crag, steep, 0.2 ); gloss = mix( gloss, 0.4, k );
   }
   // Lamps, candles and fires: vGround.z says how near the closest one is.
   col += col * vec3( 2.6, 1.15, 0.24 ) * vGround.z * vGround.z * 1.5;
@@ -121,7 +124,7 @@ export function createGroundMaterial(g: Pick<GroundData, 'uniforms'>, paint?: La
       s.uniforms.uMask = g.uniforms.uMask; s.uniforms.uRect = g.uniforms.uRect;
       // aFx.y carries ash here, not sway: read it, then blank the wind code's input.
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', 'attribute vec3 aGround;\nvarying vec3 vWorld;\nvarying vec3 vUp;\nvarying float vAsh;\nvarying vec3 vGround;\nconst vec3 aFx = vec3( 0.0 );').replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = position; vUp = normal; vAsh = aGround.x; vGround = aGround;');
-      const frag = FRAG.replace('// SOIL', paint?.soil ?? '').replace('// DIRT', paint?.dirt ?? '');
+      const frag = FRAG.replace('// SOIL', paint?.soil ?? '').replace('// DIRT', paint?.dirt ?? '').replace('// CRAG', paint?.crag ?? '').replace('CRAG_AS', `vec3( 1.0, ${(paint?.bed?.[1] ?? 1).toFixed(2)}, 1.0 )`).replace('CRAG_TILE', (paint?.bed?.[0] ?? 1.6).toFixed(2));
       s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\nvoid main() {`).replace('#include <color_fragment>', frag);
     },
   });

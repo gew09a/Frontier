@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ABILITIES, AREAS, AREA_IDS, AURAS, BRIARVALE, CLASS_IDS, ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, GOODS, LAKE, LESSONS, LOOT_TABLES, PEOPLE, PERSON_IDS, PLAYER_RADIUS, SPOILS, STARTING_ABILITIES, TALES, TALE_IDS, THINGS, TOWN, VALE_BOUNDS, VALE_GUARDS, VALE_RESPAWNS, VALE_ROADS,
-  VALE_SPAWN, VALE_STRUCTURES, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeHeight, valeRoadDistance, valeScatter, valeSpawns, valeThings, vendorGear, type VendorId,
+  ABILITIES, AREAS, AREA_IDS, AURAS, BRIARVALE, CLASS_IDS, ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, GOODS, LAKE, LESSONS, LOOT_TABLES, PEOPLE, PERSON_IDS, PLAYER_RADIUS, SPOILS, STARTING_ABILITIES, TALES, TALE_IDS, THINGS, TOWN, VALE_BOUNDS, VALE_CLIMB, VALE_GUARDS, VALE_RESPAWNS, VALE_ROADS,
+  VALE_SPAWN, VALE_STRUCTURES, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, valeSpawns, valeThings, vendorGear, type VendorId,
 } from '../src/index.ts';
 
 const world = collisionForZone(BRIARVALE);
@@ -9,20 +9,27 @@ const CELL = 1;
 const cols = (VALE_BOUNDS.maxX - VALE_BOUNDS.minX) / CELL;
 const cellOf = (x: number, z: number) => Math.floor((z - VALE_BOUNDS.minZ) / CELL) * cols + Math.floor((x - VALE_BOUNDS.minX) / CELL);
 
-/** Everywhere a player can walk to from where they begin, on a one metre grid. */
-const reachable = (() => {
-  const open = new Uint8Array(cols * cols), seen = new Uint8Array(cols * cols);
+/**
+ * On a one metre grid: everywhere a player can walk to from where they begin, cliffs stop them going up
+ * but not down; and everywhere they can walk home from. A place in the first but not the second is a trap.
+ */
+const [reachable, homeward] = (() => {
+  const open = new Uint8Array(cols * cols), high = new Float32Array(cols * cols);
   for (let i = 0; i < open.length; i++) {
     const x = VALE_BOUNDS.minX + (i % cols) + 0.5, z = VALE_BOUNDS.minZ + Math.floor(i / cols) + 0.5, p = resolveCollisions(world, x, z, PLAYER_RADIUS);
-    open[i] = Math.hypot(p.x - x, p.z - z) < 0.45 ? 1 : 0;
+    open[i] = Math.hypot(p.x - x, p.z - z) < 0.45 ? 1 : 0; high[i] = valeHeight(x, z);
   }
-  const queue = [cellOf(VALE_SPAWN.x, VALE_SPAWN.z)];
-  seen[queue[0]!] = 1;
-  for (let i = queue.pop(); i !== undefined; i = queue.pop()) for (const n of [i - 1, i + 1, i - cols, i + cols]) if (open[n] && !seen[n]) { seen[n] = 1; queue.push(n); }
-  return seen;
+  // A little under what feet can do, for a grid is coarser than feet are.
+  const up = VALE_CLIMB * 0.95;
+  return [1, -1].map((way) => {
+    const seen = new Uint8Array(cols * cols), queue = [cellOf(VALE_SPAWN.x, VALE_SPAWN.z)];
+    seen[queue[0]!] = 1;
+    for (let i = queue.pop(); i !== undefined; i = queue.pop()) for (const n of [i - 1, i + 1, i - cols, i + cols]) if (open[n] && !seen[n] && (high[n]! - high[i]!) * way <= up) { seen[n] = 1; queue.push(n); }
+    return seen;
+  }) as [Uint8Array, Uint8Array];
 })();
 /** Can somebody get within `reach` metres of it? */
-const near = (x: number, z: number, reach: number): boolean => { for (let dx = -reach; dx <= reach; dx++) for (let dz = -reach; dz <= reach; dz++) if (Math.hypot(dx, dz) <= reach && reachable[cellOf(x + dx, z + dz)]) return true; return false; };
+const near = (x: number, z: number, reach: number): boolean => { for (let dx = -reach; dx <= reach; dx++) for (let dz = -reach; dz <= reach; dz++) { const c = cellOf(x + dx, z + dz); if (Math.hypot(dx, dz) <= reach && reachable[c] && homeward[c]) return true; } return false; };
 
 describe('the lie of the land', () => {
   it('is the size of a real starting zone', () => {
@@ -39,6 +46,31 @@ describe('the lie of the land', () => {
   });
   it('every road can be walked from end to end', () => {
     for (const r of VALE_ROADS) for (const p of r.points) if (Math.abs(p.x) < 318) expect(near(p.x, p.z, 2), `${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).toBe(true);
+  });
+  it('has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of', () => {
+    let lo = Infinity, hi = -Infinity, steep = 0, trapped = 0, open = 0, n = 0, where = '';
+    for (let i = 0; i < reachable.length; i++) {
+      const x = VALE_BOUNDS.minX + (i % cols) + 0.5, z = VALE_BOUNDS.minZ + Math.floor(i / cols) + 0.5, h = valeHeight(x, z);
+      n++; lo = Math.min(lo, h); hi = Math.max(hi, h);
+      if (valeSlope(x, z) > VALE_CLIMB) steep++;
+      if (reachable[i]) { open++; if (!homeward[i]) { trapped++; if (trapped % 40 === 1) where += ` ${x},${z}`; } }
+    }
+    expect(hi - lo).toBeGreaterThan(50);
+    expect(steep / n).toBeGreaterThan(0.015); expect(steep / n).toBeLessThan(0.08);
+    // Gaps between two trunks may be a metre too narrow on the grid. Nowhere is there a whole pit of them.
+    expect(open / n).toBeGreaterThan(0.75); expect(trapped, where).toBeLessThan(60);
+  });
+  it('the three countries lie one above the other, and none of them is a scrap', () => {
+    const sum = { forest: 0, pine: 0, heath: 0 }, height = { forest: 0, pine: 0, heath: 0 };
+    for (let x = -300; x <= 300; x += 6) for (let z = -300; z <= 300; z += 6) { const g = valeGround(x, z), h = valeHeight(x, z); for (const k of ['forest', 'pine', 'heath'] as const) { sum[k] += g[k]; height[k] += g[k] * h; } }
+    const all = 101 * 101;
+    expect(sum.forest / all).toBeGreaterThan(0.2); expect(sum.pine / all).toBeGreaterThan(0.12); expect(sum.heath / all).toBeGreaterThan(0.05);
+    expect(height.pine / sum.pine).toBeGreaterThan(height.forest / sum.forest + 10);
+  });
+  it('the woods are woods: old trees stand far over one\'s head, and there are many of them', () => {
+    const old = valeScatter().filter((p) => p.h > 12);
+    expect(old.length).toBeGreaterThan(1500);
+    expect(old.filter((p) => p.h > 18).length).toBeGreaterThan(1200);
   });
   it('no two buildings stand in each other, and none on a road', () => {
     const solid = VALE_STRUCTURES.filter((s) => { const f = FOOTPRINTS[s.kind]; return f.k === 'box' && f.hx > 2.4 && f.hz > 1.3 || (f.k === 'circle' && f.r > 1.8 && s.kind !== 'cliff'); });

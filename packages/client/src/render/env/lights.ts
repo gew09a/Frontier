@@ -5,23 +5,26 @@ export interface LightRig { sun: THREE.DirectionalLight; hemi: THREE.HemisphereL
 /** Late afternoon, sun low in the south-west: enemies facing the players catch the key light. */
 export const SUN_DIR = new THREE.Vector3(-0.62, 0.72, 0.5).normalize();
 
-const SHADOW_HALF = 21, SHADOW_SIZE = 2048;
+const SHADOW_SIZE = 2048;
 
-/** Warm key against a cool violet-blue fill. The toon ramp turns that contrast into the shadow tint. */
-export function createLightRig(): LightRig {
+/**
+ * Warm key against a cool violet-blue fill. The toon ramp turns that contrast into the shadow tint.
+ * `half`: how far from the player shadows reach. A wood needs more than a field, or its roof would end in the air.
+ */
+export function createLightRig(half = 21): LightRig {
   const group = new THREE.Group();
   const sun = new THREE.DirectionalLight('#ffe7c4', 2.6);
   sun.position.copy(SUN_DIR).multiplyScalar(60);
   sun.castShadow = true;
   sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE);
   const c = sun.shadow.camera;
-  c.left = c.bottom = -SHADOW_HALF; c.right = c.top = SHADOW_HALF; c.near = 5; c.far = 130;
+  c.left = c.bottom = -half; c.right = c.top = half; c.near = 5; c.far = 130;
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; sun.shadow.radius = 1.6; sun.shadow.intensity = 0.85;
   const hemi = new THREE.HemisphereLight('#b3bde2', '#a07f6c', 1.7);
   group.add(sun, sun.target, hemi);
 
   const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), SUN_DIR).normalize(), up = new THREE.Vector3().crossVectors(SUN_DIR, right);
-  const texel = (SHADOW_HALF * 2) / SHADOW_SIZE;
+  const texel = (half * 2) / SHADOW_SIZE;
   return {
     sun, hemi, group,
     follow(focus) {

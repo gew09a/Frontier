@@ -1,33 +1,44 @@
-import { AREAS, KEEP, NORTHWATCH_SAFE, TOWN, WATER_Y, valeGround, valeHeight, valeRoadDistance } from '@frontier/shared';
+import { AREAS, KEEP, NORTHWATCH_WALL, TOWN, WATER_Y, beyond, keepDistance, townDistance, valeGround, valeHeight, valeRoadDistance } from '@frontier/shared';
 import type { GroundType } from '../frontier/ground.ts';
 
 /**
  * Trodden ground: town, camps and yards. The ground shader paints these, grass keeps off them and
  * footsteps sound like them, so all three read the same list.
  */
-export interface Yard { x: number; z: number; r: number; /** How finished the surface is: 0 dirt, 0.34 packed, 0.67 cobbles, 1 paving. */ grade: number }
+export interface Yard { x: number; z: number; r: number; /** How finished the surface is: 0 dirt, 0.34 packed, 0.67 cobbles, 1 paving. */ grade: number; /** Metres outside it, where it has an outline of its own. */ out?(x: number, z: number): number }
+/** Metres outside a yard, negative on it. Feet wander: no yard is round. */
+export function yardDistance(y: Yard, x: number, z: number): number {
+  if (y.out) return y.out(x, z);
+  const a = Math.atan2(x - y.x, z - y.z), seed = y.x * 0.7 + y.z;
+  return Math.hypot(x - y.x, z - y.z) - y.r * (1 + 0.17 * Math.sin(a * 2 + seed) + 0.12 * Math.sin(a * 3 - seed * 1.3));
+}
 
-/** The paved square round the fountain, and how far the cobbles reach beyond it. */
-export const SQUARE = 19.5;
-export const COBBLES = 37;
+/** The paved square round the fountain, and how far the cobbles reach beyond it: half its side. */
+export const SQUARE = 17.5;
+export const COBBLES = 33;
+/** How far from the fountain, as squares measure it: this one has corners, and lies a little askew. */
+export function squareDistance(x: number, z: number): number {
+  const dx = x - TOWN.x, dz = z - TOWN.z, u = Math.abs(dx * 0.985 + dz * 0.174), v = Math.abs(dz * 0.985 - dx * 0.174);
+  return (u ** 5 + (v * 0.94) ** 5) ** 0.2;
+}
 
 export const YARDS: readonly Yard[] = [
-  { x: AREAS.northwatch.x, z: AREAS.northwatch.z, r: NORTHWATCH_SAFE - 3, grade: 0.34 },
+  { x: AREAS.northwatch.x, z: AREAS.northwatch.z, r: 20, grade: 0.34, out: (x, z) => beyond(NORTHWATCH_WALL, x - AREAS.northwatch.x, z - AREAS.northwatch.z) + 1.5 },
   { x: -150, z: 184, r: 17, grade: 0.34 }, { x: -167, z: 178, r: 11, grade: 0.34 },
   { x: 117, z: 189, r: 8.5, grade: 0.2 }, { x: 173, z: 69, r: 12, grade: 0.34 }, { x: -177, z: 58, r: 8, grade: 0.2 }, { x: -181, z: -53, r: 6.5, grade: 0.1 }, { x: 193, z: -149, r: 5.5, grade: 0.1 }, { x: 288, z: 143, r: 9, grade: 0.34 },
   // Redsash: the ground between the fires and under the tower.
   { x: 72, z: -162, r: 7, grade: 0.15 }, { x: 120, z: -158, r: 7, grade: 0.15 }, { x: 74, z: -198, r: 7, grade: 0.15 }, { x: 134, z: -186, r: 7, grade: 0.15 }, { x: 104, z: -188, r: 9, grade: 0.34 },
-  { x: KEEP.x, z: KEEP.z, r: 28, grade: 1 },
+  { x: KEEP.x, z: KEEP.z, r: 32, grade: 1, out: (x, z) => keepDistance(x, z) + 1 },
 ];
 
 /** What is underfoot in Briarvale. */
 export function valeGroundType(x: number, z: number): GroundType {
-  const town = Math.hypot(x - TOWN.x, z - TOWN.z);
-  if (town < COBBLES) return 'stone';
+  const town = townDistance(x, z);
+  if (squareDistance(x, z) < COBBLES) return 'stone';
   const road = valeRoadDistance(x, z);
-  if (road < 0.4) return town < TOWN.wall + 12 ? 'stone' : 'dirt';
-  if (town < TOWN.wall - 2) return 'dirt';
-  for (const y of YARDS) if (Math.hypot(x - y.x, z - y.z) < y.r) return y.grade > 0.6 ? 'stone' : 'dirt';
+  if (road < 0.4) return town < 12 ? 'stone' : 'dirt';
+  if (town < -2) return 'dirt';
+  for (const y of YARDS) if (yardDistance(y, x, z) < 0) return y.grade > 0.6 ? 'stone' : 'dirt';
   const g = valeGround(x, z);
   if (g.stone > 0.5) return 'stone';
   if (g.blight > 0.5 || g.web > 0.6) return 'ash';

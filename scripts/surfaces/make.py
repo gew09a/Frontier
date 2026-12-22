@@ -13,6 +13,7 @@ Better ones by hand: put `<name>.png` (colour) and `<name>-height.png` (grey) in
 They are resized, levelled and used instead of the made ones. They have to tile.
 """
 import os
+import sys
 import cv2
 import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates
@@ -417,8 +418,23 @@ def tussock(r, line, blade):
         for a0, b0, k in zip(mid, mid[1:], np.linspace(1, 0.15, 8)): line([a0, b0], w * k, v * (1.15 - 0.35 * k))
 
 
+def canopy(r, line, blade):
+    # A whole limb of an old tree seen from below it: layers of small leaves, and sky between the layers.
+    def leaf(x, y, a, t):
+        d = np.hypot((x - 0.5) * 1.02, y - 0.50)
+        if d > 0.44: return
+        for k in range(5):
+            if r.random() > 0.86 - 0.5 * max(0, d - 0.30) / 0.14: continue
+            blade(x + r.normal() * 0.013, y + r.normal() * 0.011, a + r.choice([-1, 1]) * r.uniform(0.2, 1.5), r.uniform(0.026, 0.042), r.uniform(0.0085, 0.013), r.uniform(0.38, 0.98), False)
+    line([(0.5, 0.97), (0.50, 0.62), (0.51, 0.36)], 0.013, 0.28)
+    for i in range(7):
+        y = 0.86 - i * 0.105
+        for s in (-1, 1): branch(r, line, blade, 0.5, y + r.normal() * 0.015, -1.57 + s * r.uniform(0.95, 1.35) * (1 - i * 0.07), (0.40 - abs(i - 2) * 0.04) * r.uniform(0.85, 1.08), 0.0065, 1, leaf)
+    branch(r, line, blade, 0.51, 0.36, -1.57, 0.21, 0.006, 1, leaf)
+
+
 # The order is the number of the card: the same list as CARDS in surfaces.ts.
-SPRAYS = [broadleaf, conifer, twigs, tussock]
+SPRAYS = [broadleaf, conifer, twigs, tussock, canopy]
 
 
 def scanned(name):
@@ -428,7 +444,15 @@ def scanned(name):
     return c, lift(cv2.resize(cv2.imread(height, cv2.IMREAD_GRAYSCALE), (N, N), interpolation=cv2.INTER_AREA) / 255.0)
 
 
+def cards():
+    sprays = [spray(f, 200 + i) for i, f in enumerate(SPRAYS)]
+    cv2.imwrite(os.path.join(OUT, 'cards.webp'), np.vstack([np.hstack(s) for s in sprays]), [cv2.IMWRITE_WEBP_QUALITY, 90])
+    return sprays
+
+
 def main():
+    # `make.py cards`: only the foliage.
+    if sys.argv[1:] == ['cards']: cards(); return
     colour, height = [], []
     for name in ORDER:
         made = scanned(name) or globals()[name]()
@@ -439,8 +463,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     cv2.imwrite(os.path.join(OUT, 'colour.webp'), np.vstack(colour)[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 82])
     cv2.imwrite(os.path.join(OUT, 'height.webp'), np.vstack(height), [cv2.IMWRITE_WEBP_QUALITY, 88])
-    sprays = [spray(f, 200 + i) for i, f in enumerate(SPRAYS)]
-    cv2.imwrite(os.path.join(OUT, 'cards.webp'), np.vstack([np.hstack(s) for s in sprays]), [cv2.IMWRITE_WEBP_QUALITY, 90])
+    sprays = cards()
     if os.environ.get('SHEET'):
         cv2.imwrite(os.environ['SHEET'].replace('.png', '-cards.png'), cv2.resize(np.hstack([np.vstack(s) for s in sprays]), None, fx=0.6, fy=0.6, interpolation=cv2.INTER_AREA))
         tiles = [np.vstack([a[..., ::-1], np.repeat(b[..., None], 3, 2)]) for a, b in zip(colour, height)]

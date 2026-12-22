@@ -30,6 +30,13 @@ function fronds(n: number, h: number, w: number, bend: number, seed: number): Po
 }
 const fern = (): Prop => [part(fronds(7, 0.62, 0.085, 0.62, 8), { c: '#ffffff', v: 0.05, top: 0, flatUp: true, fade: [0, 0.5, 0.5], sway: soft })];
 
+/** Bracken: each frond a small fir bough, arching out from one root. */
+function bracken(): Prop {
+  const r = mulberry32(31), out: Poly = { p: [], f: [], g: [], uv: [], crease: 0 };
+  for (let i = 0; i < 7; i++) { const a = i * 0.9 + r() * 0.5, X = Math.sin(a), Z = Math.cos(a), rise = 0.55 + r() * 0.75, l = 0.95 + r() * 0.45; card('conifer', [X * 0.05, -0.04, Z * 0.05], [X, rise, Z], [-X * rise, 1, -Z * rise], l * 0.8, l, out); }
+  return [part(out, { c: '#ffffff', v: 0.12, top: 0, flatUp: true, fade: [0, 0.7, 0.45], sway: soft })];
+}
+
 function reeds(): Prop {
   const r = mulberry32(12), tails: Poly[] = [], stems: Poly[] = [];
   for (let i = 0; i < 2; i++) { const a = i * 2.6 + r(), x = Math.sin(a) * 0.12, z = Math.cos(a) * 0.12, h = 1.35 + r() * 0.3; stems.push(tube([[x, -0.1, z], [x * 1.5, h, z * 1.5]], [0.013, 0.009], 3)); tails.push(xf(loft([{ y: -0.16, r: 0.02 }, { y: -0.12, r: 0.047 }, { y: 0.12, r: 0.043 }, { y: 0.2, r: 0.004 }], { n: 4, capTop: false }), { p: [x * 1.5, h, z * 1.5] })); }
@@ -65,8 +72,8 @@ function bramble(): Prop {
 }
 
 /** Shares by area out of the cover textures; `hy` is the ground's height where a plant stands. */
-const OWN = 'uniform sampler2D uCoverA, uCoverB;';
-const A = 'vec4 ca = texture2D( uCoverA, uv ), cb = texture2D( uCoverB, uv );';
+const OWN = 'uniform sampler2D uCoverA, uCoverB, uCoverC;';
+const A = 'vec4 ca = texture2D( uCoverA, uv ), cb = texture2D( uCoverB, uv ), cc = texture2D( uCoverC, uv );';
 
 const KINDS: readonly CoverKind[] = [
   {
@@ -102,6 +109,23 @@ const KINDS: readonly CoverKind[] = [
     tint: 'vColor.rgb = color.rgb * mix( vec3( 0.062, 0.095, 0.040 ), vec3( 0.150, 0.150, 0.055 ), h1( b ) );',
   },
   {
+    // Knee deep under the old trees, and rust red by now.
+    name: 'bracken', prop: bracken(), count: 420, tile: 62, scale: [0.7, 1.35],
+    live: `${A} alive = step( 0.5 + r * 0.35, max( ca.g, cc.r * 0.95 ) * ( 0.35 + 1.0 * n1( b * 0.09 + 60.0 ) ) );`,
+    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.085, 0.120, 0.045 ), vec3( 0.215, 0.130, 0.055 ), smoothstep( 0.35, 0.8, n1( b * 0.11 + 4.0 ) * 0.7 + h1( b ) * 0.4 ) );',
+  },
+  {
+    name: 'heather', prop: tussock(0.46, 0.8, 27, 0.12, 0.8), count: 1500, tile: 62, scale: [0.7, 1.5],
+    live: `${A} alive = step( 0.35 + r * 0.45, cc.g * ( 0.35 + 0.95 * n1( b * 0.13 + 81.0 ) ) );`,
+    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.165, 0.095, 0.135 ), vec3( 0.330, 0.200, 0.275 ), h1( b ) * 0.6 + 0.4 * n1( b * 0.3 ) );',
+  },
+  {
+    // Bleached grass of the moor, long enough to lie down in the wind.
+    name: 'moorgrass', prop: tussock(0.8, 0.9, 33, 0.5), count: 900, tile: 62, scale: [0.7, 1.5],
+    live: `${A} alive = step( 0.4 + r * 0.4, cc.g * ( 1.15 - 0.8 * n1( b * 0.13 + 81.0 ) ) );`,
+    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.250, 0.205, 0.120 ), vec3( 0.420, 0.355, 0.215 ), h1( b ) );',
+  },
+  {
     name: 'mushroom', prop: mushrooms('#ffffff', 0), count: 150, tile: 62, scale: [0.9, 2.1],
     live: `${A} alive = step( 0.5, ca.g ) * step( 0.5, n1( b * 0.2 + 7.0 ) );`,
     tint: 'vec3 k = n1( b * 0.07 ) > 0.5 ? vec3( 0.30, 0.06, 0.045 ) : vec3( 0.23, 0.15, 0.09 ); vColor.rgb = color.r > 0.93 && color.b > 0.93 ? color.rgb * k : color.rgb;',
@@ -128,7 +152,7 @@ const KINDS: readonly CoverKind[] = [
   },
 ];
 const at = (name: string) => KINDS.findIndex((k) => k.name === name);
-const GRASS = at('vale-grass'), FLOWER = at('vale-flower'), WHEAT = at('wheat'), FERN = at('fern'), MUSHROOM = at('mushroom'), REEDS = at('reeds'), GLOWCAP = at('glowcap'), COBWEB = at('cobweb'), BRAMBLE = at('bramble');
+const GRASS = at('vale-grass'), FLOWER = at('vale-flower'), WHEAT = at('wheat'), FERN = at('fern'), MUSHROOM = at('mushroom'), REEDS = at('reeds'), GLOWCAP = at('glowcap'), COBWEB = at('cobweb'), BRAMBLE = at('bramble'), BRACKEN = at('bracken'), HEATHER = at('heather'), MOORGRASS = at('moorgrass');
 
 export interface ValeFoliage extends Foliage { /** Which kinds are worth drawing from here. Call after a few metres, not every frame. */ survey(x: number, z: number): void }
 
@@ -147,6 +171,7 @@ export function createValeFoliage(cover: ValeCover): ValeFoliage {
       f.share(GRASS, 1 - 0.7 * dark); f.share(FLOWER, dark > 0.8 ? 0 : 1);
       f.share(WHEAT, on(m[SHARE.farm]!)); f.share(FERN, on(m[SHARE.forest]!)); f.share(MUSHROOM, on(m[SHARE.forest]!));
       f.share(REEDS, on(m[SHARE.shore]!)); f.share(GLOWCAP, on(m[SHARE.web]!)); f.share(COBWEB, on(m[SHARE.web]!)); f.share(BRAMBLE, on(m[SHARE.blight]!));
+      f.share(BRACKEN, on(Math.max(m[SHARE.forest]!, m[SHARE.pine]!))); f.share(HEATHER, on(m[SHARE.heath]!)); f.share(MOORGRASS, on(m[SHARE.heath]!));
     },
   };
 }

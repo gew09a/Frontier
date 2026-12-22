@@ -14,7 +14,7 @@ import { MOOD_COUNT, moodShares } from '../src/render/env/vale/mood.ts';
 import { SHEET, waterGeometry } from '../src/render/env/vale/water.ts';
 import { finish } from '../src/steps.ts';
 
-const SCATTER: readonly ScatterKind[] = ['tree', 'pine', 'deadtree', 'boulder', 'obsidian', 'oak', 'birch', 'willow', 'webtree'];
+const SCATTER: readonly ScatterKind[] = ['tree', 'pine', 'deadtree', 'boulder', 'obsidian', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree'];
 const STRUCTURES = Object.keys(FOOTPRINTS) as StructureKind[], VALE_ONLY = STRUCTURES.filter((k) => !FRONTIER_KINDS.includes(k));
 
 /** How far a model reaches between knee and head, where one bumps into it. */
@@ -111,10 +111,11 @@ describe('the land of Briarvale', () => {
 
   it('holds water in the lake and nowhere else', () => {
     const p = waterGeometry().getAttribute('position');
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); expect(p.getY(i)).toBe(WATER_Y); expect(lakeAt(x, z)).toBeLessThan(1.05); expect(Math.hypot(x - QUARRY.x, z - QUARRY.z)).toBeGreaterThan(QUARRY.rim * 3); }
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); expect(p.getY(i)).toBe(WATER_Y); expect(lakeAt(x, z)).toBeLessThan(1.05); expect(Math.hypot(x - QUARRY.x, z - QUARRY.z)).toBeGreaterThan(300); }
     // The sheet ends under the shore, not in the air above it.
     for (let a = 0; a < 6.28; a += 0.05) { const sx = Math.sin(a), sz = Math.cos(a), r = SHEET / lakeAt(LAKE.x + sx, LAKE.z + sz); expect(valeHeight(LAKE.x + sx * r, LAKE.z + sz * r)).toBeGreaterThan(WATER_Y + 0.05); }
-    expect(valeHeight(QUARRY.x, QUARRY.z)).toBeLessThan(WATER_Y);
+    // The quarry is a hole, but a dry one.
+    const [rx, rz] = QUARRY.floor[8]!; expect(valeHeight(QUARRY.x + rx * 1.35, QUARRY.z + rz * 1.35) - valeHeight(QUARRY.x, QUARRY.z)).toBeGreaterThan(8); expect(valeHeight(QUARRY.x, QUARRY.z)).toBeGreaterThan(WATER_Y + 2);
   });
 
   it('sounds underfoot like it looks', () => {
@@ -130,7 +131,11 @@ describe('the land of Briarvale', () => {
   it('gives every place one whole mood', () => {
     const out = new Float32Array(MOOD_COUNT);
     for (let x = -320; x <= 320; x += 20) for (let z = -320; z <= 320; z += 20) { moodShares(x, z, out); expect(out.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 4); for (const v of out) expect(v).toBeGreaterThanOrEqual(-1e-6); }
-    moodShares(0, 40, out); expect(out[0]).toBeGreaterThan(0.6);
+    // Woods, firs and moor each have a light of their own, and the open country between them the plain one.
+    const lights = new Set<number>();
+    for (let x = -300; x <= 300; x += 10) for (let z = -300; z <= 300; z += 10) { moodShares(x, z, out); const best = out.indexOf(Math.max(...out)); if (out[best]! > 0.7) lights.add(best); }
+    expect(lights.size).toBe(MOOD_COUNT);
+    moodShares(TOWN.x, TOWN.z, out); expect(out[1]).toBeGreaterThan(0.95);
   });
 });
 

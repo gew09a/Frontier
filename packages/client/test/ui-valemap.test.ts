@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AREA_IDS, AREAS, LAKE, PERSON_IDS, TOWN, VALE_STRUCTURES } from '@frontier/shared';
+import { AREA_IDS, VALE_BOUNDS, areaReach, AREAS, LAKE, PERSON_IDS, TOWN, VALE_STRUCTURES } from '@frontier/shared';
 import { drawBuildings } from '../src/ui/map/buildings.ts';
 import { areaOf, contours, smoothLoop } from '../src/ui/map/contour.ts';
 import { areaAtGoal, areaPoint, fogRing, isKeptFree, namePoint, peaks, personPoint, spread, townsfolk, toVale, VALE_H, VALE_W, washOf } from '../src/ui/map/valeGeometry.ts';
@@ -45,7 +45,7 @@ describe('the map of Briarvale', () => {
     }
   });
   it('covers an unknown place, and stays on the sheet', () => {
-    for (const id of AREA_IDS) { const ring = fogRing(id), c = areaPoint(id); expect(ring.every((p) => inside(p, 12))).toBe(true); if (c.x > 90 && c.x < 550 && c.y > 90 && c.y < 550) for (const p of ring) expect(Math.hypot(p.x - c.x, p.y - c.y)).toBeGreaterThan(AREAS[id].r * 0.9); }
+    for (const id of AREA_IDS) { const ring = fogRing(id), c = areaPoint(id); expect(ring.every((p) => inside(p, 12))).toBe(true); if (c.x > 110 && c.x < 530 && c.y > 110 && c.y < 530 && id !== 'larkwell') for (const p of ring) { const k = areaReach(id, p.x + VALE_BOUNDS.minX, p.y + VALE_BOUNDS.minZ); expect(k).toBeGreaterThan(0.87); expect(k).toBeLessThan(1.25); } }
   });
   it('finds the lake where it lies', () => {
     const l = washOf('lake'), c = toVale(LAKE.x, LAKE.z);

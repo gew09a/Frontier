@@ -1,7 +1,9 @@
 import { FOOTPRINTS, structureColliders, type ScatterKind, type ScatterProp, type Structure, type StructureKind } from '../frontier/layout.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import type { Collider } from '../world.ts';
-import { AREAS, BARROWS, DEEP, KEEP, LAKE, QUARRY, TOWN, VALE_BOUNDS, VALE_ROADS, lakeAt, onRamp, valeGround, valeRoadDistance, type AreaId } from './terrain.ts';
+import { valeGround, type ValeGround } from './ground.ts';
+import { valeSlope } from './relief.ts';
+import { AREAS, BARROWS, DEEP, KEEP, LAKE, NORTHWATCH_WALL, QUARRY, TOWN, VALE_BOUNDS, VALE_ROADS, keepDistance, lakeAt, onRamp, quarryDistance, townDistance, valeRoadDistance, type AreaId, type Outline } from './terrain.ts';
 
 /**
  * Everything that stands in Briarvale, laid by hand. Nothing here ever changes while the game runs.
@@ -21,22 +23,23 @@ function row(kind: StructureKind, ax: number, az: number, bx: number, bz: number
   const n = Math.max(1, Math.round(len / (f.hx * 2))), yaw = Math.atan2(-(bz - az), bx - ax);
   for (let i = 0; i < n; i++) if (!leave.includes(i)) put(kind, ax + ((bx - ax) * (i + 0.5)) / n, az + ((bz - az) * (i + 0.5)) / n, yaw, len / n / (f.hx * 2));
 }
-/** A closed wall with gates where the roads go through. `gaps`: where it has fallen, as angle and half width in radians. */
-function ring(cx: number, cz: number, radius: number, wall: StructureKind, gate: StructureKind | null, exits: readonly number[], towers: { kind: StructureKind; at: readonly number[] } | null, gaps: readonly [number, number][] = []): void {
-  const w = FOOTPRINTS[wall], g = gate ? FOOTPRINTS[gate] : null;
-  if (w.k !== 'box' || (g && g.k !== 'gate')) throw new Error(`bad ring of ${wall}`);
-  const half = g?.k === 'gate' ? Math.asin(g.hx / radius) : 0.12, sorted = [...exits].sort((a, b) => a - b);
-  if (gate) for (const e of exits) put(gate, cx + Math.sin(e) * radius, cz + Math.cos(e) * radius, e);
-  const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-  sorted.forEach((e, i) => {
-    const from = e + half, to = (i + 1 < sorted.length ? sorted[i + 1]! : sorted[0]! + Math.PI * 2) - half, n = Math.max(1, Math.round(((to - from) * radius) / (w.hx * 2 * 0.98)));
-    for (let k = 0; k < n; k++) {
-      const a = from + ((to - from) * (k + 0.5)) / n;
-      if (gaps.some(([c, h]) => Math.abs(wrap(a - c)) < h)) continue;
-      put(wall, cx + Math.sin(a) * radius, cz + Math.cos(a) * radius, a, ((to - from) * radius) / (n * w.hx * 2 * 0.98));
-    }
+/**
+ * A wall along an outline, with a gate wherever a road goes through and towers at some of the corners.
+ * `gates`: where they stand, from the middle, and which way they look. `fallen`: pieces that are gone, as [side, piece].
+ */
+function enclosure(cx: number, cz: number, outline: Outline, wall: StructureKind, gate: StructureKind, gates: readonly (readonly [dx: number, dz: number, yaw: number])[], tower: StructureKind, corners: readonly number[], fallen: readonly (readonly [side: number, piece: number])[] = []): void {
+  const g = FOOTPRINTS[gate];
+  if (g.k !== 'gate') throw new Error(`${gate} is no gate`);
+  for (const [dx, dz, yaw] of gates) put(gate, cx + dx, cz + dz, yaw);
+  outline.forEach(([ax, az], side) => {
+    const [bx, bz] = outline[(side + 1) % outline.length]!, len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len, gone = fallen.filter((f) => f[0] === side).map((f) => f[1]);
+    const through = gates.find(([dx, dz]) => Math.abs((dx - ax) * uz - (dz - az) * ux) < 1.2 && (dx - ax) * ux + (dz - az) * uz > 0 && (dx - ax) * ux + (dz - az) * uz < len);
+    const run = (from: number, to: number) => { if (to - from > 0.8) row(wall, cx + ax + ux * from, cz + az + uz * from, cx + ax + ux * to, cz + az + uz * to, gone); };
+    if (!through) { run(0, len); return; }
+    const mid = (through[0] - ax) * ux + (through[1] - az) * uz;
+    run(0, mid - g.hx); run(mid + g.hx, len);
   });
-  for (const a of towers?.at ?? []) put(towers!.kind, cx + Math.sin(a) * radius, cz + Math.cos(a) * radius, a + Math.PI);
+  for (const c of corners) { const [dx, dz] = outline[c]!; put(tower, cx + dx, cz + dz, Math.atan2(-dx, -dz)); }
 }
 
 // ── Larkwell ────────────────────────────────────────────────────────────────────
@@ -44,7 +47,7 @@ const NORTH = Math.PI, EAST = Math.PI / 2, WEST = -Math.PI / 2, SOUTH = 0;
 {
   const t = at(TOWN.x, TOWN.z), look = (dx: number, dz: number) => facing(dx, dz, 0, 0);
   const house = (kind: StructureKind, dx: number, dz: number, yaw = look(dx, dz)) => t(kind, dx, dz, yaw);
-  ring(TOWN.x, TOWN.z, TOWN.wall, 'palisade', 'palisade_gate', [NORTH, EAST, WEST], { kind: 'watchtower', at: [NORTH + 0.24, NORTH - 0.24, EAST + 0.24, EAST - 0.24, WEST + 0.24, WEST - 0.24, 0.5, -0.5] });
+  enclosure(TOWN.x, TOWN.z, TOWN.outline, 'palisade', 'palisade_gate', [[0, -48, NORTH], [48, 0, EAST], [-48, 0, WEST]], 'watchtower', [0, 1, 4, 5, 8, 10, 12, 13]);
   t('fountain', 0, 0);
   t('waystone', -9.5, 15.5);
   // Around the square.
@@ -103,20 +106,24 @@ put('ruin_house', -36, 22, 0.8); put('rubble', -31.5, 27);
 
 // ── Candlepit Quarry ────────────────────────────────────────────────────────────
 {
-  const { x: cx, z: cz, floor, rim } = QUARRY, q = at(cx, cz);
+  const { x: cx, z: cz, floor } = QUARRY, q = at(cx, cz);
   // The edge is rock all around, except where the ramp comes in.
-  for (let i = 0; i < 34; i++) {
-    const a = (i / 34) * Math.PI * 2, r = (floor + rim) / 2 + 0.6 + (i % 3) * 0.7;
-    if (onRamp(cx + Math.sin(a) * r, cz + Math.cos(a) * r) < 0.05) put('cliff', cx + Math.sin(a) * r, cz + Math.cos(a) * r, a, 1.1 + (i % 4) * 0.09);
-  }
-  const mouth = (a: number) => q('mine_entrance', Math.sin(a) * (floor - 1.6), Math.cos(a) * (floor - 1.6), a + Math.PI);
-  mouth(-2.5); mouth(-1.35); mouth(-0.2); mouth(2.65);
-  for (const [x, z, y] of [[-6, -20, 0.3], [14, -14, 1.2], [-18, 12, 2.2]] as const) q('scaffold', x, z, y);
-  for (const [x, z, y] of [[-3, -8, 0.4], [9, 9, 1.8], [-14, -12, 2.5], [-19, 1, 0.1]] as const) q('ore_cart', x, z, y);
-  for (const [x, z] of [[-10, -3], [2, 14], [15, -3], [-20, -8], [-8, 18], [5, -22]] as const) q('burrow_hut', x, z, facing(x, z, 0, 0));
-  for (const [x, z] of [[-6.5, -4.5], [4.5, 10.5], [11.5, -5], [-16.5, -9.5], [-5, 15], [2, -19], [0, 0], [-22, 8], [18, 6]] as const) q('candle_cluster', x, z, rng() * 6);
-  for (const [x, z] of [[-1.5, -4], [7, 14.5], [-12, 8], [12, -20]] as const) q('rubble', x, z, rng() * 6);
-  q('crates', -9, -14.5); q('barrels', 17, 2.5);
+  floor.forEach(([ax, az], side) => {
+    const [bx, bz] = floor[(side + 1) % floor.length]!, len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len, nz = (bx - ax) / len, out = quarryDistance(cx + (ax + bx) / 2 + nx, cz + (az + bz) / 2 + nz) > 0 ? 1 : -1;
+    for (let k = 0, n = Math.max(1, Math.round(len / 7)); k < n; k++) {
+      const t = (k + 0.5) / n, off = (5.2 + ((side * 3 + k) % 3) * 0.8) * out, x = cx + ax + (bx - ax) * t + nx * off, z = cz + az + (bz - az) * t + nz * off;
+      if (onRamp(x, z) < 0.05) put('cliff', x, z, Math.atan2(nx * out, nz * out), 1.1 + ((side + k) % 4) * 0.09);
+    }
+  });
+  // Tunnels, each in the middle of a side of the pit, looking across it.
+  const mouth = (side: number) => { const [ax, az] = floor[side]!, [bx, bz] = floor[(side + 1) % floor.length]!, len = Math.hypot(bx - ax, bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2, sx = -(bz - az) / len, sz = (bx - ax) / len, k = quarryDistance(cx + mx + sx, cz + mz + sz) < 0 ? 1 : -1; q('mine_entrance', mx + sx * k * 1.6, mz + sz * k * 1.6, Math.atan2(sx * k, sz * k)); };
+  mouth(11); mouth(8); mouth(4); mouth(13);
+  for (const [x, z, y] of [[-6, -20, 0.3], [14, -14, 1.2], [-18, 12, 2.2], [-19, -39, 0.9], [9, 40, 2.6]] as const) q('scaffold', x, z, y);
+  for (const [x, z, y] of [[-3, -8, 0.4], [9, 9, 1.8], [-14, -12, 2.5], [-19, 1, 0.1], [-6, -33, 1.1], [-1, 33, 0.7]] as const) q('ore_cart', x, z, y);
+  for (const [x, z] of [[-10, -3], [2, 14], [15, -3], [-22, -8], [-8, 18], [5, -22], [-9, -42], [-6, 42]] as const) q('burrow_hut', x, z, facing(x, z, 0, 0));
+  for (const [x, z] of [[-6.5, -4.5], [4.5, 10.5], [11.5, -5], [-17.5, -9.5], [-5, 15], [2, -19], [0, 0], [-22, 8], [18, 6], [-12, -34], [-3, 47], [6, 29], [-16, -28]] as const) q('candle_cluster', x, z, rng() * 6);
+  for (const [x, z] of [[-1.5, -4], [7, 14.5], [-12, 8], [12, -20], [0, -40], [-9, 34]] as const) q('rubble', x, z, rng() * 6);
+  q('crates', -9, -14.5); q('barrels', 17, 2.5); q('crates', 1.5, 50); q('barrels', -21, -30);
   // Where the watch keeps an eye on it, at the top of the ramp.
   const c = at(-176, 56); c('tent', -4, 8.5, 2.6); c('campfire', -1, 5.2); c('barricade', -8.5, -6.5, 1.25); c('crates', 2.6, 8.8); c('signpost', 6.5, 5.6);
 }
@@ -127,7 +134,7 @@ put('ruin_house', -36, 22, 0.8); put('rubble', -31.5, 27);
   for (const [x, z, y] of [[-14, 26, 0.3], [10, 18, 1.4], [26, -6, 2.2], [-34, 6, 0.9], [-8, -18, 1.9], [30, 24, 0.5], [-52, 20, 1.1], [44, -22, 0.2], [-40, -26, 2.6], [8, -46, 0.7]] as const) w('web_wall', x, z, y);
   for (const [x, z] of [[-16, 22], [12, 14], [23, -10], [-31, 9], [-11, -22], [33, 21], [-44, -31], [-33, -45], [-20, -40], [5, -42]] as const) w('cocoon', x, z, rng() * 6);
   // The Silkmother's hollow, closed off by rock but for one side.
-  for (let i = 0; i < 9; i++) { const a = -2.5 - 0.62 + ((i - 4) / 4) * 2.1; w('cliff', -36 + Math.sin(a) * 20, -42 + Math.cos(a) * 20, a, 1.15); }
+  for (const [dx, dz, s] of [[-21.5, 13.5, 1.05], [-27, 6.5, 1.2], [-25, -1.5, 1.1], [-21, -9, 1.2], [-23.5, -17, 1.05], [-16, -22.5, 1.2], [-7, -20.5, 1.1], [0.5, -23.5, 1.2], [8, -18.5, 1.05], [16.5, -14, 1.15], [19.5, -6, 1.1]] as const) w('cliff', -36 + dx, -42 + dz, Math.atan2(dx, dz), s);
   w('bone_pile', -34, -44); w('bone_pile', -42, -36);
   const c = at(-180, -56); c('tent', -5.5, 3, 0.9); c('campfire', -1.5, 5.5); c('barricade', -3.5, -5.5, 0.1); c('signpost', 5, 3);
 }
@@ -135,7 +142,7 @@ put('ruin_house', -36, 22, 0.8); put('rubble', -31.5, 27);
 // ── Northwatch Camp ─────────────────────────────────────────────────────────────
 {
   const { x, z } = AREAS.northwatch, n = at(x, z);
-  ring(x, z, 17, 'palisade', 'palisade_gate', [0.02, 2.23, -2.62], { kind: 'watchtower', at: [1.1, -1.2] });
+  enclosure(x, z, NORTHWATCH_WALL, 'palisade', 'palisade_gate', [[0.3, 17, 0.02], [13.4, -10.4, 2.23], [-8.5, -14.7, -2.62]], 'watchtower', [2, 7]);
   n('tent', -8.5, 3.5, facing(-8.5, 3.5, 0, 0)); n('tent', -9, -4, facing(-9, -4, 0, 0)); n('tent', 9.5, 3, facing(9.5, 3, 0, 0)); n('campfire', 0.5, 0.5); n('banner', 4.6, 3.4); n('banner', -4.6, 4.2);
   n('weapon_rack', 6.8, -5.4, -0.7); n('crates', 9.6, -2.4); n('barrels', -5, -9.8); n('waystone', -2.4, 9, 0, 0.8);
 }
@@ -154,7 +161,7 @@ put('ruin_house', -36, 22, 0.8); put('rubble', -31.5, 27);
 // ── The Barrowfield ─────────────────────────────────────────────────────────────
 {
   const g = at(228, -176);
-  for (const b of BARROWS) { const a = facing(b.x, b.z, 228, -172); put('crypt', b.x + Math.sin(a) * (b.r - 1.5), b.z + Math.cos(a) * (b.r - 1.5), a); }
+  for (const b of BARROWS) put('crypt', b.x + Math.sin(b.turn) * (b.long - 2), b.z + Math.cos(b.turn) * (b.long - 2), b.turn);
   // Rows of graves, older and more broken the further north.
   for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++) { if (rng() < 0.24) continue; g('gravestone', -24 + c * 5.2 + (rng() - 0.5) * 1.5, 24 - r * 6.4 + (rng() - 0.5) * 1.3, (rng() - 0.5) * 0.5, 0.9 + rng() * 0.3); }
   row('iron_fence', 196, -138, 226, -136, [3]); row('iron_fence', 234, -136, 262, -132, [2, 5]); row('iron_fence', 190, -152, 188, -186, [2, 6]);
@@ -164,8 +171,8 @@ put('ruin_house', -36, 22, 0.8); put('rubble', -31.5, 27);
 
 // ── Thornkeep ───────────────────────────────────────────────────────────────────
 {
-  const k = at(KEEP.x, KEEP.z), gate = 0.02;
-  ring(KEEP.x, KEEP.z, 29, 'castle_wall', 'castle_gate', [gate], { kind: 'castle_tower', at: [0.62, -0.6, 1.9, -1.9, 2.9, -2.8] }, [[1.25, 0.16], [-2.35, 0.2]]);
+  const k = at(KEEP.x, KEEP.z);
+  enclosure(KEEP.x, KEEP.z, KEEP.outline, 'castle_wall', 'castle_gate', [[0.6, 28.85, 0.02]], 'castle_tower', [0, 1, 3, 5, 7, 8], [[2, 1], [2, 2], [6, 1]]);
   k('throne_ruin', 0, -19, SOUTH); k('statue', -7.5, -15, 0.4); k('statue', 7.5, -15, -0.4);
   row('ruin_wall', KEEP.x - 14, KEEP.z + 3, KEEP.x - 6, KEEP.z + 3); row('ruin_wall', KEEP.x + 6, KEEP.z + 3, KEEP.x + 14, KEEP.z + 3, [0]);
   for (const [x, z] of [[-17, -10], [18, -6], [13, 14], [-15, 14], [20, 6]] as const) k('rubble', x, z, rng() * 6);
@@ -181,39 +188,58 @@ export const VALE_STRUCTURES: readonly Structure[] = list;
 
 // ── Trees and rocks ─────────────────────────────────────────────────────────────
 
+/** Girth and height at scale 1: exactly what the models are built to. The first row is what grows under the others. */
 const BASE: Readonly<Record<ScatterKind, { r: number; h: number }>> = {
   tree: { r: 0.55, h: 5.5 }, pine: { r: 0.5, h: 6.5 }, deadtree: { r: 0.45, h: 4 }, boulder: { r: 1.2, h: 2.2 }, obsidian: { r: 0.9, h: 3 },
-  oak: { r: 0.95, h: 8 }, birch: { r: 0.4, h: 6.5 }, willow: { r: 0.8, h: 6 }, webtree: { r: 0.6, h: 7.5 },
+  oak: { r: 1.25, h: 19 }, beech: { r: 0.85, h: 24 }, fir: { r: 0.75, h: 27 }, snag: { r: 0.7, h: 14 }, birch: { r: 0.42, h: 13 }, willow: { r: 0.95, h: 11 }, webtree: { r: 0.8, h: 23 },
 };
+const YOUNG: ReadonlySet<ScatterKind> = new Set(['tree', 'pine', 'deadtree', 'boulder']);
+type Mix = readonly (readonly [ScatterKind, number])[];
+/** What grows where, as odds that add up to one. */
+const MIXES: Readonly<Record<'web' | 'grave' | 'blight' | 'shore' | 'stone' | 'forest' | 'pine' | 'heath' | 'farm' | 'meadow', Mix>> = {
+  forest: [['beech', 0.42], ['oak', 0.24], ['birch', 0.07], ['tree', 0.21], ['boulder', 0.06]], pine: [['fir', 0.58], ['pine', 0.20], ['birch', 0.05], ['snag', 0.04], ['boulder', 0.13]],
+  heath: [['boulder', 0.42], ['pine', 0.24], ['birch', 0.18], ['fir', 0.10], ['snag', 0.06]], web: [['webtree', 0.62], ['fir', 0.14], ['snag', 0.12], ['deadtree', 0.12]],
+  grave: [['snag', 0.42], ['deadtree', 0.34], ['boulder', 0.24]], blight: [['snag', 0.50], ['deadtree', 0.32], ['boulder', 0.18]], shore: [['willow', 0.5], ['birch', 0.25], ['boulder', 0.25]],
+  stone: [['boulder', 1]], farm: [['oak', 0.55], ['tree', 0.45]], meadow: [['oak', 0.22], ['beech', 0.2], ['birch', 0.2], ['tree', 0.26], ['boulder', 0.12]],
+};
+function countryAt(g: ValeGround, lake: number): keyof typeof MIXES {
+  if (g.web > 0.45) return 'web';
+  if (g.blight > 0.4) return 'blight';
+  if (g.grave > 0.4) return 'grave';
+  if (g.stone > 0.3) return 'stone';
+  if (lake < 1.45) return 'shore';
+  if (g.farm > 0.5) return 'farm';
+  const best = Math.max(g.forest, g.pine, g.heath);
+  return best < 0.3 ? 'meadow' : best === g.forest ? 'forest' : best === g.pine ? 'pine' : 'heath';
+}
 /** Places where something happens, and nothing may grow: centre and radius. Filled in by whoever puts people and things there. */
 const CLEARINGS: { x: number; z: number; r: number }[] = [{ x: 116, z: 188, r: 13 }, { x: 172, z: 68, r: 26 }, { x: -176, z: 56, r: 11 }, { x: -180, z: -56, r: 10 }, { x: 196, z: -152, r: 9 }, { x: 288, z: 140, r: 16 }, { x: -222, z: -168, r: 19 }, { x: 14, z: -98, r: 23 }];
 
 let scattered: ScatterProp[] | null = null;
+/** Trees at most. */
+const MOST = 3400;
 export function valeScatter(): readonly ScatterProp[] {
   if (scattered) return scattered;
-  const r = mulberry32(77031), out: ScatterProp[] = [], b = VALE_BOUNDS, CELL = 6;
+  const r = mulberry32(77031), out: ScatterProp[] = [], b = VALE_BOUNDS, CELL = 7;
   const near = new Map<number, ScatterProp[]>(), key = (x: number, z: number) => Math.floor((x + 400) / CELL) * 1000 + Math.floor((z + 400) / CELL);
-  const crowded = (x: number, z: number, gap: number) => { for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) if (near.get(key(x + i * CELL, z + k * CELL))?.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < gap * gap)) return true; return false; };
+  // Old trees keep their distance from each other; young ones stand wherever two bodies still pass between.
+  const crowded = (x: number, z: number, young: boolean) => { for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) if (near.get(key(x + i * CELL, z + k * CELL))?.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (young || YOUNG.has(o.kind) ? 4.5 : 6.6) ** 2)) return true; return false; };
   const solid = list.map((s) => { const f = FOOTPRINTS[s.kind]; return { x: s.x, z: s.z, r: (f.k === 'circle' ? f.r : f.k === 'none' ? (s.kind === 'field' ? 5.5 : s.kind === 'dock' ? 5 : 2) : Math.hypot(f.hx, f.hz)) * s.s }; });
-  for (let i = 0; i < 26_000 && out.length < 2100; i++) {
-    const x = b.minX + 3 + r() * (b.maxX - b.minX - 6), z = b.minZ + 3 + r() * (b.maxZ - b.minZ - 6), roll = r(), pick = r(), size = r();
+  for (let i = 0; i < 60_000 && out.length < MOST; i++) {
+    const x = b.minX + 3 + r() * (b.maxX - b.minX - 6), z = b.minZ + 3 + r() * (b.maxZ - b.minZ - 6), roll = r(), size = r();
+    let pick = r();
+    const way = valeRoadDistance(x, z), lake = lakeAt(x, z);
+    if (way < 2.4 || lake < 1.04 || quarryDistance(x, z) < QUARRY.rim + 4 || keepDistance(x, z) < 2 || townDistance(x, z) < 6) continue;
     const g = valeGround(x, z);
-    if (g.town > 0.02 || g.road > 0 || lakeAt(x, z) < 1.04 || valeRoadDistance(x, z) < 2.4) continue;
-    const q = Math.hypot(x - QUARRY.x, z - QUARRY.z);
-    if (q < QUARRY.rim + 4 || (g.stone > 0.5 && roll > 0.25) || Math.hypot(x - KEEP.x, z - KEEP.z) < 31 || Math.hypot(x - TOWN.x, z - TOWN.z) < TOWN.wall + 7) continue;
-    // Woods stand dense, meadows in clumps with open ground between, fields and graves almost bare.
+    // Woods stand dense, the moor and the meadows in clumps, fields and graves almost bare. A road through a wood keeps a verge.
     const clump = 0.5 + 0.5 * Math.sin(x * 0.047 + 2.2) * Math.cos(z * 0.043 - 0.7);
-    const density = Math.max(0.1 + 0.3 * clump * clump, g.forest * 0.95, g.web * 0.88) * (1 - 0.72 * g.farm) * (1 - 0.62 * g.grave) * (1 - 0.35 * g.blight);
+    const density = Math.max(0.12 + 0.2 * clump * clump, g.forest, g.pine * 0.95, g.web * 0.92, g.heath * (0.16 + 0.3 * clump * clump)) * (1 - 0.8 * g.farm) * (1 - 0.72 * g.grave) * (1 - 0.6 * g.blight) * (1 - 0.7 * g.stone) * (0.35 + 0.65 * Math.min(1, way / 7));
     if (roll > density) continue;
-    const wood = Math.max(g.forest, g.web);
-    if (crowded(x, z, wood > 0.6 ? 4.6 : 5.6) || CLEARINGS.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + 1.7)) continue;
-    const kind: ScatterKind = g.web > 0.45 ? (pick < 0.62 ? 'webtree' : pick < 0.86 ? 'pine' : 'deadtree')
-      : g.grave > 0.4 || g.blight > 0.4 ? (pick < 0.72 ? 'deadtree' : pick < 0.86 ? 'pine' : 'boulder')
-      : lakeAt(x, z) < 1.5 ? (pick < 0.6 ? 'willow' : pick < 0.85 ? 'birch' : 'boulder')
-      : g.stone > 0.3 ? 'boulder'
-      : g.forest > 0.5 ? (pick < 0.46 ? 'oak' : pick < 0.7 ? 'tree' : pick < 0.92 ? 'pine' : 'boulder')
-      : pick < 0.3 ? 'birch' : pick < 0.58 ? 'tree' : pick < 0.74 ? 'oak' : pick < 0.88 ? 'pine' : 'boulder';
-    const s = 0.8 + size * 0.55, base = BASE[kind];
+    const mix = MIXES[countryAt(g, lake)];
+    let kind = mix[mix.length - 1]![0];
+    for (const [k, odds] of mix) { if (pick < odds) { kind = k; break; } pick -= odds; }
+    if (crowded(x, z, YOUNG.has(kind)) || CLEARINGS.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + BASE[kind].r + 1.2) || valeSlope(x, z) > (kind === 'boulder' ? 0.75 : 1)) continue;
+    const s = 0.8 + size * 0.5, base = BASE[kind];
     const p: ScatterProp = { kind, x, z, r: base.r * s, h: base.h * s, s, yaw: r() * Math.PI * 2, seed: Math.floor(r() * 1e9) };
     out.push(p);
     const cell = near.get(key(x, z)); if (cell) cell.push(p); else near.set(key(x, z), [p]);

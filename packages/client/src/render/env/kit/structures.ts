@@ -9,7 +9,7 @@ import { gild, metroGate, metroHouse, metroTower, metroWall } from './metropolis
 import { ruinHouse, ruinWall, rubble } from './ruins.ts';
 import { shards } from './ashen.ts';
 import { boulder } from './nature.ts';
-import { AUTUMN, SICKLY, birch, deadTree, oak, pine, tree, webtree, willow } from './trees.ts';
+import { AUTUMN, BEECH, HEMLOCK, RUSSET, SICKLY, birch, bush, deadTree, beech, fir, oak, snag, pine, tree, webtree, willow, type Leaves } from './trees.ts';
 import { part, type Prop } from './prop.ts';
 import { barn, dock, fishRack, haystack, lodge, logPile, peltRack, railFence, rowboat, scarecrow } from './vale/country.ts';
 import { bones, burrowHut, candleCluster, cliff, cocoon, mineEntrance, oreCart, scaffold, webWall } from './vale/hollows.ts';
@@ -29,7 +29,7 @@ export interface KitEntry {
 }
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
-export type KitId = StructureKind | 'fresh_grave' | 'ash_tower' | ScatterKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel';
+export type KitId = StructureKind | 'fresh_grave' | 'ash_tower' | 'bush' | ScatterKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel';
 /** What a Metropolis builds where a City would build something plainer. Same footprints. */
 const METRO: Readonly<Partial<Record<StructureKind, KitId>>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', townhouse: 'metro_house', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel' };
 
@@ -47,6 +47,8 @@ const VALE_KIT: Readonly<Record<ValeStructureKind, KitEntry>> = {
   bandit_tent: many(3, banditTent), barricade: many(2, barricade), broken_tower: one(brokenTower), loot_pile: many(2, lootPile),
   crypt: one(crypt), gravestone: many(4, gravestone), iron_fence: many(2, ironFence), angel_statue: many(2, angelStatue), castle_wall: many(3, castleWall), castle_tower: many(3, castleTower), castle_gate: one(castleGate), throne_ruin: one(throneRuin), thorn_wall: many(3, thornWall),
 };
+/** Undergrowth: hazel, dogwood in autumn, juniper, heather, and thorns that have seen better years. */
+const BUSHES: readonly Leaves[] = [BEECH, RUSSET, HEMLOCK, ['#4c3a47', '#725868', '#93788a'], SICKLY];
 
 export const KIT: Readonly<Record<KitId, KitEntry>> = {
   ...VALE_KIT, fresh_grave: many(3, freshGrave),
@@ -67,12 +69,12 @@ export const KIT: Readonly<Record<KitId, KitEntry>> = {
   // Wild scatter, modelled at scale 1 with the collider sizes from worldScatter() and valeScatter().
   tree: many(3, (v, d) => tree(6.4, 40 + v * 7, v === 1 ? AUTUMN : undefined, 0.36, d)), pine: many(3, (v, d) => pine(7.6, 60 + v * 5, v === 2 ? SICKLY : undefined, d, v === 2 ? 0.35 : 0.12)),
   deadtree: many(3, (v, d) => deadTree(5, 80 + v * 3, 0.34, d)), boulder: many(3, (v, d) => (d ? [part(xf(rock(mulberry32(v + 9), 1, { detail: 1, cuts: 7, rough: 0.08, depth: 0.6 }), { s: [1.35, 1.45, 1.35], p: [0, 0.9, 0] }), { c: (f) => (f.ny > 0.6 ? '#6a6a4c' : '#6f685a'), v: 0.05, top: 0.16, fade: [0, 1, 0.6] })] : boulder(1.2, 2.2, 90 + v * 11, 0))),
-  oak: many(3, oak), birch: many(3, birch), willow: many(3, willow), webtree: many(3, webtree),
+  bush: many(5, (v, d) => bush(v === 3 ? 0.7 : 1.05, 300 + v * 11, BUSHES[v]!, d)), oak: many(3, oak), beech: many(3, beech), fir: many(3, fir), snag: many(3, snag), birch: many(3, birch), willow: many(3, willow), webtree: many(3, webtree),
   obsidian: many(3, (v, d) => (d ? [part(shard(mulberry32(v + 5), 3.3, 0.6, 4, 0.12), { c: PAL.obsidian, v: 0.1, top: 0.3 })] : shards(3.2, 70 + v * 9, 5, v !== 1))),
 };
 
 /** Kinds that only ever stand in Briarvale. */
-const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), 'fresh_grave', 'gibbet', 'oak', 'birch', 'willow', 'webtree']);
+const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), 'fresh_grave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree']);
 /** Everything the frontier may need, wrecks aside. Briarvale names its own kinds. */
 export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(KIT) as KitId[]).filter((k) => !VALE_ONLY.has(k));
 

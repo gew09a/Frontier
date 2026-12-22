@@ -16,13 +16,18 @@ const along = (a: V3, d: V3, k: number): V3 => [a[0] + d[0] * k, a[1] + d[1] * k
 /** Dark, middle and light of a foliage. */
 export type Leaves = readonly [string, string, string];
 export const OAK: Leaves = ['#36402a', '#5a6e41', '#7d8a50'], AUTUMN: Leaves = ['#4a3426', '#83583a', '#a5804e'], NEEDLES: Leaves = ['#263330', '#435648', '#64765c'], SICKLY: Leaves = ['#45432e', '#716a43', '#968a58'];
+/** The woods of the low country are green still, and it is late in their year. */
+export const BEECH: Leaves = ['#34452a', '#58743d', '#84984e'], RUSSET: Leaves = ['#4b3a26', '#7d6237', '#a68b4c'], HEMLOCK: Leaves = ['#22302c', '#3b5044', '#5a705a'];
 const BARK = '#4d4034', BARK_DARK = '#372e29';
+
+/** Halfway from one colour to the other. */
+const between = (a: string, b: string): string => `#${[1, 3, 5].map((i) => Math.round((parseInt(a.slice(i, i + 2), 16) + parseInt(b.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('')}`;
 
 interface Clump { at: V3; r: number; flat: number }
 
 /** Leaves of one clump: many small sprays at every angle, darker underneath, over a heart that only stops the sky from showing through. */
-function leafage(r: Rng, c: Clump, middle: V3, leaf: Leaves, d: Detail, sway: Paint['sway'], thin = 1): Prop {
-  const size = c.r * (d ? 1.05 : 0.8), n = Math.max(4, Math.round((d ? 13 : 27) * thin)), ry = c.r * c.flat, kind = thin < 0.6 ? 'twigs' : 'broadleaf', out: Prop = [], tones: Poly[] = [0, 1, 2].map(() => ({ p: [], f: [], g: [], uv: [], crease: 0 }));
+function leafage(r: Rng, c: Clump, middle: V3, leaf: Leaves, d: Detail, sway: Paint['sway'], thin = 1, old = false): Prop {
+  const size = c.r * (d ? 1.05 : 0.8) * (old ? 1.16 : 1), n = Math.max(4, Math.round((d ? 13 : 27) * thin)), ry = c.r * c.flat, kind = old ? 'canopy' : thin < 0.6 ? 'twigs' : 'broadleaf', out: Prop = [], tones: Poly[] = [0, 1, 2].map(() => ({ p: [], f: [], g: [], uv: [], crease: 0 }));
   if (thin > 0.85 && !d) out.push(part(xf(rock(r, c.r * 0.5, { detail: 0, cuts: 0, rough: 0.14, squash: [1, c.flat, 1] }), { p: c.at }), { c: leaf[1], v: 0.02, top: 0.08, sway, round: middle, surf: 'leaf' }));
   const turn = r() * TAU;
   for (let i = 0; i < n; i++) {
@@ -48,6 +53,8 @@ export interface Growth {
   bark?: Paint['c'];
   /** 1 thick, 0.4 one can see through it. */
   thin?: number;
+  /** Dead stubs on the trunk below the crown. */
+  stubs?: number;
 }
 
 /** One tree. The near version has twigs and roots; the far one keeps trunk, limbs and the torn outline. */
@@ -72,28 +79,40 @@ export function grow(o: Growth, seed: number, d: Detail): Prop {
     if (!d || dead) for (let j = 0; j < (d ? 1 : dead ? 3 : 2); j++) { const b = a + (j % 2 ? 1 : -1) * (0.7 + r() * 0.5), l = L * (0.32 + r() * 0.24), base = along(m, [e[0] - m[0], e[1] - m[1], e[2] - m[2]], 0.15 + j * 0.3); wood.push(tube([base, [base[0] + Math.sin(b) * l * 0.6, base[1] + l * 0.34, base[2] + Math.cos(b) * l * 0.6], [base[0] + Math.sin(b + 0.4) * l, base[1] + l * (0.5 + r() * 0.5), base[2] + Math.cos(b + 0.4) * l]], [thick * 0.42, thick * 0.24, 0.008], d ? 3 : 4)); }
     if (!dead && (!d || i % 2 === o.limbs % 2 || top)) clumps.push({ at: [e[0], e[1] + h * o.clump * 0.25, e[2]], r: h * o.clump * (d ? 1.3 : 1) * (0.8 + r() * 0.4), flat: o.flat ?? 0.72 });
   }
+  if (!d) for (let i = 0; i < (o.stubs ?? 0); i++) { const b = on(o.from * (0.3 + 0.65 * ((i + r()) / o.stubs!))), a = i * 2.4 + r(), L = o.trunk * (1.1 + r() * 1.6), X = Math.sin(a), Z = Math.cos(a), k = o.trunk * 0.6; wood.push(tube([[b[0] + X * k, b[1], b[2] + Z * k], [b[0] + X * (k + L * 0.6), b[1] + L * 0.16, b[2] + Z * (k + L * 0.6)], [b[0] + X * (k + L), b[1] + L * 0.5, b[2] + Z * (k + L)]], [o.trunk * 0.2, o.trunk * 0.12, 0.012], 4)); }
   out.push(part(join(...wood), { c: o.bark ?? BARK, v: 0.05, top: 0.12, fade: [0, h * 0.35, 0.62], surf: 'bark' }));
   const middle: V3 = [lean[0] * h * 0.15, h * 0.52, lean[2] * h * 0.15];
-  for (const c of clumps) out.push(...leafage(r, c, middle, o.leaf, d, sway, o.thin ?? 1));
+  for (const c of clumps) out.push(...leafage(r, c, middle, o.leaf, d, sway, o.thin ?? 1, h > 10));
   return out;
 }
 
 /** The common broadleaf of the frontier and the Proving Field. */
 export const tree = (h: number, seed: number, leaf: Leaves = OAK, trunkR = 0.34, d: Detail = 0): Prop => grow({ h, trunk: trunkR, leaf, limbs: 5, from: 0.52, reach: 0.3, clump: 0.23, gnarl: 0.6 }, seed, d);
 
-/** Old oak: short, thick, wider than it is tall. Every third one is dying back. */
-export const oak = (v: number, d: Detail): Prop => grow({ h: 8, trunk: 0.56, leaf: v === 1 ? AUTUMN : OAK, limbs: v === 2 ? 7 : 7, from: 0.4, reach: 0.44, clump: 0.2, flat: 0.62, gnarl: 1, bare: v === 2 ? 0.55 : 0.12 }, 140 + v * 7, d);
+// ── The old trees of Briarvale: ten times as tall as a man, and their crowns begin well over his head ──
+
+/** Old oak: the thickest of them, its limbs as heavy as other trees. Every third one is dying back. */
+export const oak = (v: number, d: Detail): Prop => grow({ h: 19, trunk: 0.86, leaf: v === 1 ? RUSSET : OAK, limbs: 10, from: 0.44, reach: 0.36, clump: 0.135, flat: 0.62, gnarl: 0.62, bare: v === 2 ? 0.4 : 0.08, stubs: 3 }, 140 + v * 7, d);
+/** Beech: a grey column without a branch for ten metres, and a roof at the end of it. */
+export const beech = (v: number, d: Detail): Prop => grow({ h: 24, trunk: 0.56, leaf: v === 2 ? RUSSET : BEECH, limbs: 12, from: 0.52, reach: 0.27, clump: 0.112, flat: 0.7, gnarl: 0.24, bare: 0.06, stubs: 5, bark: (f) => (f.g % 7 === 3 ? '#57554c' : '#6b675c') }, 240 + v * 7, d);
 /** Birch: pale, thin and ragged, with more twig than leaf. */
-export const birch = (v: number, d: Detail): Prop => grow({ h: 6.8, trunk: 0.17, leaf: v === 2 ? AUTUMN : SICKLY, limbs: 6, from: 0.42, reach: 0.22, clump: 0.16, flat: 0.95, gnarl: 0.45, bare: 0.3, thin: 0.7, bark: (f) => (f.g % 9 === 4 || f.y < 0.5 ? '#3c3936' : '#a5a196') }, 170 + v * 7, d);
+export const birch = (v: number, d: Detail): Prop => grow({ h: 13, trunk: 0.2, leaf: v === 2 ? AUTUMN : SICKLY, limbs: 9, from: 0.4, reach: 0.17, clump: 0.105, flat: 1.05, gnarl: 0.3, bare: 0.2, thin: 0.75, bark: (f) => (f.g % 9 === 4 || f.y < 0.7 ? '#3c3936' : '#a5a196') }, 170 + v * 7, d);
+/** What is left standing of an old tree that died a long time ago. */
+export const snag = (v: number, d: Detail): Prop => grow({ h: 14.5, trunk: 0.52, leaf: OAK, limbs: d ? 6 : 10, from: 0.26, reach: 0.24, clump: 0.1, gnarl: 0.95, bare: 1, bark: v === 1 ? '#5a544c' : '#3b3430' }, 280 + v * 5, d);
+
+/** A conifer's build: where its boughs begin and how far the lowest reach, both as a share of its height; how many whorls; how thick the mast is. */
+export interface Mast { from: number; wide: number; whorls: number; girth: number; /** Dead stubs below the living boughs. */ stubs: number }
+const COMMON: Mast = { from: 0.2, wide: 0.27, whorls: 9, girth: 0.05, stubs: 0 };
+const TALL: Mast = { from: 0.27, wide: 0.185, whorls: 14, girth: 0.03, stubs: 9 };
 
 /** Conifer: whorls of hanging boughs round a mast, gaps where the wind has been. */
-export function pine(h: number, seed: number, leaf: Leaves = NEEDLES, d: Detail = 0, bare = 0.12): Prop {
-  const r = mulberry32(seed), N = d ? 4 : 9, sway = (_x: number, y: number) => y * 0.006, inner: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, light: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, dark: Poly[] = [], snags: Poly[] = [], lean = (r() - 0.5) * 0.05 * h;
-  const mast = tube([[0, -0.4, 0], [0, h * 0.06, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [h * 0.05, h * 0.032, h * 0.02, 0.01], d ? 5 : 8);
+export function pine(h: number, seed: number, leaf: Leaves = NEEDLES, d: Detail = 0, bare = 0.12, o: Mast = COMMON): Prop {
+  const r = mulberry32(seed), N = d ? Math.max(4, Math.round(o.whorls * 0.45)) : o.whorls, sway = (_x: number, y: number) => y * 0.006, inner: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, light: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, dark: Poly[] = [], snags: Poly[] = [], lean = (r() - 0.5) * 0.05 * h;
+  const mast = tube([[0, -0.4, 0], [0, h * 0.06, 0], [lean * 0.4, h * 0.5, 0], [lean, h * 0.97, 0]], [h * o.girth, h * o.girth * 0.64, h * o.girth * 0.4, 0.01], d ? 5 : 8);
   for (let i = 0; i < N; i++) {
-    const t = i / (N - 1), y = h * (0.2 + 0.72 * t), R = h * (0.27 - 0.21 * t) * (0.86 + r() * 0.28), x = lean * t, n = d ? 4 : Math.round(8 - 3 * t);
+    const t = i / (N - 1), y = h * (o.from + (0.92 - o.from) * t), R = h * (o.wide - (o.wide - 0.06 * (o.wide / 0.27)) * t) * (0.86 + r() * 0.28), x = lean * t, n = d ? 4 : Math.round(8 - 3 * t);
     // A dark skirt inside, so that no sky shows through the middle.
-    dark.push(xf(loft([{ y: -R * 0.42, r: R * (0.5 - bare * 0.6) }, { y: R * 0.7, r: R * 0.06 }], { n: d ? 5 : 8, capTop: false, capBot: false, phase: r() }), { p: [x, y, 0] }));
+    if (i > 0 || !o.stubs) dark.push(xf(loft([{ y: -R * (o.stubs ? 0.16 : 0.42), r: R * (o.stubs ? 0.27 : 0.5 - bare * 0.6) }, { y: R * 0.7, r: R * 0.06 }], { n: d ? 5 : 8, capTop: false, capBot: false, phase: r() }), { p: [x, y, 0] }));
     for (let k = 0; k < n; k++) {
       const a = ((k + (r() - 0.5) * 0.6) / n) * TAU + i * 0.9, L = R * (0.95 + r() * 0.5), X = Math.sin(a), Z = Math.cos(a), y0 = y + R * 0.36, sag = 0.34 + r() * 0.34;
       if (r() < bare * (1.4 - t)) { if (!d) snags.push(tube([[x, y0, 0], [x + X * L * 0.6, y0 - L * 0.1, Z * L * 0.6]], [0.035, 0.006], 4)); continue; }
@@ -102,36 +121,42 @@ export function pine(h: number, seed: number, leaf: Leaves = NEEDLES, d: Detail 
     }
   }
   card('conifer', [lean, h * 0.86, 0], [0, 1, 0], [1, 0, 0.3], h * 0.1, h * 0.17, light); card('conifer', [lean, h * 0.86, 0], [0, 1, 0], [-0.3, 0, 1], h * 0.1, h * 0.17, light);
+  // Boughs the shade has killed.
+  if (!d) for (let i = 0; i < o.stubs; i++) { const y = h * (0.07 + (o.from - 0.05) * ((i + r()) / o.stubs)), a = i * 2.4 + r(), L = 0.7 + r() * 1.6, X = Math.sin(a), Z = Math.cos(a), k = h * o.girth * 0.7; snags.push(tube([[X * k * 0.6, y, Z * k * 0.6], [X * (k + L * 0.6), y - 0.05 * L, Z * (k + L * 0.6)], [X * (k + L), y - 0.3 * L, Z * (k + L)]], [0.07, 0.04, 0.008], 4)); }
   const round: V3 = [0, h * 0.3, 0];
   return [
-    part(join(mast, ...snags), { c: BARK_DARK, v: 0.05, fade: [0, h * 0.2, 0.7], surf: 'bark' }), part(join(...dark), { c: leaf[0], v: 0.05, top: 0.05, sway, surf: 'leaf' }),
+    part(join(mast, ...snags), { c: BARK_DARK, v: 0.05, fade: [0, h * 0.2, 0.7], surf: 'bark' }), part(join(...dark), { c: o.stubs ? between(leaf[0], leaf[1]) : leaf[0], v: 0.05, top: 0.05, sway, surf: 'leaf' }),
     part(light, { c: leaf[2], v: 0.16, top: 0, sway, round }), part(inner, { c: leaf[1], v: 0.14, top: 0, sway, round }),
   ];
 }
 
+/** Fir of the upland: a mast one could build a ship from. */
+export const fir = (v: number, d: Detail): Prop => pine(27, 320 + v * 5, v === 2 ? HEMLOCK : NEEDLES, d, v === 1 ? 0.2 : 0.08, TALL);
+
 /** Willow: a broken stump of a trunk under a curtain that reaches the ground. */
 export function willow(v: number, d: Detail): Prop {
-  const r = mulberry32(190 + v * 7), h = 6.2, out = grow({ h, trunk: 0.46, leaf: SICKLY, limbs: 5, from: 0.55, reach: 0.34, clump: 0.17, flat: 0.6, gnarl: 1, bare: v === 2 ? 0.4 : 0 }, 190 + v * 7, d), strands: Poly[] = [], n = d ? 12 : 40;
+  const r = mulberry32(190 + v * 7), h = 11, out = grow({ h, trunk: 0.66, leaf: SICKLY, limbs: 7, from: 0.5, reach: 0.34, clump: 0.15, flat: 0.6, gnarl: 0.9, bare: v === 2 ? 0.35 : 0 }, 190 + v * 7, d), strands: Poly[] = [], n = d ? 22 : 96;
   for (let i = 0; i < n; i++) {
-    const a = r() * TAU, q = 1.2 + r() * 1.5, X = Math.sin(a), Z = Math.cos(a), y = h * (0.86 - 0.055 * q * q * 0.6), L = 1.5 + r() * 2.2, w = (d ? 0.3 : 0.13) * (0.7 + r() * 0.6), p: number[] = [], f: number[] = [], g: number[] = [];
-    for (let k = 0; k <= 3; k++) { const t = k / 3, o = q + 0.32 * Math.sin(t * 2.2), ww = w * (1 - 0.72 * t); p.push(X * o - Z * ww, y - L * t, Z * o + X * ww, X * o + Z * ww, y - L * t, Z * o - X * ww); }
+    const a = r() * TAU, q = 1.7 + r() * 3.1, X = Math.sin(a), Z = Math.cos(a), y = h * (0.88 - 0.0125 * q * q), L = 3 + r() * 4.2, w = (d ? 0.3 : 0.085) * (0.6 + r() * 0.8), p: number[] = [], f: number[] = [], g: number[] = [];
+    for (let k = 0; k <= 3; k++) { const t = k / 3, o = q + 0.5 * Math.sin(t * 2.2), ww = w * (1 - 0.72 * t); p.push(X * o - Z * ww, y - L * t, Z * o + X * ww, X * o + Z * ww, y - L * t, Z * o - X * ww); }
     for (let k = 0; k < 3; k++) { const j = k * 2; f.push(j, j + 2, j + 1, j + 1, j + 2, j + 3, j, j + 1, j + 2, j + 1, j + 3, j + 2); g.push(0, 0, 1, 1); }
     strands.push({ p, f, g });
   }
-  out.push(part(join(...strands), { c: (f) => (f.y > 3.6 ? '#6d6a40' : '#54573a'), v: 0.12, top: 0, sway: (_x, y) => Math.max(0, 5.6 - y) * 0.05, round: [0, 2, 0], surf: 'leaf' }));
+  out.push(part(join(...strands), { c: (f) => (f.y > 6.5 ? '#6d6a40' : '#54573a'), v: 0.12, top: 0, sway: (_x, y) => Math.max(0, 9.5 - y) * 0.04, round: [0, 4, 0], surf: 'leaf' }));
   return out;
 }
 
-/** A pine the spiders have moved into: half its needles gone, silk from bough to bough and down to the ground. */
+/** A fir the spiders have moved into: half its needles gone, silk from bough to bough, and long threads down to where one walks. */
 export function webtree(v: number, d: Detail): Prop {
-  const h = 8.2, r = mulberry32(210 + v * 5), out = pine(h, 210 + v * 5, ['#262e34', '#3a474c', '#566468'], d, 0.42), silk: Poly[] = [];
-  for (let i = 0; i < (d ? 3 : 7); i++) {
-    const a = i * 1.9 + v + r() * 0.6, y = 1.7 + r() * 3.8, R = 1.95 - y * 0.18, b = a + 0.8 + r() * 0.6, p: V3 = [Math.sin(a) * R, y, Math.cos(a) * R], q: V3 = [Math.sin(b) * R, y + (r() - 0.4) * 0.8, Math.cos(b) * R];
+  const h = 23, r = mulberry32(210 + v * 5), out = pine(h, 210 + v * 5, ['#262e34', '#3a474c', '#566468'], d, 0.42, { ...TALL, wide: 0.2, stubs: 12 }), silk: Poly[] = [];
+  for (let i = 0; i < (d ? 4 : 11); i++) {
+    const low = i % 3 === 0, a = i * 1.9 + v + r() * 0.6, y = low ? 2.2 + r() * 2.6 : 6.2 + r() * 7, R = low ? 1.2 + r() * 0.7 : 3.9 - (y - 6) * 0.17, b = a + 0.8 + r() * 0.6, p: V3 = [Math.sin(a) * R, y, Math.cos(a) * R], q: V3 = [Math.sin(b) * R, y + (r() - 0.4) * 1.2, Math.cos(b) * R];
     // Old silk sags from bough to bough in loops, one under the other, and drips.
-    for (let k = 0; k < (d ? 1 : 3); k++) { const sag = 0.35 + k * 0.32 + r() * 0.2; silk.push(vine([p, [(p[0] + q[0]) * 0.52, Math.min(p[1], q[1]) - sag, (p[2] + q[2]) * 0.52], q], [d ? 0.03 : 0.012, d ? 0.05 : 0.02 + k * 0.008, d ? 0.03 : 0.012], 3, d ? 2 : 3)); }
-    if (!d) silk.push(tube([p, [p[0] * 1.1, y * 0.45, p[2] * 1.1], [p[0] * 1.22, 0, p[2] * 1.22]], [0.01, 0.006, 0.012], 3), tube([q, [q[0], q[1] - 1.0 - r() * 1.4, q[2]]], [0.03, 0.003], 3));
+    for (let k = 0; k < (d ? 1 : 3); k++) { const sag = (low ? 0.35 : 0.8) + k * (low ? 0.3 : 0.6) + r() * 0.3; silk.push(vine([p, [(p[0] + q[0]) * 0.52, Math.min(p[1], q[1]) - sag, (p[2] + q[2]) * 0.52], q], [d ? 0.05 : 0.018, d ? 0.09 : 0.034 + k * 0.01, d ? 0.05 : 0.018], 3, d ? 2 : 3)); }
+    if (d) continue;
+    if (low) silk.push(tube([[0, y + 0.8, 0], p, [p[0] * 1.25, 0, p[2] * 1.25]], [0.03, 0.012, 0.016], 3)); else silk.push(tube([p, [p[0] * 1.02, y * 0.62, p[2] * 1.02], [p[0] * 1.05, 1.9 + r() * 2.6, p[2] * 1.05]], [0.014, 0.009, 0.004], 3), tube([q, [q[0], q[1] - 1.6 - r() * 2.4, q[2]]], [0.045, 0.004], 3));
   }
-  out.push(part(join(...silk), { c: '#7d838e', glow: 0.14, v: 0.08, sway: (_x, y) => Math.max(0, y) * 0.006, surf: 'none' }));
+  out.push(part(join(...silk), { c: '#7d838e', glow: 0.14, v: 0.08, sway: (_x, y) => Math.max(0, y) * 0.004, surf: 'none' }));
   return out;
 }
 
@@ -142,7 +167,7 @@ export function deadTree(h: number, seed: number, trunkR = 0.32, d: Detail = 0):
 
 export function bush(r: number, seed: number, leaf: Leaves = OAK, d: Detail = 0): Prop {
   const rnd = mulberry32(seed), sway = (_x: number, y: number) => y * 0.03;
-  return [0, 1, 2].flatMap((i) => leafage(rnd, { at: [Math.sin(i * 2.3) * r * 0.5, r * (0.46 - i * 0.07), Math.cos(i * 2.3) * r * 0.5], r: r * (0.72 - i * 0.12), flat: 0.8 }, [0, 0, 0], leaf, d, sway, 0.7));
+  return [0, 1, 2].flatMap((i) => leafage(rnd, { at: [Math.sin(i * 2.3) * r * 0.5, r * (0.46 - i * 0.07), Math.cos(i * 2.3) * r * 0.5], r: r * (0.72 - i * 0.12), flat: 0.8 }, [0, 0, 0], leaf, d, sway, 0.75, true));
 }
 
 // ── Trees on the horizon: an outline, a colour, and nothing else ──
@@ -155,7 +180,7 @@ export function distantTree(leaf: Leaves, seed: number, bare: boolean): Prop {
     const limbs = [0, 1, 2, 3, 4].map((i) => { const a = i * 2.4 + r(), y = h * (0.32 + i * 0.1), l = 2.6 - i * 0.3, X = Math.sin(a), Z = Math.cos(a); return tube([[0, y, 0], [X * l * 0.6, y + l * 0.3, Z * l * 0.6], [X * l, y + l * 0.95, Z * l]], [0.15, 0.08, 0.01], 3); });
     return [mast(h * 0.85, 0.24), part(join(...limbs), { c: BARK_DARK, v: 0.05, surf: 'none' })];
   }
-  for (let i = 0; i < 7; i++) { const a = i * 2.4 + r(), up = i > 3, q = up ? 0.5 : 1.3; card('broadleaf', [Math.sin(a) * q, h * (up ? 0.5 : 0.3), Math.cos(a) * q], [Math.sin(a) * (up ? 0.25 : 0.7), 1, Math.cos(a) * (up ? 0.25 : 0.7)], [Math.cos(a) + r() - 0.5, 0.2, r() - 0.5 - Math.sin(a)], 4.1, 3.9, up ? high : low); }
+  for (let i = 0; i < 7; i++) { const a = i * 2.4 + r(), up = i > 3, q = up ? 0.5 : 1.3; card('canopy', [Math.sin(a) * q, h * (up ? 0.5 : 0.3), Math.cos(a) * q], [Math.sin(a) * (up ? 0.25 : 0.7), 1, Math.cos(a) * (up ? 0.25 : 0.7)], [Math.cos(a) + r() - 0.5, 0.2, r() - 0.5 - Math.sin(a)], 4.1, 3.9, up ? high : low); }
   const round: V3 = [0, h * 0.35, 0];
   return [mast(h * 0.6, 0.3), part(low, { c: leaf[1], v: 0.12, top: 0, round }), part(high, { c: leaf[2], v: 0.14, top: 0, round })];
 }

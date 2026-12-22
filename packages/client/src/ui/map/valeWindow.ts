@@ -8,7 +8,7 @@ import { areaBand } from '../logic/tales.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 import { smoothLoop } from './contour.ts';
-import { areaPoint, fogRing, namePoint, personPoint, spread, toVale, VALE_H, VALE_W } from './valeGeometry.ts';
+import { areaAtGoal, areaLoop, areaPoint, fogRing, namePoint, personPoint, spread, toVale, VALE_H, VALE_W } from './valeGeometry.ts';
 import { drawArea, drawVale, type ValeActions } from './valePanel.ts';
 import { valePaper } from './valePaper.ts';
 
@@ -30,12 +30,15 @@ export function createValeMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   over.setAttribute('class', 'map__war');
   sheet.append(over);
   const rings = div('map__pins', sheet);
+  /** The outline of an area as it lies in the land, in metres from its middle. */
+  const outline = (id: AreaId, k: number, cls: string): string => { const c = areaPoint(id); return `<svg class="${cls}" width="1" height="1"><path d="${smoothLoop(areaLoop(id, k).map((p) => ({ x: p.x - c.x, y: p.y - c.y })))}"/></svg>`; };
 
   const places = Object.fromEntries(AREA_IDS.map((id) => {
     const at = areaPoint(id), r = AREAS[id].r * 0.86, name = namePoint(id);
     const el = h('button', 'place', sheet, { type: 'button', 'data-area': id });
     keepFocusOut(el);
     el.style.cssText = `left:${at.x}px;top:${at.y}px;width:${r * 2}px;height:${r * 2}px`;
+    el.insertAdjacentHTML('afterbegin', outline(id, 0.95, 'place__edge'));
     const label = div('place__label', el);
     label.style.cssText = `left:${name.x - at.x + r}px;top:${name.y - at.y + r}px`;
     const title = div('place__name', label), band = div('place__band', label), blank = div('place__blank', el, '?');
@@ -96,7 +99,8 @@ export function createValeMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       const followed = t === tracking.followed;
       for (const g of followed ? t.t.goals : t.t.goals.slice(0, 1)) {
         const at = toVale(g.x, g.z);
-        if (g.r >= 14) { const ring = div(`area ${followed ? '' : 'is-faint'}`, rings); ring.style.cssText = `left:${at.x}px;top:${at.y}px;width:${g.r * 2}px;height:${g.r * 2}px`; }
+        if (g.r > 24) { const c = areaPoint(areaAtGoal(g.x, g.z)), e = div(`zone ${followed ? '' : 'is-faint'}`, rings); e.style.cssText = `left:${c.x}px;top:${c.y}px`; e.innerHTML = outline(areaAtGoal(g.x, g.z), 0.9, 'zone__edge'); }
+        else if (g.r >= 14) { const ring = div(`area ${followed ? '' : 'is-faint'}`, rings); ring.style.cssText = `left:${at.x}px;top:${at.y}px;width:${g.r * 2}px;height:${g.r * 2}px`; }
         pin(at.x, at.y, `pin ${followed ? 'is-followed' : ''} ${g.r < 14 ? 'is-spot' : ''} ${iconClass('mk', 'goal')}`);
       }
     }

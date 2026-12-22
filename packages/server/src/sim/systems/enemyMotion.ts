@@ -89,7 +89,7 @@ function moveEnemy(zone: Zone, e: EnemyEntity): void {
   cmd.mx = speed > 0 ? vx / speed : 0;
   cmd.mz = speed > 0 ? vz / speed : 0;
   cmd.yaw = move.yaw;
-  for (let i = 0; i < COMMANDS_PER_TICK; i++) stepMovement(move, cmd, speed, zone.collision, e.radius);
+  for (let i = 0; i < COMMANDS_PER_TICK; i++) stepMovement(move, cmd, speed, zone.scramble, e.radius);
   keepOutOfSpawn(zone, e);
   e.spd = Math.hypot(move.x - x0, move.z - z0) / DT;
 }

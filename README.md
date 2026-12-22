@@ -92,6 +92,7 @@ The third adds 120 ms of delay, to feel how the game plays on a bad connection.
 
 Briarvale is about 640 by 640 metres, for levels 1 to 8.
 
+- The land rises from the farms and the old wood in the south over fir woods and moor to a castle in the north. Rock faces can't be climbed: look for a road or a gentler flank. Going down is always possible.
 - **Larkwell**, the town in the middle: quests, a trainer for each class, smith, armourer, general goods, herbalist, inn, storehouse.
 - Follow the yellow **!** marks. A small arrow under the minimap points to whatever you are after; **M** opens the map.
 - You begin with two abilities. **Trainers** teach the others, and stronger ranks of what you know, for coins.
@@ -213,6 +214,8 @@ Then run `npm test`: many of these numbers have tests that say when a fight or a
 | What trainers teach, when, for how much | `data/training.ts` |
 | Food, draughts, prices, what enemies carry | `data/goods.ts`, `data/vendors.ts` |
 | Where enemies and quest objects stand | `vale/wild.ts` |
+| Briarvale's hills, roads and outlines | `vale/relief.ts`, `vale/terrain.ts` |
+| Which country is where, and what grows in it | `vale/ground.ts`, `MIXES` in `vale/layout.ts` |
 | Items, rarities, how often what drops | `data/items.ts` |
 | Experience for each level, criticals, armour | `combat.ts` |
 | Growth of towns and strongholds, the map | `data/nodes.ts` |

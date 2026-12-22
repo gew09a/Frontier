@@ -1,4 +1,4 @@
-import { collisionForZone, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { collisionForZone, type CollisionWorld, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { Fault } from './faults.ts';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
 import type { Impact, Telegraph } from './combat/model.ts';
@@ -40,6 +40,8 @@ export interface ZoneEvent {
 export interface Zone {
   def: ZoneDef;
   collision: MutableCollisionWorld;
+  /** The same ground as enemies walk it: they scramble up cliffs, or anybody with a bow could stand on one and never be reached. */
+  scramble: CollisionWorld;
   entities: Map<number, Entity>;
   /** Kind-specific views of `entities`, so systems never filter. */
   players: Map<number, PlayerEntity>;
@@ -76,8 +78,9 @@ export interface Zone {
 }
 
 export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: number): Zone {
+  const collision = collisionForZone(def);
   return {
-    def, collision: collisionForZone(def), entities: new Map(), players: new Map(), enemies: new Map(), npcs: new Map(),
+    def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query }, entities: new Map(), players: new Map(), enemies: new Map(), npcs: new Map(),
     grid: createEntityGrid(), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
     safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, travel: false, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,

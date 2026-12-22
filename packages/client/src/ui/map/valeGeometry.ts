@@ -1,4 +1,4 @@
-import { AREA_IDS, areaAt, AREAS, KEEP, lakeAt, PEOPLE, PERSON_IDS, QUARRY, TOWN, VALE_BOUNDS as B, VALE_ROADS, valeGround, valeRoadDistance, type AreaId, type PersonId, type ValeGround } from '@frontier/shared';
+import { AREA_IDS, areaAt, AREAS, areaEdge, areaReach, keepDistance, lakeAt, PEOPLE, PERSON_IDS, quarryDistance, TOWN, townDistance, VALE_BOUNDS as B, VALE_ROADS, valeGround, valeRoadDistance, type AreaId, type PersonId, type ValeGround } from '@frontier/shared';
 import { areaOf, contours } from './contour.ts';
 import { shaky, type P } from './geometry.ts';
 
@@ -14,12 +14,12 @@ const NAME_AT: Readonly<Record<AreaId, readonly [number, number]>> = {
 export const namePoint = (id: AreaId): P => { const p = areaPoint(id), [dx, dz] = NAME_AT[id]; return { x: p.x + dx, y: p.y + dz }; };
 
 /** The area a goal belongs to: the one it lies in, or else the nearest. */
-export const areaAtGoal = (x: number, z: number): AreaId => areaAt(x, z) ?? AREA_IDS.reduce((a, b) => (Math.hypot(AREAS[a].x - x, AREAS[a].z - z) - AREAS[a].r <= Math.hypot(AREAS[b].x - x, AREAS[b].z - z) - AREAS[b].r ? a : b));
+export const areaAtGoal = (x: number, z: number): AreaId => areaAt(x, z) ?? AREA_IDS.reduce((a, b) => (areaReach(a, x, z) <= areaReach(b, x, z) ? a : b));
 
 // ── What the ground looks like from above ───────────────────────────────────────
 
 const STEP = 8, COLS = VALE_W / STEP + 1, ROWS = VALE_H / STEP + 1;
-export type Wash = 'forest' | 'web' | 'farm' | 'grave' | 'blight' | 'lake';
+export type Wash = 'forest' | 'pine' | 'heath' | 'web' | 'farm' | 'grave' | 'blight' | 'lake';
 let grid: { g: ValeGround; lake: number }[] | null = null;
 const samples = () => (grid ??= Array.from({ length: COLS * ROWS }, (_, k) => { const x = B.minX + (k % COLS) * STEP, z = B.minZ + Math.floor(k / COLS) * STEP; return { g: valeGround(x, z), lake: 1 - lakeAt(x, z) }; }));
 
@@ -37,7 +37,7 @@ export const PLATES = [{ x: 590, y: 574, w: 34, h: 46 }, { x: 84, y: 600, w: 64,
 
 /** The rim of the vale: where a cartographer puts mountains. Back to front. */
 export function peaks(): (P & { s: number })[] {
-  const out: (P & { s: number })[] = [], put = (x: number, z: number, i: number) => { if (valeRoadDistance(x, z) > 20 && Math.hypot(x - KEEP.x, z - KEEP.z) > 44) out.push({ ...toVale(x, z), s: 0.95 + 0.6 * Math.abs(Math.sin(i * 12.9898)) }); };
+  const out: (P & { s: number })[] = [], put = (x: number, z: number, i: number) => { if (valeRoadDistance(x, z) > 20 && keepDistance(x, z) > 14) out.push({ ...toVale(x, z), s: 0.95 + 0.6 * Math.abs(Math.sin(i * 12.9898)) }); };
   const n = 21;
   for (let i = 0; i < n; i++) {
     const off = 20 + 9 * Math.sin(i * 7.7), along = ((i / (n - 1)) * 2 - 1 + 0.02 * Math.sin(i * 3.1)) * 300;
@@ -49,7 +49,8 @@ export function peaks(): (P & { s: number })[] {
 
 /** Where a name or a landmark needs the paper: nothing is dotted in there. */
 export function isKeptFree(p: P): boolean {
-  if (Math.hypot(p.x - (TOWN.x - B.minX), p.y - (TOWN.z - B.minZ)) < TOWN.wall + 8 || Math.hypot(p.x - (QUARRY.x - B.minX), p.y - (QUARRY.z - B.minZ)) < QUARRY.rim + 6) return true;
+  const wx = p.x + B.minX, wz = p.y + B.minZ;
+  if (townDistance(wx, wz) < 8 || quarryDistance(wx, wz) < 16) return true;
   if (PLATES.some((c) => Math.abs(p.x - c.x) < c.w && Math.abs(p.y - c.y) < c.h)) return true;
   return AREA_IDS.some((id) => { const n = namePoint(id); return Math.abs(n.x - p.x) < 50 && p.y > n.y - 9 && p.y < n.y + 26; });
 }
@@ -76,8 +77,14 @@ export function spread<T extends P>(marks: readonly T[], gap: number): T[] {
   return out;
 }
 
-/** Edge of the unknown: a wobbling ring around an area. */
+/** The outline of an area on the map, `k` times as wide. The town's is its wall. */
+export function areaLoop(id: AreaId, k: number): P[] {
+  const c = areaPoint(id);
+  if (id === 'larkwell') return TOWN.outline.map(([dx, dz]) => ({ x: c.x + dx * k * 1.08, y: c.y + dz * k * 1.08 }));
+  return Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2, d = areaEdge(id, a) * k; return { x: c.x + Math.sin(a) * d, y: c.y + Math.cos(a) * d }; });
+}
+/** Edge of the unknown: the area's own outline, drawn by somebody who has never been there. */
 export function fogRing(id: AreaId): P[] {
-  const c = areaPoint(id), r = AREAS[id].r * 1.05, seed = AREAS[id].x * 0.1;
-  return Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * Math.PI * 2, d = r * (1 + 0.07 * Math.sin(a * 3 + seed) + 0.04 * Math.sin(a * 7 - seed)); return { x: Math.max(12, Math.min(VALE_W - 12, c.x + Math.cos(a) * d)), y: Math.max(12, Math.min(VALE_H - 12, c.y + Math.sin(a) * d)) }; });
+  const seed = AREAS[id].x * 0.1;
+  return areaLoop(id, 1.05).map((p, i) => { const w = 2.5 * Math.sin(i * 1.7 + seed); return { x: Math.max(12, Math.min(VALE_W - 12, p.x + w)), y: Math.max(12, Math.min(VALE_H - 12, p.y - w)) }; });
 }

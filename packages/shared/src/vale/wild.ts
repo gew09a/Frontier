@@ -4,13 +4,13 @@ import { collisionOf } from './collision.ts';
 import type { EnemySpawn } from '../zones.ts';
 import { PEOPLE, PERSON_IDS, VALE_RESPAWNS } from './people.ts';
 import type { ThingId } from './things.ts';
-import { AREAS, areaAt, KEEP, NORTHWATCH_SAFE, QUARRY, TOWN, VALE_BOUNDS, lakeAt, valeRoadDistance, type AreaId } from './terrain.ts';
+import { AREAS, NORTHWATCH_SAFE, QUARRY, TOWN, VALE_BOUNDS, areaAt, areaEdge, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
 /** What roams Briarvale, and the things quests send people to. Seeded: the same on every start. */
 
 interface Where {
   area: AreaId;
-  /** Distance from the middle of the area, in metres. */
+  /** Distance from the middle of the area, in metres, stretched to the outline it has in that direction. */
   from: number; to: number;
   /** Closer to the next group than this and one fight becomes two. */
   gap?: number;
@@ -20,24 +20,23 @@ interface Where {
 }
 type Spot = { x: number; z: number };
 
-const quarryAt = (x: number, z: number) => Math.hypot(x - QUARRY.x, z - QUARRY.z);
 const shore = (x: number, z: number) => { const l = lakeAt(x, z); return l > 0.93 && l < 1.42; };
-const pit = (x: number, z: number) => quarryAt(x, z) < QUARRY.floor - 6;
-const above = (x: number, z: number) => quarryAt(x, z) > QUARRY.rim + 6;
-const yard = (x: number, z: number) => Math.hypot(x - KEEP.x, z - KEEP.z) < 23;
-const slope = (x: number, z: number) => Math.hypot(x - KEEP.x, z - KEEP.z) > 36;
+const pit = (x: number, z: number) => quarryDistance(x, z) < -5;
+const above = (x: number, z: number) => quarryDistance(x, z) > QUARRY.rim + 6;
+const yard = (x: number, z: number) => keepDistance(x, z) < -6;
+const slope = (x: number, z: number) => keepDistance(x, z) > 7;
 
 /** Nobody hostile within earshot of a person, or of where people wake up. */
 const PEACE = 19;
-const peaceful = (x: number, z: number): boolean => Math.hypot(x - TOWN.x, z - TOWN.z) > TOWN.safe + 14 && Math.hypot(x - AREAS.northwatch.x, z - AREAS.northwatch.z) > NORTHWATCH_SAFE + 13
+const peaceful = (x: number, z: number): boolean => Math.hypot(x - TOWN.x, z - TOWN.z) > TOWN.safe + 11 && townDistance(x, z) > 16 && Math.hypot(x - AREAS.northwatch.x, z - AREAS.northwatch.z) > NORTHWATCH_SAFE + 13
   && PERSON_IDS.every((id) => Math.hypot(x - PEOPLE[id].x, z - PEOPLE[id].z) > PEACE) && VALE_RESPAWNS.every((r) => Math.hypot(x - r.x, z - r.z) > PEACE);
 
 function find(rng: Rng, w: Where, taken: readonly (Spot & { gap: number })[], body: number, calm = true): Spot | null {
   const a = AREAS[w.area], b = VALE_BOUNDS;
   for (let i = 0; i < 400; i++) {
-    const t = rng() * Math.PI * 2, d = Math.sqrt(w.from ** 2 + rng() * (w.to ** 2 - w.from ** 2)), x = a.x + Math.sin(t) * d, z = a.z + Math.cos(t) * d;
+    const t = rng() * Math.PI * 2, d = Math.sqrt(w.from ** 2 + rng() * (w.to ** 2 - w.from ** 2)) * (w.only ? 1 : areaEdge(w.area, t) / a.r), x = a.x + Math.sin(t) * d, z = a.z + Math.cos(t) * d;
     if (x < b.minX + 14 || x > b.maxX - 14 || z < b.minZ + 14 || z > b.maxZ - 14) continue;
-    if (w.only ? !w.only(x, z) : lakeAt(x, z) < 1.12 || (quarryAt(x, z) < QUARRY.rim + 5)) continue;
+    if (w.only ? !w.only(x, z) : lakeAt(x, z) < 1.12 || quarryDistance(x, z) < QUARRY.rim + 5) continue;
     if (valeRoadDistance(x, z) < (w.road ?? 5) || (calm && !peaceful(x, z)) || taken.some((o) => Math.hypot(o.x - x, o.z - z) < Math.max(o.gap, w.gap ?? 15))) continue;
     if (!collisionOf().free(x, z, body)) continue;
     return { x, z };
@@ -109,7 +108,7 @@ export function valeSpawns(): readonly ValeSpawn[] {
   // Open country: something to meet on the way, one at a time, and tougher the further north.
   for (let i = 0; i < 1600 && taken.length < WILD_UNTIL; i++) {
     const b = VALE_BOUNDS, x = b.minX + 40 + rng() * (b.maxX - b.minX - 80), z = b.minZ + 40 + rng() * (b.maxZ - b.minZ - 80), pick = rng();
-    if (areaAt(x, z) || !peaceful(x, z) || valeRoadDistance(x, z) < 9 || lakeAt(x, z) < 1.5 || quarryAt(x, z) < 62 || taken.some((o) => Math.hypot(o.x - x, o.z - z) < 24) || !collisionOf().free(x, z, 1.4)) continue;
+    if (areaAt(x, z) || !peaceful(x, z) || valeRoadDistance(x, z) < 9 || lakeAt(x, z) < 1.5 || quarryDistance(x, z) < 26 || taken.some((o) => Math.hypot(o.x - x, o.z - z) < 24) || !collisionOf().free(x, z, 1.4)) continue;
     const home = Math.hypot(x - TOWN.x, z - TOWN.z), level = home < 100 ? 1 : z > 30 ? 2 : z > -70 ? 3 : 4;
     taken.push({ x, z, gap: 24 });
     out.push({ enemy: level <= 2 ? (pick < 0.6 ? 'boar' : 'wolf') : pick < 0.25 ? 'bear' : pick < 0.6 ? 'boar' : 'wolf', x, z, roam: 7, level, area: null, camp: camp++ });

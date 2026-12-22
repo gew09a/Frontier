@@ -1,5 +1,5 @@
 import {
-  BRIARVALE, GOODS, INVENTORY_SIZE, LESSONS, PEOPLE, SANDBOX, STARTING_ABILITIES, TICK_MS, TALES, TALE_IDS, THINGS, TOWN, VALE_RESPAWNS, VENDORS, itemPrice, itemWorth, rollItem, valeSpawns, vendorGear,
+  BRIARVALE, GOODS, INVENTORY_SIZE, LESSONS, PEOPLE, SANDBOX, STARTING_ABILITIES, TICK_MS, TALES, TALE_IDS, THINGS, TOWN, VALE_RESPAWNS, VENDORS, areaAt, itemPrice, itemWorth, resolveCollisions, rollItem, valeSpawns, vendorGear,
   type EnemyId, type PersonId, type ServerMsg, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
@@ -38,6 +38,28 @@ function kill(a: Arena, s: SimPlayer, enemy: EnemyId, n = 1): void {
   a.run(50);
 }
 const rich = (s: SimPlayer, coins: number): void => { s.p.inv = changePurse(s.p.inv, coins); };
+
+describe('cliffs', () => {
+  it('nobody shoots from a place enemies cannot reach', () => {
+    const { a, s } = setup('ranger');
+    // Any ledge will do: a place on top, and one at its foot that no player could climb up from.
+    const w = a.zone.collision, { minX, maxX, minZ, maxZ } = BRIARVALE.bounds;
+    let found: { x: number; z: number; ux: number; uz: number } | null = null;
+    for (let x = minX + 40; x < maxX - 40 && !found; x += 3) for (let z = minZ + 40; z < maxZ - 40 && !found; z += 3) for (const [ux, uz] of [[1, 0], [0, 1], [-1, 0], [0, -1]] as const) {
+      const free = (k: number) => { const p = resolveCollisions(w, x + ux * k, z + uz * k, 0.9); return Math.hypot(p.x - x - ux * k, p.z - z - uz * k) < 0.01; };
+      if (w.height(x, z) - w.height(x + ux * 9, z + uz * 9) > 6 && Math.abs(w.height(x, z) - w.height(x - ux * 3, z - uz * 3)) < 1 && [0, 2, 4, 6, 8, 9, 10].every(free) && areaAt(x, z) === null) { found = { x, z, ux, uz }; break; }
+    }
+    expect(found).not.toBeNull();
+    const { x, z, ux, uz } = found!, wolf = a.enemy('wolf');
+    s.p.hp = s.p.stats.maxHp = 1e6;
+    put(a, s, x, z);
+    Object.assign(wolf.move, { x: x + ux * 9, z: z + uz * 9, y: w.height(x + ux * 9, z + uz * 9) });
+    wolf.home.x = wolf.move.x; wolf.home.z = wolf.move.z; a.zone.grid.update(wolf);
+    damage(a.zone, snapshotAttacker(s.p), wolf, { base: 1, coeff: 0, school: 'physical', abil: 'cleave', kind: 'direct' });
+    a.run(6000);
+    expect(Math.hypot(wolf.move.x - s.p.move.x, wolf.move.z - s.p.move.z)).toBeLessThan(3.5);
+  });
+});
 
 describe('a new face in Larkwell', () => {
   it('knows two things, has nothing, and stands in the middle of town', () => {

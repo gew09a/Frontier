@@ -1,7 +1,11 @@
 /* The map of Briarvale. It shares its sheet, its panel and its pins with the map of the war (map.css). */
 .hud .place { position: absolute; translate: -50% -50%; border-radius: 50%; }
-.place::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2.500px dashed transparent; }
-.place:hover::before, .place.is-chosen::before { border-color: #2a1608; background: rgb(255 236 180 / .13); }
+/* No place is round: these follow the lie of the land. */
+.place__edge { position: absolute; left: 50%; top: 50%; overflow: visible; pointer-events: none; fill: none; stroke: none; stroke-width: 2.500; stroke-dasharray: 9 6; }
+.place:hover .place__edge, .place.is-chosen .place__edge { stroke: #2a1608; fill: rgb(255 236 180 / .13); }
+.zone { position: absolute; }
+.zone__edge { position: absolute; overflow: visible; fill: rgb(255 209 92 / .22); stroke: #b0650c; stroke-width: 2.500; stroke-dasharray: 9 6; }
+.zone.is-faint .zone__edge { fill: none; stroke-width: 1.500; opacity: .7; }
 .place__label { position: absolute; translate: -50% 0; text-align: center; white-space: nowrap; pointer-events: none; }
 .place__name { font: 700 15.5px/1.05 var(--serif); color: #180c05; -webkit-text-stroke: 4px #d8caa2; paint-order: stroke fill; }
 .place__band { font: 700 11.5px/1.2 var(--sans); -webkit-text-stroke: 3.500px #d8caa2; paint-order: stroke fill; }
@@ -16,6 +20,7 @@
 .who-pin.is-sv { width: 17px; height: 17px; }
 .who-pin.is-lit { scale: 1.7; z-index: 2; }
 .pin.is-spot { width: 14px; height: 14px; } .pin.is-spot.is-followed { scale: 1; width: 17px; height: 17px; }
+.map__sheet--vale .area { border-radius: 58% 42% 55% 45% / 47% 57% 43% 53%; }
 .area.is-faint { border-width: 1.500px; background: none; opacity: .7; }
 .map__side--vale { height: 640px; box-sizing: border-box; }
 .mp__blurb { margin-bottom: 4px; font: 400 15px/1.35 var(--serif); }

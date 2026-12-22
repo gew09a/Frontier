@@ -4,7 +4,8 @@ import { NODES } from './data/nodes.ts';
 import { FRONTIER_BOUNDS, frontierHeight } from './frontier/terrain.ts';
 import { valeColliders } from './vale/layout.ts';
 import { VALE_SPAWN } from './vale/people.ts';
-import { VALE_BOUNDS, valeHeight } from './vale/terrain.ts';
+import { VALE_BOUNDS } from './vale/terrain.ts';
+import { VALE_CLIMB, valeHeight } from './vale/relief.ts';
 import { valeSpawns } from './vale/wild.ts';
 
 export type ZoneId = 'sandbox' | 'frontier' | 'briarvale';
@@ -27,6 +28,8 @@ export interface ZoneDef {
   spawn: { x: number; z: number; yaw: number };
   spawns: EnemySpawn[];
   height(x: number, z: number): number;
+  /** Rise over run a player can walk up. Left out: every slope there is. */
+  climb?: number;
 }
 
 /** Soft rolling ground, flattened near the spawn so the first steps feel clean. */
@@ -91,10 +94,11 @@ export const BRIARVALE: ZoneDef = {
   spawn: VALE_SPAWN,
   get spawns() { return [...valeSpawns()]; },
   height: valeHeight,
+  climb: VALE_CLIMB,
 };
 
 export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE };
 
 export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
-  return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height);
+  return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height, zone.climb);
 }

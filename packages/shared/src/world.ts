@@ -11,6 +11,8 @@ export interface CollisionWorld {
   /** Colliders that could touch a circle at (x, z) with radius r. */
   query(x: number, z: number, r: number): readonly Collider[];
   height(x: number, z: number): number;
+  /** Steepest rise over run a person can walk up. Where it is set, cliffs stop feet and hills stop sight. */
+  readonly climb?: number;
 }
 
 /** A collision world whose geometry can change while it is in use. */
@@ -26,7 +28,7 @@ export interface MutableCollisionWorld extends CollisionWorld {
 const CELL = 8;
 
 /** Uniform-grid collider index. */
-export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number): MutableCollisionWorld {
+export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number, climb?: number): MutableCollisionWorld {
   const cells = new Map<number, Collider[]>();
   const key = (cx: number, cz: number) => (cx + 4096) * 8192 + (cz + 4096);
   const eachCell = (c: Collider, visit: (k: number) => void) => {
@@ -45,6 +47,7 @@ export function createCollisionWorld(bounds: Bounds, colliders: readonly Collide
   return {
     bounds,
     height,
+    ...(climb === undefined ? {} : { climb }),
     query: (x, z) => cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? none,
     swap(remove, fresh) {
       const gone = new Set(remove);
@@ -103,11 +106,21 @@ export function resolveCollisions(world: CollisionWorld, x: number, z: number, r
   return out;
 }
 
-/** True when a tall collider sits between two points. Low props never block. */
+/** Eyes of whoever looks, and the chest they look at. A crest has to rise this far over the line between them to hide anything. */
+const EYES = 1.75, CHEST = 1.3, CREST = 0.3;
+/** Does the land itself stand between two people? */
+function hillBetween(world: CollisionWorld, ax: number, az: number, bx: number, bz: number, len: number): boolean {
+  const ya = world.height(ax, az) + EYES, yb = world.height(bx, bz) + CHEST, n = Math.ceil(len / 1.2);
+  for (let i = 1; i < n; i++) { const t = i / n; if (world.height(ax + (bx - ax) * t, az + (bz - az) * t) > ya + (yb - ya) * t + CREST) return true; }
+  return false;
+}
+
+/** True when a tall collider, or a hill in country that has them, sits between two points. Low props never block. */
 export function lineOfSightBlocked(world: CollisionWorld, ax: number, az: number, bx: number, bz: number): boolean {
   const dx = bx - ax, dz = bz - az;
   const len = Math.hypot(dx, dz);
   if (len < 0.01) return false;
+  if (world.climb !== undefined && hillBetween(world, ax, az, bx, bz, len)) return true;
   const steps = Math.ceil(len / 0.4);
   for (let i = 1; i < steps; i++) {
     const t = i / steps;

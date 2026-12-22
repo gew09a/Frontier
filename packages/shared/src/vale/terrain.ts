@@ -1,4 +1,3 @@
-import { createHeightfield } from '../heightfield.ts';
 import type { Bounds } from '../world.ts';
 
 /**
@@ -13,7 +12,7 @@ export interface AreaDef {
   id: AreaId;
   name: string;
   x: number; z: number;
-  /** Inside this you are there. */
+  /** How far it reaches, more or less: its real outline is `areaReach`. */
   r: number;
   /** Levels of what lives there. Null: nothing hostile. */
   levels: readonly [number, number] | null;
@@ -38,24 +37,64 @@ export const AREAS: Readonly<Record<AreaId, AreaDef>> = {
 };
 export const AREA_IDS = Object.keys(AREAS) as AreaId[];
 
-/** The area somebody is in, the closest centre first. Null: open country. */
+// ── Outlines ────────────────────────────────────────────────────────────────────
+
+/** Corners of something laid out by hand, in metres from its middle, once around. */
+export type Outline = readonly (readonly [dx: number, dz: number])[];
+/** Metres to the edge of an outline around (cx, cz): negative inside. */
+export function beyond(outline: Outline, x: number, z: number): number {
+  let best = Infinity, inside = false;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const [ax, az] = outline[j]!, [bx, bz] = outline[i]!, dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), ox = x - ax - dx * t, oz = z - az - dz * t;
+    best = Math.min(best, ox * ox + oz * oz);
+    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
+  }
+  return Math.sqrt(best) * (inside ? -1 : 1);
+}
+
+/** The palisade of Larkwell: nobody measured it, it went up along the backs of whatever houses stood there. */
+const TOWN_WALL: Outline = [[-12, -48], [12, -48], [32, -43], [45, -28], [48, -11], [48, 12], [54, 29], [41, 46], [19, 57], [-3, 51], [-25, 58], [-45, 44], [-48, 12], [-48, -11], [-53, -29], [-35, -46]];
+export const TOWN = { x: AREAS.larkwell.x, z: AREAS.larkwell.z, /** The palisade. */ outline: TOWN_WALL, /** About how far that is from the middle. */ wall: 48, /** Enemies never come this close. */ safe: 60 } as const;
+/** Metres outside the town wall; negative within. */
+export const townDistance = (x: number, z: number): number => beyond(TOWN_WALL, x - TOWN.x, z - TOWN.z);
+export const NORTHWATCH_WALL: Outline = [[-7, 17.2], [7.6, 16.8], [19.5, 7], [16.6, -6.5], [10.2, -14.3], [-4.2, -17.2], [-12.8, -12.2], [-21, -1], [-16.5, 11.5]];
+export const NORTHWATCH_SAFE = 19;
+
+/** How an area lies in the land: how much longer than wide it is, which way its long side points, and how ragged its edge. */
+const LIE: Readonly<Record<AreaId, readonly [long: number, turn: number, ragged: number]>> = {
+  larkwell: [1, 0, 0], goldmeadow: [1.34, 2.05, 0.2], southwood: [1.3, 1.25, 0.24], stillmere: [1.16, 0.3, 0.16], crossways: [1.5, 0.12, 0.2], candlepit: [1.3, -0.1, 0.2],
+  webwood: [1.22, 0.75, 0.26], northwatch: [1.1, 1.2, 0.08], redsash: [1.3, 1.95, 0.22], barrowfield: [1.24, 0.7, 0.24], thornkeep: [1.2, 0.35, 0.24], dawnroad: [1.35, 1.5, 0.1],
+};
+const lobes = (a: number, seed: number): number => 0.42 * Math.sin(a * 2 + seed) + 0.34 * Math.sin(a * 3 + seed * 2.3) + 0.24 * Math.sin(a * 5 - seed * 1.7);
+/** Metres from the middle of an area to its edge, in the direction `angle` (0 = south, a quarter turn = east). */
+export function areaEdge(id: AreaId, angle: number): number {
+  const a = AREAS[id], [long, turn, ragged] = LIE[id], c = Math.cos(angle - turn), s = Math.sin(angle - turn), k = Math.sqrt(long);
+  return (a.r / Math.hypot(c / k, s * k)) * (1 + ragged * lobes(angle, a.x * 0.13 + a.z * 0.07));
+}
+/** 0 in the middle of an area, 1 at its edge. */
+export function areaReach(id: AreaId, x: number, z: number): number {
+  if (id === 'larkwell') return Math.max(0, 1 + (townDistance(x, z) - 10) / 58);
+  const dx = x - AREAS[id].x, dz = z - AREAS[id].z;
+  return Math.hypot(dx, dz) / areaEdge(id, Math.atan2(dx, dz));
+}
+
+/** The area somebody is in, the closest first. Null: open country. */
 export function areaAt(x: number, z: number): AreaId | null {
   let best: AreaId | null = null, bestD = Infinity;
   for (const id of AREA_IDS) {
-    const a = AREAS[id], d = Math.hypot(x - a.x, z - a.z) / a.r;
+    const a = AREAS[id];
+    if (Math.abs(x - a.x) > a.r * 1.7 || Math.abs(z - a.z) > a.r * 1.7) continue;
+    const d = areaReach(id, x, z);
     if (d <= 1 && d < bestD) { best = id; bestD = d; }
   }
   return best;
 }
 
-export const TOWN = { x: AREAS.larkwell.x, z: AREAS.larkwell.z, /** The palisade. */ wall: 48, /** Enemies never come this close. */ safe: 50 } as const;
-export const NORTHWATCH_SAFE = 19;
-
 // ── Roads ───────────────────────────────────────────────────────────────────────
 
-type P = { x: number; z: number };
-const track = (...p: [number, number][]): P[] => p.map(([x, z]) => ({ x, z }));
-/** Bends rounded off, with a point about every six metres. */
+/** `y`: how high the road runs there. The land is cut and banked to meet it, not the other way round. */
+type P = { x: number; z: number; y: number };
+/** Bends rounded off, uphill and downhill as well, with a point about every six metres. */
 function curve(pts: readonly P[]): P[] {
   const out: P[] = [];
   for (let i = 0; i + 1 < pts.length; i++) {
@@ -64,28 +103,32 @@ function curve(pts: readonly P[]): P[] {
     for (let k = 0; k < n; k++) {
       const t = k / n, t2 = t * t, t3 = t2 * t;
       const f = (p: keyof P) => 0.5 * (2 * b[p] + (c[p] - a[p]) * t + (2 * a[p] - 5 * b[p] + 4 * c[p] - d[p]) * t2 + (3 * b[p] - a[p] - 3 * c[p] + d[p]) * t3);
-      out.push({ x: f('x'), z: f('z') });
+      out.push({ x: f('x'), z: f('z'), y: f('y') });
     }
   }
   out.push(pts.at(-1)!);
   return out;
 }
 export interface ValeRoad { /** Half the width of the trodden ground. */ half: number; points: readonly P[] }
-const road = (half: number, ...p: [number, number][]): ValeRoad => ({ half, points: curve(track(...p)) });
+const road = (half: number, ...p: [x: number, z: number, y: number][]): ValeRoad => ({ half, points: curve(p.map(([x, z, y]) => ({ x, z, y }))) });
 
 export const VALE_ROADS: readonly ValeRoad[] = [
-  road(2.6, [0, 108], [0, 72], [-6, 40], [4, 5], [-2, -35], [10, -72], [14, -98]),
-  road(2.2, [14, -98], [44, -122], [72, -140], [98, -150]),
-  road(2.0, [14, -98], [-6, -138], [-20, -180], [-34, -220], [-36, -240]),
-  road(2.0, [72, -140], [116, -128], [162, -142], [196, -164], [216, -172]),
-  road(2.6, [-12, 120], [-48, 120], [-86, 106], [-130, 80], [-168, 58], [-198, 46]),
-  road(2.2, [-86, 106], [-112, 146], [-140, 170], [-150, 192]),
-  road(1.8, [-168, 58], [-190, 0], [-192, -48], [-184, -84]),
-  road(2.6, [12, 120], [48, 120], [92, 112], [150, 102], [208, 126], [262, 138], [318, 140]),
-  road(2.0, [150, 102], [164, 84], [172, 68]),
-  road(2.0, [92, 112], [104, 152], [114, 184]),
+  // North: out of the gate, through the cut between the ridges, and up the scarp to Northwatch.
+  road(2.6, [0, 108, 8], [0, 72, 8], [-6, 40, 6.5], [4, 5, 8], [-2, -35, 12], [10, -72, 20], [14, -98, 24]),
+  road(2.2, [14, -98, 24], [44, -122, 26.5], [72, -140, 29], [98, -150, 31]),
+  // The castle road goes up in one long climb along the shoulder of the crag.
+  road(2.0, [14, -98, 24], [-6, -138, 27], [-24, -172, 33], [-7, -200, 38.5], [-24, -214, 43.5], [-35, -231, 48], [-36, -243, 48]),
+  road(2.0, [72, -140, 29], [116, -128, 29], [162, -142, 33], [196, -164, 36], [216, -172, 37]),
+  // West: past the farms, and up to the quarry on its shelf.
+  road(2.6, [-12, 120, 8], [-48, 120, 8], [-86, 106, 7], [-130, 80, 11], [-168, 58, 17], [-198, 46, 14.5]),
+  road(2.2, [-86, 106, 7], [-112, 146, 5.5], [-140, 170, 5], [-150, 192, 5]),
+  road(1.8, [-168, 58, 17], [-190, 0, 21], [-192, -48, 19], [-184, -84, 12]),
+  // East: down to the lake and out through the hills.
+  road(2.6, [12, 120, 8], [48, 120, 8], [92, 112, 9], [150, 102, 6], [208, 126, 8], [262, 138, 14], [318, 140, 17]),
+  road(2.0, [150, 102, 6], [164, 84, 3], [172, 68, 1.8]),
+  road(2.0, [92, 112, 9], [104, 152, 11], [114, 184, 13]),
 ];
-const segments = VALE_ROADS.flatMap((r) => r.points.slice(1).map((p, i) => ({ ax: r.points[i]!.x, az: r.points[i]!.z, bx: p.x, bz: p.z, half: r.half })));
+const segments = VALE_ROADS.flatMap((r) => r.points.slice(1).map((p, i) => ({ ax: r.points[i]!.x, az: r.points[i]!.z, ay: r.points[i]!.y, bx: p.x, bz: p.z, by: p.y, half: r.half })));
 
 /** Farther from any road than this and the answer is this: nobody asks beyond. */
 export const ROAD_FAR = 32;
@@ -117,6 +160,18 @@ export function valeRoadDistance(x: number, z: number): number {
   return best;
 }
 
+/** How high the roads run around a point: the nearest counts most, and where two meet they agree. Null: none near. */
+export function valeRoadLevel(x: number, z: number): number | null {
+  let sum = 0, weight = 0;
+  for (const s of (buckets ??= sortedByPlace()).get(bucketKey(x, z)) ?? []) {
+    const dx = s.bx - s.ax, dz = s.bz - s.az;
+    const t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz))), ox = x - s.ax - dx * t, oz = z - s.az - dz * t, d2 = ox * ox + oz * oz;
+    const w = 1 / ((d2 + 1) * (d2 + 1));
+    sum += (s.ay + (s.by - s.ay) * t) * w; weight += w;
+  }
+  return weight > 0 ? sum / weight : null;
+}
+
 // ── Water ───────────────────────────────────────────────────────────────────────
 
 /** Height of the lake's surface. */
@@ -125,81 +180,39 @@ export const LAKE = { x: 232, z: 48, rx: 46, rz: 56 } as const;
 /** 0 in the middle of the lake, 1 at its shore. The shore wobbles, so it reads as one. */
 export function lakeAt(x: number, z: number): number {
   const a = Math.atan2(x - LAKE.x, z - LAKE.z);
-  const wobble = 1 + 0.07 * Math.sin(a * 3 + 1.1) + 0.05 * Math.sin(a * 5 - 0.6) + 0.03 * Math.sin(a * 9 + 2);
+  // Coves and headlands everywhere but at the hamlet, where the docks have to reach the water.
+  const wild = 1 - Math.exp(-(((a + 1.5) / 0.62) ** 2));
+  const wobble = 1 + 0.07 * Math.sin(a * 3 + 1.1) + 0.05 * Math.sin(a * 5 - 0.6) + 0.03 * Math.sin(a * 9 + 2) + wild * (0.17 * Math.sin(a * 2 + 0.5) + 0.1 * Math.sin(a * 4 + 2.4));
   return Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / wobble;
 }
 /** Beyond this it is too deep to wade. Closed off by colliders tagged 'deepwater', which show as nothing but water. */
 export const DEEP = 0.8;
 
-// ── The lie of the land ─────────────────────────────────────────────────────────
+// ── Shapes other parts of the vale are cut to ───────────────────────────────────
 
-const smooth = (a: number, b: number, v: number) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+export const smooth = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-/** The pit of the quarry, and the hill of the castle. */
-export const QUARRY = { x: -230, z: 34, floor: 33, rim: 43, /** Ramp down, toward the road. */ ramp: Math.atan2(32, 12) } as const;
-export const KEEP = { x: -36, z: -260, top: 30, foot: 56 } as const;
-/** Grave mounds: centre and radius. */
-export const BARROWS: readonly { x: number; z: number; r: number }[] = [{ x: 236, z: -208, r: 9 }, { x: 264, z: -182, r: 8 }, { x: 254, z: -148, r: 8 }, { x: 206, z: -206, r: 7 }];
-
-const hills = (x: number, z: number) =>
-  Math.sin(x * 0.0165 + 0.8) * Math.cos(z * 0.0185 + 0.4) * 3.4 + Math.sin(x * 0.041 - z * 0.027 + 1.9) * 1.3 + Math.sin(x * 0.096 + 0.7) * Math.sin(z * 0.088 - 1.2) * 0.42 + 3.2;
-
-/** Direction from the pit is on the ramp: 1 in its middle, 0 beside it. */
-export const onRamp = (x: number, z: number): number => { const d = Math.atan2(x - QUARRY.x, z - QUARRY.z) - QUARRY.ramp; return 1 - smooth(0.2, 0.42, Math.abs(Math.atan2(Math.sin(d), Math.cos(d)))); };
-
-function rawHeight(x: number, z: number): number {
-  let h = hills(x, z);
-  // Hollows, not ponds: only the lake lies below the water line.
-  if (h < 2.2) h = 1.2 + Math.exp(h - 2.2);
-  const way = valeRoadDistance(x, z);
-  h = mix(h, h * 0.75 + 0.6, 1 - smooth(0, 12, way)) - 0.18 * (1 - smooth(-1, 2.5, way));
-  const level = (cx: number, cz: number, r: number, soft: number, to: number) => { const d = Math.hypot(x - cx, z - cz); if (d < r + soft) h = mix(to, h, smooth(r, r + soft, d)); };
-  level(TOWN.x, TOWN.z, TOWN.wall + 5, 26, 3.4);
-  level(AREAS.northwatch.x, AREAS.northwatch.z, 19, 16, 4.2);
-  level(-152, 186, 34, 30, 2.6);
-  // The lake: a flat shore first, then down into it.
-  const l = lakeAt(x, z);
-  if (l < 1.75) h = mix(WATER_Y + 0.55, h, smooth(1.06, 1.75, l));
-  if (l < 1.06) h = mix(WATER_Y - 3.2, WATER_Y + 0.55, smooth(0.42, 1.06, l));
-  // The quarry: a rim of spoil, a sharp edge, a floor; the ramp cuts through all of it.
-  const q = Math.hypot(x - QUARRY.x, z - QUARRY.z);
-  if (q < QUARRY.rim + 22) {
-    const open = onRamp(x, z), rim = mix(5.6, h, smooth(QUARRY.rim, QUARRY.rim + 22, q));
-    const cut = mix(-3.6, rim, smooth(QUARRY.floor, QUARRY.floor + 5, q)), ramp = mix(-3.6, h, smooth(QUARRY.floor - 12, QUARRY.rim + 14, q));
-    h = mix(cut, ramp, open);
-  }
-  const k = Math.hypot(x - KEEP.x, z - KEEP.z);
-  if (k < KEEP.foot) h = mix(11, h, smooth(KEEP.top, KEEP.foot, k));
-  for (const b of BARROWS) { const d = Math.hypot(x - b.x, z - b.z); if (d < b.r + 3) h += 2.4 * (1 - smooth(b.r * 0.3, b.r + 3, d)); }
-  // The land rises all around: the vale is a vale. The east road leaves through a gap.
-  const edge = Math.min(x - VALE_BOUNDS.minX, VALE_BOUNDS.maxX - x, z - VALE_BOUNDS.minZ, VALE_BOUNDS.maxZ - z);
-  if (edge < 46) h += 13 * (1 - smooth(4, 46, edge)) * smooth(4, 26, way);
-  return h;
+/** The floor of the quarry: they followed the good stone wherever it went. The road comes down from the east. */
+const QUARRY_FLOOR: Outline = [[27, 3], [29, 22], [21, 33], [18, 49], [3, 56], [-14, 47], [-18, 31], [-31, 17], [-34, -6], [-24, -23], [-28, -38], [-13, -51], [4, -47], [10, -32], [24, -21], [31, -9]];
+export const QUARRY = { x: -230, z: 34, floor: QUARRY_FLOOR, /** Metres from the edge of the floor to the top of the rim. */ rim: 10, /** Where the ramp comes in, and which way it goes up. */ mouth: [28, 12.5], up: [0.936, 0.351] } as const;
+/** Metres outside the quarry's floor; negative on it. */
+export const quarryDistance = (x: number, z: number): number => beyond(QUARRY_FLOOR, x - QUARRY.x, z - QUARRY.z);
+/** The walls of Thornkeep, which took the shape of the rock they stand on. */
+const KEEP_WALL: Outline = [[-12.5, 28.6], [13.6, 29.1], [27, 19], [32, 1], [25, -19], [10, -31], [-11, -28], [-28, -21], [-30, 1], [-25, 18]];
+export const KEEP = { x: -36, z: -260, outline: KEEP_WALL } as const;
+/** Metres outside the castle walls; negative within. */
+export const keepDistance = (x: number, z: number): number => beyond(KEEP_WALL, x - KEEP.x, z - KEEP.z);
+/** Long barrows: middle, half their length and half their width, and which way they lie. The door is at the end that looks at the middle of the field. */
+export interface Barrow { x: number; z: number; long: number; wide: number; turn: number }
+export const BARROWS: readonly Barrow[] = [{ x: 236, z: -212, long: 13, wide: 7, turn: -0.2 }, { x: 266, z: -184, long: 11, wide: 6.5, turn: 1.25 }, { x: 256, z: -146, long: 10, wide: 6, turn: 2.35 }, { x: 203, z: -208, long: 10, wide: 5.5, turn: 0.62 }];
+/** 0 on the crown of a barrow, 1 at its foot. */
+export function barrowReach(b: Barrow, x: number, z: number): number {
+  const dx = x - b.x, dz = z - b.z, s = Math.sin(b.turn), c = Math.cos(b.turn);
+  return Math.hypot((dx * s + dz * c) / b.long, (dx * c - dz * s) / b.wide);
 }
 
-export const VALE_FIELD = createHeightfield(VALE_BOUNDS, VALE_CELL, rawHeight);
-export const valeHeight = VALE_FIELD.height;
-
-// ── What the ground is made of ──────────────────────────────────────────────────
-
-/** Shares from 0 to 1. They overlap; what is left over is meadow. Footsteps, trees and ground colour all ask here. */
-export interface ValeGround { town: number; road: number; farm: number; forest: number; web: number; stone: number; shore: number; grave: number; blight: number }
-
-export function valeGround(x: number, z: number): ValeGround {
-  const wobble = Math.sin(x * 0.07 + 1.3) * 5 + Math.sin(z * 0.061 - x * 0.023) * 6;
-  const within = (id: AreaId, soft: number) => { const a = AREAS[id]; return 1 - smooth(a.r - soft, a.r + soft * 0.5, Math.hypot(x - a.x, z - a.z) + wobble); };
-  const edge = Math.min(x - VALE_BOUNDS.minX, VALE_BOUNDS.maxX - x, z - VALE_BOUNDS.minZ, VALE_BOUNDS.maxZ - z), way = valeRoadDistance(x, z);
-  const web = within('webwood', 26), q = Math.hypot(x - QUARRY.x, z - QUARRY.z);
-  return {
-    town: 1 - smooth(TOWN.wall - 5, TOWN.wall + 1, Math.hypot(x - TOWN.x, z - TOWN.z)),
-    road: 1 - smooth(-0.6, 1.4, way),
-    farm: within('goldmeadow', 22),
-    forest: Math.max(within('southwood', 24), (1 - smooth(20, 62, edge + wobble)) * smooth(5, 24, way)) * (1 - web),
-    web,
-    stone: 1 - smooth(QUARRY.rim + 2, QUARRY.rim + 14, q),
-    shore: 1 - smooth(1.02, 1.32, lakeAt(x, z)),
-    grave: within('barrowfield', 24),
-    blight: 1 - smooth(KEEP.top + 4, KEEP.foot + 14, Math.hypot(x - KEEP.x, z - KEEP.z)),
-  };
+/** Is this on the ramp into the quarry: 1 in its middle, 0 beside it. */
+export function onRamp(x: number, z: number): number {
+  const dx = x - QUARRY.x - QUARRY.mouth[0], dz = z - QUARRY.z - QUARRY.mouth[1], along = dx * QUARRY.up[0] + dz * QUARRY.up[1], across = Math.abs(dx * QUARRY.up[1] - dz * QUARRY.up[0]);
+  return (1 - smooth(3.6, 8.5, across)) * smooth(-22, -12, along);
 }

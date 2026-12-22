@@ -1,4 +1,4 @@
-import { AREAS, PEOPLE, TOWN, VALE_STRUCTURES, type AreaId, type PersonId } from '@frontier/shared';
+import { AREAS, PEOPLE, TOWN, VALE_STRUCTURES, townDistance, type AreaId, type PersonId } from '@frontier/shared';
 import { div, h, keepFocusOut, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { dataUri } from '../icons/draw.ts';
@@ -56,13 +56,13 @@ export function drawVale(into: HTMLElement, ui: Ui, tracking: Tracking, people: 
 
 // ── The town, close up ──────────────────────────────────────────────────────────
 
-const PLAN_W = 292, PLAN_H = 222, PLAN_K = 2.18;
-const toPlan = (x: number, z: number) => ({ x: PLAN_W / 2 + (x - TOWN.x) * PLAN_K, y: PLAN_H / 2 + 2 + (z - TOWN.z) * PLAN_K });
+const PLAN_W = 292, PLAN_H = 222, PLAN_K = 1.96;
+const toPlan = (x: number, z: number) => ({ x: PLAN_W / 2 + (x - TOWN.x) * PLAN_K, y: PLAN_H / 2 - 6 + (z - TOWN.z) * PLAN_K });
 let plan = '';
 function planPaper(): string {
   if (plan) return plan;
-  const near = VALE_STRUCTURES.filter((s) => Math.hypot(s.x - TOWN.x, s.z - TOWN.z) < TOWN.wall + 4), c = toPlan(TOWN.x, TOWN.z), r = TOWN.wall * PLAN_K, way = (d: string) => `<path fill="none" stroke="#4a3022" stroke-width="13" d="${d}"/><path fill="none" stroke="#cdb88a" stroke-width="10" d="${d}"/>`;
-  return plan = dataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="${PLAN_W}" height="${PLAN_H}" viewBox="0 0 ${PLAN_W} ${PLAN_H}"><path fill="#a99a6c" d="M0 0H${PLAN_W}V${PLAN_H}H0z"/><circle cx="${c.x}" cy="${c.y}" r="${r}" fill="#b9a77c"/>${way(`M${c.x} ${c.y - r - 20}V${c.y}M0 ${c.y}H${PLAN_W}`)}<circle cx="${c.x}" cy="${c.y}" r="${13 * PLAN_K}" fill="#cdb88a" stroke="#4a3022" stroke-width="1.500"/>${drawBuildings(near, toPlan, PLAN_K, 1.05)}</svg>`);
+  const near = VALE_STRUCTURES.filter((s) => townDistance(s.x, s.z) < 4), c = toPlan(TOWN.x, TOWN.z), north = toPlan(TOWN.x, TOWN.z - TOWN.wall).y, wall = TOWN.outline.map(([dx, dz], i) => { const p = toPlan(TOWN.x + dx, TOWN.z + dz); return `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`; }).join(''), way = (d: string) => `<path fill="none" stroke="#4a3022" stroke-width="13" d="${d}"/><path fill="none" stroke="#cdb88a" stroke-width="10" d="${d}"/>`;
+  return plan = dataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="${PLAN_W}" height="${PLAN_H}" viewBox="0 0 ${PLAN_W} ${PLAN_H}"><path fill="#a99a6c" d="M0 0H${PLAN_W}V${PLAN_H}H0z"/><path d="${wall}z" fill="#b9a77c"/>${way(`M${c.x} ${north - 20}V${c.y}M0 ${c.y}H${PLAN_W}`)}<rect x="${-13 * PLAN_K}" y="${-13 * PLAN_K}" width="${26 * PLAN_K}" height="${26 * PLAN_K}" rx="${5 * PLAN_K}" transform="translate(${c.x} ${c.y}) rotate(-10)" fill="#cdb88a" stroke="#4a3022" stroke-width="1.500"/>${drawBuildings(near, toPlan, PLAN_K, 1.05)}</svg>`);
 }
 
 /** Who lives here. In town on a plan of their own: on the big sheet they would stand on each other's feet. */

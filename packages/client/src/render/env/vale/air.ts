@@ -1,12 +1,14 @@
 import * as THREE from 'three';
-import { AREAS, LAKE, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeHeight, type Rng, type StructureKind } from '@frontier/shared';
+import { AREAS, LAKE, VALE_BOUNDS as B, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeHeight, type Rng, type StructureKind } from '@frontier/shared';
 import { worldUniforms } from '../../materials/index.ts';
+import { SUN_DIR } from '../lights.ts';
 import { SHARE, SHARES, type ValeCover } from './land.ts';
 
 /**
  * What hangs in the air: pollen over the meadows, fireflies under the oaks, silk in the Webwood,
  * coals at Thornkeep; mist on the lake and between the graves; and the bloom around every light.
- * Three draw calls, all of it moved by the graphics card.
+ * and light falling through the leaves.
+ * Four draw calls, all of it moved by the graphics card.
  */
 const MOTE_VERT = /* glsl */`
 attribute vec4 aMote; // phase, speed, size, dice
@@ -120,6 +122,52 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+// Sunlight through holes in the roof of the wood: long thin sheets that turn towards the eye about the sun's own direction.
+const SHAFT_VERT = /* glsl */`
+attribute vec4 aAt; // where it meets the ground, and how long it is
+attribute vec3 aLook; // width, phase, strength
+uniform vec3 uSunDir;
+uniform float uTime;
+varying vec2 vP;
+varying float vA;
+void main() {
+  vP = position.xy;
+  vec3 foot = aAt.xyz + uSunDir * ( position.y * aAt.w ), eye = cameraPosition - foot, side = normalize( cross( uSunDir, eye ) );
+  vec4 mv = viewMatrix * vec4( foot + side * position.x * aLook.x, 1.0 );
+  gl_Position = projectionMatrix * mv;
+  float d = distance( cameraPosition.xz, aAt.xz );
+  vA = aLook.z * smoothstep( 5.0, 16.0, d ) * ( 1.0 - smoothstep( 62.0, 105.0, d ) ) * ( 0.72 + 0.28 * sin( uTime * 0.23 + aLook.y * 6.283 ) );
+}`;
+const SHAFT_FRAG = /* glsl */`
+uniform vec3 uTint;
+varying vec2 vP;
+varying float vA;
+void main() {
+  float edge = 1.0 - vP.x * vP.x, a = edge * edge * smoothstep( 0.0, 0.16, vP.y ) * ( 1.0 - smoothstep( 0.45, 1.0, vP.y ) ) * vA;
+  if ( a < 0.004 ) discard;
+  gl_FragColor = vec4( uTint, a );
+  #include <colorspace_fragment>
+}`;
+/** Where the wood has a hole in its roof with crowns all around it. */
+function sunbeams(cover: ValeCover): THREE.InstancedBufferGeometry {
+  const r = mulberry32(5521), at: number[] = [], look: number[] = [], share = new Float32Array(SHARES);
+  for (let i = 0; i < 9000 && look.length < 3 * 420; i++) {
+    const x = B.minX + 20 + r() * (B.maxX - B.minX - 40), z = B.minZ + 20 + r() * (B.maxZ - B.minZ - 40), size = r(), phase = r();
+    cover.shares(x, z, share);
+    const wood = Math.max(share[SHARE.forest]!, share[SHARE.pine]! * 0.6);
+    if (wood < 0.5 || cover.roof(x, z) > 0.3) continue;
+    let round = 0;
+    for (let k = 0; k < 6; k++) round += cover.roof(x + Math.sin(k * 1.047) * 7, z + Math.cos(k * 1.047) * 7) / 6;
+    if (round < 0.3) continue;
+    at.push(x, valeHeight(x, z), z, 24 + size * 12); look.push(0.5 + size * 1.3, phase, wood * 0.15);
+  }
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+  g.setAttribute('aAt', new THREE.InstancedBufferAttribute(new Float32Array(at), 4)); g.setAttribute('aLook', new THREE.InstancedBufferAttribute(new Float32Array(look), 3));
+  g.instanceCount = look.length / 3;
+  return g;
+}
+
 export interface Air { readonly object: THREE.Group; /** Call every frame. */ update(x: number, z: number, lamps: number, tint: THREE.Color): void; dispose(): void }
 
 /** Where on a structure the light sits, and how big its bloom is. */
@@ -164,7 +212,10 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
   lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('aLamp', new THREE.Float32BufferAttribute(ld, 4));
   const lamps = new THREE.Points(lg, new THREE.ShaderMaterial({ name: 'vale-lamps', vertexShader: LAMP_VERT, fragmentShader: LAMP_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uLamps: lampU } }));
 
-  for (const [i, m] of [mist, lamps, motes].entries()) { m.frustumCulled = false; m.renderOrder = 9 + i; m.matrixAutoUpdate = false; object.add(m); }
+  const beam = { value: new THREE.Color('#ffe9a8') };
+  const beams = new THREE.Mesh(sunbeams(cover), new THREE.ShaderMaterial({ name: 'vale-beams', vertexShader: SHAFT_VERT, fragmentShader: SHAFT_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uSunDir: { value: SUN_DIR }, uTint: beam } }));
+
+  for (const [i, m] of [mist, lamps, motes, beams].entries()) { m.frustumCulled = false; m.renderOrder = 9 + i; m.matrixAutoUpdate = false; object.add(m); }
   mist.renderOrder = 8;
   return {
     object,
@@ -178,7 +229,7 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
       mist.visible = lake || graves;
       tint.value.copy(fog).lerp(WHITE, 0.12);
     },
-    dispose() { for (const m of [mist, lamps, motes]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } },
+    dispose() { for (const m of [mist, lamps, motes, beams]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } },
   };
 }
 const WHITE = new THREE.Color('#ffffff');

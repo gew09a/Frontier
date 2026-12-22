@@ -37,6 +37,32 @@ const DASH_CARRY_MAX = 8;
 /** Collisions are looked at least this often along the way, so nothing is fast enough to pass through a palisade. */
 const DASH_STEP_M = 0.45;
 
+/** Ground that falls away faster than this many times the steepest climb is a drop: whoever runs over the edge falls. */
+const DROP = 1.6;
+const slope = { x: 0, z: 0 };
+/** Which way is up, and how steeply: rise over run along x and z. One object, overwritten by every call. */
+function slopeAt(world: CollisionWorld, x: number, z: number): { x: number; z: number } {
+  const e = 0.35;
+  slope.x = (world.height(x + e, z) - world.height(x - e, z)) / (2 * e); slope.z = (world.height(x, z + e) - world.height(x, z - e)) / (2 * e);
+  return slope;
+}
+/** Would going there mean walking up a cliff? In the air one may pass over whatever is lower than one's feet. */
+function tooSteep(s: MoveState, world: CollisionWorld, climb: number, x: number, z: number): boolean {
+  const to = world.height(x, z);
+  return to - world.height(s.x, s.z) > climb * Math.hypot(x - s.x, z - s.z) + 1e-4 && (s.grounded || to > s.y);
+}
+/** One small step that respects cliffs: straight on, or else along the foot of the cliff, or else not at all. */
+function step(s: MoveState, dx: number, dz: number, world: CollisionWorld, climb: number, radius: number): void {
+  let p = resolveCollisions(world, s.x + dx, s.z + dz, radius), x = p.x, z = p.z;
+  if (tooSteep(s, world, climb, x, z)) {
+    const g = slopeAt(world, s.x + dx, s.z + dz), up = (dx * g.x + dz * g.z) / (g.x * g.x + g.z * g.z + 1e-9);
+    if (up <= 0) return;
+    p = resolveCollisions(world, s.x + dx - g.x * up, s.z + dz - g.z * up, radius); x = p.x; z = p.z;
+    if (tooSteep(s, world, climb, x, z)) return;
+  }
+  s.x = x; s.z = z;
+}
+
 /** Mutates `s` by exactly one INPUT_DT. `speed` is the current max speed after snares (0 = rooted/dead/stunned). */
 export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, world: CollisionWorld, radius = PLAYER_RADIUS): void {
   const dt = INPUT_DT;
@@ -59,17 +85,19 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
     const max = accel * dt;
     if (dv <= max) { s.vx = tx; s.vz = tz; }
     else { s.vx += (dvx / dv) * max; s.vz += (dvz / dv) * max; }
-    if (cmd.jump && s.grounded && speed > 0) { s.vy = JUMP_SPEED; s.grounded = false; }
+    if (cmd.jump && s.grounded && speed > 0 && sureFooted(s, world)) { s.vy = JUMP_SPEED; s.grounded = false; }
   }
 
-  const hops = Math.max(1, Math.ceil((Math.hypot(s.vx, s.vz) * dt) / DASH_STEP_M));
+  const hops = Math.max(1, Math.ceil((Math.hypot(s.vx, s.vz) * dt) / DASH_STEP_M)), { climb } = world, wasX = s.x, wasZ = s.z;
   for (let i = 0; i < hops; i++) {
+    if (climb !== undefined) { step(s, (s.vx * dt) / hops, (s.vz * dt) / hops, world, climb, radius); continue; }
     const p = resolveCollisions(world, s.x + (s.vx * dt) / hops, s.z + (s.vz * dt) / hops, radius);
     s.x = p.x;
     s.z = p.z;
   }
 
   const ground = world.height(s.x, s.z);
+  if (climb !== undefined && s.grounded && s.y - ground > climb * DROP * Math.hypot(s.x - wasX, s.z - wasZ) + 0.02) { s.grounded = false; s.vy = 0; }
   if (s.grounded) {
     s.y = ground;
     s.vy = 0;
@@ -78,6 +106,13 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
     s.y += s.vy * dt;
     if (s.y <= ground) { s.y = ground; s.vy = 0; s.grounded = true; }
   }
+}
+
+/** Nobody jumps up a cliff hop by hop: the ground has to hold one's feet first. */
+function sureFooted(s: MoveState, world: CollisionWorld): boolean {
+  if (world.climb === undefined) return true;
+  const g = slopeAt(world, s.x, s.z);
+  return Math.hypot(g.x, g.z) <= world.climb * 1.1;
 }
 
 /** Where a command is headed: the way it walks, or the way it looks. Both sides work it out from the same numbers. */
