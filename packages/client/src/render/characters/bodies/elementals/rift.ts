@@ -21,7 +21,7 @@ const RIG = floating({ hip: 1.7, spine: 2.12, chest: 2.8, neck: 4.0, neckZ: 0.5,
 ] });
 
 export const riftWarden: CharacterDefinition = {
-  rig: RIG, anim: surgeAnims(RIG, { end: 'fall', slow: 1.4, lean: 0.16, hover: 0.7, breath: 0.9, rate: 1.1, flinch: 0.16 }), height: 5.7, radius: 1.9, rim: '#e9dcff', rimStrength: 1,
+  rig: RIG, anim: surgeAnims(RIG, { end: 'fall', slow: 1.4, lean: 0.16, hover: 0.7, breath: 0.9, rate: 1.1, flinch: 0.16 }), height: 5.9, radius: 1.9, headScale: 1.18, rim: '#e9dcff', rimStrength: 1,
   muzzle: { bone: 'handR', at: [0, 0, 0.5] }, castMuzzle: { bone: 'glowC', at: [0, 0, 0] }, glows: ['glowC', 'glowL', 'glowR'], castTint: '#c79aff',
   build(b) {
     const water = stuff('#1f5870', '#2e8296', '#58b0b6', '#8fd6d2', { glow: 0.14 }), foam: Paint = { c: (f) => (f.ny > -0.1 ? '#f0fbf4' : '#a9dcd8'), v: 0.05, top: 0.1, glow: 0.2 }, stone: Paint = { v: 0.12, top: 0.2, c: (f) => (f.ny > 0.55 ? '#a3a698' : f.g % 5 === 0 ? '#6f7269' : f.g % 5 === 3 ? '#93968a' : '#83867c') }, moss: Paint = { c: (f) => (f.ny > 0.2 ? '#7f9a44' : '#566f34'), v: 0.14, top: 0.14 };
