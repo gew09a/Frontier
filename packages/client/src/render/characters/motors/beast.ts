@@ -21,6 +21,8 @@ export interface BeastStyle {
   trot: number; gallop: number;
   /** How much the back bends in the gallop, and how much the shoulders roll at a walk. */
   flex: number; roll: number;
+  /** Goes on its hind legs alone: birds. The front ones are nowhere to be seen and keep out of the count. */
+  two?: boolean;
 }
 const DEFAULT: BeastStyle = { trot: 0.85, gallop: 1.5, flex: 1, roll: 1 };
 
@@ -29,7 +31,7 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const TAU = Math.PI * 2;
 
 /** Touchdown of each paw as a share of the cycle: hind right, hind left, fore right, fore left. */
-const WALK = [0.5, 0, 0.75, 0.25], TROT = [0.5, 0, 1, 0.5], GALLOP = [0.13, 0, 0.6, 0.45];
+const WALK = [0.5, 0, 0.75, 0.25], TROT = [0.5, 0, 1, 0.5], GALLOP = [0.13, 0, 0.6, 0.45], RUN = [0.5, 0, 1, 0.5];
 /** Folds back when lifted: hind heel, front wrist. */
 const FOLD = [1.0, 1.0, 1.45, 1.45];
 
@@ -55,7 +57,7 @@ export function beastMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed:
     const duty = Math.min(lerp(lerp(0.64, 0.5, trot), 0.32, run), (L * (0.92 + 0.12 * run)) / cycle), held = (duty * cycle) / pace;
     const lift = L * set.gait.lift * (0.13 + 0.05 * trot + 0.1 * run);
     for (let i = 0; i < 4; i++) {
-      const g = legs[i]!, off = lerp(lerp(WALK[i]!, TROT[i]!, trot), GALLOP[i]!, run), ph = (gait.phase + 1 - (off % 1)) % 1;
+      const g = legs[i]!, off = lerp(lerp(WALK[i]!, TROT[i]!, trot), (st.two ? RUN : GALLOP)[i]!, run), ph = (gait.phase + 1 - (off % 1)) % 1;
       if (ph < last[i]! - 0.5 && i > 1 && w > 0.3) gait.steps++;
       last[i] = ph;
       // How the ground under this paw moves, turning on the spot included.
@@ -139,8 +141,8 @@ export function beastMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed:
 
       const ph = gait.phase * TAU, walk = 1 - run, bob = set.gait.bob * L;
       // Gallop: hindquarters push (0.2), front reaches, front lands (0.55), everything gathers under the belly (0.92).
-      const gather = Math.cos(ph - 0.92 * TAU), pitch = Math.cos(ph - 0.24 * TAU), beat = Math.cos(2 * ph - 0.5), f = st.flex * run * w;
-      p[CH.hipY] = p[CH.hipY]! + w * (bob * (0.35 * walk * beat * (0.4 + 0.6 * trot) + run * (0.75 * gather + 0.35 * Math.cos(2 * (ph - 0.42 * TAU)))) - L * (0.02 + 0.03 * run));
+      const gather = Math.cos(ph - 0.92 * TAU), pitch = Math.cos(ph - 0.24 * TAU), beat = Math.cos(2 * ph - 0.5), f = st.two ? 0 : st.flex * run * w;
+      p[CH.hipY] = p[CH.hipY]! + w * (bob * (0.35 * walk * beat * (0.4 + 0.6 * trot) + run * (st.two ? 0.9 * Math.cos(2 * ph - 1.2) : 0.75 * gather + 0.35 * Math.cos(2 * (ph - 0.42 * TAU)))) - L * (0.02 + 0.03 * run));
       p[CH.hipRx] = p[CH.hipRx]! - f * (0.13 * gather + 0.1 * pitch);
       p[CH.spRx] = p[CH.spRx]! + f * (0.26 * gather - 0.02);
       p[CH.chRx] = p[CH.chRx]! + f * (-0.08 - 0.12 * gather + 0.1 * pitch) + w * set.gait.lean * smooth(0.4, 2.2, v0);

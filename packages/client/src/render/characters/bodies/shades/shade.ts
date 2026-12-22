@@ -15,7 +15,7 @@ const RIG: RigSpec = {
   spineY: 1.22, chestY: 1.4, neckY: 1.72, neckZ: 0.04, shoulderX: 0.27, shoulderY: 1.64, upperArm: 0.34, foreArm: 0.35,
   extras: [
     { name: 'jaw', parent: 'head', pos: [0, 1.74, 0.08], drive: { k: 'jaw' } },
-    ...Array.from({ length: 6 }, (_, i): ExtraBone => ({ name: `ribbon${i}`, parent: 'hips', pos: [Math.sin(i * 1.05) * 0.12, 1.02, Math.cos(i * 1.05) * 0.1], drive: { k: 'cloth', stiff: 16 + (i % 3) * 5, lift: 0.11, back: 0.04 + (i === 3 ? 0.1 : 0), min: -0.35, max: 1.3, side: Math.sin(i * 1.05) * 0.1, flutter: 2.2 } })),
+    ...Array.from({ length: 9 }, (_, i): ExtraBone => ({ name: `ribbon${i}`, parent: 'hips', pos: [Math.sin(i * 0.7) * 0.12, 1.02 + (i % 2) * 0.05, Math.cos(i * 0.7) * 0.1], drive: { k: 'cloth', stiff: 16 + (i % 3) * 5, lift: 0.11, back: 0.04 + (i > 2 && i < 7 ? 0.16 : -0.06), min: -0.35, max: 1.3, side: Math.sin(i * 0.7) * 0.2, flutter: 2.2 } })),
     { name: 'coat', parent: 'chest', pos: [0.02, 1.6, -0.17], drive: { k: 'cloth', stiff: 22, lift: 0.12, back: 0.14, min: 0, max: 1.3, flutter: 2 } },
     ...Array.from({ length: 7 }, (_, i): ExtraBone => ({ name: `bit${i}`, parent: i < 3 ? 'armR' : i < 5 ? 'chest' : 'head', pos: i < 3 ? [-0.36 - i * 0.06, 1.62 - i * 0.12, -0.05 + i * 0.05] : i < 5 ? [-0.34 - (i - 3) * 0.1, 1.5 + (i - 3) * 0.2, -0.12] : [-0.2 - (i - 5) * 0.1, 1.98 + (i - 5) * 0.12, -0.04], drive: { k: 'float', bob: 0.035, rate: 1.1 + i * 0.17, spin: 0.7, orbit: 0.04 } })),
     { name: 'glowC', parent: 'chest', pos: [0, 2.35, 0.24], drive: { k: 'glow' } },
@@ -27,7 +27,7 @@ export const shade: CharacterDefinition = {
   build(b) {
     const cloth: Paint = { v: 0.12, top: 0.3, c: (f) => (f.x < -0.06 ? (f.g % 3 ? GLOAM.mid : GLOAM.pale) : f.g % 7 === 3 ? '#4d4a63' : '#5d5a74') }, hat: Paint = { v: 0.1, top: 0.3, c: (f) => (f.x < -0.14 ? GLOAM.pale : f.g % 5 === 1 ? '#3b364f' : '#494560') };
     b.part('hips', loft([{ y: -0.14, rx: 0.13, rz: 0.115 }, { y: 0.02, rx: 0.15, rz: 0.125 }, { y: 0.16, rx: 0.145, rz: 0.12 }], { n: 9 }), thinning(0.1, -0.3));
-    for (let i = 0; i < 6; i++) b.part(`ribbon${i}`, streamer(0.1 + (i % 2) * 0.025, 0.72 + ((i * 7) % 4) * 0.13, i + 2), thinning(0.1, -0.85));
+    for (let i = 0; i < 9; i++) b.part(`ribbon${i}`, streamer(0.085 - (i % 3) * 0.016, 0.5 + ((i * 7) % 5) * 0.13, i + 2, 0.3), thinning(0.02, -0.62));
     b.part('spine', loft([{ y: -0.04, rx: 0.145, rz: 0.12 }, { y: 0.2, rx: 0.19, rz: 0.145 }], { n: 9 }), cloth);
     b.part('chest', warp(loft([{ y: -0.04, rx: 0.19, rz: 0.15 }, { y: 0.12, rx: 0.235, rz: 0.17 }, { y: 0.26, rx: 0.2, rz: 0.15 }, { y: 0.34, rx: 0.09, rz: 0.09, z: 0.02 }], { n: 10 }), (x, y, z) => [x < -0.12 ? x * 0.82 : x, y, z]), cloth);
     // Lapels, a scarf, the strap of the satchel; the light shows where the coat no longer closes.

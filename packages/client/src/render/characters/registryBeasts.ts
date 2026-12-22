@@ -4,6 +4,7 @@ import { drake, drakeCrested, drakeling, drakeSpined } from './bodies/dragons/dr
 import { wyrmkin, wyrmkinSeer } from './bodies/dragons/kin.ts';
 import { wyrm, wyrmHorned } from './bodies/dragons/wyrm.ts';
 import { riderWyvern } from './bodies/dragons/wyvern.ts';
+import { BIRDS } from './bodies/birds/index.ts';
 import { SHADES } from './bodies/shades/index.ts';
 import { UNDEAD } from './bodies/undead/index.ts';
 
@@ -13,4 +14,5 @@ export const BEASTS: Readonly<Record<string, CharacterDefinition>> = {
   drakeling, drake, drake_crested: drakeCrested, drake_spined: drakeSpined, wyrm, wyrm_horned: wyrmHorned, bone_dragon: boneDragon, wyrmkin, wyrmkin_seer: wyrmkinSeer,
   ...UNDEAD,
   ...SHADES,
+  ...BIRDS,
 };

@@ -1,5 +1,5 @@
 import { mulberry32 } from '@frontier/shared';
-import { join, loft, rock, tube, warp, xf, type Paint, type V3 } from '../../../materials/geo/index.ts';
+import { join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import type { CharacterDefinition } from '../../body.ts';
 import { titanAnims } from '../../clips/beast.ts';
 import { horn, limb } from '../../parts.ts';
@@ -12,14 +12,14 @@ import { GLOAM, moon, solid, streamer, thinning } from './kit.ts';
  */
 const RIG: RigSpec = {
   hipY: 1.12, hipW: 0.2, thigh: 0.46, shin: 0.46, ankle: 0.14, toe: 0.2, heel: 0.1,
-  spineY: 1.24, chestY: 1.54, neckY: 1.98, neckZ: 0.16, shoulderX: 0.5, shoulderY: 1.88, upperArm: 0.7, foreArm: 0.74,
+  spineY: 1.24, chestY: 1.54, neckY: 2.06, neckZ: 0.12, shoulderX: 0.5, shoulderY: 1.88, upperArm: 0.7, foreArm: 0.74,
   extras: [
-    { name: 'jaw', parent: 'head', pos: [0, 1.95, 0.3], drive: { k: 'jaw' } },
-    ...([[-0.1, 1.86, 0.12], [0.13, 1.82, 0.02], [0.0, 1.88, -0.08]] as const).map((pos, i): ExtraBone => ({ name: `lamp${i}`, parent: 'chest', pos, drive: { k: 'hang', stiff: 16 + i * 6, swing: 0.35 } })),
+    { name: 'jaw', parent: 'head', pos: [0, 2.03, 0.26], drive: { k: 'jaw' } },
+    ...([[-0.15, 1.8, 0.16], [0.16, 1.88, 0.12], [0.02, 1.7, 0.02]] as const).map((pos, i): ExtraBone => ({ name: `lamp${i}`, parent: 'chest', pos, drive: { k: 'hang', stiff: 16 + i * 6, swing: 0.35 } })),
     ...[0, 1, 2, 3, 4].map((i): ExtraBone => ({ name: `cloak${i}`, parent: i < 3 ? 'chest' : 'spine', pos: [(i < 3 ? i - 1 : i - 3.5) * 0.3, i < 3 ? 1.98 : 1.5, -0.28], drive: { k: 'cloth', stiff: 18 + i * 2, lift: 0.08, back: 0.2, min: 0, max: 1.2, side: (i < 3 ? i - 1 : i - 3.5) * 0.12, flutter: 1.8 } })),
   ],
 };
-const base = titanAnims(RIG, { sp: 0.62, ch: 0.26, hd: -0.66, quad: { x: 0.56, y: 0.17, z: 0.98 } });
+const base = titanAnims(RIG, { sp: 0.34, ch: 0.2, hd: -0.34, quad: { x: 0.66, y: 0.17, z: 0.82 } });
 export const lanternEater: CharacterDefinition = {
   rig: RIG, height: 2.25, radius: 0.95, reach: 2.2, rim: '#ffe2a8', rimStrength: 1.0, muzzle: { bone: 'head', at: [0, 0, 0.5] }, castMuzzle: { bone: 'head', at: [0, 0, 0.55] }, glows: [], castTint: GLOAM.violet,
   anim: { ...base, gait: { ...base.gait, stride: 1.05, sway: 2.2 }, idle: { breath: 1.2, rate: 1.0, sway: 1.4 }, flinch: 0.4 },
@@ -31,13 +31,14 @@ export const lanternEater: CharacterDefinition = {
     b.part('chest', loft([{ y: -0.1, rx: 0.26, rz: 0.1, z: -0.19 }, { y: 0.14, rx: 0.4, rz: 0.13, z: -0.2 }, { y: 0.34, rx: 0.46, rz: 0.2, z: -0.1 }, { y: 0.46, rx: 0.3, rz: 0.2, z: 0.0 }, { y: 0.52, rx: 0.14, rz: 0.13, z: 0.06 }], { n: 11 }), skin);
     b.part('chest', join(...[0, 1, 2, 3, 4].flatMap((i) => [-1, 1].map((s) => { const y = -0.18 + i * 0.105, k = 0.78 + 0.22 * Math.sin(i * 0.75 + 0.35); return tube([[s * 0.08, y + 0.1, -0.24], [s * 0.34 * k, y + 0.08, -0.16], [s * 0.42 * k, y, 0.06], [s * 0.28 * k, y - 0.06, 0.3], [s * 0.05, y - 0.07, 0.37]], [0.03, 0.036, 0.034, 0.03, 0.012], 5); }))), bone);
     b.part('chest', tube([[0, -0.28, 0.33], [0, 0.0, 0.4], [0, 0.26, 0.33], [0, 0.4, 0.2]], [0.02, 0.036, 0.04, 0.05], 6), bone);
+    const big = (...p: Poly[]): Poly => xf(join(...p), { s: 1.4 });
     // A shop lamp, a shrine lamp, a child's paper lantern.
-    b.part('lamp0', join(tube([[0, 0.06, 0], [0, -0.08, 0]], [0.008, 0.008], 4), loft([{ y: -0.14, r: 0.075 }, { y: -0.09, r: 0.024 }], { n: 6 }), loft([{ y: -0.32, r: 0.07 }, { y: -0.29, r: 0.074 }], { n: 6 }), ...[0, 1, 2, 3].map((i) => { const a = i * 1.57; return tube([[Math.sin(a) * 0.064, -0.29, Math.cos(a) * 0.064], [Math.sin(a) * 0.064, -0.14, Math.cos(a) * 0.064]], [0.008, 0.008], 4); })), iron); b.part('lamp0', loft([{ y: -0.29, r: 0.04 }, { y: -0.23, r: 0.054 }, { y: -0.15, r: 0.02 }], { n: 6 }), flame);
-    b.part('lamp1', join(tube([[0, 0.08, 0], [0, -0.14, 0]], [0.007, 0.007], 4), loft([{ y: -0.27, r: 0.03 }, { y: -0.2, r: 0.075 }, { y: -0.16, r: 0.07 }], { n: 8 })), { c: '#9a8550', v: 0.1, top: 0.28 }); b.part('lamp1', horn([[0, -0.17, 0], [0.01, -0.1, 0.01], [0, -0.01, 0]], 0.045, 5), flame);
-    b.part('lamp2', loft([{ y: -0.3, r: 0.04 }, { y: -0.25, r: 0.085 }, { y: -0.15, r: 0.095 }, { y: -0.05, r: 0.08 }, { y: 0.0, r: 0.035 }], { n: 9 }), { c: (f) => (f.g % 9 % 3 === 0 ? '#ff9a5a' : '#ffc67a'), glow: 0.8, v: 0, top: 0, line: 0.6 });
+    b.part('lamp0', big(tube([[0, 0.06, 0], [0, -0.08, 0]], [0.008, 0.008], 4), loft([{ y: -0.14, r: 0.075 }, { y: -0.09, r: 0.024 }], { n: 6 }), loft([{ y: -0.32, r: 0.07 }, { y: -0.29, r: 0.074 }], { n: 6 }), ...[0, 1, 2, 3].map((i) => { const a = i * 1.57; return tube([[Math.sin(a) * 0.064, -0.29, Math.cos(a) * 0.064], [Math.sin(a) * 0.064, -0.14, Math.cos(a) * 0.064]], [0.008, 0.008], 4); })), iron); b.part('lamp0', big(loft([{ y: -0.29, r: 0.04 }, { y: -0.23, r: 0.054 }, { y: -0.15, r: 0.02 }], { n: 6 })), flame);
+    b.part('lamp1', big(tube([[0, 0.08, 0], [0, -0.14, 0]], [0.007, 0.007], 4), loft([{ y: -0.27, r: 0.03 }, { y: -0.2, r: 0.075 }, { y: -0.16, r: 0.07 }], { n: 8 })), { c: '#9a8550', v: 0.1, top: 0.28 }); b.part('lamp1', big(horn([[0, -0.17, 0], [0.01, -0.1, 0.01], [0, -0.01, 0]], 0.045, 5)), flame);
+    b.part('lamp2', big(loft([{ y: -0.3, r: 0.04 }, { y: -0.25, r: 0.085 }, { y: -0.15, r: 0.095 }, { y: -0.05, r: 0.08 }, { y: 0.0, r: 0.035 }], { n: 9 })), { c: (f) => (f.g % 9 % 3 === 0 ? '#ff9a5a' : '#ffc67a'), glow: 0.8, v: 0, top: 0, line: 0.6 });
     for (const i of [0, 1, 2, 3, 4]) b.part(`cloak${i}`, join(streamer(0.17, 0.95 + (i % 3) * 0.14, i + 5, 0.24), xf(streamer(0.12, 0.7 + (i % 2) * 0.2, i + 15, 0.26), { p: [0.12, 0.02, 0.02] })), thinning(0.0, -1.1));
     // All mouth: a lower jaw like a scoop, no eyes, a lure where they might be.
-    b.part('chest', tube([[0, 0.4, 0.04], [0, 0.48, 0.12], [0, 0.52, 0.18]], [0.17, 0.14, 0.13], 8), skin);
+    b.part('chest', tube([[0, 0.4, 0.02], [0, 0.5, 0.08], [0, 0.57, 0.13]], [0.17, 0.14, 0.13], 8), skin);
     b.part('head', warp(loft([{ y: -0.06, rx: 0.15, rz: 0.2, z: 0.1 }, { y: 0.02, rx: 0.2, rz: 0.27, z: 0.14 }, { y: 0.12, rx: 0.19, rz: 0.26, z: 0.1 }, { y: 0.22, rx: 0.13, rz: 0.18, z: 0.03 }, { y: 0.27, rx: 0.05, rz: 0.07, z: -0.02 }], { n: 10 }), (x, y, z) => [x, y - (z > 0.25 && y < 0.06 ? 0.03 : 0), z]), skin);
     b.part('head', xf(loft([{ y: -0.02, rx: 0.13, rz: 0.17 }, { y: 0.0, rx: 0.14, rz: 0.18 }], { n: 9 }), { p: [0, -0.055, 0.2] }), { c: '#6b3a78', v: 0.05, glow: 0.35, line: 0 });
     const fang: Paint = { c: '#d9d2ee', v: 0.05, line: 0.6 };

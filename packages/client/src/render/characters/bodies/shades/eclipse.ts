@@ -1,6 +1,7 @@
 import { mulberry32 } from '@frontier/shared';
 import { join, loft, rock, tube, xf, type Paint, type V3 } from '../../../materials/geo/index.ts';
 import type { CharacterDefinition } from '../../body.ts';
+import { withPosture } from '../../clips/folk.ts';
 import { phantomAnims } from '../../clips/phantom.ts';
 import { castGlow, horn } from '../../parts.ts';
 import type { ExtraBone, RigSpec } from '../../rig.ts';
@@ -26,7 +27,7 @@ const RIG: RigSpec = {
   ],
 };
 const DISC = 0.62, UP = 0.48;
-const set = phantomAnims(RIG, { lunge: 0.45, slow: 1.55 });
+const set = withPosture(RIG, phantomAnims(RIG, { lunge: 0.45, slow: 1.55 }), { spRx: 0.05, hdRx: 0.02, rx: -0.6, ry: -0.02, rz: 0.24, rp: -0.3, re: 0.75, lx: 0.6, ly: 0.04, lz: 0.24, lp: -0.3, le: 0.75 }, { rx: -0.62, ry: 0.2, rz: 0.24, rp: -0.8, re: 0.9, lx: 0.62, ly: 0.24, lz: 0.24, lp: -0.8, le: 0.9 });
 export const eclipseHorror: CharacterDefinition = {
   rig: RIG, size: 1.75, height: 3.6, radius: 1.0, reach: 2.6, rim: '#d8ccff', rimStrength: 1.4, muzzle: { bone: 'head', at: [0, UP, 0.3] }, castMuzzle: { bone: 'glowC', at: [0, 0, 0] }, glows: ['glowC', 'glowL', 'glowR'], castTint: GLOAM.violet,
   anim: { ...set, idle: { breath: 1.3, rate: 0.75, sway: 0.7 }, flinch: 0.2 },
@@ -58,12 +59,12 @@ export const eclipseHorror: CharacterDefinition = {
     b.sides((s, n) => {
       b.part(`robe${n}`, join(streamer(0.26, 1.5, 6 + s, 0.2), xf(streamer(0.2, 1.25, 10 + s, 0.22), { p: [s * 0.17, -0.02, 0.03] }), xf(streamer(0.14, 1.7, 14 + s, 0.24), { p: [-s * 0.13, 0, -0.02] })), thinning(0.05, -1.65));
       const arm = (up: string, fore: string, a: number, f: number, k: number): void => {
-        b.part(up, tube([[0, 0.06, 0], [0, -a * 0.3, 0.02], [0, -a * 0.75, 0], [0, -a, 0]], [0.1 * k, 0.085 * k, 0.055 * k, 0.06 * k], 7), skin);
-        b.part(fore, tube([[0, 0.04, 0], [0, -f * 0.28, -0.02], [0, -f * 0.8, 0], [0, -f, 0]], [0.062 * k, 0.07 * k, 0.045 * k, 0.05 * k], 7), thinning(0.2, -f * 1.5)); b.part(fore, join(horn([[0, 0.02, -0.04], [0, 0.1, -0.16], [0, 0.26, -0.24]], 0.05 * k, 5), horn([[0, -f * 0.35, -0.05], [0, -f * 0.25, -0.13], [0, -f * 0.1, -0.17]], 0.03 * k, 4)), bone);
+        b.part(up, tube([[0, 0.06, 0], [0, -a * 0.3, 0.02], [0, -a * 0.75, 0], [0, -a, 0]], [0.125 * k, 0.11 * k, 0.07 * k, 0.076 * k], 7), skin);
+        b.part(fore, tube([[0, 0.04, 0], [0, -f * 0.28, -0.02], [0, -f * 0.8, 0], [0, -f, 0]], [0.08 * k, 0.092 * k, 0.056 * k, 0.062 * k], 7), thinning(0.2, -f * 1.5)); b.part(fore, join(horn([[0, 0.02, -0.04], [0, 0.1, -0.16], [0, 0.26, -0.24]], 0.05 * k, 5), horn([[0, -f * 0.35, -0.05], [0, -f * 0.25, -0.13], [0, -f * 0.1, -0.17]], 0.03 * k, 4)), bone);
       };
       b.part(`pad${n}`, loft([{ y: -0.14, rx: 0.1, rz: 0.11 }, { y: 0.0, rx: 0.13, rz: 0.14 }, { y: 0.12, rx: 0.06, rz: 0.07 }], { n: 8 }), skin);
       arm(`arm${n}`, `fore${n}`, 0.62, 0.66, 1); arm(`arm2${n}`, `fore2${n}`, 0.52, 0.56, 0.82);
-      b.part(`hand${n}`, hooks(s, 0.21, 1.35), solid); b.part(`fore2${n}`, xf(hooks(s, 0.17, 1.3), { p: [0, -0.56, 0] }), solid);
+      b.part(`hand${n}`, hooks(s, 0.25, 1.4), solid); b.part(`fore2${n}`, xf(hooks(s, 0.2, 1.35), { p: [0, -0.56, 0] }), solid);
       castGlow(b, `glow${n}`, 0.15, [0, -0.24, 0.08]);
     });
     castGlow(b, 'glowC', 0.3);
