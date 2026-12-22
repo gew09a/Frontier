@@ -9,7 +9,8 @@ import { beastLeg, bigHead, coat, ear, hideWeights, oldArrow, onHead, ribs, SCAR
 
 /** Southwood wolves: deep chest, no waist, a ruff like a collar of knives. All forward, even standing. */
 
-const H = 1.24, HEAD = [1.13, 0.66] as const;
+export const H = 1.24;
+const HEAD = [1.13, 0.66] as const;
 const PLAN: BeastPlan = {
   k: 'beast', hips: [0.88, -0.4], spine: [0.9, -0.06], neck: [0.93, 0.4], head: HEAD,
   hind: { x: 0.13, z: -0.43, a: 0.29, b: 0.3, c: 0.22, ball: 0.05, lean: 0.34 },
@@ -22,12 +23,12 @@ const EXTRAS = [
   { name: 'tail1', parent: 'tail0', pos: [0, 0.74, -0.6], drive: { k: 'cloth', stiff: 40, lift: -0.012, back: 0.12, min: -0.5, max: 0.8, wag: 0.2 } },
   { name: 'tail2', parent: 'tail1', pos: [0, 0.52, -0.6], drive: { k: 'cloth', stiff: 30, lift: -0.02, back: 0.16, min: -0.5, max: 0.8, flutter: 1.6, wag: 0.22 } },
 ] as const;
-const RIG = planSpec(PLAN, EXTRAS);
-const FIT: BeastFit = { k: 1, crouch: 0.13, thick: 0.17, tall: 0.72 };
+export const RIG = planSpec(PLAN, EXTRAS);
+export const FIT: BeastFit = { k: 1, crouch: 0.13, thick: 0.17, tall: 0.72 };
 
 interface Fur { back: string; flank: string; belly: string; legs: string; muzzle: string; dark: string; eye: string; ruff: number; /** Where the mange has been. */ skin: string }
 
-function wolfBody(body: Body, c: Fur): void {
+export function wolfBody(body: Body, c: Fur): void {
   const b = bigHead(body, H);
   const hide = hideWeights(b, [['hips', -0.36], ['spine', 0.1], ['spine', 0.26], ['chest', 0.5]]), fur = coat(c.back, c.flank, c.belly), dark: Paint = { c: c.dark, v: 0.1 }, big = c.ruff;
   // Rump to throat in one piece: narrow loins, a chest like a keel, shoulders above the back.

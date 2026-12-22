@@ -56,6 +56,10 @@ export interface StateSources {
   queued(): string | null;
 }
 
+/** Somebody's companion: it follows, bites, and is never in the way of a click. */
+export const isHound = (def: string): boolean => def === 'hound' || def === 'hound_pale';
+const HOUND_SCALE = 0.86;
+
 export class GameState implements ClientState {
   connected = false;
   zone: ZoneId | null = null;
@@ -230,7 +234,7 @@ export class GameState implements ClientState {
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null,
-      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? 1, vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, shownCarry: false, footfalls: 0, poseDebt: 0,
+      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, shownCarry: false, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0,
     };
     e.y = (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;

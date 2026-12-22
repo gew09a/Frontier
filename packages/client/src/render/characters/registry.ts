@@ -13,6 +13,7 @@ import { cultist } from './bodies/cultist.ts';
 import * as Out from './bodies/folk/outskirts.ts';
 import * as Town from './bodies/folk/town.ts';
 import { hollowKing } from './bodies/hollow.ts';
+import { hound, houndPale } from './bodies/hounds.ts';
 import { mage } from './bodies/mage.ts';
 import { elder, guard, merchant, supplies, villager, wanderer } from './bodies/npcs.ts';
 import { campBrazier, campTent, siegeEngine, storehouseChest, supplyCrate, travelStone, warStandard } from './bodies/objects.ts';
@@ -25,6 +26,7 @@ import { greymaw, wolf } from './bodies/wolves.ts';
 
 const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   warrior, mage, ranger, skirmisher, cultist, brute, champion, cinderling, commander, worldboss, villager, guard, elder, merchant,
+  hound, hound_pale: houndPale,
   boar, wolf, greymaw, bear, spinner, spiderling, silkmother, burrowkin, fusetosser, tallowick,
   bogling, bogling_caller: boglingCaller, mudwallow, cutthroat, poacher, rusk,
   skeleton, wight, barrow_guard: barrowGuard, hollow_king: hollowKing,
