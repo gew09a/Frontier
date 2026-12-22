@@ -45,7 +45,7 @@ export type Outline = readonly (readonly [dx: number, dz: number])[];
 export function beyond(outline: Outline, x: number, z: number): number {
   let best = Infinity, inside = false;
   for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
-    const [ax, az] = outline[j]!, [bx, bz] = outline[i]!, dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), ox = x - ax - dx * t, oz = z - az - dz * t;
+    const a = outline[j]!, b = outline[i]!, ax = a[0], az = a[1], bx = b[0], bz = b[1], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), ox = x - ax - dx * t, oz = z - az - dz * t;
     best = Math.min(best, ox * ox + oz * oz);
     if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
   }
@@ -152,8 +152,10 @@ function sortedByPlace(): Map<number, Segment[]> {
 /** Metres to the edge of the nearest road, at most ROAD_FAR; negative on it. */
 export function valeRoadDistance(x: number, z: number): number {
   let best = ROAD_FAR;
-  for (const s of (buckets ??= sortedByPlace()).get(bucketKey(x, z)) ?? []) {
-    const dx = s.bx - s.ax, dz = s.bz - s.az;
+  const near = (buckets ??= sortedByPlace()).get(bucketKey(x, z));
+  if (!near) return best;
+  for (let i = 0; i < near.length; i++) {
+    const s = near[i]!, dx = s.bx - s.ax, dz = s.bz - s.az;
     const t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz))), ox = x - s.ax - dx * t, oz = z - s.az - dz * t;
     best = Math.min(best, Math.sqrt(ox * ox + oz * oz) - s.half);
   }

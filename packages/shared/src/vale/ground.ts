@@ -28,7 +28,7 @@ function farmAt(x: number, z: number): number {
   return Math.max(here, dug * smooth(0, 1.4, p.edge));
 }
 
-/** Height at which the low country ends and the upland begins. */
+/** Height at which the low country ends and the upland begins. In the far north nothing but firs would grow in a hollow either. */
 const TREELINE = [14.5, 21] as const;
 
 export function valeGround(x: number, z: number): ValeGround {
@@ -37,7 +37,7 @@ export function valeGround(x: number, z: number): ValeGround {
   const edge = Math.min(x - VALE_BOUNDS.minX, VALE_BOUNDS.maxX - x, z - VALE_BOUNDS.minZ, VALE_BOUNDS.maxZ - z), way = valeRoadDistance(x, z);
   const web = within('webwood', 26), town = townDistance(x, z);
   const farm = farmAt(x, z), grave = within('barrowfield', 24), blight = 1 - smooth(5, 42, keepDistance(x, z) + wobble * 1.6), stone = 1 - smooth(12, 25, quarryDistance(x, z) + wobble * 0.7);
-  const south = within('southwood', 24), high = smooth(TREELINE[0], TREELINE[1], valeHeight(x, z) + wobble * 0.22) * (1 - south), d = drift(x, z);
+  const south = within('southwood', 24), high = Math.max(smooth(TREELINE[0], TREELINE[1], valeHeight(x, z) + wobble * 0.22), 1 - smooth(-125, -85, z + wobble)) * (1 - south), d = drift(x, z);
   // What claims the ground for itself: no wood and no moor grows over it.
   const free = (1 - web) * (1 - grave) * (1 - blight) * (1 - stone) * (1 - smooth(0.55, 0.95, farm));
   // Glades: rare in the old woods, wide on the upland, none along the edge of the world.

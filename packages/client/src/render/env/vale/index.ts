@@ -67,7 +67,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   for (const p of trees) {
     cover.shares(p.x, p.z, share);
     // A wood hides its own depths: trees in it may turn into silhouettes sooner than one that stands alone.
-    const lod = Math.max(share[SHARE.forest]!, share[SHARE.pine]!, share[SHARE.web]!) > 0.5 ? 40 : 56;
+    const lod = Math.max(share[SHARE.forest]!, share[SHARE.pine]!, share[SHARE.web]!) > 0.5 ? 36 : 52;
     // Old trees are landmarks and stay as long as the hills do; what grows under them does not.
     batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, valeHeight(p.x, p.z) - 0.05, p.z, p.yaw, p.s, p.s, p.s, lod, p.h > 10 ? 330 : 150);
   }
@@ -75,7 +75,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   yield 0.97;
   const life = yield* from(0.97, 0.99, lifeSteps());
 
-  const puffs = createPuffs(), lights = createLightRig(32), rnd = mulberry32(808), air = createAir(cover, rnd);
+  const puffs = createPuffs(), lights = createLightRig(30), rnd = mulberry32(808), air = createAir(cover, rnd);
   const sky = createSky({ zenith: '#5c6973', mid: '#8a969a', horizon: '#8f9893', smoke: '#495058', furnace: '#c98a58', cover: 1 });
   // Leaves are thin: under the trees it is dim, not dark.
   lights.sun.shadow.intensity = 0.74;

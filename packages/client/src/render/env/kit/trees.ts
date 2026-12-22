@@ -79,7 +79,7 @@ export function grow(o: Growth, seed: number, d: Detail): Prop {
     if (!d || dead) for (let j = 0; j < (d ? 1 : dead ? 3 : 2); j++) { const b = a + (j % 2 ? 1 : -1) * (0.7 + r() * 0.5), l = L * (0.32 + r() * 0.24), base = along(m, [e[0] - m[0], e[1] - m[1], e[2] - m[2]], 0.15 + j * 0.3); wood.push(tube([base, [base[0] + Math.sin(b) * l * 0.6, base[1] + l * 0.34, base[2] + Math.cos(b) * l * 0.6], [base[0] + Math.sin(b + 0.4) * l, base[1] + l * (0.5 + r() * 0.5), base[2] + Math.cos(b + 0.4) * l]], [thick * 0.42, thick * 0.24, 0.008], d ? 3 : 4)); }
     if (!dead && (!d || i % 2 === o.limbs % 2 || top)) clumps.push({ at: [e[0], e[1] + h * o.clump * 0.25, e[2]], r: h * o.clump * (d ? 1.3 : 1) * (0.8 + r() * 0.4), flat: o.flat ?? 0.72 });
   }
-  if (!d) for (let i = 0; i < (o.stubs ?? 0); i++) { const b = on(o.from * (0.3 + 0.65 * ((i + r()) / o.stubs!))), a = i * 2.4 + r(), L = o.trunk * (1.1 + r() * 1.6), X = Math.sin(a), Z = Math.cos(a), k = o.trunk * 0.6; wood.push(tube([[b[0] + X * k, b[1], b[2] + Z * k], [b[0] + X * (k + L * 0.6), b[1] + L * 0.16, b[2] + Z * (k + L * 0.6)], [b[0] + X * (k + L), b[1] + L * 0.5, b[2] + Z * (k + L)]], [o.trunk * 0.2, o.trunk * 0.12, 0.012], 4)); }
+  if (!d) for (let i = 0; i < (o.stubs ?? 0); i++) { const b = on(o.from * (0.55 + 0.42 * ((i + r()) / o.stubs!))), a = i * 2.4 + r(), L = o.trunk * (1.1 + r() * 1.6), X = Math.sin(a), Z = Math.cos(a), k = o.trunk * 0.6; wood.push(tube([[b[0] + X * k, b[1], b[2] + Z * k], [b[0] + X * (k + L * 0.6), b[1] + L * 0.16, b[2] + Z * (k + L * 0.6)], [b[0] + X * (k + L), b[1] + L * 0.5, b[2] + Z * (k + L)]], [o.trunk * 0.2, o.trunk * 0.12, 0.012], 4)); }
   out.push(part(join(...wood), { c: o.bark ?? BARK, v: 0.05, top: 0.12, fade: [0, h * 0.35, 0.62], surf: 'bark' }));
   const middle: V3 = [lean[0] * h * 0.15, h * 0.52, lean[2] * h * 0.15];
   for (const c of clumps) out.push(...leafage(r, c, middle, o.leaf, d, sway, o.thin ?? 1, h > 10));
@@ -122,7 +122,7 @@ export function pine(h: number, seed: number, leaf: Leaves = NEEDLES, d: Detail 
   }
   card('conifer', [lean, h * 0.86, 0], [0, 1, 0], [1, 0, 0.3], h * 0.1, h * 0.17, light); card('conifer', [lean, h * 0.86, 0], [0, 1, 0], [-0.3, 0, 1], h * 0.1, h * 0.17, light);
   // Boughs the shade has killed.
-  if (!d) for (let i = 0; i < o.stubs; i++) { const y = h * (0.07 + (o.from - 0.05) * ((i + r()) / o.stubs)), a = i * 2.4 + r(), L = 0.7 + r() * 1.6, X = Math.sin(a), Z = Math.cos(a), k = h * o.girth * 0.7; snags.push(tube([[X * k * 0.6, y, Z * k * 0.6], [X * (k + L * 0.6), y - 0.05 * L, Z * (k + L * 0.6)], [X * (k + L), y - 0.3 * L, Z * (k + L)]], [0.07, 0.04, 0.008], 4)); }
+  if (!d) for (let i = 0; i < o.stubs; i++) { const y = h * (0.13 + (o.from - 0.11) * ((i + r()) / o.stubs)), a = i * 2.4 + r(), L = 0.7 + r() * 1.6, X = Math.sin(a), Z = Math.cos(a), k = h * o.girth * 0.7; snags.push(tube([[X * k * 0.6, y, Z * k * 0.6], [X * (k + L * 0.6), y - 0.05 * L, Z * (k + L * 0.6)], [X * (k + L), y - 0.3 * L, Z * (k + L)]], [0.07, 0.04, 0.008], 4)); }
   const round: V3 = [0, h * 0.3, 0];
   return [
     part(join(mast, ...snags), { c: BARK_DARK, v: 0.05, fade: [0, h * 0.2, 0.7], surf: 'bark' }), part(join(...dark), { c: o.stubs ? between(leaf[0], leaf[1]) : leaf[0], v: 0.05, top: 0.05, sway, surf: 'leaf' }),

@@ -29,15 +29,17 @@ const PINS: readonly Pin[] = [
   [98, -172, 32, 3, 0.4], [106, -205, 39, 4, 1], [150, -190, 37, 6, 0.9], [70, -240, 40, 6, 0.9], [160, -260, 44, 6, 0.8], [228, -176, 37, 2, 0.2], [250, -230, 40, 3, 0.4], [290, -130, 36, 4, 0.7], [200, -110, 33, 4, 0.8], [290, -280, 48, 6, 0.8],
   [-36, -260, 52, 2, 0.8], [-36, -200, 38, 4, 0.7], [-110, -260, 36, 6, 0.9], [20, -290, 46, 6, 0.9],
 ];
+const FLAT = new Float64Array(PINS.flat());
 /** Out: [height, rough, crag] at a point. One buffer, overwritten by every call. */
 const lie = new Float64Array(3);
 function pinned(px0: number, pz0: number): Float64Array {
   // Asked a little way off, a different way everywhere: or one would see a round hill about every pin.
   const x = px0 + 15 * Math.sin(pz0 * 0.041 + 0.7) + 9 * Math.sin(px0 * 0.052 + pz0 * 0.027 + 2.2) + 4 * Math.sin(pz0 * 0.119 - 0.4), z = pz0 + 15 * Math.sin(px0 * 0.037 - 1.1) + 9 * Math.cos(pz0 * 0.047 - px0 * 0.033 + 0.5) + 4 * Math.cos(px0 * 0.113 + 1.8);
   let y = 0, rough = 0, crag = 0, sum = 0;
-  for (const [px, pz, py, pr, pc] of PINS) {
-    const d2 = (x - px) * (x - px) + (z - pz) * (z - pz) + 1000, w = 1 / (d2 * d2);
-    y += py * w; rough += pr * w; crag += pc * w; sum += w;
+  // Asked for every corner of the map: plain numbers in a row, not little arrays.
+  for (let i = 0; i < FLAT.length; i += 5) {
+    const dx = x - FLAT[i]!, dz = z - FLAT[i + 1]!, d2 = dx * dx + dz * dz + 1000, w = 1 / (d2 * d2);
+    y += FLAT[i + 2]! * w; rough += FLAT[i + 3]! * w; crag += FLAT[i + 4]! * w; sum += w;
   }
   lie[0] = y / sum; lie[1] = rough / sum; lie[2] = crag / sum;
   return lie;
@@ -65,18 +67,18 @@ function stepped(h: number, storey = STOREY): number {
 }
 
 function rawHeight(x: number, z: number): number {
-  const [y, rough, crag] = pinned(x, z) as unknown as [number, number, number];
-  let h = y + hills(x, z) * rough;
+  const pin = pinned(x, z), crag = pin[2]!;
+  let h = pin[0]! + hills(x, z) * pin[1]!;
   const cliffs = Math.min(1, crag * 1.25) * smooth(0.22, 0.5, broken(x, z));
   if (cliffs > 0.01) h = mix(h, stepped(h + 0.8 * Math.sin(x * 0.19) * Math.sin(z * 0.17)), cliffs);
   // Hollows, not ponds: only the lake lies below the water line.
   if (h < 2.2) h = 1.2 + Math.exp(h - 2.2);
 
-  for (const [i, [cx, cz, least, soft, to]] of SITES.entries()) {
-    const d = Math.hypot(x - cx, z - cz);
-    if (d > least * 1.45 + soft) continue;
-    const r = least * sprawl(Math.atan2(x - cx, z - cz), i + 1);
-    h = mix(to, h, smooth(r, r + soft, d));
+  for (let i = 0; i < SITES.length; i++) {
+    const s = SITES[i]!, dx = x - s[0], dz = z - s[1], least = s[2], soft = s[3], far = least * 1.45 + soft, d2 = dx * dx + dz * dz;
+    if (d2 > far * far) continue;
+    const r = least * sprawl(Math.atan2(dx, dz), i + 1);
+    h = mix(s[4], h, smooth(r, r + soft, Math.sqrt(d2)));
   }
   if (Math.abs(x) < 95 && Math.abs(z - 120) < 95) h = mix(8, h, smooth(6, 26, townDistance(x, z)));
 
@@ -114,7 +116,7 @@ function rawHeight(x: number, z: number): number {
     const k = keepDistance(x, z), ledge = 4.5 + 3 * Math.sin(x * 0.11 + 0.5) * Math.cos(z * 0.09);
     h = mix(48, h, mix(smooth(ledge, ledge + 10, k), smooth(0, 27, k), 1 - smooth(8, 20, way)));
   }
-  for (const b of BARROWS) { const d = barrowReach(b, x, z); if (d < 1.3) h += 2.6 * (1 - smooth(0.3, 1.3, d)); }
+  if (x > 180 && z < -120) for (const b of BARROWS) { const d = barrowReach(b, x, z); if (d < 1.3) h += 2.6 * (1 - smooth(0.3, 1.3, d)); }
   return h;
 }
 /** The floor of the quarry. */

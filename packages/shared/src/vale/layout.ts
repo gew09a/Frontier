@@ -197,7 +197,7 @@ const YOUNG: ReadonlySet<ScatterKind> = new Set(['tree', 'pine', 'deadtree', 'bo
 type Mix = readonly (readonly [ScatterKind, number])[];
 /** What grows where, as odds that add up to one. */
 const MIXES: Readonly<Record<'web' | 'grave' | 'blight' | 'shore' | 'stone' | 'forest' | 'pine' | 'heath' | 'farm' | 'meadow', Mix>> = {
-  forest: [['beech', 0.42], ['oak', 0.24], ['birch', 0.07], ['tree', 0.21], ['boulder', 0.06]], pine: [['fir', 0.58], ['pine', 0.20], ['birch', 0.05], ['snag', 0.04], ['boulder', 0.13]],
+  forest: [['beech', 0.46], ['oak', 0.26], ['birch', 0.09], ['tree', 0.13], ['boulder', 0.06]], pine: [['fir', 0.58], ['pine', 0.20], ['birch', 0.05], ['snag', 0.04], ['boulder', 0.13]],
   heath: [['boulder', 0.42], ['pine', 0.24], ['birch', 0.18], ['fir', 0.10], ['snag', 0.06]], web: [['webtree', 0.62], ['fir', 0.14], ['snag', 0.12], ['deadtree', 0.12]],
   grave: [['snag', 0.42], ['deadtree', 0.34], ['boulder', 0.24]], blight: [['snag', 0.50], ['deadtree', 0.32], ['boulder', 0.18]], shore: [['willow', 0.5], ['birch', 0.25], ['boulder', 0.25]],
   stone: [['boulder', 1]], farm: [['oak', 0.55], ['tree', 0.45]], meadow: [['oak', 0.22], ['beech', 0.2], ['birch', 0.2], ['tree', 0.26], ['boulder', 0.12]],

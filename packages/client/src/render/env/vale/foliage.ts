@@ -101,7 +101,7 @@ const KINDS: readonly CoverKind[] = [
   {
     name: 'wheat', prop: tussock(0.98, 0.95, 4, 0.5, 0.8), count: 2600, tile: 52, scale: [0.9, 1.3],
     live: `${A} alive = step( 0.3 + r * 0.3, ca.r );`,
-    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.40, 0.285, 0.12 ), vec3( 0.60, 0.46, 0.22 ), n1( b * 0.23 ) ) * ( 0.88 + 0.26 * h1( b ) );',
+    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.45, 0.305, 0.105 ), vec3( 0.68, 0.49, 0.19 ), n1( b * 0.23 ) ) * ( 0.88 + 0.26 * h1( b ) );',
   },
   {
     name: 'fern', prop: fern(), count: 620, tile: 62, scale: [0.7, 1.7],

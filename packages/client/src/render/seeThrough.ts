@@ -1,9 +1,11 @@
 import * as THREE from 'three';
+import { CARD_LAYER, surfaceId } from './materials/surfaces.ts';
 
 /**
  * Buildings between the camera and the player open up instead of pushing the camera into the
  * player's back. Everything is dithered: no sorting, no transparency, no pops.
  *  - A small opening around the character, always there: a tree or a roof corner never hides you.
+ *  - Leaves open three times as wide as wood and stone: a crown at eye level must not hide a fight.
  *  - Whatever hangs right in front of the lens dissolves.
  *  - The very building in the way goes down to a low stub, as a whole: the fight behind it stays
  *    visible and you can still tell where its walls run. Cutting only a hole into it leaves shutters
@@ -30,6 +32,8 @@ export const seeThroughUniforms = {
 /** Radius of the small opening at the character, in metres, and its fully open part. */
 const NARROW = 1.35;
 const NARROW_CORE = 0.9;
+/** The same for leaves, as a multiple. */
+const LEAVES = 3.1;
 /** Height above the character's feet at which a cut wall ends. */
 const STUB = 0.75;
 /**
@@ -73,7 +77,11 @@ if ( uSeeThrough.w > 0.0 ) {
     float seeFront = smoothstep( 0.95, 0.86, seeShare );
     vec2 seeOff = - vViewPosition.xy - uSeeThrough.xy * seeShare;
     seeOpen = smoothstep( ${f(NEAR_START)}, ${f(NEAR_END)}, seeShare );
-    seeOpen = max( seeOpen, seeFront * smoothstep( ${f(NARROW)}, ${f(NARROW_CORE)}, length( seeOff ) / max( seeShare, 0.02 ) ) );
+    float seeWide = 1.0;
+#ifdef SURFACED
+    if ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} || abs( vTexN.w - ${surfaceId('leaf').toFixed(1)} ) < 0.5 ) seeWide = ${f(LEAVES)};
+#endif
+    seeOpen = max( seeOpen, seeFront * smoothstep( ${f(NARROW)}, ${f(NARROW_CORE)}, length( seeOff ) / max( seeShare, 0.02 ) / seeWide ) );
   }
   seeOpen = max( seeOpen, vSeeCut * seeStub );
   if ( seeOpen * uSeeThrough.w > seeThroughDither( gl_FragCoord.xy ) ) discard;

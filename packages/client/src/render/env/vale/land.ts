@@ -52,6 +52,10 @@ const SOIL = /* glsl */`
 const CRAG = /* glsl */`
     float lay = vWorld.y * 0.85 + vWorld.x * 0.030 - vWorld.z * 0.018 + ( n - 0.5 ) * 0.9 + wide * 1.6, bed = fract( lay ), dice = fract( sin( floor( lay ) * 43.7 ) * 917.3 );
     rock = mix( vec3( 0.122, 0.108, 0.092 ), vec3( 0.262, 0.228, 0.182 ), dice ) * ( 0.55 + 0.45 * smoothstep( 0.0, 0.22, bed ) ) * ( 0.8 + 0.45 * n );
+    // Rain has run down it since before there were people: ribs standing out, and dark clefts between them.
+    vec2 face = vec2( ( wp.x + wp.y ) * 0.021 + ( wp.x - wp.y ) * 0.013, vWorld.y * 0.010 );
+    float rib = texture( uSurfTint, vec3( face, float( SURF_EARTH ) ) ).a * 0.6 + texture( uSurfTint, vec3( face * vec2( 3.1, 1.7 ) + 0.4, float( SURF_STONE ) ) ).a * 0.4;
+    rock *= mix( 1.0, 0.42 + 1.05 * smoothstep( 0.25, 0.75, rib ), smoothstep( 0.72, 0.45, vUp.y ) );
     // Moss on whatever leans back far enough to hold it.
     rock = mix( rock, vec3( 0.090, 0.110, 0.055 ), smoothstep( 0.42, 0.72, vUp.y ) * smoothstep( 0.35, 0.65, n ) * 0.7 );
     dye = 0.30;
