@@ -1,0 +1,200 @@
+import * as THREE from 'three';
+import { createWorldMaterial } from '../../materials/index.ts';
+import { groundUniforms, GROUND_GLSL } from './grounds.ts';
+import { landUniforms, SLIDE } from './ground.ts';
+import { lightUniforms } from './light.ts';
+
+/**
+ * Sea, lakes, rivers, swamp and lava in one material. It lies on the same grid as the ground, so the
+ * shore is where the two cross and nowhere else. Rivers carry their waves with them; where the bed
+ * falls away they run white, and hang as a fall where it is steeper than that.
+ */
+const N = 128;
+/** Slopes of a small piece of water (rg) and its height (b). Tiles: a sum of waves that fit it. */
+function ripples(): THREE.DataTexture {
+  const h = new Float32Array(N * N), out = new Uint8Array(N * N * 4), sin = new Float32Array(1024).map((_, i) => Math.sin((i / 1024) * Math.PI * 2));
+  let seed = 7;
+  const r = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let w = 0; w < 26; w++) {
+    const k = 1 + Math.floor(w / 2.4), a = r() * Math.PI * 2, kx = Math.round(Math.cos(a) * k * 1.3), kz = Math.round(Math.sin(a) * k), p = Math.floor(r() * 1024), m = 1 / Math.max(1, Math.hypot(kx, kz)) ** 1.15;
+    if (!kx && !kz) continue;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) h[j * N + i]! += sin[(Math.round(((kx * i + kz * j) / N) * 1024) + p) & 1023]! * m;
+  }
+  let top = 0; for (const v of h) top = Math.max(top, Math.abs(v));
+  // Crests sharper than troughs.
+  for (let i = 0; i < h.length; i++) h[i] = ((h[i]! / top) * 0.5 + 0.5) ** 1.35;
+  const at = (x: number, y: number): number => h[(y & (N - 1)) * N + (x & (N - 1))]!, enc = (v: number): number => 128 + Math.max(-127, Math.min(127, v * 460));
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (j * N + i) * 4; out[o] = enc(at(i + 1, j) - at(i - 1, j)); out[o + 1] = enc(at(i, j + 1) - at(i, j - 1)); out[o + 2] = at(i, j) * 255; out[o + 3] = 255; }
+  const t = new THREE.DataTexture(out, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  return t;
+}
+let made: THREE.DataTexture | null = null;
+
+const VERT_PARS = /* glsl */`
+attribute vec2 aH;
+attribute vec2 aLevel;
+attribute vec4 aFlow;
+const vec3 aFx = vec3( 0.0 );
+varying vec3 vWater;
+varying vec3 vRun; // which way it runs in m/s, how white
+varying float vDeep;
+flat varying float vKind;
+${SLIDE}
+uniform float uSwell;
+`;
+const VERT = /* glsl */`
+{
+  float cell = abs( position.y );
+  vec3 w = vec3( modelMatrix[3][0] + position.x, aLevel.x, modelMatrix[3][2] + position.z );
+  float k = slide( w, cell );
+  w.y = mix( aLevel.x, aLevel.y, k );
+  vDeep = w.y - mix( aH.x, aH.y, k );
+  vRun = vec3( aFlow.xy * ( 8.0 / 127.0 ), max( 0.0, aFlow.w - 1.0 ) / 126.0 );
+  vKind = floor( aFlow.z / 20.0 + 0.5 );
+  // The open sea breathes. Not where it touches land, or the shore would swim.
+  if ( vKind < 0.5 ) w.y += uSwell * smoothstep( 1.0, 9.0, vDeep ) * ( 1.0 - smoothstep( 120.0, 420.0, distance( w, uEye ) ) ) * ( sin( uTime * 0.62 + w.x * 0.071 + w.z * 0.031 ) * 0.6 + sin( uTime * 0.83 - w.x * 0.043 + w.z * 0.096 ) * 0.4 );
+  transformed = vec3( position.x, w.y, position.z );
+  vWater = w;
+}
+`;
+
+const FRAG_PARS = /* glsl */`
+varying vec3 vWater;
+varying vec3 vRun;
+varying float vDeep;
+flat varying float vKind;
+uniform float uTime;
+uniform sampler2D uRipples;
+uniform vec3 uSunDir, uSunCol, uSkyLow, uSkyHigh;
+uniform float uHeat, uNight;
+vec3 waterShine = vec3( 0.0 );
+float waterFlat = 0.0;
+vec3 waveAt( vec2 p ) { vec4 t = texture2D( uRipples, p ); return vec3( ( t.rg - 0.50196 ) * 2.0, t.b ); }
+float wHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+float wNoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( wHash( i ), wHash( i + vec2( 1, 0 ) ), f.x ), mix( wHash( i + vec2( 0, 1 ) ), wHash( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+/** Waves that drift with the water: two copies, half a beat apart, fading into each other before either has been dragged out of shape. */
+vec3 carried( vec2 p, vec2 v, float scale ) {
+  float beat = 2.6, a = fract( uTime / beat ), b = fract( uTime / beat + 0.5 ), k = abs( a * 2.0 - 1.0 );
+  return mix( waveAt( ( p - v * a * beat ) * scale ), waveAt( ( p - v * b * beat ) * scale + 0.37 ), k );
+}
+`;
+
+const FRAG = /* glsl */`
+#include <color_fragment>
+{
+  vec2 p = vWater.xz;
+  float dist = length( vViewPosition ), speed = length( vRun.xy );
+  vec3 eye = normalize( ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ); // from the water to the eye, in the world
+  // How steep the sheet itself hangs.
+  vec3 hang = normalize( cross( dFdx( vWater ), dFdy( vWater ) ) ); hang *= hang.y < 0.0 ? - 1.0 : 1.0;
+  float fall = smoothstep( 0.90, 0.62, hang.y );
+  bool sea = vKind < 0.5, lava = vKind > 3.5, swamp = vKind > 2.5 && ! lava;
+  float close = 1.0 - smoothstep( 40.0, 260.0, dist ), mid_ = 1.0 - smoothstep( 300.0, 2200.0, dist );
+
+  if ( lava ) {
+    // Plates of crust carried along on what is still liquid; it opens where it runs fast and along the banks.
+    vec3 c = carried( p, vRun.xy * 0.5, 0.055 );
+    vec2 q = p - vRun.xy * uTime * 0.12;
+    Surf a = groundFlat( GR_CRUST, q * 0.62 + c.xy * 0.35 ), b = groundFlat( GR_CRUST, q * 0.17 + 9.0 );
+    float skin = smoothstep( 0.10, 0.42, a.h * 0.62 + b.h * 0.5 - 0.10 - c.z * 0.22 + 0.10 * ( 1.0 - speed ) );
+    skin *= smoothstep( 0.05, 0.9, vDeep ) * ( 1.0 - fall );
+    float pulse = 0.82 + 0.18 * sin( uTime * 0.9 + p.x * 0.05 + p.y * 0.04 );
+    vec3 hot = mix( vec3( 0.80, 0.085, 0.010 ), vec3( 1.0, 0.50, 0.10 ), clamp( ( 1.0 - skin ) * 0.9 + ( c.z - 0.5 ) * 0.7, 0.0, 1.0 ) );
+    vec3 crust = mix( vec3( 0.028, 0.020, 0.020 ), vec3( 0.085, 0.060, 0.056 ), a.h );
+    diffuseColor = vec4( crust, 1.0 );
+    waterShine = hot * pulse * uHeat * ( 1.0 - skin * 0.94 ) + vec3( 0.25, 0.03, 0.004 ) * skin * 0.35;
+    waterFlat = 1.0 - skin;
+  } else {
+    // ── The surface: long waves and short ones, sliding over one another; in a river they travel with it. ──
+    vec3 w1, w2;
+    if ( speed > 0.15 ) { w1 = carried( p, vRun.xy, 0.075 ); w2 = carried( p + 3.7, vRun.xy * 1.15, 0.21 ); }
+    else { w1 = waveAt( p * ( sea ? 0.021 : 0.045 ) + vec2( uTime * 0.0115, uTime * 0.0074 ) ); w2 = waveAt( p * 0.13 + vec2( - uTime * 0.021, uTime * 0.016 ) ); }
+    vec3 w0 = waveAt( p * 0.0034 + vec2( uTime * 0.0021, - uTime * 0.0013 ) );
+    float gust = smoothstep( 0.25, 0.8, w0.z ), rough = sea ? 0.115 : swamp ? 0.018 : 0.045 + 0.05 * min( speed, 3.0 );
+    vec2 lean = w1.xy * 1.0 + w2.xy * 0.75 * close + w0.xy * ( sea ? 0.8 : 0.2 );
+    lean *= rough * mix( 0.55, 1.25, gust ) * mix( 0.55, 1.0, mid_ );
+    vec3 nor = normalize( hang + vec3( - lean.x, 0.0, - lean.y ) );
+
+    // ── Its body: clear at the edge, and then the colour of its own depth. ──
+    float south = smoothstep( 1500.0, 4200.0, p.y ), cold = smoothstep( -1800.0, -3800.0, p.y );
+    vec3 shoal = mix( vec3( 0.070, 0.150, 0.135 ), vec3( 0.085, 0.265, 0.235 ), south ), abyss = mix( vec3( 0.012, 0.044, 0.066 ), vec3( 0.010, 0.070, 0.098 ), south );
+    shoal = mix( shoal, vec3( 0.095, 0.150, 0.160 ), cold ); abyss = mix( abyss, vec3( 0.022, 0.048, 0.066 ), cold );
+    if ( ! sea ) { shoal = mix( shoal, vec3( 0.075, 0.105, 0.080 ), 0.7 ); abyss = mix( abyss, vec3( 0.020, 0.042, 0.042 ), 0.7 ); }
+    if ( swamp ) { shoal = vec3( 0.062, 0.066, 0.030 ); abyss = vec3( 0.026, 0.030, 0.016 ); }
+    float d = max( 0.0, vDeep ), murk = 1.0 - exp( - d * ( sea ? 0.24 : swamp ? 2.2 : 0.75 ) );
+    vec3 body = mix( shoal, abyss, murk ) * ( 0.86 + 0.28 * w1.z );
+
+    // ── What it mirrors: sky, sun, and the dark of the land where one looks along it. ──
+    float face = max( dot( nor, eye ), 0.0 ), graze = 0.02 + 0.98 * pow( 1.0 - face, 5.0 );
+    graze *= swamp ? 0.55 : 0.82;
+    vec3 back = reflect( - eye, nor ); back.y = abs( back.y );
+    vec3 sky = mix( uSkyLow, uSkyHigh, smoothstep( 0.0, 0.62, back.y ) );
+    float glint = pow( max( dot( back, uSunDir ), 0.0 ), mix( 60.0, 420.0, close ) );
+    // Sparks where a small wave happens to stand right.
+    float spark = smoothstep( 0.80, 0.98, w2.z * 0.6 + w1.z * 0.55 ) * pow( max( dot( back, uSunDir ), 0.0 ), 14.0 );
+
+    // ── Foam: a lip at the shore that breathes, lines of surf further out, and white water. ──
+    float foam = 0.0, rag = wNoise( p * 1.7 + uTime * 0.12 ) * 0.6 + wNoise( p * 4.3 - uTime * 0.2 ) * 0.4;
+    float slope = max( length( vec2( dFdx( vDeep ), dFdy( vDeep ) ) ) / max( length( vec4( dFdx( p ), dFdy( p ) ) ) * 0.7071, 1e-3 ), 0.02 );
+    float lip = d / slope; // metres from the shore, about
+    if ( sea ) {
+      float set_ = 0.5 + 0.5 * sin( uTime * 0.23 + p.x * 0.011 + p.y * 0.013 ), beat = uTime * 0.12 + wNoise( p * 0.021 ) * 4.0;
+      for ( int i = 0; i < 3; i ++ ) {
+        float t = fract( beat + float( i ) / 3.0 ), at = mix( 26.0, 0.0, t * ( 2.0 - t ) ), wide = mix( 0.7, 3.2, t );
+        foam = max( foam, ( 1.0 - smoothstep( 0.0, wide, abs( lip - at ) ) ) * smoothstep( 0.0, 0.25, t ) * ( 0.35 + 0.65 * set_ ) * smoothstep( 0.95 - t * 0.7, 1.0 - t * 0.25, rag + t * 0.45 ) );
+      }
+      foam = max( foam, ( 1.0 - smoothstep( 0.6, 2.6 + set_ * 2.0, lip ) ) * smoothstep( 0.18, 0.5, rag ) );
+      // Out at sea a few crests break.
+      foam = max( foam, smoothstep( 0.86, 0.97, w1.z ) * smoothstep( 0.55, 0.9, w0.z ) * smoothstep( 0.35, 0.65, rag ) * 0.75 * mid_ );
+    } else if ( ! swamp ) foam = ( 1.0 - smoothstep( 0.05, 0.55 + speed * 0.12, lip ) ) * smoothstep( 0.35, 0.6, rag ) * 0.7;
+    float white = max( vRun.z, smoothstep( 2.2, 5.0, speed ) * 0.75 );
+    if ( white > 0.01 ) {
+      vec3 f1 = carried( p, vRun.xy * 1.3, 0.16 ), f2 = carried( p + 5.1, vRun.xy * 1.6, 0.47 );
+      foam = max( foam, smoothstep( 0.98 - white * 0.62, 1.12 - white * 0.5, f1.z * 0.55 + f2.z * 0.5 + rag * 0.12 ) );
+    }
+    if ( fall > 0.0 ) {
+      // Streaks that fall faster than the eye can follow, and a veil between them.
+      vec2 side = normalize( vRun.xy + 1e-4 ); float across = dot( p, vec2( - side.y, side.x ) );
+      float s1 = wNoise( vec2( across * 1.9, vWater.y * 0.16 + uTime * 2.1 ) ), s2 = wNoise( vec2( across * 5.3, vWater.y * 0.42 + uTime * 3.4 ) );
+      foam = mix( foam, 0.42 + 0.58 * smoothstep( 0.25, 0.75, s1 * 0.6 + s2 * 0.45 ), fall );
+    }
+    if ( swamp ) {
+      // Duckweed, pushed together by nothing in particular.
+      float weed = smoothstep( 0.54, 0.62, wNoise( p * 0.11 ) * 0.6 + wNoise( p * 0.47 + 7.0 ) * 0.3 + rag * 0.12 );
+      body = mix( body, vec3( 0.105, 0.135, 0.040 ) * ( 0.7 + 0.6 * rag ), weed * 0.85 ); graze *= 1.0 - weed * 0.8; glint *= 1.0 - weed; murk = max( murk, weed );
+    }
+    foam = clamp( foam, 0.0, 1.0 );
+
+    diffuseColor.rgb = mix( body, vec3( 0.62, 0.66, 0.66 ), foam );
+    float mirror = graze * ( 1.0 - foam * 0.85 ) * ( 1.0 - fall * 0.7 );
+    waterShine = sky * mirror + uSunCol * ( glint * ( sea ? 1.1 : 0.7 ) + spark * 0.35 * close ) * ( 1.0 - foam ) * ( 1.0 - fall );
+    waterFlat = mirror;
+    float edge = smoothstep( 0.0, 0.12, d );
+    diffuseColor.a = max( max( mix( 0.30, 1.0, smoothstep( 0.05, 0.96, murk ) ), mirror ), max( foam, fall * 0.75 ) ) * mix( edge, 1.0, foam * step( 0.02, d ) );
+    // From far away nobody sees the bottom, and nothing may shimmer through.
+    diffuseColor.a = mix( diffuseColor.a, 1.0, smoothstep( 260.0, 1100.0, dist ) * step( 0.0, vDeep ) );
+  }
+}
+`;
+
+export const waterUniforms = { /** Height of the swell, metres. */ uSwell: { value: 0.32 } };
+
+export function createWaterMaterial(): THREE.MeshToonMaterial {
+  const m = createWorldMaterial({
+    key: 'continent-water', surfaced: false, pall: false,
+    patch: (s) => {
+      Object.assign(s.uniforms, landUniforms, groundUniforms, lightUniforms, waterUniforms, { uRipples: { value: (made ??= ripples()) } });
+      s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', VERT_PARS)
+        .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = vec3( 0.0, 1.0, 0.0 );`)
+        .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz;')
+        .replace('#include <begin_vertex>', '');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${GROUND_GLSL}\n${FRAG_PARS}\nvoid main() {`)
+        .replace('#include <color_fragment>', FRAG)
+        // The mirror is light that comes from elsewhere: it is added, not lit.
+        .replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * ( 1.0 - waterFlat ) + waterShine;\n#include <opaque_fragment>');
+    },
+  });
+  m.vertexColors = false; m.transparent = true; m.depthWrite = true; m.side = THREE.DoubleSide;
+  return m;
+}
