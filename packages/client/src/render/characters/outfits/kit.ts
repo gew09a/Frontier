@@ -125,3 +125,13 @@ export const leaf = (w: number, h: number, d = 0.02, tip = 0.35): Poly => dome([
 export const edgeOf = (n: number, inner: string, rim: string) => (f: Facet): string => (f.g < n ? rim : inner);
 export { block, cloth, clothRow, dome, fin, join, loft, rock, tube, warp, xf, mulberry32 };
 export type { Facet, Paint, Poly, V3 };
+
+/** A ring of pointed scales, `n` of them, hanging from `y`. Rows of these make scale armour, feathered capes and leafy skirts, at two triangles a scale. */
+export function teeth(n: number, o: { y: number; h: number; tip: number; rx: number; rz: number; out: number; z?: number; turn?: number; sq?: number; from?: number; to?: number }): Poly {
+  const N = n * 2, sq = o.sq ?? 0.2, p = loft([{ y: o.y - o.h, rx: o.rx + o.out, rz: o.rz + o.out, z: o.z, sq }, { y: o.y, rx: o.rx, rz: o.rz, z: o.z, sq }], { n: N, phase: (o.turn ?? 0) * (Math.PI / n), capTop: false, capBot: false });
+  const v = p.p.slice();
+  for (let i = 0; i < N; i += 2) { v[i * 3 + 1] = v[i * 3 + 1]! - o.tip; }
+  return { ...p, p: v };
+}
+/** Every scale its own shade, a little lighter where it catches the light. Needs the same `n`. */
+export const scales = (n: number, a: string, c: string) => (f: Facet): string => (Math.floor(((f.g + 1) % (n * 2)) / 2) * 7 + Math.floor(f.g / (n * 2)) * 3) % 5 < 2 ? c : a;
