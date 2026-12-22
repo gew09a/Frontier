@@ -6,7 +6,7 @@ import { nodeLayout, worldScatter, structureColliders } from './layout.ts';
 import { FRONTIER_BOUNDS, roadDistance } from './terrain.ts';
 
 /** Spawn group for one node. Rebuilt whenever the node's owner, tier or stronghold changes. */
-export interface NodeSpawn extends EnemySpawn { node: NodeId; role: 'raider' | 'garrison' | 'commander'; camp: number }
+export interface NodeSpawn extends EnemySpawn { node: NodeId; /** `siege`: war camps, and Morghul (see siegeGround.ts). */ role: 'raider' | 'garrison' | 'commander' | 'siege'; camp: number }
 
 const RAIDER_CAMPS: EnemyId[][] = [
   ['skirmisher', 'skirmisher', 'cultist'],

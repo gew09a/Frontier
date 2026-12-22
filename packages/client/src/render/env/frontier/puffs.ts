@@ -11,11 +11,12 @@ import type { Item } from './batch.ts';
  * a birth time and a few constants, the vertex shader does the rest. Looping puffs are chimneys;
  * the ring buffer behind them is dust from things being built or falling down.
  */
-const PER_PLUME = 7, MAX_PLUMES = 34, LOOP = PER_PLUME * MAX_PLUMES, DUST = 260;
+/** Chimneys need a few puffs; a burning roof needs a solid column. */
+const PER_PLUME = 7, PER_FIRE = 18, MAX_PLUMES = 34, LOOP = 460, DUST = 260;
 
 const PARS = /* glsl */`
 attribute vec4 aOrigin; // xyz, birth time (or phase when looping)
-attribute vec4 aLife;   // seconds, size, rise, +loop / -once
+attribute vec4 aLife;   // seconds, size, rise, +loop (2 = heavy smoke) / -once
 attribute vec3 aTint;
 varying float vSolid;
 `;
@@ -23,10 +24,10 @@ const BODY = /* glsl */`
 {
   float life = aLife.x, age = aLife.w > 0.0 ? mod( uTime + aOrigin.w, life ) : uTime - aOrigin.w;
   float k = clamp( age / life, 0.0, 1.0 );
-  float grow = aLife.w > 0.0 ? smoothstep( 0.0, 0.16, k ) * mix( 0.7, 1.9, k ) * ( 1.0 - 0.75 * smoothstep( 0.65, 1.0, k ) ) : pow( k, 0.35 ) * ( 1.0 - 0.6 * smoothstep( 0.5, 1.0, k ) ) * 1.35;
+  float grow = aLife.w > 0.0 ? smoothstep( 0.0, 0.16, k ) * mix( 0.7, aLife.w > 1.5 ? 2.7 : 1.9, k ) * ( 1.0 - 0.75 * smoothstep( 0.65, 1.0, k ) ) : pow( k, 0.35 ) * ( 1.0 - 0.6 * smoothstep( 0.5, 1.0, k ) ) * 1.35;
   if ( age < 0.0 || age > life ) grow = 0.0;
   // Thins out as it spreads. The fragment shader dithers with it, like the see-through walls do.
-  vSolid = aLife.w > 0.0 ? mix( 0.92, 0.42, k ) : mix( 0.95, 0.30, k );
+  vSolid = aLife.w > 1.5 ? mix( 1.02, 0.5, k * k ) : aLife.w > 0.0 ? mix( 0.92, 0.42, k ) : mix( 0.95, 0.30, k );
   float seed = fract( aOrigin.x * 0.731 + aOrigin.z * 0.317 + aOrigin.w * 1.7 ) * 6.283, a = seed + age * 0.35;
   transformed = transformed * aLife.y * grow;
   transformed.xz = mat2( cos( a ), sin( a ), -sin( a ), cos( a ) ) * transformed.xz;
@@ -39,7 +40,7 @@ const BODY = /* glsl */`
 export interface Puffs {
   readonly mesh: THREE.Mesh;
   /** Give the nearest smoking structures their columns. */
-  assign(items: Iterable<Item>, x: number, z: number): void;
+  assign(items: Iterable<Item>, x: number, z: number, extra?: readonly Item[]): void;
   /** One dust cloud now. */
   dust(x: number, y: number, z: number, size: number, ash: number): void;
   update(): void;
@@ -79,9 +80,9 @@ export function createPuffs(): Puffs {
 
   return {
     mesh,
-    assign(items, x, z) {
+    assign(items, x, z, extra = []) {
       let n = 0;
-      for (const it of items) {
+      for (const list of [extra, items]) for (const it of list) {
         if (!it.plume || it.quiet) continue;
         // Big columns count as closer: a burning citadel matters more than the next chimney.
         const d = dist(it.x - x, it.z - z) / Math.max(1, it.plume.size * 1.6);
@@ -91,19 +92,20 @@ export function createPuffs(): Puffs {
         best[i] = it; bestD[i] = d;
         if (n < MAX_PLUMES) n++;
       }
+      loops = 0;
       for (let i = 0; i < n; i++) {
-        const it = best[i]!, p = it.plume!, cs = Math.cos(it.yaw), sn = Math.sin(it.yaw), px = p.at[0] * it.sx, pz = p.at[2] * it.sz;
-        const wx = it.x + px * cs + pz * sn, wy = it.y + p.at[1] * it.sy, wz = it.z - px * sn + pz * cs, secs = 4.6 + p.size * 2.4;
+        const it = best[i]!, p = it.plume!, heavy = (p.tall ?? 1) > 1.5, count = Math.min(LOOP - loops, heavy ? PER_FIRE : PER_PLUME), cs = Math.cos(it.yaw), sn = Math.sin(it.yaw), px = p.at[0] * it.sx, pz = p.at[2] * it.sz;
+        const wx = it.x + px * cs + pz * sn, wy = it.y + p.at[1] * it.sy, wz = it.z - px * sn + pz * cs, tall = p.tall ?? 1, secs = (4.6 + p.size * 2.4) * (0.6 + 0.4 * tall);
         c.copy(pale).lerp(soot, p.soot);
-        for (let k = 0; k < PER_PLUME; k++) {
-          const j = i * PER_PLUME + k;
-          origin.setXYZW(j, wx, wy, wz, (k / PER_PLUME) * secs + ((it.x * 7.3 + it.z * 3.1) % secs));
-          life.setXYZW(j, secs, p.size, 0.62 + p.size * 0.5, 1);
+        for (let k = 0; k < count; k++) {
+          const j = loops + k;
+          origin.setXYZW(j, wx, wy, wz, (k / count) * secs + ((it.x * 7.3 + it.z * 3.1) % secs));
+          life.setXYZW(j, secs, p.size, (0.62 + p.size * 0.5) * (0.4 + 0.6 * tall), heavy ? 2 : 1);
           tint.setXYZ(j, c.r, c.g, c.b);
         }
+        loops += count;
       }
       best.fill(null);
-      loops = n * PER_PLUME;
       // Unused loop slots are parked with zero size so dust can live behind them.
       for (let j = loops; j < LOOP; j++) life.setXYZW(j, 1, 0, 0, 1);
       full = true;

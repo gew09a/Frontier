@@ -5,14 +5,18 @@ import { condition, emblemOf, growthOf, isHeld, nameOf, pressureOf, pushers, SID
 import type { Part, Ui } from '../ui.ts';
 import type { Announcer } from './announce.ts';
 import { createGauge } from './gauge.ts';
+import type { TopStack } from './topStack.ts';
 
 /** Long enough to read three short lines. */
 const FULL_MS = 6500;
-/** Where the messages below start, for each size of the sign. Matches css/frontier.css. */
-const TOP = { none: 62, mini: 108, full: 162 } as const;
+/** Heights with the gap above. They match css/frontier.css. */
+const COMPASS_PX = 44, PX = { none: 0, mini: 46, full: 100 } as const;
 
-/** The board that hangs from the compass: where I am, how it is doing, what holds it back. */
-export function createSign(ui: Ui, parent: HTMLElement, hud: HTMLElement, announcer: Announcer): Part {
+/**
+ * The board that hangs from the compass: where I am, how it is doing, what holds it back.
+ * `yields`: a siege or a boss needs the place more.
+ */
+export function createSign(ui: Ui, parent: HTMLElement, stack: TopStack, announcer: Announcer, yields: () => boolean): Part {
   const { state } = ui.g;
   const el = div('sign', parent);
   el.hidden = true;
@@ -34,7 +38,7 @@ export function createSign(ui: Ui, parent: HTMLElement, hud: HTMLElement, announ
   let shownNode: WireNode | null = null;
   let id: string | null = null;
   let fullFrom = 0, fullUntil = 0;
-  let level = '', hung = false;
+  let hung = false;
 
   const dress = (n: WireNode) => {
     const nodes = state.world!.nodes, g = growthOf(n), p = pressureOf(n);
@@ -56,12 +60,13 @@ export function createSign(ui: Ui, parent: HTMLElement, hud: HTMLElement, announ
       flag.className = isHeld(n) ? `sign__flag ${iconClass('gl', 'lock')}` : 'sign__flag';
     }
   };
-  const top = (k: keyof typeof TOP) => { if (k !== level) { level = k; hud.style.setProperty('--top-y', `${TOP[k]}px`); } };
+  const top = (k: keyof typeof PX) => stack.set('sign', PX[k]);
 
   return {
     update(dt, t) {
       const n = state.world && state.currentNode ? state.world.nodes.get(state.currentNode) ?? null : null;
-      if (!state.world) { shown(false); if (level) { level = ''; hud.style.removeProperty('--top-y'); } return; }
+      stack.set('compass', state.world ? COMPASS_PX : 0);
+      if (!state.world) { shown(false); top('none'); return; }
       if ((n?.id ?? null) !== id) {
         id = n?.id ?? null;
         if (n) {
@@ -73,6 +78,7 @@ export function createSign(ui: Ui, parent: HTMLElement, hud: HTMLElement, announ
         }
         shown(false);
       }
+      if (yields()) { hung = false; shown(false); shownNode = null; top('none'); return; }
       if (!n || t < fullFrom && !hung) { shownNode = null; top('none'); return; }
       if (!hung) {
         hung = true;

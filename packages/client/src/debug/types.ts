@@ -1,4 +1,4 @@
-import type { DevCommand, EntityKind, EntityState, InventoryState, NodeId, SceneId, WireCast, WireNode, WireQuest, ZoneId } from '@frontier/shared';
+import type { DevCommand, EntityKind, EntityState, InventoryState, NodeId, SceneId, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneId } from '@frontier/shared';
 import type { ClientEvent, PredictedCast } from '../contracts.ts';
 
 // Types only, so the end-to-end tests can use them without pulling in the client.
@@ -56,9 +56,12 @@ export interface GameDebug {
   readonly quests: { log: readonly WireQuest[]; carrying: string | null };
   /** What F would act on. */
   readonly interactId: number | null;
-  /** Active siege (M5). */
-  readonly siege: null;
+  /** The siege of the node I stand in, or else the first one going on anywhere. */
+  readonly siege: WireSiege | null;
+  readonly modifiers: readonly WireModifier[];
   readonly entities: DebugEntity[];
+  /** Where on screen the top of an entity's head is, also beyond the edges (0..1 is inside); null behind the camera. */
+  headOnScreen(id: number): { x: number; y: number } | null;
   readonly camera: { yaw: number; pitch: number; distance: number; blocked: number };
   readonly fps: number;
   readonly frameMs: number;

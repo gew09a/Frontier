@@ -14,6 +14,13 @@ function nodeLine(debug: GameDebug): string {
   return `${n.name} (${n.owner})  ${held}  pressure ${n.pressure.toFixed(0)}${day}`;
 }
 
+function siegeLine(debug: GameDebug): string {
+  const s = debug.siege;
+  if (!s) return 'no siege';
+  const boss = s.boss ? `  ${s.boss.name} ${s.boss.alive ? `${(s.boss.hp * 100).toFixed(0)}%` : 'dead'}` : '';
+  return `siege of ${NODES[s.node].name} by ${NODES[s.from].name}  ${s.stage}${s.outcome ? ` (${s.outcome})` : ''}  meter ${s.meter.toFixed(1)}  day ${s.days.toFixed(2)}/${s.totalDays}${boss}  damage ${debug.world?.nodes[s.node]?.damage ?? 0}`;
+}
+
 /** F3: the numbers that tell whether the game feels right. Costs nothing while hidden. */
 export function createDebugOverlay(root: HTMLElement, debug: GameDebug): DebugOverlay {
   const el = document.createElement('pre');
@@ -34,6 +41,7 @@ export function createDebugOverlay(root: HTMLElement, debug: GameDebug): DebugOv
       `corrections ${n.corrections}  (${n.correctionsPerSec.toFixed(1)}/s)  unacked ${n.pendingCommands}`,
       p ? `pos ${p.x.toFixed(2)} ${p.y.toFixed(2)} ${p.z.toFixed(2)}  yaw ${p.yaw.toFixed(2)}  ${p.state}` : 'not in world',
       nodeLine(debug),
+      siegeLine(debug),
       `quests ${q.log.map((x) => `${x.def.id} ${x.progress}`).join(', ') || '-'}  carrying ${q.carrying ?? '-'}  F ${debug.interactId ?? '-'}`,
       t ? `target #${t.id} ${t.def} ${t.hp}/${t.maxHp}  ${t.distance.toFixed(1)} m  ${t.state}` : 'no target',
       `gcd ${debug.gcdRemaining.toFixed(0)}  cast ${debug.cast?.abil ?? '-'}  queued ${debug.queued ?? '-'}  entities ${debug.entities.length}`,

@@ -6,14 +6,14 @@ import { champion, commander } from './bodies/champion.ts';
 import { cultist } from './bodies/cultist.ts';
 import { mage } from './bodies/mage.ts';
 import { elder, guard, merchant, supplies, villager, wanderer } from './bodies/npcs.ts';
-import { siegeEngine, storehouseChest, supplyCrate, warStandard } from './bodies/objects.ts';
+import { campBrazier, campTent, siegeEngine, storehouseChest, supplyCrate, travelStone, warStandard } from './bodies/objects.ts';
 import { ranger } from './bodies/ranger.ts';
 import { skirmisher } from './bodies/skirmisher.ts';
 import { warrior } from './bodies/warrior.ts';
 
 const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   warrior, mage, ranger, skirmisher, cultist, brute, champion, cinderling, commander, worldboss, villager, guard, elder, merchant,
-  supply_crate: supplyCrate, storehouse_chest: storehouseChest, siege_engine: siegeEngine, war_standard: warStandard,
+  supply_crate: supplyCrate, storehouse_chest: storehouseChest, siege_engine: siegeEngine, war_standard: warStandard, war_tent: campTent, ember_brazier: campBrazier, waystone: travelStone,
 };
 export const KNOWN_CHARACTERS: readonly string[] = Object.keys(DEFS);
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FRONTIER, NODES, NODE_IDS, frontierHeight, initialNodeStates, nodePoints, roadExits, type NodeId, type NodeStates, type WireNode } from '@frontier/shared';
+import { FRONTIER, NODES, NODE_IDS, frontierHeight, initialNodeStates, nodePoints, roadExits, type NodeId, type NodeStates, siegeCamps, siegeEngines, siegeSpawns, type SiegeStage, type WireNode } from '@frontier/shared';
 import { KIT, type KitId } from '../render/env/kit/structures.ts';
 import { stamp } from '../render/env/kit/index.ts';
 import { createMeshBuilder } from '../render/materials/geo/index.ts';
@@ -14,6 +14,8 @@ import { simulate, spawnUnit } from './simulate.ts';
  *   ?node=amberfield&tier=3[&stronghold=0][&ruined=1][&cam=gate|road|plaza|far|above|out|exit][&exit=0][&crowd=25]
  *   ?mode=tiers                 every tier, stronghold, the Heartland and ruins from the same 150 m
  *   ?mode=fly&x=0&z=100&yaw=180&h=30[&pitch=-8]     free still
+ *   ?node=…&damage=0..3[&stage=climax]                besieged
+ *   ?mode=damage[&cam=plaza][&levels=1,2,3]          tiers 1-4 down, damage across
  *   ?mode=kinds&list=cinder_citadel:0,dark_keep:1[&far=1]   kit models on open ground, a warrior for scale
  *   ?mode=build&node=amberfield&from=1&tier=2&t=0.8  mid-transition, t seconds after the change
  */
@@ -64,16 +66,28 @@ export function worldScene({ q, scene, camera, renderer }: EnvModeContext): void
     settle(env, focus); dress();
     return;
   }
+  if (mode === 'damage') { damageSheet({ env, scene, camera, renderer, aim, dress, focus }, q); return; }
   if (mode === 'tiers') { tiers({ env, scene, camera, renderer, aim, dress, focus }); return; }
 
   const target: Partial<WireNode> = q.has('stronghold') ? aiNode(num('stronghold', 1)) : q.has('ruined') ? { ...playerNode(0), ruined: true } : playerNode(num('tier', 1));
+  if (q.has('damage')) target.damage = num('damage', 1) as 0;
   const world: Partial<Record<NodeId, Partial<WireNode>>> = {};
   if (q.has('grown')) Object.assign(world, { dawnhold: playerNode(4), millbrook: playerNode(2), amberfield: playerNode(2), stonewake: playerNode(3), highmoor: playerNode(1), grimwatch: aiNode(2), ashen_ford: aiNode(1), broken_spire: aiNode(3) });
   if (mode === 'build') {
-    env.setNodes(wireMap({ ...world, [id]: q.has('fromai') ? aiNode(num('fromai', 1)) : playerNode(num('from', 1)) }));
+    env.setNodes(wireMap({ ...world, [id]: q.has('fromai') ? aiNode(num('fromai', 1)) : { ...playerNode(num('from', 1)), damage: num('fromdamage', 0) as 0 } }));
   } else if (mode !== 'fly' || q.has('node')) world[id] = id === 'cinder_throne' ? {} : target;
   if (mode !== 'build') env.setNodes(wireMap(world));
 
+  if (q.has('stage')) {
+    // The army as the server would place it: tents, braziers, standards and engines on the shared camp sites.
+    const stage = q.get('stage') as SiegeStage, from = (q.get('from') ?? 'broken_spire') as NodeId, intensity = num('intensity', 2) as 1 | 2 | 3;
+    env.setSieges([{ id: 's', node: id, from, stage, meter: -50, intensity, days: 4, totalDays: 7, nextStageMs: null, driftPerHour: -4, boss: null, outcome: null, contributed: { kills: 0, quests: 0, boss: 0, mine: 0 } }]);
+    const part = { nodeId: id, fromNodeId: from, stage, intensity, bossKilled: false };
+    const put = (unit: string, x: number, z: number, yaw: number, anim = 'idle', t = 0) => { const v = spawnUnit(unit, Math.round(x)); simulate(v, unit, anim, t); v.object.position.set(x, frontierHeight(x, z), z); v.object.rotation.y = yaw; scene.add(v.object); };
+    for (const c of siegeCamps(part)) { const sn = Math.sin(c.yaw), cs = Math.cos(c.yaw); put('war_standard', c.x, c.z, c.yaw); put('war_tent', c.x - sn * 4 + cs * 2.6, c.z - cs * 4 - sn * 2.6, c.yaw); put('ember_brazier', c.x + cs * 3.2, c.z - sn * 3.2, 0); }
+    siegeEngines(part).forEach((c, k) => put('siege_engine', c.engine.x, c.engine.z, c.engine.yaw, k === 1 && q.has('burned') ? 'death' : 'idle', 3.4));
+    for (const u of siegeSpawns(part)) put(u.enemy, u.x, u.z, u.x + u.z, u.enemy === 'worldboss' ? 'ready' : 'idle');
+  }
   const e = roadExits[id][num('exit', 0)] ?? 0, r = id === 'cinder_throne' ? 38 : 30, cam = q.get('cam') ?? 'gate';
   let look: Look;
   if (mode === 'fly') {
@@ -99,6 +113,12 @@ export function worldScene({ q, scene, camera, renderer }: EnvModeContext): void
     const v = spawnUnit(kinds[i % kinds.length]!, i), a = i * 2.4, d = 3 + (i % 9) * 1.5;
     simulate(v, kinds[i % kinds.length]!, i % 3 ? 'idle' : 'run', i * 0.1);
     v.object.position.set(n.x + Math.sin(a) * d, frontierHeight(n.x + Math.sin(a) * d, n.z + Math.cos(a) * d), n.z + Math.cos(a) * d); v.object.rotation.y = i * 1.7; scene.add(v.object);
+  }
+  if (q.has('foe')) {
+    // Something large in front of the gate with people around it: the true-scale check.
+    const foe = q.get('foe')!, x = n.x + Math.sin(e) * (r + num('fd', 5)), z = n.z + Math.cos(e) * (r + num('fd', 5)), put = (unit: string, anim: string, t: number, px: number, pz: number, yaw: number) => { const v = spawnUnit(unit, px * 7); simulate(v, unit, anim, t); v.object.position.set(px, frontierHeight(px, pz), pz); v.object.rotation.y = yaw; scene.add(v.object); };
+    put(foe, q.get('anim') ?? 'ready', num('t', 0), x, z, e + num('turn', 0.3));
+    ['warrior', 'mage', 'ranger', 'warrior'].forEach((u, i) => { const a = e + (i - 1.5) * 0.75, d = i % 3 ? 8 : 5; put(u, 'ready', i, x + Math.sin(a) * d, z + Math.cos(a) * d, a + Math.PI); });
   }
   if (q.has('hero')) {
     // A character where the chase camera would have one: this is the scale check for doors and gates.
@@ -137,5 +157,24 @@ function tiers({ env, scene, camera, renderer, aim, dress, focus }: TierCtx): vo
     d.className = 'tag'; d.textContent = label; d.style.left = `${((i % cols) + 0.5) * (100 / cols)}%`; d.style.top = `${(Math.floor(i / cols) + 0.04) * (100 / rows)}%`;
     document.body.append(d);
   });
+  Object.assign(window, { __tiled: true });
+}
+
+/** Tiers down, damage across: does each step read at a glance? */
+function damageSheet({ env, scene, camera, renderer, aim, dress, focus }: TierCtx, q: URLSearchParams): void {
+  const levels = (q.get('levels') ?? '0,1,2,3').split(',').map(Number), tierList = (q.get('tiers') ?? '1,2,3,4').split(',').map(Number), id: NodeId = 'dawnhold', plaza = q.get('cam') === 'plaza';
+  const w = innerWidth / levels.length, h = innerHeight / tierList.length;
+  renderer.setScissorTest(true);
+  camera.aspect = w / h; camera.fov = plaza ? 58 : 24;
+  let time = 10;
+  tierList.forEach((tier, r) => levels.forEach((damage, c) => {
+    env.setNodes(wireMap({ [id]: { ...playerNode(tier), damage: damage as 0 } }));
+    aim(plaza ? lookFrom(id, 3.5, -9, 3.6, 4, 12) : lookFrom(id, 2.9, 150, 14, 14));
+    settle(env, focus, 14, (time += 16));
+    dress();
+    const x = c * w, y = innerHeight - (r + 1) * h;
+    renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h);
+    renderer.render(scene, camera);
+  }));
   Object.assign(window, { __tiled: true });
 }

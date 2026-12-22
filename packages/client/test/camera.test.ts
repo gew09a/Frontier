@@ -76,6 +76,26 @@ describe('orbit camera', () => {
     expect(settle(-14, 8)).toEqual([]);
   });
 
+  it('keeps a boss as big as a house in the picture, even zoomed in, and eases there', () => {
+    const { cam, orbit } = rig();
+    orbit.setWorld(null);
+    orbit.yaw = Math.PI;
+    orbit.zoom(-6);
+    const head = () => new THREE.Vector3(0, 6.2, -5).project(cam);
+    for (let k = 0; k < 60; k++) orbit.update(1 / 60, 0, 0, 0);
+    expect(head().y).toBeGreaterThan(1);
+    orbit.setGiant(6.2);
+    let last = cam.position.clone(), step = 0;
+    for (let k = 0; k < 180; k++) { orbit.update(1 / 60, 0, 0, 0); step = Math.max(step, cam.position.distanceTo(last)); last = cam.position.clone(); }
+    expect(head().y).toBeLessThan(0.95);
+    expect(step).toBeLessThan(0.15);
+    // The player stays in view below it.
+    expect(new THREE.Vector3(0, 0.2, 0).project(cam).y).toBeGreaterThan(-1);
+    orbit.setGiant(2);
+    for (let k = 0; k < 240; k++) orbit.update(1 / 60, 0, 0, 0);
+    expect(orbit.distance).toBeLessThan(5);
+  });
+
   it('looks over what is lower than the line of sight without opening anything', () => {
     const hut: Collider = { k: 'box', x: 0, z: 5, hx: 2, hz: 0.5, yaw: 0, h: 2, tag: 'ruin_wall' };
     const { orbit } = rig();

@@ -49,7 +49,8 @@ interface Plate extends PlateBox {
   speech: { el: HTMLElement; text(t: string): void; shown(v: boolean): void; until: number };
 }
 
-export function createNameplates(ui: Ui, interrupt: InterruptWatch): Part {
+/** `framed`: whoever has a bar of his own across the top, -1 for nobody. */
+export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () => number): Part {
   const { state } = ui.g;
   const layer = div('plates', ui.layers.world);
   const free: Plate[] = [];
@@ -181,7 +182,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch): Part {
   };
 
   const wanted = (e: ClientEntity): boolean => {
-    if (e.isSelf) return false;
+    if (e.isSelf || e.id === framed()) return false;
     if (e.kind === 'object') return signOf(e) !== '';
     return e.state !== 'dead' || e.lootable;
   };

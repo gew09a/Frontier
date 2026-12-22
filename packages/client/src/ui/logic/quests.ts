@@ -97,11 +97,14 @@ export function questNews(before: Log, now: Log, gaveUp: ReadonlySet<string>): Q
 
 interface Usable { kind: string; def: string; name: string; meta: Readonly<Record<string, unknown>> }
 /** Mark over somebody or something I can use. Icon id in the "mk" family, '' for none. */
-export type Mark = '' | 'offer' | 'ready' | 'active' | 'crate' | 'hand' | 'travel';
+export type Mark = '' | 'offer' | 'ready' | 'active' | 'crate' | 'hand' | 'travel' | 'fire';
+/** Things to destroy, and what doing it is called. */
+const BREAK: Readonly<Record<string, string>> = { siege_engine: 'Burn the siege engine', war_standard: 'Tear down the war standard' };
 /** `busy`: I am still working on something this person asked for. */
 export function markOf(e: Usable, carrying: boolean, busy: boolean): Mark {
   const m = e.meta as Partial<InteractMeta>;
   if (m.mark) return m.mark === '?' ? 'ready' : 'offer';
+  if (m.use && e.def in BREAK) return 'fire';
   switch (m.use) {
     case 'take': return carrying ? '' : 'crate';
     case 'deliver': return 'hand';
@@ -112,6 +115,8 @@ export function markOf(e: Usable, carrying: boolean, busy: boolean): Mark {
 
 export function promptText(e: Usable & { lootable: boolean }): string {
   if (e.lootable) return `Loot ${e.name}`;
+  const task = BREAK[e.def];
+  if (task) return task;
   switch ((e.meta as Partial<InteractMeta>).use) {
     case 'take': return 'Lift the crate';
     case 'deliver': return 'Put the crate in the storehouse';

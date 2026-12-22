@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { structureDepthMaterial, toonBatchMaterial } from '../../materials/index.ts';
 import { KIT, type KitId, type Plume } from '../kit/structures.ts';
-import { propGeometry } from '../kit/prop.ts';
+import { propGeometry, propGeometrySliced } from '../kit/prop.ts';
+import { wreckSlices, type Harm } from '../kit/wreck.ts';
 import { dist } from '../noise.ts';
 
 /**
@@ -21,12 +22,47 @@ export interface Item {
   hide: number;
   shown: 0 | 1 | 2;
   plume: Plume | null;
+  /** Kit id:variant, and which damaged version of it is showing. */
+  key: string; harm: Harm;
   /** Still rising: no smoke yet. */
   quiet: boolean;
 }
 
 interface Model { near: THREE.BufferGeometry; far: THREE.BufferGeometry; plume: Plume | null }
 let models: Map<string, Model> | null = null;
+
+/** Damaged versions, built the first time a siege needs them and kept. */
+const wrecks = new Map<string, Model>();
+/** Builds one in steps of well under a millisecond or two. */
+function* wreckSteps(key: string, harm: Harm): Generator<undefined, Model> {
+  const [id, v] = key.split(':') as [KitId, string], e = KIT[id], seed = Number(v) + 3;
+  const whole = e.build(Number(v), 0);
+  yield;
+  const near = yield* wreckSlices(whole, id, harm, seed, 0), plain = e.build(Number(v), 1);
+  yield;
+  const far = yield* wreckSlices(plain, id, harm, seed, 1);
+  const g: THREE.BufferGeometry[] = [];
+  for (const prop of [near.prop, far.prop]) {
+    const slice = propGeometrySliced(prop, 160);
+    for (let out = slice(); ; out = slice()) { yield; if (out) { g.push(out); break; } }
+  }
+  return { near: g[0]!, far: g[1]!, plume: near.plume };
+}
+/** What one frame may spend on it. */
+const SLICE_MS = 2;
+const building = new Map<string, Generator<undefined, Model>>();
+function wreckModel(key: string, harm: Harm, whole: boolean): Model | null {
+  const at = `${key}:${harm}`, done = wrecks.get(at);
+  if (done) return done;
+  let job = building.get(at);
+  if (!job) { job = wreckSteps(key, harm); building.set(at, job); }
+  for (let q = job.next(), stop = performance.now() + SLICE_MS; ; q = job.next()) {
+    if (q.done) { building.delete(at); wrecks.set(at, q.value); return q.value; }
+    if (!whole && performance.now() > stop) return null;
+  }
+}
+/** Room set aside for them in the batch, as a multiple of the intact kit. Every model of every level fits. */
+const WRECK_ROOM = 2.65;
 
 /** All kit geometry, built once per page. Runs behind the loading screen. */
 function kitModels(): Map<string, Model> {
@@ -44,6 +80,12 @@ export interface WorldBatch {
   readonly items: ReadonlySet<Item>;
   add(id: KitId, variant: number, x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number, lod: number, hide: number): Item;
   remove(item: Item): void;
+  /** Is this damaged model already in the batch? */
+  has(key: string, harm: Harm): boolean;
+  /** Work on it for a couple of milliseconds; once a frame until `has` says it is there. */
+  prepare(key: string, harm: Harm): void;
+  /** Show another state of the same building. */
+  wound(item: Item, harm: Harm): void;
   /** Temporary pose while something rises or falls: vertical stretch, sinking, tilt. */
   pose(item: Item, stretch: number, spread: number, sink: number, tilt: number): void;
   /** Re-pick near/far/hidden around a point. Cheap, but only call it when the player has moved a few metres. */
@@ -59,16 +101,26 @@ export function createWorldBatch(capacity: number): WorldBatch {
   const kit = kitModels();
   let verts = 0, idx = 0;
   for (const m of kit.values()) for (const g of [m.near, m.far]) { verts += g.getAttribute('position').count; idx += g.index!.count; }
-  const mesh = new THREE.BatchedMesh(capacity, verts, idx, toonBatchMaterial());
+  const mesh = new THREE.BatchedMesh(capacity, Math.ceil(verts * (1 + WRECK_ROOM)), Math.ceil(idx * (1 + WRECK_ROOM)), toonBatchMaterial());
   mesh.name = 'world';
   mesh.customDepthMaterial = structureDepthMaterial();
   mesh.castShadow = mesh.receiveShadow = true;
   // Per-instance culling does the work; the whole-mesh test would only ever say yes.
   mesh.frustumCulled = false;
   mesh.sortObjects = false;
-  const ids = new Map<string, { near: number; far: number }>();
-  for (const [key, m] of kit) ids.set(key, { near: mesh.addGeometry(m.near), far: mesh.addGeometry(m.far) });
+  const ids = new Map<string, { near: number; far: number; plume: Plume | null }>();
+  for (const [key, m] of kit) ids.set(key, { near: mesh.addGeometry(m.near), far: mesh.addGeometry(m.far), plume: m.plume });
 
+  const name = (key: string, harm: Harm) => (harm ? `${key}:${harm}` : key);
+  const install = (key: string, harm: Harm, whole: boolean): void => {
+    if (ids.has(name(key, harm))) return;
+    const m = wreckModel(key, harm, whole);
+    if (!m) return;
+    const v = m.near.getAttribute('position').count + m.far.getAttribute('position').count, n = m.near.index!.count + m.far.index!.count;
+    // Out of room must never take the game down: the building just keeps its milder look.
+    const fits = mesh.unusedVertexCount >= v && mesh.unusedIndexCount >= n;
+    ids.set(name(key, harm), fits ? { near: mesh.addGeometry(m.near), far: mesh.addGeometry(m.far), plume: m.plume } : ids.get(name(key, (harm - 1) as Harm)) ?? ids.get(key)!);
+  };
   const items = new Set<Item>();
   let fx = 0, fz = 0;
 
@@ -88,9 +140,18 @@ export function createWorldBatch(capacity: number): WorldBatch {
 
   return {
     mesh, items, pose,
+    prepare: (key, harm) => install(key, harm, false),
+    has: (key, harm) => ids.has(name(key, harm)),
+    wound(it, harm) {
+      if (it.id < 0) return;
+      install(it.key, harm, true);
+      const g = ids.get(name(it.key, harm))!;
+      it.near = g.near; it.far = g.far; it.plume = g.plume; it.harm = harm;
+      if (it.shown) mesh.setGeometryIdAt(it.id, it.shown === 1 ? it.near : it.far);
+    },
     add(id, variant, x, y, z, yaw, sx, sy, sz, lod, hide) {
       const key = `${id}:${variant}`, g = ids.get(key)!;
-      const it: Item = { id: mesh.addInstance(g.far), near: g.near, far: g.far, x, y, z, yaw, sx, sy, sz, lod, hide, shown: 2, plume: kit.get(key)!.plume, quiet: false };
+      const it: Item = { id: mesh.addInstance(g.far), near: g.near, far: g.far, x, y, z, yaw, sx, sy, sz, lod, hide, shown: 2, plume: g.plume, key, harm: 0, quiet: false };
       items.add(it);
       pose(it, 1, 1, 0, 0);
       pick(it);

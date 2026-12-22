@@ -81,7 +81,13 @@ export function installGameDebug(game: Game): GameDebug {
     get world() { const w = state.world; return w ? { day: w.day, nodes: Object.fromEntries(w.nodes) } : null; },
     get quests() { return state.quests; },
     get interactId() { return state.interactId; },
-    siege: null,
+    get siege() { return state.sieges.find((s) => s.node === state.currentNode) ?? state.sieges[0] ?? null; },
+    get modifiers() { return state.modifiers; },
+    headOnScreen(id) {
+      const e = state.entities.get(id), at = { x: 0, y: 0, depth: 0 };
+      if (!e || !game.context.project(e.x, e.y + (e.view?.height ?? 1.8), e.z, at)) return null;
+      return { x: at.x / renderer.width, y: at.y / renderer.height };
+    },
     get entities() { return [...state.entities.keys()].map((id) => describe(id)!).sort((a, b) => a.distance - b.distance); },
     get camera() { return { yaw: orbit.yaw, pitch: orbit.pitch, distance: orbit.distance, blocked: orbit.blocked }; },
     get fps() { return game.fps; },

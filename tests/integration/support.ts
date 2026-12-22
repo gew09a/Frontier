@@ -60,6 +60,16 @@ export async function admin<T>(fn: (client: pg.Client) => Promise<T>): Promise<T
 
 const isRunning = (pid: number): boolean => { try { process.kill(pid, 0); return true; } catch { return false; } };
 
+/**
+ * PostgreSQL may be tidying up in there by itself (autovacuum), which only an administrator may
+ * interrupt. That takes a moment at most, and whatever is left over goes with the next run.
+ */
+async function dropDatabase(client: pg.Client, name: string): Promise<void> {
+  for (let i = 0; i < 20; i++) {
+    try { await client.query(`drop database if exists "${name}" with (force)`); return; } catch { await sleep(250); }
+  }
+}
+
 let made = 0;
 /** An empty database for this test file, dropped at the end. */
 export async function createDatabase(suite: string): Promise<string> {
@@ -71,7 +81,7 @@ export async function createDatabase(suite: string): Promise<string> {
     }
     await c.query(`create database "${name}"`);
   });
-  perFile.push(() => admin((c) => c.query(`drop database if exists "${name}" with (force)`)));
+  perFile.push(() => admin((c) => dropDatabase(c, name)));
   const url = new URL(await entryUrl());
   url.pathname = `/${name}`;
   return url.href;

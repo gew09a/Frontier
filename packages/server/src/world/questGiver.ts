@@ -1,14 +1,14 @@
-import { randomUUID } from 'node:crypto';
 import {
-  INVENTORY_SIZE, ITEM_BASES, MAX_ACTIVE_QUESTS, NODES, QUEST_COOLDOWN_MS, RANGE_TOLERANCE, rollItem, type InteractMeta, type NodeId, type QuestDef, type QuestOffer,
+  INVENTORY_SIZE, MAX_ACTIVE_QUESTS, NODES, QUEST_COOLDOWN_MS, RANGE_TOLERANCE, type InteractMeta, type NodeId, type QuestDef, type QuestOffer,
 } from '@frontier/shared';
-import { sendInventory } from '../sim/combat/loot.ts';
 import { grantXp } from '../sim/combat/progression.ts';
 import { edgeDistance } from '../sim/combat/rules.ts';
 import type { NpcEntity, PlayerEntity } from '../sim/entities.ts';
-import { emitAt, type Zone } from '../sim/zone.ts';
+import type { Zone } from '../sim/zone.ts';
 import { giveNodeXp } from './growth.ts';
 import { saveTogether, type LivingWorld } from './living.ts';
+import { onSiegeQuestDone } from './siege.ts';
+import { giveItem } from './siegeRewards.ts';
 import { dropCrate, findQuest, questsAt, replaceActive } from './questLog.ts';
 import type { QuestEntry } from './types.ts';
 
@@ -35,7 +35,7 @@ function takesTurnIn(w: LivingWorld, node: NodeId, def: QuestDef): boolean {
 }
 
 export function offersAt(w: LivingWorld, p: PlayerEntity, node: NodeId): QuestOffer[] {
-  const here = questsAt(w, node);
+  const here = questsAt(w, node, p);
   // Quests taken here that the node no longer offers, but which can still be handed in.
   const old = p.quests.active.filter((q) => q.status === 'ready' && takesTurnIn(w, node, q.def) && !here.some((d) => d.id === q.def.id));
   return [...old.map((q): QuestOffer => ({ def: q.def, status: 'ready' })), ...here.map((def) => ({ def, ...offerStatus(w, p, def) }))];
@@ -76,7 +76,7 @@ const REFUSALS: Partial<Record<QuestOffer['status'], string>> = {
 };
 
 function accept(w: LivingWorld, p: PlayerEntity, node: NodeId, id: string): void {
-  const def = questsAt(w, node).find((d) => d.id === id);
+  const def = questsAt(w, node, p).find((d) => d.id === id);
   if (!def) return refuse(p, 'That quest is not offered here.');
   const refusal = REFUSALS[offerStatus(w, p, def).status];
   if (refusal) return refuse(p, refusal);
@@ -111,19 +111,14 @@ export function completeQuest(w: LivingWorld, p: PlayerEntity, q: QuestEntry): b
   grantXp(w.zone, p, def.rewards.xp, 'quest');
   giveNodeXp(w, def.node, def.rewards.nodeXp, p);
   w.store.count('quest_completions', def.node, def.kind);
+  onSiegeQuestDone(w, p, def);
   saveTogether(w, p.characterId);
   return true;
 }
 
 /** Always something the player's class can wear, about their own level, never plain white. */
 function giveReward(zone: Zone, p: PlayerEntity, def: QuestDef): void {
-  const bases = Object.values(ITEM_BASES).filter((b) => !b.classes || b.classes.includes(p.classId));
-  const base = bases[Math.floor(zone.rng() * bases.length)]!;
-  const ilvl = Math.max(1, Math.min(p.level + 2, NODES[def.node].mobLevel[1] + 1));
-  const item = rollItem(base.id, ilvl, zone.rng() < 0.25 ? 'rare' : 'uncommon', zone.rng, randomUUID());
-  p.inv = { ...p.inv, bag: [...p.inv.bag, item] };
-  emitAt(zone, { e: 'loot', items: [item] }, p.move.x, p.move.z, p.id);
-  sendInventory(p);
+  giveItem(zone, p, zone.rng() < 0.25 ? 'rare' : 'uncommon', Math.max(1, Math.min(p.level + 2, NODES[def.node].mobLevel[1] + 1)));
 }
 
 /** What an elder has for this player: something to hand in beats something to take beats work in progress. */

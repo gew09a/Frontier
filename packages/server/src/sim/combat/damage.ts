@@ -1,4 +1,5 @@
 import { CLASSES, THREAT_PER_HEAL, rollDamage, rollHeal, type School } from '@frontier/shared';
+import { strikeMult } from '../../world/modifiers.ts';
 import type { Entity } from '../entities.ts';
 import { emitAt, type Zone } from '../zone.ts';
 import { die } from './death.ts';
@@ -34,7 +35,7 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
   }
   const { amount, crit } = rollDamage({
     base: spec.base, coeff: spec.coeff, school: spec.school,
-    attacker: { power: by.power, crit: by.crit, level: by.level, doneMult: by.done },
+    attacker: { power: by.power, crit: by.crit, level: by.level, doneMult: by.done * strikeMult(zone, by, dst) },
     defender: { armor: dst.stats.armor, level: dst.level, takenMult: dst.mods.taken },
     // Periodic damage never crits: a DoT is a promise, not a gamble.
   }, zone.rng, spec.kind !== 'dot');

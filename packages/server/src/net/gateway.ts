@@ -12,6 +12,7 @@ import { reclaimPlayer } from '../sim/reclaim.ts';
 import { despawnPlayer, spawnCharacter, spawnPlayer, uniqueName, zoneOf, type World } from '../sim/world.ts';
 import type { Zone } from '../sim/zone.ts';
 import { wholeWorld } from '../world/living.ts';
+import { siegesFor, wholeWar } from '../world/siegeWire.ts';
 import { forgetTold } from '../world/questLog.ts';
 import { applyIntent } from './intents.ts';
 import { createDelayLine, type DelayLine } from './latency.ts';
@@ -128,7 +129,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     s.joined = { player, view };
     if (player.characterId !== null) online.set(player.characterId, s);
     // First the map: the client builds the zone from it when `welcome` arrives.
-    if (world.living) send(s, wholeWorld(world.living));
+    if (world.living) { send(s, wholeWorld(world.living)); send(s, wholeWar(world.living, player)); }
     forgetTold(player);
     send(s, {
       t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), tick: zone.tick,
@@ -274,12 +275,13 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
 
   return {
     flushTick() {
-      const news = world.living?.announcements.splice(0) ?? [];
+      const news = world.living?.announcements.splice(0) ?? [], war = world.living?.war.fresh === true;
       for (const s of sessions) {
         if (!s.joined || s.closed) continue;
         const { player, view } = s.joined, zone = zoneOf(world, player);
         // Before the snapshot, so new walls are up on both sides when positions arrive.
         for (const msg of news) send(s, msg);
+        if (war) send(s, siegesFor(world.living!, player));
         collectEvents(view, zone, player);
         for (const msg of player.outbox) send(s, msg);
         player.outbox.length = 0;
@@ -291,6 +293,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
         if (backlog > BACKLOG_SKIP) continue;
         send(s, buildSnapshot(view, zone, player));
       }
+      if (world.living) world.living.war.fresh = false;
       for (const zone of world.zones.values()) zone.events.length = 0;
     },
     broadcast(msg) { for (const s of sessions) if (s.joined) send(s, msg); },

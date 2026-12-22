@@ -1,4 +1,4 @@
-import { hopDistance, neighbors, NODES, TIER_NAMES, type NodeId, type WireNode } from '@frontier/shared';
+import { hopDistance, neighbors, NODES, TIER_NAMES, type NodeId, type WireModifier, type WireNode } from '@frontier/shared';
 import { div, h, keepFocusOut, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bearing, metres, pointOf } from '../logic/compass.ts';
@@ -6,6 +6,8 @@ import { amount } from '../logic/format.ts';
 import { consider } from '../logic/levels.ts';
 import { objective, placeOf, progressText } from '../logic/quests.ts';
 import { aThing, capReason, condition, emblemOf, growthOf, holdsDown, isHeld, nameList, nameOf, pressureOf, pushers, readWar, SIDE_NAMES, sideOf, standing } from '../logic/world.ts';
+import type { Calendar } from '../calendar.ts';
+import { isHere, isRunning, modifierIcon, modifierText, span } from '../logic/siege.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Ui } from '../ui.ts';
 
@@ -13,6 +15,19 @@ export interface PanelActions { choose(id: NodeId | null): void; redraw(): void 
 
 const icon = (cls: string, into: HTMLElement) => div(`mp__icon ${cls}`, into);
 const heading = (text: string, into: HTMLElement) => h('h3', 'mp__h', into, { text });
+
+/** What the war has changed for a while, here or everywhere. */
+function effects(into: HTMLElement, list: readonly WireModifier[], calendar: Calendar): void {
+  if (!list.length) return;
+  heading('In effect', into);
+  for (const m of list) {
+    const r = div('mp__quest', into);
+    icon(iconClass('mk', modifierIcon(m)), r);
+    const t = div('', r);
+    div('mp__name', t, m.label);
+    div('mp__sub', t, `${modifierText(m)}. ${span(calendar.until(m.untilDay))} left`);
+  }
+}
 
 function bar(into: HTMLElement, n: WireNode): void {
   const g = growthOf(n);
@@ -24,7 +39,7 @@ function bar(into: HTMLElement, n: WireNode): void {
 }
 
 /** The whole war at a glance: the count, then what needs somebody, most urgent first. */
-export function drawWar(into: HTMLElement, ui: Ui, tracking: Tracking, act: PanelActions): void {
+export function drawWar(into: HTMLElement, ui: Ui, tracking: Tracking, act: PanelActions, calendar: Calendar): void {
   const { state } = ui.g, nodes = state.world!.nodes, w = readWar(nodes);
   into.replaceChildren();
   const score = div('mp__score', into);
@@ -48,11 +63,14 @@ export function drawWar(into: HTMLElement, ui: Ui, tracking: Tracking, act: Pane
     div('mp__sub', t, text);
     b.addEventListener('click', () => act.choose(id));
   };
-  const urgent = [...w.threatened.map((id) => () => row(id, iconClass('mk', 'push'), danger(id), 'is-bad')),
+  // The one under siege has its own card above.
+  const besieged = new Set(state.sieges.filter(isRunning).map((s) => s.node));
+  const urgent = [...w.threatened.filter((id) => !besieged.has(id)).map((id) => () => row(id, iconClass('mk', 'push'), danger(id), 'is-bad')),
     ...w.rising.map((id) => () => row(id, iconClass('nd', emblemOf(nodes.get(id)!)), `Soon a ${growthOf(nodes.get(id)!).next}`, 'is-bad')),
     ...w.ruined.map((id) => () => row(id, iconClass('nd', 'ruin'), 'In ruins, waiting to be reclaimed'))];
-  heading('In danger', into);
-  if (urgent.length) for (const f of urgent.slice(0, 4)) f(); else div('mp__none', into, 'Nothing at the moment.');
+  if (urgent.length || !besieged.size) heading('In danger', into);
+  if (urgent.length) for (const f of urgent.slice(0, 4)) f(); else if (!besieged.size) div('mp__none', into, 'Nothing at the moment.');
+  effects(into, state.modifiers, calendar);
   if (w.growing.length) { heading('About to grow', into); for (const id of w.growing.slice(0, 3)) row(id, iconClass('mk', 'grow'), `Soon a ${growthOf(nodes.get(id)!).next}`); }
   if (w.held.length) { heading('Held down', into); for (const id of w.held.slice(0, 3)) row(id, iconClass('gl', 'lock'), condition(nodes, nodes.get(id)!)); }
 
@@ -82,7 +100,7 @@ export function drawWar(into: HTMLElement, ui: Ui, tracking: Tracking, act: Pane
 }
 
 /** One node in full. Returns what keeps its distance right as I walk, without touching the buttons. */
-export function drawNode(into: HTMLElement, ui: Ui, tracking: Tracking, id: NodeId, act: PanelActions): () => void {
+export function drawNode(into: HTMLElement, ui: Ui, tracking: Tracking, id: NodeId, act: PanelActions, calendar: Calendar): () => void {
   const { state } = ui.g, nodes = state.world!.nodes, n = nodes.get(id)!, def = NODES[id], me = state.me;
   into.replaceChildren();
   const head = div('mp__head', into);
@@ -97,7 +115,7 @@ export function drawNode(into: HTMLElement, ui: Ui, tracking: Tracking, id: Node
 
   const note = (text: string, art: string, cls = '') => { const r = div(`mp__note ${cls}`, into); icon(art, r); div('', r, text); };
   const p = pressureOf(n);
-  if (p !== 'none') note(`Enemy pressure ${Math.round(n.pressure)}%, from ${nameList(pushers(nodes, id)) || 'the north'}`, iconClass('mk', 'push'), p === 'some' ? '' : 'is-bad');
+  if (p !== 'none' && !state.sieges.some((s) => s.node === id && isRunning(s))) note(`Enemy pressure ${Math.round(n.pressure)}%, from ${nameList(pushers(nodes, id)) || 'the north'}`, iconClass('mk', 'push'), p === 'some' ? '' : 'is-bad');
   const c = condition(nodes, n), why = capReason(nodes, n);
   if (why) note(`${isHeld(n) ? c : `Can grow to ${TIER_NAMES[n.cap]} at most`}. ${why}`, iconClass('gl', 'lock'));
   if (c && !isHeld(n)) note(`${c}.`, iconClass(n.owner === 'ai' || n.ruined ? 'nd' : 'mk', n.owner === 'ai' ? 'hold3' : n.ruined ? 'ruin' : 'grow'));
@@ -120,6 +138,7 @@ export function drawNode(into: HTMLElement, ui: Ui, tracking: Tracking, id: Node
   const far = hopDistance('cinder_throne', id);
   if (n.owner !== 'ai') fact('Heartland', `${far} ${far === 1 ? 'road' : 'roads'} away`);
 
+  effects(into, state.modifiers.filter((m) => isHere(m, id)), calendar);
   const here = state.quests.log.filter((q) => placeOf(q) === id);
   if (here.length) {
     heading('Your quests here', into);

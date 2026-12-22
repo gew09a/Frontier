@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { ConfigError, loadConfig, loadEnvFile, type ServerConfig } from './config.ts';
 import { DatabaseUnavailable } from './db/database.ts';
 import { MigrationError } from './db/migrate.ts';
@@ -17,12 +18,16 @@ async function main(): Promise<void> {
   loadEnvFile();
   const config: ServerConfig = loadConfig(process.env, process.argv.slice(2));
   if (config.ephemeral) console.warn(BANNER);
+  // Development is for one person on one machine: the admin API is always there, with a new key every time.
+  const madeUp = !config.adminToken && !config.production && !config.ephemeral;
+  if (madeUp) config.adminToken = randomBytes(24).toString('base64url');
   const server = await startServer({
     ...config,
     // Everything that could be done has been done by now. A supervisor should see a failure.
     onGiveUp: () => process.exit(1),
   });
   console.log(`[server] listening on http://${config.host}:${server.port} (ws at /ws), dev commands ${config.devCommands ? 'on' : 'off'}, ${config.ephemeral ? 'saving nothing' : 'saving to the database'}`);
+  if (madeUp) console.log(`[server] admin token of this run (development only): ${config.adminToken}`);
   if (config.simLatencyMs > 0 || config.simJitterMs > 0) console.log(`[server] simulating ${config.simLatencyMs} ms RTT + 0-${config.simJitterMs} ms jitter each way`);
   handleShutdown(server.close, config.ephemeral);
 }

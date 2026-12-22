@@ -44,6 +44,25 @@ export const LEVEL_UP: Seq = [
 
 export const FOOT_DUST: Seq = [{ k: 'burst', shape: 'puff', n: 2, ramp: 'haze', stage: [0.6, 2.4], life: [240, 400], size: [0.07, 0.14], curve: 'puff', from: { k: 'rim', r: 0.12, jitter: 0.6 }, out: [0.2, 0.7], along: [-1.6, -0.7], cone: 0.6, up: [0.3, 0.8], drag: 3.5, align: 'tumble', spin: [1, 3] }];
 export const FOOT_ASH: Seq = [{ k: 'burst', shape: 'puff', n: 2, ramp: 'soot', stage: [0.6, 2.4], life: [260, 440], size: [0.07, 0.15], curve: 'puff', from: { k: 'rim', r: 0.12, jitter: 0.6 }, out: [0.2, 0.7], along: [-1.6, -0.7], cone: 0.6, up: [0.3, 0.9], drag: 3.2, align: 'tumble', spin: [1, 3] }];
+/** A world boss puts a foot down: you should know where he is without looking. Metres, not body sizes. */
+export const GIANT_STEP: Seq = [
+  { k: 'decal', style: 'shock', ramp: 'haze', stage: [0.4, 2.2], ms: 420, r: [0.8, 2.6], width: 0.6, ease: 'outQ', hold: 0.2, alpha: 0.8 },
+  { k: 'burst', shape: 'puff', n: 9, ramp: 'haze', stage: [0.3, 2.8], life: [420, 760], size: [0.3, 0.62], curve: 'puff', from: { k: 'rim', r: 1.0, jitter: 0.3 }, out: [1.4, 3], up: [0.3, 1], drag: 4, align: 'tumble', spin: [0.6, 2] },
+  { k: 'burst', shape: 'chunk', n: 5, ramp: 'ash', stage: [0.4, 1.8], life: [360, 640], size: [0.07, 0.16], from: { k: 'rim', r: 0.9, jitter: 0.3 }, out: [0.6, 2], up: [1.6, 3.4], gravity: 18, align: 'tumble', spin: [6, 14] },
+  { k: 'shake', amount: 0.09 },
+];
+/** And goes down: the furnace splits first, then two tonnes of plate hit the ground about a second later. */
+export const GIANT_FALL: Seq = [
+  { k: 'glyph', glyph: 'star', ramp: 'ember', stage: [0, 1.4], ms: 320, size: [2.5, 7], y: 2.8, ease: 'outQ', hold: 0.25, flash: true },
+  { k: 'burst', shape: 'flame', n: 30, ramp: 'ember', stage: [0.4, 3.8], glow: 1, life: [500, 950], size: [0.35, 0.8], long: 2.2, stretch: 0.12, tipFirst: true, from: { k: 'body' }, out: [2, 6], up: [3, 8], drag: 2.2, over: 700 },
+  { k: 'decal', at: 1040, style: 'shock', ramp: 'haze', stage: [0, 2.2], ms: 700, r: [1.6, 10], width: 2.2, ease: 'outQ', hold: 0.2 },
+  { k: 'decal', at: 1040, style: 'scorch', ramp: 'ash', stage: [1.6, 2.4], ms: 5200, r: [2.4, 4.6], ease: 'outQ', grow: 0.2, hold: 0.6, hot: 0.7, alpha: 0.9 },
+  { k: 'burst', at: 1040, shape: 'puff', n: 34, ramp: 'haze', stage: [0, 3], life: [800, 1500], size: [0.9, 1.9], curve: 'puff', from: { k: 'rim', r: 2.6, jitter: 0.3, y: 0.1 }, out: [3, 7], up: [0.4, 2], drag: 2.6, align: 'tumble', spin: [0.4, 1.6] },
+  { k: 'burst', at: 1040, shape: 'chunk', n: 18, ramp: 'slag', stage: [0.4, 1.8], life: [800, 1300], size: [0.2, 0.55], from: { k: 'rim', r: 1.8, jitter: 0.3, y: 0.2 }, out: [2, 5.5], up: [4, 9], gravity: 19, bounce: 0.3, align: 'tumble', spin: [5, 13] },
+  // The fire inside takes a while to go out.
+  { k: 'burst', at: 1300, shape: 'shard', n: 48, ramp: 'ember', stage: [0, 3], glow: 1, life: [1300, 2300], size: [0.16, 0.34], long: 2, curve: 'soft', from: { k: 'disc', r: 2.8, y: 1.2 }, up: [1.6, 4.6], out: [0.1, 0.7], drag: 0.4, over: 2400 },
+  { k: 'shake', amount: 0.3 }, { k: 'shake', at: 1040, amount: 0.7 },
+];
 export const LAND_DUST: Seq = [
   { k: 'burst', shape: 'puff', n: 9, ramp: 'haze', stage: [0.4, 2.6], life: [300, 520], size: [0.13, 0.26], curve: 'puff', from: { k: 'rim', r: 0.35, jitter: 0.3 }, out: [1.6, 3], up: [0.2, 0.7], drag: 5, align: 'tumble', spin: [1, 3] },
   { k: 'decal', style: 'shock', ramp: 'haze', stage: [0.2, 1.8], ms: 280, r: [0.25, 1.15], width: 0.3, ease: 'outQ', hold: 0.2, alpha: 0.75 },

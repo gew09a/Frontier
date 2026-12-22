@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createTabCycle, tabScore, type TabCandidate } from '../src/input/tabTarget.ts';
+import { bestTarget, createTabCycle, tabScore, type TabCandidate } from '../src/input/tabTarget.ts';
 
 /** Player at the origin, camera looking along +z. */
 const view = { x: 0, z: 0, cameraYaw: 0 };
@@ -52,6 +52,21 @@ describe('Tab targeting', () => {
     const tabs = createTabCycle();
     expect(tabs.next(view, [at(1, 0, -5, true), at(2, 0, 30)], null, 0)).toBe(2);
     expect(tabs.next(view, [at(1, 0, -5)], null, 100)).toBeNull();
+  });
+
+  it('does not let a world boss steal Tab from what is hitting me', () => {
+    const boss: TabCandidate = { id: 9, x: 0, z: 4, engagedWithMe: true, boss: true, radius: 1.8 };
+    const tabs = createTabCycle();
+    // Two on me, one of them off to the side; one that minds its own business; and the boss right in front.
+    const pack = [boss, at(1, 5, 4, true), at(2, -1, 7, true), at(3, 1, 12)];
+    let cur: number | null = null;
+    const order: (number | null)[] = [];
+    for (let i = 0; i < 4; i++) order.push((cur = tabs.next(view, pack, cur, i * 100)));
+    expect(order.slice(0, 2).sort()).toEqual([1, 2]);
+    expect(order.slice(2)).toEqual([3, 9]);
+    expect(bestTarget(view, pack)).not.toBe(9);
+    // With nobody at my throat it is simply the nearest thing in view.
+    expect(bestTarget(view, [boss, at(3, 1, 12)])).toBe(9);
   });
 
   it('starts over after a pause', () => {

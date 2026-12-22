@@ -4,6 +4,10 @@ import {
 } from '@frontier/shared';
 import type { Zone } from '../sim/zone.ts';
 import { reshapeNode, shapeKey } from './reshape.ts';
+import { stepWar } from './siege.ts';
+import { runArmies, settleArmies } from './siegeArmy.ts';
+import { createWar, takeWarChanges, type War } from './siegeState.ts';
+import { damageOf, runSiegeNews } from './siegeWire.ts';
 import { FORGETFUL_STORE, type WorldSnapshot, type WorldStore } from './types.ts';
 
 /**
@@ -18,11 +22,17 @@ export interface LivingWorld {
   states: NodeStates;
   /** Fractional game days since the world began. */
   day: number;
-  /** Real ms per game day. */
+  /** Real ms per game day, right now. */
   dayMs: number;
+  /** The pace this server is configured for, and the one somebody has set at run time, which outlives a restart. */
+  pace: { configured: number; set: number | null };
   /** Real ms this world has run, across restarts. */
   clockMs: number;
   store: WorldStore;
+  /** Sieges, their armies, and what they leave behind. */
+  war: War;
+  /** All zones of the server, for news and rewards that reach people elsewhere too. */
+  zones(): Iterable<Zone>;
   /** What is currently BUILT per node; differs from `states` only between a change and `settle`. */
   shapes: Partial<Record<NodeId, string>>;
   colliders: Partial<Record<NodeId, readonly Collider[]>>;
@@ -59,6 +69,8 @@ export interface LivingOptions {
   snapshot?: WorldSnapshot | null;
   dayMs: number;
   travel: boolean;
+  /** Defaults to the frontier alone. */
+  zones?: () => Iterable<Zone>;
 }
 
 /** Growth and pressure creep; nobody needs to hear about it more often than this. */
@@ -71,7 +83,7 @@ export function createLiving(zone: Zone, o: LivingOptions): LivingWorld {
   const states = initialNodeStates();
   for (const row of o.snapshot?.nodes ?? []) states[row.id] = { ...row };
   const w: LivingWorld = {
-    zone, states, day: o.snapshot?.day ?? 0, dayMs: o.dayMs, clockMs: o.snapshot?.clockMs ?? 0, store: o.store ?? FORGETFUL_STORE,
+    zone, states, war: createWar(o.snapshot), zones: o.zones ?? (() => [zone]), day: o.snapshot?.day ?? 0, dayMs: o.snapshot?.dayMs ?? o.dayMs, pace: { configured: o.dayMs, set: o.snapshot?.dayMs ?? null }, clockMs: o.snapshot?.clockMs ?? 0, store: o.store ?? FORGETFUL_STORE,
     shapes: {}, colliders: {}, people: {}, commanderDownUntil: {}, version: 1, announcements: [], travel: o.travel,
     dirty: new Set(), dirtyPlayers: new Set(), saveSoon: false, told: new Map(), tellSoon: false,
     lastAt: zone.now, tellAt: 0, saveAt: 0, driftAt: zone.now + DRIFT_EVERY_MS, cappedAt: {}, beforeScene: new Map(),
@@ -80,6 +92,7 @@ export function createLiving(zone: Zone, o: LivingOptions): LivingWorld {
   // Same order as frontierColliders: first the wilds, then node by node. Clients end up with the same index.
   zone.collision.swap([], scatterColliders());
   for (const id of NODE_IDS) reshapeNode(w, id, true);
+  settleArmies(w, true);
   // A new world is stored as a whole, once.
   if (!o.snapshot) { for (const id of NODE_IDS) w.dirty.add(id); w.saveSoon = true; }
   return w;
@@ -113,7 +126,7 @@ export function saveTogether(w: LivingWorld, characterId: string | null): void {
 }
 
 function save(w: LivingWorld): void {
-  w.store.save({ day: w.day, clockMs: w.clockMs, nodes: [...w.dirty].map((id) => ({ ...w.states[id] })) }, [...w.dirtyPlayers]);
+  w.store.save({ day: w.day, clockMs: w.clockMs, dayMs: w.pace.set, nodes: [...w.dirty].map((id) => ({ ...w.states[id] })), ...takeWarChanges(w) }, [...w.dirtyPlayers]);
   w.dirty.clear();
   w.dirtyPlayers.clear();
   w.saveSoon = false;
@@ -136,9 +149,14 @@ export function runLivingWorld(zone: Zone): void {
   w.day += dt / w.dayMs;
   if (zone.now >= w.driftAt) {
     w.driftAt = zone.now + DRIFT_EVERY_MS;
-    driftFaction(w, DRIFT_EVERY_MS / w.dayMs);
+    const days = DRIFT_EVERY_MS / w.dayMs;
+    // At a very fast clock a second may be days long; see passDays.
+    if (days > MAX_STEP_DAYS) passDays(w, days); else { driftFaction(w, days); stepWar(w, days); }
   }
   settle(w);
+  settleArmies(w);
+  runArmies(w);
+  runSiegeNews(w);
   if (w.tellSoon || zone.now >= w.tellAt) tell(w);
   if (w.saveSoon || zone.now >= w.saveAt) save(w);
 }
@@ -154,9 +172,33 @@ export function driftFaction(w: LivingWorld, days: number): void {
 
 /** Skip ahead in game time (dev). Playing time does not move: quest cooldowns are about real minutes. */
 export function advanceDays(w: LivingWorld, days: number): void {
-  w.day += days;
-  // In day-sized steps, so that a node that falls on day three spreads from day three on.
-  for (let left = days; left > 0; left -= 1) { driftFaction(w, Math.min(1, left)); settle(w); }
+  const from = w.day;
+  passDays(w, days, true);
+  w.day = from + days;
+  settleArmies(w);
+  w.saveSoon = true;
+  w.announcements.push(worldMessage(w, []));
+}
+
+/** Strongholds spread and sieges move on together, in steps of at most this length. */
+const MAX_STEP_DAYS = 0.25;
+/** So that a node that falls on day three spreads from day three on, and a siege goes through all its stages. */
+function passDays(w: LivingWorld, days: number, moveClock = false): void {
+  for (let left = days; left > 1e-9; left -= MAX_STEP_DAYS) {
+    const step = Math.min(MAX_STEP_DAYS, left);
+    if (moveClock) w.day += step;
+    driftFaction(w, step);
+    stepWar(w, step);
+    settle(w);
+  }
+}
+
+/** Change the speed of the game clock, for good: it is still that fast after a restart. Null: back to the configured pace. */
+export function setClock(w: LivingWorld, dayMs: number | null): void {
+  w.pace.set = dayMs;
+  w.dayMs = dayMs ?? w.pace.configured;
+  w.saveSoon = true;
+  w.war.tell = 'now';
   w.announcements.push(worldMessage(w, []));
 }
 
@@ -177,19 +219,19 @@ export function proclaim(w: LivingWorld, text: string): void {
 
 const round1 = (v: number): number => Math.round(v * 10) / 10;
 
-export function wireNode(states: NodeStates, id: NodeId): WireNode {
-  const s = states[id], { cap, by } = tierCap(states, id);
+export function wireNode(w: LivingWorld, id: NodeId): WireNode {
+  const { states } = w, s = states[id], { cap, by } = tierCap(states, id);
   const need = s.owner === 'ai' || NODES[id].kind === 'heartland' ? 0 : s.ruined ? RUIN_RECLAIM_XP : s.tier >= 4 ? 0 : TIER_XP[s.tier]!;
   return {
     id, owner: s.owner, tier: s.tier, xp: Math.round(s.xp), need, stronghold: s.stronghold, growth: round1(s.strongholdGrowth), pressure: round1(s.pressure),
-    ruined: s.ruined, cap, capBy: by, rate: Math.round(xpRate(states, id) * 100) / 100, damage: 0,
+    ruined: s.ruined, cap, capBy: by, rate: Math.round(xpRate(states, id) * 100) / 100, damage: damageOf(w, id),
   };
 }
 
 const worldMessage = (w: LivingWorld, nodes: WireNode[], full = false): ServerMsg => ({ t: 'world', full, day: Math.round(w.day * 1e4) / 1e4, dayMs: w.dayMs, nodes });
 
 /** For someone who has just arrived. */
-export const wholeWorld = (w: LivingWorld): ServerMsg => worldMessage(w, NODE_IDS.map((id) => wireNode(w.states, id)), true);
+export const wholeWorld = (w: LivingWorld): ServerMsg => worldMessage(w, NODE_IDS.map((id) => wireNode(w, id)), true);
 
 /** Tell everyone about the nodes that look different from what they were last told. */
 function tell(w: LivingWorld): void {
@@ -198,7 +240,7 @@ function tell(w: LivingWorld): void {
   const news: WireNode[] = [];
   for (const id of NODE_IDS) {
     // One node's tier decides what its neighbours may become, so all nine are looked at.
-    const wire = wireNode(w.states, id), json = JSON.stringify(wire);
+    const wire = wireNode(w, id), json = JSON.stringify(wire);
     if (w.told.get(id)?.json === json) continue;
     w.told.set(id, { json, wire });
     news.push(wire);

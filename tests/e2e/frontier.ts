@@ -89,11 +89,11 @@ export const viewOf = (id: NodeId, distance: number, angle: number, pitch: numbe
   return { from: { x: n.x + Math.sin(angle) * distance, z: n.z + Math.cos(angle) * distance }, at: { x: n.x, z: n.z }, pitch };
 };
 
-/** `bare`: no HUD, and only once the dust of building has settled. For comparing silhouettes. */
-export async function photographFrom(page: Page, v: Viewpoint, name: string, bare = false): Promise<void> {
+/** `bare`: no HUD, and only once the dust of building has settled. For comparing silhouettes. `settleMs` overrides the wait. */
+export async function photographFrom(page: Page, v: Viewpoint, name: string, bare = false, settleMs = bare ? 4500 : 700): Promise<void> {
   await travel(page, v.from.x, v.from.z);
   await page.evaluate((v) => { const d = window.__GAME_DEBUG__!; d.look(Math.atan2(v.at.x - v.from.x, v.at.z - v.from.z), v.pitch); }, v);
-  await page.waitForTimeout(bare ? 4500 : 700);
+  await page.waitForTimeout(settleMs);
   await page.evaluate((on) => { document.querySelector<HTMLElement>('#ui')!.style.visibility = on ? 'hidden' : ''; }, bare);
   await snap(page, name);
   await page.evaluate(() => { document.querySelector<HTMLElement>('#ui')!.style.visibility = ''; });

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {
   ABILITIES, abilitiesForClass, CLASSES, ENEMIES, ENEMY_ABILITIES, GCD_MS, playerStats, rollItem, SANDBOX, xpToNext,
   FRONTIER, initialNodeStates, NODE_IDS, nodeAt, RUIN_RECLAIM_XP, TIER_XP, tierCap, xpRate,
-  type CastFailReason, type ClassId, type EnemyId, type EntityFull, type InventoryState, type NodeId, type NodeState, type NodeStates, type Rarity, type SelfState, type WireAura, type WireNode, type WireQuest,
+  type CastFailReason, type ClassId, type EnemyId, type EntityFull, type InventoryState, type NodeId, type NodeState, type NodeStates, type Rarity, type SelfState, type WireAura, type WireModifier, type WireNode, type WireQuest, type WireSiege,
 } from '@frontier/shared';
 import type { ClientEntity, ClientSettings, ClientState, EventBus, GameContext, Intents, PredictedCast } from '../../contracts.ts';
 import { createEventBus } from '../../game/EventBus.ts';
@@ -30,6 +30,8 @@ export interface Fake {
   world(changes: Partial<Record<NodeId, Partial<NodeState>>>): void;
   person(kind: 'npc' | 'object', def: string, name: string, dx: number, dz: number, meta?: ClientEntity['meta']): ClientEntity;
   quests(log: WireQuest[], carrying?: string | null): void;
+  /** Replaces the sieges and says so, like a 'sieges' message. */
+  sieges(list: WireSiege[], modifiers?: WireModifier[]): void;
   item(base: string, rarity: Rarity, ilvl: number): ReturnType<typeof rollItem>;
 }
 
@@ -65,7 +67,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     get gcdStart() { return gcd.start; }, get gcdEnd() { return gcd.end; },
     cooldownEnd: (a: string) => cds.get(a) ?? 0,
     get cast() { return cast; }, queued: null as string | null,
-    serverNow: now, world: null, quests: { log: [], carrying: null }, currentNode: null, interactId: null,
+    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], currentNode: null, interactId: null,
   } as unknown as Fake['state'];
 
   const finish = (completed: boolean) => {
@@ -155,6 +157,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
       state.entities.set(e.id, e);
       return e;
     },
+    sieges(list, modifiers = []) { state.sieges = list; state.modifiers = modifiers; bus.emit({ e: 'local:sieges' }); },
     quests(log, carrying = null) { state.quests = { log, carrying }; bus.emit({ e: 'local:quests' }); },
     player(classId, level) {
       const s = playerStats(classId, level);

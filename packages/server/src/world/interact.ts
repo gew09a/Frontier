@@ -1,8 +1,9 @@
-import { WORLD_ABILITIES, type InteractMeta } from '@frontier/shared';
+import { WORLD_ABILITIES, type AbilityDef, type InteractMeta } from '@frontier/shared';
 import { startWork } from '../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../sim/entities.ts';
 import { emitAt, type Zone } from '../sim/zone.ts';
 import { addProgress, dropCrate, findQuest } from './questLog.ts';
+import { burnEngine } from './siegeArmy.ts';
 import { completeQuest, elderBusiness, inReach, sendOffers } from './questGiver.ts';
 import type { QuestEntry } from './types.ts';
 
@@ -34,6 +35,7 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
   switch (e.role) {
     case 'elder': if (w) sendOffers(w, p, e); return;
     case 'supply_crate': return liftCrate(zone, p, e, at);
+    case 'siege_engine': return setOnFire(zone, p, e, at);
     case 'storehouse_chest': return deliver(zone, p, e);
     case 'waystone': return travel(zone, p);
     case 'merchant': case 'villager': case 'guard': {
@@ -42,24 +44,47 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
       emitAt(zone, { e: 'say', id: e.id, text: lines[(e.id + Math.floor(zone.now / 4000)) % lines.length]! }, e.move.x, e.move.z, p.id);
       return;
     }
-    default: // siege objects: M5
+    default: // scenery
   }
 }
 
 function liftCrate(zone: Zone, p: PlayerEntity, crate: NpcEntity, at: number): void {
   if (p.carrying !== null) return refuse(p, 'Your hands are full already.');
   if (!questForCrate(p, crate)) return refuse(p, 'Nobody asked you to move these.');
+  work(zone, p, WORLD_ABILITIES.use_crate, crate, at);
+}
+
+function work(zone: Zone, p: PlayerEntity, def: AbilityDef, on: NpcEntity, at: number): void {
   if (p.casting || p.mods.stunned) return;
-  const def = WORLD_ABILITIES.use_crate;
   // The client has drawn its bar already and needs a clear no.
   if (p.control.moving) { emitAt(zone, { e: 'castStop', src: p.id, abil: def.id, reason: 'moved' }, p.move.x, p.move.z, p.id); return; }
-  startWork(zone, p, def, crate.id, at);
+  startWork(zone, p, def, on.id, at);
+}
+
+/** The sabotage errand this engine is for, if the player is on one. */
+function questForEngine(p: PlayerEntity, engine: NpcEntity): QuestEntry | undefined {
+  if (engine.state === 'dead') return undefined;
+  return p.quests.active.find((q) => q.status === 'active' && q.def.objective.t === 'interact' && q.def.objective.object === 'siege_engine' && q.def.node === engine.node);
+}
+
+function setOnFire(zone: Zone, p: PlayerEntity, engine: NpcEntity, at: number): void {
+  if (engine.state === 'dead') return;
+  if (!questForEngine(p, engine)) return refuse(p, 'The elder would know how to deal with this.');
+  work(zone, p, WORLD_ABILITIES.use_engine, engine, at);
 }
 
 /** The bar is full. Returns false if the object or the reason to use it is gone. */
 export function finishWork(zone: Zone, p: PlayerEntity, id: number): boolean {
   const e = zone.npcs.get(id);
-  if (!e || !inReach(p, e) || e.role !== 'supply_crate') return false;
+  if (!e || !inReach(p, e)) return false;
+  if (e.role === 'siege_engine') {
+    const q = questForEngine(p, e);
+    // Someone else was faster: the work was for nothing, but the next engine is not far.
+    if (!q || !zone.living || !burnEngine(zone.living, e.id, p.id)) return false;
+    addProgress(p, q.def.id, 1);
+    return true;
+  }
+  if (e.role !== 'supply_crate') return false;
   const q = questForCrate(p, e);
   if (q?.def.objective.t !== 'deliver') return false;
   p.carrying = q.def.id;
@@ -95,13 +120,17 @@ function intern(use: InteractMeta['use'], ms = 0, quest: InteractMeta['quest'] =
   return m;
 }
 
+/** Asked for every object in view of every player, every tick: the common answers are ready made. */
+const NOTHING = intern(null), TALK = intern('talk');
+
 export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> {
   switch (e.role) {
     case 'elder': return intern('talk', 0, zone.living && e.node ? elderBusiness(zone.living, p, e.node) : null);
     case 'supply_crate': return questForCrate(p, e) ? intern('take', WORLD_ABILITIES.use_crate.castMs) : intern(null);
     case 'storehouse_chest': return questForChest(p, e) ? intern('deliver') : intern(null);
-    case 'merchant': case 'villager': return intern('talk');
+    case 'siege_engine': return questForEngine(p, e) ? intern('burn', WORLD_ABILITIES.use_engine.castMs) : intern(null);
+    case 'merchant': case 'villager': return TALK;
     case 'waystone': return intern('travel');
-    default: return intern(null);
+    default: return NOTHING;
   }
 }

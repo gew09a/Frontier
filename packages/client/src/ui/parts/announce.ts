@@ -11,6 +11,8 @@ const ERROR_MS = 1900, NOTICE_MS = 4200, ZONE_MS = 4200, LEVEL_MS = 5200, LEVEL_
 export interface Announcer extends Part {
   /** Until when a place name fills the top of the screen. */
   readonly titleUntil: number;
+  /** The same, or my own level-up. News waits for both. */
+  readonly busyUntil: number;
   /** A line of text under everything else at the top. */
   note(text: string, kind: string): void;
 }
@@ -58,6 +60,8 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     if (ev.kind === 'error') { error(ev.text); return; }
     // In the living world, parts/moments.ts knows what is really news.
     if (ev.kind === 'zone') { if (!state.world) card(ev.text); return; }
+    // So does the siege, and it adds what the server says to its own banner.
+    if (ev.kind === 'siege') return;
     // Small talk goes to the chat log only, and the quest tracker has its own way of telling.
     if (ev.kind === 'info' || ev.kind === 'quest') return;
     note(ev.text, ev.kind);
@@ -139,6 +143,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
 
   return {
     get titleUntil() { return zoneUntil; },
+    get busyUntil() { return Math.max(zoneUntil, lvUntil); },
     note,
     update(_dt, now) {
       watchNode(now);

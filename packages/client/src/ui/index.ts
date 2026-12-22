@@ -7,12 +7,8 @@
  *   windows  character, bag, loot, settings
  *   over     death overlay, tooltips
  *
- * Mounting points for later milestones. They are empty, already placed, and scale with the HUD.
- * Fill them from a part of your own; do not move them.
- *   #hud-siege    top centre, under the compass and the node sign, 560 px wide. M5 siege meter.
- *                 Titles and news sit below: raise --top-y (parts/sign.ts) by its height.
- *   #map-siege    top of the map's side panel. M5 state of the campaign.
- *   .spot__siege  on the map, over each settlement. M5 mark for a node under siege.
+ * Top centre, from the top: compass, then the sign of the place or the siege (#hud-siege), then the
+ * boss. parts/topStack.ts adds up their heights, and titles and news start below.
  */
 import type { ClientEvent, ClientEventOf, CreateModule, GameModule } from '../contracts.ts';
 import { createBindings } from '../input/bindings.ts';
@@ -24,12 +20,16 @@ import './css/notices.css';
 import './css/windows.css';
 import './css/frontier.css';
 import './css/map.css';
+import './css/siege.css';
+import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
 import { installKeys } from './keys.ts';
 import { keyLabel } from './logic/format.ts';
 import { createMapWindow } from './map/window.ts';
 import { createAnnouncer } from './parts/announce.ts';
+import { createBoons } from './parts/boons.ts';
+import { createBossFrame } from './parts/bossFrame.ts';
 import { createCastBar } from './parts/castBar.ts';
 import { createChat } from './parts/chat.ts';
 import { createCombatText } from './parts/combatText.ts';
@@ -43,9 +43,11 @@ import { createPerf } from './parts/perf.ts';
 import { createPlayerFrame } from './parts/playerFrame.ts';
 import { createPrompt } from './parts/prompt.ts';
 import { createScreenEdge } from './parts/screenEdge.ts';
+import { createSiege } from './parts/siege.ts';
 import { createSign } from './parts/sign.ts';
 import { createTargetFrame } from './parts/targetFrame.ts';
 import { createToaster } from './parts/toaster.ts';
+import { createTopStack } from './parts/topStack.ts';
 import { createTips } from './parts/tooltip.ts';
 import { createTracker } from './parts/tracker.ts';
 import { createXpBar } from './parts/xpBar.ts';
@@ -101,13 +103,20 @@ export const createHud: CreateModule = (g): GameModule => {
   const chat = createChat(ui);
   const death = createDeath(ui);
   const toaster = createToaster(ui), tracking = createTracking(ui), offers = createOffersWindow(ui, tracking), announcer = createAnnouncer(ui, column);
-  const compass = createCompass(ui, banner, tracking), sign = createSign(ui, banner, root, announcer);
-  div('', banner).id = 'hud-siege';
+  const calendar = createCalendar(ui), stack = createTopStack(root);
+  const compass = createCompass(ui, banner, tracking);
+  const signAt = div('', banner), siegeAt = div('', banner);
+  siegeAt.id = 'hud-siege';
+  const boss = createBossFrame(ui, banner, stack, interrupt);
+  const moments = createMoments(ui, column, toaster, announcer, tracking, calendar);
+  const siege = createSiege(ui, siegeAt, stack, () => boss.shown, () => moments.ending, () => ui.windows.toggle('map', true));
+  const sign = createSign(ui, signAt, stack, announcer, () => siege.here || boss.shown || moments.ending);
+  const player = createPlayerFrame(ui);
   const parts: Part[] = [
-    interrupt, createScreenEdge(ui), createNameplates(ui, interrupt), createCombatText(ui),
-    createPlayerFrame(ui), createTargetFrame(ui, interrupt), createHotbar(ui, interrupt), createXpBar(ui), createCastBar(ui),
-    createPrompt(ui), announcer, compass, sign, createTracker(ui, questList, tracking), createMoments(ui, column, toaster, announcer, tracking), chat, createPerf(ui), death,
-    createCharacterWindow(ui), createBagWindow(ui), createLoot(ui, toaster), toaster, offers, createMapWindow(ui, mapSheet, tracking), createMenu(ui),
+    interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, () => boss.id), createCombatText(ui),
+    player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt), createHotbar(ui, interrupt), createXpBar(ui), createCastBar(ui),
+    createPrompt(ui), announcer, compass, boss, siege, sign, createTracker(ui, questList, tracking), moments, chat, createPerf(ui), death,
+    createCharacterWindow(ui), createBagWindow(ui), createLoot(ui, toaster), toaster, offers, createMapWindow(ui, mapSheet, tracking, calendar), createMenu(ui),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
   off.push(installKeys(ui, chat, death, offers));

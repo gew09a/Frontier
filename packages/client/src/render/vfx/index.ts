@@ -11,7 +11,7 @@ import { CRIT, CRIT_RING, DOT, HEAL_DIRECT, HITS, HOT, HURT, IMMUNE } from './da
 import { boltFor, breakBits, fadeBits, fxFor, TIER_SCALE } from './data/index.ts';
 import * as W from './data/world.ts';
 import { useDirector, type FireEvent, type Hit } from './director.ts';
-import { createPlace } from './place.ts';
+import { createPlace, heft } from './place.ts';
 import { surfaceAt } from './surface.ts';
 import { createVolleys } from './volley.ts';
 import { createWarnings } from './warnings.ts';
@@ -20,6 +20,11 @@ import { createWarnings } from './warnings.ts';
 const SHAKE_NEAR = 6, SHAKE_FAR = 28;
 /** Trauma from being hit, by what hit me. */
 const HURT_SHAKE = { small: 0.07, medium: 0.16, large: 0.36 } as const;
+
+/** Body radius from which every step and the fall itself shake the ground: world bosses only. */
+const GIANT = 1.4;
+/** Champions and commanders go down with half of that weight. */
+const LORD = 0.97;
 
 export const createVfx: CreateModule = (ctx) => {
   const { state, bus } = ctx;
@@ -119,10 +124,13 @@ export const createVfx: CreateModule = (ctx) => {
       const r = place.from(ev.src, from, def?.fx.cast === 'dash' ? null : targetOf(ev));
       // Wind that belongs to a leaping body leaves with it.
       if (r && from === 'chest') r.frame = stage.frames.acquire(ev.src, 'chest');
+      const k = src && !(def && 'telegraph' in def) ? heft(place.radius(src)) : 1;
+      if (r) r.scale = k;
       at(fx.release, r);
       if (fx.ground) {
         const p = place.under(ev.src);
         if (p && ev.target !== null && targetOf(ev) !== null) { const t = place.entity(ev.target); if (t && src) { p.yaw = Math.atan2(t.x - src.x, t.z - src.z); p.dx = Math.sin(p.yaw); p.dz = Math.cos(p.yaw); } }
+        if (p) p.scale = k;
         at(fx.ground, p);
       }
       if (def?.id === 'volley') volleys.start(ev, def.area.k === 'aroundTarget' ? def.area.r : 5);
@@ -206,7 +214,7 @@ export const createVfx: CreateModule = (ctx) => {
       p.scale = isEnemy(e) ? Math.max(0.7, bulk(e) * 0.95) : 1;
       p.amount = isEnemy(e) ? Math.min(1.8, 0.5 + place.radius(e)) : 1;
       stage.play(isEnemy(e) ? W.DEATH_ENEMY : W.DEATH_PLAYER, p);
-      if (isEnemy(e) && place.radius(e) > 0.8) shake(0.3, e.x, e.z);
+      if (isEnemy(e) && place.radius(e) > LORD) { const g = place.under(ev.id); if (g) { g.scale = place.radius(e) > GIANT ? 1 : 0.5; stage.play(W.GIANT_FALL, g); } } else if (isEnemy(e) && place.radius(e) > 0.8) shake(0.3, e.x, e.z);
       bodies.died(ev.id);
     }),
     bus.on('respawn', (ev) => { const e = place.entity(ev.id); at(isEnemy(e) ? W.RESPAWN_ENEMY : W.RESPAWN_PLAYER, place.under(ev.id)); }),
@@ -215,11 +223,15 @@ export const createVfx: CreateModule = (ctx) => {
     bus.on('loot', () => { if (state.me) at(W.LOOT_TAKEN, place.under(state.me.id)); }),
     bus.on('local:footstep', (ev) => {
       const e = place.entity(ev.id);
+      if (e && place.radius(e) > GIANT) { stage.play(W.GIANT_STEP, stage.aim(ev.x, ev.y, ev.z)); return; }
       // Walking is silent on the eye; only running kicks anything up.
       if (!e || e.speed < PLAYER_SPEED * 0.72) return;
+      const under = surfaceAt(state.zone, ev.x, ev.z);
+      // Paving gives off no dust, unless something really heavy walks on it.
+      if (under === 'stone' && place.radius(e) < 0.8) return;
       const p = stage.aim(ev.x, ev.y, ev.z), l = Math.hypot(e.vx, e.vz) || 1;
       p.dx = e.vx / l; p.dz = e.vz / l; p.scale = Math.max(0.9, place.radius(e) * 1.7);
-      stage.play(surfaceAt(state.zone, ev.x, ev.z) === 'ash' ? W.FOOT_ASH : W.FOOT_DUST, p);
+      stage.play(under === 'ash' ? W.FOOT_ASH : W.FOOT_DUST, p);
     }),
     bus.on('local:jump', () => { if (state.me) at(W.JUMP_DUST, place.under(state.me.id)); }),
     bus.on('local:land', (ev) => { const p = state.me ? place.under(state.me.id) : null; if (p) { p.scale = 0.6 + 0.5 * clamp01(ev.speed / 12); stage.play(W.LAND_DUST, p); } }),

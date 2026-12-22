@@ -1,6 +1,6 @@
 # STATUS
 
-**Current milestone:** M5 — in progress
+**Current milestone:** M6 — in progress
 
 | Milestone | State | Evidence |
 |---|---|---|
@@ -8,14 +8,16 @@
 | M2 | done | `npm run verify:m2`: 313 unit/integration tests, 43 browser tests, balance bands asserted. 0 cast rollbacks at 0/60/120/200 ms RTT. 25 bots fighting: tick p95 5.5 ms. VFX peak 9 draw calls. Audio mix peak −6.6 dBFS, 0 clipped samples. |
 | M3 | done | `npm run verify:m3`: 383 tests, restart test 6/6 (`kill -9` keeps level, XP, gear, bag, position), 8 account browser tests, 15 M2 smoke tests. Simulated solo time to level 20: 9–10 h. |
 | M4 | done | `npm run verify:m4`: 600+ tests, 12 browser specs. 80 layout tests: every tier has its landmark on every node, every road reaches the centre. Killed (`kill -9`) 60 times during quest turn-ins: always all or nothing. 25 bots across the map: tick p95 5.5 ms. |
-| M5 | in progress | — |
-| M6–M7 | not started | — |
+| M5 | done | `npm run verify:m5`: a full siege played in the browser (camps, engine sabotage, supply run, boss, victory and defeat). Killed (`kill -9`) 40 times while a siege was being decided: always all or nothing. Balance band asserted for 1–40 players. |
+| M6 | in progress | — |
+| M7 | not started | — |
 
 ## Known issues
 - Built and verified on software rendering (no GPU, ~15–19 fps). Feel at 60/144 Hz and the *sound* of the audio need a human on real hardware.
 - Time does not advance while the server is down; quest cooldowns pause too.
 - A crash can lose about 10 s of activity counters (used for telemetry only).
-- The Proving Field waystone is drawn as crates; it needs its own model.
+- Dawnhold is never within two hops of a stronghold, so only an admin or dev command can besiege it.
+- The admin token is shared: the audit log records addresses, not people.
 - Docker Hub is unreachable from the build environment: `docker-compose.yml` passes `docker compose config` but the container itself has never been run here. All database tests ran against a native PostgreSQL 16.
 - `npm run dev -- --embedded` was tested on Linux only.
 - A server crash *during* a database outage loses what happened since the outage began (the server stops itself after 60 s without a database).

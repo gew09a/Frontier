@@ -1,8 +1,10 @@
-import { NODES, killNodeXp, nodeAt } from '@frontier/shared';
+import { BOSS_CAMP, NODES, killNodeXp, nodeAt } from '@frontier/shared';
 import type { EnemyEntity, PlayerEntity } from '../sim/entities.ts';
 import type { SpawnSlot, Zone } from '../sim/zone.ts';
 import { giveNodeXp } from './growth.ts';
 import { creditKill, dropCrate } from './questLog.ts';
+import { pushSiege } from './siege.ts';
+import { siegeAt } from './siegeState.ts';
 import { onGarrisonLoss } from './strongholds.ts';
 
 /** Combat reports here; the living world draws its conclusions. No-ops in the sandbox. */
@@ -17,6 +19,9 @@ export function onEnemyDied(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, 
     if (e.def.rank === 'champion' || e.def.rank === 'boss') w.store.count('boss_kills', where, e.def.id);
     if (where) giveNodeXp(w, where, killNodeXp(e.def.rank, e.level), earners[0]);
     for (const p of earners) creditKill(p, e);
+    const siege = where ? siegeAt(w, where) : undefined;
+    // What a champion calls up in the middle of a fight is part of him, not one more soldier less.
+    if (siege && e.summoner === null) pushSiege(w, siege, slot?.spawn.camp === BOSS_CAMP ? 'boss' : e.def.rank === 'normal' ? 'kill' : e.def.rank === 'elite' ? 'elite' : 'champion', earners);
   }
   if (slot) onGarrisonLoss(w, e, slot);
 }

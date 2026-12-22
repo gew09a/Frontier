@@ -53,7 +53,7 @@ export function createCastBar(ui: Ui): Part {
         abil = c.abil; start = c.start; progress = 0; last = -1;
         const work = (WORLD_ABILITIES as Readonly<Record<string, AbilityDef>>)[abil], def = work ?? ABILITIES[abil];
         name(def?.name ?? 'Working');
-        art.className = `cb__icon ${work ? iconClass('mk', abil === 'use_crate' ? 'crate' : 'hand') : iconClass('ab', abil)}`;
+        art.className = `cb__icon ${work ? iconClass('mk', abil === 'use_crate' ? 'crate' : abil === 'use_engine' || abil === 'use_standard' ? 'fire' : 'hand') : iconClass('ab', abil)}`;
         el.dataset.school = def?.school ?? 'physical';
         // Work with your hands ends with the first step, up to the last moment.
         slide.hidden = !!work;

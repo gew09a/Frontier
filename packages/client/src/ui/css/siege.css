@@ -1,0 +1,122 @@
+/* The siege: one tug-of-war bar in every size, the panel that hangs in a besieged town, the boss, the outcome. */
+
+/* ── The bar. Ours grows from the left, and has to stay past the notch ─────── */
+.war { --us: #35aaa1; --them: #a3262a; position: relative; display: flex; align-items: center; }
+.war__track { position: relative; flex: 1; height: 100%; overflow: hidden; border: 3px solid var(--ink); contain: strict; background: linear-gradient(color-mix(in oklab, var(--them) 74%, #ffb08a) 0 14%, var(--them) 14% 52%, color-mix(in oklab, var(--them) 74%, var(--ink)) 52%); }
+.war__ours, .war__flash { position: absolute; inset: 0; }
+.war__ours { background: linear-gradient(color-mix(in oklab, var(--us) 60%, #fff) 0 14%, var(--us) 14% 52%, color-mix(in oklab, var(--us) 76%, var(--ink)) 52%); will-change: transform; }
+.war__flash { background: #fff3c4; opacity: 0; }
+/* What one more quest would win. */
+.war__more { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(115deg, #ffe08a 0 5px, #e0a02e 5px 10px); }
+.war__clash { position: absolute; inset: 0; will-change: transform; }
+.war__clash::before { content: ""; position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; background: #fff3d8; border: solid var(--ink); border-width: 0 2px; }
+.war__knot { position: absolute; left: -8px; top: 50%; width: 16px; height: 16px; margin-top: -8px; rotate: 45deg; background: linear-gradient(135deg, #fff3d8 50%, #e0a02e 50%); border: 2.5px solid var(--ink); }
+.war__hold { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px dashed #fff3d8; margin-left: -1.5px; filter: drop-shadow(-1.5px 0 0 var(--ink)) drop-shadow(1.5px 0 0 var(--ink)); }
+.war__end { flex: none; width: 34px; height: 34px; position: relative; z-index: 1; }
+.war__end:first-child { margin-right: -7px; } .war__end:last-child { margin-left: -7px; }
+.war.is-losing { --us: #e0912e; } .war.is-dire { --us: #f0502c; }
+.war.is-victory { --us: #4fbf6a; } .war.is-defeat { --us: #7a6a72; }
+
+/* ── In the besieged town ─────────────────────────────────────────────────── */
+.siege { position: relative; width: 560px; margin-top: 6px; }
+.siege__board { border: 10px solid transparent; border-image: var(--frame-obsidian) 18 fill / 14px stretch; padding: 1px 6px 0; }
+.siege__head { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.siege__name { font: 700 21px/1.1 var(--serif); color: #ffd9b8; }
+.siege__stage { font: 700 14px/1 var(--sans); color: #ff9a6a; }
+.siege__next { flex: 1; text-align: right; font: 700 13px/1 var(--sans); color: var(--bone-dim); }
+.war--full { height: 26px; margin-top: 5px; }
+.war--full .war__end { width: 40px; height: 40px; }
+.siege__head { position: relative; }
+.siege__push { position: absolute; right: 0; top: -2px; padding: 3px 0 5px 24px; opacity: 0; transform-origin: right; font: 700 18px/1 var(--sans); color: #ffe08a; background: linear-gradient(90deg, transparent, var(--obsidian) 20px); }
+.siege__week, .sc__week { display: flex; gap: 3px; height: 9px; }
+.siege__week { margin: 7px 34px 0; }
+.siege__span, .sc__span { flex: 1 1 0; background: #150e1b; border: 2px solid var(--ink); outline: 1px solid rgb(255 243 216 / .16); }
+.siege__done, .sc__done { height: 100%; background: #8b7c70; transform-origin: left; }
+.is-now > .siege__done, .is-now > .sc__done { background: #ff8a3c; }
+.siege__foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 5px; font: 700 12.5px/1.2 var(--sans); color: var(--bone-dim); white-space: nowrap; }
+.siege__line { color: #a7e3dc; } .siege:is(.is-losing, .is-dire) .siege__line { color: #ff9a6a; }
+.siege__mine { color: #ffe08a; }
+.siege__board > * { transition: opacity .15s; }
+/* In a fight only the bar matters. */
+.siege__board.in-fight :is(.siege__week, .siege__foot, .siege__next) { display: none; }
+
+/* ── Elsewhere: a reminder, and a way to the map ──────────────────────────── */
+.hud .spill { display: flex; align-items: center; gap: 8px; height: 28px; margin-top: 6px; padding: 0 12px 0 5px; background: #2b2230; border: 3px solid var(--ink); box-shadow: inset 0 0 0 2px #8a2f2a; font: 700 13px/1 var(--sans); white-space: nowrap; }
+.hud .spill:hover { background: #45303f; }
+.spill__art { width: 24px; height: 24px; margin: -6px -2px -2px 0; }
+.spill__name { color: #ffd9b8; } .spill__stage { color: #ff9a6a; }
+.war--pill { width: 120px; height: 13px; } .war--pill .war__end { display: none; } .war--pill .war__track { border-width: 2px; }
+.war--pill .war__knot { width: 9px; height: 9px; left: -5px; margin-top: -4.5px; border-width: 1.5px; } .war--pill .war__hold { border-left-width: 2px; } .war--pill .war__clash::before { display: none; }
+
+/* ── World boss ───────────────────────────────────────────────────────────── */
+.boss { position: relative; width: 560px; margin-top: 8px; padding-left: 44px; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.boss__art { position: absolute; z-index: 1; left: -4px; top: -3px; width: 72px; height: 72px; }
+.boss__body { border: 10px solid transparent; border-image: var(--frame-obsidian) 18 fill / 14px stretch; padding: 0 4px 1px 22px; }
+.boss__head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 3px; }
+.boss__name { font: 700 23px/1 var(--serif); color: #ffd9b8; } .boss__title { font: 700 14px/1 var(--sans); color: #ff9a6a; }
+.boss__hp { --c: #d8321f; height: 24px; font: 700 15px/1 var(--sans); }
+.boss__notch { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: rgb(27 19 34 / .7); }
+.boss__num, .boss__pct { position: absolute; top: 50%; translate: 0 -50%; } .boss__num { left: 8px; } .boss__pct { right: 7px; }
+.ec--boss { position: absolute; left: 90px; right: 70px; bottom: -11px; height: 22px; font: 700 14px/1 var(--sans); }
+
+/* ── How it came out ──────────────────────────────────────────────────────── */
+.moment.is-end { align-items: flex-start; width: 620px; padding: 18px 40px 18px 34px; gap: 20px; }
+.moment.is-end::before { clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); }
+.moment.is-end::after { inset: -5px; clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px); }
+.moment.is-end .moment__art { width: 104px; height: 104px; margin: 0; }
+.moment.is-end .moment__title { font-size: 40px; -webkit-text-stroke-width: 7px; }
+.moment.is-end .moment__sub { font-size: 16px; }
+.moment__line { margin-top: 5px; padding-left: 16px; position: relative; font: 700 14.5px/1.3 var(--sans); }
+.moment__line::before { content: ""; position: absolute; left: 2px; top: .42em; width: 7px; height: 7px; rotate: 45deg; background: #ffd27a; border: 1.5px solid var(--ink); }
+.moment__mine { margin-top: 9px; font: 700 15px/1.3 var(--sans); color: #ffe08a; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.moment__calm { margin-top: 9px; padding: 5px 11px; width: max-content; max-width: 100%; font: 700 15px/1.3 var(--sans); color: var(--on-parch); background: var(--parch); border: 2.5px solid var(--ink); }
+
+/* ── Effects that last for days, before the ordinary ones ─────────────────── */
+.boons { position: absolute; left: 88px; bottom: calc(100% + 11px); display: flex; gap: 4px; }
+.boon { position: relative; width: 36px; height: 36px; background: #1f4c52; border: 2.5px solid var(--ink); outline: 2px solid var(--brass-mid); outline-offset: -4.5px; pointer-events: auto; }
+.boon[data-kind=affix] { background: #4b1d2a; outline-color: #ff6a24; }
+.boon__art { position: absolute; inset: 3px; }
+.boon__time { position: absolute; left: -6px; right: -6px; bottom: -8px; text-align: center; font: 700 12px/1 var(--sans); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+
+/* ── On the map ───────────────────────────────────────────────────────────── */
+.spot__siege { position: absolute; inset: 4% -14% -10%; display: none; transform-origin: bottom; pointer-events: none; }
+.spot:not([data-siege=""])[data-siege] .spot__siege { display: block; animation: blaze .34s infinite alternate steps(2, jump-none); }
+.spot:not([data-siege=""])[data-siege] .spot__ring::before { content: ""; position: absolute; inset: 0; border: 4px solid #ff3a1c; border-radius: 50%; }
+.spot:not([data-siege=""])[data-siege] .spot__badge { display: none; }
+@keyframes blaze { from { scale: 1 .94; } to { scale: .97 1.08; } }
+.march { animation: march 1s infinite linear; }
+@keyframes march { to { stroke-dashoffset: -15px; } }
+.hud.is-calm :is(.spot__siege, .march) { animation: none !important; }
+#map-siege:empty { display: none; }
+.hud .sc { display: block; width: calc(100% - 8px); margin-bottom: 9px; padding: 7px 9px 8px; text-align: left; font: 400 13px/1.3 var(--sans); background: #dfc08f; border: 3px solid #8a1626; outline: 2px solid var(--ink); outline-offset: -1px; }
+.hud .sc:hover { background: #e8cb9a; }
+.sc.is-victory { border-color: #1d6a70 !important; }
+.sc__head { display: flex; align-items: center; gap: 7px; }
+.sc__art { width: 24px; height: 24px; margin: -4px 0 0 -2px; }
+.sc__name { flex: 1; white-space: nowrap; font: 700 16px/1.1 var(--serif); color: #7a1424; } .is-victory .sc__name { color: #1d5a60; }
+.sc__stage { font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+.war--map { height: 20px; margin: 5px 0 4px; } .war--map .war__end { width: 28px; height: 28px; }
+.sc__line { font-weight: 700; color: #1d5a60; } .sc:is(.is-losing, .is-dire) .sc__line { color: #a8201a; }
+.sc__week { margin: 5px 0 4px; }
+.sc__next { font-weight: 700; }
+.sc__more { margin-top: 6px; padding-top: 5px; border-top: 2px solid #b79e6b; }
+.sc__mine { font-weight: 700; }
+.sc__boss:not(:empty) { margin-top: 3px; font-weight: 700; color: #a8201a; }
+
+/* ── Siege quests: red wax ────────────────────────────────────────────────── */
+.offers__page { position: relative; }
+.offers__seal { float: right; width: 52px; height: 52px; margin: -4px -2px 0 8px; }
+.offers__page.is-siege .offers__name { color: #8a1626; }
+.offers__page.is-siege .offers__goal { border-color: #8a1626; }
+.offers__page.is-siege .offers__story { margin-bottom: 9px; } .offers__page.is-siege .offers__pay { margin: 7px 0 10px; }
+.offers__war { margin: 0 0 10px; padding: 5px 9px 7px; background: #dfc08f; border: 2.5px solid #8a1626; }
+.offers__push { font-weight: 700; color: #7a1424; }
+.war--offer .war__knot { display: none; }
+.war--offer { height: 18px; margin-top: 4px; } .war--offer .war__end { width: 26px; height: 26px; }
+.offer.is-siege .offer__name { color: #8a1626; } .offer.is-siege.is-chosen .offer__name { color: #6a0f1c; }
+.quest__seal { display: none; }
+.quest.is-siege .quest__seal { display: block; position: absolute; left: 14px; bottom: -3px; width: 17px; height: 17px; }
+.quest.is-siege .quest__name { color: #ffb39c; }
+.hud .quest.is-siege.is-followed { border-image-source: var(--frame-obsidian); }
+.quest.is-siege.is-followed .quest__seal { left: auto; right: -6px; top: -7px; bottom: auto; width: 34px; height: 34px; }
+.quest.is-siege.is-followed .quest__name { padding-right: 24px; }

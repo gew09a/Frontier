@@ -19,3 +19,5 @@ export * from './data/quests.ts';
 export * from './frontier/terrain.ts';
 export * from './frontier/layout.ts';
 export * from './frontier/spawns.ts';
+export * from './data/siege.ts';
+export * from './frontier/siegeGround.ts';

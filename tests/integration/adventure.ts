@@ -69,9 +69,9 @@ export const start = async (db: string, env: Record<string, string> = {}): Promi
   return { child, ...(await ready(child)) };
 };
 /** Same login as before the restart: tokens survive it too. */
-export const returnTo = async (db: string, hero: Hero, env?: Record<string, string>): Promise<{ child: ChildServer; b: Bot }> => {
+export const returnTo = async (db: string, hero: Hero, env?: Record<string, string>): Promise<Awaited<ReturnType<typeof start>> & { b: Bot }> => {
   const s = await start(db, env);
-  return { child: s.child, b: await play(s.url, hero) };
+  return { ...s, b: await play(s.url, hero) };
 };
 
 /** The map as this player knows it: everything on joining, then what changed. */
@@ -98,10 +98,11 @@ export async function shapeTheWorld(b: Bot): Promise<void> {
   dev(b, { k: 'quest', id: 'cull:amberfield', progress: 3 });
   await b.waitFor('the second quest', () => quests(b).some((q) => q.def.id === 'cull:amberfield' && q.progress === 3));
 }
-/** Go and stand in front of the elder of Dawnhold. */
-export async function elder(b: Bot): Promise<number> {
-  const here = () => [...b.entities.values()].find((e) => e.d === 'elder' && Math.hypot(e.x - NODES.dawnhold.x, e.z - NODES.dawnhold.z) < NODES.dawnhold.radius);
-  dev(b, { k: 'teleport', x: NODES.dawnhold.x, z: NODES.dawnhold.z + 8 });
+/** Go and stand in front of the elder of a town. */
+export async function elder(b: Bot, node: NodeId = 'dawnhold'): Promise<number> {
+  const town = NODES[node];
+  const here = () => [...b.entities.values()].find((e) => e.d === 'elder' && Math.hypot(e.x - town.x, e.z - town.z) < town.radius);
+  dev(b, { k: 'teleport', x: town.x, z: town.z + 8 });
   await b.waitFor('the elder', () => here() !== undefined);
   const { x, z } = here()!;
   // Every teleport makes the client forget who is around, so wait until they are back in sight.

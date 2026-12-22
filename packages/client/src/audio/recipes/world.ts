@@ -16,6 +16,19 @@ export const stepAsh = (t: Track): void => {
   t.scatter(9, 0, 0.1, (at) => t.noise({ at, dur: 0.012, f: t.vary(2100, 0.4), q: 1.8, amp: (x) => 0.42 * (0.4 + 0.6 * t.rng()) * perc(0.0005, 0.007)(x) }));
   t.noise({ dur: 0.1, f: 800, q: 0.8, amp: (x) => 0.35 * bell(0.1, 0.25, 1.4)(x) });
 };
+export const stepStone = (t: Track): void => {
+  // Paving: a hard heel, then the toe a moment later. No rustle at all.
+  t.tone({ dur: 0.05, f: glide(t.vary(212, 0.1), 128, 0.02), amp: (x) => 0.62 * perc(0.0008, 0.022)(x) });
+  t.noise({ dur: 0.03, f: t.vary(2350, 0.18), q: 1.5, amp: (x) => 0.6 * perc(0.0005, 0.009)(x) });
+  t.noise({ at: t.vary(0.048, 0.2), dur: 0.025, f: t.vary(3100, 0.2), q: 1.7, amp: (x) => 0.24 * perc(0.0005, 0.007)(x) });
+  t.noise({ dur: 0.09, type: 'lp', f: 620, amp: (x) => 0.24 * perc(0.002, 0.045)(x) });
+};
+export const stepDirt = (t: Track): void => {
+  // Packed earth: a dull thud with a little loose grit on top.
+  t.tone({ dur: 0.09, f: glide(t.vary(92, 0.12), 52, 0.04), amp: (x) => 0.85 * perc(0.003, 0.055)(x) });
+  t.noise({ dur: 0.1, f: t.vary(980, 0.15), q: 0.7, amp: (x) => 0.75 * perc(0.004, 0.05)(x) });
+  t.scatter(4, 0.01, 0.09, (at) => t.noise({ at, dur: 0.012, f: t.vary(2500, 0.3), q: 1.4, amp: (x) => 0.13 * perc(0.0006, 0.008)(x) }));
+};
 export const stepHeavy = (t: Track): void => {
   t.tone({ dur: 0.26, f: glide(t.vary(74, 0.08), 36, 0.08), amp: (x) => 1.2 * perc(0.004, 0.17)(x) });
   t.noise({ dur: 0.14, type: 'lp', f: 700, amp: (x) => 0.5 * perc(0.004, 0.09)(x) });

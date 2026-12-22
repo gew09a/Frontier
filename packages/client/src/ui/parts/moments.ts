@@ -3,14 +3,24 @@ import { div, h, animate } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { questNews, rewards, objective, progressText, task, type Log, type QuestNews } from '../logic/quests.ts';
 import { isNear, lineUp, nameOf, newsOf, type Nodes } from '../logic/world.ts';
+import type { Calendar } from '../calendar.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 import type { Announcer } from './announce.ts';
+import { createSiegeNews } from './siegeNews.ts';
 import type { Toaster } from './toaster.ts';
 
-interface Moment { node: NodeId | null; tone: 'good' | 'bad' | 'quest'; icon: string; title: string; text: string }
+export interface Moment {
+  node: NodeId | null; tone: 'good' | 'bad' | 'quest'; icon: string; title: string; text: string;
+  /** 'heavy' stays longer; 'end' is a whole panel: how a week of war came out. */
+  weight?: 'heavy' | 'end' | undefined;
+  /** What came of it, one per line; my own part in it; and what I need not worry about. */
+  lines?: string[]; mine?: string; calm?: string;
+}
 
-const SHOW_MS = 5200, FIGHT_MS = 3000;
+const SHOW_MS = 5200, FIGHT_MS = 3000, HEAVY_MS = 7000, END_MS = 13_000, END_FIGHT_MS = 9000;
+/** News of a place under siege waits this long: the siege may have more to say about it. */
+const HOLD_MS = 1300;
 const QUEUE = 3;
 /** News from afar gives way to news from here, once it could be read. */
 const GLANCE_MS = 1800;
@@ -19,7 +29,7 @@ const BASELINE_MS = 3000;
 const CRIER_MS = 400;
 
 /** News of the war and of my own quests: a cloth banner for the big ones, toasts for the steps between. */
-export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, announcer: Announcer, tracking: Tracking): Part {
+export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, announcer: Announcer, tracking: Tracking, calendar: Calendar): Part & { /** The outcome of a siege fills the top. */ readonly ending: boolean } {
   const { state } = ui.g;
   const el = div('moment', column);
   el.hidden = true;
@@ -29,13 +39,17 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
   let until = 0, since = 0, current: Moment | null = null;
 
   const show = (m: Moment, now: number) => {
-    const ms = state.self?.combat ? FIGHT_MS : SHOW_MS;
+    const fight = !!state.self?.combat, end = m.weight === 'end';
+    const ms = end ? (fight ? END_FIGHT_MS : END_MS) : m.weight === 'heavy' ? HEAVY_MS : fight ? FIGHT_MS : SHOW_MS;
     el.replaceChildren();
-    el.className = `moment is-${m.tone}${state.self?.combat ? ' is-small' : ''}`;
+    el.className = `moment is-${m.tone}${end ? ' is-end' : fight && !m.weight ? ' is-small' : ''}`;
     div(`moment__art ${m.icon}`, el);
     const t = div('moment__text', el);
     h('div', 'moment__title', t, { text: m.title });
     div('moment__sub', t, m.text);
+    for (const l of m.lines ?? []) div('moment__line', t, l);
+    if (m.mine) div('moment__mine', t, m.mine);
+    if (m.calm) div('moment__calm', t, m.calm);
     el.hidden = false;
     until = now + ms;
     since = now;
@@ -46,6 +60,8 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
   const push = (m: Moment) => lineUp(queue, m, here(), QUEUE);
 
   // ── The war ──
+  const sieges = createSiegeNews(ui, push, announcer, calendar);
+  const held: { m: Moment; id: NodeId; at: number }[] = [];
   let nodes: Nodes | null = state.world?.nodes ?? null;
   const told: { name: string; at: number }[] = [];
   ui.on('local:world', (ev) => {
@@ -56,7 +72,8 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
       const a = before.get(id), b = now.get(id);
       const news = a && b ? newsOf(a, b, now) : null;
       if (!news) continue;
-      push({ node: id, tone: news.tone, icon: iconClass('nd', news.icon), title: news.title, text: news.text });
+      const m: Moment = { node: id, tone: news.tone, icon: iconClass('nd', news.icon), title: news.title, text: news.text };
+      if (sieges.involves(id)) held.push({ m, id, at: performance.now() }); else push(m);
       told.push({ name: nameOf(id), at: performance.now() });
       if (told.length > 9) told.shift();
     }
@@ -94,7 +111,10 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
   });
 
   return {
+    get ending() { return current?.weight === 'end'; },
     update(_dt, now) {
+      sieges.update(now);
+      while (held.length && now - held[0]!.at > HOLD_MS) { const w = held.shift()!; if (!sieges.covers(w.id)) push(w.m); }
       while (cries.length && now - cries[0]!.at > CRIER_MS) {
         const c = cries.shift()!;
         if (!told.some((t) => Math.abs(t.at - c.at) < CRIER_MS * 3 && c.text.includes(t.name))) announcer.note(c.text, 'zone');
@@ -103,8 +123,8 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
       if (now < until && !gives) return;
       current = null;
       if (!el.hidden) el.hidden = true;
-      // One big thing at a time: a place name goes first.
-      if (now < announcer.titleUntil) return;
+      // One big thing at a time: a place name or a new level goes first.
+      if (now < announcer.busyUntil) return;
       const next = queue.shift();
       if (next) show(next, now);
     },

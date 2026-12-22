@@ -53,7 +53,7 @@
 @keyframes uf-low { to { filter: brightness(1.45); } }
 
 .uf__auras { position: absolute; bottom: calc(100% + 13px); }
-.uf--me .uf__auras { left: 88px; }
+.uf--me .uf__auras { left: calc(88px + var(--boons, 0) * 40px); }
 .uf--target .uf__auras { left: 2px; bottom: calc(100% + 40px); }
 
 /* ── Target: cast or status line in the third row ── */

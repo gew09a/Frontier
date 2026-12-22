@@ -5,6 +5,9 @@ import type { PlayAt, Stage } from './core/stage.ts';
 /** Fallback anchor heights as a share of body height, for entities whose model is not built yet. */
 const HEIGHTS: Readonly<Record<AnchorName, number>> = { head: 0.92, chest: 0.64, handR: 0.55, handL: 0.55, muzzle: 0.7, feet: 0 };
 
+/** Effects are authored for people and man-sized champions; a world boss needs them bigger to be seen past his own body. */
+export const heft = (radius: number): number => Math.min(1.75, Math.max(1, radius / 1.05));
+
 export interface Place {
   entity(id: number | null): ClientEntity | null;
   anchor(id: number, name: AnchorName, out: THREE.Vector3): boolean;

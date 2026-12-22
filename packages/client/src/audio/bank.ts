@@ -49,7 +49,7 @@ export const BANK = {
   shadow_cast: def(E.shadowCast, 2.4, -24, 2, { takes: 1, loop: 0.3 }), shadow_release: def(E.shadowRelease, 0.45, -17, 3), shadow_hit: def(E.shadowHit, 0.6, -13, 4),
   lunge: def(E.lunge, 0.4, -17, 2), blade_sweep: def(E.bladeSweep, 1.0, -11, 5, { takes: 2, reach: 16 }), summon: def(E.summon, 1.3, -11.5, 5, { takes: 1, reach: 24 }), death_enemy: def(E.deathEnemy, 1.3, -16, 3), death_big: def(E.deathBig, 2.0, -11, 5, { takes: 1, reach: 20 }),
   // World and body
-  step_grass: def(W.stepGrass, 0.16, -27, 0, { takes: 6, reach: 6 }), step_ash: def(W.stepAsh, 0.16, -26, 0, { takes: 6, reach: 6 }), step_heavy: def(W.stepHeavy, 0.3, -21, 1, { takes: 4, reach: 9 }),
+  step_grass: def(W.stepGrass, 0.16, -27, 0, { takes: 6, reach: 6 }), step_ash: def(W.stepAsh, 0.16, -26, 0, { takes: 6, reach: 6 }), step_stone: def(W.stepStone, 0.14, -22.5, 0, { takes: 6, reach: 7 }), step_dirt: def(W.stepDirt, 0.15, -23.5, 0, { takes: 6, reach: 6 }), step_heavy: def(W.stepHeavy, 0.3, -21, 1, { takes: 4, reach: 9 }),
   jump: def(W.jump, 0.2, -26, 1), land: def(W.land, 0.24, -21, 1), dash: def(W.dash, 0.5, -17, 3, { takes: 2 }), heartbeat: def(W.heartbeat, 0.55, -17, 4, one), death_player: def(W.deathPlayer, 2.8, -12, 5, one), respawn: def(W.respawn, 1.9, -17, 4, one),
   level_up: def(W.levelUp, 1.9, -11.5, 5, one), loot_common: def(W.lootCommon, 0.6, -21, 3, one), loot_uncommon: def(W.lootUncommon, 0.8, -19, 3, one), loot_rare: def(W.lootRare, 1.1, -17, 4, one), loot_epic: def(W.lootEpic, 2.2, -14.5, 5, one),
   ui_click: def(W.uiClick, 0.06, -27, 2, ui), ui_error: def(W.uiError, 0.2, -25, 3, ui), ui_ready: def(W.uiReady, 0.3, -27, 2, ui), ui_target: def(W.uiTarget, 0.09, -29, 1, ui),

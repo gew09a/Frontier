@@ -9,7 +9,7 @@ import { createGauge } from './gauge.ts';
 /** Health fractions where the bar changes colour. */
 export const HURT_AT = 0.5, LOW_AT = 0.3;
 
-export function createPlayerFrame(ui: Ui): Part {
+export function createPlayerFrame(ui: Ui): Part & { readonly el: HTMLElement } {
   const { state } = ui.g;
   const root = div('uf uf--me', ui.layers.dock);
   const plate = div('uf__plate', root);
@@ -29,6 +29,7 @@ export function createPlayerFrame(ui: Ui): Part {
   let id = -1, last = 0;
 
   return {
+    el: root,
     update(dt, _now, srv) {
       const me = state.me, self = state.self, classId = state.classId;
       if (!me || !self || !classId) return;

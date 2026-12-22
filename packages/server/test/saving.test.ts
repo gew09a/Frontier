@@ -98,6 +98,9 @@ describe('the sandbox', () => {
     const api = accountApi(s.http);
     expect((await api.call('GET', '/api/config')).body).toEqual({ ephemeral: true, dev: true });
     expect(await api.call('POST', '/api/auth/login', { username: 'a', password: 'b' })).toMatchObject({ status: 503, body: { error: { code: 'unavailable' } } });
-    expect((await api.call('GET', '/api/health')).body).toMatchObject({ ok: true, db: null, unsaved: 0 });
+    const health = async (): Promise<any> => (await api.call('GET', '/api/health')).body;
+    // Healthy means ticking, and the first tick is a moment away.
+    for (let i = 0; i < 100 && !(await health()).ok; i++) await sleep(20);
+    expect(await health()).toMatchObject({ ok: true, db: null, unsaved: 0 });
   });
 });

@@ -3,6 +3,8 @@ import { div, h, keepFocusOut, textOf, type Writer } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { firstOffer, progressText, rewards, statusNow, task, waitText, type OfferStatus } from '../logic/quests.ts';
 import { standing } from '../logic/world.ts';
+import { points, pushOf, toneOf } from '../logic/siege.ts';
+import { createWarBar } from '../parts/warBar.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 
@@ -71,7 +73,7 @@ export function createOffersWindow(ui: Ui, tracking: Tracking): OffersWindow {
     while (rows.length > offers.length) rows.pop()!.el.remove();
     offers.forEach((o, i) => {
       const r = rows[i] ??= rowAt(i), s = st[i]!, mine = mineOf(o);
-      const look = `offer ${i === chosen ? 'is-chosen' : ''} is-${s}`, mark = `offer__mark ${MARK[s] ? iconClass('mk', MARK[s]) : ''}`;
+      const look = `offer ${i === chosen ? 'is-chosen' : ''} ${o.def.siegeId ? 'is-siege' : ''} is-${s}`, mark = `offer__mark ${o.def.siegeId && s !== 'ready' ? iconClass('mk', 'seal') : MARK[s] ? iconClass('mk', MARK[s]) : ''}`;
       if (r.el.className !== look) { r.el.className = look; r.el.setAttribute('aria-pressed', String(i === chosen)); }
       if (r.mark.className !== mark) r.mark.className = mark;
       r.name(o.def.name);
@@ -87,6 +89,8 @@ export function createOffersWindow(ui: Ui, tracking: Tracking): OffersWindow {
     const o = offers[chosen];
     if (!o) { div('offers__none', page, 'Nothing to do here right now. Come back later, or try the next town.'); return; }
     const s = st[chosen]!, mine = mineOf(o);
+    page.classList.toggle('is-siege', !!o.def.siegeId);
+    if (o.def.siegeId) div(`offers__seal ${iconClass('mk', 'seal')}`, page);
     div('offers__name', page, o.def.name);
     div('offers__story', page, o.def.text);
     const goal = div('offers__goal', page);
@@ -95,6 +99,13 @@ export function createOffersWindow(ui: Ui, tracking: Tracking): OffersWindow {
     const pay = div('offers__pay', page);
     div('offers__label', pay, 'Reward');
     for (const r of rewards(o.def)) div('offers__coin', pay, r);
+
+    const war = pushOf(o.def), siege = war ? state.sieges.find((x) => x.id === o.def.siegeId) : undefined;
+    if (war) {
+      const box = div('offers__war', page);
+      div('offers__push', box, `Pushes the siege back by up to ${points(war)}`);
+      if (siege) { const bar = createWarBar(box, 'war--offer'); bar.snap(siege.meter); bar.promise(war); bar.tone(toneOf(siege)); }
+    }
 
     const foot = div('offers__foot', page);
     const button = (text: string, cls: string, key: string, fn: () => void) => {

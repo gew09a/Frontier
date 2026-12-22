@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { frontierHeight, mulberry32, NODES, NODE_IDS, worldScatter, type NodeId, type WireNode, type ZoneDef } from '@frontier/shared';
+import { frontierHeight, mulberry32, NODES, NODE_IDS, worldScatter, type NodeId, type WireNode, type WireSiege, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
+import { createSiegeSky } from './siege.ts';
 import { viewFocus, worldUniforms } from '../../materials/index.ts';
 import { KIT } from '../kit/structures.ts';
 import { createLightRig } from '../lights.ts';
@@ -11,6 +12,8 @@ import { createGround } from './ground.ts';
 import { createGroundMesh } from './groundMesh.ts';
 import { createMood } from './mood.ts';
 import { prewarmLayouts } from '../../../layouts.ts';
+import { definitionFor } from '../../characters/registry.ts';
+import { warmBody } from '../../characters/view.ts';
 import { createNodeViews } from './nodes.ts';
 import { createPuffs } from './puffs.ts';
 import { createSkyline } from './skyline.ts';
@@ -22,6 +25,8 @@ const REFRESH_M = 7;
 
 export interface FrontierEnvironment extends EnvironmentView {
   setNodes(nodes: ReadonlyMap<NodeId, WireNode>): void;
+  /** Sky and camp smoke follow the campaign's stage; the buildings follow WireNode.damage. */
+  setSieges(sieges: readonly WireSiege[]): void;
   /** Triangles per kit model: [id:variant, near, far]. For budget checks. */
   kitStats(): [string, number, number][];
 }
@@ -29,6 +34,8 @@ export interface FrontierEnvironment extends EnvironmentView {
 /** The contiguous nine-node world. Built once behind the loading screen; nodes then change in place. */
 export function createFrontier(zone: ZoneDef): FrontierEnvironment {
   prewarmLayouts();
+  // A siege camp appears while people are playing nearby.
+  for (const def of ['siege_engine', 'war_standard', 'war_tent', 'ember_brazier']) warmBody(definitionFor(def, 'object'));
   const object = new THREE.Group();
   object.name = `env:${zone.id}`;
   const ground = createGround(), terrain = createGroundMesh(ground), foliage = createFoliage(ground), skyline = createSkyline();
@@ -47,13 +54,14 @@ export function createFrontier(zone: ZoneDef): FrontierEnvironment {
   const weather = createMood(sky, lights, mood);
   let lastX = Infinity, lastZ = Infinity, sincePlumes = 0, dirty = true;
   const nodes = createNodeViews(batch, ground, puffs, () => { dirty = true; });
-  const latest = new Map<NodeId, WireNode>();
+  const latest = new Map<NodeId, WireNode>(), siege = createSiegeSky();
 
   return {
     object, mood,
     sun: lights.sun,
     kitStats: () => batch.stats(),
     setNodes(next) { for (const [id, n] of next) latest.set(id, n); nodes.setNodes(next); dirty = true; },
+    setSieges(list) { if (siege.set(list)) dirty = true; },
     update(dt, timeSec, focus) {
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.75 + 0.45 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
@@ -65,17 +73,18 @@ export function createFrontier(zone: ZoneDef): FrontierEnvironment {
         batch.refresh(x, z);
         terrain.refresh(x, z);
         // Smoke is looked up again only when the set or the distance really changed.
-        if (dirty || ++sincePlumes > 2) { sincePlumes = 0; puffs.assign(batch.items, x, z); }
+        if (dirty || ++sincePlumes > 2) { sincePlumes = 0; puffs.assign(batch.items, x, z, siege.plumes); }
         dirty = false;
       }
       nodes.update(dt);
       ground.update(dt);
       puffs.update();
       foliage.update(x, z, coverDensity(latest, x, z));
-      drift.update(x, z);
+      const war = siege.at(latest, x, z);
+      drift.update(x, z, war);
       sky.position.set(x, 0, z);
       lights.follow(focus);
-      weather.update(dt, x, z);
+      weather.update(dt, x, z, war);
     },
     dispose() {
       viewFocus.on = false;

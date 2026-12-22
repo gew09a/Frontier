@@ -23,6 +23,12 @@ export type Drive =
   | { k: 'float'; bob: number; rate: number; spin?: number; orbit?: number }
   /** Pendulum: hangs toward the ground whatever its parent hand is doing. */
   | { k: 'hang'; stiff: number; swing: number }
+  /** Falls over once its owner is dead: angles, how far it drops, seconds before it starts and seconds it takes. */
+  | { k: 'topple'; rx?: number; rz?: number; drop?: number; after: number; secs: number }
+  /** Flames: always burning, or only `after` seconds dead. */
+  | { k: 'fire'; after?: number }
+  /** Puff of smoke climbing `h` in a loop, once dead. */
+  | { k: 'smoke'; h: number; phase: number }
   | { k: 'jaw' } | { k: 'string'; axis: 'y'; pull: number } | { k: 'prop' }
   /** Scaled by the view with cast intensity. */
   | { k: 'glow' } | { k: 'none' };

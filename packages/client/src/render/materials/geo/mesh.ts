@@ -41,7 +41,8 @@ export interface MeshBuilder {
 
 const hash = (n: number): number => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
-export function createMeshBuilder(): MeshBuilder {
+/** `skinned: false` skips the welded normals and weights that only characters use: several times faster. */
+export function createMeshBuilder(skinned = true): MeshBuilder {
   const pos: number[] = [], nor: number[] = [], smo: number[] = [], col: number[] = [], fx: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [];
   let parts = 0;
   const c = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 };
@@ -70,7 +71,7 @@ export function createMeshBuilder(): MeshBuilder {
         if (!q) { q = { n: [0, 0, 0], c: [0, 0, 0], k: 0, tris: [] }; groups.set(id, q); }
         q.n[0] += nx; q.n[1] += ny; q.n[2] += nz; q.tris.push(t);
         for (const i of [a, b, d]) { q.c[0] += p[i]!; q.c[1] += p[i + 1]!; q.c[2] += p[i + 2]!; q.k++; }
-        for (let e = 0; e < 3; e++) {
+        if (skinned) for (let e = 0; e < 3; e++) {
           const k = key(f[t + e]!);
           let w = weld.get(k);
           if (!w) { w = [0, 0, 0]; weld.set(k, w); }
@@ -98,35 +99,35 @@ export function createMeshBuilder(): MeshBuilder {
         for (const t of q.tris) for (let e = 0; e < 3; e++) {
           const vi = f[t + e]!;
           let out = local.get(vi);
-          if (out === undefined) {
-            out = pos.length / 3;
-            local.set(vi, out);
+          const fresh = out === undefined;
+          if (out === undefined) { out = pos.length / 3; local.set(vi, out); }
+          idx.push(out);
+          if (fresh) {
             const x = p[vi * 3]!, y = p[vi * 3 + 1]!, z = p[vi * 3 + 2]!;
             if (placing) {
               const q = placing.r ? rotate([x * k0, y * k0, z * k0], placing.r) : [x * k0, y * k0, z * k0], o = placing.p ?? at;
               pos.push(q[0]! + o[0], q[1]! + o[1], q[2]! + o[2]);
             } else pos.push(x + at[0], y + at[1], z + at[2]);
             if (paint.flatUp) nor.push(0, 1, 0); else nor.push(fn[0]!, fn[1]!, fn[2]!);
-            const w = weld.get(key(vi))!, wl = Math.hypot(...w) || 1;
-            smo.push(w[0] / wl, w[1] / wl, w[2] / wl);
+            if (skinned) { const w = weld.get(key(vi))!, wl = Math.hypot(...w) || 1; smo.push(w[0] / wl, w[1] / wl, w[2] / wl); }
             let m = 1;
             if (paint.fade) { const [y0, y1, k] = paint.fade; m = k + (1 - k) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); }
             col.push(c.r * m, c.g * m, c.b * m);
             fx.push(glow, paint.sway ? paint.sway(x, y, z) : paint.cast ?? 0, paint.line ?? 1);
+            if (!skinned) continue;
             const ws = typeof weights === 'function' ? weights(x, y, z) : weights;
             for (let k = 0; k < 4; k++) { si.push(ws[k]?.[0] ?? 0); sw.push(ws[k]?.[1] ?? 0); }
           }
-          idx.push(out);
         }
       }
     },
-    build(skinned) {
+    build(asSkin) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
       geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
       geo.setAttribute('aFx', new THREE.Float32BufferAttribute(fx, 3));
-      if (skinned) {
+      if (asSkin) {
         geo.setAttribute('aSmooth', new THREE.Float32BufferAttribute(smo, 3));
         geo.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(si, 4));
         geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));

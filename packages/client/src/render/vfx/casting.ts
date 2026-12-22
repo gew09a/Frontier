@@ -8,7 +8,7 @@ import type { BurstSpec } from './core/particles.ts';
 import { RAMP_ID } from './core/ramps.ts';
 import type { Stage } from './core/stage.ts';
 import type { CastFx } from './data/types.ts';
-import type { Place } from './place.ts';
+import { heft, type Place } from './place.ts';
 
 /**
  * Build-ups: everything that grows while a cast bar runs. Driven by state, not events, so a cast
@@ -52,11 +52,11 @@ export function createCasting(ctx: GameContext, stage: Stage, place: Place, fxFo
   };
 
   /** The thing being made, drawn directly: it lives exactly as long as the cast. */
-  const drawCore = (fx: CastFx, p: number, time: number): void => {
+  const drawCore = (fx: CastFx, p: number, time: number, k: number): void => {
     const c = fx.core;
     if (!c) return;
-    const ramp = RAMP_ID[c.ramp], size = lerp(c.size[0], c.size[1], 1 - (1 - p) * (1 - p)) * (1 + 0.06 * Math.sin(time * 31));
-    stage.glyphs.put(Glyph.halo, at.x, at.y, at.z, c.halo * (0.45 + 0.55 * p) * 1.6, c.halo * (0.45 + 0.55 * p) * 1.6, 0, ramp, 1, 0, 0.4, 0.75, 0);
+    const ramp = RAMP_ID[c.ramp], glow = c.halo * k * (0.45 + 0.55 * p) * 1.6, size = k * lerp(c.size[0], c.size[1], 1 - (1 - p) * (1 - p)) * (1 + 0.06 * Math.sin(time * 31));
+    stage.glyphs.put(Glyph.halo, at.x, at.y, at.z, glow, glow, 0, ramp, 1, 0, 0.4, 0.75, 0);
     if (c.shape === 'flame') {
       // Three licks around a hot heart, each on its own clock.
       q.setFromAxisAngle(UP, time * 3);
@@ -82,7 +82,7 @@ export function createCasting(ctx: GameContext, stage: Stage, place: Place, fxFo
         stage.solids.put('chunk', at.x + dir.x * size * 0.42, at.y + dir.y * size * 0.42, at.z + dir.z * size * 0.42, q, size * 0.62, size * 0.62, size * 0.34, OBSIDIAN, 1, 0);
       }
     }
-    const r = lerp(c.orbitR[0], c.orbitR[1], p), spin = time * (2.4 + 4.6 * p);
+    const r = k * lerp(c.orbitR[0], c.orbitR[1], p), spin = time * (2.4 + 4.6 * p);
     for (let i = 0; i < c.orbiters; i++) {
       const a = spin + (i / c.orbiters) * Math.PI * 2, tilt = Math.sin(a + i) * 0.45;
       dir.set(Math.cos(a), tilt * 0.4, -Math.sin(a)).normalize();
@@ -113,22 +113,24 @@ export function createCasting(ctx: GameContext, stage: Stage, place: Place, fxFo
         if (!t) continue;
         t.seen = frame;
         const p = clamp01((now - cast.start) / Math.max(1, cast.end - cast.start));
-        const spec = specsFor(fx);
+        // A telegraphed blow keeps its true size; everything else grows with its owner.
+        const spec = specsFor(fx), k = heft(place.radius(e)), floor = fx.sigil ? k : 1;
         if (!place.anchor(e.id, fx.anchor, at)) continue;
 
         t.gather += lerp(fx.gather.rate[0], fx.gather.rate[1], p) * dt;
         if (t.gather >= 1 && p < 0.94) {
           const play = stage.aim(at.x, at.y, at.z);
           play.frame = stage.frames.acquire(e.id, fx.anchor);
+          play.scale = k;
           while (t.gather >= 1) { t.gather--; stage.particles.burst(spec.gather, play, rng); }
         }
         if (spec.rise && fx.rise) {
           t.rise += lerp(fx.rise.rate[0], fx.rise.rate[1], p) * dt;
-          while (t.rise >= 1) { t.rise--; stage.particles.burst(spec.rise, stage.aim(e.x, e.y, e.z), rng); }
+          while (t.rise >= 1) { t.rise--; const up = stage.aim(e.x, e.y, e.z); up.scale = floor; stage.particles.burst(spec.rise, up, rng); }
         }
-        drawCore(fx, p, time);
+        drawCore(fx, p, time, k);
         if (fx.focus) {
-          const f = fx.focus, s = lerp(f.r[0], f.r[1], 1 - (1 - p) ** 2.2) * 2;
+          const f = fx.focus, s = lerp(f.r[0], f.r[1], 1 - (1 - p) ** 2.2) * 2 * k;
           stage.glyphs.put(Glyph.ring, at.x, at.y, at.z, s, s, 0, RAMP_ID[f.ramp], p > 0.9 ? 0 : 1, 0, 0.35 + 0.6 * p, 0.4, 0);
           // Four ticks turn into place as the draw completes; full draw flashes once on the point.
           if (p > 0.86) { const g = 0.5 + 1.4 * Math.sin(Math.min(1, (p - 0.86) / 0.14) * Math.PI); stage.glyphs.put(Glyph.glint, at.x, at.y, at.z, g, g, time * 2, RAMP_ID[f.ramp], 0, 0, 1, 0.5, 0); }
@@ -137,9 +139,9 @@ export function createCasting(ctx: GameContext, stage: Stage, place: Place, fxFo
           const s = fx.sigil;
           if (t.slot < 0) { t.slot = stage.decals.claim(); t.sx = Infinity; }
           if (t.slot >= 0) {
-            if (Math.abs(e.x - t.sx) + Math.abs(e.z - t.sz) > 0.12) { stage.decals.settle(t.slot, e.x, e.z, 0, s.r + 0.1, s.r + 0.1, 0); t.sx = e.x; t.sz = e.z; }
+            if (Math.abs(e.x - t.sx) + Math.abs(e.z - t.sz) > 0.12) { stage.decals.settle(t.slot, e.x, e.z, 0, s.r * floor + 0.1, s.r * floor + 0.1, 0); t.sx = e.x; t.sz = e.z; }
             const grow = clamp01((time - t.born) / 0.22);
-            stage.decals.put(t.slot, DecalStyle.sigil, s.r * (0.7 + 0.3 * grow), s.points, time * (0.5 + p * 1.6), RAMP_ID[s.ramp], s.stage, p, 1 - grow, 0, 0.6, 0, 0.35);
+            stage.decals.put(t.slot, DecalStyle.sigil, s.r * floor * (0.7 + 0.3 * grow), s.points, time * (0.5 + p * 1.6), RAMP_ID[s.ramp], s.stage, p, 1 - grow, 0, 0.6, 0, 0.35);
           }
         }
       }

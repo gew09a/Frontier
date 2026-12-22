@@ -28,7 +28,7 @@ export function baseTone(x: number, z: number, slope: number, out: THREE.Color, 
   out.lerp(hex(ash > 0.5 ? '#4a3c46' : PAL.stoneShade), smoothstep(0.03, 0.12, slope) * 0.7);
 }
 
-export interface NodeGround { /** Settled radius. */ r: number; grade: number; corrupt: number; /** Radius the corruption reaches. */ reach: number }
+export interface NodeGround { /** Settled radius. */ r: number; grade: number; corrupt: number; /** Radius the corruption reaches. */ reach: number; /** Siege damage 0-3: scorched patches inside and around the walls. */ burn?: number }
 
 export function nodeGround(n: Pick<WireNode, 'owner' | 'tier' | 'stronghold' | 'ruined'>, throne: boolean): NodeGround {
   if (n.owner === 'ai') return { r: throne ? 40 : [0, 19, 26.5, 31.5][n.stronghold]!, grade: n.stronghold >= 2 ? GRADE.paved : GRADE.packed, corrupt: 1, reach: throne ? 105 : [0, 40, 54, 68][n.stronghold]! };
@@ -127,6 +127,11 @@ export function createGround(): GroundData {
       // Corruption creeps out in tongues, further along the roads it marches down.
       const tongue = noise2(x * 0.06 + 30, z * 0.06) * 0.65 + noise2(x * 0.19, z * 0.19 + 8) * 0.35, road = m[i]! / 255;
       m[i + 2] = 255 * g.corrupt * smoothstep(1, 0.55, d / Math.max(1, g.reach) + (tongue - 0.5) * 0.7 - road * 0.18);
+      if (g.burn) {
+        // Blast marks: blotches that widen and join up as the siege goes on, reaching past the walls.
+        const blot = noise2(x * 0.2 + 70, z * 0.2) * 0.6 + noise2(x * 0.47 - 20, z * 0.47) * 0.4, edge = 1 - smoothstep(g.r + 4, g.r + 9 + g.burn * 9, d);
+        m[i + 2] = Math.max(m[i + 2]!, 255 * edge * smoothstep(0.7 - g.burn * 0.085, 0.8 - g.burn * 0.085, blot) * (0.52 + g.burn * 0.12));
+      }
       m[i + 3] = 255 * Math.max(d < g.r + 3 ? g.grade : 0, g.corrupt ? 0 : g.grade * (1 - smoothstep(g.r + 6, g.r + 36, d)));
     }
   };

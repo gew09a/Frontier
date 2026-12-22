@@ -141,7 +141,7 @@ export const ENEMY_FX: Readonly<Record<string, AbilityFx>> = {
   },
 };
 
-const GREATSWORD: Seq = [{ k: 'arc', style: 'slash', ramp: 'ember', stage: [0.2, 2], ms: 270, r: [3.5, 3.8], width: [1.15, 0.7], span: [-1.4, 1.4], roll: 0.5, lift: 0.2 }];
+const GREATSWORD: Seq = [{ k: 'arc', style: 'slash', ramp: 'ember', stage: [0.2, 2], ms: 290, r: [3.4, 3.75], width: [1.6, 1.0], span: [-1.4, 1.4], y: -0.95, roll: 0.42, lift: 0.35 }];
 
 /** Melee trails for basic attacks. Two crossing cuts per second is noise, so these are thin and short. */
 export const AUTO_SWING: Readonly<Record<string, Seq>> = {
@@ -154,7 +154,13 @@ export const AUTO_SWING: Readonly<Record<string, Seq>> = {
   ],
   champion: GREATSWORD,
   commander: GREATSWORD,
-  worldboss: [{ k: 'arc', style: 'slash', ramp: 'ember', stage: [0.2, 2.2], ms: 360, r: [5.2, 5.7], width: [2.0, 1.2], span: [-1.4, 1.4], roll: 0.3, lift: 0.3 }],
+  // Played from a chest three metres up: brought down to where the paw goes, or the camera sees the ribbon edge-on.
+  worldboss: [
+    { k: 'arc', style: 'slash', ramp: 'ember', stage: [0.1, 2.2], ms: 440, r: [4.9, 5.6], width: [2.8, 1.8], span: [-1.4, 1.4], y: -1.9, roll: 0.2, lift: 0.7 },
+    { k: 'arc', at: 30, style: 'slash', ramp: 'obsidian', stage: [0, 2], ms: 380, r: [3.6, 4.0], width: [1.1, 0.6], span: [-1.3, 1.3], y: -1.5, roll: 0.26 },
+    { k: 'burst', at: 70, shape: 'puff', n: 12, ramp: 'haze', stage: [0.4, 2.8], life: [380, 700], size: [0.35, 0.7], curve: 'puff', along: [6, 12], cone: 1.0, up: [-1, 0.6], drag: 3.4, align: 'tumble', spin: [1, 3] },
+    { k: 'burst', at: 60, shape: 'shard', n: 14, ramp: 'ember', stage: [0, 3], glow: 1, life: [260, 520], size: [0.08, 0.16], long: 2.2, stretch: 0.2, along: [6, 14], cone: 1.0, up: [-2, 1.5], drag: 2 },
+  ],
   cinderling: [{ k: 'burst', shape: 'flame', n: 5, ramp: 'ember', stage: [0.2, 3.4], glow: 1, life: [180, 320], size: [0.1, 0.18], long: 1.5, along: [3, 6], cone: 0.7, drag: 5 }],
 };
 export const AUTO_SWING_FALLBACK = AUTO_SWING.skirmisher!;

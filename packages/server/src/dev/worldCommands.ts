@@ -1,4 +1,4 @@
-import { NODES, ROADS, roadExits, type DevCommand, type NodeId, type NodeState, type SceneId } from '@frontier/shared';
+import { NODES, NODE_IDS, ROADS, TOWN_RADIUS, marchRoute, roadExits, siegeSource, type DevCommand, type NodeId, type NodeState, type SceneId } from '@frontier/shared';
 import { isClear } from '../sim/ai/steering.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { resetEnemies } from '../sim/spawner.ts';
@@ -6,9 +6,12 @@ import { spawnPoint } from '../sim/spawnPoint.ts';
 import { movePlayer, type World } from '../sim/world.ts';
 import type { Zone } from '../sim/zone.ts';
 import { giveNodeXp } from '../world/growth.ts';
-import { advanceDays, describeNode, mutateNodes, settle, type LivingWorld } from '../world/living.ts';
+import { advanceDays, describeNode, mutateNodes, setClock, settle, type LivingWorld } from '../world/living.ts';
 import { addProgress, findQuest, standingQuest } from '../world/questLog.ts';
 import { addQuest } from '../world/questGiver.ts';
+import { callOffSiege, declareSiege, endSiege, setSiege, type SiegeResult } from '../world/siege.ts';
+import { findSiegeQuest } from '../world/siegeQuests.ts';
+import { siegeAt, siegeById } from '../world/siegeState.ts';
 
 /** Dev commands about the living map. They use the same doors as the game: mutateNodes, giveNodeXp, settle. */
 
@@ -61,7 +64,7 @@ export function runWorldCommand(w: LivingWorld, p: PlayerEntity, cmd: DevCommand
       advanceDays(w, cmd.days);
       return note(p, `It is day ${w.day.toFixed(1)}.`);
     case 'quest': {
-      const def = findQuest(p, cmd.id)?.def ?? standingQuest(cmd.id);
+      const def = findQuest(p, cmd.id)?.def ?? findSiegeQuest(w, cmd.id) ?? standingQuest(cmd.id);
       if (!def) return note(p, `Unknown quest "${cmd.id}".`, 'error');
       if (!findQuest(p, cmd.id)) addQuest(p, def);
       const { active } = p.quests;
@@ -72,15 +75,31 @@ export function runWorldCommand(w: LivingWorld, p: PlayerEntity, cmd: DevCommand
     case 'resetZone': {
       const saved = [...w.beforeScene.values()];
       w.beforeScene.clear();
+      const staged = siegeById(w, w.war.scene ?? undefined);
+      if (staged) callOffSiege(w, staged);
       mutateNodes(w, (states) => { for (const s of saved) states[s.id] = s; });
       settle(w);
       return;
     }
+    case 'siegeDeclare': return say(p, declareFromAnywhere(w, cmd.node, cmd.intensity));
+    case 'siegeSet': return say(p, setSiege(w, siegeAt(w, cmd.node)?.record.id ?? '', cmd));
+    case 'siegeEnd': return say(p, endSiege(w, siegeAt(w, cmd.node)?.record.id ?? '', cmd.outcome));
+    case 'clock':
+      setClock(w, 3_600_000 / cmd.scale);
+      return note(p, `${cmd.scale} game days per hour.`);
     default:
   }
 }
 
+const say = (p: PlayerEntity, r: SiegeResult): void => note(p, r.ok ? 'Done.' : r.reason, r.ok ? 'info' : 'error');
+
+/** Developers may send an army right across the map. */
+const declareFromAnywhere = (w: LivingWorld, node: NodeId, intensity: 1 | 2 | 3): SiegeResult => declareSiege(w, node, intensity, 'dev', siegeSource(w.states, node) ?? siegeSource(w.states, node, NODE_IDS.length));
+
 // ── Scenes ──────────────────────────────────────────────────────────────────────
+
+/** Early in the assault, with the town already burning. */
+const SCENE_SIEGE = { day: 3.2, meter: -45 } as const;
 
 /** Remember how a node was before a scene changed it, so that `resetZone` can put it back. */
 function setForScene(w: LivingWorld, wish: SetNode): void {
@@ -140,7 +159,24 @@ export function enterScene(world: World, p: PlayerEntity, scene: SceneId): { ok:
       movePlayer(world, p, 'frontier', outsideGate(zone, 'broken_spire', walls + 13));
       return { ok: true, message: `Scene: ${NODES.broken_spire.name}, ${describeNode(w.states.broken_spire)}` };
     }
-    case 'active_siege': return { ok: false, message: 'Scene "active_siege" arrives with sieges (M5).' };
+    case 'active_siege': {
+      if (w.states.dawnhold.tier < 2 || w.states.dawnhold.ruined) setForScene(w, { node: 'dawnhold', tier: 2 });
+      const old = siegeAt(w, 'dawnhold');
+      // Recovering from the last one: that would leave nothing to look at.
+      if (old?.record.stage === 'aftermath') callOffSiege(w, old);
+      if (!siegeAt(w, 'dawnhold')) {
+        const r = declareFromAnywhere(w, 'dawnhold', 2);
+        if (!r.ok) return { ok: false, message: r.reason };
+        w.war.scene = r.id;
+      }
+      const { record } = siegeAt(w, 'dawnhold')!;
+      setSiege(w, record.id, { day: SCENE_SIEGE.day, meter: SCENE_SIEGE.meter });
+      // Everyone in place already: a scene is something to walk into, not to wait for.
+      for (const slot of zone.slots) if (slot.spawn.role === 'siege' && slot.entityId === null) slot.respawnAt = 0;
+      const { x, z } = NODES.dawnhold, tier = w.states.dawnhold.tier, gate = marchRoute('dawnhold', record.fromNodeId, tier).at(-1)!, k = (TOWN_RADIUS[tier]! + 5) / Math.hypot(gate.x - x, gate.z - z);
+      movePlayer(world, p, 'frontier', standNear(zone, x + (gate.x - x) * k, z + (gate.z - z) * k, x, z));
+      return { ok: true, message: `Scene: ${NODES.dawnhold.name} under siege` };
+    }
   }
 }
 

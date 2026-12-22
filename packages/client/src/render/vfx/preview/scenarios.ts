@@ -68,6 +68,20 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
   interrupt: enemy('cultist', 'e_ash_bolt', 2.6, [1.0, 1.16, 1.22, 1.27, 1.38, 1.6], { stop: 1200, interrupt: true }),
   tele_stop: enemy('brute', 'e_ground_slam', 4, [0.8, 1.02, 1.08, 1.14, 1.2, 1.3], { stop: 1000 }),
 
+  // The two big ones at true scale. Morghul stands 2.8 people tall: these check what a melee player sees.
+  boss_sweep: enemy('worldboss', 'e_sweeping_blade', 5, [0.2, 0.8, 1.35, 1.48, 1.56, 1.8]),
+  boss_slam: enemy('worldboss', 'e_ground_slam', 4.6, [0.2, 0.9, 1.5, 1.7, 1.78, 2.2]),
+  boss_cinderfall: enemy('worldboss', 'e_cinderfall', 10, [0.3, 1.3, 1.72, 1.82, 2.3, 2.85], { pitch: 0.42 }),
+  boss_dread: enemy('worldboss', 'e_dread_bolt', 14, [0.4, 1.4, 2.4, 2.65, 3.0, 3.25], { hero: 'ranger' }),
+  boss_call: enemy('worldboss', 'e_call_cinders', 9, [0.3, 0.9, 1.15, 1.25, 1.5, 1.9]),
+  boss_auto: { times: [0.12, 0.42, 0.53, 0.58, 0.64, 0.75], run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'worldboss', 0, 5, o, h); w.after(100, () => w.auto(t, h, o.crit)); } },
+  boss_death: { times: [0.15, 0.5, 1.0, 1.5, 2.1, 3.2], run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'worldboss', 0, 6, o, h); w.after(100, () => { w.hurt(h, t, 'shield_slam', 'physical', true); w.kill(t, h, true); }); } },
+  cmd_sweep: enemy('commander', 'e_sweeping_blade', 4.5, [0.2, 0.8, 1.35, 1.48, 1.54, 1.75]),
+  cmd_slam: enemy('commander', 'e_ground_slam', 3.6, [0.2, 0.9, 1.5, 1.7, 1.78, 2.1]),
+  cmd_dread: enemy('commander', 'e_dread_bolt', 11, [0.4, 1.4, 2.4, 2.6, 2.95, 3.2], { hero: 'ranger' }),
+  cmd_auto: { times: [0.12, 0.28, 0.4, 0.48, 0.55, 0.75], run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'commander', 0, 3.4, o, h); w.after(100, () => w.auto(t, h, o.crit)); } },
+  cmd_death: { times: [0.15, 0.4, 0.8, 1.2, 1.7, 2.6], run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'commander', 0, 4, o, h); w.after(100, () => { w.hurt(h, t, 'shield_slam', 'physical', true); w.kill(t, h, true); }); } },
+
   death: { times: [0.12, 0.25, 0.5, 0.9, 1.4, 2.2], run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'skirmisher', 0, 3, o, h); w.after(100, () => { w.hurt(h, t, 'shield_slam', 'physical', true); w.kill(t, h, true); }); } },
   corpse: { times: [23.6, 24.0, 24.3, 24.6, 24.9, 25.2], run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'skirmisher', 0, 3, o, h); w.after(50, () => w.kill(t, h, false)); } },
   loot: { times: [1.5, 2.0, 2.5, 3.0, 3.5, 4.0], run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'skirmisher', 0, 5, o, h), b = foe(w, 'brute', 4, 9, o, h); w.after(50, () => { w.kill(t, h, true); w.kill(b, h, true); }); } },

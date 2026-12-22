@@ -35,6 +35,10 @@ const dev = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('addNodeXp'), node, amount: z.number().min(0).max(100_000) }),
   z.strictObject({ k: z.literal('advanceDays'), days: z.number().min(0).max(365) }),
   z.strictObject({ k: z.literal('quest'), id: key, progress: z.number().int().min(0).max(1000) }),
+  z.strictObject({ k: z.literal('siegeDeclare'), node, intensity: z.union([z.literal(1), z.literal(2), z.literal(3)]) }),
+  z.strictObject({ k: z.literal('siegeSet'), node, meter: z.number().min(-99.9).max(99.9).optional(), day: z.number().min(0).max(7).optional() }),
+  z.strictObject({ k: z.literal('siegeEnd'), node, outcome: z.enum(['victory', 'defeat']) }),
+  z.strictObject({ k: z.literal('clock'), scale: z.number().min(0.001).max(10_000) }),
 ]);
 
 export const clientMsgSchema = z.discriminatedUnion('t', [
@@ -90,3 +94,17 @@ export const createCharacterSchema = z.strictObject({
 export const deleteCharacterSchema = z.strictObject({ confirmName: z.string().max(64) });
 export const characterIdSchema = z.uuid();
 export const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+
+// ── Admin API ───────────────────────────────────────────────────────────────────
+
+const atLeastOne = (v: object): boolean => Object.values(v).some((x) => x !== undefined);
+export const siegeIdSchema = z.string().min(1).max(64).regex(/^[a-z0-9_:-]+$/i);
+export const adminSiegeSchema = z.strictObject({ node, intensity: z.union([z.literal(1), z.literal(2), z.literal(3)]) });
+export const adminSiegeSetSchema = z.strictObject({ meter: z.number().min(-100).max(100).optional(), day: z.number().min(0).max(7).optional() })
+  .refine(atLeastOne, 'Give a meter, a day, or both.');
+export const adminSiegeEndSchema = z.strictObject({ outcome: z.enum(['victory', 'defeat']) });
+export const adminClockSchema = z.strictObject({
+  /** Game days per real hour. Null: back to what the server is configured with. */
+  scale: z.number().positive().max(10_000).nullable().optional(),
+  advanceDays: z.number().positive().max(30).optional(),
+}).refine(atLeastOne, 'Give a scale, days to advance, or both.');

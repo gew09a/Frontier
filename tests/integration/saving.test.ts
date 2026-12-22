@@ -175,22 +175,22 @@ describe('order', () => {
     const first = (await store.open(await accountOf(hero), hero.character.id))!;
     const sword = item('sword');
     const at = (xp: number): typeof first.state => ({ ...first.state, xp, at: { x: 1, z: 1, yaw: 0 } });
-    const none = { remove: [], put: [] }, quests = none, all: ItemChanges = { remove: 'all', put: [] };
+    const none = { remove: [], put: [] }, quests = none, claims: string[] = [], all: ItemChanges = { remove: 'all', put: [] };
     const bag = (i: ItemInstance): ItemChanges => ({ remove: [], put: [{ ...i, location: 'bag', bag_pos: 0 }] });
-    expect(await store.save({ ...first, version: 6, state: at(60), items: bag(sword), quests })).toBe(true);
+    expect(await store.save({ ...first, version: 6, state: at(60), items: bag(sword), quests, claims })).toBe(true);
     // The late one also carries an item change, which must not get through either.
-    expect(await store.save({ ...first, version: 5, state: at(50), items: all, quests: { remove: 'others', put: [] } })).toBe(false);
-    expect(await store.save({ ...first, version: 6, state: at(50), items: none, quests })).toBe(false);
+    expect(await store.save({ ...first, version: 5, state: at(50), items: all, quests: { remove: 'others', put: [] }, claims })).toBe(false);
+    expect(await store.save({ ...first, version: 6, state: at(50), items: none, quests, claims })).toBe(false);
     expect(await row(hero)).toMatchObject({ xp: 60, save_version: '6' });
     expect(await itemRows(hero)).toHaveLength(1);
 
     const second = (await store.open(await accountOf(hero), hero.character.id))!;
     expect(second.version).toBe(6);
-    expect(await store.save({ ...first, version: 99, state: at(990), items: all, quests: { remove: 'others', put: [] } })).toBe(false);
-    expect(await store.save({ ...second, version: 7, state: at(70), items: none, quests })).toBe(true);
+    expect(await store.save({ ...first, version: 99, state: at(990), items: all, quests: { remove: 'others', put: [] }, claims })).toBe(false);
+    expect(await store.save({ ...second, version: 7, state: at(70), items: none, quests, claims })).toBe(true);
 
     const thief = (await store.open(await accountOf(other), other.character.id))!;
-    await expect(store.save({ ...thief, version: 1, state: at(5), items: bag(sword), quests })).rejects.toThrow(/character_items_pkey/);
+    await expect(store.save({ ...thief, version: 1, state: at(5), items: bag(sword), quests, claims })).rejects.toThrow(/character_items_pkey/);
     // All or nothing: the row did not change either.
     expect(await row(other)).toMatchObject({ xp: 0, save_version: '0' });
     expect(await itemRows(other)).toEqual([]);

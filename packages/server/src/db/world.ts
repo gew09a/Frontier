@@ -5,15 +5,17 @@ import { ConfigError } from '../config.ts';
 import { writeCharacter, type CharacterSave } from './characters.ts';
 import type { Database, Sql } from './database.ts';
 import { sqlState } from './database.ts';
+import { readSieges, writeSieges, type SiegeChanges } from './sieges.ts';
 
 /** The world as taken out of the database for running it. */
 export interface OpenedWorld extends WorldSnapshot { lease: string; version: number; counterBatch: number }
 
-export interface WorldSave {
+export interface WorldSave extends SiegeChanges {
   lease: string;
   version: number;
   day: number;
   clockMs: number;
+  dayMs: number | null;
   nodes: readonly NodeState[];
   /** Characters whose changes belong to the same moment and must not be stored without the nodes, or the other way round. */
   characters: readonly CharacterSave[];
@@ -61,7 +63,7 @@ export function createWorldRows(db: Database): WorldRows {
     open: () => db.tx(async (sql) => {
       await sql('insert into world_state default values on conflict do nothing');
       const lease = randomUUID();
-      const state = await sql<{ day: number; clock_ms: number; save_version: string; counter_batch: string }>('update world_state set lease = $1 returning day, clock_ms, save_version, counter_batch', [lease]);
+      const state = await sql<{ day: number; clock_ms: number; day_ms: number | null; save_version: string; counter_batch: string }>('update world_state set lease = $1 returning day, clock_ms, day_ms, save_version, counter_batch', [lease]);
       const w = state.rows[0]!;
       let nodes = (await sql<NodeRow>('select id, owner, tier, xp, stronghold, stronghold_growth, pressure, ruined, pvp_enabled from nodes')).rows;
       if (nodes.length === 0 && w.save_version === '0') {
@@ -70,12 +72,12 @@ export function createWorldRows(db: Database): WorldRows {
       }
       const missing = NODE_IDS.filter((id) => !nodes.some((n) => n.id === id));
       // Filling the gaps would quietly undo what players built, so a person has to look at it.
-      if (missing.length > 0) throw new ConfigError(`the world in the database is damaged: ${missing.length} of ${NODE_IDS.length} nodes are missing (${missing.join(', ')}). Nothing was changed. Restore a backup, or empty both "nodes" and "world_state" to start a new world.`);
-      return { day: w.day, clockMs: w.clock_ms, nodes: nodes.map(fromRow), lease, version: Number(w.save_version), counterBatch: Number(w.counter_batch) };
+      if (missing.length > 0) throw new ConfigError(`the world in the database is damaged: ${missing.length} of ${NODE_IDS.length} nodes are missing (${missing.join(', ')}). Nothing was changed. Restore a backup, or start a new world by emptying "sieges", "world_modifiers", "nodes" and "world_state".`);
+      return { day: w.day, clockMs: w.clock_ms, dayMs: w.day_ms, nodes: nodes.map(fromRow), ...(await readSieges(sql)), lease, version: Number(w.save_version), counterBatch: Number(w.counter_batch) };
     }),
 
-    save: ({ lease, version, day, clockMs, nodes, characters }) => db.tx(async (sql) => {
-      const world = await sql('update world_state set save_version = $2, day = $3, clock_ms = $4, updated_at = now() where lease = $1 and save_version < $2', [lease, version, day, clockMs]);
+    save: ({ lease, version, day, clockMs, dayMs, nodes, characters, ...sieges }) => db.tx(async (sql) => {
+      const world = await sql('update world_state set save_version = $2, day = $3, clock_ms = $4, day_ms = $5, updated_at = now() where lease = $1 and save_version < $2', [lease, version, day, clockMs, dayMs]);
       if (world.count !== 1) return { world: false, characters: [] };
       if (nodes.length > 0) {
         await sql(
@@ -83,6 +85,7 @@ export function createWorldRows(db: Database): WorldRows {
              pressure = n.pressure, ruined = n.ruined, pvp_enabled = n.pvp_enabled, updated_at = now()
            from ${AS_NODES} where nodes.id = n.id`, [JSON.stringify(nodes.map(toRow))]);
       }
+      await writeSieges(sql, sieges);
       const results: WorldSaveResult['characters'] = [];
       for (const c of characters) results.push(await guarded(sql, c));
       return { world: true, characters: results };

@@ -1,9 +1,9 @@
 import {
   CARRY_SPEED, CLASSES, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, enemyStats, playerStats, xpToNext,
   type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type InteractableId, type InventoryState,
-  type ItemInstance, type MoveState, type NodeId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type ZoneId,
+  type ItemInstance, type MoveState, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type ZoneId,
 } from '@frontier/shared';
-import { createEnemyAi, type EnemyAi } from './ai/types.ts';
+import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
 import { NEUTRAL_MODS, type ActiveAura, type EnemyCast, type PlayerCast, type QueuedCast } from './combat/model.ts';
 import { createPlayerControl, type PlayerControl } from './control.ts';
 import { EMPTY_QUESTS, type QuestLogState } from '../world/types.ts';
@@ -63,6 +63,8 @@ export interface PlayerEntity extends EntityBase {
   zoneId: ZoneId;
   /** Replaced, never mutated, like `inv`. Every change goes through world/quests.ts. */
   quests: QuestLogState;
+  /** Rewards from while they were away that have been paid since. Replaced, never mutated; the saver ticks them off. */
+  claimedRewards: readonly string[];
   /** Id of the supply quest whose crate is on this player's back. */
   carrying: string | null;
   god: boolean;
@@ -73,6 +75,8 @@ export interface PlayerEntity extends EntityBase {
   queued: QueuedCast | null;
   /** Some enemy has this player in its threat table. Refreshed every tick. */
   engaged: boolean;
+  /** Last time they pressed something: walked, jumped, cast, used a thing. Being connected is not enough (see activity.ts). */
+  lastInputAt: number;
   /** Measured by the server with ws pings; what the client claims is never used. */
   oneWayMs: number;
   /** Recent positions, for judging telegraphs by what the player had done in time. */
@@ -110,6 +114,10 @@ export interface EnemyEntity extends EntityBase {
   summoner: number | null;
   /** Damage taken from town guards. Whoever lets them do the work gets nothing for it. */
   guardDamage: number;
+  /** Still arriving until then: takes blows, but does nothing yet. */
+  arrivedAt: number;
+  /** On its way to a besieged town (see world/siegeWaves.ts). */
+  march: March | null;
   /** Simulated until then. Nobody is near enough to see it afterwards (see systems/sleep.ts). */
   awakeUntil: number;
 }
@@ -117,7 +125,7 @@ export interface EnemyEntity extends EntityBase {
 /** People and things of the living world. Nobody can hurt them; what F does is up to world/interact.ts. */
 export interface NpcEntity extends EntityBase {
   kind: 'npc' | 'object';
-  role: InteractableId;
+  role: InteractableId | SceneryId;
   /** Null outside the frontier. */
   node: NodeId | null;
   casting: null;
@@ -141,14 +149,14 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
   const move = createMoveState(x, z, yaw, world);
   return {
     kind: 'player', id, name, level, classId, characterId: null, saveNow: false, hp: stats.maxHp, stats, move, radius: PLAYER_RADIUS,
-    ...freshCombatState(), casting: null, busyUntil: 0, queued: null, engaged: false, oneWayMs: 0, trail: createTrail(),
+    ...freshCombatState(), casting: null, busyUntil: 0, queued: null, engaged: false, lastInputAt: -Infinity, oneWayMs: 0, trail: createTrail(),
     wire: blankWire(id, 'player', classId),
     self: {
       res: res.start, mres: res.max, xp: 0, xpNext: xpToNext(level), gcdEnd: 0, cds: {}, auto: false, combat: false,
       stats: { power: stats.power, armor: stats.armor, crit: stats.crit }, threat: 0, queued: null,
     },
     inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {} },
-    zoneId: 'sandbox', quests: EMPTY_QUESTS, carrying: null, god: false, control: createPlayerControl(), outbox: [], viewReset: false,
+    zoneId: 'sandbox', quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, god: false, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }
 
@@ -158,12 +166,12 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
     kind: 'enemy', id, name: def.name, level, def, slot, hp: stats.maxHp, stats, radius: def.radius,
     move: createMoveState(x, z, yaw, world), home: { x, z }, roam, ai: createEnemyAi(yaw),
     ...freshCombatState(), threat: createThreatTable(), credit: new Set(), casting: null, cooldowns: new Map(), spent: new Set(),
-    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, guardDamage: 0, awakeUntil: 0,
+    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, guardDamage: 0, arrivedAt: 0, march: null, awakeUntil: 0,
     wire: blankWire(id, 'enemy', def.id),
   };
 }
 
-export function createNpc(id: number, role: InteractableId, name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld): NpcEntity {
+export function createNpc(id: number, role: InteractableId | SceneryId, name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld): NpcEntity {
   const kind = role === 'elder' || role === 'merchant' || role === 'guard' || role === 'villager' ? 'npc' : 'object';
   return {
     kind, role, node, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0 }, radius: 0.5,

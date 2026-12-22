@@ -4,7 +4,7 @@ import { MAX_CHARACTERS, characterIdSchema, nameKey } from '@frontier/shared/val
 import { ApiError } from '../http/errors.ts';
 import type { Database, Sql } from './database.ts';
 import { questLogFrom, type QuestChanges, type QuestRow } from './quests.ts';
-import { inventoryFrom, type CharacterState, type ItemChanges, type ItemRow, type LoadedCharacter } from './state.ts';
+import { inventoryFrom, type CharacterState, type ItemChanges, type ItemRow, type LoadedCharacter, type WaitingReward } from './state.ts';
 
 /** A character as the selection screen sees it. */
 export interface CharacterSummary { id: string; name: string; classId: ClassId; level: number; zone: string; createdAt: string; lastPlayedAt: string | null }
@@ -16,6 +16,8 @@ export interface CharacterSave {
   state: CharacterState;
   items: ItemChanges;
   quests: QuestChanges;
+  /** Waiting rewards that this state already contains. */
+  claims: readonly string[];
 }
 
 const isEmpty = (c: ItemChanges | QuestChanges): boolean => typeof c.remove !== 'string' && c.remove.length === 0 && c.put.length === 0;
@@ -24,7 +26,7 @@ const isEmpty = (c: ItemChanges | QuestChanges): boolean => typeof c.remove !== 
  * Everything one save has to say, on a connection that is already in a transaction. False: the row
  * was not ours to write any more, and nothing was written.
  */
-export async function writeCharacter(sql: Sql, { id, lease, version, state, items, quests }: CharacterSave): Promise<boolean> {
+export async function writeCharacter(sql: Sql, { id, lease, version, state, items, quests, claims }: CharacterSave): Promise<boolean> {
   const row = await sql(
     `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, last_played_at = now()
      where id = $1 and lease = $2 and save_version < $3 and deleted_at is null`,
@@ -52,6 +54,8 @@ export async function writeCharacter(sql: Sql, { id, lease, version, state, item
       [id, JSON.stringify(quests.put)],
     );
   }
+  // With the character who got them, so a reward is paid exactly once whatever happens.
+  if (claims.length > 0) await sql('update pending_rewards set claimed_at = now() where character_id = $1 and id = any($2::uuid[]) and claimed_at is null', [id, claims]);
   return true;
 }
 
@@ -127,18 +131,19 @@ export function createCharacterStore(db: Database): CharacterStore {
         if (!c) return null;
         const items = await sql<ItemRow>('select uid, base, name, slot, rarity, ilvl, stats, location, bag_pos from character_items where character_id = $1', [id]);
         const quests = await sql<QuestRow>('select quest_id, status, def, progress, cooldown_until from character_quests where character_id = $1 order by accepted_at, quest_id', [id]);
+        const rewards = await sql<WaitingReward>('select id, payload from pending_rewards where character_id = $1 and claimed_at is null order by created_at, id', [id]);
         return {
-          id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version),
+          id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.rows,
           state: {
             level: c.level, xp: c.xp, zone: c.zone, at: c.x === null ? null : { x: c.x, z: c.z!, yaw: c.yaw! },
-            hp: c.hp, resource: c.resource, inv: inventoryFrom(items.rows), quests: questLogFrom(quests.rows),
+            hp: c.hp, resource: c.resource, inv: inventoryFrom(items.rows), quests: questLogFrom(quests.rows), claimed: [],
           },
         };
       });
     },
 
     // The usual save is a single statement, and that is a transaction by itself.
-    save: (save) => (isEmpty(save.items) && isEmpty(save.quests) ? writeCharacter(db.query, save) : db.tx((sql) => writeCharacter(sql, save))),
+    save: (save) => (isEmpty(save.items) && isEmpty(save.quests) && save.claims.length === 0 ? writeCharacter(db.query, save) : db.tx((sql) => writeCharacter(sql, save))),
 
     async remove(accountId, id) {
       if (!valid(id)) return false;

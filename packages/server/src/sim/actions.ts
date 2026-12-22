@@ -1,5 +1,6 @@
 import { interact } from '../world/interact.ts';
 import { questAction } from '../world/questGiver.ts';
+import { noteAction } from './activity.ts';
 import { equipItem, destroyItem, lootCorpse, unequipItem } from './combat/loot.ts';
 import { handleCast, handleStopCast } from './combat/playerCasts.ts';
 import { respawn } from './combat/death.ts';
@@ -10,6 +11,7 @@ import type { Zone } from './zone.ts';
 
 /** Everything a player can do besides walking, executed in the order it was sent. */
 export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingAction): void {
+  noteAction(p, msg, at);
   switch (msg.t) {
     case 'cast': handleCast(zone, p, msg, at); break;
     case 'stopCast': handleStopCast(zone, p, at); break;

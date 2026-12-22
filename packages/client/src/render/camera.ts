@@ -7,6 +7,10 @@ const MIN_DISTANCE = 2.2;
 const MAX_DISTANCE = 17;
 const DEFAULT_DISTANCE = 9;
 const MOURNING_DISTANCE = 13;
+/** Up to this height the ordinary view shows an enemy from head to toe at any zoom. */
+const GIANT_FROM = 3.6;
+const GIANT_BACK = 1.5;
+const GIANT_UP = 0.5;
 const ZOOM_STEP = 1.1;
 const MIN_PITCH = -0.35;
 const MAX_PITCH = 1.35;
@@ -60,8 +64,12 @@ export interface OrbitCamera {
   /** Add trauma 0..1. Shake is trauma squared, so small hits stay small. */
   shake(amount: number): void;
   setWorld(world: CollisionWorld | null): void;
+  /** Things in the way that are not part of the world's collision (camp tents, engines). The array is read every frame. */
+  setObstacles(list: readonly Extract<Collider, { k: 'circle' }>[]): void;
   /** Place the camera behind the pivot. The follow itself is rigid: input must never feel elastic. */
   update(dt: number, x: number, y: number, z: number): void;
+  /** Fighting something this tall (m; 0 = nothing out of the ordinary): stand back and look up a little. Eased; the angle stays the player's. */
+  setGiant(height: number): void;
   /** Defeated: drift back and up from the body until told otherwise. */
   setMourning(on: boolean): void;
   /** Put everything where it wants to be without easing (spawn, teleport). */
@@ -79,8 +87,11 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   let boom = DEFAULT_DISTANCE;
   /** Share of the boom that is free of ground, 0..1. */
   let clear = 1;
+  let obstacles: readonly Extract<Collider, { k: 'circle' }>[] = [];
   let blocked = 0;
   const slots: Slot[] = Array.from({ length: BLOCKERS }, () => ({ of: null, seen: false, x: 0, z: 0, r: 0, w: 0 }));
+  /** Metres above GIANT_FROM, eased. */
+  let giant = 0, giantTarget = 0;
   let mourning = 0, mourningTarget = 0;
   let trauma = 0;
   let time = 0;
@@ -129,6 +140,13 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
         }
       }
     }
+    for (const c of obstacles) {
+      const margin = isOpen(c) ? BLOCK_FAR : 0;
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps, y = pivot.y + dy * t;
+        if (y < world!.height(c.x, c.z) + c.h + margin && touches(c, pivot.x + dx * t, pivot.z + dz * t, margin)) { open(c); break; }
+      }
+    }
     blocked = 0;
     for (const s of slots) {
       if (!s.of) continue;
@@ -159,12 +177,15 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     },
     shake(amount) { trauma = Math.min(1, trauma + Math.max(0, amount)); },
     setWorld(w) { world = w; },
+    setObstacles(list) { obstacles = list; },
+    setGiant(height) { giantTarget = Math.min(3, Math.max(0, height - GIANT_FROM)); },
     setMourning(on) { mourningTarget = on ? 1 : 0; },
     update(dt, x, y, z) {
       time += dt;
       mourning += (mourningTarget - mourning) * damp(0.9, dt);
       zoomed += (wanted - zoomed) * damp(0.045, dt);
-      const reach = zoomed + mourning * Math.max(0, MOURNING_DISTANCE - zoomed);
+      giant += (giantTarget - giant) * damp(0.45, dt);
+      const reach = zoomed + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed);
       const sy = Math.sin(self.yaw), cy = Math.cos(self.yaw);
       // Closing in, the pivot rises to the head and the view levels out over the shoulder.
       const near = 1 - Math.min(1, (zoomed - MIN_DISTANCE) / 6);
@@ -185,7 +206,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
 
       // Aim past the character: what matters is in front of it, not on top of it.
       const lead = 1.1;
-      lookAt.set(pivot.x + sy * lead - cy * side, pivot.y + 0.25, pivot.z + cy * lead + sy * side);
+      lookAt.set(pivot.x + sy * lead - cy * side, pivot.y + 0.25 + giant * GIANT_UP, pivot.z + cy * lead + sy * side);
       camera.up.set(0, 1, 0);
       camera.lookAt(lookAt);
 
@@ -206,6 +227,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       clear = 1;
       blocked = 0;
       for (const s of slots) { s.of = null; s.w = 0; }
+      giant = giantTarget = 0;
       mourning = mourningTarget = 0;
       trauma = 0;
     },

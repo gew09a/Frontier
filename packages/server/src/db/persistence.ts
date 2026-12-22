@@ -46,7 +46,7 @@ export async function openPersistence(o: PersistenceOptions): Promise<Persistenc
   }
   const db = openDatabase({ url, log });
   const accounts = createAccounts(db);
-  const characters = createCharacterStore(db);
+  const store = createCharacterStore(db);
   const rows = createWorldRows(db);
   let opened;
   try {
@@ -55,8 +55,10 @@ export async function openPersistence(o: PersistenceOptions): Promise<Persistenc
     await db.close();
     throw err instanceof DatabaseUnavailable ? new DatabaseUnavailable(`cannot use the database at ${describeUrl(url)}: ${reason(err)}`) : err;
   }
-  const saver = createSaver({ db, store: characters, log, giveUpMs: o.giveUpMs, saveEveryMs: o.saveEveryMs });
+  const saver = createSaver({ db, store, log, giveUpMs: o.giveUpMs, saveEveryMs: o.saveEveryMs });
   const world = createWorldSaver({ db, rows, saver, world: opened, log, flushCountersMs: o.flushCountersMs });
+  /** Whoever enters the world must find every reward they have been promised, also one from a second ago. */
+  const characters: CharacterStore = { ...store, open: async (accountId, id) => { await world.rewardsSettled(id); return store.open(accountId, id); } };
   const sweeper = setInterval(() => { accounts.sweep().catch(() => {}); }, SWEEP_EVERY_MS).unref();
 
   return {

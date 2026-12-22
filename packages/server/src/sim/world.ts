@@ -5,6 +5,8 @@ import { createPlayer, type PlayerEntity } from './entities.ts';
 import { isAiGround } from '../world/events.ts';
 import { createLiving, type LivingWorld } from '../world/living.ts';
 import { dropCrate } from '../world/questLog.ts';
+import { dropStaleQuests } from '../world/siegeQuests.ts';
+import { claimRewards } from '../world/siegeRewards.ts';
 import { canLeave } from '../world/reach.ts';
 import { addSandboxWaystone } from '../world/townsfolk.ts';
 import type { WorldSnapshot, WorldStore } from '../world/types.ts';
@@ -48,7 +50,7 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
     frontier.sleeps = true;
     // Travel between the two is for real characters. The bare sandbox stays exactly what it is.
     const travel = sandbox !== undefined && startZone === frontier;
-    living = createLiving(frontier, { store: o.store, snapshot: o.snapshot, dayMs: o.dayMs ?? DAY_MS, travel });
+    living = createLiving(frontier, { store: o.store, snapshot: o.snapshot, dayMs: o.dayMs ?? DAY_MS, travel, zones: () => zones.values() });
     if (travel) addSandboxWaystone(sandbox);
   }
   return { zones, tick: 0, now, startZone, living };
@@ -89,6 +91,7 @@ export function playerCount(world: World): number {
 export function spawnPlayer(zone: Zone, name: string, classId: ClassId): PlayerEntity {
   const at = spawnPoint(zone, zone.players.size);
   const p = createPlayer(zone.nextId(), name, classId, 1, at.x, at.z, at.yaw, zone.collision);
+  p.lastInputAt = zone.now;
   addEntity(zone, p);
   return p;
 }
@@ -122,14 +125,17 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   const { level, xp } = applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
   const p = createPlayer(zone.nextId(), c.name, c.classId, level, at.x, at.z, at.yaw, zone.collision);
   p.characterId = c.id;
+  p.lastInputAt = zone.now;
   p.self.xp = xp;
   p.self.xpNext = xpToNext(level);
   p.inv = state.inv;
   p.quests = state.quests;
+  if (world.living) dropStaleQuests(world.living, p);
   recalcStats(p);
   p.hp = state.hp ? Math.min(state.hp, p.stats.maxHp) : p.stats.maxHp;
   p.self.res = Math.min(state.resource ?? CLASSES[c.classId].resource.start, p.self.mres);
   addEntity(zone, p);
+  claimRewards(zone, p, c.rewards ?? []);
   return { zone, player: p };
 }
 

@@ -4,7 +4,7 @@
  */
 import type * as THREE from 'three';
 import type {
-  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireNode, WireQuest, ZoneDef, ZoneId,
+  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId,
 } from '@frontier/shared';
 
 // ── State the presentation layer reads (never writes) ───────────────────────────
@@ -69,6 +69,9 @@ export interface ClientState {
   /** Null in zones without nodes, and until the server has sent the map. */
   readonly world: WorldView | null;
   readonly quests: QuestView;
+  /** Every siege in the world, also while I am elsewhere. New arrays after every 'sieges' message; empty in peace. */
+  readonly sieges: readonly WireSiege[];
+  readonly modifiers: readonly WireModifier[];
   /** Node whose influence I am standing in. Sticky at the border, so a banner cannot flicker. */
   readonly currentNode: NodeId | null;
   /** What F would use or loot right now, or null. Show the prompt for this and it can never disagree with the key. */
@@ -115,6 +118,8 @@ export type ClientEvent =
   /** state.world has been replaced; `changed` lists every node on the first message after joining. */
   | { e: 'local:world'; changed: readonly NodeId[] }
   | { e: 'local:quests' }
+  /** state.sieges and state.modifiers have been replaced. */
+  | { e: 'local:sieges' }
   /** A quest giver answered: open the dialog. */
   | { e: 'local:offers'; npc: number; node: NodeId; quests: readonly QuestOffer[] }
   | { e: 'local:notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
@@ -170,6 +175,8 @@ export interface EnvironmentView {
   readonly mood: { sky: THREE.Color; fog: THREE.Color; fogNear: number; fogFar: number; exposure: number };
   /** Zones with nodes: build or rebuild what changed. Called with the full map every time it changes. */
   setNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
+  /** Running sieges: sky, haze and camp smoke. Call whenever the list changes. */
+  setSieges?(sieges: readonly WireSiege[]): void;
   update(dt: number, timeSec: number, focus: THREE.Vector3): void;
   dispose(): void;
 }

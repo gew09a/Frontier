@@ -1,6 +1,6 @@
 import {
   CLASSES, ENEMIES, NODES, PLAYER_RADIUS, ZONES, nodeAt,
-  type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireNode, type ZoneDef, type ZoneId,
+  type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { ClientEntity, ClientState, PredictedCast, QuestView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
@@ -69,6 +69,8 @@ export class GameState implements ClientState {
   dev = false;
   ephemeral = false;
   quests: QuestView = NO_QUESTS;
+  sieges: readonly WireSiege[] = [];
+  modifiers: readonly WireModifier[] = [];
   currentNode: NodeId | null = null;
   interactId: number | null = null;
   /** The map outlives a visit to the sandbox: after joining, the server only sends what changes. */
@@ -105,6 +107,8 @@ export class GameState implements ClientState {
   forgetWorld(): void {
     this.map = null;
     this.quests = NO_QUESTS;
+    this.sieges = [];
+    this.modifiers = [];
     this.currentNode = null;
     this.interactId = null;
   }

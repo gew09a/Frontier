@@ -91,6 +91,40 @@ export function patchSeeThrough(shader: { uniforms: Record<string, THREE.IUnifor
     .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${DISCARD}`);
 }
 
+/**
+ * Bodies, standards, engines and smoke: what hangs right in front of the lens dissolves. Cutting
+ * more would open up the very enemies the player is looking at, so only things listed as blockers
+ * (a war tent in the way) go down to a stub like a house. Works for any material, lit or not.
+ */
+const LENS_VERT = /* glsl */`
+vLensCut = 0.0;
+for ( int i = 0; i < ${BLOCKERS}; i ++ ) if ( distance( modelMatrix[3].xz, uSeeCut[i].xy ) < min( uSeeCut[i].z, 0.3 ) ) vLensCut = max( vLensCut, uSeeCut[i].w );
+vLensRise = dot( mvPosition.xyz, uSeeUp.xyz ) - uSeeUp.w;
+`;
+const LENS = /* glsl */`
+if ( uSeeThrough.w > 0.0 && max( vLensCut * smoothstep( ${f(STUB)}, ${f(STUB + 0.35)}, vLensRise ), smoothstep( ${f(NEAR_START)}, ${f(NEAR_END)}, 1.0 / ( gl_FragCoord.w * max( - uSeeThrough.z, 0.1 ) ) ) ) > fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ) ) discard;
+`;
+const cleared = new WeakSet<THREE.Material>();
+
+/** Once per material, before it is first drawn. */
+export function clearLens(material: THREE.Material): void {
+  if (cleared.has(material)) return;
+  cleared.add(material);
+  const compile = material.onBeforeCompile.bind(material), key = material.customProgramCacheKey.bind(material);
+  material.onBeforeCompile = (shader, renderer) => {
+    compile(shader, renderer);
+    Object.assign(shader.uniforms, seeThroughUniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('void main() {', `uniform vec4 uSeeUp;\nuniform vec4 uSeeCut[${BLOCKERS}];\nvarying float vLensCut;\nvarying float vLensRise;\nvoid main() {`)
+      .replace('#include <clipping_planes_vertex>', `#include <clipping_planes_vertex>\n${LENS_VERT}`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'uniform vec4 uSeeThrough;\nvarying float vLensCut;\nvarying float vLensRise;\nvoid main() {')
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${LENS}`);
+  };
+  material.customProgramCacheKey = () => `${key()}-lens`;
+  material.needsUpdate = true;
+}
+
 const v = new THREE.Vector3();
 
 /** Once per frame after the camera has moved. (x, y, z) are the character's feet; `blockers` comes from the orbit camera. */

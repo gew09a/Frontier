@@ -14,7 +14,7 @@ const near: Entity[] = [];
 export function wakeNeighbourhoods(zone: Zone): void {
   if (!zone.sleeps || zone.tick % WAKE_EVERY_TICKS !== 1) return;
   for (const p of zone.players.values()) {
-    for (const e of zone.grid.query(p.move.x, p.move.z, WAKE_RADIUS, near)) if (e.kind === 'enemy') e.awakeUntil = zone.now + STAY_AWAKE_MS;
+    for (const e of zone.grid.query(p.move.x, p.move.z, WAKE_RADIUS, near)) if (e.kind === 'enemy') e.awakeUntil = Math.max(e.awakeUntil, zone.now + STAY_AWAKE_MS);
   }
 }
 

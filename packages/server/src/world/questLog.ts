@@ -2,14 +2,15 @@ import { NODE_IDS, nodeAt, nodePoints, nodeQuests, type NodeId, type QuestDef, t
 import type { EnemyEntity, PlayerEntity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
 import type { LivingWorld } from './living.ts';
+import { siegeQuestsFor } from './siegeQuests.ts';
 import type { QuestEntry, QuestLogState } from './types.ts';
 
 /** A player's quest log: pure state changes, and what the client is told about them. */
 
 export const findQuest = (p: PlayerEntity, id: string): QuestEntry | undefined => p.quests.active.find((q) => q.def.id === id);
 
-/** Standing quests of a node as it is now. */
-export const questsAt = (w: LivingWorld, id: NodeId): QuestDef[] => nodeQuests(id, w.states[id]);
+/** What a node has to offer this player now: its standing quests, and what a siege makes necessary. */
+export const questsAt = (w: LivingWorld, id: NodeId, p: PlayerEntity): QuestDef[] => [...siegeQuestsFor(w, id, p), ...nodeQuests(id, w.states[id])];
 
 /** Any standing quest by id, whether or not its node offers it at the moment. */
 export function standingQuest(id: string): QuestDef | null {
@@ -52,9 +53,10 @@ export function dropCrate(p: PlayerEntity): void {
 }
 
 /** Where the map arrow points right now. */
-function goalOf(zone: Zone, p: PlayerEntity, q: QuestEntry): WireQuest['goal'] {
+function goalOf(zone: Zone, p: PlayerEntity, q: QuestEntry, engine: number | null): WireQuest['goal'] {
   if (q.status === 'ready') { const { x, z } = nodePoints(q.def.giver).giver; return { x, z, r: 4 }; }
   const o = q.def.objective;
+  if (o.t === 'interact') { const e = zone.npcs.get(engine ?? -1); return e ? { x: e.move.x, z: e.move.z, r: 4 } : null; }
   if (o.t !== 'deliver') return null;
   const role = p.carrying === q.def.id ? 'storehouse_chest' : 'supply_crate';
   const at = p.carrying === q.def.id ? o.to : o.from;
@@ -68,7 +70,26 @@ function goalOf(zone: Zone, p: PlayerEntity, q: QuestEntry): WireQuest['goal'] {
 }
 
 /** What was last sent, so that the log goes out exactly when something in it changed. */
-const told = new WeakMap<PlayerEntity, { quests: QuestLogState; carrying: string | null; version: number }>();
+const told = new WeakMap<PlayerEntity, { quests: QuestLogState; carrying: string | null; version: number; engine: number | null }>();
+
+/** Looking for the nearest engine is for once in a while; the arrow can be a second behind. */
+const AIM_EVERY_TICKS = 20;
+
+/** The siege engine a saboteur is sent to: the nearest that stands, and then that one until it burns. */
+function aimAt(zone: Zone, p: PlayerEntity, now: number | null): number | null {
+  const q = p.quests.active.find((o) => o.status === 'active' && o.def.objective.t === 'interact');
+  if (!q || !zone.living) return null;
+  const old = now === null ? undefined : zone.npcs.get(now);
+  if (old?.node === q.def.node && old.state !== 'dead') return now;
+  if (now === null && (zone.tick + p.id) % AIM_EVERY_TICKS !== 0) return null;
+  let best: number | null = null, bestD = Infinity;
+  for (const e of zone.npcs.values()) {
+    if (e.role !== 'siege_engine' || e.state === 'dead' || e.node !== q.def.node) continue;
+    const d = Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z);
+    if (d < bestD) { best = e.id; bestD = d; }
+  }
+  return best;
+}
 
 /** The client starts from nothing (joined, came back): send the log again. */
 export const forgetTold = (p: PlayerEntity): void => { told.delete(p); };
@@ -78,11 +99,11 @@ export function tellQuests(zone: Zone): void {
   // The log travels along to the training ground, where nothing on it can progress.
   const version = zone.living?.version ?? 0;
   for (const p of zone.players.values()) {
-    const last = told.get(p);
-    if (last && last.quests === p.quests && last.carrying === p.carrying && last.version === version) continue;
-    told.set(p, { quests: p.quests, carrying: p.carrying, version });
+    const last = told.get(p), engine = aimAt(zone, p, last?.engine ?? null);
+    if (last && last.quests === p.quests && last.carrying === p.carrying && last.version === version && last.engine === engine) continue;
+    told.set(p, { quests: p.quests, carrying: p.carrying, version, engine });
     // Someone who has never had a quest needs no empty log.
     if (!last && p.quests.active.length === 0) continue;
-    p.outbox.push({ t: 'quests', log: p.quests.active.map((q) => ({ def: q.def, progress: q.progress, status: q.status, goal: goalOf(zone, p, q) })), carrying: p.carrying });
+    p.outbox.push({ t: 'quests', log: p.quests.active.map((q) => ({ def: q.def, progress: q.progress, status: q.status, goal: goalOf(zone, p, q, engine) })), carrying: p.carrying });
   }
 }

@@ -126,7 +126,16 @@ void spin( inout vec3 p, float hub ) {
 /** Sway in world space so a field of tufts bends the same way whatever yaw each instance has. */
 const SWAY_BODY = /* glsl */`
 spin( transformed, -aFx.y );
-if ( aFx.y > 0.0 ) {
+if ( aFx.y >= 10.0 ) {
+  // Fire: licks travel up the tongue, and the whole tongue gutters. Not wind; it moves on a still day too.
+  float amp = aFx.y - 10.0, ph = transformed.x * 2.3 + transformed.z * 1.9;
+  #ifdef USE_BATCHING
+    ph += batchingMatrix[3].x * 0.7 + batchingMatrix[3].z;
+  #endif
+  transformed.x += sin( uTime * 9.0 - transformed.y * 2.6 + ph ) * amp;
+  transformed.z += cos( uTime * 7.3 - transformed.y * 2.2 + ph * 1.3 ) * amp;
+  transformed.y += ( sin( uTime * 6.1 + ph ) * 0.6 + sin( uTime * 13.7 + ph * 2.1 ) * 0.4 ) * amp * 1.5;
+} else if ( aFx.y > 0.0 ) {
   #if defined( USE_INSTANCING )
     vec3 wp = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;
   #elif defined( USE_BATCHING )

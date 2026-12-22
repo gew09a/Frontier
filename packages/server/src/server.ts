@@ -2,7 +2,9 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
 import { FRONTIER, SANDBOX, type ZoneDef } from '@frontier/shared';
-import { assertRunnable, type ServerConfig } from './config.ts';
+import { addAdminRoutes } from './admin/api.ts';
+import { createWorldControl } from './admin/control.ts';
+import { assertRunnable, usableAdminToken, type ServerConfig } from './config.ts';
 import { DatabaseUnavailable } from './db/database.ts';
 import { openPersistence } from './db/persistence.ts';
 import { addApiRoutes } from './http/api.ts';
@@ -49,7 +51,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
     ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, devCommands: opts.devCommands ?? !production,
-    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, staticDir: opts.staticDir ?? null,
+    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null,
   };
   assertRunnable(config);
   const log = opts.log ?? ((line: string) => console.log(`[server] ${line}`));
@@ -110,16 +112,24 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   );
 
   const r = (v: number): number => Math.round(v * 1000) / 1000;
-  router.add('GET', '/api/health', ({ res }) => {
+  const health = () => {
     const d = loop.duration(), i = loop.interval();
     const db = persistence ? persistence.db.up : null;
     const ok = db !== false && loop.running && performance.now() - loop.lastTickAt < 1000 && (lastFailedTick < 0 || world.tick - lastFailedTick > 100);
-    sendJson(res, ok ? 200 : 503, {
+    return {
       ok, db, unsaved: persistence?.saver.unsaved ?? 0, tick: world.tick, players: playerCount(world),
       tickMs: { mean: r(d.mean), p95: r(d.p95), max: r(d.max) },
-      interval: { mean: r(i.mean), p95: r(i.p95) },
+      interval: { mean: r(i.mean), p95: r(i.p95), max: r(i.max) },
       uptime: r((performance.now() - startedAt) / 1000),
-    });
+    };
+  };
+  router.add('GET', '/api/health', ({ res }) => {
+    const { interval: { mean, p95 }, ...h } = health();
+    sendJson(res, h.ok ? 200 : 503, { ...h, interval: { mean, p95 } });
+  });
+  addAdminRoutes(router, {
+    token: usableAdminToken(config, log), persistence, control: createWorldControl({ world, dayMs: config.dayMs, health }),
+    trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale, accepting: () => closing === undefined, log,
   });
 
   const close = (): Promise<string[]> => closing ??= (async () => {

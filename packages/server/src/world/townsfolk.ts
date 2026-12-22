@@ -78,6 +78,8 @@ const GUARD_REACH = 18;
 const GUARD_INTERVAL_MS = 700;
 /** Two bolts end anything that chases a player to the gate, whatever its level. */
 const GUARD_SHARE = 0.55;
+/** Against an army they only buy time: one of them needs a quarter of a minute per soldier. */
+const GUARD_SHARE_SIEGE = 0.05;
 const BOLT_SPEED = 42;
 
 const near: Entity[] = [];
@@ -98,7 +100,8 @@ export function runGuards(zone: Zone): void {
 function watch(zone: Zone, g: NpcEntity): void {
   let foe: Entity | null = null;
   for (const e of zone.grid.query(g.move.x, g.move.z, GUARD_REACH, near)) {
-    if (e.kind === 'enemy' && e.state === 'combat' && (!foe || distance(g, e) < distance(g, foe))) foe = e;
+    // Nobody at the gate expects two crossbows to stop Morghul.
+    if (e.kind === 'enemy' && e.state === 'combat' && e.def.rank !== 'boss' && (!foe || distance(g, e) < distance(g, foe))) foe = e;
   }
   if (!foe) { g.nextSwingAt = zone.now + 250; return; }
   g.nextSwingAt = zone.now + GUARD_INTERVAL_MS;
@@ -106,6 +109,6 @@ function watch(zone: Zone, g: NpcEntity): void {
   const hitAt = zone.now + (distance(g, foe) / BOLT_SPEED) * 1000;
   emitFire(zone, g, null, foe.id, hitAt);
   // Scaled to the victim: a guard is a rule of the place, not a combatant with a level.
-  const payload: Payload = { abil: null, school: 'holy', effects: [{ t: 'damage', base: foe.stats.maxHp * GUARD_SHARE, coeff: 0 }], kind: 'auto' };
+  const payload: Payload = { abil: null, school: 'holy', effects: [{ t: 'damage', base: foe.stats.maxHp * (foe.kind === 'enemy' && foe.march ? GUARD_SHARE_SIEGE : GUARD_SHARE), coeff: 0 }], kind: 'auto' };
   launch(zone, { at: hitAt, by: { ...snapshotAttacker(g), level: foe.level, crit: 0, threat: 0 }, payload, targets: [foe.id], zone: null });
 }

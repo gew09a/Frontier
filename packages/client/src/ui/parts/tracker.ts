@@ -3,11 +3,12 @@ import { animate, div, flagOf, h, keepFocusOut, shownOf, textOf, type Writer } f
 import { iconClass } from '../icons/index.ts';
 import { bearing, headingOf, metres } from '../logic/compass.ts';
 import { goalCount, goalOf, objective, progressText } from '../logic/quests.ts';
+import { points, pushOf } from '../logic/siege.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 
 interface Row {
-  el: HTMLButtonElement; id: string; shown: Writer<boolean>; followed: Writer<boolean>; ready: Writer<boolean>; here: Writer<boolean>;
+  el: HTMLButtonElement; id: string; shown: Writer<boolean>; followed: Writer<boolean>; ready: Writer<boolean>; siege: Writer<boolean>; here: Writer<boolean>;
   arrow: HTMLElement; turn: number;
   name: Writer<string>; what: Writer<string>; count: Writer<string>; far: Writer<string>;
   steps: HTMLElement; made: number; done: number;
@@ -32,13 +33,14 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
     const dial = div('quest__dial', el);
     const arrow = div(`quest__arrow ${iconClass('mk', 'arrow')}`, dial);
     div(`quest__here ${iconClass('mk', 'goal')}`, dial);
+    div(`quest__seal ${iconClass('mk', 'seal')}`, el);
     const t = div('quest__text', el);
     const head = div('quest__head', t);
     const name = textOf(div('quest__name', head)), count = textOf(div('quest__count', head));
     const what = textOf(div('quest__what', t));
     const foot = div('quest__foot', t);
     const steps = div('quest__steps', foot), count2 = textOf(div('quest__count quest__count--foot', foot)), far = textOf(div('quest__far', foot));
-    const row: Row = { el, id: '', shown: shownOf(el), followed: flagOf(el, 'is-followed'), ready: flagOf(el, 'is-ready'), here: flagOf(el, 'is-here'), arrow, turn: NaN, name, what, count: (v) => { count(v); count2(v); }, far, steps, made: 0, done: -1 };
+    const row: Row = { el, id: '', shown: shownOf(el), followed: flagOf(el, 'is-followed'), ready: flagOf(el, 'is-ready'), siege: flagOf(el, 'is-siege'), here: flagOf(el, 'is-here'), arrow, turn: NaN, name, what, count: (v) => { count(v); count2(v); }, far, steps, made: 0, done: -1 };
     el.addEventListener('click', () => { if (row.id) tracking.follow(row.id); });
     return row;
   });
@@ -62,8 +64,10 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
         const mine = q.def.id === followed;
         r.followed(mine);
         r.ready(q.status === 'ready');
+        r.siege(!!q.def.siegeId);
         r.name(q.def.name);
-        r.what(objective(q, carrying, state.world?.nodes));
+        const war = pushOf(q.def);
+        r.what(war && mine ? `${objective(q, carrying, state.world?.nodes)}. Up to ${points(war)} in the siege.` : objective(q, carrying, state.world?.nodes));
         r.count(q.status === 'ready' ? 'Done' : progressText(q));
         const total = goalCount(q.def) > 1 ? goalCount(q.def) : 0;
         if (total !== r.made) { r.made = total; r.steps.replaceChildren(...Array.from({ length: total }, () => div(''))); r.done = -1; }

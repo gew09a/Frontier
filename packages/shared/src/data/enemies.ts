@@ -109,7 +109,7 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
     auto: { range: 4.2, intervalMs: 2300, base: 6, coeff: 0.75, school: 'physical', impactDelayMs: 380 }, abilities: ['e_sweeping_blade', 'e_ground_slam', 'e_dread_bolt', 'e_cinderfall'], abilityGapMs: [1600, 2800], stunImmune: true, xp: 420, loot: 'champion',
   },
   worldboss: {
-    id: 'worldboss', name: 'Morghul', title: 'The Siegebreaker', rank: 'boss', level: 10, hp: 26000, hpPerLevel: 3000, power: 12, powerPerLevel: 2.9, armor: 48, speed: 4.2, radius: 1.8, scale: 2.8,
+    id: 'worldboss', name: 'Morghul', title: 'The Siegebreaker', rank: 'boss', level: 4, hp: 7650, hpPerLevel: 1550, power: 12, powerPerLevel: 4.6, armor: 48, speed: 4.2, radius: 1.8, scale: 2.8,
     aggroRadius: 12, assistRadius: 0, leashRadius: 40, respawnMs: 0, preferredRange: 4.6,
     auto: { range: 5.8, intervalMs: 2600, base: 10, coeff: 1.05, school: 'physical', impactDelayMs: 450 }, abilities: ['e_sweeping_blade', 'e_cinderfall', 'e_ground_slam', 'e_dread_bolt', 'e_call_cinders'], abilityGapMs: [1500, 2500], stunImmune: true, xp: 1500, loot: 'boss',
   },

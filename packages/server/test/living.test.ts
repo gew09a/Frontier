@@ -237,8 +237,8 @@ describe('growth', () => {
 describe('coming back', () => {
   const saved = (x: number, z: number, hp = 50): LoadedCharacter => ({
     id: 'c', name: 'Asta', classId: 'mage', lease: 'l', version: 1,
-    state: { level: 5, xp: 0, zone: 'frontier', at: { x, z, yaw: 1 }, hp, resource: 50, inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {} } }, quests: EMPTY_QUESTS,
-  } as unknown as LoadedCharacter);
+    state: { level: 5, xp: 0, zone: 'frontier', at: { x, z, yaw: 1 }, hp, resource: 50, inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {} }, quests: EMPTY_QUESTS, claimed: [] }, rewards: [],
+  });
 
   it('restores a good position, and picks the nearest waystone when the map has changed', () => {
     const { a, w } = frontier();

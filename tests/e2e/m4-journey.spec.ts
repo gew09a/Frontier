@@ -44,7 +44,7 @@ async function fightUntil(done: () => Promise<boolean>, timeout = 150_000): Prom
 }
 
 test.describe.serial('M4 a new player in the living world', () => {
-  test('wakes up in Dawnhold and finds it on the map', async () => {
+  test('wakes up in Dawnhold and finds it on the map', { tag: '@smoke' }, async () => {
     await newPlayer(page, 'juno.e2e', 'Juno', 'Warrior');
     const d = await read(page, (g) => ({ zone: g.zone, node: g.node, nodes: Object.keys(g.world!.nodes).length, p: g.player!, folk: g.entities.filter((e) => e.kind === 'npc').map((e) => e.def) }));
     expect(d.zone).toBe('frontier');

@@ -1,4 +1,4 @@
-import { LIBERATE_NODE_XP, NODES, RAZE_NODE_XP, STRONGHOLD_NAMES, neighbors, razeStronghold, type NodeId } from '@frontier/shared';
+import { BOSS_CAMP, LIBERATE_NODE_XP, NODES, RAZE_NODE_XP, STRONGHOLD_NAMES, neighbors, razeStronghold, type NodeId } from '@frontier/shared';
 import type { EnemyEntity, PlayerEntity } from '../sim/entities.ts';
 import type { SpawnSlot, Zone } from '../sim/zone.ts';
 import { giveNodeXp } from './growth.ts';
@@ -52,10 +52,12 @@ const isInside = (p: PlayerEntity, id: NodeId): boolean => Math.hypot(p.move.x -
 /** May this enemy appear now? Asked when its respawn time has come. */
 export function mayAppear(zone: Zone, slot: SpawnSlot): boolean {
   const { spawn } = slot;
+  // Nobody holds Morghul back by standing in his place. They have been warned.
+  if (spawn.camp === BOSS_CAMP) return true;
   for (const p of zone.players.values()) {
     if (p.state !== 'dead' && Math.hypot(p.move.x - spawn.x, p.move.z - spawn.z) < ELBOW_ROOM) return false;
   }
-  if (!spawn.node || spawn.role === 'raider' || zone.now > slot.respawnAt + PATIENCE_MS) return true;
+  if (!spawn.node || spawn.role === 'raider' || spawn.role === 'siege' || zone.now > slot.respawnAt + PATIENCE_MS) return true;
   for (const p of zone.players.values()) if (p.state !== 'dead' && isInside(p, spawn.node)) return false;
   return true;
 }

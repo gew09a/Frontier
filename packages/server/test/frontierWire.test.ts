@@ -31,7 +31,7 @@ describe('the map on the wire', () => {
     await new Promise((resolve) => { ws.once('open', resolve); });
     ws.send(JSON.stringify({ t: 'join', name: 'Raw', classId: 'mage' }));
     await sleep(300);
-    expect(order.slice(0, 2)).toEqual(['world', 'welcome']);
+    expect(order.slice(0, 3)).toEqual(['world', 'sieges', 'welcome']);
 
     const a = await bot(s.url);
     expect(worlds(a)[0]).toMatchObject({ full: true });

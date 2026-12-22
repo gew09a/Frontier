@@ -27,7 +27,7 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       if (!e) return;
       spot.x = ev.x; spot.y = ev.y; spot.z = ev.z;
       const heavy = (e.view?.radius ?? 0.5) > 0.8, own = e === me;
-      const name: SoundName = heavy ? 'step_heavy' : surfaceAt(state.zone, ev.x, ev.z) === 'ash' ? 'step_ash' : 'step_grass';
+      const name: SoundName = heavy ? 'step_heavy' : `step_${surfaceAt(state.zone, ev.x, ev.z)}`;
       mix.play(name, { at: own ? null : spot, gain: (own ? 0.85 : 0.7) * Math.min(1, 0.45 + e.speed / 11), rate: own ? 1 : 0.96 });
     }),
     bus.on('local:jump', () => { mix.play('jump'); }),

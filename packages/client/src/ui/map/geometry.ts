@@ -1,4 +1,4 @@
-import { ashAt, FRONTIER_BOUNDS as B, NODE_IDS, NODES, ROADS, type NodeId } from '@frontier/shared';
+import { ashAt, FRONTIER_BOUNDS as B, neighbors, NODE_IDS, NODES, ROADS, type NodeId } from '@frontier/shared';
 
 /** The map is drawn at one unit per metre: x to the right, north up. */
 export const MAP_W = B.maxX - B.minX, MAP_H = B.maxZ - B.minZ;
@@ -6,12 +6,16 @@ export interface P { x: number; y: number }
 export const toMap = (x: number, z: number): P => ({ x: x - B.minX, y: z - B.minZ });
 export const nodePoint = (id: NodeId): P => toMap(NODES[id].x, NODES[id].z);
 /** My mark, moved to the rim of a settlement's picture if it would cover it: a few metres off, and both stay readable. */
-export function besideSpots(p: P, spots: readonly { x: number; y: number; r: number }[], room = 9): P {
+export function besideSpots(p: P, spots: readonly { x: number; y: number; r: number; /** Its name stands at the right, not below. */ named?: 'right' }[], room = 9): P {
   for (const s of spots) {
     const dx = p.x - s.x, dy = p.y - s.y, d = Math.hypot(dx, dy), rim = s.r + room;
     if (s.r === 0 || d >= rim) continue;
     // From dead centre any side would do; the upper left has neither a label nor a badge.
-    return d < 4 ? { x: s.x - rim * 0.71, y: s.y - rim * 0.71 } : { x: s.x + (dx / d) * rim, y: s.y + (dy / d) * rim };
+    if (d < 4) return { x: s.x - rim * 0.71, y: s.y - rim * 0.71 };
+    let ux = dx / d, uy = dy / d;
+    // Off the name as well.
+    if (s.named === 'right') { if (ux > 0.3) ux = -ux; } else if (uy > 0.2) { ux = ux > 0 ? 0.98 : -0.98; uy = 0.2; }
+    return { x: s.x + ux * rim, y: s.y + uy * rim };
   }
   return p;
 }
@@ -125,9 +129,23 @@ export function along(pts: readonly P[], t: number): P {
   return pts[pts.length - 1]!;
 }
 
-/** Broad campaign arrow along a road. `power` 0..1 makes it longer and fatter. */
-export function pushArrow(pts: readonly P[], power: number): string {
-  const k = Math.max(0, Math.min(1, power)), start = 0.2, end = 0.42 + 0.34 * k;
+/** The way an army takes: along the roads, by the fewest towns. Straight across when there is none. */
+export function marchPath(from: NodeId, to: NodeId): P[] {
+  const back = new Map<NodeId, NodeId>(), line: NodeId[] = [from];
+  for (let i = 0; i < line.length && !back.has(to); i++) for (const nb of neighbors(line[i]!)) if (nb !== from && !back.has(nb)) { back.set(nb, line[i]!); line.push(nb); }
+  const pts: P[] = [];
+  for (let at = to; at !== from;) {
+    const prev = back.get(at), road = prev ? roadBetween(prev, at) : null;
+    if (!prev || !road) return [nodePoint(from), nodePoint(to)];
+    pts.unshift(...road);
+    at = prev;
+  }
+  return pts;
+}
+
+/** Broad campaign arrow along a road. `power` 0..1 makes it longer and fatter; `reach` fixes where the point is instead. */
+export function pushArrow(pts: readonly P[], power: number, reach?: { from: number; to: number }): string {
+  const k = Math.max(0, Math.min(1, power)), start = reach?.from ?? 0.2, end = reach?.to ?? 0.42 + 0.34 * k;
   const half = 2.6 + 4.6 * k, head = half + 5.5, headLen = 0.1 + 0.03 * k;
   const left: P[] = [], right: P[] = [];
   const N = 12;

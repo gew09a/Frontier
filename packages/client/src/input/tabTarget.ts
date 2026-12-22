@@ -1,6 +1,6 @@
 import { angleDelta } from './steering.ts';
 
-export interface TabCandidate { id: number; x: number; z: number; /** It is fighting me. */ engagedWithMe: boolean }
+export interface TabCandidate { id: number; x: number; z: number; /** It is fighting me. */ engagedWithMe: boolean; /** World boss: as big as a house, and rarely what is killing me. */ boss?: boolean; /** Body radius, for things too big to be a point. */ radius?: number }
 export interface TabView { x: number; z: number; cameraYaw: number }
 
 const MAX_RANGE = 40;
@@ -14,7 +14,7 @@ const RESET_MS = 6000;
 /** Lower is better: near and centred first, attackers clearly favoured. */
 export function tabScore(v: TabView, c: TabCandidate): number | null {
   const dx = c.x - v.x, dz = c.z - v.z;
-  const d = Math.hypot(dx, dz);
+  const d = Math.max(0, Math.hypot(dx, dz) - (c.boss ? c.radius ?? 0 : 0));
   if (d > MAX_RANGE) return null;
   const off = d < 0.5 ? 0 : Math.abs(angleDelta(v.cameraYaw, Math.atan2(dx, dz)));
   if (off > HALF_CONE) {
@@ -23,14 +23,22 @@ export function tabScore(v: TabView, c: TabCandidate): number | null {
   }
   const centred = off / HALF_CONE;
   // Whoever is already fighting me comes first: after a kill, the next key press must land on them.
-  return (d + 3) * (1 + 1.4 * centred * centred) * (c.engagedWithMe ? 0.5 : 1);
+  return (d + 3) * (1 + 1.4 * centred * centred) * (c.engagedWithMe && !c.boss ? 0.5 : 1);
+}
+
+/** While smaller enemies are at my throat, the boss comes after everything else in view. */
+const BOSS_WAITS = 1000;
+function scores(v: TabView, list: readonly TabCandidate[]): (c: TabCandidate) => number | null {
+  const pressed = list.some((c) => !c.boss && c.engagedWithMe && tabScore(v, c) !== null);
+  return (c) => { const s = tabScore(v, c); return s !== null && c.boss && pressed ? s + BOSS_WAITS : s; };
 }
 
 /** The one to fight when nothing is selected: same taste as Tab, without its memory. */
 export function bestTarget(view: TabView, list: readonly TabCandidate[]): number | null {
   let best: number | null = null, bestScore = Infinity;
+  const score = scores(view, list);
   for (const c of list) {
-    const s = tabScore(view, c);
+    const s = score(c);
     if (s !== null && s < bestScore) { best = c.id; bestScore = s; }
   }
   return best;
@@ -48,11 +56,13 @@ export function createTabCycle(): TabCycle {
   let visited: number[] = [];
   let lastAt = -Infinity;
 
-  const rank = (view: TabView, list: readonly TabCandidate[]): number[] =>
-    list.map((c) => ({ id: c.id, s: tabScore(view, c) }))
+  const rank = (view: TabView, list: readonly TabCandidate[]): number[] => {
+    const score = scores(view, list);
+    return list.map((c) => ({ id: c.id, s: score(c) }))
       .filter((c): c is { id: number; s: number } => c.s !== null)
       .sort((a, b) => a.s - b.s)
       .map((c) => c.id);
+  };
 
   const begin = (current: number | null, now: number) => {
     if (now - lastAt > RESET_MS) visited = [];

@@ -10,6 +10,7 @@
  *
  *   npm run dev -- --port=5200 --server-port=8900
  */
+import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -74,11 +75,12 @@ if (!sup.stopping) {
   if (code !== 0) await sup.stop(code);
 }
 if (!sup.stopping) {
-  sup.start('game server', SERVER, { env: { PORT: String(serverPort), DATABASE_URL: db.url }, patient: 20_000 });
+  const adminToken = process.env.ADMIN_TOKEN || randomBytes(24).toString('base64url');
+  sup.start('game server', SERVER, { env: { PORT: String(serverPort), DATABASE_URL: db.url, ADMIN_TOKEN: adminToken }, patient: 20_000 });
   sup.start('client', VITE, { cwd: join(root, 'packages', 'client'), env: { PORT: String(serverPort), CLIENT_PORT: String(clientPort) }, quiet: true });
   const up = (await Promise.all([sup.ready(`http://127.0.0.1:${serverPort}/api/health`), sup.ready(`http://127.0.0.1:${clientPort}/`)])).every(Boolean);
   if (!sup.stopping) {
     if (!up) { console.error('[dev] did not come up within 30 seconds.'); void sup.stop(1); }
-    else console.log(`\n  Frontier is ready\n\n    http://127.0.0.1:${clientPort}/\n\n  Characters are saved. Press Ctrl+C to stop.\n`);
+    else console.log(`\n  Frontier is ready\n\n    http://127.0.0.1:${clientPort}/\n\n  Game master dashboard (the link contains the key; do not share it)\n\n    http://127.0.0.1:${clientPort}/admin.html#token=${encodeURIComponent(adminToken)}\n\n  Characters are saved. Press Ctrl+C to stop.\n`);
   }
 }

@@ -150,9 +150,13 @@ export function abilitiesForClass(classId: ClassId): PlayerAbilityDef[] {
  * Casts the server starts for a player who uses something in the world. They are on no hotbar and
  * are never requested by id: the client learns of them through `castStart` and its own entity's `cast`.
  */
-export const WORLD_ABILITIES: Readonly<Record<'use_crate', AbilityDef>> = {
+export const WORLD_ABILITIES: Readonly<Record<'use_crate' | 'use_engine', AbilityDef>> = {
   use_crate: {
     id: 'use_crate', name: 'Lifting a crate', desc: '', school: 'physical', target: 'none', area: { k: 'single' }, range: 0, castMs: 2000, cooldownMs: 0, gcd: false, cost: 0,
     projectileSpeed: 0, impactDelayMs: 0, effects: [], breaksOnDamage: true, fx: { cast: 'channel', tier: 'small' },
+  },
+  use_engine: {
+    id: 'use_engine', name: 'Setting fire', desc: '', school: 'fire', target: 'none', area: { k: 'single' }, range: 0, castMs: 3000, cooldownMs: 0, gcd: false, cost: 0,
+    projectileSpeed: 0, impactDelayMs: 0, effects: [], breaksOnDamage: true, fx: { cast: 'channel', tier: 'medium' },
   },
 };

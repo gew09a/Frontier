@@ -1,4 +1,5 @@
-import { ENEMIES, resolveCollisions } from '@frontier/shared';
+import { BOSS_CAMP, ENEMIES, resolveCollisions } from '@frontier/shared';
+import { arriveMorghul } from '../world/siegeArmy.ts';
 import { mayAppear } from '../world/strongholds.ts';
 import { createEnemy } from './entities.ts';
 import { addEntity, emitAt, removeEntity, type SpawnSlot, type Zone } from './zone.ts';
@@ -16,6 +17,7 @@ function fillSlot(zone: Zone, slot: SpawnSlot): void {
   const e = createEnemy(zone.nextId(), def, slot.spawn.level ?? def.level, p.x, p.z, yaw, slot.spawn.roam, slot, zone.collision);
   slot.entityId = e.id;
   addEntity(zone, e);
+  if (slot.spawn.camp === BOSS_CAMP) arriveMorghul(zone, e);
 }
 
 /** Dev `resetZone`: every enemy is replaced by a fresh one on the next tick. */

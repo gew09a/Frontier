@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SANDBOX, abilitiesForClass, heightGrid, worldScatter, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { SANDBOX, abilitiesForClass, heightGrid, worldScatter, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext, GameModule } from '../contracts.ts';
 import { createBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
@@ -8,7 +8,8 @@ import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter } from '../render/characters/index.ts';
 import { createEnvironment } from '../render/env/index.ts';
 import { createRenderer } from '../render/Renderer.ts';
-import { closeSeeThrough, updateSeeThrough } from '../render/seeThrough.ts';
+import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
+import { clearLens, closeSeeThrough, updateSeeThrough } from '../render/seeThrough.ts';
 import { createTargetRing, ringColor } from '../render/targeting.ts';
 import { createActors } from './Actors.ts';
 import { createCombatActions } from './combat/CombatActions.ts';
@@ -18,8 +19,10 @@ import { MODULES } from './modules.ts';
 import type { LaunchParams } from './params.ts';
 import { createPicker } from './Picker.ts';
 import type { JoinRequest } from './Session.ts';
+import type { GameEntity } from './State.ts';
 
 const FIRST_PERSON_M = 1.2;
+const GIANT_M = 26;
 
 export interface GameOptions {
   canvas: HTMLCanvasElement;
@@ -40,6 +43,9 @@ export function createGame(o: GameOptions) {
   const renderer = createRenderer(o.canvas, { quality: o.params.quality, settings });
   const { scene, camera } = renderer;
   const orbit = createOrbitCamera(camera, settings);
+  // A war standard or a raider behind my back must not fill the screen.
+  clearLens(toonCharacterMaterial());
+  clearLens(outlineMaterial());
 
   let zone: ZoneDef = SANDBOX;
   const groundHeight = (x: number, z: number) => zone.height(x, z);
@@ -56,6 +62,7 @@ export function createGame(o: GameOptions) {
     beforeMove: (dt) => orbit.keyTurn(input.turn, input.pitch, dt),
     onWorld(world, yaw) {
       if (state.zoneDef) showZone(state.zoneDef);
+      env?.setSieges?.(state.sieges);
       orbit.setWorld(world);
       orbit.snap(yaw);
       mountModules();
@@ -71,6 +78,8 @@ export function createGame(o: GameOptions) {
     onRetime: (abil, at) => combat.retime(abil, at),
   });
   const { bus, state, clock, interp, impacts, prediction, intents, caster, director, local, session } = core;
+
+  bus.on('local:sieges', () => env?.setSieges?.(state.sieges));
 
   const bindings = createBindings(window.localStorage);
   const picker = createPicker(state, camera);
@@ -117,6 +126,8 @@ export function createGame(o: GameOptions) {
     env = environments.get(z.id) ?? null;
     if (!env) environments.set(z.id, (env = createEnvironment(z)));
     renderer.setEnvironment(env);
+    // Smoke drifts right through the camera.
+    env.object.traverse((o) => { if (o instanceof THREE.Mesh && !Array.isArray(o.material) && (o.material as THREE.Material).name === 'toon-puff') clearLens(o.material as THREE.Material); });
   };
 
   const projected = new THREE.Vector3();
@@ -155,6 +166,28 @@ export function createGame(o: GameOptions) {
   /** Draws the scene behind the entry screen; returns the point the sun should follow. */
   let backdrop: ((dt: number, timeSec: number) => void) | null = null;
 
+  /** Height of a world boss close enough to matter, whoever I have targeted: swapping to an add must not move the camera. */
+  const giantNear = (me: GameEntity): number => {
+    let height = 0;
+    for (const e of state.entities.values()) {
+      if (e.rank === 'boss' && e.view && e.state !== 'dead' && (e.x - me.x) ** 2 + (e.z - me.z) ** 2 < GIANT_M * GIANT_M) height = Math.max(height, e.view.height);
+    }
+    return height;
+  };
+
+  /** Camp tents, engines and standards by entity id. The same object as long as the thing stands: the camera tells them apart by it. */
+  const props = new Map<number, Extract<Collider, { k: 'circle' }>>();
+  const watchProps = () => {
+    let changed = false;
+    for (const [id] of props) if (!state.entities.has(id)) { props.delete(id); changed = true; }
+    for (const e of state.entities.values()) {
+      if (e.kind !== 'object' || !e.view || e.view.height < 1.9 || props.has(e.id)) continue;
+      props.set(e.id, { k: 'circle', x: e.x, z: e.z, r: e.view.radius, h: e.view.height, tag: e.def });
+      changed = true;
+    }
+    if (changed) orbit.setObstacles([...props.values()]);
+  };
+
   let raf = 0;
   let frameAvg = 16.7;
   let frameMs = 0;
@@ -183,6 +216,8 @@ export function createGame(o: GameOptions) {
       actors.update(dt);
       spent('actors');
       focus.set(me.x, me.y, me.z);
+      orbit.setGiant(giantNear(me));
+      watchProps();
       orbit.update(dt, me.x, me.y, me.z);
       updateSeeThrough(camera, me.x, me.y, me.z, 1, orbit.blockers);
       // Looking up from the ground pulls the camera into the body; first person beats seeing teeth.

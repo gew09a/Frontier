@@ -20,6 +20,8 @@ export interface CharacterDefinition {
   castMuzzle?: { bone: string; at: V3 };
   /** Enlarges everything on the head bone; heroic proportions want a slightly big head. */
   headScale?: number;
+  /** Embers and flames outlive it: engines burn after they are wrecked. */
+  burns?: boolean;
   /** Bones that carry a cast glow (see castGlow). Default: both hands. */
   glows?: readonly string[];
 }

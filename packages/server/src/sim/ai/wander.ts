@@ -39,6 +39,8 @@ export const idleState: AiState = {
     e.ai.nextLookAt = zone.now + 400 + zone.rng() * 900;
   },
   tick(zone, e) {
+    // A fight on the way is over: back in line.
+    if (e.march) return 'march';
     if (zone.now >= e.ai.nextLookAt) pickLook(zone, e);
     return e.roam > 0 && zone.now >= e.ai.until ? 'roam' : null;
   },

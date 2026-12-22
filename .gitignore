@@ -7,3 +7,4 @@ playwright-report/
 .pgdata/
 .DS_Store
 *.tsbuildinfo
+tests/e2e/screenshots/

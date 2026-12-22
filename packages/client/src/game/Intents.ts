@@ -13,8 +13,8 @@ import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
 import type { GameEntity, GameState } from './State.ts';
 
-/** What the server calls the wait before a thing gives way, per way of using it. */
-const CHANNEL_OF: Readonly<Record<string, string>> = { take: 'use_crate' };
+/** What the server calls the wait before a thing gives way. */
+const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard' };
 
 export interface GameIntents extends Intents {
   /** Shift+slot: use the ability on yourself where that makes sense. */
@@ -119,7 +119,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
   const candidates = (): TabCandidate[] => {
     const out: TabCandidate[] = [];
     for (const e of state.entities.values()) {
-      if (isLiveEnemy(e)) out.push({ id: e.id, x: e.x, z: e.z, engagedWithMe: e.target === state.selfId });
+      if (isLiveEnemy(e)) out.push({ id: e.id, x: e.x, z: e.z, engagedWithMe: e.target === state.selfId, boss: e.rank === 'boss', radius: e.radius });
     }
     return out;
   };
@@ -205,8 +205,8 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       if (!e) return;
       // Turn to whoever is spoken to, without waiting for an answer.
       d.local().engage(id, performance.now());
-      const ms = Number(e.meta.ms ?? 0), abil = CHANNEL_OF[useOf(e, state) ?? ''];
-      if (ms > 0 && abil) channel.press(id, abil, ms); else send({ t: 'interact', id });
+      const ms = Number(e.meta.ms ?? 0), abil = CHANNEL_OF[e.def];
+      if (ms > 0 && abil && useOf(e, state)) channel.press(id, abil, ms); else send({ t: 'interact', id });
     },
     loot(id) { send({ t: 'loot', id }); },
     equip(uid) { send({ t: 'equip', uid }); },

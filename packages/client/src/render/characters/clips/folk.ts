@@ -1,6 +1,7 @@
 import type { AnimSet } from '../animator.ts';
 import { poseOf, type PoseSpec } from '../channels.ts';
 import { fitFor, fitPose } from '../fit.ts';
+import { clip } from '../clip.ts';
 import type { RigSpec } from '../rig.ts';
 import { staffAnims } from './staff.ts';
 
@@ -12,7 +13,9 @@ export function folkAnims(s: RigSpec, relax: PoseSpec, ready: PoseSpec = {}, gai
 }
 
 /** Things that only stand there. */
-export function stillAnims(s: RigSpec): AnimSet {
+export function stillAnims(s: RigSpec, deathMs = 900): AnimSet {
   const base = staffAnims(s);
-  return { ...base, relax: poseOf({ rx: -0.4, ry: -0.2, lx: 0.4, ly: -0.2 }), ready: poseOf({ rx: -0.4, ry: -0.2, lx: 0.4, ly: -0.2 }), idle: { breath: 0, rate: 1, sway: 0 }, flinch: 0.15, clips: {}, casts: {} };
+  return { ...base, relax: poseOf({ rx: -0.4, ry: -0.2, lx: 0.4, ly: -0.2 }), ready: poseOf({ rx: -0.4, ry: -0.2, lx: 0.4, ly: -0.2 }), idle: { breath: 0, rate: 1, sway: 0 }, flinch: 0.15, clips: {}, casts: {},
+    // Nothing to act out with a body: what breaks is told by 'topple', 'fire' and 'smoke' bones.
+    death: clip(deathMs, []) };
 }

@@ -16,6 +16,27 @@ export const KEEP = {
   all: /\S/,
 };
 
+/** These measure time, down to the frame, and need the processor for themselves. A new test that does belongs here. */
+const PRECISE = [
+  'packages/server/test/server.test.ts', 'packages/server/test/combatWire.test.ts', 'packages/client/test/edges.test.ts', 'packages/client/test/feel.test.ts',
+  'packages/client/test/nodecollision.test.ts', 'packages/server/test/strongholds.test.ts',
+];
+/** Long walks in real time: almost no work, but nobody may disturb them. They do not disturb each other. */
+const WALKS = ['packages/server/test/frontierWire.test.ts', 'packages/client/test/frontier-live.test.ts'];
+const RESTART = ['tests/integration/restart.test.ts', 'tests/integration/restart-world.test.ts', 'tests/integration/restart-siege.test.ts'];
+
+/** Types and every test that needs no browser, side by side where that is safe. The same from milestone 4 on. */
+export const TEST_STEPS = [
+  { name: 'Typecheck', cmd: 'npm', args: ['run', 'typecheck'], keep: KEEP.types },
+  { name: 'Tests that measure time', cmd: 'npx', args: ['vitest', 'run', ...PRECISE], keep: KEEP.vitest },
+  { name: 'Walks in real time', cmd: 'npx', args: ['vitest', 'run', ...WALKS, '--fileParallelism', '--maxWorkers=2'], keep: KEEP.vitest },
+  {
+    name: 'All other unit, server and persistence tests', cmd: 'npx', keep: KEEP.vitest,
+    args: ['vitest', 'run', ...[...PRECISE, ...WALKS, ...RESTART].flatMap((f) => ['--exclude', f]), '--fileParallelism', '--maxWorkers=2'],
+  },
+  { name: 'Restart: kill -9 and graceful', cmd: 'npx', args: ['vitest', 'run', ...RESTART, '--fileParallelism', '--maxWorkers=3', '--reporter=verbose'], keep: KEEP.restart },
+];
+
 /** Finds a PostgreSQL for the persistence tests, or ends the run. Every suite creates databases of its own; they only have to know where. */
 export async function usePostgres() {
   const local = (port) => `postgres://frontier:frontier@127.0.0.1:${port}/postgres`;

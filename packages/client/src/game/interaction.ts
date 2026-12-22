@@ -12,7 +12,9 @@ const TARGET_M = 1.2;
  * What matters more counts as this much nearer: loot despawns, a quest is why I am here, and small
  * talk can wait. Without it a trader leaning on the crates would swallow the key press meant for them.
  */
-const WORTH_M = { loot: 3, deliver: 2.5, take: 2, travel: 0, talk: 0 } as const;
+const WORTH_M: Readonly<Record<string, number>> = { loot: 3, deliver: 2.5, take: 2, travel: 0, talk: 0 };
+/** Anything else that can be used is there for a quest: an engine to burn, a standard to tear down. */
+const WORTH_QUEST_M = 2;
 const MARK_M = 1.5;
 /** Everyone arrives a few steps from the waystone. The first F of a new player must not send them away again. */
 const TRAVEL_RANGE = 2;
@@ -46,7 +48,7 @@ export function findInteractable(state: GameState, facing: number): number | nul
     if (!use || (use === 'travel' && reach > TRAVEL_RANGE)) continue;
     const dx = e.x - me.x, dz = e.z - me.z, len = Math.hypot(dx, dz) || 1;
     let score = reach - ((dx * fx + dz * fz) / len) * FACING_M * 0.5;
-    score -= WORTH_M[use];
+    score -= WORTH_M[use] ?? WORTH_QUEST_M;
     if (use === 'talk' && e.meta.mark) score -= MARK_M;
     if (e.id === state.interactId) score -= STICKY_M;
     if (e.id === state.targetId) score -= TARGET_M;

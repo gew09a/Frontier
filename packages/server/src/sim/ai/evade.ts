@@ -30,8 +30,8 @@ export const evadeState: AiState = {
     dismissSummons(zone, e);
   },
   tick(zone, e) {
-    // Adds have no home of their own, and neither has anyone whose camp is gone.
-    if (e.summoner !== null || e.slot?.retired) { removeEntity(zone, e.id); return null; }
+    // Adds have no home of their own, and neither has anyone whose camp or siege is gone.
+    if (e.summoner !== null || e.slot?.retired || e.march?.siege === null) { removeEntity(zone, e.id); return null; }
     const { ai, move, home } = e;
     const dist = Math.hypot(home.x - move.x, home.z - move.z);
     if (dist < HOME_DIST || zone.now >= ai.until) {

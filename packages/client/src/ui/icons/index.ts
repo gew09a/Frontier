@@ -3,6 +3,7 @@ import { dataUri, ground, svg } from './draw.ts';
 import { CLASS_EMBLEMS, ENEMY_EMBLEMS, GLYPHS, ITEM_ICONS, SLOT_HINTS, UNKNOWN_EMBLEM } from './glyphs.ts';
 import { frames } from './frames.ts';
 import { MARK_ICONS, NODE_ICONS } from './nodes.ts';
+import { SIEGE_ICONS } from './siege.ts';
 
 /**
  * Every icon becomes one CSS class with a data-URI background. Switching an icon is then a class
@@ -11,7 +12,7 @@ import { MARK_ICONS, NODE_ICONS } from './nodes.ts';
 export type IconFamily = 'ab' | 'au' | 'cl' | 'en' | 'it' | 'gl' | 'sl' | 'nd' | 'mk';
 
 const FAMILIES: Readonly<Record<IconFamily, Readonly<Record<string, string>>>> = {
-  ab: ABILITY_ICONS, au: AURA_ICONS, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: MARK_ICONS,
+  ab: ABILITY_ICONS, au: AURA_ICONS, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS },
 };
 const FALLBACK = ground('#5b4f66', '#7a6c88', '#3a3044');
 

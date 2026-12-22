@@ -95,6 +95,25 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
         b.quaternion.copy(q.invert()).multiply(qs.setFromEuler(E.set(a[o]!, 0, a[o + 2]!)));
         break;
       }
+      case 'topple': case 'fire': case 'smoke': {
+        // Seconds since death; someone who arrives later sees the end of it, not a replay.
+        a[o] = i.dead <= 0 ? 0 : a[o] === 0 && i.dead > 0.99 ? 99 : a[o]! + dt;
+        const dead = a[o]!;
+        if (dr.k === 'topple') {
+          const t = Math.max(0, dead - dr.after) / dr.secs, k = t < 1 ? t * t : 1 - 0.09 * Math.abs(Math.sin((t - 1) * 6)) * Math.exp((1 - t) * 3.2);
+          b.quaternion.setFromEuler(E.set((dr.rx ?? 0) * k, 0, (dr.rz ?? 0) * k));
+          b.position.set(px, py - (dr.drop ?? 0) * Math.min(1, t * t), pz);
+        } else if (dr.k === 'fire') {
+          const lit = dr.after === undefined ? 1 : THREE.MathUtils.clamp((dead - dr.after) / 0.9, 0, 1), f = st.t * 9 + x.slot * 2.3;
+          b.scale.set(0.0001 + lit * (0.96 + 0.07 * Math.sin(f * 1.3)), 0.0001 + lit * (0.94 + 0.13 * Math.sin(f) + 0.08 * Math.sin(f * 2.3)), 0.0001 + lit * (0.96 + 0.07 * Math.cos(f * 1.1)));
+          b.quaternion.setFromEuler(E.set(0.07 * Math.sin(f * 0.6), 0, 0.09 * Math.sin(f * 0.45 + 1)));
+        } else {
+          const k = (st.t * 0.42 + dr.phase) % 1, lit = THREE.MathUtils.clamp((dead - 0.5) / 1.2, 0, 1);
+          b.scale.setScalar(0.0001 + lit * Math.sin(Math.min(1, k * 1.15) * Math.PI) ** 0.6 * (0.55 + k));
+          b.position.set(px + k * k * 0.9, py + k * dr.h, pz + k * 0.4);
+        }
+        break;
+      }
       case 'jaw': b.quaternion.setFromEuler(E.set(p[CH.jaw]!, 0, 0)); break;
       case 'prop': b.scale.setScalar(Math.max(0.0001, p[CH.prop]!)); break;
       case 'string': {

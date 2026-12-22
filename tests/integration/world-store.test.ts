@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { FRONTIER, NODE_IDS, collisionForZone, initialNodeStates, nodeQuests, rollItem, type NodeState, type NodeStates, type QuestDef } from '@frontier/shared';
+import { NODE_IDS, initialNodeStates, nodeQuests, rollItem, type QuestDef } from '@frontier/shared';
 import pg from 'pg';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { openPersistence, type Persistence, type PersistenceOptions } from '../../packages/server/src/db/persistence.ts';
 import { createWorldRows } from '../../packages/server/src/db/world.ts';
-import { createPlayer, type PlayerEntity } from '../../packages/server/src/sim/entities.ts';
+import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import type { QuestEntry, QuestLogState } from '../../packages/server/src/world/types.ts';
-import { cleanup, createDatabase, createProxy, freshName, sleep, sql, until } from './support.ts';
+import { copy, enter, open } from './rig.ts';
+import { createDatabase, createProxy, sleep, sql, until } from './support.ts';
 
 /**
  * The store behind the living world, driven directly: "ticks" happen when the test says so.
@@ -14,34 +14,6 @@ import { cleanup, createDatabase, createProxy, freshName, sleep, sql, until } fr
  */
 let db: string;
 beforeAll(async () => { db = await createDatabase('world'); });
-
-interface Rig { p: Persistence; logs: string[]; nodes: NodeStates; close(): Promise<string[]> }
-async function open(url: string, over: Partial<PersistenceOptions> = {}): Promise<Rig> {
-  const logs: string[] = [];
-  const p = await openPersistence({ databaseUrl: url, autoMigrate: true, giveUpMs: 60_000, flushCountersMs: 200, log: (l) => logs.push(l), ...over });
-  let closed: Promise<string[]> | undefined;
-  const close = (): Promise<string[]> => closed ??= p.close(10_000);
-  cleanup(close);
-  const loaded = (await p.world.load())!;
-  return { p, logs, nodes: Object.fromEntries(loaded.nodes.map((n) => [n.id, { ...n }])) as NodeStates, close };
-}
-const copy = (n: NodeState): NodeState => ({ ...n });
-const collision = collisionForZone(FRONTIER);
-
-let ids = 0;
-async function enter(p: Persistence, url: string, id?: string, account?: string): Promise<{ player: PlayerEntity; account: string }> {
-  account ??= (await sql(url, 'insert into accounts (username, username_key, password_hash) values ($1, $1, $2) returning id', [`w${process.pid}x${++ids}`, 'x']))[0]!.id as string;
-  id ??= (await p.characters.create(account, freshName('Hero'), 'warrior', 'frontier')).id;
-  const c = (await p.characters.open(account, id))!;
-  const player = createPlayer(++ids, c.name, c.classId, c.state.level, 0, 200, 0, collision);
-  player.characterId = id;
-  player.zoneId = 'frontier';
-  player.self.xp = c.state.xp;
-  player.inv = c.state.inv;
-  player.quests = c.state.quests;
-  p.saver.attach(player, c);
-  return { player, account };
-}
 
 const cull = nodeQuests('dawnhold', { ruined: false, owner: 'player' })[0]!;
 const entry = (progress: number, status: QuestEntry['status'] = 'active', def: QuestDef = cull): QuestEntry => ({ def, progress, status });
@@ -118,11 +90,26 @@ describe('the world in the database', () => {
     expect(await a.close()).toEqual([]);
   });
 
+  it('never forgets a change that arrives in the very moment the last one is confirmed', async () => {
+    const url = await createDatabase('wakeup');
+    const r = await open(url);
+    const { player } = await enter(r.p, url);
+    const id = player.characterId!;
+    // No further ticks come to the rescue here: each save has to start by itself.
+    for (let i = 1; i <= 40; i++) {
+      r.p.world.save({ day: i, clockMs: i, nodes: [{ ...copy(r.nodes.dawnhold), xp: i }] });
+      player.quests = log([], { 'cull:dawnhold': i });
+      r.p.saver.afterTick();
+      await (i % 2 ? r.p.world.settled() : r.p.saver.settled(id));
+    }
+    await until('both', async () => (await nodeRow(url, 'dawnhold')).xp === 40 && (await sql(url, 'select cooldown_until from character_quests'))[0]?.cooldown_until === 40, 3000);
+  });
+
   it('refuses late writes, whoever sends them', async () => {
     const url = await createDatabase('late');
     const { p } = await open(url);
     const rows = createWorldRows(p.db), w = await rows.open();
-    const save = (version: number, xp: number, lease = w.lease) => rows.save({ lease, version, day: version, clockMs: version, nodes: [{ ...initialNodeStates().dawnhold, xp }], characters: [] });
+    const save = (version: number, xp: number, lease = w.lease) => rows.save({ dayMs: null, sieges: [], siegeQuests: [], contributions: [], modifiers: undefined, rewards: [], history: [], audits: [], lease, version, day: version, clockMs: version, nodes: [{ ...initialNodeStates().dawnhold, xp }], characters: [] });
     expect(await save(2, 20)).toMatchObject({ world: true });
     expect(await save(1, 10)).toMatchObject({ world: false });
     expect(await save(3, 30, randomUUID())).toMatchObject({ world: false });
@@ -329,17 +316,20 @@ describe('counters', () => {
 
   it('know who was there, for how long, and where', async () => {
     const url = await createDatabase('presence');
+    // The clock of the samples starts with the store, so the time it takes to come in counts as well.
+    const opened = performance.now();
     const r = await open(url);
     const [a, b] = [(await enter(r.p, url)).player, (await enter(r.p, url)).player];
     a.move.x = 0; a.move.z = 210;
     b.move.x = 125; b.move.z = 135;
     const from = performance.now();
     while (performance.now() - from < 1500) { r.p.saver.afterTick(); await sleep(20); }
+    const since = (performance.now() - opened) / 1000;
     r.p.saver.detach(b);
     expect(await r.close()).toEqual([]);
     const minutes = Object.fromEntries((await sql(url, "select node, sum(value)::float as m from world_counters where counter = 'player_minutes' group by 1")).map((x) => [x.node, x.m * 60]));
     expect(Object.keys(minutes).sort()).toEqual(['amberfield', 'dawnhold']);
-    for (const seconds of Object.values(minutes)) { expect(seconds).toBeGreaterThan(1.1); expect(seconds).toBeLessThan(1.6); }
+    for (const seconds of Object.values(minutes)) { expect(seconds).toBeGreaterThan(1.1); expect(seconds).toBeLessThan(since); }
     expect((await totals(url)).find((t) => t.counter === 'sessions')).toMatchObject({ n: 2 });
     expect((await sql(url, 'select count(distinct character_id)::int as n from active_characters'))[0]).toEqual({ n: 2 });
   });

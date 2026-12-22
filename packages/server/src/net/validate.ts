@@ -141,7 +141,7 @@ export async function readBody<T>(req: IncomingMessage, schema: ZodType<T>, code
 
 /** The token of an `Authorization: Bearer` header, or null. Whether it is worth anything is for the accounts to say. */
 export function bearerToken(req: IncomingMessage): string | null {
-  return /^Bearer ([\w-]{1,200})$/i.exec(req.headers.authorization ?? '')?.[1] ?? null;
+  return /^Bearer (\S{1,512})$/i.exec(req.headers.authorization ?? '')?.[1] ?? null;
 }
 
 /**

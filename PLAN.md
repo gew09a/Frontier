@@ -40,9 +40,9 @@ Milestones run strictly in order. A milestone is done only when its command has 
 
 ## M5 — Weeklong sieges
 **Verify:** `npm run verify:m5`
-- [ ] Stage machine, tug-of-war meter, siege quests, world boss
-- [ ] Visible town degradation; win / loss consequences; gear safe on loss
-- [ ] Time-scale + admin triggers; siege survives restart; scene `active_siege`
+- [x] Stage machine, tug-of-war meter, siege quests, world boss
+- [x] Visible town degradation; win / loss consequences; gear safe on loss
+- [x] Time-scale + admin triggers; siege survives restart; scene `active_siege`
 
 ## M6 — AI DM & approval dashboard
 **Verify:** `npm run verify:m6`

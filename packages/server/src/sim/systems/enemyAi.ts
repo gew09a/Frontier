@@ -1,5 +1,6 @@
 import { evadeState } from '../ai/evade.ts';
 import { alertState, attackState, castState, chaseState } from '../ai/fight.ts';
+import { marchState } from '../ai/march.ts';
 import { lookForPrey } from '../ai/senses.ts';
 import { stopMoving, type AiState, type AiStateId } from '../ai/types.ts';
 import { idleState, roamState } from '../ai/wander.ts';
@@ -8,7 +9,7 @@ import type { Zone } from '../zone.ts';
 import { isAsleep } from './sleep.ts';
 
 const STATES: Readonly<Record<AiStateId, AiState>> = {
-  idle: idleState, roam: roamState, alert: alertState, chase: chaseState, attack: attackState, cast: castState, evade: evadeState,
+  idle: idleState, roam: roamState, march: marchState, alert: alertState, chase: chaseState, attack: attackState, cast: castState, evade: evadeState,
 };
 
 export function setAiState(zone: Zone, e: EnemyEntity, next: AiStateId): void {
@@ -20,6 +21,8 @@ export function setAiState(zone: Zone, e: EnemyEntity, next: AiStateId): void {
 export function runEnemyAi(zone: Zone): void {
   for (const e of zone.enemies.values()) {
     if (e.state === 'dead' || isAsleep(zone, e)) continue;
+    // Coming down with a crash: whoever stands there gets a moment to see what it is.
+    if (zone.now < e.arrivedAt) { stopMoving(e.ai); e.ai.usefulAt = zone.now; continue; }
     // Stunned: no thoughts, no steps, and the swing in progress is lost.
     if (e.mods.stunned) {
       stopMoving(e.ai);
@@ -30,7 +33,7 @@ export function runEnemyAi(zone: Zone): void {
     }
     // Newly spawned, or a state was requested from outside (pull, summon).
     if (e.ai.since < 0) setAiState(zone, e, e.ai.state);
-    if (e.ai.state === 'idle' || e.ai.state === 'roam') lookForPrey(zone, e);
+    if (e.ai.state === 'idle' || e.ai.state === 'roam' || e.ai.state === 'march') lookForPrey(zone, e);
     if (e.ai.since < 0) setAiState(zone, e, e.ai.state);
     const next = STATES[e.ai.state].tick(zone, e);
     if (next) setAiState(zone, e, next);

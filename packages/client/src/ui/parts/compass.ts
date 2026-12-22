@@ -3,6 +3,7 @@ import { div, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bearing, HALF_VIEW, headingOf, metres, pipOf, type Pip } from '../logic/compass.ts';
 import { goalOf } from '../logic/quests.ts';
+import { isRunning } from '../logic/siege.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 
@@ -59,6 +60,7 @@ export function createCompass(ui: Ui, parent: HTMLElement, tracking: Tracking): 
     return self;
   };
   const town = mark('pip--town', 'town'), goal = mark('pip--goal', 'goal');
+  const boss = mark('pip--boss', 'boss');
   let lastTape = NaN, nextSlow = 0;
   let townX = 0, townZ = 0, hasTown = false;
 
@@ -72,6 +74,12 @@ export function createCompass(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       if (d < best) { best = d; townX = NODES[id].x; townZ = NODES[id].z; hasTown = d > NODES[id].radius; }
     }
     if (hasTown) town.dist(metres(best));
+  };
+
+  /** The world boss, wherever I am. Up close there is no missing him. */
+  const bossOf = () => {
+    for (const s of state.sieges) if (s.boss?.alive && isRunning(s) && Math.hypot(s.boss.x - state.me!.x, s.boss.z - state.me!.z) > 40) return s.boss;
+    return null;
   };
 
   return {
@@ -96,7 +104,15 @@ export function createCompass(ui: Ui, parent: HTMLElement, tracking: Tracking): 
         if (slow) goal.dist(metres(away));
       }
       if (hasTown) town.place(bearing(townX - me.x, townZ - me.z), heading);
-      town.labelled(!goalOn || Math.abs(goal.x - town.x) > LABEL_PX);
+      const b = bossOf();
+      boss.shown(b !== null);
+      if (b) {
+        boss.place(bearing(b.x - me.x, b.z - me.z), heading);
+        if (slow) boss.dist(metres(Math.hypot(b.x - me.x, b.z - me.z)));
+      }
+      const clear = (a: Mark, on: boolean, c: Mark) => !on || Math.abs(a.x - c.x) > LABEL_PX;
+      goal.labelled(clear(boss, b !== null, goal));
+      town.labelled(clear(goal, goalOn, town) && clear(boss, b !== null, town));
     },
   };
 }

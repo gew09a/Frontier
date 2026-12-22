@@ -7,9 +7,10 @@ import type { Zone } from '../zone.ts';
  * those into movement. The table in systems/enemyAi.ts is exhaustive over these ids.
  *
  *   idle ⇄ roam → alert → chase ⇄ attack ⇄ cast
+ *   idle ⇄ march → alert
  *                    any of these → evade → idle
  */
-export type AiStateId = 'idle' | 'roam' | 'alert' | 'chase' | 'attack' | 'cast' | 'evade';
+export type AiStateId = 'idle' | 'roam' | 'march' | 'alert' | 'chase' | 'attack' | 'cast' | 'evade';
 
 export interface EnemyAi {
   state: AiStateId;
@@ -40,6 +41,18 @@ export interface EnemyAi {
   nextDriftAt: number;
   /** Ranged only: no stepping back before this time, so melee players are not kited forever. */
   nextRetreatAt: number;
+}
+
+/** Orders of a reinforcement: along the road, and then make trouble at the gate. */
+export interface March {
+  path: readonly { x: number; z: number }[];
+  next: number;
+  /** Place in the formation, metres to the side of the road. */
+  aside: number;
+  /** Stands at the gate. */
+  arrived: boolean;
+  /** Which siege it belongs to; null once that is over, and then it leaves. */
+  siege: string | null;
 }
 
 export interface AiState {

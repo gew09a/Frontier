@@ -32,6 +32,9 @@ function bodyFor(def: CharacterDefinition): BuiltBody {
   return b;
 }
 
+/** Build a body ahead of time, so the first one of its kind does not cost a frame mid-game. */
+export const warmBody = (def: CharacterDefinition): void => { bodyFor(def); };
+
 const ANCHOR_BONE: Record<Exclude<AnchorName, 'muzzle' | 'feet'>, number> = { head: B.head, chest: B.chest, handR: B.handR, handL: B.handL };
 const tmp = new THREE.Vector3();
 
@@ -126,7 +129,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       const lvl = anim.castLevel, dead = anim.deadLevel;
       fx[3] = 0.5 + lvl; fx[7] = rimBase * (1 - dead * 0.6); fx[12] = flash;
       // Embers flare while winding up and die with their owner.
-      fx[13] = (1 + lvl * 0.9) * (1 - dead * 0.8); fx[14] = highlight * (1 - dead);
+      fx[13] = (1 + lvl * 0.9) * (def.burns ? 1 : 1 - dead * 0.8); fx[14] = highlight * (1 - dead);
       const g = glowShown ? Math.max(0.0001, lvl * (casting ? 1 : 0.9)) : 0.0001;
       for (let i = 0; i < glows.length; i++) glows[i]!.scale.setScalar(g);
     },

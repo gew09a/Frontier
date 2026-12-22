@@ -111,7 +111,7 @@ if (mode === 'unit') {
   if (q.has('game')) { camera.fov = 55; camera.updateProjectionMatrix(); camera.position.set(0, 3, 25); camera.lookAt(0, 1.2, 0); camera.updateMatrixWorld(); }
   else aim(new THREE.Vector3(0, hMax * 0.48, 0), total / 2, hMax * 0.6, 0, num('pitch', 5) * rad, num('dist', 1));
   if (!q.has('game')) for (const [s, p] of tags) tag(s, p);
-} else if (['node', 'tiers', 'fly', 'build', 'kinds'].includes(mode)) {
+} else if (['node', 'tiers', 'fly', 'build', 'kinds', 'damage'].includes(mode)) {
   const { worldScene } = await import('./world-mode.ts');
   worldScene({ q, scene, camera, renderer });
 } else {

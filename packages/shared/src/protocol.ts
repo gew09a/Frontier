@@ -2,6 +2,7 @@ import type { ItemInstance, GearSlot, ItemStats } from './data/items.ts';
 import type { ClassId, School, TelegraphShape } from './data/types.ts';
 import type { NodeId, NodeOwner, NodeTier, StrongholdLevel } from './data/nodes.ts';
 import type { QuestDef } from './data/quests.ts';
+import type { SiegeOutcome, SiegeStage } from './data/siege.ts';
 import type { ZoneId } from './zones.ts';
 
 /**
@@ -52,7 +53,14 @@ export type DevCommand =
   | { k: 'addNodeXp'; node: NodeId; amount: number }
   | { k: 'advanceDays'; days: number }
   /** Puts a node quest in the log if it is not there yet, and sets its progress. */
-  | { k: 'quest'; id: string; progress: number };
+  | { k: 'quest'; id: string; progress: number }
+  /** From the nearest stronghold, however far away. Real declarations need one within two steps on the map. */
+  | { k: 'siegeDeclare'; node: NodeId; intensity: 1 | 2 | 3 }
+  /** `day` first: every stage in between really happens. Then `meter`. */
+  | { k: 'siegeSet'; node: NodeId; meter?: number; day?: number }
+  | { k: 'siegeEnd'; node: NodeId; outcome: SiegeOutcome }
+  /** Game days per real hour, from now on and across restarts. */
+  | { k: 'clock'; scale: number };
 
 // ── Server → client ─────────────────────────────────────────────────────────────
 
@@ -154,9 +162,32 @@ export interface WireNode {
   capBy: NodeId | null;
   /** 0–1 share of normal XP this node currently earns. */
   rate: number;
-  /** 0 intact … 3 breached. Always 0 until sieges exist (M5). */
+  /** 0 intact … 3 breached. Set by a siege, and for its aftermath. */
   damage: 0 | 1 | 2 | 3;
 }
+
+/** One running siege campaign, or its aftermath. */
+export interface WireSiege {
+  id: string;
+  node: NodeId;
+  from: NodeId;
+  stage: SiegeStage;
+  /** -100 the town falls … +100 the siege breaks. */
+  meter: number;
+  intensity: 1 | 2 | 3;
+  /** Elapsed / total game days, and real ms until the next stage at the current clock. */
+  days: number;
+  totalDays: number;
+  nextStageMs: number | null;
+  /** Meter drift per real hour if nobody helps. Lets the UI say how urgent it is. */
+  driftPerHour: number;
+  boss: { name: string; alive: boolean; hp: number; x: number; z: number } | null;
+  outcome: SiegeOutcome | null;
+  /** What everyone, and this player, have pushed the meter by so far. */
+  contributed: { kills: number; quests: number; boss: number; mine: number };
+}
+/** Temporary effects on a node or on everyone: counter-offensive, DM affixes, loot bonuses. */
+export interface WireModifier { id: string; node: NodeId | null; kind: 'counter_offensive' | 'affix' | 'loot'; label: string; untilDay: number }
 
 export interface WireQuest {
   def: QuestDef;
@@ -173,10 +204,13 @@ export type InteractableId = 'elder' | 'merchant' | 'guard' | 'villager' | 'supp
   /** Travels between Dawnhold and the Proving Field. In the frontier it stands on the waystone building. */
   | 'waystone';
 
+/** Also sent as objects, but only to look at. */
+export type SceneryId = 'war_tent' | 'ember_brazier';
+
 /** `EntityFull.meta` of npcs and objects, as this viewer sees them. */
 export interface InteractMeta {
   /** What F does here, or null when it does nothing for this player right now. */
-  use: 'talk' | 'take' | 'deliver' | 'travel' | null;
+  use: 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | null;
   /** This viewer can do something with it right now. No prompt and no marker otherwise. */
   usable: boolean;
   /** Channel length; 0 = at once. */
@@ -209,6 +243,8 @@ export type ServerMsg =
   | { t: 'pong'; c: number; s: number }
   /** Whole map on join, then only what changed. */
   | { t: 'world'; full: boolean; day: number; dayMs: number; nodes: WireNode[] }
+  /** All sieges whenever one changes (meter at most ~1/s). Empty when the world is at peace. */
+  | { t: 'sieges'; sieges: WireSiege[]; modifiers: WireModifier[] }
   /** The whole quest log whenever any part of it changes. */
   | { t: 'quests'; log: WireQuest[]; /** Carrying a supply crate for this quest: slower, dropped on death. */ carrying: string | null }
   /** Answer to interacting with a quest giver. */

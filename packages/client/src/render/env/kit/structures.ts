@@ -8,9 +8,10 @@ import { ashTower, boneTotem, cage, cinderCitadel, darkKeep, emberBrazier, lavaF
 import { ruinHouse, ruinWall, rubble } from './ruins.ts';
 import { boulder, deadTree, pine, shards, tree } from './index.ts';
 import { part, type Prop } from './prop.ts';
+import type { Harm } from './wreck.ts';
 
 /** Column of smoke or steam a structure gives off: local position, puff size, how dark. */
-export interface Plume { at: V3; size: number; soot: number }
+export interface Plume { at: V3; size: number; soot: number; /** Column height factor; siege fires are seen across the map. */ tall?: number }
 
 export interface KitEntry {
   /** How many looks the seed picks from. */
@@ -55,6 +56,20 @@ function farPine(v: number): Prop {
 }
 function farSnag(v: number): Prop {
   return [part(join(tube([[0, -0.2, 0], [0.15, 2.4, 0.1], [-0.1 + v * 0.3, 4.3, 0]], [0.45, 0.26, 0.03], 4), tube([[0.1, 2.0, 0], [1.1, 3.2, 0.3], [1.3, 4.1, 0.3]], [0.18, 0.1, 0.01], 3), tube([[0.1, 2.6, 0], [-0.9, 3.4, -0.4], [-1.2, 4.4, -0.3]], [0.16, 0.09, 0.01], 3)), { c: PAL.coal, v: 0.12, top: 0.3 })];
+}
+
+/** Kinds a siege can visibly hurt. Waystone and storehouse always stand: respawn and quests depend on them. */
+const HURT: ReadonlySet<StructureKind> = new Set(['cottage', 'longhouse', 'smithy', 'market', 'chapel', 'townhouse', 'guildhall', 'windmill', 'field', 'well', 'palisade', 'palisade_gate', 'stone_wall', 'stone_gate', 'watchtower', 'round_tower', 'keep', 'grand_spire', 'statue', 'banner']);
+const SKYLINE: ReadonlySet<StructureKind> = new Set(['keep', 'grand_spire', 'palisade_gate', 'stone_gate']);
+/** Share of buildings at levels 1, 2 and 3 for each stage of town damage. */
+const SPREAD = [[0, 0, 0], [0.45, 0, 0], [0.42, 0.46, 0], [0.1, 0.36, 0.54]] as const;
+
+/** How badly this one building is hit. Steady per slot, so a town decays building by building instead of reshuffling. */
+export function harmOf(s: Structure, damage: 0 | 1 | 2 | 3): Harm {
+  if (damage === 0 || !HURT.has(s.kind)) return 0;
+  if (SKYLINE.has(s.kind)) return damage;
+  const [a, b, c] = SPREAD[damage], r = ((s.seed >> 5) % 1000) / 1000;
+  return r < c ? 3 : r < c + b ? 2 : r < c + b + a ? 1 : 0;
 }
 
 /** Which model stands for a structure. */

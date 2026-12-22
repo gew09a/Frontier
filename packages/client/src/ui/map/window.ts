@@ -4,25 +4,26 @@ import { iconClass } from '../icons/index.ts';
 import { bearing } from '../logic/compass.ts';
 import { goalOf } from '../logic/quests.ts';
 import { emblemOf, growthOf, holdsDown, isHeld, nameOf, pressureOf, sideOf, standing } from '../logic/world.ts';
+import type { Calendar } from '../calendar.ts';
+import { isRunning, mostUrgent, toneOf } from '../logic/siege.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 import { besideSpots, MAP_H, MAP_W, nodePoint, toMap } from './geometry.ts';
 import { mapOverlay, sizeOf } from './overlay.ts';
 import { drawNode, drawWar } from './panel.ts';
 import { mapPaper } from './paper.ts';
+import { createSiegeCard } from './siege.ts';
 
 const PANEL_W = 322, GAP = 14;
+const isLow = (y: number): boolean => y > MAP_H - 80;
 
 interface Spot { el: HTMLButtonElement; art: HTMLElement; ring: HTMLElement; kind: HTMLElement; badge: HTMLElement; pins: HTMLElement }
 
 /**
  * M: the war on one sheet. Paper (never changes), the war drawn over it (changes with the world),
  * settlements as buttons, and me. The side panel shows the whole war, or the node under the cursor.
- *
- * For M5: `#map-siege` at the top of the panel is empty and takes no room until it is filled. A
- * node under siege can carry its own mark in its `.spot__siege`, over the settlement.
  */
-export function createMapWindow(ui: Ui, mount: HTMLElement, tracking: Tracking): Part {
+export function createMapWindow(ui: Ui, mount: HTMLElement, tracking: Tracking, calendar: Calendar): Part {
   const { state } = ui.g;
   let stale = true, chosen: NodeId | null = null, hovered: NodeId | null = null, shownFor = '';
   const win = ui.windows.create({ id: 'map', title: 'The war for the Frontier', modal: true, group: 'all', onOpen: () => { stale = true; chosen = null; shownFor = ''; panel.scrollTop = 0; fit(); } });
@@ -47,10 +48,10 @@ export function createMapWindow(ui: Ui, mount: HTMLElement, tracking: Tracking):
     el.style.left = `${at.x}px`; el.style.top = `${at.y}px`;
     const ring = div('spot__ring', el);
     const art = div('spot__art ic', el);
-    div('spot__siege', el);
+    div(`spot__siege ${iconClass('mk', 'blaze')}`, el);
     const badge = div('spot__badge ic', el), pins = div('spot__pins', el);
     // The southernmost has no room below.
-    const label = div(`spot__label ${at.y > MAP_H - 80 ? 'is-beside' : ''}`, el);
+    const label = div(`spot__label ${isLow(at.y) ? 'is-beside' : ''}`, el);
     div('spot__name', label, nameOf(id).replace(/^The /, ''));
     const kind = div('spot__kind', label);
     el.addEventListener('pointerenter', () => { hovered = id; });
@@ -66,7 +67,10 @@ export function createMapWindow(ui: Ui, mount: HTMLElement, tracking: Tracking):
 
   const side = div('map__side', body);
   side.style.width = `${PANEL_W}px`;
-  div('', side).id = 'map-siege';
+  const siegeAt = div('', side);
+  siegeAt.id = 'map-siege';
+  const siege = createSiegeCard(ui, siegeAt, (id) => { chosen = id; hovered = null; });
+  let siegesAt = 0, lines = '';
   const panel = div('mp', side);
   const legend = div('mp__legend', side);
   for (const [cls, text] of [['front', 'Front line'], ['push', 'Enemy pressure'], ['chain', 'Held down by a bigger one'], ['ring', 'Growth to the next size']] as const) { const r = div('mp__key', legend); div(`key key--${cls}`, r); div('', r, text); }
@@ -81,12 +85,18 @@ export function createMapWindow(ui: Ui, mount: HTMLElement, tracking: Tracking):
   const act = { choose(id: NodeId | null) { chosen = id; hovered = null; }, redraw };
   ui.on('local:world', redraw);
   ui.on('local:quests', redraw);
+  ui.on('local:sieges', () => {
+    siegesAt = performance.now();
+    // The bar moves every second and has its own way of doing so. The sheet only cares who and where.
+    const now = [...state.sieges.map((s) => `${s.id}${s.stage}${toneOf(s)}`), ...state.modifiers.map((m) => m.id)].join();
+    if (now !== lines) { lines = now; stale = true; }
+  });
 
-  const taken = NODE_IDS.map((id) => ({ ...nodePoint(id), r: 0 }));
+  const taken = NODE_IDS.map((id) => { const at = nodePoint(id); return { ...at, r: 0, ...(isLow(at.y) ? { named: 'right' as const } : {}) }; });
   const drawSheet = () => {
     const { nodes, day: d } = state.world!;
     day.textContent = `Day ${Math.floor(d) + 1}`;
-    over.innerHTML = mapOverlay(nodes);
+    over.innerHTML = mapOverlay(nodes, state.sieges);
     for (const [i, id] of NODE_IDS.entries()) {
       const n = nodes.get(id), s = spots[id];
       s.el.hidden = !n;
@@ -98,6 +108,8 @@ export function createMapWindow(ui: Ui, mount: HTMLElement, tracking: Tracking):
       s.el.dataset.side = sideOf(n);
       s.el.dataset.tone = g.tone;
       s.el.classList.toggle('is-threat', threat);
+      const war = state.sieges.find((x) => x.node === id && isRunning(x));
+      s.el.dataset.siege = war ? toneOf(war) : '';
       s.el.classList.toggle('is-holder', holdsDown(nodes, id).length > 0);
       s.el.setAttribute('aria-label', `${nameOf(id)}, ${standing(n)}`);
       s.art.className = `spot__art ${iconClass('nd', emblemOf(n))}`;
@@ -126,7 +138,7 @@ export function createMapWindow(ui: Ui, mount: HTMLElement, tracking: Tracking):
     for (const up of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(up, () => { pressed = false; off.abort(); }, { signal: off.signal });
   });
   return {
-    update(_dt, now) {
+    update(dt, now) {
       if (!win.open) return;
       const me = state.me;
       if (!state.world || !me) { ui.windows.toggle('map', false); return; }
@@ -138,9 +150,10 @@ export function createMapWindow(ui: Ui, mount: HTMLElement, tracking: Tracking):
       if (key !== shownFor && !pressed) {
         if (key !== scrolledFor) { panel.scrollTop = 0; for (const id of NODE_IDS) spots[id].el.classList.toggle('is-chosen', id === focus); }
         shownFor = scrolledFor = key;
-        if (focus) refresh = drawNode(panel, ui, tracking, focus, act); else { refresh = null; drawWar(panel, ui, tracking, act); }
+        if (focus) refresh = drawNode(panel, ui, tracking, focus, act, calendar); else { refresh = null; drawWar(panel, ui, tracking, act, calendar); }
         legend.hidden = focus !== null;
       }
+      siege.update(focus ? state.sieges.find((s) => s.node === focus) ?? null : mostUrgent(state.sieges) ?? state.sieges[0] ?? null, focus === null, siegesAt, dt, now);
       // Distances change as I walk with the map open; twice a second is plenty.
       if (refresh && now > nextSlow) { nextSlow = now + 500; refresh(); }
       const at = besideSpots(toMap(me.x, me.z), taken), x = Math.round(at.x * 2) / 2, y = Math.round(at.y * 2) / 2;

@@ -24,6 +24,8 @@ export interface ServerConfig {
   simJitterMs: number;
   /** Real milliseconds per game day. */
   dayMs: number;
+  /** Opens the admin API (/api/admin). Null: there is none. */
+  adminToken: string | null;
   /** Built client to serve, or null (Vite serves it in dev). */
   staticDir: string | null;
 }
@@ -85,6 +87,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
     simJitterMs: int(env, 'SIM_JITTER_MS', 0, 2000),
     // Dev lives through a week in an evening; the real world takes real days.
     dayMs: 3_600_000 / positive(env, 'GAME_DAYS_PER_REAL_HOUR', production ? 1 / 24 : 1, 10_000),
+    adminToken: env.ADMIN_TOKEN || null,
     staticDir: production ? fileURLToPath(new URL('../../client/dist', import.meta.url)) : null,
   };
   assertRunnable(config);
@@ -96,4 +99,17 @@ export function assertRunnable(c: Pick<ServerConfig, 'production' | 'ephemeral' 
   if (c.production && c.ephemeral) throw new ConfigError('--ephemeral is refused when NODE_ENV=production: nothing would be saved.');
   if (c.production && (c.simLatencyMs > 0 || c.simJitterMs > 0)) throw new ConfigError('SIM_LATENCY_MS and SIM_JITTER_MS are for development only.');
   if (!c.ephemeral && !c.databaseUrl) throw new ConfigError('DATABASE_URL is not set, so nothing could be saved. Use `npm run dev`, or set it (see .env.example). For the sandbox without saving: npm run sandbox.');
+}
+
+export const ADMIN_TOKEN_MIN = 24;
+
+/**
+ * Whether there is an admin API, decided in one place: also startServer goes through here. The
+ * token is the only thing between the internet and the fate of the world, so a guessable one is
+ * worse than none. Development listens on this machine only and may use any.
+ */
+export function usableAdminToken(c: Pick<ServerConfig, 'production' | 'adminToken'>, log: (line: string) => void): string | null {
+  if (c.adminToken === null || !c.production || c.adminToken.length >= ADMIN_TOKEN_MIN) return c.adminToken;
+  log(`the admin API stays off: ADMIN_TOKEN has fewer than ${ADMIN_TOKEN_MIN} characters. Make a good one with: node -p "crypto.randomBytes(32).toString('base64url')"`);
+  return null;
 }
