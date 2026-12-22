@@ -1,0 +1,20 @@
+import { contSites, nameSites, placeWaystone, raiseSites, setCellSource } from '../continent/index.ts';
+import { structureColliders } from '../frontier/layout.ts';
+import { BOOKS } from './books.ts';
+import { realmCell } from './cell.ts';
+import { planOf } from './plan.ts';
+
+/** What stands in a cell, for feet and for eyes. Loading this module is all it takes. */
+setCellSource((cx, cz) => { const c = realmCell(cx, cz); return { scatter: c.scatter, colliders: structureColliders(c.structures) }; });
+// A hub's name is the name of the place it stands on.
+nameSites(Object.fromEntries(BOOKS.flatMap((b) => Object.values(b.draft.hubs).map((h) => [h.at.by, h.name]))));
+
+let done: unknown = null;
+/** Works out every region that is written, and puts the waystones where the hubs have room for them. Once the land is there, before anybody sets foot on it. */
+export function settleRealm(): void {
+  if (done === contSites()) return;
+  done = contSites();
+  const plans = BOOKS.map((b) => planOf(b.id)!);
+  raiseSites(plans.flatMap((p) => p.sites));
+  for (const p of plans) for (const [site, at] of Object.entries(p.stones)) placeWaystone(site, at);
+}

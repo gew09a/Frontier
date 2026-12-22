@@ -1,7 +1,7 @@
 import {
   CARRY_SPEED, CLASSES, FLYING, ON_FOOT, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, enemyStats, playerStats, untaughtKnown, xpToNext,
   type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type InteractableId, type InventoryState, type MobAffix,
-  type AreaId, type ItemInstance, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type ZoneId,
+  type PlaceId, type ItemInstance, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type ZoneId,
 } from '@frontier/shared';
 import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
 import { NEUTRAL_MODS, type ActiveAura, type EnemyCast, type PlayerCast, type QueuedCast } from './combat/model.ts';
@@ -80,7 +80,7 @@ export interface PlayerEntity extends EntityBase {
   /** What a trainer has taught them; null for those who never met one (see world/vale/training.ts). Replaced, never mutated. */
   skills: Known | null;
   /** Areas they have been to. Replaced, never mutated. */
-  seen: readonly AreaId[];
+  seen: readonly PlaceId[];
   /** The counter they are standing at, and the trainer who is teaching them. */
   shop: OpenShop | null;
   trainerOpen: number | null;

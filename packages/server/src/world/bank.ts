@@ -11,7 +11,7 @@ import { inReach } from './questGiver.ts';
  */
 
 /** Goods are stored in every village and up. A ruin has a chest, but nobody to watch over it. */
-export const isBank = (zone: Zone, e: NpcEntity): boolean => e.role === 'storehouse_chest' && (zone.vale !== null || (e.node !== null && zone.living !== null && isRefuge(zone.living.states[e.node])));
+export const isBank = (zone: Zone, e: NpcEntity): boolean => e.role === 'storehouse_chest' && (zone.vale !== null || zone.realm !== null || (e.node !== null && zone.living !== null && isRefuge(zone.living.states[e.node])));
 
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 const send = (p: PlayerEntity): void => { p.outbox.push({ t: 'bank', items: [...p.bank], size: BANK_SIZE }); };

@@ -19,6 +19,8 @@ export interface HubPlan {
   square: Spot; gates: readonly Door[]; guards: readonly Door[]; villagers: readonly Spot[];
   /** Where the dead wake up. */
   wake: Door;
+  /** Where the waystone stands, on the square and in nobody's way. */
+  stone: Door;
   /** Where the storehouse keeps people's things, if it has one. */
   chest: Door | null;
   /** Metres from the middle to the last house. */
@@ -87,12 +89,12 @@ function streetsAt(site: Site, r: number, rng: Rng): Street[] {
 
 export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
   const rng = mulberry32(hashString(`hub ${id}`)), size = { town: 60, village: 40, camp: 18 }[h.kind], r = Math.max(size, Math.min(site.r, size * 1.4)), open = { town: 11, village: 8, camp: 5 }[h.kind];
-  const middle: Spot = { x: site.x, z: site.z }, streets = streetsAt(site, r, rng), boxes: Box[] = [], structures: Structure[] = [], doors = new Map<string, Door>(), count: Record<string, number> = {};
+  const middle: Spot = { x: site.x, z: site.z }, streets = streetsAt(site, r, rng), boxes: Box[] = [], kept: Box[] = [], structures: Structure[] = [], doors = new Map<string, Door>(), count: Record<string, number> = {};
   const alongStreets = streets.flatMap((s) => s.points.map((p, i) => { const q = s.points[Math.min(i + 1, s.points.length - 1)]!, o = s.points[Math.max(0, i - 1)]!, l = Math.hypot(q.x - o.x, q.z - o.z) || 1; return { ...p, ux: (q.x - o.x) / l, uz: (q.z - o.z) / l, half: s.half, d: Math.hypot(p.x - middle.x, p.z - middle.z) }; }));
   const streetGap = (b: Box, wide = 0): number => alongStreets.reduce((m, p) => Math.min(m, Math.abs(p.x - b.x) > 22 || Math.abs(p.z - b.z) > 22 ? m : beyondBox(b, p.x, p.z) - p.half - wide), 99);
   const put = (kind: StructureKind, b: Box, s = 1): void => { structures.push({ kind, x: b.x, z: b.z, yaw: b.yaw, s, seed: Math.floor(rng() * 1e9) }); boxes.push(b); };
   const level = (b: Box, most: number): boolean => { const e = Math.max(b.hx, b.hz); return dry(b.x, b.z) && [[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([i, k]) => { const p = beside(b, b.hx * i!, b.hz * k!); return dry(p.x, p.z); }) && unevenness(b.x, b.z, e) < most; };
-  const free = (b: Box, gap: number): boolean => !boxes.some((o) => touch(o, b, gap));
+  const free = (b: Box, gap: number): boolean => !boxes.some((o) => touch(o, b, gap)) && !kept.some((o) => touch(o, b, gap + 0.6));
   const name = (kind: string): string => { const n = count[kind] = (count[kind] ?? 0) + 1; return n === 1 ? kind : `${kind}#${n}`; };
 
   // ── The square ──
@@ -106,6 +108,10 @@ export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
       put(kind, b); doors.set(name(kind), { ...beside(b, 0, hz + 1.3), yaw: b.yaw }); done = true;
     }
   }
+  // Its waystone, facing the middle: every hub has one, so the generator keeps the place.
+  let stone: Door = { x: middle.x + open * 0.7, z: middle.z, yaw: -Math.PI / 2 };
+  for (let i = 0; i < 72; i++) { const a = i * 2.4 + 0.7, d = open * 0.62 + i * 0.06, b: Box = { x: middle.x + Math.sin(a) * d, z: middle.z + Math.cos(a) * d, hx: 1, hz: 1, yaw: a + Math.PI }; if (streetGap(b) > 0.4 && free(b, 1.6) && level(b, 1)) { stone = { x: b.x, z: b.z, yaw: b.yaw }; break; } }
+  kept.push({ ...stone, hx: 1, hz: 1 });
   // ── Along the streets, the first ones nearest to the middle ──
   const place = (kind: StructureKind): boolean => {
     const s = kind === 'field' ? 1.2 + rng() * 0.3 : 0.96 + rng() * 0.08, { hx, hz } = sizeOf(kind, s), back = SETBACK[kind] ?? 2.8, tries: { b: Box; score: number }[] = [];
@@ -164,7 +170,7 @@ export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
   for (const g of gates.slice(0, 3)) small('signpost', g.x + Math.cos(g.yaw) * 4.6 + Math.sin(g.yaw) * 4, g.z - Math.sin(g.yaw) * 4.6 + Math.cos(g.yaw) * 4, g.yaw);
 
   // ── People ──
-  const roomFor = (x: number, z: number, gap = 0.9): boolean => dry(x, z) && !boxes.some((b) => beyondBox(b, x, z) < gap);
+  const roomFor = (x: number, z: number, gap = 0.9): boolean => dry(x, z) && !boxes.some((b) => beyondBox(b, x, z) < gap) && !kept.some((b) => beyondBox(b, x, z) < gap + 0.8);
   const guards: Door[] = [];
   for (const g of gates) for (const side of [-1, 1]) {
     if (guards.length >= (h.guards ?? 0)) break;
@@ -177,7 +183,7 @@ export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
   let wake: Door = { ...middle, yaw: site.yaw };
   for (let i = 0; i < 60; i++) { const a = i * 2.4, d = i * 0.2, x = middle.x + Math.sin(a) * d, z = middle.z + Math.cos(a) * d; if (roomFor(x, z, 1)) { wake = { x, z, yaw: a }; break; } }
   const store = doors.get('storehouse');
-  return { structures, doors, square: middle, gates, guards, villagers, wake, chest: store ? { x: store.x + Math.cos(store.yaw) * 1.5, z: store.z - Math.sin(store.yaw) * 1.5, yaw: store.yaw } : null, r: wall ? Math.max(reach, wall.r) : reach };
+  return { structures, doors, square: middle, gates, guards, villagers, wake, stone, chest: store ? { x: store.x + Math.cos(store.yaw) * 1.5, z: store.z - Math.sin(store.yaw) * 1.5, yaw: store.yaw } : null, r: wall ? Math.max(reach, wall.r) : reach };
 }
 
 /** A wall round everything that needs one: it follows the backs of the houses, and opens where a street goes through. */

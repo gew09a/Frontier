@@ -1,4 +1,4 @@
-import { siteById } from '../continent/index.ts';
+import { siteById, waystoneAt, waystoneSites } from '../continent/index.ts';
 import { AURAS } from '../data/auras.ts';
 import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { GOODS, SPOILS } from '../data/goods.ts';
@@ -7,6 +7,7 @@ import type { RegionContent } from './author.ts';
 import { realmCell } from './cell.ts';
 import { depthAt, surveyOf, WADE, type Spot } from './ground.ts';
 import { reachIn } from './outline.ts';
+import { settleRealm } from './install.ts';
 import { cellOf, planOf, type RealmSpawn } from './plan.ts';
 import { walkFrom } from './reach.ts';
 import { PEOPLE, PLACES, TALES } from './tables.ts';
@@ -37,6 +38,7 @@ export function censusOf(book: RegionContent): RealmSpawn[] {
 
 export function checkRegion(book: RegionContent, o: { finished?: boolean } = {}): Report {
   const errors: string[] = [], hints: string[] = [], bad = (t: string): void => { errors.push(t); }, hint = (t: string): void => { hints.push(t); };
+  settleRealm();
   const plan = planOf(book.id)!, { draft } = book, short = (id: string): string => id.replace(`tale:${book.id}:`, '').replace(`${book.id}:`, ''), [lowest, highest] = book.def.levels;
   for (const c of plan.complaints) bad(`place: ${c}`);
   names();
@@ -145,7 +147,9 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
 
   // ── Can every tale be told to its end, and is it worth it? ──
   function tales(): void {
-    const spot = (id: PlaceId): Spot & { r: number } => PLACES[id], away = (a: Spot, b: Spot & { r?: number }): number => Math.max(0, lengthOf(wayBetween(a, b)) - (b.r ?? 0) * 0.8);
+    const spot = (id: PlaceId): Spot & { r: number } => PLACES[id], stones = waystoneSites().filter((s) => s.region === book.id).map(waystoneAt), toStone = (a: Spot): number => Math.min(...stones.map((s) => Math.hypot(s.x - a.x, s.z - a.z)));
+    // On foot, or by way of two waystones where that is shorter.
+    const away = (a: Spot, b: Spot & { r?: number }): number => Math.max(0, Math.min(lengthOf(wayBetween(a, b)), toStone(a) + toStone(b) + 60) - (b.r ?? 0) * 0.8);
     const killsOnly = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'kill' && g.count > 1), order: TaleDef[] = [], done = new Set<string>();
     for (const t of book.tales) {
       const w = short(t.id), giver = PEOPLE[t.giver];

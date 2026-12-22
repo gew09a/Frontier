@@ -1,4 +1,4 @@
-import { GEAR_SLOTS, type AreaId, type ClassId, type GearSlot, type InventoryState, type ItemInstance, type Known } from '@frontier/shared';
+import { GEAR_SLOTS, type PlaceId, type ClassId, type GearSlot, type InventoryState, type ItemInstance, type Known } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import type { QuestLogState, RewardRecord } from '../world/types.ts';
 import type { TaleLog } from '../world/vale/tales.ts';
@@ -22,7 +22,7 @@ export interface CharacterState {
   /** The quests of Briarvale, what a trainer has taught, places seen. Shared and replaced as a whole, all three. */
   tales: TaleLog;
   skills: Known | null;
-  seen: readonly AreaId[];
+  seen: readonly PlaceId[];
   /** Waystones of the continent. The same. */
   ways: readonly string[];
   /** Rewards from the time away that have been paid since entering the world. Replaced as a whole. */
