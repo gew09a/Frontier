@@ -25,6 +25,8 @@ let most = 3000;
 
 /** Who knows what stands in a cell. Set once, when the modules are loaded, the same on both sides. Without anybody: bare country. */
 export function setCellSource(fn: CellSource): void { source = fn; cells.clear(); }
+/** The land under them has changed. */
+export function forgetCells(): void { cells.clear(); }
 /** How many cells to remember. A browser looks at a few hundred at a time, a server at whatever its players are near. */
 export function keepCells(n: number): void { most = n; }
 

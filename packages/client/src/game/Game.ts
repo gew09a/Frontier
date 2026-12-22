@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { FLYING, SANDBOX, abilitiesForClass, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
+import { ensureLand } from '../net/land.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter } from '../render/characters/index.ts';
@@ -76,6 +77,11 @@ export function createGame(o: GameOptions) {
       mountModules();
     },
     onNodes: (nodes) => env?.setNodes?.(nodes),
+    ready(next) {
+      if (next !== 'continent' || landInstalled()) return null;
+      if (state.me) o.onTravel(ZONES[next], 0);
+      return ensureLand();
+    },
     onRemove: (e) => actors.remove(e),
     onStatus(status, attempt) {
       if (status !== 'open') input.releaseAll();

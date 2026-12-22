@@ -1,0 +1,21 @@
+import { createLand, installLand, type Land, type LandMeta } from '@frontier/shared';
+import binUrl from '../../../shared/assets/continent/land.bin?url';
+import metaUrl from '../../../shared/assets/continent/land.json?url';
+
+async function inflate(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+}
+
+/** The Aldermark over the wire. No DOM: works in a Web Worker, which then has a land of its own. */
+export async function fetchLand(): Promise<Land> {
+  const get = async (url: string): Promise<Response> => { const r = await fetch(url); if (!r.ok) throw new Error(`the land could not be fetched: ${r.status}`); return r; };
+  const [meta, blob] = await Promise.all([get(metaUrl).then((r) => r.json() as Promise<LandMeta>), get(binUrl).then((r) => r.arrayBuffer())]);
+  const layers = await Promise.all(meta.layers.map(async (l) => [l.name, await inflate(new Uint8Array(blob, l.at, l.bytes))] as const));
+  return createLand(meta, Object.fromEntries(layers));
+}
+
+let coming: Promise<Land> | null = null;
+/** Fetches it once and puts it in place of the made-up one. Tried again after a failure. */
+export function ensureLand(): Promise<Land> {
+  return coming ??= fetchLand().then((l) => { installLand(l); return l; }).catch((e: unknown) => { coming = null; throw e; });
+}

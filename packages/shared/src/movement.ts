@@ -44,6 +44,8 @@ const SWIM_HOP = 4.6;
 const LEDGE = 0.6;
 /** How much of the current a swimmer feels. Knee-deep nobody feels it at all. */
 const PUSH = 0.7, PUSH_FROM = 0.4;
+/** However wild the water, it carries nobody off faster than this, m/s: slower than one swims, or there would be no way out of it. */
+const PUSH_MAX = 2.4;
 /** Whoever comes down faster than this goes under first. */
 const DIVE_FROM = 6;
 /** Nearer to it than this is on the surface. More than a position loses on its way over the wire, or a hop out of the water would be a hop for one side only. */
@@ -115,7 +117,7 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   const w = world.water ? world.water(s.x, s.z) : null, level = w ? w.level : -Infinity;
   /** 0: dry feet, 1: swimming. */
   const wet = w ? Math.max(0, Math.min(1, (level - s.y) / SWIM_DEPTH)) : 0, push = w ? PUSH * Math.max(0, (wet - PUSH_FROM) / (1 - PUSH_FROM)) : 0;
-  const pushX = w ? w.flowX * push * dt : 0, pushZ = w ? w.flowZ * push * dt : 0, swims = wet > 0.995;
+  const flow = w ? Math.hypot(w.flowX, w.flowZ) : 0, tamed = flow * push > PUSH_MAX ? PUSH_MAX / flow : push, pushX = w ? w.flowX * tamed * dt : 0, pushZ = w ? w.flowZ * tamed * dt : 0, swims = wet > 0.995;
   if (w) speed *= w.kind === 'lava' ? 1 - (1 - LAVA_PACE) * wet : 1 - (1 - SWIM_PACE) * wet * wet;
 
   if (s.dashT > 0) {
