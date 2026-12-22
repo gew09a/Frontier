@@ -31,7 +31,7 @@ update character_items set
   req = greatest(1, ilvl - case rarity when 'common' then 2 when 'uncommon' then 3 when 'rare' then 4 else 5 end),
   gear_place = case when location = 'gear' then case slot when 'weapon' then 'mainhand' when 'armor' then 'chest' else 'trinket1' end end,
   -- A critical chance was a share. Now it is a rating, which comes to that same share at the level of the item (ratingShare in items/budget.ts).
-  stats = case when stats ? 'crit' then jsonb_set(stats, '{crit}', to_jsonb(greatest(1, round((stats ->> 'crit')::numeric * 210 * (0.18 + 0.061 * ilvl))::integer))) else stats end,
+  stats = case when stats ? 'crit' then jsonb_set(stats, '{crit}', to_jsonb(greatest(1, round((stats ->> 'crit')::numeric * 180 * (0.18 + 0.061 * ilvl))::integer))) else stats end,
   look = case base
     when 'sword'   then 'mainhand/sword_'  || (array['crude/iron', 'plain/bronze', 'fine/steel', 'ornate/silver'])[1 + (ilvl >= 8)::int + (ilvl >= 16)::int + (ilvl >= 25)::int]
     when 'staff'   then 'mainhand/staff_'  || (array['crude/walnut', 'plain/bronze', 'fine/steel', 'ornate/silver'])[1 + (ilvl >= 8)::int + (ilvl >= 16)::int + (ilvl >= 25)::int]

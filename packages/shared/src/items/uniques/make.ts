@@ -1,6 +1,6 @@
-import { armorBase } from '../bases.ts';
+import { ITEM_BASES, armorBase } from '../bases.ts';
 import { BUDGET_PER_LEVEL, PER_POINT, RARITY_MULT } from '../budget.ts';
-import { PROFILES, type ProfileId, type Shares } from '../profiles.ts';
+import { PROFILES, makerOf, sharesFor, type ProfileId, type Shares } from '../profiles.ts';
 import type { ArmorClass, ArmorSlot, ItemStats, Rarity } from '../types.ts';
 
 /** How things with a name of their own are written down. */
@@ -21,7 +21,7 @@ export interface UniqueDef {
 export interface SetBonus { pieces: number; stats: ItemStats }
 export interface SetDef { id: string; name: string; pieces: readonly string[]; bonuses: readonly SetBonus[] }
 
-export const unique = (id: string, name: string, base: string, rarity: Rarity, ilvl: number, profile: ProfileId, text: string, look?: string): UniqueDef => ({ id, name, base, rarity, ilvl, shares: PROFILES[profile].shares, text, ...(look ? { look } : {}) });
+export const unique = (id: string, name: string, base: string, rarity: Rarity, ilvl: number, profile: ProfileId, text: string, look?: string): UniqueDef => ({ id, name, base, rarity, ilvl, shares: sharesFor(PROFILES[profile], makerOf(ITEM_BASES[base]!)), text, ...(look ? { look } : {}) });
 
 export interface SuitSpec {
   id: string; name: string; armor: ArmorClass; ilvl: number; rarity: Rarity; profile: ProfileId; look: string; text: string;
@@ -32,7 +32,7 @@ export interface SuitSpec {
 const BONUS_SHARE = [0.03, 0.05] as const;
 /** A matching suit: its pieces, and what wearing two and four of them gives on top. */
 export function suit(s: SuitSpec): { set: SetDef; items: UniqueDef[] } {
-  const shares = PROFILES[s.profile].shares, items = (Object.entries(s.pieces) as [ArmorSlot, string | readonly [string, Rarity]][]).map(([slot, p]): UniqueDef => {
+  const shares = sharesFor(PROFILES[s.profile], makerOf(ITEM_BASES[armorBase(s.armor, 'chest')]!)), items = (Object.entries(s.pieces) as [ArmorSlot, string | readonly [string, Rarity]][]).map(([slot, p]): UniqueDef => {
     const [name, rarity] = typeof p === 'string' ? [p, s.rarity] : p;
     return { id: `${s.id}_${slot}`, name, base: armorBase(s.armor, slot), rarity, ilvl: s.ilvl, shares, look: s.look, text: s.text, set: s.id };
   });

@@ -1,4 +1,5 @@
 import type { ClassId } from '../data/types.ts';
+import { madeFor } from './bases.ts';
 import type { PER_POINT } from './budget.ts';
 import type { GearRole, ItemBase, ItemSlot, WeaponType } from './types.ts';
 
@@ -41,6 +42,27 @@ export const CLASS_ROLES: Readonly<Record<ClassId, readonly GearRole[]>> = { war
 
 /** Common things have no name and no direction: a bit of everything, for whoever it was made for. */
 export const PLAIN_SHARES: Readonly<Record<ClassId | 'anyone', Shares>> = { warrior: { power: 0.46, hp: 0.54 }, mage: { power: 0.62, hp: 0.38 }, ranger: { power: 0.6, hp: 0.4 }, anyone: { power: 0.5, hp: 0.5 } };
+
+/**
+ * Whoever hits things from arm's length is hit back. Damage gear gives this much of everything else up for health, by who it is
+ * made for: that is how the first version's three pieces were for each class. Without it a warrior kills a sixth faster and
+ * falls over as fast (measured: tests/bots/gearWorth.ts).
+ */
+const BLOOD: Readonly<Record<ClassId, number>> = { warrior: 0.3, ranger: 0.1, mage: 0 };
+export function sharesFor(profile: Profile, c: ClassId | null): Shares {
+  const k = c && profile.role === 'damage' ? BLOOD[c] : 0;
+  if (k === 0) return profile.shares;
+  const out: Record<string, number> = {};
+  let hp = profile.shares.hp ?? 0;
+  for (const [id, v] of Object.entries(profile.shares)) if (id !== 'hp') { out[id] = v * (1 - k); hp += v * k; }
+  return { ...out, hp };
+}
+/** The one class a thing is made for, or null for what is made for several. */
+export function makerOf(base: ItemBase, classId?: ClassId | null): ClassId | null {
+  if (classId) return classId;
+  const who = (['warrior', 'mage', 'ranger'] as const).filter((c) => madeFor(base, c));
+  return who.length === 1 ? who[0]! : null;
+}
 
 /** Weapons are for hitting: whatever else they do, this much of their points goes there first. */
 export const WEAPON_POWER = 0.45;

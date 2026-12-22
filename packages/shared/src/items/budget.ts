@@ -48,14 +48,17 @@ export type RatingId = 'crit' | 'haste' | 'guard' | 'spirit';
 export const RATING_IDS: readonly RatingId[] = ['crit', 'haste', 'guard', 'spirit'];
 /**
  * Points that make one percent, against one percent of what a character of that level does anyway. Critical hits only
- * add three quarters of a hit; haste does nothing for what is instant; guard helps against everything there is.
+ * add three quarters of a hit; haste runs ahead of what mana and rage allow; guard helps against everything there is. Checked
+ * against the real thing in tests/bots/gearWorth.ts: a point of crit does 0.6 to 0.85 of what a
+ * point of power does, haste 0.7 to 1 for warrior and ranger and 0.4 for a mage who runs out of mana, spirit 1 for the mage
+ * and nothing for the other two.
  */
-const PRICE: Readonly<Record<RatingId, number>> = { crit: 0.7, haste: 0.6, guard: 1.1, spirit: 0.6 };
+const PRICE: Readonly<Record<RatingId, number>> = { crit: 0.6, haste: 0.6, guard: 1.1, spirit: 0.6 };
 const onePercent = (level: number): number => 0.18 + 0.061 * level;
 /** What a rating amounts to at a level: 0.05 is five percent. */
 export const ratingShare = (stat: RatingId, rating: number, level: number): number => rating / (PER_POINT[stat] * PRICE[stat] * onePercent(level) * 100);
 /** Nobody gets further than this with gear, talents and all. */
-export const STAT_CAP: Readonly<Record<RatingId, number>> = { crit: 0.5, haste: 0.4, guard: 0.3, spirit: 1 };
+export const STAT_CAP: Readonly<Record<RatingId, number>> = { crit: 0.6, haste: 0.5, guard: 0.35, spirit: 1 };
 export const isRating = (k: StatId): k is RatingId => k === 'crit' || k === 'haste' || k === 'guard' || k === 'spirit';
 
 /** Points an item is really worth, armour included. */

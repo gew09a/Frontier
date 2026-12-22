@@ -124,7 +124,7 @@ function readyAt(p: PlayerEntity, def: PlayerAbilityDef): { at: number; reason: 
 
 /** All checks passed: start the cast bar, or go off at once. `start` may lie before this tick. */
 function begin(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, target: number | null, start: number, startSeq: number): void {
-  if (def.gcd) p.self.gcdEnd = round1(start + GCD_MS);
+  if (def.gcd) p.self.gcdEnd = round1(start + hasted(GCD_MS, p.stats.haste));
   // At the start, not at the end: switching auto-attack off during a cast must stick.
   startAutoAttack(zone, p, def, target);
   if (def.castMs === 0) return release(zone, p, def, target, start);

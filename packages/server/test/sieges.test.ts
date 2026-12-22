@@ -1,4 +1,4 @@
-import { emptyGear, AFTERMATH_DAYS, BOSS_CAMP, CUT_OFF_PRESSURE, DAILY_EFFORT, FRONTIER, OVERTIME_VALUE, STAGES, siegeReward, type ServerMsg, type SiegeStage } from '@frontier/shared';
+import { INVENTORY_SIZE, emptyGear, AFTERMATH_DAYS, BOSS_CAMP, CUT_OFF_PRESSURE, DAILY_EFFORT, FRONTIER, OVERTIME_VALUE, STAGES, siegeReward, type ServerMsg, type SiegeStage } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { setNode } from '../src/dev/worldCommands.ts';
 import type { LoadedCharacter } from '../src/db/state.ts';
@@ -270,7 +270,7 @@ describe('rewards', () => {
     expect(standing(player)).toBeGreaterThan(5e6);
     expect(player.outbox.some((m) => m.t === 'notice' && m.kind === 'siege' && m.text.startsWith('Champion of Millbrook'))).toBe(true);
     // No room: it stays where it is.
-    const full = spawnCharacter(a.world, saved('hero-2', [row], 24)).player;
+    const full = spawnCharacter(a.world, saved('hero-2', [row], INVENTORY_SIZE)).player;
     expect(full.claimedRewards).toEqual([]);
     expect(full.self.xp).toBe(0);
     expect(siegeReward(3, 'defeat', 5).xp).toBeLessThan(siegeReward(3, 'victory', 5).xp);

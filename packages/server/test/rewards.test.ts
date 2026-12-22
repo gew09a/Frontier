@@ -1,8 +1,9 @@
-import { ABILITIES, ENEMIES, INVENTORY_SIZE, MAX_LEVEL, canEquip, gearStats, playerStats, rollItem, xpForKill, xpToNext, type EnemySpawn, type ItemInstance } from '@frontier/shared';
+import { ABILITIES, CLASSES, ENEMIES, GCD_MS, hasted, INVENTORY_SIZE, MAX_LEVEL, canEquip, gearStats, playerStats, rollItem, xpForKill, xpToNext, type EnemySpawn, type ItemInstance } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { die } from '../src/sim/combat/death.ts';
 import { canLoot } from '../src/sim/combat/loot.ts';
 import { grantXp } from '../src/sim/combat/progression.ts';
+import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
 import type { EnemyEntity } from '../src/sim/entities.ts';
 import { createArena, emptyField, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
@@ -189,15 +190,42 @@ describe('gear', () => {
     expect(seen()).toEqual({ chest: w.p.inv.gear.chest!.look });
   });
 
-  it('haste shortens casts and swings, guard takes the edge off everything, spirit mends', () => {
-    const a = createArena(emptyField([mob('skirmisher')]), 5), m = a.join('mage', 0, 14), e = a.enemy('skirmisher');
-    e.def = { ...e.def, abilities: [], speed: 0, chaseSpeed: 0 };
-    m.p.stats = { ...m.p.stats, haste: 0.25 };
+  /** A level 5 mage and something that stands still and hits back softly. */
+  function bout(extra: Partial<SimPlayer['p']['stats']>): { a: Arena; m: SimPlayer; e: EnemyEntity } {
+    const a = createArena(emptyField([mob('skirmisher', 0, 0, { level: 5 })]), 5), m = a.join('mage', 0, 14), e = a.enemy('skirmisher');
+    m.p.level = 5;
+    e.def = { ...e.def, abilities: [], speed: 0, chaseSpeed: 0, auto: { ...e.def.auto, range: 50 } };
+    e.stats = { ...e.stats, maxHp: 1e9, crit: 0 };
+    e.hp = 1e9;
+    m.p.stats = { ...m.p.stats, maxHp: 1e6, ...extra };
+    m.p.hp = 1e6;
     m.face(e.id);
     a.run(50);
-    m.cast('arcane_blast', e.id);
-    a.run(50);
-    expect(m.p.cast!.end - m.p.cast!.start).toBeCloseTo(ABILITIES.arcane_blast!.castMs / 1.25, 0);
+    return { a, m, e };
+  }
+
+  it('haste shortens casts and the pause between abilities, to the same millisecond as the client works it out', () => {
+    for (const haste of [0, 0.25]) {
+      const { a, m, e } = bout({ haste }), req = m.cast('arcane_blast', e.id);
+      a.run(50);
+      expect(m.result(req)).toBe('ok');
+      expect(m.p.cast!.end - m.p.cast!.start).toBeCloseTo(hasted(ABILITIES.arcane_blast!.castMs, haste), 1);
+      expect(m.p.self.gcdEnd - m.p.cast!.start).toBeCloseTo(hasted(GCD_MS, haste), 1);
+    }
+  });
+
+  it('guard takes the edge off every blow, whatever kind it is', () => {
+    const taken = (guard: number): number => { const { a, m, e } = bout({ guard, armor: 0 }); addThreatTo(a.zone, e, m.p.id, 5); a.run(20_000); return 1e6 - m.p.hp; };
+    expect(taken(0.2) / taken(0)).toBeCloseTo(0.8, 1);
+  });
+
+  it('spirit brings mana back faster, and mends more', () => {
+    const { a, m } = bout({ spirit: 0.5, crit: 0 });
+    m.p.lastCombatAt = Infinity;
+    m.p.self.res = 0;
+    a.run(4000);
+    expect(m.p.self.res).toBeCloseTo(CLASSES.mage.resource.regen * 4 * 2, 0);
+    expect(snapshotAttacker(m.p).mending).toBe(1.5);
   });
 });
 
