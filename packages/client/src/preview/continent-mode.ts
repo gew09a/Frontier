@@ -35,7 +35,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   const look = async (s: URLSearchParams): Promise<object> => {
     const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, y = contHeight(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
     dayClock.fixed = num('t', 0.42);
-    camera.fov = num('fov', 58); camera.near = 0.1; camera.far = env.mood.viewFar ?? 900;
+    camera.fov = num('fov', 58); camera.near = env.mood.viewNear ?? 0.1; camera.far = env.mood.viewFar ?? 900;
     const cx = x - dx * d, cz = z - dz * d;
     camera.position.set(cx, Math.max(Math.max(0, y) + h, contHeight(cx, cz) + 0.6), cz);
     camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch));

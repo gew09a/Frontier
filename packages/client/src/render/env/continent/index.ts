@@ -6,6 +6,7 @@ import { viewFocus, worldUniforms } from '../../materials/index.ts';
 import { CARD_LAYER } from '../../materials/surfaces.ts';
 import { createPuffs } from '../frontier/puffs.ts';
 import { createAtmosphere, type Atmosphere } from './atmosphere.ts';
+import { createBridges } from './bridges.ts';
 import { createBuiltView } from './built.ts';
 import { createCells } from './cells.ts';
 import { structureFeed } from './feed.ts';
@@ -19,6 +20,7 @@ import { createPatch } from './patch.ts';
 import { createRivers } from './rivers.ts';
 import { createTerrain, type Terrain } from './terrain.ts';
 import { createWays, type Yard } from './ways.ts';
+import { createWeather } from './weather.ts';
 import { createWoods, type Woods } from './woods.ts';
 import { createWorkshop } from './workshop.ts';
 
@@ -45,14 +47,14 @@ const installed = (): ContinentSource => ({ land: theLand(), trees: (cx, cz) => 
 export function* continentSteps(zone: ZoneDef, source: ContinentSource = installed()): Steps<ContinentEnvironment> {
   const object = new THREE.Group(), { land } = source;
   object.name = `env:${zone.id}`;
-  const labour = createLabour(createWorkshop(land, source.trees), source.hire ?? null), terrain = createTerrain(labour), rivers = createRivers(land.rivers);
+  const labour = createLabour(createWorkshop(land, source.trees), source.hire ?? null), terrain = createTerrain(labour), rivers = createRivers(land.rivers), bridges = createBridges(land.sites, land.roads, land.height);
   yield 0.02;
   const ways = createWays(land.roads);
   yield 0.05;
   const air = createAtmosphere(), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), built = createBuiltView(models, land.height), puffs = createPuffs();
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
-  const cells = createCells(models, land, labour, trees, () => 1), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch);
-  object.add(terrain.object, rivers.object, cover.object, models.object, woods.object, puffs.mesh, air.object);
+  const cells = createCells(models, land, labour, trees, () => 1), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather();
+  object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object);
   // Portraits need the renderer; the sky is drawn in every picture.
   air.sky.onBeforeRender = (gl) => { portraits.paint(gl); };
   const yards = (): void => { const all: Yard[] = []; for (const s of structureFeed.all()) if (s.yards) all.push(...s.yards()); ways.setYards(all); };
@@ -63,14 +65,14 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
 
   const eye = new THREE.Vector3(), last = new THREE.Vector3(1e9, 0, 0);
   let smoke = -1;
-  const choose = (): void => { last.copy(eye); built.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); puffs.assign(built.standing, eye.x, eye.z); smoke = built.version; };
+  const choose = (): void => { last.copy(eye); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); puffs.assign(built.standing, eye.x, eye.z); smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
    */
   const work = (until: number, waiting: boolean): boolean => {
     const ground = terrain.order(), near = cells.order(), wood = woods.order();
-    const here = ways.work(until) || patch.work(until) || models.work(until) || built.work(until) || portraits.work(until);
+    const here = ways.work(until) || patch.work(until) || models.work(until) || built.work(until) || bridges.work(until) || portraits.work(until);
     return labour.work(until, waiting) || here || ground || near || wood;
   };
   const self: ContinentEnvironment = {
@@ -87,7 +89,9 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       cover.update(eye.x, eye.z, low);
       work(performance.now() + SLICE_MS, false);
       built.update(dt); puffs.update();
-      air.update(dt, focus, eye, Math.max(0, land.height(focus.x, focus.z)));
+      const ground = Math.max(0, land.height(focus.x, focus.z));
+      air.update(dt, focus, eye, ground);
+      weather.update(eye, air.mix.now, ground, air.hour.strength * (1 - air.mix.now.cover * 0.5));
     },
     *settle(focus, at) {
       eye.copy(at);
@@ -106,7 +110,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       viewFocus.on = false;
       worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.set(0, 0, 0, 0); worldUniforms.uPall.value.set(0.86, 0.88, 0.92, 0.66);
       object.removeFromParent();
-      labour.dispose(); cover.dispose(); patch.dispose(); rivers.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
+      labour.dispose(); cover.dispose(); patch.dispose(); weather.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
     },
   };
   const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4));

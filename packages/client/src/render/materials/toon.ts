@@ -227,6 +227,7 @@ if ( aFx.y >= 10.0 ) {
 /**
  * Beyond FAR_START, depth is squeezed into what is left of the depth range. Landmarks half a
  * kilometre away then never hit the far plane, whatever the camera uses, and still sort correctly.
+ * Evenly by orders of magnitude, up to 18 km: three kilometres off that still tells one metre from the next.
  */
 const FAR_BODY = /* glsl */`
 {
@@ -234,7 +235,7 @@ const FAR_BODY = /* glsl */`
   const float D0 = 300.0;
   if ( d > D0 ) {
     float z0 = ( -projectionMatrix[2][2] * D0 + projectionMatrix[3][2] ) / D0;
-    gl_Position.z = gl_Position.w * ( z0 + ( 0.99999 - z0 ) * ( 1.0 - D0 / d ) );
+    gl_Position.z = gl_Position.w * ( z0 + ( 0.99999 - z0 ) * min( 1.0, log( d / D0 ) / 4.1 ) );
   }
 }
 `;
