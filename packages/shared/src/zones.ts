@@ -1,5 +1,6 @@
 import { createCollisionWorld, type Bounds, type Collider, type MutableCollisionWorld } from './world.ts';
 import type { EnemyId } from './data/enemies.ts';
+import { CONTINENT_BOUNDS, CONTINENT_CLIMB, contHeight, siteById } from './continent/index.ts';
 import { NODES } from './data/nodes.ts';
 import { FRONTIER_BOUNDS, frontierHeight } from './frontier/terrain.ts';
 import { valeColliders } from './vale/layout.ts';
@@ -8,7 +9,7 @@ import { VALE_BOUNDS } from './vale/terrain.ts';
 import { VALE_CLIMB, valeHeight } from './vale/relief.ts';
 import { valeSpawns } from './vale/wild.ts';
 
-export type ZoneId = 'sandbox' | 'frontier' | 'briarvale';
+export type ZoneId = 'sandbox' | 'frontier' | 'briarvale' | 'continent';
 
 export interface EnemySpawn {
   enemy: EnemyId;
@@ -97,7 +98,19 @@ export const BRIARVALE: ZoneDef = {
   climb: VALE_CLIMB,
 };
 
-export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE };
+/** The Aldermark. Far too big to list: what stands and lives there is worked out per cell when somebody comes near. */
+export const CONTINENT: ZoneDef = {
+  id: 'continent',
+  name: 'The Aldermark',
+  bounds: CONTINENT_BOUNDS,
+  colliders: [],
+  get spawn() { const s = siteById('hollowdown_town')!; return { x: s.x, z: s.z, yaw: s.yaw }; },
+  spawns: [],
+  height: contHeight,
+  climb: CONTINENT_CLIMB,
+};
+
+export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT };
 
 export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
   return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height, zone.climb);

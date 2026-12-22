@@ -1,0 +1,29 @@
+import { type BiomeId, type BiomeMix, type Land, type RegionId, type RoadLine, type Site, type WaterAt } from './api.ts';
+import { STUB_LAND } from './stub.ts';
+import type { ScatterProp } from '../frontier/layout.ts';
+
+export * from './api.ts';
+export * from './regions.ts';
+export { STUB_LAND } from './stub.ts';
+
+let land: Land = STUB_LAND;
+/** Puts the real land in place of the made-up one. Once per process, before anybody asks. */
+export function installLand(l: Land): void { land = l; }
+export const landInstalled = (): boolean => land !== STUB_LAND;
+
+export const contHeight = (x: number, z: number): number => land.height(x, z);
+export const waterAt = (x: number, z: number): WaterAt | null => land.water(x, z);
+export const biomeAt = (x: number, z: number): BiomeId => land.biome(x, z);
+export const biomeMix = (x: number, z: number, out: BiomeMix): BiomeMix => land.biomes(x, z, out);
+export const regionAt = (x: number, z: number): RegionId | null => land.region(x, z);
+export const contRoadDistance = (x: number, z: number): number => land.road(x, z);
+export const contRoads = (): readonly RoadLine[] => land.roads;
+export const contSites = (): readonly Site[] => land.sites;
+export const siteById = (id: string): Site | undefined => land.sites.find((s) => s.id === id);
+export const cellScatter = (cx: number, cz: number): readonly ScatterProp[] => land.scatter(cx, cz);
+export const newBiomeMix = (): BiomeMix => ({ a: 'meadow', b: 'meadow', c: 'meadow', wa: 1, wb: 0, wc: 0 });
+
+/** How steep it is, as rise over run. */
+export function contSlope(x: number, z: number, e = 1.6): number {
+  return Math.hypot(land.height(x + e, z) - land.height(x - e, z), land.height(x, z + e) - land.height(x, z - e)) / (2 * e);
+}

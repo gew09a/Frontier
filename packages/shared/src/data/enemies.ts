@@ -16,6 +16,10 @@ export interface EnemyDef {
   radius: number;
   /** Render scale. */
   scale: number;
+  /** Which body to draw, by its name in the character registry. Left out: the one named like the enemy itself. */
+  body?: string;
+  /** Colour laid over that body, so that one body serves several kinds: hex and how strongly, 0..1. */
+  tint?: readonly [hex: string, k: number];
   aggroRadius: number;
   /** Nearby friends that join when this one is pulled. */
   assistRadius: number;

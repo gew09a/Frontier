@@ -118,6 +118,8 @@ export interface EntityFull {
   spd: number;
   /** This viewer can loot it. */
   loot?: boolean;
+  /** Players: what they wear and is seen, slot → look. Replaced as a whole when any of it changes. */
+  gear?: Readonly<Record<string, string>>;
   /** Object/NPC extras: interactable for this viewer, quest marker, structure level... Enemies: `affix` (MobAffix) while they have one. */
   meta?: Record<string, string | number | boolean | null>;
 }

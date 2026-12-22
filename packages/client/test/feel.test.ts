@@ -77,7 +77,7 @@ async function fight(p: Player, classId: ClassId, ms: number): Promise<Report> {
   };
 
   let nextStroll = performance.now() + 2500;
-  /** Enemies roam, also behind rocks. "No line of sight" makes anybody walk up until there is one. */
+  /** Enemies roam, also behind rocks. "No line of sight" makes anybody walk up, and round the rock, until there is one. */
   let closerUntil = 0;
   const unwatch = core.bus.on('local:castFail', (e) => { if (e.reason === 'los') closerUntil = performance.now() + 900; });
   let strollUntil = 0;
@@ -97,7 +97,8 @@ async function fight(p: Player, classId: ClassId, ms: number): Promise<Report> {
     // Melee stays in reach; everybody sidesteps now and then, but not in the middle of a cast.
     p.keys.forward = (melee || now < closerUntil) && gap > 2.4 ? 1 : 0;
     if (now > nextStroll && !state.cast && !state.queued) { strollUntil = now + 350; nextStroll = now + 2500; }
-    p.keys.right = now < strollUntil ? 1 : 0;
+    // Straight at the enemy is straight at the rock: that alone once left an archer standing there for ten seconds.
+    p.keys.right = now < strollUntil || now < closerUntil ? 1 : 0;
     const moving = p.keys.forward !== 0 || p.keys.right !== 0 || core.local.movingFor > 0;
 
     if (state.queued) return;

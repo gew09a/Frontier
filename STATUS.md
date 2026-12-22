@@ -37,7 +37,7 @@ Tests in the full run: 1130 (unit, server, persistence, restart), 14 load-test c
 - **A perfect long soak.** 30 bots for 10 minutes: 13 of 14 checks pass (tick p95 8.7 ms, memory flat at 28 MB, no differences between client and server, database equals memory). One snapshot in 356,324 was corrected by 9 cm; the limit is 5. Its cause is unknown; the client smooths that size away.
 
 ## Known issues
-- The feel test (`packages/client/test/feel.test.ts`) failed 2 of 5 runs right after a browser run on this two-core machine, then passed 18 of 18. The reason of those two was not recorded.
+- Until 2026-12-22 the feel test failed now and then. Its archer walked straight at an enemy that stood behind a rock, and stayed there. He walks round it now.
 - The first quest is tight for someone who never dodges: a scripted beginner survived every time, but once with 1% health.
 - Time does not advance while the server is down; quest cooldowns pause too.
 - A crash can lose about 10 s of activity counters (telemetry only). A crash *during* a database outage loses what happened since the outage began; the server stops itself after 60 s without a database.
