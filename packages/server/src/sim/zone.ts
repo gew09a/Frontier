@@ -1,7 +1,7 @@
 import { collisionForZone, type CollisionWorld, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { Fault } from './faults.ts';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
-import type { Impact, Telegraph } from './combat/model.ts';
+import type { Field, Impact, Telegraph } from './combat/model.ts';
 import { bornWith } from '../world/affixes.ts';
 import type { LivingWorld } from '../world/living.ts';
 import type { ValeLife } from '../world/vale/folk.ts';
@@ -55,6 +55,10 @@ export interface Zone {
   /** Projectiles in flight and blows being wound up. */
   impacts: Impact[];
   telegraphs: Telegraph[];
+  /** What players have left on the ground. */
+  fields: Field[];
+  /** Entity ids of the hounds (see combat/companions.ts). */
+  companions: Set<number>;
   safe: SafeCircle[];
   /** Node state and everything built on it. Null in the sandbox. */
   living: LivingWorld | null;
@@ -81,7 +85,7 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
   const collision = collisionForZone(def);
   return {
     def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query }, entities: new Map(), players: new Map(), enemies: new Map(), npcs: new Map(),
-    grid: createEntityGrid(), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
+    grid: createEntityGrid(), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [], fields: [], companions: new Set(),
     safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, travel: false, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
   };

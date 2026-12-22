@@ -1,10 +1,11 @@
-import { ABILITIES, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, type AbilityDef, type CastFailReason, type PlayerAbilityDef } from '@frontier/shared';
+import { AURAS, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, empowering, needsAgreement, resolveAbility, type Ability, type AbilityDef, type CastFailReason } from '@frontier/shared';
 import { finishWork } from '../../world/interact.ts';
 import type { CastIntent } from '../control.ts';
 import type { PlayerEntity } from '../entities.ts';
 import { forEach } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
-import { dropPeacefulAuras } from './auras.ts';
+import { dropPeacefulAuras, spendAuras } from './auras.ts';
+import { houndOf } from './companions.ts';
 import { fireAbility } from './effects.ts';
 import { gainResource } from './resources.ts';
 import { hadInSight, inPlayerRange, livingEnemy, livingPlayer } from './rules.ts';
@@ -28,9 +29,10 @@ const STEP_WAIT_MS = 120;
 const MS_PER_COMMAND = 1000 / INPUT_RATE;
 
 export function handleCast(zone: Zone, p: PlayerEntity, msg: CastIntent, at: number): void {
-  const def = Object.hasOwn(ABILITIES, msg.abil) ? ABILITIES[msg.abil]! : null;
-  if (!def || def.classId !== p.classId) return reply(p, msg.req, 'unknown');
+  if (!resolveAbility(msg.abil, p.build)) return reply(p, msg.req, 'unknown');
   advanceCasting(zone, p, at);
+  const def = inHand(p, msg.abil, msg.using ?? []);
+  if (!def) return reply(p, msg.req, 'changed');
   const target = resolveTarget(zone, p, def, msg.target);
   const fail = check(zone, p, def, target);
   if (fail) return reply(p, msg.req, fail);
@@ -51,6 +53,18 @@ export function handleCast(zone: Zone, p: PlayerEntity, msg: CastIntent, at: num
   if (def.gcd && p.queued?.def.gcd) clearQueue(p, 'gcd');
   p.outbox.push({ t: 'castResult', req: msg.req, ok: true });
   begin(zone, p, def, target, Math.max(ready.at, at), msg.seq);
+}
+
+const wears = (p: PlayerEntity, aura: string): boolean => p.activeAuras.some((a) => a.def.id === aura);
+/**
+ * The ability as this player uses it right now. Auras that change its bar, price or cooldown count
+ * only if the client knew of them, or a cast would take longer or shorter here than on screen. Null:
+ * the client counted on one that is gone.
+ */
+function inHand(p: PlayerEntity, abil: string, agreed: readonly string[]): Ability | null {
+  if (agreed.some((id) => !wears(p, id))) return null;
+  const using = p.activeAuras.length === 0 ? [] : empowering(abil, p.activeAuras.map((a) => a.def.id)).filter((id) => agreed.includes(id) || !needsAgreement(AURAS[id]!.empowers!));
+  return resolveAbility(abil, p.build, using);
 }
 
 /** Stop pressed: drops the cast and whatever is queued. */
@@ -83,22 +97,24 @@ export function resetCasting(p: PlayerEntity): void {
 }
 
 /** Friendly spells fall back to the caster, so a healer never has to deselect the enemy. */
-function resolveTarget(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, id: number | null): number | null {
+function resolveTarget(zone: Zone, p: PlayerEntity, def: Ability, id: number | null): number | null {
   if (def.target === 'enemy') return id;
   if (def.target === 'ally') return livingPlayer(zone, id)?.id ?? p.id;
   return null;
 }
 
 /** Everything but timing, in the order the client checks it. */
-function check(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, target: number | null): CastFailReason | null {
+function check(zone: Zone, p: PlayerEntity, def: Ability, target: number | null): CastFailReason | null {
   if (p.state === 'dead') return 'dead';
   if (p.mods.stunned) return 'stunned';
-  if (p.level < def.levelReq) return 'level';
-  if (p.skills && !p.skills[def.id]) return 'untrained';
+  if (!def.talent && p.level < def.levelReq) return 'level';
+  // Those who never met a trainer know everything of their level, and nothing that takes a talent.
+  if (!p.build.known[def.id] && (p.skills !== null || def.talent)) return 'untrained';
+  if (def.needsPet && !houndOf(zone, p)) return 'noPet';
   return checkTarget(zone, p, def, target) ?? (p.self.res < def.cost ? 'resource' : null);
 }
 
-function checkTarget(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, id: number | null): CastFailReason | null {
+function checkTarget(zone: Zone, p: PlayerEntity, def: Ability, id: number | null): CastFailReason | null {
   if (def.target === 'self' || def.target === 'none') return null;
   if (id === null || !zone.entities.has(id)) return 'noTarget';
   const t = def.target === 'enemy' ? livingEnemy(zone, id) : livingPlayer(zone, id);
@@ -108,7 +124,7 @@ function checkTarget(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, id: num
   return hadInSight(zone, p, t) ? null : 'los';
 }
 
-function readyAt(p: PlayerEntity, def: PlayerAbilityDef): { at: number; reason: CastFailReason } {
+function readyAt(p: PlayerEntity, def: Ability): { at: number; reason: CastFailReason } {
   let at = p.busyUntil;
   let reason: CastFailReason = 'casting';
   if (def.gcd && p.self.gcdEnd > at) { at = p.self.gcdEnd; reason = 'gcd'; }
@@ -117,13 +133,13 @@ function readyAt(p: PlayerEntity, def: PlayerAbilityDef): { at: number; reason: 
   if (p.casting && p.casting.end > at) {
     at = p.casting.end; reason = 'casting';
     // The cast in hand will start this very cooldown. Lined up behind itself it would go off on its own, many seconds later.
-    if (p.casting.def === def && def.cooldownMs > 0) { at += def.cooldownMs; reason = 'cooldown'; }
+    if (p.casting.def.id === def.id && def.cooldownMs > 0) { at += def.cooldownMs; reason = 'cooldown'; }
   }
   return { at, reason };
 }
 
 /** All checks passed: start the cast bar, or go off at once. `start` may lie before this tick. */
-function begin(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, target: number | null, start: number, startSeq: number): void {
+function begin(zone: Zone, p: PlayerEntity, def: Ability, target: number | null, start: number, startSeq: number): void {
   if (def.gcd) p.self.gcdEnd = round1(start + GCD_MS);
   // At the start, not at the end: switching auto-attack off during a cast must stick.
   startAutoAttack(zone, p, def, target);
@@ -137,15 +153,16 @@ function begin(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, target: numbe
 const round1 = (v: number): number => Math.round(v * 10) / 10;
 
 /** The moment of effect: pay, start the cooldown, fire. */
-function release(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, target: number | null, at: number): void {
+function release(zone: Zone, p: PlayerEntity, def: Ability, target: number | null, at: number): void {
   gainResource(p, -def.cost);
+  if (def.using.length > 0) spendAuras(zone, p, def.using);
   if (def.cooldownMs > 0) p.self.cds = { ...p.self.cds, [def.id]: round1(at + def.cooldownMs) };
-  if (def.effects.some((e) => e.t === 'damage' || e.t === 'taunt' || e.t === 'interrupt')) dropPeacefulAuras(zone, p);
+  if (def.effects.some((e) => e.t === 'damage' || e.t === 'taunt' || e.t === 'interrupt' || e.t === 'field' || (e.t === 'aura' && def.target === 'enemy') || (e.t === 'pet' && e.order === 'strike'))) dropPeacefulAuras(zone, p);
   fireAbility(zone, p, def, target);
 }
 
 /** Attacking someone means you are fighting them: no second button needed for auto-attack. */
-function startAutoAttack(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, target: number | null): void {
+function startAutoAttack(zone: Zone, p: PlayerEntity, def: Ability, target: number | null): void {
   if (def.target !== 'enemy' || p.self.auto) return;
   if (!livingEnemy(zone, p.target)) p.target = target;
   p.self.auto = true;
@@ -209,7 +226,7 @@ function startQueued(zone: Zone, p: PlayerEntity, now: number): boolean {
     if (p.control.ackSeq < Math.floor(startSeq) && now - start < STEP_WAIT_MS) return false;
     if (p.control.moving) { clearQueue(p, 'moving'); return true; }
   }
-  const fail = check(zone, p, q.def, q.target);
+  const fail = q.def.agreed.some((id) => !wears(p, id)) ? 'changed' : check(zone, p, q.def, q.target);
   if (fail) { clearQueue(p, fail); return true; }
   p.queued = null;
   p.self.queued = null;

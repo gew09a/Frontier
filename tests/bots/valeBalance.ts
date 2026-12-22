@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { LESSONS, TALES, enderOf, startingKnown, taleGear, vendorGear, type ClassId, type EnemyId, type GearSlot, type ItemInstance } from '@frontier/shared';
 import { setLevel } from '../../packages/server/src/sim/combat/progression.ts';
-import { refreshKnown } from '../../packages/server/src/world/vale/training.ts';
+import { refreshBuild } from '../../packages/server/src/world/talents.ts';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import { createArena, emptyField, type Arena, type SimPlayer } from './arena.ts';
 import { CARELESS, GOOD, PLAY, type Skill } from './rotations.ts';
@@ -22,7 +22,7 @@ export function outfit(p: PlayerEntity, level: number): void {
   const known: Record<string, number> = { ...startingKnown(p.classId) };
   for (const l of LESSONS[p.classId]) if (l.level <= level) known[l.abil] = Math.max(known[l.abil] ?? 0, l.rank);
   p.skills = known;
-  refreshKnown(p);
+  refreshBuild(p);
 }
 void enderOf;
 

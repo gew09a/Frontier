@@ -90,7 +90,7 @@ describe('gear', () => {
     w.do({ t: 'equip', uid: 'plate' });
     a.run(50);
     expect(w.p.inv.gear.armor).toBe(plate);
-    expect(w.p.stats).toEqual(playerStats('warrior', 1, [plate]));
+    expect(w.p.stats).toEqual(playerStats('warrior', 1, { gear: [plate] }));
     expect(w.p.self.stats.armor).toBe(w.p.stats.armor);
     expect(w.p.hp / w.p.stats.maxHp).toBeCloseTo(0.5, 1);
     expect(w.p.inv.total).toEqual(plate.stats);

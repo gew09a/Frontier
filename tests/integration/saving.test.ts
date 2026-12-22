@@ -60,7 +60,7 @@ describe('save and load', () => {
     expect(p.inv).toEqual(before.inv);
     expect(p.inv.bag.map((i) => i.uid)).toEqual([items[3]!.uid, items[4]!.uid]);
     expect(p.stats).toEqual(before.stats);
-    expect(p.stats).toEqual(playerStats('mage', 7, [items[0], items[1], items[2]]));
+    expect(p.stats).toEqual(playerStats('mage', 7, { gear: [items[0], items[1], items[2]] }));
     expect(b.messages[0]).toMatchObject({ t: 'welcome', self: { xp: 123 }, you: { lvl: 7, x: 3.25, z: 7.5, yaw: 1.25, mhp: Math.round(before.stats.maxHp) } });
     const welcome = b.messages[0] as Extract<(typeof b.messages)[number], { t: 'welcome' }>;
     expect(welcome.you.hp).toBeGreaterThanOrEqual(50);

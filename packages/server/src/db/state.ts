@@ -1,4 +1,4 @@
-import { GEAR_SLOTS, type AreaId, type ClassId, type GearSlot, type InventoryState, type ItemInstance, type Known } from '@frontier/shared';
+import { GEAR_SLOTS, type ActionBar, type AreaId, type ClassId, type GearSlot, type InventoryState, type ItemInstance, type Known, type Talents } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import type { QuestLogState, RewardRecord } from '../world/types.ts';
 import type { TaleLog } from '../world/vale/tales.ts';
@@ -23,6 +23,9 @@ export interface CharacterState {
   tales: TaleLog;
   skills: Known | null;
   seen: readonly AreaId[];
+  /** Shared and replaced as wholes, both. Bar: null while they have never arranged it. */
+  talents: Talents;
+  bar: ActionBar | null;
   /** Rewards from the time away that have been paid since entering the world. Replaced as a whole. */
   claimed: readonly string[];
 }
@@ -41,6 +44,8 @@ export interface LoadedCharacter {
   rewards: readonly WaitingReward[];
   /** The places in the bag or the bank are not counted through in the database, as they are in `state`. The first save has to write them all. */
   gaps?: boolean;
+  /** Their talents did not add up any more and are forgotten: they should be told. */
+  forgot?: boolean;
   state: CharacterState;
 }
 
@@ -48,13 +53,13 @@ export function captureState(p: PlayerEntity): CharacterState {
   return {
     level: p.level, xp: Math.round(p.self.xp), zone: p.zoneId,
     at: { x: p.move.x, z: p.move.z, yaw: Math.atan2(Math.sin(p.move.yaw), Math.cos(p.move.yaw)) },
-    hp: p.state === 'dead' ? 0 : p.hp, resource: p.self.res, inv: p.inv, bank: p.bank, quests: p.quests, tales: p.tales, skills: p.skills, seen: p.seen, claimed: p.claimedRewards,
+    hp: p.state === 'dead' ? 0 : p.hp, resource: p.self.res, inv: p.inv, bank: p.bank, quests: p.quests, tales: p.tales, skills: p.skills, seen: p.seen, talents: p.talents, bar: p.barSaved ? p.self.bar : null, claimed: p.claimedRewards,
   };
 }
 
 /** Anything worth a periodic save. Standing still and full costs nothing. */
 export function hasChanged(a: CharacterState, b: CharacterState): boolean {
-  return a.level !== b.level || a.inv !== b.inv || a.bank !== b.bank || a.quests !== b.quests || a.tales !== b.tales || a.skills !== b.skills || a.seen !== b.seen || a.claimed !== b.claimed || a.xp !== b.xp || a.zone !== b.zone || (a.hp === 0) !== (b.hp === 0)
+  return a.level !== b.level || a.inv !== b.inv || a.bank !== b.bank || a.quests !== b.quests || a.tales !== b.tales || a.skills !== b.skills || a.seen !== b.seen || a.talents !== b.talents || a.bar !== b.bar || a.claimed !== b.claimed || a.xp !== b.xp || a.zone !== b.zone || (a.hp === 0) !== (b.hp === 0)
     || Math.abs((a.hp ?? 0) - (b.hp ?? 0)) >= 1 || Math.abs((a.resource ?? 0) - (b.resource ?? 0)) >= 1
     || !a.at || !b.at || Math.hypot(a.at.x - b.at.x, a.at.z - b.at.z) > 0.01 || Math.abs(a.at.yaw - b.at.yaw) > 0.01;
 }

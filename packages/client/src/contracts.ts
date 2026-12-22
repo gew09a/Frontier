@@ -3,7 +3,7 @@
  * its neighbours, so rendering, UI, audio and netcode can evolve independently.
  */
 import type * as THREE from 'three';
-import type { AreaId, MobAffix, PersonId, Service, TaleOffer, VendorId, WireTale,
+import type { Ability, ActionBar, Build, Talents, AreaId, MobAffix, PersonId, Service, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId,
 } from '@frontier/shared';
 
@@ -60,6 +60,12 @@ export interface ClientState {
   readonly classId: ClassId | null;
   readonly self: SelfState | null;
   readonly inv: InventoryState | null;
+  /** Class, abilities and talents in one: what the shared rules ask for. The same object until one of them changes. */
+  readonly build: Build | null;
+  /** An ability as I would use it this moment: rank, talents, and whatever I wear that it gets something out of. Null: not my class's. */
+  ability(id: string): Ability | null;
+  /** What lies where on my bar. My own changes show at once, before the server has answered. The same object until something moves. */
+  readonly bar: ActionBar;
   readonly targetId: number | null;
   readonly target: ClientEntity | null;
   readonly hoverId: number | null;
@@ -100,7 +106,13 @@ export interface ClientState {
 // ── Things the UI/input layer can ask for ───────────────────────────────────────
 
 export interface Intents {
-  castSlot(slot: number): void;
+  /** Whatever lies in this place of the bar, 0 to 23. `onSelf`: on myself, where that makes sense. */
+  useSlot(slot: number, onSelf?: boolean): void;
+  setBar(bar: ActionBar): void;
+  /** The whole set as it should be. The answer is a new state.build. */
+  learnTalents(talents: Talents): void;
+  /** Forget all of them, at a trainer. */
+  respec(): void;
   castAbility(abil: string, targetOverride?: number | null): void;
   stopCast(): void;
   setTarget(id: number | null): void;
@@ -166,6 +178,12 @@ export type ClientEvent =
   | { e: 'local:trainer' }
   /** state.seen has been replaced. */
   | { e: 'local:places' }
+  /** A place on the bar with something to eat or drink in it was used. */
+  | { e: 'local:useGood'; entry: string }
+  /** state.build has been replaced: something learned, forgotten or grown. */
+  | { e: 'local:build' }
+  /** state.bar has been replaced. */
+  | { e: 'local:bar' }
   | { e: 'local:notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { e: 'local:chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' };
 

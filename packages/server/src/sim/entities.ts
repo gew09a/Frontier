@@ -83,6 +83,8 @@ export interface PlayerEntity extends EntityBase {
   build: Build;
   /** Has arranged the bar themselves, or been given one before: it is worth saving. */
   barSaved: boolean;
+  /** Has called the hound: it comes along through every gate. */
+  hound: boolean;
   /** Talents that may not act again before this time. */
   procReady: Map<string, number>;
   /** Areas they have been to. Replaced, never mutated. */
@@ -216,7 +218,7 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
       stats: { power: stats.power, armor: stats.armor, crit: stats.crit }, threat: 0, queued: null, known, talents: NO_TALENTS, bar: defaultBar(known), pet: null,
     },
     inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {} },
-    bank: [], bankOpen: null, tales: NO_TALES, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
+    bank: [], bankOpen: null, tales: NO_TALES, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
     zoneId: 'sandbox', quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, god: false, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }
