@@ -81,8 +81,8 @@ export interface Woods {
 }
 interface Square { far: boolean; key: number; i: number; j: number; mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; at: THREE.InstancedBufferAttribute; what: THREE.InstancedBufferAttribute; owners: Portrait[]; count: number; stale: boolean; busy: boolean }
 
-/** What grows on from `metres` as a card. Anything lower is gone by then. */
-export function cardFrom(p: ScatterProp): number { return p.h > 17 ? 150 : p.h > 9 ? 124 : p.h > 5 ? 104 : p.h > 3 ? 92 : 0; }
+/** From how many metres on this is a card, in whole fours. 0: too low for one, it is simply gone by then. */
+export function cardFrom(p: ScatterProp): number { return p.h > 17 ? 152 : p.h > 9 ? 124 : p.h > 5 ? 104 : p.h > 3 ? 92 : 0; }
 
 export function createWoods(land: Pick<Land, 'height' | 'water' | 'biomes' | 'road'>, trees: (cx: number, cz: number) => readonly ScatterProp[], portraits: Portraits): Woods {
   const object = new THREE.Group(), squares = new Map<number, Square>(), spare: Record<'near' | 'far', Square[]> = { near: [], far: [] }, eye = new THREE.Vector3(1e9, 0, 0), mix = newBiomeMix();

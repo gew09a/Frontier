@@ -12,6 +12,7 @@ import { createContinentSky } from './sky.ts';
  */
 export interface Atmosphere {
   readonly object: THREE.Group;
+  readonly sky: THREE.Mesh;
   readonly sun: THREE.DirectionalLight;
   readonly mood: EnvironmentView['mood'];
   readonly mix: MoodMix;
@@ -49,7 +50,7 @@ export function createAtmosphere(): Atmosphere {
   };
 
   return {
-    object, sun, mood, mix, hour,
+    object, sky: sky.mesh, sun, mood, mix, hour,
     update(dt, focus, eye, ground) {
       const high = Math.max(0, eye.y - ground - 20);
       base = base < -1e3 ? ground : base + (ground - base) * (1 - Math.exp(-dt * 0.35));

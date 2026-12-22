@@ -27,7 +27,7 @@ export interface Portraits {
   /** The picture of a tree or rock, or of a grove as it stands in some country. Ordered when there is none yet; read `slot` when you use it. */
   tree(kind: ScatterKind, variant: number): Portrait;
   grove(biome: BiomeId, variant: number): Portrait;
-  /** Make models for missing ones. True while something is missing. */
+  /** Make models for missing ones. True while there is more to make. */
   work(until: number): boolean;
   /** Paint what is ready. Needs the renderer, so it is called from inside a picture. */
   paint(gl: THREE.WebGLRenderer): void;
@@ -37,6 +37,8 @@ export interface Portraits {
   /** Told whenever a portrait has got its place. */
   onReady: (() => void) | null;
   readonly made: number;
+  /** Models are ready, but nobody has painted them yet. */
+  readonly waiting: boolean;
   dispose(): void;
 }
 
@@ -123,13 +125,13 @@ export function createPortraits(cardsFrom: number): Portraits {
 
   const self: Portraits = {
     uniforms: { uSheet: { value: sheet.textures[0]! }, uSheetN: { value: sheet.textures[1]! }, uFrames: { value: framesT } }, onReady: null,
-    get made() { return made; },
+    get made() { return made; }, get waiting() { return ready.length > 0 && !job && !queue.length; },
     tree: (kind, variant) => { const v = variant % KIT[kind].variants; return order(`${kind}:${v}`, () => single(kind, v)); },
     grove: (biome, variant) => order(`grove-${biome}:${variant}`, () => several(biome, variant)),
     touch(p) { p.used = ++clock; },
     work(until) {
       for (;;) {
-        if (!job) { const q = queue.shift(); if (!q) return ready.length > 0; job = { p: q.p, steps: q.make() }; }
+        if (!job) { const q = queue.shift(); if (!q) return false; job = { p: q.p, steps: q.make() }; }
         const s = job.steps.next();
         if (s.done) { ready.push({ p: job.p, g: s.value }); job = null; }
         if (performance.now() > until) return true;
