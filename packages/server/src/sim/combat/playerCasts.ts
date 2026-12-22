@@ -2,6 +2,7 @@ import { ABILITIES, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, type Abil
 import { finishWork } from '../../world/interact.ts';
 import type { CastIntent } from '../control.ts';
 import type { PlayerEntity } from '../entities.ts';
+import { forEach } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
 import { dropPeacefulAuras } from './auras.ts';
 import { fireAbility } from './effects.ts';
@@ -226,6 +227,5 @@ export function onMoveWhileCasting(zone: Zone, p: PlayerEntity, seq: number, arr
   stopCasting(zone, p, 'moved');
 }
 
-export function runPlayerCasts(zone: Zone): void {
-  for (const p of zone.players.values()) if (p.casting || p.queued) advanceCasting(zone, p, zone.now);
-}
+export const runPlayerCasts = (zone: Zone): void => forEach(zone, zone.players, 'casting', castOn);
+const castOn = (zone: Zone, p: PlayerEntity): void => { if (p.casting || p.queued) advanceCasting(zone, p, zone.now); };

@@ -78,5 +78,16 @@ export const FRONTIER_SCENES: Record<string, Scene> = {
     at(100, () => open('KeyM')); at(300, () => document.querySelector<HTMLElement>('[data-node=millbrook]')!.click());
   } },
   maplosing: { freeze: 900, run(f, at, open) { f.player('ranger', 6); f.world(LOSING); f.stand(10, 190, 0.4); f.state.self.combat = false; at(100, () => open('KeyM')); at(300, () => document.querySelector<HTMLElement>('[data-node=highmoor]')!.click()); } },
+  /** The first minute of somebody who has never played: what is on the screen, and does it say what to do? */
+  newborn: { freeze: 6500, run(f) { f.player('warrior', 1); f.world({}); inTown(f, 'dawnhold'); f.state.self.res = 0; folk(f, '!'); } },
+  newtalk: { freeze: 7600, run(f, at) {
+    f.player('warrior', 1); f.world({}); inTown(f, 'dawnhold'); f.state.self.res = 0; const e = folk(f, '!');
+    at(6000, () => { f.state.interactId = e.id; f.bus.emit({ e: 'local:offers', npc: e.id, node: 'dawnhold', quests: nodeQuests('dawnhold', { ruined: false, owner: 'player' }).map((def, i) => ({ def, status: i === 2 ? 'level' : 'available' })) }); });
+  } },
+  newquest: { freeze: 6500, run(f, at) {
+    f.player('warrior', 1); f.world({}); f.stand(NODES.dawnhold.x + 40, NODES.dawnhold.z - 30); f.state.self.combat = false; f.state.self.auto = false; f.state.self.res = 0;
+    at(300, () => f.quests([quest('dawnhold', 'cull', 0)]));
+    at(400, () => { f.enemy('skirmisher', f.base.x - 3, f.base.z - 9, { level: 1 }); f.enemy('skirmisher', f.base.x + 4, f.base.z - 12, { level: 1 }); });
+  } },
   mapstart: { freeze: 900, run(f, at, open) { f.player('warrior', 1); f.world({}); f.stand(0, 214); f.state.self.combat = false; at(100, () => open('KeyM')); } },
 };

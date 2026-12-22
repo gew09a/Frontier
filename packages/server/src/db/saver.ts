@@ -85,7 +85,7 @@ interface Entry {
   /** Waiting to be stored. Replaced by newer states, never queued up. */
   next: CharacterState | null;
   /** What is known to be in the database; null when a save ended without a clear answer. */
-  stored: Pick<CharacterState, 'inv' | 'quests' | 'claimed'> | null;
+  stored: Pick<CharacterState, 'inv' | 'bank' | 'quests' | 'claimed'> | null;
   captured: number;
   confirmed: number;
   periodicAt: number;
@@ -150,7 +150,7 @@ export function createSaver(o: SaverOptions): Saver {
   };
 
   const toSave = (e: Entry, state: CharacterState): CharacterSave => ({
-    id: e.id, lease: e.lease, version: ++e.version, state, items: diffItems(e.stored?.inv ?? null, state.inv), quests: diffQuests(e.stored?.quests ?? null, state.quests),
+    id: e.id, lease: e.lease, version: ++e.version, state, items: diffItems(e.stored, state), quests: diffQuests(e.stored?.quests ?? null, state.quests),
     claims: e.stored?.claimed === state.claimed ? [] : state.claimed,
   });
   const confirm = (e: Entry, state: CharacterState, upTo: number): void => {
@@ -215,7 +215,7 @@ export function createSaver(o: SaverOptions): Saver {
       entries.set(c.id, {
         id: c.id, name: c.name, lease: c.lease, version: c.version, live: player,
         // Not what was loaded but what is there now: entering may have moved, revived or levelled them.
-        latest: { ...c.state, inv: player.inv, claimed: player.claimedRewards.length === 0 ? player.claimedRewards : c.state.claimed }, next: null, stored: c.state, captured: 0, confirmed: 0, periodicAt: performance.now() + every,
+        latest: { ...c.state, inv: player.inv, bank: player.bank, claimed: player.claimedRewards.length === 0 ? player.claimedRewards : c.state.claimed }, next: null, stored: c.gaps ? null : c.state, captured: 0, confirmed: 0, periodicAt: performance.now() + every,
         running: false, work: null, linked: false, failures: 0, failingSince: null, refused: false, retry: undefined, waiters: [],
       });
     },
@@ -232,7 +232,7 @@ export function createSaver(o: SaverOptions): Saver {
       for (const e of entries.values()) {
         if (!e.live) continue;
         const p = e.live;
-        const milestone = p.saveNow || p.inv !== e.latest.inv || p.quests !== e.latest.quests || p.claimedRewards !== e.latest.claimed || p.level !== e.latest.level;
+        const milestone = p.saveNow || p.inv !== e.latest.inv || p.bank !== e.latest.bank || p.quests !== e.latest.quests || p.claimedRewards !== e.latest.claimed || p.level !== e.latest.level;
         if (!milestone && now < e.periodicAt) continue;
         e.periodicAt = now + every;
         p.saveNow = false;

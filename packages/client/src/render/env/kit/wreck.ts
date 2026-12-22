@@ -96,7 +96,8 @@ function press(a: Poly, H: Surface, cloth: boolean, step: number): { stand: Poly
       }
     }
     const all = A && B && C;
-    if (all && cloth) return;
+    // Cloth tears off where it is cut. Pressed, its corners would stretch into hairs across the sky.
+    if (cloth && (A || B || C)) return;
     const ya = A ? H(ax, az) : ay, yb = B ? H(bx, bz) : by, yc = C ? H(cx, cz) : cy;
     // Pressed below its own underside: this piece fell away entirely here.
     if (all && Math.max(ya, yb, yc) < base + 0.05) return;
@@ -125,6 +126,9 @@ const NONE: Surface = () => Infinity;
 
 /** `half` limits a surface to one side in x (gates lose one tower, not both). */
 const side = (s: Surface, sign: number, from = 0): Surface => (x, z) => (x * sign > from ? s(x, z) : Infinity);
+
+/** Metropolis pieces break like the City pieces they stand in for. */
+const FAMILY: Readonly<Record<string, string>> = { metro_wall: 'stone_wall', metro_gate: 'stone_gate', metro_tower: 'round_tower', metro_house: 'townhouse', metro_keep: 'keep', metro_guildhall: 'guildhall', metro_chapel: 'chapel' };
 
 interface Fate { H: Surface; fires: [number, number, number, number][]; rubble: number; plume?: [size: number, x: number, z: number] }
 
@@ -176,7 +180,8 @@ export function wreck(prop: Prop, kind: string, level: Harm, seed: number, d: De
   for (let q = job.next(); ; q = job.next()) if (q.done) return q.value;
 }
 /** Part by part, so that a town can break mid-fight without anyone feeling it. */
-export function* wreckSlices(prop: Prop, kind: string, level: Harm, seed: number, d: Detail): Generator<undefined, Wreck> {
+export function* wreckSlices(prop: Prop, name: string, level: Harm, seed: number, d: Detail): Generator<undefined, Wreck> {
+  const kind = FAMILY[name] ?? name;
   if (level === 0) return { prop, plume: null };
   const r = mulberry32(seed * 31 + level * 7 + kind.length);
   let w = 0, h = 0, dp = 0;
@@ -203,7 +208,11 @@ export function* wreckSlices(prop: Prop, kind: string, level: Harm, seed: number
     const heap: Poly[] = [], beams: Poly[] = [];
     for (let i = 0; i < f.rubble; i++) { const a = r() * 6.28, k = 0.24 + r() * (0.16 + h * 0.022), X = Math.sin(a) * (w * 0.94 + 0.1), Z = Math.cos(a) * (dp * 0.94 + 0.1); heap.push(i % 3 ? xf(rock(r, k, { detail: 0, cuts: 3 }), { p: [X, k * 0.25, Z] }) : xf(block(k * 1.7, k * 1.1, k * 1.3), { p: [X, k * 0.35, Z], r: [r(), r() * 3, r()] })); }
     // Charred rafters lean out around the fire, never through it: dark spots inside a flame read as a face.
-    if (f.fires.length && kind !== 'field' && kind !== 'stone_wall') for (const [x, y, z, s] of seats.slice(0, 2)) for (let i = 0; i < 4; i++) { const a = i * 1.57 + r(), e = s * 0.52; beams.push(tube([[x + Math.sin(a) * e * 0.8, y - 0.6, z + Math.cos(a) * e * 0.8], [x + Math.sin(a) * e * 1.35, y + 0.3 + s * (0.1 + r() * 0.22), z + Math.cos(a) * e * 1.35]], [0.14, 0.08], 4)); }
+    if (f.fires.length && kind !== 'field' && kind !== 'stone_wall') for (const [x, y, z, s] of seats.slice(0, 2)) for (let i = 0; i < 4; i++) {
+      const a = i * 1.57 + r(), e = s * 0.52;
+      // Only where there is something to lean on: on a narrow tower they would stand in the air.
+      if (under(x + Math.sin(a) * e * 0.8, z + Math.cos(a) * e * 0.8) < y - 1.6) continue;
+      beams.push(tube([[x + Math.sin(a) * e * 0.8, y - 0.6, z + Math.cos(a) * e * 0.8], [x + Math.sin(a) * e * 1.35, y + 0.3 + s * (0.1 + r() * 0.22), z + Math.cos(a) * e * 1.35]], [0.14, 0.08], 4)); }
     // One leaf of the gate hangs off its last hinge.
     if (level === 3 && (kind === 'stone_gate' || kind === 'palisade_gate')) for (const q of [-1, 1]) { const H = Math.min(4, h * 0.4); beams.push(xf(join(...[0, 1, 2, 3].map((i) => xf(block(0.5, H * (0.8 + r() * 0.25), 0.14), { p: [(i - 1.5) * 0.54, H / 2, 0] })), xf(block(2.2, 0.26, 0.24), { p: [0, H * 0.28, 0.04] }), xf(block(2.2, 0.26, 0.24), { p: [0, H * 0.72, 0.04] })), { p: [q * w * 0.5, q > 0 ? 0.5 : -0.1, 0.7 + q * 0.3], r: [0.12, q * 1.15, q * (q > 0 ? 0.42 : 0.16)] })); }
     if (heap.length) out.push(part(join(...heap), { c: (q) => (q.g % 3 ? '#6b5a50' : '#453a3c'), v: 0.12, top: 0.18 }));

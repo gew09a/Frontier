@@ -11,6 +11,8 @@ export interface WarBar {
   snap(meter: number): void;
   /** Where one more push would bring it, in meter points; 0 for none. */
   promise(points: number): void;
+  /** How far the meter can move for now, in meter points. */
+  band(from: number, to: number): void;
   tone(v: string): void;
   /** The defenders just won ground. */
   pulse(): void;
@@ -25,6 +27,8 @@ export function createWarBar(parent: Element | null, cls: string): WarBar {
   div(`war__end ${iconClass('mk', 'hold')}`, el);
   const track = div('war__track', el);
   const ours = div('war__ours', track), more = div('war__more', track), white = div('war__flash', track);
+  const low = div('war__shut', track), high = div('war__shut war__shut--high', track);
+  const lowTo = styleOf(low, 'width'), highFrom = styleOf(high, 'left');
   const hold = div('war__hold', track);
   hold.style.left = `${HOLD_SHARE * 100}%`;
   const clash = div('war__clash', track);
@@ -52,6 +56,7 @@ export function createWarBar(parent: Element | null, cls: string): WarBar {
     },
     snap(meter) { shown = meterShare(meter); write(); },
     promise(points) { extra = points / 2; more.hidden = points <= 0; last = NaN; if (!Number.isNaN(shown)) write(); },
+    band(from, to) { lowTo(`${meterShare(from) * 100}%`); highFrom(`${meterShare(to) * 100}%`); },
     pulse() { animate(white, [{ opacity: 0.7 }, { opacity: 0 }], 420); },
   };
 }

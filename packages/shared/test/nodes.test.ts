@@ -120,21 +120,29 @@ describe('the AI faction', () => {
     expect(tierCap(s, 'cinder_throne').cap).toBe(0);
   });
 
-  it('spreads only over neutral frontier ground next to its own, and matures there', () => {
-    const s = initialNodeStates();
-    const log: string[] = [];
-    for (let day = 1; day <= 120; day++) for (const id of advanceAiFaction(s, 1)) log.push(`${id}${s[id].stronghold}`);
-    expect(log).toContain('ashen_ford1');
-    expect(log).toContain('grimwatch1');
-    expect(log).toContain('broken_spire3');
-    for (const id of NODE_IDS) if (NODES[id].kind === 'player') expect(s[id].owner).toBe('player');
-    // A settled frontier node holds.
-    const t = initialNodeStates();
+  it('gathers strength by itself but never builds: that takes an approved directive', () => {
+    const s = initialNodeStates(), before = JSON.parse(JSON.stringify(s)) as typeof s;
+    const ripe: string[] = [];
+    for (let day = 1; day <= 120; day++) ripe.push(...advanceAiFaction(s, 1));
+    expect(ripe.sort()).toEqual(['ashen_ford', 'broken_spire', 'grimwatch']);
+    for (const id of NODE_IDS) expect([s[id].owner, s[id].stronghold, s[id].tier], id).toEqual([before[id].owner, before[id].stronghold, before[id].tier]);
+    expect(s.ashen_ford.pressure).toBe(100);
+    expect(s.broken_spire.strongholdGrowth).toBe(100);
+    // Once somebody says yes, it can.
+    expect(raiseStronghold(s, 'ashen_ford')).toBe(true);
+    expect(s.ashen_ford).toMatchObject({ owner: 'ai', stronghold: 1, pressure: 0 });
+  });
+
+  it('a settled frontier node holds, and a small population is pressed more gently', () => {
+    const t = initialNodeStates(), gentle = initialNodeStates();
     Object.assign(t.grimwatch, { owner: 'player', tier: 1 });
     advanceAiFaction(t, 200);
     expect(t.grimwatch.owner).toBe('player');
     expect(canAiHold(t, 'grimwatch')).toBe(false);
-    expect(t.grimwatch.pressure).toBeLessThanOrEqual(100);
+    advanceAiFaction(gentle, 3, 0.2);
+    const normal = initialNodeStates();
+    advanceAiFaction(normal, 3);
+    expect(gentle.ashen_ford.pressure).toBeCloseTo(normal.ashen_ford.pressure * 0.2);
   });
 });
 

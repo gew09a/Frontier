@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import {
+import { INVENTORY_SIZE,
   initialNodeStates, NODE_IDS, NODES, nodeQuests, RUIN_RECLAIM_XP, TIER_XP, tierCap, xpRate,
-  type NodeId, type NodeState, type QuestOffer, type WireNode, type WireQuest,
-} from '@frontier/shared';
+  type NodeId, type NodeState, type QuestOffer, type WireNode, type WireQuest, raiseStronghold } from '@frontier/shared';
+import { isDrag, refusal } from '../src/ui/logic/bank.ts';
 import { bearing, headingOf, metres, pipOf, pointOf } from '../src/ui/logic/compass.ts';
 import { firstOffer, goalOf, markOf, objective, progressText, promptText, questNews, rewards, statusNow, waitText } from '../src/ui/logic/quests.ts';
-import { capReason, condition, emblemOf, growthOf, holdsDown, isHeld, lineUp, newsOf, pressureOf, pushers, readWar, standing } from '../src/ui/logic/world.ts';
+import { capReason, condition, emblemOf, growthOf, holdsDown, isHeld, lineUp, newsOf, pressureOf, pushers, readWar, ripeOf, standing, threatText } from '../src/ui/logic/world.ts';
 import { along, ashLine, besideSpots, borders, chain, MAP_H, MAP_W, nodePoint, pushArrow, roadBetween, toMap } from '../src/ui/map/geometry.ts';
 import { mapOverlay } from '../src/ui/map/overlay.ts';
 
@@ -55,6 +55,19 @@ describe('reading the war', () => {
     expect(condition(w, w.get('broken_spire')!)).toMatch(/^Grows at \d+% speed beside Stonewake and Highmoor$/);
     expect(condition(w, w.get('broken_spire')!, true)).toMatch(/^Slowed to \d+% by bigger neighbours$/);
     for (const all of [w, nodes, war({ millbrook: { ruined: true } })]) for (const n of all.values()) expect(condition(all, n, true).length).toBeLessThan(41);
+  });
+  it('says when the enemy is ready, exactly where the rules would let it build', () => {
+    for (const change of [{ broken_spire: { stronghold: 1, strongholdGrowth: 100 } }, { broken_spire: { stronghold: 3, strongholdGrowth: 100 } }, { ashen_ford: { pressure: 100 } }, { stonewake: { pressure: 100 } }, { ashen_ford: { pressure: 100, owner: 'player', tier: 1 } }, { grimwatch: { pressure: 99 } }] as const) {
+      const w = war(change), s = initialNodeStates();
+      for (const [id, c] of Object.entries(change)) Object.assign(s[id as NodeId], c);
+      for (const id of NODE_IDS) {
+        const full = s[id].owner === 'ai' ? s[id].strongholdGrowth >= 100 : s[id].pressure >= 100;
+        expect(ripeOf(w, w.get(id)!) !== null, `${id} ${JSON.stringify(change)}`).toBe(full && raiseStronghold(structuredClone(s), id));
+      }
+    }
+    const w = war({ broken_spire: { stronghold: 1, strongholdGrowth: 100 }, ashen_ford: { pressure: 100 } });
+    expect(condition(w, w.get('broken_spire')!)).toBe('Ready to become a Keep. It waits for orders');
+    expect(threatText(w, w.get('ashen_ford')!)).toMatch(/ready to build here/);
   });
   it('gives every state of a node its own picture', () => {
     const kinds = [war({ dawnhold: { tier: 0 } }), ...[1, 2, 3, 4].map((tier) => war({ dawnhold: { tier: tier as 1 } })), war({ dawnhold: { ruined: true } })].map((w) => emblemOf(w.get('dawnhold')!));
@@ -217,4 +230,11 @@ describe('map geometry', () => {
     expect(mapOverlay(war(everything))).not.toContain('#ff6a24');
     expect(mapOverlay(war())).toContain('#ff6a24');
   });
+});
+
+describe('the storehouse', () => {
+  it('knows what has no room, before asking the server', () => {
+    expect([refusal('deposit', 3, 47, 48), refusal('deposit', 3, 48, 48), refusal('withdraw', INVENTORY_SIZE - 1, 48, 48), refusal('withdraw', INVENTORY_SIZE, 1, 48)]).toEqual(['', 'Your storehouse is full', '', 'Your bag is full']);
+  });
+  it('tells a trembling click from a drag', () => expect([isDrag(3, 4), isDrag(0, -6), isDrag(5, 5)]).toEqual([false, false, true]));
 });

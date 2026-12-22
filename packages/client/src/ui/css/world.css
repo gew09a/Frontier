@@ -47,6 +47,8 @@
 /* A quiet enemy far off: small print. */
 .is-slim .np__bar { left: -38px; width: 76px; height: 9px; bottom: 21px; }
 .is-slim .np__level { display: none; }
+.np.is-over .np__row { visibility: hidden; } .np.is-over .np__bar { opacity: .7; }
+.np--ally.is-over { visibility: hidden; }
 .is-slim .np__row { bottom: 31px; }
 .is-slim .np__name { font-size: 12px; color: #f0c4b2; }
 .is-slim.rank-elite .np__name, .is-slim.rank-champion .np__name, .is-slim.rank-boss .np__name { color: #ffd98a; }

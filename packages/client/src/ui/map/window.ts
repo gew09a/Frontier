@@ -3,7 +3,7 @@ import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bearing } from '../logic/compass.ts';
 import { goalOf } from '../logic/quests.ts';
-import { emblemOf, growthOf, holdsDown, isHeld, nameOf, pressureOf, sideOf, standing } from '../logic/world.ts';
+import { emblemOf, growthOf, holdsDown, isHeld, nameOf, pressureOf, ripeOf, sideOf, standing } from '../logic/world.ts';
 import type { Calendar } from '../calendar.ts';
 import { isRunning, mostUrgent, toneOf } from '../logic/siege.ts';
 import type { Tracking } from '../tracking.ts';
@@ -114,7 +114,9 @@ export function createMapWindow(ui: Ui, mount: HTMLElement, tracking: Tracking, 
       s.el.setAttribute('aria-label', `${nameOf(id)}, ${standing(n)}`);
       s.art.className = `spot__art ${iconClass('nd', emblemOf(n))}`;
       s.kind.textContent = standing(n);
-      s.badge.className = threat ? `spot__badge ${iconClass('gl', 'loose')}` : isHeld(n) ? 'spot__badge' : g.tone === 'growing' && g.fill >= 0.6 ? `spot__badge ${iconClass('mk', 'grow')}` : 'spot__badge';
+      const ripe = ripeOf(nodes, n);
+      s.el.classList.toggle('is-ripe', ripe !== null);
+      s.badge.className = ripe ? `spot__badge ${iconClass('nd', 'hold1')}` : threat ? `spot__badge ${iconClass('gl', 'loose')}` : isHeld(n) ? 'spot__badge' : g.tone === 'growing' && g.fill >= 0.6 ? `spot__badge ${iconClass('mk', 'grow')}` : 'spot__badge';
       s.pins.replaceChildren();
     }
     free.replaceChildren();

@@ -30,6 +30,9 @@ interface Slot {
   wasCooling: boolean;
 }
 
+/** Shot, not swung: such weapons need a steady hand (the server's autoAttack.ts holds them back on the move). */
+const isShot = (c: ClassId): boolean => CLASSES[c].auto.range > 6;
+
 const hasAura = (auras: readonly WireAura[], id: string): boolean => { for (const a of auras) if (a.id === id) return true; return false; };
 
 export function createHotbar(ui: Ui, interrupt: InterruptWatch): Part {
@@ -79,6 +82,7 @@ export function createHotbar(ui: Ui, interrupt: InterruptWatch): Part {
       tipTitle(into, 'Auto-attack');
       tipFacts(into, [autoDef.range > 5 ? `${autoDef.range} m range` : 'Melee', `every ${(autoDef.intervalMs / 1000).toFixed(1)} sec`]);
       tipText(into, `Keep attacking your target between abilities. ${autoDef.resourceGain > 0 ? `Each hit builds ${autoDef.resourceGain} ${CLASSES[c].resource.name}.` : ''}`);
+      if (isShot(c)) tipText(into, 'Waits while you are walking.');
       tipText(into, state.self?.auto ? 'On' : 'Off', 'is-dim');
       return true;
     });
@@ -151,6 +155,8 @@ export function createHotbar(ui: Ui, interrupt: InterruptWatch): Part {
         s.hint(stopIt && def.id === interrupt.abil);
       }
       auto?.on(self.auto);
+      // Still on, but nothing will fly before I stand still.
+      auto?.poor(self.auto && me.speed > 0.5 && isShot(c));
     },
   };
 }

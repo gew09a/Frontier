@@ -1,9 +1,9 @@
-import { NODES, type NodeId, type QuestOffer } from '@frontier/shared';
+import { NODES, STAGES, type NodeId, type QuestOffer } from '@frontier/shared';
 import { div, h, keepFocusOut, textOf, type Writer } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { firstOffer, progressText, rewards, statusNow, task, waitText, type OfferStatus } from '../logic/quests.ts';
 import { standing } from '../logic/world.ts';
-import { points, pushOf, toneOf } from '../logic/siege.ts';
+import { DAY_DONE, isCapped, isDayDone, points, pushOf, toneOf, verdict } from '../logic/siege.ts';
 import { createWarBar } from '../parts/warBar.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -100,11 +100,18 @@ export function createOffersWindow(ui: Ui, tracking: Tracking): OffersWindow {
     div('offers__label', pay, 'Reward');
     for (const r of rewards(o.def)) div('offers__coin', pay, r);
 
-    const war = pushOf(o.def), siege = war ? state.sieges.find((x) => x.id === o.def.siegeId) : undefined;
+    const siege = o.def.siegeId ? state.sieges.find((x) => x.id === o.def.siegeId) : undefined, war = pushOf(o.def, siege?.contributed.today);
     if (war) {
-      const box = div('offers__war', page);
-      div('offers__push', box, `Pushes the siege back by up to ${points(war)}`);
-      if (siege) { const bar = createWarBar(box, 'war--offer'); bar.snap(siege.meter); bar.promise(war); bar.tone(toneOf(siege)); }
+      const box = div('offers__war', page), capped = !!siege && isCapped(siege);
+      div('offers__push', box, capped ? `${verdict(siege)}. This still counts toward your reward.` : `Pushes the siege back by up to ${points(war)}`);
+      if (siege) {
+        const bar = createWarBar(box, 'war--offer'), reach = STAGES[siege.stage as keyof typeof STAGES];
+        bar.snap(siege.meter);
+        bar.promise(capped ? 0 : war);
+        bar.tone(toneOf(siege));
+        if (reach) bar.band(reach.floor, reach.ceiling);
+        if (!capped && isDayDone(siege)) div('offers__day', box, DAY_DONE);
+      }
     }
 
     const foot = div('offers__foot', page);

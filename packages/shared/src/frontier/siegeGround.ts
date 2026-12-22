@@ -110,12 +110,12 @@ export const bossPost = (id: NodeId, from: NodeId): Post => {
   return { ...p, yaw: Math.atan2(NODES[id].x - p.x, NODES[id].z - p.z) };
 };
 
-/** The way reinforcements take: from the attackers' side of the last road to just outside the gate. */
-export function marchRoute(id: NodeId, from: NodeId, tier: NodeTier): readonly Spot[] {
+/** The way reinforcements take: from the attackers' side of the last road to just outside the safe ground, which is the gate unless the town is damaged. */
+export function marchRoute(id: NodeId, from: NodeId, tier: NodeTier, safeM = TOWN_RADIUS[tier]!): readonly Spot[] {
   const via = approachVia(id, from), road = roadFrom(id, via);
   // Out of their own gate, or past a place in between that may well be held by players.
   const start = along(via, [...road].reverse(), via === from ? 33 : NODES[via].radius + 10);
-  const gate = along(id, road, TOWN_RADIUS[tier]! + GATE_GAP_M);
+  const gate = along(id, road, safeM + GATE_GAP_M);
   const n = NODES[id], d = (p: Spot): number => Math.hypot(p.x - n.x, p.z - n.z);
   const between = road.filter((p) => d(p) > d(gate) + 3 && d(p) < d(start) - 3).reverse();
   return [start, ...between, gate].map(({ x, z }) => ({ x, z }));

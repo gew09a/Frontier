@@ -57,6 +57,8 @@ export const LOOT_TABLES: Readonly<Record<string, LootTable>> = {
 };
 
 export const INVENTORY_SIZE = 24;
+/** Bank places per character, reached at the storehouse of any settlement. Like the bag, never touched by a lost siege. */
+export const BANK_SIZE = 48;
 
 const round = (v: number, step: number) => Math.round(v / step) * step;
 

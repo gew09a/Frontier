@@ -89,6 +89,15 @@ export const viewOf = (id: NodeId, distance: number, angle: number, pitch: numbe
   return { from: { x: n.x + Math.sin(angle) * distance, z: n.z + Math.cos(angle) * distance }, at: { x: n.x, z: n.z }, pitch };
 };
 
+/** The outline against the sky in the picture that was just taken, from left to right. */
+export const skyline = (page: Page): Promise<number[]> => page.evaluate(() => window.__GAME_DEBUG__!.skyline(320));
+
+/** How unlike two outlines are: the share of the picture's width where they differ by more than a fiftieth of its height, and by how much on average there. */
+export function outlineGap(a: readonly number[], b: readonly number[]): { width: number; height: number } {
+  const off = a.map((h, i) => Math.abs(h - b[i]!)).filter((d) => d > 0.02);
+  return { width: off.length / a.length, height: off.reduce((s, d) => s + d, 0) / Math.max(1, off.length) };
+}
+
 /** `bare`: no HUD, and only once the dust of building has settled. For comparing silhouettes. `settleMs` overrides the wait. */
 export async function photographFrom(page: Page, v: Viewpoint, name: string, bare = false, settleMs = bare ? 4500 : 700): Promise<void> {
   await travel(page, v.from.x, v.from.z);

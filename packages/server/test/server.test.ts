@@ -56,7 +56,8 @@ describe('http', () => {
     await writeFile(join(dir, 'dist/index.html'), '<title>Frontier</title>');
     await writeFile(join(dir, 'dist/assets/app.js'), 'ok');
     await writeFile(join(dir, 'secret.txt'), 'secret');
-    await symlink(join(dir, 'secret.txt'), join(dir, 'dist/link.txt'));
+    // Windows lets only administrators and developers make links. Then there is none to follow, which is just as well.
+    await symlink(join(dir, 'secret.txt'), join(dir, 'dist/link.txt')).catch((err: NodeJS.ErrnoException) => { if (err.code !== 'EPERM') throw err; });
     const s = await boot({ staticDir: join(dir, 'dist') });
     // Raw requests: fetch() would normalise the interesting paths away.
     const get = (path: string): Promise<{ status: number; body: string }> => new Promise((resolve, reject) => {
@@ -64,7 +65,7 @@ describe('http', () => {
     });
     expect(await get('/')).toEqual({ status: 200, body: '<title>Frontier</title>' });
     expect(await get('/assets/app.js')).toEqual({ status: 200, body: 'ok' });
-    for (const path of ['/../secret.txt', '/%2e%2e/secret.txt', '/..%2fsecret.txt', '/assets/..%2f..%2fsecret.txt', '/link.txt', '/%00', '/%zz', '//secret.txt']) {
+    for (const path of ['/../secret.txt', '/%2e%2e/secret.txt', '/..%2fsecret.txt', '/assets/..%2f..%2fsecret.txt', '/link.txt', '/index.html::$DATA', '/C:/Windows/win.ini', '/%00', '/%zz', '//secret.txt']) {
       expect((await get(path)).status, path).toBe(404);
     }
   });

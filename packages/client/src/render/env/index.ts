@@ -3,7 +3,6 @@ import { mulberry32, type ZoneDef } from '@frontier/shared';
 import type { CreateEnvironment, EnvironmentView } from '../../contracts.ts';
 import { PAL, tone, toonStructureMaterial, toonWorldMaterial, viewFocus, worldUniforms } from '../materials/index.ts';
 import { createMeshBuilder } from '../materials/geo/index.ts';
-import { createFrontier } from './frontier/index.ts';
 import { flower, grassTuft, pebble, propGeometry } from './kit/index.ts';
 import type { Layout } from './layout.ts';
 import { createLightRig } from './lights.ts';
@@ -16,17 +15,18 @@ import { buildTerrain } from './terrain.ts';
 export * as propKit from './kit/index.ts';
 export { createLightRig, SUN_DIR } from './lights.ts';
 export { groundTypeAt, groundTypeIn, type GroundType } from './frontier/ground.ts';
-export type { FrontierEnvironment } from './frontier/index.ts';
 
 /** Haze colour, shared by fog, terrain fade and the sky's horizon so the seam never shows. */
 const HORIZON = '#d3b39a';
 
 /**
+ * The Proving Field. The frontier is ten times the work and has a file, and a download, of its own:
+ * frontier/index.ts.
+ *
  * Lights (sun + hemisphere) and the sky are children of `object`: adding it to the scene is all the
  * renderer has to do. `mood` is there for fog, clear colour and exposure.
  */
 export const createEnvironment: CreateEnvironment = (zone: ZoneDef): EnvironmentView => {
-  if (zone.id === 'frontier') return createFrontier(zone);
   const layout: Layout = sandboxLayout(zone);
   const object = new THREE.Group();
   object.name = `env:${zone.id}`;

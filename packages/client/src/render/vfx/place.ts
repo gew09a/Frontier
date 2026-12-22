@@ -64,7 +64,9 @@ export function createPlace(ctx: GameContext, stage: () => Stage): Place {
       if (!e || !anchor(dst, 'chest', b)) return null;
       const p = fill(e, stage().aim(b.x, b.y, b.z));
       if (src !== dst && anchor(src, 'chest', a)) point(p, a.x, a.y, a.z, b.x, b.y, b.z, e.yaw + Math.PI);
-      const out = p.radius * 0.55;
+      // On the surface that faces the blow, not in the middle of the body.
+      const out = p.radius * 0.95 + 0.08;
+      p.bloom = 0.56;
       p.x -= p.dx * out; p.y -= p.dy * out; p.z -= p.dz * out;
       return p;
     },

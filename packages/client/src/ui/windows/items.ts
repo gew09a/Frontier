@@ -55,6 +55,7 @@ export function createItemCell(ui: Ui, parent: Element, slot: GearSlot | null, s
     get item() { return item; },
     set(next) {
       item = next;
+      if (next) el.dataset.uid = next.uid; else delete el.dataset.uid;
       el.classList.toggle('has-item', !!next);
       art.className = next ? `cell__art ${iconClass('it', next.base)}` : 'cell__art ic';
       if (next) { el.dataset.rarity = next.rarity; el.setAttribute('aria-label', next.name); } else { delete el.dataset.rarity; el.setAttribute('aria-label', slot ? `${SLOT_NAMES[slot]}: empty` : 'Empty'); }

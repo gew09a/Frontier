@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createBot } from '../bots/client.ts';
-import { join, mark, photograph, pick, pressAndLook, read, since, stage, waitEvent, watchErrors, wsUrl } from './helpers.ts';
+import { auraOn, join, mark, photograph, pick, pressAndLook, read, since, stage, waitEvent, watchErrors, wsUrl } from './helpers.ts';
 
 test.describe.serial('M2 mage', () => {
   let page: Page;
@@ -17,6 +17,12 @@ test.describe.serial('M2 mage', () => {
     await stage(page, 9, 6, { level: 6 });
     const foe = await pick(page, 'brute');
     const mana = await read(page, (d) => d.player!.resource);
+    // Mana comes back quickly; on a slow machine it may be full again before anybody asks.
+    await page.evaluate(() => {
+      const w = window as unknown as { __low: number };
+      w.__low = Infinity;
+      setInterval(() => { w.__low = Math.min(w.__low, window.__GAME_DEBUG__!.player?.resource ?? Infinity); }, 25);
+    });
     const t = await mark(page);
     const now = await pressAndLook(page, 1);
     expect(now.events).toContain('local:cast');
@@ -25,7 +31,7 @@ test.describe.serial('M2 mage', () => {
     const hit = await waitEvent(page, t, 'Firebolt damage', (e) => e.e === 'dmg' && e.abil === 'firebolt' && e.src === self);
     expect(hit.ev.dst).toBe(foe);
     expect(hit.at - t).toBeGreaterThan(1500);
-    expect(await read(page, (d) => d.player!.resource)).toBeLessThan(mana);
+    expect(await page.evaluate(() => (window as unknown as { __low: number }).__low)).toBeLessThan(mana);
   });
 
   test('stepping cancels the cast and nothing flies', async () => {
@@ -56,9 +62,10 @@ test.describe.serial('M2 mage', () => {
     await waitEvent(page, t, 'Arcane Blast damage', (e) => e.e === 'dmg' && e.abil === 'arcane_blast' && e.src === self);
     await expect.poll(() => read(page, (d) => d.target?.distance ?? 99), { timeout: 12_000 }).toBeLessThan(6);
     await page.waitForFunction(() => window.__GAME_DEBUG__!.gcdRemaining < 250);
+    const slowed = auraOn(page, brute, 'frost_nova');
     await page.keyboard.press('Digit3');
     await waitEvent(page, t, 'Frost Nova damage', (e) => e.e === 'dmg' && e.abil === 'frost_nova' && e.src === self && e.dst === brute);
-    await expect.poll(() => read(page, (d) => d.target?.auras ?? []), { timeout: 3000 }).toContain('frost_nova');
+    await slowed;
   });
 
   test('Arcane Mend heals me even with an enemy selected, and Shift+4 too', async () => {

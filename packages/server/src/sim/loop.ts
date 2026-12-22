@@ -20,8 +20,8 @@ export interface Loop {
   interval(): LoopStats;
 }
 
-/** Timers fire up to ~1 ms late, so sleep to just before the deadline and spin the rest. */
-const SPIN_MS = 1.6;
+/** Timers fire up to ~1 ms late (on Windows, one step of its 15.6 ms clock), so sleep to just before the deadline and spin the rest. */
+const SPIN_MS = process.platform === 'win32' ? 16 : 1.6;
 /** After a stall run at most this many late ticks back to back, then give up on the rest. */
 const MAX_CATCH_UP = 4;
 /** One minute of history. */
@@ -31,6 +31,8 @@ export function createLoop(tick: (now: number) => void, onError: (err: unknown) 
   const durations = createSamples(WINDOW), intervals = createSamples(WINDOW);
   let running = false, skipped = 0, nextAt = 0, lastTickAt = 0;
   let timer: NodeJS.Timeout | undefined, immediate: NodeJS.Immediate | undefined;
+  /** Late ticks in a row so far. */
+  let late = 0;
 
   const schedule = (): void => {
     if (!running) return;
@@ -42,19 +44,22 @@ export function createLoop(tick: (now: number) => void, onError: (err: unknown) 
   };
 
   const run = (): void => {
-    for (let n = 0; n < MAX_CATCH_UP && running && performance.now() >= nextAt; n++) {
-      const start = performance.now();
-      if (lastTickAt > 0) intervals.push(start - lastTickAt);
-      lastTickAt = start;
-      const at = nextAt;
-      nextAt += TICK_MS;
-      // One broken tick must not take the server (and everyone's session) down with it.
-      try { tick(at); } catch (err) { onError(err); }
-      durations.push(performance.now() - start);
+    const start = performance.now();
+    if (lastTickAt > 0) intervals.push(start - lastTickAt);
+    lastTickAt = start;
+    const at = nextAt;
+    nextAt += TICK_MS;
+    // One broken tick must not take the server (and everyone's session) down with it.
+    try { tick(at); } catch (err) { onError(err); }
+    durations.push(performance.now() - start);
+    if (performance.now() < nextAt) { late = 0; schedule(); return; }
+    if (++late >= MAX_CATCH_UP) {
+      const behind = Math.floor((performance.now() - nextAt) / TICK_MS);
+      if (behind > 0) { skipped += behind; nextAt += behind * TICK_MS; }
+      late = 0;
     }
-    const behind = Math.floor((performance.now() - nextAt) / TICK_MS);
-    if (behind > 0) { skipped += behind; nextAt += behind * TICK_MS; }
-    schedule();
+    // Back to back, but not in one breath: what players have sent during the pause belongs in these very ticks.
+    immediate = setImmediate(() => { if (running) run(); });
   };
 
   return {

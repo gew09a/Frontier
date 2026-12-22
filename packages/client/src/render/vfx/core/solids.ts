@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COMMON_VERT, OUTPUT, effectUniforms, instanceBuffer, type InstanceBuffer } from './glsl.ts';
+import { COMMON_VERT, LEGS, OUTPUT, effectUniforms, instanceBuffer, type InstanceBuffer } from './glsl.ts';
 import { SHAPES, SHAPE_CAPACITY, shapeGeometry, type ShapeName } from './shapes.ts';
 
 /**
@@ -27,8 +27,11 @@ uniform float uSoft;
 flat varying vec3 vCol;
 #include <fog_pars_vertex>
 ${COMMON_VERT}
+${LEGS}
 void main() {
-  vec3 p = qrot( iQuat, position * iSize.xyz ) + iPos.xyz;
+  // Solids cannot fade, so one that would cover the player's legs shrinks out of the way.
+  float keep = clearOfLegs( iPos.xyz, max( iSize.x, max( iSize.y, iSize.z ) ) );
+  vec3 p = qrot( iQuat, position * iSize.xyz * keep ) + iPos.xyz;
   vec3 n = normalize( qrot( iQuat, normal / max( iSize.xyz, vec3( 1e-3 ) ) ) );
   vec3 eye = normalize( cameraPosition - p );
   float ndl = dot( n, uSun ), face = dot( n, eye );

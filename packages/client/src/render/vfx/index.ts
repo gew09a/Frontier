@@ -6,6 +6,7 @@ import { createBolts } from './bolts.ts';
 import { createCasting } from './casting.ts';
 import { clamp01 } from './core/ease.ts';
 import { createStage, type PlayAt, type Seq } from './core/stage.ts';
+import { legs } from './core/glsl.ts';
 import { AUTO_SWING, AUTO_SWING_FALLBACK, HEAVY_AUTO } from './data/enemy.ts';
 import { CRIT, CRIT_RING, DOT, HEAL_DIRECT, HITS, HOT, HURT, IMMUNE } from './data/hits.ts';
 import { boltFor, breakBits, fadeBits, fxFor, TIER_SCALE } from './data/index.ts';
@@ -67,7 +68,8 @@ export const createVfx: CreateModule = (ctx) => {
    */
   const clearOfHero = (p: PlayAt, src: number): void => {
     if (src !== state.me?.id || p.reach > 4.2) return;
-    const m = ctx.camera.matrixWorld.elements, side = (swings.get(src) ?? 0) % 2 ? 0.32 : -0.32;
+    // Far enough to the side that the face and chest of whoever I hit stay clear of the star.
+    const m = ctx.camera.matrixWorld.elements, wide = 0.26 + p.radius * 0.55, side = (swings.get(src) ?? 0) % 2 ? wide : -wide;
     p.x += m[0]! * side; p.z += m[2]! * side;
     p.y += 0.34;
   };
@@ -155,7 +157,7 @@ export const createVfx: CreateModule = (ctx) => {
       const fx = def ? fxFor(def.id) : undefined;
       if (!fx?.contact) return;
       const p = fromChest(ev);
-      if (p) stage.play(fx.contact, p);
+      if (p) { p.bloom = 0.62; stage.play(fx.contact, p); }
     },
     launch: (f) => bolts.launch(f),
     // Nobody was hurt, or the server said no: the thing comes apart in its own colours. No star, no burst.
@@ -242,6 +244,8 @@ export const createVfx: CreateModule = (ctx) => {
   return {
     update(dt, nowMs) {
       time += dt;
+      const me = state.me;
+      if (me && me.state !== 'dead') legs.value.set(me.x, me.y, me.z, 1); else legs.value.w = 0;
       director.update(nowMs);
       warnings.drawSpent();
       stage.update(dt, ctx.camera.quaternion);

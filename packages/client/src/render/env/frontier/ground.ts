@@ -25,8 +25,10 @@ export function baseTone(x: number, z: number, slope: number, out: THREE.Color, 
   tmp.copy(hex(PAL.ashGround)).lerp(hex(n2 > 0.55 ? PAL.ashGroundDark : '#7d696a'), Math.abs(n2 - 0.5) * 1.5);
   out.lerp(tmp, smoothstep(0.35, 0.78, ash + (n - 0.5) * 0.35));
   out.lerp(hex('#3e3440'), smoothstep(-190, -300, z) * 0.62);
-  out.lerp(hex(ash > 0.5 ? '#4a3c46' : PAL.stoneShade), smoothstep(0.03, 0.12, slope) * 0.7);
+  bare(ash, slope, out);
 }
+/** Bare rock shows where it is steep. */
+export function bare(ash: number, slope: number, out: THREE.Color): void { out.lerp(hex(ash > 0.5 ? '#4a3c46' : PAL.stoneShade), smoothstep(0.03, 0.12, slope) * 0.7); }
 
 export interface NodeGround { /** Settled radius. */ r: number; grade: number; corrupt: number; /** Radius the corruption reaches. */ reach: number; /** Siege damage 0-3: scorched patches inside and around the walls. */ burn?: number }
 
@@ -146,9 +148,10 @@ export function createGround(): GroundData {
       if (at >= 0) jobs.splice(at, 1);
       jobs.push({ id, g, row, end, instant });
     },
-    update() {
+    update(dt) {
       if (!jobs.length) return;
-      const j = jobs[0]!, stop = performance.now() + 1.5;
+      // A share of the frame, not a fixed slice: at ten pictures a second a new road would otherwise take half a minute.
+      const j = jobs[0]!, stop = performance.now() + Math.min(12, Math.max(1.5, dt * 90));
       do { writeRow(j); j.row++; } while (j.row < j.end && (j.instant || performance.now() < stop));
       if (j.row >= j.end) { jobs.shift(); mask.needsUpdate = true; }
     },

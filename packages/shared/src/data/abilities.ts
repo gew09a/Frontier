@@ -124,10 +124,10 @@ const list: PlayerAbilityDef[] = [
   },
   {
     id: 'volley', name: 'Volley', classId: 'ranger', slot: 4, levelReq: 2,
-    desc: 'Rain arrows around the target for {dmg} damage to everything within 5 m.',
+    desc: 'Rain arrows around the target for {dmg} damage to everything within 5 m and slow it by 35% for 2.5 sec.',
     school: 'physical', target: 'enemy', area: { k: 'aroundTarget', r: 5, maxTargets: 8 }, range: 25, castMs: 0, cooldownMs: 8000, gcd: true, cost: 30,
     projectileSpeed: 0, impactDelayMs: 650,
-    effects: [{ t: 'damage', base: 8, coeff: 0.95 }],
+    effects: [{ t: 'damage', base: 8, coeff: 0.95 }, { t: 'aura', aura: 'volley', on: 'target' }],
     fx: { cast: 'shoot', tier: 'large' },
   },
   {

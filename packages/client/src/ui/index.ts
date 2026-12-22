@@ -35,6 +35,7 @@ import { createChat } from './parts/chat.ts';
 import { createCombatText } from './parts/combatText.ts';
 import { createCompass } from './parts/compass.ts';
 import { createDeath } from './parts/death.ts';
+import { createGuide } from './parts/guide.ts';
 import { createHotbar } from './parts/hotbar.ts';
 import { createInterruptWatch } from './parts/interrupt.ts';
 import { createMoments } from './parts/moments.ts';
@@ -56,6 +57,7 @@ import { hudScale, loadPrefs } from './prefs.ts';
 import { createTracking } from './tracking.ts';
 import type { Part, Ui } from './ui.ts';
 import { createBagWindow } from './windows/bag.ts';
+import { createBankWindow } from './windows/bank.ts';
 import { createCharacterWindow } from './windows/character.ts';
 import { createLoot } from './windows/loot.ts';
 import { createWindows } from './windows/manager.ts';
@@ -109,15 +111,15 @@ export const createHud: CreateModule = (g): GameModule => {
   const signAt = div('', banner), siegeAt = div('', banner);
   siegeAt.id = 'hud-siege';
   const boss = createBossFrame(ui, banner, stack, interrupt);
-  const moments = createMoments(ui, column, toaster, announcer, tracking, calendar);
+  const moments = createMoments(ui, column, toaster, announcer, tracking, calendar, () => boss.shown);
   const siege = createSiege(ui, siegeAt, stack, () => boss.shown, () => moments.ending, () => ui.windows.toggle('map', true));
   const sign = createSign(ui, signAt, stack, announcer, () => siege.here || boss.shown || moments.ending);
-  const player = createPlayerFrame(ui);
+  const player = createPlayerFrame(ui), bank = createBankWindow(ui);
   const parts: Part[] = [
     interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, () => boss.id), createCombatText(ui),
-    player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt), createHotbar(ui, interrupt), createXpBar(ui), createCastBar(ui),
-    createPrompt(ui), announcer, compass, boss, siege, sign, createTracker(ui, questList, tracking), moments, chat, createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui), createBagWindow(ui), createLoot(ui, toaster), toaster, offers, createMapWindow(ui, mapSheet, tracking, calendar), createMenu(ui),
+    player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), createHotbar(ui, interrupt), createXpBar(ui), createCastBar(ui),
+    createPrompt(ui), announcer, compass, boss, siege, sign, createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createRumors(ui), createPerf(ui), death,
+    createCharacterWindow(ui), bank, createBagWindow(ui, bank), createLoot(ui, toaster), toaster, offers, createMapWindow(ui, mapSheet, tracking, calendar), createMenu(ui),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
   off.push(installKeys(ui, chat, death, offers));

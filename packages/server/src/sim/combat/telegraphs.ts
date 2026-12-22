@@ -1,6 +1,7 @@
 import { insideShape, type EnemyAbilityDef } from '@frontier/shared';
 import { round2, round3, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import { everySince } from '../trail.ts';
+import { takeOut } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
 import { applyEffects, payloadOf } from './effects.ts';
 import type { Telegraph } from './model.ts';
@@ -74,13 +75,13 @@ export function cancelTelegraphs(zone: Zone, src: number, all: boolean): void {
  */
 export function runTelegraphs(zone: Zone): void {
   if (zone.telegraphs.length === 0) return;
-  for (const t of zone.telegraphs) {
+  for (const t of [...zone.telegraphs]) {
     if (!t.committed || t.end > zone.now) continue;
     for (const p of zone.players.values()) {
       const dueAt = t.end + Math.min(p.oneWayMs, MAX_COMPENSATION_MS);
       if (dueAt > zone.now || t.judged.has(p.id)) continue;
       t.judged.add(p.id);
-      if (p.state !== 'dead' && wasCaught(t, p, dueAt)) applyEffects(zone, t.by, t.payload, p);
+      try { if (p.state !== 'dead' && wasCaught(t, p, dueAt)) applyEffects(zone, t.by, t.payload, p); } catch (err) { takeOut(zone, p, `${t.abil} landing`, err); }
     }
   }
   zone.telegraphs = zone.telegraphs.filter((t) => !t.committed || t.end + MAX_COMPENSATION_MS > zone.now);

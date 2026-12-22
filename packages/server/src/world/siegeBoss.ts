@@ -56,7 +56,8 @@ export function arriveBoss(zone: Zone, e: EnemyEntity): void {
   measureBoss(zone, e);
   for (const p of zone.players.values()) {
     const dx = p.move.x - e.move.x, dz = p.move.z - e.move.z, gap = Math.hypot(dx, dz) - e.radius - p.radius;
-    if (p.state === 'dead' || gap > SHOVE_WITHIN_M) continue;
+    // Someone in the middle of a leap is on the way out. A second one on top would end far from where they see themselves.
+    if (p.state === 'dead' || p.move.dashT > 0 || gap > SHOVE_WITHIN_M) continue;
     // Exactly in his place there is no "away": then it is everyone's own direction.
     const [x, z] = Math.hypot(dx, dz) > 0.05 ? [dx, dz] : [Math.sin(p.id * 2.4), Math.cos(p.id * 2.4)];
     startDash(p.move, x, z, SHOVE_TO_M - gap, SHOVE_S, SHOVE_HOP);

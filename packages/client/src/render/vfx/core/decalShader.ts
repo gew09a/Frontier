@@ -12,6 +12,7 @@ attribute vec4 iLook;
 attribute vec4 iMore;
 uniform highp sampler2D uHeights;
 varying vec2 vP;
+varying vec2 vAt;
 flat varying vec4 vShape;
 flat varying vec4 vLook;
 flat varying vec4 vMore;
@@ -26,6 +27,7 @@ void main() {
   float s = sin( iCentre.w ), c = cos( iCentre.w );
   float y = texelFetch( uHeights, ivec2( int( aIndex + 0.5 ), int( iPatch.w + 0.5 ) ), 0 ).r;
   vec3 p = vec3( iCentre.x + vP.x * c + vP.y * s, y, iCentre.z - vP.x * s + vP.y * c );
+  vAt = p.xz;
   vShape = iShape; vLook = iLook; vMore = iMore;
   vHot = rampAt( iLook.x, iLook.y ); vMid = rampAt( iLook.x, iLook.y + 1.0 ); vLow = rampAt( iLook.x, iLook.y + 2.0 ); vDark = rampAt( iLook.x, 4.0 );
   vec4 mvPosition = viewMatrix * vec4( p, 1.0 );
@@ -116,6 +118,7 @@ vec4 telegraph( float style, vec2 p, float a, float b, float progress, float gon
 
 export const DECAL_FRAG = /* glsl */`
 varying vec2 vP;
+varying vec2 vAt;
 flat varying vec4 vShape;
 flat varying vec4 vLook;
 flat varying vec4 vMore;
@@ -139,6 +142,7 @@ vec2 cells( vec2 p ) {
   }
   return vec2( sqrt( d2 ) - sqrt( d1 ), id );
 }
+uniform vec4 uLegs;
 void main() {
   float style = vShape.x, r0 = vShape.y, p1 = vShape.z, p2 = vShape.w;
   float progress = vLook.z, gone = vLook.w, flash = vMore.x, alpha = vMore.y, seed = vMore.z, add = vMore.w;
@@ -237,6 +241,8 @@ void main() {
     a *= 1.0 - gone;
   }
   a *= alpha;
+  // The paint thins out right under the player's own boots: it lies a few centimetres proud and would lap over the soles.
+  if ( uLegs.w > 0.5 ) a *= mix( 0.22, 1.0, smoothstep( 0.30, 0.54, distance( vAt, uLegs.xz ) ) );
   if ( a < 0.008 ) discard;
   ${OUTPUT_BLENDED}
 }`;

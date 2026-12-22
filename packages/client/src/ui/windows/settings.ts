@@ -66,7 +66,7 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
     const out = group(left, 'Game');
     const row = div('set__leave', out);
     const leave = h('button', 'btn btn--plain', row, { type: 'button', text: 'Leave world' });
-    div('set__note', row, ui.g.state.ephemeral ? 'Back to the start. This sandbox forgets your character.' : 'Back to your characters. Everything is saved.');
+    div('set__note', row, ui.g.state.ephemeral ? 'Back to the start. This sandbox forgets your character.' : 'Back to your characters. Everything is saved. If you leave in the middle of a fight, your character stands there for a few more seconds.');
     leave.addEventListener('click', () => ui.g.leaveWorld?.());
   }
 

@@ -117,7 +117,17 @@ test.describe.serial('M6 the human gate', () => {
 
     const [r] = await pending();
     expect(r).toMatchObject({ revision: 2, directive: { ...good, tension: 'climax' } });
-    await expect(desk.locator('.de__sheet')).toContainText('<img src=x onerror=');
+    await expect(desk.locator('.inbox .de__sheet')).toContainText('<img src=x onerror=');
+    // The same decision as data, without opening the editor: the world before and after, the DM's draft and ours.
+    await desk.locator('.inbox').getByRole('radio', { name: 'JSON' }).check({ force: true });
+    const [facts, texts] = [desk.locator('.inbox .js__pair .df').nth(0), desk.locator('.inbox .js__pair .df').nth(1)];
+    await expect(facts).toContainText('"nodes.ashen_ford.stronghold": 0');
+    await expect(facts).toContainText('"nodes.ashen_ford.stronghold": 1');
+    await expect(texts).toContainText('What the DM wrote');
+    await expect(texts).toContainText('"tension": "climax"');
+    await shoot(desk, 'm6-json');
+    await desk.locator('.inbox').getByRole('radio', { name: 'In words' }).check({ force: true });
+    await expect(desk.locator('.inbox .js__pair')).toBeHidden();
     expect(await desk.locator('#desk img, #desk b:has-text("Smoke")').count()).toBe(0);
     expect(await desk.evaluate(() => (window as { __xss?: number }).__xss)).toBeUndefined();
     expect(await world()).toEqual(was);
@@ -135,7 +145,7 @@ test.describe.serial('M6 the human gate', () => {
     await expect(dialog.getByRole('button', { name: 'Go back' })).toBeFocused();
     await shoot(desk, 'm6-confirm');
     expect((await node(player, 'ashen_ford')).stronghold).toBe(0);
-    await dialog.getByLabel('Note for the record').fill('Good evening for it.');
+    await dialog.getByLabel('Note (optional)').fill('Good evening for it.');
     await dialog.getByRole('button', { name: 'Approve and apply' }).click();
     await expect(desk.getByRole('heading', { name: 'Nothing is waiting' })).toBeVisible();
 
@@ -163,6 +173,7 @@ test.describe.serial('M6 the human gate', () => {
     const r = await askTheDm();
     await desk.locator('.bar').getByRole('button', { name: 'Reject' }).click();
     const dialog = desk.getByRole('dialog');
+    await expect(dialog).toContainText('Don\'t write player names here.');
     await dialog.getByRole('button', { name: 'Reject' }).click();
     await expect(dialog).toContainText('Please write a few words');
     await dialog.getByRole('button', { name: 'Too soon' }).click();
@@ -179,6 +190,26 @@ test.describe.serial('M6 the human gate', () => {
     await desk.getByRole('button', { name: 'Audit log' }).click();
     await expect(desk.locator('.rec code').filter({ hasText: 'directive.approve' })).toHaveCount(1);
     await desk.getByRole('button', { name: 'Inbox' }).click();
+  });
+
+  test('seven days after a rejection there is no new stronghold anywhere, nor when the enemy is ready for one', async () => {
+    const overview = async () => (await api<AdminOverview>('/overview')).body;
+    const { nodes: was, day } = await overview(), level = (id: NodeId) => was.find((n) => n.id === id)!.stronghold;
+    const after = async (days: number) => {
+      await dev(player, { k: 'advanceDays', days: 7 });
+      await expect.poll(async () => (await overview()).day).toBeGreaterThan(day + days - 0.1);
+      const { nodes, sieges } = await overview();
+      console.log(`    after ${days} days: ${nodes.filter((n) => n.owner !== 'player').map((n) => `${n.id} level ${n.stronghold}, growth ${n.growth ?? 0}, pressure ${n.pressure}`).join('; ')}`);
+      for (const n of nodes) expect(n.stronghold, `${NODES[n.id].name}, ${days} days in which nobody approved anything`).toBeLessThanOrEqual(level(n.id));
+      expect(sieges).toEqual([]);
+      expect((await seenInGame()).nodes).toEqual(nodes.map((n) => [n.id, n.owner, n.tier, n.stronghold]));
+      return nodes;
+    };
+    await after(7);
+    await after(14);
+    await after(21);
+    // They have gathered all they need for one by now, and still wait for a yes.
+    expect((await after(28)).filter((n) => n.stronghold === 0 && n.pressure >= 100).length).toBeGreaterThan(0);
   });
 
   test('two game masters cannot overrule each other by accident', async ({ browser }) => {

@@ -14,8 +14,8 @@ import { FORGETFUL_STORE } from '../types.ts';
 export function rehearse(w: LivingWorld): LivingWorld {
   const { war } = w;
   const zone: Zone = {
-    ...w.zone, entities: new Map(), enemies: new Map(), npcs: new Map(), players: new Map(w.zone.players), grid: createEntityGrid(),
-    slots: [], events: [], impacts: [], telegraphs: [], departures: [], rng: mulberry32(1), nextId: () => 0,
+    ...w.zone, entities: new Map(), enemies: new Map(), npcs: new Map(), players: new Map(w.zone.players), grid: createEntityGrid(), roster: null,
+    slots: [], events: [], impacts: [], telegraphs: [], departures: [], faults: [], broken: new Set(), rng: mulberry32(1), nextId: () => 0,
   };
   const copy: LivingWorld = {
     ...w, zone, rehearsal: true, store: FORGETFUL_STORE, zones: () => [],

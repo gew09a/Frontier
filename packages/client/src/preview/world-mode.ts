@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { smokeEye } from '../render/env/frontier/puffs.ts';
 import { FRONTIER, NODES, NODE_IDS, frontierHeight, initialNodeStates, nodePoints, roadExits, type NodeId, type NodeStates, siegeCamps, siegeEngines, siegeSpawns, type SiegeStage, type WireNode } from '@frontier/shared';
 import { KIT, type KitId } from '../render/env/kit/structures.ts';
 import { stamp } from '../render/env/kit/index.ts';
 import { createMeshBuilder } from '../render/materials/geo/index.ts';
 import { toonBatchMaterial } from '../render/materials/index.ts';
 import { updateSeeThrough } from '../render/seeThrough.ts';
-import { createEnvironment, type FrontierEnvironment } from '../render/env/index.ts';
+import { createFrontier, type FrontierEnvironment } from '../render/env/frontier/index.ts';
 import type { EnvModeContext } from './env-mode.ts';
 import { simulate, spawnUnit } from './simulate.ts';
 
@@ -40,14 +41,14 @@ export function settle(env: FrontierEnvironment, focus: THREE.Vector3, sec = 6, 
 }
 
 export function worldScene({ q, scene, camera, renderer }: EnvModeContext): void {
-  const t0 = performance.now(), env = createEnvironment(FRONTIER) as FrontierEnvironment, created = performance.now() - t0, num = (k: string, d: number) => Number(q.get(k) ?? d);
+  const t0 = performance.now(), env: FrontierEnvironment = createFrontier(FRONTIER), created = performance.now() - t0, num = (k: string, d: number) => Number(q.get(k) ?? d);
   scene.add(env.object);
   const fog = new THREE.Fog(0, 1, 2);
   scene.fog = fog;
   camera.fov = num('fov', 58); camera.near = 0.1; camera.far = 400;
   const focus = new THREE.Vector3();
   const aim = (l: Look, f?: [number, number]) => {
-    camera.position.set(...l[0]); camera.lookAt(...l[1]); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    camera.position.set(...l[0]); camera.lookAt(...l[1]); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); smokeEye.copy(camera.position);
     if (f) focus.set(f[0], frontierHeight(...f), f[1]); else { camera.getWorldDirection(focus).setY(0).normalize().multiplyScalar(8).add(camera.position); focus.y = frontierHeight(focus.x, focus.z); }
   };
   const dress = () => { fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure; };
@@ -81,7 +82,7 @@ export function worldScene({ q, scene, camera, renderer }: EnvModeContext): void
   if (q.has('stage')) {
     // The army as the server would place it: tents, braziers, standards and engines on the shared camp sites.
     const stage = q.get('stage') as SiegeStage, from = (q.get('from') ?? 'broken_spire') as NodeId, intensity = num('intensity', 2) as 1 | 2 | 3;
-    env.setSieges([{ id: 's', node: id, from, stage, meter: -50, intensity, days: 4, totalDays: 7, nextStageMs: null, driftPerHour: -4, boss: null, outcome: null, contributed: { kills: 0, quests: 0, boss: 0, mine: 0 } }]);
+    env.setSieges([{ id: 's', node: id, from, stage, meter: -50, intensity, days: 4, totalDays: 7, nextStageMs: null, driftPerHour: -4, boss: null, outcome: null, contributed: { kills: 0, quests: 0, boss: 0, mine: 0, today: 0 } }]);
     const part = { nodeId: id, fromNodeId: from, stage, intensity, bossKilled: false };
     const put = (unit: string, x: number, z: number, yaw: number, anim = 'idle', t = 0) => { const v = spawnUnit(unit, Math.round(x)); simulate(v, unit, anim, t); v.object.position.set(x, frontierHeight(x, z), z); v.object.rotation.y = yaw; scene.add(v.object); };
     for (const c of siegeCamps(part)) { const sn = Math.sin(c.yaw), cs = Math.cos(c.yaw); put('war_standard', c.x, c.z, c.yaw); put('war_tent', c.x - sn * 4 + cs * 2.6, c.z - cs * 4 - sn * 2.6, c.yaw); put('ember_brazier', c.x + cs * 3.2, c.z - sn * 3.2, 0); }

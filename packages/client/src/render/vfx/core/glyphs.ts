@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COMMON_VERT, HASH, OUTPUT_BLENDED, effectUniforms, instanceBuffer, paintBlending } from './glsl.ts';
+import { COMMON_VERT, HASH, LEGS, OUTPUT_BLENDED, effectUniforms, instanceBuffer, paintBlending } from './glsl.ts';
 
 /**
  * Camera-facing cut-outs: impact stars, glints, hot cores, streaks. Shapes are drawn as exact
@@ -41,6 +41,7 @@ attribute vec4 iLook;
 varying vec2 vUv;
 flat varying vec4 vLook;
 flat varying float vKind;
+varying vec3 vAt;
 flat varying vec3 vHot;
 flat varying vec3 vMid;
 flat varying vec3 vLow;
@@ -68,6 +69,7 @@ void main() {
   vLook = vec4( iLook.w, iLook.y, iLook.z, iSize.w );
   vKind = iSize.z;
   vHot = rampAt( iPos.w, iLook.x ); vMid = rampAt( iPos.w, iLook.x + 1.0 ); vLow = rampAt( iPos.w, iLook.x + 2.0 );
+  vAt = p;
   vec4 mvPosition = viewMatrix * vec4( p, 1.0 );
   gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
@@ -77,12 +79,14 @@ const FRAG = /* glsl */`
 varying vec2 vUv;
 flat varying vec4 vLook;
 flat varying float vKind;
+varying vec3 vAt;
 flat varying vec3 vHot;
 flat varying vec3 vMid;
 flat varying vec3 vLow;
 #include <common>
 #include <fog_pars_fragment>
 ${HASH}
+${LEGS}
 /** Star outline radius at an angle: straight-sided spikes of uneven length. */
 float starEdge( float ang, float seed, float inner ) {
   float n = 9.0, k = ang / 6.2831853 * n;
@@ -140,6 +144,7 @@ void main() {
     a *= mix( 1.0, 0.35, t ) * smoothstep( 0.0, 0.05, t );
     col = x < w2 * 0.4 ? vHot : vMid;
   }
+  a *= mix( 0.1, 1.0, clearOfLegs( vAt, 0.0 ) );
   if ( a < 0.01 ) discard;
   ${OUTPUT_BLENDED}
 }`;

@@ -5,6 +5,7 @@ import { lookForPrey } from '../ai/senses.ts';
 import { stopMoving, type AiState, type AiStateId } from '../ai/types.ts';
 import { idleState, roamState } from '../ai/wander.ts';
 import type { EnemyEntity } from '../entities.ts';
+import { forEach } from '../faults.ts';
 import type { Zone } from '../zone.ts';
 import { isAsleep } from './sleep.ts';
 
@@ -18,24 +19,24 @@ export function setAiState(zone: Zone, e: EnemyEntity, next: AiStateId): void {
   STATES[next].enter(zone, e);
 }
 
-export function runEnemyAi(zone: Zone): void {
-  for (const e of zone.enemies.values()) {
-    if (e.state === 'dead' || isAsleep(zone, e)) continue;
-    // Coming down with a crash: whoever stands there gets a moment to see what it is.
-    if (zone.now < e.arrivedAt) { stopMoving(e.ai); e.ai.usefulAt = zone.now; continue; }
-    // Stunned: no thoughts, no steps, and the swing in progress is lost.
-    if (e.mods.stunned) {
-      stopMoving(e.ai);
-      e.ai.pace = 0;
-      e.ai.usefulAt = zone.now;
-      e.nextSwingAt = Math.max(e.nextSwingAt, zone.now + 300);
-      continue;
-    }
-    // Newly spawned, or a state was requested from outside (pull, summon).
-    if (e.ai.since < 0) setAiState(zone, e, e.ai.state);
-    if (e.ai.state === 'idle' || e.ai.state === 'roam' || e.ai.state === 'march') lookForPrey(zone, e);
-    if (e.ai.since < 0) setAiState(zone, e, e.ai.state);
-    const next = STATES[e.ai.state].tick(zone, e);
-    if (next) setAiState(zone, e, next);
+export const runEnemyAi = (zone: Zone): void => forEach(zone, zone.enemies, 'thinking', think);
+
+function think(zone: Zone, e: EnemyEntity): void {
+  if (e.state === 'dead' || isAsleep(zone, e)) return;
+  // Coming down with a crash: whoever stands there gets a moment to see what it is.
+  if (zone.now < e.arrivedAt) { stopMoving(e.ai); e.ai.usefulAt = zone.now; return; }
+  // Stunned: no thoughts, no steps, and the swing in progress is lost.
+  if (e.mods.stunned) {
+    stopMoving(e.ai);
+    e.ai.pace = 0;
+    e.ai.usefulAt = zone.now;
+    e.nextSwingAt = Math.max(e.nextSwingAt, zone.now + 300);
+    return;
   }
+  // Newly spawned, or a state was requested from outside (pull, summon).
+  if (e.ai.since < 0) setAiState(zone, e, e.ai.state);
+  if (e.ai.state === 'idle' || e.ai.state === 'roam' || e.ai.state === 'march') lookForPrey(zone, e);
+  if (e.ai.since < 0) setAiState(zone, e, e.ai.state);
+  const next = STATES[e.ai.state].tick(zone, e);
+  if (next) setAiState(zone, e, next);
 }

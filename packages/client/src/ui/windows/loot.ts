@@ -89,7 +89,8 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
     const now = new Set(inv.bag.map((i) => i.uid));
     for (const g of Object.values(inv.gear)) if (g) now.add(g.uid);
     // The bag as it was when I logged in is not news. Neither is taking something off.
-    if (known) for (const i of inv.bag) if (!known.has(i.uid) && !told.has(i.uid)) fresh.push({ item: i, at: performance.now() });
+    // What I fetch from the storehouse was mine already.
+    if (known && !ui.windows.isOpen('bank')) for (const i of inv.bag) if (!known.has(i.uid) && !told.has(i.uid)) fresh.push({ item: i, at: performance.now() });
     known = now;
   });
 

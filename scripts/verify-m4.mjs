@@ -13,6 +13,6 @@ import { KEEP, TEST_STEPS, usePostgres, verify } from './verify-lib.mjs';
 await usePostgres();
 await verify('M4', [
   ...TEST_STEPS,
-  { name: 'Browser: M4', cmd: 'npx', args: ['playwright', 'test', 'm4-'], keep: KEEP.playwright },
-  { name: 'Browser: smoke of M2 and M3', cmd: 'npx', args: ['playwright', 'test', 'm2-', 'm3-', '--grep', '@smoke'], keep: KEEP.playwright },
+  { name: 'Browser: M4', tool: 'playwright', args: ['test', 'm4-'], keep: KEEP.playwright },
+  { name: 'Browser: smoke of M2 and M3', tool: 'playwright', args: ['test', 'm2-', 'm3-', '--grep', '@smoke'], keep: KEEP.playwright },
 ]);

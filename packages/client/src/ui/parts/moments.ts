@@ -2,6 +2,7 @@ import type { NodeId } from '@frontier/shared';
 import { div, h, animate } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { questNews, rewards, objective, progressText, task, type Log, type QuestNews } from '../logic/quests.ts';
+import { isDayDone } from '../logic/siege.ts';
 import { isNear, lineUp, nameOf, newsOf, type Nodes } from '../logic/world.ts';
 import type { Calendar } from '../calendar.ts';
 import type { Tracking } from '../tracking.ts';
@@ -11,7 +12,7 @@ import { createSiegeNews } from './siegeNews.ts';
 import type { Toaster } from './toaster.ts';
 
 export interface Moment {
-  node: NodeId | null; tone: 'good' | 'bad' | 'quest'; icon: string; title: string; text: string;
+  node: NodeId | null; tone: 'good' | 'bad' | 'quest' | 'still'; icon: string; title: string; text: string;
   /** 'heavy' stays longer; 'end' is a whole panel: how a week of war came out. */
   weight?: 'heavy' | 'end' | undefined;
   /** What came of it, one per line; my own part in it; and what I need not worry about. */
@@ -29,7 +30,7 @@ const BASELINE_MS = 3000;
 const CRIER_MS = 400;
 
 /** News of the war and of my own quests: a cloth banner for the big ones, toasts for the steps between. */
-export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, announcer: Announcer, tracking: Tracking, calendar: Calendar): Part & { /** The outcome of a siege fills the top. */ readonly ending: boolean } {
+export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, announcer: Announcer, tracking: Tracking, calendar: Calendar, bossShown: () => boolean): Part & { /** The outcome of a siege fills the top. */ readonly ending: boolean } {
   const { state } = ui.g;
   const el = div('moment', column);
   el.hidden = true;
@@ -40,9 +41,11 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
 
   const show = (m: Moment, now: number) => {
     const fight = !!state.self?.combat, end = m.weight === 'end';
-    const ms = end ? (fight ? END_FIGHT_MS : END_MS) : m.weight === 'heavy' ? HEAVY_MS : fight ? FIGHT_MS : SHOW_MS;
+    // With the boss before me, a big cloth would hide the very thing it announces.
+    const small = !end && (bossShown() || fight && !m.weight);
+    const ms = end ? (fight ? END_FIGHT_MS : END_MS) : small ? FIGHT_MS : m.weight === 'heavy' ? HEAVY_MS : SHOW_MS;
     el.replaceChildren();
-    el.className = `moment is-${m.tone}${end ? ' is-end' : fight && !m.weight ? ' is-small' : ''}`;
+    el.className = `moment is-${m.tone}${end ? ' is-end' : small ? ' is-small' : ''}`;
     div(`moment__art ${m.icon}`, el);
     const t = div('moment__text', el);
     h('div', 'moment__title', t, { text: m.title });
@@ -110,11 +113,19 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
     if (!baseline) for (const n of questNews(before, log, tracking.gaveUp)) tell(n);
   });
 
+  // Said once a day, at the moment it becomes true: from then on the numbers would look broken.
+  let tired = state.sieges.some(isDayDone);
+  ui.on('local:sieges', () => {
+    const s = state.sieges.find(isDayDone);
+    if (s && !tired) toast('day', 'done', 'A full day\'s work', 'For today, more counts a quarter. Tomorrow counts in full again.', 'is-gold');
+    tired = !!s;
+  });
+
   return {
     get ending() { return current?.weight === 'end'; },
     update(_dt, now) {
       sieges.update(now);
-      while (held.length && now - held[0]!.at > HOLD_MS) { const w = held.shift()!; if (!sieges.covers(w.id)) push(w.m); }
+      while (held.length && now - held[0]!.at > HOLD_MS) { const w = held.shift()!; if (!sieges.covers(w.id)) push({ ...w.m, text: sieges.cutOff(w.id) || w.m.text }); }
       while (cries.length && now - cries[0]!.at > CRIER_MS) {
         const c = cries.shift()!;
         if (!told.some((t) => Math.abs(t.at - c.at) < CRIER_MS * 3 && c.text.includes(t.name))) announcer.note(c.text, 'zone');

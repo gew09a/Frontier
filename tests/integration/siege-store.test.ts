@@ -63,6 +63,27 @@ describe('sieges in the database', () => {
     expect((await r.p.world.load())!.sieges).toEqual([]);
   });
 
+  it('may end undecided, and remember what was pushed, who was cut off, and what everybody did that day', async () => {
+    const url = await createDatabase('siegestalemate');
+    let r = await open(url);
+    const { player } = await enter(r.p, url);
+    const running = siege('w', { stage: 'climax', days: 6.9, bossSpawned: true, pushed: 7.5, cutOff: true });
+    const deed = { siegeId: 'w', characterId: player.characterId!, kills: 1, quests: 2, boss: 0, effort: 9, day: 6, today: 4.25 };
+    r.p.world.save(change({ day: 7.9, sieges: [running], contributions: [deed] }));
+    r.p.saver.afterTick();
+    await r.close();
+    r = await open(url);
+    expect(await r.p.world.load()).toMatchObject({ sieges: [running], contributions: [deed] });
+    const over = { ...running, stage: 'aftermath' as const, outcome: 'stalemate' as const, days: 7, resolvedAtDays: 7 };
+    r.p.world.save(change({ day: 8, sieges: [over] }));
+    r.p.saver.afterTick();
+    await r.close();
+    r = await open(url);
+    // Its aftermath goes on, so it is still loaded.
+    expect(await r.p.world.load()).toMatchObject({ sieges: [over] });
+    for (const bad of ['pushed = -1', "outcome = 'draw'"]) await expect(sql(url, `update sieges set ${bad}`), bad).rejects.toThrow(/check constraint/);
+  });
+
   it('a request and what it changed arrive together, even if there is an occasion to save in between', async () => {
     const url = await createDatabase('siegeattach');
     const r = await open(url);

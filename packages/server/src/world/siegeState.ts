@@ -1,4 +1,4 @@
-import { CONTRIBUTION, SIEGE_KIND_TO_CONTRIBUTION, type ContributionKind, type NodeId, type QuestDef, type WireModifier, type WireSiege } from '@frontier/shared';
+import { DAILY_EFFORT, OVERTIME_VALUE, CONTRIBUTION, SIEGE_KIND_TO_CONTRIBUTION, effortValue, type ContributionKind, type NodeId, type QuestDef, type WireModifier, type WireSiege } from '@frontier/shared';
 import { activePlayers } from '../sim/activity.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import type { LivingWorld } from './living.ts';
@@ -33,6 +33,8 @@ export interface Siege {
   nextWaveAt: number;
   /** Last time a player was near enough to meet a reinforcement. */
   attendedAt: number;
+  /** Worst damage people in town have been warned about since it was last whole. */
+  warned: number;
 }
 
 export interface War {
@@ -73,7 +75,7 @@ export function createWar(snapshot: WorldSnapshot | null | undefined): War {
 }
 
 export const newSiege = (record: SiegeRecord): Siege => ({
-  record, quests: [], tally: new Map(), armyKey: '', props: [], thinkAt: 0, nextWaveAt: 0, attendedAt: 0,
+  record, quests: [], tally: new Map(), armyKey: '', props: [], thinkAt: 0, nextWaveAt: 0, attendedAt: 0, warned: 0,
 });
 
 export const isRunning = (s: Siege): boolean => s.record.stage !== 'aftermath';
@@ -87,15 +89,32 @@ export const defenders = (w: LivingWorld): number => activePlayers(w.zone);
 export const NAMELESS = '~';
 const tallyKey = (p: PlayerEntity): string => p.characterId ?? `${NAMELESS}${p.id}`;
 
-/** Write a push of the meter to the names of those who did it. */
-export function credit(w: LivingWorld, s: Siege, kind: ContributionKind, gained: number, by: readonly PlayerEntity[]): void {
+/** Effort of this player in the present game day. */
+export const effortToday = (w: LivingWorld, s: Siege, p: PlayerEntity): number => { const c = s.tally.get(tallyKey(p)); return c && c.day === Math.floor(w.day) ? c.today ?? 0 : 0; };
+
+/**
+ * How much those who did something together had done today, as one number for the rules. What they
+ * push is the average of what each of them is good for, so nobody keeps a whole group fresh by
+ * bringing along a friend who has just got up.
+ */
+export function tiredness(w: LivingWorld, s: Siege, kind: ContributionKind, by: readonly PlayerEntity[]): number {
+  const full = CONTRIBUTION[kind], mean = by.reduce((sum, p) => sum + effortValue(kind, effortToday(w, s, p)), 0) / by.length;
+  return DAILY_EFFORT - (mean - full * OVERTIME_VALUE) / (1 - OVERTIME_VALUE);
+}
+
+/** Write a push to the names of those who did it. `pushed` counts even while the stage's ceiling holds the meter. */
+export function credit(w: LivingWorld, s: Siege, kind: ContributionKind, pushed: number, by: readonly PlayerEntity[]): void {
+  const day = Math.floor(w.day);
   const column = kind === 'boss' ? 'boss' : kind === 'kill' || kind === 'elite' || kind === 'champion' ? 'kills' : 'quests';
   for (const p of by) {
     const id = tallyKey(p);
     let c = s.tally.get(id);
     if (!c) s.tally.set(id, c = { siegeId: s.record.id, characterId: id, kills: 0, quests: 0, boss: 0, effort: 0 });
-    c[column] += gained / by.length;
-    c.effort += CONTRIBUTION[kind];
+    const today = effortToday(w, s, p), effort = effortValue(kind, today);
+    c[column] += pushed / by.length;
+    c.effort += effort;
+    c.day = day;
+    c.today = today + effort;
     if (!id.startsWith(NAMELESS)) w.war.unsaved.tally.add(c);
   }
 }

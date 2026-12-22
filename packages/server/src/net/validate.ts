@@ -1,5 +1,5 @@
 import type { IncomingMessage } from 'node:http';
-import { isIPv6 } from 'node:net';
+import { isIPv4, isIPv6 } from 'node:net';
 import type { ZodType } from 'zod';
 import { clientMsgSchema } from '@frontier/shared/validation';
 import type { ClientMsg } from '@frontier/shared';
@@ -48,6 +48,7 @@ const LIMITS: Readonly<Record<ClientMsg['t'], readonly [number, number]>> = {
   equip: [5, 10],
   unequip: [5, 10],
   destroyItem: [5, 10],
+  bank: [5, 10],
   quest: [3, 6],
   respawn: [1, 3],
   chat: [1, 5],
@@ -165,6 +166,16 @@ export function bearerToken(req: IncomingMessage): string | null {
   return /^Bearer (\S{1,512})$/i.exec(req.headers.authorization ?? '')?.[1] ?? null;
 }
 
+/** The eight groups of an IPv6 address, or null. */
+function groupsOf(ip: string): string[] | null {
+  if (!isIPv6(ip)) return null;
+  const [head = '', tail] = ip.split('%')[0]!.split('::');
+  const left = head.split(':').filter(Boolean), right = (tail ?? '').split(':').filter(Boolean);
+  const full = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  // One spelling for each: "0db8" and "db8" are the same.
+  return full.map((g) => g.toLowerCase().replace(/^0+(?=.)/, ''));
+}
+
 /**
  * Who to count a request against. Only the hop added by our own proxy is believed. IPv6 users own
  * at least a /64, so counting single addresses would limit nobody.
@@ -172,9 +183,15 @@ export function bearerToken(req: IncomingMessage): string | null {
 export function clientAddress(req: IncomingMessage, trustProxy: boolean): string {
   const forwarded = trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',').at(-1)?.trim() : '';
   const ip = (forwarded || req.socket.remoteAddress || 'unknown').replace(/^::ffff:/i, '');
-  if (!isIPv6(ip)) return ip;
-  const [head = '', tail] = ip.split('::');
-  const left = head.split(':').filter(Boolean), right = (tail ?? '').split(':').filter(Boolean);
-  const full = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
-  return `${full.slice(0, 4).join(':')}::/64`;
+  const groups = groupsOf(ip);
+  return groups ? `${groups.slice(0, 4).join(':')}::/64` : ip;
+}
+
+/**
+ * Who such an address belongs to together with others: one customer is easily given a whole /48,
+ * which is 65,536 of the above. For IPv4 the 256 neighbours, which is only good for taking turns.
+ */
+export function networkOf(address: string): string {
+  if (address.endsWith('::/64')) return `${address.slice(0, -'::/64'.length).split(':').slice(0, 3).join(':')}::/48`;
+  return isIPv4(address) ? address.replace(/\.\d+$/, '.0/24') : address;
 }

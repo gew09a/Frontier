@@ -1,4 +1,4 @@
-import { ENEMY_ABILITIES } from '@frontier/shared';
+import { ENEMY_ABILITIES, TICK_MS } from '@frontier/shared';
 import { enemySwing } from '../combat/autoAttack.ts';
 import { canSee, distance } from '../combat/rules.ts';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
@@ -75,6 +75,8 @@ export const alertState: AiState = {
     e.ai.bestDist = Infinity;
     // The give-up clock starts with the fight, not with the spawn.
     e.ai.usefulAt = zone.now;
+    e.ai.reachedAt = zone.now;
+    e.ai.rush = 0;
     e.state = 'combat';
   },
   tick(zone, e) {
@@ -103,6 +105,25 @@ function noteProgress(zone: Zone, e: EnemyEntity, foe: PlayerEntity): void {
   ai.usefulAt = zone.now;
 }
 
+/** Out of reach for this long, and it stops trotting. */
+const RUSH_AFTER_MS = 1000;
+/** Eased in, so that it reads as somebody getting angry and not as a jump. */
+const RUSH_IN_PER_TICK = TICK_MS / 1200;
+const RUSH_OUT_PER_TICK = TICK_MS / 700;
+/** Slower than this and the prey is not running. */
+const RUNNING_SPEED = 3;
+
+/**
+ * Nobody outruns an enemy just by walking away from it. Having caught up it keeps the pace for as
+ * long as the prey runs; standing and fighting calms it down.
+ */
+function workUp(zone: Zone, e: EnemyEntity, foe: PlayerEntity, reached: boolean): void {
+  const { ai } = e;
+  if (reached && (foe.spd <= RUNNING_SPEED || ai.rush === 0)) ai.reachedAt = zone.now;
+  const angry = zone.now - ai.reachedAt > RUSH_AFTER_MS;
+  ai.rush = Math.max(0, Math.min(1, ai.rush + (angry ? RUSH_IN_PER_TICK : -RUSH_OUT_PER_TICK)));
+}
+
 /** Things both fighting states do first. Returns the state to switch to, or the foe to fight. */
 function act(zone: Zone, e: EnemyEntity): AiStateId | PlayerEntity {
   const foe = currentFoe(zone, e);
@@ -121,7 +142,9 @@ export const chaseState: AiState = {
   tick(zone, e) {
     const foe = act(zone, e);
     if (typeof foe === 'string') return foe;
-    if (inPosition(zone, e, foe, STOP_SLACK)) return 'attack';
+    const reached = inPosition(zone, e, foe, STOP_SLACK);
+    workUp(zone, e, foe, reached);
+    if (reached) return 'attack';
     const { ai } = e;
     if (isRanged(e)) walkTo(zone, e, foe.move.x, foe.move.z, 1);
     else {
@@ -145,6 +168,7 @@ export const attackState: AiState = {
     const foe = act(zone, e);
     if (typeof foe === 'string') return foe;
     if (!inPosition(zone, e, foe, GO_SLACK)) return 'chase';
+    workUp(zone, e, foe, true);
     if (isRanged(e) && !inTown(zone, foe.move.x, foe.move.z)) e.ai.usefulAt = zone.now;
     e.ai.lookYaw = yawTo(e, foe);
     if (isRanged(e)) reposition(zone, e, foe); else holdRing(zone, e, foe);

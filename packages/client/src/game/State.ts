@@ -2,7 +2,7 @@ import {
   CLASSES, ENEMIES, NODES, PLAYER_RADIUS, ZONES, nodeAt,
   type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
-import type { ClientEntity, ClientState, PredictedCast, QuestView, WorldView } from '../contracts.ts';
+import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
 
@@ -69,6 +69,7 @@ export class GameState implements ClientState {
   dev = false;
   ephemeral = false;
   quests: QuestView = NO_QUESTS;
+  bank: BankView | null = null;
   sieges: readonly WireSiege[] = [];
   modifiers: readonly WireModifier[] = [];
   currentNode: NodeId | null = null;
@@ -107,6 +108,7 @@ export class GameState implements ClientState {
   forgetWorld(): void {
     this.map = null;
     this.quests = NO_QUESTS;
+    this.bank = null;
     this.sieges = [];
     this.modifiers = [];
     this.currentNode = null;

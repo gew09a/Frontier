@@ -21,6 +21,10 @@
 .js__t { padding: 9px 12px; border: 0; background: none; font: inherit; line-height: 20px; resize: none; outline: 0; tab-size: 2; white-space: pre; overflow: auto; }
 .js__e { display: grid; gap: 6px; margin-top: 11px; } .js__e li { display: flex; flex-wrap: wrap; gap: 3px 10px; padding: 7px 12px; background: var(--wax-wash); border-left: 5px solid var(--wax); } .js__e code { font: 700 13.5px/1.6 var(--mono); }
 
+/* ── The decision as data ─────────────────────────────────────────────────── */
+.de__hh { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 8px; border-bottom: 2px solid var(--rule); padding-bottom: 7px; } .de__hh .de__h { margin: 0; padding: 0; border: 0; } .de__hh .seg span { padding: 3px 11px; }
+.js__h { margin: 14px 0 7px; font-size: 15px; } .js__h:first-child { margin-top: 4px; } .js__pair .raw { margin-top: 7px; border: 1.5px solid var(--rule); background: #fffdf5; }
+
 /* ── Two versions ─────────────────────────────────────────────────────────── */
 .df { font: 400 13px/19px var(--mono); border: 1.5px solid var(--rule); background: #fffdf5; }
 .df__r { display: grid; grid-template-columns: 1fr 1fr; } .df__c { display: flex; min-width: 0; padding: 1px 10px 1px 0; } .df__c.is-b { border-left: 1.5px solid var(--rule); }

@@ -47,7 +47,7 @@ function walkTheRoad(zone: Zone, e: EnemyEntity, node: NodeId): void {
   const path = patrolRoute(m.payload.from, node);
   let next = 1;
   for (let i = 1; i < path.length; i++) if (Math.hypot(path[i]!.x - e.move.x, path[i]!.z - e.move.z) < Math.hypot(path[next]!.x - e.move.x, path[next]!.z - e.move.z)) next = i;
-  e.march = { path, next, aside: e.id % 2 ? 1.3 : -1.3, arrived: false, siege: m.id, patrol: true };
+  e.march = { path, next, aside: e.id % 2 ? 1.3 : -1.3, arrived: false, siege: m.id, patrol: true, gate: 0, yard: null, prowlAt: 0 };
 }
 
 const NAMES_IN_THE_SONG = 3;

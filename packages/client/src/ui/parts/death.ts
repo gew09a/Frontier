@@ -23,7 +23,7 @@ export function createDeath(ui: Ui): DeathOverlay {
   const btn = h('button', 'btn btn--big', box, { type: 'button' });
   btn.append('Rise again');
   div('keycap', btn, 'R');
-  div('dead__hint', box, 'You return to the last safe spot. You keep everything.');
+  div('dead__hint', box, 'You rise at the nearest safe place. You keep everything.');
   keepFocusOut(btn);
 
   let killer = '', since = 0, asked = 0, open = false;

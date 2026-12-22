@@ -224,6 +224,51 @@ describe('CastPredictor', () => {
     expect(t.p.cooldownEnd('arcane_blast')).toBe(19_000);
   });
 
+  it('keeps a cooldown whose key press is still on its way, however long that takes', () => {
+    t.p.press(ab('shield_slam'), 5);
+    t.p.press(ab('taunt'), 5);
+    t.advance(900);
+    // The answer to the first press comes with a list that cannot know about the second.
+    t.p.onCastResult(1, true, undefined);
+    t.p.onSelf({ cds: { shield_slam: 10_000 + OW + ab('shield_slam').cooldownMs } });
+    expect(t.p.cooldownEnd('taunt')).toBe(10_000 + ab('taunt').cooldownMs);
+    // Answered, and now it is missing from the list: that is news.
+    t.p.onCastResult(2, true, undefined);
+    t.p.onSelf({ cds: {} });
+    expect(t.p.cooldownEnd('taunt')).toBe(0);
+  });
+
+  it('keeps the cooldown of a queued ability until the server says that it started', () => {
+    t.p.press(ab('cleave'), null);
+    t.p.onCastResult(1, true, undefined);
+    t.advance(700);
+    t.p.press(ab('shield_slam'), 5);
+    t.p.onCastResult(2, true, undefined, true);
+    t.advance(700);
+    expect(t.names()).toContain('local:cast:shield_slam');
+    const end = t.p.cooldownEnd('shield_slam');
+    expect(end).toBeGreaterThan(t.s.now);
+    // Something else has just cooled down over there, so a new list comes, still without mine.
+    t.p.onSelf({ cds: {} });
+    expect(t.p.cooldownEnd('shield_slam')).toBe(end);
+    t.p.onCastResult(2, true, undefined);
+    t.p.onSelf({ cds: { shield_slam: end + OW } });
+    expect(t.p.cooldownEnd('shield_slam')).toBe(end);
+  });
+
+  it('loses the spell in hand when put down elsewhere, but not the cooldowns', () => {
+    t.p.press(ab('arcane_blast'), 5);
+    t.advance(1100);
+    t.p.press(ab('firebolt'), 5);
+    expect(t.p.cast?.abil).toBe('firebolt');
+    t.p.displaced();
+    expect(t.p.cast).toBeNull();
+    expect(t.p.cooldownEnd('arcane_blast')).toBe(19_000);
+    // The server's word that the cast ended comes later and must not undo anything else.
+    t.p.onCastStop('firebolt', 'cancelled');
+    expect(t.p.cooldownEnd('arcane_blast')).toBe(19_000);
+  });
+
   /**
    * On a busy machine the server starts an ability late, and its timers arrive while our own request
    * is still unanswered. Ours then run out first, and the next press is refused.

@@ -49,8 +49,8 @@ export async function openPersistence(o: PersistenceOptions): Promise<Persistenc
   }
   const db = openDatabase({ url, log });
   const accounts = createAccounts(db);
-  const store = createCharacterStore(db);
-  const rows = createWorldRows(db);
+  const store = createCharacterStore(db, log);
+  const rows = createWorldRows(db, log);
   let opened;
   try {
     [opened] = await Promise.all([rows.open(), accounts.sweep(), warmUp()]);

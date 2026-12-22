@@ -33,7 +33,8 @@ async function expectStored(h: Hero, p: PlayerEntity): Promise<void> {
 
 describe('save and load', () => {
   it('brings back everything exactly: level, experience, gear, bag order, place, health, resource', async () => {
-    const s = await boot(db);
+    // "In a fight" is only pretended below; nobody has to stand around for it.
+    const s = await boot(db, { lingerMs: 0 });
     const hero = await createHero(s.api, 'mage');
     let b = await play(s.url, hero);
     expect(b.messages[0]).toMatchObject({ t: 'welcome', ephemeral: false, you: { n: hero.character.name, d: 'mage', lvl: 1 } });

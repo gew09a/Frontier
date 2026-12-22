@@ -2,6 +2,7 @@ import { WORLD_ABILITIES, type AbilityDef, type InteractMeta } from '@frontier/s
 import { startWork } from '../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../sim/entities.ts';
 import { emitAt, type Zone } from '../sim/zone.ts';
+import { isBank, openBank } from './bank.ts';
 import { addProgress, dropCrate, findQuest } from './questLog.ts';
 import { burnEngine } from './siegeArmy.ts';
 import { completeQuest, elderBusiness, inReach, sendOffers } from './questGiver.ts';
@@ -91,9 +92,10 @@ export function finishWork(zone: Zone, p: PlayerEntity, id: number): boolean {
   return true;
 }
 
-/** Supply runs end at the storehouse: no walk back to the elder with empty hands. */
+/** Supply runs end at the storehouse: no walk back to the elder with empty hands. For everyone else it is their bank. */
 function deliver(zone: Zone, p: PlayerEntity, chest: NpcEntity): void {
   const q = questForChest(p, chest);
+  if (p.carrying === null && isBank(zone, chest)) return openBank(p, chest);
   if (!q || !zone.living) return refuse(p, p.carrying === null ? 'You carry nothing that belongs here.' : 'This crate is meant for somewhere else.');
   const next = addProgress(p, q.def.id, 1);
   if (next?.status === 'ready' && !completeQuest(zone.living, p, next)) return;
@@ -127,7 +129,7 @@ export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<
   switch (e.role) {
     case 'elder': return intern('talk', 0, zone.living && e.node ? elderBusiness(zone.living, p, e.node) : null);
     case 'supply_crate': return questForCrate(p, e) ? intern('take', WORLD_ABILITIES.use_crate.castMs) : intern(null);
-    case 'storehouse_chest': return questForChest(p, e) ? intern('deliver') : intern(null);
+    case 'storehouse_chest': return questForChest(p, e) ? intern('deliver') : p.carrying === null && isBank(zone, e) ? intern('bank') : intern(null);
     case 'siege_engine': return questForEngine(p, e) ? intern('burn', WORLD_ABILITIES.use_engine.castMs) : intern(null);
     case 'merchant': case 'villager': return TALK;
     case 'waystone': return intern('travel');

@@ -80,6 +80,7 @@ export function installGameDebug(game: Game): GameDebug {
     },
     get world() { const w = state.world; return w ? { day: w.day, nodes: Object.fromEntries(w.nodes) } : null; },
     get quests() { return state.quests; },
+    get bank() { return state.bank?.items.map((i) => i.uid) ?? null; },
     get interactId() { return state.interactId; },
     get siege() { return state.sieges.find((s) => s.node === state.currentNode) ?? state.sieges[0] ?? null; },
     get modifiers() { return state.modifiers; },
@@ -96,6 +97,7 @@ export function installGameDebug(game: Game): GameDebug {
     get drawCalls() { return renderer.stats.drawCalls; },
     get triangles() { return renderer.stats.triangles; },
     get pixelRatio() { return renderer.pixelRatio; },
+    skyline: (columns) => renderer.skyline(columns),
     get net() {
       const renderTime = clock.at(performance.now()) - interp.delay;
       let depth = 0;

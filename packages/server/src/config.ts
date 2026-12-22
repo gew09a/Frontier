@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
 
 /** Everything the process needs to know at boot. Parsed once, here; nothing else reads env. */
 export interface ServerConfig {
@@ -17,6 +19,8 @@ export interface ServerConfig {
   trustProxy: boolean;
   /** Multiplies the login and request limits. */
   rateLimitScale: number;
+  /** Game connections one address may hold. Families and classrooms share one. */
+  maxSocketsPerAddress: number;
   devCommands: boolean;
   /** Dev only: added round-trip time, half each way. */
   simLatencyMs: number;
@@ -41,6 +45,8 @@ export interface DmConfig {
   openAiBaseUrl: string;
 }
 export const DM_DEFAULTS: DmConfig = { everyDays: 0, openAiKey: null, openAiModel: 'gpt-6.3-astra', openAiBaseUrl: 'https://api.openai.com' };
+
+export const MAX_SOCKETS_PER_ADDRESS = 20;
 
 /** A configuration the server refuses to run with. */
 export class ConfigError extends Error {}
@@ -87,12 +93,16 @@ function flag(env: NodeJS.ProcessEnv, name: string, fallback: boolean): boolean 
 }
 
 /** Settings from `.env` in the project folder. Real environment variables win. */
-export function loadEnvFile(): void {
-  try {
-    process.loadEnvFile(fileURLToPath(new URL('../../../.env', import.meta.url)));
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw new ConfigError(`.env cannot be read: ${(err as Error).message}`);
+export function loadEnvFile(file = fileURLToPath(new URL('../../../.env', import.meta.url))): void {
+  let bytes: Buffer;
+  try { bytes = readFileSync(file); } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return;
+    throw new ConfigError(`.env cannot be read: ${(err as Error).message}`);
   }
+  // What PowerShell writes with `>`. Read as UTF-8, every setting in it would silently be missing.
+  if ((bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff)) throw new ConfigError('.env is saved as UTF-16. Save it as UTF-8.');
+  // The decoder also removes the mark that some Windows editors put in front, which would become a part of the first name.
+  for (const [name, value] of Object.entries(parseEnv(new TextDecoder().decode(bytes)))) process.env[name] ??= value;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): ServerConfig {
@@ -111,6 +121,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
     trustProxy: flag(env, 'TRUST_PROXY', false),
     // Dev listens on this machine only, and tests register accounts by the dozen.
     rateLimitScale: int(env, 'RATE_LIMIT_SCALE', production ? 1 : 10, 1000, 1),
+    maxSocketsPerAddress: int(env, 'MAX_SOCKETS_PER_ADDRESS', MAX_SOCKETS_PER_ADDRESS, 1000, 1),
     devCommands: flag(env, 'DEV_COMMANDS', !production),
     simLatencyMs: int(env, 'SIM_LATENCY_MS', 0, 5000),
     simJitterMs: int(env, 'SIM_JITTER_MS', 0, 2000),

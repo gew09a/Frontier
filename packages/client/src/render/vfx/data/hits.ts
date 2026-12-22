@@ -52,7 +52,7 @@ export const CRIT: Seq = [
   { k: 'burst', shape: 'shard', n: 14, ramp: 'brass', stage: [0, 2.6], glow: 1, life: [260, 480], size: [0.08, 0.13], long: 2, stretch: 0.35, out: [7, 13], drag: 4 },
 ];
 /** Rings are kept for things that matter: a real ability critting, a cast broken, a level gained. */
-export const CRIT_RING: Seq = [{ k: 'glyph', at: 55, glyph: 'ring', ramp: 'brass', stage: [0.6, 1.8], ms: 210, size: [2.0, 3.6], hold: 0.1, alpha: 0.9 }];
+export const CRIT_RING: Seq = [{ k: 'glyph', at: 55, glyph: 'ring', ramp: 'brass', stage: [0.6, 1.8], ms: 210, size: [1.7, 3.2], hold: 0.1, alpha: 0.6 }];
 
 /** Hits on players: warm steel and cloth come off, never obsidian; and nothing covers the hero for long. */
 export const HURT: Seq = [

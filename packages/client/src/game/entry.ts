@@ -21,7 +21,8 @@ export interface EntryOptions {
 export interface EntryScreen {
   /** Shown in place of the hint; clears the busy state. */
   fail(message: string): void;
-  busy(on: boolean): void;
+  /** `share` 0..1: how much of the world is ready. */
+  busy(on: boolean, share?: number): void;
   dispose(): void;
 }
 
@@ -105,7 +106,7 @@ export function createEntryScreen(o: EntryOptions): EntryScreen {
 
   return {
     fail(text) { button.disabled = false; say(text, true); },
-    busy(on) { button.disabled = on; say(on ? 'Entering the world…' : ''); },
+    busy(on, share = 1) { button.disabled = on; say(!on ? '' : share < 1 ? `Building the world… ${Math.floor(share * 100)}%` : 'Entering the world…'); },
     dispose() { form.remove(); },
   };
 }

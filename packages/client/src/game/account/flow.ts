@@ -20,6 +20,8 @@ export interface Front {
   /** The server refused to let us in, or threw us out. */
   refused(message: string, code: string): void;
   status(status: ConnectionStatus): void;
+  /** Play has been pressed and the world is not ready yet: 0..1. */
+  loading(share: number): void;
 }
 
 export interface AccountFlowDeps {
@@ -186,6 +188,7 @@ export function createAccountFlow(d: AccountFlowDeps): Front {
       const text = code === 'replaced' ? REPLACED : code === 'not_found' ? 'That character no longer exists.' : code === 'unavailable' ? UNREACHABLE : message;
       void load({ text, bad: true });
     },
+    loading(share) { entering?.progress(share); },
     status(status) {
       if (!entering || status !== 'reconnecting') return;
       const screen = entering;

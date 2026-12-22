@@ -4,6 +4,7 @@ import { canSee, edgeDistance, livingPlayer, snapshotAttacker } from '../combat/
 import { stopCasting } from '../combat/stopCasting.ts';
 import { commitTelegraphs, startTelegraphs } from '../combat/telegraphs.ts';
 import { round2, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
+import { forEach } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
 
 /** Enemies in the same fight never start casts closer together than this: every wind-up can be read. */
@@ -100,6 +101,5 @@ export function continueCast(zone: Zone, e: EnemyEntity): boolean {
  * Finish casts on time. Runs after everything players did this tick, so an interrupt that arrived
  * wins, and before telegraphs are judged, so a blow lands on the very tick its warning ends.
  */
-export function runEnemyCasts(zone: Zone): void {
-  for (const e of zone.enemies.values()) if (e.casting && e.casting.end <= zone.now) continueCast(zone, e);
-}
+export const runEnemyCasts = (zone: Zone): void => forEach(zone, zone.enemies, 'casting', finishDue);
+const finishDue = (zone: Zone, e: EnemyEntity): void => { if (e.casting && e.casting.end <= zone.now) continueCast(zone, e); };

@@ -14,7 +14,7 @@ const self = fileURLToPath(import.meta.url), flag = (name: string): string | und
 const wait = (ms: number): Promise<void> => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 async function serve(): Promise<void> {
-  const s = await startServer({ port: PORT, ephemeral: true, production: false, seed: 1, log: () => {}, zones: [SANDBOX, FRONTIER] });
+  const s = await startServer({ port: PORT, ephemeral: true, production: false, seed: 1, log: () => {}, maxSocketsPerAddress: 400, zones: [SANDBOX, FRONTIER] });
   const { zone, war } = s.world.living!;
   let cpu = process.cpuUsage(), tick = s.world.tick, mark = s.stats().skippedTicks;
   process.on('message', (m) => {

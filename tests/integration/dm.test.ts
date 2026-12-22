@@ -101,20 +101,44 @@ describe('a proposal', () => {
     const d = await propose(s);
     const war = directive({ type: 'declare_siege', node: 'stonewake', intensity: 1, reason: 'It is time.' }, { type: 'spawn_siege_quest', node: 'stonewake', template: 'supply', title: 'Bread for the Wall', flavor: 'They are hungry.' });
     expect((await call(s, 'PUT', `directives/${d.id}`, { revision: 1, directive: war })).body.violations).toEqual([]);
-    expect((await call(s, 'POST', `directives/${d.id}/approve`, { revision: 2 })).status).toBe(200);
+    expect((await call(s, 'POST', `directives/${d.id}/approve`, { revision: 2, note: 'Good, but nothing bigger than this.' })).status).toBe(200);
     const [siege] = await sql(url, 'select id, declared_by from sieges');
     expect(siege!.declared_by).toBe(`dm:${d.id}`);
     expect(await sql(url, "select def ->> 'name' as name from siege_quests where source = 'dm'")).toEqual([{ name: 'Bread for the Wall' }]);
     const memoryOf = async (): Promise<any> => { await propose(s); return (await call(s, 'GET', 'telemetry/latest')).body.snapshot; };
     const during = await memoryOf();
     expect(during.sieges.active).toMatchObject([{ node: 'stonewake', stage: 'buildup', intensity: 1 }]);
-    expect(during.history).toMatchObject([{ status: 'APPROVED', summary: 'Something for a test.', outcome: 'Siege of Stonewake: still going on (buildup, meter 0).' }]);
+    expect(during.history).toMatchObject([{ status: 'APPROVED', summary: 'Something for a test.', outcome: 'Siege of Stonewake: still going on (buildup, meter 0).', note: 'Good, but nothing bigger than this.' }]);
     await call(s, 'POST', `siege/${siege!.id}/end`, { outcome: 'victory' });
     const after = await memoryOf();
     expect(after.history[0].outcome).toMatch(/^Siege of Stonewake: the players won/);
     expect(after.sieges).toMatchObject({ active: [], recent: [{ node: 'stonewake', outcome: 'victory' }] });
     // And it does not start the next one right away.
     expect((await call(s, 'GET', 'directives?status=PENDING_APPROVAL')).body.directives[0].directive.tension).not.toBe('climax');
+  });
+
+  it('knows what is in force, when the last boss came, and how the hard fights went', async () => {
+    const url = await createDatabase('dmeffects');
+    await (await start({}, url)).close();
+    await sql(url, "update nodes set stronghold_growth = 100 where id = 'broken_spire'");
+    const s = await start({}, url);
+    const d = await propose(s);
+    // Three players in the last day, or no boss comes.
+    for (let i = 0; i < 3; i++) await sql(url, "insert into active_characters select date_trunc('hour', now(), 'UTC'), id from characters where id = $1", [(await createHero(s.api)).character.id]);
+    const hour = "date_trunc('hour', now(), 'UTC')";
+    await sql(url, `insert into world_counters (hour, counter, detail, value) values (${hour}, 'kills', 'normal', 50), (${hour}, 'kills', 'elite', 2), (${hour}, 'kills', 'champion', 1), (${hour}, 'fights_lost', 'champion', 1)`);
+    const wish = directive({ type: 'spawn_world_boss', node: 'grimwatch', name: 'Old Marrow' }, { type: 'set_mob_affix', node: 'stonewake', affix: 'armored', days: 2 }, LOOT);
+    expect((await call(s, 'PUT', `directives/${d.id}`, { revision: 1, directive: wish })).body.violations).toEqual([]);
+    expect((await call(s, 'POST', `directives/${d.id}/approve`, { revision: 2 })).status).toBe(200);
+    const next = await propose(s), { snapshot } = (await call(s, 'GET', 'telemetry/latest')).body;
+    expect(snapshot.combat).toMatchObject({ kills: 53, clearRate: 0.75 });
+    expect(snapshot.lastBossDay).toBe(0);
+    expect(snapshot.effects).toEqual(expect.arrayContaining([{ node: 'stonewake', kind: 'affix', affix: 'armored', daysLeft: 2 }, { node: 'millbrook', kind: 'loot', affix: null, daysLeft: 2 }]));
+    expect(snapshot.nodes.find((n: any) => n.id === 'broken_spire').growth).toBe(100);
+    // And the next proposal respects all of that.
+    expect(next.trimmed).toEqual([]);
+    const again = await call(s, 'POST', `directives/${next.id}/preview`, { directive: directive({ type: 'spawn_world_boss', node: 'ashen_ford', name: 'Older Marrow' }) });
+    expect(again.body.violations.map((v: any) => v.rule)).toEqual(expect.arrayContaining(['breathing_room']));
   });
 
   it('is trimmed to what is possible, replaces the one that is waiting, and is listed page by page', async () => {
@@ -171,7 +195,7 @@ describe('an approval that must not happen', () => {
     expect(memory(s)).toBe(live);
     expect(await fingerprint(url)).toEqual(print);
     // Saved with violations all the same: a person may still be working on it.
-    expect(await put(2, directive({ type: 'spawn_world_boss', node: 'grimwatch', name: 'Old Marrow' }, { type: 'spawn_world_boss', node: 'ashen_ford', name: 'Older Marrow' }))).toMatchObject({ status: 200, body: { revision: 3, violations: [{ index: 1, rule: 'one_boss' }] } });
+    expect(await put(2, directive({ type: 'build_stronghold', node: 'grimwatch' }, { type: 'build_stronghold', node: 'ashen_ford' }))).toMatchObject({ status: 200, body: { revision: 3, violations: [{ index: 1, rule: 'one_stronghold' }] } });
 
     expect((await at('reject', { revision: 3, reason: 'No.' })).status).toBe(200);
     for (const a of [await at('approve', { revision: 3 }), await at('reject', { revision: 3, reason: '' }), await put(3, war)]) {
@@ -217,7 +241,8 @@ describe('approved and stored in one piece', () => {
       const d: DirectiveRecord = (await call(s, 'GET', 'directives?limit=1')).body.directives[0];
       await call(s, 'PUT', `directives/${d.id}`, { revision: 1, directive: directive(LOOT, { type: 'publish_rumor', node: 'dawnhold', text: `Rumor number ${round}.` }) });
       const answer = call(s, 'POST', `directives/${d.id}/approve`, { revision: 2 });
-      await sleep(round * 4);
+      // Busy machines need longer to get there, so the cuts are spread out, and the last one comes after the answer.
+      if (round === 11) await answer; else await sleep(round * 14);
       await proxy.cut(round % 3 === 2 ? 'silent' : 'refuse');
       await sleep(30);
       await proxy.restore();

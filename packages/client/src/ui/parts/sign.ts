@@ -1,7 +1,7 @@
 import type { WireNode } from '@frontier/shared';
 import { animate, div, flagOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
-import { condition, emblemOf, growthOf, isHeld, nameOf, pressureOf, pushers, SIDE_NAMES, sideOf, standing } from '../logic/world.ts';
+import { condition, emblemOf, growthOf, isHeld, nameOf, pressureOf, SIDE_NAMES, sideOf, standing, threatText } from '../logic/world.ts';
 import type { Part, Ui } from '../ui.ts';
 import type { Announcer } from './announce.ts';
 import { createGauge } from './gauge.ts';
@@ -50,8 +50,7 @@ export function createSign(ui: Ui, parent: HTMLElement, stack: TopStack, announc
     now(standing(n));
     next(g.next);
     if (p === 'high' || p === 'dire') {
-      const from = pushers(nodes, n.id)[0];
-      line(`${from ? nameOf(from) : 'The enemy'} ${p === 'dire' ? 'is about to strike' : 'is massing against it'}`);
+      line(threatText(nodes, n, true));
       lineEl.dataset.tone = 'bad';
       flag.className = `sign__flag ${iconClass('mk', 'push')}`;
     } else {

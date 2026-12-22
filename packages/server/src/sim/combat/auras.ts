@@ -1,5 +1,6 @@
 import { AURAS, auraMods, type WireAura } from '@frontier/shared';
 import type { Entity } from '../entities.ts';
+import { forEach } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
 import { damage, heal } from './damage.ts';
 import { NEUTRAL_MODS, type ActiveAura, type Attacker } from './model.ts';
@@ -62,19 +63,19 @@ export function dropPeacefulAuras(zone: Zone, e: Entity): void {
 }
 
 /** Periodic effects and expiry. */
-export function runAuras(zone: Zone): void {
-  for (const e of zone.entities.values()) {
-    if (e.activeAuras.length === 0) continue;
-    // A tick can kill, and death strips the list, so walk a copy of it.
-    for (const a of [...e.activeAuras]) {
-      const t = a.def.tick;
-      while (t && a.nextTick <= zone.now && a.nextTick <= a.end && e.state !== 'dead') {
-        a.nextTick += t.everyMs;
-        const hit = { base: t.base * a.stacks, coeff: t.coeff * a.stacks, abil: a.def.id };
-        if (t.kind === 'damage') damage(zone, a.by, e, { ...hit, school: a.def.school, kind: 'dot' });
-        else heal(zone, a.by, e, { ...hit, kind: 'hot' });
-      }
+export const runAuras = (zone: Zone): void => forEach(zone, zone.entities, 'effects', tickAuras);
+
+function tickAuras(zone: Zone, e: Entity): void {
+  if (e.activeAuras.length === 0) return;
+  // A tick can kill, and death strips the list, so walk a copy of it.
+  for (const a of [...e.activeAuras]) {
+    const t = a.def.tick;
+    while (t && a.nextTick <= zone.now && a.nextTick <= a.end && e.state !== 'dead') {
+      a.nextTick += t.everyMs;
+      const hit = { base: t.base * a.stacks, coeff: t.coeff * a.stacks, abil: a.def.id };
+      if (t.kind === 'damage') damage(zone, a.by, e, { ...hit, school: a.def.school, kind: 'dot' });
+      else heal(zone, a.by, e, { ...hit, kind: 'hot' });
     }
-    if (e.activeAuras.some((a) => a.end <= zone.now)) removeAuras(zone, e, (a) => a.end <= zone.now);
   }
+  if (e.activeAuras.some((a) => a.end <= zone.now)) removeAuras(zone, e, (a) => a.end <= zone.now);
 }

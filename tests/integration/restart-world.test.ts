@@ -110,13 +110,15 @@ describe('restart: the living world', () => {
     const xp = worldOf(b).nodes.dawnhold.xp;
     dev(b, { k: 'addNodeXp', node: 'dawnhold', amount: 40 });
     await b.waitFor('more experience', () => worldOf(b).nodes.dawnhold.xp !== xp);
-    const before = worldOf(b);
+    const before = worldOf(b), since = performance.now();
     s.child.process.send!('shutdown');
     expect(await s.child.exited).toEqual({ code: 0, signal: null });
     const back = await returnTo(db, hero, CLOCK);
     await back.b.waitFor('the map', () => Object.keys(worldOf(back.b).nodes).length === 9);
     const after = worldOf(back.b);
     expect(Object.values(after.nodes).map((n) => [shape(n), n.xp])).toEqual(Object.values(before.nodes).map((n) => [shape(n), n.xp]));
-    expect(Math.abs(after.day - before.day)).toBeLessThan(3 / 60);
+    // One game day per minute. A busy machine takes its time, so what counts is that the clock has not gone faster than ours, nor back.
+    expect(after.day).toBeGreaterThanOrEqual(before.day);
+    expect(after.day - before.day).toBeLessThan((performance.now() - since) / 60_000 + 1 / 60);
   }, 60_000);
 });

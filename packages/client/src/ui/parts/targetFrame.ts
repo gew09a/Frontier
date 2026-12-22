@@ -12,7 +12,8 @@ import { createEnemyCast } from './enemyCast.ts';
 import { createGauge } from './gauge.ts';
 import type { InterruptWatch } from './interrupt.ts';
 
-export function createTargetFrame(ui: Ui, interrupt: InterruptWatch): Part {
+/** `framed`: whoever has a bar of his own across the top. Only what that bar lacks is shown for him. */
+export function createTargetFrame(ui: Ui, interrupt: InterruptWatch, framed: () => number): Part {
   const { state } = ui.g;
   const root = div('uf uf--target', ui.layers.dock);
   root.hidden = true;
@@ -40,7 +41,7 @@ export function createTargetFrame(ui: Ui, interrupt: InterruptWatch): Part {
   const totHp = createGauge('tot__hp', totEl, false);
   const auras = createAuraBar(ui, root, 'uf__auras', 9);
 
-  const shown = shownOf(root), hostile = flagOf(root, 'is-hostile'), dead = flagOf(root, 'is-dead'), casting = flagOf(root, 'is-casting');
+  const shown = shownOf(root), hostile = flagOf(root, 'is-hostile'), dead = flagOf(root, 'is-dead'), casting = flagOf(root, 'is-casting'), moved = flagOf(root, 'is-framed');
   let key = '', id = -1, lastHp = 0, lastTone = '', lastThreat = -1, lastTot = -1;
   const input: ThreatInput = { pct: 0, engaged: false, onMe: false, tank: false, melee: false, contested: false };
   const view: ThreatView = { tone: 'none', label: '', fill: 0 };
@@ -94,6 +95,7 @@ export function createTargetFrame(ui: Ui, interrupt: InterruptWatch): Part {
       const t = state.target, me = state.me;
       shown(t !== null);
       if (!t || !me) { id = -1; return; }
+      moved(t.id === framed());
       present(t);
       const f = t.maxHp > 0 ? t.hp / t.maxHp : 0;
       if (t.id !== id) {

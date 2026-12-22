@@ -4,7 +4,7 @@ import { performance } from 'node:perf_hooks';
 import { FRONTIER, SANDBOX, type ZoneDef } from '@frontier/shared';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
-import { DM_DEFAULTS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
+import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
 import { DatabaseUnavailable } from './db/database.ts';
 import { openPersistence } from './db/persistence.ts';
 import { createDungeonMaster } from './dm/dungeonMaster.ts';
@@ -28,8 +28,12 @@ export interface StartOptions extends Partial<Omit<ServerConfig, 'dm'>> {
   log?: (line: string) => void;
   /** Test hook: how often experience and position are saved. */
   saveEveryMs?: number;
+  /** Test hook: how long a character with something unfinished stays after its connection is gone. */
+  lingerMs?: number;
   /** Test hook: how often counters are stored. */
   flushCountersMs?: number;
+  /** Test hook: after every tick, when everyone has been told about it. */
+  onTicked?: () => void;
   /** The server has stopped itself because it could no longer save. */
   onGiveUp?: (unsaved: readonly string[]) => void;
 }
@@ -43,6 +47,9 @@ export interface RunningServer {
 }
 
 const ERROR_LOG_EVERY_MS = 5000;
+/** Five seconds. */
+const GIVE_UP_AFTER_TICKS = 100;
+const tell = (err: unknown): string => (err instanceof Error ? `${err.stack}${err.cause ? `\n  because of ${tell(err.cause)}` : ''}` : String(err));
 /** How long a shutdown waits for the last saves. They take milliseconds unless the database is in trouble. */
 export const DRAIN_MS = 10_000;
 /** An outage shorter than this is repaired before anyone needs to hear about it. */
@@ -54,7 +61,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const config: ServerConfig = {
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
     ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production,
-    dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, devCommands: opts.devCommands ?? !production,
+    dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, maxSocketsPerAddress: opts.maxSocketsPerAddress ?? MAX_SOCKETS_PER_ADDRESS, devCommands: opts.devCommands ?? !production,
     simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
   };
   assertRunnable(config);
@@ -92,7 +99,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     throw new ApiError('not_found', 'There is nothing here.');
   };
 
-  const gateway = createGateway(http, world, { ...config, persistence, log });
+  const gateway = createGateway(http, world, { ...config, persistence, log, lingerMs: opts.lingerMs });
   const { everyDays, openAiKey: key, openAiModel: model, openAiBaseUrl: baseUrl } = config.dm;
   // It works beside the simulation and can only propose: what it wants waits until an administrator approves it.
   const dm = persistence && world.living ? createDungeonMaster({ world: world.living, persistence, providers: [createOpenAiProvider({ key, model, baseUrl }), createMockProvider()], everyDays, log }) : null;
@@ -101,18 +108,31 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     startZone: world.startZone.def.id, accepting: () => closing === undefined, evict: gateway.evict,
   });
 
+  /** A world that cannot get through a tick is no world to play in, and nobody should have to guess why. */
+  const giveUpOnWorld = (err: unknown): void => {
+    log(`the simulation has failed ${GIVE_UP_AFTER_TICKS} times in a row, stopping the server: ${tell(err)}`);
+    gateway.broadcast({ t: 'notice', text: 'Something is broken in this world, and the server has to restart. Your progress is saved.', kind: 'error' });
+    void close().then((unsaved) => opts.onGiveUp?.(unsaved));
+  };
+  let failedInARow = 0;
   let errorsSinceLog = 0, lastErrorLog = -Infinity, lastFailedTick = -1;
   const loop = createLoop(
     (now) => {
       // Even if a tick fails half way: what the players have by now is what gets saved.
-      try { tickWorld(world, now); gateway.flushTick(); } finally { persistence?.saver.afterTick(); }
+      let failed: unknown = null;
+      try { tickWorld(world, now, Math.max(0, performance.now() - now)); } catch (err) { failed = err; }
+      try { gateway.flushTick(); } finally { persistence?.saver.afterTick(); }
+      opts.onTicked?.();
+      if (failed) throw failed;
     },
     (err) => {
+      failedInARow = world.tick === lastFailedTick + 1 ? failedInARow + 1 : 1;
       lastFailedTick = world.tick;
       errorsSinceLog++;
+      if (failedInARow === GIVE_UP_AFTER_TICKS) giveUpOnWorld(err);
       // A fault that repeats every tick must not bury the log.
       if (performance.now() - lastErrorLog < ERROR_LOG_EVERY_MS) return;
-      log(`tick ${world.tick} failed (${errorsSinceLog}x): ${err instanceof Error ? err.stack : String(err)}`);
+      log(`tick ${world.tick} failed (${errorsSinceLog}x): ${tell(err)}`);
       lastErrorLog = performance.now();
       errorsSinceLog = 0;
     },

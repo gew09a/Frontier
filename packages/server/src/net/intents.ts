@@ -38,6 +38,7 @@ const HANDLERS: Handlers = {
   equip: act,
   unequip: act,
   destroyItem: act,
+  bank: act,
   respawn: act,
   chat: ({ world, player, broadcastChat }, msg) => {
     // Control, zero-width and bidi-override characters: invisible, and only good for spoofing.

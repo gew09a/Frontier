@@ -1,7 +1,6 @@
 import { STRONGHOLD_NAMES, TIER_NAMES } from '@frontier/shared';
 import type { AuditEntry, DirectiveRecord, Json } from '@frontier/shared/admin';
 import type { DirectiveStatus, WorldTelemetrySnapshot } from '@frontier/shared/dm';
-import { tidyDirective } from './actions.ts';
 import { failure } from './api.ts';
 import { drawDecision } from './decision.ts';
 import type { Desk } from './desk.ts';
@@ -13,6 +12,8 @@ import { ago, clockTime, placeName, STATUS_TEXT } from './words.ts';
 /** Looking back: decisions, everything anybody did, and what the DM gets to see. Loaded when opened, not on the beat. */
 export interface RecordTab { open(): void }
 const PAGE = 20;
+
+const topClass = (by: Readonly<Record<string, number>>): string => { const [first] = Object.entries(by).sort((a, b) => b[1] - a[1]); return first && first[1] > 0 ? `Mostly ${first[0]}s` : 'Nobody yet'; };
 
 /** A list that grows by pages. */
 function pages<T>(mount: HTMLElement, load: (before: string | undefined) => Promise<T[]>, stamp: (t: T) => string, row: (t: T, into: HTMLElement) => void, empty: string): { reload(): void } {
@@ -58,7 +59,6 @@ export function createHistoryTab(desk: Desk, mount: HTMLElement): RecordTab {
       if (!det.open || det.childElementCount > 1) return;
       const b = div('hr__b', det);
       drawDecision(b, desk, r);
-      if (pretty(tidyDirective(r.original)) !== pretty(tidyDirective(r.directive))) { h('h3', 'de__h', b, { text: 'From the DM\'s draft to the final version' }); drawTextDiff(b, pretty(tidyDirective(r.original)), pretty(tidyDirective(r.directive)), ['What the DM wrote', 'Final version']); }
     });
   }, 'Nothing has been decided yet.');
   return { open() { void desk.api.telemetry().then((t) => { outcomes = t.snapshot.history; }, () => {}).then(() => list.reload()); } };
@@ -99,10 +99,10 @@ export function createTelemetryTab(desk: Desk, mount: HTMLElement): RecordTab {
         body.replaceChildren();
         when.textContent = `Day ${Math.floor(s.gameDay) + 1}, taken ${ago(s.takenAt, Date.now())}`;
         const tiles = div('tiles', body), pct = (v: number) => `${Math.round(v * 100)}%`;
-        for (const [k, v] of [['Online', s.population.online], ['Played today', s.population.active24h], ['Played this week', s.population.active7d], ['Average level', s.population.avgLevel.toFixed(1)], ['Enemies killed', s.combat.kills], ['Deaths', s.combat.deaths], ['Wipe rate', pct(s.combat.wipeRate)], ['Bosses killed', s.combat.bossKills], ['Strongholds razed', s.combat.strongholdsRazed], ['Quests finished', `${s.quests.completed} of ${s.quests.accepted}`]] as const) { const t = div('tile', tiles); div('tile__v', t, String(v)); div('tile__k', t, k); }
+        for (const [k, v] of [['Online', s.population.online], ['Played today', s.population.active24h], ['Played this week', s.population.active7d], ['Average level', s.population.avgLevel.toFixed(1)], ['Enemies killed', s.combat.kills], ['Deaths', s.combat.deaths], ['Wipe rate', pct(s.combat.wipeRate)], ['Hard fights won', pct(s.combat.clearRate)], ['Played as', topClass(s.population.byClass)], ['Bosses killed', s.combat.bossKills], ['Strongholds razed', s.combat.strongholdsRazed], ['Quests finished', `${s.quests.completed} of ${s.quests.accepted}`]] as const) { const t = div('tile', tiles); div('tile__v', t, String(v)); div('tile__k', t, k); }
         table('Places', ['Place', 'Held by', 'Size', 'Stronghold', 'Pressure', 'Time players spent there'], s.nodes.map((n) => [n.name, { ai: 'Enemy', player: 'Players', neutral: 'Contested' }[n.owner], n.ruined ? 'Ruins' : TIER_NAMES[n.tier] ?? n.tier, n.stronghold ? STRONGHOLD_NAMES[n.stronghold] ?? n.stronghold : 'None', n.pressure, `${Math.round(n.traffic)} min`]), 'None.');
         table('Sieges', ['Town', 'State', 'Meter', 'Days', 'Intensity'], [...s.sieges.active.map((x) => [placeName(x.node), x.stage, x.meter, x.days, x.intensity]), ...s.sieges.recent.map((x) => [placeName(x.node), `Ended on day ${Math.floor(x.endedDay) + 1}: ${x.outcome}`, x.finalMeter, '', ''])], 'None running, none recently.');
-        table('What the DM remembers', ['Day', 'Tension', 'Summary', 'Decision', 'Outcome'], s.history.map((x) => [Math.floor(x.day) + 1, x.tension, x.summary, x.status, x.outcome ?? '']), 'Nothing yet.');
+        table('What the DM remembers', ['Day', 'Tension', 'Summary', 'Decision', 'Your note', 'Outcome'], s.history.map((x) => [Math.floor(x.day) + 1, x.tension, x.summary, x.status, x.note ?? '', x.outcome ?? '']), 'Nothing yet.');
         const raw = h('details', 'hr', body);
         h('summary', '', raw, { text: 'The whole snapshot as JSON' });
         h('pre', 'raw', raw, { text: pretty(s), tabindex: 0 });

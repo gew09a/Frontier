@@ -1,12 +1,11 @@
 import * as THREE from 'three';
-import { SANDBOX, abilitiesForClass, heightGrid, worldScatter, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { SANDBOX, abilitiesForClass, type Collider, type ZoneDef } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext, GameModule } from '../contracts.ts';
 import { createBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter } from '../render/characters/index.ts';
-import { createEnvironment } from '../render/env/index.ts';
 import { createRenderer } from '../render/Renderer.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
 import { clearLens, closeSeeThrough, updateSeeThrough } from '../render/seeThrough.ts';
@@ -15,11 +14,11 @@ import { createActors } from './Actors.ts';
 import { createCombatActions } from './combat/CombatActions.ts';
 import { createDeathFlow } from './combat/deathFlow.ts';
 import { createCore } from './core.ts';
-import { MODULES } from './modules.ts';
 import type { LaunchParams } from './params.ts';
 import { createPicker } from './Picker.ts';
 import type { JoinRequest } from './Session.ts';
 import type { GameEntity } from './State.ts';
+import { createWorldLoader } from './worldLoader.ts';
 
 const FIRST_PERSON_M = 1.2;
 const GIANT_M = 26;
@@ -29,6 +28,7 @@ export interface GameOptions {
   uiRoot: HTMLElement;
   params: LaunchParams;
   settings: ClientSettings;
+  /** The world has been drawn: whatever covered it may go. */
   onEntered(): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
   onRefused(message: string, code: string): void;
@@ -51,7 +51,7 @@ export function createGame(o: GameOptions) {
   const groundHeight = (x: number, z: number) => zone.height(x, z);
 
   const core = createCore({
-    url: defaultSocketUrl(import.meta.env.DEV && o.params.lag ? '/ws-lag' : '/ws'),
+    url: defaultSocketUrl(import.meta.env.MODE !== 'production' && o.params.lag ? '/ws-lag' : '/ws'),
     zone, camera: orbit,
     input: {
       get forward() { return input.forward; },
@@ -66,7 +66,7 @@ export function createGame(o: GameOptions) {
       orbit.setWorld(world);
       orbit.snap(yaw);
       mountModules();
-      o.onEntered();
+      arriving = 2;
     },
     onNodes: (nodes) => env?.setNodes?.(nodes),
     onRemove: (e) => actors.remove(e),
@@ -119,15 +119,21 @@ export function createGame(o: GameOptions) {
   scene.add(ring.object);
 
   let env: EnvironmentView | null = null;
-  /** Kept once built: a trip through the waystone and back must not cost two loading pauses. */
-  const environments = new Map<ZoneId, EnvironmentView>();
+  /** Smoke drifts right through the camera. Part of the shader, so before anything is compiled. */
+  const clearSmoke = (e: EnvironmentView) => e.object.traverse((o) => { if (o instanceof THREE.Mesh && !Array.isArray(o.material) && (o.material as THREE.Material).name === 'toon-puff') clearLens(o.material as THREE.Material); });
+  const loader = createWorldLoader({
+    frameMs: () => frameAvg,
+    async prepare(next) {
+      clearSmoke(next);
+      const someone = createCharacter({ kind: 'player', def: 'warrior', seed: 1, scale: 1, level: 1 });
+      try { await renderer.prepare(next, [someone.object]); } finally { someone.dispose(); }
+    },
+  });
   const showZone = (z: ZoneDef) => {
     zone = z;
-    env = environments.get(z.id) ?? null;
-    if (!env) environments.set(z.id, (env = createEnvironment(z)));
+    env = loader.environment(z);
+    clearSmoke(env);
     renderer.setEnvironment(env);
-    // Smoke drifts right through the camera.
-    env.object.traverse((o) => { if (o instanceof THREE.Mesh && !Array.isArray(o.material) && (o.material as THREE.Material).name === 'toon-puff') clearLens(o.material as THREE.Material); });
   };
 
   const projected = new THREE.Vector3();
@@ -148,7 +154,16 @@ export function createGame(o: GameOptions) {
     },
   };
   let modules: GameModule[] = [];
-  const mountModules = () => { if (modules.length === 0) modules = MODULES.map((create) => create(context)); };
+  const mountModules = () => {
+    if (modules.length > 0) return;
+    modules = loader.modules.map((create) => create(context));
+    // Effects sit in the scene unseen until their first use, which is the worst moment to compile them.
+    renderer.warm();
+  };
+  /** Pictures left to draw before the loading screen may go: the first ones upload the whole world. */
+  let arriving = 0;
+  /** Counts requests to enter, so that one given up while loading does not go through later. */
+  let entry = 0;
 
   const focus = new THREE.Vector3(zone.spawn.x, 0, zone.spawn.z);
   let highlighted: number | null = null;
@@ -204,6 +219,8 @@ export function createGame(o: GameOptions) {
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     if (frozen) { renderer.render(0); return; }
+    // On a slow machine the login scene would take most of the time the world needs to get built.
+    if (loader.hurrying && !state.me) return;
     lap = performance.now();
     const { dt, elapsed } = core.frame(now);
     spent('sim');
@@ -232,6 +249,7 @@ export function createGame(o: GameOptions) {
     spent('modules');
     renderer.render(elapsed);
     spent('render');
+    if (arriving > 0 && state.me && --arriving === 0) o.onEntered();
     if (freezeNext) { frozen = true; freezeNext = false; session.hold(true); }
   };
 
@@ -247,16 +265,19 @@ export function createGame(o: GameOptions) {
     freeze(on: boolean) { if (on) freezeNext = true; else { frozen = freezeNext = false; session.hold(false); } },
     /** Ability ids of the current class. */
     abilities: () => (state.classId ? abilitiesForClass(state.classId).map((a) => a.id) : []),
-    start() {
-      if (raf) return;
-      raf = requestAnimationFrame(frame);
-      // The frontier's ground and woods take a tenth of a second to work out. Do it while someone
-      // is still choosing a character, not in the first frame of the world.
-      setTimeout(() => { heightGrid(); worldScatter(); }, 1200);
+    start() { if (!raf) raf = requestAnimationFrame(frame); },
+    /** Get the world ready in the background; see WorldLoader. */
+    prepare(frontier: boolean) { loader.begin(frontier); },
+    /** Enter the world as soon as it is ready. Rejects when parts of the game could not be downloaded. */
+    async join(req: JoinRequest, onProgress: (share: number) => void = () => {}): Promise<void> {
+      const mine = ++entry;
+      await loader.ready((share) => { if (mine === entry) onProgress(share); });
+      if (mine === entry) session.join(req);
     },
-    join(req: JoinRequest) { session.join(req); },
     /** Disconnect and clear the stage. The server learns of it from the closing socket. */
     leave() {
+      entry++;
+      arriving = 0;
       session.leave();
       input.releaseAll();
       for (const m of modules) m.dispose();
@@ -274,7 +295,7 @@ export function createGame(o: GameOptions) {
       actors.clear();
       ring.dispose();
       renderer.setEnvironment(null);
-      for (const e of environments.values()) e.dispose();
+      loader.dispose();
       renderer.dispose();
     },
   };

@@ -4,7 +4,7 @@ import {
 } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import type { LivingWorld } from './living.ts';
-import { defenders, isRunning, pushedBy, siegeAt, type Siege } from './siegeState.ts';
+import { defenders, effortToday, isRunning, pushedBy, siegeAt, type Siege } from './siegeState.ts';
 
 /** What clients are told about sieges, and when. */
 
@@ -37,7 +37,7 @@ export function wireSiege(w: LivingWorld, s: Siege): WireSiege {
   return {
     id: r.id, node: r.nodeId, from: r.fromNodeId, stage: r.stage, meter: tidy(r.meter, 1), intensity: r.intensity, days: tidy(r.days, 3), totalDays: SIEGE_DAYS,
     nextStageMs: Math.max(0, Math.round((stageEndsAt(r) - r.days) * w.dayMs)), driftPerHour: tidy(drift, 2), boss: bossOf(w, s), outcome: r.outcome,
-    contributed: { kills: tidy(all.kills, 2), quests: tidy(all.quests, 2), boss: tidy(all.boss, 2), mine: 0 },
+    contributed: { kills: tidy(all.kills, 2), quests: tidy(all.quests, 2), boss: tidy(all.boss, 2), mine: 0, today: 0 },
   };
 }
 
@@ -62,7 +62,7 @@ export function runSiegeNews(w: LivingWorld): void {
 /** The message for one player: the same for all, except for what they have done themselves. */
 export function siegesFor(w: LivingWorld, p: PlayerEntity): ServerMsg {
   const { shared } = w.war;
-  return { t: 'sieges', modifiers: shared.modifiers, sieges: shared.sieges.map((s, i) => { const mine = w.war.sieges[i]; return mine?.record.id === s.id ? { ...s, contributed: { ...s.contributed, mine: tidy(pushedBy(mine, p), 2) } } : s; }) };
+  return { t: 'sieges', modifiers: shared.modifiers, sieges: shared.sieges.map((s, i) => { const mine = w.war.sieges[i]; return mine?.record.id === s.id ? { ...s, contributed: { ...s.contributed, mine: tidy(pushedBy(mine, p), 2), today: tidy(effortToday(w, mine, p), 2) } } : s; }) };
 }
 
 /** For someone who has just arrived. */

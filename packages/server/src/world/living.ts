@@ -1,8 +1,10 @@
 import {
-  NODES, NODE_IDS, RUIN_RECLAIM_XP, STRONGHOLD_NAMES, TIER_NAMES, TIER_XP, advanceAiFaction, initialNodeStates, scatterColliders, tierCap, xpRate,
+  NODES, NODE_IDS, RUIN_RECLAIM_XP, STRONGHOLD_NAMES, TIER_NAMES, TIER_XP, advanceAiFaction, initialNodeStates, populationScale, scatterColliders, tierCap, xpRate,
   type Collider, type NodeId, type NodeState, type NodeStates, type ServerMsg, type WireNode,
 } from '@frontier/shared';
+import { activePlayers } from '../sim/activity.ts';
 import type { Zone } from '../sim/zone.ts';
+import { tendRefuges } from './refuge.ts';
 import { reshapeNode, shapeKey } from './reshape.ts';
 import { tendAffixes } from './affixes.ts';
 import { stepWar } from './siege.ts';
@@ -159,6 +161,7 @@ export function runLivingWorld(zone: Zone): void {
   }
   settle(w);
   settleArmies(w);
+  tendRefuges(w);
   runArmies(w);
   tendBosses(zone);
   tendAffixes(zone);
@@ -167,10 +170,10 @@ export function runLivingWorld(zone: Zone): void {
   if (w.saveSoon || zone.now >= w.saveAt) save(w);
 }
 
-/** Strongholds mature and undefended frontier ground falls, a little at a time. */
+/** The enemy gathers strength, a little at a time, and slower while few are awake to answer. What it does with it is for others to decide. */
 export function driftFaction(w: LivingWorld, days: number): void {
-  const before = Object.fromEntries(NODE_IDS.map((id) => [id, w.states[id].owner]));
-  for (const id of mutateNodes(w, (states) => advanceAiFaction(states, days))) cryStronghold(w, id, before[id] === 'ai');
+  const aggression = Math.min(1, populationScale(activePlayers(w.zone)));
+  for (const id of mutateNodes(w, (states) => advanceAiFaction(states, days, aggression))) cry(w, `Scouts report the enemy is ready to dig in at ${NODES[id].name}.`);
 }
 
 /** The enemy has just built or enlarged a stronghold here. */

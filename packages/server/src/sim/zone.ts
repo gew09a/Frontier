@@ -1,4 +1,5 @@
 import { collisionForZone, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
+import type { Fault } from './faults.ts';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
 import type { Impact, Telegraph } from './combat/model.ts';
 import { bornWith } from '../world/affixes.ts';
@@ -31,6 +32,8 @@ export interface ZoneEvent {
   x: number; z: number;
   /** Entity id of the only player who may see it, or null for everyone in range. */
   to: number | null;
+  /** `ev` as JSON, once the first listener has asked. */
+  text: string | null;
 }
 
 export interface Zone {
@@ -42,6 +45,8 @@ export interface Zone {
   enemies: Map<number, EnemyEntity>;
   npcs: Map<number, NpcEntity>;
   grid: EntityGrid;
+  /** `entities` as a plain list, for those who look at everyone. Null after someone came or went. */
+  roster: Entity[] | null;
   slots: SpawnSlot[];
   events: ZoneEvent[];
   /** Projectiles in flight and blows being wound up. */
@@ -53,23 +58,29 @@ export interface Zone {
   /** Too big to simulate where nobody is (see systems/sleep.ts). */
   sleeps: boolean;
   departures: Departure[];
+  /** What went wrong this tick, and the players who must leave because of it (see faults.ts). The gateway empties both. */
+  faults: Fault[];
+  broken: Set<number>;
   rng: Rng;
   nextId(): number;
   tick: number;
   /** Server ms of the tick being simulated: the scheduled time, so ticks are exactly 50 ms apart. */
   now: number;
+  /** How long after its scheduled time this tick runs. 0 on a stepped clock. */
+  lateMs: number;
 }
 
 export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: number): Zone {
   return {
     def, collision: collisionForZone(def), entities: new Map(), players: new Map(), enemies: new Map(), npcs: new Map(),
-    grid: createEntityGrid(), slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
-    safe: [{ x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, sleeps: false, departures: [],
-    rng, nextId, tick: 0, now,
+    grid: createEntityGrid(), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
+    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, sleeps: false, departures: [], faults: [], broken: new Set(),
+    rng, nextId, tick: 0, now, lateMs: 0,
   };
 }
 
 export function addEntity(zone: Zone, e: Entity): void {
+  zone.roster = null;
   zone.entities.set(e.id, e);
   if (e.kind === 'player') { zone.players.set(e.id, e); e.zoneId = zone.def.id; }
   else if (e.kind === 'enemy') { zone.enemies.set(e.id, e); bornWith(zone, e); }
@@ -81,6 +92,7 @@ export function addEntity(zone: Zone, e: Entity): void {
 export function removeEntity(zone: Zone, id: number): void {
   const e = zone.entities.get(id);
   if (!e) return;
+  zone.roster = null;
   zone.entities.delete(id);
   zone.players.delete(id);
   zone.enemies.delete(id);
@@ -91,5 +103,5 @@ export function removeEntity(zone: Zone, id: number): void {
 
 /** Queue an event for everyone near (x, z), or for a single player when `to` is set. */
 export function emitAt(zone: Zone, ev: GameEvent, x: number, z: number, to: number | null = null): void {
-  zone.events.push({ ev, x, z, to });
+  zone.events.push({ ev, x, z, to, text: null });
 }

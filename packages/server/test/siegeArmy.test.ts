@@ -1,4 +1,4 @@
-import { BOSS_CAMP, CONTRIBUTION, NODES, SIEGE_CAMP, contributionScale, TOWN_RADIUS, bossPost, nodeAt, nodeSpawns, resolveCollisions, siegeEngines, siegeQuest, type EntityFull, type NodeId } from '@frontier/shared';
+import { BOSS_CAMP, CONTRIBUTION, NODES, SIEGE_CAMP, contributionScale, TOWN_RADIUS, bossPost, nodeAt, nodeSpawns, resolveCollisions, siegeEngines, siegeQuest, startDash, type EntityFull, type NodeId } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { setNode } from '../src/dev/worldCommands.ts';
 import { die } from '../src/sim/combat/death.ts';
@@ -271,6 +271,22 @@ describe('Morghul', () => {
 });
 
 describe('Morghul arrives', () => {
+  // A soak with 30 bots found it: two leaps at once ended metres from where the player saw himself.
+  it('leaves alone who is leaping away already, and throws the one standing next to him', () => {
+    const { a, w, s, team } = besieged(1, 2), [leaping, standing] = team as [SimPlayer, SimPlayer], post = bossPost('millbrook', 'broken_spire');
+    put(a, leaping, post.x + 1, post.z);
+    put(a, standing, post.x, post.z + 1);
+    startDash(leaping.p.move, 1, 0, 9, 0.42, 4.6);
+    const { dashVx, dashVz } = leaping.p.move;
+    setSiege(w, s.record.id, { day: 5.6 });
+    a.run(50);
+    expect(soldiers(a, 'millbrook').some((e) => e.def.id === 'worldboss')).toBe(true);
+    expect(leaping.p.move).toMatchObject({ dashVx, dashVz });
+    expect(standing.p.move.dashT).toBeGreaterThan(0);
+    a.run(700);
+    expect(leaping.p.move.x - post.x).toBeGreaterThan(7);
+  });
+
   it('when he is due, whoever stands in his place; they are thrown clear and get three seconds', () => {
     const { a, w, s, team } = besieged(1, 4), post = bossPost('millbrook', 'broken_spire');
     // One exactly on the spot, two at his feet, one a little way off, all of them fragile.
@@ -351,5 +367,27 @@ describe('counter-offensive', () => {
     expect(strikeMult(a.zone, by, there)).toBe(1.1);
     expect(strikeMult(a.zone, by, here)).toBe(1);
     expect(strikeMult(a.zone, snapshotAttacker(there), team[0]!.p)).toBe(1);
+  });
+});
+
+describe('fights that were lost', () => {
+  it('are counted once when somebody big goes home after killing one of them, and not when they only ran', () => {
+    const { a, w, team } = besieged(2, 1), s = team[0]!, counted: string[] = [];
+    w.store.count = (kind, node, detail) => { if (kind === 'fights_lost') counted.push(`${node}:${detail}`); };
+    setSiege(w, w.war.sieges[0]!.record.id, { day: 3.5 });
+    a.run(12_000, () => { s.p.lastInputAt = a.now; });
+    const captain = soldiers(a, 'millbrook').find((e) => e.def.rank === 'champion')!;
+    const meet = (): void => { s.p.state = 'idle'; s.p.hp = s.p.stats.maxHp; put(a, s, captain.home.x + 3, captain.home.z); a.run(1500); };
+    meet();
+    expect(captain.target).toBe(s.p.id);
+    put(a, s, NODES.dawnhold.x, NODES.dawnhold.z + 4);
+    a.run(12_000, () => captain.state === 'idle');
+    expect(counted).toEqual([]);
+    meet();
+    s.p.hp = 1;
+    a.run(20_000, () => s.p.state === 'dead');
+    expect(s.p.state).toBe('dead');
+    a.run(20_000, () => captain.state === 'idle');
+    expect(counted.filter((c) => c === 'millbrook:champion')).toHaveLength(1);
   });
 });

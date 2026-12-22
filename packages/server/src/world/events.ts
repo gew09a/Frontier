@@ -28,6 +28,11 @@ export function onEnemyDied(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, 
   if (slot) onGarrisonLoss(w, e, slot);
 }
 
+/** The fight is over and it still stands. */
+export function onEnemyGaveUp(zone: Zone, e: EnemyEntity): void {
+  if (e.victorious && e.def.rank !== 'normal') zone.living?.store.count('fights_lost', nodeAt(e.home.x, e.home.z), e.def.rank);
+}
+
 export function onPlayerDied(zone: Zone, p: PlayerEntity): void {
   dropCrate(p);
   zone.living?.store.count('deaths', nodeAt(p.move.x, p.move.z));

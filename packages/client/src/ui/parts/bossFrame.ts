@@ -9,7 +9,9 @@ import { createGauge } from './gauge.ts';
 import type { InterruptWatch } from './interrupt.ts';
 import type { TopStack } from './topStack.ts';
 
-const PX = 84;
+const PX = 88;
+/** With whom he is after, and what is on him, hanging below. */
+const BELOW_PX = 40;
 /** From here on he is everybody's business, target or not. */
 const NEAR_M = 55, LEAVE_M = 70, LOOK_MS = 250;
 /** The empty bar stays for a moment: that is the sight everybody fought for. */
@@ -53,7 +55,7 @@ export function createBossFrame(ui: Ui, parent: HTMLElement, stack: TopStack, in
       const e = find(now);
       on = e !== null;
       shown(on);
-      stack.set('boss', on ? PX : 0);
+      stack.set('boss', on ? PX : 0, e && state.targetId === e.id ? BELOW_PX : 0);
       if (!e) { id = -1; return; }
       const f = e.maxHp > 0 ? e.hp / e.maxHp : 0;
       if (e.id !== id) {
@@ -66,7 +68,7 @@ export function createBossFrame(ui: Ui, parent: HTMLElement, stack: TopStack, in
       if (last - e.hp > e.maxHp * 0.01 && !ui.g.settings.reduceFlashing) hp.flash(170);
       last = e.hp;
       name(e.name);
-      title(e.state === 'dead' ? 'Defeated' : e.state === 'evade' ? 'Returning, immune' : enemyDef(e)?.title ?? '');
+      title(e.state === 'dead' ? 'Defeated' : e.state === 'evade' ? 'Returning, immune' : `${enemyDef(e)?.title ?? 'Boss'}, level ${e.level}`);
       hp.update(f, dt);
       left(e.hp);
       pct(f > 0 ? Math.max(1, Math.round(f * 100)) : 0);

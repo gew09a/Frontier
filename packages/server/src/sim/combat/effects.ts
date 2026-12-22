@@ -1,5 +1,6 @@
 import { insideShape, startDash, type AbilityDef } from '@frontier/shared';
 import { round2, round3, type Entity } from '../entities.ts';
+import { takeOut } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
 import { applyAura, toggleAura } from './auras.ts';
 import { damage, heal, isImmune } from './damage.ts';
@@ -105,7 +106,8 @@ function land(zone: Zone, i: Impact): void {
   }
   for (const id of i.targets) {
     const e = zone.entities.get(id);
-    if (isAlive(e)) applyEffects(zone, i.by, i.payload, e);
+    if (!isAlive(e)) continue;
+    try { applyEffects(zone, i.by, i.payload, e); } catch (err) { takeOut(zone, e, `${i.payload.abil ?? 'a blow'} landing`, err); }
   }
 }
 

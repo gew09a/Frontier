@@ -8,7 +8,7 @@
 import { KEEP, verify } from './verify-lib.mjs';
 
 await verify('M1', [
-  { name: 'Typecheck', cmd: 'npm', args: ['run', 'typecheck'], keep: KEEP.types },
-  { name: 'Unit tests', cmd: 'npx', args: ['vitest', 'run'], keep: KEEP.vitest },
-  { name: 'Browser tests', cmd: 'npx', args: ['playwright', 'test', 'm1'], keep: KEEP.playwright },
+  { name: 'Typecheck', npm: 'typecheck', keep: KEEP.types },
+  { name: 'Unit tests', tool: 'vitest', args: ['run'], keep: KEEP.vitest },
+  { name: 'Browser tests', tool: 'playwright', args: ['test', 'm1'], keep: KEEP.playwright },
 ]);

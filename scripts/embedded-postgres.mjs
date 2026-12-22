@@ -10,7 +10,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { isFree, root, sleep } from './run-lib.mjs';
+import { npmCli, portState, root, sleep } from './run-lib.mjs';
 
 /** Exact version, so everybody runs the same thing. The package marks all its releases as beta; the PostgreSQL inside is a regular 16.15. */
 const VERSION = '16.15.0-beta.19';
@@ -18,8 +18,13 @@ const DEFAULT_PORT = 54329;
 const USER = 'frontier', PASSWORD = 'frontier', DATABASE = 'frontier';
 const WINDOWS = process.platform === 'win32';
 
-const home = resolve(root, process.env.EMBEDDED_PG_DIR || '.pgdata');
-const tool = join(home, 'tool'), data = join(home, 'data'), log = join(home, 'postgres.log');
+// Worked out when needed: .env is read after this file.
+const home = () => resolve(root, process.env.EMBEDDED_PG_DIR || '.pgdata');
+const tool = () => join(home(), 'tool'), data = () => join(home(), 'data'), log = () => join(home(), 'postgres.log');
+const wantedPort = () => Number(process.env.EMBEDDED_PG_PORT || DEFAULT_PORT);
+
+/** Windows virus scanners like to hold on to new files for a moment. */
+const PATIENTLY = { recursive: true, force: true, maxRetries: 10, retryDelay: 200 };
 
 /** Something the person at the keyboard can act on. */
 export class EmbeddedError extends Error {}
@@ -33,7 +38,7 @@ function packageName() {
   }
   return `@embedded-postgres/${os}-${arch}`;
 }
-const native = () => join(tool, 'node_modules', ...packageName().split('/'), 'native');
+const native = () => join(tool(), 'node_modules', ...packageName().split('/'), 'native');
 const bin = (name) => join(native(), 'bin', WINDOWS ? `${name}.exe` : name);
 
 /**
@@ -43,7 +48,7 @@ const bin = (name) => join(native(), 'bin', WINDOWS ? `${name}.exe` : name);
  */
 function run(file, args, { quiet = true, env = {} } = {}) {
   return new Promise((done, reject) => {
-    const child = spawn(file, args, { cwd: home, env: { ...process.env, ...env }, windowsHide: true, stdio: quiet === 'none' ? 'ignore' : quiet ? ['ignore', 'pipe', 'pipe'] : 'inherit' });
+    const child = spawn(file, args, { cwd: home(), env: { ...process.env, ...env }, windowsHide: true, stdio: quiet === 'none' ? 'ignore' : quiet ? ['ignore', 'pipe', 'pipe'] : 'inherit' });
     let output = '';
     child.stdout?.on('data', (d) => { output += d; });
     child.stderr?.on('data', (d) => { output += d; });
@@ -60,26 +65,19 @@ function explain(what, { code, output }) {
   return new EmbeddedError(`${what} (exit code ${code}).\n${output.trim().split(/\r?\n/).slice(-15).join('\n')}`);
 }
 
-/** npm is a .cmd file on Windows, which only a shell can start. Its script can be started by anyone. */
-function npmCli() {
-  const node = dirname(process.execPath);
-  const places = [process.env.npm_execpath, join(node, 'node_modules', 'npm', 'bin', 'npm-cli.js'), join(node, '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')];
-  const found = places.find((p) => p && /npm-cli\.js$/.test(p) && existsSync(p));
-  if (!found) throw new EmbeddedError('npm was not found next to Node. Start this through npm: npm run dev -- --embedded');
-  return found;
-}
-
 async function install(say) {
-  const marker = join(tool, 'installed.txt');
+  const marker = join(tool(), 'installed.txt');
   const wanted = `${packageName()}@${VERSION}`;
   if (existsSync(bin('postgres')) && (await readFile(marker, 'utf8').catch(() => '')) === wanted) return;
   say(`Downloading PostgreSQL 16 (${wanted}, up to 115 MB on disk), only this once...`);
-  await rm(tool, { recursive: true, force: true });
-  await mkdir(tool, { recursive: true });
+  const npm = npmCli();
+  if (!npm) throw new EmbeddedError('npm was not found next to Node. Start this through npm: npm run dev:embedded');
+  await rm(tool(), PATIENTLY);
+  await mkdir(tool(), { recursive: true });
   // Its own package.json makes this folder a project of its own, outside of ours.
-  await writeFile(join(tool, 'package.json'), '{ "name": "frontier-embedded-postgres", "private": true }\n');
+  await writeFile(join(tool(), 'package.json'), '{ "name": "frontier-embedded-postgres", "private": true }\n');
   const platform = WINDOWS && process.arch !== 'x64' ? ['--cpu=x64'] : [];
-  const code = (await run(process.execPath, [npmCli(), 'install', '--prefix', tool, '--no-audit', '--no-fund', '--save-exact', '--workspaces=false', ...platform, wanted], { quiet: false })).code;
+  const code = (await run(process.execPath, [npm, 'install', '--prefix', tool(), '--no-audit', '--no-fund', '--save-exact', '--workspaces=false', ...platform, wanted], { quiet: false })).code;
   if (code !== 0 || !existsSync(bin('postgres'))) throw new EmbeddedError('The download of PostgreSQL failed. Check the connection and try again, or use Docker.');
   await linkLibraries();
   await writeFile(marker, wanted);
@@ -96,10 +94,10 @@ async function linkLibraries() {
 }
 
 async function createCluster(say) {
-  if (existsSync(join(data, 'PG_VERSION'))) return;
+  if (existsSync(join(data(), 'PG_VERSION'))) return;
   say('Creating the database in .pgdata/ ...');
-  const fresh = join(home, 'data.new'), password = join(home, 'password.tmp');
-  await rm(fresh, { recursive: true, force: true });
+  const fresh = join(home(), 'data.new'), password = join(home(), 'password.tmp');
+  await rm(fresh, PATIENTLY);
   await writeFile(password, `${PASSWORD}\n`, { mode: 0o600 });
   try {
     // The C locale exists everywhere, so the database behaves the same on every machine.
@@ -108,35 +106,39 @@ async function createCluster(say) {
     await writeFile(join(fresh, 'postgresql.conf'), "\n# Added by scripts/embedded-postgres.mjs, which writes that file at every start.\ninclude_if_exists = 'frontier.conf'\n", { flag: 'a' });
   } finally { await rm(password, { force: true }); }
   // Renamed only when complete, so an interrupted first run cannot leave half a database behind.
-  // Windows virus scanners like to hold on to new files for a moment.
   for (let i = 1; ; i++) {
-    try { await rename(fresh, data); return; } catch (err) { if (i === 20) throw new EmbeddedError(`Could not move ${fresh} to ${data}: ${err.message}`); await sleep(250); }
+    try { await rename(fresh, data()); return; } catch (err) { if (i === 20) throw new EmbeddedError(`Could not move ${fresh} to ${data()}: ${err.message}`); await sleep(250); }
   }
 }
 
-const isRunning = async () => existsSync(join(data, 'PG_VERSION')) && existsSync(bin('pg_ctl')) && (await run(bin('pg_ctl'), ['status', '-D', data])).code === 0;
+const isInstalled = () => { try { return existsSync(bin('postgres')); } catch { return false; } };
+/** For `npm run doctor`, and for finding a database that is there already. */
+export const embeddedState = () => ({ home: home(), port: wantedPort(), installed: isInstalled(), created: existsSync(join(data(), 'PG_VERSION')) });
+
+const isRunning = async () => existsSync(join(data(), 'PG_VERSION')) && existsSync(bin('pg_ctl')) && (await run(bin('pg_ctl'), ['status', '-D', data()])).code === 0;
 const urlFor = (port, database = DATABASE) => `postgres://${USER}:${PASSWORD}@127.0.0.1:${port}/${database}`;
 
 /** Starts it, installing and creating whatever is missing. `started` is false when it was already running. */
 export async function startEmbedded(say = console.log) {
   if (process.getuid?.() === 0) throw new EmbeddedError('PostgreSQL refuses to run as root. Run this as a normal user, use Docker, or set DATABASE_URL.');
-  if (/[\\/](OneDrive|Dropbox)/i.test(home)) say(`Note: ${home} is inside a synchronised folder, which can damage a database. Set EMBEDDED_PG_DIR in .env to a folder outside of it.`);
-  await mkdir(home, { recursive: true });
+  if (/[\\/](OneDrive|Dropbox)/i.test(home())) say(`Note: ${home()} is inside a synchronised folder, which can damage a database. Set EMBEDDED_PG_DIR in .env to a folder outside of it.`);
+  await mkdir(home(), { recursive: true });
   await install(say);
   await createCluster(say);
 
   if (await isRunning()) {
-    const port = Number((await readFile(join(data, 'postmaster.pid'), 'utf8')).split(/\r?\n/)[3]);
+    const port = Number((await readFile(join(data(), 'postmaster.pid'), 'utf8')).split(/\r?\n/)[3]);
     return { url: urlFor(port), started: false, stop: stopEmbedded };
   }
-  const port = Number(process.env.EMBEDDED_PG_PORT || DEFAULT_PORT);
-  if (!(await isFree(port))) throw new EmbeddedError(`Port ${port} is already in use. Set EMBEDDED_PG_PORT to a free one.`);
+  const port = wantedPort();
+  const state = await portState(port);
+  if (state !== 'free') throw new EmbeddedError(`Port ${port} (database) ${state === 'busy' ? 'is already in use' : 'is reserved by Windows'}. Set EMBEDDED_PG_PORT in .env to another one, for example ${port + 10}.`);
   // This machine only, and TCP only: there is no path for a socket that is right on every system.
-  await writeFile(join(data, 'frontier.conf'), `listen_addresses = '127.0.0.1'\nport = ${port}\nunix_socket_directories = ''\nlogging_collector = off\n`);
+  await writeFile(join(data(), 'frontier.conf'), `listen_addresses = '127.0.0.1'\nport = ${port}\nunix_socket_directories = ''\nlogging_collector = off\n`);
   // Truncated at every start: it is for finding out why this start failed.
-  await writeFile(log, '');
-  const r = await run(bin('pg_ctl'), ['start', '-D', data, '-l', log, '-w', '-t', '60'], { quiet: 'none' });
-  if (r.code !== 0) throw explain('PostgreSQL did not start', { code: r.code, output: await readFile(log, 'utf8').catch(() => '') });
+  await writeFile(log(), '');
+  const r = await run(bin('pg_ctl'), ['start', '-D', data(), '-l', log(), '-w', '-t', '60'], { quiet: 'none' });
+  if (r.code !== 0) throw explain('PostgreSQL did not start', { code: r.code, output: await readFile(log(), 'utf8').catch(() => '') });
   try { await createDatabase(port); } catch (err) { await stopEmbedded(); throw new EmbeddedError(`PostgreSQL started but could not be used: ${err.message}`); }
   return { url: urlFor(port), started: true, stop: stopEmbedded };
 }
@@ -154,7 +156,7 @@ async function createDatabase(port) {
 /** "fast": disconnects whoever is left and writes everything to disk. Resolves to false when it was not running. */
 export async function stopEmbedded() {
   if (!(await isRunning())) return false;
-  const r = await run(bin('pg_ctl'), ['stop', '-D', data, '-m', 'fast', '-w', '-t', '60']);
+  const r = await run(bin('pg_ctl'), ['stop', '-D', data(), '-m', 'fast', '-w', '-t', '60']);
   if (r.code !== 0) throw explain('PostgreSQL did not stop', r);
   return true;
 }
@@ -162,5 +164,5 @@ export async function stopEmbedded() {
 /** Deletes all data, keeps the downloaded program. */
 export async function resetEmbedded() {
   await stopEmbedded();
-  await rm(data, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  await rm(data(), PATIENTLY);
 }

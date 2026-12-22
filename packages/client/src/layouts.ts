@@ -1,4 +1,5 @@
 import { NODES, NODE_IDS, nodeLayout, structureColliders, type Collider, type NodeId, type NodeState, type Structure } from '@frontier/shared';
+import { finish, type Steps } from './steps.ts';
 
 /**
  * What stands in a node in a given state, solved once. Working out a big town takes 10 to 30 ms,
@@ -26,12 +27,14 @@ export const collidersOf = (id: NodeId, n: NodeShape): readonly Collider[] => so
 export const layoutsSolved = (): number => solved.size;
 
 /** Everything any node can become. Call it behind the loading screen; afterwards a town can grow mid-fight. */
-export function prewarmLayouts(): void {
-  for (const id of NODE_IDS) {
+export function* layoutSteps(): Steps<void> {
+  for (const [i, id] of NODE_IDS.entries()) {
+    yield i / NODE_IDS.length;
     const kind = NODES[id].kind;
-    if (kind !== 'player') for (const stronghold of [1, 2, 3] as const) if (kind === 'frontier' || stronghold === 3) solve(id, { owner: 'ai', tier: 0, stronghold, ruined: false });
+    if (kind !== 'player') for (const stronghold of [1, 2, 3] as const) if (kind === 'frontier' || stronghold === 3) { solve(id, { owner: 'ai', tier: 0, stronghold, ruined: false }); yield i / NODE_IDS.length; }
     if (kind === 'heartland') continue;
-    for (const tier of [0, 1, 2, 3, 4] as const) solve(id, { owner: 'player', tier, stronghold: 0, ruined: false });
+    for (const tier of [0, 1, 2, 3, 4] as const) { solve(id, { owner: 'player', tier, stronghold: 0, ruined: false }); yield i / NODE_IDS.length; }
     solve(id, { owner: 'neutral', tier: 0, stronghold: 0, ruined: true });
   }
 }
+export const prewarmLayouts = (): void => finish(layoutSteps());

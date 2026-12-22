@@ -9,7 +9,7 @@ import { MAX_BANKED_COMMANDS, COMMANDS_PER_TICK, INPUT_RATE, PLAYER_SPEED, creat
  * is caught up instead of being lost, but nobody can ever out-run the clock.
  */
 export type CastIntent = Extract<ClientMsg, { t: 'cast' }>;
-export type ActionIntent = Extract<ClientMsg, { t: 'cast' | 'stopCast' | 'auto' | 'target' | 'respawn' | 'loot' | 'equip' | 'unequip' | 'destroyItem' | 'interact' | 'quest' }>;
+export type ActionIntent = Extract<ClientMsg, { t: 'cast' | 'stopCast' | 'auto' | 'target' | 'respawn' | 'loot' | 'equip' | 'unequip' | 'destroyItem' | 'bank' | 'interact' | 'quest' }>;
 
 export interface PendingAction {
   /** Runs right after this movement command, so dashes and casts start on the client's step. */
@@ -30,9 +30,13 @@ export interface PlayerControl {
   ackSeq: number;
   /** Unspent movement time, in commands. */
   bank: number;
+  /** Commands on top of the usual limit that may stay banked, because it was the server that stood still. Fades as they are caught up on. */
+  grace: number;
   /** Server time up to which `bank` has been credited; -1 before the first tick. */
   creditedAt: number;
   lastCommandAt: number;
+  /** Commands that were never run, because they came later than their time could be saved up. */
+  dropped: number;
   /** Consecutive ticks without a command to run. */
   dryTicks: number;
   /** The last command walked, jumped or dashed. This, not velocity, is what interrupts casting. */
@@ -43,11 +47,12 @@ export interface PlayerControl {
 }
 
 /**
- * Allowance everyone may hold without having earned it through missed ticks. Covers client clocks
- * that run slightly fast; small enough that a 3 s speed-hack burst stays below 1.05x.
+ * Allowance everyone may hold without having earned it through missed ticks. Covers a connection
+ * that suddenly delivers a tenth of a second sooner than before, and client clocks that run
+ * slightly fast; together small enough that a 3 s speed-hack burst stays below 1.05x.
  */
-const SOFT_BANK = 4;
-const DRIFT_ALLOWANCE = 0.02;
+const SOFT_BANK = 6;
+const DRIFT_ALLOWANCE = 0.015;
 /** After this long without commands the client is idle, not lagging: missed time is not owed. */
 const IDLE_MS = 1000;
 /** Commands left in the queue on purpose. Absorbs the 2-3-4 beat between 60 Hz and 20 Hz clocks. */
@@ -56,11 +61,13 @@ const CUSHION = 1;
 const MAX_DRAIN = COMMANDS_PER_TICK * 2;
 /** Memory bound between two ticks; the per-tick trim is what enforces the time budget. */
 const HARD_QUEUE_CAP = 64;
+/** Longest hiccup of the server that is made good: three quarters of a second. */
+const MAX_GRACE = 45;
 const ACTION_WAIT_MS = 250;
 const MAX_PENDING_ACTIONS = 24;
 
 export function createPlayerControl(speed: number = PLAYER_SPEED): PlayerControl {
-  return { queue: [], receivedSeq: 0, ackSeq: 0, bank: SOFT_BANK, creditedAt: -1, lastCommandAt: 0, dryTicks: 0, moving: false, pace: createPace(speed), actions: [] };
+  return { queue: [], receivedSeq: 0, ackSeq: 0, bank: SOFT_BANK, grace: 0, creditedAt: -1, lastCommandAt: 0, dropped: 0, dryTicks: 0, moving: false, pace: createPace(speed), actions: [] };
 }
 
 /** Accept a validated input message. Duplicate and out-of-date commands are ignored. */
@@ -82,25 +89,32 @@ export function enqueueCommands(c: PlayerControl, commands: readonly WireCommand
 function dropOldest(c: PlayerControl, n: number): void {
   if (n <= 0) return;
   c.ackSeq = c.queue[n - 1]!.seq;
+  c.dropped += n;
   c.queue.splice(0, n);
 }
 
 /**
  * Credit elapsed time, trim backlog that could never be paid for, and return how many commands
- * to run this tick. The caller reports what it ran through `consumeCommands`.
+ * to run this tick. The caller reports what it ran through `consumeCommands`. `lateMs`: how far
+ * behind its schedule this tick runs; nobody may lose their steps to a hiccup of the server.
  */
-export function planCommands(c: PlayerControl, now: number): number {
+export function planCommands(c: PlayerControl, now: number, lateMs = 0): number {
   // Credit by clock, not by tick: after a server hitch that skipped ticks, players keep the time.
   const elapsed = c.creditedAt < 0 ? COMMANDS_PER_TICK : ((now - c.creditedAt) * INPUT_RATE) / 1000;
   c.creditedAt = now;
   c.bank += elapsed;
   if (c.bank < SOFT_BANK + COMMANDS_PER_TICK) c.bank += elapsed * DRIFT_ALLOWANCE;
   const idle = c.queue.length === 0 && now - c.lastCommandAt > IDLE_MS;
-  c.bank = Math.min(c.bank, idle ? SOFT_BANK : MAX_BANKED_COMMANDS);
+  // Ticks that are being caught up on, and those that were left out altogether.
+  const lost = Math.max((lateMs * INPUT_RATE) / 1000, elapsed) - COMMANDS_PER_TICK;
+  c.grace = Math.min(MAX_GRACE, Math.max(c.grace - COMMANDS_PER_TICK, lost, 0));
+  c.bank = Math.min(c.bank, idle ? SOFT_BANK : MAX_BANKED_COMMANDS + c.grace);
 
   const affordable = Math.floor(c.bank + 1e-6);
-  // Anything beyond the budget would sit in the queue as permanent input lag.
-  dropOldest(c, c.queue.length - affordable - CUSHION);
+  // Anything beyond the budget would sit in the queue as permanent input lag. Except in a tick that
+  // runs late: these commands were sent in time that the next ticks are about to pay out.
+  const coming = Math.floor(Math.min(MAX_GRACE, (lateMs * INPUT_RATE) / 1000));
+  dropOldest(c, c.queue.length - affordable - coming - CUSHION);
 
   const backlog = c.queue.length - COMMANDS_PER_TICK - CUSHION;
   const limit = backlog > 0 ? Math.min(MAX_DRAIN, COMMANDS_PER_TICK + Math.ceil(backlog / 3)) : COMMANDS_PER_TICK;

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PLAYER_SPEED } from '@frontier/shared';
 import { createBot } from '../bots/client.ts';
-import { analysePaths, join, pictureStats, read, recordPaths, settle, watchErrors } from './helpers.ts';
+import { analysePaths, join, pictureStats, read, recordPaths, settle, watchErrors, withEyesOpen } from './helpers.ts';
 
 const SHOTS = 'tests/e2e/screenshots';
 
@@ -13,7 +13,7 @@ test.describe('M1 sandbox', () => {
     await expect(page.getByRole('radio')).toHaveCount(3);
     await page.getByText('Mage', { exact: true }).click();
     await page.waitForTimeout(1500);
-    await page.screenshot({ path: `${SHOTS}/m1-entry.png` });
+    await withEyesOpen(page, () => page.screenshot({ path: `${SHOTS}/m1-entry.png` }));
 
     await page.getByLabel('Name').fill('7');
     await page.keyboard.press('Enter');
@@ -30,7 +30,7 @@ test.describe('M1 sandbox', () => {
     const errors = watchErrors(page);
     await join(page, { quality: 'high', name: 'Rowan', classId: 'warrior' });
     await page.waitForTimeout(2500);
-    const png = await page.screenshot({ path: `${SHOTS}/m1-world.png` });
+    const png = await withEyesOpen(page, () => page.screenshot({ path: `${SHOTS}/m1-world.png` }));
     const pic = await pictureStats(page, png);
     expect(pic.colours).toBeGreaterThan(60);
     expect(pic.spread).toBeGreaterThan(80);
@@ -45,7 +45,7 @@ test.describe('M1 sandbox', () => {
     await expect.poll(() => read(page, (g) => g.target?.hostile ?? false)).toBe(true);
     await page.keyboard.down('KeyW');
     await page.waitForTimeout(700);
-    await page.screenshot({ path: `${SHOTS}/m1-target.png` });
+    await withEyesOpen(page, () => page.screenshot({ path: `${SHOTS}/m1-target.png` }));
     await page.keyboard.up('KeyW');
     expect(errors).toEqual([]);
   });
@@ -162,7 +162,7 @@ test.describe('M1 sandbox', () => {
     expect(report.tooFast).toBe(0);
 
     // Would we have noticed? A walker with one 15 cm snap-back and one 1 m skip.
-    const along = [0, 0.1, 0.2, 0.05, 0.3, 1.3].map((x, i) => ({ t: i * 33, x, z: 0 }));
+    const along = [0, 0.1, 0.2, 0.05, 0.3, 1.3].map((x, i) => ({ t: i * 33, x, z: 0, delay: 0 }));
     const marked = analysePaths([{ def: 'skirmisher', p: along }]);
     expect(marked.reversals).toBe(1);
     expect(marked.tooFast).toBe(1);
@@ -174,18 +174,24 @@ test.describe('M1 sandbox', () => {
     try {
       await expect.poll(() => read(page, (d) => d.entities.some((e) => e.name === 'Sprinter' && e.hasView))).toBe(true);
       let a = 0;
-      const steer = setInterval(() => { a += 0.12; bot.input.mx = Math.sin(a); bot.input.mz = Math.cos(a); bot.input.yaw = a; }, 50);
+      const TURN = 0.12;
+      const steer = setInterval(() => { a += TURN; bot.input.mx = Math.sin(a); bot.input.mz = Math.cos(a); bot.input.yaw = a; }, 50);
       await page.waitForTimeout(800);
       const paths = await recordPaths(page, 'player', 6000);
       clearInterval(steer);
       const report = analysePaths(paths);
       const { p } = paths[0]!;
       let metres = 0;
-      for (let i = 1; i < p.length; i++) metres += Math.hypot(p[i]!.x - p[i - 1]!.x, p[i]!.z - p[i - 1]!.z);
-      const speed = metres / ((p[p.length - 1]!.t - p[0]!.t) / 1000);
+      for (let i = 1; i < p.length; i++) {
+        // They run in a circle, and few pictures a second cut its corners.
+        const half = (TURN * (p[i]!.t - p[i - 1]!.t)) / 50 / 2;
+        metres += Math.hypot(p[i]!.x - p[i - 1]!.x, p[i]!.z - p[i - 1]!.z) * (half < 1 ? half / Math.sin(half) : 1);
+      }
+      // Against the clock they are drawn by: how far that one is behind changes with the line and the machine.
+      const first = p[0]!, last = p[p.length - 1]!;
+      const speed = (metres * 1000) / (last.t - last.delay - (first.t - first.delay));
       console.log(`    remote sprint: ${JSON.stringify(report)}, drawn at ${speed.toFixed(2)} m/s`);
       expect(report).toMatchObject({ moved: 1, reversals: 0, tooFast: 0 });
-      // True speed is 6.6. Playback may run up to 6% fast while the delay recovers from a stall.
       expect(speed).toBeGreaterThan(PLAYER_SPEED * 0.92);
       expect(speed).toBeLessThan(PLAYER_SPEED * 1.08);
     } finally { await bot.close(); }

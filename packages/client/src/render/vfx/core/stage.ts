@@ -59,6 +59,8 @@ export interface PlayAt extends BurstAt {
   flip: number;
   /** Distance to the target in metres, for layers that bridge the gap. */
   reach: number;
+  /** Size of stars, glints and rings alone. Below 1 on a struck body: the flash marks the blow, it must not cover who took it. */
+  bloom: number;
 }
 
 export interface Stage {
@@ -89,7 +91,7 @@ export interface StageDeps {
 }
 
 interface Track { layer: Layer | null; age: number; at: PlayAt; slot: number; seed: number; rot: number }
-const newAt = (): PlayAt => ({ x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 1, yaw: 0, flip: 1, reach: 1, scale: 1, amount: 1, height: 1.8, radius: 0.5, frame: 0, dust: RAMP_ID.haze });
+const newAt = (): PlayAt => ({ bloom: 1, x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 1, yaw: 0, flip: 1, reach: 1, scale: 1, amount: 1, height: 1.8, radius: 0.5, frame: 0, dust: RAMP_ID.haze });
 const TRACKS = 150, WAITING = 110;
 
 export function createStage(d: StageDeps): Stage {
@@ -182,14 +184,14 @@ export function createStage(d: StageDeps): Stage {
       return;
     }
     const calm = l.flash && d.calm() ? 0.6 : 1;
-    const s = lerp(l.size[0], l.size[1], m) * k * calm;
+    const s = lerp(l.size[0], l.size[1], m) * k * calm * a.bloom;
     glyphs.put(Glyph[l.glyph], x, y, z, s, s * (l.aspect ?? 1), (l.rot ?? (l.glyph === 'glint' ? 0 : t.rot)) + (l.spin ?? 0) * t.age, RAMP_ID[l.ramp], shade(l, p), erode, (l.alpha ?? 1) * calm * calm, l.add ?? 0.25, t.seed);
   };
 
   return {
     object, solids, arcs, glyphs, decals, particles, frames, at, stats,
     aim(x, y, z) {
-      at.x = x; at.y = y; at.z = z; at.dx = 0; at.dy = 0; at.dz = 1; at.yaw = 0; at.flip = 1; at.reach = 1; at.scale = 1; at.amount = 1; at.height = 1.8; at.radius = 0.5; at.frame = 0; at.dust = RAMP_ID[d.dust(x, z)];
+      at.x = x; at.y = y; at.z = z; at.dx = 0; at.dy = 0; at.dz = 1; at.yaw = 0; at.flip = 1; at.reach = 1; at.scale = 1; at.bloom = 1; at.amount = 1; at.height = 1.8; at.radius = 0.5; at.frame = 0; at.dust = RAMP_ID[d.dust(x, z)];
       return at;
     },
     play(seq, a) {

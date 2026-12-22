@@ -2,23 +2,32 @@
 
 ## Layout
 ```
-packages/shared   Data, wire protocol, pure rules (movement, combat, threat, nodes, siege, DM schemas). No I/O, no DOM, no Node APIs.
-packages/server   Authoritative game server: net/ (gateway, validation), sim/ (zones, combat, AI), world/ (nodes, quests, siege), db/, dm/, admin/
-packages/client   Vite + Three.js. net/ game/ input/ render/ ui/ audio/ debug/ ; admin.html = GM dashboard
+packages/shared   Data, wire protocol, pure rules (movement, combat, threat, nodes, siege, DM schemas, reserved names). No I/O, no DOM, no Node APIs.
+packages/server   Authoritative game server: net/ (gateway, validation), sim/ (zones, combat, AI), world/ (nodes, quests, siege, dm/ = applying directives),
+                  db/ (saving, migrations), auth/, http/, admin/ (admin API), dm/ (telemetry, providers, approval), dev/ (dev commands)
+packages/client   Vite + Three.js. net/ game/ input/ render/ ui/ audio/ debug/ ; admin.html + admin/ = GM dashboard
+tests/integration Persistence, admin and DM tests against a real PostgreSQL; restart*.test.ts kill the server process
+tests/production  Smoke test of the built client on a production server
 tests/e2e         Playwright
-tests/bots        Headless WebSocket bots + load test
-scripts/          dev startup, verify runners
+tests/bots        Headless WebSocket bots, balance labs, load test
+scripts/          dev startup, doctor, verify runners. No shell syntax, no npx: they have to work on Windows
 ```
 
 ## Commands
 | | |
 |---|---|
 | `npm install` | install all workspaces |
-| `npm run dev` | database + migrations + server + client |
+| `npm run doctor` | what is missing on this machine, and how to fix it |
+| `npm run dev` | database (Docker or `DATABASE_URL`) + migrations + server + client |
+| `npm run dev:embedded` | the same with a PostgreSQL inside the project folder |
 | `npm run sandbox` | combat sandbox only, no database, nothing saved |
 | `npm run typecheck` | all packages |
-| `npm test` | Vitest |
+| `npm test` | Vitest (needs PostgreSQL: `npm run db:up`) |
 | `npm run test:e2e` | Playwright |
+| `npm run bots` | load test |
+| `npm run build`, `npm start` | production build, production server |
+| `npm run smoke:production` | checks the two above |
+| `npm run verify` | everything; `-- --list` shows the parts |
 | `npm run verify:mN` | milestone gate |
 
 ## Hard rules
@@ -28,10 +37,12 @@ scripts/          dev startup, verify runners
 4. **Rules live in `shared` as pure functions**, with a Vitest test. Numbers live in `shared/src/data`.
 5. **Feedback on key-down.** Any player action must show/sound something the same frame. The server confirms or rolls back.
 6. **Render never touches sim.** VFX, UI, audio read state and events; they never write them.
-7. **DB fails closed.** Never add an in-memory fallback.
-8. **DM directives never mutate the world outside `applyDirective`**, and only when `APPROVED`.
-9. No non-goals (SPEC §4).
-10. No per-frame allocation in render loops: pool vectors, particles, DOM nodes.
+7. **DB fails closed.** Never add an in-memory fallback. What belongs together (reward and quest, siege and spoils, directive and its consequences) is one transaction. JSON columns are checked with Zod when read; bad rows go to `quarantine`, never into the simulation.
+8. **DM directives never mutate the world outside `applyDirective`**, and only when `APPROVED`. The enemy builds no other way. No names, accounts or chat in telemetry.
+9. **Migrations are forward-only.** Add the next number; never edit an applied one.
+10. **Secrets stay on the server**: never in a log, a response, a URL query or a test fixture. SQL only with parameters.
+11. No non-goals (SPEC §4).
+12. No per-frame allocation in render loops: pool vectors, particles, DOM nodes.
 
 ## Style
 Strict TypeScript, ESM, no default exports, no classes where a function will do. Comments say *why*. Files under ~500 lines.

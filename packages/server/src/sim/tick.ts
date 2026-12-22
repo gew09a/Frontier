@@ -6,7 +6,9 @@ import { runImpacts } from './combat/effects.ts';
 import { runPlayerCasts } from './combat/playerCasts.ts';
 import { runUpkeep } from './combat/resources.ts';
 import { runTelegraphs } from './combat/telegraphs.ts';
-import { refreshWire } from './entities.ts';
+import { refreshWire, type Entity } from './entities.ts';
+import { forEach, type Fault } from './faults.ts';
+import { closeBanks } from '../world/bank.ts';
 import { runLivingWorld } from '../world/living.ts';
 import { tellQuests } from '../world/questLog.ts';
 import { runGuards } from '../world/townsfolk.ts';
@@ -29,21 +31,26 @@ const SYSTEMS: readonly System[] = [
   runSpawner, wakeNeighbourhoods, runEnemyAi, runEnemyMotion,
   runUpkeep, runCorpses,
   // Last: the map changes when everyone has acted, and before anyone is told where things are.
-  runLivingWorld, tellQuests, runPace, publish,
+  runLivingWorld, closeBanks, tellQuests, runPace, publish,
 ];
 
-/** Advance one zone by exactly one 50 ms tick. */
-export function tickZone(zone: Zone, now: number): void {
+/**
+ * Advance one zone by exactly one 50 ms tick. A system that fails as a whole does not take the
+ * others along; its error is thrown at the end, so that whoever runs the loop knows.
+ */
+export function tickZone(zone: Zone, now: number, lateMs = 0): void {
   zone.tick++;
   zone.now = now;
-  for (const system of SYSTEMS) system(zone);
+  zone.lateMs = lateMs;
+  let failed: Fault | null = null;
+  for (const system of SYSTEMS) try { system(zone); } catch (err) { failed ??= { what: system.name, e: null, err }; }
+  if (failed) throw new Error(`${failed.what} in ${zone.def.id}`, { cause: failed.err });
 }
 
 /** Re-file moved entities and refresh their public view for snapshots. */
-function publish(zone: Zone): void {
-  for (const e of zone.entities.values()) {
-    if (e.kind === 'enemy' && isAsleep(zone, e)) continue;
-    zone.grid.update(e);
-    refreshWire(e, zone.collision, zone.tick);
-  }
+function publish(zone: Zone): void { forEach(zone, zone.entities, 'publishing', publishOne); }
+function publishOne(zone: Zone, e: Entity): void {
+  if (e.kind === 'enemy' && isAsleep(zone, e)) return;
+  zone.grid.update(e);
+  refreshWire(e, zone.collision, zone.tick);
 }

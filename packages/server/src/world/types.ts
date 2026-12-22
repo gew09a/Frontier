@@ -19,10 +19,12 @@ export interface SiegeQuestRecord { def: QuestDef; source: 'system' | 'dm'; open
 export interface ContributionRecord {
   siegeId: string;
   characterId: string;
-  /** Meter points this player pushed. */
+  /** Meter points this player pushed, those that a stage's ceiling swallowed included. */
   kills: number; quests: number; boss: number;
   /** The same work without the scaling by population. Decides the reward. */
   effort: number;
+  /** The game day (whole number) of the last deed, and the effort of that day. On another day, `today` counts as 0. */
+  day?: number; today?: number;
 }
 /** Besides what clients see: a boss outside of sieges, and extra patrols on a road. */
 export type ModifierKind = WireModifier['kind'] | 'boss' | 'patrol';
@@ -74,6 +76,8 @@ export type CounterKind =
   /** Quest kind. */
   | 'quest_accepts' | 'quest_completions'
   | 'razes'
+  /** Enemy rank, elite and up: it went home after killing somebody who fought it. */
+  | 'fights_lost'
   | 'siege_wins' | 'siege_losses';
 
 export interface WorldStore {

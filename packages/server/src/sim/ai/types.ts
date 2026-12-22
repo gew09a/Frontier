@@ -27,6 +27,10 @@ export interface EnemyAi {
   pace: number;
   lookYaw: number;
   nextLookAt: number;
+  /** 0 = its usual run, 1 = `chaseSpeed`. Worked up to while the prey runs, lost again when there is nothing to run after. */
+  rush: number;
+  /** Last time the prey was within reach, or stood still. */
+  reachedAt: number;
   /** Side it is getting around an obstacle on, 0 = none (see steering.ts). */
   side: number;
   /** Stuck detection while walking: closest it has been to the goal, and when that improved. */
@@ -43,7 +47,10 @@ export interface EnemyAi {
   nextRetreatAt: number;
 }
 
-/** Orders of someone on a road. Reinforcements walk it once and make trouble at the gate; patrols go back and forth. */
+/** The part of a damaged town that is not safe any more: a ring around the centre. */
+export interface Yard { x: number; z: number; from: number; to: number }
+
+/** Orders of someone on a road. Reinforcements walk it once and make trouble at the gate, or in the streets behind it; patrols go back and forth. */
 export interface March {
   path: readonly { x: number; z: number }[];
   next: number;
@@ -54,6 +61,11 @@ export interface March {
   /** Which siege (or patrol) it belongs to; null once that is over, and then it leaves. */
   siege: string | null;
   patrol: boolean;
+  /** Radius of the safe ground this road ends at; 0 for patrols. */
+  gate: number;
+  /** Where to prowl after arriving, and when to move on to the next corner. */
+  yard: Yard | null;
+  prowlAt: number;
 }
 
 export interface AiState {
@@ -64,7 +76,7 @@ export interface AiState {
 export function createEnemyAi(yaw: number): EnemyAi {
   return {
     state: 'idle', since: -1, until: 0, goalX: 0, goalZ: 0, wishX: 0, wishZ: 0, wishPace: 0, pace: 0,
-    lookYaw: yaw, nextLookAt: 0, side: 0, bestDist: 0, bestAt: 0,
+    lookYaw: yaw, nextLookAt: 0, rush: 0, reachedAt: 0, side: 0, bestDist: 0, bestAt: 0,
     reactAt: 0, usefulAt: 0, drift: 0, nextDriftAt: 0, nextRetreatAt: 0,
   };
 }

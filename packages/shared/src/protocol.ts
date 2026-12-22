@@ -29,6 +29,8 @@ export type ClientMsg =
   | { t: 'equip'; uid: string }
   | { t: 'unequip'; slot: GearSlot }
   | { t: 'destroyItem'; uid: string }
+  /** Only while standing at an open storehouse (see ServerMsg 'bank'). */
+  | { t: 'bank'; action: 'deposit' | 'withdraw'; uid: string }
   | { t: 'quest'; action: 'accept' | 'abandon' | 'turnin'; questId: string }
   | { t: 'respawn' }
   | { t: 'chat'; text: string }
@@ -184,7 +186,7 @@ export interface WireSiege {
   boss: { name: string; alive: boolean; hp: number; x: number; z: number } | null;
   outcome: SiegeOutcome | null;
   /** What everyone, and this player, have pushed the meter by so far. */
-  contributed: { kills: number; quests: number; boss: number; mine: number };
+  contributed: { kills: number; quests: number; boss: number; mine: number; /** This player's effort points in the current game day; beyond DAILY_EFFORT deeds count a quarter. */ today: number };
 }
 /** Temporary effects on a node or on everyone: counter-offensive, DM affixes, loot bonuses. */
 export interface WireModifier { id: string; node: NodeId | null; kind: 'counter_offensive' | 'affix' | 'loot'; label: string; untilDay: number }
@@ -210,7 +212,7 @@ export type SceneryId = 'war_tent' | 'ember_brazier';
 /** `EntityFull.meta` of npcs and objects, as this viewer sees them. */
 export interface InteractMeta {
   /** What F does here, or null when it does nothing for this player right now. */
-  use: 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | null;
+  use: 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | /** Open the storehouse. */ 'bank' | null;
   /** This viewer can do something with it right now. No prompt and no marker otherwise. */
   usable: boolean;
   /** Channel length; 0 = at once. */
@@ -240,6 +242,8 @@ export type ServerMsg =
   | SnapMsg
   | { t: 'castResult'; req: number; ok: boolean; reason?: CastFailReason; queued?: boolean }
   | { t: 'inv'; inv: InventoryState }
+  /** The character's bank, sent when a storehouse is opened and after every change. null = closed (walked away). */
+  | { t: 'bank'; items: ItemInstance[] | null; size: number }
   | { t: 'pong'; c: number; s: number }
   /** Whole map on join, then only what changed. */
   | { t: 'world'; full: boolean; day: number; dayMs: number; nodes: WireNode[] }

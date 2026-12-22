@@ -67,7 +67,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     get gcdStart() { return gcd.start; }, get gcdEnd() { return gcd.end; },
     cooldownEnd: (a: string) => cds.get(a) ?? 0,
     get cast() { return cast; }, queued: null as string | null,
-    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], currentNode: null, interactId: null,
+    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], bank: null, currentNode: null, interactId: null,
   } as unknown as Fake['state'];
 
   const finish = (completed: boolean) => {
@@ -105,6 +105,16 @@ export function createFake(uiRoot: HTMLElement): Fake {
       bus.emit({ e: 'local:inventory' });
     },
     unequip(slot) { const it = state.inv.gear[slot]; if (it) { state.inv.gear[slot] = null; state.inv.bag.push(it); bus.emit({ e: 'local:inventory' }); } },
+    bank(action, uid) {
+      setTimeout(() => {
+        const b = state.bank, from = action === 'deposit' ? state.inv.bag : b?.items ?? [], item = from.find((x) => x.uid === uid);
+        if (!b || !item) return;
+        state.bank = { size: b.size, items: action === 'deposit' ? [...b.items, item] : b.items.filter((x) => x !== item) };
+        state.inv = { ...state.inv, bag: action === 'deposit' ? state.inv.bag.filter((x) => x !== item) : [...state.inv.bag, item] };
+        bus.emit({ e: 'local:inventory' });
+        bus.emit({ e: 'local:bank' });
+      }, 60);
+    },
     destroyItem(uid) { state.inv.bag = state.inv.bag.filter((b) => b.uid !== uid); bus.emit({ e: 'local:inventory' }); },
     quest(action, id) { bus.emit({ e: 'local:notice', text: `${action} ${id}`, kind: 'info' }); }, respawn() { state.me.state = 'idle'; state.me.hp = state.me.maxHp; }, chat(text) { bus.emit({ e: 'local:chat', from: state.me.name, text, ch: 'say' }); }, dev() {},
   };

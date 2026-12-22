@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createBot } from '../bots/client.ts';
-import { join, mark, photograph, pick, pressAndLook, pull, read, since, stage, waitEvent, watchErrors, wsUrl } from './helpers.ts';
+import { auraOn, join, mark, photograph, pick, pressAndLook, pull, read, since, stage, waitEvent, watchErrors, wsUrl } from './helpers.ts';
 
 /** One warrior, one page, every button. Effects are asserted from what the server says happened. */
 test.describe.serial('M2 warrior', () => {
@@ -57,7 +57,8 @@ test.describe.serial('M2 warrior', () => {
   test('Shield Bash interrupts the Cultist and stuns it', async () => {
     await stage(page, 11, 4.6, { level: 6 });
     const cultist = await pick(page, 'cultist');
-    await page.keyboard.press('KeyT');
+    // Taunt and not my sword starts the fight: on a slow machine the sword would end it before the first spell.
+    await page.keyboard.press('Digit4');
     await page.waitForFunction((id) => {
       const d = window.__GAME_DEBUG__!;
       const e = d.entities.find((x) => x.id === id);
@@ -69,10 +70,11 @@ test.describe.serial('M2 warrior', () => {
     await page.evaluate(() => window.__GAME_DEBUG__!.setMove(0, 0));
     const self = await me();
     const t = await mark(page);
+    const stunned = auraOn(page, cultist, 'shield_bash_stun');
     await page.keyboard.press('Digit3');
     const stop = await waitEvent(page, t, 'an interrupt', (e) => e.e === 'castStop' && e.src === cultist);
     expect(stop.ev).toMatchObject({ reason: 'interrupted', by: self });
-    await expect.poll(() => read(page, (d) => d.target?.auras ?? [])).toContain('shield_bash_stun');
+    await stunned;
     // The bolt it was casting never arrives.
     await page.waitForTimeout(1200);
     expect((await since(page, t)).some((x) => x.ev.e === 'dmg' && x.ev.abil === 'e_ash_bolt')).toBe(false);

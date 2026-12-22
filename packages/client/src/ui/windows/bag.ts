@@ -1,20 +1,22 @@
 import { canEquip, INVENTORY_SIZE, type ItemInstance } from '@frontier/shared';
 import { div, h, keepFocusOut, textOf } from '../dom.ts';
 import type { Part, Ui } from '../ui.ts';
+import type { Bank } from './bank.ts';
 import { createItemCell } from './items.ts';
 
-/** B or I: the bag. Click wears an item; Shift+click asks before destroying it. */
-export function createBagWindow(ui: Ui): Part {
+/** B or I: the bag. Click wears an item, or stores it while a storehouse is open; Shift+click asks before destroying it. */
+export function createBagWindow(ui: Ui, bank: Bank): Part {
   const { state, intents } = ui.g;
   let dirty = true;
   let doomed: ItemInstance | null = null;
   const win = ui.windows.create({ id: 'bag', title: 'Bag', onOpen: () => { dirty = true; }, onClose: () => ask(null) });
   const grid = div('bag', win.body);
   const cells = Array.from({ length: INVENTORY_SIZE }, () => {
-    const c = createItemCell(ui, grid, null, 'left', () => 'Click to wear. Shift+click to destroy.');
+    const c = createItemCell(ui, grid, null, 'left', () => (bank.open ? 'Click to store it. Right-click to wear.' : 'Click to wear. Shift+click to destroy.'));
+    bank.carry(c, 'deposit');
     c.el.addEventListener('click', (e) => {
       if (!c.item) return;
-      if (e.shiftKey) ask(c.item); else wear(c.item);
+      if (bank.open) bank.store(c.item); else if (e.shiftKey) ask(c.item); else wear(c.item);
     });
     c.el.addEventListener('contextmenu', () => { if (c.item) wear(c.item); });
     return c;

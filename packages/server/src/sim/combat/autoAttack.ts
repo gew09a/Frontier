@@ -1,5 +1,6 @@
 import { CLASSES, TICK_MS, type School } from '@frontier/shared';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
+import { forEach } from '../faults.ts';
 import type { Zone } from '../zone.ts';
 import { dropPeacefulAuras } from './auras.ts';
 import { emitFire, impactDelay, launch } from './effects.ts';
@@ -30,15 +31,19 @@ function swing(zone: Zone, src: Entity, target: Entity, auto: AutoDef): void {
   launch(zone, { at: hitAt, by: snapshotAttacker(src), payload: payloadFor(auto, src), targets: [target.id], zone: null });
 }
 
-export function runPlayerSwings(zone: Zone): void {
-  for (const p of zone.players.values()) if (p.self.auto) playerSwing(zone, p);
-}
+/** Weapons that reach farther than this are shot, not swung. */
+const MELEE_M = 6;
+
+export const runPlayerSwings = (zone: Zone): void => forEach(zone, zone.players, 'swinging', playerSwing);
 
 function playerSwing(zone: Zone, p: PlayerEntity): void {
+  if (!p.self.auto) return;
   const target = p.target === null ? undefined : zone.enemies.get(p.target);
   if (p.state === 'dead' || !target || target.state === 'dead') { p.self.auto = false; return; }
   if (p.casting || p.mods.stunned || target.state === 'evade' || zone.now < p.nextSwingAt) return;
   const { auto } = CLASSES[p.classId];
+  // Bow and wand need a steady hand. The swing is not lost, it goes off with the first moment of standing still.
+  if (auto.range > MELEE_M && p.control.moving) return;
   if (!inPlayerRange(p, target, auto.range) || !canSee(zone, p, target)) return;
   dropPeacefulAuras(zone, p);
   gainResource(p, auto.resourceGain);

@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import type { Steps } from '../../../steps.ts';
 import { FRONTIER_BOUNDS as B, HEIGHT_CELL, ashAt, heightGrid } from '@frontier/shared';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { dist, jitter } from '../noise.ts';
-import { baseTone, type GroundData } from './ground.ts';
+import { bare, baseTone, type GroundData } from './ground.ts';
 
 /**
  * Terrain on the exact shared grid and diagonal, so feet never sink. Facet colour is baked per
@@ -91,13 +92,25 @@ export function createGroundMaterial(g: GroundData): THREE.MeshToonMaterial {
 }
 
 const COLS = [40, 40, 40, 44], ROWS = [40, 40, 40, 40, 40, 40];
+/** How much of a facet's colour is its own; the rest it shares with its neighbours at the corners. */
+const OWN = 0.22;
+
+/** Base tone at every corner of the height grid, linear rgb. Worked out once, both levels of detail read it. */
+let shared: Float32Array | null = null;
+function cornerTones(): Float32Array {
+  if (shared) return shared;
+  const { cols, rows } = heightGrid(), c = new THREE.Color(), t = new THREE.Color(), out = new Float32Array(cols * rows * 3);
+  for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { baseTone(B.minX + q * HEIGHT_CELL, B.minZ + r * HEIGHT_CELL, 0, c, t); c.toArray(out, (r * cols + q) * 3); }
+  return (shared = out);
+}
+const corner = (x: number, z: number): number => Math.round((z - B.minZ) / HEIGHT_CELL) * heightGrid().cols + Math.round((x - B.minX) / HEIGHT_CELL);
 /** Beyond this distance from the player a chunk switches to 5 m cells. */
 const LOD_DIST = 105;
 
 function chunkGeometry(c0: number, r0: number, nc: number, nr: number, step: number): THREE.BufferGeometry {
   const { data, cols } = heightGrid(), qc = nc / step, qr = nr / step, skirt = step > 1 ? (qc + qr) * 4 : 0, tris = qc * qr * 2 + skirt;
   const pos = new Float32Array(tris * 9), nor = new Float32Array(tris * 9), col = new Float32Array(tris * 9), gr = new Float32Array(tris * 9);
-  const a = new THREE.Color(), t = new THREE.Color(), s = new THREE.Color();
+  const a = new THREE.Color(), t = new THREE.Color(), s = new THREE.Color(), tones = cornerTones();
   let o = 0;
   const X = (c: number) => B.minX + c * HEIGHT_CELL, Z = (r: number) => B.minZ + r * HEIGHT_CELL, H = (c: number, r: number) => data[r * cols + c]!;
   const tri = (p: readonly number[], shade: number, flat: boolean) => {
@@ -106,13 +119,18 @@ function chunkGeometry(c0: number, r0: number, nc: number, nr: number, step: num
     const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l;
     if (flat) { x = 0; y = 1; z = 0; }
     const cx = (p[0]! + p[3]! + p[6]!) / 3, cz = (p[2]! + p[5]! + p[8]!) / 3;
-    baseTone(cx, cz, 1 - y, a, t);
-    if (step > 1) { baseTone(p[0]!, p[2]!, 1 - y, s, t); a.lerp(s, 0.4); }
-    const k = shade * (1 + jitter(cx, cz, 3) * 0.09), ash = ashAt(cx, cz);
+    // The tone runs smoothly across the grid's corners and each facet only adds a little of its own.
+    // One flat tone per facet would step a whole column at once wherever a gradient lies along the
+    // grid, and that reads as a dead straight seam in the ground.
+    baseTone(cx, cz, 0, a, t);
+    const k = shade * (1 + jitter(cx, cz, 3) * 0.09), steep = 1 - y;
     for (let i = 0; i < 9; i += 3) {
+      const q = corner(p[i]!, p[i + 2]!) * 3, ash = ashAt(p[i]!, p[i + 2]!);
+      s.setRGB(tones[q]!, tones[q + 1]!, tones[q + 2]!).lerp(a, OWN);
+      bare(ash, steep, s);
       pos[o] = p[i]!; pos[o + 1] = p[i + 1]!; pos[o + 2] = p[i + 2]!;
       nor[o] = x; nor[o + 1] = y; nor[o + 2] = z;
-      col[o] = a.r * k; col[o + 1] = a.g * k; col[o + 2] = a.b * k;
+      col[o] = s.r * k; col[o + 1] = s.g * k; col[o + 2] = s.b * k;
       gr[o] = ash; o += 3;
     }
   };
@@ -137,7 +155,7 @@ function chunkGeometry(c0: number, r0: number, nc: number, nr: number, step: num
 
 export interface GroundMesh { readonly object: THREE.Group; refresh(x: number, z: number): void; dispose(): void }
 
-export function createGroundMesh(g: GroundData): GroundMesh {
+export function* groundMeshSteps(g: GroundData): Steps<GroundMesh> {
   const object = new THREE.Group(), mat = createGroundMaterial(g);
   object.name = 'ground';
   const chunks: { near: THREE.Mesh; far: THREE.Mesh; x0: number; x1: number; z0: number; z1: number }[] = [];
@@ -148,6 +166,7 @@ export function createGroundMesh(g: GroundData): GroundMesh {
       const mk = (step: number) => { const m = new THREE.Mesh(chunkGeometry(c0, r0, nc, nr, step), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'terrain'; object.add(m); return m; };
       chunks.push({ near: mk(1), far: mk(2), x0: B.minX + c0 * HEIGHT_CELL, x1: B.minX + (c0 + nc) * HEIGHT_CELL, z0: B.minZ + r0 * HEIGHT_CELL, z1: B.minZ + (r0 + nr) * HEIGHT_CELL });
       c0 += nc;
+      yield chunks.length / (ROWS.length * COLS.length);
     }
     r0 += nr;
   }

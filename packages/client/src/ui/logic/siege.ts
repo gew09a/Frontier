@@ -1,8 +1,8 @@
 import {
-  AFFIXES, COUNTER_OFFENSIVE, CONTRIBUTION, ENEMIES, HOLD_THRESHOLD, isAtFloor, NODES, SIEGE_DAYS, SIEGE_KIND_TO_CONTRIBUTION, STAGES, STRONGHOLD_NAMES, TIER_NAMES,
+  AFFIXES, COUNTER_OFFENSIVE, CUT_OFF_PRESSURE, DAILY_EFFORT, effortValue, ENEMIES, HOLD_THRESHOLD, isAtCeiling, isAtFloor, MIN_PUSH, NODES, SIEGE_DAYS, SIEGE_KIND_TO_CONTRIBUTION, STAGES, STRONGHOLD_NAMES, TIER_NAMES,
   type NodeId, type QuestDef, type SiegeStage, type WireModifier, type WireNode, type WireSiege,
 } from '@frontier/shared';
-import { aThing, nameOf } from './world.ts';
+import { aThing, nameOf, type Nodes } from './world.ts';
 
 /** What the HUD says about a siege. Pure: wire state in, plain words out. */
 export const isRunning = (s: WireSiege): boolean => s.stage !== 'aftermath';
@@ -14,7 +14,7 @@ export const HOLD_SHARE = meterShare(HOLD_THRESHOLD);
 export type SiegeTone = 'winning' | 'holding' | 'losing' | 'dire';
 export const toneOf = (s: WireSiege): SiegeTone => (s.meter > 25 ? 'winning' : s.meter > HOLD_THRESHOLD ? 'holding' : s.meter > -70 ? 'losing' : 'dire');
 
-export const stageName = (s: WireSiege): string => (s.stage === 'aftermath' ? (s.outcome === 'defeat' ? 'Lost' : 'Won') : STAGES[s.stage].label);
+export const stageName = (s: WireSiege): string => (s.stage === 'aftermath' ? (s.outcome === 'defeat' ? 'Lost' : s.outcome === 'stalemate' ? 'Undecided' : 'Won') : STAGES[s.stage].label);
 
 /** The seven days, cut into stages. */
 export const SPANS = (Object.keys(STAGES) as (keyof typeof STAGES)[]).map((stage, i, all) => ({
@@ -49,8 +49,30 @@ export function driftText(s: WireSiege): string {
   return `${s.driftPerHour < 0 ? 'Falling' : 'Rising'} ~${n} an hour`;
 }
 
-/** What the hold line means right now. */
-export const verdict = (s: WireSiege): string => (s.meter > HOLD_THRESHOLD ? 'Past the line, the town stands' : 'Short of the line, it falls');
+const UNTIL: Readonly<Record<SiegeStage, string>> = { buildup: 'the skirmishes begin', skirmish: 'the assault begins', assault: 'the final push begins', climax: '', aftermath: '' };
+/** The stage lets nobody push further. In the last one the end of the bar is the end of the siege. */
+export const isCapped = (s: WireSiege): boolean => s.stage !== 'climax' && isAtCeiling({ stage: s.stage, meter: s.meter + ROUNDING });
+
+/** What the hold line means right now, or why pushing does not show. */
+export function verdict(s: WireSiege): string {
+  if (isCapped(s)) return `Pushed back as far as it goes until ${UNTIL[s.stage]}`;
+  if (s.meter <= HOLD_THRESHOLD) return 'Short of the line, it falls';
+  // Holding takes somebody who holds: an army nobody fights just goes home.
+  return effortOf(s).all < MIN_PUSH ? 'Past the line, but hardly anyone has fought' : 'Past the line, the town stands';
+}
+
+/** The stronghold behind the attack has fallen. The Heartland never does. */
+export function isCutOff(s: WireSiege, nodes: Nodes): boolean {
+  const from = nodes.get(s.from);
+  return isRunning(s) && !!from && (from.owner !== 'ai' || from.stronghold === 0);
+}
+
+/** What that means, from the rules. */
+export const CUT_OFF = `Cut off from its stronghold: it presses ${Math.round((1 - CUT_OFF_PRESSURE) * 100)}% less`;
+
+/** I have done my share for this game day. */
+export const isDayDone = (s: WireSiege): boolean => isRunning(s) && s.contributed.today >= DAILY_EFFORT - ROUNDING;
+export const DAY_DONE = 'You\'ve done a full day\'s work: more counts a quarter';
 
 /** "+12", "−3.4", "0". Small pushes keep a decimal, or a kill would look like nothing. */
 export function points(v: number): string {
@@ -72,10 +94,10 @@ export function effortText(s: WireSiege, brief = false): string {
   return `You ${points(e.mine)}${pct >= 100 ? ', all of it' : `, ${pct}% of the effort`}`;
 }
 
-/** How far a siege quest can push the meter. Less with many defenders, so this is the most. 0 for any other quest. */
-export function pushOf(def: QuestDef): number {
+/** How far a siege quest can push the meter, after what I did `today`. Less with many defenders, so this is the most. 0 for any other quest. */
+export function pushOf(def: QuestDef, today = 0): number {
   const kind = def.siegeId ? SIEGE_KIND_TO_CONTRIBUTION[def.kind as keyof typeof SIEGE_KIND_TO_CONTRIBUTION] : undefined;
-  return kind ? CONTRIBUTION[kind] : 0;
+  return kind ? effortValue(kind, today) : 0;
 }
 
 export function bossText(b: NonNullable<WireSiege['boss']>): string {
@@ -127,7 +149,7 @@ const STAGE_NEWS: Readonly<Record<keyof typeof STAGES, string>> = {
   assault: 'They are coming for the walls. Bring supplies, burn their engines.',
   climax: 'This decides it. The town can be lost now.',
 };
-export interface Told { tone: 'good' | 'bad'; icon: string; title: string; text: string }
+export interface Told { tone: 'good' | 'bad' | 'still'; icon: string; title: string; text: string }
 /** `dayMs`: real length of a game day. Players plan in their own time, not in the game's. */
 export function tellSiege(n: SiegeNews, dayMs: number): Told {
   const { s } = n, name = nameOf(s.node);
@@ -136,7 +158,8 @@ export function tellSiege(n: SiegeNews, dayMs: number): Told {
     case 'boss': return { tone: 'bad', icon: 'boss', title: `${s.boss!.name} is at the gates`, text: `${ENEMIES.worldboss.title} has come for ${name}. The final push has begun.` };
     case 'bossDead': return { tone: 'good', icon: 'boss', title: `${s.boss!.name} has fallen`, text: `${name} can breathe. Hold the line and the siege breaks.` };
     case 'stage': return { tone: 'bad', icon: 'fire', title: `${name}: ${stageName(s)}`, text: STAGE_NEWS[s.stage as keyof typeof STAGES] ?? '' };
-    case 'resolved': return s.outcome === 'victory' ? { tone: 'good', icon: 'boon', title: `${name} stands`, text: 'The siege is broken.' } : { tone: 'bad', icon: 'ruin', title: `${name} has fallen`, text: 'The enemy broke through.' };
+    case 'resolved': return s.outcome === 'stalemate' ? { tone: 'still', icon: 'hold', title: 'The army has gone home', text: `Nobody won. ${name} stays as it was.` }
+      : s.outcome === 'victory' ? { tone: 'good', icon: 'boon', title: `${name} stands`, text: 'The siege is broken.' } : { tone: 'bad', icon: 'ruin', title: `${name} has fallen`, text: 'The enemy broke through.' };
   }
 }
 

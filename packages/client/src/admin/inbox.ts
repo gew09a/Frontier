@@ -153,7 +153,7 @@ export function createInbox(desk: Desk, mount: HTMLElement): Inbox {
         if (more) p('', into, more);
         if (!d.actions.length) p('', into, 'It contains no actions, so nothing in the world will change.');
       },
-      text: { label: 'Note for the record (optional)', required: false, max: 500 },
+      text: { label: 'Note (optional)', required: false, max: 500, hint: 'It goes into the history, and the DM reads it too. Don\'t write player names here.' },
     });
     if (note === null) return;
     const done = await api.approve(r.id, r.revision, note);
@@ -166,7 +166,7 @@ export function createInbox(desk: Desk, mount: HTMLElement): Inbox {
     const r = await stillTheSame();
     if (!r) return;
     const reason = await ask({
-      title: 'Reject this proposal?', yes: 'Reject', tone: 'danger', body: (into) => { p('dlg__sum', into, r.directive.summary); p('', into, 'Nothing in the world changes. The DM reads your reason before its next proposal.'); },
+      title: 'Reject this proposal?', yes: 'Reject', tone: 'danger', body: (into) => { p('dlg__sum', into, r.directive.summary); p('', into, 'Nothing in the world changes. The DM reads your reason before its next proposal. Don\'t write player names here.'); },
       text: { label: 'Reason', required: true, max: 500, ready: ['Too soon', 'Too hard for who is online', 'Not fun for players', 'Wrong place'] },
     });
     if (reason === null) return;

@@ -195,16 +195,18 @@ describe('spawns follow the node', () => {
 });
 
 describe('time', () => {
-  it('advances the AI faction with the game clock and announces what it does', () => {
+  it('lets the enemy gather strength with the game clock, says when it is ready, and builds nothing', () => {
     const store = fakeStore();
     const { a, w } = frontier(1, { store });
-    advanceDays(w, 40);
+    // Nobody is awake to answer, so it takes its time.
+    advanceDays(w, 150);
     a.run(50);
-    expect(w.day).toBeCloseTo(40, 2);
-    expect([w.states.ashen_ford.owner, w.states.grimwatch.owner]).toEqual(['ai', 'ai']);
-    expect(w.announcements.flatMap((m) => (m.t === 'chat' ? [m.text] : []))).toEqual(expect.arrayContaining([
-      'Ashen raiders have raised an Outpost at Ashen Ford!', 'The enemy stronghold at Broken Spire has grown into a Keep.',
-    ]));
+    expect(w.day).toBeCloseTo(150, 2);
+    // Building takes a directive that somebody has approved.
+    expect([w.states.ashen_ford.owner, w.states.grimwatch.owner, w.states.broken_spire.stronghold]).toEqual(['neutral', 'neutral', 1]);
+    expect(w.states.broken_spire.strongholdGrowth).toBe(100);
+    const scouts = w.announcements.flatMap((m) => (m.t === 'chat' && m.text.startsWith('Scouts report') ? [m.text] : []));
+    expect(scouts.sort()).toEqual(['Ashen Ford', 'Broken Spire', 'Grimwatch'].map((n) => `Scouts report the enemy is ready to dig in at ${n}.`));
     for (const id of ['dawnhold', 'millbrook', 'amberfield', 'stonewake', 'highmoor'] as NodeId[]) expect(w.states[id].owner).toBe('player');
   });
 
@@ -237,7 +239,7 @@ describe('growth', () => {
 describe('coming back', () => {
   const saved = (x: number, z: number, hp = 50): LoadedCharacter => ({
     id: 'c', name: 'Asta', classId: 'mage', lease: 'l', version: 1,
-    state: { level: 5, xp: 0, zone: 'frontier', at: { x, z, yaw: 1 }, hp, resource: 50, inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {} }, quests: EMPTY_QUESTS, claimed: [] }, rewards: [],
+    state: { level: 5, xp: 0, zone: 'frontier', at: { x, z, yaw: 1 }, hp, resource: 50, inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {} }, bank: [], quests: EMPTY_QUESTS, claimed: [] }, rewards: [],
   });
 
   it('restores a good position, and picks the nearest waystone when the map has changed', () => {

@@ -1,7 +1,7 @@
-import type { NodeId, WireSiege } from '@frontier/shared';
+import { STAGES, type NodeId, type WireSiege } from '@frontier/shared';
 import { div, h, keepFocusOut, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
-import { bossText, driftText, effortOf, effortText, isRunning, nextText, points, REASSURANCE, SPANS, stageName, toneOf, verdict } from '../logic/siege.ts';
+import { bossText, CUT_OFF, DAY_DONE, driftText, effortOf, effortText, isCutOff, isDayDone, isRunning, nextText, points, REASSURANCE, SPANS, stageName, toneOf, verdict } from '../logic/siege.ts';
 import { nameOf } from '../logic/world.ts';
 import type { Ui } from '../ui.ts';
 import { createWarBar } from '../parts/warBar.ts';
@@ -26,6 +26,7 @@ export function createSiegeCard(ui: Ui, mount: HTMLElement, choose: (id: NodeId)
   const spans = SPANS.map((s) => { const e = div('sc__span', week); e.style.flexGrow = String(s.to - s.from); return { s, fill: div('sc__done', e), look: oneOf(e, 'is-') }; });
   const next = textOf(div('sc__next', el)), drift = textOf(div('sc__drift', el));
   const more = div('sc__more', el), moreShown = shownOf(more);
+  const cut = textOf(div('sc__cut', more)), day = textOf(div('sc__day', more));
   const mine = textOf(div('sc__mine', more)), all = textOf(div('sc__all', more)), boss = textOf(div('sc__boss', more));
   const shown = shownOf(el), tone = oneOf(el, 'is-');
   shown(false);
@@ -41,9 +42,13 @@ export function createSiegeCard(ui: Ui, mount: HTMLElement, choose: (id: NodeId)
       const e = effortOf(s);
       tone(s.outcome ?? toneOf(s));
       bar.tone(s.outcome ?? toneOf(s));
-      name(isRunning(s) ? `Siege of ${nameOf(s.node)}` : s.outcome === 'defeat' ? `${nameOf(s.node)} has fallen` : `${nameOf(s.node)} stands`);
+      name(isRunning(s) ? `Siege of ${nameOf(s.node)}` : s.outcome === 'defeat' ? `${nameOf(s.node)} has fallen` : s.outcome === 'stalemate' ? `The siege of ${nameOf(s.node)}` : `${nameOf(s.node)} stands`);
       stage(stageName(s));
-      line(isRunning(s) ? verdict(s) : s.outcome === 'defeat' ? REASSURANCE : 'The siege is broken');
+      line(isRunning(s) ? verdict(s) : s.outcome === 'defeat' ? REASSURANCE : s.outcome === 'stalemate' ? 'The army has gone home. Nobody won' : 'The siege is broken');
+      const reach = STAGES[s.stage as keyof typeof STAGES];
+      if (reach) bar.band(reach.floor, reach.ceiling); else bar.band(-100, 100);
+      cut(ui.g.state.world && isCutOff(s, ui.g.state.world.nodes) ? CUT_OFF : '');
+      day(isDayDone(s) ? DAY_DONE : '');
       next(nextText(s, s.nextStageMs === null ? null : s.nextStageMs - (now - got)));
       drift(driftText(s));
       mine(effortText(s));

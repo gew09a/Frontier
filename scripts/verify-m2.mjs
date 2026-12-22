@@ -10,8 +10,8 @@
 import { KEEP, verify } from './verify-lib.mjs';
 
 await verify('M2', [
-  { name: 'Typecheck', cmd: 'npm', args: ['run', 'typecheck'], keep: KEEP.types },
-  { name: 'Unit, server and feel tests', cmd: 'npx', args: ['vitest', 'run'], keep: KEEP.vitest, report: 'test-results/feel.txt' },
-  { name: 'Balance lab', cmd: 'npx', args: ['tsx', 'tests/bots/balance.ts'], keep: KEEP.all },
-  { name: 'Browser: M1 regression and M2 fights', cmd: 'npx', args: ['playwright', 'test', 'm1', 'm2'], keep: KEEP.playwright },
+  { name: 'Typecheck', npm: 'typecheck', keep: KEEP.types },
+  { name: 'Unit, server and feel tests', tool: 'vitest', args: ['run'], keep: KEEP.vitest, report: 'test-results/feel.txt' },
+  { name: 'Balance lab', tool: 'tsx', args: ['tests/bots/balance.ts'], keep: KEEP.all },
+  { name: 'Browser: M1 regression and M2 fights', tool: 'playwright', args: ['test', 'm1', 'm2'], keep: KEEP.playwright },
 ]);

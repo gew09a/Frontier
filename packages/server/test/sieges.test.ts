@@ -1,4 +1,4 @@
-import { AFTERMATH_DAYS, BOSS_CAMP, FRONTIER, STAGES, siegeReward, type ServerMsg, type SiegeStage } from '@frontier/shared';
+import { AFTERMATH_DAYS, BOSS_CAMP, CUT_OFF_PRESSURE, DAILY_EFFORT, FRONTIER, OVERTIME_VALUE, STAGES, siegeReward, type ServerMsg, type SiegeStage } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { setNode } from '../src/dev/worldCommands.ts';
 import type { LoadedCharacter } from '../src/db/state.ts';
@@ -9,7 +9,7 @@ import { advanceDays, saveAll, setClock, wireNode } from '../src/world/living.ts
 import { nodeXpMult } from '../src/world/modifiers.ts';
 import { declareSiege, endSiege, escalateSiege, pushSiege, setSiege } from '../src/world/siege.ts';
 import { siegeAt } from '../src/world/siegeState.ts';
-import { siegesFor } from '../src/world/siegeWire.ts';
+import { siegesFor, wireSiege } from '../src/world/siegeWire.ts';
 import { EMPTY_QUESTS } from '../src/world/types.ts';
 import { createArena, type Arena } from '../../../tests/bots/arena.ts';
 import { besieged, cries, notices, recorder } from './siegeField.ts';
@@ -22,7 +22,7 @@ describe('declaring', () => {
     const { w } = besieged();
     expect(declareSiege(w, 'millbrook', 1, 'test')).toMatchObject({ ok: false });
     expect(declareSiege(w, 'highmoor', 1, 'test')).toEqual({ ok: false, reason: 'Highmoor is not a standing player settlement.' });
-    expect(declareSiege(w, 'dawnhold', 1, 'test')).toEqual({ ok: false, reason: 'There is no enemy stronghold within 2 steps of Dawnhold.' });
+    expect(declareSiege(w, 'dawnhold', 1, 'test')).toEqual({ ok: false, reason: 'There is no enemy stronghold close enough to march on Dawnhold.' });
     setNode(w, { node: 'highmoor', tier: 1 });
     expect(declareSiege(w, 'highmoor', 1, 'test')).toMatchObject({ ok: true });
     // Both could come from the Throne; the Spire has more to lose.
@@ -63,7 +63,8 @@ describe('a week of siege', () => {
       }
     }
     console.log(Object.entries(table).map(([k, r]) => `${k.padEnd(25)} ${r.outcome} on day ${r.day}, lowest ${r.low}, end ${r.end}`).join('\n'));
-    expect(table['0 players, intensity 1']!.outcome).toBe('victory');
+    // Holding the line takes somebody on the line.
+    expect(table['0 players, intensity 1']!.outcome).toBe('stalemate');
     for (const n of [1, 5, 25]) {
       expect(table[`${n} idle, intensity 2`]!.outcome, `${n} idle`).toBe('defeat');
       expect(table[`${n} busy, intensity 1`]!.outcome, `${n} busy`).toBe('victory');
@@ -161,18 +162,96 @@ describe('outcomes', () => {
   });
 });
 
+describe('nobody there', () => {
+  it('a week without a fight ends in nothing at all, on either side', () => {
+    const { a, w, store, s, team } = besieged(1, 1), p = team[0]!.p, id = s.record.id;
+    setNode(w, { node: 'broken_spire', stronghold: 2 });
+    pushSiege(w, s, 'supply', [p]);
+    a.run(50);
+    const before = { ...w.states.millbrook }, standingBefore = standing(p);
+    setSiege(w, id, { day: 6.9, meter: 0 });
+    a.run(50);
+    store.saves.length = 0;
+    advanceDays(w, 0.25);
+    a.run(1000);
+    expect(s.record).toMatchObject({ outcome: 'stalemate', stage: 'aftermath' });
+    expect(w.states.millbrook).toMatchObject({ tier: before.tier, ruined: false, owner: 'player' });
+    expect(w.states.broken_spire.stronghold).toBe(2);
+    expect(w.war.modifiers).toEqual([]);
+    expect(standing(p)).toBe(standingBefore);
+    expect(p.inv.bag).toEqual([]);
+    expect(store.saves.flatMap((x) => x.change.rewards ?? [])).toEqual([]);
+    expect(cries(w).some((t) => t.startsWith('Hardly a sword was raised for Millbrook'))).toBe(true);
+    expect(notices(team[0]!).filter((t) => /experience/.test(t))).toEqual([]);
+  });
+});
+
+describe('an army without supplies', () => {
+  it('is told apart the moment its stronghold falls, presses less, and has nothing left to raze', () => {
+    const { a, w, s } = besieged(2, 1), id = s.record.id;
+    setSiege(w, id, { day: 3.5, meter: 0 });
+    a.run(1500);
+    const drift = wireSiege(w, s).driftPerHour;
+    setNode(w, { node: 'broken_spire', owner: 'neutral' });
+    a.run(1500);
+    expect(s.record.cutOff).toBe(true);
+    expect(wireSiege(w, s).driftPerHour).toBeCloseTo(drift * CUT_OFF_PRESSURE, 1);
+    expect(w.announcements.filter((m) => m.t === 'notice' && /supply is cut/.test(m.text))).toHaveLength(1);
+    // What the enemy builds there later is not theirs.
+    setNode(w, { node: 'broken_spire', owner: 'ai', stronghold: 2 });
+    a.run(1500);
+    expect(s.record.cutOff).toBe(true);
+    endSiege(w, id, 'victory');
+    a.run(50);
+    expect(w.states.broken_spire).toMatchObject({ owner: 'ai', stronghold: 2 });
+    expect(w.war.modifiers).toMatchObject([{ kind: 'counter_offensive' }]);
+  });
+});
+
+describe('a day is a day', () => {
+  it('one night of grinding neither wins the siege nor makes a champion', () => {
+    const { a, w, s, team } = besieged(1, 1), p = team[0]!.p;
+    for (let i = 0; i < 300; i++) pushSiege(w, s, 'elite', [p]);
+    a.run(50);
+    expect(s.record).toMatchObject({ outcome: null, stage: 'buildup', meter: STAGES.buildup.ceiling });
+    const c = s.tally.get('hero-0')!;
+    expect(c.today).toBeCloseTo(DAILY_EFFORT + (150 - DAILY_EFFORT) * OVERTIME_VALUE, 5);
+    const mine = (siegesFor(w, p) as Extract<ServerMsg, { t: 'sieges' }>).sieges[0]!.contributed;
+    expect(mine.today).toBeCloseTo(c.today!, 1);
+    // Work that the ceiling swallowed is still theirs.
+    expect(mine.mine).toBeGreaterThan(20);
+    w.day++;
+    pushSiege(w, s, 'elite', [p]);
+    expect(s.tally.get('hero-0')).toMatchObject({ day: Math.floor(w.day), today: 0.5 });
+  });
+
+  it('a tired group is not made fresh by one friend who has just got up', () => {
+    const push = (tired: number): number => {
+      const { w, s, team } = besieged(1, 4), all = team.map((t) => t.p);
+      for (const p of all.slice(0, tired)) for (let i = 0; i < 22; i++) pushSiege(w, s, 'elite', [p]);
+      const before = s.record.pushed;
+      pushSiege(w, s, 'elite', all);
+      return s.record.pushed - before;
+    };
+    const fresh = push(0);
+    expect(push(4)).toBeCloseTo(fresh * OVERTIME_VALUE, 6);
+    expect(push(3)).toBeCloseTo(fresh * (0.25 + 0.75 * OVERTIME_VALUE), 6);
+  });
+});
+
 describe('rewards', () => {
   const saved = (id: string, rewards: LoadedCharacter['rewards'], bag = 0): LoadedCharacter => ({
     id, name: 'Asta', classId: 'mage', lease: 'l', version: 1, rewards,
     state: {
-      level: 5, xp: 0, zone: 'frontier', at: null, hp: 50, resource: 50, quests: EMPTY_QUESTS, claimed: [],
+      level: 5, xp: 0, zone: 'frontier', at: null, hp: 50, resource: 50, bank: [], quests: EMPTY_QUESTS, claimed: [],
       inv: { bag: Array.from({ length: bag }, (_, i) => ({ uid: `u${i}`, base: 'x', name: 'x', slot: 'trinket' as const, rarity: 'common' as const, ilvl: 1, stats: {} })), gear: { weapon: null, armor: null, trinket: null }, total: {} },
     },
   });
 
   it('wait for those who are away, and are paid once when they return', () => {
     const { a, w, store, s, team } = besieged(1, 2), [here, away] = [team[0]!.p, team[1]!.p];
-    for (let i = 0; i < 12; i++) pushSiege(w, s, 'clear', [here, away]);
+    // Half a week's work, and not half a night's.
+    for (let i = 0; i < 15; i++) { if (i % 5 === 0) w.day++; pushSiege(w, s, 'clear', [here, away]); }
     removeEntity(a.zone, away.id);
     a.run(50);
     store.saves.length = 0;

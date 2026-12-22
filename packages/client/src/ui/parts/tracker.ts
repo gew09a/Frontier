@@ -2,7 +2,7 @@ import { CARRY_SPEED, MAX_ACTIVE_QUESTS } from '@frontier/shared';
 import { animate, div, flagOf, h, keepFocusOut, shownOf, textOf, type Writer } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bearing, headingOf, metres } from '../logic/compass.ts';
-import { goalCount, goalOf, objective, progressText } from '../logic/quests.ts';
+import { goalCount, objective, progressText } from '../logic/quests.ts';
 import { points, pushOf } from '../logic/siege.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -77,10 +77,10 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
           r.done = done;
           for (let k = 0; k < total; k++) r.steps.children[k]!.classList.toggle('is-done', k < done);
         }
-        const g = goalOf(q), dx = g.x - me.x, dz = g.z - me.z, away = Math.hypot(dx, dz);
+        const g = tracking.aim(q), dx = g.x - me.x, dz = g.z - me.z, away = Math.hypot(dx, dz);
         const here = away <= g.r;
         r.here(here);
-        if (slow || fresh) r.far(here ? 'You are here' : metres(away));
+        if (slow || fresh) r.far(here ? (g.r < 20 && q.def.objective.t === 'kill' && q.status === 'active' ? 'Right here' : 'You are here') : metres(away));
         // Two-degree steps: finer than anyone can see on a 22 px arrow.
         const deg = Math.round(((bearing(dx, dz) - heading) * 90) / Math.PI) * 2;
         if (!here && deg !== r.turn) { r.turn = deg; r.arrow.style.rotate = `${deg}deg`; }

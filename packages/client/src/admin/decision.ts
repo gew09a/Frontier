@@ -2,10 +2,12 @@ import type { NodeId } from '@frontier/shared';
 import type { DiffEntry, DirectiveRecord } from '@frontier/shared/admin';
 import type { DMDirective, Violation } from '@frontier/shared/dm';
 import { emblemOf, standing } from '../ui/logic/world.ts';
-import { sayAction } from './actions.ts';
+import { sayAction, tidyDirective } from './actions.ts';
 import type { Desk } from './desk.ts';
-import { button, div, h, icon, p } from './kit.ts';
-import { byPlace, changeText, origin, placeName, STATUS_TEXT, TENSION_TEXT, trimmedText, valueText } from './words.ts';
+import { drawTextDiff } from './diffView.ts';
+import { pretty } from './jsonText.ts';
+import { button, div, h, icon, p, segments } from './kit.ts';
+import { byPlace, changeText, origin, placeName, stateBeforeAfter, STATUS_TEXT, TENSION_TEXT, trimmedText, valueText } from './words.ts';
 
 /** Which parts of a decision lead somewhere. Without them it is only for reading. */
 export interface DecisionActions { fix(index: number): void; look(place: NodeId | null): void }
@@ -61,6 +63,21 @@ export function drawViolations(into: HTMLElement, d: DMDirective, violations: re
   }
 }
 
+/** Kept while going from one proposal to the next: whoever reads JSON reads it every time. */
+let view: 'words' | 'json' = 'words';
+
+/** The same decision for people who want the data: the world, and the proposal itself. */
+function drawJson(into: HTMLElement, r: DirectiveRecord, open: boolean): void {
+  h('h4', 'js__h', into, { text: 'The world' });
+  const { before, after } = stateBeforeAfter(r.diff);
+  if (r.diff.length) drawTextDiff(into, pretty(before), pretty(after), [open ? 'As it is now' : 'Before', open ? 'If you approve' : 'After']); else p('none', into, 'No fact in the world would change.');
+  h('h4', 'js__h', into, { text: 'The proposal' });
+  const was = pretty(tidyDirective(r.original)), is = pretty(tidyDirective(r.directive));
+  if (was !== is) { drawTextDiff(into, was, is, ['What the DM wrote', open ? 'What you would approve' : 'What was decided on']); return; }
+  p('none', into, 'Exactly as the DM wrote it.');
+  h('pre', 'raw', into, { text: is, tabindex: 0 });
+}
+
 /** Everything somebody needs to decide, most important first. */
 export function drawDecision(into: HTMLElement, desk: Desk, r: DirectiveRecord, act?: DecisionActions): void {
   const d = r.directive, open = r.status === 'PENDING_APPROVAL', tension = TENSION_TEXT[d.tension];
@@ -72,9 +89,15 @@ export function drawDecision(into: HTMLElement, desk: Desk, r: DirectiveRecord, 
 
   if (r.violations.length) drawViolations(into, d, r.violations, act ? (i) => act.fix(i) : undefined);
 
-  const changes = h('section', 'de__part', into);
-  h('h3', 'de__h', changes, { text: open ? 'What would change' : r.status === 'APPROVED' ? 'What changed' : 'What it would have changed' });
-  drawChanges(changes, desk, d, r.diff, act);
+  const changes = h('section', 'de__part', into), head = div('de__hh', changes), words = div('', changes), data = div('js__pair', changes);
+  h('h3', 'de__h', head, { text: open ? 'What would change' : r.status === 'APPROVED' ? 'What changed' : 'What it would have changed' });
+  const show = () => { words.hidden = view === 'json'; data.hidden = view !== 'json'; };
+  const pick = segments('Show the changes', [{ id: 'words', label: 'In words' }, { id: 'json', label: 'JSON' }], view, (v) => { view = v as typeof view; show(); });
+  for (const i of pick.querySelectorAll('input')) i.dataset.k = `view-${i.value}`;
+  head.append(pick);
+  drawChanges(words, desk, d, r.diff, act);
+  drawJson(data, r, open);
+  show();
 
   const trimmed = trimmedText(r);
   if (trimmed.length) {

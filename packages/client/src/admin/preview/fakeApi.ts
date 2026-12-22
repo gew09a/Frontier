@@ -21,7 +21,7 @@ export const wireNode = (s: NodeStates, id: NodeId): WireNode => {
   const n = s[id], cap = tierCap(s, id);
   return { id, owner: n.owner, tier: n.tier, xp: n.xp, need: n.ruined ? RUIN_RECLAIM_XP : n.tier >= 4 ? 0 : TIER_XP[n.tier]!, stronghold: n.stronghold, growth: n.strongholdGrowth, pressure: n.pressure, ruined: n.ruined, cap: cap.cap, capBy: cap.by, rate: xpRate(s, id), damage: 0 };
 };
-const context = (w: FakeWorld): GuardrailContext => ({ gameDay: w.day, states: w.states, activePlayers: w.online, wipeRate: 0.2, activeSieges: w.sieges.map((s) => ({ node: s.node, intensity: s.intensity })), recentSieges: [], worldBossAlive: false });
+const context = (w: FakeWorld): GuardrailContext => ({ gameDay: w.day, states: w.states, activePlayers: w.online, wipeRate: 0.2, activeSieges: w.sieges.map((s) => ({ node: s.node, intensity: s.intensity })), recentSieges: [], worldBossAlive: false, avgLevel: 5.4, affixedNodes: [], lastBossDay: null });
 
 export function fakeDiff(w: FakeWorld, d: DMDirective, violations: readonly Violation[]): DiffEntry[] {
   const out: DiffEntry[] = [], bad = new Set(violations.map((v) => v.index));
@@ -37,8 +37,8 @@ export function fakeDiff(w: FakeWorld, d: DMDirective, violations: readonly Viol
       case 'escalate_siege': add(`sieges.${at}.intensity`, 1, 2, `${name}: the siege grows more intense`); break;
       case 'spawn_siege_quest': add(`quests.${at}`, null, a.title, `${name}: the elder offers “${a.title}”`); break;
       case 'spawn_world_boss': add(`bosses.${at}`, null, a.name, `${name}: the world boss “${a.name}” appears`); break;
-      case 'set_mob_affix': add(`modifiers.${at}`, null, `${a.affix} for ${a.days} days`, `${name}: enemies become ${a.affix}`); break;
-      case 'set_loot_modifier': add(`modifiers.${at}`, null, `+${Math.round(a.rarityBonus * 100)}% for ${a.days} days`, `${name}: better items drop more often`); break;
+      case 'set_mob_affix': add(`modifiers.affix:${at}`, null, { affix: a.affix, days: a.days }, `${name}: enemies become ${a.affix}`); break;
+      case 'set_loot_modifier': add(`modifiers.loot:${at}`, null, { rarityBonus: a.rarityBonus, days: a.days }, `${name}: better items drop more often`); break;
       case 'publish_rumor': add(`rumors.${at}`, null, a.text, `${name}: a rumor spreads: “${a.text}”`); break;
     }
   });
@@ -70,9 +70,9 @@ function telemetry(w: FakeWorld): WorldTelemetrySnapshot {
   return {
     version: 1, takenAt: iso(4 * MIN), gameDay: w.day, population: { online: w.online, active24h: 23, active7d: 61, avgLevel: 5.4, byClass: { warrior: 20, mage: 18, ranger: 23 } },
     nodes: NODE_IDS.map((id) => ({ id, name: NODES[id].name, kind: NODES[id].kind, owner: w.states[id].owner, tier: w.states[id].tier, xp: w.states[id].xp, stronghold: w.states[id].stronghold, pressure: w.states[id].pressure, ruined: w.states[id].ruined, neighbors: [], traffic: id === 'stonewake' ? 340 : 60 })),
-    combat: { kills: 812, deaths: 74, wipeRate: 0.21, bossKills: 2, strongholdsRazed: 1 }, quests: { accepted: 143, completed: 119, byKind: { cull: 80, supply: 39 } },
+    combat: { kills: 812, deaths: 74, wipeRate: 0.21, clearRate: 0.68, bossKills: 2, strongholdsRazed: 1 }, quests: { accepted: 143, completed: 119, byKind: { cull: 80, supply: 39 } },
     sieges: { active: [], recent: [{ node: 'highmoor', outcome: 'victory', endedDay: 7.2, finalMeter: 34 }] },
-    history: w.closed.map((r) => ({ day: r.gameDay, tension: r.directive.tension, summary: r.directive.summary, status: r.status, outcome: r.status === 'APPROVED' ? 'Players razed the Outpost after two days.' : null })),
+    history: w.closed.map((r) => ({ day: r.gameDay, tension: r.directive.tension, summary: r.directive.summary, status: r.status, outcome: r.status === 'APPROVED' ? 'Players razed the Outpost after two days.' : null, note: r.note })),
   };
 }
 

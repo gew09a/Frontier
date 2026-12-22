@@ -1,7 +1,8 @@
 import type { NodeId, WireSiege } from '@frontier/shared';
 import type { Calendar } from '../calendar.ts';
 import { iconClass } from '../icons/index.ts';
-import { effortText, effortOf, isRunning, modifierText, REASSURANCE, siegeNews, tellSiege, whatChanged, type Ground } from '../logic/siege.ts';
+import { effortText, effortOf, isCutOff, isRunning, modifierText, REASSURANCE, siegeNews, tellSiege, whatChanged, type Ground } from '../logic/siege.ts';
+import { nameOf } from '../logic/world.ts';
 import type { Ui } from '../ui.ts';
 import type { Announcer } from './announce.ts';
 import type { Moment } from './moments.ts';
@@ -16,6 +17,8 @@ const ECHO_MS = 1500;
 export interface SiegeTeller {
   /** The end of a siege has told, or is about to tell, what became of this node. */
   covers(id: NodeId): boolean;
+  /** The stronghold behind a siege has just fallen: what that means for the army. '' when it has nothing to do with one. */
+  cutOff(id: NodeId): string;
   /** This node may be about to change hands because of a siege: wait a moment before saying so. */
   involves(id: NodeId): boolean;
   update(now: number): void;
@@ -64,19 +67,20 @@ export function createSiegeNews(ui: Ui, push: (m: Moment) => void, announcer: An
   ui.on('local:notice', (ev) => { if (ev.kind === 'siege') notices.push({ text: ev.text, at: performance.now() }); });
 
   const finish = (e: (typeof ends)[number]) => {
-    const { s } = e, t = tellSiege({ t: 'resolved', s }, calendar.dayMs), won = s.outcome === 'victory';
+    const { s } = e, t = tellSiege({ t: 'resolved', s }, calendar.dayMs), won = s.outcome === 'victory', lost = s.outcome === 'defeat';
     const lines = whatChanged(s, e.was, ground(s));
     if (won) for (const m of state.modifiers) if (m.kind === 'counter_offensive' && (m.node === null || m.node === s.node)) lines.push(`${m.label}: ${modifierText(m)}`);
     push({
       node: s.node, tone: t.tone, title: t.title, text: t.text, weight: 'end', lines,
-      icon: won ? iconClass('mk', 'boon') : iconClass('nd', 'ruin'),
+      icon: lost ? iconClass('nd', 'ruin') : iconClass('mk', won ? 'boon' : 'hold'),
       mine: e.reward || (effortOf(s).mine > 0 ? effortText(s) : ''),
-      calm: won ? '' : REASSURANCE,
+      calm: lost ? REASSURANCE : '',
     });
   };
 
   return {
     covers: (id) => performance.now() - toldAt < 6000 && before.some((s) => s.outcome !== null && (s.node === id || s.from === id)),
+    cutOff(id) { const s = before.find((x) => x.from === id && state.world && isCutOff(x, state.world.nodes)); return s ? `The army before ${nameOf(s.node)} is cut off and presses less.` : ''; },
     involves: (id) => before.some((s) => s.node === id || s.from === id),
     update(now) {
       while (notices.length && now - notices[0]!.at > 250) {

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { finish, type Steps } from '../../../steps.ts';
 import { structureDepthMaterial, toonBatchMaterial } from '../../materials/index.ts';
 import { KIT, type KitId, type Plume } from '../kit/structures.ts';
 import { propGeometry, propGeometrySliced } from '../kit/prop.ts';
@@ -65,14 +66,20 @@ function wreckModel(key: string, harm: Harm, whole: boolean): Model | null {
 const WRECK_ROOM = 2.65;
 
 /** All kit geometry, built once per page. Runs behind the loading screen. */
-function kitModels(): Map<string, Model> {
+function kitModels(): Map<string, Model> { return models ?? finish(kitSteps()); }
+
+/** The same in pieces, one model at a time. */
+export function* kitSteps(): Steps<Map<string, Model>> {
   if (models) return models;
-  models = new Map();
-  for (const id of Object.keys(KIT) as KitId[]) {
+  const made = new Map<string, Model>(), ids = Object.keys(KIT) as KitId[];
+  for (const [i, id] of ids.entries()) {
     const e = KIT[id];
-    for (let v = 0; v < e.variants; v++) models.set(`${id}:${v}`, { near: propGeometry(e.build(v, 0)), far: propGeometry(e.build(v, 1)), plume: e.plume?.(v) ?? null });
+    for (let v = 0; v < e.variants; v++) {
+      made.set(`${id}:${v}`, { near: propGeometry(e.build(v, 0)), far: propGeometry(e.build(v, 1)), plume: e.plume?.(v) ?? null });
+      yield i / ids.length;
+    }
   }
-  return models;
+  return (models = made);
 }
 
 export interface WorldBatch {

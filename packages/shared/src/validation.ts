@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { NODE_IDS, type NodeId } from './data/nodes.ts';
 import { dmDirectiveSchema } from './dm.ts';
+import { isReservedName } from './names.ts';
 import type { ClientMsg } from './protocol.ts';
 
 /**
@@ -14,7 +15,8 @@ const key = z.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
 const slot = z.enum(['weapon', 'armor', 'trinket']);
 const world = z.number().min(-5000).max(5000);
 const NAME_RULE = 'Names are 2 to 16 letters. Spaces, hyphens and apostrophes are fine after the first letter.';
-const characterName = z.string().trim().min(2, NAME_RULE).max(16, NAME_RULE).regex(/^[\p{L}][\p{L}' -]*$/u, NAME_RULE);
+const characterName = z.string().trim().min(2, NAME_RULE).max(16, NAME_RULE).regex(/^[\p{L}][\p{L}' -]*$/u, NAME_RULE)
+  .refine((name) => !isReservedName(name), 'That name belongs to the world, or to whoever runs it. Please pick another.');
 const node = z.enum(NODE_IDS as [NodeId, ...NodeId[]]);
 const classId = z.enum(['warrior', 'mage', 'ranger']);
 
@@ -54,6 +56,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('equip'), uid: key }),
   z.strictObject({ t: z.literal('unequip'), slot }),
   z.strictObject({ t: z.literal('destroyItem'), uid: key }),
+  z.strictObject({ t: z.literal('bank'), action: z.enum(['deposit', 'withdraw']), uid: key }),
   z.strictObject({ t: z.literal('quest'), action: z.enum(['accept', 'abandon', 'turnin']), questId: key }),
   z.strictObject({ t: z.literal('respawn') }),
   z.strictObject({ t: z.literal('chat'), text: z.string().trim().min(1).max(200) }),

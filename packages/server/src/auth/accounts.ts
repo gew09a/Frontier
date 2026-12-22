@@ -2,7 +2,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import { tokenSchema } from '@frontier/shared/validation';
 import type { Database } from '../db/database.ts';
 import { ApiError } from '../http/errors.ts';
-import { HashingOverloaded, hashPassword, needsRehash, verifyPassword } from './password.ts';
+import { Overloaded } from './fairQueue.ts';
+import { hashPassword, needsRehash, verifyPassword } from './password.ts';
 
 export interface Account { id: string; username: string }
 export interface SignedIn { token: string; account: Account }
@@ -10,8 +11,9 @@ export interface SignedIn { token: string; account: Account }
 export interface Identity { accountId: string; session: string }
 
 export interface Accounts {
-  register(username: string, password: string): Promise<SignedIn>;
-  login(username: string, password: string): Promise<SignedIn>;
+  /** `from`: the network of whoever asks. When many do at once, networks take turns. */
+  register(username: string, password: string, from?: string): Promise<SignedIn>;
+  login(username: string, password: string, from?: string): Promise<SignedIn>;
   /** Ends the login and returns it, or null when it had already ended. */
   logout(token: string): Promise<Identity | null>;
   /** Null for tokens that are malformed, unknown, signed out or expired. */
@@ -32,17 +34,17 @@ export function createAccounts(db: Database): Accounts {
     return { token, account };
   };
   const hashing = <T>(work: Promise<T>): Promise<T> => work.catch((err: unknown) => {
-    if (err instanceof HashingOverloaded) throw new ApiError('rate_limited', 'Many people are logging in right now. Try again in a moment.', 5);
+    if (err instanceof Overloaded) throw new ApiError('rate_limited', 'Many people are logging in right now. Try again in a moment.', 5);
     throw err;
   });
   const taken = (username: string): ApiError => new ApiError('username_taken', `The username "${username}" is taken.`);
 
   return {
-    async register(username, password) {
+    async register(username, password, from) {
       const key = username.toLowerCase();
       // Saves the expensive hash in the common case; the unique key below is what decides.
       if ((await db.query('select 1 from accounts where username_key = $1', [key])).count > 0) throw taken(username);
-      const hash = await hashing(hashPassword(password));
+      const hash = await hashing(hashPassword(password, undefined, from));
       const made = await db.query<Account>(
         'insert into accounts (username, username_key, password_hash, last_login_at) values ($1, $2, $3, now()) on conflict (username_key) do nothing returning id, username',
         [username, key, hash],
@@ -52,13 +54,13 @@ export function createAccounts(db: Database): Accounts {
       return openSession(account);
     },
 
-    async login(username, password) {
+    async login(username, password, from) {
       const found = await db.query<Account & { password_hash: string }>('select id, username, password_hash from accounts where username_key = $1', [username.toLowerCase()]);
       const row = found.rows[0];
-      const ok = await hashing(verifyPassword(password, row?.password_hash ?? null));
+      const ok = await hashing(verifyPassword(password, row?.password_hash ?? null, from));
       // One answer for both cases: which usernames exist is nobody's business.
       if (!row || !ok) throw new ApiError('bad_credentials', 'That username and password do not match.');
-      const fresh = needsRehash(row.password_hash) ? await hashing(hashPassword(password)) : null;
+      const fresh = needsRehash(row.password_hash) ? await hashing(hashPassword(password, undefined, from)) : null;
       await db.query('update accounts set last_login_at = now(), password_hash = coalesce($2, password_hash) where id = $1', [row.id, fresh]);
       return openSession({ id: row.id, username: row.username });
     },

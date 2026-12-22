@@ -12,8 +12,8 @@ export function createPrompt(ui: Ui): Part {
   return {
     update() {
       const e = state.interactId === null ? undefined : state.entities.get(state.interactId);
-      // While talking, the conversation has the keys.
-      const on = !!e && !ui.windows.isOpen('offers');
+      // While talking, the conversation has the keys. An open storehouse needs no invitation.
+      const on = !!e && !ui.windows.isOpen('offers') && !ui.windows.isOpen('bank');
       shown(on);
       if (!on) return;
       key(ui.key('interact'));

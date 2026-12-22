@@ -43,6 +43,12 @@ async function fightUntil(done: () => Promise<boolean>, timeout = 150_000): Prom
   await page.evaluate(() => window.__GAME_DEBUG__!.setMove(0, 0));
 }
 
+/** Whoever falls together with the last raider, or while the photographer is at work, has done it all the same and gets up first. */
+const onMyFeet = () => expect(async () => {
+  await page.evaluate(() => { const d = window.__GAME_DEBUG__!; if (d.player!.state === 'dead') d.respawn(); });
+  expect(await read(page, (d) => d.player!.state)).not.toBe('dead');
+}).toPass({ timeout: 20_000, intervals: [500] });
+
 test.describe.serial('M4 a new player in the living world', () => {
   test('wakes up in Dawnhold and finds it on the map', { tag: '@smoke' }, async () => {
     await newPlayer(page, 'juno.e2e', 'Juno', 'Warrior');
@@ -135,6 +141,7 @@ test.describe.serial('M4 a new player in the living world', () => {
     await fightUntil(async () => (await cull()) === 'ready');
     await snap(page, 'm4-quest-ready');
 
+    await onMyFeet();
     const back = nodePoints('dawnhold').respawn;
     await travel(page, back.x, back.z);
     // Nobody hands in a quest in the middle of a fight.

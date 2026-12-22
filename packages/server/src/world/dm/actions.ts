@@ -16,7 +16,7 @@ type Lever<T extends DMAction['type']> = (w: LivingWorld, a: Extract<DMAction, {
 /** What one step of strength is worth. */
 const PRESSURE_PER_STRENGTH = 15;
 const GROWTH_PER_STRENGTH = 12;
-/** At 100 a node would fall, or a stronghold grow, moments later. That is a decision of its own, not a side effect of this one. */
+/** At 100 the enemy has all it needs to build there. The last bit it has to gather by itself. */
 const BRINK = 95;
 const PATROL_DAYS = 1;
 const BOSS_DAYS = 2;

@@ -213,6 +213,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     unequip(slot) { send({ t: 'unequip', slot }); },
     destroyItem(uid) { send({ t: 'destroyItem', uid }); },
     quest(action, questId) { send({ t: 'quest', action, questId }); },
+    bank(action, uid) { send({ t: 'bank', action, uid }); },
     respawn() { send({ t: 'respawn' }); },
     chat(text) { const s = text.trim().slice(0, 200); if (s) send({ t: 'chat', text: s }); },
     dev(cmd) { if (state.dev) send({ t: 'dev', cmd }); },

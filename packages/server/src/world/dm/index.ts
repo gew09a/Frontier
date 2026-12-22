@@ -15,7 +15,7 @@ import { rehearse } from './rehearsal.ts';
  */
 
 /** What only the database knows. */
-export interface DmFacts { activePlayers: number; wipeRate: number; recentSieges: { node: NodeId; endedDay: number }[] }
+export interface DmFacts { activePlayers: number; wipeRate: number; recentSieges: { node: NodeId; endedDay: number }[]; avgLevel: number; /** Game day of the last approved world boss. */ lastBossDay: number | null }
 
 export function guardrailContext(w: LivingWorld, facts: DmFacts): GuardrailContext {
   const { sieges, modifiers } = w.war;
@@ -24,6 +24,7 @@ export function guardrailContext(w: LivingWorld, facts: DmFacts): GuardrailConte
     activeSieges: sieges.filter(isRunning).map((s) => ({ node: s.record.nodeId, intensity: s.record.intensity })),
     // One that has just been decided is over for the players, though its aftermath still runs.
     recentSieges: [...facts.recentSieges, ...sieges.filter((s) => !isRunning(s)).map((s) => ({ node: s.record.nodeId, endedDay: w.day }))],
+    avgLevel: facts.avgLevel, lastBossDay: facts.lastBossDay, affixedNodes: modifiers.flatMap((m) => (m.kind === 'affix' && m.node !== null ? [m.node] : [])),
     worldBossAlive: modifiers.some((m) => m.kind === 'boss') || sieges.some((s) => isRunning(s) && s.record.bossSpawned && !s.record.bossKilled),
   };
 }

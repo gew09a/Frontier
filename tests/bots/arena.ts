@@ -112,6 +112,8 @@ export function createArena(zoneDef: ZoneDef, seed = 1, options: WorldOptions = 
           }
         }
         tickWorld(world, next);
+        // On a real server one broken entity is put out quietly. In a test it is a defect.
+        for (const f of zone.faults.splice(0)) throw new Error(`${f.what} failed for ${f.e?.name}`, { cause: f.err });
         for (const e of zone.events) log.push({ ...e.ev, t: next });
         zone.events.length = 0;
         for (const s of players) { s.messages.push(...s.p.outbox); s.p.outbox.length = 0; }

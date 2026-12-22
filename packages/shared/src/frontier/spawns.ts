@@ -16,6 +16,15 @@ const RAIDER_CAMPS: EnemyId[][] = [
   ['brute', 'cultist'],
 ];
 
+/** Where new characters learn the game (as in the dungeon master's guardrails). */
+const isStarter = (id: NodeId): boolean => NODES[id].kind === 'player' && NODES[id].mobLevel[1] <= 3;
+/** `out`: 0 for the camp closest to the village, 1 for the one farthest away. One raider is a lesson, two are a test, and three are for people who have friends by now. */
+function starterCamp(out: number, no: number, [lo, hi]: readonly [number, number]): { list: EnemyId[]; level: number } {
+  if (out < 0.5) return { list: [no % 3 === 2 ? 'cultist' : 'skirmisher'], level: lo };
+  if (out < 0.8) return { list: ['skirmisher', 'cultist'], level: lo };
+  return { list: RAIDER_CAMPS[no % 3]!, level: hi - 1 };
+}
+
 function freeSpot(rng: () => number, cx: number, cz: number, d0: number, d1: number, taken: { x: number; z: number }[], solid: { x: number; z: number; r: number }[], roadGap: number): { x: number; z: number } | null {
   for (let i = 0; i < 80; i++) {
     const a = rng() * Math.PI * 2, d = d0 + rng() * (d1 - d0);
@@ -59,13 +68,16 @@ export function nodeSpawns(id: NodeId, states: NodeStates): NodeSpawn[] {
 
   // Raider camps in the wilds around the node. Pressure from AI neighbours adds more.
   const pressure = neighbors(id).reduce((n, nb) => n + (states[nb].owner === 'ai' ? 1 : 0), 0);
-  const camps = (def.kind === 'player' ? 8 : 5) + Math.min(2, pressure) + (s.ruined ? 2 : 0);
+  const starter = isStarter(id), camps = (starter ? 11 : def.kind === 'player' ? 8 : 5) + Math.min(2, pressure) + (s.ruined ? 2 : 0);
   for (let c = 0; c < camps; c++) {
     const spot = freeSpot(rng, def.x, def.z, def.radius + 9, def.influence - 4, taken, near, 7);
     if (!spot) continue;
     taken.push(spot);
-    const list = RAIDER_CAMPS[def.kind === 'player' && hi <= 3 ? Math.floor(rng() * 3) : Math.floor(rng() * RAIDER_CAMPS.length)]!;
-    group(spot.x, spot.z, list, c, 'raider', level(rng()));
+    if (!starter) group(spot.x, spot.z, RAIDER_CAMPS[Math.floor(rng() * RAIDER_CAMPS.length)]!, c, 'raider', level(rng()));
+  }
+  if (starter) {
+    const away = (p: { x: number; z: number }): number => Math.hypot(p.x - def.x, p.z - def.z);
+    [...taken].sort((a, b) => away(a) - away(b)).forEach((spot, c, all) => { const { list, level: lvl } = starterCamp(c / Math.max(1, all.length - 1), c, def.mobLevel); group(spot.x, spot.z, list, c, 'raider', lvl); });
   }
   if (s.ruined) for (let c = 0; c < 4; c++) {
     const spot = freeSpot(rng, def.x, def.z, 9, 24, [], out.map((o) => ({ x: o.x, z: o.z, r: 6 })), 4);

@@ -56,11 +56,15 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   return { zones, tick: 0, now, startZone, living };
 }
 
-export function tickWorld(world: World, now: number): void {
+/** `now` is when the tick was due, `lateMs` how much later it really runs. */
+export function tickWorld(world: World, now: number, lateMs = 0): void {
   world.tick++;
   world.now = now;
-  for (const zone of world.zones.values()) tickZone(zone, now);
+  let failed: unknown = null;
+  // The training ground has nothing to do with trouble at the front.
+  for (const zone of world.zones.values()) try { tickZone(zone, now, lateMs); } catch (err) { failed ??= err; }
   for (const zone of world.zones.values()) for (const d of zone.departures.splice(0)) movePlayer(world, d.player, d.to, d.at);
+  if (failed) throw failed;
 }
 
 export const zoneOf = (world: World, p: PlayerEntity): Zone => world.zones.get(p.zoneId)!;
@@ -129,6 +133,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.self.xp = xp;
   p.self.xpNext = xpToNext(level);
   p.inv = state.inv;
+  p.bank = state.bank;
   p.quests = state.quests;
   if (world.living) dropStaleQuests(world.living, p);
   recalcStats(p);

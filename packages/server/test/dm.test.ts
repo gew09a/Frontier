@@ -16,7 +16,7 @@ import type { WorldSnapshot } from '../src/world/types.ts';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 import { cries, last, recorder, type Store } from './siegeField.ts';
 
-const FACTS: DmFacts = { activePlayers: 25, wipeRate: 0.1, recentSieges: [] };
+const FACTS: DmFacts = { activePlayers: 25, wipeRate: 0.1, recentSieges: [], avgLevel: 10, lastBossDay: null };
 const directive = (...actions: DMAction[]): DMDirective => ({ version: 1, summary: 's', tension: 'rising', reasoning: 'r', actions });
 interface Realm { a: Arena; w: LivingWorld; store: Store }
 /** Ashen Ford is free, Broken Spire an Outpost, Millbrook and Highmoor towns, and Stonewake is under siege. */
@@ -224,15 +224,17 @@ describe('affixes', () => {
     for (const o of calm) { expect(o.affix).toBeNull(); expect(o.activeAuras).toEqual([]); }
   });
 
-  it('swift: a fifth faster, still slower than a player', () => {
+  it('swift: a fifth faster, at the usual run and in a long chase', () => {
     const { a, e, s } = duel('swift');
     s.p.move.x += 40; a.zone.grid.update(s.p);
     e.threat.entries.clear();
     damage(a.zone, snapshotAttacker(s.p), e, { base: 1, coeff: 0, school: 'physical', abil: null, kind: 'direct' });
-    let top = 0;
-    a.run(3000, () => { top = Math.max(top, e.spd); });
-    expect(top).toBeCloseTo(5.4 * 1.2, 1);
-    expect(top).toBeLessThan(6.6);
+    let run = 0, chase = 0;
+    a.run(4500, () => { if (e.ai.rush === 0) run = Math.max(run, e.spd); chase = Math.max(chase, e.spd); });
+    expect(run).toBeCloseTo(e.def.speed * 1.2, 1);
+    // The leash ends it shortly before the very top.
+    expect(chase).toBeGreaterThan(run + 1.5);
+    expect(chase).toBeLessThanOrEqual(e.def.chaseSpeed * 1.2 + 0.01);
   });
 
   it('armored: blades bite less, spells do not care', () => {

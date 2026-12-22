@@ -4,7 +4,7 @@
  */
 import type * as THREE from 'three';
 import type { MobAffix,
-  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId,
+  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId,
 } from '@frontier/shared';
 
 // ── State the presentation layer reads (never writes) ───────────────────────────
@@ -43,6 +43,9 @@ export interface PredictedCast { abil: string; start: number; end: number; confi
 export interface WorldView { readonly day: number; readonly dayMs: number; readonly nodes: ReadonlyMap<NodeId, WireNode> }
 export interface QuestView { readonly log: readonly WireQuest[]; /** Quest whose supply crate I am carrying. */ readonly carrying: string | null }
 
+/** What lies in my storehouse. A new object after every change. */
+export interface BankView { readonly items: readonly ItemInstance[]; readonly size: number }
+
 export interface ClientState {
   readonly connected: boolean;
   readonly zone: ZoneId | null;
@@ -69,6 +72,8 @@ export interface ClientState {
   /** Null in zones without nodes, and until the server has sent the map. */
   readonly world: WorldView | null;
   readonly quests: QuestView;
+  /** null while I am not standing at an open storehouse. */
+  readonly bank: BankView | null;
   /** Every siege in the world, also while I am elsewhere. New arrays after every 'sieges' message; empty in peace. */
   readonly sieges: readonly WireSiege[];
   readonly modifiers: readonly WireModifier[];
@@ -93,6 +98,8 @@ export interface Intents {
   unequip(slot: GearSlot): void;
   destroyItem(uid: string): void;
   quest(action: 'accept' | 'abandon' | 'turnin', questId: string): void;
+  /** Between bag and storehouse; the answer is a new state.bank and state.inv. */
+  bank(action: 'deposit' | 'withdraw', uid: string): void;
   respawn(): void;
   chat(text: string): void;
   dev(cmd: import('@frontier/shared').DevCommand): void;
@@ -118,6 +125,8 @@ export type ClientEvent =
   /** state.world has been replaced; `changed` lists every node on the first message after joining. */
   | { e: 'local:world'; changed: readonly NodeId[] }
   | { e: 'local:quests' }
+  /** state.bank has been replaced: opened, changed, or closed. */
+  | { e: 'local:bank' }
   /** state.sieges and state.modifiers have been replaced. */
   | { e: 'local:sieges' }
   /** A quest giver answered: open the dialog. */
@@ -182,7 +191,7 @@ export interface EnvironmentView {
   update(dt: number, timeSec: number, focus: THREE.Vector3): void;
   dispose(): void;
 }
-/** render/env/index.ts exports `createEnvironment: CreateEnvironment`. */
+/** render/env/index.ts and render/env/frontier/index.ts each export one. */
 export type CreateEnvironment = (zone: ZoneDef) => EnvironmentView;
 
 // ── Plug-ins mounted by Game (M2+) ──────────────────────────────────────────────

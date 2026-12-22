@@ -54,6 +54,8 @@
 .ws__l { position: absolute; left: 50%; top: calc(100% + 5px); translate: -50% 0; text-align: center; white-space: nowrap; -webkit-text-stroke: 4px #f3e6c4; paint-order: stroke fill; } .ws__l.is-beside { left: calc(100% + 10px); top: 50%; translate: 0 -50%; text-align: left; }
 .ws__n { font: 700 17px/1.05 var(--serif); } .ws__k { font: 700 13px/1.15 var(--sans); color: #4e3626; } .ws[data-side=theirs] .ws__l * { color: #8a1424; }
 
+/* Two columns of JSON need the room more than the map does. */
+.inbox:has(.js__pair:not([hidden])) { grid-template-columns: 252px minmax(0, 1fr); } .inbox:has(.js__pair:not([hidden])) > .in__side { display: none; }
 @media (max-width: 1160px) { .inbox { grid-template-columns: 232px minmax(0, 1fr); } .in__side { display: none; } }
 @media (max-width: 720px) {
   .inbox { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }

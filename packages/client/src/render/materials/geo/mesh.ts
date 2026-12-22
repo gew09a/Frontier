@@ -85,7 +85,8 @@ export function createMeshBuilder(skinned = true): MeshBuilder {
         const facet: Facet = { g: id, nx: q.n[0] / l, ny: q.n[1] / l, nz: q.n[2] / l, x: q.c[0] / q.k, y: q.c[1] / q.k, z: q.c[2] / q.k };
         c.copy(tone(typeof paint.c === 'string' ? paint.c : paint.c(facet)));
         const glow = typeof paint.glow === 'function' ? paint.glow(facet) : paint.glow ?? 0;
-        if (glow <= 0) {
+        // A faint glow is still painted stone; only real lights are flat.
+        if (glow < 0.3) {
           const v = paint.v ?? 0.05, top = paint.top ?? 0.13;
           c.getHSL(hsl);
           const j = (hash(seed + id * 3.7) - 0.5) * 2;

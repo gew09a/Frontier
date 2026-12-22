@@ -4,7 +4,8 @@ import { MAX_CHARACTERS, characterIdSchema, nameKey } from '@frontier/shared/val
 import { ApiError } from '../http/errors.ts';
 import type { Database, Sql } from './database.ts';
 import { questLogFrom, type QuestChanges, type QuestRow } from './quests.ts';
-import { inventoryFrom, type CharacterState, type ItemChanges, type ItemRow, type LoadedCharacter, type WaitingReward } from './state.ts';
+import { earningsProblem, itemProblem, quarantine, questProblem, sift } from './rows.ts';
+import { belongingsFrom, hasGaps, type CharacterState, type ItemChanges, type ItemRow, type LoadedCharacter, type WaitingReward } from './state.ts';
 
 /** A character as the selection screen sees it. */
 export interface CharacterSummary { id: string; name: string; classId: ClassId; level: number; zone: string; createdAt: string; lastPlayedAt: string | null }
@@ -84,7 +85,7 @@ interface CharacterRow {
   hp: number | null; resource: number | null; save_version: string;
 }
 
-export function createCharacterStore(db: Database): CharacterStore {
+export function createCharacterStore(db: Database, log: (line: string) => void = () => {}): CharacterStore {
   /** PostgreSQL would answer a malformed id with an error; to us it is just an id nobody has. */
   const valid = (id: string): boolean => characterIdSchema.safeParse(id).success;
 
@@ -129,14 +130,18 @@ export function createCharacterStore(db: Database): CharacterStore {
         );
         const c = found.rows[0];
         if (!c) return null;
-        const items = await sql<ItemRow>('select uid, base, name, slot, rarity, ilvl, stats, location, bag_pos from character_items where character_id = $1', [id]);
-        const quests = await sql<QuestRow>('select quest_id, status, def, progress, cooldown_until from character_quests where character_id = $1 order by accepted_at, quest_id', [id]);
-        const rewards = await sql<WaitingReward>('select id, payload from pending_rewards where character_id = $1 and claimed_at is null order by created_at, id', [id]);
+        // What the game cannot make sense of is put away, not played with.
+        const items = sift((await sql<ItemRow>('select uid, base, name, slot, rarity, ilvl, stats, location, bag_pos from character_items where character_id = $1 order by bag_pos', [id])).rows, itemProblem);
+        await quarantine(sql, 'character_items', items.bad.map((b) => ({ key: b.row.uid, problem: b.problem })), id, log);
+        const quests = sift((await sql<QuestRow>('select quest_id, status, def, progress, cooldown_until from character_quests where character_id = $1 order by accepted_at, quest_id', [id])).rows, (q) => (q.status === 'cooldown' ? null : questProblem(q.def)));
+        await quarantine(sql, 'character_quests', quests.bad.map((b) => ({ key: b.row.quest_id, problem: b.problem })), id, log);
+        const rewards = sift((await sql<WaitingReward>('select id, payload from pending_rewards where character_id = $1 and claimed_at is null order by created_at, id', [id])).rows, (r) => earningsProblem(r.payload));
+        await quarantine(sql, 'pending_rewards', rewards.bad.map((b) => ({ key: b.row.id, problem: b.problem })), id, log);
         return {
-          id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.rows,
+          id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.good, gaps: hasGaps(items.good),
           state: {
             level: c.level, xp: c.xp, zone: c.zone, at: c.x === null ? null : { x: c.x, z: c.z!, yaw: c.yaw! },
-            hp: c.hp, resource: c.resource, inv: inventoryFrom(items.rows), quests: questLogFrom(quests.rows), claimed: [],
+            hp: c.hp, resource: c.resource, ...belongingsFrom(items.good), quests: questLogFrom(quests.good), claimed: [],
           },
         };
       });

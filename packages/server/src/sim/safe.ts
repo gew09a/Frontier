@@ -1,10 +1,11 @@
+import type { NodeId } from '@frontier/shared';
 import type { Zone } from './zone.ts';
 
 /**
  * Ground that enemies never enter. Two strengths: around every spawn point there is a small circle
- * they stop at, and a player-held town is a refuge they do not even look into.
+ * they stop at, and a player-held town is a refuge they do not even look into. A siege can shrink it (world/refuge.ts).
  */
-export interface SafeCircle { x: number; z: number; r: number; town: boolean }
+export interface SafeCircle { /** Null in the sandbox. */ node: NodeId | null; x: number; z: number; r: number; town: boolean }
 
 /** The safe circle that matters for someone at (x, z): the one they are in, or about to touch. */
 export function nearbySafe(zone: Zone, x: number, z: number, margin = 3): SafeCircle | undefined {

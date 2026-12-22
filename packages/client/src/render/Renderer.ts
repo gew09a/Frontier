@@ -1,13 +1,11 @@
 import * as THREE from 'three';
 import type { ClientSettings, EnvironmentView } from '../contracts.ts';
+import { createAdaptive } from './adaptive.ts';
 import { applyRendererGrade } from './materials/index.ts';
 
 const MAX_DPR = 2;
-/** Resolution steps back and forth; below 0.55 the picture falls apart, so CPU-bound machines keep it. */
-const MIN_SCALE = 0.55;
-const SCALE_STEP = 0.85;
-const SLOW_FPS = 50;
-const FAST_FPS = 58;
+/** Parts of a scenery that are not in the same place in the next picture, or are only painted on the sky. */
+const PASSING: ReadonlySet<string> = new Set(['sky', 'skyline', 'puffs', 'drift', 'foliage', 'motes']);
 
 export interface RenderStats { drawCalls: number; triangles: number }
 
@@ -18,9 +16,13 @@ export interface RendererOptions { quality: RenderQuality; settings: ClientSetti
 export interface GraphicsBackend {
   readonly canvas: HTMLCanvasElement;
   render(scene: THREE.Scene, camera: THREE.Camera): void;
+  /** Build the shaders of everything in `scene`, seen or not, without drawing it. */
+  compile(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
   setSize(width: number, height: number, pixelRatio: number): void;
   setShadows(on: boolean): void;
   setExposure(v: number): void;
+  /** What stands in front of nothing, as seen by this camera: one byte per pixel, bottom row first, 0 where the sky shows. */
+  shapes(scene: THREE.Scene, camera: THREE.Camera, width: number, height: number): Uint8Array;
   readonly stats: RenderStats;
   dispose(): void;
 }
@@ -37,12 +39,32 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       stats.drawCalls = gl.info.render.calls;
       stats.triangles = gl.info.render.triangles;
     },
+    async compile(scene, camera) {
+      // Without this extension there is nothing to wait for, and three.js complains about being asked to.
+      if (gl.extensions.has('KHR_parallel_shader_compile')) await gl.compileAsync(scene, camera); else gl.compile(scene, camera);
+    },
     setSize(w, h, ratio) {
       gl.setPixelRatio(ratio);
       gl.setSize(w, h, false);
     },
     setShadows(on) { gl.shadowMap.enabled = on; },
     setExposure(v) { gl.toneMappingExposure = v; },
+    shapes(scene, camera, w, h) {
+      const target = new THREE.WebGLRenderTarget(w, h), flat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: THREE.DoubleSide });
+      const { background, overrideMaterial } = scene, shadows = gl.shadowMap.enabled, clear = gl.getClearColor(new THREE.Color()), clearAlpha = gl.getClearAlpha(), rgba = new Uint8Array(w * h * 4), out = new Uint8Array(w * h);
+      scene.background = null; scene.overrideMaterial = flat; gl.shadowMap.enabled = false;
+      gl.setClearColor(0, 0);
+      gl.setRenderTarget(target);
+      gl.clear();
+      gl.render(scene, camera);
+      gl.readRenderTargetPixels(target, 0, 0, w, h, rgba);
+      gl.setRenderTarget(null);
+      gl.setClearColor(clear, clearAlpha);
+      scene.background = background; scene.overrideMaterial = overrideMaterial; gl.shadowMap.enabled = shadows;
+      target.dispose(); flat.dispose();
+      for (let i = 0; i < out.length; i++) out[i] = rgba[i * 4]! > 127 ? 1 : 0;
+      return out;
+    },
     stats,
     dispose() { gl.dispose(); },
   };
@@ -59,6 +81,15 @@ export interface Renderer {
   setQuality(q: RenderQuality): void;
   /** Show this scenery instead of the last one. The caller owns both. */
   setEnvironment(env: EnvironmentView | null): void;
+  /** Compile a scenery that is not on screen yet, with the characters and lights it will be seen with. */
+  prepare(env: EnvironmentView, extras: readonly THREE.Object3D[]): Promise<void>;
+  /** Compile whatever is in the scene now and has not been drawn, such as effects waiting for their first use. */
+  warm(): void;
+  /** For tests and tools: how high the land and what is built on it reach into the sky, per column, as a share of the picture. */
+  skyline(columns: number): number[];
+  /** The graphics card has forgotten everything (driver reset, laptop switching cards). Nothing is drawn until it is back. */
+  readonly lost: boolean;
+  onLost: ((lost: boolean) => void) | null;
   /** The environment has already moved its sun, sky and shadow frustum for this frame. */
   render(frameMs: number): void;
   dispose(): void;
@@ -76,17 +107,13 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
 
   let env: EnvironmentView | null = null;
   let width = 1, height = 1;
-  let scale = 1;
   let ratio = 1;
-  let slowMs = 0, fastMs = 0, avgMs = 16;
-  /** After lowering resolution did not help, stop trying: the CPU is the limit, not the pixels. */
-  let scalingHelps = true;
-  let avgBeforeDrop = 0;
+  const fit = createAdaptive();
 
   const applySize = () => {
     width = Math.max(1, window.innerWidth);
     height = Math.max(1, window.innerHeight);
-    ratio = quality === 'low' ? 0.5 : Math.max(0.5, Math.min(MAX_DPR, window.devicePixelRatio || 1) * scale);
+    ratio = quality === 'low' ? 0.5 : Math.max(0.5, Math.min(MAX_DPR, window.devicePixelRatio || 1) * fit.scale);
     backend.setSize(width, height, ratio);
     camera.aspect = width / height;
     // Keep the horizontal view on narrow windows: seeing flankers matters more than seeing sky.
@@ -96,40 +123,29 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   applySize();
   window.addEventListener('resize', applySize);
 
-  const adaptResolution = (frameMs: number) => {
-    // A single hitch (loading, tab switch) says nothing about fill rate.
-    if (quality !== 'auto' || frameMs > 250) return;
-    avgMs += (frameMs - avgMs) * 0.05;
-    const fps = 1000 / avgMs;
-    slowMs = fps < SLOW_FPS ? slowMs + frameMs : 0;
-    fastMs = fps > FAST_FPS ? fastMs + frameMs : 0;
-    if (slowMs > 1500 && scalingHelps && scale > MIN_SCALE) {
-      if (avgBeforeDrop > 0 && avgMs > avgBeforeDrop * 0.95 && scale < 0.8) {
-        scalingHelps = false;
-        scale = 1;
-      } else {
-        avgBeforeDrop = avgMs;
-        scale = Math.max(MIN_SCALE, scale * SCALE_STEP);
-      }
-      slowMs = 0;
-      applySize();
-    } else if (fastMs > 8000 && scale < 1) {
-      scale = Math.min(1, scale / SCALE_STEP);
-      fastMs = 0;
-      avgBeforeDrop = 0;
-      applySize();
-    }
+  // three.js uploads everything again after a restore; it only has to be allowed to happen.
+  let lost = false;
+  const onContextLost = (e: Event) => { e.preventDefault(); lost = true; self.onLost?.(true); };
+  const onContextRestored = () => { lost = false; applySize(); self.onLost?.(false); };
+  canvas.addEventListener('webglcontextlost', onContextLost);
+  canvas.addEventListener('webglcontextrestored', onContextRestored);
+
+  const mood = (e: EnvironmentView) => {
+    const shadows = opts.settings.shadows && quality !== 'low' && (fit.shadows || quality === 'high');
+    backend.setShadows(shadows);
+    e.sun.castShadow = shadows;
   };
 
-  return {
-    scene, camera,
+  const self: Renderer = {
+    scene, camera, onLost: null,
+    get lost() { return lost; },
     stats: backend.stats,
     get width() { return width; },
     get height() { return height; },
     get pixelRatio() { return ratio; },
     setQuality(q) {
       quality = q;
-      scale = 1;
+      fit.reset();
       applySize();
     },
     setEnvironment(next) {
@@ -138,12 +154,32 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
       env = next;
       if (next) scene.add(next.object);
     },
+    async prepare(next, extras) {
+      // A stage of its own: the login scene goes on in front of it. Fog and shadows are part of a shader.
+      const stage = new THREE.Scene();
+      stage.fog = new THREE.Fog(0, 1, 2);
+      stage.background = background;
+      stage.add(next.object, ...extras);
+      mood(next);
+      await backend.compile(stage, camera);
+      stage.clear();
+    },
+    warm() { void backend.compile(scene, camera); },
+    skyline(columns) {
+      const rows = Math.round(columns / camera.aspect), hidden: THREE.Object3D[] = [];
+      const hide = (o: THREE.Object3D) => { if (o.visible) { o.visible = false; hidden.push(o); } };
+      // Only what stands there for good: no people, no weather, no smoke, no mountains on the horizon.
+      for (const o of scene.children) if (o !== env?.object) hide(o);
+      env?.object.traverse((o) => { if (PASSING.has(o.name)) hide(o); });
+      const seen = backend.shapes(scene, camera, columns, rows);
+      for (const o of hidden) o.visible = true;
+      return Array.from({ length: columns }, (_, x) => { for (let y = rows - 1; y >= 0; y--) if (seen[y * columns + x]) return (y + 1) / rows; return 0; });
+    },
     render(frameMs) {
-      adaptResolution(frameMs);
+      if (lost) return;
+      if (quality === 'auto' && fit.frame(frameMs)) applySize();
       if (env) {
-        const shadows = opts.settings.shadows && quality !== 'low';
-        backend.setShadows(shadows);
-        env.sun.castShadow = shadows;
+        mood(env);
         background.copy(env.mood.sky);
         fog.color.copy(env.mood.fog);
         fog.near = env.mood.fogNear;
@@ -154,7 +190,10 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     },
     dispose() {
       window.removeEventListener('resize', applySize);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       backend.dispose();
     },
   };
+  return self;
 }

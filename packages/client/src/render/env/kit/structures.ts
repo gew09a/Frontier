@@ -5,6 +5,7 @@ import type { Detail } from './carpentry.ts';
 import { campfire, campTent, chapel, cottage, field, guildhall, longhouse, market, smithy, statue, storehouse, townhouse, waystone, well, windmill } from './settlement.ts';
 import { grandSpire, keep, palisade, palisadeGate, roundTower, stoneGate, stoneWall, townBanner, watchtower } from './fortress.ts';
 import { ashTower, boneTotem, cage, cinderCitadel, darkKeep, emberBrazier, lavaForge, obsidianGate, obsidianTower, obsidianWall, spikeGate, spikeWall, warBannerPole, warTent } from './horde.ts';
+import { gild, metroGate, metroHouse, metroTower, metroWall } from './metropolis.ts';
 import { ruinHouse, ruinWall, rubble } from './ruins.ts';
 import { boulder, deadTree, pine, shards, tree } from './index.ts';
 import { part, type Prop } from './prop.ts';
@@ -21,7 +22,9 @@ export interface KitEntry {
 }
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
-export type KitId = StructureKind | 'ash_tower' | ScatterKind;
+export type KitId = StructureKind | 'ash_tower' | ScatterKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel';
+/** What a Metropolis builds where a City would build something plainer. Same footprints. */
+const METRO: Readonly<Partial<Record<StructureKind, KitId>>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', townhouse: 'metro_house', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel' };
 
 const one = (build: (v: number, d: Detail) => Prop, plume?: Plume): KitEntry => ({ variants: 1, build, ...(plume ? { plume: () => plume } : {}) });
 const many = (variants: number, build: (v: number, d: Detail) => Prop, plume?: KitEntry['plume']): KitEntry => ({ variants, build, ...(plume ? { plume } : {}) });
@@ -34,6 +37,8 @@ export const KIT: Readonly<Record<KitId, KitEntry>> = {
   townhouse: many(3, townhouse, (v) => smoke(v === 1 ? -1.6 : 1.7, v === 2 ? 9.6 : 8.7, -1.4)), guildhall: many(2, guildhall, () => smoke(-3.6, 10.4, -1.6, 0.55)),
   palisade: many(3, palisade), palisade_gate: one(palisadeGate), stone_wall: many(3, stoneWall), stone_gate: one(stoneGate), watchtower: one(watchtower), round_tower: many(3, roundTower),
   keep: many(2, keep), grand_spire: one(grandSpire), statue: many(2, statue), banner: many(2, townBanner),
+  metro_wall: many(3, metroWall), metro_gate: one(metroGate), metro_tower: many(3, metroTower), metro_house: many(3, metroHouse, (v) => smoke(v === 1 ? -1.6 : 1.7, [13.2, 14.4, 12.2][v]!, -1.4)),
+  metro_keep: many(2, (v, d) => gild(keep(v, d))), metro_guildhall: many(2, (v, d) => gild(guildhall(v, d)), () => smoke(-3.6, 10.4, -1.6, 0.55)), metro_chapel: one((v, d) => gild(chapel(v, d))),
   ruin_wall: many(3, ruinWall), ruin_house: many(3, ruinHouse), rubble: many(3, rubble),
   war_tent: many(3, warTent), spike_wall: many(3, spikeWall), spike_gate: one(spikeGate), ember_brazier: one(emberBrazier, smoke(0, 2.9, 0, 0.17, 0.85)), war_banner: many(2, warBannerPole), bone_totem: many(3, boneTotem),
   obsidian_wall: many(3, obsidianWall), obsidian_gate: one(obsidianGate), obsidian_tower: many(2, obsidianTower), dark_keep: many(2, darkKeep, () => smoke(0, 24, 0, 1.6, 0.95)),
@@ -73,8 +78,8 @@ export function harmOf(s: Structure, damage: 0 | 1 | 2 | 3): Harm {
 }
 
 /** Which model stands for a structure. */
-export function kitFor(s: Structure, ai: boolean, throne: boolean): { id: KitId; variant: number } {
-  const id: KitId = s.kind === 'watchtower' && ai ? 'ash_tower' : s.kind, e = KIT[id];
+export function kitFor(s: Structure, ai: boolean, throne: boolean, tier: number): { id: KitId; variant: number } {
+  const id: KitId = s.kind === 'watchtower' && ai ? 'ash_tower' : (!ai && tier >= 4 && METRO[s.kind]) || s.kind, e = KIT[id];
   if (id === 'cinder_citadel') return { id, variant: throne ? 2 : s.seed % 2 };
   return { id, variant: s.seed % e.variants };
 }

@@ -1,3 +1,4 @@
+import { moveItem } from '../world/bank.ts';
 import { interact } from '../world/interact.ts';
 import { questAction } from '../world/questGiver.ts';
 import { noteAction } from './activity.ts';
@@ -25,6 +26,7 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'equip': equipItem(p, msg.uid); break;
     case 'unequip': unequipItem(p, msg.slot); break;
     case 'destroyItem': destroyItem(p, msg.uid); break;
+    case 'bank': moveItem(zone, p, msg.action, msg.uid); break;
     case 'interact': interact(zone, p, msg.id, at); break;
     case 'quest': questAction(zone, p, msg.action, msg.questId); break;
   }

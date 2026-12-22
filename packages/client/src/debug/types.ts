@@ -54,6 +54,8 @@ export interface GameDebug {
   /** The whole map, by node id; null outside the frontier. */
   readonly world: { day: number; nodes: Record<string, WireNode> } | null;
   readonly quests: { log: readonly WireQuest[]; carrying: string | null };
+  /** Item uids in the storehouse I have opened; null when none is open. */
+  readonly bank: readonly string[] | null;
   /** What F would act on. */
   readonly interactId: number | null;
   /** The siege of the node I stand in, or else the first one going on anywhere. */
@@ -69,6 +71,8 @@ export interface GameDebug {
   readonly drawCalls: number;
   readonly triangles: number;
   readonly pixelRatio: number;
+  /** Height of the land and the buildings against the sky, for each of `columns` columns of the picture (0..1 from the bottom). */
+  skyline(columns: number): number[];
   readonly net: DebugNet;
   /** Casts the server refused, with its reason. */
   readonly refusals: readonly { at: number; req: number; reason: string; rolledBack: string | null }[];

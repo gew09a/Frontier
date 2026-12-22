@@ -1,5 +1,5 @@
 import {
-  NODES, TOWN_RADIUS, copyMoveState, createMoveState, isRefuge, neighbors, nodeLayout, nodePoints, nodeSpawns, resolveCollisions, structureColliders,
+  NODES, copyMoveState, createMoveState, isRefuge, neighbors, nodeLayout, nodePoints, nodeSpawns, resolveCollisions, structureColliders,
   type Collider, type NodeId, type NodeSpawn, type NodeState,
 } from '@frontier/shared';
 import type { SafeCircle } from '../sim/safe.ts';
@@ -8,6 +8,7 @@ import { createSlot, removeEntity, type SpawnSlot } from '../sim/zone.ts';
 import type { LivingWorld } from './living.ts';
 import { findFreeSpot } from './reach.ts';
 import { guestsOf } from './guests.ts';
+import { refugeWanted } from './refuge.ts';
 import { armyOf, makeWay } from './siegeArmy.ts';
 import { populateNode } from './townsfolk.ts';
 
@@ -47,8 +48,9 @@ export function reshapeNode(w: LivingWorld, id: NodeId, boot = false): void {
 
 function updateSafeZones(w: LivingWorld): void {
   w.zone.safe = Object.values(w.states).filter((s) => s.owner !== 'ai').map((s): SafeCircle => {
-    const { x, z } = NODES[s.id], town = isRefuge(s);
-    return { x, z, r: town ? TOWN_RADIUS[s.tier]! : WAYSTONE_SAFE, town };
+    const { x, z } = NODES[s.id], town = isRefuge(s), want = refugeWanted(w, s.id), old = w.zone.safe.find((c) => c.node === s.id && c.town);
+    // Growing over somebody's head is not how it is won back: that is up to `tendRefuges`.
+    return { node: s.id, x, z, r: town ? Math.min(want, old?.r ?? want) : WAYSTONE_SAFE, town };
   });
 }
 

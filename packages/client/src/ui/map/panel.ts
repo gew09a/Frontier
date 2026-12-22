@@ -1,11 +1,11 @@
-import { hopDistance, neighbors, NODES, TIER_NAMES, type NodeId, type WireModifier, type WireNode } from '@frontier/shared';
+import { hopDistance, neighbors, NODE_IDS, NODES, siegeReach, TIER_NAMES, type NodeId, type WireModifier, type WireNode } from '@frontier/shared';
 import { div, h, keepFocusOut, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bearing, metres, pointOf } from '../logic/compass.ts';
 import { amount } from '../logic/format.ts';
 import { consider } from '../logic/levels.ts';
 import { objective, placeOf, progressText } from '../logic/quests.ts';
-import { aThing, capReason, condition, emblemOf, growthOf, holdsDown, isHeld, nameList, nameOf, pressureOf, pushers, readWar, SIDE_NAMES, sideOf, standing } from '../logic/world.ts';
+import { aThing, capReason, condition, emblemOf, growthOf, holdsDown, isHeld, nameList, nameOf, pressureOf, pushers, readWar, ripeOf, SIDE_NAMES, sideOf, standing, threatText } from '../logic/world.ts';
 import type { Calendar } from '../calendar.ts';
 import { isHere, isRunning, modifierIcon, modifierText, span } from '../logic/siege.ts';
 import type { Tracking } from '../tracking.ts';
@@ -53,7 +53,7 @@ export function drawWar(into: HTMLElement, ui: Ui, tracking: Tracking, act: Pane
     div('mp__w', c, word);
   }
 
-  const danger = (id: NodeId) => { const from = pushers(nodes, id)[0]; return `${from ? nameOf(from) : 'The enemy'} ${pressureOf(nodes.get(id)!) === 'dire' ? 'is about to strike' : 'is massing against it'}`; };
+  const danger = (id: NodeId) => threatText(nodes, nodes.get(id)!);
   const row = (id: NodeId, art: string, text: string, cls = '') => {
     const b = h('button', `mp__row ${cls}`, into, { type: 'button' });
     keepFocusOut(b);
@@ -66,7 +66,7 @@ export function drawWar(into: HTMLElement, ui: Ui, tracking: Tracking, act: Pane
   // The one under siege has its own card above.
   const besieged = new Set(state.sieges.filter(isRunning).map((s) => s.node));
   const urgent = [...w.threatened.filter((id) => !besieged.has(id)).map((id) => () => row(id, iconClass('mk', 'push'), danger(id), 'is-bad')),
-    ...w.rising.map((id) => () => row(id, iconClass('nd', emblemOf(nodes.get(id)!)), `Soon a ${growthOf(nodes.get(id)!).next}`, 'is-bad')),
+    ...w.rising.map((id) => () => row(id, iconClass('nd', emblemOf(nodes.get(id)!)), condition(nodes, nodes.get(id)!) || `Nearly ready to become ${aThing(growthOf(nodes.get(id)!).next)}`, 'is-bad')),
     ...w.ruined.map((id) => () => row(id, iconClass('nd', 'ruin'), 'In ruins, waiting to be reclaimed'))];
   if (urgent.length || !besieged.size) heading('In danger', into);
   if (urgent.length) for (const f of urgent.slice(0, 4)) f(); else if (!besieged.size) div('mp__none', into, 'Nothing at the moment.');
@@ -116,6 +116,7 @@ export function drawNode(into: HTMLElement, ui: Ui, tracking: Tracking, id: Node
   const note = (text: string, art: string, cls = '') => { const r = div(`mp__note ${cls}`, into); icon(art, r); div('', r, text); };
   const p = pressureOf(n);
   if (p !== 'none' && !state.sieges.some((s) => s.node === id && isRunning(s))) note(`Enemy pressure ${Math.round(n.pressure)}%, from ${nameList(pushers(nodes, id)) || 'the north'}`, iconClass('mk', 'push'), p === 'some' ? '' : 'is-bad');
+  if (ripeOf(nodes, n) === 'take') note('The enemy is ready to build here. It waits for orders.', iconClass('nd', 'hold1'), 'is-bad');
   const c = condition(nodes, n), why = capReason(nodes, n);
   if (why) note(`${isHeld(n) ? c : `Can grow to ${TIER_NAMES[n.cap]} at most`}. ${why}`, iconClass('gl', 'lock'));
   if (c && !isHeld(n)) note(`${c}.`, iconClass(n.owner === 'ai' || n.ruined ? 'nd' : 'mk', n.owner === 'ai' ? 'hold3' : n.ruined ? 'ruin' : 'grow'));
@@ -135,6 +136,10 @@ export function drawNode(into: HTMLElement, ui: Ui, tracking: Tracking, id: Node
     fact('Enemies', `Level ${def.mobLevel[0]} to ${def.mobLevel[1]}`, `con-${consider(def.mobLevel[0], me.level)}`);
   }
   fact('Roads to', nameList(neighbors(id)));
+  if (n.owner === 'ai') {
+    const prey = NODE_IDS.filter((o) => nodes.get(o)?.owner === 'player' && nodes.get(o)!.tier >= 1 && hopDistance(id, o) <= siegeReach(id, n.stronghold));
+    fact('Can march on', prey.length ? nameList(prey) : 'Nobody from here');
+  }
   const far = hopDistance('cinder_throne', id);
   if (n.owner !== 'ai') fact('Heartland', `${far} ${far === 1 ? 'road' : 'roads'} away`);
 

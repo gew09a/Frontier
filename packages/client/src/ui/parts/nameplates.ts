@@ -40,6 +40,8 @@ interface Plate extends PlateBox {
   target(v: boolean): void;
   hover(v: boolean): void;
   slim(v: boolean): void;
+  /** In front of the boss: a bar without a name, seen through. */
+  over(v: boolean): void;
   bare(v: boolean): void;
   mute(v: boolean): void;
   loot(v: boolean): void;
@@ -50,6 +52,9 @@ interface Plate extends PlateBox {
   marks: { el: HTMLElement; id: string; shown(v: boolean): void }[];
   speech: { el: HTMLElement; text(t: string): void; shown(v: boolean): void; until: number };
 }
+
+/** Plates whose name would end up behind what hangs from the top while a boss is there. Measured at the plate's foot, 40 px below its name. */
+const BAR_Y = 268, BAR_X = 300;
 
 /** `framed`: whoever has a bar of his own across the top, -1 for nobody. */
 export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () => number): Part {
@@ -88,7 +93,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
       place: placeOf(el), alpha: styleOf(el, 'opacity'),
       name: textOf(name), level: numberOf(level, String), hpText: numberOf(hpText, amount), gauge, cast,
       kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'), con: oneOf(level, 'con-'),
-      target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), slim: flagOf(el, 'is-slim'), bare: flagOf(el, 'is-bare'), mute: flagOf(el, 'is-mute'), loot: flagOf(el, 'is-loot'),
+      target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), slim: flagOf(el, 'is-slim'), over: flagOf(el, 'is-over'), bare: flagOf(el, 'is-bare'), mute: flagOf(el, 'is-mute'), loot: flagOf(el, 'is-loot'),
       sign(v) { if (v === signed) return; signed = v; sign.className = v ? `np__sign is-${v} ${iconClass('mk', v)}` : 'np__sign ic'; },
       affix(v) { if (v === affixed) return; affixed = v; affixEl.hidden = v === null; if (v) affixEl.className = `np__affix ${iconClass('au', AFFIXES[v].aura)}`; },
       marks: Array.from({ length: MARKS }, () => { const m = div('np__mark ic', marksEl); m.hidden = true; return { el: m, id: '', shown: shownOf(m) }; }),
@@ -139,7 +144,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
   };
 
   /** Everything about the look of one plate. Returns its size through p.w/p.h. */
-  const dress = (p: Plate, e: ClientEntity, dt: number, srv: number, now: number, dist: number) => {
+  const dress = (p: Plate, e: ClientEntity, dt: number, srv: number, now: number, dist: number, over: boolean) => {
     const me = state.me!;
     const dead = e.state === 'dead';
     const isTarget = state.targetId === e.id, isHover = state.hoverId === e.id;
@@ -153,7 +158,9 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
     p.hover(isHover);
     p.loot(dead && e.lootable);
     // A resting enemy across the field is scenery: name and a thin bar are enough.
-    const slim = !isTarget && !isHover && !fighting && !casting && e.hp >= e.maxHp && dist > 9;
+    const calm = !isTarget && !isHover && !casting;
+    const slim = calm && (over || !fighting && e.hp >= e.maxHp && dist > 9);
+    p.over(calm && over);
     const bare = e.kind === 'npc' || e.kind === 'object' || dead;
     p.slim(slim);
     p.bare(bare);
@@ -194,18 +201,33 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
     return e.state !== 'dead' || e.lootable;
   };
 
+  /** Where on the screen the framed boss stands. Everybody wants to see him, and everybody stands before him. */
+  const bulk = { l: 0, r: 0, t: 0, b: 0 };
+  const findBoss = () => {
+    bulk.l = bulk.r = 0;
+    const b = state.entities.get(framed());
+    if (!b || b.state === 'dead') return;
+    const tall = b.view?.height ?? 5;
+    if (!ui.g.project(b.x, b.y + tall, b.z, at)) return;
+    const top = at.y / ui.scale;
+    if (!ui.g.project(b.x, b.y, b.z, at)) return;
+    const x = at.x / ui.scale, feet = at.y / ui.scale, half = (feet - top) * 0.55;
+    bulk.l = x - half; bulk.r = x + half; bulk.t = top; bulk.b = feet;
+  };
+
   return {
     update(dt, now, srv) {
       const me = state.me;
       frame++;
       if (me) {
         company(hasCompany(state));
+        findBoss();
         for (const e of state.entities.values()) {
           if (!wanted(e)) continue;
           const dist = Math.hypot(e.x - me.x, e.z - me.z);
           const isTarget = state.targetId === e.id;
           // What I came for shows from across the town.
-          const fade = isTarget ? 1 : signOf(e) ? plateFade(dist, 45, 65) : plateFade(dist);
+          const sign = signOf(e), fade = isTarget ? 1 : sign && sign !== 'bank' ? plateFade(dist, 45, 65) : plateFade(dist);
           if (fade <= 0) continue;
           const dead = e.state === 'dead';
           if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;
@@ -213,7 +235,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
           if (x < -90 || x > ui.w + 90 || y < -20 || y > ui.h + 60) continue;
           const p = live.get(e.id) ?? take(e);
           p.seen = frame;
-          dress(p, e, dt, srv, now, dist);
+          dress(p, e, dt, srv, now, dist, x > bulk.l && x < bulk.r && y > bulk.t && y < bulk.b || bulk.r > 0 && y < BAR_Y && Math.abs(x - ui.w / 2) < BAR_X);
           p.x = x;
           // A target whose head is above the screen edge keeps its plate in view.
           p.y = Math.max(y, isTarget ? 74 : 40);

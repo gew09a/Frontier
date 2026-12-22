@@ -1,6 +1,6 @@
 /** The PostgreSQL container described in docker-compose.yml. */
 import { spawn, spawnSync } from 'node:child_process';
-import { isFree, root } from './run-lib.mjs';
+import { portState, root } from './run-lib.mjs';
 
 /** docker is a real program on every system, so no shell is needed. */
 const ask = (args) => spawnSync('docker', args, { cwd: root, encoding: 'utf8', timeout: 20_000, windowsHide: true });
@@ -24,10 +24,14 @@ export const dockerUrl = () => {
   return `postgres://${user}:${password}@127.0.0.1:${port()}/${database}`;
 };
 
+export const dockerRunning = () => Boolean(ask(['compose', 'ps', '--status', 'running', '--quiet', 'postgres']).stdout?.trim());
+
 /** Starts the container and waits until it is healthy. `started` is false when it was already running. */
 export async function startDocker() {
-  if (ask(['compose', 'ps', '--status', 'running', '--quiet', 'postgres']).stdout?.trim()) return { url: dockerUrl(), started: false, stop: stopDocker };
-  if (!(await isFree(port()))) throw new Error(`Port ${port()} is already in use, probably by another PostgreSQL. Either set DATABASE_URL to use that one, or set POSTGRES_PORT in .env to a free port.`);
+  if (dockerRunning()) return { url: dockerUrl(), started: false, stop: stopDocker };
+  const state = await portState(port());
+  if (state === 'busy') throw new Error(`Port ${port()} is already in use, probably by another PostgreSQL. Either set DATABASE_URL in .env to use that one, or set POSTGRES_PORT in .env to a free port, for example ${port() + 1}.`);
+  if (state === 'reserved') throw new Error(`Windows has reserved port ${port()}. Set POSTGRES_PORT in .env to another one, for example ${port() + 10000}.`);
   if (await show(['compose', 'up', '--detach', '--wait', 'postgres']) !== 0) throw new Error('Docker could not start PostgreSQL. The reason is in the lines above; `docker compose logs postgres` may say more.');
   return { url: dockerUrl(), started: true, stop: stopDocker };
 }

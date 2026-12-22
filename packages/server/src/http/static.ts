@@ -16,7 +16,8 @@ const MIME: Readonly<Record<string, string>> = {
 export async function resolveStatic(root: string, pathname: string): Promise<string | null> {
   let path: string;
   try { path = decodeURIComponent(pathname); } catch { return null; }
-  if (path.includes('\0') || path.includes('\\')) return null;
+  // Colons are for drives and hidden streams of files on Windows, and in no name of ours.
+  if (/[\0\\:]/.test(path)) return null;
   if (path.split('/').some((part) => part.startsWith('.'))) return null;
   if (path.endsWith('/')) path += 'index.html';
   try {

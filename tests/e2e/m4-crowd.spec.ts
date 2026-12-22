@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { CLASS_IDS, NODES, roadExits } from '@frontier/shared';
 import { createBot, type Bot } from '../bots/client.ts';
 import { dev, inFrontier, setNode, travel } from './frontier.ts';
-import { join, mark, read, since, snap, wsUrl } from './helpers.ts';
+import { drawnFps, join, mark, read, since, snap, wsUrl } from './helpers.ts';
 import { partner } from './partners.ts';
 
 const BOTS = 24;
@@ -63,7 +63,9 @@ test('25 players storm a citadel and the frame stays cheap', async ({ page, base
     const hits = (await since(page, t)).filter((e) => e.ev.e === 'dmg').length;
     const { sim, actors, env, modules } = d.cpu;
     const total = sim + actors + env + modules;
-    console.log(`crowd: ${d.players} players, ${d.enemies} enemies, ${d.fighting} fighting, ${hits} hits in 8 s; js ${total.toFixed(1)} ms (sim ${sim.toFixed(1)}, actors ${actors.toFixed(1)}, env ${env.toFixed(1)}, ui+fx ${modules.toFixed(1)}), render ${d.cpu.render.toFixed(1)} ms, ${d.draws} draws, ${(d.tris / 1000).toFixed(0)}k tris, ${d.fps.toFixed(0)} fps, ${(d.net.bytesPerSec / 1024).toFixed(0)} kB/s`);
+    const drawn = await drawnFps(page, 6000);
+    console.log(`crowd: ${d.players} players, ${d.enemies} enemies, ${d.fighting} fighting, ${hits} hits in 8 s; js ${total.toFixed(1)} ms (sim ${sim.toFixed(1)}, actors ${actors.toFixed(1)}, env ${env.toFixed(1)}, ui+fx ${modules.toFixed(1)}), render ${d.cpu.render.toFixed(1)} ms, ${d.draws} draws, ${(d.tris / 1000).toFixed(0)}k tris, ${(d.net.bytesPerSec / 1024).toFixed(0)} kB/s`);
+    console.log(`crowd: ${drawn.fps.toFixed(1)} fps with every frame drawn, on ${drawn.card}`);
     await snap(page, 'm4-crowd');
     expect(d.players).toBe(BOTS + 1);
     expect(d.enemies).toBeGreaterThan(20);

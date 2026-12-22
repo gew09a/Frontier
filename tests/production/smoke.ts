@@ -1,0 +1,148 @@
+import { spawn, type ChildProcess } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
+import pg from 'pg';
+import { accountApi, createBot, type AccountApi } from '../bots/client.ts';
+
+/**
+ * The game the way it would be put online: `npm start` with the built client, NODE_ENV=production and
+ * a database of its own. Needs `npm run build` first. Run by `npm run verify`, or alone:
+ *
+ *   npm run build
+ *   npm run smoke:production
+ */
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const PORT = process.env.SMOKE_PORT || '8889', HTTP = `http://127.0.0.1:${PORT}`;
+const WEAK = 'only-23-characters-long', STRONG = 'a-production-token-of-good-length';
+const DB = `frontier_smoke_${process.pid}`;
+const CANDIDATES = [process.env.TEST_DATABASE_URL, `postgres://frontier:frontier@127.0.0.1:${process.env.POSTGRES_PORT || 5432}/postgres`, `postgres://frontier:frontier@127.0.0.1:${process.env.EMBEDDED_PG_PORT || 54329}/postgres`].filter((u): u is string => Boolean(u));
+
+let checks = 0;
+function check(what: string, ok: boolean, saw: unknown = ''): void {
+  if (!ok) throw new Error(`${what}: no. Saw: ${typeof saw === 'string' ? saw : JSON.stringify(saw)}`);
+  checks++;
+  console.log(`  ok  ${what}`);
+}
+
+interface Run { child: ChildProcess; output(): string; exited: Promise<number | null> }
+const running = new Set<Run>();
+function run(args: string[], env: Record<string, string> = {}): Run {
+  const child = spawn(process.execPath, args, { cwd: root, env: { ...process.env, NODE_ENV: '', OPENAI_API_KEY: '', DM_EVERY_DAYS: '', AUTO_MIGRATE: '', ADMIN_TOKEN: '', HOST: '127.0.0.1', PORT, DATABASE_URL: url.href, ...env }, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
+  let text = '';
+  for (const s of [child.stdout!, child.stderr!]) s.on('data', (d) => { text += d; });
+  const r: Run = { child, output: () => text, exited: new Promise((resolve) => { child.once('exit', (code) => { running.delete(r); setTimeout(() => resolve(code), 50); }); }) };
+  running.add(r);
+  return r;
+}
+const start = (env: Record<string, string> = {}): Run => run(['scripts/start.mjs'], env);
+async function up(r: Run): Promise<void> {
+  for (let i = 0; i < 300; i++) {
+    if (r.child.exitCode !== null) break;
+    if (await fetch(`${HTTP}/api/health`).then((x) => x.ok, () => false)) return;
+    await new Promise((resolve) => { setTimeout(resolve, 200); });
+  }
+  throw new Error(`the server did not come up:\n${r.output()}`);
+}
+/** By message, because Windows has no signal that asks. */
+async function stop(r: Run): Promise<void> { r.child.send('shutdown'); await r.exited; }
+
+async function connect(): Promise<pg.Client> {
+  const problems: string[] = [];
+  for (const connectionString of CANDIDATES) {
+    const c = new pg.Client({ connectionString, connectionTimeoutMillis: 5000 });
+    try { await c.connect(); url = new URL(connectionString); url.pathname = `/${DB}`; return c; } catch (err) { problems.push((err as Error).message); }
+  }
+  throw new Error(`this needs PostgreSQL: npm run db:up (${problems.join('; ')})`);
+}
+
+let url: URL;
+const status = async (api: AccountApi, token: string): Promise<number> => (await api.call('GET', '/api/admin/overview', undefined, token)).status;
+
+async function refusals(): Promise<void> {
+  const sandbox = run(['--import', 'tsx', 'packages/server/src/main.ts', '--ephemeral'], { NODE_ENV: 'production' });
+  check('refuses to run without a database (--ephemeral)', await sandbox.exited === 1 && /--ephemeral is refused/.test(sandbox.output()), sandbox.output());
+  const empty = start();
+  await empty.exited;
+  check('refuses a database without tables, and says what to do', /npm run db:migrate/.test(empty.output()), empty.output());
+  const migrate = run(['--import', 'tsx', 'packages/server/src/db/migrateCli.ts']);
+  check('npm run db:migrate prepares it', await migrate.exited === 0, migrate.output());
+}
+
+async function pages(): Promise<void> {
+  const page = await fetch(`${HTTP}/`), html = await page.text();
+  check('serves the built client', page.status === 200 && /<title>[^<]*Frontier/i.test(html), html.slice(0, 200));
+  const script = /src="(\/assets\/[^"]+\.js)"/.exec(html)?.[1] ?? '', asset = await fetch(HTTP + script);
+  check('with its script, to be kept for ever', asset.status === 200 && /javascript/.test(asset.headers.get('content-type') ?? '') && /immutable/.test(asset.headers.get('cache-control') ?? ''), script);
+  const desk = await fetch(`${HTTP}/admin.html`), policy = desk.headers.get('content-security-policy') ?? '';
+  check('the dashboard comes with a strict policy', desk.status === 200 && policy.startsWith("default-src 'none'; script-src 'self'") && !/unsafe|\*/.test(policy), policy);
+  const config = await (await fetch(`${HTTP}/api/config`)).json();
+  check('says that it saves and that there are no dev commands', JSON.stringify(config) === '{"ephemeral":false,"dev":false}', config);
+}
+
+async function inTheBrowser(): Promise<void> {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  try {
+    const page = await browser.newPage(), said: string[] = [];
+    page.on('console', (m) => { if (m.type() === 'error') said.push(m.text()); });
+    page.on('pageerror', (e) => said.push(e.message));
+    await page.goto(`${HTTP}/?q=low`);
+    await page.getByRole('button', { name: 'Create an account' }).click();
+    await page.getByLabel('Username').fill('smoke.browser');
+    await page.getByLabel('Password', { exact: true }).fill('a long enough password');
+    await page.keyboard.press('Enter');
+    await page.locator('.class-card', { hasText: 'Mage' }).click();
+    await page.getByLabel('Name').fill('Emberlyn');
+    await page.keyboard.press('Enter');
+    await page.locator('.pick', { hasText: 'Emberlyn' }).waitFor();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => { const d = window.__GAME_DEBUG__; return d?.ready && d.zone === 'frontier' && d.entities.every((e) => e.hasView); }, null, { timeout: 120_000 });
+    check('a new player gets from the front page into the world, in a real browser', true);
+    const desk = await browser.newPage();
+    desk.on('console', (m) => { if (m.type() === 'error') said.push(m.text()); });
+    desk.on('pageerror', (e) => said.push(e.message));
+    await desk.goto(`${HTTP}/admin.html#token=${STRONG}`);
+    await desk.getByRole('button', { name: 'Ask the DM now' }).waitFor({ timeout: 30_000 });
+    check('the dashboard opens under its policy', !desk.url().includes(STRONG), desk.url());
+    check('neither of them has anything to complain about', said.length === 0, said);
+  } finally { await browser.close(); }
+}
+
+async function main(): Promise<void> {
+  if (!existsSync(join(root, 'packages/client/dist/admin.html'))) throw new Error('there is no built client: npm run build');
+  const admin = await connect();
+  await admin.query(`create database ${DB}`);
+  try {
+    await refusals();
+
+    let s = start({ ADMIN_TOKEN: WEAK });
+    await up(s);
+    const api = accountApi(HTTP);
+    await pages();
+    check('no admin API with a short token, and the log says why', await status(api, WEAK) === 404 && /the admin API stays off/.test(s.output()), s.output());
+    const { token } = await api.register('smoke.bot'), hero = await api.create(token, 'Smokey', 'warrior');
+    const bot = await createBot({ url: `${HTTP.replace('http', 'ws')}/ws`, token, characterId: hero.id });
+    bot.send({ t: 'dev', cmd: { k: 'level', level: 20 } });
+    await bot.waitFor('an answer', () => bot.messages.some((m) => m.t === 'notice' && /Dev commands are disabled/.test(m.text)));
+    check('dev commands do nothing', bot.me.lvl === 1, bot.me.lvl);
+    await bot.close();
+    await stop(s);
+    check('stops when asked, with everything saved', /everything saved, bye/.test(s.output()), s.output());
+
+    s = start({ ADMIN_TOKEN: STRONG });
+    await up(s);
+    check('with a strong token there is an admin API, for whoever has it', await status(api, STRONG) === 200 && await status(api, WEAK) === 401);
+    check('the character is still there', (await api.characters(token)).some((c) => c.name === 'Smokey'));
+    await inTheBrowser();
+    check('no key in the log', !s.output().includes(STRONG), 'the token');
+    await stop(s);
+  } finally {
+    for (const r of running) { r.child.kill('SIGKILL'); await r.exited; }
+    await admin.query(`drop database if exists ${DB} with (force)`).catch(() => {});
+    await admin.end();
+  }
+  console.log(`Production smoke: ${checks} checks passed`);
+}
+
+main().catch((err: unknown) => { console.error(`Production smoke FAILED after ${checks} checks. ${err instanceof Error ? err.message : String(err)}`); process.exit(1); });

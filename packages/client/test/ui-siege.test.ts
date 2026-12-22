@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { AFFIXES, CONTRIBUTION, createSiege, HOLD_THRESHOLD, initialNodeStates, NODES, nodeQuests, siegeQuest, STAGES, stepSiege, type WireModifier, type WireSiege } from '@frontier/shared';
+import { AFFIXES, CONTRIBUTION, createSiege, DAILY_EFFORT, HOLD_THRESHOLD, initialNodeStates, MIN_PUSH, NODES, nodeQuests, OVERTIME_VALUE, siegeQuest, STAGES, stepSiege, type WireModifier, type WireSiege } from '@frontier/shared';
 import {
-  bossText, driftText, effortText, HOLD_SHARE, isHere, meterShare, modifierText, mostUrgent, nextText, points, pushOf, REASSURANCE, siegeHere, siegeNews, span, SPANS, stageName, tellSiege, toneOf, verdict, whatChanged, type Ground,
+  bossText, driftText, effortText, HOLD_SHARE, isCapped, isCutOff, isDayDone, isHere, meterShare, modifierText, mostUrgent, nextText, points, pushOf, REASSURANCE, siegeHere, siegeNews, span, SPANS, stageName, tellSiege, toneOf, verdict, whatChanged, type Ground,
 } from '../src/ui/logic/siege.ts';
+import type { Nodes } from '../src/ui/logic/world.ts';
 import { affixOf, affixWord } from '../src/ui/logic/levels.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
 import { marchPath, nodePoint } from '../src/ui/map/geometry.ts';
@@ -10,7 +11,7 @@ import { marchPath, nodePoint } from '../src/ui/map/geometry.ts';
 const H = 3_600_000;
 const siege = (o: Partial<WireSiege> = {}): WireSiege => ({
   id: 's1', node: 'stonewake', from: 'broken_spire', stage: 'assault', meter: 8, intensity: 2, days: 3.8, totalDays: 7, nextStageMs: 1.7 * H, driftPerHour: -3.8, boss: null, outcome: null,
-  contributed: { kills: 30, quests: 40, boss: 0, mine: 7 }, ...o,
+  contributed: { kills: 30, quests: 40, boss: 0, mine: 7, today: 0 }, ...o,
 });
 const boss = { name: 'Morghul', alive: true, hp: 0.73, x: 0, z: 0 };
 
@@ -21,9 +22,12 @@ describe('the bar', () => {
   });
   it('promises exactly what the rules decide when the week runs out', () => {
     for (const meter of [HOLD_THRESHOLD - 0.1, HOLD_THRESHOLD, HOLD_THRESHOLD + 5]) {
-      const s = { ...createSiege('x', 'stonewake', 'broken_spire', 1), meter, days: 6.9999999, stage: 'climax' as const, bossSpawned: true };
-      stepSiege(s, 0.0000002, 0);
-      expect(verdict(siege({ meter })).includes('the town stands')).toBe(s.outcome === 'victory');
+      for (const pushed of [0, MIN_PUSH - 0.1, MIN_PUSH, 90]) {
+        const s = { ...createSiege('x', 'stonewake', 'broken_spire', 1), meter, days: 6.9999999, stage: 'climax' as const, bossSpawned: true, pushed };
+        stepSiege(s, 0.0000002, 0);
+        const said = verdict(siege({ stage: 'climax', meter, contributed: { kills: pushed, quests: 0, boss: 0, mine: 0, today: 0 } }));
+        expect(said).toMatch({ victory: /the town stands/, defeat: /it falls/, stalemate: /hardly anyone has fought/ }[s.outcome!]);
+      }
     }
   });
   it('turns alarming below the line, not above it', () => {
@@ -57,14 +61,34 @@ describe('plain words', () => {
   it('weighs my part against everybody\'s', () => {
     expect(effortText(siege())).toBe('You +7, 10% of the effort');
     expect(effortText(siege(), true)).toBe('You +7 (10%)');
-    expect(effortText(siege({ contributed: { kills: 5, quests: 0, boss: 0, mine: 5 } }))).toBe('You +5, all of it');
-    expect(effortText(siege({ contributed: { kills: 5, quests: 0, boss: 0, mine: 0 } }))).toBe('Together +5. Your turn.');
-    expect(effortText(siege({ contributed: { kills: 0, quests: 0, boss: 0, mine: 0 } }))).toBe('Nobody has pushed back yet');
+    expect(effortText(siege({ contributed: { kills: 5, quests: 0, boss: 0, mine: 5, today: 5 } }))).toBe('You +5, all of it');
+    expect(effortText(siege({ contributed: { kills: 5, quests: 0, boss: 0, mine: 0, today: 0 } }))).toBe('Together +5. Your turn.');
+    expect(effortText(siege({ contributed: { kills: 0, quests: 0, boss: 0, mine: 0, today: 0 } }))).toBe('Nobody has pushed back yet');
   });
   it('only gives the health of the boss when it is a share', () => {
     expect(bossText(boss)).toBe('Morghul is at the gates with 73% health');
     expect(bossText({ ...boss, hp: 26_000 })).toBe('Morghul is at the gates');
     expect(bossText({ ...boss, alive: false, hp: 0 })).toBe('Morghul is dead');
+  });
+});
+
+describe('a stage holds the meter', () => {
+  it('says why pushing no longer shows, and until when', () => {
+    expect(verdict(siege({ stage: 'skirmish', meter: STAGES.skirmish.ceiling }))).toBe('Pushed back as far as it goes until the assault begins');
+    expect(verdict(siege({ stage: 'buildup', meter: STAGES.buildup.ceiling }))).toBe('Pushed back as far as it goes until the skirmishes begin');
+    expect(verdict(siege({ stage: 'skirmish', meter: STAGES.skirmish.ceiling - 1 }))).toBe('Past the line, the town stands');
+    expect(isCapped(siege({ stage: 'climax', meter: 100 }))).toBe(false);
+  });
+  it('tells when my day is done, and promises less from then on', () => {
+    const today = (t: number) => siege({ contributed: { kills: 30, quests: 40, boss: 0, mine: 7, today: t } });
+    expect([0, DAILY_EFFORT - 1, DAILY_EFFORT, DAILY_EFFORT + 9].map((t) => isDayDone(today(t)))).toEqual([false, false, true, true]);
+    const q = siegeQuest('s1', 1, 'supply', 'stonewake');
+    expect(pushOf(q, DAILY_EFFORT)).toBeCloseTo(CONTRIBUTION.supply * OVERTIME_VALUE);
+    expect(pushOf(q)).toBe(CONTRIBUTION.supply);
+  });
+  it('knows an army that has lost the stronghold behind it', () => {
+    const nodes = (from: object) => new Map([['broken_spire', { owner: 'ai', stronghold: 2, ...from }]]) as unknown as Nodes;
+    expect([isCutOff(siege(), nodes({})), isCutOff(siege(), nodes({ owner: 'neutral', stronghold: 0 })), isCutOff(siege({ stage: 'aftermath', outcome: 'victory' }), nodes({ owner: 'neutral' }))]).toEqual([false, true, false]);
   });
 });
 
@@ -109,6 +133,11 @@ describe('news', () => {
     expect(whatChanged(s, was, g({ owner: 'player', tier: 2 }, { stronghold: 1 }))).toEqual(['Broken Spire shrinks from a Keep to an Outpost']);
     expect(whatChanged(s, was, g({ owner: 'player', tier: 2 }, { owner: 'neutral', stronghold: 0 }))).toEqual(['The stronghold at Broken Spire is gone']);
     expect(whatChanged(s, null, was)).toEqual([]);
+  });
+  it('does not call a siege nobody fought a win', () => {
+    const s = siege({ stage: 'aftermath', outcome: 'stalemate' });
+    expect(tellSiege({ t: 'resolved', s }, H)).toMatchObject({ tone: 'still', title: 'The army has gone home', text: 'Nobody won. Stonewake stays as it was.' });
+    expect(stageName(s)).toBe('Undecided');
   });
   it('always tells losers what they keep', () => {
     expect(REASSURANCE).toBe('Your gear and experience are safe.');

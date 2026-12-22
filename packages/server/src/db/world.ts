@@ -56,7 +56,7 @@ const fromRow = (r: NodeRow): NodeState => ({
 });
 const AS_NODES = 'jsonb_to_recordset($1::jsonb) as n(id text, owner text, tier smallint, xp double precision, stronghold smallint, stronghold_growth double precision, pressure double precision, ruined boolean, pvp_enabled boolean)';
 
-export function createWorldRows(db: Database): WorldRows {
+export function createWorldRows(db: Database, log: (line: string) => void = () => {}): WorldRows {
   return {
     /**
      * Takes the world over, creating it the first time. The lease works like a character's: from now
@@ -75,7 +75,7 @@ export function createWorldRows(db: Database): WorldRows {
       const missing = NODE_IDS.filter((id) => !nodes.some((n) => n.id === id));
       // Filling the gaps would quietly undo what players built, so a person has to look at it.
       if (missing.length > 0) throw new ConfigError(`the world in the database is damaged: ${missing.length} of ${NODE_IDS.length} nodes are missing (${missing.join(', ')}). Nothing was changed. Restore a backup, or start a new world by emptying "sieges", "world_modifiers", "nodes" and "world_state".`);
-      return { day: w.day, clockMs: w.clock_ms, dayMs: w.day_ms, nodes: nodes.map(fromRow), ...(await readSieges(sql)), lease, version: Number(w.save_version), counterBatch: Number(w.counter_batch) };
+      return { day: w.day, clockMs: w.clock_ms, dayMs: w.day_ms, nodes: nodes.map(fromRow), ...(await readSieges(sql, log)), lease, version: Number(w.save_version), counterBatch: Number(w.counter_batch) };
     }),
 
     save: ({ lease, version, day, clockMs, dayMs, nodes, online, characters, ...sieges }) => db.tx(async (sql) => {

@@ -6,7 +6,7 @@ import { diffRows, foldRows, inline } from '../src/admin/differ.ts';
 import { lineAt, parseJson, pathText, pretty } from '../src/admin/jsonText.ts';
 import { AFFIXES, LIMITS, TEMPLATES, TENSIONS } from '../src/admin/limits.ts';
 import { takeToken, tokenFromHash } from '../src/admin/token.ts';
-import { ago, byPlace, changeText, editsBetween, trimmedText, valueText, whatMoved } from '../src/admin/words.ts';
+import { ago, byPlace, changeText, editsBetween, stateBeforeAfter, trimmedText, valueText, whatMoved } from '../src/admin/words.ts';
 
 const directive = (actions: DMAction[] = [], o: Partial<DMDirective> = {}): DMDirective => ({ version: 1, summary: 'S', tension: 'rising', reasoning: 'R', actions, ...o });
 const entry = (path: string, text: string, action = 0, from: DiffEntry['from'] = 0, to: DiffEntry['to'] = 1): DiffEntry => ({ path, from, to, text, action });
@@ -74,6 +74,11 @@ describe('plain English', () => {
     const w = directive([{ type: 'move_forces', from: 'broken_spire', to: 'stonewake', strength: 2 }, { type: 'set_mob_affix', node: 'highmoor', affix: 'swift', days: 2 }, { type: 'spawn_world_boss', node: 'ashen_ford', name: 'Gorm' }]);
     expect(byPlace([entry('modifiers.patrol:broken_spire:stonewake', 'a'), entry('modifiers.affix:highmoor', 'b', 1), entry('modifiers.boss', 'c', 2), entry('sieges.millbrook.quests.supply', 'd')], w).map((x) => x.place)).toEqual(['stonewake', 'highmoor', 'ashen_ford', 'millbrook']);
     expect(valueText('sieges.millbrook', 'broken_spire')).toBe('');
+  });
+  it('shows each touched fact once, as it was before the first action and after the last', () => {
+    const p = 'nodes.stonewake.pressure';
+    expect(stateBeforeAfter([entry(p, 'a', 0, 10, 34), entry('sieges.stonewake', 'b', 1, null, 'broken_spire'), entry(p, 'c', 2, 34, 58)]))
+      .toEqual({ before: { [p]: 10, 'sieges.stonewake': null }, after: { [p]: 58, 'sieges.stonewake': 'broken_spire' } });
   });
   it('names values instead of numbers', () => {
     expect([valueText('nodes.x.stronghold', 1), valueText('nodes.x.tier', 2), valueText('nodes.x.owner', 'ai'), valueText('sieges.x', null), valueText('a.b', { c: 1 }), valueText('a.pressure', 12.3456)]).toEqual(['Outpost', 'Town', 'Enemy', 'None', '', '12.35']);

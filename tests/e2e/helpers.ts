@@ -58,7 +58,8 @@ export async function pictureStats(page: Page, png: Buffer): Promise<{ colours: 
   }, png.toString('base64'));
 }
 
-export interface PathPoint { t: number; x: number; z: number }
+/** `delay`: how far behind the server everybody else was drawn at that moment, in ms. */
+export interface PathPoint { t: number; x: number; z: number; delay: number }
 export interface RecordedPath { def: string; p: PathPoint[] }
 
 /** Record where every other entity of one kind is drawn, frame by frame. */
@@ -69,10 +70,11 @@ export function recordPaths(page: Page, kind: 'enemy' | 'player', ms: number): P
     const t0 = performance.now();
     await new Promise<void>((done) => {
       const tick = (t: number) => {
+        const delay = d.net.interpDelay;
         for (const e of d.entities) {
           if (e.kind !== kind || e.id === d.player!.id) continue;
           const path = paths.get(e.id) ?? { def: e.def, p: [] };
-          path.p.push({ t, x: e.x, z: e.z });
+          path.p.push({ t, x: e.x, z: e.z, delay });
           paths.set(e.id, path);
         }
         if (performance.now() - t0 < duration) requestAnimationFrame(tick); else done();
@@ -96,6 +98,8 @@ export function analysePaths(paths: readonly RecordedPath[]): { moved: number; f
     if (Math.max(...p.map((q) => Math.hypot(q.x - p[0]!.x, q.z - p[0]!.z))) > 0.5) r.moved++;
     const v = (k: number) => ({ x: p[k]!.x - p[k - 1]!.x, z: p[k]!.z - p[k - 1]!.z });
     for (let i = 3; i < p.length; i++) {
+      // Three steps in more than a second and a half: whoever turns round meanwhile looks like stepping back.
+      if (p[i]!.t - p[i - 3]!.t > 1500) continue;
       const a = v(i - 2), b = v(i - 1), c = v(i);
       if (Math.hypot(b.x, b.z) > 0.03 && a.x * b.x + a.z * b.z < 0 && b.x * c.x + b.z * c.z < 0) r.reversals++;
       if (Math.hypot(c.x, c.z) > ((TOP_SPEED[def] ?? 5) * 1.35 * (p[i]!.t - p[i - 1]!.t)) / 1000 + 0.12) r.tooFast++;
@@ -184,6 +188,14 @@ export async function pull(page: Page, def: string, n: number, within = 5): Prom
   }).toPass({ timeout: 30_000, intervals: [400] });
 }
 
+/** Wait for an effect to show on somebody. Start it before the blow: a short one may be over before a slow machine gets to ask. */
+export function auraOn(page: Page, id: number, aura: string): Promise<unknown> {
+  const seen = page.waitForFunction(({ id, aura }) => window.__GAME_DEBUG__!.entities.some((e) => e.id === id && e.auras.includes(aura)), { id, aura }, { polling: 40, timeout: 30_000 });
+  // Whoever awaits it still gets the error; nobody else should trip over it when the test ends early.
+  seen.catch(() => {});
+  return seen;
+}
+
 export const KEY = (slot: number): string => `Digit${slot}`;
 
 /**
@@ -215,10 +227,31 @@ export async function photograph(page: Page, name: string, event: string, act: (
   } finally { await page.evaluate(() => window.__GAME_DEBUG__!.freezeOn(null)); }
 }
 
+/** Let the page draw while `act` runs: without a graphics card it saves itself the trouble (see eyesShut.js). */
+export async function withEyesOpen<T>(page: Page, act: () => Promise<T>): Promise<T> {
+  const eyes = (on: boolean) => page.evaluate((v) => (window as unknown as { __eyes?: (on: boolean) => void }).__eyes?.(v), on);
+  await eyes(true);
+  try {
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+    return await act();
+  } finally { await eyes(false); }
+}
+
+/** Pictures that really reach the screen per second, and what draws them. */
+export async function drawnFps(page: Page, ms: number): Promise<{ fps: number; card: string }> {
+  return withEyesOpen(page, () => page.evaluate(async (ms) => {
+    const gl = document.querySelector<HTMLCanvasElement>('#view')!.getContext('webgl2')!, info = gl.getExtension('WEBGL_debug_renderer_info');
+    const card = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    const t0 = performance.now();
+    let n = 0, t = t0;
+    while (t - t0 < ms) { t = await new Promise<number>((r) => { requestAnimationFrame(() => r(performance.now())); }); n++; }
+    return { fps: (n * 1000) / (t - t0), card };
+  }, ms));
+}
+
 /** Full-quality picture of whatever is on screen now. */
 export async function snap(page: Page, name: string): Promise<void> {
   await page.evaluate(() => window.__GAME_DEBUG__!.quality('high'));
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
-  await page.screenshot({ path: `tests/e2e/screenshots/${name}.png` });
+  await withEyesOpen(page, () => page.screenshot({ path: `tests/e2e/screenshots/${name}.png` }));
   await page.evaluate(() => window.__GAME_DEBUG__!.quality('low'));
 }

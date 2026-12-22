@@ -1,8 +1,11 @@
-import type { ClassId } from '@frontier/shared';
+import { NODES, initialNodeStates, nodeSpawns, type ClassId } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { dps, duel, manaSeconds, raid } from '../../../tests/bots/balance.ts';
 import { LEVELS, PARTIES } from '../../../tests/bots/frontierBalance.ts';
+import { createArena, emptyField, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
+import { playKiter } from '../../../tests/bots/kiting.ts';
 import { CARELESS, GOOD } from '../../../tests/bots/rotations.ts';
+import { fightMorghul } from '../../../tests/bots/siegeBalance.ts';
 
 /**
  * The feel of a level 1 fight, pinned down. Wide bands on purpose: tuning is welcome, accidents
@@ -73,5 +76,78 @@ describe('balance of the frontier, typical gear', () => {
       expect(good.seconds).toBeLessThan(170);
       expect(raid(CARELESS, 4, { boss: 'commander', level, party }).wins).toBeLessThanOrEqual(0.25);
     }
+  });
+});
+
+describe('the first minutes', () => {
+  const spawns = nodeSpawns('dawnhold', initialNodeStates()), camps = [...new Set(spawns.map((s) => s.camp))].map((no) => spawns.filter((s) => s.camp === no));
+  const away = (c: readonly { x: number; z: number }[]): number => Math.hypot(c.reduce((n, s) => n + s.x, 0) / c.length - NODES.dawnhold.x, c.reduce((n, s) => n + s.z, 0) / c.length - NODES.dawnhold.z);
+
+  it('the raiders closest to Dawnhold come one by one, and groups of three only far out', () => {
+    const near = camps.sort((a, b) => away(a) - away(b));
+    console.log(near.map((c) => `${away(c).toFixed(0)} m: ${c.length} of level ${c[0]!.level}`).join(', '));
+    expect(near.length).toBeGreaterThanOrEqual(8);
+    for (const c of near.slice(0, 4)) { expect(c).toHaveLength(1); expect(c[0]!.level).toBe(1); }
+    for (const c of near) if (c.length > 2) expect(near.indexOf(c)).toBeGreaterThanOrEqual(near.length * 0.7);
+    // Nobody calls the next camp to help.
+    for (const [i, a] of near.entries()) for (const b of near.slice(i + 1)) for (const x of a) for (const y of b) expect(Math.hypot(x.x - y.x, x.z - y.z)).toBeGreaterThan(8);
+  });
+
+  it.each(CLASSES)('a new %s who never steps out of a warning beats one of them every time', (c) => {
+    for (const enemy of ['skirmisher', 'cultist'] as const) {
+      const d = duel(c, enemy, CARELESS, 20, undefined, { enemyLevel: 1 });
+      expect(d.kills, enemy).toBe(1);
+      expect(d.worstHp, enemy).toBeGreaterThan(0.25);
+    }
+  });
+});
+
+describe('running away is a skill, not a strategy', () => {
+  const KITERS: ClassId[] = ['mage', 'ranger'];
+  const kite = { play: playKiter, distance: 22 };
+
+  it.each(KITERS)('a level 1 %s who kites a brute perfectly still bleeds for it', (c) => {
+    const d = duel(c, 'brute', GOOD, RUNS, undefined, kite);
+    console.log(`${c}, level 1, kiting a brute: wins ${Math.round(d.kills * 100)}% in ${d.seconds.toFixed(0)} s with ${Math.round(d.hpLeft * 100)}% health left`);
+    expect(d.kills).toBeGreaterThan(0.6);
+    expect(d.hpLeft).toBeLessThan(0.75);
+    expect(d.hpLeft).toBeGreaterThan(0.25);
+  });
+
+  it.each(KITERS)('no level 5 %s kites the champion to death', (c) => {
+    expect(duel(c, 'champion', GOOD, 8, 5, kite).kills).toBe(0);
+  });
+
+  it('Morghul beats most who come alone, whatever they play', () => {
+    for (const c of ['warrior', 'mage', 'ranger'] as const) {
+      const wins = Array.from({ length: 10 }, (_, i) => fightMorghul([c], 9, i + 1, GOOD, c === 'warrior' ? undefined : playKiter)).filter((f) => f.won).length;
+      console.log(`${c}, level 9, alone against Morghul: wins ${wins} of 10`);
+      expect(wins, c).toBeLessThan(5);
+    }
+  });
+
+  /** Something at arm's length that has been running after them for a while. */
+  function chased(c: ClassId): { a: Arena; s: SimPlayer; gap(): number; run(ms: number): void } {
+    const a = createArena(emptyField([{ enemy: 'skirmisher', x: 0, z: 20, roam: 0 }]), 3), e = a.enemy('skirmisher'), s = a.join(c, 0, 14);
+    e.def = { ...e.def, abilities: [], leashRadius: 1e9 };
+    s.p.god = true;
+    s.p.level = 3;
+    const run = (ms: number): void => a.run(ms, () => { s.input.yaw = 0; s.input.mx = 0; s.input.mz = -1; });
+    a.run(100, () => { s.input.mz = 0; });
+    run(9000);
+    return { a, s, run, gap: () => Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z) };
+  }
+
+  it('nobody outruns an enemy on foot, but a nova, a leap or a volley still makes room', () => {
+    const plain = chased('mage'), at = plain.gap();
+    expect(at).toBeLessThan(3.5);
+    plain.run(5000);
+    expect(plain.gap()).toBeLessThan(3.5);
+    const made = (c: ClassId, abil: string, ms: number): number => { const f = chased(c); f.s.face(f.a.enemy('skirmisher').id); f.s.input.yaw = 0; f.s.cast(abil, f.a.enemy('skirmisher').id); f.run(ms); return f.gap() - at; };
+    const room = { nova: made('mage', 'frost_nova', 5000), leap: made('ranger', 'disengage', 1000), volley: made('ranger', 'volley', 3000) };
+    console.log(`room made: frost nova ${room.nova.toFixed(1)} m, disengage ${room.leap.toFixed(1)} m, volley ${room.volley.toFixed(1)} m`);
+    expect(room.nova).toBeGreaterThan(12);
+    expect(room.leap).toBeGreaterThan(5);
+    expect(room.volley).toBeGreaterThan(3);
   });
 });

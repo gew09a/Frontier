@@ -1,6 +1,6 @@
 import { CLASSES, NODE_IDS, SIEGE_DAYS, STAGES, stageForDay, type ClassId, type NodeId, type WireSiege } from '@frontier/shared';
 import { isRunning, points, span, stageName, verdict } from '../ui/logic/siege.ts';
-import { emblemOf, growthOf, standing } from '../ui/logic/world.ts';
+import { aThing, emblemOf, growthOf, ripeOf, standing } from '../ui/logic/world.ts';
 import { inName } from './actions.ts';
 import { failure } from './api.ts';
 import type { Desk } from './desk.ts';
@@ -63,7 +63,8 @@ export function createWorldTab(desk: Desk, mount: HTMLElement): { update(): void
         const r = h('tr', id === place ? 'is-hot' : '', b), g = growthOf(n), c = h('th', '', r, { scope: 'row' });
         icon('nd', emblemOf(n), c, 'tb__i');
         c.append(placeName(id));
-        for (const v of [HELD[n.owner], standing(n), g.next ? `${Math.floor(g.fill * 100)}% to ${g.next}` : 'As far as it goes', n.owner === 'ai' ? '' : `${Math.round(n.pressure)}%`, n.owner === 'ai' ? '' : n.capBy ? `Tier ${n.cap}, held down by ${placeName(n.capBy)}` : 'No limit']) h('td', '', r, { text: v });
+        const ripe = ripeOf(desk.nodes, n);
+        for (const v of [HELD[n.owner], standing(n), ripe === 'raise' ? `Ready to become ${aThing(g.next)}: needs a directive` : g.next ? `${Math.floor(g.fill * 100)}% to ${g.next}` : 'As far as it goes', n.owner === 'ai' ? '' : ripe === 'take' ? 'Ready to build an Outpost: needs a directive' : `${Math.round(n.pressure)}%`, n.owner === 'ai' ? '' : n.capBy ? `Tier ${n.cap}, held down by ${placeName(n.capBy)}` : 'No limit']) h('td', '', r, { text: v });
       }
     });
   };
@@ -133,7 +134,7 @@ function createHands(desk: Desk, mount: HTMLElement): { update(): void } {
     button('Set the meter', 'b--ember', r, () => void act(`Set the meter to ${points(Number(meter.value))}?`, `Everyone near ${inName(s.node)} sees it move.`, 'Set the meter', () => desk.api.setSiege(s.id, { meter: Number(meter.value) })));
     button('Set the day', 'b--ember', r, () => void act(`Move this siege to day ${Number(day.value).toFixed(1)}?`, `It enters the stage “${STAGES[stageForDay(Number(day.value))].label}”.`, 'Set the day', () => desk.api.setSiege(s.id, { day: Number(day.value) })));
     const e = div('row', box);
-    button('End: players win', 'b--plain', e, () => void act(`End the siege of ${inName(s.node)} as a victory?`, 'The stronghold behind it loses a level and everyone who helped gets their reward.', 'End it as a victory', () => desk.api.endSiege(s.id, 'victory')));
+    button('End: players win', 'b--plain', e, () => void act(`End the siege of ${inName(s.node)} as a victory?`, 'The stronghold behind it loses a level, unless it is the Heartland, and everyone who helped gets their reward.', 'End it as a victory', () => desk.api.endSiege(s.id, 'victory')));
     button('End: the town falls', 'b--red-line', e, () => void act(`End the siege of ${inName(s.node)} as a defeat?`, 'The town shrinks or falls. Players keep their gear and experience.', 'End it as a defeat', () => desk.api.endSiege(s.id, 'defeat')));
     sliders.set(s.id, { box, now: cur });
   };

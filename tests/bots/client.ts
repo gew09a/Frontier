@@ -1,5 +1,6 @@
 import { performance } from 'node:perf_hooks';
 import { WebSocket } from 'ws';
+import { createDelayLine } from '../../packages/server/src/net/latency.ts';
 import {
   ABILITIES, INPUT_DT, collisionForZone, copyMoveState, createMoveState, createPace, frontierColliders, initialNodeStates, paceAt, startDash, stepMovement, ZONES,
   type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type GameEvent, type MoveCommand, type MoveState, type NodeId, type Pace, type NodeStates, type QuestOffer,
@@ -24,11 +25,20 @@ export interface BotOptions {
   zoneDef?: ZoneDef;
   /** Milliseconds between input messages (commands are batched in between). Default 33. */
   sendEveryMs?: number;
+  /** Simulated round trip on this side of the connection, and random extra per direction. */
+  latencyMs?: number;
+  jitterMs?: number;
+  /** Remember only about this many of the last messages and events. Default: everything, which is what tests want. */
+  keep?: number;
+  /** Has this process just been standing still for longer than any connection is allowed to? */
+  frozen?: () => boolean;
 }
 
 export interface BotInput { mx: number; mz: number; yaw: number; jump: boolean }
 
 export interface ReconcileStats { count: number; mean: number; p95: number; max: number }
+/** Corrections nobody can predict: thrown aside by a boss, moved out of a new wall, stopped by death, or this process itself stood still. */
+export type Forced = 'shoved' | 'rebuilt' | 'died' | 'frozen';
 
 export interface Bot {
   readonly id: number;
@@ -52,9 +62,20 @@ export interface Bot {
   readonly lastSeq: number;
   readonly rtt: number;
   readonly closed: { code: number; reason: string } | null;
+  /** What this client bumps into. */
+  readonly world: CollisionWorld;
+  readonly bytes: { readonly in: number; readonly out: number };
+  /** Things that must never happen: messages that contradict what was sent before. */
+  readonly violations: readonly string[];
+  /** Corrections that are left out of `reconcileStats`, and why. */
+  readonly forced: readonly { why: Forced; metres: number }[];
   /** Held input, applied to every generated command until changed. `jump` fires once. */
   readonly input: BotInput;
   onSnap: ((snap: SnapMsg) => void) | null;
+  /** Told about every correction that somebody could see, with what was going on. */
+  onCorrection: ((metres: number, context: string) => void) | null;
+  /** Everything but snapshots and pongs, as it arrives. */
+  onMessage: ((msg: ServerMsg) => void) | null;
   send(msg: ClientMsg): void;
   sendRaw(data: string | Buffer): void;
   /** Run one command through prediction and queue it for sending. */
@@ -70,6 +91,8 @@ export interface Bot {
   resetStats(): void;
   waitFor(what: string, predicate: () => boolean, timeoutMs?: number): Promise<void>;
   close(): Promise<void>;
+  /** The line goes dead without a word. */
+  cut(): void;
 }
 
 interface WireCommandParts { seq: number; mx: number; mz: number; yaw: number; jump: boolean }
@@ -80,7 +103,14 @@ const POLL_MS = 8;
 const MAX_STEPS_PER_POLL = 12;
 
 export function createBot(opts: BotOptions): Promise<Bot> {
-  const ws = new WebSocket(opts.url, { perMessageDeflate: false });
+  const half = (opts.latencyMs ?? 0) / 2, jitter = opts.jitterMs ?? 0, far = half > 0 || jitter > 0;
+  // Pongs have to take the long way too, or the server would measure a connection that does not exist.
+  const ws = new WebSocket(opts.url, { perMessageDeflate: false, autoPong: !far });
+  const inbound = createDelayLine(half, jitter), outbound = createDelayLine(half, jitter);
+  const bytes = { in: 0, out: 0 }, violations: string[] = [], forced: { why: Forced; metres: number }[] = [];
+  /** Why the next correction may be large. */
+  let excuse: Forced | null = null, excusedUntil = 0;
+  const remember = <T>(list: T[], ...more: T[]): void => { list.push(...more); if (opts.keep && list.length > opts.keep * 2) list.splice(0, list.length - opts.keep); };
   const entities = new Map<number, EntityFull>();
   const messages: ServerMsg[] = [];
   const events: GameEvent[] = [];
@@ -91,6 +121,8 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   const waiters = new Set<() => void>();
   const sendEvery = opts.sendEveryMs ?? 33;
 
+  /** Leaps pressed and not refused so far, by server time of being ready again. The answer may be late, one's own finger is not. */
+  const spent = new Map<string, { req: number; until: number }>();
   const dashes: { req: number; seq: number; yaw: number; distance: number; seconds: number; hop: number }[] = [];
 
   let id = 0, seq = 0, rtt = 0, req = 0;
@@ -106,7 +138,10 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   let clock = 0, owed = 0, lastFlush = 0, lastPing = 0;
   let timer: NodeJS.Timeout | undefined;
 
-  const sendRaw = (data: string | Buffer): void => { if (ws.readyState === WebSocket.OPEN) ws.send(data); };
+  const sendRaw = (data: string | Buffer): void => {
+    bytes.out += data.length;
+    outbound.push(() => { if (ws.readyState === WebSocket.OPEN) ws.send(data); });
+  };
   const send = (msg: ClientMsg): void => sendRaw(JSON.stringify(msg));
   const wake = (): void => { for (const w of [...waiters]) w(); };
 
@@ -129,7 +164,8 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     send({ t: 'cast', req: ++req, abil, target, seq });
     for (const e of ABILITIES[abil]?.effects ?? []) {
       // Same gate as the browser: nothing is predicted that we already know will be refused.
-      if (e.t !== 'dash' || !state || me?.st === 'dead' || (self?.cds[abil] ?? 0) > performance.now() + offset + rtt / 2) continue;
+      if (e.t !== 'dash' || !state || me?.st === 'dead' || Math.max(self?.cds[abil] ?? 0, spent.get(abil)?.until ?? 0) > performance.now() + offset + rtt / 2) continue;
+      spent.set(abil, { req, until: performance.now() + offset + ABILITIES[abil]!.cooldownMs });
       const d = { req, seq, yaw: state.yaw + (e.dir === 'back' ? Math.PI : 0), distance: e.distance, seconds: e.seconds, hop: e.hop };
       dashes.push(d);
       startDash(state, Math.sin(d.yaw), Math.cos(d.yaw), d.distance, d.seconds, d.hop);
@@ -166,6 +202,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     pending.length = 0;
     outgoing.length = 0;
     dashes.length = 0;
+    spent.clear();
   };
   const zoneDef = (zone: string): ZoneDef => {
     const def = opts.zoneDef ?? ZONES[zone as keyof typeof ZONES];
@@ -173,6 +210,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     return def;
   };
 
+  let lastAck = 0, lastSnapAt = 0, was: Pick<SelfMove, 'spd' | 'nx' | 'dT' | 'g'> | null = null;
   const reconcile = (m: SelfMove): void => {
     truth = m;
     pace = { spd: m.spd, next: m.nx ?? null };
@@ -187,23 +225,36 @@ export function createBot(opts: BotOptions): Promise<Bot> {
       stepMovement(state, cmd, paceAt(pace, cmd.seq), world);
       for (const d of dashes) if (d.seq === cmd.seq) startDash(state, Math.sin(d.yaw), Math.cos(d.yaw), d.distance, d.seconds, d.hop);
     }
-    errors.push(Math.hypot(state.x - x, state.y - y, state.z - z));
+    const metres = Math.hypot(state.x - x, state.y - y, state.z - z);
+    if (me?.st === 'dead') { if (metres > 0.01) remember(forced, { why: 'died', metres }); return; }
+    if (excuse && performance.now() < excusedUntil && metres > 0.01) { remember(forced, { why: excuse, metres }); return; }
+    if (metres > 0.01 && opts.frozen?.()) { remember(forced, { why: 'frozen', metres }); return; }
+    errors.push(metres);
+    if (metres > 0.05) bot.onCorrection?.(metres, `ack ${m.ack} (+${m.ack - lastAck}), ${pending.length} pending, ${(performance.now() - lastSnapAt).toFixed(0)} ms after the last snapshot, was ${JSON.stringify(was)}, is ${JSON.stringify({ spd: m.spd, nx: m.nx, dT: m.dT, g: m.g })}, off ${(state.x - x).toFixed(2)}/${(state.y - y).toFixed(2)}/${(state.z - z).toFixed(2)}, input ${input.mx.toFixed(2)}/${input.mz.toFixed(2)}, dashes ${dashes.length}`);
   };
+
+  /** Tests stop on the spot. A long run counts, and goes on to see what else there is. */
+  const broken = (what: string): void => { violations.push(what); if (!opts.keep) throw new Error(`protocol error: ${what}`); };
 
   const onSnap = (snap: SnapMsg): void => {
     for (const e of snap.enter ?? []) entities.set(e.id, e);
     for (const d of snap.upd ?? []) {
       const e = entities.get(d.id);
-      if (!e) throw new Error(`protocol error: update for unknown entity ${d.id}`);
+      if (!e) { broken(`update for unknown entity ${d.id} in tick ${snap.tick}`); continue; }
       Object.assign(e, d);
     }
     for (const gone of snap.leave ?? []) {
-      if (!entities.delete(gone)) throw new Error(`protocol error: leave for unknown entity ${gone}`);
+      if (!entities.delete(gone)) broken(`leave for unknown entity ${gone} in tick ${snap.tick}`);
     }
     if (snap.self && self) Object.assign(self, snap.self);
-    if (snap.ev) events.push(...snap.ev);
+    if (snap.ev) {
+      remember(events, ...snap.ev);
+      // A dash nobody here has pressed.
+      if (snap.ev.some((e) => e.e === 'dash' && e.id === id) && dashes.length === 0 && snap.move.dT > 0 && !(state && state.dashT > 0)) excused('shoved');
+    }
     me = entities.get(id) ?? me;
     reconcile(snap.move);
+    lastAck = snap.move.ack; lastSnapAt = performance.now(); was = { spd: snap.move.spd, nx: snap.move.nx, dT: snap.move.dT, g: snap.move.g };
     lastSnap = snap;
     bot.onSnap?.(snap);
   };
@@ -227,7 +278,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
         const shape = (n: WireNode | undefined): string => (n ? `${n.owner}${n.tier}${n.stronghold}${n.ruined}` : '');
         const rebuilt = msg.nodes.some((n) => shape(nodes.get(n.id)) !== shape(n));
         for (const n of msg.nodes) nodes.set(n.id, n);
-        if (rebuilt && here === 'frontier') world = build(zoneDef(here));
+        if (rebuilt && here === 'frontier') { world = build(zoneDef(here)); excused('rebuilt'); }
         break;
       }
       case 'quests': questLog = msg.log; carrying = msg.carrying; break;
@@ -235,6 +286,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
       case 'castResult': {
         const i = msg.ok ? -1 : dashes.findIndex((d) => d.req === msg.req);
         if (i >= 0) dashes.splice(i, 1);
+        if (!msg.ok) for (const [abil, x] of spent) if (x.req === msg.req) spent.delete(abil);
         break;
       }
       case 'zone':
@@ -242,8 +294,10 @@ export function createBot(opts: BotOptions): Promise<Bot> {
         load(zoneDef(msg.zone), msg.x, msg.z, msg.yaw);
         break;
     }
-    messages.push(msg);
+    remember(messages, msg);
+    bot.onMessage?.(msg);
   };
+  const excused = (why: Forced): void => { excuse = why; excusedUntil = performance.now() + 1000; };
 
   const waitFor: Bot['waitFor'] = (what, predicate, timeoutMs = 5000) => new Promise((resolve, reject) => {
     const done = (err?: Error): void => { clearTimeout(limit); waiters.delete(check); if (err) reject(err); else resolve(); };
@@ -261,7 +315,8 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     get predicted() { return state!; },
     get server() { return truth; },
     get lastSnap() { return lastSnap; },
-    messages, events, input, nodes,
+    messages, events, input, nodes, bytes, violations, forced,
+    get world() { return world!; },
     get questLog() { return questLog; },
     get carrying() { return carrying; },
     get offers() { return offers; },
@@ -269,6 +324,8 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     get rtt() { return rtt; },
     get closed() { return closed; },
     onSnap: null,
+    onCorrection: null,
+    onMessage: null,
     send, sendRaw, step, cast,
     serverNow: () => performance.now() + offset,
     moveToward(x, z) {
@@ -285,6 +342,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
       return { count: n, mean: s.reduce((a, b) => a + b, 0) / n, p95: s[Math.min(n - 1, Math.floor(n * 0.95))]!, max: s[n - 1]! };
     },
     resetStats() { errors.length = 0; },
+    cut() { ws.terminate(); },
     waitFor,
     close: () => new Promise((resolve) => {
       if (ws.readyState === WebSocket.CLOSED) return resolve();
@@ -299,13 +357,16 @@ export function createBot(opts: BotOptions): Promise<Bot> {
       timer = setInterval(poll, POLL_MS);
     });
     ws.on('message', (data) => {
-      onMessage(JSON.parse((data as Buffer).toString('utf8')) as ServerMsg);
-      wake();
+      bytes.in += (data as Buffer).length;
+      inbound.push(() => { onMessage(JSON.parse((data as Buffer).toString('utf8')) as ServerMsg); wake(); });
     });
+    if (far) ws.on('ping', (data) => { inbound.push(() => outbound.push(() => { if (ws.readyState === WebSocket.OPEN) ws.pong(data); })); });
     ws.on('error', (err) => { reject(err); });
     ws.on('close', (code, reason) => {
       closed = { code, reason: reason.toString() };
       clearInterval(timer);
+      inbound.clear();
+      outbound.clear();
       wake();
       reject(new Error(`closed before joining: ${code} ${closed.reason}`));
     });

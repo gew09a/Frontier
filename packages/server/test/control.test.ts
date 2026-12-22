@@ -86,6 +86,40 @@ describe('command queue and time budget', () => {
     expect(ran).toBeGreaterThanOrEqual(14);
   });
 
+  it('makes good a hiccup of the server, however it catches up: nobody loses a step', () => {
+    // Half a second without ticks: the loop runs four late ones back to back, leaves out the next five, and goes on.
+    const c = createPlayerControl();
+    let seq = 1, t = 1, ran = 0;
+    const run = (at: number, late: number): void => { const n = planCommands(c, at, late); if (n > 0) c.ackSeq = c.queue[n - 1]!.seq; consumeCommands(c, n); ran += n; };
+    for (; t <= 20; t++, seq += 3) { enqueueCommands(c, batch(seq, 3), t * 50); run(t * 50, 1); }
+    for (let i = 0; i < 4; i++, t++) run(t * 50, 500 - i * 50);
+    // Everything the player did in the meantime arrives at once.
+    t += 5;
+    enqueueCommands(c, batch(seq, 30), t * 50);
+    seq += 30;
+    for (let i = 0; i < 20; i++, t++, seq += 3) { run(t * 50, 1); enqueueCommands(c, batch(seq, 3), t * 50); }
+    expect(ran + c.queue.length).toBe(seq - 1);
+    expect(c.queue.length).toBeLessThanOrEqual(4);
+    // And that was all: the next pause is the player's own.
+    expect(c.grace).toBe(0);
+  });
+
+  it('does not drop steps in a late tick that the ticks right after it will pay for', () => {
+    for (const lateMs of [120, 176, 260, 400]) {
+      const c = createPlayerControl();
+      let seq = 1, t = 1, ran = 0;
+      const run = (at: number, late: number): void => { const n = planCommands(c, at, late); if (n > 0) c.ackSeq = c.queue[n - 1]!.seq; consumeCommands(c, n); ran += n; };
+      for (; t <= 200; t++, seq += 3) { enqueueCommands(c, batch(seq, 3), t * 50); run(t * 50, 1); }
+      // The server was busy, but it has read the sockets: everything sent up to now is here, and simulated time is not.
+      const extra = Math.ceil(lateMs / 1000 * 60) + 3;
+      enqueueCommands(c, batch(seq, extra), t * 50);
+      seq += extra;
+      for (let late = lateMs; late > -300; late -= 50, t++) { run(t * 50, Math.max(0, late)); if (late <= 0) { enqueueCommands(c, batch(seq, 3), t * 50); seq += 3; } }
+      expect(c.dropped, `${lateMs} ms late`).toBe(0);
+      expect(ran + c.queue.length).toBe(seq - 1);
+    }
+  });
+
   it('releases an action exactly when its movement step has run, or after a timeout', () => {
     const c = createPlayerControl();
     queueAction(c, { t: 'cast', req: 1, abil: 'disengage', target: null, seq: 5 }, 0);

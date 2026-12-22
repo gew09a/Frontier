@@ -1,26 +1,37 @@
 # STATUS
 
-**Current milestone:** M7 — in progress
+**All seven milestones are done.** Last full gate: `npm run verify` on 2026-12-22, green in 31.8 min on 2 CPU cores.
 
-| Milestone | State | Evidence |
-|---|---|---|
-| M1 | done | `npm run verify:m1`: at 120 ms RTT the first step is 3 ms after key-down; reconciliation error max 0.001 cm; 0 corrections through 300/700/1300 ms freezes. |
-| M2 | done | `npm run verify:m2`: 313 unit/integration tests, 43 browser tests, balance bands asserted. 0 cast rollbacks at 0/60/120/200 ms RTT. 25 bots fighting: tick p95 5.5 ms. VFX peak 9 draw calls. Audio mix peak −6.6 dBFS, 0 clipped samples. |
-| M3 | done | `npm run verify:m3`: 383 tests, restart test 6/6 (`kill -9` keeps level, XP, gear, bag, position), 8 account browser tests, 15 M2 smoke tests. Simulated solo time to level 20: 9–10 h. |
-| M4 | done | `npm run verify:m4`: 600+ tests, 12 browser specs. 80 layout tests: every tier has its landmark on every node, every road reaches the centre. Killed (`kill -9`) 60 times during quest turn-ins: always all or nothing. 25 bots across the map: tick p95 5.5 ms. |
-| M5 | done | `npm run verify:m5`: a full siege played in the browser (camps, engine sabotage, supply run, boss, victory and defeat). Killed (`kill -9`) 40 times while a siege was being decided: always all or nothing. Balance band asserted for 1–40 players. |
-| M6 | done | `npm run verify:m6`: 812 tests, 8 GM dashboard browser specs. Hashes of every world table stay identical through propose, preview, edit and reject. Killed (`kill -9`) 24 times during approval: always all or nothing. |
-| M7 | in progress | — |
+| Milestone | Evidence |
+|---|---|
+| M1 Netcode | At 120 ms simulated RTT the first step is drawn 3–8 ms after key-down. Reconciliation error max 0.001 cm. No corrections through freezes of 300, 700 and 1300 ms. |
+| M2 Combat | 27 browser fights with all 16 abilities. 0 cast rollbacks at 0/60/120/200 ms RTT. Balance bands asserted, including players who kite. |
+| M3 Persistence | `kill -9` keeps level, XP, gear, bag, bank and position. No database: the server refuses to start. |
+| M4 World | Suppression checked for every pair of tiers and distances. The outlines of all town tiers and stronghold levels are measurably different. |
+| M5 Sieges | Won and lost in the browser. A siege can only be decided in its last stage, however hard one side pushes. Gear and bank untouched by defeat. |
+| M6 Dungeon master | Hashes of every world table stay identical until a human approves. The enemy never builds by itself. |
+| M7 Scale | 30 players for 4 min over real sockets: 98 quests, 444 kills, 32 reconnects, 0 differences between client and server, tick p95 9.4 ms (budget 50), database equals memory. |
+
+After that run one more fix went in (Morghul's arrival no longer throws players who are mid-leap), checked with the server tests and a 10-minute soak.
+
+Tests in the full run: 923 (unit, server, persistence, restart), 14 load-test checks, 16 production checks, all browser specs M1–M7.
+
+Two reviewers who had not built any of it audited M6. Their findings were fixed, and the reproducible attacks were run again on the final code.
+
+## Not proven here
+- **Fun and feel on a real graphics card.** The build machine has none; it draws 1–5 frames per second in software. Behaviour was tested, 60–144 Hz was not seen by anyone.
+- **Sound.** Measured (peak −6.6 dBFS, no clipping), never heard.
+- **Windows.** All scripts were written and read with Windows in mind, none was run there.
+- **The live OpenAI model.** Tested against a local stand-in that checks the request; no key was available. The built-in dungeon master is fully tested.
+- **The Docker container.** The compose file is valid; the image could not be downloaded here. Tests ran on PostgreSQL 16 without Docker, and on the built-in one.
+- **A perfect long soak.** 30 bots for 10 minutes: 13 of 14 checks pass (tick p95 8.7 ms, memory flat at 28 MB, no differences between client and server, database equals memory). One snapshot in 356,324 was corrected by 9 cm; the limit is 5. Its cause is unknown; the client smooths that size away.
 
 ## Known issues
-- Built and verified on software rendering (no GPU, ~15–19 fps). Feel at 60/144 Hz and the *sound* of the audio need a human on real hardware.
+- The first quest is tight for someone who never dodges: a scripted beginner survived every time, but once with 1% health.
 - Time does not advance while the server is down; quest cooldowns pause too.
-- A crash can lose about 10 s of activity counters (used for telemetry only).
-- Dawnhold is never within two hops of a stronghold, so only an admin or dev command can besiege it.
-- The admin token is shared: the audit log records addresses, not people.
-- **The OpenAI provider has never talked to the real API** (no key in the build environment). It was tested against a local fake server that checks the request format. The mock provider is fully tested.
-- In production the DM schedule is on (every 7 game days); with an API key set, each proposal is a paid request. In dev it only runs when asked.
-- Docker Hub is unreachable from the build environment: `docker-compose.yml` passes `docker compose config` but the container itself has never been run here. All database tests ran against a native PostgreSQL 16.
-- `npm run dev -- --embedded` was tested on Linux only.
-- A server crash *during* a database outage loses what happened since the outage began (the server stops itself after 60 s without a database).
-- No password change or reset.
+- A crash can lose about 10 s of activity counters (telemetry only). A crash *during* a database outage loses what happened since the outage began; the server stops itself after 60 s without a database.
+- There is no party system: group heals reach everybody friendly within range.
+- WebGPU: the renderer is created in one place, but about 15 files contain WebGL shader code that would have to be ported.
+- No password change or reset. The admin key is shared, so the audit log cannot tell game masters apart.
+- When many enemies stack up, name plates can still touch.
+- In production the DM proposes something every 7 game days; with an API key set, each proposal is a paid request.

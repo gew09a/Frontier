@@ -1,7 +1,7 @@
-import type { WireSiege } from '@frontier/shared';
-import { animate, div, h, keepFocusOut, oneOf, shownOf, textOf } from '../dom.ts';
+import { STAGES, type WireSiege } from '@frontier/shared';
+import { animate, div, flagOf, h, keepFocusOut, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
-import { driftText, effortText, mostUrgent, nextText, points, siegeHere, SPANS, stageName, toneOf, verdict } from '../logic/siege.ts';
+import { driftText, effortText, isCapped, isCutOff, isDayDone, mostUrgent, nextText, points, siegeHere, SPANS, stageName, toneOf, verdict } from '../logic/siege.ts';
 import { nameOf } from '../logic/world.ts';
 import type { Part, Ui } from '../ui.ts';
 import type { TopStack } from './topStack.ts';
@@ -32,7 +32,7 @@ export function createSiege(ui: Ui, mount: HTMLElement, stack: TopStack, bossSho
   const week = div('siege__week', board);
   const spans = SPANS.map((s) => { const e = div('siege__span', week); e.style.flexGrow = String(s.to - s.from); return { fill: div('siege__done', e), s, look: oneOf(e, 'is-') }; });
   const foot = div('siege__foot', board);
-  const drift = textOf(div('siege__drift', foot)), line = textOf(div('siege__line', foot)), mine = textOf(div('siege__mine', foot));
+  const drift = textOf(div('siege__drift', foot)), line = textOf(div('siege__line', foot)), mineEl = div('siege__mine', foot), mine = textOf(mineEl), dayDone = flagOf(mineEl, 'is-done');
 
   const pill = h('button', 'spill', mount, { type: 'button', tabindex: '-1' });
   keepFocusOut(pill);
@@ -65,7 +65,7 @@ export function createSiege(ui: Ui, mount: HTMLElement, stack: TopStack, bossSho
       const me = state.me;
       const here = state.world && me ? siegeHere(state.sieges, state.currentNode, me.x, me.z) : null;
       // With the boss in front of me his bar takes the room; the war goes on in small.
-      const tight = ui.w < ROOM_W && (ui.windows.isOpen('offers') || ui.windows.isOpen('character'));
+      const tight = ui.windows.isOpen('bank') || ui.w < ROOM_W && (ui.windows.isOpen('offers') || ui.windows.isOpen('character'));
       const s = here && !bossShown() && !tight && !ending() ? here : null;
       const other = s || ending() ? null : here ?? (state.world ? mostUrgent(state.sieges) : null);
       const fight = !!state.self?.combat;
@@ -84,9 +84,13 @@ export function createSiege(ui: Ui, mount: HTMLElement, stack: TopStack, bossSho
           tone(toneOf(s));
           bar.tone(toneOf(s));
           name(`Siege of ${nameOf(s.node)}`);
-          stage(stageName(s));
+          stage(isCutOff(s, state.world!.nodes) ? `${stageName(s)}, cut off` : stageName(s));
+          const reach = STAGES[s.stage as keyof typeof STAGES];
+          if (reach) bar.band(reach.floor, reach.ceiling);
           next(nextText(s, s.nextStageMs === null ? null : s.nextStageMs - (now - got)));
-          drift(driftText(s));
+          // At the ceiling the sentence beside it needs the room, and says the more useful thing.
+          drift(isCapped(s) ? '' : driftText(s));
+          dayDone(isDayDone(s));
           line(verdict(s));
           mine(effortText(s, true));
           for (const { fill, s: sp, look } of spans) {

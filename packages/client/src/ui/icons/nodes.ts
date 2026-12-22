@@ -77,5 +77,7 @@ export const MARK_ICONS: Readonly<Record<string, string>> = {
   done: inked(p('#a5e86a', 'M6 34L17 22L27 33L49 7L60 18L28 56z') + p('#5fae35', 'M27 33L49 7L60 18L28 56L20 47z'), 8),
   push: inked(at('rotate(-90 32 32)', p(FIRE, 'M4 24H34V10L60 32L34 54V40H4L12 32z') + p('#c4341c', 'M4 40L12 32H60L34 54V40z')), 6),
   grow: inked(p('#a5e86a', 'M32 5L56 30H42V44H22V30H8z') + p('#5fae35', 'M32 5L56 30H42V44H32z') + p('#a5e86a', 'M22 49H42V59H22z') + p('#5fae35', 'M32 49H42V59H32z'), 7),
+  /** An iron-bound chest: what I store is still there tomorrow. */
+  bank: inked(p('#a9713c', 'M6 28C6 14 14 9 22 9H42C50 9 58 14 58 28V30H6z') + p('#7c4f28', 'M42 9C50 9 58 14 58 28V30H46V20C46 14 45 11 42 9z') + p('#8f5f33', 'M6 32H58V56H6z') + p('#6b4326', 'M46 32H58V56H46z') + p('#aab6c4', 'M14 10H20V56H14zM44 10H50V56H44z'), 6) + inked(p(GOLD, 'M26 25H38V41H26z') + p(GOLD_D, 'M33 25H38V41H33z'), 4) + p(INK, 'M30 30H34V37H30z'),
   map: inked(p(WALL, 'M4 13L22 7V51L4 57z') + p('#d2b982', 'M22 7L42 13V57L22 51z') + p(WALL, 'M42 13L60 7V51L42 57z') + line('#a33a22', 4, 'M11 45L18 36L28 40L36 27L49 22') + line('#a33a22', 4, 'M46 17L53 26M53 17L46 26'), 6),
 };

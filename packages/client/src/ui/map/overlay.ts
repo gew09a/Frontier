@@ -1,5 +1,5 @@
 import { NODE_IDS, type NodeId, type WireNode, type WireSiege } from '@frontier/shared';
-import { isRunning } from '../logic/siege.ts';
+import { isCutOff, isRunning } from '../logic/siege.ts';
 import { emblemOf, isHeld, pushers, sideOf, type Nodes, type Side } from '../logic/world.ts';
 import { borders, chain, ground, marchPath, poly, pushArrow, roadBetween, teeth } from './geometry.ts';
 
@@ -48,8 +48,9 @@ export function mapOverlay(nodes: Nodes, sieges: readonly WireSiege[] = []): str
     let len = 0;
     for (let i = 1; i < way.length; i++) len += Math.hypot(way[i]!.x - way[i - 1]!.x, way[i]!.y - way[i - 1]!.y);
     const body = pushArrow(way, 0.9, { from: Math.min(0.3, (sizeOf(a) / 2 + 2) / len), to: Math.max(0.6, 1 - (sizeOf(b) / 2 + 13) / len) });
-    march += `<path fill="#e02a1c" stroke="${INK}" stroke-width="3.400" stroke-linejoin="round" d="${body}"/><clipPath id="m-${s.id.replace(/\W/g, '')}"><path d="${body}"/></clipPath>`
-      + `<path class="march" clip-path="url(#m-${s.id.replace(/\W/g, '')})" fill="none" stroke="#ffb45e" stroke-width="5" stroke-dasharray="4 11" d="${poly(way)}"/>`;
+    const colour = isCutOff(s, nodes) ? ['#9b8078', '#d9c7b0'] : ['#e02a1c', '#ffb45e'];
+    march += `<path fill="${colour[0]}" stroke="${INK}" stroke-width="3.400" stroke-linejoin="round" d="${body}"/><clipPath id="m-${s.id.replace(/\W/g, '')}"><path d="${body}"/></clipPath>`
+      + `<path class="march" clip-path="url(#m-${s.id.replace(/\W/g, '')})" fill="none" stroke="${colour[1]}" stroke-width="5" stroke-dasharray="4 11" d="${poly(way)}"/>`;
   }
   return `${land}<path fill="none" stroke="#5c3b26" stroke-width="1.300" stroke-dasharray="5 4" opacity=".6" d="${inner}"/>${front}${chains}${arrows}${march}`;
 }

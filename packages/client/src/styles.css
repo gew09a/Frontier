@@ -69,12 +69,20 @@ kbd { font: inherit; font-size: .86em; padding: .05em .45em; border: 1px solid r
   .entry { background: linear-gradient(0deg, rgb(29 24 39 / .95) 58%, rgb(29 24 39 / 0) 76%); justify-content: flex-end; }
 }
 
-/* ── In the world ─────────────────────────────────────────────────────────── */
-.link-lost {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
-  padding-bottom: 26vh; box-sizing: border-box; background: rgb(29 24 39 / .68); pointer-events: auto; text-align: center;
+/* ── Before anything runs ─────────────────────────────────────────────────── */
+#boot { position: fixed; inset: 0; display: grid; place-content: center; gap: .4rem; text-align: center; pointer-events: none; }
+#boot strong { font: 700 4rem/1 var(--display); text-shadow: 0 2px 0 var(--brass-deep); }
+#boot span { color: var(--cream-dim); }
+
+/* ── Something is wrong ───────────────────────────────────────────────────── */
+.cover {
+  position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
+  padding-bottom: 26vh; box-sizing: border-box; background: rgb(29 24 39 / .76); pointer-events: auto; text-align: center;
 }
-.link-lost strong { font: 700 2rem var(--display); }
+.cover strong { font: 700 2rem var(--display); }
+.cover span { max-width: 34rem; padding: 0 1.5rem; }
+.cover button { margin-top: .8rem; padding: .62rem 1.3rem; font: 700 1.1rem var(--text); color: #2a1a08; background: var(--brass); border: 0; border-bottom: 3px solid var(--brass-deep); border-radius: 3px; cursor: pointer; }
+.cover button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
 
 .debug-overlay {
   position: absolute; top: .6rem; left: .6rem; margin: 0; padding: .55rem .75rem; font: 12px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;

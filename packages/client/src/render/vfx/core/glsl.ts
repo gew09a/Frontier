@@ -2,6 +2,24 @@ import * as THREE from 'three';
 import { RAMP_COUNT, RAMP_STEPS, rampUniform } from './ramps.ts';
 import { SUN_DIR } from '../../env/lights.ts';
 
+/** The player's own feet, in the world; w = 0 while there are none to protect. */
+export const legs = { value: new THREE.Vector4(0, 0, 0, 0) };
+
+/**
+ * Nothing an effect draws may cover the player's own legs: where I stand is what decides whether
+ * the next blow hits me. 1 = leave it alone, 0 = it is right in front of them, seen from the camera.
+ */
+export const LEGS = /* glsl */`
+uniform vec4 uLegs;
+float clearOfLegs( vec3 at, float size ) {
+  if ( uLegs.w < 0.5 ) return 1.0;
+  vec3 ray = uLegs.xyz + vec3( 0.0, 0.28, 0.0 ) - cameraPosition, to = at - cameraPosition;
+  float len = length( ray ), along = dot( to, ray ) / len, zoom = len / max( along, 0.3 );
+  float off = ( length( to - ray * ( along / len ) ) - size * 0.5 ) * zoom;
+  return max( smoothstep( 0.24, 0.58, off ), smoothstep( len - 0.35, len + 0.1, along ) );
+}
+`;
+
 /** Snippets and uniforms shared by the effect materials. */
 export const COMMON_VERT = /* glsl */`
 uniform vec3 uRamp[ ${RAMP_COUNT * RAMP_STEPS} ];
@@ -31,7 +49,7 @@ export const OUTPUT = /* glsl */`
 `;
 
 export function effectUniforms(extra: Record<string, THREE.IUniform> = {}): Record<string, THREE.IUniform> {
-  return { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uRamp: rampUniform, uSun: { value: SUN_DIR }, ...extra };
+  return { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uRamp: rampUniform, uLegs: legs, uSun: { value: SUN_DIR }, ...extra };
 }
 
 /** Premultiplied "over", so one draw can mix solid paint (alpha 1) and light (alpha 0). */

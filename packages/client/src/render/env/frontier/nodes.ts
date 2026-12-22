@@ -41,7 +41,9 @@ export function createNodeViews(batch: WorldBatch, ground: GroundData, puffs: Pu
   /** Models a siege is likely to need next, made in quiet frames so that the fall itself is ready. */
   const ahead: [string, Harm][] = [];
 
-  const size = (s: Structure): { w: number; h: number } => { const f = FOOTPRINTS[s.kind]; return f.k === 'none' ? { w: 2.5, h: 1 } : { w: f.k === 'circle' ? f.r : Math.max(f.hx, f.hz), h: f.h }; };
+  /** Extents for dust and for how far a falling building sinks. Metropolis pieces are far taller than what blocks you. */
+  const size = (s: Structure, item?: Item): { w: number; h: number } => { const q = base(s); if (item?.key.startsWith('metro')) q.h *= 2.1; return q; };
+  const base = (s: Structure): { w: number; h: number } => { const f = FOOTPRINTS[s.kind]; return f.k === 'none' ? { w: 2.5, h: 1 } : { w: f.k === 'circle' ? f.r : Math.max(f.hx, f.hz), h: f.h }; };
 
   const apply = (id: NodeId, n: WireNode): void => {
     const def = NODES[id], ai = n.owner === 'ai', throne = def.kind === 'heartland';
@@ -49,14 +51,14 @@ export function createNodeViews(batch: WorldBatch, ground: GroundData, puffs: Pu
     // A town that just lost a tier did not get remodelled, it fell: slower, heavier, all of it burning.
     const was = old?.key.split(':'), fell = !!was && !ai && was[0] !== 'ai' && (n.ruined ? was[3] === '0' : Number(was[1]) > n.tier);
     for (const s of layoutOf(id, n)) {
-      const k = kitFor(s, ai, throne), key = slot(s, k.id, k.variant), kept = old?.standing.get(key);
+      const k = kitFor(s, ai, throne, n.tier), key = slot(s, k.id, k.variant), kept = old?.standing.get(key);
       if (kept) { next.set(key, kept); old!.standing.delete(key); continue; }
       structureScale(s, scale);
       const small = SMALL.has(s.kind), y = frontierHeight(s.x, s.z);
       const item = batch.add(k.id, k.variant, s.x, y, s.z, s.yaw, scale.x, scale.y, scale.z, small ? 62 : 92, small ? 200 : 620);
       next.set(key, { s, item });
       if (instant) { const harm = harmOf(s, n.damage); if (harm) batch.wound(item, harm); continue; }
-      const { w, h } = size(s), d = Math.hypot(s.x - def.x, s.z - def.z);
+      const { w, h } = size(s, item), d = Math.hypot(s.x - def.x, s.z - def.z);
       // Shrunk to a point, not just flattened: a footprint-sized decal would lie there until its turn.
       batch.pose(item, 0.001, 0.0001, 0, 0);
       item.quiet = true;
@@ -64,7 +66,7 @@ export function createNodeViews(batch: WorldBatch, ground: GroundData, puffs: Pu
       anims.push({ item, t: -(0.35 + (d / def.radius) * 1.1 + (s.seed % 100) / 400), dur: 0.55 + Math.min(1.3, h * 0.045), up: true, dusted: false, w, h, tilt: 0 });
     }
     for (const { s, item } of old?.standing.values() ?? []) {
-      const { w, h } = size(s);
+      const { w, h } = size(s, item);
       // Changed again before it finished rising: drop that half-done move first.
       const rising = anims.findIndex((a) => a.item === item);
       if (rising >= 0) anims.splice(rising, 1);
@@ -77,15 +79,15 @@ export function createNodeViews(batch: WorldBatch, ground: GroundData, puffs: Pu
       const to = harmOf(s, n.damage), at = hits.findIndex((q) => q.item === item);
       if (at >= 0) hits.splice(at, 1);
       if (to === item.harm || waiting.has(item)) continue;
-      const { w, h } = size(s);
+      const { w, h } = size(s, item);
       // Not all at once: the town is lost, and mended, house by house over several seconds.
       hits.push({ item, to, t: -((s.seed % 1000) / 1000) * 5 - (item.quiet ? 2.5 : 0), swapped: false, w, h });
     }
     if (!ai && !n.ruined && n.damage) {
       const worse = Math.min(3, n.damage + 1) as 2 | 3;
       ahead.length = 0;
-      for (const [list, level] of [[layoutOf(id, n), worse], [layoutOf(id, { ...n, tier: Math.max(0, n.tier - 1) as 0 }), 3]] as const) for (const s of list) {
-        const k = kitFor(s, false, false), harm = harmOf(s, level);
+      for (const [tier, level] of [[n.tier, worse], [Math.max(0, n.tier - 1), 3]] as const) for (const s of layoutOf(id, { ...n, tier: tier as 0 })) {
+        const k = kitFor(s, false, false, tier), harm = harmOf(s, level);
         if (harm) ahead.push([`${k.id}:${k.variant}`, harm]);
       }
     }

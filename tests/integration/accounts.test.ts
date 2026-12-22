@@ -2,7 +2,7 @@ import { performance } from 'node:perf_hooks';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { hashPassword, needsRehash, verifyPassword } from '../../packages/server/src/auth/password.ts';
 import { BOT_PASSWORD } from '../bots/client.ts';
-import { boot, createDatabase, createHero, play, sql } from './support.ts';
+import { boot, createDatabase, createHero, play, sleep, sql } from './support.ts';
 
 let db: string;
 beforeAll(async () => { db = await createDatabase('accounts'); });
@@ -116,6 +116,50 @@ describe('rate limits', () => {
     expect(refused.retryAfter).toBeGreaterThan(0);
     expect(code(await api.call('POST', '/api/auth/login', { username: 'someone', password: 'guess number 1' }))).toBe('401 bad_credentials');
   });
+
+  /** As it comes from a proxy that knows who is asking. */
+  const from = async (http: string, ip: string, username: string, password: string): Promise<number> => {
+    const res = await fetch(`${http}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': ip }, body: JSON.stringify({ username, password }) });
+    await res.text();
+    return res.status;
+  };
+
+  it('do not let a stranger keep the owner of an account out, from one address or from many', async () => {
+    const s = await boot(db, { rateLimitScale: 1, trustProxy: true });
+    await s.api.register('Besieged');
+    expect(await from(s.http, '10.0.0.1', 'besieged', BOT_PASSWORD)).toBe(200);
+    // One stranger, as fast as he can: he is stopped, and only he.
+    const one: number[] = [];
+    for (let i = 0; i < 14; i++) one.push(await from(s.http, '10.9.9.9', 'besieged', 'a wrong guess'));
+    expect(one.slice(10)).toEqual([429, 429, 429, 429]);
+    // Then many more, from everywhere. All the while the owner gets in, and without waiting.
+    for (let i = 0; i < 5; i++) {
+      await Promise.all(Array.from({ length: 7 }, (_, k) => from(s.http, `10.${i + 20}.${k}.1`, 'besieged', 'a wrong guess')));
+      const started = performance.now();
+      expect(await from(s.http, '10.0.0.1', 'besieged', BOT_PASSWORD), `round ${i}`).toBe(200);
+      expect(performance.now() - started).toBeLessThan(2500);
+    }
+    // At a new computer, in the middle of it: slower, but not shut out.
+    const crowd = Array.from({ length: 7 }, (_, k) => from(s.http, `10.99.${k}.1`, 'besieged', 'a wrong guess'));
+    await sleep(50);
+    const started = performance.now();
+    expect(await from(s.http, '10.200.0.1', 'besieged', BOT_PASSWORD)).toBe(200);
+    expect(performance.now() - started).toBeGreaterThan(2900);
+    await Promise.all(crowd);
+  }, 90_000);
+
+  it('keep a place for others when one network floods the login', async () => {
+    const s = await boot(db, { rateLimitScale: 1, trustProxy: true });
+    await s.api.register('Bystander');
+    let over = false, n = 0;
+    const flood = Array.from({ length: 50 }, async () => { while (!over) await from(s.http, `2001:db8:7:${(n++ % 256).toString(16)}::1`, `nobody${n}`, 'a wrong guess'); });
+    await sleep(500);
+    const answers: number[] = [];
+    for (let i = 0; i < 6; i++) { answers.push(await from(s.http, '10.0.0.77', 'bystander', BOT_PASSWORD)); await sleep(300); }
+    over = true;
+    await Promise.all(flood);
+    expect(answers).toEqual([200, 200, 200, 200, 200, 200]);
+  }, 90_000);
 
   it('stop one address from creating accounts in bulk', async () => {
     const { api } = await boot(db, { rateLimitScale: 1 });

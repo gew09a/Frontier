@@ -56,6 +56,16 @@ export function byPlace(diff: readonly DiffEntry[], d: DMDirective): PlaceGroup[
   return out;
 }
 
+/**
+ * What changes, as data: every touched fact once, as it is and as it would be. Two actions may touch
+ * the same fact; then the first knows how it was and the last how it ends.
+ */
+export function stateBeforeAfter(diff: readonly DiffEntry[]): { before: Record<string, Json>; after: Record<string, Json> } {
+  const before: Record<string, Json> = {}, after: Record<string, Json> = {};
+  for (const e of diff) { if (!Object.hasOwn(before, e.path)) before[e.path] = e.from; after[e.path] = e.to; }
+  return { before, after };
+}
+
 const OWNER: Readonly<Record<string, string>> = { ai: 'Enemy', player: 'Players', neutral: 'Contested' };
 export function valueText(path: string, v: Json): string {
   const key = path.split('.').at(-1);

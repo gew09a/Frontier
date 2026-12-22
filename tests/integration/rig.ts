@@ -27,6 +27,7 @@ export async function enter(p: Persistence, url: string, id?: string, account?: 
   player.zoneId = 'frontier';
   player.self.xp = c.state.xp;
   player.inv = c.state.inv;
+  player.bank = c.state.bank;
   player.quests = c.state.quests;
   p.saver.attach(player, c);
   return { player, account };

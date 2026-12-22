@@ -52,6 +52,6 @@ Milestones run strictly in order. A milestone is done only when its command has 
 
 ## M7 — Scale & polish
 **Verify:** `npm run verify:m7`
-- [ ] 25+ bots move, fight, quest concurrently; no crash, no desync, tick p95 < 50 ms
-- [ ] Full Vitest + Playwright regression green
-- [ ] README with one-command startup
+- [x] 25+ bots move, fight, quest concurrently; no crash, no desync, tick p95 < 50 ms
+- [x] Full Vitest + Playwright regression green
+- [x] README with one-command startup

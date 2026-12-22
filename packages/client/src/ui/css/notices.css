@@ -4,9 +4,10 @@
 .note { order: 2; max-width: 620px; text-align: center; text-wrap: balance; font: 700 19px/1.3 var(--sans); color: #ffe6a8; -webkit-text-stroke-width: 4px; }
 .note[data-kind=quest] { color: #ffd84a; } .note[data-kind=siege] { color: #ff8a4a; }
 
-.move { position: absolute; left: calc(50% - 75px); bottom: 174px; width: 150px; text-align: center; }
-.move__text { font: 900 34px/1 var(--fat); color: #ffb02e; -webkit-text-stroke-width: 7px; }
-.move__track { position: relative; height: 10px; margin: 5px 14px 0; background: var(--ink); border: 2.5px solid var(--ink); overflow: hidden; }
+/* Beside the character, never on it: the feet and the edge of the ring are what I have to see now. */
+.move { position: absolute; left: calc(50% + 104px); bottom: 268px; width: 112px; text-align: center; }
+.move__text { font: 900 28px/1 var(--fat); color: #ffb02e; -webkit-text-stroke-width: 6px; }
+.move__track { position: relative; height: 9px; margin: 4px 6px 0; background: var(--ink); border: 2.5px solid var(--ink); overflow: hidden; }
 .move__fill { position: absolute; inset: 0; background: #ffb02e; transform-origin: center; transform: scaleX(var(--p)); }
 .move.is-urgent .move__text { color: #ff4a30; } .move.is-urgent .move__fill { background: #ff4a30; }
 

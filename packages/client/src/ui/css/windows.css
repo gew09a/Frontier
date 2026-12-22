@@ -8,6 +8,15 @@
 
 .win--character { left: 16px; top: 66px; width: 318px; }
 .win--bag { right: 16px; top: 66px; width: 336px; }
+/* The first-steps card stands where the storehouse opens. */
+.hud:has(.win--bank:not([hidden])) .guide { visibility: hidden; }
+/* Two windows side by side at the left: the storehouse, and the bag that goes with it. */
+.win--bank { left: 16px; top: 66px; width: 424px; }
+.hud__windows[data-open~=bank] .win--bag { left: 448px; right: auto; }
+.bank { display: grid; grid-template-columns: repeat(8, 45px); gap: 2.4px; justify-content: center; }
+.win.is-target .win__body { outline: 4px solid #ffd27a; outline-offset: -4px; }
+.cell.is-away .cell__art { opacity: .3; }
+.dragged { position: absolute; left: 0; top: 0; pointer-events: none; }
 .win--loot { right: 74px; bottom: 176px; width: 330px; }
 .hud__windows[data-open~=bag] .win--loot { right: 366px; }
 .win--settings { left: 50%; top: 50%; width: 760px; max-height: calc(100% - 24px); translate: -50% -50%; display: flex; flex-direction: column; }

@@ -16,13 +16,16 @@ const LIMIT_MS = 180_000;
 
 const mean = (v: readonly number[]): number => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN);
 
+/** `enemyLevel`: when it differs from the player's. */
+export interface Style { play?: (typeof PLAY)[ClassId]; distance?: number; enemyLevel?: number }
+
 /** Many fights with different dice; averages over the won ones. */
-export function duel(classId: ClassId, enemy: EnemyId, skill: Skill, runs = 40, level?: number): Duel {
+export function duel(classId: ClassId, enemy: EnemyId, skill: Skill, runs = 40, level?: number, { play = PLAY[classId], distance = RANGED_START[classId], enemyLevel = level }: Style = {}): Duel {
   const seconds: number[] = [], hp: number[] = [];
   for (let seed = 1; seed <= runs; seed++) {
-    const a = createArena(emptyField([{ enemy, x: 0, z: 0, roam: 0, respawnMs: 1e9, ...(level ? { level } : {}) }]), seed);
+    const a = createArena(emptyField([{ enemy, x: 0, z: 0, roam: 0, respawnMs: 1e9, ...(enemyLevel ? { level: enemyLevel } : {}) }]), seed);
     const e = a.enemy(enemy);
-    const s = a.join(classId, 0, RANGED_START[classId]);
+    const s = a.join(classId, 0, distance);
     if (level) {
       dress(s.p, level);
       setLevel(a.zone, s.p, level);
@@ -30,7 +33,7 @@ export function duel(classId: ClassId, enemy: EnemyId, skill: Skill, runs = 40, 
     const role: Role = { target: () => (e.state === 'dead' ? null : e) };
     let from = 0;
     a.run(LIMIT_MS, () => {
-      PLAY[classId](a, s, role, skill);
+      play(a, s, role, skill);
       if (from === 0 && (s.p.casting || a.events('fire').length > 0)) from = a.now;
       return e.state === 'dead' || s.p.state === 'dead';
     });

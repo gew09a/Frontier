@@ -1,5 +1,6 @@
 import { NODE_IDS, nodeAt, nodePoints, nodeQuests, type NodeId, type QuestDef, type WireQuest } from '@frontier/shared';
 import type { EnemyEntity, PlayerEntity } from '../sim/entities.ts';
+import { forEach } from '../sim/faults.ts';
 import type { Zone } from '../sim/zone.ts';
 import type { LivingWorld } from './living.ts';
 import { siegeQuestsFor } from './siegeQuests.ts';
@@ -104,15 +105,15 @@ function aimAt(zone: Zone, p: PlayerEntity, now: number | null): number | null {
 export const forgetTold = (p: PlayerEntity): void => { told.delete(p); };
 
 /** Zone system: one `quests` message per player whose log, crate or goals changed this tick. */
-export function tellQuests(zone: Zone): void {
+export const tellQuests = (zone: Zone): void => forEach(zone, zone.players, 'telling quests', tellOne);
+
+function tellOne(zone: Zone, p: PlayerEntity): void {
   // The log travels along to the training ground, where nothing on it can progress.
   const version = zone.living?.version ?? 0;
-  for (const p of zone.players.values()) {
-    const last = told.get(p), engine = aimAt(zone, p, last?.engine ?? null);
-    if (last && last.quests === p.quests && last.carrying === p.carrying && last.version === version && last.engine === engine) continue;
-    told.set(p, { quests: p.quests, carrying: p.carrying, version, engine });
-    // Someone who has never had a quest needs no empty log.
-    if (!last && p.quests.active.length === 0) continue;
-    p.outbox.push({ t: 'quests', log: p.quests.active.map((q) => ({ def: q.def, progress: q.progress, status: q.status, goal: goalOf(zone, p, q, engine) })), carrying: p.carrying });
-  }
+  const last = told.get(p), engine = aimAt(zone, p, last?.engine ?? null);
+  if (last && last.quests === p.quests && last.carrying === p.carrying && last.version === version && last.engine === engine) return;
+  told.set(p, { quests: p.quests, carrying: p.carrying, version, engine });
+  // Someone who has never had a quest needs no empty log.
+  if (!last && p.quests.active.length === 0) return;
+  p.outbox.push({ t: 'quests', log: p.quests.active.map((q) => ({ def: q.def, progress: q.progress, status: q.status, goal: goalOf(zone, p, q, engine) })), carrying: p.carrying });
 }

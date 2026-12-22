@@ -1,9 +1,9 @@
 import type { IncomingMessage } from 'node:http';
-import { rollItem, type InventoryState, type ItemInstance } from '@frontier/shared';
+import { rollItem, type ItemInstance } from '@frontier/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { accountApi } from '../../../tests/bots/client.ts';
 import { createKeyedLock } from '../src/db/persistence.ts';
-import { diffItems, inventoryFrom, type ItemRow } from '../src/db/state.ts';
+import { belongingsFrom, diffItems, hasGaps, type Belongings, type ItemRow } from '../src/db/state.ts';
 import { createRateLimiter } from '../src/net/rateLimit.ts';
 import { clientAddress } from '../src/net/validate.ts';
 import { bootServer, sleep } from './helpers.ts';
@@ -13,39 +13,48 @@ const cleanup: (() => Promise<unknown>)[] = [];
 afterEach(async () => { while (cleanup.length > 0) await cleanup.pop()!(); });
 
 const item = (uid: string, base = 'sword'): ItemInstance => rollItem(base, 3, 'rare', () => 0.5, uid);
-const inv = (bag: ItemInstance[], weapon: ItemInstance | null = null): InventoryState => ({ bag, gear: { weapon, armor: null, trinket: null }, total: {} });
+const inv = (bag: ItemInstance[], weapon: ItemInstance | null = null, bank: ItemInstance[] = []): Belongings => ({ inv: { bag, gear: { weapon, armor: null, trinket: null }, total: {} }, bank });
 
 describe('item changes', () => {
   const [a, b, c] = [item('a'), item('b'), item('c')];
   /** What the database would hold afterwards, enforcing its unique keys along the way. */
-  const apply = (rows: ItemRow[], from: InventoryState | null, to: InventoryState): ItemRow[] => {
+  const apply = (rows: ItemRow[], from: Belongings | null, to: Belongings): ItemRow[] => {
     const { remove, put } = diffItems(from, to);
     const left = remove === 'all' ? [] : rows.filter((r) => !remove.includes(r.uid));
     for (const row of put) {
       expect(left.some((r) => r.uid === row.uid), 'uid').toBe(false);
-      expect(left.some((r) => r.location === row.location && (row.location === 'bag' ? r.bag_pos === row.bag_pos : r.slot === row.slot)), 'place').toBe(false);
+      expect(left.some((r) => r.location === row.location && (row.location !== 'gear' ? r.bag_pos === row.bag_pos : r.slot === row.slot)), 'place').toBe(false);
       left.push(row);
     }
     return left;
   };
-  const strip = ({ bag, gear }: InventoryState): unknown => ({ bag, gear });
+  const strip = ({ inv: { bag, gear }, bank }: Belongings): unknown => ({ bag, gear, bank });
 
   it('writes nothing when nothing changed, and only what moved otherwise', () => {
     const full = inv([a, b], c);
     expect(diffItems(full, full)).toEqual({ remove: [], put: [] });
-    expect(diffItems(full, { ...full, total: { power: 9 } })).toEqual({ remove: [], put: [] });
+    expect(diffItems(full, { ...full, inv: { ...full.inv, total: { power: 9 } } })).toEqual({ remove: [], put: [] });
     expect(diffItems(full, inv([a], c))).toEqual({ remove: ['b'], put: [] });
     expect(diffItems(full, inv([a, b, item('d')], c)).put.map((r) => r.uid)).toEqual(['d']);
   });
 
   it('gets from any inventory to any other without breaking a unique key', () => {
-    const states = [inv([]), inv([a, b, c]), inv([c, b, a]), inv([a, b], c), inv([c, b], a), inv([b], a), inv([], b), inv([a, c], b)];
+    const states = [inv([]), inv([a, b, c]), inv([c, b, a]), inv([a, b], c), inv([c, b], a), inv([b], a), inv([], b), inv([a, c], b), inv([], null, [a, b, c]), inv([a], null, [c, b]), inv([b], c, [a]), inv([c, a], null, [b])];
     for (const from of states) for (const to of states) {
       const start = apply([], inv([]), from);
-      expect(strip(inventoryFrom(apply(start, from, to)))).toEqual(strip(to));
+      expect(strip(belongingsFrom(apply(start, from, to)))).toEqual(strip(to));
       // Also when we do not know what is there.
-      expect(strip(inventoryFrom(apply(start, null, to)))).toEqual(strip(to));
+      expect(strip(belongingsFrom(apply(start, null, to)))).toEqual(strip(to));
     }
+  });
+});
+
+describe('places', () => {
+  it('that are missing in the bag or the bank are noticed', () => {
+    const at = (uid: string, location: 'bag' | 'bank', bag_pos: number): ItemRow => ({ ...item(uid), location, bag_pos });
+    expect(hasGaps([at('a', 'bag', 1), at('b', 'bag', 0), at('c', 'bank', 0)])).toBe(false);
+    expect(hasGaps([at('a', 'bag', 0), at('b', 'bag', 2)])).toBe(true);
+    expect(hasGaps([at('a', 'bag', 0), at('b', 'bank', 1)])).toBe(true);
   });
 });
 

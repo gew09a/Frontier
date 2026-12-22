@@ -63,6 +63,21 @@ describe.each([0, 120, 200])('a change of speed at %i ms round trip', (rtt) => {
   });
 });
 
+describe('a leap', () => {
+  it('pressed again before the first answer has come is predicted once, as the server does it once', async () => {
+    const zone = emptyField([], 60), s = await bootServer({ zones: [zone], simLatencyMs: 300, simJitterMs: 0 });
+    cleanup.push(() => s.close());
+    const b = await createBot({ url: s.url, zoneDef: zone, classId: 'ranger' });
+    cleanup.push(() => b.close());
+    await sleep(700);
+    b.resetStats();
+    for (let i = 0; i < 3; i++) { b.cast('disengage', null); await sleep(90); }
+    await sleep(1200);
+    expect(b.messages.filter((m) => m.t === 'castResult' && m.ok)).toHaveLength(1);
+    expect(b.reconcileStats().max, 'largest correction in metres').toBeLessThan(FELT_M);
+  });
+});
+
 describe('what cannot wait', () => {
   it('a stun inside the notice of a slow holds at once and forgets the slow', async () => {
     const { b, p, slow } = await runner(120);

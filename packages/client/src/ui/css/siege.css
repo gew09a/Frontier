@@ -8,6 +8,9 @@
 .war__flash { background: #fff3c4; opacity: 0; }
 /* What one more quest would win. */
 .war__more { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(115deg, #ffe08a 0 5px, #e0a02e 5px 10px); }
+/* Out of reach until the next stage. */
+.war__shut { position: absolute; left: 0; width: 0; top: 0; bottom: 0; background: repeating-linear-gradient(115deg, rgb(27 19 34 / .62) 0 4px, rgb(27 19 34 / .3) 4px 8px); }
+.war__shut--high { left: 100%; width: auto; right: 0; }
 .war__clash { position: absolute; inset: 0; will-change: transform; }
 .war__clash::before { content: ""; position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; background: #fff3d8; border: solid var(--ink); border-width: 0 2px; }
 .war__knot { position: absolute; left: -8px; top: 50%; width: 16px; height: 16px; margin-top: -8px; rotate: 45deg; background: linear-gradient(135deg, #fff3d8 50%, #e0a02e 50%); border: 2.5px solid var(--ink); }
@@ -15,7 +18,7 @@
 .war__end { flex: none; width: 34px; height: 34px; position: relative; z-index: 1; }
 .war__end:first-child { margin-right: -7px; } .war__end:last-child { margin-left: -7px; }
 .war.is-losing { --us: #e0912e; } .war.is-dire { --us: #f0502c; }
-.war.is-victory { --us: #4fbf6a; } .war.is-defeat { --us: #7a6a72; }
+.war.is-victory { --us: #4fbf6a; } .war.is-defeat, .war.is-stalemate { --us: #7a6a72; }
 
 /* ── In the besieged town ─────────────────────────────────────────────────── */
 .siege { position: relative; width: 560px; margin-top: 6px; }
@@ -35,7 +38,8 @@
 .is-now > .siege__done, .is-now > .sc__done { background: #ff8a3c; }
 .siege__foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 5px; font: 700 12.5px/1.2 var(--sans); color: var(--bone-dim); white-space: nowrap; }
 .siege__line { color: #a7e3dc; } .siege:is(.is-losing, .is-dire) .siege__line { color: #ff9a6a; }
-.siege__mine { color: #ffe08a; }
+.siege__mine { color: #ffe08a; } .siege__mine.is-done::before { content: "\2713  "; color: #9be27a; }
+.siege__foot > :empty { display: none; }
 .siege__board > * { transition: opacity .15s; }
 /* In a fight only the bar matters. */
 .siege__board.in-fight :is(.siege__week, .siege__foot, .siege__next) { display: none; }
@@ -57,14 +61,22 @@
 .boss__hp { --c: #d8321f; height: 24px; font: 700 15px/1 var(--sans); }
 .boss__notch { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: rgb(27 19 34 / .7); }
 .boss__num, .boss__pct { position: absolute; top: 50%; translate: 0 -50%; } .boss__num { left: 8px; } .boss__pct { right: 7px; }
-.ec--boss { position: absolute; left: 90px; right: 70px; bottom: -11px; height: 22px; font: 700 14px/1 var(--sans); }
+.ec--boss { position: absolute; left: 90px; right: 70px; bottom: -16px; height: 22px; font: 700 14px/1 var(--sans); }
+
+/* He is my target: whom he is after, and what is on him, hang below his own bar. One health bar is enough. */
+.uf--target.is-framed { left: calc(50% - 206px); right: auto; top: calc(var(--boss-y, 190px) + 16px); bottom: auto; width: 470px; height: 32px; display: flex; align-items: flex-start; justify-content: space-between; }
+.is-framed > :is(.uf__plate, .uf__medal) { display: none; }
+.is-framed .uf__tabs { position: static; height: auto; } .is-framed :is(.threat, .tot) { padding-bottom: 0; height: 26px; }
+.uf--target.is-framed .uf__auras { position: static; }
 
 /* ── How it came out ──────────────────────────────────────────────────────── */
 .moment.is-end { align-items: flex-start; width: 620px; padding: 18px 40px 18px 34px; gap: 20px; }
+.moment.is-still::before { background: linear-gradient(#a99a86 0 5px, #55495a 5px 52%, #44394a 52%); }
 .moment.is-end::before { clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); }
 .moment.is-end::after { inset: -5px; clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px); }
 .moment.is-end .moment__art { width: 104px; height: 104px; margin: 0; }
 .moment.is-end .moment__title { font-size: 40px; -webkit-text-stroke-width: 7px; }
+.moment.is-end.is-still .moment__title { font-size: 34px; text-wrap: balance; }
 .moment.is-end .moment__sub { font-size: 16px; }
 .moment__line { margin-top: 5px; padding-left: 16px; position: relative; font: 700 14.5px/1.3 var(--sans); }
 .moment__line::before { content: ""; position: absolute; left: 2px; top: .42em; width: 7px; height: 7px; rotate: 45deg; background: #ffd27a; border: 1.5px solid var(--ink); }
@@ -90,7 +102,7 @@
 #map-siege:empty { display: none; }
 .hud .sc { display: block; width: calc(100% - 8px); margin-bottom: 9px; padding: 7px 9px 8px; text-align: left; font: 400 13px/1.3 var(--sans); background: #dfc08f; border: 3px solid #8a1626; outline: 2px solid var(--ink); outline-offset: -1px; }
 .hud .sc:hover { background: #e8cb9a; }
-.sc.is-victory { border-color: #1d6a70 !important; }
+.sc.is-victory { border-color: #1d6a70 !important; } .sc.is-stalemate { border-color: #6d5a5c !important; }
 .sc__head { display: flex; align-items: center; gap: 7px; }
 .sc__art { width: 24px; height: 24px; margin: -4px 0 0 -2px; }
 .sc__name { flex: 1; white-space: nowrap; font: 700 16px/1.1 var(--serif); color: #7a1424; } .is-victory .sc__name { color: #1d5a60; }
@@ -101,6 +113,7 @@
 .sc__next { font-weight: 700; }
 .sc__more { margin-top: 6px; padding-top: 5px; border-top: 2px solid #b79e6b; }
 .sc__mine { font-weight: 700; }
+.sc__day:not(:empty), .sc__cut:not(:empty) { margin-top: 3px; font-weight: 700; color: #1d5a60; }
 .sc__boss:not(:empty) { margin-top: 3px; font-weight: 700; color: #a8201a; }
 
 /* ── Siege quests: red wax ────────────────────────────────────────────────── */
@@ -110,7 +123,7 @@
 .offers__page.is-siege .offers__goal { border-color: #8a1626; }
 .offers__page.is-siege .offers__story { margin-bottom: 9px; } .offers__page.is-siege .offers__pay { margin: 7px 0 10px; }
 .offers__war { margin: 0 0 10px; padding: 5px 9px 7px; background: #dfc08f; border: 2.5px solid #8a1626; }
-.offers__push { font-weight: 700; color: #7a1424; }
+.offers__push { font-weight: 700; color: #7a1424; } .offers__day { margin-top: 7px; font-size: 13px; line-height: 1.3; color: var(--on-parch-dim); }
 .war--offer .war__knot { display: none; }
 .war--offer { height: 18px; margin-top: 4px; } .war--offer .war__end { width: 26px; height: 26px; }
 .offer.is-siege .offer__name { color: #8a1626; } .offer.is-siege.is-chosen .offer__name { color: #6a0f1c; }

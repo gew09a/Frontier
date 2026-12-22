@@ -16,7 +16,7 @@ export interface RosterOptions {
   onDelete(c: Character): void;
   onLogout(): void;
 }
-export interface RosterScreen extends Screen { busy(on: boolean): void; fail(text: string): void }
+export interface RosterScreen extends Screen { busy(on: boolean): void; /** How much of the world is ready, 0..1. */ progress(share: number): void; fail(text: string): void }
 
 const describe = (c: Character): string => `Level ${c.level} ${CLASSES[c.classId].name}`;
 
@@ -40,6 +40,8 @@ export function createRosterScreen(o: RosterOptions): RosterScreen {
   const name = div('stage__name', stage), what = div('stage__what', stage);
   const play = h('button', 'btn btn--big stage__play', stage, { type: 'submit', form: 'roster', text: 'Play' });
   div('keycap', play, 'Enter');
+  const bar = div('stage__bar', stage), fill = div('stage__fill', bar);
+  bar.hidden = true;
 
   const foot = div('form__foot', form);
   const create = button(foot, 'New character', 'btn--plain');
@@ -77,7 +79,12 @@ export function createRosterScreen(o: RosterOptions): RosterScreen {
   return {
     title: 'Your characters', body: form, stage, corner: accountCorner(o.username, o.onLogout),
     focus, enter: go,
-    busy(on) { lock(on); if (on) line.say('Entering the world…'); },
-    fail(text) { lock(false); line.fail(text); focus(); },
+    busy(on) { lock(on); bar.hidden = true; if (on) line.say('Entering the world…'); },
+    progress(share) {
+      bar.hidden = share >= 1;
+      fill.style.scale = `${share} 1`;
+      line.say(share < 1 ? 'Building the world. This happens once per visit.' : 'Entering the world…');
+    },
+    fail(text) { lock(false); bar.hidden = true; line.fail(text); focus(); },
   };
 }

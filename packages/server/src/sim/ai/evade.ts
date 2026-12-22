@@ -1,4 +1,5 @@
 import { clearThreat } from '@frontier/shared';
+import { onEnemyGaveUp } from '../../world/events.ts';
 import { removeAuras } from '../combat/auras.ts';
 import { stopCasting } from '../combat/stopCasting.ts';
 import { dismissSummons } from '../combat/summon.ts';
@@ -18,10 +19,13 @@ const EVADE_TIMEOUT_MS = 10_000;
 /** Give up: immune, straight home, back to full strength, everything about the fight forgotten. */
 export const evadeState: AiState = {
   enter(zone, e) {
+    onEnemyGaveUp(zone, e);
     stopCasting(zone, e, 'cancelled');
     cancelTelegraphs(zone, e.id, true);
     clearThreat(e.threat);
     e.credit.clear();
+    e.victorious = false;
+    e.ai.rush = 0;
     e.target = null;
     e.state = 'evade';
     removeAuras(zone, e, (a) => !a.def.innate);

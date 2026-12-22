@@ -15,9 +15,10 @@ export function recorder(): Store {
 
 export interface Field { a: Arena; w: LivingWorld; store: Store; s: Siege; team: SimPlayer[] }
 /** Millbrook as a Town, attacked from the Broken Spire, with `players` heroes at its waystone. */
-export function besieged(intensity: 1 | 2 | 3 = 1, players = 0, node: NodeId = 'millbrook'): Field {
+export function besieged(intensity: 1 | 2 | 3 = 1, players = 0, node: NodeId = 'millbrook', prepare?: (w: LivingWorld) => void): Field {
   const store = recorder(), a = createArena(FRONTIER, 5, { store, dayMs: 3_600_000 }), w = a.world.living!;
   setNode(w, { node, tier: 2 });
+  prepare?.(w);
   const team = Array.from({ length: players }, (_, i) => {
     const s = a.join((['warrior', 'mage', 'ranger'] as const)[i % 3]!, NODES[node].x + (i % 5), NODES[node].z + 4 + Math.floor(i / 5));
     s.p.characterId = `hero-${i}`;

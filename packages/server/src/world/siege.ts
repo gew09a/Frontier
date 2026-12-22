@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
-  COUNTER_OFFENSIVE, NODES, SIEGE_REACH_HOPS, STAGES, STRONGHOLD_NAMES, canBeBesieged, contribute, createSiege, decideSiege, degradeNode, razeStronghold, siegeSource, stepSiege,
+  COUNTER_OFFENSIVE, NODES, STAGES, STRONGHOLD_NAMES, canBeBesieged, contribute, createSiege, decideSiege, degradeNode, razeStronghold, siegeSource, stepSiege,
   type ContributionKind, type NodeId, type QuestDef, type SiegeEvent, type SiegeOutcome,
 } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
@@ -9,7 +9,7 @@ import { addModifier, expireModifiers } from './modifiers.ts';
 import { settleArmies } from './siegeArmy.ts';
 import { TEMPLATES, closeQuests, dropStaleQuests, offerSiegeQuest, renewQuest } from './siegeQuests.ts';
 import { rewardDefenders } from './siegeRewards.ts';
-import { contributionOf, credit, defenders, isRunning, newSiege, siegeAt, siegeById, type Siege } from './siegeState.ts';
+import { contributionOf, credit, defenders, isRunning, newSiege, siegeAt, siegeById, tiredness, type Siege } from './siegeState.ts';
 import type { HistoryRecord } from './types.ts';
 
 /**
@@ -29,7 +29,7 @@ export function declareSiege(w: LivingWorld, node: NodeId, intensity: 1 | 2 | 3,
   if (!canBeBesieged(w.states, node)) return no(`${name} is not a standing player settlement.`);
   if (siegeAt(w, node)) return no(`${name} already has a siege, or has not recovered from the last one.`);
   if (w.war.sieges.filter(isRunning).length >= MAX_SIEGES) return no(`There are already ${MAX_SIEGES} sieges.`);
-  if (!from || from === node || w.states[from].owner !== 'ai') return no(`There is no enemy stronghold within ${SIEGE_REACH_HOPS} steps of ${name}.`);
+  if (!from || from === node || w.states[from].owner !== 'ai') return no(`There is no enemy stronghold close enough to march on ${name}.`);
   const s = newSiege({ ...createSiege(`siege_${randomUUID().slice(0, 8)}`, node, from, intensity), declaredBy, startedDay: w.day, endedDay: null });
   w.war.sieges.push(s);
   for (const t of TEMPLATES) offerSiegeQuest(w, s, t);
@@ -86,17 +86,28 @@ export function stepWar(w: LivingWorld, days: number): void {
   for (const s of [...w.war.sieges]) {
     // The town is gone for another reason. There is nothing left to fight over.
     if (isRunning(s) && !canBeBesieged(w.states, s.record.nodeId)) { callOffSiege(w, s); continue; }
+    noticeCutOff(w, s);
     react(w, s, stepSiege(s.record, days, defenders(w)));
     w.war.tell ??= 'soon';
   }
   expireModifiers(w);
 }
 
+/** Somebody took the stronghold behind the army. Whatever is built there later, these soldiers see nothing of it. */
+function noticeCutOff(w: LivingWorld, s: Siege): void {
+  const { nodeId, fromNodeId, cutOff } = s.record;
+  if (cutOff || !isRunning(s) || w.states[fromNodeId].owner === 'ai') return;
+  s.record.cutOff = true;
+  const text = `${NODES[fromNodeId].name} is lost to the enemy, and the army before ${NODES[nodeId].name} with it: their supply is cut!`;
+  w.announcements.push({ t: 'notice', text, kind: 'siege' });
+  tell(w, s, 'siege_stage', text);
+}
+
 /** Defenders did something that counts. */
 export function pushSiege(w: LivingWorld, s: Siege, kind: ContributionKind, by: readonly PlayerEntity[]): void {
   if (!isRunning(s) || by.length === 0) return;
-  const { gained, events } = contribute(s.record, kind, defenders(w));
-  credit(w, s, kind, gained, by);
+  const before = s.record.pushed, { events } = contribute(s.record, kind, defenders(w), tiredness(w, s, kind, by));
+  credit(w, s, kind, s.record.pushed - before, by);
   w.war.tell ??= 'soon';
   if (kind === 'boss') {
     w.saveSoon = true;
@@ -135,13 +146,18 @@ function applyOutcome(w: LivingWorld, s: Siege, outcome: SiegeOutcome): void {
   const { nodeId, fromNodeId } = s.record, { name } = NODES[nodeId];
   closeQuests(w, s);
   for (const zone of w.zones()) for (const p of zone.players.values()) dropStaleQuests(w, p);
+  if (outcome === 'stalemate') {
+    // Nobody was there, so nobody won: no walls fall on either side, and nothing is paid.
+    return tell(w, s, 'siege_resolved', `Hardly a sword was raised for ${name}, and yet it stands: the Ashen host has grown tired of waiting and goes home.`);
+  }
   if (outcome === 'defeat') {
     const d = mutateNodes(w, (states) => degradeNode(states, nodeId));
     tell(w, s, 'siege_resolved', d.ruined ? `${name} has fallen. Only ruins are left, but they can be reclaimed.` : `The walls of ${name} have been breached. It is a mere ${describeNode(w.states[nodeId])} now.`);
     w.store.count('siege_losses', nodeId);
   } else {
-    const r = mutateNodes(w, (states) => razeStronghold(states, fromNodeId)), from = NODES[fromNodeId].name;
-    const price = !r.ok ? '' : r.liberated ? ` ${from} has been abandoned by the enemy.` : ` The stronghold at ${from} has shrunk to an ${STRONGHOLD_NAMES[r.to]}.`.replace('an Keep', 'a Keep');
+    // An army that was cut off has nothing behind it that could still fall.
+    const r = s.record.cutOff || w.states[fromNodeId].owner !== 'ai' ? null : mutateNodes(w, (states) => razeStronghold(states, fromNodeId)), from = NODES[fromNodeId].name;
+    const price = !r?.ok ? '' : r.liberated ? ` ${from} has been abandoned by the enemy.` : ` The stronghold at ${from} has shrunk to an ${STRONGHOLD_NAMES[r.to]}.`.replace('an Keep', 'a Keep');
     tell(w, s, 'siege_resolved', `${name} stands! The siege is broken.${price} Now strike back!`);
     addModifier(w, {
       id: `counter_${s.record.id}`, node: null, kind: 'counter_offensive', untilDay: w.day + COUNTER_OFFENSIVE.days,

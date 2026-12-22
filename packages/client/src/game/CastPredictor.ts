@@ -115,6 +115,17 @@ export class CastPredictor {
     this.requests = [];
   }
 
+  /**
+   * Put down somewhere else (waystone, respawn, pulled to a safe spot). The spell in hand is lost;
+   * cooldowns travel along, and so do key presses the server has yet to answer.
+   */
+  displaced(): void {
+    this.endCast(false);
+    this.queue = null;
+    this.starts = [];
+    this.freeAt = 0;
+  }
+
   /** Key-down on an ability. Everything the player sees about it happens before this returns. */
   press(def: PlayerAbilityDef, target: number | null): void {
     // Keys arrive between frames. After a slow one, the bar may be full or a queued spell due without
@@ -224,9 +235,12 @@ export class CastPredictor {
         this.completeCast(now);
         this.startQueued(q, Math.min(now, this.readyAt(q.def, now).at), now);
       }
-      r.confirmed = true;
-      if (!queued) this.adoptTimers(r.def, SYNC_TOLERANCE_MS);
-      if (this.cast && this.castReq === req) this.cast.confirmed = true;
+      // "Queued" is a promise, not a start: the server's timers do not know this one yet. A second answer follows.
+      if (!queued) {
+        r.confirmed = true;
+        this.adoptTimers(r.def, SYNC_TOLERANCE_MS);
+        if (this.cast && this.castReq === req) this.cast.confirmed = true;
+      }
       this.env.confirmMovement(req);
       return;
     }
@@ -315,16 +329,23 @@ export class CastPredictor {
         const end = serverEnd - lead;
         const mine = this.cds.get(abil);
         if (mine && Math.abs(mine.end - end) <= SYNC_TOLERANCE_MS) continue;
-        if (this.requests.some((r) => r.def.id === abil && r.executed && !r.confirmed)) continue;
+        if (this.unanswered(abil)) continue;
         this.cds.set(abil, { start: mine?.start ?? now, end });
       }
       // A cooldown we believe in but the server does not list was reset (death, dev command).
       for (const [abil, cd] of this.cds) {
         if (abil in delta.cds || cd.end <= now) continue;
-        if (now - cd.start < lead * 2 + SYNC_TOLERANCE_MS) continue;
+        // Or the list is about an earlier key press and mine is still on its way. How long that takes is
+        // anybody's guess on a bad line, so wait for the answer, not for the clock.
+        if (this.unanswered(abil) || now - cd.start < lead * 2 + SYNC_TOLERANCE_MS) continue;
         this.cds.delete(abil);
       }
     }
+  }
+
+  /** Pressed and shown here, and the server has not said anything about it yet. */
+  private unanswered(abil: string): boolean {
+    return this.requests.some((r) => r.def.id === abil && r.executed && !r.confirmed);
   }
 
   private check(def: PlayerAbilityDef, target: number | null): CastFailReason | null {

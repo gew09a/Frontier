@@ -3,8 +3,8 @@ import { distance } from '../combat/rules.ts';
 import type { EnemyEntity, Entity, NpcEntity } from '../entities.ts';
 import { nearbySafe } from '../safe.ts';
 import type { Zone } from '../zone.ts';
-import { steerToward } from './steering.ts';
-import { stopMoving, type AiState, type March } from './types.ts';
+import { isClear, steerToward } from './steering.ts';
+import { stopMoving, type AiState, type March, type Yard } from './types.ts';
 
 /** A purposeful walk: faster than strolling, slower than a charge. */
 const MARCH_PACE = 0.62;
@@ -13,6 +13,8 @@ const PATROL_SPEED = 2.4;
 const WAYPOINT_M = 2;
 /** No closer to the waypoint for this long: take the next one. */
 const STUCK_MS = 3500;
+/** How long they stand around at a corner, on average. */
+const PROWL_PAUSE_MS = 3500;
 /** From the gate they still reach the guard behind it. */
 const TAUNT_REACH_M = 9;
 
@@ -37,7 +39,10 @@ export const marchState: AiState = {
     // Wherever a fight interrupts it, the march goes on from there and not from where it began.
     e.home.x = move.x;
     e.home.z = move.z;
-    if (march.arrived) { harass(zone, e); return null; }
+    if (march.arrived) {
+      if (!march.yard || zone.now < march.prowlAt || !prowl(zone, e, march, march.yard)) harass(zone, e);
+      return null;
+    }
     const to = goal(march), dist = Math.hypot(to.x - move.x, to.z - move.z);
     if (dist < ai.bestDist - 0.1) { ai.bestDist = dist; ai.bestAt = zone.now; }
     if (dist < WAYPOINT_M || zone.now - ai.bestAt > STUCK_MS) {
@@ -46,6 +51,7 @@ export const marchState: AiState = {
       if (++march.next < march.path.length) return null;
       if (march.patrol) { march.path = [...march.path].reverse(); march.next = 1; return null; }
       march.arrived = true;
+      march.prowlAt = zone.now + PROWL_PAUSE_MS * (0.5 + zone.rng());
       stopMoving(ai);
       return null;
     }
@@ -58,6 +64,22 @@ export const marchState: AiState = {
     return null;
   },
 };
+
+/** Somewhere else in the same ring, and not across it: the middle is still held. Null: walls everywhere. */
+export function nextCorner(zone: Zone, e: EnemyEntity, yard: Yard): { x: number; z: number } | null {
+  const { x, z } = e.move, now = Math.atan2(x - yard.x, z - yard.z);
+  for (let i = 0; i < 6; i++) {
+    const a = now + (zone.rng() - 0.5) * 2.2, d = yard.from + zone.rng() * (yard.to - yard.from), to = { x: yard.x + Math.sin(a) * d, z: yard.z + Math.cos(a) * d };
+    if (isClear(zone.collision, to.x, to.z, e.radius + 0.2)) return to;
+  }
+  return null;
+}
+
+function prowl(zone: Zone, e: EnemyEntity, m: March, yard: Yard): boolean {
+  const to = nextCorner(zone, e, yard);
+  if (to) Object.assign(m, { path: [{ x: e.move.x, z: e.move.z }, to], next: 1, aside: 0, arrived: false });
+  return to !== null;
+}
 
 /** For show and for the guards: whoever swings at the gate counts as fighting, so they shoot back. */
 function harass(zone: Zone, e: EnemyEntity): void {

@@ -108,7 +108,7 @@ export function createSession(d: SessionDeps): Session {
     director.clear();
     interp.reset();
     impacts.reset();
-    caster.reset();
+    if (freshSession) caster.reset(); else caster.displaced();
     channel.stop();
     prediction.reset(world, x, z, yaw, freshSession);
     d.onWorld(world, yaw);
@@ -193,6 +193,7 @@ export function createSession(d: SessionDeps): Session {
       case 'inv': state.inv = m.inv; bus.emit({ e: 'local:inventory' }); break;
       case 'world': onNodes(m); break;
       case 'quests': state.setQuests(m); bus.emit({ e: 'local:quests' }); break;
+      case 'bank': state.bank = m.items ? { items: m.items, size: m.size } : null; bus.emit({ e: 'local:bank' }); break;
       case 'sieges': state.sieges = m.sieges; state.modifiers = m.modifiers; bus.emit({ e: 'local:sieges' }); break;
       case 'offers': bus.emit({ e: 'local:offers', npc: m.npc, node: m.node, quests: m.quests }); break;
       case 'chat': bus.emit({ e: 'local:chat', from: m.from, text: m.text, ch: m.ch }); break;

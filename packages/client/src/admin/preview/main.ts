@@ -36,7 +36,7 @@ else if (scene !== 'empty' && scene !== 'gate') {
   if (scene === 'blocked') { w.states.ashen_ford.owner = 'player'; w.states.ashen_ford.tier = 1; r.revision = 2; }
 }
 if (scene === 'busy') {
-  w.sieges = [{ id: 's1', node: 'stonewake', from: 'broken_spire', stage: 'assault', meter: -14, intensity: 2, days: 3.8, totalDays: 7, nextStageMs: 100 * MIN, driftPerHour: -3.8, boss: null, outcome: null, contributed: { kills: 31, quests: 44, boss: 0, mine: 0 } }];
+  w.sieges = [{ id: 's1', node: 'stonewake', from: 'broken_spire', stage: 'assault', meter: -14, intensity: 2, days: 3.8, totalDays: 7, nextStageMs: 100 * MIN, driftPerHour: -3.8, boss: null, outcome: null, contributed: { kills: 31, quests: 44, boss: 0, mine: 0, today: 0 } }];
   for (const [status, d, note, m] of [['APPROVED', QUIET, 'Good timing.', 2000], ['REJECTED', RISING, 'Too hard for who is online.', 3400], ['SUPERSEDED', QUIET, null, 5200]] as const) {
     const r = propose(w, d, { createdAt: ago(m), decidedAt: ago(m - 9), decidedBy: 'admin', note, status, gameDay: 9 - m / 2000 });
     w.pending = w.pending.filter((x) => x !== r); w.closed.push(r);

@@ -1,5 +1,6 @@
 import { COMMANDS_PER_TICK, TICK_MS, resolveCollisions, stepMovement, type MoveCommand } from '@frontier/shared';
 import { getMoveSpeed, wrapAngle, type EnemyEntity, type Entity } from '../entities.ts';
+import { forEach } from '../faults.ts';
 import { nearbySafe } from '../safe.ts';
 import type { Zone } from '../zone.ts';
 import { isAsleep } from './sleep.ts';
@@ -56,11 +57,10 @@ function turnToward(current: number, target: number, max: number): number {
  * Turns AI wishes into motion through the shared stepMovement, so enemies get the same collision,
  * gravity and dash behaviour as players (Lunge in M2 is just startDash on `e.move`).
  */
-export function runEnemyMotion(zone: Zone): void {
-  for (const e of zone.enemies.values()) if (!isAsleep(zone, e)) moveEnemy(zone, e);
-}
+export const runEnemyMotion = (zone: Zone): void => forEach(zone, zone.enemies, 'moving', moveEnemy);
 
 function moveEnemy(zone: Zone, e: EnemyEntity): void {
+  if (isAsleep(zone, e)) return;
   const { ai, move } = e;
   const calm = e.state === 'idle';
   // Pace above 1 (running home) raises the speed cap, because stepMovement clamps input to length 1.

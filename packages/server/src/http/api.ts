@@ -2,9 +2,10 @@ import type { IncomingMessage } from 'node:http';
 import type { ZoneId } from '@frontier/shared';
 import { MAX_CHARACTERS, createCharacterSchema, deleteCharacterSchema, loginSchema, nameKey, registerSchema } from '@frontier/shared/validation';
 import type { Identity } from '../auth/accounts.ts';
+import { createLoginGuard } from '../auth/loginGuard.ts';
 import type { Persistence } from '../db/persistence.ts';
 import { createRateLimiter, type RateLimiter } from '../net/rateLimit.ts';
-import { bearerToken, clientAddress, readBody } from '../net/validate.ts';
+import { bearerToken, clientAddress, networkOf, readBody } from '../net/validate.ts';
 import { ApiError, UNAVAILABLE } from './errors.ts';
 import { sendJson, type RouteContext, type Router } from './router.ts';
 
@@ -27,17 +28,14 @@ export function addApiRoutes(router: Router, o: ApiOptions): void {
   router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands }));
 
   const limits = {
-    // Guessing one person's password, from however many addresses.
-    username: createRateLimiter({ perMinute: 4, burst: 10 }, o.rateLimitScale),
-    // Guessing everyone's from one address. Also what a full classroom behind one router needs.
-    login: createRateLimiter({ perMinute: 20, burst: 30 }, o.rateLimitScale),
     register: createRateLimiter({ perMinute: 2, burst: 10 }, o.rateLimitScale),
+    // A whole IPv6 /48 together; see networkOf.
+    registerNetwork: createRateLimiter({ perMinute: 6, burst: 30 }, o.rateLimitScale),
     other: createRateLimiter({ perMinute: 120, burst: 60 }, o.rateLimitScale),
   };
-  const limit = (limiter: RateLimiter, key: string): void => {
-    const wait = limiter.take(key);
-    if (wait > 0) throw new ApiError('rate_limited', `Too many tries. Wait ${wait} seconds, then try again.`, wait);
-  };
+  const logins = createLoginGuard(o.rateLimitScale);
+  const refuse = (wait: number): void => { if (wait > 0) throw new ApiError('rate_limited', `Too many tries. Wait ${wait} seconds, then try again.`, wait); };
+  const limit = (limiter: RateLimiter, key: string): void => refuse(limiter.take(key));
   const address = (req: IncomingMessage): string => clientAddress(req, o.trustProxy);
 
   /** Every route below needs the database, so they share one way of saying that it is not there. */
@@ -56,16 +54,27 @@ export function addApiRoutes(router: Router, o: ApiOptions): void {
   };
 
   route('POST', '/api/auth/register', async ({ req, res }, p) => {
-    limit(limits.register, address(req));
+    const from = address(req), network = networkOf(from);
+    limit(limits.register, from);
+    if (network.endsWith('/48')) limit(limits.registerNetwork, network);
     const { username, password } = await readBody(req, registerSchema, { password: 'weak_password' });
-    sendJson(res, 201, await p.accounts.register(username, password));
+    const signedIn = await p.accounts.register(username, password, network);
+    logins.succeeded(username, from);
+    sendJson(res, 201, signedIn);
   });
 
   route('POST', '/api/auth/login', async ({ req, res }, p) => {
-    limit(limits.login, address(req));
+    const from = address(req);
+    refuse(logins.admit(from));
     const { username, password } = await readBody(req, loginSchema);
-    limit(limits.username, username.toLowerCase());
-    sendJson(res, 200, await p.accounts.login(username, password));
+    const { wait, delayMs } = logins.attempt(username, from);
+    refuse(wait);
+    if (delayMs > 0) await new Promise((resolve) => { setTimeout(resolve, delayMs); });
+    // Gave up in the meantime: then there is nobody to work for.
+    if (res.destroyed) return;
+    const signedIn = await p.accounts.login(username, password, networkOf(from));
+    logins.succeeded(username, from);
+    sendJson(res, 200, signedIn);
   });
 
   route('POST', '/api/auth/logout', async ({ req, res }, p) => {

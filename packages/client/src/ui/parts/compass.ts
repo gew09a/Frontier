@@ -2,7 +2,6 @@ import { NODE_IDS, NODES } from '@frontier/shared';
 import { div, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bearing, HALF_VIEW, headingOf, metres, pipOf, type Pip } from '../logic/compass.ts';
-import { goalOf } from '../logic/quests.ts';
 import { isRunning } from '../logic/siege.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -93,7 +92,7 @@ export function createCompass(ui: Ui, parent: HTMLElement, tracking: Tracking): 
 
       const slow = now >= nextSlow;
       if (slow) { nextSlow = now + 200; findTown(me.x, me.z); }
-      const q = tracking.quest, g = q ? goalOf(q) : null;
+      const q = tracking.quest, g = q ? tracking.aim(q) : null;
       const away = g ? Math.hypot(g.x - me.x, g.z - me.z) : 0;
       const goalOn = g !== null && away > g.r;
       goal.shown(goalOn);

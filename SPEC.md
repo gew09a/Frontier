@@ -13,7 +13,8 @@ Browser-based, stylized 3D tab-target MMO. An AI Dungeon Master (DM) directs the
   | Mage | Mana | Firebolt, Frost Nova, Arcane Blast, Arcane Mend, Renewing Light, Group Mend |
   | Ranger | Focus | Quick Shot, Aimed Shot, Poison Arrow, Volley, Disengage |
 - 4 enemy archetypes: Skirmisher (melee), Cultist (interruptible caster), Brute (telegraphed slam), Champion (mini-boss: cone, circles, interruptible cast, adds). Real threat tables, leash/evade/reset.
-- Loot, gear slots `weapon | armor | trinket`, death + safe respawn.
+- Loot, gear slots `weapon | armor | trinket`, a bag (24 places), death + safe respawn.
+- A bank (48 places) for each character, opened at the storehouse of any settlement. Nothing in the bag, the bank or the gear is ever lost to a siege.
 
 ### World
 - `sandbox` zone: 32 m × 32 m open field (M1–M2). `frontier` zone: contiguous 9-node world (M4+).
@@ -22,10 +23,21 @@ Browser-based, stylized 3D tab-target MMO. An AI Dungeon Master (DM) directs the
 - Node XP from quests, kills, objectives.
 - **Suppression.** For two nodes at tiers a, b the required hop distance is by `min(a,b)`: 0–2 → 1, 3 → 2, 4 → 3. A node cannot advance to a tier that breaks this against any existing node. Neighbors of a strictly larger node also gain XP at a reduced rate. Caps lift when the larger node is degraded or destroyed.
 - AI strongholds `0 none → 1 Outpost → 2 Keep → 3 Citadel` spread outward from the Heartland along graph edges. Players can raid and raze them.
+- **The AI builds only through approved directives.** Between directives it gathers strength: `pressure` on free frontier ground and `stronghold_growth` in its strongholds rise to 100 and stop there. A node at 100 is *ripe*, and waits for a directive that a human has approved.
 
 ### Sieges
 - Weeklong (7 game-day) server-wide campaign. Shared meter −100 (AI) … +100 (players). Stages `buildup → skirmish → assault → climax → aftermath`.
-- Moved by siege quests (supply run, sabotage, camp clearing), kills, world boss.
+- **Reach.** An Outpost threatens settlements up to two roads away, a Keep or Citadel up to three. The Heartland itself reaches two, and only strikes when no other stronghold can.
+- **Pacing bands.** Each stage holds the meter between a floor and a ceiling, so nobody wins or loses a week on its first day. Only the climax reaches −100 and +100.
+  | Stage | From day | Floor | Ceiling |
+  |---|---|---|---|
+  | buildup | 0 | −20 | +20 |
+  | skirmish | 1 | −50 | +45 |
+  | assault | 3 | −85 | +75 |
+  | climax | 5.5 | −100 | +100 |
+- Moved by siege quests (supply run, sabotage, camp clearing), kills, world boss. After a full day's work, a player's deeds count a quarter until the next game day.
+- Razing the stronghold behind an army cuts it off: it goes on fighting, with 60 % of its pressure.
+- When the week runs out: the town falls if the meter is at −25 or worse. Otherwise it has held if players pushed at least 12 points in that week. With less, it is a **stalemate**: the army goes home, and nobody gains or loses anything.
 - Town visibly degrades as the meter falls. Win → counter-offensive bonus. Loss → tier drop or ruin. **Character gear and progress are never lost.**
 - Dev time-scale (default dev: 1 real hour = 1 game day) + admin triggers.
 
@@ -33,7 +45,8 @@ Browser-based, stylized 3D tab-target MMO. An AI Dungeon Master (DM) directs the
 - Goal: player fun, tension, pacing. Not beating the server.
 - `WorldTelemetrySnapshot` (Postgres) → provider (live OpenAI | deterministic mock) → Zod-validated `DMDirective` → guardrails → `PENDING_APPROVAL` → human Approve / Edit / Reject → applied in a transaction.
 - Allowed levers only: move AI forces, upgrade/build stronghold, declare/escalate siege, spawn siege quest / world boss / mob affix / loot modifier, publish rumor.
-- Guardrails: siege pacing (buildup → climax → breathing room), population scaling.
+- The snapshot holds sums, places, the DM's own history and the game master's notes on it. No player names, account data or chat. (A note is free text: whoever writes one must leave names out.)
+- Guardrails (`GUARDRAILS` in `shared/src/dm.ts`), checked when a directive is proposed and again when it is approved: siege and world boss cooldowns, caps by active players for sieges, intensity, forces and affix days, nothing hot in a `breather` or `aftermath`, no new threats while players keep dying, starting lands spared while players are new.
 - **Nothing mutates live world state before approval.**
 
 ## 2. Hard constraints
@@ -46,11 +59,24 @@ Browser-based, stylized 3D tab-target MMO. An AI Dungeon Master (DM) directs the
 | Schema | File |
 |---|---|
 | Wire protocol | `packages/shared/src/protocol.ts` |
-| Client intent validation (Zod) | `packages/shared/src/validation.ts` |
-| Abilities, auras, classes, enemies, items | `packages/shared/src/data/*.ts` |
+| Client intents and HTTP bodies (Zod) | `packages/shared/src/validation.ts` |
+| Abilities, auras, classes, enemies, items, affixes | `packages/shared/src/data/*.ts` |
 | Nodes, quests, sieges | `packages/shared/src/data/nodes.ts`, `quests.ts`, `siege.ts` |
-| `DMDirective`, `WorldTelemetrySnapshot` (Zod) | `packages/shared/src/dm.ts` |
+| `DMDirective`, `WorldTelemetrySnapshot` (Zod), guardrails | `packages/shared/src/dm.ts` |
+| Admin API | `packages/shared/src/admin.ts` |
+| JSON columns when they are read (Zod) | `packages/server/src/db/rows.ts` |
 | Database | `packages/server/migrations/*.sql` |
+
+| Migration | Tables |
+|---|---|
+| `001_accounts_characters` | `accounts`, `sessions`, `characters`, `character_items` (gear, bag, bank) |
+| `002_living_world` | `world_state` (clock, lease), `nodes`, `character_quests`, `world_counters`, `active_characters` |
+| `003_sieges` | `sieges`, `siege_quests`, `siege_contributions`, `pending_rewards`, `world_modifiers`, `world_history`, `admin_audit` |
+| `004_dungeon_master` | `telemetry_snapshots`, `dm_directives`, `rumors`, view `dm_history` |
+| `005_bank_and_stalemate` | bank places, `sieges.pushed`, `sieges.cut_off`, outcome `stalemate`, effort per day |
+| `006_quarantine` | `quarantine`: rows the game could not read, moved aside instead of deleted |
+
+Migrations only go forward. One that has been applied anywhere is never edited.
 
 v2 hooks, schema only, no gameplay: `nodes.pvp_enabled boolean default false`, `characters.guild_id text null`, `characters.subclass text null`.
 

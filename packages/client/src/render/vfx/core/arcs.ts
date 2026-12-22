@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COMMON_VERT, HASH, OUTPUT_BLENDED, effectUniforms, instanceBuffer, paintBlending } from './glsl.ts';
+import { COMMON_VERT, HASH, LEGS, OUTPUT_BLENDED, effectUniforms, instanceBuffer, paintBlending } from './glsl.ts';
 
 /**
  * Swept bands: blade trails, shock crescents, sound rings. A band lives in its own xz plane
@@ -38,6 +38,7 @@ attribute float iStyle;
 varying vec2 vUv;
 flat varying vec4 vShape;
 flat varying float vLen;
+varying vec3 vAt;
 flat varying vec3 vHot;
 flat varying vec3 vMid;
 flat varying vec3 vLow;
@@ -59,6 +60,7 @@ void main() {
   vShape = vec4( iLook.x, iLook.y, iStyle, iLook.w );
   vLen = abs( iArc.w - iArc.z ) * iArc.x;
   vHot = rampAt( iPos.w, iLook.x ); vMid = rampAt( iPos.w, iLook.x + 1.0 ); vLow = rampAt( iPos.w, iLook.x + 2.0 );
+  vAt = p;
   vec4 mvPosition = viewMatrix * vec4( p, 1.0 );
   gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
@@ -68,12 +70,14 @@ const FRAG = /* glsl */`
 varying vec2 vUv;
 flat varying vec4 vShape;
 flat varying float vLen;
+varying vec3 vAt;
 flat varying vec3 vHot;
 flat varying vec3 vMid;
 flat varying vec3 vLow;
 #include <common>
 #include <fog_pars_fragment>
 ${HASH}
+${LEGS}
 void main() {
   float u = vUv.x, v = vUv.y, erode = vShape.y, seed = vShape.w;
   float aaV = fwidth( v ) * 1.2;
@@ -97,6 +101,7 @@ void main() {
     float aa = fwidth( n ) * 1.2;
     a *= smoothstep( t - aa, t + aa, n );
   }
+  a *= mix( 0.1, 1.0, clearOfLegs( vAt, 0.0 ) );
   if ( a < 0.01 ) discard;
   ${OUTPUT_BLENDED}
 }`;

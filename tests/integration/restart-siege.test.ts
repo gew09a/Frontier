@@ -1,4 +1,4 @@
-import type { NodeId, WireSiege } from '@frontier/shared';
+import { NODES, type NodeId, type WireSiege } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import type { Bot } from '../bots/client.ts';
 import { dev, elder, progress, quests, questXp, returnTo, start, worldOf } from './adventure.ts';
@@ -97,6 +97,45 @@ describe('restart: sieges', () => {
     expect(quests(back.b).map((q) => [q.def, q.progress, q.status])).toEqual(log.map((q) => [q.def, q.progress, q.status]));
     expect(progress(back.b)).toMatchObject({ level: me.level, xp: me.xp, inv: me.inv });
     console.log(`kill -9: siege of ${now.node} in ${now.stage}, meter ${now.meter.toFixed(1)}, day ${now.days.toFixed(2)}, ${now.contributed.mine} points by this player, 1 modifier, clock at ${overview.daysPerRealHour} days per hour`);
+  }, 120_000);
+
+  it('kill -9 after a siege that nobody fought, with things in the bank: nobody has won or lost anything, and the bank is as it was', async () => {
+    const db = await createDatabase('stalemate');
+    const s = await start(db, ENV);
+    const hero = await createHero(s.api), id = hero.character.id;
+    const put = (pos: number): Promise<any[]> => sql(db, "insert into character_items (uid, character_id, base, name, slot, rarity, ilvl, stats, location, bag_pos) values (gen_random_uuid(), $1, 'charm', 'Kept', 'trinket', 'rare', 3, '{\"hp\": 5}', 'bank', $2)", [id, pos]);
+    for (let i = 0; i < 3; i++) await put(i);
+    const bank = (): Promise<any[]> => sql(db, "select uid, bag_pos, stats from character_items where character_id = $1 and location = 'bank' order by bag_pos", [id]);
+    const b = await play(s.url, hero);
+    await settleTown(b, 'stonewake');
+    dev(b, { k: 'giveItem', base: 'sword', ilvl: 5 });
+    await until('the sword to be stored', async () => (await sql(db, "select 1 from character_items where character_id = $1 and location = 'bag'", [id])).length === 1);
+    // Into the bank with it, at the storehouse of Dawnhold.
+    const chest = () => [...b.entities.values()].find((e) => e.d === 'storehouse_chest' && Math.hypot(e.x - NODES.dawnhold.x, e.z - NODES.dawnhold.z) < 40);
+    await elder(b, 'dawnhold');
+    await b.waitFor('the storehouse', () => chest() !== undefined);
+    dev(b, { k: 'teleport', x: chest()!.x, z: chest()!.z + 1.6 });
+    await b.waitFor('standing before it', () => chest() !== undefined && Math.hypot(chest()!.x - b.server!.x, chest()!.z - b.server!.z) < 3.5);
+    b.send({ t: 'interact', id: chest()!.id });
+    await b.waitFor('the bank to open', () => b.messages.some((m) => m.t === 'bank' && m.items?.length === 3));
+    b.send({ t: 'bank', action: 'deposit', uid: progress(b).inv.bag[0]!.uid });
+    await until('the sword to be in the bank', async () => (await bank()).length === 4);
+    const kept = await bank();
+    const siege = await declare(s, 'stonewake');
+    const look = async (): Promise<any> => (await sql(db, `select s.outcome, s.stage, s.pushed, (select stronghold from nodes where id = s.from_node) as enemy, (select tier from nodes where id = s.node) as town, (select count(*)::int from world_modifiers) as modifiers,
+      (select count(*)::int from pending_rewards) as rewards from sieges s where id = $1`, [siege]))[0];
+    const before = await look();
+    await admin(s, `siege/${siege}/set`, { day: 6.95, meter: 0 });
+    await admin(s, 'clock', { scale: 120 });
+    await until('the week to be over', async () => (await look()).outcome !== null, 30_000);
+    s.child.process.kill('SIGKILL');
+    await s.child.exited;
+    const back = await returnTo(db, hero, ENV);
+    expect(await look()).toEqual({ ...before, outcome: 'stalemate', stage: 'aftermath' });
+    expect((await admin(back, 'overview')).sieges).toMatchObject([{ id: siege, outcome: 'stalemate', stage: 'aftermath' }]);
+    dev(back.b, { k: 'giveItem', base: 'bow', ilvl: 5 });
+    await until('the next save', async () => (await sql(db, "select 1 from character_items where character_id = $1 and location = 'bag'", [id])).length === 1);
+    expect(await bank()).toEqual(kept);
   }, 120_000);
 
   it('kill -9 in the very moment a siege is decided: siege, map, modifiers and every reward, or nothing', async () => {

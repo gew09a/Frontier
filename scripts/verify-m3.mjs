@@ -16,9 +16,9 @@ const specs = readdirSync(new URL('../tests/e2e', import.meta.url)).filter((f) =
 if (specs.length === 0) console.log('No M3 browser specs found (tests/e2e/m3-*.spec.ts), so that step is left out.');
 
 await verify('M3', [
-  { name: 'Typecheck', cmd: 'npm', args: ['run', 'typecheck'], keep: KEEP.types },
-  { name: 'Unit, server and persistence tests', cmd: 'npx', args: ['vitest', 'run', '--exclude', RESTART], keep: KEEP.vitest },
-  { name: 'Restart: kill -9 and graceful', cmd: 'npx', args: ['vitest', 'run', RESTART, '--reporter=verbose'], keep: KEEP.restart },
-  ...(specs.length > 0 ? [{ name: 'Browser: M3', cmd: 'npx', args: ['playwright', 'test', 'm3-'], keep: KEEP.playwright }] : []),
-  { name: 'Browser: M2 smoke', cmd: 'npx', args: ['playwright', 'test', 'm2-warrior', 'm2-world'], keep: KEEP.playwright },
+  { name: 'Typecheck', npm: 'typecheck', keep: KEEP.types },
+  { name: 'Unit, server and persistence tests', tool: 'vitest', args: ['run', '--exclude', RESTART], keep: KEEP.vitest },
+  { name: 'Restart: kill -9 and graceful', tool: 'vitest', args: ['run', RESTART, '--reporter=verbose'], keep: KEEP.restart },
+  ...(specs.length > 0 ? [{ name: 'Browser: M3', tool: 'playwright', args: ['test', 'm3-'], keep: KEEP.playwright }] : []),
+  { name: 'Browser: M2 smoke', tool: 'playwright', args: ['test', 'm2-warrior', 'm2-world'], keep: KEEP.playwright },
 ]);

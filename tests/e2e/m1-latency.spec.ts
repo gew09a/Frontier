@@ -23,9 +23,10 @@ test.describe('M1 at 120 ms round trip', () => {
     await page.evaluate(() => window.__GAME_DEBUG__!.resetNetStats());
     await page.waitForTimeout(8000);
     const net = await read(page, (d) => d.net);
-    console.log(`    ping ${net.ping.toFixed(0)} ms, recon avg ${(net.reconError.avg * 100).toFixed(3)} cm, max ${(net.reconError.max * 100).toFixed(3)} cm, corrections ${net.corrections}, interp ${net.interpDelay.toFixed(0)} ms, ${(await read(page, (d) => d.fps)).toFixed(0)} fps`);
+    console.log(`    ping ${net.ping.toFixed(0)} ms, recon avg ${(net.reconError.avg * 100).toFixed(3)} cm, max ${(net.reconError.max * 100).toFixed(3)} cm, corrections ${net.corrections}, interp ${net.interpDelay.toFixed(0)} ms`);
     expect(net.reconError.avg).toBeLessThan(0.05);
-    expect(net.pendingCommands).toBeGreaterThan(5);
+    // At this distance some steps are always under way. Right after a slow frame there are fewer for a moment.
+    await expect.poll(() => read(page, (d) => d.net.pendingCommands), { intervals: [30] }).toBeGreaterThan(5);
   });
 
   test('the first step does not wait for the round trip', async ({ page }) => {

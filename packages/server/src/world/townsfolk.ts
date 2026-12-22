@@ -101,7 +101,7 @@ function watch(zone: Zone, g: NpcEntity): void {
   let foe: Entity | null = null;
   for (const e of zone.grid.query(g.move.x, g.move.z, GUARD_REACH, near)) {
     // Nobody at the gate expects two crossbows to stop Morghul.
-    if (e.kind === 'enemy' && e.state === 'combat' && e.def.rank !== 'boss' && (!foe || distance(g, e) < distance(g, foe))) foe = e;
+    if (e.kind === 'enemy' && (e.state === 'combat' || e.march?.yard) && e.state !== 'dead' && e.def.rank !== 'boss' && (!foe || distance(g, e) < distance(g, foe))) foe = e;
   }
   if (!foe) { g.nextSwingAt = zone.now + 250; return; }
   g.nextSwingAt = zone.now + GUARD_INTERVAL_MS;

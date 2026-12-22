@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Steps } from '../../../steps.ts';
 import { FRONTIER_BOUNDS as B, ashAt, frontierHeight, mulberry32 } from '@frontier/shared';
 import { PAL, tone as hex, toonWorldMaterial } from '../../materials/index.ts';
 import { createMeshBuilder, rock } from '../../materials/geo/index.ts';
@@ -27,7 +28,7 @@ function height(x: number, z: number): number {
 
 export interface Skyline { readonly object: THREE.Group; dispose(): void }
 
-export function createSkyline(): Skyline {
+export function* skylineSteps(): Steps<Skyline> {
   const object = new THREE.Group(), geos: THREE.BufferGeometry[] = [], mat = toonWorldMaterial();
   object.name = 'skyline';
   const add = (g: THREE.BufferGeometry, name: string) => { geos.push(g); const m = new THREE.Mesh(g, mat); m.name = name; m.matrixAutoUpdate = false; object.add(m); return m; };
@@ -50,6 +51,7 @@ export function createSkyline(): Skyline {
   // One mesh per side, so three of the four are normally culled.
   const sides: Record<'n' | 's' | 'w' | 'e', number[]> = { n: [], s: [], w: [], e: [] };
   for (let j = 0; j + 1 < zs.length; j++) for (let i = 0; i + 1 < xs.length; i++) {
+    if (i === 0) yield (0.5 * j) / zs.length;
     const x0 = xs[i]!, x1 = xs[i + 1]!, z0 = zs[j]!, z1 = zs[j + 1]!;
     if (inside(x0, x1, B.minX, B.maxX) && inside(z0, z1, B.minZ, B.maxZ)) continue;
     const list = sides[z1 <= B.minZ + 0.01 ? 'n' : z0 >= B.maxZ - 0.01 ? 's' : x0 < 0 ? 'w' : 'e'];
@@ -73,6 +75,7 @@ export function createSkyline(): Skyline {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aFx', new THREE.BufferAttribute(fx, 3));
     g.computeBoundingSphere();
     add(g, `range-${name}`);
+    yield 0.7;
   }
 
   // Woods and snags on the slopes, silhouette models only.

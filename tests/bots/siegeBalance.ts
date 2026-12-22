@@ -14,7 +14,7 @@ export interface BossFight { won: boolean; seconds: number; left: number; deaths
 /** Of every five: a warrior, two mages, two rangers. */
 export const crowd = (n: number): ClassId[] => Array.from({ length: n }, (_, i) => (['warrior', 'mage', 'ranger', 'mage', 'ranger'] as const)[i % 5]!);
 
-export function fightMorghul(party: readonly ClassId[], level: number, seed: number, skill: Skill): BossFight {
+export function fightMorghul(party: readonly ClassId[], level: number, seed: number, skill: Skill, play?: (typeof PLAY)[ClassId]): BossFight {
   const a = createArena(emptyField([{ enemy: 'worldboss', x: 0, z: 0, roam: 0, respawnMs: 0, level: level + 1 }]), seed), boss = a.enemy('worldboss'), n = party.length;
   const stats = enemyStats(boss.def, boss.level);
   boss.stats = { ...stats, maxHp: Math.round(stats.maxHp * bossHpScale(n)), power: stats.power * bossPowerScale(n) };
@@ -28,7 +28,7 @@ export function fightMorghul(party: readonly ClassId[], level: number, seed: num
     team.forEach((s, i) => {
       // The tank opens, the others follow.
       if (s.p.state === 'dead' || (i > 0 && a.now - from < 3500)) return;
-      PLAY[party[i]!](a, s, { target: i % 4 === 2 ? () => add() ?? up() : up, tank: i === 0, ...(n > 1 && i > 0 ? { friends: () => team } : {}) }, skill);
+      (play ?? PLAY[party[i]!])(a, s, { target: i % 4 === 2 ? () => add() ?? up() : up, tank: i === 0, ...(n > 1 && i > 0 ? { friends: () => team } : {}) }, skill);
     });
     return boss.state === 'dead' || team.every((s) => s.p.state === 'dead') || (a.now - from > 8000 && boss.state !== 'combat');
   });

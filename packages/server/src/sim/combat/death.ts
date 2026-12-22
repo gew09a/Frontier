@@ -33,7 +33,10 @@ export function die(zone: Zone, e: Entity, by: number | null): void {
 function playerDied(zone: Zone, p: PlayerEntity): void {
   clearQueue(p, 'dead');
   p.self.auto = false;
-  for (const e of zone.enemies.values()) removeThreat(e.threat, p.id);
+  for (const e of zone.enemies.values()) {
+    if (e.credit.has(p.id) && e.state !== 'dead') e.victorious = true;
+    removeThreat(e.threat, p.id);
+  }
   onPlayerDied(zone, p);
 }
 

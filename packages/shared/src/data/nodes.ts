@@ -99,6 +99,16 @@ export const TIER_XP: readonly number[] = [400, 1200, 3200, 8000, Infinity];
 
 /** Radius of a settlement's safe ground by tier: enemies neither enter it nor attack into it. */
 export const TOWN_RADIUS: readonly number[] = [0, 24, 28.5, 31.5, 32.5];
+/**
+ * How far that safe ground reaches while a siege has damaged the town (`townDamage`): with the town
+ * on fire only its inner half, once the walls are breached only the place around the waystone.
+ * There it ends: nobody is ever attacked where they come back to life.
+ */
+export const LAST_REFUGE_M = 9;
+export function refugeRadius(tier: number, damage: 0 | 1 | 2 | 3): number {
+  const whole = TOWN_RADIUS[tier]!;
+  return damage === 3 ? Math.min(whole, LAST_REFUGE_M) : damage === 2 ? whole / 2 : whole;
+}
 /** Does this node shelter players? Outposts of tents do not. */
 export const isRefuge = (s: Pick<NodeState, 'owner' | 'tier' | 'ruined'>): boolean => s.owner === 'player' && s.tier >= 1 && !s.ruined;
 
@@ -222,27 +232,29 @@ export function raiseStronghold(states: NodeStates, id: NodeId): boolean {
 export const AI_TUNING = { growthPerDay: 9, pressurePerDayPerLevel: 4, decayPerDay: 5 } as const;
 
 /**
- * Slow background drift of the AI faction between DM directives: strongholds mature, and pressure
- * builds on frontier ground next to them. Returns nodes whose stronghold level changed.
+ * Slow background drift between DM directives: the enemy gathers strength. It stops at 100, where a
+ * node is ripe for a new or bigger stronghold. Building one takes a directive that a human approved,
+ * so rejecting a proposal means something. `aggression` is the population scale.
+ * Returns the nodes that became ripe just now, for the crier and the DM.
  */
 export function advanceAiFaction(states: NodeStates, days: number, aggression = 1): NodeId[] {
-  const changed: NodeId[] = [];
+  const ripe: NodeId[] = [];
   for (const id of NODE_IDS) {
     const s = states[id];
-    const def = NODES[id];
-    if (def.kind === 'heartland') continue;
+    if (NODES[id].kind === 'heartland') continue;
     if (s.owner === 'ai') {
-      s.strongholdGrowth += AI_TUNING.growthPerDay * days * aggression;
-      if (s.strongholdGrowth >= 100) { if (s.stronghold < 3 && raiseStronghold(states, id)) changed.push(id); else s.strongholdGrowth = 100; }
+      const before = s.strongholdGrowth;
+      s.strongholdGrowth = s.stronghold >= 3 ? 0 : Math.min(100, before + AI_TUNING.growthPerDay * days * aggression);
+      if (before < 100 && s.strongholdGrowth >= 100) ripe.push(id);
       continue;
     }
+    const before = s.pressure;
     const push = neighbors(id).reduce((sum, nb) => sum + (states[nb].owner === 'ai' ? states[nb].stronghold : 0), 0);
-    if (push > 0) s.pressure = Math.min(100, s.pressure + (push * AI_TUNING.pressurePerDayPerLevel * days * aggression) / (1 + s.tier));
-    else s.pressure = Math.max(0, s.pressure - AI_TUNING.decayPerDay * days);
-    // Only undefended frontier ground falls on its own. Player towns fall in sieges, which a human approves.
-    if (def.kind === 'frontier' && s.owner === 'neutral' && s.pressure >= 100 && raiseStronghold(states, id)) changed.push(id);
+    if (push > 0) s.pressure = Math.min(100, before + (push * AI_TUNING.pressurePerDayPerLevel * days * aggression) / (1 + s.tier));
+    else s.pressure = Math.max(0, before - AI_TUNING.decayPerDay * days);
+    if (before < 100 && s.pressure >= 100 && canAiHold(states, id)) ripe.push(id);
   }
-  return changed;
+  return ripe;
 }
 
 /** Nearest node whose influence covers this point, or null in the wilds. */

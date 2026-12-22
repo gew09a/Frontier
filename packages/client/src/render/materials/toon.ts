@@ -125,8 +125,14 @@ const SKIN_FRAG_OUT = /* glsl */`
     outgoingLight += vec3( 0.40, 0.48, 0.60 ) * smoothstep( 0.90, 0.94, dot( normal, H ) ) * ( 1.0 - clamp( glow, 0.0, 1.0 ) );
   }
   outgoingLight = mix( outgoingLight, vTint.rgb * ( 0.18 + 1.1 * dot( outgoingLight, vec3( 0.3, 0.5, 0.2 ) ) ), vTint.a );
-  // White-hot, but the facets survive: a hit should look bright, not like a missing texture.
-  outgoingLight = mix( outgoingLight, vec3( 1.25, 1.12, 0.92 ) * ( 0.62 + 0.5 * max( dot( normal, normalize( vViewPosition ) ), 0.0 ) ), vState.x * 0.88 );
+  // Struck: every plane jumps a step up in value and keeps its own colour, and the edge lights. The
+  // figure stays readable in the very frame that matters; a white cut-out would hide what was hit.
+  if ( vState.x > 0.0 ) {
+    vec3 V = normalize( vViewPosition );
+    float edge = smoothstep( 0.42, 0.74, 1.0 - abs( dot( normalize( vSmooth ), V ) ) ), face = max( dot( normal, V ), 0.0 );
+    outgoingLight = outgoingLight * ( 1.0 + 0.95 * vState.x ) + vec3( 0.150, 0.118, 0.080 ) * vState.x * ( 0.35 + 0.65 * face );
+    outgoingLight = mix( outgoingLight, vec3( 1.30, 1.10, 0.80 ), edge * vState.x * 0.85 );
+  }
 `;
 
 const WORLD_PARS = /* glsl */`

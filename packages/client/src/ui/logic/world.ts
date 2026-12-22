@@ -57,7 +57,7 @@ export const nameList = (ids: readonly NodeId[]): string => list(ids.map(nameIn)
 
 /** The one thing worth knowing about a node, in one line. '' when all is well. `brief` fits the plate at the top. */
 export function condition(nodes: Nodes, n: WireNode, brief = false): string {
-  if (n.owner === 'ai') return NODES[n.id].kind === 'heartland' ? (brief ? 'Their heartland never falls' : 'Their heartland: raid it, but it never falls') : n.stronghold >= 3 ? 'As strong as they get' : '';
+  if (n.owner === 'ai') return NODES[n.id].kind === 'heartland' ? (brief ? 'Their heartland never falls' : 'Their heartland: raid it, but it never falls') : n.stronghold >= 3 ? 'As strong as they get' : ripeOf(nodes, n) ? `Ready to become ${aThing(growthOf(n).next)}${brief ? '' : '. It waits for orders'}` : '';
   if (n.ruined) return brief ? 'In ruins: drive the raiders out' : 'In ruins: drive the raiders out to rebuild it';
   if (isHeld(n)) return `Held at ${TIER_NAMES[n.tier]} by ${nameOf(n.capBy!)}`;
   if (n.rate < 0.995) { const by = slowedBy(nodes, n); if (brief && by.length > 1) return `Slowed to ${Math.round(n.rate * 100)}% by bigger neighbours`; return `Grows at ${Math.round(n.rate * 100)}% speed${by.length ? ` beside ${nameList(by)}` : ''}`; }
@@ -74,6 +74,25 @@ export function capReason(nodes: Nodes, n: WireNode): string {
   const apart = minDistanceForTier(pair);
   const plural = size === 'City' ? 'Cities' : size === 'Metropolis' ? 'Metropolises' : `${size}s`;
   return `${nameOf(by.id)} is ${aThing(TIER_NAMES[by.tier])}, and ${plural} must stand ${COUNT[apart] ?? apart} roads apart.`;
+}
+
+/**
+ * As far as the enemy gets without orders: 'raise' = a stronghold ready for its next level, 'take' =
+ * free ground ready for its first. Nothing is ever built until a game master has approved it.
+ */
+export type Ripe = 'raise' | 'take';
+/** Both arrive rounded. */
+const FULL = 99.5;
+export function ripeOf(nodes: Nodes, n: WireNode): Ripe | null {
+  if (NODES[n.id].kind !== 'frontier') return null;
+  if (n.owner === 'ai') return n.stronghold < 3 && n.growth >= FULL ? 'raise' : null;
+  return n.pressure >= FULL && !(n.owner === 'player' && n.tier >= 1) && neighbors(n.id).some((nb) => nodes.get(nb)?.owner === 'ai') ? 'take' : null;
+}
+/** What the enemy is up to against a place that is not theirs. '' while it is quiet. `brief` fits the plate at the top. */
+export function threatText(nodes: Nodes, n: WireNode, brief = false): string {
+  const p = pressureOf(n), from = pushers(nodes, n.id)[0], who = from ? nameOf(from) : 'The enemy';
+  if (ripeOf(nodes, n) === 'take') return brief ? 'The enemy is ready to build here' : 'The enemy is ready to build here and waits for orders';
+  return p === 'dire' ? `${who} presses hard against it` : p === 'high' ? `${who} is massing against it` : '';
 }
 
 export type Pressure = 'none' | 'some' | 'high' | 'dire';

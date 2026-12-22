@@ -1,10 +1,11 @@
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { NODES, NODE_IDS, neighbors } from '@frontier/shared';
-import { dmDirectiveSchema, type DMDirective, type WorldTelemetrySnapshot } from '@frontier/shared/dm';
+import { GUARDRAILS, dmDirectiveSchema, type DMDirective, type WorldTelemetrySnapshot } from '@frontier/shared/dm';
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/config.ts';
 import { createOpenAiProvider, type OpenAiOptions } from '../src/dm/openai.ts';
+import { SYSTEM_PROMPT } from '../src/dm/prompt.ts';
 import { directiveJsonSchema, type JsonSchema } from '../src/dm/strictSchema.ts';
 
 /**
@@ -48,7 +49,7 @@ const GOOD = answer(JSON.stringify(directive));
 const snapshot: WorldTelemetrySnapshot = {
   version: 1, takenAt: '2026-12-22T00:00:00.000Z', gameDay: 3, population: { online: 1, active24h: 1, active7d: 1, avgLevel: 3, byClass: { mage: 1 } },
   nodes: NODE_IDS.map((id) => ({ id, name: NODES[id].name, kind: NODES[id].kind, owner: 'neutral' as const, tier: 0, xp: 0, stronghold: 0, pressure: 0, ruined: false, neighbors: [...neighbors(id)], traffic: 0 })),
-  combat: { kills: 1, deaths: 0, wipeRate: 0, bossKills: 0, strongholdsRazed: 0 }, quests: { accepted: 0, completed: 0, byKind: {} }, sieges: { active: [], recent: [] }, history: [],
+  combat: { kills: 1, deaths: 0, wipeRate: 0, clearRate: 1, bossKills: 0, strongholdsRazed: 0 }, quests: { accepted: 0, completed: 0, byKind: {} }, sieges: { active: [], recent: [] }, history: [],
 };
 const provider = (baseUrl: string, more: Partial<OpenAiOptions> = {}) => createOpenAiProvider({ key: KEY, model: 'test-model', baseUrl, timeoutMs: 5000, backoffMs: 1, ...more });
 const propose = (baseUrl: string, more: Partial<OpenAiOptions> = {}, signal = new AbortController().signal): Promise<DMDirective> => provider(baseUrl, more).propose(snapshot, { snapshotId: 'x', signal });
@@ -71,6 +72,11 @@ describe('the request', () => {
     expect(body.input[0].content).toMatch(/dungeon master/);
     expect(JSON.parse(body.input[1].content)).toEqual(snapshot);
     expect(JSON.stringify(body)).not.toContain(KEY);
+  });
+
+  it('tells the model the rules as they are, with the numbers', () => {
+    for (const rule of ['Intensity at most: 1 with fewer than 5 players, 2 with fewer than 15 players, otherwise 3.', `A world boss needs ${GUARDRAILS.minPlayersForBoss} players`, 'at dawnhold', 'The enemy never builds by itself', '"note" is what the game master wrote']) expect(SYSTEM_PROMPT).toContain(rule);
+    expect(SYSTEM_PROMPT).not.toMatch(/undefined|NaN|\[object|=>/);
   });
 
   it('has a schema that strict mode accepts, all the way down', () => {

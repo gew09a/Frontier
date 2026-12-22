@@ -19,6 +19,8 @@ import type { SpawnSlot } from './zone.ts';
  * per-client diffing cheap enough to run for everyone every tick. The same goes for `inv` and
  * every item in it: a new `inv` is what makes the saver write it to the database.
  */
+export interface WireNews { tick: number; delta: Partial<EntityFull> | null; /** `delta` with the id as JSON, once somebody has asked for it. */ text: string | null }
+
 interface EntityBase {
   id: number;
   name: string;
@@ -43,8 +45,8 @@ interface EntityBase {
   spd: number;
   /** Quantised public view, refreshed once per tick and shared by every viewer's diff. */
   wire: EntityFull;
-  /** Tick in which `wire` last became different. Viewers who are up to date skip the comparison. */
-  changedAt: number;
+  /** What became different in `wire` this tick. One object and one text for everyone who saw the tick before. */
+  news: WireNews;
   /** Spatial-grid bookkeeping; owned by grid.ts. */
   cell: number;
 }
@@ -61,6 +63,10 @@ export interface PlayerEntity extends EntityBase {
   saveNow: boolean;
   self: SelfState;
   inv: InventoryState;
+  /** What lies in the bank, in order. Replaced, never mutated, like `inv`; moving something replaces both in one tick. */
+  bank: readonly ItemInstance[];
+  /** Id of the storehouse this player has open (see world/bank.ts). */
+  bankOpen: number | null;
   /** Zone it is in. Kept right by addEntity; the saver stores it. */
   zoneId: ZoneId;
   /** Replaced, never mutated, like `inv`. Every change goes through world/quests.ts. */
@@ -114,6 +120,8 @@ export interface EnemyEntity extends EntityBase {
   corpseUntil: number;
   /** Summoned by this enemy; such adds vanish instead of running home. */
   summoner: number | null;
+  /** Has killed somebody who fought it. If it goes home after that, the fight was lost. */
+  victorious: boolean;
   /** Damage taken from town guards. Whoever lets them do the work gets nothing for it. */
   guardDamage: number;
   /** What the dungeon master has made of it (see world/affixes.ts). Its aura is in `activeAuras`. */
@@ -144,7 +152,8 @@ export function getMoveSpeed(e: Entity): number {
   if (e.state === 'dead') return 0;
   switch (e.kind) {
     case 'player': return PLAYER_SPEED * e.mods.speed * (e.carrying === null ? 1 : CARRY_SPEED);
-    case 'enemy': return e.def.speed * e.mods.speed;
+    // What cannot walk cannot run either.
+    case 'enemy': return e.def.speed === 0 ? 0 : (e.def.speed + (e.def.chaseSpeed - e.def.speed) * e.ai.rush) * e.mods.speed;
     default: return 0;
   }
 }
@@ -162,6 +171,7 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
       stats: { power: stats.power, armor: stats.armor, crit: stats.crit }, threat: 0, queued: null,
     },
     inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {} },
+    bank: [], bankOpen: null,
     zoneId: 'sandbox', quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, god: false, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }
@@ -172,7 +182,7 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
     kind: 'enemy', id, name: def.name, level, def, slot, hp: stats.maxHp, stats, radius: def.radius,
     move: createMoveState(x, z, yaw, world), home: { x, z }, roam, ai: createEnemyAi(yaw),
     ...freshCombatState(), threat: createThreatTable(), credit: new Set(), casting: null, cooldowns: new Map(), spent: new Set(),
-    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, march: null, awakeUntil: 0,
+    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, march: null, awakeUntil: 0,
     wire: blankWire(id, 'enemy', def.id),
   };
 }
@@ -188,7 +198,7 @@ export function createNpc(id: number, role: InteractableId | SceneryId, name: st
 function freshCombatState() {
   return {
     state: 'idle' as EntityState, target: null, cast: null, auras: [], activeAuras: [], mods: NEUTRAL_MODS,
-    nextSwingAt: 0, lastCombatAt: -Infinity, spd: 0, cell: -1, changedAt: 0,
+    nextSwingAt: 0, lastCombatAt: -Infinity, spd: 0, cell: -1, news: { tick: -1, delta: null, text: null } as WireNews,
   };
 }
 
@@ -209,17 +219,32 @@ export function wrapAngle(a: number): number {
  */
 export function refreshWire(e: Entity, world: CollisionWorld, tick: number): void {
   const w = e.wire, m = e.move;
-  let changed = false;
   const x = round3(m.x), z = round3(m.z), yaw = round3(wrapAngle(m.yaw)), h = m.grounded ? 0 : round2(Math.max(0, m.y - world.height(m.x, m.z)));
-  if (w.x !== x || w.z !== z || w.yaw !== yaw || w.h !== h) { w.x = x; w.z = z; w.yaw = yaw; w.h = h; changed = true; }
   // Alive must never look like zero.
-  const hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp)), mhp = Math.round(e.stats.maxHp), spd = Math.round(e.spd * 10) / 10;
-  if (w.hp !== hp || w.mhp !== mhp || w.spd !== spd) { w.hp = hp; w.mhp = mhp; w.spd = spd; changed = true; }
-  if (w.st !== e.state || w.tgt !== e.target || w.cast !== e.cast || w.auras !== e.auras) { w.st = e.state; w.tgt = e.target; w.cast = e.cast; w.auras = e.auras; changed = true; }
-  if (w.n !== e.name || w.lvl !== e.level) { w.n = e.name; w.lvl = e.level; changed = true; }
-  const meta = metaOf(e);
-  if (w.meta !== meta) { w.meta = meta; changed = true; }
-  if (changed) e.changedAt = tick;
+  const hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp)), mhp = Math.round(e.stats.maxHp), spd = Math.round(e.spd * 10) / 10, meta = metaOf(e);
+  // Most of the world stands still.
+  if (w.x === x && w.z === z && w.yaw === yaw && w.h === h && w.hp === hp && w.mhp === mhp && w.spd === spd && w.st === e.state && w.tgt === e.target
+    && w.cast === e.cast && w.auras === e.auras && w.n === e.name && w.lvl === e.level && w.meta === meta) return;
+  const { news } = e;
+  // Refreshed twice for the same tick (it has just come back to life, or changed hands): both changes are news.
+  const d: Partial<EntityFull> = news.tick === tick && news.delta ? news.delta : {};
+  if (w.x !== x) d.x = w.x = x;
+  if (w.z !== z) d.z = w.z = z;
+  if (w.h !== h) d.h = w.h = h;
+  if (w.yaw !== yaw) d.yaw = w.yaw = yaw;
+  if (w.spd !== spd) d.spd = w.spd = spd;
+  if (w.hp !== hp) d.hp = w.hp = hp;
+  if (w.mhp !== mhp) d.mhp = w.mhp = mhp;
+  if (w.st !== e.state) d.st = w.st = e.state;
+  if (w.tgt !== e.target) d.tgt = w.tgt = e.target;
+  if (w.cast !== e.cast) d.cast = w.cast = e.cast;
+  if (w.auras !== e.auras) d.auras = w.auras = e.auras;
+  if (w.lvl !== e.level) d.lvl = w.lvl = e.level;
+  if (w.n !== e.name) d.n = w.n = e.name;
+  if (w.meta !== meta) { w.meta = meta; if (meta) d.meta = meta; }
+  news.tick = tick;
+  news.delta = d;
+  news.text = null;
 }
 
 /** What only some have. Shared objects, because snapshots compare them by reference. */

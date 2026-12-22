@@ -1,10 +1,38 @@
 /** Shared runner of the milestone gates. */
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import pg from 'pg';
+import { join } from 'node:path';
+import { preflight } from './preflight.mjs';
+import { failer, npmCli, root } from './run-lib.mjs';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
+const fail = failer('verify');
+preflight(fail);
+
+/**
+ * Steps name a tool of ours or a script of package.json. Both are started with this Node binary: npx
+ * and npm are .cmd files on Windows, which need a shell, and a shell needs quoting rules.
+ */
+const TOOLS = { vitest: 'vitest', playwright: '@playwright/test', tsx: 'tsx' };
+function commandOf(step) {
+  if (step.node) return step.node;
+  if (step.npm) {
+    const npm = npmCli();
+    if (!npm) fail('npm was not found next to Node. Start this through npm: npm run verify');
+    return [npm, 'run', step.npm, ...(step.args ? ['--', ...step.args] : [])];
+  }
+  const folder = join(root, 'node_modules', TOOLS[step.tool]), { bin } = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'));
+  return [join(folder, typeof bin === 'string' ? bin : bin[step.tool]), ...step.args];
+}
+/** What a person would type to run it alone. */
+const spoken = (step) => (step.node ? `node ${step.node.join(' ')}` : step.npm ? `npm run ${step.npm}${step.args ? ` -- ${step.args.join(' ')}` : ''}` : `npx ${step.tool} ${step.args.join(' ')}`);
+
+// What somebody has set in .env for playing must not change what is tested: '' counts as not set, and .env does not replace it.
+for (const name of ['NODE_ENV', 'HOST', 'PORT', 'ADMIN_TOKEN', 'AUTO_MIGRATE', 'DB_DOWN_LIMIT_MS', 'GAME_DAYS_PER_REAL_HOUR', 'TRUST_PROXY', 'RATE_LIMIT_SCALE', 'DEV_COMMANDS', 'SIM_LATENCY_MS', 'SIM_JITTER_MS', 'DM_EVERY_DAYS', 'OPENAI_MODEL', 'OPENAI_BASE_URL']) process.env[name] = '';
+// And no test may ever ask a live model: that costs money and proves nothing twice.
+process.env.OPENAI_API_KEY = '';
+
+/** Browser tests start servers of their own, away from the ports of `npm run dev`, which may be open in another window. */
+for (const [name, port] of Object.entries({ E2E_SERVER_PORT: 8887, E2E_LAG_PORT: 8888, E2E_CLIENT_PORT: 5187, E2E_M3_SERVER_PORT: 8897, E2E_M3_CLIENT_PORT: 5197 })) process.env[name] ??= String(port);
 const plain = (s) => s.replace(/\u001b\[[0-9;]*m/g, '');
 
 /** Output lines worth repeating in the summary, per kind of step. */
@@ -14,6 +42,10 @@ export const KEEP = {
   playwright: /^\s*\d+ (passed|failed|flaky|did not run)|recon avg|moved locally|roaming|remote sprint|freeze \d|champion down|Executable doesn't exist|^\s+\d+\) /,
   restart: /^\s*(Test Files|Tests)\s|FAIL|^\s*[✓×]|^(kill -9|graceful)/,
   all: /\S/,
+  build: /built in|error/i,
+  smoke: /^\s+ok  |^Production smoke/,
+  /** The load test marks the lines worth keeping. */
+  summary: /tick|players|PASS|FAIL|passed|failed/i,
 };
 
 /** These measure time, down to the frame, and need the processor for themselves. A new test that does belongs here. */
@@ -27,20 +59,20 @@ const RESTART = ['tests/integration/restart.test.ts', 'tests/integration/restart
 
 /** Types and every test that needs no browser, side by side where that is safe. The same from milestone 4 on. */
 export const TEST_STEPS = [
-  { name: 'Typecheck', cmd: 'npm', args: ['run', 'typecheck'], keep: KEEP.types },
-  { name: 'Tests that measure time', cmd: 'npx', args: ['vitest', 'run', ...PRECISE], keep: KEEP.vitest },
-  { name: 'Walks in real time', cmd: 'npx', args: ['vitest', 'run', ...WALKS, '--fileParallelism', '--maxWorkers=2'], keep: KEEP.vitest },
+  { name: 'Typecheck', npm: 'typecheck', keep: KEEP.types },
+  { name: 'Tests that measure time', tool: 'vitest', args: ['run', ...PRECISE], keep: KEEP.vitest },
+  { name: 'Walks in real time', tool: 'vitest', args: ['run', ...WALKS, '--fileParallelism', '--maxWorkers=2'], keep: KEEP.vitest },
   {
-    name: 'All other unit, server and persistence tests', cmd: 'npx', keep: KEEP.vitest,
-    args: ['vitest', 'run', ...[...PRECISE, ...WALKS, ...RESTART].flatMap((f) => ['--exclude', f]), '--fileParallelism', '--maxWorkers=2'],
+    name: 'All other unit, server and persistence tests', tool: 'vitest', keep: KEEP.vitest,
+    args: ['run', ...[...PRECISE, ...WALKS, ...RESTART].flatMap((f) => ['--exclude', f]), '--fileParallelism', '--maxWorkers=2'],
   },
-  { name: 'Restart: kill -9 and graceful', cmd: 'npx', args: ['vitest', 'run', ...RESTART, '--fileParallelism', '--maxWorkers=3', '--reporter=verbose'], keep: KEEP.restart },
+  { name: 'Restart: kill -9 and graceful', tool: 'vitest', args: ['run', ...RESTART, '--fileParallelism', '--maxWorkers=3', '--reporter=verbose'], keep: KEEP.restart },
 ];
 
 /** Finds a PostgreSQL for the persistence tests, or ends the run. Every suite creates databases of its own; they only have to know where. */
 export async function usePostgres() {
-  // No test may ever ask a live model: that costs money and proves nothing twice.
-  process.env.OPENAI_API_KEY = '';
+  if (process.argv.includes('--list')) return;
+  const { default: pg } = await import('pg');
   const local = (port) => `postgres://frontier:frontier@127.0.0.1:${port}/postgres`;
   const places = [process.env.TEST_DATABASE_URL, local(process.env.POSTGRES_PORT || 5432), local(process.env.EMBEDDED_PG_PORT || 54329)].filter(Boolean);
   for (const url of places) {
@@ -56,8 +88,7 @@ export async function usePostgres() {
 function run(step) {
   return new Promise((resolve) => {
     const started = Date.now();
-    // npm and npx are .cmd files on Windows, which only a shell can start. All arguments are constants of the scripts.
-    const child = spawn(step.cmd, step.args, { cwd: root, shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'pipe'], env: process.env });
+    const child = spawn(process.execPath, commandOf(step), { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...step.env } });
     const lines = [];
     const rest = { out: '', err: '' };
     const keep = (l) => { if (step.keep.test(plain(l))) lines.push(plain(l).trimEnd()); };
@@ -77,23 +108,26 @@ function run(step) {
       }
       resolve({ ...step, ok: code === 0, lines, seconds: (Date.now() - started) / 1000 });
     };
-    child.on('error', (err) => { console.error(`could not start ${step.cmd}: ${err.message}`); done(1); });
+    child.on('error', (err) => { console.error(`could not start ${step.name}: ${err.message}`); done(1); });
     child.on('close', (code) => done(code ?? 1));
   });
 }
 
 /** Run every step even after a failure, so one run shows everything that is wrong. */
 export async function verify(milestone, steps) {
+  // `npm run verify -- --list`: what would run, and how to run it alone.
+  if (process.argv.includes('--list')) { for (const s of steps) { commandOf(s); console.log(`${s.name}\n    ${spoken(s)}`); } return; }
   const started = Date.now();
   const results = [];
   for (const step of steps) {
-    console.log(`\n=== ${step.name}: ${step.cmd} ${step.args.join(' ')} ===\n`);
+    console.log(`\n=== ${step.name}: ${spoken(step)} ===\n`);
     results.push(await run(step));
   }
   console.log(`\n================ ${milestone} summary ================`);
   for (const r of results) {
     console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name} (${r.seconds.toFixed(1)} s)`);
     for (const l of r.lines.slice(0, 40)) console.log(`        ${l.trim()}`);
+    if (!r.ok) console.log(`        Alone: ${spoken(r)}`);
   }
   if (results.some((r) => r.lines.some((l) => l.includes("Executable doesn't exist")))) {
     console.log('\nNo browser found: set CHROMIUM_PATH, or run `npx playwright install chromium`.');
