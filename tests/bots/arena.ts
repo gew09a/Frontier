@@ -1,10 +1,10 @@
 import {
   INPUT_RATE, SANDBOX, TICK_MS,
-  type CastFailReason, type ClassId, type EnemyId, type EnemySpawn, type GameEvent, type ServerMsg, type WireCommand, type ZoneDef,
+  type CastFailReason, type ClassId, type DungeonId, type EnemyId, type EnemySpawn, type GameEvent, type ServerMsg, type WireCommand, type ZoneDef,
 } from '@frontier/shared';
 import { enqueueCommands, queueAction, type ActionIntent } from '../../packages/server/src/sim/control.ts';
 import type { EnemyEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
-import { createWorld, spawnPlayer, tickWorld, type World, type WorldOptions } from '../../packages/server/src/sim/world.ts';
+import { createWorld, movePlayer, spawnPlayer, tickWorld, zoneOf, type World, type WorldOptions } from '../../packages/server/src/sim/world.ts';
 import type { Zone } from '../../packages/server/src/sim/zone.ts';
 
 /**
@@ -35,6 +35,8 @@ export interface Arena {
   /** All events so far, with the tick time they were sent. */
   readonly log: (GameEvent & { t: number })[];
   readonly now: number;
+  /** Everybody into one copy of a dungeon: from then on it is the zone that is played. */
+  enter(dungeon: DungeonId): Zone;
   join(classId: ClassId, x?: number, z?: number): SimPlayer;
   /** Advance; `each` runs before every tick and may stop the run by returning true. */
   run(ms: number, each?: () => boolean | void): void;
@@ -52,7 +54,7 @@ export function emptyField(spawns: EnemySpawn[], half = 80): ZoneDef {
 
 export function createArena(zoneDef: ZoneDef, seed = 1, options: WorldOptions = {}): Arena {
   const world = createWorld([zoneDef], seed, 1000, options);
-  const zone = world.startZone;
+  let zone = world.startZone;
   const players: SimPlayer[] = [];
   const log: Arena['log'] = [];
   const stepMs = 1000 / INPUT_RATE;
@@ -96,7 +98,13 @@ export function createArena(zoneDef: ZoneDef, seed = 1, options: WorldOptions = 
   };
 
   const arena: Arena = {
-    world, zone, players, log,
+    world, players, log,
+    get zone() { return zone; },
+    enter(dungeon) {
+      for (const s of players) movePlayer(world, s.p, dungeon);
+      zone = zoneOf(world, players[0]!.p);
+      return zone;
+    },
     get now() { return world.now; },
     join,
     run(ms, each) {

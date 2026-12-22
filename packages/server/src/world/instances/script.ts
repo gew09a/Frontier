@@ -107,6 +107,8 @@ export function forceCast(life: DungeonLife, e: EnemyEntity, def: EnemyAbilityDe
   e.casting = { def, target: null, start, end, leapt: false };
   e.cast = { abil: def.id, start: round2(start), end: round2(end), target: null, interruptible: def.interruptible };
   e.lastCastAt = start;
+  // Standing there and working is not being helpless.
+  e.ai.usefulAt = end;
   emitAt(zone, { e: 'castStart', src: e.id, abil: def.id, target: null, start: e.cast.start, end: e.cast.end }, e.move.x, e.move.z);
   requestState(e, 'cast');
   return true;

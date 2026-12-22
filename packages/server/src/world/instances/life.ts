@@ -1,5 +1,5 @@
 import {
-  buildNav, cellAt, gateColliderOf, groundOf, interruptibleCastScale, navField, poolLevel, resolveCollisions, straightWay, wayPoint,
+  buildNav, cellAt, gateColliderOf, groundOf, interruptibleCastScale, navField, poolLevel, resolveCollisions, straightWay, wayLength, wayPoint,
   type BossState, type CheckpointDef, type DungeonDef, type FixtureDef, type NavField, type NavGrid, type WireDungeon, type WirePool,
 } from '@frontier/shared';
 import type { Drops, EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
@@ -10,7 +10,7 @@ import { finishFixture, metaOfFixture, placeFixtures, useFixture } from './fixtu
 import { placePacks, pullPack, remeasure, someoneDied, someoneGaveUp, type PackRun } from './foes.ts';
 import type { LiveHazard } from './hazards.ts';
 import { lootOf } from './loot.ts';
-import { happen, type Pending } from './script.ts';
+import { happen, runPending, type Pending } from './script.ts';
 
 /**
  * One dungeon being played: what stands open, how high the water is, who is down. The simulation only
@@ -122,7 +122,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     inRoom(room, clear) {
       const at = def.checkpoints.find((c) => c.id === room) ?? roomSpot(def, room);
       if (!at) return null;
-      if (clear) clearBefore(life, room);
+      if (clear) clearBefore(life, at);
       return at;
     },
     setGate(id, open) {
@@ -168,18 +168,18 @@ function roomSpot(def: DungeonDef, room: string): { x: number; z: number; yaw: n
   return { x: a[0] + (b[0] - a[0]) * 0.3, z: a[1] + (b[1] - a[1]) * 0.3, yaw: 0 };
 }
 
-/** Dev: bosses in the order they are written, up to the one in this room, and every lever. */
-function clearBefore(life: DungeonLife, room: string): void {
-  for (const b of life.def.bosses) {
-    if (b.room === room) break;
-    if (b.optional) continue;
+/** Dev: whatever bars the way to this room is dealt with, bosses in the order they are written, each with the levers that come after it. */
+function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
+  const ground = groundOf(life.def.id), start = life.def.checkpoints[0]!, within = (): boolean => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 600), start.x, start.z) < Infinity;
+  for (const b of life.def.bosses.filter((x) => !x.optional)) {
+    if (within()) break;
     const run = life.bosses.get(b.id)!, e = run.entity === null ? undefined : life.zone.enemies.get(run.entity);
     run.state = 'down';
     if (e) { removeEntity(life.zone, e.id); run.entity = null; }
     happen(life, `boss:${b.id}:down`);
+    runPending(life);
   }
-  for (const f of life.def.fixtures) if (isSwitch(f) && !life.used.has(f.id)) { life.used.add(f.id); happen(life, `use:${f.id}`); }
-  for (const id in life.pools) { const p = life.pools[id]!; p.start = p.end = 0; p.from = p.to; }
+  for (const f of life.def.fixtures) if (isSwitch(f) && !within()) { life.used.add(f.id); happen(life, `use:${f.id}`); runPending(life); for (const id in life.pools) { const p = life.pools[id]!; if (!p.told) { p.start = p.end = 0; p.from = p.to; p.told = true; happen(life, `pool:${id}:${p.level}`); runPending(life); } } }
   life.version++;
 }
 export const isSwitch = (f: FixtureDef): boolean => f.kind === 'lever' || f.kind === 'wheel';
