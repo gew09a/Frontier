@@ -18,8 +18,8 @@ export function redwood(v: number, l: Level): Prop {
   const rust = (f: { g: number; y: number; nx: number; nz: number; ny: number }): string => (f.y < 5 + 4 * Math.sin(f.g) && f.nx * 0.8 - f.nz * 0.5 > 0.45 ? '#55602f' : f.g % 4 === 3 || f.g % 4 === 2 ? '#51301f' : f.y > 22 ? '#6e4e3c' : '#7b482f');
   const top = split ? 45 : h, N = 42, c = crown(), limbs: Poly[] = [], round: V3 = [0, 24, 0];
   if (l === 2) {
-    for (let i = 0; i < 9; i++) { const t = i / 8, y = mix(23, 50, t), q = 6.6 * (1 - 0.62 * t), a = i * 2.4 + r(); card('conifer', add(tilt(y), [0, 1.4, 0]), [Math.sin(a), -0.35, Math.cos(a)], [Math.sin(a) * 0.35, 1, Math.cos(a) * 0.35], q * 1.5, q, i > 3 ? c.light : c.mid); }
-    card('conifer', [0, 44, 0], [0, 1, 0], [1, 0, 0.4], 6, 12, c.light); card('conifer', [0, 44, 0], [0, 1, 0], [-0.4, 0, 1], 6, 12, c.mid);
+    for (let i = 0; i < 9; i++) { const t = i / 8, y = mix(23, 50, t), q = 6.6 * (1 - 0.62 * t), a = i * 2.4 + r(); card('needles', add(tilt(y), [0, 1.4, 0]), [Math.sin(a), -0.35, Math.cos(a)], [Math.sin(a) * 0.35, 1, Math.cos(a) * 0.35], q * 1.5, q, i > 3 ? c.light : c.mid); }
+    card('needles', [0, 44, 0], [0, 1, 0], [1, 0, 0.4], 6, 12, c.light); card('needles', [0, 44, 0], [0, 1, 0], [-0.4, 0, 1], 6, 12, c.mid);
     return [pole(52, 1.35, '#5d3a28'), ...leaves(c, REDWOOD, { round })];
   }
   for (let i = 0; i < N; i++) {
@@ -28,10 +28,10 @@ export function redwood(v: number, l: Level): Prop {
     if (!l || i % 4 === 0) limbs.push(tube([s, at(0.5), at(1)], [0.19 - 0.12 * t, 0.11 - 0.06 * t, 0.02], l ? 3 : 4));
     // Sprays hang from the bough on both sides and lie over each other; the ones near the trunk are in the dark.
     const n = l ? 2 : 9;
-    for (let k = 0; k < n; k++) { const u = 0.2 + 0.72 * ((k + r() * 0.8) / n), b = a + (k % 2 ? 0.55 : -0.55) * (0.5 + r()), z = (l ? 1.55 : 1) * mix(2.6, 1.7, t) * (0.7 + r() * 0.5), dip = 0.25 + r() * 0.65; card('conifer', add(at(u), [0, 0.12, 0]), [Math.sin(b), -dip, Math.cos(b)], [Math.sin(b) * dip + (r() - 0.5) * 0.5, 1, Math.cos(b) * dip + (r() - 0.5) * 0.5], z * 1.05, z, u < 0.35 ? c.dark : k % 3 === 2 ? c.light : c.mid); }
+    for (let k = 0; k < n; k++) { const u = 0.2 + 0.72 * ((k + r() * 0.8) / n), b = a + (k % 2 ? 0.55 : -0.55) * (0.5 + r()), z = (l ? 1.55 : 1) * mix(2.6, 1.7, t) * (0.7 + r() * 0.5), dip = 0.25 + r() * 0.65; card('needles', add(at(u), [0, 0.12, 0]), [Math.sin(b), -dip, Math.cos(b)], [Math.sin(b) * dip + (r() - 0.5) * 0.5, 1, Math.cos(b) * dip + (r() - 0.5) * 0.5], z * 1.05, z, u < 0.35 ? c.dark : k % 3 === 2 ? c.light : c.mid); }
   }
   // The tip: broken off by lightning in every third one.
-  if (split) limbs.push(tube([tilt(43), add(tilt(46), [0.5, 0, 0.2]), add(tilt(48.5), [0.3, 0, 0.5])], [0.42, 0.24, 0.02], 5)); else puff(c, r, tilt(50.5), [1.3, 4.6, 1.3], { card: 'conifer', n: l ? 5 : 20, size: 2.3 });
+  if (split) limbs.push(tube([tilt(43), add(tilt(46), [0.5, 0, 0.2]), add(tilt(48.5), [0.3, 0, 0.5])], [0.42, 0.24, 0.02], 5)); else puff(c, r, tilt(50.5), [1.3, 4.6, 1.3], { card: 'needles', n: l ? 5 : 22, size: 2.3 });
   const body: Girth[] = split ? [...rings.filter((g) => g.p[1] < 46), { p: tilt(44), r: 0.5 }] : rings, stubs: Poly[] = [];
   if (!l) for (let i = 0; i < 9; i++) { const y = 12 + i * 1.5 + r(), a = i * 2.4 + r(), k = 1.05; stubs.push(tube([add(tilt(y), polar(a, k * 0.8)), add(tilt(y), polar(a, k + 0.8 + r(), -0.12)), add(tilt(y), polar(a + 0.1, k + 1.4 + r() * 1.6, -0.6))], [0.13, 0.07, 0.01], 4)); }
   return [
@@ -90,7 +90,7 @@ export const appletree = (v: number, l: Level): Prop => leafy({
 /** Rowan: thin, tough, on stones where nothing else will. The berries are the brightest thing up there. */
 export const rowan = (v: number, l: Level): Prop => leafy({
   h: 8.5, girth: 0.21, from: 0.4, top: 0.8, limbs: 9, reach: 0.24, rise: [0.7, 1.5], crook: 0.6, sub: 1, lean: [0.08, 0], cone: 0.4, flare: 0.8, leaf: v === 1 ? ['#5a3a20', '#a0632c', '#cf9440'] : ['#3c5030', '#647c44', '#93a35c'],
-  bark: bark('#6b645c', '#8a8278'), card: 'bough', bloom: v === 2 ? ['#e8e2d0', 0.4] : ['#cc3a1e', 0.6, 'berries'], clump: 1.05, flat: 0.75, n: 14, size: 1.1, fill: 2, heart: 0.22, sway: 0.03,
+  bark: bark('#6b645c', '#8a8278'), card: 'bough', bloom: v === 2 ? ['#e8e2d0', 0.4] : ['#d8401e', 0.8, 'berries'], clump: 1.05, flat: 0.75, n: 14, size: 1.1, fill: 2, heart: 0.22, sway: 0.03,
 }, 3800 + v * 31, l);
 
 export const MILD: Readonly<Record<'redwood' | 'mossoak' | 'chestnut' | 'fieldelm' | 'poplar' | 'hawthorn' | 'appletree' | 'rowan', WildEntry>> = {

@@ -89,7 +89,7 @@ export interface Puff {
   lay?: 'any' | 'up' | 'flat' | 'hang';
   /** Lowest and highest part of the clump that has leaves, -1..1. */
   from?: number; to?: number;
-  /** Size of the dark heart that keeps the sky out, as a share of the clump. 0: none. */
+  /** Size of the dark inside that keeps the sky out, as a share of the clump. 0: none. */
   heart?: number;
   /** Where in the clump they begin, 0 middle .. 1 rim. */
   deep?: number;
@@ -99,7 +99,8 @@ export interface Puff {
 /** One clump of leaves round `at`, `rad` its half sizes. */
 export function puff(c: Crown, r: Rng, at: V3, rad: V3, o: Puff): void {
   const from = o.from ?? -0.8, to = o.to ?? 1, turn = r() * TAU, lay = o.lay ?? 'any', deep = o.deep ?? 0.45;
-  if (o.heart) c.hearts.push(xf(rock(r, 1, { detail: 0, cuts: 0, rough: 0.16 }), { p: at, s: [rad[0] * o.heart, rad[1] * o.heart, rad[2] * o.heart] }));
+  // The dark inside: dense sprays that keep the sky from showing through, never a shape of their own.
+  if (o.heart) for (let i = 0; i < 3; i++) { const a = i * 1.05 + r(), w = (rad[0] + rad[2]) * 1.5 * o.heart, h = rad[1] * 3 * o.heart; card('canopy', [at[0], at[1] - h * 0.5, at[2]], [(r() - 0.5) * 0.7, 1, (r() - 0.5) * 0.7], [Math.sin(a), 0, Math.cos(a)], w, h, c.dark); }
   for (let i = 0; i < o.n; i++) {
     const y = mix(to, from, (i + 0.5) / o.n), q = Math.sqrt(Math.max(0, 1 - y * y)), a = turn + i * 2.39996 + r() * 0.7, k = deep + r() * (0.96 - deep), X = Math.sin(a) * q, Z = Math.cos(a) * q, s = o.size * (0.72 + r() * 0.56);
     const p: V3 = [at[0] + X * rad[0] * k, at[1] + y * rad[1] * k, at[2] + Z * rad[2] * k], light = y + (r() - 0.5) * 0.8, wears = o.bloom !== undefined && r() < o.bloom[1], kind = wears ? o.bloom![0] : o.card, into = wears ? c.bloom : light > 0.35 ? c.light : light > -0.4 ? c.mid : c.dark;

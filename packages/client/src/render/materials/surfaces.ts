@@ -27,7 +27,7 @@ const LOOK: Record<(typeof SURFACES)[number], readonly [tile: number, depth: num
 /** Pictures of foliage with holes in it, for flat cards. The order is that of make.py, then that of wild_cards.py. */
 export const CARDS = [
   'broadleaf', 'conifer', 'twigs', 'tussock', 'canopy',
-  'palm', 'umbrella', 'thorn', 'snowfir', 'blossom', 'frond', 'bamboo', 'hanging', 'kelp', 'fan', 'plume', 'wildflower', 'bigleaf', 'heather', 'bells', 'spire', 'clover', 'litter', 'bough', 'berries',
+  'palm', 'umbrella', 'thorn', 'snowfir', 'blossom', 'frond', 'bamboo', 'hanging', 'kelp', 'fan', 'plume', 'wildflower', 'bigleaf', 'heather', 'bells', 'spire', 'clover', 'litter', 'bough', 'berries', 'needles',
 ] as const;
 const FIRST_CARDS = 5;
 export type Card = (typeof CARDS)[number];
