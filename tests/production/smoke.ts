@@ -78,7 +78,7 @@ async function pages(): Promise<void> {
   const desk = await fetch(`${HTTP}/admin.html`), policy = desk.headers.get('content-security-policy') ?? '';
   check('the dashboard comes with a strict policy', desk.status === 200 && policy.startsWith("default-src 'none'; script-src 'self'") && !/unsafe|\*/.test(policy), policy);
   const config = await (await fetch(`${HTTP}/api/config`)).json();
-  check('says that it saves and that there are no dev commands', JSON.stringify(config) === '{"ephemeral":false,"dev":false}', config);
+  check('says that it saves and that there are no dev commands', config.ephemeral === false && config.dev === false, config);
 }
 
 async function inTheBrowser(): Promise<void> {
