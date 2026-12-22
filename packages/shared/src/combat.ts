@@ -106,6 +106,17 @@ export function auraMods(auras: Iterable<{ def: AuraDef; stacks: number }>): Aur
   return m;
 }
 
+/** Closest anybody runs up to somebody: bodies do not touch. */
+const CHARGE_GAP_M = 0.3;
+/**
+ * A dash at somebody (`dir: 'target'`): straight there, up to their skin, at the speed of the whole
+ * distance. THE rule: the server and the client's prediction both ask here, or one would pull the other back.
+ */
+export function chargeAt(from: { x: number; z: number }, to: { x: number; z: number }, bodies: number, f: { distance: number; seconds: number }): { dx: number; dz: number; distance: number; seconds: number } {
+  const x = to.x - from.x, z = to.z - from.z, far = Math.hypot(x, z) || 1, distance = Math.max(0.2, Math.min(f.distance, far - bodies - CHARGE_GAP_M));
+  return { dx: x / far, dz: z / far, distance, seconds: Math.max(0.1, (f.seconds * distance) / f.distance) };
+}
+
 // ── Progression ─────────────────────────────────────────────────────────────────
 
 /** What a kill is worth grows this much per level of the enemy, compared to one of level 1. */
