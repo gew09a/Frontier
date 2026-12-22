@@ -15,6 +15,7 @@ import { createGroundCover } from './cover.ts';
 import { loadGrounds } from './groundPictures.ts';
 import { createPortraits, type Portraits } from './impostor.ts';
 import { createLabour, type Labour } from './labour.ts';
+import { landLabour } from './shared-labour.ts';
 import { createModels, type Models } from './models.ts';
 import { createPatch } from './patch.ts';
 import { createRivers } from './rivers.ts';
@@ -41,13 +42,13 @@ const SLICE_MS = 1.8;
 const STIR_M = 5;
 
 /** The land that is drawn, and what grows on it. Left out: the one that is installed, with a worker's help. */
-export interface ContinentSource { land: Land; trees(cx: number, cz: number): readonly ScatterProp[]; /** Somebody who does the heavy work elsewhere. It has to know the same land. */ hire?: () => Worker }
-const installed = (): ContinentSource => ({ land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter, ...(typeof Worker === 'undefined' ? {} : { hire: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'land' }) }) });
+export interface ContinentSource { land: Land; trees(cx: number, cz: number): readonly ScatterProp[]; /** Who does the heavy work. Left out: this side does all of it. */ labour?: Labour }
+const installed = (): ContinentSource => ({ land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter, labour: landLabour() });
 
 export function* continentSteps(zone: ZoneDef, source: ContinentSource = installed()): Steps<ContinentEnvironment> {
   const object = new THREE.Group(), { land } = source;
   object.name = `env:${zone.id}`;
-  const labour = createLabour(createWorkshop(land, source.trees), source.hire ?? null), terrain = createTerrain(labour), rivers = createRivers(land.rivers), bridges = createBridges(land.sites, land.roads, land.height);
+  const labour = source.labour ?? createLabour(createWorkshop(land, source.trees), null), terrain = createTerrain(labour), rivers = createRivers(land.rivers), bridges = createBridges(land.sites, land.roads, land.height);
   yield 0.02;
   const ways = createWays(land.roads);
   yield 0.05;
@@ -110,7 +111,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       viewFocus.on = false;
       worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.set(0, 0, 0, 0); worldUniforms.uPall.value.set(0.86, 0.88, 0.92, 0.66);
       object.removeFromParent();
-      labour.dispose(); cover.dispose(); patch.dispose(); weather.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
+      if (!source.labour) labour.dispose();
+      cover.dispose(); patch.dispose(); weather.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
     },
   };
   const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4));
