@@ -5,7 +5,7 @@ import { shapeSdf, toShapeSpace } from '../render/vfx/telegraphShape.ts';
 import { soundDef, type SoundName } from './bank.ts';
 import type { Graph } from './graph.ts';
 import type { Mixer, Playing } from './mixer.ts';
-import { autoSwing, barkOf, deathOf, material, pitchOf, schoolHit, soundsFor, type AbilitySound } from './table.ts';
+import { AURA_SOUNDS, autoSwing, barkOf, deathOf, material, pitchOf, schoolHit, soundsFor, type AbilitySound } from './table.ts';
 
 /** Everything a fight says out loud. Listens to the same beats as the effects. */
 export interface CombatAudio { update(): void; dispose(): void }
@@ -47,6 +47,8 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
       if (s.release) from(src, s.release);
       else if (!def && src?.kind === 'player') { if (src.def === 'ranger') from(src, 'bow_loose', 0.62); else if (src.def === 'mage') from(src, 'arcane_tap'); }
       if (s.land && def?.area.k === 'aroundTarget' && !('telegraph' in def)) strikes.push({ ev, heard: false, sound: s });
+      // Nothing swings when a dog is called.
+      if (s.after && !s.swing && ev.abil !== 'volley') from(src, s.after[0], 1, s.after[1]);
       if (s.after && ev.abil === 'volley') { const t = get(ev.target); mix.play(s.after[0], { at: on(t), delay: s.after[1] }); }
       if (ev.abil === 'e_call_cinders' || ev.abil === 'e_call_dead') graph.duck(0.5, 1.2);
     },
@@ -54,7 +56,7 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
       const src = get(ev.src), s = soundsFor(ev.abil, def);
       if (!def && src) { from(src, autoSwing(src.def)); return; }
       if (s.swing) from(src, s.swing);
-      if (s.after) from(src, s.after[0], 1, s.after[1]);
+      if (s.after && s.swing) from(src, s.after[0], 1, s.after[1]);
     },
     contact(ev, def) {
       const s = soundsFor(ev.abil, def);
@@ -70,7 +72,8 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
       if (ev.immune) { from(dst, 'deflect'); return; }
       const s = soundsFor(ev.abil, def), telegraphed = def !== null && 'telegraph' in def;
       const gain = def ? 1 : 0.8;
-      if (s.hit) from(dst, s.hit, gain);
+      if (h.steady) from(dst, 'dot_tick', 1.2);
+      else if (s.hit) from(dst, s.hit, gain);
       else if (def === null || s.material) {
         const elemental = schoolHit(ev.school);
         from(dst, elemental ?? (dst.meta.affix === 'armored' ? 'hit_slate' : material(dst.def)), gain);
@@ -169,8 +172,8 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
       from(e, name, 1, 0, pitchOf(e.def));
     }),
     bus.on('aura', (ev) => {
-      if (!ev.on) return;
-      if (ev.aura === 'defensive_stance') from(get(ev.dst), 'stance');
+      const s = AURA_SOUNDS[ev.aura], name = ev.on ? s?.on : s?.off;
+      if (name) from(get(ev.dst), name);
     }),
     bus.on('death', (ev) => {
       const e = get(ev.id);

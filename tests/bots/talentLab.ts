@@ -131,6 +131,28 @@ export function alone(classId: ClassId, level: number, tree: TreeDef | null, ene
   return { seconds: mean(sec), left: mean(left), wins: sec.length / runs };
 }
 
+/** Where the damage of a build comes from: uses, share and size of everything. */
+function sources(level: number, only?: string): void {
+  for (const c of ['warrior', 'mage', 'ranger'] as const) for (const tree of [null, ...TREES[c]]) {
+    if (only && (tree?.id ?? c) !== only) continue;
+    const { a, s, e } = dummies(c, level, 1, 1), sum = new Map<string, { n: number; hits: number; amt: number }>(), at = (k: string) => { let x = sum.get(k); if (!x) sum.set(k, x = { n: 0, hits: 0, amt: 0 }); return x; };
+    prepare(a, s, level, tree);
+    if (tree?.id === 'briarfoot') { s.p.move.z = 2.2; a.zone.grid.update(s.p); }
+    s.p.god = true;
+    a.run(1000);
+    const from = a.now;
+    let seen = a.log.length, all = 0, idle = 0;
+    a.run(60_000, () => {
+      for (; seen < a.log.length; seen++) { const ev = a.log[seen]!; if (ev.e === 'dmg') { const x = at(`${ev.abil ?? (ev.src === s.p.id ? 'weapon' : 'hound')}${ev.kind === 'dot' ? ' (over time)' : ''}`); x.amt += ev.amt; x.hits++; all += ev.amt; } else if (ev.e === 'fire' && ev.src === s.p.id) at(ev.abil ?? 'weapon').n++; }
+      e.hp = 1e9 * (1 - (0.98 * (a.now - from)) / 60_000);
+      if (s.p.self.gcdEnd < a.now && !s.p.casting) idle++;
+      playGreedy(a, s, e);
+    });
+    console.log(`\n${c} ${tree?.name ?? 'without talents'} at ${level}: ${(all / 60).toFixed(0)} dps, idle ${((idle / 1200) * 100).toFixed(0)}%, power ${s.p.stats.power.toFixed(0)} crit ${(s.p.stats.crit * 100).toFixed(0)}%`);
+    console.log([...sum].sort((x, y) => y[1].amt - x[1].amt).map(([k, v]) => `   ${k.padEnd(28)} ${String(v.n).padStart(3)}x  ${((v.amt / all) * 100).toFixed(0).padStart(3)}%  ${v.hits > 0 ? (v.amt / v.hits).toFixed(0) : '-'}`).join('\n'));
+  }
+}
+
 /** What each talent adds to a finished tree: with everything, and with everything but this one. */
 function parts(level: number, only?: string): void {
   for (const c of ['warrior', 'mage', 'ranger'] as const) for (const tree of TREES[c]) {
@@ -142,6 +164,7 @@ function parts(level: number, only?: string): void {
 }
 
 function main(): void {
+  if (process.argv[3] === 'sources') { sources(Number(process.argv[2] ?? 50), process.argv[4]); return; }
   if (process.argv[3] === 'parts') { parts(Number(process.argv[2] ?? 50), process.argv[4]); return; }
   const levels = process.argv[2] ? process.argv[2].split(',').map(Number) : [...LAB_LEVELS], what = process.argv[3] ?? 'all';
   const pct = (v: number): string => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(0)}%`;
