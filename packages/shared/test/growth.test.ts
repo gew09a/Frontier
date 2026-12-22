@@ -25,7 +25,6 @@ describe('what grows on the continent', () => {
       let n = 0;
       for (let i = 0; i < 36; i++) n += growCell(land, (i % 6) * 3 - 9, Math.floor(i / 6) * 3 + 4).length;
       const g = BIOME_GROWTH[b], dry = g.kinds.filter(([k]) => (growthDef(k).wet?.[0] ?? 0) <= 0).reduce((a, k) => a + k[1], 0) / g.kinds.reduce((a, k) => a + k[1], 0);
-      if (process.env.SHOW) console.log(b, g.per, (n / 36).toFixed(1));
       expect(n / 36, b).toBeGreaterThan(g.per * dry * 0.55); expect(n / 36, b).toBeLessThan(g.per * 1.6 + 1.5);
     }
     expect(growCell(plain('jungle'), 5, -7)).toEqual(growCell(plain('jungle'), 5, -7));
@@ -71,10 +70,9 @@ describe('what grows on the continent', () => {
 
   it('is quick enough to plant while somebody walks', () => {
     growCell(STUB_LAND, 1, 1);
-    const t = performance.now(), N = 60;
+    const t = Date.now(), N = 60;
     for (let i = 0; i < N; i++) growCell(STUB_LAND, -20 + i, -9);
-    const ms = (performance.now() - t) / N;
-    if (process.env.SHOW) console.log('ms per cell', ms.toFixed(2));
+    const ms = (Date.now() - t) / N;
     expect(ms).toBeLessThan(25);
     expect(cellScatter(0, 0)).toBeDefined();
   });
