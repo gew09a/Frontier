@@ -13,8 +13,8 @@ import type { Ground, Motor } from './motor.ts';
  *
  * Bones: `hips` is where the neck leaves the ground, `spine`, `chest`, `head` rise from it, `s0…`
  * trail behind. Channels: `hip*` moves that root, `spRx`, `chRx`, `hdRx` shape the raised part (it
- * leans back and curls forward again), `limp` lays everything flat, `draw` 1 pulls the coils
- * together under it, 0 lets the body run out behind.
+ * leans back and curls forward again), `limp` lays everything flat, `draw` 1 lays the body in a
+ * ring round the neck, 0 lets it run out behind.
  */
 const E = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion(), qw = new THREE.Quaternion(), P = new THREE.Vector3(), v = new THREE.Vector3(), prev = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(), M = new THREE.Matrix4();
 
@@ -56,16 +56,21 @@ export function serpentMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, see
       hips.position.set(p[CH.hipX]!, y0 + p[CH.hipY]!, plan.base[1] + p[CH.hipZ]!); hips.quaternion.setFromEuler(E.set(p[CH.hipRx]!, p[CH.hipRy]!, p[CH.hipRz]!));
       bones[B.spine]!.quaternion.setFromEuler(E.set(p[CH.spRx]!, p[CH.spRy]!, p[CH.spRz]!)); bones[B.chest]!.quaternion.setFromEuler(E.set(p[CH.chRx]!, p[CH.chRy]!, p[CH.chRz]!)); bones[B.head]!.quaternion.setFromEuler(E.set(p[CH.hdRx]!, p[CH.hdRy]!, p[CH.hdRz]!));
       // Everything behind the root, segment by segment in root space: a wave on the ground, drawn in tight when it stands its ground.
-      const coil = Math.min(1.2, Math.max(0, p[CH.draw]!)), limp = Math.min(1, Math.max(0, p[CH.limp]!)), w = gait.w, amp = plan.amp * (0.55 + 0.45 * w) * (1 + 0.5 * coil) * (1 - 0.35 * limp), kk = k * (1 + 0.9 * coil), step = plan.len;
-      prev.copy(hips.position); let zc = 0;
+      const w = gait.w, draw = Math.min(1, Math.max(0, p[CH.draw]!)), limp = Math.min(1, Math.max(0, p[CH.limp]!)), ring = Math.min(1, draw * 1.5) * (1 - w) * (1 - limp), amp = plan.amp * (0.7 + 0.3 * w) * (1 - 0.25 * limp), step = plan.len;
+      prev.copy(hips.position); let zc = 0, turn = Math.PI;
       qw.copy(hips.quaternion);
       for (let i = 0; i < segs.length; i++) {
         const b = bones[segs[i]!]!, at = (i + 1) * step, u = (i + 1) / segs.length, grow = Math.min(1, u * 3.2), wob = Math.sin(clock * 0.7 + i * 0.5) * 0.02 * (1 - limp);
         // How far back this one lies: the more it winds, the less ground it covers.
-        const slope = amp * kk * Math.cos(kk * (at - dist) + coil * 1.2), adv = step / Math.sqrt(1 + slope * slope * grow);
+        const slope = amp * k * Math.cos(k * (at - dist)), adv = step / Math.sqrt(1 + slope * slope * grow);
         zc -= adv;
-        const lx = (Math.sin(kk * (at - dist) + coil * 1.2) - Math.sin(coil * 1.2 - kk * dist) * (1 - grow)) * amp * grow + wob + p[CH.hipX]! * (1 - grow), ly = plan.lie(u) + (i === 0 ? (hips.position.y - plan.lie(u)) * 0.35 * (1 - limp) : 0);
+        const lx = (Math.sin(k * (at - dist)) + Math.sin(k * dist) * (1 - grow)) * amp * grow + wob + p[CH.hipX]! * (1 - grow), ly = plan.lie(u) + (i === 0 ? (hips.position.y - plan.lie(u)) * 0.35 * (1 - limp) : 0);
         P.set(lx - spin * 0.05 * at * at * 0.12, ly, plan.base[1] + p[CH.hipZ]! * (1 - Math.min(1, u * 2)) + zc);
+        // The ring: out behind the neck, then round it, a little wider with every length so that the tail comes to lie outside.
+        const r = Math.min(at * 0.95, plan.loop * (0.92 + 0.4 * u)); turn += at < plan.loop ? 0.12 : step / r;
+        P.x += (Math.sin(turn) * r + wob - P.x) * ring; P.z += (Math.cos(turn) * r + plan.base[1] - P.z) * ring;
+        // Whatever the target, the next vertebra is one vertebra away.
+        v.copy(P).sub(prev); const far = Math.hypot(v.x, v.z) || 1; P.x = prev.x + (v.x / far) * step; P.z = prev.z + (v.z / far) * step;
         // Points back at whoever leads: rest pose lies along -z.
         Z.copy(prev).sub(P); const l = Z.length() || 1; Z.divideScalar(l); X.crossVectors(Y, Z).normalize(); v.crossVectors(Z, X); q.setFromRotationMatrix(M.makeBasis(X, v, Z));
         b.position.copy(P); b.quaternion.copy(q);

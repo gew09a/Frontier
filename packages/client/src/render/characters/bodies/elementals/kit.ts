@@ -58,3 +58,20 @@ export const stuff = (deep: string, mid: string, light: string, foam: string, o:
   c: (f) => { const d = dice(f); return f.ny > (o.up ?? 0.62) && d > 0.35 ? foam : f.ny > 0.1 && d > 0.5 ? light : f.ny < -0.25 || d < 0.22 ? deep : mid; },
   glow: o.glow ?? 0,
 });
+
+/** One tongue of flame, `h` tall, standing on y=0 and bent like an S. For a bone with the `fire` drive. */
+export function tongue(h: number, r: number, bend = 0.3, n = 5): Poly {
+  return loft([{ y: -h * 0.06, r: r * 0.5 }, { y: h * 0.18, r, x: -bend * r * 0.5 }, { y: h * 0.45, r: r * 0.78, x: bend * r * 0.6, z: -bend * r * 0.4 }, { y: h * 0.74, r: r * 0.36, x: bend * r * 1.1, z: -bend * r }, { y: h, r: 0.004, x: bend * r * 0.2, z: -bend * r * 1.8 }], { n });
+}
+/** Yellow at the root, red at the tip. `h` as given to tongue(), `y0` where it stands. */
+export const fire = (h: number, y0 = 0): Paint => ({ c: (f) => { const t = (f.y - y0) / h; return t < 0.2 ? '#ffe58c' : t < 0.42 ? '#ffb63a' : t < 0.68 ? '#fb7a20' : '#dd3f18'; }, glow: 1, v: 0.05, top: 0, line: 0.35 });
+/** Jagged line of lightning from `a` to `b`: never the same corner twice, always the same bolt for the same seed. */
+export function bolt(a: V3, b: V3, r: number, seed: number, kinks = 5, wild = 0.16): Poly {
+  const rnd = (i: number): number => { const s = Math.sin(seed * 91.7 + i * 37.3) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; }, len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  const p: V3[] = Array.from({ length: kinks + 1 }, (_, i) => { const t = i / kinks, k = i === 0 || i === kinks ? 0 : wild * len; return [a[0] + (b[0] - a[0]) * t + rnd(i * 3) * k, a[1] + (b[1] - a[1]) * t + rnd(i * 3 + 1) * k * 0.5, a[2] + (b[2] - a[2]) * t + rnd(i * 3 + 2) * k]; });
+  return tube(p, p.map((_, i) => r * (1 - (i / kinks) * 0.75)), 3);
+}
+/** Crystal, one end buried at y=0, pointed at `len`. */
+export const crystal = (len: number, r: number, n = 5): Poly => loft([{ y: -len * 0.04, r: r * 0.55 }, { y: len * 0.22, r }, { y: len * 0.7, r: r * 0.8, x: r * 0.06 }, { y: len, r: 0.004, x: r * 0.12 }], { n });
+/** Basalt, as it comes: six-sided columns, each its own height. `[x, z, bottom, top, radius]`. */
+export const columns = (list: readonly (readonly [number, number, number, number, number])[]): Poly => join(...list.map(([x, z, y0, y1, r]) => loft([{ y: y0, r: r * 0.97, x, z }, { y: y1, r, x, z }], { n: 6, phase: 0.2 })));

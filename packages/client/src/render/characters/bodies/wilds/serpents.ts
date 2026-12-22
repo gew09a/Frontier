@@ -14,7 +14,7 @@ import { lump, ring } from '../giants/kit.ts';
 
 const snakeRig = (p: SerpentPlan, extras: readonly ExtraBone[]): RigSpec => ({ plan: p, extras, hipY: p.base[0], hipW: 0.2, thigh: 0.4, shin: 0.4, ankle: 0.1, toe: 0, heel: 0, spineY: p.spine[0], chestY: p.chest[0], neckY: p.head[0], shoulderX: 0.3, shoulderY: p.chest[0], upperArm: 0.4, foreArm: 0.4 });
 
-const JP: SerpentPlan = { k: 'serpent', base: [0.32, 0], spine: [0.78, 0], chest: [1.45, 0], head: [2.1, 0.06], n: 15, len: 0.42, amp: 0.5, wave: 3.4, lie: (u) => 0.32 * (1 - u * 0.78) };
+const JP: SerpentPlan = { k: 'serpent', base: [0.32, 0], spine: [0.78, 0], chest: [1.45, 0], head: [2.1, 0.06], n: 18, len: 0.38, amp: 0.62, wave: 3.1, loop: 0.98, lie: (u) => 0.32 * (1 - u * 0.78) };
 const FORK: readonly ExtraBone[] = [{ name: 'tongue', parent: 'jaw', pos: [0, 2.08, 0.5], drive: { k: 'twitch', amount: 0.25, rate: 3.1 } }];
 /** Priests fed it for three hundred years. They have been gone for two hundred, and it is still on time for supper. */
 export const serpentGiant: CharacterDefinition = {
@@ -40,13 +40,13 @@ export const serpentGiant: CharacterDefinition = {
     // The temple's own collar. It went on when the snake was small.
     b.part('chest', join(xf(loft([{ y: -0.14, r: 0.33 }, { y: -0.1, r: 0.37 }, { y: 0.1, r: 0.37 }, { y: 0.14, r: 0.33 }], { n: 12 }), { p: [0, -0.3, 0] })), { c: (f) => (f.g % 12 === 3 ? '#8d8a74' : '#b3ae94'), v: 0.1, top: 0.2 }); b.part('chest', join(...[0, 1, 2, 3, 4, 5].map((i) => { const a = i * 1.047; return xf(join(block(0.1, 0.03, 0.02), block(0.03, 0.12, 0.02)), { p: [Math.sin(a) * 0.37, -0.3, Math.cos(a) * 0.37], r: [0, a, 0] }); })), { c: '#58d8a0', glow: 0.55, line: 0, v: 0 });
     for (let i = 0; i < JP.n; i++) {
-      const u0 = (i + 1) / JP.n, r = (u: number): number => 0.31 * (1 - u ** 1.6) + 0.025, L = JP.len, last = i === JP.n - 1, hot = i % 3 === 1;
+      const u0 = (i + 1) / JP.n, r = (u: number): number => 0.31 * (1 - u ** 1.6) + 0.025, L = JP.len, last = i === JP.n - 1, hot = i % 4 === 1;
       b.part(`s${i}`, trunk([{ z: last ? -0.3 : -0.04, y: 0, w: last ? 0.006 : r(u0 + 0.01) * 1.02, h: last ? 0.006 : r(u0) }, { z: L * 0.35, y: 0.0, w: r(u0 - 0.025) * 1.06, h: r(u0 - 0.03) }, { z: L * 0.72, y: 0.0, w: r(u0 - 0.05) * 1.05, h: r(u0 - 0.05) }, { z: L + 0.06, y: 0, w: r(u0 - 1 / JP.n) * 1.0, h: r(u0 - 1 / JP.n) * 0.98 }], 9), { v: 0.1, top: 0.18, c: (f) => (f.ny < -0.45 ? belly : hot && f.g % 27 > 8 && f.g % 27 < 18 ? band : f.ny > 0.4 ? (f.g % 5 ? back : dark) : side) });
     }
   },
 };
 
-const WP: SerpentPlan = { k: 'serpent', base: [0.1, 0], spine: [1.0, 0], chest: [2.1, 0], head: [3.1, 0.06], n: 9, len: 0.78, amp: 0.36, wave: 4.6, lie: (u) => -0.72 + 0.62 * Math.max(0, Math.sin(u * 9.4 - 0.9)) * (1 - u * 0.5) };
+const WP: SerpentPlan = { k: 'serpent', base: [0.1, 0], spine: [1.0, 0], chest: [2.1, 0], head: [3.1, 0.06], n: 13, len: 0.62, amp: 0.7, wave: 5.2, loop: 1.75, lie: (u) => -0.95 + 1.35 * Math.max(0, Math.sin(u * 8.6 - 1.7)) * (1 - u * 0.45) };
 const JAWS = 4;
 /** Sand worm. The dunes move from the west. Now and then one of them comes from somewhere else. */
 export const sandWorm: CharacterDefinition = {

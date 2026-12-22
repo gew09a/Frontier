@@ -1,4 +1,10 @@
 import type { CharacterDefinition } from './body.ts';
+import { cinderwick, fireElemental } from './bodies/elementals/fire.ts';
+import { frostElemental } from './bodies/elementals/frost.ts';
+import { magmaBrute, salamander } from './bodies/elementals/magma.ts';
+import { riftWarden } from './bodies/elementals/rift.ts';
+import { stoneElemental } from './bodies/elementals/stone.ts';
+import { stormElemental } from './bodies/elementals/storm.ts';
 import { waterElemental } from './bodies/elementals/water.ts';
 import { frostGiant, hillGiant } from './bodies/giants/colossi.ts';
 import { ogre, ogreShaman } from './bodies/giants/ogre.ts';
@@ -26,7 +32,7 @@ import { frogGiant } from './bodies/wilds/toad.ts';
 /** The bestiary of the Aldermark from level 8 up, except the dead, the dragons and the birds. Sizes, clips and tints: docs/monsters.md. */
 export const MONSTERS: Readonly<Record<string, CharacterDefinition>> = {
   // Elements
-  water_elemental: waterElemental,
+  water_elemental: waterElemental, fire_elemental: fireElemental, cinderwick, magma_brute: magmaBrute, salamander, frost_elemental: frostElemental, storm_elemental: stormElemental, stone_elemental: stoneElemental, rift_warden: riftWarden,
   // Giants
   ogre, ogre_shaman: ogreShaman, hill_giant: hillGiant, frost_giant: frostGiant, treant,
   // Of the wood

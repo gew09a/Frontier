@@ -11,7 +11,7 @@ export type MorePlan =
 /** Four legs and two arms. Read as a beast from the withers down (the same fields), as a person above: `neck` is where the torso stands up, and arms and shoulders come from the RigSpec around it. Front legs are the bones `fp*`, `fa*`, `fb*`, `fc*`, `toeF*`. */
 export interface RiderPlan { k: 'rider'; hips: readonly [number, number]; spine: readonly [number, number]; neck: readonly [number, number]; head: readonly [number, number]; hind: BeastLeg; fore: BeastLeg }
 /** A snake. `base` is where the raised part leaves the ground, `spine`, `chest`, `head` its joints; behind it `n` segments of `len`, winding `amp` to each side over `wave` metres. `lie` is how high the middle of the body is off the ground at a share of its length. */
-export interface SerpentPlan { k: 'serpent'; base: readonly [number, number]; spine: readonly [number, number]; chest: readonly [number, number]; head: readonly [number, number]; n: number; len: number; amp: number; wave: number; lie: (u: number) => number }
+export interface SerpentPlan { k: 'serpent'; base: readonly [number, number]; spine: readonly [number, number]; chest: readonly [number, number]; head: readonly [number, number]; n: number; len: number; amp: number; wave: number; lie: (u: number) => number; /** Radius of the ring it lies in while it stands its ground. */ loop: number }
 
 export type MoreDrive =
   /** A link of a tail that can strike: bends about x from `rest` to `strike` with the `draw` channel, hangs at `dead` afterwards. */
