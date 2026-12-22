@@ -76,11 +76,12 @@ def blossom(r, line, blade):
     spots = []
     def leaf(x, y, a, t):
         if np.hypot(x - 0.5, y - 0.52) > 0.40: return
-        if r.random() < 0.55: blade(x, y, a + r.choice([-1, 1]) * r.uniform(0.4, 1.3), r.uniform(0.045, 0.07), 0.015, r.uniform(0.32, 0.68))
-        if r.random() < 0.62: spots.append((x + r.normal() * 0.02, y + r.normal() * 0.02))
+        for _ in range(2):
+            if r.random() < 0.5: blade(x, y, a + r.choice([-1, 1]) * r.uniform(0.4, 1.3), r.uniform(0.032, 0.052), 0.0115, r.uniform(0.32, 0.66), False)
+            if r.random() < 0.85: spots.append((x + r.normal() * 0.026, y + r.normal() * 0.026))
     for a in (-1.57, -2.25, -0.9, -2.9, -0.25): branch(r, line, blade, 0.5, 0.92, a, r.uniform(0.42, 0.54) if a == -1.57 else r.uniform(0.32, 0.42), 0.011, 2, leaf)
     for x, y in spots:
-        t, q = r.uniform(0, 6.28), r.uniform(0.017, 0.026)
+        t, q = r.uniform(0, 6.28), r.uniform(0.016, 0.025)
         for k in range(5): blade(x, y, t + k * 1.257, q, q * 0.42, r.uniform(0.84, 1.0), False)
         blade(x - 0.004, y, 0, 0.009, 0.004, 0.5, False)
 
@@ -236,8 +237,33 @@ def litter(r, line, blade):
     for i in range(9): a = r.uniform(0, 6.28); x, y = 0.5 + r.normal() * 0.17, 0.5 + r.normal() * 0.17; line([(x, y), (x + np.cos(a) * 0.12, y + np.sin(a) * 0.12)], 0.005, 0.34)
 
 
+def bough(r, line, blade):
+    # A limb's worth of leaves in clumps with real gaps between them: the outline stays torn when the picture is a dozen pixels high.
+    def clump(x, y, a, l, w, n, v):
+        for _ in range(n):
+            u, q = r.random() ** 0.8, r.normal() * 0.42; k = np.sin(np.pi * min(1, 0.12 + 0.86 * u)) ** 0.7
+            blade(x + np.cos(a) * l * u - np.sin(a) * w * q * k, y + np.sin(a) * l * u + np.cos(a) * w * q * k, a + r.normal() * 0.9, r.uniform(0.026, 0.044), r.uniform(0.0085, 0.0135), min(0.74, v * r.uniform(0.78, 1.25)), False)
+    line([(0.5, 1.0), (0.48, 0.70), (0.53, 0.42), (0.50, 0.24)], 0.012, 0.28)
+    for x, y, a, l, w, n, v in ((0.49, 0.82, -2.75, 0.34, 0.085, 60, 0.40), (0.49, 0.76, -0.30, 0.38, 0.095, 75, 0.44), (0.49, 0.62, -2.45, 0.42, 0.105, 95, 0.52), (0.51, 0.55, -0.72, 0.40, 0.10, 90, 0.55), (0.53, 0.42, -2.20, 0.34, 0.095, 75, 0.60), (0.52, 0.36, -1.05, 0.33, 0.085, 65, 0.62), (0.51, 0.30, -1.72, 0.27, 0.075, 50, 0.66)):
+        line([(x, y), (x + np.cos(a) * l * 0.8, y + np.sin(a) * l * 0.8)], 0.006, 0.28); clump(x, y, a, l, w, n, v)
+
+
+def berries(r, line, blade):
+    def spray(x, y, a, l):
+        line([(x, y), (x + np.cos(a) * l, y + np.sin(a) * l)], 0.005, 0.32)
+        for k in range(7):
+            u = (k + 1) / 7
+            for s in (-1, 1): blade(x + np.cos(a) * l * u, y + np.sin(a) * l * u, a + s * r.uniform(0.7, 1.1), r.uniform(0.055, 0.075), 0.0105, r.uniform(0.34, 0.68), False)
+    for a, l in ((-1.57, 0.50), (-2.2, 0.44), (-0.95, 0.46), (-2.75, 0.36), (-0.4, 0.38)):
+        spray(0.5, 0.92, a, l * 0.55)
+        for t in (0.45, 0.8): spray(0.5 + np.cos(a) * l * t, 0.92 + np.sin(a) * l * t, a + 0.55, l * 0.5); spray(0.5 + np.cos(a) * l * t, 0.92 + np.sin(a) * l * t, a - 0.55, l * 0.5)
+    for _ in range(11):
+        q, a = 0.31 * np.sqrt(r.random()), r.uniform(0, 6.28); x, y = 0.5 + np.cos(a) * q, 0.50 + np.sin(a) * q
+        for _ in range(15): blade(x + r.normal() * 0.024 - 0.008, y + r.normal() * 0.017, r.uniform(0, 6.28), 0.0165, 0.0075, r.uniform(0.84, 1.0), False)
+
+
 # The order goes on where make.py ends: the same as CARDS in surfaces.ts.
-SPRAYS = [palm, umbrella, thorn, snowfir, blossom, frond, bamboo, hanging, kelp, fan, plume, wildflower, bigleaf, heather, bells, spire, clover, litter]
+SPRAYS = [palm, umbrella, thorn, snowfir, blossom, frond, bamboo, hanging, kelp, fan, plume, wildflower, bigleaf, heather, bells, spire, clover, litter, bough, berries]
 
 
 def cards():

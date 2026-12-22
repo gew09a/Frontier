@@ -27,7 +27,7 @@ const LOOK: Record<(typeof SURFACES)[number], readonly [tile: number, depth: num
 /** Pictures of foliage with holes in it, for flat cards. The order is that of make.py, then that of wild_cards.py. */
 export const CARDS = [
   'broadleaf', 'conifer', 'twigs', 'tussock', 'canopy',
-  'palm', 'umbrella', 'thorn', 'snowfir', 'blossom', 'frond', 'bamboo', 'hanging', 'kelp', 'fan', 'plume', 'wildflower', 'bigleaf', 'heather', 'bells', 'spire', 'clover', 'litter',
+  'palm', 'umbrella', 'thorn', 'snowfir', 'blossom', 'frond', 'bamboo', 'hanging', 'kelp', 'fan', 'plume', 'wildflower', 'bigleaf', 'heather', 'bells', 'spire', 'clover', 'litter', 'bough', 'berries',
 ] as const;
 const FIRST_CARDS = 5;
 export type Card = (typeof CARDS)[number];
@@ -180,7 +180,7 @@ vec3 cardAt( vec3 uvc ) {
   vec2 t = texture( uCards, uvc ).rg, size = fwidth( uvc.xy ) * 512.0;
   float blurred = clamp( log2( max( max( size.x, size.y ), 1.0 ) ) / 5.0, 0.0, 1.0 );
   // The last one: how much of this is petal, snow or cap.
-  return vec3( 0.45 + 1.1 * t.r, t.g - mix( 0.5, 0.26, blurred ), smoothstep( 0.70, 0.80, t.r ) );
+  return vec3( 0.45 + 1.1 * t.r, t.g - mix( 0.5, 0.26, blurred ), smoothstep( mix( 0.70, 0.50, blurred ), mix( 0.80, 0.72, blurred ), t.r ) );
 }
 
 /** Seen from straight above, for ground: p is world xz in metres, k scales the picture (2 = twice as big). */
