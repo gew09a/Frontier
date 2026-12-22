@@ -72,7 +72,7 @@ export function wingedMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed
 
     // The body: stands on its tail to hover, lies down to travel, leans into every turn.
     const path = Math.atan2(climb, Math.max(2, pace)), lean = clamp(-spin * (0.16 + 0.55 * smooth(0.1 * g, g, pace)), -0.95, 0.95);
-    f.pitch += (-st.rear * hover * (st.aloft === undefined ? 1 : 0.6) - path * 0.8 * (1 - hover) - f.pitch) * (1 - Math.exp(-dt * 3.5));
+    f.pitch += (-st.rear * hover * (st.aloft === undefined ? 1 : 0.6) - path * (path < 0 ? 1.2 : 0.8) * (1 - hover) - f.pitch) * (1 - Math.exp(-dt * 3.5));
     f.bank += (lean - f.bank) * (1 - Math.exp(-dt * 3.2));
     const b = f.beat, rx = f.pitch * w - 0.035 * f.row * Math.sin(b - 0.3) * w, rz = f.bank * w;
     add(p, CH.rootRx, rx); add(p, CH.rootRz, rz);
@@ -85,12 +85,12 @@ export function wingedMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed
     p[CH.neckS] = p[CH.neckS]! * (1 - 0.55 * w * (1 - hover));
     // Legs: pushed off, then folded under or trailed behind.
     const push = launch < 0.5 ? 1 - launch / 0.5 : 0, L = plan.hind.a + plan.hind.b + plan.hind.c, t = (1 - st.dangle * hover) * (1 - push) * w, reachDown = smooth(0.5, 3, -climb) * hover * w;
-    for (const [c, o] of [[CH.fRx, 0], [CH.fLx, 0.7]] as const) {
-      const sway = 0.03 * Math.sin(b - 1.2 - o);
+    for (let i = 0; i < 2; i++) {
+      const c = i ? CH.fLx : CH.fRx, o = i * 0.7, sway = 0.03 * Math.sin(b - 1.2 - o);
       p[c] = p[c]! * (1 - 0.35 * w); add(p, c + 1, L * (st.tuck[0] * t + 0.06 * w + sway * w - 0.18 * reachDown)); add(p, c + 2, L * (st.tuck[1] * t + (0.02 - 0.1 * o) * w + 0.3 * reachDown)); add(p, c + 3, -1.25 * t - 0.25 * w + 0.6 * reachDown);
     }
     p[CH.plant] = p[CH.plant]! * (1 - w);
-    if (!flyer.wing.walks) for (const c of [CH.rx, CH.lx]) { add(p, c + 1, L * 0.34 * t); add(p, c + 2, -L * 0.12 * t); add(p, c + 4, -0.9 * t); }
+    if (!flyer.wing.walks) for (let c = CH.rx; c <= CH.lx; c += CH.lx - CH.rx) { add(p, c + 1, L * 0.34 * t); add(p, c + 2, -L * 0.12 * t); add(p, c + 4, -0.9 * t); }
   };
 
   return {
