@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CH, type Pose } from './channels.ts';
 import { B, type Joint, type Rig, type SkeletonInstance } from './rig.ts';
+import { driveMore } from './secondaryMore.ts';
 
 /**
  * Everything that follows rather than leads: capes, skirts, tails, bowstrings, floating charms.
@@ -150,6 +151,7 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
         break;
       }
       case 'glow': case 'none': break;
+      default: driveMore(dr, b, px, py, pz, rest[x.bone * 3 + 1]!, st.t, x.slot, i, p);
     }
   }
 }

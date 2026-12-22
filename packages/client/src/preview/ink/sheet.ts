@@ -34,9 +34,9 @@ export function row(text: string, w: number, h: number): Tile[] {
   }
   const [unit, zoom] = head.split('~') as [string, string | undefined];
   const poses = rest.map(pose), got = poses.map((p) => { const v = spawnUnit(unit); simulate(v, unit, p.anim, p.t); return { m: posed(v), tri: v.triangles }; });
-  const all = new THREE.Box3();
-  got.forEach((g) => all.union(box(g.m)));
-  const size = all.getSize(new THREE.Vector3()), at = all.getCenter(new THREE.Vector3()), t = Math.tan((FOV * rad) / 2), half = Math.max(size.y * 0.54, (Math.hypot(size.x, size.z) * 0.46) / (w / h)) / Number(zoom ?? 1);
+  // Framed on the first pose, so that one leap or one thrown arm does not make a dwarf of the rest.
+  const all = box(got[0]!.m);
+  const size = all.getSize(new THREE.Vector3()), at = all.getCenter(new THREE.Vector3()), t = Math.tan((FOV * rad) / 2), half = 1.12 * Math.max(size.y * 0.54, (Math.hypot(size.x, size.z) * 0.46) / (w / h)) / Number(zoom ?? 1);
   return poses.map((p, i) => {
     const pic = picture(w * SS, h * SS);
     draw(pic, [got[i]!.m], { cam: look(at, half / t, p.yaw * rad, p.pitch * rad), at, fov: FOV, sil: p.sil });

@@ -28,7 +28,7 @@ export function crawlerMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, see
     /** Where it stands, and which way it points. */
     x: d * (l.x + Math.sin(l.yaw) * l.reach), z: l.z + Math.cos(l.yaw) * l.reach, ox: d * Math.sin(l.yaw), oz: Math.cos(l.yaw),
   })));
-  const reach = plan.legs[1]!.reach + plan.legs[1]!.x;
+  const reach = plan.legs[1]!.reach + plan.legs[1]!.x, claw = plan.claw;
   /** Foot offsets from the gait: x, y, z per leg. */
   const step = new Float32Array(legs.length * 3), last = new Float32Array(legs.length);
   let spin = 0, yaw = NaN, clock = 0;
@@ -99,12 +99,22 @@ export function crawlerMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, see
       bones[B.spine]!.quaternion.setFromEuler(E.set(p[CH.spRx]!, p[CH.spRy]!, p[CH.spRz]!));
       bones[B.head]!.quaternion.setFromEuler(E.set(p[CH.hdRx]! + p[CH.chRx]! * 0.5, p[CH.hdRy]! + p[CH.chRy]! * 0.5, p[CH.hdRz]!));
       qInv.copy(hips.quaternion).invert();
+      if (claw) for (const d of [-1, 1] as const) {
+        // Held in front of the body and moving with it; elbows out and up, which is what a threat looks like from the side of the prey.
+        const o = d < 0 ? CH.rx : CH.lx, pad = d < 0 ? B.padR : B.padL;
+        from.set(d * claw.x, claw.y - bodyY, claw.z - bodyZ);
+        to.set(d * claw.at[0] + p[o]!, claw.at[1] - bodyY + p[o + 1]!, claw.at[2] - bodyZ + p[o + 2]!);
+        front.set(-d * 0.9, -0.55, 0.35);
+        twoBone(claw.a, claw.b, -1, qa, qb);
+        bones[pad + 1]!.quaternion.copy(qa); bones[pad + 2]!.quaternion.copy(qa).invert().multiply(qb);
+        bones[pad + 3]!.quaternion.copy(qb).invert().multiply(qc.setFromEuler(E.set(p[o + 4]!, p[o + 3]!, p[o + 5]!)));
+      }
       const limp = Math.min(1, Math.max(0, p[CH.limp]!)), plant = Math.min(1, Math.max(0, p[CH.plant]!));
       for (let i = 0; i < legs.length; i++) {
         const g = legs[i]!, { l } = g, o = i * 3;
         root3.set(g.d * l.x, l.y - bodyY, l.z - bodyZ).applyQuaternion(hips.quaternion).add(hips.position);
         foot.set(g.x + step[o]!, step[o + 1]!, g.z + step[o + 2]!);
-        if (g.j === 0) {
+        if (g.j === 0 && !claw) {
           const c = g.d < 0 ? CH.rx : CH.lx;
           foot.x += p[c]!; foot.y += p[c + 1]!; foot.z += p[c + 2]!;
           if (plant < 1) { v.set(foot.x, foot.y - bodyY, foot.z - bodyZ).applyQuaternion(hips.quaternion).add(hips.position); foot.lerp(v, 1 - plant); }
