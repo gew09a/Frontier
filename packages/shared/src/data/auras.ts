@@ -11,6 +11,12 @@ const list: AuraDef[] = [
   { id: 'brute_daze', name: 'Dazed', desc: 'Movement slowed by 50%.', school: 'physical', harmful: true, durationMs: 1800, maxStacks: 1, speedMult: 0.5 },
   { id: 'champion_enrage', name: 'Ashen Fury', desc: 'Damage increased by 35%.', school: 'fire', harmful: false, durationMs: 0, maxStacks: 1, damageDoneMult: 1.35 },
   { id: 'spawn_shield', name: 'Safeguard', desc: 'Freshly risen. Immune until you act.', school: 'holy', harmful: false, durationMs: 3000, maxStacks: 1, damageTakenMult: 0, dropsOnAttack: true },
+  { id: 'affix_swift', name: 'Swift', desc: 'Moves 20% faster.', school: 'physical', harmful: false, durationMs: 0, maxStacks: 1, speedMult: 1.2, innate: true },
+  { id: 'affix_burning', name: 'Burning', desc: 'Its blows set you on fire. Bursts into flames when it dies: step back.', school: 'fire', harmful: false, durationMs: 0, maxStacks: 1, innate: true, onHit: 'searing', onDeath: 'e_burning_death' },
+  { id: 'affix_armored', name: 'Armored', desc: 'Physical damage taken reduced by 35%.', school: 'physical', harmful: false, durationMs: 0, maxStacks: 1, physicalTakenMult: 0.65, innate: true },
+  { id: 'affix_frenzied', name: 'Frenzied', desc: 'Attacks 50% faster below half health.', school: 'physical', harmful: false, durationMs: 0, maxStacks: 1, innate: true, whenHurt: { below: 0.5, aura: 'frenzy' } },
+  { id: 'frenzy', name: 'Frenzy', desc: 'Attack speed increased by 50%.', school: 'physical', harmful: false, durationMs: 0, maxStacks: 1, attackSpeedMult: 1.5 },
+  { id: 'searing', name: 'Searing', desc: 'Fire damage over time.', school: 'fire', harmful: true, durationMs: 4000, maxStacks: 1, tick: { everyMs: 1000, kind: 'damage', base: 1, coeff: 0.12 } },
 ];
 
 export const AURAS: Readonly<Record<string, AuraDef>> = Object.fromEntries(list.map((a) => [a.id, a]));

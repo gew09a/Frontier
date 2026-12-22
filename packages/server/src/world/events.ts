@@ -3,6 +3,7 @@ import type { EnemyEntity, PlayerEntity } from '../sim/entities.ts';
 import type { SpawnSlot, Zone } from '../sim/zone.ts';
 import { giveNodeXp } from './growth.ts';
 import { creditKill, dropCrate } from './questLog.ts';
+import { onGuestDied } from './guests.ts';
 import { pushSiege } from './siege.ts';
 import { siegeAt } from './siegeState.ts';
 import { onGarrisonLoss } from './strongholds.ts';
@@ -23,6 +24,7 @@ export function onEnemyDied(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, 
     // What a champion calls up in the middle of a fight is part of him, not one more soldier less.
     if (siege && e.summoner === null) pushSiege(w, siege, slot?.spawn.camp === BOSS_CAMP ? 'boss' : e.def.rank === 'normal' ? 'kill' : e.def.rank === 'elite' ? 'elite' : 'champion', earners);
   }
+  onGuestDied(w, e, slot, earners);
   if (slot) onGarrisonLoss(w, e, slot);
 }
 

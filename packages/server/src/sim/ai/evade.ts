@@ -24,7 +24,7 @@ export const evadeState: AiState = {
     e.credit.clear();
     e.target = null;
     e.state = 'evade';
-    removeAuras(zone, e, () => true);
+    removeAuras(zone, e, (a) => !a.def.innate);
     e.ai.until = zone.now + EVADE_TIMEOUT_MS;
     emitAt(zone, { e: 'evade', id: e.id }, e.move.x, e.move.z);
     dismissSummons(zone, e);

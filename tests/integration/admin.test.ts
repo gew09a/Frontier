@@ -68,7 +68,7 @@ describe('changing the world', () => {
     await b.waitFor('the news', () => b.messages.some((m) => m.t === 'sieges' && m.sieges.some((x) => x.outcome === 'victory')));
 
     const overview = (await s.api.call('GET', '/api/admin/overview', undefined, TOKEN)).body;
-    expect(overview).toMatchObject({ clock: { daysPerHour: 1 }, players: { online: 1, list: [{ level: 1, zone: 'frontier', node: 'dawnhold' }] }, health: { ok: true, db: true, tickMs: { p95: expect.any(Number) } } });
+    expect(overview).toMatchObject({ serverTime: expect.any(String), day: expect.any(Number), daysPerRealHour: 1, online: [{ id: b.id, level: 1, node: 'dawnhold' }], db: true, tick: { mean: expect.any(Number), p95: expect.any(Number) }, modifiers: [{ kind: 'counter_offensive' }] });
     expect(overview.nodes).toHaveLength(9);
     expect(overview.sieges).toHaveLength(1);
 
@@ -86,8 +86,8 @@ describe('changing the world', () => {
     expect(after.day - before.day).toBeCloseTo(2, 1);
     await s.close();
     const again = await start();
-    const { clock: kept } = (await again.api.call('GET', '/api/admin/overview', undefined, TOKEN)).body;
-    expect(kept.daysPerHour).toBe(30);
+    const kept = (await again.api.call('GET', '/api/admin/overview', undefined, TOKEN)).body;
+    expect(kept.daysPerRealHour).toBeCloseTo(30, 6);
     expect(kept.day).toBeGreaterThanOrEqual(after.day);
     expect((await clock(again, { scale: null })).body.after.daysPerHour).toBe(1);
   });

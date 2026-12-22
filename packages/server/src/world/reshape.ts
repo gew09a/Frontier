@@ -1,5 +1,5 @@
 import {
-  BOSS_CAMP, NODES, TOWN_RADIUS, copyMoveState, createMoveState, isRefuge, neighbors, nodeLayout, nodePoints, nodeSpawns, resolveCollisions, structureColliders,
+  NODES, TOWN_RADIUS, copyMoveState, createMoveState, isRefuge, neighbors, nodeLayout, nodePoints, nodeSpawns, resolveCollisions, structureColliders,
   type Collider, type NodeId, type NodeSpawn, type NodeState,
 } from '@frontier/shared';
 import type { SafeCircle } from '../sim/safe.ts';
@@ -7,6 +7,7 @@ import { teleportPlayer } from '../sim/teleport.ts';
 import { createSlot, removeEntity, type SpawnSlot } from '../sim/zone.ts';
 import type { LivingWorld } from './living.ts';
 import { findFreeSpot } from './reach.ts';
+import { guestsOf } from './guests.ts';
 import { armyOf, makeWay } from './siegeArmy.ts';
 import { populateNode } from './townsfolk.ts';
 
@@ -60,7 +61,7 @@ const spawnKey = (s: SpawnSlot['spawn']): string => `${s.role}:${s.camp}:${s.ene
  */
 export function refreshSpawns(w: LivingWorld, id: NodeId, boot: boolean): void {
   const { zone } = w;
-  const wanted = new Map([...makeWay(w, id, nodeSpawns(id, w.states)), ...armyOf(w, id)].map((s) => [spawnKey(s), s]));
+  const wanted = new Map([...makeWay(w, id, nodeSpawns(id, w.states)), ...armyOf(w, id), ...guestsOf(w, id)].map((s) => [spawnKey(s), s]));
   zone.slots = zone.slots.filter((slot) => {
     if (slot.spawn.node !== id || wanted.delete(spawnKey(slot.spawn))) return true;
     slot.retired = true;
@@ -68,8 +69,8 @@ export function refreshSpawns(w: LivingWorld, id: NodeId, boot: boolean): void {
     if (e && e.state === 'idle') removeEntity(zone, e.id);
     return false;
   });
-  // Morghul is never late: the moment he is announced, he is there.
-  const arrival = (s: NodeSpawn): number => (boot || s.camp === BOSS_CAMP ? 0 : zone.now + (s.role === 'garrison' || s.role === 'commander' ? GARRISON_ARRIVES_MS : RAIDERS_ARRIVE_MS));
+  // A boss is never late: the moment he is announced, he is there.
+  const arrival = (s: NodeSpawn): number => (boot || s.enemy === 'worldboss' ? 0 : zone.now + (s.role === 'garrison' || s.role === 'commander' ? GARRISON_ARRIVES_MS : RAIDERS_ARRIVE_MS));
   for (const s of wanted.values()) zone.slots.push(createSlot(s, arrival(s)));
 }
 

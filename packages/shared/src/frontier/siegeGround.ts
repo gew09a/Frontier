@@ -170,3 +170,48 @@ export function siegeSpawns(s: Part): NodeSpawn[] {
   }
   return out;
 }
+
+// ── Guests of the dungeon master ────────────────────────────────────────────────
+
+export const GUEST_BOSS_CAMP = 399;
+const PATROL_CAMP = 400;
+const GUEST_M = 48;
+
+/** Open ground near a node, away from roads and trees: room for a crowd and a boss. */
+export function openGround(id: NodeId): Post {
+  const n = NODES[id], b = FRONTIER_BOUNDS;
+  let best: Post & { room: number } = { x: n.x, z: n.z + GUEST_M, yaw: Math.PI, room: -1 };
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2, x = n.x + Math.sin(a) * GUEST_M, z = n.z + Math.cos(a) * GUEST_M;
+    if (x < b.minX + 14 || x > b.maxX - 14 || z < b.minZ + 14 || z > b.maxZ - 14) continue;
+    const trees = worldScatter().reduce((d, p) => Math.min(d, Math.hypot(p.x - x, p.z - z) - p.r), 20), room = Math.min(trees, roadDistance(x, z));
+    if (room > best.room) best = { x, z, yaw: a + Math.PI, room };
+  }
+  return { x: best.x, z: best.z, yaw: best.yaw };
+}
+
+export const guestBossSpawn = (node: NodeId): NodeSpawn => {
+  const { x, z } = openGround(node);
+  return { enemy: 'worldboss', x, z, roam: 2.5, node, role: 'guest', camp: GUEST_BOSS_CAMP, level: NODES[node].mobLevel[1] + 2, respawnMs: 0 };
+};
+
+const PATROLS: readonly (readonly EnemyId[])[] = [['skirmisher', 'skirmisher', 'cultist'], ['brute', 'skirmisher'], ['skirmisher', 'skirmisher', 'skirmisher']];
+const PATROL_RESPAWN_MS = 180_000;
+
+/** The road between two neighbours, from outside the walls of one to outside the walls of the other. */
+export function patrolRoute(from: NodeId, to: NodeId): readonly Spot[] {
+  const road = roadFrom(from, to), a = along(from, road, NODES[from].radius + 8), b = along(to, [...road].reverse(), NODES[to].radius + 8);
+  const d = (p: Spot, id: NodeId): number => Math.hypot(p.x - NODES[id].x, p.z - NODES[id].z);
+  return [a, ...road.filter((p) => d(p, from) > NODES[from].radius + 11 && d(p, to) > NODES[to].radius + 11), b].map(({ x, z }) => ({ x, z }));
+}
+
+/** `strength` groups, spread along the road between two neighbours. */
+export function patrolSpawns(from: NodeId, to: NodeId, strength: number): NodeSpawn[] {
+  const route = patrolRoute(from, to), [lo, hi] = NODES[to].mobLevel, base = PATROL_CAMP + Object.keys(NODES).indexOf(from) * 10;
+  return Array.from({ length: strength }, (_, k) => {
+    const at = route[Math.round(((k + 0.5) / strength) * (route.length - 1))]!;
+    return PATROLS[k % PATROLS.length]!.map((enemy, i): NodeSpawn => ({
+      enemy, x: at.x + (i % 2 ? 1.2 : -1.2), z: at.z + i * 1.4, roam: 0, node: to, role: 'patrol', camp: base + k, level: Math.round((lo + hi) / 2), respawnMs: PATROL_RESPAWN_MS,
+    }));
+  }).flat();
+}

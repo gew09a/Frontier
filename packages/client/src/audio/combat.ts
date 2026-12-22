@@ -72,7 +72,7 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
       if (s.hit) from(dst, s.hit, gain);
       else if (def === null || s.material) {
         const elemental = schoolHit(ev.school);
-        from(dst, elemental ?? material(dst.def), gain);
+        from(dst, elemental ?? (dst.meta.affix === 'armored' ? 'hit_slate' : material(dst.def)), gain);
         if (!def && (big(src) || src?.def === 'worldboss')) from(dst, 'hit_heavy', 0.9);
       } else if (telegraphed) from(dst, 'hit_heavy', 0.8);
       if (ev.crit) from(dst, 'crit', mine(ev.src) || mine(ev.dst) ? 1 : 0.45, 0.012);

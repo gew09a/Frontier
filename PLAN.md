@@ -46,9 +46,9 @@ Milestones run strictly in order. A milestone is done only when its command has 
 
 ## M6 — AI DM & approval dashboard
 **Verify:** `npm run verify:m6`
-- [ ] Telemetry snapshot from Postgres; Zod-validated directives; mock + OpenAI providers
-- [ ] Pacing and population guardrails
-- [ ] GM UI: summary, diff, Approve / Edit / Reject; no mutation before approval (tested)
+- [x] Telemetry snapshot from Postgres; Zod-validated directives; mock + OpenAI providers
+- [x] Pacing and population guardrails
+- [x] GM UI: summary, diff, Approve / Edit / Reject; no mutation before approval (tested)
 
 ## M7 — Scale & polish
 **Verify:** `npm run verify:m7`

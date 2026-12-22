@@ -18,12 +18,12 @@ export const KEEP = {
 
 /** These measure time, down to the frame, and need the processor for themselves. A new test that does belongs here. */
 const PRECISE = [
-  'packages/server/test/server.test.ts', 'packages/server/test/combatWire.test.ts', 'packages/client/test/edges.test.ts', 'packages/client/test/feel.test.ts',
+  'packages/server/test/server.test.ts', 'packages/server/test/combatWire.test.ts', 'packages/client/test/edges.test.ts', 'packages/client/test/feel.test.ts', 'packages/server/test/pace.test.ts',
   'packages/client/test/nodecollision.test.ts', 'packages/server/test/strongholds.test.ts',
 ];
 /** Long walks in real time: almost no work, but nobody may disturb them. They do not disturb each other. */
 const WALKS = ['packages/server/test/frontierWire.test.ts', 'packages/client/test/frontier-live.test.ts'];
-const RESTART = ['tests/integration/restart.test.ts', 'tests/integration/restart-world.test.ts', 'tests/integration/restart-siege.test.ts'];
+const RESTART = ['tests/integration/restart.test.ts', 'tests/integration/restart-world.test.ts', 'tests/integration/restart-siege.test.ts', 'tests/integration/restart-dm.test.ts'];
 
 /** Types and every test that needs no browser, side by side where that is safe. The same from milestone 4 on. */
 export const TEST_STEPS = [
@@ -39,6 +39,8 @@ export const TEST_STEPS = [
 
 /** Finds a PostgreSQL for the persistence tests, or ends the run. Every suite creates databases of its own; they only have to know where. */
 export async function usePostgres() {
+  // No test may ever ask a live model: that costs money and proves nothing twice.
+  process.env.OPENAI_API_KEY = '';
   const local = (port) => `postgres://frontier:frontier@127.0.0.1:${port}/postgres`;
   const places = [process.env.TEST_DATABASE_URL, local(process.env.POSTGRES_PORT || 5432), local(process.env.EMBEDDED_PG_PORT || 54329)].filter(Boolean);
   for (const url of places) {

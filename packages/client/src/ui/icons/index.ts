@@ -18,7 +18,7 @@ const FALLBACK = ground('#5b4f66', '#7a6c88', '#3a3044');
 
 export const iconClass = (family: IconFamily, id: string): string => `ic ic-${family}-${id in FAMILIES[family] ? id : 'unknown'}`;
 
-let sheet: HTMLStyleElement | null = null;
+let sheet: CSSStyleSheet | null = null;
 
 /** Installs the icon and frame styles once per page. */
 export function installIcons(): void {
@@ -29,7 +29,8 @@ export function installIcons(): void {
   }
   for (const f of ['ab', 'au', 'it'] as const) css.push(`.ic-${f}-unknown{background-image:${dataUri(svg(FALLBACK))}}`);
   css.push(`:root{${Object.entries(frames()).map(([k, v]) => `--frame-${k}:${v}`).join(';')}}`);
-  sheet = document.createElement('style');
-  sheet.textContent = css.join('\n');
-  document.head.appendChild(sheet);
+  // Not a <style> element: the game master's page forbids inline styles.
+  sheet = new CSSStyleSheet();
+  sheet.replaceSync(css.join('\n'));
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 }

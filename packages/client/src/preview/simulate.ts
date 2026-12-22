@@ -1,4 +1,4 @@
-import { ENEMIES, type EnemyId, type School } from '@frontier/shared';
+import { ENEMIES, type EnemyId, type MobAffix, type School } from '@frontier/shared';
 import type { CharacterAction } from '../contracts.ts';
 import { createCharacter, type FrontierCharacter } from '../render/characters/index.ts';
 
@@ -9,7 +9,9 @@ export function scaleOf(unit: string): number { return ENEMIES[unit as EnemyId]?
 
 export function spawnUnit(unit: string, seed = 1): FrontierCharacter {
   const kind = PLAYER_UNITS.includes(unit) ? 'player' : unit in ENEMIES ? 'enemy' : 'npc';
-  return createCharacter({ kind, def: unit, seed, scale: scaleOf(unit), level: 1 });
+  const v = createCharacter({ kind, def: unit, seed, scale: scaleOf(unit), level: 1 }), q = new URLSearchParams(globalThis.location?.search ?? '');
+  if (kind === 'enemy' && q.has('affix')) v.setAffix?.(q.get('affix') as MobAffix, q.has('roused'));
+  return v;
 }
 
 const SPEED: Record<string, [number, number]> = { walk: [1.8, 0], run: [6.4, 0], back: [4.5, Math.PI], strafeL: [5.5, Math.PI / 2], strafeR: [5.5, -Math.PI / 2], diag: [5.5, Math.PI / 4] };

@@ -58,6 +58,8 @@ export function selfMove(p: PlayerEntity): SelfMove {
 }
 
 const inRange: Entity[] = [];
+/** What an elder has for someone takes a look through all quests, and nobody sees a mark appear within a quarter of a second. */
+const ELDER_EVERY_TICKS = 5;
 const isNpc = (e: Entity): e is NpcEntity => e.kind === 'npc' || e.kind === 'object';
 
 /** Call every tick for every client, even when its snapshot is going to be skipped. */
@@ -71,15 +73,18 @@ export function collectEvents(view: ClientView, zone: Zone, me: PlayerEntity): v
 export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): SnapMsg {
   const snap: SnapMsg = { t: 'snap', tick: zone.tick, time: round2(zone.now), move: selfMove(me) };
 
+  let met = 0;
   let enter: EntityFull[] | undefined, upd: EntityDelta[] | undefined, leave: number[] | undefined;
   for (const e of zone.grid.query(me.move.x, me.move.z, AOI_LEAVE, inRange)) {
     const known = view.known.get(e.id);
     if (known) {
+      met++;
+      // Most of what is in view stands still. Nothing to compare since we last looked, nothing to say.
+      let delta = e.changedAt > known.seen ? diffEntity(known.sent, e.wire, e === me) : null;
       known.seen = zone.tick;
-      let delta = diffEntity(known.sent, e.wire, e === me);
       const loot = e.kind === 'enemy' && canLoot(e, me.id);
       if (loot !== known.loot) (delta ??= { id: e.id }).loot = known.loot = loot;
-      const meta = isNpc(e) ? interactMeta(zone, me, e) : undefined;
+      const meta = !isNpc(e) ? undefined : e.role === 'elder' && (zone.tick + me.id) % ELDER_EVERY_TICKS !== 0 ? known.meta : interactMeta(zone, me, e);
       if (meta !== known.meta) (delta ??= { id: e.id }).meta = known.meta = meta;
       if (delta) (upd ??= []).push(delta);
       continue;
@@ -88,10 +93,12 @@ export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): S
     if (e !== me && Math.hypot(e.move.x - me.move.x, e.move.z - me.move.z) > AOI_ENTER) continue;
     const loot = e.kind === 'enemy' && canLoot(e, me.id);
     const meta = isNpc(e) ? interactMeta(zone, me, e) : undefined;
+    met++;
     view.known.set(e.id, { sent: copyWire(e.wire), seen: zone.tick, loot, meta });
     (enter ??= []).push(loot ? { ...e.wire, loot } : meta ? { ...e.wire, meta } : e.wire);
   }
-  for (const [id, known] of view.known) {
+  // Usually everyone is still there, and then there is no need to look for who is missing.
+  if (met < view.known.size) for (const [id, known] of view.known) {
     if (known.seen === zone.tick) continue;
     view.known.delete(id);
     (leave ??= []).push(id);

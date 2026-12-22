@@ -1,6 +1,6 @@
 import {
   CARRY_SPEED, CLASSES, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, enemyStats, playerStats, xpToNext,
-  type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type InteractableId, type InventoryState,
+  type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type InteractableId, type InventoryState, type MobAffix,
   type ItemInstance, type MoveState, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type ZoneId,
 } from '@frontier/shared';
 import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
@@ -43,6 +43,8 @@ interface EntityBase {
   spd: number;
   /** Quantised public view, refreshed once per tick and shared by every viewer's diff. */
   wire: EntityFull;
+  /** Tick in which `wire` last became different. Viewers who are up to date skip the comparison. */
+  changedAt: number;
   /** Spatial-grid bookkeeping; owned by grid.ts. */
   cell: number;
 }
@@ -114,8 +116,12 @@ export interface EnemyEntity extends EntityBase {
   summoner: number | null;
   /** Damage taken from town guards. Whoever lets them do the work gets nothing for it. */
   guardDamage: number;
+  /** What the dungeon master has made of it (see world/affixes.ts). Its aura is in `activeAuras`. */
+  affix: MobAffix | null;
   /** Still arriving until then: takes blows, but does nothing yet. */
   arrivedAt: number;
+  /** World bosses: number of players the present strength is meant for, 0 before the first look around. */
+  measuredFor: number;
   /** On its way to a besieged town (see world/siegeWaves.ts). */
   march: March | null;
   /** Simulated until then. Nobody is near enough to see it afterwards (see systems/sleep.ts). */
@@ -166,7 +172,7 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
     kind: 'enemy', id, name: def.name, level, def, slot, hp: stats.maxHp, stats, radius: def.radius,
     move: createMoveState(x, z, yaw, world), home: { x, z }, roam, ai: createEnemyAi(yaw),
     ...freshCombatState(), threat: createThreatTable(), credit: new Set(), casting: null, cooldowns: new Map(), spent: new Set(),
-    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, guardDamage: 0, arrivedAt: 0, march: null, awakeUntil: 0,
+    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, march: null, awakeUntil: 0,
     wire: blankWire(id, 'enemy', def.id),
   };
 }
@@ -182,7 +188,7 @@ export function createNpc(id: number, role: InteractableId | SceneryId, name: st
 function freshCombatState() {
   return {
     state: 'idle' as EntityState, target: null, cast: null, auras: [], activeAuras: [], mods: NEUTRAL_MODS,
-    nextSwingAt: 0, lastCombatAt: -Infinity, spd: 0, cell: -1,
+    nextSwingAt: 0, lastCombatAt: -Infinity, spd: 0, cell: -1, changedAt: 0,
   };
 }
 
@@ -201,25 +207,31 @@ export function wrapAngle(a: number): number {
  * Quantise once per tick so every viewer diffs the same numbers. Positions keep millimetres:
  * at walking speed centimetre rounding shows up as ~10% speed wobble after interpolation.
  */
-export function refreshWire(e: Entity, world: CollisionWorld): void {
+export function refreshWire(e: Entity, world: CollisionWorld, tick: number): void {
   const w = e.wire, m = e.move;
-  w.n = e.name;
-  w.lvl = e.level;
-  w.x = round3(m.x);
-  w.z = round3(m.z);
-  w.h = m.grounded ? 0 : round2(Math.max(0, m.y - world.height(m.x, m.z)));
-  w.yaw = round3(wrapAngle(m.yaw));
+  let changed = false;
+  const x = round3(m.x), z = round3(m.z), yaw = round3(wrapAngle(m.yaw)), h = m.grounded ? 0 : round2(Math.max(0, m.y - world.height(m.x, m.z)));
+  if (w.x !== x || w.z !== z || w.yaw !== yaw || w.h !== h) { w.x = x; w.z = z; w.yaw = yaw; w.h = h; changed = true; }
   // Alive must never look like zero.
-  w.hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp));
-  w.mhp = Math.round(e.stats.maxHp);
-  w.st = e.state;
-  w.tgt = e.target;
-  w.cast = e.cast;
-  w.auras = e.auras;
-  w.spd = Math.round(e.spd * 10) / 10;
-  if (e.kind === 'player') w.meta = e.carrying !== null ? CARRYING : w.meta ? EMPTY_HANDED : undefined;
+  const hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp)), mhp = Math.round(e.stats.maxHp), spd = Math.round(e.spd * 10) / 10;
+  if (w.hp !== hp || w.mhp !== mhp || w.spd !== spd) { w.hp = hp; w.mhp = mhp; w.spd = spd; changed = true; }
+  if (w.st !== e.state || w.tgt !== e.target || w.cast !== e.cast || w.auras !== e.auras) { w.st = e.state; w.tgt = e.target; w.cast = e.cast; w.auras = e.auras; changed = true; }
+  if (w.n !== e.name || w.lvl !== e.level) { w.n = e.name; w.lvl = e.level; changed = true; }
+  const meta = metaOf(e);
+  if (w.meta !== meta) { w.meta = meta; changed = true; }
+  if (changed) e.changedAt = tick;
 }
 
-/** So others see the crate. Shared objects, because snapshots compare them by reference. */
+/** What only some have. Shared objects, because snapshots compare them by reference. */
+function metaOf(e: Entity): EntityFull['meta'] {
+  const old = e.wire.meta;
+  if (e.kind === 'enemy') return e.affix !== null ? AFFIX_META[e.affix] : old ? NO_META : undefined;
+  if (e.kind === 'player') return e.carrying !== null ? CARRYING : old ? EMPTY_HANDED : undefined;
+  return old;
+}
+
+/** So others see the crate. */
 const CARRYING = { carrying: true };
 const EMPTY_HANDED = { carrying: false };
+const AFFIX_META: Readonly<Record<MobAffix, { affix: MobAffix }>> = { swift: { affix: 'swift' }, burning: { affix: 'burning' }, armored: { affix: 'armored' }, frenzied: { affix: 'frenzied' } };
+const NO_META = {};

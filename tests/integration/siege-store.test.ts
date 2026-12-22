@@ -63,6 +63,26 @@ describe('sieges in the database', () => {
     expect((await r.p.world.load())!.sieges).toEqual([]);
   });
 
+  it('a request and what it changed arrive together, even if there is an occasion to save in between', async () => {
+    const url = await createDatabase('siegeattach');
+    const r = await open(url);
+    const audit = { actor: 'admin', address: 'test', action: 'siege.declare', target: 'dawnhold', request: {}, ok: true, before: null, after: null, message: null };
+    const look = async (): Promise<string> => (await sql(url, "select (select count(*) from sieges) || ' ' || (select count(*) from admin_audit where ok) || ' ' || (select count(*) from admin_audit where not ok) as seen"))[0]!.seen;
+    r.p.world.attach({ audit });
+    let answered = false;
+    const answer = r.p.world.settled().then(() => { answered = true; });
+    // Something else is stored first: a request that was refused, and with it goes a transaction that knows nothing of the siege.
+    r.p.world.audit({ ...audit, ok: false, message: 'No.' });
+    r.p.saver.afterTick();
+    await until('the refusal', async () => (await look()) === '0 0 1');
+    await sleep(100);
+    expect([await look(), answered]).toEqual(['0 0 1', false]);
+    r.p.world.save(change({ sieges: [siege('a')] }));
+    r.p.saver.afterTick();
+    await answer;
+    expect(await look()).toBe('1 1 1');
+  });
+
   it('outlive the accounts of those who fought in them, and history is only ever told once', async () => {
     const url = await createDatabase('siegegone');
     const r = await open(url);

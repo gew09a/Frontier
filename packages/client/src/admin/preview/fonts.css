@@ -1,0 +1,5 @@
+/* Metric twins of the Windows fonts, so a Linux screenshot shows what most people will see. */
+@font-face { font-family: "Trebuchet MS"; font-weight: 400; src: local("Trebuchet MS"), local("Fira Sans"), local("FiraSans-Regular"); }
+@font-face { font-family: "Trebuchet MS"; font-weight: 700; src: local("Trebuchet MS Bold"), local("Fira Sans Bold"), local("FiraSans-Bold"); }
+@font-face { font-family: "Palatino Linotype"; font-weight: 400; src: local("Palatino Linotype"), local("TeX Gyre Pagella"), local("TeXGyrePagella-Regular"); }
+@font-face { font-family: "Palatino Linotype"; font-weight: 700; src: local("Palatino Linotype Bold"), local("TeX Gyre Pagella Bold"), local("TeXGyrePagella-Bold"); }

@@ -42,6 +42,7 @@ import { createNameplates } from './parts/nameplates.ts';
 import { createPerf } from './parts/perf.ts';
 import { createPlayerFrame } from './parts/playerFrame.ts';
 import { createPrompt } from './parts/prompt.ts';
+import { createRumors } from './parts/rumor.ts';
 import { createScreenEdge } from './parts/screenEdge.ts';
 import { createSiege } from './parts/siege.ts';
 import { createSign } from './parts/sign.ts';
@@ -115,7 +116,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const parts: Part[] = [
     interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, () => boss.id), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt), createHotbar(ui, interrupt), createXpBar(ui), createCastBar(ui),
-    createPrompt(ui), announcer, compass, boss, siege, sign, createTracker(ui, questList, tracking), moments, chat, createPerf(ui), death,
+    createPrompt(ui), announcer, compass, boss, siege, sign, createTracker(ui, questList, tracking), moments, chat, createRumors(ui), createPerf(ui), death,
     createCharacterWindow(ui), createBagWindow(ui), createLoot(ui, toaster), toaster, offers, createMapWindow(ui, mapSheet, tracking, calendar), createMenu(ui),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });

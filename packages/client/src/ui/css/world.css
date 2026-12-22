@@ -22,6 +22,7 @@
 .rank-elite .np__bar, .rank-champion .np__bar, .rank-boss .np__bar { left: -70px; width: 140px; height: 16px; }
 .rank-elite .ec--plate, .rank-champion .ec--plate, .rank-boss .ec--plate { left: -70px; width: 140px; }
 .np__rank { display: none; width: 19px; height: 19px; }
+.np__affix { width: 21px; height: 21px; margin-right: 2px; border: 2px solid var(--ink); } .is-slim .np__affix { width: 17px; height: 17px; border-width: 1.5px; } .is-target .np__affix { width: 24px; height: 24px; }
 .rank-elite .np__rank, .rank-champion .np__rank, .rank-boss .np__rank { display: block; }
 .rank-champion .np__name, .rank-boss .np__name { font-size: 15px; color: #ffd98a; }
 

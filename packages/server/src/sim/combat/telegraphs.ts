@@ -40,6 +40,16 @@ export function startTelegraphs(zone: Zone, src: EnemyEntity, def: EnemyAbilityD
   }
 }
 
+/** A warning without a caster: it belongs to a place, and nothing calls it off. */
+export function warnAt(zone: Zone, by: EnemyEntity, def: EnemyAbilityDef, x: number, z: number): void {
+  if (!def.telegraph) return;
+  const { shape } = def.telegraph, t: Telegraph = {
+    id: zone.nextId(), by: snapshotAttacker(by), payload: payloadOf(def), abil: def.id, shape, x, z, yaw: 0, start: zone.now, end: zone.now + def.castMs, committed: true, judged: new Set(),
+  };
+  zone.telegraphs.push(t);
+  emitAt(zone, { e: 'tele', id: t.id, src: by.id, abil: def.id, shape, x: round3(x), z: round3(z), yaw: 0, start: round2(t.start), end: round2(t.end) }, x, z);
+}
+
 /** The cast finished: from now on its warnings land even if the caster is stunned. */
 export function commitTelegraphs(zone: Zone, src: EnemyEntity): void {
   for (const t of zone.telegraphs) if (t.by.id === src.id && !t.committed) { t.committed = true; t.by = snapshotAttacker(src); }

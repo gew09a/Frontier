@@ -1,0 +1,37 @@
+/* Editing a proposal: the form or the text on the left, what it would do on the right, both versions below. */
+.ed { background: var(--sheet); border: 2px solid var(--ink); border-radius: 5px; }
+.ed__h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 15px 26px 13px; border-bottom: 2px solid var(--rule); } .ed__h h2 { font: 700 22px/1.2 var(--serif); }
+.ed__tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .ed__tabs .fl__n { margin: 0; }
+.ed__cols { display: grid; grid-template-columns: minmax(0, 1fr) 416px; } .ed__left { padding: 18px 26px 24px; } .ed__right { padding: 18px 22px 24px; background: var(--sheet-2); border-left: 2px solid var(--rule); }
+.ed__right .cg { grid-template-columns: minmax(0, 1fr); gap: 8px; } .ed__right > div:last-child { transition: opacity .12s; } .ed__right .is-old { opacity: .45; }
+.ed__state { margin-bottom: 11px; padding: 7px 12px; font-weight: 700; background: var(--sheet); border-left: 5px solid var(--rule-2); } .ed__state.is-good { border-color: var(--teal); background: var(--teal-wash); } .ed__state.is-stop, .ed__state.is-bad { border-color: var(--wax); color: #7c1320; background: var(--wax-wash); }
+.ed__right .box { margin: 0 0 13px; }
+.ed__cmp { padding: 18px 26px 24px; border-top: 2px solid var(--rule); } .ed__cmph { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; margin-bottom: 11px; } .ed__cmph .de__h { margin: 0; padding: 0; border: 0; }
+
+.form { display: grid; gap: 15px; } .form__h { margin-top: 5px; font: 700 17px/1.2 var(--serif); }
+.acs { display: grid; gap: 11px; } .ac { background: var(--sheet-2); border: 1.5px solid var(--rule); border-radius: 4px; } .ac.is-stop { border-color: var(--wax); box-shadow: inset 5px 0 0 var(--wax); }
+.ac__h { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-bottom: 1.5px solid var(--rule); } .ac__h .in { flex: 1; width: auto; min-width: 0; font-weight: 700; } .ac__h .b { flex: none; }
+.ac__stop { padding: 8px 14px; font-weight: 700; font-size: 14px; color: #7c1320; background: var(--wax-wash); }
+.ac__f { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 18px; padding: 12px 14px 14px; } .ac__f .fl:has(textarea) { grid-column: 1 / -1; }
+.add { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; } .add .in { width: auto; }
+
+/* ── Raw JSON ─────────────────────────────────────────────────────────────── */
+.js__box { display: grid; grid-template-columns: 46px minmax(0, 1fr); height: 480px; background: #fffdf5; border: 1.5px solid var(--rule-2); border-radius: 4px; font: 400 13.5px/20px var(--mono); } .js__box:focus-within { outline: 3px solid var(--teal); outline-offset: 1px; }
+.js__n { padding: 9px 9px 9px 0; overflow: hidden; text-align: right; color: #7d6748; background: var(--sheet-2); border-right: 1.5px solid var(--rule); user-select: none; } .js__n .is-bad { color: #fff; font-weight: 700; background: var(--wax); margin-right: -9px; padding-right: 9px; }
+.js__t { padding: 9px 12px; border: 0; background: none; font: inherit; line-height: 20px; resize: none; outline: 0; tab-size: 2; white-space: pre; overflow: auto; }
+.js__e { display: grid; gap: 6px; margin-top: 11px; } .js__e li { display: flex; flex-wrap: wrap; gap: 3px 10px; padding: 7px 12px; background: var(--wax-wash); border-left: 5px solid var(--wax); } .js__e code { font: 700 13.5px/1.6 var(--mono); }
+
+/* ── Two versions ─────────────────────────────────────────────────────────── */
+.df { font: 400 13px/19px var(--mono); border: 1.5px solid var(--rule); background: #fffdf5; }
+.df__r { display: grid; grid-template-columns: 1fr 1fr; } .df__c { display: flex; min-width: 0; padding: 1px 10px 1px 0; } .df__c.is-b { border-left: 1.5px solid var(--rule); }
+.df__r.is-head { background: var(--sheet-2); border-bottom: 1.5px solid var(--rule); font: 700 14px/1.4 var(--sans); } .df__r.is-head .df__c { padding: 5px 12px; }
+.df__n { flex: none; width: 38px; padding-right: 9px; text-align: right; color: #8d7857; user-select: none; } .df__t { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.is-del .is-a, .is-change .is-a { background: #fbe3d8; } .is-add .is-b, .is-change .is-b { background: #dff0e0; } .df__c.is-void { background: repeating-linear-gradient(135deg, #f3e8ca 0 5px, #fbf5e3 5px 10px); }
+.df mark { color: inherit; font-weight: 700; } .is-a mark { background: #f3b6a2; } .is-b mark { background: #a6d8b1; }
+.df__fold { padding: 3px 12px; font: 400 13px/1.5 var(--sans); color: var(--dim); background: var(--sheet-2); border-block: 1px solid var(--rule); }
+
+@media (max-width: 1080px) { .ed__cols { grid-template-columns: minmax(0, 1fr); } .ed__right { border-left: 0; border-top: 2px solid var(--rule); } }
+@media (max-width: 720px) {
+  .ed__h, .ed__left, .ed__right, .ed__cmp { padding-left: 13px; padding-right: 13px; } .ac__h { flex-wrap: wrap; } .ac__h .in { flex: 1 0 calc(100% - 40px); }
+  .df__r { grid-template-columns: 1fr; } .df__c.is-b { border-left: 0; } .df__c.is-void, .df__r.is-same .is-a { display: none; } .js__box { height: 360px; }
+}

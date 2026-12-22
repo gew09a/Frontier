@@ -1,10 +1,10 @@
-import { AURAS, CLASSES, nodeAt, type ClassId, type NodeId } from '@frontier/shared';
+import { AFFIXES, AURAS, CLASSES, nodeAt, type ClassId, type MobAffix, type NodeId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, numberOf, oneOf, placeOf, shownOf, styleOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { hasCompany } from '../logic/contested.ts';
 import { amount } from '../logic/format.ts';
-import { consider, rankOf } from '../logic/levels.ts';
+import { affixOf, consider, rankOf } from '../logic/levels.ts';
 import { markOf } from '../logic/quests.ts';
 import { plateFade, sortPlates, stackPlates, type PlateBox } from '../logic/plates.ts';
 import { aggroCue } from '../logic/threat.ts';
@@ -45,6 +45,8 @@ interface Plate extends PlateBox {
   loot(v: boolean): void;
   /** ! or ? over a quest giver, a hand over something I can use. */
   sign(v: string): void;
+  /** What the dungeon master has changed about this enemy. */
+  affix(v: MobAffix | null): void;
   marks: { el: HTMLElement; id: string; shown(v: boolean): void }[];
   speech: { el: HTMLElement; text(t: string): void; shown(v: boolean): void; until: number };
 }
@@ -68,6 +70,9 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
     div(`np__rank ${iconClass('gl', 'elite')}`, row);
     div(`np__mine ${iconClass('gl', 'target')}`, row);
     div(`np__loose ${iconClass('gl', 'loose')}`, row);
+    const affixEl = div('np__affix ic', row);
+    affixEl.hidden = true;
+    let affixed: MobAffix | null = null;
     const name = div('np__name', row);
     const marksEl = div('np__marks', row);
     const bar = div('np__bar', el);
@@ -85,6 +90,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
       kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'), con: oneOf(level, 'con-'),
       target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), slim: flagOf(el, 'is-slim'), bare: flagOf(el, 'is-bare'), mute: flagOf(el, 'is-mute'), loot: flagOf(el, 'is-loot'),
       sign(v) { if (v === signed) return; signed = v; sign.className = v ? `np__sign is-${v} ${iconClass('mk', v)}` : 'np__sign ic'; },
+      affix(v) { if (v === affixed) return; affixed = v; affixEl.hidden = v === null; if (v) affixEl.className = `np__affix ${iconClass('au', AFFIXES[v].aura)}`; },
       marks: Array.from({ length: MARKS }, () => { const m = div('np__mark ic', marksEl); m.hidden = true; return { el: m, id: '', shown: shownOf(m) }; }),
       speech: { el: speechEl, text: textOf(speechEl), shown: shownOf(speechEl), until: 0 },
     };
@@ -124,7 +130,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
     const mine = state.me!.id;
     for (let i = 0; i < e.auras.length && n < MARKS; i++) {
       const a = e.auras[i]!, def = AURAS[a.id];
-      if (!def || !(def.stun || def.speedMult !== undefined || def.damageDoneMult !== undefined || a.src === mine)) continue;
+      if (!def || def.innate || !(def.stun || def.speedMult !== undefined || def.damageDoneMult !== undefined || a.src === mine)) continue;
       const m = p.marks[n++]!;
       if (m.id !== a.id) { m.id = a.id; m.el.className = `np__mark ${iconClass('au', a.id)}`; }
       m.shown(true);
@@ -142,6 +148,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
     p.kind(dead ? 'dead' : e.hostile ? 'foe' : e.kind === 'player' ? 'ally' : 'npc');
     p.rank(e.kind === 'enemy' ? rankOf(e) : 'normal');
     p.name(e.name);
+    p.affix(dead || e.kind !== 'enemy' ? null : affixOf(e));
     p.target(isTarget);
     p.hover(isHover);
     p.loot(dead && e.lootable);

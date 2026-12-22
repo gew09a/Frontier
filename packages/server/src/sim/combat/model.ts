@@ -26,7 +26,7 @@ export interface ActiveAura {
   nextTick: number;
 }
 
-export const NEUTRAL_MODS: Readonly<AuraMods> = { speed: 1, taken: 1, done: 1, threat: 1, stunned: false };
+export const NEUTRAL_MODS: Readonly<AuraMods> = { speed: 1, taken: 1, takenPhysical: 1, done: 1, threat: 1, haste: 1, stunned: false };
 
 interface CastProgress {
   start: number;

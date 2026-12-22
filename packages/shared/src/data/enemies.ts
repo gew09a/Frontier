@@ -73,6 +73,12 @@ const abilityList: EnemyAbilityDef[] = [
     projectileSpeed: 0, impactDelayMs: 0, effects: [{ t: 'summon', enemy: 'cinderling', count: 2 }, { t: 'aura', aura: 'champion_enrage', on: 'self' }],
     fx: { cast: 'shout', tier: 'large' }, interruptible: false, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp: 0.5, oncePerFight: true },
   },
+  {
+    // Not chosen by anyone: it goes off where a burning enemy falls.
+    id: 'e_burning_death', name: 'Burning Death', desc: '', school: 'fire', target: 'none', area: { k: 'aroundSelf', r: 3, maxTargets: 20 }, range: 0, castMs: 1400, cooldownMs: 0, gcd: false, cost: 0,
+    projectileSpeed: 0, impactDelayMs: 0, effects: [{ t: 'damage', base: 7, coeff: 1.2 }],
+    fx: { cast: 'nova', tier: 'medium' }, interruptible: false, telegraph: { shape: { k: 'circle', r: 3 }, at: 'self' }, ai: { minRange: 0, maxRange: 0, weight: 0 },
+  },
 ];
 
 export const ENEMY_ABILITIES: Readonly<Record<string, EnemyAbilityDef>> = Object.fromEntries(abilityList.map((a) => [a.id, a]));

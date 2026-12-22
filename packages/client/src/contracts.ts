@@ -3,7 +3,7 @@
  * its neighbours, so rendering, UI, audio and netcode can evolve independently.
  */
 import type * as THREE from 'three';
-import type {
+import type { MobAffix,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId,
 } from '@frontier/shared';
 
@@ -154,6 +154,8 @@ export interface CharacterView {
   flash(strength?: number): void;
   setStealthTint(color: number | null): void;
   setHighlight(on: boolean): void;
+  /** A dungeon master's affix on this enemy; `roused` while its frenzy is up. Cheap to call every frame. */
+  setAffix?(affix: MobAffix | null, roused?: boolean): void;
   /** Show or hide a supply crate in the arms. */
   setCarrying?(on: boolean): void;
   /** Called every frame by the renderer. speed m/s; moveAngle = movement direction relative to facing (radians). */

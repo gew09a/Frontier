@@ -4,8 +4,10 @@ import {
 } from '@frontier/shared';
 import type { Zone } from '../sim/zone.ts';
 import { reshapeNode, shapeKey } from './reshape.ts';
+import { tendAffixes } from './affixes.ts';
 import { stepWar } from './siege.ts';
 import { runArmies, settleArmies } from './siegeArmy.ts';
+import { tendBosses } from './siegeBoss.ts';
 import { createWar, takeWarChanges, type War } from './siegeState.ts';
 import { damageOf, runSiegeNews } from './siegeWire.ts';
 import { FORGETFUL_STORE, type WorldSnapshot, type WorldStore } from './types.ts';
@@ -29,6 +31,8 @@ export interface LivingWorld {
   /** Real ms this world has run, across restarts. */
   clockMs: number;
   store: WorldStore;
+  /** A copy on which the dungeon master's plans are tried out. Nothing in it reaches the real zone (see dm/rehearsal.ts). */
+  rehearsal: boolean;
   /** Sieges, their armies, and what they leave behind. */
   war: War;
   /** All zones of the server, for news and rewards that reach people elsewhere too. */
@@ -83,7 +87,7 @@ export function createLiving(zone: Zone, o: LivingOptions): LivingWorld {
   const states = initialNodeStates();
   for (const row of o.snapshot?.nodes ?? []) states[row.id] = { ...row };
   const w: LivingWorld = {
-    zone, states, war: createWar(o.snapshot), zones: o.zones ?? (() => [zone]), day: o.snapshot?.day ?? 0, dayMs: o.snapshot?.dayMs ?? o.dayMs, pace: { configured: o.dayMs, set: o.snapshot?.dayMs ?? null }, clockMs: o.snapshot?.clockMs ?? 0, store: o.store ?? FORGETFUL_STORE,
+    zone, states, rehearsal: false, war: createWar(o.snapshot), zones: o.zones ?? (() => [zone]), day: o.snapshot?.day ?? 0, dayMs: o.snapshot?.dayMs ?? o.dayMs, pace: { configured: o.dayMs, set: o.snapshot?.dayMs ?? null }, clockMs: o.snapshot?.clockMs ?? 0, store: o.store ?? FORGETFUL_STORE,
     shapes: {}, colliders: {}, people: {}, commanderDownUntil: {}, version: 1, announcements: [], travel: o.travel,
     dirty: new Set(), dirtyPlayers: new Set(), saveSoon: false, told: new Map(), tellSoon: false,
     lastAt: zone.now, tellAt: 0, saveAt: 0, driftAt: zone.now + DRIFT_EVERY_MS, cappedAt: {}, beforeScene: new Map(),
@@ -156,6 +160,8 @@ export function runLivingWorld(zone: Zone): void {
   settle(w);
   settleArmies(w);
   runArmies(w);
+  tendBosses(zone);
+  tendAffixes(zone);
   runSiegeNews(w);
   if (w.tellSoon || zone.now >= w.tellAt) tell(w);
   if (w.saveSoon || zone.now >= w.saveAt) save(w);
@@ -164,10 +170,13 @@ export function runLivingWorld(zone: Zone): void {
 /** Strongholds mature and undefended frontier ground falls, a little at a time. */
 export function driftFaction(w: LivingWorld, days: number): void {
   const before = Object.fromEntries(NODE_IDS.map((id) => [id, w.states[id].owner]));
-  for (const id of mutateNodes(w, (states) => advanceAiFaction(states, days))) {
-    const s = w.states[id], what = `${article(STRONGHOLD_NAMES[s.stronghold])} ${STRONGHOLD_NAMES[s.stronghold]}`;
-    cry(w, before[id] === 'ai' ? `The enemy stronghold at ${NODES[id].name} has grown into ${what}.` : `Ashen raiders have raised ${what} at ${NODES[id].name}!`);
-  }
+  for (const id of mutateNodes(w, (states) => advanceAiFaction(states, days))) cryStronghold(w, id, before[id] === 'ai');
+}
+
+/** The enemy has just built or enlarged a stronghold here. */
+export function cryStronghold(w: LivingWorld, id: NodeId, grown: boolean): void {
+  const s = w.states[id], what = `${article(STRONGHOLD_NAMES[s.stronghold])} ${STRONGHOLD_NAMES[s.stronghold]}`;
+  cry(w, grown ? `The enemy stronghold at ${NODES[id].name} has grown into ${what}.` : `Ashen raiders have raised ${what} at ${NODES[id].name}!`);
 }
 
 /** Skip ahead in game time (dev). Playing time does not move: quest cooldowns are about real minutes. */

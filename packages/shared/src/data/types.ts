@@ -89,6 +89,18 @@ export interface AuraDef {
   damageDoneMult?: number;
   threatMult?: number;
   stun?: boolean;
+  /** Of physical damage only, on top of damageTakenMult. */
+  physicalTakenMult?: number;
+  /** Auto-attacks come this much faster. */
+  attackSpeedMult?: number;
+  /** Part of what the bearer is: it survives giving up a fight. */
+  innate?: boolean;
+  /** Aura put on whoever the bearer hits with an auto-attack. */
+  onHit?: string;
+  /** Enemy ability that goes off where the bearer dies. */
+  onDeath?: string;
+  /** Aura the bearer gains when its health falls below this share. */
+  whenHurt?: { below: number; aura: string };
   /** Removed as soon as the bearer does something hostile (respawn protection). */
   dropsOnAttack?: boolean;
   /** Periodic damage or healing per tick, snapshotting the caster's power on application. */

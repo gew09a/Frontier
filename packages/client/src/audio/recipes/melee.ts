@@ -39,6 +39,15 @@ export const hitArmor = (t: Track): void => {
   thump(t, 165, 70, 0.13, 0.62);
   t.drive(1.5);
 };
+/** Slate over muscle: the clang is there but someone has a hand on it. Short, low, no ring. */
+export const hitSlate = (t: Track): void => {
+  tick(t, 1700, 0.75);
+  t.modes(plate(t, t.vary(410, 0.12), 0.085, SHIELD.slice(0, 5), 0.6), { amp: 0.95 });
+  knock(t, 262, 0.95, 0.075);
+  thump(t, 128, 54, 0.15, 0.7);
+  t.noise({ dur: 0.07, f: t.vary(720, 0.15), q: 0.9, amp: (x) => 1.1 * perc(0.001, 0.045)(x) });
+  t.drive(1.7);
+};
 export const hitFlesh = (t: Track): void => {
   tick(t, 1500, 0.5);
   thump(t, 165, 62, 0.14, 0.75);

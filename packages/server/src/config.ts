@@ -26,9 +26,21 @@ export interface ServerConfig {
   dayMs: number;
   /** Opens the admin API (/api/admin). Null: there is none. */
   adminToken: string | null;
+  /** The dungeon master. */
+  dm: DmConfig;
   /** Built client to serve, or null (Vite serves it in dev). */
   staticDir: string | null;
 }
+
+export interface DmConfig {
+  /** Game days between two proposals made without being asked. 0: none. They wait for approval like all others. */
+  everyDays: number;
+  /** Null: only the built-in dungeon master. Never logged, never sent to a browser. */
+  openAiKey: string | null;
+  openAiModel: string;
+  openAiBaseUrl: string;
+}
+export const DM_DEFAULTS: DmConfig = { everyDays: 0, openAiKey: null, openAiModel: 'gpt-6.3-astra', openAiBaseUrl: 'https://api.openai.com' };
 
 /** A configuration the server refuses to run with. */
 export class ConfigError extends Error {}
@@ -39,6 +51,23 @@ function int(env: NodeJS.ProcessEnv, name: string, fallback: number, max: number
   const v = Number(raw);
   if (!Number.isInteger(v) || v < min || v > max) throw new ConfigError(`${name} must be an integer between ${min} and ${max}, got "${raw}"`);
   return v;
+}
+
+function days(env: NodeJS.ProcessEnv, name: string, fallback: number): number {
+  const raw = env[name];
+  if (raw === undefined || raw === '') return fallback;
+  const v = Number(raw);
+  if (!(v === 0 || (v >= 0.01 && v <= 365))) throw new ConfigError(`${name} must be 0 (off) or a number of game days between 0.01 and 365, got "${raw}"`);
+  return v;
+}
+
+/** The key is sent there, so it has to be a place that can keep a secret. */
+function apiAddress(env: NodeJS.ProcessEnv, name: string, fallback: string): string {
+  const raw = env[name];
+  if (!raw) return fallback;
+  const url = URL.parse(raw), here = url !== null && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  if (!url || !(url.protocol === 'https:' || (url.protocol === 'http:' && here))) throw new ConfigError(`${name} must be an https:// address (http:// only on this machine)`);
+  return raw;
 }
 
 function positive(env: NodeJS.ProcessEnv, name: string, fallback: number, max: number): number {
@@ -88,6 +117,10 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
     // Dev lives through a week in an evening; the real world takes real days.
     dayMs: 3_600_000 / positive(env, 'GAME_DAYS_PER_REAL_HOUR', production ? 1 / 24 : 1, 10_000),
     adminToken: env.ADMIN_TOKEN || null,
+    dm: {
+      everyDays: days(env, 'DM_EVERY_DAYS', production ? 7 : DM_DEFAULTS.everyDays),
+      openAiKey: env.OPENAI_API_KEY?.trim() || null, openAiModel: env.OPENAI_MODEL || DM_DEFAULTS.openAiModel, openAiBaseUrl: apiAddress(env, 'OPENAI_BASE_URL', DM_DEFAULTS.openAiBaseUrl),
+    },
     staticDir: production ? fileURLToPath(new URL('../../client/dist', import.meta.url)) : null,
   };
   assertRunnable(config);

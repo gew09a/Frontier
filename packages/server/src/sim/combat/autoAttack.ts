@@ -9,10 +9,15 @@ import { canSee, edgeDistance, inPlayerRange, snapshotAttacker } from './rules.t
 
 interface AutoDef { base: number; coeff: number; school: School; intervalMs: number; impactDelayMs: number; projectileSpeed?: number }
 
-const payloads = new WeakMap<AutoDef, Payload>();
-function payloadFor(auto: AutoDef): Payload {
-  let p = payloads.get(auto);
-  if (!p) payloads.set(auto, p = { abil: null, school: auto.school, effects: [{ t: 'damage', base: auto.base, coeff: auto.coeff }], kind: 'auto' });
+const payloads = new WeakMap<AutoDef, Map<string, Payload>>();
+/** The blow, and what clings to the weapon of someone with an `onHit` aura. */
+function payloadFor(auto: AutoDef, src: Entity): Payload {
+  let onHit = '';
+  for (const a of src.activeAuras) if (a.def.onHit) onHit = a.def.onHit;
+  let known = payloads.get(auto);
+  if (!known) payloads.set(auto, known = new Map());
+  let p = known.get(onHit);
+  if (!p) known.set(onHit, p = { abil: null, school: auto.school, effects: [{ t: 'damage', base: auto.base, coeff: auto.coeff }, ...(onHit ? [{ t: 'aura', aura: onHit, on: 'target' } as const] : [])], kind: 'auto' });
   return p;
 }
 
@@ -21,8 +26,8 @@ function swing(zone: Zone, src: Entity, target: Entity, auto: AutoDef): void {
   emitFire(zone, src, null, target.id, hitAt);
   // A swing that was due within this tick keeps its rhythm; a late one starts a new rhythm now.
   const due = src.nextSwingAt > zone.now - TICK_MS ? src.nextSwingAt : zone.now;
-  src.nextSwingAt = due + auto.intervalMs;
-  launch(zone, { at: hitAt, by: snapshotAttacker(src), payload: payloadFor(auto), targets: [target.id], zone: null });
+  src.nextSwingAt = due + auto.intervalMs / src.mods.haste;
+  launch(zone, { at: hitAt, by: snapshotAttacker(src), payload: payloadFor(auto, src), targets: [target.id], zone: null });
 }
 
 export function runPlayerSwings(zone: Zone): void {

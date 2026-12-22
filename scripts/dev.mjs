@@ -77,7 +77,8 @@ if (!sup.stopping) {
 if (!sup.stopping) {
   const adminToken = process.env.ADMIN_TOKEN || randomBytes(24).toString('base64url');
   sup.start('game server', SERVER, { env: { PORT: String(serverPort), DATABASE_URL: db.url, ADMIN_TOKEN: adminToken }, patient: 20_000 });
-  sup.start('client', VITE, { cwd: join(root, 'packages', 'client'), env: { PORT: String(serverPort), CLIENT_PORT: String(clientPort) }, quiet: true });
+  // Keys are for the game server alone.
+  sup.start('client', VITE, { cwd: join(root, 'packages', 'client'), env: { PORT: String(serverPort), CLIENT_PORT: String(clientPort), OPENAI_API_KEY: '', ADMIN_TOKEN: '' }, quiet: true });
   const up = (await Promise.all([sup.ready(`http://127.0.0.1:${serverPort}/api/health`), sup.ready(`http://127.0.0.1:${clientPort}/`)])).every(Boolean);
   if (!sup.stopping) {
     if (!up) { console.error('[dev] did not come up within 30 seconds.'); void sup.stop(1); }

@@ -1,9 +1,9 @@
-import { BOSS_CAMP, NODES, SIEGE_CAMP, bossHpScale, bossPost, bossPowerScale, enemyStats, siegeCamps, siegeEngines, siegeSpawns, startDash, type NodeId, type NodeSpawn } from '@frontier/shared';
-import { isActive } from '../sim/activity.ts';
-import { createNpc, type EnemyEntity } from '../sim/entities.ts';
+import { SIEGE_CAMP, bossPost, guestBossSpawn, siegeCamps, siegeEngines, siegeSpawns, type NodeId, type NodeSpawn } from '@frontier/shared';
+import { createNpc } from '../sim/entities.ts';
 import { addEntity, emitAt, removeEntity, type Zone } from '../sim/zone.ts';
 import type { LivingWorld } from './living.ts';
 import { refreshSpawns } from './reshape.ts';
+import { guestBoss, settleGuests } from './guests.ts';
 import { siegeAt, type Prop, type Siege } from './siegeState.ts';
 import { runWaves, sendHome } from './siegeWaves.ts';
 
@@ -25,9 +25,11 @@ export function armyOf(w: LivingWorld, id: NodeId): NodeSpawn[] {
 /** Raiders do not camp in the middle of an army: those in the way have joined it. */
 const ELBOW_ROOM_M = 13;
 export function makeWay(w: LivingWorld, id: NodeId, spawns: readonly NodeSpawn[]): NodeSpawn[] {
-  const s = siegeAt(w, id);
-  if (!s) return [...spawns];
-  const taken = [...siegeCamps(s.record).flatMap((c) => [c, c.engine]), ...(s.record.stage === 'climax' ? [bossPost(id, s.record.fromNodeId)] : [])];
+  const s = siegeAt(w, id), taken = [
+    ...(s ? siegeCamps(s.record).flatMap((c) => [c, c.engine]) : []), ...(s?.record.stage === 'climax' ? [bossPost(id, s.record.fromNodeId)] : []),
+    ...(guestBoss(w)?.node === id ? [guestBossSpawn(id)] : []),
+  ];
+  if (taken.length === 0) return [...spawns];
   const inTheWay = new Set(spawns.filter((r) => r.role === 'raider' && taken.some((t) => Math.hypot(t.x - r.x, t.z - r.z) < ELBOW_ROOM_M)).map((r) => r.camp));
   return spawns.filter((r) => r.role !== 'raider' || !inTheWay.has(r.camp));
 }
@@ -35,6 +37,8 @@ export function makeWay(w: LivingWorld, id: NodeId, spawns: readonly NodeSpawn[]
 /** Make the armies match their sieges. Cheap when nothing has changed. */
 export function settleArmies(w: LivingWorld, boot = false): void {
   const { zone, war } = w;
+  // A rehearsal has no army to move.
+  if (w.rehearsal) return;
   for (const [id, old] of war.camped) {
     if (war.sieges.includes(old)) continue;
     war.camped.delete(id);
@@ -51,6 +55,7 @@ export function settleArmies(w: LivingWorld, boot = false): void {
     refreshSpawns(w, r.nodeId, boot);
     placeProps(w, s);
   }
+  settleGuests(w, boot);
 }
 
 function placeProps(w: LivingWorld, s: Siege): void {
@@ -107,7 +112,6 @@ export function runArmies(w: LivingWorld): void {
     s.thinkAt = zone.now + THINK_EVERY_MS;
     if (s.record.stage === 'aftermath') continue;
     tendProps(zone, s);
-    measureBoss(zone, s);
     runWaves(w, s);
   }
 }
@@ -124,64 +128,4 @@ function tendProps(zone: Zone, s: Siege): void {
     if (p.entityId !== null && zone.now >= p.gone.wreckUntil) { removeEntity(zone, p.entityId); p.entityId = null; }
     if (zone.now >= p.gone.backAt) raise(zone, s, p);
   }
-}
-
-/** Everyone this close to Morghul is his business. */
-const BOSS_CROWD_M = 75;
-
-/**
- * Morghul is as tough as the crowd that has come for him, and never below the level of the place.
- * While nobody fights him he is measured anew; during the fight more people make him tougher at the
- * same share of health, and people who leave or fall do not make him weaker.
- */
-function measureBoss(zone: Zone, s: Siege): void {
-  const { nodeId: node } = s.record;
-  const slot = zone.slots.find((o) => o.spawn.camp === BOSS_CAMP && o.spawn.node === node && o.entityId !== null);
-  const e = slot ? zone.enemies.get(slot.entityId!) : undefined;
-  if (!e || e.state === 'dead') { s.boss = null; return; }
-  const crowd = [...zone.players.values()].filter((p) => isActive(zone, p) && Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < BOSS_CROWD_M);
-  const players = Math.max(1, crowd.length, e.state === 'combat' ? [...e.credit].filter((id) => { const p = zone.players.get(id); return p && isActive(zone, p); }).length : 0), fresh = s.boss?.id !== e.id;
-  // Somebody may have been waiting for him: he can be in a fight before he has been measured.
-  if (e.state === 'idle' || fresh) {
-    const lowest = NODES[node].mobLevel[1] + 1, average = crowd.reduce((sum, p) => sum + p.level, 0) / (crowd.length || 1);
-    const level = Math.max(lowest, Math.min(20, Math.round(average)));
-    if (!fresh && s.boss!.players === players && e.level === level) return;
-    const share = e.hp / e.stats.maxHp;
-    e.level = level;
-    resize(e, players);
-    e.hp = e.state === 'idle' ? e.stats.maxHp : share * e.stats.maxHp;
-  } else if (e.state === 'combat' && players > s.boss!.players) {
-    const share = e.hp / e.stats.maxHp;
-    resize(e, players);
-    e.hp = share * e.stats.maxHp;
-  } else return;
-  s.boss = { id: e.id, players };
-}
-
-/** Time to get up and understand. He can be hit, but he does not hit yet. */
-const ARRIVAL_MS = 3000;
-/** Nobody ends up inside him: whoever stands closer than this to his skin is thrown this far from it. */
-const SHOVE_WITHIN_M = 1.1;
-const SHOVE_TO_M = 3;
-const SHOVE_S = 0.35;
-const SHOVE_HOP = 3.5;
-
-/** He comes when he is due, whoever stands in his place. */
-export function arriveMorghul(zone: Zone, e: EnemyEntity): void {
-  e.arrivedAt = zone.now + ARRIVAL_MS;
-  const s = e.slot?.spawn.node && zone.living ? siegeAt(zone.living, e.slot.spawn.node) : undefined;
-  if (s) measureBoss(zone, s);
-  for (const p of zone.players.values()) {
-    const dx = p.move.x - e.move.x, dz = p.move.z - e.move.z, gap = Math.hypot(dx, dz) - e.radius - p.radius;
-    if (p.state === 'dead' || gap > SHOVE_WITHIN_M) continue;
-    // Exactly in his place there is no "away": then it is everyone's own direction.
-    const [x, z] = Math.hypot(dx, dz) > 0.05 ? [dx, dz] : [Math.sin(p.id * 2.4), Math.cos(p.id * 2.4)];
-    startDash(p.move, x, z, SHOVE_TO_M - gap, SHOVE_S, SHOVE_HOP);
-    emitAt(zone, { e: 'dash', id: p.id }, p.move.x, p.move.z);
-  }
-}
-
-function resize(e: EnemyEntity, players: number): void {
-  const stats = enemyStats(e.def, e.level);
-  e.stats = { ...stats, maxHp: Math.round(stats.maxHp * bossHpScale(players)), power: stats.power * bossPowerScale(players) };
 }

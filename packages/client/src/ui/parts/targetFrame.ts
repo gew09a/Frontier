@@ -4,7 +4,7 @@ import { animate, div, flagOf, numberOf, oneOf, shownOf, textOf } from '../dom.t
 import { iconClass } from '../icons/index.ts';
 import { hasCompany } from '../logic/contested.ts';
 import { amount } from '../logic/format.ts';
-import { consider, enemyDef, RANK_NAMES, rankOf } from '../logic/levels.ts';
+import { affixOf, affixWord, consider, enemyDef, RANK_NAMES, rankOf } from '../logic/levels.ts';
 import { threatView, type ThreatInput, type ThreatView } from '../logic/threat.ts';
 import type { Part, Ui } from '../ui.ts';
 import { createAuraBar } from './auras.ts';
@@ -53,7 +53,10 @@ export function createTargetFrame(ui: Ui, interrupt: InterruptWatch): Part {
       root.dataset.rank = t.kind === 'enemy' ? rankOf(t) : 'normal';
       root.style.setProperty('--class', t.kind === 'player' ? CLASSES[t.def as ClassId]?.color ?? '' : '');
     }
-    title(enemyDef(t)?.title ?? (t.kind === 'enemy' ? RANK_NAMES[rankOf(t)] : ''));
+    // How it fights now matters more than what it is called.
+    const affix = t.kind === 'enemy' ? affixOf(t) : null;
+    title(affix ? affixWord(affix) : enemyDef(t)?.title ?? (t.kind === 'enemy' ? RANK_NAMES[rankOf(t)] : ''));
+    if ((root.dataset.affix ?? '') !== (affix ?? '')) root.dataset.affix = affix ?? '';
   };
 
   const updateThreat = (t: ClientEntity) => {

@@ -8,6 +8,8 @@ import { stopMoving, type AiState, type March } from './types.ts';
 
 /** A purposeful walk: faster than strolling, slower than a charge. */
 const MARCH_PACE = 0.62;
+/** m/s, for all kinds alike: a patrol stays together. */
+const PATROL_SPEED = 2.4;
 const WAYPOINT_M = 2;
 /** No closer to the waypoint for this long: take the next one. */
 const STUCK_MS = 3500;
@@ -42,6 +44,7 @@ export const marchState: AiState = {
       ai.bestDist = Infinity;
       ai.bestAt = zone.now;
       if (++march.next < march.path.length) return null;
+      if (march.patrol) { march.path = [...march.path].reverse(); march.next = 1; return null; }
       march.arrived = true;
       stopMoving(ai);
       return null;
@@ -50,7 +53,7 @@ export const marchState: AiState = {
     ai.side = dir.side;
     ai.wishX = dir.x;
     ai.wishZ = dir.z;
-    ai.wishPace = MARCH_PACE;
+    ai.wishPace = march.patrol ? PATROL_SPEED / e.def.speed : MARCH_PACE;
     if (dir.x !== 0 || dir.z !== 0) ai.lookYaw = Math.atan2(dir.x, dir.z);
     return null;
   },

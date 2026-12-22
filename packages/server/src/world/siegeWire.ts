@@ -41,7 +41,7 @@ export function wireSiege(w: LivingWorld, s: Siege): WireSiege {
   };
 }
 
-const wireModifiers = (w: LivingWorld): WireModifier[] => w.war.modifiers.map((m) => ({ id: m.id, node: m.node, kind: m.kind, label: m.payload.label, untilDay: tidy(m.untilDay, 3) }));
+const wireModifiers = (w: LivingWorld): WireModifier[] => w.war.modifiers.flatMap((m) => (m.kind === 'boss' || m.kind === 'patrol' ? [] : { id: m.id, node: m.node, kind: m.kind, label: m.payload.label, untilDay: tidy(m.untilDay, 3) }));
 
 /** Decides once per tick whether there is news. Quiet unless something visible has changed. */
 export function runSiegeNews(w: LivingWorld): void {

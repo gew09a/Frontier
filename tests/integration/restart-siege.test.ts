@@ -16,14 +16,20 @@ const admin = async (s: Server, path: string, body?: unknown): Promise<any> => {
   return a.body;
 };
 const siegesOf = (b: Bot): WireSiege[] => { let all: WireSiege[] = []; for (const m of b.messages) if (m.t === 'sieges') all = m.sieges; return all; };
+/** What the dashboard does not show, straight from the database. Everything that was answered is in there. */
+const openQuests = (db: string, siege: string): Promise<any[]> => sql(db, "select id, def ->> 'kind' as kind from siege_quests where siege_id = $1 and open order by created_at, id", [siege]);
+const details = async (db: string): Promise<any[]> => sql(db, `select s.id, node, from_node, stage, intensity, outcome, declared_by, started_day, boss_spawned, boss_killed, meter, days,
+  (select count(*)::int from siege_contributions c where c.siege_id = s.id) as contributors, (select jsonb_agg(q.id order by q.id) from siege_quests q where q.siege_id = s.id and q.open) as quests
+  from sieges s where ended_day is null order by started_day, id`);
+const modifiers = (db: string): Promise<any[]> => sql(db, 'select id, node, kind, payload, until_day from world_modifiers order by id');
 const declare = async (s: Server, node: NodeId): Promise<string> => (await admin(s, 'siege', { node, intensity: 2 })).after.id;
 
 /** Finish one of the quests of this siege and hand it in to the elder of the besieged town. */
-async function help(s: Server, b: Bot, siege: string): Promise<void> {
+async function help(db: string, b: Bot, siege: string): Promise<void> {
   dev(b, { k: 'god', on: true });
-  const { openQuests } = (await admin(s, 'overview')).sieges.find((x: any) => x.id === siege);
+  const open = await openQuests(db, siege);
   // Hard to do by hand for a bot, but handed in like any other.
-  const quest = openQuests.find((q: any) => q.kind === 'siege_clear') ?? openQuests[0];
+  const quest = open.find((q) => q.kind === 'siege_clear') ?? open[0];
   dev(b, { k: 'quest', id: quest.id, progress: 100 });
   await b.waitFor('the siege quest', () => quests(b).some((q) => q.def.id === quest.id && q.status === 'ready'));
   await elder(b, 'stonewake');
@@ -52,14 +58,14 @@ describe('restart: sieges', () => {
     await admin(s, `siege/${won}/end`, { outcome: 'victory' });
     const id = await declare(s, 'stonewake');
     await admin(s, `siege/${id}/set`, { day: 3.2, meter: 12 });
-    await help(s, b, id);
-    const half = (await admin(s, 'overview')).sieges.find((x: any) => x.id === id).openQuests[0];
+    await help(db, b, id);
+    const half = (await openQuests(db, id))[0];
     dev(b, { k: 'quest', id: half.id, progress: 0 });
     await b.waitFor('another siege quest', () => quests(b).some((q) => q.def.id === half.id));
     await admin(s, 'clock', { scale: 45 });
     // More than the 5 seconds between two saves of the meter.
     await sleep(5500);
-    const [before, log, me] = [await admin(s, 'overview'), quests(b), progress(b)];
+    const [before, blessings, log, me] = [await details(db), await modifiers(db), quests(b), progress(b)];
     const mine = siegesOf(b).find((x) => x.id === id)!.contributed;
     expect(mine.mine).toBeGreaterThan(0);
     s.child.process.kill('SIGKILL');
@@ -67,18 +73,22 @@ describe('restart: sieges', () => {
     await sleep(2000);
 
     const back = await returnTo(db, hero, ENV);
-    const after = await admin(back, 'overview');
-    expect(after.clock.daysPerHour).toBeCloseTo(45, 6);
-    expect(after.sieges.map((x: any) => x.id)).toEqual(before.sieges.map((x: any) => x.id));
-    for (const [i, was] of before.sieges.entries()) {
-      const is = after.sieges[i];
-      for (const k of ['nodeId', 'fromNodeId', 'stage', 'intensity', 'outcome', 'declaredBy', 'startedDay', 'bossSpawned', 'bossKilled', 'openQuests', 'contributors'] as const) expect(is[k], k).toEqual(was[k]);
+    const overview = await admin(back, 'overview'), after = overview.sieges;
+    expect(overview.daysPerRealHour).toBeCloseTo(45, 6);
+    expect(after.map((x: any) => x.id)).toEqual(before.map((x) => x.id));
+    for (const [i, was] of before.entries()) {
+      const is = after[i];
+      expect([is.node, is.from, is.stage, is.intensity, is.outcome]).toEqual([was.node, was.from_node, was.stage, was.intensity, was.outcome]);
       // Up to one save interval older, or a moment further on; never the two seconds without a server.
       expect(Math.abs(is.days - was.days)).toBeLessThan(0.1);
       expect(Math.abs(is.meter - was.meter)).toBeLessThan(4);
     }
-    expect(after.modifiers).toEqual(before.modifiers);
-    expect(after.modifiers).toHaveLength(1);
+    expect(overview.modifiers).toHaveLength(1);
+    // And what the new server has written since is still the same.
+    await sleep(5500);
+    expect(await modifiers(db)).toEqual(blessings);
+    const same = ({ meter: _m, days: _d, ...rest }: any): object => rest;
+    expect((await details(db)).map(same)).toEqual(before.map(same));
     await back.b.waitFor('the news of the siege', () => siegesOf(back.b).some((x) => x.id === id));
     const now = siegesOf(back.b).find((x) => x.id === id)!;
     expect(now.contributed).toEqual(mine);
@@ -86,7 +96,7 @@ describe('restart: sieges', () => {
     await back.b.waitFor('the quest log', () => quests(back.b).length > 0);
     expect(quests(back.b).map((q) => [q.def, q.progress, q.status])).toEqual(log.map((q) => [q.def, q.progress, q.status]));
     expect(progress(back.b)).toMatchObject({ level: me.level, xp: me.xp, inv: me.inv });
-    console.log(`kill -9: siege of ${now.node} in ${now.stage}, meter ${now.meter.toFixed(1)}, day ${now.days.toFixed(2)}, ${now.contributed.mine} points by this player, 1 modifier, clock at ${after.clock.daysPerHour} days per hour`);
+    console.log(`kill -9: siege of ${now.node} in ${now.stage}, meter ${now.meter.toFixed(1)}, day ${now.days.toFixed(2)}, ${now.contributed.mine} points by this player, 1 modifier, clock at ${overview.daysPerRealHour} days per hour`);
   }, 120_000);
 
   it('kill -9 in the very moment a siege is decided: siege, map, modifiers and every reward, or nothing', async () => {
@@ -99,11 +109,11 @@ describe('restart: sieges', () => {
       const b = await play(s.url, here);
       await settleTown(b, 'stonewake');
       const id = await declare(s, 'stonewake');
-      await help(s, b, id);
+      await help(db, b, id);
       const gone = await play(s.url, away);
-      await help(s, gone, id);
+      await help(db, gone, id);
       await gone.close();
-      await until('them to have left', async () => (await admin(s, 'overview')).players.online === 1);
+      await until('them to have left', async () => (await admin(s, 'overview')).online.length === 1);
       const look = async (): Promise<any> => (await sql(db, `select s.outcome, (select stronghold from nodes where id = s.from_node) as enemy, (select count(*)::int from world_modifiers) as modifiers,
         (select count(*)::int from pending_rewards where character_id = $2) as promised, (select level * 100000 + xp from characters where id = $1) as mine, (select count(*)::int from character_items where character_id = $1) as items,
         (select count(*)::int from admin_audit where action = 'siege.end') as audited from sieges s`, [here.character.id, away.character.id]))[0];

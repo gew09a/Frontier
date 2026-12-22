@@ -16,7 +16,8 @@ import { ApiError, type ApiErrorCode } from '../http/errors.ts';
  * single message type is different: that is what a held key or a mashed button looks like, and it
  * only costs the surplus messages.
  *
- * HTTP requests come through here too: see `readBody`, `bearerToken` and `clientAddress` below.
+ * HTTP requests come through here too: see `readBody`, `readDirective`, `readQuery`,
+ * `bearerToken` and `clientAddress` below.
  */
 
 /** 30 commands with full-precision floats are ~2 KB, so this is generous for every real message. */
@@ -114,29 +115,49 @@ export function createValidator(startedAt: number): Validator {
 
 // ── HTTP ────────────────────────────────────────────────────────────────────────
 
-/** The longest legal body is a login: well under 1 KB. */
+/** What anybody may send. The longest legal body is a login: well under 1 KB. */
 export const MAX_BODY_BYTES = 4096;
+/** For administrators: a directive with every text at full length, in any script. */
+export const MAX_DIRECTIVE_BYTES = 64 * 1024;
 
 /**
  * Reads and validates a JSON body. Every way it can be wrong ends in an ApiError that says how;
  * `codes` gives single fields an error code of their own.
  */
 export async function readBody<T>(req: IncomingMessage, schema: ZodType<T>, codes: Readonly<Record<string, ApiErrorCode>> = {}): Promise<T> {
+  const parsed = schema.safeParse(await readJson(req, MAX_BODY_BYTES));
+  if (parsed.success) return parsed.data;
+  // The messages name the rule, never the value: it may be a password.
+  const issue = parsed.error.issues[0];
+  throw new ApiError(codes[String(issue?.path[0])] ?? 'invalid', issue?.message ?? 'The request was not accepted.');
+}
+
+/** For a body with a directive in it. A person is editing that, so they hear about everything that is wrong, by its place in the directive. */
+export async function readDirective<T>(req: IncomingMessage, schema: ZodType<T>): Promise<T> {
+  const parsed = schema.safeParse(await readJson(req, MAX_DIRECTIVE_BYTES));
+  if (parsed.success) return parsed.data;
+  const issues = parsed.error.issues.slice(0, 50).map((i) => ({ path: i.path[0] === 'directive' ? i.path.slice(1) : i.path, message: i.message }));
+  throw new ApiError('invalid', 'The directive does not have the right form.', null, { status: 422, details: { issues } });
+}
+
+/** The parameters after the question mark. */
+export function readQuery<T>(url: URL, schema: ZodType<T>): T {
+  const parsed = schema.safeParse(Object.fromEntries(url.searchParams));
+  if (parsed.success) return parsed.data;
+  const issue = parsed.error.issues[0];
+  throw new ApiError('invalid', `${issue?.path.join('.') ?? 'query'}: ${issue?.message ?? 'not accepted'}`);
+}
+
+async function readJson(req: IncomingMessage, maxBytes: number): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
   // Leaving the loop must not cut the connection, or the answer would never arrive.
   for await (const chunk of req.iterator({ destroyOnReturn: false }) as AsyncIterable<Buffer>) {
     size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw new ApiError('too_large', `The request is larger than ${MAX_BODY_BYTES} bytes.`);
+    if (size > maxBytes) throw new ApiError('too_large', `The request is larger than ${maxBytes} bytes.`);
     chunks.push(chunk);
   }
-  let raw: unknown;
-  try { raw = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw new ApiError('invalid', 'The request is not valid JSON.'); }
-  const parsed = schema.safeParse(raw);
-  if (parsed.success) return parsed.data;
-  // The messages name the rule, never the value: it may be a password.
-  const issue = parsed.error.issues[0];
-  throw new ApiError(codes[String(issue?.path[0])] ?? 'invalid', issue?.message ?? 'The request was not accepted.');
+  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw new ApiError('invalid', 'The request is not valid JSON.'); }
 }
 
 /** The token of an `Authorization: Bearer` header, or null. Whether it is worth anything is for the accounts to say. */

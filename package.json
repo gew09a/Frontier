@@ -20,6 +20,7 @@
     "verify:m3": "node scripts/verify-m3.mjs",
     "verify:m4": "node scripts/verify-m4.mjs",
     "verify:m5": "node scripts/verify-m5.mjs",
+    "verify:m6": "node scripts/verify-m6.mjs",
     "build": "npm run build -w @frontier/client",
     "dev:server": "tsx watch packages/server/src/main.ts",
     "dev:client": "npm run dev -w @frontier/client"

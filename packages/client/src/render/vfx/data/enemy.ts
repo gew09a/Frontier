@@ -122,6 +122,19 @@ export const ENEMY_FX: Readonly<Record<string, AbilityFx>> = {
       { k: 'decal', style: 'shock', ramp: 'shadow', stage: [1.4, 3], ms: 420, r: [0.6, 3.4], width: 0.9, ease: 'outQ', hold: 0.2 },
     ],
   },
+  // A burning body goes off. Same 3 m as the circle that warned of it.
+  e_burning_death: {
+    // The 1.4 s before it goes off. The corpse's own coals tell it too; this is for anyone who ever casts it standing up.
+    cast: {
+      anchor: 'chest',
+      gather: { shape: 'flame', ramp: 'ember', rate: [8, 30], r: 1.1, size: 0.12, long: 1.8, glow: 1, stage: [3, 0.2] },
+    },
+    land: [
+      ...blast(3),
+      { k: 'burst', shape: 'flame', at: 40, n: 24, ramp: 'ember', stage: [0.3, 3.6], glow: 1, life: [340, 600], size: [0.3, 0.55], long: 2, stretch: 0.12, tipFirst: true, from: { k: 'rim', r: 2.45, jitter: 0.25, y: 0.1 }, out: [0.6, 1.6], up: [2.4, 5], drag: 3 },
+      { k: 'shake', amount: 0.3 },
+    ],
+  },
   e_call_cinders: {
     cast: {
       anchor: 'chest',

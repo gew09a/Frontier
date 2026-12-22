@@ -6,7 +6,7 @@ import { NEUTRAL_MODS, type ActiveAura, type Attacker } from './model.ts';
 import { stopCasting } from './stopCasting.ts';
 
 /** Republish after any change: modifiers for the simulation, a fresh array for snapshots. */
-function refresh(e: Entity): void {
+export function refreshAuras(e: Entity): void {
   e.mods = e.activeAuras.length > 0 ? auraMods(e.activeAuras) : NEUTRAL_MODS;
   e.auras = e.activeAuras.map((a): WireAura => ({
     id: a.def.id, src: a.by.id, end: a.end === Infinity ? 0 : Math.round(a.end * 10) / 10, dur: a.def.durationMs, n: a.stacks,
@@ -34,7 +34,7 @@ export function applyAura(zone: Zone, e: Entity, id: string, by: Attacker, at: n
     e.activeAuras.push({ def, by, stacks: 1, end, nextTick: at + every });
     emitAura(zone, e, id, by.id, true);
   }
-  refresh(e);
+  refreshAuras(e);
   if (def.stun) stopCasting(zone, e, 'stunned', by.id);
 }
 
@@ -46,7 +46,7 @@ export function removeAuras(zone: Zone, e: Entity, which: (a: ActiveAura) => boo
   const gone = e.activeAuras.filter(which);
   if (gone.length === 0) return false;
   e.activeAuras = e.activeAuras.filter((a) => !gone.includes(a));
-  refresh(e);
+  refreshAuras(e);
   for (const a of gone) emitAura(zone, e, a.def.id, a.by.id, false);
   return true;
 }

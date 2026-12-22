@@ -1,4 +1,4 @@
-import { CORPSE_MS, ENEMIES, RESPAWN_AURA, removeThreat } from '@frontier/shared';
+import { CORPSE_MS, ENEMIES, ENEMY_ABILITIES, RESPAWN_AURA, removeThreat } from '@frontier/shared';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import { teleportPlayer } from '../teleport.ts';
 import { onEnemyDied, onPlayerDied } from '../../world/events.ts';
@@ -11,19 +11,23 @@ import { clearQueue, resetCasting } from './playerCasts.ts';
 import { grantKillXp } from './progression.ts';
 import { snapshotAttacker } from './rules.ts';
 import { stopCasting } from './stopCasting.ts';
-import { cancelTelegraphs } from './telegraphs.ts';
+import { cancelTelegraphs, warnAt } from './telegraphs.ts';
 
 /** Hit points ran out. Called once per life, by whoever dealt the last blow. */
 export function die(zone: Zone, e: Entity, by: number | null): void {
   if (e.state === 'dead') return;
   stopCasting(zone, e, 'dead');
+  const last = e.kind === 'enemy' ? e.activeAuras.find((a) => a.def.onDeath)?.def.onDeath : undefined;
   e.hp = 0;
   e.state = 'dead';
   e.activeAuras = [];
   e.auras = [];
   e.mods = NEUTRAL_MODS;
   emitAt(zone, { e: 'death', id: e.id, by }, e.move.x, e.move.z);
-  if (e.kind === 'player') playerDied(zone, e); else if (e.kind === 'enemy') enemyDied(zone, e);
+  if (e.kind === 'player') playerDied(zone, e); else if (e.kind === 'enemy') {
+    enemyDied(zone, e);
+    if (last) warnAt(zone, e, ENEMY_ABILITIES[last]!, e.move.x, e.move.z);
+  }
 }
 
 function playerDied(zone: Zone, p: PlayerEntity): void {

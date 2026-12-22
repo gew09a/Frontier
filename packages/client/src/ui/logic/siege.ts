@@ -1,5 +1,5 @@
 import {
-  COUNTER_OFFENSIVE, CONTRIBUTION, ENEMIES, HOLD_THRESHOLD, isAtFloor, NODES, SIEGE_DAYS, SIEGE_KIND_TO_CONTRIBUTION, STAGES, STRONGHOLD_NAMES, TIER_NAMES,
+  AFFIXES, COUNTER_OFFENSIVE, CONTRIBUTION, ENEMIES, HOLD_THRESHOLD, isAtFloor, NODES, SIEGE_DAYS, SIEGE_KIND_TO_CONTRIBUTION, STAGES, STRONGHOLD_NAMES, TIER_NAMES,
   type NodeId, type QuestDef, type SiegeStage, type WireModifier, type WireNode, type WireSiege,
 } from '@frontier/shared';
 import { aThing, nameOf } from './world.ts';
@@ -164,6 +164,6 @@ export function modifierText(m: WireModifier): string {
   switch (m.kind) {
     case 'counter_offensive': return `${pct(COUNTER_OFFENSIVE.damageMult)} damage on enemy ground, ${pct(COUNTER_OFFENSIVE.nodeXpMult)} town growth${where}`;
     case 'loot': return `Better loot${where}`;
-    case 'affix': return `Changes the enemies${where}`;
+    case 'affix': { const a = Object.values(AFFIXES).find((x) => x.label === m.label); return a ? `Enemies${where} ${a.effect}` : `Changes the enemies${where}`; }
   }
 }

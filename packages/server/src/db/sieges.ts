@@ -1,8 +1,9 @@
 import type { NodeId, QuestDef, SiegeOutcome, SiegeStage } from '@frontier/shared';
 import type { ContributionRecord, HistoryRecord, ModifierRecord, RewardRecord, SiegeQuestRecord, SiegeRecord } from '../world/types.ts';
 import type { Sql } from './database.ts';
+import { writeDecisions, type DecisionRecord } from './directives.ts';
 
-/** Sieges, their quests and contributions, modifiers, waiting rewards and the audit log, as rows. */
+/** Sieges, their quests and contributions, modifiers, waiting rewards and the audit log, as rows. Directives are in directives.ts. */
 
 /** Everything besides nodes and clocks that one moment of the world may consist of. */
 export interface SiegeChanges {
@@ -14,6 +15,8 @@ export interface SiegeChanges {
   rewards: readonly RewardRecord[];
   history: readonly HistoryRecord[];
   audits: readonly AuditRecord[];
+  /** Approved directives whose consequences are part of this moment. */
+  decisions: readonly DecisionRecord[];
 }
 
 /** One request to the admin API, whether it was granted or not. */
@@ -24,6 +27,8 @@ export interface AuditRecord {
   actor: string;
   address: string;
   action: string;
+  /** What it was about: the id of a siege or a directive, or a town. */
+  target: string | null;
   request: unknown;
   ok: boolean;
   before: unknown;
@@ -102,11 +107,16 @@ export async function writeSieges(sql: Sql, c: SiegeChanges): Promise<void> {
       `insert into world_history (id, day, kind, node, siege_id, text) select * from jsonb_to_recordset($1::jsonb) as h(id uuid, day double precision, kind text, node text, "siegeId" text, text text) on conflict (id) do nothing`,
       [JSON.stringify(c.history)]);
   }
-  if (c.audits.length > 0) {
-    await sql(
-      `insert into admin_audit (id, at, actor, address, action, request, ok, before, after, message)
-       select a.id, to_timestamp(a.at / 1000), a.actor, a.address, a.action, a.request, a.ok, a.before, a.after, a.message
-       from jsonb_to_recordset($1::jsonb) as a(id uuid, at double precision, actor text, address text, action text, request jsonb, ok boolean, before jsonb, after jsonb, message text) on conflict (id) do nothing`,
-      [JSON.stringify(c.audits)]);
-  }
+  await writeDecisions(sql, c.decisions);
+  await writeAudits(sql, c.audits);
+}
+
+/** Also used on its own, for requests that do not touch the world. */
+export async function writeAudits(sql: Sql, audits: readonly AuditRecord[]): Promise<void> {
+  if (audits.length === 0) return;
+  await sql(
+    `insert into admin_audit (id, at, actor, address, action, target, request, ok, before, after, message)
+     select a.id, to_timestamp(a.at / 1000), a.actor, a.address, a.action, a.target, a.request, a.ok, a.before, a.after, a.message
+     from jsonb_to_recordset($1::jsonb) as a(id uuid, at double precision, actor text, address text, action text, target text, request jsonb, ok boolean, before jsonb, after jsonb, message text) on conflict (id) do nothing`,
+    [JSON.stringify(audits)]);
 }

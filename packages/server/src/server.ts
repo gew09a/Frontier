@@ -4,9 +4,12 @@ import { performance } from 'node:perf_hooks';
 import { FRONTIER, SANDBOX, type ZoneDef } from '@frontier/shared';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
-import { assertRunnable, usableAdminToken, type ServerConfig } from './config.ts';
+import { DM_DEFAULTS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
 import { DatabaseUnavailable } from './db/database.ts';
 import { openPersistence } from './db/persistence.ts';
+import { createDungeonMaster } from './dm/dungeonMaster.ts';
+import { createMockProvider } from './dm/mock.ts';
+import { createOpenAiProvider } from './dm/openai.ts';
 import { addApiRoutes } from './http/api.ts';
 import { ApiError, UNAVAILABLE } from './http/errors.ts';
 import { createRouter, sendError, sendJson } from './http/router.ts';
@@ -16,7 +19,8 @@ import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
 import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts';
 
-export interface StartOptions extends Partial<ServerConfig> {
+export interface StartOptions extends Partial<Omit<ServerConfig, 'dm'>> {
+  dm?: Partial<DmConfig>;
   /** Defaults to the sandbox and the frontier. Tests pass their own layouts. */
   zones?: readonly ZoneDef[];
   /** Fixes all simulation randomness. */
@@ -51,7 +55,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
     ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, devCommands: opts.devCommands ?? !production,
-    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null,
+    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
   };
   assertRunnable(config);
   const log = opts.log ?? ((line: string) => console.log(`[server] ${line}`));
@@ -89,6 +93,9 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   };
 
   const gateway = createGateway(http, world, { ...config, persistence, log });
+  const { everyDays, openAiKey: key, openAiModel: model, openAiBaseUrl: baseUrl } = config.dm;
+  // It works beside the simulation and can only propose: what it wants waits until an administrator approves it.
+  const dm = persistence && world.living ? createDungeonMaster({ world: world.living, persistence, providers: [createOpenAiProvider({ key, model, baseUrl }), createMockProvider()], everyDays, log }) : null;
   addApiRoutes(router, {
     persistence, devCommands: config.devCommands, trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale,
     startZone: world.startZone.def.id, accepting: () => closing === undefined, evict: gateway.evict,
@@ -128,12 +135,13 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     sendJson(res, h.ok ? 200 : 503, { ...h, interval: { mean, p95 } });
   });
   addAdminRoutes(router, {
-    token: usableAdminToken(config, log), persistence, control: createWorldControl({ world, dayMs: config.dayMs, health }),
+    token: usableAdminToken(config, log), persistence, control: createWorldControl({ world, dayMs: config.dayMs, health }), dm,
     trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale, accepting: () => closing === undefined, log,
   });
 
   const close = (): Promise<string[]> => closing ??= (async () => {
     clearInterval(watchdog);
+    dm?.stop();
     loop.stop();
     // Everyone leaves first, which hands their final state to the saver; then we wait for it.
     const sockets = gateway.close();

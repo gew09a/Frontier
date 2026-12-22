@@ -17,6 +17,8 @@ export interface WorldSave extends SiegeChanges {
   clockMs: number;
   dayMs: number | null;
   nodes: readonly NodeState[];
+  /** How many characters are in the world. */
+  online: number;
   /** Characters whose changes belong to the same moment and must not be stored without the nodes, or the other way round. */
   characters: readonly CharacterSave[];
 }
@@ -63,7 +65,7 @@ export function createWorldRows(db: Database): WorldRows {
     open: () => db.tx(async (sql) => {
       await sql('insert into world_state default values on conflict do nothing');
       const lease = randomUUID();
-      const state = await sql<{ day: number; clock_ms: number; day_ms: number | null; save_version: string; counter_batch: string }>('update world_state set lease = $1 returning day, clock_ms, day_ms, save_version, counter_batch', [lease]);
+      const state = await sql<{ day: number; clock_ms: number; day_ms: number | null; save_version: string; counter_batch: string }>('update world_state set lease = $1, online = 0 returning day, clock_ms, day_ms, save_version, counter_batch', [lease]);
       const w = state.rows[0]!;
       let nodes = (await sql<NodeRow>('select id, owner, tier, xp, stronghold, stronghold_growth, pressure, ruined, pvp_enabled from nodes')).rows;
       if (nodes.length === 0 && w.save_version === '0') {
@@ -76,8 +78,8 @@ export function createWorldRows(db: Database): WorldRows {
       return { day: w.day, clockMs: w.clock_ms, dayMs: w.day_ms, nodes: nodes.map(fromRow), ...(await readSieges(sql)), lease, version: Number(w.save_version), counterBatch: Number(w.counter_batch) };
     }),
 
-    save: ({ lease, version, day, clockMs, dayMs, nodes, characters, ...sieges }) => db.tx(async (sql) => {
-      const world = await sql('update world_state set save_version = $2, day = $3, clock_ms = $4, day_ms = $5, updated_at = now() where lease = $1 and save_version < $2', [lease, version, day, clockMs, dayMs]);
+    save: ({ lease, version, day, clockMs, dayMs, nodes, online, characters, ...sieges }) => db.tx(async (sql) => {
+      const world = await sql('update world_state set save_version = $2, day = $3, clock_ms = $4, day_ms = $5, online = $6, updated_at = now() where lease = $1 and save_version < $2', [lease, version, day, clockMs, dayMs, online]);
       if (world.count !== 1) return { world: false, characters: [] };
       if (nodes.length > 0) {
         await sql(

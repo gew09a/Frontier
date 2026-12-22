@@ -106,6 +106,13 @@
 .moment.is-small { min-width: 0; padding: 4px 42px 5px 26px; gap: 10px; }
 .moment.is-small .moment__art { width: 38px; height: 38px; margin: -4px 0 -4px 6px; } .moment.is-small .moment__title { font-size: 18px; } .moment.is-small .moment__sub { display: none; }
 
+/* ── A rumor: a scrap of paper somebody pressed into my hand ───────────────── */
+.rumor { position: absolute; left: 14px; top: 66px; width: 318px; padding: 13px 20px 16px 18px; color: var(--on-parch); background: linear-gradient(174deg, var(--parch-hi) 0 9%, var(--parch) 9%); clip-path: polygon(0 5px, 12% 0, 31% 4px, 55% 1px, 78% 5px, 100% 0, calc(100% - 3px) 34%, 100% 62%, calc(100% - 4px) 100%, 81% calc(100% - 4px), 58% 100%, 37% calc(100% - 5px), 14% 100%, 3px calc(100% - 3px), 0 58%, 4px 27%); }
+.rumor::before { content: ""; position: absolute; inset: 0; border: solid var(--parch-lo); border-width: 0 0 6px 4px; }
+.rumor__h { position: relative; font: 700 13px/1.2 var(--sans); color: #7a3f8f; }
+.rumor__t { position: relative; margin-top: 4px; font: italic 400 18px/1.36 var(--serif); overflow-wrap: anywhere; }
+.rumors { filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)); }
+
 /* ── Talking to an elder ──────────────────────────────────────────────────── */
 .win--offers { left: 16px; top: 66px; width: 392px; }
 .offers__place { margin: -3px 0 8px; font-size: 13px; color: var(--on-parch-dim); }

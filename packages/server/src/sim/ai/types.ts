@@ -43,7 +43,7 @@ export interface EnemyAi {
   nextRetreatAt: number;
 }
 
-/** Orders of a reinforcement: along the road, and then make trouble at the gate. */
+/** Orders of someone on a road. Reinforcements walk it once and make trouble at the gate; patrols go back and forth. */
 export interface March {
   path: readonly { x: number; z: number }[];
   next: number;
@@ -51,8 +51,9 @@ export interface March {
   aside: number;
   /** Stands at the gate. */
   arrived: boolean;
-  /** Which siege it belongs to; null once that is over, and then it leaves. */
+  /** Which siege (or patrol) it belongs to; null once that is over, and then it leaves. */
   siege: string | null;
+  patrol: boolean;
 }
 
 export interface AiState {

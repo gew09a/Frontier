@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { INVENTORY_SIZE, RANGE_TOLERANCE, canEquip, rollLoot, type GearSlot, type ItemInstance } from '@frontier/shared';
+import { spoilsBonus } from '../../world/modifiers.ts';
 import type { EnemyEntity, PlayerEntity } from '../entities.ts';
 import { emitAt, type Zone } from '../zone.ts';
 import { recalcStats } from './progression.ts';
@@ -11,8 +12,9 @@ const EMPTY_CORPSE_MS = 4000;
 
 /** Personal loot: everyone who fought gets their own roll, usable by their class. */
 export function rollDrops(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
+  const bonus = spoilsBonus(zone, e);
   for (const p of earners) {
-    const items = rollLoot(e.def.loot, e.level, p.classId, zone.rng, randomUUID);
+    const items = rollLoot(e.def.loot, e.level, p.classId, zone.rng, randomUUID, bonus);
     if (items.length > 0) (e.loot ??= new Map()).set(p.id, items);
   }
 }

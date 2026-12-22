@@ -9,6 +9,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  * single deterministic frame:
  *   ?unit=brute&anim=slam&t=0.3[&yaw=30][&pitch=8][&dist=1][&dur=600]
  *   ?mode=sheet[&anim=ready][&sil=1][&game=1]   every unit; game=1 frames them as seen at 25 m
+ *   …&affix=swift|burning|armored|frenzied[&roused=1]   on unit, sheet and strip
  *   ?mode=strip&unit=brute&anim=slam&from=0&to=0.6[&n=6][&yaw=60]
  *   ?mode=env&cam=game|spawn|entry|arena|south|west|east|high|top[&units=1|fight|entry]
  *   ?node=…, ?mode=tiers, ?mode=fly, ?mode=build   the frontier; see world-mode.ts

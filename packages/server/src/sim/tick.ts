@@ -44,6 +44,6 @@ function publish(zone: Zone): void {
   for (const e of zone.entities.values()) {
     if (e.kind === 'enemy' && isAsleep(zone, e)) continue;
     zone.grid.update(e);
-    refreshWire(e, zone.collision);
+    refreshWire(e, zone.collision, zone.tick);
   }
 }

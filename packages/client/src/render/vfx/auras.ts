@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AURAS, type Rng, type WireAura } from '@frontier/shared';
+import { AURAS, type MobAffix, type Rng, type WireAura } from '@frontier/shared';
 import type { ClientEntity, GameContext } from '../../contracts.ts';
 import { ArcStyle } from './core/arcs.ts';
 import { clamp01, outBack } from './core/ease.ts';
@@ -24,6 +24,13 @@ const DRIPS: Readonly<Record<string, Drip>> = {
   renewing_light: { rate: 7, anchor: 'feet', spec: { shape: 'shard', n: 1, ramp: 'holy', stage: [0.6, 3], glow: 1, life: [800, 1200], size: [0.065, 0.11], long: 1.8, curve: 'soft', orbit: { r: [0.75, 0.45], h: [0.1, 2], turns: [0.3, 0.5], ease: 'lin' }, follow: true } },
   champion_enrage: { rate: 24, anchor: 'feet', spec: { shape: 'flame', n: 1, ramp: 'ember', stage: [0.4, 3.6], glow: 1, life: [360, 640], size: [0.12, 0.27], long: 2, tipFirst: true, from: { k: 'body' }, out: [0.1, 0.4], up: [1.4, 3], drag: 0.8 } },
   frost_nova: { rate: 3, anchor: 'feet', spec: { shape: 'shard', n: 1, ramp: 'frost', stage: [0, 1.8], glow: 0.6, life: [500, 800], size: [0.035, 0.06], long: 1.6, curve: 'soft', from: { k: 'disc', r: 0.6, y: 0.2 }, up: [0.3, 0.9], drag: 0.6, align: 'tumble', spin: [2, 5] } },
+  // Dungeon master affixes. A whole garrison wears them, so they stay thin; the paint does most of the telling.
+  affix_swift: { rate: 11, anchor: 'feet', spec: { shape: 'shard', n: 1, ramp: 'frost', stage: [0, 0.8], glow: 1, life: [360, 560], size: [0.045, 0.07], long: 11, curve: 'soft', orbit: { r: [0.85, 0.7], h: [0.15, 1.7], turns: [0.35, 0.6], ease: 'lin' }, follow: true } },
+  affix_burning: { rate: 8, anchor: 'feet', spec: { shape: 'flame', n: 1, ramp: 'fire', stage: [0.4, 3.4], glow: 1, life: [340, 600], size: [0.1, 0.22], long: 2, tipFirst: true, from: { k: 'body' }, out: [0.05, 0.3], up: [1.1, 2.4], drag: 0.8 } },
+  affix_armored: { rate: 1.6, anchor: 'feet', spec: { shape: 'shard', n: 1, ramp: 'steel', stage: [0, 1.4], glow: 1, life: [240, 380], size: [0.05, 0.08], long: 1.4, curve: 'soft', from: { k: 'body' }, out: [0.3, 0.7] } },
+  affix_frenzied: { rate: 2.5, anchor: 'feet', spec: { shape: 'shard', n: 1, ramp: 'rage', stage: [1, 3.2], glow: 0.9, life: [380, 620], size: [0.05, 0.09], long: 2.2, from: { k: 'body' }, out: [0.1, 0.4], up: [0.8, 1.8], drag: 0.8 } },
+  frenzy: { rate: 15, anchor: 'feet', spec: { shape: 'flame', n: 1, ramp: 'rage', stage: [0.5, 3.4], glow: 1, life: [320, 560], size: [0.1, 0.2], long: 2.3, tipFirst: true, from: { k: 'body' }, out: [0.1, 0.5], up: [1.6, 3.2], drag: 0.8 } },
+  searing: { rate: 6, anchor: 'feet', spec: { shape: 'flame', n: 1, ramp: 'fire', stage: [0.4, 3.4], glow: 1, life: [300, 520], size: [0.07, 0.14], long: 1.8, tipFirst: true, from: { k: 'body' }, out: [0.05, 0.3], up: [0.9, 2], drag: 0.8 } },
   crippling_ash: { rate: 7, anchor: 'feet', spec: { shape: 'puff', n: 1, ramp: 'soot', stage: [1.6, 3.6], life: [420, 700], size: [0.09, 0.18], curve: 'puff', orbit: { r: [0.7, 0.55], h: [0.12, 0.35], turns: [0.4, 0.8], ease: 'lin' }, align: 'tumble', spin: [1, 3], follow: true } },
 };
 
@@ -100,6 +107,13 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
       const now = ctx.state.serverNow(), me = ctx.state.me;
       let any = false;
       for (const e of ctx.state.entities.values()) {
+        if (e.kind === 'enemy') {
+          // The paint holds at any distance and on corpses; only the sparks below have a range.
+          const affix = (e.meta.affix ?? null) as MobAffix | null;
+          let roused = false;
+          if (affix === 'frenzied') for (const a of e.auras) if (a.id === 'frenzy') roused = true;
+          e.view?.setAffix?.(affix, roused);
+        }
         if (e.auras.length === 0 || e.state === 'dead') continue;
         if (me && (e.x - me.x) ** 2 + (e.z - me.z) ** 2 > RANGE_SQ) continue;
         any = true;

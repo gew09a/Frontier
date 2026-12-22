@@ -21,5 +21,6 @@ export default defineConfig({
       '/api': { target: `http://127.0.0.1:${serverPort}` },
     },
   },
-  build: { target: 'es2023', chunkSizeWarningLimit: 1200 },
+  // Two pages: the game, and the game master's desk, which must not drag the game along.
+  build: { target: 'es2023', chunkSizeWarningLimit: 1200, rolldownOptions: { input: ['index.html', 'admin.html'] } },
 });

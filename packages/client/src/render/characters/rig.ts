@@ -86,27 +86,83 @@ export function createRig(spec: RigSpec): Rig {
   return { spec, names, index, parent: Int16Array.from(parents), rest: Float32Array.from(rest), extras };
 }
 
+/**
+ * A joint is not a scene object. As THREE.Bones, forty per character, they were walked by the scene's
+ * matrix update, by the visibility pass and by the shadow pass, every frame, whether anyone moved or not.
+ */
+export interface Joint { readonly name: string; readonly parent: Joint | null; readonly position: THREE.Vector3; readonly quaternion: THREE.Quaternion; readonly scale: THREE.Vector3 }
+
 export interface SkeletonInstance {
-  skeleton: THREE.Skeleton;
-  bones: THREE.Bone[];
-  root: THREE.Bone;
+  skeleton: PoseSkeleton;
+  bones: Joint[];
+  root: Joint;
   /** 16 floats read by the shaders: see toon.ts for the layout. */
-  fx: Float32Array | number[];
+  fx: Float32Array;
+  /** Joints to matrices, in model space. Call after posing; the upload happens when it is next drawn. */
+  commit(): void;
+  /** Where a point given in the rest pose has gone with its bone, in model space. */
+  carry(bone: number, x: number, y: number, z: number, out: THREE.Vector3): THREE.Vector3;
+}
+
+/** What the renderer needs of a skeleton: a texture of matrices. It is only sent again when a pose changed. */
+class PoseSkeleton extends THREE.Skeleton {
+  dirty = true;
+  constructor(count: number) {
+    super([], []);
+    const size = Math.max(4, Math.ceil(Math.sqrt(count * 4) / 4) * 4);
+    this.boneMatrices = new Float32Array(size * size * 4);
+    this.boneTexture = new THREE.DataTexture(this.boneMatrices, size, size, THREE.RGBAFormat, THREE.FloatType);
+    this.boneTexture.needsUpdate = true;
+  }
+  override update(): void {
+    if (!this.dirty || !this.boneTexture) return;
+    this.dirty = false;
+    this.boneTexture.needsUpdate = true;
+  }
 }
 
 /** One live skeleton. Bone 0 is detached: its "matrix" carries shader state, not a transform. */
 export function instantiateRig(rig: Rig): SkeletonInstance {
-  const bones: THREE.Bone[] = [], inverses: THREE.Matrix4[] = [];
-  for (let i = 0; i < rig.names.length; i++) {
-    const b = new THREE.Bone();
-    b.name = rig.names[i]!;
-    const p = rig.parent[i]!;
-    const x = rig.rest[i * 3]!, y = rig.rest[i * 3 + 1]!, z = rig.rest[i * 3 + 2]!;
-    if (p >= 0) { b.position.set(x - rig.rest[p * 3]!, y - rig.rest[p * 3 + 1]!, z - rig.rest[p * 3 + 2]!); bones[p]!.add(b); }
-    bones.push(b);
-    inverses.push(i === B.fx ? new THREE.Matrix4() : new THREE.Matrix4().makeTranslation(-x, -y, -z));
+  const n = rig.names.length, bones: Joint[] = [], { parent, rest } = rig;
+  for (let i = 0; i < n; i++) {
+    const p = parent[i]!, position = new THREE.Vector3();
+    if (p >= 0) position.set(rest[i * 3]! - rest[p * 3]!, rest[i * 3 + 1]! - rest[p * 3 + 1]!, rest[i * 3 + 2]! - rest[p * 3 + 2]!);
+    bones.push({ name: rig.names[i]!, parent: p >= 0 ? bones[p]! : null, position, quaternion: new THREE.Quaternion(), scale: new THREE.Vector3(1, 1, 1) });
   }
-  const fxBone = bones[B.fx]!;
-  fxBone.matrixAutoUpdate = false;
-  return { skeleton: new THREE.Skeleton(bones, inverses), bones, root: bones[B.root]!, fx: fxBone.matrixWorld.elements };
+  const skeleton = new PoseSkeleton(n), out = skeleton.boneMatrices as Float32Array;
+  // Model-space joint origins; the rotation part is shared with `out`.
+  const org = new Float32Array(n * 3);
+  // Not bone 0: its last number is the affix, and nobody is born with one.
+  for (let i = 1; i < n; i++) out[i * 16 + 15] = 1;
+
+  return {
+    skeleton, bones, root: bones[B.root]!, fx: out.subarray(0, 16),
+    commit() {
+      for (let i = 1; i < n; i++) {
+        const { position: t, quaternion: q, scale: s } = bones[i]!, o = i * 16, p = parent[i]!;
+        const { x, y, z, w } = q, x2 = x + x, y2 = y + y, z2 = z + z, xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
+        const a0 = (1 - yy - zz) * s.x, a1 = (xy + wz) * s.x, a2 = (xz - wy) * s.x, b0 = (xy - wz) * s.y, b1 = (1 - xx - zz) * s.y, b2 = (yz + wx) * s.y, c0 = (xz + wy) * s.z, c1 = (yz - wx) * s.z, c2 = (1 - xx - yy) * s.z;
+        let tx = t.x, ty = t.y, tz = t.z;
+        if (p < 0) { out[o] = a0; out[o + 1] = a1; out[o + 2] = a2; out[o + 4] = b0; out[o + 5] = b1; out[o + 6] = b2; out[o + 8] = c0; out[o + 9] = c1; out[o + 10] = c2; } else {
+          // Parents come before their children, so their matrix is already this frame's.
+          const k = p * 16, m0 = out[k]!, m1 = out[k + 1]!, m2 = out[k + 2]!, m4 = out[k + 4]!, m5 = out[k + 5]!, m6 = out[k + 6]!, m8 = out[k + 8]!, m9 = out[k + 9]!, m10 = out[k + 10]!;
+          out[o] = m0 * a0 + m4 * a1 + m8 * a2; out[o + 1] = m1 * a0 + m5 * a1 + m9 * a2; out[o + 2] = m2 * a0 + m6 * a1 + m10 * a2;
+          out[o + 4] = m0 * b0 + m4 * b1 + m8 * b2; out[o + 5] = m1 * b0 + m5 * b1 + m9 * b2; out[o + 6] = m2 * b0 + m6 * b1 + m10 * b2;
+          out[o + 8] = m0 * c0 + m4 * c1 + m8 * c2; out[o + 9] = m1 * c0 + m5 * c1 + m9 * c2; out[o + 10] = m2 * c0 + m6 * c1 + m10 * c2;
+          tx = m0 * t.x + m4 * t.y + m8 * t.z + org[p * 3]!; ty = m1 * t.x + m5 * t.y + m9 * t.z + org[p * 3 + 1]!; tz = m2 * t.x + m6 * t.y + m10 * t.z + org[p * 3 + 2]!;
+        }
+        org[i * 3] = tx; org[i * 3 + 1] = ty; org[i * 3 + 2] = tz;
+        // Vertices are stored in the rest pose, so take the joint's own rest position off first.
+        const rx = rest[i * 3]!, ry = rest[i * 3 + 1]!, rz = rest[i * 3 + 2]!;
+        out[o + 12] = tx - (out[o]! * rx + out[o + 4]! * ry + out[o + 8]! * rz);
+        out[o + 13] = ty - (out[o + 1]! * rx + out[o + 5]! * ry + out[o + 9]! * rz);
+        out[o + 14] = tz - (out[o + 2]! * rx + out[o + 6]! * ry + out[o + 10]! * rz);
+      }
+      skeleton.dirty = true;
+    },
+    carry(i, x, y, z, v) {
+      const o = i * 16;
+      return v.set(out[o]! * x + out[o + 4]! * y + out[o + 8]! * z + out[o + 12]!, out[o + 1]! * x + out[o + 5]! * y + out[o + 9]! * z + out[o + 13]!, out[o + 2]! * x + out[o + 6]! * y + out[o + 10]! * z + out[o + 14]!);
+    },
+  };
 }

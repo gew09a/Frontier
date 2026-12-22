@@ -38,9 +38,9 @@ vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
 `;
 
 const SKIN_PARS = /* glsl */`
-attribute vec3 aFx;
+attribute vec4 aFx;
 attribute vec3 aSmooth;
-varying vec3 vFx;
+varying vec4 vFx;
 varying vec3 vSmooth;
 varying vec4 vCast;
 varying vec4 vRim;
@@ -48,7 +48,7 @@ varying vec4 vTint;
 varying vec4 vState;
 `;
 
-/** Column layout of the state "bone": cast rgb+intensity, rim rgb+strength, tint rgb+amount, flash/emissive/highlight/flash rim bias */
+/** Column layout of the state "bone": cast rgb+intensity, rim rgb+strength, tint rgb+amount, flash/emissive/highlight/affix (id + 0..0.9 strength or phase, see AFFIX_LOOK) */
 const SKIN_BODY = /* glsl */`
 {
   mat4 st = getBoneMatrix( 0.0 );
@@ -59,7 +59,7 @@ const SKIN_BODY = /* glsl */`
 `;
 
 const SKIN_FRAG_PARS = /* glsl */`
-varying vec3 vFx;
+varying vec4 vFx;
 varying vec3 vSmooth;
 varying vec4 vCast;
 varying vec4 vRim;
@@ -67,13 +67,41 @@ varying vec4 vTint;
 varying vec4 vState;
 `;
 
+/** Looks a dungeon master can put on any enemy. They change the paint, not the mesh, so they cost nothing to draw. */
+export const AFFIX_LOOK = { swift: 1, burning: 2, armored: 3, frenzied: 4 } as const;
 const SKIN_FRAG_COLOR = /* glsl */`
-  float castMask = vFx.y;
+  float castMask = vFx.y, affixGlow = 0.0;
+  int affix = int( floor( vState.w + 0.02 ) );
+  float affixK = clamp( ( vState.w - float( affix ) ) / 0.9, 0.0, 1.0 );
+  if ( affix > 0 ) {
+    float lum = dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) );
+    if ( affix == 1 ) {
+      // Swift: wind-bleached, with single plates catching the light in turn.
+      float glint = 1.0 - smoothstep( 0.03, 0.09, abs( fract( vFx.w - affixK + 0.5 ) - 0.5 ) );
+      glint *= 1.0 - step( 0.3, vFx.x );
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.29, 0.70, 0.68 ) * ( 0.50 + 1.5 * lum ), 0.66 * ( 1.0 - step( 0.3, vFx.x ) ) );
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.80, 1.0, 1.0 ), glint * 0.85 );
+      affixGlow = glint * 0.7;
+    } else if ( affix == 2 ) {
+      // Burning: charred black, and here and there a plate is live coal, each breathing on its own clock.
+      float coal = step( 0.80, vFx.w ), breath = 0.5 + 0.5 * sin( 6.2832 * ( affixK + vFx.w * 7.0 ) );
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.050, 0.026, 0.026 ), 0.74 * ( 1.0 - step( 0.5, vFx.x ) ) );
+      diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.46, 0.035, 0.015 ), vec3( 1.0, 0.27, 0.03 ), breath ), coal );
+      affixGlow = coal * ( 0.72 + 0.28 * breath );
+    } else if ( affix == 3 ) {
+      // Armored: slate. Only its own lights keep their colour.
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.17, 0.22, 0.31 ) * ( 0.42 + 1.25 * lum ) * ( 0.88 + 0.24 * vFx.w ), 0.82 * ( 1.0 - step( 0.3, vFx.x ) ) );
+    } else {
+      // Frenzied: blood up, and everything that glows glows red.
+      diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.35, 0.55, 0.52 ), 0.45 + 0.55 * affixK );
+      diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.80, 0.02, 0.02 ), vec3( 1.0, 0.09, 0.05 ), affixK ), step( 0.3, vFx.x ) );
+    }
+  }
   diffuseColor.rgb = mix( diffuseColor.rgb, vCast.rgb, castMask );
 `;
 
 const SKIN_FRAG_OUT = /* glsl */`
-  float glow = max( vFx.x * vState.y, castMask * vCast.a );
+  float glow = max( max( vFx.x, affixGlow ) * vState.y, castMask * vCast.a );
   {
     // Glowing facets still need form: hot toward the eye, saturated at the edge.
     float face = max( dot( normal, normalize( vViewPosition ) ), 0.0 );
@@ -90,6 +118,11 @@ const SKIN_FRAG_OUT = /* glsl */`
     float rim = smoothstep( 0.63, 0.69, f ) * up * ( 1.0 - clamp( glow, 0.0, 1.0 ) );
     outgoingLight += vRim.rgb * rim * vRim.a * ( 0.22 + diffuseColor.rgb );
     outgoingLight += diffuseColor.rgb * vState.z * 0.35;
+  }
+  if ( affix == 3 ) {
+    // A hard highlight, one facet at a time: this is plate, not skin.
+    vec3 H = normalize( normalize( vViewPosition ) + normalize( ( viewMatrix * vec4( -0.35, 0.80, 0.48, 0.0 ) ).xyz ) );
+    outgoingLight += vec3( 0.40, 0.48, 0.60 ) * smoothstep( 0.90, 0.94, dot( normal, H ) ) * ( 1.0 - clamp( glow, 0.0, 1.0 ) );
   }
   outgoingLight = mix( outgoingLight, vTint.rgb * ( 0.18 + 1.1 * dot( outgoingLight, vec3( 0.3, 0.5, 0.2 ) ) ), vTint.a );
   // White-hot, but the facets survive: a hit should look bright, not like a missing texture.

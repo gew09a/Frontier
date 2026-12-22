@@ -49,6 +49,8 @@ export interface Animator {
   stun(on: boolean): void;
   /** Carrying something heavy: stoop, short of breath. */
   burden(on: boolean): void;
+  /** Shorter, faster steps. The feet still never slide. */
+  hurry(on: boolean): void;
   dead(on: boolean, instant: boolean): void;
   update(dt: number, m: MotionInput): void;
   /** 0..1, for glows. */
@@ -153,6 +155,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
     combat(on) { readyTarget = on ? 1 : 0; },
     stun(on) { if (on !== stunOn) { stunOn = on; if (on) { action = null; transition(0.1); } } },
     burden(on) { loadOn = on; },
+    hurry(on) { gait.step = on ? 0.7 : 1; },
     dead(on, instant) {
       if (on === deadOn && !instant) return;
       deadOn = on;

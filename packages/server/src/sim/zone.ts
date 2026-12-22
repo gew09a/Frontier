@@ -1,6 +1,7 @@
 import { collisionForZone, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
 import type { Impact, Telegraph } from './combat/model.ts';
+import { bornWith } from '../world/affixes.ts';
 import type { LivingWorld } from '../world/living.ts';
 import { refreshWire, type EnemyEntity, type Entity, type NpcEntity, type PlayerEntity } from './entities.ts';
 import type { SafeCircle } from './safe.ts';
@@ -71,10 +72,10 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
 export function addEntity(zone: Zone, e: Entity): void {
   zone.entities.set(e.id, e);
   if (e.kind === 'player') { zone.players.set(e.id, e); e.zoneId = zone.def.id; }
-  else if (e.kind === 'enemy') zone.enemies.set(e.id, e);
+  else if (e.kind === 'enemy') { zone.enemies.set(e.id, e); bornWith(zone, e); }
   else zone.npcs.set(e.id, e);
   zone.grid.insert(e);
-  refreshWire(e, zone.collision);
+  refreshWire(e, zone.collision, zone.tick);
 }
 
 export function removeEntity(zone: Zone, id: number): void {

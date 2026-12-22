@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { NODE_IDS, type NodeId } from './data/nodes.ts';
+import { dmDirectiveSchema } from './dm.ts';
 import type { ClientMsg } from './protocol.ts';
 
 /**
@@ -108,3 +109,17 @@ export const adminClockSchema = z.strictObject({
   scale: z.number().positive().max(10_000).nullable().optional(),
   advanceDays: z.number().positive().max(30).optional(),
 }).refine(atLeastOne, 'Give a scale, days to advance, or both.');
+
+// ── Dungeon master ──────────────────────────────────────────────────────────────
+
+export const directiveIdSchema = z.uuid();
+const revision = z.number().int().min(1);
+const remark = z.string().trim().max(500);
+export const adminDmRunSchema = z.strictObject({ provider: z.enum(['mock', 'openai']).optional() });
+export const adminDirectiveEditSchema = z.strictObject({ revision, directive: dmDirectiveSchema });
+export const adminDirectivePreviewSchema = z.strictObject({ directive: dmDirectiveSchema });
+export const adminDirectiveApproveSchema = z.strictObject({ revision, note: remark.optional() });
+export const adminDirectiveRejectSchema = z.strictObject({ revision, reason: remark });
+/** `before`: the time of the last entry the reader already has. */
+export const adminPageSchema = z.object({ limit: z.coerce.number().int().min(1).max(100).default(20), before: z.iso.datetime().optional() });
+export const adminDirectivesPageSchema = adminPageSchema.extend({ status: z.enum(['PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'SUPERSEDED', 'FAILED']).optional() });

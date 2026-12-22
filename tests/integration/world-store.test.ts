@@ -109,7 +109,7 @@ describe('the world in the database', () => {
     const url = await createDatabase('late');
     const { p } = await open(url);
     const rows = createWorldRows(p.db), w = await rows.open();
-    const save = (version: number, xp: number, lease = w.lease) => rows.save({ dayMs: null, sieges: [], siegeQuests: [], contributions: [], modifiers: undefined, rewards: [], history: [], audits: [], lease, version, day: version, clockMs: version, nodes: [{ ...initialNodeStates().dawnhold, xp }], characters: [] });
+    const save = (version: number, xp: number, lease = w.lease) => rows.save({ dayMs: null, sieges: [], siegeQuests: [], contributions: [], modifiers: undefined, rewards: [], history: [], audits: [], decisions: [], online: 0, lease, version, day: version, clockMs: version, nodes: [{ ...initialNodeStates().dawnhold, xp }], characters: [] });
     expect(await save(2, 20)).toMatchObject({ world: true });
     expect(await save(1, 10)).toMatchObject({ world: false });
     expect(await save(3, 30, randomUUID())).toMatchObject({ world: false });

@@ -65,4 +65,12 @@ export const SIEGE_SCENES: Record<string, Scene> = {
     start(f, 'ranger', [siege({ stage: 'climax', meter: -52, days: 6.1, nextStageMs: 0.9 * HOUR, driftPerHour: -6.2, boss: MORGHUL })], [LOOT]); at(f, 'millbrook');
     when(100, () => open('KeyM')); when(300, () => document.querySelector<HTMLElement>('[data-node=stonewake]')!.click());
   } },
+  /** What an approved directive looks like in the game: a rumor, and enemies that have changed. */
+  rumor: { ash: 8, freeze: 3400, run(f, when) {
+    start(f, 'warrior', []); at(f, 'stonewake', 0, 30);
+    const [a, b, c, d] = (['swift', 'burning', 'armored', 'frenzied'] as const).map((affix, i) => { const e = f.enemy((['skirmisher', 'cultist', 'brute', 'skirmisher'] as const)[i]!, f.base.x - 7 + i * 4.6, f.base.z - 6 - (i % 2) * 2.5, { state: i === 3 ? 'idle' : 'combat', meta: { affix } }); f.aura(e, `affix_${affix}`, 0, 0, e.id); return e; });
+    void a; void c; void d; f.target(b!);
+    f.bus.emit({ e: 'local:chat', from: 'Town Crier', text: 'Beware the enemies near Stonewake: they now set fire to whoever they strike.', ch: 'crier' });
+    when(700, () => f.bus.emit({ e: 'local:chat', from: 'Rumor', text: 'Ferrymen on the Ford swear they saw black timber coming down the river, and no one steering it.', ch: 'crier' }));
+  } },
 };

@@ -1,12 +1,13 @@
 import { div, flagOf, h } from '../dom.ts';
 import { keyLabel } from '../logic/format.ts';
 import type { Part, Ui } from '../ui.ts';
+import { RUMOR } from './rumor.ts';
 
 const KEEP = 60;
 /** Lines fade from the world view after this long; opening the box brings them back. */
 const FRESH_MS = 11_000;
 
-export interface Chat extends Part { focus(): void; line(text: string, ch: 'say' | 'system' | 'crier', from?: string): void }
+export interface Chat extends Part { focus(): void; line(text: string, ch: 'say' | 'system' | 'crier' | 'rumor', from?: string): void }
 
 export function createChat(ui: Ui): Chat {
   const { state, intents } = ui.g;
@@ -46,7 +47,10 @@ export function createChat(ui: Ui): Chat {
   });
   input.addEventListener('blur', () => open(false));
 
-  ui.on('local:chat', (ev) => line(ev.text, ev.ch, ev.ch === 'say' ? ev.from : undefined));
+  ui.on('local:chat', (ev) => {
+    if (ev.ch === 'crier') line(ev.text, ev.from === RUMOR ? 'rumor' : 'crier', ev.from === RUMOR ? 'A rumor' : 'Crier');
+    else line(ev.text, ev.ch, ev.ch === 'say' ? ev.from : undefined);
+  });
   ui.on('say', (ev) => {
     const e = state.entities.get(ev.id);
     // Players' words also arrive as chat; what enemies and townsfolk shout only comes this way.

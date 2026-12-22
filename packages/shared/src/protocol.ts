@@ -93,7 +93,7 @@ export interface EntityFull {
   spd: number;
   /** This viewer can loot it. */
   loot?: boolean;
-  /** Object/NPC extras: interactable for this viewer, quest marker, structure level... */
+  /** Object/NPC extras: interactable for this viewer, quest marker, structure level... Enemies: `affix` (MobAffix) while they have one. */
   meta?: Record<string, string | number | boolean | null>;
 }
 export type EntityDelta = { id: number } & Partial<Omit<EntityFull, 'id' | 'k' | 'd'>>;

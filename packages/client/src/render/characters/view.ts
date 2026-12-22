@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { AFFIX_LOOK } from '../materials/toon.ts';
+import type { MobAffix } from '@frontier/shared';
 import { ENEMIES, hashString, PLAYER_RADIUS, type EnemyId, type School } from '@frontier/shared';
 import type { AnchorName, CharacterAction, CharacterDesc, CharacterView } from '../../contracts.ts';
 import { outlineMaterial, SCHOOL_GLOW, tone, toonCharacterMaterial, viewFocus } from '../materials/index.ts';
@@ -36,7 +38,10 @@ function bodyFor(def: CharacterDefinition): BuiltBody {
 export const warmBody = (def: CharacterDefinition): void => { bodyFor(def); };
 
 const ANCHOR_BONE: Record<Exclude<AnchorName, 'muzzle' | 'feet'>, number> = { head: B.head, chest: B.chest, handR: B.handR, handL: B.handL };
-const tmp = new THREE.Vector3();
+
+const AFFIX_RIM: Readonly<Record<MobAffix, string>> = { swift: '#b4fff2', burning: '#ff6a1e', armored: '#a9c3e6', frenzied: '#ff1f1a' };
+/** Burning Death goes off this long after the body falls; see the ability's castMs. */
+const FUSE_S = 1.4;
 
 export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc): FrontierCharacter {
   const body = bodyFor(def), { rig } = body, inst = instantiateRig(rig);
@@ -53,10 +58,11 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
 
   const mesh = new THREE.SkinnedMesh(body.geometry, toonCharacterMaterial());
   const ink = new THREE.SkinnedMesh(body.geometry, outlineMaterial());
-  model.add(inst.root, mesh, ink);
-  model.updateMatrixWorld(true);
+  model.add(mesh, ink);
+  // The skeleton works in model space ('detached'), so a character that only moves needs no new matrices.
   const id = new THREE.Matrix4();
-  mesh.bind(inst.skeleton, id); ink.bind(inst.skeleton, id);
+  for (const m of [mesh, ink]) { m.bindMode = THREE.DetachedBindMode; m.bind(inst.skeleton, id); m.matrixAutoUpdate = false; }
+  model.updateMatrix(); model.matrixAutoUpdate = false;
   mesh.castShadow = true; mesh.receiveShadow = true;
   // One generous sphere: exact skinned bounds would cost a full vertex pass per frame.
   const bounds = new THREE.Sphere(new THREE.Vector3(0, def.height * 0.55, 0), def.height * 1.5);
@@ -75,6 +81,14 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   let carryOn = false, carryT = 0;
   carry?.scale.setScalar(0.0001);
   const motionIn = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 };
+
+  let affix: MobAffix | null = null, roused = false, rouse = 0, clock = 0, fuse = 0;
+
+  /** World position of a point near a joint, given relative to that joint. */
+  const spot = (bone: number, x: number, y: number, z: number, out: THREE.Vector3): THREE.Vector3 => {
+    model.updateWorldMatrix(true, false);
+    return inst.carry(bone, rig.rest[bone * 3]! + x, rig.rest[bone * 3 + 1]! + y, rig.rest[bone * 3 + 2]! + z, out).applyMatrix4(model.matrixWorld);
+  };
 
   const view: FrontierCharacter = {
     object,
@@ -100,11 +114,21 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setCombat(on) { anim.combat(on); },
     setDead(on, instant = false) { anim.dead(on, instant); if (on) { casting = false; flash *= 0.5; } if (instant) view.update(0, motionIn); },
     setStunned(on) { anim.stun(on); },
-    flash(strength = 1, rim = 0) { flash = Math.max(flash, Math.min(1, strength)); fx[15] = rim; },
+    flash(strength = 1) { flash = Math.max(flash, Math.min(1, strength)); },
+    setAffix(next, on = false) {
+      roused = on;
+      if (next === affix) return;
+      affix = next;
+      anim.hurry(affix === 'swift');
+      const c = tone(affix ? AFFIX_RIM[affix] : def.rim);
+      fx[4] = c.r; fx[5] = c.g; fx[6] = c.b;
+      if (!affix) fx[15] = 0;
+    },
     setStealthTint(color) {
-      if (color === null) { fx[11] = 0; return; }
+      if (color === null) { if (fx[11]) inst.skeleton.dirty = true; fx[11] = 0; return; }
       const c = tmpColor.setHex(color);
       fx[8] = c.r; fx[9] = c.g; fx[10] = c.b; fx[11] = 0.55;
+      inst.skeleton.dirty = true;
     },
     setCarrying(on) { carryOn = on; anim.burden(on); },
     setHighlight(on) { highlightTarget = on ? 1 : 0; },
@@ -130,21 +154,30 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       fx[3] = 0.5 + lvl; fx[7] = rimBase * (1 - dead * 0.6); fx[12] = flash;
       // Embers flare while winding up and die with their owner.
       fx[13] = (1 + lvl * 0.9) * (def.burns ? 1 : 1 - dead * 0.8); fx[14] = highlight * (1 - dead);
+      if (affix) {
+        clock += dt;
+        rouse += ((roused && dead === 0 ? 1 : 0) - rouse) * Math.min(1, dt * 7);
+        // Swift and burning use the number as a phase, frenzied as a level.
+        let k = 0;
+        if (affix === 'swift') k = (clock * 0.55 + seed * 0.13) % 1;
+        // The corpse is a fuse: it breathes faster and faster until it goes off, then it is cinders.
+        else if (affix === 'burning') { fuse = dead > 0 ? fuse + dt : 0; k = (clock * 0.45 + fuse * fuse * 2.2 + seed * 0.13) % 1; fx[13] = fuse > FUSE_S ? 0.12 : 1 + lvl * 0.9 + fuse * 0.5; }
+        else if (affix === 'frenzied') k = rouse * (0.72 + 0.28 * Math.sin(clock * 11));
+        fx[15] = AFFIX_LOOK[affix] + k * 0.9;
+        fx[7] = (affix === 'frenzied' ? 0.95 + 2.1 * k : 1.25) * (1 - dead * 0.6);
+      }
       const g = glowShown ? Math.max(0.0001, lvl * (casting ? 1 : 0.9)) : 0.0001;
       for (let i = 0; i < glows.length; i++) glows[i]!.scale.setScalar(g);
+      inst.commit();
     },
     getAnchor(name, out) {
       if (name === 'feet') return object.getWorldPosition(out);
       if (name === 'muzzle') {
         const m = casting || anim.castLevel > 0.2 ? def.castMuzzle ?? def.muzzle : def.muzzle;
-        const b = inst.bones[m === def.muzzle ? muzzle.idle : muzzle.cast]!;
-        b.updateWorldMatrix(true, false);
-        return out.set(m.at[0], m.at[1], m.at[2]).applyMatrix4(b.matrixWorld);
+        return spot(m === def.muzzle ? muzzle.idle : muzzle.cast, m.at[0], m.at[1], m.at[2], out);
       }
-      const b = inst.bones[ANCHOR_BONE[name]]!;
-      b.updateWorldMatrix(true, false);
       const up = name === 'head' ? (def.height - rig.rest[B.head * 3 + 1]!) * 0.5 : name === 'chest' ? (rig.spec.shoulderY - rig.spec.chestY) * 0.6 : 0;
-      return out.copy(tmp.set(0, up, 0)).applyMatrix4(b.matrixWorld);
+      return spot(ANCHOR_BONE[name], 0, up, 0, out);
     },
     dispose() {
       if (disposed) return;

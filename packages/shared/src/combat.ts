@@ -65,15 +65,17 @@ export function rollHeal(base: number, coeff: number, power: number, critChance:
   return { amount: Math.max(1, Math.round((base + coeff * power) * (0.95 + rng() * 0.1) * (crit ? 1.5 : 1))), crit };
 }
 
-export interface AuraMods { speed: number; taken: number; done: number; threat: number; stunned: boolean }
+export interface AuraMods { speed: number; taken: number; /** Of physical damage, on top of `taken`. */ takenPhysical: number; done: number; threat: number; /** Auto-attack speed. */ haste: number; stunned: boolean }
 
 /** Slows do not stack: strongest wins. Everything else multiplies. */
 export function auraMods(auras: Iterable<{ def: AuraDef; stacks: number }>): AuraMods {
-  const m: AuraMods = { speed: 1, taken: 1, done: 1, threat: 1, stunned: false };
+  const m: AuraMods = { speed: 1, taken: 1, takenPhysical: 1, done: 1, threat: 1, haste: 1, stunned: false };
   let slow = 1, haste = 1;
   for (const { def } of auras) {
     if (def.speedMult !== undefined) { if (def.speedMult < 1) slow = Math.min(slow, def.speedMult); else haste = Math.max(haste, def.speedMult); }
     if (def.damageTakenMult !== undefined) m.taken *= def.damageTakenMult;
+    if (def.physicalTakenMult !== undefined) m.takenPhysical *= def.physicalTakenMult;
+    if (def.attackSpeedMult !== undefined) m.haste *= def.attackSpeedMult;
     if (def.damageDoneMult !== undefined) m.done *= def.damageDoneMult;
     if (def.threatMult !== undefined) m.threat *= def.threatMult;
     if (def.stun) m.stunned = true;

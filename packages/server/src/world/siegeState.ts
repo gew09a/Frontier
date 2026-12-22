@@ -29,8 +29,6 @@ export interface Siege {
   /** What of the army is built; differs from what the record asks for only until `settleWar`. */
   armyKey: string;
   props: Prop[];
-  /** The boss that is out there and for how many players he is measured. */
-  boss: { id: number; players: number } | null;
   thinkAt: number;
   nextWaveAt: number;
   /** Last time a player was near enough to meet a reinforcement. */
@@ -41,6 +39,8 @@ export interface War {
   sieges: Siege[];
   /** Sieges whose army stands in the world, by id. Differs from `sieges` only until `settleArmies`. */
   camped: Map<string, Siege>;
+  /** For which modifiers, and for which node with which guests, the spawn lists were last made. */
+  guests: { of: readonly ModifierRecord[] | null; keys: Partial<Record<NodeId, string>> };
   modifiers: ModifierRecord[];
   unsaved: { ended: SiegeRecord[]; quests: Set<SiegeQuestRecord>; tally: Set<ContributionRecord>; modifiers: boolean; rewards: RewardRecord[]; history: HistoryRecord[] };
   /** Something every client should know at once (`now`) or with the next beat (`soon`). */
@@ -64,7 +64,7 @@ export function createWar(snapshot: WorldSnapshot | null | undefined): War {
       quests: (snapshot?.siegeQuests ?? []).filter((q) => q.def.siegeId === r.id),
       tally: new Map((snapshot?.contributions ?? []).filter((c) => c.siegeId === r.id).map((c) => [c.characterId, { ...c }])),
     })),
-    camped: new Map(),
+    camped: new Map(), guests: { of: null, keys: {} },
     modifiers: [...(snapshot?.modifiers ?? [])],
     unsaved: { ended: [], quests: new Set(), tally: new Set(), modifiers: false, rewards: [], history: [] },
     // Peace is no news: everyone hears of it on arrival.
@@ -73,7 +73,7 @@ export function createWar(snapshot: WorldSnapshot | null | undefined): War {
 }
 
 export const newSiege = (record: SiegeRecord): Siege => ({
-  record, quests: [], tally: new Map(), armyKey: '', props: [], boss: null, thinkAt: 0, nextWaveAt: 0, attendedAt: 0,
+  record, quests: [], tally: new Map(), armyKey: '', props: [], thinkAt: 0, nextWaveAt: 0, attendedAt: 0,
 });
 
 export const isRunning = (s: Siege): boolean => s.record.stage !== 'aftermath';

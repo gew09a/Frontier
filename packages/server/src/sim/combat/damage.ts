@@ -5,8 +5,9 @@ import { emitAt, type Zone } from '../zone.ts';
 import { die } from './death.ts';
 import type { Attacker } from './model.ts';
 import { gainResource } from './resources.ts';
-import { isHostile } from './rules.ts';
+import { isHostile, snapshotAttacker } from './rules.ts';
 import { stopCasting } from './stopCasting.ts';
+import { applyAura } from './auras.ts';
 import { addThreatTo } from './threat.ts';
 
 export interface DamageSpec {
@@ -36,7 +37,7 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
   const { amount, crit } = rollDamage({
     base: spec.base, coeff: spec.coeff, school: spec.school,
     attacker: { power: by.power, crit: by.crit, level: by.level, doneMult: by.done * strikeMult(zone, by, dst) },
-    defender: { armor: dst.stats.armor, level: dst.level, takenMult: dst.mods.taken },
+    defender: { armor: dst.stats.armor, level: dst.level, takenMult: dst.mods.taken * (spec.school === 'physical' ? dst.mods.takenPhysical : 1) },
     // Periodic damage never crits: a DoT is a promise, not a gamble.
   }, zone.rng, spec.kind !== 'dot');
   dst.hp -= amount;
@@ -53,7 +54,17 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
     const gain = CLASSES[dst.classId].resource.fromDamageTaken;
     if (gain) gainResource(dst, (gain * Math.min(amount, dst.stats.maxHp)) / dst.stats.maxHp);
   }
-  if (dst.hp <= 0) die(zone, dst, by.id);
+  if (dst.hp <= 0) die(zone, dst, by.id); else feelHurt(zone, dst);
+}
+
+/** Some get dangerous when they are losing. */
+function feelHurt(zone: Zone, e: Entity): void {
+  for (const { def } of e.activeAuras) {
+    const w = def.whenHurt;
+    if (!w || e.hp >= e.stats.maxHp * w.below || e.activeAuras.some((a) => a.def.id === w.aura)) continue;
+    applyAura(zone, e, w.aura, snapshotAttacker(e), zone.now);
+    return;
+  }
 }
 
 export interface HealSpec { base: number; coeff: number; abil: string; kind: 'direct' | 'hot' }

@@ -55,7 +55,7 @@ function muster(zone: Zone, s: Siege, route: readonly { x: number; z: number }[]
     const kind: EnemyId = heavy && i === 4 ? 'brute' : 'skirmisher', def = ENEMIES[kind];
     const aside = ((i % 2) - 0.5) * 2 * FILE_GAP_M, ahead = Math.floor((size - 1 - i) / 2) * ROW_GAP_M;
     const e = createEnemy(zone.nextId(), def, Math.round((lo + hi) / 2), a.x + sin * ahead + cos * aside, a.z + cos * ahead - sin * aside, yaw, 0, null, zone.collision);
-    e.march = { path: route, next: 1, aside, arrived: false, siege: s.record.id };
+    e.march = { path: route, next: 1, aside, arrived: false, siege: s.record.id, patrol: false };
     // They have somewhere to be, whether anyone watches or not.
     e.awakeUntil = Infinity;
     requestState(e, 'march');

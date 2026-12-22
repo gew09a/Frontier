@@ -10,7 +10,16 @@ import type { QuestEntry, QuestLogState } from './types.ts';
 export const findQuest = (p: PlayerEntity, id: string): QuestEntry | undefined => p.quests.active.find((q) => q.def.id === id);
 
 /** What a node has to offer this player now: its standing quests, and what a siege makes necessary. */
-export const questsAt = (w: LivingWorld, id: NodeId, p: PlayerEntity): QuestDef[] => [...siegeQuestsFor(w, id, p), ...nodeQuests(id, w.states[id])];
+export const questsAt = (w: LivingWorld, id: NodeId, p: PlayerEntity): QuestDef[] => [...siegeQuestsFor(w, id, p), ...standing(id, w.states[id])];
+
+const made = new Map<string, readonly QuestDef[]>();
+/** The same few quests, asked for all the time: made once per node and situation. */
+function standing(id: NodeId, s: { ruined: boolean; owner: string }): readonly QuestDef[] {
+  const key = `${id}:${s.owner}:${s.ruined}`;
+  let list = made.get(key);
+  if (!list) made.set(key, list = nodeQuests(id, s));
+  return list;
+}
 
 /** Any standing quest by id, whether or not its node offers it at the moment. */
 export function standingQuest(id: string): QuestDef | null {

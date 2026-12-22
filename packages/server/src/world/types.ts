@@ -1,4 +1,4 @@
-import type { NodeId, NodeState, QuestDef, SiegeBracket, SiegeOutcome, SiegeState, WireModifier } from '@frontier/shared';
+import type { MobAffix, NodeId, NodeState, QuestDef, SiegeBracket, SiegeOutcome, SiegeState, WireModifier } from '@frontier/shared';
 
 /**
  * What the living world and its database have to agree on. The simulation never waits: every call
@@ -24,9 +24,11 @@ export interface ContributionRecord {
   /** The same work without the scaling by population. Decides the reward. */
   effort: number;
 }
-export interface ModifierRecord { id: string; node: NodeId | null; kind: WireModifier['kind']; payload: ModifierEffect; untilDay: number }
+/** Besides what clients see: a boss outside of sieges, and extra patrols on a road. */
+export type ModifierKind = WireModifier['kind'] | 'boss' | 'patrol';
+export interface ModifierRecord { id: string; node: NodeId | null; kind: ModifierKind; payload: ModifierEffect; untilDay: number }
 /** Everything but the label is optional: a modifier does only what it says. */
-export interface ModifierEffect { label: string; nodeXpMult?: number; /** Of players, on ground the enemy holds. */ damageMult?: number }
+export interface ModifierEffect { label: string; nodeXpMult?: number; /** Of players, on ground the enemy holds. */ damageMult?: number; affix?: MobAffix; /** Shifts every loot roll toward the better end. */ rarityBonus?: number; /** Patrols: where they come from, and how many groups. */ from?: NodeId; strength?: number }
 
 /** Earned while the character was away. What it is worth is worked out when it is claimed, by level and class. */
 export interface RewardRecord { id: string; characterId: string; siegeId: string | null; payload: SiegeEarnings }

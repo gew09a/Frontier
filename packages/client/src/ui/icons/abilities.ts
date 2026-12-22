@@ -110,6 +110,19 @@ export const AURA_ICONS: Readonly<Record<string, string>> = {
     + inked(line(CREAM, 6, 'M32 32C32 28 38 28 38 33C38 40 26 41 25 32C24 21 40 17 47 27C54 40 42 53 28 51C14 48 8 34 14 20'), 6),
   champion_enrage: ground('#a3231c', '#d8472a', '#661320')
     + inked(p('#ffb02e', 'M32 3C37 14 50 18 53 34C55 50 44 61 32 61C20 61 9 50 11 34C13 25 18 24 20 14C25 18 30 14 32 3z'), 5) + p(INK, 'M17 31L30 39L27 47L18 43zM47 31L34 39L37 47L46 43z'),
+  // What the dungeon master does to enemies. Each has its own colour and outline: they are read at 18 px.
+  affix_swift: ground('#1f7f9c', '#47b5cf', '#13566e')
+    + inked(p('#e9fbff', 'M6 12H20L36 32L20 52H6L21 32z') + p('#a8e4f2', 'M28 12H42L58 32L42 52H28L43 32z'), 6),
+  affix_burning: ground('#8f1f14', '#c9421d', '#5a0f12')
+    + inked(p('#ff8a24', 'M32 61C16 60 10 48 14 35C17 38 20 39 22 40C18 24 28 12 40 4C38 18 52 24 52 42C52 54 44 61 32 61z') + p('#ffd86b', 'M32 58C24 56 22 48 27 40C29 44 32 44 33 46C33 40 35 36 39 33C39 43 46 50 32 58z'), 6),
+  affix_armored: ground('#56637a', '#8595ad', '#37415a')
+    + inked(p('#dfe7f2', 'M32 5L55 13V31C55 46 45 55 32 60C19 55 9 46 9 31V13z') + p('#9fb0c8', 'M32 5L55 13V31C55 46 45 55 32 60z'), 6) + p('#56637a', 'M28 16H36V28H46V36H36V49H28V36H18V28H28z'),
+  affix_frenzied: ground('#7a1d56', '#b53b80', '#4b0f36')
+    + inked(p('#ffe3ee', 'M8 5C20 20 24 40 14 60C31 44 31 20 19 4zM28 5C40 20 43 40 33 60C50 44 50 20 39 4zM48 7C56 20 58 36 52 52C64 40 64 20 57 7z'), 6),
+  frenzy: ground('#a3231c', '#e0502c', '#661320')
+    + inked(p('#ffe3ee', 'M8 5C20 20 24 40 14 60C31 44 31 20 19 4zM28 5C40 20 43 40 33 60C50 44 50 20 39 4zM48 7C56 20 58 36 52 52C64 40 64 20 57 7z'), 6),
+  searing: ground('#7a3412', '#b8641f', '#4d1d0e')
+    + inked(p('#ff8a24', 'M32 61C16 60 10 48 14 35C17 38 20 39 22 40C18 24 28 12 40 4C38 18 52 24 52 42C52 54 44 61 32 61z') + p('#ffd86b', 'M32 58C24 56 22 48 27 40C29 44 32 44 33 46C33 40 35 36 39 33C39 43 46 50 32 58z'), 6),
   spawn_shield: ground('#cda33a', '#ffe58c', '#95701f')
     + inked(dot('#fff8dc', 32, 32, 22), 6) + dot('#ffe58c', 32, 32, 16) + inked(p('#ffffff', 'M29 18H35V27H44V33H35V46H29V33H20V27H29z'), 4),
 };

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CH, type Pose } from './channels.ts';
-import { B, type Rig, type SkeletonInstance } from './rig.ts';
+import { B, type Joint, type Rig, type SkeletonInstance } from './rig.ts';
 
 /** Pose channels → bone transforms. Two-bone IK for arms (in the grip frame) and legs (in root space). */
 
@@ -44,7 +44,7 @@ function twoBone(l1: number, l2: number, sign: number, out1: THREE.Quaternion, o
   to.copy(from).addScaledVector(dir, d);
   aim(tmpDir.copy(to).sub(mid).normalize(), f, out2);
 }
-function setEuler(b: THREE.Bone, x: number, y: number, z: number): void {
+function setEuler(b: Joint, x: number, y: number, z: number): void {
   b.quaternion.setFromEuler(E.set(x, y, z, 'YXZ'));
 }
 

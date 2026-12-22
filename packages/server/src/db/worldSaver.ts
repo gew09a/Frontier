@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { nodeAt, type NodeId, type NodeState } from '@frontier/shared';
 import type { ContributionRecord, HistoryRecord, ModifierRecord, RewardRecord, SiegeQuestRecord, SiegeRecord, WorldStore } from '../world/types.ts';
 import { DatabaseUnavailable, reason, type Database } from './database.ts';
+import type { DecisionRecord } from './directives.ts';
 import type { Saver } from './saver.ts';
 import type { AuditRecord } from './sieges.ts';
 import type { CounterBatch, CounterRow, OpenedWorld, WorldRows } from './world.ts';
@@ -33,8 +34,16 @@ export interface WorldSaver extends WorldStore {
   settled(): Promise<void>;
   /** As `settled`, but only waits if there is a reward for this character that is not stored yet. */
   rewardsSettled(characterId: string): Promise<void>;
-  /** Stored together with whatever the request changed. */
-  audit(entry: Omit<AuditRecord, 'id' | 'at'>): void;
+  /**
+   * Belongs to a change of the world made just now, between two ticks. It is stored in the transaction
+   * with whatever the simulation hands over next, never before that and never without it. The caller
+   * sees to it that the next tick saves; until then `settled` waits as well.
+   */
+  attach(extra: { audit: AuditEntry; decision?: DecisionRecord }): void;
+  /** For requests that were refused, and so belong to no change. */
+  audit(entry: AuditEntry): void;
+  /** The next state the simulation hands over is in the database, and all counters up to now. The caller sees to it that there is one. */
+  flushed(): Promise<void>;
   /** Wait until everything is stored, or time is up. Returns whether the map was; counters alone are no reason for alarm. */
   drain(timeoutMs: number): Promise<boolean>;
   stop(): void;
@@ -43,6 +52,7 @@ export interface WorldSaver extends WorldStore {
   readonly lost: boolean;
 }
 
+export type AuditEntry = Omit<AuditRecord, 'id' | 'at'>;
 export interface WorldSaverOptions { db: Database; rows: WorldRows; saver: Saver; world: OpenedWorld; log(line: string): void; flushCountersMs?: number }
 
 const RETRY_MIN_MS = 250, RETRY_MAX_MS = 5000;
@@ -51,7 +61,7 @@ const HOUR = 3_600_000;
 /** Cannot occur in a node id, a counter name or a detail. */
 const SEP = '\u0000';
 
-/** What is waiting to be stored. Newer rows replace older ones; rewards, history and audits only add up. */
+/** What is waiting to be stored. Newer rows replace older ones; rewards, history, audits and decisions only add up. */
 interface Pending {
   day: number;
   clockMs: number;
@@ -64,14 +74,16 @@ interface Pending {
   rewards: Map<string, RewardRecord>;
   history: Map<string, HistoryRecord>;
   audits: Map<string, AuditRecord>;
+  decisions: Map<string, DecisionRecord>;
 }
 const nothing = (clock: Pick<Pending, 'day' | 'clockMs' | 'dayMs'>): Pending => ({
-  day: clock.day, clockMs: clock.clockMs, dayMs: clock.dayMs, nodes: new Map(), sieges: new Map(), siegeQuests: new Map(), contributions: new Map(), modifiers: undefined, rewards: new Map(), history: new Map(), audits: new Map(),
+  day: clock.day, clockMs: clock.clockMs, dayMs: clock.dayMs, nodes: new Map(), sieges: new Map(), siegeQuests: new Map(), contributions: new Map(), modifiers: undefined, rewards: new Map(), history: new Map(), audits: new Map(), decisions: new Map(),
 });
 const newest = <K, V>(older: Map<K, V>, newer: Map<K, V>): Map<K, V> => new Map([...older, ...newer]);
 const merge = (older: Pending, newer: Pending): Pending => ({
   day: newer.day, clockMs: newer.clockMs, dayMs: newer.dayMs, nodes: newest(older.nodes, newer.nodes), sieges: newest(older.sieges, newer.sieges), siegeQuests: newest(older.siegeQuests, newer.siegeQuests),
   contributions: newest(older.contributions, newer.contributions), modifiers: newer.modifiers ?? older.modifiers, rewards: newest(older.rewards, newer.rewards), history: newest(older.history, newer.history), audits: newest(older.audits, newer.audits),
+  decisions: newest(older.decisions, newer.decisions),
 });
 
 export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs = FLUSH_COUNTERS_MS }: WorldSaverOptions): WorldSaver {
@@ -82,6 +94,9 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
   /** Counts what was handed over, and up to where it is stored. */
   let captured = 0, confirmed = 0;
   let waiters: { upTo: number; resolve(): void; reject(err: Error): void }[] = [];
+  /** Waits for the simulation to hand over the change it belongs to, and those who wait for that. */
+  let attached: { audits: AuditRecord[]; decisions: DecisionRecord[] } = { audits: [], decisions: [] };
+  let expecting: { resolve(): void; reject(err: Error): void }[] = [];
   /** Characters with a reward on its way, and the hand-over it was in. */
   const owed = new Map<string, number>();
   let running = false, stopped = false, lost = false;
@@ -139,7 +154,7 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
     lost = true;
     pending = null;
     batch = null;
-    for (const w of waiters.splice(0)) w.reject(new DatabaseUnavailable('another server runs this world now'));
+    for (const w of [...waiters.splice(0), ...expecting.splice(0)]) w.reject(new DatabaseUnavailable('another server runs this world now'));
     log('another server has taken this world over; this one no longer saves it');
   };
 
@@ -161,7 +176,8 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
     try {
       const r = await rows.save({
         lease, version: ++version, day: change.day, clockMs: change.clockMs, dayMs: change.dayMs, nodes: [...change.nodes.values()], sieges: [...change.sieges.values()], siegeQuests: [...change.siegeQuests.values()],
-        contributions: [...change.contributions.values()], modifiers: change.modifiers, rewards: [...change.rewards.values()], history: [...change.history.values()], audits: [...change.audits.values()], characters: claim.saves,
+        contributions: [...change.contributions.values()], modifiers: change.modifiers, rewards: [...change.rewards.values()], history: [...change.history.values()], audits: [...change.audits.values()],
+        decisions: [...change.decisions.values()], online: [...saver.players].length, characters: claim.saves,
       });
       if (!r.world) {
         loseWorld();
@@ -225,9 +241,14 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
     pump();
   };
 
+  const refuse = (): Promise<never> => Promise.reject(new DatabaseUnavailable('the world is waiting for the database'));
+  /** The next change that arrives has been stored. */
+  const handedOver = (): Promise<void> => (lost || !db.up || failingSince !== null ? refuse() : new Promise((resolve, reject) => { expecting.push({ resolve, reject }); }));
+
   const settled = (): Promise<void> => {
+    if (attached.audits.length > 0) return handedOver();
     if (confirmed === captured) return Promise.resolve();
-    if (lost || !db.up || failingSince !== null) return Promise.reject(new DatabaseUnavailable('the world is waiting for the database'));
+    if (lost || !db.up || failingSince !== null) return refuse();
     return new Promise((resolve, reject) => { waiters.push({ upTo: captured, resolve, reject }); });
   };
 
@@ -244,10 +265,19 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
       for (const c of change.contributions ?? []) now.contributions.set(`${c.siegeId}${SEP}${c.characterId}`, c);
       for (const h of change.history ?? []) now.history.set(h.id, h);
       now.modifiers = change.modifiers;
+      for (const a of attached.audits) now.audits.set(a.id, a);
+      for (const d of attached.decisions) now.decisions.set(d.id, d);
+      attached = { audits: [], decisions: [] };
       captured++;
+      for (const e of expecting.splice(0)) waiters.push({ upTo: captured, ...e });
       for (const r of change.rewards ?? []) { now.rewards.set(r.id, r); owed.set(r.characterId, captured); }
       pending = pending ? merge(pending, now) : now;
       if (characters.length > 0) saver.link(characters);
+    },
+    attach({ audit, decision }) {
+      if (lost) return;
+      attached.audits.push({ ...audit, id: randomUUID(), at: Date.now() });
+      if (decision) attached.decisions.push(decision);
     },
     audit(entry) {
       if (lost) return;
@@ -255,6 +285,19 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
       captured++;
       pending ??= nothing(clock);
       pending.audits.set(id, { ...entry, id, at: Date.now() });
+    },
+    async flushed() {
+      const world = handedOver();
+      // Two rounds: a batch that is already on its way does not contain the last seconds.
+      const stored = async (): Promise<void> => {
+        while (batch) {
+          if (lost || !db.up || failingSince !== null) await refuse();
+          pump();
+          await new Promise((resolve) => { setTimeout(resolve, 10); });
+        }
+      };
+      const sums = (async () => { await stored(); sample(performance.now()); takeBatch(); await stored(); })();
+      await Promise.all([world, sums]);
     },
     settled,
     rewardsSettled: (characterId) => (owed.has(characterId) ? settled() : Promise.resolve()),

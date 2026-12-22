@@ -247,7 +247,7 @@ describe('Morghul', () => {
     const boss = soldiers(a, 'millbrook').find((e) => e.def.id === 'worldboss')!;
     a.run(1000);
     expect(boss.level).toBe(7);
-    expect(s.boss).toMatchObject({ players: 5 });
+    expect(boss.measuredFor).toBe(5);
     const five = boss.stats.maxHp;
     // The guards at the gate leave him alone.
     const add = (): EnemyEntity | null => [...a.zone.enemies.values()].find((e) => e.state === 'combat' && e !== boss && Math.hypot(e.move.x - boss.move.x, e.move.z - boss.move.z) < 25) ?? null;
@@ -281,7 +281,7 @@ describe('Morghul arrives', () => {
     a.run(100);
     const boss = soldiers(a, 'millbrook').find((e) => e.def.id === 'worldboss')!;
     expect(boss, 'he is there at once').toBeDefined();
-    expect(s.boss).toMatchObject({ id: boss.id, players: 4 });
+    expect(boss.measuredFor).toBe(4);
     a.run(700);
     for (const { p } of team.slice(0, 3)) expect(Math.hypot(p.move.x - boss.move.x, p.move.z - boss.move.z), 'clear of his body').toBeGreaterThan(boss.radius + p.radius + 0.8);
     expect(Math.hypot(team[3]!.p.move.x - far.x, team[3]!.p.move.z - far.z)).toBeLessThan(0.1);
@@ -337,7 +337,7 @@ describe('who counts', () => {
     team[2]!.p.lastInputAt = team[3]!.p.lastInputAt = a.now - 6 * 60_000;
     setSiege(w, s.record.id, { day: 5.6 });
     a.run(1000);
-    expect(s.boss).toMatchObject({ players: 2 });
+    expect(a.enemy('worldboss').measuredFor).toBe(2);
   });
 });
 

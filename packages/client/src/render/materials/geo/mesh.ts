@@ -43,7 +43,7 @@ const hash = (n: number): number => { const s = Math.sin(n * 127.1 + 311.7) * 43
 
 /** `skinned: false` skips the welded normals and weights that only characters use: several times faster. */
 export function createMeshBuilder(skinned = true): MeshBuilder {
-  const pos: number[] = [], nor: number[] = [], smo: number[] = [], col: number[] = [], fx: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [];
+  const pos: number[] = [], nor: number[] = [], smo: number[] = [], col: number[] = [], fx: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [], dice: number[] = [];
   let parts = 0;
   const c = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 };
 
@@ -115,6 +115,7 @@ export function createMeshBuilder(skinned = true): MeshBuilder {
             col.push(c.r * m, c.g * m, c.b * m);
             fx.push(glow, paint.sway ? paint.sway(x, y, z) : paint.cast ?? 0, paint.line ?? 1);
             if (!skinned) continue;
+            dice.push(hash(seed + id * 5.31));
             const ws = typeof weights === 'function' ? weights(x, y, z) : weights;
             for (let k = 0; k < 4; k++) { si.push(ws[k]?.[0] ?? 0); sw.push(ws[k]?.[1] ?? 0); }
           }
@@ -126,7 +127,8 @@ export function createMeshBuilder(skinned = true): MeshBuilder {
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
       geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-      geo.setAttribute('aFx', new THREE.Float32BufferAttribute(fx, 3));
+      // Characters carry a fourth number: one roll of the dice per facet, so a look can pick out single plates.
+      geo.setAttribute('aFx', asSkin ? new THREE.Float32BufferAttribute(dice.flatMap((r, i) => [fx[i * 3]!, fx[i * 3 + 1]!, fx[i * 3 + 2]!, r]), 4) : new THREE.Float32BufferAttribute(fx, 3));
       if (asSkin) {
         geo.setAttribute('aSmooth', new THREE.Float32BufferAttribute(smo, 3));
         geo.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(si, 4));

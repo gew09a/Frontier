@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CH, type Pose } from './channels.ts';
-import { B, type Rig, type SkeletonInstance } from './rig.ts';
+import { B, type Joint, type Rig, type SkeletonInstance } from './rig.ts';
 
 /**
  * Everything that follows rather than leads: capes, skirts, tails, bowstrings, floating charms.
@@ -91,7 +91,7 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
           a[o + 3] = a[o + 3]! + ((tz - a[o + 2]!) * dr.stiff - a[o + 3]! * damp) * h; a[o + 2] = a[o + 2]! + a[o + 3]! * h;
         }
         q.identity();
-        for (let j = b.parent as THREE.Object3D | null; j && j !== inst.root; j = j.parent) q.premultiply(j.quaternion);
+        for (let j = b.parent; j && j !== inst.root; j = j.parent) q.premultiply(j.quaternion);
         b.quaternion.copy(q.invert()).multiply(qs.setFromEuler(E.set(a[o]!, 0, a[o + 2]!)));
         break;
       }
@@ -138,7 +138,7 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
 }
 
 /** Position of a hand in chest space from its solved arm chain. `pad` is the pauldron bone index. */
-function chestSpace(bones: THREE.Bone[], pad: number, out: THREE.Vector3): void {
+function chestSpace(bones: readonly Joint[], pad: number, out: THREE.Vector3): void {
   const arm = bones[pad + 1]!, fore = bones[pad + 2]!, hand = bones[pad + 3]!;
   out.copy(hand.position).applyQuaternion(fore.quaternion).add(fore.position).applyQuaternion(arm.quaternion).add(arm.position);
 }

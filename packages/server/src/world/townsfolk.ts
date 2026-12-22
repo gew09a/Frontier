@@ -109,6 +109,6 @@ function watch(zone: Zone, g: NpcEntity): void {
   const hitAt = zone.now + (distance(g, foe) / BOLT_SPEED) * 1000;
   emitFire(zone, g, null, foe.id, hitAt);
   // Scaled to the victim: a guard is a rule of the place, not a combatant with a level.
-  const payload: Payload = { abil: null, school: 'holy', effects: [{ t: 'damage', base: foe.stats.maxHp * (foe.kind === 'enemy' && foe.march ? GUARD_SHARE_SIEGE : GUARD_SHARE), coeff: 0 }], kind: 'auto' };
+  const payload: Payload = { abil: null, school: 'holy', effects: [{ t: 'damage', base: foe.stats.maxHp * (foe.kind === 'enemy' && foe.march && !foe.march.patrol ? GUARD_SHARE_SIEGE : GUARD_SHARE), coeff: 0 }], kind: 'auto' };
   launch(zone, { at: hitAt, by: { ...snapshotAttacker(g), level: foe.level, crit: 0, threat: 0 }, payload, targets: [foe.id], zone: null });
 }

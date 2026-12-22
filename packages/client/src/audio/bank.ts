@@ -29,7 +29,7 @@ const one = { takes: 1 }, ui = { bus: 'ui', takes: 1 } as const;
 export const BANK = {
   // Steel
   swing_light: def(H.swingLight, 0.26, -23, 1, { takes: 4 }), swing_heavy: def(H.swingHeavy, 0.4, -19, 2, { takes: 3 }), swing_huge: def(H.swingHuge, 0.6, -17, 2, { reach: 14 }),
-  hit_armor: def(H.hitArmor, 0.4, -14, 3, { takes: 4 }), hit_flesh: def(H.hitFlesh, 0.35, -14, 3, { takes: 4 }), hit_stone: def(H.hitStone, 0.45, -13.5, 3, { takes: 4 }), hit_heavy: def(H.hitHeavy, 0.5, -12, 4),
+  hit_armor: def(H.hitArmor, 0.4, -14, 3, { takes: 4 }), hit_flesh: def(H.hitFlesh, 0.35, -14, 3, { takes: 4 }), hit_stone: def(H.hitStone, 0.45, -13.5, 3, { takes: 4 }), hit_slate: def(H.hitSlate, 0.36, -13.5, 3, { takes: 4 }), hit_heavy: def(H.hitHeavy, 0.5, -12, 4),
   shield_slam: def(H.shieldSlam, 1.0, -11, 4), shield_bash: def(H.shieldBash, 0.6, -12, 4), stance: def(H.stanceUp, 0.6, -18, 3, one), gear: def(H.gear, 0.14, -30, 0, { takes: 4 }),
   crit: def(H.crit, 0.55, -13.5, 4), hurt: def(H.hurt, 0.4, -14, 4), deflect: def(H.deflect, 0.22, -21, 1),
   // Bow

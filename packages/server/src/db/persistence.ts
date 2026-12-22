@@ -2,6 +2,7 @@ import { createAccounts, type Accounts } from '../auth/accounts.ts';
 import { warmUp } from '../auth/password.ts';
 import { ConfigError } from '../config.ts';
 import { createCharacterStore, type CharacterStore } from './characters.ts';
+import { createDirectiveRows, type DirectiveRows } from './directives.ts';
 import { DatabaseUnavailable, describeUrl, openDatabase, reason, type Database } from './database.ts';
 import { migrate, pendingMigrations } from './migrate.ts';
 import { createSaver, type Saver } from './saver.ts';
@@ -16,6 +17,8 @@ export interface Persistence {
   saver: Saver;
   /** The living world, already read (and created, the first time). */
   world: WorldSaver;
+  /** What the dungeon master saw and proposed. */
+  directives: DirectiveRows;
   /** How long nothing could be stored, for whatever reason. 0 while all is well. */
   readonly failingForMs: number;
   /** One at a time per character: entering the world, taking over and deleting must not interleave. */
@@ -62,7 +65,7 @@ export async function openPersistence(o: PersistenceOptions): Promise<Persistenc
   const sweeper = setInterval(() => { accounts.sweep().catch(() => {}); }, SWEEP_EVERY_MS).unref();
 
   return {
-    db, accounts, characters, saver, world,
+    db, accounts, characters, saver, world, directives: createDirectiveRows(db),
     get failingForMs() { return Math.max(db.downForMs, saver.stuckForMs, world.stuckForMs); },
     exclusive: createKeyedLock(),
     async close(drainMs) {

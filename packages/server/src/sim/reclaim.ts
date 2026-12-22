@@ -23,5 +23,6 @@ export function reclaimPlayer(zone: Zone, p: PlayerEntity): void {
   // Messages meant for the old connection. The welcome that follows says everything that matters.
   p.outbox.length = 0;
   p.viewReset = false;
-  refreshWire(p, zone.collision);
+  // Between two ticks: this one has been sent already, so the change belongs to the next.
+  refreshWire(p, zone.collision, zone.tick + 1);
 }

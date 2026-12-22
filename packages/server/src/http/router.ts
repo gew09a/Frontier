@@ -24,12 +24,12 @@ export function sendJson(res: ServerResponse, status: number, body: unknown): vo
   res.end(text);
 }
 
-/** Every failure has this one shape: { error: { code, message } }. */
+/** Every failure has this one shape: { error: { code, message } }, with details for the few that have any. */
 export function sendError(res: ServerResponse, err: ApiError): void {
   if (err.retryAfterS !== null) res.setHeader('retry-after', String(err.retryAfterS));
   // The rest of the body is still coming and nobody is going to read it.
   if (err.code === 'too_large') res.setHeader('connection', 'close');
-  sendJson(res, err.status, { error: { code: err.code, message: err.message } });
+  sendJson(res, err.status, { error: { ...err.details, code: err.code, message: err.message } });
 }
 
 function match(route: Route, parts: readonly string[]): Record<string, string> | null {

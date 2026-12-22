@@ -82,6 +82,13 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
   cmd_auto: { times: [0.12, 0.28, 0.4, 0.48, 0.55, 0.75], run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'commander', 0, 3.4, o, h); w.after(100, () => w.auto(t, h, o.crit)); } },
   cmd_death: { times: [0.15, 0.4, 0.8, 1.2, 1.7, 2.6], run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'commander', 0, 4, o, h); w.after(100, () => { w.hurt(h, t, 'shield_slam', 'physical', true); w.kill(t, h, true); }); } },
 
+  /** All four affixes side by side, then blows on them; the last one is roused. */
+  affixes: { times: [0.8, 1.32, 1.4, 2.8], zoom: 0.62, run(w, o) {
+    const h = hero(w, 'warrior', o);
+    (['swift', 'burning', 'armored', 'frenzied', 'frenzied'] as const).forEach((affix, i) => { const t = foe(w, ['skirmisher', 'brute', 'skirmisher', 'cultist', 'skirmisher'][i]!, (i - 2) * 2.5, 4.5 + (i % 2) * 1.2, o, h); t.meta.affix = affix; w.after(10, () => { w.aura(t, t, `affix_${affix}`, 0); if (i === 4) w.aura(t, t, 'frenzy', 0); }); w.after(1200 + PRE * 1000, () => w.hurt(h, t, null, 'physical')); });
+  } },
+  burning_death: { times: [0.3, 0.9, 1.45, 1.54, 1.62, 2.0], pitch: 0.42, run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'brute', 0, 4.5, o, h); t.meta.affix = 'burning'; w.after(10, () => w.aura(t, t, 'affix_burning', 0)); w.after(100, () => { w.kill(t, h, false); w.emit({ e: 'tele', id: 9001, src: t.id, abil: 'e_burning_death', shape: { k: 'circle', r: 3 }, x: t.x, z: t.z, yaw: 0, start: w.ctx.state.serverNow(), end: w.ctx.state.serverNow() + 1400 }); }); } },
+
   death: { times: [0.12, 0.25, 0.5, 0.9, 1.4, 2.2], run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'skirmisher', 0, 3, o, h); w.after(100, () => { w.hurt(h, t, 'shield_slam', 'physical', true); w.kill(t, h, true); }); } },
   corpse: { times: [23.6, 24.0, 24.3, 24.6, 24.9, 25.2], run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'skirmisher', 0, 3, o, h); w.after(50, () => w.kill(t, h, false)); } },
   loot: { times: [1.5, 2.0, 2.5, 3.0, 3.5, 4.0], run(w, o) { const h = hero(w, 'warrior', o), t = foe(w, 'skirmisher', 0, 5, o, h), b = foe(w, 'brute', 4, 9, o, h); w.after(50, () => { w.kill(t, h, true); w.kill(b, h, true); }); } },

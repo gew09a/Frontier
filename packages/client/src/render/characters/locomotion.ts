@@ -31,8 +31,10 @@ export interface GaitState {
   phase: number; dirX: number; dirZ: number; w: number; run: number;
   /** Planted knuckles for quadrupeds, root space: right xyz, left xyz. */
   plant: Float32Array;
+  /** Step length factor: below 1 the feet patter faster for the same ground speed. */
+  step: number;
 }
-export const newGait = (): GaitState => ({ steps: 0, phase: 0, dirX: 0, dirZ: 1, w: 0, run: 0, plant: new Float32Array(6) });
+export const newGait = (): GaitState => ({ steps: 0, phase: 0, dirX: 0, dirZ: 1, w: 0, run: 0, plant: new Float32Array(6), step: 1 });
 
 const foot = { along: 0, lift: 0, pitch: 0 };
 
@@ -72,7 +74,7 @@ export function applyGait(g: GaitState, s: RigSpec, st: GaitStyle, dt: number, s
   g.run += (smooth(0.75, 1.5, v) - g.run) * k;
   const run = g.run, w = g.w;
 
-  const cycle = Math.max(0.35, leg * st.stride * (1.7 + 1.05 * v));
+  const cycle = Math.max(0.35, leg * st.stride * g.step * (1.7 + 1.05 * v));
   const before = g.phase;
   g.phase = (g.phase + (speed / cycle) * dt) % 1;
   // Feet land at phase 0 (right) and 0.5 (left).

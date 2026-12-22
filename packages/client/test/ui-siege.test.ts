@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CONTRIBUTION, createSiege, HOLD_THRESHOLD, initialNodeStates, NODES, nodeQuests, siegeQuest, STAGES, stepSiege, type WireModifier, type WireSiege } from '@frontier/shared';
+import { AFFIXES, CONTRIBUTION, createSiege, HOLD_THRESHOLD, initialNodeStates, NODES, nodeQuests, siegeQuest, STAGES, stepSiege, type WireModifier, type WireSiege } from '@frontier/shared';
 import {
   bossText, driftText, effortText, HOLD_SHARE, isHere, meterShare, modifierText, mostUrgent, nextText, points, pushOf, REASSURANCE, siegeHere, siegeNews, span, SPANS, stageName, tellSiege, toneOf, verdict, whatChanged, type Ground,
 } from '../src/ui/logic/siege.ts';
+import { affixOf, affixWord } from '../src/ui/logic/levels.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
 import { marchPath, nodePoint } from '../src/ui/map/geometry.ts';
 
@@ -129,6 +130,10 @@ describe('siege quests, effects and the march', () => {
   it('explains an effect and where it counts', () => {
     const m: WireModifier = { id: 'm', node: null, kind: 'counter_offensive', label: 'Counter-offensive', untilDay: 3 };
     expect(modifierText(m)).toBe('+10% damage on enemy ground, +50% town growth');
+    expect(modifierText({ ...m, kind: 'affix', node: 'stonewake', label: AFFIXES.armored.label })).toBe('Enemies near Stonewake take 35% less physical damage');
+    expect(affixOf({ meta: { affix: 'burning' } })).toBe('burning');
+    expect([affixOf({ meta: {} }), affixOf({ meta: { affix: 'toString' } }), affixOf({ meta: { affix: 'rainbow' } })]).toEqual([null, null, null]);
+    expect(affixWord('frenzied')).toBe('Frenzied');
     expect(isHere(m, null)).toBe(true);
     expect(isHere({ ...m, node: 'stonewake' }, 'dawnhold')).toBe(false);
   });

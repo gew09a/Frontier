@@ -170,8 +170,8 @@ export interface ChildServer { process: ChildProcess; output(): string; exited: 
 /** The real thing, started the way production starts it. */
 export function spawnServer(env: Record<string, string>, args: string[] = []): ChildServer {
   const child = spawn(process.execPath, ['--import', 'tsx', 'packages/server/src/main.ts', ...args], {
-    // Explicitly empty, so that neither this shell nor a .env file can slip a database in.
-    cwd: root, env: { ...process.env, NODE_ENV: '', DATABASE_URL: '', REQUIRE_PERSISTENCE: '1', PORT: '0', ...env }, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+    // Explicitly empty, so that neither this shell nor a .env file can slip in a database, or a key that costs money.
+    cwd: root, env: { ...process.env, NODE_ENV: '', DATABASE_URL: '', OPENAI_API_KEY: '', DM_EVERY_DAYS: '', REQUIRE_PERSISTENCE: '1', PORT: '0', ...env }, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
   });
   let text = '';
   for (const stream of [child.stdout!, child.stderr!]) stream.on('data', (d) => { text += d; });

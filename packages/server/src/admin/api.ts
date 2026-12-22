@@ -1,12 +1,16 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { adminClockSchema, adminSiegeEndSchema, adminSiegeSchema, adminSiegeSetSchema, siegeIdSchema } from '@frontier/shared/validation';
+import type { AdminOverview, AuditEntry, Json } from '@frontier/shared/admin';
+import { adminClockSchema, adminPageSchema, adminSiegeEndSchema, adminSiegeSchema, adminSiegeSetSchema, siegeIdSchema } from '@frontier/shared/validation';
 import type { NodeId, SiegeOutcome } from '@frontier/shared';
 import type { Persistence } from '../db/persistence.ts';
+import type { AuditRecord } from '../db/sieges.ts';
+import type { DungeonMaster, Who } from '../dm/dungeonMaster.ts';
 import { ApiError, UNAVAILABLE } from '../http/errors.ts';
 import { sendJson, type RouteContext, type Router } from '../http/router.ts';
 import { createRateLimiter } from '../net/rateLimit.ts';
-import { bearerToken, clientAddress, readBody } from '../net/validate.ts';
+import { bearerToken, clientAddress, readBody, readQuery } from '../net/validate.ts';
+import { addDirectiveRoutes } from './directives.ts';
 
 /** Refusals say why in a sentence for the person who asked. */
 export type Outcome = { ok: true; id?: string } | { ok: false; reason: string };
@@ -17,7 +21,7 @@ export type Outcome = { ok: true; id?: string } | { ok: false; reason: string };
  * All of them run between two ticks.
  */
 export interface WorldControl {
-  overview(): object;
+  overview(): AdminOverview;
   /** Null when there is no such siege running. */
   siege(id: string): object | null;
   clock(): object;
@@ -27,6 +31,8 @@ export interface WorldControl {
   /** Game days per real hour; null for the configured pace. */
   setScale(perHour: number | null): Outcome;
   advanceDays(days: number): Outcome;
+  /** Sees to it that the next tick hands the world over for saving. */
+  saveNext(): void;
 }
 
 export interface AdminOptions {
@@ -34,11 +40,16 @@ export interface AdminOptions {
   token: string | null;
   persistence: Persistence | null;
   control: WorldControl | null;
+  dm: DungeonMaster | null;
   trustProxy: boolean;
   rateLimitScale: number;
   accepting(): boolean;
   log(line: string): void;
 }
+
+/** What a handler of the admin API gets, once the caller has proved to be an administrator. */
+export interface Admin { p: Persistence; control: WorldControl; dm: DungeonMaster; who: Who }
+export type AdminRoute = (method: 'GET' | 'POST' | 'PUT', path: string, handler: (ctx: RouteContext, a: Admin) => Promise<void> | void) => void;
 
 const digest = (s: string): Buffer => createHash('sha256').update(s).digest();
 /** As it is now, not as it will be: the world goes on changing the original. */
@@ -66,13 +77,12 @@ export function addAdminRoutes(router: Router, o: AdminOptions): void {
     return address;
   };
 
-  interface Admin { p: Persistence; control: WorldControl; address: string }
-  const route = (method: 'GET' | 'POST', path: string, handler: (ctx: RouteContext, a: Admin) => Promise<void> | void): void => {
+  const route: AdminRoute = (method, path, handler) => {
     router.add(method, path, async (ctx) => {
       const address = authorize(ctx.req);
-      if (!o.persistence || !o.control) throw new ApiError('unavailable', 'There is no living world on this server.');
+      if (!o.persistence || !o.control || !o.dm) throw new ApiError('unavailable', 'There is no living world on this server.');
       if (!o.persistence.db.up || !o.accepting()) throw new ApiError('unavailable', UNAVAILABLE);
-      await handler(ctx, { p: o.persistence, control: o.control, address });
+      await handler(ctx, { p: o.persistence, control: o.control, dm: o.dm, who: { actor: 'admin', address } });
     });
   };
 
@@ -80,12 +90,13 @@ export function addAdminRoutes(router: Router, o: AdminOptions): void {
    * Do it, write down what was asked and what it changed, and answer when both are in the database.
    * The entry travels with the change in one transaction: there is never one without the other.
    */
-  const perform = async (res: ServerResponse, a: Admin, action: string, request: object, look: (id?: string) => unknown, act: () => Outcome): Promise<void> => {
+  const perform = async (res: ServerResponse, a: Admin, action: string, target: string | null, request: object, look: (id?: string) => unknown, act: () => Outcome): Promise<void> => {
     const before = snapshot(look());
     const r = act();
     const after = r.ok ? snapshot(look(r.id)) : null;
-    a.p.world.audit({ actor: 'admin', address: a.address, action, request, ok: r.ok, before, after, message: r.ok ? null : r.reason });
-    o.log(`admin ${a.address}: ${action} ${JSON.stringify(request)}${r.ok ? '' : `, refused: ${r.reason}`}`);
+    const audit = { ...a.who, action, target, request, ok: r.ok, before, after, message: r.ok ? null : r.reason };
+    if (r.ok) { a.p.world.attach({ audit }); a.control.saveNext(); } else a.p.world.audit(audit);
+    o.log(`admin ${a.who.address}: ${action} ${JSON.stringify(request)}${r.ok ? '' : `, refused: ${r.reason}`}`);
     await a.p.world.settled();
     if (!r.ok) throw new ApiError('conflict', r.reason);
     sendJson(res, 200, { ok: true, before, after });
@@ -100,21 +111,31 @@ export function addAdminRoutes(router: Router, o: AdminOptions): void {
 
   route('POST', '/api/admin/siege', async ({ req, res }, a) => {
     const body = await readBody(req, adminSiegeSchema);
-    await perform(res, a, 'siege.declare', body, (id) => (id ? a.control.siege(id) : null), () => a.control.declare(body.node, body.intensity));
+    await perform(res, a, 'siege.declare', body.node, body, (id) => (id ? a.control.siege(id) : null), () => a.control.declare(body.node, body.intensity));
   });
   route('POST', '/api/admin/siege/:id/set', async (ctx, a) => {
     const body = await readBody(ctx.req, adminSiegeSetSchema), id = siegeId(ctx, a);
-    await perform(ctx.res, a, 'siege.set', { id, ...body }, () => a.control.siege(id), () => a.control.set(id, body));
+    await perform(ctx.res, a, 'siege.set', id, { id, ...body }, () => a.control.siege(id), () => a.control.set(id, body));
   });
   route('POST', '/api/admin/siege/:id/end', async (ctx, a) => {
     const body = await readBody(ctx.req, adminSiegeEndSchema), id = siegeId(ctx, a);
-    await perform(ctx.res, a, 'siege.end', { id, ...body }, () => a.control.siege(id), () => a.control.end(id, body.outcome));
+    await perform(ctx.res, a, 'siege.end', id, { id, ...body }, () => a.control.siege(id), () => a.control.end(id, body.outcome));
   });
   route('POST', '/api/admin/clock', async ({ req, res }, a) => {
     const body = await readBody(req, adminClockSchema);
-    await perform(res, a, 'clock', body, () => a.control.clock(), () => {
+    await perform(res, a, 'clock', null, body, () => a.control.clock(), () => {
       const scaled: Outcome = body.scale === undefined ? { ok: true } : a.control.setScale(body.scale);
       return scaled.ok && body.advanceDays !== undefined ? a.control.advanceDays(body.advanceDays) : scaled;
     });
   });
+
+  route('GET', '/api/admin/audit', async ({ res, url }, a) => {
+    sendJson(res, 200, { entries: (await a.p.directives.audits(readQuery(url, adminPageSchema))).map(wireAudit) });
+  });
+  addDirectiveRoutes(route);
 }
+
+/** A request that was refused changed nothing, and says so instead of leaving `after` empty. */
+const wireAudit = (r: AuditRecord): AuditEntry => ({
+  id: r.id, at: new Date(r.at).toISOString(), actor: r.actor, action: r.action, target: r.target, before: r.before as Json, after: r.ok ? r.after as Json : { refused: r.message },
+});
