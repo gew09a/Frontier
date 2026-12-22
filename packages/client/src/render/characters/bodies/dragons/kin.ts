@@ -30,7 +30,7 @@ const kinRig = (k: number, wings: boolean): RigSpec => ({
 });
 
 function kinBody(b: Body, k: number, c: Coat, head: Partial<HeadLook> & Pick<HeadLook, 'horns' | 'horn'>, broad: number): void {
-  const hide: Paint = { c: (f) => (f.nz > 0.55 ? c.belly : f.nz < -0.35 || f.ny > 0.6 ? c.back : c.flank), v: 0.09, top: 0.18 }, low: Paint = { c: c.shade, v: 0.09 }, W = broad;
+  const limbs: Paint = { c: (f) => (f.nz < -0.35 || f.ny > 0.6 ? c.back : c.flank), v: 0.09, top: 0.18 }, hide: Paint = { c: (f) => (f.nz > 0.55 ? c.belly : f.nz < -0.35 || f.ny > 0.6 ? c.back : c.flank), v: 0.09, top: 0.18 }, low: Paint = { c: c.shade, v: 0.09 }, W = broad;
   // Hips and tail root in one, a waist, and a chest leaning over it.
   b.part('hips', xf(loft([{ y: -0.2, rx: 0.17 * W, rz: 0.17 }, { y: -0.02, rx: 0.25 * W, rz: 0.22, z: -0.03 }, { y: 0.14, rx: 0.22 * W, rz: 0.19 }], { n: 9 }), { s: k }), hide);
   b.part('spine', xf(loft([{ y: -0.06, rx: 0.215 * W, rz: 0.185 }, { y: 0.1, rx: 0.22 * W, rz: 0.19, z: 0.01 }, { y: 0.24, rx: 0.27 * W, rz: 0.22, z: 0.02 }], { n: 9 }), { s: k }), hide);
@@ -43,17 +43,17 @@ function kinBody(b: Body, k: number, c: Coat, head: Partial<HeadLook> & Pick<Hea
   // Blades from the nape to the tail.
   b.part('chest', xf(join(...[[0.34, -0.1, 0.17], [0.2, -0.24, 0.2], [0.02, -0.21, 0.17]].map(([y, z, h]) => fin([[0, y! + 0.08, z! + 0.04], [0, y!, z!], [0, y! - 0.08, z! + 0.02]], [[0, y! + 0.1, z! - h! * 0.4], [0, y! + 0.02, z! - h!], [0, y! - 0.07, z! - h! * 0.6]], 0.026, 0.005))), { s: k }), { c: c.ridge, v: 0.1, top: 0.2 });
   const link = (y0: number, r0: number, r1: number) => loft([{ y: -y0 - 0.02, rx: r1 * 0.92, rz: r1 }, { y: -y0 * 0.5, rx: (r0 + r1) / 2 * 1.02, rz: (r0 + r1) / 2 * 1.04 }, { y: 0.05, rx: r0, rz: r0 * 1.05 }], { n: 8 });
-  b.part('tl0', xf(link(0.4, 0.17, 0.125), { s: k }), hide); b.part('tl1', xf(link(0.4, 0.13, 0.085), { s: k }), hide);
-  b.part('tl2', xf(loft([{ y: -0.62, r: 0.004 }, { y: -0.4, r: 0.04 }, { y: 0.04, r: 0.088 }], { n: 8 }), { s: k }), hide);
+  b.part('tl0', xf(link(0.4, 0.17, 0.125), { s: k }), limbs); b.part('tl1', xf(link(0.4, 0.13, 0.085), { s: k }), limbs);
+  b.part('tl2', xf(loft([{ y: -0.62, r: 0.004 }, { y: -0.4, r: 0.04 }, { y: 0.04, r: 0.088 }], { n: 8 }), { s: k }), limbs);
   for (const [bone, ys] of [['tl0', [-0.1, -0.3]], ['tl1', [-0.08, -0.28]], ['tl2', [-0.08, -0.26]]] as const) b.part(bone, xf(join(...ys.map((y, i) => { const h = bone === 'tl0' ? 0.13 : bone === 'tl1' ? 0.11 : 0.085, r = (bone === 'tl0' ? 0.14 : bone === 'tl1' ? 0.1 : 0.06) - i * 0.015; return fin([[0, y + 0.08, -r], [0, y, -r], [0, y - 0.08, -r]], [[0, y + 0.02, -r - h * 0.4], [0, y - 0.07, -r - h], [0, y - 0.15, -r - h * 0.3]], 0.022, 0.004); })), { s: k }), { c: c.ridge, v: 0.1, top: 0.2 });
   b.sides((s, n) => {
-    b.part(`arm${n}`, xf(limb(0.36, 0.115, 0.085, { bulge: 0.16, n: 7 }), { s: k }), hide); b.part(`fore${n}`, xf(limb(0.35, 0.09, 0.062, { bulge: 0.2, at: 0.25, n: 7 }), { s: k }), low);
+    b.part(`arm${n}`, xf(limb(0.36, 0.115, 0.085, { bulge: 0.16, n: 7 }), { s: k }), limbs); b.part(`fore${n}`, xf(limb(0.35, 0.09, 0.062, { bulge: 0.2, at: 0.25, n: 7 }), { s: k }), low);
     b.part(`fore${n}`, xf(horn([[0, 0.0, -0.05], [0, 0.05, -0.15], [0, 0.14, -0.22]], 0.045, 5), { s: k }), CLAW);
     // Four fingers round whatever it holds, claws first.
     b.part(`hand${n}`, xf(block(0.12, 0.13, 0.13, { bev: 0.03, n: 8 }), { s: k }), low);
     b.part(`hand${n}`, xf(join(...[-0.045, 0, 0.045].map((z) => tube([[-s * 0.02, -0.05, z], [s * 0.05, -0.1, z], [s * 0.02, -0.14, z * 1.1]], [0.028, 0.026, 0.02], 5))), { s: k }), low);
     b.part(`hand${n}`, xf(join(...[-0.045, 0, 0.045].map((z) => horn([[s * 0.025, -0.135, z * 1.1], [-s * 0.03, -0.165, z * 1.15], [-s * 0.09, -0.15, z * 1.15]], 0.021, 4))), { s: k }), CLAW);
-    b.part(`leg${n}`, xf(loft([{ y: -0.44, rx: 0.075, rz: 0.09 }, { y: -0.34, rx: 0.1, rz: 0.12, z: 0.015 }, { y: -0.12, rx: 0.15, rz: 0.185 }, { y: 0.04, rx: 0.155, rz: 0.19 }, { y: 0.14, rx: 0.09, rz: 0.11 }], { n: 8 }), { s: k }), hide);
+    b.part(`leg${n}`, xf(loft([{ y: -0.44, rx: 0.075, rz: 0.09 }, { y: -0.34, rx: 0.1, rz: 0.12, z: 0.015 }, { y: -0.12, rx: 0.15, rz: 0.185 }, { y: 0.04, rx: 0.155, rz: 0.19 }, { y: 0.14, rx: 0.09, rz: 0.11 }], { n: 8 }), { s: k }), limbs);
     b.part(`shin${n}`, xf(loft([{ y: -0.42, rx: 0.05, rz: 0.06 }, { y: -0.3, rx: 0.058, rz: 0.07 }, { y: -0.08, rx: 0.085, rz: 0.11, z: -0.02 }, { y: 0.04, rx: 0.08, rz: 0.09 }], { n: 7 }), { s: k }), low);
     // Raised heel: shank to the ball of the foot, then three toes.
     b.part(`foot${n}`, xf(tube([[0, 0.03, -0.02], [0, -0.1, 0.03], [0, -0.205, 0.09]], [0.062, 0.056, 0.07], 7), { s: k }), low);

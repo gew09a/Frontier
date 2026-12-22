@@ -24,7 +24,7 @@ const RIG: RigSpec = {
     { name: 'tail', parent: 'skirtB', pos: [0, 0.62, -0.34], drive: { k: 'cloth', stiff: 16, lift: 0.09, back: 0.08, min: -0.3, max: 1.1, flutter: 1.8 } },
     { name: 'cape0', parent: 'chest', pos: [0, 2.0, -0.24], drive: { k: 'cloth', stiff: 34, lift: 0.07, back: 0.12, min: 0.05, max: 1.0 } }, { name: 'cape1', parent: 'cape0', pos: [0, 1.5, -0.24], drive: { k: 'cloth', stiff: 24, lift: 0.05, back: 0.06, min: -0.15, max: 0.8 } }, { name: 'cape2', parent: 'cape1', pos: [0, 0.94, -0.24], drive: { k: 'cloth', stiff: 16, lift: 0.05, back: 0.1, min: -0.25, max: 0.9, flutter: 1.8 } },
     { name: 'heart', parent: 'chest', pos: [0.62, 2.2, -0.1], drive: { k: 'float', bob: 0.07, rate: 1.1, spin: 0.5, orbit: 0.06 } },
-    { name: 'gem', parent: 'handR', pos: [-0.36, 1.14, 1.36], drive: { k: 'float', bob: 0.016, rate: 1.7, spin: 0.9 } }, { name: 'glowS', parent: 'handR', pos: [-0.36, 1.14, 1.36], drive: { k: 'glow' } }, { name: 'glowC', parent: 'chest', pos: [0, 2.85, 0.3], drive: { k: 'glow' } },
+    { name: 'gem', parent: 'handR', pos: [-0.36, 1.14, 1.36], drive: { k: 'float', bob: 0.016, rate: 1.7, spin: 0.9 } }, { name: 'glowS', parent: 'handR', pos: [-0.36, 1.14, 1.36], drive: { k: 'glow' } },
     ...[0, 1, 2, 3, 4].map((i): ExtraBone => ({ name: `shard${i}`, parent: 'root', pos: [Math.sin(i * 1.257) * 0.95, 0.5 + (i % 3) * 0.34, Math.cos(i * 1.257) * 0.85 - 0.1], drive: { k: 'float', bob: 0.1, rate: 0.8 + i * 0.13, spin: 0.4 + i * 0.1, orbit: 0.16 } })),
   ],
 };
@@ -75,6 +75,6 @@ export const paleRegent: CharacterDefinition = {
     // Sceptre grown to the height of a lance: silver below, and above it winter.
     b.part('handR', toGrip(join(tube([[0, -1.05, 0], [0, 0, 0], [0, 1.05, 0]], [0.02, 0.027, 0.03], 7), ...[-0.9, -0.3, 0.3, 0.8, 1.02].map((y) => loft([{ y: y - 0.022, r: 0.042 }, { y: y + 0.022, r: 0.042 }], { n: 8 })), ...[-1, 1].map((s) => tube([[s * 0.02, 1.02, 0], [s * 0.15, 1.12, 0], [s * 0.19, 1.32, 0], [s * 0.11, 1.52, 0]] as V3[], [0.03, 0.028, 0.022, 0.002], 5)))), silver);
     b.part('gem', xf(join(loft([{ y: -0.15, r: 0.01 }, { y: -0.03, rx: 0.075, rz: 0.065 }, { y: 0.07, rx: 0.07, rz: 0.06 }, { y: 0.26, r: 0.004 }], { n: 6 })), { r: [Math.PI / 2, 0, 0] }), { ...ICY, glow: 0.55 });
-    castGlow(b, 'glowS', 0.17); castGlow(b, 'glowC', 0.2);
+    castGlow(b, 'glowS', 0.17);
   },
 };

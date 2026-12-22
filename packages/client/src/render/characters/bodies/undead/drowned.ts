@@ -39,7 +39,7 @@ export const drowned: CharacterDefinition = {
     b.part('head', weeds([[-0.13, 0.27, 0.06], [-0.14, 0.24, -0.04], [0.13, 0.28, 0.05], [0.12, 0.2, -0.09], [0.0, 0.25, -0.17], [-0.06, 0.22, -0.16]], (i) => 0.3 + (i % 3) * 0.1, 0.034, 5), WEED);
     b.part('weed0', weeds([[-0.16, 0, 0], [-0.06, 0.02, -0.01], [0.05, 0.02, 0], [0.13, 0, 0.01]], (i) => 0.55 + (i % 2) * 0.24, 0.055, 2), WEED);
     b.part('weed1', join(weeds([[-0.03, 0, 0.06], [0.05, 0.01, 0.07], [0.12, 0.02, 0.06]], (i) => 0.42 + (i % 2) * 0.2, 0.05, 7)), WEED);
-    b.part('chest', tube([[-0.31, 0.27, 0.06], [-0.18, 0.22, 0.23], [0.04, 0.1, 0.31], [0.26, -0.04, 0.24], [0.33, -0.1, 0.02], [0.22, 0.0, -0.22], [-0.1, 0.2, -0.22], [-0.31, 0.27, -0.06]], [0.03, 0.036, 0.036, 0.034, 0.03, 0.03, 0.032, 0.03], 5, 0.6), { c: '#8b7a55', v: 0.14 });
+    b.part('chest', tube([[-0.31, 0.27, 0.06], [-0.18, 0.22, 0.23], [0.04, 0.1, 0.31], [0.26, -0.04, 0.24], [0.33, -0.1, 0.02], [0.22, 0.0, -0.22], [-0.1, 0.2, -0.22], [-0.31, 0.27, -0.06]], [0.02, 0.024, 0.024, 0.022, 0.02, 0.02, 0.022, 0.02], 5), { c: '#a3976f', v: 0.14 });
     b.part('chest', barnacles([[[0.29, 0.13, 0.12], 0.045], [[0.31, 0.06, 0.05], 0.035], [[0.26, 0.19, 0.02], 0.04], [[-0.18, 0.24, -0.15], 0.045], [[-0.26, 0.17, -0.12], 0.035]]), SHELL);
     const clothP = ragPaint('#4d4a44', '#3c3a36', 5, 3);
     b.part('skirtF', rag(0.36, 0.26, 1, { tear: 0.07 }), clothP); b.part('skirtB', xf(rag(0.4, 0.3, 3, { tear: 0.09 }), { r: [0, Math.PI, 0] }), clothP);
@@ -77,7 +77,7 @@ export const drownedMonk: CharacterDefinition = {
   rig: MONK, height: 2.0, radius: 0.6, headScale: 1.08, rim: '#c8f0dc', rimStrength: 0.9, muzzle: { bone: 'bell', at: [0, -0.2, 0] }, glows: ['glowS', 'glowL'], castTint: LAMP,
   anim: { ...withPosture(MONK, office, { hipY: -0.04, spRx: 0.18, chRx: 0.12, hdRx: 0.06, hdRz: 0.12 }, { spRx: 0.2, chRx: 0.12, hdRx: -0.08 }, { stride: 0.86, lift: 0.6, bob: 0.06, sway: 2.0, lean: 0.2 }), idle: { breath: 0.6, rate: 1.0, sway: 1.8 }, flinch: 1 },
   build(b) {
-    const habit: Paint = { v: 0.12, top: 0.2, c: (f) => (f.y < -0.62 ? '#4a5648' : f.g % 13 === 5 ? '#4f5a4c' : '#5c5548') }, wet: Paint = { v: 0.1, top: 0.2, c: '#463f38' }, w = skirtWeights(b, 0.02, 0.32), cream: Paint = { c: '#a79d82', v: 0.12, top: 0.16 };
+    const habit: Paint = { v: 0.12, top: 0.2, c: (f) => (f.y < -0.62 ? '#5f7059' : f.g % 13 === 5 ? '#6a7862' : '#7c7260') }, wet: Paint = { v: 0.1, top: 0.24, c: '#5f564a' }, w = skirtWeights(b, 0.02, 0.32), cream: Paint = { c: '#a79d82', v: 0.12, top: 0.16 };
     b.part('hips', warp(loft([{ y: -0.84, rx: 0.34, rz: 0.34, z: -0.03 }, { y: -0.6, rx: 0.29, rz: 0.285, z: -0.02 }, { y: -0.28, rx: 0.235, rz: 0.22 }, { y: 0.02, rx: 0.19, rz: 0.165 }, { y: 0.15, rx: 0.185, rz: 0.155 }], { n: 15, capBot: false }), (x, y, z) => { const a = Math.atan2(x, z), k = 1 + 0.05 * Math.sin(a * 6) * Math.min(1, -y); return [x * k, y - (y < -0.8 ? 0.08 * Math.sin(a * 9) + (z < 0 ? 0.04 : 0) : 0), z * k]; }), habit, w);
     b.part('spine', loft([{ y: -0.05, rx: 0.185, rz: 0.155 }, { y: 0.2, rx: 0.21, rz: 0.17 }], { n: 10 }), habit);
     b.part('chest', loft([{ y: -0.04, rx: 0.215, rz: 0.175 }, { y: 0.14, rx: 0.245, rz: 0.19 }, { y: 0.27, rx: 0.17, rz: 0.15 }, { y: 0.34, rx: 0.1, rz: 0.11, z: 0.03 }], { n: 10 }), habit);
@@ -86,7 +86,7 @@ export const drownedMonk: CharacterDefinition = {
     b.part('chest', xf(cloth({ w0: 0.19, w1: 0.2, len: 0.4, cols: 3, rows: 3, thick: 0.02, curl: 0.03 }), { p: [0, 0.23, 0.17], r: [-0.12, 0, 0] }), cream);
     b.part('hips', loft([{ y: 0.09, rx: 0.2, rz: 0.17, tx: 0.08 }, { y: 0.135, rx: 0.2, rz: 0.17, tx: 0.08 }], { n: 10 }), { c: '#8b7a55', v: 0.12 });
     b.part('beads', join(...Array.from({ length: 7 }, (_, i) => xf(rock(mulberry32(i + 3), 0.036, { detail: 0, cuts: 0, squash: [0.6, 1.1, 0.9] }), { p: [Math.sin(i) * 0.012, -0.05 - i * 0.07, 0.03 + i * 0.012] }))), { c: (f) => (f.g % 3 ? '#3f4a5e' : '#7b86a0'), v: 0.12, top: 0.25 });
-    b.part('cape0', xf(cloth({ w0: 0.44, w1: 0.62, len: 0.86, cols: 6, rows: 7, thick: 0.022, curl: 0.12, pleat: 0.018, hem: (u) => 0.1 * Math.sin(u * 10) }), { r: [0, Math.PI, 0] }), { v: 0.12, top: 0.16, c: (f) => (clothRow(f.g, 6) >= 5 ? '#4a5648' : '#463f38') }, chain([b.bone('cape0'), b.bone('cape1')], [0.4, 0.44]));
+    b.part('cape0', xf(cloth({ w0: 0.44, w1: 0.62, len: 0.86, cols: 6, rows: 7, thick: 0.022, curl: 0.12, pleat: 0.018, hem: (u) => 0.1 * Math.sin(u * 10) }), { r: [0, Math.PI, 0] }), { v: 0.12, top: 0.16, c: (f) => (clothRow(f.g, 6) >= 5 ? '#5f7059' : '#5f564a') }, chain([b.bone('cape0'), b.bone('cape1')], [0.4, 0.44]));
     b.part('cape0', weeds([[-0.17, -0.02, -0.05], [-0.04, 0.0, -0.06], [0.12, -0.02, -0.05], [0.2, 0.0, -0.02]], (i) => 0.5 + (i % 3) * 0.16, 0.05, 11), WEED, chain([b.bone('cape0'), b.bone('cape1')], [0.4, 0.44]));
     b.part('chest', warp(loft([{ y: 0.05, rx: 0.32, rz: 0.24 }, { y: 0.2, rx: 0.27, rz: 0.21 }, { y: 0.35, rx: 0.135, rz: 0.14, z: 0.02 }], { n: 12 }), (x, y, z) => [x, y - (y < 0.1 ? 0.04 * Math.sin(Math.atan2(x, z) * 5) : 0), z]), wet);
     b.part('chest', barnacles([[[-0.24, 0.2, 0.08], 0.042], [[-0.28, 0.13, 0.02], 0.036], [[-0.2, 0.26, 0.0], 0.034], [[0.22, 0.22, -0.1], 0.042], [[0.17, 0.27, -0.07], 0.032]]), SHELL);
@@ -95,7 +95,7 @@ export const drownedMonk: CharacterDefinition = {
     b.part('head', weeds([[-0.16, 0.2, 0.12], [0.17, 0.14, 0.1], [0.1, 0.34, 0.12], [-0.08, 0.36, 0.1]], (i) => 0.2 + (i % 2) * 0.12, 0.032, 9), WEED);
     b.sides((s, n) => {
       b.part(`arm${n}`, limb(0.32, 0.1, 0.09), habit);
-      b.part(`fore${n}`, warp(loft([{ y: -0.29, rx: 0.115, rz: 0.17, z: -0.05, tz: 0.4 }, { y: -0.12, rx: 0.1, rz: 0.12, z: -0.02 }, { y: 0.04, rx: 0.09, rz: 0.09 }], { n: 10 }), (x, y, z) => [x, y - (z < -0.1 && y < -0.1 ? 0.1 + 0.03 * Math.sin(x * 50) : 0), z]), { v: 0.12, top: 0.18, c: (f) => (f.ny < -0.7 ? '#2d2a27' : f.y < -0.26 ? '#4a5648' : '#5c5548') });
+      b.part(`fore${n}`, warp(loft([{ y: -0.29, rx: 0.115, rz: 0.17, z: -0.05, tz: 0.4 }, { y: -0.12, rx: 0.1, rz: 0.12, z: -0.02 }, { y: 0.04, rx: 0.09, rz: 0.09 }], { n: 10 }), (x, y, z) => [x, y - (z < -0.1 && y < -0.1 ? 0.1 + 0.03 * Math.sin(x * 50) : 0), z]), { v: 0.12, top: 0.18, c: (f) => (f.ny < -0.7 ? '#2d2a27' : f.y < -0.26 ? '#5f7059' : '#7c7260') });
       b.part(`fore${n}`, limb(0.31, 0.05, 0.04), skin); clawHand(b, s, n, 0.115, 1.0, skin, nail);
       b.part(`leg${n}`, limb(0.38, 0.1, 0.08), wet); b.part(`shin${n}`, limb(0.36, 0.075, 0.058), skin); bareFoot(b, n, 0.13, 0.24, 0.062, skin, nail); castGlow(b, `glow${n}`, 0.08, [0, -0.08, 0.05]);
     });

@@ -21,10 +21,10 @@ function backbone(b: Body, t: Trunk): void {
   let z = -5.7;
   while (z < 2.55) {
     const s = t.at(z), k = Math.max(0.045, Math.min(0.135, s.h * 0.34)), y = s.y + s.h * 0.45, a = t.at(z - 0.06), e = t.at(z + 0.06), tilt = Math.atan2(e.y + e.h * 0.45 - a.y - a.h * 0.45, 0.12);
-    list.push(xf(join(xf(loft([{ y: -k * 0.72, r: k * 0.78 }, { y: -k * 0.42, r: k * 1.02 }, { y: 0, r: k * 0.72 }, { y: k * 0.42, r: k * 1.02 }, { y: k * 0.72, r: k * 0.78 }], { n: 7 }), { r: [Math.PI / 2, 0, 0] }), xf(block(k * 3.1, k * 0.42, k * 0.62, { bev: k * 0.1, tx: 0.86 }), { p: [0, -k * 0.1, 0], r: [0.2, 0, 0] })), { r: [-tilt, 0, 0], p: [0, y, z] }));
+    list.push(xf(join(xf(loft([{ y: -k * 0.72, r: k * 0.78 }, { y: -k * 0.42, r: k * 1.02 }, { y: 0, r: k * 0.72 }, { y: k * 0.42, r: k * 1.02 }, { y: k * 0.72, r: k * 0.78 }], { n: 6 }), { r: [Math.PI / 2, 0, 0] }), xf(block(k * 3.1, k * 0.42, k * 0.62, { bev: k * 0.1, tx: 0.86 }), { p: [0, -k * 0.1, 0], r: [0.2, 0, 0] })), { r: [-tilt, 0, 0], p: [0, y, z] }));
     const h = k * (2.1 + 1.5 * Math.sin(Math.max(0, Math.min(1, (z + 3) / 5)) * Math.PI));
-    thorns.push(xf(horn([[0, 0, 0], [0, h * 0.6, -h * 0.22], [0, h, -h * 0.62]], k * 0.52, 5), { r: [-tilt, 0, 0], p: [0, y + k * 0.5, z], s: [0.62, 1, 1] }));
-    z += k * 1.72;
+    thorns.push(xf(horn([[0, 0, 0], [0, h * 0.6, -h * 0.22], [0, h, -h * 0.62]], k * 0.52, 4), { r: [-tilt, 0, 0], p: [0, y + k * 0.5, z], s: [0.62, 1, 1] }));
+    z += k * (z < -1.6 ? 2.15 : 1.8);
   }
   b.part('root', join(...list), BONE, t.w); b.part('root', join(...thorns), { c: '#a3927a', v: 0.1, top: 0.2 }, t.w);
 }

@@ -62,11 +62,16 @@ export function skinWing(b: Body, d: -1 | 1, n: 'R' | 'L', flyer: FlyerPlan, k: 
   // And the small sail before the elbow, shoulder to wrist.
   sheet.grid(4, 1, (u, v) => { const a = arm(u), c = mix([sx - 0.02, sy, sz + k.arm[0] * 1.1], H, u), e = smooth(bendAt - 0.16, bendAt + 0.16, u), p = mix(a, [c[0], c[1], c[2] - 0.1 * Math.sin(Math.PI * u)], v); return { p: flip([p[0], p[1] - 0.01, p[2]]), w: [[w0, 1 - e * (0.6 + 0.4 * u)], [w1, e * (0.6 + 0.4 * u)]] }; }, thick, turn, up);
   if (k.torn) {
-    // Holes and rags: whole cells go, above and below alike.
+    // Holes and rags: whole cells go, above and below alike, and round every hole half a cell, so that nothing tears along a ruler.
     const f: number[] = [], g: number[] = [];
-    for (let t = 0; t < sheet.poly.f.length; t += 3) {
-      const q = sheet.poly.g[t / 3]!, base = q >= front ? -1 : q >= first ? first : panels.filter((x) => x <= q).pop()!, cols = base === first ? C2 : COLS, rows = base === first ? R2 : ROWS, cell = (q - base) >> 1, row = Math.floor(cell / cols);
-      if (base >= 0 && q - base < cols * rows * 2 && dice(base * 3.1 + cell) < k.torn * (row / (rows - 1)) ** 1.3) continue;
+    for (let t = 0, half = 0; t < sheet.poly.f.length; t += 3) {
+      const q = sheet.poly.g[t / 3]!;
+      half = t > 0 && sheet.poly.g[t / 3 - 1] === q ? half + 1 : 0;
+      const base = q >= front ? -1 : q >= first ? first : panels.filter((x) => x <= q).pop()!, cols = base === first ? C2 : COLS, rows = base === first ? R2 : ROWS, cell = (q - base) >> 1, row = Math.floor(cell / cols);
+      if (base >= 0 && q - base < cols * rows * 2) {
+        const risk = k.torn * (row / (rows - 1)) ** 1.3, luck = dice(base * 3.1 + cell), flipped = (base === first ? !turn : turn) !== (((q - base) & 1) === 1), outer = flipped ? 0 : 1;
+        if (luck < risk * 0.55 || (luck < risk * 1.35 && half === outer)) continue;
+      }
       f.push(sheet.poly.f[t]!, sheet.poly.f[t + 1]!, sheet.poly.f[t + 2]!); g.push(q);
     }
     sheet.poly.f = f; sheet.poly.g = g;
