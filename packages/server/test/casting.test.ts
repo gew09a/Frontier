@@ -2,6 +2,7 @@ import { ABILITIES, CLASSES, GCD_MS, SLIDE_CAST_MS, type Collider } from '@front
 import { describe, expect, it } from 'vitest';
 import { applyAura } from '../src/sim/combat/auras.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
+import { hadInSight } from '../src/sim/combat/rules.ts';
 import { createArena, emptyField, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 
 /** One harmless, immortal target at the origin. */
@@ -221,6 +222,24 @@ describe('requirements', () => {
       a.run(50);
       expect(s.result(req)).toBe(reason);
     }
+  });
+
+  it('gives a player the target they still saw, but no shot around a corner', () => {
+    const wall: Collider = { k: 'box', x: 0, z: 9, hx: 3, hz: 0.5, yaw: 0, h: 3 };
+    const { a, s, id } = setup('mage', 18, [wall]);
+    const e = a.zone.enemies.get(id)!;
+    const at = (x: number, spd: number, trip: number): boolean => {
+      s.p.oneWayMs = trip / 2;
+      // Running into cover, from the right.
+      e.move.x = x; e.move.yaw = -Math.PI / 2; e.spd = spd;
+      return hadInSight(a.zone, s.p, e);
+    };
+    expect(at(8, 0, 0)).toBe(true);
+    expect(at(5.6, 5, 200)).toBe(true);
+    expect(at(5.6, 0, 200)).toBe(false);
+    expect(at(2, 5, 200)).toBe(false);
+    // A claimed trip of ten seconds counts as 300 ms.
+    expect(at(2, 5, 10_000)).toBe(false);
   });
 
   it('needs line of sight, at the start and at the end of a cast', () => {

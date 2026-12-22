@@ -7,7 +7,7 @@ import { emitAt, type Zone } from '../zone.ts';
 import { dropPeacefulAuras } from './auras.ts';
 import { fireAbility } from './effects.ts';
 import { gainResource } from './resources.ts';
-import { canSee, inPlayerRange, livingEnemy, livingPlayer } from './rules.ts';
+import { hadInSight, inPlayerRange, livingEnemy, livingPlayer } from './rules.ts';
 import { settleSwing, stopCasting } from './stopCasting.ts';
 
 /**
@@ -105,7 +105,7 @@ function checkTarget(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, id: num
   if (!t) return 'badTarget';
   if (t === p) return null;
   if (!inPlayerRange(p, t, def.range)) return 'range';
-  return canSee(zone, p, t) ? null : 'los';
+  return hadInSight(zone, p, t) ? null : 'los';
 }
 
 function readyAt(p: PlayerEntity, def: PlayerAbilityDef): { at: number; reason: CastFailReason } {

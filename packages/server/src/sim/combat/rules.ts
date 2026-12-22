@@ -1,4 +1,4 @@
-import { CLASSES, PARTY_HEAL_RADIUS, RANGE_TOLERANCE, lineOfSightBlocked } from '@frontier/shared';
+import { CLASSES, INTERP_DELAY_MS, PARTY_HEAL_RADIUS, RANGE_TOLERANCE, lineOfSightBlocked } from '@frontier/shared';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import type { Zone } from '../zone.ts';
 import type { Attacker } from './model.ts';
@@ -38,6 +38,20 @@ export function inPlayerRange(p: PlayerEntity, target: Entity, range: number): b
 
 export function canSee(zone: Zone, a: Entity, b: Entity): boolean {
   return a === b || !lineOfSightBlocked(zone.collision, a.move.x, a.move.z, b.move.x, b.move.z);
+}
+
+/** Trips longer than this are not made up for, so a terrible (or faked) ping buys no shots around corners. */
+const MAX_TRIP_MS = 300;
+
+/**
+ * Is there a clear line, now or as the player had it on screen when pressing the key? What they saw is
+ * one round trip and the drawing delay old; meanwhile a running target may have reached cover.
+ */
+export function hadInSight(zone: Zone, p: PlayerEntity, target: Entity): boolean {
+  if (canSee(zone, p, target)) return true;
+  if (target.spd <= 0) return false;
+  const { x, z, yaw } = target.move, ran = (target.spd * (Math.min(MAX_TRIP_MS, p.oneWayMs * 2) + INTERP_DELAY_MS)) / 1000;
+  return [1, 0.5].some((k) => !lineOfSightBlocked(zone.collision, p.move.x, p.move.z, x - Math.sin(yaw) * ran * k, z - Math.cos(yaw) * ran * k));
 }
 
 /** A named enemy of Briarvale holds out longer, and hits harder, the more people it has against it. `share`: how much of that counts. */
