@@ -50,14 +50,14 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     text: 'There\'s a bell on the bank, on the way down to the Osiers. You ring it and I come over with the boat. That\'s how it\'s been since my grandmother.\n\nThree nights now it\'s rung, and I\'ve gone, and it isn\'t anybody. It\'s several of them, standing in the reeds with their hand out, holding a penny that\'s worn quite blank.\n\nI can\'t take them. I don\'t know where it is they want to go. Ring it for me, and stay there, and tell them there\'s no crossing. You may have to tell them more than once.',
     wait: 'Once, and then stand your ground. Ringing it twice is only rude.',
     done: 'I sat in the boat with the oars up, and I heard the whole thing.\n\nThe last of them left this on the post. She\'d waited her turn. She\'d let the others go in front. I think I\'ll leave a lamp out there. They needn\'t come over, but they needn\'t stand in the dark.',
-    goals: [defend('ferry_bell', [['unclaimed', 'unclaimed'], ['unclaimed', 'drowned_pilgrim'], ['unclaimed', 'unclaimed', 'drowned_pilgrim']], 11, 'The landing held', 'osiers')], pay: { gear: ['finger', 'trinket'] }, weight: 1.2,
+    goals: [defend('ferry_bell', [['unclaimed', 'unclaimed'], ['unclaimed', 'drowned_pilgrim'], ['unclaimed', 'unclaimed', 'drowned_pilgrim']], 11, 'The landing held', 'osiers')], pay: { gear: ['ring', 'trinket'] }, weight: 1.2,
   },
   jess: {
     level: 12, name: 'Low Water', giver: 'lannock', after: ['forty_hundredweight'], hard: true, weight: 1.7,
     text: 'Jess Low-Water. She was a pilot. She brought boats round that bend for twenty years, and never scratched one. She knows it better than the fish.\n\nThen the abbey asked her to lose a barge for them. One. With something on it that nobody was to find. I suppose after that it\'s only arithmetic.\n\nShe\'s on the sand with her tents and what\'s left of her crew. She\'ll throw a net first. Don\'t be where it lands.',
     wait: 'She\'ll be the one not looking at the water. The rest of them can\'t help it.',
     done: 'She\'d a chart on her. All in her own hand, every shoal, twenty years of soundings. It\'s the best chart of this river there is.\n\nIt stops at the abbey. She\'s drawn the bank, very carefully, up to the wall, and then she\'s put the pen down.',
-    goals: [kill('jess_low_water', 1, 'Jess Low-Water slain', 'barge_graves')], pay: { gear: ['weapon', 'head', 'finger'], rarity: 'rare' },
+    goals: [kill('jess_low_water', 1, 'Jess Low-Water slain', 'barge_graves')], pay: { gear: ['weapon', 'head', 'ring'], rarity: 'rare' },
   },
   chandler: {
     level: 9, name: 'Four Dozen Candles', giver: 'gaunt', ender: 'philippa', after: ['downriver'], weight: 0.6,

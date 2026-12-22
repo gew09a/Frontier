@@ -71,7 +71,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     text: 'You mark a sheep red so it\'s yours. Everybody\'s got their own mark, and I\'ve got everybody\'s red. So I know this: there\'s tollmen in the hedges selling mutton with four different people\'s reddle on it.\n\nHere\'s a pot. When one of them\'s beaten and hasn\'t the sense to lie down, get it on his face. It doesn\'t wash off till June. I want to see who comes to market in a scarf.',
     wait: 'Wait till he\'s wobbling. A man who\'s still fighting will get it on you.',
     done: 'Five. Oh, that\'s lovely work, look at your elbow.\n\nThere was a fellow in the inn yesterday with a sack on his head, eating soup under it. Nobody said a word. Dorrie charged him double.',
-    goals: [useOn('Pot of Reddle', 'Marking him', 'weak', ['tollman', 'toll_archer'], 5, 'Tollmen marked red', 'long_hedges')], pay: { gear: 'finger', goods: { swift: 2 } },
+    goals: [useOn('Pot of Reddle', 'Marking him', 'weak', ['tollman', 'toll_archer'], 5, 'Tollmen marked red', 'long_hedges')], pay: { gear: 'ring', goods: { swift: 2 } },
   },
   bridge_lesson: {
     level: 10, name: 'How One Holds a Bridge', giver: 'brandt', classId: 'warrior', after: ['arrivals'],

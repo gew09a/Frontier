@@ -17,9 +17,9 @@ import { gearFor, type GearPay } from './rewards.ts';
 export type PlaceId = AreaId | RealmId;
 type Stage = { /** Only counts once every goal of the stages before is reached. Left out: from the beginning. */ stage?: number };
 export type TaleGoal = Stage & (
-  | { t: 'kill'; enemies: readonly EnemyId[]; count: number; label: string; area: PlaceId }
+  | { t: 'kill'; enemies: readonly EnemyId[]; count: number; label: string; area: PlaceId; /** In a dungeon: its id. `area` is where one goes in. */ inside?: string }
   /** Something the slain have on them. Goes straight into the quest, not into the bag. */
-  | { t: 'collect'; from: readonly EnemyId[]; chance: number; count: number; label: string; area: PlaceId }
+  | { t: 'collect'; from: readonly EnemyId[]; chance: number; count: number; label: string; area: PlaceId; inside?: string }
   | { t: 'use'; thing: ThingId; count: number; label: string; area: PlaceId }
   /** Go and see somebody. Without `who` it is the one who finishes the quest; with it, somebody on the way, who has something to say. */
   | { t: 'talk'; label: string; who?: PersonId; says?: string }
@@ -77,10 +77,10 @@ export function stageOf(t: TaleDef, parts: readonly number[]): number {
 export const goalOpen = (t: TaleDef, parts: readonly number[], i: number): boolean => { const g = t.goals[i]!; return !goalDone(g, parts[i]) && (g.stage ?? 0) <= stageOf(t, parts); };
 
 /** What a quest pays in gear, for this class: one piece, or some to choose from. Always the same, so it can be shown before anybody says yes. */
-export function taleChoice(t: TaleDef, c: ClassId): readonly ItemInstance[] {
+export function taleGifts(t: TaleDef, c: ClassId): readonly ItemInstance[] {
   const { gear, choice } = t.rewards;
   if (choice?.length) return choice.map((p, i) => gearFor(p, c, `${t.id}:${i}`));
   return gear ? [gearFor(gear, c, t.id)] : [];
 }
 /** The piece somebody gets for it: the one they chose, if there is a choice. */
-export const taleGear = (t: TaleDef, c: ClassId, pick = 0): ItemInstance | null => taleChoice(t, c)[pick] ?? null;
+export const taleGear = (t: TaleDef, c: ClassId, pick = 0): ItemInstance | null => taleGifts(t, c)[pick] ?? null;

@@ -12,7 +12,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
     build: ['well', 'statue', 'notice_board', 'market*3', 'guildhall', 'inn', 'store', 'smithy', 'armory', 'chapel', 'storehouse', 'mage_tower', 'townhouse*4', 'cottage*9', 'longhouse', 'barn', 'windmill', 'field*4', 'haystack*3'], wall: 'palisade', guards: 6, villagers: 9,
   },
   staithe: {
-    name: 'Nether Staithe', blurb: 'A landing stage with a village on it. They have stopped counting what lands.', kind: 'village', at: between('hollowdown_town', 'drowned_abbey', 0.5, { want: ['shore', 'flat'], within: 420 }),
+    name: 'Nether Staithe', blurb: 'A landing stage with a village on it. They have stopped counting what lands.', kind: 'village', at: between('hollowdown_town', 'drowned_abbey', 0.5, { want: ['shore', 'flat'], within: 800 }),
     build: ['campfire', 'notice_board', 'inn', 'store', 'cottage*7', 'storehouse', 'dock*2', 'rowboat*3', 'fish_rack*3'], guards: 2, villagers: 5,
   },
   high_fold: { name: 'High Fold', blurb: 'The last roofs before the grass takes over. Every door faces away from the wind.', kind: 'village', at: by('village#2'), build: ['well', 'notice_board', 'longhouse', 'lodge', 'cottage*5', 'barn*2', 'haystack*4', 'field'], wall: 'fence', guards: 2, villagers: 4 },

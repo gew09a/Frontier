@@ -157,8 +157,8 @@ export type AbilityDraft = Omit<EnemyAbilityDef, 'id' | 'desc'>;
 // ── Tales ───────────────────────────────────────────────────────────────────────
 
 export type GoalDraft =
-  | { t: 'kill'; enemies: readonly string[]; count: number; label: string; area: string }
-  | { t: 'collect'; from: readonly string[]; chance: number; count: number; label: string; area: string }
+  | { t: 'kill'; enemies: readonly string[]; count: number; label: string; area: string; /** In a dungeon: its id. `area` is where one goes in. */ inside?: string }
+  | { t: 'collect'; from: readonly string[]; chance: number; count: number; label: string; area: string; inside?: string }
   | { t: 'use'; thing: string; count: number; label: string; area: string }
   | { t: 'talk'; label: string; who?: string; says?: string }
   | { t: 'explore'; area: string; at?: At; r?: number; label: string }

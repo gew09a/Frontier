@@ -157,7 +157,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
         if (d > TOO_FAR) bad(`way: ${w} sends one ${Math.round(d)} m on foot to its goal ${i + 1}`); else if (d > FAR) hint(`way: ${w} sends one ${Math.round(d)} m on foot to its goal ${i + 1}`);
         if (to) from = to;
         const foes = g.t === 'kill' || g.t === 'useOn' ? g.enemies : g.t === 'collect' ? g.from : [], n = goalCountOf(g);
-        if (foes.length > 0) {
+        if (foes.length > 0 && !('inside' in g && g.inside)) {
           const about = place ? (inArea.get(place) ?? []).filter((s) => foes.includes(s.enemy)) : [], one = foes.every((e) => ENEMIES[e].rank !== 'normal');
           if (about.length === 0) bad(`tale: ${w} asks for ${foes.map(short).join(', ')} in ${short(place!)}, and there are none`);
           else if (n > 1 && about.length < Math.min(n + 2, 12)) bad(`tale: ${w} asks for ${n} of ${foes.map(short).join(', ')} in ${short(place!)}, and there are ${about.length}`);

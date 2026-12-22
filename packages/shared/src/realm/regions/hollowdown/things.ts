@@ -46,5 +46,5 @@ export const VENDORS: Readonly<Record<string, VendorDraft>> = {
   sundries: { title: 'Gaunt\'s Necessities', goods: ['bread', 'potion', 'swift', 'bark', 'might'], racks: [{ slots: ['back', 'neck'], ilvl: 9, rarity: 'common' }] },
   bellwethers: { title: 'The Three Bellwethers', goods: ['bread', 'stew', 'pasty'] },
   net_loft: { title: 'The Net Loft', goods: ['smoked_eel', 'trout', 'potion', 'swift'], racks: [{ slots: ['hands', 'feet'], ilvl: 11, rarity: 'uncommon' }] },
-  reddle: { title: 'Out of the Red Cart', goods: ['potion', 'bark', 'might'], racks: [{ slots: ['finger', 'trinket', 'neck'], ilvl: 10, rarity: 'uncommon' }, { slots: ['finger'], ilvl: 13, rarity: 'rare' }] },
+  reddle: { title: 'Out of the Red Cart', goods: ['potion', 'bark', 'might'], racks: [{ slots: ['ring', 'trinket', 'neck'], ilvl: 10, rarity: 'uncommon' }, { slots: ['ring'], ilvl: 13, rarity: 'rare' }] },
 };

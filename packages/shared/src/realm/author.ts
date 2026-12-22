@@ -119,7 +119,7 @@ export const between = (a: string, b: string, share = 0.5, more: Seek & { aside?
 
 type One<T extends GoalDraft['t']> = Extract<GoalDraft, { t: T }>;
 const many = (v: string | readonly string[]): readonly string[] => (typeof v === 'string' ? [v] : v);
-export const kill = (enemies: string | readonly string[], count: number, label: string, area: string): One<'kill'> => ({ t: 'kill', enemies: many(enemies), count, label, area });
+export const kill = (enemies: string | readonly string[], count: number, label: string, area: string, more: { inside?: string } = {}): One<'kill'> => ({ t: 'kill', enemies: many(enemies), count, label, area, ...more });
 /** Not every one of them has it: `chance` between 0 and 1, and after four without it the next one does. */
 export const collect = (from: string | readonly string[], count: number, label: string, area: string, chance = 0.45): One<'collect'> => ({ t: 'collect', from: many(from), chance, count, label, area });
 export const use = (thing: string, count: number, label: string, area: string): One<'use'> => ({ t: 'use', thing, count, label, area });

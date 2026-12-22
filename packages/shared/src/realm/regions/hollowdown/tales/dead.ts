@@ -50,7 +50,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     text: 'They come up the old bed at night, walking. Upriver. They\'re going home, that\'s all it is. Only nobody\'s told them it\'s sixty years, and somebody else is living there, and they\'ve got hands like iron.\n\nThe Sister gave me a list. She thinks if you read them the name, they\'ll lie down. I tried it from up a tree. They look up. But they won\'t stop walking for it, not until they\'re about done in. So you\'ll have to do both. Seven of them.',
     wait: 'Get them slow first. Then read it out as if you were calling them in for supper.',
     done: 'I heard you go right down the line. "Hanna Tye." And then such a sigh, like taking a pan off.\n\nI\'ve known people buried in Wethercross with six horses who never had it said to them so nicely.',
-    goals: [useOn('The Sister\'s List', 'Reading the name', 'weak', ['unclaimed', 'bell_walker'], 7, 'Names read out', 'old_bed')], pay: { gear: ['shoulders', 'finger', 'wrists'] },
+    goals: [useOn('The Sister\'s List', 'Reading the name', 'weak', ['unclaimed', 'bell_walker'], 7, 'Names read out', 'old_bed')], pay: { gear: ['shoulders', 'ring', 'wrists'] },
   },
   third_step: {
     level: 13, name: 'The Third Step', giver: 'martin', after: ['high_mark'],
@@ -93,6 +93,6 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     text: 'I\'ve had a letter from the Sister. Three pages, and all of it figures. I didn\'t know nuns wrote like that. I read it standing up.\n\nThere\'ll be people here who paid for a burial and got a stone. I have to tell them. I\'d like to be able to tell them something else as well. Go down to Pennyfield, and through the Osiers, and put down as many as you can of what\'s walking about there with our neighbours\' faces on. I\'ll be here. I\'ll be going from door to door, and then I\'ll be here.',
     wait: 'Both places. I don\'t want it said we only did the near one.',
     done: 'Eighteen doors. Nobody shouted. An old man in Tanner\'s Yard asked me if the stone was at least a nice one.\n\nI\'ve started a new book. I\'ve left the cover blank. I\'ll know what to call it when I see how thick it gets.',
-    goals: [kill('unclaimed', 6, 'Laid down in Pennyfield', 'pennyfield'), kill('unclaimed', 6, 'Laid down in the Osiers', 'osiers'), ask('crouch', 'Tell the Sexton', 'Twelve? I\'ll want the shovel, then, and the other shovel. No, I\'ll do it. I\'d like to do some properly.')], pay: { gear: ['wrists', 'finger'] },
+    goals: [kill('unclaimed', 6, 'Laid down in Pennyfield', 'pennyfield'), kill('unclaimed', 6, 'Laid down in the Osiers', 'osiers'), ask('crouch', 'Tell the Sexton', 'Twelve? I\'ll want the shovel, then, and the other shovel. No, I\'ll do it. I\'d like to do some properly.')], pay: { gear: ['wrists', 'ring'] },
   },
 };
