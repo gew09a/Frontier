@@ -46,6 +46,8 @@ const LEDGE = 0.6;
 const PUSH = 0.7, PUSH_FROM = 0.4;
 /** Whoever comes down faster than this goes under first. */
 const DIVE_FROM = 6;
+/** Nearer to it than this is on the surface. More than a position loses on its way over the wire, or a hop out of the water would be a hop for one side only. */
+const SKIN = 0.01;
 const BUOYANCY = 26, WATER_DRAG = 4.5;
 /** Nobody falls faster, m/s. */
 const FALL_MAX = 45;
@@ -155,7 +157,7 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   if (s.grounded) {
     s.y = ground;
     s.vy = 0;
-  } else if (afloat && s.y < ground) {
+  } else if (afloat && s.y < ground - SKIN) {
     // Under water: it slows whoever fell in, and carries them up again.
     s.vy += ((ground - s.y) * BUOYANCY - s.vy * WATER_DRAG) * dt;
     s.y += s.vy * dt;
