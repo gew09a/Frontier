@@ -92,11 +92,11 @@ describe('dash', () => {
     startDash(s, 0, -2, 9, 0.42, 4.6);
     let steps = 0;
     while (s.dashT > 0) { stepMovement(s, cmd(1, 0), PLAYER_SPEED, world); steps++; }
-    expect(steps).toBe(Math.ceil(0.42 / INPUT_DT));
+    expect(steps).toBe(Math.round(0.42 / INPUT_DT) + 1);
     expect(s.x).toBe(0);
-    // The tail step overshoots by less than one step and leaves with a quarter of dash speed.
-    expect(-s.z).toBeGreaterThan(8.4);
-    expect(-s.z).toBeLessThan(9.4);
+    // As far as it says, and one more step to let go of the speed.
+    expect(-s.z).toBeGreaterThan(9 - 1e-6);
+    expect(-s.z).toBeLessThan(9.2);
     run(s, cmd(0, 0), 60, world);
     expect(Math.hypot(s.vx, s.vz)).toBe(0);
     expect(s.grounded).toBe(true);
@@ -115,6 +115,22 @@ describe('dash', () => {
     run(s, cmd(0, 0), 60, flat());
     expect(-s.z).toBeGreaterThan(11);
     expect(-s.z).toBeLessThan(13.2);
+  });
+
+  it('takes the same number of steps when somebody goes on from a rounded copy of it, as a client does with every snapshot', () => {
+    const world = flat(), wire = (v: number) => Math.round(v * 1e5) / 1e5;
+    for (const [metres, seconds] of [[12, 0.15], [9, 0.42], [6, 0.3], [14, 0.5], [8, 0.25]] as const) {
+      const whole = createMoveState(0, 0, 0, world);
+      startDash(whole, 0.6, 0.8, metres, seconds);
+      const all: MoveState[] = [];
+      for (let i = 0; i < 40; i++) { stepMovement(whole, cmd(0, 1), PLAYER_SPEED, world); all.push({ ...whole }); }
+      for (let from = 0; from < 34; from++) {
+        const s = { ...all[from]! };
+        for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'dashT', 'dashVx', 'dashVz'] as const) s[k] = wire(s[k]);
+        for (let i = from + 1; i < 40; i++) stepMovement(s, cmd(0, 1), PLAYER_SPEED, world);
+        expect(Math.hypot(s.x - whole.x, s.z - whole.z), `${metres} m from step ${from}`).toBeLessThan(0.001);
+      }
+    }
   });
 
   it('cannot pass through a collider', () => {
