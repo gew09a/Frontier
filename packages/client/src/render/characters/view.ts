@@ -35,6 +35,10 @@ export interface FrontierCharacter extends CharacterView {
   readonly hipHeight: number;
   /** Triangles in the body (the outline and shadow draw the same count again). */
   readonly triangles: number;
+  /** Strokes of its wings so far; a change means one has just come down. */
+  readonly wingbeats: number;
+  /** Whose wings they are: its own name, or its mount's. */
+  readonly wings: string;
   /** Count of foot touchdowns; a change means "play a footstep now". */
   readonly footfalls: number;
 }
@@ -109,6 +113,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     radius: def.radius !== undefined ? def.radius * scale : ENEMIES[desc.def as EnemyId]?.radius ?? PLAYER_RADIUS,
     triangles: body.triangles,
     get footfalls() { return anim.footfalls; },
+    get wingbeats() { return anim.flight?.beats ?? 0; }, wings: desc.def,
     play(action: CharacterAction, ms?: number) { anim.play(action, ms); },
     strike(action, contactIn, raised = false) { anim.strike(action, contactIn, raised); },
     retime(contactIn) { anim.retime(contactIn); },

@@ -143,6 +143,8 @@ export type ClientEvent =
   | { e: 'local:castEnd'; abil: string; completed: boolean }
   | { e: 'local:target'; id: number | null }
   | { e: 'local:footstep'; id: number; x: number; y: number; z: number }
+  /** A wing has come down once. `def` names the flyer, mount or not; `size` is its height in metres. */
+  | { e: 'local:wingbeat'; id: number; def: string; size: number; x: number; y: number; z: number }
   | { e: 'local:jump' }
   | { e: 'local:land'; speed: number }
   | { e: 'local:zone'; zone: ZoneId }

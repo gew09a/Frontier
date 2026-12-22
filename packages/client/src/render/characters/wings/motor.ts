@@ -25,7 +25,7 @@ const add = (p: Pose, c: number, v: number): void => { p[c] = p[c]! + v; };
 
 export interface WingedMotor extends Motor {
   /** For whoever sits on it: leaning, and how strong the last beat was. */
-  readonly flight: { fly: number; bank: number; pitch: number; row: number; beat: number };
+  readonly flight: { fly: number; bank: number; pitch: number; row: number; beat: number; beats: number };
 }
 
 export function wingedMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed: number, scale: number): WingedMotor {
@@ -34,7 +34,7 @@ export function wingedMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed
   for (let i = 1; rig.index[`n${i}`] !== undefined; i++) neck.push(rig.index[`n${i}`]!);
   const tail = createTail(rig, inst, st, flyer.tail[flyer.tail.length - 1]!, seed);
   const wings = SIDES.map(([d, n]) => ({ d, pose: newWingPose(), wing: createWing(rig, inst, flyer.wing, st, d), arm: [B[`pad${n}`], B[`arm${n}`], B[`fore${n}`], B[`hand${n}`]] }));
-  const flight = { fly: st.aloft === undefined ? 0 : 1, bank: 0, pitch: 0, row: st.aloft === undefined ? 0 : 1, beat: (seed % 63) / 10 };
+  const flight = { fly: st.aloft === undefined ? 0 : 1, bank: 0, pitch: 0, row: st.aloft === undefined ? 0 : 1, beat: (seed % 63) / 10, beats: 0 };
   const ground: Ground = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 };
   const slow = 1 / Math.sqrt(scale), [cy, cz] = st.centre;
   let clock = 0, yaw = NaN, spin = 0, pace = 0, climb = 0, hover = 1, dive = 0, launch = 9, wasUp = false, rest = 0, dead = 0, look = 0, asked = 0;
@@ -64,7 +64,10 @@ export function wingedMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed
     rest += dt;
     const lazy = smooth(0.45 * g, 1.1 * g, pace), want = Math.max(hover, asked, smooth(0.04 * g, 0.3 * g, climb), launch < 1.6 ? 1 : 0, (1 - lazy) * 0.75, Math.sin(rest * 0.92 * slow + seed) > 0.25 ? 0.62 : 0.0) * (1 - dive);
     f.row += (want - f.row) * (1 - Math.exp(-dt * (want > f.row ? 3.2 : 1.7)));
+    const before = f.beat % TAU;
     f.beat += dt * TAU * st.rate * slow * (0.72 + 0.3 * hover + 0.22 * smooth(0, 0.3 * g, climb)) * (0.35 + 0.65 * smooth(0, 0.35, f.row));
+    // Half way down is when it is heard.
+    if (f.row > 0.25 && before < 1.1 && f.beat % TAU >= 1.1) f.beats++;
     if (f.beat > TAU * 64) f.beat -= TAU * 64;
 
     // The body: stands on its tail to hover, lies down to travel, leans into every turn.
