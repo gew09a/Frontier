@@ -46,7 +46,7 @@ const NORTH = Math.PI, EAST = Math.PI / 2, WEST = -Math.PI / 2, SOUTH = 0;
   const house = (kind: StructureKind, dx: number, dz: number, yaw = look(dx, dz)) => t(kind, dx, dz, yaw);
   ring(TOWN.x, TOWN.z, TOWN.wall, 'palisade', 'palisade_gate', [NORTH, EAST, WEST], { kind: 'watchtower', at: [NORTH + 0.24, NORTH - 0.24, EAST + 0.24, EAST - 0.24, WEST + 0.24, WEST - 0.24, 0.5, -0.5] });
   t('fountain', 0, 0);
-  t('waystone', 0, 15);
+  t('waystone', -9.5, 15.5);
   // Around the square.
   house('guildhall', 0, 28); house('inn', -21, -17); house('store', -25, 9.5, EAST); house('smithy', 19, -17); house('armory', 28, -9.5, facing(28, -9.5, 14, 0));
   house('chapel', 24, 23); house('storehouse', 14.5, 21, NORTH); house('mage_tower', -23, 26);

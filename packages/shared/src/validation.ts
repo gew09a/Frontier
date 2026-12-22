@@ -32,7 +32,7 @@ const dev = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('giveItem'), base: key, ilvl: z.number().int().min(1).max(30) }),
   z.strictObject({ k: z.literal('giveGood'), id: key, n: z.number().int().min(1).max(99) }),
   z.strictObject({ k: z.literal('coins'), amount: z.number().int().min(-1_000_000).max(1_000_000) }),
-  z.strictObject({ k: z.literal('learnAll'), rank: z.number().int().min(1).max(4) }),
+  z.strictObject({ k: z.literal('learnAll'), rank: z.number().int().min(0).max(4) }),
   z.strictObject({ k: z.literal('tale'), id: key, state: z.enum(['done', 'ready', 'active']) }),
   z.strictObject({ k: z.literal('kill'), id }),
   z.strictObject({

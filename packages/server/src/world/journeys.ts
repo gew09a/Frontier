@@ -35,6 +35,6 @@ export function addStones(zones: ReadonlyMap<ZoneId, Zone>): void {
   }
   if (!vale) return;
   vale.travel = frontier !== undefined;
-  if (yard) stone(vale, TOWN.x, TOWN.z + 15, `Waystone to the ${YARD}`, { zone: 'sandbox', at: null, prompt: `Travel to the ${YARD}` });
+  if (yard) stone(vale, TOWN.x - 9.5, TOWN.z + 15.5, `Waystone to the ${YARD}`, { zone: 'sandbox', at: null, prompt: `Travel to the ${YARD}` });
   stone(vale, AREAS.northwatch.x - 2.4, AREAS.northwatch.z + 9, `Waystone to ${VALE}`, { zone: 'briarvale', at: VALE_SPAWN, prompt: `Travel to ${VALE}` });
 }

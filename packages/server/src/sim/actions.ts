@@ -35,7 +35,7 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'quest': (msg.questId.startsWith('tale:') ? taleAction : questAction)(zone, p, msg.action, msg.questId); break;
     case 'service': serve(zone, p, msg.npc, msg.what); break;
     case 'trade': trade(zone, p, msg.action, msg.id, msg.n ?? 1); break;
-    case 'sellJunk': sellJunk(p); break;
+    case 'sellJunk': sellJunk(zone, p); break;
     case 'train': learn(zone, p, msg.abil); break;
     case 'useGood': consumeGood(zone, p, msg.id, at); break;
   }

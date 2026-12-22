@@ -5,6 +5,7 @@ import { snapshotAttacker } from '../../sim/combat/rules.ts';
 import type { NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
 import { inReach } from '../questGiver.ts';
+import { personInReach } from './reach.ts';
 import { abandonTale, acceptTale, creditThing, findTale, finishTale, taleForThing, talesAt } from './tales.ts';
 import { closeShop, openShop } from './trade.ts';
 
@@ -23,14 +24,6 @@ export function talkTo(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
   e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
   const wrongTrainer = d.trainer && d.trainer !== p.classId, text = wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : d.lines[Math.floor(zone.now / 6000 + p.id) % d.lines.length]!;
   p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, tales: talesAt(p, d.id), services: servicesOf(p, d) });
-}
-
-/** The person this player is standing next to: `id` if given, else the nearest. */
-function personInReach(zone: Zone, p: PlayerEntity, id?: number): NpcEntity | null {
-  if (id !== undefined) { const e = zone.npcs.get(id); return e?.person && inReach(p, e) ? e : null; }
-  let best: NpcEntity | null = null, bestD = Infinity;
-  for (const e of zone.npcs.values()) if (e.person && inReach(p, e)) { const d = Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z); if (d < bestD) { best = e; bestD = d; } }
-  return best;
 }
 
 export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'abandon' | 'turnin', id: string): void {

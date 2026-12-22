@@ -1,6 +1,6 @@
 # Frontier
 
-A small online world in the browser: tab-target combat, three classes, nine places that grow or fall.
+A small online world in the browser: tab-target combat, three classes, a starting zone with a town of its own, and beyond it nine places that grow or fall.
 Players build towns. An enemy faction spreads strongholds and lays siege to them.
 An AI dungeon master plans what the enemy does next, and a person approves it before it happens.
 
@@ -37,7 +37,8 @@ After a few seconds you see two links. The first start takes longer.
 - **The game master dashboard:** a link with a key in it. The key is new at every start.
 
 Nothing opens by itself. Hold Ctrl and click a link, or copy it.
-Create an account, make a character, and you stand in Dawnhold. The account exists only on your computer.
+Create an account, make a character, and you stand in Larkwell, in the starting zone. The account exists only on your computer.
+Characters from before the starting zone wake up where they were. The coach in Dawnhold takes them there.
 Ctrl+C in the terminal stops everything. If Windows asks "Terminate batch job (Y/N)?", either answer is fine.
 
 Something wrong? This looks at everything and says what to do:
@@ -64,6 +65,7 @@ That is a Windows setting about `npm`, not about the game. Use the Command Promp
 | Tab, Shift+Tab | Next and previous enemy |
 | Left click | Target. Right click: target and attack |
 | 1 to 6 | Abilities. With Shift: on yourself |
+| 7, 8 | Drink a healing draught, eat (only out of combat) |
 | T | Auto-attack on and off |
 | F | Talk, loot, use, open the storehouse. F1: target yourself |
 | C, B, M | Character, bag, map |
@@ -74,17 +76,31 @@ That is a Windows setting about `npm`, not about the game. Use the Command Promp
 
 You can change most keys in the settings (Esc).
 
-## Only the combat
+## Play at once
 
 ```
 npm run sandbox
+npm run sandbox -- --yard
 npm run sandbox -- --latency=120
 ```
 
-A training ground with every kind of enemy. No account, no database, nothing is saved.
-The second line adds 120 ms of delay, to feel how the game plays on a bad connection.
+The starting zone from the first level on. No account, no database, **nothing is saved**.
+The second line starts on the training ground instead, with dummies and one of each enemy.
+The third adds 120 ms of delay, to feel how the game plays on a bad connection.
 
-In the full game, the waystone in Dawnhold takes you to the same ground. The storehouse in any settlement is your bank: 48 places, the same ones everywhere.
+## The starting zone
+
+Briarvale is about 640 by 640 metres, for levels 1 to 8.
+
+- **Larkwell**, the town in the middle: quests, a trainer for each class, smith, armourer, general goods, herbalist, inn, storehouse.
+- Follow the yellow **!** marks. A small arrow under the minimap points to whatever you are after; **M** opens the map.
+- You begin with two abilities. **Trainers** teach the others, and stronger ranks of what you know, for coins.
+- Merchants buy everything. What you sold by mistake can be bought back while the window is open.
+- A night at the inn gives more experience for a while. Food heals between fights, draughts in them.
+- Six named enemies end the stories. They can be beaten alone, a level or two late. With more people they get tougher.
+- The **coach** at the eastern end of the road goes to Dawnhold, where the nine places and the sieges are, and back.
+
+The storehouse in Larkwell and in any settlement is your bank: 48 places, the same ones everywhere.
 
 ## The dungeon master
 
@@ -142,6 +158,7 @@ They work with `npm run dev` and `npm run sandbox`, never in production.
 
 | Address | What you get |
 |---|---|
+| `http://127.0.0.1:5173/?scene=briarvale` | Larkwell, in the starting zone |
 | `http://127.0.0.1:5173/?scene=combat_sandbox` | The training ground |
 | `http://127.0.0.1:5173/?scene=player_town` | Dawnhold as a Town |
 | `http://127.0.0.1:5173/?scene=frontier_skirmish` | A raider camp on the road |
@@ -158,6 +175,10 @@ __GAME_DEBUG__.dev({ k: 'level', level: 20 })
 __GAME_DEBUG__.dev({ k: 'heal' })
 __GAME_DEBUG__.dev({ k: 'giveItem', base: 'sword', ilvl: 20 })
 __GAME_DEBUG__.dev({ k: 'teleport', x: 0, z: 200 })
+__GAME_DEBUG__.dev({ k: 'coins', amount: 5000 })
+__GAME_DEBUG__.dev({ k: 'giveGood', id: 'potion', n: 5 })
+__GAME_DEBUG__.dev({ k: 'learnAll', rank: 1 })
+__GAME_DEBUG__.dev({ k: 'tale', id: 'tale:king', state: 'active' })
 __GAME_DEBUG__.dev({ k: 'setNode', node: 'stonewake', tier: 3 })
 __GAME_DEBUG__.dev({ k: 'setNode', node: 'ashen_ford', stronghold: 2 })
 __GAME_DEBUG__.dev({ k: 'addNodeXp', node: 'dawnhold', amount: 500 })
@@ -186,7 +207,12 @@ Then run `npm test`: many of these numbers have tests that say when a fight or a
 | Damage, costs, cooldowns, range of abilities | `data/abilities.ts` |
 | Buffs, bleeds, slows | `data/auras.ts` |
 | Health and resources of the classes | `data/classes.ts` |
-| Enemies: health, damage, sight, attacks | `data/enemies.ts` |
+| Enemies: health, damage, sight, attacks | `data/enemies.ts`, Briarvale's in `data/valeEnemies.ts` |
+| Briarvale's quests, in order, with their texts | `data/tales.ts` |
+| Who lives there and what they say | `vale/people.ts` |
+| What trainers teach, when, for how much | `data/training.ts` |
+| Food, draughts, prices, what enemies carry | `data/goods.ts`, `data/vendors.ts` |
+| Where enemies and quest objects stand | `vale/wild.ts` |
 | Items, rarities, how often what drops | `data/items.ts` |
 | Experience for each level, criticals, armour | `combat.ts` |
 | Growth of towns and strongholds, the map | `data/nodes.ts` |
@@ -197,6 +223,17 @@ Then run `npm test`: many of these numbers have tests that say when a fight or a
 | Running speed, jump, global cooldown | `constants.ts` |
 
 What the DM is told to aim for is in `packages/server/src/dm/prompt.ts`.
+
+## Change the look
+
+| You want to change | File in `packages/client/src/render` |
+|---|---|
+| How dark, how misty, what colour the light is | `env/vale/mood.ts`, `env/frontier/mood.ts` |
+| How much colour the whole land keeps | `materials/toon.ts` (`uPall`) |
+| Shade in corners, glow of fires, contrast, dark edges | `finish.ts` (`look`) |
+| Stone, timber, bark, slate, mud and the other surfaces | `materials/surfaces.ts` |
+
+The surfaces are made by `python3 scripts/surfaces/make.py`. To use your own, for example from a scan, put a tileable colour map `stone.png` and a height map `stone-height.png` into `scripts/surfaces/scans` and run it again. The names are at the top of that file.
 
 ## Start over
 
@@ -223,7 +260,7 @@ The first deletes the built-in database, the second the one in Docker. Both ask 
 | Packages are not installed, or made on another system | Delete the folder `node_modules` if there is one, then `npm install`. |
 | Settings in `.env` have no effect | The file may be called `.env.txt`, or be saved as UTF-16. The doctor says which. |
 | "The world does not open" | The message says where it stopped and why, if known. Reload once. If it comes back, the browser console (F12) has the details. |
-| The game is slow or the picture is coarse | Check that the browser uses the graphics card: type `chrome://gpu` in the address bar. Settings (Esc) has a quality switch. |
+| The game is slow or the picture is coarse | Check that the browser uses the graphics card: type `chrome://gpu` in the address bar. Settings (Esc): turning **Shadows** off helps most. `?q=low` at the end of the address is the fastest the game can be. |
 | "The server cannot save right now" | The database is gone. Bring it back within a minute, or the server stops by itself. |
 
 ## Tests
@@ -246,7 +283,7 @@ npm run verify
 | Restart | The server is killed in the worst moments. What was saved is complete |
 | Load test | Many players at once, and how long the server needs for a tick |
 | Production build and smoke | The built game runs without dev commands and with strict settings |
-| Browser M1 to M7 | A real browser plays: movement, fights, accounts, map, siege, dashboard, lost connections |
+| Browser M1 to M8 | A real browser plays: movement, fights, accounts, map, siege, dashboard, lost connections, the starting zone |
 
 Smaller pieces:
 

@@ -5,7 +5,9 @@
 packages/shared   Data, wire protocol, pure rules (movement, combat, threat, nodes, siege, DM schemas, reserved names). No I/O, no DOM, no Node APIs.
 packages/server   Authoritative game server: net/ (gateway, validation), sim/ (zones, combat, AI), world/ (nodes, quests, siege, dm/ = applying directives),
                   db/ (saving, migrations), auth/, http/, admin/ (admin API), dm/ (telemetry, providers, approval), dev/ (dev commands)
+                  world/vale/ = Briarvale: talk, tales, trade, training, places
 packages/client   Vite + Three.js. net/ game/ input/ render/ ui/ audio/ debug/ ; admin.html + admin/ = GM dashboard
+                  render/materials = paint, surfaces, mesh builders; render/env = sceneries and the building kit; render/finish.ts = after the picture is drawn
 tests/integration Persistence, admin and DM tests against a real PostgreSQL; restart*.test.ts kill the server process
 tests/production  Smoke test of the built client on a production server
 tests/e2e         Playwright
@@ -20,7 +22,9 @@ scripts/          dev startup, doctor, verify runners. No shell syntax, no npx: 
 | `npm run doctor` | what is missing on this machine, and how to fix it |
 | `npm run dev` | database (Docker or `DATABASE_URL`) + migrations + server + client |
 | `npm run dev:embedded` | the same with a PostgreSQL inside the project folder |
-| `npm run sandbox` | combat sandbox only, no database, nothing saved |
+| `npm run sandbox` | Briarvale at once, no database, nothing saved; `-- --yard` for the training ground |
+| `npx tsx tests/bots/valeBalance.ts` | how long Briarvale's fights take and what they cost, per class |
+| `python3 scripts/surfaces/make.py` | makes the surface textures again |
 | `npm run typecheck` | all packages |
 | `npm test` | Vitest (needs PostgreSQL: `npm run db:up`) |
 | `npm run test:e2e` | Playwright |

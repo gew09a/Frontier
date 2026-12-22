@@ -268,6 +268,35 @@ describe('trade', () => {
     expect(s.p.inv.bag).toEqual([]);
   });
 
+  it('closes for whoever travels, and serves nobody from afar', () => {
+    const { a, s } = setup();
+    const e = person(a, smith.id);
+    goTo(a, s, e);
+    s.do({ t: 'service', npc: e.id, what: 'trade' });
+    rich(s, 9999);
+    a.run(50);
+    expect(s.p.shop).not.toBeNull();
+    // Gone and asking in the same moment.
+    s.p.move.x = 200; s.p.move.z = 200;
+    s.do({ t: 'trade', action: 'buy', id: vendorGear(smith.vendor!, 'warrior')[0]!.uid });
+    a.run(50);
+    expect(s.p.inv.bag).toEqual([]);
+    expect(s.p.shop).toBeNull();
+  });
+
+  it('keeps a storehouse, as every town does', () => {
+    const { a, s } = setup();
+    const chest = [...a.zone.npcs.values()].find((e) => e.role === 'storehouse_chest')!, it = rollItem('sword', 3, 'rare', () => 0.5, 'mine');
+    s.p.inv = { ...s.p.inv, bag: [it] };
+    goTo(a, s, chest);
+    expect(interactMeta(a.zone, s.p, chest)).toMatchObject({ use: 'bank', usable: true });
+    s.do({ t: 'interact', id: chest.id });
+    a.run(50);
+    s.do({ t: 'bank', action: 'deposit', uid: 'mine' });
+    a.run(50);
+    expect(s.p.bank).toEqual([it]);
+  });
+
   it('takes the price, once per click, and never more than there is', () => {
     const { a, s } = setup();
     const e = person(a, smith.id), piece = vendorGear(smith.vendor!, 'warrior')[0]!, price = itemPrice(piece);

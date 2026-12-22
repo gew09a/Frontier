@@ -16,6 +16,18 @@ Browser-based, stylized 3D tab-target MMO. An AI Dungeon Master (DM) directs the
 - Loot, gear slots `weapon | armor | trinket`, a bag (24 places), death + safe respawn.
 - A bank (48 places) for each character, opened at the storehouse of any settlement. Nothing in the bag, the bank or the gear is ever lost to a siege.
 
+### Starting zone (`briarvale`, M8)
+- 640 m × 640 m, levels 1–8, twelve named areas around the walled town of Larkwell. New characters begin here; the coach on the Dawnhold Road links it to the frontier. It has no nodes, and sieges never reach it.
+- 21 people with names: quest givers, one trainer per class, merchants, an innkeeper, a coach. 31 quests ("tales") in six strands, each done once per character. 20 enemy types, about 300 of them; six named ones end the strands. A named enemy can be beaten alone and gains health and strength with every further player.
+- Coins (copper, silver, gold) and goods (food, draughts, odds and ends to sell). Merchants, buyback while the window is open.
+- New characters know two abilities. Trainers teach the rest and ranks 2–4 (+7 % each) for coins. Characters older than M8 know everything of their level, as before.
+- Potions share a 45 s timer and work in combat; food works only out of combat. A rest at the inn: 25 % more experience from kills for 20 min.
+
+### Look
+- Characters: faceted, inked, hard light steps. The world around them: smooth, textured, softly lit, so that people and enemies stand out from it.
+- Tone: a touch grimdark. Overcast and cold, colours drained, fire the only warm light. Darkness comes from colour and contrast; telegraphs and enemies must stay readable everywhere.
+- All of it is generated: no photographs, no external models. Surfaces can be replaced by scans (`scripts/surfaces`).
+
 ### World
 - `sandbox` zone: 32 m × 32 m open field (M1–M2). `frontier` zone: contiguous 9-node world (M4+).
 - 9 nodes: 1 Heartland (permanent, never razed), 3 Frontier (contested), 5 Player-side.
@@ -62,6 +74,8 @@ Browser-based, stylized 3D tab-target MMO. An AI Dungeon Master (DM) directs the
 | Client intents and HTTP bodies (Zod) | `packages/shared/src/validation.ts` |
 | Abilities, auras, classes, enemies, items, affixes | `packages/shared/src/data/*.ts` |
 | Nodes, quests, sieges | `packages/shared/src/data/nodes.ts`, `quests.ts`, `siege.ts` |
+| Briarvale: land, buildings, people, spawns | `packages/shared/src/vale/*.ts` |
+| Briarvale: quests, goods, merchants, lessons | `packages/shared/src/data/tales.ts`, `goods.ts`, `vendors.ts`, `training.ts` |
 | `DMDirective`, `WorldTelemetrySnapshot` (Zod), guardrails | `packages/shared/src/dm.ts` |
 | Admin API | `packages/shared/src/admin.ts` |
 | JSON columns when they are read (Zod) | `packages/server/src/db/rows.ts` |
@@ -75,6 +89,7 @@ Browser-based, stylized 3D tab-target MMO. An AI Dungeon Master (DM) directs the
 | `004_dungeon_master` | `telemetry_snapshots`, `dm_directives`, `rumors`, view `dm_history` |
 | `005_bank_and_stalemate` | bank places, `sieges.pushed`, `sieges.cut_off`, outcome `stalemate`, effort per day |
 | `006_quarantine` | `quarantine`: rows the game could not read, moved aside instead of deleted |
+| `007_starting_zone` | coins, goods, lessons and places of a character; `character_tales` |
 
 Migrations only go forward. One that has been applied anywhere is never edited.
 
@@ -84,5 +99,5 @@ v2 hooks, schema only, no gameplay: `nodes.pvp_enabled boolean default false`, `
 - PvP combat, dueling, guild-war UI
 - Subclass selection UI
 - Crafting trees, auction house
-- Photorealistic assets, external Blender pipelines, recorded voice/music
+- Photorealistic assets, a build that needs Blender or any other outside program, recorded voice/music
 - Autonomous live code generation or self-modifying deployments

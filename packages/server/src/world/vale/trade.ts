@@ -4,6 +4,7 @@ import { sendInventory } from '../../sim/combat/loot.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
 import { changePurse, goodsOf } from '../purse.ts';
+import { personInReach } from './reach.ts';
 
 /** Buying and selling. An item is always in exactly one place, and coins change hands in the same tick. */
 
@@ -24,7 +25,7 @@ export function closeShop(p: PlayerEntity): void {
 
 export function trade(zone: Zone, p: PlayerEntity, action: 'buy' | 'sell' | 'buyback', id: string, n: number): void {
   const { shop } = p;
-  if (!shop || p.state === 'dead') return refuse(p, 'Speak with a merchant first.');
+  if (!shop || p.state === 'dead' || !personInReach(zone, p, shop.npc)) return refuse(p, 'Speak with a merchant first.');
   if (action === 'buy') return Object.hasOwn(GOODS, id) ? buyGoods(zone, p, shop, id, n) : buyGear(zone, p, shop, id);
   if (action === 'buyback') return buyBack(p, shop, id);
   if (Object.hasOwn(GOODS, id)) return sellGoods(p, id, n);
@@ -79,8 +80,8 @@ function sellGoods(p: PlayerEntity, id: string, n: number): void {
   sendInventory(p);
 }
 
-export function sellJunk(p: PlayerEntity): void {
-  if (!p.shop || p.state === 'dead') return refuse(p, 'Speak with a merchant first.');
+export function sellJunk(zone: Zone, p: PlayerEntity): void {
+  if (!p.shop || p.state === 'dead' || !personInReach(zone, p, p.shop.npc)) return refuse(p, 'Speak with a merchant first.');
   const junk = Object.entries(p.inv.goods).filter(([id]) => GOODS[id]?.kind === 'junk');
   if (junk.length === 0) return;
   p.inv = changePurse(p.inv, junk.reduce((sum, [id, n]) => sum + GOODS[id]!.worth * n, 0), Object.fromEntries(junk.map(([id, n]) => [id, -n])));

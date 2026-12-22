@@ -90,7 +90,7 @@ export const viewOf = (id: NodeId, distance: number, angle: number, pitch: numbe
 };
 
 /** The outline against the sky in the picture that was just taken, from left to right. */
-export const skyline = (page: Page): Promise<number[]> => page.evaluate(() => window.__GAME_DEBUG__!.skyline(320));
+export const skyline = (page: Page): Promise<number[]> => page.evaluate(() => window.__GAME_DEBUG__!.skyline(300));
 
 /** How unlike two outlines are: the share of the picture's width where they differ by more than a fiftieth of its height, and by how much on average there. */
 export function outlineGap(a: readonly number[], b: readonly number[]): { width: number; height: number } {

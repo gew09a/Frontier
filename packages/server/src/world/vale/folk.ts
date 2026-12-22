@@ -6,7 +6,6 @@ import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities
 import type { SafeCircle } from '../../sim/safe.ts';
 import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
 import { watch } from '../townsfolk.ts';
-import { closeCounters } from './talk.ts';
 
 /** Fills Briarvale with people and things, and keeps it going. */
 export interface ValeLife { guards: readonly NpcEntity[]; things: readonly NpcEntity[] }
@@ -31,13 +30,12 @@ export function settleVale(zone: Zone): void {
   zone.vale = { guards, things };
 }
 
-/** Zone system: gates are watched, used things come back, counters close, places are discovered. */
+/** Zone system: gates are watched, used things come back, places are discovered. */
 export function runVale(zone: Zone): void {
   const { vale } = zone;
   if (!vale || zone.players.size === 0) return;
   for (const g of vale.guards) if (zone.now >= g.nextSwingAt) watch(zone, g);
   for (const t of vale.things) if (t.state === 'dead' && zone.now >= t.backAt) t.state = 'idle';
-  closeCounters(zone);
   if (zone.tick % 10 === 0) for (const p of zone.players.values()) discover(zone, p);
 }
 
