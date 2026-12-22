@@ -1,5 +1,6 @@
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
 import { cellScatter, contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
+import { ENEMIES } from '../data/enemies.ts';
 import type { ScatterProp, Structure } from '../frontier/layout.ts';
 import { hashString } from '../rng.ts';
 import type { PersonId } from '../vale/people.ts';
@@ -71,7 +72,9 @@ export function realmCell(cx: number, cz: number): RealmCell {
     near.push(...(b.clearings.get(key) ?? []));
   }
   c.spawns.push(...wildIn(cx, cz));
-  const trees = cellScatter(cx, cz), cell: RealmCell = { cx, cz, ...c, scatter: near.length === 0 ? trees : trees.filter((t) => !near.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)) };
+  // Trees are the dearest part, and whoever only counts enemies does not need them.
+  let trees: readonly ScatterProp[] | null = null;
+  const cell: RealmCell = { cx, cz, ...c, get scatter() { if (!trees) { trees = cellScatter(cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)); } return trees; } };
   if (cache.size >= KEEP) cache.delete(cache.keys().next().value!);
   cache.set(key, cell);
   return cell;
@@ -119,7 +122,8 @@ function whoAt(gx: number, gz: number): Standing | null {
   if (!who) return null;
   const band = who.levels ?? area?.row.levels, deep = area ? 1 - reachIn(area.outline, p.x, p.z) : 0;
   const level = band ? Math.min(band[1], band[0] + Math.floor(Math.max(0, Math.min(0.999, deep * 1.15 + (luck(gx, gz, 5) - 0.5) * 0.5)) * (band[1] - band[0] + 1))) : wildLevel(plan, p.x, p.z, luck(gx, gz, 5));
-  return { ...p, who, level, roam: who.roam ?? (area ? 4 : 7), area, region };
+  // Nobody is met before their time: a kind that begins at level nine is never eight.
+  return { ...p, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
 /** Two groups closer than this would become one fight. */
 const APART = 17;

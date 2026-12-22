@@ -65,28 +65,25 @@ export function seek(at: Spot, within: number, wish: readonly Want[], ok: (x: nu
 // ── The shape of a region, roughly ──────────────────────────────────────────────
 
 const STEP = 128;
-export interface Survey { minX: number; maxX: number; minZ: number; maxZ: number; /** Dry and fairly level ground, a point every 128 m. */ good: readonly Spot[]; middle: Spot }
+export interface Survey { minX: number; maxX: number; minZ: number; maxZ: number; middle: Spot; /** A point every 128 m. */ points: readonly Spot[] }
 let surveys: Map<RegionId, Survey> | null = null, surveyedFor: readonly Site[] | null = null;
 /** The land can be put in place once (installLand). Whatever was worked out before that is worth nothing after it. */
 export const landKey = (): readonly Site[] => contSites();
-/** All regions at once, on a coarse grid: about 6,000 questions, a few milliseconds. */
+/** All regions at once, on a coarse grid. Only asks whose land it is: a question about the ground itself would lay down the ground of the whole continent. */
 export function surveyOf(region: RegionId): Survey | undefined {
   if (!surveys || surveyedFor !== landKey()) {
     surveyedFor = landKey();
-    const found = new Map<RegionId, { minX: number; maxX: number; minZ: number; maxZ: number; good: Spot[]; sx: number; sz: number; n: number }>(), b = CONTINENT_BOUNDS;
-    for (let x = b.minX + STEP; x < b.maxX; x += STEP) for (let z = b.minZ + STEP; z < b.maxZ; z += STEP) {
-      const r = regionAt(x, z);
-      if (!r) continue;
-      let s = found.get(r);
-      if (!s) found.set(r, s = { minX: x, maxX: x, minZ: z, maxZ: z, good: [], sx: 0, sz: 0, n: 0 });
-      s.minX = Math.min(s.minX, x - STEP); s.maxX = Math.max(s.maxX, x + STEP); s.minZ = Math.min(s.minZ, z - STEP); s.maxZ = Math.max(s.maxZ, z + STEP); s.sx += x; s.sz += z; s.n++;
-      // Not at the border: what is put there should lie in the country it belongs to.
-      if (dry(x, z) && contSlope(x, z, 6) < 0.3 && [[90, 0], [-90, 0], [0, 90], [0, -90]].every(([dx, dz]) => regionAt(x + dx!, z + dz!) === r)) s.good.push({ x, z });
-    }
-    surveys = new Map([...found].map(([id, s]) => [id, { minX: s.minX, maxX: s.maxX, minZ: s.minZ, maxZ: s.maxZ, good: s.good, middle: { x: s.sx / s.n, z: s.sz / s.n } }]));
+    const found = new Map<RegionId, Spot[]>(), b = CONTINENT_BOUNDS;
+    for (let x = b.minX + STEP; x < b.maxX; x += STEP) for (let z = b.minZ + STEP; z < b.maxZ; z += STEP) { const r = regionAt(x, z), l = r && found.get(r); if (l) l.push({ x, z }); else if (r) found.set(r, [{ x, z }]); }
+    surveys = new Map([...found].map(([id, points]) => {
+      const xs = points.map((p) => p.x), zs = points.map((p) => p.z), mean = (v: readonly number[]): number => v.reduce((n, o) => n + o, 0) / v.length;
+      return [id, { points, minX: Math.min(...xs) - STEP, maxX: Math.max(...xs) + STEP, minZ: Math.min(...zs) - STEP, maxZ: Math.max(...zs) + STEP, middle: { x: mean(xs), z: mean(zs) } }];
+    }));
   }
   return surveys.get(region);
 }
+/** Dry and fairly level, and not at the border: what is put there should lie in the country it belongs to. */
+const goodGround = (region: RegionId, s: Survey): Spot[] => s.points.filter(({ x, z }) => dry(x, z) && contSlope(x, z, 6) < 0.3 && [[90, 0], [-90, 0], [0, 90], [0, -90]].every(([dx, dz]) => regionAt(x + dx!, z + dz!) === region));
 
 // ── Sites, by name or by kind ───────────────────────────────────────────────────
 
@@ -98,10 +95,11 @@ export function sitesOf(region: RegionId): readonly Site[] {
   const known = books.get(region);
   if (known) return known;
   const list = contSites().filter((s) => s.region === region), survey = surveyOf(region);
+  let good: Spot[] | null = null;
   if (survey) for (const [kind, n, r] of PROMISED) for (let i = list.filter((s) => sameKind(s, kind)).length; i < n; i++) {
     const wish: readonly Want[] = kind === 'bridge' || kind === 'harbour' ? ['shore'] : kind === 'landmark' ? ['high'] : kind === 'town' || kind === 'village' ? ['road', 'flat'] : ['flat'];
     let best: Spot | null = null, far = -Infinity;
-    for (const g of survey.good) {
+    for (const g of good ??= goodGround(region, survey)) {
       // The town in the middle, everything else where nobody is yet.
       const d = list.length === 0 ? -Math.hypot(g.x - survey.middle.x, g.z - survey.middle.z) : Math.min(520, ...list.map((s) => Math.hypot(s.x - g.x, s.z - g.z))) - Math.hypot(g.x - survey.middle.x, g.z - survey.middle.z) * 0.12 + (kind === 'harbour' || kind === 'bridge' ? 700 * fits('shore', g.x, g.z) : 0);
       if (d > far) { far = d; best = g; }
