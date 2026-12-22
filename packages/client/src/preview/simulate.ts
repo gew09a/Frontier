@@ -8,10 +8,11 @@ import { createCharacter, type FrontierCharacter } from '../render/characters/in
 export const PLAYER_UNITS = ['warrior', 'mage', 'ranger'];
 export function scaleOf(unit: string): number { return ENEMIES[unit as EnemyId]?.scale ?? 1; }
 
-/** `warrior@mount_wyvern` sits on one. */
+/** `warrior@mount_wyvern` sits on one; `drake!b04030!0.6!1.4` is tinted and scaled. */
 export function spawnUnit(unit: string, seed = 1): FrontierCharacter {
   const [who, on] = unit.split('@') as [string, string | undefined];
   if (on) return mountUp(spawnUnit(who, seed), who, spawnUnit(on, seed));
+  if (unit.includes('!')) { const [def, hex, k, scale] = unit.split('!') as [string, string, string?, string?]; return createCharacter({ kind: 'enemy', def, seed, scale: Number(scale ?? 1), level: 1, tint: [`#${hex}`, Number(k ?? 0.5)] }); }
   const kind = PLAYER_UNITS.includes(unit) ? 'player' : unit in ENEMIES ? 'enemy' : 'npc';
   const v = createCharacter({ kind, def: unit, seed, scale: scaleOf(unit), level: 1 }), q = new URLSearchParams(globalThis.location?.search ?? '');
   if (kind === 'enemy' && q.has('affix')) v.setAffix?.(q.get('affix') as MobAffix, q.has('roused'));

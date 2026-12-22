@@ -8,6 +8,7 @@ import { createAnimator } from './animator.ts';
 import type { RideMotion } from './clips/ride.ts';
 import { buildBody, type BuiltBody, type CharacterDefinition } from './body.ts';
 import { B, instantiateRig } from './rig.ts';
+import { tinted } from './tint.ts';
 
 /** CharacterView plus what the base contract does not name. */
 export interface FrontierCharacter extends CharacterView {
@@ -54,12 +55,13 @@ const AFFIX_RIM: Readonly<Record<MobAffix, string>> = { swift: '#b4fff2', burnin
 /** Burning Death goes off this long after the body falls; see the ability's castMs. */
 const FUSE_S = 1.4;
 
-export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc): FrontierCharacter {
-  const body = bodyFor(def), { rig } = body, inst = instantiateRig(rig);
+/** `tint` as in EnemyDef: a colour and how much of it, 0..1. */
+export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number]): FrontierCharacter {
+  const body = bodyFor(def), { rig } = body, inst = instantiateRig(rig), geometry = tint ? tinted(body.geometry, tint[0], tint[1]) : body.geometry;
   const seed = (desc.seed ^ hashString(desc.def)) >>> 0;
   // A few percent of size variation keeps a pack from looking stamped out.
   const jitter = desc.kind === 'player' || desc.scale > 1.3 ? 1 : 0.97 + (seed % 61) / 1000;
-  const scale = desc.scale * jitter;
+  const scale = desc.scale * jitter * (def.size ?? 1);
 
   const object = new THREE.Group();
   object.name = `char:${desc.def}`;
@@ -67,8 +69,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   model.scale.setScalar(scale);
   object.add(model);
 
-  const mesh = new THREE.SkinnedMesh(body.geometry, toonCharacterMaterial());
-  const ink = new THREE.SkinnedMesh(body.geometry, outlineMaterial());
+  const mesh = new THREE.SkinnedMesh(geometry, toonCharacterMaterial());
+  const ink = new THREE.SkinnedMesh(geometry, outlineMaterial());
   model.add(mesh, ink);
   // The skeleton works in model space ('detached'), so a character that only moves needs no new matrices.
   const id = new THREE.Matrix4();

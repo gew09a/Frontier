@@ -208,7 +208,7 @@ export interface CharacterView {
   dispose(): void;
 }
 
-export interface CharacterDesc { kind: EntityKind; def: string; seed: number; scale: number; level: number }
+export interface CharacterDesc { kind: EntityKind; def: string; seed: number; scale: number; level: number; /** Colour laid over the body; left out, the one of the enemy's definition. */ tint?: readonly [hex: string, k: number] }
 /** render/characters/index.ts exports `createCharacter: CreateCharacter`. */
 export type CreateCharacter = (desc: CharacterDesc) => CharacterView;
 
