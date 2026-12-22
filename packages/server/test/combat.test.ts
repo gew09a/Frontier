@@ -77,7 +77,7 @@ describe('damage and healing', () => {
     a.run(1500);
     m.cast('meteor', e.id);
     a.run(3500);
-    m.p.talents = { learn_mend: 1 }; refreshBuild(m.p);
+    m.p.level = 5; m.p.talents = { learn_mend: 1 }; refreshBuild(m.p);
     m.cast('arcane_mend', w.p.id);
     a.run(1500);
     expect(new Set(a.events('dmg').map((d) => d.dst))).toEqual(new Set([e.id]));
@@ -232,7 +232,7 @@ describe('threat', () => {
     addThreatRaw(a, one, w.p.id, 1000); addThreatRaw(a, two, w.p.id, 1000);
     a.run(400);
     w.p.hp = 20;
-    m.p.talents = { learn_mend: 1 }; refreshBuild(m.p);
+    m.p.level = 5; m.p.talents = { learn_mend: 1 }; refreshBuild(m.p);
     m.cast('arcane_mend', w.p.id);
     a.run(1300);
     const healed = a.events('heal').reduce((n, h) => n + h.amt, 0);

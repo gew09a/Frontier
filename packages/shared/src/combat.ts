@@ -107,7 +107,7 @@ export function auraMods(auras: Iterable<{ def: AuraDef; stacks: number }>): Aur
 }
 
 /** Closest anybody runs up to somebody: bodies do not touch. */
-const CHARGE_GAP_M = 0.3;
+const CHARGE_GAP_M = 0.6;
 /**
  * A dash at somebody (`dir: 'target'`): straight there, up to their skin, at the speed of the whole
  * distance. THE rule: the server and the client's prediction both ask here, or one would pull the other back.

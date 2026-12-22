@@ -95,8 +95,8 @@ describe('every talent that acts by itself acts', () => {
       else throw new Error(`nobody looks whether ${f.t} works`);
     }
     // The wrong occasion does nothing.
-    if (proc.of) { const n = p.activeAuras.length; p.procReady.clear(); trigger(a.zone, p, proc.on, { abil: 'something_else', target: e }); expect(p.activeAuras).toHaveLength(n); }
     if (proc.everyMs) expect(p.procReady.get(d.id)).toBeGreaterThan(a.now);
+    if (proc.of) { const n = p.activeAuras.length; p.procReady.clear(); trigger(a.zone, p, proc.on, { abil: 'something_else', target: e }); expect(p.activeAuras).toHaveLength(n); }
   });
 
   it('the fight itself sets off every occasion there is', () => {
@@ -112,7 +112,7 @@ describe('every talent that acts by itself acts', () => {
     w.s.cast('savage_strike', w.e.id);
     w.a.zone.rng = () => 0.01;
     w.a.run(4000);
-    damage(w.a.zone, snapshotAttacker(w.e), w.s.p, { base: w.s.p.stats.maxHp * 0.7, coeff: 0, school: 'physical', abil: null, kind: 'direct' });
+    damage(w.a.zone, snapshotAttacker(w.e), w.s.p, { base: w.s.p.stats.maxHp * 0.7, coeff: 0, school: 'fire', abil: null, kind: 'direct' });
     w.e.casting = { def: { castMs: 5000, cooldownMs: 0 } as never, target: null, start: w.a.now, end: w.a.now + 5000, leapt: false };
     w.e.cast = { abil: 'e_ash_bolt', start: 0, end: 1e9, target: null, interruptible: true };
     w.s.cast('shield_bash', w.e.id);
@@ -189,6 +189,8 @@ describe('server and client agree on what a cast is', () => {
         const mine = resolveAbility(def.id, s.p.build) as Ability;
         s.p.self.res = s.p.self.mres; s.p.self.cds = {}; s.p.self.gcdEnd = 0; s.p.busyUntil = 0; s.p.procReady.clear();
         s.p.activeAuras = [];
+        // Leaps and rushes have carried them off.
+        s.p.move.x = 0; s.p.move.z = 2.4; s.p.move.y = 0; s.p.move.dashT = 0; s.p.move.vx = s.p.move.vz = 0; a.zone.grid.update(s.p);
         const n = a.log.length, was = s.p.self.res;
         // No dice, so nothing a talent does by chance gets in the way.
         a.zone.rng = () => 0.999;
@@ -353,7 +355,7 @@ describe('the hound', () => {
 
 describe('learning, forgetting, arranging', () => {
   it('a whole preview at once: allowed, sound, and only ever more', () => {
-    const { a, s } = scene('warrior');
+    const { a, s } = scene('warrior', {}, 40);
     s.p.talents = {}; refreshBuild(s.p);
     const last = (): string | undefined => s.messages.filter((m) => m.t === 'notice').at(-1)?.text;
     const bulwark = fillTree(TREES.warrior[0]!, 20), power = s.p.stats.armor;
@@ -396,7 +398,7 @@ describe('learning, forgetting, arranging', () => {
     expect(k.p.talents).toEqual({});
   });
   it('only a trainer makes anybody forget, and only for coin', () => {
-    const { a, s } = scene('mage');
+    const { a, s } = scene('mage', {}, 40);
     takeTree(a.zone, s.p, 'cinderwright', 10);
     s.p.inv = { ...s.p.inv, coins: respecCost(50) + 5 };
     s.do({ t: 'respec' });

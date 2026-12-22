@@ -61,6 +61,8 @@ export function canTakeBack(classId: ClassId, level: number, t: Talents, id: str
 /** `next` keeps everything `now` has. Points are never taken back without a trainer. */
 export const onlyAdds = (now: Talents, next: Talents): boolean => Object.entries(now).every(([id, rank]) => rankIn(next, id) >= rank);
 
+export function sameTalents(a: Talents, b: Talents): boolean { return a === b || (Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([id, r]) => b[id] === r)); }
+
 /** What a trainer asks for making all of it undone. */
 export const respecCost = (level: number): number => (level < FIRST_TALENT_LEVEL ? 0 : Math.round(12 * level ** 1.5));
 

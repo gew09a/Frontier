@@ -10,11 +10,13 @@
  * Top centre, from the top: compass, then the sign of the place or the siege (#hud-siege), then the
  * boss. parts/topStack.ts adds up their heights, and titles and news start below.
  */
+import { moved } from '@frontier/shared';
 import type { ClientEvent, ClientEventOf, CreateModule, GameModule } from '../contracts.ts';
 import { storedBindings } from '../input/bindings.ts';
 import './css/base.css';
 import './css/frames.css';
 import './css/hotbar.css';
+import './css/talents.css';
 import './css/world.css';
 import './css/notices.css';
 import './css/windows.css';
@@ -39,6 +41,8 @@ import { createChat } from './parts/chat.ts';
 import { createCombatText } from './parts/combatText.ts';
 import { createCompass } from './parts/compass.ts';
 import { createDeath } from './parts/death.ts';
+import { createDrag } from './parts/drag.ts';
+import { createEating } from './parts/eating.ts';
 import { createGuide } from './parts/guide.ts';
 import { createHotbar } from './parts/hotbar.ts';
 import { createInterruptWatch } from './parts/interrupt.ts';
@@ -48,7 +52,6 @@ import { createNameplates } from './parts/nameplates.ts';
 import { createPerf } from './parts/perf.ts';
 import { createPlayerFrame } from './parts/playerFrame.ts';
 import { createPrompt } from './parts/prompt.ts';
-import { createQuickSlots } from './parts/quickslots.ts';
 import { createRumors } from './parts/rumor.ts';
 import { createScreenEdge } from './parts/screenEdge.ts';
 import { createSiege } from './parts/siege.ts';
@@ -71,6 +74,8 @@ import { createMenu } from './windows/menu.ts';
 import { createOffersWindow } from './windows/offers.ts';
 import { createSettingsWindow } from './windows/settings.ts';
 import { createShopWindow } from './windows/shop.ts';
+import { createSpellbook } from './windows/spellbook.ts';
+import { createTalentWindow } from './windows/talents.ts';
 import { createTalkWindow } from './windows/talk.ts';
 import { createTrainerWindow } from './windows/trainer.ts';
 
@@ -135,15 +140,17 @@ export const createHud: CreateModule = (g): GameModule => {
   const siege = createSiege(ui, siegeAt, stack, () => boss.shown, () => moments.ending, () => ui.windows.toggle('map', true));
   const sign = createSign(ui, signAt, stack, announcer, () => siege.here || boss.shown || moments.ending);
   const player = createPlayerFrame(ui), bank = createBankWindow(ui);
-  const bar = div('hb', layers.dock), hotbar = createHotbar(ui, bar, interrupt), quick = createQuickSlots(ui, bar);
+  // One hand for everything that can be put on the bar. Dropped beside it, what came from the bar is taken off.
+  const drag = createDrag(layers.over, () => size.scale, (held, to) => { if (to !== null || held.from !== null) g.intents.setBar(moved(g.state.bar, held.entry, held.from ?? (g.state.bar.includes(held.entry) ? g.state.bar.indexOf(held.entry) : null), to)); }, tips.hide);
+  const eating = createEating(ui), bar = div('hb', layers.dock), hotbar = createHotbar(ui, bar, interrupt, drag, eating);
   const parts: Part[] = [
     interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id), createCombatText(ui),
-    player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, quick, createXpBar(ui), createCastBar(ui),
+    player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, createXpBar(ui), createCastBar(ui),
     createPrompt(ui), announcer, compass, boss, siege, sign, createAreaSign(ui, signAt, stack, announcer), createMinimap(ui, corner, tracking, openMap), createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, quick), createLoot(ui, toaster), toaster, offers, talk, trainer, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createMenu(ui, openMap),
+    createCharacterWindow(ui), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag), createLoot(ui, toaster), toaster, offers, talk, trainer, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createSpellbook(ui, drag), createTalentWindow(ui), createMenu(ui, openMap),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
-  off.push(installKeys(ui, { chat, death, quick, bindings, dialogs: { offers, talk, shop, trainer }, map: openMap }));
+  off.push(installKeys(ui, { chat, death, dialogs: { offers, talk, shop, trainer }, map: openMap }));
 
   const online = flagOf(root, 'is-offline'), calm = flagOf(root, 'is-calm'), deadFlag = flagOf(root, 'is-dead');
   return {

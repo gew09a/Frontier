@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SANDBOX, abilitiesForClass, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { BAR_ROW, BAR_SLOTS, SANDBOX, abilitiesForClass, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
@@ -99,9 +99,9 @@ export function createGame(o: GameOptions) {
     cancel: () => { intents.cancel(); },
     debugOverlay: () => o.onToggleDebug(),
   };
-  for (let slot = 1; slot <= 6; slot++) {
-    runAction[`slot${slot}` as ActionId] = () => intents.castSlot(slot);
-    runAction[`self${slot}` as ActionId] = () => intents.castSlotOnSelf(slot);
+  for (let i = 0; i < BAR_SLOTS; i++) {
+    runAction[`slot${i + 1}` as ActionId] = () => intents.useSlot(i);
+    if (i < BAR_ROW) runAction[`self${i + 1}` as ActionId] = () => intents.useSlot(i, true);
   }
 
   const input = createInput(o.canvas, bindings, {

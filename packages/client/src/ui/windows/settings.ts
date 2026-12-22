@@ -12,7 +12,6 @@ const GROUPS: readonly { label: string; actions: readonly ActionId[]; /** Which 
   { label: 'Move, the other hand', actions: ['forward', 'strafeLeft', 'back', 'strafeRight'], set: 1 },
   { label: 'Jump', actions: ['jump'] },
   { label: 'Turn the camera', actions: ['turnLeft', 'turnRight', 'cameraUp', 'cameraDown'] },
-  { label: 'Abilities', actions: ['slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6'] },
 ];
 
 /** Esc: sound, picture, mouse, HUD size and a list of every key. Changes apply at once. */
@@ -74,10 +73,10 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
 
   const keys = group(right, 'Keys');
   const table = div('keys', keys);
-  const row = (label: string, chords: readonly string[]) => {
+  const row = (label: string, chords: readonly string[], asIs = false) => {
     div('keys__what', table, label);
     const k = div('keys__caps', table);
-    for (const c of chords) div('keycap', k, keyLabel(c, true));
+    for (const c of chords) div('keycap', k, asIs ? c : keyLabel(c, true));
   };
   const listed = new Set<ActionId>();
   for (const g of GROUPS) {
@@ -86,8 +85,10 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
     if (chords.length > 0) row(g.label, chords.map((c, i) => (i > 0 && c.startsWith('Shift+') && chords[i - 1]!.startsWith('Shift+') ? c.slice(6) : c)));
     for (const a of g.actions) listed.add(a);
   }
-  row('Use on yourself', ['Shift+1–6']);
+  row('Action bar', ['1 – ='], true);
+  row('Second bar', ['Shift 1 – ='], true);
+  row('Use on yourself', ['Alt 1 – ='], true);
   // Whatever gets added to the action map later still shows up.
-  for (const a of ACTION_IDS) if (!listed.has(a) && !/^(self\d|debugOverlay)$/.test(a)) row(ACTIONS[a].label, o.keysFor(a));
+  for (const a of ACTION_IDS) if (!listed.has(a) && !/^(self\d+|slot\d+|debugOverlay)$/.test(a)) row(ACTIONS[a].label, o.keysFor(a));
   for (const k of UI_KEYS) row(k.label, k.codes);
 }

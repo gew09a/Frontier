@@ -1,6 +1,7 @@
 import type { ClassId, GearSlot } from '@frontier/shared';
 import { BRASS, BRASS_D, CREAM, STEEL, STEEL_D, WOOD, WOOD_D, brokenBolt } from './abilities.ts';
 import { at, dot, INK, inked, line, p, poly, star } from './draw.ts';
+import { MOTIFS } from './motifs.ts';
 
 /** Class emblems for medallions. Same three shapes as the entry screen, painted. */
 export const CLASS_EMBLEMS: Readonly<Record<ClassId, string>> = {
@@ -59,6 +60,8 @@ export const GLYPHS: Readonly<Record<string, string>> = {
   bag: inked(line('#8f5f28', 6, 'M22 18V10H42V18') + p('#b0733f', 'M8 18H56L58 58H6z') + p('#8a5530', 'M32 18H56L58 58H32z')) + inked(p('#d79f45', 'M8 18H56V32L38 38H26L8 32z'), 4) + p('#fff3d2', 'M28 32H36V42H28z'),
   person: inked(dot('#f0dfb6', 32, 18, 13) + p('#d79f45', 'M6 60C6 42 16 36 32 36C48 36 58 42 58 60z') + p('#a56c2b', 'M32 36C48 36 58 42 58 60H32z')) + p('#c9b283', 'M32 5A13 13 0 0 1 32 31z'),
   cog: inked(star(STEEL, 32, 32, 8, 30, 21) + dot(STEEL, 32, 32, 21)) + dot('#a4abb1', 32, 32, 15) + inked(dot('#3d3130', 32, 32, 7), 3),
+  book: MOTIFS.book!, mend: MOTIFS.cross!,
+  talents: inked(line('#dcb670', 6, 'M32 10V34M32 34L14 50M32 34L50 50') + dot('#ffd976', 32, 11, 9) + dot('#8be35a', 32, 33, 8) + dot('#4fa3ff', 13, 51, 9) + dot('#ff7a24', 51, 51, 9)),
   close: inked(line('#fff3d2', 9, 'M16 16L48 48M48 16L16 48'), 6),
   skull: inked(p('#fff0dd', 'M10 28C10 12 20 5 32 5C44 5 54 12 54 28C54 38 48 40 47 45V57H17V45C16 40 10 38 10 28z'), 6) + p(INK, 'M18 25L29 29L26 38L18 36zM46 25L35 29L38 38L46 36zM32 38L36 46H28z') + line(INK, 3, 'M25 50V57M32 50V57M39 50V57'),
   elite: inked(p('#ffd15c', 'M4 14L18 26L32 6L46 26L60 14L54 50H10z') + p('#c98427', 'M32 6L46 26L60 14L54 50H32z'), 6) + dot('#ff5a1f', 32, 38, 6),

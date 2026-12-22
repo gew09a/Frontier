@@ -148,7 +148,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     };
     const known = state.self?.known ?? {}, lessons = newLessons(cls, known, ev.lvl);
     // Where nobody teaches, a level brings its ability with it.
-    for (const a of abilitiesForClass(cls)) if (a.levelReq === ev.lvl && known[a.id] && ev.lvl > 1) news(a.id, a.name, `Press ${ui.key(`slot${a.slot}` as ActionId)}`);
+    for (const a of abilitiesForClass(cls)) if (a.levelReq === ev.lvl && known[a.id] && ev.lvl > 1) news(a.id, a.name, `Press ${keyOfEntry(state.bar, a.id, ui.key)}`);
     if (lessons[0]) news(lessons[0].abil, lessons.length > 1 ? `${lessons.length} new lessons` : lessonName(lessons[0]), lessons.length > 1 ? `${lessons.map(lessonName).join(', ')}. See your trainer` : 'Your trainer will teach you now');
     lvShown(true);
     zoneUntil = 0;

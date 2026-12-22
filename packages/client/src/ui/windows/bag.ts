@@ -1,8 +1,9 @@
-import { canEquip, coinText, INVENTORY_SIZE, itemWorth, type GoodDef, type ItemInstance } from '@frontier/shared';
+import { canEquip, coinText, goodEntry, INVENTORY_SIZE, itemWorth, type GoodDef, type ItemInstance } from '@frontier/shared';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { carried, sellGoodQuestion, sellQuestion } from '../logic/money.ts';
 import { coinRow } from '../parts/coins.ts';
-import type { QuickSlots } from '../parts/quickslots.ts';
+import type { Drag } from '../parts/drag.ts';
+import type { Eating } from '../parts/eating.ts';
 import type { Part, Ui } from '../ui.ts';
 import type { Bank } from './bank.ts';
 import { createGoodCell, type GoodCell } from './goods.ts';
@@ -14,7 +15,7 @@ interface Question { text: string; yes: string; no: string; bad: boolean; /** Th
  * B or I: the bag. A click wears a piece of gear, and eats or drinks a good. While a storehouse is
  * open it stores, and at a merchant's counter it sells. What I might regret is asked first.
  */
-export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boolean }, quick: Pick<QuickSlots, 'use'>): Part {
+export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boolean }, eating: Eating, drag: Drag): Part {
   const { state, intents } = ui.g;
   let dirty = true;
   let asked: Question | null = null;
@@ -36,8 +37,10 @@ export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boole
   const goods = div('bag bag--goods', win.body);
   const piles: GoodCell[] = [];
   const pile = (): GoodCell => {
-    const c = createGoodCell(ui, goods, 'left', (d, n) => (shop.open ? `Click to sell one${n > 1 ? '. Shift+click to sell all' : ''}` : d.kind === 'junk' ? 'Any merchant takes it' : d.kind === 'food' ? 'Click to eat' : 'Click to drink'));
-    c.el.addEventListener('click', (e) => { if (!c.def) return; if (shop.open) sellGood(c.def, e.shiftKey ? c.n : 1); else quick.use(c.def); });
+    const c = createGoodCell(ui, goods, 'left', (d, n) => (shop.open ? `Click to sell one${n > 1 ? '. Shift+click to sell all' : ''}` : d.kind === 'junk' ? 'Any merchant takes it' : `Click to ${d.kind === 'food' ? 'eat' : 'drink'}. Drag it onto the bar`));
+    c.el.addEventListener('click', (e) => { if (!c.def) return; if (shop.open) sellGood(c.def, e.shiftKey ? c.n : 1); else eating.use(c.def); });
+    // Onto the action bar, by hand.
+    drag.source(c.el, () => (c.def?.effect ? { entry: goodEntry(c.def.id), from: null } : null));
     return c;
   };
 

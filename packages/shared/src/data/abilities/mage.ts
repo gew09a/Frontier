@@ -139,7 +139,7 @@ export const MAGE: readonly PlayerAbilityDef[] = [
     ...SPELL, id: 'arcane_mend', name: 'Arcane Mend', classId: 'mage', slot: 26, levelReq: 5,
     desc: 'Heal a friendly target (or yourself) for {heal}.',
     school: 'holy', target: 'ally', range: 26, castMs: 1200, cost: 14,
-    effects: [{ t: 'heal', base: 14, coeff: 1.5 }],
+    effects: [{ t: 'heal', base: 14, coeff: 1.2 }],
     fx: { cast: 'bless', tier: 'medium' },
   }),
   talented({
@@ -160,7 +160,7 @@ export const MAGE: readonly PlayerAbilityDef[] = [
     ...SPELL, id: 'gather_round', name: 'Gather Round', classId: 'mage', slot: 29, levelReq: 25,
     desc: 'Heal up to 5 friends within {r} m of the target for {heal} each.',
     school: 'holy', target: 'ally', area: { k: 'aroundTarget', r: 10, maxTargets: 5 }, allies: true, range: 26, castMs: 1800, cost: 32,
-    effects: [{ t: 'heal', base: 11, coeff: 1.15 }],
+    effects: [{ t: 'heal', base: 10, coeff: 0.85 }],
     fx: { cast: 'bless', tier: 'large' },
   }),
   talented({
