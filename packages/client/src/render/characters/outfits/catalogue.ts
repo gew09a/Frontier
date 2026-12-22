@@ -4,6 +4,7 @@ import { CLOTH } from './cloth/index.ts';
 import { CLOAKS } from './cloaks.ts';
 import { LEATHER } from './leather/index.ts';
 import { MAIL } from './mail/index.ts';
+import { SPECIALS } from './specials/index.ts';
 import { paletteOf, type Palette } from './palettes.ts';
 import type { Piece, Slot } from './types.ts';
 import { ownWeapon, weaponPiece } from './weapons/index.ts';
@@ -11,7 +12,7 @@ import { ownWeapon, weaponPiece } from './weapons/index.ts';
 /** One style of clothes: a piece for every slot it covers. */
 export type Family = Partial<Record<Slot, Piece>>;
 
-const CLOTHES: Readonly<Record<string, Family>> = { ...CLOTH, ...LEATHER, ...MAIL };
+const CLOTHES: Readonly<Record<string, Family>> = { ...CLOTH, ...LEATHER, ...MAIL, ...SPECIALS };
 /** What somebody wears of whom one only knows the class. */
 const PLAIN: Readonly<Record<ClassId, string>> = { warrior: 'footman', mage: 'wayfarer', ranger: 'trapper' };
 

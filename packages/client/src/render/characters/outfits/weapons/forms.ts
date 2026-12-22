@@ -29,7 +29,9 @@ export const letters = (y0: number, y1: number, n: number, z: number, k = 1): Po
 /** Grip with its wrapping. */
 export function grip(b: Tailor, put: Put, y0: number, y1: number, r: number, paint: Paint, wrap?: Paint): void {
   put(b, loft([{ y: y0, r: r * 0.92 }, { y: (y0 + y1) / 2, r: r * 1.06 }, { y: y1, r }], { n: 6 }), paint);
-  if (wrap) b.fine(() => put(b, join(...Array.from({ length: Math.max(3, Math.round((y1 - y0) / 0.05)) }, (_, i, a) => { const y = y0 + ((i + 0.5) / a.length) * (y1 - y0); return loft([{ y: y - 0.006, r: r * 1.14, tx: 0.35 }, { y: y + 0.006, r: r * 1.14, tx: 0.35 }], { n: 6 }); })), wrap));
+  if (!wrap) return;
+  const n = Math.max(3, Math.round((y1 - y0) / 0.05));
+  b.fine(() => put(b, join(...Array.from({ length: n }, (_, i) => { const y = y0 + ((i + 0.5) / n) * (y1 - y0); return loft([{ y: y - 0.006, r: r * 1.14, tx: 0.35 }, { y: y + 0.006, r: r * 1.14, tx: 0.35 }], { n: 6 }); })), wrap));
 }
 export const pommel = (y: number, r: number): Poly => loft([{ y: y - r, r: r * 0.55 }, { y: y - r * 0.45, r }, { y: y + r * 0.4, r: r * 0.9 }, { y: y + r * 0.9, r: r * 0.5 }], { n: 7 });
 /** Cross guard; `sweep` bends the arms toward the blade, `drop` toward the hand. */

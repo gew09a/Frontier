@@ -7,7 +7,7 @@ import { chestBand, curtain, elbow, gauntlets, hauberk, hose, knee, leather, qui
 /** Rust, padding and rope: whatever the last war left lying about. Nothing on the left matches anything on the right. */
 export const scrap: Family = {
   head: {
-    home: 'warrior', hides: ['crown'],
+    home: 'warrior', hides: ['crown', 'brows'],
     build(b) {
       const { metal, metalDark, hide } = b.pal, tip = { r: [0.06, 0.4, 0.1] as V3, p: [0.012, 0.005, 0] as V3 };
       // A cooking pot, worn at an angle. It still has its handle.
@@ -107,7 +107,7 @@ export const scrap: Family = {
 /** The garrison's: rings to the thigh, a kettle hat, round caps. Sound, and the same for everybody. */
 export const footman: Family = {
   head: {
-    home: 'warrior', hides: ['hair', 'crown'],
+    home: 'warrior', hides: ['hair', 'crown', 'brows'],
     build(b) {
       const { metal, metalDark, alt } = b.pal;
       // Wide brim that sheds rain and arrows, a low crown with a comb.
@@ -184,7 +184,7 @@ export const footman: Family = {
 /** The town guard's better half: a coat of plates over rings, a nose guard, a mail curtain. */
 export const wardmail: Family = {
   head: {
-    home: 'warrior', hides: ['hair', 'crown'],
+    home: 'warrior', hides: ['hair', 'crown', 'brows'],
     build(b) {
       const { trim } = b.pal;
       b.part('head', skull({ y: 0.21, h: 0.27, rx: 0.176, rz: 0.193, point: 0.75, n: 10, low: 0.03 }), steel(b.pal));

@@ -70,7 +70,7 @@ export const magister: Family = {
       const { main, dark, trim, alt, pale } = b.pal;
       // Robe inside, coat outside, the coat open a hand's breadth in front and weighted at the hem.
       skirt(b, { len: 0.7, full: 0.94, g: -0.01, n: 16, rows: 4, pleat: 0.05, pleats: 9, paint: cloth_((f) => (f.y < -0.645 ? trim : round(f) < 0.2 ? pale : alt)) });
-      skirt(b, { len: 0.68, full: 1.1, g: 0.012, n: 16, rows: 5, pleat: 0.04, pleats: 5, open: [0.5, Math.PI * 2 - 0.5], thick: 0.024, hem: (a) => -0.05 * Math.cos(a), paint: cloth_((f) => (f.y < -0.61 ? trim : round(f) < 0.72 ? dark : round(f) > 2.75 ? dark : main), { fade: [-0.68, -0.1, 0.76] }) });
+      skirt(b, { len: 0.68, full: 1.1, g: 0.012, n: 16, rows: 5, pleat: 0.04, pleats: 5, open: [0.5, Math.PI * 2 - 0.5], thick: 0.024, hem: (a) => -0.05 * Math.cos(a), paint: cloth_((f) => (f.y < -0.61 ? trim : round(f) < 0.72 ? dark : round(f) > 2.86 ? alt : round(f) > 2.45 ? dark : main), { fade: [-0.68, -0.1, 0.76] }) });
     },
   },
   feet: { home: 'mage', hides: ['feet', 'shins'], build(b) { const { hide, hideDark, trim } = b.pal; shoes(b, { upper: hide_(hide), sole: hide_(hideDark), toe: hide_(hideDark), cuff: trim_(trim), curl: 0.05 }); b.both('foot', xf(buckle(0.026, 0.028), { p: [0, -0.02, 0.115], r: [-0.8, 0, 0] }), trim_(trim)); } },

@@ -159,7 +159,7 @@ export const vestment: Family = {
       const half = () => warp(dome([[-0.16, 0], [0.16, 0], [0.178, 0.1], [0.1, 0.2], [0, 0.27], [-0.1, 0.2], [-0.178, 0.1]], [{ s: 1, z: 0 }, { s: 0.86, z: 0.018 }], 0.03), (x, y, z) => [x, y + 0.268, (0.185 - x * x * 3.6 + z - Math.max(0, y - 0.04) * 0.42)]);
       b.part('head', half(), cloth_((f) => (f.g < 7 ? trim : main))); b.part('head', xf(half(), { r: [0, Math.PI, 0], p: [0, 0, -0.012] }), cloth_((f) => (f.g < 7 ? trim : main)));
       b.part('head', loft([{ y: 0.225, rx: 0.176, rz: 0.19, z: -0.006 }, { y: 0.285, rx: 0.178, rz: 0.192, z: -0.006 }], { n: 13 }), trim_(trim)); b.part('head', loft([{ y: 0.28, rx: 0.15, rz: 0.165, z: -0.006 }, { y: 0.4, rx: 0.13, rz: 0.075, z: -0.006 }], { n: 11 }), cloth_(dark));
-      b.part('head', join(xf(block(0.028, 0.17, 0.014), { p: [0, 0.375, 0.17], r: [-0.42, 0, 0] }), xf(block(0.1, 0.026, 0.014), { p: [0, 0.375, 0.17], r: [-0.42, 0, 0] })), cloth_(pale, { line: 0.4 }));
+      b.part('head', xf(join(...[0, 1, 2, 3].map((i) => xf(block(0.034, i % 2 ? 0.1 : 0.17, 0.012, { tx: 0.12, y0: 0 }), { r: [0, 0, (i * Math.PI) / 2] })), ...[0, 1, 2, 3].map((i) => xf(block(0.022, 0.06, 0.012, { tx: 0.12, y0: 0 }), { r: [0, 0, ((i + 0.5) * Math.PI) / 2] }))), { p: [0, 0.37, 0.172], r: [-0.42, 0, 0], s: 0.62 }), cloth_(pale, { line: 0.4 }));
       const h = b.bone('head'), t = b.bone('hat1'); for (const s of [-1, 1]) b.part('head', xf(loft([{ y: -0.34, rx: 0.036, rz: 0.008 }, { y: -0.3, rx: 0.036, rz: 0.008 }, { y: 0, rx: 0.026, rz: 0.009 }], { n: 4 }), { p: [s * 0.05, 0.25, -0.2], r: [-0.12, 0, s * 0.08] }), cloth_((f) => (f.g < 4 ? trim : main)), (_x, y) => (y > 0.18 ? [[h, 1]] : [[t, 1]]));
     },
   },

@@ -12,7 +12,7 @@ const keel = (x: number, y: number, z: number): V3 => [x, y, z > 0.05 ? z + 0.07
 
 export const classicMail = (fine: boolean): Family => ({
   head: {
-    home: 'warrior', hides: fine ? ['hair', 'crown', 'beard', 'face'] : ['crown', 'hair'],
+    home: 'warrior', hides: fine ? ['hair', 'crown', 'beard', 'face', 'brows'] : ['crown', 'hair', 'brows'],
     build(b) {
       const { metal, trim, main } = b.pal;
       if (!fine) {
@@ -78,7 +78,7 @@ export const classicMail = (fine: boolean): Family => ({
       } else {
         // Padding shows at the throat; two straps hold front and back together.
         b.part('chest', loft([{ y: 0.31, rx: 0.17, rz: 0.15, z: -0.005 }, { y: 0.4, rx: 0.15, rz: 0.14, z: 0, tz: -0.1 }], { n: 10 }), cloth_(main));
-        for (const s of [-1, 1]) b.part('chest', xf(block(0.055, 0.2, 0.024, { bev: 0.006 }), { p: [s * 0.2, 0.25, 0.175], r: [-0.75, 0, s * 0.1] }), hide_(b.pal.hide));
+        for (const s of [-1, 1]) b.part('chest', xf(block(0.055, 0.15, 0.024, { bev: 0.006 }), { p: [s * 0.19, 0.285, 0.165], r: [-1.0, s * 0.25, s * 0.1] }), hide_(b.pal.hide));
       }
       b.both('arm', limb(0.29, 0.096, 0.082), cloth_(dark));
       b.both('fore', limb(0.27, 0.078, 0.07), fine ? plate_(metalDark) : cloth_(dark));

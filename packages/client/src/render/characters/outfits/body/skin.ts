@@ -20,10 +20,14 @@ export function face(b: Tailor, p: Person): void {
   b.part('head', xf(block(0.062 * w, 0.016, 0.014, { tx: 0.8 }), { p: [0, 0.075, 0.154], r: [-0.12, 0, 0] }), { ...red, line: 0, v: 0 });
   for (const s of [-1, 1]) {
     b.part('head', xf(block(0.046, 0.036, 0.014, { tx: 0.86 }), { p: [s * 0.064, 0.192, 0.147], r: [0, s * 0.35, 0] }), { c: p.eyes, v: 0, line: 0, top: 0 });
-    b.part('head', xf(block(0.074, 0.021, 0.026, { tx: 0.9 }), { p: [s * 0.067, 0.231, 0.147], r: [0, s * 0.35, s * (p.jaw < 0.95 ? 0.24 : 0.12)] }), { c: mix(p.hair, '#2a1d1a', 0.25), line: 0 });
     b.part('head', xf(block(0.026, 0.066, 0.046, { bev: 0.01, tz: 1.15 }), { p: [s * 0.152, 0.165, -0.008], r: [0, s * -0.3, s * -0.08] }), flesh(p.skin, 0.1));
     b.fine(() => b.part('head', xf(block(0.018, 0.013, 0.004), { p: [s * 0.058, 0.2, 0.1565], r: [0, s * 0.35, 0] }), { c: PAL.cream, v: 0, line: 0, glow: 0.4 }));
   }
+}
+
+/** A helmet sits right on them. */
+function brows(b: Tailor, p: Person): void {
+  for (const s of [-1, 1]) b.part('head', xf(block(0.074, 0.021, 0.026, { tx: 0.9 }), { p: [s * 0.067, 0.231, 0.147], r: [0, s * 0.35, s * (p.jaw < 0.95 ? 0.24 : 0.12)] }), { c: mix(p.hair, '#2a1d1a', 0.25), line: 0 });
 }
 
 /** Hair that a hat would hide. */
@@ -109,7 +113,7 @@ export function beard(b: Tailor, p: Person): void {
 const LINEN = (p: Person): Paint => ({ c: p.shirt, v: 0.06 }), BREECHES: Paint = { c: '#6b563f', v: 0.07 };
 
 export const REGIONS: Readonly<Record<Region, (b: Tailor, p: Person) => void>> = {
-  face, crown, hair: locks, beard,
+  face, brows, crown, hair: locks, beard,
   neck(b, p) { b.part('chest', neckForm(b.home), flesh(p.skin, 0.06)); },
   torso(b, p) {
     const f = b.home, shirt = LINEN(p), h = f.rig.neckY - f.rig.chestY, [wx, wz] = f.waist;

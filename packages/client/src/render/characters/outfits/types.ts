@@ -12,7 +12,7 @@ export type Slot = (typeof SLOTS)[number];
 export type Looks = Readonly<Partial<Record<string, string>>>;
 
 /** Parts of the bare body (or of its underclothes) that a piece makes invisible, and that are then not drawn at all. */
-export type Region = 'hair' | 'crown' | 'beard' | 'face' | 'neck' | 'torso' | 'sleeves' | 'forearms' | 'hands' | 'thighs' | 'shins' | 'feet';
+export type Region = 'hair' | 'crown' | 'beard' | 'face' | 'brows' | 'neck' | 'torso' | 'sleeves' | 'forearms' | 'hands' | 'thighs' | 'shins' | 'feet';
 
 /** What the rest of the outfit is like. A piece only hears of what it `asks` about, so that it can be shared by everyone else. */
 export interface Company {

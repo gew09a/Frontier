@@ -7,7 +7,7 @@ import { chestBand, cuirass, elbow, gauntlets, gorget, greave, hauberk, hose, kn
 /** Knight with a banner of his own: fitted plate, a snouted visor, a plume, a long tabard with a border. */
 export const banneret: Family = {
   head: {
-    home: 'warrior', hides: ['hair', 'crown', 'beard', 'face'],
+    home: 'warrior', hides: ['hair', 'crown', 'beard', 'face', 'brows'],
     build(b) {
       const { trim, main, dark, alt } = b.pal;
       b.part('head', warp(loft([{ y: -0.03, rx: 0.13, rz: 0.14, z: -0.015 }, { y: 0.06, rx: 0.168, rz: 0.178, z: -0.012 }, { y: 0.2, rx: 0.176, rz: 0.192, z: -0.01 }, { y: 0.31, rx: 0.16, rz: 0.18, z: -0.014 }, { y: 0.4, rx: 0.1, rz: 0.12, z: -0.026 }, { y: 0.445, rx: 0.02, rz: 0.026, z: -0.034 }], { n: 12 }), (x, y, z) => [x, y, z]), steel(b.pal));
@@ -118,7 +118,7 @@ export const banneret: Family = {
 /** Made by people who were told it would be needed: slabs, rivets, one great edge on each shoulder, runes along the rims. */
 export const warforged: Family = {
   head: {
-    home: 'warrior', hides: ['hair', 'crown', 'beard', 'face'],
+    home: 'warrior', hides: ['hair', 'crown', 'beard', 'face', 'brows'],
     build(b) {
       const { trimDark } = b.pal;
       // Flat-topped, square-jawed, a blade of iron running over it from brow to nape.
@@ -223,7 +223,7 @@ export function wing(n: number, len: number, w: number, o: { from: number; to: n
 /** The household guard of a king who is long dead: plate like a cathedral, wings on the helm, light in the joints. */
 export const kingsguard: Family = {
   head: {
-    home: 'warrior', hides: ['hair', 'crown', 'beard', 'face'],
+    home: 'warrior', hides: ['hair', 'crown', 'beard', 'face', 'brows'],
     build(b) {
       const { trim } = b.pal;
       b.part('head', loft([{ y: -0.045, rx: 0.11, rz: 0.15, z: 0.02 }, { y: 0.045, rx: 0.17, rz: 0.19, z: 0.016, tz: -0.12 }, { y: 0.17, rx: 0.176, rz: 0.194, z: 0.006 }, { y: 0.29, rx: 0.166, rz: 0.184, z: 0 }, { y: 0.39, rx: 0.115, rz: 0.13, z: -0.01 }, { y: 0.44, rx: 0.03, rz: 0.036, z: -0.012 }], { n: 12 }), steel(b.pal));

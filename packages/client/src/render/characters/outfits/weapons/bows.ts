@@ -1,0 +1,52 @@
+import { block, buckle, feather, jewel, join, loft, tube, warp, xf, type Paint, type Poly, type V3 } from '../kit.ts';
+import { cloth_, gem_, hide_, mix } from '../palettes.ts';
+import type { Piece, Tailor } from '../types.ts';
+import { arrows, bowstring, nocked, onBack } from './classic.ts';
+import { blaze_, cord_, gold_, iron_, letters, oak, steel_, wood_ } from './forms.ts';
+
+/** Bows, held in the left hand and drawn with the right. Limbs run along ±z of the hand, the string lies toward +y. */
+
+const bow = (build: (b: Tailor) => void): Piece => ({ home: 'ranger', reach: { muzzle: { bone: 'handL', at: [0, -0.1, 0] } }, build: (b) => b.own(() => build(b)) });
+const limbs = (b: Tailor, path: (s: number) => V3[], r: number[], paint: Paint, flat = 0.7, n = 5): void => { for (const s of [-1, 1]) b.part('handL', tube(path(s), r, n, flat), paint); };
+const handle = (b: Tailor, r: number, paint: Paint, len = 0.12): void => b.part('handL', tube([[0, -0.01, -len], [0, -0.014, 0], [0, -0.01, len]], [r * 0.85, r, r * 0.85], 6), paint);
+const band = (z: number, y: number, r: number, h = 0.03): Poly => xf(loft([{ y: -h / 2, r }, { y: h / 2, r }], { n: 6 }), { r: [Math.PI / 2, 0, 0], p: [0, y, z] });
+const pair = (f: (s: number) => Poly): Poly => join(f(-1), f(1));
+
+export const bows: readonly Piece[] = [
+  bow((b) => { limbs(b, (s) => [[0, -0.015, s * 0.06], [0.01, -0.03, s * 0.3], [-0.006, 0.02, s * 0.56], [0.008, 0.1, s * 0.78], [0, 0.17, s * 0.92]], [0.03, 0.032, 0.026, 0.02, 0.012], { ...wood_(b.pal), v: 0.14 }); handle(b, 0.036, cord_(b.pal)); b.part('handL', join(tube([[0, -0.02, 0.42], [0.03, -0.09, 0.47]], [0.012, 0.003], 4), tube([[0, 0.03, -0.62], [-0.03, -0.02, -0.68]], [0.01, 0.003], 4)), wood_(b.pal)); bowstring(b, [0.165, 0.9], mix(b.pal.hide, '#d8c49a', 0.6)); nocked(b, oak(b.pal), b.pal.metalDark, b.pal.pale, b.pal.main); }),
+  bow((b) => { limbs(b, (s) => [[0, -0.02, s * 0.08], [0, -0.04, s * 0.34], [0, 0.005, s * 0.64], [0, 0.09, s * 0.88], [0, 0.17, s * 1.04]], [0.034, 0.038, 0.032, 0.024, 0.01], wood_(b.pal)); handle(b, 0.044, hide_(b.pal.hide)); b.part('handL', pair((s) => band(s * 0.14, -0.018, 0.043, 0.025)), hide_(b.pal.hideDark)); b.part('handL', pair((s) => band(s * 0.98, 0.14, 0.02, 0.03)), iron_(b.pal)); bowstring(b, [0.15, 1.0], b.pal.pale); nocked(b, oak(b.pal), b.pal.metal, b.pal.pale, b.pal.main); }),
+  bow((b) => { limbs(b, (s) => [[0, -0.02, s * 0.08], [0, -0.055, s * 0.3], [0, 0.005, s * 0.56], [0, 0.14, s * 0.78], [0, 0.175, s * 0.92], [0, 0.11, s * 1.02], [0, 0.055, s * 1.05]], [0.036, 0.042, 0.036, 0.027, 0.021, 0.016, 0.008], wood_(b.pal)); handle(b, 0.044, hide_(b.pal.main)); b.part('handL', join(...[0.22, 0.27, 0.32, 0.6, 0.65].flatMap((z) => [1, -1].map((s) => band(s * z, z < 0.4 ? -0.045 : 0.035 + (z - 0.6) * 0.6, z < 0.4 ? 0.044 : 0.036, 0.022)))), cord_(b.pal)); b.part('handL', pair((s) => band(s * 0.14, -0.02, 0.047, 0.03)), gold_(b.pal)); bowstring(b, [0.165, 0.93], b.pal.pale); nocked(b, oak(b.pal), b.pal.metal, b.pal.pale, b.pal.main); }),
+  bow((b) => {
+    // Horn on the inside, wood on the outside, metal where it ends.
+    const path = (s: number): V3[] => [[0, -0.02, s * 0.08], [0, -0.075, s * 0.28], [0, -0.03, s * 0.54], [0, 0.12, s * 0.76], [0, 0.18, s * 0.92], [0, 0.11, s * 1.04], [0, 0.0, s * 1.09]]; limbs(b, path, [0.04, 0.048, 0.042, 0.033, 0.026, 0.019, 0.004], wood_(b.pal), 0.62, 6); limbs(b, (s) => path(s).slice(1, 5).map(([x, y, z]): V3 => [x, y + 0.026, z]), [0.03, 0.03, 0.024, 0.018], { c: b.pal.pale, v: 0.05 }, 0.7); handle(b, 0.048, hide_(b.pal.main)); b.part('handL', join(pair((s) => band(s * 0.15, -0.032, 0.056, 0.04)), pair((s) => band(s * 0.64, 0.035, 0.046, 0.034)), pair((s) => xf(tube([[0, 0.18, 0.88], [0, 0.12, 1.03], [0, 0.0, 1.1]], [0.031, 0.025, 0.003], 5), { s: [1, 1, s] }))), gold_(b.pal)); b.part('handL', pair((s) => xf(jewel(0.02, 1.2), { p: [0, -0.095, s * 0.15] })), gem_(b.pal)); bowstring(b, [0.165, 0.935], b.pal.pale); nocked(b, oak(b.pal), b.pal.metal, b.pal.trim, b.pal.main);
+  }),
+  bow((b) => {
+    const path = (s: number): V3[] => [[0, -0.02, s * 0.08], [0, -0.08, s * 0.26], [0, -0.06, s * 0.48], [0, 0.07, s * 0.7], [0, 0.17, s * 0.88], [0, 0.17, s * 1.0], [0, 0.07, s * 1.12]]; limbs(b, path, [0.042, 0.05, 0.044, 0.035, 0.028, 0.02, 0.003], { ...wood_(b.pal), c: mix(oak(b.pal), b.pal.dark, 0.65) }, 0.62, 6); for (const s of [-1, 1]) for (const [y, z, k] of [[-0.115, 0.27, 1.3], [-0.1, 0.4, 1.3], [-0.03, 0.545, 1.15], [0.045, 0.66, 1.05]] as const) b.part('handL', xf(xf(letters(0, 0, 1, 0, k), { r: [Math.PI / 2, 0, 0] }), { p: [0, y, s * z], r: [s * (z > 0.45 ? -0.55 : 0.05), 0, 0] }), blaze_(b.pal)); handle(b, 0.048, hide_(b.pal.dark));
+    // A ring to look through. What it shows is not always there yet.
+    b.part('handL', tube(Array.from({ length: 11 }, (_, i): V3 => { const a = (i / 10) * 6.283; return [Math.cos(a) * 0.052 - 0.052, -0.03, 0.16 + Math.sin(a) * 0.052]; }), [0.009], 4), steel_(b.pal)); b.part('handL', join(pair((s) => band(s * 0.13, -0.03, 0.057, 0.034)), pair((s) => band(s * 0.82, 0.135, 0.036, 0.03))), steel_(b.pal)); bowstring(b, [0.165, 0.99], b.pal.gem, 0.8); nocked(b, b.pal.dark, b.pal.metal, b.pal.gem, b.pal.pale);
+  }),
+  bow((b) => {
+    // Limbs like wings half open.
+    const path = (s: number): V3[] => [[0, -0.02, s * 0.08], [0, -0.09, s * 0.24], [0, -0.08, s * 0.46], [0, 0.05, s * 0.7], [0, 0.17, s * 0.9], [0, 0.19, s * 1.04], [0, 0.09, s * 1.2]]; limbs(b, path, [0.042, 0.05, 0.044, 0.036, 0.028, 0.02, 0.003], gold_(b.pal), 0.62, 6); for (const s of [-1, 1]) b.part('handL', xf(join(...[0, 1, 2, 3, 4].map((i) => { const z = 0.24 + i * 0.15, y = [-0.1, -0.095, -0.02, 0.07, 0.15][i]!; return xf(warp(xf(feather(0.27 - i * 0.026, 0.07, 0), { r: [0, Math.PI / 2, 0] }), (x, q, w) => [x * 1.4, q, w]), { r: [Math.PI - 0.75 + i * 0.03, 0, 0], p: [0, y, z] }); })), { s: [1, 1, s] }), { c: (f) => (f.g % 6 < 2 ? b.pal.trim : b.pal.pale), v: 0.06, top: 0.16 }); handle(b, 0.048, hide_(b.pal.main)); b.part('handL', join(pair((s) => band(s * 0.14, -0.034, 0.058, 0.04))), gold_(b.pal)); b.part('handL', pair((s) => xf(jewel(0.027, 1.4), { p: [0, -0.1, s * 0.16] })), blaze_(b.pal)); bowstring(b, [0.185, 1.0], b.pal.gem, 1); nocked(b, b.pal.gem, b.pal.gem, b.pal.gem, b.pal.gem, 1);
+  }),
+];
+
+// ── Quivers: on the back, mouth over the right shoulder ─────────────────────────
+
+const quiver = (build: (b: Tailor, at: { p: V3; r: V3 }) => void): Piece => ({ home: 'ranger', asks: ['cloak'], build: (b) => { const at = onBack(b); b.own(() => build(b, at)); strapAcross(b); } });
+const strapAcross = (b: Tailor): void => { const z = b.home.chest[1]; b.part('chest', xf(warp(block(0.04, 0.5, 0.018, { bev: 0.004 }), (x, y, q) => [x, y, q + z + 0.05 - y * y * 0.9]), { p: [0, 0.09, 0], r: [0, 0, 0.75] }), hide_(b.pal.hideDark)); };
+const put = (b: Tailor, at: { p: V3; r: V3 }, p: Poly, paint: Paint): void => b.part('chest', xf(p, at), paint);
+const tubeOf = (r: number, y0 = -0.34, y1 = 0.2, n = 7): Poly => loft([{ y: y0, rx: r * 0.66, rz: r * 0.58 }, { y: y0 + 0.04, rx: r * 0.8, rz: r * 0.7 }, { y: y1, rx: r, rz: r * 0.85 }], { n });
+const lip = (r: number, y: number, h = 0.05, n = 7): Poly => loft([{ y: y - h / 2, rx: r, rz: r * 0.86 }, { y: y + h / 2, rx: r * 1.06, rz: r * 0.92 }], { n });
+
+export const quivers: readonly Piece[] = [
+  quiver((b, at) => { put(b, at, warp(tubeOf(0.09, -0.3, 0.17), (x, y, z) => [x + (y < -0.2 ? 0.02 : 0), y + x * 0.2, z]), cloth_(mix(b.pal.hide, '#b09a72', 0.55), { v: 0.13 })); put(b, at, join(lip(0.092, 0.1, 0.018), lip(0.094, 0.075, 0.018)), cord_(b.pal)); arrows(b, at, oak(b.pal), b.pal.pale, b.pal.main); }),
+  quiver((b, at) => { put(b, at, tubeOf(0.09), hide_(b.pal.hide)); put(b, at, join(lip(0.092, 0.18), lip(0.078, -0.2, 0.04)), hide_(b.pal.hideDark)); arrows(b, at, oak(b.pal), b.pal.pale, b.pal.main); }),
+  quiver((b, at) => { put(b, at, tubeOf(0.096), hide_(b.pal.main)); put(b, at, join(lip(0.1, 0.18, 0.06), lip(0.09, 0.02, 0.022), lip(0.08, -0.2, 0.05)), hide_(b.pal.hideDark)); put(b, at, xf(join(block(0.09, 0.17, 0.05, { bev: 0.014 }), xf(block(0.095, 0.06, 0.058, { bev: 0.01 }), { p: [0, 0.075, 0] })), { p: [0.0, -0.08, -0.09] }), hide_(b.pal.hide)); put(b, at, xf(buckle(0.016, 0.02), { p: [0, -0.02, -0.121], r: [0, Math.PI, 0] }), gold_(b.pal)); arrows(b, at, oak(b.pal), b.pal.pale, b.pal.main); }),
+  quiver((b, at) => { put(b, at, loft([{ y: -0.4, rx: 0.02, rz: 0.018 }, { y: -0.34, rx: 0.06, rz: 0.054 }, { y: -0.1, rx: 0.086, rz: 0.076 }, { y: 0.21, rx: 0.1, rz: 0.088 }], { n: 8 }), hide_(b.pal.main)); put(b, at, join(lip(0.106, 0.19, 0.055, 8), lip(0.096, 0.03, 0.03, 8), lip(0.084, -0.14, 0.03, 8), lip(0.066, -0.3, 0.04, 8)), gold_(b.pal)); put(b, at, xf(join(block(0.026, 0.42, 0.014), xf(buckle(0.034, 0.05), { p: [0, 0.1, 0.006] })), { p: [0, -0.06, -0.09], r: [0.045, Math.PI, 0] }), gold_(b.pal)); put(b, at, xf(jewel(0.02, 1), { p: [0, 0.04, -0.122] }), gem_(b.pal)); arrows(b, at, oak(b.pal), b.pal.trim, b.pal.main); }),
+  quiver((b, at) => { put(b, at, loft([{ y: -0.38, rx: 0.03, rz: 0.026 }, { y: -0.32, rx: 0.066, rz: 0.058 }, { y: 0.21, rx: 0.1, rz: 0.088 }], { n: 8 }), hide_(b.pal.dark)); put(b, at, join(lip(0.108, 0.18, 0.075, 8), lip(0.076, -0.27, 0.05, 8)), steel_(b.pal)); put(b, at, join(...Array.from({ length: 7 }, (_, i) => xf(xf(letters(0, 0, 1, 0, 0.95), { p: [0, 0.18, 0.11] }), { r: [0, i * 0.897, 0] }))), blaze_(b.pal)); put(b, at, join(...[-0.02, -0.1, -0.18].map((y, i) => xf(xf(letters(0, 0, 1, 0, 1.4), { r: [0, Math.PI, 0] }), { p: [0, y, -0.09 + i * 0.006] }))), blaze_(b.pal)); arrows(b, at, b.pal.dark, b.pal.gem, b.pal.gem, 0.75); }),
+  quiver((b, at) => {
+    // No case: a frame of wing bones, the arrows stand in it like candles.
+    for (const s of [-1, 1]) put(b, at, xf(join(...[0, 1, 2, 3].map((i) => xf(feather(0.36 - i * 0.05, 0.07, 0), { r: [0, 0, -(0.25 + i * 0.33)], p: [0.05, -0.12 - i * 0.04, -0.03] }))), { s: [s, 1, 1] }), { c: (f) => (f.g % 6 < 2 ? b.pal.trim : b.pal.pale), v: 0.06 }); put(b, at, join(lip(0.11, 0.17, 0.03, 8), lip(0.095, -0.02, 0.026, 8), lip(0.078, -0.2, 0.026, 8), ...[0, 1, 2, 3, 4, 5].map((i) => xf(tube([[0, 0.18, 0.095], [0, -0.02, 0.082], [0, -0.22, 0.062], [0, -0.38, 0.004]], [0.011, 0.012, 0.012, 0.01], 4), { r: [0, i * 1.047, 0] }))), gold_(b.pal)); put(b, at, xf(jewel(0.03, 1.5), { p: [0, -0.4, 0] }), blaze_(b.pal)); arrows(b, at, b.pal.gem, b.pal.gem, b.pal.gem, 1);
+  }),
+];
