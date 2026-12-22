@@ -9,7 +9,9 @@ import { MAX_BANKED_COMMANDS, COMMANDS_PER_TICK, INPUT_RATE, PLAYER_SPEED, creat
  * is caught up instead of being lost, but nobody can ever out-run the clock.
  */
 export type CastIntent = Extract<ClientMsg, { t: 'cast' }>;
-export type ActionIntent = Extract<ClientMsg, { t: 'cast' | 'stopCast' | 'auto' | 'target' | 'respawn' | 'loot' | 'equip' | 'unequip' | 'destroyItem' | 'bank' | 'interact' | 'quest' | 'service' | 'trade' | 'sellJunk' | 'train' | 'useGood' }>;
+export type ActionIntent = Extract<ClientMsg, { t: 'cast' | 'stopCast' | 'auto' | 'target' | 'respawn' | 'loot' | 'equip' | 'unequip' | 'destroyItem' | 'bank' | 'interact' | 'quest' | 'service' | 'trade' | 'sellJunk' | 'train' | 'useGood' | 'way' }>
+  /** Dev: up on a mount, or down from it. Comes in as a dev command (see net/intents.ts), and waits for its step like a cast. */
+  | { t: 'fly'; on: boolean | null; seq: number };
 
 export interface PendingAction {
   /** Runs right after this movement command, so dashes and casts start on the client's step. */
@@ -74,10 +76,10 @@ export function createPlayerControl(speed: number = PLAYER_SPEED): PlayerControl
 
 /** Accept a validated input message. Duplicate and out-of-date commands are ignored. */
 export function enqueueCommands(c: PlayerControl, commands: readonly WireCommand[], now: number): void {
-  for (const [seq, mx, mz, yaw, flags] of commands) {
+  for (const [seq, mx, mz, yaw, flags, my] of commands) {
     if (seq <= c.receivedSeq) continue;
     c.receivedSeq = seq;
-    c.queue.push({ seq, mx, mz, yaw, jump: (flags & 1) !== 0, at: now });
+    c.queue.push({ seq, mx, mz, yaw, jump: (flags & 1) !== 0, my: my ?? 0, fast: (flags & 2) !== 0, at: now });
     c.lastCommandAt = now;
   }
   dropOldest(c, c.queue.length - HARD_QUEUE_CAP);
@@ -151,8 +153,8 @@ export function resetControl(c: PlayerControl, speed: number): void {
 /** Actions run in the order they were sent. Returns false when too many are already waiting. */
 export function queueAction(c: PlayerControl, msg: ActionIntent, now: number): boolean {
   if (c.actions.length >= MAX_PENDING_ACTIONS) return false;
-  // Only casts name their step. Everything else happens where the player was when it was sent.
-  c.actions.push({ afterSeq: msg.t === 'cast' ? msg.seq : c.receivedSeq, at: now, msg });
+  // Only casts, and taking off, name their step. Everything else happens where the player was when it was sent.
+  c.actions.push({ afterSeq: msg.t === 'cast' || msg.t === 'fly' ? msg.seq : c.receivedSeq, at: now, msg });
   return true;
 }
 

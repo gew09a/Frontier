@@ -1,5 +1,5 @@
 import {
-  CARRY_SPEED, CLASSES, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, enemyStats, playerStats, untaughtKnown, xpToNext,
+  CARRY_SPEED, CLASSES, FLYING, ON_FOOT, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, enemyStats, playerStats, untaughtKnown, xpToNext,
   type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type InteractableId, type InventoryState, type MobAffix,
   type AreaId, type ItemInstance, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type ZoneId,
 } from '@frontier/shared';
@@ -88,6 +88,12 @@ export interface PlayerEntity extends EntityBase {
   claimedRewards: readonly string[];
   /** Id of the supply quest whose crate is on this player's back. */
   carrying: string | null;
+  /** Body of what they are riding; null on foot. Kept together with `move.mode` by world/riding.ts. */
+  mount: string | null;
+  /** Dev: walks and flies this many times as fast. */
+  haste: number;
+  /** Waystones of the continent they have touched, by site id. Replaced, never mutated; saved. */
+  ways: readonly string[];
   god: boolean;
   control: PlayerControl;
   casting: PlayerCast | null;
@@ -166,6 +172,8 @@ export interface NpcEntity extends EntityBase {
   backAt: number;
   /** Waystones and coaches: where they take people. */
   to: Journey | null;
+  /** Waystones of the continent: which site this one stands at. */
+  way: string | null;
   casting: null;
 }
 
@@ -175,7 +183,7 @@ export type Entity = PlayerEntity | EnemyEntity | NpcEntity;
 export function getMoveSpeed(e: Entity): number {
   if (e.state === 'dead') return 0;
   switch (e.kind) {
-    case 'player': return PLAYER_SPEED * e.mods.speed * (e.carrying === null ? 1 : CARRY_SPEED);
+    case 'player': return PLAYER_SPEED * e.mods.speed * (e.carrying === null ? 1 : CARRY_SPEED) * e.haste;
     // What cannot walk cannot run either.
     case 'enemy': return e.def.speed === 0 ? 0 : (e.def.speed + (e.def.chaseSpeed - e.def.speed) * e.ai.rush) * e.mods.speed;
     default: return 0;
@@ -196,7 +204,7 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
     },
     inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {} },
     bank: [], bankOpen: null, tales: NO_TALES, skills: null, seen: [], shop: null, trainerOpen: null, meal: 0,
-    zoneId: 'sandbox', quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, god: false, control: createPlayerControl(), outbox: [], viewReset: false,
+    zoneId: 'sandbox', quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, mount: null, haste: 1, ways: [], god: false, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }
 
@@ -211,10 +219,10 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
   };
 }
 
-export function createNpc(id: number, role: InteractableId | SceneryId, name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'to'>> & { body?: string } = {}): NpcEntity {
+export function createNpc(id: number, role: InteractableId | SceneryId, name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'to' | 'way'>> & { body?: string } = {}): NpcEntity {
   const kind = role === 'person' || o.body !== undefined || role === 'elder' || role === 'merchant' || role === 'guard' || role === 'villager' ? 'npc' : 'object';
   return {
-    kind, role, node, person: o.person ?? null, thing: o.thing ?? null, backAt: 0, to: o.to ?? null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0 }, radius: 0.5,
+    kind, role, node, person: o.person ?? null, thing: o.thing ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0 }, radius: 0.5,
     move: createMoveState(x, z, yaw, world), ...freshCombatState(), casting: null, wire: blankWire(id, kind, o.body ?? o.person?.look ?? o.thing?.id ?? role),
   };
 }
@@ -230,6 +238,11 @@ function blankWire(id: number, k: EntityKind, d: string): EntityFull {
   return { id, k, d, n: '', lvl: 1, x: 0, z: 0, h: 0, yaw: 0, hp: 0, mhp: 0, st: 'idle', tgt: null, cast: null, auras: [], spd: 0 };
 }
 
+/** Metres above the ground at which nobody down there bothers with a rider any more, nor the other way round. */
+export const OUT_OF_REACH = 14;
+/** Somebody flying well above everything that has claws. */
+export const isAloft = (e: Entity): boolean => e.kind === 'player' && e.move.mode === FLYING && e.wire.h > OUT_OF_REACH;
+
 export const round2 = (v: number): number => Math.round(v * 100) / 100;
 export const round3 = (v: number): number => Math.round(v * 1000) / 1000;
 
@@ -243,11 +256,11 @@ export function wrapAngle(a: number): number {
  */
 export function refreshWire(e: Entity, world: CollisionWorld, tick: number): void {
   const w = e.wire, m = e.move;
-  const x = round3(m.x), z = round3(m.z), yaw = round3(wrapAngle(m.yaw)), h = m.grounded ? 0 : round2(Math.max(0, m.y - world.height(m.x, m.z)));
+  const x = round3(m.x), z = round3(m.z), yaw = round3(wrapAngle(m.yaw)), h = m.grounded ? 0 : round2(Math.max(0, m.y - world.height(m.x, m.z))), alt = m.mode === ON_FOOT ? null : round2(m.y);
   // Alive must never look like zero.
   const hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp)), mhp = Math.round(e.stats.maxHp), spd = Math.round(e.spd * 10) / 10, meta = metaOf(e);
   // Most of the world stands still.
-  if (w.x === x && w.z === z && w.yaw === yaw && w.h === h && w.hp === hp && w.mhp === mhp && w.spd === spd && w.st === e.state && w.tgt === e.target
+  if (w.x === x && w.z === z && w.yaw === yaw && w.h === h && (w.alt ?? null) === alt && w.hp === hp && w.mhp === mhp && w.spd === spd && w.st === e.state && w.tgt === e.target
     && w.cast === e.cast && w.auras === e.auras && w.n === e.name && w.lvl === e.level && w.meta === meta) return;
   const { news } = e;
   // Refreshed twice for the same tick (it has just come back to life, or changed hands): both changes are news.
@@ -255,6 +268,7 @@ export function refreshWire(e: Entity, world: CollisionWorld, tick: number): voi
   if (w.x !== x) d.x = w.x = x;
   if (w.z !== z) d.z = w.z = z;
   if (w.h !== h) d.h = w.h = h;
+  if ((w.alt ?? null) !== alt) d.alt = w.alt = alt;
   if (w.yaw !== yaw) d.yaw = w.yaw = yaw;
   if (w.spd !== spd) d.spd = w.spd = spd;
   if (w.hp !== hp) d.hp = w.hp = hp;
@@ -275,12 +289,19 @@ export function refreshWire(e: Entity, world: CollisionWorld, tick: number): voi
 function metaOf(e: Entity): EntityFull['meta'] {
   const old = e.wire.meta;
   if (e.kind === 'enemy') return e.affix !== null ? AFFIX_META[e.affix] : old ? NO_META : undefined;
-  if (e.kind === 'player') return e.carrying !== null ? CARRYING : old ? EMPTY_HANDED : undefined;
+  if (e.kind === 'player') return e.mount !== null ? riding(e.mount) : e.carrying !== null ? CARRYING : old ? EMPTY_HANDED : undefined;
   return old;
 }
 
 /** So others see the crate. */
 const CARRYING = { carrying: true };
 const EMPTY_HANDED = { carrying: false };
+/** And what they sit on. Nobody carries a crate up there. */
+const RIDING = new Map<string, { mount: string }>();
+function riding(mount: string): { mount: string } {
+  let m = RIDING.get(mount);
+  if (!m) RIDING.set(mount, m = { mount });
+  return m;
+}
 const AFFIX_META: Readonly<Record<MobAffix, { affix: MobAffix }>> = { swift: { affix: 'swift' }, burning: { affix: 'burning' }, armored: { affix: 'armored' }, frenzied: { affix: 'frenzied' } };
 const NO_META = {};

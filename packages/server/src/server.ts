@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
-import { BRIARVALE, FRONTIER, SANDBOX, type ZoneDef } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, type ZoneDef } from '@frontier/shared';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
 import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
@@ -71,7 +71,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const persistence = config.ephemeral ? null
     : await openPersistence({ databaseUrl: config.databaseUrl!, autoMigrate: config.autoMigrate, giveUpMs: config.dbDownLimitMs, saveEveryMs: opts.saveEveryMs, flushCountersMs: opts.flushCountersMs, log });
   let closing: Promise<string[]> | undefined;
-  const zones = opts.zones ?? [SANDBOX, FRONTIER, BRIARVALE];
+  const zones = opts.zones ?? [SANDBOX, FRONTIER, BRIARVALE, CONTINENT];
   // Without anybody saying so: the frontier for real characters, the training ground where nothing is saved.
   const start = config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
   const world = createWorld(zones, opts.seed ?? Date.now(), startedAt, {
