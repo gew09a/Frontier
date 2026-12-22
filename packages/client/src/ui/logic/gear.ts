@@ -1,5 +1,5 @@
 import {
-  ARMOR_NAMES, CLASS_ROLES, ITEM_BASES, SETS, UNIQUES, compare, gearChange, isRating, ratingShare, setCounts, swapFor, wearProblem, WEAPON_NAMES,
+  ARMOR_NAMES, CLASS_ROLES, ITEM_BASES, SETS, UNIQUES, compare, emptyGear, gearChange, isRating, ratingShare, setCounts, swapFor, wearProblem, WEAPON_NAMES,
   type ClassId, type Comparison, type GearRole, type GearSlot, type InventoryState, type ItemInstance, type ItemSlot, type ItemStats, type StatId, type WornGear,
 } from '@frontier/shared';
 
@@ -54,7 +54,7 @@ export function setRole(c: ClassId, r: GearRole): void {
 
 // ── Comparing ───────────────────────────────────────────────────────────────────
 
-const NAKED = {} as WornGear;
+const NAKED: WornGear = emptyGear();
 export const comparison = (item: ItemInstance, inv: InventoryState | null, c: ClassId | null, place?: GearSlot): Comparison => compare(inv?.gear ?? NAKED, item, c, roleOf(c), place);
 export type Verdict = Comparison['verdict'] | /** I cannot, or not yet. */ 'no';
 /** What the arrow says. Something I can never wear has none, and neither has something for later. */

@@ -65,6 +65,7 @@ import type { Part, Ui } from './ui.ts';
 import { createBagWindow } from './windows/bag.ts';
 import { createBankWindow } from './windows/bank.ts';
 import { createCharacterWindow } from './windows/character.ts';
+import { createDrag } from './windows/drag.ts';
 import { createLoot } from './windows/loot.ts';
 import { createWindows } from './windows/manager.ts';
 import { createMenu } from './windows/menu.ts';
@@ -119,7 +120,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const chat = createChat(ui);
   const death = createDeath(ui);
   const toaster = createToaster(ui), tracking = createTracking(ui), announcer = createAnnouncer(ui, column);
-  const offers = createOffersWindow(ui, tracking), talk = createTalkWindow(ui, tracking), shop = createShopWindow(ui), trainer = createTrainerWindow(ui);
+  const offers = createOffersWindow(ui, tracking), talk = createTalkWindow(ui, tracking), drag = createDrag(ui), shop = createShopWindow(ui, drag), trainer = createTrainerWindow(ui);
   /** M, and the button. Two countries, two maps; in the Proving Field there is nothing to draw. */
   const openMap = (): void => {
     if (g.state.world) ui.windows.toggle('map');
@@ -134,13 +135,13 @@ export const createHud: CreateModule = (g): GameModule => {
   const moments = createMoments(ui, column, toaster, announcer, tracking, calendar, () => boss.shown);
   const siege = createSiege(ui, siegeAt, stack, () => boss.shown, () => moments.ending, () => ui.windows.toggle('map', true));
   const sign = createSign(ui, signAt, stack, announcer, () => siege.here || boss.shown || moments.ending);
-  const player = createPlayerFrame(ui), bank = createBankWindow(ui);
+  const player = createPlayerFrame(ui), bank = createBankWindow(ui, drag);
   const bar = div('hb', layers.dock), hotbar = createHotbar(ui, bar, interrupt), quick = createQuickSlots(ui, bar);
   const parts: Part[] = [
     interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, quick, createXpBar(ui), createCastBar(ui),
     createPrompt(ui), announcer, compass, boss, siege, sign, createAreaSign(ui, signAt, stack, announcer), createMinimap(ui, corner, tracking, openMap), createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, quick), createLoot(ui, toaster), toaster, offers, talk, trainer, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createMenu(ui, openMap),
+    createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, quick, drag), createLoot(ui, toaster), toaster, offers, talk, trainer, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createMenu(ui, openMap),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
   off.push(installKeys(ui, { chat, death, quick, bindings, dialogs: { offers, talk, shop, trainer }, map: openMap }));

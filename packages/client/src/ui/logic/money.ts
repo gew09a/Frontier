@@ -1,8 +1,8 @@
 import {
-  canEquip, coinText, GOODS, GOOD_IDS, GOOD_STACK, INVENTORY_SIZE, itemPrice, itemWorth, vendorGear, VENDORS,
+  coinText, GOODS, GOOD_IDS, GOOD_STACK, INVENTORY_SIZE, itemPrice, itemWorth, vendorGear, VENDORS,
   type ClassId, type GoodDef, type Goods, type InventoryState, type ItemInstance, type VendorId,
 } from '@frontier/shared';
-import { verdict } from './tooltip.ts';
+import type { Verdict } from './gear.ts';
 
 /** What a merchant has for me. Prices are shared data: the counter shows them before anybody asks. */
 export type Ware =
@@ -31,9 +31,8 @@ export function buyRefusal(w: Ware, inv: Pockets): string | null {
 }
 
 /** A question before something leaves my bag that I might miss. Null: nobody would. */
-export function sellQuestion(item: ItemInstance, worn: ItemInstance | null, c: ClassId | null): string | null {
-  const better = c !== null && canEquip(item, c) && verdict(item, worn) === 'better';
-  const rare = item.rarity === 'rare' || item.rarity === 'epic';
+export function sellQuestion(item: ItemInstance, verdict: Verdict): string | null {
+  const better = verdict === 'better', rare = item.rarity === 'rare' || item.rarity === 'epic' || item.rarity === 'legendary';
   if (!better && !rare) return null;
   return `Sell ${item.name} for ${coinText(itemWorth(item))}? ${better ? 'It is better than what you wear.' : `It is ${item.rarity}, and you will not see many of those.`}`;
 }

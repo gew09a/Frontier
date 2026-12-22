@@ -5,6 +5,7 @@ import { goodLine } from '../logic/goods.ts';
 import { buyRefusal, junkOf, takes, waresOf, type Ware } from '../logic/money.ts';
 import { coinRow } from '../parts/coins.ts';
 import type { Part, Ui } from '../ui.ts';
+import type { Drag } from './drag.ts';
 import { ECHO_MS, type Dialog } from './dialog.ts';
 import { createGoodCell } from './goods.ts';
 import { createItemCell, drawDiff, type ItemCell } from './items.ts';
@@ -17,7 +18,7 @@ export interface Shop extends Part, Dialog { /** While a merchant serves me, a c
 interface Row { el: HTMLElement; ware: Ware; refresh(): void }
 
 /** A merchant's counter beside my bag: what they have, what it would change, and what I sold by mistake. */
-export function createShopWindow(ui: Ui): Shop {
+export function createShopWindow(ui: Ui, drag: Drag): Shop {
   const { state, intents } = ui.g;
   let seen: ShopView | null = null, mine = false, quiet = 0, asked = 0, stockOf = '', chosen = -1, dirty = false;
   const win = ui.windows.create({
@@ -36,6 +37,9 @@ export function createShopWindow(ui: Ui): Shop {
   const junkText = textOf(h('span', '', junk)), junkCoins = coinRow(junk);
   junk.addEventListener('click', () => { asked = performance.now(); intents.sellJunk(); });
   div('wares__hint', foot, 'Click something in your bag to sell it.');
+
+  // Dropped on the counter: the same question as a click in the bag.
+  drag.target({ el: win.el, takes: (_item, from) => win.open && from === 'bag', drop: (_item, _from, cell) => cell.el.click() });
 
   const refuse = (text: string) => ui.g.bus.emit({ e: 'local:notice', text, kind: 'error' });
   const say = () => { asked = performance.now(); ui.tips.hide(); };
