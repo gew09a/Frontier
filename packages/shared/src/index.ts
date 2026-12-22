@@ -26,6 +26,8 @@ export * from './heightfield.ts';
 export * from './data/goods.ts';
 export * from './data/vendors.ts';
 export * from './data/training.ts';
+export * from './data/fields.ts';
+export * from './talents/index.ts';
 export * from './data/tales.ts';
 export * from './vale/terrain.ts';
 export * from './vale/relief.ts';

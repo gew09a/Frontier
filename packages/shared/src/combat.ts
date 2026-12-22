@@ -4,10 +4,13 @@ import type { EnemyDef } from './data/enemies.ts';
 import type { ItemInstance } from './data/items.ts';
 import type { AuraDef, ClassId, School } from './data/types.ts';
 import type { Rng } from './rng.ts';
+import { NO_TALENTS, talentMods } from './talents/mods.ts';
+import type { Talents } from './talents/types.ts';
 
 export interface CombatStats { maxHp: number; power: number; armor: number; crit: number }
 
-export function playerStats(classId: ClassId, level: number, gear: readonly (ItemInstance | null | undefined)[] = []): CombatStats {
+/** Gear and talents each contribute through a pure function of their own; nobody else adds to it. */
+export function playerStats(classId: ClassId, level: number, { gear = [], talents = NO_TALENTS }: { gear?: readonly (ItemInstance | null | undefined)[]; talents?: Talents } = {}): CombatStats {
   const c = CLASSES[classId];
   const l = level - 1;
   const s: CombatStats = {
@@ -23,13 +26,28 @@ export function playerStats(classId: ClassId, level: number, gear: readonly (Ite
     s.armor += g.stats.armor ?? 0;
     s.crit += g.stats.crit ?? 0;
   }
-  s.crit = Math.min(0.5, s.crit);
+  // Shares of what class and gear give, so a talent is worth as much in rags as in plate.
+  const t = talentMods(talents).stats;
+  s.maxHp = Math.round(s.maxHp * (1 + t.hp));
+  s.power *= 1 + t.power;
+  s.armor *= 1 + t.armor;
+  s.crit = Math.min(0.5, s.crit + t.crit);
   return s;
 }
 
+/**
+ * From level 10 on, players grow faster than their class and gear: ability ranks (7% each, one per
+ * five levels) and talents (35 to 45% of a finished build). Enemies answer with the same, so that a
+ * fight of equals takes as long at 45 as at 5. Measured with tests/bots/talentLab.ts.
+ */
+const ANSWER_FROM = 10;
+/** Per level above that: of health, and of power. Players hit harder, but get hurt for the same share of their health. */
+const ANSWER_HP = 0.0235, ANSWER_POWER = 0.004;
+export const enemyAnswer = (level: number): { hp: number; power: number } => { const l = Math.max(0, level - ANSWER_FROM); return { hp: 1 + ANSWER_HP * l, power: 1 + ANSWER_POWER * l }; };
+
 export function enemyStats(def: EnemyDef, level: number): CombatStats {
-  const l = Math.max(0, level - def.level);
-  return { maxHp: Math.round(def.hp + def.hpPerLevel * l), power: def.power + def.powerPerLevel * l, armor: def.armor + 6 * l, crit: 0.04 };
+  const l = Math.max(0, level - def.level), more = enemyAnswer(level);
+  return { maxHp: Math.round((def.hp + def.hpPerLevel * l) * more.hp), power: (def.power + def.powerPerLevel * l) * more.power, armor: def.armor + 6 * l, crit: 0.04 };
 }
 
 /** Physical mitigation with diminishing returns, scaled to the attacker so armor ages with level. */
@@ -42,7 +60,7 @@ export const CRIT_MULT = 1.75;
 
 export interface DamageInput {
   base: number; coeff: number; school: School;
-  attacker: { power: number; crit: number; level: number; doneMult: number };
+  attacker: { power: number; crit: number; level: number; doneMult: number; /** Of critical hits. */ critMult?: number };
   defender: { armor: number; level: number; takenMult: number };
 }
 
@@ -54,7 +72,7 @@ export function levelGapMult(attackerLevel: number, defenderLevel: number): numb
 export function rollDamage(i: DamageInput, rng: Rng, canCrit = true): { amount: number; crit: boolean } {
   const crit = canCrit && rng() < i.attacker.crit;
   let v = (i.base + i.coeff * i.attacker.power) * (0.94 + rng() * 0.12);
-  if (crit) v *= CRIT_MULT;
+  if (crit) v *= i.attacker.critMult ?? CRIT_MULT;
   if (i.school === 'physical') v *= 1 - armorMitigation(i.defender.armor, i.attacker.level);
   v *= i.attacker.doneMult * i.defender.takenMult * levelGapMult(i.attacker.level, i.defender.level);
   return { amount: i.defender.takenMult <= 0 ? 0 : Math.max(1, Math.round(v)), crit };
@@ -65,19 +83,23 @@ export function rollHeal(base: number, coeff: number, power: number, critChance:
   return { amount: Math.max(1, Math.round((base + coeff * power) * (0.95 + rng() * 0.1) * (crit ? 1.5 : 1))), crit };
 }
 
-export interface AuraMods { speed: number; taken: number; /** Of physical damage, on top of `taken`. */ takenPhysical: number; done: number; threat: number; /** Auto-attack speed. */ haste: number; stunned: boolean }
+export interface AuraMods { speed: number; taken: number; /** Of physical damage, on top of `taken`. */ takenPhysical: number; done: number; threat: number; /** Auto-attack speed. */ haste: number; stunned: boolean; /** Added to the chance of a critical hit. */ crit: number; /** Resource per second. */ regen: number; petHaste: number }
 
-/** Slows do not stack: strongest wins. Everything else multiplies. */
+/** Slows do not stack: strongest wins. Everything else multiplies, once per stack of the aura. */
 export function auraMods(auras: Iterable<{ def: AuraDef; stacks: number }>): AuraMods {
-  const m: AuraMods = { speed: 1, taken: 1, takenPhysical: 1, done: 1, threat: 1, haste: 1, stunned: false };
+  const m: AuraMods = { speed: 1, taken: 1, takenPhysical: 1, done: 1, threat: 1, haste: 1, stunned: false, crit: 0, regen: 0, petHaste: 1 };
   let slow = 1, haste = 1;
-  for (const { def } of auras) {
+  for (const { def, stacks } of auras) {
+    const k = (mult: number): number => 1 + (mult - 1) * stacks;
     if (def.speedMult !== undefined) { if (def.speedMult < 1) slow = Math.min(slow, def.speedMult); else haste = Math.max(haste, def.speedMult); }
-    if (def.damageTakenMult !== undefined) m.taken *= def.damageTakenMult;
-    if (def.physicalTakenMult !== undefined) m.takenPhysical *= def.physicalTakenMult;
-    if (def.attackSpeedMult !== undefined) m.haste *= def.attackSpeedMult;
-    if (def.damageDoneMult !== undefined) m.done *= def.damageDoneMult;
-    if (def.threatMult !== undefined) m.threat *= def.threatMult;
+    if (def.damageTakenMult !== undefined) m.taken *= k(def.damageTakenMult);
+    if (def.physicalTakenMult !== undefined) m.takenPhysical *= k(def.physicalTakenMult);
+    if (def.attackSpeedMult !== undefined) m.haste *= k(def.attackSpeedMult);
+    if (def.damageDoneMult !== undefined) m.done *= k(def.damageDoneMult);
+    if (def.threatMult !== undefined) m.threat *= k(def.threatMult);
+    if (def.petHaste !== undefined) m.petHaste *= def.petHaste;
+    if (def.crit !== undefined) m.crit += def.crit;
+    if (def.regen !== undefined) m.regen += def.regen;
     if (def.stun) m.stunned = true;
   }
   m.speed = m.stunned ? 0 : slow * haste;
@@ -86,20 +108,29 @@ export function auraMods(auras: Iterable<{ def: AuraDef; stacks: number }>): Aur
 
 // ── Progression ─────────────────────────────────────────────────────────────────
 
+/** What a kill is worth grows this much per level of the enemy, compared to one of level 1. */
+const killScale = (level: number): number => 1 + 0.12 * (level - 1);
+const steep = (level: number): number => 200 + 280 * (level - 1) + 104 * (level - 1) ** 2;
+/** Up to here levels get longer quickly; afterwards a level takes about as long as the one before, and a little more. */
+const STEEP_UNTIL = 20, LONGER_PER_LEVEL = 0.014;
+
 /**
  * XP needed to go from `level` to `level + 1`. Tuned by playing it out (tests/bots/leveling.ts):
- * a solo player who only kills reaches the cap in about 9 hours, the first level in one minute
- * and the last one in about an hour. Quests come on top and shorten that.
+ * a solo player who only kills reaches level 20 in about 9 hours, the first level in one minute and
+ * the 19th in about an hour. From there each takes that hour and slowly more, up to an hour and a
+ * half: about 40 hours from 20 to 50 with nothing but killing. Quests come on top and halve that.
  */
 export function xpToNext(level: number): number {
   if (level >= MAX_LEVEL) return 0;
-  return 200 + 280 * (level - 1) + 104 * (level - 1) ** 2;
+  if (level <= STEEP_UNTIL) return steep(level);
+  const hour = steep(STEEP_UNTIL) / killScale(STEEP_UNTIL);
+  return Math.round((hour * killScale(level) * (1 + LONGER_PER_LEVEL * (level - STEEP_UNTIL))) / 10) * 10;
 }
 
 export function xpForKill(baseXp: number, enemyLevel: number, playerLevel: number, groupSize: number): number {
   const gap = enemyLevel - playerLevel;
   if (gap <= -7) return 0;
-  const scale = 1 + 0.12 * (enemyLevel - 1);
+  const scale = killScale(enemyLevel);
   const gapMult = gap >= 0 ? Math.min(1.3, 1 + gap * 0.06) : Math.max(0, 1 + gap * 0.14);
   // Sharing costs a little, never punishes: 1, .75, .62, .55, .5 each.
   const share = groupSize <= 1 ? 1 : 0.4 + 0.7 / groupSize;
