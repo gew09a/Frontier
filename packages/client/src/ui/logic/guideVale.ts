@@ -55,7 +55,7 @@ export function nextValeStep(v: ValeView, done: Set<ValeStepId>): ValeStepId | n
 /** Text with keys in it: "{walk}" is replaced by key caps. */
 export const valeHint = (s: ValeStepId, c: ClassId): { title: string; text: string } => {
   switch (s) {
-    case 'walk': return { title: 'Look around', text: 'Walk with {walk}. Hold the right mouse button and move the mouse to turn.' };
+    case 'walk': return { title: 'Look around', text: 'Walk with {walk} or the arrow keys. Hold the right mouse button and move the mouse to turn.' };
     case 'talk': return { title: 'Somebody needs you', text: `${PEOPLE.alda.name} stands under a golden mark. Go to her and press {interact}.` };
     case 'accept': return { title: 'Say yes', text: 'Talk to her again and accept with {enter}. Everybody with a golden mark has something for you.' };
     case 'follow': return { title: 'Follow the arrow', text: 'The golden arrow, above and at the right, points where you are needed. {map} opens the map.' };

@@ -55,13 +55,13 @@ That is a Windows setting about `npm`, not about the game. Use the Command Promp
 
 | Key | What it does |
 |---|---|
-| W A S D | Move (Q and E also step sideways) |
+| W A S D, or the arrow keys | Move (Q and E also step sideways) |
 | Space | Jump |
 | Right mouse button, held | Turn the camera and yourself |
 | Left mouse button, held | Look around |
 | Both mouse buttons | Run forward |
 | Mouse wheel | Zoom |
-| Arrow keys | Turn the camera |
+| Shift + arrow keys | Turn the camera |
 | Tab, Shift+Tab | Next and previous enemy |
 | Left click | Target. Right click: target and attack |
 | 1 to 6 | Abilities. With Shift: on yourself |

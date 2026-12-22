@@ -51,7 +51,7 @@ export function nextStep(v: GuideView, done: Set<StepId>): StepId | null {
 
 /** Text with keys in it: "{walk}" is replaced by key caps. */
 export const HINTS: Readonly<Record<StepId, { title: string; text: string }>> = {
-  walk: { title: 'Look around', text: 'Walk with {walk}. Hold the right mouse button and move the mouse to turn.' },
+  walk: { title: 'Look around', text: 'Walk with {walk} or the arrow keys. Hold the right mouse button and move the mouse to turn.' },
   elder: { title: 'Ask what needs doing', text: 'The elder with the golden mark has work for you. Walk up and press {interact}.' },
   find: { title: 'Find the raiders', text: 'The golden arrow leads you to one on its own. Leave the village by the road.' },
   fight: { title: 'Fight', text: '{targetNext} picks an enemy, {slots} are your attacks. Step out of red shapes on the ground, and leave whole groups for later.' },

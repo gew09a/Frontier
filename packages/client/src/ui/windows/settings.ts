@@ -7,8 +7,9 @@ import type { Ui } from '../ui.ts';
 import { UI_KEYS } from '../keys.ts';
 
 /** Actions people think of as one thing share a line. */
-const GROUPS: readonly { label: string; actions: readonly ActionId[] }[] = [
+const GROUPS: readonly { label: string; actions: readonly ActionId[]; /** Which of the keys of each action: the first set, or the second. */ set?: number }[] = [
   { label: 'Move', actions: ['forward', 'strafeLeft', 'back', 'strafeRight'] },
+  { label: 'Move, the other hand', actions: ['forward', 'strafeLeft', 'back', 'strafeRight'], set: 1 },
   { label: 'Jump', actions: ['jump'] },
   { label: 'Turn the camera', actions: ['turnLeft', 'turnRight', 'cameraUp', 'cameraDown'] },
   { label: 'Abilities', actions: ['slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6'] },
@@ -80,7 +81,9 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   };
   const listed = new Set<ActionId>();
   for (const g of GROUPS) {
-    row(g.label, g.actions.flatMap((a) => o.keysFor(a).slice(0, g.actions.length > 1 ? 1 : undefined)));
+    const chords = g.actions.flatMap((a) => (g.actions.length > 1 ? o.keysFor(a).slice(g.set ?? 0, (g.set ?? 0) + 1) : o.keysFor(a)));
+    // "Shift" once is enough for a row of arrows.
+    if (chords.length > 0) row(g.label, chords.map((c, i) => (i > 0 && c.startsWith('Shift+') && chords[i - 1]!.startsWith('Shift+') ? c.slice(6) : c)));
     for (const a of g.actions) listed.add(a);
   }
   row('Use on yourself', ['Shift+1–6']);

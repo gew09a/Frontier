@@ -3,15 +3,16 @@
  * can change. A chord is a KeyboardEvent.code, optionally prefixed with modifiers ("Shift+Tab").
  */
 export const ACTIONS = {
-  forward: { label: 'Move forward', hold: true, keys: ['KeyW'] },
-  back: { label: 'Move back', hold: true, keys: ['KeyS'] },
-  strafeLeft: { label: 'Strafe left', hold: true, keys: ['KeyA', 'KeyQ'] },
-  strafeRight: { label: 'Strafe right', hold: true, keys: ['KeyD', 'KeyE'] },
+  forward: { label: 'Move forward', hold: true, keys: ['KeyW', 'ArrowUp'] },
+  back: { label: 'Move back', hold: true, keys: ['KeyS', 'ArrowDown'] },
+  strafeLeft: { label: 'Strafe left', hold: true, keys: ['KeyA', 'ArrowLeft', 'KeyQ'] },
+  strafeRight: { label: 'Strafe right', hold: true, keys: ['KeyD', 'ArrowRight', 'KeyE'] },
   jump: { label: 'Jump', hold: false, keys: ['Space'] },
-  turnLeft: { label: 'Turn camera left', hold: true, keys: ['ArrowLeft'] },
-  turnRight: { label: 'Turn camera right', hold: true, keys: ['ArrowRight'] },
-  cameraUp: { label: 'Camera up', hold: true, keys: ['ArrowUp'] },
-  cameraDown: { label: 'Camera down', hold: true, keys: ['ArrowDown'] },
+  // The arrows walk, like W A S D. With Shift they look around.
+  turnLeft: { label: 'Turn camera left', hold: true, keys: ['Shift+ArrowLeft'] },
+  turnRight: { label: 'Turn camera right', hold: true, keys: ['Shift+ArrowRight'] },
+  cameraUp: { label: 'Camera up', hold: true, keys: ['Shift+ArrowUp'] },
+  cameraDown: { label: 'Camera down', hold: true, keys: ['Shift+ArrowDown'] },
   slot1: { label: 'Ability 1', hold: false, keys: ['Digit1'] },
   slot2: { label: 'Ability 2', hold: false, keys: ['Digit2'] },
   slot3: { label: 'Ability 3', hold: false, keys: ['Digit3'] },

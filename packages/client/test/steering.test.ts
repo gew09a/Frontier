@@ -59,6 +59,9 @@ describe('bindings', () => {
     expect(b.lookup('KeyW', true, false, false)).toBe('forward');
     expect(b.lookup('KeyW', false, true, false)).toBeNull();
     expect(b.lookup('KeyE', false, false, false)).toBe('strafeRight');
+    // Two hands, one walk; with Shift the arrows look around.
+    for (const [arrow, letter] of [['ArrowUp', 'KeyW'], ['ArrowLeft', 'KeyA'], ['ArrowDown', 'KeyS'], ['ArrowRight', 'KeyD']] as const) expect(b.lookup(arrow, false, false, false)).toBe(b.lookup(letter, false, false, false));
+    expect(b.lookup('ArrowLeft', true, false, false)).toBe('turnLeft');
     expect(b.lookup('Digit4', true, false, false)).toBe('self4');
   });
   it('rebinds, takes the key from its old owner and remembers', () => {

@@ -109,10 +109,19 @@ test.describe('M1 sandbox', () => {
     expect(Math.abs(right.cam - left.cam)).toBeGreaterThan(0.2);
     expect(Math.abs(Math.atan2(Math.sin(right.body - right.cam), Math.cos(right.body - right.cam)))).toBeLessThan(0.05);
     const before = await look();
+    await page.keyboard.down('Shift');
     await page.keyboard.down('ArrowLeft');
     await page.waitForTimeout(500);
     await page.keyboard.up('ArrowLeft');
+    await page.keyboard.up('Shift');
     expect((await look()).cam).toBeGreaterThan(before.cam + 0.3);
+    // Without Shift the same key walks, like A.
+    const at = await read(page, (d) => ({ x: d.player!.x, z: d.player!.z }));
+    await page.keyboard.down('ArrowUp');
+    await page.waitForTimeout(600);
+    await page.keyboard.up('ArrowUp');
+    const now = await read(page, (d) => ({ x: d.player!.x, z: d.player!.z }));
+    expect(Math.hypot(now.x - at.x, now.z - at.z)).toBeGreaterThan(1);
   });
 
   test('losing focus releases every key', async ({ page }) => {
