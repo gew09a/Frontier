@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { BRIARVALE, CELL_M, CONTINENT, FLYING, FRONTIER, ON_FOOT, SANDBOX, SWIMMING, siteById, waterAt, waystoneSites, wildSpawns, type ZoneDef } from '@frontier/shared';
+import { afterAll, describe, expect, it } from 'vitest';
+import {
+  BRIARVALE, CELL_M, CONTINENT, CONTINENT_CLIMB, FLYING, FRONTIER, ON_FOOT, PLAYER_SPEED, SANDBOX, STUB_LAND, SWIMMING, cellGround, collisionForZone, contHeight, contSlope, createMoveState, installLand, mulberry32, siteById, stepMovement, waterAt, waystoneSites, wildSpawns,
+  type LandCollision, type ZoneDef,
+} from '@frontier/shared';
 import { runDevCommand } from '../src/dev/commands.ts';
 import { queueAction } from '../src/sim/control.ts';
 import { createNpc, type EnemyEntity, type PlayerEntity } from '../src/sim/entities.ts';
@@ -10,6 +13,8 @@ import { buildOn } from '../src/sim/building.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { createWorld, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
 import type { Zone } from '../src/sim/zone.ts';
+import { beforeStone } from '../src/world/aldermark/ways.ts';
+import { readLand } from '../src/world/land.ts';
 
 function start(defs: readonly ZoneDef[] = [CONTINENT]): { world: World; zone: Zone; step(n: number, each?: () => void): void } {
   const world = createWorld(defs, 11, 0, { start: 'continent' });
@@ -104,6 +109,30 @@ describe('life on the continent', () => {
     expect(Math.hypot(p.move.x - x, p.move.z - z)).toBeGreaterThan(2); expect(p.move.y).toBeCloseTo(zone.collision.height(p.move.x, p.move.z), 6);
     buildOn(zone, 'town', null);
     teleportPlayer(zone, p, x, z); expect(p.move.x).toBeCloseTo(x, 6);
+  });
+});
+
+describe('the real ground', () => {
+  afterAll(() => installLand(STUB_LAND));
+
+  it('is cheap to ask, cells are planted a few milliseconds at a time, and most of it can be lived on', () => {
+    installLand(readLand());
+    const w = collisionForZone(CONTINENT) as LandCollision, rng = mulberry32(8), n = 200_000, town = siteById('hollowdown_town')!, at = Array.from({ length: 4000 }, () => [town.x + (rng() - 0.5) * 900, town.z + (rng() - 0.5) * 900] as const);
+    const cells: number[] = [];
+    for (let cx = -7; cx <= 7; cx++) for (let cz = -7; cz <= 7; cz++) { const t = performance.now(); cellGround(Math.floor(town.x / CELL_M) + cx, Math.floor(town.z / CELL_M) + cz); cells.push(performance.now() - t); }
+    for (const [x, z] of at) w.query(x, z, 0);
+    const time = (what: (x: number, z: number) => unknown): number => { const t = performance.now(); for (let i = 0; i < n; i++) { const [x, z] = at[i % at.length]!; what(x, z); } return ((performance.now() - t) / n) * 1e6; };
+    const s = createMoveState(town.x, town.z, 0, w), c = { seq: 0, mx: 0.6, mz: 0.8, yaw: 0, jump: false }, t = performance.now();
+    for (let i = 0; i < 60_000; i++) { if (i % 600 === 0) { const a = rng() * 6.28; c.mx = Math.sin(a); c.mz = Math.cos(a); } stepMovement(s, c, PLAYER_SPEED, w); }
+    const step = ((performance.now() - t) / 60_000) * 1000, spawns = performance.now();
+    let wild = 0;
+    for (let i = 0; i < 400; i++) wild += wildSpawns(-60 + (i % 20), 10 + Math.floor(i / 20)).length;
+    const wildMs = (performance.now() - spawns) / 400;
+    cells.sort((a, b) => a - b);
+    console.log(`query ${time((x, z) => w.query(x, z, 0)).toFixed(0)} ns, height ${time(contHeight).toFixed(0)} ns, water ${time(waterAt).toFixed(0)} ns, one movement step ${step.toFixed(1)} us, planting a cell ${cells[Math.floor(cells.length / 2)]!.toFixed(1)} ms (worst ${cells.at(-1)!.toFixed(1)}), wild cell ${wildMs.toFixed(2)} ms`);
+    expect(step).toBeLessThan(80); expect(wild).toBeGreaterThan(200);
+    // A waystone stands on ground one can walk away from, in every region that has one.
+    for (const site of waystoneSites()) { const p = beforeStone(site); expect(waterAt(p.x, p.z), site.id).toBeNull(); expect(contSlope(p.x, p.z), site.id).toBeLessThan(CONTINENT_CLIMB); }
   });
 });
 

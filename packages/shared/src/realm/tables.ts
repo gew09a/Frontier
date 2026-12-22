@@ -1,0 +1,81 @@
+import type { RegionId } from '../continent/api.ts';
+import { regionAt } from '../continent/index.ts';
+import { REGIONS } from '../continent/regions.ts';
+import { VALE_TALES } from '../data/tales.ts';
+import type { ClassId } from '../data/types.ts';
+import { VALE_PEOPLE, type PersonDef, type PersonId } from '../vale/people.ts';
+import { AREAS, AREA_IDS, areaAt, areaReach, type AreaId } from '../vale/terrain.ts';
+import type { ZoneId } from '../zones.ts';
+import { BOOKS, bookOf } from './books.ts';
+import { placeIn } from './cell.ts';
+import { regionOf } from './ids.ts';
+import { reachIn } from './outline.ts';
+import { planOf, type Place } from './plan.ts';
+import type { PlaceId, TaleDef } from './tale.ts';
+
+/** Briarvale and all regions in one book each: who there is, what they tell, and what the places are called. */
+
+// ── People ──────────────────────────────────────────────────────────────────────
+
+/** Where somebody of a region stands is worked out from the land when it is first asked for. */
+function standing(region: RegionId, row: Omit<PersonDef, 'x' | 'z' | 'yaw'>): PersonDef {
+  const at = () => planOf(region)?.people.get(row.id);
+  return Object.defineProperties({ ...row } as PersonDef, { x: { get: () => at()?.x ?? 0, enumerable: true }, z: { get: () => at()?.z ?? 0, enumerable: true }, yaw: { get: () => at()?.yaw ?? 0, enumerable: true } });
+}
+export const PEOPLE: Readonly<Record<PersonId, PersonDef>> = { ...VALE_PEOPLE, ...Object.fromEntries(BOOKS.flatMap((b) => Object.values(b.people).map(({ draft: _draft, ...row }) => [row.id, standing(b.id, row)]))) } as Record<PersonId, PersonDef>;
+export const PERSON_IDS = Object.keys(PEOPLE) as PersonId[];
+/** The zone somebody lives in. */
+export const zoneOfPerson = (id: PersonId): ZoneId => (regionOf(id) ? 'continent' : 'briarvale');
+
+// ── Tales ───────────────────────────────────────────────────────────────────────
+
+const all: readonly TaleDef[] = [...VALE_TALES, ...BOOKS.flatMap((b) => b.tales)];
+export const TALES: Readonly<Record<string, TaleDef>> = Object.fromEntries(all.map((t) => [t.id, t]));
+export const TALE_IDS = all.map((t) => t.id);
+const byPerson = new Map<PersonId, TaleDef[]>();
+for (const t of all) for (const who of new Set([t.giver, ...(typeof t.ender === 'string' ? [t.ender] : Object.values(t.ender)), ...t.goals.flatMap((g) => ((g.t === 'talk' || g.t === 'escort') && g.who ? [g.who] : []))])) { const l = byPerson.get(who); if (l) l.push(t); else byPerson.set(who, [t]); }
+/** Everything this person has a part in, in the order it is told. */
+export const talesOf = (who: PersonId): readonly TaleDef[] => byPerson.get(who) ?? [];
+
+// ── Places ──────────────────────────────────────────────────────────────────────
+
+/** A part of a country with a name: what the sign says when one comes there, and what the map writes on it. */
+export interface PlaceDef {
+  id: PlaceId; name: string; blurb: string;
+  zone: ZoneId; region: RegionId | null;
+  /** Levels of what lives there. Null: nothing hostile. */
+  levels: readonly [number, number] | null;
+  hub: boolean;
+  readonly x: number; readonly z: number;
+  /** How far it reaches, more or less. */
+  readonly r: number;
+}
+const placeOfRegion = (id: PlaceId): Place | undefined => { const r = regionOf(id); return r ? planOf(r)?.places.get(id) : undefined; };
+const HUBS: readonly AreaId[] = ['larkwell', 'northwatch'];
+export const PLACES: Readonly<Record<PlaceId, PlaceDef>> = Object.fromEntries([
+  ...AREA_IDS.map((id): PlaceDef => ({ ...AREAS[id], zone: 'briarvale', region: null, hub: HUBS.includes(id) })),
+  ...BOOKS.flatMap((b) => Object.values(b.places).map((p): PlaceDef => {
+    const at = () => placeOfRegion(p.id)?.outline;
+    return Object.defineProperties({ id: p.id, name: p.name, blurb: p.blurb, zone: 'continent', region: b.id, levels: p.levels, hub: p.hub !== null } as PlaceDef, { x: { get: () => at()?.x ?? 0, enumerable: true }, z: { get: () => at()?.z ?? 0, enumerable: true }, r: { get: () => at()?.r ?? p.r, enumerable: true } });
+  })),
+].map((p) => [p.id, p])) as Record<PlaceId, PlaceDef>;
+export const PLACE_IDS = Object.keys(PLACES) as PlaceId[];
+
+/** The place somebody is in, the one they are deepest in. Null: open country. */
+export function placeAt(zone: ZoneId, x: number, z: number): PlaceId | null {
+  if (zone === 'briarvale') return areaAt(x, z);
+  const region = zone === 'continent' ? regionAt(x, z) : null, plan = region ? planOf(region) : null;
+  return plan ? placeIn(plan, x, z)?.row.id ?? null : null;
+}
+/** 0 in the middle of a place, 1 at its edge. */
+export function placeReach(id: PlaceId, x: number, z: number): number {
+  const p = placeOfRegion(id);
+  return p ? reachIn(p.outline, x, z) : Object.hasOwn(AREAS, id) ? areaReach(id as AreaId, x, z) : Infinity;
+}
+/** The country a quest or a place belongs to, by the name people use. */
+export const countryOf = (region: RegionId | null): string => (region ? REGIONS[region].name : 'Briarvale');
+export const levelsOfCountry = (region: RegionId | null): readonly [number, number] => (region ? REGIONS[region].levels : [1, 8]);
+export const isWritten = (region: RegionId): boolean => bookOf(region) !== undefined;
+
+// ── Who has a lesson for whom ───────────────────────────────────────────────────
+export const teaches = (p: Pick<PersonDef, 'trainer'>, c: ClassId): boolean => p.trainer === 'all' || p.trainer === c;

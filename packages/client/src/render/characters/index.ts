@@ -6,4 +6,9 @@ import { createCharacterView, type FrontierCharacter } from './view.ts';
 export type { FrontierCharacter } from './view.ts';
 export { KNOWN_CHARACTERS } from './registry.ts';
 
-export const createCharacter = ((desc: CharacterDesc): FrontierCharacter => createCharacterView(definitionFor((ENEMIES as Readonly<Record<string, { body?: string }>>)[desc.def]?.body ?? desc.def, desc.kind), desc)) satisfies CreateCharacter;
+type Look = { body?: string; tint?: readonly [hex: string, k: number] };
+/** An enemy may borrow a body and wear it in another colour: EnemyDef `body`, `scale` and `tint`. The scale arrives in `desc`. */
+export const createCharacter = ((desc: CharacterDesc): FrontierCharacter => {
+  const look = Object.hasOwn(ENEMIES, desc.def) ? (ENEMIES as Readonly<Record<string, Look>>)[desc.def] : undefined;
+  return createCharacterView(definitionFor(look?.body ?? desc.def, desc.kind), desc, desc.tint ?? look?.tint);
+}) satisfies CreateCharacter;

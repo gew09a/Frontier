@@ -15,7 +15,7 @@ export function gainResource(p: PlayerEntity, amount: number): void {
 /** Per-tick bookkeeping that is about time passing: combat flag, regeneration, threat readout. */
 export function runUpkeep(zone: Zone): void {
   for (const p of zone.players.values()) p.engaged = false;
-  for (const e of zone.enemies.values()) {
+  for (const e of zone.awake.values()) {
     for (const id of e.threat.entries.keys()) {
       const p = zone.players.get(id);
       if (p) p.engaged = true;

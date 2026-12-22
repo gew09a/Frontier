@@ -79,18 +79,6 @@ describe('a land by cells', () => {
     expect(grown).toBe(all);
   });
 
-  it('is cheap to ask', () => {
-    const w = land(), rng = mulberry32(8), n = 200_000, at = Array.from({ length: 4000 }, () => [-2600 + rng() * 900, 1200 + rng() * 900] as const);
-    for (const [x, z] of at) w.query(x, z, 0);
-    const time = (what: (x: number, z: number) => unknown): number => { const t = performance.now(); for (let i = 0; i < n; i++) { const [x, z] = at[i % at.length]!; what(x, z); } return ((performance.now() - t) / n) * 1e6; };
-    const s = createMoveState(-2400, 1500, 0, w), c = go(0.6, 0.8), t = performance.now();
-    for (let i = 0; i < 60_000; i++) { if (i % 600 === 0) { const a = rng() * 6.28; c.mx = Math.sin(a); c.mz = Math.cos(a); } stepMovement(s, c, PLAYER_SPEED, w); }
-    const step = ((performance.now() - t) / 60_000) * 1000, spawns = performance.now();
-    for (let i = 0; i < 400; i++) wildSpawns(-60 + (i % 20), 10 + Math.floor(i / 20));
-    console.log(`query ${time((x, z) => w.query(x, z, 0)).toFixed(0)} ns, height ${time(contHeight).toFixed(0)} ns, water ${time(waterAt).toFixed(0)} ns, one movement step ${step.toFixed(1)} us, wild cell ${((performance.now() - spawns) / 400).toFixed(2)} ms`);
-    expect(step).toBeLessThan(60);
-  });
-
   it('is populated the same way every time, by what belongs to the level of the region', () => {
     const cells = Array.from({ length: 400 }, (_, i) => [-45 + (i % 20), 12 + Math.floor(i / 20)] as const), a = cells.map(([x, z]) => wildSpawns(x, z));
     expect(cells.map(([x, z]) => wildSpawns(x, z))).toEqual(a);

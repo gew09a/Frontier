@@ -2,8 +2,8 @@ import type { EnemyId } from '../data/enemies.ts';
 import { mulberry32, type Rng } from '../rng.ts';
 import { collisionOf } from './collision.ts';
 import type { EnemySpawn } from '../zones.ts';
-import { PEOPLE, PERSON_IDS, VALE_RESPAWNS } from './people.ts';
-import type { ThingId } from './things.ts';
+import { VALE_PEOPLE, VALE_PERSON_IDS, VALE_RESPAWNS } from './people.ts';
+import type { ValeThingId } from './things.ts';
 import { AREAS, NORTHWATCH_SAFE, QUARRY, TOWN, VALE_BOUNDS, areaAt, areaEdge, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
 /** What roams Briarvale, and the things quests send people to. Seeded: the same on every start. */
@@ -29,7 +29,7 @@ const slope = (x: number, z: number) => keepDistance(x, z) > 7;
 /** Nobody hostile within earshot of a person, or of where people wake up. */
 const PEACE = 19;
 const peaceful = (x: number, z: number): boolean => Math.hypot(x - TOWN.x, z - TOWN.z) > TOWN.safe + 11 && townDistance(x, z) > 16 && Math.hypot(x - AREAS.northwatch.x, z - AREAS.northwatch.z) > NORTHWATCH_SAFE + 13
-  && PERSON_IDS.every((id) => Math.hypot(x - PEOPLE[id].x, z - PEOPLE[id].z) > PEACE) && VALE_RESPAWNS.every((r) => Math.hypot(x - r.x, z - r.z) > PEACE);
+  && VALE_PERSON_IDS.every((id) => Math.hypot(x - VALE_PEOPLE[id].x, z - VALE_PEOPLE[id].z) > PEACE) && VALE_RESPAWNS.every((r) => Math.hypot(x - r.x, z - r.z) > PEACE);
 
 function find(rng: Rng, w: Where, taken: readonly (Spot & { gap: number })[], body: number, calm = true): Spot | null {
   const a = AREAS[w.area], b = VALE_BOUNDS;
@@ -120,17 +120,17 @@ const WILD_UNTIL = 224;
 
 // ── Things for quests ───────────────────────────────────────────────────────────
 
-const PLACED: readonly (Where & { id: ThingId; n: number })[] = [
+const PLACED: readonly (Where & { id: ValeThingId; n: number })[] = [
   { id: 'seed_sack', n: 10, area: 'goldmeadow', from: 20, to: 58, gap: 9, road: 2 }, { id: 'lost_hen', n: 7, area: 'goldmeadow', from: 12, to: 46, gap: 10, road: 1 },
   { id: 'wolf_snare', n: 8, area: 'southwood', from: 6, to: 58, gap: 12 }, { id: 'fishing_net', n: 9, area: 'stillmere', from: 20, to: 88, gap: 12, only: (x, z) => { const l = lakeAt(x, z); return l > 0.9 && l < 1.08; } },
   { id: 'powder_keg', n: 8, area: 'candlepit', from: 0, to: 40, gap: 8, road: 0, only: pit }, { id: 'moonpetal', n: 11, area: 'webwood', from: 34, to: 84, gap: 12 },
   { id: 'egg_sac', n: 10, area: 'webwood', from: 0, to: 58, gap: 11 }, { id: 'stolen_crate', n: 9, area: 'redsash', from: 6, to: 46, gap: 9, road: 1 }, { id: 'restless_grave', n: 9, area: 'barrowfield', from: 8, to: 62, gap: 11, road: 2 },
 ];
-export interface PlacedThing { id: ThingId; x: number; z: number; yaw: number }
-let things: readonly PlacedThing[] | null = null;
-export function valeThings(): readonly PlacedThing[] {
+export interface ValePlacedThing { id: ValeThingId; x: number; z: number; yaw: number }
+let things: readonly ValePlacedThing[] | null = null;
+export function valeThings(): readonly ValePlacedThing[] {
   if (things) return things;
-  const rng = mulberry32(9091), out: PlacedThing[] = [], taken: (Spot & { gap: number })[] = [];
+  const rng = mulberry32(9091), out: ValePlacedThing[] = [], taken: (Spot & { gap: number })[] = [];
   for (const p of PLACED) for (let i = 0; i < p.n; i++) {
     const at = find(rng, p, taken, 0.9, false);
     if (at) { taken.push({ ...at, gap: 5 }); out.push({ id: p.id, ...at, yaw: rng() * Math.PI * 2 }); }

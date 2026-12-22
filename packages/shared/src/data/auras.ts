@@ -26,6 +26,12 @@ const list: AuraDef[] = [
   { id: 'webbed', name: 'Webbed', desc: 'Movement slowed by 60%.', school: 'nature', harmful: true, durationMs: 3000, maxStacks: 1, speedMult: 0.4 },
   { id: 'bleeding', name: 'Bleeding', desc: 'Physical damage over time.', school: 'physical', harmful: true, durationMs: 6000, maxStacks: 1, tick: { everyMs: 1500, kind: 'damage', base: 1, coeff: 0.14 } },
   { id: 'grasped', name: 'Grasped', desc: 'Movement slowed by 55%.', school: 'shadow', harmful: true, durationMs: 2500, maxStacks: 1, speedMult: 0.45 },
+  // For enemies of the regions (realm/abilities.ts).
+  { id: 'netted', name: 'Netted', desc: 'Movement slowed by 60%.', school: 'physical', harmful: true, durationMs: 3000, maxStacks: 1, speedMult: 0.4 },
+  { id: 'chilled', name: 'Chilled', desc: 'Movement slowed by 30%.', school: 'frost', harmful: true, durationMs: 3500, maxStacks: 1, speedMult: 0.7 },
+  { id: 'shaken', name: 'Shaken', desc: 'Damage dealt reduced by 15%.', school: 'shadow', harmful: true, durationMs: 6000, maxStacks: 1, damageDoneMult: 0.85 },
+  { id: 'festering', name: 'Festering', desc: 'Nature damage over time.', school: 'nature', harmful: true, durationMs: 9000, maxStacks: 1, tick: { everyMs: 1500, kind: 'damage', base: 1, coeff: 0.13 } },
+  { id: 'knitting', name: 'Knitting', desc: 'Wounds are closing.', school: 'nature', harmful: false, durationMs: 6000, maxStacks: 1, tick: { everyMs: 1500, kind: 'heal', base: 2, coeff: 0.7 } },
   // Bought, not suffered: food, draughts, and a night at the inn (see goods.ts).
   { id: 'eating', name: 'Eating', desc: 'Restores health. Ends when you fight or are hurt.', school: 'nature', harmful: false, durationMs: 10_000, maxStacks: 1, endsInCombat: true },
   { id: 'swiftness', name: 'Swiftness', desc: 'Movement speed increased by 25%.', school: 'arcane', harmful: false, durationMs: 15_000, maxStacks: 1, speedMult: 1.25 },
