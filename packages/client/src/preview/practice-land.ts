@@ -1,4 +1,4 @@
-import { mulberry32, hashString, CELL_M, type BiomeId, type BiomeMix, type Land, type RegionId, type RoadLine, type ScatterKind, type ScatterProp, type Site, type WaterAt } from '@frontier/shared';
+import { growCell, type BiomeId, type BiomeMix, type Land, type RegionId, type RoadLine, type ScatterProp, type Site, type WaterAt } from '@frontier/shared';
 
 /**
  * A continent to practise drawing on: every biome, a spine of mountains, rivers with steps in them,
@@ -137,25 +137,7 @@ function road(x: number, z: number): number {
   return best;
 }
 
-const GROWS: Readonly<Partial<Record<BiomeId, readonly [per: number, ...ScatterKind[]]>>> = {
-  meadow: [5, 'oak', 'beech', 'birch', 'boulder'], downs: [3, 'oak', 'birch', 'boulder'], broadleaf: [46, 'beech', 'oak', 'beech', 'oak', 'birch', 'boulder'], oldgrowth: [44, 'fir', 'oak', 'fir', 'beech', 'boulder'], marsh: [14, 'willow', 'snag', 'willow'], mangrove: [30, 'willow'], heath: [4, 'boulder', 'birch', 'fir'], seacliff: [3, 'boulder', 'fir'],
-  alpine: [6, 'fir', 'boulder', 'fir'], conifer: [50, 'fir', 'fir', 'fir', 'pine', 'boulder'], taiga: [34, 'fir', 'fir', 'snag', 'boulder'], tundra: [2, 'boulder'], scree: [9, 'boulder'], snowpeak: [2, 'boulder'], steppe: [1, 'boulder', 'oak'], scrub: [8, 'birch', 'boulder', 'pine'], savanna: [4, 'oak', 'boulder'], mesa: [5, 'boulder'], oasis: [26, 'willow', 'birch'], jungle: [56, 'beech', 'oak', 'willow', 'beech'],
-  gloam: [40, 'snag', 'webtree', 'webtree'], blight: [16, 'snag', 'deadtree', 'boulder'], ashland: [12, 'snag', 'deadtree', 'obsidian'], lavafield: [10, 'obsidian', 'obsidian', 'boulder'], stormrock: [10, 'boulder', 'snag'], badlands: [6, 'boulder', 'deadtree'], rift: [10, 'obsidian', 'boulder', 'snag'],
-};
-const SIZE: Readonly<Partial<Record<ScatterKind, readonly [number, number]>>> = { oak: [1.3, 26], beech: [0.9, 29], fir: [0.8, 32], birch: [0.45, 19], willow: [1.1, 16], snag: [0.75, 18], webtree: [0.8, 28], boulder: [1.2, 2.2], obsidian: [0.9, 3] };
-function scatter(cx: number, cz: number): readonly ScatterProp[] {
-  const r = mulberry32(hashString(`practice ${cx} ${cz}`)), out: ScatterProp[] = [];
-  for (let i = 0; i < 60; i++) {
-    const x = (cx + r()) * CELL_M, z = (cz + r()) * CELL_M, dice = r(), pick = r(), size = r(), yaw = r() * 6.283, seed = Math.floor(r() * 1e9);
-    biomes(x, z, mix);
-    const g = GROWS[r() < mix.wa ? mix.a : mix.b];
-    if (!g || dice > g[0] / 60 || road(x, z) < 2.5 || water(x, z)) continue;
-    const kind = g[1 + Math.floor(pick * (g.length - 1))] as ScatterKind, s = 0.85 + size * 0.4, [rr, hh] = SIZE[kind] ?? [0.6, 6];
-    if (out.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < 36)) continue;
-    out.push({ kind, x, z, r: rr * s, h: hh * s, s, yaw, seed });
-  }
-  return out;
-}
+const scatter = (cx: number, cz: number): readonly ScatterProp[] => growCell({ height, water, biomes, road }, cx, cz);
 
 const site = (id: string, kind: Site['kind'], x: number, z: number, r: number): Site => ({ id, kind, region: region(x, z) ?? 'hollowdown', x, z, yaw: 0, r });
 export const PRACTICE_LAND: Land = {

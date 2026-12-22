@@ -11,7 +11,7 @@ import { createWaterMaterial } from './water.ts';
  * The land and its water, chunk by chunk. Buffers are made once and handed on from chunk to chunk;
  * new ones are worked out in slices, nearest first, and shown when all four parts of a square are there.
  */
-/** Chunks that are kept, seen or not. A whole view needs about 110. */
+/** Chunks that are kept, seen or not. A whole view needs about 130, coarser ones it falls back on included. */
 const KEEP = 176;
 /** The eye may move this many metres before the view is chosen anew. */
 const STIR_M = 5;

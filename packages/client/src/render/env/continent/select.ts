@@ -26,8 +26,8 @@ export interface Selection {
 
 /** How many squares away one level ends and the next begins. Larger is finer. The shader's morph ends at the same distance. */
 export const reachOf = (level: number, detail: number): number => cellOf(level) * detail;
-/** Below this the morph of one level would run into the next but one. */
-export const LEAST_DETAIL = 88;
+/** Below this a chunk would too often lie beside one two levels coarser, and the skirts would have to hide more than they can. */
+export const LEAST_DETAIL = 64;
 
 const MOST = 1024;
 

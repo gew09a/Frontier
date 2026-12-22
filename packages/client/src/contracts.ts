@@ -218,12 +218,13 @@ export interface EnvironmentView {
   readonly object: THREE.Object3D;
   readonly sun: THREE.DirectionalLight;
   /** Fog/background/ambient mood; may be sampled by the renderer each frame. */
-  readonly mood: { sky: THREE.Color; fog: THREE.Color; fogNear: number; fogFar: number; exposure: number };
+  readonly mood: { sky: THREE.Color; fog: THREE.Color; fogNear: number; fogFar: number; exposure: number; /** How far the camera sees, metres. Left out: 900. */ viewFar?: number };
   /** Zones with nodes: build or rebuild what changed. Called with the full map every time it changes. */
   setNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
   /** Running sieges: sky, haze and camp smoke. Call whenever the list changes. */
   setSieges?(sieges: readonly WireSiege[]): void;
-  update(dt: number, timeSec: number, focus: THREE.Vector3): void;
+  /** `focus` is where the player stands; `camera` what the picture is taken with, already in place for this frame. */
+  update(dt: number, timeSec: number, focus: THREE.Vector3, camera?: THREE.PerspectiveCamera): void;
   dispose(): void;
 }
 /** render/env/index.ts and render/env/frontier/index.ts each export one. */

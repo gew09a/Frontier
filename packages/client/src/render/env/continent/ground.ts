@@ -11,7 +11,7 @@ export const landUniforms = {
   /** The eye the chunks were chosen for. Not the camera's: both have to agree on who is far. */
   uEye: { value: new THREE.Vector3() },
   /** Squares between one level of detail and the next (see select.ts). */
-  uReach: { value: 112 },
+  uReach: { value: 88 },
   /** Roads near the player: red how close to one (1 in the middle), green settled ground, blue how finished, alpha beaten bare. */
   uNear: { value: null as THREE.Texture | null },
   /** Where that picture lies: x, z of its corner, metres it covers, and one over it. */
