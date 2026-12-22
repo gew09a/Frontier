@@ -1,6 +1,8 @@
 import type { CharacterDefinition } from './body.ts';
 import { waterElemental } from './bodies/elementals/water.ts';
 import { ogre, ogreShaman } from './bodies/giants/ogre.ts';
+import { fenHag } from './bodies/peoples/hag.ts';
+import { hedgeReeve, hedgeSlinger, hedgeStrawman } from './bodies/peoples/strawmen.ts';
 import { crabGiant } from './bodies/wilds/crab.ts';
 import { ooze } from './bodies/wilds/ooze.ts';
 import { ram } from './bodies/wilds/ram.ts';
@@ -14,6 +16,8 @@ export const MONSTERS: Readonly<Record<string, CharacterDefinition>> = {
   water_elemental: waterElemental,
   // Giants
   ogre, ogre_shaman: ogreShaman,
+  // Peoples
+  hedge_strawman: hedgeStrawman, hedge_slinger: hedgeSlinger, hedge_reeve: hedgeReeve, fen_hag: fenHag,
   // Beasts
   stag, elder_stag: elderStag, ram, snow_wolf: snowWolf,
   crab_giant: crabGiant, frog_giant: frogGiant, ooze,
