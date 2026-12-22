@@ -77,6 +77,6 @@ Milestones run strictly in order. A milestone is done only when its command has 
 **Verify:** `npm run verify`
 - [ ] Hills, scarps, a lake between bluffs; cliffs stop feet, hills stop sight; no trap, nothing out of reach
 - [ ] Distinct countries: old wood, fir wood, moor, farmland, lake basin, spider wood, graves, blight; each with its own ground, growth and light
-- [ ] Trees 15–35 m high, crowns over the camera, undergrowth between them
+- [ ] Trees 16–40 m high, boughs above the camera, undergrowth between them; the ground around the character visible at every zoom and angle
 - [ ] No place on the ground or on the map is a circle
 - [ ] Frame cost and loading time measured against the version before

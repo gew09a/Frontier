@@ -5,7 +5,8 @@ import { CARD_LAYER, surfaceId } from './materials/surfaces.ts';
  * Buildings between the camera and the player open up instead of pushing the camera into the
  * player's back. Everything is dithered: no sorting, no transparency, no pops.
  *  - A small opening around the character, always there: a tree or a roof corner never hides you.
- *  - Leaves open three times as wide as wood and stone: a crown at eye level must not hide a fight.
+ *  - Leaves and boughs open three times as wide as walls: a crown at eye level must not hide a fight.
+ *  - Seen from above, the roof of a wood comes off between the camera and the ground.
  *  - Whatever hangs right in front of the lens dissolves.
  *  - The very building in the way goes down to a low stub, as a whole: the fight behind it stays
  *    visible and you can still tell where its walls run. Cutting only a hole into it leaves shutters
@@ -32,8 +33,12 @@ export const seeThroughUniforms = {
 /** Radius of the small opening at the character, in metres, and its fully open part. */
 const NARROW = 1.35;
 const NARROW_CORE = 0.9;
-/** The same for leaves, as a multiple. */
+/** The same for leaves and boughs, as a multiple. */
 const LEAVES = 3.1;
+/** Boughs begin here, metres over the character's feet. Below it bark is a trunk, and trunks stay. */
+const BOUGHS = 3.2;
+/** From a camera this high over the character's feet on, the roof of a wood between the two comes off altogether. */
+const ROOF_FROM = 6.5, ROOF_FULL = 9;
 /** Height above the character's feet at which a cut wall ends. */
 const STUB = 0.75;
 /**
@@ -70,16 +75,21 @@ float seeThroughDither( vec2 p ) {
 const DISCARD = /* glsl */`
 if ( uSeeThrough.w > 0.0 ) {
   float seeOpen = 0.0;
-  float seeStub = smoothstep( ${f(STUB)}, ${f(STUB + 0.35)}, - dot( vViewPosition, uSeeUp.xyz ) - uSeeUp.w );
+  float seeRise = - dot( vViewPosition, uSeeUp.xyz ) - uSeeUp.w, seeStub = smoothstep( ${f(STUB)}, ${f(STUB + 0.35)}, seeRise );
   float seeShare = vViewPosition.z / max( - uSeeThrough.z, 0.1 );
   if ( seeShare < 1.0 ) {
     // Things right beside the character stay whole: leaning on a wall must not melt it.
     float seeFront = smoothstep( 0.95, 0.86, seeShare );
-    vec2 seeOff = - vViewPosition.xy - uSeeThrough.xy * seeShare;
     seeOpen = smoothstep( ${f(NEAR_START)}, ${f(NEAR_END)}, seeShare );
+    vec2 seeOff = - vViewPosition.xy - uSeeThrough.xy * seeShare;
     float seeWide = 1.0;
 #ifdef SURFACED
-    if ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} || abs( vTexN.w - ${surfaceId('leaf').toFixed(1)} ) < 0.5 ) seeWide = ${f(LEAVES)};
+    bool seeLeaf = vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} || abs( vTexN.w - ${surfaceId('leaf').toFixed(1)} ) < 0.5;
+    if ( seeLeaf || ( abs( vTexN.w - ${surfaceId('bark').toFixed(1)} ) < 0.5 && seeRise > ${f(BOUGHS)} ) ) {
+      seeWide = ${f(LEAVES)};
+      // The camera in or over the crowns: whatever of them hangs between it and the ground goes. Its own height is minus the offset of the feet.
+      seeOpen = max( seeOpen, smoothstep( ${f(ROOF_FROM)}, ${f(ROOF_FULL)}, - uSeeUp.w ) * smoothstep( ${f(BOUGHS)}, ${f(BOUGHS + 1.5)}, seeRise ) * smoothstep( 1.0, 0.9, seeShare ) );
+    }
 #endif
     seeOpen = max( seeOpen, seeFront * smoothstep( ${f(NARROW)}, ${f(NARROW_CORE)}, length( seeOff ) / max( seeShare, 0.02 ) / seeWide ) );
   }

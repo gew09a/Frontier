@@ -68,6 +68,16 @@ describe('the building kit', () => {
     expect(clear).toBeGreaterThan(f.open * 0.8);
   });
 
+  it('keeps the boughs of old trees above the camera', () => {
+    const low = Math.min(...valeScatter().filter((p) => p.kind === 'oak').map((p) => p.s));
+    for (const [k, least] of [['oak', 5], ['beech', 5.5], ['fir', 5], ['birch', 6], ['snag', 5], ['willow', 3.5]] as const) for (let v = 0; v < KIT[k].variants; v++) {
+      const g = propGeometry(KIT[k].build(v, 0)), p = g.getAttribute('position');
+      let y = Infinity;
+      for (let i = 0; i < p.count; i++) if (Math.hypot(p.getX(i), p.getZ(i)) > 2.2 && p.getY(i) > 0.6) y = Math.min(y, p.getY(i) * low);
+      expect(y, `${k}:${v}`).toBeGreaterThan(least);
+    }
+  });
+
   it('makes each zone pay for its own models only', () => {
     const vale = valeKinds(), built = [...finish(kitSteps(['fence', 'oak'])).keys()];
     expect(new Set(built.map((k) => k.split(':')[0]))).toEqual(new Set(['fence', 'oak']));

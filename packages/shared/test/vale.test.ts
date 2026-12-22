@@ -70,7 +70,9 @@ describe('the lie of the land', () => {
   it('the woods are woods: old trees stand far over one\'s head, and there are many of them', () => {
     const old = valeScatter().filter((p) => p.h > 12);
     expect(old.length).toBeGreaterThan(1500);
-    expect(old.filter((p) => p.h > 18).length).toBeGreaterThan(1200);
+    expect(old.filter((p) => p.h > 22).length).toBeGreaterThan(1200);
+    // Leaves at eye level only where nobody fights: there the camera would hang in them.
+    for (const p of valeScatter()) if (p.kind === 'tree' || p.kind === 'pine') expect(valeSlope(p.x, p.z) >= 0.55 || Math.min(320 - Math.abs(p.x), 320 - Math.abs(p.z)) <= 30, `${p.kind} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).toBe(true);
   });
   it('no two buildings stand in each other, and none on a road', () => {
     const solid = VALE_STRUCTURES.filter((s) => { const f = FOOTPRINTS[s.kind]; return f.k === 'box' && f.hx > 2.4 && f.hz > 1.3 || (f.k === 'circle' && f.r > 1.8 && s.kind !== 'cliff'); });

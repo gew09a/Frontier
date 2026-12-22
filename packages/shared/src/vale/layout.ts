@@ -191,16 +191,16 @@ export const VALE_STRUCTURES: readonly Structure[] = list;
 /** Girth and height at scale 1: exactly what the models are built to. The first row is what grows under the others. */
 const BASE: Readonly<Record<ScatterKind, { r: number; h: number }>> = {
   tree: { r: 0.55, h: 5.5 }, pine: { r: 0.5, h: 6.5 }, deadtree: { r: 0.45, h: 4 }, boulder: { r: 1.2, h: 2.2 }, obsidian: { r: 0.9, h: 3 },
-  oak: { r: 1.25, h: 19 }, beech: { r: 0.85, h: 24 }, fir: { r: 0.75, h: 27 }, snag: { r: 0.7, h: 14 }, birch: { r: 0.42, h: 13 }, willow: { r: 0.95, h: 11 }, webtree: { r: 0.8, h: 23 },
+  oak: { r: 1.3, h: 26 }, beech: { r: 0.9, h: 29 }, fir: { r: 0.8, h: 32 }, snag: { r: 0.75, h: 18 }, birch: { r: 0.45, h: 19 }, willow: { r: 1.1, h: 16 }, webtree: { r: 0.8, h: 28 },
 };
 const YOUNG: ReadonlySet<ScatterKind> = new Set(['tree', 'pine', 'deadtree', 'boulder']);
 type Mix = readonly (readonly [ScatterKind, number])[];
 /** What grows where, as odds that add up to one. */
 const MIXES: Readonly<Record<'web' | 'grave' | 'blight' | 'shore' | 'stone' | 'forest' | 'pine' | 'heath' | 'farm' | 'meadow', Mix>> = {
-  forest: [['beech', 0.46], ['oak', 0.26], ['birch', 0.09], ['tree', 0.13], ['boulder', 0.06]], pine: [['fir', 0.58], ['pine', 0.20], ['birch', 0.05], ['snag', 0.04], ['boulder', 0.13]],
-  heath: [['boulder', 0.42], ['pine', 0.24], ['birch', 0.18], ['fir', 0.10], ['snag', 0.06]], web: [['webtree', 0.62], ['fir', 0.14], ['snag', 0.12], ['deadtree', 0.12]],
-  grave: [['snag', 0.42], ['deadtree', 0.34], ['boulder', 0.24]], blight: [['snag', 0.50], ['deadtree', 0.32], ['boulder', 0.18]], shore: [['willow', 0.5], ['birch', 0.25], ['boulder', 0.25]],
-  stone: [['boulder', 1]], farm: [['oak', 0.55], ['tree', 0.45]], meadow: [['oak', 0.22], ['beech', 0.2], ['birch', 0.2], ['tree', 0.26], ['boulder', 0.12]],
+  forest: [['beech', 0.48], ['oak', 0.30], ['birch', 0.10], ['tree', 0.06], ['boulder', 0.06]], pine: [['fir', 0.72], ['pine', 0.08], ['birch', 0.05], ['snag', 0.04], ['boulder', 0.11]],
+  heath: [['boulder', 0.46], ['fir', 0.26], ['birch', 0.18], ['snag', 0.06], ['pine', 0.04]], web: [['webtree', 0.66], ['fir', 0.14], ['snag', 0.16], ['deadtree', 0.04]],
+  grave: [['snag', 0.56], ['deadtree', 0.16], ['boulder', 0.28]], blight: [['snag', 0.62], ['deadtree', 0.18], ['boulder', 0.20]], shore: [['willow', 0.5], ['birch', 0.25], ['boulder', 0.25]],
+  stone: [['boulder', 1]], farm: [['oak', 0.8], ['birch', 0.2]], meadow: [['oak', 0.3], ['beech', 0.26], ['birch', 0.24], ['tree', 0.04], ['boulder', 0.16]],
 };
 function countryAt(g: ValeGround, lake: number): keyof typeof MIXES {
   if (g.web > 0.45) return 'web';
@@ -238,8 +238,11 @@ export function valeScatter(): readonly ScatterProp[] {
     const mix = MIXES[countryAt(g, lake)];
     let kind = mix[mix.length - 1]![0];
     for (const [k, odds] of mix) { if (pick < odds) { kind = k; break; } pick -= odds; }
-    if (crowded(x, z, YOUNG.has(kind)) || CLEARINGS.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + BASE[kind].r + 1.2) || valeSlope(x, z) > (kind === 'boulder' ? 0.75 : 1)) continue;
-    const s = 0.8 + size * 0.5, base = BASE[kind];
+    // Young trees carry their leaves where the camera flies. They only grow where nobody fights: on slopes, and along the edge of the world.
+    const steep = valeSlope(x, z);
+    if ((kind === 'tree' || kind === 'pine') && steep < 0.55 && Math.min(x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z) > 30) continue;
+    if (crowded(x, z, YOUNG.has(kind)) || CLEARINGS.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + BASE[kind].r + 1.2) || steep > (kind === 'boulder' ? 0.75 : 1)) continue;
+    const s = YOUNG.has(kind) ? 0.8 + size * 0.5 : 0.92 + size * 0.36, base = BASE[kind];
     const p: ScatterProp = { kind, x, z, r: base.r * s, h: base.h * s, s, yaw: r() * Math.PI * 2, seed: Math.floor(r() * 1e9) };
     out.push(p);
     const cell = near.get(key(x, z)); if (cell) cell.push(p); else near.set(key(x, z), [p]);
