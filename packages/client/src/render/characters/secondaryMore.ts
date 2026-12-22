@@ -16,6 +16,11 @@ export function driveMore(d: MoreDrive, b: Joint, px: number, py: number, pz: nu
       b.quaternion.setFromEuler(E.set(live * alive + (d.dead ?? d.rest * 0.3) * i.dead, Math.sin(t * 1.1 + slot * 0.6) * sway * 0.7 * alive, Math.sin(t * 1.3 + slot * 0.7) * sway * alive));
       break;
     }
+    case 'whip': {
+      const go = Math.min(1, Math.abs(i.fwd) * 0.5), a = Math.sin(t * d.rate * (1 + 3.2 * go) - d.lag * 1.4) * d.amount * (0.28 + 0.5 * go) * alive - p[CH.draw]! * d.amount * 0.9;
+      b.quaternion.setFromEuler(E.set(-0.04 * i.dead, a * 0.7, 0));
+      break;
+    }
     case 'spin': {
       // A cast winds it up; phase may jump by nothing, so the extra speed is an extra angle that grows with the cast.
       const a = t * d.rate * (0.15 + 0.85 * alive) + i.cast * i.cast * d.rate * 0.6;

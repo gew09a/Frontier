@@ -10,6 +10,8 @@ import { pirateCaptain, pirateCutlass, pirateGunner } from './bodies/peoples/pir
 import { hedgeReeve, hedgeSlinger, hedgeStrawman } from './bodies/peoples/strawmen.ts';
 import { cultBlade, cultThrall, cultVoice } from './bodies/peoples/unlit.ts';
 import { crabGiant } from './bodies/wilds/crab.ts';
+import { hyena, quillmane } from './bodies/wilds/hyena.ts';
+import { giantApe, mirejaw } from './bodies/wilds/mire.ts';
 import { ooze } from './bodies/wilds/ooze.ts';
 import { ram } from './bodies/wilds/ram.ts';
 import { snowWolf } from './bodies/wilds/snow-wolf.ts';
@@ -30,5 +32,5 @@ export const MONSTERS: Readonly<Record<string, CharacterDefinition>> = {
   cult_thrall: cultThrall, cult_blade: cultBlade, cult_voice: cultVoice, clan_raider: clanRaider, clan_seer: clanSeer,
   // Beasts
   stag, elder_stag: elderStag, ram, snow_wolf: snowWolf,
-  crab_giant: crabGiant, frog_giant: frogGiant, ooze,
+  crab_giant: crabGiant, frog_giant: frogGiant, ooze, hyena, quillmane, mirejaw, giant_ape: giantApe,
 };

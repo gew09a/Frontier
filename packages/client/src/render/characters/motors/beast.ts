@@ -39,12 +39,13 @@ const E = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3();
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qRib = new THREE.Quaternion(), qShank = new THREE.Quaternion(), qPaw = new THREE.Quaternion(), qPad = new THREE.Quaternion();
 const IDENT = new THREE.Quaternion(), pRib = new THREE.Vector3(), top = new THREE.Vector3(), paw = new THREE.Vector3();
 
-export function beastMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed: number): Motor {
+/** `front` names other bones for the front legs, shoulder blade first and in a row, for bodies that need the arms for something else. */
+export function beastMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed: number, fore?: { padR: number; padL: number }): Motor {
   const plan = rig.spec.plan as BeastPlan, st = set.beast ?? DEFAULT, gait = newGait(), { bones } = inst;
   const L = (legTop(plan.hind) + legTop(plan.fore)) / 2, half = (plan.fore.z - plan.hind.z) / 2;
   const legs = [
     { l: plan.hind, d: -1, bone: B.legR, toe: rig.index.toeR!, ch: CH.fRx, pad: -1 }, { l: plan.hind, d: 1, bone: B.legL, toe: rig.index.toeL!, ch: CH.fLx, pad: -1 },
-    { l: plan.fore, d: -1, bone: B.armR, toe: rig.index.toeFR!, ch: CH.rx, pad: B.padR }, { l: plan.fore, d: 1, bone: B.armL, toe: rig.index.toeFL!, ch: CH.lx, pad: B.padL },
+    { l: plan.fore, d: -1, bone: (fore?.padR ?? B.padR) + 1, toe: rig.index.toeFR!, ch: CH.rx, pad: fore?.padR ?? B.padR }, { l: plan.fore, d: 1, bone: (fore?.padL ?? B.padL) + 1, toe: rig.index.toeFL!, ch: CH.lx, pad: fore?.padL ?? B.padL },
   ];
   /** What the gait wants of each leg this frame: pastern angle, paw roll, how far through its stride (-1 ahead … 1 behind). */
   const bend = new Float32Array(4), roll = new Float32Array(4), last = new Float32Array(4);

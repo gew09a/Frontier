@@ -10,7 +10,7 @@ import { belt, castGlow, limb } from '../../parts.ts';
 import { cowl } from '../costume.ts';
 import { ring } from '../giants/kit.ts';
 import { folk } from '../npcs.ts';
-import { COAT_BONES, coatSkirts, coatTop, fringe, personRig, strip } from './kit.ts';
+import { COAT_BONES, coatSkirts, coatTop, fringe, personRig, strip, without } from './kit.ts';
 
 /**
  * The Unlit. They hold that every flame is a theft and go about returning it. Each wears the first
@@ -67,7 +67,7 @@ export const cultBlade: CharacterDefinition = {
   anim: withPosture(BLADE_RIG, dualBladeAnims(BLADE_RIG, { sp: 0.18, ch: 0.08, hd: -0.2, crouch: 0.1 }), { rx: -0.12, ry: 0.1, rz: 0.36, rh: 1.1, rp: -1.1, re: 0.7, lx: 0.12, ly: 0.06, lz: 0.4, lh: -1.1, lp: -1.1, le: 0.7, spRx: 0, chRx: 0, hdRx: 0.12, hipY: 0 }, { spRx: 0.18, chRx: 0.08, hdRx: -0.2, hipY: -0.1, rx: -0.42, ry: 0.12, rz: 0.36, rh: 0.6, rp: -0.9, lx: 0.4, ly: -0.04, lz: 0.44, lh: -0.5, lp: -0.3 }, { stride: 1.08 }),
   build(b) {
     const c: Paint = { c: DUSK, v: 0.1 }, lining = '#5b2f52';
-    folk(b, { tunic: '#4c4a5e', trim: NIGHT, sleeve: DUSK, legs: '#2f2d3c', skin: '#c2b2ae', hair: '#1e1a24', boots: '#26222c', long: 0.12, bareHead: true });
+    folk(without(b, 'head'), { tunic: '#4c4a5e', trim: NIGHT, sleeve: DUSK, legs: '#2f2d3c', skin: '#c2b2ae', hair: '#1e1a24', boots: '#26222c', long: 0.12, bareHead: true });
     coatTop(b, c, { c: NIGHT, v: 0.08 }, { collarH: 0.44, open: 0.3 }); coatSkirts(b, 0.82, { v: 0.1, c: (f) => (f.nz < 0 && f.g % 2 ? lining : DUSK) }, { hem: 0.05 });
     belt(b, 'hips', 0.09, 0.212, 0.176, 0.07, { c: '#2a2530' }, TIN); b.part('chest', join(...[0.02, 0.1, 0.18].map((y) => xf(block(0.2, 0.02, 0.012), { p: [0, y, 0.19 - y * 0.03] }))), TIN);
     // Smoked glass on all sides. A crack in the front pane is all he needs to see by, and all you see of him.
@@ -94,7 +94,7 @@ export const cultVoice: CharacterDefinition = {
   anim: withPosture(VOICE_RIG, staffAnims(VOICE_RIG), { spRx: 0, hdRx: 0.06, rx: -0.42, ry: 0.0, rz: 0.3, rp: -1.52, lx: 0.1, ly: 0.02, lz: 0.4, lh: -0.6, lp: -0.6, le: 0.5 }, { hdRx: 0, rz: 0.34 }, { stride: 0.8, bob: 0.035, sway: 0.6, lean: 0.12 }),
   build(b) {
     const robe: Paint = { v: 0.1, c: (f) => (f.y < -0.55 ? '#4d4763' : f.g % 6 === 0 ? '#433f58' : DUSK) };
-    folk(b, { tunic: DUSK, trim: NIGHT, sleeve: DUSK, legs: NIGHT, skin: '#b7aeb8', hair: '#1e1a24', boots: NIGHT, long: 0.1, bareHead: true });
+    folk(without(b, 'head'), { tunic: DUSK, trim: NIGHT, sleeve: DUSK, legs: NIGHT, skin: '#b7aeb8', hair: '#1e1a24', boots: NIGHT, long: 0.1, bareHead: true });
     const F = b.bone('skirtF'), K = b.bone('skirtB'), h = b.bone('hips');
     b.part('hips', warp(loft([{ y: -0.84, rx: 0.4, rz: 0.4 }, { y: -0.5, rx: 0.32, rz: 0.31 }, { y: -0.15, rx: 0.25, rz: 0.22 }, { y: 0.12, rx: 0.2, rz: 0.17 }], { n: 16, capTop: false }), (x, y, z) => { const a = Math.atan2(x, z), k = 1 + 0.06 * Math.sin(a * 8) * Math.min(1, -y + 0.1); return [x * k, y, z * k]; }), { ...robe, fade: [-0.9, 0.1, 0.72] }, (_x, y, z) => { const t = Math.min(1, Math.max(0, (0.02 - y) / 0.35)), f = Math.min(1, Math.max(0, 0.5 + z * 3)); return [[h, 1 - t], [F, t * f], [K, t * (1 - f)]]; });
     b.part('chest', loft([{ y: 0.0, rx: 0.34, rz: 0.25 }, { y: 0.16, rx: 0.3, rz: 0.22 }, { y: 0.3, rx: 0.17, rz: 0.16 }, { y: 0.37, rx: 0.12, rz: 0.12 }], { n: 12 }), { c: NIGHT, v: 0.09 }); b.part('chest', loft([{ y: -0.015, rx: 0.352, rz: 0.262 }, { y: 0.02, rx: 0.348, rz: 0.258 }], { n: 12 }), TIN);
