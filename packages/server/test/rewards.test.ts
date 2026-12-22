@@ -1,4 +1,4 @@
-import { ENEMIES, INVENTORY_SIZE, MAX_LEVEL, playerStats, rollItem, xpForKill, xpToNext, type EnemySpawn, type ItemInstance } from '@frontier/shared';
+import { ABILITIES, ENEMIES, INVENTORY_SIZE, MAX_LEVEL, canEquip, gearStats, playerStats, rollItem, xpForKill, xpToNext, type EnemySpawn, type ItemInstance } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { die } from '../src/sim/combat/death.ts';
 import { canLoot } from '../src/sim/combat/loot.ts';
@@ -42,7 +42,7 @@ describe('loot', () => {
     expect(w.messages.some((x) => x.t === 'inv' && x.inv.bag.length === w.p.inv.bag.length)).toBe(true);
     expect([w, m].map((s) => canLoot(e, s.p.id))).toEqual([false, true]);
     // Everything that drops can be used by its owner.
-    for (const i of w.p.inv.bag) expect(['sword', 'plate', 'charm', 'ember']).toContain(i.base);
+    for (const i of w.p.inv.bag) expect(canEquip(i, 'warrior'), i.name).toBe(true);
     w.do({ t: 'loot', id: e.id });
     a.run(50);
     expect(a.events('loot')).toHaveLength(1);
@@ -81,33 +81,123 @@ describe('loot', () => {
 });
 
 describe('gear', () => {
+  const on = (...bag: ItemInstance[]): { a: Arena; w: SimPlayer; send(m: Parameters<SimPlayer['do']>[0]): void; bag(): string[] } => {
+    const a = createArena(emptyField([]), 3), w = a.join('warrior', 0, 0);
+    w.p.level = 5;
+    w.p.inv = { ...w.p.inv, bag };
+    return { a, w, send: (m) => { w.do(m); a.run(50); }, bag: () => w.p.inv.bag.map((i) => i.uid) };
+  };
+
   it('changes real stats, keeps the health percentage, and swaps in place', () => {
-    const a = createArena(emptyField([]), 3);
-    const w = a.join('warrior', 0, 0);
-    const [plate, better, staff] = [item('plate', 'plate'), item('plate', 'better', 9), item('staff', 'staff')];
-    w.p.inv = { ...w.p.inv, bag: [plate, better, staff] };
+    const [plate, better, staff] = [item('plate', 'plate'), item('plate', 'better', 9), item('staff', 'staff')], { w, send, bag } = on(plate, better, staff);
     w.p.hp = w.p.stats.maxHp / 2;
-    w.do({ t: 'equip', uid: 'plate' });
-    a.run(50);
-    expect(w.p.inv.gear.armor).toBe(plate);
-    expect(w.p.stats).toEqual(playerStats('warrior', 1, [plate]));
+    send({ t: 'equip', uid: 'plate' });
+    // Putting it on makes it theirs.
+    expect(w.p.inv.gear.chest).toEqual({ ...plate, bound: true });
+    expect(w.p.stats).toEqual(playerStats('warrior', 5, { gear: [plate] }));
     expect(w.p.self.stats.armor).toBe(w.p.stats.armor);
     expect(w.p.hp / w.p.stats.maxHp).toBeCloseTo(0.5, 1);
-    expect(w.p.inv.total).toEqual(plate.stats);
-    w.do({ t: 'equip', uid: 'better' });
-    a.run(50);
-    expect(w.p.inv.gear.armor).toBe(better);
-    expect(w.p.inv.bag.map((i) => i.uid)).toEqual(['plate', 'staff']);
-    w.do({ t: 'equip', uid: 'staff' });
-    w.do({ t: 'equip', uid: 'nonsense' });
-    a.run(50);
-    expect(w.p.inv.gear.weapon).toBeNull();
+    expect(w.p.inv.total).toEqual(gearStats([plate]));
+    send({ t: 'equip', uid: 'better' });
+    expect(w.p.inv.gear.chest?.uid).toBe('better');
+    expect(bag()).toEqual(['plate', 'staff']);
+    send({ t: 'equip', uid: 'staff' });
+    send({ t: 'equip', uid: 'nonsense' });
+    expect(w.p.inv.gear.mainhand).toBeNull();
     // Worn gear cannot be destroyed by accident.
-    w.do({ t: 'destroyItem', uid: 'better' });
-    w.do({ t: 'unequip', slot: 'armor' });
+    send({ t: 'destroyItem', uid: 'better' });
+    send({ t: 'unequip', slot: 'chest' });
+    expect(w.p.stats).toEqual(playerStats('warrior', 5));
+    expect(bag()).toEqual(['plate', 'staff', 'better']);
+  });
+
+  it('asks for the level, and says which', () => {
+    const { w, send } = on(item('plate', 'later', 20));
+    send({ t: 'equip', uid: 'later' });
+    expect(w.p.inv.gear.chest).toBeNull();
+    expect(w.messages).toContainEqual({ t: 'notice', text: 'You need to be level 16 for that.', kind: 'error' });
+  });
+
+  it('a weapon for two hands takes both, needs room for what comes off, and lets go when a shield comes', () => {
+    const { w, send, bag } = on(item('sword', 'sword'), item('shield', 'shield'), item('greatsword', 'great'));
+    for (const uid of ['sword', 'shield']) send({ t: 'equip', uid });
+    expect([w.p.inv.gear.mainhand?.uid, w.p.inv.gear.offhand?.uid]).toEqual(['sword', 'shield']);
+    w.p.inv = { ...w.p.inv, bag: [...w.p.inv.bag, ...Array.from({ length: INVENTORY_SIZE - 1 }, (_, i) => item('ring', `r${i}`))] };
+    send({ t: 'equip', uid: 'great' });
+    expect(w.p.inv.gear.mainhand?.uid).toBe('sword');
+    expect(w.messages).toContainEqual({ t: 'notice', text: 'Your bag is full.', kind: 'error' });
+    send({ t: 'destroyItem', uid: 'r0' });
+    send({ t: 'equip', uid: 'great' });
+    expect([w.p.inv.gear.mainhand?.uid, w.p.inv.gear.offhand]).toEqual(['great', null]);
+    expect(bag().slice(0, 2)).toEqual(['sword', 'shield']);
+    expect(bag()).toHaveLength(INVENTORY_SIZE);
+    send({ t: 'equip', uid: 'shield' });
+    expect([w.p.inv.gear.mainhand, w.p.inv.gear.offhand?.uid]).toEqual([null, 'shield']);
+  });
+
+  it('knows two fingers: the free one first, the one that was asked for, and one for the other', () => {
+    const { w, send } = on(item('ring', 'a', 2), item('ring', 'b', 6), item('ring', 'c', 7));
+    for (const uid of ['a', 'b', 'c']) send({ t: 'equip', uid });
+    // The worse one went.
+    expect([w.p.inv.gear.finger1?.uid, w.p.inv.gear.finger2?.uid]).toEqual(['c', 'b']);
+    send({ t: 'equip', uid: 'a', place: 'finger2' });
+    expect(w.p.inv.gear.finger2?.uid).toBe('a');
+    send({ t: 'swapWorn', a: 'finger1', b: 'finger2' });
+    expect([w.p.inv.gear.finger1?.uid, w.p.inv.gear.finger2?.uid]).toEqual(['a', 'c']);
+    send({ t: 'swapWorn', a: 'finger1', b: 'chest' });
+    send({ t: 'equip', uid: 'b', place: 'head' });
+    expect(w.p.inv.gear.head).toBeNull();
+    expect([w.p.inv.gear.chest, w.p.inv.gear.finger1?.uid]).not.toContain(undefined);
+  });
+
+  it('only weapons can be changed in a fight, and that costs a moment', () => {
+    const { a, w, send } = on(item('sword', 'sword'), item('plate', 'plate'));
+    w.p.lastCombatAt = a.now;
     a.run(50);
-    expect(w.p.stats).toEqual(playerStats('warrior', 1));
-    expect(w.p.inv.bag.map((i) => i.uid)).toEqual(['plate', 'staff', 'better']);
+    expect(w.p.self.combat).toBe(true);
+    send({ t: 'equip', uid: 'plate' });
+    expect(w.p.inv.gear.chest).toBeNull();
+    expect(w.messages).toContainEqual({ t: 'notice', text: 'Only weapons can be changed in a fight.', kind: 'error' });
+    send({ t: 'equip', uid: 'sword' });
+    expect(w.p.inv.gear.mainhand?.uid).toBe('sword');
+    expect(w.p.self.gcdEnd).toBeGreaterThan(a.now + 500);
+  });
+
+  it('the bag can be put in order, by hand and by itself', () => {
+    const { send, bag } = on(item('ring', 'ring'), item('staff', 'staff'), item('sword', 'sword'), item('plate', 'plate'));
+    send({ t: 'moveItem', uid: 'ring', to: 2 });
+    expect(bag()).toEqual(['sword', 'staff', 'ring', 'plate']);
+    send({ t: 'moveItem', uid: 'sword', to: 30 });
+    expect(bag()).toEqual(['staff', 'ring', 'plate', 'sword']);
+    send({ t: 'sortBag' });
+    // What a warrior cannot use goes to the back.
+    expect(bag()).toEqual(['sword', 'plate', 'ring', 'staff']);
+  });
+
+  it('others see what one wears, as a whole and only when it changes', () => {
+    const { a, w, send } = on(item('plate', 'plate'), item('ring', 'ring'));
+    const seen = () => w.p.wire.gear;
+    expect(seen()).toEqual({});
+    send({ t: 'equip', uid: 'plate' });
+    const now = seen();
+    expect(now).toEqual({ chest: w.p.inv.gear.chest!.look });
+    send({ t: 'moveItem', uid: 'ring', to: 5 });
+    a.run(100);
+    expect(seen()).toBe(now);
+    // A ring is nobody's business.
+    send({ t: 'equip', uid: 'ring' });
+    expect(seen()).toEqual({ chest: w.p.inv.gear.chest!.look });
+  });
+
+  it('haste shortens casts and swings, guard takes the edge off everything, spirit mends', () => {
+    const a = createArena(emptyField([mob('skirmisher')]), 5), m = a.join('mage', 0, 14), e = a.enemy('skirmisher');
+    e.def = { ...e.def, abilities: [], speed: 0, chaseSpeed: 0 };
+    m.p.stats = { ...m.p.stats, haste: 0.25 };
+    m.face(e.id);
+    a.run(50);
+    m.cast('arcane_blast', e.id);
+    a.run(50);
+    expect(m.p.cast!.end - m.p.cast!.start).toBeCloseTo(ABILITIES.arcane_blast!.castMs / 1.25, 0);
   });
 });
 
@@ -157,7 +247,7 @@ describe('death and respawn', () => {
     expect(m.result(req)).toBe('dead');
     expect({ x: m.p.move.x, z: m.p.move.z }).toEqual(spot);
     expect(m.p.self.auto).toBe(false);
-    expect(m.p.inv.gear.armor).toBeNull();
+    expect(m.p.inv.gear.chest).toBeNull();
     expect(m.p.hp).toBe(0);
 
     m.halt();

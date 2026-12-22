@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { LESSONS, TALES, enderOf, startingKnown, taleGear, vendorGear, type ClassId, type EnemyId, type GearSlot, type ItemInstance } from '@frontier/shared';
+import { ENEMIES, INVENTORY_SIZE, LESSONS, TALES, compare, enderOf, equip, hashString, mulberry32, rollTable, startingKnown, taleGifts, vendorGear, xpForKill, xpToNext, type ClassId, type EnemyId, type ItemInstance } from '@frontier/shared';
 import { setLevel } from '../../packages/server/src/sim/combat/progression.ts';
 import { refreshKnown } from '../../packages/server/src/world/vale/training.ts';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
@@ -12,13 +12,29 @@ import { CARELESS, GOOD, PLAY, type Skill } from './rotations.ts';
  */
 export const CLASSES3 = ['warrior', 'mage', 'ranger'] as const;
 
-/** The best of what quests below this level paid, and of what the smith sells to people of it. */
+/** What there is to fight at each level on the way through the vale. */
+const ROAD: readonly (readonly EnemyId[])[] = [['boar', 'wolf'], ['wolf', 'boar'], ['bogling', 'burrowkin'], ['fusetosser', 'spinner'], ['spinner', 'cutthroat'], ['skeleton', 'poacher'], ['skeleton', 'wight'], ['wight', 'barrow_guard']];
+/** Half of all experience comes from quests; the rest is this many bodies, and what they had on them. */
+function found(c: ClassId, level: number): ItemInstance[] {
+  const rng = mulberry32(hashString(`road:${c}`)), out: ItemInstance[] = [];
+  let n = 0;
+  for (let l = 1; l < level; l++) {
+    const foes = ROAD[Math.min(l, ROAD.length) - 1]!, kills = Math.round(xpToNext(l) / 2 / xpForKill(ENEMIES[foes[0]!].xp, l, l, 1));
+    for (let k = 0; k < kills; k++) out.push(...rollTable(ENEMIES[foes[k % foes.length]!].loot, { level: l, classId: c, rng, uid: () => `found:${n++}` }));
+  }
+  return out;
+}
+
+/** What somebody wears by then: whatever was best at the time of what quests paid, the smith sells and the dead had on them. */
 export function outfit(p: PlayerEntity, level: number): void {
   // On the first day there is nothing to wear yet.
   if (level === 1) return;
-  const own: ItemInstance[] = [...Object.values(TALES).filter((t) => t.level < level && !t.hard).map((t) => taleGear(t, p.classId)).filter((i): i is ItemInstance => i !== null), ...(['weapons', 'armor'] as const).flatMap((v) => vendorGear(v, p.classId)).filter((i) => i.ilvl <= level && i.rarity === 'common')];
-  const best = (slot: GearSlot): ItemInstance | null => own.filter((i) => i.slot === slot).sort((a, b) => b.ilvl - a.ilvl)[0] ?? null;
-  p.inv = { ...p.inv, gear: { weapon: best('weapon'), armor: best('armor'), trinket: best('trinket') } };
+  const paid = Object.values(TALES).filter((t) => t.level < level && !t.hard).flatMap((t) => taleGifts(t, p.classId)), bought = (['weapons', 'armor', 'general'] as const).flatMap((v) => vendorGear(v, p.classId)).filter((i) => i.ilvl <= level && i.rarity === 'common');
+  for (const item of [...paid, ...bought, ...found(p.classId, level)]) {
+    if (compare(p.inv.gear, item, p.classId).verdict !== 'better') continue;
+    const r = equip({ bag: [item], gear: p.inv.gear }, item.uid, { classId: p.classId, level }, INVENTORY_SIZE);
+    if (r.ok) p.inv = { ...p.inv, gear: r.gear };
+  }
   const known: Record<string, number> = { ...startingKnown(p.classId) };
   for (const l of LESSONS[p.classId]) if (l.level <= level) known[l.abil] = Math.max(known[l.abil] ?? 0, l.rank);
   p.skills = known;

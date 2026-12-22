@@ -40,8 +40,8 @@ export async function writeCharacter(sql: Sql, { id, lease, version, state, item
   else if (items.remove.length > 0) await sql('delete from character_items where character_id = $1 and uid = any($2::uuid[])', [id, items.remove]);
   if (items.put.length > 0) {
     await sql(
-      `insert into character_items (character_id, uid, base, name, slot, rarity, ilvl, stats, location, bag_pos)
-       select $1, i.* from jsonb_to_recordset($2::jsonb) as i(uid uuid, base text, name text, slot text, rarity text, ilvl integer, stats jsonb, location text, bag_pos integer)`,
+      `insert into character_items (character_id, uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, location, bag_pos, gear_place)
+       select $1, i.* from jsonb_to_recordset($2::jsonb) as i(uid uuid, base text, name text, slot text, rarity text, ilvl integer, req integer, stats jsonb, look text, bind text, bound boolean, unique_id text, location text, bag_pos integer, gear_place text)`,
       [id, JSON.stringify(items.put)],
     );
   }
@@ -145,7 +145,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
         const c = found.rows[0];
         if (!c) return null;
         // What the game cannot make sense of is put away, not played with.
-        const items = sift((await sql<ItemRow>('select uid, base, name, slot, rarity, ilvl, stats, location, bag_pos from character_items where character_id = $1 order by bag_pos', [id])).rows, itemProblem);
+        const items = sift((await sql<ItemRow>('select uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, location, bag_pos, gear_place from character_items where character_id = $1 order by bag_pos', [id])).rows, itemProblem);
         await quarantine(sql, 'character_items', items.bad.map((b) => ({ key: b.row.uid, problem: b.problem })), id, log);
         const quests = sift((await sql<QuestRow>('select quest_id, status, def, progress, cooldown_until from character_quests where character_id = $1 order by accepted_at, quest_id', [id])).rows, (q) => (q.status === 'cooldown' ? null : questProblem(q.def)));
         await quarantine(sql, 'character_quests', quests.bad.map((b) => ({ key: b.row.quest_id, problem: b.problem })), id, log);

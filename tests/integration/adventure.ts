@@ -59,7 +59,7 @@ export async function adventure(b: Bot, fight = true): Promise<void> {
   await b.waitFor('loot', () => b.events.some((e) => e.e === 'loot'));
   const [first] = inventory(b).bag;
   b.send({ t: 'equip', uid: first!.uid });
-  await b.waitFor('the item to be worn', () => inventory(b).gear[first!.slot]?.uid === first!.uid);
+  await b.waitFor('the item to be worn', () => Object.values(inventory(b).gear).some((i) => i?.uid === first!.uid));
   dev(b, { k: 'teleport', x: 2, z: 11 });
   await b.waitFor('arrival', () => Math.abs(b.server!.z - 11) < 0.01);
 }

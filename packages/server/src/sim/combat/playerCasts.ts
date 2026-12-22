@@ -1,4 +1,4 @@
-import { ABILITIES, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, type AbilityDef, type CastFailReason, type PlayerAbilityDef } from '@frontier/shared';
+import { ABILITIES, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, hasted, type AbilityDef, type CastFailReason, type PlayerAbilityDef } from '@frontier/shared';
 import { finishWork } from '../../world/interact.ts';
 import type { CastIntent } from '../control.ts';
 import type { PlayerEntity } from '../entities.ts';
@@ -128,7 +128,7 @@ function begin(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, target: numbe
   // At the start, not at the end: switching auto-attack off during a cast must stick.
   startAutoAttack(zone, p, def, target);
   if (def.castMs === 0) return release(zone, p, def, target, start);
-  const end = start + def.castMs;
+  const end = start + hasted(def.castMs, p.stats.haste);
   p.casting = { def, target, using: null, start, end, startSeq };
   p.cast = { abil: def.id, start: round1(start), end: round1(end), target, interruptible: true };
   emitAt(zone, { e: 'castStart', src: p.id, abil: def.id, target, start: p.cast.start, end: p.cast.end }, p.move.x, p.move.z);
@@ -227,7 +227,7 @@ export function onMoveWhileCasting(zone: Zone, p: PlayerEntity, seq: number, arr
   const cast = p.casting;
   if (!cast) return;
   const elapsed = Math.min((seq - cast.startSeq) * MS_PER_COMMAND, arrivedAt - cast.start + 100);
-  if (elapsed >= cast.def.castMs - SLIDE_CAST_MS - SLIDE_SLACK_MS) return;
+  if (elapsed >= cast.end - cast.start - SLIDE_CAST_MS - SLIDE_SLACK_MS) return;
   clearQueue(p, 'moving');
   stopCasting(zone, p, 'moved');
 }

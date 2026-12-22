@@ -1,4 +1,4 @@
-import { AFTERMATH_DAYS, BOSS_CAMP, CUT_OFF_PRESSURE, DAILY_EFFORT, FRONTIER, OVERTIME_VALUE, STAGES, siegeReward, type ServerMsg, type SiegeStage } from '@frontier/shared';
+import { emptyGear, AFTERMATH_DAYS, BOSS_CAMP, CUT_OFF_PRESSURE, DAILY_EFFORT, FRONTIER, OVERTIME_VALUE, STAGES, siegeReward, type ServerMsg, type SiegeStage } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { setNode } from '../src/dev/worldCommands.ts';
 import type { LoadedCharacter } from '../src/db/state.ts';
@@ -245,7 +245,7 @@ describe('rewards', () => {
     id, name: 'Asta', classId: 'mage', lease: 'l', version: 1, rewards,
     state: {
       level: 5, xp: 0, zone: 'frontier', at: null, hp: 50, resource: 50, bank: [], quests: EMPTY_QUESTS, tales: NO_TALES, skills: null, seen: [], claimed: [],
-      inv: { bag: Array.from({ length: bag }, (_, i) => ({ uid: `u${i}`, base: 'x', name: 'x', slot: 'trinket' as const, rarity: 'common' as const, ilvl: 1, stats: {} })), gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {} },
+      inv: { bag: Array.from({ length: bag }, (_, i) => ({ uid: `u${i}`, base: 'x', name: 'x', slot: 'trinket' as const, rarity: 'common' as const, ilvl: 1, req: 1, stats: {}, look: 'trinket/jewel/iron', bind: 'none' as const })), gear: emptyGear(), total: {}, coins: 0, goods: {} },
     },
   });
 

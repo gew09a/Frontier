@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { ITEM_BASES, rollItem, type ClassId, type EnemyId, type GearSlot, type ItemInstance } from '@frontier/shared';
+import { fullSet, hashString, mulberry32, type ClassId, type EnemyId, type GearRole } from '@frontier/shared';
 import { setLevel } from '../../packages/server/src/sim/combat/progression.ts';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import { createArena, emptyField, type Arena } from './arena.ts';
@@ -44,13 +44,9 @@ export function duel(classId: ClassId, enemy: EnemyId, skill: Skill, runs = 40, 
   return { kills: seconds.length / runs, seconds: mean(seconds), hpLeft: mean(hp.filter((h) => h > 0)), worstHp: Math.min(...hp) };
 }
 
-/** What someone of that level would typically wear: uncommon pieces of their own level. */
-export function dress(p: PlayerEntity, level: number): void {
-  const pick = (slot: GearSlot): ItemInstance => {
-    const base = Object.values(ITEM_BASES).find((b) => b.slot === slot && (!b.classes || b.classes.includes(p.classId)))!;
-    return rollItem(base.id, level, 'uncommon', () => 0.5, slot);
-  };
-  p.inv = { ...p.inv, gear: { weapon: pick('weapon'), armor: pick('armor'), trinket: pick('trinket') } };
+/** What someone of that level would typically wear: uncommon things of their own level in every place, picked without much of a plan. */
+export function dress(p: PlayerEntity, level: number, role: GearRole = 'damage'): void {
+  p.inv = { ...p.inv, gear: fullSet(p.classId, level, 'uncommon', mulberry32(hashString(`${p.classId}:${level}:${role}`)), (place) => place, { role }) };
 }
 
 export interface Raid { wins: number; seconds: number; deaths: number }

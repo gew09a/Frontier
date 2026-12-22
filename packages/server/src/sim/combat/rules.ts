@@ -62,7 +62,7 @@ export function snapshotAttacker(e: Entity): Attacker {
     // Guards fight on the players' side.
     id: e.id, kind: e.kind === 'enemy' ? 'enemy' : 'player', level: e.level, power: e.stats.power, crit: e.stats.crit, done: e.mods.done * crowdFactor(e, 0.5),
     threat: e.mods.threat * (e.kind === 'player' ? CLASSES[e.classId].threatMult : 1),
-    skill: 1,
+    mending: 1 + e.stats.spirit, skill: 1,
   };
 }
 
