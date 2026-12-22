@@ -23,6 +23,15 @@ export const worldUniforms = {
   uFogNorth: { value: new THREE.Vector4(0, 0, 0, 0) },
   /** The colours of the land, drained: a tint (rgb) and how much of its own colour everything keeps (w). Characters are not touched. */
   uPall: { value: new THREE.Vector4(0.86, 0.88, 0.92, 0.66) },
+  /**
+   * Air one can look through for kilometres, instead of a fog that ends the world: how thick it is per
+   * metre, how thick what lies on the ground is, how fast that thins out with height, and up to which
+   * height it lies thickest. All zero: the plain fog of the scene. The continent sets it and takes it back.
+   */
+  uHaze: { value: new THREE.Vector4(0, 0, 0, 0) },
+  /** Towards the sun the air shines: its colour (as on screen), how much. And where the sun is. */
+  uHazeSun: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uHazeDir: { value: new THREE.Vector3(0, 1, 0) },
 };
 
 /** Where the player is, so characters can drop outline and shadow far away. The environment keeps it current. */
@@ -236,8 +245,30 @@ const FOG_VERT = /* glsl */`
 vFogLift = uFogLift * max( FOG_BASE, smoothstep( 6.0, 42.0, cameraPosition.y + dot( viewMatrix[1].xyz, mvPosition.xyz ) ) );
 vFogNorth = smoothstep( 0.05, 0.95, -dot( viewMatrix[2].xyz, normalize( mvPosition.xyz ) ) );
 `;
-const FOG_FRAG = THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 1.0 - vFogLift * 0.62 * exp( -vFogDepth / 900.0 );\n\tgl_FragColor.rgb = mix(')
+const PLAIN_FOG = THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 1.0 - vFogLift * 0.62 * exp( -vFogDepth / 900.0 );\n\tgl_FragColor.rgb = mix(')
   .replace('fogColor,', 'mix( fogColor, uFogNorth.rgb, uFogNorth.a * vFogNorth ),');
+
+/** Haze lies in the valleys and thins out upwards; what is far fades into the colour of the horizon, and towards the sun into its light. */
+export const HAZE_GLSL = /* glsl */`
+uniform vec4 uHaze;
+uniform vec4 uHazeSun;
+uniform vec3 uHazeDir;
+/** Share of what is there that the air takes away, and its colour. \`way\` from the eye to the thing, in the world. */
+float hazeOf( vec3 way, float eyeY ) {
+  // What lies on the ground is as thick as it gets below uHaze.w.
+  float d = length( way ), a = max( 0.0, eyeY - uHaze.w ) * uHaze.z, b = max( 0.0, eyeY + way.y - uHaze.w ) * uHaze.z, lying = abs( a - b ) > 0.01 ? ( exp( - min( a, b ) ) - exp( - max( a, b ) ) ) / abs( a - b ) : exp( - a );
+  return 1.0 - exp( - d * uHaze.x - d * uHaze.y * lying );
+}
+vec3 hazeColour( vec3 fog, vec3 way ) { return mix( fog, uHazeSun.rgb, uHazeSun.a * pow( max( dot( normalize( way ), uHazeDir ), 0.0 ), 6.0 ) ); }
+`;
+const FOG_FRAG = `#ifdef USE_FOG
+if ( uHaze.x > 0.0 ) {
+  vec3 hazeWay = - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, hazeColour( fogColor, hazeWay ), hazeOf( hazeWay, cameraPosition.y ) );
+} else {
+${PLAIN_FOG}
+}
+#endif`;
 
 /**
  * Cast shadows get the same hard step as the ramp; PCF blur would smear airbrush gradients across
@@ -338,6 +369,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uFogLift = worldUniforms.uFogLift;
     s.uniforms.uFogNorth = worldUniforms.uFogNorth;
     s.uniforms.uPall = worldUniforms.uPall;
+    s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir;
     Object.assign(s.uniforms, surfaceUniforms);
     const defines = `${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}`;
     s.vertexShader = s.vertexShader
@@ -347,7 +379,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${HAZE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
       .replace('#include <opaque_fragment>', `${SHINE}\n${GLOW}\n#include <opaque_fragment>`)

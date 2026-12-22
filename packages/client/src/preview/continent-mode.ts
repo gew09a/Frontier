@@ -1,0 +1,67 @@
+import * as THREE from 'three';
+import { REGION_IDS, ZONES, contHeight, contSites, installLand, landInstalled, siteById, type RegionId } from '@frontier/shared';
+import { finish } from '../steps.ts';
+import { smokeEye } from '../render/env/frontier/puffs.ts';
+import { dayClock } from '../render/env/continent/day.ts';
+import { loadGrounds } from '../render/env/continent/grounds.ts';
+import { createContinent } from '../render/env/continent/index.ts';
+import { updateSeeThrough } from '../render/seeThrough.ts';
+import type { EnvModeContext } from './env-mode.ts';
+import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
+import { simulate, spawnUnit } from './simulate.ts';
+
+/**
+ * The continent, seen as in the game or from the air.
+ *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…][&land=practice|real][&detail=112][&slow=1]
+ * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
+ */
+export async function continentScene({ q, scene, camera, renderer }: EnvModeContext): Promise<void> {
+  if (q.get('land') !== 'real' && !landInstalled()) installLand(PRACTICE_LAND);
+  await loadGrounds();
+  const t0 = performance.now(), env = createContinent({ ...ZONES.continent, spawn: spot(q) }), created = Math.round(performance.now() - t0);
+  scene.add(env.object);
+  const fog = new THREE.Fog(0, 1, 2), focus = new THREE.Vector3(), cast = new THREE.Group();
+  scene.fog = fog; scene.add(cast);
+  let clock = 10;
+
+  function spot(s: URLSearchParams): { x: number; z: number; yaw: number } {
+    const at = s.get('at'), site = at ? siteById(at) : undefined, r = at && (REGION_IDS as readonly string[]).includes(at) ? spotIn(at as RegionId) : null;
+    return { x: Number(s.get('x') ?? site?.x ?? r?.[0] ?? -2200), z: Number(s.get('z') ?? site?.z ?? r?.[1] ?? 1300), yaw: (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
+  }
+  const look = (s: URLSearchParams): object => {
+    const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, y = contHeight(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
+    dayClock.fixed = num('t', 0.42);
+    camera.fov = num('fov', 58); camera.near = 0.1; camera.far = env.mood.viewFar ?? 900;
+    const cx = x - dx * d, cz = z - dz * d;
+    camera.position.set(cx, Math.max(Math.max(0, y) + h, contHeight(cx, cz) + 0.6), cz);
+    camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch));
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld(); smokeEye.copy(camera.position);
+    cast.clear();
+    const put = (unit: string, px: number, pz: number, a: number) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, contHeight(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
+    const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
+    if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
+    if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => put(u, x + dx * [8, 16, 25][i % 3]! + dz * (i % 3 - 1) * 3, z + dz * [8, 16, 25][i % 3]! - dx * (i % 3 - 1) * 3, yaw + Math.PI));
+    focus.set(x, h > 20 ? camera.position.y - 2 : y, z);
+    const t1 = performance.now(), before = env.terrain.stats.built;
+    finish(env.settle(focus, camera.position));
+    const settled = Math.round(performance.now() - t1), built = env.terrain.stats.built - before;
+    // Portraits are painted while a picture is drawn, a few at a time.
+    while (env.portraits.waiting) env.portraits.paint(renderer);
+    for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
+    fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
+    const t2 = performance.now();
+    for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
+    return { x: Math.round(x), y: Math.round(y), z: Math.round(z), createMs: created, settleMs: settled, built, updateMs: +((performance.now() - t2) / 60).toFixed(3), slots: env.terrain.stats.slots, ...env.models.stats, ...env.woods.stats, portraits: env.portraits.made, home: env.air.mix.home };
+  };
+  function spotIn(id: RegionId): readonly [number, number] {
+    if (!landInstalled() || q.get('land') !== 'real') return PRACTICE_SPOTS[id];
+    const s = contSites().find((p) => p.region === id);
+    return s ? [s.x, s.z] : PRACTICE_SPOTS[id];
+  }
+  const again = (query: string): object => {
+    const extra = look(new URLSearchParams(query));
+    renderer.info.reset(); (window as unknown as { __draw?: () => void }).__draw?.();
+    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...extra };
+  };
+  Object.assign(window, { __extra: look(q), __again: again, __env: env });
+}

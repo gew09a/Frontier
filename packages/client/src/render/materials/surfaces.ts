@@ -90,14 +90,11 @@ async function pixels(url: string, width: number, height: number): Promise<Uint8
 /** Slopes between neighbouring pixels, up to this many eighths of the full height per pixel. */
 export const SLOPE_RANGE = 0.35;
 
-async function load(): Promise<void> {
-  const [colour, height, cards] = await Promise.all([
-    pixels(new URL('./surfaces/colour.webp', import.meta.url).href, SIZE, SIZE * LAYERS), pixels(new URL('./surfaces/height.webp', import.meta.url).href, SIZE, SIZE * LAYERS),
-    // Cover on the left, brightness on the right.
-    pixels(new URL('./surfaces/cards.webp', import.meta.url).href, SIZE * 2, SIZE * CARDS.length),
-  ]);
+/** Colour and height pictures, one layer below the other, as the two textures shaders read: tint with height, slopes with openness. */
+export async function surfaceArrays(colourUrl: string, heightUrl: string, layers: number): Promise<{ tint: THREE.DataArrayTexture; bump: THREE.DataArrayTexture }> {
+  const [colour, height] = await Promise.all([pixels(colourUrl, SIZE, SIZE * layers), pixels(heightUrl, SIZE, SIZE * layers)]);
   const tint = new Uint8Array(colour), bump = new Uint8Array(colour.length), M = SIZE - 1;
-  for (let l = 0; l < LAYERS; l++) {
+  for (let l = 0; l < layers; l++) {
     const base = l * SIZE * SIZE, at = (x: number, y: number): number => height[(base + (y & M) * SIZE + (x & M)) * 4]! / 255;
     for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
       const i = (base + y * SIZE + x) * 4, h = at(x, y), dx = (at(x + 1, y) - at(x - 1, y)) / 2, dy = (at(x, y + 1) - at(x, y - 1)) / 2;
@@ -111,12 +108,21 @@ async function load(): Promise<void> {
     // Fourteen of these in one go would be a third of a second without a picture.
     await new Promise((r) => { setTimeout(r, 0); });
   }
+  return { tint: arrayTexture(tint, SIZE, layers), bump: arrayTexture(bump, SIZE, layers) };
+}
+
+async function load(): Promise<void> {
+  const [{ tint, bump }, cards] = await Promise.all([
+    surfaceArrays(new URL('./surfaces/colour.webp', import.meta.url).href, new URL('./surfaces/height.webp', import.meta.url).href, LAYERS),
+    // Cover on the left, brightness on the right.
+    pixels(new URL('./surfaces/cards.webp', import.meta.url).href, SIZE * 2, SIZE * CARDS.length),
+  ]);
   const sprays = new Uint8Array(SIZE * SIZE * CARDS.length * 2);
   for (let i = 0, y = 0; y < SIZE * CARDS.length; y++) for (let x = 0; x < SIZE; x++, i += 2) { sprays[i] = cards[(y * SIZE * 2 + SIZE + x) * 4]!; sprays[i + 1] = cards[(y * SIZE * 2 + x) * 4]!; }
   const old = [surfaceUniforms.uSurfTint.value, surfaceUniforms.uSurfBump.value, surfaceUniforms.uCards.value];
   surfaceUniforms.uCards.value = arrayTexture(sprays, SIZE, CARDS.length);
   surfaceUniforms.uCards.value.wrapS = surfaceUniforms.uCards.value.wrapT = THREE.ClampToEdgeWrapping;
-  surfaceUniforms.uSurfTint.value = arrayTexture(tint, SIZE); surfaceUniforms.uSurfBump.value = arrayTexture(bump, SIZE);
+  surfaceUniforms.uSurfTint.value = tint; surfaceUniforms.uSurfBump.value = bump;
   for (const t of old) t.dispose();
 }
 
