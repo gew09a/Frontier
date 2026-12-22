@@ -49,6 +49,9 @@ export function clip(dur: number, keys: readonly Key[], o: { out?: number; entry
   return { dur, tracks, out: o.out ?? 0.62, entry: o.entry ?? CONTACT - 0.12 };
 }
 
+/** The same clip with more channels keyed: a mouth that opens on every blow, whoever wrote the blow. */
+export const layer = (c: Clip, keys: readonly Key[]): Clip => ({ ...c, tracks: [...c.tracks, ...clip(c.dur, keys).tracks] });
+
 function sample(tr: Track, t: number): number {
   const n = tr.t.length;
   if (t <= tr.t[0]!) return tr.v[0]!;

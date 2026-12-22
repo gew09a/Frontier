@@ -1,12 +1,11 @@
 import * as THREE from 'three';
 import { CH, type Pose } from './channels.ts';
+import { from, front, to, twoBone } from './ik.ts';
 import { B, type Joint, type Rig, type SkeletonInstance } from './rig.ts';
 
 /** Pose channels → bone transforms. Two-bone IK for arms (in the grip frame) and legs (in root space). */
 
-const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
 const M = new THREE.Matrix4(), E = new THREE.Euler(0, 0, 0, 'YXZ');
-const from = new THREE.Vector3(), to = new THREE.Vector3(), mid = new THREE.Vector3(), front = new THREE.Vector3(), dir = new THREE.Vector3(), bend = new THREE.Vector3();
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qp = new THREE.Quaternion(), qh = new THREE.Quaternion(), qHand = new THREE.Quaternion(), qFoot = new THREE.Quaternion();
 const IDENT = new THREE.Quaternion();
 const tmpDir = new THREE.Vector3(), mainGrip = new THREE.Vector3();
@@ -14,36 +13,6 @@ const chestM = new THREE.Matrix4(), qChest = new THREE.Quaternion(), qGrip = new
 const GRIP_FOLLOW = 0.25;
 const hipsM = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1);
 
-/** Orientation whose -y runs along `d` and whose +z leans toward `f`. */
-function aim(d: THREE.Vector3, f: THREE.Vector3, out: THREE.Quaternion): void {
-  Y.copy(d).negate();
-  X.crossVectors(Y, f);
-  if (X.lengthSq() < 1e-8) X.set(1, 0, 0);
-  X.normalize();
-  Z.crossVectors(X, Y);
-  out.setFromRotationMatrix(M.makeBasis(X, Y, Z));
-}
-
-/**
- * Solve a hinge chain from `from` to `to`. `front` is where the limb's +z should face; the joint
- * itself moves along `sign * front` (+1 knees, -1 elbows). Unreachable targets straighten the limb.
- */
-function twoBone(l1: number, l2: number, sign: number, out1: THREE.Quaternion, out2: THREE.Quaternion): void {
-  dir.subVectors(to, from);
-  const reach = (l1 + l2) * 0.9995;
-  const d = Math.min(reach, Math.max(Math.abs(l1 - l2) + 0.02, dir.length()));
-  dir.normalize();
-  bend.copy(front).addScaledVector(dir, -front.dot(dir));
-  if (bend.lengthSq() < 1e-6) bend.set(0, 0, 1).addScaledVector(dir, -dir.z);
-  bend.normalize();
-  const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
-  const h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
-  mid.copy(from).addScaledVector(dir, a).addScaledVector(bend, h * sign);
-  const f = bend;
-  aim(tmpDir.copy(mid).sub(from).normalize(), f, out1);
-  to.copy(from).addScaledVector(dir, d);
-  aim(tmpDir.copy(to).sub(mid).normalize(), f, out2);
-}
 function setEuler(b: Joint, x: number, y: number, z: number): void {
   b.quaternion.setFromEuler(E.set(x, y, z, 'YXZ'));
 }

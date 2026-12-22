@@ -1,10 +1,12 @@
-import { abilitiesForClass, type Rarity } from '@frontier/shared';
+import { GOODS, THINGS, abilitiesForClass, type Rarity, type ThingId } from '@frontier/shared';
 import type { GameContext } from '../contracts.ts';
 import { surfaceAt } from '../render/vfx/surface.ts';
+import { createAmbience } from './ambience.ts';
 import type { SoundName } from './bank.ts';
-import type { Mixer, Playing } from './mixer.ts';
+import type { Mixer } from './mixer.ts';
+import { THING_SOUNDS, stepOf } from './table.ts';
 
-/** Feet, weather, rewards, buttons and my own pulse. */
+/** Feet, rewards, meals, buttons and my own pulse. The weather has its own module. */
 export interface WorldAudio { update(dt: number): void; dispose(): void }
 
 const RANK: Readonly<Record<Rarity, number>> = { common: 0, uncommon: 1, rare: 2, epic: 3 };
@@ -17,7 +19,9 @@ const ERROR_GAP_MS = 260;
 export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
   const { state, bus } = ctx;
   const spot = { x: 0, y: 0, z: 0 };
-  let wind: Playing | null = null, volcano: Playing | null = null;
+  const ambience = createAmbience(ctx, mix);
+  /** Things a tale asks for, whole or used up, as last seen. */
+  const whole = new Map<number, boolean>();
   let beat = 0, lastError = -1e9;
   const cooling = new Map<string, number>();
 
@@ -27,7 +31,7 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       if (!e) return;
       spot.x = ev.x; spot.y = ev.y; spot.z = ev.z;
       const heavy = (e.view?.radius ?? 0.5) > 0.8, own = e === me;
-      const name: SoundName = heavy ? 'step_heavy' : `step_${surfaceAt(state.zone, ev.x, ev.z)}`;
+      const name: SoundName = (e.kind === 'enemy' ? stepOf(e.def) : null) ?? (heavy ? 'step_heavy' : `step_${surfaceAt(state.zone, ev.x, ev.z)}`);
       mix.play(name, { at: own ? null : spot, gain: (own ? 0.85 : 0.7) * Math.min(1, 0.45 + e.speed / 11), rate: own ? 1 : 0.96 });
     }),
     bus.on('local:jump', () => { mix.play('jump'); }),
@@ -38,7 +42,24 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       const e = state.entities.get(ev.id);
       if (e) { spot.x = e.x; spot.y = e.y; spot.z = e.z; mix.play('level_up', { at: spot, gain: 0.45, prio: 3 }); }
     }),
-    bus.on('loot', (ev) => { let best = 0; for (const i of ev.items) best = Math.max(best, RANK[i.rarity]); if (ev.items.length) mix.play(LOOT[best]!); }),
+    bus.on('loot', (ev) => {
+      let best = 0;
+      for (const i of ev.items) best = Math.max(best, RANK[i.rarity]);
+      if (ev.items.length) mix.play(LOOT[best]!);
+      if (ev.from === 'quest') mix.play('tale_paid');
+      // Money last: it is what the ear waits for.
+      if (ev.goods && ev.from !== 'quest') mix.play('goods_take', { delay: ev.items.length ? 0.12 : 0 });
+      if ((ev.coins ?? 0) > 0) mix.play('coin_clink', { delay: ev.from === 'quest' ? 0.5 : ev.items.length || ev.goods ? 0.14 : 0 });
+    }),
+    bus.on('consume', (ev) => {
+      const e = state.entities.get(ev.id), name: SoundName = GOODS[ev.good]?.kind === 'food' ? 'eat' : 'drink';
+      if (!e) return;
+      spot.x = e.x; spot.y = e.y + 1.4; spot.z = e.z;
+      mix.play(name, { at: e === state.me ? null : spot, gain: e === state.me ? 1 : 0.6 });
+    }),
+    bus.on('learned', () => { mix.play('learned'); }),
+    bus.on('discovered', () => { mix.play('discovered'); }),
+    bus.on('local:zone', () => { whole.clear(); }),
     bus.on('local:target', (ev) => { if (ev.id !== null) mix.play('ui_target'); }),
     bus.on('local:castFail', () => { const now = performance.now(); if (now - lastError < ERROR_GAP_MS) return; lastError = now; mix.play('ui_error'); }),
   ];
@@ -68,17 +89,26 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
     mix.play('heartbeat', { gain: 0.6 + 0.55 * fear, rate: 1 + 0.08 * fear });
   };
 
+  /** Whoever used it up, it is heard where it stood. */
+  const things = (): void => {
+    for (const e of state.entities.values()) {
+      if (e.kind !== 'object' || !(e.def in THINGS)) continue;
+      const now = e.state !== 'dead', before = whole.get(e.id);
+      if (before === now) continue;
+      whole.set(e.id, now);
+      if (before !== true || now) continue;
+      spot.x = e.x; spot.y = e.y + 0.5; spot.z = e.z;
+      mix.play(THING_SOUNDS[e.def as ThingId], { at: spot });
+    }
+  };
+
   return {
     update(dt) {
-      // Loops are rendered last; keep asking until they exist.
-      if (!wind || wind.done) wind = mix.play('wind');
-      if (!volcano || volcano.done) volcano = mix.play('volcano');
-      const me = state.me;
-      // The mountain is north: walking toward it, the ground starts to hum.
-      if (me) volcano?.set(state.zone === 'sandbox' ? 0.55 + 0.75 * Math.min(1, Math.max(0, (12 - me.z) / 28)) : 0.5, 1);
+      ambience.update(dt);
+      things();
       readyTicks();
       pulse(dt);
     },
-    dispose() { for (const off of offs) off(); ctx.uiRoot.removeEventListener('pointerdown', click, true); wind?.stop(0.05); volcano?.stop(0.05); },
+    dispose() { for (const off of offs) off(); ctx.uiRoot.removeEventListener('pointerdown', click, true); ambience.dispose(); },
   };
 }

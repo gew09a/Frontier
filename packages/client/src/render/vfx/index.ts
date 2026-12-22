@@ -1,6 +1,7 @@
-import { PLAYER_SPEED, mulberry32 } from '@frontier/shared';
+import { ENEMIES, PLAYER_SPEED, mulberry32, type EnemyId } from '@frontier/shared';
 import type { ClientEntity, CreateModule } from '../../contracts.ts';
 import { createAuraLoops } from './auras.ts';
+import { createBeckon } from './beckon.ts';
 import { createBodies } from './bodies.ts';
 import { createBolts } from './bolts.ts';
 import { createCasting } from './casting.ts';
@@ -8,8 +9,10 @@ import { clamp01 } from './core/ease.ts';
 import { createStage, type PlayAt, type Seq } from './core/stage.ts';
 import { legs } from './core/glsl.ts';
 import { AUTO_SWING, AUTO_SWING_FALLBACK, HEAVY_AUTO } from './data/enemy.ts';
+import { DEATH, LORD_FALL, RETURN, WOUND, WOUND_PLAYER, fleshOf, passingOf } from './data/flesh.ts';
 import { CRIT, CRIT_RING, DOT, HEAL_DIRECT, HITS, HOT, HURT, IMMUNE } from './data/hits.ts';
 import { boltFor, breakBits, fadeBits, fxFor, TIER_SCALE } from './data/index.ts';
+import { COINS, consumeSeq, DISCOVERED, GOODS_TAKEN, LEARNED, TALE_PAID } from './data/moments.ts';
 import * as W from './data/world.ts';
 import { useDirector, type FireEvent, type Hit } from './director.ts';
 import { createPlace, heft } from './place.ts';
@@ -50,11 +53,14 @@ export const createVfx: CreateModule = (ctx) => {
   const volleys = createVolleys(ctx, stage, place, rng);
   const auras = createAuraLoops(ctx, stage, place, rng);
   const bodies = createBodies(ctx, stage, place, rng);
+  const beckon = createBeckon(ctx, stage, place, rng);
 
   /** Alternates mirrored swings per attacker, in step with the animation's own alternation. */
   const swings = new Map<number, number>();
 
   const at = (seq: Seq | undefined, p: PlayAt | null): void => { if (seq && p) stage.play(seq, p); };
+  /** Belongs to a person and walks along with them. */
+  const followed = (seq: Seq, id: number): void => { const p = place.under(id); if (p) { p.frame = stage.frames.acquire(id, 'feet'); stage.play(seq, p); } };
   const isEnemy = (e: ClientEntity | null): boolean => e?.kind === 'enemy';
   /** Bigger bodies take bigger hits, but not in proportion. */
   const bulk = (e: ClientEntity | null): number => (e ? Math.min(1.6, Math.max(0.75, Math.sqrt(place.height(e) / 1.9))) : 1);
@@ -92,6 +98,7 @@ export const createVfx: CreateModule = (ctx) => {
       // Players bleed light and steel; the school still shows when it is magic.
       const base = dst.kind === 'player' ? (ev.school === 'physical' ? HURT : HITS[ev.school]) : heavy ? HEAVY_AUTO : HITS[ev.school];
       stage.play(fx?.impact ?? base, p);
+      if (ev.school === 'physical') { const wound = dst.kind === 'player' ? WOUND_PLAYER : WOUND[fleshOf(dst.def)]; if (wound) stage.play(wound, p); }
       if (fx?.impactGround) { const y = p.y; p.y = ctx.groundHeight(dst.x, dst.z); p.x = dst.x; p.z = dst.z; p.scale = accent; stage.play(fx.impactGround, p); p.y = y; }
     }
     if (ev.crit) { const c = place.struck(ev.src, ev.dst); if (c) { clearOfHero(c, ev.src); c.scale = size * (def ? 0.85 + 0.15 * TIER_SCALE[h.tier] : 0.7); stage.play(CRIT, c); if (def) stage.play(CRIT_RING, c); } }
@@ -215,17 +222,36 @@ export const createVfx: CreateModule = (ctx) => {
       if (!e || !p) return;
       p.scale = isEnemy(e) ? Math.max(0.7, bulk(e) * 0.95) : 1;
       p.amount = isEnemy(e) ? Math.min(1.8, 0.5 + place.radius(e)) : 1;
-      stage.play(isEnemy(e) ? W.DEATH_ENEMY : W.DEATH_PLAYER, p);
-      if (isEnemy(e) && place.radius(e) > LORD) { const g = place.under(ev.id); if (g) { g.scale = place.radius(e) > GIANT ? 1 : 0.5; stage.play(W.GIANT_FALL, g); } } else if (isEnemy(e) && place.radius(e) > 0.8) shake(0.3, e.x, e.z);
+      const kind = passingOf(e.def);
+      stage.play(!isEnemy(e) ? W.DEATH_PLAYER : kind === 'ember' ? W.DEATH_ENEMY : DEATH[kind], p);
+      const lord = isEnemy(e) ? place.under(ev.id) : null;
+      if (lord && kind !== 'ember') { if (ENEMIES[e.def as EnemyId]?.crowd) stage.play(LORD_FALL[kind], lord); else if (place.radius(e) > 0.8) shake(0.22, e.x, e.z); }
+      // The great fall splits a furnace open. Only the Horde carries one.
+      else if (lord && place.radius(e) > LORD) { lord.scale = place.radius(e) > GIANT ? 1 : 0.5; stage.play(W.GIANT_FALL, lord); }
+      else if (lord && place.radius(e) > 0.8) shake(0.3, e.x, e.z);
       bodies.died(ev.id);
     }),
-    bus.on('respawn', (ev) => { const e = place.entity(ev.id); at(isEnemy(e) ? W.RESPAWN_ENEMY : W.RESPAWN_PLAYER, place.under(ev.id)); }),
+    bus.on('respawn', (ev) => {
+      const e = place.entity(ev.id), kind = e ? passingOf(e.def) : 'ember', p = place.under(ev.id);
+      if (p && isEnemy(e) && kind !== 'ember') p.scale = Math.max(0.7, bulk(e));
+      at(!isEnemy(e) ? W.RESPAWN_PLAYER : kind === 'ember' ? W.RESPAWN_ENEMY : RETURN[kind], p);
+    }),
     bus.on('level', (ev) => { const p = place.under(ev.id); if (p) { p.frame = stage.frames.acquire(ev.id, 'feet'); stage.play(W.LEVEL_UP, p); } }),
     bus.on('evade', (ev) => { const p = place.under(ev.id); if (p) { p.scale = Math.max(1, p.radius * 1.4); p.frame = stage.frames.acquire(ev.id, 'feet'); stage.play(W.EVADE, p); } }),
-    bus.on('loot', () => { if (state.me) at(W.LOOT_TAKEN, place.under(state.me.id)); }),
+    bus.on('loot', (ev) => {
+      if (!state.me) return;
+      if (ev.items.length > 0 && ev.from !== 'shop') at(W.LOOT_TAKEN, place.under(state.me.id));
+      if ((ev.coins ?? 0) > 0) at(COINS, place.under(state.me.id));
+      if (ev.goods && ev.from !== 'quest') at(GOODS_TAKEN, place.under(state.me.id));
+      if (ev.from === 'quest') followed(TALE_PAID, state.me.id);
+    }),
+    bus.on('consume', (ev) => followed(consumeSeq(ev.good), ev.id)),
+    bus.on('learned', () => { if (state.me) followed(LEARNED, state.me.id); }),
+    bus.on('discovered', () => { if (state.me) at(DISCOVERED, place.under(state.me.id)); }),
     bus.on('local:footstep', (ev) => {
       const e = place.entity(ev.id);
-      if (e && place.radius(e) > GIANT) { stage.play(W.GIANT_STEP, stage.aim(ev.x, ev.y, ev.z)); return; }
+      // The Silkmother is as big, but eight legs carry her: no single step weighs anything.
+      if (e && place.radius(e) > GIANT && fleshOf(e.def) !== 'ichor') { stage.play(W.GIANT_STEP, stage.aim(ev.x, ev.y, ev.z)); return; }
       // Walking is silent on the eye; only running kicks anything up.
       if (!e || e.speed < PLAYER_SPEED * 0.72) return;
       const under = surfaceAt(state.zone, ev.x, ev.z);
@@ -237,7 +263,7 @@ export const createVfx: CreateModule = (ctx) => {
     }),
     bus.on('local:jump', () => { if (state.me) at(W.JUMP_DUST, place.under(state.me.id)); }),
     bus.on('local:land', (ev) => { const p = state.me ? place.under(state.me.id) : null; if (p) { p.scale = 0.6 + 0.5 * clamp01(ev.speed / 12); stage.play(W.LAND_DUST, p); } }),
-    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); bodies.clear(); swings.clear(); }),
+    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); bodies.clear(); beckon.clear(); swings.clear(); }),
   ];
 
   let time = 0;
@@ -255,6 +281,7 @@ export const createVfx: CreateModule = (ctx) => {
       volleys.update();
       auras.update(dt, time);
       bodies.update(dt, time);
+      beckon.update(dt, time);
       stage.flush();
     },
     dispose() {

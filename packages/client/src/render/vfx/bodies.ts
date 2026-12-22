@@ -6,10 +6,11 @@ import { Glyph } from './core/glyphs.ts';
 import type { BurstSpec } from './core/particles.ts';
 import { RAMP_ID } from './core/ramps.ts';
 import type { Stage } from './core/stage.ts';
+import { PASSING, passingOf } from './data/flesh.ts';
 import { CRUMBLE } from './data/world.ts';
 import type { Place } from './place.ts';
 
-/** What happens to the fallen: the loot beam, and the last second in which a corpse turns to ash. */
+/** What happens to the fallen: the loot beam, and the last second in which a corpse turns to ash, or soil. */
 export interface Bodies {
   died(id: number): void;
   update(dt: number, time: number): void;
@@ -19,7 +20,7 @@ export interface Bodies {
 const CRUMBLE_MS = 1100, RANGE_SQ = 45 * 45;
 const SPARKLE: BurstSpec = { shape: 'shard', n: 1, ramp: 'gold', stage: [0, 2], glow: 1, life: [700, 1100], size: [0.05, 0.09], long: 1.8, curve: 'soft', from: { k: 'disc', r: 0.45, y: 0.15 }, up: [0.9, 2], drag: 0.4 };
 
-interface Fallen { id: number; at: number; crumbling: boolean; x: number; z: number; radius: number; view: ClientEntity['view'] }
+interface Fallen { id: number; at: number; crumbling: boolean; x: number; z: number; radius: number; def: string; view: ClientEntity['view'] }
 
 export function createBodies(ctx: GameContext, stage: Stage, place: Place, rng: Rng): Bodies {
   const fallen = new Map<number, Fallen>();
@@ -30,7 +31,8 @@ export function createBodies(ctx: GameContext, stage: Stage, place: Place, rng: 
   const crumble = (f: Fallen): void => {
     const p = stage.aim(f.x, ctx.groundHeight(f.x, f.z), f.z);
     p.scale = Math.max(0.6, f.radius * 1.5); p.amount = Math.min(1.8, 0.6 + f.radius);
-    stage.play(CRUMBLE, p);
+    const kind = passingOf(f.def);
+    stage.play(kind === 'ember' ? CRUMBLE : PASSING[kind], p);
   };
 
   const beam = (e: ClientEntity, dt: number, time: number): void => {
@@ -48,7 +50,7 @@ export function createBodies(ctx: GameContext, stage: Stage, place: Place, rng: 
     died(id) {
       const e = place.entity(id);
       if (!e || e.kind !== 'enemy') return;
-      fallen.set(id, { id, at: ctx.state.serverNow(), crumbling: false, x: e.x, z: e.z, radius: place.radius(e), view: e.view });
+      fallen.set(id, { id, at: ctx.state.serverNow(), crumbling: false, x: e.x, z: e.z, radius: place.radius(e), def: e.def, view: e.view });
     },
     update(dt, time) {
       const now = ctx.state.serverNow(), me = ctx.state.me;

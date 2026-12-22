@@ -1,3 +1,4 @@
+import { valeScenarios } from './vale.ts';
 import type { Actor, FakeWorld } from './world.ts';
 
 /** One staged moment per effect. `times` are the six frames of its contact sheet, in seconds. */
@@ -20,7 +21,8 @@ const shot = (cls: string, abil: string, dist: number, times: readonly number[],
     w.after(PRE * 1000, () => w.press(h, abil, t, { crit: o.crit }));
   },
 });
-const enemy = (def: string, abil: string, dist: number, times: readonly number[], x: { yaw?: number; pitch?: number; hero?: string; stop?: number; interrupt?: boolean } = {}): Scenario => ({
+export type EnemyStage = (def: string, abil: string, dist: number, times: readonly number[], x?: { yaw?: number; pitch?: number; hero?: string; stop?: number; interrupt?: boolean }) => Scenario;
+const enemy: EnemyStage = (def, abil, dist, times, x = {}) => ({
   times: times.map((t) => t + PRE), yaw: x.yaw ?? 0, ...(x.pitch === undefined ? {} : { pitch: x.pitch }),
   run(w, o) {
     const h = hero(w, x.hero ?? 'warrior', o), e = foe(w, def, 0, dist, o, h);
@@ -35,6 +37,7 @@ const ally = (abil: string, times: readonly number[], later?: (w: FakeWorld, h: 
 });
 
 export const SCENARIOS: Readonly<Record<string, Scenario>> = {
+  ...valeScenarios({ enemy, hero, foe, base }),
   shield_slam: shot('warrior', 'shield_slam', 2.3, [0.05, 0.16, 0.21, 0.25, 0.33, 0.5]),
   cleave: shot('warrior', 'cleave', 2.6, [0.08, 0.17, 0.2, 0.24, 0.32, 0.5], (w, h, _t, o) => { foe(w, 'skirmisher', 2.4, 2.0, o, h); foe(w, 'cultist', -2.7, 1.8, o, h); }),
   shield_bash: shot('warrior', 'shield_bash', 2.2, [0.06, 0.14, 0.18, 0.26, 0.6, 1.6]),

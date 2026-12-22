@@ -25,7 +25,7 @@ const RIG: RigSpec = {
   ],
 };
 
-function longbow(b: Body): void {
+export function longbow(b: Body): void {
   const limbPath = (s: number): V3[] => [[0, -0.02, s * 0.08], [0, -0.035, s * 0.3], [0, 0.02, s * 0.58], [0, 0.15, s * 0.82], [0, 0.17, s * 0.93], [0, 0.11, s * 1.0]];
   for (const s of [-1, 1]) {
     b.part('handL', tube(limbPath(s), [0.036, 0.042, 0.036, 0.026, 0.02, 0.008], 5, 0.7), { c: (f) => (Math.abs(f.z) > 0.86 ? PAL.brass : Math.abs(f.z) < 0.24 ? PAL.leatherDark : PAL.wood), v: 0.08 });

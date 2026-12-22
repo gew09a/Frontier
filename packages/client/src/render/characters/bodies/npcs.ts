@@ -9,7 +9,7 @@ import { HERO_RIG } from './warrior.ts';
 
 /** Townsfolk. Same skeleton as the heroes, plainer cloth, one big readable prop each. */
 
-const FOLK_RIG: RigSpec = { ...HERO_RIG, shoulderX: 0.25, hipW: 0.13, extras: [
+export const FOLK_RIG: RigSpec = { ...HERO_RIG, shoulderX: 0.25, hipW: 0.13, extras: [
   { name: 'skirtF', parent: 'hips', pos: [0, 0.92, 0.15], drive: { k: 'skirt', face: 'F', amount: 0.75 } },
   { name: 'skirtB', parent: 'hips', pos: [0, 0.92, -0.15], drive: { k: 'skirt', face: 'B', amount: 0.75 } },
   { name: 'cape0', parent: 'chest', pos: [0, 1.42, -0.17], drive: { k: 'cloth', stiff: 50, lift: 0.07, back: 0.08, min: 0.03, max: 1 } },
@@ -17,9 +17,9 @@ const FOLK_RIG: RigSpec = { ...HERO_RIG, shoulderX: 0.25, hipW: 0.13, extras: [
   { name: 'lamp', parent: 'handR', pos: [-0.25, 0.86, 0.86], drive: { k: 'hang', stiff: 30, swing: 0.3 } },
 ] };
 
-interface FolkLook { tunic: string; trim: string; sleeve: string; legs: string; skin: string; hair: string; boots?: string; belly?: number; beard?: string; long?: number; bareHead?: boolean }
+export interface FolkLook { tunic: string; trim: string; sleeve: string; legs: string; skin: string; hair: string; boots?: string; belly?: number; beard?: string; long?: number; bareHead?: boolean }
 
-function folk(b: Body, o: FolkLook): void {
+export function folk(b: Body, o: FolkLook): void {
   const fat = o.belly ?? 0, tunic: Paint = { c: o.tunic, v: 0.06 }, skin: Paint = { c: o.skin, v: 0.03 }, face: Paint = { ...skin, glow: 0.2 }, hair: Paint = { c: o.hair, v: 0.08 };
   b.part('hips', loft([{ y: -0.14, rx: 0.12, rz: 0.12 }, { y: 0, rx: 0.19 + fat, rz: 0.15 + fat }, { y: 0.14, rx: 0.18 + fat, rz: 0.145 + fat }], { n: 9 }), { c: o.legs });
   b.part('spine', loft([{ y: -0.05, rx: 0.17 + fat, rz: 0.14 + fat * 1.3, z: fat * 0.4 }, { y: 0.08, rx: 0.185 + fat * 1.1, rz: 0.15 + fat * 1.6, z: fat * 0.5 }, { y: 0.18, rx: 0.2 + fat * 0.8, rz: 0.155 + fat, z: fat * 0.3 }], { n: 10 }), tunic);
@@ -52,7 +52,7 @@ function folk(b: Body, o: FolkLook): void {
   });
 }
 
-const FRIEND = { rig: FOLK_RIG, rim: '#ffe6bd', headScale: 1.1, muzzle: { bone: 'handR', at: [0, 0, 0.9] as V3 } };
+export const FRIEND = { rig: FOLK_RIG, rim: '#ffe6bd', headScale: 1.1, muzzle: { bone: 'handR', at: [0, 0, 0.9] as V3 } };
 
 export const villager: CharacterDefinition = {
   ...FRIEND, height: 1.98, anim: folkAnims(FOLK_RIG, {}),

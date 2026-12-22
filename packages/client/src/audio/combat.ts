@@ -2,10 +2,10 @@ import type { ClientEntity, GameContext } from '../contracts.ts';
 import type { BeatSink, Director, FireEvent, Flight, Warning } from '../render/vfx/director.ts';
 import { abilityOf } from '../render/vfx/director.ts';
 import { shapeSdf, toShapeSpace } from '../render/vfx/telegraphShape.ts';
-import type { SoundName } from './bank.ts';
+import { soundDef, type SoundName } from './bank.ts';
 import type { Graph } from './graph.ts';
 import type { Mixer, Playing } from './mixer.ts';
-import { autoSwing, barkOf, material, schoolHit, soundsFor } from './table.ts';
+import { autoSwing, barkOf, deathOf, material, pitchOf, schoolHit, soundsFor } from './table.ts';
 
 /** Everything a fight says out loud. Listens to the same beats as the effects. */
 export interface CombatAudio { update(): void; dispose(): void }
@@ -32,8 +32,8 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
   const spot = { x: 0, y: 0, z: 0 };
   const on = (e: ClientEntity | null): typeof spot | null => { if (!e) return null; spot.x = e.x; spot.y = e.y + 1; spot.z = e.z; return spot; };
   /** My own actions sit in the middle, a touch louder than the same thing done by others. */
-  const from = (e: ClientEntity | null, name: SoundName, gain = 1, delay = 0): Playing | null =>
-    e ? mix.play(name, { at: mine(e.id) ? null : on(e), gain: mine(e.id) ? gain : gain * 0.82, delay }) : null;
+  const from = (e: ClientEntity | null, name: SoundName, gain = 1, delay = 0, rate = 1): Playing | null =>
+    e ? mix.play(name, { at: mine(e.id) ? null : on(e), gain: mine(e.id) ? gain : gain * 0.82, delay, rate }) : null;
 
   const sink: BeatSink = {
     press(abil) {
@@ -46,7 +46,7 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
       if (s.release) from(src, s.release);
       else if (!def && src?.kind === 'player') { if (src.def === 'ranger') from(src, 'bow_loose', 0.62); else if (src.def === 'mage') from(src, 'arcane_tap'); }
       if (s.after && ev.abil === 'volley') { const t = get(ev.target); mix.play(s.after[0], { at: on(t), delay: s.after[1] }); }
-      if (ev.abil === 'e_call_cinders') graph.duck(0.5, 1.2);
+      if (ev.abil === 'e_call_cinders' || ev.abil === 'e_call_dead') graph.duck(0.5, 1.2);
     },
     swing(ev: FireEvent, def) {
       const src = get(ev.src), s = soundsFor(ev.abil, def);
@@ -124,7 +124,7 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
       for (const x of casts) if (x.id === e.id && x.abil === c.abil) { t = x; break; }
       if (!t) {
         const name = s.castLoop ?? s.castOnce!, left = Math.max(0.2, (c.end - now) / 1000);
-        const length = s.castOnce === 'dread_charge' ? 2.6 : 1.4;
+        const length = soundDef(name).len;
         t = { id: e.id, abil: c.abil, loop: s.castLoop !== undefined, voice: from(e, name, s.castLoop ? 0.5 : 1), seen: frame };
         if (!t.loop) t.voice?.set(1, length / left);
         casts.push(t);
@@ -158,7 +158,7 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
       const e = get(ev.id), name = e ? barkOf(e.def) : null, now = performance.now();
       if (!e || !name || now - (barked.get(ev.id) ?? -1e9) < BARK_GAP_MS) return;
       barked.set(ev.id, now);
-      from(e, name);
+      from(e, name, 1, 0, pitchOf(e.def));
     }),
     bus.on('aura', (ev) => {
       if (!ev.on) return;
@@ -168,7 +168,7 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
     bus.on('death', (ev) => {
       const e = get(ev.id);
       barked.delete(ev.id);
-      if (mine(ev.id)) { mix.play('death_player'); graph.duck(0.7, 3); } else from(e, big(e) ? 'death_big' : 'death_enemy');
+      if (mine(ev.id)) { mix.play('death_player'); graph.duck(0.7, 3); } else if (e) from(e, deathOf(e.def), 1, 0, pitchOf(e.def));
     }),
     bus.on('local:zone', () => { for (const c of casts) c.voice?.stop(0.05); casts.length = 0; barked.clear(); riser?.voice.stop(0.05); riser = null; }),
   ];

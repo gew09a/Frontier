@@ -3,6 +3,7 @@ import { SCHOOL_RAMP } from '../core/ramps.ts';
 import type { Seq } from '../core/stage.ts';
 import { ENEMY_FX } from './enemy.ts';
 import { PLAYER_FX } from './player.ts';
+import { VALE_FX } from './vale.ts';
 import type { AbilityFx, BoltStyle, CastFx } from './types.ts';
 
 /** Impact size when an ability has no impact of its own. */
@@ -37,7 +38,7 @@ const cache = new Map<string, AbilityFx | undefined>();
 export function fxFor(abil: string): AbilityFx | undefined {
   if (cache.has(abil)) return cache.get(abil);
   const def = ABILITIES[abil] ?? ENEMY_ABILITIES[abil];
-  const fx = PLAYER_FX[abil] ?? ENEMY_FX[abil] ?? (def ? fallback(def) : undefined);
+  const fx = PLAYER_FX[abil] ?? ENEMY_FX[abil] ?? VALE_FX[abil] ?? (def ? fallback(def) : undefined);
   cache.set(abil, fx);
   return fx;
 }

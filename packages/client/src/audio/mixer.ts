@@ -13,6 +13,8 @@ export interface PlayOptions {
   rate?: number;
   /** Seconds from now. */
   delay?: number;
+  /** Level a loop starts at, as `set` counts it. Without this a quiet bed would open with a blip. */
+  start?: number;
   /** Raise or lower the bank's priority. */
   prio?: number;
 }
@@ -72,14 +74,14 @@ export function createMixer(graph: Graph, take: (name: SoundName) => AudioBuffer
       const src = ctx.createBufferSource(), gain = ctx.createGain(), pan = ctx.createStereoPanner();
       src.buffer = buf; src.loop = loop; src.playbackRate.value = rate;
       const base = level * grant.gain * (1 - random() * LEVEL_SPREAD * spread);
-      gain.gain.value = base;
+      gain.gain.value = base * (o.start ?? 1);
       pan.pan.value = placed.pan;
       if (placed.cutoff < 15_000) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = placed.cutoff; lp.Q.value = 0.3; src.connect(lp).connect(gain); } else src.connect(gain);
       gain.connect(pan).connect(graph.bus(def.bus ?? 'sfx'));
       src.start(now + grant.delay + (o.delay ?? 0));
 
       const slot: Slot = { src, gain, base, live: true }, index = grant.slot;
-      let lastGain = 1, lastRate = rate;
+      let lastGain = o.start ?? 1, lastRate = rate;
       slots[index] = slot;
       src.onended = () => { slot.live = false; if (slots[index] === slot) { slots[index] = null; table.release(index); } pan.disconnect(); };
       return {

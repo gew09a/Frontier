@@ -70,6 +70,7 @@ export const IMMUNE: Seq = [
 /** One tick of a damage-over-time effect. Barely there. */
 export const DOT: Readonly<Partial<Record<School, Seq>>> = {
   nature: [{ k: 'burst', shape: 'puff', n: 4, ramp: 'nature', stage: [0, 2.6], glow: 0.3, life: [380, 620], size: [0.06, 0.12], from: { k: 'ball', r: 0.35 }, out: [0.4, 1.2], up: [0.8, 2], gravity: 13, bounce: 0, align: 'tumble' }],
+  physical: [{ k: 'burst', shape: 'shard', n: 6, ramp: 'blood', stage: [0, 2.4], glow: 0.12, life: [340, 600], size: [0.05, 0.09], long: 1.8, stretch: 0.14, from: { k: 'ball', r: 0.25 }, out: [0.4, 1.4], up: [0.4, 1.6], gravity: 16, bounce: 0 }],
   fire: [{ k: 'burst', shape: 'flame', n: 4, ramp: 'fire', stage: [0.4, 3.4], glow: 1, life: [260, 420], size: [0.1, 0.18], from: { k: 'ball', r: 0.35 }, up: [1, 2] }],
 };
 

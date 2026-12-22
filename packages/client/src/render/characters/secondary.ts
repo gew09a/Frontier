@@ -49,13 +49,27 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
         // Chest links hang in world space, so the torso's own lean is cancelled out.
         const cancel = rig.parent[x.bone] === B.chest || rig.parent[x.bone] === B.head ? torso * alive : 0;
         const tx = THREE.MathUtils.clamp(dr.back + dr.lift * i.fwd - i.vy * 0.05 - cancel + flap, dr.min ?? -0.3, dr.max ?? 1.5) * (0.25 + 0.75 * alive);
-        const tz = THREE.MathUtils.clamp((dr.side ?? 0) - yawRate * 0.07 - i.side * 0.04 - (cancel ? torsoZ : 0), -0.6, 0.6);
+        const wag = dr.wag ? dr.wag * (Math.sin(st.t * 2.3 + link) + 0.6 * Math.sin(st.t * 0.9 + 2)) * alive : 0;
+        const tz = THREE.MathUtils.clamp((dr.side ?? 0) + wag - yawRate * 0.07 - i.side * 0.04 - (cancel ? torsoZ : 0), -0.6, 0.6);
         const n = 2, h = dt / n, damp = 2 * Math.sqrt(dr.stiff) * 0.55;
         for (let s = 0; s < n; s++) {
           a[o + 1] = a[o + 1]! + ((tx - a[o]!) * dr.stiff - a[o + 1]! * damp) * h; a[o] = a[o]! + a[o + 1]! * h;
           a[o + 3] = a[o + 3]! + ((tz - a[o + 2]!) * dr.stiff - a[o + 3]! * damp) * h; a[o + 2] = a[o + 2]! + a[o + 3]! * h;
         }
         b.quaternion.setFromEuler(E.set(Math.max(dr.min ?? -0.3, a[o]!), 0, a[o + 2]!));
+        break;
+      }
+      case 'ear': {
+        // Two clocks that rarely agree: a flick every few seconds, never on the beat.
+        const n = Math.sin(st.t * 1.7 + x.slot * 2.4) * Math.sin(st.t * 0.63 + x.slot), flick = n > 0.86 ? Math.sin(st.t * 38) * (n - 0.86) * 4 : 0;
+        const fold = dr.back * THREE.MathUtils.clamp(i.fwd * 0.11 + i.cast + i.dead, 0, 1), s = 1 - Math.exp(-dt * 14);
+        a[o] = a[o]! + (fold - a[o]!) * s;
+        b.quaternion.setFromEuler(E.set(-a[o]! + flick * 0.5, 0, dr.side * (-0.25 * a[o]! + flick)));
+        break;
+      }
+      case 'twitch': {
+        const ph = st.t * dr.rate + x.slot * 1.9, k = dr.amount * alive * Math.max(0, Math.sin(ph) * Math.sin(ph * 0.37 + 1)) ** 2;
+        b.quaternion.setFromEuler(E.set(k * Math.sin(ph * 13), 0, k * Math.cos(ph * 11)));
         break;
       }
       case 'skirt': {
@@ -95,7 +109,7 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
         b.quaternion.copy(q.invert()).multiply(qs.setFromEuler(E.set(a[o]!, 0, a[o + 2]!)));
         break;
       }
-      case 'topple': case 'fire': case 'smoke': {
+      case 'topple': case 'fire': case 'smoke': case 'gone': case 'left': {
         // Seconds since death; someone who arrives later sees the end of it, not a replay.
         a[o] = i.dead <= 0 ? 0 : a[o] === 0 && i.dead > 0.99 ? 99 : a[o]! + dt;
         const dead = a[o]!;
@@ -103,8 +117,11 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
           const t = Math.max(0, dead - dr.after) / dr.secs, k = t < 1 ? t * t : 1 - 0.09 * Math.abs(Math.sin((t - 1) * 6)) * Math.exp((1 - t) * 3.2);
           b.quaternion.setFromEuler(E.set((dr.rx ?? 0) * k, 0, (dr.rz ?? 0) * k));
           b.position.set(px, py - (dr.drop ?? 0) * Math.min(1, t * t), pz);
+        } else if (dr.k === 'gone' || dr.k === 'left') {
+          const t = THREE.MathUtils.clamp((dead - dr.after) / dr.secs, 0, 1), k = dead <= 0 ? 0 : t * t * (3 - 2 * t);
+          b.scale.setScalar(Math.max(0.0001, dr.k === 'gone' ? 1 - k : k));
         } else if (dr.k === 'fire') {
-          const lit = dr.after === undefined ? 1 : THREE.MathUtils.clamp((dead - dr.after) / 0.9, 0, 1), f = st.t * 9 + x.slot * 2.3;
+          const lit = dr.dies ? alive : dr.after === undefined ? 1 : THREE.MathUtils.clamp((dead - dr.after) / 0.9, 0, 1) * (dr.lasts === undefined ? 1 : THREE.MathUtils.clamp((dr.after + dr.lasts - dead) / 1.2, 0, 1)), f = st.t * 9 + x.slot * 2.3;
           b.scale.set(0.0001 + lit * (0.96 + 0.07 * Math.sin(f * 1.3)), 0.0001 + lit * (0.94 + 0.13 * Math.sin(f) + 0.08 * Math.sin(f * 2.3)), 0.0001 + lit * (0.96 + 0.07 * Math.cos(f * 1.1)));
           b.quaternion.setFromEuler(E.set(0.07 * Math.sin(f * 0.6), 0, 0.09 * Math.sin(f * 0.45 + 1)));
         } else {
@@ -115,7 +132,7 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
         break;
       }
       case 'jaw': b.quaternion.setFromEuler(E.set(p[CH.jaw]!, 0, 0)); break;
-      case 'prop': b.scale.setScalar(Math.max(0.0001, p[CH.prop]!)); break;
+      case 'prop': b.scale.setScalar(Math.max(0.0001, dr.alt ? -p[CH.prop]! : p[CH.prop]!)); break;
       case 'string': {
         // Bowstring midpoint and arrow: pinned exactly to the draw hand, wherever the clip put it.
         const k = THREE.MathUtils.clamp(p[CH.draw]!, 0, 1);

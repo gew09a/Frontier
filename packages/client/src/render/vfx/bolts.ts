@@ -50,6 +50,26 @@ export function createBolts(ctx: GameContext, stage: Stage, place: Place, direct
         side.set(Math.cos(a), Math.sin(a), -0.6).applyQuaternion(q).multiplyScalar(k * 1.15);
         stage.solids.put('shard', x + side.x, y + side.y, z + side.z, q, k * 0.36, k * 0.36, k * 1.7, ramp, 1.1, 1);
       }
+    } else if (s.head === 'boulder') {
+      roll.setFromAxisAngle(side.set(1, 0.3, 0).normalize(), time * 13 + seed); q.multiply(roll);
+      stage.solids.put('chunk', x, y, z, q, k * 1.1, k, k, ramp, 0.6, 0);
+    } else if (s.head === 'glob') {
+      // Three lumps that keep changing places: water that has not decided on a shape.
+      const w = 0.12 * Math.sin(time * 31 + seed);
+      stage.solids.put('puff', x, y, z, q, k * (1 - w), k * (1 - w), k * (1.25 + w * 2), ramp, 0.8, 0.35);
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI * 2) / 3 + time * 12;
+        side.set(Math.cos(a), Math.sin(a), -0.7 - i * 0.3).applyQuaternion(q).multiplyScalar(k * 0.52);
+        stage.solids.put('puff', x + side.x, y + side.y, z + side.z, q, k * 0.5, k * 0.5, k * 0.62, ramp, 0.2 + i * 0.5, 0.5);
+      }
+      stage.solids.put('shard', x + dir.x * k * 0.3, y + dir.y * k * 0.3, z + dir.z * k * 0.3, q, k * 0.4, k * 0.4, k * 0.9, ramp, 0, 0.8);
+    } else if (s.head === 'web') {
+      stage.solids.put('chunk', x, y, z, q, k, k, k, ramp, 1, 0.1);
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 + time * 6;
+        side.set(Math.cos(a), Math.sin(a), -0.9 - (i % 2) * 0.7).applyQuaternion(q).multiplyScalar(k * 0.8);
+        stage.solids.put('shard', x + side.x, y + side.y, z + side.z, q, k * 0.12, k * 0.12, k * 3.2, ramp, 0.4, 0.3);
+      }
     } else {
       // Dread: a burning heart behind obsidian teeth that open and close as it comes.
       stage.solids.put('chunk', x, y, z, q, k * 0.92, k * 0.92, k * 1.1, ramp, 0.4, 1);

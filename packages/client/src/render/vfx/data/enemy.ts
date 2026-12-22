@@ -1,5 +1,6 @@
 import type { Seq } from '../core/stage.ts';
 import type { AbilityFx } from './types.ts';
+import { VALE_SWING } from './vale.ts';
 import { HITS } from './hits.ts';
 
 const DEG = Math.PI / 180;
@@ -63,6 +64,8 @@ export const ENEMY_FX: Readonly<Record<string, AbilityFx>> = {
     land: [...quake(5.2, 17), { k: 'shake', amount: 0.6 }],
   },
   e_hurl_rock: {
+    // The brute's hand opens this long before the boulder lands (agreed with the animation side).
+    thrown: { what: 'rock', ms: 460, arc: 0.16 },
     cast: {
       anchor: 'handL',
       gather: { shape: 'chunk', ramp: 'ash', rate: [16, 0], r: 0.9, size: 0.1, long: 1, glow: 0, stage: [1.4, 0.6] },
@@ -84,6 +87,7 @@ export const ENEMY_FX: Readonly<Record<string, AbilityFx>> = {
     ],
   },
   e_cinderfall: {
+    thrown: { what: 'meteor', ms: 560, arc: 0 },
     cast: {
       anchor: 'muzzle',
       gather: { shape: 'flame', ramp: 'ember', rate: [14, 34], r: 1.2, size: 0.14, long: 1.6, glow: 1, stage: [2.8, 0.2] },
@@ -174,6 +178,7 @@ export const AUTO_SWING: Readonly<Record<string, Seq>> = {
     { k: 'burst', at: 70, shape: 'puff', n: 12, ramp: 'haze', stage: [0.4, 2.8], life: [380, 700], size: [0.35, 0.7], curve: 'puff', along: [6, 12], cone: 1.0, up: [-1, 0.6], drag: 3.4, align: 'tumble', spin: [1, 3] },
     { k: 'burst', at: 60, shape: 'shard', n: 14, ramp: 'ember', stage: [0, 3], glow: 1, life: [260, 520], size: [0.08, 0.16], long: 2.2, stretch: 0.2, along: [6, 14], cone: 1.0, up: [-2, 1.5], drag: 2 },
   ],
+  ...VALE_SWING,
   cinderling: [{ k: 'burst', shape: 'flame', n: 5, ramp: 'ember', stage: [0.2, 3.4], glow: 1, life: [180, 320], size: [0.1, 0.18], long: 1.5, along: [3, 6], cone: 0.7, drag: 5 }],
 };
 export const AUTO_SWING_FALLBACK = AUTO_SWING.skirmisher!;

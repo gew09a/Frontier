@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { layBeast, layCrawler, type BeastPlan, type CrawlerPlan } from './plans.ts';
 
 /**
  * Rest pose: standing straight, arms and legs hanging along -y, every bone axis-aligned. Limb
@@ -16,7 +17,11 @@ export const B: Readonly<Record<BoneName, number>> = Object.fromEntries(BONE_NAM
 /** How an extra bone moves. Springs react to speed, turning and vertical motion. */
 export type Drive =
   /** Hanging cloth/tail link. `k` stiffness, `lift` radians per m/s, `back` rest angle, `rest` clamp toward the body. */
-  | { k: 'cloth'; stiff: number; lift: number; back: number; min?: number; max?: number; side?: number; flutter?: number }
+  | { k: 'cloth'; stiff: number; lift: number; back: number; min?: number; max?: number; side?: number; flutter?: number; /** Swings lazily from side to side: tails. */ wag?: number }
+  /** An ear: laid back by speed, flicking at flies. `side` -1 right, +1 left; `back` how far it folds. */
+  | { k: 'ear'; side: -1 | 1; back: number }
+  /** Twitches now and then, all by itself: feelers, things that should not move. */
+  | { k: 'twitch'; amount: number; rate: number }
   /** Skirt panel pushed by the thighs: which way it faces. */
   | { k: 'skirt'; face: 'F' | 'B' | 'L' | 'R'; amount: number }
   /** Free-floating object: bob height/speed. */
@@ -25,11 +30,15 @@ export type Drive =
   | { k: 'hang'; stiff: number; swing: number }
   /** Falls over once its owner is dead: angles, how far it drops, seconds before it starts and seconds it takes. */
   | { k: 'topple'; rx?: number; rz?: number; drop?: number; after: number; secs: number }
-  /** Flames: always burning, or only `after` seconds dead. */
-  | { k: 'fire'; after?: number }
+  /** Vanishes, or turns up, once its owner has been used up: what was taken, what is left in its place. */
+  | { k: 'gone'; after: number; secs: number } | { k: 'left'; after: number; secs: number }
+  /** Flames: always burning, or only `after` seconds dead, and then for `lasts` seconds. */
+  | { k: 'fire'; after?: number; lasts?: number; /** Goes out with its owner: candles. */ dies?: boolean }
   /** Puff of smoke climbing `h` in a loop, once dead. */
   | { k: 'smoke'; h: number; phase: number }
-  | { k: 'jaw' } | { k: 'string'; axis: 'y'; pull: number } | { k: 'prop' }
+  | { k: 'jaw' } | { k: 'string'; axis: 'y'; pull: number } 
+  /** Shown by the `prop` channel. A hand can hold one of two things: `alt` appears for negative values. */
+  | { k: 'prop'; alt?: boolean }
   /** Scaled by the view with cast intensity. */
   | { k: 'glow' } | { k: 'none' };
 
@@ -43,6 +52,8 @@ export interface RigSpec {
   upperArm: number; foreArm: number;
   /** Knees bend this way: 1 forward (default), -1 digitigrade look handled by foot geometry. */
   extras?: readonly ExtraBone[];
+  /** Four or eight legs: joints are laid out from this instead, and another motor drives them. See plans.ts. */
+  plan?: BeastPlan | CrawlerPlan;
 }
 
 export interface Rig {
@@ -58,7 +69,26 @@ export interface Rig {
 export function createRig(spec: RigSpec): Rig {
   const names: string[] = [...BONE_NAMES], parents: number[] = [], rest: number[] = [];
   const at = (p: number, x: number, y: number, z: number) => { parents.push(p); rest.push(x, y, z); };
-  const s = spec, sz = s.shoulderZ ?? 0;
+  const index: Record<string, number> = { ...B };
+  const more = (name: string, p: number, x: number, y: number, z: number): number => { index[name] = names.length; names.push(name); at(p, x, y, z); return index[name]; };
+  if (spec.plan?.k === 'beast') layBeast(spec.plan, at, more); else if (spec.plan) layCrawler(spec.plan, at, more); else layBiped(spec, at);
+
+  const extras: Rig['extras'] = [];
+  for (const e of spec.extras ?? []) {
+    const p = index[e.parent];
+    if (p === undefined) throw new Error(`extra bone ${e.name}: unknown parent ${e.parent}`);
+    extras.push({ bone: more(e.name, p, ...e.pos), drive: e.drive, slot: extras.length });
+  }
+  return { spec, names, index, parent: Int16Array.from(parents), rest: Float32Array.from(rest), extras };
+}
+
+/** Pushes one base bone: parent, then its place in the rest pose. In the order of BONE_NAMES. */
+export type PutBone = (parent: number, x: number, y: number, z: number) => void;
+/** Adds a named bone after the base ones and says which index it got. */
+export type AddBone = (name: string, parent: number, x: number, y: number, z: number) => number;
+
+function layBiped(s: RigSpec, at: PutBone): void {
+  const sz = s.shoulderZ ?? 0;
   at(-1, 0, 0, 0); at(-1, 0, 0, 0); at(B.root, 0, s.hipY, 0);
   at(B.hips, 0, s.spineY, 0); at(B.spine, 0, s.chestY, 0); at(B.chest, 0, s.neckY, s.neckZ ?? 0);
   for (const d of [-1, 1]) {
@@ -72,18 +102,6 @@ export function createRig(spec: RigSpec): Rig {
   }
   const hand = s.shoulderY - s.upperArm - s.foreArm;
   at(B.handR, -s.shoulderX, hand, sz); at(B.handL, s.shoulderX, hand, sz);
-
-  const index: Record<string, number> = { ...B };
-  const extras: Rig['extras'] = [];
-  for (const e of spec.extras ?? []) {
-    const p = index[e.parent];
-    if (p === undefined) throw new Error(`extra bone ${e.name}: unknown parent ${e.parent}`);
-    index[e.name] = names.length;
-    extras.push({ bone: names.length, drive: e.drive, slot: extras.length });
-    names.push(e.name);
-    at(p, ...e.pos);
-  }
-  return { spec, names, index, parent: Int16Array.from(parents), rest: Float32Array.from(rest), extras };
 }
 
 /**

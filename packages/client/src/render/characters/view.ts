@@ -105,8 +105,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setCasting(cast: { school: School; kind: string } | null, progress = 0) {
       if (!cast) { casting = false; anim.cast(null, 0); return; }
       casting = true;
-      anim.cast(cast.kind, progress);
-      const c = tone(SCHOOL_GLOW[cast.school]);
+      anim.cast(cast.kind, progress, cast.school);
+      const c = tone(def.castTint ?? SCHOOL_GLOW[cast.school]);
       fx[0] = c.r; fx[1] = c.g; fx[2] = c.b;
       // Physical wind-ups are told by the body, not by magic sparkles.
       glowShown = cast.school !== 'physical';

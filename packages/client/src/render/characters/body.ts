@@ -24,6 +24,8 @@ export interface CharacterDefinition {
   burns?: boolean;
   /** Bones that carry a cast glow (see castGlow). Default: both hands. */
   glows?: readonly string[];
+  /** Colour of that glow, where the school's own would tell the wrong story: the barrow dead burn cold. */
+  castTint?: string;
 }
 
 export interface SideBones { pad: number; arm: number; fore: number; hand: number; leg: number; shin: number; foot: number; glow: number }

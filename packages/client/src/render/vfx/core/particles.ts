@@ -274,7 +274,7 @@ export function createParticles(groundHeight: (x: number, z: number) => number):
           q.premultiply(spinQ);
         }
         const stage = lerp(data[o + P.s0]!, data[o + P.s1]!, t);
-        solids.put(shapes[i]!, x, y, z, q, size, size * data[o + P.flat]!, size * long, data[o + P.ramp]!, stage, data[o + P.glow]!);
+        solids.put(shapes[i]!, x, y, z, q, size, size * data[o + P.flat]!, size * long, data[o + P.ramp]!, stage, data[o + P.glow]!, t);
       }
     },
   };

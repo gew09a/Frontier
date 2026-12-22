@@ -5,12 +5,14 @@ import { clip } from '../clip.ts';
 import type { RigSpec } from '../rig.ts';
 import { staffAnims } from './staff.ts';
 
-/** Townsfolk borrow the staff set (tool in the right hand) with their own posture on top. */
-export function folkAnims(s: RigSpec, relax: PoseSpec, ready: PoseSpec = {}, gait: Partial<AnimSet['gait']> = {}): AnimSet {
-  const f = fitFor(s), base = staffAnims(s);
+/** Somebody else's moves in one's own bearing: `relax` and `ready` replace what they name and leave the rest. */
+export function withPosture(s: RigSpec, base: AnimSet, relax: PoseSpec, ready: PoseSpec = {}, gait: Partial<AnimSet['gait']> = {}): AnimSet {
+  const f = fitFor(s);
   const over = (p: Float32Array, o: PoseSpec) => { const q = p.slice(), k = fitPose(f, o), v = poseOf(k), mask = poseOf(Object.fromEntries(Object.keys(k).map((c) => [c, 1]))); for (let i = 0; i < q.length; i++) if (mask[i]) q[i] = v[i]!; return q; };
   return { ...base, relax: over(base.relax, relax), ready: over(base.ready, { ...relax, ...ready }), gait: { ...base.gait, ...gait }, run: { ...base.run, ...(relax.spRx ? { spRx: 0 } : {}) } };
 }
+/** Townsfolk borrow the staff set (tool in the right hand) with their own posture on top. */
+export const folkAnims = (s: RigSpec, relax: PoseSpec, ready: PoseSpec = {}, gait: Partial<AnimSet['gait']> = {}): AnimSet => withPosture(s, staffAnims(s), relax, ready, gait);
 
 /** Things that only stand there. */
 export function stillAnims(s: RigSpec, deathMs = 900): AnimSet {

@@ -1,4 +1,4 @@
-import type { AbilityDef, School } from '@frontier/shared';
+import type { AbilityDef, School, ThingId } from '@frontier/shared';
 import type { SoundName } from './bank.ts';
 
 /** What each ability sounds like. Same beats as the effect table: release, swing, contact, hit, land. */
@@ -47,6 +47,35 @@ export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
   e_cinderfall: { land: 'meteor_hit', incoming: ['meteor_air', 560] },
   e_dread_bolt: { castOnce: 'dread_charge', release: 'dread_release', hit: 'dread_hit' },
   e_call_cinders: { release: 'summon' },
+
+  // Briarvale. Wind-ups are throats, not magic, wherever a throat is doing the work.
+  e_boar_charge: { castOnce: 'hoof_scrape', release: 'charge', hit: 'hit_heavy' },
+  e_hamstring: { swing: 'bite', hit: 'tear' },
+  e_pounce: { release: 'pounce', land: 'pounce_land' },
+  e_call_pack: { castOnce: 'howl', release: 'howl_answer' },
+  e_maul_swipe: { castOnce: 'bear_wind', land: 'maul' },
+  e_bog_leap: { release: 'splash_leap', hit: 'splat' },
+  e_brine_bolt: { castLoop: 'brine_cast', release: 'brine_release', hit: 'brine_hit' },
+  e_geyser: { castLoop: 'brine_cast', land: 'geyser' },
+  e_mudwave: { castOnce: 'mud_gather', land: 'mudwave' },
+  e_candle_flick: { swing: 'swing_light', hit: 'wax_hit' },
+  e_rock_toss: { release: 'swing_light', hit: 'rock_hit' },
+  e_toss_keg: { castLoop: 'fuse', land: 'keg_blast', incoming: ['fuse_air', 460] },
+  e_keg_rain: { castLoop: 'fuse', land: 'keg_blast', incoming: ['fuse_air', 460] },
+  e_venom_bite: { swing: 'bite', hit: 'venom_hit' },
+  e_web_shot: { castOnce: 'web_spin', release: 'web_shot', hit: 'web_hit' },
+  e_venom_spray: { castOnce: 'spider_rear', land: 'venom_spray' },
+  e_call_brood: { castOnce: 'spider_rear', release: 'brood' },
+  e_dirty_cut: { swing: 'swing_light', hit: 'tear' },
+  e_loose: { castOnce: 'bow_draw', release: 'bow_loose', hit: 'arrow_hit' },
+  e_piercing_shot: { castOnce: 'bow_draw', land: 'pierce' },
+  e_sabre_rush: { castOnce: 'sabre_draw', land: 'sabre_rush' },
+  e_call_sashes: { release: 'whistle' },
+  e_bone_cleave: { castOnce: 'bone_creak', land: 'bone_cleave' },
+  e_grave_bolt: { castLoop: 'grave_cast', release: 'grave_release', hit: 'grave_hit' },
+  e_grave_grasp: { castLoop: 'grave_cast', land: 'grasp' },
+  e_kings_ring: { castOnce: 'king_charge', land: 'thorns' },
+  e_call_dead: { castOnce: 'bark_king', release: 'call_dead' },
 };
 
 const SCHOOL_HIT: Readonly<Record<School, SoundName | null>> = { physical: null, fire: 'fire_hit', frost: 'ice_hit', arcane: 'arcane_tap_hit', nature: 'poison_hit', holy: 'renew', shadow: 'shadow_hit' };
@@ -65,23 +94,37 @@ export function soundsFor(abil: string | null, def: AbilityDef | null): AbilityS
 const NONE: AbilitySound = {};
 const GENERIC_SWING: AbilitySound = { swing: 'swing_heavy', material: true, land: 'slam' };
 
-/** What a body is made of. */
-export function material(def: string): SoundName {
-  switch (def) {
-    case 'warrior': case 'champion': case 'commander': return 'hit_armor';
-    case 'brute': case 'worldboss': case 'cinderling': return 'hit_stone';
-    default: return 'hit_flesh';
-  }
-}
-export const barkOf = (def: string): SoundName | null => {
-  switch (def) {
-    case 'skirmisher': return 'bark_skirmisher';
-    case 'cultist': return 'bark_cultist';
-    case 'brute': case 'worldboss': return 'bark_brute';
-    case 'champion': case 'commander': return 'bark_champion';
-    case 'cinderling': return 'bark_cinder';
-    default: return null;
-  }
+/** One body: what it is made of, what it says when it notices you, how it goes down, how it walks. */
+interface Voice { hit: SoundName; bark: SoundName | null; death: SoundName; swing: SoundName; /** Instead of a boot on the ground. */ step?: SoundName }
+const flesh = (bark: SoundName, death: SoundName, swing: SoundName = 'swing_light', step?: SoundName): Voice => ({ hit: 'hit_flesh', bark, death, swing, ...(step ? { step } : {}) });
+const BODIES: Readonly<Record<string, Voice>> = {
+  warrior: { hit: 'hit_armor', bark: null, death: 'death_enemy', swing: 'swing_light' },
+  skirmisher: flesh('bark_skirmisher', 'death_enemy'), cultist: flesh('bark_cultist', 'death_enemy'),
+  brute: { hit: 'hit_stone', bark: 'bark_brute', death: 'death_big', swing: 'swing_heavy' }, worldboss: { hit: 'hit_stone', bark: 'bark_brute', death: 'death_big', swing: 'swing_huge' }, cinderling: { hit: 'hit_stone', bark: 'bark_cinder', death: 'death_enemy', swing: 'swing_light' },
+  champion: { hit: 'hit_armor', bark: 'bark_champion', death: 'death_big', swing: 'swing_heavy' }, commander: { hit: 'hit_armor', bark: 'bark_champion', death: 'death_big', swing: 'swing_heavy' },
+  boar: flesh('bark_boar', 'death_beast', 'swing_light', 'step_paw'), wolf: flesh('bark_wolf', 'death_beast', 'bite', 'step_paw'), greymaw: flesh('bark_wolf', 'death_big', 'bite', 'step_paw'), bear: flesh('bark_bear', 'death_big', 'swing_heavy'),
+  bogling: flesh('bark_bogling', 'death_frog', 'swing_light', 'step_wet'), bogling_caller: flesh('bark_bogling', 'death_frog', 'swing_light', 'step_wet'), mudwallow: flesh('bark_mudwallow', 'death_big', 'swing_huge'),
+  burrowkin: flesh('bark_burrowkin', 'death_small'), fusetosser: flesh('bark_burrowkin', 'death_small'), tallowick: flesh('bark_tallowick', 'death_big', 'swing_heavy'),
+  spinner: flesh('bark_spider', 'death_spider', 'bite', 'step_skitter'), spiderling: flesh('bark_spider', 'death_spider', 'bite', 'step_skitter'), silkmother: flesh('bark_silkmother', 'death_big', 'bite', 'step_skitter'),
+  cutthroat: flesh('bark_bandit', 'death_enemy'), poacher: flesh('bark_bandit', 'death_enemy'), rusk: flesh('bark_rusk', 'death_big', 'swing_heavy'),
+  // Bones knock like slate; the guard and the king wear plate over nothing.
+  skeleton: { hit: 'hit_slate', bark: 'bark_skeleton', death: 'death_bones', swing: 'swing_heavy', step: 'step_bone' }, wight: { hit: 'hit_slate', bark: 'bark_wight', death: 'death_bones', swing: 'swing_light', step: 'step_bone' },
+  barrow_guard: { hit: 'hit_armor', bark: 'bark_skeleton', death: 'death_big', swing: 'swing_huge' }, hollow_king: { hit: 'hit_armor', bark: 'bark_king', death: 'death_king', swing: 'swing_huge' },
 };
-/** Basic attacks: [passing blade, extra weight on contact]. */
-export const autoSwing = (def: string): SoundName => (def === 'brute' || def === 'champion' || def === 'commander' ? 'swing_heavy' : def === 'worldboss' ? 'swing_huge' : 'swing_light');
+const ANYBODY: Voice = { hit: 'hit_flesh', bark: null, death: 'death_enemy', swing: 'swing_light' };
+const bodyOf = (def: string): Voice => BODIES[def] ?? ANYBODY;
+/** What a body is made of. */
+export const material = (def: string): SoundName => bodyOf(def).hit;
+export const barkOf = (def: string): SoundName | null => bodyOf(def).bark;
+export const deathOf = (def: string): SoundName => bodyOf(def).death;
+/** Basic attacks: the passing blade, or the jaw. */
+export const autoSwing = (def: string): SoundName => bodyOf(def).swing;
+/** Null: whatever is underfoot decides. */
+export const stepOf = (def: string): SoundName | null => bodyOf(def).step ?? null;
+/** Bodies whose bark has to come from a bigger, or a smaller, chest than the one it was made for. */
+export const pitchOf = (def: string): number => (def === 'greymaw' ? 0.78 : def === 'spiderling' ? 1.35 : def === 'bogling_caller' ? 1.12 : def === 'barrow_guard' ? 0.7 : def === 'fusetosser' ? 1.12 : def === 'poacher' ? 1.08 : 1);
+
+/** Something a tale asked for, done with. */
+export const THING_SOUNDS: Readonly<Record<ThingId, SoundName>> = {
+  seed_sack: 'goods_take', lost_hen: 'hen', wolf_snare: 'snare', fishing_net: 'splat', powder_keg: 'douse', moonpetal: 'petal', egg_sac: 'eggs_burn', stolen_crate: 'crate', restless_grave: 'grave_rest',
+};

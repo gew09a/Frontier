@@ -25,6 +25,8 @@ export interface FakeWorld {
   readonly ctx: GameContext;
   readonly settings: ClientSettings;
   spawn(def: string, x: number, z: number, yaw?: number): Actor;
+  /** Something a tale asks for, usable by me. */
+  prop(def: string, x: number, z: number): Actor;
   me(a: Actor): void;
   readonly hero: Actor;
   face(a: Actor, b: Actor): void;
@@ -46,7 +48,7 @@ export interface FakeWorld {
 export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCamera): FakeWorld {
   const bus = createEventBus();
   const entities = new Map<number, Actor>();
-  const settings: ClientSettings = { master: 1, sfx: 1, shake: true, reduceFlashing: false, shadows: true, mouseSensitivity: 1 };
+  const settings: ClientSettings = { master: 1, sfx: 1, shake: true, reduceFlashing: false, shadows: true, effects: true, mouseSensitivity: 1 };
   const orbit = createOrbitCamera(camera, settings);
   orbit.setWorld(collisionForZone(SANDBOX));
   const T0 = 100_000;
@@ -70,8 +72,8 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
   const emit = (ev: GameEvent) => bus.emit(ev);
   const dist = (a: Actor, b: Actor) => Math.hypot(a.x - b.x, a.z - b.z);
 
-  const spawn = (def: string, x: number, z: number, yaw = 0): Actor => {
-    const id = nextId++, enemy = ENEMIES[def as EnemyId], kind = enemy ? 'enemy' : 'player';
+  const spawn = (def: string, x: number, z: number, yaw = 0, as?: 'object'): Actor => {
+    const id = nextId++, enemy = ENEMIES[def as EnemyId], kind = as ?? (enemy ? 'enemy' : 'player');
     const view = createCharacter({ kind, def, seed: id * 7 + 3, scale: enemy?.scale ?? 1, level: 1 });
     const a: Actor = {
       id, kind, def, name: def, level: 1, x, y: SANDBOX.height(x, z), z, yaw, speed: 0, vx: 0, vz: 0, grounded: true, hp: 100, maxHp: 100, state: 'combat' as EntityState,
@@ -133,8 +135,9 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
   };
 
   return {
-    ctx, settings, spawn, after, emit, hurt, aura,
+    ctx, settings, spawn: (def, x, z, yaw) => spawn(def, x, z, yaw), after, emit, hurt, aura,
     get hero() { return self!; },
+    prop(def, x, z) { const a = spawn(def, x, z, 0, 'object'); a.state = 'idle'; a.meta.usable = true; return a; },
     me(a) { self = a; a.isSelf = true; },
     face(a, b) { a.yaw = Math.atan2(b.x - a.x, b.z - a.z); },
     press(a, abil, target, o = {}) {
@@ -170,7 +173,7 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
         });
         return;
       }
-      if (abil === 'e_hurl_rock') after(c.end - now - 560, () => a.view.play('throw', 800));
+      if (tg?.at === 'target' && def.fx.cast === 'throw') after(c.end - now - 560, () => { a.cast = null; a.view.play('throw', 800); });
       // Slams and sweeps drop out of the wind-up a beat before the end, so the weapon lands on it.
       else if (tg && def.fx.cast !== 'shout') after(c.end - now - 80, () => { a.cast = null; a.view.setCasting(null); a.view.play(def.fx.cast as CharacterAction); });
       after(c.end - now, () => {
@@ -178,6 +181,7 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
         if (!tg) { goOff(def, a, target, 0, {}); return; }
         if (def.fx.cast === 'shout') a.view.play('shout');
         emit({ e: 'fire', src: a.id, abil, target: null, x: a.x, z: a.z, yaw: a.yaw, at: now, hitAt: now + 35 });
+        for (const ef of def.effects) if (ef.t === 'dash') { const d = Math.min(ef.distance, tg.at === 'target' ? Math.max(0.5, dist(a, target) - 1.6) : Infinity); dash(a, Math.sin(a.yaw) * d, Math.cos(a.yaw) * d, ef.seconds, ef.hop); }
         if (tg.at !== 'scatter') after(35, () => hurt(a, target, abil, def.school));
       });
     },

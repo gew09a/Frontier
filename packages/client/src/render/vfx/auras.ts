@@ -3,9 +3,9 @@ import { AURAS, type MobAffix, type Rng, type WireAura } from '@frontier/shared'
 import type { ClientEntity, GameContext } from '../../contracts.ts';
 import { ArcStyle } from './core/arcs.ts';
 import { clamp01, outBack } from './core/ease.ts';
-import type { BurstSpec } from './core/particles.ts';
 import { RAMP_ID } from './core/ramps.ts';
 import type { Stage } from './core/stage.ts';
+import { DRIPS } from './data/auras.ts';
 import type { Place } from './place.ts';
 
 /**
@@ -18,41 +18,67 @@ export interface AuraLoops { update(dt: number, time: number): void }
 const FWD = new THREE.Vector3(0, 0, 1), UP = new THREE.Vector3(0, 1, 0);
 const RANGE_SQ = 38 * 38;
 
-interface Drip { rate: number; anchor: 'feet'; spec: BurstSpec }
-const DRIPS: Readonly<Record<string, Drip>> = {
-  poison_arrow: { rate: 8, anchor: 'feet', spec: { shape: 'puff', n: 1, ramp: 'nature', stage: [0.2, 3], glow: 0.3, life: [420, 700], size: [0.07, 0.14], from: { k: 'body' }, out: [0.1, 0.4], up: [0, 0.5], gravity: 11, bounce: 0, align: 'tumble' } },
-  renewing_light: { rate: 7, anchor: 'feet', spec: { shape: 'shard', n: 1, ramp: 'holy', stage: [0.6, 3], glow: 1, life: [800, 1200], size: [0.065, 0.11], long: 1.8, curve: 'soft', orbit: { r: [0.75, 0.45], h: [0.1, 2], turns: [0.3, 0.5], ease: 'lin' }, follow: true } },
-  champion_enrage: { rate: 24, anchor: 'feet', spec: { shape: 'flame', n: 1, ramp: 'ember', stage: [0.4, 3.6], glow: 1, life: [360, 640], size: [0.12, 0.27], long: 2, tipFirst: true, from: { k: 'body' }, out: [0.1, 0.4], up: [1.4, 3], drag: 0.8 } },
-  frost_nova: { rate: 3, anchor: 'feet', spec: { shape: 'shard', n: 1, ramp: 'frost', stage: [0, 1.8], glow: 0.6, life: [500, 800], size: [0.035, 0.06], long: 1.6, curve: 'soft', from: { k: 'disc', r: 0.6, y: 0.2 }, up: [0.3, 0.9], drag: 0.6, align: 'tumble', spin: [2, 5] } },
-  // Dungeon master affixes. A whole garrison wears them, so they stay thin; the paint does most of the telling.
-  affix_swift: { rate: 11, anchor: 'feet', spec: { shape: 'shard', n: 1, ramp: 'frost', stage: [0, 0.8], glow: 1, life: [360, 560], size: [0.045, 0.07], long: 11, curve: 'soft', orbit: { r: [0.85, 0.7], h: [0.15, 1.7], turns: [0.35, 0.6], ease: 'lin' }, follow: true } },
-  affix_burning: { rate: 8, anchor: 'feet', spec: { shape: 'flame', n: 1, ramp: 'fire', stage: [0.4, 3.4], glow: 1, life: [340, 600], size: [0.1, 0.22], long: 2, tipFirst: true, from: { k: 'body' }, out: [0.05, 0.3], up: [1.1, 2.4], drag: 0.8 } },
-  affix_armored: { rate: 1.6, anchor: 'feet', spec: { shape: 'shard', n: 1, ramp: 'steel', stage: [0, 1.4], glow: 1, life: [240, 380], size: [0.05, 0.08], long: 1.4, curve: 'soft', from: { k: 'body' }, out: [0.3, 0.7] } },
-  affix_frenzied: { rate: 2.5, anchor: 'feet', spec: { shape: 'shard', n: 1, ramp: 'rage', stage: [1, 3.2], glow: 0.9, life: [380, 620], size: [0.05, 0.09], long: 2.2, from: { k: 'body' }, out: [0.1, 0.4], up: [0.8, 1.8], drag: 0.8 } },
-  frenzy: { rate: 15, anchor: 'feet', spec: { shape: 'flame', n: 1, ramp: 'rage', stage: [0.5, 3.4], glow: 1, life: [320, 560], size: [0.1, 0.2], long: 2.3, tipFirst: true, from: { k: 'body' }, out: [0.1, 0.5], up: [1.6, 3.2], drag: 0.8 } },
-  searing: { rate: 6, anchor: 'feet', spec: { shape: 'flame', n: 1, ramp: 'fire', stage: [0.4, 3.4], glow: 1, life: [300, 520], size: [0.07, 0.14], long: 1.8, tipFirst: true, from: { k: 'body' }, out: [0.05, 0.3], up: [0.9, 2], drag: 0.8 } },
-  crippling_ash: { rate: 7, anchor: 'feet', spec: { shape: 'puff', n: 1, ramp: 'soot', stage: [1.6, 3.6], life: [420, 700], size: [0.09, 0.18], curve: 'puff', orbit: { r: [0.7, 0.55], h: [0.12, 0.35], turns: [0.4, 0.8], ease: 'lin' }, align: 'tumble', spin: [1, 3], follow: true } },
-};
-
 export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: Rng): AuraLoops {
   const q = new THREE.Quaternion(), dir = new THREE.Vector3(), head = new THREE.Vector3(), basis = new THREE.Matrix4();
-  /** Fractional particles owed, per entity and aura. Cleared when nobody has auras. */
+  /** Fractional particles owed, per entity and drip. Cleared when nobody has auras. */
   const owed = new Map<number, Float32Array>();
-  const dripKeys = Object.keys(DRIPS);
+  const first = new Map<string, number>();
+  let drips = 0;
+  for (const id of Object.keys(DRIPS)) { first.set(id, drips); drips += DRIPS[id]!.length; }
 
   const drip = (e: ClientEntity, id: string, dt: number): void => {
-    const d = DRIPS[id];
-    if (!d) return;
+    const list = DRIPS[id];
+    if (!list) return;
     let acc = owed.get(e.id);
-    if (!acc) { acc = new Float32Array(dripKeys.length); owed.set(e.id, acc); }
-    const k = dripKeys.indexOf(id);
-    acc[k] = acc[k]! + d.rate * dt;
-    while (acc[k]! >= 1) {
-      acc[k] = acc[k]! - 1;
-      const p = fx.aim(e.x, e.y, e.z);
-      p.height = place.height(e); p.radius = Math.max(0.35, place.radius(e)); p.scale = d.spec.orbit ? Math.max(1, p.radius * 1.6) : 1;
-      if (d.spec.follow) p.frame = fx.frames.acquire(e.id, d.anchor);
-      fx.particles.burst(d.spec, p, rng);
+    if (!acc) { acc = new Float32Array(drips); owed.set(e.id, acc); }
+    for (let i = 0; i < list.length; i++) {
+      const d = list[i]!, k = first.get(id)! + i;
+      acc[k] = acc[k]! + d.rate * dt;
+      while (acc[k]! >= 1) {
+        acc[k] = acc[k]! - 1;
+        const p = fx.aim(e.x, e.y, e.z);
+        p.height = place.height(e); p.radius = Math.max(0.35, place.radius(e)); p.scale = d.spec.orbit ? Math.max(1, p.radius * 1.6) : 1;
+        if (d.spec.follow) p.frame = fx.frames.acquire(e.id, 'feet');
+        fx.particles.burst(d.spec, p, rng);
+      }
+    }
+  };
+
+  /** How much of a binding stands: springs up, lets go at the end. */
+  const grip = (a: WireAura, now: number): number => outBack(clamp01((a.dur > 0 ? now - (a.end - a.dur) : 1000) / 200)) * clamp01((a.end - now) / 260);
+
+  /** A web on the ground with the feet stuck in the middle of it, and strands up the shins. */
+  const webFeet = (e: ClientEntity, a: WireAura, now: number): void => {
+    const s = Math.max(0.85, place.radius(e) * 1.8), g = grip(a, now);
+    for (let i = 0; i < 8; i++) {
+      const t = i * 0.7854 + e.id, r = (0.98 + 0.14 * (i % 3)) * s * g, sx = Math.sin(t), sz = Math.cos(t);
+      // Spokes lie on the ground; every other one leaves it for the leg.
+      const up = i % 2 ? 0.5 * s : 0.02;
+      dir.set(-sx * r * 0.86, up, -sz * r * 0.86); const l = dir.length(); dir.divideScalar(l || 1);
+      q.setFromUnitVectors(FWD, dir);
+      fx.solids.put('shard', e.x + sx * r * 0.57, e.y + 0.04 + up * 0.5, e.z + sz * r * 0.57, q, 0.035 * s, 0.035 * s, l * 1.05, SILK, 0.3, 0.25);
+    }
+    q.identity();
+    for (let i = 0; i < 3; i++) fx.arcs.put(e.x, e.y + 0.05, e.z, q, (0.36 + 0.24 * i) * s * g, 0.034 * s, 0, Math.PI * 2, SILK, 0.7, 0, 0, ArcStyle.ring, e.id + i);
+    // The wad round the ankles.
+    fx.solids.put('puff', e.x, e.y + 0.1, e.z, q, 0.62 * s * g, 0.36 * s * g, 0.62 * s * g, SILK, 1.1, 0);
+  };
+
+  /** Four hands out of the ground, closed round the ankles. They pull: up and down, never together. */
+  const deadHands = (e: ClientEntity, a: WireAura, time: number, now: number): void => {
+    const s = Math.max(0.85, place.radius(e) * 1.8), g = grip(a, now);
+    for (let i = 0; i < 4; i++) {
+      const t = i * 1.5708 + 0.5 + e.id, sx = Math.sin(t), sz = Math.cos(t), r = 0.5 * s, tug = 0.05 * Math.sin(time * 7 + i * 2.1);
+      dir.set(-sx * 0.35, 1, -sz * 0.35).normalize(); q.setFromUnitVectors(FWD, dir);
+      const wx = e.x + sx * r, wy = e.y - 0.16 * s + tug, wz = e.z + sz * r, h = 0.5 * s * g;
+      fx.solids.put('crystal', wx, wy, wz, q, 0.11 * s, 0.11 * s, h, BONE, 1.3, 0);
+      const kx = wx + dir.x * h * 0.86, ky = wy + dir.y * h * 0.86, kz = wz + dir.z * h * 0.86;
+      for (let f = -1; f <= 1; f++) {
+        // Fingers bend inward from the wrist, spread sideways.
+        dir.set(-sx * 0.8 + sz * f * 0.42, 0.42, -sz * 0.8 - sx * f * 0.42).normalize(); q.setFromUnitVectors(FWD, dir);
+        const l = (0.3 - Math.abs(f) * 0.05) * s * g;
+        fx.solids.put('shard', kx + dir.x * l * 0.45, ky + dir.y * l * 0.45, kz + dir.z * l * 0.45, q, 0.065 * s, 0.065 * s, l, BONE, 0.7, 0.05);
+      }
     }
   };
 
@@ -73,8 +99,7 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
 
   /** Ice grown round the ankles, with the body as the only thing keeping it standing. */
   const frostFeet = (e: ClientEntity, a: WireAura, now: number): void => {
-    const s = Math.max(0.8, place.radius(e) * 1.7);
-    const age = a.dur > 0 ? now - (a.end - a.dur) : 1000, grow = outBack(clamp01(age / 200)) * clamp01((a.end - now) / 260);
+    const s = Math.max(0.8, place.radius(e) * 1.7), grow = grip(a, now);
     for (let i = 0; i < 7; i++) {
       const t = i * 0.8976 + e.id, h = (0.3 + 0.24 * ((i * 37) % 5) * 0.25) * s * grow, r = (0.36 + 0.1 * (i % 2)) * s;
       dir.set(Math.sin(t) * 0.55, 1, Math.cos(t) * 0.55).normalize();
@@ -95,6 +120,9 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
 
   /** Three of the stance's plates stay, small and slow: solid enough to notice, thin enough to forget. */
   const stance = (e: ClientEntity, time: number): void => plates(e, 3, time * 0.8, 0.86, 0.27, 0.48, BRASS, 0.9, 0.1);
+
+  /** The tonic grows three slabs of bark that follow at the shoulder. Ten minutes long, so nearly still. */
+  const bark = (e: ClientEntity, time: number): void => plates(e, 3, time * 0.35, 0.74, 0.3, 0.42, LEAF, 2.1, 0);
 
   /** Safeguard after a respawn: a loose cage of light that thins out as it runs down. */
   const safeguard = (e: ClientEntity, a: WireAura, time: number, now: number): void => {
@@ -123,7 +151,10 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
           else if (a.id === 'brute_daze') pips(e, a, time, now, false);
           else if (a.id === 'defensive_stance') stance(e, time);
           else if (a.id === 'spawn_shield') safeguard(e, a, time, now);
-          if (a.id === 'frost_nova') frostFeet(e, a, now);
+          else if (a.id === 'frost_nova') frostFeet(e, a, now);
+          else if (a.id === 'webbed') webFeet(e, a, now);
+          else if (a.id === 'grasped') deadHands(e, a, time, now);
+          else if (a.id === 'barkskin') bark(e, time);
           drip(e, a.id, dt);
         }
       }
@@ -131,4 +162,4 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
     },
   };
 }
-const GOLD = RAMP_ID.gold, FROST = RAMP_ID.frost, BRASS = RAMP_ID.brass, HOLY = RAMP_ID.holy, ASH = RAMP_ID.ash;
+const GOLD = RAMP_ID.gold, FROST = RAMP_ID.frost, BRASS = RAMP_ID.brass, HOLY = RAMP_ID.holy, ASH = RAMP_ID.ash, SILK = RAMP_ID.silk, BONE = RAMP_ID.bone, LEAF = RAMP_ID.leaf;

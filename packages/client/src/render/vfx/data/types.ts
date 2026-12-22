@@ -21,7 +21,7 @@ export interface CastFx {
 
 export interface BoltStyle {
   /** Solids that make up the head. `spin` is turns per second about the flight axis. */
-  head: 'fire' | 'arrow' | 'prism' | 'dread' | 'boulder';
+  head: 'fire' | 'arrow' | 'prism' | 'dread' | 'boulder' | /** A blob of water that cannot hold its shape. */ 'glob' | /** A ball of silk, unwinding. */ 'web';
   ramp: RampName;
   size: number;
   spin?: number;
@@ -53,6 +53,10 @@ export interface AbilityFx {
   impact?: Seq;
   /** On the ground under the victim. */
   impactGround?: Seq;
+  /** While its warning stands: what stirs inside the circle, per second at the start and at the end. */
+  brew?: { rate: Range; spec: BurstSpec };
+  /** Something that comes down when the warning ends: what, how long it flies, how high it goes per metre. From the left hand, or from the sky. */
+  thrown?: { what: 'rock' | 'keg' | 'meteor'; ms: number; arc: number };
   /** When a telegraph ends, at its centre. Scaled so 1 unit = the radius where the spec says `unit`. */
   land?: Seq;
 }

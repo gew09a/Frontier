@@ -1,10 +1,17 @@
+import type { School } from '@frontier/shared';
 import type { CharacterAction } from '../../contracts.ts';
 import { applyClip, clipWeight, CONTACT, poseDelta, type Clip } from './clip.ts';
 import { CH, newPose, type Pose, type PoseSpec } from './channels.ts';
-import { applyGait, newGait, type GaitStyle } from './locomotion.ts';
+import type { GaitStyle } from './locomotion.ts';
+import { beastMotor, type BeastStyle } from './motors/beast.ts';
+import { bipedMotor } from './motors/biped.ts';
+import { crawlerMotor } from './motors/crawler.ts';
+import type { Motor } from './motors/motor.ts';
 import type { Rig, SkeletonInstance } from './rig.ts';
 import { newSecondary, updateSecondary, type SecondaryInput } from './secondary.ts';
-import { solvePose } from './solve.ts';
+
+/** 'throw', or 'throw:fire' for the release of a fire cast alone: a rock and a powder keg are not thrown alike. */
+export type ActionKey = CharacterAction | `${CharacterAction}:${School}`;
 
 /** Everything that makes a character move like itself. One per def; shared by all instances. */
 export interface AnimSet {
@@ -15,14 +22,21 @@ export interface AnimSet {
   /** Hand carry and torso offsets blended in with running speed. */
   run: PoseSpec;
   gait: GaitStyle;
+  /** Four legs only: when it trots, when it gallops. */
+  beast?: BeastStyle;
   /** Variants alternate on successive calls (right slash, left slash). */
-  clips: Partial<Record<CharacterAction, readonly Clip[]>>;
-  /** Sampled by cast progress, not time. */
+  clips: Partial<Record<ActionKey, readonly Clip[]>>;
+  /** Sampled by cast progress, not time. Also looked up as 'kind:school' first. */
   casts: Readonly<Record<string, Clip>>;
   death: Clip;
   idle: { breath: number; rate: number; sway: number };
   /** How much hits and landings throw the body around. Big things barely notice. */
   flinch: number;
+  /**
+   * Small things it does when nobody bothers it: a sniff, a hammer blow, a look at the sky. One at
+   * a time, `every` so many seconds (roughly), never while moving, casting or in a fight.
+   */
+  fidgets?: { clips: readonly Clip[]; every: number };
 }
 
 export interface MotionInput { speed: number; moveAngle: number; grounded: boolean; vy: number; yaw: number }
@@ -44,7 +58,7 @@ export interface Animator {
   hit(amount: number, push: number): void;
   /** True while a strike has not landed yet. */
   readonly winding: boolean;
-  cast(kind: string | null, progress: number): void;
+  cast(kind: string | null, progress: number, school?: School): void;
   combat(on: boolean): void;
   stun(on: boolean): void;
   /** Carrying something heavy: stoop, short of breath. */
@@ -64,7 +78,8 @@ const smooth = (x: number) => { const t = clamp01(x); return t * t * (3 - 2 * t)
 
 export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, scale: number, seed: number): Animator {
   const pose = newPose(), last = newPose(), offset = newPose();
-  const gait = newGait(), sec = newSecondary(rig, seed);
+  const motor: Motor = rig.spec.plan?.k === 'beast' ? beastMotor(rig, inst, set, seed) : rig.spec.plan?.k === 'crawler' ? crawlerMotor(rig, inst, set, seed) : bipedMotor(rig, inst, set, seed);
+  const { gait } = motor, sec = newSecondary(rig, seed);
   const secIn: SecondaryInput = { dt: 0, fwd: 0, side: 0, vy: 0, yaw: 0, dead: 0, cast: 0 };
   let time = (seed % 1000) * 0.013;
   gait.phase = 0;
@@ -78,15 +93,17 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
   /** Seconds until the strike pose must be on screen; negative = nobody is waiting for it. */
   let contactIn = -1;
   const counter: Partial<Record<CharacterAction, number>> = {};
-  let castClip: Clip | null = null, castKind = '', castP = 0, castAge = 0, lastCastKind = '', sinceCast = 9, lastCastP = 0;
+  let castClip: Clip | null = null, castSchool: School | null = null, castKind = '', castP = 0, castAge = 0, lastCastKind = '', sinceCast = 9, lastCastP = 0;
   let load = 0, loadOn = false;
+  // Everybody starts at a different point, or a whole square would scratch its head at once.
+  let fidget: Clip | null = null, fidgetT = 0, fidgetIn = (set.fidgets?.every ?? 0) * (0.2 + ((seed * 7) % 13) / 13), fidgetNo = seed % 5;
   let ready = 0, readyTarget = 0, air = 0, stunW = 0, stunOn = false;
   let flinchT = 9, flinchSide = 1, flinchBack = 1, flinchAmp = 1;
   let landV = 0, landX = 0, wasGrounded = true, lastVy = 0;
   let deadOn = false, deadT = 0, castLevel = 0, deadLevel = 0;
 
-  const clipFor = (a: CharacterAction): Clip | null => {
-    const list = set.clips[a] ?? set.clips.attack;
+  const clipFor = (a: CharacterAction, school: School | null = null): Clip | null => {
+    const list = (school && set.clips[`${a}:${school}`]) ?? set.clips[a] ?? set.clips.attack;
     if (!list?.length) return null;
     const n = counter[a] ?? 0;
     counter[a] = n + 1;
@@ -99,7 +116,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
     get winding() { return action !== null && contactIn >= 0 && actionT < CONTACT; },
     strike(a, time, raised) {
       if (deadOn) return;
-      const c = clipFor(a);
+      const c = clipFor(a, raised ? castSchool : null);
       if (!c) return;
       action = c;
       actionDur = c.dur / 1000;
@@ -122,9 +139,9 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
       if (a === 'hit') { flinchT = 0; flinchSide = -flinchSide; flinchBack = 1; flinchAmp = ms ? Math.min(1.4, ms / 220) : 1; return; }
       if (a === 'attack2') { counter.attack = 1; a = 'attack'; }
       if (a === 'jump' && !set.clips.jump) { landV += 1.6; return; }
-      const c = clipFor(a);
-      if (!c) return;
       const follows = sinceCast < 0.2 && lastCastP > 0.85 && (lastCastKind === a || (lastCastKind === 'channel' && (a === 'throw' || a === 'shoot')));
+      const c = clipFor(a, follows ? castSchool : null);
+      if (!c) return;
       action = c;
       contactIn = -1;
       actionDur = Math.max(0.16, (ms ?? c.dur) / 1000);
@@ -132,7 +149,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
       actionT = follows ? Math.max(0, c.entry) : 0;
       transition(follows ? 0.05 : 0.065);
     },
-    cast(kind, progress) {
+    cast(kind, progress, school) {
       if (kind === null) {
         if (!castClip) return;
         lastCastKind = castKind; lastCastP = castP; sinceCast = 0;
@@ -140,15 +157,15 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
         transition(0.13);
         // A finished cast always reads as released, even if nobody asks for an action.
         if (castP > 0.95 && !action && !deadOn) {
-          const rel = set.clips[castKind as CharacterAction] ?? set.clips.throw;
+          const rel = (castSchool && set.clips[`${castKind as CharacterAction}:${castSchool}`]) ?? set.clips[castKind as CharacterAction] ?? set.clips.throw;
           if (rel?.length) { action = rel[0]!; actionDur = action.dur / 1000; actionT = Math.max(0, action.entry); }
         }
         return;
       }
       castP = clamp01(progress);
       if (castClip && castKind === kind) return;
-      castKind = kind; castAge = 0;
-      castClip = set.casts[kind] ?? set.casts.channel ?? null;
+      castKind = kind; castAge = 0; castSchool = school ?? null;
+      castClip = (school && set.casts[`${kind}:${school}`]) ?? set.casts[kind] ?? set.casts.channel ?? null;
       action = null;
       transition(0.12);
     },
@@ -160,7 +177,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
       if (on === deadOn && !instant) return;
       deadOn = on;
       deadT = instant && on ? 60 : 0;
-      action = null; castClip = null;
+      action = null; castClip = null; fidget = null;
       if (instant) { fresh = true; blendT = 1; } else transition(on ? 0.1 : 0.25);
     },
     update(dt, m) {
@@ -187,41 +204,30 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
         castLevel = Math.max(0, castLevel - dt * 8);
       } else {
         deadLevel = 0;
-        const still = 1 - gait.w;
-        // Breathing: chest leads, shoulders and hands follow a beat later.
-        const br = Math.sin(time * set.idle.rate), br2 = Math.sin(time * set.idle.rate - 0.7), sw = Math.sin(time * set.idle.rate * 0.37 + seed);
-        const b = set.idle.breath * (1 + 0.35 * r);
-        pose[CH.spRx] = pose[CH.spRx]! - br * 0.022 * b; pose[CH.chRx] = pose[CH.chRx]! - br * 0.03 * b;
-        pose[CH.hipY] = pose[CH.hipY]! + br * 0.008 * b * still;
-        pose[CH.ry] = pose[CH.ry]! + br2 * 0.014 * b; pose[CH.ly] = pose[CH.ly]! + br2 * 0.014 * b;
-        pose[CH.hdRx] = pose[CH.hdRx]! + br2 * 0.025 * b;
-        if (set.gait.hover) pose[CH.rootY] = pose[CH.rootY]! + set.gait.hover * (0.05 * Math.sin(time * 1.55) + 0.02 * Math.sin(time * 2.7 + 1));
-        const idleSway = set.idle.sway * still;
-        pose[CH.hipX] = pose[CH.hipX]! + sw * 0.02 * idleSway; pose[CH.hipRz] = pose[CH.hipRz]! + sw * 0.02 * idleSway;
-        pose[CH.chRz] = pose[CH.chRz]! - sw * 0.02 * idleSway;
-        pose[CH.hdRy] = pose[CH.hdRy]! + (Math.sin(time * 0.43 + seed * 1.7) + Math.sin(time * 0.71 + seed)) * 0.12 * idleSway * (1 - r * 0.8);
+        motor.breathe(pose, time, r);
+        if (set.fidgets) {
+          const calm = r < 0.05 && gait.w < 0.05 && !action && !castClip && !stunOn && !loadOn;
+          if (fidget) {
+            fidgetT += (dt * 1000) / fidget.dur;
+            if (fidgetT >= 1) { fidget = null; fidgetIn = set.fidgets.every * (0.6 + ((fidgetNo * 37) % 9) / 10); }
+            else if (calm) applyClip(fidget, fidgetT, clipWeight(fidget, fidgetT) * smooth(fidgetT * (fidget.dur / 220)), 1, pose);
+            else { fidget = null; fidgetIn = set.fidgets.every; transition(0.12); }
+          } else if (calm && (fidgetIn -= dt) <= 0) { fidget = set.fidgets.clips[fidgetNo++ % set.fidgets.clips.length]!; fidgetT = 0; }
+        }
 
         // 2. Legs and torso follow the ground.
-        applyGait(gait, rig.spec, set.gait, dt, speed, m.moveAngle, m.grounded, pose, set.run);
+        motor.walk(pose, dt, speed, m);
 
         load += ((loadOn ? 1 : 0) - load) * (1 - Math.exp(-dt * 7));
         if (load > 0.01) {
-          const heave = Math.sin(time * 3.1) * 0.02 * still;
+          const heave = Math.sin(time * 3.1) * 0.02 * (1 - gait.w);
           pose[CH.spRx] = pose[CH.spRx]! + (0.2 + heave) * load; pose[CH.chRx] = pose[CH.chRx]! + 0.1 * load; pose[CH.hdRx] = pose[CH.hdRx]! - 0.24 * load;
           pose[CH.hipY] = pose[CH.hipY]! - 0.045 * load; pose[CH.hipZ] = pose[CH.hipZ]! + 0.05 * load;
         }
 
-        // 3. Air: knees tuck on the way up, legs reach for the ground on the way down.
+        // 3. Air.
         air += ((m.grounded ? 0 : 1) - air) * (1 - Math.exp(-dt * 20));
-        if (air > 0.01 && !set.gait.hover) {
-          const up = clamp01(0.5 + m.vy * 0.09), leg = rig.spec.thigh + rig.spec.shin, a = air * leg;
-          pose[CH.fRy] = pose[CH.fRy]! + a * (0.2 + 0.28 * up); pose[CH.fLy] = pose[CH.fLy]! + a * (0.08 + 0.12 * up);
-          pose[CH.fRz] = pose[CH.fRz]! + a * (0.32 * up - 0.02); pose[CH.fLz] = pose[CH.fLz]! - a * (0.42 * up + 0.1);
-          pose[CH.fRp] = pose[CH.fRp]! + air * 0.35; pose[CH.fLp] = pose[CH.fLp]! + air * 0.8;
-          pose[CH.spRx] = pose[CH.spRx]! + air * (0.16 - 0.12 * up); pose[CH.hdRx] = pose[CH.hdRx]! + air * (0.2 - 0.32 * up);
-          pose[CH.ry] = pose[CH.ry]! + air * leg * 0.16; pose[CH.ly] = pose[CH.ly]! + air * leg * 0.2;
-          pose[CH.lx] = pose[CH.lx]! + air * leg * 0.1; pose[CH.rx] = pose[CH.rx]! - air * leg * 0.08;
-        }
+        if (air > 0.01) motor.air(pose, air, clamp01(0.5 + m.vy * 0.09));
 
         // 4. Cast pose, driven by progress so it always finishes on time.
         const lower = 1 - gait.w * 0.92;
@@ -252,28 +258,14 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
         flinchT += dt;
         if (flinchT < 0.45) {
           const e = (flinchT < 0.045 ? flinchT / 0.045 : Math.exp(-(flinchT - 0.045) * 9.5)) * set.flinch * flinchAmp;
-          const eb = e * flinchBack;
-          pose[CH.spRx] = pose[CH.spRx]! - 0.3 * eb; pose[CH.chRx] = pose[CH.chRx]! - 0.4 * eb; pose[CH.hdRx] = pose[CH.hdRx]! + 0.55 * eb;
-          pose[CH.chRy] = pose[CH.chRy]! + 0.42 * e * flinchSide; pose[CH.chRz] = pose[CH.chRz]! + 0.16 * e * flinchSide; pose[CH.hdRy] = pose[CH.hdRy]! - 0.3 * e * flinchSide;
-          pose[CH.hipZ] = pose[CH.hipZ]! - 0.13 * eb; pose[CH.hipY] = pose[CH.hipY]! - 0.07 * e;
-          pose[CH.ry] = pose[CH.ry]! + 0.1 * e; pose[CH.ly] = pose[CH.ly]! + 0.13 * e; pose[CH.lz] = pose[CH.lz]! - 0.1 * e; pose[CH.rp] = pose[CH.rp]! - 0.35 * e;
+          motor.flinch(pose, e, flinchBack, flinchSide);
         }
 
-        // 7. Stun: knees soft, head rolling in circles, weapon arm sagging.
+        // 7. Stun.
         stunW += ((stunOn ? 1 : 0) - stunW) * (1 - Math.exp(-dt * 12));
-        if (stunW > 0.01) {
-          const s = Math.sin(time * 5.2), c = Math.cos(time * 5.2), w = stunW;
-          pose[CH.hipY] = pose[CH.hipY]! - 0.07 * w; pose[CH.hipX] = pose[CH.hipX]! + s * 0.05 * w; pose[CH.hipRz] = pose[CH.hipRz]! - s * 0.07 * w;
-          pose[CH.spRx] = pose[CH.spRx]! + (0.2 + c * 0.06) * w; pose[CH.chRz] = pose[CH.chRz]! - s * 0.14 * w;
-          pose[CH.hdRx] = pose[CH.hdRx]! + (0.28 + c * 0.2) * w; pose[CH.hdRz] = pose[CH.hdRz]! + s * 0.34 * w;
-          pose[CH.ry] = pose[CH.ry]! - 0.1 * w; pose[CH.ly] = pose[CH.ly]! - 0.1 * w; pose[CH.rp] = pose[CH.rp]! + 0.5 * w * (1 - pose[CH.two]!);
-        }
+        if (stunW > 0.01) motor.stun(pose, stunW, time);
 
-        // Landing/take-off spring: hips absorb it, the silhouette squashes a little.
-        const leg = rig.spec.thigh + rig.spec.shin;
-        pose[CH.hipY] = pose[CH.hipY]! + Math.max(-0.42, landX * 1.5) * leg;
-        pose[CH.spRx] = pose[CH.spRx]! - Math.min(0, landX) * 1.1;
-        pose[CH.squash] = pose[CH.squash]! + landX * 0.35;
+        motor.spring(pose, landX);
       }
 
       if (blendPending) { poseDelta(last, pose, offset); blendT = 0; blendPending = false; }
@@ -285,7 +277,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
       last.set(pose);
       fresh = false;
 
-      solvePose(rig, inst, pose, set.gait.quad ? gait.plant : undefined);
+      motor.solve(pose);
       secIn.dt = dt; secIn.fwd = speed * Math.cos(m.moveAngle) * (m.grounded ? gait.w : 1); secIn.side = speed * Math.sin(m.moveAngle) * gait.w;
       secIn.vy = m.vy; secIn.yaw = m.yaw; secIn.dead = deadLevel; secIn.cast = castLevel;
       updateSecondary(rig, inst, sec, pose, secIn);

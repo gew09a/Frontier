@@ -26,11 +26,21 @@ const RAMPS = {
   /** The brute's own rock, as painted on its body. */
   slag: ['#a88b7a', '#7a6058', '#544349', '#3b2f36', '#251d23'],
   // Ground.
-  dust: ['#efdcb6', '#d4b88b', '#ad8f66', '#80684e', '#5a483b'],
+  dust: ['#e2d2b0', '#c0a881', '#98805f', '#72604b', '#504238'],
   /** Clouds: close tones, so a stack of puffs merges into one shape. */
-  haze: ['#dccb9f', '#cdb98d', '#bba67c', '#a48f69', '#8a7759'],
+  haze: ['#bcae92', '#a89a80', '#93856d', '#7d705c', '#685d4d'],
   soot: ['#a3969a', '#8b7f86', '#746872', '#5e535f', '#4a404c'],
   ash: ['#c6b8b5', '#988a8c', '#6d6168', '#4a404b', '#2c2631'],
+  // Briarvale: what comes out of its creatures, and what they throw.
+  blood: ['#b8474a', '#8a1f28', '#5e121c', '#3d0c15', '#22080d'],
+  venom: ['#f3ffb0', '#c3e04a', '#7fa62c', '#476420', '#233313'],
+  silk: ['#ffffff', '#f1ecdd', '#d6cfba', '#a9a28f', '#6f6a5e'],
+  brine: ['#f2fffb', '#bfe9e4', '#79bcc0', '#3f7c88', '#204650'],
+  mud: ['#a08a66', '#7a6547', '#5a4831', '#403324', '#291f17'],
+  wax: ['#fffbe2', '#f3dfae', '#dcbf86', '#b08f58', '#6f5635'],
+  bone: ['#f4ead0', '#d8c7a2', '#ab9673', '#756449', '#43392b'],
+  /** The barrow dead burn cold: never red, so nobody takes them for the Ashen Horde. */
+  grave: ['#f0fff8', '#a4f2dd', '#4fb8a6', '#25685f', '#123532'],
   rage: ['#ffeadb', '#ff8a6a', '#ee3a32', '#a3202c', '#4c1220'],
 } as const satisfies Record<string, readonly [string, string, string, string, string]>;
 
