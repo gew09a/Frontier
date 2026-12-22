@@ -1,32 +1,40 @@
 import * as THREE from 'three';
 import type { Steps } from '../../../steps.ts';
-import { FRONTIER_BOUNDS as B, HEIGHT_CELL, ashAt, heightGrid } from '@frontier/shared';
+import type { Heightfield } from '@frontier/shared';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { dist, jitter } from '../noise.ts';
-import { bare, baseTone, type GroundData } from './ground.ts';
+import type { GroundData } from './ground.ts';
+
+/** A piece of land as the mesh sees it: its shape, its soil, and how it is cut up for drawing. */
+export interface Land {
+  readonly field: Pick<Heightfield, 'bounds' | 'cell' | 'grid'>;
+  /** Colour of the soil, linear rgb into `out`. `tmp` is scratch. */
+  tone(x: number, z: number, out: THREE.Color, tmp: THREE.Color): void;
+  /** What shows where it is steep: 0 flat, towards 1 upright. */
+  bare(x: number, z: number, steep: number, out: THREE.Color): void;
+  /** Three numbers per corner for the shader: how ashen the soil is, one for the zone's own paint, and firelight. */
+  extra(x: number, z: number, out: Float32Array, at: number): void;
+  /** Chunk sizes in cells, each a multiple of every step below. */
+  readonly cols: readonly number[];
+  readonly rows: readonly number[];
+  /** Cells per triangle pair, and up to which distance from the player. Nearest first, the last one reaches everywhere. */
+  readonly lods: readonly (readonly [step: number, within: number])[];
+  /** GLSL of the zone's own: `soil` changes `col` before roads are laid over it, `dirt` the colour of trodden earth. */
+  readonly paint?: { key: string; soil: string; dirt: string };
+}
 
 /**
- * Terrain on the exact shared grid and diagonal, so feet never sink. Facet colour is baked per
- * vertex; roads, plazas and corruption are drawn by the shader from the live mask, in irregular
- * cells a hand's breadth to a metre across, so edges look cut rather than blurred.
+ * Terrain on the exact shared grid and diagonal, so feet never sink. Colour and normals are baked per
+ * corner; roads, plazas and corruption are drawn by the shader from the live mask. One ground lies over
+ * another by the height of its own stones and tufts, so no border is ever a line.
  */
 const FRAG_PARS = /* glsl */`
 varying vec3 vWorld;
+varying vec3 vUp;
 varying float vAsh;
+varying vec3 vGround;
 uniform sampler2D uMask;
 uniform vec4 uRect;
-vec2 gHash( vec2 p ) { p = mod( p, 289.0 ); vec3 q = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.xx + q.yz ) * q.zy ); }
-/** Nearest cell centre (xy) and distance to the border (z). */
-vec3 cells( vec2 p, float wild ) {
-  vec2 ip = floor( p ), fp = p - ip, c = vec2( 0.0 );
-  float d1 = 9.0, d2 = 9.0;
-  for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) {
-    vec2 g = vec2( float( i ), float( j ) ), o = 0.5 + ( gHash( ip + g ) - 0.5 ) * wild, r = g + o - fp;
-    float d = dot( r, r );
-    if ( d < d1 ) { d2 = d1; d1 = d; c = ip + g + o; } else if ( d < d2 ) d2 = d;
-  }
-  return vec3( c, sqrt( d2 ) - sqrt( d1 ) );
-}
 vec4 maskAt( vec2 p ) { return texture2D( uMask, ( p - uRect.xy ) / uRect.zw ); }
 `;
 
@@ -34,139 +42,168 @@ const FRAG = /* glsl */`
 #include <color_fragment>
 {
   vec2 wp = vWorld.xz;
-  float dist = vViewPosition.z, close = 1.0 - smoothstep( 55.0, 95.0, dist );
-  vec3 big = close > 0.0 ? cells( wp / 1.05, 0.9 ) : vec3( wp / 1.05, 1.0 );
-  vec2 at = mix( wp, big.xy * 1.05, close );
-  float h = mix( 0.5, gHash( floor( big.xy * 7.0 ) + 11.0 ).x, close );
-  vec4 m = maskAt( at );
-  vec3 col = diffuseColor.rgb * ( 1.0 + ( h - 0.5 ) * 0.10 * close );
+  float dist = vViewPosition.z;
+  // The same pictures many times larger: slow drifts of tone, so that no meadow is a carpet.
+  vec4 drift = texture( uSurfTint, vec3( wp / 29.0, float( SURF_EARTH ) ) );
+  float n = drift.a, wide = texture( uSurfTint, vec3( wp.yx / 87.0 + 0.37, float( SURF_STONE ) ) ).a;
+  // Every border wanders a little: nobody ever laid one with a ruler.
+  vec4 m = maskAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 2.2 );
+  Surf turf = surfFlat( SURF_TURF, wp, 1.0 ), soil = surfFlat( SURF_EARTH, wp, 1.2 ), s;
+  vec3 col = diffuseColor.rgb * ( 0.72 + 0.56 * wide ), mud = mix( vec3( 0.108, 0.082, 0.060 ), col * 0.62, 0.45 );
+  float gloss = 0.08, bare = smoothstep( 0.86, 1.22, n + wide * 0.75 );
+  bare = surfEdge( turf, soil, bare, 0.16 ); s = surfOver( turf, soil, smoothstep( 0.86, 1.22, n + wide * 0.75 ), 0.16 );
+  col = mix( col, mud, bare ); gloss = mix( gloss, 0.45, bare );
 
   // Corruption: violet-black crust with dull red veins. It never glows: glowing ground means danger.
-  float rot = smoothstep( 0.30, 0.42, m.b + ( h - 0.5 ) * 0.22 );
-  vec3 crust = mix( vec3( 0.066, 0.050, 0.078 ), vec3( 0.128, 0.092, 0.116 ), h );
-  // Veins open only in patches; a full net of them reads as a pattern, not as rot.
-  float vein = ( 1.0 - smoothstep( 0.02, 0.07, big.z + ( 1.0 - close ) ) ) * smoothstep( 0.52, 0.72, sin( wp.x * 0.21 + 1.3 ) * sin( wp.y * 0.17 ) * 0.5 + 0.5 );
-  crust = mix( crust, vec3( 0.150, 0.030, 0.036 ), vein );
-  col = mix( col, crust, rot * 0.92 );
+  float rot = smoothstep( 0.24, 0.50, m.b + ( soil.h - 0.5 ) * 0.34 );
+  if ( rot > 0.0 ) {
+    vec3 crust = mix( vec3( 0.076, 0.070, 0.080 ), vec3( 0.118, 0.108, 0.120 ), soil.h );
+    // Veins open only in patches, along the cracks of the soil.
+    float vein = 0.7 * smoothstep( 0.24, 0.10, soil.h ) * smoothstep( 0.52, 0.72, sin( wp.x * 0.21 + 1.3 ) * sin( wp.y * 0.17 ) * 0.5 + 0.5 );
+    col = mix( col, mix( crust, vec3( 0.170, 0.026, 0.032 ), vein ), rot * 0.94 );
+    s = surfOver( s, soil, rot, 0.2 ); gloss = mix( gloss, 0.5, rot );
+  }
+  // SOIL
 
-  float road = ( 1.0 - m.r ) * 8.0 + ( h - 0.5 ) * 1.1;
-  float onRoad = 1.0 - smoothstep( 2.35, 2.55, road ), settled = smoothstep( 0.42, 0.52, m.g + ( h - 0.5 ) * 0.3 );
-  float worn = max( onRoad, settled ), grade = m.a;
+  float road = ( 1.0 - m.r ) * 8.0, way = 1.0 - smoothstep( 1.75, 3.15, road ), settled = smoothstep( 0.22, 0.72, m.g ), grade = m.a;
+  float worn = max( way, settled );
   if ( worn > 0.0 ) {
     float evil = smoothstep( 0.45, 0.6, m.b );
-    vec3 dirt = mix( vec3( 0.36, 0.215, 0.105 ), vec3( 0.50, 0.325, 0.165 ), h );
-    dirt = mix( dirt, vec3( 0.19, 0.135, 0.125 ) * ( 0.8 + 0.5 * h ), smoothstep( 0.35, 0.8, vAsh ) );
-    dirt = mix( dirt, vec3( 0.41, 0.285, 0.170 ) * ( 0.86 + 0.26 * h ), smoothstep( 0.2, 0.36, grade ) * 0.75 );
-    vec3 surf = dirt;
-    float fine = 1.0 - smoothstep( 16.0, 46.0, dist );
+    vec3 dirt = mix( vec3( 0.135, 0.096, 0.066 ), vec3( 0.228, 0.168, 0.118 ), clamp( n * 0.8 + wide * 0.4 - 0.1, 0.0, 1.0 ) );
+    dirt = mix( dirt, vec3( 0.110, 0.088, 0.086 ), smoothstep( 0.35, 0.8, vAsh ) * 0.8 );
+    // DIRT
+    dirt = mix( dirt, vec3( 0.070, 0.050, 0.068 ), evil * 0.85 );
+    // Wheels have been here: two ruts, darker and always wet.
+    float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 18.0, 50.0, dist ) );
+    dirt *= 1.0 - 0.34 * rut;
+    float t = surfEdge( s, soil, worn, 0.22 );
+    Surf under = soil;
+    float wet = 0.62 + 0.3 * rut;
     if ( grade > 0.5 ) {
-      bool slab = grade > 0.84;
-      // Cobbles are loose cells; paving is the same cells almost on a grid, larger.
-      vec3 k = fine > 0.0 ? cells( wp / ( slab ? 1.35 : 0.62 ), slab ? 0.34 : 0.72 ) : vec3( 0.0, 0.0, 1.0 );
-      float t = fine > 0.0 ? gHash( floor( k.xy * 5.0 ) + 3.0 ).y : h;
-      vec3 st = slab ? mix( vec3( 0.52, 0.43, 0.30 ), vec3( 0.66, 0.565, 0.40 ), t ) : mix( vec3( 0.36, 0.295, 0.215 ), vec3( 0.50, 0.415, 0.295 ), t );
-      st = mix( st, mix( vec3( 0.060, 0.046, 0.076 ), vec3( 0.115, 0.086, 0.130 ), t ), evil );
-      float joint = 1.0 - smoothstep( 0.03, slab ? 0.075 : 0.13, k.z );
-      surf = mix( st, st * mix( vec3( 0.55 ), vec3( 0.95, 0.38, 0.40 ), evil * 0.7 ), joint * fine * 0.85 );
-      surf = mix( dirt, surf, smoothstep( 0.5, 0.62, grade + ( h - 0.5 ) * 0.2 ) );
+      // Paving is the same stones, larger and better kept; soil swallows them where nobody sweeps.
+      Surf stones = surfFlat( SURF_COBBLE, wp, grade > 0.84 ? 1.7 : 1.0 );
+      vec3 st = mix( vec3( 0.178, 0.160, 0.136 ), vec3( 0.262, 0.238, 0.203 ), smoothstep( 0.6, 1.0, grade ) ) * ( 0.84 + 0.32 * wide );
+      st = mix( st, st * vec3( 0.66, 0.62, 0.74 ), evil );
+      float laid = smoothstep( 0.5, 0.62, grade ) * ( 1.0 - 0.8 * smoothstep( 0.62, 0.86, n ) ), up = surfEdge( soil, stones, 0.30 + 0.62 * laid, 0.10 );
+      dirt = mix( dirt * 0.8, st, up ); under = surfOver( soil, stones, 0.30 + 0.62 * laid, 0.10 ); wet = mix( wet, 0.5, up );
     }
-    surf = mix( surf, crust * 1.25, evil * ( grade > 0.5 ? 0.0 : 0.85 ) );
-    // Darker lip where the worn surface meets the grass.
-    float lip = max( smoothstep( 2.0, 2.4, road ) * onRoad * ( 1.0 - settled ), 0.0 );
-    col = mix( col, surf * ( 1.0 - lip * 0.22 ), worn );
+    col = mix( col, dirt, t ); s = surfOver( s, under, worn, 0.22 ); gloss = mix( gloss, wet, t );
+    // Rain stands where the ground is low.
+    float low = ( 0.5 - under.h ) * mix( 0.16, 0.6, smoothstep( 0.5, 0.62, grade ) );
+    float pool = smoothstep( 0.625, 0.685, 1.0 - n + low + rut * 0.10 - ( 1.0 - vUp.y ) * 6.0 ) * smoothstep( 0.6, 1.0, worn ) * ( 1.0 - evil );
+    if ( pool > 0.0 ) {
+      vec3 eye = normalize( vViewPosition );
+      float graze = pow( 1.0 - clamp( dot( eye, normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ), 0.0, 1.0 ), 2.2 );
+      col = mix( col, mix( col * 0.34, vec3( 0.200, 0.225, 0.240 ), graze ), pool );
+      s.tint = mix( s.tint, vec3( 1.0 ), pool ); s.open = mix( s.open, 1.0, pool ); s.slope *= 1.0 - pool; gloss = mix( gloss, 1.0, pool );
+    }
   }
-  diffuseColor.rgb = col;
+  // Rock wherever it is too steep for anything to hold on.
+  float steep = smoothstep( 0.80, 0.66, vUp.y + ( n - 0.5 ) * 0.12 );
+  if ( steep > 0.0 ) {
+    Surf crag = surfRound( SURF_STONE, vWorld, vUp, 1.6 );
+    float k = surfEdge( s, crag, steep, 0.2 );
+    col = mix( col, mix( vec3( 0.150, 0.138, 0.120 ), col, 0.35 ), k ); s = surfOver( s, crag, steep, 0.2 ); gloss = mix( gloss, 0.4, k );
+  }
+  // Lamps, candles and fires: vGround.z says how near the closest one is.
+  col += col * vec3( 2.6, 1.15, 0.24 ) * vGround.z * vGround.z * 1.5;
+  // Pictures blur into their average far away; the bumps would only shimmer.
+  float near_ = 1.0 - smoothstep( 40.0, 110.0, dist );
+  diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint * s.open, 0.45 + 0.55 * near_ );
+  sPos = vWorld; sSlope = s.slope * near_; sGloss = gloss;
 }
 `;
 
-export function createGroundMaterial(g: GroundData): THREE.MeshToonMaterial {
+export function createGroundMaterial(g: Pick<GroundData, 'uniforms'>, paint?: Land['paint']): THREE.MeshToonMaterial {
   return createWorldMaterial({
-    key: 'ground',
+    key: paint ? `ground-${paint.key}` : 'ground',
     patch: (s) => {
       s.uniforms.uMask = g.uniforms.uMask; s.uniforms.uRect = g.uniforms.uRect;
       // aFx.y carries ash here, not sway: read it, then blank the wind code's input.
-      s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', 'attribute vec3 aGround;\nvarying vec3 vWorld;\nvarying float vAsh;\nconst vec3 aFx = vec3( 0.0 );').replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = position; vAsh = aGround.x;');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\nvoid main() {`).replace('#include <color_fragment>', FRAG);
+      s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', 'attribute vec3 aGround;\nvarying vec3 vWorld;\nvarying vec3 vUp;\nvarying float vAsh;\nvarying vec3 vGround;\nconst vec3 aFx = vec3( 0.0 );').replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = position; vUp = normal; vAsh = aGround.x; vGround = aGround;');
+      const frag = FRAG.replace('// SOIL', paint?.soil ?? '').replace('// DIRT', paint?.dirt ?? '');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\nvoid main() {`).replace('#include <color_fragment>', frag);
     },
   });
 }
 
-const COLS = [40, 40, 40, 44], ROWS = [40, 40, 40, 40, 40, 40];
-/** How much of a facet's colour is its own; the rest it shares with its neighbours at the corners. */
-const OWN = 0.22;
+interface Corners { normal: Float32Array; color: Float32Array; extra: Float32Array }
 
-/** Base tone at every corner of the height grid, linear rgb. Worked out once, both levels of detail read it. */
-let shared: Float32Array | null = null;
-function cornerTones(): Float32Array {
-  if (shared) return shared;
-  const { cols, rows } = heightGrid(), c = new THREE.Color(), t = new THREE.Color(), out = new Float32Array(cols * rows * 3);
-  for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { baseTone(B.minX + q * HEIGHT_CELL, B.minZ + r * HEIGHT_CELL, 0, c, t); c.toArray(out, (r * cols + q) * 3); }
-  return (shared = out);
-}
-const corner = (x: number, z: number): number => Math.round((z - B.minZ) / HEIGHT_CELL) * heightGrid().cols + Math.round((x - B.minX) / HEIGHT_CELL);
-/** Beyond this distance from the player a chunk switches to 5 m cells. */
-const LOD_DIST = 105;
-
-function chunkGeometry(c0: number, r0: number, nc: number, nr: number, step: number): THREE.BufferGeometry {
-  const { data, cols } = heightGrid(), qc = nc / step, qr = nr / step, skirt = step > 1 ? (qc + qr) * 4 : 0, tris = qc * qr * 2 + skirt;
-  const pos = new Float32Array(tris * 9), nor = new Float32Array(tris * 9), col = new Float32Array(tris * 9), gr = new Float32Array(tris * 9);
-  const a = new THREE.Color(), t = new THREE.Color(), s = new THREE.Color(), tones = cornerTones();
-  let o = 0;
-  const X = (c: number) => B.minX + c * HEIGHT_CELL, Z = (r: number) => B.minZ + r * HEIGHT_CELL, H = (c: number, r: number) => data[r * cols + c]!;
-  const tri = (p: readonly number[], shade: number, flat: boolean) => {
-    const ux = p[3]! - p[0]!, uy = p[4]! - p[1]!, uz = p[5]! - p[2]!, vx = p[6]! - p[0]!, vy = p[7]! - p[1]!, vz = p[8]! - p[2]!;
-    let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
-    const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l;
-    if (flat) { x = 0; y = 1; z = 0; }
-    const cx = (p[0]! + p[3]! + p[6]!) / 3, cz = (p[2]! + p[5]! + p[8]!) / 3;
-    // The tone runs smoothly across the grid's corners and each facet only adds a little of its own.
-    // One flat tone per facet would step a whole column at once wherever a gradient lies along the
-    // grid, and that reads as a dead straight seam in the ground.
-    baseTone(cx, cz, 0, a, t);
-    const k = shade * (1 + jitter(cx, cz, 3) * 0.09), steep = 1 - y;
-    for (let i = 0; i < 9; i += 3) {
-      const q = corner(p[i]!, p[i + 2]!) * 3, ash = ashAt(p[i]!, p[i + 2]!);
-      s.setRGB(tones[q]!, tones[q + 1]!, tones[q + 2]!).lerp(a, OWN);
-      bare(ash, steep, s);
-      pos[o] = p[i]!; pos[o + 1] = p[i + 1]!; pos[o + 2] = p[i + 2]!;
-      nor[o] = x; nor[o + 1] = y; nor[o + 2] = z;
-      col[o] = s.r * k; col[o + 1] = s.g * k; col[o + 2] = s.b * k;
-      gr[o] = ash; o += 3;
+/**
+ * Normal, colour and extras at every corner of the height grid. Worked out once, all levels of
+ * detail read it: land bends smoothly over its corners, so no triangle ever shows as one.
+ */
+function* cornerSteps(land: Land): Steps<Corners> {
+  const { data, cols, rows } = land.field.grid(), { minX, minZ } = land.field.bounds, cell = land.field.cell, c = new THREE.Color(), t = new THREE.Color();
+  const normal = new Float32Array(cols * rows * 3), color = new Float32Array(cols * rows * 3), extra = new Float32Array(cols * rows * 3);
+  const H = (q: number, r: number) => data[Math.min(rows - 1, Math.max(0, r)) * cols + Math.min(cols - 1, Math.max(0, q))]!;
+  for (let r = 0; r < rows; r++) {
+    for (let q = 0; q < cols; q++) {
+      const o = (r * cols + q) * 3, x = minX + q * cell, z = minZ + r * cell;
+      const nx = H(q - 1, r) - H(q + 1, r), nz = H(q, r - 1) - H(q, r + 1), l = Math.hypot(nx, 2 * cell, nz);
+      normal[o] = nx / l; normal[o + 1] = (2 * cell) / l; normal[o + 2] = nz / l;
+      land.tone(x, z, c, t);
+      land.bare(x, z, 1 - normal[o + 1]!, c);
+      c.multiplyScalar(1 + jitter(x, z, 3) * 0.05).toArray(color, o);
+      land.extra(x, z, extra, o);
     }
-  };
-  for (let r = r0; r < r0 + nr; r += step) for (let c = c0; c < c0 + nc; c += step) {
-    const x0 = X(c), x1 = X(c + step), z0 = Z(r), z1 = Z(r + step), h00 = H(c, r), h10 = H(c + step, r), h01 = H(c, r + step), h11 = H(c + step, r + step);
-    // Same split as frontierHeight(): along (0,0)-(1,1).
-    tri([x0, h00, z0, x1, h11, z1, x1, h10, z0], 1, false);
-    tri([x0, h00, z0, x0, h01, z1, x1, h11, z1], 1, false);
+    if (r % 8 === 7) yield r / rows;
   }
-  if (step > 1) {
-    // Skirts hide the hairline gaps where coarse meets fine.
-    const D = 2.2, drop = (ax: number, ah: number, az: number, bx: number, bh: number, bz: number) => { tri([ax, ah, az, ax, ah - D, az, bx, bh - D, bz], 0.9, true); tri([ax, ah, az, bx, bh - D, bz, bx, bh, bz], 0.9, true); };
-    for (let c = c0; c < c0 + nc; c += step) { drop(X(c + step), H(c + step, r0), Z(r0), X(c), H(c, r0), Z(r0)); drop(X(c), H(c, r0 + nr), Z(r0 + nr), X(c + step), H(c + step, r0 + nr), Z(r0 + nr)); }
-    for (let r = r0; r < r0 + nr; r += step) { drop(X(c0), H(c0, r), Z(r), X(c0), H(c0, r + step), Z(r + step)); drop(X(c0 + nc), H(c0 + nc, r + step), Z(r + step), X(c0 + nc), H(c0 + nc, r), Z(r)); }
+  return { normal, color, extra };
+}
+
+function chunkGeometry(land: Land, at: Corners, c0: number, r0: number, nc: number, nr: number, step: number): THREE.BufferGeometry {
+  const { data, cols } = land.field.grid(), { minX, minZ } = land.field.bounds, cell = land.field.cell, qc = nc / step, qr = nr / step, w = qc + 1, h = qr + 1;
+  const rim = step > 1 ? (qc + qr) * 2 : 0, n = w * h + rim, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), gr = new Float32Array(n * 3), idx: number[] = [];
+  const put = (v: number, q: number, r: number, drop: number): void => {
+    const s = (r * cols + q) * 3, o = v * 3;
+    pos[o] = minX + q * cell; pos[o + 1] = data[r * cols + q]! - drop; pos[o + 2] = minZ + r * cell;
+    for (let k = 0; k < 3; k++) { nor[o + k] = at.normal[s + k]!; col[o + k] = at.color[s + k]!; gr[o + k] = at.extra[s + k]!; }
+  };
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(j * w + i, c0 + i * step, r0 + j * step, 0);
+  for (let j = 0; j < qr; j++) for (let i = 0; i < qc; i++) {
+    // Same split as Heightfield.height(): along (0,0)-(1,1).
+    const a = j * w + i, b = a + 1, d = a + w, e = d + 1;
+    idx.push(a, e, b, a, d, e);
+  }
+  if (rim) {
+    // Skirts hide the hairline gaps where coarse meets fine: the border once round, and a copy of it further down.
+    const ring: number[] = [];
+    for (let i = 0; i < qc; i++) ring.push(i);
+    for (let j = 0; j < qr; j++) ring.push(j * w + qc);
+    for (let i = qc; i > 0; i--) ring.push(qr * w + i);
+    for (let j = qr; j > 0; j--) ring.push(j * w);
+    ring.forEach((v, k) => put(w * h + k, c0 + (v % w) * step, r0 + Math.floor(v / w) * step, 2.2));
+    ring.forEach((v, k) => { const next = (k + 1) % ring.length, u = ring[next]!, lv = w * h + k, lu = w * h + next; idx.push(v, u, lu, v, lu, lv); });
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aGround', new THREE.BufferAttribute(gr, 3));
+  g.setIndex(idx);
   g.computeBoundingSphere();
   return g;
 }
 
 export interface GroundMesh { readonly object: THREE.Group; refresh(x: number, z: number): void; dispose(): void }
 
-export function* groundMeshSteps(g: GroundData): Steps<GroundMesh> {
-  const object = new THREE.Group(), mat = createGroundMaterial(g);
+export function* groundMeshSteps(g: Pick<GroundData, 'uniforms'>, land: Land): Steps<GroundMesh> {
+  const object = new THREE.Group(), mat = createGroundMaterial(g, land.paint), { minX, minZ } = land.field.bounds, cell = land.field.cell;
   object.name = 'ground';
-  const chunks: { near: THREE.Mesh; far: THREE.Mesh; x0: number; x1: number; z0: number; z1: number }[] = [];
+  let corners: Corners;
+  for (const work = cornerSteps(land); ;) { const s = work.next(); if (s.done) { corners = s.value; break; } yield s.value * 0.6; }
+  const chunks: { levels: THREE.Mesh[]; x0: number; x1: number; z0: number; z1: number }[] = [], total = land.cols.length * land.rows.length;
   let r0 = 0;
-  for (const nr of ROWS) {
+  for (const nr of land.rows) {
     let c0 = 0;
-    for (const nc of COLS) {
-      const mk = (step: number) => { const m = new THREE.Mesh(chunkGeometry(c0, r0, nc, nr, step), mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'terrain'; object.add(m); return m; };
-      chunks.push({ near: mk(1), far: mk(2), x0: B.minX + c0 * HEIGHT_CELL, x1: B.minX + (c0 + nc) * HEIGHT_CELL, z0: B.minZ + r0 * HEIGHT_CELL, z1: B.minZ + (r0 + nr) * HEIGHT_CELL });
+    for (const nc of land.cols) {
+      const levels: THREE.Mesh[] = [];
+      for (const [i, [step]] of land.lods.entries()) {
+        const m = new THREE.Mesh(chunkGeometry(land, corners, c0, r0, nc, nr, step), mat);
+        m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'terrain'; object.add(m); levels.push(m);
+        yield 0.6 + (0.4 * (chunks.length + (i + 1) / land.lods.length)) / total;
+      }
+      chunks.push({ levels, x0: minX + c0 * cell, x1: minX + (c0 + nc) * cell, z0: minZ + r0 * cell, z1: minZ + (r0 + nr) * cell });
       c0 += nc;
-      yield chunks.length / (ROWS.length * COLS.length);
     }
     r0 += nr;
   }
@@ -174,10 +211,12 @@ export function* groundMeshSteps(g: GroundData): Steps<GroundMesh> {
     object,
     refresh(x, z) {
       for (const c of chunks) {
-        const d = dist(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.z0 - z, 0, z - c.z1)), near = d < LOD_DIST;
-        c.near.visible = near; c.far.visible = !near;
+        const d = dist(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.z0 - z, 0, z - c.z1));
+        let shown = 0;
+        while (shown + 1 < land.lods.length && d >= land.lods[shown]![1]) shown++;
+        for (let i = 0; i < c.levels.length; i++) c.levels[i]!.visible = i === shown;
       }
     },
-    dispose() { for (const c of chunks) { c.near.geometry.dispose(); c.far.geometry.dispose(); } mat.dispose(); },
+    dispose() { for (const c of chunks) for (const m of c.levels) m.geometry.dispose(); mat.dispose(); },
   };
 }

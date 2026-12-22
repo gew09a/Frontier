@@ -3,12 +3,12 @@ import { frontierHeight, heightGrid, mulberry32, NODES, NODE_IDS, worldScatter, 
 import type { EnvironmentView } from '../../../contracts.ts';
 import { createSiegeSky } from './siege.ts';
 import { viewFocus, worldUniforms } from '../../materials/index.ts';
-import { KIT } from '../kit/structures.ts';
+import { FRONTIER_KINDS, KIT } from '../kit/structures.ts';
 import { createLightRig } from '../lights.ts';
 import { createSky } from '../sky.ts';
-import { createWorldBatch, kitSteps } from './batch.ts';
+import { createWorldBatch, kitSteps, WRECK_ROOM } from './batch.ts';
 import { createFoliage } from './foliage.ts';
-import { createGround } from './ground.ts';
+import { createGround, FRONTIER_LAND } from './ground.ts';
 import { groundMeshSteps } from './groundMesh.ts';
 import { createMood } from './mood.ts';
 import { layoutSteps } from '../../../layouts.ts';
@@ -48,16 +48,16 @@ export function* frontierSteps(zone: ZoneDef): Steps<FrontierEnvironment> {
   yield* from(0.15, 0.32, layoutSteps());
   // Everybody one can meet out there. Building a body on first sight would cost a few frames of a fight.
   for (const [i, def] of KNOWN_CHARACTERS.entries()) { warmBody(definitionFor(def, 'enemy')); yield 0.32 + (0.18 * i) / KNOWN_CHARACTERS.length; }
-  yield* from(0.5, 0.68, kitSteps());
+  yield* from(0.5, 0.68, kitSteps(FRONTIER_KINDS));
   const object = new THREE.Group();
   object.name = `env:${zone.id}`;
   const ground = createGround();
   yield 0.72;
-  const terrain = yield* from(0.72, 0.8, groundMeshSteps(ground));
+  const terrain = yield* from(0.72, 0.8, groundMeshSteps(ground, FRONTIER_LAND));
   const foliage = createFoliage(ground);
   yield 0.82;
   const skyline = yield* from(0.82, 0.93, skylineSteps());
-  const batch = createWorldBatch(2600);
+  const batch = createWorldBatch(2600, FRONTIER_KINDS, WRECK_ROOM);
   yield 0.98;
   const puffs = createPuffs(), lights = createLightRig(), rnd = mulberry32(808);
   const drift = createDrift(rnd);

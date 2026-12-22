@@ -26,6 +26,8 @@ export interface Input {
   readonly pitch: number;
   /** Right button is steering: the character faces where the camera looks. */
   readonly mouselook: boolean;
+  /** Left button held and moved: only the camera turns, the character keeps its course. */
+  readonly freeLook: boolean;
   readonly dragging: boolean;
   /** Last cursor position over the view; null while captured or outside. */
   readonly pointer: PointerInfo | null;
@@ -156,6 +158,7 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
     get turn() { return axis('turnRight', 'turnLeft'); },
     get pitch() { return axis('cameraUp', 'cameraDown'); },
     get mouselook() { return right && (rightDrag || performance.now() - rightDownAt > LOOK_HOLD_MS); },
+    get freeLook() { return leftDrag && !right; },
     get dragging() { return leftDrag || rightDrag; },
     get pointer() { return leftDrag || rightDrag ? null : pointer; },
     consumeTaps() { taps.clear(); },

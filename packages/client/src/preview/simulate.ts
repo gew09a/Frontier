@@ -20,8 +20,8 @@ const SCHOOL: Record<string, School> = { mage: 'fire', cultist: 'shadow', champi
 const CAST_SEC = 1.7, STEP = 1 / 120;
 
 /**
- * anim: idle | ready | walk | run | back | strafeL | strafeR | jump | stun | hit | death | dead
- *     | cast:<kind> | castthen:<kind> | <CharacterAction> | <action>2 (second variant)
+ * anim: idle | ready | walk | run | roam | chase (the speeds in the enemy's data) | back | strafeL | strafeR | jump | stun | hit | death | dead
+ *     | cast:<kind>[:<school>] | castthen:<kind> | <CharacterAction> | <action>2 (second variant)
  * For actions `t` is seconds from the call; `dur` overrides the duration in ms.
  */
 export function simulate(v: FrontierCharacter, unit: string, anim: string, t: number, dur?: number): void {
@@ -30,11 +30,12 @@ export function simulate(v: FrontierCharacter, unit: string, anim: string, t: nu
     let time = 0;
     while (time < sec - 1e-6) { const dt = Math.min(STEP, sec - time); time += dt; each?.(time); v.update(dt, m); }
   };
-  const [name, arg] = anim.split(':') as [string, string | undefined];
+  const [name, arg, magic] = anim.split(':') as [string, string | undefined, School | undefined];
   v.setCombat(name !== 'idle');
   if (name === 'idle') { run(0.6 + t); return; }
   if (name === 'dead') { v.setDead(true, true); v.update(0, m); return; }
-  const loco = SPEED[name];
+  // The speeds this one really walks and hunts at.
+  const own = ENEMIES[unit as EnemyId], loco: [number, number] | undefined = own && name === 'roam' ? [own.speed * 0.45, 0] : own && name === 'chase' ? [own.chaseSpeed, 0] : SPEED[name];
   if (loco) { m.speed = loco[0]; m.moveAngle = loco[1]; run(1.5 + t); return; }
   if (name.startsWith('run+')) { m.speed = 6.4; run(1.5); v.play(name.slice(4) as CharacterAction, dur); run(t); return; }
   run(1);
@@ -47,7 +48,7 @@ export function simulate(v: FrontierCharacter, unit: string, anim: string, t: nu
     run(t, () => { if (y >= 0 && !m.grounded) { vy -= 22 * STEP; y += vy * STEP; m.vy = vy; if (y <= 0) { y = 0; m.grounded = true; } } });
     v.object.position.y = y;
   } else if (name === 'cast' || name === 'castthen') {
-    const sec = (dur ?? CAST_SEC * 1000) / 1000, kind = arg ?? 'channel', cast = { school: ['slam', 'swing', 'throw', 'shoot'].includes(kind) ? ('physical' as School) : kind === 'bless' ? ('holy' as School) : SCHOOL[unit] ?? ('physical' as School), kind };
+    const sec = (dur ?? CAST_SEC * 1000) / 1000, kind = arg ?? 'channel', cast = { school: magic ? magic : ['slam', 'swing', 'throw', 'shoot'].includes(kind) ? ('physical' as School) : kind === 'bless' ? ('holy' as School) : SCHOOL[unit] ?? ('physical' as School), kind };
     run(Math.min(t, sec), (time) => v.setCasting(cast, time / sec));
     if (t >= sec && name === 'castthen') {
       v.setCasting(null);

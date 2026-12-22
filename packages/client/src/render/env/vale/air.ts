@@ -1,0 +1,184 @@
+import * as THREE from 'three';
+import { AREAS, LAKE, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeHeight, type Rng, type StructureKind } from '@frontier/shared';
+import { worldUniforms } from '../../materials/index.ts';
+import { SHARE, SHARES, type ValeCover } from './land.ts';
+
+/**
+ * What hangs in the air: pollen over the meadows, fireflies under the oaks, silk in the Webwood,
+ * coals at Thornkeep; mist on the lake and between the graves; and the bloom around every light.
+ * Three draw calls, all of it moved by the graphics card.
+ */
+const MOTE_VERT = /* glsl */`
+attribute vec4 aMote; // phase, speed, size, dice
+uniform float uTime;
+uniform vec3 uFocusY;
+uniform vec4 uMix; // fireflies, silk, embers, chalk dust; the rest is pollen
+varying vec4 vCol;
+varying float vSilk;
+varying float vTurn;
+void main() {
+  const float TILE = 56.0;
+  vec3 b = position;
+  b.xz += floor( ( uFocusY.xz - b.xz ) / TILE + 0.5 ) * TILE;
+  vec4 at = vec4( uMix.x, uMix.x + uMix.y, uMix.x + uMix.y + uMix.z, uMix.x + uMix.y + uMix.z + uMix.w );
+  float d = aMote.w, fly = step( d, at.x ), silk = step( at.x, d ) * step( d, at.y ), ember = step( at.y, d ) * step( d, at.z ), dust = step( at.z, d ) * step( d, at.w );
+  float t = uTime * aMote.y + aMote.x * 40.0, life = fract( t * 0.1 + aMote.x );
+  vec3 p = vec3( b.x, uFocusY.y + 0.6 + b.y + sin( t * 0.7 ) * 0.4, b.z );
+  p.x += sin( t * 0.6 + aMote.x * 20.0 ) * 1.1; p.z += cos( t * 0.47 + aMote.x * 33.0 ) * 1.1;
+  // Fireflies dart and hover; silk sails past on a long slant; embers rise.
+  p += fly * vec3( sin( t * 1.9 ) * 0.7, sin( t * 1.3 + 2.0 ) * 0.5 - 0.3, cos( t * 1.6 ) * 0.7 );
+  p += silk * vec3( ( life - 0.5 ) * 9.0, 2.4 - life * 2.2 + sin( t * 0.9 ) * 0.3, ( life - 0.5 ) * 4.0 );
+  p.y = mix( p.y, uFocusY.y - 0.3 + life * 6.5, ember ); p.x += ember * life * 1.8;
+  vec4 mv = viewMatrix * vec4( p, 1.0 );
+  gl_Position = projectionMatrix * mv;
+  float size = aMote.z * ( 1.0 + fly * 1.6 + silk * 16.0 + ember * 0.2 );
+  gl_PointSize = clamp( size * projectionMatrix[1][1] * 420.0 / max( 0.5, -mv.z ), 1.0, mix( 15.0, 150.0, silk ) );
+  float fade = 0.3 + 0.3 * sin( t * 1.3 );
+  fade = mix( fade, pow( max( 0.0, sin( t * 2.1 + aMote.x * 9.0 ) ), 1.6 ) * 1.5, fly );
+  fade = mix( fade, sin( 3.14159 * life ) * 0.6, silk );
+  fade = mix( fade, sin( 3.14159 * life ) * ( 0.75 + 0.25 * sin( t * 9.0 ) ), ember );
+  fade *= smoothstep( 1.0, 3.0, -mv.z ) * ( 1.0 - smoothstep( 20.0, 27.0, distance( b.xz, uFocusY.xz ) ) );
+  vec3 c = mix( vec3( 1.0, 0.95, 0.68 ) * 0.5, vec3( 0.80, 1.0, 0.32 ), fly );
+  c = mix( c, vec3( 0.62, 0.70, 1.0 ) * 0.55, silk ); c = mix( c, mix( vec3( 1.0, 0.66, 0.30 ), vec3( 0.90, 0.24, 0.42 ), life ), ember ); c = mix( c, vec3( 0.95, 0.85, 0.65 ) * 0.4, dust );
+  vCol = vec4( c, fade );
+  vSilk = silk; vTurn = aMote.x * 6.283 + t * 0.12;
+}`;
+const MOTE_FRAG = /* glsl */`
+varying vec4 vCol;
+varying float vSilk;
+varying float vTurn;
+void main() {
+  vec2 q = gl_PointCoord - 0.5, a2 = abs( q );
+  float a = 1.0 - smoothstep( 0.32, 0.5, a2.x + a2.y );
+  if ( vSilk > 0.5 ) {
+    // One long thread, curled.
+    float c = cos( vTurn ), s = sin( vTurn );
+    q = mat2( c, s, -s, c ) * q;
+    float bow = q.y - 0.11 * sin( q.x * 7.0 + vTurn );
+    a = ( 1.0 - smoothstep( 0.006, 0.02, abs( bow ) ) ) * ( 1.0 - smoothstep( 0.25, 0.46, abs( q.x ) ) );
+  }
+  if ( a * vCol.a < 0.02 ) discard;
+  gl_FragColor = vec4( vCol.rgb, a * vCol.a );
+  #include <colorspace_fragment>
+}`;
+
+const MIST_VERT = /* glsl */`
+attribute vec3 aAt; // x, z of the bank, size
+attribute float aSeed;
+uniform float uTime;
+varying vec2 vP;
+varying float vA;
+varying float vSeed;
+void main() {
+  vP = position.xy;
+  float t = uTime * 0.02 + aSeed * 7.0;
+  vec3 c = vec3( aAt.x + sin( t * 3.1 ) * 7.0, position.z, aAt.y + cos( t * 2.3 ) * 6.0 );
+  vec4 mv = viewMatrix * vec4( c.x, instanceY, c.z, 1.0 );
+  mv.xy += vec2( position.x * aAt.z, ( position.y + 0.55 ) * aAt.z * 0.2 );
+  gl_Position = projectionMatrix * mv;
+  float d = -mv.z;
+  vA = smoothstep( 5.0, 17.0, d ) * ( 1.0 - smoothstep( 90.0, 190.0, d ) );
+  vSeed = aSeed;
+}`;
+const MIST_FRAG = /* glsl */`
+uniform vec3 uTint;
+uniform float uTime;
+varying vec2 vP;
+varying float vA;
+varying float vSeed;
+float h2( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float n2( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h2( i ), h2( i + vec2( 1, 0 ) ), f.x ), mix( h2( i + vec2( 0, 1 ) ), h2( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+void main() {
+  // Many faint sheets, each thinning out on every side and torn by slow noise: no edge is ever seen.
+  vec2 q = vP * vec2( 2.4, 1.1 ) + vec2( vSeed * 37.0 + uTime * 0.035, vSeed * 11.0 );
+  float n = n2( q ) * 0.6 + n2( q * 2.3 + 5.0 ) * 0.4, y = vP.y * 0.5 + 0.5, edge = 1.0 - vP.x * vP.x;
+  float a = smoothstep( 0.0, 0.8, edge ) * smoothstep( 0.0, 0.3, y ) * smoothstep( 1.0, 0.2, y + ( 0.5 - n ) * 0.6 ) * ( 0.35 + 0.65 * n ) * vA * 0.42;
+  if ( a < 0.004 ) discard;
+  gl_FragColor = vec4( uTint, a );
+  #include <colorspace_fragment>
+}`;
+
+const LAMP_VERT = /* glsl */`
+attribute vec4 aLamp; // size, flicker phase, warm 1 .. cold 0, strength
+uniform float uTime, uLamps;
+varying vec4 vGlow;
+void main() {
+  vec4 mv = viewMatrix * vec4( position, 1.0 );
+  gl_Position = projectionMatrix * mv;
+  float d = -mv.z, flick = 0.9 + 0.1 * sin( uTime * 7.0 + aLamp.y * 30.0 ) * sin( uTime * 4.3 + aLamp.y * 11.0 );
+  gl_PointSize = clamp( aLamp.x * flick * projectionMatrix[1][1] * 420.0 / max( 0.5, d ), 1.0, 220.0 );
+  vGlow = vec4( mix( vec3( 0.42, 0.55, 1.0 ), vec3( 1.0, 0.60, 0.20 ), aLamp.z ), aLamp.w * uLamps * smoothstep( 1.5, 6.0, d ) * ( 1.0 - smoothstep( 90.0, 170.0, d ) ) );
+}`;
+const LAMP_FRAG = /* glsl */`
+varying vec4 vGlow;
+void main() {
+  float r = length( gl_PointCoord - 0.5 ) * 2.0;
+  // Two soft steps, like everything lit in this world.
+  float a = ( 1.0 - smoothstep( 0.86, 1.0, r ) ) * 0.16 * ( 1.0 - 0.5 * r ) + ( 1.0 - smoothstep( 0.42, 0.56, r ) ) * 0.2;
+  if ( a * vGlow.a < 0.008 ) discard;
+  gl_FragColor = vec4( vGlow.rgb, a * vGlow.a );
+  #include <colorspace_fragment>
+}`;
+
+export interface Air { readonly object: THREE.Group; /** Call every frame. */ update(x: number, z: number, lamps: number, tint: THREE.Color): void; dispose(): void }
+
+/** Where on a structure the light sits, and how big its bloom is. */
+const LIT: Readonly<Partial<Record<StructureKind, { at: readonly [number, number, number]; size: number; warm: number; k: number }>>> = {
+  lamp_post: { at: [0, 2.95, 0], size: 0.85, warm: 1, k: 0.8 }, candle_cluster: { at: [0, 0.75, 0], size: 1.25, warm: 1, k: 1 }, campfire: { at: [0, 0.7, 0], size: 1.15, warm: 1, k: 0.9 }, ember_brazier: { at: [0, 1.7, 0], size: 1.1, warm: 1, k: 0.9 },
+  mage_tower: { at: [0.35, 10.4, 3.2], size: 2.1, warm: 0, k: 0.9 }, waystone: { at: [0, 2.4, 0], size: 1.2, warm: 0, k: 0.45 }, mine_entrance: { at: [2.1, 3.0, 1.2], size: 0.7, warm: 1, k: 1 }, burrow_hut: { at: [0, 0.9, 1.5], size: 0.9, warm: 1, k: 0.8 },
+  crypt: { at: [0, 1.4, 3.5], size: 1.0, warm: 0, k: 0.7 }, throne_ruin: { at: [0, 3.9, 0.4], size: 1.6, warm: 0, k: 0.8 },
+};
+
+export function createAir(cover: ValeCover, rnd: Rng): Air {
+  const object = new THREE.Group(), here = new Float32Array(SHARES);
+  object.name = 'drift';
+  const count = 250, pos = new Float32Array(count * 3), mote = new Float32Array(count * 4), focus = { value: new THREE.Vector3() }, mix = { value: new THREE.Vector4() };
+  for (let i = 0; i < count; i++) {
+    pos.set([(rnd() - 0.5) * 56, rnd() * 2.6, (rnd() - 0.5) * 56], i * 3);
+    mote.set([rnd(), 0.6 + rnd() * 0.9, 0.032 * (0.8 + rnd() * 0.9), rnd()], i * 4);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aMote', new THREE.BufferAttribute(mote, 4));
+  const motes = new THREE.Points(g, new THREE.ShaderMaterial({ name: 'vale-motes', vertexShader: MOTE_VERT, fragmentShader: MOTE_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uFocusY: focus, uMix: mix } }));
+
+  // Mist: banks laid out once, over the water and among the graves.
+  const banks: number[] = [], seeds: number[] = [], heights: number[] = [], r = mulberry32(97);
+  for (let i = 0; i < 400 && seeds.length < 34; i++) { const x = LAKE.x + (r() - 0.5) * 100, z = LAKE.z + (r() - 0.5) * 120; if (lakeAt(x, z) > 0.95) continue; banks.push(x, z, 13 + r() * 12); heights.push(WATER_Y); seeds.push(r()); }
+  for (let i = 0; i < 30; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * AREAS.barrowfield.r, x = AREAS.barrowfield.x + Math.sin(a) * d, z = AREAS.barrowfield.z + Math.cos(a) * d; banks.push(x, z, 10 + r() * 10); heights.push(valeHeight(x, z) - 0.2); seeds.push(r()); }
+  const mg = new THREE.InstancedBufferGeometry();
+  mg.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); mg.setIndex([0, 1, 2, 0, 2, 3]);
+  mg.setAttribute('aAt', new THREE.InstancedBufferAttribute(new Float32Array(banks), 3)); mg.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(seeds), 1)); mg.setAttribute('instanceY', new THREE.InstancedBufferAttribute(new Float32Array(heights), 1));
+  mg.instanceCount = seeds.length;
+  const tint = { value: new THREE.Color() };
+  const mist = new THREE.Mesh(mg, new THREE.ShaderMaterial({ name: 'vale-mist', vertexShader: `attribute float instanceY;\n${MIST_VERT}`, fragmentShader: MIST_FRAG, transparent: true, depthWrite: false, uniforms: { uTime: worldUniforms.uTime, uTint: tint } }));
+
+  const lp: number[] = [], ld: number[] = [];
+  for (const s of VALE_STRUCTURES) {
+    const l = LIT[s.kind];
+    if (!l) continue;
+    const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+    lp.push(s.x + l.at[0] * c + l.at[2] * n, valeHeight(s.x, s.z) + l.at[1], s.z - l.at[0] * n + l.at[2] * c);
+    ld.push(l.size, (s.seed % 100) / 100, l.warm, l.k);
+  }
+  const lg = new THREE.BufferGeometry(), lampU = { value: 0 };
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('aLamp', new THREE.Float32BufferAttribute(ld, 4));
+  const lamps = new THREE.Points(lg, new THREE.ShaderMaterial({ name: 'vale-lamps', vertexShader: LAMP_VERT, fragmentShader: LAMP_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uLamps: lampU } }));
+
+  for (const [i, m] of [mist, lamps, motes].entries()) { m.frustumCulled = false; m.renderOrder = 9 + i; m.matrixAutoUpdate = false; object.add(m); }
+  mist.renderOrder = 8;
+  return {
+    object,
+    update(x, z, k, fog) {
+      cover.shares(x, z, here);
+      focus.value.set(x, Math.max(WATER_Y, valeHeight(x, z)), z);
+      // Shares of the motes. They add up to less than one; the rest is pollen.
+      mix.value.set(here[SHARE.forest]! * 0.22, here[SHARE.web]! * 0.34, here[SHARE.blight]! * 0.6, here[SHARE.stone]! * 0.5);
+      lampU.value = k;
+      const lake = (x - LAKE.x) ** 2 + (z - LAKE.z) ** 2 < 190 ** 2, graves = (x - AREAS.barrowfield.x) ** 2 + (z - AREAS.barrowfield.z) ** 2 < 200 ** 2;
+      mist.visible = lake || graves;
+      tint.value.copy(fog).lerp(WHITE, 0.12);
+    },
+    dispose() { for (const m of [mist, lamps, motes]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } },
+  };
+}
+const WHITE = new THREE.Color('#ffffff');

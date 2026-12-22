@@ -6,15 +6,15 @@ import type { LightRig } from '../lights.ts';
 import { smoothstep } from '../noise.ts';
 
 /**
- * Light, haze and sky follow the player across the map: honey-coloured afternoon in the south, a
+ * Light, haze and sky follow the player across the map: a grey afternoon in the south, a
  * washed-out belt in the middle, then ember light under smoke. Blended over a couple of seconds so
  * a teleport reads as a scene change and a walk is never noticed.
  */
 interface Mood { fog: string; mid: string; zenith: string; smoke: string; furnace: string; sun: string; sunI: number; sky: string; ground: string; hemiI: number; near: number; far: number }
 
-const SOUTH: Mood = { fog: '#dcc094', mid: '#a8c4c2', zenith: '#5389b0', smoke: '#6b5563', furnace: '#e07a48', sun: '#ffe6bf', sunI: 2.65, sky: '#b3c6e4', ground: '#a58a5e', hemiI: 1.65, near: 70, far: 345 };
-const MIDDLE: Mood = { fog: '#c9a68a', mid: '#a09a9f', zenith: '#6a7b93', smoke: '#5d4a5c', furnace: '#e0683c', sun: '#ffd9ac', sunI: 2.5, sky: '#b0b2d2', ground: '#9f7f68', hemiI: 1.65, near: 62, far: 320 };
-const NORTH: Mood = { fog: '#7d5a5c', mid: '#665463', zenith: '#39324a', smoke: '#3f3242', furnace: '#e85a2c', sun: '#ffb98c', sunI: 2.05, sky: '#8d84b0', ground: '#b0553a', hemiI: 1.75, near: 48, far: 285 };
+const SOUTH: Mood = { fog: '#a2a294', mid: '#97a1a3', zenith: '#667681', smoke: '#50565e', furnace: '#c07a52', sun: '#f2e6cb', sunI: 2.7, sky: '#aebac8', ground: '#7a6e54', hemiI: 2.6, near: 40, far: 350 };
+const MIDDLE: Mood = { fog: '#8d857f', mid: '#868487', zenith: '#58616c', smoke: '#494750', furnace: '#c0603c', sun: '#ecd6b6', sunI: 2.4, sky: '#a3a5b4', ground: '#78675a', hemiI: 2.5, near: 34, far: 320 };
+const NORTH: Mood = { fog: '#64494b', mid: '#554853', zenith: '#322c40', smoke: '#382d3a', furnace: '#d8562c', sun: '#ffb98c', sunI: 2.1, sky: '#8d84a8', ground: '#8f4f3c', hemiI: 2.4, near: 34, far: 285 };
 
 const KEYS = ['fog', 'mid', 'zenith', 'smoke', 'furnace', 'sun', 'sky', 'ground'] as const, NUMS = ['sunI', 'hemiI', 'near', 'far'] as const;
 type Live = Record<(typeof KEYS)[number], THREE.Color> & Record<(typeof NUMS)[number], number>;

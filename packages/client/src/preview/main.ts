@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { KNOWN_CHARACTERS } from '../render/characters/index.ts';
 import { createLightRig } from '../render/env/lights.ts';
-import { applyRendererGrade } from '../render/materials/index.ts';
+import { createFinish } from '../render/finish.ts';
+import { applyRendererGrade, loadSurfaces } from '../render/materials/index.ts';
 import { scaleOf, simulate, spawnUnit } from './simulate.ts';
 
 /**
@@ -13,6 +14,8 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=strip&unit=brute&anim=slam&from=0&to=0.6[&n=6][&yaw=60]
  *   ?mode=env&cam=game|spawn|entry|arena|south|west|east|high|top[&units=1|fight|entry]
  *   ?node=…, ?mode=tiers, ?mode=fly, ?mode=build   the frontier; see world-mode.ts
+ *   ?mode=vale&at=town|farm|…, ?mode=valekit&list=inn:0   Briarvale; see vale-mode.ts
+ *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
  */
 const q = new URLSearchParams(location.search);
@@ -24,6 +27,7 @@ renderer.setSize(innerWidth, innerHeight, false);
 applyRendererGrade(renderer);
 renderer.shadowMap.enabled = true;
 renderer.info.autoReset = false;
+if (!q.has('plain')) await loadSurfaces();
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 600);
@@ -115,6 +119,12 @@ if (mode === 'unit') {
 } else if (['node', 'tiers', 'fly', 'build', 'kinds', 'damage'].includes(mode)) {
   const { worldScene } = await import('./world-mode.ts');
   worldScene({ q, scene, camera, renderer });
+} else if (mode === 'vale' || mode === 'valekit') {
+  const { valeKitScene, valeScene } = await import('./vale-mode.ts');
+  (mode === 'vale' ? valeScene : valeKitScene)({ q, scene, camera, renderer });
+} else if (mode === 'surfaces') {
+  studio();
+  (await import('./surface-mode.ts')).surfaceScene({ q, scene, camera, renderer });
 } else {
   const { envScene, kitScene } = await import('./env-mode.ts');
   if (mode === 'kit') { studio(); kitScene({ q, scene, camera, renderer }); } else envScene({ q, scene, camera, renderer });
@@ -123,7 +133,9 @@ if (mode === 'unit') {
 if (q.has('sil')) silhouette();
 if (!('__tiled' in window)) {
   renderer.info.reset();
-  renderer.render(scene, camera);
+  // As in the game; `&raw` shows what went in.
+  if (q.has('raw') || q.has('sil')) renderer.render(scene, camera);
+  else { const f = createFinish(renderer); f.setSize(innerWidth, innerHeight); f.render(scene, camera); }
 }
 const info = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs?.length ?? 0, geometries: renderer.info.memory.geometries, ...(window as { __extra?: object }).__extra };
 Object.assign(window, { __preview: info, __ready: true });

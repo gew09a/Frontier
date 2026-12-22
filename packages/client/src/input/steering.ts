@@ -6,9 +6,9 @@ export interface Vec2 { x: number; z: number }
 
 export const angleDelta = (from: number, to: number): number => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
-/** Camera-relative axes to a world direction of length 0..1. Diagonals are not faster. */
-export function moveDirection(forward: number, right: number, cameraYaw: number, out: Vec2): Vec2 {
-  const s = Math.sin(cameraYaw), c = Math.cos(cameraYaw);
+/** Axes relative to a course (see createCourse) to a world direction of length 0..1. Diagonals are not faster. */
+export function moveDirection(forward: number, right: number, course: number, out: Vec2): Vec2 {
+  const s = Math.sin(course), c = Math.cos(course);
   const x = s * forward - c * right;
   const z = c * forward + s * right;
   const m = Math.hypot(x, z);
@@ -21,6 +21,37 @@ export function moveDirection(forward: number, right: number, cameraYaw: number,
 export function turnToward(current: number, wanted: number, maxStep: number): number {
   const d = angleDelta(current, wanted);
   return Math.abs(d) <= maxStep ? wanted : current + Math.sign(d) * maxStep;
+}
+
+/** Half-life of the way back behind the character, and the fastest it goes (rad/s). */
+const SWING_S = 0.14, SWING_MAX = 7;
+
+/**
+ * Which way "forward" is. Normally where the camera looks. Looking around with the left button moves
+ * only the camera: the course stays, so whoever is running runs on. Once the button is up again and
+ * the character moves, the camera swings back behind it. The right button, or turning with the keys,
+ * takes the course to where the camera looks, at once.
+ */
+export interface Course {
+  readonly yaw: number;
+  /** `hand`: what the mouse is doing with the camera at the moment. Once per frame, before anybody asks for the direction. */
+  update(dt: number, hand: 'look' | 'steer' | null, moving: boolean): void;
+  reset(): void;
+}
+export function createCourse(camera: { yaw: number }): Course {
+  let yaw = camera.yaw, apart = false;
+  return {
+    get yaw() { return yaw; },
+    update(dt, hand, moving) {
+      if (hand === 'steer') apart = false; else if (hand === 'look') apart = true;
+      if (apart && hand === null && moving) {
+        const d = angleDelta(camera.yaw, yaw), step = Math.min(Math.abs(d) * (1 - 0.5 ** (dt / SWING_S)), SWING_MAX * dt);
+        if (Math.abs(d) < 0.004) { camera.yaw += d; apart = false; } else camera.yaw += Math.sign(d) * step;
+      }
+      if (!apart) yaw = camera.yaw;
+    },
+    reset() { yaw = camera.yaw; apart = false; },
+  };
 }
 
 export interface FacingInput {

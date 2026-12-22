@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ABILITIES, ENEMIES, ENEMY_ABILITIES } from '@frontier/shared';
+import { ABILITIES, AREAS, ENEMIES, ENEMY_ABILITIES, PEOPLE, THINGS } from '@frontier/shared';
+import { BEDS, bedsAt, type BedName } from '../src/audio/ambience.ts';
 import { BANK, renderTake, SOUND_NAMES, soundDef, type SoundName } from '../src/audio/bank.ts';
 import { measure, type Measure } from '../src/audio/dsp.ts';
-import { autoSwing, barkOf, material, soundsFor } from '../src/audio/table.ts';
+import { ABILITY_SOUNDS, THING_SOUNDS, autoSwing, barkOf, deathOf, material, soundsFor, stepOf } from '../src/audio/table.ts';
 
 const takes = new Map<SoundName, Float32Array>(), stats = new Map<SoundName, Measure>();
 const take = (n: SoundName) => { let d = takes.get(n); if (!d) { d = renderTake(n, 0); takes.set(n, d); } return d; };
@@ -68,5 +69,52 @@ describe('sound bank', () => {
     for (const id of Object.keys(ENEMIES)) for (const n of [barkOf(id), material(id), autoSwing(id)]) expect(n && n in BANK, id).toBe(true);
     const fresh = { ...ABILITIES.firebolt!, id: 'new_spell' };
     expect(soundsFor('new_spell', fresh)).toMatchObject({ castLoop: 'fire_cast', release: 'fire_release', hit: 'fire_hit' });
+  });
+
+  it('leaves no creature and no thing of Briarvale to a stand-in', () => {
+    for (const id of Object.keys(ENEMY_ABILITIES)) if (id !== 'e_burning_death') expect(ABILITY_SOUNDS[id], id).toBeDefined();
+    for (const id of Object.keys(ENEMIES)) { expect(deathOf(id) in BANK, id).toBe(true); const step = stepOf(id); if (step) expect(step in BANK, id).toBe(true); }
+    for (const id of Object.keys(THINGS)) expect(THING_SOUNDS[id as keyof typeof THING_SOUNDS] in BANK, id).toBe(true);
+    // Throats: eleven kinds of creature, eleven kinds of noise.
+    const barks = ['boar', 'wolf', 'bear', 'bogling', 'mudwallow', 'burrowkin', 'tallowick', 'spinner', 'silkmother', 'cutthroat', 'rusk', 'skeleton', 'wight', 'hollow_king'].map(barkOf);
+    expect(new Set(barks).size).toBe(barks.length);
+  });
+
+  it('does not stretch a wind-up into another creature to fit its cast bar', () => {
+    for (const def of [...Object.values(ABILITIES), ...Object.values(ENEMY_ABILITIES)]) {
+      const once = soundsFor(def.id, def).castOnce;
+      if (!once) continue;
+      const rate = soundDef(once).len / (def.castMs / 1000);
+      expect(rate, `${def.id} ${once}`).toBeGreaterThan(0.7);
+      expect(rate, `${def.id} ${once}`).toBeLessThan(1.35);
+    }
+  });
+
+  it('keeps creatures below blows, feet below everything, and blasts on top', () => {
+    const loud = (n: SoundName) => stat(n).loudDb;
+    for (const n of ['bark_boar', 'bark_wolf', 'bark_bogling', 'bark_burrowkin', 'bark_spider', 'bark_bandit', 'bark_skeleton', 'bark_wight'] as const) { expect(stat(n).seconds, `${n} is short`).toBeLessThan(1); expect(loud(n), n).toBeLessThan(loud('keg_blast') - 6); }
+    for (const n of ['step_skitter', 'step_paw', 'step_wet', 'step_bone'] as const) expect(loud(n), n).toBeLessThan(loud('hit_flesh') - 9);
+    for (const n of ['keg_blast', 'mudwave', 'geyser', 'thorns', 'maul'] as const) expect(loud(n), n).toBeGreaterThan(loud('hit_flesh') + 3);
+    for (const n of ['learned', 'tale_paid', 'discovered'] as const) expect(loud(n), `${n} is smaller than a level`).toBeLessThan(loud('level_up') - 3);
+  });
+});
+
+describe('the land', () => {
+  const at = (zone: string, x: number, z: number) => { const out = Object.fromEntries(BEDS.map((b) => [b, 0])) as Record<BedName, number>; bedsAt(zone, x, z, out); return out; };
+  const inn = Object.values(PEOPLE).find((p) => p.inn)!;
+
+  it('is cold everywhere but by the fire', () => {
+    const fire = at('briarvale', inn.x, inn.z), keep = at('briarvale', AREAS.thornkeep.x, AREAS.thornkeep.z);
+    expect(fire.hearth).toBeGreaterThan(1);
+    expect(keep.hearth).toBe(0);
+    expect(keep.cold_wind).toBeGreaterThan(fire.cold_wind * 2);
+    expect(at('briarvale', AREAS.southwood.x, AREAS.southwood.z).tree_wind).toBeGreaterThan(0.8);
+    expect(at('briarvale', AREAS.stillmere.x, AREAS.stillmere.z).lake_lap).toBeGreaterThan(0.8);
+  });
+
+  it('leaves the volcano to the frontier', () => {
+    expect(at('briarvale', 0, 120).volcano).toBe(0);
+    expect(at('frontier', 0, 0).volcano).toBeGreaterThan(0);
+    expect(at('frontier', 0, 0).hearth).toBe(0);
   });
 });

@@ -57,7 +57,7 @@ export function worldScene({ q, scene, camera, renderer }: EnvModeContext): void
 
   if (mode === 'kinds') {
     // Straight from the kit, wherever the layouts happen to put (or not put) them.
-    const list = (q.get('list') ?? 'cinder_citadel:0').split(','), gap = num('gap', 16), mb = createMeshBuilder(), cx = 0, cz = 110;
+    const list = (q.get('list') ?? 'cinder_citadel:0').split(','), gap = num('gap', 16), mb = createMeshBuilder(false), cx = 0, cz = 110;
     list.forEach((k, i) => { const [kind, v] = k.split(':'); stamp(mb, KIT[kind as KitId].build(Number(v ?? 0), q.has('far') ? 1 : 0), { p: [cx + (i - (list.length - 1) / 2) * gap, frontierHeight(cx, cz), cz], yaw: num('turn', 0.4) }); });
     const m = new THREE.Mesh(mb.build(false), toonBatchMaterial());
     m.castShadow = m.receiveShadow = true; scene.add(m);

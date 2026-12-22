@@ -1,7 +1,7 @@
 import { mulberry32 } from '@frontier/shared';
-import { PAL } from '../../materials/palette.ts';
+import { PAL } from './palette.ts';
 import { block, cloth, dome, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
-import { crownTeeth, house, iron, lit, merlons, pennant, plank, stone, type Detail } from './carpentry.ts';
+import { crownTeeth, house, iron, lit, merlons, pennant, plank, PLASTER, stone, type Detail } from './carpentry.ts';
 import { part, type Prop } from './prop.ts';
 
 /**
@@ -9,10 +9,10 @@ import { part, type Prop } from './prop.ts';
  * be told from a City at eye level on the road, where the great spire is hidden behind the first roof.
  * Everything stands on the footprints of the City pieces it replaces; what juts out does so overhead.
  */
-export const WHITE = '#f0e6ce', WHITE_SHADE = '#cdbd97', GOLD = '#e9b440', ROOF = '#1c6c86';
+export const WHITE = '#b9b3a2', WHITE_SHADE = '#918a7a', GOLD = '#a88438', ROOF = '#2c4854';
 /** A breath of its own light keeps white stone white on the shaded side, where most roads arrive. */
-const wall = (h: number): Paint => ({ ...stone(h, WHITE, WHITE_SHADE), v: 0.05, glow: 0.24, fade: [-0.3, h * 0.35, 0.86] });
-const gold: Paint = { c: (f) => (f.g % 4 ? GOLD : '#cf962f'), v: 0.05, top: 0.26 }, tiles: Paint = { c: ROOF, v: 0.08, top: 0.18 };
+const wall = (h: number): Paint => ({ ...stone(h, WHITE, WHITE_SHADE), v: 0.05, glow: 0.12, fade: [-0.3, h * 0.35, 0.74] });
+const gold: Paint = { c: (f) => (f.g % 4 ? GOLD : '#8b6d36'), v: 0.05, top: 0.26, surf: 'metal' }, tiles: Paint = { c: ROOF, v: 0.08, top: 0.18, surf: 'slate' };
 
 /** Merlons with a gold cap each. */
 function crest(len: number, y: number, z: number, d: Detail, k: number): Prop {
@@ -26,9 +26,9 @@ function crest(len: number, y: number, z: number, d: Detail, k: number): Prop {
 /** Long cloth with gold at both ends, hanging free from a bar at the top. */
 function longBanner(at: V3, w: number, len: number, c: string, d: Detail, yaw = 0): Prop {
   const t = { p: at, r: [0, yaw, 0] as V3 }, hang = (_x: number, y: number) => Math.max(0, at[1] - y) * 0.018;
-  const out: Prop = [part(xf(cloth({ w0: w, w1: w * 0.96, len, cols: d ? 1 : 3, rows: d ? 3 : 8, thick: 0.04, hem: (u) => w * 0.42 * (1 - Math.abs(u)) }), t), { c: (f) => (f.y > at[1] - len * 0.13 || f.y < at[1] - len * 0.86 ? GOLD : c), v: 0.05, sway: hang })];
+  const out: Prop = [part(xf(cloth({ w0: w, w1: w * 0.96, len, cols: d ? 1 : 3, rows: d ? 3 : 8, thick: 0.04, hem: (u) => w * 0.42 * (1 - Math.abs(u)) }), t), { c: (f) => (f.y > at[1] - len * 0.13 || f.y < at[1] - len * 0.86 ? GOLD : c), v: 0.05, sway: hang, surf: 'cloth' })];
   out.push(part(xf(block(w * 1.25, 0.12, 0.12), { p: [at[0], at[1] + 0.05, at[2]], r: [0, yaw, 0] }), gold));
-  if (!d) out.push(part(xf(dome([[0, -0.44], [0.4, 0], [0, 0.44], [-0.4, 0]], [{ s: 1, z: 0 }, { s: 0.6, z: 0.02 }], 0.01), { p: [at[0] + Math.sin(yaw) * 0.05, at[1] - len * 0.42, at[2] + Math.cos(yaw) * 0.05], r: [0, yaw, 0], s: w * 0.8 }), { c: GOLD, sway: hang }));
+  if (!d) out.push(part(xf(dome([[0, -0.44], [0.4, 0], [0, 0.44], [-0.4, 0]], [{ s: 1, z: 0 }, { s: 0.6, z: 0.02 }], 0.01), { p: [at[0] + Math.sin(yaw) * 0.05, at[1] - len * 0.42, at[2] + Math.cos(yaw) * 0.05], r: [0, yaw, 0], s: w * 0.8 }), { c: GOLD, sway: hang, surf: 'metal' }));
   return out;
 }
 
@@ -93,7 +93,7 @@ export function metroGate(_v: number, d: Detail): Prop {
   out.push(part(join(...[-1, 1].map((s) => xf(block(6.7, 0.14, 1.75), { p: [0, 14.22, s * 0.5], r: [s * 0.95, 0, 0] }))), tiles), part(join(...[-2.1, -0.7, 0.7, 2.1].flatMap((x) => [1, -1].map((z) => xf(block(0.7, 1.0, 0.1), { p: [x, 12.6, z * 0.77] })))), lit));
   if (d) return out;
   out.push(part(join(...[-2.4, -1.2, 0, 1.2, 2.4].map((x) => xf(loft([{ y: 4.55 - 0.04 * x * x, r: 0.004 }, { y: 4.95, r: 0.09 }, { y: 5.4, r: 0.09 }], { n: 4 }), { p: [x, 0, 0.5] }))), iron));
-  for (const s of [-1, 1]) out.push(part(xf(block(0.2, 4.2, 2.6, { y0: 0 }), { p: [s * 2.98, 0.05, -2.0] }), { ...plank, c: '#8a5836' }), part(xf(join(block(0.26, 0.22, 2.6, { y0: 0.9 }), block(0.26, 0.22, 2.6, { y0: 3.1 })), { p: [s * 2.98, 0, -2.0] }), gold));
+  for (const s of [-1, 1]) out.push(part(xf(block(0.2, 4.2, 2.6, { y0: 0 }), { p: [s * 2.98, 0.05, -2.0] }), { ...plank, c: '#5f4533' }), part(xf(join(block(0.26, 0.22, 2.6, { y0: 0.9 }), block(0.26, 0.22, 2.6, { y0: 3.1 })), { p: [s * 2.98, 0, -2.0] }), gold));
   return out;
 }
 
@@ -101,8 +101,8 @@ export function metroGate(_v: number, d: Detail): Prop {
 export function metroHouse(v: number, d: Detail): Prop {
   const top = [9.6, 10.8, 8.6][v]!, rows = [4.4, 6.6, 8.7].filter((y) => y < top - 0.7);
   const out = house({
-    w: 5.2, d: 5.2, wall: top, rise: 3.7, floor: 3.05, jetty: 0.2, gableFront: v !== 1, footing: 0.8, plaster: ['#f4ecd6', '#efe0bd', '#e9e6d2'][v]!, shutter: [ROOF, PAL.crimson, ROOF][v]!,
-    roof: { kind: 'shingle', color: [ROOF, PAL.crimson, '#c98d2c'][v]!, over: 0.32, ends: 0.35 },
+    w: 5.2, d: 5.2, wall: top, rise: 3.7, floor: 3.05, jetty: 0.2, gableFront: v !== 1, footing: 0.8, plaster: ['#cfbd8d', '#cab27b', '#bdb894'][v]!, shutter: [ROOF, PAL.crimson, ROOF][v]!,
+    roof: { kind: 'shingle', color: [ROOF, PAL.crimson, '#876733'][v]!, over: 0.32, ends: 0.35 },
     doorX: v === 1 ? 1.1 : -0.95, windows: [[v === 1 ? -1.1 : 1.15, 1.95], ...rows.flatMap((y) => [[-1.25, y], [1.25, y]] as [number, number][])], side: rows.map((y, i) => [i % 2 ? -1 : 0.9, y] as [number, number]), chimney: [v === 1 ? -1.6 : 1.7, -1.4, top + 3.2],
   }, d);
   if (v === 2) out.push(part(xf(loft([{ y: 3, r: 0.2 }, { y: 4.2, r: 0.95 }, { y: top + 2.2, r: 0.92 }], { n: 8 }), { p: [2.3, 0, 2.3] }), wall(20)), part(xf(loft([{ y: top + 2.2, r: 1.25 }, { y: top + 2.6, r: 1.05 }, { y: top + 6, r: 0.04 }], { n: 8 }), { p: [2.3, 0, 2.3] }), tiles), part(xf(loft([{ y: top + 1.8, r: 1.02 }, { y: top + 2.2, r: 1.2 }], { n: 8 }), { p: [2.3, 0, 2.3] }), gold), part(join(...[0, 1, 2].map((i) => xf(block(0.36, 0.9, 0.1), { p: [2.3 + Math.sin(i * 1.57) * 0.93, top + 0.6, 2.3 + Math.cos(i * 1.57) * 0.93], r: [0, i * 1.57, 0] }))), lit));
@@ -112,7 +112,8 @@ export function metroHouse(v: number, d: Detail): Prop {
 
 /** City stone and plaster turned white, dull brass turned gold: the same keep, one tier up. */
 const GILD: Readonly<Record<string, string>> = {
-  '#d2bf98': WHITE, '#b09c7a': WHITE_SHADE, '#c9b896': WHITE, '#a5937a': WHITE_SHADE, '#cdbd9b': WHITE, '#ab997e': WHITE_SHADE, '#e6d3a8': '#f4ecd6', '#2c7f80': ROOF, [PAL.stone]: WHITE, [PAL.stoneShade]: WHITE_SHADE, [PAL.brassDark]: GOLD, [PAL.brass]: GOLD, [PAL.teal]: ROOF,
+  '#877e6d': WHITE, '#655e51': WHITE_SHADE, '#80786a': WHITE, '#615a4e': WHITE_SHADE, '#857c6b': WHITE, '#645c50': WHITE_SHADE, [PLASTER]: '#c4bb9f', '#33474b': ROOF, '#533235': '#5a3236',
+  [PAL.stone]: WHITE, [PAL.stoneShade]: WHITE_SHADE, [PAL.brassDark]: GOLD, [PAL.brass]: GOLD, [PAL.teal]: ROOF,
 };
 export const gild = (prop: Prop): Prop => prop.map(({ poly, paint }) => {
   const { c } = paint;

@@ -30,7 +30,8 @@ export interface Item {
 }
 
 interface Model { near: THREE.BufferGeometry; far: THREE.BufferGeometry; plume: Plume | null }
-let models: Map<string, Model> | null = null;
+/** Kept for the next zone. Each zone only ever builds the kinds it asks for. */
+const models = new Map<string, Model>();
 
 /** Damaged versions, built the first time a siege needs them and kept. */
 const wrecks = new Map<string, Model>();
@@ -62,24 +63,29 @@ function wreckModel(key: string, harm: Harm, whole: boolean): Model | null {
     if (!whole && performance.now() > stop) return null;
   }
 }
-/** Room set aside for them in the batch, as a multiple of the intact kit. Every model of every level fits. */
-const WRECK_ROOM = 2.65;
+/** Room to set aside for them in a batch, as a multiple of the intact kit. Every model of every level fits. */
+export const WRECK_ROOM = 2.65;
 
-/** All kit geometry, built once per page. Runs behind the loading screen. */
-function kitModels(): Map<string, Model> { return models ?? finish(kitSteps()); }
-
-/** The same in pieces, one model at a time. */
-export function* kitSteps(): Steps<Map<string, Model>> {
-  if (models) return models;
-  const made = new Map<string, Model>(), ids = Object.keys(KIT) as KitId[];
+/** The models of these kinds, one at a time, behind the loading screen. */
+export function* kitSteps(ids: readonly KitId[]): Steps<ReadonlyMap<string, Model>> {
+  const wanted = new Map<string, Model>();
   for (const [i, id] of ids.entries()) {
     const e = KIT[id];
     for (let v = 0; v < e.variants; v++) {
-      made.set(`${id}:${v}`, { near: propGeometry(e.build(v, 0)), far: propGeometry(e.build(v, 1)), plume: e.plume?.(v) ?? null });
-      yield i / ids.length;
+      const key = `${id}:${v}`;
+      let m = models.get(key);
+      if (!m) {
+        const near = propGeometry(e.build(v, 0));
+        // A big model takes a few milliseconds each way: stop for breath in between.
+        yield (i + (v + 0.5) / e.variants) / ids.length;
+        m = { near, far: propGeometry(e.build(v, 1)), plume: e.plume?.(v) ?? null };
+        models.set(key, m);
+        yield (i + (v + 1) / e.variants) / ids.length;
+      }
+      wanted.set(key, m);
     }
   }
-  return (models = made);
+  return wanted;
 }
 
 export interface WorldBatch {
@@ -104,11 +110,13 @@ export interface WorldBatch {
 
 const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ');
 
-export function createWorldBatch(capacity: number): WorldBatch {
-  const kit = kitModels();
+export const createWorldBatch = (capacity: number, kinds: readonly KitId[], spare = 0): WorldBatch => finish(worldBatchSteps(capacity, kinds, spare));
+/** `spare`: room for models that come later, as a multiple of the kit. Only a world that can be destroyed needs it. */
+export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spare = 0): Steps<WorldBatch> {
+  const kit = yield* kitSteps(kinds);
   let verts = 0, idx = 0;
   for (const m of kit.values()) for (const g of [m.near, m.far]) { verts += g.getAttribute('position').count; idx += g.index!.count; }
-  const mesh = new THREE.BatchedMesh(capacity, Math.ceil(verts * (1 + WRECK_ROOM)), Math.ceil(idx * (1 + WRECK_ROOM)), toonBatchMaterial());
+  const mesh = new THREE.BatchedMesh(capacity, Math.ceil(verts * (1 + spare)), Math.ceil(idx * (1 + spare)), toonBatchMaterial());
   mesh.name = 'world';
   mesh.customDepthMaterial = structureDepthMaterial();
   mesh.castShadow = mesh.receiveShadow = true;
@@ -116,7 +124,7 @@ export function createWorldBatch(capacity: number): WorldBatch {
   mesh.frustumCulled = false;
   mesh.sortObjects = false;
   const ids = new Map<string, { near: number; far: number; plume: Plume | null }>();
-  for (const [key, m] of kit) ids.set(key, { near: mesh.addGeometry(m.near), far: mesh.addGeometry(m.far), plume: m.plume });
+  for (const [key, m] of kit) { ids.set(key, { near: mesh.addGeometry(m.near), far: mesh.addGeometry(m.far), plume: m.plume }); if (ids.size % 12 === 0) yield ids.size / kit.size; }
 
   const name = (key: string, harm: Harm) => (harm ? `${key}:${harm}` : key);
   const install = (key: string, harm: Harm, whole: boolean): void => {

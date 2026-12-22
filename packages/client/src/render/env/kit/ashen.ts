@@ -1,5 +1,5 @@
 import { mulberry32 } from '@frontier/shared';
-import { PAL } from '../../materials/palette.ts';
+import { PAL } from './palette.ts';
 import { block, join, loft, rock, shard, tube, warp, xf, type Paint, type Poly } from '../../materials/geo/index.ts';
 import { part, type Prop } from './prop.ts';
 import { banner } from './stonework.ts';

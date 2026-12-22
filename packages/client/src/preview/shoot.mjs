@@ -10,8 +10,15 @@ const page = await browser.newPage({ viewport: { width, height } });
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(`[${m.type()}] ${m.text().slice(0, 1500)}`); });
 page.on('pageerror', (e) => console.log('[pageerror]', e.message, e.stack?.split('\n')[1] ?? ''));
 for (let i = 0; i < rest.length; i += 2) {
+  // A page that can move its camera is not built again for every picture.
+  if (i > 0 && rest[i + 1].startsWith('mode=vale&') && (await page.evaluate('typeof window.__again === "function"'))) {
+    const info = await page.evaluate((q) => window.__again(q), rest[i + 1]);
+    await page.screenshot({ path: `${dir}/${rest[i]}.png` });
+    console.log(rest[i], JSON.stringify(info));
+    continue;
+  }
   await page.goto(`http://127.0.0.1:${port}/preview.html?${rest[i + 1]}`);
-  const ok = await page.waitForFunction('window.__ready === true', null, { timeout: 60_000 }).then(() => true, () => false);
+  const ok = await page.waitForFunction('window.__ready === true', null, { timeout: 120_000 }).then(() => true, () => false);
   await page.screenshot({ path: `${dir}/${rest[i]}.png` });
   console.log(rest[i], ok ? JSON.stringify(await page.evaluate('window.__preview')) : 'NOT READY');
 }

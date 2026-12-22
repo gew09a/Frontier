@@ -2,13 +2,15 @@ import { mulberry32, type Collider, type ZoneDef } from '@frontier/shared';
 import type * as THREE from 'three';
 import type { MeshBuilder } from '../materials/geo/index.ts';
 import type { MoteField } from './motes.ts';
-import { boulder, deadTree, fence, ruinColumn, stamp, tree, wall } from './kit/index.ts';
+import { AUTUMN, boulder, deadTree, fence, ruinColumn, stamp, tree, wall } from './kit/index.ts';
 
 /** What makes one zone look different from another. createEnvironment turns a Layout into meshes. */
 export interface Layout {
   /** Visual height everywhere; equals zone.height inside the bounds. */
   height(x: number, z: number): number;
   tone(x: number, z: number, y: number, slope: number, out: THREE.Color): number;
+  /** How much bare soil shows, 0..1. */
+  bare(x: number, z: number): number;
   /** Grass probability and the ground colour it should blend with. */
   grass(x: number, z: number): number;
   flowers(x: number, z: number): number;
@@ -31,7 +33,7 @@ export function dressColliders(mb: MeshBuilder, colliders: readonly Collider[], 
     if (c.k === 'circle') {
       switch (c.tag) {
         case 'pillar': stamp(mb, ruinColumn(c.r, c.h, seed), { p: [c.x, y, c.z] }); break;
-        case 'tree': stamp(mb, tree(c.h, seed, i % 2 ? ['#a8692c', '#cf8f36', '#e6b552'] : undefined), { p: [c.x, y, c.z], yaw }); break;
+        case 'tree': stamp(mb, tree(c.h, seed, i % 2 ? AUTUMN : undefined), { p: [c.x, y, c.z], yaw }); break;
         case 'deadtree': stamp(mb, deadTree(c.h, seed), { p: [c.x, y, c.z], yaw }); break;
         default: stamp(mb, boulder(c.r, c.h, seed, b), { p: [c.x, y, c.z] });
       }

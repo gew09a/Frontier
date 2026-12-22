@@ -1,0 +1,132 @@
+import * as THREE from 'three';
+import { LAKE, WATER_Y, lakeAt, mulberry32 } from '@frontier/shared';
+import { join, loft, xf, type Poly } from '../../materials/geo/index.ts';
+import { createWorldMaterial, toonWorldMaterial } from '../../materials/index.ts';
+import { part, propGeometry } from '../kit/prop.ts';
+import type { ValeCover } from './land.ts';
+
+/**
+ * Stillmere. A sheet cut to the lake's own outline, so nothing else that lies deep (the quarry) can
+ * ever fill up. Depth comes from the same height grid the ground is drawn from: colour bands follow
+ * the bottom and the foam sits exactly where the land comes up through the surface.
+ */
+/** Outline of the sheet as a value of lakeAt(). The land passes through the surface well inside it. */
+export const SHEET = 1.04;
+const SPOKES = 96, RINGS = 9;
+
+export function waterGeometry(): THREE.BufferGeometry {
+  const pos: number[] = [LAKE.x, WATER_Y, LAKE.z], idx: number[] = [];
+  for (let j = 1; j <= RINGS; j++) for (let i = 0; i < SPOKES; i++) {
+    const a = (i / SPOKES) * Math.PI * 2, sx = Math.sin(a), sz = Math.cos(a), far = (SHEET / lakeAt(LAKE.x + sx, LAKE.z + sz)) * Math.sqrt(j / RINGS);
+    pos.push(LAKE.x + sx * far, WATER_Y, LAKE.z + sz * far);
+  }
+  const at = (j: number, i: number) => (j === 0 ? 0 : 1 + (j - 1) * SPOKES + (i % SPOKES));
+  for (let i = 0; i < SPOKES; i++) idx.push(0, at(1, i), at(1, i + 1));
+  for (let j = 1; j < RINGS; j++) for (let i = 0; i < SPOKES; i++) idx.push(at(j, i), at(j + 1, i), at(j + 1, i + 1), at(j, i), at(j + 1, i + 1), at(j, i + 1));
+  const g = new THREE.BufferGeometry(), n = pos.length / 3, up = new Float32Array(n * 3), white = new Float32Array(n * 3).fill(1);
+  for (let i = 0; i < n; i++) up[i * 3 + 1] = 1;
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3)); g.setAttribute('color', new THREE.BufferAttribute(white, 3)); g.setAttribute('aFx', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setIndex(idx);
+  g.computeBoundingSphere();
+  return g;
+}
+
+const PARS = /* glsl */`
+varying vec3 vWater;
+uniform float uTime;
+uniform sampler2D uHeight;
+uniform vec4 uRect;
+uniform vec3 uSkyTint;
+float hgt( vec2 p ) {
+  vec2 g = clamp( ( p - uRect.xy ) / 2.5, vec2( 0.0 ), vec2( textureSize( uHeight, 0 ) ) - 1.0001 ), c = floor( g ), f = g - c;
+  ivec2 i = ivec2( c );
+  float a = texelFetch( uHeight, i, 0 ).r, b = texelFetch( uHeight, i + ivec2( 1, 0 ), 0 ).r, d = texelFetch( uHeight, i + ivec2( 0, 1 ), 0 ).r, e = texelFetch( uHeight, i + ivec2( 1, 1 ), 0 ).r;
+  return f.x >= f.y ? a + ( b - a ) * f.x + ( e - b ) * f.y : a + ( e - d ) * f.x + ( d - a ) * f.y;
+}
+float wHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+float wave( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( wHash( i ), wHash( i + vec2( 1, 0 ) ), f.x ), mix( wHash( i + vec2( 0, 1 ) ), wHash( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+`;
+
+const PAINT = /* glsl */`
+#include <color_fragment>
+{
+  vec2 p = vWater.xz;
+  float dist = vViewPosition.z, depth = -hgt( p );
+  // Bands follow the bottom, with an edge that wanders a little.
+  float wob = sin( p.x * 0.55 + uTime * 0.35 ) * sin( p.y * 0.47 - uTime * 0.27 ) * 0.16, d = depth + wob;
+  vec3 col = mix( vec3( 0.110, 0.150, 0.125 ), vec3( 0.050, 0.090, 0.090 ), smoothstep( 0.42, 0.52, d ) );
+  col = mix( col, vec3( 0.026, 0.056, 0.064 ), smoothstep( 1.15, 1.32, d ) );
+  col = mix( col, vec3( 0.014, 0.034, 0.044 ), smoothstep( 2.35, 2.6, d ) );
+  float close = 1.0 - smoothstep( 30.0, 75.0, dist );
+  // Wind on it: long low ripples, stretched across, sliding over one another.
+  vec2 w1 = vec2( p.x * 0.55 + uTime * 0.16, p.y * 2.1 - uTime * 0.10 ), w2 = vec2( p.x * 0.9 - uTime * 0.12, p.y * 3.3 + uTime * 0.18 );
+  float ripple = wave( w1 ) * 0.6 + wave( w2 ) * 0.4, gust = wave( p * 0.07 + uTime * 0.03 );
+  float crest = smoothstep( 0.60, 0.74, ripple ) * smoothstep( 0.35, 0.7, gust ) * close;
+  col = mix( col, uSkyTint * 0.62, crest * 0.34 );
+  // The sky lies on it the flatter one looks.
+  vec3 toEye = normalize( vViewPosition );
+  float graze = 1.0 - clamp( dot( toEye, normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ), 0.0, 1.0 );
+  float sky = smoothstep( 0.45, 0.95, graze + ( ripple - 0.5 ) * 0.16 ) * 0.8;
+  col = mix( col, uSkyTint, sky * 0.86 );
+  // Foam: a solid lip at the waterline and a second line that breathes out from it.
+  float lap = 0.5 + 0.5 * sin( uTime * 0.8 + p.x * 0.21 + p.y * 0.17 ), rag = ( wave( p * 2.4 ) - 0.5 ) * 0.09 + 0.03 * sin( p.x * 2.3 + p.y * 1.7 + uTime );
+  float lip = 1.0 - smoothstep( 0.075, 0.095, depth + rag - 0.03 * lap );
+  float out_ = 0.16 + 0.16 * lap, second = smoothstep( out_ - 0.035, out_ - 0.02, depth + rag ) * ( 1.0 - smoothstep( out_ + 0.01, out_ + 0.03, depth + rag ) ) * ( 1.0 - lap * 0.75 );
+  float foam = max( lip, second * close );
+  col = mix( col, vec3( 0.50, 0.53, 0.50 ), foam * 0.6 );
+  diffuseColor.rgb = col;
+  diffuseColor.a = max( mix( mix( 0.62, 0.86, smoothstep( 0.3, 1.0, depth ) ), 0.97, smoothstep( 1.0, 2.2, depth ) ), foam );
+  diffuseColor.a = max( diffuseColor.a, sky );
+}
+`;
+
+export interface Water { readonly object: THREE.Group; /** Colour the surface mirrors. */ readonly sky: THREE.Color; dispose(): void }
+
+export function createWater(cover: ValeCover): Water {
+  const object = new THREE.Group(), sky = new THREE.Color('#a9d0d6');
+  object.name = 'water';
+  const mat = createWorldMaterial({
+    key: 'water', surfaced: false,
+    patch: (s) => {
+      s.uniforms.uHeight = cover.uniforms.uHeight; s.uniforms.uRect = cover.uniforms.uRect; s.uniforms.uSkyTint = { value: sky };
+      s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vWater;\nvoid main() {').replace('#include <project_vertex>', 'transformed.y += 0.035 * sin( uTime * 0.7 + position.x * 0.16 ) * sin( uTime * 0.53 + position.z * 0.19 );\n#include <project_vertex>\nvWater = position;');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${PARS}\nvoid main() {`).replace('#include <color_fragment>', PAINT);
+    },
+  });
+  mat.transparent = true;
+  mat.depthWrite = false;
+  const sheet = new THREE.Mesh(waterGeometry(), mat);
+  sheet.name = 'water'; sheet.receiveShadow = true; sheet.matrixAutoUpdate = false;
+  // Before smoke and mist, which hang over it.
+  sheet.renderOrder = -1;
+  object.add(sheet);
+
+  const pads = lilyPads();
+  object.add(pads);
+  return { object, sky, dispose() { sheet.geometry.dispose(); mat.dispose(); pads.geometry.dispose(); pads.dispose(); } };
+}
+
+/** Rafts of lily pads in the shallows, one in four in flower. */
+function lilyPads(): THREE.InstancedMesh {
+  const pad = (r: number, x: number, z: number, turn: number): Poly => {
+    const n = 9, p: number[] = [x, 0.045, z], f: number[] = [], g: number[] = [];
+    // A slice is missing: that is what makes it a lily pad.
+    for (let i = 0; i <= n; i++) { const a = turn + 0.28 + (i / n) * 5.72; p.push(x + Math.sin(a) * r, 0.06 + (i % 3 === 0 ? 0.012 : 0), z + Math.cos(a) * r); }
+    for (let i = 1; i <= n; i++) { f.push(0, i, i + 1); g.push(i % 3); }
+    return { p, f, g };
+  };
+  const petals = (n: number, r: number, h: number, w: number): Poly => join(...Array.from({ length: n }, (_, i) => xf(loft([{ y: 0, r: 0.02 }, { y: h * 0.5, rx: w, rz: 0.018 }, { y: h, r: 0.004 }], { n: 4, capTop: false, capBot: false }), { r: [r, (i / n) * 6.283, 0], p: [0, 0.07, 0] })));
+  const prop = [part(join(pad(0.52, 0, 0, 0.4), pad(0.36, 0.72, 0.3, 2.6), pad(0.42, -0.25, 0.8, 4.4)), { c: (f) => (f.g % 3 ? '#3f5236' : '#55613c'), v: 0.07, top: 0.1 }), part(petals(6, 0.95, 0.27, 0.07), { c: '#c9b3b0', v: 0.04 }), part(petals(5, 0.45, 0.24, 0.06), { c: '#d8cfc4', v: 0.03 })];
+  const r = mulberry32(441), COUNT = 90, mesh = new THREE.InstancedMesh(propGeometry(prop), toonWorldMaterial(), COUNT), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), s = new THREE.Vector3();
+  let n = 0;
+  for (let i = 0; i < 6000 && n < COUNT; i++) {
+    const x = LAKE.x + (r() - 0.5) * 130, z = LAKE.z + (r() - 0.5) * 140, l = lakeAt(x, z), k = 0.75 + r() * 0.75;
+    // In rafts, not everywhere.
+    if (l < 0.6 || l > 0.83 || Math.sin(x * 0.11 + 1) * Math.cos(z * 0.09 + 2) < 0.28) continue;
+    mesh.setMatrixAt(n++, m.compose(pos.set(x, WATER_Y, z), q.setFromAxisAngle(up, r() * 6.283), s.set(k, 1, k)));
+  }
+  mesh.count = n;
+  mesh.name = 'lilies'; mesh.receiveShadow = true;
+  mesh.computeBoundingSphere();
+  return mesh;
+}

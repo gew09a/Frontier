@@ -1,34 +1,45 @@
 import * as THREE from 'three';
 import { FRONTIER_BOUNDS as B, HEIGHT_CELL, NODES, NODE_IDS, ROADS, ashAt, heightGrid, roadDistance, type NodeId, type WireNode, type ZoneId } from '@frontier/shared';
-import { PAL, tone as hex } from '../../materials/index.ts';
+import { tone as hex } from '../../materials/index.ts';
 import { fbm, noise2, smoothstep } from '../noise.ts';
+import { valeGroundType } from '../vale/underfoot.ts';
+import type { Land } from './groundMesh.ts';
+import { byteTexture, heightTexture, MASK_CELL, stampRoads } from './groundTextures.ts';
 
 /**
  * Everything the ground knows about itself, as small textures shared by the terrain shader and the
  * grass: height (exact shared grid), base colour + grass density, and a live mask with roads,
  * settled ground and corruption. Changing a node rewrites a patch of the mask, never the mesh.
  */
-export const MASK_CELL = 1.25;
 const MW = Math.round((B.maxX - B.minX) / MASK_CELL), MH = Math.round((B.maxZ - B.minZ) / MASK_CELL);
-const ROAD_REACH = 8;
 
 /** Surface grades stored in the mask's alpha: how finished the walking surface is. */
 const GRADE = { dirt: 0, packed: 0.34, cobble: 0.67, paved: 1 } as const;
 
-/** Ground colour before roads and nodes: orchard green, straw, then scorched earth. */
+/** Ground colour before roads and nodes: sour green, straw, then scorched earth. */
 export function baseTone(x: number, z: number, slope: number, out: THREE.Color, tmp: THREE.Color): void {
   const n = fbm(x * 0.045 + 3, z * 0.045), n2 = noise2(x * 0.17 + 20, z * 0.17), ash = ashAt(x, z);
-  out.copy(hex(PAL.grass)).lerp(hex(n > 0.5 ? PAL.grassLight : PAL.grassDark), Math.min(1, Math.abs(n - 0.5) * 3.6));
+  out.copy(hex('#68713f')).lerp(hex(n > 0.5 ? '#86814f' : '#4e5b37'), Math.min(1, Math.abs(n - 0.5) * 3.6));
   // A few meadows and a dry belt in the middle give the south distances to read.
-  out.lerp(hex('#c4b45e'), smoothstep(0.62, 0.78, noise2(x * 0.021 - 9, z * 0.021 + 4)) * 0.6);
-  out.lerp(hex(PAL.dryGrass), smoothstep(0.0, 0.42, ash + (n2 - 0.5) * 0.3) * 0.85);
-  tmp.copy(hex(PAL.ashGround)).lerp(hex(n2 > 0.55 ? PAL.ashGroundDark : '#7d696a'), Math.abs(n2 - 0.5) * 1.5);
+  out.lerp(hex('#8b8055'), smoothstep(0.62, 0.78, noise2(x * 0.021 - 9, z * 0.021 + 4)) * 0.6);
+  out.lerp(hex('#7f7251'), smoothstep(0.0, 0.42, ash + (n2 - 0.5) * 0.3) * 0.85);
+  tmp.copy(hex('#5f5452')).lerp(hex(n2 > 0.55 ? '#453b40' : '#574b4b'), Math.abs(n2 - 0.5) * 1.5);
   out.lerp(tmp, smoothstep(0.35, 0.78, ash + (n - 0.5) * 0.35));
-  out.lerp(hex('#3e3440'), smoothstep(-190, -300, z) * 0.62);
+  out.lerp(hex('#332b36'), smoothstep(-190, -300, z) * 0.62);
   bare(ash, slope, out);
 }
 /** Bare rock shows where it is steep. */
-export function bare(ash: number, slope: number, out: THREE.Color): void { out.lerp(hex(ash > 0.5 ? '#4a3c46' : PAL.stoneShade), smoothstep(0.03, 0.12, slope) * 0.7); }
+export function bare(ash: number, slope: number, out: THREE.Color): void { out.lerp(hex(ash > 0.5 ? '#3a313a' : '#5a5448'), smoothstep(0.03, 0.12, slope) * 0.7); }
+
+export const FRONTIER_LAND: Land = {
+  field: { bounds: B, cell: HEIGHT_CELL, grid: heightGrid },
+  tone: (x, z, out, tmp) => baseTone(x, z, 0, out, tmp),
+  bare: (x, z, steep, out) => bare(ashAt(x, z), steep, out),
+  extra: (x, z, out, at) => { out[at] = ashAt(x, z); },
+  cols: [40, 40, 40, 44], rows: [40, 40, 40, 40, 40, 40],
+  // Beyond 105 m from the player a chunk switches to 5 m cells.
+  lods: [[1, 105], [2, Infinity]],
+};
 
 export interface NodeGround { /** Settled radius. */ r: number; grade: number; corrupt: number; /** Radius the corruption reaches. */ reach: number; /** Siege damage 0-3: scorched patches inside and around the walls. */ burn?: number }
 
@@ -59,6 +70,7 @@ export function groundTypeAt(x: number, z: number): GroundType {
 /** Same question for any zone; the sandbox has its own scorch line. */
 export function groundTypeIn(zone: ZoneId | null, x: number, z: number): GroundType {
   if (zone === 'frontier') return groundTypeAt(x, z);
+  if (zone === 'briarvale') return valeGroundType(x, z);
   if (zone === 'sandbox') return smoothstep(5, -9.5, z + (noise2(x * 0.22 + 4, z * 0.22) - 0.5) * 9) > 0.5 ? 'ash' : 'grass';
   return 'grass';
 }
@@ -78,10 +90,7 @@ export interface GroundData {
 }
 
 export function createGround(): GroundData {
-  const { data, cols, rows } = heightGrid();
-  const height = new THREE.DataTexture(data, cols, rows, THREE.RedFormat, THREE.FloatType);
-  height.minFilter = height.magFilter = THREE.NearestFilter;
-  height.needsUpdate = true;
+  const { cols, rows } = heightGrid(), height = heightTexture(FRONTIER_LAND.field);
 
   const cbuf = new Uint8Array(cols * rows * 4), c = new THREE.Color(), t = new THREE.Color();
   for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
@@ -92,26 +101,9 @@ export function createGround(): GroundData {
     // Grass grows in drifts, thins out over the dry belt and gives up in the ash.
     cbuf[i + 3] = 255 * Math.min(1, (0.3 + 0.9 * smoothstep(0.36, 0.62, fbm(x * 0.12 + 5, z * 0.12))) * (1 - smoothstep(0.35, 0.8, ash) * 0.9));
   }
-  const color = new THREE.DataTexture(cbuf, cols, rows, THREE.RGBAFormat, THREE.UnsignedByteType);
-  color.colorSpace = THREE.SRGBColorSpace;
-  color.minFilter = color.magFilter = THREE.LinearFilter;
-  color.needsUpdate = true;
-
-  const m = new Uint8Array(MW * MH * 4);
-  // Roads: stamp each segment's neighbourhood instead of asking every texel about every road.
-  for (const road of ROADS) for (let s = 0; s + 1 < road.points.length; s++) {
-    const a = road.points[s]!, b = road.points[s + 1]!, dx = b.x - a.x, dz = b.z - a.z, len2 = dx * dx + dz * dz;
-    const c0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - ROAD_REACH - B.minX) / MASK_CELL)), c1 = Math.min(MW - 1, Math.ceil((Math.max(a.x, b.x) + ROAD_REACH - B.minX) / MASK_CELL));
-    const r0 = Math.max(0, Math.floor((Math.min(a.z, b.z) - ROAD_REACH - B.minZ) / MASK_CELL)), r1 = Math.min(MH - 1, Math.ceil((Math.max(a.z, b.z) + ROAD_REACH - B.minZ) / MASK_CELL));
-    for (let r = r0; r <= r1; r++) for (let q = c0; q <= c1; q++) {
-      const x = B.minX + (q + 0.5) * MASK_CELL, z = B.minZ + (r + 0.5) * MASK_CELL, k = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / len2));
-      const v = 255 * Math.max(0, 1 - Math.hypot(x - a.x - dx * k, z - a.z - dz * k) / ROAD_REACH), i = (r * MW + q) * 4;
-      if (v > m[i]!) m[i] = v;
-    }
-  }
-  const mask = new THREE.DataTexture(m, MW, MH, THREE.RGBAFormat, THREE.UnsignedByteType);
-  mask.minFilter = mask.magFilter = THREE.LinearFilter;
-  mask.needsUpdate = true;
+  const color = byteTexture(cbuf, cols, rows, true), m = new Uint8Array(MW * MH * 4);
+  stampRoads(m, MW, MH, B, ROADS);
+  const mask = byteTexture(m, MW, MH);
 
   // One job per node, worked off a few rows at a time.
   interface Job { id: NodeId; g: NodeGround; row: number; end: number; instant: boolean }

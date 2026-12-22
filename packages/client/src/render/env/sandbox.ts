@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { mulberry32, type ZoneDef } from '@frontier/shared';
-import { PAL, tone as hex } from '../materials/index.ts';
+import { tone as hex } from '../materials/index.ts';
+import { PAL } from './kit/palette.ts';
 import type { MeshBuilder } from '../materials/geo/index.ts';
-import { banner, bonePile, boulder, brazier, bush, deadTree, fissure, keep, lanternPost, pine, shards, spire, stakes, stamp, tent, tree, volcano, wall, warBanner } from './kit/index.ts';
+import { AUTUMN, SICKLY, banner, bonePile, boulder, brazier, bush, deadTree, fissure, keep, lanternPost, pine, shards, spire, stakes, stamp, tent, tree, volcano, wall, warBanner } from './kit/index.ts';
 import { dressColliders, type Layout } from './layout.ts';
 import { fbm, noise2, pathDistance, smoothstep } from './noise.ts';
 
@@ -38,20 +39,20 @@ export function sandboxLayout(zone: ZoneDef): Layout {
     // Player ground: three greens in soft patches, going to straw at the frontier.
     out.copy(hex(PAL.grass)).lerp(hex(n > 0.52 ? PAL.grassLight : PAL.grassDark), Math.min(1, Math.abs(n - 0.52) * 3.4));
     out.lerp(hex(PAL.dryGrass), smoothstep(0.02, 0.4, foe) * 0.85);
-    c.copy(hex(PAL.ashGround)).lerp(hex(n2 > 0.55 ? PAL.ashGroundDark : '#7d696a'), Math.abs(n2 - 0.5) * 1.3);
+    c.copy(hex(PAL.ashGround)).lerp(hex(n2 > 0.55 ? PAL.ashGroundDark : '#574b4b'), Math.abs(n2 - 0.5) * 1.3);
     out.lerp(c, smoothstep(0.32, 0.72, foe));
     // Trampled ring where the Champion holds court.
     const ar = Math.hypot(x - ARENA.x, z - ARENA.z) + (n2 - 0.5) * 1.6;
     if (ar < ARENA.r) out.lerp(hex(PAL.scorch), 0.55 * smoothstep(ARENA.r, ARENA.r - 1.4, ar));
     // Road: pale and broken-edged, sooty in the north.
     const pd = pathDistance(PATH, x, z) + (n2 - 0.5) * 1.1, w = 1.35;
-    if (pd < w + 0.5) { c.copy(hex(n2 > 0.5 ? PAL.path : PAL.pathDark)).lerp(hex('#7f6961'), smoothstep(0.35, 0.8, foe)); out.lerp(c, 0.9 * smoothstep(w + 0.5, w - 0.25, pd)); }
+    if (pd < w + 0.5) { c.copy(hex(n2 > 0.5 ? PAL.path : PAL.pathDark)).lerp(hex('#51454a'), smoothstep(0.35, 0.8, foe)); out.lerp(c, 0.9 * smoothstep(w + 0.5, w - 0.25, pd)); }
     if (d > 0) {
       // Rock shows on steep faces; far hills cool slightly so depth reads before fog does.
-      out.lerp(hex(foe > 0.5 ? '#4a3c46' : PAL.stoneShade), smoothstep(0.1, 0.3, slope) * 0.8);
-      if (foe < 0.4) out.lerp(hex('#6f8a5e'), smoothstep(20, 90, d) * 0.4);
+      out.lerp(hex(foe > 0.5 ? '#3a313a' : PAL.stoneShade), smoothstep(0.1, 0.3, slope) * 0.8);
+      if (foe < 0.4) out.lerp(hex('#4d5648'), smoothstep(20, 90, d) * 0.4);
       // Heat-stained ground only beyond the play area: inside it, red on the floor must mean danger.
-      if (foe > 0.6 && z < b.minZ - 4) out.lerp(hex('#6e2f2c'), smoothstep(0.05, 0.015, Math.abs(noise2(x * 0.13 + 40, z * 0.13) - 0.5)) * 0.55);
+      if (foe > 0.6 && z < b.minZ - 4) out.lerp(hex('#4f2826'), smoothstep(0.05, 0.015, Math.abs(noise2(x * 0.13 + 40, z * 0.13) - 0.5)) * 0.55);
     }
     void y;
     return 0;
@@ -65,7 +66,7 @@ export function sandboxLayout(zone: ZoneDef): Layout {
   };
 
   return {
-    height, tone, fringe: 15, extent: 165, grassCount: 2700, flowerCount: 210, pebbleCount: 200,
+    height, tone, bare: (x, z) => Math.max(1 - road(x, z), smoothstep(0.3, 0.75, burn(x, z))), fringe: 15, extent: 165, grassCount: 2700, flowerCount: 210, pebbleCount: 200,
     grass: (x, z) => clear(x, z) * (1 - smoothstep(0.3, 0.85, burn(x, z)) * 0.93) * (0.25 + 0.75 * smoothstep(0.36, 0.6, fbm(x * 0.3 + 5, z * 0.3))),
     flowers: (x, z) => clear(x, z) * (burn(x, z) < 0.12 ? 1 : 0) * smoothstep(0.52, 0.66, noise2(x * 0.4 + 50, z * 0.4)),
     motes: [
@@ -107,7 +108,7 @@ function bounds(mb: MeshBuilder, zone: ZoneDef, h: H): void {
 function homeSide(mb: MeshBuilder, h: H): void {
   const at = (x: number, z: number, y = 0) => [x, h(x, z) + y, z] as const;
   stamp(mb, lanternPost(2.7), { p: at(3.3, 18.6), yaw: 2.6 }); stamp(mb, lanternPost(2.7), { p: at(-3.0, 21.5), yaw: 0.4 });
-  stamp(mb, tree(6.2, 31), { p: at(-9.5, 25), yaw: 1 }); stamp(mb, tree(5.4, 32, ['#a8692c', '#cf8f36', '#e6b552']), { p: at(11, 27), yaw: 2 }); stamp(mb, tree(7, 33), { p: at(21.5, 14), yaw: 4 }); stamp(mb, tree(6.4, 34, ['#a8692c', '#cf8f36', '#e6b552']), { p: at(-22, 15), yaw: 5 }); stamp(mb, tree(5.8, 35), { p: at(-21, 4), yaw: 3 });
+  stamp(mb, tree(6.2, 31), { p: at(-9.5, 25), yaw: 1 }); stamp(mb, tree(5.4, 32, AUTUMN), { p: at(11, 27), yaw: 2 }); stamp(mb, tree(7, 33), { p: at(21.5, 14), yaw: 4 }); stamp(mb, tree(6.4, 34, AUTUMN), { p: at(-22, 15), yaw: 5 }); stamp(mb, tree(5.8, 35), { p: at(-21, 4), yaw: 3 });
   for (const [x, z, s] of [[-6, 18.5, 1], [7.5, 18.9, 2], [-18.6, 11, 3], [18.8, 9, 4], [14, 19, 5], [-14, 18.8, 6]] as const) stamp(mb, bush(0.75 + (s % 3) * 0.16, s * 9), { p: at(x, z) });
 }
 
@@ -134,8 +135,8 @@ function woods(mb: MeshBuilder, h: H, outside: H): void {
     const x = (rnd() - 0.5) * 120, z = (rnd() - 0.5) * 120, d = outside(x, z);
     if (d < 13 || d > 52 || Math.abs(x + 2) < 7) continue;
     const p = [x, h(x, z) - 0.15, z] as const, yaw = rnd() * 6;
-    if (z > -2 + (rnd() - 0.5) * 12) stamp(mb, pine(4.2 + rnd() * 4, 300 + i, i % 4 ? '#4b6446' : '#5d7446', i % 4 ? '#6f8a52' : '#9aa552'), { p, yaw });
-    else if (rnd() > 0.45) stamp(mb, deadTree(3.6 + rnd() * 2.6, 300 + i, 0.22, false), { p, yaw });
+    if (z > -2 + (rnd() - 0.5) * 12) stamp(mb, pine(4.2 + rnd() * 4, 300 + i, i % 4 ? undefined : SICKLY, 1), { p, yaw });
+    else if (rnd() > 0.45) stamp(mb, deadTree(3.6 + rnd() * 2.6, 300 + i, 0.22, 1), { p, yaw });
     else stamp(mb, shards(1.8 + rnd() * 3.4, 300 + i, 3, false), { p, yaw });
     i++;
   }

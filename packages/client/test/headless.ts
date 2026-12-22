@@ -39,7 +39,7 @@ export async function join(server: TestServer, classId: ClassId, name = 'Tester'
   let refused = '';
   const core = createCore({
     url: `ws://127.0.0.1:${server.port}/ws`, zone: SANDBOX, camera,
-    input: { get forward() { return keys.forward; }, get right() { return keys.right; }, get mouselook() { return keys.mouselook; }, consumeTaps() {} },
+    input: { get forward() { return keys.forward; }, get right() { return keys.right; }, get mouselook() { return keys.mouselook; }, turn: 0, freeLook: false, consumeTaps() {} },
     onWorld(_w, yaw) { camera.yaw = yaw; }, onRemove() {}, onStatus() {}, onRefused(m) { refused = m; }, onRetime() {},
   });
   const wire: string[] = [];

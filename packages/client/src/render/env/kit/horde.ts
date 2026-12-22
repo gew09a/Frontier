@@ -1,5 +1,5 @@
 import { mulberry32 } from '@frontier/shared';
-import { PAL } from '../../materials/palette.ts';
+import { PAL } from './palette.ts';
 import { SPIN_ORBIT } from '../../materials/index.ts';
 import { block, cloth, join, loft, rock, shard, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { tent } from './ashen.ts';
@@ -28,7 +28,7 @@ export function spikeWall(v: number, d: Detail): Prop {
   prop.push(part(join(...[-1.7, 0.1, 1.8].map((x) => xf(block(0.34, 0.4, 0.34, { bev: 0.06 }), { p: [x, 1.35, 0.28], r: [0, 0, 0.2] }))), { c: PAL.crimsonDeep, v: 0.12 }));
   // Outward-raked stakes at the foot.
   prop.push(part(join(...[-1.9, -0.6, 0.7, 2.0].map((x) => xf(loft([{ y: -0.2, r: 0.1 }, { y: 1.6, r: 0.01 }], { n: 4 }), { p: [x + r() * 0.2, 0, 0.1], r: [0.5, 0, (r() - 0.5) * 0.3] }))), char));
-  if (v === 1) prop.push(part(xf(cloth({ w0: 1.1, w1: 0.9, len: 1.4, cols: 4, rows: 3, hem: (u) => 0.3 * Math.sin(u * 8) }), { p: [0.6, 1.95, 0.42] }), { c: PAL.crimsonDeep, v: 0.12, sway: (_x, y) => (1.95 - y) * 0.07 }));
+  if (v === 1) prop.push(part(xf(cloth({ w0: 1.1, w1: 0.9, len: 1.4, cols: 4, rows: 3, hem: (u) => 0.3 * Math.sin(u * 8) }), { p: [0.6, 1.95, 0.42] }), { c: PAL.crimsonDeep, v: 0.12, sway: (_x, y) => (1.95 - y) * 0.07, surf: 'cloth' }));
   return prop;
 }
 
@@ -58,7 +58,7 @@ export function emberBrazier(_v: number, d: Detail): Prop {
 export function warBannerPole(v: number, d: Detail): Prop {
   const h = 7.0, out: Prop = [part(join(loft([{ y: -0.4, r: 0.15 }, { y: h, r: 0.07 }], { n: 5 }), tube([[-0.85, h - 0.45, 0.08], [0, h - 0.2, 0.08], [0.85, h - 0.45, 0.08]], [0.05, 0.07, 0.05], 4)), char)];
   out.push(part(join(horn([[0, h - 0.1, 0], [0.1, h + 0.6, 0], [0, h + 1.2, 0]], 0.13, 4), ...[-1, 1].map((s) => horn([[s * 0.1, h, 0], [s * 0.6, h + 0.25, 0], [s * 0.75, h + 0.8, 0]], 0.1, 4))), bone));
-  out.push(part(xf(cloth({ w0: 1.7, w1: 1.45, len: 4.1, cols: d ? 3 : 6, rows: d ? 3 : 6, thick: 0.03, pleat: 0.03, hem: (u) => 0.45 * Math.sin(u * 7 + v) }), { p: [0, h - 0.42, 0.12] }), { c: (f) => (f.y < h - 4 ? PAL.crimsonBlack : PAL.crimsonDeep), v: 0.12, sway: (_x, y) => Math.max(0, h - 0.4 - y) ** 1.3 * 0.09 }));
+  out.push(part(xf(cloth({ w0: 1.7, w1: 1.45, len: 4.1, cols: d ? 3 : 6, rows: d ? 3 : 6, thick: 0.03, pleat: 0.03, hem: (u) => 0.45 * Math.sin(u * 7 + v) }), { p: [0, h - 0.42, 0.12] }), { c: (f) => (f.y < h - 4 ? PAL.crimsonBlack : PAL.crimsonDeep), v: 0.12, sway: (_x, y) => Math.max(0, h - 0.4 - y) ** 1.3 * 0.09, surf: 'cloth' }));
   if (!d) out.push(part(join(xf(loft([{ y: 0, r: 0.34 }, { y: 0.02, r: 0.34 }], { n: 5 }), { r: [Math.PI / 2, 0, 0], p: [0, h - 1.6, 0.15] }), xf(block(0.12, 1.5, 0.02), { p: [0, h - 1.7, 0.15] })), { c: PAL.boneShade, sway: () => 0.12 }));
   return out;
 }
@@ -136,7 +136,7 @@ export function darkKeep(v: number, d: Detail): Prop {
   out.push(part(xf(block(3.2, 3.8, 0.7, { y0: 0, tx: 0.7 }), { p: [0, 0, 5.55], r: [-0.1, 0, 0] }), { ...hot, fade: [3.6, 0.2, 0.55] }), part(join(...[-1.15, -0.4, 0.4, 1.15].map((x) => horn([[x, 3.7, 6.0], [x, 2.9, 6.15], [x * 0.95, 2.1, 6.05]], 0.2, 4)), ...[-1, 1].map((s) => horn([[s * 2.1, -0.3, 6.0], [s * 2.3, 3, 6.0], [s * 0.7, 5.2, 5.7]], 0.55, 5))), bone));
   if (d) return out;
   out.push(part(join(crack([[-4.4, 0.4, 5.75], [-3.8, 1.8, 5.62], [-4.5, 3.1, 5.4], [-3.7, 4.5, 5.2]], 0.16), crack([[4.6, 0.3, 5.7], [4.0, 1.6, 5.6], [4.6, 2.9, 5.4]], 0.14), crack([[-6.3, 0.6, -1], [-6.05, 2, -0.4], [-5.85, 3.4, -1.3]], 0.16), crack([[6.3, 0.6, 1], [6.05, 2, 0.4], [5.85, 3.4, 1.2]], 0.16)), ember));
-  for (const s of [-1, 1]) out.push(part(xf(cloth({ w0: 1.5, w1: 1.3, len: 4.4, cols: 4, rows: 5, hem: (u) => 0.5 * Math.sin(u * 8 + s) }), { p: [s * 3.4, 4.9, 5.42], r: [-0.17, 0, 0] }), { c: (f) => (f.y < 1.6 ? PAL.crimsonBlack : PAL.crimsonDeep), v: 0.12, sway: (_x, y) => (4.9 - y) * 0.03 }));
+  for (const s of [-1, 1]) out.push(part(xf(cloth({ w0: 1.5, w1: 1.3, len: 4.4, cols: 4, rows: 5, hem: (u) => 0.5 * Math.sin(u * 8 + s) }), { p: [s * 3.4, 4.9, 5.42], r: [-0.17, 0, 0] }), { c: (f) => (f.y < 1.6 ? PAL.crimsonBlack : PAL.crimsonDeep), v: 0.12, sway: (_x, y) => (4.9 - y) * 0.03, surf: 'cloth' }));
   return out;
 }
 
@@ -199,6 +199,6 @@ export function ashTower(_v: number, d: Detail): Prop {
   out.push(part(join(...Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283; return horn([[Math.sin(a) * 1.5, 8.4, Math.cos(a) * 1.5], [Math.sin(a) * 1.95, 9.4, Math.cos(a) * 1.95], [Math.sin(a) * 1.85, 10.7, Math.cos(a) * 1.85]], 0.17, 4); })), bone));
   out.push(part(loft([{ y: 11, r: 2.3 }, { y: 11.8, r: 1.6 }, { y: 14.4, r: 0.1 }], { n: 6 }), { c: (f) => (f.g % 2 ? PAL.crimsonDeep : '#5c4038'), v: 0.12, top: 0.15 }), part(join(...[-1, 1].map((s) => horn([[s * 1.3, 11.6, 0], [s * 3.0, 12.6, 0], [s * 3.3, 15.2, 0]], 0.36, 5))), bone));
   out.push(part(xf(rock(mulberry32(1), 0.8, { detail: 0, squash: [1, 1.2, 1] }), { p: [0, 9.7, 0] }), hot));
-  if (!d) out.push(part(xf(cloth({ w0: 1.5, w1: 1.2, len: 4.2, cols: 4, rows: 5, hem: (u) => 0.6 * Math.sin(u * 7) }), { p: [0, 8.3, 1.62], r: [0.12, 0, 0] }), { c: PAL.crimsonDeep, v: 0.12, sway: (_x, y) => (8.3 - y) * 0.05 }));
+  if (!d) out.push(part(xf(cloth({ w0: 1.5, w1: 1.2, len: 4.2, cols: 4, rows: 5, hem: (u) => 0.6 * Math.sin(u * 7) }), { p: [0, 8.3, 1.62], r: [0.12, 0, 0] }), { c: PAL.crimsonDeep, v: 0.12, sway: (_x, y) => (8.3 - y) * 0.05, surf: 'cloth' }));
   return out;
 }

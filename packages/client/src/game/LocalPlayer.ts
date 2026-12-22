@@ -1,7 +1,7 @@
 import { INPUT_DT } from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
 import type { Input } from '../input/Input.ts';
-import { desiredFacing, moveDirection, turnToward, type FacingInput, type Vec2 } from '../input/steering.ts';
+import { createCourse, desiredFacing, moveDirection, turnToward, type FacingInput, type Vec2 } from '../input/steering.ts';
 import type { PredictedPose, Prediction } from '../net/Prediction.ts';
 import type { GameState } from './State.ts';
 
@@ -54,8 +54,9 @@ export interface LocalPlayer {
 
 export interface LocalPlayerDeps {
   prediction: Prediction;
-  input: Pick<Input, 'forward' | 'right' | 'mouselook' | 'consumeTaps'>;
-  camera: { readonly yaw: number };
+  input: Pick<Input, 'forward' | 'right' | 'turn' | 'mouselook' | 'freeLook' | 'consumeTaps'>;
+  /** Read, and swung back behind the character after looking around. */
+  camera: { yaw: number };
   state: GameState;
   bus: EventBus;
   /** Put unsent commands on the wire. */
@@ -66,6 +67,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
   const { prediction, input, camera, state, bus } = d;
   const pose: PredictedPose = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, speed: 0, grounded: true };
   const dir: Vec2 = { x: 0, z: 0 };
+  const course = createCourse(camera);
   const facingIn: FacingInput = {
     current: 0, cameraYaw: 0, mouselook: false, moveX: 0, moveZ: 0, targetYaw: null, engaged: false, inCombat: false, dashing: false,
   };
@@ -92,7 +94,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
     const alive = state.me !== null && state.me.state !== 'dead';
     if (!alive) { dir.x = dir.z = 0; return; }
     if (override) { dir.x = override.x; dir.z = override.z; }
-    else moveDirection(input.forward, input.right, camera.yaw, dir);
+    else moveDirection(input.forward, input.right, course.yaw, dir);
   };
 
   const steer = (nowMs: number) => {
@@ -150,6 +152,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
       let steps = Math.max(0, Math.floor(acc / INPUT_DT));
       acc -= steps * INPUT_DT;
       if (steps > MAX_STEPS) steps = MAX_STEPS;
+      course.update(dt, input.mouselook || input.turn !== 0 ? 'steer' : input.freeLook ? 'look' : null, input.forward !== 0 || input.right !== 0);
       readInput();
       steer(nowMs);
       const turned = dir.x !== lastX || dir.z !== lastZ;
@@ -174,6 +177,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
     },
     place(yaw) {
       facing = visualYaw = yaw;
+      course.reset();
       acc = 0;
       resuming = true;
       jumpUntil = -1;

@@ -19,7 +19,7 @@ export function kitScene({ q, scene, camera }: EnvModeContext): void {
   const rows: [string, propKit.Prop, number][] = q.get('set') === 'ashen'
     ? [['shards', propKit.shards(3, 1), 3], ['brazier', propKit.brazier(1.25, 2), 2], ['warBanner', propKit.warBanner(4, 3), 2], ['stakes', propKit.stakes(3, 1.5, 4), 4], ['tent', propKit.tent(2, 3, 5), 5], ['bones', propKit.bonePile(6), 2], ['fissure', propKit.fissure(4, 7), 5], ['deadtree', propKit.deadTree(4, 8), 4], ['spire', propKit.spire(12, 9), 6]]
     : [['house', propKit.house(4, 5, 1), 6.5], ['house 2', propKit.house(4.6, 5, 2, 2, PAL.teal), 7], ['tower', propKit.tower(1.7, 8, 3), 5], ['wall', propKit.wall(3, 1.2, 4, 0.4), 4], ['palisade', propKit.palisade(3, 2.2, 5), 4], ['banner', propKit.banner(3.6, 6), 2.4], ['column', propKit.ruinColumn(0.8, 3.4, 7), 2.6], ['fence', propKit.fence(1.6, 1.1, 8), 4], ['lantern', propKit.lanternPost(2.7), 2], ['boulder', propKit.boulder(1.1, 2.4, 9), 3.4], ['tree', propKit.tree(5, 10), 4.4], ['pine', propKit.pine(6, 11), 3.4], ['bush', propKit.bush(0.8, 12), 2]];
-  const mb = createMeshBuilder(), total = rows.reduce((a, r) => a + r[2], 0);
+  const mb = createMeshBuilder(false), total = rows.reduce((a, r) => a + r[2], 0);
   let x = -total / 2;
   for (const [, prop, w] of rows) { propKit.stamp(mb, prop, { p: [x + w / 2, 0, 0], yaw: 0.3 }); x += w; }
   const mesh = new THREE.Mesh(mb.build(false), toonWorldMaterial());

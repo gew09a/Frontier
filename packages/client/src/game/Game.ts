@@ -59,7 +59,9 @@ export function createGame(o: GameOptions) {
     input: {
       get forward() { return input.forward; },
       get right() { return input.right; },
+      get turn() { return input.turn; },
       get mouselook() { return input.mouselook; },
+      get freeLook() { return input.freeLook; },
       consumeTaps: () => input.consumeTaps(),
     },
     beforeMove: (dt) => orbit.keyTurn(input.turn, input.pitch, dt),

@@ -3,9 +3,9 @@
 alter table characters
   -- Copper. 100 are a silver, 10,000 a gold.
   add column coins  integer not null default 0 check (coins between 0 and 100000000),
-  -- Good → how many. Checked against the list of goods when it is read.
+  -- Good and how many of it. Checked against the list of goods when it is read.
   add column goods  jsonb   not null default '{}' check (jsonb_typeof(goods) = 'object'),
-  -- Ability → rank. Null: never met a trainer (everybody from before this migration); then all
+  -- Ability and its rank. Null: never met a trainer (everybody from before this migration); then all
   -- abilities of the character's level are known, as they always were.
   add column skills jsonb   check (skills is null or jsonb_typeof(skills) = 'object'),
   -- Areas of Briarvale the character has been to.

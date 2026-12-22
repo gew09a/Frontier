@@ -1,49 +1,117 @@
 import * as THREE from 'three';
-import { VALE_FIELD, VALE_STRUCTURES, WATER_Y, valeGround, valeHeight, valeScatter, type ZoneDef } from '@frontier/shared';
+import { TOWN, VALE_STRUCTURES, mulberry32, valeHeight, valeScatter, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
-import { toonWorldMaterial, worldUniforms } from '../../materials/index.ts';
-import { createWorldBatch, kitSteps } from '../frontier/batch.ts';
-import { KIT } from '../kit/structures.ts';
+import { viewFocus, worldUniforms } from '../../materials/index.ts';
+import { kitSteps, worldBatchSteps } from '../frontier/batch.ts';
+import { groundMeshSteps } from '../frontier/groundMesh.ts';
+import { createPuffs } from '../frontier/puffs.ts';
+import { KIT, structureScale, type KitId } from '../kit/structures.ts';
 import { createLightRig } from '../lights.ts';
+import { dist } from '../noise.ts';
 import { createSky } from '../sky.ts';
+import { createAir } from './air.ts';
+import { DRESSING } from './dressing.ts';
+import { createValeFoliage } from './foliage.ts';
+import { landSteps, SHARE, SHARES } from './land.ts';
+import { lifeSteps } from './life.ts';
+import { createValeMood } from './mood.ts';
+import { hillSteps } from './skyline.ts';
+import { createWater } from './water.ts';
 
-/** Briarvale. A first rough cut: everything stands where it should, nothing looks as it should yet. */
-export function* valeSteps(zone: ZoneDef): Steps<EnvironmentView> {
-  yield* kitSteps();
+/** Player movement that triggers a fresh near/far pass. */
+const REFRESH_M = 6;
+
+/** Gone from view long before the skyline is, and drawn in full only close by. */
+const SMALL: ReadonlySet<StructureKind> = new Set(['campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost']);
+const TINY: ReadonlySet<StructureKind> = new Set(['training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone']);
+
+function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
+  for (;;) { const s = steps.next(); if (s.done) return s.value; yield a + (b - a) * s.value; }
+}
+
+export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][] }
+
+/** Everything Briarvale is built from, and nothing the frontier needs besides. */
+export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.map((s) => s.kind), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind)])];
+
+/** Briarvale, where every character begins. Built once, in pieces; nothing in it is ever rebuilt. */
+export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
+  const cover = yield* from(0, 0.2, landSteps());
+  const trees = valeScatter(), kinds = valeKinds();
+  yield 0.24;
+  yield* from(0.24, 0.55, kitSteps(kinds));
   const object = new THREE.Group();
   object.name = `env:${zone.id}`;
-  const { data, cols, rows } = VALE_FIELD.grid(), { minX, minZ } = VALE_FIELD.bounds, cell = VALE_FIELD.cell;
-  const pos = new Float32Array(cols * rows * 3), col = new Float32Array(cols * rows * 3), index: number[] = [], c = new THREE.Color();
-  for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
-    const i = r * cols + q, x = minX + q * cell, z = minZ + r * cell, g = valeGround(x, z);
-    pos.set([x, data[i]!, z], i * 3);
-    c.set('#7f9a4a').lerp(new THREE.Color('#5d7446'), g.forest).lerp(new THREE.Color('#c9b04e'), g.farm * 0.6).lerp(new THREE.Color('#3f4350'), g.web * 0.8).lerp(new THREE.Color('#8c857a'), g.stone).lerp(new THREE.Color('#c2b488'), g.shore).lerp(new THREE.Color('#6f7466'), g.grave * 0.7).lerp(new THREE.Color('#55485e'), g.blight * 0.7).lerp(new THREE.Color('#a5835a'), Math.max(g.road, g.town * 0.8));
-    c.toArray(col, i * 3);
-    if (q + 1 < cols && r + 1 < rows) index.push(i, i + cols + 1, i + 1, i, i + cols, i + cols + 1);
+  const terrain = yield* from(0.55, 0.78, groundMeshSteps(cover, cover.land));
+  const foliage = createValeFoliage(cover);
+  yield 0.8;
+  const water = createWater(cover);
+  yield 0.82;
+  const hills = yield* from(0.82, 0.92, hillSteps());
+  const batch = yield* from(0.92, 0.95, worldBatchSteps(VALE_STRUCTURES.length + trees.length + DRESSING.length, kinds));
+  yield 0.95;
+
+  const scale = { x: 1, y: 1, z: 1 }, share = new Float32Array(SHARES);
+  for (const s of VALE_STRUCTURES) {
+    structureScale(s, scale);
+    // On a slope a building stands on the lowest ground under it, so that nothing hangs in the air.
+    const y = valeHeight(s.x, s.z), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
+    batch.add(s.kind, s.seed % KIT[s.kind].variants, s.x, y, s.z, s.yaw, scale.x, scale.y, scale.z, lod, hide);
   }
-  const land = new THREE.BufferGeometry();
-  land.setAttribute('position', new THREE.BufferAttribute(pos, 3)); land.setAttribute('color', new THREE.BufferAttribute(col, 3)); land.setAttribute('aFx', new THREE.BufferAttribute(new Float32Array(cols * rows * 3), 3));
-  land.setIndex(index); land.computeVertexNormals();
-  const terrain = new THREE.Mesh(land, toonWorldMaterial()), water = new THREE.Mesh(new THREE.CircleGeometry(75, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#4f86a0' }));
-  terrain.receiveShadow = true;
-  water.position.set(232, WATER_Y, 48);
-  const batch = createWorldBatch(VALE_STRUCTURES.length + valeScatter().length + 20), lights = createLightRig();
-  for (const s of VALE_STRUCTURES) { const e = KIT[s.kind]; batch.add(s.kind, s.seed % e.variants, s.x, valeHeight(s.x, s.z), s.z, s.yaw, s.s, 1, 1, 80, 320); }
-  for (const p of valeScatter()) { const e = KIT[p.kind]; batch.add(p.kind, p.seed % e.variants, p.x, valeHeight(p.x, p.z) - 0.05, p.z, p.yaw, p.s, p.s, p.s, 58, 250); }
-  const sky = createSky({ zenith: '#4f8fc0', mid: '#a9d0d6', horizon: '#e6d6a8', smoke: '#8a7f8a', furnace: '#e8b070' });
+  DRESSING.forEach((q, i) => { batch.add(q.kind, i % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, 40, 140); });
+  yield 0.96;
+  for (const p of trees) {
+    cover.shares(p.x, p.z, share);
+    // A wood hides its own depths: trees in it may turn into silhouettes sooner than one that stands alone.
+    const lod = Math.max(share[SHARE.forest]!, share[SHARE.web]!) > 0.5 ? 40 : 56;
+    batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, valeHeight(p.x, p.z) - 0.05, p.z, p.yaw, p.s, p.s, p.s, lod, 260);
+  }
+  yield 0.97;
+  const life = yield* from(0.97, 0.99, lifeSteps());
+
+  const puffs = createPuffs(), lights = createLightRig(), rnd = mulberry32(808), air = createAir(cover, rnd);
+  const sky = createSky({ zenith: '#5c6973', mid: '#8a969a', horizon: '#8f9893', smoke: '#495058', furnace: '#c98a58', cover: 1 });
   sky.scale.setScalar(3.5);
-  object.add(terrain, water, batch.mesh, sky, lights.group);
+  object.add(terrain.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, sky, lights.group);
+
+  const mood: EnvironmentView['mood'] = { sky: new THREE.Color('#8a969a'), fog: new THREE.Color('#8f9893'), fogNear: 26, fogFar: 330, exposure: 1 };
+  const weather = createValeMood(sky, lights, mood, water.sky);
   let lastX = Infinity, lastZ = Infinity;
+
   return {
-    object, sun: lights.sun, mood: { sky: new THREE.Color('#a9d0d6'), fog: new THREE.Color('#e6d6a8'), fogNear: 80, fogFar: 340, exposure: 1 },
-    update(_dt, timeSec, focus) {
+    object, mood,
+    sun: lights.sun,
+    kitStats: () => batch.stats(),
+    update(dt, timeSec, focus) {
+      const { x, z } = focus;
       worldUniforms.uTime.value = timeSec;
-      if (Math.hypot(focus.x - lastX, focus.z - lastZ) > 7) { lastX = focus.x; lastZ = focus.z; batch.refresh(lastX, lastZ); }
-      sky.position.set(focus.x, 0, focus.z);
+      worldUniforms.uWind.value.z = 0.7 + 0.4 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
+      worldUniforms.uFogLift.value = 0.8;
+      viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
+      if (dist(x - lastX, z - lastZ) > REFRESH_M) {
+        lastX = x; lastZ = z;
+        batch.refresh(x, z);
+        terrain.refresh(x, z);
+        foliage.survey(x, z);
+        puffs.assign(batch.items, x, z);
+      }
+      // Inside the walls almost every tuft would fall on a street: do not submit them.
+      foliage.update(x, z, 0.4 + 0.6 * Math.max(0, Math.min(1, (dist(TOWN.x - x, TOWN.z - z) - 14) / 26)));
+      puffs.update();
+      life.update(dt, timeSec, x, z);
+      sky.position.set(x, 0, z);
       lights.follow(focus);
+      weather.update(dt, x, z);
+      air.update(x, z, weather.lamps, mood.fog);
     },
-    dispose() { object.removeFromParent(); land.dispose(); batch.dispose(); lights.dispose(); },
+    dispose() {
+      viewFocus.on = false;
+      worldUniforms.uFogLift.value = 0;
+      object.removeFromParent();
+      terrain.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();
+      sky.geometry.dispose(); (sky.material as THREE.Material).dispose();
+    },
   };
 }
-export const createVale = (zone: ZoneDef): EnvironmentView => finish(valeSteps(zone));
+export const createVale = (zone: ZoneDef): ValeEnvironment => finish(valeSteps(zone));

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { worldUniforms } from '../materials/index.ts';
 import { SUN_DIR } from './lights.ts';
 
-/** Gradient dome with cut-paper clouds. Two moods in one sky: honey haze behind the players, smoke and furnace light over the enemy. */
+/** A low, heavy sky: folds of cloud lit from behind, torn only near the horizon. Toward the enemy it turns to smoke over furnace light. */
 const VERT = /* glsl */`
 varying vec3 vDir;
 void main() {
@@ -13,7 +13,7 @@ void main() {
 
 const FRAG = /* glsl */`
 varying vec3 vDir;
-uniform float uTime, uFoe, uGloom;
+uniform float uTime, uFoe, uGloom, uCover;
 uniform vec3 uSun, uZenith, uMid, uHorizon, uSmoke, uFurnace;
 float h2( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float n2( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h2( i ), h2( i + vec2( 1, 0 ) ), f.x ), mix( h2( i + vec2( 0, 1 ) ), h2( i + vec2( 1, 1 ) ), f.x ), f.y ); }
@@ -29,33 +29,36 @@ void main() {
   col = mix( col, dark, foe * 0.8 );
   col = mix( col, uFurnace, foe * foe * 0.55 * exp( -up * 9.0 ) );
 
-  float s = max( dot( d, uSun ), 0.0 );
-  col += vec3( 1.0, 0.78, 0.45 ) * ( pow( s, 6.0 ) * 0.16 + pow( s, 60.0 ) * 0.4 ) * ( 1.0 - uGloom * 0.7 );
-  col = mix( col, mix( vec3( 1.0, 0.95, 0.82 ), vec3( 1.0, 0.45, 0.2 ), uGloom ), smoothstep( 0.9982, 0.9988, s ) );
+  float s = max( dot( d, uSun ), 0.0 ), shine = 1.0 - uGloom * 0.8;
+  col += vec3( 1.0, 0.92, 0.78 ) * ( pow( s, 5.0 ) * 0.10 + pow( s, 40.0 ) * 0.22 ) * shine;
+  col = mix( col, mix( vec3( 1.0, 0.96, 0.88 ), vec3( 0.9, 0.38, 0.2 ), uGloom ), smoothstep( 0.9982, 0.9988, s ) * ( 1.0 - uCover ) );
 
-  // Clouds: project onto a plane, threshold in two steps so they read as layered shapes.
-  if ( d.y > 0.02 ) {
-    vec2 uv = d.xz / ( d.y + 0.16 ) * 1.15 + vec2( uTime * 0.006, uTime * 0.002 );
-    float c = fbm( uv + fbm( uv * 0.7 ) * 0.6 ), fade = smoothstep( 0.03, 0.2, d.y );
-    float lit = fbm( uv + uSun.xz * 0.16 );
-    float a = smoothstep( 0.545, 0.565, c ) * 0.55 + smoothstep( 0.625, 0.645, c ) * 0.3;
-    vec3 bright = mix( vec3( 1.0, 0.93, 0.82 ), vec3( 0.50, 0.36, 0.40 ), foe ), shade = mix( vec3( 0.78, 0.70, 0.74 ), vec3( 0.30, 0.22, 0.29 ), foe );
-    // Under the smoke even the southern sky loses its white.
-    bright = mix( bright, uSmoke * 1.7 + vec3( 0.05, 0.01, 0.0 ), uGloom * 0.9 ); shade = mix( shade, uSmoke * 1.05, uGloom * 0.9 );
-    col = mix( col, mix( bright, shade, step( lit, c - 0.02 ) * 0.75 ), a * fade );
+  // Clouds lie on a plane overhead: big slow folds, and darker shreds that hurry by underneath.
+  if ( d.y > 0.0 ) {
+    vec2 uv = d.xz / ( d.y + 0.13 );
+    float fade = smoothstep( 0.015, 0.30, d.y );
+    vec2 drift = vec2( uTime * 0.0045, uTime * 0.0016 ), p = uv * 0.62 + drift;
+    float warp = fbm( p * 0.9 + 11.0 ), c = fbm( p + warp * 0.9 ), toSun = fbm( p + warp * 0.9 + uSun.xz * 0.22 );
+    // Thin where it faces the sun, thick and dark where it turns away: that alone gives the folds their body.
+    float body = clamp( 0.5 + ( toSun - c ) * -2.6, 0.0, 1.0 ), holes = smoothstep( 0.60 - 0.52 * uCover, 0.78 - 0.42 * uCover, c );
+    vec3 pale = mix( uMid * 1.22 + 0.03, vec3( 0.42, 0.24, 0.22 ), foe * 0.8 ), dark = mix( uSmoke, uSmoke * vec3( 0.8, 0.62, 0.66 ), foe );
+    pale += vec3( 0.30, 0.27, 0.22 ) * pow( s, 3.0 ) * shine;
+    col = mix( col, mix( dark, pale, smoothstep( 0.12, 0.88, body ) ), holes * fade * 0.94 );
+    float shred = smoothstep( 0.56, 0.74, fbm( uv * 1.05 + drift * 3.4 + 40.0 ) ) * smoothstep( 0.05, 0.3, d.y );
+    col = mix( col, dark * 0.82, shred * 0.42 * uCover );
   }
   gl_FragColor = vec4( col, 1.0 );
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
 
-export interface SkyColors { zenith: string; mid: string; horizon: string; smoke: string; furnace: string }
+export interface SkyColors { /** How much of the sky is cloud, 0..1. */ cover?: number; zenith: string; mid: string; horizon: string; smoke: string; furnace: string }
 
 export function createSky(c: SkyColors): THREE.Mesh {
   const mat = new THREE.ShaderMaterial({
     name: 'sky', vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
-      uTime: worldUniforms.uTime, uFoe: { value: 1 }, uGloom: { value: 0 }, uSun: { value: SUN_DIR }, uZenith: { value: new THREE.Color(c.zenith) }, uMid: { value: new THREE.Color(c.mid) },
+      uTime: worldUniforms.uTime, uFoe: { value: 1 }, uGloom: { value: 0 }, uCover: { value: c.cover ?? 0.9 }, uSun: { value: SUN_DIR }, uZenith: { value: new THREE.Color(c.zenith) }, uMid: { value: new THREE.Color(c.mid) },
       uHorizon: { value: new THREE.Color(c.horizon) }, uSmoke: { value: new THREE.Color(c.smoke) }, uFurnace: { value: new THREE.Color(c.furnace) },
     },
   });

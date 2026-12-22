@@ -1,0 +1,174 @@
+import * as THREE from 'three';
+import { AREAS, FOOTPRINTS, LAKE, TOWN, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeGround, valeHeight, valeRoadDistance } from '@frontier/shared';
+import type { Steps } from '../../../steps.ts';
+import { createWorldMaterial } from '../../materials/index.ts';
+import { bird, butterfly, deer, dog, duck, hen, rabbit } from '../kit/vale/beasts.ts';
+import { propGeometry, type Prop } from '../kit/prop.ts';
+import { dist } from '../noise.ts';
+import { CROWS } from './dressing.ts';
+
+/**
+ * Hens, dogs, rabbits, deer, birds and butterflies: here for the eye only. The server knows nothing
+ * of them and nothing can touch them; they mind the player, never the other way round. All of them
+ * are one BatchedMesh, so the whole bestiary costs one draw call and its shadow.
+ */
+const PATCH = /* glsl */`
+if ( aFx.z > 1.5 ) {
+  // Wings beat about the body: the further out, the wider the arc.
+  float ph = uTime * 15.0 + batchingMatrix[3].x * 1.3 + batchingMatrix[3].z * 2.1;
+  transformed.y += abs( position.x ) * sin( ph ) * ( aFx.z - 1.0 );
+  transformed.x *= 1.0 - 0.22 * abs( sin( ph ) );
+} else if ( aFx.z < 0.0 ) {
+  bool other = aFx.z < -9.9;
+  float hip = -aFx.z - ( other ? 10.0 : 0.0 );
+  transformed.z += max( 0.0, hip - position.y ) * sin( uTime * 13.0 + ( other ? 3.1416 : 0.0 ) ) * 0.75;
+}
+`;
+
+export const MODELS = {
+  hen: () => hen(false, false), henPeck: () => hen(false, true), henRed: () => hen(true, false), henRedPeck: () => hen(true, true),
+  pigeon: () => bird('pigeon', false), pigeonFly: () => bird('pigeon', true), crow: () => bird('crow', false), crowFly: () => bird('crow', true), gull: () => bird('gull', false), gullFly: () => bird('gull', true),
+  rabbit: () => rabbit(false), rabbitRun: () => rabbit(true), deer: () => deer(false, false), deerRun: () => deer(true, false), stag: () => deer(false, true), stagRun: () => deer(true, true),
+  dog: () => dog('sit'), dogRun: () => dog('run'), duck: () => duck(false), drake: () => duck(true), white: () => butterfly('#fff4d8'), amber: () => butterfly('#f0a03c'), blue: () => butterfly('#8fb4f0'),
+} satisfies Record<string, () => Prop>;
+type Model = keyof typeof MODELS;
+
+type Kind = 'hen' | 'dog' | 'bird' | 'grazer' | 'duck' | 'butterfly';
+interface Beast {
+  kind: Kind; still: Model; moving: Model; low: Model;
+  hx: number; hz: number; /** How far it strays from home. */ stray: number;
+  x: number; y: number; z: number; yaw: number;
+  tx: number; tz: number;
+  /** Seconds until it thinks again. */
+  t: number;
+  state: 'idle' | 'low' | 'walk' | 'flee' | 'gone';
+  speed: number; /** Someone this close is too close. */ shy: number;
+  scale: number; seed: number; age: number;
+  id: number; shown: Model | null;
+}
+
+/** Further than this from the player nothing here moves or is drawn. */
+const SEEN = 85;
+
+const solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind]; return { x: s.x, z: s.z, r: f.k === 'none' ? 0 : f.k === 'circle' ? f.r * s.s : Math.hypot(f.hx, f.hz) * s.s }; }).filter((s) => s.r > 0);
+const clear = (x: number, z: number, r: number): boolean => { for (const s of solid) if ((s.x - x) ** 2 + (s.z - z) ** 2 < (s.r + r) ** 2) return false; return true; };
+
+export interface Life { readonly mesh: THREE.BatchedMesh; update(dt: number, time: number, x: number, z: number): void; dispose(): void }
+
+function population(): Beast[] {
+  const r = mulberry32(1206), out: Beast[] = [];
+  const add = (kind: Kind, still: Model, moving: Model, low: Model, x: number, z: number, stray: number, speed: number, shy: number, scale = 1): void => {
+    out.push({ kind, still, moving, low, hx: x, hz: z, stray, x, y: 0, z, yaw: r() * 6.283, tx: x, tz: z, t: r() * 4, state: 'idle', speed, shy, scale: scale * (0.92 + r() * 0.16), seed: r(), age: 0, id: -1, shown: null });
+  };
+  const around = (cx: number, cz: number, from: number, to: number, ok: (x: number, z: number) => boolean): [number, number] => {
+    for (let i = 0; i < 60; i++) { const a = r() * 6.283, d = from + r() * (to - from), x = cx + Math.sin(a) * d, z = cz + Math.cos(a) * d; if (ok(x, z)) return [x, z]; }
+    return [cx, cz];
+  };
+  // Hens: behind the houses of the town, and all over the farmyard.
+  for (const [cx, cz, n] of [[TOWN.x - 31, TOWN.z + 13, 5], [TOWN.x + 21, TOWN.z + 33, 4], [AREAS.goldmeadow.x + 7, AREAS.goldmeadow.z + 4, 6], [AREAS.goldmeadow.x - 5, AREAS.goldmeadow.z - 2, 4], [168, 74, 3]] as const) for (let i = 0; i < n; i++) {
+    const [x, z] = around(cx, cz, 0, 4.5, (px, pz) => clear(px, pz, 0.6)), red = r() < 0.55;
+    add('hen', red ? 'henRed' : 'hen', red ? 'henRed' : 'hen', red ? 'henRedPeck' : 'henPeck', x, z, 3.4, 0.9, 2.1, 1.12);
+  }
+  add('dog', 'dog', 'dogRun', 'dog', TOWN.x - 6, TOWN.z + 9, 13, 2.6, 0, 1.05); add('dog', 'dog', 'dogRun', 'dog', AREAS.goldmeadow.x + 3, AREAS.goldmeadow.z + 1, 11, 2.6, 0, 1.05);
+  // Birds sit about in flocks and all go up together.
+  const flock = (cx: number, cz: number, n: number, spread: number, kind: 'pigeon' | 'crow' | 'gull', shy: number) => { for (let i = 0; i < n; i++) { const [x, z] = around(cx, cz, 0.3, spread, (px, pz) => clear(px, pz, 0.3)); add('bird', kind, `${kind}Fly`, kind, x, z, 1.2, 0.5, shy, 1.25); } };
+  flock(TOWN.x + 7, TOWN.z - 4.5, 6, 2.6, 'pigeon', 3.2); flock(TOWN.x - 16, TOWN.z + 2, 5, 2.2, 'pigeon', 3.2); flock(CROWS.x, CROWS.z, 6, 4, 'crow', 7); flock(-60, 116, 5, 3, 'pigeon', 8); flock(60, 119, 5, 3, 'pigeon', 8);
+  flock(AREAS.goldmeadow.x - 34, AREAS.goldmeadow.z + 8, 5, 4, 'crow', 9);
+  for (const [dx, dz] of [[-14, 12], [8, -2], [2, 26], [-26, -8], [20, 8]] as const) flock(AREAS.barrowfield.x + dx, AREAS.barrowfield.z + dz, 5, 3.4, 'crow', 9);
+  flock(AREAS.thornkeep.x + 4, AREAS.thornkeep.z + 44, 5, 3, 'crow', 10); flock(178, 78, 5, 3, 'gull', 6); flock(178, 34, 6, 4, 'gull', 9);
+  const meadow = (x: number, z: number) => { const g = valeGround(x, z); return Math.max(g.town, g.farm * 0.6, g.forest, g.web, g.stone, g.grave, g.blight, g.shore) < 0.35 && valeRoadDistance(x, z) > 7 && clear(x, z, 2); };
+  for (let i = 0; i < 16; i++) { const [x, z] = around(0, 60, 62, 190, meadow); add('grazer', 'rabbit', 'rabbitRun', 'rabbit', x, z, 3, 5.6, 9, 1.35); }
+  for (const [cx, cz] of [[70, 178], [-70, 200], [80, 30], [-84, 20], [-60, -60], [92, 246]] as const) { const [x, z] = around(cx, cz, 0, 20, (px, pz) => valeRoadDistance(px, pz) > 9 && clear(px, pz, 3)); for (let i = 0; i < 3; i++) add('grazer', i ? 'deer' : 'stag', i ? 'deerRun' : 'stagRun', i ? 'deer' : 'stag', x + i * 2.1 - 2, z + (i % 2) * 2.4, 5, 8.2, 20); }
+  for (let i = 0; i < 7; i++) { const [x, z] = around(LAKE.x - 26, LAKE.z + 6, 0, 26, (px, pz) => lakeAt(px, pz) < 0.76); add('duck', i % 2 ? 'drake' : 'duck', i % 2 ? 'drake' : 'duck', 'duck', x, z, 8, 0.6, 0, 1.4); }
+  for (let i = 0; i < 16; i++) add('butterfly', (['white', 'amber', 'blue'] as const)[i % 3]!, (['white', 'amber', 'blue'] as const)[i % 3]!, 'white', TOWN.x, TOWN.z, 22, 1.4, 0, 1.5);
+  return out;
+}
+
+export function* lifeSteps(): Steps<Life> {
+  const beasts = population(), geos: [Model, THREE.BufferGeometry][] = [], ids = {} as Record<Model, number>;
+  yield 0.2;
+  for (const k of Object.keys(MODELS) as Model[]) { geos.push([k, propGeometry(MODELS[k]())]); yield 0.2 + (0.7 * geos.length) / 25; }
+  let verts = 0, idx = 0;
+  for (const [, g] of geos) { verts += g.getAttribute('position').count; idx += g.index!.count; }
+  const mat = createWorldMaterial({ key: 'life', patch: (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `${PATCH}\n#include <project_vertex>`); } });
+  const mesh = new THREE.BatchedMesh(beasts.length, verts, idx, mat);
+  mesh.name = 'life'; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.sortObjects = false;
+  for (const [k, g] of geos) { ids[k] = mesh.addGeometry(g); g.dispose(); }
+  for (const b of beasts) { b.id = mesh.addInstance(ids[b.still]); mesh.setVisibleAt(b.id, false); b.y = valeHeight(b.x, b.z); }
+
+  // Decoration may roll its own dice: nobody else ever sees these animals.
+  const dice = mulberry32(77), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ');
+  const show = (b: Beast, model: Model | null): void => {
+    if (b.shown === model) return;
+    if ((b.shown === null) !== (model === null)) mesh.setVisibleAt(b.id, model !== null);
+    if (model) mesh.setGeometryIdAt(b.id, ids[model]);
+    b.shown = model;
+  };
+  const turn = (b: Beast, to: number, k: number): void => { const d = to - b.yaw; b.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, k); };
+  const wander = (b: Beast): void => {
+    for (let i = 0; i < 5; i++) {
+      const a = dice() * 6.283, d = b.stray * Math.sqrt(dice()), x = b.hx + Math.sin(a) * d, z = b.hz + Math.cos(a) * d;
+      // Not through a wall either: the middle of the way has to be free as well.
+      if (!clear(x, z, 0.35) || !clear((x + b.x) / 2, (z + b.z) / 2, 0.35)) continue;
+      b.tx = x; b.tz = z; b.state = 'walk'; b.t = 7;
+      return;
+    }
+    b.t = 1;
+  };
+  /** One step towards the target; true on arrival. */
+  const step = (b: Beast, speed: number, dt: number, agility: number): boolean => {
+    const dx = b.tx - b.x, dz = b.tz - b.z, d = dist(dx, dz);
+    if (d < 0.15) return true;
+    turn(b, Math.atan2(dx, dz), dt * agility);
+    const go = Math.min(d, speed * dt);
+    b.x += (dx / d) * go; b.z += (dz / d) * go;
+    return false;
+  };
+
+  return {
+    mesh,
+    update(dt, time, px, pz) {
+      for (let i = 0; i < beasts.length; i++) {
+        const b = beasts[i]!, dx = b.x - px, dz = b.z - pz, near = dist(dx, dz), home = dist(b.hx - px, b.hz - pz);
+        if (b.kind === 'butterfly') {
+          // They keep company wherever flowers grow, instead of living in one place.
+          b.age -= dt;
+          if (near > 30 || b.age < 0) {
+            const a = dice() * 6.283, d = 7 + dice() * 18; b.hx = px + Math.sin(a) * d; b.hz = pz + Math.cos(a) * d; b.x = b.hx; b.z = b.hz; b.age = 14 + dice() * 20;
+            const g = valeGround(b.hx, b.hz); b.state = Math.max(g.town * 0.4, g.forest * 0.6, g.web, g.stone, g.grave, g.blight, g.shore * 0.6) < 0.5 ? 'idle' : 'gone';
+          }
+          if (b.state === 'gone') { show(b, null); continue; }
+          const w = time * 0.55 + b.seed * 40; b.x = b.hx + Math.sin(w) * 2.4 + Math.sin(w * 2.3) * 0.9; b.z = b.hz + Math.cos(w * 0.8) * 2.4 + Math.cos(w * 2.9) * 0.7;
+          b.y = valeHeight(b.x, b.z) + 0.9 + Math.sin(w * 3.1) * 0.35; b.yaw = w * 1.4;
+        } else if (Math.min(near, home) > SEEN) { show(b, null); continue; } else {
+          b.t -= dt;
+          if (b.shy > 0 && near < b.shy && b.state !== 'flee' && b.state !== 'gone') {
+            const a = Math.atan2(dx, dz) + (b.seed - 0.5) * 1.3, far = b.kind === 'hen' ? 3.2 : b.kind === 'bird' ? 60 : 34;
+            b.tx = b.x + Math.sin(a) * far; b.tz = b.z + Math.cos(a) * far; b.state = 'flee'; b.age = b.kind === 'bird' ? -b.seed * 0.35 : 0;
+          }
+          if (b.state === 'idle' || b.state === 'low') {
+            if (b.t <= 0) { const roll = dice(); if (roll < 0.45) { b.state = b.state === 'low' ? 'idle' : 'low'; b.t = 0.7 + dice() * 2; } else if (roll < 0.8 || b.kind === 'duck') wander(b); else b.t = 1 + dice() * 3; }
+          } else if (b.state === 'walk') {
+            if (step(b, b.speed * (b.kind === 'grazer' ? 0.16 : 1), dt, 5) || b.t <= 0) { b.state = 'idle'; b.t = 1 + dice() * (b.kind === 'dog' ? 9 : 4); }
+          } else if (b.state === 'flee') {
+            b.age += dt;
+            if (b.age > 0 && (step(b, b.kind === 'bird' ? 9 : b.kind === 'hen' ? 3 : b.speed, dt, 9) || b.age > 9)) {
+              if (b.kind === 'hen') { b.state = 'idle'; b.t = 1; } else { b.state = 'gone'; b.t = 16 + b.seed * 14; }
+            }
+          } else if (b.t <= 0 && home > (b.kind === 'bird' ? 24 : 46)) { b.x = b.hx; b.z = b.hz; b.age = 0; b.state = 'idle'; b.t = 2; }
+          b.y = b.kind === 'duck' ? WATER_Y + 0.02 * Math.sin(time * 1.7 + b.seed * 9) : valeHeight(b.x, b.z);
+        }
+        if (b.state === 'gone' || Math.min(near, home) > SEEN) { show(b, null); continue; }
+        const runs = b.state === 'flee' && b.age > 0, walks = b.state === 'walk';
+        let lift = 0, pitch = 0, roll = 0;
+        if (b.kind === 'bird' && runs) { lift = Math.min(16, b.age * 3.6 + b.age * b.age * 0.35); pitch = -0.25; roll = Math.sin(b.age * 2 + b.seed * 6) * 0.25; }
+        else if (b.kind === 'grazer' && runs) { const h = b.age * (b.speed > 7 ? 7.5 : 11); lift = Math.abs(Math.sin(h)) * (b.speed > 7 ? 0.42 : 0.24); pitch = -Math.cos(h) * 0.22 * Math.sign(Math.sin(h)); }
+        else if (b.kind === 'hen' && (walks || runs)) { const h = time * (runs ? 22 : 12) + b.seed * 9; lift = Math.abs(Math.sin(h)) * (runs ? 0.07 : 0.022); roll = Math.sin(h) * 0.09; }
+        else if (b.kind === 'dog' && walks) lift = Math.abs(Math.sin(time * 13)) * 0.03;
+        show(b, runs || (walks && b.kind !== 'hen' && !(b.kind === 'bird')) ? b.moving : b.state === 'low' ? b.low : b.still);
+        mesh.setMatrixAt(b.id, M.compose(P.set(b.x, b.y + lift, b.z), Q.setFromEuler(E.set(pitch, b.yaw, roll)), S.setScalar(b.scale)));
+      }
+    },
+    dispose() { mesh.dispose(); mat.dispose(); },
+  };
+}

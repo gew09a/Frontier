@@ -8,7 +8,7 @@ describe('a stalled page', () => {
   /** Chrome stamps the first frame after a long task with a moment from the middle of it. */
   it('counts as one long pause even when the frame after it carries an old time stamp', () => {
     const core = createCore({
-      url: '', zone: SANDBOX, camera: { yaw: 0 }, input: { forward: 0, right: 0, mouselook: false, consumeTaps() {} },
+      url: '', zone: SANDBOX, camera: { yaw: 0 }, input: { forward: 0, right: 0, mouselook: false, turn: 0, freeLook: false, consumeTaps() {} },
       onWorld() {}, onRemove() {}, onStatus() {}, onRefused() {}, onRetime() {},
     });
     const start = performance.now();

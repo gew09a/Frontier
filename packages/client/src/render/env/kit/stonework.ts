@@ -1,11 +1,11 @@
 import { mulberry32 } from '@frontier/shared';
-import { PAL } from '../../materials/palette.ts';
+import { PAL } from './palette.ts';
 import { block, cloth, clothRow, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { part, type Prop } from './prop.ts';
 
 /** Player-side building set: warm stone, timber, cream plaster, brass, teal and crimson cloth. */
 
-const stonePaint = (h: number, moss = true): Paint => ({ v: 0.1, top: 0.16, c: (f) => (moss && f.ny > 0.8 && f.y > h * 0.3 ? '#a2a25c' : f.g % 3 === 0 ? PAL.stoneShade : PAL.stone), fade: [-0.1, h * 0.4, 0.72] });
+const stonePaint = (h: number, moss = true): Paint => ({ v: 0.1, top: 0.16, c: (f) => (moss && f.ny > 0.8 && f.y > h * 0.3 ? '#68684a' : f.g % 3 === 0 ? PAL.stoneShade : PAL.stone), fade: [-0.1, h * 0.4, 0.72] });
 const timber: Paint = { c: PAL.wood, v: 0.1, top: 0.14 };
 
 /** Broken column on a plinth, filling a circle collider of radius `r`. */
@@ -121,7 +121,7 @@ export function tower(r: number, h: number, seed: number, roof: string | null = 
   const teeth: Poly[] = [];
   for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; teeth.push(xf(block(r * 0.42, r * 0.4, r * 0.24, { y0: 0 }), { p: [Math.sin(a) * r * 1.04, h, Math.cos(a) * r * 1.04], r: [0, a, 0] })); }
   out.push(part(join(...teeth), { c: PAL.stone, v: 0.08 }));
-  if (roof) out.push(part(loft([{ y: h + r * 0.15, r: r * 1.02 }, { y: h + r * 1.1, r: r * 0.56 }, { y: h + r * 2.3, r: 0.02 }], { n: 8 }), { c: roof, v: 0.08, top: 0.18 }));
+  if (roof) out.push(part(loft([{ y: h + r * 0.15, r: r * 1.02 }, { y: h + r * 1.1, r: r * 0.56 }, { y: h + r * 2.3, r: 0.02 }], { n: 8 }), { c: roof, v: 0.08, top: 0.18, surf: 'slate' }));
   for (let i = 0; i < 3; i++) { const a = rnd() * 1.4 - 0.7, y = h * (0.35 + i * 0.2); out.push(part(xf(block(r * 0.16, r * 0.42, 0.12), { p: [Math.sin(a) * r * 1.0, y, Math.cos(a) * r * 1.0], r: [0, a, 0] }), { c: '#ffd58a', glow: 0.6, v: 0 })); }
   return out;
 }

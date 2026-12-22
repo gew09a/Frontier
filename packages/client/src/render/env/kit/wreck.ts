@@ -1,5 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
-import { mixTone, PAL } from '../../materials/index.ts';
+import { mixTone } from '../../materials/index.ts';
+import { PAL } from './palette.ts';
 import { block, join, loft, rock, tube, xf, type Facet, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { noise2 } from '../noise.ts';
 import type { Detail } from './carpentry.ts';

@@ -13,7 +13,8 @@ const body = (id: number, k: 'player' | 'enemy', d: string, x: number, z: number
   ({ id, k, d, n: d, lvl: 1, x, z, h: 0, yaw: Math.PI, hp: 10, mhp: 10, st: 'idle', tgt: null, cast: null, auras: [], spd: 0 });
 
 describe('LocalPlayer', () => {
-  let keys: { forward: number; right: number; mouselook: boolean };
+  let keys: { forward: number; right: number; mouselook: boolean; freeLook: boolean };
+  let camera: { yaw: number };
   let events: ClientEvent[];
   let sent: number;
   let prediction: Prediction;
@@ -23,7 +24,8 @@ describe('LocalPlayer', () => {
   const frame = (ms: number) => { now += ms; me.update(ms / 1000, now); };
 
   beforeEach(() => {
-    keys = { forward: 0, right: 0, mouselook: false };
+    keys = { forward: 0, right: 0, mouselook: false, freeLook: false };
+    camera = { yaw: Math.PI };
     events = []; sent = 0; now = 0;
     prediction = new Prediction(world, 0, 13, Math.PI);
     state = new GameState({ serverNow: () => now, ping: () => 0, gcdStart: () => 0, gcdEnd: () => 0, cooldownEnd: () => 0, cast: () => null, queued: () => null });
@@ -33,8 +35,8 @@ describe('LocalPlayer', () => {
     state.enter(body(2, 'enemy', 'skirmisher', 8, 13), 0, 0);
     const bus = createEventBus();
     bus.tap((e) => { events.push(e); });
-    const input = { get forward() { return keys.forward; }, get right() { return keys.right; }, get mouselook() { return keys.mouselook; }, consumeTaps() {} } as Input;
-    me = createLocalPlayer({ prediction, input, camera: { yaw: Math.PI } as OrbitCamera, state, bus, flush: () => { sent += prediction.takeBatch().length; } });
+    const input = { get forward() { return keys.forward; }, get right() { return keys.right; }, get mouselook() { return keys.mouselook; }, get freeLook() { return keys.freeLook; }, turn: 0, consumeTaps() {} } as Input;
+    me = createLocalPlayer({ prediction, input, camera: camera as OrbitCamera, state, bus, flush: () => { sent += prediction.takeBatch().length; } });
     me.place(Math.PI);
     frame(0);
   });
@@ -48,6 +50,41 @@ describe('LocalPlayer', () => {
     expect(prediction.unsent).toBe(0);
     frame(17);
     expect(prediction.seq).toBe(seq + 2);
+  });
+
+  it('runs on straight while the left button looks around, and the camera comes back behind', () => {
+    keys.forward = 1;
+    frame(17);
+    keys.freeLook = true;
+    for (let i = 0; i < 40; i++) { camera.yaw += 0.04; frame(17); }
+    expect(me.facing).toBeCloseTo(Math.PI, 5);
+    expect(me.pose.x).toBeCloseTo(0, 3);
+    expect(me.pose.z).toBeLessThan(12);
+    // Still held, without a move: nothing pulls at the camera.
+    const looked = camera.yaw;
+    frame(300);
+    expect(camera.yaw).toBe(looked);
+    keys.freeLook = false;
+    for (let i = 0; i < 90; i++) frame(17);
+    expect(Math.cos(camera.yaw)).toBeCloseTo(-1, 4);
+    expect(me.facing).toBeCloseTo(Math.PI, 5);
+  });
+
+  it('leaves the camera alone while standing, and goes where the character was going', () => {
+    keys.freeLook = true;
+    camera.yaw = Math.PI / 2;
+    frame(17);
+    keys.freeLook = false;
+    frame(500);
+    expect(camera.yaw).toBe(Math.PI / 2);
+    keys.forward = 1;
+    frame(17);
+    expect(me.facing).toBeCloseTo(Math.PI, 5);
+    // The right button takes over at once.
+    camera.yaw = 0.5;
+    keys.mouselook = true;
+    frame(17);
+    expect(me.facing).toBeCloseTo(0.5, 5);
   });
 
   it('is on the move in the same frame as the key', () => {

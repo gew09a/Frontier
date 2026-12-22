@@ -1,5 +1,6 @@
-import { PAL } from '../../materials/palette.ts';
-import { block, cloth, clothRow, join, loft, tube, xf, type Facet, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
+import { mulberry32 } from '@frontier/shared';
+import { PAL } from './palette.ts';
+import { block, cloth, clothRow, join, loft, tube, warp, xf, type Facet, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { part, type Prop } from './prop.ts';
 
 /**
@@ -8,13 +9,13 @@ import { part, type Prop } from './prop.ts';
  */
 export type Detail = 0 | 1;
 
-export const PLASTER = '#e6d3a8', PLASTER_WARM = '#d9b98a', THATCH = '#c79a4e', THATCH_DARK = '#9c7238', WINDOW = '#ffc766';
+export const PLASTER = '#a2977f', PLASTER_WARM = '#8c7c62', THATCH = '#78633f', THATCH_DARK = '#5a4932', WINDOW = '#ffc766';
 export const lit: Paint = { c: WINDOW, glow: 0.75, v: 0.05, top: 0 };
-export const timber: Paint = { c: PAL.woodDark, v: 0.09, top: 0.12 };
-export const plank: Paint = { c: PAL.wood, v: 0.1, top: 0.14 };
-export const iron: Paint = { c: PAL.steelDark, v: 0.06, top: 0.2 };
-export const brass: Paint = { c: PAL.brass, v: 0.05, top: 0.22 };
-export const stone = (h: number, a: string = PAL.stone, b: string = PAL.stoneShade): Paint => ({ v: 0.08, top: 0.15, c: (f) => (f.g % 3 === 0 ? b : a), fade: [-0.3, h * 0.45, 0.74] });
+export const timber: Paint = { c: PAL.woodDark, v: 0.07, top: 0.12, surf: 'timber' };
+export const plank: Paint = { c: PAL.wood, v: 0.08, top: 0.14, surf: 'timber' };
+export const iron: Paint = { c: PAL.steelDark, v: 0.06, top: 0.2, surf: 'metal' };
+export const brass: Paint = { c: PAL.brass, v: 0.05, top: 0.22, surf: 'metal' };
+export const stone = (h: number, a: string = PAL.stone, b: string = PAL.stoneShade): Paint => ({ v: 0.05, top: 0.15, c: (f) => (f.g % 3 === 0 ? b : a), fade: [-0.3, h * 0.45, 0.62], surf: 'brick' });
 
 export const moved = (prop: Prop, t: { p?: V3; r?: V3; s?: number }): Prop => prop.map((q) => part(xf(q.poly, t), q.paint));
 
@@ -39,37 +40,43 @@ export interface RoofSpec {
   color: string;
 }
 
-/** Gable roof in stepped courses, so the slope has thickness and a scale. */
+/** How far a ridge has settled in its middle, as a share of its length. Old roofs hang like old horses. */
+const SAG = 0.028;
+
+/** Gable roof in lapped courses. It sags, its eaves wander, and here and there it has been mended with whatever was at hand. */
 export function gableRoof(r: RoofSpec, d: Detail): Prop {
   const thatch = r.kind === 'thatch', over = r.over ?? 0.45, ends = r.ends ?? 0.4, th = thatch ? 0.42 : 0.2;
-  const D = r.span / 2 + over, slope = r.rise / (r.span / 2), low = r.eave - over * slope, x1 = r.len / 2 + ends;
-  const at = (t: number): [number, number] => [D * (1 - t), low + (r.rise + over * slope) * t];
-  const n = d ? 1 : 3, shade = thatch ? THATCH_DARK : r.color, polys: Poly[] = [];
-  for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
-    const [z0, y0] = at(i / n), [z1, y1] = at((i + 1) / n), lift = th * (1 + 0.28 * (n - 1 - i) * 0), step = d ? 0 : 0.09;
-    const wob = d ? 0 : (i % 2 ? 0.05 : -0.03);
-    // Each course laps the one below: thick at its lower edge, thin where it tucks under the next.
-    polys.push(extrude([[s * (z0 + 0.06), y0], [s * (z0 + 0.06), y0 + lift + step], [s * z1, y1 + lift - 0.01], [s * z1, y1]], -x1 + wob, x1 + wob));
+  const D = r.span / 2 + over, slope = r.rise / (r.span / 2), low = r.eave - over * slope, x1 = r.len / 2 + ends, full = r.rise + over * slope;
+  const at = (t: number): [number, number] => [D * (1 - t), low + full * t];
+  const n = d ? 1 : 2, m = d ? 1 : Math.max(3, Math.round((x1 * 2) / 1.9)), seed = mulberry32(Math.round(r.len * 31 + r.span * 17 + r.rise * 7)), polys: Poly[] = [], mends: Poly[] = [];
+  for (const s of [-1, 1]) for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) {
+    const [z0, y0] = at(i / n), [z1, y1] = at((i + 1) / n), xa = -x1 + (2 * x1 * k) / m, xb = -x1 + (2 * x1 * (k + 1)) / m;
+    // The lowest course ends where it ends: a hand more here, a rotten corner there.
+    const slip = !d && i === 0 ? (seed() - 0.35) * 0.3 : 0, lift = th + (d ? 0 : 0.09), z = z0 + 0.06 - slip * 0.55, y = y0 + slip * 0.55 * slope;
+    polys.push(extrude([[s * z, y], [s * z, y + lift], [s * z1, y1 + th - 0.01], [s * z1, y1]], xa - 0.01, xb + 0.01));
+    if (d || seed() > 0.17) continue;
+    const zm = (z0 + z1) / 2, ym = (y0 + y1) / 2 + lift, w = (xb - xa) * (0.5 + seed() * 0.35), hh = (z0 - z1) * 0.62;
+    mends.push(xf(block(w, 0.07, hh * Math.hypot(1, slope), { bev: 0.02 }), { r: [s * Math.atan(slope), 0, (seed() - 0.5) * 0.12], p: [(xa + xb) / 2 + (seed() - 0.5) * 0.2, ym + 0.05, s * zm] }));
   }
+  const sag = (p: Poly): Poly => (d ? p : warp(p, (x, y, z) => { const q = Math.min(1, Math.abs(x) / x1); return [x, y - r.len * SAG * (1 - q * q) * Math.max(0, (y - low) / full) - 0.07 * q ** 6, z]; }));
   const paint: Paint = {
-    v: thatch ? 0.11 : 0.09, top: 0.16,
-    c: (f) => (Math.abs(f.nx) > 0.8 ? (thatch ? THATCH_DARK : PAL.woodDark) : f.ny < 0 ? PAL.leatherDark : thatch ? (f.g % 3 ? THATCH : '#b98a42') : f.y > low + (r.rise + over * slope) * 0.33 && f.y < low + (r.rise + over * slope) * 0.66 ? shadeOf(shade) : r.color),
+    v: thatch ? 0.09 : 0.07, top: 0.14, surf: thatch ? 'thatch' : 'slate',
+    c: (f) => (Math.abs(f.nx) > 0.8 ? (thatch ? THATCH_DARK : PAL.woodDark) : f.ny < 0 ? PAL.leatherDark : thatch ? THATCH : r.color),
   };
-  const out: Prop = [part(join(...polys), paint)];
-  const top = low + r.rise + over * slope + th;
-  if (thatch) out.push(part(xf(loft([{ y: -x1 * 0.98, rx: 0.2, rz: 0.24 }, { y: x1 * 0.98, rx: 0.2, rz: 0.24 }], { n: 6 }), { r: [0, 0, Math.PI / 2], p: [0, top - 0.1, 0] }), { c: '#8c652f', v: 0.12 }));
-  else out.push(part(xf(block(x1 * 2.02, 0.17, 0.3, d ? {} : { bev: 0.04 }), { p: [0, top - 0.04, 0] }), { c: PAL.brassDark, v: 0.06, top: 0.2 }));
+  const out: Prop = [part(sag(join(...polys)), paint)], top = low + full + th;
+  if (mends.length) out.push(part(sag(join(...mends)), { c: (f) => (f.g % 2 ? '#4a3d30' : '#5a4c3c'), v: 0.1, top: 0.1, surf: 'timber' }));
+  const ridge = (p: Poly): Poly => (d ? p : warp(p, (x, y, z) => [x, y - r.len * SAG * (1 - Math.min(1, Math.abs(x) / x1) ** 2), z]));
+  const spans = d ? 1 : 6, rail = (h: number, make: (len: number) => Poly): Poly => ridge(join(...Array.from({ length: spans }, (_, k) => xf(make((x1 * 2) / spans), { p: [-x1 + ((k + 0.5) * 2 * x1) / spans, h, 0] }))));
+  if (thatch) out.push(part(rail(top - 0.12, (len) => xf(loft([{ y: -len / 2, rx: 0.19, rz: 0.26 }, { y: len / 2, rx: 0.19, rz: 0.26 }], { n: 7 }), { r: [0, 0, Math.PI / 2] })), { c: THATCH_DARK, v: 0.08, surf: 'thatch' }));
+  else out.push(part(rail(top - 0.05, (len) => block(len, 0.16, 0.3)), { c: '#3f3a36', v: 0.05, top: 0.15, surf: 'slate' }));
   return out;
 }
-const shades = new Map<string, string>();
-function shadeOf(c: string): string {
-  let s = shades.get(c);
-  if (!s) { const n = parseInt(c.slice(1), 16), k = (v: number) => Math.round(v * 0.86); s = `#${((k(n >> 16) << 16) | (k((n >> 8) & 255) << 8) | k(n & 255)).toString(16).padStart(6, '0')}`; shades.set(c, s); }
-  return s;
-}
 
-/** Triangular wall under a gable. */
-export const gableEnd = (len: number, span: number, eave: number, rise: number): Poly => extrude([[-span / 2, eave - 0.05], [span / 2, eave - 0.05], [0, eave + rise * 0.98]], -len / 2, len / 2);
+/** Triangular walls under both ends of a gable. Hollow between them: the ridge above may sag. */
+export const gableEnd = (len: number, span: number, eave: number, rise: number): Poly => {
+  const profile = [[-span / 2, eave - 0.05], [span / 2, eave - 0.05], [0, eave + rise * 0.98]] as const;
+  return join(extrude(profile, -len / 2, -len / 2 + 0.3), extrude(profile, len / 2 - 0.3, len / 2));
+};
 
 export function door(w: number, h: number, p: V3, yaw = 0, arch = false): Prop {
   const t = { p, r: [0, yaw, 0] as V3 };
@@ -81,15 +88,24 @@ export function door(w: number, h: number, p: V3, yaw = 0, arch = false): Prop {
   ];
 }
 
-/** Lit window with frame, sill and shutters. Far version is just the light. */
+/**
+ * Window with frame, sill and shutters. People keep them closed: about half show light, the others
+ * only a line of it between the boards. Which is which depends on where in the wall it sits.
+ */
 export function windowAt(w: number, h: number, p: V3, yaw: number, d: Detail, shutter: string | null = PAL.teal): Prop {
-  const t = { p, r: [0, yaw, 0] as V3 };
-  if (d) return [part(xf(block(w * 1.15, h * 1.1, 0.12), t), lit)];
+  const t = { p, r: [0, yaw, 0] as V3 }, shut = shutter !== null && Math.sin(p[0] * 12.9898 + p[1] * 37.719 + p[2] * 78.233 + yaw) > 0.1;
+  if (shut) {
+    const boards = join(...[-1, 1].map((s) => xf(block(w * 0.47, h * 1.04, 0.09), { p: [s * w * 0.255, 0, 0.05], r: [0, 0, s * 0.012] })));
+    if (d) return [part(xf(boards, t), { c: shutter!, v: 0.05 })];
+    return [part(xf(block(w * 0.9, h * 0.94, 0.1), t), { ...lit, glow: 0.55 }), part(xf(boards, t), { c: shutter!, v: 0.08, surf: 'timber' }), part(xf(join(xf(block(w + 0.3, 0.13, 0.26), { p: [0, -h / 2 - 0.05, 0.04] }), xf(block(w + 0.24, 0.11, 0.2), { p: [0, h / 2 + 0.05, 0.02] }), xf(block(w * 0.98, 0.08, 0.14), { p: [0, h * 0.08, 0.06], r: [0, 0, 0.05] })), t), timber)];
+  }
+  if (d) return [part(xf(block(w * 1.1, h * 1.05, 0.12), t), lit)];
   const out: Prop = [
     part(xf(block(w, h, 0.1), t), lit),
-    part(xf(join(block(0.07, h, 0.15), xf(block(w + 0.3, 0.13, 0.26), { p: [0, -h / 2 - 0.05, 0.04] }), xf(block(w + 0.24, 0.11, 0.2), { p: [0, h / 2 + 0.05, 0.02] })), t), timber),
+    part(xf(join(block(0.07, h, 0.15), block(w, 0.06, 0.14), xf(block(w + 0.3, 0.13, 0.26), { p: [0, -h / 2 - 0.05, 0.04] }), xf(block(w + 0.24, 0.11, 0.2), { p: [0, h / 2 + 0.05, 0.02] })), t), timber),
   ];
-  if (shutter) out.push(part(xf(join(...[-1, 1].map((s) => xf(block(w * 0.42, h * 1.04, 0.07), { p: [s * w * 0.74, 0, 0.05], r: [0, s * 0.16, 0] }))), t), { c: shutter, v: 0.06 }));
+  // One shutter hangs straight, the other has lost a hinge.
+  if (shutter) out.push(part(xf(join(xf(block(w * 0.42, h * 1.04, 0.07), { p: [-w * 0.76, 0, 0.05], r: [0, -0.16, 0] }), xf(block(w * 0.42, h * 1.04, 0.07), { p: [w * 0.78, -0.05, 0.05], r: [0, 0.2, -0.1] })), t), { c: shutter, v: 0.08, surf: 'timber' }));
   return out;
 }
 
@@ -107,7 +123,7 @@ export interface HouseSpec {
   shutter?: string | null;
   /** Ridge runs front to back instead of side to side. */
   gableFront?: boolean;
-  doorX?: number; doorW?: number; doorH?: number;
+  doorX?: number; doorW?: number; doorH?: number; noDoor?: boolean;
   windows: readonly (readonly [number, number])[];
   side?: readonly (readonly [number, number])[];
   chimney?: readonly [number, number, number];
@@ -118,13 +134,14 @@ export function house(o: HouseSpec, d: Detail): Prop {
   const out: Prop = [], foot = o.footing ?? 0.55, plaster = o.plaster ?? PLASTER, jet = o.jetty ?? 0, floor = o.floor ?? o.wall;
   const W = o.w - 0.3, D = o.d - 0.3;
   out.push(part(block(o.w, foot + 0.35, o.d, d ? { y0: -0.35 } : { bev: 0.07, y0: -0.35 }), stone(foot + 0.4)));
-  const wallPaint: Paint = { c: plaster, v: 0.04, top: 0.05, fade: [foot, foot + 1.4, 0.8] };
+  // Splash and soot: the lower wall is always the darker one.
+  const wallPaint: Paint = { c: plaster, v: 0.03, top: 0.05, fade: [foot, foot + 1.7, 0.6], surf: 'plaster' };
   out.push(part(block(W, floor - foot, D, { y0: foot }), wallPaint));
   const W2 = W + jet * 1.2, D2 = D + jet * 2;
   if (jet > 0 || floor < o.wall) out.push(part(block(W2, o.wall - floor, D2, { y0: floor }), { ...wallPaint, fade: [floor, floor + 0.8, 0.86] }));
   const ridgeX = !o.gableFront, len = ridgeX ? W2 : D2, span = ridgeX ? D2 : W2;
   const turn = (prop: Prop): Prop => (ridgeX ? prop : moved(prop, { r: [0, Math.PI / 2, 0] }));
-  out.push(...turn([part(gableEnd(len - 0.04, span, o.wall, o.rise), { c: plaster, v: 0.05, top: 0.05 })]));
+  out.push(...turn([part(gableEnd(len - 0.04, span, o.wall, o.rise), { c: plaster, v: 0.04, top: 0.05, surf: 'plaster' })]));
   out.push(...turn(gableRoof({ len, span, eave: o.wall, rise: o.rise, ...o.roof }, d)));
 
   const zf = D2 / 2, zg = D / 2;
@@ -146,7 +163,7 @@ export function house(o: HouseSpec, d: Detail): Prop {
     out.push(part(join(...beams), timber));
   }
   const dh = o.doorH ?? 2.45, dw = o.doorW ?? 1.3, dx = o.doorX ?? 0;
-  if (d) out.push(part(xf(block(dw, dh, 0.14, { y0: 0 }), { p: [dx, 0.05, zg] }), { c: PAL.leatherDark })); else out.push(...door(dw, dh, [dx, 0.05, zg + 0.04]));
+  if (o.noDoor) { /* Another part of the house has one. */ } else if (d) out.push(part(xf(block(dw, dh, 0.14, { y0: 0 }), { p: [dx, 0.05, zg] }), { c: PAL.leatherDark, surf: 'timber' })); else out.push(...door(dw, dh, [dx, 0.05, zg + 0.04]));
   const sh = o.shutter === undefined ? PAL.teal : o.shutter;
   for (const [x, y] of o.windows) out.push(...windowAt(0.72, 0.82, [x, y, (y > floor ? zf : zg) + 0.03], 0, d, sh));
   for (const [z, y] of o.side ?? []) for (const s of [-1, 1]) if (!d || s > 0) out.push(...windowAt(0.7, 0.8, [s * ((y > floor ? W2 : W) / 2 + 0.03), y, z], (s * Math.PI) / 2, d, sh));
@@ -170,7 +187,7 @@ export function crownTeeth(r: number, y: number, n: number, k: number): Poly {
 export function pennant(p: V3, h: number, w: number, c: string, d: Detail): Prop {
   const mast = xf(loft([{ y: 0, r: 0.07 }, { y: h, r: 0.045 }], { n: 5 }), { p });
   const flag: Poly = xf(cloth({ w0: w * 0.55, w1: w * 0.1, len: w, cols: 2, rows: d ? 2 : 4, thick: 0.03 }), { r: [0, 0, Math.PI / 2], p: [p[0] + 0.05, p[1] + h - w * 0.3, p[2]] });
-  return [part(mast, { c: PAL.woodDark, top: 0.1 }), part(flag, { c: (f: Facet) => (clothRow(f.g, 2) === 0 ? PAL.brass : c), v: 0.07, sway: (x) => Math.abs(x - p[0]) * 0.13 })];
+  return [part(mast, { c: PAL.woodDark, top: 0.1 }), part(flag, { c: (f: Facet) => (clothRow(f.g, 2) === 0 ? PAL.brass : c), v: 0.07, sway: (x) => Math.abs(x - p[0]) * 0.13, surf: 'cloth' })];
 }
 
 /** Coursed stone texture for big walls: a few proud blocks, not a brick wall. */

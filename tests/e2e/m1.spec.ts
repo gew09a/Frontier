@@ -115,6 +115,16 @@ test.describe('M1 sandbox', () => {
     await page.keyboard.up('ArrowLeft');
     await page.keyboard.up('Shift');
     expect((await look()).cam).toBeGreaterThan(before.cam + 0.3);
+    // On the run, the left button looks around and nothing else: same heading, straight on.
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(400);
+    const running = await look();
+    const aside = await drag('left');
+    expect(Math.abs(aside.cam - running.cam)).toBeGreaterThan(0.2);
+    expect(Math.abs(Math.atan2(Math.sin(aside.body - running.body), Math.cos(aside.body - running.body)))).toBeLessThan(0.02);
+    // Let go, and the camera comes back behind.
+    await expect.poll(async () => { const l = await look(); return Math.abs(Math.atan2(Math.sin(l.cam - l.body), Math.cos(l.cam - l.body))); }).toBeLessThan(0.05);
+    await page.keyboard.up('KeyW');
     // Without Shift the same key walks, like A.
     const at = await read(page, (d) => ({ x: d.player!.x, z: d.player!.z }));
     await page.keyboard.down('ArrowUp');

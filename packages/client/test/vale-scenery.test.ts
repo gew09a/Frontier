@@ -1,0 +1,155 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import {
+  AREAS, BRIARVALE, FOOTPRINTS, LAKE, QUARRY, TOWN, VALE_FIELD, VALE_STRUCTURES, WATER_Y, lakeAt, valeHeight, valeRoadDistance, valeScatter, type ScatterKind, type StructureKind,
+} from '@frontier/shared';
+import { groundTypeIn } from '../src/render/env/frontier/ground.ts';
+import { kitSteps } from '../src/render/env/frontier/batch.ts';
+import { groundMeshSteps } from '../src/render/env/frontier/groundMesh.ts';
+import { propGeometry } from '../src/render/env/kit/prop.ts';
+import { FRONTIER_KINDS, KIT, structureScale, type KitId } from '../src/render/env/kit/structures.ts';
+import { valeKinds, valeSteps, type ValeEnvironment } from '../src/render/env/vale/index.ts';
+import { landSteps } from '../src/render/env/vale/land.ts';
+import { MOOD_COUNT, moodShares } from '../src/render/env/vale/mood.ts';
+import { SHEET, waterGeometry } from '../src/render/env/vale/water.ts';
+import { finish } from '../src/steps.ts';
+
+const SCATTER: readonly ScatterKind[] = ['tree', 'pine', 'deadtree', 'boulder', 'obsidian', 'oak', 'birch', 'willow', 'webtree'];
+const STRUCTURES = Object.keys(FOOTPRINTS) as StructureKind[], VALE_ONLY = STRUCTURES.filter((k) => !FRONTIER_KINDS.includes(k));
+
+/** How far a model reaches between knee and head, where one bumps into it. */
+function reach(g: THREE.BufferGeometry, from = 0.25, to = 1.5): { x: number; z: number; r: number } {
+  const p = g.getAttribute('position'), idx = g.index!.array, out = { x: 0, z: 0, r: 0 };
+  for (let t = 0; t < idx.length; t += 3) {
+    const v = [0, 1, 2].map((k) => idx[t + k]!), ys = v.map((i) => p.getY(i));
+    if (Math.max(...ys) < from || Math.min(...ys) > to) continue;
+    for (const i of v) if (p.getY(i) >= -0.6 && p.getY(i) <= to + 1.2) { out.x = Math.max(out.x, Math.abs(p.getX(i))); out.z = Math.max(out.z, Math.abs(p.getZ(i))); out.r = Math.max(out.r, Math.hypot(p.getX(i), p.getZ(i))); }
+  }
+  return out;
+}
+
+describe('the building kit', () => {
+  it('has a near and a far model for everything that can stand anywhere', () => {
+    for (const k of [...STRUCTURES, ...SCATTER]) {
+      const e = KIT[k];
+      expect(e, k).toBeDefined();
+      for (let v = 0; v < e.variants; v++) {
+        const near = propGeometry(e.build(v, 0)).index!.count, far = propGeometry(e.build(v, 1)).index!.count;
+        expect(near, `${k}:${v} near`).toBeGreaterThan(0); expect(far, `${k}:${v} far`).toBeGreaterThan(0);
+        expect(far, `${k}:${v} is no cheaper from afar`).toBeLessThanOrEqual(near);
+      }
+    }
+  });
+
+  it('keeps what stands in Briarvale about as big as what one bumps into', () => {
+    // Steps, eaves, branches and stakes may stick out a little; a wall may not end a metre before its collider does.
+    // Arms over one's head, and threads that give way, are not in anybody's path.
+    const AIRY: ReadonlySet<StructureKind> = new Set(['signpost', 'scarecrow', 'cocoon']);
+    for (const k of VALE_ONLY) {
+      const f = FOOTPRINTS[k];
+      if (f.k === 'none' || f.k === 'gate') continue;
+      for (let v = 0; v < KIT[k].variants; v++) {
+        const m = reach(propGeometry(KIT[k].build(v, 0))), name = `${k}:${v}`;
+        if (f.k === 'box') {
+          expect(m.x, `${name} too wide`).toBeLessThan(f.hx + 0.75); expect(m.z, `${name} too deep`).toBeLessThan(f.hz + 0.95);
+          expect(m.x, `${name} too narrow`).toBeGreaterThan(f.hx * 0.72 - 0.15); expect(m.z, `${name} too shallow`).toBeGreaterThan(f.hz * 0.6 - 0.15);
+        } else {
+          expect(m.r, `${name} too wide`).toBeLessThan(f.r * 1.35 + (AIRY.has(k) ? 1.1 : 0.5)); expect(m.r, `${name} too narrow`).toBeGreaterThan(f.r * 0.55 - 0.1);
+        }
+      }
+    }
+  });
+
+  it('leaves gates open as wide as they are to walk through', () => {
+    const f = FOOTPRINTS.castle_gate, g = propGeometry(KIT.castle_gate.build(0, 0)), p = g.getAttribute('position');
+    if (f.k !== 'gate') throw new Error('not a gate');
+    let clear = Infinity;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.5 && p.getY(i) < 2.6 && Math.abs(p.getZ(i)) < f.hz) clear = Math.min(clear, Math.abs(p.getX(i)));
+    expect(clear).toBeGreaterThan(f.open * 0.8);
+  });
+
+  it('makes each zone pay for its own models only', () => {
+    const vale = valeKinds(), built = [...finish(kitSteps(['fence', 'oak'])).keys()];
+    expect(new Set(built.map((k) => k.split(':')[0]))).toEqual(new Set(['fence', 'oak']));
+    for (const k of ['cinder_citadel', 'dark_keep', 'metro_wall', 'grand_spire'] as const) { expect(vale).not.toContain(k); expect(FRONTIER_KINDS).toContain(k); }
+    for (const k of ['inn', 'mage_tower', 'castle_wall', 'webtree'] as const) { expect(vale).toContain(k); expect(FRONTIER_KINDS as readonly KitId[]).not.toContain(k); }
+    for (const s of VALE_STRUCTURES) expect(vale).toContain(s.kind);
+    for (const p of valeScatter()) expect(vale).toContain(p.kind);
+  });
+
+  it('stretches boxes only along their length', () => {
+    const out = { x: 0, y: 0, z: 0 };
+    structureScale({ kind: 'castle_wall', x: 0, z: 0, yaw: 0, s: 1.1, seed: 0 }, out); expect(out).toEqual({ x: 1.1, y: 1, z: 1 });
+    structureScale({ kind: 'cliff', x: 0, z: 0, yaw: 0, s: 1.2, seed: 0 }, out); expect(out).toEqual({ x: 1.2, y: 1.2, z: 1.2 });
+  });
+});
+
+describe('the land of Briarvale', () => {
+  const cover = finish(landSteps());
+
+  it('is drawn exactly where feet stand', () => {
+    const mesh = finish(groundMeshSteps(cover, cover.land)), chunks = mesh.object.children as THREE.Mesh[], step = VALE_FIELD.cell;
+    let checked = 0, area = 0;
+    for (const c of chunks) {
+      const p = c.geometry.getAttribute('position'), idx = c.geometry.index!.array;
+      // The rim hangs down on purpose; every other corner lies on the ground.
+      for (let i = 0; i < p.count; i++) { const h = valeHeight(p.getX(i), p.getZ(i)), d = h - p.getY(i); expect(Math.min(Math.abs(d), Math.abs(d - 2.2))).toBeLessThan(1e-3); checked++; }
+      const fine = Math.abs(p.getX(idx[1]!) - p.getX(idx[0]!)) <= step + 1e-6;
+      if (!fine) continue;
+      // The finest level also has to agree in the middle of its triangles: same grid, same diagonal.
+      for (let t = 0; t < idx.length; t += 3) {
+        const [a, b, d] = [idx[t]!, idx[t + 1]!, idx[t + 2]!], x = (p.getX(a) + p.getX(b) + p.getX(d)) / 3, z = (p.getZ(a) + p.getZ(b) + p.getZ(d)) / 3;
+        if (Math.abs(valeHeight(x, z) - (p.getY(a) + p.getY(b) + p.getY(d)) / 3) > 1e-3) throw new Error(`feet would sink at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+        area += step * step * 0.5;
+      }
+    }
+    expect(checked).toBeGreaterThan(60_000);
+    const b = VALE_FIELD.bounds;
+    expect(area).toBeCloseTo((b.maxX - b.minX) * (b.maxZ - b.minZ), 0);
+    mesh.dispose();
+  });
+
+  it('holds water in the lake and nowhere else', () => {
+    const p = waterGeometry().getAttribute('position');
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); expect(p.getY(i)).toBe(WATER_Y); expect(lakeAt(x, z)).toBeLessThan(1.05); expect(Math.hypot(x - QUARRY.x, z - QUARRY.z)).toBeGreaterThan(QUARRY.rim * 3); }
+    // The sheet ends under the shore, not in the air above it.
+    for (let a = 0; a < 6.28; a += 0.05) { const sx = Math.sin(a), sz = Math.cos(a), r = SHEET / lakeAt(LAKE.x + sx, LAKE.z + sz); expect(valeHeight(LAKE.x + sx * r, LAKE.z + sz * r)).toBeGreaterThan(WATER_Y + 0.05); }
+    expect(valeHeight(QUARRY.x, QUARRY.z)).toBeLessThan(WATER_Y);
+  });
+
+  it('sounds underfoot like it looks', () => {
+    const at = (x: number, z: number) => groundTypeIn('briarvale', x, z);
+    expect(at(TOWN.x + 6, TOWN.z + 6)).toBe('stone');
+    expect(at(QUARRY.x, QUARRY.z)).toBe('stone');
+    expect(at(AREAS.webwood.x, AREAS.webwood.z)).toBe('ash');
+    let road = 0, meadow = 0;
+    for (let x = -60; x < 60; x += 5) for (let z = 0; z < 60; z += 5) { const d = valeRoadDistance(x, z); if (d < -0.5) { road++; expect(at(x, z)).toBe('dirt'); } else if (d > 8) { meadow++; expect(at(x, z)).toBe('grass'); } }
+    expect(road).toBeGreaterThan(3); expect(meadow).toBeGreaterThan(50);
+  });
+
+  it('gives every place one whole mood', () => {
+    const out = new Float32Array(MOOD_COUNT);
+    for (let x = -320; x <= 320; x += 20) for (let z = -320; z <= 320; z += 20) { moodShares(x, z, out); expect(out.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 4); for (const v of out) expect(v).toBeGreaterThanOrEqual(-1e-6); }
+    moodShares(0, 40, out); expect(out[0]).toBeGreaterThan(0.6);
+  });
+});
+
+it('is built in small steps, moves with the player and cleans up after itself', () => {
+  const steps = valeSteps(BRIARVALE);
+  let last = 0, count = 0, view: ValeEnvironment;
+  for (;;) {
+    const s = steps.next();
+    if (s.done) { view = s.value; break; }
+    // The loading bar never runs backwards.
+    expect(s.value).toBeGreaterThanOrEqual(last - 1e-9); expect(s.value).toBeLessThanOrEqual(1);
+    last = s.value; count++;
+  }
+  expect(count).toBeGreaterThan(200);
+  const focus = new THREE.Vector3();
+  for (const a of Object.values(AREAS)) {
+    focus.set(a.x, valeHeight(a.x, a.z), a.z);
+    for (let i = 0; i < 20; i++) view.update(0.05, i * 0.05, focus);
+    expect(view.mood.fogFar).toBeGreaterThan(view.mood.fogNear + 40);
+  }
+  view.dispose();
+});

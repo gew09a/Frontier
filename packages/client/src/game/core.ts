@@ -32,7 +32,7 @@ const STALE_STAMP_MS = 40;
 export interface CoreOptions {
   url: string;
   zone: ZoneDef;
-  input: Pick<Input, 'forward' | 'right' | 'mouselook' | 'consumeTaps'>;
+  input: Pick<Input, 'forward' | 'right' | 'turn' | 'mouselook' | 'freeLook' | 'consumeTaps'>;
   camera: { readonly yaw: number };
   onWorld(world: CollisionWorld, yaw: number): void;
   /** See SessionDeps.onNodes. */
