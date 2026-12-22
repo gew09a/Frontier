@@ -1,0 +1,184 @@
+import { ENEMIES, forPlayers, groundOf, type BossDef, type BossState } from '@frontier/shared';
+import { steerToward } from '../../sim/ai/steering.ts';
+import { stopMoving } from '../../sim/ai/types.ts';
+import { applyAura } from '../../sim/combat/auras.ts';
+import { snapshotAttacker } from '../../sim/combat/rules.ts';
+import type { EnemyEntity, PlayerEntity } from '../../sim/entities.ts';
+import { teleportPlayer } from '../../sim/teleport.ts';
+import { emitAt, removeEntity } from '../../sim/zone.ts';
+import { makeFoe } from './foes.ts';
+import { dropHazards } from './hazards.ts';
+import type { DungeonLife } from './life.ts';
+import { happen, perform } from './script.ts';
+import { calmWaters } from './waters.ts';
+
+/** Phases, seals, patience: a boss is an ordinary enemy with a script in its hand. */
+export interface BossRun {
+  def: BossDef;
+  state: BossState;
+  entity: number | null;
+  /** Counts its fights. Whatever a fight has set in motion looks at this. */
+  attempt: number;
+  phase: number;
+  /** When each of the phase's patterns comes again. */
+  again: number[];
+  adds: Set<number>;
+  arena: ReadonlySet<string>;
+  startedAt: number;
+  /** Gates that stood open and are shut for the fight; null until it is sealed. */
+  sealed: string[] | null;
+  enraged: boolean;
+  going: { x: number; z: number; yaw: number | null; until: number } | null;
+  /** Has been seen charging; judged when it comes to a stand. */
+  charging: boolean;
+}
+
+/** Everybody is waited for this long before the doors shut. */
+const SEAL_AFTER_MS = 5000;
+
+export function createBosses(life: DungeonLife): void {
+  for (const def of life.def.bosses) {
+    const run: BossRun = { def, state: 'up', entity: null, attempt: 0, phase: 0, again: [], adds: new Set(), arena: new Set(def.arena ?? [def.room]), startedAt: 0, sealed: null, enraged: false, going: null, charging: false };
+    life.bosses.set(def.id, run);
+    if (!def.waits) placeBoss(life, run);
+  }
+}
+
+export function placeBoss(life: DungeonLife, run: BossRun): void {
+  if (run.entity !== null || run.state === 'down') return;
+  const { def } = run;
+  run.entity = makeFoe(life, def.enemy, ENEMIES[def.enemy].level, def.x, def.z, def.yaw, 0, { boss: def.id }).id;
+}
+
+export const entityOf = (life: DungeonLife, run: BossRun): EnemyEntity | null => { const e = run.entity === null ? undefined : life.zone.enemies.get(run.entity); return e && e.state !== 'dead' ? e : null; };
+/** Everybody alive whom it has a quarrel with. */
+export const fighters = (life: DungeonLife, run: BossRun): PlayerEntity[] => { const e = entityOf(life, run); return e ? [...e.threat.entries.keys()].map((id) => life.zone.players.get(id)).filter((p): p is PlayerEntity => !!p && p.state !== 'dead') : []; };
+
+export function startBoss(life: DungeonLife, run: BossRun): void {
+  if (run.state !== 'up') return;
+  run.state = 'fight';
+  run.attempt++;
+  run.phase = -1;
+  run.startedAt = life.zone.now;
+  run.enraged = false;
+  run.charging = false;
+  life.version++;
+  happen(life, `boss:${run.def.id}:start`, run);
+}
+
+/** The fight is over, one way or the other: nothing of it goes on. */
+function clear(life: DungeonLife, run: BossRun): void {
+  const { zone } = life;
+  run.attempt++;
+  run.going = null;
+  run.again = [];
+  for (const id of run.adds) removeEntity(zone, id);
+  run.adds.clear();
+  dropHazards(life, run);
+  calmWaters(life, run);
+  for (const g of run.sealed ?? []) life.setGate(g, true);
+  run.sealed = null;
+  life.version++;
+}
+
+export function resetBoss(life: DungeonLife, run: BossRun): void {
+  if (run.state !== 'fight') return;
+  run.state = 'up';
+  clear(life, run);
+  const e = entityOf(life, run);
+  if (e) e.def = ENEMIES[run.def.enemy];
+  happen(life, `boss:${run.def.id}:reset`, run);
+}
+
+export function bossDown(life: DungeonLife, run: BossRun): void {
+  if (run.state === 'down') return;
+  run.state = 'down';
+  clear(life, run);
+  if (run.def.last) life.endedAt = life.zone.now;
+  happen(life, `boss:${run.def.id}:down`, run);
+}
+
+export function runBosses(life: DungeonLife): void {
+  for (const run of life.bosses.values()) {
+    if (run.state !== 'fight') continue;
+    const e = entityOf(life, run);
+    if (e) fight(life, run, e);
+  }
+}
+
+function fight(life: DungeonLife, run: BossRun, e: EnemyEntity): void {
+  const { zone } = life, { def } = run, { now } = zone;
+  if (run.sealed === null) seal(life, run);
+  // Whoever hits hard may skip a chapter. The last one that counts is the one that is played.
+  const share = e.hp / e.stats.maxHp;
+  let phase = Math.max(0, run.phase);
+  while (phase + 1 < def.phases.length && share <= def.phases[phase + 1]!.below) phase++;
+  if (phase !== run.phase) {
+    run.phase = phase;
+    const p = def.phases[phase]!;
+    if (p.abilities || p.gapMs) e.def = { ...ENEMIES[def.enemy], ...(p.abilities ? { abilities: [...p.abilities] } : {}), ...(p.gapMs ? { abilityGapMs: p.gapMs } : {}) };
+    run.again = (p.every ?? []).map((x) => now + x.first);
+    if (p.enter) perform(life, p.enter, run);
+  }
+  def.phases[run.phase]!.every?.forEach((x, i) => {
+    // Never two things of this size on top of each other: he finishes what he is about.
+    if (now < run.again[i]! || run.going !== null) return;
+    run.again[i] = now + forPlayers(x.ms, life.size);
+    perform(life, x.do, run);
+  });
+  if (!run.enraged && now - run.startedAt > forPlayers(def.enrageMs, life.size)) {
+    run.enraged = true;
+    applyAura(zone, e, 'overdue', snapshotAttacker(e), now);
+  }
+  if (def.crash) crash(life, run, e, def.crash);
+}
+
+/** He has run into something hard. */
+function crash(life: DungeonLife, run: BossRun, e: EnemyEntity, c: NonNullable<BossDef['crash']>): void {
+  if (e.casting?.def.id === c.abil) { run.charging = true; return; }
+  if (!run.charging || e.move.dashT > 0) return;
+  run.charging = false;
+  if (!c.at.some((m) => { const at = life.def.marks[m]!; return Math.hypot(at.x - e.move.x, at.z - e.move.z) - e.radius < c.within; })) return;
+  applyAura(life.zone, e, c.aura, snapshotAttacker(e), life.zone.now);
+  if (c.say) emitAt(life.zone, { e: 'say', id: e.id, text: c.say }, e.move.x, e.move.z);
+}
+
+/** The doors shut when everybody in the fight is in the room. Whoever dawdles is brought in. */
+function seal(life: DungeonLife, run: BossRun): void {
+  const { zone, def } = life, ground = groundOf(def.id), gates = run.def.seals ?? [], here = (p: PlayerEntity): boolean => run.arena.has(ground.roomAt(p.move.x, p.move.z)?.id ?? '');
+  const out = fighters(life, run).filter((p) => !here(p));
+  if (out.length > 0 && zone.now - run.startedAt < SEAL_AFTER_MS) return;
+  if (out.length > 0) {
+    const e = entityOf(life, run)!;
+    for (const p of out) {
+      // Just inside the nearest of the doors.
+      const g = gates.map((id) => def.gates.find((x) => x.id === id)!).sort((a, b) => Math.hypot(a.x - p.move.x, a.z - p.move.z) - Math.hypot(b.x - p.move.x, b.z - p.move.z))[0], dx = e.home.x - (g?.x ?? p.move.x), dz = e.home.z - (g?.z ?? p.move.z), d = Math.hypot(dx, dz) || 1;
+      let at = { x: e.home.x, z: e.home.z };
+      for (let s = 2; s < d; s += 1) { const x = (g?.x ?? p.move.x) + (dx / d) * s, z = (g?.z ?? p.move.z) + (dz / d) * s; if (run.arena.has(ground.roomAt(x, z)?.id ?? '')) { at = { x: x + (dx / d) * 1.2, z: z + (dz / d) * 1.2 }; break; } }
+      teleportPlayer(zone, p, at.x, at.z, Math.atan2(dx, dz));
+    }
+  }
+  run.sealed = gates.filter((g) => life.open.has(g));
+  for (const g of run.sealed) life.setGate(g, false);
+}
+
+/** While the script moves him he neither strikes nor picks targets. True: this tick is taken care of. */
+export function commandBoss(life: DungeonLife, e: EnemyEntity): boolean {
+  const run = life.bosses.get(e.post!.boss!)!, { going } = run, { zone } = life;
+  if (!going) return false;
+  if (run.state !== 'fight' || zone.now >= going.until || fighters(life, run).length === 0) { run.going = null; e.ai.usefulAt = zone.now; return false; }
+  const { ai, move } = e, d = Math.hypot(going.x - move.x, going.z - move.z);
+  ai.usefulAt = zone.now;
+  ai.bestDist = Infinity;
+  if (e.casting) return true;
+  if (d < 0.5) { stopMoving(ai); if (going.yaw !== null) ai.lookYaw = going.yaw; return true; }
+  const to = life.way(e, going.x, going.z) ?? going, dir = steerToward(zone.collision, move.x, move.z, to.x, to.z, e.radius, ai.side);
+  ai.side = dir.side; ai.wishX = dir.x; ai.wishZ = dir.z; ai.wishPace = 1.5;
+  ai.lookYaw = Math.atan2(dir.x, dir.z);
+  return true;
+}
+
+/** Somebody has just walked in. */
+export function enterDungeon(life: DungeonLife, p: PlayerEntity): void {
+  p.outbox.push({ t: 'notice', text: `${life.def.name}. ${life.def.blurb}`, kind: 'zone' });
+}

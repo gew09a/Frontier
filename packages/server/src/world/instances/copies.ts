@@ -56,7 +56,6 @@ function makeCopy(w: World, p: PlayerEntity, dungeon: DungeonId): Copy | null {
     dropCopy(w, idle);
   }
   const n = ++w.copies.made, key = `${dungeon}#${n}`, zone = createZone(ZONES[dungeon], mulberry32((w.seed + n * 104729) >>> 0), w.startZone.nextId, w.now, key);
-  zone.travel = true;
   zone.dungeon = createLife(zone, DUNGEONS[dungeon]);
   zone.safe = [];
   const copy: Copy = { key, dungeon, zone, party: p.party, owner: whoIs(p), emptySince: w.now, places: new Map(), strangers: new Map() };

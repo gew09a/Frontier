@@ -77,7 +77,7 @@ const HIGH_WATER = { t: 'flood', pool: 'bell', abil: 'e_high_water', warn: 'floo
 
 export const BOSSES: readonly BossDef[] = [
   {
-    id: 'gudgeon', enemy: 'gudgeon', room: 'garth', x: 36, z: 28.6, yaw: S, seals: ['parlour_gate', 'refectory_door'], enrageMs: [420_000, 330_000, 300_000], loot: 'gudgeon',
+    id: 'gudgeon', enemy: 'gudgeon', room: 'garth', arena: ['garth', 'cloister'], x: 36, z: 28.6, yaw: S, seals: ['parlour_gate', 'refectory_door'], enrageMs: [420_000, 330_000, 300_000], loot: 'gudgeon',
     phases: [
       { below: 1, every: [{ ms: [30_000, 27_000, 25_000], first: 15_000, do: [{ t: 'say', text: 'Out it goes, my lovelies. And in again.' }, UNDERTOW] }] },
       { below: 0.66, enter: [{ t: 'say', text: 'Little ones! Supper has legs!' }, { t: 'summon', enemy: 'gudgeon_fry', count: [2, 4, 6], at: ['spawn_nw', 'spawn_se', 'spawn_ne', 'spawn_sw'] }], every: [{ ms: [28_000, 25_000, 22_000], first: 11_000, do: [UNDERTOW] }] },
@@ -93,7 +93,7 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'precentor', enemy: 'precentor', room: 'nave', x: 0, z: 17, yaw: S, seals: ['rood_middle', 'rood_west', 'rood_east'], enrageMs: [460_000, 360_000, 320_000], loot: 'precentor',
+    id: 'precentor', enemy: 'precentor', room: 'nave', x: 0, z: 17, yaw: S, seals: ['rood_middle', 'rood_west', 'rood_east', 'great_door'], enrageMs: [460_000, 360_000, 320_000], loot: 'precentor',
     phases: [
       { below: 1, every: [{ ms: [27_000, 25_000, 23_000], first: 13_000, do: [{ t: 'say', text: 'Two by two. Mind the step.' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: row([2, 3]) }], [{ t: 'hazard', runs: row([4, 5]) }], [{ t: 'hazard', runs: row([1, 2]) }], [{ t: 'hazard', runs: row([5, 6]) }]] }] }] },
       { below: 0.7, enter: [{ t: 'say', text: 'Choir. From the top.' }, { t: 'summon', enemy: 'chorister', count: [2, 3, 4], at: ['stall_1', 'stall_2', 'stall_3', 'stall_4', 'stall_5'], idle: true }, { t: 'aura', aura: 'harmony', on: 'boss' }], every: [{ ms: [26_000, 24_000, 21_000], first: 15_000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: row([1, 2]) }], [{ t: 'hazard', runs: row([3, 4]) }], [{ t: 'hazard', runs: row([5, 6]) }]] }] }] },
@@ -108,7 +108,7 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'abbot', enemy: 'abbot', room: 'pit', x: 0, z: -15.4, yaw: S, last: true, seals: ['sluice'], enrageMs: [600_000, 460_000, 420_000], loot: 'abbot', waits: 'pool:bell:low',
+    id: 'abbot', enemy: 'abbot', room: 'pit', arena: ['pit', 'undercroft'], x: 0, z: -15.4, yaw: S, last: true, seals: ['sluice'], enrageMs: [600_000, 460_000, 420_000], loot: 'abbot', waits: 'pool:bell:low',
     phases: [
       { below: 1, every: [{ ms: [19_000, 17_000, 15_000], first: 10_000, do: [{ t: 'hazard', runs: [{ hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700 }] }] }] },
       { below: 0.66, enter: [{ t: 'say', text: 'It held the river. It holds you. Rise.' }, { t: 'summon', enemy: 'bell_thrall', count: [1, 2, 4], at: ['pit_w', 'pit_e', 'pit_s', 'pit_n'] }], every: [{ ms: [34_000, 31_000, 28_000], first: 9000, do: [{ t: 'say', text: 'Higher.' }, HIGH_WATER] }, { ms: [34_000, 31_000, 28_000], first: 24_000, do: [{ t: 'hazard', runs: [{ hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700 }] }] }] },
@@ -118,6 +118,8 @@ export const BOSSES: readonly BossDef[] = [
 ];
 
 export const RULES: readonly Rule[] = [
+  // While one of them sings she is hard to hurt.
+  { on: 'adds:chorister:down', do: [{ t: 'unaura', aura: 'harmony' }, { t: 'say', text: 'Who told you to stop?' }] },
   { on: 'boss:gudgeon:down', do: [{ t: 'gate', id: 'day_gate', open: true }, { t: 'checkpoint', id: 'cloister' }, { t: 'banner', text: 'The bars at the day stair have come loose' }] },
   { on: 'boss:scrivener:down', do: [{ t: 'gate', id: 'night_door', open: true }, { t: 'checkpoint', id: 'crossing' }, { t: 'banner', text: 'The door to the night stair stands open' }] },
   { on: 'boss:precentor:down', do: [{ t: 'gate', id: 'crypt_gate', open: true }, { t: 'banner', text: 'The crypt is open' }] },

@@ -212,7 +212,9 @@ export interface BossDef {
   optional?: boolean;
   /** The last one: the dungeon is over when it falls. */
   last?: boolean;
-  /** Pieces of floor nobody may leave by while it lasts. Shut at the start, open again after. */
+  /** Rooms the fight may spread over, when it is not just the one. */
+  arena?: readonly string[];
+  /** Gates that shut when everybody is in, and open again after. */
   seals?: readonly string[];
   phases: readonly PhaseDef[];
   /** After this long it stops being a fair fight. */

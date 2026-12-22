@@ -8,6 +8,7 @@ export * from './types.ts';
 export * from './scaling.ts';
 export { WALL_M, gateCollider, buildGround, ngon, rect, strip, type DungeonGround, type LedgeSeg, type LintelSeg, type WallSeg } from './ground.ts';
 export * from './nav.ts';
+export * from './hazards.ts';
 export { SOLID, solidOf } from './fixtures.ts';
 export type { AbbeyEnemyId } from './abbey/people.ts';
 

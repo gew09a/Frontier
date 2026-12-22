@@ -1,0 +1,113 @@
+import { ENEMY_ABILITIES, countForPlayers, type Act, type EnemyAbilityDef } from '@frontier/shared';
+import { requestState } from '../../sim/ai/types.ts';
+import { applyAura, removeAuras } from '../../sim/combat/auras.ts';
+import { snapshotAttacker } from '../../sim/combat/rules.ts';
+import { warnAt } from '../../sim/combat/telegraphs.ts';
+import { round2, type EnemyEntity } from '../../sim/entities.ts';
+import { emitAt, removeEntity } from '../../sim/zone.ts';
+import { entityOf, fighters, placeBoss, type BossRun } from './bosses.ts';
+import { callUp, placePack } from './foes.ts';
+import { placeFixture } from './fixtures.ts';
+import { startHazards } from './hazards.ts';
+import type { DungeonLife } from './life.ts';
+import { startFlood, turnWater } from './waters.ts';
+
+/** What follows from what: events set rules off, rules are lists of acts, and a list may wait in the middle. */
+export interface Pending {
+  at: number;
+  acts: readonly Act[];
+  next: number;
+  /** The boss whose doing it is, and which of its fights. A list dies with the fight it belongs to. */
+  by: BossRun | null;
+  attempt: number;
+}
+
+/** These come again with every attempt. Everything else happens once. */
+const AGAIN = /^(adds:|boss:[^:]+:(start|reset)$)/;
+
+export function happen(life: DungeonLife, event: string, by: BossRun | null = null): void {
+  if (!AGAIN.test(event)) { if (life.done.has(event)) return; life.done.add(event); }
+  const met = (on: string | undefined): boolean => { const all = on?.split('+') ?? []; return all.includes(event) && all.every((e) => e === event || life.done.has(e)); };
+  for (const r of life.def.rules) if (met(r.on)) perform(life, r.do, by);
+  for (const p of life.def.packs) if (met(p.waits)) placePack(life, p);
+  for (const f of life.def.fixtures) if (met(f.waits)) placeFixture(life, f);
+  for (const b of life.def.bosses) if (met(b.waits)) placeBoss(life, life.bosses.get(b.id)!);
+  for (const fn of dungeonListeners) fn(life, event);
+}
+
+/** Quests and the like listen here: every event of every dungeon, with the people who were there. See docs/party.md. */
+export const dungeonListeners: ((life: DungeonLife, event: string) => void)[] = [];
+
+export function perform(life: DungeonLife, acts: readonly Act[], by: BossRun | null): void {
+  life.pending.push({ at: life.zone.now, acts, next: 0, by, attempt: by?.attempt ?? 0 });
+}
+
+export function runPending(life: DungeonLife): void {
+  const { pending, zone } = life;
+  // Lists may add lists while they run.
+  for (let i = 0; i < pending.length; i++) {
+    const p = pending[i]!;
+    while (p.next < p.acts.length && p.at <= zone.now && !(p.by && p.by.attempt !== p.attempt)) {
+      const act = p.acts[p.next]!;
+      if (act.t === 'wait') { p.at = zone.now + act.ms; p.next++; continue; }
+      if (!doAct(life, act, p.by)) { p.at = zone.now + BUSY_MS; break; }
+      p.next++;
+    }
+  }
+  for (let i = pending.length - 1; i >= 0; i--) { const p = pending[i]!; if (p.next >= p.acts.length || (p.by && p.by.attempt !== p.attempt)) pending.splice(i, 1); }
+}
+/** The boss has his hands full: ask again after this long. */
+const BUSY_MS = 150;
+
+export const tellAll = (life: DungeonLife, text: string, kind: 'info' | 'zone' = 'info'): void => { for (const p of life.zone.players.values()) p.outbox.push({ t: 'notice', text, kind }); };
+
+/** False: not now, try again. */
+function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
+  const { zone, def } = life, boss = by ? entityOf(life, by) : null;
+  switch (act.t) {
+    case 'gate': life.setGate(act.id, act.open); return true;
+    case 'water': turnWater(life, act.pool, act.level, act.seconds); return true;
+    case 'flood': return !boss || (boss.casting === null && !boss.mods.stunned && startFlood(life, by!, boss, act));
+    case 'say': if (boss) emitAt(zone, { e: 'say', id: boss.id, text: act.text }, boss.move.x, boss.move.z); return true;
+    case 'banner': tellAll(life, act.text, 'zone'); return true;
+    case 'checkpoint': {
+      const c = def.checkpoints.find((x) => x.id === act.id)!;
+      // Never back to an earlier one.
+      if (def.checkpoints.indexOf(c) <= def.checkpoints.indexOf(life.point)) return true;
+      life.point = c;
+      life.version++;
+      return true;
+    }
+    case 'pack': placePack(life, def.packs.find((p) => p.id === act.id)!); return true;
+    case 'summon': if (by && boss) callUp(life, by, boss, act.enemy, countForPlayers(act.count, life.size), act.at, act.idle === true); return true;
+    case 'cast': return !boss || (boss.casting === null && !boss.mods.stunned && forceCast(life, boss, ENEMY_ABILITIES[act.abil]!));
+    case 'warn': {
+      if (!boss || !by) return true;
+      const abil = ENEMY_ABILITIES[act.abil]!, all = act.at === 'players' ? fighters(life, by).map((p) => p.move) : act.at.map((m) => def.marks[m]!), n = act.count === undefined ? all.length : countForPlayers(act.count, life.size);
+      for (const at of all.slice(0, n)) warnAt(zone, boss, abil, at.x, at.z);
+      return true;
+    }
+    case 'hazard': if (by && boss) startHazards(life, by, boss, act.runs); return true;
+    case 'oneOf': perform(life, act.acts[Math.floor(zone.rng() * act.acts.length)]!, by); return true;
+    case 'aura': {
+      if (!boss || !by) return true;
+      for (const e of act.on === 'boss' ? [boss] : fighters(life, by)) applyAura(zone, e, act.aura, snapshotAttacker(boss), zone.now);
+      return true;
+    }
+    case 'unaura': if (boss) removeAuras(zone, boss, (a) => a.def.id === act.aura); return true;
+    case 'go': if (by) { const m = def.marks[act.mark]!; by.going = { x: m.x, z: m.z, yaw: m.yaw ?? null, until: zone.now + act.ms }; } return true;
+    case 'dismiss': for (const e of [...zone.enemies.values()]) if (e.def.id === act.enemy && e.state !== 'dead') removeEntity(zone, e.id); return true;
+    case 'wait': return true;
+  }
+}
+
+/** Begin a cast by order of the script: a bar over his head like any other, but nobody has to be in reach. */
+export function forceCast(life: DungeonLife, e: EnemyEntity, def: EnemyAbilityDef, ms = def.castMs): true {
+  const { zone } = life, start = zone.now, end = zone.now + ms;
+  e.casting = { def, target: null, start, end, leapt: false };
+  e.cast = { abil: def.id, start: round2(start), end: round2(end), target: null, interruptible: def.interruptible };
+  e.lastCastAt = start;
+  emitAt(zone, { e: 'castStart', src: e.id, abil: def.id, target: null, start: e.cast.start, end: e.cast.end }, e.move.x, e.move.z);
+  requestState(e, 'cast');
+  return true;
+}

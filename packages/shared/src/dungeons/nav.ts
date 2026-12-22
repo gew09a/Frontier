@@ -99,6 +99,21 @@ export function navField(g: NavGrid, x: number, z: number, reach = 200): NavFiel
 /** Metres to the goal along the way, or Infinity. */
 export const wayLength = (f: NavField, x: number, z: number): number => { const k = cellAt(f.grid, x, z); return k < 0 || f.dist[k] === NOWHERE ? Infinity : f.dist[k]! / 10; };
 
+/** Can one walk from cell to cell in a straight line? Every cell the line touches has to be free, and joined to the one before. */
+export function straightWay(g: NavGrid, a: number, b: number): boolean {
+  if (a < 0 || b < 0) return false;
+  const ax = a % g.cols, az = (a - ax) / g.cols, bx = b % g.cols, bz = (b - bx) / g.cols, n = Math.max(Math.abs(bx - ax), Math.abs(bz - az));
+  let px = ax, pz = az;
+  for (let s = 1; s <= n; s++) {
+    const cx = Math.round(ax + ((bx - ax) * s) / n), cz = Math.round(az + ((bz - az) * s) / n), dx = cx - px, dz = cz - pz;
+    // Index of the direction in DIRS.
+    const d = dx === 1 ? (dz === 1 ? 1 : dz === 0 ? 0 : 7) : dx === 0 ? (dz === 1 ? 2 : 6) : dz === 1 ? 3 : dz === 0 ? 4 : 5;
+    if (!(g.links[pz * g.cols + px]! & (1 << d))) return false;
+    px = cx; pz = cz;
+  }
+  return true;
+}
+
 const at = { x: 0, z: 0 };
 /**
  * Where to head from (x, z): as far along the way as one can walk in a straight line, at most `look`
@@ -108,17 +123,6 @@ export function wayPoint(f: NavField, x: number, z: number, look = 7): { x: numb
   const { grid: g, dist } = f;
   let k = cellAt(g, x, z);
   if (k < 0 || dist[k] === NOWHERE || k === f.goal) return null;
-  const straight = (a: number, b: number): boolean => {
-    // Every cell the line touches has to be free, and joined to the one before.
-    const ax = a % g.cols, az = (a - ax) / g.cols, bx = b % g.cols, bz = (b - bx) / g.cols, n = Math.max(Math.abs(bx - ax), Math.abs(bz - az));
-    let px = ax, pz = az;
-    for (let s = 1; s <= n; s++) {
-      const cx = Math.round(ax + ((bx - ax) * s) / n), cz = Math.round(az + ((bz - az) * s) / n), d = DIRS.findIndex(([dx, dz]) => dx === cx - px && dz === cz - pz);
-      if (d < 0 || !(g.links[pz * g.cols + px]! & (1 << d))) return false;
-      px = cx; pz = cz;
-    }
-    return true;
-  };
   const start = k;
   let best = -1;
   for (let s = 0; s < look && k !== f.goal; s++) {
@@ -131,7 +135,7 @@ export function wayPoint(f: NavField, x: number, z: number, look = 7): { x: numb
     }
     if (to < 0) break;
     k = to;
-    if (best < 0 || straight(start, k)) best = k; else break;
+    if (best < 0 || straightWay(g, start, k)) best = k; else break;
   }
   if (best < 0) return null;
   const i = best % g.cols;

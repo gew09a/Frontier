@@ -42,7 +42,7 @@ export interface WireParty { leader: string; /** Which of them is me. */ me: str
 export type WireVitals = readonly [number, number, number, number, number, number, number, 0 | 1];
 
 /** One pool: its surface runs from `from` to `to` between two server times. */
-export interface WirePool { from: number; to: number; start: number; end: number }
+export interface WirePool { from: number; to: number; start: number; end: number; /** A flood is coming: from when, and when it strikes. Whoever has wet feet then is hit. */ alarm?: readonly [from: number, strikes: number] }
 export type BossState = 'up' | 'fight' | 'down';
 
 /** Everything in a dungeon that changes. Always sent whole: it is small, and rare. */
