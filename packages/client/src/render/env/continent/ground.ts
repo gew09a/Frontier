@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createWorldMaterial } from '../../materials/index.ts';
-import { GROUND_GLSL, groundUniforms } from './grounds.ts';
+import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
 import { CELL } from './grid.ts';
 
 /**

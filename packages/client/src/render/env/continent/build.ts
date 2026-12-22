@@ -1,8 +1,8 @@
-import { newBiomeMix, type Land, type WaterAt } from '@frontier/shared';
+import { newBiomeMix, type GroundSamples, type Land, type RiverLine, type WaterAt } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { fbm, noise2, smoothstep } from '../noise.ts';
 import { CELL, FLAT, ORIGIN, QUADS, RIM, SIDE, VERTS, cellOf, columnOf, levelOf, rimVertices, rowOf, sizeOf } from './grid.ts';
-import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, WOOD, mixGround } from './grounds.ts';
+import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, WOOD, mixGround, mixGroundOf } from './grounds.ts';
 
 /**
  * Works out one chunk of land from what the land says: shape, light, paint and water, as plain
@@ -53,31 +53,76 @@ const RIMS = Uint16Array.from(rimVertices());
 const DEEP_M = 14;
 
 /** Where nobody has been: the sea goes on. */
-const outside = (v: number): boolean => v < -5120 || v > 5120;
+const EDGE = 5120, outside = (v: number): boolean => v < -EDGE || v > EDGE;
+/** From this level on squares are too wide for a river: it gets a ribbon of its own (rivers.ts), and the ground a trench for it. */
+export const RIBBON_LEVEL = 2;
 
+export type BuildLand = Pick<Land, 'height' | 'water' | 'biomes'> & Partial<Pick<Land, 'sampleGrid' | 'biomeNames' | 'rivers'>>;
 export interface Builder {
-  /** Work on chunk `id`. Stops for breath about every half a millisecond. */
+  /** Work on chunk `id`. Stops for breath now and then. */
   build(id: number, out: ChunkArrays): Steps<ChunkArrays>;
 }
 
-export function createBuilder(land: Pick<Land, 'height' | 'water' | 'biomes'>): Builder {
+export function createBuilder(land: BuildLand): Builder {
   // One of each: chunks are built one after the other.
   const H = new Float32Array(WIDE * WIDE), F = new Float32Array(HALF * HALF * FIELDS), mix = newBiomeMix(), f = new Float32Array(FIELDS), drift = new Float32Array(HALF * HALF * 2);
-  const L = new Float32Array(POND * POND), LX = new Float32Array(POND * POND), LZ = new Float32Array(POND * POND), K = new Int8Array(POND * POND), T = new Uint8Array(POND * POND);
-  const height = (x: number, z: number): number => (outside(x) || outside(z) ? Math.min(-30, land.height(Math.max(-5120, Math.min(5120, x)), Math.max(-5120, Math.min(5120, z)))) : land.height(x, z));
-  const water = (x: number, z: number): WaterAt | null => (outside(x) || outside(z) ? SEA : land.water(x, z));
+  const L = new Float32Array(POND * POND), V = new Float32Array(POND * POND * 2), K = new Uint8Array(POND * POND), T = new Uint8Array(POND * POND);
+  const heights: GroundSamples = { height: H }, ponds: GroundSamples = { height: new Float32Array(POND * POND), waterLevel: L, waterKind: K, flow: V }, ids = new Uint8Array(HALF * HALF * 3), shares = new Float32Array(HALF * HALF * 3), paints: GroundSamples = { height: new Float32Array(HALF * HALF), biomeIds: ids, biomeWeights: shares };
+  const clamp = (v: number): number => Math.max(-EDGE, Math.min(EDGE, v)), pieces = riverPieces(land.rivers ?? []), ribbons = pieces.size > 0;
+
+  /** Heights of the chunk and two squares around it. */
+  function* shape(x0: number, z0: number, cell: number): Steps<void> {
+    if (land.sampleGrid) { land.sampleGrid(x0 - PAD * cell, z0 - PAD * cell, cell, WIDE, heights); yield 0.3; }
+    for (let j = 0; j < WIDE; j++) {
+      const z = z0 + (j - PAD) * cell;
+      for (let i = 0; i < WIDE; i++) { const x = x0 + (i - PAD) * cell, o = j * WIDE + i, off = outside(x) || outside(z); if (!land.sampleGrid) H[o] = land.height(clamp(x), clamp(z)); if (off) H[o] = Math.min(-30, H[o]!); }
+      if (!land.sampleGrid && j % 3 === 2) yield (0.4 * j) / WIDE;
+    }
+  }
+  /** Room for the ribbon: whatever a wide square would lay across the river is pressed down under it. */
+  function trench(x0: number, z0: number, cell: number): void {
+    const size = QUADS * cell, seen = new Set<Piece>();
+    for (let j = Math.floor((z0 - cell * 4) / PIECE_M); j <= Math.floor((z0 + size + cell * 4) / PIECE_M); j++) for (let i = Math.floor((x0 - cell * 4) / PIECE_M); i <= Math.floor((x0 + size + cell * 4) / PIECE_M); i++) for (const p of pieces.get(i * 4096 + j) ?? []) {
+      if (seen.has(p)) continue;
+      seen.add(p);
+      const wide = Math.max(p.ha, p.hb) + cell * 0.95, dx = p.bx - p.ax, dz = p.bz - p.az, len = dx * dx + dz * dz || 1;
+      const i0 = Math.max(0, Math.ceil((Math.min(p.ax, p.bx) - wide - x0) / cell) + PAD), i1 = Math.min(WIDE - 1, Math.floor((Math.max(p.ax, p.bx) + wide - x0) / cell) + PAD), j0 = Math.max(0, Math.ceil((Math.min(p.az, p.bz) - wide - z0) / cell) + PAD), j1 = Math.min(WIDE - 1, Math.floor((Math.max(p.az, p.bz) + wide - z0) / cell) + PAD);
+      for (let jj = j0; jj <= j1; jj++) for (let ii = i0; ii <= i1; ii++) {
+        const x = x0 + (ii - PAD) * cell - p.ax, z = z0 + (jj - PAD) * cell - p.az, t = Math.max(0, Math.min(1, (x * dx + z * dz) / len)), ex = x - dx * t, ez = z - dz * t, w = p.ha + (p.hb - p.ha) * t + cell * 0.95;
+        if (ex * ex + ez * ez > w * w) continue;
+        const o = jj * WIDE + ii, y = Math.min(p.la, p.lb) - 0.7 - cell * 0.03;
+        if (H[o]! > y) H[o] = y;
+      }
+    }
+  }
+  /** Level, flow and kind at every second vertex: 0 dry, else index in WATERS + 1. */
+  function* soak(x0: number, z0: number, step: number): Steps<void> {
+    const x1 = x0 - SPREAD * step, z1 = z0 - SPREAD * step;
+    if (land.sampleGrid) { land.sampleGrid(x1, z1, step, POND, ponds); yield 0.7; }
+    for (let j = 0; j < POND; j++) {
+      const z = z1 + j * step;
+      for (let i = 0; i < POND; i++) {
+        const x = x1 + i * step, o = j * POND + i;
+        if (outside(x) || outside(z)) { K[o] = 1; L[o] = 0; V[o * 2] = V[o * 2 + 1] = 0; continue; }
+        if (land.sampleGrid) continue;
+        const w = land.water(x, z);
+        K[o] = w ? WATERS.indexOf(w.kind) + 1 : 0;
+        if (w) { L[o] = w.level; V[o * 2] = w.flowX; V[o * 2 + 1] = w.flowZ; ponds.height[o] = w.level - w.depth; }
+      }
+      if (!land.sampleGrid && j % 3 === 2) yield 0.5 + (0.2 * j) / POND;
+    }
+  }
 
   return {
     *build(id, out) {
-      const level = levelOf(id), cell = cellOf(level), size = sizeOf(level), x0 = ORIGIN + columnOf(id, level) * size, z0 = ORIGIN + rowOf(id, level) * size;
+      const level = levelOf(id), cell = cellOf(level), size = sizeOf(level), x0 = ORIGIN + columnOf(id, level) * size, z0 = ORIGIN + rowOf(id, level) * size, far = ribbons && level >= RIBBON_LEVEL;
       const share = (row: number, from: number, to: number, of: number): number => from + ((to - from) * row) / of;
 
       // ── Shape ──
+      yield* shape(x0, z0, cell);
+      if (far) trench(x0, z0, cell);
       let lo = Infinity, hi = -Infinity;
-      for (let j = 0; j < WIDE; j++) {
-        for (let i = 0; i < WIDE; i++) { const y = height(x0 + (i - PAD) * cell, z0 + (j - PAD) * cell); H[j * WIDE + i] = y; if (y < lo) lo = y; if (y > hi) hi = y; }
-        if (j % 3 === 2) yield share(j, 0, 0.45, WIDE);
-      }
+      for (let o = 0; o < H.length; o++) { if (H[o]! < lo) lo = H[o]!; if (H[o]! > hi) hi = H[o]!; }
       const { h, n } = out;
       const at = (i: number, j: number): number => H[(j + PAD) * WIDE + i + PAD]!;
       // Slope over twice the square, as seen from this grid (k = 1) and from the coarser one (k = 2).
@@ -100,13 +145,15 @@ export function createBuilder(land: Pick<Land, 'height' | 'water' | 'biomes'>): 
       }
 
       // ── Water: asked at every second vertex, then let run a little way into the banks ──
+      yield* soak(x0, z0, SKIP * cell);
       let any = false, all = true;
-      for (let j = 0; j < POND; j++) {
-        for (let i = 0; i < POND; i++) {
-          const o = j * POND + i, gi = (i - SPREAD) * SKIP, gj = (j - SPREAD) * SKIP, w = water(x0 + gi * cell, z0 + gj * cell);
-          if (w) { L[o] = w.level; LX[o] = w.flowX; LZ[o] = w.flowZ; K[o] = WATERS.indexOf(w.kind); T[o] = 1; any = true; if (w.kind === 'lava' || w.depth < DEEP_M) all = false; } else { T[o] = 0; all = false; }
-        }
-        if (j % 3 === 2) yield share(j, 0.55, 0.75, POND);
+      for (let o = 0; o < T.length; o++) {
+        // From afar what runs has a ribbon; only standing water lies on the grid.
+        const wet = K[o]! > 0 && !(far && (V[o * 2] !== 0 || V[o * 2 + 1] !== 0));
+        T[o] = wet ? 1 : 0;
+        if (wet) any = true;
+        const x = x0 + ((o % POND) - SPREAD) * SKIP * cell, z = z0 + (Math.floor(o / POND) - SPREAD) * SKIP * cell;
+        if (!wet || K[o] === 5 || (!outside(x) && !outside(z) && L[o]! - ponds.height[o]! < DEEP_M)) all = false;
       }
       out.sunk = all;
       if (any) for (let pass = 2; pass < 2 + SPREAD; pass++) for (let j = 0; j < POND; j++) for (let i = 0; i < POND; i++) {
@@ -116,23 +163,24 @@ export function createBuilder(land: Pick<Land, 'height' | 'water' | 'biomes'>): 
         for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) {
           const ii = i + p, jj = j + q, u = jj * POND + ii;
           if (ii < 0 || jj < 0 || ii >= POND || jj >= POND || !T[u] || T[u]! >= pass) continue;
-          sum++; y += L[u]!; x += LX[u]!; z += LZ[u]!; k = K[u]!;
+          sum++; y += L[u]!; x += V[u * 2]!; z += V[u * 2 + 1]!; k = K[u]!;
         }
-        if (sum) { L[o] = y / sum; LX[o] = x / sum; LZ[o] = z / sum; K[o] = k; T[o] = pass; }
+        if (sum) { L[o] = y / sum; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
       }
       out.wet = any ? pool(out, cell) : 0;
       if (out.wet) for (let v = 0; v < FLAT; v++) if (out.level[v * 2]! > hi && out.flow[v * 4 + 3]! >= 0) hi = Math.max(hi, out.level[v * 2]!);
       yield 0.8;
 
       // ── Paint: the mixture of countries at every second vertex, blended between them ──
+      const names = land.biomeNames, bulk = !!land.sampleGrid && !!names;
+      if (bulk) { land.sampleGrid!(x0, z0, SKIP * cell, HALF, paints); yield 0.88; }
       for (let j = 0; j < HALF; j++) {
         for (let i = 0; i < HALF; i++) {
-          const x = Math.max(-5120, Math.min(5120, x0 + i * SKIP * cell)), z = Math.max(-5120, Math.min(5120, z0 + j * SKIP * cell)), o = j * HALF + i;
-          land.biomes(x, z, mix);
-          mixGround(mix, F, o * FIELDS);
+          const x = clamp(x0 + i * SKIP * cell), z = clamp(z0 + j * SKIP * cell), o = j * HALF + i;
+          if (bulk) mixGroundOf(names!, ids, shares, o, F, o * FIELDS); else { land.biomes(x, z, mix); mixGround(mix, F, o * FIELDS); }
           drift[o * 2] = fbm(x * 0.021 + 3, z * 0.021); drift[o * 2 + 1] = fbm(x * 0.0041 - 7, z * 0.0041 + 11);
         }
-        if (j % 4 === 3) yield share(j, 0.8, 0.92, HALF);
+        if (j % 6 === 5) yield share(j, 0.88, 0.93, HALF);
       }
       for (let j = 0; j < SIDE; j++) {
         for (let i = 0; i < SIDE; i++) {
@@ -161,12 +209,12 @@ export function createBuilder(land: Pick<Land, 'height' | 'water' | 'biomes'>): 
     for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) {
       const v = j * SIDE + i, i0 = (i >> 1) + SPREAD, j0 = (j >> 1) + SPREAD, i1 = i0 + (i & 1), j1 = j0 + (j & 1);
       let sum = 0, y = 0, x = 0, z = 0, k = 0, best = 9, top = -Infinity, low = Infinity;
-      for (let c = 0; c < 4; c++) { const o = (c & 2 ? j1 : j0) * POND + (c & 1 ? i1 : i0); if (!T[o]) continue; sum++; y += L[o]!; x += LX[o]!; z += LZ[o]!; if (T[o]! < best) { best = T[o]!; k = K[o]!; } }
+      for (let c = 0; c < 4; c++) { const o = (c & 2 ? j1 : j0) * POND + (c & 1 ? i1 : i0); if (!T[o]) continue; sum++; y += L[o]!; x += V[o * 2]!; z += V[o * 2 + 1]!; if (T[o]! < best) { best = T[o]!; k = K[o]! - 1; } }
       if (!sum) { flow[v * 4 + 3] = -1; level[v * 2] = level[v * 2 + 1] = h[v * 2]! - 4; flow[v * 4] = flow[v * 4 + 1] = flow[v * 4 + 2] = 0; continue; }
       y /= sum;
       // How much it falls over the next few metres: that is where it runs white.
       for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const o = (j0 + q) * POND + i0 + p; if (T[o]) { top = Math.max(top, L[o]!); low = Math.min(low, L[o]!); } }
-      const white = K[(j0) * POND + i0] === 0 ? 0 : smoothstep(0.05, 0.3, (top - low) / (cell * SKIP * 2));
+      const white = K[j0 * POND + i0] === 1 ? 0 : smoothstep(0.05, 0.3, (top - low) / (cell * SKIP * 2));
       level[v * 2] = level[v * 2 + 1] = y;
       flow[v * 4] = Math.max(-127, Math.min(127, (x / sum / 8) * 127)); flow[v * 4 + 1] = Math.max(-127, Math.min(127, (z / sum / 8) * 127)); flow[v * 4 + 2] = k * 20;
       flow[v * 4 + 3] = best <= 2 ? 1 + white * 126 : 0;
@@ -189,7 +237,17 @@ export function createBuilder(land: Pick<Land, 'height' | 'water' | 'biomes'>): 
   }
 }
 
-const SEA: WaterAt = { kind: 'sea', level: 0, depth: 40, flowX: 0, flowZ: 0 };
+interface Piece { ax: number; az: number; bx: number; bz: number; la: number; lb: number; ha: number; hb: number }
+const PIECE_M = 256;
+/** Stretches of river by the square they run through. */
+function riverPieces(rivers: readonly RiverLine[]): Map<number, Piece[]> {
+  const out = new Map<number, Piece[]>();
+  for (const r of rivers) for (let i = 0; i + 1 < r.points.length; i++) {
+    const a = r.points[i]!, b = r.points[i + 1]!, p: Piece = { ax: a.x, az: a.z, bx: b.x, bz: b.z, la: a.level, lb: b.level, ha: a.half, hb: b.half }, w = Math.max(a.half, b.half) + 4;
+    for (let j = Math.floor((Math.min(a.z, b.z) - w) / PIECE_M); j <= Math.floor((Math.max(a.z, b.z) + w) / PIECE_M); j++) for (let k = Math.floor((Math.min(a.x, b.x) - w) / PIECE_M); k <= Math.floor((Math.max(a.x, b.x) + w) / PIECE_M); k++) { const key = k * 4096 + j, l = out.get(key); if (l) l.push(p); else out.set(key, [p]); }
+  }
+  return out;
+}
 const byte = (v: number): number => (v <= 0 ? 0 : v >= 1 ? 255 : v * 255 + 0.5);
 const root = (v: number): number => byte(Math.sqrt(v));
 /** Snow is not white: it is what the sky leaves on it. */
