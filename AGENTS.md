@@ -42,7 +42,8 @@ scripts/          dev startup, doctor, verify runners. No shell syntax, no npx: 
 9. **Migrations are forward-only.** Add the next number; never edit an applied one.
 10. **Secrets stay on the server**: never in a log, a response, a URL query or a test fixture. SQL only with parameters.
 11. No non-goals (SPEC §4).
-12. No per-frame allocation in render loops: pool vectors, particles, DOM nodes.
+12. **Presentation may fail, entering may not.** Modules run in `game/moduleHost.ts`. Never assume a property of the machine (sample rate, storage, extensions, frame rate); add it to `m7-machines.spec.ts`.
+13. No per-frame allocation in render loops: pool vectors, particles, DOM nodes.
 
 ## Style
 Strict TypeScript, ESM, no default exports, no classes where a function will do. Comments say *why*. Files under ~500 lines.

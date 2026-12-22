@@ -1,7 +1,7 @@
 import type { CreateModule, GameModule } from '../contracts.ts';
 import { useDirector } from '../render/vfx/director.ts';
 import { createCombatAudio } from './combat.ts';
-import { createGraph } from './graph.ts';
+import { createGraph, type Graph } from './graph.ts';
 import { createLibrary } from './library.ts';
 import { createMixer } from './mixer.ts';
 import { createWorldAudio } from './world.ts';
@@ -10,13 +10,20 @@ const SILENT: GameModule = { update() {}, dispose() {} };
 
 /**
  * Synthesised audio. Nothing is loaded: a worker renders the bank in the first seconds of play,
- * most needed sounds first. Without Web Audio the game simply runs quiet.
+ * most needed sounds first. Without Web Audio, or with a sound card it cannot get along with, the
+ * game simply runs quiet.
  */
 export const createAudio: CreateModule = (ctx) => {
-  let context: AudioContext;
-  try { context = new AudioContext({ latencyHint: 'interactive' }); } catch (err) { console.warn('no audio', err); return SILENT; }
-
-  const graph = createGraph(context);
+  let opened: AudioContext | undefined, graph: Graph;
+  try {
+    opened = new AudioContext({ latencyHint: 'interactive' });
+    graph = createGraph(opened);
+  } catch (err) {
+    console.warn('no audio', err);
+    void opened?.close().catch(() => {});
+    return SILENT;
+  }
+  const context = opened;
   const library = createLibrary(context);
   // A suspended context would queue everything and play it in one clap when it wakes up.
   const mix = createMixer(graph, (name) => (context.state === 'running' ? library.take(name) : null));

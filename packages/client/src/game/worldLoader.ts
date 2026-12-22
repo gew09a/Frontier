@@ -49,8 +49,8 @@ export function createWorldLoader(d: WorldLoaderDeps): WorldLoader {
   const load = async (): Promise<void> => {
     const [f, m] = await Promise.all([import('../render/env/frontier/index.ts'), import('./modules.ts')]);
     frontier = f; modules = m.MODULES;
+    if (!wanted || environments.has('frontier')) { progress(1); return; }
     progress(LOADED);
-    if (!wanted || environments.has('frontier')) return;
     const env = await runSteps(f.frontierSteps(FRONTIER), () => (hurry ? HURRY_MS : Math.max(QUIET_MS, d.frameMs() * QUIET_SHARE)), (v) => progress(LOADED + (BUILT - LOADED) * v));
     environments.set('frontier', env);
     await d.prepare(env);

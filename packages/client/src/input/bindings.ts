@@ -47,6 +47,11 @@ export interface Bindings {
   reset(): void;
 }
 
+/** The player's own keys. Where the browser blocks site storage, already asking for it throws: then the standard keys. */
+export function storedBindings(): Bindings {
+  try { return createBindings(window.localStorage); } catch { return createBindings(null); }
+}
+
 export function createBindings(storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null): Bindings {
   let keys = {} as Record<ActionId, string[]>;
   let byChord = new Map<string, ActionId>();

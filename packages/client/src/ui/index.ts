@@ -11,7 +11,7 @@
  * boss. parts/topStack.ts adds up their heights, and titles and news start below.
  */
 import type { ClientEvent, ClientEventOf, CreateModule, GameModule } from '../contracts.ts';
-import { createBindings } from '../input/bindings.ts';
+import { storedBindings } from '../input/bindings.ts';
 import './css/base.css';
 import './css/frames.css';
 import './css/hotbar.css';
@@ -75,7 +75,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const column = div('top', layers.dock);
 
   const prefs = loadPrefs();
-  const bindings = createBindings(window.localStorage);
+  const bindings = storedBindings();
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const size = { w: 0, h: 0, scale: 1 };
   const off: (() => void)[] = [];

@@ -6,6 +6,7 @@ import { createAccountFlow, type Front } from './game/account/flow.ts';
 import { createOfflineScreen } from './game/account/offline.ts';
 import { createShell } from './game/account/shell.ts';
 import { createSessionStore } from './game/account/store.ts';
+import { createArrival } from './game/arrival.ts';
 import { createConnectionNotice } from './game/connectionNotice.ts';
 import { createCover, hasWebGL2, RELOAD, watchGraphics } from './game/cover.ts';
 import { createEntryScreen, rememberCharacter, type EntryScreen } from './game/entry.ts';
@@ -36,6 +37,7 @@ const game: Game = createGame({
   canvas, uiRoot, params, settings: loadSettings(),
   onEntered() {
     entered = true;
+    arrival.end();
     front?.entered();
     backdrop?.dispose(); backdrop = null; calling = null;
   },
@@ -48,16 +50,23 @@ const game: Game = createGame({
   onToggleDebug: () => overlay?.toggle(),
 });
 const notice = createConnectionNotice(uiRoot);
+let share = 0;
+const arrival = createArrival({ cover: createCover(uiRoot), stage: () => game.stage, share: () => share, hidden: () => document.hidden });
+window.addEventListener('error', (e) => arrival.failed(e.error ?? e.message));
+window.addEventListener('unhandledrejection', (e) => arrival.failed(e.reason));
+setInterval(() => arrival.check(performance.now()), 1000);
 overlay = createDebugOverlay(uiRoot, installGameDebug(game));
 watchGraphics(uiRoot, game.renderer);
 
 function leave(): void {
   entered = false;
+  arrival.end();
   game.leave();
 }
 /** Into the world as soon as it is built; the front says how far that is, or what went wrong. */
 const enter = (req: JoinRequest): void => {
-  game.join(req, (share) => front?.loading(share)).catch((err: unknown) => { console.error(err); front?.refused(DOWNLOAD_FAILED, 'download'); });
+  arrival.begin();
+  game.join(req, (v) => { share = v; front?.loading(v); }).catch((err: unknown) => { console.error(err); arrival.end(); front?.refused(DOWNLOAD_FAILED, 'download'); });
 };
 /**
  * Who stands behind the form. The scenery takes about a second to build the first time, so the form
@@ -100,7 +109,7 @@ const api = createAccountApi();
 const createFront = (ephemeral: boolean): Front => (ephemeral ? createSandboxFront() : createAccountFlow({
   root: uiRoot, api, store: createSessionStore(() => localStorage), cast,
   enter: (who) => enter({ ...who, scene: params.scene }),
-  abort: () => game.leave(),
+  abort: () => leave(),
 }));
 
 /** Which kind of server is this? Everything after depends on it, so keep asking until it answers. */

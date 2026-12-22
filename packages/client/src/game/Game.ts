@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { SANDBOX, abilitiesForClass, type Collider, type ZoneDef } from '@frontier/shared';
-import type { ClientSettings, EnvironmentView, GameContext, GameModule } from '../contracts.ts';
-import { createBindings, type ActionId } from '../input/bindings.ts';
+import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
+import { storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
@@ -15,6 +15,7 @@ import { createCombatActions } from './combat/CombatActions.ts';
 import { createDeathFlow } from './combat/deathFlow.ts';
 import { createCore } from './core.ts';
 import type { LaunchParams } from './params.ts';
+import { createModuleHost } from './moduleHost.ts';
 import { createPicker } from './Picker.ts';
 import type { JoinRequest } from './Session.ts';
 import type { GameEntity } from './State.ts';
@@ -65,8 +66,8 @@ export function createGame(o: GameOptions) {
       env?.setSieges?.(state.sieges);
       orbit.setWorld(world);
       orbit.snap(yaw);
-      mountModules();
       arriving = 2;
+      mountModules();
     },
     onNodes: (nodes) => env?.setNodes?.(nodes),
     onRemove: (e) => actors.remove(e),
@@ -81,7 +82,7 @@ export function createGame(o: GameOptions) {
 
   bus.on('local:sieges', () => env?.setSieges?.(state.sieges));
 
-  const bindings = createBindings(window.localStorage);
+  const bindings = storedBindings();
   const picker = createPicker(state, camera);
 
   const runAction: Partial<Record<ActionId, () => void>> = {
@@ -153,10 +154,10 @@ export function createGame(o: GameOptions) {
       return true;
     },
   };
-  let modules: GameModule[] = [];
+  const modules = createModuleHost((what, err) => console.error(`${what}:`, err));
   const mountModules = () => {
-    if (modules.length > 0) return;
-    modules = loader.modules.map((create) => create(context));
+    if (modules.mounted > 0) return;
+    modules.mount(loader.modules, context);
     // Effects sit in the scene unseen until their first use, which is the worst moment to compile them.
     renderer.warm();
   };
@@ -245,7 +246,7 @@ export function createGame(o: GameOptions) {
     } else { closeSeeThrough(); backdrop?.(dt, now / 1000); }
     env?.update(dt, now / 1000, focus);
     spent('env');
-    for (const m of modules) m.update(dt, now);
+    modules.update(dt, now);
     spent('modules');
     renderer.render(elapsed);
     spent('render');
@@ -258,6 +259,14 @@ export function createGame(o: GameOptions) {
     get fps() { return 1000 / frameAvg; },
     get frameMs() { return frameMs; },
     cpu,
+    /** What stands between pressing Play and the first picture, in words. Null while reconnecting, which is announced elsewhere. */
+    get stage(): string | null {
+      const { status } = session.connection;
+      if (loader.hurrying) return 'building the world';
+      if (status === 'reconnecting') return null;
+      if (status !== 'open') return 'connecting to the server';
+      return state.me ? 'drawing the first picture' : 'waiting for the server to let you in';
+    },
     setBackdrop(fn: ((dt: number, timeSec: number) => void) | null) { backdrop = fn; },
     showZone,
     get frozen() { return frozen; },
@@ -280,8 +289,7 @@ export function createGame(o: GameOptions) {
       arriving = 0;
       session.leave();
       input.releaseAll();
-      for (const m of modules) m.dispose();
-      modules = [];
+      modules.unmount();
       highlighted = null;
       o.canvas.style.cursor = '';
       ring.update(0, null, 1, 0);
@@ -290,8 +298,7 @@ export function createGame(o: GameOptions) {
       cancelAnimationFrame(raf);
       session.leave();
       input.dispose();
-      for (const m of modules) m.dispose();
-      modules = [];
+      modules.unmount();
       actors.clear();
       ring.dispose();
       renderer.setEnvironment(null);

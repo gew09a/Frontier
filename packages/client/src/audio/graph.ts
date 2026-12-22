@@ -35,23 +35,34 @@ function compressor(ctx: BaseAudioContext, o: { threshold: number; knee: number;
 
 /** A clearing between rocks: a few early slaps and a dark half-second tail. */
 function roomImpulse(ctx: BaseAudioContext): AudioBuffer {
-  const len = Math.round(0.75 * SR), buf = ctx.createBuffer(2, len, SR);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = buf.getChannelData(ch), rnd = mulberry32(91 + ch);
-    let low = 0;
-    for (let i = 0; i < len; i++) {
-      const t = i / SR;
-      low += ((rnd() * 2 - 1) - low) * (0.42 * Math.exp(-t * 3.2) + 0.05);
-      d[i] = low * Math.exp(-t * 9.5) * Math.min(1, t * 90) * 0.5;
-    }
-    for (const [ms, g] of [[17 + ch * 5, 0.5], [31 - ch * 4, 0.34], [52 + ch * 7, 0.24], [79 - ch * 6, 0.15]] as const) { const i = Math.round((ms / 1000) * SR); d[i] = d[i]! + g; d[i + 1] = d[i + 1]! + g * 0.6; }
-    // Unit energy, so the send level alone says how wet the mix is.
-    let e = 0;
-    for (const v of d) e += v * v;
-    const k = 1 / Math.sqrt(e);
-    for (let i = 0; i < len; i++) d[i] = d[i]! * k;
-  }
+  // Any other buffer may have a rate of its own, but a convolver refuses one that is not the sound
+  // card's (44.1 kHz here, 48 on most Windows machines). So: composed at ours, delivered at theirs.
+  const rate = ctx.sampleRate, buf = ctx.createBuffer(2, Math.round(0.75 * rate), rate);
+  for (let ch = 0; ch < 2; ch++) buf.getChannelData(ch).set(atRate(roomChannel(ch), SR, rate, buf.length));
   return buf;
+}
+function roomChannel(ch: number): Float32Array {
+  const len = Math.round(0.75 * SR), d = new Float32Array(len), rnd = mulberry32(91 + ch);
+  let low = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / SR;
+    low += ((rnd() * 2 - 1) - low) * (0.42 * Math.exp(-t * 3.2) + 0.05);
+    d[i] = low * Math.exp(-t * 9.5) * Math.min(1, t * 90) * 0.5;
+  }
+  for (const [ms, g] of [[17 + ch * 5, 0.5], [31 - ch * 4, 0.34], [52 + ch * 7, 0.24], [79 - ch * 6, 0.15]] as const) { const i = Math.round((ms / 1000) * SR); d[i] = d[i]! + g; d[i + 1] = d[i + 1]! + g * 0.6; }
+  // Unit energy, so the send level alone says how wet the mix is.
+  let e = 0;
+  for (const v of d) e += v * v;
+  const k = 1 / Math.sqrt(e);
+  for (let i = 0; i < len; i++) d[i] = d[i]! * k;
+  return d;
+}
+/** An impulse response at another rate: same length in seconds, same loudness (more samples, each worth less). */
+export function atRate(d: Float32Array, from: number, to: number, length: number): Float32Array {
+  if (from === to) return d;
+  const out = new Float32Array(length), step = from / to;
+  for (let i = 0; i < length; i++) { const x = i * step, j = Math.floor(x), f = x - j; out[i] = ((d[j] ?? 0) * (1 - f) + (d[j + 1] ?? 0) * f) * step; }
+  return out;
 }
 
 /** Everything below -3 dBFS passes untouched; above it bends and never reaches the ceiling. */

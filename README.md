@@ -222,6 +222,7 @@ The first deletes the built-in database, the second the one in Docker. Both ask 
 | The Microsoft Visual C++ runtime is missing | Install [vc_redist.x64.exe](https://aka.ms/vs/17/release/vc_redist.x64.exe) from Microsoft, then try again. |
 | Packages are not installed, or made on another system | Delete the folder `node_modules` if there is one, then `npm install`. |
 | Settings in `.env` have no effect | The file may be called `.env.txt`, or be saved as UTF-16. The doctor says which. |
+| "The world does not open" | The message says where it stopped and why, if known. Reload once. If it comes back, the browser console (F12) has the details. |
 | The game is slow or the picture is coarse | Check that the browser uses the graphics card: type `chrome://gpu` in the address bar. Settings (Esc) has a quality switch. |
 | "The server cannot save right now" | The database is gone. Bring it back within a minute, or the server stops by itself. |
 
@@ -291,7 +292,7 @@ tests             Persistence, restart, production and browser tests, bots
 
 ## Known limits
 
-- **Never run on Windows by us.** It was built and tested on Linux. Every script was read with Windows in mind, but not tried there.
+- **Hardly seen on Windows.** It was built and tested on Linux. On Windows 11 the installation and the start of `npm run sandbox` are known to work; everything else was only read with Windows in mind.
 - The Docker container was never started by us either. The tests ran against PostgreSQL 16 without Docker, and against the built-in one.
 - No test had a graphics card or a loudspeaker. How it feels at 60 frames or more, and how it sounds, is for you to judge.
 - The world stands still while the server is off.
