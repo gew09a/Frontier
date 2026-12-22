@@ -42,6 +42,8 @@ export function serpentMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, see
       // The front rides the same wave, damped: the head stays on its prey.
       add(p, CH.hipX, plan.amp * 0.4 * s * w); add(p, CH.hipRy, -plan.amp * 0.4 * k * Math.cos(k * dist) * w * 0.7); add(p, CH.chRy, plan.amp * 0.3 * k * Math.cos(k * dist) * w);
       add(p, CH.spRx, set.gait.lean * fast * w); add(p, CH.chRx, -set.gait.lean * 0.4 * fast * w); add(p, CH.hdRx, -set.gait.lean * 0.6 * fast * w); add(p, CH.chRy, spin * 0.06); add(p, CH.draw, -0.55 * w);
+      // Burrowers go under when they are in a hurry.
+      add(p, CH.hipY, -set.gait.bob * w);
     },
     air(p, a, u) { add(p, CH.spRx, -a * 0.3 * u); add(p, CH.hipY, a * 0.1); },
     flinch(p, e, back, side) { add(p, CH.spRx, -0.24 * e * back); add(p, CH.chRx, -0.34 * e * back); add(p, CH.hdRx, 0.44 * e * back); add(p, CH.chRy, 0.4 * e * side); add(p, CH.hdRz, 0.3 * e * side); add(p, CH.jaw, 0.5 * e); },

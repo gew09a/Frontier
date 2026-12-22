@@ -5,6 +5,7 @@ import type { Joint } from './rig.ts';
 import type { SecondaryInput } from './secondary.ts';
 
 const E = new THREE.Euler(0, 0, 0, 'YXZ');
+const AXIS = new THREE.Vector3();
 const clamp = THREE.MathUtils.clamp;
 
 /** The drives of plansMore.ts. `px, py, pz` is the bone's own place under its parent, `y0` its height in the rest pose. No state: everything follows from time and pose. */
@@ -45,6 +46,11 @@ export function driveMore(d: MoreDrive, b: Joint, px: number, py: number, pz: nu
       const c = Math.floor(t * d.rate) + slot * 7, h = Math.sin(c * 127.1 + slot * 31.7) * 43758.5453, on = alive > 0.4 && h - Math.floor(h) < d.duty + i.cast * 0.45;
       b.scale.setScalar(on ? 1 : 0.0001);
       b.quaternion.setFromEuler(E.set(0, (h - Math.floor(h)) * 9, 0));
+      break;
+    }
+    case 'petal': {
+      const a = p[CH.jaw]! * d.wide + 0.04 * Math.sin(t * 2.3 + slot) * alive;
+      b.quaternion.setFromAxisAngle(AXIS.set(Math.cos(d.yaw), 0, -Math.sin(d.yaw)), a);
       break;
     }
     case 'stretch': {

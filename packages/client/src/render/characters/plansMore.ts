@@ -26,6 +26,8 @@ export type MoreDrive =
   | { k: 'pulse'; amount: number; rate: number; /** Beats like a heart instead of breathing. */ beat?: boolean }
   /** Lightning: there for a moment, gone for longer. More of it while casting. */
   | { k: 'flicker'; rate: number; duty: number }
+  /** One of several jaws round a mouth: folds outward, away from the middle, with the `jaw` channel. */
+  | { k: 'petal'; yaw: number; wide: number }
   /** Shot out along z by the `draw` channel: tongues. Drawn one unit long. */
   | { k: 'stretch'; len: number };
 
