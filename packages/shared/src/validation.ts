@@ -3,6 +3,7 @@ import { NODE_IDS, type NodeId } from './data/nodes.ts';
 import { dmDirectiveSchema } from './dm.ts';
 import { isReservedName } from './names.ts';
 import type { ClientMsg } from './protocol.ts';
+import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
 
 /**
  * Shape-level validation of every client message. The server's net/validate.ts is the only
@@ -23,6 +24,7 @@ const classId = z.enum(['warrior', 'mage', 'ranger']);
 const command = z.tuple([id, unit, unit, finite.refine((v) => Math.abs(v) < 1000), z.number().int().min(0).max(7)]);
 
 const dev = z.discriminatedUnion('k', [
+  ...partyDevSchemas,
   z.strictObject({ k: z.literal('scene'), id: z.enum(['briarvale', 'combat_sandbox', 'player_town', 'frontier_skirmish', 'active_siege', 'ai_stronghold']) }),
   z.strictObject({ k: z.literal('teleport'), x: world, z: world }),
   z.strictObject({ k: z.literal('level'), level: z.number().int().min(1).max(20) }),
@@ -68,6 +70,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('train'), abil: key }),
   z.strictObject({ t: z.literal('useGood'), id: key }),
   z.strictObject({ t: z.literal('respawn') }),
+  ...partyMsgSchemas,
   z.strictObject({ t: z.literal('chat'), text: z.string().trim().min(1).max(200) }),
   z.strictObject({ t: z.literal('ping'), c: finite }),
   z.strictObject({ t: z.literal('dev'), cmd: dev }),

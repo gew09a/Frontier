@@ -8,8 +8,9 @@ import { VALE_SPAWN } from './vale/people.ts';
 import { VALE_BOUNDS } from './vale/terrain.ts';
 import { VALE_CLIMB, valeHeight } from './vale/relief.ts';
 import { valeSpawns } from './vale/wild.ts';
+import { DUNGEONS, dungeonZone, type DungeonId } from './dungeons/index.ts';
 
-export type ZoneId = 'sandbox' | 'frontier' | 'briarvale' | 'continent';
+export type ZoneId = 'sandbox' | 'frontier' | 'briarvale' | 'continent' | DungeonId;
 
 export interface EnemySpawn {
   enemy: EnemyId;
@@ -31,6 +32,8 @@ export interface ZoneDef {
   height(x: number, z: number): number;
   /** Rise over run a player can walk up. Left out: every slope there is. */
   climb?: number;
+  /** Indoors: floors further apart than this are different storeys. Nobody sees, hits or notices anybody across. */
+  storey?: number;
 }
 
 /** Soft rolling ground, flattened near the spawn so the first steps feel clean. */
@@ -110,8 +113,8 @@ export const CONTINENT: ZoneDef = {
   climb: CONTINENT_CLIMB,
 };
 
-export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT };
+export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
 
 export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
-  return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height, zone.climb);
+  return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height, zone.climb, zone.storey);
 }

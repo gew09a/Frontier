@@ -13,6 +13,8 @@ export interface CollisionWorld {
   height(x: number, z: number): number;
   /** Steepest rise over run a person can walk up. Where it is set, cliffs stop feet and hills stop sight. */
   readonly climb?: number;
+  /** See ZoneDef.storey. */
+  readonly storey?: number;
 }
 
 /** A collision world whose geometry can change while it is in use. */
@@ -28,7 +30,7 @@ export interface MutableCollisionWorld extends CollisionWorld {
 const CELL = 8;
 
 /** Uniform-grid collider index. */
-export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number, climb?: number): MutableCollisionWorld {
+export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number, climb?: number, storey?: number): MutableCollisionWorld {
   const cells = new Map<number, Collider[]>();
   const key = (cx: number, cz: number) => (cx + 4096) * 8192 + (cz + 4096);
   const eachCell = (c: Collider, visit: (k: number) => void) => {
@@ -48,6 +50,7 @@ export function createCollisionWorld(bounds: Bounds, colliders: readonly Collide
     bounds,
     height,
     ...(climb === undefined ? {} : { climb }),
+    ...(storey === undefined ? {} : { storey }),
     query: (x, z) => cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? none,
     swap(remove, fresh) {
       const gone = new Set(remove);
@@ -120,6 +123,7 @@ export function lineOfSightBlocked(world: CollisionWorld, ax: number, az: number
   const dx = bx - ax, dz = bz - az;
   const len = Math.hypot(dx, dz);
   if (len < 0.01) return false;
+  if (world.storey !== undefined && Math.abs(world.height(ax, az) - world.height(bx, bz)) > world.storey) return true;
   if (world.climb !== undefined && hillBetween(world, ax, az, bx, bz, len)) return true;
   const steps = Math.ceil(len / 0.4);
   for (let i = 1; i < steps; i++) {

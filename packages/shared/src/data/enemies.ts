@@ -1,7 +1,8 @@
 import type { EnemyAbilityDef, School } from './types.ts';
+import { ABBEY_ABILITIES, ABBEY_ENEMIES, type AbbeyEnemyId } from '../dungeons/abbey/people.ts';
 import { VALE_ENEMIES, VALE_ENEMY_ABILITIES, type ValeEnemyId } from './valeEnemies.ts';
 
-export type EnemyId = 'skirmisher' | 'cultist' | 'brute' | 'champion' | 'cinderling' | 'commander' | 'worldboss' | ValeEnemyId;
+export type EnemyId = 'skirmisher' | 'cultist' | 'brute' | 'champion' | 'cinderling' | 'commander' | 'worldboss' | ValeEnemyId | AbbeyEnemyId;
 
 export interface EnemyDef {
   id: EnemyId;
@@ -92,7 +93,7 @@ const abilityList: EnemyAbilityDef[] = [
   },
 ];
 
-export const ENEMY_ABILITIES: Readonly<Record<string, EnemyAbilityDef>> = Object.fromEntries([...abilityList, ...VALE_ENEMY_ABILITIES].map((a) => [a.id, a]));
+export const ENEMY_ABILITIES: Readonly<Record<string, EnemyAbilityDef>> = Object.fromEntries([...abilityList, ...VALE_ENEMY_ABILITIES, ...ABBEY_ABILITIES].map((a) => [a.id, a]));
 
 export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
   skirmisher: {
@@ -131,4 +132,5 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
     auto: { range: 5.8, intervalMs: 2600, base: 10, coeff: 1.05, school: 'physical', impactDelayMs: 450 }, abilities: ['e_sweeping_blade', 'e_cinderfall', 'e_ground_slam', 'e_dread_bolt', 'e_call_cinders'], abilityGapMs: [1500, 2500], stunImmune: true, xp: 1500, loot: 'boss', spoils: 'raider',
   },
   ...VALE_ENEMIES,
+  ...ABBEY_ENEMIES,
 };

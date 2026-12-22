@@ -1,3 +1,4 @@
+import { ABBEY_AURAS } from '../dungeons/abbey/people.ts';
 import type { AuraDef } from './types.ts';
 
 const list: AuraDef[] = [
@@ -34,7 +35,7 @@ const list: AuraDef[] = [
   { id: 'rested', name: 'Well Rested', desc: 'Experience from kills increased by 25%.', school: 'holy', harmful: false, durationMs: 1_200_000, maxStacks: 1, xpMult: 1.25 },
 ];
 
-export const AURAS: Readonly<Record<string, AuraDef>> = Object.fromEntries(list.map((a) => [a.id, a]));
+export const AURAS: Readonly<Record<string, AuraDef>> = Object.fromEntries([...list, ...ABBEY_AURAS].map((a) => [a.id, a]));
 
 /** Given to players when they respawn. */
 export const RESPAWN_AURA = 'spawn_shield';

@@ -10,6 +10,7 @@ import type { VendorId } from './data/vendors.ts';
 import type { AreaId } from './vale/terrain.ts';
 import type { Look, PersonId, Service } from './vale/people.ts';
 import type { ThingId } from './vale/things.ts';
+import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
 
 /**
  * Wire protocol. JSON text frames, one message per frame.
@@ -51,6 +52,7 @@ export type ClientMsg =
   | { t: 'useGood'; id: string }
   | { t: 'respawn' }
   | { t: 'chat'; text: string }
+  | PartyClientMsg
   | { t: 'ping'; c: number }
   /** Refused unless the server runs with dev commands enabled. */
   | { t: 'dev'; cmd: DevCommand };
@@ -58,6 +60,7 @@ export type ClientMsg =
 export type SceneId = 'briarvale' | 'combat_sandbox' | 'player_town' | 'frontier_skirmish' | 'active_siege' | 'ai_stronghold';
 
 export type DevCommand =
+  | PartyDevCommand
   | { k: 'scene'; id: SceneId }
   | { k: 'teleport'; x: number; z: number }
   | { k: 'level'; level: number }
@@ -176,6 +179,9 @@ export type GameEvent =
   | { e: 'discovered'; area: AreaId }
   /** `leap`: a wind-up that ends in this leap. It lands when the warning does, so it starts before the `fire`. */
   | { e: 'dash'; id: number; leap?: { abil: string; x: number; z: number; yaw: number } }
+  /** Something moves across a room (see HazardDef). Where it is follows from the time alone. */
+  | { e: 'haz'; id: number; hazard: string; x: number; z: number; yaw: number; x2: number; z2: number; yaw2: number; /** When it is announced, when it sets off, when it is over. */ at: number; start: number; end: number }
+  | { e: 'hazStop'; id: number }
   | { e: 'say'; id: number; text: string };
 
 export interface InventoryState { bag: ItemInstance[]; gear: Record<GearSlot, ItemInstance | null>; total: ItemStats; /** Copper. */ coins: number; /** Good → how many. Never zero. */ goods: Goods }
@@ -250,7 +256,7 @@ export interface WireTale {
 export interface TaleOffer { id: string; status: 'available' | 'active' | 'ready' | 'level' | 'full' }
 
 /** Things the client can press F on. Sent as entities of kind 'npc' or 'object'; `d` is one of these. */
-export type InteractableId = 'elder' | 'merchant' | 'guard' | 'villager' | 'supply_crate' | 'storehouse_chest' | 'siege_engine' | 'war_standard'
+export type InteractableId = /** A lever, a chest, a book or a way out in a dungeon: `meta.fixture` says which kind. `d` is `fixture_<kind>`. */ 'fixture' | 'elder' | 'merchant' | 'guard' | 'villager' | 'supply_crate' | 'storehouse_chest' | 'siege_engine' | 'war_standard'
   /** Travels to another zone. In the frontier and in Briarvale it stands on the waystone building. */
   | 'waystone'
   /** Somebody with a name, in Briarvale: `meta.who` says who. `d` on the wire is their Look. */
@@ -266,7 +272,7 @@ export type SceneryId = 'war_tent' | 'ember_brazier';
 /** `EntityFull.meta` of npcs and objects, as this viewer sees them. */
 export interface InteractMeta {
   /** What F does here, or null when it does nothing for this player right now. */
-  use: 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | /** Open the storehouse. */ 'bank' | /** Work on something a tale needs. */ 'work' | null;
+  use: /** A lever, a chest, a page to read. */ 'fixture' | 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | /** Open the storehouse. */ 'bank' | /** Work on something a tale needs. */ 'work' | null;
   /** This viewer can do something with it right now. No prompt and no marker otherwise. */
   usable: boolean;
   /** Channel length; 0 = at once. */
@@ -283,6 +289,8 @@ export interface InteractMeta {
   services?: string;
   /** Words for the key prompt, where the general ones will not do. */
   prompt?: string;
+  /** Dungeons: what it is. Its state is in WireDungeon.used. */
+  fixture?: string;
 }
 
 export interface SnapMsg {
@@ -325,6 +333,7 @@ export type ServerMsg =
   | { t: 'tales'; log: WireTale[]; done: string[] }
   /** Answer to interacting with a quest giver. */
   | { t: 'offers'; npc: number; node: NodeId; quests: QuestOffer[] }
-  | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' }
+  | PartyServerMsg
+  | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { t: 'error'; code: string; message: string };
