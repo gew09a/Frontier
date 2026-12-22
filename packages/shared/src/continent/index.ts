@@ -1,9 +1,14 @@
 import { type BiomeId, type BiomeMix, type Land, type RegionId, type RoadLine, type Site, type WaterAt } from './api.ts';
+import { forgetCells } from './ground.ts';
 import { STUB_LAND } from './stub.ts';
 import type { ScatterProp } from '../frontier/layout.ts';
 
 export * from './api.ts';
 export * from './regions.ts';
+export * from './ground.ts';
+export * from './collision.ts';
+export * from './wild.ts';
+export * from './ways.ts';
 export * from './growth.ts';
 export * from './growthCell.ts';
 export { STUB_LAND } from './stub.ts';
@@ -11,7 +16,7 @@ export { createLand, GROUND_CELL, WATER_KINDS, type LandMeta, type LayerMeta, ty
 
 let land: Land = STUB_LAND;
 /** Puts the real land in place of the made-up one. Once per process, before anybody asks. */
-export function installLand(l: Land): void { land = l; }
+export function installLand(l: Land): void { land = l; forgetCells(); }
 /** The land itself, for bulk questions (`sampleGrid`, rivers, lakes). */
 export const theLand = (): Land => land;
 export const landInstalled = (): boolean => land !== STUB_LAND;

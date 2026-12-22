@@ -7,6 +7,14 @@ const MIN_DISTANCE = 2.2;
 const MAX_DISTANCE = 17;
 const DEFAULT_DISTANCE = 9;
 const MOURNING_DISTANCE = 13;
+/** In the air one is there for the view: further back, and as far as one likes. */
+const AIR_DISTANCE = 21, AIR_MIN = 8, AIR_MAX = 75;
+/** Metres further back per m/s, up to that many: speed is seen by how the mount pulls away. */
+const AIR_PULL = 0.09, AIR_PULL_MAX = 12;
+/** Up and down as far as the neck goes: forward is where one looks. */
+const AIR_MIN_PITCH = -1.2, AIR_MAX_PITCH = 1.45;
+/** Above this nothing stands between the camera and the rider. */
+const NOTHING_ABOVE_M = 90;
 /** Up to this height the ordinary view shows an enemy from head to toe at any zoom. */
 const GIANT_FROM = 3.6;
 const GIANT_BACK = 1.5;
@@ -21,6 +29,8 @@ const KEY_PITCH_RATE = 1.3;
 const PIVOT_HEIGHT = 1.65;
 const CLEARANCE = 0.35;
 const PROBE_STEP = 0.3;
+/** However far back the camera is, no more looks than this at what is in between. */
+const PROBES = 70;
 /** Things lower than this never hide anyone. */
 const TALL_M = 1.9;
 /** How near the sight line a wall has to be to open up, and how far it must be again to close. */
@@ -70,6 +80,8 @@ export interface OrbitCamera {
   update(dt: number, x: number, y: number, z: number): void;
   /** Fighting something this tall (m; 0 = nothing out of the ordinary): stand back and look up a little. Eased; the angle stays the player's. */
   setGiant(height: number): void;
+  /** On a flying mount, at this speed: further back, and free to look straight up and down. Comes and goes gently. */
+  setFlight(on: boolean, speed: number): void;
   /** Defeated: drift back and up from the body until told otherwise. */
   setMourning(on: boolean): void;
   /** Put everything where it wants to be without easing (spawn, teleport). */
@@ -93,6 +105,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   /** Metres above GIANT_FROM, eased. */
   let giant = 0, giantTarget = 0;
   let mourning = 0, mourningTarget = 0;
+  /** What the wheel asks for in the air; on foot it stays as it was. */
+  let wantedAir = AIR_DISTANCE, air = 0, airTarget = 0, pull = 0, pullTarget = 0;
   let trauma = 0;
   let time = 0;
   const pivot = new THREE.Vector3();
@@ -102,8 +116,9 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   const freeLength = (pitch: number, length: number): number => {
     if (!world) return length;
     const dx = -Math.sin(self.yaw) * Math.cos(pitch), dy = Math.sin(pitch), dz = -Math.cos(self.yaw) * Math.cos(pitch);
-    for (let d = PROBE_STEP; d <= length; d += PROBE_STEP) {
-      if (pivot.y + dy * d < world.height(pivot.x + dx * d, pivot.z + dz * d) + CLEARANCE) return Math.max(0.6, d - PROBE_STEP);
+    const step = Math.max(PROBE_STEP, length / PROBES);
+    for (let d = step; d <= length; d += step) {
+      if (pivot.y + dy * d < world.height(pivot.x + dx * d, pivot.z + dz * d) + CLEARANCE) return Math.max(0.6, d - step);
     }
     return length;
   };
@@ -124,7 +139,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     for (const s of slots) s.seen = false;
     const eye = camera.position;
     const dx = eye.x - pivot.x, dy = eye.y - pivot.y, dz = eye.z - pivot.z;
-    const steps = world ? Math.ceil(Math.hypot(dx, dy, dz) / PROBE_STEP) : 0;
+    const steps = !world || (airTarget > 0 && Math.min(pivot.y, eye.y) > world.height(pivot.x, pivot.z) + NOTHING_ABOVE_M) ? 0 : Math.min(PROBES, Math.ceil(Math.hypot(dx, dy, dz) / PROBE_STEP));
     for (let i = 1; i <= steps; i++) {
       const t = i / steps, x = pivot.x + dx * t, y = pivot.y + dy * t, z = pivot.z + dz * t;
       for (const c of world!.query(x, z, BLOCK_FAR)) {
@@ -156,6 +171,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     }
   };
 
+  const minPitch = (): number => (airTarget > 0 ? AIR_MIN_PITCH : MIN_PITCH), maxPitch = (): number => (airTarget > 0 ? AIR_MAX_PITCH : MAX_PITCH);
+
   const self: OrbitCamera = {
     yaw: 0,
     pitch: 0.37,
@@ -165,33 +182,40 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     look(dx, dy) {
       const k = RADIANS_PER_PX * settings.mouseSensitivity;
       self.yaw -= dx * k;
-      self.pitch = Math.max(MIN_PITCH, Math.min(MAX_PITCH, self.pitch + dy * k));
+      self.pitch = Math.max(minPitch(), Math.min(maxPitch(), self.pitch + dy * k));
     },
     zoom(steps) {
       // Proportional steps: fine control up close, quick travel far out.
-      wanted = Math.max(MIN_DISTANCE, Math.min(MAX_DISTANCE, wanted + steps * ZOOM_STEP * (0.4 + wanted * 0.09)));
+      if (airTarget > 0) wantedAir = Math.max(AIR_MIN, Math.min(AIR_MAX, wantedAir + steps * ZOOM_STEP * (0.4 + wantedAir * 0.11)));
+      else wanted = Math.max(MIN_DISTANCE, Math.min(MAX_DISTANCE, wanted + steps * ZOOM_STEP * (0.4 + wanted * 0.09)));
     },
     keyTurn(turn, pitch, dt) {
       if (turn) self.yaw -= turn * KEY_TURN_RATE * dt;
-      if (pitch) self.pitch = Math.max(MIN_PITCH, Math.min(MAX_PITCH, self.pitch + pitch * KEY_PITCH_RATE * dt));
+      if (pitch) self.pitch = Math.max(minPitch(), Math.min(maxPitch(), self.pitch + pitch * KEY_PITCH_RATE * dt));
     },
     shake(amount) { trauma = Math.min(1, trauma + Math.max(0, amount)); },
     setWorld(w) { world = w; },
     setObstacles(list) { obstacles = list; },
     setGiant(height) { giantTarget = Math.min(3, Math.max(0, height - GIANT_FROM)); },
+    setFlight(on, speed) { airTarget = on ? 1 : 0; pullTarget = on ? Math.min(AIR_PULL_MAX, speed * AIR_PULL) : 0; },
     setMourning(on) { mourningTarget = on ? 1 : 0; },
     update(dt, x, y, z) {
       time += dt;
       mourning += (mourningTarget - mourning) * damp(0.9, dt);
       zoomed += (wanted - zoomed) * damp(0.045, dt);
       giant += (giantTarget - giant) * damp(0.45, dt);
-      const reach = zoomed + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed);
+      air += (airTarget - air) * damp(0.35, dt);
+      if (air < 1e-3 && airTarget === 0) air = 0;
+      pull += (pullTarget - pull) * damp(0.5, dt);
+      // Back on the ground the neck finds its way back by itself.
+      if (airTarget === 0) self.pitch += (Math.max(MIN_PITCH, Math.min(MAX_PITCH, self.pitch)) - self.pitch) * damp(0.12, dt);
+      const reach = zoomed + (wantedAir - zoomed) * air + pull + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed);
       const sy = Math.sin(self.yaw), cy = Math.cos(self.yaw);
       // Closing in, the pivot rises to the head and the view levels out over the shoulder.
       const near = 1 - Math.min(1, (zoomed - MIN_DISTANCE) / 6);
       pivot.set(x, y + PIVOT_HEIGHT + near * 0.15, z);
 
-      const pitch = Math.min(MAX_PITCH, self.pitch + mourning * 0.28);
+      const pitch = Math.min(maxPitch(), self.pitch + mourning * 0.28);
       const cp = Math.cos(pitch), sp = Math.sin(pitch);
       const bx = -sy * cp, by = sp, bz = -cy * cp;
 
@@ -227,6 +251,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       clear = 1;
       blocked = 0;
       for (const s of slots) { s.of = null; s.w = 0; }
+      air = airTarget; pull = pullTarget;
       giant = giantTarget = 0;
       mourning = mourningTarget = 0;
       trauma = 0;

@@ -1,7 +1,7 @@
 import { AURAS, auraMods, type WireAura } from '@frontier/shared';
 import type { Entity } from '../entities.ts';
 import { forEach } from '../faults.ts';
-import { emitAt, type Zone } from '../zone.ts';
+import { emitAt, rouse, type Zone } from '../zone.ts';
 import { damage, heal } from './damage.ts';
 import { NEUTRAL_MODS, type ActiveAura, type Attacker } from './model.ts';
 import { stopCasting } from './stopCasting.ts';
@@ -21,6 +21,7 @@ export function applyAura(zone: Zone, e: Entity, id: string, by: Attacker, at: n
   const def = AURAS[id];
   if (!def) throw new Error(`unknown aura ${id}`);
   if (def.stun && e.kind === 'enemy' && e.def.stunImmune) return;
+  rouse(zone, e);
   const old = e.activeAuras.find((a) => isSame(a, id, by.id));
   const every = def.tick?.everyMs ?? Infinity;
   let end = def.durationMs > 0 ? at + def.durationMs : Infinity;
@@ -63,7 +64,7 @@ export function dropPeacefulAuras(zone: Zone, e: Entity): void {
 }
 
 /** Periodic effects and expiry. */
-export const runAuras = (zone: Zone): void => forEach(zone, zone.entities, 'effects', tickAuras);
+export const runAuras = (zone: Zone): void => forEach(zone, zone.lively, 'effects', tickAuras);
 
 function tickAuras(zone: Zone, e: Entity): void {
   if (e.activeAuras.length === 0) return;

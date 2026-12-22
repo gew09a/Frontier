@@ -11,6 +11,7 @@ import { WorldChannel } from './WorldChannel.ts';
 import type { EventDirector } from './combat/EventDirector.ts';
 import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
+import { readSlash } from './slash.ts';
 import type { GameEntity, GameState } from './State.ts';
 
 /** What the server calls the wait before a thing gives way. */
@@ -181,6 +182,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     castAbility(abil, targetOverride) {
       const def = ABILITIES[abil];
       if (!def || def.classId !== state.classId || !state.connected) return;
+      if (prediction.flying) { bus.emit({ e: 'local:castFail', abil, reason: 'mounted' }); return; }
       // A frontal cone should hit what I am fighting even while my feet are running elsewhere.
       if (def.area.k === 'frontCone' && isLiveEnemy(state.target) && distanceTo(state.target) < def.area.r) {
         const now = performance.now();
@@ -222,7 +224,23 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     train(abil) { send({ t: 'train', abil }); },
     useGood(id) { send({ t: 'useGood', id }); },
     respawn() { send({ t: 'respawn' }); },
-    chat(text) { const s = text.trim().slice(0, 200); if (s) send({ t: 'chat', text: s }); },
+    way(to) { send({ t: 'way', to }); },
+    fly(on = !prediction.flying) {
+      if (!state.dev || !state.connected || on === prediction.flying || !state.me || state.me.state === 'dead') return;
+      if (caster.stop() || channel.stop()) send({ t: 'stopCast' });
+      // Everything up to this step first: the server takes off on the very same one.
+      d.flush();
+      send({ t: 'dev', cmd: { k: 'fly', on, seq: prediction.ride(on) } });
+    },
+    chat(text) {
+      const s = text.trim().slice(0, 200), slash = readSlash(s);
+      if (!s) return;
+      if (!slash) return send({ t: 'chat', text: s });
+      if (!state.dev) bus.emit({ e: 'local:notice', text: 'This server takes no commands', kind: 'error' });
+      else if (slash.t === 'fly') intents.fly(slash.on ?? undefined);
+      else if (slash.t === 'dev') send({ t: 'dev', cmd: slash.cmd });
+      else bus.emit(slash.error ? { e: 'local:notice', text: slash.text, kind: 'error' } : { e: 'local:chat', from: '', text: slash.text, ch: 'system' });
+    },
     dev(cmd) { if (state.dev) send({ t: 'dev', cmd }); },
 
     interactNearest() {

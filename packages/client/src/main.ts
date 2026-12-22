@@ -1,5 +1,6 @@
 import type { ClassId, SceneId, ZoneId } from '@frontier/shared';
 import { installGameDebug } from './debug/gameDebug.ts';
+import { createDevBar, type DevBar } from './debug/devBar.ts';
 import { createDebugOverlay, type DebugOverlay } from './debug/overlay.ts';
 import { createAccountApi } from './game/account/api.ts';
 import { createAccountFlow, type Front } from './game/account/flow.ts';
@@ -22,7 +23,7 @@ const params = readParams(location.search);
 
 let front: Front | null = null;
 let backdrop: EntryScene | null = null;
-let overlay: DebugOverlay | null = null;
+let overlay: DebugOverlay | null = null, devBar: DevBar | null = null;
 let entered = false;
 
 const DOWNLOAD_FAILED = 'Parts of the game could not be downloaded. Check your connection and try again.';
@@ -51,7 +52,7 @@ const game: Game = createGame({
   },
   onRefused(message, code) { leave(); front?.refused(message, code); },
   onLeaveWorld() { leave(); front?.open(); },
-  onToggleDebug: () => overlay?.toggle(),
+  onToggleDebug: () => { if (overlay) devBar?.show(overlay.toggle()); },
 });
 const notice = createConnectionNotice(uiRoot), travel = createCover(uiRoot);
 let share = 0;
@@ -60,6 +61,7 @@ window.addEventListener('error', (e) => arrival.failed(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => arrival.failed(e.reason));
 setInterval(() => arrival.check(performance.now()), 1000);
 overlay = createDebugOverlay(uiRoot, installGameDebug(game));
+devBar = createDevBar(uiRoot, game);
 watchGraphics(uiRoot, game.renderer);
 
 function leave(): void {

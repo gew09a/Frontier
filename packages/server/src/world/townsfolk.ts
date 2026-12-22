@@ -31,7 +31,7 @@ export function populateNode(w: LivingWorld, id: NodeId): void {
   // Goods are there at every size, even among ruins: a supply run can always be finished.
   put('storehouse_chest', 'Storehouse', storehouse.x, storehouse.z, 0.9);
   put('supply_crate', 'Supply Crate', storehouse.x + 1.9, storehouse.z + 0.6, 0.4);
-  if (w.travel && id === 'dawnhold') people.push(...stonesOfDawnhold(zone));
+  if (w.travel && id === 'dawnhold') people.push(...stonesOfDawnhold(zone, w.continent));
   if (!isRefuge(s)) return;
 
   const rng = mulberry32(hashString(`${id}:folk:${s.tier}`));

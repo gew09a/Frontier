@@ -2,7 +2,7 @@ import { performance } from 'node:perf_hooks';
 import { WebSocket } from 'ws';
 import { createDelayLine } from '../../packages/server/src/net/latency.ts';
 import {
-  ABILITIES, INPUT_DT, collisionForZone, copyMoveState, createMoveState, createPace, frontierColliders, headingOf, initialNodeStates, paceAt, startDash, stepMovement, ZONES,
+  ABILITIES, FLYING, INPUT_DT, ON_FOOT, collisionForZone, copyMoveState, createMoveState, createPace, endFlight, frontierColliders, headingOf, initialNodeStates, paceAt, startDash, startFlight, stepMovement, ZONES,
   type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type GameEvent, type MoveCommand, type MoveState, type NodeId, type Pace, type NodeStates, type QuestOffer,
   type SelfMove, type SelfState, type ServerMsg, type SnapMsg, type WireCommand, type WireNode, type WireQuest, type ZoneDef,
 } from '@frontier/shared';
@@ -34,7 +34,7 @@ export interface BotOptions {
   frozen?: () => boolean;
 }
 
-export interface BotInput { mx: number; mz: number; yaw: number; jump: boolean }
+export interface BotInput { mx: number; mz: number; yaw: number; jump: boolean; /** Flying: up and down, and at full speed. */ my?: number; fast?: boolean }
 
 export interface ReconcileStats { count: number; mean: number; p95: number; max: number }
 /** Corrections nobody can predict: thrown aside by a boss, moved out of a new wall, stopped by death, or this process itself stood still. */
@@ -82,6 +82,8 @@ export interface Bot {
   step(cmd: Omit<WireCommandParts, 'seq'>): number;
   /** Press an ability. Dashes are predicted on their exact step, like the browser client does. */
   cast(abil: string, target?: number | null): number;
+  /** Dev: onto the flying mount or off it, on the same step here and there. */
+  fly(on: boolean): void;
   /** Estimated server clock, the one all event times are on. */
   serverNow(): number;
   moveToward(x: number, z: number): number;
@@ -95,7 +97,7 @@ export interface Bot {
   cut(): void;
 }
 
-interface WireCommandParts { seq: number; mx: number; mz: number; yaw: number; jump: boolean }
+interface WireCommandParts { seq: number; mx: number; mz: number; yaw: number; jump: boolean; my?: number; fast?: boolean }
 
 const round4 = (v: number): number => Math.round(v * 1e4) / 1e4;
 const POLL_MS = 8;
@@ -150,11 +152,12 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   const step: Bot['step'] = (c) => {
     if (!state || !world) throw new Error('bot has not joined yet');
     // Rounded before use, so both sides simulate the very same numbers.
-    const cmd: MoveCommand = { seq: ++seq, mx: round4(c.mx), mz: round4(c.mz), yaw: round4(c.yaw), jump: c.jump };
+    const cmd: MoveCommand = { seq: ++seq, mx: round4(c.mx), mz: round4(c.mz), yaw: round4(c.yaw), jump: c.jump, my: state.mode === FLYING ? round4(c.my ?? 0) : 0, fast: state.mode === FLYING && c.fast === true };
     stepMovement(state, cmd, paceAt(pace, cmd.seq), world);
     heading = headingOf(cmd);
     pending.push(cmd);
-    outgoing.push([cmd.seq, cmd.mx, cmd.mz, cmd.yaw, cmd.jump ? 1 : 0]);
+    const flags = (cmd.jump ? 1 : 0) | (cmd.fast ? 2 : 0);
+    outgoing.push(cmd.my ? [cmd.seq, cmd.mx, cmd.mz, cmd.yaw, flags, cmd.my] : [cmd.seq, cmd.mx, cmd.mz, cmd.yaw, flags]);
     return cmd.seq;
   };
 
@@ -174,6 +177,15 @@ export function createBot(opts: BotOptions): Promise<Bot> {
       startDash(state, Math.sin(d.yaw), Math.cos(d.yaw), d.distance, d.seconds, d.hop);
     }
     return req;
+  };
+
+  const mounts: { seq: number; on: boolean }[] = [];
+  const mount = (s: MoveState, on: boolean): void => { if (on) startFlight(s); else endFlight(s, world!); };
+  const fly: Bot['fly'] = (on) => {
+    flush();
+    send({ t: 'dev', cmd: { k: 'fly', on, seq } });
+    mounts.push({ seq, on });
+    if (state) mount(state, on);
   };
 
   const poll = (): void => {
@@ -205,6 +217,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     pending.length = 0;
     outgoing.length = 0;
     dashes.length = 0;
+    mounts.length = 0;
     spent.clear();
   };
   const zoneDef = (zone: string): ZoneDef => {
@@ -222,11 +235,15 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     while (drop < pending.length && pending[drop]!.seq <= m.ack) drop++;
     pending.splice(0, drop);
     const x = state.x, y = state.y, z = state.z;
-    copyMoveState({ x: m.x, y: m.y, z: m.z, vx: m.vx, vy: m.vy, vz: m.vz, yaw: state.yaw, grounded: m.g, dashT: m.dT, dashVx: m.dx, dashVz: m.dz }, state);
+    copyMoveState({ x: m.x, y: m.y, z: m.z, vx: m.vx, vy: m.vy, vz: m.vz, yaw: state.yaw, grounded: m.g, dashT: m.dT, dashVx: m.dx, dashVz: m.dz, mode: m.m ?? ON_FOOT }, state);
     while (dashes.length > 0 && dashes[0]!.seq <= m.ack) dashes.shift();
+    // Pressed on the very command the server stands at: whether it has seen that yet, its own word tells.
+    while (mounts.length > 0 && (mounts[0]!.seq < m.ack || (mounts[0]!.seq === m.ack && mounts[0]!.on === (m.m === FLYING)))) mounts.shift();
+    for (const f of mounts) if (f.seq === m.ack) mount(state, f.on);
     for (const cmd of pending) {
       stepMovement(state, cmd, paceAt(pace, cmd.seq), world);
       for (const d of dashes) if (d.seq === cmd.seq) startDash(state, Math.sin(d.yaw), Math.cos(d.yaw), d.distance, d.seconds, d.hop);
+      for (const f of mounts) if (f.seq === cmd.seq) mount(state, f.on);
     }
     const metres = Math.hypot(state.x - x, state.y - y, state.z - z);
     if (me?.st === 'dead') { if (metres > 0.01) remember(forced, { why: 'died', metres }); return; }
@@ -329,7 +346,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     onSnap: null,
     onCorrection: null,
     onMessage: null,
-    send, sendRaw, step, cast,
+    send, sendRaw, step, cast, fly,
     serverNow: () => performance.now() + offset,
     moveToward(x, z) {
       const dx = x - state!.x, dz = z - state!.z, d = Math.hypot(dx, dz);

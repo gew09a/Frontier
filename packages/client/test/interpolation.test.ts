@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { INTERP_DELAY_MS, TICK_MS } from '@frontier/shared';
 import { EntityTrack, InterpolationClock, type InterpolatedPose } from '../src/net/Interpolation.ts';
 
-const pose = (): InterpolatedPose => ({ x: 0, z: 0, h: 0, yaw: 0, vx: 0, vz: 0, vh: 0 });
+const pose = (): InterpolatedPose => ({ x: 0, z: 0, h: 0, alt: NaN, yaw: 0, vx: 0, vz: 0, vh: 0 });
 
 describe('EntityTrack', () => {
   it('plays back constant motion at constant speed', () => {

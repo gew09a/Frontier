@@ -18,6 +18,14 @@ export function moveDirection(forward: number, right: number, course: number, ou
   return out;
 }
 
+/** How steeply the camera looks down when nobody means anything by it: then one flies level. */
+const LEVEL_PITCH = 0.34, LEVEL_SLACK = 0.09;
+/** Which way is forward in the air: radians up (or down) for a camera at this pitch. It goes where one looks. */
+export function climbAngle(pitch: number): number {
+  const p = LEVEL_PITCH - pitch, past = Math.max(0, Math.abs(p) - LEVEL_SLACK);
+  return Math.sign(p) * Math.min(1.4, past * 1.25);
+}
+
 export function turnToward(current: number, wanted: number, maxStep: number): number {
   const d = angleDelta(current, wanted);
   return Math.abs(d) <= maxStep ? wanted : current + Math.sign(d) * maxStep;

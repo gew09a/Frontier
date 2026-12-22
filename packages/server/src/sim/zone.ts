@@ -1,11 +1,12 @@
-import { collisionForZone, type CollisionWorld, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { collisionForZone, type CollisionWorld, type LandCollision, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { Fault } from './faults.ts';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
 import type { Impact, Telegraph } from './combat/model.ts';
 import { bornWith } from '../world/affixes.ts';
 import type { LivingWorld } from '../world/living.ts';
 import type { ValeLife } from '../world/vale/folk.ts';
-import { refreshWire, type EnemyEntity, type Entity, type NpcEntity, type PlayerEntity } from './entities.ts';
+import { refreshWire, type EnemyEntity, type Entity, type Journey, type NpcEntity, type PlayerEntity } from './entities.ts';
+import type { RegionLife } from './regions.ts';
 import type { SafeCircle } from './safe.ts';
 
 /** Enemies never step inside this radius around the player spawn, whatever they are doing. */
@@ -47,6 +48,13 @@ export interface Zone {
   players: Map<number, PlayerEntity>;
   enemies: Map<number, EnemyEntity>;
   npcs: Map<number, NpcEntity>;
+  /**
+   * The enemies, and everybody, whom a tick has to look at. In most zones that is simply all of them. In a
+   * land that lives by cells, where most of what is alive has nobody near, it is those who are awake:
+   * `rouse` puts somebody in, systems/sleep.ts takes them out again.
+   */
+  awake: Map<number, EnemyEntity>;
+  lively: Map<number, Entity>;
   grid: EntityGrid;
   /** `entities` as a plain list, for those who look at everyone. Null after someone came or went. */
   roster: Entity[] | null;
@@ -60,8 +68,12 @@ export interface Zone {
   living: LivingWorld | null;
   /** People and things of Briarvale. Null everywhere else. */
   vale: ValeLife | null;
-  /** Are there other zones to go to? */
-  travel: boolean;
+  /** What lives where, cell by cell, in a land too big to be alive all at once (see sim/regions.ts). Null everywhere else. */
+  life: RegionLife | null;
+  /** `collision` of such a land, which forgets what nobody is near. Null everywhere else. */
+  land: LandCollision | null;
+  /** Where the coach of Carter Bram goes. Null: nowhere today. */
+  coach: Journey | null;
   /** Too big to simulate where nobody is (see systems/sleep.ts). */
   sleeps: boolean;
   departures: Departure[];
@@ -77,12 +89,15 @@ export interface Zone {
   lateMs: number;
 }
 
+/** Entities are thin on the ground in a big land, and looked up in wide circles. */
+const LAND_GRID = 36;
+
 export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: number): Zone {
-  const collision = collisionForZone(def);
+  const collision = collisionForZone(def), entities = new Map<number, Entity>(), enemies = new Map<number, EnemyEntity>(), big = def.makeCollision !== undefined;
   return {
-    def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query }, entities: new Map(), players: new Map(), enemies: new Map(), npcs: new Map(),
-    grid: createEntityGrid(), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
-    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, travel: false, sleeps: false, departures: [], faults: [], broken: new Set(),
+    def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query, ...(collision.water ? { water: collision.water } : {}) }, entities, players: new Map(), enemies, npcs: new Map(), awake: big ? new Map() : enemies, lively: big ? new Map() : entities,
+    grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
+    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, life: null, land: def.makeCollision ? collision as LandCollision : null, coach: null, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
   };
 }
@@ -94,7 +109,14 @@ export function addEntity(zone: Zone, e: Entity): void {
   else if (e.kind === 'enemy') { zone.enemies.set(e.id, e); bornWith(zone, e); }
   else zone.npcs.set(e.id, e);
   zone.grid.insert(e);
+  rouse(zone, e);
   refreshWire(e, zone.collision, zone.tick);
+}
+
+/** Something is happening to somebody nobody may have been near a moment ago: from now on the tick looks at them. */
+export function rouse(zone: Zone, e: Entity): void {
+  zone.lively.set(e.id, e);
+  if (e.kind === 'enemy') zone.awake.set(e.id, e);
 }
 
 export function removeEntity(zone: Zone, id: number): void {
@@ -105,8 +127,13 @@ export function removeEntity(zone: Zone, id: number): void {
   zone.players.delete(id);
   zone.enemies.delete(id);
   zone.npcs.delete(id);
+  zone.awake.delete(id);
+  zone.lively.delete(id);
   zone.grid.remove(e);
-  for (const other of zone.entities.values()) if (other.target === id) other.target = null;
+  // Enemies look only at players: whatever else goes, they need not be asked, and most of the zone is enemies.
+  if (e.kind === 'player') { for (const other of zone.entities.values()) if (other.target === id) other.target = null; return; }
+  for (const other of zone.players.values()) if (other.target === id) other.target = null;
+  for (const other of zone.npcs.values()) if (other.target === id) other.target = null;
 }
 
 /** Queue an event for everyone near (x, z), or for a single player when `to` is set. */

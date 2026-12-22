@@ -71,7 +71,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     get gcdStart() { return gcd.start; }, get gcdEnd() { return gcd.end; },
     cooldownEnd: (a: string) => cds.get(a) ?? 0,
     get cast() { return cast; }, queued: null as string | null,
-    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], bank: null, currentNode: null, interactId: null, tales: { log: [], done: new Set() }, area: null, seen: new Set(), shop: null, trainer: null,
+    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], bank: null, currentNode: null, interactId: null, tales: { log: [], done: new Set() }, area: null, seen: new Set(), ways: new Set(), shop: null, trainer: null,
   } as unknown as Fake['state'];
 
   const finish = (completed: boolean) => {
@@ -82,7 +82,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     bus.emit({ e: 'local:castEnd', abil: c.abil, completed });
   };
   const intents: Intents = {
-    service() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {},
+    service() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {}, way() {}, fly() {},
     castSlot(slot) { const a = abilitiesForClass(state.classId!).find((d) => d.slot === slot); if (a) intents.castAbility(a.id); },
     castAbility(abil) {
       const def = ABILITIES[abil]!;

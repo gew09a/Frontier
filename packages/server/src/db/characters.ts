@@ -5,7 +5,7 @@ import { ApiError } from '../http/errors.ts';
 import type { Database, Sql } from './database.ts';
 import { questLogFrom, type QuestChanges, type QuestRow } from './quests.ts';
 import { earningsProblem, itemProblem, quarantine, questProblem, sift } from './rows.ts';
-import { coinsFrom, goodsFrom, seenFrom, skillsFrom, taleLogFrom, type TaleChanges, type TaleRow } from './tales.ts';
+import { coinsFrom, goodsFrom, seenFrom, skillsFrom, taleLogFrom, waysFrom, type TaleChanges, type TaleRow } from './tales.ts';
 import { belongingsFrom, hasGaps, type CharacterState, type ItemChanges, type ItemRow, type LoadedCharacter, type WaitingReward } from './state.ts';
 
 /** A character as the selection screen sees it. */
@@ -31,9 +31,9 @@ const isEmpty = (c: ItemChanges | QuestChanges | TaleChanges): boolean => typeof
  */
 export async function writeCharacter(sql: Sql, { id, lease, version, state, items, quests, tales, claims }: CharacterSave): Promise<boolean> {
   const row = await sql(
-    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, last_played_at = now()
+    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, ways = $16, last_played_at = now()
      where id = $1 and lease = $2 and save_version < $3 and deleted_at is null`,
-    [id, lease, version, state.level, state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource, state.inv.coins, JSON.stringify(state.inv.goods), state.skills === null ? null : JSON.stringify(state.skills), [...state.seen]],
+    [id, lease, version, state.level, state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource, state.inv.coins, JSON.stringify(state.inv.goods), state.skills === null ? null : JSON.stringify(state.skills), [...state.seen], [...state.ways]],
   );
   if (row.count !== 1) return false;
   if (items.remove === 'all') await sql('delete from character_items where character_id = $1', [id]);
@@ -96,7 +96,7 @@ const summary = (r: SummaryRow): CharacterSummary => ({
 interface CharacterRow {
   name: string; class_id: ClassId; level: number; xp: number; zone: string; x: number | null; z: number | null; yaw: number | null;
   hp: number | null; resource: number | null; save_version: string;
-  coins: number; goods: unknown; skills: unknown; seen: string[];
+  coins: number; goods: unknown; skills: unknown; seen: string[]; ways: string[];
 }
 
 export function createCharacterStore(db: Database, log: (line: string) => void = () => {}): CharacterStore {
@@ -139,7 +139,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
       return db.tx(async (sql) => {
         const found = await sql<CharacterRow>(
           `update characters set lease = $3, last_played_at = now() where id = $1 and account_id = $2 and deleted_at is null
-           returning name, class_id, level, xp, zone, x, z, yaw, hp, resource, save_version, coins, goods, skills, seen`,
+           returning name, class_id, level, xp, zone, x, z, yaw, hp, resource, save_version, coins, goods, skills, seen, ways`,
           [id, accountId, lease],
         );
         const c = found.rows[0];
@@ -157,7 +157,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
           state: {
             level: c.level, xp: c.xp, zone: c.zone, at: c.x === null ? null : { x: c.x, z: c.z!, yaw: c.yaw! },
             hp: c.hp, resource: c.resource, bank: own.bank, inv: { ...own.inv, coins: coinsFrom(c.coins), goods: goodsFrom(c.goods) },
-            quests: questLogFrom(quests.good), tales: taleLogFrom(tales), skills: skillsFrom(c.skills, c.class_id), seen: seenFrom(c.seen), claimed: [],
+            quests: questLogFrom(quests.good), tales: taleLogFrom(tales), skills: skillsFrom(c.skills, c.class_id), seen: seenFrom(c.seen), ways: waysFrom(c.ways), claimed: [],
           },
         };
       });
