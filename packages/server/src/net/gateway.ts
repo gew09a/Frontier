@@ -15,6 +15,7 @@ import type { Zone } from '../sim/zone.ts';
 import { wholeWorld } from '../world/living.ts';
 import { siegesFor, wholeWar } from '../world/siegeWire.ts';
 import { forgetTold } from '../world/questLog.ts';
+import { forgetTales } from '../world/vale/tales.ts';
 import { applyIntent } from './intents.ts';
 import { createDelayLine, type DelayLine } from './latency.ts';
 import { buildSnapshot, collectEvents, createView, primeView, resetView, type ClientView } from './snapshots.ts';
@@ -178,10 +179,12 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     // First the map: the client builds the zone from it when `welcome` arrives.
     if (world.living) { send(s, wholeWorld(world.living)); send(s, wholeWar(world.living, player)); }
     forgetTold(player);
+    forgetTales(player);
     send(s, {
       t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), tick: zone.tick,
       self: player.self, you: player.wire, inv: player.inv, dev: opts.devCommands, ephemeral: persistence === null,
     });
+    if (player.seen.length > 0) send(s, { t: 'places', seen: [...player.seen] });
     opts.log(`${player.name} ${how} as ${player.classId}`);
   };
 

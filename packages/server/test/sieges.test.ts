@@ -11,6 +11,7 @@ import { declareSiege, endSiege, escalateSiege, pushSiege, setSiege } from '../s
 import { siegeAt } from '../src/world/siegeState.ts';
 import { siegesFor, wireSiege } from '../src/world/siegeWire.ts';
 import { EMPTY_QUESTS } from '../src/world/types.ts';
+import { NO_TALES } from '../src/world/vale/tales.ts';
 import { createArena, type Arena } from '../../../tests/bots/arena.ts';
 import { besieged, cries, notices, recorder } from './siegeField.ts';
 
@@ -243,8 +244,8 @@ describe('rewards', () => {
   const saved = (id: string, rewards: LoadedCharacter['rewards'], bag = 0): LoadedCharacter => ({
     id, name: 'Asta', classId: 'mage', lease: 'l', version: 1, rewards,
     state: {
-      level: 5, xp: 0, zone: 'frontier', at: null, hp: 50, resource: 50, bank: [], quests: EMPTY_QUESTS, claimed: [],
-      inv: { bag: Array.from({ length: bag }, (_, i) => ({ uid: `u${i}`, base: 'x', name: 'x', slot: 'trinket' as const, rarity: 'common' as const, ilvl: 1, stats: {} })), gear: { weapon: null, armor: null, trinket: null }, total: {} },
+      level: 5, xp: 0, zone: 'frontier', at: null, hp: 50, resource: 50, bank: [], quests: EMPTY_QUESTS, tales: NO_TALES, skills: null, seen: [], claimed: [],
+      inv: { bag: Array.from({ length: bag }, (_, i) => ({ uid: `u${i}`, base: 'x', name: 'x', slot: 'trinket' as const, rarity: 'common' as const, ilvl: 1, stats: {} })), gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {} },
     },
   });
 

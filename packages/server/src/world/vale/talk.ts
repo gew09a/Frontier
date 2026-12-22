@@ -1,0 +1,100 @@
+import { WORLD_ABILITIES, type PersonDef, type Service } from '@frontier/shared';
+import { applyAura } from '../../sim/combat/auras.ts';
+import { startWork } from '../../sim/combat/playerCasts.ts';
+import { snapshotAttacker } from '../../sim/combat/rules.ts';
+import type { NpcEntity, PlayerEntity } from '../../sim/entities.ts';
+import { emitAt, type Zone } from '../../sim/zone.ts';
+import { inReach } from '../questGiver.ts';
+import { abandonTale, acceptTale, creditThing, findTale, finishTale, taleForThing, talesAt } from './tales.ts';
+import { closeShop, openShop } from './trade.ts';
+
+/** Talking to somebody with a name, asking them for something, and working on things that tales need. */
+
+const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
+
+export const servicesOf = (p: PlayerEntity, d: PersonDef): Service[] => [
+  ...(d.vendor ? ['trade' as const] : []), ...(d.trainer === p.classId ? ['train' as const] : []), ...(d.inn ? ['rest' as const] : []), ...(d.coach ? ['travel' as const] : []),
+];
+
+export function talkTo(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
+  const d = e.person;
+  if (!d) return;
+  // They look up. One conversation at a time is all anybody sees, so it does not matter who came first.
+  e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
+  const wrongTrainer = d.trainer && d.trainer !== p.classId, text = wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : d.lines[Math.floor(zone.now / 6000 + p.id) % d.lines.length]!;
+  p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, tales: talesAt(p, d.id), services: servicesOf(p, d) });
+}
+
+/** The person this player is standing next to: `id` if given, else the nearest. */
+function personInReach(zone: Zone, p: PlayerEntity, id?: number): NpcEntity | null {
+  if (id !== undefined) { const e = zone.npcs.get(id); return e?.person && inReach(p, e) ? e : null; }
+  let best: NpcEntity | null = null, bestD = Infinity;
+  for (const e of zone.npcs.values()) if (e.person && inReach(p, e)) { const d = Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z); if (d < bestD) { best = e; bestD = d; } }
+  return best;
+}
+
+export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'abandon' | 'turnin', id: string): void {
+  if (action === 'abandon') {
+    if (!findTale(p, id)) return;
+    abandonTale(p, id);
+    const here = personInReach(zone, p);
+    if (here) talkTo(zone, p, here);
+    return;
+  }
+  if (p.state === 'dead') return;
+  // Two people may stand close together: the one it concerns is meant.
+  const here = [...zone.npcs.values()].filter((e) => e.person && inReach(p, e)), one = here.find((e) => talesAt(p, e.person!.id).some((o) => o.id === id && o.status === (action === 'accept' ? 'available' : 'ready'))) ?? here[0];
+  if (!one) return refuse(p, 'There is no one here to talk to about that.');
+  if (action === 'accept') acceptTale(p, one.person!.id, id); else finishTale(zone, p, one.person!.id, id);
+  // The dialog is still open: show what is on offer now.
+  talkTo(zone, p, one);
+}
+
+export function serve(zone: Zone, p: PlayerEntity, npc: number, what: Service): void {
+  const e = personInReach(zone, p, npc), d = e?.person;
+  if (!e || !d || p.state === 'dead' || !servicesOf(p, d).includes(what)) return refuse(p, 'They cannot help you with that.');
+  switch (what) {
+    case 'trade': openShop(p, e.id, d.vendor!); return;
+    case 'train': p.trainerOpen = e.id; p.outbox.push({ t: 'trainer', npc: e.id, open: true }); return;
+    case 'rest':
+      if (p.self.combat) return refuse(p, 'Come back when nobody is chasing you.');
+      applyAura(zone, p, 'rested', snapshotAttacker(p), zone.now);
+      p.hp = p.stats.maxHp;
+      p.outbox.push({ t: 'notice', text: 'You sleep like a stone. Experience from kills is increased for a while.', kind: 'info' });
+      return;
+    case 'travel':
+      if (p.self.combat) return refuse(p, 'Not with that on your heels.');
+      if (!zone.travel) return refuse(p, 'The road to Dawnhold is closed today.');
+      zone.departures.push({ player: p, to: 'frontier', at: null });
+  }
+}
+
+/** Every tick: whoever walks away, dies or travels has left the counter. */
+export function closeCounters(zone: Zone): void {
+  for (const p of zone.players.values()) {
+    if (p.shop && (p.state === 'dead' || !personInReach(zone, p, p.shop.npc))) closeShop(p);
+    if (p.trainerOpen !== null && (p.state === 'dead' || !personInReach(zone, p, p.trainerOpen))) { p.outbox.push({ t: 'trainer', npc: p.trainerOpen, open: false }); p.trainerOpen = null; }
+  }
+}
+
+// ── Things ──────────────────────────────────────────────────────────────────────
+
+export const canWorkOn = (p: PlayerEntity, e: NpcEntity): boolean => e.thing !== null && e.state !== 'dead' && taleForThing(p, e.thing.id) !== null;
+
+export function workOn(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): void {
+  if (!e.thing || e.state === 'dead') return;
+  if (!canWorkOn(p, e)) return refuse(p, 'You have no use for that right now.');
+  if (p.casting || p.mods.stunned) return;
+  const def = WORLD_ABILITIES[`use_${e.thing.id}`];
+  // The client has drawn its bar already and needs a clear no.
+  if (p.control.moving) { emitAt(zone, { e: 'castStop', src: p.id, abil: def.id, reason: 'moved' }, p.move.x, p.move.z, p.id); return; }
+  startWork(zone, p, def, e.id, at);
+}
+
+/** The bar is full. False: somebody else was faster. */
+export function finishThing(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean {
+  if (!canWorkOn(p, e) || !creditThing(p, e.thing!.id)) return false;
+  e.state = 'dead';
+  e.backAt = zone.now + e.thing!.backMs;
+  return true;
+}

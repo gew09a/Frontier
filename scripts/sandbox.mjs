@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * `npm run sandbox`: the combat sandbox in one command. No database, nothing is saved.
+ * `npm run sandbox`: play at once, from the first level in Briarvale. No database, nothing is saved.
  *
+ *   npm run sandbox -- --yard           start on the training ground instead: dummies and one of each enemy
  *   npm run sandbox -- --latency=120    play with 120 ms of simulated round trip
  *   npm run sandbox -- --port=5200 --server-port=8900
  */
@@ -17,22 +18,23 @@ let opts;
 try {
   opts = parseArgs({
     options: {
-      latency: { type: 'string' }, port: { type: 'string' }, 'server-port': { type: 'string' }, help: { type: 'boolean', default: false },
+      latency: { type: 'string' }, port: { type: 'string' }, 'server-port': { type: 'string' }, yard: { type: 'boolean', default: false }, help: { type: 'boolean', default: false },
     },
   }).values;
-} catch (err) { fail(`${err.message}\nOptions: --latency=<ms> --port=<client port> --server-port=<game port>`); }
-if (opts.help) { console.log('npm run sandbox -- [--latency=<ms>] [--port=<client port>] [--server-port=<game port>]'); process.exit(0); }
+} catch (err) { fail(`${err.message}\nOptions: --yard --latency=<ms> --port=<client port> --server-port=<game port>`); }
+if (opts.help) { console.log('npm run sandbox -- [--yard] [--latency=<ms>] [--port=<client port>] [--server-port=<game port>]'); process.exit(0); }
 
 const number = (name, max, standard) => wholeNumber(opts[name] ?? keptByNpm(name) ?? standard, `--${name}`, max, fail);
 const latency = number('latency', 2000, '0'), clientPort = number('port', 65535, '5173'), serverPort = number('server-port', 65535, '8787');
+const yard = opts.yard || keptByNpm('yard') !== undefined;
 await needPorts([[serverPort, 'server-port', 'game server'], [clientPort, 'port', 'client']], 'npm run sandbox', fail);
 
 const sup = createSupervisor('sandbox');
-sup.start('game server', [...SERVER, '--ephemeral'], { env: { PORT: String(serverPort), SIM_LATENCY_MS: String(latency) } });
+sup.start('game server', [...SERVER, '--ephemeral'], { env: { PORT: String(serverPort), SIM_LATENCY_MS: String(latency), START_ZONE: yard ? 'sandbox' : 'briarvale' } });
 sup.start('client', VITE, { cwd: join(root, 'packages', 'client'), env: { PORT: String(serverPort), CLIENT_PORT: String(clientPort), VITE_CACHE_DIR: 'node_modules/.vite-sandbox' }, mute: VITE_NOISE });
 
 const up = (await Promise.all([sup.ready(`http://127.0.0.1:${serverPort}/api/health`), sup.ready(`http://127.0.0.1:${clientPort}/`)])).every(Boolean);
 if (!sup.stopping) {
   if (!up) { console.error(`[sandbox] did not come up within ${START_SECONDS} seconds. \`npm run doctor\` may know why.`); void sup.stop(1); }
-  else console.log(`\n  The combat sandbox is ready. Open this in your browser:\n\n    http://127.0.0.1:${clientPort}/\n\n  ${latency ? `Simulated round trip: ${latency} ms. ` : ''}Nothing is saved. Press Ctrl+C here to stop.\n`);
+  else console.log(`\n  ${yard ? 'The training ground' : 'Briarvale'} is ready. Open this in your browser:\n\n    http://127.0.0.1:${clientPort}/\n\n  ${latency ? `Simulated round trip: ${latency} ms. ` : ''}Nothing is saved. Press Ctrl+C here to stop.\n`);
 }

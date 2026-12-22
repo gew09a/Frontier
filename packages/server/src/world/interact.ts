@@ -7,6 +7,8 @@ import { addProgress, dropCrate, findQuest } from './questLog.ts';
 import { burnEngine } from './siegeArmy.ts';
 import { completeQuest, elderBusiness, inReach, sendOffers } from './questGiver.ts';
 import type { QuestEntry } from './types.ts';
+import { canWorkOn, finishThing, servicesOf, talkTo, workOn } from './vale/talk.ts';
+import { taleMark } from './vale/tales.ts';
 
 /** What F does, object by object. `interactMeta` tells the client the same story in advance. */
 
@@ -38,7 +40,9 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
     case 'supply_crate': return liftCrate(zone, p, e, at);
     case 'siege_engine': return setOnFire(zone, p, e, at);
     case 'storehouse_chest': return deliver(zone, p, e);
-    case 'waystone': return travel(zone, p);
+    case 'waystone': return travel(zone, p, e);
+    case 'person': return talkTo(zone, p, e);
+    case 'thing': return workOn(zone, p, e, at);
     case 'merchant': case 'villager': case 'guard': {
       const lines = SMALL_TALK[e.role];
       e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
@@ -78,6 +82,7 @@ function setOnFire(zone: Zone, p: PlayerEntity, engine: NpcEntity, at: number): 
 export function finishWork(zone: Zone, p: PlayerEntity, id: number): boolean {
   const e = zone.npcs.get(id);
   if (!e || !inReach(p, e)) return false;
+  if (e.role === 'thing') return finishThing(zone, p, e);
   if (e.role === 'siege_engine') {
     const q = questForEngine(p, e);
     // Someone else was faster: the work was for nothing, but the next engine is not far.
@@ -102,9 +107,9 @@ function deliver(zone: Zone, p: PlayerEntity, chest: NpcEntity): void {
   dropCrate(p);
 }
 
-function travel(zone: Zone, p: PlayerEntity): void {
+function travel(zone: Zone, p: PlayerEntity, stone: NpcEntity): void {
   if (p.self.combat) return refuse(p, 'The waystone stays silent while you are fighting.');
-  zone.departures.push({ player: p, to: zone.def.id === 'sandbox' ? 'frontier' : 'sandbox', at: null });
+  if (stone.to) zone.departures.push({ player: p, to: stone.to.zone, at: stone.to.at });
 }
 
 // ── What this viewer sees ───────────────────────────────────────────────────────
@@ -112,11 +117,11 @@ function travel(zone: Zone, p: PlayerEntity): void {
 const metas = new Map<string, Record<string, string | number | boolean | null>>();
 
 /** Equal metas are the same object, because snapshots compare by reference. */
-function intern(use: InteractMeta['use'], ms = 0, quest: InteractMeta['quest'] = null): Record<string, string | number | boolean | null> {
-  const key = `${use}|${ms}|${quest}`;
+function intern(use: InteractMeta['use'], ms = 0, quest: InteractMeta['quest'] = null, extra: Pick<InteractMeta, 'who' | 'title' | 'services' | 'prompt'> = {}): Record<string, string | number | boolean | null> {
+  const key = `${use}|${ms}|${quest}|${extra.who ?? ''}|${extra.services ?? ''}|${extra.prompt ?? ''}`;
   let m = metas.get(key);
   if (!m) {
-    const meta: InteractMeta = { use, usable: use !== null, ms, quest, mark: quest === 'ready' ? '?' : quest === 'available' ? '!' : null };
+    const meta: InteractMeta = { use, usable: use !== null, ms, quest, mark: quest === 'ready' ? '?' : quest === 'available' ? '!' : null, ...extra };
     metas.set(key, m = { ...meta });
   }
   return m;
@@ -132,7 +137,9 @@ export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<
     case 'storehouse_chest': return questForChest(p, e) ? intern('deliver') : p.carrying === null && isBank(zone, e) ? intern('bank') : intern(null);
     case 'siege_engine': return questForEngine(p, e) ? intern('burn', WORLD_ABILITIES.use_engine.castMs) : intern(null);
     case 'merchant': case 'villager': return TALK;
-    case 'waystone': return intern('travel');
+    case 'waystone': return e.to ? intern('travel', 0, null, { prompt: e.to.prompt }) : NOTHING;
+    case 'person': { const d = e.person!; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(p, d).join() }); }
+    case 'thing': return canWorkOn(p, e) ? intern('work', e.thing!.ms, null, { prompt: e.thing!.verb }) : NOTHING;
     default: return NOTHING;
   }
 }

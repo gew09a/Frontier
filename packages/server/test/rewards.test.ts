@@ -51,7 +51,7 @@ describe('loot', () => {
   it('leaves what does not fit, and says so', () => {
     const { a, e, crew } = killChampion((a) => [a.join('warrior', 0, 4)]);
     const w = crew[0]!;
-    const drops = e.loot!.get(w.p.id)!.length;
+    const drops = e.loot!.get(w.p.id)!.items.length;
     w.p.inv = { ...w.p.inv, bag: Array.from({ length: INVENTORY_SIZE }, (_, i) => item('charm', `x${i}`)) };
     w.do({ t: 'loot', id: e.id });
     a.run(50);

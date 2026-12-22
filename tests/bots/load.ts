@@ -44,7 +44,7 @@ interface Server { http: string; ask(m: Ask): void; on(f: (a: Answer) => void): 
 async function startServer(databaseUrl: string): Promise<Server> {
   const child = spawn(process.execPath, ['--expose-gc', '--import', 'tsx', fileURLToPath(new URL('./loadServer.ts', import.meta.url))], {
     // Explicitly empty: neither this shell nor a .env file may slip in a key that costs money.
-    env: { ...process.env, NODE_ENV: '', DATABASE_URL: databaseUrl, OPENAI_API_KEY: '', DM_EVERY_DAYS: '', PORT: '0', HOST: '127.0.0.1', RATE_LIMIT_SCALE: '1000', MAX_SOCKETS_PER_ADDRESS: '400', SIM_LATENCY_MS: '', SIM_JITTER_MS: '', LOAD_DEBUG: process.argv.includes('--debug') ? '1' : '' }, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+    env: { ...process.env, NODE_ENV: '', DATABASE_URL: databaseUrl, OPENAI_API_KEY: '', DM_EVERY_DAYS: '', START_ZONE: 'frontier', PORT: '0', HOST: '127.0.0.1', RATE_LIMIT_SCALE: '1000', MAX_SOCKETS_PER_ADDRESS: '400', SIM_LATENCY_MS: '', SIM_JITTER_MS: '', LOAD_DEBUG: process.argv.includes('--debug') ? '1' : '' }, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
   });
   const listeners: ((a: Answer) => void)[] = [], s: Server = { http: '', log: [], exited: null, process: child, ask: (m) => { if (child.connected) child.send(m); }, on: (f) => { listeners.push(f); } };
   for (const stream of [child.stdout!, child.stderr!]) stream.on('data', (d: Buffer) => { s.log.push(...d.toString().split(/\r?\n/).filter(Boolean)); });

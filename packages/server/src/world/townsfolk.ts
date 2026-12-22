@@ -5,6 +5,7 @@ import type { Payload } from '../sim/combat/model.ts';
 import { distance, snapshotAttacker } from '../sim/combat/rules.ts';
 import { createNpc, type Entity, type NpcEntity } from '../sim/entities.ts';
 import { addEntity, removeEntity, type Zone } from '../sim/zone.ts';
+import { stonesOfDawnhold } from './journeys.ts';
 import type { LivingWorld } from './living.ts';
 
 const ELDERS: Readonly<Record<NodeId, string>> = {
@@ -30,7 +31,7 @@ export function populateNode(w: LivingWorld, id: NodeId): void {
   // Goods are there at every size, even among ruins: a supply run can always be finished.
   put('storehouse_chest', 'Storehouse', storehouse.x, storehouse.z, 0.9);
   put('supply_crate', 'Supply Crate', storehouse.x + 1.9, storehouse.z + 0.6, 0.4);
-  if (w.travel && id === 'dawnhold') putWaystone(w, people);
+  if (w.travel && id === 'dawnhold') people.push(...stonesOfDawnhold(zone));
   if (!isRefuge(s)) return;
 
   const rng = mulberry32(hashString(`${id}:folk:${s.tier}`));
@@ -53,23 +54,6 @@ export function populateNode(w: LivingWorld, id: NodeId): void {
     const d = TOWN_RADIUS[s.tier]! - 3.5, a = exit + 3.6 / d;
     put('guard', 'Town Guard', node.x + Math.sin(a) * d, node.z + Math.cos(a) * d, exit);
   }
-}
-
-function putWaystone(w: LivingWorld, people: number[]): void {
-  const { zone } = w, { x, z } = NODES.dawnhold;
-  // Stands exactly on the waystone building, so it must not be pushed out of its collider.
-  const e = createNpc(zone.nextId(), 'waystone', 'Waystone to the Proving Field', 'dawnhold', x, z, 0, zone.collision);
-  e.radius = 0.9;
-  addEntity(zone, e);
-  people.push(e.id);
-}
-
-/** The way back, beside the sandbox spawn. */
-export function addSandboxWaystone(zone: Zone): void {
-  const { x, z } = zone.def.spawn;
-  const e = createNpc(zone.nextId(), 'waystone', 'Waystone to Dawnhold', null, x + 3.4, z + 0.8, 0, zone.collision);
-  e.radius = 0.9;
-  addEntity(zone, e);
 }
 
 // ── Guards ──────────────────────────────────────────────────────────────────────
@@ -97,7 +81,7 @@ export function runGuards(zone: Zone): void {
   }
 }
 
-function watch(zone: Zone, g: NpcEntity): void {
+export function watch(zone: Zone, g: NpcEntity): void {
   let foe: Entity | null = null;
   for (const e of zone.grid.query(g.move.x, g.move.z, GUARD_REACH, near)) {
     // Nobody at the gate expects two crossbows to stop Morghul.

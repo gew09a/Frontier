@@ -1,12 +1,14 @@
 import {
-  CARRY_SPEED, CLASSES, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, enemyStats, playerStats, xpToNext,
+  CARRY_SPEED, CLASSES, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, enemyStats, playerStats, untaughtKnown, xpToNext,
   type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type InteractableId, type InventoryState, type MobAffix,
-  type ItemInstance, type MoveState, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type ZoneId,
+  type AreaId, type ItemInstance, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type ZoneId,
 } from '@frontier/shared';
 import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
 import { NEUTRAL_MODS, type ActiveAura, type EnemyCast, type PlayerCast, type QueuedCast } from './combat/model.ts';
 import { createPlayerControl, type PlayerControl } from './control.ts';
 import { EMPTY_QUESTS, type QuestLogState } from '../world/types.ts';
+import { NO_TALES, type TaleLog } from '../world/vale/tales.ts';
+import type { OpenShop } from '../world/vale/trade.ts';
 import { createTrail, type Trail } from './trail.ts';
 import type { SpawnSlot } from './zone.ts';
 
@@ -71,6 +73,17 @@ export interface PlayerEntity extends EntityBase {
   zoneId: ZoneId;
   /** Replaced, never mutated, like `inv`. Every change goes through world/quests.ts. */
   quests: QuestLogState;
+  /** The quests of Briarvale. Replaced, never mutated (see world/vale/tales.ts). */
+  tales: TaleLog;
+  /** What a trainer has taught them; null for those who never met one (see world/vale/training.ts). Replaced, never mutated. */
+  skills: Known | null;
+  /** Areas they have been to. Replaced, never mutated. */
+  seen: readonly AreaId[];
+  /** The counter they are standing at, and the trainer who is teaching them. */
+  shop: OpenShop | null;
+  trainerOpen: number | null;
+  /** Share of full health the meal in progress gives in all. */
+  meal: number;
   /** Rewards from while they were away that have been paid since. Replaced, never mutated; the saver ticks them off. */
   claimedRewards: readonly string[];
   /** Id of the supply quest whose crate is on this player's back. */
@@ -95,6 +108,9 @@ export interface PlayerEntity extends EntityBase {
   viewReset: boolean;
 }
 
+/** What one player may take from a corpse. */
+export interface Drops { items: ItemInstance[]; coins: number; goods: Record<string, number> }
+
 export interface EnemyEntity extends EntityBase {
   kind: 'enemy';
   def: EnemyDef;
@@ -116,7 +132,7 @@ export interface EnemyEntity extends EntityBase {
   /** Interrupted: no interruptible casts before this time. */
   lockedUntil: number;
   /** Corpse only: undistributed drops per player, and when the body disappears. */
-  loot: Map<number, ItemInstance[]> | null;
+  loot: Map<number, Drops> | null;
   corpseUntil: number;
   /** Summoned by this enemy; such adds vanish instead of running home. */
   summoner: number | null;
@@ -136,12 +152,20 @@ export interface EnemyEntity extends EntityBase {
   awakeUntil: number;
 }
 
+export interface Journey { zone: ZoneId; at: { x: number; z: number; yaw: number } | null; /** On the key prompt. */ prompt: string }
+
 /** People and things of the living world. Nobody can hurt them; what F does is up to world/interact.ts. */
 export interface NpcEntity extends EntityBase {
   kind: 'npc' | 'object';
   role: InteractableId | SceneryId;
   /** Null outside the frontier. */
   node: NodeId | null;
+  /** Briarvale: who this is, or what a tale needs it for, and when a used thing is there again. */
+  person: PersonDef | null;
+  thing: ThingDef | null;
+  backAt: number;
+  /** Waystones and coaches: where they take people. */
+  to: Journey | null;
   casting: null;
 }
 
@@ -168,10 +192,10 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
     wire: blankWire(id, 'player', classId),
     self: {
       res: res.start, mres: res.max, xp: 0, xpNext: xpToNext(level), gcdEnd: 0, cds: {}, auto: false, combat: false,
-      stats: { power: stats.power, armor: stats.armor, crit: stats.crit }, threat: 0, queued: null,
+      stats: { power: stats.power, armor: stats.armor, crit: stats.crit }, threat: 0, queued: null, known: untaughtKnown(classId, level),
     },
-    inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {} },
-    bank: [], bankOpen: null,
+    inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {} },
+    bank: [], bankOpen: null, tales: NO_TALES, skills: null, seen: [], shop: null, trainerOpen: null, meal: 0,
     zoneId: 'sandbox', quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, god: false, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }
@@ -187,11 +211,11 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
   };
 }
 
-export function createNpc(id: number, role: InteractableId | SceneryId, name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld): NpcEntity {
-  const kind = role === 'elder' || role === 'merchant' || role === 'guard' || role === 'villager' ? 'npc' : 'object';
+export function createNpc(id: number, role: InteractableId | SceneryId, name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'to'>> & { body?: string } = {}): NpcEntity {
+  const kind = role === 'person' || o.body !== undefined || role === 'elder' || role === 'merchant' || role === 'guard' || role === 'villager' ? 'npc' : 'object';
   return {
-    kind, role, node, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0 }, radius: 0.5,
-    move: createMoveState(x, z, yaw, world), ...freshCombatState(), casting: null, wire: blankWire(id, kind, role),
+    kind, role, node, person: o.person ?? null, thing: o.thing ?? null, backAt: 0, to: o.to ?? null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0 }, radius: 0.5,
+    move: createMoveState(x, z, yaw, world), ...freshCombatState(), casting: null, wire: blankWire(id, kind, o.body ?? o.person?.look ?? o.thing?.id ?? role),
   };
 }
 

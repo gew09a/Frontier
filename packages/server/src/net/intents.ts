@@ -53,6 +53,11 @@ const HANDLERS: Handlers = {
   },
   interact: act,
   quest: act,
+  service: act,
+  trade: act,
+  sellJunk: act,
+  train: act,
+  useGood: act,
 };
 
 export function applyIntent(ctx: IntentContext, msg: PlayerIntent): void {

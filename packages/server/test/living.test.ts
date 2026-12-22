@@ -7,6 +7,7 @@ import { giveNodeXp } from '../src/world/growth.ts';
 import { advanceDays, saveAll, settle, type LivingWorld } from '../src/world/living.ts';
 import { canLeave } from '../src/world/reach.ts';
 import { EMPTY_QUESTS, type WorldSnapshot, type WorldStore } from '../src/world/types.ts';
+import { NO_TALES } from '../src/world/vale/tales.ts';
 import { createArena, type Arena } from '../../../tests/bots/arena.ts';
 
 /** What the database would have seen. */
@@ -239,7 +240,7 @@ describe('growth', () => {
 describe('coming back', () => {
   const saved = (x: number, z: number, hp = 50): LoadedCharacter => ({
     id: 'c', name: 'Asta', classId: 'mage', lease: 'l', version: 1,
-    state: { level: 5, xp: 0, zone: 'frontier', at: { x, z, yaw: 1 }, hp, resource: 50, inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {} }, bank: [], quests: EMPTY_QUESTS, claimed: [] }, rewards: [],
+    state: { level: 5, xp: 0, zone: 'frontier', at: { x, z, yaw: 1 }, hp, resource: 50, inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {} }, bank: [], quests: EMPTY_QUESTS, tales: NO_TALES, skills: null, seen: [], claimed: [] }, rewards: [],
   });
 
   it('restores a good position, and picks the nearest waystone when the map has changed', () => {

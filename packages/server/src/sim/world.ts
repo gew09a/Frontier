@@ -8,7 +8,9 @@ import { dropCrate } from '../world/questLog.ts';
 import { dropStaleQuests } from '../world/siegeQuests.ts';
 import { claimRewards } from '../world/siegeRewards.ts';
 import { canLeave } from '../world/reach.ts';
-import { addSandboxWaystone } from '../world/townsfolk.ts';
+import { addStones } from '../world/journeys.ts';
+import { settleVale } from '../world/vale/folk.ts';
+import { beginInVale, refreshKnown } from '../world/vale/training.ts';
 import type { WorldSnapshot, WorldStore } from '../world/types.ts';
 import { respawnPoint, spawnPoint } from './spawnPoint.ts';
 import { teleportPlayer } from './teleport.ts';
@@ -48,11 +50,12 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   let living: LivingWorld | null = null;
   if (frontier) {
     frontier.sleeps = true;
-    // Travel between the two is for real characters. The bare sandbox stays exactly what it is.
-    const travel = sandbox !== undefined && startZone === frontier;
-    living = createLiving(frontier, { store: o.store, snapshot: o.snapshot, dayMs: o.dayMs ?? DAY_MS, travel, zones: () => zones.values() });
-    if (travel) addSandboxWaystone(sandbox);
+    living = createLiving(frontier, { store: o.store, snapshot: o.snapshot, dayMs: o.dayMs ?? DAY_MS, travel: startZone !== sandbox, zones: () => zones.values() });
   }
+  const vale = zones.get('briarvale');
+  if (vale) settleVale(vale);
+  // Whoever starts on the training ground stays there: the bare sandbox is exactly that.
+  if (startZone !== sandbox) addStones(zones);
   return { zones, tick: 0, now, startZone, living };
 }
 
@@ -96,6 +99,7 @@ export function spawnPlayer(zone: Zone, name: string, classId: ClassId): PlayerE
   const at = spawnPoint(zone, zone.players.size);
   const p = createPlayer(zone.nextId(), name, classId, 1, at.x, at.z, at.yaw, zone.collision);
   p.lastInputAt = zone.now;
+  if (zone.vale) beginInVale(p);
   addEntity(zone, p);
   return p;
 }
@@ -135,6 +139,11 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.inv = state.inv;
   p.bank = state.bank;
   p.quests = state.quests;
+  p.tales = state.tales;
+  p.seen = state.seen;
+  p.skills = state.skills;
+  // The very first time, for those who begin in Briarvale.
+  if (zone.vale && state.at === null && state.skills === null) beginInVale(p); else refreshKnown(p);
   if (world.living) dropStaleQuests(world.living, p);
   recalcStats(p);
   p.hp = state.hp ? Math.min(state.hp, p.stats.maxHp) : p.stats.maxHp;

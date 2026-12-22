@@ -1,6 +1,10 @@
 import { moveItem } from '../world/bank.ts';
 import { interact } from '../world/interact.ts';
 import { questAction } from '../world/questGiver.ts';
+import { consumeGood } from '../world/purse.ts';
+import { serve, taleAction } from '../world/vale/talk.ts';
+import { sellJunk, trade } from '../world/vale/trade.ts';
+import { learn } from '../world/vale/training.ts';
 import { noteAction } from './activity.ts';
 import { equipItem, destroyItem, lootCorpse, unequipItem } from './combat/loot.ts';
 import { handleCast, handleStopCast } from './combat/playerCasts.ts';
@@ -28,6 +32,11 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'destroyItem': destroyItem(p, msg.uid); break;
     case 'bank': moveItem(zone, p, msg.action, msg.uid); break;
     case 'interact': interact(zone, p, msg.id, at); break;
-    case 'quest': questAction(zone, p, msg.action, msg.questId); break;
+    case 'quest': (msg.questId.startsWith('tale:') ? taleAction : questAction)(zone, p, msg.action, msg.questId); break;
+    case 'service': serve(zone, p, msg.npc, msg.what); break;
+    case 'trade': trade(zone, p, msg.action, msg.id, msg.n ?? 1); break;
+    case 'sellJunk': sellJunk(p); break;
+    case 'train': learn(zone, p, msg.abil); break;
+    case 'useGood': consumeGood(zone, p, msg.id, at); break;
   }
 }

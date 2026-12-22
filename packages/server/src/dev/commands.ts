@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CLASSES, INVENTORY_SIZE, ITEM_BASES, rollItem, type DevCommand, type Rarity } from '@frontier/shared';
+import { CLASSES, GOODS, INVENTORY_SIZE, ITEM_BASES, rollItem, type DevCommand, type Rarity } from '@frontier/shared';
 import { removeAuras } from '../sim/combat/auras.ts';
 import { die } from '../sim/combat/death.ts';
 import { sendInventory } from '../sim/combat/loot.ts';
@@ -11,6 +11,9 @@ import { resetEnemies } from '../sim/spawner.ts';
 import { teleportPlayer } from '../sim/teleport.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { emitAt, type Zone } from '../sim/zone.ts';
+import { changePurse } from '../world/purse.ts';
+import { setTale } from '../world/vale/tales.ts';
+import { learnAll } from '../world/vale/training.ts';
 import { enterScene, runWorldCommand } from './worldCommands.ts';
 
 const note = (p: PlayerEntity, text: string, kind: 'info' | 'error' = 'info'): void => { p.outbox.push({ t: 'notice', text, kind }); };
@@ -37,6 +40,17 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
       p.self.xp = 0;
       return;
     case 'giveItem': return giveItem(zone, p, cmd.base, cmd.ilvl);
+    case 'giveGood':
+      if (!Object.hasOwn(GOODS, cmd.id)) return note(p, `Unknown good "${cmd.id}".`, 'error');
+      p.inv = changePurse(p.inv, 0, { [cmd.id]: cmd.n });
+      return sendInventory(p);
+    case 'coins':
+      p.inv = changePurse(p.inv, cmd.amount);
+      return sendInventory(p);
+    case 'learnAll':
+      learnAll(p, cmd.rank);
+      return note(p, `Everything learned up to rank ${cmd.rank}.`);
+    case 'tale': return setTale(p, cmd.id, cmd.state) ? undefined : note(p, `Unknown tale "${cmd.id}".`, 'error');
     case 'kill': {
       const e = livingEnemy(zone, cmd.id);
       if (!e) return note(p, 'No such living enemy.', 'error');

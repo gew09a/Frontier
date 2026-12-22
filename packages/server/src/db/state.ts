@@ -1,6 +1,7 @@
-import { GEAR_SLOTS, type ClassId, type GearSlot, type InventoryState, type ItemInstance } from '@frontier/shared';
+import { GEAR_SLOTS, type AreaId, type ClassId, type GearSlot, type InventoryState, type ItemInstance, type Known } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import type { QuestLogState, RewardRecord } from '../world/types.ts';
+import type { TaleLog } from '../world/vale/tales.ts';
 
 /** What survives a restart, as plain data. Everything else about a player starts fresh. */
 export interface CharacterState {
@@ -18,6 +19,10 @@ export interface CharacterState {
   bank: readonly ItemInstance[];
   /** Shared and replaced as a whole, like `inv`. */
   quests: QuestLogState;
+  /** The quests of Briarvale, what a trainer has taught, places seen. Shared and replaced as a whole, all three. */
+  tales: TaleLog;
+  skills: Known | null;
+  seen: readonly AreaId[];
   /** Rewards from the time away that have been paid since entering the world. Replaced as a whole. */
   claimed: readonly string[];
 }
@@ -43,13 +48,13 @@ export function captureState(p: PlayerEntity): CharacterState {
   return {
     level: p.level, xp: Math.round(p.self.xp), zone: p.zoneId,
     at: { x: p.move.x, z: p.move.z, yaw: Math.atan2(Math.sin(p.move.yaw), Math.cos(p.move.yaw)) },
-    hp: p.state === 'dead' ? 0 : p.hp, resource: p.self.res, inv: p.inv, bank: p.bank, quests: p.quests, claimed: p.claimedRewards,
+    hp: p.state === 'dead' ? 0 : p.hp, resource: p.self.res, inv: p.inv, bank: p.bank, quests: p.quests, tales: p.tales, skills: p.skills, seen: p.seen, claimed: p.claimedRewards,
   };
 }
 
 /** Anything worth a periodic save. Standing still and full costs nothing. */
 export function hasChanged(a: CharacterState, b: CharacterState): boolean {
-  return a.level !== b.level || a.inv !== b.inv || a.bank !== b.bank || a.quests !== b.quests || a.claimed !== b.claimed || a.xp !== b.xp || a.zone !== b.zone || (a.hp === 0) !== (b.hp === 0)
+  return a.level !== b.level || a.inv !== b.inv || a.bank !== b.bank || a.quests !== b.quests || a.tales !== b.tales || a.skills !== b.skills || a.seen !== b.seen || a.claimed !== b.claimed || a.xp !== b.xp || a.zone !== b.zone || (a.hp === 0) !== (b.hp === 0)
     || Math.abs((a.hp ?? 0) - (b.hp ?? 0)) >= 1 || Math.abs((a.resource ?? 0) - (b.resource ?? 0)) >= 1
     || !a.at || !b.at || Math.hypot(a.at.x - b.at.x, a.at.z - b.at.z) > 0.01 || Math.abs(a.at.yaw - b.at.yaw) > 0.01;
 }
@@ -95,7 +100,7 @@ export function diffItems(stored: Belongings | null, now: Belongings): ItemChang
 export function belongingsFrom(rows: readonly ItemRow[]): Belongings {
   const gear: Record<GearSlot, ItemInstance | null> = { weapon: null, armor: null, trinket: null };
   for (const row of rows) if (row.location === 'gear') gear[row.slot] = instance(row);
-  return { inv: { bag: inOrder(rows, 'bag').map(instance), gear, total: {} }, bank: inOrder(rows, 'bank').map(instance) };
+  return { inv: { bag: inOrder(rows, 'bag').map(instance), gear, total: {}, coins: 0, goods: {} }, bank: inOrder(rows, 'bank').map(instance) };
 }
 export const inventoryFrom = (rows: readonly ItemRow[]): InventoryState => belongingsFrom(rows).inv;
 const inOrder = (rows: readonly ItemRow[], where: 'bag' | 'bank'): ItemRow[] => rows.filter((r) => r.location === where).sort((a, b) => a.bag_pos! - b.bag_pos!);

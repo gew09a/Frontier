@@ -1,4 +1,4 @@
-import { insideShape, startDash, type AbilityDef } from '@frontier/shared';
+import { insideShape, rankMult, startDash, type AbilityDef } from '@frontier/shared';
 import { round2, round3, type Entity } from '../entities.ts';
 import { takeOut } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
@@ -54,6 +54,7 @@ export function emitFire(zone: Zone, src: Entity, abil: string | null, target: n
 /** An ability goes off right now: announce it, run what happens to the caster, send off the rest. */
 export function fireAbility(zone: Zone, src: Entity, def: AbilityDef, targetId: number | null): void {
   const by = snapshotAttacker(src);
+  if (src.kind === 'player') by.skill = rankMult(src.skills?.[def.id] ?? 1);
   const target = targetId === null ? null : zone.entities.get(targetId) ?? null;
   const hitAt = zone.now + impactDelay(src, target, def);
   const ground = def.area.k === 'aroundTarget' && target ? { x: target.move.x, z: target.move.z, r: def.area.r, max: def.area.maxTargets } : null;
@@ -120,11 +121,11 @@ export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: En
     const hostile = isHostile(by, dst);
     switch (f.t) {
       case 'damage': {
-        const mult = wasHelpless || interrupted ? f.vsStunned ?? 1 : 1;
+        const mult = (wasHelpless || interrupted ? f.vsStunned ?? 1 : 1) * by.skill;
         damage(zone, by, dst, { base: f.base * mult, coeff: f.coeff * mult, school: payload.school, abil: payload.abil, kind: payload.kind, threat: f.threat });
         break;
       }
-      case 'heal': heal(zone, by, dst, { base: f.base, coeff: f.coeff, abil: payload.abil ?? '', kind: 'direct' }); break;
+      case 'heal': heal(zone, by, dst, { base: f.base * by.skill, coeff: f.coeff * by.skill, abil: payload.abil ?? '', kind: 'direct' }); break;
       case 'aura': if (f.on === 'target' && !(hostile && isImmune(dst))) applyAura(zone, dst, f.aura, by, zone.now); break;
       case 'taunt': if (dst.kind === 'enemy' && by.kind === 'player') tauntEnemy(zone, dst, by.id, f.ms); break;
       case 'interrupt':

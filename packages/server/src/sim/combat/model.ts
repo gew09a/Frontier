@@ -13,6 +13,8 @@ export interface Attacker {
   done: number;
   /** Threat multiplier: class passive and auras. */
   threat: number;
+  /** How well the ability was taught (see training.ts in shared). Of its damage, its healing, and what it leaves behind. */
+  skill: number;
 }
 
 export interface ActiveAura {

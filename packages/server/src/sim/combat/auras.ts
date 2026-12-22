@@ -72,7 +72,7 @@ function tickAuras(zone: Zone, e: Entity): void {
     const t = a.def.tick;
     while (t && a.nextTick <= zone.now && a.nextTick <= a.end && e.state !== 'dead') {
       a.nextTick += t.everyMs;
-      const hit = { base: t.base * a.stacks, coeff: t.coeff * a.stacks, abil: a.def.id };
+      const k = a.stacks * a.by.skill, hit = { base: t.base * k, coeff: t.coeff * k, abil: a.def.id };
       if (t.kind === 'damage') damage(zone, a.by, e, { ...hit, school: a.def.school, kind: 'dot' });
       else heal(zone, a.by, e, { ...hit, kind: 'hot' });
     }

@@ -1,4 +1,4 @@
-import { NODES, NODE_IDS, nodePoints, resolveCollisions } from '@frontier/shared';
+import { NODES, NODE_IDS, VALE_RESPAWNS, nodePoints, resolveCollisions } from '@frontier/shared';
 import type { Zone } from './zone.ts';
 
 const GOLDEN_ANGLE = 2.399963;
@@ -18,6 +18,10 @@ export function spawnPoint(zone: Zone, n: number): { x: number; z: number; yaw: 
 /** Where the dead come back: the nearest waystone that is neither in enemy hands nor in ruins. */
 export function respawnPoint(zone: Zone, x: number, z: number, n: number): { x: number; z: number; yaw: number } {
   const { living } = zone;
+  if (zone.vale) {
+    const near = VALE_RESPAWNS.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
+    return fanOut(zone, near.x, near.z, near.yaw, n);
+  }
   if (!living) return spawnPoint(zone, n);
   let best = NODES.dawnhold, bestD = Infinity;
   for (const id of NODE_IDS) {

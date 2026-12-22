@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
-import { FRONTIER, SANDBOX, type ZoneDef } from '@frontier/shared';
+import { BRIARVALE, FRONTIER, SANDBOX, type ZoneDef } from '@frontier/shared';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
 import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
@@ -21,7 +21,7 @@ import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts'
 
 export interface StartOptions extends Partial<Omit<ServerConfig, 'dm'>> {
   dm?: Partial<DmConfig>;
-  /** Defaults to the sandbox and the frontier. Tests pass their own layouts. */
+  /** Defaults to all of them. Tests pass their own layouts. */
   zones?: readonly ZoneDef[];
   /** Fixes all simulation randomness. */
   seed?: number;
@@ -60,7 +60,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const production = opts.production ?? process.env.NODE_ENV === 'production';
   const config: ServerConfig = {
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
-    ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production,
+    startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, maxSocketsPerAddress: opts.maxSocketsPerAddress ?? MAX_SOCKETS_PER_ADDRESS, devCommands: opts.devCommands ?? !production,
     simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
   };
@@ -71,9 +71,9 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const persistence = config.ephemeral ? null
     : await openPersistence({ databaseUrl: config.databaseUrl!, autoMigrate: config.autoMigrate, giveUpMs: config.dbDownLimitMs, saveEveryMs: opts.saveEveryMs, flushCountersMs: opts.flushCountersMs, log });
   let closing: Promise<string[]> | undefined;
-  // Real characters live in the frontier; without a database everyone starts on the training ground.
-  const zones = opts.zones ?? [SANDBOX, FRONTIER];
-  const start = !config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined;
+  const zones = opts.zones ?? [SANDBOX, FRONTIER, BRIARVALE];
+  // Without anybody saying so: the frontier for real characters, the training ground where nothing is saved.
+  const start = config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
   const world = createWorld(zones, opts.seed ?? Date.now(), startedAt, {
     start, dayMs: config.dayMs, store: persistence?.world, snapshot: await persistence?.world.load() ?? null,
   });

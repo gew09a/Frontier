@@ -12,6 +12,8 @@ import { closeBanks } from '../world/bank.ts';
 import { runLivingWorld } from '../world/living.ts';
 import { tellQuests } from '../world/questLog.ts';
 import { runGuards } from '../world/townsfolk.ts';
+import { runVale } from '../world/vale/folk.ts';
+import { tellTales } from '../world/vale/tales.ts';
 import { runSpawner } from './spawner.ts';
 import { runEnemyAi } from './systems/enemyAi.ts';
 import { runEnemyMotion } from './systems/enemyMotion.ts';
@@ -31,7 +33,7 @@ const SYSTEMS: readonly System[] = [
   runSpawner, wakeNeighbourhoods, runEnemyAi, runEnemyMotion,
   runUpkeep, runCorpses,
   // Last: the map changes when everyone has acted, and before anyone is told where things are.
-  runLivingWorld, closeBanks, tellQuests, runPace, publish,
+  runLivingWorld, runVale, closeBanks, tellQuests, tellTales, runPace, publish,
 ];
 
 /**

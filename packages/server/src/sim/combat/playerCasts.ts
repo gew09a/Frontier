@@ -94,6 +94,7 @@ function check(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, target: numbe
   if (p.state === 'dead') return 'dead';
   if (p.mods.stunned) return 'stunned';
   if (p.level < def.levelReq) return 'level';
+  if (p.skills && !p.skills[def.id]) return 'untrained';
   return checkTarget(zone, p, def, target) ?? (p.self.res < def.cost ? 'resource' : null);
 }
 

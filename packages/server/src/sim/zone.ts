@@ -4,6 +4,7 @@ import { createEntityGrid, type EntityGrid } from './grid.ts';
 import type { Impact, Telegraph } from './combat/model.ts';
 import { bornWith } from '../world/affixes.ts';
 import type { LivingWorld } from '../world/living.ts';
+import type { ValeLife } from '../world/vale/folk.ts';
 import { refreshWire, type EnemyEntity, type Entity, type NpcEntity, type PlayerEntity } from './entities.ts';
 import type { SafeCircle } from './safe.ts';
 
@@ -55,6 +56,10 @@ export interface Zone {
   safe: SafeCircle[];
   /** Node state and everything built on it. Null in the sandbox. */
   living: LivingWorld | null;
+  /** People and things of Briarvale. Null everywhere else. */
+  vale: ValeLife | null;
+  /** Are there other zones to go to? */
+  travel: boolean;
   /** Too big to simulate where nobody is (see systems/sleep.ts). */
   sleeps: boolean;
   departures: Departure[];
@@ -74,7 +79,7 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
   return {
     def, collision: collisionForZone(def), entities: new Map(), players: new Map(), enemies: new Map(), npcs: new Map(),
     grid: createEntityGrid(), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
-    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, sleeps: false, departures: [], faults: [], broken: new Set(),
+    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, travel: false, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
   };
 }

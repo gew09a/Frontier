@@ -87,13 +87,32 @@ export const VALE_ROADS: readonly ValeRoad[] = [
 ];
 const segments = VALE_ROADS.flatMap((r) => r.points.slice(1).map((p, i) => ({ ax: r.points[i]!.x, az: r.points[i]!.z, bx: p.x, bz: p.z, half: r.half })));
 
-/** Metres to the edge of the nearest road; negative on it. O(segments): for baking and placement, not for every frame. */
-export function valeRoadDistance(x: number, z: number): number {
-  let best = Infinity;
+/** Farther from any road than this and the answer is this: nobody asks beyond. */
+export const ROAD_FAR = 32;
+const BUCKET = 16;
+type Segment = (typeof segments)[number];
+const bucketKey = (x: number, z: number): number => Math.floor(x / BUCKET) * 4096 + Math.floor(z / BUCKET);
+let buckets: Map<number, Segment[]> | null = null;
+/** Every segment under each square of the map it could matter to. */
+function sortedByPlace(): Map<number, Segment[]> {
+  const out = new Map<number, Segment[]>();
   for (const s of segments) {
+    const reach = ROAD_FAR + s.half;
+    for (let x = Math.min(s.ax, s.bx) - reach; x < Math.max(s.ax, s.bx) + reach + BUCKET; x += BUCKET) for (let z = Math.min(s.az, s.bz) - reach; z < Math.max(s.az, s.bz) + reach + BUCKET; z += BUCKET) {
+      const k = bucketKey(x, z), list = out.get(k);
+      if (list) list.push(s); else out.set(k, [s]);
+    }
+  }
+  return out;
+}
+
+/** Metres to the edge of the nearest road, at most ROAD_FAR; negative on it. */
+export function valeRoadDistance(x: number, z: number): number {
+  let best = ROAD_FAR;
+  for (const s of (buckets ??= sortedByPlace()).get(bucketKey(x, z)) ?? []) {
     const dx = s.bx - s.ax, dz = s.bz - s.az;
-    const t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz)));
-    best = Math.min(best, Math.hypot(x - s.ax - dx * t, z - s.az - dz * t) - s.half);
+    const t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz))), ox = x - s.ax - dx * t, oz = z - s.az - dz * t;
+    best = Math.min(best, Math.sqrt(ox * ox + oz * oz) - s.half);
   }
   return best;
 }

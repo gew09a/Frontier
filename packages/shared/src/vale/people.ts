@@ -7,7 +7,7 @@ export type PersonId =
   | 'alda' | 'hobb' | 'ysolde' | 'quillon' | 'tamsin' | 'borin' | 'greta' | 'posy' | 'nell' | 'wren' | 'pip'
   | 'odo' | 'marta' | 'jory' | 'hesk' | 'dunn' | 'elsbeth' | 'vane' | 'cassian' | 'silas' | 'bram';
 
-export type Service = 'trade' | 'train' | 'rest';
+export type Service = 'trade' | 'train' | 'rest' | /** The coach to Dawnhold. */ 'travel';
 /** Body to draw. The client knows these ids; see render/characters. */
 export type Look =
   | 'folk_reeve' | 'folk_sergeant' | 'folk_knight' | 'folk_magister' | 'folk_huntress' | 'folk_smith' | 'folk_armorer' | 'folk_innkeeper' | 'folk_grocer' | 'folk_priestess' | 'folk_child'
@@ -23,13 +23,14 @@ export interface PersonDef {
   vendor?: VendorId;
   trainer?: ClassId;
   inn?: boolean;
+  coach?: boolean;
   /** Said when there is no quest to talk about; one of them each time. */
   lines: readonly string[];
 }
 
 const NORTH = Math.PI, EAST = Math.PI / 2, SOUTH = 0;
 const list: PersonDef[] = [];
-const person = (id: PersonId, name: string, title: string, look: Look, area: AreaId, dx: number, dz: number, yaw: number, extra: Pick<PersonDef, 'vendor' | 'trainer' | 'inn'>, ...lines: string[]): void => {
+const person = (id: PersonId, name: string, title: string, look: Look, area: AreaId, dx: number, dz: number, yaw: number, extra: Pick<PersonDef, 'vendor' | 'trainer' | 'inn' | 'coach'>, ...lines: string[]): void => {
   const c = area === 'larkwell' ? TOWN : AREAS[area];
   list.push({ id, name, title, look, area, x: c.x + dx, z: c.z + dz, yaw, ...extra, lines });
 };
@@ -56,7 +57,7 @@ person('elsbeth', 'Warden Elsbeth', 'Keeper of the Wood', 'folk_warden', 'webwoo
 person('vane', 'Corporal Vane', 'Northwatch', 'folk_corporal', 'northwatch', 3.6, -2.4, -0.6, {}, 'Two dozen men, one road, and the bandits have better boots.');
 person('silas', 'Silas Quick', 'Peddler', 'folk_peddler', 'northwatch', -6.4, 6.6, 1.4, { vendor: 'peddler' }, 'Everything here is legal somewhere.');
 person('cassian', 'Brother Cassian', 'Keeper of the Barrows', 'folk_monk', 'barrowfield', 196 - AREAS.barrowfield.x + 1.2, -152 - AREAS.barrowfield.z + 2, 1.1, {}, 'I say the words every evening. Lately somebody answers.');
-person('bram', 'Carter Bram', 'The Dawnhold Coach', 'folk_carter', 'dawnroad', 288 - AREAS.dawnroad.x + 3.4, 140 - AREAS.dawnroad.z + 3.4, -2.4, {}, 'Dawnhold and back, twice a week, if the road is still there.');
+person('bram', 'Carter Bram', 'The Dawnhold Coach', 'folk_carter', 'dawnroad', 288 - AREAS.dawnroad.x + 3.4, 140 - AREAS.dawnroad.z + 3.4, -2.4, { coach: true }, 'Dawnhold and back, twice a week, if the road is still there.');
 void SOUTH;
 
 export const PEOPLE: Readonly<Record<PersonId, PersonDef>> = Object.fromEntries(list.map((p) => [p.id, p])) as Record<PersonId, PersonDef>;

@@ -64,7 +64,7 @@ export async function startPersistentGame(): Promise<PersistentGame> {
 
   let server: ChildProcess | null = null;
   const startServer = async (): Promise<void> => {
-    const s = run(['--import', 'tsx', 'packages/server/src/main.ts'], root, { PORT: SERVER_PORT, DATABASE_URL: url.href, REQUIRE_PERSISTENCE: '1' });
+    const s = run(['--import', 'tsx', 'packages/server/src/main.ts'], root, { PORT: SERVER_PORT, DATABASE_URL: url.href, REQUIRE_PERSISTENCE: '1', START_ZONE: 'frontier' });
     server = s.child;
     await answers(`http://127.0.0.1:${SERVER_PORT}/api/health`, s.child, s.log);
   };

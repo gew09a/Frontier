@@ -132,6 +132,12 @@ export function enterScene(world: World, p: PlayerEntity, scene: SceneId): { ok:
     movePlayer(world, p, 'sandbox', spawnPoint(sandbox, 0));
     return { ok: true, message: 'Scene: combat sandbox' };
   }
+  if (scene === 'briarvale') {
+    const vale = world.zones.get('briarvale');
+    if (!vale) return { ok: false, message: 'This server has no Briarvale.' };
+    movePlayer(world, p, 'briarvale', spawnPoint(vale, 0));
+    return { ok: true, message: 'Scene: Larkwell' };
+  }
   if (!w) return { ok: false, message: 'There is no living world on this server.' };
   const { zone } = w;
   switch (scene) {

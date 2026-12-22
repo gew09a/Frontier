@@ -29,7 +29,7 @@ function check(what: string, ok: boolean, saw: unknown = ''): void {
 interface Run { child: ChildProcess; output(): string; exited: Promise<number | null> }
 const running = new Set<Run>();
 function run(args: string[], env: Record<string, string> = {}): Run {
-  const child = spawn(process.execPath, args, { cwd: root, env: { ...process.env, NODE_ENV: '', OPENAI_API_KEY: '', DM_EVERY_DAYS: '', AUTO_MIGRATE: '', ADMIN_TOKEN: '', HOST: '127.0.0.1', PORT, DATABASE_URL: url.href, ...env }, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
+  const child = spawn(process.execPath, args, { cwd: root, env: { ...process.env, NODE_ENV: '', OPENAI_API_KEY: '', DM_EVERY_DAYS: '', START_ZONE: 'frontier', AUTO_MIGRATE: '', ADMIN_TOKEN: '', HOST: '127.0.0.1', PORT, DATABASE_URL: url.href, ...env }, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
   let text = '';
   for (const s of [child.stdout!, child.stderr!]) s.on('data', (d) => { text += d; });
   const r: Run = { child, output: () => text, exited: new Promise((resolve) => { child.once('exit', (code) => { running.delete(r); setTimeout(() => resolve(code), 50); }); }) };

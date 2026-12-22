@@ -9,7 +9,7 @@ import { MAX_BANKED_COMMANDS, COMMANDS_PER_TICK, INPUT_RATE, PLAYER_SPEED, creat
  * is caught up instead of being lost, but nobody can ever out-run the clock.
  */
 export type CastIntent = Extract<ClientMsg, { t: 'cast' }>;
-export type ActionIntent = Extract<ClientMsg, { t: 'cast' | 'stopCast' | 'auto' | 'target' | 'respawn' | 'loot' | 'equip' | 'unequip' | 'destroyItem' | 'bank' | 'interact' | 'quest' }>;
+export type ActionIntent = Extract<ClientMsg, { t: 'cast' | 'stopCast' | 'auto' | 'target' | 'respawn' | 'loot' | 'equip' | 'unequip' | 'destroyItem' | 'bank' | 'interact' | 'quest' | 'service' | 'trade' | 'sellJunk' | 'train' | 'useGood' }>;
 
 export interface PendingAction {
   /** Runs right after this movement command, so dashes and casts start on the client's step. */

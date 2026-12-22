@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
+import { ZONES, type ZoneId } from '@frontier/shared';
 
 /** Everything the process needs to know at boot. Parsed once, here; nothing else reads env. */
 export interface ServerConfig {
@@ -9,6 +10,8 @@ export interface ServerConfig {
   production: boolean;
   /** Sandbox without persistence. Must be asked for explicitly. */
   ephemeral: boolean;
+  /** Zone new characters begin in. Null: decided by the server (see server.ts). */
+  startZone: ZoneId | null;
   /** PostgreSQL connection string. Null only in the sandbox. */
   databaseUrl: string | null;
   /** Apply pending migrations at startup. Production has to ask for it. */
@@ -84,6 +87,13 @@ function positive(env: NodeJS.ProcessEnv, name: string, fallback: number, max: n
   return v;
 }
 
+function zone(env: NodeJS.ProcessEnv, name: string, fallback: ZoneId): ZoneId {
+  const raw = env[name];
+  if (!raw) return fallback;
+  if (!Object.hasOwn(ZONES, raw)) throw new ConfigError(`${name} must be one of ${Object.keys(ZONES).join(', ')}, got "${raw}"`);
+  return raw as ZoneId;
+}
+
 function flag(env: NodeJS.ProcessEnv, name: string, fallback: boolean): boolean {
   const raw = env[name]?.toLowerCase();
   if (raw === undefined || raw === '') return fallback;
@@ -115,6 +125,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
     host: env.HOST || (production ? '0.0.0.0' : '127.0.0.1'),
     production,
     ephemeral,
+    startZone: zone(env, 'START_ZONE', 'briarvale'),
     databaseUrl: ephemeral ? null : env.DATABASE_URL || null,
     autoMigrate: flag(env, 'AUTO_MIGRATE', !production),
     dbDownLimitMs: int(env, 'DB_DOWN_LIMIT_MS', 60_000, 3_600_000, 1000),

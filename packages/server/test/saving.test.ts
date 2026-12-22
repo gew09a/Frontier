@@ -13,7 +13,7 @@ const cleanup: (() => Promise<unknown>)[] = [];
 afterEach(async () => { while (cleanup.length > 0) await cleanup.pop()!(); });
 
 const item = (uid: string, base = 'sword'): ItemInstance => rollItem(base, 3, 'rare', () => 0.5, uid);
-const inv = (bag: ItemInstance[], weapon: ItemInstance | null = null, bank: ItemInstance[] = []): Belongings => ({ inv: { bag, gear: { weapon, armor: null, trinket: null }, total: {} }, bank });
+const inv = (bag: ItemInstance[], weapon: ItemInstance | null = null, bank: ItemInstance[] = []): Belongings => ({ inv: { bag, gear: { weapon, armor: null, trinket: null }, total: {}, coins: 0, goods: {} }, bank });
 
 describe('item changes', () => {
   const [a, b, c] = [item('a'), item('b'), item('c')];
@@ -105,7 +105,7 @@ describe('the sandbox', () => {
     const s = await bootServer();
     cleanup.push(() => s.close());
     const api = accountApi(s.http);
-    expect((await api.call('GET', '/api/config')).body).toEqual({ ephemeral: true, dev: true });
+    expect((await api.call('GET', '/api/config')).body).toEqual({ ephemeral: true, dev: true, startZone: 'sandbox' });
     expect(await api.call('POST', '/api/auth/login', { username: 'a', password: 'b' })).toMatchObject({ status: 503, body: { error: { code: 'unavailable' } } });
     const health = async (): Promise<any> => (await api.call('GET', '/api/health')).body;
     // Healthy means ticking, and the first tick is a moment away.

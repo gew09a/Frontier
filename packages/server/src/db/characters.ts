@@ -5,6 +5,7 @@ import { ApiError } from '../http/errors.ts';
 import type { Database, Sql } from './database.ts';
 import { questLogFrom, type QuestChanges, type QuestRow } from './quests.ts';
 import { earningsProblem, itemProblem, quarantine, questProblem, sift } from './rows.ts';
+import { coinsFrom, goodsFrom, seenFrom, skillsFrom, taleLogFrom, type TaleChanges, type TaleRow } from './tales.ts';
 import { belongingsFrom, hasGaps, type CharacterState, type ItemChanges, type ItemRow, type LoadedCharacter, type WaitingReward } from './state.ts';
 
 /** A character as the selection screen sees it. */
@@ -17,21 +18,22 @@ export interface CharacterSave {
   state: CharacterState;
   items: ItemChanges;
   quests: QuestChanges;
+  tales: TaleChanges;
   /** Waiting rewards that this state already contains. */
   claims: readonly string[];
 }
 
-const isEmpty = (c: ItemChanges | QuestChanges): boolean => typeof c.remove !== 'string' && c.remove.length === 0 && c.put.length === 0;
+const isEmpty = (c: ItemChanges | QuestChanges | TaleChanges): boolean => typeof c.remove !== 'string' && c.remove.length === 0 && c.put.length === 0;
 
 /**
  * Everything one save has to say, on a connection that is already in a transaction. False: the row
  * was not ours to write any more, and nothing was written.
  */
-export async function writeCharacter(sql: Sql, { id, lease, version, state, items, quests, claims }: CharacterSave): Promise<boolean> {
+export async function writeCharacter(sql: Sql, { id, lease, version, state, items, quests, tales, claims }: CharacterSave): Promise<boolean> {
   const row = await sql(
-    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, last_played_at = now()
+    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, last_played_at = now()
      where id = $1 and lease = $2 and save_version < $3 and deleted_at is null`,
-    [id, lease, version, state.level, state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource],
+    [id, lease, version, state.level, state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource, state.inv.coins, JSON.stringify(state.inv.goods), state.skills === null ? null : JSON.stringify(state.skills), [...state.seen]],
   );
   if (row.count !== 1) return false;
   if (items.remove === 'all') await sql('delete from character_items where character_id = $1', [id]);
@@ -53,6 +55,17 @@ export async function writeCharacter(sql: Sql, { id, lease, version, state, item
        on conflict (character_id, quest_id) do update set status = excluded.status, def = excluded.def, progress = excluded.progress, cooldown_until = excluded.cooldown_until,
          accepted_at = case when excluded.status <> 'cooldown' then coalesce(old.accepted_at, excluded.accepted_at) end`,
       [id, JSON.stringify(quests.put)],
+    );
+  }
+  if (tales.remove === 'others') await sql('delete from character_tales where character_id = $1 and tale_id <> all($2::text[])', [id, tales.put.map((t) => t.tale_id)]);
+  else if (tales.remove.length > 0) await sql('delete from character_tales where character_id = $1 and tale_id = any($2::text[])', [id, tales.remove]);
+  if (tales.put.length > 0) {
+    await sql(
+      `insert into character_tales as old (character_id, tale_id, status, parts)
+       select $1, t.tale_id, t.status, case when t.parts is null then null else array(select jsonb_array_elements_text(t.parts)::integer) end
+       from jsonb_to_recordset($2::jsonb) as t(tale_id text, status text, parts jsonb)
+       on conflict (character_id, tale_id) do update set status = excluded.status, parts = excluded.parts, changed_at = case when old.status = excluded.status then old.changed_at else now() end`,
+      [id, JSON.stringify(tales.put)],
     );
   }
   // With the character who got them, so a reward is paid exactly once whatever happens.
@@ -83,6 +96,7 @@ const summary = (r: SummaryRow): CharacterSummary => ({
 interface CharacterRow {
   name: string; class_id: ClassId; level: number; xp: number; zone: string; x: number | null; z: number | null; yaw: number | null;
   hp: number | null; resource: number | null; save_version: string;
+  coins: number; goods: unknown; skills: unknown; seen: string[];
 }
 
 export function createCharacterStore(db: Database, log: (line: string) => void = () => {}): CharacterStore {
@@ -125,7 +139,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
       return db.tx(async (sql) => {
         const found = await sql<CharacterRow>(
           `update characters set lease = $3, last_played_at = now() where id = $1 and account_id = $2 and deleted_at is null
-           returning name, class_id, level, xp, zone, x, z, yaw, hp, resource, save_version`,
+           returning name, class_id, level, xp, zone, x, z, yaw, hp, resource, save_version, coins, goods, skills, seen`,
           [id, accountId, lease],
         );
         const c = found.rows[0];
@@ -135,20 +149,22 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
         await quarantine(sql, 'character_items', items.bad.map((b) => ({ key: b.row.uid, problem: b.problem })), id, log);
         const quests = sift((await sql<QuestRow>('select quest_id, status, def, progress, cooldown_until from character_quests where character_id = $1 order by accepted_at, quest_id', [id])).rows, (q) => (q.status === 'cooldown' ? null : questProblem(q.def)));
         await quarantine(sql, 'character_quests', quests.bad.map((b) => ({ key: b.row.quest_id, problem: b.problem })), id, log);
+        const tales = (await sql<TaleRow>('select tale_id, status, parts from character_tales where character_id = $1 order by changed_at, tale_id', [id])).rows, own = belongingsFrom(items.good);
         const rewards = sift((await sql<WaitingReward>('select id, payload from pending_rewards where character_id = $1 and claimed_at is null order by created_at, id', [id])).rows, (r) => earningsProblem(r.payload));
         await quarantine(sql, 'pending_rewards', rewards.bad.map((b) => ({ key: b.row.id, problem: b.problem })), id, log);
         return {
           id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.good, gaps: hasGaps(items.good),
           state: {
             level: c.level, xp: c.xp, zone: c.zone, at: c.x === null ? null : { x: c.x, z: c.z!, yaw: c.yaw! },
-            hp: c.hp, resource: c.resource, ...belongingsFrom(items.good), quests: questLogFrom(quests.good), claimed: [],
+            hp: c.hp, resource: c.resource, bank: own.bank, inv: { ...own.inv, coins: coinsFrom(c.coins), goods: goodsFrom(c.goods) },
+            quests: questLogFrom(quests.good), tales: taleLogFrom(tales), skills: skillsFrom(c.skills, c.class_id), seen: seenFrom(c.seen), claimed: [],
           },
         };
       });
     },
 
     // The usual save is a single statement, and that is a transaction by itself.
-    save: (save) => (isEmpty(save.items) && isEmpty(save.quests) && save.claims.length === 0 ? writeCharacter(db.query, save) : db.tx((sql) => writeCharacter(sql, save))),
+    save: (save) => (isEmpty(save.items) && isEmpty(save.quests) && isEmpty(save.tales) && save.claims.length === 0 ? writeCharacter(db.query, save) : db.tx((sql) => writeCharacter(sql, save))),
 
     async remove(accountId, id) {
       if (!valid(id)) return false;

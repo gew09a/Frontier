@@ -1,0 +1,54 @@
+import {
+  AREAS, NORTHWATCH_SAFE, PEOPLE, PERSON_IDS, THINGS, TOWN, VALE_GUARDS, VALE_RESPAWNS, VALE_VILLAGERS, areaAt, hashString, mulberry32, valeThings, type AreaId,
+} from '@frontier/shared';
+import { grantXp } from '../../sim/combat/progression.ts';
+import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
+import type { SafeCircle } from '../../sim/safe.ts';
+import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
+import { watch } from '../townsfolk.ts';
+import { closeCounters } from './talk.ts';
+
+/** Fills Briarvale with people and things, and keeps it going. */
+export interface ValeLife { guards: readonly NpcEntity[]; things: readonly NpcEntity[] }
+
+/** Around places where the dead wake up outside of town: enemies stop at the edge. */
+const CAMP_SAFE = 9;
+
+export function settleVale(zone: Zone): void {
+  const add = (e: NpcEntity): NpcEntity => { addEntity(zone, e); return e; };
+  const { collision } = zone, rng = mulberry32(hashString('vale folk'));
+  zone.sleeps = true;
+  zone.safe = [
+    { node: null, x: TOWN.x, z: TOWN.z, r: TOWN.safe, town: true }, { node: null, x: AREAS.northwatch.x, z: AREAS.northwatch.z, r: NORTHWATCH_SAFE, town: true },
+    ...VALE_RESPAWNS.filter((r) => Math.hypot(r.x - TOWN.x, r.z - TOWN.z) > TOWN.safe && Math.hypot(r.x - AREAS.northwatch.x, r.z - AREAS.northwatch.z) > NORTHWATCH_SAFE).map((r): SafeCircle => ({ node: null, x: r.x, z: r.z, r: CAMP_SAFE, town: false })),
+  ];
+  for (const id of PERSON_IDS) { const d = PEOPLE[id]; add(createNpc(zone.nextId(), 'person', d.name, null, d.x, d.z, d.yaw, collision, { person: d })); }
+  for (const v of VALE_VILLAGERS) add(createNpc(zone.nextId(), 'villager', 'Villager', null, v.x, v.z, rng() * Math.PI * 2, collision));
+  const guards = VALE_GUARDS.map((g) => add(createNpc(zone.nextId(), 'guard', 'Town Guard', null, g.x, g.z, g.yaw, collision)));
+  // The chest stands before the storehouse door.
+  add(createNpc(zone.nextId(), 'storehouse_chest', 'Storehouse', null, TOWN.x + 13.4, TOWN.z + 16.6, Math.PI, collision));
+  const things = valeThings().map((t) => add(createNpc(zone.nextId(), 'thing', THINGS[t.id].name, null, t.x, t.z, t.yaw, collision, { thing: THINGS[t.id] })));
+  zone.vale = { guards, things };
+}
+
+/** Zone system: gates are watched, used things come back, counters close, places are discovered. */
+export function runVale(zone: Zone): void {
+  const { vale } = zone;
+  if (!vale || zone.players.size === 0) return;
+  for (const g of vale.guards) if (zone.now >= g.nextSwingAt) watch(zone, g);
+  for (const t of vale.things) if (t.state === 'dead' && zone.now >= t.backAt) t.state = 'idle';
+  closeCounters(zone);
+  if (zone.tick % 10 === 0) for (const p of zone.players.values()) discover(zone, p);
+}
+
+/** What a first visit is worth: a little, and more where it takes courage. */
+const discoveryXp = (id: AreaId): number => (AREAS[id].levels ? 20 + 18 * AREAS[id].levels[0] : 20);
+
+function discover(zone: Zone, p: PlayerEntity): void {
+  const here = p.state === 'dead' ? null : areaAt(p.move.x, p.move.z);
+  if (here === null || p.seen.includes(here)) return;
+  p.seen = [...p.seen, here];
+  p.outbox.push({ t: 'places', seen: [...p.seen] });
+  emitAt(zone, { e: 'discovered', area: here }, p.move.x, p.move.z, p.id);
+  grantXp(zone, p, discoveryXp(here), 'discovery');
+}

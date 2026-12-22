@@ -1,5 +1,6 @@
 import { GEAR_SLOTS, MAX_LEVEL, applyXp, playerStats, xpForKill, xpToNext, type ItemStats } from '@frontier/shared';
 import type { EnemyEntity, PlayerEntity } from '../entities.ts';
+import { refreshKnown } from '../../world/vale/training.ts';
 import { emitAt, type Zone } from '../zone.ts';
 
 /** Recompute stats after gear or level changed. Keeps the health PERCENTAGE, so gear never heals or hurts. */
@@ -17,7 +18,7 @@ export function recalcStats(p: PlayerEntity): void {
   p.inv = { ...p.inv, total };
 }
 
-export function grantXp(zone: Zone, p: PlayerEntity, amt: number, reason: 'kill' | 'quest' | 'objective'): void {
+export function grantXp(zone: Zone, p: PlayerEntity, amt: number, reason: 'kill' | 'quest' | 'objective' | 'discovery'): void {
   if (amt <= 0 || p.level >= MAX_LEVEL) return;
   emitAt(zone, { e: 'xp', amt, reason }, p.move.x, p.move.z, p.id);
   const next = applyXp(p.level, p.self.xp, amt);
@@ -29,11 +30,15 @@ export function setLevel(zone: Zone, p: PlayerEntity, level: number): void {
   const up = level > p.level;
   p.level = level;
   p.self.xpNext = xpToNext(level);
+  refreshKnown(p);
   recalcStats(p);
   if (p.state !== 'dead') p.hp = p.stats.maxHp;
   if (up) emitAt(zone, { e: 'level', id: p.id, lvl: level }, p.move.x, p.move.z);
 }
 
 export function grantKillXp(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
-  for (const p of earners) grantXp(zone, p, xpForKill(e.def.xp, e.level, p.level, earners.length), 'kill');
+  for (const p of earners) {
+    const rested = p.activeAuras.reduce((k, a) => k * (a.def.xpMult ?? 1), 1);
+    grantXp(zone, p, Math.round(xpForKill(e.def.xp, e.level, p.level, earners.length) * rested), 'kill');
+  }
 }

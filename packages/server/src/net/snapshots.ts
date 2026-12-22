@@ -104,7 +104,7 @@ export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): s
       }
       const loot = e.kind === 'enemy' && canLoot(e, me.id);
       if (loot !== known.loot) { known.loot = loot; upd += `,{"id":${e.id},"loot":${loot}}`; }
-      if (!isNpc(e) || (e.role === 'elder' && (tick + me.id) % ELDER_EVERY_TICKS !== 0)) continue;
+      if (!isNpc(e) || ((e.role === 'elder' || e.role === 'person') && (tick + me.id) % ELDER_EVERY_TICKS !== 0)) continue;
       const meta = interactMeta(zone, me, e);
       if (meta !== known.meta) { known.meta = meta; upd += `,{"id":${e.id},"meta":${JSON.stringify(meta)}}`; }
       continue;

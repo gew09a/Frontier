@@ -6,12 +6,14 @@ import { creditKill, dropCrate } from './questLog.ts';
 import { onGuestDied } from './guests.ts';
 import { pushSiege } from './siege.ts';
 import { siegeAt } from './siegeState.ts';
+import { creditTales } from './vale/tales.ts';
 import { onGarrisonLoss } from './strongholds.ts';
 
 /** Combat reports here; the living world draws its conclusions. No-ops in the sandbox. */
 
 /** `slot` is the spawn it came from (already free again), `earners` everyone with a share in the kill. */
 export function onEnemyDied(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void {
+  for (const p of earners) creditTales(zone, p, e);
   const w = zone.living;
   if (!w) return;
   const where = nodeAt(e.move.x, e.move.z);
