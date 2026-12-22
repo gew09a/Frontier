@@ -58,19 +58,22 @@ export const skirtAt = (f: Frame, y: number, full = 1): { x: number; z: number; 
   const t = Math.min(1, Math.max(0, (0.08 - y) / 0.76)), e = Math.pow(t, 0.82);
   return { x: f.hip[0] * 1.1 + 0.225 * full * e, z: f.hip[1] * 1.12 + 0.265 * full * e, mid: -0.035 * e };
 };
-/** A skirt all the way round, `len` below the hip joint. `hem` bends the lower edge per angle (0 = front, positive = longer). */
-export function skirt(b: Tailor, o: { from?: number; len: number; full?: number; g?: number; n?: number; rows?: number; pleat?: number; pleats?: number; hem?: (a: number) => number; paint: Paint; open?: readonly [number, number]; thick?: number }): void {
-  const f = b.home, top = o.from ?? 0.14, rows = o.rows ?? 5, g = o.g ?? 0, rings: Ring[] = [];
-  for (let i = rows; i >= 0; i--) { const y = top - ((top + o.len) * i) / rows, s = skirtAt(f, y, o.full); rings.push({ y, rx: s.x + g, rz: s.z + g, z: s.mid }); }
-  // The last strip is the hem, so that it can have a colour of its own.
-  const edge = rings[0]!;
-  rings.splice(1, 0, { ...edge, y: edge.y + 0.055, rx: edge.rx! - 0.012, rz: edge.rz! - 0.014 });
-  const pl = o.pleat ?? 0.045, k = o.pleats ?? 8;
-  const p = warp(loft(rings, { n: o.n ?? 16, ...(o.open ? { arc: o.open, thick: o.thick ?? 0.02 } : { capTop: false }) }), (x, y, z) => {
+/** A skirt all the way round, `len` below the hip joint. `hem` bends the lower edge per angle (0 = front, positive = longer). `bands` are strips sewn on it at a height. */
+export interface SkirtOpts { from?: number; len: number; full?: number; g?: number; n?: number; rows?: number; pleat?: number; pleats?: number; hem?: (a: number) => number; paint: Paint; open?: readonly [number, number]; thick?: number; bands?: readonly { y: number; h: number; paint: Paint; g?: number }[] }
+export function skirt(b: Tailor, o: SkirtOpts): void {
+  const f = b.home, top = o.from ?? 0.14, rows = o.rows ?? 5, g = o.g ?? 0, rings: Ring[] = [], pl = o.pleat ?? 0.045, k = o.pleats ?? 8;
+  const ring = (y: number, more: number): Ring => { const s = skirtAt(f, y, o.full); return { y, rx: s.x + g + more, rz: s.z + g + more, z: s.mid }; };
+  const shape = (p: Poly): Poly => warp(p, (x, y, z) => {
     const a = Math.atan2(x, z), deep = Math.min(1, Math.max(0, -y * 1.6)), m = 1 + pl * Math.sin(a * k) * deep, low = Math.min(1, Math.max(0, (top - y) / (top + o.len)));
     return [x * m, y - (o.hem?.(a) ?? 0) * low * low, z * m];
   });
-  b.part('hips', p, o.paint, skirtWeights(b, 0.03, 0.24));
+  const sweep = (r: Ring[]): Poly => shape(loft(r, { n: o.n ?? 16, ...(o.open ? { arc: o.open, thick: o.thick ?? 0.02 } : { capTop: false }) })), w = skirtWeights(b, 0.03, 0.24);
+  for (let i = rows; i >= 0; i--) rings.push(ring(top - ((top + o.len) * i) / rows, 0));
+  // The last strip is the hem, so that it can have a colour of its own.
+  const edge = rings[0]!;
+  rings.splice(1, 0, { ...edge, y: edge.y + 0.055, rx: edge.rx! - 0.012, rz: edge.rz! - 0.014 });
+  b.part('hips', sweep(rings), o.paint, w);
+  for (const t of o.bands ?? []) b.part('hips', sweep([ring(t.y - t.h / 2, t.g ?? 0.007), ring(t.y + t.h / 2, t.g ?? 0.007)]), t.paint, w);
 }
 
 /** Sheet hanging from the belt on one side: tabards, loincloths, coat-tails, tassets of cloth. It lies on whatever is worn below. */
@@ -86,12 +89,12 @@ export function hang(b: Tailor, side: 'F' | 'B' | 'R' | 'L', o: { w0: number; w1
 export const rowPaint = (cols: number, last: number, c: string, hem: string, o: Partial<Paint> = {}): Paint => ({ v: 0.055, ...o, c: (f) => (clothRow(f.g, cols) >= last ? hem : c) });
 
 /** A cloak: three links, from the nape to the calves. `len` in links (1 to 3.1). */
-export interface CapeOpts { w0: number; w1: number; len: number; cols?: number; rows?: number; curl?: number; pleat?: number; hem?: (u: number) => number; flare?: number; thick?: number; paint: Paint; out?: number }
+export interface CapeOpts { w0: number; w1: number; len: number; cols?: number; rows?: number; curl?: number; pleat?: number; hem?: (u: number) => number; flare?: number; thick?: number; paint: Paint; out?: number; /** Halves of a split one: how far off the middle, and how much further at the hem. */ x?: number; splay?: number }
 export function cape(b: Tailor, o: CapeOpts): void {
   const link = capeLink(b.home.rig), bones = [b.bone('cape0'), b.bone('cape1'), b.bone('cape2')], len = o.len * link, f = b.home, cy = f.rig.shoulderY + 0.02;
   // Over a full skirt it has to lie on the cloth, not go through it.
   const lie = (y: number): number => { if (!b.with.skirt) return 0; const s = skirtAt(f, cy + y - f.rig.hipY); return Math.max(0, s.z - s.mid + 0.045 - (f.chest[1] + 0.03)); };
-  const p = warp(cloth({ w0: o.w0, w1: o.w1, len, cols: o.cols ?? 6, rows: o.rows ?? 7, thick: o.thick ?? 0.022, curl: o.curl ?? 0.12, flare: o.flare ?? 0.04, pleat: o.pleat ?? 0.016, hem: o.hem }), (x, y, z) => [x, y, z + (o.out ?? 0) * Math.min(1, -y * 5) + lie(y)]);
+  const p = warp(cloth({ w0: o.w0, w1: o.w1, len, cols: o.cols ?? 6, rows: o.rows ?? 7, thick: o.thick ?? 0.022, curl: o.curl ?? 0.12, flare: o.flare ?? 0.04, pleat: o.pleat ?? 0.016, hem: o.hem }), (x, y, z) => [x - (o.x ?? 0) - (o.splay ?? 0) * Math.min(1, -y / len), y, z + (o.out ?? 0) * Math.min(1, -y * 5) + lie(y)]);
   b.part('cape0', xf(p, { r: [0, Math.PI, 0] }), o.paint, chain(bones, [link, link, link]));
 }
 
@@ -110,7 +113,7 @@ export const horn = (path: readonly V3[], r: number, n = 6): Poly => tube(path, 
 /** One broad flat feather lying along +y, its face to +z. */
 export const feather = (len: number, w: number, bend = 0.12): Poly => warp(xf(block(w, len, 0.014, { y0: 0, tx: 0.45, bev: len * 0.16 }), {}), (x, y, z) => [x, y, z - bend * (y / len) ** 2 * len]);
 /** A lock of fur or straw, tip up. */
-export const tuft = (len: number, r: number, bend = 0.3): Poly => loft([{ y: -r * 0.4, r: r * 0.7 }, { y: len * 0.35, r, z: bend * len * 0.12 }, { y: len, r: 0.002, z: bend * len }], { n: 4 });
+export const tuft = (len: number, r: number, bend = 0.3): Poly => loft([{ y: -r * 0.4, rx: r * 1.0, rz: r * 0.6 }, { y: len * 0.38, rx: r * 1.35, rz: r * 0.8, z: bend * len * 0.12 }, { y: len, r: 0.002, z: bend * len }], { n: 4 });
 /** Fur along a path: overlapping locks, no two alike. `up` turns them, `fall` how far they lie over. */
 export function fur(path: readonly V3[], o: { len: number; r: number; seed?: number; out?: (i: number, p: V3) => V3; wild?: number }): Poly {
   const rng = mulberry32(o.seed ?? 5), wild = o.wild ?? 0.35;

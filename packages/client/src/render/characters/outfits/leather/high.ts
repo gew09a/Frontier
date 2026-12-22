@@ -16,6 +16,8 @@ function banded(b: Tailor, g: number, a: string, c: string, edge: string): void 
   [[H * 0.18, cx * 0.95, cz * 1.0], [H * 0.42, cx * 1.0, cz * 1.04], [H * 0.66, cx * 0.96, cz * 0.98], [H * 0.86, cx * 0.76, cz * 0.82]].forEach(([y, x, z], i) => b.part('chest', band(y!, 0.078, x!, z!, 0.012 - i * 0.004), p(i + 1)));
 }
 
+/** Under coloured leather, something nearly black: or the whole man is one colour. */
+const night = (p: Palette): string => mix(p.hideDark, '#17131a', 0.45);
 /** Night work: dark leather in plates that slide over each other, a mask, two knives crossed behind the belt. */
 export const stalker: Family = {
   head: {
@@ -46,7 +48,7 @@ export const stalker: Family = {
     home: 'ranger', hides: ['torso', 'sleeves', 'forearms'], asks: ['skirt', 'hooded'],
     build(b) {
       const { main, dark, trim, alt, hideDark } = b.pal, f = b.home, z = f.chest[1];
-      banded(b, 0.018, main, dark, hideDark); arms(b, hide_(alt), hide_(dark), 0.003);
+      banded(b, 0.018, main, dark, hideDark); arms(b, hide_(night(b.pal)), hide_(night(b.pal)), 0.003);
       b.both('arm', join(strap(-0.17, f.arm * 0.98, 0.022), strap(-0.23, f.arm * 0.95, 0.022)), hide_(hideDark));
       // Buckled off-centre, and a collar that hides the jaw.
       b.part('chest', xf(warp(block(0.05, 0.27, 0.018, { bev: 0.005 }), (x, y, q) => [x, y, q - Math.max(0, y - 0.03) ** 2 * 1.3]), { p: [0.055, 0.1, z + 0.04], r: [0, 0.2, -0.05] }), hide_(hideDark)); b.part('chest', join(...[0.01, 0.075, 0.14, 0.2].map((y) => xf(buckle(0.024, 0.02), { p: [0.055 - y * 0.05, y, z + 0.05 - Math.max(0, y - 0.13) * 0.4], r: [0, 0.2, 0] }))), trim_(trim));
@@ -79,8 +81,8 @@ export const stalker: Family = {
   legs: {
     home: 'ranger', hides: ['thighs', 'shins'],
     build(b) {
-      const { dark, hideDark, main, trim, alt } = b.pal, f = b.home;
-      trousers(b, hide_(alt), hide_(dark), 0.002);
+      const { hideDark, main, trim } = b.pal, f = b.home;
+      trousers(b, hide_(night(b.pal)), hide_(night(b.pal)), 0.002);
       b.both('leg', loft([{ y: -0.29, rx: f.thigh * 0.94 + 0.012, rz: f.thigh * 0.96 + 0.014 }, { y: -0.27, rx: f.thigh * 0.95 + 0.012, rz: f.thigh * 0.98 + 0.014 }, { y: -0.12, rx: f.thigh + 0.008, rz: f.thigh * 1.04 + 0.01 }], { n: 8 }), hide_((q) => (q.g < 8 ? trim : main))); b.both('leg', join(strap(-0.24, f.thigh * 0.98 + 0.016, 0.022), strap(-0.17, f.thigh * 1.01 + 0.016, 0.022)), hide_(hideDark));
       b.both('shin', xf(leaf(0.12, 0.15, 0.03, 0.5), { p: [0, 0.085, f.shin * 0.96], r: [-0.12, 0, 0] }), hide_(main)); b.fine(() => b.both('leg', xf(buckle(0.02, 0.02), { p: [f.thigh * 1.06, -0.17, 0], r: [0, Math.PI / 2, 0] }), trim_(trim)));
     },
@@ -89,7 +91,7 @@ export const stalker: Family = {
     home: 'ranger', hides: ['feet'],
     build(b) {
       const { dark, hideDark, main, trim } = b.pal, r = b.home.shin;
-      tall(b, { leg: hide_(dark), sole: hide_(hideDark), top: -0.07, wide: 0.96, toeUp: 0.06 });
+      tall(b, { leg: hide_(night(b.pal)), sole: hide_(hideDark), top: -0.07, wide: 0.96, toeUp: 0.06 });
       for (const [i, y] of [-0.31, -0.225, -0.14].entries()) b.both('shin', cuff([{ y, r: r * (1.02 + i * 0.07) + 0.018 }, { y: y + 0.014, r: r * (1.02 + i * 0.07) + 0.018 }, { y: y + 0.095, r: r * (1.05 + i * 0.07) + 0.006 }], { n: 8 }), hide_((q) => (q.g < 8 ? hideDark : i % 2 ? dark : main))); b.both('shin', strap(-0.06, r * 1.26, 0.022), trim_(trim));
     },
   },
@@ -99,12 +101,12 @@ export const stalker: Family = {
 function scaly(b: Tailor, g: number, a: string, c: string, under: Paint, o: { glow?: Paint } = {}): void {
   const f = b.home, [wx, wz] = f.waist, [cx, cz] = f.chest, H = f.rig.neckY - f.rig.chestY, n = 11, p: Paint = { c: scales(n, a, c), v: 0.07, top: 0.16 };
   b.part('spine', bellyForm(f, g - 0.004), o.glow ?? under); b.part('chest', chestForm(f, g - 0.004, { top: 0.95 }), o.glow ?? under);
-  const row = (y: number, rx: number, rz: number, turn: number, z = 0): Poly => teeth(n, { y, h: 0.05, tip: 0.042, rx: rx + g, rz: rz + g, out: 0.02, turn, z });
+  const row = (y: number, rx: number, rz: number, turn: number, z = 0): Poly => teeth(n, { y, h: 0.05, tip: 0.042, rx: rx + g, rz: rz + g, out: 0.013, turn, z });
   [[0.0, wx, wz], [0.07, wx * 1.03, wz * 1.02], [0.14, wx * 1.12, wz * 1.1]].forEach(([y, x, z], i) => b.part('spine', row(y!, x!, z!, i % 2), p));
   [[0.03, cx * 0.88, cz * 0.94], [H * 0.31, cx * 0.99, cz * 1.03], [H * 0.54, cx * 0.99, cz * 1.03], [H * 0.76, cx * 0.9, cz * 0.92], [H * 0.96, cx * 0.62, cz * 0.72]].forEach(([y, x, z], i) => b.part('chest', row(y!, x!, z!, (i + 1) % 2, 0.012 - i * 0.003), p));
 }
 /** Scales down a limb, on the joint named. */
-const scalyLimb = (r0: number, r1: number, y0: number, y1: number, rows: number, n = 7): Poly[] => Array.from({ length: rows }, (_, i) => { const t = i / Math.max(1, rows - 1), y = y0 + (y1 - y0) * t, r = r0 + (r1 - r0) * t; return teeth(n, { y, h: Math.abs(y1 - y0) / rows * 0.95, tip: 0.026, rx: r, rz: r * 1.06, out: 0.014, turn: i % 2 }); });
+const scalyLimb = (r0: number, r1: number, y0: number, y1: number, rows: number, n = 7): Poly[] => Array.from({ length: rows }, (_, i) => { const t = i / Math.max(1, rows - 1), y = y0 + (y1 - y0) * t, r = r0 + (r1 - r0) * t; return teeth(n, { y, h: Math.abs(y1 - y0) / rows * 0.95, tip: 0.02, rx: r, rz: r * 1.06, out: 0.006, turn: i % 2 }); });
 const hem = (cols: number, last: number, a: string, c: string, e: string): Paint => hide_((q) => (clothRow(q.g, cols) >= last ? e : (Math.floor(q.g / 2) + clothRow(q.g, cols)) % 2 ? a : c), { v: 0.07 });
 const pointed = (n: number, d: number) => (u: number): number => d * Math.abs(Math.sin((u + 1) * n * Math.PI * 0.5));
 
