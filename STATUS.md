@@ -22,7 +22,7 @@ All five parts' failures were run again on the final code and pass.
 
 **Class kits (M8.1).** Full gate on 2026-12-22, 57 min: 13 of 16 parts green at once. Two of the other three only had to be told about the new kits (a hard-coded health, a taunt that is now on 5) and pass. The third found a real one: over a slow line a dash could come out one step longer or shorter in the browser than on the server, 1.3 m for a blink, until the next message put it right. It's fixed and has a test. In the load test after that, one of 143,083 messages still moved somebody by 11 cm; see the long soak below.
 
-**Tall country (M8.2)** went out on 2026-12-22 after all 1034 unit and server tests and the browser tests for the zone, the fights and the drawing speed. The full gate follows; until its result stands here, take it as played less than the rest.
+**Tall country (M8.2)** went out on 2026-12-22 after all 1034 unit and server tests and the browser tests for the zone and for the rules of fighting. The full gate follows; until its result stands here, take it as played less than the rest.
 
 Tests in the full run: 1130 (unit, server, persistence, restart), 14 load-test checks, all production checks, all browser specs M1–M8.
 
