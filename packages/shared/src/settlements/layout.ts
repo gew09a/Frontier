@@ -7,7 +7,7 @@ import { civicHouse, common, homestead, worksite } from './houses.ts';
 import { Layer, inLot, type Door, type Placed } from './layer.ts';
 import { bridge, farmland, lamps, wall, waterfront, type Post } from './outworks.ts';
 import type { Pt } from './plan/ground.ts';
-import { planOf, type Street, type TownPlan } from './plan/plan.ts';
+import { planOf, planWithin, type Street, type TownPlan } from './plan/plan.ts';
 import { lengthOf, pointOn } from './plan/streets.ts';
 import type { Stage } from './stages.ts';
 import type { SettlementState } from './types.ts';
@@ -38,22 +38,33 @@ export type LayoutState = Pick<SettlementState, 'id' | 'x' | 'z' | 'yaw' | 'regi
 /** Everything about the looks of a place. The same key: the same place, stone by stone. */
 export const layoutKey = (s: Pick<LayoutState, 'stage' | 'built' | 'works'>): string => `${s.stage}|${s.built.map((b) => `${b.kind}@${b.lot}${b.harmed ? '!' : ''}`).sort().join(',')}|${s.works.map((w) => `${w.kind}@${w.lot}`).sort().join(',')}`;
 
-const kept = new Map<string, TownLayout>();
-export function layoutOf(s: LayoutState): TownLayout {
-  const key = `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}|${layoutKey(s)}`;
-  let l = kept.get(key);
-  if (!l) {
-    if (kept.size > 160) kept.delete(kept.keys().next().value!);
-    kept.set(key, l = layTown(s));
+const kept = new Map<string, TownLayout>(), laying = new Map<string, Generator<undefined, TownLayout>>();
+const nameOf = (s: LayoutState): string => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}|${layoutKey(s)}`;
+export const layoutOf = (s: LayoutState): TownLayout => layoutWithin(s, () => true)!;
+/** The same in pieces of a millisecond or two, plan and all, as long as `more` says so: null until it is ready. */
+export function layoutWithin(s: LayoutState, more: () => boolean): TownLayout | null {
+  const key = nameOf(s), known = kept.get(key);
+  if (known) return known;
+  if (!planWithin(s, more)) return null;
+  let job = laying.get(key);
+  // Whatever was begun for an earlier state of this place is of no use to anybody.
+  if (!job) { for (const k of laying.keys()) if (k.startsWith(`${s.id}|`)) laying.delete(k); laying.set(key, job = laySteps(s)); }
+  for (let q = job.next(); ; q = job.next()) {
+    if (q.done) {
+      laying.delete(key);
+      if (kept.size > 120) kept.delete(kept.keys().next().value!);
+      kept.set(key, q.value);
+      return q.value;
+    }
+    if (!more()) return null;
   }
-  return l;
 }
-export const forgetLayouts = (): void => kept.clear();
+export const forgetLayouts = (): void => { kept.clear(); laying.clear(); };
 
 /** Stalls on the green once there is a market. */
 const STALLS = [0, 0, 0, 0, 3, 5, 6, 8];
 
-export function layTown(s: LayoutState): TownLayout {
+function* laySteps(s: LayoutState): Generator<undefined, TownLayout> {
   const plan = planOf(s), t = new Layer(s.id), culture = cultureOf(s.region), { stage } = s, fronts = new Map<BuildingId, Post>(), posts: Post[] = [], decks: Deck[] = [];
   const { greens: g } = plan, has = (k: BuildingId): boolean => s.built.some((b) => b.kind === k);
   if (stage === 0) return { plan, stage, culture, structures: [], streets: [], doors: [], fronts, posts, decks, radius: 0 };
@@ -72,7 +83,8 @@ export function layTown(s: LayoutState): TownLayout {
   }
 
   // Lots.
-  if (stage >= 3) for (const l of plan.lots) {
+  if (stage >= 3) for (const [i, l] of plan.lots.entries()) {
+    if (i % 24 === 23) yield;
     const works = s.works.find((w) => w.lot === l.name), built = s.built.find((b) => b.lot === l.name);
     if (l.kind === 'house' || l.kind === 'wide' || l.kind === 'long') { if (l.from <= stage) homestead(t, l, stage, culture); continue; }
     if (built) {
@@ -83,10 +95,12 @@ export function layTown(s: LayoutState): TownLayout {
   }
 
   // Everything around and between them.
+  yield;
   const streets = stage < 3 ? [] : plan.streets.flatMap((st) => paving(st, plan.shown.get(st)![stage]!, stage));
   if (stage >= 3) for (const [i, st] of plan.streets.entries()) for (const [a, b] of st.bridges) if (plan.shown.get(st)![stage]! > a) bridge(t, decks, st, a, b, i);
-  if (stage >= 5) lamps(t, plan, stage);
-  for (const ring of plan.rings) wall(t, ring, plan, s, posts);
+  if (stage >= 5) { yield; lamps(t, plan, stage); }
+  for (const ring of plan.rings) { yield; wall(t, ring, plan, s, posts); }
+  yield;
   if (plan.shore) waterfront(t, plan, stage, has('harbour'), decks);
   if (stage >= 3 && culture.fields !== 'none') farmland(t, plan, stage, culture);
   // Without a wall somebody still looks down every way in.
@@ -127,13 +141,14 @@ function camp(t: Layer, plan: TownPlan, stage: number): void {
  */
 export interface TownBuilt { colliders: Collider[]; clears: { x: number; z: number; r: number }[]; decks: readonly Deck[] }
 export function townBuilt(l: TownLayout): TownBuilt {
-  const clears: TownBuilt['clears'] = [], { plan } = l, room = (x: number, z: number, r: number): void => { clears.push({ x, z, r }); };
-  if (l.stage > 0) for (const p of plan.square.rim) { room(p.x, p.z, 3); room((p.x + plan.centre.x) / 2, (p.z + plan.centre.z) / 2, 7); }
+  const clears: TownBuilt['clears'] = [], { plan, stage } = l, room = (x: number, z: number, r: number): void => { clears.push({ x, z, r }); };
+  // Old trees are wide: a village leaves some of them standing between the houses, a town has long burned them.
+  const wide = stage >= 5 ? 9 : stage >= 3 ? 4.5 : 1.5;
+  if (stage > 0) for (const p of plan.square.rim) { room(p.x, p.z, 2 + wide * 0.6); room((p.x + plan.centre.x) / 2, (p.z + plan.centre.z) / 2, 7); }
   for (const s of l.structures) {
-    const f = FOOTPRINTS[s.kind];
-    // A tree whose boughs hang through a roof is in the way as well.
-    if (f.k === 'box' || f.k === 'gate') room(s.x, s.z, Math.hypot(f.hx * (f.k === 'box' ? s.s : 1), f.hz) + (f.h > 3 ? 2 : 0.6)); else if (f.k === 'circle') room(s.x, s.z, f.r * s.s + (f.h > 3 ? 1.6 : 0.5)); else room(s.x, s.z, s.kind === 'field' ? 4 : 2.6);
+    const f = FOOTPRINTS[s.kind], tall = f.k !== 'none' && f.h > 3;
+    room(s.x, s.z, f.k === 'none' ? (s.kind === 'field' ? 6 : 3) : f.k === 'circle' ? f.r * s.s + (tall ? 3 : 1) : Math.hypot(f.hx, f.hz) + (tall ? wide : 1));
   }
-  for (const s of l.streets) for (const p of s.points) room(p.x, p.z, s.half + 1.2);
+  for (const s of l.streets) for (const [i, p] of s.points.entries()) if (i % 2 === 0) room(p.x, p.z, s.half + 2 + wide * 0.4);
   return { colliders: structureColliders(l.structures).map((c) => ({ ...c, tag: 'town' })), clears, decks: l.decks };
 }

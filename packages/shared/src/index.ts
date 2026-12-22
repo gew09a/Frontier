@@ -10,6 +10,7 @@ export * from './threat.ts';
 export * from './shapes.ts';
 export * from './protocol.ts';
 export * from './protocol/worldserver.ts';
+export * from './protocol/cities.ts';
 export * from './data/types.ts';
 export * from './data/abilities.ts';
 export * from './data/auras.ts';

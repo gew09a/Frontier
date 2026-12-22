@@ -32,7 +32,7 @@ export interface TownPlan {
 }
 
 /** House lots in all, and how far from the square they may lie at first, by stage. */
-const LOTS = [0, 0, 0, 7, 22, 56, 116, 196], FAR = [0, 0, 0, 34, 48, 70, 98, 130];
+const LOTS = [0, 0, 0, 8, 24, 66, 142, 245], FAR = [0, 0, 0, 34, 46, 66, 94, 126];
 /** Lanes that are opened before anybody needs them. */
 const EARLY = [0, 0, 0, 0, 2, 2, 3, 3];
 /** What is kept for the steward: size, when it may be used, and how far out. */
@@ -98,9 +98,12 @@ function* planSteps(s: PlanSeat): Generator<undefined, TownPlan> {
     }
     let far = FAR[phase]!;
     for (let k = 0; k < EARLY[phase]!; k++) { openLane(net, lots, phase, far, rng); yield; }
+    let filled = 0;
     for (let tries = 0; houses < LOTS[phase]! && tries < 1500; tries++) {
       if (lots.nextAt <= far) { if (lots.takeNext(phase)) houses++; if (tries % 8 === 0) yield; continue; }
       yield;
+      // First every gap between the houses that are there, then a new lane, then further out.
+      if (phase >= 4 && far > filled + 8) { filled = far; if (lots.infill(far) > 0) continue; }
       if (openLane(net, lots, phase, far, rng)) continue;
       // Used up: a little further out, and in the end there are fewer houses than there might be.
       far += 10;

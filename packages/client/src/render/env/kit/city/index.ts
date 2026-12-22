@@ -34,7 +34,7 @@ const FELT: Readonly<Partial<Record<Styled, KitEntry>>> = { cottage: many(3, mud
 export function cityKit(base: Readonly<Partial<Record<StructureKind, KitEntry>>>): Record<CityKitId, KitEntry> {
   const out: Record<string, KitEntry> = { ...HOME };
   for (const [culture, style] of Object.entries(STYLES)) for (const kind of STYLED) {
-    const own = culture === 'desert' ? MUD[kind] : culture === 'steppe' ? FELT[kind] : undefined, e = own ?? (HOME as Record<string, KitEntry>)[kind] ?? base[kind]!;
+    const own = culture === 'desert' ? MUD[kind] : culture === 'steppe' ? FELT[kind] : undefined, e = own ?? (HOME as Record<string, KitEntry>)[kind] ?? base[kind as StructureKind]!;
     out[`${culture}.${kind}`] = own ?? { ...e, build: (v, d) => restyle(e.build(v, d), style) };
   }
   return out as Record<CityKitId, KitEntry>;

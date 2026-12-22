@@ -1,3 +1,4 @@
+import { CIVIC_AURAS } from '../settlements/auras.ts';
 import type { AuraDef } from './types.ts';
 
 const list: AuraDef[] = [
@@ -32,6 +33,7 @@ const list: AuraDef[] = [
   { id: 'barkskin', name: 'Barkskin', desc: 'Damage taken reduced by 10%.', school: 'nature', harmful: false, durationMs: 600_000, maxStacks: 1, damageTakenMult: 0.9 },
   { id: 'might', name: 'Might', desc: 'Damage dealt increased by 8%.', school: 'physical', harmful: false, durationMs: 600_000, maxStacks: 1, damageDoneMult: 1.08 },
   { id: 'rested', name: 'Well Rested', desc: 'Experience from kills increased by 25%.', school: 'holy', harmful: false, durationMs: 1_200_000, maxStacks: 1, xpMult: 1.25 },
+  ...CIVIC_AURAS,
 ];
 
 export const AURAS: Readonly<Record<string, AuraDef>> = Object.fromEntries(list.map((a) => [a.id, a]));

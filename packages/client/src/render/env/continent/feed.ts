@@ -12,6 +12,10 @@ export interface Built extends Structure {
   look?: KitId;
   /** Metres it stands above or below the ground there. Left out: on the lowest ground under it. */
   lift?: number;
+  /** Height of its floor above the sea, for whoever has worked that out already. */
+  y?: number;
+  /** Rise per metre along its own x and z: walls, fences and fields lie on a slope as it is. */
+  lean?: number; tilt?: number;
 }
 export interface StructureSource {
   readonly id: string;

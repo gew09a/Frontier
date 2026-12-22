@@ -1,0 +1,152 @@
+import { BUILDINGS, type BuildingDef, type BuildingId } from './buildings.ts';
+import { DAY_MS, isOpen } from './growth.ts';
+import { FOUNDER_DAYS } from './founding.ts';
+import { TOP_STEP, TRACKS, policyRoom, stepsTaken, studyCost, type Track } from './policies.ts';
+import { planOf } from './plan/plan.ts';
+import { STAGES, stageDef } from './stages.ts';
+import type { BuiltState, SettlementState } from './types.ts';
+
+/** Running a place: who may, what comes in, what goes out, and what is built. Pure: every answer is a new state or a reason. */
+
+/** Points somebody has to have earned in a place before it will have them. */
+export const CLAIM_STANDING = 150;
+/** And before they can speak for it at all: give, vote with their feet, be made a helper. */
+export const HELPER_STANDING = 40;
+export const MOST_HELPERS = 2;
+export const TOP_TAX = 20;
+/** A steward who has not been seen for so long has left, whatever they meant to do. */
+export const ABSENT_DAYS = 30, WARN_ABSENT_DAYS = 21;
+/** Unpaid for so many days: doors close. And after so many, somebody else had better do it. */
+export const SHUT_DAYS = 3, LOSE_DAYS = 8;
+/** One point of standing for so much copper given, and no more than so many points a day. */
+export const COPPER_PER_POINT = 40, MOST_GIVEN_POINTS = 60;
+/** What a deed done near the place takes off the time of its works. */
+export const WORK_PER_POINT_MS = 2_500;
+/** Half of what it cost, when it is torn down. */
+export const SALVAGE = 0.5;
+
+/** Has this person any say here, and how much? */
+export type Say = 'steward' | 'helper' | null;
+export const sayOf = (s: SettlementState, id: string): Say => (s.steward?.id === id ? 'steward' : s.helpers.some((h) => h.id === id) ? 'helper' : null);
+
+export interface ClaimAnswer { ok: boolean; cost: number; text: string }
+export function canClaim(s: SettlementState, who: { id: string; standing: number; coins: number; runs: string | null }, clockMs: number): ClaimAnswer {
+  const founder = s.founder?.id === who.id, early = clockMs - s.foundedAt < FOUNDER_DAYS * DAY_MS, cost = founder && early ? 0 : stageDef(s.stage).claim;
+  const refuse = (text: string): ClaimAnswer => ({ ok: false, cost, text });
+  if (s.steward) return refuse(s.steward.id === who.id ? 'You run this place.' : `${s.steward.name} runs this place.`);
+  if (s.stage < 3) return refuse('There is nothing here to run yet. It has to be a hamlet first.');
+  if (who.runs !== null) return refuse(`You already run ${who.runs}. One is plenty.`);
+  if (s.founder && !founder && early) return refuse(`${s.founder.name} founded it, and has the first word for some days yet.`);
+  if (who.standing < CLAIM_STANDING) return refuse(`They hardly know you. Do more around here first (${Math.floor(who.standing)} of ${CLAIM_STANDING}).`);
+  if (who.coins < cost) return refuse('You cannot pay for it.');
+  return { ok: true, cost, text: 'It is yours if you want it.' };
+}
+
+// ── Money ───────────────────────────────────────────────────────────────────────
+
+/** Copper a day from everybody who lives there. */
+export const incomeOf = (s: SettlementState): number => Math.round(stageDef(s.stage).residents * 1.4 * s.tax * (isOpen(s, 'market') ? 1.25 : 1));
+/** Copper a day to keep it all standing. Without a steward the people see to it themselves. */
+export const upkeepOf = (s: SettlementState): number => stageDef(s.stage).upkeep + s.built.reduce((sum, b) => sum + (b.shut ? 0 : BUILDINGS[b.kind].upkeep), 0);
+/** The purse of the town does not go below nothing, and has a lid. */
+export const MOST_TREASURY = 500_000_000;
+
+export interface DayResult { paid: boolean; shut: boolean; reopened: boolean; lost: boolean }
+/** A share of a day's taxes and bills. Changes `s`. */
+export function settleAccounts(s: SettlementState, days: number): DayResult {
+  const out: DayResult = { paid: true, shut: false, reopened: false, lost: false };
+  if (!s.steward) { s.owed = 0; return out; }
+  const balance = s.treasury + (incomeOf(s) - upkeepOf(s)) * days;
+  if (balance >= 0) {
+    s.treasury = Math.min(MOST_TREASURY, balance);
+    if (s.owed >= SHUT_DAYS) { s.built = s.built.map(open); out.reopened = true; }
+    s.owed = 0;
+    return out;
+  }
+  s.treasury = 0;
+  const before = s.owed;
+  s.owed += days;
+  out.paid = false;
+  if (before < SHUT_DAYS && s.owed >= SHUT_DAYS) { s.built = s.built.map((b) => (b.kind === 'well' || BUILDINGS[b.kind].lot === 'ring' ? b : { ...b, shut: true })); out.shut = true; }
+  out.lost = s.owed >= LOSE_DAYS;
+  return out;
+}
+const open = (b: BuiltState): BuiltState => { const { shut: _, ...rest } = b; return rest; };
+
+/** What of a merchant's price goes to the town: as much as its taxes, and it comes out of the merchant's share. */
+export const cutOf = (s: SettlementState, price: number): number => (s.steward ? Math.floor((price * s.tax) / 100) : 0);
+
+// ── Building ────────────────────────────────────────────────────────────────────
+
+export interface BuildAnswer { ok: boolean; text: string; lot?: string }
+/** Lots this building could go on that are still free. For those on the green and around the place there is nothing to choose. */
+export function lotsFor(s: SettlementState, def: BuildingDef): string[] {
+  if (def.lot === 'green' || def.lot === 'ring') return [def.lot];
+  const busy = new Set([...s.built, ...s.works].map((b) => b.lot)), plan = planOf(s);
+  return plan.lots.filter((l) => l.kind === def.lot && l.from <= s.stage && !busy.has(l.name)).map((l) => l.name);
+}
+export function canBuild(s: SettlementState, kind: BuildingId, lot?: string): BuildAnswer {
+  const def = BUILDINGS[kind], refuse = (text: string): BuildAnswer => ({ ok: false, text });
+  if (!def) return refuse('Nobody knows how to build that.');
+  if (s.stage < def.from) return refuse(`That takes ${stageDef(def.from).a}.`);
+  if (s.built.some((b) => b.kind === kind)) return refuse('There is one already.');
+  if (s.works.some((w) => w.kind === kind)) return refuse('They are working on it.');
+  if (def.needs && !s.built.some((b) => b.kind === def.needs)) return refuse(`First comes ${BUILDINGS[def.needs].name.toLowerCase()}.`);
+  if (def.lot === 'shore' && !planOf(s).shore) return refuse('There is no water here that carries a ship.');
+  if (s.works.length >= worksOf(s)) return refuse('All hands are busy.');
+  if (s.owed > 0) return refuse('First the bills.');
+  if (s.treasury < def.cost) return refuse('The treasury cannot pay for that.');
+  const free = lotsFor(s, def), at = lot !== undefined && free.includes(lot) ? lot : lot === undefined ? free[0] : undefined;
+  return at === undefined ? refuse(free.length === 0 ? 'There is no lot left for it.' : 'That lot is taken.') : { ok: true, text: def.does, lot: at };
+}
+export const worksOf = (s: SettlementState): number => stageDef(s.stage).works + (isOpen(s, 'seat') ? 1 : 0);
+
+/** Time passes for whoever swings a hammer. Returns what was finished. */
+export function advanceWorks(s: SettlementState, ms: number): BuildingId[] {
+  if (s.works.length === 0 || ms <= 0) return [];
+  const done: BuildingId[] = [];
+  s.works = s.works.flatMap((w) => {
+    const left = w.left - ms;
+    if (left > 0) return [{ ...w, left }];
+    done.push(w.kind);
+    const old = s.built.find((b) => b.kind === w.kind);
+    s.built = old ? s.built.map((b) => { if (b !== old) return b; const { harmed: _, ...rest } = b; return rest; }) : [...s.built, { kind: w.kind, lot: w.lot }];
+    return [];
+  });
+  return done;
+}
+/** What the people put up by themselves while nobody runs the place. */
+export function peopleBuild(s: SettlementState): BuildingId[] {
+  if (s.steward) return [];
+  const out: BuildingId[] = [];
+  for (const def of Object.values(BUILDINGS)) {
+    if (def.people === undefined || s.stage < def.people || s.built.some((b) => b.kind === def.id) || s.works.some((w) => w.kind === def.id)) continue;
+    const [lot] = lotsFor(s, def);
+    if (lot === undefined) continue;
+    s.built = [...s.built, { kind: def.id, lot }];
+    out.push(def.id);
+  }
+  return out;
+}
+/** After it has shrunk, or after a change of the plan: what has lost its ground closes, what has it back opens. */
+export function fitBuildings(s: SettlementState): void {
+  const lots = new Map(planOf(s).lots.map((l) => [l.name, l]));
+  s.built = s.built.map((b) => {
+    const def = BUILDINGS[b.kind], lot = lots.get(b.lot), stands = def.lot === 'green' || (def.lot === 'ring' ? s.stage >= def.from : lot !== undefined);
+    return stands || b.shut ? b : { ...b, shut: true };
+  });
+}
+
+// ── Policies ────────────────────────────────────────────────────────────────────
+
+export function canStudy(s: SettlementState, track: Track): BuildAnswer & { cost?: number } {
+  const def = TRACKS[track], refuse = (text: string): BuildAnswer => ({ ok: false, text });
+  if (!def) return refuse('Nobody has heard of that.');
+  const step = (s.policy[track] ?? 0) + 1;
+  if (s.study) return refuse('One thing after the other.');
+  if (step > TOP_STEP) return refuse('There is nothing left to learn about that.');
+  if (!isOpen(s, def.needs)) return refuse(`That takes ${BUILDINGS[def.needs].name.toLowerCase()} with its doors open.`);
+  if (stepsTaken(s.policy) >= policyRoom(s.stage, isOpen(s, 'seat'))) return refuse(s.stage < STAGES.length - 1 ? 'The place is too small to be known for more.' : 'It is known for enough.');
+  const { cost } = studyCost(step);
+  return s.treasury < cost ? { ...refuse('The treasury cannot pay for that.'), cost } : { ok: true, text: def.steps[step - 1]!, cost };
+}
