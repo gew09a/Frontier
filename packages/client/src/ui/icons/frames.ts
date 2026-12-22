@@ -54,17 +54,19 @@ const spikes = (fill: string, dark: string) => inked(p(fill, 'M36 20L42 -2L52 13
 
 export function frames(): Record<string, string> {
   return Object.fromEntries(Object.entries({
-    // Player side: timber and brass.
-    wood: frame({ fill: '#4f3122', rimLight: '#ffd27a', rimDark: '#b3742d', glint: '#7a4f34', cut: 11 }),
-    board: frame({ fill: '#5c3a27', rimLight: '#f2bd62', rimDark: '#96602a', glint: '#855738', cut: 13, rivets: '#ffd27a' }),
-    parch: frame({ fill: '#ecdcb4', rimLight: '#a8743f', rimDark: '#7a4d29', glint: '#fff6da', cut: 9 }),
+    // Player side: worn leather, bound in tarnished brass where it is mine, in iron where it is a window.
+    wood: frame({ fill: '#33241d', rimLight: '#c09a58', rimDark: '#6a4a22', glint: '#4d392d', cut: 11 }),
+    board: frame({ fill: '#30231d', rimLight: '#98a0a6', rimDark: '#4b5159', glint: '#4a382e', cut: 13, rivets: '#b7bcbf' }),
+    parch: frame({ fill: '#d2c29b', rimLight: '#8a6a40', rimDark: '#5a4026', glint: '#e3d6b4', cut: 9 }),
+    // The board of a place: cold, and heavy.
+    iron: frame({ fill: '#23272e', rimLight: '#8f99a3', rimDark: '#404750', glint: '#3a414b', cut: 13, rivets: '#a3abb2' }),
     // Hostile: obsidian with an ember edge.
     obsidian: frame({ fill: '#2a2138', rimLight: '#ff8a3c', rimDark: '#a02a28', glint: '#4a3d5e', cut: 13 }),
     // Everything neutral that floats over the world.
-    slate: frame({ fill: '#2b2230', rimLight: '#6d5a5c', rimDark: '#4a3a42', glint: '#43353f', cut: 9 }),
-    slot: hollow('#ffd27a', '#a4682a', 10),
-    'slot-dark': hollow('#8c7a72', '#5a4a4a', 10),
-    'medal-brass': medal('#ffd27a', '#a4682a', '#8a5a37', '#6b432a'),
+    slate: frame({ fill: '#211c25', rimLight: '#676069', rimDark: '#3f3943', glint: '#352e3a', cut: 9 }),
+    slot: hollow('#cfa860', '#74522a', 10),
+    'slot-dark': hollow('#6f6a6c', '#46414a', 10),
+    'medal-brass': medal('#cfa860', '#74522a', '#5e4130', '#452d21'),
     'medal-normal': medal('#a2737a', '#5f3440', '#4a3a5c', '#352a47'),
     'medal-elite': medal('#ffb84a', '#b0521f', '#5b3350', '#40243d', horns('#ead8ae', '#b0956b')),
     'medal-champion': medal('#ff8a3c', '#a02a28', '#5e2433', '#431a2a', horns('#4d3f60', '#30263e') + spikes('#ffb84a', '#b5651f')),

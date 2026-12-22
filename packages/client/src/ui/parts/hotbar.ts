@@ -1,8 +1,10 @@
-import { AURAS, abilitiesForClass, CLASSES, type ClassId, type PlayerAbilityDef, type WireAura } from '@frontier/shared';
+import { abilitiesForClass, CLASSES, RANK_NAMES, type ClassId, type PlayerAbilityDef, type WireAura } from '@frontier/shared';
 import type { ActionId } from '../../input/bindings.ts';
 import { animate, div, flagOf, h, keepFocusOut, textOf, varOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { cooldownText } from '../logic/format.ts';
+import { nextRank, slotLesson } from '../logic/lessons.ts';
+import { auraDamage } from '../logic/power.ts';
 import { outOfRange, sweepOf, type Sweep, type SweepInput } from '../logic/slot.ts';
 import { describe, facts, overTime } from '../logic/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -24,6 +26,8 @@ interface Slot {
   queued(v: boolean): void;
   on(v: boolean): void;
   locked(v: boolean): void;
+  /** Not learned, but my trainer would teach it to me now. */
+  teach(v: boolean): void;
   hint(v: boolean): void;
   lock(t: string): void;
   ring: HTMLElement;
@@ -35,21 +39,15 @@ const isShot = (c: ClassId): boolean => CLASSES[c].auto.range > 6;
 
 const hasAura = (auras: readonly WireAura[], id: string): boolean => { for (const a of auras) if (a.id === id) return true; return false; };
 
-export function createHotbar(ui: Ui, interrupt: InterruptWatch): Part {
+export function createHotbar(ui: Ui, bar: HTMLElement, interrupt: InterruptWatch): Part {
   const { state, intents } = ui.g;
-  const root = div('hb', ui.layers.dock);
+  const root = div('hb__row', bar);
   root.setAttribute('role', 'toolbar');
   root.setAttribute('aria-label', 'Abilities');
   let slots: Slot[] = [];
   let auto: Slot | null = null;
   const byAbility = new Map<string, Slot>();
   let cls: ClassId | null = null;
-
-  const doneMult = (): number => {
-    let m = 1;
-    for (const a of state.me?.auras ?? []) m *= AURAS[a.id]?.damageDoneMult ?? 1;
-    return m;
-  };
 
   const build = (icon: string, label: string, extra = ''): Slot => {
     const el = h('button', `hb__slot ${extra}`, root, { type: 'button', tabindex: '-1', 'aria-label': label });
@@ -66,7 +64,7 @@ export function createHotbar(ui: Ui, interrupt: InterruptWatch): Part {
       el, ring, def: null, toggles: null, wasCooling: false,
       sweep: varOf(sweep, '--p', 180), count: textOf(count), key: textOf(key), lock: textOf(div('hb__lv', lock)),
       sweeping: flagOf(el, 'is-sweeping'), cooling: flagOf(el, 'is-cooling'), poor: flagOf(el, 'is-poor'), far: flagOf(el, 'is-far'),
-      queued: flagOf(el, 'is-queued'), on: flagOf(el, 'is-on'), locked: flagOf(el, 'is-locked'), hint: flagOf(el, 'is-hint'),
+      queued: flagOf(el, 'is-queued'), on: flagOf(el, 'is-on'), locked: flagOf(el, 'is-locked'), teach: flagOf(el, 'is-teach'), hint: flagOf(el, 'is-hint'),
     };
   };
 
@@ -93,16 +91,18 @@ export function createHotbar(ui: Ui, interrupt: InterruptWatch): Part {
       s.toggles = toggle?.t === 'toggleAura' ? toggle.aura : null;
       s.el.dataset.school = def.school;
       s.key(ui.key(`slot${def.slot}` as ActionId));
-      s.lock(String(def.levelReq));
       s.el.addEventListener('click', () => intents.castSlot(def.slot));
       ui.tips.attach(s.el, (into) => {
-        const stats = { power: state.self?.stats.power ?? 0, done: doneMult() };
-        tipTitle(into, def.name);
+        const known = state.self?.known ?? {}, rank = known[def.id] ?? 0, level = state.me?.level ?? 1;
+        const stats = { power: state.self?.stats.power ?? 0, done: auraDamage(state.me?.auras ?? []), rank }, next = nextRank(c, known, def.id), lesson = slotLesson(c, known, def.id, level);
+        // Only what can get better has a rank worth naming.
+        tipTitle(into, rank > 1 || next ? `${def.name} ${RANK_NAMES[rank]}` : def.name);
         tipFacts(into, facts(def));
         tipText(into, describe(def, stats));
         const more = overTime(def, stats);
         if (more) tipText(into, more);
-        if ((state.me?.level ?? 1) < def.levelReq) tipText(into, `Unlocks at level ${def.levelReq}`, 'is-warn');
+        if (rank === 0) tipText(into, lesson?.t === 'now' ? 'Your trainer can teach you this now' : `Learn from your trainer at level ${lesson?.level ?? def.levelReq}`, lesson?.t === 'now' ? 'is-gold' : 'is-warn');
+        else if (next) tipText(into, next.level <= level ? `Your trainer can teach you rank ${RANK_NAMES[next.rank]} now` : `Rank ${RANK_NAMES[next.rank]} from level ${next.level}`, next.level <= level ? 'is-gold' : 'is-dim');
         return true;
       });
       byAbility.set(def.id, s);
@@ -123,6 +123,28 @@ export function createHotbar(ui: Ui, interrupt: InterruptWatch): Part {
     if (s && !ui.calm) animate(s.el, [0, -4, 4, -3, 2, 0].map((x) => ({ transform: `translateX(${x}px)` })), 200);
   });
 
+  // A lesson learned: the button wakes up, so the eye knows where the new thing is.
+  ui.on('learned', (ev) => {
+    const s = byAbility.get(ev.abil);
+    if (!s) return;
+    animate(s.ring, ui.calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.25)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.7)' }], 900);
+    if (!ui.calm) animate(s.el, [{ transform: 'none' }, { transform: 'translateY(-14px) scale(1.12)' }, { transform: 'none' }], 520, 'cubic-bezier(.3,1.5,.5,1)');
+  });
+
+  /** What is learned changes seldom; asking the lessons every frame would be waste. */
+  let known: unknown = null, level = -1;
+  const lock = (c: ClassId, lvl: number) => {
+    const have = state.self!.known;
+    if (have === known && lvl === level) return;
+    known = have; level = lvl;
+    for (const s of slots) {
+      const l = slotLesson(c, have, s.def!.id, lvl), locked = !have[s.def!.id];
+      s.locked(locked);
+      s.teach(locked && l?.t === 'now');
+      s.lock(locked ? (l?.t === 'now' ? 'Learn' : `Lv ${l?.level ?? s.def!.levelReq}`) : '');
+    }
+  };
+
   const input: SweepInput = { srv: 0, gcd: false, gcdStart: 0, gcdEnd: 0, cdEnd: 0, cdMs: 0 };
   const sweep: Sweep = { p: 1, left: 0, cooling: false };
 
@@ -130,14 +152,14 @@ export function createHotbar(ui: Ui, interrupt: InterruptWatch): Part {
     update(_dt, _now, srv) {
       const me = state.me, self = state.self, c = state.classId;
       if (!me || !self || !c) return;
-      if (c !== cls) rebuild(c);
+      if (c !== cls) { rebuild(c); known = null; }
+      lock(c, me.level);
       const t = state.target, queued = state.queued;
       const stopIt = interrupt.key !== '' && !interrupt.far && !!t?.cast?.interruptible && t.hostile && srv < t.cast.end;
       input.srv = srv; input.gcdStart = state.gcdStart; input.gcdEnd = state.gcdEnd;
       for (const s of slots) {
         const def = s.def!;
-        const locked = me.level < def.levelReq;
-        s.locked(locked);
+        const locked = !self.known[def.id];
         input.gcd = def.gcd; input.cdEnd = state.cooldownEnd(def.id); input.cdMs = def.cooldownMs;
         sweepOf(input, sweep);
         s.sweeping(sweep.p < 1 && !locked);

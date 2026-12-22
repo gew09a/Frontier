@@ -1,0 +1,48 @@
+import { AURAS, type Service, type TaleOffer } from '@frontier/shared';
+import type { TaleStatus } from './tales.ts';
+
+/**
+ * How a conversation goes, without the window it goes on in. In the hall somebody says hello and has
+ * a list: their tales first, then what else they are there for. Behind a tale lies its page.
+ */
+export type TalkRow = { readonly t: 'tale'; readonly id: string; readonly status: TaleStatus } | { readonly t: 'service'; readonly what: Service };
+
+const ORDER: readonly TaleStatus[] = ['ready', 'available', 'active', 'full', 'level'];
+/** Most urgent first; otherwise in the order they were told. */
+export function talkRows(offers: readonly { offer: TaleOffer; status: TaleStatus | null }[], services: readonly Service[]): TalkRow[] {
+  const tales = offers.flatMap(({ offer, status }): Extract<TalkRow, { t: 'tale' }>[] => (status ? [{ t: 'tale', id: offer.id, status }] : []));
+  return [...tales.map((r, i) => ({ r, i })).sort((a, b) => ORDER.indexOf(a.r.status) - ORDER.indexOf(b.r.status) || a.i - b.i).map(({ r }) => r), ...services.map((what): TalkRow => ({ t: 'service', what }))];
+}
+
+export const canAct = (s: TaleStatus): boolean => s === 'available' || s === 'ready';
+const talesOf = (rows: readonly TalkRow[]) => rows.filter((r) => r.t === 'tale');
+const hasService = (rows: readonly TalkRow[]): boolean => rows.some((r) => r.t === 'service');
+
+/** The tale whose page to open at once: when it is all there is to talk about. Null: the hall. */
+export function firstPage(rows: readonly TalkRow[]): string | null {
+  const tales = talesOf(rows);
+  return tales.length === 1 && !hasService(rows) ? tales[0]!.id : null;
+}
+/** Which row Enter chooses in the hall: something to say yes to, else what they are there for, else whatever comes first. */
+export function favourite(rows: readonly TalkRow[]): number {
+  const act = rows.findIndex((r) => r.t === 'tale' && canAct(r.status));
+  if (act >= 0) return act;
+  return Math.max(0, rows.findIndex((r) => r.t === 'service'));
+}
+/** After I have accepted or handed in something: the next page, the hall (null), or nothing left to say. */
+export function goOn(rows: readonly TalkRow[]): { page: string | null } | 'bye' {
+  const act = talesOf(rows).filter((r) => canAct(r.status));
+  if (act.length === 0 && !hasService(rows)) return 'bye';
+  return { page: act.length === 1 && !hasService(rows) ? act[0]!.id : null };
+}
+
+const { xpMult = 1, durationMs } = AURAS.rested!;
+/** What the buttons say, and what comes of it. */
+export const SERVICE_TEXT: Readonly<Record<Service, { say: string; note: string }>> = {
+  trade: { say: 'Show me your wares', note: '' },
+  train: { say: 'Teach me', note: '' },
+  rest: { say: 'A room for the night', note: `${Math.round((xpMult - 1) * 100)}% more experience from kills for ${Math.round(durationMs / 60_000)} minutes. Free` },
+  travel: { say: 'Take me to Dawnhold', note: 'Out of the vale, to the frontier' },
+};
+
+export const paragraphs = (text: string): string[] => text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);

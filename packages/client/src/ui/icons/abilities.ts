@@ -102,6 +102,7 @@ export const AURA_ICONS: Readonly<Record<string, string>> = {
   renewing_light: ABILITY_ICONS.renewing_light!,
   poison_arrow: ABILITY_ICONS.poison_arrow!,
   taunted: ABILITY_ICONS.taunt!,
+  volley: ABILITY_ICONS.volley!,
   shield_bash_stun: ground('#6b5f9c', '#9689c9', '#453c6d')
     + inked(line('#ffe27a', 5, 'M8 40C8 28 20 22 32 22C46 22 56 28 56 38C56 48 44 53 32 52'), 6) + inked(star('#ffd84a', 20, 22, 5, 15, 6.500) + star('#fff3b0', 46, 44, 5, 13, 6), 5),
   crippling_ash: ground('#4a3352', '#6f5078', '#2e1f37')

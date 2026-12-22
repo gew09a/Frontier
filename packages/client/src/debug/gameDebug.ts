@@ -80,6 +80,7 @@ export function installGameDebug(game: Game): GameDebug {
     },
     get world() { const w = state.world; return w ? { day: w.day, nodes: Object.fromEntries(w.nodes) } : null; },
     get quests() { return state.quests; },
+    get vale() { return { log: state.tales.log, done: [...state.tales.done], known: state.self?.known ?? {}, seen: [...state.seen], area: state.area }; },
     get bank() { return state.bank?.items.map((i) => i.uid) ?? null; },
     get interactId() { return state.interactId; },
     get siege() { return state.sieges.find((s) => s.node === state.currentNode) ?? state.sieges[0] ?? null; },

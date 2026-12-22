@@ -1,0 +1,40 @@
+/* The map of Briarvale. It shares its sheet, its panel and its pins with the map of the war (map.css). */
+.hud .place { position: absolute; translate: -50% -50%; border-radius: 50%; }
+.place::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2.500px dashed transparent; }
+.place:hover::before, .place.is-chosen::before { border-color: #2a1608; background: rgb(255 236 180 / .13); }
+.place__label { position: absolute; translate: -50% 0; text-align: center; white-space: nowrap; pointer-events: none; }
+.place__name { font: 700 15.5px/1.05 var(--serif); color: #180c05; -webkit-text-stroke: 4px #d8caa2; paint-order: stroke fill; }
+.place__band { font: 700 11.5px/1.2 var(--sans); -webkit-text-stroke: 3.500px #d8caa2; paint-order: stroke fill; }
+/* The colour of danger, as ink on paper. */
+.place__band.con-trivial, .mp__kind.con-trivial { color: #544c45; } .place__band.con-easy, .mp__kind.con-easy { color: #1f5212; } .place__band.con-even, .mp__kind.con-even { color: #38241a; } .place__band.con-hard, .mp__kind.con-hard { color: #7d3a05; } .place__band.con-deadly, .mp__kind.con-deadly { color: #84100f; } .place__band.con-safe, .mp__kind.con-safe { color: #164f55; }
+.place__blank { position: absolute; inset: 0; display: grid; place-items: center; font: 700 44px/1 var(--serif); color: rgb(58 36 24 / .62); pointer-events: none; }
+.place.is-blank:hover .place__blank { color: #2a1608; }
+.fog { fill: #ab9b72; opacity: .84; stroke: none; }
+.fog__edge { fill: none; stroke: #4d3a2c; stroke-width: 1.300; stroke-dasharray: 9 5 2 5; opacity: .7; }
+.map__sheet--vale .map__pins { pointer-events: none; }
+.who-pin { position: absolute; width: 19px; height: 19px; translate: -50% -50%; }
+.who-pin.is-sv { width: 17px; height: 17px; }
+.who-pin.is-lit { scale: 1.7; z-index: 2; }
+.pin.is-spot { width: 14px; height: 14px; } .pin.is-spot.is-followed { scale: 1; width: 17px; height: 17px; }
+.area.is-faint { border-width: 1.500px; background: none; opacity: .7; }
+.map__side--vale { height: 640px; box-sizing: border-box; }
+.mp__blurb { margin-bottom: 4px; font: 400 15px/1.35 var(--serif); }
+.key--icon { width: 20px; height: 20px; margin-left: 5px; }
+.key--blank { border-radius: 50%; border: 1.500px dashed #4d3a2c; background: #ab9b72; }
+
+.plan { position: relative; margin: 6px 0 5px; border: 3px solid var(--ink); background: center / 100% 100% no-repeat; box-sizing: content-box; margin-left: -3px; }
+.plan__pin { position: absolute; width: 22px; height: 22px; translate: -50% -50%; filter: drop-shadow(0 1px 0 var(--ink)); }
+.plan__pin.is-lit { scale: 1.45; z-index: 1; }
+.plan__pin.ic-en-unknown { width: 15px; height: 15px; }
+.folk { display: grid; gap: 3px 8px; margin-top: 4px; }
+.folk.is-many { grid-template-columns: 1fr 1fr; }
+.folk__row { display: grid; grid-template-columns: 20px 1fr; gap: 7px; align-items: center; padding: 1px 3px; border: 1.500px solid transparent; }
+.folk__row.is-lit { background: var(--pick); border-color: var(--ink); }
+.folk__art { width: 20px; height: 20px; }
+.folk__name { font: 700 13px/1.15 var(--serif); }
+.is-many .folk__row { grid-template-columns: 18px 1fr; gap: 5px; padding: 0; }
+.is-many .folk__art { width: 18px; height: 18px; }
+.is-many .folk__row > div { min-width: 0; }
+.is-many :is(.folk__name, .folk__title) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.is-many .folk__name { font-size: 12.500px; }
+.folk__title { font-size: 11.5px; line-height: 1.15; color: var(--on-parch-dim); }

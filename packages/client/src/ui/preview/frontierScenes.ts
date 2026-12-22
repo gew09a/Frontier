@@ -37,6 +37,13 @@ export const FRONTIER_SCENES: Record<string, Scene> = {
     f.player('ranger', 6); f.world(MIDWAR); f.stand(-60, 150); f.state.self.combat = false; f.state.currentNode = null;
     f.state.quests = { log: [quest('millbrook', 'cull', 3), quest('dawnhold', 'cull', 6, 'ready'), quest('stonewake', 'raid', 0)], carrying: null };
   } },
+  /** The same road, with promises from Briarvale still open: they are listed, and no arrow pretends to know the way. */
+  roadaway: { freeze: 1500, run(f) {
+    f.player('ranger', 6); f.world(MIDWAR); f.stand(-60, 150); f.state.self.combat = false; f.state.currentNode = null;
+    f.state.quests = { log: [quest('millbrook', 'cull', 3), quest('dawnhold', 'cull', 6, 'ready')], carrying: null };
+    f.state.tales = { log: [{ id: 'tale:spinners', status: 'active', parts: [5], goals: [] }, { id: 'tale:stolen', status: 'ready', parts: [7], goals: [] }], done: new Set() };
+  } },
+  onlyaway: { freeze: 1500, run(f) { f.player('ranger', 6); f.world(MIDWAR); f.stand(-60, 150); f.state.self.combat = false; f.state.currentNode = null; f.state.tales = { log: [{ id: 'tale:spinners', status: 'active', parts: [5], goals: [] }], done: new Set() }; } },
   carry: { freeze: 1500, run(f) {
     f.player('mage', 4); f.world(MIDWAR); inTown(f, 'millbrook', 3, 30); const q = quest('dawnhold', 'supply', 0);
     f.state.quests = { log: [q], carrying: q.def.id }; f.state.interactId = f.person('object', 'storehouse_chest', 'Storehouse', -1.6, -3, { use: 'deliver' }).id; folk(f, null);

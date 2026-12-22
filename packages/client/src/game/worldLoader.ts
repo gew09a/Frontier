@@ -1,6 +1,7 @@
 import { ZONES, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { CreateModule, EnvironmentView } from '../contracts.ts';
 import { createEnvironment } from '../render/env/index.ts';
+import { loadSurfaces } from '../render/materials/index.ts';
 import { runSteps, type Steps } from '../steps.ts';
 
 /**
@@ -52,7 +53,7 @@ export function createWorldLoader(d: WorldLoaderDeps): WorldLoader {
   let hurry = 0;
 
   const load = async (id: ZoneId, progress: (v: number) => void): Promise<void> => {
-    const [steps, m] = await Promise.all([SCENERY[id]?.(), import('./modules.ts')]);
+    const [steps, m] = await Promise.all([SCENERY[id]?.(), import('./modules.ts'), loadSurfaces()]);
     modules = m.MODULES;
     if (!steps || environments.has(id)) { progress(1); return; }
     progress(LOADED);

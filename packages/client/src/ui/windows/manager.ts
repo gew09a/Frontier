@@ -14,6 +14,8 @@ export interface Windows {
   create(o: WinOptions): Win;
   toggle(id: string, on?: boolean): void;
   isOpen(id: string): boolean;
+  /** The one opened last, which Esc is about. */
+  readonly top: string | null;
   /** Esc: closes the most recently opened window. False when none was open. */
   closeTop(): boolean;
 }
@@ -66,6 +68,7 @@ export function createWindows(layer: HTMLElement, onChange: () => void): Windows
     },
     toggle(id, on) { const e = all.get(id); if (e) set(e, on ?? !e.shown); },
     isOpen: (id) => all.get(id)?.shown ?? false,
+    get top() { return stack[stack.length - 1]?.id ?? null; },
     closeTop() {
       const e = stack[stack.length - 1];
       if (!e) return false;

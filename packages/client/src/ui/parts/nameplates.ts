@@ -1,13 +1,14 @@
-import { AFFIXES, AURAS, CLASSES, nodeAt, type ClassId, type MobAffix, type NodeId } from '@frontier/shared';
+import { AFFIXES, AURAS, CLASSES, nodeAt, PEOPLE, type ClassId, type MobAffix, type NodeId, type PersonId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, numberOf, oneOf, placeOf, shownOf, styleOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { hasCompany } from '../logic/contested.ts';
 import { amount } from '../logic/format.ts';
 import { affixOf, consider, rankOf } from '../logic/levels.ts';
-import { markOf } from '../logic/quests.ts';
+import { markOf, servicesOf } from '../logic/quests.ts';
 import { plateFade, sortPlates, stackPlates, type PlateBox } from '../logic/plates.ts';
 import { aggroCue } from '../logic/threat.ts';
+import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 import { createEnemyCast, type EnemyCast } from './enemyCast.ts';
 import { createGauge, type Gauge } from './gauge.ts';
@@ -47,6 +48,13 @@ interface Plate extends PlateBox {
   loot(v: boolean): void;
   /** ! or ? over a quest giver, a hand over something I can use. */
   sign(v: string): void;
+  /** What somebody trades in, on a small board. */
+  trade(v: string): void;
+  said: string; sells: string;
+  /** What they are, under the name. */
+  title(v: string): void;
+  /** This one counts for something I am doing. */
+  want(v: boolean): void;
   /** What the dungeon master has changed about this enemy. */
   affix(v: MobAffix | null): void;
   marks: { el: HTMLElement; id: string; shown(v: boolean): void }[];
@@ -57,7 +65,7 @@ interface Plate extends PlateBox {
 const BAR_Y = 268, BAR_X = 300;
 
 /** `framed`: whoever has a bar of his own across the top, -1 for nobody. */
-export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () => number): Part {
+export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tracking, framed: () => number): Part {
   const { state } = ui.g;
   const layer = div('plates', ui.layers.world);
   const free: Plate[] = [];
@@ -75,11 +83,16 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
     div(`np__rank ${iconClass('gl', 'elite')}`, row);
     div(`np__mine ${iconClass('gl', 'target')}`, row);
     div(`np__loose ${iconClass('gl', 'loose')}`, row);
+    const wantEl = div(`np__want ${iconClass('mk', 'goal')}`, row);
+    wantEl.hidden = true;
     const affixEl = div('np__affix ic', row);
     affixEl.hidden = true;
     let affixed: MobAffix | null = null;
     const name = div('np__name', row);
     const marksEl = div('np__marks', row);
+    const titleEl = div('np__title', el);
+    titleEl.hidden = true;
+    const titleText = textOf(titleEl), titleShown = shownOf(titleEl);
     const bar = div('np__bar', el);
     const gauge = createGauge('np__hp', bar);
     const hpText = div('np__num', gauge.el);
@@ -87,14 +100,20 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
     div('np__loot ic ic-gl-loot', el);
     const sign = div('np__sign ic', el);
     let signed = '';
+    const board = div('np__trade', el), wares = div('ic', board), boardShown = shownOf(board);
+    boardShown(false);
+    let traded = '';
     const cast = createEnemyCast(el, 'ec--plate');
     const p: Plate = {
-      el, owner: -1, seen: 0, drawn: 0, isSmall: false, x: 0, y: 0, w: 0, h: 0, foot: 0, pinned: false, lift: 0,
+      el, owner: -1, seen: 0, drawn: 0, said: '', sells: '', isSmall: false, x: 0, y: 0, w: 0, h: 0, foot: 0, pinned: false, lift: 0,
       place: placeOf(el), alpha: styleOf(el, 'opacity'),
       name: textOf(name), level: numberOf(level, String), hpText: numberOf(hpText, amount), gauge, cast,
       kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'), con: oneOf(level, 'con-'),
       target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), slim: flagOf(el, 'is-slim'), over: flagOf(el, 'is-over'), bare: flagOf(el, 'is-bare'), mute: flagOf(el, 'is-mute'), loot: flagOf(el, 'is-loot'),
       sign(v) { if (v === signed) return; signed = v; sign.className = v ? `np__sign is-${v} ${iconClass('mk', v)}` : 'np__sign ic'; },
+      trade(v) { if (v === traded) return; traded = v; boardShown(v !== ''); if (v) wares.className = iconClass('sv', v); },
+      title(v) { titleText(v); titleShown(v !== ''); },
+      want: shownOf(wantEl),
       affix(v) { if (v === affixed) return; affixed = v; affixEl.hidden = v === null; if (v) affixEl.className = `np__affix ${iconClass('au', AFFIXES[v].aura)}`; },
       marks: Array.from({ length: MARKS }, () => { const m = div('np__mark ic', marksEl); m.hidden = true; return { el: m, id: '', shown: shownOf(m) }; }),
       speech: { el: speechEl, text: textOf(speechEl), shown: shownOf(speechEl), until: 0 },
@@ -107,6 +126,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
     const p = free.pop() ?? make();
     p.owner = e.id;
     p.drawn = 0;
+    p.said = p.sells = '';
     p.speech.until = 0; p.speech.shown(false);
     p.gauge.snap(e.maxHp > 0 ? e.hp / e.maxHp : 0);
     p.el.style.setProperty('--class', e.kind === 'player' ? CLASSES[e.def as ClassId]?.color ?? '#ecdcb4' : '');
@@ -172,9 +192,14 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
     if (isTarget) p.hpText(e.hp);
     p.cast.update(dead ? null : e.cast, srv, isTarget ? interrupt.key : '', interrupt.far);
     marks(p, e);
-    p.sign(dead ? '' : signOf(e));
+    const sign = dead ? '' : signOf(e), who = e.kind === 'npc' ? PEOPLE[e.meta.who as PersonId] : undefined;
+    p.sign(sign);
+    p.trade(who && !sign ? tradeOf(p, e) : '');
+    p.want(!dead && e.hostile && tracking.wants(e));
     // Names of bystanders would bury a town; the ones worth talking to are marked.
-    p.mute(e.kind === 'npc' && !isTarget && !isHover && dist > (e.def === 'elder' ? 26 : 9) || e.kind === 'object' && dist > 14);
+    const mute = e.kind === 'npc' && !isTarget && !isHover && dist > (e.def === 'elder' ? 26 : who ? 15 : 9) || e.kind === 'object' && dist > 14;
+    p.mute(mute);
+    p.title(who && !mute && !dead ? (typeof e.meta.title === 'string' ? e.meta.title : who.title) : '');
     p.speech.shown(p.speech.until > now);
     p.pinned = isTarget;
     const big = e.kind === 'enemy' ? rankOf(e) : 'normal';
@@ -182,6 +207,17 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
     p.w = isTarget ? 182 : small ? 118 : big === 'normal' ? 142 : 166;
     p.foot = small ? 6 : p.cast.visible ? (isTarget ? -10 : -4) : 20;
     p.h = (isTarget ? 63 : small ? 38 : 51) - (small ? 0 : p.foot);
+  };
+
+  /** A merchant's own sign where there is one; otherwise a sign for what they do. Worked out anew only when the server says something else. */
+  const tradeOf = (p: Plate, e: ClientEntity): string => {
+    const said = typeof e.meta.services === 'string' ? e.meta.services : '';
+    if (said !== p.said) {
+      const first = servicesOf(e.meta)[0] ?? '';
+      p.said = said;
+      p.sells = first === 'trade' || first === 'rest' ? PEOPLE[e.meta.who as PersonId]?.vendor ?? first : first;
+    }
+    return p.sells;
   };
 
   /** Elders whose quests I am on. Refreshed with the log: asking where everybody stands every frame would be waste. */
@@ -227,7 +263,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, framed: () =
           const dist = Math.hypot(e.x - me.x, e.z - me.z);
           const isTarget = state.targetId === e.id;
           // What I came for shows from across the town.
-          const sign = signOf(e), fade = isTarget ? 1 : sign && sign !== 'bank' ? plateFade(dist, 45, 65) : plateFade(dist);
+          const sign = signOf(e), fade = isTarget ? 1 : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : plateFade(dist);
           if (fade <= 0) continue;
           const dead = e.state === 'dead';
           if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;

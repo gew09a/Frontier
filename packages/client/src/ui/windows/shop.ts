@@ -1,0 +1,148 @@
+import { BUYBACK_SIZE, itemWorth, PEOPLE, VENDORS, type ClassId, type ItemInstance, type VendorId } from '@frontier/shared';
+import type { ShopView } from '../../contracts.ts';
+import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
+import { goodLine } from '../logic/goods.ts';
+import { buyRefusal, junkOf, takes, waresOf, type Ware } from '../logic/money.ts';
+import { coinRow } from '../parts/coins.ts';
+import type { Part, Ui } from '../ui.ts';
+import { ECHO_MS, type Dialog } from './dialog.ts';
+import { createGoodCell } from './goods.ts';
+import { createItemCell, drawDiff, type ItemCell } from './items.ts';
+
+/** Shift buys this many at once. */
+const HANDFUL = 5;
+
+export interface Shop extends Part, Dialog { /** While a merchant serves me, a click in the bag sells. */ readonly open: boolean }
+
+interface Row { el: HTMLElement; ware: Ware; refresh(): void }
+
+/** A merchant's counter beside my bag: what they have, what it would change, and what I sold by mistake. */
+export function createShopWindow(ui: Ui): Shop {
+  const { state, intents } = ui.g;
+  let seen: ShopView | null = null, mine = false, quiet = 0, asked = 0, stockOf = '', chosen = -1, dirty = false;
+  const win = ui.windows.create({
+    id: 'shop', title: 'Wares', group: 'left',
+    // The bag came with it and goes with it, unless it was open before.
+    onClose: () => { if (performance.now() - asked < ECHO_MS) quiet = performance.now() + ECHO_MS; if (mine) ui.windows.toggle('bag', false); mine = false; },
+  });
+  const by = textOf(div('offers__place', win.body));
+  const list = div('wares', win.body);
+  const again = div('regret', win.body);
+  div('regret__h', again, 'Sold a moment ago');
+  const shelf = div('regret__shelf', again);
+  const foot = div('wares__foot', win.body);
+  const junk = h('button', 'btn btn--plain wares__junk', foot, { type: 'button', tabindex: '-1' });
+  keepFocusOut(junk);
+  const junkText = textOf(h('span', '', junk)), junkCoins = coinRow(junk);
+  junk.addEventListener('click', () => { asked = performance.now(); intents.sellJunk(); });
+  div('wares__hint', foot, 'Click something in your bag to sell it.');
+
+  const refuse = (text: string) => ui.g.bus.emit({ e: 'local:notice', text, kind: 'error' });
+  const say = () => { asked = performance.now(); ui.tips.hide(); };
+
+  const buy = (r: Row, many: boolean) => {
+    const inv = state.inv;
+    if (!inv) return;
+    const why = buyRefusal(r.ware, inv);
+    if (why) { refuse(why); return; }
+    say();
+    // The answer is a moment away; that the hand has gone out shows at once.
+    animate(r.el, [{ filter: 'brightness(1.25)' }, { filter: 'none' }], 260);
+    const n = takes(r.ware, many && r.ware.t === 'good' ? HANDFUL : 1, inv);
+    intents.buy(r.ware.id, n > 1 ? n : undefined);
+  };
+
+  const rows: Row[] = [];
+  const mark = () => rows.forEach((r, i) => r.el.classList.toggle('is-chosen', i === chosen));
+  const row = (ware: Ware, i: number): Row => {
+    const el = div('ware', list);
+    el.dataset.ware = ware.id;
+    div('keycap', el, String(i + 1));
+    if (ware.t === 'good') createGoodCell(ui, el, 'right', () => { const have = state.inv?.goods[ware.id] ?? 0; return `${have ? `You carry ${have}. ` : ''}Shift+click buys ${HANDFUL}`; }, () => ware.price).set(ware.def, 1);
+    else createItemCell(ui, el, null, 'right', () => '', () => ware.price).set(ware.item);
+    const t = div('ware__text', el);
+    if (ware.t === 'gear') el.dataset.rarity = ware.item.rarity;
+    div('loot__name', t, ware.t === 'good' ? ware.def.name : ware.item.name);
+    const sub = div('loot__diff', t);
+    const b = h('button', 'btn ware__buy', el, { type: 'button', tabindex: '-1', 'aria-label': `Buy ${ware.t === 'good' ? ware.def.name : ware.item.name}` });
+    keepFocusOut(b);
+    coinRow(b, ware.price);
+    const r: Row = {
+      el, ware,
+      refresh() {
+        const inv = state.inv, level = state.me?.level ?? 1;
+        el.classList.toggle('is-dear', !!inv && inv.coins < ware.price);
+        if (ware.t === 'gear') { drawDiff(sub, ui, ware.item); return; }
+        sub.className = `loot__diff ${level < ware.def.minLevel ? 'is-worse' : ''}`;
+        sub.textContent = level < ware.def.minLevel ? `From level ${ware.def.minLevel}` : goodLine(ware.def);
+      },
+    };
+    b.addEventListener('click', (e) => { chosen = i; mark(); buy(r, e.shiftKey); });
+    el.addEventListener('click', (e) => { if (!b.contains(e.target as Node)) { chosen = i; mark(); } });
+    r.refresh();
+    return r;
+  };
+  const stock = (v: VendorId, c: ClassId) => {
+    list.replaceChildren();
+    rows.length = 0;
+    waresOf(v, c).forEach((w, i) => rows.push(row(w, i)));
+    chosen = -1;
+  };
+
+  const cells: ItemCell[] = Array.from({ length: BUYBACK_SIZE }, () => {
+    const c = createItemCell(ui, shelf, null, 'right', () => 'Click to take it back', (i) => itemWorth(i));
+    c.el.addEventListener('click', () => { if (c.item) regret(c.item); });
+    return c;
+  });
+  const regret = (item: ItemInstance) => {
+    const inv = state.inv;
+    if (!inv) return;
+    const why = buyRefusal({ t: 'gear', id: item.uid, item, price: itemWorth(item) }, inv);
+    if (why) { refuse(why); return; }
+    say();
+    intents.buyBack(item.uid);
+  };
+
+  const draw = () => {
+    if (!seen) return;
+    for (const r of rows) r.refresh();
+    again.hidden = seen.buyback.length === 0;
+    cells.forEach((c, i) => { const it = seen!.buyback[i] ?? null; c.set(it); c.el.hidden = !it; });
+    const j = junkOf(state.inv?.goods ?? {});
+    junk.hidden = j.n === 0;
+    junkText(`Sell ${j.n} odds and ends for `);
+    junkCoins.set(j.coins);
+  };
+  ui.on('local:inventory', () => { dirty = true; });
+
+  return {
+    get open() { return win.open; },
+    pick(n) { if (n < 1 || n > rows.length) return false; chosen = n - 1; mark(); return true; },
+    act(more = false) { const r = rows[chosen]; if (r) buy(r, more); },
+    update(_dt, now) {
+      // Compared by reference: opened, changed, and closed are all a new value.
+      const s = state.shop;
+      if (s !== seen) {
+        const was = seen;
+        seen = s;
+        dirty = true;
+        if (!s) ui.windows.toggle('shop', false);
+        else {
+          const cls = state.classId ?? 'warrior', key = `${s.vendor}:${cls}`;
+          if (key !== stockOf) { stockOf = key; stock(s.vendor, cls); }
+          if (!win.open && (now > quiet || !was || was.npc !== s.npc)) {
+            const who = Object.values(PEOPLE).find((p) => p.vendor === s.vendor);
+            win.setTitle(VENDORS[s.vendor].title);
+            by(who ? `${who.name}, ${who.title}` : '');
+            chosen = -1; mark();
+            mine = !ui.windows.isOpen('bag');
+            // The counter last, so that Esc closes it first and takes the bag along.
+            ui.windows.toggle('bag', true);
+            ui.windows.toggle('shop', true);
+          }
+        }
+      }
+      if (dirty && win.open) { dirty = false; draw(); }
+    },
+  };
+}

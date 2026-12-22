@@ -1,22 +1,30 @@
 import { ABILITY_ICONS, AURA_ICONS } from './abilities.ts';
 import { dataUri, ground, svg } from './draw.ts';
+import { VALE_AURAS } from './effects.ts';
 import { CLASS_EMBLEMS, ENEMY_EMBLEMS, GLYPHS, ITEM_ICONS, SLOT_HINTS, UNKNOWN_EMBLEM } from './glyphs.ts';
 import { frames } from './frames.ts';
+import { COIN_ICONS, GOOD_ICONS } from './goods.ts';
 import { MARK_ICONS, NODE_ICONS } from './nodes.ts';
 import { SIEGE_ICONS } from './siege.ts';
+import { AREA_ICONS, SERVICE_ICONS } from './vale.ts';
+import { VALE_EMBLEMS } from './valeFoes.ts';
 
 /**
  * Every icon becomes one CSS class with a data-URI background. Switching an icon is then a class
  * change, the browser rasterises each drawing once, and no SVG nodes live in the page.
  */
-export type IconFamily = 'ab' | 'au' | 'cl' | 'en' | 'it' | 'gl' | 'sl' | 'nd' | 'mk';
+export type IconFamily = 'ab' | 'au' | 'cl' | 'en' | 'it' | 'gl' | 'sl' | 'nd' | 'mk' | /** Goods. */ 'gd' | /** Coins. */ 'cn' | /** Services and trades. */ 'sv' | /** Areas of Briarvale. */ 'ar';
 
 const FAMILIES: Readonly<Record<IconFamily, Readonly<Record<string, string>>>> = {
-  ab: ABILITY_ICONS, au: AURA_ICONS, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS },
+  ab: ABILITY_ICONS, au: { ...AURA_ICONS, ...VALE_AURAS }, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, ...VALE_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS },
+  gd: GOOD_ICONS, cn: COIN_ICONS, sv: SERVICE_ICONS, ar: AREA_ICONS,
 };
 const FALLBACK = ground('#5b4f66', '#7a6c88', '#3a3044');
 
 export const iconClass = (family: IconFamily, id: string): string => `ic ic-${family}-${id in FAMILIES[family] ? id : 'unknown'}`;
+
+/** What there is of one kind. For the preview, and for tests that nothing is missing. */
+export const iconIds = (family: IconFamily): string[] => Object.keys(FAMILIES[family]);
 
 let sheet: CSSStyleSheet | null = null;
 

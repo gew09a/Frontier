@@ -47,12 +47,14 @@ export function paint(canvas: HTMLCanvasElement, camera: THREE.PerspectiveCamera
     warrior: ['#b3aea2', '#a8313a'], mage: ['#2f8d8a', '#d79f45'], ranger: ['#3f6e55', '#81502f'],
     skirmisher: ['#6d5a60', '#dcc9a2'], cultist: ['#8a1a2a', '#4a1220'], brute: ['#8c7a78', '#352d43'], champion: ['#352d43', '#8a1a2a'], cinderling: ['#ff6a24', '#ffc25e'],
     elder: ['#7b5a8c', '#ecdcb6'], guard: ['#8b97a1', '#2f8d8a'], villager: ['#a76d3f', '#c9b283'], merchant: ['#a8313a', '#d79f45'], supply_crate: ['#c98b45', '#8f5f28'], storehouse_chest: ['#8f6038', '#d79f45'],
+    boar: ['#6d4a34', '#4a3024'], wolf: ['#7a777b', '#55525a'], bogling: ['#7fae4a', '#4f7c33'], spinner: ['#5a5278', '#3a3450'], cutthroat: ['#4b3f36', '#a8313a'], skeleton: ['#d9cba6', '#77808c'], tallowick: ['#a98a6c', '#ffd15c'],
+    folk_reeve: ['#4a3b56', '#c9b283'], folk_sergeant: ['#6b7480', '#96202c'], folk_knight: ['#8b97a1', '#96202c'], folk_smith: ['#6d4a34', '#3a2a24'], folk_grocer: ['#5a7a5c', '#c9b283'], folk_innkeeper: ['#96503a', '#c9b283'], folk_child: ['#a76d3f', '#c9b283'], folk_priestess: ['#c9c2b0', '#5a7a8c'], folk_farmer: ['#a76d3f', '#c9b283'],
     commander: ['#352d43', '#d79f45'], worldboss: ['#4a3d45', '#ff6a24'],
   };
   for (const e of [...entities].sort((a, b) => a.z - b.z)) {
     const [x, y, d] = pt(e.x, 0, e.z);
     const hh = y - pt(e.x, e.view?.height ?? 1.9, e.z)[1];
-    if (d < 0.5) continue;
+    if (d < 0.5 || hh <= 0) continue;
     const [body, trim] = colors[e.def] ?? ['#777', '#999'];
     c.fillStyle = 'rgb(40 30 50 / .35)';
     c.beginPath(); c.ellipse(x + hh * 0.25, y, hh * 0.5, hh * 0.13, 0, 0, 7); c.fill();

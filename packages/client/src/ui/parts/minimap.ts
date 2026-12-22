@@ -1,0 +1,144 @@
+import { NODE_IDS, NODES, PEOPLE, type PersonId } from '@frontier/shared';
+import type { ClientEntity } from '../../contracts.ts';
+import { div, flagOf, h, keepFocusOut, placeOf, shownOf } from '../dom.ts';
+import { iconClass } from '../icons/index.ts';
+import { MAP_H, MAP_W, toMap } from '../map/geometry.ts';
+import { mapPaper } from '../map/paper.ts';
+import { toVale, VALE_H, VALE_W } from '../map/valeGeometry.ts';
+import { valePaper } from '../map/valePaper.ts';
+import { markOf } from '../logic/quests.ts';
+import { emblemOf } from '../logic/world.ts';
+import type { Tracking } from '../tracking.ts';
+import type { Part, Ui } from '../ui.ts';
+
+/** Px across the hole, and px per metre: about as far as I can see anyway. */
+const SIZE = 138, K = 1.3, HALF = SIZE / 2;
+/** Marks at the rim keep this far inside it. */
+const RIM = HALF - 11;
+/** Enemies further away than this are nobody's business yet. */
+const FOE_M = 42;
+/** The land follows my feet on every fourth frame or so; what moves on it, less often still. */
+const LAND_MS = 60, DOTS_MS = 200;
+const DOTS = 40, PINS = 24;
+
+interface Sheet { paper(): string; w: number; h: number; to(x: number, z: number): { x: number; y: number } }
+const SHEETS: Readonly<Record<string, Sheet>> = {
+  briarvale: { paper: () => valePaper(true), w: VALE_W, h: VALE_H, to: toVale },
+  frontier: { paper: () => mapPaper(true), w: MAP_W, h: MAP_H, to: toMap },
+};
+
+/**
+ * The round map in the corner, north up. One picture of the whole country slides under a hole; marks
+ * are laid on that picture, so walking moves a single layer and nothing is drawn anew.
+ */
+export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, openMap: () => void): Part {
+  const { state } = ui.g;
+  const el = h('button', 'mini', null, { type: 'button', tabindex: '-1', 'aria-label': 'Map' });
+  parent.prepend(el);
+  keepFocusOut(el);
+  el.addEventListener('click', openMap);
+  const shown = shownOf(el), out = flagOf(el, 'is-out');
+  shown(false);
+  const hole = div('mini__hole', el), land = div('mini__land', hole), slide = placeOf(land);
+  const goalRings = div('mini__layer', land), dotsAt = div('mini__layer', land), pinsAt = div('mini__layer', land);
+  const arrow = div(`mini__me ${iconClass('mk', 'arrow')}`, hole);
+  div('mini__rim', el);
+  div('mini__n', el, 'N');
+  const rim = div(`mini__goal ${iconClass('mk', 'goal')}`, el), rimShown = shownOf(rim), rimAt = placeOf(rim);
+  rimShown(false);
+
+  const mark = (into: HTMLElement, cls: string) => { const e = div(cls, into); e.hidden = true; let last = cls; return { shown: shownOf(e), at: placeOf(e), look(v: string) { if (v !== last) { last = v; e.className = v; } } }; };
+  const dots = Array.from({ length: DOTS }, () => mark(dotsAt, 'mini__dot')), pins = Array.from({ length: PINS }, () => mark(pinsAt, 'mini__pin ic')), rings = Array.from({ length: 6 }, () => { const e = div('mini__ring', goalRings); e.hidden = true; return { e, shown: shownOf(e), at: placeOf(e), r: 0 }; });
+  let usedDots = 0, usedPins = 0;
+
+  let sheet: Sheet | null = null, zone = '', nextLand = 0, nextDots = 0, turn = NaN, icon = 'goal';
+  const enter = (z: string) => {
+    zone = z;
+    sheet = SHEETS[z] ?? null;
+    shown(sheet !== null);
+    if (!sheet) return;
+    land.style.width = `${sheet.w * K}px`;
+    land.style.height = `${sheet.h * K}px`;
+    land.style.backgroundImage = sheet.paper();
+  };
+
+  /** Icon for somebody on foot or something on the ground, or '' for none. */
+  const pinOf = (e: ClientEntity): string => {
+    if (e.kind !== 'npc' && e.kind !== 'object') return '';
+    const m = markOf(e, state.quests.carrying !== null, false);
+    if (m) return m === 'hand' && e.kind === 'object' ? 'mini__pin is-thing ic ic-mk-goal' : `mini__pin ${iconClass('mk', m)}`;
+    const who = PEOPLE[e.meta.who as PersonId];
+    return who?.vendor ? `mini__pin is-trade ${iconClass('sv', who.vendor)}` : who?.trainer && who.trainer === state.classId ? `mini__pin is-trade ${iconClass('sv', 'train')}` : '';
+  };
+
+  const populate = (s: Sheet) => {
+    const me = state.me!;
+    let d = 0, p = 0;
+    if (state.world) for (const id of NODE_IDS) {
+      const n = state.world.nodes.get(id);
+      if (!n || p >= PINS || Math.hypot(NODES[id].x - me.x, NODES[id].z - me.z) > HALF / K + 14) continue;
+      const at = s.to(NODES[id].x, NODES[id].z), pin = pins[p++]!;
+      pin.look(`mini__pin is-node ${iconClass('nd', emblemOf(n))}`); pin.at(at.x * K, at.y * K); pin.shown(true);
+    }
+    for (const e of state.entities.values()) {
+      if (e.isSelf || e.state === 'dead') continue;
+      const dist = Math.hypot(e.x - me.x, e.z - me.z);
+      if (e.hostile || e.kind === 'player') {
+        if (d >= DOTS || dist > FOE_M) continue;
+        const at = s.to(e.x, e.z), dot = dots[d++]!;
+        dot.look(e.hostile ? (tracking.wants(e) ? 'mini__dot is-foe is-wanted' : 'mini__dot is-foe') : 'mini__dot');
+        dot.at(at.x * K, at.y * K); dot.shown(true);
+        continue;
+      }
+      if (p >= PINS || dist > HALF / K + 6) continue;
+      const look = pinOf(e);
+      if (!look) continue;
+      const at = s.to(e.x, e.z), pin = pins[p++]!;
+      pin.look(look); pin.at(at.x * K, at.y * K); pin.shown(true);
+    }
+    for (let i = d; i < usedDots; i++) dots[i]!.shown(false);
+    for (let i = p; i < usedPins; i++) pins[i]!.shown(false);
+    usedDots = d; usedPins = p;
+
+    // Where the followed task lies: as ground I am looking for, or as an arrow at the rim while it is far.
+    const task = tracking.followed;
+    let r = 0;
+    if (task?.kind === 'tale' && !task.ready) for (const g of task.t.goals) {
+      if (r >= rings.length || g.r < 14) continue;
+      const at = s.to(g.x, g.z), ring = rings[r++]!;
+      if (ring.r !== g.r) { ring.r = g.r; ring.e.style.width = ring.e.style.height = `${g.r * 2 * K}px`; ring.e.style.margin = `${-g.r * K}px 0 0 ${-g.r * K}px`; }
+      ring.at(at.x * K, at.y * K); ring.shown(true);
+    }
+    for (; r < rings.length; r++) rings[r]!.shown(false);
+  };
+
+  const pointAtGoal = () => {
+    const task = tracking.followed, me = state.me!;
+    if (!task) { rimShown(false); out(false); return; }
+    const g = tracking.aim(task), dx = (g.x - me.x) * K, dy = (g.z - me.z) * K, d = Math.hypot(dx, dy), far = d > RIM;
+    rimShown(Number.isFinite(d) && g.r !== Infinity);
+    out(far);
+    const k = far ? RIM / d : 1;
+    rimAt(HALF + dx * k, HALF + dy * k);
+    const want = task.ready ? 'ready' : 'goal';
+    if (want !== icon) { icon = want; rim.className = `mini__goal ${iconClass('mk', want)}`; }
+  };
+
+  return {
+    update(_dt, now) {
+      const me = state.me;
+      if (!me) return;
+      if ((state.zone ?? '') !== zone) enter(state.zone ?? '');
+      if (!sheet) return;
+      if (now >= nextLand) {
+        nextLand = now + LAND_MS;
+        const at = sheet.to(me.x, me.z);
+        slide(HALF - at.x * K, HALF - at.y * K);
+        const deg = Math.round(((Math.PI - me.yaw) * 60) / Math.PI) * 3;
+        if (deg !== turn) { turn = deg; arrow.style.rotate = `${deg}deg`; }
+        pointAtGoal();
+      }
+      if (now >= nextDots) { nextDots = now + DOTS_MS; populate(sheet); }
+    },
+  };
+}

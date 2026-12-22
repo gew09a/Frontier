@@ -98,6 +98,8 @@ export function questNews(before: Log, now: Log, gaveUp: ReadonlySet<string>): Q
 interface Usable { kind: string; def: string; name: string; meta: Readonly<Record<string, unknown>> }
 /** Mark over somebody or something I can use. Icon id in the "mk" family, '' for none. */
 export type Mark = '' | 'offer' | 'ready' | 'active' | 'crate' | 'hand' | 'travel' | 'fire' | 'bank';
+/** What a person with a name is there for, most useful first. */
+export const servicesOf = (m: Readonly<Record<string, unknown>>): string[] => (typeof m.services === 'string' && m.services ? m.services.split(',') : []);
 /** Things to destroy, and what doing it is called. */
 const BREAK: Readonly<Record<string, string>> = { siege_engine: 'Burn the siege engine', war_standard: 'Tear down the war standard' };
 /** `busy`: I am still working on something this person asked for. */
@@ -108,7 +110,7 @@ export function markOf(e: Usable, carrying: boolean, busy: boolean): Mark {
   switch (m.use) {
     case 'bank': return 'bank';
     case 'take': return carrying ? '' : 'crate';
-    case 'deliver': return 'hand';
+    case 'deliver': case 'work': return 'hand';
     case 'travel': return 'travel';
     default: return e.def === 'elder' && busy ? 'active' : '';
   }
@@ -116,7 +118,8 @@ export function markOf(e: Usable, carrying: boolean, busy: boolean): Mark {
 
 export function promptText(e: Usable & { lootable: boolean }): string {
   if (e.lootable) return `Loot ${e.name}`;
-  const task = BREAK[e.def];
+  const task = BREAK[e.def], own = (e.meta as Partial<InteractMeta>).prompt;
+  if (own) return own;
   if (task) return task;
   switch ((e.meta as Partial<InteractMeta>).use) {
     case 'bank': return 'Open your storehouse';

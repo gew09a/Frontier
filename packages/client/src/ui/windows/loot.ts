@@ -1,15 +1,16 @@
-import { canEquip, RARITY, type ItemInstance } from '@frontier/shared';
+import { canEquip, GOODS, RARITY, type Goods, type ItemInstance } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
 import type { Toaster } from '../parts/toaster.ts';
 import { iconClass } from '../icons/index.ts';
-import { compareItems, STAT_NAMES, statText, verdict } from '../logic/tooltip.ts';
+import { verdict } from '../logic/tooltip.ts';
+import { coinRow } from '../parts/coins.ts';
 import type { Part, Ui } from '../ui.ts';
 import { whereIs, type Whereabouts } from '../logic/loot.ts';
-import { itemTip } from './items.ts';
+import { diffLine, itemTip } from './items.ts';
 
 const WINDOW_MS = 9000;
-
-const diffLine = (ui: Ui, item: ItemInstance): string => compareItems(item, ui.g.state.inv?.gear[item.slot] ?? null).slice(0, 3).map(({ k, d }) => `${statText(k, d)} ${STAT_NAMES[k]}`).join(', ');
+/** Small change found within this time is added up on one card. As long as a toast stays. */
+const PURSE_MS = 5000;
 
 /**
  * What the corpse gave me. Between fights that is a window with "Wear" buttons; in a fight it
@@ -19,6 +20,8 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
   const { state, intents } = ui.g;
   let closeAt = 0;
   const win = ui.windows.create({ id: 'loot', title: 'Loot', onClose: () => { closeAt = 0; ui.tips.hide(); } });
+  const spoils = div('spoils', win.body);
+  spoils.hidden = true;
   const list = div('loot', win.body);
   /** The window outlives a click in the bag, so every row follows the inventory. */
   const rows: { el: HTMLElement; refresh(): void }[] = [];
@@ -37,6 +40,28 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
     div('toast__sub', t, diffLine(ui, item) || 'Added to your bag');
     if (verdict(item, state.inv?.gear[item.slot] ?? null) === 'better') div(`toast__up ${iconClass('gl', 'up')}`, el);
   });
+
+  // ── Coins and odds and ends: every other corpse has some, so they share one card and add up ──
+  let coins = 0, goods = new Map<string, number>(), until = 0;
+  const drawSpoils = (el: HTMLElement) => {
+    el.replaceChildren();
+    if (coins > 0) coinRow(el, coins);
+    for (const [id, n] of goods) {
+      const b = div('spoils__k', el);
+      div(`spoils__art ${iconClass('gd', id)}`, b);
+      // A name helps the first time; in a row of five it would only be in the way.
+      if (goods.size === 1 && n === 1) div('spoils__name', b, GOODS[id]?.name ?? id); else if (n > 1) div('spoils__n', b, String(n));
+    }
+  };
+  const pocket = (c: number, g: Goods, inWindow: boolean) => {
+    const now = performance.now();
+    if (now > until) { coins = 0; goods = new Map(); }
+    until = now + PURSE_MS;
+    coins += c;
+    for (const [id, n] of Object.entries(g)) goods.set(id, (goods.get(id) ?? 0) + n);
+    if (inWindow) { spoils.hidden = false; drawSpoils(spoils); return; }
+    toaster.show((el) => { el.classList.add('toast--spoils'); drawSpoils(div('spoils', el)); }, 'spoils');
+  };
 
   const row = (item: ItemInstance) => {
     const el = div('loot__row', list);
@@ -73,10 +98,17 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
   win.el.addEventListener('pointerleave', () => { if (win.open) closeAt = performance.now() + 2500; });
 
   ui.on('loot', (ev) => {
-    if (ev.items.length === 0) return;
     for (const i of ev.items) told.add(i.uid);
-    if (state.self?.combat) { for (const i of ev.items) toast(i); return; }
-    if (!win.open) { list.replaceChildren(); rows.length = 0; }
+    // What I have just bought lies in the bag before me, and the end of a tale names its own reward.
+    if (ev.from === 'shop') return;
+    const fight = !!state.self?.combat, small = ev.from !== 'quest' && (!!ev.coins || !!ev.goods && Object.keys(ev.goods).length > 0);
+    if (ev.items.length === 0 || fight) {
+      for (const i of ev.items) toast(i);
+      if (small) pocket(ev.coins ?? 0, ev.goods ?? {}, win.open && !fight);
+      return;
+    }
+    if (!win.open) { list.replaceChildren(); rows.length = 0; spoils.hidden = true; }
+    if (small) pocket(ev.coins ?? 0, ev.goods ?? {}, true);
     for (const i of ev.items) row(i);
     while (rows.length > 6) rows.shift()!.el.remove();
     ui.windows.toggle('loot', true);
@@ -90,7 +122,7 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
     for (const g of Object.values(inv.gear)) if (g) now.add(g.uid);
     // The bag as it was when I logged in is not news. Neither is taking something off.
     // What I fetch from the storehouse was mine already.
-    if (known && !ui.windows.isOpen('bank')) for (const i of inv.bag) if (!known.has(i.uid) && !told.has(i.uid)) fresh.push({ item: i, at: performance.now() });
+    if (known && !ui.windows.isOpen('bank') && !ui.windows.isOpen('shop')) for (const i of inv.bag) if (!known.has(i.uid) && !told.has(i.uid)) fresh.push({ item: i, at: performance.now() });
     known = now;
   });
 

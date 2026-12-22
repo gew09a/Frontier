@@ -3,13 +3,13 @@
 /* ── Compass ──────────────────────────────────────────────────────────────── */
 .compass { position: relative; z-index: 1; height: 44px; flex: none; }
 .compass__face {
-  position: absolute; left: 0; right: 0; top: 0; height: 28px; overflow: hidden; background: #2b2230; border: 3px solid var(--ink); box-shadow: inset 0 0 0 2px #a4682a, inset 0 5px 0 rgb(255 243 216 / .07);
+  position: absolute; left: 0; right: 0; top: 0; height: 28px; overflow: hidden; background: #211c25; border: 3px solid var(--ink); box-shadow: inset 0 0 0 2px var(--iron), inset 0 5px 0 rgb(255 243 216 / .07);
   clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
 }
 .compass__tape { position: absolute; left: 0; top: 0; bottom: 0; will-change: transform; }
-.compass__face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #2b2230 8px, transparent 34px calc(100% - 34px), #2b2230 calc(100% - 8px)); }
+.compass__face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #211c25 8px, transparent 34px calc(100% - 34px), #211c25 calc(100% - 8px)); }
 .compass__at { position: absolute; top: 50%; translate: -50% -50%; font: 700 12px/1 var(--sans); color: #b8a98f; }
-.compass__at.is-main { font: 700 17px/1 var(--serif); color: #ffe3a3; }
+.compass__at.is-main { font: 700 17px/1 var(--serif); color: var(--title); }
 .compass__tick { position: absolute; bottom: 4px; width: 2px; height: 6px; margin-left: -1px; background: #7b6a5e; }
 .compass__needle { position: absolute; left: 50%; top: -3px; margin-left: -7px; border: 7px solid transparent; border-top: 9px solid #ffd27a; border-bottom: 0; filter: drop-shadow(0 2px 0 var(--ink)); }
 .pip { position: absolute; left: 50%; top: 12px; width: 0; will-change: transform; }
@@ -26,7 +26,7 @@
 
 /* ── Node sign: a tavern board hung from the compass ──────────────────────── */
 .sign { position: relative; flex: none; margin-top: 6px; }
-.sign__chain { position: absolute; left: 64px; top: -24px; width: 6px; height: 28px; background: repeating-linear-gradient(#d79f45 0 5px, var(--ink) 5px 7px); border: solid var(--ink); border-width: 0 2px; }
+.sign__chain { position: absolute; left: 64px; top: -24px; width: 6px; height: 28px; background: repeating-linear-gradient(var(--iron) 0 5px, var(--ink) 5px 7px); border: solid var(--ink); border-width: 0 2px; }
 .sign__chain--r { left: auto; right: 64px; }
 .sign__board { position: relative; display: flex; align-items: center; gap: 8px; border: 10px solid transparent; border-image: var(--frame-wood) 18 fill / 13px stretch; margin: 0; padding: 0 3px; }
 .sign[data-side=theirs] .sign__board { border-image-source: var(--frame-obsidian); }
@@ -80,7 +80,7 @@
 /* The one I follow: on a card of its own. Clicks go through it, there is nothing to choose. */
 .hud .quest.is-followed { order: -1; pointer-events: none; padding: 1px 3px 2px 0; border: 9px solid transparent; border-image: var(--frame-slate) 18 fill / 12px stretch; -webkit-text-stroke: 0; }
 .is-followed .quest__dial { width: 34px; height: 34px; margin: 0; align-self: center; }
-.is-followed .quest__name { font: 700 16px/1.2 var(--serif); color: #ffe3a3; white-space: normal; }
+.is-followed .quest__name { font: 700 16px/1.2 var(--serif); color: var(--title); white-space: normal; }
 .is-followed .quest__what { display: block; margin: 1px 0 4px; font: 400 13.5px/1.3 var(--sans); color: var(--bone); }
 .is-followed.is-ready { border-image-source: var(--frame-wood) !important; }
 .quest__foot { display: flex; align-items: center; gap: 9px; }
@@ -95,10 +95,10 @@
 
 /* ── News: a cloth pulled across the top ──────────────────────────────────── */
 .moment { order: 1; position: relative; display: flex; align-items: center; gap: 16px; min-width: 430px; max-width: 640px; padding: 8px 54px 10px 30px; color: #fff6dc; }
-.moment::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#58c4ba 0 5px, #268a86 5px 52%, #1d6f70 52%); clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 50%, 100% 100%, 0 100%, 20px 50%); }
+.moment::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#4f8f8c 0 5px, #235f62 5px 52%, #18484c 52%); clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 50%, 100% 100%, 0 100%, 20px 50%); }
 .moment::after { content: ""; position: absolute; inset: -4px -9px; z-index: -2; background: var(--ink); clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 50%, 100% 100%, 0 100%, 20px 50%); }
-.moment.is-bad::before { background: linear-gradient(#ff8a3c 0 5px, #7a1c2c 5px 52%, #5c1424 52%); }
-.moment.is-quest::before { background: linear-gradient(#ffe9a8 0 5px, #c98427 5px 52%, #a86a1f 52%); }
+.moment.is-bad::before { background: linear-gradient(#c4622c 0 5px, #641626 5px 52%, #480f1c 52%); }
+.moment.is-quest::before { background: linear-gradient(#d8b468 0 5px, #8a5c22 5px 52%, #6d4618 52%); }
 .moment__art { flex: none; width: 68px; height: 68px; margin: -10px 0 -10px 12px; }
 .moment.is-quest .moment__art { width: 50px; height: 50px; margin: -4px 0 -4px 12px; }
 .moment__title { font: 700 27px/1.15 var(--serif); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; }
@@ -122,14 +122,14 @@
 .offer__name { font: 700 15px/1.25 var(--serif); color: var(--on-parch); }
 .offer__state { font-size: 13px; color: var(--on-parch-dim); white-space: nowrap; }
 .offer:is(.is-cooldown, .is-level) .offer__name { color: var(--on-parch-dim); font-weight: 400; }
-.hud .offer:hover { background: #dfcb9c; }
-.hud .offer.is-chosen { background: linear-gradient(#ffe09a 0 9%, #f4c869 9% 54%, #ebb955 54%); border-color: var(--ink); }
-.offer.is-chosen :is(.offer__name, .offer__state) { color: #3b2410; }
+.hud .offer:hover { background: var(--dip-hi); }
+.hud .offer.is-chosen { background: var(--pick); border-color: var(--ink); }
+.offer.is-chosen :is(.offer__name, .offer__state) { color: #1c0f05; }
 .offers__name { font: 700 22px/1.2 var(--serif); }
 .offers__story { margin: 4px 0 12px; font: 400 16px/1.45 var(--serif); }
-.offers__goal { display: flex; align-items: center; gap: 9px; padding: 7px 10px; font-weight: 700; background: #dfcb9c; border: 2.5px solid var(--ink); }
+.offers__goal { display: flex; align-items: center; gap: 9px; padding: 7px 10px; font-weight: 700; background: var(--dip); border: 2.5px solid var(--ink); }
 .offers__icon { flex: none; width: 24px; height: 24px; }
-.offers__pay { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 10px 0 13px; font-weight: 700; color: #2f6a1b; }
+.offers__pay { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 10px 0 13px; font-weight: 700; color: var(--ink-good); }
 .offers__label { color: var(--on-parch-dim); font-weight: 400; }
 .offers__foot { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .offers__foot .btn--big { flex: 1; }
@@ -142,7 +142,7 @@
 /* ── First steps ──────────────────────────────────────────────────────────── */
 .guide { position: absolute; left: 14px; top: 14px; width: 330px; }
 .guide__card { position: relative; padding: 5px 30px 8px 9px; color: var(--bone); border: 9px solid transparent; border-image: var(--frame-slate) 18 fill / 12px stretch; }
-.guide__h { font: 700 17px/1.2 var(--serif); color: #ffe3a3; }
+.guide__h { font: 700 17px/1.2 var(--serif); color: var(--title); }
 .guide__t { margin-top: 3px; font: 400 15px/1.5 var(--sans); }
 .guide__t .keycap { display: inline-block; margin: 0 1px; vertical-align: 1px; }
 .hud .guide__x { position: absolute; right: 0; top: 0; width: 26px; height: 26px; padding: 0; font: 700 19px/1 var(--sans); color: var(--bone-dim); background: none; border: 0; cursor: pointer; pointer-events: auto; }

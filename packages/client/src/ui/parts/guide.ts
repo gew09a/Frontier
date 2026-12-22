@@ -1,22 +1,28 @@
 import type { ActionId } from '../../input/bindings.ts';
+import { TALES } from '@frontier/shared';
 import { animate, div, h, keepFocusOut, shownOf } from '../dom.ts';
 import { GUIDE, HINTS, nextStep, type GuideView, type StepId } from '../logic/guide.ts';
+import { nextValeStep, VALE_GUIDE, valeHint, type ValeStepId, type ValeView } from '../logic/guideVale.ts';
+import { lessonRows } from '../logic/lessons.ts';
+import { junkOf } from '../logic/money.ts';
 import type { Part, Ui } from '../ui.ts';
 
-const KEY = 'frontier.guide';
+const KEYS = { frontier: 'frontier.guide', briarvale: 'frontier.guide.vale' } as const;
 /** From this level on nobody is new any more. */
-const GROWN_UP = 4;
+const GROWN_UP = { frontier: 4, briarvale: 6 } as const;
 const FOE_M = 24, LOOT_M = 14;
 /** A step that was done in passing should not flash by, and the next one should not trip over it. */
 const CALM_MS = 900;
+/** Windows that say more than a hint could, or stand where it would be. */
+const COVERS = ['offers', 'talk', 'shop', 'trainer', 'bank', 'map', 'vale', 'character'] as const;
 
-/** What each character has behind them. One player's second character does not need all of it again. */
-function load(): Set<StepId> {
-  try { return new Set((JSON.parse(localStorage.getItem(KEY) ?? '[]') as string[]).filter((s): s is StepId => (GUIDE as readonly string[]).includes(s))); } catch { return new Set(); }
+/** What a player has behind them, whichever character it was with: a second one does not need all of it again. */
+function load<S extends string>(key: string, all: readonly S[]): Set<S> {
+  try { return new Set((JSON.parse(localStorage.getItem(key) ?? '[]') as string[]).filter((s): s is S => (all as readonly string[]).includes(s))); } catch { return new Set(); }
 }
-const save = (done: ReadonlySet<StepId>): void => { try { localStorage.setItem(KEY, JSON.stringify([...done])); } catch { /* private window: the hints come again */ } };
+const save = (key: string, done: ReadonlySet<string>): void => { try { localStorage.setItem(key, JSON.stringify([...done])); } catch { /* private window: the hints come again */ } };
 
-/** A note in the corner that says what a new player could do next. */
+/** A note in the corner that says what a new player could do next. In Briarvale and in the frontier, each in its own words. */
 export function createGuide(ui: Ui): Part {
   const { state } = ui.g;
   const el = div('guide', ui.layers.dock);
@@ -29,22 +35,28 @@ export function createGuide(ui: Ui): Part {
   const shown = shownOf(el);
   shown(false);
 
-  const done = load();
-  let size = done.size, step: StepId | null = null, changeAt = 0, look = 0;
+  const war = load(KEYS.frontier, GUIDE), vale = load(KEYS.briarvale, VALE_GUIDE);
+  const saved = { frontier: war.size, briarvale: vale.size };
+  let step: StepId | ValeStepId | null = null, place: 'frontier' | 'briarvale' = 'frontier', changeAt = 0, look = 0;
   let lastX = NaN, lastZ = NaN;
   const v: GuideView = { walked: 0, log: [], handedIn: 0, kills: 0, foeNear: false, lootNear: false, looted: false, sawMap: false };
-  ui.on('xp', (ev) => { if (ev.reason === 'kill') v.kills++; else v.handedIn++; });
-  ui.on('loot', () => { v.looted = true; });
-  close.addEventListener('click', () => { for (const s of GUIDE) done.add(s); });
+  const w: ValeView = { walked: 0, talked: false, tales: 0, ready: 0, hunts: 0, told: 0, kills: 0, foeNear: false, lootNear: false, looted: false, lessons: 0, learned: false, junk: 0, traded: false };
+  ui.on('xp', (ev) => { if (ev.reason === 'kill') v.kills++; else if (ev.reason !== 'discovery') v.handedIn++; });
+  ui.on('loot', (ev) => { if (ev.from !== 'quest' && ev.from !== 'shop') v.looted = true; });
+  ui.on('local:talk', () => { w.talked = true; });
+  ui.on('learned', () => { w.learned = true; });
+  ui.on('local:shop', () => { if (state.shop) w.traded = true; });
+  ui.on('local:zone', () => { v.kills = v.handedIn = 0; v.looted = false; });
+  close.addEventListener('click', () => { if (place === 'frontier') for (const s of GUIDE) war.add(s); else for (const s of VALE_GUIDE) vale.add(s); });
 
   const keys: Readonly<Record<string, () => string[]>> = {
     walk: () => (['forward', 'strafeLeft', 'back', 'strafeRight'] as ActionId[]).map((a) => ui.key(a)),
     interact: () => [ui.key('interact')], targetNext: () => [ui.key('targetNext')],
-    slots: () => [ui.key('slot1'), ui.key('slot2')], map: () => ['M'],
+    slots: () => [ui.key('slot1'), ui.key('slot2')], map: () => ['M'], enter: () => ['Enter'],
   };
-  const write = (s: StepId) => {
-    title.textContent = HINTS[s].title;
-    text.replaceChildren(...HINTS[s].text.split(/(\{\w+\})/).flatMap((part): Node[] => {
+  const write = (hint: { title: string; text: string }) => {
+    title.textContent = hint.title;
+    text.replaceChildren(...hint.text.split(/(\{\w+\})/).flatMap((part): Node[] => {
       const caps = /^\{(\w+)\}$/.exec(part)?.[1];
       if (!caps) return [document.createTextNode(part)];
       const wrap = document.createElement('span');
@@ -53,10 +65,24 @@ export function createGuide(ui: Ui): Part {
     }));
   };
 
+  const see = () => {
+    const me = state.me!, cls = state.classId;
+    w.walked = v.walked; w.kills = v.kills; w.looted = v.looted; w.foeNear = v.foeNear; w.lootNear = v.lootNear;
+    w.told = state.tales.done.size;
+    w.tales = state.tales.log.length;
+    w.ready = w.hunts = 0;
+    for (const t of state.tales.log) { const d = TALES[t.id]; if (!d || d.goals.every((g) => g.t === 'talk')) continue; if (t.status === 'ready') w.ready++; else if (d.goals.some((g) => g.t === 'kill')) w.hunts++; }
+    w.lessons = cls && state.self ? lessonRows(cls, state.self.known, me.level, state.inv?.coins ?? 0).now.filter((r) => r.state === 'open').length : 0;
+    w.junk = junkOf(state.inv?.goods ?? {}).n;
+  };
+
   return {
     update(_dt, now) {
-      const me = state.me;
-      if (!me || size === GUIDE.length || state.zone !== 'frontier' || me.level >= GROWN_UP) { shown(false); return; }
+      const me = state.me, zone = state.zone;
+      if (!me || (zone !== 'frontier' && zone !== 'briarvale') || me.level >= GROWN_UP[zone]) { shown(false); return; }
+      if (zone !== place) { place = zone; step = null; changeAt = 0; shown(false); }
+      const done: ReadonlySet<string> = zone === 'frontier' ? war : vale, all = zone === 'frontier' ? GUIDE.length : VALE_GUIDE.length;
+      if (saved[zone] === all) { shown(false); return; }
       if (now < look) return;
       look = now + 200;
       const moved = Math.hypot(me.x - lastX, me.z - lastZ);
@@ -70,17 +96,18 @@ export function createGuide(ui: Ui): Part {
         if (e.lootable && d < LOOT_M) v.lootNear = true;
         else if (e.hostile && e.state !== 'dead' && d < FOE_M) v.foeNear = true;
       }
-      const next = nextStep(v, done);
-      if (done.size !== size) { size = done.size; save(done); }
+      if (zone === 'briarvale') see();
+      const next = zone === 'frontier' ? nextStep(v, war) : nextValeStep(w, vale);
+      if (done.size !== saved[zone]) { saved[zone] = done.size; save(KEYS[zone], done); }
       // While talking, dead or reading the map there is something better to look at.
-      shown(step !== null && !ui.windows.isOpen('offers') && !ui.windows.isOpen('map') && !ui.windows.isOpen('character') && me.state !== 'dead');
+      shown(step !== null && me.state !== 'dead' && !COVERS.some((id) => ui.windows.isOpen(id)));
       if (next === step) { changeAt = 0; return; }
       if (changeAt === 0) { changeAt = now + (step === null ? 300 : CALM_MS); return; }
       if (now < changeAt) return;
       changeAt = 0;
       step = next;
       if (!step) { shown(false); return; }
-      write(step);
+      write(zone === 'frontier' ? HINTS[step as StepId] : valeHint(step as ValeStepId, state.classId ?? 'warrior'));
       animate(card, ui.calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '-24px 0' }, { opacity: 1, translate: '0 0' }], 260);
     },
   };

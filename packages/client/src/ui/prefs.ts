@@ -17,7 +17,7 @@ export function savePrefs(p: UiPrefs): void {
 }
 
 /** The bottom row (both unit frames and the bar) needs this much room; never scale past it. */
-export const MIN_W = 1130, MIN_H = 560;
+export const MIN_W = 1190, MIN_H = 560;
 
 /** Bigger screens get a bigger HUD, but less than proportionally: extra pixels are mostly for the world. */
 export function hudScale(w: number, h: number, user: number): number {

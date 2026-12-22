@@ -1,8 +1,10 @@
-import type { NodeId } from '@frontier/shared';
+import { AURAS, type NodeId } from '@frontier/shared';
 import { div, h, animate } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
+import { lessonName } from '../logic/lessons.ts';
 import { questNews, rewards, objective, progressText, task, type Log, type QuestNews } from '../logic/quests.ts';
 import { isDayDone } from '../logic/siege.ts';
+import { countText, isErrand, rewardWords, taleNews, taleTask, type TaleLog } from '../logic/tales.ts';
 import { isNear, lineUp, nameOf, newsOf, type Nodes } from '../logic/world.ts';
 import type { Calendar } from '../calendar.ts';
 import type { Tracking } from '../tracking.ts';
@@ -111,6 +113,31 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
     const baseline = first && performance.now() - start < BASELINE_MS;
     first = false;
     if (!baseline) for (const n of questNews(before, log, tracking.gaveUp)) tell(n);
+  });
+
+  // ── My tales ──
+  // A log that was there before me is what the next change is measured by. Only an empty one waits for its baseline.
+  let tales: TaleLog = state.tales, firstTales = tales.log.length === 0 && tales.done.size === 0;
+  ui.on('local:tales', () => {
+    const before = tales;
+    tales = state.tales;
+    const baseline = firstTales && performance.now() - start < BASELINE_MS;
+    firstTales = false;
+    if (baseline) return;
+    for (const n of taleNews(before, tales)) {
+      const c = state.classId ?? 'warrior';
+      switch (n.t) {
+        case 'taken': toast(n.d.id, 'goal', n.d.name, taleTask(n.w, n.d, c)); break;
+        case 'progress': toast(n.d.id, 'goal', n.d.name, `${n.line.label} ${countText(n.line)}`.trim()); break;
+        case 'ready': if (!isErrand(n.d)) toast(n.d.id, 'ready', n.d.name, `Done. ${taleTask(n.w, n.d, c)}`, 'is-gold'); break;
+        case 'done': push({ node: null, tone: 'quest', icon: iconClass('mk', 'done'), title: n.d.name, text: `Complete. ${rewardWords(n.d).join(', ')}` }); break;
+      }
+    }
+  });
+  ui.on('aura', (ev) => { if (ev.on && ev.aura === 'rested' && ev.dst === state.me?.id) toaster.show((t) => { div(`toast__art ${iconClass('sv', 'rest')}`, t); const x = div('toast__text', t); div('toast__name', x, 'Well rested'); div('toast__sub', x, AURAS.rested!.desc); }, 'rested'); });
+  ui.on('learned', (ev) => {
+    if (ui.windows.isOpen('trainer')) return;
+    toaster.show((t) => { div(`toast__art ${iconClass('ab', ev.abil)}`, t); const x = div('toast__text', t); div('toast__name', x, lessonName(ev)); div('toast__sub', x, 'Learned'); }, `learned:${ev.abil}`);
   });
 
   // Said once a day, at the moment it becomes true: from then on the numbers would look broken.

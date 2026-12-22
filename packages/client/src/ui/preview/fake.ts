@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import {
   ABILITIES, abilitiesForClass, CLASSES, ENEMIES, ENEMY_ABILITIES, GCD_MS, playerStats, rollItem, SANDBOX, xpToNext,
-  FRONTIER, initialNodeStates, NODE_IDS, nodeAt, RUIN_RECLAIM_XP, TIER_XP, tierCap, xpRate,
-  type CastFailReason, type ClassId, type EnemyId, type EntityFull, type InventoryState, type NodeId, type NodeState, type NodeStates, type Rarity, type SelfState, type WireAura, type WireModifier, type WireNode, type WireQuest, type WireSiege, untaughtKnown,
+  areaAt, BRIARVALE, FRONTIER, initialNodeStates, NODE_IDS, nodeAt, RUIN_RECLAIM_XP, TIER_XP, tierCap, xpRate,
+  type CastFailReason, type ClassId, type EnemyId, type EntityFull, type InventoryState, type NodeId, type NodeState, type NodeStates, type Rarity, type SelfState, type WireAura, type WireModifier, type WireNode, type WireQuest, type WireSiege, untaughtKnown, startingKnown, type AreaId, type Goods, type Known,
 } from '@frontier/shared';
 import type { ClientEntity, ClientSettings, ClientState, EventBus, GameContext, Intents, PredictedCast } from '../../contracts.ts';
 import { createEventBus } from '../../game/EventBus.ts';
@@ -23,6 +23,10 @@ export interface Fake {
   cast(e: ClientEntity, abil: string, progress: number): void;
   target(e: ClientEntity | null): void;
   cooldown(abil: string, left: number): void;
+  /** Replaced by scenes that play the server. */
+  readonly intents: Intents;
+  /** To Briarvale, at this place. `known`: what the player has learned; by default what one starts with. */
+  vale(x: number, z: number, o?: { yaw?: number; known?: Known; seen?: AreaId[]; coins?: number; goods?: Goods }): void;
   /** Move the player and the camera to a place in the real world. */
   readonly base: { x: number; z: number };
   stand(x: number, z: number, yaw?: number): void;
@@ -122,7 +126,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
 
   const v = new THREE.Vector3();
   const q = new URLSearchParams(location.search);
-  const settings: ClientSettings = { master: 0.8, sfx: 1, shake: true, reduceFlashing: q.get('calm') === '1', shadows: true, mouseSensitivity: 1 };
+  const settings: ClientSettings = { master: 0.8, sfx: 1, shake: true, reduceFlashing: q.get('calm') === '1', shadows: true, effects: true, mouseSensitivity: 1 };
   const ctx: GameContext = {
     state, intents, bus, scene: new THREE.Scene(), camera, uiRoot, settings, shake() {}, hitStop() {}, leaveWorld() {}, groundHeight: () => 0,
     project(x, y, z, out) {
@@ -147,12 +151,18 @@ export function createFake(uiRoot: HTMLElement): Fake {
   };
 
   return {
-    state, bus, ctx, camera, now, aura, base,
+    state, bus, ctx, camera, now, aura, base, intents,
+    vale(x, z, o = {}) {
+      Object.assign(state, { zone: 'briarvale', zoneDef: BRIARVALE, world: null, seen: new Set(o.seen ?? ['larkwell']) });
+      this.stand(x, z, o.yaw);
+      Object.assign(state.self, { combat: false, auto: false, known: o.known ?? startingKnown(state.classId!) });
+      state.inv = { ...state.inv, coins: o.coins ?? 0, goods: o.goods ?? {} };
+    },
     stand(x, z, yaw = Math.PI) {
       base.x = x; base.z = z;
       Object.assign(state.me, { x, z, yaw });
       aim();
-      state.currentNode = nodeAt(x, z);
+      if (state.zone === 'briarvale') Object.assign(state, { area: areaAt(x, z), currentNode: null }); else state.currentNode = nodeAt(x, z);
     },
     world(changes) {
       const first = nodes === null;

@@ -1,4 +1,4 @@
-import type { DevCommand, EntityKind, EntityState, InventoryState, NodeId, SceneId, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneId } from '@frontier/shared';
+import type { DevCommand, EntityKind, EntityState, InventoryState, NodeId, SceneId, WireCast, WireModifier, WireNode, Known, WireQuest, WireTale, WireSiege, ZoneId } from '@frontier/shared';
 import type { ClientEvent, PredictedCast } from '../contracts.ts';
 
 // Types only, so the end-to-end tests can use them without pulling in the client.
@@ -53,6 +53,8 @@ export interface GameDebug {
   readonly node: (WireNode & { name: string }) | null;
   /** The whole map, by node id; null outside the frontier. */
   readonly world: { day: number; nodes: Record<string, WireNode> } | null;
+  /** Briarvale: its quests, what I have been taught, where I have been. */
+  readonly vale: { log: readonly WireTale[]; done: readonly string[]; known: Known; seen: readonly string[]; area: string | null };
   readonly quests: { log: readonly WireQuest[]; carrying: string | null };
   /** Item uids in the storehouse I have opened; null when none is open. */
   readonly bank: readonly string[] | null;

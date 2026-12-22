@@ -10,7 +10,8 @@ import type { TopStack } from './topStack.ts';
 /** Long enough to read three short lines. */
 const FULL_MS = 6500;
 /** Heights with the gap above. They match css/frontier.css. */
-const COMPASS_PX = 44, PX = { none: 0, mini: 46, full: 100 } as const;
+export const COMPASS_PX = 44, SIGN_PX = { none: 0, mini: 46, full: 100 } as const;
+const PX = SIGN_PX;
 
 /**
  * The board that hangs from the compass: where I am, how it is doing, what holds it back.
@@ -64,6 +65,8 @@ export function createSign(ui: Ui, parent: HTMLElement, stack: TopStack, announc
   return {
     update(dt, t) {
       const n = state.world && state.currentNode ? state.world.nodes.get(state.currentNode) ?? null : null;
+      // Briarvale has a board of its own (areaSign.ts).
+      if (state.zone === 'briarvale') { shown(false); return; }
       stack.set('compass', state.world ? COMPASS_PX : 0);
       if (!state.world) { shown(false); top('none'); return; }
       if ((n?.id ?? null) !== id) {

@@ -1,4 +1,4 @@
-import { NODE_IDS, NODES } from '@frontier/shared';
+import { NODE_IDS, NODES, TOWN } from '@frontier/shared';
 import { div, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bearing, HALF_VIEW, headingOf, metres, pipOf, type Pip } from '../logic/compass.ts';
@@ -66,8 +66,9 @@ export function createCompass(ui: Ui, parent: HTMLElement, tracking: Tracking): 
   const findTown = (x: number, z: number) => {
     let best = Infinity;
     hasTown = false;
-    for (const id of NODE_IDS) {
-      const n = state.world!.nodes.get(id);
+    if (!state.world) { best = Math.hypot(TOWN.x - x, TOWN.z - z); townX = TOWN.x; townZ = TOWN.z; hasTown = best > TOWN.wall; }
+    else for (const id of NODE_IDS) {
+      const n = state.world.nodes.get(id);
       if (!n || n.owner !== 'player' || n.tier < 1 || n.ruined) continue;
       const d = Math.hypot(NODES[id].x - x, NODES[id].z - z);
       if (d < best) { best = d; townX = NODES[id].x; townZ = NODES[id].z; hasTown = d > NODES[id].radius; }
@@ -84,21 +85,22 @@ export function createCompass(ui: Ui, parent: HTMLElement, tracking: Tracking): 
   return {
     update(_dt, now) {
       const me = state.me;
-      shown(!!state.world && !!me);
-      if (!state.world || !me) return;
+      const on = !!me && (!!state.world || state.zone === 'briarvale');
+      shown(on);
+      if (!on) return;
       const heading = headingOf(camera.matrixWorld.elements);
       const x = Math.round((INNER / 2 - TURN * (1 + heading / (Math.PI * 2))) * 2) / 2;
       if (x !== lastTape) { lastTape = x; tape.style.transform = `translateX(${x}px)`; }
 
       const slow = now >= nextSlow;
       if (slow) { nextSlow = now + 200; findTown(me.x, me.z); }
-      const q = tracking.quest, g = q ? tracking.aim(q) : null;
+      const task = tracking.followed, g = task ? tracking.aim(task) : null;
       const away = g ? Math.hypot(g.x - me.x, g.z - me.z) : 0;
       const goalOn = g !== null && away > g.r;
       goal.shown(goalOn);
       town.shown(hasTown);
       if (goalOn) {
-        goal.icon(q!.status === 'ready' ? 'ready' : 'goal');
+        goal.icon(task!.ready ? 'ready' : 'goal');
         goal.place(bearing(g.x - me.x, g.z - me.z), heading);
         if (slow) goal.dist(metres(away));
       }

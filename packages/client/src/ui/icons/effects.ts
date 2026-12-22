@@ -1,0 +1,20 @@
+import { dot, ground, INK, inked, line, p, poly, star } from './draw.ts';
+
+const CREAM = '#fff3d2';
+const drop = (fill: string, x: number, y: number, s: number): string => p(fill, `M${x} ${y - 12 * s}C${x + 7 * s} ${y - 3 * s} ${x + 9 * s} ${y + 1 * s} ${x + 9 * s} ${y + 6 * s}A${9 * s} ${9 * s} 0 0 1 ${x - 9 * s} ${y + 6 * s}C${x - 9 * s} ${y + 1 * s} ${x - 7 * s} ${y - 3 * s} ${x} ${y - 12 * s}z`);
+
+/** What the inhabitants of Briarvale leave on me, and what its merchants sell. They join the "au" family. */
+export const VALE_AURAS: Readonly<Record<string, string>> = {
+  hamstrung: ground('#7a5148', '#a1746a', '#4f302f') + inked(p('#e9c7a4', 'M22 3H42V32L54 44C58 49 56 55 50 55H22z') + p('#c49a78', 'M34 3H42V32L54 44C58 49 56 55 50 55H34z')) + inked(line('#d8322a', 6, 'M16 20L48 32M14 32L40 42'), 4),
+  soaked: ground('#2b6b8f', '#4f9cbf', '#1a4663') + inked(drop('#bfeaff', 22, 22, 1.1) + drop('#8fd6f5', 45, 32, 0.9) + drop('#bfeaff', 28, 49, 0.7), 5) + line('#ffffff', 3, 'M17 27C16 29 17 32 19 33'),
+  hot_wax: ground('#8a4a1c', '#c07a2e', '#5a2c12') + inked(p('#f6e3a6', 'M8 4H56V22C56 30 47 30 47 22V34C47 44 36 44 36 34V46C36 56 24 56 24 46V28C24 36 14 36 14 28V20H8z') + p('#cfae62', 'M40 4H56V22C56 30 47 30 47 22V34C47 44 40 42 40 36z')) + p('#fffbe6', 'M13 9H34V13H13z'),
+  spider_venom: ground('#4c6b1f', '#7a9c34', '#2f4513') + inked(p('#fff6dc', 'M14 4C24 6 28 18 24 40C14 34 8 18 14 4zM50 4C40 6 36 18 40 40C50 34 56 18 50 4z') + p('#cbb68c', 'M14 4C24 6 28 18 24 40C24 24 20 12 14 4zM50 4C56 18 50 34 40 40C46 26 50 14 50 4z'), 5) + inked(drop('#c6f24a', 24, 53, 0.65) + drop('#c6f24a', 40, 53, 0.65), 4),
+  webbed: ground('#5b5570', '#8781a0', '#3a3550') + inked(line('#ffffff', 3, 'M32 32L32 2M32 32L60 14M32 32L62 44M32 32L40 62M32 32L10 58M32 32L2 34M32 32L12 8'), 3) + inked(line('#ffffff', 2.500, 'M32 20L43 25L45 37L36 44L23 42L19 32L24 22zM32 9L52 18L55 41L38 55L15 50L8 33L17 14z'), 2.500),
+  bleeding: ground('#6d1420', '#a32a34', '#430c18') + inked(p('#ffb3a0', 'M4 14L58 34L60 40L6 22z') + p('#7a0e1a', 'M8 17L56 35.500L57 38L8 20z'), 4) + inked(drop('#ff3d36', 22, 42, 0.95) + drop('#ff3d36', 42, 50, 0.75), 5),
+  grasped: ground('#3a2a4d', '#5f4877', '#241832') + inked(p('#cfc4dc', 'M18 62V44C12 40 6 32 6 24C6 19 12 19 13 24L18 32V10C18 4 25 4 25 10V28V6C25 0 33 0 33 6V28V9C33 3 41 3 41 9V30V16C41 10 48 10 48 16V44L44 62z') + p('#8f80a6', 'M34 62C40 52 42 40 41 30V16C41 10 48 10 48 16V44L44 62z')) + line(INK, 2.500, 'M21.500 14V28M29 10V28M37 13V28'),
+  eating: ground('#c77f2f', '#eaa94e', '#8d561b') + inked(p('#f0c179', 'M8 40C8 26 19 17 33 17C47 17 57 26 57 39C57 48 52 51 46 51H18C12 51 8 48 8 40z') + p('#b06f30', 'M8 40C20 46 46 46 57 38C57 48 52 51 46 51H18C12 51 8 48 8 40z') ) + inked(dot('#c77f2f', 55, 19, 8) + dot('#c77f2f', 47, 14, 6), 0) + line('#fff3d2', 4, 'M22 27L27 38M34 25L39 36'),
+  swiftness: ground('#1f7f9c', '#47b5cf', '#13566e') + inked(p('#ffffff', 'M22 8H38L36 32C46 36 56 38 58 44C59 49 57 52 54 52H20z') + p('#bfe6f0', 'M20 44H58C59 49 57 52 54 52H20z')) + inked(line('#fff3b0', 5, 'M4 20H16M2 32H14M6 44H15'), 4),
+  barkskin: ground('#5a4224', '#86683a', '#3a2814') + inked(p('#9a7040', 'M32 4L54 12V32C54 46 45 55 32 61C19 55 10 46 10 32V12z') + p('#6b4a26', 'M32 4L54 12V32C54 46 45 55 32 61z')) + line('#4a3018', 3, 'M20 16V36C20 42 24 46 26 50M31 11V28C31 34 35 38 34 52M43 16V30C43 36 40 40 41 45') + inked(p('#a9dd58', 'M40 30C52 28 58 34 60 44C50 48 41 42 40 30z'), 4) + line('#4f8a2a', 2, 'M43 33L56 42'),
+  might: ground('#b3521c', '#e58a35', '#76300f') + inked(p(CREAM, 'M32 5L56 29V43L32 19L8 43V29z') + p('#e9c793', 'M32 5L56 29V43L32 19z') + p(CREAM, 'M32 26L56 50V62L32 40L8 62V50z') + p('#e9c793', 'M32 26L56 50V62L32 40z'), 6),
+  rested: ground('#31407a', '#5568ac', '#1f2a56') + inked(p('#ffe08a', 'M36 6C22 8 13 19 13 32C13 47 25 58 40 58C48 58 54 55 58 50C42 52 30 42 30 28C30 19 32 12 36 6z') + p('#d9a83a', 'M13 32C13 47 25 58 40 58C48 58 54 55 58 50C34 56 18 44 20 18C15.500 22 13 27 13 32z')) + star('#ffffff', 48, 18, 4, 8, 3) + star('#ffffff', 42, 34, 4, 5, 2) + poly('#ffffff', '56 30L59 33L56 36L53 33'),
+};

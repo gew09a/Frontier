@@ -46,13 +46,12 @@
 .is-locked .hb__frame { background-image: var(--frame-slot-dark); }
 .hb__lock .ic { position: absolute; left: 50%; top: 5px; width: 26px; height: 26px; translate: -50% 0; }
 .hb__lv { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font: 700 12px/1 var(--sans); color: var(--bone); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
-.hb__lv::before { content: "Lv "; }
 .is-locked .hb__key { opacity: .55; }
 
 /* ── My cast ──────────────────────────────────────────────────────────────── */
 .cb { --c: #ffc154; position: absolute; left: calc(50% - 147px); bottom: 112px; width: 330px; height: 30px; }
 .cb__icon { position: absolute; left: -36px; top: -3px; width: 36px; height: 36px; border: 3px solid var(--ink); }
-.cb__track { position: absolute; inset: 0; overflow: hidden; background: #170f1c; border: 3px solid var(--ink); box-shadow: inset 0 0 0 2px #a4682a; }
+.cb__track { position: absolute; inset: 0; overflow: hidden; background: #170f1c; border: 3px solid var(--ink); box-shadow: inset 0 0 0 2px var(--brass-lo); }
 .cb__fill { position: absolute; inset: 0; background: linear-gradient(color-mix(in oklab, var(--c) 55%, #fff) 0 16%, var(--c) 16% 56%, color-mix(in oklab, var(--c) 78%, #1b1322) 56%); box-shadow: 4px 0 0 #fff; will-change: transform; }
 /* The last stretch, where moving no longer breaks the cast. */
 .cb__slide { position: absolute; top: 0; bottom: 0; right: 0; background: rgb(255 243 210 / .3); }

@@ -1,7 +1,8 @@
 import type { CastFailReason } from '@frontier/shared';
+import type { SlotLesson } from './lessons.ts';
 
 /** What to tell the player when a key press did nothing. null = the button's own shake says enough. */
-export function failText(reason: CastFailReason, abilityName: string, resource: string, levelReq: number): string | null {
+export function failText(reason: CastFailReason, abilityName: string, resource: string, levelReq: number, lesson: SlotLesson = null): string | null {
   switch (reason) {
     case 'gcd': case 'casting': return null;
     case 'cooldown': return `${abilityName} is not ready`;
@@ -14,7 +15,7 @@ export function failText(reason: CastFailReason, abilityName: string, resource: 
     case 'stunned': return 'You are stunned';
     case 'moving': return 'Stand still to cast';
     case 'level': return `${abilityName} unlocks at level ${levelReq}`;
-    case 'untrained': return `You have not learned ${abilityName} yet. See your class trainer`;
+    case 'untrained': return lesson?.t === 'later' ? `Your trainer teaches ${abilityName} from level ${lesson.level}` : `Your trainer can teach you ${abilityName}`;
     case 'unknown': return `${abilityName} failed`;
   }
 }

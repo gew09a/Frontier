@@ -18,6 +18,8 @@ export const ACTIONS = {
   slot4: { label: 'Ability 4', hold: false, keys: ['Digit4'] },
   slot5: { label: 'Ability 5', hold: false, keys: ['Digit5'] },
   slot6: { label: 'Ability 6', hold: false, keys: ['Digit6'] },
+  potion: { label: 'Healing draught', hold: false, keys: ['Digit7'] },
+  food: { label: 'Eat', hold: false, keys: ['Digit8'] },
   self1: { label: 'Ability 1 on yourself', hold: false, keys: ['Shift+Digit1'] },
   self2: { label: 'Ability 2 on yourself', hold: false, keys: ['Shift+Digit2'] },
   self3: { label: 'Ability 3 on yourself', hold: false, keys: ['Shift+Digit3'] },

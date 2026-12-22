@@ -11,7 +11,7 @@ function setup() {
     now: 10_000,
     moving: false, movingFor: 16, alive: true, released: [] as string[], level: 20,
     auras: [] as WireAura[],
-    self: { res: 100, mres: 100, gcdEnd: 0, cds: {} as Record<string, number> } as SelfState,
+    self: { res: 100, mres: 100, gcdEnd: 0, cds: {} as Record<string, number>, known: Object.fromEntries(Object.keys(ABILITIES).map((id) => [id, 1])) } as SelfState,
     targetFail: null as CastFailReason | null,
     sent: [] as { req: number; abil: string }[],
     events: [] as ClientEvent[],

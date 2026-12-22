@@ -1,0 +1,64 @@
+import { AREAS, type AreaId } from '@frontier/shared';
+import { animate, div, flagOf, oneOf, shownOf, textOf } from '../dom.ts';
+import { iconClass } from '../icons/index.ts';
+import { consider } from '../logic/levels.ts';
+import { areaBand } from '../logic/tales.ts';
+import type { Part, Ui } from '../ui.ts';
+import type { Announcer } from './announce.ts';
+import { COMPASS_PX, SIGN_PX } from './sign.ts';
+import type { TopStack } from './topStack.ts';
+
+/** Long enough to read two short lines. */
+const FULL_MS = 5500;
+
+/** The board that hangs from the compass in Briarvale: where I am, and whether I should be. */
+export function createAreaSign(ui: Ui, parent: HTMLElement, stack: TopStack, announcer: Announcer): Part {
+  const { state } = ui.g;
+  const el = div('sign sign--area', parent);
+  el.hidden = true;
+  const shown = shownOf(el), full = flagOf(el, 'is-full');
+  div('sign__chain', el); div('sign__chain sign__chain--r', el);
+  const board = div('sign__board', el), art = div('sign__art ic', board), text = div('sign__text', board);
+  const head = div('sign__head', text), name = textOf(div('sign__name', head)), bandEl = div('sign__band', head), band = textOf(bandEl), con = oneOf(bandEl, 'con-');
+  const line = textOf(div('sign__line', text));
+  let id: AreaId | null = null, level = -1, from = 0, until = 0, hung = false, here = false;
+  const top = (k: keyof typeof SIGN_PX) => stack.set('sign', SIGN_PX[k]);
+
+  return {
+    update(_dt, now) {
+      if (state.zone !== 'briarvale') { if (here) { here = false; id = null; shown(false); } return; }
+      here = true;
+      stack.set('compass', COMPASS_PX);
+      const a = state.area;
+      if (a !== id) {
+        id = a;
+        hung = false;
+        shown(false);
+        level = -1;
+        if (a) {
+          // The big title of a new place has just said the name: wait for it. In a fight the small board has to do.
+          from = Math.max(now, announcer.titleUntil);
+          until = state.self?.combat ? 0 : from + FULL_MS;
+          art.className = `sign__art ${iconClass('ar', a)}`;
+          name(AREAS[a].name);
+          band(areaBand(a));
+          line(AREAS[a].blurb);
+        }
+      }
+      if (!a) { top('none'); return; }
+      // A discovery is announced a moment after the area has changed.
+      if (!hung && announcer.titleUntil > from) { from = announcer.titleUntil; until = until && from + FULL_MS; }
+      if (now < from && !hung) { top('none'); return; }
+      if (!hung) {
+        hung = true;
+        shown(true);
+        if (!ui.calm) animate(el, [{ translate: '0 -70px', opacity: 0 }, { translate: '0 5px', opacity: 1, offset: 0.7 }, { translate: '0 0' }], 320);
+      }
+      const me = state.me?.level ?? 1, l = AREAS[a].levels;
+      if (me !== level) { level = me; con(l ? consider(l[0], me) : 'safe'); }
+      const open = now < until && !state.self?.combat;
+      full(open);
+      top(open ? 'full' : 'mini');
+    },
+  };
+}

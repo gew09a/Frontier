@@ -1,5 +1,5 @@
 import { NODES, STAGES, type NodeId, type QuestOffer } from '@frontier/shared';
-import { div, h, keepFocusOut, textOf, type Writer } from '../dom.ts';
+import { div } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { firstOffer, progressText, rewards, statusNow, task, waitText, type OfferStatus } from '../logic/quests.ts';
 import { standing } from '../logic/world.ts';
@@ -7,24 +7,10 @@ import { DAY_DONE, isCapped, isDayDone, points, pushOf, toneOf, verdict } from '
 import { createWarBar } from '../parts/warBar.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
-
-interface Row { el: HTMLButtonElement; mark: HTMLElement; name: Writer<string>; note: Writer<string> }
-
-export interface OffersWindow extends Part {
-  readonly open: boolean;
-  /** Number key: choose the nth quest. False when there is none. */
-  pick(n: number): boolean;
-  /** Enter: accept or hand in what is chosen. */
-  act(): void;
-}
-
-/** Walking this far away ends the conversation. */
-const LEAVE_M = 8;
-const ANSWER_MS = 2500;
-const MARK: Readonly<Record<OfferStatus, string>> = { available: 'offer', ready: 'ready', active: 'active', cooldown: '', level: '', full: 'offer' };
+import { ANSWER_MS, dressRow, isOver, listRow, markIcon, pageFoot, STATUS_MARK, type Dialog, type ListRow } from './dialog.ts';
 
 /** Talking to an elder. Sits to the side, so whoever creeps up on you stays in view. */
-export function createOffersWindow(ui: Ui, tracking: Tracking): OffersWindow {
+export function createOffersWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   const { state, intents } = ui.g;
   const win = ui.windows.create({ id: 'offers', title: 'Elder', group: 'left', onClose: () => { npc = -1; waiting = null; } });
   const place = div('offers__place', win.body);
@@ -36,7 +22,7 @@ export function createOffersWindow(ui: Ui, tracking: Tracking): OffersWindow {
   /** Sent, not answered yet. */
   let waiting: { id: string; until: number; close: boolean } | null = null;
   let second = -1;
-  const rows: Row[] = [];
+  const rows: ListRow[] = [];
   let shownPage = '';
   /** My log has moved on since the elder answered. */
   let logIsNewer = false;
@@ -51,19 +37,6 @@ export function createOffersWindow(ui: Ui, tracking: Tracking): OffersWindow {
     draw();
   };
 
-  /**
-   * Rows and buttons stay the same elements for as long as they mean the same thing: this redraws
-   * every second while a waiting time counts down, and a click is lost if its button is swapped
-   * between press and release.
-   */
-  const rowAt = (i: number): Row => {
-    const el = h('button', 'offer', list, { type: 'button', tabindex: '-1' });
-    keepFocusOut(el);
-    div('keycap', el, String(i + 1));
-    const mark = div('offer__mark', el), name = textOf(div('offer__name', el)), note = textOf(div('offer__state', el));
-    el.addEventListener('click', () => { chosen = i; draw(); });
-    return { el, mark, name, note };
-  };
   const wait = (o: QuestOffer) => waitText((o.waitSec ?? 0) - (performance.now() - got) / 1000);
   const mineOf = (o: QuestOffer) => state.quests.log.find((q) => q.def.id === o.def.id);
 
@@ -72,10 +45,8 @@ export function createOffersWindow(ui: Ui, tracking: Tracking): OffersWindow {
     list.hidden = offers.length < 2;
     while (rows.length > offers.length) rows.pop()!.el.remove();
     offers.forEach((o, i) => {
-      const r = rows[i] ??= rowAt(i), s = st[i]!, mine = mineOf(o);
-      const look = `offer ${i === chosen ? 'is-chosen' : ''} ${o.def.siegeId ? 'is-siege' : ''} is-${s}`, mark = `offer__mark ${o.def.siegeId && s !== 'ready' ? iconClass('mk', 'seal') : MARK[s] ? iconClass('mk', MARK[s]) : ''}`;
-      if (r.el.className !== look) { r.el.className = look; r.el.setAttribute('aria-pressed', String(i === chosen)); }
-      if (r.mark.className !== mark) r.mark.className = mark;
+      const r = rows[i] ??= listRow(list, i, (k) => { chosen = k; draw(); }), s = st[i]!, mine = mineOf(o);
+      dressRow(r, `${o.def.siegeId ? 'is-siege' : ''} is-${s}`, markIcon(o.def.siegeId && s !== 'ready' ? 'seal' : STATUS_MARK[s]!), i === chosen);
       r.name(o.def.name);
       r.note(s === 'level' ? `Level ${o.def.minLevel}` : s === 'cooldown' ? (o.waitSec ? wait(o) : 'Later') : s === 'active' && mine ? progressText(mine) : s === 'ready' ? 'Done' : '');
     });
@@ -114,15 +85,7 @@ export function createOffersWindow(ui: Ui, tracking: Tracking): OffersWindow {
       }
     }
 
-    const foot = div('offers__foot', page);
-    const button = (text: string, cls: string, key: string, fn: () => void) => {
-      const b = h('button', `btn ${cls}`, foot, { type: 'button', tabindex: '-1', text });
-      if (key) div('keycap', b, key);
-      keepFocusOut(b);
-      b.disabled = waiting !== null;
-      b.addEventListener('click', fn);
-    };
-    const say = (text: string) => div('offers__say', foot, text);
+    const { button, say } = pageFoot(page, waiting !== null);
     if (s === 'available') button('Accept', 'btn--big', 'Enter', () => send('accept', o.def.id));
     else if (s === 'ready') button('Hand it in', 'btn--big', 'Enter', () => send('turnin', o.def.id));
     else if (s === 'active') { say(mine && progressText(mine) ? `Under way: ${progressText(mine)}.` : 'Under way.'); button('Give up', 'btn--plain', '', () => send('abandon', o.def.id)); } else if (s === 'level') say(`You need to be level ${o.def.minLevel}.`);
@@ -164,8 +127,7 @@ export function createOffersWindow(ui: Ui, tracking: Tracking): OffersWindow {
     },
     update(_dt, now) {
       if (!win.open) return;
-      const e = state.entities.get(npc), me = state.me;
-      if (!e || !me || me.state === 'dead' || state.self?.combat || Math.hypot(e.x - me.x, e.z - me.z) > LEAVE_M) { ui.windows.toggle('offers', false); return; }
+      if (isOver(ui, npc)) { ui.windows.toggle('offers', false); return; }
       if (waiting && now > waiting.until) { waiting = null; draw(); }
       // Waiting times count down in front of you.
       const s = Math.floor(now / 1000);

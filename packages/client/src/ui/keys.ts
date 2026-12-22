@@ -1,7 +1,9 @@
 import type { Ui } from './ui.ts';
 import type { Chat } from './parts/chat.ts';
 import type { DeathOverlay } from './parts/death.ts';
-import type { OffersWindow } from './windows/offers.ts';
+import type { QuickSlots } from './parts/quickslots.ts';
+import type { Dialog } from './windows/dialog.ts';
+import type { Bindings } from '../input/bindings.ts';
 
 /** Keys the HUD owns. Movement, abilities and targeting are in input/bindings.ts. */
 export const UI_KEYS: readonly { label: string; codes: readonly string[] }[] = [
@@ -16,20 +18,32 @@ export const UI_KEYS: readonly { label: string; codes: readonly string[] }[] = [
 const isTyping = (t: EventTarget | null): boolean =>
   t instanceof HTMLElement && (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t instanceof HTMLInputElement && t.type !== 'range' && t.type !== 'checkbox'));
 
+export interface KeyTargets {
+  chat: Chat; death: DeathOverlay; quick: Pick<QuickSlots, 'press'>; bindings: Bindings;
+  /** By window id. While one is open, digits choose in it and Enter acts. */
+  dialogs: Readonly<Record<string, Dialog>>;
+  map(): void;
+}
+
 /**
  * Listens before the game does (capture), and keeps an event only when it acted on it. Esc works
  * from the outside in: close a window, else let the game stop the cast or drop the target, else
  * open settings.
  */
-export function installKeys(ui: Ui, chat: Chat, death: DeathOverlay, offers: OffersWindow): () => void {
-  const { state } = ui.g;
+export function installKeys(ui: Ui, { chat, death, quick, bindings, dialogs, map }: KeyTargets): () => void {
+  const { state } = ui.g, all = Object.values(dialogs);
+  const talking = (): Dialog | undefined => { for (const d of all) if (d.open) return d; return undefined; };
   const handle = (e: KeyboardEvent): boolean => {
     // While talking, digits choose and Enter agrees. The window closes itself when a fight starts.
-    if (offers.open && !e.shiftKey) {
-      const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
-      if (digit) { offers.pick(Number(digit[1])); return true; }
-      if (e.code.endsWith('Enter')) { offers.act(); return true; }
+    const dialog = talking();
+    if (dialog && !state.self?.combat) {
+      const digit = e.shiftKey ? null : /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+      if (digit) { dialog.pick(Number(digit[1])); return true; }
+      if (e.code.endsWith('Enter')) { dialog.act(e.shiftKey); return true; }
+      if (e.code === 'Escape' && dialogs[ui.windows.top ?? ''] === dialog && dialog.back?.()) return true;
     }
+    const action = bindings.lookup(e.code, e.shiftKey, false, false);
+    if (action === 'potion' || action === 'food') { if (!e.repeat) quick.press(action); return true; }
     switch (e.code) {
       case 'Escape':
         if (ui.windows.closeTop()) return true;
@@ -45,10 +59,7 @@ export function installKeys(ui: Ui, chat: Chat, death: DeathOverlay, offers: Off
         return true;
       case 'KeyC': ui.windows.toggle('character'); return true;
       case 'KeyB': case 'KeyI': ui.windows.toggle('bag'); return true;
-      case 'KeyM':
-        if (!state.world) return false;
-        ui.windows.toggle('map');
-        return true;
+      case 'KeyM': map(); return true;
       default: return false;
     }
   };
@@ -56,7 +67,7 @@ export function installKeys(ui: Ui, chat: Chat, death: DeathOverlay, offers: Off
     if (!state.connected || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target)) return;
     // Enter on a focused button presses that button.
     if (e.code.endsWith('Enter') && e.target instanceof HTMLButtonElement) return;
-    if (e.repeat ? (['Escape', 'Enter', 'KeyC', 'KeyB', 'KeyI', 'KeyM'].includes(e.code) || (offers.open && e.code.startsWith('Digit'))) : handle(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (e.repeat ? (['Escape', 'Enter', 'KeyC', 'KeyB', 'KeyI', 'KeyM'].includes(e.code) || (talking() && e.code.startsWith('Digit'))) : handle(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
   };
   window.addEventListener('keydown', onKey, true);
   return () => window.removeEventListener('keydown', onKey, true);

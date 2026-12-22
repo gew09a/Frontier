@@ -1,20 +1,28 @@
-import { CARRY_SPEED, MAX_ACTIVE_QUESTS } from '@frontier/shared';
+import { CARRY_SPEED, MAX_ACTIVE_TALES } from '@frontier/shared';
 import { animate, div, flagOf, h, keepFocusOut, shownOf, textOf, type Writer } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bearing, headingOf, metres } from '../logic/compass.ts';
 import { goalCount, objective, progressText } from '../logic/quests.ts';
 import { points, pushOf } from '../logic/siege.ts';
-import type { Tracking } from '../tracking.ts';
+import { countText, isErrand, openLine, taleTask } from '../logic/tales.ts';
+import type { Task, Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 
 interface Row {
-  el: HTMLButtonElement; id: string; shown: Writer<boolean>; followed: Writer<boolean>; ready: Writer<boolean>; siege: Writer<boolean>; here: Writer<boolean>;
+  el: HTMLButtonElement; id: string; shown: Writer<boolean>; followed: Writer<boolean>; ready: Writer<boolean>; siege: Writer<boolean>; here: Writer<boolean>; away: Writer<boolean>;
   arrow: HTMLElement; turn: number;
   name: Writer<string>; what: Writer<string>; count: Writer<string>; far: Writer<string>;
   steps: HTMLElement; made: number; done: number;
+  /** The task these words were written for. A changed one is a new object. */
+  of: Task | null; mine: boolean; carrying: string | null;
 }
 
-/** What I am doing, how far along, and which way. The followed quest in full, the others in a line each. */
+/** One box per step up to here. More of them would be too small to count, and become one bar. */
+const BOXES = 8;
+/** A line in the list, the card of the followed one, and what hangs below: the news and the buttons in the corner. */
+const LINE_PX = 38, CARD_PX = 96, KEEP_PX = 224;
+
+/** What I am doing, how far along, and which way. The followed task in full, the others in a line each. */
 export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): Part {
   const { state, camera } = ui.g;
   const load = div('load', parent);
@@ -26,7 +34,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
   loadShown(false);
 
   const list = div('quests', parent);
-  const rows: Row[] = Array.from({ length: MAX_ACTIVE_QUESTS }, () => {
+  const rows: Row[] = Array.from({ length: MAX_ACTIVE_TALES }, () => {
     const el = h('button', 'quest', list, { type: 'button', tabindex: '-1' });
     el.hidden = true;
     keepFocusOut(el);
@@ -40,51 +48,102 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
     const what = textOf(div('quest__what', t));
     const foot = div('quest__foot', t);
     const steps = div('quest__steps', foot), count2 = textOf(div('quest__count quest__count--foot', foot)), far = textOf(div('quest__far', foot));
-    const row: Row = { el, id: '', shown: shownOf(el), followed: flagOf(el, 'is-followed'), ready: flagOf(el, 'is-ready'), siege: flagOf(el, 'is-siege'), here: flagOf(el, 'is-here'), arrow, turn: NaN, name, what, count: (v) => { count(v); count2(v); }, far, steps, made: 0, done: -1 };
+    const row: Row = {
+      el, id: '', shown: shownOf(el), followed: flagOf(el, 'is-followed'), ready: flagOf(el, 'is-ready'), siege: flagOf(el, 'is-siege'), here: flagOf(el, 'is-here'), away: flagOf(el, 'is-away'),
+      arrow, turn: NaN, name, what, count: (v) => { count(v); count2(v); }, far, steps, made: 0, done: -1, of: null, mine: false, carrying: null,
+    };
     el.addEventListener('click', () => { if (row.id) tracking.follow(row.id); });
     return row;
   });
+  const more = div('quests__more', list), moreText = textOf(more), moreShown = shownOf(more);
+  moreShown(false);
 
-  let next = 0;
+  /** How far it is along: boxes for a few steps, one bar for many. */
+  const steps = (r: Row, total: number, done: number, fresh: boolean) => {
+    if (total !== r.made) {
+      r.made = total;
+      r.steps.classList.toggle('is-bar', total > BOXES);
+      r.steps.replaceChildren(...Array.from({ length: total > BOXES ? 1 : total }, () => div('')));
+      r.done = -1;
+    }
+    if (!fresh && done === r.done) return;
+    if (!fresh && r.done >= 0 && done > r.done && !ui.calm) animate(r.el, [{ filter: 'brightness(1.7)' }, { filter: 'none' }], 420);
+    r.done = done;
+    if (total > BOXES) r.steps.style.setProperty('--f', String(done / total));
+    else for (let k = 0; k < total; k++) r.steps.children[k]!.classList.toggle('is-done', k < done);
+  };
+
+  const write = (r: Row, task: Task, mine: boolean, fresh: boolean) => {
+    r.name(task.name);
+    if (task.kind === 'quest') {
+      const { q } = task, { carrying } = state.quests, nodes = state.world?.nodes, war = pushOf(q.def), total = goalCount(q.def) > 1 ? goalCount(q.def) : 0;
+      r.what(war && mine ? `${objective(q, carrying, nodes)}. Up to ${points(war)} in the siege.` : objective(q, carrying, nodes));
+      r.count(task.ready ? 'Done' : progressText(q));
+      steps(r, total, task.ready ? total : Math.min(q.progress, total), fresh);
+      r.siege(!!q.def.siegeId);
+    } else {
+      const { t, d } = task, line = openLine(t, d), total = !task.ready && line.of > 1 ? line.of : 0;
+      r.what(taleTask(t, d, state.classId ?? 'warrior'));
+      r.count(task.ready ? (isErrand(d) ? '' : 'Done') : countText(line));
+      steps(r, total, line.have, fresh);
+      r.siege(false);
+    }
+  };
+
+  let next = 0, fits = 2;
   return {
     update(_dt, now) {
-      const me = state.me, { log, carrying } = state.quests;
-      loadShown(carrying !== null);
+      const me = state.me, { carrying } = state.quests, { tasks, followed, elsewhere } = tracking;
+      loadShown(carrying !== null && state.zone === 'frontier');
       if (!me) return;
       const slow = now >= next;
-      if (slow) next = now + 200;
+      // As many as fit between the map in the corner and the news below it. The followed one is always among them.
+      if (slow) { next = now + 200; fits = Math.max(2, Math.floor((ui.h - parent.offsetTop - KEEP_PX - CARD_PX) / LINE_PX) + 1); }
       const heading = headingOf(camera.matrixWorld.elements);
-      const followed = tracking.quest?.def.id;
-      for (let i = 0; i < rows.length; i++) {
-        const r = rows[i]!, q = log[i];
-        r.shown(!!q);
-        if (!q) { r.id = ''; r.done = -1; continue; }
-        const fresh = r.id !== q.def.id;
-        r.id = q.def.id;
-        const mine = q.def.id === followed;
-        r.followed(mine);
-        r.ready(q.status === 'ready');
-        r.siege(!!q.def.siegeId);
-        r.name(q.def.name);
-        const war = pushOf(q.def);
-        r.what(war && mine ? `${objective(q, carrying, state.world?.nodes)}. Up to ${points(war)} in the siege.` : objective(q, carrying, state.world?.nodes));
-        r.count(q.status === 'ready' ? 'Done' : progressText(q));
-        const total = goalCount(q.def) > 1 ? goalCount(q.def) : 0;
-        if (total !== r.made) { r.made = total; r.steps.replaceChildren(...Array.from({ length: total }, () => div(''))); r.done = -1; }
-        const done = q.status === 'ready' ? total : Math.min(q.progress, total);
-        if (fresh || done !== r.done) {
-          if (!fresh && r.done >= 0 && done > r.done && !ui.calm) animate(r.el, [{ filter: 'brightness(1.7)' }, { filter: 'none' }], 420);
-          r.done = done;
-          for (let k = 0; k < total; k++) r.steps.children[k]!.classList.toggle('is-done', k < done);
+      let n = 0, left = tasks.length;
+      for (let i = 0; i < tasks.length && n < rows.length; i++) {
+        const task = tasks[i]!, mine = task === followed;
+        if (!mine && n >= fits - (followed && tasks.indexOf(followed) > i ? 1 : 0)) continue;
+        const r = rows[n++]!;
+        left--;
+        r.shown(true);
+        r.away(false);
+        const fresh = r.id !== task.id;
+        if (fresh || r.of !== task || r.mine !== mine || r.carrying !== carrying || slow && task.kind === 'quest') {
+          r.id = task.id; r.of = task; r.mine = mine; r.carrying = carrying;
+          r.followed(mine);
+          r.ready(task.ready && !(task.kind === 'tale' && isErrand(task.d)));
+          write(r, task, mine, fresh);
         }
-        const g = tracking.aim(q), dx = g.x - me.x, dz = g.z - me.z, away = Math.hypot(dx, dz);
+        const g = tracking.aim(task), dx = g.x - me.x, dz = g.z - me.z, away = Math.hypot(dx, dz);
         const here = away <= g.r;
         r.here(here);
-        if (slow || fresh) r.far(here ? (g.r < 20 && q.def.objective.t === 'kill' && q.status === 'active' ? 'Right here' : 'You are here') : metres(away));
+        if (slow || fresh) r.far(here ? (g.r < 20 && !task.ready && (task.kind === 'tale' || task.q.def.objective.t === 'kill') ? 'Right here' : 'You are here') : metres(away));
         // Two-degree steps: finer than anyone can see on a 22 px arrow.
         const deg = Math.round(((bearing(dx, dz) - heading) * 90) / Math.PI) * 2;
         if (!here && deg !== r.turn) { r.turn = deg; r.arrow.style.rotate = `${deg}deg`; }
       }
+      // What waits in the other country comes last: its name and how far it is along, but no way to it.
+      const there = state.zone === 'briarvale' ? 'In the frontier' : 'In Briarvale';
+      left += elsewhere.length;
+      for (let i = 0; i < elsewhere.length && n < rows.length && n < fits; i++) {
+        const task = elsewhere[i]!, r = rows[n++]!;
+        left--;
+        r.shown(true);
+        r.away(true);
+        r.here(false);
+        r.far(there);
+        if (r.of === task && !r.mine) continue;
+        const fresh = r.id !== task.id;
+        r.id = task.id; r.of = task; r.mine = false; r.carrying = carrying;
+        r.followed(false);
+        r.ready(task.ready && !(task.kind === 'tale' && isErrand(task.d)));
+        write(r, task, false, fresh);
+      }
+      for (; n < rows.length; n++) { const r = rows[n]!; if (!r.id) break; r.shown(false); r.id = ''; r.of = null; r.done = -1; }
+      if (!slow) return;
+      moreText(left > 0 ? `${left} more` : '');
+      moreShown(left > 0);
     },
   };
 }

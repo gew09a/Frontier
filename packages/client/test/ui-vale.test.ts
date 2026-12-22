@@ -1,0 +1,278 @@
+import { describe, expect, it } from 'vitest';
+import {
+  AREA_IDS, AREAS, AURAS, enderOf, GOOD_IDS, GOODS, ITEM_BASES, itemPrice, LESSONS, PEOPLE, PERSON_IDS, rollItem, startingKnown, TALE_IDS, TALES, trainerOf, VENDORS, ABILITIES, ENEMIES, CLASS_IDS,
+  type InventoryState, type ItemInstance, type TaleOffer, type VendorId, type WireTale,
+} from '@frontier/shared';
+import { failText } from '../src/ui/logic/errors.ts';
+import { bestGood, goodLine, useRefusal } from '../src/ui/logic/goods.ts';
+import { nextValeStep, valeHint, type ValeStepId, type ValeView } from '../src/ui/logic/guideVale.ts';
+import { gainsOf, lessonName, lessonRows, newLessons, nextRank, slotLesson } from '../src/ui/logic/lessons.ts';
+import { buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, takes, waresOf } from '../src/ui/logic/money.ts';
+import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
+import { markOf, promptText } from '../src/ui/logic/quests.ts';
+import { areaBand, countText, goalLines, isErrand, markOver, nearestGoal, openLine, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
+import { favourite, firstPage, goOn, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
+import { iconIds } from '../src/ui/icons/index.ts';
+
+const item = (base: string, ilvl: number, rarity: ItemInstance['rarity'] = 'common') => rollItem(base, ilvl, rarity, () => 0.5, `${base}${ilvl}${rarity}`);
+const pockets = (o: Partial<InventoryState> = {}): InventoryState => ({ bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {}, ...o });
+const wire = (id: string, status: WireTale['status'] = 'active', parts: number[] = [0], goals: WireTale['goals'] = []): WireTale => ({ id: `tale:${id}`, status, parts, goals });
+const log = (list: WireTale[] = [], done: string[] = []): TaleLog => ({ log: list, done: new Set(done.map((d) => `tale:${d}`)) });
+const tale = (id: string) => TALES[`tale:${id}`]!;
+
+describe('at the counter', () => {
+  it('shows food and draughts first, then gear for my class only, the cheap before the dear', () => {
+    for (const v of Object.keys(VENDORS) as VendorId[]) for (const c of CLASS_IDS) {
+      const w = waresOf(v, c), kinds = w.map((x) => x.t);
+      expect(kinds.lastIndexOf('good')).toBeLessThan(kinds.includes('gear') ? kinds.indexOf('gear') : 99);
+      const gear = w.filter((x) => x.t === 'gear');
+      for (const g of gear) { expect(ITEM_BASES[g.item.base]!.classes ?? [c]).toContain(c); expect(g.price).toBe(itemPrice(g.item)); }
+      expect(gear.map((g) => g.price)).toEqual(gear.map((g) => g.price).sort((a, b) => a - b));
+      // The number keys reach all of it.
+      expect(w.length).toBeLessThanOrEqual(9);
+      expect(w.length).toBeGreaterThan(0);
+    }
+  });
+  const bread = waresOf('inn', 'mage')[0]!, blade = waresOf('weapons', 'warrior')[0]!;
+  it('gives as many as money and pockets allow, and says why when it is none', () => {
+    expect(takes(bread, 5, pockets({ coins: 14 }))).toBe(2);
+    expect(takes(bread, 5, pockets({ coins: 9999, goods: { bread: 97 } }))).toBe(2);
+    expect(buyRefusal(bread, pockets({ coins: 6 }))).toBeNull();
+    expect(buyRefusal(bread, pockets({ coins: 4 }))).toBe('You need 2c more');
+    expect(buyRefusal(bread, pockets({ coins: 400, goods: { bread: 99 } }))).toMatch(/more than 99/);
+    expect(buyRefusal(blade, pockets({ coins: 9999, bag: Array.from({ length: 24 }, (_, i) => item('charm', i)) }))).toBe('Your bag is full');
+  });
+  it('asks before I sell something better or rare, and never about the rest', () => {
+    const worn = item('sword', 3);
+    expect(sellQuestion(item('sword', 1), worn, 'warrior')).toBeNull();
+    expect(sellQuestion(item('sword', 8), worn, 'warrior')).toMatch(/better than what you wear/);
+    expect(sellQuestion(item('sword', 1, 'rare'), item('sword', 20), 'warrior')).toMatch(/It is rare/);
+    // What my class cannot use is never "better".
+    expect(sellQuestion(item('staff', 8), null, 'warrior')).toBeNull();
+    expect(sellGoodQuestion(GOODS.tusk!, 5)).toBeNull();
+    expect(sellGoodQuestion(GOODS.potion!, 2)).toMatch(/^Sell 2 of your Healing Draught for 16c\?/);
+  });
+  it('counts junk, and only junk', () => { expect(junkOf({ tusk: 5, potion: 3, bone: 2 })).toEqual({ n: 7, coins: 5 * GOODS.tusk!.worth + 2 * GOODS.bone!.worth }); });
+  it('lays useful things out first', () => { expect(carried({ tusk: 1, bread: 2, potion: 3, fang: 0 }).map((x) => x.def.id)).toEqual(['potion', 'bread', 'tusk']); });
+});
+
+describe('eating and drinking', () => {
+  it('keeps the best I may use at hand', () => {
+    expect(bestGood('food', { bread: 3, trout: 1, stew: 1 }, 2)?.id).toBe('trout');
+    expect(bestGood('food', { bread: 3, trout: 1, stew: 1 }, 3)?.id).toBe('stew');
+    expect(bestGood('potion', { swift: 4, bark: 1 }, 9)).toBeNull();
+    expect(bestGood('potion', { swift: 4, potion: 1 }, 1)?.id).toBe('potion');
+  });
+  it('says why not', () => {
+    const me = { level: 5, combat: false, hurt: true, wait: 0 };
+    expect(useRefusal(GOODS.bread!, me)).toBeNull();
+    expect(useRefusal(GOODS.bread!, { ...me, combat: true })).toMatch(/in a fight/);
+    expect(useRefusal(GOODS.potion!, { ...me, combat: true })).toBeNull();
+    expect(useRefusal(GOODS.potion!, { ...me, wait: 31_200 })).toBe('Another draught in 32 sec');
+    expect(useRefusal(GOODS.potion!, { ...me, hurt: false })).toBe('You are not hurt');
+    expect(useRefusal(GOODS.swift!, { ...me, hurt: false })).toBeNull();
+    expect(useRefusal(GOODS.stew!, { ...me, level: 2 })).toMatch(/level 3/);
+    expect(useRefusal(GOODS.tusk!, me)).toMatch(/Merchants pay/);
+  });
+  it('describes every good in one line of the counter', () => { for (const id of GOOD_IDS) if (GOODS[id]!.price > 0) expect(goodLine(GOODS[id]!).length).toBeLessThan(33); });
+});
+
+describe('at the trainer', () => {
+  it('puts first what I can learn now, then what I cannot pay, and the rest by level', () => {
+    const { now, later } = lessonRows('mage', startingKnown('mage'), 5, 50);
+    expect(now.map((r) => [r.lesson.abil, r.state])).toEqual([['arcane_blast', 'open'], ['frost_nova', 'open'], ['renewing_light', 'open'], ['group_mend', 'coins'], ['firebolt', 'coins']]);
+    expect(later.every((r) => r.state === 'level')).toBe(true);
+    expect(later.map((r) => r.lesson.level)).toEqual(later.map((r) => r.lesson.level).sort((a, b) => a - b));
+    // Every ability once: what comes after the next step does not matter yet.
+    expect(new Set([...now, ...later].map((r) => r.lesson.abil)).size).toBe(now.length + later.length);
+  });
+  it('has nothing left for a master', () => {
+    const known = Object.fromEntries(LESSONS.warrior.map((l) => [l.abil, 4])), r = lessonRows('warrior', { ...startingKnown('warrior'), ...known }, 20, 0);
+    expect(r.now.length + r.later.length).toBe(0);
+  });
+  it('says what a rank changes in numbers that really change', () => {
+    for (const c of CLASS_IDS) for (const l of LESSONS[c]) if (l.rank > 1) {
+      const g = gainsOf(l, { power: 14 + 3 * l.level, done: 1 });
+      expect(g.length, l.abil).toBeGreaterThan(0);
+      for (const x of g) expect(x.now, `${lessonName(l)} ${x.what}`).not.toBe(x.then);
+    }
+    expect(lessonName({ abil: 'cleave', rank: 2 })).toBe('Cleave II');
+    expect(lessonName({ abil: 'taunt', rank: 1 })).toBe('Taunt');
+  });
+  it('knows what a new level opens, and does not offer what I already have', () => {
+    expect(newLessons('warrior', startingKnown('warrior'), 2).map((l) => l.abil)).toEqual(['shield_bash']);
+    expect(newLessons('warrior', { ...startingKnown('warrior'), shield_bash: 1 }, 2)).toEqual([]);
+  });
+  it('tells a locked button from one that is only waiting for a visit', () => {
+    const known = startingKnown('ranger');
+    expect(slotLesson('ranger', known, 'volley', 2)).toEqual({ t: 'later', level: 4 });
+    expect(slotLesson('ranger', known, 'volley', 4)).toMatchObject({ t: 'now' });
+    expect(slotLesson('ranger', known, 'quick_shot', 1)).toBeNull();
+    expect(nextRank('ranger', known, 'quick_shot')?.rank).toBe(2);
+    expect(nextRank('ranger', { ...known, quick_shot: 4 }, 'quick_shot')).toBeNull();
+    expect(failText('untrained', 'Volley', 'Focus', 1, slotLesson('ranger', known, 'volley', 2))).toBe('Your trainer teaches Volley from level 4');
+    expect(failText('untrained', 'Volley', 'Focus', 1, slotLesson('ranger', known, 'volley', 6))).toBe('Your trainer can teach you Volley');
+  });
+});
+
+describe('tales in the log', () => {
+  it('says what to do now', () => {
+    expect(taleTask(wire('boars', 'active', [3]), tale('boars'), 'mage')).toBe(tale('boars').goals[0]!.label);
+    expect(taleTask(wire('boars', 'ready', [8]), tale('boars'), 'mage')).toBe(`Return to ${PEOPLE.odo.name}`);
+    // An errand is ready from the start: it is about going there, not about coming back.
+    expect(isErrand(tale('welcome'))).toBe(true);
+    expect(taleTask(wire('welcome', 'ready'), tale('welcome'), 'mage')).toBe(tale('welcome').goals[0]!.label);
+    expect(taleTask(wire('orders', 'ready', [4]), tale('orders'), 'mage')).toBe(`Return to ${PEOPLE.hobb.name}`);
+  });
+  it('counts, and leaves out the count of one', () => {
+    expect(countText(openLine(wire('boars', 'active', [3]), tale('boars')))).toBe('3/8');
+    expect(countText(goalLines(tale('greymaw'))[0]!)).toBe('');
+    expect(goalLines(tale('boars'), [11])[0]).toMatchObject({ have: 8, done: true });
+  });
+  it('knows whom and what it still needs', () => {
+    expect([...wantedBy(wire('boglings', 'active', [2]), tale('boglings')).foes]).toEqual(['bogling', 'bogling_caller']);
+    expect([...wantedBy(wire('orders', 'active', [0]), tale('orders')).foes]).toEqual(['cutthroat', 'poacher']);
+    expect([...wantedBy(wire('eggs', 'active', [0]), tale('eggs')).things]).toEqual(['egg_sac']);
+    expect(wantedBy(wire('boglings', 'ready', [10]), tale('boglings')).foes.size).toBe(0);
+  });
+  it('picks the nearest of several places from where I am now', () => {
+    const goals = [{ x: 100, z: 0, r: 5 }, { x: 0, z: 40, r: 5 }];
+    expect(nearestGoal(goals, 0, 0)).toBe(goals[1]);
+    expect(nearestGoal(goals, 90, 0)).toBe(goals[0]);
+    expect(nearestGoal([], 0, 0)).toBeNull();
+  });
+  it('turns changes of the log into news, once each', () => {
+    const a = log([wire('boars', 'active', [2]), wire('welcome', 'ready')]);
+    expect(taleNews(a, a)).toEqual([]);
+    expect(taleNews(a, log([wire('boars', 'active', [3]), wire('welcome', 'ready')]))).toMatchObject([{ t: 'progress', line: { have: 3, of: 8 } }]);
+    expect(taleNews(a, log([wire('boars', 'ready', [8]), wire('welcome', 'ready')])).map((n) => n.t)).toEqual(['ready']);
+    expect(taleNews(a, log([wire('boars', 'active', [2])], ['welcome'])).map((n) => n.t)).toEqual(['done']);
+    // Given up: gone, but not done. Nobody says well done.
+    expect(taleNews(a, log([wire('boars', 'active', [2])]))).toEqual([]);
+    expect(taleNews(log(), a).map((n) => n.t)).toEqual(['taken', 'taken']);
+    // Done long ago is no news on arrival.
+    expect(taleNews(log(), log([], ['welcome']))).toEqual([]);
+  });
+  it('names the whole reward', () => { expect(rewardWords(tale('powder'))).toEqual([`+${tale('powder').rewards.xp} experience`, expect.stringMatching(/c$|s/), '3 × Healing Draught']); });
+  it('knows the ground by its levels', () => { expect([areaBand('larkwell'), areaBand('webwood')]).toEqual(['Safe ground', 'Levels 4 to 6']); });
+});
+
+describe('what people want', () => {
+  it('works out the mark of somebody I cannot see', () => {
+    expect(markOver('alda', log(), 1, 'mage')).toBe('offer');
+    expect(markOver('hobb', log([wire('welcome', 'ready')]), 1, 'mage')).toBe('ready');
+    expect(markOver('hobb', log(), 1, 'mage')).toBe('');
+    expect(markOver('hobb', log([], ['welcome']), 1, 'mage')).toBe('offer');
+    // Every class has a trainer of its own.
+    expect(markOver('quillon', log([wire('lesson', 'ready')]), 1, 'mage')).toBe('ready');
+    expect(markOver('ysolde', log([wire('lesson', 'ready')]), 1, 'mage')).toBe('');
+    expect(markOver('elsbeth', log([wire('spinners', 'active', [1]), wire('eggs', 'active', [1])], ['warden']), 5, 'mage')).toBe('active');
+  });
+  it('shows only people of places I have been to, or who have spoken to me', () => {
+    const v = { seen: new Set(['larkwell'] as const), met: new Set<never>(), tales: log(), level: 1, classId: 'ranger' as const };
+    const ids = peopleOnMap(v).map((p) => p.id);
+    expect(ids).toContain('alda');
+    expect(ids).not.toContain('jory');
+    expect(peopleOnMap({ ...v, met: new Set(['jory'] as const) }).map((p) => p.id)).toContain('jory');
+    expect(peopleOnMap(v).filter((p) => p.sign === 'train').map((p) => p.id)).toEqual([trainerOf('ranger')]);
+    expect(worthAMark({ id: 'pip', mark: '', sign: '' })).toBe(false);
+  });
+  it('trusts my own log over an old answer, and the person over the log about where I am', () => {
+    const offer = (id: string, status: TaleOffer['status']): TaleOffer => ({ id: `tale:${id}`, status });
+    expect(taleStatus(offer('boars', 'available'), log([wire('boars', 'active', [0])]), true)).toBe('active');
+    expect(taleStatus(offer('boars', 'active'), log(), true)).toBe('available');
+    expect(taleStatus(offer('boars', 'ready'), log([], ['boars']), true)).toBeNull();
+    // Alda gave it; Hobb wants to hear it. In my log it is ready, but not for her.
+    expect(taleStatus(offer('welcome', 'active'), log([wire('welcome', 'ready')]), true)).toBe('active');
+    expect(taleStatus(offer('welcome', 'ready'), log([wire('welcome', 'ready')]), true)).toBe('ready');
+  });
+  it('believes a fresh answer before the log has caught up with it', () => {
+    // I have just said yes, or given up: the server answers first, and sends the new log at the end of the same tick.
+    expect(taleStatus({ id: 'tale:boars', status: 'active' }, log(), false)).toBe('active');
+    expect(taleStatus({ id: 'tale:boars', status: 'available' }, log([wire('boars', 'active', [2])]), false)).toBe('available');
+  });
+  it('reads marks and prompts off what the server says', () => {
+    const e = { kind: 'object', def: 'seed_sack', name: 'Seed Sack', lootable: false, meta: { use: 'work', prompt: 'Pick up the seed sack' } };
+    expect(markOf(e, false, false)).toBe('hand');
+    expect(markOf({ ...e, meta: { use: null } }, false, false)).toBe('');
+    expect(promptText(e)).toBe('Pick up the seed sack');
+    expect(promptText({ ...e, kind: 'npc', name: 'Pip', meta: { use: 'talk' } })).toBe('Talk to Pip');
+  });
+});
+
+describe('a conversation', () => {
+  const rows = (offers: [string, TaleOffer['status']][], services: ('trade' | 'train' | 'rest' | 'travel')[] = []): TalkRow[] => talkRows(offers.map(([id, status]) => ({ offer: { id, status }, status })), services);
+  it('opens on the page when one tale is all there is, and in the hall otherwise', () => {
+    expect(firstPage(rows([['a', 'available']]))).toBe('a');
+    expect(firstPage(rows([['a', 'active']]))).toBe('a');
+    expect(firstPage(rows([['a', 'available']], ['trade']))).toBeNull();
+    expect(firstPage(rows([['a', 'available'], ['b', 'level']]))).toBeNull();
+    expect(firstPage(rows([], ['trade']))).toBeNull();
+    expect(firstPage(rows([]))).toBeNull();
+  });
+  it('lists what is urgent first, then what they are there for', () => {
+    expect(rows([['a', 'level'], ['b', 'active'], ['c', 'available'], ['d', 'ready']], ['trade', 'rest']).map((r) => (r.t === 'tale' ? r.id : r.what))).toEqual(['d', 'c', 'b', 'a', 'trade', 'rest']);
+  });
+  it('lets Enter do the useful thing', () => {
+    expect(favourite(rows([['a', 'available']], ['trade']))).toBe(0);
+    expect(favourite(rows([['a', 'active']], ['trade']))).toBe(1);
+    expect(favourite(rows([['a', 'active']]))).toBe(0);
+  });
+  it('goes on to the next thing, back to the hall, or ends', () => {
+    expect(goOn(rows([['a', 'active'], ['b', 'available']]))).toEqual({ page: 'b' });
+    expect(goOn(rows([['b', 'available'], ['c', 'available']]))).toEqual({ page: null });
+    expect(goOn(rows([['a', 'active']], ['trade']))).toEqual({ page: null });
+    expect(goOn(rows([['a', 'active']]))).toBe('bye');
+    expect(goOn(rows([]))).toBe('bye');
+  });
+  it('walks the first errands of Briarvale from Alda to the trainer', () => {
+    let me = log();
+    const at = (who: string): TalkRow[] => talkRows(TALE_IDS.flatMap((id) => {
+      const d = TALES[id]!, mine = me.log.find((t) => t.id === id), ends = enderOf(d, 'mage') === who;
+      const status = mine ? (ends ? mine.status : d.giver === who ? 'active' : null) : d.giver === who && !me.done.has(id) && d.minLevel <= 1 && d.after.every((a) => me.done.has(a)) ? 'available' : null;
+      return status ? [{ offer: { id, status }, status: taleStatus({ id, status }, me, true) }] : [];
+    }), who === 'quillon' ? ['train'] : []);
+    expect(firstPage(at('alda'))).toBe('tale:welcome');
+    me = log([wire('welcome', 'ready')]);
+    expect(goOn(at('alda'))).toBe('bye');
+    expect(firstPage(at('hobb'))).toBe('tale:welcome');
+    me = log([], ['welcome']);
+    expect(goOn(at('hobb'))).toEqual({ page: null });
+    me = log([wire('lesson', 'ready')], ['welcome']);
+    expect(goOn(at('hobb'))).toEqual({ page: 'tale:farm' });
+    expect(firstPage(at('quillon'))).toBeNull();
+    expect(favourite(at('quillon'))).toBe(0);
+  });
+  it('breaks a speech where its writer did', () => { expect(paragraphs('One.\n\nTwo. \n\n')).toEqual(['One.', 'Two.']); });
+});
+
+describe('first steps in Briarvale', () => {
+  const fresh = (): ValeView => ({ walked: 0, talked: false, tales: 0, ready: 0, hunts: 0, told: 0, kills: 0, foeNear: false, lootNear: false, looted: false, lessons: 0, learned: false, junk: 0, traded: false });
+  it('leads from the first step to the first sale', () => {
+    const v = fresh(), done = new Set<ValeStepId>(), seen: (ValeStepId | null)[] = [], say = () => { const s = nextValeStep(v, done); if (s !== seen.at(-1)) seen.push(s); };
+    say(); v.walked = 9; say(); v.talked = true; say(); v.tales = 1; say(); v.told = 1; say();
+    v.hunts = 1; v.foeNear = true; say(); v.kills = 1; say(); v.lootNear = true; say(); v.looted = true; v.lootNear = false; say();
+    v.hunts = 0; v.ready = 1; say(); v.ready = 0; v.told = 2; say(); v.lessons = 1; say(); v.learned = true; v.lessons = 0; say(); v.junk = 6; say(); v.traded = true; say();
+    expect(seen).toEqual(['walk', 'talk', 'accept', 'follow', null, 'fight', null, 'loot', null, 'handin', null, 'trainer', null, 'junk', null]);
+  });
+  it('does not explain accepting to somebody who has', () => { expect(nextValeStep({ ...fresh(), walked: 9, tales: 1 }, new Set())).toBe('follow'); });
+  it('only mentions keys it knows how to draw, and names people as they are called', () => {
+    for (const s of ['walk', 'talk', 'accept', 'follow', 'fight', 'loot', 'handin', 'trainer', 'junk'] as const) for (const m of valeHint(s, 'mage').text.matchAll(/\{(\w+)\}/g)) expect(['walk', 'interact', 'targetNext', 'slots', 'map', 'enter']).toContain(m[1]);
+    expect(valeHint('trainer', 'mage').text).toContain(PEOPLE.quillon.name);
+  });
+});
+
+describe('pictures', () => {
+  const all = (f: Parameters<typeof iconIds>[0]) => new Set(iconIds(f));
+  it('has one for everything in Briarvale', () => {
+    for (const id of GOOD_IDS) expect(all('gd'), id).toContain(id);
+    for (const id of AREA_IDS) expect(all('ar'), id).toContain(id);
+    for (const id of Object.keys(VENDORS)) expect(all('sv'), id).toContain(id);
+    for (const id of PERSON_IDS) { const s = signOfPerson(PEOPLE[id], null); if (s) expect(all('sv'), id).toContain(s); }
+    for (const s of ['trade', 'train', 'rest', 'travel']) expect(all('sv')).toContain(s);
+    for (const id of Object.keys(ENEMIES)) expect(all('en'), id).toContain(id);
+    for (const id of Object.keys(AURAS)) expect(all('au'), id).toContain(id);
+    for (const id of Object.keys(ABILITIES)) expect(all('ab'), id).toContain(id);
+  });
+  it('knows every area it draws', () => { expect(Object.keys(AREAS).length).toBe(all('ar').size - 1); });
+});

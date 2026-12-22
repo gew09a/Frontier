@@ -63,6 +63,7 @@ export const GLYPHS: Readonly<Record<string, string>> = {
   skull: inked(p('#fff0dd', 'M10 28C10 12 20 5 32 5C44 5 54 12 54 28C54 38 48 40 47 45V57H17V45C16 40 10 38 10 28z'), 6) + p(INK, 'M18 25L29 29L26 38L18 36zM46 25L35 29L38 38L46 36zM32 38L36 46H28z') + line(INK, 3, 'M25 50V57M32 50V57M39 50V57'),
   elite: inked(p('#ffd15c', 'M4 14L18 26L32 6L46 26L60 14L54 50H10z') + p('#c98427', 'M32 6L46 26L60 14L54 50H32z'), 6) + dot('#ff5a1f', 32, 38, 6),
   heart: inked(p('#e5483f', 'M32 58C10 42 4 30 6 19C9 6 26 5 32 17C38 5 55 6 58 19C60 30 54 42 32 58z')) + p('#ff8a78', 'M14 18C17 12 24 13 27 19C20 20 17 25 16 31C12 26 12 22 14 18z'),
+  next: inked(p('#e8a13a', 'M4 24H32V8L60 32L32 56V40H4z') + p('#a8641c', 'M4 32H60L32 56V40H4z')),
   up: inked(p('#8be35a', 'M32 6L56 34H42V58H22V34H8z')),
   down: inked(p('#ff6a5a', 'M32 58L8 30H22V6H42V30H56z')),
 };

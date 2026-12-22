@@ -2,6 +2,9 @@ import { div, shownOf, textOf } from '../dom.ts';
 import { promptText } from '../logic/quests.ts';
 import type { Part, Ui } from '../ui.ts';
 
+/** Windows that come from pressing F. */
+const TALKING = ['offers', 'talk', 'shop', 'trainer', 'bank'] as const;
+
 /** "F  Talk to Elder Maren": says what the interact key would do right now. */
 export function createPrompt(ui: Ui): Part {
   const { state } = ui.g;
@@ -13,7 +16,7 @@ export function createPrompt(ui: Ui): Part {
     update() {
       const e = state.interactId === null ? undefined : state.entities.get(state.interactId);
       // While talking, the conversation has the keys. An open storehouse needs no invitation.
-      const on = !!e && !ui.windows.isOpen('offers') && !ui.windows.isOpen('bank');
+      const on = !!e && !TALKING.some((id) => ui.windows.isOpen(id));
       shown(on);
       if (!on) return;
       key(ui.key('interact'));

@@ -4,7 +4,7 @@
  * Layers, bottom to top:
  *   world    nameplates, floating numbers, screen edges (positions come from the 3D scene)
  *   dock     everything pinned to the screen: unit frames, hotbar, cast bar, chat, notices
- *   windows  character, bag, loot, settings
+ *   windows  character, bag, loot, settings, conversations, counters, maps
  *   over     death overlay, tooltips
  *
  * Top centre, from the top: compass, then the sign of the place or the siege (#hud-siege), then the
@@ -21,13 +21,17 @@ import './css/windows.css';
 import './css/frontier.css';
 import './css/map.css';
 import './css/siege.css';
+import './css/vale.css';
+import './css/valeMap.css';
 import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
 import { installKeys } from './keys.ts';
 import { keyLabel } from './logic/format.ts';
 import { createMapWindow } from './map/window.ts';
+import { createValeMap } from './map/valeWindow.ts';
 import { createAnnouncer } from './parts/announce.ts';
+import { createAreaSign } from './parts/areaSign.ts';
 import { createBoons } from './parts/boons.ts';
 import { createBossFrame } from './parts/bossFrame.ts';
 import { createCastBar } from './parts/castBar.ts';
@@ -38,11 +42,13 @@ import { createDeath } from './parts/death.ts';
 import { createGuide } from './parts/guide.ts';
 import { createHotbar } from './parts/hotbar.ts';
 import { createInterruptWatch } from './parts/interrupt.ts';
+import { createMinimap } from './parts/minimap.ts';
 import { createMoments } from './parts/moments.ts';
 import { createNameplates } from './parts/nameplates.ts';
 import { createPerf } from './parts/perf.ts';
 import { createPlayerFrame } from './parts/playerFrame.ts';
 import { createPrompt } from './parts/prompt.ts';
+import { createQuickSlots } from './parts/quickslots.ts';
 import { createRumors } from './parts/rumor.ts';
 import { createScreenEdge } from './parts/screenEdge.ts';
 import { createSiege } from './parts/siege.ts';
@@ -64,13 +70,18 @@ import { createWindows } from './windows/manager.ts';
 import { createMenu } from './windows/menu.ts';
 import { createOffersWindow } from './windows/offers.ts';
 import { createSettingsWindow } from './windows/settings.ts';
+import { createShopWindow } from './windows/shop.ts';
+import { createTalkWindow } from './windows/talk.ts';
+import { createTrainerWindow } from './windows/trainer.ts';
+
+const NARROW_W = 1275;
 
 export const createHud: CreateModule = (g): GameModule => {
   installIcons();
   const root = div('hud', g.uiRoot);
   const layers = { world: div('hud__layer hud__world', root), dock: div('hud__layer hud__dock', root), windows: div('hud__layer hud__windows', root), over: div('hud__layer hud__over', root) };
   const mount = (id: string, layer: HTMLElement) => { const el = div(`mount mount--${id}`, layer); el.id = `hud-${id}`; return el; };
-  const banner = mount('banner', layers.dock), questList = mount('quests', layers.dock), mapSheet = mount('map', layers.windows);
+  const banner = mount('banner', layers.dock), corner = mount('corner', layers.dock), questList = mount('quests', corner), mapSheet = mount('map', layers.windows);
   // Titles, level-ups, news and notices share one column, so they push each other down instead of overlapping.
   const column = div('top', layers.dock);
 
@@ -85,6 +96,8 @@ export const createHud: CreateModule = (g): GameModule => {
     size.w = window.innerWidth / size.scale;
     size.h = window.innerHeight / size.scale;
     root.style.zoom = String(size.scale);
+    // Here the frame of my target reaches the corner: the buttons there move up.
+    root.classList.toggle('is-narrow', size.w < NARROW_W);
   };
   resize();
   window.addEventListener('resize', resize);
@@ -105,7 +118,14 @@ export const createHud: CreateModule = (g): GameModule => {
   const interrupt = createInterruptWatch(ui);
   const chat = createChat(ui);
   const death = createDeath(ui);
-  const toaster = createToaster(ui), tracking = createTracking(ui), offers = createOffersWindow(ui, tracking), announcer = createAnnouncer(ui, column);
+  const toaster = createToaster(ui), tracking = createTracking(ui), announcer = createAnnouncer(ui, column);
+  const offers = createOffersWindow(ui, tracking), talk = createTalkWindow(ui, tracking), shop = createShopWindow(ui), trainer = createTrainerWindow(ui);
+  /** M, and the button. Two countries, two maps; in the Proving Field there is nothing to draw. */
+  const openMap = (): void => {
+    if (g.state.world) ui.windows.toggle('map');
+    else if (g.state.zone === 'briarvale') ui.windows.toggle('vale');
+    else g.bus.emit({ e: 'local:notice', text: 'Nobody has drawn a map of the Proving Field. You can see all of it from here', kind: 'error' });
+  };
   const calendar = createCalendar(ui), stack = createTopStack(root);
   const compass = createCompass(ui, banner, tracking);
   const signAt = div('', banner), siegeAt = div('', banner);
@@ -115,14 +135,15 @@ export const createHud: CreateModule = (g): GameModule => {
   const siege = createSiege(ui, siegeAt, stack, () => boss.shown, () => moments.ending, () => ui.windows.toggle('map', true));
   const sign = createSign(ui, signAt, stack, announcer, () => siege.here || boss.shown || moments.ending);
   const player = createPlayerFrame(ui), bank = createBankWindow(ui);
+  const bar = div('hb', layers.dock), hotbar = createHotbar(ui, bar, interrupt), quick = createQuickSlots(ui, bar);
   const parts: Part[] = [
-    interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, () => boss.id), createCombatText(ui),
-    player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), createHotbar(ui, interrupt), createXpBar(ui), createCastBar(ui),
-    createPrompt(ui), announcer, compass, boss, siege, sign, createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui), bank, createBagWindow(ui, bank), createLoot(ui, toaster), toaster, offers, createMapWindow(ui, mapSheet, tracking, calendar), createMenu(ui),
+    interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id), createCombatText(ui),
+    player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, quick, createXpBar(ui), createCastBar(ui),
+    createPrompt(ui), announcer, compass, boss, siege, sign, createAreaSign(ui, signAt, stack, announcer), createMinimap(ui, corner, tracking, openMap), createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createRumors(ui), createPerf(ui), death,
+    createCharacterWindow(ui), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, quick), createLoot(ui, toaster), toaster, offers, talk, trainer, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createMenu(ui, openMap),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
-  off.push(installKeys(ui, chat, death, offers));
+  off.push(installKeys(ui, { chat, death, quick, bindings, dialogs: { offers, talk, shop, trainer }, map: openMap }));
 
   const online = flagOf(root, 'is-offline'), calm = flagOf(root, 'is-calm'), deadFlag = flagOf(root, 'is-dead');
   return {

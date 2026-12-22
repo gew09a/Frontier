@@ -1,12 +1,13 @@
-import { ABILITIES, abilitiesForClass, CLASSES, type NodeId } from '@frontier/shared';
+import { ABILITIES, abilitiesForClass, AREAS, CLASSES, type AreaId, type NodeId } from '@frontier/shared';
 import type { ActionId } from '../../input/bindings.ts';
 import { animate, div, h, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { failText, gate, type ErrorLine } from '../logic/errors.ts';
+import { lessonName, newLessons, slotLesson } from '../logic/lessons.ts';
 import { nameOf, standing } from '../logic/world.ts';
 import type { Part, Ui } from '../ui.ts';
 
-const ERROR_MS = 1900, NOTICE_MS = 4200, ZONE_MS = 4200, LEVEL_MS = 5200, LEVEL_FIGHT_MS = 2800;
+const ERROR_MS = 1900, NOTICE_MS = 4200, ZONE_MS = 4200, LEVEL_MS = 5200, LEVEL_FIGHT_MS = 2800, STALE_MS = 30_000;
 
 export interface Announcer extends Part {
   /** Until when a place name fills the top of the screen. */
@@ -40,7 +41,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   ui.on('local:castFail', (ev) => {
     const def = ABILITIES[ev.abil];
     if (!def) return;
-    const t = failText(ev.reason, def.name, CLASSES[def.classId].resource.name, def.levelReq);
+    const t = failText(ev.reason, def.name, CLASSES[def.classId].resource.name, def.levelReq, slotLesson(def.classId, state.self?.known ?? {}, def.id, state.me?.level ?? 1));
     if (t) error(t);
   });
 
@@ -72,8 +73,9 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   const zoneName = textOf(div('zone__name', zoneEl)), zoneSub = textOf(div('zone__sub', zoneEl)), zoneShown = shownOf(zoneEl);
   zoneShown(false);
   let zoneUntil = 0, lvUntil = 0;
-  const card = (text: string, sub = '') => {
+  const card = (text: string, sub = '', kind = '') => {
     if (performance.now() < lvUntil) return;
+    zoneEl.dataset.kind = kind;
     zoneName(text);
     zoneSub(sub);
     zoneShown(true);
@@ -105,6 +107,19 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     }
     if (zoneAt && now > zoneAt) { zoneAt = 0; if (state.zoneDef) card(state.zoneDef.name); }
   };
+  // ── A place in Briarvale, for the first time ──
+  /** The experience for it comes in the same breath, before or after. */
+  let found: { area: AreaId; at: number } | null = null, gained = 0, gainedAt = -1e9;
+  ui.on('discovered', (ev) => { found = { area: ev.area, at: performance.now() }; });
+  ui.on('xp', (ev) => { if (ev.reason === 'discovery') { gained = ev.amt; gainedAt = performance.now(); } });
+  const watchFound = (now: number) => {
+    // It waits for the experience, for a bigger title, and for the end of a fight. Too long, and it is no news any more.
+    if (!found || now < found.at + 120) return;
+    const old = now - found.at > STALE_MS;
+    if (!old && (now < Math.max(zoneUntil, lvUntil) || state.self?.combat)) return;
+    if (!old) card(AREAS[found.area].name, `Discovered${Math.abs(gainedAt - found.at) < 1000 ? `. +${gained} experience` : ''}`, 'found');
+    found = null;
+  };
   ui.on('local:zone', enterZone);
   // The HUD is mounted while entering the world, just before the event for the first zone.
   if (state.me) enterZone();
@@ -124,14 +139,17 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     lvTitle(`Level ${ev.lvl}`);
     gains.replaceChildren();
     for (const [n, what] of [[c.hp.perLevel, 'Health'], [c.power.perLevel, 'Power'], [c.armor.perLevel, 'Armor']] as const) h('span', 'lvup__gain', gains, { text: `+${Math.round(n)} ${what}` });
-    for (const a of abilitiesForClass(cls)) {
-      if (a.levelReq !== ev.lvl) continue;
+    const news = (icon: string, what: string, how: string) => {
       const row = div('lvup__new', gains);
-      div(`lvup__icon ${iconClass('ab', a.id)}`, row);
+      div(`lvup__icon ${iconClass('ab', icon)}`, row);
       const t = div('', row);
-      div('lvup__what', t, a.name);
-      div('lvup__how', t, `New ability. Press ${ui.key(`slot${a.slot}` as ActionId)}`);
-    }
+      div('lvup__what', t, what);
+      div('lvup__how', t, how);
+    };
+    const known = state.self?.known ?? {}, lessons = newLessons(cls, known, ev.lvl);
+    // Where nobody teaches, a level brings its ability with it.
+    for (const a of abilitiesForClass(cls)) if (a.levelReq === ev.lvl && known[a.id] && ev.lvl > 1) news(a.id, a.name, `Press ${ui.key(`slot${a.slot}` as ActionId)}`);
+    if (lessons[0]) news(lessons[0].abil, lessons.length > 1 ? `${lessons.length} new lessons` : lessonName(lessons[0]), lessons.length > 1 ? `${lessons.map(lessonName).join(', ')}. See your trainer` : 'Your trainer will teach you now');
     lvShown(true);
     zoneUntil = 0;
     const ms = state.self?.combat ? LEVEL_FIGHT_MS : LEVEL_MS;
@@ -147,6 +165,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     note,
     update(_dt, now) {
       watchNode(now);
+      watchFound(now);
       if (now > errUntil) errShown(false);
       if (now > noteUntil) noteShown(false);
       if (now > zoneUntil) zoneShown(false);

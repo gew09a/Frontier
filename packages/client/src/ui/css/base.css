@@ -1,13 +1,17 @@
 /*
- * HUD look: painted timber, brass and parchment for the player's side; obsidian and ember for
+ * HUD look: worn leather, iron and stained parchment for the player's side; obsidian and ember for
  * whatever wants to kill them. Flat facets, one hard light from the top left, ink outlines. No
- * blur, no glass: the HUD should look carved out of the same world as the scene behind it.
+ * blur, no glass: the HUD should look carved out of the same world as the scene behind it. Gold is
+ * for what is worth looking at now: something to accept, to collect, to stop. All else stays dull.
  */
 .hud {
   --ink: #1b1322;
-  --timber: #4f3122; --timber-hi: #7a4f34; --timber-lo: #35200f;
-  --brass-hi: #ffd27a; --brass-mid: #d79f45; --brass-lo: #96602a;
-  --parch: #ecdcb4; --parch-hi: #fff6da; --parch-lo: #cdb584; --on-parch: #2f1b10; --on-parch-dim: #72533a;
+  --timber: #33241d; --timber-hi: #4d392d; --timber-lo: #211610; --iron-hi: #98a0a6; --iron: #5d646c; --iron-lo: #363b42;
+  --brass-hi: #dcb670; --brass-mid: #a67c3c; --brass-lo: #6a4a22;
+  --parch: #d2c29b; --parch-hi: #e3d6b4; --parch-lo: #a08c62; --dip: #bba97d; --dip-hi: #c8b78d; --on-parch: #130a06; --on-parch-dim: #4a3422;
+  --ink-good: #1f5212; --ink-bad: #84200f; --title: #ead7ab; --pick: linear-gradient(#e0c284 0 9%, #cda55c 9% 54%, #bf954b 54%);
+  --stain: radial-gradient(ellipse at 104% 102%, rgb(74 42 20 / .34), transparent 42%), radial-gradient(ellipse at -6% 40%, rgb(74 42 20 / .2), transparent 34%), radial-gradient(circle at 82% -4%, rgb(74 42 20 / .22), transparent 30%);
+  --cell-a: #75654d; --cell-b: #655640;
   --obsidian: #2a2138; --obsidian-hi: #4a3d5e; --obsidian-lo: #1a1426;
   --bone: #fff3d8; --bone-dim: #cdbd9c;
 
@@ -55,13 +59,13 @@
   color: var(--on-parch); background: linear-gradient(var(--parch-hi) 0 45%, var(--parch) 45%); border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 3px; -webkit-text-stroke: 0;
 }
 .hud .btn {
-  pointer-events: auto; padding: 5px 14px 6px; font: 700 14px/1.2 var(--sans); color: #2a1608; white-space: nowrap;
-  background: linear-gradient(#ffe09a 0 12%, #f0b44e 12% 52%, #d9953a 52%); border: 2.5px solid var(--ink); border-bottom-width: 5px;
+  pointer-events: auto; padding: 5px 14px 6px; font: 700 14px/1.2 var(--sans); color: #160b04; white-space: nowrap;
+  background: linear-gradient(#e9cb8a 0 12%, #c9963f 12% 52%, #ad7b2e 52%); border: 2.5px solid var(--ink); border-bottom-width: 5px;
 }
 .hud .btn:hover { filter: brightness(1.1); }
 .hud .btn:active { translate: 0 2px; border-bottom-width: 3px; margin-bottom: 2px; }
-.hud .btn--plain { background: linear-gradient(#fff6da 0 12%, #dcc798 12% 52%, #c4ab77 52%); }
-.hud .btn--bad { color: #fff3e4; background: linear-gradient(#ff9a80 0 12%, #d8432f 12% 52%, #b02c26 52%); -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; }
+.hud .btn--plain { background: linear-gradient(#d3c7a9 0 12%, #aa9c7c 12% 52%, #948667 52%); }
+.hud .btn--bad { color: #fff3e4; background: linear-gradient(#c9705c 0 12%, #9f2f22 12% 52%, #7f211c 52%); -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; }
 .hud .btn--big { font-size: 20px; padding: 10px 26px 12px; }
 .hud .btn .keycap { margin-left: .7em; vertical-align: 2px; }
 
@@ -81,7 +85,7 @@
   position: absolute; left: 0; top: 0; z-index: 10; width: max-content; max-width: 288px; margin: 0; padding: 2px 5px 4px;
   border: 13px solid transparent; border-image: var(--frame-slate) 18 fill / 15px stretch; font: 400 14px/1.4 var(--sans); color: var(--bone);
 }
-.tip__title { font: 700 17px/1.2 var(--serif); color: #ffe3a3; }
+.tip__title { font: 700 17px/1.2 var(--serif); color: var(--title); }
 .tip__facts { display: flex; flex-wrap: wrap; gap: 1px 14px; margin: 2px 0 5px; color: var(--bone-dim); font-size: 13px; }
 .tip__text + .tip__text { margin-top: 5px; }
 .tip .is-dim { color: var(--bone-dim); font-size: 13px; }
