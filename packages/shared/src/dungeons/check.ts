@@ -97,7 +97,13 @@ export function playThrough(def: DungeonDef): { done: Set<string>; rooms: Set<st
     const world = dungeonWorld(def, open), nav = buildNav(world, g.inside, 0.5, true), from = cellAt(nav, start.x, start.z), before = done.size;
     // From where one starts to everywhere: the field runs toward a goal, so the links are asked the other way round by going out from the start.
     const reach = flood(nav, from), can = (x: number, z: number, r: number): boolean => { for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) { const i = Math.floor(x + dx - nav.minX), j = Math.floor(z + dz - nav.minZ); if (i >= 0 && j >= 0 && i < nav.cols && j < nav.rows && reach[j * nav.cols + i] && Math.abs(g.height(x + dx, z + dz) - g.height(x, z)) < 2) return true; } return false; };
-    for (const f of def.floors) { const cx = f.shape.reduce((s, p) => s + p[0], 0) / f.shape.length, cz = f.shape.reduce((s, p) => s + p[1], 0) / f.shape.length, at = g.roomAt(cx, cz); if (at?.id === f.room && can(cx, cz, 2)) { rooms.add(f.room); happens(`enter:${f.room}`); } }
+    for (const f of def.floors) {
+      if (rooms.has(f.room)) continue;
+      const cx = f.shape.reduce((s, p) => s + p[0], 0) / f.shape.length, cz = f.shape.reduce((s, p) => s + p[1], 0) / f.shape.length;
+      // The middle, or somewhere near a corner: another floor may lie on the middle.
+      const [x, z] = [[cx, cz], ...f.shape.map(([px, pz]) => [px + (cx - px) * 0.12, pz + (cz - pz) * 0.12])].find(([px, pz]) => g.roomAt(px!, pz!)?.id === f.room && can(px!, pz!, 1)) ?? [];
+      if (x !== undefined && z !== undefined) { rooms.add(f.room); happens(`enter:${f.room}`); }
+    }
     for (const p of def.packs) if (has(p.waits) && can(p.x, p.z, 1)) happens(`pack:${p.id}:down`);
     for (const f of def.fixtures) if (has(f.waits) && has(f.needs) && can(f.x, f.z, 2)) happens(`use:${f.id}`);
     for (const b of def.bosses) if (has(b.waits) && can(b.x, b.z, 1)) happens(`boss:${b.id}:down`);

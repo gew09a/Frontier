@@ -68,7 +68,7 @@ put('window', 15.96, -16, -Q, { lift: 6 }); put('window', 15.96, -6, -Q, { lift:
 put('bones', 7.6, -8, 0.4); put('bones', -8, -14, 1.4); put('bones', 2, -3.2, 2.2, { s: 1.2 }); put('rubble', 9.4, -5.6, 1); put('rubble', -8.6, -17, 0.2, { s: 0.8 }); put('beam', 4, -19.6, 1.2); put('statue_broken', -3.8, -19.8, 0.2); put('candles', 7.2, -17.4, 0); put('candles', -7.6, -3, 0, { v: 1 }); put('candles', 9.6, -11.8, 0, { v: 2 }); put('candles', -9.6, -13.4, 0);
 for (const z of [-31, -34.4, -37.8]) for (const s of [-1, 1]) put('stall', s * 7.2, z, s < 0 ? Q : -Q);
 put('altar', 0, -44.4); pair('candle_stand', 2.6, -44.2); put('candles', 0.8, -44.4, 0, { lift: 1.2 }); put('candles', -0.9, -44.4, 0, { lift: 1.2, v: 1 }); put('rose_window', 0, -47.96, 0, { lift: 7.6 }); put('window', 7.96, -33, -Q, { lift: 5.4, v: 1 }); put('window', -7.96, -33, Q, { lift: 5.4, v: 1 }); put('rug', 0, -34.6, 0, { s: 1.4, v: 1 }); put('ray', -1.4, -39, 0.5, { s: 1.8 }); put('banner', -7.95, -39.6, Q, { lift: 5.6 }); put('banner', 7.95, -39.6, -Q, { lift: 5.6 });
-put('sarcophagus', 0, -52.6, Q, { s: 0.8 }); put('candles', -2.8, -55.4, 0); put('candles', 2.4, -56, 0, { v: 1 }); put('candles', -3, -52.4, 0, { v: 2 }); put('plinth', 2.6, -54.9, 0); put('cobweb', -2.4, -56, 0.6, { lift: 3 });
+put('sarcophagus', 0, -54, Q, { s: 0.8 }); put('candles', -2.8, -55.4, 0); put('candles', 2.4, -56, 0, { v: 1 }); put('candles', -3, -52.4, 0, { v: 2 }); put('plinth', 2.6, -54.9, 0); put('cobweb', -2.4, -56, 0.6, { lift: 3 });
 
 // ── The nave ──
 for (let z = 13; z <= 49; z += 6) pair('pillar', 7, z);
