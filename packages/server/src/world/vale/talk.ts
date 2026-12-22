@@ -57,8 +57,8 @@ export function serve(zone: Zone, p: PlayerEntity, npc: number, what: Service): 
       return;
     case 'travel':
       if (p.self.combat) return refuse(p, 'Not with that on your heels.');
-      if (!zone.travel) return refuse(p, 'The road to Dawnhold is closed today.');
-      zone.departures.push({ player: p, to: 'frontier', at: null });
+      if (!zone.coach) return refuse(p, 'The road to Dawnhold is closed today.');
+      zone.departures.push({ player: p, to: zone.coach.zone, at: zone.coach.at });
   }
 }
 

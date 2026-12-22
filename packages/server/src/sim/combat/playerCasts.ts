@@ -30,6 +30,7 @@ const MS_PER_COMMAND = 1000 / INPUT_RATE;
 export function handleCast(zone: Zone, p: PlayerEntity, msg: CastIntent, at: number): void {
   const def = Object.hasOwn(ABILITIES, msg.abil) ? ABILITIES[msg.abil]! : null;
   if (!def || def.classId !== p.classId) return reply(p, msg.req, 'unknown');
+  if (p.mount !== null) return reply(p, msg.req, 'mounted');
   advanceCasting(zone, p, at);
   const target = resolveTarget(zone, p, def, msg.target);
   const fail = check(zone, p, def, target);
@@ -153,6 +154,7 @@ function startAutoAttack(zone: Zone, p: PlayerEntity, def: PlayerAbilityDef, tar
 
 /** Begin working on an object: the same cast bar, interrupted by the same things, plus damage. */
 export function startWork(zone: Zone, p: PlayerEntity, def: AbilityDef, objectId: number, at: number): void {
+  if (p.mount !== null) { emitAt(zone, { e: 'castStop', src: p.id, abil: def.id, reason: 'cancelled' }, p.move.x, p.move.z, p.id); return; }
   const start = Math.max(at, p.busyUntil), end = start + def.castMs;
   p.casting = { def, target: null, using: objectId, start, end, startSeq: p.control.ackSeq };
   p.cast = { abil: def.id, start: round1(start), end: round1(end), target: objectId, interruptible: true };

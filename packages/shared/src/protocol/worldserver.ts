@@ -1,0 +1,17 @@
+/** Messages about getting around a land this size: waystones, and the tools for whoever builds it. */
+
+export type WorldClientMsg =
+  /** From the waystone one is standing at to another one that one has been to. */
+  | { t: 'way'; to: string };
+
+export type WorldServerMsg =
+  /** Waystones this character has touched, by site id. On joining, and when one is added. `open`: the one they are asking to be taken from. */
+  | { t: 'ways'; known: string[]; open?: { npc: number; here: string } };
+
+export type WorldDevCommand =
+  /** Onto a flying mount and off it again. `seq`: right after this movement command, so that both sides take off on the same step. Without `on`: the other way round from now. */
+  | { k: 'fly'; on?: boolean; seq?: number }
+  /** To a region or a site of the continent, by id or by (part of) its name; wherever one is. */
+  | { k: 'goto'; to: string }
+  /** Walking and flying this many times as fast. */
+  | { k: 'speed'; factor: number };
