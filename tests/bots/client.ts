@@ -2,7 +2,7 @@ import { performance } from 'node:perf_hooks';
 import { WebSocket } from 'ws';
 import { createDelayLine } from '../../packages/server/src/net/latency.ts';
 import {
-  ABILITIES, INPUT_DT, collisionForZone, copyMoveState, createMoveState, createPace, frontierColliders, initialNodeStates, paceAt, startDash, stepMovement, ZONES,
+  ABILITIES, INPUT_DT, collisionForZone, copyMoveState, createMoveState, createPace, frontierColliders, headingOf, initialNodeStates, paceAt, startDash, stepMovement, ZONES,
   type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type GameEvent, type MoveCommand, type MoveState, type NodeId, type Pace, type NodeStates, type QuestOffer,
   type SelfMove, type SelfState, type ServerMsg, type SnapMsg, type WireCommand, type WireNode, type WireQuest, type ZoneDef,
 } from '@frontier/shared';
@@ -135,6 +135,8 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   let questLog: WireQuest[] = [], carrying: string | null = null, offers: QuestOffer[] = [], here = '';
   let pace: Pace = createPace();
   let closed: Bot['closed'] = null;
+  /** Of the newest command, as the server will see it. */
+  let heading = 0;
   let clock = 0, owed = 0, lastFlush = 0, lastPing = 0;
   let timer: NodeJS.Timeout | undefined;
 
@@ -150,6 +152,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     // Rounded before use, so both sides simulate the very same numbers.
     const cmd: MoveCommand = { seq: ++seq, mx: round4(c.mx), mz: round4(c.mz), yaw: round4(c.yaw), jump: c.jump };
     stepMovement(state, cmd, paceAt(pace, cmd.seq), world);
+    heading = headingOf(cmd);
     pending.push(cmd);
     outgoing.push([cmd.seq, cmd.mx, cmd.mz, cmd.yaw, cmd.jump ? 1 : 0]);
     return cmd.seq;
@@ -166,7 +169,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
       // Same gate as the browser: nothing is predicted that we already know will be refused.
       if (e.t !== 'dash' || !state || me?.st === 'dead' || Math.max(self?.cds[abil] ?? 0, spent.get(abil)?.until ?? 0) > performance.now() + offset + rtt / 2) continue;
       spent.set(abil, { req, until: performance.now() + offset + ABILITIES[abil]!.cooldownMs });
-      const d = { req, seq, yaw: state.yaw + (e.dir === 'back' ? Math.PI : 0), distance: e.distance, seconds: e.seconds, hop: e.hop };
+      const d = { req, seq, yaw: e.dir === 'heading' ? heading : state.yaw + (e.dir === 'back' ? Math.PI : 0), distance: e.distance, seconds: e.seconds, hop: e.hop };
       dashes.push(d);
       startDash(state, Math.sin(d.yaw), Math.cos(d.yaw), d.distance, d.seconds, d.hop);
     }
