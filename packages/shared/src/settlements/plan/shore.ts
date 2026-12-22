@@ -1,5 +1,5 @@
 import { contHeight, waterAt } from '../../continent/index.ts';
-import { STEP, Wet, corner, isDry, type Ground, type Pt, type Rect } from './ground.ts';
+import { Wet, corner, isDry, overlaps, type Ground, type Pt, type Rect } from './ground.ts';
 import type { Net } from './streets.ts';
 
 /** Where the place touches water that carries a boat: a line along the shore, and jetties out from it. */
@@ -87,9 +87,9 @@ export function patches(g: Ground, centre: Pt, seedAt: (i: number) => number, bu
     let free = true;
     for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) { const p = corner(r, u, v), q = g.index(p.x, p.z); if (g.wet[q] || g.taken[q] || g.road[q]! < 2.5 || Math.abs(p.x - g.cx) > 240 || Math.abs(p.z - g.cz) > 240) free = false; }
     if (!free || !isDry(r)) continue;
+    if (out.some((o) => overlaps(o, r, 1.2))) continue;
     const until = busy(r);
     if (until > 3) out.push({ ...r, from: 0, until, seed: Math.floor(s * 1e9), dist: d });
   }
   return out;
 }
-export const CELL_STEP = STEP;

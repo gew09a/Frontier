@@ -63,14 +63,14 @@ export function wall(t: Layer, ring: Ring, plan: TownPlan, s: Pick<SettlementSta
 }
 
 export function bridge(t: Layer, decks: Deck[], st: Street, a: number, b: number, n: number): void {
-  const p = pointOn(st.points, a), q = pointOn(st.points, b), len = Math.hypot(q.x - p.x, q.z - p.z), yaw = Math.atan2(q.x - p.x, q.z - p.z), h0 = contHeight(p.x, p.z), h1 = contHeight(q.x, q.z), x = (p.x + q.x) / 2, z = (p.z + q.z) / 2, w = waterAt(x, z), y = Math.max((h0 + h1) / 2, (w?.level ?? -99) + 0.9);
+  const p = pointOn(st.points, a), q = pointOn(st.points, b), len = Math.hypot(q.x - p.x, q.z - p.z), yaw = Math.atan2(q.x - p.x, q.z - p.z), h0 = contHeight(p.x, p.z), h1 = contHeight(q.x, q.z), x = (p.x + q.x) / 2, z = (p.z + q.z) / 2, w = waterAt(x, z), y = Math.max((h0 + h1) / 2, (w?.level ?? -99) + 0.55);
   t.put('bridge', `b${n}:${Math.round(a)}`, x, z, yaw, len / 10, { y, tilt: (h1 - h0) / len });
   decks.push(deckOf(x, z, st.half + 0.4, len / 2 + 0.4, yaw, y, (h1 - h0) / len));
 }
 
 /** Jetties and boats from the first village on; a harbour gives it a quay of stone. */
 export function waterfront(t: Layer, plan: TownPlan, stage: number, harbour: boolean, decks: Deck[]): void {
-  const shore = plan.shore!, { ox, oz } = shore, yaw = Math.atan2(ox, oz), top = shore.level + 0.95, big = harbour || stage >= 6;
+  const shore = plan.shore!, { ox, oz } = shore, yaw = Math.atan2(ox, oz), top = shore.level + 0.55, big = harbour || stage >= 6;
   for (const [i, j] of shore.jetties.entries()) {
     if (stage < j.from) continue;
     const long = j.long + 3, n = Math.max(2, Math.round(long / 5)), step = long / n;

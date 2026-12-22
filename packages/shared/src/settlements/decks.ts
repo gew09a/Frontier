@@ -1,21 +1,19 @@
-import { contHeight } from '../continent/index.ts';
 import { Buckets } from './plan/ground.ts';
 
 /**
- * What people walk on that is not ground: bridges, jetties, quays. Movement asks `walkHeight` and gets the higher
- * of the two. Both sides put down and take up the decks of a settlement together with its walls, so a step
- * that is predicted on a bridge lands on the bridge.
+ * What people walk on that is not ground: bridges, jetties, quays. The continent's collision keeps them with the
+ * walls of whoever built them (see continent/collision.ts, `Built.decks`) and answers with the higher of the two.
  */
 export interface Deck { x: number; z: number; hx: number; hz: number; sin: number; cos: number; /** Height in the middle, and rise per metre along its own z. */ y: number; tilt: number }
 export const deckOf = (x: number, z: number, hx: number, hz: number, yaw: number, y: number, tilt: number): Deck => ({ x, z, hx, hz, sin: Math.sin(yaw), cos: Math.cos(yaw), y, tilt });
 
-export interface Decks { set(id: string, decks: readonly Deck[]): void; at(x: number, z: number): number }
+export interface Decks { set(key: string, decks: readonly Deck[] | undefined): void; /** -Infinity where there is none. */ at(x: number, z: number): number }
 export function createDecks(): Decks {
   const all = new Map<string, readonly Deck[]>();
   let near = new Buckets<Deck>(16);
   return {
-    set(id, decks) {
-      if (decks.length > 0) all.set(id, decks); else if (!all.delete(id)) return;
+    set(key, decks) {
+      if (decks?.length) all.set(key, decks); else if (!all.delete(key)) return;
       near = new Buckets(16);
       for (const list of all.values()) for (const d of list) near.add(d, d.x, d.z, Math.hypot(d.hx, d.hz));
     },
@@ -30,7 +28,3 @@ export function createDecks(): Decks {
     },
   };
 }
-/** The decks of this process. The game runs one world per process; tests that run two keep them alike. */
-export const DECKS = createDecks();
-/** Where feet end up on the continent. */
-export const walkHeight = (x: number, z: number): number => Math.max(contHeight(x, z), DECKS.at(x, z));

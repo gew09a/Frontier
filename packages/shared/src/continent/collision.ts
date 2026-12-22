@@ -1,11 +1,12 @@
 import type { Bounds, Collider, MutableCollisionWorld } from '../world.ts';
+import { createDecks, type Deck } from '../settlements/decks.ts';
 import { CELL_M, type WaterAt } from './api.ts';
 import { cellGround, cellIsKnown } from './ground.ts';
 
 /** Room that somebody has taken: whatever grows there is gone. */
 export interface Clearing { x: number; z: number; r: number }
 /** One thing that can change while the game runs: a settlement, a barricade. */
-export interface Built { colliders: readonly Collider[]; clears?: readonly Clearing[] }
+export interface Built { colliders: readonly Collider[]; clears?: readonly Clearing[]; /** Bridges, jetties and quays: what one walks on instead of the ground, dry. */ decks?: readonly Deck[] }
 
 /**
  * Collision for a land that is far too big to keep. What stands in a cell is worked out when somebody
@@ -51,7 +52,9 @@ const reachOf = (c: Collider): number => (c.k === 'circle' ? c.r : Math.hypot(c.
 const cellOf = (v: number): number => Math.floor(v / CELL_M);
 
 export function createLandCollision(o: LandCollisionOptions): LandCollision {
-  const { bounds, height, water, climb, limit = 6000 } = o;
+  const { bounds, climb, limit = 6000 } = o, decks = createDecks();
+  const height = (x: number, z: number): number => Math.max(o.height(x, z), decks.at(x, z));
+  const water = (x: number, z: number): WaterAt | null => { const w = o.water(x, z); return w && decks.at(x, z) >= w.level ? null : w; };
   const x0 = cellOf(bounds.minX) - 1, z0 = cellOf(bounds.minZ) - 1, wide = cellOf(bounds.maxX) + 2 - x0, deep = cellOf(bounds.maxZ) + 2 - z0;
   /** By place, so that asking costs an index and nothing else. */
   const blocks: (Block | undefined)[] = new Array<Block | undefined>(wide * deep).fill(undefined);
@@ -180,6 +183,7 @@ export function createLandCollision(o: LandCollisionOptions): LandCollision {
     },
     put(key, next) {
       const old = built.get(key), touched = new Set<number>();
+      decks.set(key, next?.decks);
       if (old) for (const i of cellsOf(old)) touched.add(i);
       if (next) { built.set(key, next); for (const i of cellsOf(next)) touched.add(i); } else built.delete(key);
       const now = next ? new Set(cellsOf(next)) : null;

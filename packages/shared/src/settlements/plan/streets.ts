@@ -57,13 +57,16 @@ export class Net {
     for (let i = 1; i < s.points.length; i++) {
       const a = s.points[i - 1]!, b = s.points[i]!, len = Math.hypot(b.x - a.x, b.z - a.z);
       this.pieces.add({ ax: a.x, az: a.z, bx: b.x, bz: b.z, half: s.half, street: s }, (a.x + b.x) / 2, (a.z + b.z) / 2, len / 2 + 22);
-      for (let k = 0, n = Math.max(1, Math.ceil(len / 2)); k <= n; k++) this.stamp(a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n, at + (len * k) / n);
+      for (let k = 0, n = Math.max(1, Math.ceil(len / 4)); k <= n; k++) this.stamp(a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n, at + (len * k) / n);
       at += len;
     }
   }
   private stamp(x: number, z: number, along: number): void {
-    const { g, near } = this, R = 44, c0 = Math.max(0, Math.ceil((x - R - g.cx + HALF) / STEP)), c1 = Math.min(g.n - 1, Math.floor((x + R - g.cx + HALF) / STEP)), r0 = Math.max(0, Math.ceil((z - R - g.cz + HALF) / STEP)), r1 = Math.min(g.n - 1, Math.floor((z + R - g.cz + HALF) / STEP));
-    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const i = r * g.n + c, d = Math.hypot(g.x(i) - x, g.z(i) - z); if (d < near[i]!) { near[i] = d; this.along[i] = along; } }
+    const { g, near } = this, R = 36, px = x - g.cx + HALF, pz = z - g.cz + HALF, c0 = Math.max(0, Math.ceil((px - R) / STEP)), c1 = Math.min(g.n - 1, Math.floor((px + R) / STEP)), r0 = Math.max(0, Math.ceil((pz - R) / STEP)), r1 = Math.min(g.n - 1, Math.floor((pz + R) / STEP));
+    for (let r = r0; r <= r1; r++) {
+      const dz = r * STEP - pz, dz2 = dz * dz;
+      for (let c = c0, i = r * g.n + c0; c <= c1; c++, i++) { const dx = c * STEP - px, d2 = dx * dx + dz2, was = near[i]!; if (d2 < was * was) { near[i] = Math.sqrt(d2); this.along[i] = along; } }
+    }
   }
   /** Metres to a line, on the grid, up to `reach`. */
   around(line: readonly Pt[], reach: number): Float32Array {

@@ -1,4 +1,4 @@
-import { structureColliders } from '../frontier/layout.ts';
+import { FOOTPRINTS, structureColliders } from '../frontier/layout.ts';
 import type { Collider } from '../world.ts';
 import type { BuildingId } from './buildings.ts';
 import { cultureOf, type Culture } from './cultures.ts';
@@ -79,7 +79,7 @@ export function layTown(s: LayoutState): TownLayout {
       const p = civicHouse(t, l, built.kind);
       fronts.set(built.kind, { ...p, yaw: l.yaw });
       if (works || built.harmed) { const q = inLot(l, l.hx - 0.9, 0); t.put('scaffold', `${l.name}:up`, q.x, q.z, l.yaw + Math.PI / 2); }
-    } else if (works) worksite(t, l); else if (plan.radius[stage]! > l.along * 0.6) common(t, l, stage, culture);
+    } else if (works) worksite(t, l); else if (l.from <= stage + 2 && Math.hypot(l.x - plan.centre.x, l.z - plan.centre.z) < plan.radius[stage]!) common(t, l, stage, culture);
   }
 
   // Everything around and between them.
@@ -103,7 +103,8 @@ export function layTown(s: LayoutState): TownLayout {
 function paving(st: Street, upTo: number, stage: number): StreetPiece[] {
   // The land draws its own roads; a village gives them a better surface.
   if (upTo < 3 || (st.kind === 'road' && stage < 4)) return [];
-  const inner = st.kind === 'main' || st.kind === 'road', len = lengthOf(st.points), n = upTo >= len - 1 ? len : upTo;
+  // The way to the next place goes on where the houses end.
+  const inner = st.kind === 'main' || st.kind === 'road', len = lengthOf(st.points), n = Math.min(len, st.kind === 'main' ? upTo + 34 : upTo >= len - 1 ? len : upTo);
   const paved = stage >= 6 ? (inner || st.from <= 5 ? 2 : 1) : stage === 5 ? (inner ? 2 : st.from <= 3 ? 1 : 0) : stage === 4 && inner ? 1 : 0;
   const pieces = Math.max(1, Math.round(n / 3)), points = Array.from({ length: pieces + 1 }, (_, i) => { const p = pointOn(st.points, (n * i) / pieces); return { x: p.x, z: p.z }; });
   return [{ points, half: st.half * (stage <= 3 ? 0.62 : stage === 4 ? 0.82 : 1), paved, kind: st.kind }];
@@ -120,4 +121,19 @@ function camp(t: Layer, plan: TownPlan, stage: number): void {
   if (c) t.put('cart', 'camp', c.x, c.z, c.yaw + 1.2);
 }
 
-export const townColliders = (l: TownLayout): Collider[] => structureColliders(l.structures).map((c) => ({ ...c, tag: 'town' }));
+/**
+ * What the place does to the land around it: walls to bump into, decks to walk on, and room that trees had to make.
+ * Goes into `LandCollision.put` as it is, the same on both sides.
+ */
+export interface TownBuilt { colliders: Collider[]; clears: { x: number; z: number; r: number }[]; decks: readonly Deck[] }
+export function townBuilt(l: TownLayout): TownBuilt {
+  const clears: TownBuilt['clears'] = [], { plan } = l, room = (x: number, z: number, r: number): void => { clears.push({ x, z, r }); };
+  if (l.stage > 0) for (const p of plan.square.rim) { room(p.x, p.z, 3); room((p.x + plan.centre.x) / 2, (p.z + plan.centre.z) / 2, 7); }
+  for (const s of l.structures) {
+    const f = FOOTPRINTS[s.kind];
+    // A tree whose boughs hang through a roof is in the way as well.
+    if (f.k === 'box' || f.k === 'gate') room(s.x, s.z, Math.hypot(f.hx * (f.k === 'box' ? s.s : 1), f.hz) + (f.h > 3 ? 2 : 0.6)); else if (f.k === 'circle') room(s.x, s.z, f.r * s.s + (f.h > 3 ? 1.6 : 0.5)); else room(s.x, s.z, s.kind === 'field' ? 4 : 2.6);
+  }
+  for (const s of l.streets) for (const p of s.points) room(p.x, p.z, s.half + 1.2);
+  return { colliders: structureColliders(l.structures).map((c) => ({ ...c, tag: 'town' })), clears, decks: l.decks };
+}

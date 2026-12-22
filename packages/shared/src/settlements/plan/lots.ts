@@ -49,7 +49,7 @@ export class Lots {
       for (let t = loop ? 1 : s.half + 2 + rng() * 3; t < len - 4; ) {
         const roll = rng(), kind: LotKind = roll < 0.5 ? 'wide' : roll < 0.9 ? 'house' : 'long', w = kind === 'wide' ? 12.6 + rng() * 1.6 : kind === 'house' ? 7.4 + rng() * 1.4 : 14 + rng() * 1.6, d = 10 + rng() * 3.5;
         this.queue.push({ street: s, side, at: t + w / 2, w, d, kind, key: this.distance(s, t + w / 2) + rng() * 12 });
-        t += w + 0.5 + rng() * rng() * 5;
+        t += w + 0.5 + rng() * rng() * 3;
       }
     }
     this.queue.sort((a, b) => a.key - b.key);
@@ -66,7 +66,7 @@ export class Lots {
     const r = this.boxAt(c, c.w, c.d), kind = c.kind;
     if (this.fits(r, ROLL[kind])) return this.keep(r, kind, from, c);
     // Too tight for that: a small house will do.
-    if (kind !== 'house') { const n = this.boxAt(c, 7.6, 9.6); if (this.fits(n, ROLL.house)) return this.keep(n, 'house', from, c); }
+    for (const shift of kind === 'house' ? [1.8, -1.8] : [0, 2.7, -2.7]) { const at = { ...c, at: c.at + shift }, n = this.boxAt(at, 7.4, 9.4); if (this.fits(n, ROLL.house)) return this.keep(n, 'house', from, at); }
     return null;
   }
 

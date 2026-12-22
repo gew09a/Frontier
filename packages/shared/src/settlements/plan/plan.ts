@@ -1,13 +1,13 @@
 import { waterAt } from '../../continent/index.ts';
 import { hashString, mulberry32 } from '../../rng.ts';
 import type { Stage } from '../stages.ts';
-import { corner, overlaps, readGround, type Ground, type Pt, type Rect } from './ground.ts';
+import { Buckets, STEP, overlaps, readGround, type Ground, type Pt, type Rect } from './ground.ts';
 import { greensOf, type Greens } from './greens.ts';
 import { Lots, type Lot } from './lots.ts';
 import { ringAround, type Ring } from './rings.ts';
 import { findShore, patches, type Patch, type Shore } from './shore.ts';
 import { openWays, pickCentre, squareAt, within, type Square } from './square.ts';
-import { Net, lengthOf, pointOn, type Street } from './streets.ts';
+import { Net, evenly, lengthOf, pointOn, type Street } from './streets.ts';
 
 /**
  * The plan of a place: everything it could ever become, worked out once from its name and the ground, with the
@@ -32,9 +32,9 @@ export interface TownPlan {
 }
 
 /** House lots in all, and how far from the square they may lie at first, by stage. */
-const LOTS = [0, 0, 0, 7, 22, 54, 112, 190], FAR = [0, 0, 0, 40, 58, 82, 118, 158];
+const LOTS = [0, 0, 0, 7, 22, 56, 116, 196], FAR = [0, 0, 0, 34, 48, 70, 98, 130];
 /** Lanes that are opened before anybody needs them. */
-const EARLY = [0, 0, 0, 0, 3, 5, 7, 8];
+const EARLY = [0, 0, 0, 0, 2, 2, 3, 3];
 /** What is kept for the steward: size, when it may be used, and how far out. */
 const KEPT: readonly (readonly [phase: number, kind: 's' | 'm' | 'l', from: number, near: number, far: number])[] = [
   [3, 'l', 5, 0, 60], [3, 'm', 3, 0, 60], [3, 'm', 3, 0, 80], [3, 's', 3, 18, 90], [4, 'm', 4, 0, 110], [4, 'm', 4, 20, 130], [4, 's', 4, 40, 140],
@@ -44,29 +44,52 @@ const KEPT: readonly (readonly [phase: number, kind: 's' | 'm' | 'l', from: numb
 const plans = new Map<string, TownPlan>();
 const MOST_PLANS = 96;
 /** Worked out once and kept: a tenth of a second is nothing for a town, but it is for a tick. */
-export function planOf(s: { id: string; x: number; z: number; yaw: number; origin?: 'site' | 'charter' }): TownPlan {
-  const key = `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}`;
-  let p = plans.get(key);
-  if (!p) {
-    if (plans.size >= MOST_PLANS) plans.delete(plans.keys().next().value!);
-    plans.set(key, p = drawPlan(s));
-  }
-  return p;
+export function planOf(s: PlanSeat): TownPlan {
+  const key = keyOf(s);
+  return plans.get(key) ?? workOn(key, s, () => true)!;
 }
-export const forgetPlans = (): void => plans.clear();
+/** The same in pieces of a millisecond or two, as long as `more` says so: null until it is ready. For whoever has a tick or a frame to keep. */
+export function planWithin(s: PlanSeat, more: () => boolean): TownPlan | null {
+  const key = keyOf(s);
+  return plans.get(key) ?? workOn(key, s, more);
+}
+export type PlanSeat = { id: string; x: number; z: number; yaw: number; origin?: 'site' | 'charter' };
+const keyOf = (s: PlanSeat): string => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}`;
+const drawing = new Map<string, Generator<undefined, TownPlan>>();
+function workOn(key: string, s: PlanSeat, more: () => boolean): TownPlan | null {
+  let job = drawing.get(key);
+  if (!job) drawing.set(key, job = planSteps(s));
+  for (;;) {
+    const q = job.next();
+    if (q.done) {
+      drawing.delete(key);
+      if (plans.size >= MOST_PLANS) plans.delete(plans.keys().next().value!);
+      plans.set(key, q.value);
+      return q.value;
+    }
+    if (!more()) return null;
+  }
+}
+export const forgetPlans = (): void => { plans.clear(); drawing.clear(); };
 
-export function drawPlan(s: { id: string; x: number; z: number; yaw: number; origin?: 'site' | 'charter' }): TownPlan {
+export function drawPlan(s: PlanSeat): TownPlan {
+  for (const job = planSteps(s);;) { const q = job.next(); if (q.done) return q.value; }
+}
+/** Stops for breath every millisecond or two. */
+function* planSteps(s: PlanSeat): Generator<undefined, TownPlan> {
   // Whoever plants a charter means this spot; the land only means about here.
   const centre = pickCentre(s.x, s.z, s.origin === 'charter' ? 8 : 16), rng = mulberry32(hashString(`${s.id}:plan`));
   const g = readGround(centre.x, centre.z, s.id), net = new Net(g, mulberry32(hashString(`${s.id}:paths`))), square = squareAt(centre, s.yaw + Math.PI / 2, rng);
+  yield;
   for (let i = 0; i < net.block.length; i++) if (within(square.rim, g.x(i), g.z(i))) net.block[i] = 1;
   openWays(net, square);
+  yield;
   const greens = greensOf(net, square), lots = new Lots(net, square, rng);
   for (const st of net.streets) lots.front(st);
   let houses = 0, shore: Shore | null = null;
   const rings: Ring[] = [];
   for (let phase = 3; phase <= 7; phase++) {
-    for (const [at, kind, from, near, far] of KEPT) if (at === phase) lots.reserve(kind, from, { near, far }) ?? lots.reserve(kind, from, { far: far + 90 });
+    for (const [at, kind, from, near, far] of KEPT) if (at === phase) { if (!lots.reserve(kind, from, { near, far })) lots.reserve(kind, from, { far: far + 90 }); yield; }
     if (phase === 4) {
       const had = net.streets.length;
       shore = findShore(net, centre);
@@ -74,50 +97,66 @@ export function drawPlan(s: { id: string; x: number; z: number; yaw: number; ori
       if (shore) { const mid = shore.line[shore.line.length >> 1]!, quay = lots.reserve('m', 5, { far: 400, at: { x: mid.x - shore.ox * 9, z: mid.z - shore.oz * 9 } }); if (quay && Math.hypot(quay.x - mid.x, quay.z - mid.z) < 60) { quay.kind = 'shore'; quay.name = 'shore1'; } }
     }
     let far = FAR[phase]!;
-    for (let k = 0; k < EARLY[phase]!; k++) openLane(net, lots, phase, far, rng);
+    for (let k = 0; k < EARLY[phase]!; k++) { openLane(net, lots, phase, far, rng); yield; }
     for (let tries = 0; houses < LOTS[phase]! && tries < 1500; tries++) {
-      if (lots.nextAt <= far) { if (lots.takeNext(phase)) houses++; continue; }
+      if (lots.nextAt <= far) { if (lots.takeNext(phase)) houses++; if (tries % 8 === 0) yield; continue; }
+      yield;
       if (openLane(net, lots, phase, far, rng)) continue;
       // Used up: a little further out, and in the end there are fewer houses than there might be.
       far += 10;
       if (far > 250) break;
     }
-    if (phase === 5 || phase === 6) { const r = ringAround(net, lots.list, phase, rings[0] ?? null); if (r) rings.push(r); }
+    if (phase === 5 || phase === 6) { const r = ringAround(net, lots.list, phase, rings[0] ?? null); if (r) rings.push(r); yield; }
   }
-  for (const st of net.streets) if (st.kind !== 'road') st.bridges = overWater(st);
+  const all = lengths(net.streets, lots.list);
+  // A lane on which nobody ever came to live was never more than an idea.
+  const streets = net.streets.filter((st) => all.get(st)![7]! > 0), shown = new Map(streets.map((st) => [st, all.get(st)!]));
+  for (const st of streets) if (st.kind !== 'road') st.bridges = overWater(st);
+  yield;
+  // Who comes to need a piece of ground, and when.
+  const later = new Buckets<Pt & { half: number; from: number }>(24);
+  for (const st of streets) for (const p of evenly(st.points, 3)) later.add({ ...p, half: st.half, from: Math.max(st.from, shown.get(st)!.findIndex((m) => m > 0)) }, p.x, p.z, 12);
   const busy = (r: Rect): number => {
     let until = 9;
     for (const l of lots.list) if (l.from < until && overlaps(l, r, 1.5)) until = l.from;
-    for (const u of [-1, -0.5, 0, 0.5, 1]) for (const v of [-1, 0, 1]) { const p = corner(r, u, v); if (net.edge(p.x, p.z) < 1.2) until = Math.min(until, 3); if (net.block[g.index(p.x, p.z)] === 2) until = Math.min(until, 5); }
+    for (const p of later.near(r.x, r.z)) if (p.from < until) { const c = Math.cos(r.yaw), sn = Math.sin(r.yaw), dx = p.x - r.x, dz = p.z - r.z; if (Math.abs(dx * c - dz * sn) < r.hx + p.half + 0.8 && Math.abs(dx * sn + dz * c) < r.hz + p.half + 0.8) until = p.from; }
+    for (const ring of rings) if (ring.from < until && ring.line.some((p) => Math.hypot(p.x - r.x, p.z - r.z) < Math.hypot(r.hx, r.hz) + 3)) until = ring.from;
     return until;
   };
   const wild = mulberry32(hashString(`${s.id}:fields`)), noise: number[] = [];
   const fields = patches(g, centre, (k) => { while (noise.length <= k) noise.push(wild()); return noise[k]!; }, busy);
-  const shown = lengths(net.streets, lots.list);
   const radius = [0, 0, 0, 0, 0, 0, 0, 0].map((_, st) => Math.max(st > 0 ? 16 : 0, ...lots.list.filter((l) => l.from <= st).map((l) => Math.hypot(l.x - centre.x, l.z - centre.z) + Math.hypot(l.hx, l.hz))));
-  return { id: s.id, centre, square, greens, streets: net.streets, lots: lots.list, rings, shore, patches: fields, radius, shown };
+  return { id: s.id, centre, square, greens, streets, lots: lots.list, rings, shore, patches: fields, radius, shown };
 }
 
+/** Is there room for a house or two around this spot? */
+function roomy(net: Net, i: number): boolean {
+  const { g, block, near } = net;
+  let free = 0;
+  for (let dr = -3; dr <= 3; dr++) for (let dc = -3; dc <= 3; dc++) { const k = i + dr * g.n + dc; if (k >= 0 && k < block.length && !block[k] && !g.taken[k] && !g.wet[k] && g.grade[k]! < 0.4 && near[k]! > 8) free++; }
+  return free >= 30;
+}
 /** A way to the biggest hole between the streets, and where it can be had, one that goes through instead of ending there. */
 function openLane(net: Net, lots: Lots, phase: number, far: number, rng: () => number): boolean {
-  const { g, near, block } = net;
+  const { g, near, block } = net, w = Math.min(g.n >> 1, Math.ceil((Math.min(far + 6, 226)) / STEP)), mid = g.n >> 1;
   let best = -1, bestScore = -Infinity;
-  for (let i = 0; i < near.length; i++) {
+  for (let r = mid - w; r < mid + w; r++) for (let c = mid - w; c < mid + w; c++) {
+    const i = r * g.n + c;
     if (near[i]! < 19 || block[i] || g.taken[i] || g.wet[i] || g.grade[i]! > 0.36) continue;
-    const x = g.x(i), z = g.z(i), d = Math.hypot(x - g.cx, z - g.cz);
+    const d = Math.hypot(g.x(i) - g.cx, g.z(i) - g.cz);
     if (d > far + 6 || d > 226) continue;
     const score = Math.min(34, near[i]!) - d * 0.3 - g.grade[i]! * 20 + ((i * 7919) % 97) * 0.05;
-    if (score > bestScore) { bestScore = score; best = i; }
+    if (score > bestScore) { if (roomy(net, i)) { bestScore = score; best = i; } else near[i] = 18.5; }
   }
   if (best < 0) return false;
   const p = { x: g.x(best), z: g.z(best) }, way = net.wayTo(p, { most: 420 });
   // Nobody gets there, or it is hardly worth a street: no reason to look at it again.
   if (!way || way.points.length < 2 || lengthOf(way.points) < 15) { for (const d of [0, 1, -1, g.n, -g.n, g.n + 1, g.n - 1, -g.n + 1, -g.n - 1]) near[best + d] = Math.min(18, near[best + d]!); return true; }
-  const first: Street = { kind: way.cost > 80 && phase < 7 ? 'street' : 'lane', half: phase < 6 ? 2.1 : 1.8, points: way.points, start: way.start, from: phase, bridges: [] };
+  const first: Street = { kind: way.cost > 80 && phase < 7 ? 'street' : 'lane', half: way.cost > 80 && phase < 7 ? 1.9 : 1.6, points: way.points, start: way.start, from: phase, bridges: [] };
   const second = net.wayTo(p, { shun: net.around(way.points, 26), most: way.cost * 3 + 160 });
   net.add(first); lots.front(first);
   if (second && second.points.length > 1 && Math.hypot(second.points[0]!.x - way.points[0]!.x, second.points[0]!.z - way.points[0]!.z) > 22 && rng() < 0.85) {
-    const lane: Street = { kind: 'lane', half: 1.7, points: second.points, start: second.start, from: phase, bridges: [], twin: first };
+    const lane: Street = { kind: 'lane', half: 1.5, points: second.points, start: second.start, from: phase, bridges: [], twin: first };
     first.twin = lane;
     net.add(lane); lots.front(lane);
   }

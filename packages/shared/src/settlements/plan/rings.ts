@@ -25,6 +25,8 @@ const OPENING = 4.9;
 export function ringAround(net: Net, lots: readonly Lot[], from: number, inner: Ring | null): Ring | null {
   const { g } = net, pts: Pt[] = [];
   for (const l of lots) if (l.from <= from) for (const [u, v] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) pts.push(corner(l, u, v));
+  // The lanes they live on belong inside as well, as far as somebody lives there.
+  for (const st of net.streets) { const upTo = Math.max(0, ...lots.filter((l) => l.street === st && l.from <= from).map((l) => l.at)); if (upTo > 0) for (const p of evenly(st.points, 5).slice(0, Math.ceil(upTo / 5) + 1)) pts.push(p); }
   if (inner) for (const p of inner.line) pts.push(p);
   if (pts.length < 12) return null;
   const c = { x: 0, z: 0 };
