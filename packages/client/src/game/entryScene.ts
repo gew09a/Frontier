@@ -1,13 +1,19 @@
 import * as THREE from 'three';
-import { SANDBOX, hashString, type ClassId } from '@frontier/shared';
+import { CLASS_IDS, SANDBOX, hashString, type ClassId } from '@frontier/shared';
 import type { CharacterView } from '../contracts.ts';
 import { createCharacter } from '../render/characters/index.ts';
 import type { Game } from './Game.ts';
 
+export type Cast = ClassId | 'everyone';
+
 export interface EntryScene {
-  show(classId: ClassId): void;
+  show(who: Cast): void;
   dispose(): void;
 }
+
+/** The party on the login screen: offset from the spawn point (right, toward the camera) and facing. */
+const PARTY: Readonly<Record<ClassId, readonly [x: number, z: number, yaw: number]>> = { warrior: [0, 0.35, 0.3], mage: [-1.35, -0.75, 0.55], ranger: [1.3, -0.6, 0.05] };
+const ALONE = [0, 0, 0.35] as const;
 
 /** The real world behind the entry form, with the chosen class standing in it. */
 export function createEntryScene(game: Game): EntryScene {
@@ -17,7 +23,7 @@ export function createEntryScene(game: Game): EntryScene {
   const look = new THREE.Vector3();
   const idle = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
   const views = new Map<ClassId, CharacterView>();
-  let current: CharacterView | null = null;
+  const standing: CharacterView[] = [];
 
   game.showZone(SANDBOX);
   game.setBackdrop((dt, time) => {
@@ -31,27 +37,31 @@ export function createEntryScene(game: Game): EntryScene {
     camera.lookAt(look);
     if (wide) camera.rotateY(0.3 * Math.min(1, camera.aspect / 1.78));
     camera.updateMatrixWorld();
-    current?.update(dt, idle);
+    for (const v of standing) v.update(dt, idle);
   });
 
   return {
-    show(classId) {
-      if (current) scene.remove(current.object);
-      let v = views.get(classId);
-      if (!v) {
-        try { v = createCharacter({ kind: 'player', def: classId, seed: hashString(classId), scale: 1, level: 1 }); } catch (err) { console.error(err); return; }
-        v.object.position.set(at.x, y, at.z);
-        v.object.rotation.y = 0.35;
-        views.set(classId, v);
+    show(who) {
+      for (const v of standing) scene.remove(v.object);
+      standing.length = 0;
+      for (const classId of who === 'everyone' ? CLASS_IDS : [who]) {
+        let v = views.get(classId);
+        if (!v) {
+          try { v = createCharacter({ kind: 'player', def: classId, seed: hashString(classId), scale: 1, level: 1 }); } catch (err) { console.error(err); continue; }
+          views.set(classId, v);
+        }
+        const [dx, dz, yaw] = who === 'everyone' ? PARTY[classId] : ALONE;
+        v.object.position.set(at.x + dx, SANDBOX.height(at.x + dx, at.z + dz), at.z + dz);
+        v.object.rotation.y = yaw;
+        standing.push(v);
+        scene.add(v.object);
       }
-      current = v;
-      scene.add(v.object);
     },
     dispose() {
       game.setBackdrop(null);
       for (const v of views.values()) { scene.remove(v.object); v.dispose(); }
       views.clear();
-      current = null;
+      standing.length = 0;
     },
   };
 }

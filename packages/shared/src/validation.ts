@@ -11,6 +11,9 @@ const unit = z.number().min(-1.001).max(1.001);
 const key = z.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
 const slot = z.enum(['weapon', 'armor', 'trinket']);
 const world = z.number().min(-5000).max(5000);
+const NAME_RULE = 'Names are 2 to 16 letters. Spaces, hyphens and apostrophes are fine after the first letter.';
+const characterName = z.string().trim().min(2, NAME_RULE).max(16, NAME_RULE).regex(/^[\p{L}][\p{L}' -]*$/u, NAME_RULE);
+const classId = z.enum(['warrior', 'mage', 'ranger']);
 
 const command = z.tuple([id, unit, unit, finite.refine((v) => Math.abs(v) < 1000), z.number().int().min(0).max(7)]);
 
@@ -26,7 +29,7 @@ const dev = z.discriminatedUnion('k', [
 ]);
 
 export const clientMsgSchema = z.discriminatedUnion('t', [
-  z.strictObject({ t: z.literal('join'), token: z.string().max(200).optional(), characterId: z.string().max(64).optional(), name: z.string().trim().min(2).max(16).regex(/^[\p{L}][\p{L}' -]*$/u).optional(), classId: z.enum(['warrior', 'mage', 'ranger']).optional() }),
+  z.strictObject({ t: z.literal('join'), token: z.string().max(200).optional(), characterId: z.string().max(64).optional(), name: characterName.optional(), classId: classId.optional() }),
   z.strictObject({ t: z.literal('input'), c: z.array(command).min(1).max(30) }),
   z.strictObject({ t: z.literal('target'), id: id.nullable() }),
   z.strictObject({ t: z.literal('cast'), req: id, abil: key, target: id.nullable(), seq: id }),
@@ -48,3 +51,33 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
 type Parsed = z.infer<typeof clientMsgSchema>;
 const _forward: (m: Parsed) => ClientMsg = (m) => m;
 void _forward;
+
+// ── HTTP bodies ─────────────────────────────────────────────────────────────────
+
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 128;
+export const MAX_CHARACTERS = 6;
+
+/** One spelling per name: compatibility forms and repeated spaces cannot be used to look like someone else. */
+const tidy = (s: string): string => s.normalize('NFKC').replace(/\s+/g, ' ').trim();
+/**
+ * What makes two names the same. Computed here and stored next to the name, because lower() in
+ * PostgreSQL depends on the locale the database happened to be created with.
+ */
+export const nameKey = (name: string): string => tidy(name).toLowerCase();
+
+/** The messages reach the player as they are. */
+const newUsername = z.string().trim().min(3, 'Usernames have at least 3 characters.').max(32, 'Usernames have at most 32 characters.')
+  .regex(/^[a-z0-9][a-z0-9._-]*$/i, 'Usernames use letters A to Z, digits, dots, hyphens and underscores, and start with a letter or digit.');
+const newPassword = z.string().min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters.`).max(PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters.`);
+
+export const registerSchema = z.strictObject({ username: newUsername, password: newPassword });
+/** Loose on purpose: a username that cannot exist is a wrong login, not a malformed request. */
+export const loginSchema = z.strictObject({ username: z.string().trim().min(1, 'Enter your username.').max(64), password: z.string().min(1, 'Enter your password.').max(PASSWORD_MAX) });
+export const createCharacterSchema = z.strictObject({
+  name: z.string().max(64, NAME_RULE).transform(tidy).pipe(characterName),
+  classId,
+});
+export const deleteCharacterSchema = z.strictObject({ confirmName: z.string().max(64) });
+export const characterIdSchema = z.uuid();
+export const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);

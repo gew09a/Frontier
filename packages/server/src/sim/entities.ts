@@ -15,7 +15,8 @@ import type { SpawnSlot } from './zone.ts';
  *
  * Replace-never-mutate rule: `cast`, `auras`, `self.cds`, `self.stats` and `wire.meta` must be
  * REPLACED when they change. Snapshots detect changes by reference, which is what keeps
- * per-client diffing cheap enough to run for everyone every tick.
+ * per-client diffing cheap enough to run for everyone every tick. The same goes for `inv` and
+ * every item in it: a new `inv` is what makes the saver write it to the database.
  */
 interface EntityBase {
   id: number;
@@ -48,6 +49,13 @@ interface EntityBase {
 export interface PlayerEntity extends EntityBase {
   kind: 'player';
   classId: ClassId;
+  /** Database id, or null in the sandbox. */
+  characterId: string | null;
+  /**
+   * Set by a system to have the character saved right after this tick (quest progress, for example).
+   * Inventory and level changes are noticed without it. Cleared by the saver.
+   */
+  saveNow: boolean;
   self: SelfState;
   inv: InventoryState;
   god: boolean;
@@ -108,7 +116,7 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
   const res = CLASSES[classId].resource;
   const move = createMoveState(x, z, yaw, world);
   return {
-    kind: 'player', id, name, level, classId, hp: stats.maxHp, stats, move, radius: PLAYER_RADIUS,
+    kind: 'player', id, name, level, classId, characterId: null, saveNow: false, hp: stats.maxHp, stats, move, radius: PLAYER_RADIUS,
     ...freshCombatState(), casting: null, busyUntil: 0, queued: null, engaged: false, oneWayMs: 0, trail: createTrail(),
     wire: blankWire(id, 'player', classId),
     self: {

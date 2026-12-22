@@ -1,5 +1,7 @@
-import { ConfigError, loadConfig, type ServerConfig } from './config.ts';
-import { startServer } from './server.ts';
+import { ConfigError, loadConfig, loadEnvFile, type ServerConfig } from './config.ts';
+import { DatabaseUnavailable } from './db/database.ts';
+import { MigrationError } from './db/migrate.ts';
+import { DRAIN_MS, startServer } from './server.ts';
 
 const BANNER = `
   ############################################################
@@ -8,26 +10,56 @@ const BANNER = `
   ############################################################
 `;
 
+/** Pressing Ctrl+C again after this long ends the process without waiting for the last saves. */
+const IMPATIENCE_MS = 1000;
+
 async function main(): Promise<void> {
+  loadEnvFile();
   const config: ServerConfig = loadConfig(process.env, process.argv.slice(2));
   if (config.ephemeral) console.warn(BANNER);
-  const server = await startServer(config);
-  console.log(`[server] listening on http://${config.host}:${server.port} (ws at /ws), dev commands ${config.devCommands ? 'on' : 'off'}`);
+  const server = await startServer({
+    ...config,
+    // Everything that could be done has been done by now. A supervisor should see a failure.
+    onGiveUp: () => process.exit(1),
+  });
+  console.log(`[server] listening on http://${config.host}:${server.port} (ws at /ws), dev commands ${config.devCommands ? 'on' : 'off'}, ${config.ephemeral ? 'saving nothing' : 'saving to the database'}`);
   if (config.simLatencyMs > 0 || config.simJitterMs > 0) console.log(`[server] simulating ${config.simLatencyMs} ms RTT + 0-${config.simJitterMs} ms jitter each way`);
+  handleShutdown(server.close, config.ephemeral);
+}
 
-  const shutdown = (signal: string): void => {
-    console.log(`[server] ${signal}, shutting down`);
-    // A second signal, or a hung connection, must still end the process.
-    process.once(signal, () => process.exit(1));
-    setTimeout(() => process.exit(1), 5000).unref();
-    void server.close().then(() => process.exit(0));
+/**
+ * Save everyone, then exit. Exit code 0 means nothing was lost.
+ *
+ * Windows has no SIGTERM: whatever "kills" a process there ends it on the spot, like kill -9. So
+ * there are three ways in: Ctrl+C and Ctrl+Break (SIGINT, SIGBREAK) in the console, closing the
+ * console window (SIGHUP, after which Windows allows a few seconds), and the message 'shutdown'
+ * from a parent process that started us with an IPC channel, which is how scripts/dev.mjs does it.
+ */
+function handleShutdown(close: () => Promise<string[]>, ephemeral: boolean): void {
+  let since = 0;
+  const shutdown = (why: string, code = 0): void => {
+    if (since > 0) {
+      // One Ctrl+C can reach us several times, from the console and from the script that started us.
+      if (Date.now() - since > IMPATIENCE_MS) { console.error('[server] stopped without waiting for the last saves'); process.exit(1); }
+      return;
+    }
+    since = Date.now();
+    console.log(`[server] ${why}, ${ephemeral ? '' : 'saving and '}shutting down`);
+    setTimeout(() => { console.error('[server] shutdown took too long'); process.exit(1); }, DRAIN_MS + 5000).unref();
+    close().then((unsaved) => {
+      if (!ephemeral && unsaved.length === 0) console.log('[server] everything saved, bye');
+      process.exit(unsaved.length > 0 ? 1 : code);
+    }, (err: unknown) => { console.error('[server] shutdown failed:', err); process.exit(1); });
   };
-  process.once('SIGINT', () => shutdown('SIGINT'));
-  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(signal, () => shutdown(signal));
+  process.on('message', (m) => { if (m === 'shutdown') shutdown('asked to stop'); });
+  // The script that started us is gone, and with it the console that could stop us.
+  if (process.send) process.on('disconnect', () => shutdown('parent process ended'));
+  process.on('uncaughtException', (err) => { console.error('[server] crashed:', err); shutdown('internal error', 1); });
 }
 
 main().catch((err: unknown) => {
-  if (err instanceof ConfigError) console.error(`[server] refusing to start: ${err.message}`);
+  if (err instanceof ConfigError || err instanceof MigrationError || err instanceof DatabaseUnavailable) console.error(`[server] refusing to start: ${err.message}`);
   else if ((err as NodeJS.ErrnoException)?.code === 'EADDRINUSE') console.error(`[server] refusing to start: port already in use (${(err as Error).message})`);
   else console.error('[server] failed to start:', err);
   process.exit(1);

@@ -7,6 +7,16 @@ export interface ServerConfig {
   production: boolean;
   /** Sandbox without persistence. Must be asked for explicitly. */
   ephemeral: boolean;
+  /** PostgreSQL connection string. Null only in the sandbox. */
+  databaseUrl: string | null;
+  /** Apply pending migrations at startup. Production has to ask for it. */
+  autoMigrate: boolean;
+  /** How long play may go on without being able to save before the server gives up. */
+  dbDownLimitMs: number;
+  /** Behind a reverse proxy: take the client address from X-Forwarded-For. */
+  trustProxy: boolean;
+  /** Multiplies the login and request limits. */
+  rateLimitScale: number;
   devCommands: boolean;
   /** Dev only: added round-trip time, half each way. */
   simLatencyMs: number;
@@ -19,11 +29,11 @@ export interface ServerConfig {
 /** A configuration the server refuses to run with. */
 export class ConfigError extends Error {}
 
-function int(env: NodeJS.ProcessEnv, name: string, fallback: number, max: number): number {
+function int(env: NodeJS.ProcessEnv, name: string, fallback: number, max: number, min = 0): number {
   const raw = env[name];
   if (raw === undefined || raw === '') return fallback;
   const v = Number(raw);
-  if (!Number.isInteger(v) || v < 0 || v > max) throw new ConfigError(`${name} must be an integer between 0 and ${max}, got "${raw}"`);
+  if (!Number.isInteger(v) || v < min || v > max) throw new ConfigError(`${name} must be an integer between ${min} and ${max}, got "${raw}"`);
   return v;
 }
 
@@ -35,14 +45,31 @@ function flag(env: NodeJS.ProcessEnv, name: string, fallback: boolean): boolean 
   throw new ConfigError(`${name} must be on or off, got "${raw}"`);
 }
 
+/** Settings from `.env` in the project folder. Real environment variables win. */
+export function loadEnvFile(): void {
+  try {
+    process.loadEnvFile(fileURLToPath(new URL('../../../.env', import.meta.url)));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw new ConfigError(`.env cannot be read: ${(err as Error).message}`);
+  }
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): ServerConfig {
   const production = env.NODE_ENV === 'production';
+  const ephemeral = argv.includes('--ephemeral');
+  if (ephemeral && flag(env, 'REQUIRE_PERSISTENCE', false)) throw new ConfigError('--ephemeral is refused because REQUIRE_PERSISTENCE is on: this run is about saving.');
   const config: ServerConfig = {
     port: int(env, 'PORT', 8787, 65535),
     // Dev listens on this machine only: dev commands and a password-less sandbox are not for the LAN.
     host: env.HOST || (production ? '0.0.0.0' : '127.0.0.1'),
     production,
-    ephemeral: argv.includes('--ephemeral'),
+    ephemeral,
+    databaseUrl: ephemeral ? null : env.DATABASE_URL || null,
+    autoMigrate: flag(env, 'AUTO_MIGRATE', !production),
+    dbDownLimitMs: int(env, 'DB_DOWN_LIMIT_MS', 60_000, 3_600_000, 1000),
+    trustProxy: flag(env, 'TRUST_PROXY', false),
+    // Dev listens on this machine only, and tests register accounts by the dozen.
+    rateLimitScale: int(env, 'RATE_LIMIT_SCALE', production ? 1 : 10, 1000, 1),
     devCommands: flag(env, 'DEV_COMMANDS', !production),
     simLatencyMs: int(env, 'SIM_LATENCY_MS', 0, 5000),
     simJitterMs: int(env, 'SIM_JITTER_MS', 0, 2000),
@@ -53,8 +80,8 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
 }
 
 /** Fail closed: also called by startServer, so no in-process caller can skip these rules. */
-export function assertRunnable(c: Pick<ServerConfig, 'production' | 'ephemeral' | 'simLatencyMs' | 'simJitterMs'>): void {
+export function assertRunnable(c: Pick<ServerConfig, 'production' | 'ephemeral' | 'databaseUrl' | 'simLatencyMs' | 'simJitterMs'>): void {
   if (c.production && c.ephemeral) throw new ConfigError('--ephemeral is refused when NODE_ENV=production: nothing would be saved.');
   if (c.production && (c.simLatencyMs > 0 || c.simJitterMs > 0)) throw new ConfigError('SIM_LATENCY_MS and SIM_JITTER_MS are for development only.');
-  if (!c.ephemeral) throw new ConfigError('database not implemented until M3. Run with --ephemeral for the combat sandbox (nothing is saved).');
+  if (!c.ephemeral && !c.databaseUrl) throw new ConfigError('DATABASE_URL is not set, so nothing could be saved. Use `npm run dev`, or set it (see .env.example). For the sandbox without saving: npm run sandbox.');
 }

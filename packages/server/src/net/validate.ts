@@ -1,5 +1,9 @@
+import type { IncomingMessage } from 'node:http';
+import { isIPv6 } from 'node:net';
+import type { ZodType } from 'zod';
 import { clientMsgSchema } from '@frontier/shared/validation';
 import type { ClientMsg } from '@frontier/shared';
+import { ApiError, type ApiErrorCode } from '../http/errors.ts';
 
 /**
  * THE input validation layer. Every byte a client sends passes through `check` before anything
@@ -11,6 +15,8 @@ import type { ClientMsg } from '@frontier/shared';
  * Strikes fade over time; collecting too many disconnects the client. Going over the limit of a
  * single message type is different: that is what a held key or a mashed button looks like, and it
  * only costs the surplus messages.
+ *
+ * HTTP requests come through here too: see `readBody`, `bearerToken` and `clientAddress` below.
  */
 
 /** 30 commands with full-precision floats are ~2 KB, so this is generous for every real message. */
@@ -104,4 +110,50 @@ export function createValidator(startedAt: number): Validator {
     },
     get strikes() { return strikes; },
   };
+}
+
+// ── HTTP ────────────────────────────────────────────────────────────────────────
+
+/** The longest legal body is a login: well under 1 KB. */
+export const MAX_BODY_BYTES = 4096;
+
+/**
+ * Reads and validates a JSON body. Every way it can be wrong ends in an ApiError that says how;
+ * `codes` gives single fields an error code of their own.
+ */
+export async function readBody<T>(req: IncomingMessage, schema: ZodType<T>, codes: Readonly<Record<string, ApiErrorCode>> = {}): Promise<T> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  // Leaving the loop must not cut the connection, or the answer would never arrive.
+  for await (const chunk of req.iterator({ destroyOnReturn: false }) as AsyncIterable<Buffer>) {
+    size += chunk.length;
+    if (size > MAX_BODY_BYTES) throw new ApiError('too_large', `The request is larger than ${MAX_BODY_BYTES} bytes.`);
+    chunks.push(chunk);
+  }
+  let raw: unknown;
+  try { raw = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw new ApiError('invalid', 'The request is not valid JSON.'); }
+  const parsed = schema.safeParse(raw);
+  if (parsed.success) return parsed.data;
+  // The messages name the rule, never the value: it may be a password.
+  const issue = parsed.error.issues[0];
+  throw new ApiError(codes[String(issue?.path[0])] ?? 'invalid', issue?.message ?? 'The request was not accepted.');
+}
+
+/** The token of an `Authorization: Bearer` header, or null. Whether it is worth anything is for the accounts to say. */
+export function bearerToken(req: IncomingMessage): string | null {
+  return /^Bearer ([\w-]{1,200})$/i.exec(req.headers.authorization ?? '')?.[1] ?? null;
+}
+
+/**
+ * Who to count a request against. Only the hop added by our own proxy is believed. IPv6 users own
+ * at least a /64, so counting single addresses would limit nobody.
+ */
+export function clientAddress(req: IncomingMessage, trustProxy: boolean): string {
+  const forwarded = trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',').at(-1)?.trim() : '';
+  const ip = (forwarded || req.socket.remoteAddress || 'unknown').replace(/^::ffff:/i, '');
+  if (!isIPv6(ip)) return ip;
+  const [head = '', tail] = ip.split('::');
+  const left = head.split(':').filter(Boolean), right = (tail ?? '').split(':').filter(Boolean);
+  const full = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return `${full.slice(0, 4).join(':')}::/64`;
 }

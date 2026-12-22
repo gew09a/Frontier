@@ -62,6 +62,14 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   const mouse = group(left, 'Mouse');
   slider(mouse, 'Sensitivity', 0.2, 3, 0.1, () => s.mouseSensitivity, (v) => { s.mouseSensitivity = v; }, (v) => `${v.toFixed(1)}×`);
 
+  if (ui.g.leaveWorld) {
+    const out = group(left, 'Game');
+    const row = div('set__leave', out);
+    const leave = h('button', 'btn btn--plain', row, { type: 'button', text: 'Leave world' });
+    div('set__note', row, ui.g.state.ephemeral ? 'Back to the start. This sandbox forgets your character.' : 'Back to your characters. Everything is saved.');
+    leave.addEventListener('click', () => ui.g.leaveWorld?.());
+  }
+
   const keys = group(right, 'Keys');
   const table = div('keys', keys);
   const row = (label: string, chords: readonly string[]) => {

@@ -1,7 +1,6 @@
 import { CLASSES, CLASS_IDS, type ClassId } from '@frontier/shared';
+import { isCharacterName, NAME_RULE } from './account/text.ts';
 
-/** What the server accepts, checked here first so a typo is answered while typing. */
-const NAME = /^[\p{L}][\p{L}' -]{1,15}$/u;
 const LAST_KEY = 'frontier.lastCharacter';
 
 /** Shield, flame, bow. Drawn on a 32 px grid, stroked in the class colour. */
@@ -34,7 +33,23 @@ export function rememberCharacter(name: string, classId: ClassId): void {
   try { localStorage.setItem(LAST_KEY, JSON.stringify({ name, classId })); } catch { /* private mode */ }
 }
 
-/** Name and class. M3 puts login and character select in front of this. */
+/** The three classes to choose from, as radio buttons named "class". */
+export const classCards = (emblem: (id: ClassId) => string): string => `
+    <fieldset class="entry__classes">
+      <legend>Choose a class</legend>
+      ${CLASS_IDS.map((id) => {
+        const c = CLASSES[id];
+        return `<label class="class-card" style="--class:${c.color}">
+          <input type="radio" name="class" value="${id}">
+          ${emblem(id)}
+          <span class="class-card__name">${c.name}</span>
+          <span class="class-card__role">${c.role}</span>
+          <span class="class-card__blurb">${c.blurb}</span>
+        </label>`;
+      }).join('')}
+    </fieldset>`;
+
+/** Name and class, nothing else: how to get into a server that keeps nothing (`--ephemeral`). */
 export function createEntryScreen(o: EntryOptions): EntryScreen {
   const last = remembered();
   let classId: ClassId = o.classId ?? CLASS_IDS.find((c) => c === last.classId) ?? 'warrior';
@@ -44,26 +59,15 @@ export function createEntryScreen(o: EntryOptions): EntryScreen {
   form.noValidate = true;
   form.innerHTML = `
     <h1 class="entry__title">Frontier</h1>
-    <fieldset class="entry__classes">
-      <legend>Choose a class</legend>
-      ${CLASS_IDS.map((id) => {
-        const c = CLASSES[id];
-        return `<label class="class-card" style="--class:${c.color}">
-          <input type="radio" name="class" value="${id}">
-          <svg viewBox="0 0 32 32" aria-hidden="true">${EMBLEMS[id]}</svg>
-          <span class="class-card__name">${c.name}</span>
-          <span class="class-card__role">${c.role}</span>
-          <span class="class-card__blurb">${c.blurb}</span>
-        </label>`;
-      }).join('')}
-    </fieldset>
+    ${classCards((id) => `<svg viewBox="0 0 32 32" aria-hidden="true">${EMBLEMS[id]}</svg>`)}
     <div class="entry__go">
       <label class="entry__name">Name
         <input name="name" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="2 to 16 letters">
       </label>
       <button type="submit">Play <kbd>Enter</kbd></button>
     </div>
-    <p class="entry__message" role="status" aria-live="polite"></p>`;
+    <p class="entry__message" role="status" aria-live="polite"></p>
+    <p class="entry__sandbox">Sandbox: nothing is saved</p>`;
   o.root.appendChild(form);
 
   const nameInput = form.querySelector<HTMLInputElement>('input[name=name]')!;
@@ -88,8 +92,8 @@ export function createEntryScreen(o: EntryOptions): EntryScreen {
     e.preventDefault();
     if (button.disabled) return;
     const name = nameInput.value.trim();
-    if (!NAME.test(name)) {
-      say('Names are 2 to 16 letters. Spaces, hyphens and apostrophes are fine after the first letter.', true);
+    if (!isCharacterName(name)) {
+      say(NAME_RULE, true);
       nameInput.focus();
       return;
     }

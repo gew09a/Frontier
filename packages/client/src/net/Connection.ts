@@ -75,12 +75,14 @@ export function createConnection(url: string, h: ConnectionHandlers): Connection
   };
 
   return {
-    open() { if (!ws) connect(); },
+    // A retry may already be scheduled; two sockets would fight over one character.
+    open() { if (!ws) { clearTimeout(retry); connect(); } },
     send(msg) { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg)); },
     close() {
       clearTimeout(retry);
       const sock = ws;
       ws = null;
+      attempt = 0;
       setStatus('closed');
       sock?.close();
     },

@@ -27,7 +27,9 @@ export interface GameOptions {
   settings: ClientSettings;
   onEntered(): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
-  onRefused(message: string): void;
+  onRefused(message: string, code: string): void;
+  /** The player asked to go back to where they chose their character. */
+  onLeaveWorld(): void;
   onToggleDebug(): void;
 }
 
@@ -120,6 +122,7 @@ export function createGame(o: GameOptions) {
     state, intents, bus, scene, camera, uiRoot: o.uiRoot, groundHeight, settings,
     shake: (amount) => orbit.shake(amount),
     hitStop: (ids, ms) => actors.hitStop(ids, ms),
+    leaveWorld: () => o.onLeaveWorld(),
     project(x, y, z, out) {
       projected.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
       const depth = -projected.z;
@@ -196,6 +199,16 @@ export function createGame(o: GameOptions) {
     abilities: () => (state.classId ? abilitiesForClass(state.classId).map((a) => a.id) : []),
     start() { if (!raf) raf = requestAnimationFrame(frame); },
     join(req: JoinRequest) { session.join(req); },
+    /** Disconnect and clear the stage. The server learns of it from the closing socket. */
+    leave() {
+      session.leave();
+      input.releaseAll();
+      for (const m of modules) m.dispose();
+      modules = [];
+      highlighted = null;
+      o.canvas.style.cursor = '';
+      ring.update(0, null, 1, 0);
+    },
     dispose() {
       cancelAnimationFrame(raf);
       session.leave();

@@ -25,11 +25,11 @@ Milestones run strictly in order. A milestone is done only when its command has 
 
 ## M3 — Persistence & progression
 **Verify:** `npm run verify:m3`
-- [ ] Docker Compose Postgres + forward-only migrations
-- [ ] Register / login / create / select character
-- [ ] Levels 1–20; gear, inventory, XP, position saved
-- [ ] No DB → server exits non-zero
-- [ ] Restart test: kill -9 the server, restart, state intact
+- [x] Docker Compose Postgres + forward-only migrations
+- [x] Register / login / create / select character
+- [x] Levels 1–20; gear, inventory, XP, position saved
+- [x] No DB → server exits non-zero
+- [x] Restart test: kill -9 the server, restart, state intact
 
 ## M4 — 9-node world & suppression
 **Verify:** `npm run verify:m4`

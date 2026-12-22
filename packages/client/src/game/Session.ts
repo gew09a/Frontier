@@ -9,7 +9,11 @@ import type { EventDirector } from './combat/EventDirector.ts';
 import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { GameEntity, GameState } from './State.ts';
 
-export interface JoinRequest { name: string; classId: ClassId; scene: SceneId | null }
+/** A character of a logged-in account, or a throwaway one where nothing is saved. */
+export type JoinRequest = { scene: SceneId | null } & ({ token: string; characterId: string } | { name: string; classId: ClassId });
+
+/** Said to someone already playing, these end the session: joining again would only be refused, or throw out whoever took over. */
+const FINAL: ReadonlySet<string> = new Set(['replaced', 'unauthorized', 'not_found']);
 
 export interface SessionDeps {
   url: string;
@@ -25,12 +29,13 @@ export interface SessionDeps {
   onWorld(world: CollisionWorld, yaw: number): void;
   onRemove(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
-  /** The server refused to let us in; retrying will not help. */
-  onRefused(message: string): void;
+  /** The server refused to let us in, or ended the session; retrying will not help. */
+  onRefused(message: string, code: string): void;
 }
 
 export interface Session {
   join(req: JoinRequest): void;
+  /** Disconnect and forget the world. */
   leave(): void;
   send(msg: ClientMsg): void;
   /** Send every command simulated since the last call. */
@@ -73,7 +78,7 @@ export function createSession(d: SessionDeps): Session {
 
   const enterWorld = (zone: ZoneId, x: number, z: number, yaw: number, freshSession: boolean) => {
     state.setZone(zone);
-    if (!state.zoneDef) { d.onRefused(`This client does not know the zone "${zone}".`); return; }
+    if (!state.zoneDef) { d.onRefused(`This client does not know the zone "${zone}".`, 'unknown_zone'); return; }
     world = collisionForZone(state.zoneDef);
     director.clear();
     interp.reset();
@@ -161,8 +166,8 @@ export function createSession(d: SessionDeps): Session {
       case 'chat': bus.emit({ e: 'local:chat', from: m.from, text: m.text, ch: m.ch }); break;
       case 'notice': bus.emit({ e: 'local:notice', text: m.text, kind: m.kind }); break;
       case 'error':
-        if (state.connected) bus.emit({ e: 'local:notice', text: m.message, kind: 'error' });
-        else { connection.close(); d.onRefused(m.message); }
+        if (state.connected && !FINAL.has(m.code)) bus.emit({ e: 'local:notice', text: m.message, kind: 'error' });
+        else { connection.close(); d.onRefused(m.message, m.code); }
         break;
     }
   };
@@ -172,7 +177,9 @@ export function createSession(d: SessionDeps): Session {
 
   const connection = createConnection(d.url, {
     onOpen() {
-      if (who) send({ t: 'join', name: who.name, classId: who.classId });
+      if (!who) return;
+      // Also after a dropped line: the same request brings the same character back.
+      send('token' in who ? { t: 'join', token: who.token, characterId: who.characterId } : { t: 'join', name: who.name, classId: who.classId });
     },
     onMessage: receive,
     onStatus(status, attempt) {
@@ -183,7 +190,19 @@ export function createSession(d: SessionDeps): Session {
 
   return {
     join(req) { who = req; sceneSent = false; connection.open(); },
-    leave() { connection.close(); state.connected = false; },
+    leave() {
+      connection.close();
+      who = null;
+      held = null;
+      state.connected = false;
+      for (const e of [...state.entities.values()]) removeEntity(e);
+      state.selfId = -1;
+      state.me = null;
+      state.truth = null;
+      state.inv = null;
+      state.spend(0);
+      director.clear();
+    },
     send,
     flushInput() {
       while (prediction.unsent > 0) {

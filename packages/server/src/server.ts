@@ -3,7 +3,11 @@ import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
 import { SANDBOX, type ZoneDef } from '@frontier/shared';
 import { assertRunnable, type ServerConfig } from './config.ts';
-import { createRouter, sendJson } from './http/router.ts';
+import { DatabaseUnavailable } from './db/database.ts';
+import { openPersistence } from './db/persistence.ts';
+import { addApiRoutes } from './http/api.ts';
+import { ApiError, UNAVAILABLE } from './http/errors.ts';
+import { createRouter, sendError, sendJson } from './http/router.ts';
 import { serveStatic } from './http/static.ts';
 import { createGateway } from './net/gateway.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
@@ -15,51 +19,77 @@ export interface StartOptions extends Partial<ServerConfig> {
   /** Fixes all simulation randomness. */
   seed?: number;
   log?: (line: string) => void;
+  /** Test hook: how often experience and position are saved. */
+  saveEveryMs?: number;
+  /** The server has stopped itself because it could no longer save. */
+  onGiveUp?: (unsaved: readonly string[]) => void;
 }
 
 export interface RunningServer {
   port: number;
   world: World;
   stats(): { duration: LoopStats; interval: LoopStats; skippedTicks: number };
-  close(): Promise<void>;
+  /** Saves everyone, disconnects them and stops. Resolves to the characters whose last changes could not be saved. */
+  close(): Promise<string[]>;
 }
 
 const ERROR_LOG_EVERY_MS = 5000;
+/** How long a shutdown waits for the last saves. They take milliseconds unless the database is in trouble. */
+export const DRAIN_MS = 10_000;
+/** An outage shorter than this is repaired before anyone needs to hear about it. */
+const WARN_AFTER_MS = 3000;
 
 /** Boot a complete server in this process. Rejects instead of starting in a state we do not support. */
 export async function startServer(opts: StartOptions = {}): Promise<RunningServer> {
   const production = opts.production ?? process.env.NODE_ENV === 'production';
   const config: ServerConfig = {
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
-    ephemeral: opts.ephemeral ?? false, devCommands: opts.devCommands ?? !production,
+    ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production,
+    dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, devCommands: opts.devCommands ?? !production,
     simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, staticDir: opts.staticDir ?? null,
   };
   assertRunnable(config);
   const log = opts.log ?? ((line: string) => console.log(`[server] ${line}`));
   const startedAt = performance.now();
+  // First of all: without a place to save there is no server.
+  const persistence = config.ephemeral ? null
+    : await openPersistence({ databaseUrl: config.databaseUrl!, autoMigrate: config.autoMigrate, giveUpMs: config.dbDownLimitMs, saveEveryMs: opts.saveEveryMs, log });
+  let closing: Promise<string[]> | undefined;
   const world = createWorld(opts.zones ?? [SANDBOX], opts.seed ?? Date.now(), startedAt);
 
   const router = createRouter();
   const http = createServer((req, res) => {
     void handleHttp(req, res).catch((err: unknown) => {
+      const answer = err instanceof DatabaseUnavailable ? new ApiError('unavailable', UNAVAILABLE) : err;
+      if (answer instanceof ApiError && !res.headersSent) return sendError(res, answer);
       log(`http error on ${req.method} ${req.url}: ${String(err)}`);
-      if (res.headersSent) res.destroy(); else sendJson(res, 500, { error: 'internal' });
+      if (res.headersSent) res.destroy(); else sendError(res, new ApiError('internal', 'Something went wrong on the server.'));
     });
   });
+  // Nobody needs longer than this for a login form; whoever does is holding connections open.
+  http.headersTimeout = 10_000;
+  http.requestTimeout = 15_000;
   const handleHttp = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     // Prefixing (not resolving against a base) keeps "//evil" a path instead of turning it into a host.
     const url = req.url?.startsWith('/') ? URL.parse(`http://localhost${req.url}`) : null;
-    if (!url) return sendJson(res, 400, { error: 'bad_request' });
+    if (!url) throw new ApiError('invalid', 'That address makes no sense.');
     if (await router.handle(req, res, url)) return;
     if (config.staticDir && await serveStatic(config.staticDir, req, res, url.pathname)) return;
-    sendJson(res, 404, { error: 'not_found' });
+    throw new ApiError('not_found', 'There is nothing here.');
   };
 
-  const gateway = createGateway(http, world, { ...config, log });
+  const gateway = createGateway(http, world, { ...config, persistence, log });
+  addApiRoutes(router, {
+    persistence, devCommands: config.devCommands, trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale,
+    startZone: world.startZone.def.id, accepting: () => closing === undefined, evict: gateway.evict,
+  });
 
   let errorsSinceLog = 0, lastErrorLog = -Infinity, lastFailedTick = -1;
   const loop = createLoop(
-    (now) => { tickWorld(world, now); gateway.flushTick(); },
+    (now) => {
+      // Even if a tick fails half way: what the players have by now is what gets saved.
+      try { tickWorld(world, now); gateway.flushTick(); } finally { persistence?.saver.afterTick(); }
+    },
     (err) => {
       lastFailedTick = world.tick;
       errorsSinceLog++;
@@ -74,31 +104,64 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const r = (v: number): number => Math.round(v * 1000) / 1000;
   router.add('GET', '/api/health', ({ res }) => {
     const d = loop.duration(), i = loop.interval();
-    const ok = loop.running && performance.now() - loop.lastTickAt < 1000 && (lastFailedTick < 0 || world.tick - lastFailedTick > 100);
+    const db = persistence ? persistence.db.up : null;
+    const ok = db !== false && loop.running && performance.now() - loop.lastTickAt < 1000 && (lastFailedTick < 0 || world.tick - lastFailedTick > 100);
     sendJson(res, ok ? 200 : 503, {
-      ok, tick: world.tick, players: playerCount(world),
+      ok, db, unsaved: persistence?.saver.unsaved ?? 0, tick: world.tick, players: playerCount(world),
       tickMs: { mean: r(d.mean), p95: r(d.p95), max: r(d.max) },
       interval: { mean: r(i.mean), p95: r(i.p95) },
       uptime: r((performance.now() - startedAt) / 1000),
     });
   });
 
-  await new Promise<void>((resolve, reject) => {
-    http.once('error', reject);
-    http.listen(config.port, config.host, () => { http.off('error', reject); resolve(); });
-  });
+  const close = (): Promise<string[]> => closing ??= (async () => {
+    clearInterval(watchdog);
+    loop.stop();
+    // Everyone leaves first, which hands their final state to the saver; then we wait for it.
+    const sockets = gateway.close();
+    const unsaved = await persistence?.close(DRAIN_MS) ?? [];
+    if (unsaved.length > 0) log(`NOT SAVED: the latest changes of ${unsaved.join(', ')}`);
+    await sockets;
+    http.closeAllConnections();
+    await new Promise<void>((resolve) => { http.close(() => resolve()); });
+    return unsaved;
+  })();
+
+  /** Playing on without saving is only acceptable for a moment. */
+  let warned = false;
+  const watchdog = setInterval(() => {
+    if (!persistence || closing) return;
+    const failing = Math.max(persistence.db.downForMs, persistence.saver.stuckForMs);
+    if (failing === 0) {
+      if (warned) gateway.broadcast({ t: 'notice', text: 'Saving works again. Everything up to now is safe.', kind: 'info' });
+      warned = false;
+      return;
+    }
+    if (failing > config.dbDownLimitMs) {
+      log(`nothing could be saved for ${Math.round(failing / 1000)} s, stopping the server`);
+      gateway.broadcast({ t: 'notice', text: 'The server still cannot save and is closing now, so that nobody plays for nothing. Please come back later.', kind: 'error' });
+      void close().then((unsaved) => opts.onGiveUp?.(unsaved));
+    } else if (!warned && failing > Math.min(WARN_AFTER_MS, config.dbDownLimitMs / 2)) {
+      warned = true;
+      gateway.broadcast({ t: 'notice', text: `The server cannot save right now. If that lasts, it will close in about ${Math.ceil((config.dbDownLimitMs - failing) / 1000)} seconds.`, kind: 'error' });
+    }
+  }, 250);
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      http.once('error', reject);
+      http.listen(config.port, config.host, () => { http.off('error', reject); resolve(); });
+    });
+  } catch (err) {
+    await close();
+    throw err;
+  }
   loop.start();
 
-  let closing: Promise<void> | undefined;
   return {
     port: (http.address() as AddressInfo).port,
     world,
     stats: () => ({ duration: loop.duration(), interval: loop.interval(), skippedTicks: loop.skipped }),
-    close: () => closing ??= (async () => {
-      loop.stop();
-      await gateway.close();
-      http.closeAllConnections();
-      await new Promise<void>((resolve) => { http.close(() => resolve()); });
-    })(),
+    close,
   };
 }

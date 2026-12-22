@@ -31,7 +31,7 @@ const health = async (http: string): Promise<Health> => (await fetch(`${http}/ap
 
 describe('startup rules', () => {
   it('refuses to run without persistence unless --ephemeral, and never in production', async () => {
-    await expect(startServer({ production: false })).rejects.toThrow(/database not implemented until M3/);
+    await expect(startServer({ production: false })).rejects.toThrow(/DATABASE_URL is not set/);
     await expect(startServer({ production: true, ephemeral: true })).rejects.toThrow(/refused when NODE_ENV=production/);
   });
 });

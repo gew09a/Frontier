@@ -42,7 +42,7 @@ export function duel(classId: ClassId, enemy: EnemyId, skill: Skill, runs = 40, 
 }
 
 /** What someone of that level would typically wear: uncommon pieces of their own level. */
-function dress(p: PlayerEntity, level: number): void {
+export function dress(p: PlayerEntity, level: number): void {
   const pick = (slot: GearSlot): ItemInstance => {
     const base = Object.values(ITEM_BASES).find((b) => b.slot === slot && (!b.classes || b.classes.includes(p.classId)))!;
     return rollItem(base.id, level, 'uncommon', () => 0.5, slot);

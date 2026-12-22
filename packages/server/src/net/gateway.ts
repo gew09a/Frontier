@@ -4,8 +4,12 @@ import type { Socket } from 'node:net';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { ClientMsg, ServerMsg } from '@frontier/shared';
+import { DatabaseUnavailable } from '../db/database.ts';
+import type { Persistence } from '../db/persistence.ts';
+import { UNAVAILABLE } from '../http/errors.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
-import { despawnPlayer, spawnPlayer, uniqueName, type World } from '../sim/world.ts';
+import { reclaimPlayer } from '../sim/reclaim.ts';
+import { despawnPlayer, spawnCharacter, spawnPlayer, uniqueName, type World } from '../sim/world.ts';
 import type { Zone } from '../sim/zone.ts';
 import { applyIntent } from './intents.ts';
 import { createDelayLine, type DelayLine } from './latency.ts';
@@ -14,7 +18,8 @@ import { SOCKET_MAX_PAYLOAD, createValidator, type Validator } from './validate.
 
 export interface GatewayOptions {
   devCommands: boolean;
-  ephemeral: boolean;
+  /** Null in the sandbox: players join with a name and a class, and leave nothing behind. */
+  persistence: Persistence | null;
   simLatencyMs: number;
   simJitterMs: number;
   log(line: string): void;
@@ -23,6 +28,11 @@ export interface GatewayOptions {
 export interface Gateway {
   /** Send every joined client its tick: private messages first, then the snapshot. */
   flushTick(): void;
+  /** Say something to everyone in the world. */
+  broadcast(msg: ServerMsg): void;
+  /** Take a character, or everyone who joined with a login, out of the world. */
+  evict(who: { characterId: string } | { session: string }, code: string, message: string): void;
+  /** Everyone leaves the world before this returns; the promise is about their sockets. */
   close(): Promise<void>;
   readonly connections: number;
 }
@@ -33,6 +43,9 @@ interface Session {
   outbound: DelayLine;
   validator: Validator;
   joined: { zone: Zone; player: PlayerEntity; view: ClientView } | null;
+  /** Login this connection joined with, and whether it is still being let in. */
+  login: string | null;
+  joining: boolean;
   closed: boolean;
   /** Last answer to one of our pings, and the smoothed round trip they measure. */
   lastPongAt: number;
@@ -59,6 +72,10 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
   // Compression costs more latency than these tiny frames could save.
   const wss = new WebSocketServer({ noServer: true, maxPayload: SOCKET_MAX_PAYLOAD, perMessageDeflate: false });
   const sessions = new Set<Session>();
+  /** Who is playing which character. At most one connection each. */
+  const online = new Map<string, Session>();
+  const { persistence } = opts;
+  let closing = false;
 
   const onUpgrade = (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
     const path = (req.url ?? '').split('?')[0];
@@ -82,6 +99,8 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     if (!s.joined) return;
     const { zone, player } = s.joined;
     s.joined = null;
+    if (player.characterId !== null) online.delete(player.characterId);
+    persistence?.saver.detach(player);
     despawnPlayer(zone, player);
     opts.log(`${player.name} left`);
   };
@@ -100,21 +119,76 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     });
   };
 
-  const join = (s: Session, msg: Extract<ClientMsg, { t: 'join' }>): void => {
-    if (s.joined) return send(s, { t: 'error', code: 'already_joined', message: 'You are already in the world.' });
-    clearTimeout(s.joinTimer);
-    const zone = world.startZone;
-    const player = spawnPlayer(zone, uniqueName(world, msg.name ?? 'Wanderer'), msg.classId ?? 'warrior');
+  const enter = (s: Session, zone: Zone, player: PlayerEntity, how: string): void => {
     const view = createView();
     primeView(view, player);
     player.oneWayMs = s.rttMs / 2;
     s.joined = { zone, player, view };
+    if (player.characterId !== null) online.set(player.characterId, s);
     send(s, {
       t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), tick: zone.tick,
-      self: player.self, you: player.wire, inv: player.inv, dev: opts.devCommands, ephemeral: opts.ephemeral,
+      self: player.self, you: player.wire, inv: player.inv, dev: opts.devCommands, ephemeral: persistence === null,
     });
-    opts.log(`${player.name} joined as ${player.classId}`);
+    opts.log(`${player.name} ${how} as ${player.classId}`);
   };
+
+  const join = (s: Session, msg: Extract<ClientMsg, { t: 'join' }>): void => {
+    if (s.joined || s.joining) return send(s, { t: 'error', code: 'already_joined', message: 'You are already in the world.' });
+    clearTimeout(s.joinTimer);
+    if (persistence) {
+      s.joining = true;
+      void joinSaved(s, persistence, msg.token, msg.characterId).catch((err: unknown) => {
+        // Not knowing is never a reason to let someone in.
+        if (!(err instanceof DatabaseUnavailable)) opts.log(`join failed: ${err instanceof Error ? err.stack : String(err)}`);
+        kick(s, 'unavailable', UNAVAILABLE);
+      }).finally(() => { s.joining = false; });
+      return;
+    }
+    const zone = world.startZone;
+    enter(s, zone, spawnPlayer(zone, uniqueName(world, msg.name ?? 'Wanderer'), msg.classId ?? 'warrior'), 'joined');
+  };
+
+  const joinSaved = async (s: Session, p: Persistence, token: string | undefined, id: string | undefined): Promise<void> => {
+    if (closing || !p.db.up) return kick(s, 'unavailable', UNAVAILABLE);
+    const who = await p.accounts.authenticate(token);
+    if (!who) return kick(s, 'unauthorized', 'Please log in again.');
+    // From here on, logging out also ends this connection, even one that is still waiting to get in.
+    s.login = who.session;
+    // Ownership first: nobody gets to disturb a character that is not theirs.
+    if (!id || !(await p.characters.find(who.accountId, id))) return kick(s, 'not_found', 'That character does not exist.');
+    await p.exclusive(id, async () => {
+      const before = online.get(id);
+      if (before?.joined) {
+        if (s.closed || closing) return;
+        // Same character, new connection: a second window, or a reconnect before we noticed that the
+        // old line is dead. The character stays in the world and only changes hands.
+        const { zone, player } = before.joined;
+        before.joined = null;
+        kick(before, 'replaced', 'This character was opened somewhere else.');
+        reclaimPlayer(zone, player);
+        player.saveNow = true;
+        return enter(s, zone, player, 'came back');
+      }
+      // Its last visit may still be on its way to the database.
+      await p.saver.settled(id);
+      const saved = await p.characters.open(who.accountId, id);
+      if (!saved) return kick(s, 'not_found', 'That character does not exist.');
+      if (s.closed) return;
+      if (closing) return kick(s, 'unavailable', UNAVAILABLE);
+      const { zone, player } = spawnCharacter(world, saved);
+      p.saver.attach(player, zone, saved);
+      enter(s, zone, player, 'joined');
+    });
+  };
+
+  const evict: Gateway['evict'] = (who, code, message) => {
+    for (const s of sessions) if ('session' in who ? s.login === who.session : s.joined?.player.characterId === who.characterId) kick(s, code, message);
+  };
+  if (persistence) {
+    persistence.saver.onLost = (characterId, why) => evict({ characterId },
+      why === 'superseded' ? 'replaced' : 'unavailable',
+      why === 'superseded' ? 'This character was opened somewhere else.' : 'Your character could not be saved. Log in again to continue from the last save.');
+  }
 
   const onFrame = (s: Session, data: Buffer, isBinary: boolean): void => {
     if (s.closed) return;
@@ -145,7 +219,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const half = opts.simLatencyMs / 2;
     const s: Session = {
       ws, inbound: createDelayLine(half, opts.simJitterMs), outbound: createDelayLine(half, opts.simJitterMs),
-      validator: createValidator(performance.now()), joined: null, closed: false, lastPongAt: performance.now(), rttMs: 0, scoldedAt: -Infinity,
+      validator: createValidator(performance.now()), joined: null, login: null, joining: false, closed: false, lastPongAt: performance.now(), rttMs: 0, scoldedAt: -Infinity,
       joinTimer: setTimeout(() => kick(s, 'join_timeout', 'No join message received.'), JOIN_TIMEOUT_MS),
     };
     sessions.add(s);
@@ -211,10 +285,15 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
       }
       for (const zone of world.zones.values()) zone.events.length = 0;
     },
+    broadcast(msg) { for (const s of sessions) if (s.joined) send(s, msg); },
+    evict,
     async close() {
+      closing = true;
       clearInterval(heartbeat);
       http.off('upgrade', onUpgrade);
       for (const s of sessions) {
+        // Now, not when the socket gets around to it: this is what hands the final state to the saver.
+        leave(s);
         s.ws.close(GOING_AWAY, 'server shutting down');
         setTimeout(() => s.ws.terminate(), 250).unref();
       }

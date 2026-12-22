@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { ApiError } from './errors.ts';
 
 export interface RouteContext {
   req: IncomingMessage;
@@ -21,6 +22,14 @@ export function sendJson(res: ServerResponse, status: number, body: unknown): vo
   const text = JSON.stringify(body);
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'content-length': Buffer.byteLength(text), 'cache-control': 'no-store' });
   res.end(text);
+}
+
+/** Every failure has this one shape: { error: { code, message } }. */
+export function sendError(res: ServerResponse, err: ApiError): void {
+  if (err.retryAfterS !== null) res.setHeader('retry-after', String(err.retryAfterS));
+  // The rest of the body is still coming and nobody is going to read it.
+  if (err.code === 'too_large') res.setHeader('connection', 'close');
+  sendJson(res, err.status, { error: { code: err.code, message: err.message } });
 }
 
 function match(route: Route, parts: readonly string[]): Record<string, string> | null {
@@ -50,7 +59,7 @@ export function createRouter(): Router {
         await route.handler({ req, res, url, params });
         return true;
       }
-      if (pathKnown) sendJson(res, 405, { error: 'method_not_allowed' });
+      if (pathKnown) sendError(res, new ApiError('method_not_allowed', `${req.method} is not possible here.`));
       return pathKnown;
     },
   };

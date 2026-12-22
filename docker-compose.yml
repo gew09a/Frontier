@@ -1,0 +1,29 @@
+# The development database. `npm run dev` starts and stops it by itself.
+# Settings can be changed in .env (see .env.example), which Docker Compose reads on its own.
+name: frontier
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-frontier}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-frontier}
+      POSTGRES_DB: ${POSTGRES_DB:-frontier}
+    ports:
+      # This machine only. The default password is not a secret.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP on purpose: while the image sets itself up, its temporary server answers on the socket only.
+      test: ["CMD-SHELL", "pg_isready --host 127.0.0.1 --username \"$$POSTGRES_USER\" --dbname \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+    # Time to finish writing to disk.
+    stop_grace_period: 30s
+    restart: "no"
+
+volumes:
+  postgres-data:

@@ -15,6 +15,9 @@ export interface BotOptions {
   url: string;
   name?: string;
   classId?: ClassId;
+  /** Join a saved character instead of naming a sandbox one. See `accountApi` below. */
+  token?: string;
+  characterId?: string;
   /** false: no automatic 60 Hz command stream; the test sends `input` itself. Default true. */
   drive?: boolean;
   /** Zone layout when the server runs a custom one. Defaults to the shared table. */
@@ -264,7 +267,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
 
   return new Promise((resolve, reject) => {
     ws.on('open', () => {
-      send({ t: 'join', name: opts.name ?? 'Bot', classId: opts.classId ?? 'warrior' });
+      send(opts.token || opts.characterId ? { t: 'join', token: opts.token, characterId: opts.characterId } : { t: 'join', name: opts.name ?? 'Bot', classId: opts.classId ?? 'warrior' });
       timer = setInterval(poll, POLL_MS);
     });
     ws.on('message', (data) => {
@@ -280,4 +283,47 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     });
     waitFor('welcome and first snapshot', () => id !== 0 && lastSnap !== null).then(() => resolve(bot), reject);
   });
+}
+
+// ── Accounts ────────────────────────────────────────────────────────────────────
+
+export interface ApiCharacter { id: string; name: string; classId: ClassId; level: number; zone: string; createdAt: string; lastPlayedAt: string | null }
+export interface ApiAnswer { status: number; body: any; retryAfter: number | null }
+export interface SignedIn { token: string; account: { id: string; username: string } }
+
+/** The HTTP side of the game, as a browser would use it. */
+export interface AccountApi {
+  /** Raw request, for looking at failures. */
+  call(method: string, path: string, body?: unknown, token?: string): Promise<ApiAnswer>;
+  /** These throw unless the server says yes. */
+  register(username: string, password?: string): Promise<SignedIn>;
+  login(username: string, password?: string): Promise<SignedIn>;
+  characters(token: string): Promise<ApiCharacter[]>;
+  create(token: string, name: string, classId?: ClassId): Promise<ApiCharacter>;
+}
+
+export const BOT_PASSWORD = 'correct horse battery';
+
+/** `http`: http://host:port */
+export function accountApi(http: string): AccountApi {
+  const call: AccountApi['call'] = async (method, path, body, token) => {
+    const headers: Record<string, string> = {};
+    if (body !== undefined) headers['content-type'] = 'application/json';
+    if (token) headers.authorization = `Bearer ${token}`;
+    const res = await fetch(http + path, { method, headers, ...(body === undefined ? {} : { body: typeof body === 'string' ? body : JSON.stringify(body) }) });
+    const text = await res.text();
+    return { status: res.status, body: text ? JSON.parse(text) : null, retryAfter: res.headers.has('retry-after') ? Number(res.headers.get('retry-after')) : null };
+  };
+  const must = async <T>(answer: Promise<ApiAnswer>): Promise<T> => {
+    const { status, body } = await answer;
+    if (status >= 300) throw new Error(`${status} ${body?.error?.code}: ${body?.error?.message}`);
+    return body as T;
+  };
+  return {
+    call,
+    register: (username, password = BOT_PASSWORD) => must(call('POST', '/api/auth/register', { username, password })),
+    login: (username, password = BOT_PASSWORD) => must(call('POST', '/api/auth/login', { username, password })),
+    characters: async (token) => (await must<{ characters: ApiCharacter[] }>(call('GET', '/api/characters', undefined, token))).characters,
+    create: async (token, name, classId = 'warrior') => (await must<{ character: ApiCharacter }>(call('POST', '/api/characters', { name, classId }, token))).character,
+  };
 }

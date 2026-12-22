@@ -63,6 +63,7 @@ kbd { font: inherit; font-size: .86em; padding: .05em .45em; border: 1px solid r
 .entry button:disabled { filter: saturate(.4) brightness(.8); cursor: default; }
 .entry__message { margin: 0; min-height: 2.9em; color: var(--cream-dim); }
 .entry__message.is-error { color: #ff9c7a; }
+.entry__sandbox { margin: 0; font-size: .87rem; color: var(--cream-dim); }
 
 @media (max-width: 46rem) {
   .entry { background: linear-gradient(0deg, rgb(29 24 39 / .95) 58%, rgb(29 24 39 / 0) 76%); justify-content: flex-end; }

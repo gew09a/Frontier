@@ -84,10 +84,14 @@ export function auraMods(auras: Iterable<{ def: AuraDef; stacks: number }>): Aur
 
 // ── Progression ─────────────────────────────────────────────────────────────────
 
-/** XP needed to go from `level` to `level + 1`. ~7 kills at level 1, ~40 same-level kills near the cap. */
+/**
+ * XP needed to go from `level` to `level + 1`. Tuned by playing it out (tests/bots/leveling.ts):
+ * a solo player who only kills reaches the cap in about 9 hours, the first level in one minute
+ * and the last one in about an hour. Quests come on top and shorten that.
+ */
 export function xpToNext(level: number): number {
   if (level >= MAX_LEVEL) return 0;
-  return Math.round(200 + 95 * (level - 1) + 26 * (level - 1) ** 1.9);
+  return 200 + 280 * (level - 1) + 104 * (level - 1) ** 2;
 }
 
 export function xpForKill(baseXp: number, enemyLevel: number, playerLevel: number, groupSize: number): number {

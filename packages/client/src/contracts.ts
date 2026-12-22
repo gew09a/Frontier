@@ -172,6 +172,8 @@ export interface GameContext {
   groundHeight(x: number, z: number): number;
   /** World → CSS pixels. Returns false when behind the camera. */
   project(x: number, y: number, z: number, out: { x: number; y: number; depth: number }): boolean;
+  /** Disconnect and go back to character select. Disposes every module, the caller included. Absent in previews. */
+  leaveWorld?(): void;
   settings: ClientSettings;
 }
 

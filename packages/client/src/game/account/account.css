@@ -1,0 +1,81 @@
+/* Accounts and character select. Same materials as the HUD: brass-bound board, parchment, ink. */
+/* The column hangs from the top: screens differ in height, and the title must not jump between them. */
+.acct__side {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 468px; padding: 44px 24px 18px 40px; display: flex; flex-direction: column; gap: 8px;
+  overflow-y: auto; scrollbar-width: none; pointer-events: auto;
+}
+.acct__logo { flex: none; margin: 0; font: 700 66px/1.1 var(--serif); color: #ffe9bd; -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; }
+.hud .acct__panel { position: relative; flex: none; }
+.acct__panel .win__head { min-height: 32px; gap: 14px; }
+.acct__panel .win__title { white-space: nowrap; }
+.acct__panel .win__body { padding: 14px 15px 15px; font-size: 15px; }
+.acct__corner { min-width: 0; }
+.acct__who { display: flex; align-items: center; gap: 10px; min-width: 0; font: 700 14px/1 var(--sans); color: var(--bone-dim); }
+.acct__user { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.4; }
+.hud .btn--small { padding: 3px 9px 4px; font-size: 13px; border-bottom-width: 4px; }
+.hud .btn:disabled { filter: saturate(.25) brightness(.86); opacity: .72; cursor: default; translate: none; }
+
+/* ── Forms ────────────────────────────────────────────────────────────────── */
+.form { display: flex; flex-direction: column; }
+.form__text { margin: 0 0 12px; }
+.form__go { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.form__go .btn--big { flex: 1; }
+.form__alt { margin-top: 13px; color: var(--on-parch-dim); }
+.hud .link { margin-left: 6px; font-weight: 700; color: var(--on-parch); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.hud .link:hover { color: #8f3a12; }
+.form__foot { display: flex; gap: 10px; margin-top: 12px; }
+.form__foot .btn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.form__count { margin-top: 9px; font-size: 13px; color: var(--on-parch-dim); }
+.acct button:focus-visible, .acct input:focus-visible { outline: 3px solid #2f8d8a; outline-offset: 2px; }
+
+.line { margin: 0 0 12px; padding: 7px 10px; font-weight: 700; line-height: 1.35; background: #dcc798; border: 2.5px solid var(--ink); }
+.line--bad { color: #fff3e4; background: #a8322b; }
+
+.field { position: relative; margin-bottom: 11px; }
+.field__label { display: block; margin-bottom: 4px; font-weight: 700; }
+.field__box { display: flex; height: 42px; background: #fdf5df; border: 3px solid var(--ink); box-shadow: inset 0 3px 0 rgb(47 27 16 / .16); }
+.field__input { flex: 1; min-width: 0; padding: 0 10px; font: 700 17px var(--sans); color: var(--on-parch); background: none; border: 0; border-radius: 0; user-select: text; }
+.acct .field__input:focus-visible { outline: none; }
+.field__box:has(.field__input:focus) { outline: 3px solid var(--brass-mid); }
+/* Browsers paint a saved login pale blue; keep it parchment. */
+.field__input:autofill { box-shadow: inset 0 0 0 40px #fdf5df; -webkit-text-fill-color: var(--on-parch); }
+.hud .field__peek { flex: none; padding: 0 12px; font: 700 13px/1 var(--sans); color: var(--on-parch-dim); }
+.hud .field__peek:hover { color: var(--on-parch); }
+.field__note { margin-top: 4px; font-size: 13px; line-height: 1.3; color: var(--on-parch-dim); }
+.field__note:empty { display: none; }
+.field.is-bad .field__box { border-color: #b02c26; }
+.field.is-bad .field__note { font-weight: 700; color: #9c2a1a; }
+.field__caps { position: absolute; right: 0; top: 1px; padding: 0 7px; font: 700 13px/20px var(--sans); color: #2a1608; background: var(--stop); }
+.field__caps:empty { display: none; }
+
+/* ── Character list ───────────────────────────────────────────────────────── */
+.roster { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 4px; }
+.pick { position: relative; display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 5px 11px 5px 8px; border: 2.5px solid transparent; cursor: pointer; }
+.pick input { position: absolute; opacity: 0; pointer-events: none; }
+.pick__art { width: 42px; height: 42px; }
+.pick__name { font: 700 18px/1.25 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick__what, .pick__when { font-size: 13px; line-height: 1.3; color: var(--on-parch-dim); }
+.pick:hover { background: #dfcb9c; }
+.pick:has(input:checked) { background: linear-gradient(#ffe09a 0 9%, #f4c869 9% 54%, #ebb955 54%); border-color: var(--ink); }
+.pick:has(input:checked) :is(.pick__what, .pick__when) { color: #4e3414; }
+.pick:has(input:focus-visible) { outline: 3px solid #2f8d8a; outline-offset: 1px; }
+
+/* ── Class cards, on parchment ────────────────────────────────────────────── */
+.acct .entry__classes { gap: 6px; margin-bottom: 12px; }
+.acct .entry__classes legend { margin-bottom: 5px; font-weight: 700; color: var(--on-parch); }
+.acct .class-card { position: relative; grid-template-columns: 42px 1fr auto; column-gap: 12px; padding: 6px 11px 7px 8px; background: #dfcb9c; border: 2.5px solid transparent; transition: none; }
+.class-card__art { grid-row: 1 / 3; align-self: center; width: 42px; height: 42px; }
+.acct .class-card__name { font: 700 18px/1.25 var(--serif); color: var(--on-parch); }
+.acct .class-card__role { font-size: 13px; color: var(--on-parch-dim); }
+.acct .class-card__blurb { font-size: 13px; line-height: 1.3; color: var(--on-parch-dim); }
+.acct .class-card:hover { background: #d6be88; }
+.acct .class-card:has(input:checked) { background: linear-gradient(#ffe09a 0 7%, #f4c869 7% 54%, #ebb955 54%); border-color: var(--ink); transform: none; }
+.acct .class-card:has(input:checked) :is(.class-card__role, .class-card__blurb) { color: #4e3414; }
+.acct .class-card:has(input:focus-visible) { outline: 3px solid #2f8d8a; outline-offset: 1px; }
+
+/* ── The one standing in the scene ────────────────────────────────────────── */
+/* The entry camera puts the character two thirds across. */
+.acct__stage { position: absolute; left: max(66%, 640px); bottom: 26px; width: 380px; translate: -50% 0; text-align: center; }
+.stage__name { font: 700 44px/1.15 var(--serif); color: #ffe9bd; -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; overflow-wrap: anywhere; }
+.stage__what { margin-bottom: 9px; font: 700 17px/1.3 var(--sans); color: var(--bone); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.hud .stage__play { pointer-events: auto; min-width: 210px; font-size: 22px; }

@@ -103,7 +103,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
   const q = new URLSearchParams(location.search);
   const settings: ClientSettings = { master: 0.8, sfx: 1, shake: true, reduceFlashing: q.get('calm') === '1', shadows: true, mouseSensitivity: 1 };
   const ctx: GameContext = {
-    state, intents, bus, scene: new THREE.Scene(), camera, uiRoot, settings, shake() {}, hitStop() {}, groundHeight: () => 0,
+    state, intents, bus, scene: new THREE.Scene(), camera, uiRoot, settings, shake() {}, hitStop() {}, leaveWorld() {}, groundHeight: () => 0,
     project(x, y, z, out) {
       v.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
       const depth = -v.z;

@@ -3,6 +3,7 @@ import { animate, div, h, keepFocusOut } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { compareItems, STAT_NAMES, statText, verdict } from '../logic/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
+import { whereIs, type Whereabouts } from '../logic/loot.ts';
 import { itemTip } from './items.ts';
 
 const WINDOW_MS = 9000, TOAST_MS = 5200, MAX_TOASTS = 4;
@@ -18,6 +19,8 @@ export function createLoot(ui: Ui): Part {
   let closeAt = 0;
   const win = ui.windows.create({ id: 'loot', title: 'Loot', onClose: () => { closeAt = 0; ui.tips.hide(); } });
   const list = div('loot', win.body);
+  /** The window outlives a click in the bag, so every row follows the inventory. */
+  const rows: { el: HTMLElement; refresh(): void }[] = [];
   const stack = div('toasts', ui.layers.dock);
   const toasts: { el: HTMLElement; until: number }[] = [];
   /** Items announced by a loot event; anything else that turns up in the bag gets a toast. */
@@ -48,13 +51,26 @@ export function createLoot(ui: Ui): Part {
     div(`cell__art ${iconClass('it', item.base)}`, cell);
     const t = div('loot__text', el);
     div('loot__name', t, item.name);
-    const v = verdict(item, state.inv?.gear[item.slot] ?? null);
-    div(`loot__diff is-${v}`, t, diffLine(ui, item) || 'Same as what you wear');
-    if (state.classId && canEquip(item, state.classId)) {
-      const wear = h('button', `btn ${v === 'better' ? '' : 'btn--plain'}`, el, { type: 'button', text: 'Wear' });
-      keepFocusOut(wear);
-      wear.addEventListener('click', () => { intents.equip(item.uid); wear.replaceWith(div('loot__worn', null, 'Worn')); });
-    }
+    const diff = div('loot__diff', t), end = div('loot__end', el);
+    const wear = h('button', 'btn', null, { type: 'button', text: 'Wear' });
+    keepFocusOut(wear);
+    // The server decides; the row says "Worn" when the inventory does.
+    wear.addEventListener('click', () => { wear.disabled = true; intents.equip(item.uid); });
+    const usable = state.classId !== null && canEquip(item, state.classId);
+    let was: Whereabouts = 'coming';
+    const refresh = () => {
+      const at = (was = whereIs(item.uid, state.inv, was));
+      const v = verdict(item, state.inv?.gear[item.slot] ?? null);
+      wear.disabled = false;
+      wear.className = `btn ${v === 'better' ? '' : 'btn--plain'}`;
+      if (at === 'gone') end.replaceChildren(div('loot__worn is-gone', null, 'Gone'));
+      else if (at === 'worn') end.replaceChildren(div('loot__worn', null, 'Worn'));
+      else end.replaceChildren(...(usable ? [wear] : []));
+      diff.className = `loot__diff ${at === 'worn' || at === 'gone' ? '' : `is-${v}`}`;
+      diff.textContent = at === 'worn' ? 'You are wearing this' : at === 'gone' ? 'No longer in your bag' : diffLine(ui, item) || 'Same as what you wear';
+    };
+    refresh();
+    rows.push({ el, refresh });
     ui.tips.attach(cell, (into) => { itemTip(into, ui, item, false, ''); return true; }, 'left');
   };
 
@@ -65,15 +81,16 @@ export function createLoot(ui: Ui): Part {
     if (ev.items.length === 0) return;
     for (const i of ev.items) told.add(i.uid);
     if (state.self?.combat) { for (const i of ev.items) toast(i); return; }
-    if (!win.open) list.replaceChildren();
+    if (!win.open) { list.replaceChildren(); rows.length = 0; }
     for (const i of ev.items) row(i);
-    while (list.children.length > 6) list.firstElementChild!.remove();
+    while (rows.length > 6) rows.shift()!.el.remove();
     ui.windows.toggle('loot', true);
     closeAt = performance.now() + WINDOW_MS;
   });
   ui.on('local:inventory', () => {
     const inv = state.inv;
     if (!inv) return;
+    for (const r of rows) r.refresh();
     const now = new Set(inv.bag.map((i) => i.uid));
     for (const g of Object.values(inv.gear)) if (g) now.add(g.uid);
     // The bag as it was when I logged in is not news. Neither is taking something off.

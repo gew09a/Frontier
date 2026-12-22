@@ -30,7 +30,7 @@ export interface CoreOptions {
   onWorld(world: CollisionWorld, yaw: number): void;
   onRemove(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
-  onRefused(message: string): void;
+  onRefused(message: string, code: string): void;
   /** An impact of mine moved; see EventDirector. */
   onRetime(abil: string, at: number): void;
   /** Turn the camera and the like, before movement is read. */

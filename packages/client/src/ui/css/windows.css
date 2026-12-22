@@ -54,6 +54,7 @@
 .loot__diff.is-better { color: #33701c; font-weight: 700; }
 .loot__diff.is-worse { color: #9c2a1a; }
 .loot__worn { font-weight: 700; color: #33701c; }
+.loot__worn.is-gone { color: var(--on-parch-dim); }
 
 /* ── Settings ── */
 .set { display: grid; grid-template-columns: 1fr 1.12fr; gap: 22px; }
@@ -72,6 +73,7 @@
 .set__check input:checked + .set__box { background: linear-gradient(#ffd27a 0 45%, #d9953a 45%); }
 .set__check input:checked + .set__box::after { content: ""; display: block; width: 7px; height: 12px; margin: 0 0 0 5.5px; border: solid var(--ink); border-width: 0 3.5px 3.5px 0; rotate: 42deg; }
 .set__check input:focus-visible + .set__box { outline: 3px solid var(--on-parch); outline-offset: 2px; }
+.set__leave { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
 .set__note { font-size: 13px; line-height: 1.2; color: var(--on-parch-dim); }
 .keys { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; align-items: center; }
 .keys__caps { display: flex; gap: 4px; justify-content: flex-end; }
