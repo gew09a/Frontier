@@ -16,6 +16,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?node=…, ?mode=tiers, ?mode=fly, ?mode=build   the frontier; see world-mode.ts
  *   ?mode=vale&at=town|farm|…, ?mode=valekit&list=inn:0   Briarvale; see vale-mode.ts
  *   ?mode=continent&at=hollowdown[&h=300]        the big land; see continent-mode.ts
+ *   ?mode=wild&b=jungle, ?mode=wild&list=redwood:0   what grows on the continent; see wild-mode.ts
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
  */
@@ -125,6 +126,8 @@ if (mode === 'unit') {
   (mode === 'vale' ? valeScene : valeKitScene)({ q, scene, camera, renderer });
 } else if (mode === 'continent') {
   await (await import('./continent-mode.ts')).continentScene({ q, scene, camera, renderer });
+} else if (mode === 'wild') {
+  (await import('./wild-mode.ts')).wildScene({ q, scene, camera, renderer });
 } else if (mode === 'surfaces') {
   studio();
   (await import('./surface-mode.ts')).surfaceScene({ q, scene, camera, renderer });
