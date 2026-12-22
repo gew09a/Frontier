@@ -31,7 +31,7 @@ export function createPartyFrames(ui: Ui): Part {
     return { b, emblem, level, crown, name, hp, res, word, auras, shown: shownOf(b), low: flagOf(b, 'is-low'), hurt: flagOf(b, 'is-hurt'), far: flagOf(b, 'is-far'), away: flagOf(b, 'is-away'), dead: flagOf(b, 'is-dead'), target: flagOf(b, 'is-target'), aimed: flagOf(b, 'is-aimed'), of: null as PartyMemberView | null };
   });
   const NONE: readonly WireAura[] = [];
-  let next = 0, harm: readonly WireAura[][] = rows.map(() => []), hunted = new Set<number>();
+  let next = 0, harm: (readonly WireAura[])[] = rows.map(() => []), hunted = new Set<number>();
 
   return {
     update(dt, now, srv) {

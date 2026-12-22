@@ -1,0 +1,39 @@
+import type { Surface } from '../../materials/surfaces.ts';
+
+/**
+ * What a room of a certain kind is made of and how much light it has by itself. Everything here is
+ * colour and proportion; the building itself comes from the shared data (see shell.ts).
+ */
+export interface Style {
+  floor: { c: readonly [string, string]; surf: Surface; /** Size of the slabs, metres. */ slab: number };
+  wall: { c: readonly [string, string]; surf: Surface; /** Darker and greener up to here, metres above the floor: where the water stood. */ tide: number };
+  trim: string;
+  /** Half pillars along the walls every so many metres, 0 for none. */
+  bays: number;
+  /** Light that is simply there, linear rgb. */
+  ambient: readonly [number, number, number];
+  /** How the light of this room falls: the haze between the camera and the far wall. */
+  haze: string; near: number; far: number;
+  roof: string;
+}
+
+const base: Style = {
+  floor: { c: ['#77756c', '#5d5c56'], surf: 'stone', slab: 1.25 }, wall: { c: ['#7d796c', '#646055'], surf: 'stone', tide: 1.6 }, trim: '#8c8676', bays: 6,
+  ambient: [0.30, 0.36, 0.42], haze: '#1b2429', near: 14, far: 74, roof: '#5f5b52',
+};
+const style = (s: Partial<Style>): Style => ({ ...base, ...s });
+
+export const STYLES: Readonly<Record<string, Style>> = {
+  church: style({ floor: { c: ['#7a786f', '#5a5a57'], surf: 'stone', slab: 1.4 }, wall: { c: ['#857f70', '#6a6558'], surf: 'stone', tide: 1.3 }, ambient: [0.30, 0.37, 0.45], haze: '#1d282f', near: 16, far: 82 }),
+  house: style({ floor: { c: ['#6d6455', '#564f45'], surf: 'cobble', slab: 1 }, wall: { c: ['#857b66', '#6e6553'], surf: 'plaster', tide: 1.1 }, trim: '#4c3a2a', bays: 5, ambient: [0.34, 0.32, 0.30], haze: '#1f2020', near: 12, far: 60, roof: '#4a3a2c' }),
+  cloister: style({ floor: { c: ['#6f7168', '#585b53'], surf: 'stone', slab: 1.1 }, wall: { c: ['#7b7a69', '#5f6152'], surf: 'stone', tide: 2 }, bays: 4, ambient: [0.40, 0.48, 0.53], haze: '#2a373c', near: 18, far: 80 }),
+  garth: style({ floor: { c: ['#4b4a39', '#3b3c2f'], surf: 'earth', slab: 0 }, wall: { c: ['#7b7a69', '#5f6152'], surf: 'stone', tide: 1.2 }, bays: 0, ambient: [0.62, 0.72, 0.78], haze: '#34444a', near: 20, far: 90 }),
+  hall: style({ floor: { c: ['#70685a', '#5a5348'], surf: 'cobble', slab: 1.3 }, wall: { c: ['#8a7f69', '#6f6653'], surf: 'stone', tide: 1 }, trim: '#7c7263', bays: 6, ambient: [0.34, 0.35, 0.36], haze: '#20262a', near: 14, far: 70, roof: '#443526' }),
+  library: style({ floor: { c: ['#5c4632', '#483626'], surf: 'timber', slab: 0.42 }, wall: { c: ['#877c69', '#6c6354'], surf: 'plaster', tide: 0 }, trim: '#4a3726', bays: 5.4, ambient: [0.34, 0.33, 0.36], haze: '#22211f', near: 14, far: 60, roof: '#3e2f22' }),
+  chapel: style({ floor: { c: ['#8b8470', '#6e6857'], surf: 'stone', slab: 0.9 }, wall: { c: ['#98907a', '#7a735f'], surf: 'stone', tide: 0 }, bays: 3, ambient: [0.44, 0.40, 0.32], haze: '#2a251c', near: 10, far: 40 }),
+  crypt: style({ floor: { c: ['#5c5d58', '#474945'], surf: 'cobble', slab: 1 }, wall: { c: ['#64645c', '#4d4f4a'], surf: 'brick', tide: 1.4 }, trim: '#6d6c63', bays: 4.5, ambient: [0.17, 0.22, 0.24], haze: '#10181a', near: 9, far: 46, roof: '#4a4b46' }),
+  cellar: style({ floor: { c: ['#54493d', '#41382f'], surf: 'cobble', slab: 1 }, wall: { c: ['#6d5f50', '#54483c'], surf: 'brick', tide: 0.8 }, trim: '#5d5042', bays: 4.4, ambient: [0.22, 0.18, 0.18], haze: '#171214', near: 9, far: 44, roof: '#4d4338' }),
+  tombs: style({ floor: { c: ['#5f625f', '#494c4b'], surf: 'stone', slab: 1.6 }, wall: { c: ['#68696a', '#505254'], surf: 'stone', tide: 1.7 }, bays: 5.5, ambient: [0.19, 0.24, 0.30], haze: '#111a20', near: 10, far: 50, roof: '#4b4d4d' }),
+  undercroft: style({ floor: { c: ['#50584f', '#3c443e'], surf: 'cobble', slab: 1.3 }, wall: { c: ['#5e665d', '#474f49'], surf: 'stone', tide: 7 }, bays: 0, ambient: [0.22, 0.32, 0.36], haze: '#15242a', near: 14, far: 70, roof: '#4a4b46' }),
+};
+export const styleOf = (id: string): Style => STYLES[id] ?? base;
