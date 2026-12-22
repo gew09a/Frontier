@@ -11,6 +11,7 @@ export * from './protocol.ts';
 export * from './data/types.ts';
 export * from './data/abilities.ts';
 export * from './data/auras.ts';
+export * from './data/playerAuras.ts';
 export * from './data/classes.ts';
 export * from './data/enemies.ts';
 export * from './data/items.ts';

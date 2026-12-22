@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ABILITIES, AURAS, type ItemInstance } from '@frontier/shared';
+import { ABILITIES, AURAS, skillOf, type ItemInstance } from '@frontier/shared';
 import { failText, gate, type ErrorLine } from '../src/ui/logic/errors.ts';
 import { amount, auraText, castText, cooldownText, keyLabel } from '../src/ui/logic/format.ts';
 import { consider } from '../src/ui/logic/levels.ts';
 import { sweepOf, type Sweep } from '../src/ui/logic/slot.ts';
 import { aggroCue, threatView, type ThreatInput, type ThreatView } from '../src/ui/logic/threat.ts';
-import { compareItems, describe as tip, facts, overTime, statText, verdict } from '../src/ui/logic/tooltip.ts';
+import { describe as tip, facts, overTime } from '../src/ui/logic/abilityText.ts';
+import { compareItems, statText, verdict } from '../src/ui/logic/tooltip.ts';
 import { stepGauge } from '../src/ui/parts/gauge.ts';
 import { hudScale, MIN_W } from '../src/ui/prefs.ts';
 

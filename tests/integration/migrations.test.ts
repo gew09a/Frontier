@@ -99,7 +99,7 @@ describe('schema', () => {
   });
 
   it('keeps nonsense out of the character row', async () => {
-    for (const bad of ["x = 'NaN', z = 0, yaw = 0", 'x = 5', 'level = 21', 'xp = -1', "hp = 'Infinity'"]) {
+    for (const bad of ["x = 'NaN', z = 0, yaw = 0", 'x = 5', 'level = 51', 'xp = -1', "hp = 'Infinity'", "talents = '[]'", "action_bar = '{}'"]) {
       await expect(sql(url, `update characters set ${bad} where id = $1`, [hero]), bad).rejects.toThrow(/check constraint/);
     }
   });
