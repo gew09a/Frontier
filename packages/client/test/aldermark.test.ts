@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest';
+import { CONTINENT, FLYING, ON_FOOT, SWIMMING, collisionForZone, contSlope, mulberry32, waterAt, type CollisionWorld, type SelfMove, type WireCommand } from '@frontier/shared';
+import { climbAngle } from '../src/input/steering.ts';
+import { EntityTrack, type InterpolatedPose } from '../src/net/Interpolation.ts';
+import { Prediction } from '../src/net/Prediction.ts';
+import { readSlash } from '../src/game/slash.ts';
+import { FakeServer, pipe } from './helpers.ts';
+
+const wire = (v: number): number => Math.round(v * 1e5) / 1e5;
+
+interface Walk { client: Prediction; server: FakeServer; frame(cmd: { x: number; z: number; yaw: number; jump?: boolean; my?: number; fast?: boolean }): void; ride(on: boolean): void; leap(dx: number, dz: number): void; metres: number; worst: number; swum: number; climbed: number }
+/** Client and server with a land of their own each, worked out by themselves, and `frames` of 1/60 s between them in each direction. */
+function walk(x: number, z: number, frames: number): Walk {
+  const here: CollisionWorld = collisionForZone(CONTINENT), there: CollisionWorld = collisionForZone(CONTINENT), client = new Prediction(here, x, z, 0), server = new FakeServer(x, z, 0, there);
+  server.round = wire;
+  const up = pipe<WireCommand[]>(frames, (c) => server.input(c)), down = pipe<SelfMove>(frames, (m) => { w.worst = Math.max(w.worst, client.reconcile(m)); });
+  let n = 0;
+  const w: Walk = {
+    client, server, metres: 0, worst: 0, swum: 0, climbed: 0,
+    frame(c) {
+      const { x: x0, y: y0, z: z0 } = client.state;
+      client.step(c.x, c.z, c.yaw, c.jump ?? false, c.my ?? 0, c.fast ?? false);
+      const s = client.state, d = Math.hypot(s.x - x0, s.z - z0);
+      w.metres += d; w.climbed += Math.max(0, s.y - y0);
+      if (s.mode === SWIMMING) w.swum += d;
+      if (client.unsent >= 2) up.send(client.takeBatch());
+      up.frame();
+      if (++n % 3 === 0) { server.tick(); down.send(server.move()); }
+      down.frame();
+    },
+    ride(on) { server.ride(client.ride(on), on); },
+    leap(dx, dz) { const p = { dx, dz, distance: 9, seconds: 0.42, hop: 4.6 }; if (client.flying) return; client.dash(++req, p); client.confirmDash(req); server.dash(client.seq, p); },
+  };
+  let req = 0;
+  return w;
+}
+
+/** Banks, cliffs, woods: a river bank, the feet of the mountains, the great forest, the coast. */
+const STARTS = [[-1530, 900], [1000, 300], [-2700, 200], [-3900, 1200], [1500, -2900], [-1700, 1900], [900, 1500], [-2300, -1500]] as const;
+
+describe('prediction on the continent', () => {
+  it('twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: never more than 5 cm off', () => {
+    let metres = 0, swum = 0, climbed = 0, worst = 0;
+    STARTS.forEach(([x, z], i) => {
+      const w = walk(x, z, i % 7), rng = mulberry32(100 + i);
+      let a = rng() * 6.28, left = 0, mx = 0, mz = 0, best = 0, since = 0;
+      // Stuck at a cliff or against a trunk nobody gets anywhere: turn round then, as a player would.
+      for (let n = 0; w.metres < 2550 && n < 60 * 1500; n++) {
+        if (left-- <= 0 || (n - since > 90 && w.metres - best < 2)) { a += (rng() - 0.5) * 3.4; left = 60 + rng() * 420; mx = Math.sin(a); mz = Math.cos(a); }
+        if (n - since > 90) { since = n; best = w.metres; }
+        // The sea is wide, and nobody is here for the swimming.
+        if (n % 30 === 0 && w.client.state.y < -3) a = Math.atan2(-w.client.state.x, -w.client.state.z);
+        w.frame({ x: mx, z: mz, yaw: a, jump: rng() < 0.012 });
+        if (rng() < 0.0015) w.leap(mx, mz);
+      }
+      metres += w.metres; swum += w.swum; climbed += w.climbed; worst = Math.max(worst, w.worst);
+      expect(w.worst, `from ${x}, ${z} at ${(i % 7) * 33} ms`).toBeLessThan(0.05);
+      expect(Math.hypot(w.client.state.x - w.server.state.x, w.client.state.z - w.server.state.z)).toBeLessThan(3);
+    });
+    console.log(`${(metres / 1000).toFixed(1)} km, ${climbed.toFixed(0)} m up, ${swum.toFixed(0)} m swum, worst correction ${(worst * 1000).toFixed(3)} mm`);
+    expect(metres).toBeGreaterThan(20_000); expect(swum).toBeGreaterThan(200); expect(climbed).toBeGreaterThan(500);
+  }, 400_000);
+
+  it('flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms', () => {
+    let metres = 0, worst = 0, landed = 0, rides = 0;
+    for (const frames of [0, 2, 4, 6]) {
+      const w = walk(...STARTS[frames]!, frames), rng = mulberry32(frames + 1), c = { x: 0, z: 0, yaw: 0, my: 0, fast: false };
+      for (let n = 0; n < 60 * 150; n++) {
+        if (n % 80 === 0) { const a = rng() * 6.28, p = rng() * 1.6 - 0.9; c.yaw = a; c.x = Math.sin(a) * (1 - Math.abs(p)); c.z = Math.cos(a) * (1 - Math.abs(p)); c.my = p; c.fast = rng() < 0.35; if (rng() < 0.2) c.x = c.z = 0; }
+        if (n % 700 === 30) { w.ride(!w.client.flying); rides++; }
+        w.frame(c);
+        if (w.client.state.mode === FLYING && w.client.state.grounded) landed++;
+      }
+      metres += w.metres; worst = Math.max(worst, w.worst);
+      expect(w.worst, `at ${frames * 33} ms`).toBeLessThan(0.05);
+    }
+    console.log(`${(metres / 1000).toFixed(1)} km flown and fallen, ${rides} times up or down, ${(landed / 60).toFixed(0)} s on the ground, worst correction ${(worst * 1000).toFixed(3)} mm`);
+    expect(metres).toBeGreaterThan(8000); expect(landed).toBeGreaterThan(0);
+  }, 200_000);
+
+  it('a mount the server does not grant is taken away again', () => {
+    const w = walk(-2850, 2300, 3);
+    for (let i = 0; i < 30; i++) w.frame({ x: 0, z: 0, yaw: 0 });
+    w.client.ride(true);
+    expect(w.client.flying).toBe(true);
+    for (let i = 0; i < 40; i++) w.frame({ x: 0, z: 0, yaw: 0 });
+    expect(w.client.state.mode).toBe(ON_FOOT); expect(w.client.state.grounded).toBe(true);
+  });
+
+  it('starts somewhere worth walking', () => { for (const [x, z] of STARTS) expect(waterAt(x, z)?.depth ?? 0, `${x}, ${z} (slope ${contSlope(x, z).toFixed(2)})`).toBeLessThan(6); });
+});
+
+describe('others in the air', () => {
+  it('are drawn at their height above the sea, smoothly at 120 m/s, over any ground', () => {
+    const t = new EntityTrack(), out: InterpolatedPose = { x: 0, z: 0, h: 0, alt: NaN, yaw: 0, vx: 0, vz: 0, vh: 0 };
+    for (let i = 0; i < 20; i++) t.push(i * 50, (i - 1) * 50, i * 6, 0, 40 + (i % 5) * 9, 0, 200 + i);
+    let last = -1;
+    for (let r = 200; r < 940; r += 7) { t.sample(r, 950, out); expect(out.alt).toBeCloseTo(200 + r / 50, 6); expect(out.x - last).toBeLessThan(last < 0 ? 999 : 1); expect(out.vx).toBeCloseTo(120, 6); last = out.x; }
+    // Down again: the ground carries them.
+    t.push(1000, 950, 114, 0, 0, 0);
+    t.sample(1000, 1000, out); expect(out.alt).toBeNaN();
+  });
+});
+
+describe('forward is where one looks', () => {
+  it('level at the usual angle, up and down beyond it, never backwards', () => {
+    expect(climbAngle(0.37)).toBe(-0); expect(climbAngle(0.3)).toBe(0);
+    expect(climbAngle(1.3)).toBeLessThan(-1); expect(climbAngle(-0.6)).toBeGreaterThan(0.9);
+    for (let p = -1.2; p <= 1.45; p += 0.05) expect(Math.cos(climbAngle(p))).toBeGreaterThan(0.15);
+  });
+});
+
+describe('slash commands', () => {
+  it('are told from chat, and say what is wrong with them', () => {
+    expect(readSlash('hello there')).toBeNull();
+    expect(readSlash('/fly')).toEqual({ t: 'fly', on: null }); expect(readSlash('/fly off')).toEqual({ t: 'fly', on: false });
+    expect(readSlash('/goto the pale waste')).toEqual({ t: 'dev', cmd: { k: 'goto', to: 'the pale waste' } });
+    expect(readSlash('/speed 4')).toEqual({ t: 'dev', cmd: { k: 'speed', factor: 4 } }); expect(readSlash('/speed')).toEqual({ t: 'dev', cmd: { k: 'speed', factor: 1 } });
+    for (const s of ['/speed 99', '/goto', '/dance', '/level x']) expect(readSlash(s), s).toMatchObject({ t: 'say', error: true });
+  });
+});
