@@ -8,6 +8,8 @@ import { resolveCollisions, type CollisionWorld } from './world.ts';
  * the mount gets there with a little weight, never through the ground or into the water, and comes
  * down softly by itself.
  */
+/** The body everybody flies on so far. */
+export const FLYING_MOUNT = 'mount_wyvern';
 /** Metres per second at the usual walking pace; whatever makes a walker faster or slower does the same up here. */
 export const FLY_SPEED = 30;
 /** Times that, with Shift. */

@@ -11,6 +11,7 @@ import type { CastPredictor } from './CastPredictor.ts';
 import type { EventDirector } from './combat/EventDirector.ts';
 import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { WorldChannel } from './WorldChannel.ts';
+import { landCollision, onLandBuilt } from './landCollision.ts';
 import { createNodeCollision, type NodeCollision } from './nodeCollision.ts';
 import type { GameEntity, GameState } from './State.ts';
 
@@ -87,7 +88,8 @@ export function createSession(d: SessionDeps): Session {
   };
 
   const collisionOf = (zone: ZoneDef): CollisionWorld =>
-    zone.id === 'frontier' ? (nodeCollision ??= createNodeCollision()).world : collisionForZone(zone);
+    zone.id === 'frontier' ? (nodeCollision ??= createNodeCollision()).world : zone.id === 'continent' ? landCollision() : collisionForZone(zone);
+  onLandBuilt(() => { if (world === landCollision()) prediction.collisionChanged(); });
 
   /** The full map comes before `welcome`, so the first frame already shows the right towns. */
   const onNodes = (m: Extract<ServerMsg, { t: 'world' }>) => {
@@ -197,6 +199,7 @@ export function createSession(d: SessionDeps): Session {
       case 'talk': bus.emit({ e: 'local:talk', npc: m.npc, who: m.who, text: m.text, tales: m.tales, services: m.services }); break;
       case 'tales': state.tales = { log: m.log, done: new Set(m.done) }; bus.emit({ e: 'local:tales' }); break;
       case 'places': state.seen = new Set(m.seen); bus.emit({ e: 'local:places' }); break;
+      case 'ways': state.ways = new Set(m.known); bus.emit({ e: 'local:ways', open: m.open ?? null }); break;
       case 'shop': state.shop = m.vendor ? { npc: m.npc, vendor: m.vendor, buyback: m.buyback } : null; bus.emit({ e: 'local:shop' }); break;
       case 'trainer': state.trainer = m.open ? m.npc : null; bus.emit({ e: 'local:trainer' }); break;
       case 'sieges': state.sieges = m.sieges; state.modifiers = m.modifiers; bus.emit({ e: 'local:sieges' }); break;
