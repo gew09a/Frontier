@@ -267,7 +267,7 @@ export function createGame(o: GameOptions) {
       const t = state.target;
       ring.update(dt, t, t ? Math.max(0.75, (t.view?.radius ?? t.radius) * 1.25) : 1, t ? ringColor(t) : 0);
     } else { closeSeeThrough(); backdrop?.(dt, now / 1000); }
-    env?.update(dt, now / 1000, focus);
+    env?.update(dt, now / 1000, focus, camera);
     spent('env');
     modules.update(dt, now);
     spent('modules');
