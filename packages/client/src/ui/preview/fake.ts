@@ -60,7 +60,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
   let taught: Known = {};
   const learn = (talents: Talents) => {
     const before = state.self.known, known = knownWith(taught, state.me.level, talents), classId = state.classId!;
-    Object.assign(state.self, { known, talents, bar: barAfter(state.self.bar, before, known) });
+    Object.assign(state.self, { known, talents, bar: state.self.bar.length ? barAfter(state.self.bar, before, known) : barAfter(defaultBar(taught), taught, known) });
     Object.assign(state, { build: plainBuild(classId, known, talents), bar: state.self.bar });
   };
 

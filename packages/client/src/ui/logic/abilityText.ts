@@ -112,6 +112,12 @@ export function facts(def: PlayerAbilityDef): string[] {
   return out;
 }
 
+/** The two things one looks for in a list: what it costs, and how long one waits for it. */
+export function gist(def: PlayerAbilityDef): string {
+  const wait = def.castMs > 0 ? `${seconds(def.castMs)} cast` : def.cooldownMs > 0 ? `${seconds(def.cooldownMs)} cooldown` : 'Instant';
+  return def.cost > 0 ? `${def.cost} ${CLASSES[def.classId].resource.name} · ${wait}` : wait;
+}
+
 const share = (mult: number): string => { const v = Math.round((mult - 1) * 1000) / 10; return `${v < 0 ? '−' : '+'}${Math.abs(v)}%`; };
 /** What an aura says, in the numbers of whoever put it there; `stacks` of it. */
 export function auraWords(def: AuraDef, stacks = 1): string {

@@ -95,6 +95,7 @@ export const RANGER_FX: Readonly<Record<string, AbilityFx>> = {
 
   // ── Packbond ──
   call_hound: {
+    cast: { anchor: 'head', gather: { shape: 'shard', ramp: 'wind', rate: [3, 12], r: 0.7, size: 0.04, long: 2.4, glow: 0.4, stage: [2, 0.4] } },
     release: shout('wind', 0.9),
   },
   sic_em: {

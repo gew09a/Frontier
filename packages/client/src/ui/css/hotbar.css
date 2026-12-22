@@ -1,7 +1,8 @@
 /* Two rows of twelve, the second above the first and smaller. --cell is the size of a place in the first. */
 .hb { --cell: 46px; position: absolute; left: 50%; bottom: 29px; translate: -50% 0; display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
 .hb__row { display: flex; align-items: flex-end; gap: 4px; }
-.hb__row--2 { display: none; padding-right: calc((var(--cell) - 38px) * 1); }
+/* Each place stands over the one below it. */
+.hb__row--2 { display: none; gap: 12px; padding-right: 4px; }
 .hb__row--2.is-open { display: flex; }
 .hud .hb__slot { position: relative; width: var(--cell); height: var(--cell); flex: none; touch-action: manipulation; }
 .hud .hb__slot--small { width: 38px; height: 38px; }

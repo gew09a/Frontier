@@ -30,7 +30,7 @@ describe('every new thing can be seen and heard', () => {
     for (const a of Object.values(ABILITIES)) {
       const fx = fxFor(a.id)!, s = soundsFor(a.id, a);
       expect(Object.keys(fx).length, a.id).toBeGreaterThan(0);
-      if (a.castMs > 0 && a.id !== 'call_hound') expect(fx.cast, `${a.id} builds up`).toBeDefined();
+      if (a.castMs > 0) expect(fx.cast, `${a.id} builds up`).toBeDefined();
       if (a.projectileSpeed > 0) expect(fx.bolt, `${a.id} flies`).toBeDefined();
       if (a.id !== 'defensive_stance') expect(Object.keys(s).length, `${a.id} is heard`).toBeGreaterThan(0);
     }
@@ -83,7 +83,9 @@ describe('the talent window', () => {
   it('lays points out, takes them back, and never touches what is learned', () => {
     const top = TREES.warrior[0]!.talents.find((t) => t.row === 0)!, deep = TREES.warrior[0]!.talents.find((t) => t.row === 1 && !t.needs)!;
     let draft = NO_TALENTS;
-    for (let i = 0; i < 5; i++) { expect(unspend('warrior', 20, draft, NO_TALENTS, top.id)).toBe(i === 0 ? null : unspend('warrior', 20, draft, NO_TALENTS, top.id)); const next = spend('warrior', 20, draft, TREES.warrior[0]!.talents.filter((t) => t.row === 0)[i % 2]!.id); if (next) draft = next; }
+    expect(unspend('warrior', 20, draft, NO_TALENTS, top.id), 'nothing to take back yet').toBeNull();
+    for (let i = 0; i < 5; i++) draft = spend('warrior', 20, draft, TREES.warrior[0]!.talents.filter((t) => t.row === 0)[i % 2]!.id)!;
+    expect(unspend('warrior', 20, draft, NO_TALENTS, top.id)![top.id]).toBe(draft[top.id]! - 1);
     expect(pointsLeft(20, draft)).toBe(talentPoints(20) - 5);
     const further = spend('warrior', 20, draft, deep.id)!;
     expect(further[deep.id]).toBe(1);

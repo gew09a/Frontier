@@ -113,11 +113,11 @@
 .is-locked.is-teach .hb__frame { background-image: var(--frame-slot); }
 .is-teach .hb__lv { color: #ffdc7e; }
 .is-locked.is-teach .hb__key { opacity: 1; }
-/* Two more slots need room: the frames beside the bar step back. */
+/* Twelve places need room: the frames beside the bar step back. */
 .uf { width: 292px; }
-.uf--me { right: calc(50% + 280px); }
-.uf--target { left: calc(50% + 280px); }
-.xp { width: 552px; }
+.uf--me { right: calc(50% + 338px); }
+.uf--target { left: calc(50% + 338px); }
+.xp { width: 648px; }
 .hud.is-narrow .menu { bottom: 112px; }
 .hud.is-narrow :is(.toasts, .win--loot) { right: 70px; }
 

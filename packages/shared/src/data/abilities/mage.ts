@@ -92,13 +92,13 @@ export const MAGE: readonly PlayerAbilityDef[] = [
   talented({
     ...INSTANT, id: 'flashfire', name: 'Flashfire', classId: 'mage', slot: 20, levelReq: 15,
     desc: 'Breathe out a sheet of flame, {r} m deep: {dmg} damage to everything in front of you, a quarter more to whatever is burning already.',
-    school: 'fire', target: 'none', area: { k: 'frontCone', r: 9, angle: Math.PI * 0.42, maxTargets: 8 }, range: 0, cooldownMs: 8000, cost: 20, impactDelayMs: 140,
-    effects: [{ t: 'damage', base: 10, coeff: 1.2, vs: { burning: 1.25 } }],
+    school: 'fire', target: 'none', area: { k: 'frontCone', r: 9, angle: Math.PI * 0.42, maxTargets: 8 }, range: 0, cooldownMs: 9000, cost: 20, impactDelayMs: 140,
+    effects: [{ t: 'damage', base: 10, coeff: 0.85, vs: { burning: 1.25 } }],
     fx: { cast: 'throw', tier: 'large' },
   }),
   talented({
     ...SELF, id: 'stoke', name: 'Stoke the Coals', classId: 'mage', slot: 21, levelReq: 25,
-    desc: 'Your next two Firebolts or Meteors within {sec} sec need no casting and do 15% more damage.',
+    desc: 'Your next two Firebolts or Meteors within {sec} sec need no casting and do 10% more damage.',
     school: 'fire', cooldownMs: 45_000,
     effects: [{ t: 'aura', aura: 'stoked', on: 'self' }],
     fx: { cast: 'bless', tier: 'medium' },
@@ -116,7 +116,7 @@ export const MAGE: readonly PlayerAbilityDef[] = [
     ...SPELL, id: 'splinters', name: 'Splinters', classId: 'mage', slot: 23, levelReq: 15,
     desc: '{n} splinters of nothing in particular, {dmg} damage each. A slowed target cannot get out of the way: a quarter more.',
     school: 'arcane', cooldownMs: 9000, cost: 24, projectileSpeed: 40, repeat: { times: 5, everyMs: 150 },
-    effects: [{ t: 'damage', base: 2.5, coeff: 0.31, vs: { slowed: 1.25 } }],
+    effects: [{ t: 'damage', base: 2.5, coeff: 0.36, vs: { slowed: 1.25 } }],
     fx: { cast: 'throw', tier: 'small' },
   }),
   talented({

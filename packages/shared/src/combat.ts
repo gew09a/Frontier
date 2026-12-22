@@ -42,7 +42,7 @@ export function playerStats(classId: ClassId, level: number, { gear = [], talent
  */
 const ANSWER_FROM = 10;
 /** Per level above that: of health, and of power. Players hit harder, but get hurt for the same share of their health. */
-const ANSWER_HP = 0.0235, ANSWER_POWER = 0.004;
+const ANSWER_HP = 0.03, ANSWER_POWER = 0.008;
 export const enemyAnswer = (level: number): { hp: number; power: number } => { const l = Math.max(0, level - ANSWER_FROM); return { hp: 1 + ANSWER_HP * l, power: 1 + ANSWER_POWER * l }; };
 
 export function enemyStats(def: EnemyDef, level: number): CombatStats {

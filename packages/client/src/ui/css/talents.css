@@ -78,10 +78,9 @@
 .tal__foot { display: flex; align-items: center; gap: 9px; min-height: 40px; margin-top: 7px; }
 .tal__note { font-size: 13.5px; color: var(--on-parch-dim); }
 .tal__foot .coins { order: 1; color: var(--on-parch); }
-.tal__foot .btn { order: 2; }
-.tal__foot .btn:nth-of-type(1) { margin-left: auto; }
-.tal__note { margin-right: auto; }
-.hud .tal__foot .btn:nth-of-type(1) { margin-left: 0; }
+.tal__foot .btn { order: 3; }
+/* Pushes the buttons to the right, whichever of them are there. */
+.tal__foot::after { content: ""; order: 2; flex: 1; }
 .hud .btn--learn { font-size: 16px; padding: 6px 24px 7px; background: linear-gradient(#c5ee8f 0 12%, #7cbf3c 12% 52%, #5f9c2b 52%); }
 
 .tip .is-gold { color: #ffd98a; font-size: 13px; }

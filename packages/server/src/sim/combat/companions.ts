@@ -11,9 +11,11 @@ import { canSee, edgeDistance, livingEnemy, snapshotAttacker } from './rules.ts'
  * the owner's strength. Nobody can hurt it and nobody tries: its threat, its credit and its luck are the
  * owner's. That keeps it out of the enemies' heads altogether, which know only players.
  */
-const BITE = { everyMs: 1700, base: 3, coeff: 0.44, reach: 1.9, impactMs: 220 } as const;
+const BITE = { everyMs: 1700, base: 2, coeff: 0.29, reach: 1.9, impactMs: 220 } as const;
 /** Those who come back for a while are only half there. */
 const PACK_SHARE = 0.75;
+/** It grows up with its owner: half a dog at level 5, a whole one from 45 on. */
+const grown = (level: number): number => Math.min(1, 0.5 + 0.0125 * Math.max(0, level - 5));
 /** People look at whoever holds the lead. */
 const THREAT_SHARE = 0.4;
 const RUN = 9.2, AMBLE = 1.12;
@@ -65,7 +67,7 @@ function heel(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
 /** The owner's strength, in the hound's teeth. */
 function teeth(p: PlayerEntity, e: NpcEntity, by: Attacker = snapshotAttacker(p)): Attacker {
   const { pet } = talentMods(p.talents);
-  return { ...by, id: e.id, owner: p.id, done: by.done * (1 + pet.damage) * (e.pack!.until === Infinity ? 1 : PACK_SHARE), crit: by.crit + pet.crit, critMult: by.critMult + pet.critDamage, threat: by.threat * THREAT_SHARE };
+  return { ...by, id: e.id, owner: p.id, done: by.done * grown(p.level) * (1 + pet.damage) * (e.pack!.until === Infinity ? 1 : PACK_SHARE), crit: by.crit + pet.crit, critMult: by.critMult + pet.critDamage, threat: by.threat * THREAT_SHARE };
 }
 
 const orders = new Map<string, Payload>();

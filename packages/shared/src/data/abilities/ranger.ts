@@ -85,7 +85,7 @@ export const RANGER: readonly PlayerAbilityDef[] = [
     ...SHOT, id: 'last_word', name: 'Last Word', classId: 'ranger', slot: 20, levelReq: 15,
     desc: 'One arrow, no draw, {dmg} damage. More than twice as much to an enemy below 35% health.',
     range: 28, cooldownMs: 9000, cost: 25, projectileSpeed: 64,
-    effects: [{ t: 'damage', base: 9, coeff: 1.15, vs: { weak: 2.2 } }],
+    effects: [{ t: 'damage', base: 9, coeff: 1.0, vs: { weak: 2.2 } }],
     fx: { cast: 'shoot', tier: 'medium' },
   }),
   talented({
@@ -108,14 +108,14 @@ export const RANGER: readonly PlayerAbilityDef[] = [
     ...MELEE, id: 'long_knife', name: 'Long Knife', classId: 'ranger', slot: 23, levelReq: 5,
     desc: 'Up close, where the bow is no use: {dmg} damage. Builds {gain} Focus.',
     range: 3.6, cooldownMs: 3500, impactDelayMs: 120,
-    effects: [{ t: 'damage', base: 7, coeff: 0.95 }, { t: 'resource', amount: 15 }],
+    effects: [{ t: 'damage', base: 7, coeff: 0.7 }, { t: 'resource', amount: 10 }],
     fx: { cast: 'cut', tier: 'small' },
   }),
   talented({
     ...MELEE, id: 'flense', name: 'Flense', classId: 'ranger', slot: 24, levelReq: 15,
     desc: 'Two cuts, {dmg} damage each. A poisoned enemy takes 35% more.',
     range: 3.6, cost: 35, impactDelayMs: 110, repeat: { times: 2, everyMs: 150 },
-    effects: [{ t: 'damage', base: 4.5, coeff: 0.68, vs: { poisoned: 1.35 } }],
+    effects: [{ t: 'damage', base: 4.5, coeff: 0.42, vs: { poisoned: 1.35 } }],
     fx: { cast: 'cut', tier: 'medium' },
   }),
   talented({
@@ -129,7 +129,7 @@ export const RANGER: readonly PlayerAbilityDef[] = [
     ...INSTANT, id: 'knife_dance', name: 'Knife Dance', classId: 'ranger', slot: 26, levelReq: 40,
     desc: 'Spin through everything within {r} m, {n} times, for {dmg} damage each. For the next 8 sec Flense costs nothing and you move 20% faster.',
     school: 'physical', target: 'none', area: { k: 'aroundSelf', r: 6, maxTargets: 10 }, range: 0, cooldownMs: 60_000, impactDelayMs: 140, repeat: { times: 3, everyMs: 230 },
-    effects: [{ t: 'damage', base: 7, coeff: 0.85 }, { t: 'aura', aura: 'knife_dance', on: 'self' }],
+    effects: [{ t: 'damage', base: 7, coeff: 0.7 }, { t: 'aura', aura: 'knife_dance', on: 'self' }],
     fx: { cast: 'swing', tier: 'large' },
   }),
 
@@ -145,7 +145,7 @@ export const RANGER: readonly PlayerAbilityDef[] = [
     ...SHOT, id: 'sic_em', name: 'Sic \'Em', classId: 'ranger', slot: 28, levelReq: 15,
     desc: 'The hound leaps at the target: {strike} damage, and a bite that bleeds for {sec} sec.',
     range: 28, cooldownMs: 9000, cost: 20, projectileSpeed: 0, impactDelayMs: 260, needsPet: true,
-    effects: [{ t: 'pet', order: 'strike', base: 9, coeff: 1.25, aura: 'hound_bite' }],
+    effects: [{ t: 'pet', order: 'strike', base: 9, coeff: 0.95, aura: 'hound_bite' }],
     fx: { cast: 'shout', tier: 'small' },
   }),
   talented({
@@ -157,7 +157,7 @@ export const RANGER: readonly PlayerAbilityDef[] = [
   }),
   talented({
     ...SELF, id: 'both_of_us', name: 'Both of Us', classId: 'ranger', slot: 30, levelReq: 25,
-    desc: 'For {sec} sec you do 12% more damage and the hound bites 40% faster.',
+    desc: 'For {sec} sec you do 6% more damage and the hound bites 30% faster.',
     school: 'nature', cooldownMs: 60_000, needsPet: true,
     effects: [{ t: 'aura', aura: 'both_of_us', on: 'self' }],
     fx: { cast: 'shout', tier: 'medium' },

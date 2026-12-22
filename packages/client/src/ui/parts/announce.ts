@@ -1,4 +1,4 @@
-import { ABILITIES, abilitiesForClass, AREAS, CLASSES, type AreaId, type NodeId } from '@frontier/shared';
+import { ABILITIES, abilitiesForClass, AREAS, CLASSES, FIRST_TALENT_LEVEL, type AreaId, type NodeId } from '@frontier/shared';
 import { animate, div, h, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { keyOfEntry } from '../logic/barKeys.ts';
@@ -139,9 +139,10 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     lvTitle(`Level ${ev.lvl}`);
     gains.replaceChildren();
     for (const [n, what] of [[c.hp.perLevel, 'Health'], [c.power.perLevel, 'Power'], [c.armor.perLevel, 'Armor']] as const) h('span', 'lvup__gain', gains, { text: `+${Math.round(n)} ${what}` });
-    const news = (icon: string, what: string, how: string) => {
+    if (ev.lvl >= FIRST_TALENT_LEVEL) h('span', 'lvup__gain', gains, { text: '+1 Talent point' });
+    const news = (icon: string, what: string, how: string, family: 'ab' | 'gl' = 'ab') => {
       const row = div('lvup__new', gains);
-      div(`lvup__icon ${iconClass('ab', icon)}`, row);
+      div(`lvup__icon ${iconClass(family, icon)}`, row);
       const t = div('', row);
       div('lvup__what', t, what);
       div('lvup__how', t, how);
@@ -150,6 +151,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     // Where nobody teaches, a level brings its ability with it.
     for (const a of abilitiesForClass(cls)) if (a.levelReq === ev.lvl && known[a.id] && ev.lvl > 1) news(a.id, a.name, `Press ${keyOfEntry(state.bar, a.id, ui.key)}`);
     if (lessons[0]) news(lessons[0].abil, lessons.length > 1 ? `${lessons.length} new lessons` : lessonName(lessons[0]), lessons.length > 1 ? `${lessons.map(lessonName).join(', ')}. See your trainer` : 'Your trainer will teach you now');
+    if (ev.lvl === FIRST_TALENT_LEVEL) news('talents', 'Your first talent point', 'Press N to decide what becomes of you', 'gl');
     lvShown(true);
     zoneUntil = 0;
     const ms = state.self?.combat ? LEVEL_FIGHT_MS : LEVEL_MS;

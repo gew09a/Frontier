@@ -1,7 +1,7 @@
 import { BAR_ROW, moved, placeNew, type Build } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
-import { facts } from '../logic/abilityText.ts';
+import { gist } from '../logic/abilityText.ts';
 import { keyOfEntry } from '../logic/barKeys.ts';
 import { bookPages, type BookLine } from '../logic/book.ts';
 import type { Drag } from '../parts/drag.ts';
@@ -35,7 +35,7 @@ export function createSpellbook(ui: Ui, drag: Drag): Part {
     const t = div('spell__t', el);
     div('spell__name', t, have ? rankedName(def, rank) : def.name);
     const now = have ? state.ability(def.id) ?? def : def;
-    div('spell__sub', t, have ? facts(now).slice(0, 3).join(' · ') : missing);
+    div('spell__sub', t, have ? gist(now) : missing);
     const key = have ? keyOfEntry(state.bar, def.id, ui.key) : '';
     if (key) div('keycap spell__key', el, key);
     ui.tips.attach(el, (tip) => abilityTip(tip, ui, def.id, !have ? '' : key ? 'Drag it to another place, or focus it and press the key it should have' : 'Drag it onto the bar, or click'), 'right');

@@ -33,13 +33,23 @@ export function prepare(a: Arena, s: SimPlayer, level: number, tree: TreeDef | n
   p.self.res = p.classId === 'warrior' ? 0 : p.self.mres;
 }
 
+/** These talents, whether or not anybody could have them: for finding out what one of them is worth. */
+function only(a: Arena, { p }: SimPlayer, level: number, talents: Talents): void {
+  p.talents = talents;
+  p.build = plainBuild(p.classId, knownWith(p.skills!, level, talents), talents);
+  p.self.known = p.build.known;
+  recalcStats(p);
+  p.hp = p.stats.maxHp;
+  if (!p.build.known.call_hound) dismissHound(a.zone, p);
+}
+
 const mean = (v: readonly number[]): number => v.reduce((n, x) => n + x, 0) / Math.max(1, v.length);
 
 /** Things that stand there and take it. `foes` of them, close together. The first one's health falls as it would in a fight of this length. */
 function dummies(classId: ClassId, level: number, foes: number, seed: number): { a: Arena; s: SimPlayer; e: EnemyEntity } {
   const a = createArena(emptyField(Array.from({ length: foes }, (_, i) => ({ enemy: 'skirmisher' as EnemyId, x: i === 0 ? 0 : Math.sin(i * 1.7) * 1.6, z: i === 0 ? 0 : -Math.abs(Math.cos(i * 1.7) * 1.2), roam: 0, level }))), seed);
   for (const e of a.zone.enemies.values()) { e.stats = { ...e.stats, maxHp: 1e9 }; e.hp = 1e9; e.def = { ...e.def, abilities: [], speed: 0, auto: { ...e.def.auto, range: 0.1 }, leashRadius: 1e9 }; }
-  return { a, s: a.join(classId, 0, classId === 'warrior' ? 2.4 : 14), e: a.enemy('skirmisher') };
+  return { a, s: a.join(classId, 0, classId === 'warrior' ? 2.4 : classId === 'mage' ? 8 : 14), e: a.enemy('skirmisher') };
 }
 
 /** Damage a second over a fight of `seconds`, dummies going from full to dead. */
@@ -47,7 +57,7 @@ export function output(classId: ClassId, level: number, tree: TreeDef | null, { 
   return mean(Array.from({ length: runs }, (_, i) => {
     const { a, s, e } = dummies(classId, level, foes, i + 1);
     prepare(a, s, level, tree);
-    if (exactly) { const { p } = s; p.talents = exactly; p.build = plainBuild(classId, knownWith(p.skills!, level, exactly), exactly); p.self.known = p.build.known; recalcStats(p); if (!p.build.known.call_hound) dismissHound(a.zone, p); }
+    if (exactly) only(a, s, level, exactly);
     if (close) { s.p.move.z = 2.2; a.zone.grid.update(s.p); }
     s.p.god = true;
     a.run(1000);
@@ -63,13 +73,14 @@ export function output(classId: ClassId, level: number, tree: TreeDef | null, { 
 }
 
 /** How much of what a guard is dealt really arrives, stance on, using what they have. Lower is better. Blows and spells three to one. */
-export function survival(level: number, tree: TreeDef | null, seconds = 90, runs = 3): number {
+export function survival(level: number, tree: TreeDef | null, seconds = 90, runs = 3, exactly?: Talents): number {
   return mean(Array.from({ length: runs }, (_, i) => {
     const { a, s, e } = dummies('warrior', level, 1, i + 1), { p } = s;
     prepare(a, s, level, tree);
+    if (exactly) only(a, s, level, exactly);
     s.cast('defensive_stance');
     a.run(400);
-    const by = snapshotAttacker(e), blow = p.stats.maxHp * 0.045;
+    const by = snapshotAttacker(e), blow = p.stats.maxHp * 0.08;
     let taken = 0, n = 0, next = a.now;
     const from = a.now;
     a.run(seconds * 1000, () => {

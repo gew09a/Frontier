@@ -13,7 +13,7 @@ import { gap, open } from './rotations.ts';
 /** What a point of Rage, Mana or Focus is worth, in shares of one's Power: about what the next best use of it would do. */
 const WORTH = { warrior: 0.02, mage: 0.006, ranger: 0.014 } as const;
 /** Pressed as soon as they are ready and there is something to fight: they make everything after them better. */
-const BOONS = new Set(['rouse', 'blood_up', 'red_work', 'stoke', 'held_breath', 'both_of_us', 'old_pack', 'mark_prey', 'eye_of_storm', 'knife_dance', 'pyre', 'hollow_star']);
+const BOONS = new Set(['rouse', 'blood_up', 'red_work', 'stoke', 'held_breath', 'both_of_us', 'old_pack', 'mark_prey', 'eye_of_storm', 'knife_dance', 'pyre', 'hollow_star', 'clear_mind']);
 /** Never worth it for the damage: they are for other moments. */
 const NOT_NOW = new Set(['taunt', 'defensive_stance', 'grit', 'brace', 'last_stone', 'no_one_passes', 'blink', 'disengage', 'lull', 'smoke_pot', 'field_dressing', 'glass_ward', 'call_hound', 'shield_bash', 'hush', 'rattling_shot', 'frost_nova', 'stillness', 'pinning_shot', 'worry_heels', 'hobble']);
 
@@ -42,7 +42,7 @@ function worth(a: Arena, s: SimPlayer, e: Entity, def: Ability, foes: number): n
   return sum - def.cost * resource;
 }
 
-const isReady = (a: Arena, s: SimPlayer, def: Ability): boolean => (s.p.self.cds[def.id] ?? 0) <= a.now + 40 && s.p.self.res >= def.cost && (!def.needsPet || s.p.self.pet !== null) && s.p.casting?.def.id !== def.id;
+const isReady = (a: Arena, s: SimPlayer, def: Ability): boolean => (s.p.self.cds[def.id] ?? 0) <= a.now + 40 && s.p.self.res >= def.cost && (!def.needsPet || s.p.self.pet !== null) && !(def.cooldownMs > 0 && s.p.casting?.def.id === def.id);
 export const inHand = (s: SimPlayer, id: string): Ability | null => (s.p.build.known[id] ? resolveAbility(id, s.p.build, empowering(id, s.p.activeAuras.map((x) => x.def.id))) : null);
 
 /** One decision per tick. `foes`: how many stand close together. */
@@ -54,7 +54,7 @@ export function playGreedy(a: Arena, s: SimPlayer, e: EnemyEntity, foes = 1): vo
   const near = gap(s, e), busy = s.p.casting !== null;
   let best: Ability | null = null, most = 0;
   for (const d of abilitiesForClass(s.p.classId)) {
-    if (NOT_NOW.has(d.id)) continue;
+    if (NOT_NOW.has(d.id) || (d.id === 'clear_mind' && s.p.self.res > s.p.self.mres * 0.45)) continue;
     const def = inHand(s, d.id);
     if (!def || !isReady(a, s, def) || (def.range > 0 && near > def.range - 0.5) || (def.area.k === 'aroundSelf' && !def.allies && near > def.area.r - 0.3) || (def.area.k === 'frontCone' && near > def.area.r - 0.3)) continue;
     // Boons that would run out unused wait for what they are for.
