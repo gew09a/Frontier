@@ -1,4 +1,4 @@
-import { FOOTPRINTS, mulberry32, type ScatterKind, type Structure, type StructureKind, type ValeStructureKind } from '@frontier/shared';
+import { FOOTPRINTS, isGrowth, mulberry32, type ScatterKind, type Structure, type StructureKind, type ValeStructureKind } from '@frontier/shared';
 import { PAL } from './palette.ts';
 import { rock, shard, xf, type V3 } from '../../materials/geo/index.ts';
 import type { Detail } from './carpentry.ts';
@@ -17,6 +17,8 @@ import { angelStatue, banditTent, barricade, brokenTower, castleGate, castleTowe
 import { archeryButt, barrels, cart, crates, flowerBed, hedge, lampPost, noticeBoard, signpost, trainingDummy, weaponRack } from './vale/street.ts';
 import { armory, fountain, inn, mageTower, store } from './vale/town.ts';
 import type { Harm } from './wreck.ts';
+import { DRESS_KIT, GROWTH_KIT } from './biomes/kinds.ts';
+import type { DressKind } from './biomes/types.ts';
 
 /** Column of smoke or steam a structure gives off: local position, puff size, how dark. */
 export interface Plume { at: V3; size: number; soot: number; /** Column height factor; siege fires are seen across the map. */ tall?: number }
@@ -29,7 +31,7 @@ export interface KitEntry {
 }
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
-export type KitId = StructureKind | 'fresh_grave' | 'ash_tower' | 'bush' | ScatterKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel';
+export type KitId = StructureKind | 'fresh_grave' | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel';
 /** What a Metropolis builds where a City would build something plainer. Same footprints. */
 const METRO: Readonly<Partial<Record<StructureKind, KitId>>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', townhouse: 'metro_house', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel' };
 
@@ -51,6 +53,8 @@ const VALE_KIT: Readonly<Record<ValeStructureKind, KitEntry>> = {
 const BUSHES: readonly Leaves[] = [BEECH, RUSSET, HEMLOCK, ['#4c3a47', '#725868', '#93788a'], SICKLY];
 
 export const KIT: Readonly<Record<KitId, KitEntry>> = {
+  // What grows on the continent, and the small things that lie about there.
+  ...GROWTH_KIT, ...DRESS_KIT,
   ...VALE_KIT, fresh_grave: many(3, freshGrave),
   waystone: one(waystone), campfire: one(campfire, smoke(0, 1.5, 0, 0.13, 0.2)), tent: many(3, campTent),
   cottage: many(3, cottage, (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), longhouse: many(2, longhouse, () => smoke(2.2, 7.3, 0, 0.6)), storehouse: one(storehouse),
@@ -73,10 +77,10 @@ export const KIT: Readonly<Record<KitId, KitEntry>> = {
   obsidian: many(3, (v, d) => (d ? [part(shard(mulberry32(v + 5), 3.3, 0.6, 4, 0.12), { c: PAL.obsidian, v: 0.1, top: 0.3 })] : shards(3.2, 70 + v * 9, 5, v !== 1))),
 };
 
-/** Kinds that only ever stand in Briarvale. */
-const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), 'fresh_grave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree']);
+/** Kinds that never stand on the old frontier. */
+const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), 'fresh_grave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[])]);
 /** Everything the frontier may need, wrecks aside. Briarvale names its own kinds. */
-export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(KIT) as KitId[]).filter((k) => !VALE_ONLY.has(k));
+export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(KIT) as KitId[]).filter((k) => !VALE_ONLY.has(k) && !isGrowth(k));
 
 /** Kinds a siege can visibly hurt. Waystone and storehouse always stand: respawn and quests depend on them. */
 const HURT: ReadonlySet<StructureKind> = new Set(['cottage', 'longhouse', 'smithy', 'market', 'chapel', 'townhouse', 'guildhall', 'windmill', 'field', 'well', 'palisade', 'palisade_gate', 'stone_wall', 'stone_gate', 'watchtower', 'round_tower', 'keep', 'grand_spire', 'statue', 'banner']);

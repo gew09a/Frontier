@@ -1,4 +1,4 @@
-import { FOOTPRINTS, structureColliders, type ScatterKind, type ScatterProp, type Structure, type StructureKind } from '../frontier/layout.ts';
+import { FOOTPRINTS, structureColliders, type HomeScatterKind, type ScatterKind, type ScatterProp, type Structure, type StructureKind } from '../frontier/layout.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import type { Collider } from '../world.ts';
 import { valeGround, type ValeGround } from './ground.ts';
@@ -189,12 +189,12 @@ export const VALE_STRUCTURES: readonly Structure[] = list;
 // ── Trees and rocks ─────────────────────────────────────────────────────────────
 
 /** Girth and height at scale 1: exactly what the models are built to. The first row is what grows under the others. */
-const BASE: Readonly<Record<ScatterKind, { r: number; h: number }>> = {
+const BASE: Readonly<Record<HomeScatterKind, { r: number; h: number }>> = {
   tree: { r: 0.55, h: 5.5 }, pine: { r: 0.5, h: 6.5 }, deadtree: { r: 0.45, h: 4 }, boulder: { r: 1.2, h: 2.2 }, obsidian: { r: 0.9, h: 3 },
   oak: { r: 1.3, h: 26 }, beech: { r: 0.9, h: 29 }, fir: { r: 0.8, h: 32 }, snag: { r: 0.75, h: 18 }, birch: { r: 0.45, h: 19 }, willow: { r: 1.1, h: 16 }, webtree: { r: 0.8, h: 28 },
 };
 const YOUNG: ReadonlySet<ScatterKind> = new Set(['tree', 'pine', 'deadtree', 'boulder']);
-type Mix = readonly (readonly [ScatterKind, number])[];
+type Mix = readonly (readonly [HomeScatterKind, number])[];
 /** What grows where, as odds that add up to one. */
 const MIXES: Readonly<Record<'web' | 'grave' | 'blight' | 'shore' | 'stone' | 'forest' | 'pine' | 'heath' | 'farm' | 'meadow', Mix>> = {
   forest: [['beech', 0.48], ['oak', 0.30], ['birch', 0.10], ['tree', 0.06], ['boulder', 0.06]], pine: [['fir', 0.72], ['pine', 0.08], ['birch', 0.05], ['snag', 0.04], ['boulder', 0.11]],
