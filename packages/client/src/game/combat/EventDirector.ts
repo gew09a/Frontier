@@ -93,7 +93,7 @@ function subject(ev: GameEvent): number {
 export function timeline(ev: GameEvent, selfId: number): Line {
   switch (ev.e) {
     // Warnings are for dodging and interrupting. Every millisecond belongs to the player.
-    case 'tele': case 'teleStop': case 'castStart': case 'castStop': return 'now';
+    case 'tele': case 'teleStop': case 'haz': case 'hazStop': case 'castStart': case 'castStop': return 'now';
     case 'fire': return ev.src === selfId || ev.target === selfId || (abilityOf(ev.abil)?.castMs ?? 0) > 0 ? 'now' : 'past';
     case 'dmg': case 'heal': return ev.src === selfId || ev.dst === selfId || (abilityOf(ev.abil)?.castMs ?? 0) > 0 ? 'now' : 'past';
     case 'aura': return ev.dst === selfId || ev.src === selfId ? 'now' : 'past';

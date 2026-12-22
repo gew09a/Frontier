@@ -1,10 +1,11 @@
 import {
   AREAS, CLASSES, ENEMIES, NODES, PLAYER_RADIUS, ZONES, areaAt, nodeAt,
-  type AreaId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type ZoneDef, type ZoneId,
+  type AreaId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, ShopView, TaleView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
+import type { InviteView, PartyView } from './party/partyState.ts';
 
 /** Client entity plus the bookkeeping only the game core touches. */
 export interface GameEntity extends ClientEntity {
@@ -80,6 +81,11 @@ export class GameState implements ClientState {
   modifiers: readonly WireModifier[] = [];
   currentNode: NodeId | null = null;
   interactId: number | null = null;
+  party: PartyView | null = null;
+  invite: InviteView | null = null;
+  dungeon: WireDungeon | null = null;
+  /** The newest vitals, for a roster that comes after them. */
+  vitals: readonly WireVitals[] = [];
   /** The map outlives a visit to the sandbox: after joining, the server only sends what changes. */
   private map: WorldView | null = null;
 
@@ -124,6 +130,10 @@ export class GameState implements ClientState {
     this.modifiers = [];
     this.currentNode = null;
     this.interactId = null;
+    this.party = null;
+    this.invite = null;
+    this.dungeon = null;
+    this.vitals = [];
   }
 
   /** Which node am I in? Sticky, or a banner would flicker for someone fighting on the border. */

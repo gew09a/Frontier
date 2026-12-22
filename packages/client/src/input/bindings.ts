@@ -32,8 +32,12 @@ export const ACTIONS = {
   targetNext: { label: 'Next enemy', hold: false, keys: ['Tab'] },
   targetPrev: { label: 'Previous enemy', hold: false, keys: ['Shift+Tab'] },
   targetSelf: { label: 'Target yourself', hold: false, keys: ['F1'] },
+  party2: { label: 'Target party member 2', hold: false, keys: ['F2'] },
+  party3: { label: 'Target party member 3', hold: false, keys: ['F3'] },
+  party4: { label: 'Target party member 4', hold: false, keys: ['F4'] },
+  party5: { label: 'Target party member 5', hold: false, keys: ['F5'] },
   cancel: { label: 'Stop cast / clear target', hold: false, keys: ['Escape'] },
-  debugOverlay: { label: 'Debug overlay', hold: false, keys: ['F3'] },
+  debugOverlay: { label: 'Debug overlay', hold: false, keys: ['F8'] },
 } as const satisfies Record<string, { label: string; hold: boolean; keys: readonly string[] }>;
 
 export type ActionId = keyof typeof ACTIONS;

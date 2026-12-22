@@ -1,5 +1,5 @@
 import {
-  ABILITIES, THINGS, abilitiesForClass, lineOfSightBlocked,
+  ABILITIES, DUNGEONS, THINGS, abilitiesForClass, lineOfSightBlocked,
   type CastFailReason, type ClientMsg, type CollisionWorld, type PlayerAbilityDef,
 } from '@frontier/shared';
 import type { EventBus, Intents } from '../contracts.ts';
@@ -14,7 +14,7 @@ import type { LocalPlayer } from './LocalPlayer.ts';
 import type { GameEntity, GameState } from './State.ts';
 
 /** What the server calls the wait before a thing gives way. */
-const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard', ...Object.fromEntries(Object.keys(THINGS).map((t) => [t, `use_${t}`])) };
+const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard', ...Object.fromEntries(['lever', 'wheel', 'chest', 'shrine', 'bell'].map((k) => [`fixture_${k}`, 'use_fixture'])), ...Object.fromEntries(Object.keys(THINGS).map((t) => [t, `use_${t}`])) };
 
 export interface GameIntents extends Intents {
   /** Shift+slot: use the ability on yourself where that makes sense. */
@@ -47,6 +47,9 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
   const tabs = createTabCycle();
   const view: TabView = { x: 0, z: 0, cameraYaw: 0 };
   let nextReq = 1;
+
+  /** Has a boss fallen, a lever been thrown? As far as this side has been told. */
+  const isDone = (event: string): boolean => { const [kind, id] = event.split(':'), s = state.dungeon; return !s || (kind === 'boss' ? s.bosses[id!] === 'down' : kind === 'use' ? s.used.includes(id!) : true); };
 
   const canFight = (e: GameEntity): boolean => e.hostile && e.state !== 'dead' && e.state !== 'evade';
   const isLiveEnemy = (e: GameEntity | null | undefined): e is GameEntity => !!e && canFight(e);
@@ -205,6 +208,8 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       if (!e) return;
       // Turn to whoever is spoken to, without waiting for an answer.
       d.local().engage(id, performance.now());
+      // What it says is known on this side too; the server only has to know that it was read.
+      if (e.def === 'fixture_book' && useOf(e, state) && reachTo(e, state.me!) < 4.5) { const f = state.dungeon ? DUNGEONS[state.dungeon.id].fixtures.find((x) => x.id === e.meta.fixture) : undefined; if (f?.text && !f.needs?.split('+').some((n) => !isDone(n))) bus.emit({ e: 'local:read', fixture: f.id }); }
       const ms = Number(e.meta.ms ?? 0), abil = CHANNEL_OF[e.def];
       if (ms > 0 && abil && useOf(e, state)) channel.press(id, abil, ms); else send({ t: 'interact', id });
     },
@@ -223,6 +228,12 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     useGood(id) { send({ t: 'useGood', id }); },
     respawn() { send({ t: 'respawn' }); },
     chat(text) { const s = text.trim().slice(0, 200); if (s) send({ t: 'chat', text: s }); },
+    party(cmd) { send({ t: 'party', cmd }); },
+    targetMember(i) {
+      const m = state.party?.members[i], id = i === 0 ? state.selfId : m?.id ?? null;
+      if (id !== null && state.entities.has(id)) { intents.setTarget(id); return; }
+      if (m) bus.emit({ e: 'local:notice', text: m.id === null ? `${m.name} is not here at the moment.` : `${m.name} is too far away.`, kind: 'error' });
+    },
     dev(cmd) { if (state.dev) send({ t: 'dev', cmd }); },
 
     interactNearest() {
@@ -237,6 +248,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       if (e.lootable) intents.loot(id);
       else if (canFight(e)) setAuto(true);
       else if (e.kind === 'npc' || e.kind === 'object') intents.interact(id);
+      else if (e.kind === 'player') bus.emit({ e: 'local:person', id });
     },
     cancel() {
       if (caster.stop() || channel.stop()) { send({ t: 'stopCast' }); return true; }

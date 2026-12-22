@@ -74,6 +74,7 @@ export function createGame(o: GameOptions) {
       mountModules();
     },
     onNodes: (nodes) => env?.setNodes?.(nodes),
+    onDungeon: () => env?.setDungeon?.(state.dungeon, serverNow),
     onRemove: (e) => actors.remove(e),
     onStatus(status, attempt) {
       if (status !== 'open') input.releaseAll();
@@ -82,6 +83,7 @@ export function createGame(o: GameOptions) {
     onRefused: o.onRefused,
     onRetime: (abil, at) => combat.retime(abil, at),
   });
+  const serverNow = (): number => state.serverNow();
   const { bus, state, clock, interp, impacts, prediction, intents, caster, director, local, session } = core;
 
   bus.on('local:sieges', () => env?.setSieges?.(state.sieges));
@@ -95,7 +97,7 @@ export function createGame(o: GameOptions) {
     interact: () => intents.interactNearest(),
     targetNext: () => intents.targetNearest(),
     targetPrev: () => intents.targetPrevious(),
-    targetSelf: () => intents.setTarget(state.selfId),
+    targetSelf: () => intents.targetMember(0), party2: () => intents.targetMember(1), party3: () => intents.targetMember(2), party4: () => intents.targetMember(3), party5: () => intents.targetMember(4),
     cancel: () => { intents.cancel(); },
     debugOverlay: () => o.onToggleDebug(),
   };
@@ -135,7 +137,7 @@ export function createGame(o: GameOptions) {
     },
   });
   /** Tell a scenery that has just been put up what the world looks like now. */
-  const dressZone = () => { env?.setSieges?.(state.sieges); if (state.world) env?.setNodes?.(state.world.nodes); };
+  const dressZone = () => { env?.setSieges?.(state.sieges); if (state.world) env?.setNodes?.(state.world.nodes); env?.setDungeon?.(state.dungeon, serverNow); };
   const showZone = (z: ZoneDef) => {
     zone = z;
     env = loader.environment(z);

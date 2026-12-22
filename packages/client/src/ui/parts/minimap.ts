@@ -1,9 +1,10 @@
-import { NODE_IDS, NODES, PEOPLE, type PersonId } from '@frontier/shared';
+import { CLASSES, NODE_IDS, NODES, PEOPLE, isDungeon, type ClassId, type PersonId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, h, keepFocusOut, placeOf, shownOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { MAP_H, MAP_W, toMap } from '../map/geometry.ts';
 import { mapPaper } from '../map/paper.ts';
+import { HALL_K, hallSheet } from '../map/hallPaper.ts';
 import { toVale, VALE_H, VALE_W } from '../map/valeGeometry.ts';
 import { valePaper } from '../map/valePaper.ts';
 import { markOf } from '../logic/quests.ts';
@@ -11,8 +12,8 @@ import { emblemOf } from '../logic/world.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 
-/** Px across the hole, and px per metre: about as far as I can see anyway. */
-const SIZE = 138, K = 1.3, HALF = SIZE / 2;
+/** Px across the hole, and px per metre in the open: about as far as I can see anyway. */
+const SIZE = 138, OPEN_K = 1.3, HALF = SIZE / 2;
 /** Marks at the rim keep this far inside it. */
 const RIM = HALF - 11;
 /** Enemies further away than this are nobody's business yet. */
@@ -21,17 +22,19 @@ const FOE_M = 42;
 const LAND_MS = 60, DOTS_MS = 200;
 const DOTS = 40, PINS = 24;
 
-interface Sheet { paper(): string; w: number; h: number; to(x: number, z: number): { x: number; y: number } }
+/** `k`: px of the round map per unit of the sheet. A unit is a metre, except indoors, where one looks closer. */
+interface Sheet { paper(): string; w: number; h: number; k?: number; /** Units per metre. */ per?: number; to(x: number, z: number): { x: number; y: number } }
 const SHEETS: Readonly<Record<string, Sheet>> = {
   briarvale: { paper: () => valePaper(true), w: VALE_W, h: VALE_H, to: toVale },
   frontier: { paper: () => mapPaper(true), w: MAP_W, h: MAP_H, to: toMap },
 };
+const sheetOf = (zone: string): Sheet | null => { if (!isDungeon(zone)) return SHEETS[zone] ?? null; const s = hallSheet(zone); return { paper: () => s.image, w: s.w, h: s.h, k: 0.62, per: HALL_K, to: s.to }; };
 
 /**
  * The round map in the corner, north up. One picture of the whole country slides under a hole; marks
  * are laid on that picture, so walking moves a single layer and nothing is drawn anew.
  */
-export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, openMap: () => void): Part {
+export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, openMap: () => void, sight: (e: ClientEntity) => boolean = () => true): Part {
   const { state } = ui.g;
   const el = h('button', 'mini', null, { type: 'button', tabindex: '-1', 'aria-label': 'Map' });
   parent.prepend(el);
@@ -47,16 +50,17 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
   const rim = div(`mini__goal ${iconClass('mk', 'goal')}`, el), rimShown = shownOf(rim), rimAt = placeOf(rim);
   rimShown(false);
 
-  const mark = (into: HTMLElement, cls: string) => { const e = div(cls, into); e.hidden = true; let last = cls; return { shown: shownOf(e), at: placeOf(e), look(v: string) { if (v !== last) { last = v; e.className = v; } } }; };
+  const mark = (into: HTMLElement, cls: string) => { const e = div(cls, into); e.hidden = true; let last = cls; return { shown: shownOf(e), at: placeOf(e), look(v: string) { if (v !== last) { last = v; e.className = v; } }, tint(c: string) { e.style.setProperty('--class', c); } }; };
   const dots = Array.from({ length: DOTS }, () => mark(dotsAt, 'mini__dot')), pins = Array.from({ length: PINS }, () => mark(pinsAt, 'mini__pin ic')), rings = Array.from({ length: 6 }, () => { const e = div('mini__ring', goalRings); e.hidden = true; return { e, shown: shownOf(e), at: placeOf(e), r: 0 }; });
   let usedDots = 0, usedPins = 0;
 
-  let sheet: Sheet | null = null, zone = '', nextLand = 0, nextDots = 0, turn = NaN, icon = 'goal';
+  let sheet: Sheet | null = null, zone = '', nextLand = 0, nextDots = 0, turn = NaN, icon = 'goal', K = OPEN_K;
   const enter = (z: string) => {
     zone = z;
-    sheet = SHEETS[z] ?? null;
+    sheet = sheetOf(z);
     shown(sheet !== null);
     if (!sheet) return;
+    K = sheet.k ?? OPEN_K;
     land.style.width = `${sheet.w * K}px`;
     land.style.height = `${sheet.h * K}px`;
     land.style.backgroundImage = sheet.paper();
@@ -84,17 +88,25 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
       if (e.isSelf || e.state === 'dead') continue;
       const dist = Math.hypot(e.x - me.x, e.z - me.z);
       if (e.hostile || e.kind === 'player') {
-        if (d >= DOTS || dist > FOE_M) continue;
+        const mate = e.kind === 'player' && state.party?.members.some((m) => m.id === e.id) === true;
+        if (d >= DOTS || dist > FOE_M || (!mate && !sight(e))) continue;
         const at = s.to(e.x, e.z), dot = dots[d++]!;
-        dot.look(e.hostile ? (tracking.wants(e) ? 'mini__dot is-foe is-wanted' : 'mini__dot is-foe') : 'mini__dot');
+        if (mate) dot.tint(CLASSES[e.def as ClassId]?.color ?? '');
+        dot.look(mate ? 'mini__dot is-mate' : e.hostile ? (tracking.wants(e) ? 'mini__dot is-foe is-wanted' : 'mini__dot is-foe') : 'mini__dot');
         dot.at(at.x * K, at.y * K); dot.shown(true);
         continue;
       }
-      if (p >= PINS || dist > HALF / K + 6) continue;
+      if (p >= PINS || dist > HALF / K / (s.per ?? 1) + 6 || !sight(e)) continue;
       const look = pinOf(e);
       if (!look) continue;
       const at = s.to(e.x, e.z), pin = pins[p++]!;
       pin.look(look); pin.at(at.x * K, at.y * K); pin.shown(true);
+    }
+    // Friends beyond what I can see stand at the rim.
+    for (const m of state.party?.members ?? []) {
+      if (m.isMe || !m.here || m.id === null || state.entities.has(m.id) || d >= DOTS) continue;
+      const far = (HALF / K / (s.per ?? 1)) * 0.86, dx = m.x - me.x, dz = m.z - me.z, l = Math.hypot(dx, dz) || 1, f = Math.min(1, far / l), at = s.to(me.x + dx * f, me.z + dz * f), dot = dots[d++]!;
+      dot.tint(CLASSES[m.classId].color); dot.look('mini__dot is-mate'); dot.at(at.x * K, at.y * K); dot.shown(true);
     }
     for (let i = d; i < usedDots; i++) dots[i]!.shown(false);
     for (let i = p; i < usedPins; i++) pins[i]!.shown(false);

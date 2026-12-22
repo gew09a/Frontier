@@ -23,12 +23,14 @@ import './css/map.css';
 import './css/siege.css';
 import './css/vale.css';
 import './css/valeMap.css';
+import './css/party.css';
 import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
 import { installKeys } from './keys.ts';
 import { keyLabel } from './logic/format.ts';
 import { createMapWindow } from './map/window.ts';
+import { createHallMap } from './map/hallWindow.ts';
 import { createValeMap } from './map/valeWindow.ts';
 import { createAnnouncer } from './parts/announce.ts';
 import { createAreaSign } from './parts/areaSign.ts';
@@ -40,6 +42,11 @@ import { createCombatText } from './parts/combatText.ts';
 import { createCompass } from './parts/compass.ts';
 import { createDeath } from './parts/death.ts';
 import { createGuide } from './parts/guide.ts';
+import { createHalls } from './parts/halls.ts';
+import { createPartyFrames } from './parts/partyFrames.ts';
+import { createPartyMenu } from './parts/partyMenu.ts';
+import { createSight } from './logic/sight.ts';
+import { createPageWindow } from './windows/page.ts';
 import { createHotbar } from './parts/hotbar.ts';
 import { createInterruptWatch } from './parts/interrupt.ts';
 import { createMinimap } from './parts/minimap.ts';
@@ -124,6 +131,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const openMap = (): void => {
     if (g.state.world) ui.windows.toggle('map');
     else if (g.state.zone === 'briarvale') ui.windows.toggle('vale');
+    else if (g.state.dungeon) ui.windows.toggle('halls');
     else g.bus.emit({ e: 'local:notice', text: 'Nobody has drawn a map of the Proving Field. You can see all of it from here', kind: 'error' });
   };
   const calendar = createCalendar(ui), stack = createTopStack(root);
@@ -136,11 +144,12 @@ export const createHud: CreateModule = (g): GameModule => {
   const sign = createSign(ui, signAt, stack, announcer, () => siege.here || boss.shown || moments.ending);
   const player = createPlayerFrame(ui), bank = createBankWindow(ui);
   const bar = div('hb', layers.dock), hotbar = createHotbar(ui, bar, interrupt), quick = createQuickSlots(ui, bar);
+  const sight = createSight(g.state);
   const parts: Part[] = [
-    interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id), createCombatText(ui),
+    interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id, sight), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, quick, createXpBar(ui), createCastBar(ui),
-    createPrompt(ui), announcer, compass, boss, siege, sign, createAreaSign(ui, signAt, stack, announcer), createMinimap(ui, corner, tracking, openMap), createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, quick), createLoot(ui, toaster), toaster, offers, talk, trainer, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createMenu(ui, openMap),
+    createPrompt(ui), announcer, compass, boss, siege, sign, createAreaSign(ui, signAt, stack, announcer), createMinimap(ui, corner, tracking, openMap, sight), createHalls(ui, corner), createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
+    createCharacterWindow(ui), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, quick), createLoot(ui, toaster), toaster, offers, talk, trainer, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createMenu(ui, openMap),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
   off.push(installKeys(ui, { chat, death, quick, bindings, dialogs: { offers, talk, shop, trainer }, map: openMap }));

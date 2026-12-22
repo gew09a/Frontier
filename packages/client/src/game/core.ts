@@ -37,6 +37,8 @@ export interface CoreOptions {
   onWorld(world: CollisionWorld, yaw: number): void;
   /** See SessionDeps.onNodes. */
   onNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
+  /** See SessionDeps.onDungeon. */
+  onDungeon?(): void;
   onRemove(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
   onRefused(message: string, code: string): void;
@@ -98,6 +100,7 @@ export function createCore(o: CoreOptions) {
       o.onWorld(world, yaw);
     },
     onNodes: (nodes) => o.onNodes?.(nodes),
+    onDungeon: () => o.onDungeon?.(),
     onRemove: o.onRemove,
     onStatus(status, attempt) {
       if (status !== 'open') local.halt();

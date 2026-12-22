@@ -1,5 +1,7 @@
 import { div, flagOf, h } from '../dom.ts';
 import { keyLabel } from '../logic/format.ts';
+import { DUNGEON_IDS, type DungeonId } from '@frontier/shared';
+import { SLASH_HELP, slashOf } from '../../game/party/partyState.ts';
 import type { Part, Ui } from '../ui.ts';
 import { RUMOR } from './rumor.ts';
 
@@ -7,7 +9,7 @@ const KEEP = 60;
 /** Lines fade from the world view after this long; opening the box brings them back. */
 const FRESH_MS = 11_000;
 
-export interface Chat extends Part { focus(): void; line(text: string, ch: 'say' | 'system' | 'crier' | 'rumor', from?: string): void }
+export interface Chat extends Part { focus(): void; line(text: string, ch: 'say' | 'system' | 'crier' | 'party' | 'rumor', from?: string): void }
 
 export function createChat(ui: Ui): Chat {
   const { state, intents } = ui.g;
@@ -33,11 +35,21 @@ export function createChat(ui: Ui): Chat {
   const focus = () => { open(true); input.focus(); log.scrollTop = log.scrollHeight; };
   const close = () => { input.value = ''; open(false); input.blur(); };
 
+  /** Said aloud, unless it begins with a slash. */
+  const speak = (text: string): void => {
+    const s = slashOf(text);
+    if (!s) { intents.chat(text); return; }
+    if (s.k === 'party') intents.party(s.cmd);
+    else if (s.k === 'dungeon' && state.dev && DUNGEON_IDS.includes(s.id as DungeonId)) intents.dev({ k: 'dungeon', id: s.id as DungeonId });
+    else if (s.k === 'room' && state.dev && s.room) intents.dev({ k: 'dungeonAt', room: s.room, ...(s.clear ? { clear: true } : {}) });
+    else line(s.k === 'unknown' ? `Nobody understands /${s.word}. ${SLASH_HELP}` : SLASH_HELP, 'system');
+  };
+
   hint.addEventListener('click', focus);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const text = input.value.trim();
-    if (text) intents.chat(text);
+    if (text) speak(text);
     close();
   });
   // Typing belongs to the box. Esc leaves it without clearing the target or opening settings.
@@ -49,7 +61,7 @@ export function createChat(ui: Ui): Chat {
 
   ui.on('local:chat', (ev) => {
     if (ev.ch === 'crier') line(ev.text, ev.from === RUMOR ? 'rumor' : 'crier', ev.from === RUMOR ? 'A rumor' : 'Crier');
-    else line(ev.text, ev.ch, ev.ch === 'say' ? ev.from : undefined);
+    else line(ev.text, ev.ch, (ev.ch === 'say' || ev.ch === 'party') && ev.from ? ev.from : undefined);
   });
   ui.on('say', (ev) => {
     const e = state.entities.get(ev.id);

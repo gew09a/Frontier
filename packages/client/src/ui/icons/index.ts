@@ -8,6 +8,7 @@ import { MARK_ICONS, NODE_ICONS } from './nodes.ts';
 import { SIEGE_ICONS } from './siege.ts';
 import { AREA_ICONS, SERVICE_ICONS } from './vale.ts';
 import { VALE_EMBLEMS } from './valeFoes.ts';
+import { PARTY_VARS } from './party.ts';
 
 /**
  * Every icon becomes one CSS class with a data-URI background. Switching an icon is then a class
@@ -36,7 +37,7 @@ export function installIcons(): void {
     for (const [id, art] of Object.entries(icons)) css.push(`.ic-${family}-${id}{background-image:${dataUri(svg(art))}}`);
   }
   for (const f of ['ab', 'au', 'it'] as const) css.push(`.ic-${f}-unknown{background-image:${dataUri(svg(FALLBACK))}}`);
-  css.push(`:root{${Object.entries(frames()).map(([k, v]) => `--frame-${k}:${v}`).join(';')}}`);
+  css.push(`:root{${Object.entries(frames()).map(([k, v]) => `--frame-${k}:${v}`).join(';')}}`, PARTY_VARS);
   // Not a <style> element: the game master's page forbids inline styles.
   sheet = new CSSStyleSheet();
   sheet.replaceSync(css.join('\n'));
