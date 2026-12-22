@@ -32,4 +32,5 @@ export function resetEnemies(zone: Zone): void {
   zone.telegraphs = [];
   zone.impacts = [];
   for (const slot of zone.slots) { slot.entityId = null; slot.respawnAt = 0; }
+  zone.life?.graves.clear();
 }

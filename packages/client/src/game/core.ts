@@ -9,6 +9,7 @@ import { createImpactClock } from './combat/ImpactClock.ts';
 import { createEventBus } from './EventBus.ts';
 import { createIntents } from './Intents.ts';
 import { findInteractable } from './interaction.ts';
+import { keepLandReady } from './landCollision.ts';
 import { createLocalPlayer } from './LocalPlayer.ts';
 import { placeEntities } from './placement.ts';
 import { createSession } from './Session.ts';
@@ -32,8 +33,8 @@ const STALE_STAMP_MS = 40;
 export interface CoreOptions {
   url: string;
   zone: ZoneDef;
-  input: Pick<Input, 'forward' | 'right' | 'turn' | 'mouselook' | 'freeLook' | 'consumeTaps'>;
-  camera: { readonly yaw: number };
+  input: Pick<Input, 'forward' | 'right' | 'turn' | 'mouselook' | 'freeLook' | 'consumeTaps'> & Partial<Pick<Input, 'rise' | 'fast'>>;
+  camera: { yaw: number; readonly pitch?: number };
   onWorld(world: CollisionWorld, yaw: number): void;
   /** See SessionDeps.onNodes. */
   onNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
@@ -123,6 +124,7 @@ export function createCore(o: CoreOptions) {
       const renderTime = clock.at(now) - interp.delay;
       if (state.me) {
         if (state.connected) {
+          if (state.zone === 'continent') keepLandReady(state.me.x, state.me.z, state.me.vx, state.me.vz);
           o.beforeMove?.(dt);
           local.update(dt, now);
           channel.update();

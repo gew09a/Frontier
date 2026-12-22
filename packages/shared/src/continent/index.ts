@@ -6,6 +6,10 @@ export * from './api.ts';
 export * from './regions.ts';
 export * from './growth.ts';
 export * from './growthCell.ts';
+export * from './ground.ts';
+export * from './collision.ts';
+export * from './wild.ts';
+export * from './ways.ts';
 export { STUB_LAND } from './stub.ts';
 
 let land: Land = STUB_LAND;

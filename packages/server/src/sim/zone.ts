@@ -1,11 +1,12 @@
-import { collisionForZone, type CollisionWorld, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { collisionForZone, type CollisionWorld, type LandCollision, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { Fault } from './faults.ts';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
 import type { Impact, Telegraph } from './combat/model.ts';
 import { bornWith } from '../world/affixes.ts';
 import type { LivingWorld } from '../world/living.ts';
 import type { ValeLife } from '../world/vale/folk.ts';
-import { refreshWire, type EnemyEntity, type Entity, type NpcEntity, type PlayerEntity } from './entities.ts';
+import { refreshWire, type EnemyEntity, type Entity, type Journey, type NpcEntity, type PlayerEntity } from './entities.ts';
+import type { RegionLife } from './regions.ts';
 import type { SafeCircle } from './safe.ts';
 
 /** Enemies never step inside this radius around the player spawn, whatever they are doing. */
@@ -60,8 +61,12 @@ export interface Zone {
   living: LivingWorld | null;
   /** People and things of Briarvale. Null everywhere else. */
   vale: ValeLife | null;
-  /** Are there other zones to go to? */
-  travel: boolean;
+  /** What lives where, cell by cell, in a land too big to be alive all at once (see sim/regions.ts). Null everywhere else. */
+  life: RegionLife | null;
+  /** `collision` of such a land, which forgets what nobody is near. Null everywhere else. */
+  land: LandCollision | null;
+  /** Where the coach of Carter Bram goes. Null: nowhere today. */
+  coach: Journey | null;
   /** Too big to simulate where nobody is (see systems/sleep.ts). */
   sleeps: boolean;
   departures: Departure[];
@@ -77,12 +82,15 @@ export interface Zone {
   lateMs: number;
 }
 
+/** Entities are thin on the ground in a big land, and looked up in wide circles. */
+const LAND_GRID = 24;
+
 export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: number): Zone {
   const collision = collisionForZone(def);
   return {
-    def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query }, entities: new Map(), players: new Map(), enemies: new Map(), npcs: new Map(),
-    grid: createEntityGrid(), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
-    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, travel: false, sleeps: false, departures: [], faults: [], broken: new Set(),
+    def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query, ...(collision.water ? { water: collision.water } : {}) }, entities: new Map(), players: new Map(), enemies: new Map(), npcs: new Map(),
+    grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
+    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, life: null, land: def.makeCollision ? collision as LandCollision : null, coach: null, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
   };
 }
@@ -106,7 +114,10 @@ export function removeEntity(zone: Zone, id: number): void {
   zone.enemies.delete(id);
   zone.npcs.delete(id);
   zone.grid.remove(e);
-  for (const other of zone.entities.values()) if (other.target === id) other.target = null;
+  // Enemies look only at players: whatever else goes, they need not be asked, and most of the zone is enemies.
+  if (e.kind === 'player') { for (const other of zone.entities.values()) if (other.target === id) other.target = null; return; }
+  for (const other of zone.players.values()) if (other.target === id) other.target = null;
+  for (const other of zone.npcs.values()) if (other.target === id) other.target = null;
 }
 
 /** Queue an event for everyone near (x, z), or for a single player when `to` is set. */

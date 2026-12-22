@@ -184,6 +184,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
       t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), tick: zone.tick,
       self: player.self, you: player.wire, inv: player.inv, dev: opts.devCommands, ephemeral: persistence === null,
     });
+    if (player.ways.length > 0) send(s, { t: 'ways', known: [...player.ways] });
     if (player.seen.length > 0) send(s, { t: 'places', seen: [...player.seen] });
     opts.log(`${player.name} ${how} as ${player.classId}`);
   };

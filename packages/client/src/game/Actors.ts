@@ -3,6 +3,7 @@ import { ABILITIES, AURAS, ENEMY_ABILITIES, WORLD_ABILITIES, hashString, type Ab
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { angleDelta } from '../input/steering.ts';
+import { createRiding } from './riding.ts';
 import type { GameEntity, GameState } from './State.ts';
 
 /** Building a character takes a few ms; spread a crowd over several frames. */
@@ -45,6 +46,7 @@ export interface ActorsDeps {
 export function createActors(d: ActorsDeps): Actors {
   const { scene, state, bus } = d;
   const motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
+  const riding = createRiding(d);
   const castPose: { school: School; kind: string } = { school: 'physical', kind: '' };
   const frozen = new Map<number, number>();
   const frustum = new THREE.Frustum();
@@ -91,6 +93,7 @@ export function createActors(d: ActorsDeps): Actors {
   };
 
   const drop = (e: GameEntity) => {
+    riding.drop(e);
     if (!e.view) return;
     scene.remove(e.view.object);
     e.view.dispose();
@@ -128,7 +131,7 @@ export function createActors(d: ActorsDeps): Actors {
     if (v.footfalls === e.footfalls) return;
     e.footfalls = v.footfalls;
     const me = state.me;
-    if (!e.grounded || e.speed < 0.8 || e.state === 'dead') return;
+    if (!e.grounded || e.mode || e.speed < 0.8 || e.state === 'dead') return;
     if (me && (e.x - me.x) ** 2 + (e.z - me.z) ** 2 > FOOTSTEP_RANGE * FOOTSTEP_RANGE) return;
     bus.emit({ e: 'local:footstep', id: e.id, x: e.x, y: e.y, z: e.z });
   };
@@ -152,13 +155,16 @@ export function createActors(d: ActorsDeps): Actors {
         e.knockX *= k; e.knockZ *= k;
         v.object.position.set(e.x + e.knockX, e.y, e.z + e.knockZ);
         v.object.rotation.y = e.yaw;
+        if (e.mount || e.steed) riding.update(e, v, dt);
         applyState(e, v, serverNow);
         const pose = animDt === 0 ? 0 : poseStep(e, v, animDt, meX, meZ);
         if (pose === 0 && animDt > 0) continue;
-        motion.speed = e.speed;
+        // In the saddle one sits still, whatever is going on below.
+        const sits = e.steed !== null;
+        motion.speed = sits ? 0 : e.speed;
         motion.moveAngle = e.speed > 0.2 ? angleDelta(e.yaw, Math.atan2(e.vx, e.vz)) : 0;
-        motion.grounded = e.grounded;
-        motion.vy = e.vy;
+        motion.grounded = sits || e.grounded;
+        motion.vy = sits ? 0 : e.vy;
         v.update(pose, motion);
         footsteps(e, v);
       }

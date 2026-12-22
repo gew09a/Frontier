@@ -513,6 +513,6 @@ describe('ways out', () => {
     expect(vale.players.has(p.id)).toBe(true);
     // Nothing leads to a zone that is not there.
     expect([...yard.npcs.values(), ...vale.npcs.values()].some((e) => e.to?.zone === 'frontier')).toBe(false);
-    expect(vale.travel).toBe(false);
+    expect(vale.coach).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-import { AOI_ENTER, AOI_LEAVE, type EntityFull, type SelfMove, type SelfState } from '@frontier/shared';
+import { AOI_ENTER, AOI_LEAVE, FLYING, ON_FOOT, type EntityFull, type SelfMove, type SelfState } from '@frontier/shared';
 import { canLoot } from '../sim/combat/loot.ts';
 import { round2, type Entity, type NpcEntity, type PlayerEntity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
@@ -52,11 +52,19 @@ export function selfMove(p: PlayerEntity): SelfMove {
   return {
     ack: p.control.ackSeq, x: round5(m.x), y: round5(m.y), z: round5(m.z), vx: round5(m.vx), vy: round5(m.vy), vz: round5(m.vz),
     g: m.grounded, dT: round5(m.dashT), dx: round5(m.dashVx), dz: round5(m.dashVz), spd: p.control.pace.spd,
-    ...(p.control.pace.next ? { nx: p.control.pace.next } : {}),
+    ...(p.control.pace.next ? { nx: p.control.pace.next } : {}), ...(m.mode === ON_FOOT ? {} : { m: m.mode }),
   };
 }
 
 const LEAVE_2 = AOI_LEAVE ** 2, ENTER_2 = AOI_ENTER ** 2;
+/** In a land that lives by cells the ones nearby are looked up, once there are more than this, instead of going through everybody. */
+const CROWD = 160;
+const around: Entity[] = [];
+/** From high up one sees further: this much of the height is added to both radii, up to that much. */
+const FAR_SHARE = 0.9, FAR_MAX = 120;
+const farther = (me: PlayerEntity): number => (me.move.mode === FLYING ? Math.min(FAR_MAX, me.wire.h * FAR_SHARE) : 0);
+/** Worth sending from beyond the usual radius: what one would notice from up there. */
+const isBig = (e: Entity): boolean => e.kind === 'player' || (e.kind === 'enemy' ? e.def.rank !== 'normal' : e.role === 'waystone');
 /** What an elder has for someone takes a look through all quests, and nobody sees a mark appear within a quarter of a second. */
 const ELDER_EVERY_TICKS = 5;
 const isNpc = (e: Entity): e is NpcEntity => e.kind === 'npc' || e.kind === 'object';
@@ -87,11 +95,11 @@ function ownNews(d: Partial<EntityFull>, id: number): string | null {
 export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): string {
   const { tick } = zone;
   let met = 0, enter = '', upd = '', leave = '';
-  const { x: mx, z: mz } = me.move;
-  // Everyone, not the grid: a circle this wide covers more cells than there are entities.
-  for (const e of zone.roster ??= [...zone.entities.values()]) {
+  const { x: mx, z: mz } = me.move, far = farther(me), leave2 = far > 0 ? (AOI_LEAVE + far) ** 2 : LEAVE_2, enter2 = far > 0 ? (AOI_ENTER + far) ** 2 : ENTER_2;
+  // Everyone, not the grid, while there are few: a circle this wide covers more cells than there are entities.
+  for (const e of zone.life && zone.entities.size > CROWD ? zone.grid.query(mx, mz, AOI_LEAVE + far, around) : zone.roster ??= [...zone.entities.values()]) {
     const dx = e.move.x - mx, dz = e.move.z - mz, d2 = dx * dx + dz * dz;
-    if (d2 > LEAVE_2) continue;
+    if (d2 > leave2 || (far > 0 && d2 > LEAVE_2 && !isBig(e))) continue;
     const known = view.known.get(e.id);
     if (known) {
       met++;
@@ -110,7 +118,7 @@ export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): s
       continue;
     }
     // Between the two radii only already-known entities stay visible, so edges do not flicker.
-    if (d2 > ENTER_2) continue;
+    if (d2 > enter2 || (far > 0 && d2 > ENTER_2 && !isBig(e))) continue;
     const loot = e.kind === 'enemy' && canLoot(e, me.id), meta = isNpc(e) ? interactMeta(zone, me, e) : undefined;
     met++;
     view.known.set(e.id, { seen: tick, loot, meta });

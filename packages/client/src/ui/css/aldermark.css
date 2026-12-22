@@ -1,0 +1,10 @@
+/* The continent on the HUD: the list of a waystone, and the tools for building it. */
+.win--ways { left: 16px; top: 66px; width: 424px; max-height: calc(100% - 66px - 106px); display: flex; flex-direction: column; }
+.win--ways .win__body { min-height: 0; display: flex; flex-direction: column; }
+.ways__says { font-style: italic; padding-bottom: 8px; }
+.ways__list { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; }
+.hud:has(.win--ways:not([hidden])) :is(.guide, .chat) { visibility: hidden; }
+.dev-bar { position: fixed; left: 8px; bottom: 150px; z-index: 40; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 420px; padding: 6px; font: 600 12px/1 system-ui, sans-serif; color: #f2ead8; background: rgba(20, 16, 14, .82); border-radius: 6px; pointer-events: auto; }
+.dev-bar[hidden] { display: none; }
+.dev-bar :is(button, select) { font: inherit; color: inherit; background: #4a3b33; border: 1px solid #7d6a5a; border-radius: 4px; padding: 5px 8px; cursor: pointer; }
+.dev-bar button.is-on { background: #7b5a1e; }

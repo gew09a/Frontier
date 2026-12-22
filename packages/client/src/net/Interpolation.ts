@@ -3,11 +3,18 @@ import { INTERP_DELAY_MS, TICK_MS } from '@frontier/shared';
 const SAMPLES = 32;
 /** Guess ahead at most this long when snapshots stop arriving; further than that we would invent motion. */
 const MAX_EXTRAPOLATION_MS = 120;
-/** Anything that covers this much ground in one tick was moved, it did not walk. */
-const TELEPORT_M = 5;
+/** Anything that covers this much ground in one tick was moved, it did not walk. Those who fly get six metres far in one. */
+const TELEPORT_M = 5, TELEPORT_AIR_M = 45;
 const REJOIN_HALF_LIFE_MS = 70;
 
-export interface InterpolatedPose { x: number; z: number; h: number; yaw: number; vx: number; vz: number; vh: number }
+export interface InterpolatedPose {
+  x: number; z: number;
+  /** Above the ground. */
+  h: number;
+  /** Above the sea, for whoever flies or swims; NaN for everybody the ground carries. */
+  alt: number;
+  yaw: number; vx: number; vz: number; vh: number;
+}
 
 export const lerpAngle = (a: number, b: number, t: number): number => {
   const d = b - a;
@@ -20,6 +27,7 @@ export class EntityTrack {
   private readonly x = new Float64Array(SAMPLES);
   private readonly z = new Float64Array(SAMPLES);
   private readonly h = new Float64Array(SAMPLES);
+  private readonly alt = new Float64Array(SAMPLES);
   private readonly yaw = new Float64Array(SAMPLES);
   private n = 0;
   private extrapolating = false;
@@ -32,14 +40,14 @@ export class EntityTrack {
    * moving after standing still we first pin the old position to `prevT` — otherwise it would
    * appear to drift across the whole pause.
    */
-  push(t: number, prevT: number, x: number, z: number, h: number, yaw: number): void {
+  push(t: number, prevT: number, x: number, z: number, h: number, yaw: number, alt = NaN): void {
     if (this.n > 0) {
       const i = (this.n - 1) % SAMPLES;
       const lastT = this.t[i]!;
       if (t <= lastT) return;
-      if (prevT > lastT && prevT < t) this.write(prevT, this.x[i]!, this.z[i]!, this.h[i]!, this.yaw[i]!);
+      if (prevT > lastT && prevT < t) this.write(prevT, this.x[i]!, this.z[i]!, this.h[i]!, this.yaw[i]!, this.alt[i]!);
     }
-    this.write(t, x, z, h, yaw);
+    this.write(t, x, z, h, yaw, alt);
   }
 
   get depth(): number { return Math.min(this.n, SAMPLES); }
@@ -67,16 +75,18 @@ export class EntityTrack {
     let extrapolated = false;
 
     if (k === this.n - 1) {
-      out.x = this.x[a]!; out.z = this.z[a]!; out.h = this.h[a]!; out.yaw = this.yaw[a]!;
+      out.x = this.x[a]!; out.z = this.z[a]!; out.h = this.h[a]!; out.alt = this.alt[a]!; out.yaw = this.yaw[a]!;
       out.vx = out.vz = out.vh = 0;
       if (ta >= latestSnap && renderT > ta && k > lo) {
         const p = (k - 1) % SAMPLES;
         const span = ta - this.t[p]!;
         const dx = out.x - this.x[p]!, dz = out.z - this.z[p]!;
-        if (span > 0 && Math.hypot(dx, dz) < TELEPORT_M) {
+        if (span > 0 && Math.hypot(dx, dz) < (out.alt === out.alt ? TELEPORT_AIR_M : TELEPORT_M)) {
           const ahead = Math.min(renderT - ta, MAX_EXTRAPOLATION_MS);
           out.vx = (dx / span) * 1000; out.vz = (dz / span) * 1000;
           out.x += (dx / span) * ahead; out.z += (dz / span) * ahead;
+          const da = out.alt - this.alt[p]!;
+          if (da === da) { out.vh = (da / span) * 1000; out.alt += (da / span) * ahead; }
           extrapolated = true;
         }
       }
@@ -85,16 +95,19 @@ export class EntityTrack {
       const span = this.t[b]! - ta;
       const u = Math.max(0, Math.min(1, (renderT - ta) / span));
       const dx = this.x[b]! - this.x[a]!, dz = this.z[b]! - this.z[a]!, dh = this.h[b]! - this.h[a]!;
-      if (Math.hypot(dx, dz) >= TELEPORT_M) {
+      const da = this.alt[b]! - this.alt[a]!, high = da === da;
+      if (Math.hypot(dx, dz) >= (high ? TELEPORT_AIR_M : TELEPORT_M)) {
         // Hold, then appear: sliding across the map would be worse than a cut.
-        out.x = this.x[a]!; out.z = this.z[a]!; out.h = this.h[a]!; out.yaw = this.yaw[a]!;
+        out.x = this.x[a]!; out.z = this.z[a]!; out.h = this.h[a]!; out.alt = this.alt[a]!; out.yaw = this.yaw[a]!;
         out.vx = out.vz = out.vh = 0;
       } else {
         out.x = this.x[a]! + dx * u;
         out.z = this.z[a]! + dz * u;
         out.h = this.h[a]! + dh * u;
+        // One end in the air and one on the ground: whichever is nearer.
+        out.alt = high ? this.alt[a]! + da * u : u < 0.5 ? this.alt[a]! : this.alt[b]!;
         out.yaw = lerpAngle(this.yaw[a]!, this.yaw[b]!, u);
-        out.vx = (dx / span) * 1000; out.vz = (dz / span) * 1000; out.vh = (dh / span) * 1000;
+        out.vx = (dx / span) * 1000; out.vz = (dz / span) * 1000; out.vh = ((high ? da : dh) / span) * 1000;
       }
     }
 
@@ -103,7 +116,7 @@ export class EntityTrack {
     this.lastSampleAt = renderT;
     if (this.extrapolating && !extrapolated) {
       const ox = this.drawnX - out.x, oz = this.drawnZ - out.z;
-      if (Math.hypot(ox, oz) < TELEPORT_M) { this.offX = ox; this.offZ = oz; }
+      if (Math.hypot(ox, oz) < (out.alt === out.alt ? TELEPORT_AIR_M : TELEPORT_M)) { this.offX = ox; this.offZ = oz; }
     } else if (this.offX !== 0 || this.offZ !== 0) {
       const d = 0.5 ** (dtMs / REJOIN_HALF_LIFE_MS);
       this.offX *= d; this.offZ *= d;
@@ -114,9 +127,9 @@ export class EntityTrack {
     this.drawnX = out.x; this.drawnZ = out.z;
   }
 
-  private write(t: number, x: number, z: number, h: number, yaw: number): void {
+  private write(t: number, x: number, z: number, h: number, yaw: number, alt: number): void {
     const i = this.n++ % SAMPLES;
-    this.t[i] = t; this.x[i] = x; this.z[i] = z; this.h[i] = h; this.yaw[i] = yaw;
+    this.t[i] = t; this.x[i] = x; this.z[i] = z; this.h[i] = h; this.yaw[i] = yaw; this.alt[i] = alt;
   }
 }
 
