@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  CELL_M, CONTINENT, FLYING, FLY_FAST, FLY_SPEED, INPUT_DT, ON_FOOT, PLAYER_SPEED, SWIMMING, SWIM_DEPTH, cellScatter, collisionForZone, contHeight, createCollisionWorld, createLandCollision, createMoveState, endFlight, mulberry32, registerStructures,
+  CELL_M, CONTINENT, FLYING, FLY_FAST, FLY_SPEED, INPUT_DT, ON_FOOT, PLAYER_SPEED, SWIMMING, SWIM_DEPTH, cellScatter, collisionForZone, contHeight, createCollisionWorld, createLandCollision, createMoveState, endFlight, mulberry32, setCellSource,
   resolveCollisions, startDash, startFlight, stepMovement, waterAt, wildSpawns, type Collider, type CollisionWorld, type LandCollision, type MoveCommand, type MoveState, type WaterAt,
 } from '../src/index.ts';
 
@@ -9,7 +9,8 @@ const run = (s: MoveState, c: MoveCommand, seconds: number, world: CollisionWorl
 const land = (): LandCollision => collisionForZone(CONTINENT) as LandCollision;
 
 describe('a land by cells', () => {
-  afterEach(() => registerStructures('test', { colliders: () => null }));
+  const bare = (cx: number, cz: number) => ({ scatter: cellScatter(cx, cz), colliders: [] as Collider[] });
+  afterEach(() => setCellSource(bare));
 
   it('finds exactly what a complete list would find, in the same order, from wherever one comes', () => {
     // A corner of the land, built whole, against the same corner worked out bit by bit along random ways.
@@ -47,7 +48,7 @@ describe('a land by cells', () => {
 
   it('knows what has been built, takes trees out of its way, and gives them back', () => {
     const house: Collider = { k: 'box', x: -2207, z: 1337, hx: 4, hz: 3, yaw: 0.4, h: 5, tag: 'house' };
-    registerStructures('test', { colliders: (cx, cz) => (cx === Math.floor(house.x / CELL_M) && cz === Math.floor(house.z / CELL_M) ? [house] : null) });
+    setCellSource((cx, cz) => (cx === Math.floor(house.x / CELL_M) && cz === Math.floor(house.z / CELL_M) ? { ...bare(cx, cz), colliders: [house] } : bare(cx, cz)));
     const w = land();
     expect(w.query(house.x, house.z, 0)).toContain(house);
     expect(resolveCollisions(w, house.x, house.z, 0.45)).not.toMatchObject({ x: house.x, z: house.z });
@@ -63,6 +64,19 @@ describe('a land by cells', () => {
     expect([...w.query(tree.x, tree.z, 0)]).toEqual([...other.query(tree.x, tree.z, 0)]);
     w.put('town:b', null); w.put('town:a', null);
     expect(trees()).toBe(1); expect(w.query(tree.x, tree.z, 0)).not.toContain(wall);
+  });
+
+  it('can be got ready ahead of whoever comes, a little at a time', () => {
+    let grown = 0;
+    setCellSource((cx, cz) => { grown++; return bare(cx, cz); });
+    const w = land();
+    expect(w.warm(100, 100, 92, 2)).toBe(2); expect(grown).toBe(2);
+    let calls = 1;
+    while (w.warm(100, 100, 92, 2) > 0) calls++;
+    const all = grown;
+    expect(all).toBe(49); expect(calls).toBe(25);
+    for (let i = 0; i < 200; i++) w.query(100 + Math.cos(i) * 92, 100 + Math.sin(i) * 92, 0);
+    expect(grown).toBe(all);
   });
 
   it('is cheap to ask', () => {

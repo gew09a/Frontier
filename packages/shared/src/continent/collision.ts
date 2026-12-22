@@ -1,6 +1,6 @@
 import type { Bounds, Collider, MutableCollisionWorld } from '../world.ts';
 import { CELL_M, type WaterAt } from './api.ts';
-import { cellStructures, standingScatter } from './structures.ts';
+import { cellGround, cellIsKnown } from './ground.ts';
 
 /** Room that somebody has taken: whatever grows there is gone. */
 export interface Clearing { x: number; z: number; r: number }
@@ -19,6 +19,11 @@ export interface LandCollision extends MutableCollisionWorld {
   put(key: string, built: Built | null): void;
   /** Has a tree at this place had to make way for something that was `put` there? */
   cleared(x: number, z: number, r: number): boolean;
+  /**
+   * Work out what stands within `r` metres before somebody gets there: at most `budget` cells per call,
+   * nearest first, because planting one takes milliseconds. Returns how many it took. 0: all of it is there.
+   */
+  warm(x: number, z: number, r: number, budget: number): number;
   /** Call it now and then. What has not been touched during the last `keep` calls is forgotten. Returns how much is left. */
   tidy(keep?: number): number;
   /** Cells held at the moment, for tests and the health report. */
@@ -98,8 +103,9 @@ export function createLandCollision(o: LandCollisionOptions): LandCollision {
     const known = lists.get(i);
     if (known) { known.used = epoch; return known.colliders; }
     const names = builtAt.get(i), colliders: Collider[] = [];
-    for (const p of standingScatter(cx, cz)) if (p.r > 0 && !clearedBy(names, p.x, p.z, p.r)) colliders.push({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind });
-    colliders.push(...cellStructures(cx, cz));
+    const ground = cellGround(cx, cz);
+    for (const p of ground.scatter) if (p.r > 0 && !clearedBy(names, p.x, p.z, p.r)) colliders.push({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind });
+    colliders.push(...ground.colliders);
     if (names) for (const n of names) for (const c of built.get(n)!.colliders) if (cellOf(c.x) === cx && cellOf(c.z) === cz) colliders.push(c);
     lists.set(i, { used: epoch, colliders });
     return colliders;
@@ -133,8 +139,33 @@ export function createLandCollision(o: LandCollisionOptions): LandCollision {
     lists.clear();
   };
 
+  /** Cells to look at for `warm`, by distance from the one in the middle. Made once per radius. */
+  const rings = new Map<number, readonly (readonly [number, number])[]>();
+  const ringsOf = (n: number): readonly (readonly [number, number])[] => {
+    let list = rings.get(n);
+    if (!list) {
+      const all: [number, number][] = [];
+      for (let dz = -n; dz <= n; dz++) for (let dx = -n; dx <= n; dx++) all.push([dx, dz]);
+      rings.set(n, list = all.sort((a, b) => Math.hypot(...a) - Math.hypot(...b)));
+    }
+    return list;
+  };
+
   return {
     bounds, height, water, climb,
+    warm(x, z, r, budget) {
+      const cx = cellOf(x), cz = cellOf(z);
+      let took = 0;
+      // One further than asked for: a cell cannot be sorted into squares without those around it.
+      for (const [dx, dz] of ringsOf(Math.ceil(r / CELL_M) + 1)) {
+        if (took >= budget) break;
+        const i = indexOf(cx + dx, cz + dz);
+        if (i < 0 || lists.has(i) || cellIsKnown(cx + dx, cz + dz)) continue;
+        cellGround(cx + dx, cz + dz);
+        took++;
+      }
+      return took;
+    },
     query(x, z) {
       const bx = Math.floor(x / BUCKET), bz = Math.floor(z / BUCKET), cx = Math.floor(bx / PER_CELL), cz = Math.floor(bz / PER_CELL);
       let b = last;

@@ -1,4 +1,4 @@
-import { siteById, waystoneAt, waystoneSites, wildSpawns, type ZoneId } from '@frontier/shared';
+import { keepCells, siteById, waystoneAt, waystoneSites, wildSpawns, type ZoneId } from '@frontier/shared';
 import { createRegionLife, type LifeSource } from '../../sim/regions.ts';
 import type { SafeCircle } from '../../sim/safe.ts';
 import type { Zone } from '../../sim/zone.ts';
@@ -14,6 +14,7 @@ const STONE_SAFE = 11;
 const wild: LifeSource = { id: 'wild', cell: (cx, cz) => ({ spawns: wildSpawns(cx, cz).map((s, i) => ({ ...s, key: String(i) })) }) };
 
 export function settleAldermark(zone: Zone): void {
+  keepCells(8000);
   zone.sleeps = true;
   zone.life = createRegionLife(wild);
   zone.safe = waystoneSites().map((s): SafeCircle => {

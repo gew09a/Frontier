@@ -1,3 +1,4 @@
+import { performance } from 'node:perf_hooks';
 import { AOI_LEAVE, CELL_M, FLYING, regionAt, type EnemySpawn, type RegionId } from '@frontier/shared';
 import type { Entity, NpcEntity, PlayerEntity } from './entities.ts';
 import { addEntity, createSlot, removeEntity, type SpawnSlot, type Zone } from './zone.ts';
@@ -28,6 +29,13 @@ export interface LifeSource {
   owns?(x: number, z: number): boolean;
 }
 
+/**
+ * For whoever would rather put people and things there by hand than list them: `settle` when a cell comes
+ * to life, after its spawns are known, `leave` when it is put away again. What `settle` adds, `leave` has
+ * to take away; it is called once for each.
+ */
+export interface CellHook { id: string; settle(zone: Zone, cx: number, cz: number): void; leave(zone: Zone, cx: number, cz: number): void }
+
 interface LiveCell {
   cx: number; cz: number;
   /** Full key → slot. */
@@ -40,6 +48,7 @@ interface LiveCell {
 
 export interface RegionLife {
   sources: LifeSource[];
+  hooks: CellHook[];
   /** The one that fills what nobody owns. It is asked last. */
   wild: LifeSource | null;
   cells: Map<number, LiveCell>;
@@ -59,15 +68,20 @@ const REACH = AOI_LEAVE + 22;
 /** A cell stays this long after the last one has left: whoever only went around the hill finds it as it was. */
 const STAY_MS = 25_000;
 const LOOK_EVERY_TICKS = 10, CLEAN_EVERY_TICKS = 40;
-/** Cells brought to life per tick, at least; more when many are waiting. */
-const OPEN_PER_TICK = 6, OPEN_SHARE = 0.12;
+/** The walls and trees of a cell nobody has bumped into for a minute are forgotten. */
+const TIDY_EVERY_TICKS = 300, TIDY_KEEP = 4;
+/** Milliseconds of a tick for bringing cells to life. Planting the trees of one can take several of them, and there is always time for one more cell. */
+const OPEN_MS = 4;
 /** Whoever races over the land at more than this, or passes high above it, sees nothing small, and wakes nothing. */
 const RACING = 55, FAR_UP = 160;
+/** But whoever races between the trees should find them planted. */
+const LOW = 70;
 
 const keyOf = (cx: number, cz: number): number => (cx + 4096) * 8192 + (cz + 4096);
+const cxOf = (key: number): number => Math.floor(key / 8192) - 4096, czOf = (key: number): number => (key % 8192) - 4096;
 const cellOf = (v: number): number => Math.floor(v / CELL_M);
 
-export const createRegionLife = (wild: LifeSource | null = null): RegionLife => ({ sources: [], wild, cells: new Map(), queue: [], queued: new Set(), graves: new Map(), leftovers: new Set(), seenAt: new Map() });
+export const createRegionLife = (wild: LifeSource | null = null): RegionLife => ({ sources: [], hooks: [], wild, cells: new Map(), queue: [], queued: new Set(), graves: new Map(), leftovers: new Set(), seenAt: new Map() });
 
 /** From now on this source is asked as well. Cells that are alive already are asked again. */
 export function addLife(zone: Zone, source: LifeSource): void {
@@ -76,6 +90,18 @@ export function addLife(zone: Zone, source: LifeSource): void {
   if (life.sources.some((s) => s.id === source.id)) throw new Error(`there is a source of life called ${source.id} already`);
   life.sources.push(source);
   for (const c of life.cells.values()) refresh(zone, life, c);
+}
+
+/** From now on this one is told as well, first of all about the cells that are alive already. */
+export function addCellHook(zone: Zone, hook: CellHook): void {
+  const life = zone.life;
+  if (!life) throw new Error(`${zone.def.id} does not live by cells`);
+  life.hooks.push(hook);
+  for (const c of life.cells.values()) tell(zone, hook, 'settle', c);
+}
+/** One of them with a mistake in it must not leave the country empty. */
+function tell(zone: Zone, hook: CellHook, what: 'settle' | 'leave', c: LiveCell): void {
+  try { hook[what](zone, c.cx, c.cz); } catch (err) { zone.faults.push({ what: `${hook.id} ${what} cell ${c.cx}, ${c.cz}`, e: null, err }); }
 }
 
 /** For content about one region: asked only for cells whose middle lies in it. */
@@ -101,16 +127,29 @@ export function runLife(zone: Zone): void {
   const { life } = zone;
   if (!life) return;
   for (const p of zone.players.values()) look(zone, life, p);
-  if (life.queue.length > 0) {
-    const n = Math.max(OPEN_PER_TICK, Math.ceil(life.queue.length * OPEN_SHARE));
-    for (const key of life.queue.splice(0, n)) { life.queued.delete(key); open(zone, life, key); }
-  }
+  if (life.queue.length > 0) openSome(zone, life);
   if (zone.tick % CLEAN_EVERY_TICKS === 7) clean(zone, life);
+  if (zone.tick % TIDY_EVERY_TICKS === 11) zone.land?.tidy(TIDY_KEEP);
+}
+
+/** The trees first, one cell at a time, and what lives between them when they stand. What does not fit into this tick waits for the next. */
+function openSome(zone: Zone, life: RegionLife): void {
+  const end = performance.now() + OPEN_MS;
+  let done = 0;
+  for (; done < life.queue.length; done++) {
+    const key = life.queue[done]!, x = (cxOf(key) + 0.5) * CELL_M, z = (czOf(key) + 0.5) * CELL_M;
+    while (zone.land && zone.land.warm(x, z, 0, 1) > 0) if (performance.now() > end) { life.queue.splice(0, done); return; }
+    life.queued.delete(key);
+    open(zone, life, key);
+    if (performance.now() > end) { done++; break; }
+  }
+  life.queue.splice(0, done);
 }
 
 function look(zone: Zone, life: RegionLife, p: PlayerEntity): void {
   const { x, z } = p.move, here = keyOf(cellOf(x), cellOf(z)), moved = life.seenAt.get(p.id) !== here;
   if (!moved && (zone.tick + p.id) % LOOK_EVERY_TICKS !== 0) return;
+  if (p.move.mode === FLYING && Math.hypot(p.move.vx, p.move.vz) > RACING && p.wire.h < LOW) zone.land?.warm(x + p.move.vx, z + p.move.vz, 0, 1);
   if (p.move.mode === FLYING && (Math.hypot(p.move.vx, p.move.vz) > RACING || p.move.y - zone.collision.height(x, z) > FAR_UP)) return;
   life.seenAt.set(p.id, here);
   const until = zone.now + STAY_MS, wanted: { key: number; d: number }[] = [];
@@ -128,9 +167,10 @@ function look(zone: Zone, life: RegionLife, p: PlayerEntity): void {
 
 function open(zone: Zone, life: RegionLife, key: number): void {
   if (life.cells.has(key)) return;
-  const c: LiveCell = { cx: Math.floor(key / 8192) - 4096, cz: (key % 8192) - 4096, slots: new Map(), figures: new Map(), until: zone.now + STAY_MS };
+  const c: LiveCell = { cx: cxOf(key), cz: czOf(key), slots: new Map(), figures: new Map(), until: zone.now + STAY_MS };
   life.cells.set(key, c);
   refresh(zone, life, c);
+  for (const h of life.hooks) tell(zone, h, 'settle', c);
 }
 
 const samePlace = (a: SpawnSlot['spawn'], b: EnemySpawn): boolean => a.enemy === b.enemy && a.x === b.x && a.z === b.z && a.level === b.level;
@@ -193,6 +233,7 @@ function clean(zone: Zone, life: RegionLife): void {
       if (s.entityId !== null) removeEntity(zone, s.entityId); else if (s.respawnAt > zone.now) life.graves.set(name, s.respawnAt);
     }
     for (const id of c.figures.values()) removeEntity(zone, id);
+    for (const h of life.hooks) tell(zone, h, 'leave', c);
     life.cells.delete(key);
     gone = true;
   }

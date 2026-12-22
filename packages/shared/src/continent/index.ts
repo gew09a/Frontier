@@ -4,7 +4,7 @@ import type { ScatterProp } from '../frontier/layout.ts';
 
 export * from './api.ts';
 export * from './regions.ts';
-export * from './structures.ts';
+export * from './ground.ts';
 export * from './collision.ts';
 export * from './wild.ts';
 export * from './ways.ts';
