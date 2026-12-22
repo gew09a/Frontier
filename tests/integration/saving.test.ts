@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { INVENTORY_SIZE, playerStats, rollItem, type ItemInstance } from '@frontier/shared';
+import { CLASSES, INVENTORY_SIZE, playerStats, rollItem, type ItemInstance } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createCharacterStore } from '../../packages/server/src/db/characters.ts';
 import { openDatabase } from '../../packages/server/src/db/database.ts';
@@ -256,7 +256,7 @@ describe('one character, several connections', () => {
     die(s.world.startZone, entity(s, hero), null);
     await b.waitFor('death', () => b.me.st === 'dead');
     const again = await play(s.url, hero);
-    expect(again.messages[0]).toMatchObject({ t: 'welcome', you: { st: 'idle', hp: 150 } });
+    expect(again.messages[0]).toMatchObject({ t: 'welcome', you: { st: 'idle', hp: CLASSES.warrior.hp.base } });
     expect(again.messages.filter((m) => m.t === 'zone')).toEqual([]);
   });
 
