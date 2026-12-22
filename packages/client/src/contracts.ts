@@ -179,7 +179,7 @@ export interface EventBus {
 // ── Characters ──────────────────────────────────────────────────────────────────
 
 export type CharacterAction =
-  | 'attack' | 'attack2' | 'swing' | 'bash' | 'slam' | 'shout' | 'throw' | 'shoot' | 'nova' | 'dash' | 'bless' | 'hit' | 'jump' | 'loot';
+  | 'attack' | 'attack2' | 'cut' | 'swing' | 'bash' | 'slam' | 'shout' | 'throw' | 'shoot' | 'nova' | 'dash' | 'bless' | 'hit' | 'jump' | 'loot';
 
 export type AnchorName = 'head' | 'chest' | 'handR' | 'handL' | 'muzzle' | 'feet';
 

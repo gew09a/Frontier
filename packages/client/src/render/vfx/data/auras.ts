@@ -7,7 +7,6 @@ import type { BurstSpec } from '../core/particles.ts';
 export interface Drip { rate: number; spec: BurstSpec }
 export const DRIPS: Readonly<Record<string, readonly Drip[]>> = {
   poison_arrow: [{ rate: 8, spec: { shape: 'puff', n: 1, ramp: 'nature', stage: [0.2, 3], glow: 0.3, life: [420, 700], size: [0.07, 0.14], from: { k: 'body' }, out: [0.1, 0.4], up: [0, 0.5], gravity: 11, bounce: 0, align: 'tumble' } }],
-  renewing_light: [{ rate: 7, spec: { shape: 'shard', n: 1, ramp: 'holy', stage: [0.6, 3], glow: 1, life: [800, 1200], size: [0.065, 0.11], long: 1.8, curve: 'soft', orbit: { r: [0.75, 0.45], h: [0.1, 2], turns: [0.3, 0.5], ease: 'lin' }, follow: true } }],
   champion_enrage: [{ rate: 24, spec: { shape: 'flame', n: 1, ramp: 'ember', stage: [0.4, 3.6], glow: 1, life: [360, 640], size: [0.12, 0.27], long: 2, tipFirst: true, from: { k: 'body' }, out: [0.1, 0.4], up: [1.4, 3], drag: 0.8 } }],
   frost_nova: [{ rate: 3, spec: { shape: 'shard', n: 1, ramp: 'frost', stage: [0, 1.8], glow: 0.6, life: [500, 800], size: [0.035, 0.06], long: 1.6, curve: 'soft', from: { k: 'disc', r: 0.6, y: 0.2 }, up: [0.3, 0.9], drag: 0.6, align: 'tumble', spin: [2, 5] } }],
   // Dungeon master affixes. A whole garrison wears them, so they stay thin; the paint does most of the telling.
@@ -18,6 +17,10 @@ export const DRIPS: Readonly<Record<string, readonly Drip[]>> = {
   frenzy: [{ rate: 15, spec: { shape: 'flame', n: 1, ramp: 'rage', stage: [0.5, 3.4], glow: 1, life: [320, 560], size: [0.1, 0.2], long: 2.3, tipFirst: true, from: { k: 'body' }, out: [0.1, 0.5], up: [1.6, 3.2], drag: 0.8 } }],
   searing: [{ rate: 6, spec: { shape: 'flame', n: 1, ramp: 'fire', stage: [0.4, 3.4], glow: 1, life: [300, 520], size: [0.07, 0.14], long: 1.8, tipFirst: true, from: { k: 'body' }, out: [0.05, 0.3], up: [0.9, 2], drag: 0.8 } }],
   crippling_ash: [{ rate: 7, spec: { shape: 'puff', n: 1, ramp: 'soot', stage: [1.6, 3.6], life: [420, 700], size: [0.09, 0.18], curve: 'puff', orbit: { r: [0.7, 0.55], h: [0.12, 0.35], turns: [0.4, 0.8], ease: 'lin' }, align: 'tumble', spin: [1, 3], follow: true } }],
+
+  // What the warrior's and the mage's new blows leave behind: the same wound and the same fire, only more of it.
+  deep_wound: [{ rate: 13, spec: { shape: 'shard', n: 1, ramp: 'blood', stage: [0, 2.6], glow: 0.12, life: [420, 760], size: [0.05, 0.1], long: 1.9, from: { k: 'body' }, out: [0.1, 0.5], up: [-0.2, 0.6], gravity: 14, bounce: 0 } }],
+  ablaze: [{ rate: 12, spec: { shape: 'flame', n: 1, ramp: 'fire', stage: [0.4, 3.4], glow: 1, life: [300, 520], size: [0.1, 0.2], long: 1.8, tipFirst: true, from: { k: 'body' }, out: [0.05, 0.3], up: [0.9, 2], drag: 0.8 } }],
 
   // Briarvale.
   hamstrung: [{ rate: 6, spec: { shape: 'shard', n: 1, ramp: 'blood', stage: [0.2, 2.6], glow: 0.1, life: [260, 460], size: [0.04, 0.08], long: 1.8, from: { k: 'disc', r: 0.28, y: 0.42 }, out: [0.1, 0.5], up: [-0.4, 0.3], gravity: 12, bounce: 0 } }],

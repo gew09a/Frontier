@@ -66,7 +66,7 @@ describe('damage and healing', () => {
     expect(w.p.self.res).toBeGreaterThan(CLASSES.warrior.auto.resourceGain + 20);
   });
 
-  it('never hits friends: areas skip players, heals skip enemies', () => {
+  it('never hits friends: areas skip players, a heal skips enemies', () => {
     const a = createArena(emptyField([mob()]), 2);
     const e = tame(a.enemy('skirmisher'));
     const m = a.join('mage', 0, 3), w = a.join('warrior', 0.5, 3), r = a.join('ranger', -0.5, 3);
@@ -74,10 +74,12 @@ describe('damage and healing', () => {
     e.hp = 1e9 - 500;
     m.cast('frost_nova'); w.cast('cleave'); r.cast('volley', e.id);
     a.run(1500);
-    m.cast('group_mend');
-    a.run(2500);
+    m.cast('meteor', e.id);
+    a.run(3500);
+    m.cast('arcane_mend', w.p.id);
+    a.run(1500);
     expect(new Set(a.events('dmg').map((d) => d.dst))).toEqual(new Set([e.id]));
-    expect(new Set(a.events('heal').map((h) => h.dst))).toEqual(new Set([m.p.id, w.p.id, r.p.id]));
+    expect(new Set(a.events('heal').map((h) => h.dst))).toEqual(new Set([w.p.id]));
     const refused = m.cast('firebolt', w.p.id);
     a.run(100);
     expect(m.result(refused)).toBe('badTarget');
@@ -128,20 +130,17 @@ describe('damage and healing', () => {
 });
 
 describe('auras', () => {
-  const dot = AURAS.poison_arrow!, hot = AURAS.renewing_light!;
+  const dot = AURAS.poison_arrow!;
 
-  it('ticks a DoT and a HoT exactly duration / interval times, first tick after one interval', () => {
+  it('ticks a DoT exactly duration / interval times, first tick after one interval', () => {
     const a = createArena(emptyField([mob()]), 2);
     const e = tame(a.enemy('skirmisher'));
-    const r = a.join('ranger', 0, 15), m = a.join('mage', 0, 20);
-    m.p.level = 2; m.p.hp = 10;
+    const r = a.join('ranger', 0, 15);
     applyAura(a.zone, e, dot.id, snapshotAttacker(r.p), a.now);
-    applyAura(a.zone, m.p, hot.id, snapshotAttacker(m.p), a.now);
     const t0 = a.now;
     a.run(15_000);
-    const dots = a.events('dmg').filter((d) => d.kind === 'dot'), hots = a.events('heal').filter((h) => h.kind === 'hot');
+    const dots = a.events('dmg').filter((d) => d.kind === 'dot');
     expect(dots.map((d) => d.t - t0)).toEqual([1, 2, 3, 4, 5, 6].map((i) => i * dot.tick!.everyMs));
-    expect(hots).toHaveLength(hot.durationMs / hot.tick!.everyMs);
     expect(dots.every((d) => !d.crit)).toBe(true);
     expect(e.auras).toEqual([]);
   });
@@ -240,6 +239,24 @@ describe('threat', () => {
     expect(m.p.self.combat).toBe(true);
   });
 
+  it('an opened wound bleeds, and a stunned enemy is hit half again as hard', () => {
+    const strike = (stunned: boolean): { hit: number; bled: number } => {
+      const a = createArena(emptyField([mob()]), 2);
+      const e = tame(a.enemy('skirmisher')), w = a.join('warrior', 0, 2.5);
+      w.face(e.id);
+      w.p.stats = { ...w.p.stats, crit: 0 };
+      if (stunned) applyAura(a.zone, e, 'shield_bash_stun', snapshotAttacker(w.p), a.now);
+      w.cast('savage_strike', e.id);
+      a.run(7000);
+      const dmg = a.events('dmg');
+      return { hit: dmg.find((d) => d.abil === 'savage_strike')!.amt, bled: dmg.filter((d) => d.kind === 'dot').length };
+    };
+    const plain = strike(false), helpless = strike(true);
+    expect(plain.bled).toBe(4);
+    expect(helpless.hit / plain.hit).toBeGreaterThan(1.4);
+    expect(helpless.hit / plain.hit).toBeLessThan(1.6);
+  });
+
   it('shield slam threat uses effect, class and stance multipliers', () => {
     const a = createArena(emptyField([mob()]), 2);
     const e = tame(a.enemy('skirmisher'));
@@ -253,7 +270,7 @@ describe('threat', () => {
     a.run(200);
     const dealt = a.events('dmg').find((d) => d.abil === 'shield_slam')!.amt;
     // Plus 1 for having walked into its aggro radius.
-    expect(e.threat.entries.get(w.p.id)).toBeCloseTo(dealt * 3.2 * 1.35 * 1.6 + 1, 3);
+    expect(e.threat.entries.get(w.p.id)).toBeCloseTo(dealt * 4 * CLASSES.warrior.threatMult * AURAS.defensive_stance!.threatMult! + 1, 3);
   });
 });
 

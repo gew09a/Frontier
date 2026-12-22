@@ -15,6 +15,9 @@ const kite = (body: string, shade: string, rim: string): string =>
 
 export const ABILITY_ICONS: Readonly<Record<string, string>> = {
   // ── Warrior ────────────────────────────────────────────────────────────────────
+  savage_strike: ground('#6b1420', '#a3262c', '#3d0b16')
+    + inked(p('#e2323a', 'M6 50C14 40 20 30 23 17C33 24 45 40 47 60C34 62 16 60 6 50z') + p('#ff7a62', 'M13 49C19 41 23 34 25 26C31 32 37 42 39 54C30 55 20 54 13 49z'), 5)
+    + at('rotate(218 34 28)', inked(poly('#f4f6f7', '34 -10L41 2V46H27V2') + poly('#aeb8c1', '34 -10L41 2V46H34') + p(BRASS, 'M20 46H48V52H20z') + p(WOOD_D, 'M31 52H37V66H31z'))),
   shield_slam: ground('#d08a2e', '#eab155', '#9a5a1f')
     + inked(poly(CREAM, '40 32L64 8L53 28L66 32L53 37L62 57L42 40'), 5)
     + at('translate(-3 6) rotate(-9 28 28) scale(.82)', inked(kite('#d6463c', '#a42a30', CREAM) + star('#ffd34f', 32, 30, 8, 11, 5), 7)),
@@ -42,14 +45,15 @@ export const ABILITY_ICONS: Readonly<Record<string, string>> = {
     + inked(poly('#ffffff', '32 24L39 28V36L32 40L25 36V28'), 3),
   arcane_mend: ground('#d9a02c', '#f7cf5e', '#a26c18')
     + inked(p('#ffffff', 'M24 8H40V24H56V40H40V56H24V40H8V24H24z')) + p('#9be86f', 'M28 12H36V28H52V36H36V52H28V36H12V28H28z') + p('#64bf46', 'M52 32V36H36V52H32V32z'),
-  renewing_light: ground('#4f9a3a', '#86c653', '#2f6a30')
-    + inked(star('#ffe27a', 32, 20, 10, 18, 11), 5) + dot('#fff6c4', 32, 20, 7)
-    + inked(line('#3f7a2c', 5, 'M32 60V38') + p('#c9f58a', 'M32 45C30 30 18 28 6 31C9 45 20 50 32 45z') + p('#96d957', 'M32 45C34 30 46 28 58 31C55 45 44 50 32 45z'))
-    + line('#4f9a3a', 2, 'M14 35L31 44M50 35L33 44'),
-  group_mend: ground('#e8b83e', '#ffe07a', '#b27c1f')
-    + inked(line('#ffffff', 4, 'M32 3V10M12 9L16 15M52 9L48 15'), 5)
-    + inked(dot('#a8e87c', 13, 30, 7) + p('#7cc851', 'M1 58C1 44 5 40 13 40C21 40 25 44 25 58z') + dot('#a8e87c', 51, 30, 7) + p('#7cc851', 'M39 58C39 44 43 40 51 40C59 40 63 44 63 58z'), 5)
-    + inked(dot('#ffffff', 32, 25, 9) + p('#e6f6d8', 'M16 62C16 43 21 37 32 37C43 37 48 43 48 62z'), 5) + p('#64bf46', 'M29 43H35V48H40V54H35V59H29V54H24V48H29z'),
+  blink: ground('#3b2c86', '#7a5cd0', '#231a57')
+    + inked(line('#cbb4ff', 5, 'M4 22H20M2 34H24M4 46H18'), 5)
+    // The same robe twice: the hollow one stays behind.
+    + at('translate(-9 2) scale(.94)', `<path d="M32 10L44 26L50 58H16L22 26z" fill="none" stroke="#b79cff" stroke-width="4" stroke-dasharray="6 5"/>`)
+    + at('translate(12 0)', inked(p('#f0e6ff', 'M32 4C40 10 42 18 41 25L51 60H15L23 25C22 18 25 9 32 4z') + p('#b48cf5', 'M32 4C40 10 42 18 41 25L51 60H33z') + p('#2a1c5c', 'M27 18C29 13 35 13 37 18C37 24 34 27 32 27C30 27 27 24 27 18z'))),
+  meteor: ground('#4a1420', '#8a2b1c', '#260b16')
+    + inked(p('#ff7a1c', 'M62 2C50 6 26 16 16 30C8 41 10 54 22 58C35 62 45 53 47 41C50 28 56 12 62 2z') + p('#ffc23d', 'M55 9C44 15 28 24 21 35C16 44 19 52 27 53C36 54 41 46 42 37C44 27 50 16 55 9z'))
+    + inked(poly('#6b4a40', '17 38L26 31L37 35L40 46L32 56L20 54L13 46') + poly('#3f2a2a', '37 35L40 46L32 56L20 54L28 47z') + poly('#ffb02e', '22 41L28 38L27 44'), 5)
+    + inked(line('#ffdf8a', 4, 'M6 60H14M48 60H58'), 4),
 
   // ── Ranger ─────────────────────────────────────────────────────────────────────
   quick_shot: ground('#c9964a', '#e6bd70', '#94652c')
@@ -99,7 +103,8 @@ export const ABILITY_ICONS: Readonly<Record<string, string>> = {
 export const AURA_ICONS: Readonly<Record<string, string>> = {
   defensive_stance: ABILITY_ICONS.defensive_stance!,
   frost_nova: ABILITY_ICONS.frost_nova!,
-  renewing_light: ABILITY_ICONS.renewing_light!,
+  deep_wound: ABILITY_ICONS.savage_strike!,
+  ablaze: ABILITY_ICONS.meteor!,
   poison_arrow: ABILITY_ICONS.poison_arrow!,
   taunted: ABILITY_ICONS.taunt!,
   volley: ABILITY_ICONS.volley!,

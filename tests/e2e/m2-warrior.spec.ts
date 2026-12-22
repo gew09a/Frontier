@@ -14,7 +14,7 @@ test.describe.serial('M2 warrior', () => {
   test.afterAll(async () => { expect(errors).toEqual([]); await page.close(); });
   const me = () => read(page, (d) => d.player!.id);
 
-  test('Shield Slam: answers inside the key event, then hurts and builds rage', { tag: '@smoke' }, async () => {
+  test('Savage Strike: answers inside the key event, then hurts, bleeds and builds rage', { tag: '@smoke' }, async () => {
     await stage(page, 5.2, 7, { level: 6 });
     const foe = await pick(page, 'skirmisher');
     await expect.poll(() => read(page, (d) => d.target!.distance)).toBeLessThan(3.6);
@@ -27,9 +27,10 @@ test.describe.serial('M2 warrior', () => {
     expect(now.gcd).toBeGreaterThan(900);
     expect(now.hotbar.some((c) => c.includes('is-sweeping'))).toBe(true);
     const self = await me();
-    await waitEvent(page, t, 'Shield Slam damage', (e) => e.e === 'dmg' && e.abil === 'shield_slam' && e.src === self && e.dst === foe && Number(e.amt) > 0);
+    await waitEvent(page, t, 'Savage Strike damage', (e) => e.e === 'dmg' && e.abil === 'savage_strike' && e.src === self && e.dst === foe && Number(e.amt) > 0);
     expect(await read(page, (d) => d.target?.hp ?? 0)).toBeLessThan(hp);
     await expect.poll(() => read(page, (d) => d.player!.resource)).toBeGreaterThan(rage);
+    await waitEvent(page, t, 'the wound bleeding', (e) => e.e === 'dmg' && e.abil === 'deep_wound' && e.dst === foe);
     expect((await since(page, t)).some((x) => x.ev.e === 'local:rollback')).toBe(false);
   });
 
@@ -58,7 +59,7 @@ test.describe.serial('M2 warrior', () => {
     await stage(page, 11, 4.6, { level: 6 });
     const cultist = await pick(page, 'cultist');
     // Taunt and not my sword starts the fight: on a slow machine the sword would end it before the first spell.
-    await page.keyboard.press('Digit4');
+    await page.keyboard.press('Digit5');
     await page.waitForFunction((id) => {
       const d = window.__GAME_DEBUG__!;
       const e = d.entities.find((x) => x.id === id);
@@ -99,7 +100,7 @@ test.describe.serial('M2 warrior', () => {
       const t = await mark(page);
       // The boulder may still be between us; a refusal says so and costs nothing.
       await expect(async () => {
-        await page.keyboard.press('Digit4');
+        await page.keyboard.press('Digit5');
         await page.waitForTimeout(350);
         const heard = (await since(page, t)).map((x) => x.ev).filter((e) => e.abil === 'taunt');
         expect(await read(page, (d) => d.target!.auras), JSON.stringify(heard)).toContain('taunted');
@@ -110,10 +111,10 @@ test.describe.serial('M2 warrior', () => {
 
   test('Defensive Stance switches on and off', async () => {
     await stage(page, 0, 13, { level: 6 });
-    await page.keyboard.press('Digit5');
+    await page.keyboard.press('Digit6');
     await expect.poll(() => read(page, (d) => d.player!.auras)).toContain('defensive_stance');
     await page.waitForTimeout(1700);
-    await page.keyboard.press('Digit5');
+    await page.keyboard.press('Digit6');
     await expect.poll(() => read(page, (d) => d.player!.auras)).not.toContain('defensive_stance');
   });
 
@@ -124,6 +125,6 @@ test.describe.serial('M2 warrior', () => {
     await page.waitForTimeout(150);
     await page.evaluate(() => window.__GAME_DEBUG__!.setMove(0, 0));
     await page.waitForTimeout(900);
-    await photograph(page, 'm2-warrior', 'dmg', () => page.keyboard.press('Digit1'), 'shield_slam');
+    await photograph(page, 'm2-warrior', 'dmg', () => page.keyboard.press('Digit1'), 'savage_strike');
   });
 });

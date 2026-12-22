@@ -74,13 +74,15 @@ export function playKiter(a: Arena, s: SimPlayer, role: Role, skill: Skill): voi
   if (mage && near < 6.4 && has(a, s, 'frost_nova') && free(a, s)) s.cast('frost_nova');
   if (!mage && near < 9 && has(a, s, 'volley') && free(a, s)) s.cast('volley', e.id);
   if (!mage && near < 4.6 && has(a, s, 'disengage')) { s.cast('disengage', null); return; }
+  // Blink goes where the feet go, and they are already running the right way.
+  if (mage && near < 3.6 && has(a, s, 'blink') && !has(a, s, 'frost_nova')) { flee(a, s, e, skill); s.cast('blink', null); return; }
 
-  const slow = mage && health < 0.5 && has(a, s, 'arcane_mend') ? 'arcane_mend' : mage ? 'firebolt' : 'aimed_shot';
+  const slow = mage && health < 0.5 && has(a, s, 'arcane_mend') ? 'arcane_mend' : mage && has(a, s, 'meteor') && timeFor(a, s, e, ABILITIES.meteor!.castMs + 150, skill) ? 'meteor' : mage ? 'firebolt' : 'aimed_shot';
   // Instants first: they cost no step.
-  const instant = mage ? (health < 0.8 && has(a, s, 'renewing_light') ? 'renewing_light' : 'arcane_blast') : has(a, s, 'poison_arrow') ? 'poison_arrow' : 'quick_shot';
+  const instant = mage ? 'arcane_blast' : has(a, s, 'poison_arrow') ? 'poison_arrow' : 'quick_shot';
   const inRange = gap(s, e) < 23;
   if (free(a, s) && has(a, s, slow) && inRange && timeFor(a, s, e, ABILITIES[slow]!.castMs + 150, skill)) { s.halt(); s.cast(slow, slow === 'arcane_mend' ? s.p.id : e.id); return; }
-  if (free(a, s) && has(a, s, instant) && inRange) s.cast(instant, instant === 'renewing_light' ? s.p.id : e.id);
+  if (free(a, s) && has(a, s, instant) && inRange) s.cast(instant, e.id);
   // Far enough away to stand and let the weapon do its work.
   if (inRange && timeFor(a, s, e, 700, skill) && gap(s, e) > 12) { s.halt(); return; }
   if (!inRange) { s.walkTo(e.move.x, e.move.z); return; }

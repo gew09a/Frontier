@@ -6,21 +6,23 @@ import type { AbilityDef, ClassId, PlayerAbilityDef } from './types.ts';
  * Tuning intent: a button does something every GCD, and each kit has one "big" moment.
  */
 const list: PlayerAbilityDef[] = [
-  // ── Warrior: hold the pack, spend rage, break casts ─────────────────────────────
+  // ── Warrior: a butcher who can be taught to hold the line ────────────────────────
+  // The first two are what he is born with, and neither is about shields. Guarding others comes with the
+  // last three lessons, and mostly with the stance: without it he holds nobody a mage really wants to burn.
   {
-    id: 'shield_slam', name: 'Shield Slam', classId: 'warrior', slot: 1, levelReq: 1,
-    desc: 'Slam the target with your shield for {dmg} damage and very high threat. Builds 15 Rage.',
+    id: 'savage_strike', name: 'Savage Strike', classId: 'warrior', slot: 1, levelReq: 1,
+    desc: 'Hack into the target for {dmg} damage and leave it bleeding for 6 sec. Hits a stunned enemy 50% harder. Builds 15 Rage.',
     school: 'physical', target: 'enemy', area: { k: 'single' }, range: 3.4, castMs: 0, cooldownMs: 5000, gcd: true, cost: 0,
-    projectileSpeed: 0, impactDelayMs: 130,
-    effects: [{ t: 'damage', base: 9, coeff: 1.05, threat: 3.2 }, { t: 'resource', amount: 15 }],
-    fx: { cast: 'slam', tier: 'medium' },
+    projectileSpeed: 0, impactDelayMs: 150,
+    effects: [{ t: 'damage', base: 7, coeff: 0.85, vsStunned: 1.5 }, { t: 'aura', aura: 'deep_wound', on: 'target' }, { t: 'resource', amount: 15 }],
+    fx: { cast: 'cut', tier: 'medium' },
   },
   {
     id: 'cleave', name: 'Cleave', classId: 'warrior', slot: 2, levelReq: 1,
-    desc: 'Sweep every enemy in front of you for {dmg} damage and high threat.',
+    desc: 'Sweep every enemy in front of you for {dmg} damage.',
     school: 'physical', target: 'none', area: { k: 'frontCone', r: 4.4, angle: Math.PI * 0.95, maxTargets: 8 }, range: 0, castMs: 0, cooldownMs: 0, gcd: true, cost: 20,
     projectileSpeed: 0, impactDelayMs: 150,
-    effects: [{ t: 'damage', base: 6, coeff: 0.85, threat: 2.2 }],
+    effects: [{ t: 'damage', base: 6, coeff: 0.85, threat: 1.3 }],
     fx: { cast: 'swing', tier: 'medium' },
   },
   {
@@ -32,7 +34,15 @@ const list: PlayerAbilityDef[] = [
     fx: { cast: 'bash', tier: 'medium' },
   },
   {
-    id: 'taunt', name: 'Taunt', classId: 'warrior', slot: 4, levelReq: 1,
+    id: 'shield_slam', name: 'Shield Slam', classId: 'warrior', slot: 4, levelReq: 1,
+    desc: 'Slam the target with your shield for {dmg} damage and very high threat. Builds 5 Rage.',
+    school: 'physical', target: 'enemy', area: { k: 'single' }, range: 3.4, castMs: 0, cooldownMs: 7000, gcd: true, cost: 0,
+    projectileSpeed: 0, impactDelayMs: 130,
+    effects: [{ t: 'damage', base: 5, coeff: 0.6, threat: 4 }, { t: 'resource', amount: 5 }],
+    fx: { cast: 'slam', tier: 'medium' },
+  },
+  {
+    id: 'taunt', name: 'Taunt', classId: 'warrior', slot: 5, levelReq: 1,
     desc: 'Force the target to attack you and match the highest threat on it.',
     school: 'physical', target: 'enemy', area: { k: 'single' }, range: 20, castMs: 0, cooldownMs: 8000, gcd: false, cost: 0,
     projectileSpeed: 0, impactDelayMs: 0,
@@ -40,15 +50,15 @@ const list: PlayerAbilityDef[] = [
     fx: { cast: 'shout', tier: 'small' },
   },
   {
-    id: 'defensive_stance', name: 'Defensive Stance', classId: 'warrior', slot: 5, levelReq: 2,
-    desc: 'Toggle. Take 30% less damage and generate 60% more threat, but deal 10% less damage.',
+    id: 'defensive_stance', name: 'Defensive Stance', classId: 'warrior', slot: 6, levelReq: 2,
+    desc: 'Toggle. Generate twice the threat. Take and deal 15% less damage.',
     school: 'physical', target: 'self', area: { k: 'single' }, range: 0, castMs: 0, cooldownMs: 1500, gcd: false, cost: 0,
     projectileSpeed: 0, impactDelayMs: 0,
     effects: [{ t: 'toggleAura', aura: 'defensive_stance' }],
     fx: { cast: 'shout', tier: 'small' },
   },
 
-  // ── Mage: nuke, kite, or keep the group standing ────────────────────────────────
+  // ── Mage: burn it, freeze it, or be somewhere else ───────────────────────────────
   {
     id: 'firebolt', name: 'Firebolt', classId: 'mage', slot: 1, levelReq: 1,
     desc: 'Hurl a bolt of fire for {dmg} damage.',
@@ -82,20 +92,20 @@ const list: PlayerAbilityDef[] = [
     fx: { cast: 'bless', tier: 'medium' },
   },
   {
-    id: 'renewing_light', name: 'Renewing Light', classId: 'mage', slot: 5, levelReq: 2,
-    desc: 'Heal a friendly target (or yourself) over 12 sec.',
-    school: 'holy', target: 'ally', area: { k: 'single' }, range: 26, castMs: 0, cooldownMs: 0, gcd: true, cost: 12,
+    id: 'blink', name: 'Blink', classId: 'mage', slot: 5, levelReq: 2,
+    desc: 'Vanish, and reappear 12 m further the way you are moving, or straight ahead if you stand still.',
+    school: 'arcane', target: 'self', area: { k: 'single' }, range: 0, castMs: 0, cooldownMs: 15_000, gcd: false, cost: 12,
     projectileSpeed: 0, impactDelayMs: 0,
-    effects: [{ t: 'aura', aura: 'renewing_light', on: 'target' }],
-    fx: { cast: 'bless', tier: 'small' },
+    effects: [{ t: 'dash', dir: 'heading', distance: 12, seconds: 0.15, hop: 0 }],
+    fx: { cast: 'dash', tier: 'medium' },
   },
   {
-    id: 'group_mend', name: 'Group Mend', classId: 'mage', slot: 6, levelReq: 3,
-    desc: 'Heal yourself and every ally within 14 m for {heal}.',
-    school: 'holy', target: 'none', area: { k: 'party', r: 14 }, range: 0, castMs: 2000, cooldownMs: 6000, gcd: true, cost: 30,
-    projectileSpeed: 0, impactDelayMs: 0,
-    effects: [{ t: 'heal', base: 11, coeff: 1.1 }],
-    fx: { cast: 'bless', tier: 'large' },
+    id: 'meteor', name: 'Meteor', classId: 'mage', slot: 6, levelReq: 3,
+    desc: 'Drag a burning rock out of the sky onto the target: {dmg} damage to everything within 4.5 m, and it burns for 6 sec.',
+    school: 'fire', target: 'enemy', area: { k: 'aroundTarget', r: 4.5, maxTargets: 8 }, range: 24, castMs: 2000, cooldownMs: 14_000, gcd: true, cost: 30,
+    projectileSpeed: 0, impactDelayMs: 600,
+    effects: [{ t: 'damage', base: 18, coeff: 1.9 }, { t: 'aura', aura: 'ablaze', on: 'target' }],
+    fx: { cast: 'channel', tier: 'large' },
   },
 
   // ── Ranger: build focus, dump it, never stand still for long ─────────────────────

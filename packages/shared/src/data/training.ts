@@ -10,12 +10,12 @@ import type { ClassId, PlayerAbilityDef } from './types.ts';
 export interface Lesson { abil: string; rank: number; level: number; cost: number }
 
 export const STARTING_ABILITIES: Readonly<Record<ClassId, readonly string[]>> = {
-  warrior: ['shield_slam', 'cleave'], mage: ['firebolt', 'arcane_mend'], ranger: ['quick_shot', 'aimed_shot'],
+  warrior: ['savage_strike', 'cleave'], mage: ['firebolt', 'arcane_mend'], ranger: ['quick_shot', 'aimed_shot'],
 };
 /** From which level each ability is taught. */
 const TAUGHT: Readonly<Record<string, number>> = {
-  shield_bash: 2, taunt: 3, defensive_stance: 4,
-  arcane_blast: 2, frost_nova: 3, renewing_light: 4, group_mend: 5,
+  shield_bash: 2, shield_slam: 3, taunt: 4, defensive_stance: 5,
+  arcane_blast: 2, frost_nova: 3, blink: 4, meteor: 5,
   poison_arrow: 2, disengage: 3, volley: 4,
 };
 export const MAX_RANK = 4;

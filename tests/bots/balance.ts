@@ -136,7 +136,7 @@ function main(): void {
   row('trio vs champion, mechanics', '45-90 s, wins', `${good.seconds.toFixed(1)} s, wins ${Math.round(good.wins * 100)}%, ${good.deaths.toFixed(1)} deaths`);
   row('trio vs champion, careless', 'wipes', `wins ${Math.round(bad.wins * 100)}%, ${bad.deaths.toFixed(1)} deaths`);
   const [w, m, r] = classes.map((c) => dps(c)) as [number, number, number];
-  row('dps warrior / mage / ranger', 'ranger = mage = 1.3x war.', `${w.toFixed(1)} / ${m.toFixed(1)} / ${r.toFixed(1)}  (mage ${(m / w).toFixed(2)}x, ranger ${(r / w).toFixed(2)}x)`);
+  row('dps warrior / mage / ranger', 'ranger = mage = 1.1x war.', `${w.toFixed(1)} / ${m.toFixed(1)} / ${r.toFixed(1)}  (mage ${(m / w).toFixed(2)}x, ranger ${(r / w).toFixed(2)}x)`);
   row('mage mana, full burn', '25-40 s', `${manaSeconds().toFixed(1)} s`);
   console.log('\nEven-level skirmisher in typical gear: fights must not stretch or collapse with level\n');
   for (const level of [5, 10, 20]) for (const c of classes) row(`${c}, level ${level}`, '5-12 s', show(duel(c, 'skirmisher', GOOD, 15, level)));

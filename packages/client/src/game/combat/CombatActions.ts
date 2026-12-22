@@ -84,7 +84,8 @@ export function createCombatActions(d: CombatActionsDeps): CombatActions {
     if (!def) return;
     // The cast bar already told us when this would go off and the body acted on that.
     if (e.releasedCast === ev.abil) { e.releasedCast = null; return; }
-    const cast = def.castMs > 0;
+    const cast = def.castMs > 0, blink = def.effects.find((f) => f.t === 'dash' && f.dir === 'heading');
+    if (blink?.t === 'dash') { e.view.vanish(blink.seconds); e.view.flash(1); }
     strike(e, releaseAction(def), landsByHand(def) ? ev.hitAt : ev.at + (cast ? RELEASE_LEAD_MS / 2 : SNAP_RELEASE_MS), ev.abil, cast);
   };
 

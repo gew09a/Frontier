@@ -1,5 +1,7 @@
 import type { AbilityFx } from './types.ts';
+import { blast } from './enemy.ts';
 import { HITS } from './hits.ts';
+import { drops } from './vale.ts';
 
 const DEG = Math.PI / 180;
 
@@ -9,6 +11,21 @@ const DEG = Math.PI / 180;
  */
 export const PLAYER_FX: Readonly<Record<string, AbilityFx>> = {
   // ── Warrior: brass and steel, broad flat shapes, everything hits like furniture ────────────────
+  savage_strike: {
+    ground: [{ k: 'burst', shape: 'puff', n: 5, ramp: 'haze', stage: [0.6, 2.6], life: [260, 460], size: [0.14, 0.28], curve: 'puff', from: { k: 'rim', r: 0.4, jitter: 0.4 }, out: [1, 2.4], up: [0.3, 0.8], drag: 4, align: 'tumble', spin: [1, 3] }],
+    // Stands upright between him and the target, or whoever plays him from behind would only see its edge.
+    swing: [
+      { k: 'arc', style: 'slash', plane: 'wall', ramp: 'steel', stage: [0, 1.6], ms: 280, r: [1.7, 2.0], width: [1.3, 0.7], span: [0.75, -2.1], slide: [1.0, 1.35], y: 0.1, hold: 0.3 },
+      { k: 'arc', at: 26, style: 'slash', plane: 'wall', ramp: 'blood', stage: [0, 2.2], ms: 280, r: [1.35, 1.6], width: [0.5, 0.2], span: [0.6, -2.0], slide: [1.1, 1.45], y: 0.1, hold: 0.3 },
+    ],
+    impact: [
+      { k: 'glyph', glyph: 'star', ramp: 'blood', stage: [0, 1.6], ms: 170, size: [1.3, 2.9], ease: 'outQ', hold: 0.28, flash: true },
+      { k: 'arc', at: 30, style: 'slash', plane: 'wall', ramp: 'bone', stage: [0, 1.8], ms: 200, r: [1.1, 1.3], width: [0.34, 0.16], span: [-1.2, 1.2], roll: 1.2 },
+      drops(20, { along: [3, 9], up: [0.6, 4] }),
+      { k: 'burst', shape: 'shard', n: 9, ramp: 'steel', stage: [0, 2.6], glow: 1, life: [180, 340], size: [0.05, 0.09], long: 2, stretch: 0.3, along: [6, 13], cone: 0.8, gravity: 18 },
+      { k: 'shake', amount: 0.2 },
+    ],
+  },
   shield_slam: {
     ground: [{ k: 'burst', shape: 'puff', n: 4, ramp: 'haze', stage: [0.6, 2.6], life: [260, 420], size: [0.14, 0.26], curve: 'puff', from: { k: 'rim', r: 0.4, jitter: 0.4 }, out: [1, 2.2], up: [0.3, 0.8], drag: 4, align: 'tumble', spin: [1, 3] }],
     contact: [
@@ -147,27 +164,40 @@ export const PLAYER_FX: Readonly<Record<string, AbilityFx>> = {
       { k: 'line', glyph: 'streak', axis: 'to', ramp: 'holy', stage: [0, 1.2], ms: 260, len: [0.3, 1], toTarget: true, width: [0.34, 0.12], hold: 0.1, add: 0.6 },
     ],
   },
-  renewing_light: {
+  blink: {
+    // Where he was: the air folds in on itself and leaves a hole for a moment.
+    ground: [
+      { k: 'decal', style: 'shock', ramp: 'arcane', stage: [2.2, 0.2], ms: 260, r: [2.2, 0.3], width: 0.6, ease: 'in', hold: 0.6 },
+      { k: 'burst', shape: 'shard', n: 22, ramp: 'arcane', stage: [0.2, 3], glow: 1, life: [260, 520], size: [0.07, 0.15], long: 2.4, stretch: 0.15, from: { k: 'body' }, out: [1.5, 4.5], up: [0.5, 2.5], drag: 5 },
+      { k: 'line', glyph: 'shaft', axis: 'up', ramp: 'arcane', stage: [0.4, 2.4], ms: 300, len: [2.6, 3.4], width: [1.5, 0.2], alpha: 0.6, add: 0.4, hold: 0.1 },
+    ],
+    // Where he is: rides along, and speaks when he has arrived. The tear between the two is in wakes.ts.
     release: [
-      { k: 'glyph', glyph: 'star', ramp: 'holy', stage: [0, 1.4], ms: 130, size: [0.4, 1.1], ease: 'outQ', hold: 0.3 },
-      { k: 'line', glyph: 'streak', axis: 'to', ramp: 'holy', stage: [0.4, 1.6], ms: 220, len: [0.3, 1], toTarget: true, width: [0.22, 0.08], hold: 0.1, add: 0.6 },
+      { k: 'glyph', at: 140, glyph: 'star', ramp: 'arcane', stage: [0, 1.4], ms: 200, size: [1.1, 3], ease: 'outQ', hold: 0.25, flash: true, follow: true },
+      { k: 'burst', at: 150, shape: 'shard', n: 14, ramp: 'arcane', stage: [2.6, 0.2], glow: 1, life: [160, 260], size: [0.07, 0.13], long: 2.2, curve: 'hold', orbit: { r: [1.8, 0.35], h: [-0.8, 0.9], turns: [0.2, 0.4], ease: 'in' }, follow: true },
     ],
   },
-  group_mend: {
+  meteor: {
     cast: {
       anchor: 'muzzle',
-      gather: { shape: 'shard', ramp: 'holy', rate: [12, 34], r: 1.0, size: 0.08, long: 2, glow: 1, stage: [2.6, 0.2] },
-      core: { shape: 'crystal', ramp: 'holy', size: [0.08, 0.32], orbiters: 4, orbitR: [0.55, 0.34], halo: 1 },
-      sigil: { ramp: 'holy', r: 1.9, points: 6, stage: 1 },
-      rise: { shape: 'shard', ramp: 'holy', rate: [6, 20], r: 1.7, size: 0.075, up: [1.2, 2.2], glow: 1 },
+      gather: { shape: 'flame', ramp: 'fire', rate: [16, 60], r: 1.5, size: 0.17, long: 1.6, glow: 1, stage: [3, 0.1] },
+      core: { shape: 'flame', ramp: 'fire', size: [0.12, 0.62], orbiters: 5, orbitR: [0.75, 0.42], halo: 1.7 },
+      sigil: { ramp: 'fire', r: 1.8, points: 6, stage: 1 },
+      rise: { shape: 'flame', ramp: 'ember', rate: [4, 22], r: 1.6, size: 0.1, up: [1.4, 2.8], glow: 1 },
     },
-    contact: [
-      { k: 'decal', style: 'bless', ramp: 'holy', stage: [0, 0.4], ms: 1350, r: [1, 14], width: 0.2, ease: 'outQ', grow: 0.42, hold: 0.62 },
-      { k: 'decal', style: 'shock', ramp: 'holy', stage: [0.2, 1.8], ms: 520, r: [0.8, 14], width: 1.6, ease: 'outQ', hold: 0.15, alpha: 0.55 },
-      { k: 'line', glyph: 'shaft', axis: 'up', ramp: 'holy', stage: [0.6, 1.6], ms: 620, len: [3, 5.4], width: [2.4, 1.6], y: -1, alpha: 0.5, add: 0.45, hold: 0.15 },
-      { k: 'burst', shape: 'shard', n: 46, ramp: 'holy', stage: [0.2, 3], glow: 1, life: [700, 1100], size: [0.09, 0.15], long: 1.7, curve: 'soft', from: { k: 'disc', r: 13.4, y: 0.1 }, up: [1.4, 2.8], drag: 0.6, over: 360 },
-      { k: 'shake', amount: 0.08 },
+    release: [
+      { k: 'glyph', glyph: 'star', ramp: 'fire', stage: [0, 1.4], ms: 170, size: [0.8, 2.6], ease: 'outQ', hold: 0.3, flash: true },
+      { k: 'line', glyph: 'shaft', axis: 'up', ramp: 'fire', stage: [0.4, 2.4], ms: 360, len: [2, 7], width: [0.9, 0.2], alpha: 0.6, add: 0.5, hold: 0.1 },
     ],
+    // Agreed with impactDelayMs: it is in the sky the moment the cast ends.
+    thrown: { what: 'meteor', ms: 580, arc: 0 },
+    land: [
+      ...blast(4.5),
+      { k: 'line', glyph: 'shaft', axis: 'up', ramp: 'fire', stage: [0.2, 2.6], ms: 420, len: [3, 7.5], width: [3.4, 1], alpha: 0.55, add: 0.5, hold: 0.1 },
+      { k: 'burst', shape: 'chunk', n: 12, ramp: 'slag', stage: [0.2, 2.2], glow: 0.6, life: [620, 1150], size: [0.14, 0.34], from: { k: 'ball', r: 0.5 }, out: [4, 9], up: [4, 9], gravity: 20, bounce: 0.32, align: 'tumble', spin: [6, 15] },
+      { k: 'shake', amount: 0.55 },
+    ],
+    impact: HITS.fire,
   },
 
   // ── Ranger: thin fast lines, wood and brass; weight comes from length and wake ─────────────────

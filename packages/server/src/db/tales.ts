@@ -38,9 +38,13 @@ export function taleLogFrom(rows: readonly TaleRow[]): TaleLog {
 export const goodsFrom = (raw: unknown): Goods => Object.fromEntries(Object.entries((raw ?? {}) as Record<string, unknown>).filter((e): e is [string, number] => Object.hasOwn(GOODS, e[0]) && Number.isInteger(e[1]) && (e[1] as number) > 0));
 export const coinsFrom = (raw: number): number => Math.max(0, Math.min(MAX_COINS, Math.round(raw) || 0));
 export const seenFrom = (raw: readonly string[]): AreaId[] => AREA_IDS.filter((a) => raw.includes(a));
+/** Lessons the trainers no longer give, and what whoever paid for them knows instead. */
+const TAUGHT_INSTEAD: Readonly<Record<string, string>> = { renewing_light: 'blink', group_mend: 'meteor' };
 export function skillsFrom(raw: unknown, classId: ClassId): Known | null {
   if (raw === null || raw === undefined) return null;
+  const learned: Record<string, unknown> = { ...(raw as Record<string, unknown>) };
+  for (const [old, now] of Object.entries(TAUGHT_INSTEAD)) learned[now] ??= learned[old];
   const known: Record<string, number> = Object.fromEntries(STARTING_ABILITIES[classId].map((a) => [a, 1]));
-  for (const { abil, rank } of LESSONS[classId]) { const have = (raw as Record<string, unknown>)[abil]; if (typeof have === 'number' && have >= rank) known[abil] = Math.max(known[abil] ?? 0, rank); }
+  for (const { abil, rank } of LESSONS[classId]) { const have = learned[abil]; if (typeof have === 'number' && have >= rank) known[abil] = Math.max(known[abil] ?? 0, rank); }
   return known;
 }

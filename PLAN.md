@@ -65,3 +65,10 @@ Milestones run strictly in order. A milestone is done only when its command has 
 - [x] Balance measured with people as they are at that point (gear from quests so far, lessons so far)
 - [x] World smooth and textured, darker in tone, in all three zones; telegraphs readable everywhere
 - [x] A browser plays the first hour: quest, merchant, trainer, map, fight
+
+### M8.1 — Class kits (owner's request, 2026-12-22)
+**Verify:** `npm run verify`
+- [ ] Mage: one heal; Blink and Meteor in place of Renewing Light and Group Mend
+- [ ] Warrior: Savage Strike and Cleave at level 1, as fast as the other two; shield and guard lessons later; threat comes from the stance
+- [ ] Characters from before get the new ability for the lesson they paid for
+- [ ] Bosses still hold with a guard who uses his stance (they had only been measured without)

@@ -40,7 +40,7 @@ function dodge(a: Arena, s: SimPlayer, skill: Skill): boolean {
   return false;
 }
 
-const ready = (a: Arena, s: SimPlayer, abil: string): boolean => (s.p.self.cds[abil] ?? 0) <= a.now + 350 && s.p.self.res >= ABILITIES[abil]!.cost && s.p.level >= ABILITIES[abil]!.levelReq && (!s.p.skills || (s.p.skills[abil] ?? 0) > 0);
+const ready = (a: Arena, s: SimPlayer, abil: string): boolean => !(s.p.casting?.def.id === abil && s.p.casting.def.cooldownMs > 0) && (s.p.self.cds[abil] ?? 0) <= a.now + 350 && s.p.self.res >= ABILITIES[abil]!.cost && s.p.level >= ABILITIES[abil]!.levelReq && (!s.p.skills || (s.p.skills[abil] ?? 0) > 0);
 /** Press once per opening: when nothing is queued and the GCD or cast is nearly over. */
 const open = (a: Arena, s: SimPlayer): boolean => !s.p.queued && Math.max(s.p.self.gcdEnd, s.p.casting?.end ?? 0) <= a.now + 300;
 const gap = (s: SimPlayer, e: EnemyEntity): number => Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z) - e.radius;
@@ -84,9 +84,12 @@ export function playWarrior(a: Arena, s: SimPlayer, role: Role, skill: Skill): v
     if (gap(s, e) > 2.4 && !blocked) s.walkTo(e.move.x, e.move.z); else s.halt();
   }
   if (skill.interrupt && e.casting?.def.interruptible && a.now - e.casting.start >= skill.reactionMs && gap(s, e) < 3.5 && ready(a, s, 'shield_bash')) { s.cast('shield_bash', e.id); return; }
+  // Guarding is a posture one takes, not something the first two blows do by themselves.
+  if (role.tank && ready(a, s, 'defensive_stance') && !s.p.queued && !s.p.activeAuras.some((x) => x.def.id === 'defensive_stance') && a.now % 500 === 0) { s.cast('defensive_stance'); return; }
   if (role.tank && e.target !== null && e.target !== s.p.id && ready(a, s, 'taunt') && a.now % 500 === 0) s.cast('taunt', e.id);
   if (!open(a, s) || gap(s, e) > 3.5) return;
-  if (ready(a, s, 'shield_slam')) s.cast('shield_slam', e.id);
+  if (ready(a, s, 'savage_strike')) s.cast('savage_strike', e.id);
+  else if (ready(a, s, 'shield_slam')) s.cast('shield_slam', e.id);
   else if (ready(a, s, 'cleave')) s.cast('cleave');
 }
 
@@ -112,6 +115,8 @@ export function playMage(a: Arena, s: SimPlayer, role: Role, skill: Skill): void
   else if (role.friends && s.p.self.res < 2 * ABILITIES.arcane_mend!.cost + 11) return;
   else if (gap(s, e) < 5 && e.target === s.p.id && ready(a, s, 'frost_nova')) s.cast('frost_nova');
   else if (ready(a, s, 'arcane_blast')) s.cast('arcane_blast', e.id);
+  // Two seconds of standing still: only for something that is not already biting.
+  else if (ready(a, s, 'meteor') && (e.target !== s.p.id || gap(s, e) > 9)) s.cast('meteor', e.id);
   else if (ready(a, s, 'firebolt')) s.cast('firebolt', e.id);
 }
 

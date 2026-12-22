@@ -98,7 +98,7 @@ test.describe.serial('M5 a siege', () => {
         d.look(Math.atan2(dx, dz));
         if (e.distance > 2.4) d.setMove(dx / e.distance, dz / e.distance); else d.setMove(0, 0);
         if (!p.auto) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyT', bubbles: true }));
-        for (const a of ['shield_slam', 'cleave']) if (!d.cooldowns[a] && d.gcdRemaining === 0) d.castAbility(a);
+        for (const a of ['savage_strike', 'shield_slam', 'cleave']) if (!d.cooldowns[a] && d.gcdRemaining === 0) d.castAbility(a);
         return false;
       }, spot!.id);
       expect(dead).toBe(true);

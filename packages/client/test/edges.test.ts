@@ -74,6 +74,23 @@ const MAGE: Scenario[] = [
     expect(p.core.intents.cancel()).toBe(true);
     expect(p.core.state.targetId).toBeNull();
   }],
+  ['Blink goes where the feet go, at once, and the server agrees to the centimetre', async (p, rtt) => {
+    await reset(p, rtt);
+    // Backing away from the target one looks at: that is the way out, not the way in.
+    p.keys.forward = -1;
+    await p.run(200);
+    const from = { x: p.core.state.me!.x, z: p.core.state.me!.z }, foe = p.core.state.target!, away = Math.hypot(from.x - foe.x, from.z - foe.z);
+    p.core.prediction.resetStats();
+    p.core.intents.castAbility('blink');
+    await p.run(200);
+    p.keys.forward = 0;
+    const jumped = Math.hypot(p.core.state.me!.x - from.x, p.core.state.me!.z - from.z);
+    expect(jumped).toBeGreaterThan(9);
+    expect(Math.hypot(p.core.state.me!.x - foe.x, p.core.state.me!.z - foe.z)).toBeGreaterThan(away + 7);
+    await p.run(700 + rtt);
+    expect(p.core.prediction.errorStats().max).toBeLessThan(0.02);
+    expect(p.count('local:rollback')).toBe(0);
+  }],
   ['heals fall back to yourself with an enemy selected', async (p, rtt) => {
     await reset(p, rtt);
     p.dev({ k: 'god', on: false });

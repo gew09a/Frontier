@@ -40,9 +40,10 @@ export const BANK = {
   arrow_hit: def(B.arrowHit, 0.35, -15, 3, { takes: 4 }), arrow_heavy: def(B.arrowHeavy, 0.7, -11, 4), arrow_air: def(B.arrowAir, 0.36, -27, 1), volley_rain: def(B.volleyRain, 0.85, -14, 3, { takes: 2, reach: 16 }), poison_hit: def(B.poisonHit, 0.42, -16, 3),
   // Spells
   fire_cast: def(M.fireCast, 2.4, -22, 2, { takes: 1, loop: 0.25 }), fire_release: def(M.fireRelease, 0.6, -15, 3), fire_hit: def(M.fireHit, 0.8, -12, 4, { reach: 14 }),
+  blink: def(M.blink, 0.5, -15.5, 3),
   arcane_release: def(M.arcaneRelease, 0.4, -14.5, 3), arcane_suck: def(M.arcaneSuck, 0.12, -19, 3, one), arcane_hit: def(M.arcaneHit, 0.95, -11.5, 5, { reach: 15 }), arcane_tap: def(M.arcaneTap, 0.18, -21, 2, { takes: 4 }), arcane_tap_hit: def(M.arcaneTapHit, 0.24, -18, 2, { takes: 4 }),
   ice_nova: def(M.iceNova, 1.2, -11, 5, { takes: 2 }), ice_shatter: def(M.iceShatter, 0.8, -21, 2, { takes: 2 }), ice_hit: def(M.iceHit, 0.35, -18, 2),
-  heal_cast: def(M.healCast, 2.4, -26, 2, { takes: 1, loop: 0.3 }), heal: def(M.heal, 1.3, -17, 3), heal_group: def(M.healGroup, 1.9, -15, 4, { takes: 1, reach: 18 }), renew: def(M.renew, 0.9, -20, 2, one), hot_tick: def(M.hotTick, 0.5, -32, 0, { takes: 5 }), dot_tick: def(M.dotTick, 0.16, -31, 0),
+  heal_cast: def(M.healCast, 2.4, -26, 2, { takes: 1, loop: 0.3 }), heal: def(M.heal, 1.3, -17, 3), renew: def(M.renew, 0.9, -20, 2, one), hot_tick: def(M.hotTick, 0.5, -32, 0, { takes: 5 }), dot_tick: def(M.dotTick, 0.16, -31, 0),
   interrupt: def(M.interrupt, 1.2, -11.5, 5, one), interrupt_far: def(M.interruptFar, 0.5, -17, 3), fizzle: def(M.fizzle, 0.2, -25, 1),
   // Enemies
   bark_skirmisher: def(E.barkSkirmisher, 0.4, -17, 2, { takes: 4 }), bark_cultist: def(E.barkCultist, 0.5, -19, 2), bark_brute: def(E.barkBrute, 0.95, -13.5, 3, { reach: 15 }), bark_champion: def(E.barkChampion, 1.2, -12.5, 4, { takes: 2, reach: 18 }), bark_cinder: def(E.barkCinder, 0.24, -20, 1),

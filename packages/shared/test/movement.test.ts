@@ -102,6 +102,21 @@ describe('dash', () => {
     expect(s.grounded).toBe(true);
   });
 
+  it('is never too fast for a thin wall, and arrives instead of skidding on', () => {
+    const wall = flat([{ k: 'box', x: 0, z: -7.3, hx: 6, hz: 0.1, yaw: 0, h: 3 }]);
+    for (let from = 0; from < 1.5; from += 0.07) {
+      const s = createMoveState(0, from, 0, wall);
+      startDash(s, 0, -1, 12, 0.15);
+      run(s, cmd(0, 0), 60, wall);
+      expect(s.z, `from ${from.toFixed(2)}`).toBeGreaterThan(-7.3);
+    }
+    const s = createMoveState(0, 0, 0, flat());
+    startDash(s, 0, -1, 12, 0.15);
+    run(s, cmd(0, 0), 60, flat());
+    expect(-s.z).toBeGreaterThan(11);
+    expect(-s.z).toBeLessThan(13.2);
+  });
+
   it('cannot pass through a collider', () => {
     const world = flat([{ k: 'box', x: 0, z: -4, hx: 6, hz: 0.4, yaw: 0, h: 3 }]);
     const s = createMoveState(0, 0, 0, world);

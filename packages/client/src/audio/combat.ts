@@ -5,13 +5,12 @@ import { shapeSdf, toShapeSpace } from '../render/vfx/telegraphShape.ts';
 import { soundDef, type SoundName } from './bank.ts';
 import type { Graph } from './graph.ts';
 import type { Mixer, Playing } from './mixer.ts';
-import { autoSwing, barkOf, deathOf, material, pitchOf, schoolHit, soundsFor } from './table.ts';
+import { autoSwing, barkOf, deathOf, material, pitchOf, schoolHit, soundsFor, type AbilitySound } from './table.ts';
 
 /** Everything a fight says out loud. Listens to the same beats as the effects. */
 export interface CombatAudio { update(): void; dispose(): void }
 
 const BARK_GAP_MS = 5000;
-const HEAL_CLUSTER_MS = 150;
 /** Distance outside a telegraph at which its warning still concerns me. */
 const DANGER_M = 1.6;
 
@@ -23,7 +22,9 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
   const barked = new Map<number, number>();
   const incoming = new WeakSet<Flight | Warning>();
   let riser: { w: Warning; voice: Playing } | null = null;
-  let frame = 0, groupHealAt = -1e9;
+  /** Called down by players: heard on the way, and where they land. */
+  const strikes: { ev: FireEvent; heard: boolean; sound: AbilitySound }[] = [];
+  let frame = 0;
 
   const get = (id: number | null): ClientEntity | null => (id === null ? null : state.entities.get(id) ?? null);
   const mine = (id: number): boolean => id === state.me?.id;
@@ -45,6 +46,7 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
       const src = get(ev.src), s = soundsFor(ev.abil, def);
       if (s.release) from(src, s.release);
       else if (!def && src?.kind === 'player') { if (src.def === 'ranger') from(src, 'bow_loose', 0.62); else if (src.def === 'mage') from(src, 'arcane_tap'); }
+      if (s.land && def?.area.k === 'aroundTarget' && !('telegraph' in def)) strikes.push({ ev, heard: false, sound: s });
       if (s.after && ev.abil === 'volley') { const t = get(ev.target); mix.play(s.after[0], { at: on(t), delay: s.after[1] }); }
       if (ev.abil === 'e_call_cinders' || ev.abil === 'e_call_dead') graph.duck(0.5, 1.2);
     },
@@ -57,11 +59,10 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
     contact(ev, def) {
       const s = soundsFor(ev.abil, def);
       if (!s.contact) return;
-      if (s.contact === 'heal_group') groupHealAt = performance.now();
       from(get(ev.src), s.contact);
     },
     launch(f) { if (f.fire.hitAt - state.serverNow() > 260 && get(f.fire.src)?.def === 'ranger') from(get(f.fire.src), 'arrow_air', 1, 0.05); },
-    fizzle(f, ev) { from(get(ev.src), 'fizzle'); },
+    fizzle(f, ev) { from(get(ev.src), 'fizzle'); const i = strikes.findIndex((k) => k.ev === ev); if (i >= 0) strikes.splice(i, 1); },
     hit(h) {
       const { ev, def } = h, dst = get(ev.dst), src = get(ev.src);
       if (!dst) return;
@@ -85,9 +86,6 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
     heal(ev) {
       const dst = get(ev.dst);
       if (ev.kind === 'hot') { from(dst, 'hot_tick'); return; }
-      // The big chord already spoke for everyone in the circle.
-      if (performance.now() - groupHealAt < HEAL_CLUSTER_MS) return;
-      if (ev.abil === 'group_mend') return;
       from(dst, 'heal', ev.crit ? 1.15 : 1);
     },
     warn(w) {
@@ -146,6 +144,16 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
       const inc = w.state === 'warn' && !incoming.has(w) ? soundsFor(w.ev.abil, w.def).incoming : undefined;
       if (inc && now >= w.ev.end - inc[1]) { incoming.add(w); spot.x = w.ev.x; spot.y = 2; spot.z = w.ev.z; mix.play(inc[0], { at: spot }); }
     }
+    for (let i = strikes.length - 1; i >= 0; i--) {
+      const k = strikes[i]!, { incoming: inc, land } = k.sound, { ev } = k;
+      spot.x = ev.x; spot.y = 2; spot.z = ev.z;
+      if (inc && !k.heard && now >= ev.hitAt - inc[1]) { k.heard = true; mix.play(inc[0], { at: spot }); }
+      if (now < ev.hitAt) continue;
+      spot.y = ctx.groundHeight(ev.x, ev.z);
+      mix.play(land!, { at: spot, gain: mine(ev.src) ? 1 : 0.82 });
+      if (mine(ev.src)) graph.duck(0.6, 0.8);
+      strikes.splice(i, 1);
+    }
   };
 
   const offs = [
@@ -163,14 +171,13 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
     bus.on('aura', (ev) => {
       if (!ev.on) return;
       if (ev.aura === 'defensive_stance') from(get(ev.dst), 'stance');
-      else if (ev.aura === 'renewing_light') from(get(ev.dst), 'renew');
     }),
     bus.on('death', (ev) => {
       const e = get(ev.id);
       barked.delete(ev.id);
       if (mine(ev.id)) { mix.play('death_player'); graph.duck(0.7, 3); } else if (e) from(e, deathOf(e.def), 1, 0, pitchOf(e.def));
     }),
-    bus.on('local:zone', () => { for (const c of casts) c.voice?.stop(0.05); casts.length = 0; barked.clear(); riser?.voice.stop(0.05); riser = null; }),
+    bus.on('local:zone', () => { for (const c of casts) c.voice?.stop(0.05); casts.length = 0; strikes.length = 0; barked.clear(); riser?.voice.stop(0.05); riser = null; }),
   ];
 
   return {

@@ -80,7 +80,7 @@ describe('eating and drinking', () => {
 describe('at the trainer', () => {
   it('puts first what I can learn now, then what I cannot pay, and the rest by level', () => {
     const { now, later } = lessonRows('mage', startingKnown('mage'), 5, 50);
-    expect(now.map((r) => [r.lesson.abil, r.state])).toEqual([['arcane_blast', 'open'], ['frost_nova', 'open'], ['renewing_light', 'open'], ['group_mend', 'coins'], ['firebolt', 'coins']]);
+    expect(now.map((r) => [r.lesson.abil, r.state])).toEqual([['arcane_blast', 'open'], ['frost_nova', 'open'], ['blink', 'open'], ['meteor', 'coins'], ['firebolt', 'coins']]);
     expect(later.every((r) => r.state === 'level')).toBe(true);
     expect(later.map((r) => r.lesson.level)).toEqual(later.map((r) => r.lesson.level).sort((a, b) => a - b));
     // Every ability once: what comes after the next step does not matter yet.

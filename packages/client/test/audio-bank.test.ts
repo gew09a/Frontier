@@ -62,7 +62,7 @@ describe('sound bank', () => {
   it('has a voice for every ability, enemy and body', () => {
     for (const def of [...Object.values(ABILITIES), ...Object.values(ENEMY_ABILITIES)]) {
       const s = soundsFor(def.id, def);
-      if (def.id !== 'defensive_stance' && def.id !== 'renewing_light') expect(Object.keys(s).length, def.id).toBeGreaterThan(0);
+      if (def.id !== 'defensive_stance') expect(Object.keys(s).length, def.id).toBeGreaterThan(0);
       if ('telegraph' in def) expect(s.land, def.id).toBeDefined();
       if (def.projectileSpeed > 0) expect(s.hit, def.id).toBeDefined();
     }

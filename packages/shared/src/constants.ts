@@ -35,7 +35,6 @@ export const CORPSE_MS = 25_000;
 export const RESPAWN_PROTECTION_MS = 3000;
 
 export const MAX_LEVEL = 20;
-export const PARTY_HEAL_RADIUS = 14;
 
 /** Interest radius: entities beyond this are not sent. Leave > enter so edges do not flicker. */
 export const AOI_ENTER = 62;

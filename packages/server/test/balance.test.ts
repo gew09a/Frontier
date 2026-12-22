@@ -44,9 +44,9 @@ describe('balance at level 1 without gear', () => {
     expect(raid(CARELESS, RUNS).wins).toBe(0);
   });
 
-  it('ranger and mage deal about 30% more than the warrior; mana lasts 25-40 s', () => {
+  it('out of the stance a warrior hits nearly as hard as the other two; mana lasts 25-40 s', () => {
     const [w, m, r] = CLASSES.map((c) => dps(c, 30, 10)) as [number, number, number];
-    for (const ratio of [m / w, r / w]) { expect(ratio).toBeGreaterThan(1.15); expect(ratio).toBeLessThan(1.45); }
+    for (const ratio of [m / w, r / w]) { expect(ratio).toBeGreaterThan(1); expect(ratio).toBeLessThan(1.25); }
     expect(manaSeconds()).toBeGreaterThan(25);
     expect(manaSeconds()).toBeLessThan(40);
   });
@@ -74,7 +74,8 @@ describe('balance of the frontier, typical gear', () => {
       expect(good.wins).toBeGreaterThanOrEqual(0.8);
       expect(good.seconds).toBeGreaterThan(80);
       expect(good.seconds).toBeLessThan(170);
-      expect(raid(CARELESS, 4, { boss: 'commander', level, party }).wins).toBeLessThanOrEqual(0.25);
+      // Five with a guard in the stance scrape through now and then. That is what guards are for.
+      expect(raid(CARELESS, 8, { boss: 'commander', level, party }).wins).toBeLessThanOrEqual(0.5);
     }
   });
 });
@@ -114,8 +115,8 @@ describe('running away is a skill, not a strategy', () => {
     expect(d.hpLeft).toBeGreaterThan(0.25);
   });
 
-  it.each(KITERS)('no level 5 %s kites the champion to death', (c) => {
-    expect(duel(c, 'champion', GOOD, 8, 5, kite).kills).toBe(0);
+  it.each(KITERS)('a level 5 %s who kites the champion perfectly still loses, nearly always', (c) => {
+    expect(duel(c, 'champion', GOOD, 16, 5, kite).kills).toBeLessThan(0.3);
   });
 
   it('Morghul beats most who come alone, whatever they play', () => {
@@ -138,15 +139,16 @@ describe('running away is a skill, not a strategy', () => {
     return { a, s, run, gap: () => Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z) };
   }
 
-  it('nobody outruns an enemy on foot, but a nova, a leap or a volley still makes room', () => {
+  it('nobody outruns an enemy on foot, but a nova, a step through nothing, a leap or a volley still makes room', () => {
     const plain = chased('mage'), at = plain.gap();
     expect(at).toBeLessThan(3.5);
     plain.run(5000);
     expect(plain.gap()).toBeLessThan(3.5);
     const made = (c: ClassId, abil: string, ms: number): number => { const f = chased(c); f.s.face(f.a.enemy('skirmisher').id); f.s.input.yaw = 0; f.s.cast(abil, f.a.enemy('skirmisher').id); f.run(ms); return f.gap() - at; };
-    const room = { nova: made('mage', 'frost_nova', 5000), leap: made('ranger', 'disengage', 1000), volley: made('ranger', 'volley', 3000) };
-    console.log(`room made: frost nova ${room.nova.toFixed(1)} m, disengage ${room.leap.toFixed(1)} m, volley ${room.volley.toFixed(1)} m`);
+    const room = { nova: made('mage', 'frost_nova', 5000), blink: made('mage', 'blink', 1000), leap: made('ranger', 'disengage', 1000), volley: made('ranger', 'volley', 3000) };
+    console.log(`room made: frost nova ${room.nova.toFixed(1)} m, blink ${room.blink.toFixed(1)} m, disengage ${room.leap.toFixed(1)} m, volley ${room.volley.toFixed(1)} m`);
     expect(room.nova).toBeGreaterThan(12);
+    expect(room.blink).toBeGreaterThan(9);
     expect(room.leap).toBeGreaterThan(5);
     expect(room.volley).toBeGreaterThan(3);
   });

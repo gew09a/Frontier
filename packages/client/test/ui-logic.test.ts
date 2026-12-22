@@ -38,7 +38,7 @@ describe('ability tooltips', () => {
   it('adds up effects over time', () => {
     const t = AURAS.poison_arrow!.tick!, ticks = Math.floor(AURAS.poison_arrow!.durationMs / t.everyMs);
     expect(overTime(ABILITIES.poison_arrow!, { power: 20, done: 1 })).toBe(`Poison: ${Math.round(t.base + t.coeff * 20) * ticks} damage over 9 sec.`);
-    expect(overTime(ABILITIES.renewing_light!, { power: 20, done: 1 })).toMatch(/^Renewing Light: \d+ healing over 12 sec\.$/);
+    expect(overTime(ABILITIES.savage_strike!, { power: 20, done: 1 })).toMatch(/^Deep Wound: \d+ damage over 6 sec\.$/);
     expect(overTime(ABILITIES.firebolt!, { power: 20, done: 1 })).toBeNull();
   });
   it('lists cost, cast time, range and cooldown', () => {

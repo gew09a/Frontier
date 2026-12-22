@@ -35,7 +35,7 @@ export function partner(bot: Bot, classId: ClassId, enemyId: () => number | null
     if (now < busyUntil) return;
     const hurt = [...bot.entities.values()].filter((e) => e.k === 'player' && e.st !== 'dead' && e.hp < e.mhp * 0.6).sort((a, b) => a.hp / a.mhp - b.hp / b.mhp)[0];
     for (const a of kit) {
-      const heals = a.effects.some((e) => e.t === 'heal') || a.id === 'renewing_light';
+      const heals = a.effects.some((e) => e.t === 'heal');
       if (heals !== !!hurt || a.area.k === 'aroundSelf') continue;
       if ((readyAt.get(a.id) ?? 0) > now || bot.self.res < a.cost || me.lvl < a.levelReq) continue;
       bot.send({ t: 'target', id: foe.id });

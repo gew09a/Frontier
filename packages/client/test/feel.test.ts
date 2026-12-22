@@ -13,7 +13,7 @@ const RTTS = [0, 60, 120, 200] as const;
 
 /** Buttons a sensible player presses, most important first. Cast-time spells need still feet. */
 const ROTATION: Record<ClassId, string[]> = {
-  warrior: ['shield_slam', 'cleave', 'shield_bash', 'taunt'],
+  warrior: ['savage_strike', 'shield_slam', 'cleave', 'shield_bash', 'taunt'],
   mage: ['arcane_blast', 'frost_nova', 'firebolt'],
   ranger: ['poison_arrow', 'volley', 'aimed_shot', 'quick_shot'],
 };

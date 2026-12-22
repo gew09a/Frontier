@@ -20,15 +20,15 @@ export interface ClassDef {
 
 export const CLASSES: Readonly<Record<ClassId, ClassDef>> = {
   warrior: {
-    id: 'warrior', name: 'Warrior', role: 'Tank / Melee', color: '#d9a066',
-    blurb: 'Hold the line. Taunt, slam and cleave to keep every enemy on you.',
+    id: 'warrior', name: 'Warrior', role: 'Melee / Tank', color: '#d9a066',
+    blurb: 'Open them up and wade through the rest. Later, if you care to, stand between them and your friends.',
     resource: { id: 'rage', name: 'Rage', max: 100, start: 0, regen: 0, regenOoc: -4, fromDamageTaken: 60 },
-    hp: { base: 150, perLevel: 26 }, power: { base: 11, perLevel: 3 }, armor: { base: 34, perLevel: 7 }, critChance: 0.08, threatMult: 1.35,
+    hp: { base: 142, perLevel: 26 }, power: { base: 11, perLevel: 3 }, armor: { base: 28, perLevel: 7 }, critChance: 0.09, threatMult: 1.2,
     auto: { range: 3.2, intervalMs: 1900, base: 3, coeff: 0.46, school: 'physical', projectileSpeed: 0, impactDelayMs: 160, resourceGain: 12 },
   },
   mage: {
-    id: 'mage', name: 'Mage', role: 'Magic DPS / Healer', color: '#6fc3ff',
-    blurb: 'Burn them down or keep your friends standing. Usually both.',
+    id: 'mage', name: 'Mage', role: 'Magic DPS', color: '#6fc3ff',
+    blurb: 'Fire from afar, frost up close, and a step through nothing when neither was enough.',
     resource: { id: 'mana', name: 'Mana', max: 120, start: 120, regen: 4.5, regenOoc: 14 },
     hp: { base: 98, perLevel: 16 }, power: { base: 12, perLevel: 3.4 }, armor: { base: 8, perLevel: 2 }, critChance: 0.1, threatMult: 1,
     auto: { range: 22, intervalMs: 1900, base: 2, coeff: 0.28, school: 'arcane', projectileSpeed: 30, impactDelayMs: 0, resourceGain: 2 },

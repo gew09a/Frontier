@@ -30,7 +30,7 @@ async function fightSkirmisher(b: Bot): Promise<void> {
       b.stop();
       b.input.yaw = Math.atan2(e.x - b.predicted.x, e.z - b.predicted.z);
       if (!b.self.auto) b.send({ t: 'auto', on: true });
-      const press = (['shield_slam', 'cleave'] as const).find((a) => b.self.res >= ABILITIES[a]!.cost && !b.self.cds[a]);
+      const press = (['savage_strike', 'cleave'] as const).find((a) => b.self.res >= ABILITIES[a]!.cost && !b.self.cds[a]);
       if (press && b.self.gcdEnd < b.serverNow()) b.cast(press, foe.id);
     }
     await sleep(100);

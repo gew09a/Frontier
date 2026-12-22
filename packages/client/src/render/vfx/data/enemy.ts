@@ -17,7 +17,7 @@ const quake = (r: number, slabs: number): Seq => [
   { k: 'burst', at: 30, shape: 'puff', n: 26, ramp: 'haze', stage: [0, 3], life: [480, 860], size: [0.8, 1.6], curve: 'puff', from: { k: 'rim', r: r * 0.85, jitter: 0.25, y: 0.1 }, out: [1.6, 4], up: [0.3, 1.4], drag: 3, align: 'tumble', spin: [0.6, 2] },
 ];
 
-const blast = (r: number): Seq => [
+export const blast = (r: number): Seq => [
   { k: 'glyph', glyph: 'star', ramp: 'ember', stage: [0, 1.4], ms: 190, size: [r * 0.55, r * 1.2], y: 0.6, ease: 'outQ', hold: 0.25, flash: true },
   { k: 'decal', style: 'scorch', ramp: 'ash', stage: [2, 2.4], ms: 2100, r: [r * 0.6, r * 0.97], ease: 'outQ', grow: 0.25, hold: 0.55, hot: 0.5, alpha: 0.85 },
   { k: 'decal', style: 'shock', ramp: 'ember', stage: [0, 2], ms: 380, r: [r * 0.3, r * 1.08], width: 1.0, ease: 'outQ', hold: 0.25 },

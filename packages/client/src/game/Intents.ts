@@ -86,7 +86,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       for (const e of def.effects) {
         if (e.t !== 'dash') continue;
         // The heading of the newest command: the only one both sides are sure to agree on.
-        const yaw = prediction.state.yaw + (e.dir === 'back' ? Math.PI : 0);
+        const yaw = e.dir === 'heading' ? prediction.heading : prediction.state.yaw + (e.dir === 'back' ? Math.PI : 0);
         prediction.dash(req, { dx: Math.sin(yaw), dz: Math.cos(yaw), distance: e.distance, seconds: e.seconds, hop: e.hop });
       }
     },

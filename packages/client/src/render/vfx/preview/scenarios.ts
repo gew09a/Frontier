@@ -38,6 +38,7 @@ const ally = (abil: string, times: readonly number[], later?: (w: FakeWorld, h: 
 
 export const SCENARIOS: Readonly<Record<string, Scenario>> = {
   ...valeScenarios({ enemy, hero, foe, base }),
+  savage_strike: shot('warrior', 'savage_strike', 2.3, [0.06, 0.13, 0.17, 0.21, 0.3, 0.6]),
   shield_slam: shot('warrior', 'shield_slam', 2.3, [0.05, 0.16, 0.21, 0.25, 0.33, 0.5]),
   cleave: shot('warrior', 'cleave', 2.6, [0.08, 0.17, 0.2, 0.24, 0.32, 0.5], (w, h, _t, o) => { foe(w, 'skirmisher', 2.4, 2.0, o, h); foe(w, 'cultist', -2.7, 1.8, o, h); }),
   shield_bash: shot('warrior', 'shield_bash', 2.2, [0.06, 0.14, 0.18, 0.26, 0.6, 1.6]),
@@ -47,8 +48,8 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
   arcane_blast: shot('mage', 'arcane_blast', 13, [0.03, 0.15, 0.31, 0.38, 0.44, 0.56]),
   frost_nova: shot('mage', 'frost_nova', 3.4, [0.03, 0.1, 0.18, 0.4, 0.74, 1.1], (w, h, _t, o) => { foe(w, 'skirmisher', 3, 3.6, o, h); foe(w, 'skirmisher', -4, 1, o, h); }),
   arcane_mend: ally('arcane_mend', [0.4, 1.2, 1.33, 1.42, 1.6, 1.95]),
-  renewing_light: ally('renewing_light', [0.13, 0.2, 0.3, 0.5, 0.8, 1.6], (w, h, a) => { w.after(1300, () => w.emit({ e: 'heal', src: h.id, dst: a.id, abil: 'renewing_light', amt: 8, over: 0, crit: false, kind: 'hot' })); }),
-  group_mend: { times: [0.8, 2.0, 2.2, 2.3, 2.5, 2.9], pitch: 0.55, zoom: 4, run(w, o) { const h = hero(w, 'mage', o); w.spawn('warrior', 2.5, base(o) - 5, Math.PI); w.spawn('ranger', -4, base(o) - 2, Math.PI); w.after(PRE * 1000, () => w.press(h, 'group_mend', null)); } },
+  blink: { times: [0.1, 0.14, 0.2, 0.28, 0.36, 0.55], yaw: 1.2, zoom: 4, run(w, o) { const h = hero(w, 'mage', o); foe(w, 'skirmisher', 0, 2.2, o, h); w.after(PRE * 1000, () => w.press(h, 'blink', null)); } },
+  meteor: shot('mage', 'meteor', 13, [1.2, 2.2, 2.45, 2.66, 2.74, 3.0], (w, h, _t, o) => { foe(w, 'skirmisher', 2.6, 12, o, h); foe(w, 'cultist', -2.4, 14.5, o, h); }),
   quick_shot: shot('ranger', 'quick_shot', 13, [0.02, 0.1, 0.2, 0.3, 0.37, 0.45]),
   aimed_shot: shot('ranger', 'aimed_shot', 15, [0.4, 1.35, 1.42, 1.55, 1.74, 1.84], undefined, 'brute'),
   poison_arrow: shot('ranger', 'poison_arrow', 12, [0.05, 0.2, 0.34, 0.45, 0.8, 1.6]),
@@ -102,14 +103,14 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
     const h = hero(w, 'warrior', o), list = ['poison_arrow', 'frost_nova', 'champion_enrage', 'shield_bash_stun', 'crippling_ash'];
     w.aura(h, h, 'defensive_stance', 0);
     list.forEach((id, i) => { const t = foe(w, i === 2 ? 'champion' : 'skirmisher', (i - 2) * 2.3, 4 + (i % 2) * 1.5, o, h); w.after(50, () => w.aura(t, h, id, 5000)); });
-    const a = w.spawn('mage', -2.2, base(o) - 0.5, Math.PI); w.after(50, () => w.aura(a, a, 'renewing_light', 12000));
+    const a = w.spawn('mage', -2.2, base(o) - 0.5, Math.PI); w.after(50, () => w.aura(a, a, 'might', 12000));
   } },
 
   /** Ten bodies and everything at once: the readability and budget check. */
   brawl: { times: [1.0, 1.5, 1.9, 2.2, 2.5, 2.9], zoom: 1.5, run(w, o) {
     const h = hero(w, 'warrior', o), z = base(o), m = w.spawn('mage', -3, z + 2, Math.PI), r = w.spawn('ranger', 3.2, z + 1.5, Math.PI);
     const s1 = foe(w, 'skirmisher', -1, 2.2, o, h), s2 = foe(w, 'skirmisher', 1.4, 2.4, o, h), s3 = foe(w, 'skirmisher', 3, 3.6, o, h), b = foe(w, 'brute', -2.8, 4.2, o, h), c = foe(w, 'champion', 2, 8, o, h), k = foe(w, 'cultist', 6, 9, o, h), k2 = foe(w, 'cultist', -7, 9, o, h);
-    w.aura(h, h, 'defensive_stance', 0); w.aura(s3, r, 'poison_arrow', 9000); w.aura(h, m, 'renewing_light', 12000);
+    w.aura(h, h, 'defensive_stance', 0); w.aura(s3, r, 'poison_arrow', 9000); w.aura(s2, m, 'ablaze', 6000);
     w.after(100, () => w.enemyCast(k, 'e_ash_bolt', r)); w.after(300, () => w.enemyCast(k2, 'e_ash_bolt', m));
     w.after(400, () => w.enemyCast(b, 'e_ground_slam', h)); w.after(600, () => w.enemyCast(c, 'e_cinderfall', h));
     for (let t = 200; t < 3000; t += 850) { w.after(t, () => w.auto(s1, h)); w.after(t + 220, () => w.auto(s2, h)); w.after(t + 400, () => w.auto(r, s3)); w.after(t + 520, () => w.auto(m, s2)); w.after(t + 640, () => w.auto(h, s1, true)); }

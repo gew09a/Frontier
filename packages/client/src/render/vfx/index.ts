@@ -17,7 +17,9 @@ import * as W from './data/world.ts';
 import { useDirector, type FireEvent, type Hit } from './director.ts';
 import { createPlace, heft } from './place.ts';
 import { surfaceAt } from './surface.ts';
+import { createStrikes } from './strikes.ts';
 import { createVolleys } from './volley.ts';
+import { createWakes } from './wakes.ts';
 import { createWarnings } from './warnings.ts';
 
 /** Shake fades with distance but never vanishes for things that happen on screen. */
@@ -50,7 +52,7 @@ export const createVfx: CreateModule = (ctx) => {
   const casting = createCasting(ctx, stage, place, (abil) => fxFor(abil)?.cast, rng);
   const bolts = createBolts(ctx, stage, place, director, (ev) => boltFor(ev.abil, place.entity(ev.src)?.def ?? null), rng);
   const warnings = createWarnings(ctx, stage, place, director, rng);
-  const volleys = createVolleys(ctx, stage, place, rng);
+  const volleys = createVolleys(ctx, stage, place, rng), strikes = createStrikes(ctx, stage, place, rng), wakes = createWakes(ctx, stage, place);
   const auras = createAuraLoops(ctx, stage, place, rng);
   const bodies = createBodies(ctx, stage, place, rng);
   const beckon = createBeckon(ctx, stage, place, rng);
@@ -142,6 +144,8 @@ export const createVfx: CreateModule = (ctx) => {
         if (p) p.scale = k;
         at(fx.ground, p);
       }
+      if (def && fx.thrown && !('telegraph' in def) && def.area.k === 'aroundTarget') strikes.start(ev, fx, def.area.r);
+      if (def?.id === 'blink') wakes.start(ev.src);
       if (def?.id === 'volley') volleys.start(ev, def.area.k === 'aroundTarget' ? def.area.r : 5);
     },
     swing(ev, def) {
@@ -170,7 +174,7 @@ export const createVfx: CreateModule = (ctx) => {
     // Nobody was hurt, or the server said no: the thing comes apart in its own colours. No star, no burst.
     expire(f) { const p = stage.aim(f.x, f.y, f.z); p.scale = 0.7; stage.play(fadeBits(fxFor(f.fire.abil ?? '')), p); },
     fizzle(f, ev) {
-      if (ev.abil === 'volley') volleys.stop(ev);
+      volleys.stop(ev); strikes.stop(ev);
       const p = f ? stage.aim(f.x, f.y, f.z) : place.from(ev.src, 'muzzle', null);
       if (p) { p.scale = 0.7; stage.play(fadeBits(fxFor(ev.abil ?? '')), p); }
     },
@@ -212,9 +216,9 @@ export const createVfx: CreateModule = (ctx) => {
       const p = place.under(ev.dst);
       if (!p) return;
       const seq = ev.aura === 'defensive_stance' ? (ev.on ? W.STANCE_UP : W.STANCE_DOWN) : !ev.on ? undefined
-        : ev.aura === 'renewing_light' ? W.RENEW_UP : ev.aura === 'champion_enrage' ? W.ENRAGE_UP : undefined;
+        : ev.aura === 'champion_enrage' ? W.ENRAGE_UP : undefined;
       if (!seq) return;
-      p.frame = ev.aura === 'renewing_light' || ev.aura === 'defensive_stance' ? stage.frames.acquire(ev.dst, 'feet') : 0;
+      p.frame = ev.aura === 'defensive_stance' ? stage.frames.acquire(ev.dst, 'feet') : 0;
       stage.play(seq, p);
     }),
     bus.on('death', (ev) => {
@@ -263,7 +267,7 @@ export const createVfx: CreateModule = (ctx) => {
     }),
     bus.on('local:jump', () => { if (state.me) at(W.JUMP_DUST, place.under(state.me.id)); }),
     bus.on('local:land', (ev) => { const p = state.me ? place.under(state.me.id) : null; if (p) { p.scale = 0.6 + 0.5 * clamp01(ev.speed / 12); stage.play(W.LAND_DUST, p); } }),
-    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); bodies.clear(); beckon.clear(); swings.clear(); }),
+    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); strikes.clear(); wakes.clear(); bodies.clear(); beckon.clear(); swings.clear(); }),
   ];
 
   let time = 0;
@@ -279,6 +283,8 @@ export const createVfx: CreateModule = (ctx) => {
       bolts.update(dt, time);
       warnings.update(dt, time);
       volleys.update();
+      strikes.update(dt, time);
+      wakes.update();
       auras.update(dt, time);
       bodies.update(dt, time);
       beckon.update(dt, time);

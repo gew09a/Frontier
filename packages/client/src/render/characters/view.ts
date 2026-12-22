@@ -19,6 +19,8 @@ export interface FrontierCharacter extends CharacterView {
   cancelAction(): void;
   /** Recoil away from a blow. `push` = its direction relative to facing, PI = straight back. */
   hit(amount: number, push: number): void;
+  /** Not there for a moment: between the two ends of a blink. */
+  vanish(seconds: number): void;
   /** Hit flash. `rim` 0 lights the whole body, 1 mostly its outline, so the pose stays readable. */
   flash(strength?: number, rim?: number): void;
   /** Triangles in the body (the outline and shadow draw the same count again). */
@@ -72,7 +74,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   const fx = inst.fx, rim = tone(def.rim), rimBase = def.rimStrength ?? 0.7;
   // Shader state layout: see toon.ts.
   fx[4] = rim.r; fx[5] = rim.g; fx[6] = rim.b; fx[7] = rimBase; fx[13] = 1;
-  let flash = 0, highlight = 0, highlightTarget = 0, casting = false, glowShown = false, disposed = false;
+  let gone = 0, flash = 0, highlight = 0, highlightTarget = 0, casting = false, glowShown = false, disposed = false;
 
   const muzzle = { idle: rig.index[def.muzzle.bone]!, cast: rig.index[(def.castMuzzle ?? def.muzzle).bone]! };
   const glows = (def.glows ?? ['glowR', 'glowL']).map((n) => inst.bones[rig.index[n]!]!);
@@ -114,6 +116,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setCombat(on) { anim.combat(on); },
     setDead(on, instant = false) { anim.dead(on, instant); if (on) { casting = false; flash *= 0.5; } if (instant) view.update(0, motionIn); },
     setStunned(on) { anim.stun(on); },
+    vanish(seconds) { gone = seconds; model.visible = false; },
     flash(strength = 1) { flash = Math.max(flash, Math.min(1, strength)); },
     setAffix(next, on = false) {
       roused = on;
@@ -134,6 +137,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setHighlight(on) { highlightTarget = on ? 1 : 0; },
     update(dt, motion) {
       if (disposed) return;
+      if (gone > 0 && (gone -= dt) <= 0) model.visible = true;
       motionIn.speed = motion.speed; motionIn.moveAngle = motion.moveAngle; motionIn.grounded = motion.grounded; motionIn.vy = motion.vy;
       motionIn.yaw = object.rotation.y;
       anim.update(dt, motionIn);

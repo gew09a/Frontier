@@ -36,7 +36,7 @@ export const SCENES: Record<string, Scene> = {
   /** Tank on a slamming brute. */
   tank: { freeze: 1000, run(f, at) {
     f.player('warrior', 5); const me = f.state.me; me.hp = Math.round(me.maxHp * 0.72);
-    f.aura(me, 'defensive_stance', 0, 0); f.aura(me, 'renewing_light', 12000, 8200, 99); f.aura(me, 'brute_daze', 1800, 1500, 99);
+    f.aura(me, 'defensive_stance', 0, 0); f.aura(me, 'might', 600000, 82000, 99); f.aura(me, 'brute_daze', 1800, 1500, 99);
     const b = fight(f.enemy('brute', 1.6, -3), me, 0.58); f.target(b); f.cast(b, 'e_ground_slam', 0.1);
     f.ally('mage', 'Isolde', -5, 2.5, { hp: 120 });
     fight(f.enemy('skirmisher', -2.4, -2.4), me, 0.8);
@@ -61,7 +61,7 @@ export const SCENES: Record<string, Scene> = {
   cast: { freeze: 800, run(f, at) {
     f.player('mage', 5); const me = f.state.me; f.state.self.res = 58;
     const t = fight(f.enemy('skirmisher', 1.4, -8), f.ally('warrior', 'Brakka', 0.2, -6.4, { hp: 190 }), 0.42); f.target(t); f.state.self.threat = 92;
-    f.aura(t, 'frost_nova', 5000, 3400); f.aura(me, 'renewing_light', 12000, 10200);
+    f.aura(t, 'frost_nova', 5000, 3400); f.aura(me, 'might', 600000, 102000);
     f.cast(me, 'firebolt', 0.15); f.cooldown('arcane_blast', 6300); f.cooldown('frost_nova', 11800); f.state.queued = 'firebolt';
     at(480, () => hit(f, t, 41, { school: 'fire' }));
   } },

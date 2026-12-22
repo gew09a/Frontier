@@ -39,6 +39,8 @@ export interface PlayerControl {
   dropped: number;
   /** Consecutive ticks without a command to run. */
   dryTicks: number;
+  /** Where the last command was headed (see headingOf). */
+  heading: number;
   /** The last command walked, jumped or dashed. This, not velocity, is what interrupts casting. */
   moving: boolean;
   /** Speed the commands run at, and the change announced to the client. Not always getMoveSpeed(): see pace.ts. */
@@ -67,7 +69,7 @@ const ACTION_WAIT_MS = 250;
 const MAX_PENDING_ACTIONS = 24;
 
 export function createPlayerControl(speed: number = PLAYER_SPEED): PlayerControl {
-  return { queue: [], receivedSeq: 0, ackSeq: 0, bank: SOFT_BANK, grace: 0, creditedAt: -1, lastCommandAt: 0, dropped: 0, dryTicks: 0, moving: false, pace: createPace(speed), actions: [] };
+  return { queue: [], receivedSeq: 0, ackSeq: 0, bank: SOFT_BANK, grace: 0, creditedAt: -1, lastCommandAt: 0, dropped: 0, dryTicks: 0, heading: 0, moving: false, pace: createPace(speed), actions: [] };
 }
 
 /** Accept a validated input message. Duplicate and out-of-date commands are ignored. */

@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createBot } from '../bots/client.ts';
-import { auraOn, join, mark, photograph, pick, pressAndLook, read, since, stage, waitEvent, watchErrors, wsUrl } from './helpers.ts';
+import { auraOn, join, mark, photograph, pick, pressAndLook, read, since, stage, waitEvent, watchErrors } from './helpers.ts';
 
 test.describe.serial('M2 mage', () => {
   let page: Page;
@@ -88,25 +87,34 @@ test.describe.serial('M2 mage', () => {
     expect((await waitEvent(page, t, 'a self heal', (e) => e.e === 'heal' && e.abil === 'arcane_mend')).ev.dst).toBe(self);
   });
 
-  test('Renewing Light ticks, Group Mend reaches a friend', async ({ baseURL }) => {
+  test('Blink is somewhere else within two frames, and the server agrees', async () => {
     await stage(page, 0, 13, { level: 6 });
-    const bot = await createBot({ url: wsUrl(baseURL), name: 'Fenn', classId: 'warrior' });
-    try {
-      // Give both of us something to heal.
-      await stage(page, 5.2, 7, { level: 6 });
-      bot.send({ t: 'dev', cmd: { k: 'teleport', x: 3.8, z: 6.6 } });
-      await expect.poll(() => read(page, (d) => d.player!.hp < d.player!.maxHp || d.entities.some((e) => e.name === 'Fenn' && e.hp < e.maxHp)), { timeout: 20_000 }).toBe(true);
-      await page.evaluate(() => window.__GAME_DEBUG__!.setTarget(window.__GAME_DEBUG__!.player!.id));
-      const t = await mark(page);
-      const self = await me();
-      await page.keyboard.press('Digit5');
-      await expect.poll(() => read(page, (d) => d.player!.auras)).toContain('renewing_light');
-      await page.waitForTimeout(900);
-      await page.keyboard.press('Digit6');
-      await waitEvent(page, t, 'Group Mend on me', (e) => e.e === 'heal' && e.abil === 'group_mend' && e.dst === self);
-      await waitEvent(page, t, 'Group Mend on the friend', (e) => e.e === 'heal' && e.abil === 'group_mend' && e.dst === bot.id);
-      await expect.poll(async () => (await since(page, t)).filter((x) => x.ev.e === 'heal' && x.ev.kind === 'hot' && x.ev.dst === self).length, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
-    } finally { await bot.close(); }
+    const from = await read(page, (d) => ({ x: d.player!.x, z: d.player!.z }));
+    const t = await mark(page);
+    await page.keyboard.press('Digit5');
+    await expect.poll(() => read(page, (d) => ({ x: d.player!.x, z: d.player!.z })).then((p) => Math.hypot(p.x - from.x, p.z - from.z)), { timeout: 4000 }).toBeGreaterThan(9);
+    await page.waitForTimeout(900);
+    const p = await read(page, (d) => ({ x: d.player!.x, z: d.player!.z }));
+    expect(Math.hypot(p.x - from.x, p.z - from.z)).toBeLessThan(14);
+    expect((await since(page, t)).some((x) => x.ev.e === 'local:rollback')).toBe(false);
+  });
+
+  test('Meteor comes down on the target and sets it on fire', async () => {
+    await stage(page, 5.6, -2.2, { level: 8, god: true });
+    const brute = await pick(page, 'brute');
+    const self = await me(), t = await mark(page);
+    const burning = auraOn(page, brute, 'ablaze');
+    await page.keyboard.press('Digit6');
+    await waitEvent(page, t, 'the cast', (e) => e.e === 'castStart' && e.abil === 'meteor' && e.src === self);
+    await waitEvent(page, t, 'Meteor damage', (e) => e.e === 'dmg' && e.abil === 'meteor' && e.dst === brute && Number(e.amt) > 0);
+    await burning;
+    await waitEvent(page, t, 'the fire afterwards', (e) => e.e === 'dmg' && e.abil === 'ablaze' && e.dst === brute);
+  });
+
+  test('picture: Meteor landing', async () => {
+    await stage(page, 5.6, -2.2, { level: 8, god: true });
+    await pick(page, 'brute');
+    await photograph(page, 'm2-meteor', 'dmg', () => page.keyboard.press('Digit6'), 'meteor');
   });
 
   test('picture: Firebolt landing', async () => {

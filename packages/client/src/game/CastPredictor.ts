@@ -376,7 +376,11 @@ export class CastPredictor {
     if (def.gcd && this.gcd.end > at) { at = this.gcd.end; reason = 'gcd'; }
     const cd = this.cds.get(def.id);
     if (cd && cd.end > at) { at = cd.end; reason = 'cooldown'; }
-    if (this.cast && this.cast.end > at && this.cast.end > now) { at = this.cast.end; reason = 'casting'; }
+    if (this.cast && this.cast.end > at && this.cast.end > now) {
+      at = this.cast.end; reason = 'casting';
+      // The cast in hand will start this very cooldown.
+      if (this.castDef === def && def.cooldownMs > 0) { at += def.cooldownMs; reason = 'cooldown'; }
+    }
     return { at, reason };
   }
 

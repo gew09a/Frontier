@@ -72,15 +72,24 @@ describe('CastPredictor', () => {
   });
 
   it('runs a cast to the end and only then starts its cooldown', () => {
-    t.p.press(ab('group_mend'), null);
-    expect(t.p.cast).toMatchObject({ abil: 'group_mend', start: 10_000, end: 12_000, confirmed: false });
+    t.p.press(ab('meteor'), 5);
+    expect(t.p.cast).toMatchObject({ abil: 'meteor', start: 10_000, end: 12_000, confirmed: false });
     t.p.onCastResult(1, true, undefined);
     expect(t.p.cast!.confirmed).toBe(true);
-    expect(t.p.cooldownEnd('group_mend')).toBe(0);
+    expect(t.p.cooldownEnd('meteor')).toBe(0);
     t.advance(2010);
     expect(t.p.cast).toBeNull();
-    expect(t.s.events.at(-1)).toEqual({ e: 'local:castEnd', abil: 'group_mend', completed: true });
-    expect(t.p.cooldownEnd('group_mend')).toBe(12_000 + 6000);
+    expect(t.s.events.at(-1)).toEqual({ e: 'local:castEnd', abil: 'meteor', completed: true });
+    expect(t.p.cooldownEnd('meteor')).toBe(12_000 + ab('meteor').cooldownMs);
+  });
+
+  it('does not line a spell up behind itself when it has a cooldown to wait for', () => {
+    t.p.press(ab('meteor'), 5);
+    t.advance(1800);
+    t.p.press(ab('meteor'), 5);
+    expect(t.p.queued).toBeNull();
+    expect(t.s.events.at(-1)).toEqual({ e: 'local:castFail', abil: 'meteor', reason: 'cooldown' });
+    expect(t.p.cast?.abil).toBe('meteor');
   });
 
   it('cancels when moving early, allows slide-casting at the end', () => {
@@ -336,8 +345,8 @@ describe('CastPredictor', () => {
     t.s.self.res = 30;
     t.p.press(ab('arcane_blast'), 5);
     t.advance(1000);
-    t.p.press(ab('renewing_light'), 1);
-    expect(t.s.events.at(-1)).toEqual({ e: 'local:castFail', abil: 'renewing_light', reason: 'resource' });
+    t.p.press(ab('frost_nova'), null);
+    expect(t.s.events.at(-1)).toEqual({ e: 'local:castFail', abil: 'frost_nova', reason: 'resource' });
   });
 
   it('counts what is spent but not yet confirmed, including the cast that is still running', () => {

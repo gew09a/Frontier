@@ -233,7 +233,7 @@ test.describe.serial('M2 world rules', () => {
           if (d.gcdRemaining > 250) return;
           if (e.target !== d.player.id && !d.cooldowns.taunt) d.castAbility('taunt');
           if (e.cast?.interruptible) d.castAbility('shield_bash');
-          d.castAbility(d.player.resource >= 20 && d.cooldowns.shield_slam ? 'cleave' : 'shield_slam');
+          d.castAbility(!d.cooldowns.savage_strike ? 'savage_strike' : !d.cooldowns.shield_slam ? 'shield_slam' : 'cleave');
         }, 80);
       }, champion);
       await page.waitForTimeout(1200);
@@ -250,7 +250,7 @@ test.describe.serial('M2 world rules', () => {
         if (!on) join();
       };
       await rest(true);
-      await photograph(page, 'm2-champion', 'dmg', async () => {}, 'shield_slam');
+      await photograph(page, 'm2-champion', 'dmg', async () => {}, 'savage_strike');
       await rest(false);
       await waitEvent(page, t, "the champion's death", (e) => e.e === 'death' && e.id === champion, 90_000);
       const all = await since(page, t);

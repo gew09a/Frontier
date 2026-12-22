@@ -6,7 +6,7 @@ import { applyAura, toggleAura } from './auras.ts';
 import { damage, heal, isImmune } from './damage.ts';
 import type { Attacker, Impact, Payload } from './model.ts';
 import { gainResource } from './resources.ts';
-import { distance, groupAround, inCircle, isAlive, isHostile, snapshotAttacker } from './rules.ts';
+import { distance, inCircle, isAlive, isHostile, snapshotAttacker } from './rules.ts';
 import { stopCasting } from './stopCasting.ts';
 import { summon } from './summon.ts';
 import { tauntEnemy } from './threat.ts';
@@ -39,7 +39,6 @@ function areaTargets(zone: Zone, src: Entity, def: AbilityDef): Entity[] {
       const { r, angle, maxTargets } = def.area;
       return inCircle(zone, foe, x, z, r, Infinity).filter((e) => insideShape({ k: 'cone', r, angle }, x, z, yaw, e.move.x, e.move.z, e.radius)).slice(0, maxTargets);
     }
-    case 'party': return groupAround(zone, src, def.area.r);
     default: return [];
   }
 }
@@ -83,8 +82,8 @@ export function runSelfEffects(zone: Zone, src: Entity, by: Attacker, def: Abili
   }
 }
 
-function dash(zone: Zone, src: Entity, f: { dir: 'back' | 'forward'; distance: number; seconds: number; hop: number }, target: Entity | null): void {
-  const yaw = src.move.yaw + (f.dir === 'back' ? Math.PI : 0);
+function dash(zone: Zone, src: Entity, f: { dir: 'back' | 'forward' | 'heading'; distance: number; seconds: number; hop: number }, target: Entity | null): void {
+  const yaw = f.dir === 'heading' && src.kind === 'player' ? src.control.heading : src.move.yaw + (f.dir === 'back' ? Math.PI : 0);
   // A leap at someone lands in front of them, not behind.
   const reach = f.dir === 'forward' && target ? Math.max(0.5, distance(src, target) - src.radius - target.radius - 0.3) : Infinity;
   startDash(src.move, Math.sin(yaw), Math.cos(yaw), Math.min(f.distance, reach), f.seconds, f.hop);

@@ -32,6 +32,11 @@ export function copyMoveState(from: MoveState, to: MoveState): MoveState {
   return Object.assign(to, from);
 }
 
+/** What a dash may leave behind at most, m/s: whoever blinks arrives, and does not skid on. */
+const DASH_CARRY_MAX = 8;
+/** Collisions are looked at least this often along the way, so nothing is fast enough to pass through a palisade. */
+const DASH_STEP_M = 0.45;
+
 /** Mutates `s` by exactly one INPUT_DT. `speed` is the current max speed after snares (0 = rooted/dead/stunned). */
 export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, world: CollisionWorld, radius = PLAYER_RADIUS): void {
   const dt = INPUT_DT;
@@ -42,7 +47,7 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
     s.vz = s.dashVz;
     s.dashT = Math.max(0, s.dashT - dt);
     // Leave the dash with a little carry instead of a dead stop.
-    if (s.dashT === 0) { s.vx *= 0.25; s.vz *= 0.25; }
+    if (s.dashT === 0) { const k = Math.min(0.25, DASH_CARRY_MAX / (Math.hypot(s.vx, s.vz) || 1)); s.vx *= k; s.vz *= k; }
   } else {
     let mx = cmd.mx, mz = cmd.mz;
     const m = Math.hypot(mx, mz);
@@ -57,9 +62,12 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
     if (cmd.jump && s.grounded && speed > 0) { s.vy = JUMP_SPEED; s.grounded = false; }
   }
 
-  const p = resolveCollisions(world, s.x + s.vx * dt, s.z + s.vz * dt, radius);
-  s.x = p.x;
-  s.z = p.z;
+  const hops = Math.max(1, Math.ceil((Math.hypot(s.vx, s.vz) * dt) / DASH_STEP_M));
+  for (let i = 0; i < hops; i++) {
+    const p = resolveCollisions(world, s.x + (s.vx * dt) / hops, s.z + (s.vz * dt) / hops, radius);
+    s.x = p.x;
+    s.z = p.z;
+  }
 
   const ground = world.height(s.x, s.z);
   if (s.grounded) {
@@ -71,6 +79,9 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
     if (s.y <= ground) { s.y = ground; s.vy = 0; s.grounded = true; }
   }
 }
+
+/** Where a command is headed: the way it walks, or the way it looks. Both sides work it out from the same numbers. */
+export const headingOf = (cmd: { mx: number; mz: number; yaw: number }): number => (Math.abs(cmd.mx) + Math.abs(cmd.mz) > 0.01 ? Math.atan2(cmd.mx, cmd.mz) : cmd.yaw);
 
 /** Start a dash covering `distance` metres over `seconds` in world direction (dx, dz). */
 export function startDash(s: MoveState, dx: number, dz: number, distance: number, seconds: number, hop = 0): void {

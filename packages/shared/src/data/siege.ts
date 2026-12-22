@@ -162,7 +162,7 @@ export function siegeSource(states: NodeStates, id: NodeId, reach?: number): Nod
 // ── Morghul ─────────────────────────────────────────────────────────────────────
 
 /** Small groups are measured one by one: alone he is hard, not hopeless. Index 0 is one player. */
-const SMALL_GROUPS: readonly { hp: number; power: number }[] = [{ hp: 0.25, power: 0.16 }, { hp: 1.45, power: 0.5 }, { hp: 2.4, power: 0.75 }, { hp: 3.45, power: 0.9 }];
+const SMALL_GROUPS: readonly { hp: number; power: number }[] = [{ hp: 0.3, power: 0.17 }, { hp: 1.45, power: 0.5 }, { hp: 2.4, power: 0.75 }, { hp: 3.45, power: 0.9 }];
 /** Where one formula takes over. */
 const GROUP = 5;
 const crowd = (players: number): number => Math.max(1, Math.min(40, Math.round(players)));

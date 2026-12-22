@@ -1,4 +1,4 @@
-import { CLASSES, INTERP_DELAY_MS, PARTY_HEAL_RADIUS, RANGE_TOLERANCE, lineOfSightBlocked } from '@frontier/shared';
+import { CLASSES, INTERP_DELAY_MS, RANGE_TOLERANCE, lineOfSightBlocked } from '@frontier/shared';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import type { Zone } from '../zone.ts';
 import type { Attacker } from './model.ts';
@@ -77,7 +77,3 @@ export function inCircle(zone: Zone, side: Entity['kind'], x: number, z: number,
   return hits;
 }
 
-/** v1 has no parties: everyone nearby is your group. */
-export function groupAround(zone: Zone, p: Entity, r = PARTY_HEAL_RADIUS): Entity[] {
-  return inCircle(zone, 'player', p.move.x, p.move.z, r, Infinity);
-}

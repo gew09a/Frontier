@@ -114,7 +114,11 @@ function readyAt(p: PlayerEntity, def: PlayerAbilityDef): { at: number; reason: 
   if (def.gcd && p.self.gcdEnd > at) { at = p.self.gcdEnd; reason = 'gcd'; }
   const cd = p.self.cds[def.id];
   if (cd !== undefined && cd > at) { at = cd; reason = 'cooldown'; }
-  if (p.casting && p.casting.end > at) { at = p.casting.end; reason = 'casting'; }
+  if (p.casting && p.casting.end > at) {
+    at = p.casting.end; reason = 'casting';
+    // The cast in hand will start this very cooldown. Lined up behind itself it would go off on its own, many seconds later.
+    if (p.casting.def === def && def.cooldownMs > 0) { at += def.cooldownMs; reason = 'cooldown'; }
+  }
   return { at, reason };
 }
 

@@ -119,15 +119,28 @@ describe('cast timing', () => {
     expect(s.p.self.cds.arcane_blast! - used).toBeLessThanOrEqual(ABILITIES.arcane_blast!.cooldownMs);
     s.p.level = 3;
     a.run(1000);
-    s.cast('group_mend');
+    s.cast('meteor', id);
     a.run(100);
     const cast = s.p.casting!;
-    expect(s.p.self.cds.group_mend).toBeUndefined();
+    expect(s.p.self.cds.meteor).toBeUndefined();
     const before = s.p.self.res;
     expect(before).toBeGreaterThan(90);
     a.run(2000);
-    expect(s.p.self.cds.group_mend).toBeCloseTo(cast.end + ABILITIES.group_mend!.cooldownMs, 0);
-    expect(s.p.self.res).toBeLessThan(before + 10 - ABILITIES.group_mend!.cost + 1);
+    expect(s.p.self.cds.meteor).toBeCloseTo(cast.end + ABILITIES.meteor!.cooldownMs, 0);
+    expect(s.p.self.res).toBeLessThan(before + 10 - ABILITIES.meteor!.cost + 1);
+  });
+
+  it('does not line a spell up behind itself when it has a cooldown to wait for', () => {
+    const { a, s, id } = setup('mage', 18);
+    s.p.level = 3;
+    s.cast('meteor', id);
+    a.run(1800);
+    expect(s.p.casting?.def.id).toBe('meteor');
+    const again = s.cast('meteor', id);
+    a.run(50);
+    expect(s.result(again)).toBe('cooldown');
+    a.run(ABILITIES.meteor!.cooldownMs + 3000);
+    expect(fires(a, 'meteor')).toBe(1);
   });
 });
 
@@ -289,6 +302,29 @@ describe('requirements', () => {
     const inCombat = s.p.self.res = 50;
     a.run(1000);
     expect(s.p.self.res - inCombat).toBeCloseTo(CLASSES.mage.resource.regen, 0);
+  });
+
+  it('blinks where the feet are going, or straight ahead, and never through a wall', () => {
+    const from = (mx: number, mz: number, walls: Collider[] = []) => {
+      const { a, s, id } = setup('mage', 18, walls);
+      s.p.level = 2;
+      s.face(id);
+      a.run(50);
+      const { x, z } = s.p.move;
+      s.input.mx = mx; s.input.mz = mz;
+      a.run(50);
+      s.cast('blink', null);
+      a.run(200, () => { s.input.mx = 0; s.input.mz = 0; });
+      a.run(400);
+      return { dx: s.p.move.x - x, dz: s.p.move.z - z };
+    };
+    // The enemy is at -z. Looking at it and standing still: towards it. Backing off: away from it.
+    const still = from(0, 0), back = from(0, 1), side = from(1, 0);
+    expect(still.dz).toBeLessThan(-11); expect(still.dz).toBeGreaterThan(-13.5);
+    expect(back.dz).toBeGreaterThan(11); expect(Math.abs(back.dx)).toBeLessThan(0.1);
+    expect(side.dx).toBeGreaterThan(11); expect(Math.abs(side.dz)).toBeLessThan(0.1);
+    const wall = from(0, 1, [{ k: 'box', x: 0, z: 24, hx: 8, hz: 0.12, yaw: 0, h: 3 }]);
+    expect(18 + wall.dz).toBeLessThan(24);
   });
 
   it('dashes start on the exact movement step and face away from the heading', () => {

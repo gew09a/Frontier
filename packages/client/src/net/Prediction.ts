@@ -1,5 +1,5 @@
 import {
-  INPUT_DT, PLAYER_RADIUS, copyMoveState, createMoveState, createPace, paceAt, resolveCollisions, startDash, stepMovement,
+  INPUT_DT, PLAYER_RADIUS, copyMoveState, createMoveState, createPace, headingOf, paceAt, resolveCollisions, startDash, stepMovement,
   type CollisionWorld, type MoveCommand, type MoveState, type Pace, type SelfMove, type WireCommand,
 } from '@frontier/shared';
 
@@ -127,6 +127,9 @@ export class Prediction {
     }
     return out;
   }
+
+  /** Where the newest command is headed. */
+  get heading(): number { return headingOf(this.ring[this.seqValue % RING]!); }
 
   /** Start a dash right after the newest command, exactly where the server will start it. */
   dash(req: number, p: DashParams): void {

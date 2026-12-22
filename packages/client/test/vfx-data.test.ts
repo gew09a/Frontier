@@ -28,14 +28,16 @@ describe('effect table', () => {
   });
 
   it('draws areas at the size the rules use', () => {
-    const cleave = ABILITIES.cleave!.area, nova = ABILITIES.frost_nova!.area, mend = ABILITIES.group_mend!.area;
-    if (cleave.k !== 'frontCone' || nova.k !== 'aroundSelf' || mend.k !== 'party') throw new Error('ability shapes changed');
+    const cleave = ABILITIES.cleave!.area, nova = ABILITIES.frost_nova!.area, meteor = ABILITIES.meteor!.area;
+    if (cleave.k !== 'frontCone' || nova.k !== 'aroundSelf' || meteor.k !== 'aroundTarget') throw new Error('ability shapes changed');
     const mark = find(fxFor('cleave')!.swing, 'decal', 'blade') as DecalLayer, arc = find(fxFor('cleave')!.swing, 'arc', 'slash') as ArcLayer;
     expect(mark.r[1]).toBe(cleave.r);
     expect(mark.width! * 2).toBeCloseTo(cleave.angle, 2);
     expect(arc.r[1]).toBe(cleave.r);
     expect((find(fxFor('frost_nova')!.swing, 'decal', 'ice') as DecalLayer).r[1]).toBe(nova.r);
-    expect((find(fxFor('group_mend')!.contact, 'decal', 'bless') as DecalLayer).r[1]).toBe(mend.r);
+    expect((find(fxFor('meteor')!.land, 'decal', 'scorch') as DecalLayer).r[1]).toBeCloseTo(meteor.r, 0);
+    // It is in the sky for as long as the rules say it takes to land.
+    expect(Math.abs(fxFor('meteor')!.thrown!.ms - ABILITIES.meteor!.impactDelayMs)).toBeLessThan(50);
     const blade = ENEMY_ABILITIES.e_sweeping_blade!.area;
     if (blade.k !== 'frontCone') throw new Error('ability shapes changed');
     expect((find(fxFor('e_sweeping_blade')!.land, 'decal', 'blade') as DecalLayer).r[1]).toBe(blade.r);

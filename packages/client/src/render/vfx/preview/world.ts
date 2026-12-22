@@ -99,7 +99,6 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
       case 'aroundSelf': return foes.filter((e) => dist(e, src) <= ar.r);
       case 'aroundTarget': return target ? foes.filter((e) => dist(e, target) <= ar.r) : [];
       case 'frontCone': return foes.filter((e) => insideShape({ k: 'cone', r: ar.r, angle: ar.angle }, src.x, src.z, src.yaw, e.x, e.z, 0.4));
-      case 'party': return all.filter((e) => !e.hostile && dist(e, src) <= ar.r);
     }
   };
 
@@ -128,8 +127,9 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
   const goOff = (def: AbilityDef, src: Actor, target: Actor | null, lagMs: number, o: CastOptions) => {
     const wait = Math.max(0, lagMs + (def.projectileSpeed > 0 && target ? (dist(src, target) / def.projectileSpeed) * 1000 : def.impactDelayMs));
     act(src, def.fx.cast === 'channel' ? 'throw' : def.fx.cast, wait);
-    emit({ e: 'fire', src: src.id, abil: def.id, target: target?.id ?? null, x: src.x, z: src.z, yaw: src.yaw, at: now, hitAt: now + wait });
-    for (const ef of def.effects) if (ef.t === 'dash') { const s = ef.dir === 'back' ? -ef.distance : ef.distance; dash(src, Math.sin(src.yaw) * s, Math.cos(src.yaw) * s, ef.seconds, ef.hop); }
+    const on = def.area.k === 'aroundTarget' && target ? target : src;
+    emit({ e: 'fire', src: src.id, abil: def.id, target: target?.id ?? null, x: on.x, z: on.z, yaw: src.yaw, at: now, hitAt: now + wait });
+    for (const ef of def.effects) if (ef.t === 'dash') { const s = ef.dir === 'back' ? -ef.distance : ef.distance; dash(src, Math.sin(src.yaw) * s, Math.cos(src.yaw) * s, ef.seconds, ef.hop); if (ef.dir === 'heading') src.view.vanish(ef.seconds); }
     if (o.rollback) after(RTT_MS, () => bus.emit({ e: 'local:rollback', abil: def.id }));
     else if (!o.miss) after(wait, () => resolve(def, src, target, o.crit ?? false));
   };

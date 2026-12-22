@@ -32,6 +32,15 @@ export const arcaneRelease = (t: Track): void => {
   t.noise({ dur: 0.18, f: glide(4200, 1100, 0.14), q: 1.8, amp: (x) => 0.35 * perc(0.002, 0.12)(x) });
   t.drive(1.6);
 };
+/** Blink: a breath drawn in, nothing for an instant, and the crack of air closing somewhere else. */
+export const blink = (t: Track): void => {
+  t.noise({ dur: 0.11, f: glide(700, 4600, 0.11), q: 1.8, amp: (x) => 0.8 * swell(0.11, 3)(x) });
+  t.tone({ dur: 0.11, f: glide(240, 1500, 0.11), amp: (x) => 0.45 * swell(0.11, 3)(x), fm: { ratio: 1.41, depth: 0.35 } });
+  t.noise({ at: 0.14, dur: 0.06, type: 'hp', f: 1500, amp: (x) => 0.8 * perc(0.0005, 0.03)(x) });
+  t.tone({ at: 0.14, dur: 0.3, f: glide(t.vary(620, 0.05), 90, 0.12), amp: (x) => 0.8 * perc(0.001, 0.18)(x), fm: { ratio: 1.41, depth: (x) => 0.5 * perc(0.001, 0.1)(x) } });
+  t.modes(plate(t, t.vary(1900, 0.06), 0.3, GLASS.slice(0, 4), 0.6), { at: 0.15, amp: 0.2 });
+  t.drive(1.5);
+};
 /** 115 ms of everything being pulled in. Stops dead; the hit supplies the other half. */
 export const arcaneSuck = (t: Track): void => {
   const d = 0.115;
@@ -95,11 +104,6 @@ export const heal = (t: Track): void => {
   const set = [[0, 4, 7, 9], [0, 4, 7, 12], [-5, 0, 4, 9]][Math.floor(t.rng() * 3)]!;
   set.forEach((s, i) => chime(t, note(s), i * 0.052, 0.4 - i * 0.03, 0.85));
   t.noise({ dur: 0.6, f: glide(2600, 5200, 0.5), q: 1.6, amp: (x) => 0.05 * bell(0.6, 0.3, 1.5)(x) });
-};
-export const healGroup = (t: Track): void => {
-  [-12, -5, 0, 4, 7, 9, 12].forEach((s, i) => chime(t, note(s), i * 0.055, i < 2 ? 0.4 : 0.32, 1.25));
-  t.noise({ dur: 1.1, f: glide(1800, 5200, 0.9), q: 1.4, amp: (x) => 0.07 * bell(1.1, 0.3, 1.5)(x) });
-  t.tone({ dur: 0.9, f: 130.8, amp: (x) => 0.3 * perc(0.05, 0.8)(x) });
 };
 export const renew = (t: Track): void => { [7, 12, 16].forEach((s, i) => chime(t, note(s), i * 0.07, 0.34, 0.6)); };
 export const hotTick = (t: Track): void => chime(t, note([0, 4, 7, 9, 12][Math.floor(t.rng() * 5)]!), 0, 0.4, 0.42);

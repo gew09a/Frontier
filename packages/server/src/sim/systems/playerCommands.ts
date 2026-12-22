@@ -1,4 +1,4 @@
-import { INPUT_DT, paceAt, paceNotice, planPace, settlePace, stepMovement } from '@frontier/shared';
+import { INPUT_DT, headingOf, paceAt, paceNotice, planPace, settlePace, stepMovement } from '@frontier/shared';
 import { runAction } from '../actions.ts';
 import { noteCommand } from '../activity.ts';
 import { onMoveWhileCasting } from '../combat/playerCasts.ts';
@@ -30,6 +30,7 @@ function runCommands(zone: Zone, p: PlayerEntity): void {
     const speed = getMoveSpeed(p) === 0 ? 0 : paceAt(c.pace, cmd.seq);
     stepMovement(p.move, cmd, speed, zone.collision, p.radius);
     c.ackSeq = cmd.seq;
+    c.heading = headingOf(cmd);
     noteCommand(p, cmd);
     settlePace(c.pace, cmd.seq);
     c.moving = Math.abs(cmd.mx) + Math.abs(cmd.mz) > 0.01 || !p.move.grounded || p.move.dashT > 0;

@@ -27,7 +27,7 @@ async function serve(): Promise<void> {
   process.send!('up');
 }
 
-const KEYS: Readonly<Record<ClassId, readonly string[]>> = { warrior: ['shield_slam', 'cleave'], mage: ['firebolt', 'arcane_blast'], ranger: ['quick_shot', 'aimed_shot'] };
+const KEYS: Readonly<Record<ClassId, readonly string[]>> = { warrior: ['savage_strike', 'cleave'], mage: ['firebolt', 'arcane_blast'], ranger: ['quick_shot', 'aimed_shot'] };
 
 async function play(count: number, seconds: number, siege: boolean, profile: string | undefined): Promise<void> {
   const server = spawn(process.execPath, [...(profile ? ['--cpu-prof', `--cpu-prof-dir=${profile}`] : []), '--import', 'tsx', self, '--serve'], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });

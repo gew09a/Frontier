@@ -17,7 +17,8 @@ export type Effect =
   | { t: 'taunt'; ms: number }
   | { t: 'interrupt'; lockoutMs: number }
   | { t: 'resource'; amount: number }
-  | { t: 'dash'; dir: 'back' | 'forward'; distance: number; seconds: number; hop: number }
+  /** `heading`: where the newest movement command walks, or straight ahead without one. */
+  | { t: 'dash'; dir: 'back' | 'forward' | 'heading'; distance: number; seconds: number; hop: number }
   | { t: 'summon'; enemy: string; count: number };
 
 /** Who the effects hit. */
@@ -25,8 +26,7 @@ export type Area =
   | { k: 'single' }
   | { k: 'aroundSelf'; r: number; maxTargets: number }
   | { k: 'aroundTarget'; r: number; maxTargets: number }
-  | { k: 'frontCone'; r: number; angle: number; maxTargets: number }
-  | { k: 'party'; r: number };
+  | { k: 'frontCone'; r: number; angle: number; maxTargets: number };
 
 export interface AbilityDef {
   id: string;
@@ -51,7 +51,7 @@ export interface AbilityDef {
   /** Taking damage ends the cast (picking things up, burning engines). */
   breaksOnDamage?: boolean;
   /** Presentation hints. Server ignores these. */
-  fx: { cast: 'swing' | 'bash' | 'slam' | 'shout' | 'channel' | 'throw' | 'shoot' | 'nova' | 'dash' | 'bless'; tier: 'small' | 'medium' | 'large' };
+  fx: { cast: 'cut' | 'swing' | 'bash' | 'slam' | 'shout' | 'channel' | 'throw' | 'shoot' | 'nova' | 'dash' | 'bless'; tier: 'small' | 'medium' | 'large' };
 }
 
 export interface PlayerAbilityDef extends AbilityDef {

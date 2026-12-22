@@ -71,6 +71,18 @@ describe('Briarvale is saved', () => {
     expect(p.self.known).toEqual(untaughtKnown('ranger', 10));
   });
 
+  it('gives those who paid for a lesson that is no longer taught the one that took its place', async () => {
+    const s = await boot(db, VALE);
+    const mage = await createHero(s.api, 'mage'), warrior = await createHero(s.api, 'warrior');
+    await sql(db, "update characters set level = 5, skills = '{\"firebolt\": 2, \"arcane_mend\": 1, \"renewing_light\": 2, \"group_mend\": 1}' where id = $1", [mage.character.id]);
+    await sql(db, "update characters set level = 5, skills = '{\"shield_slam\": 1, \"cleave\": 1, \"taunt\": 1}' where id = $1", [warrior.character.id]);
+    const m = await play(s.url, mage), w = await play(s.url, warrior);
+    expect(entity(s, mage).skills).toEqual({ firebolt: 2, arcane_mend: 1, blink: 1, meteor: 1 });
+    // Nobody has to buy what everybody is born with.
+    expect(entity(s, warrior).skills).toEqual({ savage_strike: 1, shield_slam: 1, cleave: 1, taunt: 1 });
+    await m.close(); await w.close();
+  });
+
   it('drops what the game no longer knows, and never coins below nothing', async () => {
     const s = await boot(db, VALE);
     const hero = await createHero(s.api, 'warrior');

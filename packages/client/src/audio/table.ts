@@ -23,6 +23,7 @@ export interface AbilitySound {
 }
 
 export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
+  savage_strike: { swing: 'swing_heavy', contact: 'tear', material: true },
   shield_slam: { swing: 'swing_heavy', contact: 'shield_slam', material: true },
   cleave: { swing: 'swing_huge', material: true },
   shield_bash: { swing: 'swing_light', contact: 'shield_bash' },
@@ -32,8 +33,8 @@ export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
   arcane_blast: { release: 'arcane_release', hit: 'arcane_hit', incoming: ['arcane_suck', 115] },
   frost_nova: { swing: 'ice_nova', after: ['ice_shatter', 0.66], hit: 'ice_hit' },
   arcane_mend: { castLoop: 'heal_cast' },
-  renewing_light: {},
-  group_mend: { castLoop: 'heal_cast', contact: 'heal_group' },
+  blink: { release: 'blink' },
+  meteor: { castLoop: 'fire_cast', release: 'fire_release', incoming: ['meteor_air', 580], land: 'meteor_hit', hit: 'fire_hit' },
   quick_shot: { release: 'bow_loose', hit: 'arrow_hit' },
   aimed_shot: { castOnce: 'bow_draw', release: 'bow_heavy', hit: 'arrow_heavy' },
   poison_arrow: { release: 'bow_loose', hit: 'poison_hit' },

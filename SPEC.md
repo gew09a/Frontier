@@ -9,9 +9,10 @@ Browser-based, stylized 3D tab-target MMO. An AI Dungeon Master (DM) directs the
 - 3 classes, levels 1–20, auto-attack + hotbar:
   | Class | Resource | Abilities |
   |---|---|---|
-  | Warrior | Rage | Taunt, Shield Slam, Defensive Stance, Cleave, Shield Bash |
-  | Mage | Mana | Firebolt, Frost Nova, Arcane Blast, Arcane Mend, Renewing Light, Group Mend |
+  | Warrior | Rage | Savage Strike, Cleave, Shield Bash, Shield Slam, Taunt, Defensive Stance |
+  | Mage | Mana | Firebolt, Arcane Blast, Frost Nova, Arcane Mend, Blink, Meteor |
   | Ranger | Focus | Quick Shot, Aimed Shot, Poison Arrow, Volley, Disengage |
+  In the order of their keys, which is the order trainers teach them in (the mage's heal is known from the start). Changed on 2026-12-22 at the owner's request: the mage has one heal, and the warrior starts as a fighter. Guarding is a posture: the stance doubles his threat, and his first two blows hold nobody by themselves.
 - 4 enemy archetypes: Skirmisher (melee), Cultist (interruptible caster), Brute (telegraphed slam), Champion (mini-boss: cone, circles, interruptible cast, adds). Real threat tables, leash/evade/reset.
 - Loot, gear slots `weapon | armor | trinket`, a bag (24 places), death + safe respawn.
 - A bank (48 places) for each character, opened at the storehouse of any settlement. Nothing in the bag, the bank or the gear is ever lost to a siege.

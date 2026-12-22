@@ -93,10 +93,6 @@ export const STANCE_UP: Seq = [
   { k: 'decal', style: 'shock', ramp: 'brass', stage: [0.4, 1.8], ms: 320, r: [0.5, 1.9], width: 0.35, ease: 'outQ', hold: 0.25 },
 ];
 export const STANCE_DOWN: Seq = [{ k: 'burst', shape: 'shard', n: 8, ramp: 'steel', stage: [0.6, 2.4], life: [260, 420], size: [0.06, 0.1], long: 1.6, from: { k: 'rim', r: 1, y: 1 }, out: [0.6, 1.6], up: [-0.5, 0.5], gravity: 12, align: 'tumble' }];
-export const RENEW_UP: Seq = [
-  { k: 'decal', style: 'bless', ramp: 'holy', stage: [0.4, 1.4], ms: 560, r: [0.3, 1.15], width: 0.05, ease: 'outQ', hold: 0.4 },
-  { k: 'burst', shape: 'shard', n: 12, ramp: 'holy', stage: [0.4, 3], glow: 1, life: [560, 820], size: [0.07, 0.11], long: 1.8, curve: 'soft', orbit: { r: [0.95, 0.5], h: [0.1, 2.1], turns: [0.7, 1], ease: 'out' }, over: 120, follow: true },
-];
 export const ENRAGE_UP: Seq = [
   { k: 'glyph', glyph: 'star', ramp: 'ember', stage: [0, 1.4], ms: 260, size: [1.4, 3.8], y: 1.6, ease: 'outQ', hold: 0.25, flash: true },
   { k: 'burst', shape: 'flame', n: 18, ramp: 'ember', stage: [0.4, 3.6], glow: 1, life: [380, 700], size: [0.22, 0.46], long: 2.1, stretch: 0.1, tipFirst: true, from: { k: 'body' }, out: [0.6, 1.6], up: [2, 5], drag: 2 },

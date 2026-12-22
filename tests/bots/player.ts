@@ -148,15 +148,17 @@ export class Player {
       if (foe.cast?.interruptible && d < 3.8 && this.press('shield_bash', foe.id)) return;
       if (foe.tgt !== null && foe.tgt !== bot.id && d < 18 && this.press('taunt', foe.id)) return;
       if (bot.me.lvl >= 2 && !bot.me.auras.some((a) => a.id === 'defensive_stance') && this.press('defensive_stance', null)) return;
-      if (d < 3.8 && this.press('shield_slam', foe.id)) return;
+      if (d < 3.8 && (this.press('savage_strike', foe.id) || this.press('shield_slam', foe.id))) return;
       if (d < 4.2) this.press('cleave', null);
       return;
     }
     if (!this.sees(foe) || d > 25) return;
     if (this.classId === 'mage') {
       if (this.heal()) return;
+      // Runs from what has caught them; blink goes where the feet go.
+      if (d < 3 && foe.tgt === bot.id && !this.ready('frost_nova') && this.ready('blink')) { bot.moveToward(p.x * 2 - foe.x, p.z * 2 - foe.z); this.press('blink', null); return; }
       if (d < 6 && this.press('frost_nova', null)) return;
-      if (this.press('arcane_blast', foe.id)) return;
+      if (this.press('arcane_blast', foe.id) || (d > 9 && this.press('meteor', foe.id))) return;
       this.press('firebolt', foe.id);
       return;
     }
@@ -171,9 +173,7 @@ export class Player {
     const { bot } = this, p = bot.predicted, all = [...bot.entities.values()].filter((e) => e.k === 'player' && e.st !== 'dead' && e.hp < e.mhp * 0.85 && gap(e, p) < 25 && this.sees(e));
     if (all.length === 0) return false;
     const worst = all.reduce((a, b) => (b.hp / b.mhp < a.hp / a.mhp ? b : a));
-    if (all.filter((e) => e.hp < e.mhp * HURT && gap(e, p) < 13).length >= 3 && this.press('group_mend', null)) return true;
-    if (worst.hp < worst.mhp * HURT && this.press('arcane_mend', worst.id)) return true;
-    return !worst.auras.some((a) => a.id === 'renewing_light') && this.press('renewing_light', worst.id);
+    return worst.hp < worst.mhp * HURT && this.press('arcane_mend', worst.id);
   }
 
   /** Out of the drawn warnings, by the shortest way. */
