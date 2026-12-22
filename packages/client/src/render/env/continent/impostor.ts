@@ -14,23 +14,28 @@ import { KIT } from '../kit/structures.ts';
  * high above. Further out one card is a whole grove. The pictures are painted on the card the first
  * time somebody sees that kind, and painted over when nobody has for a long time.
  */
-const TILE = 160, ACROSS = 12, SHEET = TILE * ACROSS;
+const TILE = 128, ACROSS = 16, SHEET = TILE * ACROSS;
 /** From how high each picture is taken, radians. */
 export const PITCHES = [0.06, 0.66, 1.30] as const;
 const VIEWS = PITCHES.length;
 /** Portraits that fit on the sheet. */
 export const PORTRAITS = Math.floor((ACROSS * ACROSS) / VIEWS);
 
-export interface Portrait { /** Which one it is on the sheet, -1 while it is being made. */ slot: number; /** Half the side of the card in metres at scale 1, and the height of its middle. */ half: number; mid: number; used: number; key: string }
+/** Looks per kind that are painted: at this distance nobody tells three of them apart. */
+const LOOKS = 2;
+
+export interface Portrait { /** Which one it is on the sheet, -1 while there is none. */ slot: number; /** Half the side of the card in metres at scale 1, and the height of its middle. */ half: number; mid: number; used: number; key: string }
 
 export interface Portraits {
   /** The picture of a tree or rock, or of a grove as it stands in some country. Ordered when there is none yet; read `slot` when you use it. */
   tree(kind: ScatterKind, variant: number): Portrait;
-  grove(biome: BiomeId, variant: number): Portrait;
+  grove(biome: BiomeId): Portrait;
   /** Make models for missing ones. True while there is more to make. */
   work(until: number): boolean;
   /** Paint what is ready. Needs the renderer, so it is called from inside a picture. */
   paint(gl: THREE.WebGLRenderer): void;
+  /** A new look around: whoever shows a portrait says so again. */
+  tick(): void;
   /** Says that somebody still shows it. */
   touch(p: Portrait): void;
   readonly uniforms: { uSheet: { value: THREE.Texture }; uSheetN: { value: THREE.Texture }; uFrames: { value: THREE.DataTexture } };
@@ -102,8 +107,8 @@ export function createPortraits(cardsFrom: number): Portraits {
     for (let g = slice(); ; g = slice()) { if (g) return g; yield 0; }
   }
   /** Eight trees or so, as they would stand there. */
-  function* several(b: BiomeId, v: number): Steps<THREE.BufferGeometry> {
-    const r = mulberry32(911 + v * 77), mb = createMeshBuilder(false), kinds = treesOf(b), sum = kinds.reduce((a, k) => a + k[1], 0), n = 9;
+  function* several(b: BiomeId): Steps<THREE.BufferGeometry> {
+    const r = mulberry32(911), mb = createMeshBuilder(false), kinds = treesOf(b), sum = kinds.reduce((a, k) => a + k[1], 0), n = 9;
     for (let i = 0; i < n; i++) {
       let q = r() * sum, k = kinds[0]!;
       for (const c of kinds) { if (q < c[1]) { k = c; break; } q -= c[1]; }
@@ -114,11 +119,13 @@ export function createPortraits(cardsFrom: number): Portraits {
     return mb.build(false);
   }
 
+  /** A free place, or that of a portrait nobody shows any more. -1 when all of them are needed: then that kind is not seen from afar. */
   const place = (): number => {
     for (let i = 0; i < PORTRAITS; i++) if (!bySlot[i]) return i;
     let old = 0;
     for (let i = 1; i < PORTRAITS; i++) if (bySlot[i]!.used < bySlot[old]!.used) old = i;
     const p = bySlot[old]!;
+    if (p.used >= clock) return -1;
     p.slot = -1; known.delete(p.key); bySlot[old] = null;
     return old;
   };
@@ -126,9 +133,10 @@ export function createPortraits(cardsFrom: number): Portraits {
   const self: Portraits = {
     uniforms: { uSheet: { value: sheet.textures[0]! }, uSheetN: { value: sheet.textures[1]! }, uFrames: { value: framesT } }, onReady: null,
     get made() { return made; }, get waiting() { return ready.length > 0 && !job && !queue.length; },
-    tree: (kind, variant) => { const v = variant % KIT[kind].variants; return order(`${kind}:${v}`, () => single(kind, v)); },
-    grove: (biome, variant) => order(`grove-${biome}:${variant}`, () => several(biome, variant)),
-    touch(p) { p.used = ++clock; },
+    tree: (kind, variant) => { const v = variant % Math.min(LOOKS, KIT[kind].variants); return order(`${kind}:${v}`, () => single(kind, v)); },
+    grove: (biome) => order(`grove-${biome}`, () => several(biome)),
+    tick() { clock++; },
+    touch(p) { p.used = clock; },
     work(until) {
       for (;;) {
         if (!job) { const q = queue.shift(); if (!q) return false; job = { p: q.p, steps: q.make() }; }
@@ -149,6 +157,7 @@ export function createPortraits(cardsFrom: number): Portraits {
         const b = g.boundingBox!, wide = Math.max(b.max.x, -b.min.x, b.max.z, -b.min.z), tall = b.max.y;
         p.mid = tall / 2; p.half = Math.hypot(wide * 0.82, tall / 2) * 1.02; p.half = Math.max(tall / 2, wide, p.half * 0.92) * 1.04;
         const slot = place();
+        if (slot < 0) { known.delete(p.key); g.dispose(); continue; }
         bySlot[slot] = p; made++;
         mesh.geometry = g;
         cam.left = cam.bottom = -p.half; cam.right = cam.top = p.half; cam.updateProjectionMatrix();
@@ -156,8 +165,6 @@ export function createPortraits(cardsFrom: number): Portraits {
           const t = slot * VIEWS + v, a = PITCHES[v]!, x = (t % ACROSS) * TILE, y = Math.floor(t / ACROSS) * TILE;
           cam.position.set(0, p.mid + Math.sin(a) * 200, Math.cos(a) * 200); cam.up.set(0, 1, 0); cam.lookAt(0, p.mid, 0); cam.updateMatrixWorld();
           sheet.viewport.set(x, y, TILE, TILE); sheet.scissor.set(x, y, TILE, TILE); sheet.scissorTest = true;
-          const last = p === some[some.length - 1]!.p && v === VIEWS - 1;
-          for (const tx of sheet.textures) tx.generateMipmaps = last;
           gl.setRenderTarget(sheet);
           gl.render(stage, cam);
         }
@@ -165,7 +172,12 @@ export function createPortraits(cardsFrom: number): Portraits {
         p.slot = slot; p.used = clock;
         g.dispose();
       }
-      mesh.geometry = EMPTY;
+      // One more pass over nothing, for the smaller copies of the whole sheet.
+      mesh.geometry = EMPTY; mesh.visible = false; gl.autoClear = false;
+      for (const tx of sheet.textures) tx.generateMipmaps = true;
+      gl.setRenderTarget(sheet); gl.render(stage, cam);
+      for (const tx of sheet.textures) tx.generateMipmaps = false;
+      mesh.visible = true;
       framesT.needsUpdate = true;
       gl.setRenderTarget(target);
       gl.setClearColor(clear, alpha); gl.shadowMap.autoUpdate = auto; gl.autoClear = autoClear;
@@ -184,4 +196,5 @@ export const TILE_GLSL = /* glsl */`
 const float TILES = ${ACROSS.toFixed(1)};
 vec2 tileAt( float t, vec2 uv ) { return ( vec2( mod( t, TILES ), floor( t / TILES + 0.001 ) ) + uv ) / TILES; }
 `;
-export const TILE_PX = TILE;
+/** Pixels along the sheet. */
+export const SHEET_PX = SHEET;

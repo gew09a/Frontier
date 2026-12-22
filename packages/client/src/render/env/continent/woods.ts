@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { BIOME_GROWTH, CELL_M, growthDef, newBiomeMix, patches, type BiomeId, type Land, type ScatterProp } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { createWorldMaterial } from '../../materials/index.ts';
-import { TILE_GLSL, hasGrove, type Portrait, type Portraits } from './impostor.ts';
+import { SHEET_PX, TILE_GLSL, hasGrove, type Portrait, type Portraits } from './impostor.ts';
 
 /**
  * Forests from the last real tree to the horizon. Two rings of squares around the eye: in the inner
@@ -38,7 +38,7 @@ const VERT = /* glsl */`
 {
   vec4 frame = texelFetch( uFrames, ivec2( int( aWhat.x ), 0 ), 0 );
   vec3 c = aAt.xyz + vec3( 0.0, frame.y * aAt.w, 0.0 );
-  float dice = aWhat.y / 255.0, d = distance( aAt.xyz, uWoodEye );
+  float dice = aWhat.y / 255.0, d = distance( aAt.xyz, uWoodEye ), known = 1.0 - step( 250.0, aWhat.x );
   #ifdef GROVES
     // Fewer and larger ones in the distance: the wood stays as dense and costs less.
     float thin = smoothstep( uWoodEnd.x * 1.6, uWoodEnd.y, d ), begin = uWoodEnd.x * ( 0.90 + 0.14 * dice );
@@ -51,7 +51,7 @@ const VERT = /* glsl */`
   vec3 f = normalize( cameraPosition - c ), r = normalize( vec3( f.z, 0.0, - f.x ) + vec3( 1e-5, 0.0, 0.0 ) ), u = cross( f, r );
   // The picture that was taken from nearest to this height; every tree turns to the next one a little earlier or later than its neighbour.
   float high = asin( clamp( f.y, -1.0, 1.0 ) ) + ( dice - 0.5 ) * 0.16, view = high < 0.36 ? 0.0 : high < 0.98 ? 1.0 : 2.0, side = fract( dice * 13.0 ) < 0.5 ? - 1.0 : 1.0;
-  transformed = c + ( r * position.x + u * position.y ) * frame.x * size * alive;
+  transformed = c + ( r * position.x + u * position.y ) * frame.x * size * alive * known;
   vUvA = tileAt( frame.z + view, vec2( position.x * side, position.y ) * 0.5 + 0.5 );
   vR = r * side; vU = u; vF = f; vShade = aWhat.z / 200.0;
 }
@@ -61,7 +61,7 @@ const FRAG = /* glsl */`
 vec4 pic = texture2D( uSheet, vUvA );
 {
   // Far away the holes between the leaves close: the edge moves with the size.
-  vec2 px = fwidth( vUvA ) * ${(160 * 12).toFixed(1)}; float blurred = clamp( log2( max( max( px.x, px.y ), 1.0 ) ) / 4.0, 0.0, 1.0 );
+  vec2 px = fwidth( vUvA ) * ${SHEET_PX.toFixed(1)}; float blurred = clamp( log2( max( max( px.x, px.y ), 1.0 ) ) / 4.0, 0.0, 1.0 );
   if ( pic.a < mix( 0.48, 0.22, blurred ) ) discard;
   vec3 c = pic.rgb / max( pic.a, 0.01 );
   diffuseColor.rgb = c * c * vShade;
@@ -159,7 +159,7 @@ export function createWoods(land: Pick<Land, 'height' | 'water' | 'biomes' | 'ro
         const w = land.water(x, z);
         if (w && w.depth > 0.9) continue;
         const y = land.height(x, z) - 1.2;
-        put(s, n++, x, y, z, 0.92 + 0.3 * dice, portraits.grove(biome, h & 1), (h >> 5) & 255, 172 + ((h >> 3) % 56), 0);
+        put(s, n++, x, y, z, 0.92 + 0.3 * dice, portraits.grove(biome), (h >> 5) & 255, 172 + ((h >> 3) % 56), 0);
         lo = Math.min(lo, y); hi = Math.max(hi, y + 40);
       }
       yield 0;
@@ -173,19 +173,19 @@ export function createWoods(land: Pick<Land, 'height' | 'water' | 'biomes' | 'ro
     s.at.clearUpdateRanges(); s.at.addUpdateRange(0, n * 4); s.at.needsUpdate = true;
     settle(s);
   };
-  /** Sheet places instead of the square's own numbers. A square is seen when all its portraits are painted. */
+  /** Sheet places instead of the square's own numbers. What has not been painted yet is not seen. */
   const places = new Map<Square, Uint8Array>();
   const settle = (s: Square): void => {
     if (s.stale || !s.count) return;
-    if (s.owners.some((p) => p.slot < 0)) { for (const p of s.owners) portraits.touch(p); s.mesh.visible = false; return; }
     const w = s.what.array as Uint8Array;
     let own = places.get(s);
     if (!own || own.length < s.count) { own = new Uint8Array(s.far ? FAR_ROOM : NEAR_ROOM); places.set(s, own); s.mesh.userData.raw = false; }
     if (!s.mesh.userData.raw) { for (let i = 0; i < s.count; i++) own[i] = w[i * 4]!; s.mesh.userData.raw = true; }
-    for (let i = 0; i < s.count; i++) w[i * 4] = s.owners[own[i]!]!.slot;
+    for (let i = 0; i < s.count; i++) w[i * 4] = slotOf(s.owners[own[i]!]!);
     s.what.clearUpdateRanges(); s.what.addUpdateRange(0, s.count * 4); s.what.needsUpdate = true;
     s.geo.instanceCount = s.count; s.mesh.visible = true;
   };
+  const slotOf = (p: Portrait): number => (p.slot < 0 ? 255 : p.slot);
   portraits.onReady = () => { for (const s of squares.values()) settle(s); };
 
   const drop = (s: Square): void => { squares.delete(s.key); s.mesh.visible = false; stats.cards -= s.count; s.count = 0; s.owners.length = 0; spare[s.far ? 'far' : 'near'].push(s); };
@@ -193,7 +193,7 @@ export function createWoods(land: Pick<Land, 'height' | 'water' | 'biomes' | 'ro
   const self: Woods = {
     object, stats,
     look(e) {
-      eye.copy(e); woodUniforms.uWoodEye.value.copy(e);
+      eye.copy(e); woodUniforms.uWoodEye.value.copy(e); portraits.tick();
       const [mid, end] = [woodUniforms.uWoodEnd.value.x * 1.05, woodUniforms.uWoodEnd.value.y];
       for (const s of [...squares.values()]) if (!s.busy && reach(s.far ? FAR_M : NEAR_M, s.i, s.j) > (s.far ? end : mid) + (s.far ? 300 : 90)) drop(s);
       wanted = [];
