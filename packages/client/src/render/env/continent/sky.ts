@@ -71,23 +71,26 @@ void main() {
     col += tone * rent * uWild * ( 0.75 + 0.25 * sin( uTime * 0.6 + r * 3.0 ) );
   }
 
-  // Clouds lie on a plane overhead: heaps with a bright rim towards the sun, and thin high streaks.
+  // Clouds lie on a plane overhead: heaps with a bright rim towards the sun, and thin high streaks above them.
   if ( d.y > 0.0 ) {
-    vec2 uv = d.xz / ( d.y + 0.10 );
-    float fade = smoothstep( 0.012, 0.20, d.y );
-    vec2 drift = vec2( uTime * 0.0048, uTime * 0.0017 ), p = uv * 0.55 + drift;
-    float warp = fbm( p * 0.9 + 11.0 ), c = fbm( p + warp * 0.9 ), toSun = fbm( p + warp * 0.9 + uHazeDir.xz * 0.24 );
-    float edge = mix( 0.72, 0.18, uCover ), holes = smoothstep( edge, edge + mix( 0.12, 0.30, uCover ), c );
+    vec2 uv = d.xz / ( d.y + 0.11 ), drift = vec2( uTime * 0.0050, uTime * 0.0018 );
+    float fade = smoothstep( 0.012, 0.16, d.y );
+    float streak = smoothstep( 0.50, 0.86, fbm( vec2( uv.x * 0.30 + uv.y * 0.16, uv.y * 1.35 - uv.x * 0.2 ) + drift * 1.7 + 40.0 ) ) * smoothstep( 0.05, 0.3, d.y );
+    vec3 lit = uCloud + uSunCol * ( 0.10 + 0.36 * pow( s, 4.0 ) ) * shine; lit = mix( lit, lit * ( 0.45 + 0.8 * uDawn ), uGlow * 0.75 );
+    col = mix( col, lit, streak * 0.42 * ( 1.0 - uCover * 0.6 ) );
+    vec2 p = uv * 0.78 + drift;
+    // A broad shape first, then everything that crumbles off its edge.
+    vec2 bend = vec2( n2( p * 1.3 + 5.0 ), n2( p * 1.3 + 17.0 ) ) - 0.5;
+    float broad = fbm( p * 0.62 + bend * 0.35 + 11.0 ), crumbs = fbm( p * 3.1 + bend - drift * 1.4 ), c = broad + ( crumbs - 0.5 ) * 0.34;
+    float toSun = fbm( ( p + uHazeDir.xz * 0.20 ) * 0.62 + bend * 0.35 + 11.0 ) + ( crumbs - 0.5 ) * 0.20;
+    float edge = mix( 0.70, 0.24, uCover ), dense = smoothstep( edge, edge + mix( 0.13, 0.28, uCover ), c );
     // Thin where it faces the light, thick and dark where it turns away: that alone gives the heaps their body.
-    float body = clamp( 0.55 + ( c - toSun ) * 3.4 - ( c - edge ) * 0.7 * uCover, 0.0, 1.0 );
-    vec3 lit = uCloud + uSunCol * ( 0.10 + 0.34 * pow( s, 4.0 ) ) * shine; lit = mix( lit, lit * ( 0.45 + 0.8 * uDawn ), uGlow * 0.75 );
-    vec3 heap = mix( uUnder, lit, smoothstep( 0.10, 0.90, body ) );
+    float body = clamp( 0.62 + ( c - toSun ) * 3.0 - ( c - edge ) * 1.15, 0.0, 1.0 );
+    vec3 heap = mix( uUnder, lit, smoothstep( 0.05, 0.85, body ) ) + uSunCol * pow( s, 10.0 ) * ( 1.0 - dense ) * 0.8 * shine;
     heap += uFlash * vec3( 0.55, 0.60, 0.85 ) * pow( max( dot( d, uFlashDir ), 0.0 ), 5.0 ) * ( 0.4 + body );
     // Smoke is lit from below by what burns.
     heap = mix( heap, vec3( 0.62, 0.17, 0.05 ), uEmber * exp( - up * 5.0 ) * smoothstep( 0.35, 0.8, c ) * 0.55 );
-    col = mix( col, heap, holes * fade * 0.95 );
-    float streak = smoothstep( 0.52, 0.85, fbm( vec2( uv.x * 0.42 + uv.y * 0.2, uv.y * 1.7 ) + drift * 2.2 + 40.0 ) ) * ( 1.0 - holes ) * smoothstep( 0.04, 0.3, d.y );
-    col = mix( col, lit, streak * 0.38 * ( 1.0 - uCover * 0.6 ) );
+    col = mix( col, heap, dense * fade * 0.96 );
   }
   // At the horizon the sky is the haze: the land fades into exactly this.
   float seam = 1.0 - smoothstep( - 0.01, 0.075, d.y );

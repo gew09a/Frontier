@@ -9,6 +9,7 @@ import { createAtmosphere, type Atmosphere } from './atmosphere.ts';
 import { createBridges } from './bridges.ts';
 import { createBuiltView } from './built.ts';
 import { createCells } from './cells.ts';
+import { createCloudSea } from './cloudsea.ts';
 import { structureFeed } from './feed.ts';
 import { ensureLand } from '../../../net/land.ts';
 import { createGroundCover } from './cover.ts';
@@ -16,6 +17,7 @@ import { loadGrounds } from './groundPictures.ts';
 import { createPortraits, type Portraits } from './impostor.ts';
 import { createLabour, type Labour } from './labour.ts';
 import { landLabour } from './shared-labour.ts';
+import { createLamps } from './lamps.ts';
 import { createModels, type Models } from './models.ts';
 import { createPatch } from './patch.ts';
 import { createRivers } from './rivers.ts';
@@ -54,8 +56,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   yield 0.05;
   const air = createAtmosphere(), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), built = createBuiltView(models, land.height), puffs = createPuffs();
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
-  const cells = createCells(models, land, labour, trees, () => 1), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather();
-  object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object);
+  const cells = createCells(models, land, labour, trees, () => 1), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps();
+  object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object);
   // Portraits need the renderer; the sky is drawn in every picture.
   air.sky.onBeforeRender = (gl) => { portraits.paint(gl); };
   const yards = (): void => { const all: Yard[] = []; for (const s of structureFeed.all()) if (s.yards) all.push(...s.yards()); ways.setYards(all); };
@@ -66,7 +68,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
 
   const eye = new THREE.Vector3(), last = new THREE.Vector3(1e9, 0, 0);
   let smoke = -1;
-  const choose = (): void => { last.copy(eye); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); puffs.assign(built.standing, eye.x, eye.z); smoke = built.version; };
+  const choose = (): void => { last.copy(eye); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) ways.setLamps(lamps.light(built.standing)); smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
@@ -93,6 +95,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       const ground = Math.max(0, land.height(focus.x, focus.z));
       air.update(dt, focus, eye, ground);
       weather.update(eye, air.mix.now, ground, air.hour.strength * (1 - air.mix.now.cover * 0.5));
+      clouds.update(eye, air.cloud, air.under, air.mood.fog);
     },
     *settle(focus, at) {
       eye.copy(at);
@@ -112,7 +115,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.set(0, 0, 0, 0); worldUniforms.uPall.value.set(0.86, 0.88, 0.92, 0.66);
       object.removeFromParent();
       if (!source.labour) labour.dispose();
-      cover.dispose(); patch.dispose(); weather.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
+      cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
     },
   };
   const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4));

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
 import { CELL } from './grid.ts';
+import { lightUniforms } from './light.ts';
 
 /**
  * How the land is painted. One material for every chunk: the paint travels in the vertices, the
@@ -12,7 +13,7 @@ export const landUniforms = {
   uEye: { value: new THREE.Vector3() },
   /** Squares between one level of detail and the next (see select.ts). */
   uReach: { value: 88 },
-  /** Roads near the player: red how close to one (1 in the middle), green settled ground, blue how finished, alpha beaten bare. */
+  /** Roads near the player: red how close to one (1 in the middle), green settled ground, blue how finished, alpha firelight. */
   uNear: { value: null as THREE.Texture | null },
   /** Where that picture lies: x, z of its corner, metres it covers, and one over it. */
   uNearAt: { value: new THREE.Vector4(0, 0, 640, 1 / 640) },
@@ -67,10 +68,10 @@ varying float vWood;
 uniform sampler2D uNear, uFar;
 uniform vec4 uNearAt;
 uniform float uHeat;
-uniform float uTime;
+uniform float uTime, uNight;
 vec3 landGlow = vec3( 0.0 );
 vec4 wayAt( vec2 p ) {
-  vec4 far = texture2D( uFar, ( p + 5120.0 ) / 10240.0 );
+  vec4 far = vec4( texture2D( uFar, ( p + 5120.0 ) / 10240.0 ).r, 0.0, 0.0, 0.0 );
   vec2 q = ( p - uNearAt.xy ) * uNearAt.w, e = abs( q - 0.5 );
   float in_ = 1.0 - smoothstep( 0.46, 0.495, max( e.x, e.y ) );
   return in_ > 0.0 ? mix( far, texture2D( uNear, q ), in_ ) : far;
@@ -161,6 +162,8 @@ const FRAG = /* glsl */`
   // The shore: dark and shining where water has just been.
   float damp_ = smoothstep( 0.15, 0.8, vMore.z + ( n - 0.5 ) * 0.25 );
   col *= 1.0 - 0.46 * damp_; gloss = mix( gloss, 1.0, damp_ * 0.8 );
+  // Lamps and fires: by day one hardly sees what they throw on the ground, at night it is all there is.
+  col += ( col + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * way.a * way.a * ( 0.7 + 3.4 * uNight );
   // Pictures blur into their average far away; the bumps would only shimmer.
   diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint * s.open, 0.30 + 0.70 * near_ );
   sPos = vWorld; sSlope = s.slope * near_; sGloss = gloss;
@@ -171,7 +174,7 @@ export function createLandMaterial(): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
     key: 'continent-ground', surfaced: false,
     patch: (s) => {
-      Object.assign(s.uniforms, landUniforms, groundUniforms);
+      Object.assign(s.uniforms, landUniforms, groundUniforms, { uNight: lightUniforms.uNight });
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', VERT_PARS)
         // The shape first: normals are asked for before positions.
         .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = landN;`)

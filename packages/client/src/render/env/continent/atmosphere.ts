@@ -17,6 +17,8 @@ export interface Atmosphere {
   readonly mood: EnvironmentView['mood'];
   readonly mix: MoodMix;
   readonly hour: Hour;
+  /** Clouds in the light and in their own shade, as they are now. */
+  readonly cloud: THREE.Color; readonly under: THREE.Color;
   /** `ground`: height of the land under the player. */
   update(dt: number, focus: THREE.Vector3, eye: THREE.Vector3, ground: number): void;
   dispose(): void;
@@ -50,7 +52,7 @@ export function createAtmosphere(): Atmosphere {
   };
 
   return {
-    object, sky: sky.mesh, sun, mood, mix, hour,
+    object, sky: sky.mesh, sun, mood, mix, hour, cloud: u.uCloud!.value as THREE.Color, under: u.uUnder!.value as THREE.Color,
     update(dt, focus, eye, ground) {
       const high = Math.max(0, eye.y - ground - 20);
       base = base < -1e3 ? ground : base + (ground - base) * (1 - Math.exp(-dt * 0.35));
