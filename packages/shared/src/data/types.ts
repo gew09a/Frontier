@@ -101,6 +101,10 @@ export interface AuraDef {
   onDeath?: string;
   /** Aura the bearer gains when its health falls below this share. */
   whenHurt?: { below: number; aura: string };
+  /** Removed as soon as the bearer deals or takes damage. */
+  endsInCombat?: boolean;
+  /** Experience from kills. */
+  xpMult?: number;
   /** Removed as soon as the bearer does something hostile (respawn protection). */
   dropsOnAttack?: boolean;
   /** Periodic damage or healing per tick, snapshotting the caster's power on application. */

@@ -23,13 +23,17 @@ const classId = z.enum(['warrior', 'mage', 'ranger']);
 const command = z.tuple([id, unit, unit, finite.refine((v) => Math.abs(v) < 1000), z.number().int().min(0).max(7)]);
 
 const dev = z.discriminatedUnion('k', [
-  z.strictObject({ k: z.literal('scene'), id: z.enum(['combat_sandbox', 'player_town', 'frontier_skirmish', 'active_siege', 'ai_stronghold']) }),
+  z.strictObject({ k: z.literal('scene'), id: z.enum(['briarvale', 'combat_sandbox', 'player_town', 'frontier_skirmish', 'active_siege', 'ai_stronghold']) }),
   z.strictObject({ k: z.literal('teleport'), x: world, z: world }),
   z.strictObject({ k: z.literal('level'), level: z.number().int().min(1).max(20) }),
   z.strictObject({ k: z.literal('heal') }),
   z.strictObject({ k: z.literal('resetZone') }),
   z.strictObject({ k: z.literal('god'), on: z.boolean() }),
   z.strictObject({ k: z.literal('giveItem'), base: key, ilvl: z.number().int().min(1).max(30) }),
+  z.strictObject({ k: z.literal('giveGood'), id: key, n: z.number().int().min(1).max(99) }),
+  z.strictObject({ k: z.literal('coins'), amount: z.number().int().min(-1_000_000).max(1_000_000) }),
+  z.strictObject({ k: z.literal('learnAll'), rank: z.number().int().min(1).max(4) }),
+  z.strictObject({ k: z.literal('tale'), id: key, state: z.enum(['done', 'ready', 'active']) }),
   z.strictObject({ k: z.literal('kill'), id }),
   z.strictObject({
     k: z.literal('setNode'), node, tier: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(), owner: z.enum(['player', 'ai', 'neutral']).optional(),
@@ -58,6 +62,11 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('destroyItem'), uid: key }),
   z.strictObject({ t: z.literal('bank'), action: z.enum(['deposit', 'withdraw']), uid: key }),
   z.strictObject({ t: z.literal('quest'), action: z.enum(['accept', 'abandon', 'turnin']), questId: key }),
+  z.strictObject({ t: z.literal('service'), npc: id, what: z.enum(['trade', 'train', 'rest']) }),
+  z.strictObject({ t: z.literal('trade'), action: z.enum(['buy', 'sell', 'buyback']), id: key, n: z.number().int().min(1).max(99).optional() }),
+  z.strictObject({ t: z.literal('sellJunk') }),
+  z.strictObject({ t: z.literal('train'), abil: key }),
+  z.strictObject({ t: z.literal('useGood'), id: key }),
   z.strictObject({ t: z.literal('respawn') }),
   z.strictObject({ t: z.literal('chat'), text: z.string().trim().min(1).max(200) }),
   z.strictObject({ t: z.literal('ping'), c: finite }),

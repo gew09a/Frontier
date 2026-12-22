@@ -50,6 +50,10 @@ export const RARITY: Readonly<Record<Rarity, { mult: number; color: string; pref
 export interface LootTable { chance: number; rolls: number; rarity: Record<Rarity, number>; ilvlBonus: number }
 export const LOOT_TABLES: Readonly<Record<string, LootTable>> = {
   none: { chance: 0, rolls: 0, rarity: { common: 1, uncommon: 0, rare: 0, epic: 0 }, ilvlBonus: 0 },
+  /** Animals: now and then something in the stomach. */
+  scant: { chance: 0.12, rolls: 1, rarity: { common: 0.8, uncommon: 0.2, rare: 0, epic: 0 }, ilvlBonus: 0 },
+  /** The last chest of the starting zone. */
+  hoard: { chance: 1, rolls: 3, rarity: { common: 0, uncommon: 0.35, rare: 0.52, epic: 0.13 }, ilvlBonus: 2 },
   common: { chance: 0.34, rolls: 1, rarity: { common: 0.7, uncommon: 0.26, rare: 0.04, epic: 0 }, ilvlBonus: 0 },
   elite: { chance: 0.8, rolls: 1, rarity: { common: 0.25, uncommon: 0.55, rare: 0.18, epic: 0.02 }, ilvlBonus: 1 },
   champion: { chance: 1, rolls: 2, rarity: { common: 0, uncommon: 0.5, rare: 0.42, epic: 0.08 }, ilvlBonus: 2 },

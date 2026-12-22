@@ -2,8 +2,12 @@ import { createCollisionWorld, type Bounds, type Collider, type MutableCollision
 import type { EnemyId } from './data/enemies.ts';
 import { NODES } from './data/nodes.ts';
 import { FRONTIER_BOUNDS, frontierHeight } from './frontier/terrain.ts';
+import { valeColliders } from './vale/layout.ts';
+import { VALE_SPAWN } from './vale/people.ts';
+import { VALE_BOUNDS, valeHeight } from './vale/terrain.ts';
+import { valeSpawns } from './vale/wild.ts';
 
-export type ZoneId = 'sandbox' | 'frontier';
+export type ZoneId = 'sandbox' | 'frontier' | 'briarvale';
 
 export interface EnemySpawn {
   enemy: EnemyId;
@@ -78,7 +82,18 @@ export const FRONTIER: ZoneDef = {
   height: frontierHeight,
 };
 
-export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER };
+/** Where characters begin. Trees, camps and walls are worked out when somebody first asks: it takes a moment. */
+export const BRIARVALE: ZoneDef = {
+  id: 'briarvale',
+  name: 'Briarvale',
+  bounds: VALE_BOUNDS,
+  get colliders() { return valeColliders(); },
+  spawn: VALE_SPAWN,
+  get spawns() { return [...valeSpawns()]; },
+  height: valeHeight,
+};
+
+export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE };
 
 export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
   return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height);

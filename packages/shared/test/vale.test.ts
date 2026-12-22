@@ -1,0 +1,134 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ABILITIES, AREAS, AREA_IDS, AURAS, BRIARVALE, CLASS_IDS, ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, GOODS, LAKE, LESSONS, LOOT_TABLES, PEOPLE, PERSON_IDS, PLAYER_RADIUS, SPOILS, STARTING_ABILITIES, TALES, TALE_IDS, THINGS, TOWN, VALE_BOUNDS, VALE_GUARDS, VALE_RESPAWNS, VALE_ROADS,
+  VALE_SPAWN, VALE_STRUCTURES, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeHeight, valeRoadDistance, valeScatter, valeSpawns, valeThings, vendorGear, type VendorId,
+} from '../src/index.ts';
+
+const world = collisionForZone(BRIARVALE);
+const CELL = 1;
+const cols = (VALE_BOUNDS.maxX - VALE_BOUNDS.minX) / CELL;
+const cellOf = (x: number, z: number) => Math.floor((z - VALE_BOUNDS.minZ) / CELL) * cols + Math.floor((x - VALE_BOUNDS.minX) / CELL);
+
+/** Everywhere a player can walk to from where they begin, on a one metre grid. */
+const reachable = (() => {
+  const open = new Uint8Array(cols * cols), seen = new Uint8Array(cols * cols);
+  for (let i = 0; i < open.length; i++) {
+    const x = VALE_BOUNDS.minX + (i % cols) + 0.5, z = VALE_BOUNDS.minZ + Math.floor(i / cols) + 0.5, p = resolveCollisions(world, x, z, PLAYER_RADIUS);
+    open[i] = Math.hypot(p.x - x, p.z - z) < 0.45 ? 1 : 0;
+  }
+  const queue = [cellOf(VALE_SPAWN.x, VALE_SPAWN.z)];
+  seen[queue[0]!] = 1;
+  for (let i = queue.pop(); i !== undefined; i = queue.pop()) for (const n of [i - 1, i + 1, i - cols, i + cols]) if (open[n] && !seen[n]) { seen[n] = 1; queue.push(n); }
+  return seen;
+})();
+/** Can somebody get within `reach` metres of it? */
+const near = (x: number, z: number, reach: number): boolean => { for (let dx = -reach; dx <= reach; dx++) for (let dz = -reach; dz <= reach; dz++) if (Math.hypot(dx, dz) <= reach && reachable[cellOf(x + dx, z + dz)]) return true; return false; };
+
+describe('the lie of the land', () => {
+  it('is the size of a real starting zone', () => {
+    expect(VALE_BOUNDS.maxX - VALE_BOUNDS.minX).toBeGreaterThanOrEqual(600);
+    expect(valeScatter().length).toBeGreaterThan(1200);
+  });
+  it('towns stand on level ground, the lake lies below its shore, and nothing is a cliff on a road', () => {
+    for (const [dx, dz] of [[0, 0], [30, 0], [-30, 10], [0, 35], [12, -30]] as const) expect(Math.abs(valeHeight(TOWN.x + dx, TOWN.z + dz) - valeHeight(TOWN.x, TOWN.z))).toBeLessThan(0.6);
+    expect(valeHeight(LAKE.x, LAKE.z)).toBeLessThan(-2);
+    for (const r of VALE_ROADS) for (let i = 1; i < r.points.length; i++) {
+      const a = r.points[i - 1]!, b = r.points[i]!;
+      expect(Math.abs(valeHeight(a.x, a.z) - valeHeight(b.x, b.z)) / Math.hypot(a.x - b.x, a.z - b.z), `${b.x.toFixed(0)}, ${b.z.toFixed(0)}`).toBeLessThan(0.6);
+    }
+  });
+  it('every road can be walked from end to end', () => {
+    for (const r of VALE_ROADS) for (const p of r.points) if (Math.abs(p.x) < 318) expect(near(p.x, p.z, 2), `${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).toBe(true);
+  });
+  it('no two buildings stand in each other, and none on a road', () => {
+    const solid = VALE_STRUCTURES.filter((s) => { const f = FOOTPRINTS[s.kind]; return f.k === 'box' && f.hx > 2.4 && f.hz > 1.3 || (f.k === 'circle' && f.r > 1.8 && s.kind !== 'cliff'); });
+    const r = (s: (typeof solid)[number]) => { const f = FOOTPRINTS[s.kind]; return f.k === 'circle' ? f.r * s.s : f.k === 'box' ? Math.min(f.hx * s.s, f.hz) : 0; };
+    for (const [i, a] of solid.entries()) for (const b of solid.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.z - b.z), `${a.kind} and ${b.kind} at ${a.x.toFixed(0)}, ${a.z.toFixed(0)}`).toBeGreaterThan(r(a) + r(b) + 0.4);
+    for (const s of solid) if (!['mine_entrance'].includes(s.kind)) expect(valeRoadDistance(s.x, s.z), `${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBeGreaterThan(r(s) - 0.2);
+  });
+});
+
+describe('who and what is where', () => {
+  it('everybody can be walked up to, and stands on free ground', () => {
+    for (const id of PERSON_IDS) {
+      const p = PEOPLE[id], at = resolveCollisions(world, p.x, p.z, 0.5);
+      expect(Math.hypot(at.x - p.x, at.z - p.z), id).toBeLessThan(0.05);
+      expect(near(p.x, p.z, 3), id).toBe(true);
+    }
+    for (const g of [...VALE_GUARDS, ...VALE_VILLAGERS, ...VALE_RESPAWNS]) { const at = resolveCollisions(world, g.x, g.z, 0.5); expect(Math.hypot(at.x - g.x, at.z - g.z), `${g.x}, ${g.z}`).toBeLessThan(0.05); }
+    for (const r of VALE_RESPAWNS) expect(near(r.x, r.z, 1)).toBe(true);
+  });
+  it('people do not stand on each other', () => {
+    for (const [i, a] of PERSON_IDS.entries()) for (const b of PERSON_IDS.slice(i + 1)) expect(Math.hypot(PEOPLE[a].x - PEOPLE[b].x, PEOPLE[a].z - PEOPLE[b].z), `${a}, ${b}`).toBeGreaterThan(3.5);
+  });
+  it('enemies: many, reachable, out of the water, of the level the map promises, and away from people', () => {
+    const list = valeSpawns();
+    expect(list.length).toBeGreaterThan(200);
+    for (const s of list) {
+      const name = `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`, [lo, hi] = s.area ? AREAS[s.area].levels! : [1, 4];
+      expect(near(s.x, s.z, 3), name).toBe(true);
+      expect(lakeAt(s.x, s.z), name).toBeGreaterThan(0.85);
+      expect(s.level!, name).toBeGreaterThanOrEqual(lo);
+      expect(s.level!, name).toBeLessThanOrEqual(hi);
+      expect(s.level!, name).toBeGreaterThanOrEqual(ENEMIES[s.enemy].level);
+      expect(Math.hypot(s.x - TOWN.x, s.z - TOWN.z), name).toBeGreaterThan(TOWN.safe + 10);
+      for (const id of PERSON_IDS) expect(Math.hypot(s.x - PEOPLE[id].x, s.z - PEOPLE[id].z), `${name} and ${id}`).toBeGreaterThan(ENEMIES[s.enemy].aggroRadius + (s.roam ?? 0) + 2);
+    }
+    // One fight at a time: groups are further apart than anybody hears.
+    for (const [i, a] of list.entries()) for (const b of list.slice(i + 1)) if (a.camp !== b.camp) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(6.5);
+  });
+  it('the first enemies on every road out of town are for beginners', () => {
+    for (const s of valeSpawns()) if (Math.hypot(s.x - TOWN.x, s.z - TOWN.z) < 95) expect(s.level, `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBeLessThanOrEqual(2);
+  });
+  it('things for quests can be reached', () => { for (const t of valeThings()) expect(near(t.x, t.z, 2), `${t.id} at ${t.x.toFixed(0)}, ${t.z.toFixed(0)}`).toBe(true); });
+});
+
+describe('tales', () => {
+  it('there are about thirty, and each can be finished', () => {
+    expect(TALE_IDS.length).toBeGreaterThanOrEqual(28);
+    const spawns = valeSpawns(), things = valeThings();
+    for (const id of TALE_IDS) {
+      const t = TALES[id]!;
+      for (const a of t.after) expect(TALES[a], `${id} after ${a}`).toBeDefined();
+      for (const c of CLASS_IDS) { expect(PEOPLE[enderOf(t, c)], id).toBeDefined(); const g = taleGear(t, c); if (g) expect(canEquip(g, c), id).toBe(true); }
+      for (const g of Object.keys(t.rewards.goods ?? {})) expect(GOODS[g], `${id}: ${g}`).toBeDefined();
+      for (const g of t.goals) {
+        if (g.t === 'use') { expect(THINGS[g.thing]).toBeDefined(); expect(things.filter((x) => x.id === g.thing).length, `${id}: ${g.thing}`).toBeGreaterThanOrEqual(g.count); }
+        if (g.t === 'kill' || g.t === 'collect') {
+          const there = spawns.filter((s) => (g.t === 'kill' ? g.enemies : g.from).includes(s.enemy) && s.area === g.area).length;
+          // Nobody should have to stand about waiting for the next one.
+          expect(there, `${id}: ${g.label}`).toBeGreaterThanOrEqual(goalCountOf(g) === 1 ? 1 : Math.min(9, goalCountOf(g)));
+        }
+      }
+    }
+  });
+  it('nothing waits for itself, and everything hangs together from the first quest on', () => {
+    const done = new Set<string>();
+    for (let before = -1; before !== done.size;) { before = done.size; for (const id of TALE_IDS) if (TALES[id]!.after.every((a) => done.has(a))) done.add(id); }
+    expect(TALE_IDS.filter((id) => !done.has(id))).toEqual([]);
+  });
+  it('texts are there and hold nothing the font or a sentence should not', () => { for (const id of TALE_IDS) { const t = TALES[id]!; for (const s of [t.text, t.wait, t.done]) { expect(s.length, id).toBeGreaterThan(15); expect(s, id).not.toMatch(/[—–]|[^\S\n]\n|TODO/); } } });
+});
+
+describe('money, goods and lessons', () => {
+  it('enemies, tables, auras and abilities all exist', () => {
+    for (const e of Object.values(ENEMIES)) { expect(LOOT_TABLES[e.loot], e.id).toBeDefined(); expect(SPOILS[e.spoils], e.id).toBeDefined(); for (const a of e.abilities) expect(ENEMY_ABILITIES[a], a).toBeDefined(); }
+    for (const a of Object.values(ENEMY_ABILITIES)) for (const f of a.effects) { if (f.t === 'aura') expect(AURAS[f.aura], f.aura).toBeDefined(); if (f.t === 'summon') expect(Object.hasOwn(ENEMIES, f.enemy)).toBe(true); }
+    for (const s of Object.values(SPOILS)) for (const [g] of s.goods) expect(GOODS[g], g).toBeDefined();
+    for (const g of Object.values(GOODS)) if (g.effect?.t === 'aura') expect(AURAS[g.effect.aura]).toBeDefined();
+    const rng = mulberry32(3);
+    for (let i = 0; i < 200; i++) { const s = rollSpoils('bandit', 6, rng); expect(Number.isInteger(s.coins)).toBe(true); expect(s.coins).toBeGreaterThan(0); }
+  });
+  it('nobody gets rich by carrying things from one counter to the next', () => {
+    for (const g of Object.values(GOODS)) if (g.price > 0) expect(g.worth * 3).toBeLessThan(g.price);
+    for (const v of Object.keys(VENDORS) as VendorId[]) for (const c of CLASS_IDS) for (const i of vendorGear(v, c)) { expect(canEquip(i, c)).toBe(true); expect(itemPrice(i)).toBeGreaterThan(itemWorth(i) * 3); }
+  });
+  it('a trainer has something for every level of the zone, and two abilities to begin with', () => {
+    for (const c of CLASS_IDS) {
+      expect(STARTING_ABILITIES[c]).toHaveLength(2);
+      for (const level of [2, 3, 4, 5, 6, 7]) expect(LESSONS[c].filter((l) => l.level === level).length, `${c} at ${level}`).toBeGreaterThan(0);
+      for (const a of Object.values(ABILITIES).filter((x) => x.classId === c)) { const first = LESSONS[c].find((l) => l.abil === a.id && l.rank === 1); if (first) expect(first.level).toBeGreaterThanOrEqual(a.levelReq); else expect(STARTING_ABILITIES[c]).toContain(a.id); }
+    }
+  });
+  it('areas do not swallow each other', () => { for (const [i, a] of AREA_IDS.entries()) for (const b of AREA_IDS.slice(i + 1)) expect(Math.hypot(AREAS[a].x - AREAS[b].x, AREAS[a].z - AREAS[b].z), `${a}, ${b}`).toBeGreaterThan(Math.max(AREAS[a].r, AREAS[b].r)); });
+});

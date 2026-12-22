@@ -14,7 +14,23 @@ export type StructureKind =
   // fallen ground
   | 'ruin_wall' | 'ruin_house' | 'rubble'
   // AI strongholds
-  | 'war_tent' | 'spike_wall' | 'spike_gate' | 'ember_brazier' | 'war_banner' | 'bone_totem' | 'obsidian_wall' | 'obsidian_gate' | 'obsidian_tower' | 'dark_keep' | 'cinder_citadel' | 'lava_forge' | 'cage';
+  | 'war_tent' | 'spike_wall' | 'spike_gate' | 'ember_brazier' | 'war_banner' | 'bone_totem' | 'obsidian_wall' | 'obsidian_gate' | 'obsidian_tower' | 'dark_keep' | 'cinder_citadel' | 'lava_forge' | 'cage'
+  | ValeStructureKind;
+
+/** What only stands in Briarvale (see vale/layout.ts). */
+export type ValeStructureKind =
+  // the town
+  | 'fountain' | 'inn' | 'store' | 'armory' | 'mage_tower' | 'training_dummy' | 'archery_butt' | 'weapon_rack' | 'notice_board' | 'lamp_post' | 'signpost' | 'cart' | 'barrels' | 'crates' | 'flower_bed' | 'hedge'
+  // farm, wood and lake
+  | 'barn' | 'haystack' | 'fence' | 'scarecrow' | 'lodge' | 'pelt_rack' | 'log_pile' | 'dock' | 'rowboat' | 'fish_rack'
+  // quarry
+  | 'mine_entrance' | 'cliff' | 'scaffold' | 'ore_cart' | 'candle_cluster' | 'burrow_hut'
+  // webwood
+  | 'web_wall' | 'cocoon' | 'bone_pile'
+  // bandits
+  | 'bandit_tent' | 'barricade' | 'broken_tower' | 'loot_pile'
+  // the dead
+  | 'crypt' | 'gravestone' | 'iron_fence' | 'angel_statue' | 'castle_wall' | 'castle_tower' | 'castle_gate' | 'throne_ruin' | 'thorn_wall';
 
 /** Footprint in metres at scale 1, before yaw. Boxes are half extents. h < 1.6 does not block sight. */
 export type Footprint = { k: 'circle'; r: number; h: number } | { k: 'box'; hx: number; hz: number; h: number } | { k: 'gate'; /** Clear opening half width. */ open: number; hx: number; hz: number; h: number } | { k: 'none' };
@@ -33,6 +49,16 @@ export const FOOTPRINTS: Readonly<Record<StructureKind, Footprint>> = {
   ember_brazier: { k: 'circle', r: 0.5, h: 1.5 }, war_banner: { k: 'circle', r: 0.35, h: 1.5 }, bone_totem: { k: 'circle', r: 0.7, h: 3.6 },
   obsidian_wall: { k: 'box', hx: 2.5, hz: 1, h: 6.5 }, obsidian_gate: { k: 'gate', open: 3.4, hx: 5.4, hz: 1.7, h: 10 }, obsidian_tower: { k: 'circle', r: 2.4, h: 14 },
   dark_keep: { k: 'box', hx: 6.5, hz: 6, h: 20 }, cinder_citadel: { k: 'circle', r: 10, h: 44 }, lava_forge: { k: 'box', hx: 3.6, hz: 3, h: 5 }, cage: { k: 'circle', r: 1.2, h: 2.6 },
+  fountain: { k: 'circle', r: 2.4, h: 1.5 }, inn: { k: 'box', hx: 6.2, hz: 4.4, h: 9.5 }, store: { k: 'box', hx: 4.2, hz: 3, h: 6 }, armory: { k: 'box', hx: 3.6, hz: 3, h: 5.4 }, mage_tower: { k: 'circle', r: 3.2, h: 15 },
+  training_dummy: { k: 'circle', r: 0.4, h: 1.5 }, archery_butt: { k: 'circle', r: 0.6, h: 1.5 }, weapon_rack: { k: 'box', hx: 1.1, hz: 0.35, h: 1.4 }, notice_board: { k: 'box', hx: 1.1, hz: 0.25, h: 1.5 }, lamp_post: { k: 'circle', r: 0.22, h: 1.5 }, signpost: { k: 'circle', r: 0.22, h: 1.5 },
+  cart: { k: 'box', hx: 1.1, hz: 1.9, h: 1.5 }, barrels: { k: 'circle', r: 0.8, h: 1.2 }, crates: { k: 'circle', r: 0.9, h: 1.4 }, flower_bed: { k: 'none' }, hedge: { k: 'box', hx: 1.6, hz: 0.45, h: 1.1 },
+  barn: { k: 'box', hx: 5, hz: 6.5, h: 9 }, haystack: { k: 'circle', r: 1.3, h: 1.5 }, fence: { k: 'box', hx: 2, hz: 0.14, h: 1.1 }, scarecrow: { k: 'circle', r: 0.3, h: 1.5 }, lodge: { k: 'box', hx: 4, hz: 3, h: 6 }, pelt_rack: { k: 'box', hx: 1.2, hz: 0.3, h: 1.5 }, log_pile: { k: 'box', hx: 1.4, hz: 0.8, h: 1.2 },
+  dock: { k: 'none' }, rowboat: { k: 'none' }, fish_rack: { k: 'box', hx: 1.5, hz: 0.35, h: 1.5 },
+  mine_entrance: { k: 'box', hx: 3, hz: 1.4, h: 5 }, cliff: { k: 'circle', r: 3.4, h: 8 }, scaffold: { k: 'box', hx: 2, hz: 1.2, h: 1.5 }, ore_cart: { k: 'box', hx: 0.8, hz: 1.2, h: 1.2 }, candle_cluster: { k: 'none' }, burrow_hut: { k: 'circle', r: 1.9, h: 2.6 },
+  web_wall: { k: 'none' }, cocoon: { k: 'circle', r: 0.6, h: 1.5 }, bone_pile: { k: 'none' },
+  bandit_tent: { k: 'circle', r: 2, h: 2.8 }, barricade: { k: 'box', hx: 2, hz: 0.5, h: 1.5 }, broken_tower: { k: 'circle', r: 4.2, h: 13 }, loot_pile: { k: 'circle', r: 1.1, h: 1.1 },
+  crypt: { k: 'box', hx: 2.6, hz: 3.4, h: 5 }, gravestone: { k: 'circle', r: 0.35, h: 1.1 }, iron_fence: { k: 'box', hx: 2, hz: 0.12, h: 1.4 }, angel_statue: { k: 'circle', r: 0.8, h: 3.6 },
+  castle_wall: { k: 'box', hx: 3, hz: 0.9, h: 6 }, castle_tower: { k: 'circle', r: 2.8, h: 12 }, castle_gate: { k: 'gate', open: 3, hx: 4.8, hz: 1.4, h: 8 }, throne_ruin: { k: 'box', hx: 2.6, hz: 1, h: 5 }, thorn_wall: { k: 'circle', r: 1.6, h: 3 },
 };
 
 export interface Structure { kind: StructureKind; x: number; z: number; yaw: number; s: number; /** Stable per slot: pick colour/shape variants from it. */ seed: number }
@@ -256,7 +282,9 @@ export function structureColliders(list: readonly Structure[]): Collider[] {
   return out;
 }
 
-export type ScatterKind = 'tree' | 'pine' | 'deadtree' | 'boulder' | 'obsidian';
+export type ScatterKind = 'tree' | 'pine' | 'deadtree' | 'boulder' | 'obsidian'
+  /** Briarvale only. */
+  | 'oak' | 'birch' | 'willow' | 'webtree';
 export interface ScatterProp { kind: ScatterKind; x: number; z: number; r: number; h: number; s: number; yaw: number; seed: number }
 
 let scattered: ScatterProp[] | null = null;

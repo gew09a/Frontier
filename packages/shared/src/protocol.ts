@@ -4,6 +4,12 @@ import type { NodeId, NodeOwner, NodeTier, StrongholdLevel } from './data/nodes.
 import type { QuestDef } from './data/quests.ts';
 import type { SiegeOutcome, SiegeStage } from './data/siege.ts';
 import type { ZoneId } from './zones.ts';
+import type { Goods } from './data/goods.ts';
+import type { Known } from './data/training.ts';
+import type { VendorId } from './data/vendors.ts';
+import type { AreaId } from './vale/terrain.ts';
+import type { Look, PersonId, Service } from './vale/people.ts';
+import type { ThingId } from './vale/wild.ts';
 
 /**
  * Wire protocol. JSON text frames, one message per frame.
@@ -32,13 +38,23 @@ export type ClientMsg =
   /** Only while standing at an open storehouse (see ServerMsg 'bank'). */
   | { t: 'bank'; action: 'deposit' | 'withdraw'; uid: string }
   | { t: 'quest'; action: 'accept' | 'abandon' | 'turnin'; questId: string }
+  /** Something other than a quest from the person one is talking to (see ServerMsg 'talk'). */
+  | { t: 'service'; npc: number; what: Service }
+  /** Only while a merchant's shop is open (see ServerMsg 'shop'). `id`: a good, or the uid of a piece of gear on sale, in the bag, or sold a moment ago. */
+  | { t: 'trade'; action: 'buy' | 'sell' | 'buyback'; id: string; n?: number }
+  /** Sell everything that is good for nothing else. */
+  | { t: 'sellJunk' }
+  /** The next rank of an ability. Only while a trainer is open (see ServerMsg 'trainer'). */
+  | { t: 'train'; abil: string }
+  /** Eat, drink. */
+  | { t: 'useGood'; id: string }
   | { t: 'respawn' }
   | { t: 'chat'; text: string }
   | { t: 'ping'; c: number }
   /** Refused unless the server runs with dev commands enabled. */
   | { t: 'dev'; cmd: DevCommand };
 
-export type SceneId = 'combat_sandbox' | 'player_town' | 'frontier_skirmish' | 'active_siege' | 'ai_stronghold';
+export type SceneId = 'briarvale' | 'combat_sandbox' | 'player_town' | 'frontier_skirmish' | 'active_siege' | 'ai_stronghold';
 
 export type DevCommand =
   | { k: 'scene'; id: SceneId }
@@ -48,6 +64,12 @@ export type DevCommand =
   | { k: 'resetZone' }
   | { k: 'god'; on: boolean }
   | { k: 'giveItem'; base: string; ilvl: number }
+  | { k: 'giveGood'; id: string; n: number }
+  | { k: 'coins'; amount: number }
+  /** Every lesson of one's class up to this rank. */
+  | { k: 'learnAll'; rank: number }
+  /** As if it had been handed in, with all that came before it. No rewards. */
+  | { k: 'tale'; id: string; state: 'done' | 'ready' | 'active' }
   | { k: 'kill'; id: number }
   /** Reshape the living world. Impossible combinations are corrected; the Heartland never changes hands. */
   | { k: 'setNode'; node: NodeId; tier?: NodeTier; owner?: NodeOwner; stronghold?: StrongholdLevel; ruined?: boolean; xp?: number }
@@ -116,10 +138,12 @@ export interface SelfState {
   threat: number;
   /** Ability queued by the server's spell queue. */
   queued: string | null;
+  /** Abilities learned, and in which rank. What is missing cannot be used, whatever the level. */
+  known: Known;
 }
 
 export type CastFailReason =
-  | 'cooldown' | 'gcd' | 'range' | 'los' | 'resource' | 'noTarget' | 'badTarget' | 'dead' | 'stunned' | 'moving' | 'casting' | 'level' | 'unknown';
+  | 'cooldown' | 'gcd' | 'range' | 'los' | 'resource' | 'noTarget' | 'badTarget' | 'dead' | 'stunned' | 'moving' | 'casting' | 'level' | 'untrained' | 'unknown';
 export type CastStopReason = 'interrupted' | 'moved' | 'cancelled' | 'dead' | 'invalid' | 'stunned';
 
 /** Discrete things that happened this tick, in order. */
@@ -138,12 +162,19 @@ export type GameEvent =
   | { e: 'death'; id: number; by: number | null }
   | { e: 'respawn'; id: number }
   | { e: 'level'; id: number; lvl: number }
-  | { e: 'xp'; amt: number; reason: 'kill' | 'quest' | 'objective' }
-  | { e: 'loot'; items: ItemInstance[] }
+  | { e: 'xp'; amt: number; reason: 'kill' | 'quest' | 'objective' | 'discovery' }
+  /** `from`: where it came from. Only what is there is listed. */
+  | { e: 'loot'; items: ItemInstance[]; coins?: number; goods?: Goods; from?: 'corpse' | 'quest' | 'shop' }
+  /** Somebody has eaten or drunk something. */
+  | { e: 'consume'; id: number; good: string }
+  /** Learned from a trainer. For the one who learned it. */
+  | { e: 'learned'; abil: string; rank: number }
+  /** First time in a place. */
+  | { e: 'discovered'; area: AreaId }
   | { e: 'dash'; id: number }
   | { e: 'say'; id: number; text: string };
 
-export interface InventoryState { bag: ItemInstance[]; gear: Record<GearSlot, ItemInstance | null>; total: ItemStats }
+export interface InventoryState { bag: ItemInstance[]; gear: Record<GearSlot, ItemInstance | null>; total: ItemStats; /** Copper. */ coins: number; /** Good → how many. Never zero. */ goods: Goods }
 
 // ── World state (the living map) ────────────────────────────────────────────────
 
@@ -198,13 +229,21 @@ export interface WireQuest {
   status: 'active' | 'ready';
   /** Where to go now, for the map and tracker arrow. Null = anywhere in the node. */
   goal: { x: number; z: number; r: number } | null;
+  /** Tales only: progress on each of their goals. `progress` is the sum. */
+  parts?: readonly number[];
 }
-export interface QuestOffer { def: QuestDef; status: 'available' | 'active' | 'ready' | 'cooldown' | 'level' | 'full'; /** Seconds until offered again. */ waitSec?: number }
+export interface QuestOffer { def: QuestDef; status: 'available' | 'active' | 'ready' | 'cooldown' | 'level' | 'full'; /** Progress of an active tale. */ parts?: readonly number[]; /** Seconds until offered again. */ waitSec?: number }
 
 /** Things the client can press F on. Sent as entities of kind 'npc' or 'object'; `d` is one of these. */
 export type InteractableId = 'elder' | 'merchant' | 'guard' | 'villager' | 'supply_crate' | 'storehouse_chest' | 'siege_engine' | 'war_standard'
-  /** Travels between Dawnhold and the Proving Field. In the frontier it stands on the waystone building. */
-  | 'waystone';
+  /** Travels to another zone. In the frontier and in Briarvale it stands on the waystone building. */
+  | 'waystone'
+  /** Somebody with a name, in Briarvale: `meta.who` says who. `d` on the wire is their Look. */
+  | 'person'
+  /** Something a tale needs: `meta.thing` says what. `d` on the wire is its ThingId. */
+  | 'thing';
+/** What `EntityFull.d` can be for people and things of Briarvale. */
+export type ValeBody = Look | ThingId;
 
 /** Also sent as objects, but only to look at. */
 export type SceneryId = 'war_tent' | 'ember_brazier';
@@ -212,7 +251,7 @@ export type SceneryId = 'war_tent' | 'ember_brazier';
 /** `EntityFull.meta` of npcs and objects, as this viewer sees them. */
 export interface InteractMeta {
   /** What F does here, or null when it does nothing for this player right now. */
-  use: 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | /** Open the storehouse. */ 'bank' | null;
+  use: 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | /** Open the storehouse. */ 'bank' | /** Work on something a tale needs. */ 'work' | null;
   /** This viewer can do something with it right now. No prompt and no marker otherwise. */
   usable: boolean;
   /** Channel length; 0 = at once. */
@@ -221,6 +260,14 @@ export interface InteractMeta {
   quest: 'ready' | 'available' | 'active' | null;
   /** The same as a marker over the head: ? = ready, ! = available. */
   mark: '!' | '?' | null;
+  /** People with names. */
+  who?: PersonId;
+  /** Shown under the name: what they are. */
+  title?: string;
+  /** What else they are there for, for a sign over the head: most useful first, separated by commas. */
+  services?: string;
+  /** Words for the key prompt, where the general ones will not do. */
+  prompt?: string;
 }
 
 export interface SnapMsg {
@@ -251,6 +298,16 @@ export type ServerMsg =
   | { t: 'sieges'; sieges: WireSiege[]; modifiers: WireModifier[] }
   /** The whole quest log whenever any part of it changes. */
   | { t: 'quests'; log: WireQuest[]; /** Carrying a supply crate for this quest: slower, dropped on death. */ carrying: string | null }
+  /** Somebody with a name answers. The client closes the dialog by itself when one walks away. */
+  | { t: 'talk'; npc: number; who: PersonId; text: string; quests: QuestOffer[]; services: Service[] }
+  /** A merchant's counter. Stock and prices are shared data (VENDORS, vendorGear). null = closed (walked away). */
+  | { t: 'shop'; npc: number; vendor: VendorId | null; /** Sold a moment ago, newest first; costs what was paid for it. */ buyback: ItemInstance[] }
+  /** Lessons are shared data (LESSONS), what is known is in `self`. */
+  | { t: 'trainer'; npc: number; open: boolean }
+  /** Places seen so far. On joining, and when one is added. */
+  | { t: 'places'; seen: AreaId[] }
+  /** Tales handed in so far. On joining, and after every one. */
+  | { t: 'told'; tales: string[] }
   /** Answer to interacting with a quest giver. */
   | { t: 'offers'; npc: number; node: NodeId; quests: QuestOffer[] }
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' }
