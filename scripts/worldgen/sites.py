@@ -14,6 +14,8 @@ class Ground:
         self.h, self.region, self.d, self.half, self.level, self.under, self.coast = h, region, d_river, half, level, under, coast
         self.xs, self.zs = grid(h.shape[0])
         self.taken = []
+        self.clear = np.full(h.shape, 1e9, np.float32)  # metres to the nearest place, counted from half way out of it
+        self.memo = {}
         gz, gx = np.gradient(h, 10.0)
         self.slope = np.hypot(gx, gz)
 
@@ -28,10 +30,7 @@ class Ground:
         return ok
 
     def away(self, gap):
-        ok = np.ones(self.h.shape, bool)
-        for t in self.taken:
-            ok &= np.hypot(self.xs - t['x'], self.zs - t['z']) > gap + t['r'] * 0.5
-        return ok
+        return self.clear > gap
 
     def find(self, region, r, gap, score, wish=None, within=420.0):
         rough, mean = self.uneven(r)
@@ -54,6 +53,7 @@ class Ground:
 
     def take(self, **site):
         self.taken.append(site)
+        self.clear = np.minimum(self.clear, np.hypot(self.xs - site['x'], self.zs - site['z']) - site['r'] * 0.5)
         return site
 
 

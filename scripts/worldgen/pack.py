@@ -44,8 +44,8 @@ def write(h, maps, rivers, roads, sites, lakes, meta):
             add(name, predicted(m.astype(np.uint8), 'u8'), n=int(m.shape[0]), type='d8')
 
     def line(points):
-        # x z in 1/5 m, level in 2 cm, half width in 2 cm.
-        return np.stack([np.round(points['x'] * 5), np.round(points['z'] * 5), np.round((points['level'] + 0) / 0.025), np.round(points['half'] / 0.02)], 1).astype(np.int16)
+        # x z in 1/5 m, level in 2.5 cm, half width in 2 cm; a road's half width also says what lies under it (land, ford, bridge) in its ten thousands.
+        return np.stack([np.round(points['x'] * 5), np.round(points['z'] * 5), np.round(points['level'] / 0.025), np.round(points['half'] / 0.02) + 10000 * np.asarray(points.get('flag', 0), np.int32)], 1).astype(np.int16)
 
     for name, ls in (('rivers', rivers), ('roads', roads)):
         rows = [line(l) for l in ls]

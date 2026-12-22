@@ -139,7 +139,8 @@ def pack(g, w, p):
     sea = (coast <= 0) & (h < 0.2)
     standing[(cv2.dilate(sea.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0) & (standing == 0)] = 255
     calm = np.clip(np.maximum(p['built'], 1 - smooth(2, 22, p['d_road'])), 0, 1)
-    maps = dict(biomeA=a, biomeB=b, biomeW=wa, region=p['region'], lake=standing, calm=np.round(calm * 255))
+    crag = smooth(.34, .62, slope) * smooth(3, 14, h) * 0.95
+    maps = dict(crag=np.round(crag * 255), biomeA=a, biomeB=b, biomeW=wa, region=p['region'], lake=standing, calm=np.round(calm * 255))
     say('packing')
     clean = [{k: (round(v, 3) if isinstance(v, float) else v) for k, v in s.items() if k not in ('least', 'y')} for s in p['sites']]
     write(p['h'], maps, w['rivers'], p['roads'], clean, w['lakes'], dict(biomes=C.BIOMES, regions=P.REGIONS))

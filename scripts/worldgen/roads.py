@@ -107,6 +107,7 @@ def draw(paths, h5, rivers, cell=5.0):
         line = dict(x=x, z=z, level=lv, half=np.full(len(x), 3.2 if p['paved'] else 2.3), paved=p['paved'])
         fixed = np.zeros(len(x), bool)
         fixed[[0, -1]] = True
+        flag = np.zeros(len(x), np.uint8)
         for c in crossings(line, rivers):
             if c['half'] > FORD or c['kind'] == 'lava':
                 reach, deck = c['half'] + 7, c['level'] + 1.7 + 0.05 * c['half']
@@ -117,8 +118,9 @@ def draw(paths, h5, rivers, cell=5.0):
             near = np.abs(s - at) < reach
             near[[c['i'], c['i'] + 1]] = True
             lv = np.where(near, deck, lv)
+            flag[near] = 2 if deck > c['level'] else 1
             fixed |= near
-        line['level'] = limit(lv, s, STEEPEST, fixed)
+        line['level'], line['flag'] = limit(lv, s, STEEPEST, fixed), flag
         out.append(line)
     return out, bridges
 
