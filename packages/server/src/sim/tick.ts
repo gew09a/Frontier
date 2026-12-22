@@ -54,7 +54,7 @@ export function tickZone(zone: Zone, now: number, lateMs = 0): void {
 }
 
 /** Re-file moved entities and refresh their public view for snapshots. */
-function publish(zone: Zone): void { forEach(zone, zone.entities, 'publishing', publishOne); }
+function publish(zone: Zone): void { forEach(zone, zone.lively, 'publishing', publishOne); }
 function publishOne(zone: Zone, e: Entity): void {
   if (e.kind === 'enemy' && isAsleep(zone, e)) return;
   zone.grid.update(e);

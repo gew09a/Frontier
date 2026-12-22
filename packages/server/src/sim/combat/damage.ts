@@ -78,7 +78,7 @@ export function heal(zone: Zone, by: Attacker, dst: Entity, spec: HealSpec): voi
   emitAt(zone, { e: 'heal', src: by.id, dst: dst.id, abil: spec.abil, amt: gained, over: amount - gained, crit, kind: spec.kind }, dst.move.x, dst.move.z);
   if (gained <= 0) return;
 
-  const engaged = [...zone.enemies.values()].filter((e) => e.threat.entries.has(dst.id) || e.threat.entries.has(by.id));
+  const engaged = [...zone.awake.values()].filter((e) => e.threat.entries.has(dst.id) || e.threat.entries.has(by.id));
   if (engaged.length === 0) return;
   for (const e of engaged) addThreatTo(zone, e, by.id, (gained * THREAT_PER_HEAL * by.threat) / engaged.length);
   const healer = zone.entities.get(by.id);

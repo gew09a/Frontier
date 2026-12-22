@@ -51,6 +51,8 @@ interface EntityBase {
   news: WireNews;
   /** Spatial-grid bookkeeping; owned by grid.ts. */
   cell: number;
+  /** Somebody is near enough to see it until then (see systems/sleep.ts). Means nothing for players. */
+  awakeUntil: number;
 }
 
 export interface PlayerEntity extends EntityBase {
@@ -152,10 +154,13 @@ export interface EnemyEntity extends EntityBase {
   arrivedAt: number;
   /** World bosses: number of players the present strength is meant for, 0 before the first look around. */
   measuredFor: number;
+  /** Metres to the nearest player when somebody last looked (systems/sleep.ts), and when that was. Only kept in a land that lives by cells; 0 elsewhere. */
+  nearest: number;
+  nearestAt: number;
+  /** Which way its neighbours push it; worked out less often while it stands about. */
+  pushX: number; pushZ: number;
   /** On its way to a besieged town (see world/siegeWaves.ts). */
   march: March | null;
-  /** Simulated until then. Nobody is near enough to see it afterwards (see systems/sleep.ts). */
-  awakeUntil: number;
 }
 
 export interface Journey { zone: ZoneId; at: { x: number; z: number; yaw: number } | null; /** On the key prompt. */ prompt: string }
@@ -214,7 +219,7 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
     kind: 'enemy', id, name: def.name, level, def, slot, hp: stats.maxHp, stats, radius: def.radius,
     move: createMoveState(x, z, yaw, world), home: { x, z }, roam, ai: createEnemyAi(yaw),
     ...freshCombatState(), threat: createThreatTable(), credit: new Set(), casting: null, cooldowns: new Map(), spent: new Set(),
-    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, march: null, awakeUntil: 0,
+    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, nearest: 0, nearestAt: -Infinity, pushX: 0, pushZ: 0, march: null,
     wire: blankWire(id, 'enemy', def.id),
   };
 }
@@ -230,7 +235,7 @@ export function createNpc(id: number, role: InteractableId | SceneryId, name: st
 function freshCombatState() {
   return {
     state: 'idle' as EntityState, target: null, cast: null, auras: [], activeAuras: [], mods: NEUTRAL_MODS,
-    nextSwingAt: 0, lastCombatAt: -Infinity, spd: 0, cell: -1, news: { tick: -1, delta: null, text: null } as WireNews,
+    nextSwingAt: 0, lastCombatAt: -Infinity, spd: 0, cell: -1, awakeUntil: 0, news: { tick: -1, delta: null, text: null } as WireNews,
   };
 }
 
@@ -256,7 +261,7 @@ export function wrapAngle(a: number): number {
  */
 export function refreshWire(e: Entity, world: CollisionWorld, tick: number): void {
   const w = e.wire, m = e.move;
-  const x = round3(m.x), z = round3(m.z), yaw = round3(wrapAngle(m.yaw)), h = m.grounded ? 0 : round2(Math.max(0, m.y - world.height(m.x, m.z))), alt = m.mode === ON_FOOT ? null : round2(m.y);
+  const x = round3(m.x), z = round3(m.z), yaw = round3(m.yaw >= -Math.PI && m.yaw <= Math.PI ? m.yaw : wrapAngle(m.yaw)), h = m.grounded ? 0 : round2(Math.max(0, m.y - world.height(m.x, m.z))), alt = m.mode === ON_FOOT ? null : round2(m.y);
   // Alive must never look like zero.
   const hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp)), mhp = Math.round(e.stats.maxHp), spd = Math.round(e.spd * 10) / 10, meta = metaOf(e);
   // Most of the world stands still.

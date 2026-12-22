@@ -35,9 +35,10 @@ while (spots.length < BOTS) {
 
 interface Walker { bot: Bot; flies: boolean; a: number; left: number; metres: number; swum: number; flown: number; lastX: number; lastZ: number; best: number; checked: number }
 const walkers: Walker[] = [];
-for (let i = 0; i < BOTS; i += 10) {
-  walkers.push(...await Promise.all(spots.slice(i, i + 10).map(async (at, k): Promise<Walker> => {
-    const bot = await createBot({ url: `ws://127.0.0.1:${port}/ws`, name: `Walker ${String.fromCharCode(97 + Math.floor((i + k) / 26), 97 + ((i + k) % 26))}`, classId: (['warrior', 'mage', 'ranger'] as const)[(i + k) % 3], latencyMs: (LATENCY * ((i + k) % 11)) / 10, jitterMs: 6, zoneDef, keep: 50, frozen });
+for (let i = 0; i < BOTS; i += 4) {
+  walkers.push(...await Promise.all(spots.slice(i, i + 4).map(async (at, k): Promise<Walker> => {
+    const join = (): Promise<Bot> => createBot({ url: `ws://127.0.0.1:${port}/ws`, name: `Walker ${String.fromCharCode(97 + Math.floor((i + k) / 26), 97 + ((i + k) % 26))}`, classId: (['warrior', 'mage', 'ranger'] as const)[(i + k) % 3], latencyMs: (LATENCY * ((i + k) % 11)) / 10, jitterMs: 6, zoneDef, keep: 50, frozen });
+    const bot = await join().catch(join).catch(join);
     bot.send({ t: 'dev', cmd: { k: 'god', on: true } });
     bot.send({ t: 'dev', cmd: { k: 'teleport', ...at } });
     return { bot, flies: (i + k + 0.5) / BOTS > 1 - FLY, a: rng() * 6.28, left: 0, metres: 0, swum: 0, flown: 0, lastX: at.x, lastZ: at.z, best: 0, checked: 0 };
@@ -77,7 +78,7 @@ for (let m = 0; m < MINUTES; m++) {
   await sleep(60_000);
   const v = await ask();
   seen.push(v);
-  console.log(`min ${m + 1}: tick mean ${v.mean.toFixed(1)}, p95 ${v.p95.toFixed(1)}, max ${v.max.toFixed(0)} ms, cpu ${v.cpuPerTick.toFixed(1)} ms, skipped ${v.skipped}; heap ${v.heapMb.toFixed(0)}, rss ${v.rssMb.toFixed(0)} MB; ${v.players} players, ${v.enemies} enemies (${v.awake} awake), ${v.cells} cells, ${v.blocks} blocks; load ${loadavg()[0]!.toFixed(1)}`);
+  console.log(`min ${m + 1}: tick mean ${v.mean.toFixed(1)}, p95 ${v.p95.toFixed(1)}, max ${v.max.toFixed(0)} ms, cpu per tick ${v.cpuPerTick.toFixed(1)} (p95 ${v.cpuP95.toFixed(1)}) ms, skipped ${v.skipped}; heap ${v.heapMb.toFixed(0)}, rss ${v.rssMb.toFixed(0)} MB; ${v.players} players, ${v.enemies} enemies (${v.awake} awake), ${v.cells} cells, ${v.blocks} blocks; load ${loadavg()[0]!.toFixed(1)}`);
 }
 clearInterval(brains);
 const stats = walkers.map((w) => w.bot.reconcileStats()), n = stats.reduce((a, s) => a + s.count, 0), worst = Math.max(...stats.map((s) => s.max)), sum = (f: (w: Walker) => number): string => (walkers.reduce((a, w) => a + f(w), 0) / 1000).toFixed(1);

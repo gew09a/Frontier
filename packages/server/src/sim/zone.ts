@@ -48,6 +48,13 @@ export interface Zone {
   players: Map<number, PlayerEntity>;
   enemies: Map<number, EnemyEntity>;
   npcs: Map<number, NpcEntity>;
+  /**
+   * The enemies, and everybody, whom a tick has to look at. In most zones that is simply all of them. In a
+   * land that lives by cells, where most of what is alive has nobody near, it is those who are awake:
+   * `rouse` puts somebody in, systems/sleep.ts takes them out again.
+   */
+  awake: Map<number, EnemyEntity>;
+  lively: Map<number, Entity>;
   grid: EntityGrid;
   /** `entities` as a plain list, for those who look at everyone. Null after someone came or went. */
   roster: Entity[] | null;
@@ -83,12 +90,12 @@ export interface Zone {
 }
 
 /** Entities are thin on the ground in a big land, and looked up in wide circles. */
-const LAND_GRID = 24;
+const LAND_GRID = 36;
 
 export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: number): Zone {
-  const collision = collisionForZone(def);
+  const collision = collisionForZone(def), entities = new Map<number, Entity>(), enemies = new Map<number, EnemyEntity>(), big = def.makeCollision !== undefined;
   return {
-    def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query, ...(collision.water ? { water: collision.water } : {}) }, entities: new Map(), players: new Map(), enemies: new Map(), npcs: new Map(),
+    def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query, ...(collision.water ? { water: collision.water } : {}) }, entities, players: new Map(), enemies, npcs: new Map(), awake: big ? new Map() : enemies, lively: big ? new Map() : entities,
     grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
     safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, life: null, land: def.makeCollision ? collision as LandCollision : null, coach: null, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
@@ -102,7 +109,14 @@ export function addEntity(zone: Zone, e: Entity): void {
   else if (e.kind === 'enemy') { zone.enemies.set(e.id, e); bornWith(zone, e); }
   else zone.npcs.set(e.id, e);
   zone.grid.insert(e);
+  rouse(zone, e);
   refreshWire(e, zone.collision, zone.tick);
+}
+
+/** Something is happening to somebody nobody may have been near a moment ago: from now on the tick looks at them. */
+export function rouse(zone: Zone, e: Entity): void {
+  zone.lively.set(e.id, e);
+  if (e.kind === 'enemy') zone.awake.set(e.id, e);
 }
 
 export function removeEntity(zone: Zone, id: number): void {
@@ -113,6 +127,8 @@ export function removeEntity(zone: Zone, id: number): void {
   zone.players.delete(id);
   zone.enemies.delete(id);
   zone.npcs.delete(id);
+  zone.awake.delete(id);
+  zone.lively.delete(id);
   zone.grid.remove(e);
   // Enemies look only at players: whatever else goes, they need not be asked, and most of the zone is enemies.
   if (e.kind === 'player') { for (const other of zone.entities.values()) if (other.target === id) other.target = null; return; }
