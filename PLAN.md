@@ -75,8 +75,8 @@ Milestones run strictly in order. A milestone is done only when its command has 
 
 ### M8.2 — Tall country (owner's request, 2026-12-22)
 **Verify:** `npm run verify`
-- [ ] Hills, scarps, a lake between bluffs; cliffs stop feet, hills stop sight; no trap, nothing out of reach
-- [ ] Distinct countries: old wood, fir wood, moor, farmland, lake basin, spider wood, graves, blight; each with its own ground, growth and light
-- [ ] Trees 16–40 m high, boughs above the camera, undergrowth between them; the ground around the character visible at every zoom and angle
-- [ ] No place on the ground or on the map is a circle
-- [ ] Frame cost and loading time measured against the version before
+- [x] Hills, scarps, a lake between bluffs; cliffs stop feet, hills stop sight; no trap, nothing out of reach
+- [x] Distinct countries: old wood, fir wood, moor, farmland, lake basin, spider wood, graves, blight; each with its own ground, growth and light
+- [x] Trees 16–40 m high, boughs above the camera, undergrowth between them; the ground around the character visible at every zoom and angle
+- [x] No place on the ground or on the map is a circle
+- [x] Frame cost and loading time measured against the version before
