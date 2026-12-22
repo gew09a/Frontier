@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOOKS, PEOPLE, PLACES, TALES, enemyFrom, goalOpen, isTaleReady, placeAt, realmId, realmTaleId, regionOf, stageOf, takenName, taleXp, uglyIn, xpToNext, type EnemyDraft, type TaleDef } from '../src/index.ts';
+import { REALM_ABILITIES } from '../src/realm/abilities.ts';
 import { by, collect, kill, region, use } from '../src/realm/author.ts';
 import { sitesOf, siteNamed } from '../src/realm/ground.ts';
 import { edgeAt, outlineOf, reachIn } from '../src/realm/outline.ts';
@@ -11,7 +12,7 @@ describe('names', () => {
     expect(realmTaleId('skerrow', 'rum')).toBe('tale:skerrow:rum'); expect(regionOf('tale:skerrow:rum')).toBe('skerrow'); expect(regionOf('tale:welcome')).toBeNull(); expect(regionOf('boar')).toBeNull();
   });
   it('a region means its own things first, and shared ones otherwise', () => {
-    const r = region({ id: 'skerrow', hubs: {}, areas: { a: { name: 'A', blurb: 'b', levels: [16, 17], at: by('town'), r: 150, packs: [{ who: ['crab', 'wolf'] }] } }, wild: { packs: [] }, people: {}, things: {}, enemies: { crab: { name: 'Crab', kind: 'brute', level: 16, body: 'boar', abilities: ['e_rend', 'nip'], carries: 'none' } }, abilities: { nip: { ...({} as never) } }, tales: {} });
+    const r = region({ id: 'skerrow', hubs: {}, areas: { a: { name: 'A', blurb: 'b', levels: [16, 17], at: by('town'), r: 150, packs: [{ who: ['crab', 'wolf'] }] } }, wild: { packs: [] }, people: {}, things: {}, enemies: { crab: { name: 'Crab', kind: 'brute', level: 16, body: 'boar', abilities: ['e_rend', 'nip'], carries: 'none' } }, abilities: { nip: REALM_ABILITIES.e_rend! }, tales: {} });
     expect(r.places['skerrow:a']!.packs[0]!.who).toEqual(['skerrow:crab', 'wolf']); expect(r.enemies['skerrow:crab']!.abilities).toEqual(['e_rend', 'skerrow:nip']);
   });
 });

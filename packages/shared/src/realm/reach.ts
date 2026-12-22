@@ -11,7 +11,7 @@ export function walkFrom(region: RegionId, from: Spot): (x: number, z: number, w
   // Asked for as the walk gets there: half of the square is some other country, or the sea. NaN: not asked yet.
   const high = new Float32Array(w * h).fill(NaN), seen = new Uint8Array(w * h), at = (x: number, z: number): number => Math.floor((z - z0) / REACH_CELL) * w + Math.floor((x - x0) / REACH_CELL);
   const ground = (i: number): number => {
-    if (Number.isNaN(high[i]!)) { const x = x0 + ((i % w) + 0.5) * REACH_CELL, z = z0 + (Math.floor(i / w) + 0.5) * REACH_CELL; const w = waterAt(x, z); high[i] = !w || w.depth <= SWIM || contRoadDistance(x, z) <= 0 ? contHeight(x, z) : w.kind === 'lava' || w.kind === 'sea' ? Infinity : w.level - SWIM; }
+    if (Number.isNaN(high[i]!)) { const x = x0 + ((i % w) + 0.5) * REACH_CELL, z = z0 + (Math.floor(i / w) + 0.5) * REACH_CELL; const wet = waterAt(x, z); high[i] = !wet || wet.depth <= SWIM || contRoadDistance(x, z) <= 0 ? contHeight(x, z) : wet.kind === 'lava' || wet.kind === 'sea' ? Infinity : wet.level - SWIM; }
     return high[i]!;
   };
   const up = CONTINENT_CLIMB * 0.95 * REACH_CELL, queue = [at(from.x, from.z)];
