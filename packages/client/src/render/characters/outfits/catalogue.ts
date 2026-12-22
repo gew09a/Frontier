@@ -6,7 +6,7 @@ import { LEATHER } from './leather/index.ts';
 import { MAIL } from './mail/index.ts';
 import { paletteOf, type Palette } from './palettes.ts';
 import type { Piece, Slot } from './types.ts';
-import { weaponPiece } from './weapons/index.ts';
+import { ownWeapon, weaponPiece } from './weapons/index.ts';
 
 /** One style of clothes: a piece for every slot it covers. */
 export type Family = Partial<Record<Slot, Piece>>;
@@ -32,6 +32,8 @@ export function garment(slot: Slot, look: string, wearer: ClassId): Garment {
   const [, style = '', palette = ''] = look.split('/');
   const known = Object.hasOwn(STYLES, style) ? STYLES[style] : undefined;
   if (slot === 'mainhand' || slot === 'offhand') {
+    const own = ownWeapon(style);
+    if (own) { const pal = paletteOf(palette, 'iron'); return { key: `${slot}/${style}/${pal.name}`, slot, piece: own.piece, pal, weapon: own.kind }; }
     const s = known && WEAPON.has(known.kind) ? known : describeLook(`${slot}//`).style, pal = paletteOf(palette, s.palettes[0]);
     return { key: `${slot}/${s.id}/${pal.name}`, slot, piece: weaponPiece(s.id, s.kind as WeaponType, slot), pal, weapon: s.kind as WeaponType };
   }

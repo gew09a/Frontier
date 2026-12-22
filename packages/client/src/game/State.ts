@@ -21,6 +21,8 @@ export interface GameEntity extends ClientEntity {
   shownCast: boolean;
   shownStun: boolean;
   shownCarry: boolean;
+  /** The outfit the view has been told about; compared by reference. */
+  shownGear: EntityFull['gear'];
   /** Foot touchdowns already turned into footsteps. */
   footfalls: number;
   /** Seconds of animation not yet played; see Actors. */
@@ -178,7 +180,7 @@ export class GameState implements ClientState {
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null,
-      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? 1, vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, shownCarry: false, footfalls: 0, poseDebt: 0,
+      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? 1, vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, shownCarry: false, shownGear: undefined, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0,
     };
     e.y = (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;

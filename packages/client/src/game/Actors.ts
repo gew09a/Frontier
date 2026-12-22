@@ -74,7 +74,9 @@ export function createActors(d: ActorsDeps): Actors {
     try {
       // Players keep their look across sessions; enemies vary per instance.
       const seed = hashString(e.kind === 'player' ? e.name : `${e.def}:${e.id}`);
-      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level });
+      // My own clothes are made at once: the first thing I see must not be an empty meadow. Everybody else's in slices.
+      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : {}) });
+      e.shownGear = e.net.gear;
       view.object.position.set(e.x, e.y, e.z);
       view.object.rotation.y = e.yaw;
       // Already dead when we first see it: lie there, do not fall over again.
@@ -109,6 +111,8 @@ export function createActors(d: ActorsDeps): Actors {
     if (stunned !== e.shownStun) { e.shownStun = stunned; v.setStunned(stunned); }
     const carrying = e.isSelf ? state.quests.carrying !== null : e.meta.carrying === true;
     if (carrying !== e.shownCarry) { e.shownCarry = carrying; v.setCarrying?.(carrying); }
+    // The server sends the whole outfit anew when any of it changes, so comparing the object is enough.
+    if (e.net.gear !== e.shownGear) { e.shownGear = e.net.gear; v.setGear?.(e.net.gear ?? null); }
     // My own cast bar is the predicted one; it starts with the key press.
     const cast = e.isSelf ? state.cast : e.cast;
     const def = cast ? ABILITY_LOOKS[cast.abil] : undefined;

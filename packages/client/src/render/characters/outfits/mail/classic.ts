@@ -12,7 +12,7 @@ const keel = (x: number, y: number, z: number): V3 => [x, y, z > 0.05 ? z + 0.07
 
 export const classicMail = (fine: boolean): Family => ({
   head: {
-    home: 'warrior', hides: fine ? ['hair', 'crown', 'beard', 'face'] : ['crown'], tells: [],
+    home: 'warrior', hides: fine ? ['hair', 'crown', 'beard', 'face'] : ['crown', 'hair'],
     build(b) {
       const { metal, trim, main } = b.pal;
       if (!fine) {
