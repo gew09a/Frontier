@@ -29,7 +29,7 @@ export interface KitEntry {
 }
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
-export type KitId = StructureKind | 'fresh_grave' | 'gibbet' | 'ash_tower' | ScatterKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel';
+export type KitId = StructureKind | 'fresh_grave' | 'ash_tower' | ScatterKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel';
 /** What a Metropolis builds where a City would build something plainer. Same footprints. */
 const METRO: Readonly<Partial<Record<StructureKind, KitId>>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', townhouse: 'metro_house', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel' };
 
@@ -39,7 +39,7 @@ const smoke = (x: number, y: number, z: number, size = 0.62, soot = 0.12): Plume
 
 const VALE_KIT: Readonly<Record<ValeStructureKind, KitEntry>> = {
   inn: one(inn, smoke(4.6, 10.2, -2.05, 0.6, 0.3)), store: one(store, smoke(-3.1, 8.2, -1.3, 0.5, 0.25)), armory: one(armory, smoke(-2.6, 7.3, -1.4, 0.6, 0.7)), mage_tower: one(mageTower), fountain: one(fountain),
-  training_dummy: one(trainingDummy), archery_butt: one(archeryButt), weapon_rack: one(weaponRack), notice_board: one(noticeBoard), lamp_post: one(lampPost), signpost: many(3, signpost),
+  training_dummy: one(trainingDummy), gibbet: one(gibbet), archery_butt: one(archeryButt), weapon_rack: one(weaponRack), notice_board: one(noticeBoard), lamp_post: one(lampPost), signpost: many(3, signpost),
   cart: many(2, cart), barrels: many(2, barrels), crates: many(2, crates), flower_bed: many(3, flowerBed), hedge: many(2, hedge),
   barn: one(barn), haystack: many(2, haystack), fence: many(3, railFence), scarecrow: one(scarecrow), lodge: one(lodge, smoke(2.4, 6.7, -1.5, 0.6, 0.3)), pelt_rack: many(2, peltRack), log_pile: one(logPile), dock: one(dock), rowboat: many(2, rowboat), fish_rack: one(fishRack),
   mine_entrance: one(mineEntrance), cliff: many(4, cliff), scaffold: many(2, scaffold), ore_cart: many(2, oreCart), candle_cluster: many(3, candleCluster), burrow_hut: many(3, burrowHut, () => smoke(0, 2.6, 0.1, 0.16, 0.5)),
@@ -49,7 +49,7 @@ const VALE_KIT: Readonly<Record<ValeStructureKind, KitEntry>> = {
 };
 
 export const KIT: Readonly<Record<KitId, KitEntry>> = {
-  ...VALE_KIT, fresh_grave: many(3, freshGrave), gibbet: one(gibbet),
+  ...VALE_KIT, fresh_grave: many(3, freshGrave),
   waystone: one(waystone), campfire: one(campfire, smoke(0, 1.5, 0, 0.13, 0.2)), tent: many(3, campTent),
   cottage: many(3, cottage, (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), longhouse: many(2, longhouse, () => smoke(2.2, 7.3, 0, 0.6)), storehouse: one(storehouse),
   well: one(well), field: many(2, field), windmill: one(windmill), smithy: one(smithy, smoke(1.7, 6.9, -0.9, 0.75, 0.75)), market: many(3, market), chapel: one(chapel),

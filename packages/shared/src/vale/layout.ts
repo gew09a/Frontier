@@ -58,6 +58,9 @@ const NORTH = Math.PI, EAST = Math.PI / 2, WEST = -Math.PI / 2, SOUTH = 0;
   t('weapon_rack', 31, 15, NORTH); row('fence', TOWN.x + 30, TOWN.z + 18, TOWN.x + 42, TOWN.z + 18);
   for (const z of [-20, -15.5, -11]) t('archery_butt', -42, z, EAST);
   t('weapon_rack', -31, -22, SOUTH);
+  // Before the gates: what is meant to stop a charge, and what is meant to stop a thief.
+  for (const [x, z, yaw] of [[-7.5, -56.5, 0.15], [57, -7.5, 1.45], [57, 7.5, 1.7], [-57, -7.5, -1.7], [-57, 7.8, -1.4]] as const) t('barricade', x, z, yaw);
+  t('gibbet', 13, -68, 0.4);
   // Stalls, and what stands about in a town that is doing well.
   t('market', 9.5, -8.5, facing(9.5, -8.5, 0, 0)); t('market', -9.5, 8.5, facing(-9.5, 8.5, 0, 0)); t('market', 11, 6, facing(11, 6, 0, 0));
   t('well', -13, -5.8); t('notice_board', 5.2, -9.8, SOUTH);

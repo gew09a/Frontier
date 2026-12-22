@@ -32,7 +32,7 @@ const GATE_REACH = 4.5;
 const WALL_REACH = 6.5;
 const WALL = /(wall|palisade|gate)$/;
 
-const WILD: ReadonlySet<string> = new Set(['tree', 'pine', 'deadtree', 'boulder', 'obsidian', 'pillar', 'fence']);
+const WILD: ReadonlySet<string> = new Set(['tree', 'pine', 'oak', 'birch', 'willow', 'webtree', 'deadtree', 'boulder', 'obsidian', 'pillar', 'fence']);
 
 /** Is (x, z) inside a collider grown by `margin`? */
 function touches(c: Collider, x: number, z: number, margin: number): boolean {
