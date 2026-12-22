@@ -206,10 +206,10 @@ describe('gear', () => {
 
   it('haste shortens casts and the pause between abilities, to the same millisecond as the client works it out', () => {
     for (const haste of [0, 0.25]) {
-      const { a, m, e } = bout({ haste }), req = m.cast('arcane_blast', e.id);
+      const { a, m, e } = bout({ haste }), req = m.cast('firebolt', e.id);
       a.run(50);
-      expect(m.result(req)).toBe('ok');
-      expect(m.p.cast!.end - m.p.cast!.start).toBeCloseTo(hasted(ABILITIES.arcane_blast!.castMs, haste), 1);
+      expect(m.result(req)).toBeNull();
+      expect(m.p.cast!.end - m.p.cast!.start).toBeCloseTo(hasted(ABILITIES.firebolt!.castMs, haste), 1);
       expect(m.p.self.gcdEnd - m.p.cast!.start).toBeCloseTo(hasted(GCD_MS, haste), 1);
     }
   });
