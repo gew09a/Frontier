@@ -1,6 +1,11 @@
 # STATUS
 
-**All eight milestones are done.** GATE_LINE
+**All eight milestones are done.** Last full gate: `npm run verify` on 2026-12-22, 52 min on 2 CPU cores, with the new look and the starting zone in place. Eleven of sixteen parts were green at once. In the other five one check each failed:
+- a real one, fixed: an attack on a target running into cover was taken back at 200 ms round trip;
+- a drawing-speed limit missed by 1 % while something else ran on the machine;
+- three tests that did not know the new zone yet, or that the new look takes half a minute per picture without a graphics card.
+
+All five parts' failures were run again on the final code and pass.
 
 | Milestone | Evidence |
 |---|---|
@@ -10,21 +15,22 @@
 | M4 World | Suppression checked for every pair of tiers and distances. The outlines of all town tiers and stronghold levels are measurably different. |
 | M5 Sieges | Won and lost in the browser. A siege can only be decided in its last stage, however hard one side pushes. Gear and bank untouched by defeat. |
 | M6 Dungeon master | Hashes of every world table stay identical until a human approves. The enemy never builds by itself. |
-| M7 Scale | 30 players for 4 min over real sockets: LOAD_LINE |
+| M7 Scale | 30 players for 4 min over real sockets: 113 quests, 32 reconnects, 0 differences between client and server, worst correction 0.06 cm, tick p95 10 ms (budget 50), database equals memory. |
 | M8 Starting zone and look | 295 enemies of 20 kinds, 34 quests, 21 people, 9 kinds of things to find. All quests can be finished in order (server test). Balance bands for three classes with the gear and lessons they have at that point. A browser takes a quest, buys, sells, learns, fights, opens the map and hands in (`m8-briarvale.spec.ts`). Trades are checked on the server and saved in one transaction. |
 
-Tests in the full run: TEST_LINE
+Tests in the full run: 1130 (unit, server, persistence, restart), 14 load-test checks, all production checks, all browser specs M1–M8.
 
 ## Not proven here
 - **The new look on a real graphics card.** The first player likes the combat as it was before M8 (Windows 11). The smooth world, with textures, soft shade, glow and grading, has only been drawn in software here, at 1–7 frames per second. If a machine cannot keep up, the game drops soft shade and glow first; the switch is in the settings.
 - **Sound.** Measured (no clipping; the same loudness at 44.1, 48, 96 and 192 kHz), never heard by whoever made it. Worth a listen first: the wolf's howl, Rusk's whistle, the crows, the inn.
 - **Fun of the starting zone.** Paths, quests and numbers were tested with scripted players. Nobody has played it from level 1 to 8 yet.
-- **Windows.** The sandbox has been played on Windows 11. The version that saves (`npm run dev:embedded`) has not been seen there.
+- **Windows.** The sandbox has been played on Windows 11. How the version that saves (`npm run dev:embedded`) runs there, nobody has reported yet.
 - **The live OpenAI model.** Tested against a local stand-in that checks the request; no key was available. The built-in dungeon master is fully tested.
 - **The Docker container.** The compose file is valid; the image could not be downloaded here. Tests ran on PostgreSQL 16 without Docker, and on the built-in one.
 - **A perfect long soak.** 30 bots for 10 minutes: 13 of 14 checks pass (tick p95 8.7 ms, memory flat at 28 MB, no differences between client and server, database equals memory). One snapshot in 356,324 was corrected by 9 cm; the limit is 5. Its cause is unknown; the client smooths that size away.
 
 ## Known issues
+- The feel test (`packages/client/test/feel.test.ts`) failed 2 of 5 runs right after a browser run on this two-core machine, then passed 18 of 18. The reason of those two was not recorded.
 - The first quest is tight for someone who never dodges: a scripted beginner survived every time, but once with 1% health.
 - Time does not advance while the server is down; quest cooldowns pause too.
 - A crash can lose about 10 s of activity counters (telemetry only). A crash *during* a database outage loses what happened since the outage began; the server stops itself after 60 s without a database.

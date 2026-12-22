@@ -71,10 +71,10 @@ export async function walkTo(page: Page, x: number, z: number, near = 1, timeout
   await page.waitForTimeout(150);
 }
 
-/** Walk up to somebody and wait until F points at them. */
-export async function approach(page: Page, def: string): Promise<number> {
-  const e = await read(page, (d) => d.entities.filter((x) => x.kind === 'npc' || x.kind === 'object').map((x) => ({ id: x.id, def: x.def, x: x.x, z: x.z, use: x.meta.use })));
-  const goal = e.find((x) => x.def === def);
+/** Walk up to somebody and wait until F points at them. `to`: which of several, by its name. */
+export async function approach(page: Page, def: string, to?: string): Promise<number> {
+  const e = await read(page, (d) => d.entities.filter((x) => x.kind === 'npc' || x.kind === 'object').map((x) => ({ id: x.id, def: x.def, x: x.x, z: x.z, name: x.name })));
+  const goal = e.find((x) => x.def === def && (!to || x.name.includes(to)));
   expect(goal, `a ${def} nearby`).toBeTruthy();
   await walkTo(page, goal!.x, goal!.z, def === 'waystone' ? 1.6 : 2.2);
   await page.evaluate((g) => { const d = window.__GAME_DEBUG__!; d.look(Math.atan2(g.x - d.player!.x, g.z - d.player!.z)); }, goal!);

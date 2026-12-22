@@ -204,14 +204,14 @@ test.describe.serial('M4 a new player in the living world', () => {
     const home = nodePoints('dawnhold').respawn;
     await travel(page, home.x, home.z);
     await expect.poll(() => read(page, (d) => d.player!.combat), { timeout: 30_000 }).toBe(false);
-    await approach(page, 'waystone');
+    await approach(page, 'waystone', 'Proving Field');
     await page.keyboard.press('KeyF');
     await expect.poll(() => read(page, (d) => d.zone)).toBe('sandbox');
     expect(await read(page, (d) => d.world)).toBeNull();
     await expect.poll(() => read(page, (d) => d.entities.some((e) => e.def === 'waystone' && e.hasView))).toBe(true);
     await page.waitForTimeout(500);
     await snap(page, 'm4-waystone-sandbox');
-    await approach(page, 'waystone');
+    await approach(page, 'waystone', 'Dawnhold');
     await page.keyboard.press('KeyF');
     await inFrontier(page);
     await expect.poll(() => read(page, (d) => d.node?.id)).toBe('dawnhold');
