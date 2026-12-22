@@ -1,4 +1,4 @@
-import type { ClassId } from '@frontier/shared';
+import type { ClassId, SceneId, ZoneId } from '@frontier/shared';
 import { installGameDebug } from './debug/gameDebug.ts';
 import { createDebugOverlay, type DebugOverlay } from './debug/overlay.ts';
 import { createAccountApi } from './game/account/api.ts';
@@ -38,8 +38,12 @@ const game: Game = createGame({
   onEntered() {
     entered = true;
     arrival.end();
+    travel.hide();
     front?.entered();
     backdrop?.dispose(); backdrop = null; calling = null;
+  },
+  onTravel(zone, share) {
+    travel.show(zone.name, share < 0.12 ? 'On the road' : `On the road, ${Math.floor(share * 100)}% of the way`);
   },
   onStatus(status, attempt) {
     notice.update(status, attempt, entered);
@@ -49,7 +53,7 @@ const game: Game = createGame({
   onLeaveWorld() { leave(); front?.open(); },
   onToggleDebug: () => overlay?.toggle(),
 });
-const notice = createConnectionNotice(uiRoot);
+const notice = createConnectionNotice(uiRoot), travel = createCover(uiRoot);
 let share = 0;
 const arrival = createArrival({ cover: createCover(uiRoot), stage: () => game.stage, share: () => share, hidden: () => document.hidden });
 window.addEventListener('error', (e) => arrival.failed(e.error ?? e.message));
@@ -61,12 +65,15 @@ watchGraphics(uiRoot, game.renderer);
 function leave(): void {
   entered = false;
   arrival.end();
+  travel.hide();
   game.leave();
 }
+/** Where a development scene plays, so that its scenery is the one that gets built. */
+const SCENE_ZONE: Readonly<Partial<Record<SceneId, ZoneId>>> = { combat_sandbox: 'sandbox', briarvale: 'briarvale' };
 /** Into the world as soon as it is built; the front says how far that is, or what went wrong. */
-const enter = (req: JoinRequest): void => {
+const enter = (req: JoinRequest, zone: ZoneId): void => {
   arrival.begin();
-  game.join(req, (v) => { share = v; front?.loading(v); }).catch((err: unknown) => { console.error(err); arrival.end(); front?.refused(DOWNLOAD_FAILED, 'download'); });
+  game.join(req, params.scene ? SCENE_ZONE[params.scene] ?? 'frontier' : zone, (v) => { share = v; front?.loading(v); }).catch((err: unknown) => { console.error(err); arrival.end(); front?.refused(DOWNLOAD_FAILED, 'download'); });
 };
 /**
  * Who stands behind the form. The scenery takes about a second to build the first time, so the form
@@ -84,12 +91,12 @@ const cast = (who: Cast): void => {
 };
 
 /** A server that keeps nothing: a name, a class, and in. */
-function createSandboxFront(): Front {
+function createSandboxFront(zone: ZoneId): Front {
   let entry: EntryScreen | null = null;
   const play = (name: string, classId: ClassId) => {
     entry?.busy(true);
     rememberCharacter(name, classId);
-    enter({ name, classId, scene: params.scene });
+    enter({ name, classId, scene: params.scene }, zone);
   };
   const open = () => { entry ??= createEntryScreen({ root: uiRoot, name: params.name, classId: params.classId, onSelect: cast, onPlay: play }); };
   let first = true;
@@ -106,9 +113,9 @@ function createSandboxFront(): Front {
 }
 
 const api = createAccountApi();
-const createFront = (ephemeral: boolean): Front => (ephemeral ? createSandboxFront() : createAccountFlow({
+const createFront = (ephemeral: boolean, zone: ZoneId): Front => (ephemeral ? createSandboxFront(zone) : createAccountFlow({
   root: uiRoot, api, store: createSessionStore(() => localStorage), cast,
-  enter: (who) => enter({ ...who, scene: params.scene }),
+  enter: (who, where) => enter({ ...who, scene: params.scene }, where),
   abort: () => leave(),
 }));
 
@@ -116,10 +123,10 @@ const createFront = (ephemeral: boolean): Front => (ephemeral ? createSandboxFro
 async function start(): Promise<void> {
   const ask = async (): Promise<boolean> => {
     try {
-      const { ephemeral } = await api.config();
-      front = createFront(ephemeral);
+      const { ephemeral, startZone } = await api.config();
+      front = createFront(ephemeral, startZone);
       // While the player finds their password, the world gets built.
-      setTimeout(() => game.prepare(!ephemeral || (params.scene !== null && params.scene !== 'combat_sandbox')), 300);
+      setTimeout(() => game.prepare(params.scene ? SCENE_ZONE[params.scene] ?? 'frontier' : startZone), 300);
       return true;
     } catch { return false; }
   };

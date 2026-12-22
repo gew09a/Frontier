@@ -1,4 +1,4 @@
-import { FOOTPRINTS, mulberry32, type ScatterKind, type Structure, type StructureKind } from '@frontier/shared';
+import { FOOTPRINTS, mulberry32, type ScatterKind, type Structure, type StructureKind, type ValeStructureKind } from '@frontier/shared';
 import { PAL } from '../../materials/palette.ts';
 import { join, loft, rock, shard, tube, xf, type V3 } from '../../materials/geo/index.ts';
 import type { Detail } from './carpentry.ts';
@@ -30,7 +30,13 @@ const one = (build: (v: number, d: Detail) => Prop, plume?: Plume): KitEntry => 
 const many = (variants: number, build: (v: number, d: Detail) => Prop, plume?: KitEntry['plume']): KitEntry => ({ variants, build, ...(plume ? { plume } : {}) });
 const smoke = (x: number, y: number, z: number, size = 0.62, soot = 0.12): Plume => ({ at: [x, y, z], size, soot });
 
+const VALE_KINDS: readonly ValeStructureKind[] = ['fountain', 'inn', 'store', 'armory', 'mage_tower', 'training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'lamp_post', 'signpost', 'cart', 'barrels', 'crates', 'flower_bed', 'hedge', 'barn', 'haystack', 'fence', 'scarecrow', 'lodge', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'mine_entrance', 'cliff', 'scaffold', 'ore_cart', 'candle_cluster', 'burrow_hut', 'web_wall', 'cocoon', 'bone_pile', 'bandit_tent', 'barricade', 'broken_tower', 'loot_pile', 'crypt', 'gravestone', 'iron_fence', 'angel_statue', 'castle_wall', 'castle_tower', 'castle_gate', 'throne_ruin', 'thorn_wall'];
+/** Stand-ins of about the right size, until each has a model of its own. */
+const box = (kind: ValeStructureKind): KitEntry => { const f = FOOTPRINTS[kind]; return one(() => (f.k === 'none' ? [] : [part(xf(rock(mulberry32(4), 1, { detail: 0 }), { s: f.k === 'circle' ? [f.r, f.h / 2, f.r] : [f.hx, f.h / 2, f.hz], p: [0, f.h / 2, 0] }), { c: PAL.stoneShade, v: 0.1, top: 0.2 })])); };
+const VALE_KIT = Object.fromEntries(VALE_KINDS.map((k) => [k, box(k)])) as unknown as Record<ValeStructureKind, KitEntry>;
+
 export const KIT: Readonly<Record<KitId, KitEntry>> = {
+  ...VALE_KIT,
   waystone: one(waystone), campfire: one(campfire, smoke(0, 1.5, 0, 0.13, 0.2)), tent: many(3, campTent),
   cottage: many(3, cottage, (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), longhouse: many(2, longhouse, () => smoke(2.2, 7.3, 0, 0.6)), storehouse: one(storehouse),
   well: one(well), field: many(2, field), windmill: one(windmill), smithy: one(smithy, smoke(1.7, 6.9, -0.9, 0.75, 0.75)), market: many(3, market), chapel: one(chapel),
@@ -48,6 +54,7 @@ export const KIT: Readonly<Record<KitId, KitEntry>> = {
   // Wild scatter, modelled at scale 1 with the collider sizes from worldScatter().
   tree: many(3, (v, d) => (d ? farTree(v) : tree(6.4, 40 + v * 7, v === 1 ? AUTUMN : undefined, 0.36))), pine: many(3, (v, d) => (d ? farPine(v) : pine(7.6, 60 + v * 5, v === 2 ? '#5d7446' : '#456043', v === 2 ? '#8b9a55' : '#6b8850'))),
   deadtree: many(2, (v, d) => (d ? farSnag(v) : deadTree(5, 80 + v * 3, 0.34, v === 0))), boulder: many(3, (v, d) => (d ? [part(xf(rock(mulberry32(v + 9), 1, { detail: 0 }), { s: [1.2, 1.25, 1.2], p: [0, 0.8, 0] }), { c: PAL.stoneShade, v: 0.1, top: 0.2 })] : boulder(1.2, 2.2, 90 + v * 11, 0))),
+  oak: many(3, (v, d) => (d ? farTree(v) : tree(8, 140 + v * 7, undefined, 0.5))), birch: many(3, (v, d) => (d ? farTree(v) : tree(6.6, 170 + v * 7, AUTUMN, 0.2))), willow: many(3, (v, d) => (d ? farTree(v) : tree(6, 190 + v * 7, undefined, 0.4))), webtree: many(3, (v, d) => (d ? farPine(v) : pine(8.2, 210 + v * 5, '#2f3a40', '#46535a'))),
   obsidian: many(3, (v, d) => (d ? [part(shard(mulberry32(v + 5), 3.3, 0.6, 4, 0.12), { c: PAL.obsidian, v: 0.1, top: 0.3 })] : shards(3.2, 70 + v * 9, 5, v !== 1))),
 };
 

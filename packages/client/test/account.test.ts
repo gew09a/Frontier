@@ -114,7 +114,7 @@ describe('account wording', () => {
 
 describe('loot window', () => {
   const item = { uid: 'x', slot: 'weapon' } as ItemInstance;
-  const inv = (bag: ItemInstance[], weapon: ItemInstance | null): InventoryState => ({ bag, gear: { weapon, armor: null, trinket: null }, total: {} });
+  const inv = (bag: ItemInstance[], weapon: ItemInstance | null): InventoryState => ({ bag, gear: { weapon, armor: null, trinket: null }, total: {}, coins: 0, goods: {} });
   it('follows the item wherever it goes', () => {
     expect(whereIs('x', inv([], null), 'coming')).toBe('coming');
     expect(whereIs('x', inv([item], null), 'coming')).toBe('bag');

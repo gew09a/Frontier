@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SANDBOX, abilitiesForClass, type Collider, type ZoneDef } from '@frontier/shared';
+import { SANDBOX, abilitiesForClass, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
@@ -31,6 +31,8 @@ export interface GameOptions {
   settings: ClientSettings;
   /** The world has been drawn: whatever covered it may go. */
   onEntered(): void;
+  /** On the way to a zone whose scenery is not ready yet: cover the view. Ends with `onEntered`. */
+  onTravel(zone: ZoneDef, share: number): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
   onRefused(message: string, code: string): void;
   /** The player asked to go back to where they chose their character. */
@@ -66,7 +68,7 @@ export function createGame(o: GameOptions) {
       env?.setSieges?.(state.sieges);
       orbit.setWorld(world);
       orbit.snap(yaw);
-      arriving = 2;
+      arriving = env ? 2 : 0;
       mountModules();
     },
     onNodes: (nodes) => env?.setNodes?.(nodes),
@@ -130,11 +132,20 @@ export function createGame(o: GameOptions) {
       try { await renderer.prepare(next, [someone.object]); } finally { someone.dispose(); }
     },
   });
+  /** Tell a scenery that has just been put up what the world looks like now. */
+  const dressZone = () => { env?.setSieges?.(state.sieges); if (state.world) env?.setNodes?.(state.world.nodes); };
   const showZone = (z: ZoneDef) => {
     zone = z;
     env = loader.environment(z);
-    clearSmoke(env);
-    renderer.setEnvironment(env);
+    if (env) { clearSmoke(env); renderer.setEnvironment(env); return; }
+    renderer.setEnvironment(null);
+    // The server has moved us already, and wherever it puts people is a safe place to wait.
+    loader.ready(z.id, (share) => { if (zone === z) o.onTravel(z, share); }).then(() => {
+      if (zone !== z || env) return;
+      showZone(z);
+      dressZone();
+      arriving = 2;
+    }, (err: unknown) => { console.error(err); o.onRefused('Parts of the game could not be downloaded. Check your connection and try again.', 'download'); });
   };
 
   const projected = new THREE.Vector3();
@@ -221,7 +232,7 @@ export function createGame(o: GameOptions) {
     raf = requestAnimationFrame(frame);
     if (frozen) { renderer.render(0); return; }
     // On a slow machine the login scene would take most of the time the world needs to get built.
-    if (loader.hurrying && !state.me) return;
+    if (loader.hurrying && (!state.me || !env)) return;
     lap = performance.now();
     const { dt, elapsed } = core.frame(now);
     spent('sim');
@@ -276,11 +287,11 @@ export function createGame(o: GameOptions) {
     abilities: () => (state.classId ? abilitiesForClass(state.classId).map((a) => a.id) : []),
     start() { if (!raf) raf = requestAnimationFrame(frame); },
     /** Get the world ready in the background; see WorldLoader. */
-    prepare(frontier: boolean) { loader.begin(frontier); },
+    prepare(zone: ZoneId) { loader.begin(zone); },
     /** Enter the world as soon as it is ready. Rejects when parts of the game could not be downloaded. */
-    async join(req: JoinRequest, onProgress: (share: number) => void = () => {}): Promise<void> {
+    async join(req: JoinRequest, zone: ZoneId, onProgress: (share: number) => void = () => {}): Promise<void> {
       const mine = ++entry;
-      await loader.ready((share) => { if (mine === entry) onProgress(share); });
+      await loader.ready(zone, (share) => { if (mine === entry) onProgress(share); });
       if (mine === entry) session.join(req);
     },
     /** Disconnect and clear the stage. The server learns of it from the closing socket. */

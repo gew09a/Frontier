@@ -8,6 +8,10 @@ const GLYPHS: Readonly<Record<ScatterKind, string>> = {
   pine: '<path fill="#6f8a45" d="M0 -11L4 -2H-4z"/><path fill="none" d="M0 0V-2"/>',
   deadtree: '<path fill="none" d="M0 0V-9M0 -4L-3.500 -8M0 -5.500L3.500 -9.500"/>',
   boulder: '<path fill="#b7a68b" d="M-4 0L-3 -4L1 -5L4 -2L4 0z"/>',
+  oak: '<path fill="#7f9440" d="M-5.500 -6a5.500 5 0 1 1 11 0a5 4 0 0 1 -11 0z"/><path fill="none" d="M0 0V-4"/>',
+  birch: '<path fill="#b4b25a" d="M-3 -7a3 4.500 0 1 1 6 0a3 3.500 0 0 1 -6 0z"/><path fill="none" d="M0 0V-5"/>',
+  willow: '<path fill="#9aa65a" d="M-5 -2a5 7 0 0 1 10 0l-2 -1l-1.500 1l-1.500 -1l-1.500 1l-1.500 -1z"/><path fill="none" d="M0 0V-3"/>',
+  webtree: '<path fill="#6a6480" d="M0 -11L4 -2H-4z"/><path fill="none" d="M0 0V-2M-3 -5L3 -7"/>',
   obsidian: '<path fill="#5d4d74" d="M-3 0L-1 -9L1 -3L3 -6L4 0z"/>',
 };
 /** Everything between two drawn props would be ink; keep a real subset with air around it. */

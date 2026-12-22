@@ -25,7 +25,7 @@ export interface ApiOptions {
 
 /** Accounts and characters over HTTP. What happens in the world itself goes over the socket. */
 export function addApiRoutes(router: Router, o: ApiOptions): void {
-  router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands }));
+  router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands, startZone: o.startZone }));
 
   const limits = {
     register: createRateLimiter({ perMinute: 2, burst: 10 }, o.rateLimitScale),

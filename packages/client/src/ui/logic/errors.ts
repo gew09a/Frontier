@@ -14,6 +14,7 @@ export function failText(reason: CastFailReason, abilityName: string, resource: 
     case 'stunned': return 'You are stunned';
     case 'moving': return 'Stand still to cast';
     case 'level': return `${abilityName} unlocks at level ${levelReq}`;
+    case 'untrained': return `You have not learned ${abilityName} yet. See your class trainer`;
     case 'unknown': return `${abilityName} failed`;
   }
 }

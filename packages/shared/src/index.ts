@@ -30,4 +30,5 @@ export * from './data/tales.ts';
 export * from './vale/terrain.ts';
 export * from './vale/layout.ts';
 export * from './vale/people.ts';
+export * from './vale/things.ts';
 export * from './vale/wild.ts';

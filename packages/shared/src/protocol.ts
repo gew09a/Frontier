@@ -9,7 +9,7 @@ import type { Known } from './data/training.ts';
 import type { VendorId } from './data/vendors.ts';
 import type { AreaId } from './vale/terrain.ts';
 import type { Look, PersonId, Service } from './vale/people.ts';
-import type { ThingId } from './vale/wild.ts';
+import type { ThingId } from './vale/things.ts';
 
 /**
  * Wire protocol. JSON text frames, one message per frame.
@@ -37,6 +37,7 @@ export type ClientMsg =
   | { t: 'destroyItem'; uid: string }
   /** Only while standing at an open storehouse (see ServerMsg 'bank'). */
   | { t: 'bank'; action: 'deposit' | 'withdraw'; uid: string }
+  /** Also for tales: their ids begin with 'tale:'. */
   | { t: 'quest'; action: 'accept' | 'abandon' | 'turnin'; questId: string }
   /** Something other than a quest from the person one is talking to (see ServerMsg 'talk'). */
   | { t: 'service'; npc: number; what: Service }
@@ -229,10 +230,21 @@ export interface WireQuest {
   status: 'active' | 'ready';
   /** Where to go now, for the map and tracker arrow. Null = anywhere in the node. */
   goal: { x: number; z: number; r: number } | null;
-  /** Tales only: progress on each of their goals. `progress` is the sum. */
-  parts?: readonly number[];
 }
-export interface QuestOffer { def: QuestDef; status: 'available' | 'active' | 'ready' | 'cooldown' | 'level' | 'full'; /** Progress of an active tale. */ parts?: readonly number[]; /** Seconds until offered again. */ waitSec?: number }
+export interface QuestOffer { def: QuestDef; status: 'available' | 'active' | 'ready' | 'cooldown' | 'level' | 'full'; /** Seconds until offered again. */ waitSec?: number }
+
+/** A tale in the log. Everything else about it is shared data: TALES[id]. */
+export interface WireTale {
+  id: string;
+  /** ready = go and tell whoever wants to hear it. */
+  status: 'active' | 'ready';
+  /** Progress on each of its goals. */
+  parts: readonly number[];
+  /** Where to go now, nearest first, for the map and the arrow. */
+  goals: readonly { x: number; z: number; r: number }[];
+}
+/** `full`: MAX_ACTIVE_TALES reached. Tales whose time has not come are not offered at all, except for want of a level. */
+export interface TaleOffer { id: string; status: 'available' | 'active' | 'ready' | 'level' | 'full' }
 
 /** Things the client can press F on. Sent as entities of kind 'npc' or 'object'; `d` is one of these. */
 export type InteractableId = 'elder' | 'merchant' | 'guard' | 'villager' | 'supply_crate' | 'storehouse_chest' | 'siege_engine' | 'war_standard'
@@ -299,15 +311,15 @@ export type ServerMsg =
   /** The whole quest log whenever any part of it changes. */
   | { t: 'quests'; log: WireQuest[]; /** Carrying a supply crate for this quest: slower, dropped on death. */ carrying: string | null }
   /** Somebody with a name answers. The client closes the dialog by itself when one walks away. */
-  | { t: 'talk'; npc: number; who: PersonId; text: string; quests: QuestOffer[]; services: Service[] }
+  | { t: 'talk'; npc: number; who: PersonId; text: string; tales: TaleOffer[]; services: Service[] }
   /** A merchant's counter. Stock and prices are shared data (VENDORS, vendorGear). null = closed (walked away). */
   | { t: 'shop'; npc: number; vendor: VendorId | null; /** Sold a moment ago, newest first; costs what was paid for it. */ buyback: ItemInstance[] }
   /** Lessons are shared data (LESSONS), what is known is in `self`. */
   | { t: 'trainer'; npc: number; open: boolean }
   /** Places seen so far. On joining, and when one is added. */
   | { t: 'places'; seen: AreaId[] }
-  /** Tales handed in so far. On joining, and after every one. */
-  | { t: 'told'; tales: string[] }
+  /** The whole log of tales whenever any part of it changes, and the ids of those that are done. */
+  | { t: 'tales'; log: WireTale[]; done: string[] }
   /** Answer to interacting with a quest giver. */
   | { t: 'offers'; npc: number; node: NodeId; quests: QuestOffer[] }
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' }

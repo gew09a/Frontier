@@ -3,7 +3,7 @@
  * its neighbours, so rendering, UI, audio and netcode can evolve independently.
  */
 import type * as THREE from 'three';
-import type { MobAffix,
+import type { AreaId, MobAffix, PersonId, Service, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId,
 } from '@frontier/shared';
 
@@ -43,6 +43,11 @@ export interface PredictedCast { abil: string; start: number; end: number; confi
 export interface WorldView { readonly day: number; readonly dayMs: number; readonly nodes: ReadonlyMap<NodeId, WireNode> }
 export interface QuestView { readonly log: readonly WireQuest[]; /** Quest whose supply crate I am carrying. */ readonly carrying: string | null }
 
+/** Tales in my log, and those already told. A new object after every change. */
+export interface TaleView { readonly log: readonly WireTale[]; readonly done: ReadonlySet<string> }
+/** The counter I am standing at. Stock and prices are shared data. A new object after every change. */
+export interface ShopView { readonly npc: number; readonly vendor: VendorId; readonly buyback: readonly ItemInstance[] }
+
 /** What lies in my storehouse. A new object after every change. */
 export interface BankView { readonly items: readonly ItemInstance[]; readonly size: number }
 
@@ -74,6 +79,15 @@ export interface ClientState {
   readonly quests: QuestView;
   /** null while I am not standing at an open storehouse. */
   readonly bank: BankView | null;
+  readonly tales: TaleView;
+  /** The area of Briarvale I am in; null elsewhere and in open country. Sticky at the border. */
+  readonly area: AreaId | null;
+  /** Areas I have been to. */
+  readonly seen: ReadonlySet<AreaId>;
+  /** null while no merchant is serving me. */
+  readonly shop: ShopView | null;
+  /** Entity id of the trainer who is teaching me; null while none is. Lessons are shared data, what I know is self.known. */
+  readonly trainer: number | null;
   /** Every siege in the world, also while I am elsewhere. New arrays after every 'sieges' message; empty in peace. */
   readonly sieges: readonly WireSiege[];
   readonly modifiers: readonly WireModifier[];
@@ -100,6 +114,17 @@ export interface Intents {
   quest(action: 'accept' | 'abandon' | 'turnin', questId: string): void;
   /** Between bag and storehouse; the answer is a new state.bank and state.inv. */
   bank(action: 'deposit' | 'withdraw', uid: string): void;
+  /** Something other than a quest from the person I am talking to. Answers: state.shop, state.trainer, or an aura. */
+  service(npc: number, what: Service): void;
+  /** A good, or the uid of a piece on sale. */
+  buy(id: string, n?: number): void;
+  /** A good, or the uid of something in the bag. */
+  sell(id: string, n?: number): void;
+  buyBack(uid: string): void;
+  sellJunk(): void;
+  train(abil: string): void;
+  /** Eat or drink. */
+  useGood(id: string): void;
   respawn(): void;
   chat(text: string): void;
   dev(cmd: import('@frontier/shared').DevCommand): void;
@@ -131,6 +156,16 @@ export type ClientEvent =
   | { e: 'local:sieges' }
   /** A quest giver answered: open the dialog. */
   | { e: 'local:offers'; npc: number; node: NodeId; quests: readonly QuestOffer[] }
+  /** Somebody with a name answered: open the dialog. */
+  | { e: 'local:talk'; npc: number; who: PersonId; text: string; tales: readonly TaleOffer[]; services: readonly Service[] }
+  /** state.tales has been replaced. */
+  | { e: 'local:tales' }
+  /** state.shop has been replaced: opened, changed, or closed. */
+  | { e: 'local:shop' }
+  /** state.trainer has changed. */
+  | { e: 'local:trainer' }
+  /** state.seen has been replaced. */
+  | { e: 'local:places' }
   | { e: 'local:notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { e: 'local:chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' };
 

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {
   ABILITIES, abilitiesForClass, CLASSES, ENEMIES, ENEMY_ABILITIES, GCD_MS, playerStats, rollItem, SANDBOX, xpToNext,
   FRONTIER, initialNodeStates, NODE_IDS, nodeAt, RUIN_RECLAIM_XP, TIER_XP, tierCap, xpRate,
-  type CastFailReason, type ClassId, type EnemyId, type EntityFull, type InventoryState, type NodeId, type NodeState, type NodeStates, type Rarity, type SelfState, type WireAura, type WireModifier, type WireNode, type WireQuest, type WireSiege,
+  type CastFailReason, type ClassId, type EnemyId, type EntityFull, type InventoryState, type NodeId, type NodeState, type NodeStates, type Rarity, type SelfState, type WireAura, type WireModifier, type WireNode, type WireQuest, type WireSiege, untaughtKnown,
 } from '@frontier/shared';
 import type { ClientEntity, ClientSettings, ClientState, EventBus, GameContext, Intents, PredictedCast } from '../../contracts.ts';
 import { createEventBus } from '../../game/EventBus.ts';
@@ -59,7 +59,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     };
   };
 
-  const empty: InventoryState = { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {} };
+  const empty: InventoryState = { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {} };
   const state: Fake['state'] = {
     connected: true, zone: 'sandbox', zoneDef: SANDBOX, entities: new Map<number, ClientEntity>(), me: null!, classId: null, self: null!, inv: empty,
     targetId: null, hoverId: null, ping: 38, dev: true, ephemeral: true,
@@ -67,7 +67,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     get gcdStart() { return gcd.start; }, get gcdEnd() { return gcd.end; },
     cooldownEnd: (a: string) => cds.get(a) ?? 0,
     get cast() { return cast; }, queued: null as string | null,
-    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], bank: null, currentNode: null, interactId: null,
+    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], bank: null, currentNode: null, interactId: null, tales: { log: [], done: new Set() }, area: null, seen: new Set(), shop: null, trainer: null,
   } as unknown as Fake['state'];
 
   const finish = (completed: boolean) => {
@@ -78,6 +78,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     bus.emit({ e: 'local:castEnd', abil: c.abil, completed });
   };
   const intents: Intents = {
+    service() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {},
     castSlot(slot) { const a = abilitiesForClass(state.classId!).find((d) => d.slot === slot); if (a) intents.castAbility(a.id); },
     castAbility(abil) {
       const def = ABILITIES[abil]!;
@@ -178,7 +179,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
       state.entities.set(me.id, me);
       state.self = {
         res: CLASSES[classId].resource.max * 0.55, mres: CLASSES[classId].resource.max, xp: xpToNext(level) * 0.42, xpNext: xpToNext(level), gcdEnd: 0, cds: {}, auto: true, combat: true,
-        stats: { power: s.power, armor: s.armor, crit: s.crit }, threat: 0, queued: null,
+        stats: { power: s.power, armor: s.armor, crit: s.crit }, threat: 0, queued: null, known: untaughtKnown(classId, level),
       };
     },
     enemy(def, x, z, o = {}) {

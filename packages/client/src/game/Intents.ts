@@ -1,5 +1,5 @@
 import {
-  ABILITIES, abilitiesForClass, lineOfSightBlocked,
+  ABILITIES, THINGS, abilitiesForClass, lineOfSightBlocked,
   type CastFailReason, type ClientMsg, type CollisionWorld, type PlayerAbilityDef,
 } from '@frontier/shared';
 import type { EventBus, Intents } from '../contracts.ts';
@@ -14,7 +14,7 @@ import type { LocalPlayer } from './LocalPlayer.ts';
 import type { GameEntity, GameState } from './State.ts';
 
 /** What the server calls the wait before a thing gives way. */
-const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard' };
+const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard', ...Object.fromEntries(Object.keys(THINGS).map((t) => [t, `use_${t}`])) };
 
 export interface GameIntents extends Intents {
   /** Shift+slot: use the ability on yourself where that makes sense. */
@@ -214,6 +214,13 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     destroyItem(uid) { send({ t: 'destroyItem', uid }); },
     quest(action, questId) { send({ t: 'quest', action, questId }); },
     bank(action, uid) { send({ t: 'bank', action, uid }); },
+    service(npc, what) { send({ t: 'service', npc, what }); },
+    buy(id, n) { send({ t: 'trade', action: 'buy', id, ...(n ? { n } : {}) }); },
+    sell(id, n) { send({ t: 'trade', action: 'sell', id, ...(n ? { n } : {}) }); },
+    buyBack(uid) { send({ t: 'trade', action: 'buyback', id: uid }); },
+    sellJunk() { send({ t: 'sellJunk' }); },
+    train(abil) { send({ t: 'train', abil }); },
+    useGood(id) { send({ t: 'useGood', id }); },
     respawn() { send({ t: 'respawn' }); },
     chat(text) { const s = text.trim().slice(0, 200); if (s) send({ t: 'chat', text: s }); },
     dev(cmd) { if (state.dev) send({ t: 'dev', cmd }); },

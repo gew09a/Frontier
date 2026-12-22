@@ -352,6 +352,7 @@ export class CastPredictor {
     if (!this.env.alive()) return 'dead';
     if (this.stunned()) return 'stunned';
     if (this.env.level() < def.levelReq) return 'level';
+    if (!this.env.self()?.known[def.id]) return 'untrained';
     const t = this.env.checkTarget(def, target);
     if (t) return t;
     const self = this.env.self();

@@ -1,4 +1,4 @@
-import type { ClassId } from '@frontier/shared';
+import type { ClassId, ZoneId } from '@frontier/shared';
 import type { ConnectionStatus } from '../../net/Connection.ts';
 import { ApiError, type AccountApi, type Character, type Roster } from './api.ts';
 import { createCreateScreen } from './create.ts';
@@ -30,7 +30,7 @@ export interface AccountFlowDeps {
   store: SessionStore;
   /** Who stands in the scene behind the panel. */
   cast(who: ClassId | 'everyone'): void;
-  enter(who: { token: string; characterId: string }): void;
+  enter(who: { token: string; characterId: string }, zone: ZoneId): void;
   /** Give up on a connection that did not come about. */
   abort(): void;
 }
@@ -130,7 +130,7 @@ export function createAccountFlow(d: AccountFlowDeps): Front {
         store.rememberCharacter(c.id);
         entering = screen;
         screen.busy(true);
-        d.enter({ token: session!.token, characterId: String(c.id) });
+        d.enter({ token: session!.token, characterId: String(c.id) }, c.zone);
       },
       onCreate: () => create(true),
       onDelete: remove,

@@ -1,6 +1,6 @@
 import { CLASS_IDS, type ClassId, type SceneId } from '@frontier/shared';
 
-const SCENES: readonly SceneId[] = ['combat_sandbox', 'player_town', 'frontier_skirmish', 'active_siege', 'ai_stronghold'];
+const SCENES: readonly SceneId[] = ['briarvale', 'combat_sandbox', 'player_town', 'frontier_skirmish', 'active_siege', 'ai_stronghold'];
 
 export type Quality = 'auto' | 'low' | 'high';
 

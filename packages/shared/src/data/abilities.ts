@@ -1,3 +1,4 @@
+import { THINGS, type ThingId } from '../vale/things.ts';
 import type { AbilityDef, ClassId, PlayerAbilityDef } from './types.ts';
 
 /**
@@ -150,7 +151,14 @@ export function abilitiesForClass(classId: ClassId): PlayerAbilityDef[] {
  * Casts the server starts for a player who uses something in the world. They are on no hotbar and
  * are never requested by id: the client learns of them through `castStart` and its own entity's `cast`.
  */
-export const WORLD_ABILITIES: Readonly<Record<'use_crate' | 'use_engine', AbilityDef>> = {
+const work = (id: string, name: string, castMs: number): AbilityDef => ({
+  id, name, desc: '', school: 'physical', target: 'none', area: { k: 'single' }, range: 0, castMs, cooldownMs: 0, gcd: false, cost: 0,
+  projectileSpeed: 0, impactDelayMs: 0, effects: [], breaksOnDamage: true, fx: { cast: 'channel', tier: 'small' },
+});
+/** Working on a thing for a tale: `use_` and its ThingId (see vale/things.ts). */
+const THING_WORK = Object.fromEntries(Object.values(THINGS).map((t) => [`use_${t.id}`, work(`use_${t.id}`, t.doing, t.ms)])) as Record<`use_${ThingId}`, AbilityDef>;
+export const WORLD_ABILITIES: Readonly<Record<'use_crate' | 'use_engine' | `use_${ThingId}`, AbilityDef>> = {
+  ...THING_WORK,
   use_crate: {
     id: 'use_crate', name: 'Lifting a crate', desc: '', school: 'physical', target: 'none', area: { k: 'single' }, range: 0, castMs: 2000, cooldownMs: 0, gcd: false, cost: 0,
     projectileSpeed: 0, impactDelayMs: 0, effects: [], breaksOnDamage: true, fx: { cast: 'channel', tier: 'small' },

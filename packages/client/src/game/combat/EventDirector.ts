@@ -84,7 +84,7 @@ const abilityOf = (id: string | null) => (id === null ? undefined : ABILITIES[id
 function subject(ev: GameEvent): number {
   switch (ev.e) {
     case 'dmg': case 'heal': case 'aura': return ev.dst;
-    case 'death': case 'respawn': case 'evade': case 'level': case 'dash': case 'aggro': return ev.id;
+    case 'death': case 'respawn': case 'evade': case 'level': case 'dash': case 'aggro': case 'consume': return ev.id;
     case 'castStop': return ev.src;
     default: return -1;
   }
@@ -100,7 +100,8 @@ export function timeline(ev: GameEvent, selfId: number): Line {
     case 'aggro': return ev.target === selfId ? 'now' : 'past';
     case 'death': return ev.id === selfId || ev.by === selfId ? 'now' : 'past';
     case 'dash': case 'respawn': case 'evade': return ev.id === selfId ? 'now' : 'past';
-    case 'level': case 'xp': case 'loot': case 'say': return 'now';
+    case 'consume': return ev.id === selfId ? 'now' : 'past';
+    case 'level': case 'xp': case 'loot': case 'say': case 'learned': case 'discovered': return 'now';
   }
 }
 

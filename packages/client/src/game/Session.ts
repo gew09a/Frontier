@@ -194,6 +194,11 @@ export function createSession(d: SessionDeps): Session {
       case 'world': onNodes(m); break;
       case 'quests': state.setQuests(m); bus.emit({ e: 'local:quests' }); break;
       case 'bank': state.bank = m.items ? { items: m.items, size: m.size } : null; bus.emit({ e: 'local:bank' }); break;
+      case 'talk': bus.emit({ e: 'local:talk', npc: m.npc, who: m.who, text: m.text, tales: m.tales, services: m.services }); break;
+      case 'tales': state.tales = { log: m.log, done: new Set(m.done) }; bus.emit({ e: 'local:tales' }); break;
+      case 'places': state.seen = new Set(m.seen); bus.emit({ e: 'local:places' }); break;
+      case 'shop': state.shop = m.vendor ? { npc: m.npc, vendor: m.vendor, buyback: m.buyback } : null; bus.emit({ e: 'local:shop' }); break;
+      case 'trainer': state.trainer = m.open ? m.npc : null; bus.emit({ e: 'local:trainer' }); break;
       case 'sieges': state.sieges = m.sieges; state.modifiers = m.modifiers; bus.emit({ e: 'local:sieges' }); break;
       case 'offers': bus.emit({ e: 'local:offers', npc: m.npc, node: m.node, quests: m.quests }); break;
       case 'chat': bus.emit({ e: 'local:chat', from: m.from, text: m.text, ch: m.ch }); break;

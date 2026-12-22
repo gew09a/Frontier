@@ -2,7 +2,7 @@ import { rollItem, type GearSlot, type ItemInstance, type Rarity } from './items
 import { hashString, mulberry32 } from '../rng.ts';
 import type { AreaId } from '../vale/terrain.ts';
 import type { PersonId } from '../vale/people.ts';
-import type { ThingId } from '../vale/wild.ts';
+import type { ThingId } from '../vale/things.ts';
 import type { EnemyId } from './enemies.ts';
 import type { ClassId } from './types.ts';
 

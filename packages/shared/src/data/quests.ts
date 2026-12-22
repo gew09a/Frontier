@@ -1,7 +1,6 @@
 import { NODES, neighbors, type NodeId } from './nodes.ts';
-import type { TaleDef } from './tales.ts';
 
-/** Quests are data. Node quests always exist while their conditions hold; siege quests are rows created per siege. */
+/** The quests of the frontier are data. (Briarvale tells its own: see tales.ts.) Node quests always exist while their conditions hold; siege quests are rows created per siege. */
 
 export type QuestObjective =
   /** Kill anything hostile (or a specific enemy) inside the quest node's influence. */
@@ -13,8 +12,7 @@ export type QuestObjective =
 
 export type QuestKind = 'cull' | 'supply' | 'reclaim' | 'raid' | 'siege_supply' | 'siege_sabotage' | 'siege_clear';
 
-/** What elders ask for in the frontier. */
-export interface NodeQuestDef {
+export interface QuestDef {
   id: string;
   kind: QuestKind;
   name: string;
@@ -30,18 +28,14 @@ export interface NodeQuestDef {
   siegeId?: string;
 }
 
-/** Anything that can be in a quest log. `kind: 'tale'` tells the two apart. */
-export type QuestDef = NodeQuestDef | TaleDef;
-export const isTale = (q: QuestDef): q is TaleDef => q.kind === 'tale';
-
 const xp = (level: number, weight: number) => Math.round((90 + 42 * level) * weight);
 
 /** Standing quests for one node, given what the world currently looks like. */
-export function nodeQuests(id: NodeId, state: { ruined: boolean; owner: string }): NodeQuestDef[] {
+export function nodeQuests(id: NodeId, state: { ruined: boolean; owner: string }): QuestDef[] {
   const def = NODES[id];
   if (def.kind === 'heartland' || state.owner === 'ai') return [];
   const lvl = def.mobLevel[0];
-  const out: NodeQuestDef[] = [];
+  const out: QuestDef[] = [];
   if (state.ruined) {
     out.push({ id: `reclaim:${id}`, kind: 'reclaim', name: `Reclaim ${def.name}`, text: `${def.name} lies in ruins. Drive the raiders out of the rubble so it can be rebuilt.`, giver: id, node: id, objective: { t: 'kill', enemy: null, count: 8 }, minLevel: 1, rewards: { xp: xp(lvl, 1.3), nodeXp: 120, item: true } });
     return out;
@@ -54,7 +48,7 @@ export function nodeQuests(id: NodeId, state: { ruined: boolean; owner: string }
   return out;
 }
 
-export function siegeQuest(siegeId: string, seq: number, template: 'supply' | 'sabotage' | 'clear', node: NodeId, custom?: { title: string; flavor: string }): NodeQuestDef {
+export function siegeQuest(siegeId: string, seq: number, template: 'supply' | 'sabotage' | 'clear', node: NodeId, custom?: { title: string; flavor: string }): QuestDef {
   const def = NODES[node];
   const lvl = def.mobLevel[1];
   const base = { id: `${siegeId}:q${seq}`, giver: node, node, minLevel: 1, siegeId, rewards: { xp: xp(lvl, 1.2), nodeXp: 40, item: false } };
