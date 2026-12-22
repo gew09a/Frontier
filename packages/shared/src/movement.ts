@@ -121,9 +121,11 @@ export const headingOf = (cmd: { mx: number; mz: number; yaw: number }): number 
 /** Start a dash covering `distance` metres over `seconds` in world direction (dx, dz). */
 export function startDash(s: MoveState, dx: number, dz: number, distance: number, seconds: number, hop = 0): void {
   const m = Math.hypot(dx, dz) || 1;
-  const v = distance / seconds;
+  // Whole steps at full speed and one that hands over, and the clock runs out in the middle of that one:
+  // rounded on its way over the wire it must not come to a step more or less, which for a blink is over a metre.
+  const steps = Math.max(1, Math.round(seconds / INPUT_DT)), v = distance / (steps * INPUT_DT);
   s.dashVx = (dx / m) * v;
   s.dashVz = (dz / m) * v;
-  s.dashT = seconds;
+  s.dashT = (steps + 0.5) * INPUT_DT;
   if (hop > 0) { s.vy = hop; s.grounded = false; }
 }

@@ -126,11 +126,16 @@ export class Player {
     const { self, me } = this.bot, a = ABILITIES[id]!, at = this.bot.serverNow();
     return me.lvl >= a.levelReq && self.res >= a.cost && (self.cds[id] ?? 0) <= at && (!a.gcd || self.gcdEnd <= at + 150);
   }
+  /** Until when the spell pressed last takes, as far as this side knows. */
+  private busyUntil = 0;
   private press(id: string, target: number | null): boolean {
     const now = performance.now();
     if (now - this.pressedAt < 220 || !this.ready(id)) return false;
     const cast = this.bot.me.cast;
     if (cast && cast.end > this.bot.serverNow() + 150 && ABILITIES[id]!.gcd) return false;
+    // Off the global cooldown, but not in the middle of a spell, not even one the server has not answered yet.
+    if (!ABILITIES[id]!.gcd && now < this.busyUntil) return false;
+    if (ABILITIES[id]!.castMs > 0) this.busyUntil = now + ABILITIES[id]!.castMs + 300;
     this.pressedAt = now;
     if (ABILITIES[id]!.castMs > 0) this.bot.stop();
     this.bot.cast(id, target);

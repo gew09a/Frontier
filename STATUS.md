@@ -16,7 +16,10 @@ All five parts' failures were run again on the final code and pass.
 | M5 Sieges | Won and lost in the browser. A siege can only be decided in its last stage, however hard one side pushes. Gear and bank untouched by defeat. |
 | M6 Dungeon master | Hashes of every world table stay identical until a human approves. The enemy never builds by itself. |
 | M7 Scale | 30 players for 4 min over real sockets: 113 quests, 32 reconnects, 0 differences between client and server, worst correction 0.06 cm, tick p95 10 ms (budget 50), database equals memory. |
+| M8.1 Class kits | Time for a level 1 boar: warrior 5.7 s (was 6.9), mage 5.1, ranger 5.6. The mage has one heal, and Blink and Meteor instead of the other two; nobody blinks through a wall (server test). A guard in his stance no longer beats Morghul alone. Old characters get the new spell for the lesson they had paid for. |
 | M8 Starting zone and look | 295 enemies of 20 kinds, 34 quests, 21 people, 9 kinds of things to find. All quests can be finished in order (server test). Balance bands for three classes with the gear and lessons they have at that point. A browser takes a quest, buys, sells, learns, fights, opens the map and hands in (`m8-briarvale.spec.ts`). Trades are checked on the server and saved in one transaction. |
+
+**Class kits (M8.1).** Full gate on 2026-12-22, 57 min: 13 of 16 parts green at once. Two of the other three only had to be told about the new kits (a hard-coded health, a taunt that is now on 5) and pass. The third found a real one: over a slow line a dash could come out one step longer or shorter in the browser than on the server, 1.3 m for a blink, until the next message put it right. It's fixed and has a test. In the load test after that, one of 143,083 messages still moved somebody by 11 cm; see the long soak below.
 
 Tests in the full run: 1130 (unit, server, persistence, restart), 14 load-test checks, all production checks, all browser specs M1–M8.
 
@@ -34,7 +37,7 @@ Tests in the full run: 1130 (unit, server, persistence, restart), 14 load-test c
 - The first quest is tight for someone who never dodges: a scripted beginner survived every time, but once with 1% health.
 - Time does not advance while the server is down; quest cooldowns pause too.
 - A crash can lose about 10 s of activity counters (telemetry only). A crash *during* a database outage loses what happened since the outage began; the server stops itself after 60 s without a database.
-- There is no party system: group heals reach everybody friendly within range.
+- There is no party system, and since the class changes nobody can heal more than one person at a time.
 - WebGPU: the renderer is created in one place, but about 15 files contain WebGL shader code that would have to be ported.
 - No password change or reset. The admin key is shared, so the audit log cannot tell game masters apart.
 - When many enemies stack up, name plates can still touch.
