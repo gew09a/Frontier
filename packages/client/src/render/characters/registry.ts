@@ -23,8 +23,10 @@ import { silkmother, spiderling, spinner } from './bodies/spiders.ts';
 import { eggSac, fishingNet, lostHen, moonpetal, powderKeg, restlessGrave, seedSack, stolenCrate, wolfSnare } from './bodies/things.ts';
 import { warrior } from './bodies/warrior.ts';
 import { greymaw, wolf } from './bodies/wolves.ts';
+import { MONSTERS } from './registryMonsters.ts';
 
 const DEFS: Readonly<Record<string, CharacterDefinition>> = {
+  ...MONSTERS,
   warrior, mage, ranger, skirmisher, cultist, brute, champion, cinderling, commander, worldboss, villager, guard, elder, merchant,
   boar, wolf, greymaw, bear, spinner, spiderling, silkmother, burrowkin, fusetosser, tallowick,
   bogling, bogling_caller: boglingCaller, mudwallow, cutthroat, poacher, rusk,

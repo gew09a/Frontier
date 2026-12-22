@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { layBeast, layCrawler, type BeastPlan, type CrawlerPlan } from './plans.ts';
 import { layFlyer } from './wings/plan.ts';
+import { layMore, type MoreDrive, type MorePlan } from './plansMore.ts';
 
 /**
  * Rest pose: standing straight, arms and legs hanging along -y, every bone axis-aligned. Limb
@@ -45,7 +46,9 @@ export type Drive =
   /** Beats like a wing about the long axis of its owner: `side` -1 right, +1 left. For small things; real wings have a motor. */
   | { k: 'flap'; side: -1 | 1; rate: number; amp: number; rise?: number }
   /** Scaled by the view with cast intensity. */
-  | { k: 'glow' } | { k: 'none' };
+  | { k: 'glow' } | { k: 'none' }
+  /** Tails, whirls, orbits, lightning: see plansMore.ts. */
+  | MoreDrive;
 
 export interface ExtraBone { name: string; parent: BoneName | string; /** Rest position in model space. */ pos: readonly [number, number, number]; drive: Drive }
 
@@ -58,7 +61,7 @@ export interface RigSpec {
   /** Knees bend this way: 1 forward (default), -1 digitigrade look handled by foot geometry. */
   extras?: readonly ExtraBone[];
   /** Four or eight legs: joints are laid out from this instead, and another motor drives them. See plans.ts. */
-  plan?: BeastPlan | CrawlerPlan;
+  plan?: BeastPlan | CrawlerPlan | MorePlan;
 }
 
 export interface Rig {
@@ -85,7 +88,9 @@ export function createRig(spec: RigSpec): Rig {
   const at = (p: number, x: number, y: number, z: number) => { parents.push(p); rest.push(x, y, z); };
   const index: Record<string, number> = { ...B };
   const more = (name: string, p: number, x: number, y: number, z: number): number => { index[name] = names.length; names.push(name); at(p, x, y, z); return index[name]; };
-  if (spec.plan?.k === 'beast') { layBeast(spec.plan, at, more); if (spec.plan.flyer) layFlyer(spec.plan, spec.plan.flyer, more, (bone, p) => { parents[bone] = p; }); } else if (spec.plan) layCrawler(spec.plan, at, more); else layBiped(spec, at);
+  if (spec.plan?.k === 'beast') { layBeast(spec.plan, at, more); if (spec.plan.flyer) layFlyer(spec.plan, spec.plan.flyer, more, (bone, p) => { parents[bone] = p; }); }
+  else if (spec.plan?.k === 'crawler') layCrawler(spec.plan, at, more);
+  else if (!spec.plan || !layMore(spec, spec.plan, at, more)) layBiped(spec, at);
 
   const extras: Rig['extras'] = [];
   for (const e of spec.extras ?? []) {
