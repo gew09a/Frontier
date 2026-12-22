@@ -36,3 +36,18 @@ export function tailParts(b: Body, n: number, len: number, r0: number, r1: numbe
     if (o.fin) b.part(`tail${i}`, join(...[0.15, 0.5, 0.85].map((t) => horn([[0, -len * t, -a * 0.8], [0, -len * t - 0.03, -a * 1.5], [0, -len * t - 0.09, -a * 1.9]], a * 0.42, 4))), o.fin);
   }
 }
+
+/** The same body, deaf to anything said about certain bones: a leg that is somewhere else now, a hand under a hook. */
+export const without = (b: Body, ...gone: readonly string[]): Body => ({ ...b, get triangles() { return b.triangles; }, part(bone, poly, paint, w) { if (!gone.includes(bone)) b.part(bone, poly, paint, w); } });
+/** Coat closed at the back and open in front: breast, waist, collar. Skirts hang from their own bones. */
+export function coatTop(b: Body, cloth_: Paint, collar: Paint, o: { fat?: number; open?: number; collarH?: number } = {}): void {
+  const f = o.fat ?? 0, g = o.open ?? 0.4, H = o.collarH ?? 0.46, arc: [number, number] = [0.4, 5.88];
+  b.part('chest', loft([{ y: -0.05, rx: 0.225 + f, rz: 0.18 + f * 1.3, open: g }, { y: 0.12, rx: 0.27 + f * 0.7, rz: 0.205 + f, z: 0.01, open: g + 0.05 }, { y: 0.26, rx: 0.24 + f * 0.4, rz: 0.17 + f * 0.4, open: g + 0.04 }, { y: 0.33, rx: 0.15, rz: 0.14, open: g }], { n: 12, arc, thick: 0.03 }), cloth_);
+  b.part('spine', loft([{ y: -0.08, rx: 0.215 + f, rz: 0.18 + f * 1.4, open: g - 0.1 }, { y: 0.18, rx: 0.225 + f, rz: 0.178 + f * 1.4, open: g - 0.02 }], { n: 12, arc, thick: 0.028 }), cloth_);
+  b.part('chest', loft([{ y: 0.24, rx: 0.19, rz: 0.17, open: 0.6 }, { y: (0.24 + H) / 2 + 0.01, rx: 0.22, rz: 0.2, tz: -0.3, open: 0.7 }, { y: H, rx: 0.25, rz: 0.23, tz: -0.4, open: 0.9 }], { n: 10, arc: [0.6, 5.68], thick: 0.026 }), collar);
+}
+export const COAT_BONES: readonly ExtraBone[] = [strip('tailR', 'hips', [-0.16, 0.92, -0.02], { side: -0.05, back: 0.04 }), strip('tailL', 'hips', [0.16, 0.92, -0.02], { side: 0.05, back: 0.04 }), strip('tailB', 'hips', [0, 0.92, -0.15], { back: 0.1, stiff: 24 })];
+export function coatSkirts(b: Body, len: number, c: Paint, o: { w?: number; hem?: number } = {}): void {
+  const k = o.w ?? 1;
+  for (const [n, yaw, w] of [['tailR', -1.35, 0.3], ['tailL', 1.35, 0.3], ['tailB', Math.PI, 0.42]] as const) b.part(n, panel(w * k, w * 1.5 * k, len, yaw, { hem: o.hem ?? 0.06, rows: 6, seed: yaw }), { ...c, fade: [-len * 1.15, 0, 0.72] });
+}
