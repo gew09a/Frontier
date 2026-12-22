@@ -43,7 +43,7 @@ export function dodge(a: Arena, s: SimPlayer, skill: Skill): boolean {
 /** An ability as this player has it, or null while they do not. */
 export function mine(s: SimPlayer, abil: string): Ability | null {
   const def = ABILITIES[abil]!;
-  if (s.p.level < def.levelReq || (!s.p.build.known[abil] && (def.talent || s.p.skills !== null))) return null;
+  if (!s.p.build.known[abil] && (def.talent || s.p.skills !== null || s.p.level < def.levelReq)) return null;
   return resolveAbility(abil, s.p.build);
 }
 export function ready(a: Arena, s: SimPlayer, abil: string): boolean {

@@ -2,6 +2,8 @@ import { THINGS, type ThingId } from '../vale/things.ts';
 import { MAGE } from './abilities/mage.ts';
 import { RANGER } from './abilities/ranger.ts';
 import { WARRIOR } from './abilities/warrior.ts';
+import { AURAS } from './auras.ts';
+import { FIELDS } from './fields.ts';
 import type { AbilityDef, ClassId, PlayerAbilityDef } from './types.ts';
 
 /**
@@ -40,3 +42,7 @@ export const WORLD_ABILITIES: Readonly<Record<'use_crate' | 'use_engine' | `use_
     projectileSpeed: 0, impactDelayMs: 0, effects: [], breaksOnDamage: true, fx: { cast: 'channel', tier: 'medium' },
   },
 };
+
+/** Abilities whose damage comes from what they leave on the ground, or from the body itself, again and again. Each time it is a small thing. */
+const STEADY = new Set(Object.values(ABILITIES).filter((a) => a.effects.some((f) => (f.t === 'field' && !FIELDS[f.field]!.trap) || (f.t === 'aura' && AURAS[f.aura]?.pulse !== undefined))).map((a) => a.id));
+export const isSteady = (abil: string | null): boolean => abil !== null && STEADY.has(abil);
