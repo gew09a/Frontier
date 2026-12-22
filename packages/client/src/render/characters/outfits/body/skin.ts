@@ -63,7 +63,7 @@ export function crown(b: Tailor, p: Person): void {
 export function locks(b: Tailor, p: Person): void {
   const hair: Paint = { c: p.hair, v: 0.09 }, tie: Paint = { c: PAL.leather, line: 0.6 };
   if (p.cut === 'bald') return;
-  const cap = (low: number, w = 0, back = 0): void => b.part('head', loft([{ y: low, rx: 0.1 + w * 0.7, rz: 0.055 + back * 0.6, z: -0.092 }, { y: Math.max(low + 0.04, 0.12), rx: 0.15 + w, rz: 0.1 + back, z: -0.068 }, { y: 0.27, rx: 0.157 + w * 0.7, rz: 0.13 + back, z: -0.04 }, { y: 0.31, rx: 0.12, rz: 0.11, z: -0.035 }], { n: 9 }), hair);
+  const cap = (low: number, w = 0, back = 0): void => b.part('head', loft([{ y: low, rx: 0.1 + w * 0.7, rz: 0.055 + back * 0.6, z: -0.092 }, { y: Math.max(low + 0.04, 0.12), rx: 0.15 + w, rz: 0.1 + back, z: -0.068 }, { y: 0.27, rx: 0.159 + w * 0.7, rz: 0.136 + back, z: -0.04 }, { y: 0.335, rx: 0.13, rz: 0.13, z: -0.03 }], { n: 9 }), hair);
   const burns = (len: number, r = 1): void => { for (const s of [-1, 1]) b.part('head', xf(loft([{ y: -len, r: 0.012, z: 0.02 }, { y: -len * 0.35, rx: 0.026 * r, rz: 0.05 * r }, { y: 0.09, rx: 0.03 * r, rz: 0.06 * r }], { n: 5 }), { p: [s * 0.146, 0.2, 0.034] }), hair); };
   switch (p.cut) {
     case 'crop': cap(0.07); burns(0.05); return;
@@ -94,7 +94,7 @@ export function locks(b: Tailor, p: Person): void {
       for (const s of [-1, 1]) b.part('head', xf(loft([{ y: -0.15, rx: 0.028, rz: 0.062, z: 0.012, tz: 0.2 }, { y: 0.0, rx: 0.042, rz: 0.075 }, { y: 0.13, rx: 0.036, rz: 0.075 }], { n: 6 }), { p: [s * 0.15, 0.13, 0.022] }), hair);
       return;
     case 'long':
-      b.part('head', warp(loft([{ y: -0.26, rx: 0.1, rz: 0.03, z: -0.14 }, { y: -0.14, rx: 0.15, rz: 0.055, z: -0.128 }, { y: 0.03, rx: 0.155, rz: 0.085, z: -0.09 }, { y: 0.2, rx: 0.165, rz: 0.125, z: -0.05 }, { y: 0.31, rx: 0.12, rz: 0.11, z: -0.035 }], { n: 9 }), (x, y, z) => [x, y - (y < -0.2 ? Math.abs(Math.sin(x * 40)) * 0.05 : 0), z]), hair);
+      b.part('head', warp(loft([{ y: -0.26, rx: 0.1, rz: 0.03, z: -0.14 }, { y: -0.14, rx: 0.15, rz: 0.055, z: -0.128 }, { y: 0.03, rx: 0.155, rz: 0.085, z: -0.09 }, { y: 0.2, rx: 0.167, rz: 0.13, z: -0.05 }, { y: 0.335, rx: 0.13, rz: 0.13, z: -0.03 }], { n: 9 }), (x, y, z) => [x, y - (y < -0.2 ? Math.abs(Math.sin(x * 40)) * 0.05 : 0), z]), hair);
       for (const s of [-1, 1]) b.part('head', xf(loft([{ y: -0.3, r: 0.006, z: 0.02 }, { y: -0.12, rx: 0.03, rz: 0.055 }, { y: 0.12, rx: 0.034, rz: 0.07 }], { n: 5 }), { p: [s * 0.15, 0.14, 0.02], r: [0, 0, s * 0.05] }), hair);
   }
 }

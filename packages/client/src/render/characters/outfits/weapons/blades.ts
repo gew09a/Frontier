@@ -5,8 +5,8 @@ import { blade, blaze_, cord_, edged, gold_, grip, guard, inlay, iron_, left, le
 
 /** Everything with an edge and no haft. */
 
-const held = (len: number, build: (b: Tailor) => void): Piece => ({ home: 'warrior', reach: { muzzle: { bone: 'handR', at: [0, 0, len] } }, build: (b) => b.own(() => build(b)) });
-const wings = (n: number, len: number, w: number, y: number, a0: number, a1: number): Poly => join(...[-1, 1].flatMap((s) => Array.from({ length: n }, (_, i) => { const t = i / Math.max(1, n - 1); return xf(xf(warp(feather(len * (1 - t * 0.4), w, 0), (x, q, z) => [x, q, z]), { r: [0, 0, -(a0 + (a1 - a0) * t)] }), { p: [0.02, y, 0], s: [s, 1, 1.5] }); })));
+export const held = (len: number, build: (b: Tailor) => void): Piece => ({ home: 'warrior', reach: { muzzle: { bone: 'handR', at: [0, 0, len] } }, build: (b) => b.own(() => build(b)) });
+export const wings = (n: number, len: number, w: number, y: number, a0: number, a1: number): Poly => join(...[-1, 1].flatMap((s) => Array.from({ length: n }, (_, i) => { const t = i / Math.max(1, n - 1); return xf(xf(warp(feather(len * (1 - t * 0.4), w, 0), (x, q, z) => [x, q, z]), { r: [0, 0, -(a0 + (a1 - a0) * t)] }), { p: [0.02, y, 0], s: [s, 1, 1.5] }); })));
 
 export const swords: readonly Piece[] = [
   held(0.95, (b) => {

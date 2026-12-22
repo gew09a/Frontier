@@ -6,11 +6,11 @@ import { blaze_, cord_, gold_, iron_, letters, oak, steel_, wood_ } from './form
 
 /** Bows, held in the left hand and drawn with the right. Limbs run along ±z of the hand, the string lies toward +y. */
 
-const bow = (build: (b: Tailor) => void): Piece => ({ home: 'ranger', reach: { muzzle: { bone: 'handL', at: [0, -0.1, 0] } }, build: (b) => b.own(() => build(b)) });
-const limbs = (b: Tailor, path: (s: number) => V3[], r: number[], paint: Paint, flat = 0.7, n = 5): void => { for (const s of [-1, 1]) b.part('handL', tube(path(s), r, n, flat), paint); };
-const handle = (b: Tailor, r: number, paint: Paint, len = 0.12): void => b.part('handL', tube([[0, -0.01, -len], [0, -0.014, 0], [0, -0.01, len]], [r * 0.85, r, r * 0.85], 6), paint);
-const band = (z: number, y: number, r: number, h = 0.03): Poly => xf(loft([{ y: -h / 2, r }, { y: h / 2, r }], { n: 6 }), { r: [Math.PI / 2, 0, 0], p: [0, y, z] });
-const pair = (f: (s: number) => Poly): Poly => join(f(-1), f(1));
+export const bow = (build: (b: Tailor) => void): Piece => ({ home: 'ranger', reach: { muzzle: { bone: 'handL', at: [0, -0.1, 0] } }, build: (b) => b.own(() => build(b)) });
+export const limbs = (b: Tailor, path: (s: number) => V3[], r: number[], paint: Paint, flat = 0.7, n = 5): void => { for (const s of [-1, 1]) b.part('handL', tube(path(s), r, n, flat), paint); };
+export const handle = (b: Tailor, r: number, paint: Paint, len = 0.12): void => b.part('handL', tube([[0, -0.01, -len], [0, -0.014, 0], [0, -0.01, len]], [r * 0.85, r, r * 0.85], 6), paint);
+export const band = (z: number, y: number, r: number, h = 0.03): Poly => xf(loft([{ y: -h / 2, r }, { y: h / 2, r }], { n: 6 }), { r: [Math.PI / 2, 0, 0], p: [0, y, z] });
+export const pair = (f: (s: number) => Poly): Poly => join(f(-1), f(1));
 
 export const bows: readonly Piece[] = [
   bow((b) => { limbs(b, (s) => [[0, -0.015, s * 0.06], [0.01, -0.03, s * 0.3], [-0.006, 0.02, s * 0.56], [0.008, 0.1, s * 0.78], [0, 0.17, s * 0.92]], [0.03, 0.032, 0.026, 0.02, 0.012], { ...wood_(b.pal), v: 0.14 }); handle(b, 0.036, cord_(b.pal)); b.part('handL', join(tube([[0, -0.02, 0.42], [0.03, -0.09, 0.47]], [0.012, 0.003], 4), tube([[0, 0.03, -0.62], [-0.03, -0.02, -0.68]], [0.01, 0.003], 4)), wood_(b.pal)); bowstring(b, [0.165, 0.9], mix(b.pal.hide, '#d8c49a', 0.6)); nocked(b, oak(b.pal), b.pal.metalDark, b.pal.pale, b.pal.main); }),

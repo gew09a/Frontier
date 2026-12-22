@@ -216,6 +216,8 @@ export interface CharacterDesc {
   gear?: Readonly<Partial<Record<string, string>>> | null;
   /** Players: do not make the clothes on the spot. Nobody is seen until they are done, a few frames later. */
   later?: boolean;
+  /** Stands on a stage of its own, not in the world: drawn in full however far away the player is. */
+  close?: boolean;
 }
 /** render/characters/index.ts exports `createCharacter: CreateCharacter`. */
 export type CreateCharacter = (desc: CharacterDesc) => CharacterView;

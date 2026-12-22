@@ -5,12 +5,11 @@ import { bows, quivers } from './bows.ts';
 import { classicBow, classicQuiver, classicShield, classicStaff, classicSword } from './classic.ts';
 import { axes, greataxes, maces, mauls } from './hafted.ts';
 import { orbs, staves, tomes, wands } from './magic.ts';
+import { NAMED } from './named.ts';
 import { shields } from './shields.ts';
 
 /** Six makes of every kind, crude first. */
 const MADE: Readonly<Record<WeaponType, readonly Piece[]>> = { sword: swords, axe: axes, mace: maces, dagger: daggers, wand: wands, bow: bows, greatsword: greatswords, greataxe: greataxes, maul: mauls, staff: staves, shield: shields, offblade: offblades, orb: orbs, tome: tomes, quiver: quivers };
-/** With a name and a story of their own. */
-export const NAMED: Readonly<Record<string, Piece>> = {};
 
 const makeOf = (style: string, kind: WeaponType): Piece | undefined => (style.startsWith(`${kind}_`) ? MADE[kind][(MAKES as readonly string[]).indexOf(style.slice(kind.length + 1))] : undefined);
 /** Built, or its nearest relative that is. A sword for the left hand hangs in the left hand. */

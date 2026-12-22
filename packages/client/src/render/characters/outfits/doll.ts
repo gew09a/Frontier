@@ -1,0 +1,100 @@
+import * as THREE from 'three';
+import { hashString, type ClassId } from '@frontier/shared';
+import { applyRendererGrade } from '../../materials/index.ts';
+import { definitionFor } from '../registry.ts';
+import { createCharacterView, type FrontierCharacter } from '../view.ts';
+import type { Looks } from './types.ts';
+
+/**
+ * Somebody in a window: a character in a set of looks, drawn into a canvas of its own and turned
+ * with the mouse (or the arrow keys, when the canvas has the focus). It draws only while it can be
+ * seen. The same body, clothes and paint as in the world: whoever stands here stands there.
+ */
+export interface DollOptions { classId: ClassId; /** Decides face and hair, exactly as in the world. */ name: string; looks?: Looks | null; /** Radians; 0 looks at you. */ yaw?: number; /** Weapon up instead of at ease. */ ready?: boolean }
+export interface Doll {
+  /** Slot → look, as `visibleGear()` gives it. Null: the class as everybody knows it. */
+  setLooks(looks: Looks | null): void;
+  setWho(classId: ClassId, name: string): void;
+  turn(by: number): void;
+  /** After the canvas has changed its size on the page. Also happens by itself. */
+  resize(): void;
+  /** False if there is no picture: no graphics context to be had. Everything else goes on working. */
+  readonly drawn: boolean;
+  dispose(): void;
+}
+
+const FRAME_S = 1 / 30, STILL = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
+/** Tall enough for a plume, a staff head and a shouldered greatsword. */
+const TALL = 2.75, WIDE = 1.75;
+const NO_DOLL: Doll = { setLooks() {}, setWho() {}, turn() {}, resize() {}, drawn: false, dispose() {} };
+
+export function createDoll(canvas: HTMLCanvasElement, o: DollOptions): Doll {
+  let gl: THREE.WebGLRenderer;
+  try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: false }); } catch (err) { console.warn('no paper doll', err); return NO_DOLL; }
+  applyRendererGrade(gl);
+  gl.setClearColor(0, 0);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(22, 1, 0.1, 40);
+  // The world's late sun, and a little light from behind so that dark cloth does not sink into a dark window.
+  const sun = new THREE.DirectionalLight('#ffe7c4', 2.5), back = new THREE.DirectionalLight('#8fa6e0', 0.9);
+  sun.position.set(-3.4, 4.6, 4.4); back.position.set(3, 3, -4);
+  const shade = new THREE.Mesh(new THREE.CircleGeometry(0.62, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#0d0a12', transparent: true, opacity: 0.34, depthWrite: false }));
+  scene.add(sun, back, new THREE.HemisphereLight('#b9c2e4', '#a07f6c', 1.9), shade);
+
+  let { classId, name } = o, looks = o.looks ?? null, yaw = o.yaw ?? 0.35, spin = 0, held: number | null = null, view: FrontierCharacter | null = null, raf = 0, last = 0, since = FRAME_S, w = 0, h = 0, gone = false;
+  const stand = (): void => {
+    view?.dispose();
+    view = createCharacterView(definitionFor(classId, 'player'), { kind: 'player', def: classId, seed: hashString(name), scale: 1, level: 1, gear: looks, close: true });
+    view.setCombat(o.ready ?? false);
+    scene.add(view.object);
+    since = FRAME_S;
+  };
+  const resize = (): void => {
+    const nw = canvas.clientWidth, nh = canvas.clientHeight;
+    if (nw < 2 || nh < 2 || (nw === w && nh === h)) return;
+    w = nw; h = nh;
+    gl.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); gl.setSize(w, h, false);
+    camera.aspect = w / h;
+    const t = Math.tan((camera.fov * Math.PI) / 360), d = Math.max(TALL / 2 / t, WIDE / 2 / (t * camera.aspect));
+    camera.position.set(0, TALL * 0.47 + d * 0.09, d); camera.lookAt(0, TALL * 0.44, 0); camera.updateProjectionMatrix();
+    since = FRAME_S;
+  };
+  const frame = (now: number): void => {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    // Not on the page, or its window is closed.
+    if (!canvas.isConnected || canvas.offsetParent === null || document.hidden) return;
+    resize();
+    if (held === null && Math.abs(spin) > 0.01) { yaw += spin * dt; spin *= Math.exp(-dt * 5); }
+    if ((since += dt) < FRAME_S || !view || w < 2 || gone) return;
+    view.object.rotation.y = yaw;
+    view.update(Math.min(0.1, since), STILL);
+    since = 0;
+    gl.render(scene, camera);
+  };
+  const down = (e: PointerEvent): void => { held = e.clientX; spin = 0; canvas.setPointerCapture(e.pointerId); };
+  const move = (e: PointerEvent): void => { if (held === null) return; const by = (e.clientX - held) * 0.011; held = e.clientX; yaw += by; spin = by * 24; };
+  const up = (): void => { held = null; };
+  const key = (e: KeyboardEvent): void => { const by = e.key === 'ArrowLeft' ? -0.35 : e.key === 'ArrowRight' ? 0.35 : 0; if (by) { yaw += by; e.preventDefault(); } };
+  const lost = (e: Event): void => { e.preventDefault(); gone = true; }, found = (): void => { gone = false; w = 0; };
+  const on: [string, EventListener][] = [['pointerdown', down as EventListener], ['pointermove', move as EventListener], ['pointerup', up], ['pointercancel', up], ['keydown', key as EventListener], ['webglcontextlost', lost], ['webglcontextrestored', found]];
+  for (const [n, f] of on) canvas.addEventListener(n, f);
+  canvas.style.touchAction = 'none';
+
+  stand();
+  resize();
+  raf = requestAnimationFrame((t) => { last = t; frame(t); });
+  return {
+    drawn: true, resize,
+    setLooks(next) { looks = next; view?.setGear(next); },
+    setWho(c, n) { if (c === classId && n === name) return; classId = c; name = n; stand(); },
+    turn(by) { yaw += by; },
+    dispose() {
+      cancelAnimationFrame(raf);
+      for (const [n, f] of on) canvas.removeEventListener(n, f);
+      view?.dispose(); view = null;
+      shade.geometry.dispose(); (shade.material as THREE.Material).dispose();
+      gl.dispose();
+    },
+  };
+}

@@ -8,12 +8,13 @@ import { blaze_, cord_, gold_, grip, iron_, letters, light_, oak, right, ring, s
 
 /** Staves, wands, and what goes with a wand. */
 
-const staff = (build: (b: Tailor) => void): Piece => ({ home: 'mage', reach: { muzzle: { bone: 'handR', at: [0, 0, 1.02] }, glows: ['glowS', 'glowL'] }, build: (b) => b.own(() => build(b)) });
+export const staff = (build: (b: Tailor) => void): Piece => ({ home: 'mage', reach: { muzzle: { bone: 'handR', at: [0, 0, 1.02] }, glows: ['glowS', 'glowL'] }, build: (b) => b.own(() => build(b)) });
 /** On the joint that floats: it turns and bobs by itself. Drawn round the origin. */
-const afloat = (b: Tailor, p: Poly, paint: Parameters<Tailor['part']>[2]): void => b.part('gem', toGrip(p), paint);
+export const afloat = (b: Tailor, p: Poly, paint: Parameters<Tailor['part']>[2]): void => b.part('gem', toGrip(p), paint);
 /** The broad side of a staff's head looks ahead and behind, where people are. */
-const face = (b: Tailor, p: Poly, paint: Parameters<Tailor['part']>[2]): void => right(b, xf(p, { r: [0, Math.PI / 2, 0] }), paint);
-const H = HEAD_OF_STAFF, root = (path: V3[], r: number): Poly => tube(path, path.map((_, i) => r * Math.max(0.12, 1 - (i / (path.length - 1)) ** 1.4)), 5);
+export const face = (b: Tailor, p: Poly, paint: Parameters<Tailor['part']>[2]): void => right(b, xf(p, { r: [0, Math.PI / 2, 0] }), paint);
+const H = HEAD_OF_STAFF;
+export const root = (path: V3[], r: number): Poly => tube(path, path.map((_, i) => r * Math.max(0.12, 1 - (i / (path.length - 1)) ** 1.4)), 5);
 const hoop = (r: number, t: number, o: { n?: number; from?: number; to?: number; flat?: number } = {}): Poly => { const n = o.n ?? 12, a = o.from ?? 0, c = o.to ?? Math.PI * 2; return tube(Array.from({ length: n + 1 }, (_, i): V3 => { const q = a + ((c - a) * i) / n; return [Math.cos(q) * r, 0, Math.sin(q) * r]; }), [t], 4, o.flat ?? 1); };
 
 export const staves: readonly Piece[] = [
@@ -53,7 +54,7 @@ export const wands: readonly Piece[] = [
 
 // ── In the left hand ────────────────────────────────────────────────────────────
 
-const off = (build: (b: Tailor) => void): Piece => ({ home: 'mage', build: (b) => b.own(() => build(b)) });
+export const off = (build: (b: Tailor) => void): Piece => ({ home: 'mage', build: (b) => b.own(() => build(b)) });
 const orb = (b: Tailor, p: Poly, paint: Parameters<Tailor['part']>[2]): void => b.part('orb', p, paint);
 export const orbs: readonly Piece[] = [
   // A river stone. It lies in the hand and does nothing.
@@ -66,7 +67,7 @@ export const orbs: readonly Piece[] = [
 ];
 
 /** Closed book standing in the fist, spine to the palm. */
-const book = (b: Tailor, w: number, h: number, d: number, cover: string, o: { metal?: string; edge?: number } = {}): { at: { p: V3; r: V3 } } => {
+export const book = (b: Tailor, w: number, h: number, d: number, cover: string, o: { metal?: string; edge?: number } = {}): { at: { p: V3; r: V3 } } => {
   const at = { p: [0.03, 0.1, 0.07] as V3, r: [-0.22, 0.5, 0.12] as V3 };
   b.part('handL', xf(join(xf(block(w, h, 0.02, { bev: 0.005 }), { p: [0, 0, d / 2] }), xf(block(w, h, 0.02, { bev: 0.005 }), { p: [0, 0, -d / 2] }), xf(block(0.02, h, d, { bev: 0.004 }), { p: [-w / 2 + 0.005, 0, 0] })), at), hide_(cover)); b.part('handL', xf(xf(block(w * 0.92, h * 0.92, d * 0.86), { p: [0.004, 0, 0] }), at), cloth_(b.pal.pale, { v: 0.03 }));
   return { at };

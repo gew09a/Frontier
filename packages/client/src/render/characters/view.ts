@@ -179,9 +179,9 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       motionIn.speed = motion.speed; motionIn.moveAngle = motion.moveAngle; motionIn.grounded = motion.grounded; motionIn.vy = motion.vy;
       motionIn.yaw = object.rotation.y;
       anim.update(dt, motionIn);
-      if (viewFocus.on) {
-        // Past ~35 m the ink line is thinner than a pixel, and the sun's shadow map ends at 20 m.
-        const d = Math.sqrt((object.position.x - viewFocus.x) ** 2 + (object.position.z - viewFocus.z) ** 2) - def.height * scale;
+      if (viewFocus.on && !desc.close) {
+        // Past ~35 m the ink line is thinner than a pixel, and the sun's shadow map ends at 20 m. What a body stands on may have been moved instead.
+        const at = object.parent?.position, d = Math.sqrt((object.position.x + (at?.x ?? 0) - viewFocus.x) ** 2 + (object.position.z + (at?.z ?? 0) - viewFocus.z) ** 2) - def.height * scale;
         ink.visible = d < (ink.visible ? 36 : 33) && mesh.visible;
         mesh.castShadow = d < 26;
         if (clothes) { const g = d < (mesh.geometry === clothes.near ? FINE_M + 2 : FINE_M) ? clothes.near : clothes.far; if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
