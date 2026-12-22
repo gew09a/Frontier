@@ -1,0 +1,34 @@
+import type { EnemyId } from '@frontier/shared';
+import { describe, expect, it } from 'vitest';
+import { CLASSES3, meet } from '../../../tests/bots/valeBalance.ts';
+import { CARELESS, GOOD } from '../../../tests/bots/rotations.ts';
+
+/** Wide bands: they catch a slip of the pen in the data, not a matter of taste. The full table: npx tsx tests/bots/valeBalance.ts */
+describe('Briarvale is a fair fight', () => {
+  const one: readonly (readonly [EnemyId, number])[] = [['boar', 1], ['wolf', 2], ['bogling', 3], ['burrowkin', 3], ['spinner', 5], ['cutthroat', 5], ['skeleton', 6], ['wight', 6]];
+  it.each(CLASSES3)('%s against one of its own level: wins, and notices', (c) => {
+    for (const [e, level] of one) {
+      const o = meet([c], [e], level, level, GOOD, 8);
+      expect(o.wins, `${e} ${level}`).toBe(1);
+      expect(o.seconds, `${e} ${level}`).toBeGreaterThan(4);
+      expect(o.seconds, `${e} ${level}`).toBeLessThan(14);
+      expect(o.hpLeft, `${e} ${level}`).toBeGreaterThan(0.4);
+      expect(o.hpLeft, `${e} ${level}`).toBeLessThan(0.97);
+    }
+  });
+  it('the first enemy forgives everything, an elite does not', () => {
+    for (const c of CLASSES3) {
+      expect(meet([c], ['boar'], 1, 1, CARELESS, 8).hpLeft).toBeGreaterThan(0.6);
+      expect(meet([c], ['barrow_guard'], 7, 7, CARELESS, 8).hpLeft).toBeLessThan(meet([c], ['barrow_guard'], 7, 7, GOOD, 8).hpLeft - 0.15);
+    }
+  });
+  it.each([['greymaw', 3], ['mudwallow', 4], ['tallowick', 5], ['silkmother', 6], ['rusk', 7]] as const)('%s can be beaten alone two levels late, and lasts longer than a moment against three', (e, level) => {
+    for (const c of CLASSES3) expect(meet([c], [e], level + 2, level, GOOD, 6, true).wins, c).toBeGreaterThanOrEqual(0.8);
+    const three = meet(CLASSES3, [e], level, level, GOOD, 4, true);
+    expect(three.wins).toBe(1);
+    expect(three.seconds).toBeGreaterThan(9);
+  });
+  it('the Hollow King falls to two who know what they are doing', () => {
+    for (const other of ['mage', 'ranger'] as const) expect(meet(['warrior', other], ['hollow_king'], 8, 8, GOOD, 6, true).wins, other).toBe(1);
+  });
+});

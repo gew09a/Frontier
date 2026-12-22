@@ -32,6 +32,15 @@ test.describe.serial('M8 Briarvale', () => {
     await expect(page.locator('.win--talk')).toContainText(p.name);
   };
 
+  /** Esc goes back a page, then closes. Once more would open the settings. */
+  const goodbye = async (): Promise<void> => {
+    await expect(async () => {
+      if (await page.locator('.win--talk').isVisible()) await page.keyboard.press('Escape');
+      await expect(page.locator('.win--talk')).toBeHidden({ timeout: 400 });
+    }).toPass({ timeout: 10_000 });
+    await expect(page.locator('.win--settings')).toBeHidden();
+  };
+
   test('a town full of people, and somebody who wants something', { tag: '@smoke' }, async () => {
     const who = await read(page, (d) => d.entities.map((e) => e.meta.who).filter(Boolean));
     expect(who).toEqual(expect.arrayContaining(['alda', 'hobb', 'pip', 'posy']));
@@ -43,14 +52,13 @@ test.describe.serial('M8 Briarvale', () => {
     await snap(page, 'm8-quest');
     await page.keyboard.press('Enter');
     await expect.poll(async () => (await vale()).log.map((t) => t.id)).toEqual(['tale:welcome']);
-    await page.keyboard.press('Escape');
+    await goodbye();
     await speak('hobb');
     const before = await purse();
     await page.keyboard.press('Enter');
     await expect.poll(async () => (await vale()).done).toEqual(['tale:welcome']);
     expect(await purse()).toBe(before + TALES['tale:welcome']!.rewards.coins);
-    await page.keyboard.press('Escape');
-    await expect(page.locator('.win--talk')).toBeHidden();
+    await goodbye();
   });
 
   test('a merchant: buy, wear, sell, change your mind', async () => {
@@ -104,8 +112,8 @@ test.describe.serial('M8 Briarvale', () => {
     await expect(page.locator('#ui')).toContainText('Goldmeadow Farms');
     await snap(page, 'm8-farm');
     await page.keyboard.press('KeyM');
-    await expect(page.locator('.win--map')).toBeVisible();
-    await expect(page.locator('.win--map')).toContainText(TALES['tale:boars']!.name);
+    await expect(page.locator('.win--vale')).toBeVisible();
+    await expect(page.locator('.win--vale')).toContainText(TALES['tale:boars']!.name);
     await snap(page, 'm8-map');
     await page.keyboard.press('KeyM');
 
