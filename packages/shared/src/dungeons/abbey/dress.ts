@@ -59,7 +59,7 @@ put('window', 32.8, 10.96, Math.PI, { lift: 3.8 }); put('ray', 29, -8, 0.4, { s:
 put('lamp', 17.25, -3, Q, { lift: 2 }); put('lamp', 20.35, -8, -Q, { lift: 2 }); put('candles', 19.6, 5, 0);
 
 // ── The crossing, the bell and the choir ──
-for (const [x, z] of [[-13.4, -23.4], [13.4, -23.4], [-13.4, 3.6], [13.4, 3.6]] as const) put('pillar', x, z, 0, { s: 1.5 });
+for (const [x, z] of [[-12.4, -23.6], [12.4, -23.6], [-12.4, 4], [12.4, 4]] as const) put('pillar', x, z, 0, { s: 1.5 });
 put('bell', BELL.x, BELL.z); put('bell_frame', BELL.x, BELL.z, 0.35); put('chains', BELL.x, BELL.z, 0.35); put('ray', BELL.x + 1, BELL.z - 1, 0.35, { s: 3 }); put('ray', BELL.x - 5, BELL.z + 4, 0.35, { s: 1.8 });
 for (const [x, z, a] of [[-5, 2.6, 0], [5.2, 2.4, 0], [12.4, -14.4, Q], [-3, -22.4, 0], [4.4, -22.6, 0]] as const) put('balustrade', x, z, a, { v: Math.round(x + 9) % 3 });
 put('rubble_big', -14.4, -14.6, 0.4); put('rubble', -14.4, -5.6, 1.4); put('beam', -12.6, -16, 0.9, { lift: 0.3 }); put('rubble', 14.8, -24.8, 0.3); put('rubble', -9.4, -24.6, 2); put('moss', 14, 1, 0, { s: 1.6 }); put('moss', -14.6, -21, 0, { s: 1.4 });

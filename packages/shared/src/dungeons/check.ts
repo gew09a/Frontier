@@ -94,7 +94,7 @@ export function playThrough(def: DungeonDef): { done: Set<string>; rooms: Set<st
   const fired = new Set<Rule>();
   for (let again = true; again;) {
     again = false;
-    const world = dungeonWorld(def, open), nav = buildNav(world, g.inside, 0.5, true), from = cellAt(nav, start.x, start.z), before = done.size;
+    const world = dungeonWorld(def, open), nav = buildNav(world, g.inside, 0.62, true), from = cellAt(nav, start.x, start.z), before = done.size;
     // From where one starts to everywhere: the field runs toward a goal, so the links are asked the other way round by going out from the start.
     const reach = flood(nav, from), can = (x: number, z: number, r: number): boolean => { for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) { const i = Math.floor(x + dx - nav.minX), j = Math.floor(z + dz - nav.minZ); if (i >= 0 && j >= 0 && i < nav.cols && j < nav.rows && reach[j * nav.cols + i] && Math.abs(g.height(x + dx, z + dz) - g.height(x, z)) < 2) return true; } return false; };
     for (const f of def.floors) {
