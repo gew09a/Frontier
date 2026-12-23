@@ -143,7 +143,7 @@ Type these into the chat (Enter). They work with `npm run dev` and `npm run sand
 | `/fly`, or F9 | On the wyvern. W goes where you look, Space up, X down, Shift faster. Again: off |
 | `/goto cinderlands` | Any country or place: `hollowdown`, `dawnhold`, `sunscar`, `briarvale_gate`... |
 | `/hold goto Pennygate` | Before a toll gate of the Host's. `/hold goto kiln` before the Kiln, `/hold goto` alone before the nearest place |
-| `/hold captain`, `/hold free Pennygate`, `/hold march Pennygate` | Its captain falls; it is free; a party sets out to take it back. More in `docs/war.md` |
+| `/hold captain`, `/hold free Pennygate`, `/hold march Pennygate` | Its captain falls; it is free; a party sets out to take it back. More in `docs/holds.md` |
 | `/speed 3` | Run faster |
 | `/dungeon drowned_abbey` | Into the abbey. `/reset` starts it afresh |
 | `/gear 14 rare` | A whole outfit |
