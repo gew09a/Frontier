@@ -19,7 +19,7 @@ import type { WorldSnapshot, WorldStore } from '../world/types.ts';
 import { respawnPoint, spawnPoint } from './spawnPoint.ts';
 import { teleportPlayer } from './teleport.ts';
 import { tickZone } from './tick.ts';
-import { addEntity, createZone, removeEntity, type Zone } from './zone.ts';
+import { addEntity, createZone, removeEntity, type Departure, type Zone } from './zone.ts';
 
 /** All live zones plus the counters they share. */
 export interface World {
@@ -73,8 +73,18 @@ export function tickWorld(world: World, now: number, lateMs = 0): void {
   let failed: unknown = null;
   // The training ground has nothing to do with trouble at the front.
   for (const zone of world.zones.values()) try { tickZone(zone, now, lateMs); } catch (err) { failed ??= err; }
-  for (const zone of world.zones.values()) for (const d of zone.departures.splice(0)) movePlayer(world, d.player, d.to, d.at);
+  for (const zone of world.zones.values()) for (const d of zone.departures.splice(0)) if (isPrepared(world, d)) movePlayer(world, d.player, d.to, d.at); else zone.departures.push(d);
   if (failed) throw failed;
+}
+
+/** Longest anybody is kept waiting at a waystone. */
+const PREPARE_MS = 1500;
+/** Where they are going, the trees may still have to be planted: better a moment here than everybody else standing still. */
+function isPrepared(world: World, d: Departure): boolean {
+  const land = world.zones.get(d.to)?.land;
+  if (!land || !d.at) return true;
+  d.since ??= world.now;
+  return land.warm(d.at.x, d.at.z, 0, 0) === 0 || world.now - d.since > PREPARE_MS;
 }
 
 export const zoneOf = (world: World, p: PlayerEntity): Zone => world.zones.get(p.zoneId)!;

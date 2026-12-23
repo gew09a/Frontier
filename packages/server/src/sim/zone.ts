@@ -27,7 +27,7 @@ export interface SpawnSlot {
 export const createSlot = (spawn: SpawnSlot['spawn'], respawnAt = 0): SpawnSlot => ({ spawn, entityId: null, respawnAt, retired: false });
 
 /** A player on the way to another zone. Carried out between ticks, never in the middle of one. */
-export interface Departure { player: PlayerEntity; to: ZoneId; at: { x: number; z: number; yaw: number } | null }
+export interface Departure { player: PlayerEntity; to: ZoneId; at: { x: number; z: number; yaw: number } | null; /** When they set out, if their destination was not ready for them. */ since?: number }
 
 /** An event waiting to be delivered with this tick's snapshots. */
 export interface ZoneEvent {
@@ -96,6 +96,8 @@ export interface Zone {
   lateMs: number;
 }
 
+/** Stays awake at least this long after something has happened to it, ms. */
+const ROUSED_MS = 1000;
 /** Entities are thin on the ground in a big land, and looked up in wide circles. */
 const LAND_GRID = 36;
 
@@ -123,6 +125,8 @@ export function addEntity(zone: Zone, e: Entity): void {
 /** Something is happening to somebody nobody may have been near a moment ago: from now on the tick looks at them. */
 export function rouse(zone: Zone, e: Entity): void {
   zone.lively.set(e.id, e);
+  // Long enough for somebody to come round and see that they are being looked at.
+  if (zone.life && e.kind !== 'player') e.awakeUntil = Math.max(e.awakeUntil, zone.now + ROUSED_MS);
   if (e.kind === 'enemy') zone.awake.set(e.id, e);
 }
 
