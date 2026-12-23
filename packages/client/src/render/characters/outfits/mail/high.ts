@@ -62,10 +62,10 @@ export const banneret: Family = {
       // Engraving: two sweeping bands from the armpits to the breastbone, a lozenge between them.
       for (const s of [-1, 1]) b.part('chest', xf(warp(block(0.235, 0.034, 0.02, { bev: 0.006, tx: 1 }), (x, y, z) => [x, y + x * x * 1.6 * 1, z - x * x * 0.55]), { p: [s * 0.135, 0.205, 0.268], r: [-0.1, s * 0.42, s * 0.42] }), trim_(trim));
       b.part('chest', xf(buckle(0.045, 0.06), { p: [0, 0.155, 0.318], r: [-0.06, 0, 0] }), gem_(b.pal));
-      // Behind: a ridge down the spine, a yoke across it, and a boss where they meet.
-      b.part('chest', xf(fin([[0, -0.03, 0], [0, 0.1, 0], [0, 0.23, 0], [0, 0.32, 0]], [[0, -0.035, 0.016], [0, 0.1, 0.03], [0, 0.23, 0.034], [0, 0.33, 0.02]], 0.026, 0.008), { r: [0, Math.PI, 0], p: [0, 0, -0.238] }), trim_(trim));
-      for (const sd of [-1, 1]) b.part('chest', xf(warp(block(0.23, 0.05, 0.02, { bev: 0.008 }), (x, y, z) => [x, y + (sd * x + 0.115) * 0.12, z - (sd * x + 0.115) ** 2 * 0.9]), { r: [0, Math.PI, 0], p: [sd * -0.125, 0.225, -0.262] }), trim_(trim));
-      b.part('chest', xf(dome([[0, -0.07], [0.055, 0], [0, 0.07], [-0.055, 0]], [{ s: 1, z: 0 }, { s: 0.7, z: 0.03 }, { s: 0.2, z: 0.042 }], 0.02), { r: [0, Math.PI, 0], p: [0, 0.235, -0.268] }), trim_(trimDark));
+      // Behind: ribs from both shoulders run into one down the spine, a boss where they meet.
+      b.part('chest', xf(fin([[0, -0.03, 0], [0, 0.07, 0], [0, 0.16, 0]], [[0, -0.035, 0.016], [0, 0.07, 0.03], [0, 0.17, 0.034]], 0.026, 0.008), { r: [0, Math.PI, 0], p: [0, 0, -0.238] }), trim_(trim));
+      for (const sd of [-1, 1]) b.part('chest', xf(warp(block(0.23, 0.05, 0.02, { bev: 0.008 }), (x, y, z) => [x, y + (sd * x + 0.115) * 0.12, z - (sd * x + 0.115) ** 2 * 0.9]), { r: [0, Math.PI, sd * -0.62], p: [sd * -0.105, 0.25, -0.258] }), trim_(trim));
+      b.part('chest', xf(dome([[0, -0.07], [0.055, 0], [0, 0.07], [-0.055, 0]], [{ s: 1, z: 0 }, { s: 0.7, z: 0.03 }, { s: 0.2, z: 0.042 }], 0.02), { r: [0, Math.PI, 0], p: [0, 0.175, -0.272] }), trim_(trimDark));
       b.part('chest', gorget(b, 0.085, 0.035), steel(b.pal, true)); b.part('chest', collar(f, [{ y: 0.07, g: 0.105, tz: -0.14 }, { y: 0.095, g: 0.108, tz: -0.14 }], { n: 10 }), trim_(trim));
     },
   },

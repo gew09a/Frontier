@@ -114,7 +114,7 @@ const leg_ = (p: Palette): Paint => ({ c: mix(p.dark, '#2a2024', 0.55), v: 0.08 
 const web = (a: V3, c: V3, sag: number, r = 0.006): Poly => tube([a, [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 - sag, (a[2] + c[2]) / 2], c], [r], 3);
 export const broodsilk: Family = but(wayfarer, {
   head: {
-    home: 'mage', hides: ['crown'],
+    home: 'mage', hides: ['crown', 'hair'],
     build(b) {
       const { main, pale } = b.pal, silk = cloth_((f) => ((f.g >> 1) % 5 === 1 ? pale : main), { v: 0.05 });
       b.part('head', warp(loft([{ y: 0.24, rx: 0.17, rz: 0.184, z: -0.008 }, { y: 0.32, rx: 0.156, rz: 0.17, z: -0.012 }, { y: 0.385, rx: 0.09, rz: 0.1, z: -0.016 }, { y: 0.4, rx: 0.03, rz: 0.03, z: -0.018 }], { n: 11 }), (x, y, z) => [x, y + (z > 0.08 ? 0.02 : 0), z]), silk);

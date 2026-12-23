@@ -11,7 +11,7 @@ Code: `packages/client/src/render/characters/outfits/`. Words for looks: `packag
 4. `dress.ts` makes a plan: which regions of the bare body are still to be seen, which pieces, which clips. Each step is sewn once (`tailor.ts`), packed small (`pack.ts`) and kept; then all of them are merged into **one mesh, one material, one draw call** (plus ink and shadow, as for every other body).
 5. The body (skin, face, hair, beard, jaw, shirt) comes from the name (`body/person.ts`): the same person for everybody, always.
 
-Strangers are dressed in slices of 2.5 ms per picture, shared by all who wait, and appear when they are finished; whoever changes clothes keeps the old ones on until then. My own character is made at once. Outfits are shared by people who look the same, counted, and thrown away when nobody wears them (the last ten are kept). Beyond 24 m the parts drawn inside `b.fine()` are left out.
+Garments are sewn part by part (`stitches()`), so strangers are dressed in slices of 2.5 ms per picture, shared by all who wait, and appear when they are finished; whoever changes clothes keeps the old ones on until then. My own character is made at once. Outfits are shared by people who look the same, counted, and thrown away when nobody wears them (the last ten are kept). Beyond 24 m the parts drawn inside `b.fine()` are left out.
 
 ## Adding a style
 
@@ -55,7 +55,11 @@ Style `<type>_<make>` or, with a name, an entry in `weapons/named.ts`. Weapons a
 - `kind=mail|leather|cloth|cloak|sword|…` `[&special=1][&pal=gold][&more=<garments>]` all styles of a kind, plainest first;
 - `who=warrior%233:footman/iron%2Bmainhand/mace_fine/bronze;mage…` anybody in anything (`%23` is `#`, `%2B` is `+`);
 - `yaw=20,200` `anim=idle,ready,run,attack,dead` `t=0,0.2` one row each; `cam=game` as one plays;
-- `crowd=30` that many strangers dressed differently, and what it cost; `doll=<people>` windows.
+- `bust` heads only, as large as they go; `crowd=30` that many strangers dressed differently, and what it cost; `doll=<people>` windows.
+
+## The select screen
+
+`GET /api/characters` gives every character its visible `gear`, in the same words. Who has never been in the world is shown in the starting clothes. `entryScene.ts` puts the chosen one on the stage, with the face that goes with the name.
 
 ## Decisions
 
