@@ -124,11 +124,11 @@ The continent beyond Briarvale: 10 by 10 km, sixteen countries, levels 8 to 50. 
 | Dawnreach | 18 to 24 | | Stormcrown | 42 to 47 |
 | The Highmarch | 20 to 26 | | | |
 
-Those eleven have towns, people and quests. The Amberveldt, Frostmere, the Pale Waste, the Wyrmspine and the Riven are there to be seen, with enemies roaming, but nobody lives in them yet.
+Also: the Amberveldt 24 to 30, Frostmere 30 to 37, the Wyrmspine 45 to 50, the Riven 47 to 50. All of them have towns, people and quests. Only the Pale Waste (36 to 42) is still without people.
 
 - **The Host has all of it.** 182 camps, watch posts, toll gates, works, forts and strongholds are in its hands when the world begins; the orders come from **the Kiln**, a fortress in the crater of the Cinderlands. Any of them can be taken: thin out the garrison, bring down whoever commands it, put out the fire (**F**). Prisoners go home, local people move in. The Host sends a party to take it back, sooner and stronger the better the place is supplied; cut the places it is fed from and it gets later and weaker. **M** shows who has what and who is on the march.
 - **Patrols and wagons** use the roads between those places. A wagon without its escort has a pay chest in it.
-- **Finds** between the places, so far in Hollowdown, the Sallowfen and the Elderwood: wrecks, graves, hermits, shrines, maps to something buried. **J** opens the book of them.
+- **Finds** between the places, in every country: wrecks, graves, hermits, shrines, maps to something buried. **J** opens the book of them.
 - **Waystones**: touch one, and you can travel to it from any other.
 - **The Drowned Abbey**, the first dungeon, levels 10 to 14, in Hollowdown. Alone or with up to five; the enemies go by how many are inside. A party gets a copy of its own.
 - **Parties**: right click on somebody, or `/invite name`.
@@ -140,6 +140,8 @@ Type these into the chat (Enter). They work with `npm run dev` and `npm run sand
 
 | Command | What it does |
 |---|---|
+| `/ready 20` | Somebody who has played up to level 20: abilities, talents, gear, money, in a country for it. Any level to 50. `/ready 20 stormblood` picks the talent tree |
+| `/xp 5` | Five times the experience until you leave |
 | `/fly`, or F9 | On the wyvern. W goes where you look, Space up, X down, Shift faster. Again: off |
 | `/goto cinderlands` | Any country or place: `hollowdown`, `dawnhold`, `sunscar`, `briarvale_gate`... |
 | `/hold goto Pennygate` | Before a toll gate of the Host's. `/hold goto kiln` before the Kiln, `/hold goto` alone before the nearest place |

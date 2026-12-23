@@ -31,7 +31,7 @@ describe('the holds of the Host', () => {
     // One lies on a slab of the Riven that nobody reaches on foot.
     expect(contSites().filter((s) => s.kind === 'founding' && !HOLDS.some((h) => h.site === s.id)).map((s) => s.id)).toEqual(['riven_founding_1']);
     for (const h of HOLDS) for (const s of contSites()) if (s.kind === 'town' || s.kind === 'village' || s.kind === 'capital') expect(gap(h, s), `${h.id} ${s.id}`).toBeGreaterThan(h.r + 130);
-    for (const b of BOOKS) for (const p of planOf(b.id)!.places.values()) if (p.hub) for (const h of HOLDS) expect(gap(h, p.outline) - edgeAt(p.outline, Math.atan2(h.x - p.outline.x, h.z - p.outline.z)) - h.r, `${h.id} ${p.row.id}`).toBeGreaterThan(h.site ? 20 : 80);
+    for (const b of BOOKS) for (const p of planOf(b.id)!.places.values()) if (p.hub) for (const h of HOLDS) expect(gap(h, p.outline) - edgeAt(p.outline, Math.atan2(h.x - p.outline.x, h.z - p.outline.z)) - h.r, `${h.id} ${p.row.id}`).toBeGreaterThan(h.site ? 20 : 65); // Nobody of theirs notices anybody beyond 40 m.
   });
   it('are supplied from the Kiln, every one, without a circle', () => {
     for (const h of HOLDS) { let at: typeof h | null = h, n = 0; while (at && at.id !== KILN && n++ < 6) at = fedBy(at.id); expect(at?.id, h.id).toBe(KILN); for (const f of h.feeds) expect(fedBy(f)?.id).toBe(h.id); if (h.kind === 'stronghold') expect(fedBy(h.id)?.id).toBe(KILN); }

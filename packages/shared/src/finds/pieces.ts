@@ -54,6 +54,8 @@ const BUILD: Readonly<Record<FindKindId, Build>> = {
   dicer: () => [['f_dice', 0, 0, 0], ['lamp_post', -1.8, -1.2], ['barrels', 2, -1.6], ['awning', 0, -0.4, 0]],
   drover: (r) => [['cart', 0, 0, Math.PI / 2 + r() * 0.3], ['crates', 2.8, -1.4, r() * 6], ['f_pennant', -2.4, -1.4]],
   runaway: (r) => [['rubble', -1.6, -1.6, r() * 6, 1.3], ['log_pile', 1.6, -1.6, 0.3], ['f_spill', 1.4, 0.8, r() * 6]],
+  // The arm looks out over the drop, so the front is on this side of it.
+  rope: (r) => [['f_winch', 0, 0, 0], ['f_pennant', -2.2, 0.2], ...(r() < 0.5 ? [['barrels', 2.4, 0.4] as Piece] : [['crates', 2.5, 0.3, r() * 6] as Piece])],
   idol: (r, d) => [['f_idol', 0, 0, 0, 1, DRESSES.indexOf(d)], ['ember_brazier', -2.4, 0.8, 0, 0.7], ['ember_brazier', 2.4, 0.8, 0, 0.7], ...(r() < 0.5 ? [['rubble', -3, -1.8, r() * 6] as Piece] : [])],
   well: (r) => [['well', 0, 0, r() * 6], ['rubble', 2.8, -1.2, r() * 6], ['f_spill', -2.2, 1.6, r() * 6]],
   riddle: (r, d) => [['f_asking', 0, -0.6, 0, 1, DRESSES.indexOf(d)], ['f_carved', -3.2, 0.4, 0.4, 0.55, DRESSES.indexOf(d)], ['f_carved', 3.2, 0.4, -0.4, 0.6, DRESSES.indexOf(d)], ['candle_cluster', 1, 0.9]],
@@ -83,6 +85,39 @@ export const COMPANY: Readonly<Partial<Record<FindKindId, readonly (readonly [x:
 export function outOf(f: Pick<FindDef, 'x' | 'z' | 'yaw'>, x: number, z: number): { x: number; z: number } { const c = Math.cos(f.yaw), s = Math.sin(f.yaw); return { x: f.x + x * c + z * s, z: f.z - x * s + z * c }; }
 export const standOf = (f: FindDef): { x: number; z: number } => { const [x, z] = STAND[f.kind] ?? [0, 0]; return outOf(f, x, z); };
 
+/** These are level inside, whatever the hill does: they are set into it, like every other house (built.ts). */
+const LEVEL: ReadonlySet<StructureKind> = new Set(['stilt_hut', 'root_house', 'yurt', 'hide_hut', 'reed_hut', 'ruin_house', 'longhouse', 'awning', 'f_nest', 'f_mound', 'f_raft']);
+/** How far those reach that nobody can bump into: half their width and half their length. */
+const REACH: Readonly<Partial<Record<StructureKind, number>>> = { f_spill: 0.9, f_cloak: 0.9, f_trapdoor: 0.8, f_dugout: 1, f_herb: 0.35, f_goat: 0.6, f_bones: 2.2, campfire: 0.7, bone_pile: 0.8, flower_bed: 1 };
+export interface Seat { y: number; /** Rise per metre along its own x and z. */ lean: number; tilt: number }
+/**
+ * How it sits on the ground: a cart, a stone or somebody's coat lies the way the hill lies, with its uprights upright, so
+ * that no side hangs in the air and none is buried. Null: like a house.
+ */
+/** Half its width and half its length, as it lies there: also for what nobody can bump into. */
+export function spanOf(s: Structure): { hx: number; hz: number } { const r = REACH[s.kind], b = r ? { hx: r * s.s, hz: r * s.s } : sizeOf(s.kind, s.s); return { hx: Math.max(0.3, b.hx), hz: Math.max(0.3, b.hz) }; }
+export function seatOf(s: Structure): Seat | null {
+  if (s.kind === 'f_raft') return { y: (waterAt(s.x, s.z)?.level ?? contHeight(s.x, s.z)) + 0.02, lean: 0, tilt: 0 };
+  // The rod leans out over the bank, as far as the bank falls away.
+  if (s.kind === 'f_rod') return { y: contHeight(s.x, s.z), lean: 0, tilt: Math.max(-0.6, Math.min(0.1, contHeight(s.x + Math.sin(s.yaw) * 0.8, s.z + Math.cos(s.yaw) * 0.8) - contHeight(s.x, s.z)) / 0.8) };
+  if (LEVEL.has(s.kind)) return null;
+  const { hx, hz } = spanOf(s), c = Math.cos(s.yaw), n = Math.sin(s.yaw), h = (x: number, z: number): number => contHeight(s.x + x * c + z * n, s.z - x * n + z * c);
+  const e = h(hx, 0), w = h(-hx, 0), f = h(0, hz), k = h(0, -hz), rise = (d: number): number => Math.max(-0.9, Math.min(0.9, d));
+  // On a hump the middle carries it, in a dip the edges do: between the two, and a finger's breadth into the earth.
+  return { y: contHeight(s.x, s.z) * 0.6 + (e + w + f + k) * 0.1 - 0.02, lean: rise((e - w) / (2 * hx)), tilt: rise((f - k) / (2 * hz)) };
+}
+/** How far its worst corner is off the ground, or in it. */
+export function misfitOf(s: Structure): number {
+  const seat = seatOf(s);
+  if (!seat || s.kind === 'f_raft' || s.kind === 'f_rod') return 0;
+  const { hx, hz } = spanOf(s), c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+  return Math.max(...[[hx, hz], [-hx, hz], [hx, -hz], [-hx, -hz], [0, 0]].map(([x, z]) => Math.abs(seat.y + seat.lean * x! + seat.tilt * z! - contHeight(s.x + x! * c + z! * n, s.z - x! * n + z! * c))));
+}
+/** More than this, and it hangs in the air for all to see. */
+export const LOOSE = 0.36;
+/** The ground here takes what the find is about; what else belongs to it stays away where it does not. */
+export const sitsWell = (f: FindDef): boolean => f.kind === 'raft' || f.kind === 'fishing' || misfitOf(piecesAt(f)[0]!) <= LOOSE;
+
 const known = new WeakMap<FindDef, readonly Structure[]>();
 /** Small things may lie on a slope, but what belongs to a find must not hang over the water or half a storey above it. */
 const DROP = 2.2;
@@ -93,7 +128,8 @@ export function piecesAt(f: FindDef): readonly Structure[] {
   list = BUILD[f.kind](r, DRESS[f.region], f).flatMap(([kind, x, z, yaw = 0, s = 1, look], i): Structure[] => {
     const at = outOf(f, x, z), seed = look ?? Math.floor(r() * 1e9);
     if (i > 0 && !wet && (!dry(at.x, at.z) || Math.abs(contHeight(at.x, at.z) - h) > DROP)) return [];
-    return [{ kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed }];
+    const piece: Structure = { kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed };
+    return i > 0 && !wet && misfitOf(piece) > LOOSE ? [] : [piece];
   });
   known.set(f, list);
   return list;

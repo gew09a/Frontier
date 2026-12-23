@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
-  AURAS, BOOKS, ENEMIES, FINDS, FIND_KINDS, FIND_LIST, FIND_REGIONS, FIND_SETS, GOODS, HOLDS, LORE, PEOPLE, REGIONS, WADE, cellGround, choicesOf, contSites, contSlope, depthAt, edgeAt, findCell, findGear, findsOf, givesGear, outOf, piecesAt, planOf, regionAt, standOf, takenName, uglyIn, walkFrom, waterAt,
+  AURAS, BOOKS, ENEMIES, FINDS, FIND_KINDS, FIND_LIST, FIND_REGIONS, FIND_SETS, GOODS, HOLDS, LOOSE, LORE, PEOPLE, REGIONS, SPOTS, WADE, cellGround, choicesOf, contSlope, depthAt, edgeAt, findCell, findGear, findsOf, givesGear, outOf, piecesAt, planOf, regionAt, misfitOf, standOf, takenName, uglyIn, waterAt,
   type FindDef, type FindEffect, type FindText, type RegionId,
 } from '@frontier/shared';
 import { findsFrom } from '../src/db/tales.ts';
 import { installRealLand } from '../src/world/land.ts';
-import { counts, thereAlready } from '../../../scripts/finds/ground.ts';
+import { counts, reachOf, thereAlready } from '../../../scripts/finds/ground.ts';
 import { playFind } from './findPlay.ts';
 import { walker, type Walker } from './findWorld.ts';
 
@@ -37,6 +37,11 @@ describe('what is written on finds', () => {
     expect(new Set(FIND_LIST.map((f) => f.id)).size).toBe(FIND_LIST.length);
     for (const f of FIND_LIST.filter((x) => x.kind === 'chart' || x.kind === 'cache')) { const to = f.link && FINDS[f.link]; expect(to && to.link, f.id).toBe(f.id); }
   });
+  it('every basket hangs on a line with another at its end', () => {
+    const ropes = FIND_LIST.filter((f) => f.kind === 'rope');
+    expect(ropes.length).toBeGreaterThan(1);
+    for (const f of ropes) { const to = f.link && FINDS[f.link]; expect(to && to.kind === 'rope' && to.link, f.id).toBe(f.id); expect(choicesOf(f).some((c) => c.open && c.gives.some((e) => e.t === 'across')), f.id).toBe(true); }
+  });
   it('there is a piece of gear for every class wherever one is promised', () => {
     for (const f of FIND_LIST) for (const e of all(f.text)) if (e.t === 'gear') for (const c of ['warrior', 'mage', 'ranger'] as const) expect(findGear(f, e, c), `${f.id} ${c}`).not.toBeNull();
     expect(givesGear([{ t: 'luck', of: [{ w: 1, says: '', gives: [{ t: 'gear', rarity: 'rare' }] }] }])).toBe(true);
@@ -46,26 +51,33 @@ describe('what is written on finds', () => {
 describe.each(FIND_REGIONS)('the finds of %s', (region) => {
   const list = (): readonly FindDef[] => findsOf(region);
   it('lie on dry ground one can walk to, and keep away from everybody else', () => {
-    const plan = planOf(region), start = plan?.wakes[0] ?? contSites().find((s) => s.region === region && s.kind === 'waystone')!, reach = walkFrom(region, start), wrong: string[] = [];
+    const reach = reachOf(region, SPOTS[region]!).any, wrong: string[] = [];
     const places = BOOKS.flatMap((b) => [...planOf(b.id)!.places.values()].map((p) => p.outline)), plans = BOOKS.map((b) => planOf(b.id)!);
     for (const f of list()) {
       const at = standOf(f), wet = depthAt(f.x, f.z);
       if (regionAt(f.x, f.z) !== region) wrong.push(`${f.id}: lies in ${regionAt(f.x, f.z)}`);
       if (f.kind === 'raft' ? wet < 0.2 || wet > WADE : waterAt(f.x, f.z) !== null) wrong.push(`${f.id}: ${wet.toFixed(1)} m of water`);
+      if (f.kind === 'fishing' && depthAt(f.x + Math.sin(f.yaw) * 2.9, f.z + Math.cos(f.yaw) * 2.9) < 0.15) wrong.push(`${f.id}: the float lies on dry land`);
       if (f.kind !== 'raft' && !reach(f.x, f.z, 4)) wrong.push(`${f.id}: nobody can walk there`);
       if (f.kind !== 'raft' && contSlope(at.x, at.z, 2) > 0.8) wrong.push(`${f.id}: on a slope of ${contSlope(at.x, at.z, 2).toFixed(2)}`);
       for (const h of HOLDS) if (Math.hypot(h.x - f.x, h.z - f.z) < h.r + 59) wrong.push(`${f.id}: ${Math.round(Math.hypot(h.x - f.x, h.z - f.z) - h.r)} m from ${h.name}`);
       for (const o of places) { const dx = f.x - o.x, dz = f.z - o.z, d = Math.hypot(dx, dz); if (d < o.r * 2 + 60 && d < edgeAt(o, Math.atan2(dx, dz)) + 58) wrong.push(`${f.id}: ${Math.round(d - edgeAt(o, Math.atan2(dx, dz)))} m from the edge of a place`); }
-      for (const o of list()) if (o !== f && Math.hypot(o.x - f.x, o.z - f.z) < 60) wrong.push(`${f.id}: on top of ${o.id}`);
+      for (const o of list()) if (o !== f && f.link !== o.id && Math.hypot(o.x - f.x, o.z - f.z) < 60) wrong.push(`${f.id}: on top of ${o.id}`);
       for (const p of plans) for (const s of p.structures) if (Math.abs(s.x - f.x) < 14 && Math.abs(s.z - f.z) < 14) wrong.push(`${f.id}: between somebody's ${s.kind}`);
     }
     expect(wrong).toEqual([]);
   });
   it('give at least nine tenths of the country a reason within 100 m', () => {
-    const there = [...thereAlready(region, false), ...HOLDS.filter((h) => h.region === region).map((h) => ({ x: h.x, z: h.z, r: h.r })), ...list().map((f) => ({ x: f.x, z: f.z, r: 0 }))];
+    const there = [...thereAlready(region, true), ...HOLDS.filter((h) => h.region === region).map((h) => ({ x: h.x, z: h.z, r: h.r })), ...list().map((f) => ({ x: f.x, z: f.z, r: 0 }))];
     let n = 0, near = 0;
-    for (let x = -5090; x < 5120; x += 60) for (let z = -5090; z < 5120; z += 60) { if (!counts(x, z, region)) continue; n++; if (there.some((s) => Math.hypot(s.x - x, s.z - z) - s.r < 100)) near++; }
+    // Not the grid they were laid out on: that one is kinder.
+    for (let x = -5103; x < 5120; x += 37) for (let z = -5103; z < 5120; z += 37) { if (!counts(x, z, region)) continue; n++; if (there.some((s) => Math.hypot(s.x - x, s.z - z) - s.r < 100)) near++; }
     expect(near / n, `${REGIONS[region].name}: ${Math.round((100 * near) / n)} %`).toBeGreaterThanOrEqual(0.9);
+  });
+  it('neither hang in the air nor sink into the hill', () => {
+    const wrong: string[] = [];
+    for (const f of list()) for (const s of piecesAt(f)) { const off = misfitOf(s); if (off > LOOSE) wrong.push(`${f.id}: a corner of the ${s.kind} is ${off.toFixed(2)} m off the ground`); }
+    expect(wrong).toEqual([]);
   });
   it('stand free: one can get to the spot, and no tree grows through them', () => {
     const wrong: string[] = [];

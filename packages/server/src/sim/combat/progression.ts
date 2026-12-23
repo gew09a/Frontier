@@ -16,8 +16,13 @@ export function recalcStats(p: PlayerEntity): void {
   p.inv = { ...p.inv, total: gearStats(gear) };
 }
 
+/** Dev command `/xp 5`. Gone when they leave. */
+const rates = new WeakMap<PlayerEntity, number>();
+export const setXpRate = (p: PlayerEntity, factor: number): void => { rates.set(p, factor); };
+
 export function grantXp(zone: Zone, p: PlayerEntity, amt: number, reason: 'kill' | 'quest' | 'objective' | 'discovery'): void {
   if (amt <= 0 || p.level >= MAX_LEVEL) return;
+  amt = Math.round(amt * (rates.get(p) ?? 1));
   emitAt(zone, { e: 'xp', amt, reason }, p.move.x, p.move.z, p.id);
   const next = applyXp(p.level, p.self.xp, amt);
   p.self.xp = next.xp;

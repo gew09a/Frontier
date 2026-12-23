@@ -1,18 +1,17 @@
-import { FIND_KINDS, FIND_LIST, clearingOf, findCell, waterAt, type FindKindId, type FindState, type Structure } from '@frontier/shared';
+import { FIND_KINDS, FIND_LIST, clearingOf, findCell, seatOf, type FindKindId, type FindState, type Structure } from '@frontier/shared';
 import type { Yard } from '../ways.ts';
 import { structureFeed, type Built } from '../feed.ts';
 
 /** What stands at the finds, for the picture. Where it stands and what makes way for it is shared data; colliders and clearings come with the land. */
 const none: readonly Built[] = [];
-/** A raft lies on the water, not on what is under it. */
-const floated = (s: Structure): Built => (s.kind === 'f_raft' ? { ...s, y: (waterAt(s.x, s.z)?.level ?? 0) + 0.02 } : s);
+const seated = (s: Structure): Built => { const at = seatOf(s); return at ? { ...s, ...at } : s; };
 
 /** Where nobody treads: what grows, what has fallen from the sky, what lies in the water. */
 const UNTROD: ReadonlySet<FindKindId> = new Set(['herb', 'ore', 'fruit', 'bees', 'raft', 'fishing', 'snare', 'bones', 'hollow', 'cache', 'mound', 'eyrie', 'page', 'chart']);
 /** Shows them until the returned function is called. */
 export function showFinds(): () => void {
   const yards = FIND_LIST.filter((f) => !UNTROD.has(f.kind)).map((f): Yard => ({ x: f.x, z: f.z, r: Math.min(FIND_KINDS[f.kind].calm ? 4.2 : 3, clearingOf(f) * 0.7), grade: 0.3 }));
-  structureFeed.add({ id: 'finds', yards: () => yards, structures: (cx, cz) => { const { structures } = findCell(cx, cz); return structures.length ? structures.map(floated) : none; } });
+  structureFeed.add({ id: 'finds', yards: () => yards, structures: (cx, cz) => { const { structures } = findCell(cx, cz); return structures.length ? structures.map(seated) : none; } });
   return () => { structureFeed.remove('finds'); };
 }
 

@@ -1,5 +1,5 @@
 import type { FindKindId, FindText } from '../types.ts';
-import { aura, coins, foes, gear, goods, heal, hurt, lift, luck, may, reveal, text, throwDice } from '../write.ts';
+import { across, aura, coins, foes, gear, goods, heal, hurt, lift, luck, may, reveal, text, throwDice } from '../write.ts';
 
 /**
  * What is told where a country has nothing better of its own. Nothing in here may name a place: it is read from the
@@ -215,6 +215,32 @@ export const COMMON: Readonly<Partial<Record<FindKindId, readonly FindText[]>>> 
         may('A bell', '"No," says the stone. "What would that even mean?" You hear something go click that will not open now.', [coins(0.1)]),
       ],
       after: '"I only have the one," says the stone.',
+    }),
+  ],
+  rope: [
+    text('Basket on a Line', {
+      text: 'A frame, a drum and an arm, and out from the arm a line, over the edge and away. There is a basket for one. A card is tied to the handle: "It holds. Do not look down. If you have looked down, do not tell the next person."',
+      choices: [
+        may('Get in', 'You do not look down. You look at the handle. It is a good handle.', [across], { open: true, again: 0, note: 'To the other end of the line' }),
+        may('Look what others have left in it', 'A mitten, a button, some money, and a letter that begins: "In case I am wrong about the knot." It was a good knot.', [coins(0.35)]),
+      ],
+      after: 'It is swinging a little. Somebody has been across.',
+    }),
+    text('Somebody\'s Way Over', {
+      text: 'The line has been mended in eleven places, with eleven different knots, and beside each of them there is a rag with a name on it, so that one knows whom to thank. The basket has a cushion.',
+      choices: [
+        may('Get in', 'You count the rags as you go by. You thank all of them.', [across], { open: true, again: 0, note: 'To the other end of the line' }),
+        may('Mend the twelfth place', 'You had not seen it until you looked. It takes a good quarter of an hour. When you put up your own rag, you find that there is something wrapped in the one beside it, for whoever would be next.', [gear('uncommon')]),
+      ],
+      after: 'Twelve rags, and one of them is yours.',
+    }),
+    text('The Goat Lift', {
+      text: 'It says "GOATS" on it. Under that it says "ONE AT A TIME". Under that, in other writing: "And people, if it is quiet." It is quiet.',
+      choices: [
+        may('Get in', 'It smells of goat. Halfway over you hear yourself bleat, only to see what it is like.', [across], { open: true, again: 0, note: 'To the other end of the line' }),
+        may('Look under the straw', 'Whoever used to take the goats over had taken money for it, and had thought that nobody would ever put a hand in there.', [coins(0.5)]),
+      ],
+      after: 'There is fresh straw in it. You have not seen who does that.',
     }),
   ],
   dicer: [

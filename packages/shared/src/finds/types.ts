@@ -18,7 +18,7 @@ export type FindKindId =
   // Something that does one good
   | 'shrine' | 'spring' | 'ribbons' | 'view'
   // Somebody
-  | 'hermit' | 'tinker' | 'deserter' | 'dicer' | 'drover' | 'runaway'
+  | 'hermit' | 'tinker' | 'deserter' | 'dicer' | 'drover' | 'runaway' | 'rope'
   // Something to decide or to risk
   | 'idol' | 'well' | 'riddle' | 'bell' | 'snare' | 'quarrel' | 'mired' | 'hunt'
   // Something that bites
@@ -46,6 +46,8 @@ export type FindEffect =
   | { t: 'reveal'; n: number; within: number }
   /** To the nearest hub, or to one further on. */
   | { t: 'lift' }
+  /** To the other end of the line this one hangs on. */
+  | { t: 'across' }
   /** One of these, by weight. `says` is what one reads then. */
   | { t: 'luck'; of: readonly { w: number; says: string; gives: readonly FindEffect[] }[] }
   /** Dice: the stake is gone, or comes back twice. */

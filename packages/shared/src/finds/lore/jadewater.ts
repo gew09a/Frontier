@@ -1,4 +1,4 @@
-import { aura, coins, foes, gear, goods, heal, hurt, lore, luck, may, reveal, text } from '../write.ts';
+import { aura, coins, foes, gear, hurt, lore, luck, may, reveal, text } from '../write.ts';
 
 /** Jadewater: it rains, and everything belongs to whoever is minding it. The Host has sent eleven inspectors to have that stopped. */
 export const JADEWATER_FINDS = lore({
