@@ -140,9 +140,18 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props'>,
       const c = clip(e.ax + ox, e.az + oz, e.bx + ox, e.bz + oz, q);
       if (!c || (c[1] - c[0]) * e.len <= 1e-3) continue;
       open = subtract(open, c); along.push(c);
-      const mine = rooms.get(p.def.room)!, theirs = rooms.get(q.def.room)!, m = (c[0] + c[1]) / 2, mx = e.ax + (e.bx - e.ax) * m, mz = e.az + (e.bz - e.az) * m;
-      if (mine.top > theirs.top + 0.3 && pieceAt(mx - ox, mz - oz) === p && pieceAt(mx + ox, mz + oz) === q) {
-        lintels.push({ ax: e.ax + (e.bx - e.ax) * c[0], az: e.az + (e.bz - e.az) * c[0], bx: e.ax + (e.bx - e.ax) * c[1], bz: e.az + (e.bz - e.az) * c[1], nx: -e.nx, nz: -e.nz, from: theirs.top, top: mine.top, room: mine.id, to: theirs.id });
+      const mine = rooms.get(p.def.room)!, theirs = rooms.get(q.def.room)!;
+      if (mine.top <= theirs.top + 0.3) continue;
+      // Step by step: another piece may lie over part of either side.
+      const n = Math.max(1, Math.round(((c[1] - c[0]) * e.len) / 0.5));
+      let since = -1;
+      for (let k = 0; k <= n; k++) {
+        const m = c[0] + ((c[1] - c[0]) * (k + 0.5)) / n, mx = e.ax + (e.bx - e.ax) * m, mz = e.az + (e.bz - e.az) * m, over = k < n && pieceAt(mx - ox, mz - oz) === p && pieceAt(mx + ox, mz + oz) === q;
+        if (over && since < 0) since = k;
+        if (over || since < 0) continue;
+        const t0 = c[0] + ((c[1] - c[0]) * since) / n, t1 = c[0] + ((c[1] - c[0]) * k) / n;
+        since = -1;
+        lintels.push({ ax: e.ax + (e.bx - e.ax) * t0, az: e.az + (e.bz - e.az) * t0, bx: e.ax + (e.bx - e.ax) * t1, bz: e.az + (e.bz - e.az) * t1, nx: -e.nx, nz: -e.nz, from: theirs.top, top: mine.top, room: mine.id, to: theirs.id });
       }
     }
     const at = (t: number): Pt => [e.ax + (e.bx - e.ax) * t, e.az + (e.bz - e.az) * t];

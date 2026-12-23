@@ -56,8 +56,13 @@ function deadTree(v: number): Prop {
   for (let i = 0; i < 9; i++) { const y = 1.7 + i * 0.36, a = i * 2.4 + q(), l = 1.8 - i * 0.12; limbs.push(vine([[0.05, y, 0.1], [Math.sin(a) * l * 0.5, y + 0.4, Math.cos(a) * l * 0.5], [Math.sin(a + 0.3) * l, y + 0.5 + q() * 0.7, Math.cos(a + 0.3) * l]], [0.1, 0.06, 0.012], 5, 3)); }
   return [part(join(...limbs), { c: '#3f362c', v: 0.06, surf: 'bark' })];
 }
-/** Flat: it lies on the floor, a finger thick. */
-const stainOn = (v: number): Prop => [part(warp(loft([{ y: 0.004, r: 0.8 }, { y: 0.01, r: 0.76 }], { n: 20 }), (x, y, z) => { const a = Math.atan2(x, z), k = 1 + 0.3 * Math.sin(a * 4 + v * 2) + 0.2 * Math.sin(a * 7); return [x * k, y, z * k]; }), { c: v ? '#14161f' : '#33161a', v: 0, top: 0, surf: 'none' })];
+/** Flat, a finger thick: what ran, and what was splashed. Soaked in, so never as dark as a hole. */
+function stainOn(v: number): Prop {
+  const q = dice(v + 260), spot = (r: number, x: number, z: number, y: number): Poly => { const f = q() * 6; return xf(warp(loft([{ y, r }, { y: y + 0.004, r: r * 0.96 }], { n: 14 }), (px, py, pz) => { const a = Math.atan2(px, pz), k = 1 + 0.16 * Math.sin(a * 3 + f) + 0.1 * Math.sin(a * 5 + f * 2); return [px * k, py, pz * k]; }), { p: [x, 0, z] }); };
+  const inner = [spot(0.42, 0, 0, 0.01), spot(0.26, 0.4, 0.2, 0.011)], outer = [spot(0.62, 0.02, 0.03, 0.004), spot(0.4, 0.42, 0.22, 0.005), spot(0.24, -0.5, 0.36, 0.004)];
+  for (let k = 0; k < 9; k++) { const a = q() * TAU, d = 0.7 + q() * 0.6; outer.push(spot(0.03 + q() * 0.07, Math.sin(a) * d, Math.cos(a) * d, 0.004)); }
+  return [part(join(...outer), { c: v ? '#3b3842' : '#5a3433', v: 0.04, top: 0, surf: 'none' }), part(join(...inner), { c: v ? '#2a2833' : '#4a2628', v: 0.04, top: 0, surf: 'none' })];
+}
 const rope = (): Prop => [part(tube([[0, 0, 0], [0.05, -2.2, 0.03], [-0.03, -4.4, 0]], [0.03, 0.03, 0.03], 5), { c: '#64553c', surf: 'cloth' }), part(xf(cloth({ w0: 0.1, w1: 0.16, len: 0.24, cols: 2, rows: 2 }), { p: [-0.03, -4.36, 0] }), { c: '#64553c', surf: 'cloth' })];
 
 export const REMAINS: Readonly<Record<string, Piece>> = {
