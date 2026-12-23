@@ -82,7 +82,7 @@ void main() {
   gl_FragColor.rgb = mix( gl_FragColor.rgb, hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) );
 }`;
 
-export interface CloudSea { readonly object: THREE.Group; /** 0..1: how deep in the clouds the eye is. */ readonly within: number; update(eye: THREE.Vector3, lit: THREE.Color, shade: THREE.Color, fog: THREE.Color): void; dispose(): void }
+export interface CloudSea { readonly object: THREE.Group; /** 0..1: how deep in the clouds the eye is. */ readonly within: number; /** How thick they lie over a place, 0..1. */ over(x: number, z: number): number; update(eye: THREE.Vector3, lit: THREE.Color, shade: THREE.Color, fog: THREE.Color): void; dispose(): void }
 
 export function createCloudSea(land: Pick<Land, 'height' | 'region' | 'sampleGrid'>): CloudSea {
   const object = new THREE.Group();
@@ -90,7 +90,7 @@ export function createCloudSea(land: Pick<Land, 'height' | 'region' | 'sampleGri
   // Where the country lies, and a wide soft border around it.
   const N = Math.floor(10240 / STEP) + 1, inside: number[] = [];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (land.region(-5120 + i * STEP, -5120 + j * STEP) === 'stormcrown') inside.push(i, j);
-  if (!inside.length) return { object, within: 0, update() { /* no such country */ }, dispose() { /* nothing */ } };
+  if (!inside.length) return { object, within: 0, over: () => 0, update() { /* no such country */ }, dispose() { /* nothing */ } };
   let i0 = N, i1 = 0, j0 = N, j1 = 0; const m = Math.ceil(BEYOND / STEP);
   for (let q = 0; q < inside.length; q += 2) { i0 = Math.min(i0, inside[q]! - m); i1 = Math.max(i1, inside[q]! + m); j0 = Math.min(j0, inside[q + 1]! - m); j1 = Math.max(j1, inside[q + 1]! + m); }
   i0 = Math.max(0, i0); j0 = Math.max(0, j0); i1 = Math.min(N - 1, i1); j1 = Math.min(N - 1, j1);
@@ -116,6 +116,7 @@ export function createCloudSea(land: Pick<Land, 'height' | 'region' | 'sampleGri
   return {
     object,
     get within() { return within; },
+    over(x, z) { const ci = Math.round((x + 5120) / STEP) - i0, cj = Math.round((z + 5120) / STEP) - j0; return ci < 0 || cj < 0 || ci >= w || cj >= h ? 0 : smoothstep(0.3, 0.7, room[(cj * w + ci) * 2]!); },
     update(eye, lit, shade, fog) {
       shared.uLight.value.copy(lit); shared.uShade.value.copy(shade); shared.uFog.value.copy(fog).convertLinearToSRGB();
       // The far one first, seen from whichever side one is on.
