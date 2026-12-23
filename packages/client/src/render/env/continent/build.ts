@@ -2,7 +2,7 @@ import { FARMED, newBiomeMix, type GroundSamples, type Land, type RiverLine, typ
 import type { Steps } from '../../../steps.ts';
 import { fbm, noise2, smoothstep } from '../noise.ts';
 import { CELL, FLAT, ORIGIN, QUADS, RIM, SIDE, VERTS, cellOf, columnOf, levelOf, rimVertices, rowOf, sizeOf } from './grid.ts';
-import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, WOOD, mixGround, mixGroundOf, till } from './grounds.ts';
+import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, TORN, WOOD, mixGround, mixGroundOf, till } from './grounds.ts';
 
 /**
  * Works out one chunk of land from what the land says: shape, light, paint and water, as plain
@@ -22,7 +22,7 @@ export interface ChunkArrays {
   readonly a: Uint8Array; readonly b: Uint8Array;
   /** Colour of the crowns above, and how closed they are. */
   readonly crown: Uint8Array;
-  /** Snow, heat, and two to spare. */
+  /** Snow, heat, how torn it is, and one to spare. */
   readonly more: Uint8Array;
   /** Water: level here and on the coarser grid. */
   readonly level: Float32Array;
@@ -271,7 +271,7 @@ function paint(out: ChunkArrays, v: number, f: Float32Array, x: number, z: numbe
   // Woods have edges and clearings of their own; from afar one sees them as patches.
   out.crown[o + 3] = byte(f[WOOD]! * smoothstep(0.05, 0.3, f[WOOD]! + (noise2(x * 0.013, z * 0.013) - 0.5) * 0.5) * (1 - snow * 0.5) * (1 - wetAt) * smoothstep(0.5, 0.66, up));
   for (let k = 0; k < 4; k++) { out.a[o + k] = byte(f[OF + k]! * (1 - snow) + (k === 3 ? snow : 0)); out.b[o + k] = byte(f[OF + 4 + k]! * (1 - snow)); }
-  out.more[o] = byte(snow); out.more[o + 1] = byte(f[GLOW]!); out.more[o + 2] = 0; out.more[o + 3] = 0;
+  out.more[o] = byte(snow); out.more[o + 1] = byte(f[GLOW]!); out.more[o + 2] = byte(f[TORN]!); out.more[o + 3] = 0;
 }
 /** Metres of the grid feet stand on. */
 export const GROUND_CELL = CELL;

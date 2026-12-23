@@ -78,5 +78,5 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     renderer.info.reset(); (window as unknown as { __draw?: () => void }).__draw?.();
     return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, spent: spent(), ...extra };
   };
-  Object.assign(window, { __extra: await look(q), __again: again, __env: env });
+  Object.assign(window, { __extra: await look(q), __again: again, __env: env, __height: contHeight });
 }
