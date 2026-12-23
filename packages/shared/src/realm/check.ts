@@ -170,7 +170,9 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
     const killsOnly = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'kill' && g.count > 1), order: TaleDef[] = [], done = new Set<string>();
     for (const t of book.tales) {
       const w = short(t.id), giver = PEOPLE[t.giver];
-      if (t.level < lowest || t.level > highest) bad(`level: ${w} is level ${t.level}, the region has ${lowest} to ${highest}`);
+      // A hold may be above its country (the Kiln is), and then so is the tale about it.
+      const top = Math.max(highest, ...t.goals.map((g) => holdDef(holdOfGoal(g) ?? '')?.level ?? 0));
+      if (t.level < lowest || t.level > top) bad(`level: ${w} is level ${t.level}, the region has ${lowest} to ${highest}`);
       if (t.minLevel > t.level || t.level - t.minLevel > 3) bad(`level: ${w} is meant for ${t.level} and offered from ${t.minLevel}`);
       let from: Spot = giver, abroad = false;
       for (const [i, g] of t.goals.entries()) {
