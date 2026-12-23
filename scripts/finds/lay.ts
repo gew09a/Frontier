@@ -2,7 +2,8 @@
  * Lays the finds out over the land and writes the table: `npx tsx scripts/finds/lay.ts [region ...]`.
  * The rule: always the spot from which most ground gets a reason that has none yet; what stands there is the kind
  * the country has too few of and that belongs on such ground. What was laid before stays where it is, with its number,
- * unless something has come too close; so the ids in people's saved games stay true. `--fresh` begins from nothing.
+ * unless something has come too close; so the ids in people's saved games stay true. `--fresh` begins from nothing,
+ * `--prune` takes away what has become superfluous since.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { BOOKS, FIND_KINDS, FIND_KIND_IDS, HOLDS, LORE, REGION_IDS, SPOTS, biomeAt, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, hashString, planOf, regionAt, sitsWell, unevenness, walkFrom, waterAt, wildLevelAt, type FindDef, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
@@ -11,8 +12,7 @@ import { counts, reachOf, thereAlready, type Round } from './ground.ts';
 
 installRealLand();
 const args = process.argv.slice(2), fresh = args.includes('--fresh'), named = args.filter((a) => !a.startsWith('-')) as RegionId[], todo = named.length ? named : REGION_IDS;
-/** Metres between two points that want a reason, between two spots that are tried, and how far a reason reaches. */
-/** ASK is fine because the best spot is chosen by it: with 30 m the winners were those that caught many points, not much ground, and a country was three hundredths emptier than it said. */
+/** Metres between two points that want a reason, between two spots that are tried, and how far a reason reaches. ASK is fine because the best spot is chosen by it: with 30 m the winners were those that caught many points, not much ground, and a country was three hundredths emptier than it said. */
 const ASK = 16, TRY = 17, REACH = 100;
 /** Enough of the country, and what a further find has to be worth, in points of ASK squared: half a hectare. */
 const ENOUGH = 0.908, WORTH = 5000 / (ASK * ASK);
@@ -20,6 +20,8 @@ const ENOUGH = 0.908, WORTH = 5000 / (ASK * ASK);
 const FILLERS: readonly FindKindId[] = ['herb', 'ore', 'fishing', 'fruit', 'view', 'hollow', 'wagon', 'den'];
 /** Metres between any two finds. */
 const APART = 78, OFF_AREA = 60;
+/** `--prune`: what has less ground to itself than this may go, in points. */
+const SPARE = 14000 / (ASK * ASK);
 /** Points nobody can walk to that are worth a line, and how long one may be, in metres. */
 const POCKET = 4000 / (ASK * ASK), LINE = 190;
 const SITE_ROOM: Readonly<Record<Site['kind'], number>> = { capital: 80, town: 66, village: 60, harbour: 60, camp: 26, ruin: 26, landmark: 6, dungeon: 62, gate: 46, waystone: 24, bridge: 26, founding: 100 };
@@ -65,6 +67,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   /** Which basket hangs on the line of which. One without its other end is only a basket, and what lay beyond it is out of reach. */
   const hung = old.filter((r) => r[0] === 'rope' && !shut(r[2], r[3]) && sits('rope', r[1], r[2], r[3], r[4])), whole = hung.filter((r) => hung.some((o) => o[1] === r[6])), tied = new Map<number, number>(whole.map((r) => [r[1], r[6]!]));
   const feet = reachOf(region, whole), reach = feet.any;
+  const wantedBy = errands();
   /** What the next of a kind will be called. Pages and carved stones are parts of a set: a number that has become free is missing there. */
   const numberFor = (k: FindKindId): number => { if (k !== 'page' && k !== 'stone') return (next.get(k) ?? 0) + 1; for (let n = 1; ; n++) if (!rows.some((r) => r[0] === k && r[1] === n)) return n; };
   const put = (k: FindKindId, x: number, z: number, n?: number, yaw?: number): void => {
@@ -75,6 +78,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   };
   for (const [k, n, x, z, yaw] of old) if (FIND_KINDS[k] && (k !== 'rope' || tied.has(n)) && !shut(x, z) && n <= (parts(k) ?? Infinity) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && sits(k, n, x, z, yaw)) put(k, x, z, n, yaw);
 
+  prune();
   lines();
   // ── Where one could put something ──
   const spots: Spot[] = [], bins = new Map<number, Spot[]>();
@@ -84,6 +88,37 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     if (regionAt(px, pz) !== region || waterAt(px, pz) || contSlope(px, pz, 3) > 0.5 || contRoadDistance(px, pz) < 2 || shut(px, pz) || !reach(px, pz, 2)) continue;
     const s: Spot = { x: px, z: pz, gain: Infinity, stamp: -1, seen: new Map(), road: contRoadDistance(px, pz), biome: biomeAt(px, pz) }, c = key(Math.floor(px / G), Math.floor(pz / G)), l = bins.get(c);
     spots.push(s); if (l) l.push(s); else bins.set(c, [s]);
+  }
+  /** Those a quest sends people to: they keep their number whatever happens, and if they cannot stay, they move a little. */
+  function errands(): Set<string> { const out = new Set<string>(), book = BOOKS.find((b) => b.id === region); for (const t of Object.values(book?.tales ?? {})) for (const g of t.goals) if (g.t === 'find') { const [, r, name] = g.id.split(':'); if (r === region && name) out.add(name); } return out; }
+  function rehouse(): void {
+    for (const name of wantedBy) {
+      const [k, n] = name.split('_') as [FindKindId, string], was = old.find((r) => r[0] === k && r[1] === Number(n));
+      if (!FIND_KINDS[k] || rows.some((r) => r[0] === k && r[1] === Number(n))) continue;
+      if (!was || k === 'raft' || k === 'rope') { console.log(`  ${region}: a quest names ${name}, and there is none`); continue; }
+      const to = [...around(was[2], was[3], 420)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
+      if (to) { put(k, to.x, to.z, Number(n)); console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m, a quest names it`); } else console.log(`  ${region}: a quest names ${name}, and it has nowhere to go`);
+    }
+  }
+  /**
+   * `--prune`: when places have come to a country, much of what was laid into its empty ground stands beside something
+   * else. Whatever the country is not emptier without goes, as long as enough of its kind are left and no quest names it.
+   */
+  function prune(): void {
+    if (!args.includes('--prune')) return;
+    const by = points.map(() => 0), mine = new Map(rows.map((r) => [r, within(r[2], r[3], REACH)] as const)), from = rows.length;
+    for (const l of mine.values()) for (const i of l) by[i]!++;
+    // What only finds reach: everything else is covered by places and holds and is not counted down.
+    const fixed = new Set<number>(); for (const o of thereAlready(region, true)) for (const i of within(o.x, o.z, o.r + REACH)) fixed.add(i); for (const h of holds) if (h.region === region) for (const i of within(h.x, h.z, h.r + REACH)) fixed.add(i);
+    const alone = (r: SpotRow): number => mine.get(r)!.reduce((n, i) => n + (by[i] === 1 && !fixed.has(i) ? 1 : 0), 0);
+    for (;;) {
+      let last: SpotRow | null = null, worth = SPARE;
+      for (const r of rows) { const k = r[0]; if (k === 'page' || k === 'stone' || k === 'rope' || k === 'chart' || k === 'cache' || wantedBy.has(`${k}_${r[1]}`) || count(k) <= Math.max(FIND_KINDS[k].least, Math.ceil(most(FIND_KINDS[k]) * 0.6))) continue; const a = alone(r); if (a < worth) { worth = a; last = r; } }
+      if (!last || (covered - worth) / points.length < ENOUGH) break;
+      for (const i of mine.get(last)!) if (--by[i]! === 0 && !fixed.has(i)) { points[i]!.done = false; covered--; }
+      mine.delete(last); rows.splice(rows.indexOf(last), 1);
+    }
+    console.log(`  ${region}: ${from - rows.length} taken away`);
   }
   /**
    * Where the land has a hole in it, or a table: ground one can drop on to and never leave. If it is worth it, two
@@ -141,6 +176,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     return true;
   };
 
+  rehouse();
   // Rafts lie in the water, so they are looked for by themselves.
   for (let i = 0, tries = [...spots].sort((a, b) => luck('raft', a.x, a.z) - luck('raft', b.x, b.z)); i < tries.length && count('raft') < target.get('raft')!; i++) {
     const s = tries[i]!; if (wish(s, 'shore') < 1) continue;
