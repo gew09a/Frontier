@@ -1,4 +1,4 @@
-import { aura, coins, foes, gear, goods, heal, lore, luck, may, reveal, text } from '../write.ts';
+import { aura, coins, foes, gear, heal, lore, luck, may, reveal, text } from '../write.ts';
 
 /** Dawnreach: the capital says that the line holds. It is the Host's favourite sentence, and they pay for the bell rope. */
 export const DAWNREACH_FINDS = lore({

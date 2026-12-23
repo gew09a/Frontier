@@ -1,4 +1,4 @@
-import { aura, coins, foes, gear, goods, heal, hurt, lore, luck, may, reveal, text } from '../write.ts';
+import { aura, coins, foes, gear, goods, lore, luck, may, reveal, text } from '../write.ts';
 
 /** The Amberveldt: grass to the horizon and nobody owns a wall. The Host has brought fences, and has to keep going back for them. */
 export const AMBERVELDT_FINDS = lore({
