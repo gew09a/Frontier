@@ -3,6 +3,7 @@ import { PAL } from '../../../materials/palette.ts';
 import { block, join, loft, rock, tube, warp, xf, type Facet, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import type { CharacterDefinition } from '../../body.ts';
 import { fistAnims } from '../../clips/monsters/giant.ts';
+import { laid } from '../../clips/monsters/lie.ts';
 import { horn } from '../../parts.ts';
 import type { ExtraBone, RigSpec } from '../../rig.ts';
 import { columnWeights } from '../elementals/kit.ts';
@@ -25,7 +26,7 @@ const RIG: RigSpec = {
 const bark = (rings: readonly { y: number; rx: number; rz: number; x?: number; z?: number }[], n: number, deep: number, twist: number, seed = 1): Poly => { const r = mulberry32(seed); return warp(loft(rings, { n }), (x, y, z) => { const a = Math.atan2(x, z), k = 1 + deep * Math.sin(a * (n / 2) + y * twist) + (r() - 0.5) * deep * 0.5; return [x * k, y, z * k]; }); };
 
 export const treant: CharacterDefinition = {
-  rig: RIG, anim: fistAnims(RIG, { sp: 0.1, ch: 0.08, hd: -0.12 }, { slow: 1.2, thick: 0.55, flinch: 0.3 }), height: 3.7, radius: 1.3, rim: '#e4f0b8', rimStrength: 0.75,
+  rig: RIG, anim: laid(fistAnims(RIG, { sp: 0.1, ch: 0.08, hd: -0.12 }, { slow: 1.2, thick: 0.55, flinch: 0.3 }), 0.14), height: 3.7, radius: 1.3, rim: '#e4f0b8', rimStrength: 0.75,
   muzzle: { bone: 'handL', at: [0, -0.5, 0.1] }, glows: [],
   build(b) {
     const wood: Paint = { c: (f: Facet) => (f.ny > 0.45 ? '#8c7a62' : f.g % 6 === 0 ? '#4b3c35' : f.g % 6 === 3 ? '#7c6652' : '#665247'), v: 0.12, top: 0.16 }, pale: Paint = { c: (f) => (f.g % 3 ? '#a58c6a' : '#8d7458'), v: 0.1, top: 0.16 }, moss: Paint = { c: (f) => (f.ny > 0.45 ? '#8a9a48' : f.g % 3 ? '#62733a' : '#4c5c30'), v: 0.14, top: 0.22 };

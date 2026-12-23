@@ -28,6 +28,6 @@ export function birdAnims(s: RigSpec): AnimSet {
     ...base, relax: poseOf({ rx: -0.1, lx: 0.1 }), ready: poseOf({ rx: -0.1, lx: 0.1, spRx: -0.1, draw: 0.15 }), idle: { breath: 1.2, rate: 4, sway: 2 }, flinch: 1.4,
     clips: { attack: [jab], swing: [jab], slam: [hop], nova: [hop], bash: [jab], dash: [hop], throw: [jab], shoot: [jab], shout: [cry], bless: [cry] }, casts: { channel: clip(1200, [{ t: 0, ...z }, { t: 0.4, chRx: -0.2, draw: 0.5 }, { t: 1, chRx: -0.2, draw: 0.6 }]) },
     fidgets: { every: 2, clips: [clip(1500, peck(3), { out: 0.94 }), hop, cry, clip(1300, [{ t: 0, ...z }, { t: 0.08, e: 'out', hdRy: 0.9, hdRz: 0.2 }, { t: 0.42, hdRy: 0.9, hdRz: 0.2 }, { t: 0.5, e: 'out', hdRy: -0.8 }, { t: 0.84, hdRy: -0.8 }, { t: 1, ...z }], { out: 0.94 })] },
-    death: clip(620, [{ t: 0, ...z, rootRz: 0 }, { t: 0.24, e: 'out', rootY: 0.1, draw: 1, jaw: 1, hdRx: -0.4 }, { t: 0.6, e: 'in', rootY: -0.12, rootRz: 1.35, draw: 0.5, jaw: 0.3, hdRx: 0.4 }, { t: 1, rootY: -0.16, rootRz: 1.5, draw: 0.35, jaw: 0.2, hdRx: 0.6 }], { out: 1 }),
+    death: clip(620, [{ t: 0, ...z, rootRz: 0 }, { t: 0.24, e: 'out', rootY: 0.1, draw: 1, jaw: 1, hdRx: -0.4 }, { t: 0.6, e: 'in', rootY: 0.1, rootRz: 1.35, draw: 0.5, jaw: 0.3, hdRx: 0.4 }, { t: 1, rootY: 0.09, rootRz: 1.5, draw: 0.35, jaw: 0.2, hdRx: 0.6 }], { out: 1 }),
   };
 }

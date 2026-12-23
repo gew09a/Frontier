@@ -22,7 +22,7 @@ import { hedgeReeve, hedgeSlinger, hedgeStrawman } from './bodies/peoples/strawm
 import { cultBlade, cultThrall, cultVoice } from './bodies/peoples/unlit.ts';
 import { veldtArcher, veldtLancer, veldtSinger } from './bodies/peoples/veldt.ts';
 import { critterCrab, critterCrow, critterFinch, critterFox, critterFoxSand, critterFoxSnow, critterGull, critterHare, critterHareSnow, critterIguana, critterLizard, critterNewt } from './bodies/wilds/critters.ts';
-import { crabGiant } from './bodies/wilds/crab.ts';
+import { boatCrab, crabGiant } from './bodies/wilds/crab.ts';
 import { hyena, quillmane } from './bodies/wilds/hyena.ts';
 import { mammoth } from './bodies/wilds/mammoth.ts';
 import { giantApe, mirejaw } from './bodies/wilds/mire.ts';
@@ -51,7 +51,7 @@ export const MONSTERS: Readonly<Record<string, CharacterDefinition>> = {
   nomad_blade: nomadBlade, nomad_archer: nomadArcher, nomad_seer: nomadSeer, rime_hunter: rimeHunter, rime_caller: rimeCaller,
   // Beasts
   stag, elder_stag: elderStag, ram, snow_wolf: snowWolf,
-  crab_giant: crabGiant, frog_giant: frogGiant, ooze, hyena, quillmane, mirejaw, giant_ape: giantApe, serpent_giant: serpentGiant, sand_worm: sandWorm, scorpion, scorpion_giant: scorpionGiant, beetle, mammoth,
+  crab_giant: crabGiant, boat_crab: boatCrab, frog_giant: frogGiant, ooze, hyena, quillmane, mirejaw, giant_ape: giantApe, serpent_giant: serpentGiant, sand_worm: sandWorm, scorpion, scorpion_giant: scorpionGiant, beetle, mammoth,
   // Harmless
   critter_hare: critterHare, critter_hare_snow: critterHareSnow, critter_fox: critterFox, critter_fox_sand: critterFoxSand, critter_fox_snow: critterFoxSnow, critter_lizard: critterLizard, critter_newt: critterNewt, critter_iguana: critterIguana, critter_crab: critterCrab, critter_gull: critterGull, critter_crow: critterCrow, critter_finch: critterFinch,
 };

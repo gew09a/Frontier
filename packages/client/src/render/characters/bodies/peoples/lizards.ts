@@ -5,6 +5,7 @@ import { toGrip, type Body, type CharacterDefinition } from '../../body.ts';
 import { withPosture } from '../../clips/folk.ts';
 import { spearAnims } from '../../clips/monsters/reach.ts';
 import { staffAnims } from '../../clips/staff.ts';
+import { laid } from '../../clips/monsters/lie.ts';
 import { castGlow, eyes, horn, limb, OUTLINES } from '../../parts.ts';
 import type { ExtraBone, RigSpec } from '../../rig.ts';
 import { trunk } from '../beast-kit.ts';
@@ -47,7 +48,7 @@ const FOE = { rim: '#dcf7c8', rimStrength: 0.8, headScale: 1.12, glows: [] as st
 const HUNT = RIG([strip('tie', 'handR', [-0.28, 0.88, 1.06], { stiff: 18, flutter: 2.4 })]);
 export const lizardHunter: CharacterDefinition = {
   ...FOE, rig: HUNT, height: 1.92, radius: 0.55, muzzle: { bone: 'handR', at: [0, 0, 1.2] },
-  anim: withPosture(HUNT, spearAnims(HUNT, { shield: true, hunch: 0.3, crouch: 0.12 }), POSE, { ...POSE, spRx: 0.32, hipY: -0.12, hdRx: -0.42, rx: -0.4, ry: 0.06, rz: 0.04, rh: 0.3, rp: -0.1, lx: 0.26, ly: 0.02, lz: 0.42, lh: 0.25 }, { lift: 1.3, stride: 1.05 }),
+  anim: laid(withPosture(HUNT, spearAnims(HUNT, { shield: true, hunch: 0.3, crouch: 0.12, dir: 'front' }), POSE, { ...POSE, spRx: 0.32, hipY: -0.12, hdRx: -0.42, rx: -0.4, ry: 0.06, rz: 0.04, rh: 0.3, rp: -0.1, lx: 0.26, ly: 0.02, lz: 0.42, lh: 0.25 }, { lift: 1.3, stride: 1.05 }), 0.12),
   build(b) {
     lizard(b, { back: '#3f6a4a', side: '#6c9a58', belly: '#d9cd92', band: '#c97a35', claw: '#2b2a26', eye: '#ffc03a', crest: '#d9552f' });
     b.part('hips', join(ring(0.195, 0.168, 0.03, 11, 5, [0, 0.08, 0]), lump(4, 1, [0.06, 0.06, 0.03], [0, 0.07, 0.175])), { c: (f) => (f.g > 54 ? '#d9a03c' : PAL.leatherDark), v: 0.1, top: 0.2 }); b.part('skirtF', join(cloth({ w0: 0.17, w1: 0.13, len: 0.4, cols: 3, rows: 5, thick: 0.014, hem: (u) => -0.06 * u * u })), { v: 0.09, c: (f) => (Math.floor(f.g / 6) % 2 ? '#d9b04a' : '#a8402f') }); b.part('skirtB', fringe(5, 0.0, [0.12, 0.03], 0.3, 0.05, { from: 1.9, to: 4.4, flare: 0.05, seed: 3 }), FEATHER('#3f8f8a', '#d9b04a'));
@@ -64,7 +65,7 @@ export const lizardHunter: CharacterDefinition = {
 const SHAM = RIG([strip('mantle', 'chest', [0, 1.54, -0.14], { stiff: 28, back: 0.1, flutter: 1.2 }), { name: 'flame', parent: 'handR', pos: [-0.28, 0.88, 1.32], drive: { k: 'fire', dies: true } }, { name: 'glowS', parent: 'handR', pos: [-0.28, 0.88, 1.4], drive: { k: 'glow' } }]);
 export const lizardShaman: CharacterDefinition = {
   ...FOE, rig: SHAM, height: 2.16, radius: 0.55, rim: '#c8ffe4', rimStrength: 1, muzzle: { bone: 'handR', at: [0, 0, 1.4] }, glows: ['glowS', 'glowL'], castTint: '#7af0b8',
-  anim: withPosture(SHAM, staffAnims(SHAM), { ...POSE, hdRx: -0.3, rx: -0.42, rz: 0.36 }, { ...POSE, spRx: 0.28, hdRx: -0.36, rz: 0.4 }, { lift: 1.2 }),
+  anim: laid(withPosture(SHAM, staffAnims(SHAM), { ...POSE, hdRx: -0.3, rx: -0.42, rz: 0.36 }, { ...POSE, spRx: 0.28, hdRx: -0.36, rz: 0.4 }, { lift: 1.2 }), 0.12),
   build(b) {
     lizard(b, { back: '#4a4f78', side: '#6f86a0', belly: '#e6d6a4', band: '#8f5fa0', claw: '#2b2a30', eye: '#9affc8', crest: '#3fae84' });
     b.part('hips', ring(0.198, 0.17, 0.034, 11, 5, [0, 0.08, 0]), { c: '#d9a03c', v: 0.1, top: 0.26 }); b.part('skirtF', cloth({ w0: 0.2, w1: 0.17, len: 0.52, cols: 3, rows: 6, thick: 0.014, hem: (u) => 0.05 * u * u }), { v: 0.08, c: (f) => (f.g % 6 === 2 || f.g % 6 === 3 ? '#e6d6a4' : Math.floor(f.g / 6) % 2 ? '#8f5fa0' : '#5f3f7a') });

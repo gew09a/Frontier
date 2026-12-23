@@ -8,7 +8,7 @@ import { clip, CONTACT as C, type Clip, type Key } from '../../clip.ts';
  * legs reach a metre out; `k` scales every length.
  */
 const LENGTH = new Set<Channel>(['rootX', 'rootY', 'rootZ', 'hipX', 'hipY', 'hipZ', 'rx', 'ry', 'rz', 'lx', 'ly', 'lz']);
-export interface PincerStyle { slow?: number; sting?: boolean; /** Its big claw: 1 right, -1 left, 0 both alike. */ big?: 1 | -1 | 0; /** How far the body sinks when its legs give way. */ down: number; small?: boolean }
+export interface PincerStyle { slow?: number; sting?: boolean; /** Its big claw: 1 right, -1 left, 0 both alike. */ big?: 1 | -1 | 0; /** How far the body sinks when its legs give way. */ down: number; /** Where the wrists come to lie then, from where they are held: big claws need room under them. */ claws?: number; small?: boolean }
 
 export function pincerAnims(k: number, o: PincerStyle): AnimSet {
   const slow = o.slow ?? 1, fit = <T extends PoseSpec>(p: T): T => { const q: Record<string, unknown> = { ...p }; for (const c in p) if (LENGTH.has(c as Channel) && c in CH) q[c] = (p[c as Channel] as number) * k; return q as T; };
@@ -48,7 +48,7 @@ export function pincerAnims(k: number, o: PincerStyle): AnimSet {
     clips: { attack: o.sting ? [grab(1), sting] : [grab(1), grab(-1)], swing: [shut], slam: [slam], nova: [slam], bash: [grab(-1)], dash: [grab(1)], throw: [o.sting ? sting : spit], shoot: [o.sting ? sting : spit], shout: [slam], bless: [spit] },
     casts: { slam: threat, nova: threat, swing: threat, shout: threat, dash: threat, throw: spitCast, shoot: spitCast, channel: spitCast, bless: spitCast },
     // The legs let go in turn; the claws are the last to hear about it.
-    death: mk(1200, [{ ...still, ...hands, rootRz: 0 }, { t: 0.14, e: 'out', hipY: 0.14, hipRx: -0.3, jaw: 1, draw: -0.4, rx: -0.3, ry: 0.5, lx: 0.3, ly: 0.6 }, { t: 0.42, e: 'in3', hipY: -o.down * 0.9, hipRx: 0.1, hipRz: 0.12, limp: 0.12, jaw: 0.5, rx: -0.3, ry: 0.1, rz: 0.1, lx: 0.34, ly: 0.2, lz: 0.1 }, { t: 0.5, e: 'out', hipY: -o.down * 0.82, hipRz: 0.06 }, { t: 0.66, e: 'in', hipY: -o.down, hipRx: 0.04, hipRz: 0.1, limp: 0.18, rx: -0.24, ry: -o.down * 0.9, rz: 0.16, rp: 0.3, lx: 0.3, ly: -o.down * 0.8, lz: 0.2, lp: 0.3 }, { t: 0.8, jaw: 0.05 }, { t: 1, hipY: -o.down, hipRx: 0.04, hipRz: 0.1, limp: 0.2, jaw: 0.2, draw: 0, rx: -0.24, ry: -o.down * 0.95, rz: 0.16, rp: 0.3, lx: 0.3, ly: -o.down * 0.9, lz: 0.2, lp: 0.3 }], { out: 1 }),
+    death: mk(1200, [{ ...still, ...hands, rootRz: 0 }, { t: 0.14, e: 'out', hipY: 0.14, hipRx: -0.3, jaw: 1, draw: -0.4, rx: -0.3, ry: 0.5, lx: 0.3, ly: 0.6 }, { t: 0.42, e: 'in3', hipY: -o.down * 0.9, hipRx: 0.1, hipRz: 0.12, limp: 0.12, jaw: 0.5, rx: -0.3, ry: 0.1, rz: 0.1, lx: 0.34, ly: 0.2, lz: 0.1 }, { t: 0.5, e: 'out', hipY: -o.down * 0.82, hipRz: 0.06 }, { t: 0.66, e: 'in', hipY: -o.down, hipRx: 0.04, hipRz: 0.1, limp: 0.18, rx: -0.24, ry: o.claws ?? -o.down * 0.9, rz: 0.16, rp: 0.3, lx: 0.3, ly: -o.down * 0.8, lz: 0.2, lp: 0.3 }, { t: 0.8, jaw: 0.05 }, { t: 1, hipY: -o.down, hipRx: 0.04, hipRz: 0.1, limp: 0.2, jaw: 0.2, draw: 0, rx: -0.24, ry: -o.down * 0.95, rz: 0.16, rp: 0.3, lx: 0.3, ly: o.claws ?? -o.down * 0.9, lz: 0.2, lp: 0.3 }], { out: 1 }),
     idle: { breath: 0.8, rate: o.small ? 3 : 1.7, sway: 1 }, flinch: o.small ? 1.2 : 0.55,
     fidgets: { clips: [eat(small), eat(-small as 1 | -1)], every: 5 },
   };

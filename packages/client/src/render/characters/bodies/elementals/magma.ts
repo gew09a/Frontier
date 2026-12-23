@@ -19,7 +19,7 @@ const M_RIG: RigSpec = {
 };
 /** Magma brute. Where other people keep a head it keeps a crater, and speaks from the chest. */
 export const magmaBrute: CharacterDefinition = {
-  rig: M_RIG, anim: fistAnims(M_RIG, { sp: 0.22, ch: 0.1, hd: -0.16 }, { slow: 1.12, thick: 0.5, flinch: 0.35 }), height: 2.75, radius: 1.15, rim: '#ffa860', rimStrength: 0.95, muzzle: { bone: 'head', at: [0, 0, 0.3] }, glows: ['glowL', 'glowR'], castTint: '#ff7a24',
+  rig: M_RIG, anim: fistAnims(M_RIG, { sp: 0.22, ch: 0.1, hd: -0.16 }, { slow: 1.12, thick: 0.5, flinch: 0.35 }), height: 3.3, radius: 1.15, rim: '#ffa860', rimStrength: 0.95, muzzle: { bone: 'head', at: [0, 0, 0.3] }, glows: ['glowL', 'glowR'], castTint: '#ff7a24',
   build(b) {
     b.part('hips', lump(4, 1, [0.4, 0.28, 0.34], [0, -0.02, 0], [0, 0, 0], 0.1), LAVA); b.part('hips', columns([[-0.26, 0.16, -0.2, 0.12, 0.15], [0, 0.24, -0.26, 0.1, 0.15], [0.26, 0.16, -0.18, 0.14, 0.15], [-0.32, -0.12, -0.2, 0.14, 0.15], [0.32, -0.12, -0.22, 0.12, 0.15], [0, -0.24, -0.2, 0.14, 0.16]]), BASALT); b.part('spine', loft([{ y: -0.1, rx: 0.34, rz: 0.3 }, { y: 0.34, rx: 0.5, rz: 0.4 }], { n: 9 }), LAVA);
     // Torso: molten inside, and round it the mountain, in columns, higher at the back like the pipes of an organ.
