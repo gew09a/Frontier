@@ -27,7 +27,8 @@ export interface Atmosphere {
 
 /** How far from the player shadows reach, metres. */
 const HALF = 34, SHADOW = 2048;
-const NIGHT = { haze: new THREE.Color('#1d2a42'), mid: new THREE.Color('#1b2744'), high: new THREE.Color('#0b1126'), cloud: new THREE.Color('#33405c'), under: new THREE.Color('#141b2e'), moon: new THREE.Color('#a9bfee'), sky: new THREE.Color('#6d86bd'), soil: new THREE.Color('#39415a') };
+/** A night one can fight in: blue and full of moon, never black. */
+const NIGHT = { haze: new THREE.Color('#263653'), mid: new THREE.Color('#213055'), high: new THREE.Color('#0f1733'), cloud: new THREE.Color('#33405c'), under: new THREE.Color('#141b2e'), moon: new THREE.Color('#a9bfee'), sky: new THREE.Color('#8ba3d6'), soil: new THREE.Color('#4d5774') };
 const DAWN = new THREE.Color('#ff9152'), DAWN_HAZE = new THREE.Color('#e3a27c'), LOW_SUN = new THREE.Color('#ff9d5c');
 
 export function createAtmosphere(): Atmosphere {
@@ -85,7 +86,7 @@ export function createAtmosphere(): Atmosphere {
       sun.color.copy(m.sun); if (moonlit && dusk < 0.5) sun.color.copy(NIGHT.moon); else sun.color.lerp(LOW_SUN, glow * 0.62);
       sun.intensity = m.sunI * (dusk + (1 - dusk) * hour.strength);
       hemi.color.copy(m.sky).lerp(DAWN_HAZE, glow * 0.25).lerp(NIGHT.sky, night * 0.9); hemi.groundColor.copy(m.soil).lerp(NIGHT.soil, night * 0.85);
-      hemi.intensity = m.hemiI * (1 - 0.46 * night) * (1 - 0.12 * glow) + beat * m.storm * 2.6;
+      hemi.intensity = m.hemiI * (1 - 0.18 * night) * (1 - 0.12 * glow) + beat * m.storm * 2.6;
       follow(focus);
       lightUniforms.uSunDir.value.copy(moonlit ? hour.moon : hour.sun); lightUniforms.uSunCol.value.copy(sun.color).multiplyScalar(0.36 * sun.intensity * (1 - m.cover * 0.55));
       lightUniforms.uSkyLow.value.copy(haze); lightUniforms.uSkyHigh.value.copy(u.uHigh!.value as THREE.Color).lerp(u.uCloud!.value as THREE.Color, m.cover * 0.5);

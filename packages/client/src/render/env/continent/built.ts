@@ -24,6 +24,8 @@ export interface BuiltView {
   look(eye: THREE.Vector3): void;
   /** True while something is still to be asked for. */
   work(until: number): boolean;
+  /** Whether anybody still has to be asked about ground nearer than this. */
+  wants(within: number): boolean;
   /** Rising and falling. Call every frame. */
   update(dt: number): void;
   /** What smokes, and what shines at night. */
@@ -111,6 +113,8 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r && !cells.has(keyOf(cx + i, cz + j))) queue.push(keyOf(cx + i, cz + j));
       queue.sort((a, b) => far(b, cx, cz) - far(a, cx, cz));
     },
+    // The nearest is asked for first, and stands last in the queue.
+    wants(within) { const k = queue[queue.length - 1]; return k !== undefined && Math.sqrt(far(k, Math.floor(at.x / CELL_M), Math.floor(at.z / CELL_M))) * CELL_M < within; },
     work(until) {
       while (queue.length) {
         const k = queue.pop()!, c: Cell = { cx: Math.floor(k / 256) - 128, cz: (k % 256) - 128, things: new Map() };

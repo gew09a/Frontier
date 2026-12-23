@@ -25,6 +25,8 @@ export interface Cells {
   /** Plant this cell again: something was built there. */
   stir(cx: number, cz: number): void;
   readonly count: number;
+  /** Whether trees within reach are still missing. */
+  readonly waiting: boolean;
   dispose(): void;
 }
 const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
@@ -56,7 +58,7 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
   };
 
   return {
-    get count() { return cells.size; },
+    get count() { return cells.size; }, get waiting() { return queue.length > 0 || under > 0; },
     look(e) {
       eye.copy(e);
       const r = Math.ceil(TREES_M / CELL_M), cx = Math.floor(e.x / CELL_M), cz = Math.floor(e.z / CELL_M);

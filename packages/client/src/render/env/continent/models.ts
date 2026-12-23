@@ -13,6 +13,8 @@ import { KIT, type KitId } from '../kit/structures.ts';
 export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; mesh: THREE.BatchedMesh | null }
 export interface Models {
   readonly object: THREE.Group;
+  /** Whether a kind that stands somewhere has no model yet. */
+  readonly waiting: boolean;
   /** Stand something somewhere. It is seen as soon as its model is there. */
   add(kind: KitId, variant: number, x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number, lod: number, hide: number, shade?: number): Thing;
   remove(t: Thing): void;
@@ -94,7 +96,7 @@ export function createModels(): Models {
   };
 
   return {
-    object, items, pose, stats,
+    object, items, pose, stats, get waiting() { return job !== null || queue.length > 0; },
     add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1) {
       let b = batches.get(kind);
       if (!b) { b = { kind, mesh: null, near: [], far: [], room: 0, items: new Set(), used: clock, vertices: 0 }; batches.set(kind, b); queue.push(b); }

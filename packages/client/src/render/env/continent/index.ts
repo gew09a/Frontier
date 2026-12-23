@@ -39,8 +39,8 @@ export { structureFeed, type Built, type StructureSource } from './feed.ts';
  */
 export interface ContinentEnvironment extends EnvironmentView {
   readonly terrain: Terrain; readonly air: Atmosphere; readonly models: Models; readonly woods: Woods; readonly portraits: Portraits; readonly labour: Labour;
-  /** Work until everything one sees from here is there. For loading, travel and pictures. */
-  settle(focus: THREE.Vector3, eye: THREE.Vector3): Steps<void>;
+  /** Work until everything one sees from here is there, for pictures; or with `near`, until everything within so many metres is, for people. */
+  settle(focus: THREE.Vector3, eye: THREE.Vector3, near?: number): Steps<void>;
 }
 /** What one frame may spend on new land, ms. */
 const SLICE_MS = 1.8;
@@ -50,6 +50,8 @@ const STIR_M = 5;
 const STIR_S = 0.14;
 /** Nobody walks or flies this far between two pictures. Whoever does was put there. */
 const LEAP_M = 320;
+/** Whoever arrives may look round when this much is there, metres. The rest comes in behind the haze. */
+const ROUND_M = 420;
 /** What one sees with one's head under water, by what kind it is. */
 const SUNK: Readonly<Record<string, THREE.Color>> = { sea: new THREE.Color('#1b5663'), lake: new THREE.Color('#1f5a5c'), river: new THREE.Color('#2b5a50'), swamp: new THREE.Color('#38411f'), lava: new THREE.Color('#a8300a') };
 /** What one frame may spend while a cover hides the picture: ms, or half of what a picture takes anyway where that is more. */
@@ -112,7 +114,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       const low = 1 - Math.min(1, Math.max(0, (eye.y - land.height(eye.x, eye.z) - 26) / 22));
       if (low > 0) patch.update(eye.x, eye.z);
       cover.update(eye.x, eye.z, low * fine.cover);
-      if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone()); arrived = 0; }
+      if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone(), ROUND_M); arrived = 0; }
       stood.copy(focus);
       if (!coming) work(performance.now() + SLICE_MS, false);
       else for (const stop = performance.now() + Math.min(HASTE_MOST, Math.max(HASTE_MS, dt * 500)); performance.now() < stop;) {
@@ -131,13 +133,13 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       // In the middle of a cloud one sees one's own hand.
       if (clouds.within > 0) worldUniforms.uHaze.value.x += clouds.within * 0.035;
     },
-    *settle(focus, at) {
+    *settle(focus, at, round = Infinity) {
       eye.copy(at); stood.copy(focus);
       ways.update(focus.x, focus.z); terrain.look(eye); choose();
       if (at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z);
       let near = false;
       for (;;) {
-        const more = work(0, true);
+        const all = work(0, true), more = all && (round === Infinity || terrain.wants(round) || cells.waiting || woods.wants(round) || built.wants(round) || models.waiting);
         // The patch is copied from the ground around the player, so it waits for that.
         if (!more && !near) { near = true; patch.stale(); if (at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z); } else if (!more) break;
         yield Math.min(0.99, terrain.ready);
@@ -153,7 +155,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       dropRealm?.(); cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
     },
   };
-  const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4));
+  const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4), ROUND_M);
   for (let s = first.next(); !s.done; s = first.next()) yield 0.1 + 0.88 * s.value;
   return self;
 }

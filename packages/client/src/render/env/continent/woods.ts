@@ -86,6 +86,8 @@ export interface Woods {
   order(): boolean;
   /** Something has been built or felled: plant the square around a point again. */
   stir(x: number, z: number): void;
+  /** Whether squares nearer than this are still missing. */
+  wants(within: number): boolean;
   readonly stats: { near: number; far: number; cards: number };
   dispose(): void;
 }
@@ -170,6 +172,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
 
   const self: Woods = {
     object, stats,
+    wants(within) { for (const w of wanted) if (w.d < within) return true; for (const s of squares.values()) if (s.busy && !s.far && reach(NEAR_M, s.i, s.j) < within) return true; return false; },
     look(e) {
       eye.copy(e); woodUniforms.uWoodEye.value.copy(e); portraits.tick();
       const [mid, end] = [woodUniforms.uWoodEnd.value.x * 1.05, woodUniforms.uWoodEnd.value.y];

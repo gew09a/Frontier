@@ -1,4 +1,4 @@
-import type { BiomeId, BiomeMix } from '@frontier/shared';
+import type { BiomeId, BiomeMix, Crop } from '@frontier/shared';
 
 /**
  * What the ground of each country looks like. The land says which three countries share a point; the
@@ -71,6 +71,16 @@ for (const [id, d] of Object.entries(GROUNDS) as [BiomeId, Ground][]) {
   linear(d.crown ?? d.deep, r, CROWN);
   rows.set(id, r);
 }
+/** What people have made of a field: pale and deep, and how much of that shows. Late summer, so the corn stands ripe. */
+const TILLED: Readonly<Record<Crop, readonly [string, string, number]>> = { grass: ['#86994c', '#5f7a38', 0.55], hay: ['#b3a95c', '#8f9148', 0.75], corn: ['#d0ad55', '#b18a3d', 0.88], plough: ['#83664a', '#634a35', 0.88] };
+const tilled = new Map(Object.entries(TILLED).map(([c, [pale, deep, k]]) => { const r = new Float32Array(6); linear(pale, r, 0); linear(deep, r, 3); return [c as Crop, { r, k }]; }));
+/** Turns the ground at `at` into a field. `dice`: no two of them in quite the same colour. */
+export function till(out: Float32Array, at: number, crop: Crop, dice: number): void {
+  const { r, k } = tilled.get(crop)!, tint = 0.9 + 0.2 * ((dice * 37) % 1);
+  for (let i = 0; i < 6; i++) out[at + PALE + i]! += (r[i]! * tint - out[at + PALE + i]!) * k;
+  out[at + WOOD]! *= 0.15;
+}
+
 /** The mixture at a point into `out`, from `at` on. */
 export function mixGround(m: BiomeMix, out: Float32Array, at: number): void {
   const a = rows.get(m.a)!, b = rows.get(m.b)!, d = rows.get(m.c)!, { wa, wb, wc } = m;

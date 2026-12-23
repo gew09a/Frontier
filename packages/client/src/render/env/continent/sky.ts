@@ -27,7 +27,7 @@ float fbm( vec2 p ) { return n2( p ) * 0.50 + n2( p * 2.1 + 3.1 ) * 0.27 + n2( p
 // The same noise bent round the horizon: P squares, and the last one fits the first.
 float ring( vec2 p, float P ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); float a = mod( i.x, P ), b = mod( i.x + 1.0, P ); return mix( mix( h2( vec2( a, i.y ) ), h2( vec2( b, i.y ) ), f.x ), mix( h2( vec2( a, i.y + 1.0 ) ), h2( vec2( b, i.y + 1.0 ) ), f.x ), f.y ); }
 float ball( vec2 p, float P ) { float v = abs( ring( p, P ) * 2.0 - 1.0 ); return v * ( 2.0 - v ); }
-float balls( vec2 p, float P ) { return ball( p, P ) * 0.55 + ball( p * 2.0 + vec2( 0.0, 1.7 ), P * 2.0 ) * 0.28 + ball( p * 5.0 + vec2( 0.0, 4.0 ), P * 5.0 ) * 0.17; }
+float swell( vec2 p, float P ) { return ring( p + vec2( 0.0, 31.0 ), P ) * 0.38 + ring( vec2( p.x * 0.5, p.y * 0.5 + 20.0 ), P * 0.5 ) * 0.62; }
 void main() {
   vec3 d = normalize( vDir );
   float up = max( d.y, 0.0 );
@@ -104,15 +104,15 @@ void main() {
         float P = row.z, u = az * P + uTime * 0.0022 * float( k + 1 );
         float lift = smoothstep( mix( 0.66, 0.16, uCover ), mix( 1.0, 0.72, uCover ), ring( vec2( u * 0.5, P ), P * 0.5 ) * 0.62 + ring( vec2( u, 3.0 + P ), P ) * 0.38 );
         if ( lift < 0.01 ) continue;
-        vec2 q = vec2( u * 4.0, high * 2.2 + P ); q += 0.35 * vec2( ring( q * 0.5 + 9.0, P * 2.0 ), ring( q * 0.5 + vec2( 0.0, 23.0 ), P * 2.0 ) );
-        float r = balls( q, P * 4.0 ), r2 = balls( q + vec2( side * 0.26, 0.34 ), P * 4.0 );
-        // The nearest are the largest: they need crumbs of their own, or they look out of focus.
-        if ( k == 2 ) r += ( ball( q * 11.0 + vec2( 0.0, 6.0 ), P * 44.0 ) - 0.55 ) * 0.13 + ( ball( q * 23.0 + vec2( 0.0, 2.0 ), P * 92.0 ) - 0.55 ) * 0.06;
-        float f = lift * 1.05 + ( r - 0.45 ) * 0.62 * smoothstep( 0.05, 0.45, high ) - high, dense = smoothstep( 0.0, 0.10, f ) * smoothstep( - 0.05, 0.05, high + ( r - 0.5 ) * 0.10 ) * smoothstep( 0.0, 0.12, lift );
+        // The outline: round heads, the big ones carrying small ones, and crumbs only at the very edge.
+        vec2 q = vec2( u * 3.0, high * 1.7 + P );
+        float r = ball( q, P * 3.0 ) * 0.62 + ball( q * 2.0 + vec2( 1.0, 3.7 ), P * 6.0 ) * 0.26, rim_ = lift * 1.12 + ( r - 0.42 ) * 0.60 * smoothstep( 0.02, 0.40, high ) - high;
+        float f = rim_ + ( ball( q * 5.0 + vec2( 0.0, 4.0 ), P * 15.0 ) * 0.10 + ball( q * 11.0 + vec2( 0.0, 6.0 ), P * 33.0 ) * 0.05 - 0.07 ) * ( 1.0 - smoothstep( 0.05, 0.30, rim_ ) );
+        float dense = smoothstep( 0.0, 0.16 - 0.025 * float( k ), f ) * smoothstep( - 0.06, 0.05, high + ( r - 0.5 ) * 0.08 ) * smoothstep( 0.0, 0.14, lift );
         if ( dense < 0.004 ) continue;
-        // Bright on top and toward the sun, blue below: that alone gives them their body.
-        float body = clamp( 0.22 + 0.60 * smoothstep( - 0.05, 0.75, high / max( lift, 0.25 ) ) + ( r - r2 ) * 1.05 + ( r - 0.5 ) * 0.35, 0.0, 1.0 ) * ( 1.0 - 0.45 * closed );
-        vec3 heap = mix( uUnder, lit, smoothstep( 0.05, 0.95, body ) ) + uSunCol * ( 0.10 * smoothstep( 0.7, 1.0, body ) + pow( s, 10.0 ) * ( 1.0 - smoothstep( 0.0, 0.3, f ) ) * 0.7 ) * shine + flare * ( 0.3 + body );
+        // Inside, light that rolls over large forms: bright on top and toward the sun, blue below, and nowhere a crease.
+        float body = clamp( 0.28 + 0.58 * smoothstep( - 0.05, 0.85, high / max( lift, 0.25 ) ) + ( swell( q, P * 3.0 ) - swell( q + vec2( side * 0.55, 0.62 ), P * 3.0 ) ) * 0.85 + ( r - 0.45 ) * 0.16, 0.0, 1.0 ) * ( 1.0 - 0.45 * closed );
+        vec3 heap = mix( uUnder, lit, smoothstep( 0.05, 0.95, body ) ) + uSunCol * ( 0.08 * smoothstep( 0.7, 1.0, body ) + pow( s, 10.0 ) * ( 1.0 - smoothstep( 0.0, 0.3, f ) ) * 0.7 ) * shine + flare * ( 0.3 + body );
         heap = mix( heap, vec3( 0.62, 0.17, 0.05 ), uEmber * ( 1.0 - smoothstep( 0.0, 0.5, high ) ) * 0.5 );
         col = mix( col, mix( heap, mix( uHorizon, uMid, 0.4 ), row.w ), dense * 0.97 );
       }
