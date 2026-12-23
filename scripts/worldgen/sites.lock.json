@@ -1,0 +1,1372 @@
+{
+"dawnhold": [
+-1260.0,
+-100.0,
+180
+],
+"briarvale_gate": [
+-3250.0,
+1450.0,
+24
+],
+"hollowdown_town": [
+-2520.0,
+1480.0,
+70
+],
+"oxcombe": [
+-1540.0,
+2110.0,
+44
+],
+"netherby_down": [
+-3220.0,
+1790.0,
+42
+],
+"sallowfen_town": [
+-2960.0,
+3080.0,
+62
+],
+"stilts": [
+-2330.0,
+3940.0,
+42
+],
+"mudhaven": [
+-3950.0,
+3480.0,
+42
+],
+"elderwood_town": [
+-3530.0,
+-210.0,
+64
+],
+"mossmouth": [
+-4270.0,
+270.0,
+42
+],
+"thornglade": [
+-3130.0,
+610.0,
+42
+],
+"skerrow_town": [
+-3430.0,
+-2600.0,
+62
+],
+"wrackstead": [
+-4190.0,
+-2570.0,
+42
+],
+"cold_skerry": [
+-4350.0,
+-3260.0,
+42
+],
+"dawnreach_town": [
+-2090.0,
+450.0,
+64
+],
+"aldercote": [
+-1780.0,
+-810.0,
+44
+],
+"millrace": [
+-1380.0,
+960.0,
+44
+],
+"highmarch_town": [
+-410.0,
+600.0,
+62
+],
+"galehold": [
+-30.0,
+-520.0,
+42
+],
+"craghollow": [
+40.0,
+1460.0,
+42
+],
+"amberveldt_town": [
+2560.0,
+990.0,
+66
+],
+"windrest": [
+2170.0,
+-480.0,
+44
+],
+"drywell": [
+3420.0,
+1620.0,
+44
+],
+"jadewater_town": [
+-20.0,
+4140.0,
+64
+],
+"lantern_steps": [
+650.0,
+3130.0,
+42
+],
+"low_palms": [
+-680.0,
+3980.0,
+42
+],
+"sunscar_town": [
+2690.0,
+2640.0,
+64
+],
+"last_shade": [
+2230.0,
+3700.0,
+42
+],
+"hook_harbour": [
+4310.0,
+4520.0,
+42
+],
+"frostmere_town": [
+-550.0,
+-2360.0,
+62
+],
+"pikestead": [
+-1260.0,
+-2860.0,
+42
+],
+"elkford": [
+140.0,
+-2590.0,
+42
+],
+"gloamwood_town": [
+-2520.0,
+-2200.0,
+60
+],
+"dimhollow": [
+-2560.0,
+-2790.0,
+42
+],
+"lastlight": [
+-1900.0,
+-2040.0,
+42
+],
+"palewaste_town": [
+-1270.0,
+-3790.0,
+60
+],
+"whitefall": [
+-2100.0,
+-4200.0,
+42
+],
+"bonechapel": [
+110.0,
+-4320.0,
+42
+],
+"cinderlands_town": [
+2780.0,
+-3760.0,
+60
+],
+"ember_quay": [
+4090.0,
+-2550.0,
+42
+],
+"cinderwell": [
+3170.0,
+-2420.0,
+42
+],
+"stormcrown_town": [
+750.0,
+-1890.0,
+60
+],
+"eyrie": [
+1580.0,
+-610.0,
+40
+],
+"thunder_steps": [
+620.0,
+-220.0,
+40
+],
+"wyrmspine_town": [
+1180.0,
+-2480.0,
+60
+],
+"ribgate": [
+1700.0,
+-2850.0,
+40
+],
+"scalers_rest": [
+780.0,
+-3330.0,
+40
+],
+"riven_town": [
+3540.0,
+-400.0,
+60
+],
+"sunder_quay": [
+4190.0,
+580.0,
+42
+],
+"fourwinds": [
+3700.0,
+-850.0,
+42
+],
+"drowned_abbey": [
+-1920.0,
+2340.0,
+26
+],
+"wetherbarrow": [
+-3290.0,
+2300.0,
+26
+],
+"sunken_mill": [
+-2550.0,
+4150.0,
+26
+],
+"hagmother_mound": [
+-3350.0,
+3900.0,
+26
+],
+"hollow_heart": [
+-3830.0,
+-370.0,
+26
+],
+"silkfall": [
+-2960.0,
+-900.0,
+26
+],
+"wreckers_deep": [
+-4360.0,
+-2710.0,
+26
+],
+"stormglass_light": [
+-4080.0,
+-1970.0,
+26
+],
+"undercroft": [
+-1890.0,
+-330.0,
+26
+],
+"deserters_keep": [
+-960.0,
+900.0,
+26
+],
+"ogre_halls": [
+320.0,
+-720.0,
+26
+],
+"griffon_shaft": [
+380.0,
+880.0,
+26
+],
+"buried_herd": [
+3080.0,
+180.0,
+26
+],
+"red_kraal": [
+2340.0,
+1460.0,
+26
+],
+"temple_of_rain": [
+870.0,
+3790.0,
+26
+],
+"serpent_stair": [
+-180.0,
+3400.0,
+26
+],
+"forgotten_kings": [
+3950.0,
+2660.0,
+26
+],
+"glass_pit": [
+2870.0,
+3920.0,
+26
+],
+"mammoth_vault": [
+170.0,
+-2810.0,
+26
+],
+"giants_kettle": [
+-210.0,
+-3360.0,
+26
+],
+"unlit_abbey": [
+-2300.0,
+-2910.0,
+26
+],
+"wake_house": [
+-2880.0,
+-2110.0,
+26
+],
+"winter_court": [
+-320.0,
+-4290.0,
+26
+],
+"ice_crypts": [
+-1920.0,
+-4220.0,
+26
+],
+"old_mothers_throat": [
+3170.0,
+-2680.0,
+26
+],
+"ash_foundry": [
+3430.0,
+-3060.0,
+26
+],
+"anvil_of_storms": [
+950.0,
+-1540.0,
+26
+],
+"cloud_vault": [
+890.0,
+-330.0,
+26
+],
+"wyrmgrave": [
+1530.0,
+-3250.0,
+26
+],
+"red_hatchery": [
+1170.0,
+-2680.0,
+26
+],
+"the_sundering": [
+3940.0,
+-530.0,
+26
+],
+"fourfold_gate": [
+3870.0,
+180.0,
+26
+],
+"hollowdown_landmark_1": [
+-4090.0,
+2440.0,
+14
+],
+"hollowdown_landmark_2": [
+-3520.0,
+1750.0,
+14
+],
+"hollowdown_landmark_3": [
+-2970.0,
+1160.0,
+14
+],
+"hollowdown_landmark_4": [
+-2310.0,
+2320.0,
+14
+],
+"hollowdown_camp_1": [
+-1650.0,
+1610.0,
+20
+],
+"hollowdown_camp_2": [
+-1080.0,
+1980.0,
+20
+],
+"hollowdown_camp_3": [
+-1920.0,
+1340.0,
+20
+],
+"hollowdown_camp_4": [
+-1520.0,
+2620.0,
+20
+],
+"hollowdown_ruin_1": [
+-3590.0,
+2210.0,
+20
+],
+"hollowdown_ruin_2": [
+-1860.0,
+2070.0,
+20
+],
+"hollowdown_ruin_3": [
+-2340.0,
+1830.0,
+20
+],
+"hollowdown_founding": [
+-3630.0,
+3000.0,
+72
+],
+"hollowdown_founding_2": [
+-2800.0,
+2520.0,
+64
+],
+"hollowdown_founding_3": [
+-660.0,
+2310.0,
+56
+],
+"sallowfen_landmark_1": [
+-3620.0,
+4450.0,
+14
+],
+"sallowfen_landmark_2": [
+-4120.0,
+3630.0,
+14
+],
+"sallowfen_landmark_3": [
+-2170.0,
+2700.0,
+14
+],
+"sallowfen_camp_1": [
+-3590.0,
+3740.0,
+20
+],
+"sallowfen_camp_2": [
+-3890.0,
+3220.0,
+20
+],
+"sallowfen_camp_3": [
+-3820.0,
+3840.0,
+20
+],
+"sallowfen_ruin_1": [
+-1910.0,
+3000.0,
+20
+],
+"sallowfen_ruin_2": [
+-3020.0,
+3570.0,
+20
+],
+"sallowfen_ruin_3": [
+-3240.0,
+3680.0,
+20
+],
+"sallowfen_founding_1": [
+-2440.0,
+3300.0,
+72
+],
+"sallowfen_founding_2": [
+-2610.0,
+4690.0,
+64
+],
+"elderwood_landmark_1": [
+-4480.0,
+-320.0,
+14
+],
+"elderwood_landmark_2": [
+-4540.0,
+-750.0,
+14
+],
+"elderwood_landmark_3": [
+-4590.0,
+270.0,
+14
+],
+"elderwood_camp_1": [
+-4040.0,
+40.0,
+20
+],
+"elderwood_camp_2": [
+-3870.0,
+530.0,
+20
+],
+"elderwood_camp_3": [
+-3740.0,
+80.0,
+20
+],
+"elderwood_ruin_1": [
+-2600.0,
+-460.0,
+20
+],
+"elderwood_ruin_2": [
+-4340.0,
+570.0,
+20
+],
+"elderwood_ruin_3": [
+-4360.0,
+-20.0,
+20
+],
+"elderwood_founding_1": [
+-3520.0,
+990.0,
+72
+],
+"elderwood_founding_2": [
+-3340.0,
+-1300.0,
+64
+],
+"elderwood_founding_3": [
+-2980.0,
+50.0,
+56
+],
+"skerrow_landmark_1": [
+-3980.0,
+-2830.0,
+14
+],
+"skerrow_landmark_2": [
+-4210.0,
+-2950.0,
+14
+],
+"skerrow_landmark_3": [
+-3980.0,
+-1730.0,
+14
+],
+"skerrow_camp_1": [
+-3750.0,
+-3030.0,
+20
+],
+"skerrow_camp_2": [
+-4000.0,
+-2400.0,
+20
+],
+"skerrow_camp_3": [
+-4530.0,
+-3000.0,
+20
+],
+"skerrow_ruin_1": [
+-3720.0,
+-3640.0,
+20
+],
+"skerrow_ruin_2": [
+-4310.0,
+-2220.0,
+20
+],
+"skerrow_ruin_3": [
+-3500.0,
+-3490.0,
+20
+],
+"skerrow_founding_1": [
+-3500.0,
+-1970.0,
+72
+],
+"skerrow_founding_2": [
+-4790.0,
+-1990.0,
+64
+],
+"dawnreach_landmark_1": [
+-2960.0,
+-1640.0,
+14
+],
+"dawnreach_landmark_2": [
+-1500.0,
+110.0,
+14
+],
+"dawnreach_landmark_3": [
+-550.0,
+-750.0,
+14
+],
+"dawnreach_camp_1": [
+-1590.0,
+390.0,
+20
+],
+"dawnreach_camp_2": [
+-1670.0,
+800.0,
+20
+],
+"dawnreach_camp_3": [
+-1340.0,
+-410.0,
+20
+],
+"dawnreach_ruin_1": [
+-1840.0,
+1070.0,
+20
+],
+"dawnreach_ruin_2": [
+-2370.0,
+-1690.0,
+20
+],
+"dawnreach_ruin_3": [
+-1620.0,
+-1300.0,
+20
+],
+"dawnreach_founding_1": [
+-2360.0,
+940.0,
+72
+],
+"dawnreach_founding_2": [
+-970.0,
+-1990.0,
+64
+],
+"dawnreach_founding_3": [
+-2240.0,
+-1100.0,
+56
+],
+"highmarch_landmark_1": [
+230.0,
+670.0,
+14
+],
+"highmarch_landmark_2": [
+380.0,
+1410.0,
+14
+],
+"highmarch_landmark_3": [
+-430.0,
+1370.0,
+14
+],
+"highmarch_camp_1": [
+-490.0,
+-230.0,
+20
+],
+"highmarch_camp_2": [
+-300.0,
+-500.0,
+20
+],
+"highmarch_camp_3": [
+-650.0,
+1850.0,
+20
+],
+"highmarch_ruin_1": [
+-580.0,
+1110.0,
+20
+],
+"highmarch_ruin_2": [
+-250.0,
+40.0,
+20
+],
+"highmarch_ruin_3": [
+-830.0,
+1440.0,
+20
+],
+"highmarch_founding_1": [
+980.0,
+840.0,
+72
+],
+"highmarch_founding_2": [
+-360.0,
+-1500.0,
+64
+],
+"highmarch_founding_3": [
+-150.0,
+2100.0,
+56
+],
+"amberveldt_landmark_1": [
+3390.0,
+620.0,
+14
+],
+"amberveldt_landmark_2": [
+1250.0,
+1320.0,
+14
+],
+"amberveldt_landmark_3": [
+2070.0,
+1160.0,
+14
+],
+"amberveldt_camp_1": [
+3570.0,
+790.0,
+20
+],
+"amberveldt_camp_2": [
+3170.0,
+1900.0,
+20
+],
+"amberveldt_camp_3": [
+2520.0,
+-230.0,
+20
+],
+"amberveldt_ruin_1": [
+2480.0,
+-1030.0,
+20
+],
+"amberveldt_ruin_2": [
+2250.0,
+-940.0,
+20
+],
+"amberveldt_ruin_3": [
+2840.0,
+-550.0,
+20
+],
+"amberveldt_founding_1": [
+2880.0,
+1450.0,
+72
+],
+"amberveldt_founding_2": [
+1660.0,
+1830.0,
+64
+],
+"amberveldt_founding_3": [
+2290.0,
+250.0,
+56
+],
+"jadewater_landmark_1": [
+980.0,
+1580.0,
+14
+],
+"jadewater_landmark_2": [
+900.0,
+2790.0,
+14
+],
+"jadewater_landmark_3": [
+230.0,
+3590.0,
+14
+],
+"jadewater_camp_1": [
+-420.0,
+3950.0,
+20
+],
+"jadewater_camp_2": [
+440.0,
+4000.0,
+20
+],
+"jadewater_camp_3": [
+-80.0,
+3880.0,
+20
+],
+"jadewater_ruin_1": [
+-570.0,
+4680.0,
+20
+],
+"jadewater_ruin_2": [
+870.0,
+4480.0,
+20
+],
+"jadewater_ruin_3": [
+280.0,
+4180.0,
+20
+],
+"jadewater_founding_1": [
+1310.0,
+4180.0,
+72
+],
+"jadewater_founding_2": [
+300.0,
+2540.0,
+64
+],
+"jadewater_founding_3": [
+1870.0,
+3120.0,
+56
+],
+"sunscar_landmark_1": [
+4020.0,
+2230.0,
+14
+],
+"sunscar_landmark_2": [
+2970.0,
+4260.0,
+14
+],
+"sunscar_landmark_3": [
+3560.0,
+3340.0,
+14
+],
+"sunscar_camp_1": [
+2990.0,
+2750.0,
+20
+],
+"sunscar_camp_2": [
+2490.0,
+2450.0,
+20
+],
+"sunscar_camp_3": [
+3840.0,
+4320.0,
+20
+],
+"sunscar_ruin_1": [
+4370.0,
+4220.0,
+20
+],
+"sunscar_ruin_2": [
+2310.0,
+4070.0,
+20
+],
+"sunscar_ruin_3": [
+3320.0,
+4380.0,
+20
+],
+"sunscar_founding_1": [
+2640.0,
+3340.0,
+72
+],
+"sunscar_founding_2": [
+3430.0,
+2430.0,
+64
+],
+"sunscar_founding_3": [
+3550.0,
+3870.0,
+56
+],
+"frostmere_landmark_1": [
+360.0,
+-3340.0,
+14
+],
+"frostmere_landmark_2": [
+240.0,
+-2070.0,
+14
+],
+"frostmere_landmark_3": [
+-540.0,
+-3870.0,
+14
+],
+"frostmere_camp_1": [
+-1150.0,
+-2330.0,
+20
+],
+"frostmere_camp_2": [
+-1500.0,
+-2770.0,
+20
+],
+"frostmere_camp_3": [
+-1240.0,
+-2590.0,
+20
+],
+"frostmere_ruin_1": [
+-2070.0,
+-3430.0,
+20
+],
+"frostmere_ruin_2": [
+-790.0,
+-3100.0,
+20
+],
+"frostmere_ruin_3": [
+-820.0,
+-2860.0,
+20
+],
+"frostmere_founding_1": [
+-1470.0,
+-4190.0,
+44
+],
+"frostmere_founding_2": [
+-1040.0,
+-3400.0,
+44
+],
+"frostmere_founding_3": [
+590.0,
+-2630.0,
+44
+],
+"gloamwood_landmark_1": [
+-2020.0,
+-2580.0,
+14
+],
+"gloamwood_landmark_2": [
+-2820.0,
+-2800.0,
+14
+],
+"gloamwood_landmark_3": [
+-2210.0,
+-2280.0,
+14
+],
+"gloamwood_camp_1": [
+-1710.0,
+-1750.0,
+20
+],
+"gloamwood_camp_2": [
+-1370.0,
+-2120.0,
+20
+],
+"gloamwood_camp_3": [
+-2000.0,
+-1730.0,
+20
+],
+"gloamwood_ruin_1": [
+-1650.0,
+-2470.0,
+20
+],
+"gloamwood_ruin_2": [
+-1360.0,
+-1850.0,
+20
+],
+"gloamwood_ruin_3": [
+-1740.0,
+-3060.0,
+20
+],
+"gloamwood_founding_1": [
+-2900.0,
+-3500.0,
+72
+],
+"gloamwood_founding_2": [
+-2520.0,
+-3240.0,
+44
+],
+"palewaste_landmark_1": [
+-280.0,
+-4840.0,
+14
+],
+"palewaste_landmark_2": [
+1400.0,
+-4170.0,
+14
+],
+"palewaste_landmark_3": [
+-680.0,
+-4620.0,
+14
+],
+"palewaste_camp_1": [
+-120.0,
+-4430.0,
+20
+],
+"palewaste_camp_2": [
+-2090.0,
+-4470.0,
+20
+],
+"palewaste_camp_3": [
+-380.0,
+-4530.0,
+20
+],
+"palewaste_ruin_1": [
+-2480.0,
+-3610.0,
+20
+],
+"palewaste_ruin_2": [
+-2330.0,
+-4530.0,
+20
+],
+"palewaste_ruin_3": [
+-120.0,
+-3910.0,
+20
+],
+"palewaste_founding_1": [
+420.0,
+-3870.0,
+72
+],
+"palewaste_founding_2": [
+-2660.0,
+-4110.0,
+64
+],
+"cinderlands_landmark_1": [
+3220.0,
+-4480.0,
+14
+],
+"cinderlands_landmark_2": [
+3670.0,
+-2870.0,
+14
+],
+"cinderlands_landmark_3": [
+3130.0,
+-2030.0,
+14
+],
+"cinderlands_camp_1": [
+2540.0,
+-2190.0,
+20
+],
+"cinderlands_camp_2": [
+2660.0,
+-3120.0,
+20
+],
+"cinderlands_camp_3": [
+3880.0,
+-2690.0,
+20
+],
+"cinderlands_ruin_1": [
+2820.0,
+-1910.0,
+20
+],
+"cinderlands_ruin_2": [
+3600.0,
+-3440.0,
+20
+],
+"cinderlands_ruin_3": [
+2800.0,
+-2220.0,
+20
+],
+"cinderlands_founding_1": [
+4120.0,
+-4020.0,
+72
+],
+"cinderlands_founding_2": [
+2350.0,
+-2690.0,
+64
+],
+"stormcrown_landmark_1": [
+1050.0,
+-1270.0,
+14
+],
+"stormcrown_landmark_2": [
+710.0,
+-1520.0,
+14
+],
+"stormcrown_landmark_3": [
+1460.0,
+520.0,
+14
+],
+"stormcrown_camp_1": [
+1130.0,
+620.0,
+20
+],
+"stormcrown_camp_2": [
+1700.0,
+-1550.0,
+20
+],
+"stormcrown_camp_3": [
+760.0,
+-10.0,
+20
+],
+"stormcrown_ruin_1": [
+370.0,
+-1270.0,
+20
+],
+"stormcrown_ruin_2": [
+300.0,
+0.0,
+20
+],
+"stormcrown_ruin_3": [
+810.0,
+-960.0,
+20
+],
+"stormcrown_founding_1": [
+1570.0,
+-70.0,
+72
+],
+"stormcrown_founding_2": [
+1360.0,
+-1960.0,
+64
+],
+"wyrmspine_landmark_1": [
+2050.0,
+-2440.0,
+14
+],
+"wyrmspine_landmark_2": [
+1110.0,
+-2990.0,
+14
+],
+"wyrmspine_landmark_3": [
+1520.0,
+-2130.0,
+14
+],
+"wyrmspine_camp_1": [
+2270.0,
+-1730.0,
+20
+],
+"wyrmspine_camp_2": [
+2070.0,
+-2190.0,
+20
+],
+"wyrmspine_camp_3": [
+1790.0,
+-2180.0,
+20
+],
+"wyrmspine_ruin_1": [
+2040.0,
+-1660.0,
+20
+],
+"wyrmspine_ruin_2": [
+2260.0,
+-2040.0,
+20
+],
+"wyrmspine_ruin_3": [
+1230.0,
+-3930.0,
+20
+],
+"wyrmspine_founding_1": [
+1990.0,
+-3180.0,
+44
+],
+"wyrmspine_founding_2": [
+880.0,
+-3750.0,
+44
+],
+"riven_landmark_1": [
+3530.0,
+-1120.0,
+14
+],
+"riven_landmark_2": [
+4550.0,
+730.0,
+14
+],
+"riven_landmark_3": [
+4490.0,
+380.0,
+14
+],
+"riven_camp_1": [
+3790.0,
+690.0,
+20
+],
+"riven_camp_2": [
+3200.0,
+-880.0,
+20
+],
+"riven_camp_3": [
+3760.0,
+-170.0,
+20
+],
+"riven_ruin_1": [
+3640.0,
+270.0,
+20
+],
+"riven_ruin_2": [
+4140.0,
+50.0,
+20
+],
+"riven_ruin_3": [
+3210.0,
+-590.0,
+20
+],
+"riven_founding_1": [
+4430.0,
+-990.0,
+72
+],
+"riven_founding_2": [
+3160.0,
+-1500.0,
+64
+],
+"mudhaven_harbour": [
+-4100.0,
+3430.0,
+12
+],
+"mossmouth_harbour": [
+-4600.0,
+340.0,
+12
+],
+"skerrow_town_harbour": [
+-3630.0,
+-2650.0,
+12
+],
+"wrackstead_harbour": [
+-3640.0,
+-2660.0,
+12
+],
+"jadewater_town_harbour": [
+110.0,
+4260.0,
+12
+],
+"ember_quay_harbour": [
+4280.0,
+-2750.0,
+12
+]
+}
