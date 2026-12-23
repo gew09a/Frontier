@@ -103,3 +103,14 @@ What follows is planned in `docs/BIG_WORLD.md`: a continent of 10 by 10 km to le
 - [ ] The abbey's last two bosses for a lone mage, the last for a lone ranger; more dungeons (designed in the regions' NOTES.md)
 - [x] Settlements that grow with activity, can be founded, claimed and managed
 - [ ] The whole browser suite on this version; frame rate on a real graphics card
+
+## M11 — The world is taken: occupation, reasons to go everywhere (owner's request, 2026-12-23)
+**Verify:** `npm run verify`; `npx tsx scripts/realm/reasons.ts`
+- [x] Aggro by level, longer leash, slower respawns
+- [x] Briarvale: 54 tales, 21 places, work further from its givers
+- [x] 182 holds of the Host, layouts and soldiers, the Kiln; taking, retaking, supply, patrols, wagons, map
+- [x] A strand about the Host in each of the eleven written countries
+- [ ] 90 % of the ground within 130 m of a quest in every country (seven of eleven are at 84 % or more)
+- [ ] Finds in all sixteen countries (three are out)
+- [ ] The five unwritten countries
+- [ ] Smoke over every hold and the Kiln seen for kilometres

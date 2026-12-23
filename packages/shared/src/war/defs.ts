@@ -12,9 +12,9 @@ const hold = (region: RegionId, kind: HoldKind, id: HoldId, name: string, x: num
 
 const ROWS: readonly Row[] = [
   // hollowdown
-  hold('hollowdown', 'camp', 'sodden_row', 'Sodden Row', -3630, 3000, -0.18, 26, 11, 'fort_ledger', { site: 'hollowdown_founding' }),
-  hold('hollowdown', 'camp', 'rams_loss', 'Ram\'s Loss', -2800, 2520, -1.2, 26, 11, 'fort_ledger', { site: 'hollowdown_founding_2' }),
-  hold('hollowdown', 'camp', 'thistle_levy', 'Thistle Levy', -660, 2310, -0.21, 26, 10, 'palisade_nine', { site: 'hollowdown_founding_3' }),
+  hold('hollowdown', 'camp', 'sodden_row', 'Sodden Row', -3630, 3000, -0.18, 26, 10, 'fort_ledger', { site: 'hollowdown_founding' }),
+  hold('hollowdown', 'camp', 'rams_loss', 'Ram\'s Loss', -2800, 2520, -1.2, 26, 10, 'fort_ledger', { site: 'hollowdown_founding_2' }),
+  hold('hollowdown', 'camp', 'thistle_levy', 'Thistle Levy', -660, 2310, -0.21, 26, 9, 'palisade_nine', { site: 'hollowdown_founding_3' }),
   hold('hollowdown', 'toll', 'pennygate', 'Pennygate', -1702, 1256, -0.21, 20, 13, 'fort_ledger'),
   hold('hollowdown', 'toll', 'wool_gate', 'The Wool Gate', -1308, 2651, 0.04, 20, 12, 'palisade_nine'),
   hold('hollowdown', 'stronghold', 'tallow_keep', 'Tallow Keep', -1933, 1580, 1.93, 76, 14, 'kiln'),
@@ -22,7 +22,7 @@ const ROWS: readonly Row[] = [
   hold('hollowdown', 'fort', 'fort_ledger', 'Fort Ledger', -2422, 1195, 0.68, 40, 11, 'cold_shears'),
   hold('hollowdown', 'fort', 'crookback_fort', 'Crookback Fort', -1077, 1587, -0.02, 40, 12, 'tallow_keep'),
   hold('hollowdown', 'fort', 'palisade_nine', 'Palisade Nine', -1308, 2218, -1.4, 40, 11, 'tallow_keep'),
-  hold('hollowdown', 'watch', 'lambing_beacon', 'Lambing Beacon', -3575, 1743, 2.05, 16, 10, 'fort_ledger'),
+  hold('hollowdown', 'watch', 'lambing_beacon', 'Lambing Beacon', -3575, 1743, 2.05, 16, 8, 'fort_ledger'),
   hold('hollowdown', 'watch', 'widows_candle', 'Widow\'s Candle', -1571, 2899, 1.98, 16, 11, 'palisade_nine'),
   hold('hollowdown', 'works', 'stinking_vats', 'The Stinking Vats', -3550, 2650, -0.49, 34, 11, 'fort_ledger', { trade: 'tannery' }),
   // sallowfen
