@@ -60,7 +60,7 @@ export function runTownCommand(world: World, p: PlayerEntity, cmd: CivicDevComma
     case 'remove': vanish(w, t); if (p.zoneId === 'continent' && w.all.has(t.s.id)) raiseNow(w, t); return { ok: true, text: `${t.s.name} is gone.` };
   }
   const me = w.seats.get(t.s.id);
-  return { ok: true, text: `${describe(t)}${t.s.steward ? `, treasury ${Math.floor(t.s.treasury)}` : ''}${me ? `, ${Math.round(awayFrom(me, p.move))} m away` : ''}` };
+  return { ok: true, text: `${describe(t)}${t.s.steward ? `, treasury ${Math.floor(t.s.treasury)}` : ''}${me ? `, ${Math.round(awayFrom(me, { id: '', x: p.move.x, z: p.move.z }))} m away` : ''}` };
 }
 const stageOf = (n: number): Stage => STAGES[Math.max(0, Math.min(TOP_STAGE, Math.round(n)))]!;
 

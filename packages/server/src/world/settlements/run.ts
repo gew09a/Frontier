@@ -22,7 +22,7 @@ export function settleTowns(zone: Zone, o: { store?: WorldStore | undefined; sna
   const tell = (msg: ServerMsg): void => { if (living) living.announcements.push(msg); else for (const p of zone.players.values()) p.outbox.push(msg); };
   const w = createTowns(zone, {
     snapshot: snapshot?.settlements ? { ...snapshot.settlements, clockMs: snapshot.clockMs } : null, clock: living ? () => living.clockMs : null, raids: o.raids, everybody: o.zones ? () => everybodyIn(o.zones!()) : null,
-    ...(store ? { save: (change, characters) => store.saveTowns(change, characters) } : {}),
+    ...(store?.saveTowns ? { save: (change, characters) => store.saveTowns!(change, characters) } : {}),
     cry: (text) => { tell({ t: 'notice', text, kind: 'zone' }); tell({ t: 'chat', from: 'Town Crier', text, ch: 'crier' }); },
   });
   addLife(zone, townLife(w));

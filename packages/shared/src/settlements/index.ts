@@ -10,7 +10,7 @@ export * from './kinds.ts';
 export * from './decks.ts';
 export type { Door, Placed } from './layer.ts';
 export * from './layout.ts';
-export { planOf, forgetPlans, type TownPlan } from './plan/plan.ts';
+export { planOf, planWithin, forgetPlans, type TownPlan } from './plan/plan.ts';
 export * from './founding.ts';
 export * from './stewardship.ts';
 export * from './tasks.ts';
