@@ -33,6 +33,7 @@ import { sandWorm, serpentGiant } from './bodies/wilds/serpents.ts';
 import { snowWolf } from './bodies/wilds/snow-wolf.ts';
 import { elderStag, stag } from './bodies/wilds/stag.ts';
 import { frogGiant } from './bodies/wilds/toad.ts';
+import { hostFirepot, hostGanger, hostLevy, hostPike } from './bodies/host/soldiers.ts';
 import { complete } from './clips/monsters/complete.ts';
 
 /** The bestiary of the Aldermark from level 8 up, except the dead, the dragons and the birds. Sizes, clips and tints: docs/monsters.md. */
@@ -50,6 +51,8 @@ const BODIES: Readonly<Record<string, CharacterDefinition>> = {
   veldt_lancer: veldtLancer, veldt_archer: veldtArcher, veldt_singer: veldtSinger,
   lizard_hunter: lizardHunter, lizard_shaman: lizardShaman, embalmed, embalmed_priest: embalmedPriest, tomb_guardian: tombGuardian,
   nomad_blade: nomadBlade, nomad_archer: nomadArcher, nomad_seer: nomadSeer, rime_hunter: rimeHunter, rime_caller: rimeCaller,
+  // The Host
+  host_levy: hostLevy, host_pike: hostPike, host_firepot: hostFirepot, host_ganger: hostGanger,
   // Beasts
   stag, elder_stag: elderStag, ram, snow_wolf: snowWolf,
   crab_giant: crabGiant, boat_crab: boatCrab, frog_giant: frogGiant, ooze, hyena, quillmane, mirejaw, giant_ape: giantApe, serpent_giant: serpentGiant, sand_worm: sandWorm, scorpion, scorpion_giant: scorpionGiant, beetle, mammoth,
