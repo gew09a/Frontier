@@ -1,4 +1,4 @@
-import { BOOKS, CLASS_IDS, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, VALE_TALES, closedDungeon, enderOf, goalCountOf, isLastWord, planOf, worldOf, type ClassId, type PersonId, type RegionId, type TaleDef } from '@frontier/shared';
+import { BOOKS, CLASS_IDS, MAX_ACTIVE_TALES, MAX_LEVEL, PEOPLE, PLACES, TALES, VALE_TALES, closedDungeon, enderOf, goalCountOf, isLastWord, planOf, worldOf, type ClassId, type PersonId, type RegionId, type TaleDef } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { diffTales, seenFrom, taleLogFrom, type TaleRow } from '../src/db/tales.ts';
 import { setLevel } from '../src/sim/combat/progression.ts';
@@ -30,7 +30,8 @@ function tell(g: Played, t: TaleDef, classId: ClassId): string | null {
   g.handIn(t.id);
   if (g.wire(t.id)) return `${d.name} did not take it: ${g.notices.at(-1)}`;
   if (p.inv.coins !== coins + t.rewards.coins) return 'the coins are not right';
-  if (p.self.xp === xp && p.level === level) return 'no experience for it';
+  // Whoever is as high as one gets has had all there is of it.
+  if (p.self.xp === xp && p.level === level && level < MAX_LEVEL) return 'no experience for it';
   if ((t.rewards.gear || t.rewards.choice?.length) && p.inv.bag.length !== bag + 1) return 'the promised piece is not in the bag';
   return null;
 }

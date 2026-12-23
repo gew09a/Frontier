@@ -30,7 +30,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   // ── Who has not finished ──
   hauled_dead: { name: 'Hauled-Up Dead', kind: 'fighter', level: 47, body: 'drowned', tint: [DRY, 0.5], abilities: ['e_heavy_blow', 'e_rend'], hide: 'leather', carries: 'hauled', speed: 3.2, chase: 7 },
   sleeper: { name: 'Midmost Sleeper', kind: 'caster', level: 48, body: 'shade', tint: ['#8f93c4', 0.45], school: 'shadow', abilities: ['e_shadow_bolt', 'e_dread'], hide: 'bare', carries: 'sleeper' },
-  juror: { name: 'Juror, Still Out', kind: 'fighter', level: 48, body: 'skeleton', scale: 1.1, tint: [WAX, 0.4], abilities: ['e_bone_cleave', 'e_rally'], hide: 'mail', carries: 'assize' },
+  juror: { name: 'Juror, Still Out', kind: 'fighter', level: 48, body: 'skeleton', scale: 1.1, tint: [WAX, 0.4], abilities: ['e_bone_cleave', 'e_sweep_round'], hide: 'mail', carries: 'assize' },
   // ── Beasts ──
   ledge_goat: { name: 'Ledge Goat', kind: 'brute', level: 47, body: 'ram', scale: 1.05, tint: ['#8a7f96', 0.4], abilities: ['e_trample'], carries: 'goat' },
   line_vulture: { name: 'Line Vulture', kind: 'swift', level: 47, body: 'carrion_bird', tint: [DUSK, 0.35], abilities: ['e_dive', 'e_rend'], carries: 'bird' },
