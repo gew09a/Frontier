@@ -1,4 +1,4 @@
-import { AREAS, PEOPLE, areaAt, type AreaId } from '@frontier/shared';
+import { AREAS, PEOPLE, areaAt, isDungeon, type AreaId } from '@frontier/shared';
 import type { GameContext } from '../contracts.ts';
 import type { SoundName } from './bank.ts';
 import type { Mixer, Playing } from './mixer.ts';
@@ -30,6 +30,7 @@ const GAP_S = [8, 22] as const;
 export type BedName = 'wind' | 'volcano' | 'cold_wind' | 'tree_wind' | 'lake_lap' | 'hearth';
 export const BEDS: readonly BedName[] = ['wind', 'volcano', 'cold_wind', 'tree_wind', 'lake_lap', 'hearth'];
 export function bedsAt(zone: string | null, x: number, z: number, out: Record<BedName, number>): void {
+  if (zone !== null && isDungeon(zone)) { for (const n of BEDS) out[n] = 0; return; }
   const vale = zone === 'briarvale';
   const inn = vale ? clamp01(1 - Math.hypot(x - INN.x, z - INN.z) / HEARTH_M) : 0;
   out.hearth = inn ** 1.5 * 1.3;
@@ -73,7 +74,7 @@ export function createAmbience(ctx: GameContext, mix: Mixer, random: () => numbe
       }
       // Birds do not sing over a fight, and nobody would hear them.
       wait -= state.me?.state === 'combat' ? dt * 0.25 : dt;
-      if (wait > 0) return;
+      if (wait > 0 || (state.zone !== null && isDungeon(state.zone))) return;
       wait = GAP_S[0] + (GAP_S[1] - GAP_S[0]) * random() * (state.zone === 'briarvale' ? 1 : 1.8);
       call(me.x, me.y, me.z);
     },

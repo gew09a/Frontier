@@ -23,7 +23,7 @@ export interface Piece {
 
 export const TAU = Math.PI * 2;
 export const dice = (n: number): (() => number) => mulberry32(n * 7919 + 13);
-export const cutStone = (at: Where, dark = 0): Paint => ({ c: (f) => (f.g % 4 === 0 ? at.style.wall.c[1] : dark ? at.style.wall.c[1] : at.style.trim), v: 0.05, top: 0.12, surf: 'stone' });
+export const cutStone = (at: Where, dark = 0): Paint => ({ c: (f) => (f.g % 4 === 0 ? at.style.wall.c[1] : dark ? at.style.wall.c[1] : at.style.trim), v: 0.05, top: 0.12, surf: at.style.wall.surf === 'plaster' ? 'stone' : at.style.wall.surf });
 export const oak: Paint = { c: '#54402f', v: 0.09, top: 0.14, surf: 'timber' };
 export const oakDark: Paint = { c: '#3a2b21', v: 0.08, top: 0.14, surf: 'timber' };
 export const rust: Paint = { c: '#4a3d35', v: 0.08, top: 0.18, surf: 'metal' };

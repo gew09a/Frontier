@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FRONTIER_BOUNDS as B, HEIGHT_CELL, NODES, NODE_IDS, ROADS, ashAt, heightGrid, roadDistance, type NodeId, type WireNode, type ZoneId } from '@frontier/shared';
+import { FRONTIER_BOUNDS as B, HEIGHT_CELL, NODES, NODE_IDS, ROADS, ashAt, heightGrid, isDungeon, roadDistance, type NodeId, type WireNode, type ZoneId } from '@frontier/shared';
 import { tone as hex } from '../../materials/index.ts';
 import { fbm, noise2, smoothstep } from '../noise.ts';
 import { valeGroundType } from '../vale/underfoot.ts';
@@ -72,7 +72,8 @@ export function groundTypeIn(zone: ZoneId | null, x: number, z: number): GroundT
   if (zone === 'frontier') return groundTypeAt(x, z);
   if (zone === 'briarvale') return valeGroundType(x, z);
   if (zone === 'sandbox') return smoothstep(5, -9.5, z + (noise2(x * 0.22 + 4, z * 0.22) - 0.5) * 9) > 0.5 ? 'ash' : 'grass';
-  return 'grass';
+  // Under a roof one walks on stone.
+  return zone !== null && isDungeon(zone) ? 'stone' : 'grass';
 }
 
 export interface GroundData {

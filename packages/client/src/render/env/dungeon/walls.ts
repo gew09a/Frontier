@@ -68,7 +68,7 @@ function dress(def: DungeonDef, st: Style, w: WallSeg, roof: Roof | null, mesh: 
     // Nothing is built over a window, a niche or a torch.
     if (def.props.some((q) => q.lift !== undefined && Math.hypot(q.x - p.x, q.z - p.z) < 1.2) || def.gates.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.w / 2 + 0.8)) continue;
     const post = st.wall.surf === 'plaster', wide = post ? 0.3 : 0.56, deep = post ? 0.12 : 0.24;
-    boss(mesh, w.room, p, wide, deep, foot - 0.1, spring, st.trim, post ? 'timber' : 'stone', w.ya + st.wall.tide);
+    boss(mesh, w.room, p, wide, deep, foot - 0.1, spring, st.trim, post ? 'timber' : 'brick', w.ya + st.wall.tide);
     if (!post) { boss(mesh, w.room, p, wide + 0.26, deep + 0.14, spring - 0.34, spring + 0.04, st.trim, 'stone'); boss(mesh, w.room, p, wide + 0.2, deep + 0.1, foot - 0.1, foot + 0.55, st.trim, 'stone', w.ya + st.wall.tide); }
   }
 }

@@ -63,7 +63,10 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   const air = createAir(def, g, roofs, lamps), rig = createLightRig(18), live = createLiveLamps(lamps, light, rig);
   const sky = createSky({ zenith: '#3c4850', mid: '#56636a', horizon: '#66727a', smoke: '#333c43', furnace: '#66727a', cover: 1 });
   sky.scale.setScalar(2);
-  object.add(things.mesh, gates.object, water.object, air.object, sky, rig.group, live.object);
+  // Whatever one glimpses past the walls is rock, not weather: the sky is only there where one looks up.
+  const rock = new THREE.Mesh(new THREE.CylinderGeometry(230, 230, 170, 24, 1, true).translate(0, 25, 0), new THREE.MeshBasicMaterial({ color: '#0b1012', side: THREE.BackSide, fog: false })), below = new THREE.Mesh(new THREE.CircleGeometry(232, 24).rotateX(-Math.PI / 2), rock.material);
+  below.position.y = -34; rock.add(below);
+  object.add(rock, things.mesh, gates.object, water.object, air.object, sky, rig.group, live.object);
 
   const first = styleOf(def.rooms[0]!.style), mood: EnvironmentView['mood'] = { sky: new THREE.Color(first.haze), fog: new THREE.Color(first.haze), fogNear: first.near, fogFar: first.far, exposure: 1 };
   const all: ReadonlySet<string> = new Set(def.rooms.map((r) => r.id)), haze = new THREE.Color(), eye = new THREE.Vector3(), bell = def.bosses.find((b) => b.last);
@@ -73,6 +76,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   const survey = (x: number, z: number): void => {
     lastX = x; lastZ = z;
     for (const s of shells) for (const m of s.parts) m.visible = seen.has(s.id);
+    sky.visible = def.rooms.some((r) => seen.has(r.id) && (r.roof === 'broken' || r.roof === 'open'));
     things.refresh(x, z, seen); gates.refresh(seen); water.refresh(seen); air.refresh(seen);
   };
   return {
@@ -105,7 +109,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
       water.update(dt, clock(), mood.fog, mood.fogNear, mood.fogFar);
       live.update(dt, timeSec, x, y, z, room, seen);
       air.update(x, y, z, mood.fog, mood.fogNear, mood.fogFar, bell?.id ?? '');
-      sky.position.set(x, 0, z);
+      sky.position.set(x, 0, z); rock.position.set(x, 0, z);
       rig.follow(focus);
     },
     dispose() {
@@ -114,6 +118,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
       for (const s of shells) for (const m of s.parts) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
       things.dispose(); gates.dispose(); water.dispose(); air.dispose(); live.dispose(); rig.dispose();
       sky.geometry.dispose(); (sky.material as THREE.Material).dispose();
+      rock.geometry.dispose(); below.geometry.dispose(); rock.material.dispose();
     },
   };
 }
