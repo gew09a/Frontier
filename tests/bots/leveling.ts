@@ -67,7 +67,7 @@ function walk(s: SimPlayer, e: EnemyEntity): void {
 export interface Road { hours: number; perLevel: { level: number; minutes: number; kills: number }[]; deaths: number }
 
 /** Measured at a few levels, interpolated between them. */
-export function timeToCap(classId: ClassId, minutes = 6, samples: readonly number[] = [1, 4, 8, 12, 16, 19]): Road {
+export function timeToCap(classId: ClassId, minutes = 6, samples: readonly number[] = [1, 4, 8, 12, 20, 30, 40, 49]): Road {
   const paces = samples.map((level) => ({ level, ...grind(classId, level, minutes, level) }));
   const between = (level: number, of: (p: (typeof paces)[number]) => number): number => {
     const i = Math.max(1, paces.findIndex((p) => p.level >= level));
