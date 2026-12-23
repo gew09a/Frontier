@@ -112,6 +112,7 @@ export function markOf(e: Usable, carrying: boolean, busy: boolean): Mark {
     case 'take': return carrying ? '' : 'crate';
     case 'deliver': case 'work': return 'hand';
     case 'travel': return 'travel';
+    case 'fixture': return e.def === 'fixture_exit' ? 'travel' : e.def === 'fixture_book' ? '' : 'hand';
     default: return e.def === 'elder' && busy ? 'active' : '';
   }
 }

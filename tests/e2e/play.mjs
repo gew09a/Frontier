@@ -9,13 +9,17 @@ import { chromium } from '@playwright/test';
 const [size, query, ...steps] = process.argv.slice(2), [width, height] = size.split('x').map(Number), out = process.env.OUT ?? '/tmp/frontier-art';
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width, height } });
-page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(`[${m.type()}] ${m.text().slice(0, 700)}`); });
+page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !m.text().includes('GPU stall')) console.log(`[${m.type()}] ${m.text().slice(0, 700)}`); });
+page.on('framenavigated', (f) => { if (f === page.mainFrame()) console.log('page', f.url().slice(0, 80)); });
+page.on('crash', () => console.log('the page crashed'));
+page.setDefaultTimeout(60_000);
 page.on('pageerror', (e) => console.log('[pageerror]', e.message, e.stack?.split('\n').slice(1, 4).join(' | ') ?? ''));
 await page.goto(`http://127.0.0.1:${process.env.PORT_CLIENT ?? 5409}/?autojoin=1&name=${process.env.NAME ?? 'Pilgrim'}&${query}`);
 await page.waitForFunction(() => window.__GAME_DEBUG__?.ready && window.__GAME_DEBUG__.entities.length > 0, null, { timeout: 180_000 });
 const run = (code) => page.evaluate(`((d) => (${code}))(window.__GAME_DEBUG__)`);
 for (const s of steps) {
   const [k, ...rest] = s.split(':'), v = rest.join(':');
+  if (process.env.V) console.log(new Date().toISOString().slice(14, 23), s.slice(0, 60));
   try {
     if (k === 'dev') await page.evaluate((c) => window.__GAME_DEBUG__.dev(c), JSON.parse(v));
     else if (k === 'chat') { await page.keyboard.press('Enter'); await page.keyboard.type(v); await page.keyboard.press('Enter'); }

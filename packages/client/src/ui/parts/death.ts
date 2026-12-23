@@ -1,6 +1,6 @@
-import { ABILITIES, ENEMY_ABILITIES } from '@frontier/shared';
 import { div, h, keepFocusOut, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
+import { blowName, riseHint } from '../logic/blows.ts';
 import { amount } from '../logic/format.ts';
 import type { Part, Ui } from '../ui.ts';
 
@@ -23,7 +23,7 @@ export function createDeath(ui: Ui): DeathOverlay {
   const btn = h('button', 'btn btn--big', box, { type: 'button' });
   btn.append('Rise again');
   div('keycap', btn, 'R');
-  div('dead__hint', box, 'You rise at the nearest safe place. You keep everything.');
+  const hint = textOf(div('dead__hint', box));
   keepFocusOut(btn);
 
   let killer = '', since = 0, asked = 0, open = false;
@@ -32,8 +32,8 @@ export function createDeath(ui: Ui): DeathOverlay {
   ui.on('death', (ev) => {
     if (ev.id !== state.me?.id) return;
     const by = ev.by === null ? undefined : state.entities.get(ev.by);
-    const abil = last?.abil ? (ENEMY_ABILITIES[last.abil] ?? ABILITIES[last.abil])?.name : null;
-    killer = by && by.id !== ev.id ? `${by.name} landed the last blow${last ? `: ${abil ?? 'a strike'} for ${amount(last.amt)}` : ''}.` : '';
+    const abil = last?.abil ? blowName(last.abil, state.dungeon) : null;
+    killer = by && by.id !== ev.id ? `${by.name} landed the last blow${last ? `: ${abil ?? 'a strike'} for ${amount(last.amt)}` : ''}.` : last && abil ? `It was ${abil}, for ${amount(last.amt)}.` : '';
   });
 
   const respawn = () => {
@@ -51,7 +51,7 @@ export function createDeath(ui: Ui): DeathOverlay {
       const dead = state.me?.state === 'dead';
       if (!dead) { since = 0; if (open) { open = false; shown(false); last = null; killer = ''; } return; }
       if (since === 0) since = now;
-      if (!open && now - since > DELAY_MS) { open = true; cause(killer); shown(true); }
+      if (!open && now - since > DELAY_MS) { open = true; cause(killer); hint(riseHint(state.dungeon)); shown(true); }
     },
   };
 }
