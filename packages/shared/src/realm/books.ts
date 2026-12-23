@@ -1,4 +1,5 @@
 import type { RegionContent } from './author.ts';
+import { CINDERLANDS } from './regions/cinderlands/index.ts';
 import { DAWNREACH } from './regions/dawnreach/index.ts';
 import { ELDERWOOD } from './regions/elderwood/index.ts';
 import { GLOAMWOOD } from './regions/gloamwood/index.ts';
@@ -18,5 +19,6 @@ export const BOOKS: readonly RegionContent[] = [
   JADEWATER,
   SUNSCAR,
   GLOAMWOOD,
+  CINDERLANDS,
 ];
 export const bookOf = (region: string | null): RegionContent | undefined => BOOKS.find((b) => b.id === region);
