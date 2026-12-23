@@ -92,6 +92,8 @@ export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
   e_piercing_shot: { castOnce: 'bow_draw', land: 'pierce' },
   e_sabre_rush: { castOnce: 'sabre_draw', land: 'sabre_rush' },
   e_call_sashes: { release: 'whistle' },
+  e_call_levy: { release: 'whistle' },
+  e_exact_change: { release: 'swing_light', land: 'rock_hit' },
   e_bone_cleave: { castOnce: 'bone_creak', land: 'bone_cleave' },
   e_grave_bolt: { castLoop: 'grave_cast', release: 'grave_release', hit: 'grave_hit' },
   e_grave_grasp: { castLoop: 'grave_cast', land: 'grasp' },

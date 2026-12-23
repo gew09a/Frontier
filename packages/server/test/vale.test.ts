@@ -501,7 +501,6 @@ describe('ways out', () => {
     const world = createWorld([SANDBOX, BRIARVALE], 1, 1000, { start: 'briarvale' });
     const vale = world.zones.get('briarvale')!, yard = world.zones.get('sandbox')!;
     const p = spawnPlayer(vale, 'Asta', 'warrior');
-    p.level = 20; // The raiders of the training ground would notice a beginner on his way to the stone.
     const step = (n: number): void => { for (let i = 0; i < n; i++) tickWorld(world, world.now + TICK_MS); };
     const use = (zone: typeof vale, to: string): void => {
       const stone = [...zone.npcs.values()].find((e) => e.role === 'waystone' && e.to?.zone === to)!;
