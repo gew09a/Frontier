@@ -1,6 +1,8 @@
 import { BOOKS, CLASS_IDS, contSites, freshPlan, packPlan, settleRealm, siteName, unbaked, waystoneAt, waystoneSites, written, ENEMIES, PEOPLE, PLACES, TALES, THINGS, VENDORS, WORLD_ABILITIES, canEquip, censusOf, checkRegion, regionAt, regionOf, contRoads, planOf, placeAt, realmCell, cellOf, taleGifts, talesOf, vendorGear, type VendorId } from '@frontier/shared';
 import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { unpackPlan, type BakedPlan } from '../../shared/src/realm/bake.ts';
 import { installRealLand } from '../src/world/land.ts';
 
 /** Every region that is in BOOKS has to be something one can play from one end to the other. */
@@ -13,6 +15,18 @@ describe('the plans of all regions', () => {
     const first = BOOKS[0]!, file = readFileSync(new URL(`../../shared/assets/realm/${first.id}.json`, import.meta.url), 'utf8');
     expect(written(packPlan(freshPlan(first))) === file, 'layout code has changed: raise PLAN_VERSION in realm/bake.ts, and bake').toBe(true);
   }, 60_000);
+  it('put the same walls in front of a browser as in front of the server, in a few kilobytes each', () => {
+    let bytes = 0;
+    for (const book of BOOKS) {
+      const web = readFileSync(new URL(`../../shared/assets/realm/web/${book.id}.bin`, import.meta.url)), there = unpackPlan(JSON.parse(inflateSync(web).toString()) as BakedPlan, book), here = planOf(book.id)!;
+      bytes += web.length;
+      expect(there.structures, book.id).toEqual(here.structures); expect(there.clearings, book.id).toEqual(here.clearings);
+      expect(there.people).toEqual(here.people); expect(there.sites).toEqual(here.sites); expect(there.stones).toEqual(here.stones);
+      for (const [id, p] of here.places) { const o = there.places.get(id)!; expect(o.outline).toEqual(p.outline); expect(o.hub?.structures.length).toBe(p.hub?.structures.length); expect(o.hub?.doors.size).toBe(p.hub?.doors.size); expect(o.hub?.lanes).toEqual(p.hub?.lanes); }
+      expect(there.spawns).toEqual([]);
+    }
+    expect(bytes / BOOKS.length).toBeLessThan(26_000);
+  });
   it('have one waystone to a place', () => {
     settleRealm();
     // Where a region is written. Two harbours of Skerrow lie 14 m apart in the land itself: for whoever opens Skerrow.

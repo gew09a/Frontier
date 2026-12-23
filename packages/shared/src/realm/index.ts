@@ -5,7 +5,7 @@ export * from './tale.ts';
 export * from './archetypes.ts';
 export { REALM_ABILITIES } from './abilities.ts';
 export { taleCoins, taleXp, type RegionContent } from './author.ts';
-export { bringPlans, packPlan, planKey, unbaked, written, type BakedPlan } from './bake.ts';
+export { bringPlans, forBrowser, packPlan, planKey, unbaked, written, type BakedPlan } from './bake.ts';
 export { BOOKS, bookOf } from './books.ts';
 export { CAMP_LOOKS } from './camps.ts';
 export { WADE, depthAt, dry, siteNamed, sitesOf, surveyOf, walkable } from './ground.ts';
