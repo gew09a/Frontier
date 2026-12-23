@@ -25,6 +25,7 @@ import './css/map.css';
 import './css/siege.css';
 import './css/vale.css';
 import './css/valeMap.css';
+import './css/aldermark.css';
 import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
@@ -79,6 +80,7 @@ import { createSpellbook } from './windows/spellbook.ts';
 import { createTalentWindow } from './windows/talents.ts';
 import { createTalkWindow } from './windows/talk.ts';
 import { createTrainerWindow } from './windows/trainer.ts';
+import { createWaysWindow } from './windows/ways.ts';
 
 const NARROW_W = 1275;
 
@@ -125,7 +127,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const chat = createChat(ui);
   const death = createDeath(ui);
   const toaster = createToaster(ui), tracking = createTracking(ui), announcer = createAnnouncer(ui, column);
-  const offers = createOffersWindow(ui, tracking), talk = createTalkWindow(ui, tracking), drag = createDrag(ui), shop = createShopWindow(ui, drag), trainer = createTrainerWindow(ui);
+  const offers = createOffersWindow(ui, tracking), talk = createTalkWindow(ui, tracking), drag = createDrag(ui), shop = createShopWindow(ui, drag), trainer = createTrainerWindow(ui), ways = createWaysWindow(ui);
   /** M, and the button. Two countries, two maps; in the Proving Field there is nothing to draw. */
   const openMap = (): void => {
     if (g.state.world) ui.windows.toggle('map');
@@ -148,10 +150,10 @@ export const createHud: CreateModule = (g): GameModule => {
     interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, createXpBar(ui), createCastBar(ui),
     createPrompt(ui), announcer, compass, boss, siege, sign, createAreaSign(ui, signAt, stack, announcer), createMinimap(ui, corner, tracking, openMap), createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar), createLoot(ui, toaster), toaster, offers, talk, trainer, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createSpellbook(ui, toBar), createTalentWindow(ui), createMenu(ui, openMap),
+    createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createSpellbook(ui, toBar), createTalentWindow(ui), createMenu(ui, openMap),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
-  off.push(installKeys(ui, { chat, death, dialogs: { offers, talk, shop, trainer }, map: openMap }));
+  off.push(installKeys(ui, { chat, death, dialogs: { offers, talk, shop, trainer, ways }, map: openMap }));
 
   const online = flagOf(root, 'is-offline'), calm = flagOf(root, 'is-calm'), deadFlag = flagOf(root, 'is-dead');
   return {

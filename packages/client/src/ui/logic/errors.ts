@@ -13,6 +13,7 @@ export function failText(reason: CastFailReason, abilityName: string, resource: 
     case 'badTarget': return 'You cannot use that on this target';
     case 'dead': return 'You are dead';
     case 'stunned': return 'You are stunned';
+    case 'mounted': return 'Not from up here';
     case 'moving': return 'Stand still to cast';
     case 'level': return `${abilityName} unlocks at level ${levelReq}`;
     case 'untrained': return lesson?.t === 'later' ? `Your trainer teaches ${abilityName} from level ${lesson.level}` : `Your trainer can teach you ${abilityName}`;

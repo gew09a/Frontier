@@ -24,6 +24,10 @@ export interface Input {
   readonly right: number;
   readonly turn: number;
   readonly pitch: number;
+  /** In the air: up or down, -1..1. */
+  readonly rise: number;
+  /** Shift. */
+  readonly fast: boolean;
   /** Right button is steering: the character faces where the camera looks. */
   readonly mouselook: boolean;
   /** Left button held and moved: only the camera turns, the character keeps its course. */
@@ -51,7 +55,7 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
   let downAt: PointerInfo = { x: 0, y: 0 };
   let last: PointerInfo = { x: 0, y: 0 };
   let pointer: PointerInfo | null = null;
-  let bothUsed = false;
+  let bothUsed = false, shift = false;
 
   const active = (a: ActionId): boolean => {
     if (taps.has(a)) return true;
@@ -69,6 +73,7 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
   const unlock = () => { if (locked()) document.exitPointerLock(); };
 
   const releaseAll = () => {
+    shift = false;
     held.clear(); taps.clear();
     left = right = leftDrag = rightDrag = bothUsed = false;
     unlock();
@@ -76,15 +81,17 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    shift = e.shiftKey;
     if (e.isComposing || belongsToControl(focusOf(e.target), e.code)) return;
     const action = bindings.lookup(e.code, e.shiftKey, e.ctrlKey, e.altKey || e.metaKey);
     if (!action) return;
     // Tab, Space, F1, F3 and the arrows all mean something to the browser.
     e.preventDefault();
     if (e.repeat) return;
-    if (ACTIONS[action].hold) { held.set(e.code, action); taps.add(action); } else h.onAction(action);
+    held.set(e.code, action);
+    if (ACTIONS[action].hold) taps.add(action); else h.onAction(action);
   };
-  const onKeyUp = (e: KeyboardEvent) => { held.delete(e.code); };
+  const onKeyUp = (e: KeyboardEvent) => { shift = e.shiftKey; held.delete(e.code); };
 
   // Mouse events, not pointer events: with one button already down, pressing the second only
   // produces a pointermove, and "both buttons = run" depends on seeing that press.
@@ -157,6 +164,8 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
     get right() { return axis('strafeRight', 'strafeLeft'); },
     get turn() { return axis('turnRight', 'turnLeft'); },
     get pitch() { return axis('cameraUp', 'cameraDown'); },
+    get rise() { return axis('jump', 'descend'); },
+    get fast() { return shift; },
     get mouselook() { return right && (rightDrag || performance.now() - rightDownAt > LOOK_HOLD_MS); },
     get freeLook() { return leftDrag && !right; },
     get dragging() { return leftDrag || rightDrag; },

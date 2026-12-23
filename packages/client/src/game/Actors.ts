@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { ABILITIES, AURAS, ENEMY_ABILITIES, WORLD_ABILITIES, hashString, type AbilityDef, type School } from '@frontier/shared';
+import { ABILITIES, AURAS, ENEMY_ABILITIES, FLYING, WORLD_ABILITIES, hashString, type AbilityDef, type School } from '@frontier/shared';
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
+import { mountUp, type Mounted } from '../render/characters/mounted.ts';
 import { angleDelta } from '../input/steering.ts';
 import type { GameEntity, GameState } from './State.ts';
 
@@ -46,7 +47,7 @@ export interface ActorsDeps {
 
 export function createActors(d: ActorsDeps): Actors {
   const { scene, state, bus } = d;
-  const motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
+  const motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0, flying: false };
   const castPose: { school: School; kind: string } = { school: 'physical', kind: '' };
   const frozen = new Map<number, number>();
   const frustum = new THREE.Frustum();
@@ -94,11 +95,20 @@ export function createActors(d: ActorsDeps): Actors {
     }
   };
 
+  /** Up on its mount, or down from it: from then on both are one view. */
+  const seat = (e: GameEntity, v: FrontierCharacter): FrontierCharacter => {
+    if (e.seatedOn !== null) v = (v as Mounted).dismount();
+    e.seatedOn = e.mount;
+    if (e.mount !== null) v = mountUp(v, e.def, d.createCharacter({ kind: 'enemy', def: e.mount, seed: hashString(`${e.mount} of ${e.name}`), scale: 1, level: 1 }));
+    return (e.view = v);
+  };
+
   const drop = (e: GameEntity) => {
     if (!e.view) return;
     scene.remove(e.view.object);
     e.view.dispose();
     e.view = null;
+    e.seatedOn = null;
   };
 
   /** Poses that follow from state. One-shot actions (swings, hits) come from events instead. */
@@ -141,7 +151,7 @@ export function createActors(d: ActorsDeps): Actors {
     if (v.footfalls === e.footfalls) return;
     e.footfalls = v.footfalls;
     const me = state.me;
-    if (!e.grounded || e.speed < 0.8 || e.state === 'dead') return;
+    if (!e.grounded || e.mode || e.speed < 0.8 || e.state === 'dead') return;
     if (me && (e.x - me.x) ** 2 + (e.z - me.z) ** 2 > FOOTSTEP_RANGE * FOOTSTEP_RANGE) return;
     bus.emit({ e: 'local:footstep', id: e.id, x: e.x, y: e.y, z: e.z });
   };
@@ -155,8 +165,9 @@ export function createActors(d: ActorsDeps): Actors {
       frustum.setFromProjectionMatrix(toClip.multiplyMatrices(d.camera.projectionMatrix, d.camera.matrixWorldInverse));
       for (const e of state.entities.values()) {
         if (!e.view && !e.viewFailed && (e.isSelf || budget-- > 0)) e.view = build(e);
-        const v = e.view;
+        let v = e.view;
         if (!v) continue;
+        if (e.mount !== e.seatedOn) v = seat(e, v);
         const until = frozen.get(e.id);
         let animDt = dt;
         if (until !== undefined) { if (performance.now() < until) animDt = 0; else frozen.delete(e.id); }
@@ -172,6 +183,7 @@ export function createActors(d: ActorsDeps): Actors {
         motion.moveAngle = e.speed > 0.2 ? angleDelta(e.yaw, Math.atan2(e.vx, e.vz)) : 0;
         motion.grounded = e.grounded;
         motion.vy = e.vy;
+        motion.flying = e.mode === FLYING && !e.grounded;
         v.update(pose, motion);
         footsteps(e, v);
       }

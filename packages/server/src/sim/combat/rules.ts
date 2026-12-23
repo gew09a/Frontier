@@ -1,5 +1,5 @@
 import { CLASSES, INTERP_DELAY_MS, RANGE_TOLERANCE, WEAK_BELOW, lineOfSightBlocked, talentMods, type TargetState } from '@frontier/shared';
-import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
+import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import type { Zone } from '../zone.ts';
 import { PLAIN_ATTACKER, type Attacker } from './model.ts';
 
@@ -90,7 +90,7 @@ const found: Entity[] = [];
 /** Living members of `side` whose body touches the circle, nearest first, at most `max`. */
 export function inCircle(zone: Zone, side: Entity['kind'], x: number, z: number, r: number, max: number): Entity[] {
   // 2 m covers the biggest body radius, which the grid (centres only) does not know about.
-  const hits = zone.grid.query(x, z, r + 2, found).filter((e) => e.kind === side && e.state !== 'dead' && Math.hypot(e.move.x - x, e.move.z - z) <= r + e.radius);
+  const hits = zone.grid.query(x, z, r + 2, found).filter((e) => e.kind === side && e.state !== 'dead' && !isAloft(e) && Math.hypot(e.move.x - x, e.move.z - z) <= r + e.radius);
   if (hits.length > 1) hits.sort((a, b) => Math.hypot(a.move.x - x, a.move.z - z) - Math.hypot(b.move.x - x, b.move.z - z));
   if (hits.length > max) hits.length = max;
   return hits;
