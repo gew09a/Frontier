@@ -1,0 +1,23 @@
+import { region } from '../../author.ts';
+import { ABILITIES, ENEMIES } from './enemies.ts';
+import { PEOPLE } from './people.ts';
+import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { HARBOUR } from './tales/harbour.ts';
+import { HEDGE } from './tales/hedge.ts';
+import { LESSONS } from './tales/lessons.ts';
+import { NORTH } from './tales/north.ts';
+import { PLANTED } from './tales/planted.ts';
+import { RENT } from './tales/rent.ts';
+import { SILK } from './tales/silk.ts';
+import { WALKERS } from './tales/walkers.ts';
+import { TASKS } from './tasks.ts';
+import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
+
+/**
+ * The Elderwood, levels 14 to 20: people who live in living trees, on what the trees can spare, and who have been
+ * given notice. Did anybody ask? NOTES.md has the whole of it, and what Silkfall and the Hollow Heart are.
+ */
+export const ELDERWOOD = region({
+  id: 'elderwood', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  tales: { ...HEDGE, ...RENT, ...HARBOUR, ...SILK, ...PLANTED, ...WALKERS, ...NORTH, ...LESSONS }, tasks: TASKS,
+});
