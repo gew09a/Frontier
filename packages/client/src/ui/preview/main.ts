@@ -21,6 +21,7 @@ const hold = q.has('hold') ? Number(q.get('hold')) : scene.freeze;
 const fake = createFake(document.querySelector('#ui')!);
 
 window.__fake = fake;
+await scene.before?.();
 
 const steps: { at: number; fn: () => void }[] = [];
 let clock = 0;
@@ -49,7 +50,7 @@ const tick = () => {
   // The first frames build the plates and are not what a fight costs.
   if (frames > 5) { total += ms; max = Math.max(max, ms); }
   window.__preview = { frames, avgMs: total / Math.max(1, frames - 5), maxMs: max, nodes: document.querySelectorAll('.hud *').length };
-  if (hold > 0 && clock >= hold && !steps.some((s) => s.at < hold)) {
+  if (hold > 0 && clock >= hold && !steps.some((s) => s.at < hold) && (scene.done?.() ?? true)) {
     const tip = q.get('tip');
     if (tip) { document.querySelector(tip)?.dispatchEvent(new PointerEvent('pointerenter')); }
     for (const a of document.getAnimations()) a.pause();
