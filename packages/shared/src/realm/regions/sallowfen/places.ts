@@ -12,8 +12,8 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
     build: ['well', 'notice_board', 'market*2', 'guildhall', 'inn', 'storehouse', 'store', 'smithy', 'armory', 'mage_tower', 'cottage*10', 'townhouse*2', 'watchtower', 'longhouse', 'barn', 'haystack*2', 'dock*2', 'rowboat*3', 'fish_rack*3'], wall: 'palisade', guards: 5, villagers: 8,
   },
   peat_landing: { name: 'Peat Landing', blurb: 'The Dry Land Company, by appointment. The carpet has been moved up a step twice.', kind: 'camp', at: by('sallowfen_camp_2'), build: ['campfire', 'notice_board', 'lodge', 'tent*3', 'crates', 'cart*2', 'log_pile*2', 'signpost'], guards: 2, villagers: 2 },
-  mudhaven: { name: 'Mudhaven', blurb: 'They left over a vote, ninety years ago, and they would like to go on about it.', kind: 'village', at: by('mudhaven'), build: ['campfire', 'notice_board', 'inn', 'store', 'longhouse', 'cottage*7', 'storehouse', 'fish_rack*3', 'rowboat*2'], wall: 'fence', guards: 2, villagers: 5 },
-  stilts: { name: 'The Stilts', blurb: 'Eleven rungs up. They were nine when the children were small.', kind: 'village', at: by('stilts'), build: ['well', 'notice_board', 'inn', 'store', 'cottage*8', 'lodge', 'storehouse', 'log_pile*2', 'fish_rack*2'], guards: 2, villagers: 4 },
+  mud: { name: 'Mudhaven', blurb: 'They left over a vote, ninety years ago, and they would like to go on about it.', kind: 'village', at: by('mudhaven'), build: ['campfire', 'notice_board', 'inn', 'store', 'longhouse', 'cottage*7', 'storehouse', 'barrels', 'log_pile'], wall: 'fence', guards: 2, villagers: 5 },
+  ladders: { name: 'The Stilts', blurb: 'Eleven rungs up. They were nine when the children were small.', kind: 'village', at: by('stilts'), build: ['well', 'notice_board', 'inn', 'store', 'cottage*8', 'lodge', 'storehouse', 'log_pile*2', 'barrels'], guards: 2, villagers: 4 },
   waiting: { name: 'The Waiting', blurb: 'Tents, forty or so. Each has a chair outside it, and the chairs all face the river.', kind: 'camp', at: by('sallowfen_landmark_4'), build: ['campfire', 'notice_board', 'lodge', 'tent*5', 'crates', 'barrels', 'cart', 'signpost'], guards: 2, villagers: 3 },
 };
 
@@ -47,7 +47,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['hurrier'], share: 3 }, { who: ['hurrier', 'grappler'], share: 3 }, { who: ['grappler'], share: 1 }, { who: ['driftjaw'], share: 1 }], every: 38,
   },
   give: {
-    name: 'The Give', blurb: 'Two miles of mud that looks like one. Walk as if you owed it money.', levels: [13, 15], at: by('mudhaven', 's', 290), r: 190,
+    name: 'The Give', blurb: 'Two miles of mud that looks like one. Walk as if you owed it money.', levels: [13, 15], at: by('mudhaven', 's', 215), r: 190,
     packs: [{ who: ['cockle_crab'], share: 4 }, { who: ['slub'], share: 2, levels: [15, 15] }, { who: ['long_eel'], share: 2 }], every: 41,
   },
   posts: {
@@ -56,7 +56,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   drowned_oak: {
     name: 'The Drowned Oak', blurb: 'It died standing in salt, and it has not been told. The roots go for walks.', levels: [14, 16], at: by('sallowfen_landmark_1'), r: 190,
-    packs: [{ who: ['driftjaw'], share: 3 }, { who: ['driftjaw', 'driftjaw'], share: 1 }, { who: ['oak_root'], share: 2, levels: [15, 16] }, { who: ['lantern_moth'], share: 2 }], every: 43,
+    packs: [{ who: ['driftjaw'], share: 3 }, { who: ['driftjaw', 'driftjaw'], share: 1 }, { who: ['oak_root'], share: 3, levels: [15, 16] }, { who: ['lantern_moth'], share: 2 }], every: 43,
   },
   leaning_chapel: {
     name: 'The Leaning Chapel', blurb: 'It leans toward the sea, a thumb a year. Of late there are men in it with a spirit level.', levels: [14, 16], at: by('sallowfen_ruin_1'), r: 175,
@@ -116,6 +116,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'posts', look: 'graves', n: 5, who: ['peat_man', 'marsh_light'], things: { face_post: 2 } },
   { area: 'posts', look: [['barricade', -2, 0, 0.1], ['barricade', 2, 0, -0.1], ['barricade', 0, 2.4, 0.1], ['bone_pile', 0, 1]], n: 4, who: ['staked_man'], levels: [15, 15] },
   { area: 'drowned_oak', look: 'nest', n: 4, who: ['driftjaw', 'driftjaw'], apart: 60 },
+  { area: 'drowned_oak', look: [['log_pile', 0, 0, 0.3], ['log_pile', 3, 1, 1.2], ['bone_pile', -2, 2]], n: 3, who: ['oak_root'], levels: [15, 16], apart: 70 },
   { area: 'drowned_oak', look: 'gallows' },
   { area: 'leaning_chapel', look: [['chapel', 0, -7, 0.1], ['angel_statue', -6, 1], ['gravestone', 5, 2, 0.3], ['gravestone', 6.6, 4, -0.3], ['scaffold', 5, -5, 1.4]], who: ['leveller', 'leveller', 'sapper'], levels: [16, 16], at: by('sallowfen_ruin_1') },
   { area: 'leaning_chapel', look: 'watch', n: 3, who: ['leveller', 'leveller', 'sapper'], levels: [15, 16], things: { line_stake: 2 } },
