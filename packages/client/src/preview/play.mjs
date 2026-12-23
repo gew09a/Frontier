@@ -1,5 +1,6 @@
 // The real game, really played, for a picture and for what a frame costs. One browser, many places:
 //   heavy flock /tmp/pw.lock node src/preview/play.mjs <port> <WxH> name '{"goto":"sunscar","fly":true,"yaw":1,"pitch":0.1,"up":2,"go":3,"wait":4}' ...
+// `prof` on the first one: seconds to watch the main thread right after getting in, and what it was busy with.
 // `up` and `go`: seconds of climbing and of flying or walking ahead before the picture; `q` on the first one: quality.
 import { chromium } from '@playwright/test';
 
@@ -14,6 +15,14 @@ await page.goto(`http://127.0.0.1:${port}/?name=Lookout&class=${first.class ?? '
 const inside = await page.waitForFunction('window.__GAME_DEBUG__?.net?.connected && window.__GAME_DEBUG__?.triangles > 30000', null, { timeout: 240_000 }).then(() => true, () => false);
 console.log('inside', inside, `${((Date.now() - t0) / 1000).toFixed(1)} s`);
 if (!inside) { await page.screenshot({ path: `${dir}/play-failed.png` }); await browser.close(); process.exit(1); }
+if (first.prof) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 2000 }); await cdp.send('Profiler.start');
+  await wait(first.prof * 1000);
+  const { profile } = await cdp.send('Profiler.stop'), took = new Map(), name = new Map(profile.nodes.map((n) => [n.id, `${n.callFrame.functionName || '(anonymous)'} ${n.callFrame.url.split('/').pop().split('?')[0]}:${n.callFrame.lineNumber + 1}`]));
+  profile.samples.forEach((id, k) => { const n = name.get(id); took.set(n, (took.get(n) ?? 0) + profile.timeDeltas[k] / 1000); });
+  console.log('main thread, ms:', [...took].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([n, ms]) => `${n} ${Math.round(ms)}`).join(' | '));
+}
 for (let i = 0; i < rest.length; i += 2) {
   const s = JSON.parse(rest[i + 1]), ask = (f, a) => page.evaluate(f, a);
   if (s.goto) { await ask((to) => window.__GAME_DEBUG__.dev({ k: 'goto', to }), s.goto); await wait(1500); await page.waitForFunction('!document.querySelector(".cover:not([hidden])")', null, { timeout: 120_000 }).catch(() => console.log('the cover stayed')); }

@@ -176,7 +176,7 @@ describe('a helper', () => {
 /** Hills and a few trees, and no question to it costs anything: what is measured here is the scenery, not the land. */
 const TOY: Land = {
   ...STUB_LAND, height: (x, z) => 14 + 9 * Math.sin(x * 0.011) * Math.cos(z * 0.013), water: () => null, biome: () => 'meadow', biomes: (_x, _z, out) => Object.assign(out, { a: 'meadow', b: 'meadow', c: 'meadow', wa: 1, wb: 0, wc: 0 }), region: () => 'hollowdown', road: () => 40, roads: [], rivers: [], lakes: [], sites: [],
-  scatter: (cx, cz) => Array.from({ length: 7 }, (_, i) => ({ kind: i % 3 ? 'oak' as const : 'boulder' as const, x: cx * 64 + 5 + i * 8, z: cz * 64 + ((i * 23) % 60), yaw: i, s: 1, seed: i * 77 + cx, r: 0.8, h: i % 3 ? 26 : 2 })),
+  scatter: (cx, cz) => Array.from({ length: 7 }, (_, i) => ({ kind: i % 3 ? 'oak' as const : 'boulder' as const, x: cx * 64 + 5 + i * 8, z: cz * 64 + ((i * 23) % 60), yaw: i, s: 1, seed: i * 77 + cx + 500, r: 0.8, h: i % 3 ? 26 : 2 })),
 };
 
 describe('the whole scenery', () => {

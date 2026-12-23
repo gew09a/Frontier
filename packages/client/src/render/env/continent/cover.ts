@@ -24,15 +24,17 @@ const SCALE: Record<CoverId, readonly [number, number]> = { grass: [0.8, 1.7], t
 /** Petals are painted in this and nothing else is; the shader puts the country's own colour in its place. */
 const MARK = '#ff00ff';
 
-const PARS = (slot: number, tile: number, wide: boolean, wet: readonly [number, number]): string => /* glsl */`
+/** One program for all kinds: what differs is in uniforms, or every new country would cost a shader in the middle of a ride. */
+const PARS = /* glsl */`
 uniform sampler2D uPatchH, uPatchC, uNear;
 uniform mediump sampler2DArray uPatchK;
 uniform vec4 uPatchAt, uNearAt;
 uniform vec2 uCover;
-const float TILE = ${tile.toFixed(1)};
-const vec2 WET = vec2( ${wet[0].toFixed(2)}, ${wet[1].toFixed(2)} );
-const int SLOT = ${slot * 3};
-#define WIDE_CROP ${wide ? 1 : 0}
+uniform vec4 uCrop; // side of the tile, least and greatest depth of water, first layer of its patches
+uniform float uWideCrop;
+#define TILE uCrop.x
+#define WET uCrop.yz
+#define SLOT uCrop.w
 float coverH( vec2 p ) {
   // Exactly the ground's own triangles.
   vec2 g = clamp( ( p - uPatchAt.xy ) / 2.0, vec2( 0.0 ), vec2( ${(FINE - 1.001).toFixed(3)} ) ), c = floor( g ), f = g - c;
@@ -49,20 +51,20 @@ const PLACE = /* glsl */`
   vec2 b = instanceMatrix[3].xz;
   b += floor( ( uCover - b ) / TILE + 0.5 ) * TILE;
   vec2 q = ( b - uPatchAt.xy ) * uPatchAt.w, k = ( q * ${(COARSE - 1).toFixed(1)} + 0.5 ) / ${COARSE.toFixed(1)};
-  vec4 dark = textureLod( uPatchK, vec3( k, float( SLOT ) ), 0.0 ), light = textureLod( uPatchK, vec3( k, float( SLOT + 1 ) ), 0.0 ), petal = textureLod( uPatchK, vec3( k, float( SLOT + 2 ) ), 0.0 );
+  vec4 dark = textureLod( uPatchK, vec3( k, SLOT ), 0.0 ), light = textureLod( uPatchK, vec3( k, SLOT + 1.0 ), 0.0 ), petal = textureLod( uPatchK, vec3( k, SLOT + 2.0 ), 0.0 );
   vec4 soil = textureLod( uPatchC, ( q * ${(FINE - 1).toFixed(1)} + 0.5 ) / ${FINE.toFixed(1)}, 0.0 ), way = textureLod( uNear, ( b - uNearAt.xy ) * uNearAt.w, 0.0 );
   float r = cHash( floor( b * 5.0 ) + 0.5 ), dice = cHash( floor( b * 7.0 ) + 9.5 ), deep = ( petal.a * 255.0 - 128.0 ) / 64.0, d = length( b - uCover );
   float alive = step( r, dark.a * 1.02 - 0.004 ) * step( dice, soil.a * 1.1 ) * step( WET.x, deep ) * step( deep, WET.y );
   float road = ( 1.0 - way.r ) * 8.0;
   alive *= step( way.g, 0.36 + 0.1 * dice ) * step( 2.7 + r * 0.8, road ) * step( 0.0, q.x ) * step( q.x, 1.0 ) * step( 0.0, q.y ) * step( q.y, 1.0 );
-  #if WIDE_CROP
+  if ( uWideCrop > 0.5 ) {
     // Where the full crop ends, fewer and larger ones carry it on.
     float keep = smoothstep( 19.0, 27.0, d ) * ( 1.0 - smoothstep( 44.0, 63.0, d ) ), size = 1.35 + 0.35 * dice;
     alive *= step( dice, keep ) * size;
-  #else
+  } else {
     // Shrink toward the edge of the tile, so nothing pops in.
     alive *= 1.0 - smoothstep( 23.0, 30.5, d );
-  #endif
+  }
   vSpot = vec3( b, alive );
   vPos = vec3( b.x, coverH( b ), b.y );
   float shade = cHash( floor( b * 3.0 ) + 4.5 );
@@ -91,12 +93,13 @@ export function createGroundCover(patch: Patch): Cover {
   /** Kinds are made when they first grow somewhere near. */
   const make = (slot: number, wide: boolean): void => {
     const id = COVERS[slot]!, tile = wide ? WIDE : TILE, n = Math.round(COVER_MOST.get(id)! * (wide ? 1.5 : 1)), rnd = mulberry32(31337 + slot * 97 + (wide ? 11 : 0)), [lo, hi] = SCALE[id];
+    const [dry, deep] = WET[id] ?? [-9, 0.02], crop = new THREE.Vector4(tile, dry, deep, slot * 3);
     const mat = createWorldMaterial({
-      key: `continent-cover-${id}${wide ? '-wide' : ''}`,
+      key: 'continent-cover',
       patch: (sh) => {
-        Object.assign(sh.uniforms, patchUniforms, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt });
+        Object.assign(sh.uniforms, patchUniforms, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uCrop: { value: crop }, uWideCrop: { value: wide ? 1 : 0 } });
         sh.vertexShader = sh.vertexShader
-          .replace('void main() {', `${PARS(slot, tile, wide, WET[id] ?? [-9, 0.02])}\nvec3 vCoverPetal;\nvoid main() {`)
+          .replace('void main() {', `${PARS}\nvec3 vCoverPetal;\nvoid main() {`)
           .replace('#include <color_vertex>', `#include <color_vertex>\n${PLACE}`)
           .replace('vTex = aTex; vTexN = aTexN;', `vTex = aTex; vTexN = aTexN; if ( aTexN.w > ${(BLOOM_LAYER - 0.5).toFixed(1)} ) vTexN.xyz = max( vCoverPetal * 127.0, vec3( 1.0 ) );`)
           .replace('#include <project_vertex>', 'vec3 wpos = mat3( instanceMatrix ) * transformed * vSpot.z + vPos;\nvec4 mvPosition = viewMatrix * vec4( wpos, 1.0 );\ngl_Position = projectionMatrix * mvPosition;')

@@ -93,7 +93,7 @@ export function createAtmosphere(): Atmosphere {
 
       // Shadows of single clouds. Under a closed sky there are none, and at night nobody sees them.
       drift += dt * 9 * Math.max(0.3, m.wind);
-      worldUniforms.uShade.value.set(0.66 * hour.strength * (1 - dusk) * (moonlit ? 0 : 1) * smoothstep(0.06, 0.24, m.cover) * (1 - smoothstep(0.72, 0.92, m.cover)), m.cover, drift, drift * 0.38);
+      worldUniforms.uShade.value.set(0.50 * hour.strength * (1 - dusk) * (moonlit ? 0 : 1) * smoothstep(0.06, 0.24, m.cover) * (1 - smoothstep(0.72, 0.92, m.cover)), m.cover, drift, drift * 0.38);
 
       // ── Air ──
       const h = worldUniforms.uHaze.value;

@@ -62,10 +62,21 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     const s = contSites().find((p) => p.region === id && p.kind === 'town') ?? contSites().find((p) => p.region === id);
     return s ? [s.x, s.z] : PRACTICE_SPOTS[id];
   }
+  /** Thousands of triangles, by what they are spent on. Counts what is switched on, also behind the camera. */
+  const spent = (): Record<string, number> => {
+    const by: Record<string, number> = {};
+    for (const group of env.object.children) group.traverseVisible((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const g = o.geometry as THREE.BufferGeometry, n = (g.index ? g.index.count : g.getAttribute('position')?.count ?? 0) / 3;
+      const many = o instanceof THREE.BatchedMesh ? ((o as unknown as { _multiDrawCounts: Int32Array; _multiDrawCount: number })._multiDrawCounts.subarray(0, (o as unknown as { _multiDrawCount: number })._multiDrawCount).reduce((a, b) => a + b, 0) / 3) : n * (o instanceof THREE.InstancedMesh ? o.count : g instanceof THREE.InstancedBufferGeometry && Number.isFinite(g.instanceCount) ? g.instanceCount : 1);
+      by[group.name || 'rest'] = (by[group.name || 'rest'] ?? 0) + many / 1000;
+    });
+    return Object.fromEntries(Object.entries(by).filter(([, v]) => v >= 1).map(([k, v]) => [k, Math.round(v)]));
+  };
   const again = async (query: string): Promise<object> => {
     const extra = await look(new URLSearchParams(query));
     renderer.info.reset(); (window as unknown as { __draw?: () => void }).__draw?.();
-    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...extra };
+    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, spent: spent(), ...extra };
   };
   Object.assign(window, { __extra: await look(q), __again: again, __env: env });
 }
