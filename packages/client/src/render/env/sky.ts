@@ -13,8 +13,8 @@ void main() {
 
 const FRAG = /* glsl */`
 varying vec3 vDir;
-uniform float uTime, uFoe, uGloom, uCover;
-uniform vec3 uSun, uZenith, uMid, uHorizon, uSmoke, uFurnace;
+uniform float uTime, uFoe, uGloom, uCover, uFair;
+uniform vec3 uPale, uSun, uZenith, uMid, uHorizon, uSmoke, uFurnace;
 float h2( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float n2( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h2( i ), h2( i + vec2( 1, 0 ) ), f.x ), mix( h2( i + vec2( 0, 1 ) ), h2( i + vec2( 1, 1 ) ), f.x ), f.y ); }
 float fbm( vec2 p ) { return n2( p ) * 0.55 + n2( p * 2.2 + 3.1 ) * 0.3 + n2( p * 4.6 - 7.0 ) * 0.15; }
@@ -41,7 +41,7 @@ void main() {
     float warp = fbm( p * 0.9 + 11.0 ), c = fbm( p + warp * 0.9 ), toSun = fbm( p + warp * 0.9 + uSun.xz * 0.22 );
     // Thin where it faces the sun, thick and dark where it turns away: that alone gives the folds their body.
     float body = clamp( 0.5 + ( toSun - c ) * -2.6, 0.0, 1.0 ), holes = smoothstep( 0.60 - 0.52 * uCover, 0.78 - 0.42 * uCover, c );
-    vec3 pale = mix( uMid * 1.22 + 0.03, vec3( 0.42, 0.24, 0.22 ), foe * 0.8 ), dark = mix( uSmoke, uSmoke * vec3( 0.8, 0.62, 0.66 ), foe );
+    vec3 pale = mix( mix( uMid * 1.22 + 0.03, uPale, uFair ), vec3( 0.42, 0.24, 0.22 ), foe * 0.8 ), dark = mix( uSmoke, uSmoke * vec3( 0.8, 0.62, 0.66 ), foe );
     pale += vec3( 0.30, 0.27, 0.22 ) * pow( s, 3.0 ) * shine;
     col = mix( col, mix( dark, pale, smoothstep( 0.12, 0.88, body ) ), holes * fade * 0.94 );
     float shred = smoothstep( 0.56, 0.74, fbm( uv * 1.05 + drift * 3.4 + 40.0 ) ) * smoothstep( 0.05, 0.3, d.y );
@@ -58,7 +58,7 @@ export function createSky(c: SkyColors): THREE.Mesh {
   const mat = new THREE.ShaderMaterial({
     name: 'sky', vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
-      uTime: worldUniforms.uTime, uFoe: { value: 1 }, uGloom: { value: 0 }, uCover: { value: c.cover ?? 0.9 }, uSun: { value: SUN_DIR }, uZenith: { value: new THREE.Color(c.zenith) }, uMid: { value: new THREE.Color(c.mid) },
+      uTime: worldUniforms.uTime, uFoe: { value: 1 }, uGloom: { value: 0 }, uCover: { value: c.cover ?? 0.9 }, uFair: { value: 0 }, uPale: { value: new THREE.Color('#ffffff') }, uSun: { value: SUN_DIR }, uZenith: { value: new THREE.Color(c.zenith) }, uMid: { value: new THREE.Color(c.mid) },
       uHorizon: { value: new THREE.Color(c.horizon) }, uSmoke: { value: new THREE.Color(c.smoke) }, uFurnace: { value: new THREE.Color(c.furnace) },
     },
   });

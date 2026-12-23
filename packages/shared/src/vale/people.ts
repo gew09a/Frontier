@@ -106,7 +106,7 @@ export const trainerOf = (c: ClassId): ValePersonId => VALE_PERSON_IDS.find((id)
 /** Watchmen at the gates, looking out. They shoot whatever chases somebody home. */
 export const VALE_GUARDS: readonly { x: number; z: number; yaw: number }[] = [
   ...[[-4.4, -43, NORTH], [4.4, -43, NORTH], [43, -4.4, EAST], [43, 4.9, EAST], [-43, -4.9, -EAST], [-43, 4.4, -EAST]].map(([x, z, yaw]) => ({ x: TOWN.x + x!, z: TOWN.z + z!, yaw: yaw! })),
-  { x: AREAS.northwatch.x - 7.6, z: AREAS.northwatch.z + 20.6, yaw: 0 }, { x: AREAS.northwatch.x + 18.6, z: AREAS.northwatch.z - 9.6, yaw: 2.27 }, { x: AREAS.northwatch.x - 13.6, z: AREAS.northwatch.z - 15.6, yaw: -2.61 },
+  { x: AREAS.northwatch.x - 7.8, z: AREAS.northwatch.z + 16.6, yaw: 0 }, { x: AREAS.northwatch.x + 23.6, z: AREAS.northwatch.z - 12.4, yaw: 2.4 }, { x: AREAS.northwatch.x - 13.8, z: AREAS.northwatch.z - 15, yaw: -2.9 },
 ];
 /** People who just live there, somewhere around these places. */
 export const VALE_VILLAGERS: readonly { x: number; z: number }[] = [[-7, -14], [10, 1.5], [-15, 13], [21, 1.5], [-3, -27], [-31, 1.8], [31, 26], [6, 35]].map(([x, z]) => ({ x: TOWN.x + x!, z: TOWN.z + z! }))

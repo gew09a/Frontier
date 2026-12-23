@@ -31,7 +31,7 @@ export const AREAS: Readonly<Record<AreaId, AreaDef>> = {
   crossways: area('crossways', 'The Old North Road', 2, -4, 66, [2, 3], 'There was a village here until the spring. Burnt houses on both sides, and wolves that have learned to wait.'),
   candlepit: area('candlepit', 'Candlepit Quarry', -220, 42, 80, [3, 5], 'Forty men went down. There are lights in the tunnels, and they aren\'t miners.'),
   webwood: area('webwood', 'The Webwood', -184, -122, 96, [4, 6], 'Dark pines strung with silk, things hanging in it, and four houses that nobody lives in any more.'),
-  northwatch: area('northwatch', 'Northwatch Camp', 14, -98, 36, null, 'What\'s left of the town watch holds the road here.'),
+  northwatch: area('northwatch', 'Northwatch Camp', 14, -98, 40, null, 'What\'s left of the town watch holds the road here.'),
   redsash: area('redsash', 'Redsash Hold', 94, -174, 78, [5, 7], 'Deserters in an old border fort, wearing what they took from the dead.'),
   barrowfield: area('barrowfield', 'The Barrowfield', 234, -178, 88, [6, 7], 'The dead of three wars. Somebody is calling the roll.'),
   thornkeep: area('thornkeep', 'Thornkeep', -34, -246, 76, [7, 8], 'A ruined castle. Its last lord never left his chair.'),
@@ -69,13 +69,14 @@ const TOWN_WALL: Outline = [[-12, -48], [12, -48], [32, -43], [45, -28], [48, -1
 export const TOWN = { x: AREAS.larkwell.x, z: AREAS.larkwell.z, /** The palisade. */ outline: TOWN_WALL, /** About how far that is from the middle. */ wall: 48, /** Enemies never come this close. */ safe: 60 } as const;
 /** Metres outside the town wall; negative within. */
 export const townDistance = (x: number, z: number): number => beyond(TOWN_WALL, x - TOWN.x, z - TOWN.z);
-export const NORTHWATCH_WALL: Outline = [[-12, 25.4], [11, 24.6], [28, 11], [25, -9], [15, -21], [-6, -25], [-18, -18], [-30, -1], [-24, 17]];
-export const NORTHWATCH_SAFE = 28;
+/** It lies across the road like a bolt across a door: long from west to east, and nobody has bothered much about the side that looks home. */
+export const NORTHWATCH_WALL: Outline = [[-42, 8], [-24, 19], [13, 21], [36, 13], [43, -1], [34, -10], [16, -26], [-24, -17], [-44, -7]];
+export const NORTHWATCH_SAFE = 32;
 
 /** How an area lies in the land: how much longer than wide it is, which way its long side points, and how ragged its edge. */
 const LIE: Readonly<Record<AreaId, readonly [long: number, turn: number, ragged: number]>> = {
   larkwell: [1, 0, 0], goldmeadow: [1.42, 2.05, 0.16], southwood: [1.3, 1.25, 0.2], stillmere: [1.3, 0.2, 0.12], crossways: [1.6, 0.1, 0.16], candlepit: [1.12, 1.2, 0.14],
-  webwood: [1.2, 0.75, 0.22], northwatch: [1.12, 0.9, 0.08], redsash: [1.3, 1.6, 0.18], barrowfield: [1.24, 0.9, 0.18], thornkeep: [1.35, 0.15, 0.18], dawnroad: [1.4, 1.5, 0.1],
+  webwood: [1.2, 0.75, 0.22], northwatch: [1.7, 1.57, 0.06], redsash: [1.3, 1.6, 0.18], barrowfield: [1.24, 0.9, 0.18], thornkeep: [1.35, 0.15, 0.18], dawnroad: [1.4, 1.5, 0.1],
   sowhollow: [1.3, 1.3, 0.22], orchard: [1.7, 1.62, 0.12], hives: [1.3, 0.2, 0.16], smoulder: [1.25, 1.2, 0.2], farshore: [2.3, 0.05, 0.1], tithepost: [1.3, 1.45, 0.2], lookout: [1.4, 1.35, 0.18], highfold: [1.25, 1.1, 0.2], wagonroad: [1.3, 0.2, 0.2],
 };
 const lobes = (a: number, seed: number): number => 0.42 * Math.sin(a * 2 + seed) + 0.34 * Math.sin(a * 3 + seed * 2.3) + 0.24 * Math.sin(a * 5 - seed * 1.7);

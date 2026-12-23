@@ -284,12 +284,12 @@ clear([288, 140, 17], [270, 138, 14]);
 // ── Northwatch: what is left of the town watch, behind the best wall it could build ─
 {
   const { x, z } = AREAS.northwatch, n = at(x, z);
-  enclosure(x, z, NORTHWATCH_WALL, 'palisade', 'palisade_gate', [[-3.6, 25.1, 0.03], [19.5, -15.6, 2.265], [-12.4, -21.27, -2.613]], 'watchtower', [0, 1, 4, 5, 7]);
-  n('longhouse', -17.6, 4, facing(-17.6, 4, 0, 2)); n('smithy', 17, 6, facing(17, 6, 0, 0)); n('storehouse', 3, -16.6, facing(3, -16.6, 0, 0)); n('round_tower', 14, 15, facing(14, 15, 0, 0), 1.35);
-  n('tent', -9.4, -9, facing(-9.4, -9, 0, 0)); n('tent', -14.4, -7, facing(-14.4, -7, 0, 0)); n('tent', -13, 14, facing(-13, 14, 0, 0)); n('campfire', 0.5, 0.5); n('banner', 4.6, 3.4); n('banner', -4.6, 4.2);
-  n('weapon_rack', 12.6, -3, -0.7); n('training_dummy', 21, -3); n('training_dummy', 22.4, 0); n('crates', 11.4, 2); n('barrels', -1.6, -19); n('barrels', 9, 18.6); n('crates', -8.6, 19); n('waystone', -2.4, 9, 0, 0.8); n('well', 7, -10); n('log_pile', -21, -4, 1.4); n('cart', 5.4, 14, 0.4); n('lamp_post', 0.6, 20.6);
+  enclosure(x, z, NORTHWATCH_WALL, 'palisade', 'palisade_gate', [[-3.6, 20.1, -0.054], [23.8, -19.05, 2.415], [-10.1, -20.13, -2.92]], 'watchtower', [0, 3, 5, 6, 8], [[0, 1], [0, 2], [1, 0], [1, 5], [2, 1], [2, 2], [2, 3]]);
+  n('longhouse', -30, 3, facing(-30, 3, 0, 2)); n('smithy', 17, 7, facing(17, 7, 0, 0)); n('storehouse', 4, -17, facing(4, -17, 0, 0)); n('round_tower', 27, 5, facing(27, 5, 0, 0), 1.35); n('stables', -18.6, 12.4, NORTH - 0.1);
+  n('tent', -19, -8, facing(-19, -8, -8, 0)); n('tent', -26, -9.6, 0.3); n('tent', -33, -8.6, 0.1); n('tent', 13, 15.4, NORTH + 0.3); n('campfire', 0.5, 0.5); n('campfire', -22, -1.6); n('banner', 4.6, 3.4); n('banner', -4.6, 4.2);
+  n('weapon_rack', 12.6, -5, -0.7); n('training_dummy', 33, -3); n('training_dummy', 35, 0.4); n('training_dummy', 36, 4); n('crates', 11.4, 2); n('barrels', -1.6, -18); n('barrels', 21.6, 11.6); n('crates', -10, 12.6); n('waystone', -2.4, 9, 0, 0.8); n('well', -13, 6.4); n('log_pile', -37, 7, 1.4); n('cart', 6.4, 12, 0.4); n('lamp_post', 1.4, 16.4); n('haystack', -25.6, 15); n('horse_line', -9.6, 8.4, 0.1);
   // Outside: stakes against the north, and those who held it last.
-  for (const [dx, dz, y] of [[23.4, -29, 0.8], [35.4, -18, 0.8], [-10, -30, 0.4], [-25, -25, 0.5], [3, -31, 0]] as const) n('barricade', dx, dz, y);
+  for (const [dx, dz, y] of [[26, -30, 0.8], [36.6, -21, 0.8], [-8, -28, 0.1], [-24, -24, 0.2], [4, -31, -0.2], [-40, -15, 0.2]] as const) n('barricade', dx, dz, y);
   for (let i = 0; i < 12; i++) n('gravestone', 31 + (i % 4) * 2.6, 20 + Math.floor(i / 4) * 3.2 + (i % 2) * 0.4, (rng() - 0.5) * 0.3, 0.95); n('f_shrine', 36, 32, NORTH); along('fence', [[28, 16], [42, 17], [43, 30]], [3], x, z);
   put('signpost', -30, -167.6);
   clear([x, z, 28], [x + 35, z + 24, 9]);
@@ -329,7 +329,9 @@ clear([288, 140, 17], [270, 138, 14]);
 // ── Redsash Hold: a border fort, and what moved into it ─────────────────────────
 {
   const b = at(98, -172);
-  enclosure(98, -172, [[-31, 19], [-9, 27], [12, 26], [31, 15], [33, -7], [29, -27], [14, -39], [-9, -40], [-32, -30], [-41, -7]], 'spike_wall', 'spike_gate', [[1, 26.5, 0.05]], 'watchtower', [0, 3, 8], [[3, 1], [3, 2], [5, 2], [7, 1], [7, 2], [9, 3]], 2);
+  // A stockade on the two sides one can come from. Behind them they have the rock, and the drop.
+  b('spike_gate', 1, 26.5, 0.05); along('spike_wall', [[5.2, 26.3], [13, 25], [31, 14], [34, 2]], [3, 4, 7], 98, -172); along('spike_wall', [[-3.2, 26.8], [-10, 27], [-31, 19], [-40, 2], [-39, -10]], [4, 8, 9], 98, -172); b('watchtower', 29, 11, -2.4); b('watchtower', -28.6, 16.6, 2.3);
+  for (const [x, z, s] of [[-36, -24, 1.1], [-30, -32, 1.25], [-22.6, -38, 1.1], [-14, -41, 1.2], [22, -41, 1.15], [29, -37, 1.25], [30, -28, 0.95]] as const) b('cliff', x, z, Math.atan2(x, z), s);
   b('broken_tower', 8, -22, 0.6, 1.4);
   // The old walls, as far as they still go.
   along('castle_wall', [[-6, -32], [-10, -20], [-6, -12]], [2], 98, -172); along('castle_wall', [[20, -30], [23, -18]], [1], 98, -172); b('rubble', 1, -31); b('rubble', 17, -14, 1, 1.2); b('ruin_house', -26, -8, 1.3, 1.2);
@@ -383,9 +385,9 @@ clear([288, 140, 17], [270, 138, 14]);
   enclosure(KEEP.x, KEEP.z, KEEP.outline, 'castle_wall', 'castle_gate', [[gx, gz, 0.02]], 'castle_tower', [0, 1, 3, 5, 7, 8], [[2, 1], [2, 2], [6, 1], [8, 2]]);
   k('throne_ruin', 0, -19, SOUTH); k('statue', -7.5, -15, 0.4); k('statue', 7.5, -15, -0.4); k('ember_brazier', -4.2, -13.5); k('ember_brazier', 4.2, -13.5);
   // What one sees from Larkwell: a keep with its roof gone, a tower that is taller than it was meant to be, and a gap where the third stood.
-  k('keep', -23.4, -10, 0.12, 1.2); k('abbey_tower', 22.6, -13, -0.2, 1.35); k('broken_tower', 25, 13, 1.2, 1.1);
+  k('keep', -22.6, -9, 0.12, 1.34); k('abbey_tower', 22, -13, -0.2, 1.75); k('broken_tower', 25, 13, 1.2, 1.1);
   row('ruin_wall', KEEP.x - 14, KEEP.z + 3, KEEP.x - 6, KEEP.z + 3); row('ruin_wall', KEEP.x + 6, KEEP.z + 3, KEEP.x + 14, KEEP.z + 3, [0]); along('ruin_wall', [[-12, -27], [12, -28]], [2], KEEP.x, KEEP.z); k('stables', -22, 14, EAST); k('well', 9, 17);
-  for (const [x, z] of [[-13, -4], [14, -3], [12, 24], [-14, 24], [20, 3], [2, 8]] as const) k('rubble', x, z, rng() * 6);
+  for (const [x, z] of [[-8, -2], [14, -3], [12, 24], [-14, 24], [20, 3], [2, 8]] as const) k('rubble', x, z, rng() * 6);
   for (const [x, z] of [[-31, 3], [15, -21], [-15, -21], [6, -27], [-12, 28], [19, 26], [-6, 14]] as const) k('thorn_wall', x, z, rng() * 6);
   for (const [x, z] of [[-10, 45], [13, 46], [-24, 43], [27, 41], [34, 34], [-34, 36]] as const) k('thorn_wall', x, z, rng() * 6);
   // The lower ward: where the road turns, people lived who thought that the walls were for them.
@@ -396,11 +398,12 @@ clear([288, 140, 17], [270, 138, 14]);
 // ── The Paymaster's Camp: the wagon road goes through the middle of it ──────────
 {
   const w = at(AREAS.wagonroad.x, AREAS.wagonroad.z), X = AREAS.wagonroad.x, Z = AREAS.wagonroad.z;
-  w('host_gate', 1.2, 25, 3.27 - Math.PI); along('host_palisade', [[-4, 25.8], [-20, 24], [-30, 14]], [3], X, Z); along('host_palisade', [[6.2, 24.6], [20, 21], [30, 10]], [], X, Z); w('host_tower', -22, 19, 0); w('host_tower', 24, 13, 0);
-  w('host_gate', 8.4, -27, 3.45); along('host_palisade', [[3.6, -27], [-14, -26], [-24, -16]], [2], X, Z); along('host_palisade', [[13.2, -27.4], [28, -22]], [1], X, Z);
+  // Two gates on one road, and a wing at each: one is stopped, turned round, counted, and let go on the other side.
+  w('host_gate', 1.2, 25, 3.27 - Math.PI); along('host_palisade', [[6.2, 24.6], [20, 21], [33, 12], [40, -2]], [6], X, Z); w('host_tower', 25, 13.4, 0); w('host_post', -4.6, 25.8);
+  w('host_gate', 8.4, -27, 3.45); along('host_palisade', [[3.6, -27], [-14, -26], [-28, -20], [-42, -18]], [7], X, Z); w('host_tower', -19, -20.4, 0); w('host_post', 13.6, -26);
   w('host_pavilion', -17, 2, facing(-17, 2, 0, 0), 1.1); w('host_hall', -30, -5, EAST, 0.8); w('campfire', -5, -7); w('campfire', 15, 2); w('host_hearth', -14, -14); w('host_banner', -9.6, 8); w('host_banner', -13.6, -4.4); w('host_board', -4.6, 12, 0.6);
   for (const [x, z, y] of [[19, -12, WEST], [25, -11, WEST], [21, -5, WEST], [-24, 12, 2], [-6, -19, 0.1], [-13, 15, 2.6]] as const) w('host_tent', x, z, y);
-  w('host_wagon', 12.4, 11, 0.2); w('host_wagon', 16.4, 11.6, 0.3); w('host_wagon', 13, 18, 0.1); w('host_wagon', -4.4, 19, 2.9); w('host_dump', 20.6, 6.4, 0.3); w('host_dump', -21, -13, 1.1); w('barrels', -8, 14.6); w('loot_pile', -20, 7.6); w('host_rack', 14, -15.6, 0.6); w('host_forge', 34, -2, WEST); w('host_slag', 33, 5);
+  w('host_wagon', 12.4, 11, 0.2); w('host_wagon', 16.4, 11.6, 0.3); w('host_wagon', 13, 18, 0.1); w('host_wagon', -4.4, 19, 2.9); w('host_dump', 20.6, 6.4, 0.3); w('host_dump', -19, -13.4, 1.1); w('barrels', -8, 14.6); w('loot_pile', -20, 7.6); w('host_rack', 14, -15.6, 0.6); w('host_forge', 34, -2, WEST); w('host_slag', 32, 6.4);
   // Three cages, empty, and swept.
   w('host_cage', 27, 2.5); w('host_cage', 28, -2); w('host_cage', 25.4, 5.4); w('host_scaffold', 9, 33, 0.2);
   for (const [x, z, y] of [[-7, 33, 0.2], [14, 37, -0.2], [-34, 4, WEST], [38, -10, EAST]] as const) w('host_stakes', x, z, y);

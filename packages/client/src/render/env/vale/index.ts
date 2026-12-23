@@ -78,7 +78,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const puffs = createPuffs(), lights = createLightRig(30), rnd = mulberry32(808), air = createAir(cover, rnd);
   const sky = createSky({ zenith: '#5c6973', mid: '#8a969a', horizon: '#8f9893', smoke: '#495058', furnace: '#c98a58', cover: 1 });
   // Leaves are thin: under the trees it is dim, not dark.
-  lights.sun.shadow.intensity = 0.74;
+  lights.sun.shadow.intensity = 0.7;
   sky.scale.setScalar(3.5);
   object.add(terrain.object, foliage.object, water.object, hills.object, batch.mesh, life.mesh, puffs.mesh, air.object, sky, lights.group);
 
