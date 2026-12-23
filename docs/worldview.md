@@ -49,6 +49,12 @@ structureFeed.invalidateAround(x, z, r);         // the same for everything with
 
 **Card sheet.** Pictures lie side by side on it, so each has blank paper round it (`RIM`) and is never read smaller than an eighth (`SMALLEST`). Whoever changes one has to think of the other, or the neighbour's roots hang over every tree.
 
+**Countryside.** `shared/src/continent/fields.ts` says where people plough: rows of fields bent by the ground round every town and village, each with a crop. Trees (`growthCell.ts`) keep out of them and stand in the hedges; the builder paints them, `hedges.ts` plants the bushes one walks up to, and the worker draws the hedges as lines for whoever looks down. Elsewhere `groveAt` puts trees into the folds of open land, and fallen rock at the foot of what it fell from. Server and client plant with the same function.
+
+**Shaders.** On Windows every program costs time to build, so there are few (about 30 for the whole continent, counted by `preview/leak.mjs`) and all of them are built behind the loading picture: `Renderer.prepare` builds whatever hangs in the scenery, seen or not, and `samples` in `index.ts` holds one of everything that may only turn up later. What differs between plants is in uniforms. Whoever adds a material: put a sample there.
+
+**Travel.** `node src/preview/leak.mjs <port>` jumps round the land twelve times, flies five minutes and prints what the page holds after each stretch. It has to stay level.
+
 **Asking for heights.** `land.height` is the ground people walk on, kept in tiles: one question lays down 64 m of it, a millisecond. For anything nobody stands on use `heightFor` (`planting.ts`), and never `land.water` in a loop over the land.
 
 **Arrival.** Whoever is moved more than 320 m between two pictures (waystone, `/goto`, a saved place) finds `EnvironmentView.arrived` below 1 until the ground, trees and houses round them are there; `Game.ts` shows the travel cover for so long.

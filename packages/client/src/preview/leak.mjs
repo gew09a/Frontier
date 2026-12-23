@@ -4,12 +4,12 @@ import { execSync } from 'node:child_process';
 import { chromium } from '@playwright/test';
 
 const [port, jumps = '12', seconds = '300'] = process.argv.slice(2);
+const pids = () => execSync('pgrep -f "[t]ype=(renderer|gpu-process)"').toString().trim().split('\n');
+const before = new Set((() => { try { return pids(); } catch { return []; } })());
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
 const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
 page.on('pageerror', (e) => console.log('[pageerror]', e.message));
 const PLACES = ['hollowdown', 'elderwood', 'sallowfen', 'skerrow', 'dawnreach', 'gloamwood', 'frostmere', 'palewaste', 'cinderlands', 'riven', 'amberveldt', 'sunscar', 'jadewater', 'highmarch', 'stormcrown', 'wyrmspine'];
-const pids = () => execSync('pgrep -f "type=renderer|type=gpu-process"').toString().trim().split('\n');
-const before = new Set((() => { try { return pids(); } catch { return []; } })());
 /** Megabytes in memory of this browser's own processes. */
 const rss = () => { let r = 0, g = 0; for (const p of pids()) { if (before.has(p)) continue; try { const a = execSync(`tr '\\0' ' ' < /proc/${p}/cmdline`).toString(), kb = Number(/VmRSS:\s+(\d+)/.exec(execSync(`cat /proc/${p}/status`).toString())?.[1] ?? 0); if (a.includes('type=gpu')) g += kb; else r += kb; } catch { /* gone */ } } return { page: Math.round(r / 1024), gpu: Math.round(g / 1024) }; };
 const held = () => page.evaluate(async () => {
