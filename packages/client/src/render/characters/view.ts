@@ -5,10 +5,12 @@ import { ENEMIES, hashString, PLAYER_RADIUS, type EnemyId, type School } from '@
 import type { AnchorName, CharacterAction, CharacterDesc, CharacterView } from '../../contracts.ts';
 import { outlineMaterial, SCHOOL_GLOW, tone, toonCharacterMaterial, viewFocus } from '../materials/index.ts';
 import { createAnimator } from './animator.ts';
+import type { RideMotion } from './clips/ride.ts';
 import { buildBody, type BuiltBody, type CharacterDefinition } from './body.ts';
 import { cancel, giveBack, order, rigOf, warmClassic, work, type Clothes, type Fitting } from './outfits/dress.ts';
 import type { Looks } from './outfits/types.ts';
 import { B, instantiateRig } from './rig.ts';
+import { tinted } from './tint.ts';
 
 /** CharacterView plus what the base contract does not name. */
 export interface FrontierCharacter extends CharacterView {
@@ -25,12 +27,24 @@ export interface FrontierCharacter extends CharacterView {
   vanish(seconds: number): void;
   /** Hit flash. `rim` 0 lights the whole body, 1 mostly its outline, so the pose stays readable. */
   flash(strength?: number, rim?: number): void;
+  /** Into the saddle, or out of it with null. `RIDING` in clips/ride.ts has the poses; `Mounted` in mounted.ts does all of this. */
+  ride(pose: Float32Array | null, m?: RideMotion): void;
+  /** What its wings are doing; null for whoever has none. */
+  readonly flight: RideMotion | null;
+  /** Place and bearing of a bone in the space of `object`. False if there is no such bone. */
+  bonePlace(name: string, at: THREE.Vector3, turn: THREE.Quaternion): boolean;
+  /** Height of the hips over the soles, standing: what a saddle has to know. */
+  readonly hipHeight: number;
   /** Put these on: slot → look. Null: the class as everybody knows it. What is worn stays on until the new things are ready, unless `now`. */
   setGear(gear: Looks | null, now?: boolean): void;
   /** Ordered clothes are not on yet. */
   readonly dressing: boolean;
   /** Triangles in the body (the outline and shadow draw the same count again). */
   readonly triangles: number;
+  /** Strokes of its wings so far; a change means one has just come down. */
+  readonly wingbeats: number;
+  /** Whose wings they are: its own name, or its mount's. */
+  readonly wings: string;
   /** Count of foot touchdowns; a change means "play a footstep now". */
   readonly footfalls: number;
 }
@@ -55,12 +69,13 @@ const NOBODY = new THREE.BufferGeometry();
 /** Burning Death goes off this long after the body falls; see the ability's castMs. */
 const FUSE_S = 1.4;
 
-export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc): FrontierCharacter {
-  const body = def.wears ? null : bodyFor(def), rig = body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig);
+/** `tint` as in EnemyDef: a colour and how much of it, 0..1. For bodies; clothes have palettes of their own. */
+export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number]): FrontierCharacter {
+  const body = def.wears ? null : bodyFor(def), rig = body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig), geometry = !body ? NOBODY : tint ? tinted(body.geometry, tint[0], tint[1]) : body.geometry;
   const seed = (desc.seed ^ hashString(desc.def)) >>> 0;
   // A few percent of size variation keeps a pack from looking stamped out.
   const jitter = desc.kind === 'player' || desc.scale > 1.3 ? 1 : 0.97 + (seed % 61) / 1000;
-  const scale = desc.scale * jitter;
+  const scale = desc.scale * jitter * (def.size ?? 1);
 
   const object = new THREE.Group();
   object.name = `char:${desc.def}`;
@@ -68,8 +83,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   model.scale.setScalar(scale);
   object.add(model);
 
-  const mesh = new THREE.SkinnedMesh(body?.geometry ?? NOBODY, toonCharacterMaterial());
-  const ink = new THREE.SkinnedMesh(body?.geometry ?? NOBODY, outlineMaterial());
+  const mesh = new THREE.SkinnedMesh(geometry, toonCharacterMaterial());
+  const ink = new THREE.SkinnedMesh(geometry, outlineMaterial());
   model.add(mesh, ink);
   // The skeleton works in model space ('detached'), so a character that only moves needs no new matrices.
   const id = new THREE.Matrix4();
@@ -77,7 +92,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   model.updateMatrix(); model.matrixAutoUpdate = false;
   mesh.castShadow = true; mesh.receiveShadow = true;
   // One generous sphere: exact skinned bounds would cost a full vertex pass per frame.
-  const bounds = new THREE.Sphere(new THREE.Vector3(0, def.height * 0.55, 0), def.height * 1.5);
+  const bounds = new THREE.Sphere(new THREE.Vector3(0, def.height * 0.55, 0), Math.max(def.height * 1.5, (def.reach ?? 0) * 1.6));
   mesh.boundingSphere = bounds; ink.boundingSphere = bounds;
 
   const anim = createAnimator(rig, inst, def.anim, scale, seed);
@@ -110,7 +125,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   };
   if (def.wears) { mesh.visible = ink.visible = false; tailor(!desc.later); }
   carry?.scale.setScalar(0.0001);
-  const motionIn = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 };
+  const motionIn = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0, flying: false };
 
   let affix: MobAffix | null = null, roused = false, rouse = 0, clock = 0, fuse = 0;
 
@@ -128,11 +143,22 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     get dressing() { return fitting !== null; },
     setGear(gear, now = false) { looks = gear; tailor(now); },
     get footfalls() { return anim.footfalls; },
+    get wingbeats() { return anim.flight?.beats ?? 0; }, wings: desc.def,
     play(action: CharacterAction, ms?: number) { anim.play(action, ms); },
     strike(action, contactIn, raised = false) { anim.strike(action, contactIn, raised); },
     retime(contactIn) { anim.retime(contactIn); },
     get winding() { return anim.winding; },
     cancelAction() { anim.cancel(); },
+    ride(pose, m) { anim.ride(pose, m); },
+    get flight() { return anim.flight; },
+    hipHeight: rig.spec.hipY * scale,
+    bonePlace(name, at, turn) {
+      const i = rig.index[name];
+      if (i === undefined) return false;
+      inst.carry(i, rig.rest[i * 3]!, rig.rest[i * 3 + 1]!, rig.rest[i * 3 + 2]!, at).multiplyScalar(scale);
+      turn.setFromRotationMatrix(tmpMatrix.fromArray(inst.skeleton.boneMatrices as unknown as number[], i * 16));
+      return true;
+    },
     hit(amount, push) { anim.hit(amount, push); },
     setCasting(cast: { school: School; kind: string } | null, progress = 0) {
       if (!cast) { casting = false; anim.cast(null, 0); return; }
@@ -176,7 +202,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
         work(fitting);
         if (fitting.clothes) { putOn(fitting.clothes); fitting = null; } else if (fitting.failed) fitting = null;
       }
-      motionIn.speed = motion.speed; motionIn.moveAngle = motion.moveAngle; motionIn.grounded = motion.grounded; motionIn.vy = motion.vy;
+      motionIn.speed = motion.speed; motionIn.moveAngle = motion.moveAngle; motionIn.grounded = motion.grounded; motionIn.vy = motion.vy; motionIn.flying = motion.flying ?? false;
       motionIn.yaw = object.rotation.y;
       anim.update(dt, motionIn);
       if (viewFocus.on && !desc.close) {
@@ -235,4 +261,4 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   view.update(0, motionIn);
   return view;
 }
-const tmpColor = new THREE.Color();
+const tmpColor = new THREE.Color(), tmpMatrix = new THREE.Matrix4();

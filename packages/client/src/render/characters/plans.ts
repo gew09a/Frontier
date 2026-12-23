@@ -1,3 +1,4 @@
+import type { FlyerPlan } from './wings/plan.ts';
 import { B, type AddBone, type ExtraBone, type PutBone, type RigSpec } from './rig.ts';
 
 /**
@@ -17,7 +18,7 @@ export interface BeastLeg { x: number; z: number; a: number; b: number; c: numbe
   /** Knees and elbows point outward instead of ahead: 0 a horse, 1 a lizard. */ splay?: number;
   /** How much further out than the hip the paw stands. */ out?: number }
 /** Joints as [y, z] in the rest pose, standing on straight legs. The stance lowers the body from there. */
-export interface BeastPlan { k: 'beast'; hips: readonly [number, number]; spine: readonly [number, number]; neck: readonly [number, number]; head: readonly [number, number]; hind: BeastLeg; fore: BeastLeg }
+export interface BeastPlan { k: 'beast'; hips: readonly [number, number]; spine: readonly [number, number]; neck: readonly [number, number]; head: readonly [number, number]; hind: BeastLeg; fore: BeastLeg; /** Wings, a long neck, a long tail: see wings/plan.ts. */ flyer?: FlyerPlan }
 
 /** `yaw` = where it points, 0 ahead … PI behind; `reach` = how far out the foot stands. */
 export interface CrawlerLeg { x: number; y: number; z: number; yaw: number; reach: number; a: number; b: number; c: number }
