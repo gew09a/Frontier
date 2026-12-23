@@ -1,8 +1,9 @@
 import { spawn } from 'node:child_process';
 import { cpus, loadavg } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { CONTINENT, FLYING, SWIMMING, collisionForZone, contSlope, mulberry32, regionAt, waterAt, type ZoneDef } from '@frontier/shared';
+import { CONTINENT, FLYING, SWIMMING, collisionForZone, contSlope, installLand, mulberry32, regionAt, waterAt, type LandCollision, type ZoneDef } from '@frontier/shared';
 import type { LandVitals } from './aldermarkServer.ts';
+import { readLand } from '../../packages/server/src/world/land.ts';
 import { createBot, type Bot } from './client.ts';
 
 /**
@@ -15,6 +16,7 @@ const arg = (name: string, or: number): number => Number(process.argv.find((a) =
 const BOTS = arg('bots', 100), MINUTES = arg('minutes', 10), LATENCY = arg('latency', 200), FLY = arg('fly', 0.15), TOGETHER = process.argv.includes('--together');
 const LIMIT_M = 0.05, sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); }), rng = mulberry32(77);
 
+installLand(readLand());
 /** This process freezes too, on a busy machine, and then sends nothing: not the server's doing (see load.ts). */
 const stall = { seen: performance.now(), until: 0, n: 0 };
 setInterval(() => { const now = performance.now(); if (now - stall.seen > 260) { stall.until = now + 3000; stall.n++; } stall.seen = now; }, 10).unref();
@@ -26,24 +28,31 @@ const port = await new Promise<number>((resolve, reject) => { child.on('message'
 const ask = (): Promise<LandVitals> => new Promise((r) => { answer = r; child.send({ q: 'vitals' }); });
 
 /** Everybody here walks round the same trees; working them out once is enough. */
-const shared = collisionForZone(CONTINENT), zoneDef: ZoneDef = { ...CONTINENT, makeCollision: () => shared };
+const shared = collisionForZone(CONTINENT) as LandCollision, zoneDef: ZoneDef = { ...CONTINENT, makeCollision: () => shared } as ZoneDef;
+const began = performance.now(), sinceStart = (): string => `${((performance.now() - began) / 1000).toFixed(0)} s`;
 const spots: { x: number; z: number }[] = [];
 while (spots.length < BOTS) {
   const x = TOGETHER ? -2600 + rng() * 400 : (rng() - 0.5) * 9600, z = TOGETHER ? 1500 + rng() * 400 : (rng() - 0.5) * 9600;
   if (regionAt(x, z) !== null && !waterAt(x, z) && contSlope(x, z) < 0.6) spots.push({ x, z });
 }
 
+// Planted before anybody joins: a process that is busy gardening answers nobody.
+for (const s of spots) while (shared.warm(s.x, s.z, 20, 4) > 0);
+console.log(`${sinceStart()}: ground ready`);
+
 interface Walker { bot: Bot; flies: boolean; a: number; left: number; metres: number; swum: number; flown: number; lastX: number; lastZ: number; best: number; checked: number }
 const walkers: Walker[] = [];
-for (let i = 0; i < BOTS; i += 4) {
-  walkers.push(...await Promise.all(spots.slice(i, i + 4).map(async (at, k): Promise<Walker> => {
-    const join = (): Promise<Bot> => createBot({ url: `ws://127.0.0.1:${port}/ws`, name: `Walker ${String.fromCharCode(97 + Math.floor((i + k) / 26), 97 + ((i + k) % 26))}`, classId: (['warrior', 'mage', 'ranger'] as const)[(i + k) % 3], latencyMs: (LATENCY * ((i + k) % 11)) / 10, jitterMs: 6, zoneDef, keep: 50, frozen });
-    const bot = await join().catch(join).catch(join);
+for (let i = 0; i < BOTS; i++) {
+  // One after the other: on a machine with other things to do nobody gets to say hello in time otherwise.
+  walkers.push(...await Promise.all(spots.slice(i, i + 1).map(async (at, k): Promise<Walker> => {
+    const join = (): Promise<Bot> => createBot({ url: `ws://127.0.0.1:${port}/ws`, name: `Walker ${String.fromCharCode(97 + Math.floor((i + k) / 26), 97 + ((i + k) % 26))}`, joinTimeoutMs: 60_000, classId: (['warrior', 'mage', 'ranger'] as const)[(i + k) % 3], latencyMs: (LATENCY * ((i + k) % 11)) / 10, jitterMs: 6, zoneDef, keep: 50, frozen });
+    const bot = await join();
     bot.send({ t: 'dev', cmd: { k: 'god', on: true } });
-    bot.send({ t: 'dev', cmd: { k: 'teleport', ...at } });
     return { bot, flies: (i + k + 0.5) / BOTS > 1 - FLY, a: rng() * 6.28, left: 0, metres: 0, swum: 0, flown: 0, lastX: at.x, lastZ: at.z, best: 0, checked: 0 };
   })));
 }
+for (const [i, w] of walkers.entries()) { w.bot.send({ t: 'dev', cmd: { k: 'teleport', ...spots[i]! } }); await sleep(30); }
+console.log(`${sinceStart()}: everybody is there`);
 await sleep(4000);
 for (const w of walkers) { w.bot.resetStats(); if (w.flies) w.bot.fly(true); }
 const bad: string[] = [];
