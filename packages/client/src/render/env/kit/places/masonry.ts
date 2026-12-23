@@ -46,3 +46,38 @@ export const ringOf = (pts: readonly V3[], r: number, n = 5): Poly => tube([...p
 export const circle = (n: number, r: number, at: V3, from = 0): V3[] => Array.from({ length: n }, (_, i) => { const a = from + (i / n) * TAU; return [at[0] + Math.sin(a) * r, at[1] + Math.cos(a) * r, at[2]]; });
 export { block, join, loft, rock, tube, xf };
 export type { Paint, Poly, Rng, V3 };
+
+// ── Faces ──
+const G = (x: number, m: number, s: number): number => Math.exp(-(((x - m) / s) ** 2));
+const ROWS = [0, 0.04, 0.08, 0.12, 0.16, 0.185, 0.205, 0.225, 0.24, 0.255, 0.275, 0.3, 0.33, 0.36, 0.385, 0.42, 0.46, 0.5, 0.54, 0.562, 0.585, 0.61, 0.64, 0.67, 0.7, 0.73, 0.78, 0.86, 0.93, 1], FEW_ROWS = [0, 0.1, 0.22, 0.3, 0.4, 0.5, 0.59, 0.7, 0.86, 1];
+const COLS = [0, 0.07, 0.14, 0.21, 0.3, 0.4, 0.5, 0.61, 0.74, 0.88], FEW_COLS = [0, 0.16, 0.42, 0.8];
+export interface Visage {
+  /** Half width, half depth, height from the chin to the top of the skull, in metres. */
+  w: number; d: number; h: number;
+  /** 1: as it was made. 0: somebody has been at it with a hammer. */
+  nose?: number;
+  /** How full lips and cheeks are. */
+  full?: number;
+  far?: boolean;
+}
+/**
+ * A carved head, chin on y = 0, looking along +z: one skin round a skull, pushed out and in where a
+ * mason would have left more stone or less. The same function shapes a king in the desert and a sleeper in the jungle.
+ */
+export function visage(o: Visage): Poly {
+  const nose = o.nose ?? 1, full = o.full ?? 1, rows = o.far ? FEW_ROWS : ROWS, half = (o.far ? FEW_COLS : COLS).map((x) => Math.asin(x)), back = o.far ? [2.1, Math.PI] : [1.4, 1.85, 2.5, Math.PI], ring = [...half, ...back], angles = [...ring, ...ring.slice(1, -1).reverse().map((a) => TAU - a)], n = angles.length;
+  const skull = (t: number): number => (t < 0.1 ? 0.62 + t * 1.6 : t < 0.55 ? 0.78 + 0.22 * Math.sin(((t - 0.1) / 0.45) * (Math.PI / 2)) : t < 0.8 ? 1 : Math.sqrt(Math.max(0.12, 1 - ((t - 0.8) / 0.215) ** 2)));
+  const relief = (x: number, t: number): number => {
+    const e = Math.abs(x), y = t - 0.05 * x * x * (t < 0.33 ? 1 : 0), ridge = t > 0.375 && t < 0.72 ? 0.13 + 0.21 * Math.max(0, Math.min(1, (0.7 - t) / 0.27)) : 0;
+    return nose * (ridge * G(e, 0, 0.1 + 0.05 * Math.max(0, 0.55 - t) * 4) + 0.13 * G(e, 0.15, 0.08) * G(t, 0.415, 0.035)) + 0.12 * G(t, 0.705 - 0.05 * (e - 0.4) ** 2, 0.03) * G(e, 0.42, 0.34) - 0.15 * G(e, 0.42, 0.25) * G(t, 0.6, 0.07) + 0.13 * G(e, 0.42, 0.2) * G(t, 0.585, 0.034)
+      + full * (0.07 * G(e, 0.52, 0.25) * G(t, 0.42, 0.1) + 0.17 * G(e, 0, 0.33) * G(y, 0.278, 0.024) + 0.17 * G(e, 0, 0.27) * G(y, 0.203, 0.027)) - 0.05 * G(e, 0, 0.42) * G(y, 0.24, 0.011) + 0.11 * G(e, 0, 0.27) * G(t, 0.08, 0.055);
+  };
+  const out: Poly = { p: [], f: [], g: [], crease: 62 };
+  for (const t of rows) for (const a of angles) { const k = skull(t), s = Math.sin(a), c = Math.cos(a), push = c > 0 ? relief(s, t) * Math.min(1, c * 2.2) * o.w : 0; out.p.push(s * k * o.w, t * o.h, c * k * o.d + push); }
+  let g = 0; const m = rows.length;
+  for (let j = 0; j + 1 < m; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + ((i + 1) % n); out.f.push(a, b, b + n, a, b + n, a + n); out.g.push(g, g); g++; }
+  for (let i = 1; i + 1 < n; i++) { const t = (m - 1) * n; out.f.push(t, t + i, t + i + 1, 0, i + 1, i); out.g.push(g, g + 1); }
+  return out;
+}
+/** Where the closed lids meet, on such a head: two lines to be painted dark. */
+export const lidLines = (o: Visage, r = 0.02): Poly[] => [-1, 1].map((s) => tube([0.2, 0.31, 0.42, 0.53, 0.64].map((x, i): V3 => { const a = Math.asin(x); return [s * x * o.w, (0.566 - [0, 0.012, 0.015, 0.01, -0.006][i]!) * o.h, Math.cos(a) * o.d * 0.995 + o.w * (0.015 + 0.055 * G(x, 0.42, 0.2))]; }), [r * 0.5, r, r, r, r * 0.4], 4));
