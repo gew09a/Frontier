@@ -177,7 +177,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
         for (const m of marks) m.el.classList.toggle('is-known', state.ways.has(m.s.id));
       }
       towns.refresh();
-      if (state.towns.all !== drawn) { drawn = state.towns.all; moved = true; shown = ''; }
+      if (state.towns !== drawn) { drawn = state.towns; moved = true; shown = ''; }
       if (moved) place();
       const id = hovered ?? regionAt(me.x, me.z), key = `${id}`;
       if (key !== shown) { shown = key; if (over) drawTown(over); else drawSide(id); for (const l of labels) l.el.classList.toggle('is-chosen', l.id === id); }

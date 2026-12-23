@@ -10,7 +10,7 @@ import type { Zone } from '../../sim/zone.ts';
 import { changePurse } from '../purse.ts';
 import { bless, ride, standsAt } from './counter.ts';
 import { closeBook, openBook } from './book.ts';
-import { addTown, clockOf, folkOf, forceStage, idOf, note, setFolk, takenNames, touch, townHere, unseat } from './towns.ts';
+import { addTown, clockOf, folkOf, forceStage, idOf, note, setFolk, takenNames, tellThere, touch, townHere, unseat } from './towns.ts';
 import type { Town, Towns } from './types.ts';
 import { dropTask, handIn, takeTask } from './work.ts';
 
@@ -172,6 +172,7 @@ export function takeOver(w: Towns, t: Town, p: PlayerEntity, cost: number): void
   fitBuildings(s);
   note(w, t, `${p.name} runs ${s.name} now.`);
   w.cry(`${p.name} is steward of ${s.name} from today on.`);
+  tellThere(w, t, `${p.name} is steward of ${s.name} from today on.`);
   touch(w, t, p.characterId);
 }
 

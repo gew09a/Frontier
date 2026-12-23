@@ -67,6 +67,11 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
     }),
     bus.on('learned', () => { mix.play('learned'); }),
     bus.on('discovered', () => { mix.play('discovered'); }),
+    // A settlement near by has grown: the first bell it has, or what comes before bells.
+    bus.on('local:towns', (ev) => {
+      const { me } = state;
+      for (const c of ev.changes) { const t = state.towns.all.get(c.id); if (me && t && c.to > (c.from ?? 0) && Math.hypot(t.x - me.x, t.z - me.z) < 900) { mix.play(c.to >= 3 ? 'far_bell' : 'discovered'); return; } }
+    }),
     bus.on('local:zone', () => { whole.clear(); }),
     bus.on('local:target', (ev) => { if (ev.id !== null) mix.play('ui_target'); }),
     bus.on('local:castFail', () => { const now = performance.now(); if (now - lastError < ERROR_GAP_MS) return; lastError = now; mix.play('ui_error'); }),

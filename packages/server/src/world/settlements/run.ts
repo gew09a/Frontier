@@ -24,7 +24,8 @@ export function settleTowns(zone: Zone, o: { store?: WorldStore | undefined; sna
   const w = createTowns(zone, {
     snapshot: snapshot?.settlements ? { ...snapshot.settlements, clockMs: snapshot.clockMs } : null, clock: living ? () => living.clockMs : null, raids: o.raids, everybody: o.zones ? () => everybodyIn(o.zones!()) : null,
     ...(store?.saveTowns ? { save: (change, characters) => store.saveTowns!(change, characters) } : {}),
-    cry: (text) => { tell({ t: 'notice', text, kind: 'zone' }); tell({ t: 'chat', from: 'Town Crier', text, ch: 'crier' }); },
+    // A line for everybody. What it looks like for those who are there, their own client knows from the news about the place.
+    cry: (text) => tell({ t: 'chat', from: 'Town Crier', text, ch: 'crier' }),
   });
   addLife(zone, townLife(w));
   onActivity((a) => { if (a.zone === zone) countDeed(zone, a.player, a.repeated ? 'task' : 'quest', a); });

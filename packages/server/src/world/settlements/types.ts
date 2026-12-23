@@ -24,6 +24,8 @@ export interface Town {
   /** What stands in the zone right now, and what it was made from. */
   layout: TownLayout | null;
   builtKey: string;
+  /** The same for the people in it (see people.ts, folkKey). */
+  folkKey: string;
   safe: SafeCircle | null;
   /** What everybody was last told. */
   told: string;

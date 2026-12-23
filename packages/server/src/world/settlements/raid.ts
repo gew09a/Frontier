@@ -47,7 +47,7 @@ export function startRaid(w: Towns, t: Town): string | null {
   if (s.stage < RAID_FROM || !t.layout) return 'There is nothing there worth raiding.';
   const from = wayIn(t, Math.floor(zone.rng() * 97));
   if (!from) return 'There is no road in.';
-  const n = defenders(zone, t).length, [lo, hi] = REGIONS[s.region].levels, size = Math.round((3 + s.stage + Math.min(10, n * 1.5)) * (isOpen(s, 'watch') ? 0.8 : 1));
+  const n = defenders(zone, t).length, [lo, hi] = REGIONS[s.region].levels, size = Math.round((3 + s.stage + Math.min(10, n * 1.5)) * (isOpen(s, 'watch') ? 0.8 : 1) * (isOpen(s, 'bulwark') ? 0.65 : isOpen(s, 'palisade') ? 0.85 : 1));
   t.raid = { until: zone.now + LASTS_MS, ids: new Set(), path: from, level: Math.round((lo + hi) / 2), size, left: s.stage >= 5 ? 4 : 3, nextAt: zone.now + FIRST_WAVE_MS, killed: 0, came: 0 };
   // The peace of the place ends where its fences do.
   if (t.safe) setSafe(zone, t.safe, null);

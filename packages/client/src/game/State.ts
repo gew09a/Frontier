@@ -170,7 +170,8 @@ export class GameState implements ClientState {
     for (const t of m.towns) { const old = this.towns.all.get(t.id); changes.push({ id: t.id, from: old?.stage ?? null, to: t.stage }); all.set(t.id, t); }
     for (const id of m.gone ?? []) if (all.delete(id)) changes.push({ id, from: this.towns.all.get(id)?.stage ?? null, to: 0 });
     this.towns = { ...this.towns, all };
-    return changes;
+    // Everything there is, when I arrive: what I had never heard of is no news.
+    return m.full ? changes.filter((c) => c.from !== null) : changes;
   }
 
   private areaNow(x: number, z: number): AreaId | null {

@@ -14,7 +14,7 @@ import { EMPTY_FOLK, type DeedRecord, type FolkRecord, type Town, type TownChang
  * The settlements of the continent. One rule keeps them honest: whatever changes one marks it (`touch`), and only
  * `runTowns` turns that into walls, people, news and rows in the database. The rules themselves are in shared.
  */
-const blank = (s: SettlementState): Town => ({ s, deeds: new Map(), layout: null, builtKey: '', safe: null, told: '', heldAt: -Infinity, raid: null });
+const blank = (s: SettlementState): Town => ({ s, deeds: new Map(), layout: null, builtKey: '', folkKey: '', safe: null, told: '', heldAt: -Infinity, raid: null });
 const seatOf = (s: SettlementState): Seat => ({ id: s.id, x: s.x, z: s.z, stage: s.stage, ...(isOpen(s, 'spire') ? { far: true } : {}) });
 
 export interface TownsOptions { snapshot?: TownSnapshot | null; clock?: (() => number) | null; save?: Towns['save']; cry?: Towns['cry']; raids?: boolean; everybody?: Towns['everybody'] }
@@ -84,6 +84,9 @@ export function townHere(w: Towns, x: number, z: number, margin = 10): Town | nu
   return null;
 }
 
+/** Known for its faith: whoever wakes up there from the dead has been prayed for. */
+export const wakesBlessed = (zone: Zone, p: PlayerEntity): boolean => (zone.towns ? townHere(zone.towns, p.move.x, p.move.z)?.s.policy.faith ?? 0 : 0) >= 3;
+
 /** Somebody has done something out here. This is what every hook in the game calls. */
 export function countDeed(zone: Zone, p: PlayerEntity, kind: ActivityKind, at: { x: number; z: number } = p.move, foe?: number): void {
   const w = zone.towns;
@@ -133,7 +136,6 @@ export function grown(w: Towns, t: Town, to: Stage): void {
   const text = to <= 2 ? `${FIRST[to]} ${s.name}.` : `${s.name} has become ${stageDef(to).a}.`;
   note(w, t, text);
   if (to >= 3) w.cry(text);
-  else for (const p of w.zone.players.values()) if (Math.hypot(p.move.x - s.x, p.move.z - s.z) < 700) p.outbox.push({ t: 'notice', kind: 'zone', text });
   resized(w, t);
   touch(w, t);
 }
@@ -204,6 +206,7 @@ export function unseat(w: Towns, t: Town, text: string): void {
   s.built = s.built.map((b) => { const { shut: _, ...rest } = b; return rest; });
   note(w, t, text);
   w.cry(text);
+  tellThere(w, t, text);
   touch(w, t);
 }
 const tellSteward = (w: Towns, t: Town, text: string): void => { for (const p of w.zone.players.values()) if (idOf(p) === t.s.steward?.id) p.outbox.push({ t: 'notice', kind: 'siege', text }); };

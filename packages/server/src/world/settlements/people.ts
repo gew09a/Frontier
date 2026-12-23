@@ -42,11 +42,13 @@ const LAST = 'Ashcombe Barrow Cutler Dray Eastman Fuller Grist Hawker Inkpen Joi
 export const nameOfPerson = (town: string, key: string): string => { const rng = mulberry32(hashString(`${town}:${key}`)); return `${FIRST[Math.floor(rng() * FIRST.length)]} ${LAST[Math.floor(rng() * LAST.length)]}`; };
 
 interface Figure extends CellFigure { x: number; z: number }
-const made = new WeakMap<TownLayout, readonly Figure[]>();
+const made = new WeakMap<TownLayout, { key: string; list: readonly Figure[] }>();
+/** Doors that close and guards that walk change who is there, and not a single wall. */
+export const folkKey = (t: Town): string => `${t.s.built.filter((b) => !b.shut && !b.harmed).map((b) => b.kind).join()}|${(t.s.policy.war ?? 0) >= 2}`;
 /** Everybody who lives here, worked out once per layout. Closed doors have nobody in front of them. */
 function figuresOf(t: Town): readonly Figure[] {
-  const l = t.layout!, known = made.get(l);
-  if (known) return known;
+  const l = t.layout!, known = made.get(l), key = folkKey(t);
+  if (known?.key === key) return known.list;
   const out: Figure[] = [], { s } = t, { greens: g } = l.plan, rng = mulberry32(hashString(`${s.id}:people`));
   const put = (job: Job, key: string, x: number, z: number, yaw: number, beat: Beat['points'] | null = null): void => {
     const def = job === 'board' || job === 'villager' || job === 'guard' ? null : JOBS[job], role: InteractableId = job === 'villager' ? 'villager' : job === 'guard' ? 'guard' : job === 'board' ? 'thing' : 'person', name = job === 'board' ? 'Notice Board' : job === 'guard' ? 'Town Guard' : nameOfPerson(s.id, key);
@@ -58,7 +60,7 @@ function figuresOf(t: Town): readonly Figure[] {
       return e;
     } });
   };
-  if (s.stage === 0) { put('wayfarer', 'wayfarer', g.hearth.x - 0.6, g.hearth.z + 1.4, 0.7); made.set(l, out); return out; }
+  if (s.stage === 0) { put('wayfarer', 'wayfarer', g.hearth.x - 0.6, g.hearth.z + 1.4, 0.7); made.set(l, { key, list: out }); return out; }
   if (s.stage >= 2) { put('board', 'board', g.board.x + Math.sin(g.board.yaw) * 0.4, g.board.z + Math.cos(g.board.yaw) * 0.4, g.board.yaw); put('crier', 'crier', g.crier.x, g.crier.z, Math.atan2(g.hearth.x - g.crier.x, g.hearth.z - g.crier.z)); }
   if (s.stage >= 2 && !isOpen(s, 'market')) { const q = g.stalls[5] ?? g.crier; put('pedlar', 'pedlar', q.x + Math.sin(q.yaw) * 2, q.z + Math.cos(q.yaw) * 2, q.yaw); }
   for (const [kind, jobs] of Object.entries(AT) as [BuildingId, readonly Job[]][]) {
@@ -69,6 +71,8 @@ function figuresOf(t: Town): readonly Figure[] {
   // The watch: one or two at every way in, more of them where there is a house for them.
   const posts = l.posts.slice(0, isOpen(s, 'watch') ? 16 : 6);
   posts.forEach((p, i) => { if (s.stage >= 4 || i === 0) put('guard', `post${i}`, p.x, p.z, p.yaw); });
+  // A place known for its arms has some that walk the streets as well.
+  if ((s.policy.war ?? 0) >= 2) l.streets.filter((r) => r.kind === 'main' || r.kind === 'road').slice(0, 4).forEach((r, i) => { const line = r.points.filter((_, k) => k % 2 === 0); if (line.length > 3) put('guard', `walk${i}`, line[0]!.x, line[0]!.z, 0, line); });
   // Everybody else. Streets are what they walk on, up and down.
   const beats = l.streets.filter((r) => r.points.length > 6), crowd = [0, 1, 3, 6, 10, 18, 28, 40][s.stage]!;
   for (let i = 0; i < crowd; i++) {
@@ -83,7 +87,7 @@ function figuresOf(t: Town): readonly Figure[] {
     put('villager', `walk${i}`, line[0]!.x, line[0]!.z, 0, line);
   }
   if (isOpen(s, 'storehouse')) { const f = l.fronts.get('storehouse'); if (f) out.push({ key: 'chest', x: f.x, z: f.z, make: (zone) => { const e = createNpc(zone.nextId(), 'storehouse_chest', 'Storehouse', null, f.x - Math.cos(f.yaw) * 1.4, f.z + Math.sin(f.yaw) * 1.4, f.yaw, zone.collision); e.town = { town: s.id, job: 'keeper', beat: null }; return e; } }); }
-  made.set(l, out);
+  made.set(l, { key, list: out });
   return out;
 }
 
@@ -110,7 +114,9 @@ export function runTownsfolk(zone: Zone): void {
   for (const e of zone.npcs.values()) {
     if (!e.town) continue;
     if (e.town.job === 'crier' && zone.now >= e.nextSwingAt) shout(zone, e);
-    if (e.town.job === 'guard') { if (zone.now >= e.nextSwingAt) watch(zone, e); } else if (e.town.beat) stroll(zone, e, e.town.beat);
+    if (e.town.job === 'guard' && zone.now >= e.nextSwingAt) { const s = zone.towns.all.get(e.town.town)?.s; watch(zone, e, s && isOpen(s, 'watch') ? 8 : 0, (s?.policy.war ?? 0) >= 3 ? 1.7 : 1); }
+    // Whoever has just shot at something stands still for a moment.
+    if (e.town.beat && (e.town.job !== 'guard' || zone.now > e.lastCombatAt + 2500)) stroll(zone, e, e.town.beat); else if (e.town.beat) e.spd = 0;
   }
 }
 const EARSHOT = 24, near: Entity[] = [];

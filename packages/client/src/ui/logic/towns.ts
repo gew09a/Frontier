@@ -1,6 +1,6 @@
 import type { WireTask, WireTown } from '@frontier/shared';
 import {
-  BUILDINGS, BUILDING_IDS, borderOf, foundingSites, nameFor, planOf, seatAt, stageDef, stageName, surveyCountry, worksOf,
+  BUILDINGS, BUILDING_IDS, borderOf, foundingSites, isPlanned, nameFor, planOf, seatAt, stageDef, stageName, surveyCountry, worksOf,
   type BuildingDef, type BuildingId, type Country, type Seat, type SettlementState, type Stage,
 } from '@frontier/shared/settlements';
 import type { TownBook } from '@frontier/shared';
@@ -46,6 +46,11 @@ export const stageIcon = (s: number): string => `tier${Math.max(0, Math.min(4, s
 export const lowly = (name: string): string => name.charAt(0).toLowerCase() + name.slice(1);
 /** What one sees on the map and on the sign at the gate. */
 export const kindOf = (t: WireTown): string => `${stageName(t.stage)}${t.steward ? `, run by ${t.steward}` : ''}`;
+const NEWS: readonly string[] = ['', 'The fire stays lit. That is how all of them began.', 'Tents, a crier, and a board with work on it.', 'Houses. One can wake up here now, and somebody could run the place.', 'An inn, guards on the roads, and enough people for a quarrel.', 'Paved streets, and logs around all of it.', 'Stone walls, and streets one can get lost in.', 'There is nothing larger. There never was.'];
+/** What everybody near by reads when it has changed its size. */
+export const growthNews = (t: WireTown, up: boolean): { title: string; text: string } => (up
+  ? { title: t.stage === 1 ? `A fire at ${t.name}` : t.stage === 2 ? `Tents at ${t.name}` : `${t.name} is ${stageDef(t.stage).a} now`, text: NEWS[t.stage]! }
+  : { title: `${t.name} is only ${stageDef(t.stage).a} now`, text: 'Too little went on around here, and people have left.' });
 /** How it goes on from here, in a sentence. */
 export function outlook(t: WireTown, all: ReadonlyMap<string, WireTown>): string {
   if (t.need === 0) return 'It cannot grow any larger. Neither can anything else.';
@@ -58,13 +63,13 @@ export type BuildState = 'open' | 'shut' | 'harmed' | 'works' | 'can' | 'dear' |
 export interface BuildRow { def: BuildingDef; state: BuildState; /** Why not, or how long. */ note: string }
 /** Every building there is, and how it stands with it here. Those that can be had come first, then what stands, then what will come. */
 export function buildRows(t: WireTown, b: TownBook): BuildRow[] {
-  const s = { ...t, works: b.works, built: b.built } as unknown as SettlementState, busy = b.works.length >= worksOf(s), plan = planOf(t);
+  const s = { ...t, works: b.works, built: b.built } as unknown as SettlementState, busy = b.works.length >= worksOf(s), plan = isPlanned(t) ? planOf(t) : null;
   const row = (id: BuildingId): BuildRow => {
     const def = BUILDINGS[id], w = b.works.find((q) => q.kind === id), has = b.built.find((q) => q.kind === id);
     if (w) return { def, state: 'works', note: minutesText(w.left) };
     if (has) return has.harmed ? { def, state: 'harmed', note: 'Has to be mended' } : has.shut ? { def, state: 'shut', note: b.owed > 0 ? 'Closed until the bills are paid' : 'Closed' } : { def, state: 'open', note: 'Open' };
     if (t.stage < def.from) return { def, state: 'later', note: `Takes ${stageDef(def.from).a}` };
-    if (def.lot === 'shore' && !plan.shore) return { def, state: 'no', note: 'No water that carries a ship' };
+    if (def.lot === 'shore' && plan && !plan.shore) return { def, state: 'no', note: 'No water that carries a ship' };
     if (def.needs && !b.built.some((q) => q.kind === def.needs)) return { def, state: 'later', note: `First the ${BUILDINGS[def.needs].name.toLowerCase()}` };
     if (b.treasury < def.cost) return { def, state: 'dear', note: 'More than there is in the treasury' };
     return { def, state: 'can', note: busy ? 'All hands are busy' : `${def.minutes} min` };
@@ -74,7 +79,8 @@ export function buildRows(t: WireTown, b: TownBook): BuildRow[] {
 }
 /** Free lots for one building; empty where there is nothing to choose. */
 export function freeLots(t: WireTown, b: TownBook, def: BuildingDef): string[] {
-  if (def.lot === 'green' || def.lot === 'ring') return [];
+  // A place I am nowhere near has not been laid out here. Then the builders choose.
+  if (def.lot === 'green' || def.lot === 'ring' || !isPlanned(t)) return [];
   const taken = new Set([...b.built, ...b.works].map((q) => q.lot));
   return planOf(t).lots.filter((l) => l.kind === def.lot && l.from <= t.stage && !taken.has(l.name)).map((l) => l.name);
 }

@@ -3,7 +3,7 @@ import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import { teleportPlayer } from '../teleport.ts';
 import { onEnemyDied, onPlayerDied } from '../../world/events.ts';
 import { dismount } from '../../world/riding.ts';
-import { homeOf } from '../../world/settlements/towns.ts';
+import { homeOf, wakesBlessed } from '../../world/settlements/towns.ts';
 import { respawnPoint } from '../spawnPoint.ts';
 import { emitAt, removeEntity, rouse, type Zone } from '../zone.ts';
 import { applyAura } from './auras.ts';
@@ -77,6 +77,7 @@ export function respawn(zone: Zone, p: PlayerEntity): void {
   resetCasting(p);
   teleportPlayer(zone, p, at.x, at.z, at.yaw);
   applyAura(zone, p, RESPAWN_AURA, snapshotAttacker(p), zone.now);
+  if (wakesBlessed(zone, p)) applyAura(zone, p, 'blessed_long', snapshotAttacker(p), zone.now);
   emitAt(zone, { e: 'respawn', id: p.id }, p.move.x, p.move.z);
 }
 

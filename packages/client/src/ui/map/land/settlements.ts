@@ -3,6 +3,7 @@ import { CONTINENT_BOUNDS as B } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../../dom.ts';
 import { iconClass } from '../../icons/index.ts';
 import { borderNow, kindOf, stageIcon } from '../../logic/towns.ts';
+import { aimOf } from '../../parts/townWork.ts';
 import type { Ui } from '../../ui.ts';
 
 /** Settlements on the map of the land: a mark and a name for each, and how far its country goes. Never a circle: borders lie where people stop walking. */
@@ -18,10 +19,20 @@ export function createTownsLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
   const { state } = ui.g, svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `${B.minX} ${B.minZ} ${B.maxX - B.minX} ${B.maxZ - B.minZ}`); svg.setAttribute('class', 'land__lines land__towns');
   sheet.insertBefore(svg, before);
+  /** Where I still have to go for what I took off a board. */
+  let spots: { x: number; z: number; el: HTMLElement }[] = [], ofWork: unknown = null;
   let marks: { t: WireTown; el: HTMLElement; name: HTMLElement }[] = [], of: ReadonlyMap<string, WireTown> | null = null, key = '';
   const mineIs = (t: WireTown): boolean => t.steward !== null && t.steward === state.me?.name;
+  const pinWork = (): void => {
+    const { work, all } = state.towns;
+    if (work === ofWork) return;
+    ofWork = work;
+    for (const s of spots) s.el.remove();
+    spots = work.flatMap((w) => (w.state === 'ready' && w.task.kind !== 'deliver' ? [aimOf(w, all)] : w.task.kind === 'deliver' ? [aimOf(w, all)] : w.task.spots.slice(w.have))).flatMap((p) => (p ? [{ x: p.x, z: p.z, el: div(`land__work ${iconClass('mk', 'goal')}`, pins) }] : []));
+  };
   return {
     refresh() {
+      pinWork();
       const { all } = state.towns;
       if (all === of) return;
       of = all;
@@ -50,6 +61,7 @@ export function createTownsLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
       }
     },
     place(toX, toY, k, inside) {
+      for (const s of spots) { const x = toX(s.x), y = toY(s.z); s.el.hidden = !inside(x, y); s.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
       for (const m of marks) {
         const x = toX(m.t.x), y = toY(m.t.z), from = FROM[m.t.stage]!, on = k >= from && inside(x, y);
         m.el.hidden = !on;

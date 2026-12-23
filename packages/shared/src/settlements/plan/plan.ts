@@ -53,6 +53,8 @@ export function planWithin(s: PlanSeat, more: () => boolean): TownPlan | null {
   const key = keyOf(s);
   return plans.get(key) ?? workOn(key, s, more);
 }
+/** Worked out already? */
+export const isPlanned = (s: PlanSeat): boolean => plans.has(keyOf(s));
 export type PlanSeat = { id: string; x: number; z: number; yaw: number; origin?: 'site' | 'charter' };
 const keyOf = (s: PlanSeat): string => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}`;
 const drawing = new Map<string, Generator<undefined, TownPlan>>();

@@ -1,7 +1,9 @@
 import { performance } from 'node:perf_hooks';
-import { fitBuildings, layoutKey, layoutWithin, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
+import { fitBuildings, isPlanned, layoutKey, layoutWithin, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
 import { buildOn } from '../../sim/building.ts';
+import { stir } from '../../sim/regions.ts';
 import { setSafe, type SafeCircle } from '../../sim/safe.ts';
+import { folkKey } from './people.ts';
 import { touch } from './towns.ts';
 import type { Town, Towns } from './types.ts';
 
@@ -10,25 +12,24 @@ import type { Town, Towns } from './types.ts';
  * in slices of a tick, first for the places somebody is near. What nobody is near waits: it is not there yet,
  * and nobody can tell.
  */
-const SLICE_MS = 5;
-/** Begin when somebody comes this near, and do not let them get closer than that before it stands. */
-const SEEN_M = 900, AT_ONCE_M = 210;
+/** Milliseconds of a tick: with time on one's hands, when somebody can see where it will be, and when somebody stands there already. */
+const IDLE_MS = 3, SLICE_MS = 5, HURRY_MS = 20;
+/** Begin when somebody comes this near; closer than that it is late. */
+const SEEN_M = 900, LATE_M = 210;
+/** Whoever comes from further away finds it thought out. */
+const AHEAD_M = 2500;
 
 export function raiseTowns(w: Towns): void {
   const { zone } = w;
-  let next: Town | null = null, best = SEEN_M, at = Infinity;
+  let next: Town | null = null, best = Infinity, ahead: Town | null = null, bestAhead = Infinity;
   for (const t of w.all.values()) {
-    if (t.builtKey === layoutKey(t.s)) continue;
-    for (const p of zone.players.values()) { const d = Math.hypot(p.move.x - t.s.x, p.move.z - t.s.z); if (d < best) { best = d; next = t; } }
+    if (t.builtKey === layoutKey(t.s)) { if (t.layout && t.folkKey !== folkKey(t)) { t.folkKey = folkKey(t); stir(zone, t.layout.plan.centre.x, t.layout.plan.centre.z, t.layout.radius + 20); } continue; }
+    let d = Infinity;
+    for (const p of zone.players.values()) d = Math.min(d, Math.hypot(p.move.x - t.s.x, p.move.z - t.s.z));
+    if (d < SEEN_M) { if (d < best) { best = d; next = t; } } else if (!next && !isPlanned(t.s) && (d < AHEAD_M || t.s.stage >= 3) && (d < bestAhead || !ahead)) { bestAhead = d; ahead = t; }
   }
-  const stop = performance.now() + SLICE_MS;
-  if (!next) {
-    // Time on one's hands: think about what may be needed next.
-    for (const t of w.all.values()) if (t.layout === null) { for (const p of zone.players.values()) at = Math.min(at, Math.hypot(p.move.x - t.s.x, p.move.z - t.s.z)); if (at < 2500) { planWithin(t.s, () => performance.now() < stop); return; } }
-    return;
-  }
-  const near = best < AT_ONCE_M + (next.layout?.radius ?? 0) && next.layout === null, layout = layoutWithin(next.s, near ? () => true : () => performance.now() < stop);
-  if (layout) raise(w, next, layout);
+  const stop = performance.now() + (next ? (next.layout === null && best < LATE_M ? HURRY_MS : SLICE_MS) : IDLE_MS), more = (): boolean => performance.now() < stop;
+  if (next) { const layout = layoutWithin(next.s, more); if (layout) raise(w, next, layout); } else if (ahead) planWithin(ahead.s, more);
 }
 /** Now, whatever it takes: for tests and dev commands. */
 export function raiseNow(w: Towns, t: Town): void { if (t.builtKey !== layoutKey(t.s)) raise(w, t, layoutWithin(t.s, () => true)!); }
@@ -41,6 +42,7 @@ function raise(w: Towns, t: Town, layout: TownLayout): void {
   if (s.built.filter((b) => b.shut).length !== shut) { touch(w, t); return; }
   t.layout = layout.structures.length > 0 ? layout : null;
   t.builtKey = layoutKey(s);
+  t.folkKey = folkKey(t);
   const old = t.safe, r = s.stage < 2 ? 9 : Math.max(16, layout.radius + 6), safe: SafeCircle | null = s.stage < 1 ? null : { node: null, x: layout.plan.centre.x, z: layout.plan.centre.z, r, town: s.stage >= 3 };
   if (old?.r !== safe?.r || old?.town !== safe?.town) { setSafe(zone, old, safe); t.safe = safe; }
   // Walls and people in one go; whoever stood in the way steps aside.

@@ -1,4 +1,4 @@
-import { AURAS, type NodeId } from '@frontier/shared';
+import { AURAS, REGIONS, type NodeId } from '@frontier/shared';
 import { div, h, animate } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonName } from '../logic/lessons.ts';
@@ -10,6 +10,7 @@ import type { Calendar } from '../calendar.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 import type { Announcer } from './announce.ts';
+import { growthNews, stageIcon } from '../logic/towns.ts';
 import { createSiegeNews } from './siegeNews.ts';
 import type { Toaster } from './toaster.ts';
 
@@ -87,6 +88,20 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
   // still has to be seen; give the map a moment to say it first.
   const cries: { text: string; at: number }[] = [];
   ui.on('local:notice', (ev) => { if (ev.kind === 'zone' && state.world) cries.push({ text: ev.text, at: performance.now() }); });
+
+  // ── Settlements ──
+  ui.on('local:towns', (ev) => {
+    const me = state.me, { all } = state.towns;
+    if (!me || state.zone !== 'continent') return;
+    for (const c of ev.changes) {
+      const t = all.get(c.id);
+      if (!t || c.to === c.from || (c.from === null && c.to < 1)) continue;
+      const up = c.to > (c.from ?? 0), mine = t.steward === me.name || t.founder === me.name, near = Math.hypot(t.x - me.x, t.z - me.z) < 900;
+      const n = growthNews(t, up);
+      if (near || mine) push({ node: null, tone: up ? 'good' : 'bad', icon: iconClass('nd', stageIcon(c.to)), title: n.title, text: n.text, weight: c.to >= 5 ? 'heavy' : undefined });
+      else if (c.to >= 3) toaster.show((el) => { div(`toast__art ${iconClass('nd', stageIcon(c.to))}`, el); const x = div('toast__text', el); div('toast__name', x, n.title); div('toast__sub', x, REGIONS[t.region].name); }, `town:${t.id}`);
+    }
+  });
 
   // ── My quests ──
   const start = performance.now();
