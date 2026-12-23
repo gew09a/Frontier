@@ -36,7 +36,7 @@ export const LENT: Readonly<Record<string, TaleDraft>> = {
     text: 'It\'s Hesper Quill you\'ll want, she\'s the Provost, Number Three. And when you go in say who you are and what number you live at. You don\'t live anywhere? Then say "visitor". Only don\'t just stand there breathing. It\'s the rudest thing you can do in Candlecross. They\'ve had people faint.\n\nIt\'s west, down the road and over the bridge, and you want to talk the whole way. It doesn\'t matter what about. There\'s things that\'ll come up to a light, but they don\'t much care to be told about your aunt.',
     wait: 'Over the bridge and up to the wall. You won\'t see a light. That\'s how you know it\'s them.',
     done: 'Who\'s that? Name and number. Visitor. Lit? You say "lit". Good.\n\nHesper Quill, Number Three. There\'s a hundred and eighty-eight houses here with somebody in, and I know what each of them is up to because they tell me. You\'ll do the same, if you please. I don\'t hold with silence. There\'s generally somebody standing in it.',
-    goals: [see('Speak with Hesper Quill in Candlecross')],
+    goals: [see('Speak with Provost Hesper Quill')],
   },
   round: {
     level: 36, name: 'Forty Posts and a Ladder', giver: 'bet', after: ['to_candlecross'],
