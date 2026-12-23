@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const STILTS: Readonly<Record<string, TaleDraft>> = {
   plank: {
     level: 14, name: 'A Plank a Year', giver: 'hal',
-    text: 'I need oak. Sound. Not that, that\'s rotten, don\'t lean on it.\n\nThere\'s a dead tree down on the shore, east. Under it there\'s barges that were built when people could build. Lever me out seven planks. The legs want raising. Every spring, one plank, all round. You can count them if you\'ve nothing else on.',
+    text: 'I need oak. Sound. Not that, that\'s rotten, don\'t lean on it.\n\nThere\'s a dead wood down on the shore, east. Under it there\'s barges that were built when people could build. Lever me out seven planks. The legs want raising. Every spring, one plank, all round. You can count them if you\'ve nothing else on.',
     wait: 'Straight grain. If a root moves, leave it be.',
     done: 'They\'ll do. That\'s good, that is.\n\nDid you count? Ninety. My grandad started with his feet on grass. It isn\'t rain. It\'s not the sea, the sea\'s where it always was. There\'s just more of it, every year, and it\'s nowhere to go, so it\'s coming up my ladder.',
     goals: [use('dry_timber', 7, 'Planks levered out', 'standing_wood')], pay: { gear: ['hands', 'legs'] },
@@ -19,7 +19,7 @@ export const STILTS: Readonly<Record<string, TaleDraft>> = {
   },
   short_reed: {
     level: 16, name: 'You Can Feel the Short One', giver: 'mercy', after: ['plank'], weight: 0.8,
-    text: 'You\'re not from here, my duck, so I\'ll tell you, and then you can take it away with you. There\'s a draw. We stand in a ring, all the women, and one of us holds the reeds, and whoever pulls the short one goes to sea. It\'s quite fair. It\'s only luck.\n\nI\'ve held them since I was nineteen. I\'ve got some cut and standing by the path to the oak. Go and pull four. Don\'t think, just pull. Then come and show me.',
+    text: 'You\'re not from here, my duck, so I\'ll tell you, and then you can take it away with you. There\'s a draw. We stand in a ring, all the women, and one of us holds the reeds, and whoever pulls the short one goes to sea. It\'s quite fair. It\'s only luck.\n\nI\'ve held them since I was nineteen. I\'ve got some cut and standing by the path to the shore. Go and pull four. Don\'t think, just pull. Then come and show me.',
     wait: 'Any you like. That\'s what I always say to them. Any one you like.',
     done: 'All four short. And you never noticed. I cut them so they\'d want to be pulled.\n\nYou can feel it, you see, in your hand. I always could. There was a year when my own Rosie stood next to me, and I felt it going to her, and I turned my wrist. So Prudence Halfdoor had it. She\'d a boy of nine.\n\nI gave Wenna hers, because she\'s nobody at home to cry about it. She\'s been up mending my roof all week.',
     goals: [use('short_reed', 4, 'Reeds pulled', 'standing_wood')], pay: { gear: ['ring', 'neck'] },

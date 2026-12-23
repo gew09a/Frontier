@@ -12,7 +12,7 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
   },
   no_trouble: {
     level: 18, name: 'A Whale on the Lid', giver: 'florrie', after: ['jumper'],
-    text: 'He came home with nothing on his feet. Well, he\'d been in the sea. So I thought, he\'ll want his boots, and they\'d be in his chest, off the Merry Dancer. What\'s left of her is across the water in the Bone Yard. Nobody goes in the chests. It\'s not thought nice.\n\nWould you look in six or so? His has got a whale on the lid. I did it with a hot poker, when we were courting. It came out more like a slipper.',
+    text: 'He came home with nothing on his feet. Well, he\'d been in the sea. So I thought, he\'ll want his boots, and they\'d be in his chest, off the Merry Dancer. What\'s left of her is over the hill, in the Bone Yard. Nobody goes in the chests. It\'s not thought nice.\n\nWould you look in six or so? His has got a whale on the lid. I did it with a hot poker, when we were courting. It came out more like a slipper.',
     wait: 'If he\'s in the window when you go by, give him a wave. He\'ll get there. It takes him a minute.',
     done: 'That\'s my whale. Was it empty? The boots gone, and his razor, and the good shirt. Now who\'d take a drowned man\'s razor, and leave the chest?\n\nWell, he\'ll have to have slippers.\n\nI don\'t ask him about it. I put his tea by him, and he holds it till it\'s cold, and then he gives it back to me with both hands. He never used to give it back.',
     goals: [use('folded_things', 6, 'Sea chests looked into', 'bone_yard')], pay: { gear: ['feet', 'ring'] },

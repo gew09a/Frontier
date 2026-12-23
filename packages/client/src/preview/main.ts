@@ -156,4 +156,4 @@ if (!('__tiled' in window)) {
   else { const f = createFinish(renderer); f.setSize(innerWidth, innerHeight); const draw = () => f.render(scene, camera); draw(); Object.assign(window, { __draw: draw }); }
 }
 const info = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs?.length ?? 0, geometries: renderer.info.memory.geometries, ...(window as { __extra?: object }).__extra };
-Object.assign(window, { __preview: info, __ready: true });
+Object.assign(window, { __preview: info, __ready: true, __renderer: renderer, __camera: camera });

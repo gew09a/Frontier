@@ -42,7 +42,7 @@ varying vec3 vUp;
 varying vec3 vTone, vRock, vCrown;
 varying vec4 vA, vB;
 varying vec4 vMore; // snow, heat, wet, beds
-varying float vWood;
+varying float vWood, vTorn;
 const vec3 aFx = vec3( 0.0 );
 ${SLIDE}
 vec3 landN;
@@ -59,7 +59,7 @@ const VERT = /* glsl */`
   // Painted by the slope of a wider piece of ground than it is lit by, or a narrow edge across the squares would come out as a saw.
   vWorld = w; vUp = vec3( aN.z, sqrt( max( 0.0, 1.0 - dot( aN.zw, aN.zw ) ) ), aN.w );
 }
-vTone = aTone.rgb * aTone.rgb; vRock = aRock.rgb * aRock.rgb; vCrown = aCrown.rgb * aCrown.rgb; vWood = aCrown.a;
+vTone = aTone.rgb * aTone.rgb; vRock = aRock.rgb * aRock.rgb; vCrown = aCrown.rgb * aCrown.rgb; vWood = aCrown.a; vTorn = aMore.z;
 vA = aShareA; vB = aShareB; vMore = vec4( aMore.xy, aTone.a, aRock.a );
 `;
 
@@ -68,7 +68,7 @@ varying vec3 vWorld;
 varying vec3 vUp;
 varying vec3 vTone, vRock, vCrown;
 varying vec4 vA, vB, vMore;
-varying float vWood;
+varying float vWood, vTorn;
 uniform sampler2D uNear, uFar;
 uniform vec4 uNearAt;
 uniform float uHeat, uUnderEnd;
@@ -125,6 +125,19 @@ const FRAG = /* glsl */`
     float seam = ( 1.0 - smoothstep( 0.02, 0.16, s.h ) ) * crusty, breath = 0.72 + 0.28 * sin( uTime * 0.7 + wp.x * 0.11 + wp.y * 0.07 + wide * 9.0 );
     float hot = seam * smoothstep( 0.35, 0.75, vMore.y + ( wide - 0.5 ) * 0.9 ) * breath * uHeat;
     landGlow = mix( vec3( 0.75, 0.10, 0.015 ), vec3( 1.0, 0.42, 0.08 ), hot ) * hot * ( 0.35 + 0.65 * mid_ );
+  }
+
+  // Where worlds were torn: pieces of three of them side by side, frost, ember and something that is not ground, and light where they do not meet.
+  if ( vTorn > 0.02 ) {
+    float k = smoothstep( 0.12, 0.55, vTorn ), m = vast * 0.5 + texture( uSurfTint, vec3( wp.yx / 230.0 + 0.62, float( SURF_EARTH ) ) ).a * 0.5 + ( wide - 0.5 ) * 0.10 + ( n - 0.5 ) * 0.05;
+    float frost = smoothstep( 0.545, 0.56, m ), deep = smoothstep( 0.455, 0.44, m ), seam = ( 1.0 - smoothstep( 0.02, 0.15, s.h ) );
+    vec3 piece = mix( col * vec3( 1.10, 0.86, 0.78 ), vec3( 0.36, 0.46, 0.56 ) * ( 0.72 + 0.5 * n ), frost * 0.82 );
+    piece = mix( piece, vec3( 0.050, 0.040, 0.085 ) * ( 0.6 + 1.0 * wide ), deep * 0.86 );
+    gloss = mix( gloss, mix( gloss, 0.9, max( frost, deep ) ), k );
+    float rim = max( 1.0 - smoothstep( 0.0, 0.011, abs( m - 0.552 ) ), 1.0 - smoothstep( 0.0, 0.011, abs( m - 0.448 ) ) ), beat = 0.62 + 0.38 * sin( uTime * 0.8 + wp.x * 0.05 - wp.y * 0.04 );
+    col = mix( col, piece * ( 1.0 - 0.6 * rim ), k );
+    landGlow += k * ( rim * rim * beat * mix( vec3( 0.55, 0.16, 0.85 ), vec3( 0.12, 0.72, 0.90 ), step( 0.5, m ) ) * 0.85
+      + seam * beat * near_ * ( deep * vec3( 0.32, 0.12, 0.70 ) + ( 1.0 - frost ) * ( 1.0 - deep ) * vec3( 0.75, 0.24, 0.05 ) ) * 0.55 );
   }
 
   // Rock wherever it is too steep for anything to hold on.
