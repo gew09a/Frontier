@@ -302,6 +302,21 @@ describe('new things that can happen in a fight', () => {
     a.run(1200);
     expect(e.mods.stunned).toBe(false);
   });
+  it('a rush strikes as it arrives, from near and from far', () => {
+    for (const metres of [5, 16]) {
+      const { a, s, e } = scene('warrior', {}, 15), began = a.now;
+      s.p.move.x = e.move.x; s.p.move.z = e.move.z + metres; a.zone.grid.update(s.p);
+      e.def = { ...e.def, speed: 0, chaseSpeed: 0, abilities: [], auto: { ...e.def.auto, range: 0 } };
+      s.cast('rush', e.id);
+      let hit = 0, there = 0;
+      a.run(1200, () => {
+        if (!there && Math.hypot(s.p.move.x - e.move.x, s.p.move.z - e.move.z) - s.p.radius - e.radius < 0.75) there = a.now;
+        if (!hit && a.log.some((ev) => ev.e === 'dmg' && ev.abil === 'rush')) hit = a.now;
+      });
+      expect(there, `${metres} m: gets there`).toBeGreaterThan(began);
+      expect(Math.abs(hit - there), `${metres} m: the blow and the arrival`).toBeLessThanOrEqual(100);
+    }
+  });
   it('a rush goes up to the skin of whoever it is aimed at', () => {
     const { a, s, e } = scene('warrior', {}, 15);
     s.cast('rush', e.id);

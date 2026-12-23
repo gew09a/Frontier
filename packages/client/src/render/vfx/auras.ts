@@ -148,9 +148,9 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
     if (!place.anchor(e.id, 'head', head)) return;
     const s = Math.max(1, place.radius(e) * 1.3) * grip(a, now), y = head.y + 0.95 * s + Math.sin(time * 4) * 0.07;
     q.setFromUnitVectors(FWD, dir.set(0, -1, 0));
-    fx.solids.put('shard', head.x, y, head.z, q, 0.24 * s, 0.24 * s, 0.5 * s, RAMP_ID.rage, 0.7, 0.7);
+    fx.solids.put('shard', head.x, y, head.z, q, 0.34 * s, 0.34 * s, 0.72 * s, RAMP_ID.rage, 0.7, 0.7);
     q.identity();
-    fx.arcs.put(head.x, y + 0.16 * s, head.z, q, 0.36 * s, 0.045 * s, time * 2.4, time * 2.4 + 4.6, RAMP_ID.rage, 0.7, 0, 0, ArcStyle.crescent, 0);
+    fx.arcs.put(head.x, y + 0.16 * s, head.z, q, 0.52 * s, 0.08 * s, time * 2.4, time * 2.4 + 4.6, RAMP_ID.rage, 0.7, 0, 0, ArcStyle.crescent, 0);
   };
 
   /** Iron teeth, closed round a leg. */
@@ -187,7 +187,7 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
     if (!place.anchor(e.id, 'head', head)) return;
     const s = Math.max(1, place.radius(e) * 1.3), g = grip(a, now);
     q.identity();
-    for (let i = 0; i < 3; i++) { const t = time * 0.9 + i * 2.0944; fx.arcs.put(head.x + Math.sin(t) * 0.42 * s, head.y + 0.45 * s + 0.06 * Math.sin(time * 1.6 + i), head.z + Math.cos(t) * 0.42 * s, q, 0.24 * s * g, 0.12 * s * g, t, t + 3.6, RAMP_ID.arcane, 0.4 + 0.5 * i, 0, 0, ArcStyle.crescent, i); }
+    for (let i = 0; i < 3; i++) { const t = time * 0.9 + i * 2.0944; fx.arcs.put(head.x + Math.sin(t) * 0.55 * s, head.y + 0.5 * s + 0.07 * Math.sin(time * 1.6 + i), head.z + Math.cos(t) * 0.55 * s, q, 0.36 * s * g, 0.19 * s * g, t, t + 3.6, RAMP_ID.arcane, 0.4 + 0.5 * i, 0, 0, ArcStyle.crescent, i); }
   };
 
   /** Steel going round so fast that there is only its track. */

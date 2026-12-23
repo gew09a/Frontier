@@ -10,12 +10,13 @@ export const WARRIOR_FX: Readonly<Record<string, AbilityFx>> = {
       { k: 'burst', shape: 'chunk', n: 6, ramp: 'dust', stage: [1.2, 2.8], life: [360, 620], size: [0.06, 0.13], along: [-6, -2], cone: 0.8, up: [2, 4.5], gravity: 19, bounce: 0.3, align: 'tumble', spin: [8, 16] },
     ],
     release: [
-      { k: 'line', glyph: 'streak', axis: 'along', ramp: 'brass', stage: [0.6, 2.4], ms: 520, len: [0.8, 4.2], width: [0.8, 0.25], y: 0.15, follow: true, hold: 0.4, alpha: 0.8 },
-      { k: 'line', glyph: 'streak', axis: 'along', ramp: 'wind', stage: [1, 2.6], ms: 520, len: [0.6, 3], width: [0.45, 0.15], y: -0.4, follow: true, hold: 0.4, alpha: 0.7 },
+      { k: 'line', glyph: 'streak', axis: 'along', ramp: 'brass', stage: [0.6, 2.4], ms: 560, len: [1.6, 7], width: [1.5, 0.5], y: 0.15, follow: true, hold: 0.55, alpha: 0.9 },
+      { k: 'line', glyph: 'streak', axis: 'along', ramp: 'wind', stage: [1, 2.6], ms: 560, len: [1.2, 5], width: [0.9, 0.3], y: -0.5, follow: true, hold: 0.5, alpha: 0.8 },
+      { k: 'burst', shape: 'puff', n: 16, ramp: 'dust', stage: [0.8, 2.8], life: [340, 620], size: [0.24, 0.5], curve: 'puff', from: { k: 'ball', r: 0.35 }, along: [-3, -0.5], cone: 0.7, up: [0.2, 1.2], drag: 3, over: 480, follow: true },
     ],
-    contact: [{ k: 'arc', style: 'crescent', ramp: 'brass', stage: [0, 2.2], ms: 260, r: [1, 3], width: [0.9, 0.35], span: [0, 1.8], y: -0.4, lift: 0.4, ease: 'outQ', hold: 0.3 }],
-    impact: [star('brass', 1.5, 3.2, 180), sparks('brass', 14), rubble('obsidian', 6), { k: 'shake', amount: 0.26 }],
-    impactGround: [shock('haze', 0.6, 2.6, 380, { width: 1 })],
+    contact: [{ k: 'arc', style: 'crescent', ramp: 'brass', stage: [0, 2.2], ms: 300, r: [1.1, 3.4], width: [1.1, 0.4], span: [0, 1.9], y: -0.4, lift: 0.4, ease: 'outQ', hold: 0.35 }],
+    impact: [star('brass', 2, 4.4, 210), sparks('brass', 20), rubble('obsidian', 9), { k: 'shake', amount: 0.34 }],
+    impactGround: [shock('haze', 0.6, 3.6, 420, { width: 1.2 })],
   },
   rouse: {
     release: [...shout('rage', 1.5), { k: 'shake', amount: 0.12 }],
