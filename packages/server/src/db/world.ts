@@ -20,7 +20,7 @@ export interface WorldSave extends SiegeChanges {
   dayMs: number | null;
   nodes: readonly NodeState[];
   /** Settlements of the continent, and what people have done for them. */
-  settlements: TownChange;
+  settlements?: TownChange;
   /** How many characters are in the world. */
   online: number;
   /** Characters whose changes belong to the same moment and must not be stored without the nodes, or the other way round. */
@@ -92,7 +92,7 @@ export function createWorldRows(db: Database, log: (line: string) => void = () =
            from ${AS_NODES} where nodes.id = n.id`, [JSON.stringify(nodes.map(toRow))]);
       }
       await writeSieges(sql, sieges);
-      await writeSettlements(sql, settlements);
+      if (settlements) await writeSettlements(sql, settlements);
       const results: WorldSaveResult['characters'] = [];
       for (const c of characters) results.push(await guarded(sql, c));
       return { world: true, characters: results };

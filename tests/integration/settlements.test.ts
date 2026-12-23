@@ -1,6 +1,7 @@
 import type { CivicAct, CivicDevCommand, TownBook, WireTown } from '@frontier/shared';
-import { CHARTER_COST, STAGE_DEFS } from '@frontier/shared/settlements';
+import { CHARTER_COST, STAGE_DEFS, canFound, foundingSites, type Stage } from '@frontier/shared/settlements';
 import { describe, expect, it } from 'vitest';
+import { installRealLand } from '../../packages/server/src/world/land.ts';
 import type { Bot } from '../bots/client.ts';
 import { dev, inventory, start } from './adventure.ts';
 import { createDatabase, createHero, play, sleep, sql, until, type Hero } from './support.ts';
@@ -12,6 +13,8 @@ const book = (b: Bot): TownBook | null => { let last: TownBook | null = null; fo
 const town = (b: Bot, what: CivicDevCommand['do'], n?: number, id = HOLLOW): void => dev(b, { k: 'town', do: what, ...(n === undefined ? {} : { n }), ...(what === 'found' ? {} : { id }) });
 const ask = (b: Bot, act: CivicAct): void => b.send({ t: 'civic', act });
 const row = async (db: string, id = HOLLOW): Promise<any> => (await sql(db, 'select * from settlements where id = $1', [id]))[0];
+/** Somewhere the land allows a charter. */
+function freeGround(): { x: number; z: number } { installRealLand(); for (let x = -3600; x < 3600; x += 90) for (let z = -3600; z < 3600; z += 90) if (canFound(x, z, foundingSites().map((s) => ({ id: s.id, x: s.x, z: s.z, stage: 3 as Stage, name: s.id }))).ok) return { x, z }; throw new Error('no room anywhere'); }
 const coinsInDb = async (db: string, h: Hero): Promise<number> => Number((await sql(db, 'select coins from characters where id = $1', [h.character.id]))[0]!.coins);
 
 describe('settlements in the database', () => {
@@ -63,7 +66,7 @@ describe('settlements in the database', () => {
 
   it('a charter and what it cost are one thing, and a damaged row does not stop the world', async () => {
     const db = await createDatabase('charter'), s = await start(db, ENV), hero = await createHero(s.api), b = await play(s.url, hero);
-    dev(b, { k: 'coins', amount: CHARTER_COST + 7 }); dev(b, { k: 'teleport', x: -1905, z: 1840 });
+    dev(b, { k: 'coins', amount: CHARTER_COST + 7 }); dev(b, { k: 'teleport', ...freeGround() });
     await b.waitFor('the coins', () => inventory(b).coins === CHARTER_COST + 7); await sleep(400);
     ask(b, { k: 'found', name: 'New Haven' });
     await b.waitFor('a camp', () => [...towns(b).values()].some((t) => t.name === 'New Haven' && t.stage === 2));

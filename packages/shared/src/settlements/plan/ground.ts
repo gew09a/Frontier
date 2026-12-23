@@ -76,7 +76,12 @@ export function groundUnder(r: Rect): { lo: number; hi: number; door: number } {
   return { lo, hi, door: contHeight(d.x, d.z) };
 }
 export const wetAt = (x: number, z: number): boolean => { const w = waterAt(x, z); return w !== null && w.depth > 0.02; };
-export const isDry = (r: Rect): boolean => { for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) { const p = corner(r, u, v); if (wetAt(p.x, p.z)) return false; } return true; };
+/** Closely enough that no brook runs through the kitchen: a point every metre and a half. */
+export function isDry(r: Rect): boolean {
+  const nu = Math.max(2, Math.ceil((r.hx * 2) / 1.5)), nv = Math.max(2, Math.ceil((r.hz * 2) / 1.5));
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const p = corner(r, (i / nu) * 2 - 1, (j / nv) * 2 - 1); if (waterAt(p.x, p.z)) return false; }
+  return true;
+}
 
 /** Boxes and lines by neighbourhood. */
 export class Buckets<T> {

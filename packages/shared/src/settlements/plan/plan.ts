@@ -141,6 +141,11 @@ function* planSteps(s: PlanSeat): Generator<undefined, TownPlan> {
 /** A step outside the door. */
 const inFront = (l: Rect): Pt => ({ x: l.x + Math.sin(l.yaw) * (l.hz + 1), z: l.z + Math.cos(l.yaw) * (l.hz + 1) });
 
+function cutsLot(lots: Lots, points: readonly Pt[], half: number): boolean {
+  const line = evenly(points, 1.5);
+  return lots.list.some((l) => line.some((p) => { const sn = Math.sin(l.yaw), c = Math.cos(l.yaw), dx = p.x - l.x, dz = p.z - l.z; return Math.abs(dx * c - dz * sn) < l.hx + half - 0.6 && Math.abs(dx * sn + dz * c) < l.hz + half - 0.6; }));
+}
+
 /** Is there room for a house or two around this spot? */
 function roomy(net: Net, i: number): boolean {
   const { g, block, near } = net;
@@ -167,7 +172,8 @@ function openLane(net: Net, lots: Lots, phase: number, far: number, rng: () => n
   const first: Street = { kind: way.cost > 80 && phase < 7 ? 'street' : 'lane', half: way.cost > 80 && phase < 7 ? 1.9 : 1.6, points: way.points, start: way.start, from: phase, bridges: [] };
   const second = net.wayTo(p, { shun: net.around(way.points, 26), most: way.cost * 3 + 160 });
   net.add(first); lots.front(first);
-  if (second && second.points.length > 1 && Math.hypot(second.points[0]!.x - way.points[0]!.x, second.points[0]!.z - way.points[0]!.z) > 22 && rng() < 0.85) {
+  // Rounded off, it may cut the corner of a yard. Then the lane simply ends where it ends.
+  if (second && second.points.length > 1 && !cutsLot(lots, second.points, 1.5) && Math.hypot(second.points[0]!.x - way.points[0]!.x, second.points[0]!.z - way.points[0]!.z) > 22 && rng() < 0.85) {
     const lane: Street = { kind: 'lane', half: 1.5, points: second.points, start: second.start, from: phase, bridges: [], twin: first };
     first.twin = lane;
     net.add(lane); lots.front(lane);

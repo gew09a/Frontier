@@ -29,8 +29,9 @@ for (const raw of steps) {
   if (s.civic) { await g((c) => window.__GAME_DEBUG__.civic(c), s.civic); await page.waitForTimeout(700); }
   if (s.key) { await page.keyboard.press(s.key); await page.waitForTimeout(600); }
   if (s.say) { await page.keyboard.press('Enter'); await page.waitForTimeout(300); await page.keyboard.type(s.say); await page.keyboard.press('Enter'); await page.waitForTimeout(1200); await settled(); }
-  if (s.click) { await page.locator(s.click).first().click({ timeout: 8000 }).catch((e) => console.log('no click', s.click, e.message.split('\n')[0])); await page.waitForTimeout(600); }
-  if (s.clickText) { await page.locator('.hud button:visible', { hasText: s.clickText }).first().click({ timeout: 8000 }).catch((e) => console.log('no click', s.clickText, e.message.split('\n')[0])); await page.waitForTimeout(700); }
+  if (s.click) { console.log('click', s.click, await g((q) => { const b = [...document.querySelectorAll(q)].find((e) => e.offsetParent !== null); b?.click(); return !!b; }, s.click)); await page.waitForTimeout(1500); }
+  if (s.clickText) { console.log('click', s.clickText, await g((q) => { const b = [...document.querySelectorAll('.hud button')].find((e) => e.offsetParent !== null && !e.disabled && e.textContent.startsWith(q)); b?.click(); return !!b; }, s.clickText)); await page.waitForTimeout(1500); }
+  if (s.day !== undefined) await g(async (t) => { const m = await import('/src/render/env/continent/day.ts'); m.dayClock.fixed = t; }, s.day);
   if (s.type) { await page.locator(s.type[0]).first().fill(s.type[1]); await page.waitForTimeout(300); }
   if (s.look) await g(([y, p]) => window.__GAME_DEBUG__.look(y, p), s.look);
   if (s.walk) { await g((y) => window.__GAME_DEBUG__.setMove(Math.sin(y), Math.cos(y), 0, false), s.walk[0]); await page.waitForTimeout(s.walk[1] * 1000); await g(() => window.__GAME_DEBUG__.setMove(0, 0, 0, false)); }
