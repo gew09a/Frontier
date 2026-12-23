@@ -26,11 +26,11 @@ export type PlaceStructureKind =
 const box = (hx: number, hz: number, h: number): Footprint => ({ k: 'box', hx, hz, h }), round = (r: number, h: number): Footprint => ({ k: 'circle', r, h }), gate = (open: number, hx: number, hz: number, h: number): Footprint => ({ k: 'gate', open, hx, hz, h }), none: Footprint = { k: 'none' };
 export const PLACE_FOOTPRINTS: Readonly<Record<PlaceStructureKind, Footprint>> = {
   abbey_front: gate(1.5, 5.4, 1, 15), abbey_wall: box(3, 0.7, 7), abbey_arch: gate(1.9, 3, 0.6, 7), abbey_pillar: round(0.75, 7), abbey_tower: box(3, 3, 19), abbey_tomb: box(0.75, 1.35, 1.1), abbey_saint: round(0.8, 3.4), fallen_bell: round(1, 1.5),
-  tomb_gate: gate(1.9, 5.6, 1.8, 10), tomb_steps: box(6, 6, 9), tomb_wall: box(3, 0.8, 4.4), tomb_column: round(0.9, 7), obelisk: round(1.1, 12), tomb_guardian: box(1.5, 3.4, 4.6), colossus_head: round(2, 4.4), mud_house: box(3, 2.6, 4), wind_tower: box(1.4, 1.4, 8.5), awning: none, cistern: round(1.4, 1.1),
+  tomb_gate: gate(1.9, 5.6, 1.8, 10), tomb_steps: box(6.3, 6.6, 9), tomb_wall: box(3, 0.8, 4.4), tomb_column: round(0.9, 7), obelisk: round(1.1, 12), tomb_guardian: box(1.5, 3.4, 4.6), colossus_head: round(2, 4.4), mud_house: box(3, 2.6, 4), wind_tower: box(1.4, 1.4, 8.5), awning: none, cistern: round(1.4, 1.1),
   mead_hall: box(4.2, 8, 9.5), barrow_door: box(3.4, 2.6, 4), rune_stone: round(0.8, 3.2), carved_post: round(0.35, 4.6), hide_hut: round(2.2, 3.4), frozen_wall: box(3, 1, 7.5), frozen_tower: round(2.9, 15), ice_throne: box(1.7, 1.4, 5),
   yurt: round(2.9, 3.6), rider_tent: box(3, 2, 2.6), wagon_house: box(1.35, 2.7, 3.6), horse_line: box(2.6, 0.3, 1.3), spirit_poles: round(0.3, 1.5),
   stilt_house: box(2.9, 2.6, 6.4), stilt_hut: box(1.9, 1.9, 5), net_rack: box(1.6, 0.35, 1.5), marsh_lantern: round(0.22, 1.5), plank_walk: none,
-  temple_stair: box(5, 5, 8.5), temple_gate: gate(1.8, 3.8, 1.3, 7), temple_wall: box(3, 0.8, 3.6), temple_face: round(2.1, 5), serpent_pillar: round(0.8, 6.4), altar_stone: box(1.5, 0.9, 1.1), reed_hut: round(2.1, 4),
+  temple_stair: box(5.2, 5.8, 8.5), temple_gate: gate(1.8, 3.8, 1.3, 7), temple_wall: box(3, 0.8, 3.6), temple_face: round(2.1, 5), serpent_pillar: round(0.8, 6.4), altar_stone: box(1.5, 0.9, 1.1), reed_hut: round(2.1, 4),
   tree_house: round(2.1, 26), root_house: round(2.7, 5), living_arch: gate(1.7, 2.9, 0.7, 5.4), glow_post: round(0.25, 1.5),
   wood_bridge: none, stone_bridge: none, rope_bridge: none, long_pier: none,
 };

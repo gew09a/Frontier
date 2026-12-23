@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BIOME_GROWTH, CELL_M, GROWTH, SETS, growCell, isGrowth, mulberry32, patches, type BiomeId, type GrowthLand, type ScatterProp, type SetId } from '@frontier/shared';
+import { BIOME_GROWTH, CELL_M, GROWTH, PLACE_LOOKS, SETS, growCell, isGrowth, mulberry32, patches, type BiomeId, type GrowthLand, type ScatterProp, type SetId } from '@frontier/shared';
 import { createFinish } from '../render/finish.ts';
 import { createMeshBuilder } from '../render/materials/geo/index.ts';
 import { createWorldMaterial, structureDepthMaterial, toonBatchMaterial, worldUniforms } from '../render/materials/index.ts';
@@ -19,6 +19,7 @@ import { WILD_LOOKS, type WildLook } from './wild-looks.ts';
  * What grows on the continent.
  *   ?mode=wild&b=jungle[&cam=game|wide|low][&yaw=deg][&x=][&z=][&d=][&h=][&pitch=][&hero=0][&cover=0][&set=dragon]
  *        one country, planted by the same code as the game: near, far and horizon models at their distances
+ *   ?mode=wild&b=marsh&look=fen_village[&radius=17]   a place of PLACE_LOOKS in that country
  *   ?mode=wild&list=redwood:0,redwood:1[&level=0|1|2][&gap=20][&d=80][&h=14][&up=20][&b=meadow]
  *        models alone, a person for scale
  * One page draws any number of these, one after the other (see shoot.mjs).
@@ -38,9 +39,10 @@ function geometry(k: WildKind | KitId, v: number, l: Level): THREE.BufferGeometr
 
 const wave = (x: number, z: number): number => (patches(x, z, 64, 71) * 0.62 + patches(x, z, 27, 72) * 0.28 + patches(x, z, 11, 73) * 0.1) * 2 - 1;
 /** One country and nothing else, for ever. */
-function wildLand(b: BiomeId, look: WildLook): GrowthLand {
+function wildLand(b: BiomeId, look: WildLook, flat = 0): GrowthLand {
   const height = (x: number, z: number): number => {
     let h = wave(x, z) * look.relief;
+    if (flat) { const t = Math.max(0, Math.min(1, (Math.hypot(x, z) - flat) / flat)); h = (h + look.relief * 0.2) * t * t * (3 - 2 * t); }
     if (b === 'beach') h = -(x + 14) * 0.07 + wave(x, z) * 0.7;
     if (b === 'seacliff') { const t = Math.max(0, Math.min(1, (x - 26 + wave(z, x) * 9) / 13)); h = 9 + wave(x, z) * 3 - t * t * (3 - 2 * t) * 20; }
     if (b === 'oasis') h = Math.min(1.6 + wave(x, z) * 1.2, (Math.hypot((x - 9) * 0.8, z + 14) - 13) * 0.16);
@@ -126,13 +128,13 @@ export function wildScene({ q, scene, camera, renderer }: EnvModeContext): void 
       return { tris };
     }
 
-    const cam = s.get('cam') ?? 'game', land = wildLand(b, l), x = num('x', SPOT[b]?.[0] ?? 0), z = num('z', SPOT[b]?.[1] ?? 0), wide = cam === 'wide', yaw = (num('yaw', wide ? 200 : SPOT[b]?.[2] ?? 180) * Math.PI) / 180, d = num('d', wide ? 62 : cam === 'low' ? 5 : 8), h = num('h', wide ? 34 : cam === 'low' ? 1.8 : 4.6), pitch = (num('pitch', wide ? -27 : cam === 'low' ? 5 : -11) * Math.PI) / 180, dx = Math.sin(yaw), dz = Math.cos(yaw), y = Math.max(land.height(x, z), l.water ?? -99);
+    const cam = s.get('cam') ?? 'game', land = wildLand(b, l, s.has('look') ? num('radius', 17) : 0), x = num('x', SPOT[b]?.[0] ?? 0), z = num('z', SPOT[b]?.[1] ?? 0), wide = cam === 'wide', yaw = (num('yaw', wide ? 200 : SPOT[b]?.[2] ?? 180) * Math.PI) / 180, d = num('d', wide ? 62 : cam === 'low' ? 5 : 8), h = num('h', wide ? 34 : cam === 'low' ? 1.8 : 4.6), pitch = (num('pitch', wide ? -27 : cam === 'low' ? 5 : -11) * Math.PI) / 180, dx = Math.sin(yaw), dz = Math.cos(yaw), y = Math.max(land.height(x, z), l.water ?? -99);
     camera.fov = num('fov', wide ? 46 : 58); camera.near = 0.1; camera.far = 1500;
     const cx = x - dx * d, cz = z - dz * d;
     camera.position.set(cx, Math.max(y + h, land.height(cx, cz) + 0.6), cz); camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch)); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     show.add(groundMesh(land, l, b)); if (l.water !== undefined) show.add(waterMesh(l));
 
-    const spots: { key: string; k: WildKind; v: number; lv: Level; x: number; y: number; z: number; yaw: number; s: number }[] = [], count: Record<string, number> = {}, R = 5;
+    const spots: { key: string; k: WildKind | KitId; v: number; lv: Level; x: number; y: number; z: number; yaw: number; s: number }[] = [], count: Record<string, number> = {}, R = 5;
     const put = (p: { kind: WildKind; x: number; z: number; yaw: number; s: number; seed: number }, reach: number): void => {
       const far = Math.hypot(p.x - cx, p.z - cz);
       if (far > reach || Math.hypot(p.x - x, p.z - z) < 2.4) return;
@@ -142,10 +144,13 @@ export function wildScene({ q, scene, camera, renderer }: EnvModeContext): void 
     };
     const set = s.get('set') as SetId | null, r = mulberry32(num('seed', 5)), parts: ScatterProp[] = set ? SETS[set].lay(r).map(([kind, px, pz, a, k]) => ({ kind, x: px, z: pz, yaw: a, s: k, seed: Math.floor(r() * 1e9), r: (isGrowth(kind) ? GROWTH[kind].r : 1) * k, h: 1 })) : [];
     for (const p of parts) put(p, 999);
+    // A place: its middle is the middle of the world, its front looks towards +z.
+    const place = s.get('look'), room = num('radius', 17);
+    for (const [i, [kind, px, pz, a = 0, k = 1]] of (place ? PLACE_LOOKS[place] ?? [] : []).entries()) { const v = i % KIT[kind].variants; spots.push({ key: `${kind}:${v}:0`, k: kind, v, lv: 0, x: px, y: land.height(px, pz) - 0.02, z: pz, yaw: a, s: k }); count[kind] = (count[kind] ?? 0) + 1; }
     for (let i = -R; i < R; i++) for (let k = -R; k < R; k++) {
-      const cell = growCell(land, i, k, set ? (px, pz) => Math.hypot(px, pz) > SETS[set].r + 2 : undefined);
+      const cell = growCell(land, i, k, set ? (px, pz) => Math.hypot(px, pz) > SETS[set].r + 2 : place ? (px, pz) => Math.hypot(px, pz) > room : undefined);
       for (const p of cell) put(p, CELL_M * (R - 0.4));
-      if (Math.max(Math.abs(i + 0.5), Math.abs(k + 0.5)) < 2) for (const p of dressCell(land, i, k, cell)) put(p, 75);
+      if (Math.max(Math.abs(i + 0.5), Math.abs(k + 0.5)) < 2) for (const p of dressCell(land, i, k, cell)) if (!place || Math.hypot(p.x, p.z) > room * 0.75) put(p, 75);
     }
     const groups = new Map<string, typeof spots>();
     for (const p of spots) { const q = groups.get(p.key); if (q) q.push(p); else groups.set(p.key, [p]); }

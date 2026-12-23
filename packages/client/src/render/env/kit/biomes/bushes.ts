@@ -90,7 +90,7 @@ function cinderbush(v: number, l: Level): Prop {
   if (!l) for (let i = 0; i < 2; i++) card('thorn', [0, -0.03, 0], [(r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4], polar(i * 1.5, 1), 1.0, 0.85, c);
   return [part(join(...twigs), { c: (f) => (f.ny > 0.4 ? '#6e6866' : '#2b2624'), v: 0.1, surf: 'none' }), ...(c.f.length ? [part(c, { c: '#3a3432', v: 0.1, top: 0, round: [0, -0.3, 0] })] : []), ...(coals.length ? [part(join(...coals), { c: '#ff7028', glow: 0.8, v: 0.1, surf: 'none' as const })] : [])];
 }
-export const BUSHES: Readonly<Partial<Record<DressKind, WildEntry>>> = {
+export const BUSHES = {
   hazel: three(hazel), gorse: three(gorse), heatherbush: three(heatherbush), dwarfpine: three(dwarfpine), berrybush: three(berrybush), snowbush: three(snowbush), sage: three(sage), drybush: three(drybush), tumbleweed: three(tumbleweed), agave: three(agave),
   pricklypear: three(pricklypear), laurel: three(laurel), bigleaf: three(bigleaf), fernclump: three(fernclump), thornbush: three(thornbush), cinderbush: three(cinderbush), blightbush: three(blightbush),
-};
+} satisfies Partial<Record<DressKind, WildEntry>>;

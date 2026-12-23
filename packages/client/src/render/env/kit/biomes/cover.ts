@@ -1,6 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
-import { grassTuft, pebble } from '../nature.ts';
-import { add, arc, card, cards, join, loft, part, polar, soft, strip, tube, xf, type Paint, type Poly, type Prop, type V3 } from './shapes.ts';
+import { grassTuft } from '../nature.ts';
+import { add, arc, card, cards, join, loft, part, polar, rock, soft, strip, tube, xf, type Paint, type Poly, type Prop, type V3 } from './shapes.ts';
 import type { Card } from '../../../materials/surfaces.ts';
 import type { CoverId } from './types.ts';
 
@@ -33,8 +33,8 @@ function reeds(): Prop {
 }
 function cushion(): Prop {
   const r = mulberry32(5), out: Poly[] = [];
-  for (let i = 0; i < 3; i++) { const p = polar(i * 2.1 + r(), i ? 0.24 + r() * 0.1 : 0), q = 0.24 - i * 0.05; out.push(xf(loft([{ y: -0.03, r: q }, { y: q * 0.28, r: q * 0.86 }, { y: q * 0.46, r: q * 0.42 }], { n: 6, phase: r() }), { p })); }
-  return [part(join(...out), { c: WHITE, v: 0.08, top: 0.05, surf: 'moss' })];
+  for (let i = 0; i < 3; i++) { const p = polar(i * 2.1 + r(), i ? 0.24 + r() * 0.1 : 0), q = 0.24 - i * 0.05; out.push(xf(loft([{ y: -0.03, r: q * 1.15 }, { y: q * 0.16, r: q * 0.88 }, { y: q * 0.25, r: q * 0.42 }], { n: 7, phase: r() }), { p, s: [1, 1, 0.7 + r() * 0.5], r: [0, r() * 6, 0] })); }
+  return [part(join(...out), { c: WHITE, v: 0.1, top: 0.1, fade: [0, 0.08, 0.62], surf: 'moss' })];
 }
 function cinderweed(): Prop {
   const r = mulberry32(6), sway = (_x: number, y: number): number => Math.max(0, y) * 0.22, stalks: Poly[] = [], coals: Poly[] = [];
@@ -68,7 +68,7 @@ export function coverProp(id: CoverId, bloom = '#e8e0d0'): Prop {
     case 'moss': return cushion();
     case 'clover': return mat('clover', 0.62, 2, 31, 0.05);
     case 'litter': return mat('litter', 0.95, 1, 33, 0.025);
-    case 'pebbles': return pebble(5);
+    case 'pebbles': return [part(xf(rock(mulberry32(5), 0.12, { detail: 0, cuts: 3, squash: [1.2, 0.55, 1] }), { p: [0, 0.03, 0] }), { c: WHITE, v: 0.1, top: 0.12, surf: 'stone' })];
     case 'thornweed': return stand('thorn', 0.75, 0.62, 2, 35, 0.08);
     case 'cinderweed': return cinderweed();
     case 'seagrass': return stand('tussock', 0.7, 0.42, 3, 37, 0.5);

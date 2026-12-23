@@ -1,4 +1,4 @@
-import { GROWTH, GROWTH_KINDS, isGrowth, mulberry32, type GrowthKind, type HomeScatterKind } from '@frontier/shared';
+import { GROWTH, isGrowth, mulberry32, type GrowthKind, type HomeScatterKind } from '@frontier/shared';
 import { AUTUMN, BEECH, HEMLOCK, NEEDLES, OAK, SICKLY, distantPine, distantTree, type Leaves } from '../trees.ts';
 import type { Prop } from '../prop.ts';
 import { BONES } from './bones.ts';
@@ -12,19 +12,11 @@ import { SMALL } from './small.ts';
 import { STRANGE, splinter } from './strange.ts';
 import { WET, seapine } from './wet.ts';
 import { WRONG } from './wrong.ts';
-import { dressStandIn, growthStandIn } from './standin.ts';
 import type { DressKind, WildEntry, WildKind } from './types.ts';
 
-const DRESS_KINDS: readonly DressKind[] = [
-  'hazel', 'gorse', 'heatherbush', 'dwarfpine', 'berrybush', 'snowbush', 'sage', 'drybush', 'tumbleweed', 'agave', 'pricklypear', 'laurel', 'bigleaf', 'fernclump', 'thornbush', 'cinderbush', 'blightbush',
-  'stones', 'mossstones', 'redstones', 'blackstones', 'emberstones', 'icechips', 'saltplates', 'crystalbuds', 'twigs', 'driftwood', 'bones', 'skull', 'mushrooms', 'gloomshrooms', 'pustules',
-  'lilypads', 'papyrus', 'knees', 'breathers', 'seaweed', 'kelp', 'shells', 'firecrack',
-];
-const GROWN: Readonly<Partial<Record<GrowthKind, WildEntry>>> = { ...MILD, ...COLD, ...DRY, ...WET, ...WRONG, ...ROCKS, ...STRANGE, ...BONES, seapine: { variants: 3, build: seapine } };
-const LAID: Readonly<Partial<Record<DressKind, WildEntry>>> = { ...BUSHES, ...SMALL };
-
-export const GROWTH_KIT = Object.fromEntries(GROWTH_KINDS.map((k) => [k, GROWN[k] ?? growthStandIn(k)])) as Readonly<Record<GrowthKind, WildEntry>>;
-export const DRESS_KIT = Object.fromEntries(DRESS_KINDS.map((k) => [k, LAID[k] ?? dressStandIn()])) as Readonly<Record<DressKind, WildEntry>>;
+/** One model for every kind, from the file of its country. */
+export const GROWTH_KIT: Readonly<Record<GrowthKind, WildEntry>> = { ...MILD, ...COLD, ...DRY, ...WET, ...WRONG, ...ROCKS, ...STRANGE, ...BONES, seapine: { variants: 3, build: seapine } };
+export const DRESS_KIT: Readonly<Record<DressKind, WildEntry>> = { ...BUSHES, ...SMALL };
 
 /** The models of the old kinds end at two levels; this is what they look like on the horizon. */
 const sized = (p: Prop, k: number): Prop => moved(p, [0, 0, 0], k);
