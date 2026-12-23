@@ -26,7 +26,20 @@ export interface SpawnSlot {
 export const createSlot = (spawn: SpawnSlot['spawn'], respawnAt = 0): SpawnSlot => ({ spawn, entityId: null, respawnAt, retired: false });
 
 /** A player on the way to another zone. Carried out between ticks, never in the middle of one. */
-export interface Departure { player: PlayerEntity; to: ZoneId; at: { x: number; z: number; yaw: number } | null; /** When they set out, if their destination was not ready for them. */ since?: number }
+export interface Departure {
+  player: PlayerEntity; to: ZoneId; at: { x: number; z: number; yaw: number } | null;
+  /** Metres above the ground, for whoever arrives on wings. */
+  up?: number;
+  /** When they set out, if their destination was not ready for them. */
+  since?: number;
+}
+
+/** One journey at a time: whoever asks for another place goes there instead, whoever asks twice does not wait twice. */
+export function setOut(zone: Zone, d: Departure): void {
+  const i = zone.departures.findIndex((o) => o.player === d.player), old = zone.departures[i];
+  if (!old) zone.departures.push(d);
+  else if (old.to !== d.to || old.at?.x !== d.at?.x || old.at?.z !== d.at?.z) zone.departures[i] = d;
+}
 
 /** An event waiting to be delivered with this tick's snapshots. */
 export interface ZoneEvent {

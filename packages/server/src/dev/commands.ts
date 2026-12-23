@@ -9,7 +9,7 @@ import type { PlayerEntity } from '../sim/entities.ts';
 import { resetEnemies } from '../sim/spawner.ts';
 import { teleportPlayer } from '../sim/teleport.ts';
 import { zoneOf, type World } from '../sim/world.ts';
-import { emitAt, type Zone } from '../sim/zone.ts';
+import { emitAt, setOut, type Zone } from '../sim/zone.ts';
 import { changePurse } from '../world/purse.ts';
 import { forgetTalents, takeTree } from '../world/talents.ts';
 import { setTale } from '../world/vale/tales.ts';
@@ -34,7 +34,8 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
     // Handled where it waits for its step: net/intents.ts.
     case 'fly': return;
     case 'teleport':
-      return teleportPlayer(zone, p, cmd.x, cmd.z);
+      // On the big land the ground may have to be planted first.
+      return zone.land ? setOut(zone, { player: p, to: zone.def.id, at: { x: cmd.x, z: cmd.z, yaw: p.move.yaw } }) : teleportPlayer(zone, p, cmd.x, cmd.z);
     case 'heal':
       restore(zone, p);
       return note(p, 'Restored.');
