@@ -71,12 +71,17 @@ export function tickWorld(world: World, now: number, lateMs = 0): void {
   let failed: unknown = null;
   // The training ground has nothing to do with trouble at the front.
   for (const zone of world.zones.values()) try { tickZone(zone, now, lateMs); } catch (err) { failed ??= err; }
-  for (const zone of world.zones.values()) for (const d of zone.departures.splice(0)) if (isPrepared(world, d)) movePlayer(world, d.player, d.to, d.at); else zone.departures.push(d);
+  for (const zone of world.zones.values()) for (const d of zone.departures.splice(0)) {
+    // Killed on the doorstep: the road is not a way out of that.
+    if (d.player.state === 'dead') continue;
+    if (!isPrepared(world, d)) zone.departures.push(d);
+    else if (movePlayer(world, d.player, d.to, d.at) && d.up && d.player.mount !== null) d.player.move.y += d.up;
+  }
   if (failed) throw failed;
 }
 
-/** Longest anybody is kept waiting at a waystone. */
-const PREPARE_MS = 1500;
+/** Longest anybody is kept waiting at a waystone. Usual: well under half a second. */
+const PREPARE_MS = 4000;
 /** Where they are going, the trees may still have to be planted: better a moment here than everybody else standing still. */
 function isPrepared(world: World, d: Departure): boolean {
   const land = world.zones.get(d.to)?.land;
