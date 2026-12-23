@@ -1,11 +1,12 @@
-import { CARRY_SPEED, MAX_ACTIVE_TALES } from '@frontier/shared';
+import { CARRY_SPEED } from '@frontier/shared';
 import { animate, div, flagOf, h, keepFocusOut, shownOf, textOf, type Writer } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bearing, headingOf, metres } from '../logic/compass.ts';
 import { goalCount, objective, progressText } from '../logic/quests.ts';
 import { points, pushOf } from '../logic/siege.ts';
 import { countText, isErrand, openLine, taleTask } from '../logic/tales.ts';
-import type { Task, Tracking } from '../tracking.ts';
+import { MOST_TRACKED } from '../logic/tracked.ts';
+import { countryOfTask, type Task, type Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 
 interface Row {
@@ -17,6 +18,8 @@ interface Row {
   of: Task | null; mine: boolean; carrying: string | null;
 }
 
+/** Opens the log of everything (ui/keys.ts). */
+const LOG_KEY = 'L';
 /** One box per step up to here. More of them would be too small to count, and become one bar. */
 const BOXES = 8;
 /** A line in the list, the card of the followed one, and what hangs below: the news and the buttons in the corner. */
@@ -34,7 +37,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
   loadShown(false);
 
   const list = div('quests', parent);
-  const rows: Row[] = Array.from({ length: MAX_ACTIVE_TALES }, () => {
+  const rows: Row[] = Array.from({ length: MOST_TRACKED + 1 }, () => {
     const el = h('button', 'quest', list, { type: 'button', tabindex: '-1' });
     el.hidden = true;
     keepFocusOut(el);
@@ -83,20 +86,33 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       r.siege(!!q.def.siegeId);
     } else {
       const { t, d } = task, line = openLine(t, d), total = !task.ready && line.of > 1 ? line.of : 0;
-      r.what(taleTask(t, d, state.classId ?? 'warrior'));
+      const scene = state.scenes.get(t.id);
+      r.what(scene ? `${taleTask(t, d, state.classId ?? 'warrior')}. ${scene.text}` : taleTask(t, d, state.classId ?? 'warrior'));
       r.count(task.ready ? (isErrand(d) ? '' : 'Done') : countText(line));
       steps(r, total, line.have, fresh);
       r.siege(false);
     }
   };
 
+  /** What stands here: whatever is pinned, told apart by whether it can be done in this country. Built again only when one of the lists is a new one. */
+  let tasks: readonly Task[] = [], elsewhere: readonly Task[] = [], ofTasks: readonly Task[] | null = null, ofElse: readonly Task[] | null = null, ofPins: readonly string[] | null = null, down = 0;
+  const choose = () => {
+    if (tracking.tasks === ofTasks && tracking.elsewhere === ofElse && tracking.pinned === ofPins) return;
+    ofTasks = tracking.tasks; ofElse = tracking.elsewhere; ofPins = tracking.pinned;
+    tasks = ofTasks.filter((t) => ofPins!.includes(t.id));
+    elsewhere = ofElse.filter((t) => ofPins!.includes(t.id));
+    down = ofTasks.length + ofElse.length - tasks.length - elsewhere.length;
+  };
+  ui.on('local:scene', (ev) => { for (const r of rows) if (r.id === ev.tale) r.of = null; });
+
   let next = 0, fits = 2;
   return {
     update(_dt, now) {
-      const me = state.me, { carrying } = state.quests, { tasks, followed, elsewhere } = tracking;
+      const me = state.me, { carrying } = state.quests, { followed } = tracking;
       loadShown(carrying !== null && state.zone === 'frontier');
       if (!me) return;
       const slow = now >= next;
+      choose();
       // As many as fit between the map in the corner and the news below it. The followed one is always among them.
       if (slow) { next = now + 200; fits = Math.max(2, Math.floor((ui.h - parent.offsetTop - KEEP_PX - CARD_PX) / LINE_PX) + 1); }
       const heading = headingOf(camera.matrixWorld.elements);
@@ -124,7 +140,6 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
         if (!here && deg !== r.turn) { r.turn = deg; r.arrow.style.rotate = `${deg}deg`; }
       }
       // What waits in the other country comes last: its name and how far it is along, but no way to it.
-      const there = state.zone === 'briarvale' ? 'In the frontier' : 'In Briarvale';
       left += elsewhere.length;
       for (let i = 0; i < elsewhere.length && n < rows.length && n < fits; i++) {
         const task = elsewhere[i]!, r = rows[n++]!;
@@ -132,7 +147,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
         r.shown(true);
         r.away(true);
         r.here(false);
-        r.far(there);
+        r.far(`In ${countryOfTask(task)}`);
         if (r.of === task && !r.mine) continue;
         const fresh = r.id !== task.id;
         r.id = task.id; r.of = task; r.mine = false; r.carrying = carrying;
@@ -142,8 +157,9 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       }
       for (; n < rows.length; n++) { const r = rows[n]!; if (!r.id) break; r.shown(false); r.id = ''; r.of = null; r.done = -1; }
       if (!slow) return;
-      moreText(left > 0 ? `${left} more` : '');
-      moreShown(left > 0);
+      const more = left + down;
+      moreText(more > 0 ? `${more} more in the log (${LOG_KEY})` : '');
+      moreShown(more > 0);
     },
   };
 }

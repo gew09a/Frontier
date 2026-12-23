@@ -1,4 +1,4 @@
-import { TALES } from '@frontier/shared';
+import { TALES, TOOL } from '@frontier/shared';
 import { die } from '../../sim/combat/death.ts';
 import { edgeDistance, livingEnemy } from '../../sim/combat/rules.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
@@ -7,9 +7,6 @@ import { advance, openGoals } from '../vale/tales.ts';
 
 /** What a quest has given somebody to use on an enemy: salt on a body, a name read to somebody who is nearly done walking. */
 
-/** Below this share of its health somebody holds still long enough. The client asks the same number. */
-const WEAK = 0.35;
-const REACH_DEAD = 5, REACH_WEAK = 9;
 const EVERY_MS = 900;
 const last = new WeakMap<PlayerEntity, number>();
 /** Bodies each player has used something on already. */
@@ -25,13 +22,13 @@ export function useTool(zone: Zone, p: PlayerEntity, tale: string, target: numbe
   if (goal.when === 'dead') {
     const by = used.get(e) ?? new Set<number>();
     if (e.state !== 'dead') return refuse(p, 'Not while it is still moving.');
-    if (edgeDistance(p, e) > REACH_DEAD) return refuse(p, 'Too far away.');
+    if (edgeDistance(p, e) > TOOL.reachDead) return refuse(p, 'Too far away.');
     if (by.has(p.id)) return refuse(p, 'That has been seen to.');
     used.set(e, by.add(p.id));
   } else {
     if (livingEnemy(zone, target) === null) return;
-    if (edgeDistance(p, e) > REACH_WEAK) return refuse(p, 'Too far away.');
-    if (e.hp > e.stats.maxHp * WEAK) return refuse(p, 'It is not nearly beaten yet.');
+    if (edgeDistance(p, e) > TOOL.reachWeak) return refuse(p, 'Too far away.');
+    if (e.hp > e.stats.maxHp * TOOL.weak) return refuse(p, 'It is not nearly beaten yet.');
     if (!e.credit.has(p.id)) return refuse(p, 'That is somebody else\'s fight.');
   }
   last.set(p, zone.now);

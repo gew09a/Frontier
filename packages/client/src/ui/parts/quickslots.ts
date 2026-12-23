@@ -1,6 +1,6 @@
 import { GOOD_COOLDOWN, type GoodDef } from '@frontier/shared';
 import { animate, div, flagOf, h, keepFocusOut, textOf, varOf } from '../dom.ts';
-import { iconClass } from '../icons/index.ts';
+import { goodIcon, iconClass } from '../icons/index.ts';
 import { cooldownText } from '../logic/format.ts';
 import { bestGood, useRefusal, type Quick } from '../logic/goods.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -47,7 +47,7 @@ export function createQuickSlots(ui: Ui, bar: HTMLElement): QuickSlots {
     textOf(div('hb__key', el))(ui.key(kind));
     const s = {
       kind, el, def: null as GoodDef | null, shown: '', time, count, sweep, sweeping: flagOf(el, 'is-sweeping'), cooling: flagOf(el, 'is-cooling'), poor: flagOf(el, 'is-poor'), empty: flagOf(el, 'is-empty'),
-      icon(id: string) { if (id !== s.shown) { s.shown = id; art.className = `quick__art ${iconClass('gd', id)}`; } },
+      icon(id: string) { if (id !== s.shown) { s.shown = id; art.className = `quick__art ${goodIcon(id)}`; } },
     };
     el.addEventListener('click', () => press(kind));
     ui.tips.attach(el, (into) => {

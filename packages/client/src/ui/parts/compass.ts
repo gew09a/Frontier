@@ -85,7 +85,7 @@ export function createCompass(ui: Ui, parent: HTMLElement, tracking: Tracking): 
   return {
     update(_dt, now) {
       const me = state.me;
-      const on = !!me && (!!state.world || state.zone === 'briarvale');
+      const on = !!me && (!!state.world || state.zone === 'briarvale' || state.zone === 'continent');
       shown(on);
       if (!on) return;
       const heading = headingOf(camera.matrixWorld.elements);
