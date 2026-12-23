@@ -21,4 +21,5 @@ const KINDS: readonly (readonly [RegExp, string])[] = [
   [/(serpent|worm|lizard|mirejaw|frog)/, 'k_scales'], [/(crab|scorpion|beetle)/, 'k_claws'], [/(osier|treant|strawman|hedge_|sprite)/, 'k_wood'], [/(fire|magma|cinder)/, 'k_flame'], [/(golem|stone_|elemental|rift_|ooze)/, 'k_stone'], [/snow_wolf/, 'wolf'],
   [/(pirate|clan|veldt|nomad|rime)/, 'k_rogue'],
 ];
-export const emblemOfBody = (body: string): string | undefined => KINDS.find(([re]) => re.test(body))?.[1];
+/** A hooded face for everybody else: whoever invents a body need not think of this list. */
+export const emblemOfBody = (body: string): string => KINDS.find(([re]) => re.test(body))?.[1] ?? 'k_rogue';

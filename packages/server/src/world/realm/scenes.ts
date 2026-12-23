@@ -1,9 +1,10 @@
-import { ENEMIES, PEOPLE, PLACES, TALES, addThreat, planOf, regionOf, resolveCollisions, wayBetween, type EnemyId, type PersonId, type TaleDef, type TaleGoal } from '@frontier/shared';
+import { ENEMIES, PEOPLE, PLACES, TALES, addThreat, planOf, regionOf, lengthOf, resolveCollisions, type EnemyId, type PersonId, type TaleDef, type TaleGoal } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { createEnemy, createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { stir } from '../../sim/regions.ts';
 import { addEntity, emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
 import { advance, openGoals } from '../vale/tales.ts';
+import { searchWay, type Search } from './path.ts';
 
 /**
  * Things that happen once somebody has set them going: a place to hold against waves of enemies, and somebody
@@ -23,7 +24,7 @@ export interface Scene {
   nextAt: number;
   /** Last time anybody of the crew was near and on their feet. */
   heldAt: number;
-  walker: { npc: number; who: PersonId; path: readonly { x: number; z: number }[]; next: number; walked: number; length: number; stuckAt: number } | null;
+  walker: { npc: number; who: PersonId; /** Null while they are still thinking about the way. */ search: Search | null; path: readonly { x: number; z: number }[]; next: number; walked: number; length: number; stuckAt: number } | null;
   thing: number | null;
   /** Over and done: still there for a moment, so that one sees them arrive. */
   goneAt: number | null;
@@ -35,6 +36,8 @@ const HOLD_M = 42, PATIENCE_MS = 12_000;
 /** Somebody who walks waits when their company is further behind than this. */
 const HEEL_M = 20;
 const WALK_MS = 3.7;
+/** Of every tick, while somebody looks for the way; and how deep they lie in the water when they have to swim. */
+const THINK_MS = 8, SWIM_M = 1.15;
 /** After the last one of a wave has fallen; and however it goes, the next one does not wait longer than this. */
 const BREATH_MS = 4000, WAVE_MS = 40_000;
 
@@ -62,12 +65,12 @@ export function beginEscort(zone: Zone, p: PlayerEntity, who: PersonId): boolean
   const home = [...zone.npcs.values()].find((e) => e.person?.id === who);
   if (!home) return false;
   const { goal, tale, i } = open, to = PLACES[goal.to], region = regionOf(goal.to), hub = region ? planOf(region)?.places.get(goal.to)?.hub : null, end = hub ? hub.square : to;
-  const s = create(zone, p, tale, i, goal, home.move), path = wayBetween(home.move, end), d = PEOPLE[who];
+  const s = create(zone, p, tale, i, goal, home.move), d = PEOPLE[who];
   realm.away.add(who);
   removeEntity(zone, home.id);
   const npc = createNpc(zone.nextId(), 'person', d.name, null, home.move.x, home.move.z, home.move.yaw, zone.collision, { person: d });
   addEntity(zone, npc);
-  s.walker = { npc: npc.id, who, path, next: 1, walked: 0, length: path.reduce((n, q, k) => (k ? n + Math.hypot(q.x - path[k - 1]!.x, q.z - path[k - 1]!.z) : 0), 0), stuckAt: zone.now };
+  s.walker = { npc: npc.id, who, search: searchWay(zone.collision, { x: home.move.x, z: home.move.z }, { x: end.x, z: end.z }), path: [], next: 1, walked: 0, length: 0, stuckAt: zone.now };
   realm.scenes.push(s);
   tell(zone, s, `Stay with ${d.name}`);
   return true;
@@ -122,6 +125,11 @@ function walk(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
   if (!e) return true;
   s.at.x = e.move.x; s.at.z = e.move.z;
   const stop = (): false => { e.spd = 0; return false; };
+  if (w.search) {
+    const path = w.search.advance(THINK_MS);
+    if (!path) return stop();
+    w.search = null; w.path = path; w.length = lengthOf(path); w.stuckAt = zone.now;
+  }
   // Set upon after equal parts of the way, and nobody walks on through a fight.
   if (s.foes.size > 0 || crew.length === 0) return stop();
   if (s.waves < s.goal.waves.length && w.walked > (w.length * (s.waves + 1)) / (s.goal.waves.length + 1)) { sendWave(zone, s, crew); tell(zone, s, `They have found ${e.name}`); return stop(); }
@@ -140,7 +148,7 @@ function walk(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
   // Round a tree rather than into it.
   const slide = gone < step * 0.4 ? resolveCollisions(zone.collision, e.move.x - (dz / d) * step, e.move.z + (dx / d) * step, 0.45) : p;
   e.move.yaw = Math.atan2(slide.x - e.move.x, slide.z - e.move.z);
-  e.move.x = slide.x; e.move.z = slide.z; e.move.y = zone.collision.height(slide.x, slide.z);
+  e.move.x = slide.x; e.move.z = slide.z; e.move.y = Math.max(zone.collision.height(slide.x, slide.z), (zone.collision.water?.(slide.x, slide.z)?.level ?? -Infinity) - SWIM_M);
   e.spd = WALK_MS;
   w.walked += step;
   zone.grid.update(e);
