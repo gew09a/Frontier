@@ -21,6 +21,8 @@ export interface DollOptions {
   ready?: boolean;
   /** False if the page around it turns him itself. */
   drag?: boolean;
+  /** Share of the picture that stays empty under the feet. */
+  floor?: number;
 }
 export interface Doll {
   /** Slot → look, as `visibleGear()` gives it. Null: the class as everybody knows it. */
@@ -37,7 +39,7 @@ export interface Doll {
 
 const FRAME_S = 1 / 30, STILL = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
 /** Tall enough for a plume, a staff head and a shouldered greatsword. */
-const TALL = 2.75, WIDE = 1.75;
+const TALL = 2.62, WIDE = 1.75;
 const NO_DOLL: Doll = { setLooks() {}, setWho() {}, turn() {}, resize() {}, drawn: false, dispose() {} };
 
 export function createDoll(canvas: HTMLCanvasElement, o: DollOptions): Doll {
@@ -66,8 +68,8 @@ export function createDoll(canvas: HTMLCanvasElement, o: DollOptions): Doll {
     w = nw; h = nh;
     gl.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); gl.setSize(w, h, false);
     camera.aspect = w / h;
-    const t = Math.tan((camera.fov * Math.PI) / 360), d = Math.max(TALL / 2 / t, WIDE / 2 / (t * camera.aspect));
-    camera.position.set(0, TALL * 0.47 + d * 0.09, d); camera.lookAt(0, TALL * 0.44, 0); camera.updateProjectionMatrix();
+    const t = Math.tan((camera.fov * Math.PI) / 360), low = o.floor ?? 0, all = Math.max(TALL / (1 - low), WIDE / camera.aspect), d = all / 2 / t, mid = all * (0.5 - low) - 0.16;
+    camera.position.set(0, mid + d * 0.09, d); camera.lookAt(0, mid, 0); camera.updateProjectionMatrix();
     since = FRAME_S;
   };
   const frame = (now: number): void => {

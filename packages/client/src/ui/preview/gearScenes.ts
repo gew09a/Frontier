@@ -1,4 +1,4 @@
-import { AREAS, PEOPLE, SETS, UNIQUES, emptyGear, equip, fullSet, makeUnique, mulberry32, rollItem, rollTable, type ArmorClass, type ClassId, type GearRole, type ItemInstance, type Rarity } from '@frontier/shared';
+import { AREAS, PEOPLE, SETS, TALES, UNIQUES, emptyGear, enderOf, equip, fullSet, makeUnique, mulberry32, rollItem, rollTable, type ArmorClass, type ClassId, type GearRole, type ItemInstance, type Rarity } from '@frontier/shared';
 import type { Fake } from './fake.ts';
 import type { Scene } from './scenes.ts';
 import { serveVale } from './valeServer.ts';
@@ -40,10 +40,10 @@ export const GEAR_SCENES: Record<string, Scene> = {
   } },
   /** The end of a quest that pays with a choice. */
   gift: { freeze: 900, run(f, at) {
-    const c = cls(), p = PEOPLE.hobb;
+    const c = cls(), id = q.get('tale') ?? 'wolves', d = TALES[`tale:${id}`]!, who = enderOf(d, c), p = PEOPLE[who];
     f.player(c, num('level', 6)); f.vale(p.x - 0.4, p.z + 3.2, { coins: 412 }); gearUp(f, c, 5, { empty: 4, bag: 3 });
-    const s = serveVale(f); s.put('hobb'); s.log([[q.get('tale') ?? 'wolves', 'ready', 0]], ['welcome', 'lesson', 'farm', 'boars', 'trapper']);
-    at(150, () => s.talk('hobb'));
+    const s = serveVale(f); s.put(who); s.log([[id, 'ready', 0]], ['welcome', 'lesson', 'farm', 'boars', 'trapper']);
+    at(150, () => s.talk(who));
     at(320, () => { if (document.querySelector('.win--talk .talk__page')?.hasAttribute('hidden')) document.querySelector<HTMLElement>('.win--talk .offer')?.click(); });
   } },
   armourer: { freeze: 900, run(f, at) {
@@ -59,6 +59,6 @@ export const GEAR_SCENES: Record<string, Scene> = {
   gearbank: { freeze: 900, run(f, at) {
     const c = cls(), level = num('level', 20);
     f.player(c, level); f.state.self.combat = false; gearUp(f, c, level, { bag: 18 });
-    at(150, () => { const rng = mulberry32(3); let k = 0; const items: ItemInstance[] = []; while (items.length < 33) items.push(...rollTable('elite', { level: 3 + items.length, classId: c, rng, uid: () => `bank:${k++}` })); f.state.bank = { items, size: 80 }; f.bus.emit({ e: 'local:bank' }); });
+    at(150, () => { const rng = mulberry32(3); let k = 0; const items: ItemInstance[] = []; while (items.length < 33) items.push(...rollTable('elite', { level: 3 + items.length, classId: c, rng, uid: () => `bank:${k++}` })); f.state.bank = { items, size: 64 }; f.bus.emit({ e: 'local:bank' }); });
   } },
 };

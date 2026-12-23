@@ -3,7 +3,7 @@ import type { Rarity } from './types.ts';
 /** Places in the bag. Gear only: goods stack and take no room. */
 export const INVENTORY_SIZE = 40;
 /** Bank places per character, reached at the storehouse of any settlement. Like the bag, never touched by a lost siege. */
-export const BANK_SIZE = 80;
+export const BANK_SIZE = 64;
 
 /** On dark. On parchment the client has inks of its own (css/windows.css). */
 export const RARITY: Readonly<Record<Rarity, { name: string; color: string }>> = {

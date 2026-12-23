@@ -21,6 +21,9 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
   const win = ui.windows.create({ id: 'character', title: 'Character', group: 'left', onOpen: () => { dirty = true; stage(); }, onClose: () => ui.tips.hide() });
   const who = div('who', win.body), emblem = div('who__emblem ic', who), whoText = div('who__text', who);
   const name = textOf(div('who__name', whoText)), role = textOf(div('who__role', whoText));
+  const wish = div('who__wish', who);
+  div('', wish, 'I look for');
+  const roles = div('stats__roles', wish);
   const ilvl = div('who__ilvl', who), ilvlText = textOf(div('who__ilvln', ilvl));
   div('', ilvl, 'item level');
   ui.tips.attach(ilvl, (into) => { tipTitle(into, 'Average item level'); tipText(into, 'Over all sixteen places. An empty one counts as nothing.'); return true; }, 'right');
@@ -89,8 +92,7 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
   group('To mend');
   const spirit = stat('spirit', fromGear('spirit'));
 
-  group('I look for');
-  const roles = div('stats__roles', stats), buttons = new Map<GearRole, HTMLButtonElement>();
+  const buttons = new Map<GearRole, HTMLButtonElement>();
   let rolesFor = '';
   const drawRoles = (): void => {
     const c = state.classId;

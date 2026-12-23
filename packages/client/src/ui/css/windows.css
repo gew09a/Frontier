@@ -54,17 +54,18 @@
 .who__emblem { width: 52px; height: 52px; }
 .who__name { font: 700 22px/1.15 var(--serif); }
 .who__role { color: var(--on-parch-dim); }
-.who__ilvl { margin-left: auto; text-align: center; font-size: 12.5px; line-height: 1.1; color: var(--on-parch-dim); }
+.who__wish { margin-left: auto; font-size: 12.5px; line-height: 1.1; color: var(--on-parch-dim); }
+.who__ilvl { width: 74px; text-align: center; font-size: 12.5px; line-height: 1.1; color: var(--on-parch-dim); }
 .who__ilvln { font: 700 24px/1 var(--serif); color: var(--on-parch); }
 
 /* The sheet: a figure between two rows of what it wears, and beside it what that adds up to. */
-.sheet { display: grid; grid-template-columns: 1fr 184px; gap: 15px; padding-top: 11px; }
-.doll { display: grid; grid-template-columns: 50px 1fr 50px; gap: 7px; }
+.sheet { display: grid; grid-template-columns: 1fr 184px; gap: 15px; padding-top: 9px; }
+.doll { display: grid; grid-template-columns: 46px 1fr 46px; gap: 7px; }
 .doll__col { display: grid; align-content: space-between; }
-.hud .cell--worn { width: 50px; height: 50px; }
-.cell--worn .cell__ghost { inset: 10px; opacity: .3; }
+.hud .cell--worn { width: 46px; height: 46px; }
+.cell--worn .cell__ghost { inset: 9px; opacity: .3; }
 .cell--worn.is-taken { opacity: .55; }
-.doll__mid { position: relative; height: 398px; overflow: hidden; border: 2.5px solid var(--ink); background: radial-gradient(ellipse at 50% 96%, rgb(255 170 90 / .3), transparent 58%), radial-gradient(ellipse at 34% 18%, #6b6273, #3a3140 62%, #241b29); box-shadow: inset 0 3px 0 rgb(255 243 216 / .12), inset 0 -26px 34px rgb(20 12 26 / .5); }
+.doll__mid { position: relative; height: 346px; overflow: hidden; border: 2.5px solid var(--ink); background: radial-gradient(ellipse at 50% 96%, rgb(255 170 90 / .3), transparent 58%), radial-gradient(ellipse at 34% 18%, #6b6273, #3a3140 62%, #241b29); box-shadow: inset 0 3px 0 rgb(255 243 216 / .12), inset 0 -26px 34px rgb(20 12 26 / .5); }
 .doll__figure { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 .doll__figure:active { cursor: grabbing; }
 .doll__mid:not(.is-live) .doll__figure { visibility: hidden; }
@@ -72,14 +73,14 @@
 .doll__hands .cell { pointer-events: auto; box-shadow: 0 0 0 2px rgb(20 12 26 / .5); }
 
 .stats { display: grid; align-content: start; }
-.stats__h { margin: 7px 0 2px; font: 700 15px/1.25 var(--serif); color: var(--on-parch); border-bottom: 2px solid var(--parch-lo); }
+.stats__h { margin: 5px 0 1px; font: 700 14.5px/1.2 var(--serif); color: var(--on-parch); border-bottom: 2px solid var(--parch-lo); }
 .stats__h:first-child { margin-top: 0; }
-.stats__row { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; padding: 2.5px 0; }
+.stats__row { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; padding: 1.5px 0; }
 .stats__row:hover { background: rgb(255 243 216 / .3); }
 .stats__k { font-weight: 700; }
 .stats__v { font: 700 16px/1.15 var(--sans); text-align: right; }
-.stats__note { grid-column: 1 / 3; margin-top: -1px; font-size: 12px; line-height: 1.2; color: var(--on-parch-dim); }
-.stats__roles { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.stats__note { grid-column: 1 / 3; margin-top: -2px; font-size: 12px; line-height: 1.15; color: var(--on-parch-dim); }
+.stats__roles { display: flex; gap: 5px; margin-top: 4px; }
 .hud .pick { padding: 2px 9px; font-size: 13px; color: var(--on-parch); background: linear-gradient(var(--dip-hi) 0 45%, var(--dip) 45%); border: 2.5px solid var(--ink); }
 .hud .pick.is-on { background: var(--pick); }
 
