@@ -56,12 +56,11 @@ function deadTree(v: number): Prop {
   for (let i = 0; i < 9; i++) { const y = 1.7 + i * 0.36, a = i * 2.4 + q(), l = 1.8 - i * 0.12; limbs.push(vine([[0.05, y, 0.1], [Math.sin(a) * l * 0.5, y + 0.4, Math.cos(a) * l * 0.5], [Math.sin(a + 0.3) * l, y + 0.5 + q() * 0.7, Math.cos(a + 0.3) * l]], [0.1, 0.06, 0.012], 5, 3)); }
   return [part(join(...limbs), { c: '#3f362c', v: 0.06, surf: 'bark' })];
 }
-/** Flat things: they lie on the floor, a finger thick. */
-const puddle = (v: number): Prop => { const q = dice(v + 330), n = 18; return [part(warp(loft([{ y: 0.004, r: 0.95 }, { y: 0.012, r: 0.9 }], { n }), (x, y, z) => { const a = Math.atan2(x, z), k = 1 + 0.24 * Math.sin(a * 3 + v) + 0.12 * Math.sin(a * 5 + q() * 0.02); return [x * k * 1.25, y, z * k * 0.8]; }), { c: '#1a2426', v: 0, top: 0, surf: 'none' })]; };
+/** Flat: it lies on the floor, a finger thick. */
 const stainOn = (v: number): Prop => [part(warp(loft([{ y: 0.004, r: 0.8 }, { y: 0.01, r: 0.76 }], { n: 20 }), (x, y, z) => { const a = Math.atan2(x, z), k = 1 + 0.3 * Math.sin(a * 4 + v * 2) + 0.2 * Math.sin(a * 7); return [x * k, y, z * k]; }), { c: v ? '#14161f' : '#33161a', v: 0, top: 0, surf: 'none' })];
 const rope = (): Prop => [part(tube([[0, 0, 0], [0.05, -2.2, 0.03], [-0.03, -4.4, 0]], [0.03, 0.03, 0.03], 5), { c: '#64553c', surf: 'cloth' }), part(xf(cloth({ w0: 0.1, w1: 0.16, len: 0.24, cols: 2, rows: 2 }), { p: [-0.03, -4.36, 0] }), { c: '#64553c', surf: 'cloth' })];
 
 export const REMAINS: Readonly<Record<string, Piece>> = {
   bone_wall: { variants: 2, bake: true, build: boneWall }, bone_heap: { variants: 2, build: boneHeap }, bones: { variants: 2, hide: 34, build: bones }, skull: { hide: 24, build: skull },
-  bell: { bake: true, build: bell }, bell_frame: { bake: true, build: bellFrame }, chains: { bake: true, build: chains }, moss: { variants: 2, build: moss }, roots: { bake: true, build: roots }, reeds: { variants: 3, hide: 60, build: reeds }, cobweb: { variants: 2, hide: 26, build: cobweb }, ivy: { variants: 2, bake: true, build: ivy }, tree_dead: { variants: 2, bake: true, build: deadTree }, puddle: { variants: 2, build: puddle }, stain: { variants: 2, build: stainOn }, rope: { build: rope },
+  bell: { bake: true, build: bell }, bell_frame: { bake: true, build: bellFrame }, chains: { bake: true, build: chains }, moss: { variants: 2, build: moss }, roots: { bake: true, build: roots }, reeds: { variants: 3, hide: 60, build: reeds }, cobweb: { variants: 2, hide: 26, build: cobweb }, ivy: { variants: 2, bake: true, build: ivy }, tree_dead: { variants: 2, bake: true, build: deadTree }, stain: { variants: 2, build: stainOn }, rope: { build: rope },
 };

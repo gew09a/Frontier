@@ -16,6 +16,7 @@ function crew(f: Fake): void {
 /** Inside, at a place, with this much behind one. */
 function inside(f: Fake, x: number, z: number, o: Partial<WireDungeon> = {}): void {
   const { state } = f as unknown as { state: Record<string, unknown> };
+  f.state.self.combat = false;
   state.zone = id; state.zoneDef = dungeonZone(def);
   f.stand(x, z);
   const now = f.state.serverNow();

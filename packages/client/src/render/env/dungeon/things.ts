@@ -13,8 +13,9 @@ import { styleOf } from './styles.ts';
  * Furniture: one draw call for the whole dungeon. Big things and lamps are painted with the light of the
  * very place they stand in, small ones get one shade each and share their shape.
  */
-interface Item { id: number; x: number; z: number; hide: number; room: string; shown: boolean }
-export interface Things { readonly mesh: THREE.BatchedMesh; /** Show what is near and in one of these rooms. */ refresh(x: number, z: number, rooms: ReadonlySet<string>): void; dispose(): void }
+interface Item { id: number; x: number; z: number; hide: number; room: string; near: boolean; shown: boolean; /** Hangs on a wall and looks that way: from behind the wall one does not see it. */ wall: { nx: number; nz: number } | null }
+const ON_WALLS: ReadonlySet<string> = new Set(['window', 'rose_window', 'torch', 'lamp', 'niche', 'banner', 'net', 'sign', 'ivy', 'hearth', 'bookcase', 'bone_wall', 'stall', 'statue']);
+export interface Things { readonly mesh: THREE.BatchedMesh; /** Show what is near and in one of these rooms. */ refresh(x: number, z: number, rooms: ReadonlySet<string>): void; /** Where the camera is. */ eye(at: THREE.Vector3): void; dispose(): void }
 
 const FAR = 85, up = new THREE.Vector3(0, 1, 0);
 const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), N = new THREE.Vector3(), C = new THREE.Color(), L = new Float32Array(3);
@@ -43,6 +44,8 @@ export function paintLight(geo: THREE.BufferGeometry, at: LightAt, m: THREE.Matr
   return out;
 }
 
+/** Is there rock behind it? */
+const againstWall = (g: DungeonGround, q: PropDef): boolean => { const yaw = q.yaw ?? 0; return !g.inside(q.x - Math.sin(yaw) * 1.1, q.z - Math.cos(yaw) * 1.1); };
 const WAYS = [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]] as const;
 
 export function* thingSteps(def: DungeonDef, g: DungeonGround, roofs: readonly Roof[], at: LightAt): Steps<Things> {
@@ -75,13 +78,18 @@ export function* thingSteps(def: DungeonDef, g: DungeonGround, roofs: readonly R
       C.multiplyScalar(1.15);
     }
     mesh.setColorAt(id, C);
-    items.push({ id, x: P.x, z: P.z, hide: o.piece.hide ?? FAR, room: o.room, shown: true });
+    items.push({ id, x: P.x, z: P.z, hide: o.piece.hide ?? FAR, room: o.room, near: true, shown: true, wall: ON_WALLS.has(o.q.kind) && againstWall(g, o.q) ? { nx: Math.sin(o.q.yaw ?? 0), nz: Math.cos(o.q.yaw ?? 0) } : null });
     if (work > 1500) { work = 0; yield 0.5 + (i / list.length) * 0.5; }
   }
   for (const geo of shapes.values()) geo.dispose();
+  const eye = new THREE.Vector3();
+  let hasEye = false;
+  const look = (): void => { for (const it of items) if (it.wall) show(it, it.near && (!hasEye || (eye.x - it.x) * it.wall.nx + (eye.z - it.z) * it.wall.nz > -0.6)); };
+  const show = (it: Item, on: boolean): void => { if (on !== it.shown) { it.shown = on; mesh.setVisibleAt(it.id, on); } };
   return {
     mesh,
-    refresh(x, z, rooms) { for (const it of items) { const want = rooms.has(it.room) && Math.hypot(it.x - x, it.z - z) < it.hide; if (want !== it.shown) { it.shown = want; mesh.setVisibleAt(it.id, want); } } },
+    refresh(x, z, rooms) { for (const it of items) { it.near = rooms.has(it.room) && Math.hypot(it.x - x, it.z - z) < it.hide; show(it, it.near && it.shown); if (it.near && !it.wall) show(it, true); } look(); },
+    eye(at) { eye.copy(at); hasEye = true; look(); },
     dispose() { mesh.dispose(); },
   };
 }

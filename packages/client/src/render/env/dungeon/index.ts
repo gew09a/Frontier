@@ -64,7 +64,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   const sky = createSky({ zenith: '#3c4850', mid: '#56636a', horizon: '#66727a', smoke: '#333c43', furnace: '#66727a', cover: 1 });
   sky.scale.setScalar(2);
   // Whatever one glimpses past the walls is rock, not weather: the sky is only there where one looks up.
-  const rock = new THREE.Mesh(new THREE.CylinderGeometry(230, 230, 170, 24, 1, true).translate(0, 25, 0), new THREE.MeshBasicMaterial({ color: '#0b1012', side: THREE.BackSide, fog: false })), below = new THREE.Mesh(new THREE.CircleGeometry(232, 24).rotateX(-Math.PI / 2), rock.material);
+  const rock = new THREE.Mesh(new THREE.CylinderGeometry(230, 230, 80, 24, 1, true).translate(0, -12, 0), new THREE.MeshBasicMaterial({ color: '#0b1012', side: THREE.DoubleSide, fog: false })), below = new THREE.Mesh(new THREE.CircleGeometry(232, 24).rotateX(-Math.PI / 2), rock.material);
   below.position.y = -34; rock.add(below);
   object.add(rock, things.mesh, gates.object, water.object, air.object, sky, rig.group, live.object);
 
@@ -88,7 +88,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
       water.set(next?.pools ?? {});
       state = next; clock = now;
     },
-    eye(at) { eye.copy(at); hasEye = true; },
+    eye(at) { eye.copy(at); hasEye = true; things.eye(at); },
     update(dt, timeSec, focus) {
       const { x, y, z } = focus;
       worldUniforms.uTime.value = timeSec;

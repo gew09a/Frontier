@@ -1,4 +1,4 @@
-import { ABILITIES, abilitiesForClass, AREAS, CLASSES, type AreaId, type NodeId } from '@frontier/shared';
+import { ABILITIES, abilitiesForClass, AREAS, CLASSES, DUNGEONS, type AreaId, type NodeId } from '@frontier/shared';
 import type { ActionId } from '../../input/bindings.ts';
 import { animate, div, h, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
@@ -93,6 +93,12 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     named = state.zone;
     if (state.zone === 'frontier') zoneAt = performance.now() + 1500; else card(state.zoneDef.name);
   };
+  ui.on('local:dungeon', ({ was }) => {
+    const d = state.dungeon;
+    if (!d || d.endedAt === null || !was || was.endedAt !== null) return;
+    const s = Math.round((d.endedAt - d.startedAt) / 1000), down = Object.values(d.bosses).filter((b) => b === 'down').length;
+    card(DUNGEONS[d.id].ending, `${DUNGEONS[d.id].name}, done in ${Math.floor(s / 60)} minutes ${s % 60} seconds. ${down} of ${Object.keys(d.bosses).length} laid to rest`, 'found');
+  });
   let node: NodeId | null = null;
   const visited = new Set<NodeId>();
   const watchNode = (now: number) => {

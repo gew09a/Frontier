@@ -245,6 +245,8 @@ export interface DungeonDef {
   name: string;
   /** Said when one walks in. */
   blurb: string;
+  /** Said when the last boss is down. */
+  ending: string;
   levels: readonly [number, number];
   /** Where on the continent it is (Site.id), and where people stand after coming out, from the site. */
   site: string;

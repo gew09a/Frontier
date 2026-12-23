@@ -14,7 +14,7 @@ interface Source { c: readonly [number, number, number]; k: number; reach: numbe
 const SOURCES: Readonly<Record<string, Source>> = {
   candles: { c: WAX, k: 0.95, reach: 6, up: 0.5, flame: 0.55 }, candle_stand: { c: WAX, k: 1.15, reach: 7.5, up: 1.7, flame: 0.7 }, torch: { c: FIRE, k: 1.7, reach: 11, up: 0.5, flame: 1.1, out: 0.45 }, lamp: { c: WAX, k: 1.25, reach: 9, up: 0, flame: 0.7, out: 0.35 },
   brazier: { c: FIRE, k: 1.7, reach: 10, up: 1.3, flame: 1.3 }, chandelier: { c: WAX, k: 1.35, reach: 12, up: -0.2, flame: 0.8 }, hearth: { c: FIRE, k: 1.6, reach: 10, up: 0.6, flame: 0, out: 1 },
-  window: { c: DAY, k: 1.25, reach: 13, up: 0, flame: 0, out: 1.4 }, rose_window: { c: [0.75, 0.72, 0.95], k: 2, reach: 20, up: 0, flame: 0, out: 2.5 }, ray: { c: DAY, k: 2.1, reach: 9, up: 1.6, flame: 0 }, bell: { c: DEEP, k: 2.1, reach: 17, up: 2.4, flame: 0 },
+  window: { c: DAY, k: 1.25, reach: 13, up: 0, flame: 0, out: 1.4 }, rose_window: { c: [0.75, 0.72, 0.95], k: 2, reach: 20, up: 0, flame: 0, out: 2.5 }, ray: { c: DAY, k: 1.35, reach: 10, up: 1.6, flame: 0 }, bell: { c: DEEP, k: 2.1, reach: 17, up: 2.4, flame: 0 },
 };
 
 export function lampsOf(def: DungeonDef, id: DungeonId): Lamp[] {

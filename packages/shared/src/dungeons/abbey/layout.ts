@@ -12,7 +12,7 @@ export const ROOMS: readonly RoomDef[] = [
   room('porch', 'The Porch', 1, 8.5, 'broken', 'church', 'rain'),
   room('parlour', 'The Parlour', 1, 5.6, 'timber', 'house', 'drip'),
   room('cloister', 'The Cloister', 1, 4.6, 'vault', 'cloister', 'water'),
-  room('garth', 'The Garth', 1, 9.5, 'open', 'garth', 'rain'),
+  room('garth', 'The Garth', 1, 13, 'open', 'garth', 'rain'),
   room('refectory', 'The Refectory', 1, 9, 'timber', 'hall', 'drip'),
   room('cellar_stair', 'The Kitchen Stair', 0, 3.4, 'barrel', 'crypt', 'drip'),
   room('cellar', 'The Cellar', 0, -0.4, 'barrel', 'cellar', 'water'),

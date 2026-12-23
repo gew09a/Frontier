@@ -91,6 +91,9 @@ export interface Water {
   dispose(): void;
 }
 const CELL = 1.5;
+const watery = (look: Look): THREE.ShaderMaterial => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...lampUniforms, uTime: worldUniforms.uTime, uDeep: { value: new THREE.Color(look.deep) }, uShallow: { value: new THREE.Color(look.shallow) }, uGlow: { value: new THREE.Color(look.glow ?? '#000000') }, uFog: { value: new THREE.Color() }, uAlpha: { value: look.alpha }, uRipple: { value: look.ripple }, uShine: { value: look.glow ? 1 : 0 }, uAlarm: { value: 0 }, uRise: { value: 0 }, uFogNear: { value: 10 }, uFogFar: { value: 60 } } });
+
+const haze = (u: Record<string, THREE.IUniform>, fog: THREE.Color, near: number, far: number): void => { (u.uFog!.value as THREE.Color).copy(fog); u.uFogNear!.value = near; u.uFogFar!.value = far; };
 
 export function createHallWater(def: DungeonDef, g: DungeonGround, light: LightAt): Water {
   const object = new THREE.Group(), pools: Pool[] = [], l = new Float32Array(3);
@@ -114,11 +117,28 @@ export function createHallWater(def: DungeonDef, g: DungeonGround, light: LightA
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('aLit', new THREE.Float32BufferAttribute(lit, 3)); geo.setAttribute('aWet', new THREE.Float32BufferAttribute(wet, 1));
     geo.setIndex(idx); geo.computeBoundingSphere();
-    const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...lampUniforms, uTime: worldUniforms.uTime, uDeep: { value: new THREE.Color(look.deep) }, uShallow: { value: new THREE.Color(look.shallow) }, uGlow: { value: new THREE.Color(look.glow ?? '#000000') }, uFog: { value: new THREE.Color() }, uAlpha: { value: look.alpha }, uRipple: { value: look.ripple }, uShine: { value: look.glow ? 1 : 0 }, uAlarm: { value: 0 }, uRise: { value: 0 }, uFogNear: { value: 10 }, uFogFar: { value: 60 } } });
+    const mat = watery(look);
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = `water:${p.id}`; mesh.position.y = y0; mesh.renderOrder = film ? 1 : 2;
     object.add(mesh);
     pools.push({ id: p.id, mesh, mat, rooms, still: y0, wire: null });
+  }
+  // Puddles: the same water, a finger deep, thinning out toward its edge.
+  const wet: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial; room: string }[] = [];
+  for (const q of def.props) {
+    const room = g.roomAt(q.x, q.z)?.id;
+    if (q.kind !== 'puddle' || !room) continue;
+    const s = q.s ?? 1, yaw = q.yaw ?? 0, y = g.height(q.x, q.z) + 0.02, pos: number[] = [], lit: number[] = [], edge: number[] = [], idx: number[] = [], N = 26;
+    light(q.x, y + 0.1, q.z, 0, 1, 0, room, l);
+    for (const [ring, k] of [[0, 1], [0.72, 0.95], [1, 0]] as const) for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2, r = s * 1.15 * ring * (1 + 0.24 * Math.sin(a * 3 + q.x) + 0.14 * Math.sin(a * 5 + q.z)), px = Math.sin(a) * r * 1.35, pz = Math.cos(a) * r * 0.85, x = q.x + px * Math.cos(yaw) + pz * Math.sin(yaw), z = q.z - px * Math.sin(yaw) + pz * Math.cos(yaw);
+      pos.push(x, y, z); lit.push(l[0]!, l[1]!, l[2]!); edge.push(g.inside(x, z) ? k : 0);
+    }
+    for (let j = 0; j < 2; j++) for (let i = 0; i < N; i++) { const a = j * N + i, b = j * N + ((i + 1) % N); idx.push(a, b, b + N, a, b + N, a + N); }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('aLit', new THREE.Float32BufferAttribute(lit, 3)); geo.setAttribute('aWet', new THREE.Float32BufferAttribute(edge, 1)); geo.setIndex(idx); geo.computeBoundingSphere();
+    const mat = watery({ ...LOOKS.film!, alpha: 0.72 }), mesh = new THREE.Mesh(geo, mat);
+    mesh.renderOrder = 1; object.add(mesh); wet.push({ mesh, mat, room });
   }
   return {
     object,
@@ -130,11 +150,12 @@ export function createHallWater(def: DungeonDef, g: DungeonGround, light: LightA
         u.uRise!.value += (speed - u.uRise!.value) * Math.min(1, dt * 4);
         const a = p.wire?.alarm, warned = a && now >= a[0] && now < a[1] + 400 ? 0.35 + 0.65 * Math.min(1, (now - a[0]) / Math.max(1, a[1] - a[0])) : 0;
         u.uAlarm!.value += (warned - u.uAlarm!.value) * Math.min(1, dt * 6);
-        (u.uFog!.value as THREE.Color).copy(fog); u.uFogNear!.value = near; u.uFogFar!.value = far;
+        haze(u, fog, near, far);
       }
+      for (const p of wet) haze(p.mat.uniforms, fog, near, far);
     },
-    refresh(rooms) { for (const p of pools) p.mesh.visible = [...p.rooms].some((r) => rooms.has(r)); },
+    refresh(rooms) { for (const p of wet) p.mesh.visible = rooms.has(p.room); for (const p of pools) p.mesh.visible = [...p.rooms].some((r) => rooms.has(r)); },
     level: (id) => pools.find((p) => p.id === id)?.mesh.position.y ?? null,
-    dispose() { for (const p of pools) { p.mesh.geometry.dispose(); p.mat.dispose(); } },
+    dispose() { for (const p of [...pools, ...wet]) { p.mesh.geometry.dispose(); p.mat.dispose(); } },
   };
 }

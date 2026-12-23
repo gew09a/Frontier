@@ -26,8 +26,8 @@ export const PACKS: readonly PackDef[] = [
   { id: 'rim_east', room: 'crossing', x: 13.6, z: -13, yaw: S, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'bell_thrall', dx: 0.6, dz: -2 }, { enemy: 'drowned_cantor', dx: -0.6, dz: -3.6, level: 12, from: 3 }] },
   { id: 'rim_south', room: 'crossing', x: -8, z: 3.8, yaw: E, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'drowned_novice', dx: -1.8, dz: 0.8, level: 12 }, { enemy: 'drowned_novice', dx: -1.8, dz: -0.8, level: 12 }, { enemy: 'bell_thrall', dx: -3.4, dz: 0, from: 3 }] },
   { id: 'choir_guard', room: 'choir', x: 0, z: -34, yaw: S, members: [{ enemy: 'crypt_warden', dx: 0, dz: 0 }, { enemy: 'vigil_flame', dx: -3.6, dz: -2.4, level: 12 }, { enemy: 'vigil_flame', dx: 3.6, dz: -2.4, level: 12, from: 2 }, { enemy: 'drowned_cantor', dx: 0, dz: -3.6, level: 12, from: 4 }] },
-  { id: 'aisle_west', room: 'nave', x: -9.4, z: 40, yaw: N, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'drowned_cantor', dx: 0.6, dz: 2.4, level: 12 }, { enemy: 'bell_thrall', dx: 1.6, dz: 0.4, from: 3 }] },
-  { id: 'aisle_east', room: 'nave', x: 9.4, z: 45, yaw: N, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0, level: 12 }, { enemy: 'drowned_novice', dx: -1.4, dz: 1.4, level: 12 }, { enemy: 'drowned_novice', dx: 0.4, dz: 2, level: 12 }, { enemy: 'drowned_brother', dx: -1.6, dz: -0.6, level: 12, from: 3 }] },
+  { id: 'aisle_west', room: 'nave', x: -9.4, z: 15.5, yaw: N, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'drowned_cantor', dx: 0.6, dz: 2.4, level: 12 }, { enemy: 'bell_thrall', dx: 1.6, dz: 0.4, from: 3 }] },
+  { id: 'aisle_east', room: 'nave', x: 9.4, z: 18.5, yaw: N, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0, level: 12 }, { enemy: 'drowned_novice', dx: -1.4, dz: 1.4, level: 12 }, { enemy: 'drowned_novice', dx: 0.4, dz: 2, level: 12 }, { enemy: 'drowned_brother', dx: -1.6, dz: -0.6, level: 12, from: 3 }] },
   // Under it.
   { id: 'ossuary_1', room: 'ossuary', x: -36, z: 14, yaw: E, members: [{ enemy: 'bell_thrall', dx: 0, dz: 0 }, { enemy: 'drowned_brother', dx: -1.6, dz: 1.6, level: 12 }, { enemy: 'drowned_novice', dx: -1.6, dz: -1.4, level: 12, from: 2 }, { enemy: 'drowned_cantor', dx: -3, dz: 0, level: 12, from: 3 }] },
   { id: 'ossuary_2', room: 'ossuary', x: -41, z: 26, yaw: N, members: [{ enemy: 'drowned_cantor', dx: 0, dz: 1.4, level: 12 }, { enemy: 'drowned_novice', dx: -1.6, dz: 0, level: 12 }, { enemy: 'drowned_novice', dx: 1.6, dz: 0, level: 12 }, { enemy: 'bell_thrall', dx: 0, dz: -1.4, from: 3 }] },
@@ -93,7 +93,7 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'precentor', enemy: 'precentor', room: 'nave', x: 0, z: 17, yaw: S, seals: ['rood_middle', 'rood_west', 'rood_east', 'great_door'], enrageMs: [460_000, 360_000, 320_000], loot: 'precentor',
+    id: 'precentor', enemy: 'precentor', room: 'nave', x: 0, z: 32, yaw: N, seals: ['rood_middle', 'rood_west', 'rood_east', 'great_door'], enrageMs: [460_000, 360_000, 320_000], loot: 'precentor',
     phases: [
       { below: 1, every: [{ ms: [27_000, 25_000, 23_000], first: 13_000, do: [{ t: 'say', text: 'Two by two. Mind the step.' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: row([2, 3]) }], [{ t: 'hazard', runs: row([4, 5]) }], [{ t: 'hazard', runs: row([1, 2]) }], [{ t: 'hazard', runs: row([5, 6]) }]] }] }] },
       { below: 0.7, enter: [{ t: 'say', text: 'Choir. From the top.' }, { t: 'summon', enemy: 'chorister', count: [2, 3, 4], at: ['stall_1', 'stall_2', 'stall_3', 'stall_4', 'stall_5'], idle: true }, { t: 'aura', aura: 'harmony', on: 'boss' }], every: [{ ms: [26_000, 24_000, 21_000], first: 15_000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: row([1, 2]) }], [{ t: 'hazard', runs: row([3, 4]) }], [{ t: 'hazard', runs: row([5, 6]) }]] }] }] },

@@ -31,7 +31,10 @@ export function createHallMap(ui: Ui, mount: HTMLElement): Part {
     for (const r of def.rooms) {
       if (!seen.has(r.id) || /stair|door|screen/.test(r.id)) continue;
       const m = s.middle(r.id), e = div(`hallmap__room ${r.storey === low ? 'is-low' : r.storey > low + 1 ? 'is-high' : ''}`, pins, r.name.replace(/^The /, ''));
-      e.style.left = `${m.x * k}px`; e.style.top = `${m.y * k}px`;
+      const boss = def.bosses.find((b) => b.room === r.id), skull = boss ? s.to(boss.x, boss.z + 3) : null;
+      // A name and a skull in the same place are neither.
+      const up = skull && Math.abs(skull.y - m.y) * k < 26 && Math.abs(skull.x - m.x) * k < 60 ? skull.y * k - 24 : m.y * k;
+      e.style.left = `${m.x * k}px`; e.style.top = `${up}px`;
     }
     for (const b of def.bosses) if (seen.has(b.room)) pin(b.x, b.z + 3, `hallmap__pin is-boss ${d.bosses[b.id] === 'down' ? 'is-down' : ''}`);
     const start = def.checkpoints[0]!, camp = def.checkpoints.find((c) => c.id === d.checkpoint)!;

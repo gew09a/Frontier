@@ -161,6 +161,9 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props'>,
         const ia = sample(a, -1), ib = sample(b, -1), oa = sample(a, 1), ob = sample(b, 1), gap = (ia + ib - oa - ob) / 2;
         // Told once, by the higher side.
         if (gap > LEDGE) ledges.push({ ax: a[0], az: a[1], bx: b[0], bz: b[1], nx: e.nx, nz: e.nz, hiA: ia, hiB: ib, loA: oa, loB: ob, room: p.def.room });
+        // Round a hole in the middle of a floor that has no side there: the hole tells it.
+        const q = gap < -LEDGE ? pieceAt(mx + ox, mz + oz) : null;
+        if (q && depthIn(q, mx, mz) > 0.15) ledges.push({ ax: a[0], az: a[1], bx: b[0], bz: b[1], nx: -e.nx, nz: -e.nz, hiA: oa, hiB: ob, loA: ia, loB: ib, room: q.def.room });
       }
     }
   }

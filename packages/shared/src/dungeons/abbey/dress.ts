@@ -29,6 +29,8 @@ put('well', WELL.x, WELL.z); pair('statue_broken', 4.6, 24.6, 36); pair('tree_de
 for (const [x, z, s] of [[27, 24.6, 1], [31.4, 42.8, 1.2], [45.6, 30, 1], [26.4, 38.4, 1.3], [41, 25.2, 0.9], [45.4, 44, 1.1], [30.4, 29.4, 0.8]] as const) put('reeds', x, z, x, { s });
 for (const [x, z, a] of [[18.06, 30, Q], [18.06, 40, Q], [53.94, 26, -Q], [53.94, 42, -Q], [28, 51.94, Math.PI], [44, 51.94, Math.PI], [30, 16.06, 0], [40, 16.06, 0]] as const) put('lamp', x, z, a, { lift: 2.1 });
 for (const [x, z, a] of [[18.1, 35, Q], [53.9, 31, -Q], [36, 16.1, 0], [36, 51.9, Math.PI], [25, 16.1, 0], [53.9, 47, -Q]] as const) put('niche', x, z, a, { lift: 1 });
+for (const t of [27.4, 32.2, 39.8, 44.6]) { put('window', t, 22.04, 0, { lift: 9.6 }); put('window', t, 45.96, Math.PI, { lift: 9.6 }); }
+for (const t of [26, 31, 37, 42]) { put('window', 24.04, t, Q, { lift: 9.6 }); put('window', 47.96, t, -Q, { lift: 9.6 }); }
 put('net', 53.9, 38.6, -Q, { lift: 1.2 }); put('crate', 52.8, 51, 0.4); put('barrel', 51.6, 51.2); put('moss', 19, 51, 0, { s: 1.4 }); put('moss', 53, 17, 0, { s: 1.4 }); put('ray', 36, 34, 0.2, { s: 2 }); put('ivy', 23.4, 21.5, 2.3, { lift: 1 });
 
 // ── The refectory ──
