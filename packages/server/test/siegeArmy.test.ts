@@ -13,7 +13,7 @@ import { waveCap } from '../src/world/siegeWaves.ts';
 import { siegeOverview, wireSiege } from '../src/world/siegeWire.ts';
 import type { Arena, SimPlayer } from '../../../tests/bots/arena.ts';
 import { GOOD, PLAY } from '../../../tests/bots/rotations.ts';
-import { dress } from '../../../tests/bots/balance.ts';
+import { dress, fitForGroup } from '../../../tests/bots/balance.ts';
 import { setLevel } from '../src/sim/combat/progression.ts';
 import { besieged, last, type Field } from './siegeField.ts';
 
@@ -242,7 +242,7 @@ describe('Morghul', () => {
     const { a, w, s, team } = besieged(1, 5);
     setNode(w, { node: 'millbrook', tier: 2 });
     setSiege(w, s.record.id, { day: 5.6 });
-    for (const t of team) { dress(t.p, 7); setLevel(a.zone, t.p, 7); }
+    for (const t of team) { dress(t.p, 7); setLevel(a.zone, t.p, 7); fitForGroup(t.p); }
     a.run(12_000, () => soldiers(a, 'millbrook').some((e) => e.def.id === 'worldboss'));
     const boss = soldiers(a, 'millbrook').find((e) => e.def.id === 'worldboss')!;
     a.run(1000);

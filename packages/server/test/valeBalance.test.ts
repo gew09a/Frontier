@@ -19,7 +19,8 @@ describe('Briarvale is a fair fight', () => {
   it('the first enemy forgives everything, an elite does not', () => {
     for (const c of CLASSES3) {
       expect(meet([c], ['boar'], 1, 1, CARELESS, 8).hpLeft).toBeGreaterThan(0.6);
-      expect(meet([c], ['barrow_guard'], 7, 7, CARELESS, 8).hpLeft).toBeLessThan(meet([c], ['barrow_guard'], 7, 7, GOOD, 8).hpLeft - 0.15);
+      // Close for a mage, 0.17 to 0.2: eight fights are too few to tell.
+      expect(meet([c], ['barrow_guard'], 7, 7, CARELESS, 40).hpLeft).toBeLessThan(meet([c], ['barrow_guard'], 7, 7, GOOD, 40).hpLeft - 0.15);
     }
   });
   it.each([['greymaw', 3], ['mudwallow', 4], ['tallowick', 5], ['silkmother', 6], ['rusk', 7]] as const)('%s can be beaten alone two levels late, and lasts longer than a moment against three', (e, level) => {

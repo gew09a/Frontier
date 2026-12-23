@@ -1,0 +1,143 @@
+import { COMMANDS_PER_TICK, TICK_MS, copyMoveState, createMoveState, hashString, resolveCollisions, startDash, stepMovement, talentMods, type MoveCommand } from '@frontier/shared';
+import { createNpc, wrapAngle, type EnemyEntity, type Entity, type NpcEntity, type PlayerEntity } from '../entities.ts';
+import { forEach } from '../faults.ts';
+import { addEntity, removeEntity, type Zone } from '../zone.ts';
+import { emitFire, launch } from './effects.ts';
+import type { Attacker, Payload } from './model.ts';
+import { canSee, edgeDistance, livingEnemy, snapshotAttacker } from './rules.ts';
+
+/**
+ * Hounds. A companion follows its owner and bites whatever the owner is fighting, with a share of
+ * the owner's strength. Nobody can hurt it and nobody tries: its threat, its credit and its luck are the
+ * owner's. That keeps it out of the enemies' heads altogether, which know only players.
+ */
+const BITE = { everyMs: 1700, base: 2, coeff: 0.28, reach: 1.9, impactMs: 220 } as const;
+/** Those who come back for a while are only half there. */
+const PACK_SHARE = 0.75;
+/** It grows up with its owner: half a dog at level 5, a whole one from 45 on. */
+const grown = (level: number): number => Math.min(1, 0.5 + 0.0125 * Math.max(0, level - 5));
+/** People look at whoever holds the lead. */
+const THREAT_SHARE = 0.4;
+const RUN = 9.2, AMBLE = 1.12;
+const HEEL_M = 1.9, LOST_M = 38, STUCK_MS = 2500;
+const TURN = 9;
+const DT = TICK_MS / 1000;
+
+const NAMES = ['Burr', 'Moss', 'Tinker', 'Old Tom', 'Sorrel', 'Nettle', 'Biscuit', 'Grim', 'Patch', 'Ash', 'Widow', 'Sergeant'] as const;
+const nameFor = (p: PlayerEntity): string => NAMES[hashString(p.name) % NAMES.length]!;
+
+export const houndOf = (zone: Zone, p: PlayerEntity): NpcEntity | null => (p.self.pet === null ? null : zone.npcs.get(p.self.pet) ?? null);
+
+function bring(zone: Zone, p: PlayerEntity, name: string, body: string, side: number, until: number): NpcEntity {
+  const a = p.move.yaw + (side * Math.PI) / 2 + Math.PI * 0.15 * side, at = resolveCollisions(zone.collision, p.move.x + Math.sin(a) * HEEL_M, p.move.z + Math.cos(a) * HEEL_M, 0.4);
+  const e = createNpc(zone.nextId(), 'companion', name, null, at.x, at.z, p.move.yaw, zone.collision, { body, pack: { owner: p.id, until, side, busyUntil: 0 } });
+  e.level = p.level;
+  zone.companions.add(e.id);
+  addEntity(zone, e);
+  return e;
+}
+
+/** Whistle. It comes, from wherever it was. */
+export function callHound(zone: Zone, p: PlayerEntity): void {
+  p.hound = true;
+  const old = houndOf(zone, p);
+  if (old) { heel(zone, p, old); return; }
+  p.self.pet = bring(zone, p, nameFor(p), 'hound', -1, Infinity).id;
+}
+export function dismissHound(zone: Zone, p: PlayerEntity): void {
+  p.hound = false;
+  if (p.self.pet !== null) leave(zone, p.self.pet);
+  p.self.pet = null;
+}
+
+export function callPack(zone: Zone, p: PlayerEntity, count: number, ms: number): void {
+  for (let i = 0; i < count; i++) bring(zone, p, 'Old Friend', 'hound_pale', i % 2 ? 2 : 1, zone.now + ms);
+}
+
+function leave(zone: Zone, id: number): void {
+  zone.companions.delete(id);
+  removeEntity(zone, id);
+}
+
+function heel(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
+  const a = p.move.yaw + (e.pack!.side * Math.PI) / 2, at = resolveCollisions(zone.collision, p.move.x + Math.sin(a) * HEEL_M, p.move.z + Math.cos(a) * HEEL_M, 0.4);
+  copyMoveState(createMoveState(at.x, at.z, p.move.yaw, zone.collision), e.move);
+}
+
+/** The owner's strength, in the hound's teeth. */
+function teeth(p: PlayerEntity, e: NpcEntity, by: Attacker = snapshotAttacker(p)): Attacker {
+  const { pet } = talentMods(p.talents);
+  return { ...by, id: e.id, owner: p.id, done: by.done * grown(p.level) * (1 + pet.damage) * (e.pack!.until === Infinity ? 1 : PACK_SHARE), crit: by.crit + pet.crit, critMult: by.critMult + pet.critDamage, threat: by.threat * THREAT_SHARE };
+}
+
+const orders = new Map<string, Payload>();
+const BITTEN: Payload = { abil: null, school: 'physical', effects: [{ t: 'damage', base: BITE.base, coeff: BITE.coeff }], kind: 'auto' };
+
+/** An order: a leap at the target, and a bite that counts for more. */
+export function sendHound(zone: Zone, p: PlayerEntity, by: Attacker, abil: string, f: { base: number; coeff: number; aura?: string }, target: Entity): void {
+  const e = houndOf(zone, p);
+  if (!e?.pack) return;
+  const dx = target.move.x - e.move.x, dz = target.move.z - e.move.z, far = Math.hypot(dx, dz) || 1, reach = Math.max(0.2, far - target.radius - e.radius - 0.4);
+  const ms = Math.max(240, Math.min(700, (reach / 24) * 1000));
+  e.move.yaw = Math.atan2(dx, dz);
+  startDash(e.move, dx / far, dz / far, reach, ms / 1000, 3.2);
+  e.pack.busyUntil = zone.now + ms + 250;
+  e.nextSwingAt = Math.max(e.nextSwingAt, e.pack.busyUntil + 200);
+  let payload = orders.get(abil);
+  if (!payload) orders.set(abil, payload = { abil, school: 'physical', effects: [{ t: 'damage', base: f.base, coeff: f.coeff }, ...(f.aura ? [{ t: 'aura', aura: f.aura, on: 'target' } as const] : [])], kind: 'direct' });
+  launch(zone, { at: zone.now + ms, by: teeth(p, e, by), payload, targets: [target.id], zone: null });
+}
+
+/** What the owner is fighting. Merely looking at something is no order. */
+function prey(zone: Zone, p: PlayerEntity): EnemyEntity | null {
+  const e = livingEnemy(zone, p.target);
+  return e && e.state !== 'evade' && p.state !== 'dead' && (p.self.auto || e.threat.entries.has(p.id)) ? e : null;
+}
+
+const cmd: MoveCommand = { seq: 0, mx: 0, mz: 0, yaw: 0, jump: false };
+
+export function runCompanions(zone: Zone): void {
+  // Came through a gate, or back into the world: the hound is right behind.
+  for (const p of zone.players.values()) if (p.hound && !houndOf(zone, p) && p.state !== 'dead') { p.self.pet = null; callHound(zone, p); }
+  if (zone.companions.size > 0) forEach(zone, zone.npcs, 'following', follow);
+}
+
+function follow(zone: Zone, e: NpcEntity): void {
+  const { pack } = e;
+  if (!pack) return;
+  const p = zone.players.get(pack.owner);
+  if (!p || zone.now >= pack.until || (pack.until === Infinity && p.self.pet !== e.id)) { leave(zone, e.id); return; }
+  e.level = p.level;
+  const foe = prey(zone, p), m = e.move;
+  e.state = foe ? 'combat' : 'idle';
+  e.target = foe?.id ?? null;
+  const away = Math.hypot(p.move.x - m.x, p.move.z - m.z);
+  if (away > LOST_M) { heel(zone, p, e); return; }
+
+  let gx: number, gz: number, stop: number;
+  if (foe) { gx = foe.move.x; gz = foe.move.z; stop = foe.radius + e.radius + BITE.reach * 0.55; } else {
+    const a = p.move.yaw + (pack.side * Math.PI) / 2 + Math.PI * 0.18 * Math.sign(pack.side);
+    gx = p.move.x + Math.sin(a) * HEEL_M * Math.abs(pack.side); gz = p.move.z + Math.cos(a) * HEEL_M * Math.abs(pack.side); stop = 0.5;
+  }
+  const dx = gx - m.x, dz = gz - m.z, d = Math.hypot(dx, dz) || 1;
+  // At heel it keeps still until its owner has really gone somewhere, or it would shuffle about with every turn.
+  const go = m.dashT <= 0 && d > (foe || e.spd > 0.5 ? stop : 2.2);
+  const speed = foe ? RUN : Math.max(3, Math.min(RUN, Math.max(p.spd * AMBLE, d * 1.6)));
+  const want = go || foe ? Math.atan2(dx, dz) : m.yaw;
+  m.yaw = wrapAngle(m.yaw + Math.max(-TURN * DT, Math.min(TURN * DT, wrapAngle(want - m.yaw))));
+  const x0 = m.x, z0 = m.z;
+  cmd.mx = go ? dx / d : 0; cmd.mz = go ? dz / d : 0; cmd.yaw = m.yaw;
+  for (let i = 0; i < COMMANDS_PER_TICK; i++) stepMovement(m, cmd, speed, zone.scramble, e.radius);
+  e.spd = Math.hypot(m.x - x0, m.z - z0) / DT;
+  // Behind a house, on the wrong side of a wall.
+  if (go && !foe && e.spd < 0.5 && away > 8) { if (zone.now - e.lastCombatAt > STUCK_MS) { heel(zone, p, e); e.lastCombatAt = zone.now; } } else e.lastCombatAt = zone.now;
+  if (foe) bite(zone, p, e, foe);
+}
+
+function bite(zone: Zone, p: PlayerEntity, e: NpcEntity, foe: EnemyEntity): void {
+  if (zone.now < e.nextSwingAt || zone.now < e.pack!.busyUntil || edgeDistance(e, foe) > BITE.reach || !canSee(zone, e, foe)) return;
+  const hitAt = zone.now + BITE.impactMs, due = e.nextSwingAt > zone.now - TICK_MS ? e.nextSwingAt : zone.now;
+  e.nextSwingAt = due + BITE.everyMs / ((1 + talentMods(p.talents).pet.haste) * p.mods.petHaste);
+  emitFire(zone, e, null, foe.id, hitAt);
+  launch(zone, { at: hitAt, by: teeth(p, e), payload: BITTEN, targets: [foe.id], zone: null });
+}

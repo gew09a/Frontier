@@ -50,3 +50,12 @@ export function tauntEnemy(zone: Zone, e: EnemyEntity, playerId: number, ms: num
   addThreatTo(zone, e, playerId, 1);
   taunt(e.threat, playerId, zone.now, ms);
 }
+
+/** Whoever is angry at this player forgets all but this share of it. */
+export function calmDown(zone: Zone, playerId: number, share: number): void {
+  for (const e of zone.enemies.values()) {
+    const have = e.threat.entries.get(playerId);
+    if (have !== undefined) e.threat.entries.set(playerId, Math.max(1, have * share));
+    if (e.threat.target === playerId) e.threat.forcedUntil = 0;
+  }
+}

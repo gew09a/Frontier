@@ -1,4 +1,4 @@
-import { FRONTIER, NODES, NODE_IDS, TOWN_RADIUS, collisionForZone, frontierColliders, initialNodeStates, nodePoints, resolveCollisions, type NodeId, type NodeTier, type StrongholdLevel, type WireNode } from '@frontier/shared';
+import { emptyGear, FRONTIER, NODES, NODE_IDS, TOWN_RADIUS, collisionForZone, frontierColliders, initialNodeStates, nodePoints, resolveCollisions, type NodeId, type NodeTier, type StrongholdLevel, type WireNode } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { setNode } from '../src/dev/worldCommands.ts';
 import { spawnCharacter } from '../src/sim/world.ts';
@@ -240,7 +240,7 @@ describe('growth', () => {
 describe('coming back', () => {
   const saved = (x: number, z: number, hp = 50): LoadedCharacter => ({
     id: 'c', name: 'Asta', classId: 'mage', lease: 'l', version: 1,
-    state: { level: 5, xp: 0, zone: 'frontier', at: { x, z, yaw: 1 }, hp, resource: 50, inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {} }, bank: [], quests: EMPTY_QUESTS, tales: NO_TALES, skills: null, seen: [], claimed: [] }, rewards: [],
+    state: { level: 5, xp: 0, zone: 'frontier', at: { x, z, yaw: 1 }, hp, resource: 50, inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} }, bank: [], quests: EMPTY_QUESTS, tales: NO_TALES, skills: null, seen: [], talents: {}, bar: null, claimed: [] }, rewards: [],
   });
 
   it('restores a good position, and picks the nearest waystone when the map has changed', () => {

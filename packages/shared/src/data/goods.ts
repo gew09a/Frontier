@@ -1,5 +1,4 @@
 import type { Rng } from '../rng.ts';
-import type { ItemInstance, Rarity } from './items.ts';
 
 /**
  * Everything that is carried by the handful: food, draughts, and what merchants pay a few coins for.
@@ -78,11 +77,7 @@ export function rollSpoils(id: string, enemyLevel: number, rng: Rng): { coins: n
 
 // ── Prices ──────────────────────────────────────────────────────────────────────
 
-const RARITY_WORTH: Readonly<Record<Rarity, number>> = { common: 1, uncommon: 2.4, rare: 6, epic: 16 };
-/** What a merchant pays for a piece of gear. */
-export const itemWorth = (i: Pick<ItemInstance, 'ilvl' | 'rarity'>): number => Math.round((6 + 5 * i.ilvl + 0.9 * i.ilvl ** 2) * RARITY_WORTH[i.rarity]);
-/** What they ask for the same piece. */
-export const itemPrice = (i: Pick<ItemInstance, 'ilvl' | 'rarity'>): number => itemWorth(i) * 5;
+// What gear is worth: itemWorth and itemPrice in items/budget.ts.
 
 export interface Purse { gold: number; silver: number; copper: number }
 export const purse = (coins: number): Purse => ({ gold: Math.floor(coins / 10_000), silver: Math.floor(coins / 100) % 100, copper: Math.floor(coins) % 100 });

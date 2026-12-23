@@ -17,6 +17,8 @@ import * as W from './data/world.ts';
 import { useDirector, type FireEvent, type Hit } from './director.ts';
 import { createPlace, heft } from './place.ts';
 import { surfaceAt } from './surface.ts';
+import { AURA_MOMENTS } from './data/skills/auras.ts';
+import { createFields } from './fields.ts';
 import { createStrikes } from './strikes.ts';
 import { createVolleys } from './volley.ts';
 import { createWakes } from './wakes.ts';
@@ -53,6 +55,7 @@ export const createVfx: CreateModule = (ctx) => {
   const bolts = createBolts(ctx, stage, place, director, (ev) => boltFor(ev.abil, place.entity(ev.src)?.def ?? null), rng);
   const warnings = createWarnings(ctx, stage, place, director, rng);
   const volleys = createVolleys(ctx, stage, place, rng), strikes = createStrikes(ctx, stage, place, rng), wakes = createWakes(ctx, stage, place);
+  const fields = createFields(ctx, stage, rng);
   const auras = createAuraLoops(ctx, stage, place, rng);
   const bodies = createBodies(ctx, stage, place, rng);
   const beckon = createBeckon(ctx, stage, place, rng);
@@ -93,6 +96,7 @@ export const createVfx: CreateModule = (ctx) => {
     if (ev.kind === 'dot') { const seq = DOT[ev.school] ?? DOT.nature!; p.scale = size; stage.play(seq, p); return; }
     const fx = def ? fxFor(def.id) : undefined;
     const accent = ev.crit ? 1.18 : 1;
+    if (h.steady) { p.scale = 0.75 * size; stage.play(fx?.impact ?? HITS[ev.school], p); return; }
     if (!h.late) {
       if (fx?.impact) p.scale = accent * size;
       else p.scale = (def ? TIER_SCALE[h.tier] : 0.78) * accent * size;
@@ -148,9 +152,11 @@ export const createVfx: CreateModule = (ctx) => {
       if (def?.id === 'blink') wakes.start(ev.src);
       if (def?.id === 'volley') volleys.start(ev, def.area.k === 'aroundTarget' ? def.area.r : 5);
     },
-    swing(ev, def) {
+    swing(ev, def, n) {
       const p = fromChest(ev);
       if (!p) return;
+      // Quick blows come from the other side each time.
+      p.flip = n % 2 ? -1 : 1;
       if (def) {
         const fx = fxFor(def.id);
         if (fx?.swing) stage.play(fx.swing, p);
@@ -158,9 +164,9 @@ export const createVfx: CreateModule = (ctx) => {
       }
       const src = place.entity(ev.src);
       if (!src) return;
-      const n = swings.get(ev.src) ?? 0;
-      swings.set(ev.src, n + 1);
-      p.flip = n % 2 ? -1 : 1;
+      const turn = swings.get(ev.src) ?? 0;
+      swings.set(ev.src, turn + 1);
+      p.flip = turn % 2 ? -1 : 1;
       p.dy = 0;
       stage.play(AUTO_SWING[src.def] ?? AUTO_SWING_FALLBACK, p);
     },
@@ -217,6 +223,8 @@ export const createVfx: CreateModule = (ctx) => {
       if (!p) return;
       const seq = ev.aura === 'defensive_stance' ? (ev.on ? W.STANCE_UP : W.STANCE_DOWN) : !ev.on ? undefined
         : ev.aura === 'champion_enrage' ? W.ENRAGE_UP : undefined;
+      const moment = AURA_MOMENTS[ev.aura], own = ev.on ? moment?.on : moment?.off;
+      if (own) { p.frame = stage.frames.acquire(ev.dst, 'feet'); stage.play(own, p); return; }
       if (!seq) return;
       p.frame = ev.aura === 'defensive_stance' ? stage.frames.acquire(ev.dst, 'feet') : 0;
       stage.play(seq, p);
@@ -267,7 +275,7 @@ export const createVfx: CreateModule = (ctx) => {
     }),
     bus.on('local:jump', () => { if (state.me) at(W.JUMP_DUST, place.under(state.me.id)); }),
     bus.on('local:land', (ev) => { const p = state.me ? place.under(state.me.id) : null; if (p) { p.scale = 0.6 + 0.5 * clamp01(ev.speed / 12); stage.play(W.LAND_DUST, p); } }),
-    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); strikes.clear(); wakes.clear(); bodies.clear(); beckon.clear(); swings.clear(); }),
+    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); strikes.clear(); fields.clear(); wakes.clear(); bodies.clear(); beckon.clear(); swings.clear(); }),
   ];
 
   let time = 0;
@@ -284,6 +292,7 @@ export const createVfx: CreateModule = (ctx) => {
       warnings.update(dt, time);
       volleys.update();
       strikes.update(dt, time);
+      fields.update(dt, time);
       wakes.update();
       auras.update(dt, time);
       bodies.update(dt, time);
@@ -293,6 +302,7 @@ export const createVfx: CreateModule = (ctx) => {
     dispose() {
       for (const off of offs) off();
       done();
+      fields.dispose();
       bodies.clear();
       stage.dispose();
     },

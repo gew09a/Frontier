@@ -1,75 +1,103 @@
-import { canEquip, itemWorth, RARITY, type GearSlot, type ItemInstance } from '@frontier/shared';
+import { emptyGear, itemWorth, RARITY, wearProblem, type GearSlot, type ItemInstance } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
-import { iconClass } from '../icons/index.ts';
-import { compareItems, STAT_KEYS, STAT_NAMES, statText, verdict } from '../logic/tooltip.ts';
-import { tipFacts, tipText, tipTitle } from '../parts/tooltip.ts';
+import { iconClass, itemIcon } from '../icons/index.ts';
+import { PLACE_NAMES, STAT_NAMES, STAT_ORDER, amounts, comparison, diffsOf, kindName, lineOf, otherPlace, setOf, signed, slotName, storyOf, verdictOf, type StatDiff, type Verdict } from '../logic/gear.ts';
+import { tipText, tipTitle } from '../parts/tooltip.ts';
 import type { Ui } from '../ui.ts';
 import { tipCoins } from './goods.ts';
 
-export const SLOT_NAMES: Readonly<Record<GearSlot, string>> = { weapon: 'Weapon', armor: 'Armor', trinket: 'Trinket' };
-const RARITY_NAMES = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic' } as const;
+const myLevel = (ui: Ui): number => ui.g.state.me?.level ?? 1;
+export const verdictFor = (ui: Ui, item: ItemInstance): Verdict => verdictOf(item, ui.g.state.inv, ui.g.state.classId, myLevel(ui));
 
-/** "+4 Power, −2 Armor": what putting it on would change, in a line. */
-export const diffLine = (ui: Ui, item: ItemInstance): string => compareItems(item, ui.g.state.inv?.gear[item.slot] ?? null).slice(0, 3).map(({ k, d }) => `${statText(k, d)} ${STAT_NAMES[k]}`).join(', ');
+/** "+4 Power, −2 Armor", or why not. */
+export function diffLine(ui: Ui, item: ItemInstance): string {
+  const c = ui.g.state.classId, why = c ? wearProblem(item, c, myLevel(ui)) : null;
+  return why === 'class' ? 'Not for your class' : why === 'level' ? `From level ${item.req}` : lineOf(comparison(item, ui.g.state.inv, c).change);
+}
 /** The same with its colour, for a list. */
 export function drawDiff(el: HTMLElement, ui: Ui, item: ItemInstance): void {
-  el.className = `loot__diff is-${verdict(item, ui.g.state.inv?.gear[item.slot] ?? null)}`;
+  const v = verdictFor(ui, item);
+  el.className = `loot__diff is-${v === 'no' ? 'worse' : v}`;
   el.textContent = diffLine(ui, item) || 'Same as what you wear';
 }
 
 /** Item tooltip: what it is, what it gives, and what would change if you put it on. `price`: what somebody asks for it; otherwise it says what they would pay. */
 export function itemTip(into: HTMLElement, ui: Ui, item: ItemInstance, worn: boolean, hint: string, price?: number): void {
+  const { inv, classId } = ui.g.state, level = myLevel(ui), why = classId ? wearProblem(item, classId, level) : null;
   into.dataset.rarity = item.rarity;
   tipTitle(into, item.name, RARITY[item.rarity].color);
-  tipFacts(into, [`${RARITY_NAMES[item.rarity]} ${SLOT_NAMES[item.slot].toLowerCase()}`, `Item level ${item.ilvl}`]);
+  const what = div('tip__pair', into);
+  h('span', '', what, { text: slotName(item.slot) });
+  h('span', why === 'class' ? 'is-warn' : '', what, { text: kindName(item) });
+  div('tip__ilvl', into, `${RARITY[item.rarity].name}, item level ${item.ilvl}`);
+
   const list = div('tip__stats', into);
-  for (const k of STAT_KEYS) {
+  for (const k of STAT_ORDER) {
     const v = item.stats[k];
-    if (v) h('div', '', list, { text: `${statText(k, v)} ${STAT_NAMES[k]}` });
+    if (!v) continue;
+    const row = div(k === 'armor' ? 'is-plain' : '', list, `${k === 'armor' ? Math.round(v) : signed(v)} ${STAT_NAMES[k]}`), pct = amounts(k, v, level);
+    if (pct) h('span', 'tip__pct', row, { text: ` ${pct}` });
   }
-  if (!worn) {
-    const cur = ui.g.state.inv?.gear[item.slot] ?? null;
-    const diffs = compareItems(item, cur);
-    tipText(into, cur ? `Instead of ${cur.name}` : 'You have nothing in this slot', 'tip__vs');
-    if (diffs.length === 0) tipText(into, 'No change', 'is-dim');
-    else {
-      const cmp = div('tip__stats', into);
-      for (const { k, d } of diffs) h('div', d > 0 ? 'is-up' : 'is-down', cmp, { text: `${statText(k, d)} ${STAT_NAMES[k]}` });
-    }
+  if (list.childElementCount === 0) div('is-dim', list, 'Keeps the wind out. That is all it does.');
+
+  const set = setOf(item, inv?.gear ?? null);
+  if (set) {
+    const box = div('tip__set', into);
+    div('tip__sethead', box, `${set.name} (${set.worn}/${set.pieces.length})`);
+    for (const p of set.pieces) div(p.worn ? 'is-worn' : 'is-dim', box, p.name);
+    for (const b of set.bonuses) div(b.on ? 'is-up' : 'is-dim', box, `With ${b.pieces}: ${b.text}`);
+  }
+  if (item.bound) tipText(into, 'Yours alone', 'is-dim'); else if (item.bind === 'equip') tipText(into, 'Becomes yours alone when you wear it', 'is-dim');
+  if (item.req > 1) tipText(into, `Needs level ${item.req}`, why === 'level' ? 'is-warn' : 'is-dim');
+  if (why === 'class') tipText(into, 'Your class cannot use this', 'is-warn');
+  const story = storyOf(item);
+  if (story) tipText(into, story, 'tip__story');
+
+  if (!worn && why !== 'class') {
+    const c = comparison(item, inv, classId), other = otherPlace(item, inv?.gear ?? emptyGear(), classId);
+    changes(into, c.off.length ? `Instead of ${c.off.map((i) => i.name).join(' and ')}` : 'You have nothing there yet', diffsOf(c.change));
+    if (other) changes(into, `Instead of ${other.off.name}`, diffsOf(other.change));
   }
   tipCoins(into, price === undefined ? 'Sells for' : 'Costs', price ?? itemWorth(item));
-  const cls = ui.g.state.classId;
-  if (cls && !canEquip(item, cls)) tipText(into, 'Your class cannot use this', 'is-warn');
-  else if (hint) tipText(into, hint, 'is-dim');
+  if (hint && why !== 'class') tipText(into, hint, 'is-dim');
+}
+function changes(into: HTMLElement, words: string, diffs: readonly StatDiff[]): void {
+  tipText(into, words, 'tip__vs');
+  if (diffs.length === 0) { tipText(into, 'No change', 'is-dim'); return; }
+  const cmp = div('tip__stats tip__stats--row', into);
+  for (const { k, d } of diffs) h('div', d > 0 ? 'is-up' : 'is-down', cmp, { text: `${signed(d)} ${STAT_NAMES[k]}` });
 }
 
-export interface ItemCell { el: HTMLButtonElement; set(item: ItemInstance | null): void; readonly item: ItemInstance | null }
+export interface ItemCell { el: HTMLButtonElement; set(item: ItemInstance | null): void; readonly item: ItemInstance | null; /** A place on the body, or null for a square of a bag. */ readonly place: GearSlot | null }
 
 /** One square holding at most one item. */
-export function createItemCell(ui: Ui, parent: Element, slot: GearSlot | null, side: 'left' | 'right', hint: (i: ItemInstance) => string, price?: (i: ItemInstance) => number): ItemCell {
+export function createItemCell(ui: Ui, parent: Element, place: GearSlot | null, side: 'left' | 'right', hint: (i: ItemInstance) => string, price?: (i: ItemInstance) => number): ItemCell {
   const el = h('button', 'cell', parent, { type: 'button', tabindex: '-1' });
   keepFocusOut(el);
-  if (slot) div(`cell__ghost ${iconClass('sl', slot)}`, el);
+  if (place) { div(`cell__ghost ${iconClass('sl', place)}`, el); el.dataset.place = place; }
   const art = div('cell__art ic', el);
   const mark = div('cell__mark ic', el);
   mark.hidden = true;
   let item: ItemInstance | null = null;
   ui.tips.attach(el, (into) => {
     delete into.dataset.rarity;
-    if (item) itemTip(into, ui, item, slot !== null, hint(item), price?.(item));
-    else if (slot) { tipTitle(into, SLOT_NAMES[slot]); tipText(into, 'Empty', 'is-dim'); } else return false;
+    if (item) itemTip(into, ui, item, place !== null, hint(item), price?.(item));
+    else if (place) { tipTitle(into, PLACE_NAMES[place]); tipText(into, ui.g.state.inv?.gear.mainhand?.slot === 'twohand' && place === 'offhand' ? 'Your weapon needs both hands' : 'Nothing there yet', 'is-dim'); } else return false;
     return true;
   }, side);
+  const label = place ? `${PLACE_NAMES[place]}: empty` : 'Empty';
+  el.setAttribute('aria-label', label);
   return {
-    el,
+    el, place,
     get item() { return item; },
     set(next) {
       item = next;
       if (next) el.dataset.uid = next.uid; else delete el.dataset.uid;
       el.classList.toggle('has-item', !!next);
-      art.className = next ? `cell__art ${iconClass('it', next.base)}` : 'cell__art ic';
-      if (next) { el.dataset.rarity = next.rarity; el.setAttribute('aria-label', next.name); } else { delete el.dataset.rarity; el.setAttribute('aria-label', slot ? `${SLOT_NAMES[slot]}: empty` : 'Empty'); }
-      const v = next && !slot ? verdict(next, ui.g.state.inv?.gear[next.slot] ?? null) : 'even';
+      art.className = next ? `cell__art ${itemIcon(next)}` : 'cell__art ic';
+      if (next) { el.dataset.rarity = next.rarity; el.setAttribute('aria-label', next.name); } else { delete el.dataset.rarity; el.setAttribute('aria-label', label); }
+      const v = next && !place ? verdictFor(ui, next) : 'even';
+      el.classList.toggle('is-foreign', v === 'no');
       mark.hidden = v !== 'better';
       if (v === 'better') mark.className = `cell__mark ${iconClass('gl', 'up')}`;
     },

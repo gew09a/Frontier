@@ -1,23 +1,19 @@
-import { LESSONS, coinText, lessonState, startingKnown, untaughtKnown, type Known } from '@frontier/shared';
+import { LESSONS, coinText, lessonState, startingKnown, taughtBy, MAX_LEVEL } from '@frontier/shared';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
 import { changePurse } from '../purse.ts';
+import { refreshBuild, taughtTo } from '../talents.ts';
 import { personInReach } from './reach.ts';
 
-/** What somebody can do. Null skills: never taught, so everything of their level comes by itself. */
-export const knownBy = (p: PlayerEntity): Known => p.skills ?? untaughtKnown(p.classId, p.level);
-
-export function refreshKnown(p: PlayerEntity): void { p.self.known = knownBy(p); }
-
 /** New in Briarvale: two abilities, a trainer for the rest, and the town itself is no discovery. */
-export function beginInVale(p: PlayerEntity): void { p.skills = startingKnown(p.classId); p.seen = ['larkwell']; refreshKnown(p); }
+export function beginInVale(p: PlayerEntity): void { p.skills = startingKnown(p.classId); p.seen = ['larkwell']; refreshBuild(p); }
 
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 
 export function learn(zone: Zone, p: PlayerEntity, abil: string): void {
   if (p.trainerOpen === null || p.state === 'dead' || personInReach(zone, p, p.trainerOpen)?.person?.trainer !== p.classId) return refuse(p, 'Speak with your trainer first.');
-  const known = knownBy(p), lesson = LESSONS[p.classId].find((l) => l.abil === abil && l.rank === (known[abil] ?? 0) + 1);
+  const known = taughtTo(p), lesson = LESSONS[p.classId].find((l) => l.abil === abil && l.rank === (known[abil] ?? 0) + 1);
   if (!lesson) return refuse(p, 'There is nothing more to learn about that.');
   switch (lessonState(lesson, known, p.level, p.inv.coins)) {
     case 'level': return refuse(p, `Come back at level ${lesson.level}.`);
@@ -27,15 +23,13 @@ export function learn(zone: Zone, p: PlayerEntity, abil: string): void {
   }
   p.inv = changePurse(p.inv, -lesson.cost);
   p.skills = { ...known, [abil]: lesson.rank };
-  refreshKnown(p);
+  refreshBuild(p);
   sendInventory(p);
   emitAt(zone, { e: 'learned', abil, rank: lesson.rank }, p.move.x, p.move.z, p.id);
 }
 
-/** Dev: everything up to a rank. */
+/** Dev: everything up to a rank, whatever the level. */
 export function learnAll(p: PlayerEntity, rank: number): void {
-  const out: Record<string, number> = { ...startingKnown(p.classId) };
-  for (const l of LESSONS[p.classId]) if (l.rank <= rank) out[l.abil] = Math.max(out[l.abil] ?? 0, l.rank);
-  p.skills = out;
-  refreshKnown(p);
+  p.skills = taughtBy(p.classId, MAX_LEVEL, rank);
+  refreshBuild(p);
 }

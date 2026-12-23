@@ -1,4 +1,4 @@
-import { AREA_IDS, AREAS, LESSONS, PEOPLE, TALE_IDS, TALES, TOWN, untaughtKnown, vendorGear, type AreaId, type ClassId, type PersonId } from '@frontier/shared';
+import { AREA_IDS, AREAS, LESSONS, emptyGear, PEOPLE, TALE_IDS, TALES, TOWN, untaughtKnown, vendorGear, type AreaId, type ClassId, type PersonId } from '@frontier/shared';
 import type { Fake } from './fake.ts';
 import type { Scene } from './scenes.ts';
 import { serveVale, type ValeServer } from './valeServer.ts';
@@ -12,8 +12,7 @@ const who = (or: PersonId): PersonId => (q.get('who') as PersonId | null) ?? or;
 const JUNK = { tusk: 5, bristle: 3, pelt: 2, fang: 1 };
 const gear = (f: Fake, c: ClassId) => {
   const [w, a] = c === 'warrior' ? ['sword', 'plate'] : c === 'mage' ? ['staff', 'robe'] : ['bow', 'leather'];
-  f.state.inv.gear.weapon = f.item(w!, 'common', 2); f.state.inv.gear.armor = f.item(a!, 'uncommon', 2);
-  f.state.inv.bag = [f.item(w!, 'rare', 5), f.item(w!, 'common', 1), f.item(a!, 'common', 1), f.item('charm', 'uncommon', 3), f.item('ember', 'common', 1)];
+  f.dress([f.item(w!, 'rare', 5), f.item(w!, 'common', 1), f.item(a!, 'common', 1), f.item('charm', 'uncommon', 3), f.item('ember', 'common', 1)], { ...emptyGear(), mainhand: f.item(w!, 'common', 2), chest: f.item(a!, 'uncommon', 2) });
 };
 /** In front of somebody, with their neighbours about. */
 const before = (f: Fake, id: PersonId, o: Parameters<Fake['vale']>[2] = {}): ValeServer => {
