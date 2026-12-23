@@ -5,7 +5,7 @@
 Older words that still hold: a touch grimdark; "too flat/empty/open", verticality, distinct changes of biome, far taller trees; "Think WoW's Elwynn Forest and Loch Modan"; "don't make all of those PoI's into circles"; branches out of the camera's way. Names and designs are our own.
 
 ## What is wrong today (a round through it at eye level, quality high, 16:30)
-1. **Murk.** Average brightness of the pictures is 0.14 to 0.22, the brightest tenth hardly passes 0.35: dark brown on dark green everywhere, at noon. Grimdark has to come from what one sees and from colour, not from not seeing it. Larkwell's square, with warm light against cold shade, is the one good example.
+1. **Murk.** Measured on 14 pictures (without the interface): average brightness 0.17 to 0.31, ten of them under 0.26; the brightest tenth begins at 0.26 to 0.35 in the woods and on the moor, 0.44 to 0.48 only at the lake and the quarry; contrast (deviation) 0.07 to 0.12. Dark brown on dark green, by day. Grimdark has to come from what one sees and from colour, not from not seeing it. Larkwell's square, with warm light against cold shade, is the one good example.
 2. **Nothing to walk towards.** Trunks close every view after 40 m. No castle on its hill, no mill, no smoke, no light far off.
 3. **Places are sets, not places.** Stillmere is two huts and a fire. The quarry is a wall. One is through each of them in five seconds.
 4. **Enemies cannot be seen.** Forty metres away they are dark on dark; one meets a name plate, not a wolf.
@@ -15,7 +15,7 @@ Older words that still hold: a touch grimdark; "too flat/empty/open", verticalit
 ## What "polished" means here, so that it can be checked
 | | Measure | Goal |
 |---|---|---|
-| Light | brightness of a picture by day, brightest tenth | 0.28 to 0.45, over 0.55; night and Webwood may be darker, never under 0.16 |
+| Light | brightness of a picture by day, brightest tenth | 0.30 to 0.45, over 0.50, deviation over 0.13; night and Webwood may be darker, never under 0.18 |
 | Views | from every 40 m of road: a landmark or a place in sight at 80 m or more | 90 % |
 | Places | size, own outline, approach, middle, edge, something to climb or enter, three details one remembers | every one of the 21; big ones 60 to 110 m across the short side |
 | Life | `npx tsx scripts/realm/encounters.ts briarvale 8` and `… road` | first under 4 s, longest gap under 8 s, one within 30 m 85 % of the time |
