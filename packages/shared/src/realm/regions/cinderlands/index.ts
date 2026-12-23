@@ -1,16 +1,16 @@
-import { region } from "../../author.ts";
-import { ABILITIES, ENEMIES } from "./enemies.ts";
-import { PEOPLE } from "./people.ts";
-import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from "./places.ts";
-import { BASTION } from "./tales/bastion.ts";
-import { DAY } from "./tales/day.ts";
-import { FIELDS } from "./tales/fields.ts";
-import { QUAY } from "./tales/quay.ts";
-import { SHIFT } from "./tales/shift.ts";
-import { STAIRS } from "./tales/stairs.ts";
-import { SWEEPS } from "./tales/sweeps.ts";
-import { TASKS } from "./tasks.ts";
-import { GOODS, SPOILS, THINGS, VENDORS } from "./things.ts";
+import { region } from '../../author.ts';
+import { ABILITIES, ENEMIES } from './enemies.ts';
+import { PEOPLE } from './people.ts';
+import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { BASTION } from './tales/bastion.ts';
+import { DAY } from './tales/day.ts';
+import { FIELDS } from './tales/fields.ts';
+import { QUAY } from './tales/quay.ts';
+import { SHIFT } from './tales/shift.ts';
+import { STAIRS } from './tales/stairs.ts';
+import { SWEEPS } from './tales/sweeps.ts';
+import { TASKS } from './tasks.ts';
+import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
 
 /**
  * The Cinderlands, levels 40 to 46: a mountain that used to bury people and feed them, until somebody kind cut a
@@ -18,6 +18,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from "./things.ts";
  * reason not to, and what everybody over twenty knows about fresh ash is the answer. See NOTES.md.
  */
 export const CINDERLANDS = region({
-  id: "cinderlands", hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  id: 'cinderlands', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
   tales: { ...FIELDS, ...BASTION, ...STAIRS, ...SHIFT, ...SWEEPS, ...QUAY, ...DAY }, tasks: TASKS,
 });
