@@ -6,7 +6,7 @@
 .town__right { width: 372px; height: 526px; display: flex; flex-direction: column; min-height: 0; }
 .town.is-free .town__right { width: 460px; height: auto; max-height: 526px; }
 .town__tabs { flex: none; display: flex; gap: 3px; margin-bottom: 9px; border-bottom: 2.5px solid var(--ink); }
-.hud .town__tab { padding: 5px 9px 4px; font: 700 13px/1.2 var(--sans); color: var(--on-parch-dim); border: 2.5px solid transparent; border-bottom: 0; white-space: nowrap; }
+.hud .town__tab { padding: 5px 8px 4px; font: 700 13px/1.2 var(--sans); color: var(--on-parch-dim); border: 2.5px solid transparent; border-bottom: 0; white-space: nowrap; }
 .hud .town__tab:hover { background: var(--dip-hi); }
 .hud .town__tab.is-chosen { color: #1c0f05; background: var(--pick); border-color: var(--ink); }
 .town__page { flex: 1; min-height: 0; overflow-y: auto; padding-right: 5px; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; }

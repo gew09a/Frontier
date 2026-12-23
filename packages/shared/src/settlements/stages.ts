@@ -28,7 +28,7 @@ export interface StageDef {
 }
 
 const stage = (name: string, xp: number, lively: number, reach: number, apart: number, residents: number, houses: number, claim: number, upkeep: number, works: number): StageDef =>
-  ({ name, a: `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name}`, xp, lively, reach, apart, residents, houses, claim, upkeep, works });
+  ({ name, a: `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name.toLowerCase()}`, xp, lively, reach, apart, residents, houses, claim, upkeep, works });
 
 /**
  * One person alone gathers some 250 points in an hour of play (see ACTIVITY), so an evening is worth a hamlet

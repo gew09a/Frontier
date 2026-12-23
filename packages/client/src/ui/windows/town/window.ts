@@ -14,7 +14,7 @@ import { renownPage } from './renown.ts';
 import { worksPage } from './works.ts';
 
 type PageId = 'town' | 'works' | 'renown' | 'purse' | 'work';
-const TABS: readonly (readonly [PageId, string])[] = [['town', 'The place'], ['works', 'Buildings'], ['renown', 'Known for'], ['purse', 'Keys and purse'], ['work', 'Notices']];
+const TABS: readonly (readonly [PageId, string])[] = [['town', 'Place'], ['works', 'Buildings'], ['renown', 'Known for'], ['purse', 'Purse'], ['work', 'Notices']];
 const PLAN_PX = 520, SLOW_MS = 1000;
 
 export interface TownWindow extends Part { /** U, and the button: the place I am in, or whose country I am in, or free ground. */ open(): void }
