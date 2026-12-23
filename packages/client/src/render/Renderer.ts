@@ -35,6 +35,8 @@ export interface GraphicsBackend {
   dispose(): void;
 }
 
+/** Longest time the picture may stand still for new shaders. After that they are waited for one by one. */
+const PATIENCE_MS = 15_000;
 /** What such painters call themselves. */
 const PAINTERS = /swiftshader|llvmpipe|softpipe|basic render/i;
 
@@ -155,8 +157,11 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', onContextRestored);
 
+  const shadowed = (): boolean => opts.settings.shadows && quality !== 'low' && (fit.shadows || quality === 'high');
+  /** What the shaders on the card were built for, and whether new ones are being built. */
+  let builtFor: boolean | null = null, building = false;
   const mood = (e: EnvironmentView) => {
-    const shadows = opts.settings.shadows && quality !== 'low' && (fit.shadows || quality === 'high');
+    const shadows = shadowed();
     backend.setShadows(shadows);
     e.sun.castShadow = shadows;
     backend.setFinish(opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'));
@@ -204,8 +209,19 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     },
     render(frameMs) {
       if (lost) return;
+      // The last picture stays up meanwhile, and the game goes on behind it.
+      if (building) return;
       if (quality === 'auto' && fit.frame(frameMs)) applySize();
       if (env) {
+        if (builtFor !== null && builtFor !== shadowed()) {
+          // With or without shadows is another shader for everything there is: all of them at once, and not one by one in the middle of drawing.
+          mood(env); builtFor = shadowed(); building = true;
+          const done = (): void => { building = false; };
+          // A card that lost its memory never says that it is ready.
+          window.setTimeout(done, PATIENCE_MS); backend.compile(scene, camera).then(done, done);
+          return;
+        }
+        builtFor = shadowed();
         mood(env);
         background.copy(env.mood.sky);
         fog.color.copy(env.mood.fog);

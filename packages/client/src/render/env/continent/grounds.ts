@@ -21,6 +21,8 @@ export interface Ground {
   snow?: number;
   /** Heat in the cracks, 0..1. */
   glow?: number;
+  /** The ground has come apart, and pieces of other worlds lie side by side. */
+  torn?: number;
 }
 const g = (pale: string, deep: string, rock: string, beds: number, of: Ground['of'], more: Partial<Ground> = {}): Ground => ({ pale, deep, rock, beds, of, ...more });
 
@@ -55,18 +57,18 @@ export const GROUNDS: Readonly<Record<BiomeId, Ground>> = {
   lavafield: g('#403839', '#282327', '#2e292b', 0.2, { crust: 1 }, { glow: 0.85 }),
   stormrock: g('#666d77', '#484f5a', '#4f5561', 0.6, { gravel: 0.75, turf: 0.25 }, { snow: 430 }),
   badlands: g('#a8917a', '#806d5e', '#92745a', 0.95, { cracked: 0.6, gravel: 0.4 }, { snow: 400 }),
-  rift: g('#7b6f78', '#51474f', '#5a4d5c', 0.5, { cracked: 0.5, crust: 0.3, gravel: 0.2 }, { glow: 0.3 }),
+  rift: g('#7b6f78', '#51474f', '#5a4d5c', 0.5, { cracked: 0.5, crust: 0.3, gravel: 0.2 }, { glow: 0.12, torn: 1 }),
 };
 
 // ── The same as rows of numbers, for mixing ──
-export const PALE = 0, DEEP = 3, ROCK = 6, BEDS = 9, OF = 10, WOOD = 18, CROWN = 19, SNOW = 22, GLOW = 23, FIELDS = 24;
+export const PALE = 0, DEEP = 3, ROCK = 6, BEDS = 9, OF = 10, WOOD = 18, CROWN = 19, SNOW = 22, GLOW = 23, TORN = 24, FIELDS = 25;
 const rows = new Map<string, Float32Array>();
 /** As the light adds up, not as the screen shows it. */
 const linear = (hex: string, into: Float32Array, at: number): void => { for (let i = 0; i < 3; i++) { const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255; into[at + i] = v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; } };
 for (const [id, d] of Object.entries(GROUNDS) as [BiomeId, Ground][]) {
   const r = new Float32Array(FIELDS), sum = Object.values(d.of).reduce((a, b) => a + b, 0);
   linear(d.pale, r, PALE); linear(d.deep, r, DEEP); linear(d.rock, r, ROCK);
-  r[BEDS] = d.beds; r[WOOD] = d.wood ?? 0; r[SNOW] = d.snow ?? 900; r[GLOW] = d.glow ?? 0;
+  r[BEDS] = d.beds; r[WOOD] = d.wood ?? 0; r[SNOW] = d.snow ?? 900; r[GLOW] = d.glow ?? 0; r[TORN] = d.torn ?? 0;
   LAYERS.forEach((l, i) => { r[OF + i] = (d.of[l] ?? 0) / sum; });
   linear(d.crown ?? d.deep, r, CROWN);
   rows.set(id, r);

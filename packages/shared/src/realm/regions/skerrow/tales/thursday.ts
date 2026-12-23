@@ -19,10 +19,10 @@ export const THURSDAY: Readonly<Record<string, TaleDraft>> = {
   },
   tar: {
     level: 18, name: 'It Had a Dog on Monday', giver: 'keelson',
-    text: 'This house leaks. They all leak, they\'re upside down, it\'s not what they were built for. I want tar, and there\'s none to be bought. The Pennant\'s got the cove, and they boil it for themselves.\n\nFive barrels. And put down some of what got loose. They let a pot boil over in the spring, and it went off along the beach on its own, and it\'s been growing. It had a dog on Monday. You can\'t burn it. Well, you can. I did. It came after me, on fire. I wouldn\'t do that.',
+    text: 'This house leaks. They all leak, they\'re upside down, it\'s not what they were built for. I want tar, and there\'s none to be bought. The Pennant boil it for themselves, over by the Crack, and they don\'t sell.\n\nFive barrels. And put down some of what got loose. They let a pot boil over in the spring, and it went off along the beach on its own, and it\'s been growing. It had a dog on Monday. You can\'t burn it. Well, you can. I did. It came after me, on fire. I wouldn\'t do that.',
     wait: 'If the ground\'s shiny, that isn\'t ground.',
     done: 'Oh, that\'s the real thing. Smell that. That\'s my dad coming in at the door.\n\nThe dog\'s back, by the way. Walked in last night, black all over, and sat down on the wife\'s chair. He\'s still on it. He\'ll be on it till we burn the chair. She says that it\'s an improvement, he used to wander.',
-    goals: [use('tar_barrel', 5, 'Barrels rolled off', 'tarpot'), kill('tarling', 6, 'Spilt tar scraped up', 'tarpot')], pay: { gear: ['legs', 'waist'] },
+    goals: [use('tar_barrel', 5, 'Barrels rolled off', 'deep_mouth'), kill('tarling', 6, 'Spilt tar scraped up', 'deep_mouth')], pay: { gear: ['legs', 'waist'] },
   },
   did_not_fit: {
     level: 19, name: 'Work Below', giver: 'jonty',

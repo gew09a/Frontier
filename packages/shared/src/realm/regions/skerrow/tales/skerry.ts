@@ -40,10 +40,10 @@ export const SKERRY: Readonly<Record<string, TaleDraft>> = {
   },
   yes: {
     level: 20, name: 'Yes', giver: 'edric', after: ['are_you_there'], weight: 0.9,
-    text: 'I\'ve written it nine times. They were all four pages, and I\'ve burnt them. This one says "Yes". And I\'ve put in the weather. It\'s clearing up slightly, from the left.\n\nIt can\'t go in a bottle, the current only comes north. It can\'t go by the post. Would you carry it? He\'ll be at the very bottom of the country, on the beach, below a chapel that leans. He\'ll tell you that he isn\'t waiting for anything. He\'ll have the kettle on.',
+    text: 'I\'ve written it nine times. They were all four pages, and I\'ve burnt them. This one says "Yes". And I\'ve put in the weather. It\'s clearing up slightly, from the left.\n\nIt can\'t go in a bottle, the current only comes north. It can\'t go by the post. Would you carry it? He\'ll be at the very bottom of the country, on the beach, just up from a village that shouts. He\'ll tell you that he isn\'t waiting for anything. He\'ll have the kettle on.',
     wait: 'South, as far as there is any. If he\'s counting something, let him finish.',
     done: 'What did he do?\n\nHe read it, and folded it up, and said, "Well, that\'s all right, then." And after that he walked into the sea up to his knees, and stood there. In his good shoes.\n\nYes. That\'s him. At home he used to do it with the duck pond.',
-    goals: [explore('drowned_stair', 'The beach below the leaning chapel', { at: by('sallowfen_ruin_1'), r: 80 })], pay: { gear: ['back', 'trinket'] },
+    goals: [explore('drowned_stair', 'The beach at the bottom of the fen', { at: by('mudhaven_harbour'), r: 110 })], pay: { gear: ['back', 'trinket'] },
   },
   what_time: {
     level: 21, name: 'Two Chops', giver: 'isa', after: ['chief_mourner', 'light_coffins', 'are_you_there'], weight: 0.8,
@@ -57,7 +57,7 @@ export const SKERRY: Readonly<Record<string, TaleDraft>> = {
     text: 'We\'ve had a talk. There was a good deal of shouting. And then young Sim got up, and he said there\'s a woman down there who\'s had to sit by herself for eight years because we hadn\'t the guts. Nobody shouted after that.\n\nSo we\'re going home. All of us, on one day, in one boat, and if they want to hang us they\'ll need more rope. There\'s some on the path who won\'t like it. They think that it\'s them who\'s expected. Would you go in front? I\'ve got a pudding, and I\'ve to keep it level.',
     wait: 'Don\'t run. If I run, it\'ll sink in the middle.',
     done: 'He put it down in front of me, on my own table, and it was perfect. Eleven years. I could have killed him.\n\nThey came up the street at noon. There wasn\'t a sound. All the doors were open, and we stood there, and they stood there, and nobody knew who was to start. And then Florrie Skell said, "Well, wipe your feet."\n\nYou\'ll have heard us. I should think they heard us in Dawnhold.\n\nThat\'s sixty in. And one by the wall.',
-    goals: [escort('owen', 'bone_yard', [['empty', 'empty'], ['pallbearer', 'empty'], ['empty', 'empty', 'keener']], 21, 'Owen walked down to the boat', 'There she is. Una\'s put a mast in her! Where would she get a mast? In you get, lads. Budge up. Budge up, and mind the pudding.')], pay: { gear: ['chest', 'legs', 'head'], rarity: 'rare' },
+    goals: [escort('owen', 'drowned_stair', [['empty', 'empty'], ['pallbearer', 'empty'], ['empty', 'empty', 'keener']], 21, 'Owen walked down to the boat', 'Down there, look, at the bottom. Una\'s put a mast in her! Where would she get a mast? In you get, lads. Budge up. Budge up, and mind the pudding.')], pay: { gear: ['chest', 'legs', 'head'], rarity: 'rare' },
   },
   nil_return: {
     level: 22, name: 'It\'s for the Form', giver: 'quince', after: ['last_boat'], weight: 0.9,

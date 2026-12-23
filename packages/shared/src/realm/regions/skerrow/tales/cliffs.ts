@@ -12,7 +12,7 @@ export const CLIFFS: Readonly<Record<string, TaleDraft>> = {
   },
   mast: {
     level: 18, name: 'Forty Foot, Straight', giver: 'una', after: ['goats'], weight: 0.9,
-    text: 'I want a mast. Forty foot, straight, no knots to speak of. I can\'t tell you what it\'s for, because I don\'t know. I get it in my thumbs. There\'ll be a boat wanting one.\n\nNothing grows here higher than your knee, the wind won\'t have it. So go south, over the bridge, to the town under the great trees. Tell them Una Cleat wants one, and she\'ll pay in rope. Don\'t let them sell you one with a face on. They\'ll know what I mean, and they\'ll look shifty.',
+    text: 'I want a mast. Forty foot, straight, no knots to speak of. I can\'t tell you what it\'s for, because I don\'t know. I get it in my thumbs. There\'ll be a boat wanting one.\n\nNothing grows here higher than your knee, the wind won\'t have it. So go south, all the way down the road, to the town under the great trees. Tell them Una Cleat wants one, and she\'ll pay in rope. Don\'t let them sell you one with a face on. They\'ll know what I mean, and they\'ll look shifty.',
     wait: 'Straight. If you have to squint to make it straight, it isn\'t.',
     done: 'They\'ll float it round? And they asked what it\'s for, and you said thumbs. Good.\n\nI\'ll clear a space for it on the Hard. Isa will come out and look at the length of it, and look at me. Then she\'ll say, "That\'s a nice piece of wood," and go in. That\'s the trouble with Isa. You can\'t lie to her. She just stands there till you\'ve finished.',
     goals: [explore('goat_rigs', 'The town under the great trees', { at: by('elderwood_town'), r: 60 })], pay: { gear: ['offhand', 'legs'] },

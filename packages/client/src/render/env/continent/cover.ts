@@ -81,6 +81,8 @@ export interface Cover {
   readonly object: THREE.Group;
   /** Call every frame. `share`: how much of it all to draw, 0..1. `most`: triangles it may cost; where ten kinds grow side by side, each has to give a little. */
   update(x: number, z: number, share: number, most: number): void;
+  /** Everything that grows here, at once and in its final number: for somebody who has just arrived. */
+  ripen(): void;
   dispose(): void;
 }
 
@@ -90,7 +92,7 @@ export function createGroundCover(patch: Patch): Cover {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), geos = new Map<CoverId, THREE.BufferGeometry>();
   COVERS.forEach((id, slot) => { missing.push({ slot, wide: false }); if (TALL.has(id)) missing.push({ slot, wide: true }); });
 
-  let thin = 1;
+  let thin = 1, settled = false;
   /** Kinds are made when they first grow somewhere near. */
   const make = (slot: number, wide: boolean): void => {
     const id = COVERS[slot]!, tile = wide ? WIDE : TILE, n = Math.round(COVER_MOST.get(id)! * (wide ? 1.5 : 1)), rnd = mulberry32(31337 + slot * 97 + (wide ? 11 : 0)), [lo, hi] = SCALE[id];
@@ -130,8 +132,12 @@ export function createGroundCover(patch: Patch): Cover {
       for (const f of made) if (patch.there[f.slot]! > 0.02) sum += f.n * f.tris;
       // Slowly, so that nobody sees a meadow blink when one more kind comes into reach.
       const want = Math.min(1, most / Math.max(1, sum));
-      thin += (want - thin) * (thin > want ? 0.08 : 0.02);
+      if (!settled) { thin = want; settled = true; } else thin += (want - thin) * (thin > want ? 0.08 : 0.02);
       for (const f of made) { f.mesh.count = patch.there[f.slot]! > 0.02 ? Math.round(f.n * share * thin) : 0; f.mesh.visible = f.mesh.count > 0; }
+    },
+    ripen() {
+      for (let i = missing.length - 1; i >= 0; i--) if (patch.there[missing[i]!.slot]! > 0.02) { const w = missing.splice(i, 1)[0]!; make(w.slot, w.wide); }
+      settled = false;
     },
     dispose() { object.removeFromParent(); for (const f of made) { f.mesh.dispose(); f.mat.dispose(); } for (const g of geos.values()) g.dispose(); },
   };
