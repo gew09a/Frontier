@@ -37,7 +37,7 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
   const { amount, crit } = rollDamage({
     base: spec.base, coeff: spec.coeff, school: spec.school,
     attacker: { power: by.power, crit: by.crit, level: by.level, doneMult: by.done * strikeMult(zone, by, dst) },
-    defender: { armor: dst.stats.armor, level: dst.level, takenMult: dst.mods.taken / crowdFactor(dst, 1) * (spec.school === 'physical' ? dst.mods.takenPhysical : 1) },
+    defender: { armor: dst.stats.armor, level: dst.level, takenMult: dst.mods.taken * (1 - dst.stats.guard) / crowdFactor(dst, 1) * (spec.school === 'physical' ? dst.mods.takenPhysical : 1) },
     // Periodic damage never crits: a DoT is a promise, not a gamble.
   }, zone.rng, spec.kind !== 'dot');
   dst.hp -= amount;
@@ -72,7 +72,7 @@ export interface HealSpec { base: number; coeff: number; abil: string; kind: 'di
 /** The only place combat healing happens. Healing someone who is fighting draws attention. */
 export function heal(zone: Zone, by: Attacker, dst: Entity, spec: HealSpec): void {
   if (dst.state === 'dead' || isHostile(by, dst)) return;
-  const { amount, crit } = rollHeal(spec.base, spec.coeff, by.power, by.crit, zone.rng, spec.kind === 'direct');
+  const { amount, crit } = rollHeal(spec.base * by.mending, spec.coeff * by.mending, by.power, by.crit, zone.rng, spec.kind === 'direct');
   const gained = Math.min(amount, Math.max(0, Math.round(dst.stats.maxHp - dst.hp)));
   dst.hp = Math.min(dst.stats.maxHp, dst.hp + amount);
   emitAt(zone, { e: 'heal', src: by.id, dst: dst.id, abil: spec.abil, amt: gained, over: amount - gained, crit, kind: spec.kind }, dst.move.x, dst.move.z);

@@ -1,4 +1,4 @@
-import { AREAS, GOODS, MAX_ACTIVE_TALES, PEOPLE, TALES, taleGear, type Service, type TaleDef, type TaleOffer } from '@frontier/shared';
+import { AREAS, GOODS, MAX_ACTIVE_TALES, PEOPLE, TALES, taleGifts, worthOf, type ItemInstance, type Service, type TaleDef, type TaleOffer } from '@frontier/shared';
 import { div, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonRows } from '../logic/lessons.ts';
@@ -10,7 +10,8 @@ import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 import { ANSWER_MS, dressRow, ECHO_MS, isOver, listRow, markIcon, pageFoot, STATUS_MARK, type Dialog, type ListRow } from './dialog.ts';
 import { createGoodCell } from './goods.ts';
-import { createItemCell, drawDiff } from './items.ts';
+import { createItemCell, drawDiff, verdictFor } from './items.ts';
+import { comparison, roleOf } from '../logic/gear.ts';
 
 interface Line { row: ListRow; sub: (t: string) => void }
 
@@ -38,6 +39,8 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   /** My log has moved on since they answered. */
   let logIsNewer = false;
   let lastNpc = -1, quietUntil = 0, shownPage = '';
+  /** Which of the things offered I want, and for which tale. */
+  let gift = 0, giftOf = '';
   const lines: Line[] = [];
 
   const rows = (): TalkRow[] => talkRows(offers.map((offer) => ({ offer, status: taleStatus(offer, state.tales, logIsNewer) })), services);
@@ -46,7 +49,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   const send = (action: 'accept' | 'turnin' | 'abandon', id: string) => {
     if (waiting) return;
     waiting = { id, until: performance.now() + ANSWER_MS, heard: false, goOn: action !== 'abandon' };
-    if (action === 'abandon') tracking.giveUp(id); else intents.quest(action, id);
+    if (action === 'abandon') tracking.giveUp(id); else intents.quest(action, id, action === 'turnin' && giftOf === id ? gift : undefined);
     draw();
   };
   const serve = (what: Service) => {
@@ -125,17 +128,26 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     div('offers__label', pay, 'Reward');
     div('offers__coin', pay, `+${d.rewards.xp} experience`);
     coinRow(pay, d.rewards.coins, 'offers__coin');
-    const gear = taleGear(d, c), goods = Object.entries(d.rewards.goods ?? {});
-    if (gear || goods.length) {
-      const gifts = div('talk__gifts', scroll);
-      if (gear) {
-        const box = div('talk__gear', gifts);
+    const offered = taleGifts(d, c), goods = Object.entries(d.rewards.goods ?? {});
+    if (giftOf !== d.id) { giftOf = d.id; gift = bestOf(offered); }
+    if (offered.length || goods.length) {
+      if (offered.length > 1) div('talk__choose', scroll, s === 'ready' ? 'Choose one' : 'One of these, when it is done');
+      const gifts = div('talk__gifts', scroll), boxes: HTMLElement[] = [];
+      const choose = (n: number): void => { gift = n; boxes.forEach((b, i) => { b.classList.toggle('is-chosen', i === n); b.setAttribute('aria-checked', String(i === n)); }); };
+      offered.forEach((gear, n) => {
+        const pick = s === 'ready' && offered.length > 1, box = div(`talk__gear ${pick ? 'talk__gear--pick' : ''}`, gifts);
         box.dataset.rarity = gear.rarity;
         createItemCell(ui, box, null, 'right', () => '').set(gear);
         const t = div('', box);
         div('loot__name', t, gear.name);
         drawDiff(div('', t), ui, gear);
-      }
+        boxes.push(box);
+        if (!pick) return;
+        box.setAttribute('role', 'radio');
+        div('keycap', box, String(n + 1));
+        box.addEventListener('click', () => choose(n));
+      });
+      if (s === 'ready' && offered.length > 1) { gifts.setAttribute('role', 'radiogroup'); choose(gift); }
       for (const [id, n] of goods) if (GOODS[id]) createGoodCell(ui, gifts, 'right', () => '').set(GOODS[id], n);
     }
 
@@ -147,6 +159,13 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     if (hallBehind) button('Back', 'btn--plain', 'Esc', () => { back(); });
   };
 
+  /** What helps me most is chosen already: whoever just presses Enter gets something sensible. */
+  const bestOf = (offered: readonly ItemInstance[]): number => {
+    let best = 0, most = -Infinity;
+    offered.forEach((g, i) => { const v = verdictFor(ui, g) === 'no' ? -1e9 : worthOf(comparison(g, state.inv, state.classId).change, roleOf(state.classId), state.classId); if (v > most) { most = v; best = i; } });
+    return best;
+  };
+
   const draw = () => {
     const s = open === null ? null : statusOf(open), d = open === null ? undefined : TALES[open];
     if (!d || !s) open = null;
@@ -155,7 +174,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     win.el.classList.toggle('is-waiting', waiting !== null);
     if (open === null || !d || !s) { shownPage = ''; drawHall(); return; }
     // What the page depends on. Anything else must not swap a button under the mouse.
-    const mine = state.tales.log.find((t) => t.id === d.id), key = [d.id, s, waiting !== null, hallBehind, mine?.parts.join() ?? '', state.inv?.gear[d.rewards.gear?.slot ?? 'weapon']?.uid ?? ''].join('|');
+    const mine = state.tales.log.find((t) => t.id === d.id), key = [d.id, s, waiting !== null, hallBehind, mine?.parts.join() ?? '', d.rewards.gear ? Object.values(state.inv?.gear ?? {}).map((i) => i?.uid ?? '').join() : ''].join('|');
     if (key !== shownPage) { shownPage = key; drawPage(d, s); }
   };
   const back = (): boolean => {
@@ -204,7 +223,12 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   return {
     get open() { return win.open; },
     pick(n) {
-      if (open !== null || n < 1 || n > rows().length) return false;
+      if (open !== null) {
+        const boxes = page.querySelectorAll<HTMLElement>('.talk__gear--pick');
+        boxes[n - 1]?.click();
+        return boxes[n - 1] !== undefined;
+      }
+      if (n < 1 || n > rows().length) return false;
       choose(n - 1);
       return true;
     },

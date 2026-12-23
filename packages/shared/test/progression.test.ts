@@ -22,6 +22,6 @@ describe('experience curve', () => {
     const once = applyXp(1, 0, total);
     expect({ level: once.level, xp: once.xp }).toEqual({ level: state.level, xp: state.xp });
     expect(once.levelsGained).toBe(11);
-    expect(applyXp(19, 0, 1e9)).toEqual({ level: 20, xp: 0, levelsGained: 1 });
+    expect(applyXp(MAX_LEVEL - 1, 0, 1e9)).toEqual({ level: MAX_LEVEL, xp: 0, levelsGained: 1 });
   });
 });

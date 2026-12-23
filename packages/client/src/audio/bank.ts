@@ -6,6 +6,7 @@ import * as M from './recipes/magic.ts';
 import * as H from './recipes/melee.ts';
 import * as T from './recipes/throats.ts';
 import * as V from './recipes/vale.ts';
+import * as G from './recipes/wear.ts';
 import * as W from './recipes/world.ts';
 
 export type BusName = 'sfx' | 'ui' | 'ambience';
@@ -69,6 +70,8 @@ export const BANK = {
   // Hands and things
   coin_clink: def(L.coinClink, 0.36, -21, 3), goods_take: def(L.goodsTake, 0.24, -19, 2), eat: def(L.eat, 0.85, -18.5, 2, { takes: 2, reach: 7 }), drink: def(L.drink, 0.7, -19, 3, { takes: 2, reach: 7 }), learned: def(L.learned, 2.0, -15, 5, one), discovered: def(L.discovered, 2.2, -16, 4, one), tale_paid: def(L.talePaid, 1.4, -15.5, 5, one),
   hen: def(L.hen, 0.6, -20, 3, { takes: 2 }), snare: def(L.snare, 0.4, -14.5, 3, one), douse: def(L.douse, 1.1, -19, 3, one), petal: def(L.petal, 1.1, -22, 3, one), eggs_burn: def(L.eggsBurn, 1.0, -17, 3, { takes: 2 }), crate: def(L.crate, 0.45, -15, 3, { takes: 2 }), grave_rest: def(L.graveRest, 1.9, -18, 4, one),
+  // Putting things on
+  wear_cloth: def(G.wearCloth, 0.5, -24, 2), wear_leather: def(G.wearLeather, 0.45, -21.5, 2), wear_mail: def(G.wearMail, 0.5, -20.5, 2), wear_blade: def(G.wearBlade, 0.75, -20.5, 2, { takes: 2 }), wear_wood: def(G.wearWood, 0.3, -20, 2), wear_jewel: def(G.wearJewel, 0.5, -24, 2, { takes: 2 }), wear_off: def(G.wearOff, 0.35, -24, 1),
   // World and body
   step_grass: def(W.stepGrass, 0.16, -27, 0, { takes: 6, reach: 6 }), step_ash: def(W.stepAsh, 0.16, -26, 0, { takes: 6, reach: 6 }), step_stone: def(W.stepStone, 0.14, -22.5, 0, { takes: 6, reach: 7 }), step_dirt: def(W.stepDirt, 0.15, -23.5, 0, { takes: 6, reach: 6 }), step_heavy: def(W.stepHeavy, 0.3, -21, 1, { takes: 4, reach: 9 }),
   step_skitter: def(L.stepSkitter, 0.12, -29, 0, { takes: 5, reach: 7 }), step_paw: def(L.stepPaw, 0.13, -26, 0, { takes: 5, reach: 6 }), step_wet: def(L.stepWet, 0.13, -26, 0, { takes: 5, reach: 6 }), step_bone: def(L.stepBone, 0.12, -26, 0, { takes: 5, reach: 7 }),

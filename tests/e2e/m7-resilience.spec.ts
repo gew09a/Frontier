@@ -138,7 +138,7 @@ test.describe('M7 the server is restarted', () => {
     await page.keyboard.press('Enter');
     await expect.poll(() => read(page, (d) => d.quests.log.length)).toBe(1);
     await page.keyboard.press('Escape');
-    const keep = () => read(page, (d) => ({ x: d.player!.x, z: d.player!.z, level: d.player!.level, quests: d.quests.log.map((q) => q.def.id), gear: d.inventory!.gear.weapon?.uid }));
+    const keep = () => read(page, (d) => ({ x: d.player!.x, z: d.player!.z, level: d.player!.level, quests: d.quests.log.map((q) => q.def.id), gear: d.inventory!.gear.mainhand?.uid }));
     expect(await step(page, 'KeyA')).toBeGreaterThan(1);
     const before = await keep();
 

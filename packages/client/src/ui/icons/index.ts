@@ -1,8 +1,10 @@
+import { bandOf, describeLook, type ItemInstance } from '@frontier/shared';
 import { ABILITY_ICONS, AURA_ICONS } from './abilities.ts';
 import { dataUri, ground, svg } from './draw.ts';
 import { VALE_AURAS } from './effects.ts';
 import { CLASS_EMBLEMS, ENEMY_EMBLEMS, GLYPHS, ITEM_ICONS, SLOT_HINTS, UNKNOWN_EMBLEM } from './glyphs.ts';
 import { frames } from './frames.ts';
+import { gearArt } from './gearArt.ts';
 import { COIN_ICONS, GOOD_ICONS } from './goods.ts';
 import { MARK_ICONS, NODE_ICONS } from './nodes.ts';
 import { SIEGE_ICONS } from './siege.ts';
@@ -27,6 +29,21 @@ export const iconClass = (family: IconFamily, id: string): string => `ic ic-${fa
 export const iconIds = (family: IconFamily): string[] => Object.keys(FAMILIES[family]);
 
 let sheet: CSSStyleSheet | null = null;
+const drawn = new Set<string>();
+/**
+ * An item in its own colours. There are thousands of kinds, so each is drawn when it is first seen and stays in the sheet:
+ * a few hundred bytes for something one is going to look at again.
+ */
+export function itemIcon(item: Pick<ItemInstance, 'base' | 'look' | 'ilvl'>): string {
+  const { palette, paletteId } = describeLook(item.look), band = bandOf(item.ilvl), id = `${item.base}-${paletteId}-${band}`;
+  if (!drawn.has(id)) {
+    const art = gearArt(item.base, { ...palette, band });
+    if (!art || !sheet) return iconClass('it', item.base);
+    sheet.insertRule(`.ic-gi-${id}{background-image:${dataUri(svg(art))}}`, sheet.cssRules.length);
+    drawn.add(id);
+  }
+  return `ic ic-gi-${id}`;
+}
 
 /** Installs the icon and frame styles once per page. */
 export function installIcons(): void {

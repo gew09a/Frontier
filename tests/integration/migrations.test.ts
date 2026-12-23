@@ -85,21 +85,21 @@ describe('schema', () => {
     other = await add('Bea');
   });
   const item = (character: string, uid: string, slot: string, location: string, pos: number | null): Promise<unknown> =>
-    sql(url, "insert into character_items (uid, character_id, base, name, slot, rarity, ilvl, stats, location, bag_pos) values ($1, $2, 'staff', 'Staff', $3, 'rare', 3, '{}', $4, $5)", [uid, character, slot, location, pos]);
+    sql(url, "insert into character_items (uid, character_id, base, name, slot, rarity, ilvl, req, stats, look, location, bag_pos, gear_place) values ($1, $2, 'staff', 'Staff', $3, 'rare', 3, 1, '{}', 'mainhand/staff_crude/rust', $4, $5, $6)", [uid, character, slot, location, pos, location === 'gear' ? 'mainhand' : null]);
 
   it('makes duplicated items impossible', async () => {
     const uid = randomUUID();
-    await item(hero, uid, 'weapon', 'gear', null);
-    await expect(item(hero, uid, 'weapon', 'bag', 0)).rejects.toThrow(/character_items_pkey/);
-    await expect(item(other, uid, 'weapon', 'gear', null)).rejects.toThrow(/character_items_pkey/);
-    await expect(item(hero, randomUUID(), 'weapon', 'gear', null)).rejects.toThrow(/one_per_gear_slot/);
-    await item(hero, randomUUID(), 'weapon', 'bag', 0);
-    await expect(item(hero, randomUUID(), 'armor', 'bag', 0)).rejects.toThrow(/one_per_bag_place/);
-    await expect(item(hero, randomUUID(), 'armor', 'bag', null)).rejects.toThrow(/check constraint/);
+    await item(hero, uid, 'twohand', 'gear', null);
+    await expect(item(hero, uid, 'twohand', 'bag', 0)).rejects.toThrow(/character_items_pkey/);
+    await expect(item(other, uid, 'twohand', 'gear', null)).rejects.toThrow(/character_items_pkey/);
+    await expect(item(hero, randomUUID(), 'twohand', 'gear', null)).rejects.toThrow(/one_per_gear_place/);
+    await item(hero, randomUUID(), 'twohand', 'bag', 0);
+    await expect(item(hero, randomUUID(), 'chest', 'bag', 0)).rejects.toThrow(/one_per_bag_place/);
+    await expect(item(hero, randomUUID(), 'chest', 'bag', null)).rejects.toThrow(/check constraint/);
   });
 
   it('keeps nonsense out of the character row', async () => {
-    for (const bad of ["x = 'NaN', z = 0, yaw = 0", 'x = 5', 'level = 21', 'xp = -1', "hp = 'Infinity'"]) {
+    for (const bad of ["x = 'NaN', z = 0, yaw = 0", 'x = 5', 'level = 51', 'xp = -1', "hp = 'Infinity'"]) {
       await expect(sql(url, `update characters set ${bad} where id = $1`, [hero]), bad).rejects.toThrow(/check constraint/);
     }
   });

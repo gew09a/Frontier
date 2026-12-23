@@ -11,7 +11,7 @@ describe('clientMsgSchema', () => {
       { t: 'input', c: [[1, 0.7071, -0.7071, 3.14, 0], [2, 0, 0, -3.14, 1]] },
       { t: 'target', id: 4 }, { t: 'target', id: null },
       { t: 'cast', req: 1, abil: 'shield_slam', target: 4, seq: 10 },
-      { t: 'stopCast' }, { t: 'auto', on: true }, { t: 'loot', id: 3 }, { t: 'equip', uid: 'i-1' }, { t: 'unequip', slot: 'weapon' },
+      { t: 'stopCast' }, { t: 'auto', on: true }, { t: 'loot', id: 3 }, { t: 'equip', uid: 'i-1' }, { t: 'unequip', slot: 'mainhand' }, { t: 'equip', uid: 'i-1', place: 'finger2' }, { t: 'unequip', slot: 'head', at: 3 }, { t: 'swapWorn', a: 'finger1', b: 'finger2' }, { t: 'moveItem', uid: 'i-1', to: 7 }, { t: 'sortBag' }, { t: 'quest', action: 'turnin', questId: 'tale:boars', rewardChoice: 2 },
       { t: 'chat', text: 'hello' }, { t: 'ping', c: 12.5 }, { t: 'dev', cmd: { k: 'teleport', x: 1, z: 2 } },
     ];
     for (const m of good) expect(ok(m), JSON.stringify(m)).toBe(true);

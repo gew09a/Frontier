@@ -1,5 +1,5 @@
 import {
-  ABILITIES, NODES, canEquip, frontierSpawns, initialNodeStates, insideShape, lineOfSightBlocked,
+  ABILITIES, NODES, INVENTORY_SIZE, compare, wearProblem, frontierSpawns, initialNodeStates, insideShape, lineOfSightBlocked,
   type ClassId, type EntityFull, type GameEvent, type InventoryState, type NodeId, type NodeSpawn, type QuestOffer, type ServerMsg, type WireQuest,
 } from '@frontier/shared';
 import type { Bot } from './client.ts';
@@ -217,12 +217,12 @@ export class Player {
   private collect(): boolean {
     const { bot } = this, now = performance.now();
     if (this.inv && now - this.usedAt > 700) {
-      const better = this.inv.bag.find((i) => canEquip(i, this.classId) && i.ilvl > (this.inv!.gear[i.slot]?.ilvl ?? -1));
+      const better = this.inv.bag.find((i) => wearProblem(i, this.classId, bot.me.lvl) === null && compare(this.inv!.gear, i, this.classId).verdict === 'better');
       if (better) { this.usedAt = now; bot.send({ t: 'equip', uid: better.uid }); return false; }
-      const junk = this.inv.bag.length > 18 ? this.inv.bag.find((i) => i.rarity === 'common') ?? this.inv.bag[0] : undefined;
+      const junk = this.inv.bag.length > 30 ? this.inv.bag.find((i) => i.rarity === 'common') ?? this.inv.bag[0] : undefined;
       if (junk) { this.usedAt = now; bot.send({ t: 'destroyItem', uid: junk.uid }); }
     }
-    if (bot.carrying !== null || (this.inv?.bag.length ?? 0) >= 24) return false;
+    if (bot.carrying !== null || (this.inv?.bag.length ?? 0) >= INVENTORY_SIZE) return false;
     const corpse = [...bot.entities.values()].find((e) => e.loot === true && gap(e, bot.predicted) < 18);
     if (!corpse) return false;
     this.doing = 'looting';
