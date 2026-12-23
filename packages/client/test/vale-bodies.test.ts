@@ -19,11 +19,14 @@ const triangles = (o: THREE.Object3D): number => {
 };
 const finite = (o: THREE.Object3D): boolean => { let ok = true; o.updateMatrixWorld(true); o.traverse((b) => { if (!b.matrixWorld.elements.every(Number.isFinite)) ok = false; }); return ok; };
 
+const bodyOf = (id: EnemyId): string => ENEMIES[id].body ?? id;
+
 describe('everybody in Briarvale has a body of their own', () => {
   it('registers every enemy, look and thing by its exact id', () => {
-    for (const id of [...enemies, ...looks, ...things]) expect(KNOWN_CHARACTERS, id).toContain(id);
-    const own = new Set([...enemies, ...looks, ...things].map((id) => definitionFor(id, 'enemy')));
-    expect(own.size).toBe(enemies.length + looks.length + things.length);
+    for (const id of [...enemies.map(bodyOf), ...looks, ...things]) expect(KNOWN_CHARACTERS, id).toContain(id);
+    // Those that borrow somebody else's body say so in the data; everybody else has one of their own.
+    const plain = enemies.filter((id) => bodyOf(id) === id), own = new Set([...plain, ...looks, ...things].map((id) => definitionFor(id, 'enemy')));
+    expect(own.size).toBe(plain.length + looks.length + things.length);
     expect(VALE_GUARDS.length).toBeGreaterThan(0);
     expect(KNOWN_CHARACTERS).toContain('guard');
   });
@@ -59,7 +62,7 @@ describe('everybody in Briarvale has a body of their own', () => {
 describe('casting', () => {
   it('gives every ability of the vale a wind-up in the body that uses it', () => {
     for (const id of enemies) {
-      const { anim } = definitionFor(id, 'enemy');
+      const { anim } = definitionFor(bodyOf(id), 'enemy');
       for (const a of ENEMIES[id].abilities) {
         const def: AbilityDef = ENEMY_ABILITIES[a]!;
         if (def.castMs === 0) continue;
