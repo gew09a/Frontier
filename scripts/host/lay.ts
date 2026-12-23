@@ -27,6 +27,7 @@ for (const kind of kinds) for (const def of places(kind)) {
   const ok = new Uint8Array(n * n), seen = new Uint8Array(n * n), hs = new Float32Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = def.x + i - H, z = def.z + j - H; hs[j * n + i] = contHeight(x, z); const w = waterAt(x, z); ok[j * n + i] = walkable(x, z) && !(w?.kind === 'lava' && w.depth > 0.15) && free(x, z) ? 1 : 0; }
   const cell = (x: number, z: number): number => { let best = -1, d = 9; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const a = Math.round(x - def.x + H) + i, b = Math.round(z - def.z + H) + j; if (a < 0 || b < 0 || a >= n || b >= n || !ok[b * n + a]) continue; if (i * i + j * j < d) { d = i * i + j * j; best = b * n + a; } } return best; };
+  { const f = lay.things.find((t) => t.kind === 'fire'); if (f) for (const g of lay.gates) if (Math.hypot(g.x - f.x, g.z - f.z) < 4.5) say('the fire stands in a gateway'); }
   const queue = [cell(lay.door.x, lay.door.z)]; if (queue[0]! < 0) say('nobody can stand at the door'); else seen[queue[0]!] = 1;
   while (queue.length) { const q = queue.pop()!; if (q < 0) continue; for (const d of [1, -1, n, -n]) { const o = q + d; if (o < 0 || o >= n * n || seen[o] || !ok[o] || Math.abs(hs[o]! - hs[q]!) > 1.1) continue; seen[o] = 1; queue.push(o); } }
   const can = (x: number, z: number): boolean => { const c = cell(x, z); return c >= 0 && seen[c] === 1; };

@@ -1,4 +1,4 @@
-import { ENEMIES, REGIONS, contRoadDistance, holdLayout, regionAt, siteById, type HoldPlace } from '@frontier/shared';
+import { ENEMIES, HOLDS, REGIONS, contRoadDistance, holdLayout, regionAt, siteById, type HoldPlace } from '@frontier/shared';
 import { showHolds, type WarFeed } from '../render/env/continent/war/feed.ts';
 
 /**
@@ -8,6 +8,8 @@ import { showHolds, type WarFeed } from '../render/env/continent/war/feed.ts';
 let feed: WarFeed | null = null, shown = '', here: { def: HoldPlace; owner: 'host' | 'free'; strength: number } | null = null;
 const R: Readonly<Record<string, number>> = { watch: 18, camp: 28, toll: 20, works: 32, fort: 34, stronghold: 66, kiln: 260 };
 export function placeHold(s: URLSearchParams): { view(s: URLSearchParams): { x: number; z: number; yaw: number }; men(): { unit: string; x: number; z: number; yaw: number }[] } | null {
+  // &holds=all: every hold there is, as on the first day; &holds=free: as on the last.
+  const every = s.get('holds'); if (every) { if (shown !== every) { feed?.dispose(); feed = showHolds(HOLDS, () => ({ owner: every === 'free' ? 'free' : 'host', strength: 3 })); shown = every; } here = null; return null; }
   const want = s.get('hold'); if (!want) { feed?.dispose(); feed = null; shown = ''; here = null; return null; }
   const [kind = 'fort', owner = 'host', strength = '3'] = want.split(','), site = s.get('at') ? siteById(s.get('at')!) : undefined, x = Number(s.get('x') ?? site?.x ?? 0), z = Number(s.get('z') ?? site?.z ?? 0), key = `${want}|${x}|${z}|${s.get('seed')}|${s.get('turn')}`;
   if (key !== shown) {

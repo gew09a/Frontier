@@ -17,7 +17,7 @@ export type HostStructureKind =
   // What they leave behind
   | 'burnt_house' | 'burnt_barn' | 'felled' | 'crow_tree'
   // The same, after somebody has said no
-  | 'host_palisade_burnt' | 'host_gate_burnt' | 'host_tower_burnt' | 'host_beacon_cold' | 'host_tent_burnt' | 'host_hearth_out' | 'host_cage_open' | 'host_engine_burnt' | 'host_wall_broken' | 'host_kiln_cold' | 'host_hall_burnt'
+  | 'host_palisade_burnt' | 'host_gate_burnt' | 'host_tower_burnt' | 'host_beacon_cold' | 'host_tent_burnt' | 'host_hearth_out' | 'host_cage_open' | 'host_engine_burnt' | 'host_wall_broken' | 'host_kiln_cold' | 'host_hall_burnt' | 'host_gatehouse_free' | 'host_bastion_cold'
   | 'free_banner' | 'free_shelter';
 
 const box = (hx: number, hz: number, h: number): Footprint => ({ k: 'box', hx, hz, h }), round = (r: number, h: number): Footprint => ({ k: 'circle', r, h }), gate = (open: number, hx: number, hz: number, h: number): Footprint => ({ k: 'gate', open, hx, hz, h }), none: Footprint = { k: 'none' };
@@ -27,7 +27,7 @@ export const HOST_FOOTPRINTS: Readonly<Record<HostStructureKind, Footprint>> = {
   host_wall: box(3, 1.2, 7.5), host_gatehouse: gate(3, 6.6, 2.6, 13), host_bastion: round(3.3, 13), host_hall: box(7.6, 6.4, 15), host_barracks: box(6, 2.9, 5.6), host_forge: box(3.4, 2.8, 5), host_kiln: round(3.4, 13), host_slag: round(2.2, 1.5), host_pots: round(1.1, 1.3), host_crane: box(1.6, 1.6, 9), host_pit: none,
   kiln_great: round(15, 64), kiln_wall: box(8, 3.2, 20), kiln_gate: gate(5.4, 17, 7, 40), kiln_tower: round(6.4, 46), kiln_seat: round(24, 104), kiln_stack: round(3.6, 34),
   burnt_house: box(3.1, 2.6, 2.4), burnt_barn: box(4.6, 5.4, 3), felled: none, crow_tree: round(0.5, 6),
-  host_palisade_burnt: box(2.4, 0.4, 1.4), host_gate_burnt: gate(3, 4.4, 0.8, 4), host_tower_burnt: box(1.6, 1.6, 3), host_beacon_cold: round(2.2, 3), host_tent_burnt: none, host_hearth_out: round(0.9, 0.8), host_cage_open: round(1.25, 1.4), host_engine_burnt: box(1.6, 2.8, 1.4), host_wall_broken: box(3, 1.3, 3), host_kiln_cold: round(3.4, 9), host_hall_burnt: box(7.6, 6.4, 8),
+  host_palisade_burnt: box(2.4, 0.4, 1.4), host_gate_burnt: gate(3, 4.4, 0.8, 4), host_tower_burnt: box(1.6, 1.6, 3), host_beacon_cold: round(2.2, 3), host_tent_burnt: none, host_hearth_out: round(0.9, 0.8), host_cage_open: round(1.25, 1.4), host_engine_burnt: box(1.6, 2.8, 1.4), host_wall_broken: box(3, 1.3, 3), host_kiln_cold: round(3.4, 9), host_hall_burnt: box(7.6, 6.4, 8), host_gatehouse_free: gate(3, 6.6, 2.6, 13), host_bastion_cold: round(3.3, 13),
   free_banner: round(0.25, 1.5), free_shelter: box(2, 1.6, 2.2),
 };
 export const HOST_KINDS = Object.keys(HOST_FOOTPRINTS) as HostStructureKind[];

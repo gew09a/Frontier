@@ -25,6 +25,8 @@ describe('the Host', () => {
       expect(again).toEqual(full); expect(full.structures.every((s) => Object.hasOwn(FOOTPRINTS, s.kind) && Number.isFinite(s.x + s.z + s.yaw))).toBe(true); expect(structureColliders(full.structures).length).toBeGreaterThan(4);
       expect(full.spawns.filter((s) => s.role === 'captain').length, def.id).toBe(1); expect(full.things.filter((t) => t.kind === 'fire').length).toBe(1); expect(new Set(full.spawns.map((s) => s.key)).size).toBe(full.spawns.length); expect(new Set([...full.things, ...full.people].map((s) => s.key)).size).toBe(full.things.length + full.people.length);
       expect(weak.spawns.length).toBeLessThanOrEqual(full.spawns.length); more += full.spawns.length - weak.spawns.length; expect(weak.spawns.some((s) => s.role === 'captain')).toBe(true);
+      // The fire is what the place is fought over: never in a gateway, and with room beside it for whoever sits there afterwards.
+      const fire = full.things.find((t) => t.kind === 'fire')!; for (const g of full.gates) expect(Math.hypot(g.x - fire.x, g.z - fire.z), `${def.id}: fire in the gate`).toBeGreaterThan(4);
       expect(free.spawns.length).toBe(0); expect(free.people.some((p) => p.kind === 'local')).toBe(true); expect(free.people.some((p) => p.kind === 'prisoner')).toBe(false); expect(free.structures.some((s) => s.kind === 'host_hearth')).toBe(false);
     }
     // On a cliff there may be no room for the second shift; not everywhere.

@@ -1,6 +1,7 @@
 import { CELL_M, cellKey, cellOf, holdLayout, type HoldPlace, type Structure } from '@frontier/shared';
 import { structureFeed } from '../feed.ts';
 import type { Yard } from '../ways.ts';
+import { skylineFeed } from './skyline.ts';
 
 /**
  * The Host's holds, for the picture. Stream war knows who has which; this asks it, cell by cell, and lays out only
@@ -27,8 +28,9 @@ export function showHolds(defs: readonly HoldPlace[], stateOf: (id: string) => H
     // Rough, because it is asked for the whole land at once: laying them all out would take seconds.
     yards: (): readonly Yard[] => defs.flatMap((d) => [{ x: d.x, z: d.z, r: Math.min(46, d.r * 0.64), grade: d.kind === 'stronghold' ? 0.5 : 0.42 }, ...(d.r > 36 ? [1, 1.25].map((k) => ({ x: d.x + Math.sin(d.yaw) * d.r * k, z: d.z + Math.cos(d.yaw) * d.r * k, r: 9, grade: 0.4 })) : [])]),
   });
+  skylineFeed.set(defs.map((def) => ({ def, held: () => stateOf(def.id)?.owner === 'host' })));
   return {
-    changed(id) { const d = byId.get(id); if (d) structureFeed.invalidateAround(d.x, d.z, reach(d)); },
-    dispose() { structureFeed.remove('war'); },
+    changed(id) { const d = byId.get(id); skylineFeed.changed(); if (d) structureFeed.invalidateAround(d.x, d.z, reach(d)); },
+    dispose() { structureFeed.remove('war'); skylineFeed.clear(); },
   };
 }

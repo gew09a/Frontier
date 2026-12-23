@@ -7,6 +7,7 @@ import type { Solids } from '../src/render/vfx/core/solids.ts';
 import type { ArcLayer, DecalLayer, Layer, Seq } from '../src/render/vfx/core/stage.ts';
 import { boltFor, fxFor } from '../src/render/vfx/data/index.ts';
 import { DRIPS } from '../src/render/vfx/data/auras.ts';
+import { HOST_FX } from '../src/render/vfx/data/host.ts';
 import { ABBEY_FX } from '../src/render/vfx/data/abbey.ts';
 import { ENEMY_FX, autoSwingOf } from '../src/render/vfx/data/enemy.ts';
 import { fleshOf } from '../src/render/vfx/data/flesh.ts';
@@ -49,7 +50,7 @@ describe('Briarvale', () => {
   const vale = Object.values(ENEMY_ABILITIES).filter((d): d is EnemyAbilityDef => d.id in VALE_FX || d.id in ABBEY_FX);
 
   it('leaves no enemy ability and no attacker to a stand-in', () => {
-    for (const id of Object.keys(ENEMY_ABILITIES)) if (!(id in REALM_ABILITIES) && !id.includes(':') && !id.startsWith('h_')) expect(ENEMY_FX[id] ?? VALE_FX[id] ?? ABBEY_FX[id], id).toBeDefined();
+    for (const id of Object.keys(ENEMY_ABILITIES)) if (!(id in REALM_ABILITIES) && !id.includes(':')) expect(ENEMY_FX[id] ?? VALE_FX[id] ?? ABBEY_FX[id] ?? HOST_FX[id], id).toBeDefined();
     for (const id of Object.keys(VALE_FX)) expect(ENEMY_ABILITIES[id], `${id} still exists`).toBeDefined();
     for (const { id, body } of Object.values(ENEMIES)) if (!body && !id.includes(':')) expect(id in VALE_SWING || ['skirmisher', 'cultist', 'brute', 'champion', 'commander', 'cinderling', 'worldboss'].includes(id), id).toBe(true);
   });
