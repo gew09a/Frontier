@@ -5,7 +5,7 @@ import { VALE_TALES } from '../data/tales.ts';
 import type { ClassId } from '../data/types.ts';
 import { VALE_PEOPLE, type PersonDef, type PersonId } from '../vale/people.ts';
 import { AREAS, AREA_IDS, areaAt, areaReach, type AreaId } from '../vale/terrain.ts';
-import type { ZoneId } from '../zones.ts';
+import { ZONES, type ZoneId } from '../zones.ts';
 import { BOOKS, bookOf } from './books.ts';
 import { placeIn } from './cell.ts';
 import { regionOf } from './ids.ts';
@@ -36,6 +36,11 @@ const byPerson = new Map<PersonId, TaleDef[]>();
 for (const t of all) for (const who of new Set([t.giver, ...(typeof t.ender === 'string' ? [t.ender] : Object.values(t.ender)), ...t.goals.flatMap((g) => ((g.t === 'talk' || g.t === 'escort') && g.who ? [g.who] : []))])) { const l = byPerson.get(who); if (l) l.push(t); else byPerson.set(who, [t]); }
 /** Where one has to be to get on with it. */
 export const zoneOfTale = (t: Pick<TaleDef, 'region'>): ZoneId => (t.region ? 'continent' : 'briarvale');
+/** The dungeon a quest leads into and nobody can walk into yet: such a quest is not told, and neither is what comes after it. Null: nothing in the way. */
+export function closedDungeon(t: Pick<TaleDef, 'goals'>): string | null {
+  for (const g of t.goals) if ('inside' in g && g.inside && !Object.hasOwn(ZONES, g.inside)) return g.inside;
+  return null;
+}
 /** Everything this person has a part in, in the order it is told. */
 export const talesOf = (who: PersonId): readonly TaleDef[] => byPerson.get(who) ?? [];
 

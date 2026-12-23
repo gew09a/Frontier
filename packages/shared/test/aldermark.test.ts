@@ -17,7 +17,7 @@ describe('a land by cells', () => {
   it('finds exactly what a complete list would find, in the same order, from wherever one comes', () => {
     // A corner of the land, built whole, against the same corner worked out bit by bit along random ways.
     const cx0 = -41, cz0 = 18, n = 8, all: Collider[] = [];
-    for (let cz = cz0 - 1; cz <= cz0 + n; cz++) for (let cx = cx0 - 1; cx <= cx0 + n; cx++) for (const p of cellScatter(cx, cz)) all.push({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind });
+    for (let cz = cz0 - 1; cz <= cz0 + n; cz++) for (let cx = cx0 - 1; cx <= cx0 + n; cx++) for (const p of cellScatter(cx, cz)) if (p.r > 0) all.push({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind });
     const whole = createCollisionWorld(CONTINENT.bounds, all, contHeight), rng = mulberry32(5), worlds = [land(), land()];
     const at = (): [number, number] => [(cx0 + rng() * n) * CELL_M, (cz0 + rng() * n) * CELL_M];
     // Two that have been to different places first.

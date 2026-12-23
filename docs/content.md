@@ -73,7 +73,9 @@ If the land moves, everything moves with it. So: put your hubs on sites, your ar
 
 On the square: `well fountain statue notice_board market waystone campfire banner gibbet`. Along the streets: `inn store smithy armory chapel guildhall storehouse longhouse townhouse cottage lodge mage_tower tent keep watchtower round_tower mine_entrance weapon_rack training_dummy archery_butt cart barrels crates log_pile` and anything else in `FOOTPRINTS` (shared/src/frontier/layout.ts). Outside among the fields: `field barn windmill haystack scarecrow crypt gravestone burrow_hut`. At the water, if there is any: `dock rowboat fish_rack`. A `storehouse` is a bank.
 
-A `city` has streets of its own: a crooked ring, spokes wherever the land's roads leave too wide a gap, and three small squares where they cross. The great square takes the first of each kind (and three markets); the next `market`, `well` or `banner` goes to the small ones. People can stand `by: 'quarter'`, `'quarter#2'`, `'quarter#3'`. Give it 50 to 80 buildings; houses stand closer than in a town.
+A `city` has streets of its own: small squares in the gaps the land's roads leave, some near and some far, crooked streets from one to the next, and alleys off those. The great square takes the first of each kind (and three markets); the next `market`, `well` or `banner` goes to the small ones, and so does the second smithy, store or inn. People can stand `by: 'quarter'`, `'quarter#2'`, `'quarter#3'`. Name what matters, 25 to 50 buildings; rows of houses fill the rest up to about ninety roofs by themselves, closer together than in a town.
+
+Walls (`walls.ts`) run from one back yard to the next: straight pieces and real corners, in where nobody lives, a little out where the ground is better, square across a road at its gate. Barns and fields come after the wall and stay outside. No place is a circle, and none grows the same way on every side. To see all hubs side by side: `scripts/realm/hubs.ts <file.png> [region,region]`.
 
 A hub that stands right on a site gives it its name. One that lies some way from it (`by('town', 's', 500)`) is a place of its own, with a waystone of its own.
 
@@ -186,7 +188,7 @@ Merchants: `vendors: { arms: { title: 'Cutler and Daughter', goods: ['potion'], 
 | `defend('ferry_bell', [['dead', 'dead'], ['dead', 'pilgrim']], 11, 'The landing held', 'osiers')` | working on the thing brings waves, and one has to stand there |
 | `escort('perkin', 'town', [['tollman'], ['tollman', 'archer']], 8, 'Perkin brought home', 'What he says when he is there.')` | somebody walks, and is set upon as often as there are waves |
 
-A list of goals counts all at once. A list of lists is stages: the second begins when the first is done. `kill('abbot', 1, 'The Abbot laid to rest', 'abbey_water', { inside: 'drowned_abbey' })` is about somebody in a dungeon; the area is where one goes in.
+A list of goals counts all at once. A list of lists is stages: the second begins when the first is done. `kill('abbot', 1, 'The Abbot laid to rest', 'abbey_water', { inside: 'drowned_abbey' })` is about somebody in a dungeon; the area is where one goes in. As long as there is no zone of that name, the quest is not offered, nor anything that comes after it; the check says which ones that are. So let no more than a handful hang on a dungeon.
 
 Label: what stands in the log with a number behind it. "Wolves slain", not "Kill 8 wolves".
 
