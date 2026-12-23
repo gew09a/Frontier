@@ -3,7 +3,7 @@ import type { Structure, StructureKind } from '../frontier/layout.ts';
 import { depthAt, type Spot } from '../realm/ground.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { TIMBER, WOODED, cornersOf, facing, fell, paper, wallRound, type Gate } from './layoutGround.ts';
-import { approach, banners, cages, captain, clutter, hearth, near, squad, tents, tread, type HoldPlace, type Sheet } from './layoutParts.ts';
+import { approach, burntFarm, banners, cages, captain, clutter, hearth, near, squad, tents, tread, type HoldPlace, type Sheet } from './layoutParts.ts';
 import { stronghold, works } from './layoutBrick.ts';
 import { theKiln } from './layoutKiln.ts';
 import type { HoldKind, HoldLayout, HoldPerson } from './types.ts';
@@ -38,7 +38,7 @@ function watch(s: Sheet): void {
   // A few trunks against the wind, on the side where nobody comes from.
   const c = Math.cos(def.yaw), z0 = Math.sin(def.yaw); for (const [r, a, y] of [[-6.4, -6.6, Math.PI + 0.5], [-0.8, -8.2, Math.PI], [4.8, -7.4, Math.PI - 0.3]] as const) { const x = b.x + c * r + z0 * a, z = b.z - z0 * r + c * a; if (depthAt(x, z) < 0.5 && contRoadDistance(x, z) > 3) p.set('host_palisade', x, z, def.yaw + y, 0.96); }
   captain(s, rx + 2.4, rz + 2.6, 0); squad(s, 'fire', rx + 6.4, rz + 6.6, ['foot'], 0); squad(s, 'wood', rx - 5.4, rz - 3, ['shot'], 0); squad(s, 'path', rx - 4, rz + 12.5, ['foot', 'hound'], 1, { roam: 4 }); squad(s, 'back', rx + 6, rz - 4, ['shot'], 3);
-  s.yards.push({ x: b.x, z: b.z, r: 8, grade: 0.4 }); tread(s, null, 13); fell(p, 14, 34, 9, s.clears);
+  s.yards.push({ x: b.x, z: b.z, r: 8, grade: 0.4 }); tread(s, null, 13); fell(p, 14, 34, 9, s.clears); if (s.rng() < 0.3) burntFarm(s, 24, 37);
 }
 
 // ── A camp by the road ──────────────────────────────────────────────────────────
@@ -57,7 +57,7 @@ function camp(s: Sheet): void {
   for (const [i, x] of [-0.72, -0.44, -0.16, 0.12, 0.4, 0.68].entries()) { const q = p.spot(x * R, -R * 1.02 + Math.abs(x) * R * 0.22), y = def.yaw + Math.PI + x * -0.5; if (depthAt(q.x, q.z) < 0.6 && contRoadDistance(q.x, q.z) > 3 && (i < 4 || rng() < 0.5)) p.set('host_palisade', q.x, q.z, y, 0.94); }
   for (const x of [-0.85, -0.52, 0.52, 0.85]) p.put('host_stakes', x * R, R * (1.02 - Math.abs(x) * 0.2), { yaw: x * 0.7, slack: 2.4, steep: 3, road: true });
   captain(s, 1.6, -R * 0.6); squad(s, 'gate', 2.6, R * 0.92, ['foot', 'foot'], 0); squad(s, 'rows', -4 * flip, R * 0.28, ['foot', 'shot'], 0); squad(s, 'stores', 9.5 * flip, 4.5, ['shot'], 0, { roam: 3 }); squad(s, 'cages', R * 0.5 * flip, -R * 0.3, ['foot', 'hound'], 1); squad(s, 'fire', -4.6, -R * 0.42, ['foot', 'fire'], 2); squad(s, 'late', -R * 0.62 * flip, -R * 0.2, ['heavy'], 3);
-  s.yards.push({ x: def.x, z: def.z, r: R * 0.5, grade: 0.42 }, { ...p.spot(0, R * 0.7), r: R * 0.3, grade: 0.4 }); tread(s, null, R * 1.25); fell(p, R * 0.95, R * 1.9, 10, s.clears);
+  s.yards.push({ x: def.x, z: def.z, r: R * 0.5, grade: 0.42 }, { ...p.spot(0, R * 0.7), r: R * 0.3, grade: 0.4 }); tread(s, null, R * 1.25); fell(p, R * 0.95, R * 1.9, 10, s.clears); if (rng() < 0.75) burntFarm(s, R * 1.4, R * 1.95);
 }
 
 // ── A gate across the road ──────────────────────────────────────────────────────
@@ -77,7 +77,7 @@ function toll(s: Sheet): void {
   p.put('host_tollbar', 0, 8.5, { road: true, slack: 0.4, steep: 4 }); p.put('host_tower', 7.4 * side, -4.6, { steep: 3, slack: 3 }); p.put('host_tent', -8.4 * side, -8, { yaw: side * 1.5 }); p.put('host_tent', -8.6 * side, -14.2, { yaw: side * 1.45 }); p.put('host_dump', 8.6 * side, -11.5, { yaw: -side * 1.5 }); hearth(s, -5.2 * side, -3.4); p.put('host_board', 4 * side, 5.4, { yaw: -side * 0.6, steep: 3, slack: 1.5, road: true }); p.put('host_wagon', 6 * side, 13.6, { yaw: 0.2 }); banners(s, 5.6, 2.4); cages(s, [[10.6 * side, -5]]); if (rng() < 0.6) p.put('host_scaffold', -8 * side, 9, { yaw: 0.3 * side });
   for (const k of [-1, 1]) p.put('host_stakes', k * 5.4, 11.4, { yaw: k * 0.5, slack: 2, steep: 3, road: true });
   captain(s, -3.4 * side, -6, 0); squad(s, 'bar', 3.4, 6.2, ['foot', 'foot'], 0); squad(s, 'back', 4 * side, -9.5, ['shot'], 0); squad(s, 'tents', -9 * side, -18.5, ['foot', 'shot'], 1); squad(s, 'road', 0, 20, ['foot', 'hound'], 2, { route: [p.spot(-1.6, 17), p.spot(-1.6, 34)] });
-  s.yards.push({ x: at.x, z: at.z, r: 9, grade: 0.45 }); for (const b of p.boxes) s.clears.push({ x: b.x, z: b.z, r: Math.hypot(b.hx, b.hz) + 2 }); s.clears.push({ ...p.spot(-7 * side, -8), r: 9 }, { ...p.spot(8 * side, -8), r: 9 }); fell(p, 16, 34, 7, s.clears);
+  s.yards.push({ x: at.x, z: at.z, r: 9, grade: 0.45 }); for (const b of p.boxes) s.clears.push({ x: b.x, z: b.z, r: Math.hypot(b.hx, b.hz) + 2 }); s.clears.push({ ...p.spot(-7 * side, -8), r: 9 }, { ...p.spot(8 * side, -8), r: 9 }); fell(p, 16, 34, 7, s.clears); if (rng() < 0.5) burntFarm(s, 27, 42);
 }
 
 // ── A fort ──────────────────────────────────────────────────────────────────────
@@ -96,7 +96,7 @@ function fort(s: Sheet): void {
   p.put('host_scaffold', gx - 8.6 * flip, gz + 12, { yaw: 0.25 * flip, slack: 4, out: true }); p.put('host_board', gx + 4.4 * flip, gz + 9.6, { yaw: -0.4 * flip, steep: 3, out: true });
   captain(s, 2.2, -R * 0.46); squad(s, 'guard', -2.6, -R * 0.44, ['foot'], 0, { roam: 1 }); squad(s, 'gate', gx + 3.6, gz + 5.6, ['foot', 'foot'], 0, { roam: 1.4, out: true }); squad(s, 'inside', gx - 3.4, gz - 6.5, ['foot', 'shot'], 0); squad(s, 'rows', -9.4 * flip, R * 0.26, ['foot', 'shot'], 0); squad(s, 'forge', 6.8 * flip, R * 0.24, ['heavy'], 0); squad(s, 'stores', 11 * flip, -R * 0.04, ['shot', 'fire'], 0); squad(s, 'cages', 10.6 * flip, -R * 0.52, ['foot', 'hound'], 1); squad(s, 'corner', -R * 0.46 * flip, -R * 0.34, ['fire', 'foot'], 1);
   squad(s, 'round', 0, 0, ['foot', 'hound'], 2, { route: [p.spot(gx, gz - 8), p.spot(0, -R * 0.1), p.spot(-R * 0.4 * flip, 0)] }); squad(s, 'outside', gx + 12, gz + 13, ['foot', 'shot'], 2, { roam: 5, out: true }); squad(s, 'heavy', -4.6 * flip, -R * 0.2, ['heavy'], 3); squad(s, 'late', 17 * flip, 1, ['foot', 'fire'], 3);
-  s.yards.push({ x: def.x, z: def.z, r: R * 0.72, grade: 0.46 }, { ...p.spot(gx, gz + 6), r: 8, grade: 0.44 }); tread(s, line, R); fell(p, R * 1.1, R * 2.1, 16, s.clears);
+  s.yards.push({ x: def.x, z: def.z, r: R * 0.72, grade: 0.46 }, { ...p.spot(gx, gz + 6), r: 8, grade: 0.44 }); tread(s, line, R); fell(p, R * 1.1, R * 2.1, 16, s.clears); burntFarm(s, R * 1.4, R * 2); if (rng() < 0.5) burntFarm(s, R * 1.45, R * 2.1);
 }
 
 // ── What is left of it, and who has it now ──────────────────────────────────────

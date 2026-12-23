@@ -2,7 +2,7 @@ import { contRoadDistance } from '../continent/index.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import { depthAt, type Spot } from '../realm/ground.ts';
 import { BRICK, cornersOf, fell, wallRound } from './layoutGround.ts';
-import { approach, banners, cages, captain, clutter, hearth, level, near, squad, tents, tread, wayOf, type Sheet } from './layoutParts.ts';
+import { approach, burntFarm, banners, cages, captain, clutter, hearth, level, near, squad, tents, tread, wayOf, type Sheet } from './layoutParts.ts';
 
 /** Works and strongholds: where the Host does not mean to leave again. */
 
@@ -35,7 +35,7 @@ export function works(s: Sheet): void {
   for (const [i, x] of [-0.8, -0.5, -0.2, 0.1, 0.4, 0.7].entries()) { const q = p.spot(x * R, -R * 1.04 + Math.abs(x) * R * 0.24); if (i !== 3 && depthAt(q.x, q.z) < 0.6 && contRoadDistance(q.x, q.z) > 3) p.set('host_palisade', q.x, q.z, def.yaw + Math.PI - x * 0.5, 0.94); }
   captain(s, -side * 1.6, -R * 0.36, 0); squad(s, 'gate', -side * 3 + 2.8, R * 0.95, ['foot', 'foot'], 0); squad(s, 'yard', y.r, y.a + 5, ['foot', 'heavy'], 0, { roam: 3 }); squad(s, 'tents', -side * R * 0.28, R * 0.28, ['shot', 'foot'], 0); squad(s, 'edge', y.r + side * 8, y.a - 4, ['shot'], 1, { roam: 3 }); squad(s, 'cages', -side * R * 0.34, -R * 0.5, ['foot', 'hound'], 1); squad(s, 'round', 0, 0, ['foot', 'hound'], 2, { route: wayOf(s, [[-side * 3, R * 0.7], [-side * 3, -R * 0.1], [y.r - side * 4, y.a + 3]]) }); squad(s, 'late', side * R * 0.5, R * 0.36, ['fire', 'foot'], 3);
   s.yards.push({ x: y.x, z: y.z, r: 11, grade: 0.5 }, { ...p.spot(-side * 3, R * 0.4), r: R * 0.34, grade: 0.42 }); s.hands = [p.stand(y.r - 3, y.a + 3), p.stand(y.r + 3.4, y.a + 1.6), p.stand(y.r + 1, y.a - 3.4), p.stand(y.r - 4, y.a - 2.4)].filter((q): q is Spot => q !== null);
-  tread(s, null, R * 1.2); fell(p, R * 0.95, R * (def.trade === 'timber' ? 2.3 : 1.7), def.trade === 'timber' ? 26 : 9, s.clears);
+  tread(s, null, R * 1.2); fell(p, R * 0.95, R * (def.trade === 'timber' ? 2.3 : 1.7), def.trade === 'timber' ? 26 : 9, s.clears); if (s.rng() < 0.4) burntFarm(s, R * 1.4, R * 2);
 }
 
 // ── Strongholds ─────────────────────────────────────────────────────────────────
@@ -69,5 +69,5 @@ export function stronghold(s: Sheet): void {
   squad(s, 'gate.a', gx + 4.4, gz + 7, ['foot', 'foot'], 0, { roam: 1.4, out: true }); squad(s, 'gate.b', gx - 5, gz + 11, ['foot', 'shot'], 0, { roam: 1.6, out: true }); squad(s, 'in.a', gx + 3.6, gz - 8, ['foot', 'shot'], 0); squad(s, 'in.c', gx - 12, gz - 9, ['shot'], 0); squad(s, 'in.b', gx - 5.4, gz - 11, ['heavy'], 0); squad(s, 'beds.a', -13 * flip, R * 0.36, ['foot', 'shot'], 0); squad(s, 'beds.b', -24 * flip * k, R * 0.24, ['foot', 'fire'], 0); squad(s, 'forge.a', 10.4 * flip, R * 0.48, ['heavy', 'foot'], 0); squad(s, 'forge.b', 20 * flip * k, R * 0.18, ['fire', 'foot'], 0); squad(s, 'kiln', 24 * flip * k, R * 0.42, ['fire', 'fire'], 0); squad(s, 'door', ix + 3.4, mid + 6.4, ['foot', 'foot'], 0, { roam: 1.4 }); squad(s, 'door.b', ix - 4, mid + 8, ['heavy'], 0); squad(s, 'upper.a', -12 * flip * k, -R * 0.34, ['foot', 'shot'], 0); squad(s, 'upper.b', 13 * flip * k, -R * 0.4, ['fire', 'foot'], 0);
   squad(s, 'street', 0, 0, ['foot', 'hound'], 1, { route: wayOf(s, [[gx, gz - 9], [ix, mid + 9]]) }); squad(s, 'cross', 0, 0, ['foot', 'foot'], 1, { route: wayOf(s, [[-R * 0.36, R * 0.28], [R * 0.36, R * 0.28]]) }); squad(s, 'corner', -28 * flip * k, R * 0.6, ['foot', 'shot'], 1); squad(s, 'stores', 14 * flip, R * 0.64, ['foot', 'hound'], 1); squad(s, 'cages', 11 * flip, -R * 0.3, ['foot', 'hound'], 1); squad(s, 'engine', 22 * flip * k, R * 0.62, ['shot', 'foot'], 2); squad(s, 'outside', gx + 18, gz + 15, ['foot', 'hound'], 2, { roam: 5, out: true }); squad(s, 'outside.b', gx - 20, gz + 13, ['foot', 'foot'], 2, { roam: 5, out: true }); squad(s, 'spare', -8 * flip, R * 0.12, ['heavy', 'fire'], 3); squad(s, 'hall', -14 * flip * k, -R * 0.6, ['foot', 'fire'], 3); squad(s, 'late', 8 * flip, -R * 0.62, ['heavy'], 3);
   s.yards.push({ ...p.spot(0, R * 0.3), r: R * 0.44, grade: 0.5 }, { ...p.spot(0, -R * 0.46), r: R * 0.32, grade: 0.56 }, { ...p.spot(gx, gz + 8), r: 12, grade: 0.48 }); s.hands = wayOf(s, [[20 * flip * k, R * 0.52], [12 * flip, R * 0.24], [22 * flip * k, R * 0.3]]);
-  tread(s, line, R); fell(p, R * 1.1, R * 1.75, 26, s.clears);
+  tread(s, line, R); fell(p, R * 1.1, R * 1.75, 26, s.clears); for (let i = 0; i < 3; i++) burntFarm(s, R * 1.3, R * 1.95);
 }

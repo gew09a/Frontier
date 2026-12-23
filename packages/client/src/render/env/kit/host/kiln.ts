@@ -94,5 +94,5 @@ function kilnSeat(_v: number, d: Detail): Prop {
 }
 const many = (variants: number, build: KitEntry['build'], plume?: KitEntry['plume']): KitEntry => ({ variants, build, ...(plume ? { plume } : {}) });
 export const KILN_KIT = {
-  kiln_great: many(2, kilnGreat, () => ({ at: [0, 65, 0], size: 8, soot: 0.95, tall: 3 })), kiln_wall: many(7, kilnWall), kiln_gate: many(1, kilnGate), kiln_tower: many(2, kilnTower, (v) => (v ? null : { at: [0, 46, 0], size: 4, soot: 0.95, tall: 1.4 })), kiln_stack: many(2, kilnStack, () => ({ at: [0, 34, 0], size: 4, soot: 0.95, tall: 2.4 })), kiln_seat: many(1, kilnSeat, () => ({ at: [0, 104, 0], size: 13, soot: 0.95, tall: 4 })),
+  kiln_great: many(2, kilnGreat, () => ({ at: [0, 65, 0], size: 8, soot: 0.95, tall: 1.52 })), kiln_wall: many(7, kilnWall), kiln_gate: many(1, kilnGate), kiln_tower: many(2, kilnTower, (v) => (v ? null : { at: [0, 46, 0], size: 4, soot: 0.95, tall: 1.4 })), kiln_stack: many(2, kilnStack, () => ({ at: [0, 34, 0], size: 4, soot: 0.95, tall: 1.8 })), kiln_seat: many(1, kilnSeat, () => ({ at: [0, 104, 0], size: 13, soot: 0.95, tall: 1.6 })),
 } satisfies Partial<Record<HostStructureKind, KitEntry>>;

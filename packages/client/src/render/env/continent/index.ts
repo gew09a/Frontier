@@ -26,6 +26,7 @@ import { heightFor } from './planting.ts';
 import { showRealm } from './realm.ts';
 import { createRivers } from './rivers.ts';
 import { createTerrain, type Terrain } from './terrain.ts';
+import { createSkyline } from './war/skyline.ts';
 import { createWays, type Yard } from './ways.ts';
 import { createWeather } from './weather.ts';
 import { createWoods, woodUniforms, type Woods } from './woods.ts';
@@ -72,8 +73,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   yield 0.05;
   const air = createAtmosphere(), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), built = createBuiltView(models, high), puffs = createPuffs();
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
-  const cells = createCells(models, land, labour, trees, () => fine), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null;
-  object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object);
+  const cells = createCells(models, land, labour, trees, () => fine), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), skyline = createSkyline(high), dropRealm = land === theLand() ? showRealm() : null;
+  object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object, skyline.object);
   // One of everything that may only turn up later, never drawn: whoever gets the shaders ready finds it here, and nobody waits for a shader at the first river.
   const samples = new THREE.Group(), speck = new THREE.BufferGeometry();
   speck.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); samples.visible = false; samples.name = 'samples';
@@ -96,7 +97,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
    */
   const work = (until: number, waiting: boolean): boolean => {
     const ground = terrain.order(), near = cells.order(), wood = woods.order();
-    const here = ways.work(until) || patch.work(until) || models.work(until) || built.work(until) || bridges.work(until) || portraits.work(until);
+    const here = ways.work(until) || patch.work(until) || models.work(until) || built.work(until) || bridges.work(until) || portraits.work(until) || skyline.work(until);
     return labour.work(until, waiting) || here || ground || near || wood;
   };
   const self: ContinentEnvironment = {
@@ -132,6 +133,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       air.update(dt, focus, eye, ground);
       weather.update(eye, air.mix.now, ground, air.hour.strength * (1 - air.mix.now.cover * 0.5));
       clouds.update(eye, air.cloud, air.under, air.mood.fog);
+      skyline.update(dt, eye, air.cloud, air.under, air.mood.fog);
       const sunk = pool !== null && eye.y < pool.level - 0.05;
       air.sky.visible = !sunk;
       if (sunk) { const c = SUNK[pool!.kind]!, k = 0.12 + 0.88 * air.hour.day; air.mood.fog.copy(c).multiplyScalar(k); air.mood.sky.copy(air.mood.fog); worldUniforms.uHaze.value.set(0.075, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0; }
@@ -158,7 +160,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       object.removeFromParent();
       if (!source.labour) labour.dispose();
       coming = null; self.setDetail!(2);
-      dropRealm?.(); speck.dispose(); cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
+      dropRealm?.(); speck.dispose(); cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); skyline.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
     },
   };
   const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4), ROUND_M);

@@ -1,4 +1,5 @@
-import { contHeight, contRoadDistance } from '../continent/index.ts';
+import type { BiomeId } from '../continent/api.ts';
+import { biomeAt, contHeight, contRoadDistance } from '../continent/index.ts';
 import { depthAt, type Spot } from '../realm/ground.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import { hashString, type Rng } from '../rng.ts';
@@ -53,3 +54,29 @@ export function approach(s: Sheet, right: number, ahead: number, length: number,
 export const wayOf = (s: Sheet, list: readonly (readonly [number, number])[]): Spot[] => list.map(([r, a]) => s.p.stand(r, a, 4)).filter((q): q is Spot => q !== null);
 /** Is there room for something large here, for all the land says? */
 export const level = (x: number, z: number, r: number): boolean => [0, 1, 2, 3, 4, 5].every((i) => Math.abs(contHeight(x + Math.sin(i * 1.05) * r, z + Math.cos(i * 1.05) * r) - contHeight(x, z)) < r * 0.35) && depthAt(x, z) < 0.2 && contRoadDistance(x, z) > r * 0.5;
+
+// ── Whoever lived here ──────────────────────────────────────────────────────────
+/** Land somebody would have farmed, before. Nobody ploughs a glacier. */
+const FARMED: ReadonlySet<BiomeId> = new Set<BiomeId>(['meadow', 'downs', 'broadleaf', 'oldgrowth', 'heath', 'marsh', 'alpine', 'conifer', 'taiga', 'steppe', 'scrub', 'savanna', 'oasis', 'jungle', 'gloam', 'blight']);
+/**
+ * A farm that had the bad luck to lie near a hold: house, barn, what is left of the fence, and a row of stones that
+ * somebody still found time for. It stays burnt when the hold is free; that is a thing one cannot take back.
+ */
+export function burntFarm(s: Sheet, from: number, to: number): boolean {
+  const { p, rng } = s, start = rng() * Math.PI * 2, side = rng() < 0.5 ? -1 : 1;
+  for (let i = 0; i < 28; i++) {
+    const a = start + i * 2.399963, d = from + ((to - from) * ((i * 7) % 28)) / 28, right = Math.sin(a) * d, ahead = Math.cos(a) * d, q = p.spot(right, ahead);
+    // Off the way to the gate, off the wall road, and on ground on which a house has stood.
+    if ((ahead > 0 && Math.abs(right) < 15) || !FARMED.has(biomeAt(q.x, q.z)) || !level(q.x, q.z, 8) || p.boxes.some((b) => Math.hypot(b.x - q.x, b.z - q.z) < 11 + Math.max(b.hx, b.hz))) continue;
+    const turn = rng() * 6.28, c = Math.cos(turn), n = Math.sin(turn), at = (r: number, f: number): [number, number] => [right + c * r + n * f, ahead - n * r + c * f], o = (yaw: number, slack = 1.5): { yaw: number; slack: number; steep: number; out: boolean } => ({ yaw: turn + yaw, slack, steep: 3, out: true });
+    if (!p.put('burnt_house', right, ahead, o(0))) continue;
+    p.put('burnt_barn', ...at(11 * side, 4.5), o(-side * 1.35, 3)); p.put('well', ...at(-4.6 * side, 5.8), o(0, 2));
+    // Two sides of a yard. The other two went into the fires.
+    for (const [r, f, y] of [[-8, 10.5, 0.04], [-3.8, 10.8, -0.05], [4.8, 10.9, 0.03], [-10.4, 8, Math.PI / 2], [-10.6, 3.6, Math.PI / 2 + 0.06]] as const) if (rng() < 0.8) p.put('fence', ...at(r * side, f), { ...o(y, 0.6), gap: 0.05 });
+    const graves = 1 + Math.floor(rng() * 4); for (let k = 0; k < graves; k++) p.put('gravestone', ...at((-3 + k * 1.5) * side, -7.4), { ...o(near(rng, 0.12), 0.6), gap: 0.3 });
+    p.put(rng() < 0.5 ? 'crow_tree' : 'scarecrow', ...at(7 * side, -6.5), o(0, 3));
+    s.clears.push({ ...q, r: 9 }, { ...p.spot(...at(9 * side, 4)), r: 9 }); s.yards.push({ ...q, r: 6, grade: 0.34 });
+    return true;
+  }
+  return false;
+}
