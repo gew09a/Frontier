@@ -1,4 +1,4 @@
-import { LESSONS, coinText, lessonState, startingKnown, taughtBy, MAX_LEVEL } from '@frontier/shared';
+import { LESSONS, coinText, lessonState, startingKnown, taughtBy, teaches, MAX_LEVEL } from '@frontier/shared';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
@@ -12,7 +12,7 @@ export function beginInVale(p: PlayerEntity): void { p.skills = startingKnown(p.
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 
 export function learn(zone: Zone, p: PlayerEntity, abil: string): void {
-  if (p.trainerOpen === null || p.state === 'dead' || personInReach(zone, p, p.trainerOpen)?.person?.trainer !== p.classId) return refuse(p, 'Speak with your trainer first.');
+  if (p.trainerOpen === null || p.state === 'dead' || !teaches(personInReach(zone, p, p.trainerOpen)?.person ?? {}, p.classId)) return refuse(p, 'Speak with your trainer first.');
   const known = taughtTo(p), lesson = LESSONS[p.classId].find((l) => l.abil === abil && l.rank === (known[abil] ?? 0) + 1);
   if (!lesson) return refuse(p, 'There is nothing more to learn about that.');
   switch (lessonState(lesson, known, p.level, p.inv.coins)) {

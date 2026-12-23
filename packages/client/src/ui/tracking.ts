@@ -1,18 +1,21 @@
-import { nodeAt, TALES, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { countryOf, nodeAt, TALES, zoneOfTale, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
 import { nearestGoal, wantedBy } from './logic/tales.ts';
+import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
 import type { Ui } from './ui.ts';
 
 /** This close there is no need for an arrow. */
 const PREY_M = 12, THING_M = 4;
 /** Further off than this, somebody nearer may take over, but not more often than this. */
 const SURE_M = 24, LOOK_MS = 700;
+/** So long after joining the log is still coming in. */
+const BASELINE_MS = 4000;
 /** No arrow points at something that is not there: with no goal at all, one would lead to the middle of the world. */
 const NOWHERE: Goal = { x: 0, z: 0, r: Infinity };
 
-/** Something I have promised to do: a quest of the frontier, or a tale of Briarvale. */
+/** Something I have promised to do: a quest of the frontier, or a tale of Briarvale or of the continent. */
 export type Task = {
   readonly id: string; readonly name: string; readonly ready: boolean;
   /** Enemies and things that count. Empty when it is not about any. */
@@ -23,9 +26,13 @@ export type Task = {
 export interface Tracking {
   /** What can be done in the country I am in. A new array after every change. */
   readonly tasks: readonly Task[];
-  /** Those that wait in the other one. No arrow leads there; they are only not forgotten. */
+  /** Those that wait in another one. No arrow leads there; they are only not forgotten. */
   readonly elsewhere: readonly Task[];
   readonly followed: Task | null;
+  /** Those that stand in the corner of the screen: five at most, and whichever I say. */
+  readonly pinned: readonly string[];
+  /** Up in the corner, or down from it. */
+  pin(id: string, on: boolean): void;
   /** The same, while it is a quest of the frontier. */
   readonly quest: WireQuest | null;
   /** Where the arrow for this task points: to its goal, but once there at the nearest enemy or thing that counts (for beginners: the nearest one without friends). */
@@ -39,11 +46,16 @@ export interface Tracking {
 }
 
 const NONE: ReadonlySet<string> = new Set();
+/** In the middle of a sentence: "In Hollowdown". */
+export const countryOfTask = (t: Task): string => (t.kind === 'quest' ? 'the frontier' : countryOf(t.d.region).replace(/^The /, 'the '));
 const questTask = (q: WireQuest): Task => ({ kind: 'quest', q, id: q.def.id, name: q.def.name, ready: q.status === 'ready', foes: NONE, things: NONE });
 const taleTask = (t: WireTale): Task[] => { const d = TALES[t.id]; return d ? [{ kind: 'tale', t, d, id: t.id, name: d.name, ready: t.status === 'ready', ...wantedBy(t, d) }] : []; };
 
+const browserStore = (): Storage | null => { try { return window.localStorage; } catch { return null; } };
+
 export function createTracking(ui: Ui): Tracking {
-  const { state } = ui.g;
+  const { state } = ui.g, store = browserStore();
+  let pinned: readonly string[] = [], pinsOf = '', saved: readonly string[] | null = null, since = 0;
   let id: string | null = null;
   let quests = state.quests, tales = state.tales, zone = state.zone;
   let tasks: readonly Task[] = [], elsewhere: readonly Task[] = [], followed: Task | null = null, begun = false;
@@ -52,16 +64,24 @@ export function createTracking(ui: Ui): Tracking {
 
   const settle = () => {
     quests = state.quests; tales = state.tales; zone = state.zone;
-    const q = quests.log.map(questTask), t = tales.log.flatMap(taleTask), vale = zone === 'briarvale';
-    tasks = vale ? t : zone === 'frontier' ? q : [];
-    elsewhere = vale ? q : zone === 'frontier' ? t : [];
+    const q = quests.log.map(questTask), t = tales.log.flatMap(taleTask), all = [...q, ...t], here = (x: Task): boolean => (x.kind === 'quest' ? 'frontier' : zoneOfTale(x.d)) === zone;
+    tasks = all.filter(here);
+    elsewhere = zone === 'sandbox' ? [] : all.filter((x) => !here(x));
     // Whoever just took a task wants to be shown the way.
     const fresh = tasks.filter((x) => !known.has(x.id)).at(-1);
     if (fresh && begun) id = fresh.id;
     for (const x of tasks) if (!known.has(x.id)) gaveUp.delete(x.id);
     if (!tasks.some((x) => x.id === id)) id = (tasks.find((x) => x.ready) ?? tasks[0])?.id ?? null;
     followed = tasks.find((x) => x.id === id) ?? null;
-    known = new Set([...q, ...t].map((x) => x.id));
+    const ids = all.map((x) => x.id), who = state.me?.name ?? '';
+    if (who !== pinsOf) { pinsOf = who; saved = loadPins(store, who); pinned = []; known = new Set(); since = performance.now(); }
+    // The log comes in pieces after joining, and none of that is new: it goes back to where it was.
+    if (performance.now() - since < BASELINE_MS) pinned = settlePins(pinned, ids, ids.filter((x) => !known.has(x) && (saved ? saved.includes(x) : pinned.length < MOST_TRACKED)), id).slice(0, MOST_TRACKED);
+    else {
+      const next = settlePins(pinned, ids, ids.filter((x) => !known.has(x)), id);
+      if (next.join() !== pinned.join()) { pinned = next; savePins(store, who, pinned); }
+    }
+    known = new Set(ids);
     begun = true;
   };
   /** The log can have changed without its event having come round to me yet. */
@@ -107,7 +127,10 @@ export function createTracking(ui: Ui): Tracking {
     get quest() { fresh(); return followed?.kind === 'quest' ? followed.q : null; },
     aim,
     wants(e) { for (let i = 0; i < tasks.length; i++) if (counts(tasks[i]!, e)) return true; return false; },
-    follow(next) { id = next; followed = tasks.find((x) => x.id === id) ?? followed; },
+    get pinned() { fresh(); return pinned; },
+    pin(which, on) { pinned = on ? pin(pinned, which, id) : unpin(pinned, which); savePins(store, pinsOf, pinned); },
+    // Whatever the arrow follows belongs in the corner as well.
+    follow(next) { id = next; followed = tasks.find((x) => x.id === id) ?? followed; if (followed?.id === next && !pinned.includes(next)) { pinned = pin(pinned, next, next); savePins(store, pinsOf, pinned); } },
     giveUp(which) { gaveUp.add(which); ui.g.intents.quest('abandon', which); },
     gaveUp,
   };

@@ -17,8 +17,9 @@ export function createMenu(ui: Ui, openMap: () => void): Part {
     ui.tips.attach(b, (into) => { tipTitle(into, name); tipText(into, typeof what === 'string' ? what : what()); return true; }, 'left');
     return b;
   };
-  const map = shownOf(add('map', 'map', 'Map', 'M', () => (ui.g.state.zone === 'briarvale' ? 'Where you have been, and where you are needed' : 'Who holds what, and where your quests are'), 'mk'));
+  const map = shownOf(add('map', 'map', 'Map', 'M', () => (ui.g.state.zone !== 'frontier' ? 'Where you have been, and where you are needed' : 'Who holds what, and where your quests are'), 'mk'));
   map(false);
+  add('log', 'log', 'Quests', 'L', 'Everything you have promised, and what it was about');
   add('character', 'person', 'Character', 'C', 'Your gear and stats');
   add('bag', 'bag', 'Bag', 'B', 'What you carry, and what is in your purse');
   const book = add('spellbook', 'book', 'Abilities', 'P', () => (lessons > 0 ? `All you can do. Your trainer has something new for you` : 'All you can do, and what is still to come'));
@@ -31,12 +32,12 @@ export function createMenu(ui: Ui, openMap: () => void): Part {
   return {
     update() {
       const { state } = ui.g;
-      map(state.world !== null || state.zone === 'briarvale');
+      map(state.world !== null || state.zone === 'briarvale' || state.zone === 'continent');
       const b = state.build, lvl = state.me?.level ?? 1;
       if (!b || (b === seen && lvl === level)) return;
       seen = b; level = lvl;
       points = Math.max(0, pointsLeft(lvl, b.talents));
-      lessons = state.zone === 'briarvale' ? bookPages(b.classId, b.known, lvl)[0]!.lines.filter((l) => l.ready).length : 0;
+      lessons = state.zone === 'briarvale' || state.zone === 'continent' ? bookPages(b.classId, b.known, lvl)[0]!.lines.filter((l) => l.ready).length : 0;
       forPoints.text(String(points)); forPoints.shown(points > 0);
       forLessons.text(String(lessons)); forLessons.shown(lessons > 0);
     },

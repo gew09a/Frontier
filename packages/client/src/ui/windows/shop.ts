@@ -1,4 +1,4 @@
-import { BUYBACK_SIZE, itemWorth, PEOPLE, VENDORS, type ClassId, type ItemInstance, type VendorId } from '@frontier/shared';
+import { BUYBACK_SIZE, itemWorth, PEOPLE, VENDORS, type ClassId, type ItemInstance, type PersonId, type VendorId } from '@frontier/shared';
 import type { ShopView } from '../../contracts.ts';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodLine } from '../logic/goods.ts';
@@ -148,7 +148,7 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
           const cls = state.classId ?? 'warrior', key = `${s.vendor}:${cls}`;
           if (key !== stockOf) { stockOf = key; stock(s.vendor, cls); }
           if (!win.open && (now > quiet || !was || was.npc !== s.npc)) {
-            const who = Object.values(PEOPLE).find((p) => p.vendor === s.vendor);
+            const who = PEOPLE[state.entities.get(s.npc)?.meta.who as PersonId] ?? Object.values(PEOPLE).find((p) => p.vendor === s.vendor);
             win.setTitle(VENDORS[s.vendor].title);
             by(who ? `${who.name}, ${who.title}` : '');
             chosen = -1; mark();

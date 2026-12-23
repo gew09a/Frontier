@@ -1,7 +1,7 @@
 import { GOODS, RARITY, type Goods, type ItemInstance } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
 import type { Toaster } from '../parts/toaster.ts';
-import { iconClass, itemIcon } from '../icons/index.ts';
+import { goodIcon, iconClass, itemIcon } from '../icons/index.ts';
 import { coinRow } from '../parts/coins.ts';
 import type { Part, Ui } from '../ui.ts';
 import { whereIs, type Whereabouts } from '../logic/loot.ts';
@@ -47,7 +47,7 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
     if (coins > 0) coinRow(el, coins);
     for (const [id, n] of goods) {
       const b = div('spoils__k', el);
-      div(`spoils__art ${iconClass('gd', id)}`, b);
+      div(`spoils__art ${goodIcon(id)}`, b);
       // A name helps the first time; in a row of five it would only be in the way.
       if (goods.size === 1 && n === 1) div('spoils__name', b, GOODS[id]?.name ?? id); else if (n > 1) div('spoils__n', b, String(n));
     }

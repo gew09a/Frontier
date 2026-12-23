@@ -1,4 +1,5 @@
 import type { BiomeId, BiomeMix, GroundSamples, Land, RegionId, RiverLine, RoadLine, Site, WaterAt } from '../api.ts';
+import { createFields } from '../fields.ts';
 import { growCell } from '../growthCell.ts';
 import { decodeLand, type LandData, type LandMeta, type Layers, type LineSet } from './data.ts';
 import { createGround, GROUND_CELL } from './ground.ts';
@@ -96,6 +97,7 @@ export function createLand(meta: LandMeta, layers: Layers): Land {
     biome: (x, z): BiomeId => names[mixAt(x, z).a]!,
     biomes(x, z, out: BiomeMix): BiomeMix { const m = mixAt(x, z); out.a = names[m.a]!; out.b = names[m.b]!; out.c = names[m.c]!; out.wa = m.wa; out.wb = m.wb; out.wc = m.wc; return out; },
     region, road, roads, rivers, lakes, sites,
+    field: createFields(sites),
     scatter: (cx, cz) => growCell(land, cx, cz, clear),
     sampleGrid(x0, z0, step, n, out: GroundSamples): void {
       // Close by the very corners feet walk on; from afar without what one would not see, and without baking a tile for one point.
@@ -108,7 +110,7 @@ export function createLand(meta: LandMeta, layers: Layers): Land {
         if (out.road) out.road[i] = road(x, z);
       }
     },
-    biomeNames: names,
+    biomeNames: names, hash: meta.hash,
   };
   return land;
 }

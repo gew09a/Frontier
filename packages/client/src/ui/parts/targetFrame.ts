@@ -1,7 +1,7 @@
 import { CLASSES, MELEE_RANGE, type ClassId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { animate, div, flagOf, numberOf, oneOf, shownOf, textOf } from '../dom.ts';
-import { iconClass } from '../icons/index.ts';
+import { foeIcon, iconClass } from '../icons/index.ts';
 import { hasCompany } from '../logic/contested.ts';
 import { amount } from '../logic/format.ts';
 import { affixOf, affixWord, consider, enemyDef, RANK_NAMES, rankOf } from '../logic/levels.ts';
@@ -50,7 +50,7 @@ export function createTargetFrame(ui: Ui, interrupt: InterruptWatch, framed: () 
     const k = `${t.kind}:${t.def}`;
     if (k !== key) {
       key = k;
-      emblem.className = `uf__emblem ${t.kind === 'player' ? iconClass('cl', t.def) : iconClass('en', t.def)}`;
+      emblem.className = `uf__emblem ${t.kind === 'player' ? iconClass('cl', t.def) : foeIcon(t.def)}`;
       root.dataset.rank = t.kind === 'enemy' ? rankOf(t) : 'normal';
       root.style.setProperty('--class', t.kind === 'player' ? CLASSES[t.def as ClassId]?.color ?? '' : '');
     }

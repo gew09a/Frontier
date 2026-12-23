@@ -118,8 +118,8 @@ export function createTrainerWindow(ui: Ui): Part & Dialog {
         seen = id;
         if (id === null) ui.windows.toggle('trainer', false);
         else if (!win.open) {
-          const cls = state.classId ?? 'warrior', who = PEOPLE[trainerOf(cls)];
-          win.setTitle(state.entities.get(id)?.name ?? who.name);
+          const cls = state.classId ?? 'warrior', name = state.entities.get(id)?.name ?? PEOPLE[trainerOf(cls)].name;
+          win.setTitle(name);
           by(`Lessons for a ${CLASSES[cls].name.toLowerCase()}`);
           ui.windows.toggle('trainer', true);
         }

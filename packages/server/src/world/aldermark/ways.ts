@@ -1,4 +1,4 @@
-import { siteById, siteName, waystoneAt, waystoneSites, type Site } from '@frontier/shared';
+import { siteById, siteName, wayById, waystoneAt, waystoneSites, type Site } from '@frontier/shared';
 import { createNpc, isAloft, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, setOut, type Zone } from '../../sim/zone.ts';
 import { inReach } from '../questGiver.ts';
@@ -67,7 +67,7 @@ export function askStone(p: PlayerEntity, stone: NpcEntity): void {
 export function takeWay(zone: Zone, p: PlayerEntity, to: string): void {
   const refuse = (text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
   if (p.state === 'dead') return;
-  const here = [...zone.npcs.values()].find((e) => e.way !== null && inReach(p, e)), site = siteById(to);
+  const here = [...zone.npcs.values()].find((e) => e.way !== null && inReach(p, e)), site = wayById(to);
   if (!here) return refuse('You have to stand at a waystone.');
   if (p.self.combat) return refuse('The waystone stays silent while you are fighting.');
   if (!site || !p.ways.includes(to)) return refuse('You have never been there.');

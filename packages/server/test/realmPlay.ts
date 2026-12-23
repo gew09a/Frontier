@@ -1,0 +1,164 @@
+import {
+  CONTINENT, PEOPLE, TALES, TICK_MS, TOOL, censusOf, bookOf, enderOf, goalOpen, planOf,
+  type ClassId, type ClientMsg, type EnemyId, type PersonId, type RealmSpawn, type RegionId, type ServerMsg, type TaleDef, type TaleGoal, type WireTale,
+} from '@frontier/shared';
+import { die } from '../src/sim/combat/death.ts';
+import { setLevel } from '../src/sim/combat/progression.ts';
+import { queueAction, type ActionIntent } from '../src/sim/control.ts';
+import type { EnemyEntity, NpcEntity, PlayerEntity } from '../src/sim/entities.ts';
+import { teleportPlayer } from '../src/sim/teleport.ts';
+import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
+import type { Zone } from '../src/sim/zone.ts';
+
+/**
+ * Somebody who plays a region the way a client does: what they do goes in as messages, and where they go is
+ * where the server's arrow points. Two liberties: they do not walk but are there, and what they fight falls at once.
+ */
+export interface Played {
+  readonly zone: Zone; readonly p: PlayerEntity;
+  run(ms: number): void;
+  go(x: number, z: number): void;
+  say(msg: ClientMsg): void;
+  /** The last message of this kind. */
+  last<T extends ServerMsg['t']>(t: T): Extract<ServerMsg, { t: T }> | undefined;
+  readonly notices: string[];
+  wire(tale: string): WireTale | undefined;
+  person(id: PersonId): NpcEntity | undefined;
+  /** Walks up to somebody and says hello. */
+  meet(id: PersonId): NpcEntity;
+  accept(id: string): void;
+  /** Does what the goals ask until it can be handed in. Says what went wrong, or null. */
+  fulfil(id: string): string | null;
+  handIn(id: string): void;
+}
+
+export function play(region: RegionId, classId: ClassId, name = 'Una'): Played {
+  const world = createWorld([CONTINENT], 11, 0, { start: 'continent' }), zone = world.zones.get('continent')!, p = spawnPlayer(zone, name, classId);
+  let now = 0;
+  p.god = true;
+  const heard = new Map<string, ServerMsg>(), notices: string[] = [], book = bookOf(region)!, byEnemy = new Map<EnemyId, RealmSpawn[]>();
+  for (const s of censusOf(book)) { const l = byEnemy.get(s.enemy); if (l) l.push(s); else byEnemy.set(s.enemy, [s]); }
+  const listen = (): void => { for (const m of p.outbox) { heard.set(m.t, m); if (m.t === 'notice') notices.push(m.text); } p.outbox.length = 0; };
+  const run = (ms: number): void => { for (let t = 0; t < ms; t += TICK_MS) { tickWorld(world, now += TICK_MS); listen(); } };
+  const go = (x: number, z: number): void => { teleportPlayer(zone, p, x, z); run(400); };
+  const say = (msg: ClientMsg): void => { if (!queueAction(p.control, msg as ActionIntent, now)) throw new Error(`the server did not take ${msg.t}`); run(150); };
+  const last = <T extends ServerMsg['t']>(t: T) => heard.get(t) as Extract<ServerMsg, { t: T }> | undefined;
+  const wire = (tale: string): WireTale | undefined => last('tales')?.log.find((t) => t.id === tale);
+  const person = (id: PersonId): NpcEntity | undefined => [...zone.npcs.values()].find((e) => e.person?.id === id);
+  const meet = (id: PersonId): NpcEntity => {
+    const d = PEOPLE[id];
+    go(d.x + 0.9, d.z + 0.9);
+    // On a busy machine the last corner of a town takes a moment longer to come alive.
+    for (let t = 0; t < 40 && !person(id); t++) run(250);
+    const e = person(id);
+    if (!e) throw new Error(`${id} is not at home`);
+    say({ t: 'interact', id: e.id });
+    return e;
+  };
+  /** Falls by my hand. */
+  const slay = (e: EnemyEntity): void => { e.credit.add(p.id); die(zone, e, p.id); run(TICK_MS * 2); };
+  const alive = (foes: readonly EnemyId[]): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && foes.includes(e.def.id) && Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) < 60);
+
+  /** Nobody works, or sets out with anybody, while somebody is hitting them. */
+  function peace(): void {
+    for (let i = 0; i < 60; i++) {
+      const foes = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) < 26);
+      if (foes.length === 0 && !p.self.combat) return;
+      for (const e of foes) slay(e);
+      run(500);
+    }
+  }
+
+  function hunt(id: string, i: number, foes: readonly EnemyId[], each: (e: EnemyEntity) => void): string | null {
+    const def = TALES[id]!, open = (): boolean => goalOpen(def, wire(id)?.parts ?? [], i), at = wire(id)!.goals[0]!;
+    // Where the arrow points first, then ever further from it.
+    const spots = foes.flatMap((f) => byEnemy.get(f) ?? []).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z));
+    // Somebody there is only one of may have fallen already, in another quarrel: then one waits for them like everybody else.
+    for (const s of [...spots, ...(spots.length < 8 ? spots : [])]) {
+      if (!open()) return null;
+      go(s.x, s.z + 3);
+      if (spots.length < 8) for (let t = 0; t < 40 && alive(foes).length === 0; t++) run(6000);
+      for (const e of alive(foes)) { if (!open()) return null; go(e.move.x, e.move.z + e.def.radius + 1.2); each(e); }
+    }
+    run(200);
+    return open() ? `goal ${i + 1}: all ${spots.length} of ${foes.join(', ')} are dead, and it is still not enough` : null;
+  }
+  /** Whoever comes in waves falls as they come. */
+  function stand(until: () => boolean, mostMs: number, follow?: () => { x: number; z: number } | null): boolean {
+    for (let t = 0; t < mostMs && !until(); t += 250) {
+      const at = follow?.();
+      if (at && Math.hypot(at.x - p.move.x, at.z - p.move.z) > 8) teleportPlayer(zone, p, at.x + 1.5, at.z + 1.5);
+      for (const s of zone.realm!.scenes) for (const f of [...s.foes]) { const e = zone.enemies.get(f); if (e && e.state !== 'dead') slay(e); }
+      run(250);
+    }
+    return until();
+  }
+
+  function reach(id: string, def: TaleDef, g: TaleGoal, i: number): string | null {
+    const open = (): boolean => goalOpen(def, wire(id)?.parts ?? [], i), all = wire(id)?.goals ?? [], at = (g.t === 'defend' || g.t === 'talk' || g.t === 'escort' ? all.find((o) => o.r <= 4) : undefined) ?? all[0];
+    if (!at) return `goal ${i + 1}: the arrow points nowhere`;
+    switch (g.t) {
+      case 'kill': return hunt(id, i, g.enemies, slay);
+      case 'collect': return hunt(id, i, g.from, slay);
+      case 'useOn': return hunt(id, i, g.enemies, (e) => {
+        if (g.when === 'dead') { slay(e); say({ t: 'tool', tale: id, target: e.id }); } else { e.credit.add(p.id); e.hp = Math.floor(e.stats.maxHp * (TOOL.weak - 0.05)); say({ t: 'tool', tale: id, target: e.id }); }
+        run(900);
+      });
+      case 'talk': { if (g.who) { go(at.x + 0.9, at.z + 0.9); for (let t = 0; t < 40 && !person(g.who); t++) run(250); const e = person(g.who); if (!e) return `goal ${i + 1}: ${g.who} is not there`; say({ t: 'interact', id: e.id }); } return open() ? `goal ${i + 1}: they had nothing to say` : null; }
+      // Two hills may be open at once: whoever is asked to see both goes to both.
+      case 'explore': for (const to of wire(id)!.goals) { if (!open()) break; go(to.x, to.z); run(800); } return open() ? `goal ${i + 1}: standing right where the arrow points does not count` : null;
+      case 'use': for (let n = 0; n < 40 && open(); n++) {
+        const to = wire(id)?.goals.find((o) => o.r < 4);
+        if (!to) { run(3000); continue; }
+        go(to.x + 0.8, to.z); peace(); go(to.x + 0.8, to.z);
+        const e = [...zone.npcs.values()].find((o) => o.thing?.id === g.thing && o.state !== 'dead' && Math.hypot(o.move.x - to.x, o.move.z - to.z) < 1);
+        if (!e) { run(1200); continue; }
+        say({ t: 'interact', id: e.id }); run(e.thing!.ms + 300);
+      } return open() ? `goal ${i + 1}: could not work on ${g.thing}, ${wire(id)?.parts[i]} so far, ${wire(id)?.goals.length} places left, ${p.self.combat ? 'in a fight' : 'left alone'}: ${[...zone.enemies.values()].filter((e) => e.state !== 'dead' && Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) < 26).map((e) => `${e.def.id} ${e.state}`).join(', ')}` : null;
+      case 'defend': {
+        go(at.x + 0.8, at.z); peace();
+        const e = [...zone.npcs.values()].find((o) => o.thing?.id === g.thing);
+        if (!e) return `goal ${i + 1}: ${g.thing} is not there`;
+        say({ t: 'interact', id: e.id }); run(e.thing!.ms + 300);
+        if (zone.realm!.scenes.length === 0) return `goal ${i + 1}: nobody came: ${notices.at(-1)}`;
+        return stand(() => !open(), 240_000) ? null : `goal ${i + 1}: held it, and it does not count`;
+      }
+      case 'escort': {
+        go(at.x + 0.9, at.z + 0.9); peace();
+        const e = person(g.who);
+        if (!e) return `goal ${i + 1}: ${g.who} is not at home`;
+        say({ t: 'interact', id: e.id }); say({ t: 'service', npc: e.id, what: 'lead' });
+        if (zone.realm!.scenes.length === 0) return `goal ${i + 1}: ${g.who} stays where they are: ${notices.at(-1)}`;
+        const ok = stand(() => !open(), 900_000, () => { const w = zone.realm!.scenes[0]?.walker, n = w && zone.npcs.get(w.npc); return n ? n.move : null; });
+        if (!ok) { const w = zone.realm!.scenes[0]?.walker; return `goal ${i + 1}: ${g.who} got as far as step ${w?.next} of ${w?.path.length}, ${Math.round(w?.walked ?? 0)} of ${Math.round(w?.length ?? 0)} m`; }
+        // Home again before anybody asks for them.
+        run(9000); go(PEOPLE[g.who].x + 2, PEOPLE[g.who].z);
+        return person(g.who) ? null : `goal ${i + 1}: ${g.who} never came home`;
+      }
+    }
+  }
+
+  return {
+    zone, p, run, go, say, last, notices, wire, person, meet,
+    accept(id) { say({ t: 'quest', action: 'accept', questId: id }); },
+    handIn(id) { say({ t: 'quest', action: 'turnin', questId: id }); },
+    fulfil(id) {
+      const def = TALES[id]!;
+      for (let round = 0; round < def.goals.length + 2; round++) {
+        if (wire(id)?.status === 'ready') return null;
+        const i = def.goals.findIndex((_, k) => goalOpen(def, wire(id)?.parts ?? [], k));
+        if (i < 0) return 'nothing is open, and it is not ready either';
+        const wrong = reach(id, def, def.goals[i]!, i);
+        if (wrong) return wrong;
+      }
+      return wire(id)?.status === 'ready' ? null : 'never became ready';
+    },
+  };
+}
+/** In an order in which they can be told. */
+export function inOrder(region: RegionId, classId: ClassId): TaleDef[] {
+  const all = bookOf(region)!.tales.filter((t) => !t.classId || t.classId === classId), done = new Set<string>(), out: TaleDef[] = [];
+  for (let before = -1; before !== out.length;) { before = out.length; for (const t of all) if (!done.has(t.id) && t.after.every((a) => done.has(a) || !a.startsWith(`tale:${region}:`))) { done.add(t.id); out.push(t); } }
+  return out;
+}
+export { enderOf, planOf, setLevel };

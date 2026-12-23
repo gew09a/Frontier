@@ -1,4 +1,4 @@
-import { AREAS, PEOPLE, TOWN, VALE_STRUCTURES, townDistance, type AreaId, type PersonId } from '@frontier/shared';
+import { AREAS, PEOPLE, PLACES, TOWN, VALE_STRUCTURES, townDistance, type AreaId, type PersonId } from '@frontier/shared';
 import { div, h, keepFocusOut, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { dataUri } from '../icons/draw.ts';
@@ -45,13 +45,13 @@ export function drawVale(into: HTMLElement, ui: Ui, tracking: Tracking, people: 
       icon(iconClass('mk', 'offer'), b);
       const x = div('', b);
       div('mp__name', x, PEOPLE[p.id].name);
-      div('mp__sub', x, AREAS[PEOPLE[p.id].area].name);
-      b.addEventListener('click', () => act.choose(PEOPLE[p.id].area));
+      div('mp__sub', x, PLACES[PEOPLE[p.id].area].name);
+      b.addEventListener('click', () => act.choose(PEOPLE[p.id].area as AreaId));
       b.addEventListener('pointerenter', () => act.show(p.id));
       b.addEventListener('pointerleave', () => act.show(null));
     }
   }
-  if (tracking.elsewhere.length > 0) div('mp__none', into, `${tracking.elsewhere.length} more ${tracking.elsewhere.length === 1 ? 'waits' : 'wait'} for you in the frontier.`);
+  if (tracking.elsewhere.length > 0) div('mp__none', into, `${tracking.elsewhere.length} more ${tracking.elsewhere.length === 1 ? 'waits' : 'wait'} for you in other countries.`);
 }
 
 // ── The town, close up ──────────────────────────────────────────────────────────
