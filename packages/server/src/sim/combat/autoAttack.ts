@@ -27,7 +27,7 @@ function swing(zone: Zone, src: Entity, target: Entity, auto: AutoDef): void {
   emitFire(zone, src, null, target.id, hitAt);
   // A swing that was due within this tick keeps its rhythm; a late one starts a new rhythm now.
   const due = src.nextSwingAt > zone.now - TICK_MS ? src.nextSwingAt : zone.now;
-  src.nextSwingAt = due + auto.intervalMs / src.mods.haste;
+  src.nextSwingAt = due + auto.intervalMs / (src.mods.haste * (1 + src.stats.haste));
   launch(zone, { at: hitAt, by: snapshotAttacker(src), payload: payloadFor(auto, src), targets: [target.id], zone: null });
 }
 

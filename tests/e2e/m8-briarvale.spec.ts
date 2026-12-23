@@ -69,7 +69,9 @@ test.describe.serial('M8 Briarvale', () => {
     await page.locator('.win--talk').getByRole('button', { name: /wares|goods|buy|sell/i }).first().click();
     const shop = page.locator('.win--shop');
     await expect(shop).toBeVisible();
-    await expect(shop.locator('.ware')).toHaveCount(vendorGear('weapons', 'warrior').length);
+    // A page of the wall at a time, so that the number keys reach all of it.
+    await expect(shop.locator('.ware').first()).toBeVisible();
+    expect(await shop.locator('.ware').count()).toBeLessThanOrEqual(Math.min(9, vendorGear('weapons', 'warrior').length));
     await snap(page, 'm8-merchant');
     const had = await read(page, (d) => d.inventory!.bag.length), coins = await purse();
     await shop.locator('.ware__buy').first().click();

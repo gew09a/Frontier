@@ -1,5 +1,5 @@
 import {
-  AREAS, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, TALES, TALE_IDS, enderOf, goalCountOf, taleGear, valeSpawns,
+  AREAS, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, TALES, TALE_IDS, enderOf, goalCountOf, taleGifts, valeSpawns,
   type InteractMeta, type PersonId, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -109,12 +109,13 @@ export function abandonTale(p: PlayerEntity, id: string): void {
 }
 
 /** Paid and closed in one tick, so that both are saved together or not at all. */
-export function finishTale(zone: Zone, p: PlayerEntity, who: PersonId, id: string): boolean {
+export function finishTale(zone: Zone, p: PlayerEntity, who: PersonId, id: string, rewardChoice = 0): boolean {
   const mine = findTale(p, id), t = TALES[id];
   if (!mine || !t || !isReady(mine)) { refuse(p, 'That quest is not finished yet.'); return false; }
   const ender = enderOf(t, p.classId);
   if (ender !== who) { refuse(p, `${PEOPLE[ender].name} is waiting to hear about that.`); return false; }
-  const gear = taleGear(t, p.classId);
+  // A number that names nothing is a client out of step. They get the first rather than nothing.
+  const gifts = taleGifts(t, p.classId), gear = gifts[rewardChoice] ?? gifts[0] ?? null;
   // Checked first: a reward that does not fit would be gone for good.
   if (gear && p.inv.bag.length >= INVENTORY_SIZE) { refuse(p, 'Your bag is full. Make room for the reward first.'); return false; }
   p.tales = { active: p.tales.active.filter((x) => x.id !== id), done: [...p.tales.done, id] };

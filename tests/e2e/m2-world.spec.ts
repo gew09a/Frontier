@@ -160,9 +160,9 @@ test.describe.serial('M2 world rules', () => {
       const d = window.__GAME_DEBUG__!;
       const item = d.inventory!.bag[0]!;
       d.equip(item.uid);
-      return item.slot;
+      return item.uid;
     });
-    await expect.poll(() => page.evaluate((s) => window.__GAME_DEBUG__!.inventory!.gear[s] !== null, slot)).toBe(true);
+    await expect.poll(() => page.evaluate((s) => Object.values(window.__GAME_DEBUG__!.inventory!.gear).some((i) => i?.uid === s), slot)).toBe(true);
     await expect.poll(async () => JSON.stringify(await read(page, (d) => ({ hp: d.player!.maxHp, ...d.player!.stats! })))).not.toBe(JSON.stringify(before));
     await page.keyboard.press('KeyB');
     await page.keyboard.press('KeyC');

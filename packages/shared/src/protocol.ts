@@ -1,4 +1,6 @@
-import type { ItemInstance, GearSlot, ItemStats } from './data/items.ts';
+import type { ItemInstance } from './items/types.ts';
+import type { GearClientMsg, GearDevCommand, InventoryState } from './protocol/gear.ts';
+import type { CombatStats } from './combat.ts';
 import type { ClassId, School, TelegraphShape } from './data/types.ts';
 import type { NodeId, NodeOwner, NodeTier, StrongholdLevel } from './data/nodes.ts';
 import type { QuestDef } from './data/quests.ts';
@@ -32,13 +34,11 @@ export type ClientMsg =
   | { t: 'auto'; on: boolean }
   | { t: 'interact'; id: number }
   | { t: 'loot'; id: number }
-  | { t: 'equip'; uid: string }
-  | { t: 'unequip'; slot: GearSlot }
-  | { t: 'destroyItem'; uid: string }
+  | GearClientMsg
   /** Only while standing at an open storehouse (see ServerMsg 'bank'). */
   | { t: 'bank'; action: 'deposit' | 'withdraw'; uid: string }
   /** Also for tales: their ids begin with 'tale:'. */
-  | { t: 'quest'; action: 'accept' | 'abandon' | 'turnin'; questId: string }
+  | { t: 'quest'; action: 'accept' | 'abandon' | 'turnin'; questId: string; /** Handing in: which of the things offered, from 0. Left out: the first. */ rewardChoice?: number }
   /** Something other than a quest from the person one is talking to (see ServerMsg 'talk'). */
   | { t: 'service'; npc: number; what: Service }
   /** Only while a merchant's shop is open (see ServerMsg 'shop'). `id`: a good, or the uid of a piece of gear on sale, in the bag, or sold a moment ago. */
@@ -64,7 +64,7 @@ export type DevCommand =
   | { k: 'heal' }
   | { k: 'resetZone' }
   | { k: 'god'; on: boolean }
-  | { k: 'giveItem'; base: string; ilvl: number }
+  | GearDevCommand
   | { k: 'giveGood'; id: string; n: number }
   | { k: 'coins'; amount: number }
   /** Every lesson of one's class up to this rank. */
@@ -136,7 +136,8 @@ export interface SelfState {
   cds: Record<string, number>;
   auto: boolean;
   combat: boolean;
-  stats: { power: number; armor: number; crit: number };
+  /** Shares, not ratings: what gear, level and class come to (see CombatStats). */
+  stats: Omit<CombatStats, 'maxHp'>;
   /** Threat on the current target, 0–130 (see threatPercent). */
   threat: number;
   /** Ability queued by the server's spell queue. */
@@ -178,7 +179,7 @@ export type GameEvent =
   | { e: 'dash'; id: number; leap?: { abil: string; x: number; z: number; yaw: number } }
   | { e: 'say'; id: number; text: string };
 
-export interface InventoryState { bag: ItemInstance[]; gear: Record<GearSlot, ItemInstance | null>; total: ItemStats; /** Copper. */ coins: number; /** Good → how many. Never zero. */ goods: Goods }
+export type { InventoryState } from './protocol/gear.ts';
 
 // ── World state (the living map) ────────────────────────────────────────────────
 

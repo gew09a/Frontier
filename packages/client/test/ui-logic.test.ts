@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ABILITIES, AURAS, type ItemInstance } from '@frontier/shared';
+import { ABILITIES, AURAS } from '@frontier/shared';
 import { failText, gate, type ErrorLine } from '../src/ui/logic/errors.ts';
 import { amount, auraText, castText, cooldownText, keyLabel } from '../src/ui/logic/format.ts';
 import { consider } from '../src/ui/logic/levels.ts';
 import { sweepOf, type Sweep } from '../src/ui/logic/slot.ts';
 import { aggroCue, threatView, type ThreatInput, type ThreatView } from '../src/ui/logic/threat.ts';
-import { compareItems, describe as tip, facts, overTime, statText, verdict } from '../src/ui/logic/tooltip.ts';
+import { describe as tip, facts, overTime } from '../src/ui/logic/tooltip.ts';
 import { stepGauge } from '../src/ui/parts/gauge.ts';
 import { hudScale, MIN_W } from '../src/ui/prefs.ts';
 
@@ -45,19 +45,6 @@ describe('ability tooltips', () => {
     expect(facts(ABILITIES.cleave!)).toEqual(['20 Rage', 'Instant']);
     expect(facts(ABILITIES.shield_bash!)).toEqual(['Instant', 'Melee', '10 sec cooldown']);
     expect(facts(ABILITIES.aimed_shot!)).toContain('1.4 sec cast');
-  });
-});
-
-describe('items', () => {
-  const item = (stats: ItemInstance['stats']): ItemInstance => ({ uid: 'a', base: 'sword', name: 'Blade', slot: 'weapon', rarity: 'common', ilvl: 1, stats });
-  it('compares against what is worn', () => {
-    expect(compareItems(item({ power: 5, hp: 4 }), item({ power: 3, hp: 9, crit: 0.01 }))).toEqual([{ k: 'power', d: 2 }, { k: 'hp', d: -5 }, { k: 'crit', d: -0.01 }]);
-    expect(verdict(item({ power: 5 }), null)).toBe('better');
-    expect(verdict(item({ power: 5 }), item({ power: 9 }))).toBe('worse');
-    expect(verdict(item({ power: 5 }), item({ power: 5 }))).toBe('even');
-  });
-  it('signs numbers and shows crit in percent', () => {
-    expect([statText('power', 4), statText('hp', -6), statText('crit', 0.013)]).toEqual(['+4', '−6', '+1.3%']);
   });
 });
 

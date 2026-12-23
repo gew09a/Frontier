@@ -1,5 +1,4 @@
-import { rollItem, type GearSlot, type ItemInstance, type Rarity } from './items.ts';
-import { hashString, mulberry32 } from '../rng.ts';
+import { itemChoices, type ItemInstance, type RewardSpec } from '../items/index.ts';
 import type { AreaId } from '../vale/terrain.ts';
 import type { PersonId } from '../vale/people.ts';
 import type { ThingId } from '../vale/things.ts';
@@ -32,7 +31,7 @@ export interface TaleDef {
   wait: string;
   done: string;
   goals: readonly TaleGoal[];
-  rewards: { xp: number; coins: number; goods?: Readonly<Record<string, number>>; gear?: { slot: GearSlot; ilvl: number; rarity: Rarity } };
+  rewards: { xp: number; coins: number; goods?: Readonly<Record<string, number>>; /** One of up to three such things, to choose from (see taleGifts). */ gear?: RewardSpec };
   /** Better not alone, or a level or two later. */
   hard?: boolean;
 }
@@ -76,21 +75,21 @@ tale('boars', 1, 'Rooting Out Trouble', 'odo', {
   text: 'They were in the family plot first. My father, my brother, turned up like turnips, and only then did they start on the wheat.\n\nI\'ve never known a boar do that. Kill eight, and whatever sent them can find itself something else to dig with.',
   wait: 'I sleep with the shovel now. I can hear them through the wall.',
   done: 'Quiet. God, listen to that. Take this, it was my brother\'s, and I\'d sooner see it on somebody breathing.',
-  goals: [{ t: 'kill', enemies: ['boar'], count: 8, label: 'Briar Boars slain', area: 'goldmeadow' }], pay: { gear: { slot: 'armor', ilvl: 2, rarity: 'common' } },
+  goals: [{ t: 'kill', enemies: ['boar'], count: 8, label: 'Briar Boars slain', area: 'goldmeadow' }], pay: { gear: { slot: 'chest', ilvl: 2, rarity: 'common' } },
 });
 tale('seed', 1, 'Next Year\'s Bread', 'marta', {
   after: ['farm'],
   text: 'Odo ran when they came. I don\'t blame him for running, I blame him for dropping the seed.\n\nThat\'s next year lying out there in the furrows, six sacks of it. If the boars don\'t get it the rain will, and then it won\'t matter much who\'s holding the walls.',
   wait: 'Brown sacks, wherever he let go of them. Follow the trampled rows.',
   done: 'Six. Two of them wet through, but we\'ll dry them on the stove and say nothing to anybody. Eat something before you go.',
-  goals: [{ t: 'use', thing: 'seed_sack', count: 6, label: 'Seed sacks recovered', area: 'goldmeadow' }], pay: { goods: { bread: 5 } },
+  goals: [{ t: 'use', thing: 'seed_sack', count: 6, label: 'Seed sacks recovered', area: 'goldmeadow' }], pay: { goods: { bread: 5 }, gear: { slot: 'hands', ilvl: 2, rarity: 'common' } },
 });
 tale('hens', 1, 'What the Fox Left', 'pip', {
   weight: 0.7,
   text: 'The Brannocks let me sleep in the hen house if I watched the hens. Then something came under the door and I watched it.\n\nFour got out alive. If I bring them back maybe I can stay. They\'re in the wheat, only I don\'t go in the wheat any more.',
   wait: 'They go sideways when you run at them. I would too.',
   done: 'That\'s all four. That one\'s lost an eye, but she\'ll still lay. I found this in the stream, under the bridge. There was a hand on it. You can have it, I washed it.',
-  goals: [{ t: 'use', thing: 'lost_hen', count: 4, label: 'Hens caught', area: 'goldmeadow' }], pay: { gear: { slot: 'trinket', ilvl: 1, rarity: 'common' } },
+  goals: [{ t: 'use', thing: 'lost_hen', count: 4, label: 'Hens caught', area: 'goldmeadow' }], pay: { gear: { slot: 'ring', ilvl: 2, rarity: 'common' } },
 });
 
 // ── The Southwood ───────────────────────────────────────────────────────────────
@@ -113,14 +112,14 @@ tale('snares', 2, 'What the Snares Caught', 'jory', {
   text: 'Six of my snares have gone off with nothing in them. Clean, too, no fur, no blood. Something\'s been springing them with a stick to see how they work.\n\nSet them again for me. I\'ve lost two fingers to those jaws and I\'m saving the rest. Press the arm down until it clicks. If it doesn\'t click, let go.',
   wait: 'Until it clicks. You\'ll know the other sound when you hear it.',
   done: 'All six, and you can still count them on your own hands. Eat, there\'s trout. I haven\'t had the stomach.',
-  goals: [{ t: 'use', thing: 'wolf_snare', count: 6, label: 'Snares reset', area: 'southwood' }], pay: { goods: { trout: 4 } },
+  goals: [{ t: 'use', thing: 'wolf_snare', count: 6, label: 'Snares reset', area: 'southwood' }], pay: { goods: { trout: 4 }, gear: { slot: 'back', ilvl: 3, rarity: 'uncommon' } },
 });
 tale('greymaw', 3, 'The One That Taught Them', 'jory', {
   weight: 1.5, hard: true, after: ['wolves', 'snares'],
   text: 'I saw him by the old oaks, where the wood runs out against the southern hills. As big as my table, grey round the mouth. He looked at the snare, he looked at me, and he put his paw down next to it, very carefully.\n\nHe leaps. Where the ground goes red, don\'t be. When he howls the rest of them come, so have somebody at your back.',
   wait: 'South-east, as deep as it goes. He\'ll have heard you by the first oak.',
   done: 'So he bled like the others. I\'d wondered. Wear this and walk slowly past the trees, let them get a good look.',
-  goals: [{ t: 'kill', enemies: ['greymaw'], count: 1, label: 'Greymaw slain', area: 'southwood' }], pay: { gear: { slot: 'armor', ilvl: 4, rarity: 'uncommon' } },
+  goals: [{ t: 'kill', enemies: ['greymaw'], count: 1, label: 'Greymaw slain', area: 'southwood' }], pay: { gear: { slot: 'legs', ilvl: 4, rarity: 'uncommon' } },
 });
 
 // ── Stillmere ───────────────────────────────────────────────────────────────────
@@ -136,14 +135,14 @@ tale('boglings', 3, 'What the Lake Dragged In', 'hesk', {
   text: 'You\'d see one a summer once, drunk on frogs. Now they sit along the shore at dusk in rows, looking out at the water, waiting like people wait in church.\n\nPut ten of them back in it, face down. They jump, so don\'t stand where you stood.',
   wait: 'Eleven more this morning. I keep a tally on the boat. I\'m running out of boat.',
   done: 'There\'s the shore again. You can see where they\'ve been sitting, nothing grows there now. Take the fish, it was smoked before all this.',
-  goals: [{ t: 'kill', enemies: ['bogling', 'bogling_caller'], count: 10, label: 'Boglings slain', area: 'stillmere' }], pay: { goods: { trout: 6 } },
+  goals: [{ t: 'kill', enemies: ['bogling', 'bogling_caller'], count: 10, label: 'Boglings slain', area: 'stillmere' }], pay: { goods: { trout: 6 }, gear: { slot: 'waist', ilvl: 4, rarity: 'uncommon' } },
 });
 tale('nets', 3, 'Cut Loose', 'hesk', {
   after: ['lake'],
   text: 'Five nets out in the shallows, and I can\'t leave them. It isn\'t the nets. My nephew was hauling them in when he went under, and I\'d like to know he\'s not still in one.\n\nWade out and bring them up. It\'s not deep. That\'s what I told him.',
   wait: 'Look for the floats. If one\'s heavy, call me before you lift it.',
   done: 'Weed and mud and a boot. It\'s not his boot. Well. Thank you for looking. He\'d want somebody to have this.',
-  goals: [{ t: 'use', thing: 'fishing_net', count: 5, label: 'Nets hauled in', area: 'stillmere' }], pay: { gear: { slot: 'trinket', ilvl: 4, rarity: 'uncommon' } },
+  goals: [{ t: 'use', thing: 'fishing_net', count: 5, label: 'Nets hauled in', area: 'stillmere' }], pay: { gear: { slot: 'neck', ilvl: 4, rarity: 'uncommon' } },
 });
 tale('mudwallow', 4, 'Drinker of the Lake', 'hesk', {
   weight: 1.5, hard: true, after: ['boglings', 'nets'],
@@ -166,14 +165,14 @@ tale('burrowkin', 4, 'Candles in the Dark', 'dunn', {
   text: 'Burrowkin. They come up to your knee, and there\'s always one more than you counted. The candles are tallow. I didn\'t ask what kind until I\'d seen what was missing from the men they gave back.\n\nPut out twelve. The ones with kegs first, if you want to keep your face.',
   wait: 'Down the ramp. You\'ll smell it. It smells like cooking.',
   done: 'Twelve fewer lights down there. I\'ve been counting them from the edge every night, one for each of mine. Take this, its owner\'s one of the ones I stopped looking for.',
-  goals: [{ t: 'kill', enemies: ['burrowkin', 'fusetosser'], count: 12, label: 'Burrowkin slain', area: 'candlepit' }], pay: { gear: { slot: 'armor', ilvl: 5, rarity: 'uncommon' } },
+  goals: [{ t: 'kill', enemies: ['burrowkin', 'fusetosser'], count: 12, label: 'Burrowkin slain', area: 'candlepit' }], pay: { gear: { slot: 'feet', ilvl: 5, rarity: 'uncommon' } },
 });
 tale('powder', 4, 'A Short Fuse', 'dunn', {
   after: ['quarry'],
   text: 'They\'ve got our blasting powder. Six kegs of it stacked under the town road with a hundred candles burning round them, and every cart to Larkwell rolls over the top.\n\nI haven\'t slept since I worked that out. Take my flask and soak the lot. Then I\'ll have only the other things to lie awake over.',
   wait: 'Water on the powder. Slowly, and nowhere near a flame.',
   done: 'All six? And you\'re still the right number of pieces. I think I\'ll sit down. I think I\'ll just sit here a while.',
-  goals: [{ t: 'use', thing: 'powder_keg', count: 6, label: 'Kegs soaked', area: 'candlepit' }], pay: { goods: { potion: 3 } },
+  goals: [{ t: 'use', thing: 'powder_keg', count: 6, label: 'Kegs soaked', area: 'candlepit' }], pay: { goods: { potion: 3 }, gear: { slot: 'wrists', ilvl: 5, rarity: 'uncommon' } },
 });
 tale('tallowick', 5, 'Lord of Candles', 'dunn', {
   weight: 1.6, hard: true, after: ['burrowkin', 'powder'],
@@ -203,14 +202,14 @@ tale('spinners', 5, 'Eight Legs Too Many', 'elsbeth', {
   text: 'Twenty years I\'ve kept this wood and I know every spider in it. I don\'t know these. They hang the deer up alive. They hung my forester up alive, and it was two days before I could reach him.\n\nThey spit web to slow you, then take their time. Break the spit and they have to come to you. Kill twelve.',
   wait: 'Don\'t run in a straight line. The straight lines are theirs.',
   done: 'I got as far as the first marker while you were busy. I found the others. I cut them down, all of them. Have this, it was on a peg in his hut.',
-  goals: [{ t: 'kill', enemies: ['spinner'], count: 12, label: 'Webwood Spinners slain', area: 'webwood' }], pay: { gear: { slot: 'armor', ilvl: 6, rarity: 'uncommon' } },
+  goals: [{ t: 'kill', enemies: ['spinner'], count: 12, label: 'Webwood Spinners slain', area: 'webwood' }], pay: { gear: { slot: 'hands', ilvl: 6, rarity: 'uncommon' } },
 });
 tale('eggs', 5, 'Before They Hatch', 'elsbeth', {
   after: ['warden'],
   text: 'Seven clutches, that I could count from the ridge. Each the size of a barrel, each one moving. They lay them in whatever\'s still warm.\n\nTake a torch out of my fire. I planted some of those trees. Burn it.',
   wait: 'Pale, round, deep in among the pines. If one\'s split open already, leave quickly.',
   done: 'I saw seven smokes go up. I heard them, too. I hadn\'t thought they\'d make a sound. I\'ll plant something there in spring, if there\'s anyone here to water it.',
-  goals: [{ t: 'use', thing: 'egg_sac', count: 7, label: 'Clutches burned', area: 'webwood' }], pay: { goods: { swift: 2, potion: 2 } },
+  goals: [{ t: 'use', thing: 'egg_sac', count: 7, label: 'Clutches burned', area: 'webwood' }], pay: { goods: { swift: 2, potion: 2 }, gear: { slot: 'shoulders', ilvl: 6, rarity: 'uncommon' } },
 });
 tale('silkmother', 6, 'Heart of the Webwood', 'elsbeth', {
   weight: 1.7, hard: true, after: ['spinners', 'eggs'],
@@ -240,14 +239,14 @@ tale('stolen', 5, 'Return to Sender', 'vane', {
   text: 'Every cart that took the north road this autumn is sitting in their camp. Blankets, medicine, somebody\'s wedding chest. There are children in Larkwell sleeping two to a sack because of what\'s piled up over there.\n\nTake back seven crates. My men will carry them off behind you, the ones who can carry.',
   wait: 'By their fires. They sit on the good ones.',
   done: 'Blankets. Medicine. This one\'s got a dress in it, with a note pinned on. I\'ll take that one down to Larkwell myself. She\'ll want to know what happened to him.',
-  goals: [{ t: 'use', thing: 'stolen_crate', count: 7, label: 'Crates recovered', area: 'redsash' }], pay: { goods: { potion: 3, might: 1 } },
+  goals: [{ t: 'use', thing: 'stolen_crate', count: 7, label: 'Crates recovered', area: 'redsash' }], pay: { goods: { potion: 3, might: 1 }, gear: { slot: 'ring', ilvl: 6, rarity: 'uncommon' } },
 });
 tale('orders', 6, 'Somebody Pays Them', 'vane', {
   after: ['sashes'], ender: 'hobb',
   text: 'A deserter doesn\'t buy new boots. Somebody\'s paying them, and anybody who pays gives orders along with the coin.\n\nGo through their pockets until you\'ve four pages that fit together. Then take them to Hobb and not to me. I\'d march up there with what I\'ve got left, and then there\'d be nobody on this road at all.',
   wait: 'Any of them could have a page. None of them can read it.',
   done: 'Give it here. "Hold the road until the King has risen. Let no priest pass north." There\'s been no king here in two hundred years. I walked past his castle as a boy, on a dare. I remember thinking the door was warm.',
-  goals: [{ t: 'collect', from: ['cutthroat', 'poacher'], chance: 0.4, count: 4, label: 'Pages of the orders', area: 'redsash' }], pay: { gear: { slot: 'armor', ilvl: 7, rarity: 'uncommon' } },
+  goals: [{ t: 'collect', from: ['cutthroat', 'poacher'], chance: 0.4, count: 4, label: 'Pages of the orders', area: 'redsash' }], pay: { gear: { slot: 'chest', ilvl: 7, rarity: 'uncommon' } },
 });
 tale('rusk', 7, 'The Captain\'s Price', 'hobb', {
   weight: 1.7, hard: true, after: ['orders', 'stolen'],
@@ -270,21 +269,21 @@ tale('bones', 6, 'Lie Down Again', 'cassian', {
   text: 'They weren\'t wicked. Farmers, most of them, marched here with a spear they\'d held twice. Now somebody\'s dragged them up by what\'s left and put the spear back in their hands.\n\nLay fourteen of them down again. Be quick about it. If you can, be kind, they still flinch.',
   wait: 'When one lifts its blade over its head, step aside. They were never very fast.',
   done: 'Fourteen. I\'ve written them in again. Aldous, both the Tanner boys, a man we only ever had down as Cook. This was in a grave with nobody in it, you may as well be warm.',
-  goals: [{ t: 'kill', enemies: ['skeleton', 'wight', 'barrow_guard'], count: 14, label: 'Restless dead laid down', area: 'barrowfield' }], pay: { gear: { slot: 'armor', ilvl: 8, rarity: 'uncommon' } },
+  goals: [{ t: 'kill', enemies: ['skeleton', 'wight', 'barrow_guard'], count: 14, label: 'Restless dead laid down', area: 'barrowfield' }], pay: { gear: { slot: 'head', ilvl: 8, rarity: 'uncommon' } },
 });
 tale('words', 6, 'The Words', 'cassian', {
   after: ['barrows'],
   text: 'My voice is going. There are graves that haven\'t opened yet, and they can be kept shut, but somebody has to stand over them and say it so they\'ll believe it.\n\n"Rest. The harvest is in." It wasn\'t. It rotted in the fields, there was nobody left to cut it. Say it anyway. Seven graves.',
   wait: 'Rest. The harvest is in.',
   done: 'I heard you from here. One of them wept, did you hear that? Seven quiet. Take this off my hands, it was left on a stone for somebody, and he\'ll not be coming up to get it now.',
-  goals: [{ t: 'use', thing: 'restless_grave', count: 7, label: 'Graves calmed', area: 'barrowfield' }], pay: { gear: { slot: 'trinket', ilvl: 7, rarity: 'uncommon' } },
+  goals: [{ t: 'use', thing: 'restless_grave', count: 7, label: 'Graves calmed', area: 'barrowfield' }], pay: { gear: { slot: 'ring', ilvl: 8, rarity: 'uncommon' } },
 });
 tale('crown', 7, 'A Crown in Pieces', 'cassian', {
   after: ['bones', 'words'],
   text: 'I know who\'s calling them. When the last lord of Thornkeep died they broke his crown and buried it with his captains, one piece each, nailed through the hand. They were that afraid he\'d change his mind.\n\nThe wights and the great guardians carry it. Bring me four pieces. Without them he\'s only a voice, and I\'ve grown almost used to the voice.',
   wait: 'It\'s cold, even through a glove. You\'ll know it. It\'ll know you.',
   done: 'All four. Listen. He\'s stopped. I\'ve had him in my ear since harvest and he\'s stopped. I don\'t think he\'s sleeping. I think he heard you come in.',
-  goals: [{ t: 'collect', from: ['wight', 'barrow_guard'], chance: 0.45, count: 4, label: 'Pieces of the crown', area: 'barrowfield' }], pay: { goods: { bark: 2, might: 2, potion: 3 } },
+  goals: [{ t: 'collect', from: ['wight', 'barrow_guard'], chance: 0.45, count: 4, label: 'Pieces of the crown', area: 'barrowfield' }], pay: { goods: { bark: 2, might: 2, potion: 3 }, gear: { slot: 'legs', ilvl: 8, rarity: 'rare' } },
 });
 tale('king', 8, 'The Hollow King', 'cassian', {
   weight: 2.4, hard: true, minLevel: 6, after: ['crown'], ender: 'alda',
@@ -306,11 +305,16 @@ export const TALE_IDS = list.map((t) => t.id);
 
 export const enderOf = (t: TaleDef, c: ClassId): PersonId => (typeof t.ender === 'string' ? t.ender : t.ender[c]);
 export const goalCountOf = (g: TaleGoal): number => (g.t === 'talk' ? 1 : g.count);
-const BASES: Readonly<Record<GearSlot, Readonly<Record<ClassId, string>>>> = {
-  weapon: { warrior: 'sword', mage: 'staff', ranger: 'bow' }, armor: { warrior: 'plate', mage: 'robe', ranger: 'leather' }, trinket: { warrior: 'charm', mage: 'ember', ranger: 'ember' },
-};
-/** The piece of gear a quest pays, for this class. Always the same, so it can be shown before anybody says yes. */
-export function taleGear(t: TaleDef, c: ClassId): ItemInstance | null {
-  const g = t.rewards.gear;
-  return g ? rollItem(BASES[g.slot][c], g.ilvl, g.rarity, mulberry32(hashString(`${t.id}:${c}`)), `${t.id}:${c}`) : null;
+/**
+ * The gear a quest pays, for this class: up to three things to choose from, or none. Always the same, so they can be shown
+ * before anybody says yes. The `uid` only says which it is; the real thing gets one of its own.
+ */
+export function taleGifts(t: TaleDef, c: ClassId): readonly ItemInstance[] {
+  const key = `${t.id}:${c}`, g = t.rewards.gear;
+  let gifts = known.get(key);
+  if (!gifts) known.set(key, gifts = g ? itemChoices(g.slot, g.ilvl, g.rarity, c, t.id) : []);
+  return gifts;
 }
+const known = new Map<string, readonly ItemInstance[]>();
+/** The first of them. */
+export const taleGear = (t: TaleDef, c: ClassId): ItemInstance | null => taleGifts(t, c)[0] ?? null;

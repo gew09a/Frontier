@@ -4,7 +4,9 @@ import type { CharacterView } from '../contracts.ts';
 import { createCharacter } from '../render/characters/index.ts';
 import type { Game } from './Game.ts';
 
-export type Cast = ClassId | 'everyone';
+/** Somebody of mine: the face comes with the name, the clothes from the server. Without `gear`: the class as everybody knows it. */
+export interface Somebody { classId: ClassId; name: string; gear?: Readonly<Record<string, string>> | null }
+export type Cast = ClassId | 'everyone' | Somebody;
 
 export interface EntryScene {
   show(who: Cast): void;
@@ -22,7 +24,8 @@ export function createEntryScene(game: Game): EntryScene {
   const y = SANDBOX.height(at.x, at.z);
   const look = new THREE.Vector3();
   const idle = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
-  const views = new Map<ClassId, CharacterView>();
+  /** Everybody who has stood here, by who they are and what they wore. */
+  const views = new Map<string, CharacterView>();
   const standing: CharacterView[] = [];
 
   game.showZone(SANDBOX);
@@ -44,12 +47,14 @@ export function createEntryScene(game: Game): EntryScene {
     show(who) {
       for (const v of standing) scene.remove(v.object);
       standing.length = 0;
-      for (const classId of who === 'everyone' ? CLASS_IDS : [who]) {
-        let v = views.get(classId);
+      const cast: Somebody[] = who === 'everyone' ? CLASS_IDS.map((c) => ({ classId: c, name: c })) : [typeof who === 'string' ? { classId: who, name: who } : who];
+      for (const { classId, name, gear } of cast) {
+        const key = `${classId}/${name}`;
+        let v = views.get(key);
         if (!v) {
-          try { v = createCharacter({ kind: 'player', def: classId, seed: hashString(classId), scale: 1, level: 1 }); } catch (err) { console.error(err); continue; }
-          views.set(classId, v);
-        }
+          try { v = createCharacter({ kind: 'player', def: classId, seed: hashString(name), scale: 1, level: 1, gear: gear ?? null }); } catch (err) { console.error(err); continue; }
+          views.set(key, v);
+        } else v.setGear?.(gear ?? null);
         const [dx, dz, yaw] = who === 'everyone' ? PARTY[classId] : ALONE;
         v.object.position.set(at.x + dx, SANDBOX.height(at.x + dx, at.z + dz), at.z + dz);
         v.object.rotation.y = yaw;

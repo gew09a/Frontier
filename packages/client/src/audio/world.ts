@@ -3,13 +3,14 @@ import type { GameContext } from '../contracts.ts';
 import { surfaceAt } from '../render/vfx/surface.ts';
 import { createAmbience } from './ambience.ts';
 import type { SoundName } from './bank.ts';
+import { createGearAudio } from './gear.ts';
 import type { Mixer } from './mixer.ts';
 import { THING_SOUNDS, stepOf, wingOf } from './table.ts';
 
 /** Feet, rewards, meals, buttons and my own pulse. The weather has its own module. */
 export interface WorldAudio { update(dt: number): void; dispose(): void }
 
-const RANK: Readonly<Record<Rarity, number>> = { common: 0, uncommon: 1, rare: 2, epic: 3 };
+const RANK: Readonly<Record<Rarity, number>> = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 3 };
 const LOOT: readonly SoundName[] = ['loot_common', 'loot_uncommon', 'loot_rare', 'loot_epic'];
 const LOW_HP = 0.3;
 /** Only cooldowns worth waiting for announce themselves. */
@@ -19,7 +20,7 @@ const ERROR_GAP_MS = 260;
 export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
   const { state, bus } = ctx;
   const spot = { x: 0, y: 0, z: 0 };
-  const ambience = createAmbience(ctx, mix);
+  const ambience = createAmbience(ctx, mix), wearing = createGearAudio(ctx, mix);
   /** Things a tale asks for, whole or used up, as last seen. */
   const whole = new Map<number, boolean>();
   let beat = 0, lastError = -1e9;
@@ -117,6 +118,6 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       readyTicks();
       pulse(dt);
     },
-    dispose() { for (const off of offs) off(); ctx.uiRoot.removeEventListener('pointerdown', click, true); ambience.dispose(); },
+    dispose() { for (const off of offs) off(); ctx.uiRoot.removeEventListener('pointerdown', click, true); ambience.dispose(); wearing.dispose(); },
   };
 }

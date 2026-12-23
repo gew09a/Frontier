@@ -21,6 +21,8 @@ export interface BeastStyle {
   trot: number; gallop: number;
   /** How much the back bends in the gallop, and how much the shoulders roll at a walk. */
   flex: number; roll: number;
+  /** Hind feet leave and land together, and so do the front ones: toads and hares. Set `gallop` next to 0 with it. */
+  hop?: boolean;
   /** Goes on its hind legs alone: birds. The front ones are nowhere to be seen and keep out of the count. */
   two?: boolean;
 }
@@ -31,7 +33,7 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const TAU = Math.PI * 2;
 
 /** Touchdown of each paw as a share of the cycle: hind right, hind left, fore right, fore left. */
-const WALK = [0.5, 0, 0.75, 0.25], TROT = [0.5, 0, 1, 0.5], GALLOP = [0.13, 0, 0.6, 0.45], RUN = [0.5, 0, 1, 0.5];
+const WALK = [0.5, 0, 0.75, 0.25], TROT = [0.5, 0, 1, 0.5], GALLOP = [0.13, 0, 0.6, 0.45], HOP = [0.02, 0, 0.55, 0.53], RUN = [0.5, 0, 1, 0.5];
 /** Folds back when lifted: hind heel, front wrist. */
 const FOLD = [1.0, 1.0, 1.45, 1.45];
 
@@ -39,12 +41,13 @@ const E = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3();
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qRib = new THREE.Quaternion(), qShank = new THREE.Quaternion(), qPaw = new THREE.Quaternion(), qPad = new THREE.Quaternion();
 const IDENT = new THREE.Quaternion(), pRib = new THREE.Vector3(), top = new THREE.Vector3(), paw = new THREE.Vector3();
 
-export function beastMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed: number): Motor {
+/** `front` names other bones for the front legs, shoulder blade first and in a row, for bodies that need the arms for something else. */
+export function beastMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed: number, fore?: { padR: number; padL: number }): Motor {
   const plan = rig.spec.plan as BeastPlan, st = set.beast ?? DEFAULT, gait = newGait(), { bones } = inst;
   const L = (legTop(plan.hind) + legTop(plan.fore)) / 2, half = (plan.fore.z - plan.hind.z) / 2;
   const legs = [
     { l: plan.hind, d: -1, bone: B.legR, toe: rig.index.toeR!, ch: CH.fRx, pad: -1 }, { l: plan.hind, d: 1, bone: B.legL, toe: rig.index.toeL!, ch: CH.fLx, pad: -1 },
-    { l: plan.fore, d: -1, bone: B.armR, toe: rig.index.toeFR!, ch: CH.rx, pad: B.padR }, { l: plan.fore, d: 1, bone: B.armL, toe: rig.index.toeFL!, ch: CH.lx, pad: B.padL },
+    { l: plan.fore, d: -1, bone: (fore?.padR ?? B.padR) + 1, toe: rig.index.toeFR!, ch: CH.rx, pad: fore?.padR ?? B.padR }, { l: plan.fore, d: 1, bone: (fore?.padL ?? B.padL) + 1, toe: rig.index.toeFL!, ch: CH.lx, pad: fore?.padL ?? B.padL },
   ];
   /** What the gait wants of each leg this frame: pastern angle, paw roll, how far through its stride (-1 ahead … 1 behind). */
   const bend = new Float32Array(4), roll = new Float32Array(4), last = new Float32Array(4);
@@ -57,11 +60,11 @@ export function beastMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed:
     const duty = Math.min(lerp(lerp(0.64, 0.5, trot), 0.32, run), (L * (0.92 + 0.12 * run)) / cycle), held = (duty * cycle) / pace;
     const lift = L * set.gait.lift * (0.13 + 0.05 * trot + 0.1 * run);
     for (let i = 0; i < 4; i++) {
-      const g = legs[i]!, off = lerp(lerp(WALK[i]!, TROT[i]!, trot), (st.two ? RUN : GALLOP)[i]!, run), ph = (gait.phase + 1 - (off % 1)) % 1;
+      const g = legs[i]!, off = lerp(lerp(WALK[i]!, TROT[i]!, trot), (st.two ? RUN : st.hop ? HOP : GALLOP)[i]!, run), ph = (gait.phase + 1 - (off % 1)) % 1;
       if (ph < last[i]! - 0.5 && i > 1 && w > 0.3) gait.steps++;
       last[i] = ph;
       // How the ground under this paw moves, turning on the spot included.
-      const gx = gait.dirX * speed + spin * g.l.z, gz = gait.dirZ * speed - spin * g.d * g.l.x;
+      const gx = gait.dirX * speed + spin * g.l.z, gz = gait.dirZ * speed - spin * g.d * (g.l.x + (g.l.out ?? 0));
       let along: number, up = 0, b = 0, r = 0;
       if (ph < duty) {
         const u = ph / duty;
@@ -90,7 +93,8 @@ export function beastMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed:
     from.copy(top);
     to.set(paw.x, paw.y + Math.cos(lean) * l.c, paw.z - Math.sin(lean) * l.c);
     // Knees forward, elbows back; both a little outward so they clear the ribs.
-    front.set(g.d * (i > 1 ? -0.1 : 0.16), 0.1, 1).applyQuaternion(qBody);
+    const s = l.splay ?? 0;
+    front.set(g.d * (i > 1 ? -0.1 - s : 0.16 + s), 0.1 + s * (i > 1 ? -0.5 : 0.4), 1 - 0.85 * s).applyQuaternion(qBody);
     twoBone(l.a, l.b, i > 1 ? -1 : 1, qa, qb);
     let q = qBody;
     if (g.pad >= 0) {
@@ -198,7 +202,7 @@ export function beastMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed:
 
       const plant = Math.min(1, Math.max(0, p[CH.plant]!));
       for (let i = 0; i < 4; i++) {
-        const g = legs[i]!, { l } = g, x = g.d * l.x, fore = i > 1;
+        const g = legs[i]!, { l } = g, x = g.d * l.x, px = x + g.d * (l.out ?? 0), fore = i > 1;
         if (fore) {
           top.set(x, legTop(l) - plan.spine[0], l.z - plan.spine[1]);
           // The blade slides over the ribs with the stride: that is what makes a prowl a prowl.
@@ -206,10 +210,10 @@ export function beastMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed:
           bones[g.pad]!.position.copy(top);
           top.applyQuaternion(qRib).add(pRib);
         } else top.set(x, legTop(l) - plan.hips[0], l.z - plan.hips[1]).applyQuaternion(hips.quaternion).add(hips.position);
-        paw.set(x + p[g.ch]!, l.ball + p[g.ch + 1]!, l.z + p[g.ch + 2]!);
+        paw.set(px + p[g.ch]!, l.ball + p[g.ch + 1]!, l.z + p[g.ch + 2]!);
         if (fore && plant < 1) {
           // Free: hanging from the ribs as they stand, lifted by however far the stance had sunk.
-          v.set(x + p[g.ch]!, l.ball + p[g.ch + 1]! - crouch - plan.spine[0], l.z + p[g.ch + 2]! - plan.spine[1]).applyQuaternion(qRib).add(pRib);
+          v.set(px + p[g.ch]!, l.ball + p[g.ch + 1]! - crouch - plan.spine[0], l.z + p[g.ch + 2]! - plan.spine[1]).applyQuaternion(qRib).add(pRib);
           paw.lerp(v, 1 - plant);
         }
         leg(i, p, fore ? qRib : hips.quaternion);

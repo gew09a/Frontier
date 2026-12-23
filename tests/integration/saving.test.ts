@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { CLASSES, INVENTORY_SIZE, playerStats, rollItem, type ItemInstance } from '@frontier/shared';
+import { CLASSES, GEAR_SLOTS, INVENTORY_SIZE, playerStats, rollItem, type ItemInstance } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createCharacterStore } from '../../packages/server/src/db/characters.ts';
 import { openDatabase } from '../../packages/server/src/db/database.ts';
-import type { ItemChanges } from '../../packages/server/src/db/state.ts';
+import { itemRow, type ItemChanges } from '../../packages/server/src/db/state.ts';
 import { die } from '../../packages/server/src/sim/combat/death.ts';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import { boot, cleanup, createDatabase, createHero, play, sleep, sql, until, type Hero, type TestServer } from './support.ts';
@@ -19,13 +19,13 @@ const entity = (s: TestServer, h: Hero): PlayerEntity => {
 };
 const give = (p: PlayerEntity, ...items: ItemInstance[]): void => { p.inv = { ...p.inv, bag: [...p.inv.bag, ...items] }; };
 const row = async (h: Hero): Promise<any> => (await sql(db, 'select * from characters where id = $1', [h.character.id]))[0];
-const itemRows = (h: Hero): Promise<any[]> => sql(db, "select uid, location, slot, bag_pos from character_items where character_id = $1 order by location, bag_pos, slot", [h.character.id]);
+const itemRows = (h: Hero): Promise<any[]> => sql(db, "select uid, location, slot, bag_pos, gear_place, bound from character_items where character_id = $1 order by location, bag_pos, gear_place", [h.character.id]);
 
 /** The database must say exactly what the entity says. */
 async function expectStored(h: Hero, p: PlayerEntity): Promise<void> {
   const want = [
-    ...p.inv.bag.map((i, n) => ({ uid: i.uid, location: 'bag', slot: i.slot, bag_pos: n })),
-    ...(['armor', 'trinket', 'weapon'] as const).flatMap((slot) => (p.inv.gear[slot] ? [{ uid: p.inv.gear[slot].uid, location: 'gear', slot, bag_pos: null }] : [])),
+    ...p.inv.bag.map((i, n) => ({ uid: i.uid, location: 'bag', slot: i.slot, bag_pos: n, gear_place: null, bound: i.bound ?? false })),
+    ...[...GEAR_SLOTS].sort().flatMap((place) => { const i = p.inv.gear[place]; return i ? [{ uid: i.uid, location: 'gear', slot: i.slot, bag_pos: null, gear_place: place, bound: i.bound ?? false }] : []; }),
   ];
   expect(await itemRows(h)).toEqual(want);
   expect(await row(h)).toMatchObject({ level: p.level, xp: p.self.xp });
@@ -41,10 +41,12 @@ describe('save and load', () => {
     const items = [item('staff'), item('robe', 9), item('ember'), item('charm'), item('staff', 2)];
     let p = entity(s, hero);
     give(p, ...items);
-    for (const i of [0, 1, 2]) b.send({ t: 'equip', uid: items[i]!.uid });
+    // Everything here asks for a level.
     b.send({ t: 'dev', cmd: { k: 'level', level: 7 } });
+    await b.waitFor('the level', () => p.level === 7);
+    for (const i of [0, 1, 2]) b.send({ t: 'equip', uid: items[i]!.uid });
     b.send({ t: 'dev', cmd: { k: 'teleport', x: 3.25, z: 7.5 } });
-    await b.waitFor('gear', () => p.inv.gear.trinket !== null && p.level === 7);
+    await b.waitFor('gear', () => p.inv.gear.trinket1 !== null && p.level === 7);
     p.self.xp = 123;
     p.hp = 50.5;
     p.self.res = 41;
@@ -60,14 +62,14 @@ describe('save and load', () => {
     expect(p.inv).toEqual(before.inv);
     expect(p.inv.bag.map((i) => i.uid)).toEqual([items[3]!.uid, items[4]!.uid]);
     expect(p.stats).toEqual(before.stats);
-    expect(p.stats).toEqual(playerStats('mage', 7, [items[0], items[1], items[2]]));
+    expect(p.stats).toEqual(playerStats('mage', 7, { gear: [items[0], items[1], items[2]] }));
     expect(b.messages[0]).toMatchObject({ t: 'welcome', self: { xp: 123 }, you: { lvl: 7, x: 3.25, z: 7.5, yaw: 1.25, mhp: Math.round(before.stats.maxHp) } });
     const welcome = b.messages[0] as Extract<(typeof b.messages)[number], { t: 'welcome' }>;
     expect(welcome.you.hp).toBeGreaterThanOrEqual(50);
     expect(welcome.you.hp).toBeLessThan(60);
     expect(welcome.self.res).toBeGreaterThanOrEqual(41);
     expect(welcome.self.res).toBeLessThan(45);
-    expect(welcome.inv.gear.weapon).toEqual(items[0]);
+    expect(welcome.inv.gear.mainhand).toEqual({ ...items[0], bound: true });
     expect((await s.api.characters(hero.token))[0]).toMatchObject({ level: 7, lastPlayedAt: expect.any(String) });
   });
 
@@ -125,12 +127,12 @@ describe('order', () => {
     const hero = await createHero(s.api, 'ranger');
     const b = await play(s.url, hero);
     const p = entity(s, hero);
-    const kit = [item('bow'), item('bow'), item('leather'), item('charm'), item('ember'), item('leather')];
+    const kit = [item('bow'), item('bow'), item('leather'), item('charm'), item('ember'), item('leather'), item('ring'), item('ring'), item('quiver')];
     give(p, ...kit);
     let looted = kit.length, destroyed = 0;
     for (let i = 0; i < 160; i++) {
       const pick = p.inv.bag[Math.floor(Math.random() * p.inv.bag.length)];
-      if (i % 4 === 0) b.send({ t: 'unequip', slot: (['weapon', 'armor', 'trinket'] as const)[i % 3]! });
+      if (i % 4 === 0) b.send({ t: 'unequip', slot: (['mainhand', 'chest', 'trinket1', 'finger2', 'offhand'] as const)[(i / 4) % 5]! });
       else if (i % 11 === 0 && pick && p.inv.bag.length > 3) { b.send({ t: 'destroyItem', uid: pick.uid }); destroyed++; }
       else if (i % 7 === 0 && p.inv.bag.length < INVENTORY_SIZE) { give(p, item('charm')); looted++; }
       else if (pick) b.send({ t: 'equip', uid: pick.uid });
@@ -177,7 +179,7 @@ describe('order', () => {
     const sword = item('sword');
     const at = (xp: number): typeof first.state => ({ ...first.state, xp, at: { x: 1, z: 1, yaw: 0 } });
     const none = { remove: [], put: [] }, quests = none, claims: string[] = [], all: ItemChanges = { remove: 'all', put: [] };
-    const bag = (i: ItemInstance): ItemChanges => ({ remove: [], put: [{ ...i, location: 'bag', bag_pos: 0 }] });
+    const bag = (i: ItemInstance): ItemChanges => ({ remove: [], put: [itemRow(i, { location: 'bag', bag_pos: 0, gear_place: null })] });
     expect(await store.save({ ...first, version: 6, state: at(60), items: bag(sword), quests, tales: none, claims })).toBe(true);
     // The late one also carries an item change, which must not get through either.
     expect(await store.save({ ...first, version: 5, state: at(50), items: all, quests: { remove: 'others', put: [] }, tales: { remove: 'others', put: [] }, claims })).toBe(false);
@@ -201,7 +203,7 @@ describe('order', () => {
     const s = await boot(db, { dbDownLimitMs: 600 });
     const hero = await createHero(s.api);
     const b = await play(s.url, hero);
-    give(entity(s, hero), { ...item('sword'), slot: 'nonsense' as 'weapon' });
+    give(entity(s, hero), { ...item('sword'), slot: 'nonsense' as 'head' });
     await expect(b.waitFor('never', () => false, 6000)).rejects.toThrow('1008 unavailable');
     expect(s.logs.some((l) => l.includes('was refused'))).toBe(true);
     // One bad character is not an outage.

@@ -1,6 +1,7 @@
 import { ENEMIES, type AbilityDef, type School, type ThingId } from '@frontier/shared';
 import type { SoundName } from './bank.ts';
 import { BEAST_VOICES, type Voice } from './beasts.ts';
+import { MONSTER_VOICES } from './bestiary.ts';
 
 /** What each ability sounds like. Same beats as the effect table: release, swing, contact, hit, land. */
 export interface AbilitySound {
@@ -98,6 +99,7 @@ const GENERIC_SWING: AbilitySound = { swing: 'swing_heavy', material: true, land
 
 const flesh = (bark: SoundName, death: SoundName, swing: SoundName = 'swing_light', step?: SoundName): Voice => ({ hit: 'hit_flesh', bark, death, swing, ...(step ? { step } : {}) });
 const BODIES: Readonly<Record<string, Voice>> = {
+  ...MONSTER_VOICES,
   ...BEAST_VOICES,
   warrior: { hit: 'hit_armor', bark: null, death: 'death_enemy', swing: 'swing_light' },
   skirmisher: flesh('bark_skirmisher', 'death_enemy'), cultist: flesh('bark_cultist', 'death_enemy'),
