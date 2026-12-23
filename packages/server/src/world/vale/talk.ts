@@ -30,7 +30,7 @@ export function talkTo(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
   const d = e.person;
   if (!d) return;
   // They look up. One conversation at a time is all anybody sees, so it does not matter who came first.
-  e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
+  if (!d.board) e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
   const said = creditTalk(p, d.id), wrongTrainer = d.trainer && !teaches(d, p.classId), text = said ?? (wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : smallTalk(p, d, zone.now));
   p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, tales: talesAt(p, d.id), services: servicesOf(p, d) });
 }

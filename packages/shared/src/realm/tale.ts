@@ -61,6 +61,9 @@ export interface TaleDef {
   repeat?: number;
 }
 
+/** Using a quest's own tool: below this share of its health somebody holds still long enough, and from this far. Asked by the server, and by the client before it offers. */
+export const TOOL = { weak: 0.35, reachWeak: 9, reachDead: 5 } as const;
+
 export const enderOf = (t: TaleDef, c: ClassId): PersonId => (typeof t.ender === 'string' ? t.ender : t.ender[c]);
 export const goalCountOf = (g: TaleGoal): number => ('count' in g ? g.count : 1);
 /** The one who finishes a quest is no goal to be counted: seeing them is handing it in. */

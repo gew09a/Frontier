@@ -1,7 +1,7 @@
-import { NODE_IDS, NODES, PEOPLE, type PersonId } from '@frontier/shared';
+import { NODE_IDS, NODES, PEOPLE, teaches, type PersonId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, h, keepFocusOut, placeOf, shownOf } from '../dom.ts';
-import { iconClass } from '../icons/index.ts';
+import { iconClass, shopIcon } from '../icons/index.ts';
 import { MAP_H, MAP_W, toMap } from '../map/geometry.ts';
 import { createLiveSheet, type LiveSheet } from '../map/land/sheet.ts';
 import { mapPaper } from '../map/paper.ts';
@@ -72,8 +72,8 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
     if (e.kind !== 'npc' && e.kind !== 'object') return '';
     const m = markOf(e, state.quests.carrying !== null, false);
     if (m) return m === 'hand' && e.kind === 'object' ? 'mini__pin is-thing ic ic-mk-goal' : `mini__pin ${iconClass('mk', m)}`;
-    const who = PEOPLE[e.meta.who as PersonId];
-    return who?.vendor ? `mini__pin is-trade ${iconClass('sv', who.vendor)}` : who?.trainer && who.trainer === state.classId ? `mini__pin is-trade ${iconClass('sv', 'train')}` : '';
+    const who = PEOPLE[e.meta.who as PersonId], cls = state.classId;
+    return who?.vendor ? `mini__pin is-trade ${shopIcon(who.vendor)}` : who?.trainer && cls && teaches(who, cls) ? `mini__pin is-trade ${iconClass('sv', 'train')}` : '';
   };
 
   const populate = (s: Sheet) => {

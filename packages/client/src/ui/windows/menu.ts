@@ -15,10 +15,11 @@ export function createMenu(ui: Ui, openMap: () => void): Part {
     ui.tips.attach(b, (into) => { tipTitle(into, name); tipText(into, typeof what === 'string' ? what : what()); return true; }, 'left');
     return b;
   };
-  const map = shownOf(add('map', 'map', 'Map', 'M', () => (ui.g.state.zone === 'briarvale' ? 'Where you have been, and where you are needed' : 'Who holds what, and where your quests are'), 'mk'));
+  const map = shownOf(add('map', 'map', 'Map', 'M', () => (ui.g.state.zone !== 'frontier' ? 'Where you have been, and where you are needed' : 'Who holds what, and where your quests are'), 'mk'));
   map(false);
+  add('log', 'log', 'Quests', 'L', 'Everything you have promised, and what it was about');
   add('character', 'person', 'Character', 'C', 'Your gear and stats');
   add('bag', 'bag', 'Bag', 'B', 'What you carry, and what is in your purse');
   add('settings', 'cog', 'Settings', 'Esc', 'Sound, view, mouse and keys');
-  return { update() { map(ui.g.state.world !== null || ui.g.state.zone === 'briarvale'); } };
+  return { update() { map(ui.g.state.world !== null || ui.g.state.zone === 'briarvale' || ui.g.state.zone === 'continent'); } };
 }
