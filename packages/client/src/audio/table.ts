@@ -128,7 +128,7 @@ const BODIES: Readonly<Record<string, Voice>> = {
   bogling: flesh('bark_bogling', 'death_frog', 'swing_light', 'step_wet'), bogling_caller: flesh('bark_bogling', 'death_frog', 'swing_light', 'step_wet'), mudwallow: flesh('bark_mudwallow', 'death_big', 'swing_huge'),
   burrowkin: flesh('bark_burrowkin', 'death_small'), fusetosser: flesh('bark_burrowkin', 'death_small'), tallowick: flesh('bark_tallowick', 'death_big', 'swing_heavy'),
   spinner: flesh('bark_spider', 'death_spider', 'bite', 'step_skitter'), spiderling: flesh('bark_spider', 'death_spider', 'bite', 'step_skitter'), silkmother: flesh('bark_silkmother', 'death_big', 'bite', 'step_skitter'),
-  cutthroat: flesh('bark_bandit', 'death_enemy'), poacher: flesh('bark_bandit', 'death_enemy'), rusk: flesh('bark_rusk', 'death_big', 'swing_heavy'),
+  guard: flesh('bark_bandit', 'death_enemy'), cutthroat: flesh('bark_bandit', 'death_enemy'), poacher: flesh('bark_bandit', 'death_enemy'), rusk: flesh('bark_rusk', 'death_big', 'swing_heavy'),
   // Bones knock like slate; the guard and the king wear plate over nothing.
   skeleton: { hit: 'hit_slate', bark: 'bark_skeleton', death: 'death_bones', swing: 'swing_heavy', step: 'step_bone' }, wight: { hit: 'hit_slate', bark: 'bark_wight', death: 'death_bones', swing: 'swing_light', step: 'step_bone' },
   barrow_guard: { hit: 'hit_armor', bark: 'bark_skeleton', death: 'death_big', swing: 'swing_huge' }, hollow_king: { hit: 'hit_armor', bark: 'bark_king', death: 'death_king', swing: 'swing_huge' },
@@ -138,7 +138,8 @@ const ANYBODY: Voice = { hit: 'hit_flesh', bark: null, death: 'death_enemy', swi
 const bodyOf = (def: string): Voice => BODIES[def] ?? BODIES[(ENEMIES as Readonly<Record<string, { body?: string }>>)[def]?.body ?? ''] ?? ANYBODY;
 /** What a body is made of. */
 export const material = (def: string): SoundName => bodyOf(def).hit;
-export const barkOf = (def: string): SoundName | null => bodyOf(def).bark;
+/** Townsfolk keep quiet. The same body as somebody's enemy shouts. */
+export const barkOf = (def: string): SoundName | null => bodyOf(def).bark ?? (def in ENEMIES ? 'bark_bandit' : null);
 export const deathOf = (def: string): SoundName => bodyOf(def).death;
 /** Basic attacks: the passing blade, or the jaw. */
 export const autoSwing = (def: string): SoundName => bodyOf(def).swing;

@@ -25,7 +25,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
 
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
   iron_gate: {
-    name: 'The Iron Gate', blurb: 'A mile of spikes, each with a wire on it. If your hair stands up, sit down.', levels: [42, 43], at: by('gate#1', 'sw', 110, { want: 'flat', within: 50 }), r: 155, every: 32,
+    name: 'The Iron Gate', blurb: 'A mile of spikes, each with a wire on it. If your hair stands up, sit down.', levels: [42, 43], at: by('gate#1', 'se', 150, { want: 'flat', within: 50 }), r: 150, every: 32,
     packs: [{ who: ['stray_squall'], share: 5 }, { who: ['storm_crow', 'storm_crow'], share: 2 }, { who: ['summit_wolf', 'summit_wolf'], share: 1 }, { who: ['scree_walker'], share: 1 }],
   },
   school: {
@@ -69,7 +69,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['choir_stone'], share: 3 }, { who: ['gale_harpy', 'gale_harpy'], share: 3 }, { who: ['fold_wall'], share: 2 }, { who: ['snow_yearling', 'snow_yearling'], share: 1 }],
   },
   near_cloud: {
-    name: 'The Near Cloud', blurb: 'Pasture. It gives a little under the foot. Mind where you tread, they are lying down.', levels: [44, 45], at: by('eyrie', 's', 165, { want: 'flat', within: 50 }), r: 165, every: 30,
+    name: 'The Near Cloud', blurb: 'Pasture. It gives a little under the foot. Mind where you tread, they are lying down.', levels: [44, 45], at: by('eyrie', 's', 230, { want: 'flat', within: 50 }), r: 150, every: 30,
     packs: [{ who: ['stray_squall', 'stray_squall'], share: 4 }, { who: ['unmilked'], share: 3 }, { who: ['snow_yearling', 'snow_yearling'], share: 2 }, { who: ['hail_ewe'], share: 1 }],
   },
   long_drive: {

@@ -87,7 +87,8 @@ describe('settlements in the database', () => {
     const db = await createDatabase('charter'), s = await start(db, ENV), hero = await createHero(s.api), b = await play(s.url, hero);
     dev(b, { k: 'coins', amount: CHARTER_COST + 7 }); dev(b, { k: 'teleport', ...ground });
     await b.waitFor('the coins', () => inventory(b).coins === CHARTER_COST + 7, 40_000); await sleep(400);
-    ask(b, { k: 'found', name: 'New Haven' });
+    // On the way there the ground is planted first; a charter for somewhere else is refused, and costs nothing.
+    for (let i = 0; i < 12 && ![...towns(b).values()].some((t) => t.name === 'New Haven'); i++) { ask(b, { k: 'found', name: 'New Haven' }); await sleep(2000); }
     await b.waitFor('a camp', () => [...towns(b).values()].some((t) => t.name === 'New Haven' && t.stage === 2), 40_000);
     await until('the camp in the database', async () => (await sql(db, "select 1 from settlements where name = 'New Haven'")).length === 1);
     s.child.process.kill('SIGKILL'); await s.child.exited;

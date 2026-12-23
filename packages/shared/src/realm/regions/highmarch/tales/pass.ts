@@ -8,7 +8,7 @@ export const PASS: Readonly<Record<string, TaleDraft>> = {
     text: 'Can I trust you? You\'ve got trustworthy boots. Look. No, under the bed. Pull it right out. That\'s the left one, and THAT\'S the right one!\n\nI flew last spring. Four seconds. It\'s all in the wrist. The landing wants work, but I\'ve had them put straw down. What I\'m short of is the long ones, off the young marchwings, they get sewn in from the elbow. Six more. There\'s young ones up on the Gale Scarp falling off things all day, learning. I\'ve been watching how they do it. Mostly they do it wrong! Nobody laughs at THEM.\n\nDon\'t tell Gran. She thinks it\'s a cushion.',
     wait: 'Not the fluffy ones! If I go off that roof with fluffy ones I\'ll never hear the end of it. There\'ll be a verse.',
     done: 'SIX seconds! Did you see? I was going a bit sideways, and I went past the chapel window at about the height of the clock, and somebody inside said "Good morning"!\n\nAnd there was a bit, in the middle, just before the pigsty, when I wasn\'t thinking about the pigsty.\n\nIt\'s this shoulder. It\'s fine, it goes back in. Have you got any more thread?',
-    goals: [collect('fledgling', 6, 'Long wing feathers', 'gale_scarp', 0.6)], pay: { gear: ['hands', 'back'] },
+    goals: [collect('fledgling', 4, 'Long wing feathers', 'gale_scarp', 0.6)], pay: { gear: ['hands', 'back'] },
   },
   cannot_sit_there: {
     level: 25, name: 'You Can\'t Sit There', giver: 'dag', after: ['not_in_the_song'], minLevel: 24,

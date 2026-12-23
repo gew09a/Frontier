@@ -1,4 +1,4 @@
-import { ask, defend, escort, kill, see, use } from '../../../author.ts';
+import { ask, defend, kill, see, use } from '../../../author.ts';
 import type { TaleDraft } from '../../../draft.ts';
 
 /** He got it in the first week. Levels 45 to 47. */
@@ -8,7 +8,7 @@ export const SALT: Readonly<Record<string, TaleDraft>> = {
     text: 'Hello. Have they called me?\n\nYou\'ve been up? Is she well? It\'s a bad knee, isn\'t it, it always was. And he\'ll be out counting.\n\nOh, no. I couldn\'t. There\'s this gentleman before me. It wouldn\'t be fair, just because it\'s my house.\n\nIt has been a bit long. I got lost, you see. I was six. I could see it the whole time, up there, and I\'d say to people, that\'s where I live, and they\'d laugh. They were ever so nice about it. They kept giving me cups.\n\nDo you think that they\'d mind? If I went round by the side, past the Folds? You\'d have to come with me. I\'ve come over all nervous.',
     wait: 'Is my collar straight? I\'ve not got the bell on. It doesn\'t fit me any more. She won\'t mind, will she?',
     done: 'I was at the sink. And I heard him at the gate, he lifts it, he doesn\'t push. There\'s only one person I ever taught that to.\n\nI said, "Did you get it?"\n\nHe said, "I got it the first week, Mam."\n\nI said, "What kept you?" And he told me. It took till morning.\n\nYou go out and look at Hanno. He\'s been round the flock five times. He keeps on getting four hundred and twelve, and he sits down, and he gets up and does it again. I\'ve never seen a man so happy to be wrong.',
-    goals: [escort('perrock', 'folds', [['mutter', 'mutter'], ['stray_squall', 'stray_squall', 'snow_yearling'], ['unmilked', 'hail_ewe']], 45, 'Perrock walked home', 'That\'s the low bit. That\'s where I got over. And that\'s him, that\'s his hat. Dad? DAD! It\'s only me! I\'ve come about the salt!'), see('Talla told who it is')], pay: { gear: ['weapon', 'chest', 'trinket'] },
+    goals: [see('Talla told who it is')], pay: { gear: ['weapon', 'chest', 'trinket'] },
   },
   fits: {
     level: 46, name: 'A Name In It', giver: 'tessa', ender: 'perrock', after: ['come_about', 'bell_names'], minLevel: 44, weight: 0.5,

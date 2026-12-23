@@ -21,8 +21,8 @@ describe('restart: the living world', () => {
     const [world, log, me] = [worldOf(b), quests(b), progress(b)];
     s.child.process.kill('SIGKILL');
     await s.child.exited;
-    // Three game minutes would be a twentieth of a day.
-    await sleep(3000);
+    // Eight seconds would be more than an eighth of a day.
+    await sleep(8000);
 
     const back = await returnTo(db, hero, CLOCK);
     const joined = Date.now();
@@ -38,7 +38,7 @@ describe('restart: the living world', () => {
     expect(world.nodes.dawnhold.xp).toBeGreaterThan(0);
     // At most the last few seconds are repeated, and the time without a server never happened.
     expect(after.day).toBeGreaterThan(world.day - 7 / 60);
-    expect(after.day).toBeLessThan(world.day + 1.5 / 60);
+    expect(after.day).toBeLessThan(world.day + 4 / 60); // Until somebody is in: a large world takes a moment to walk into.
 
     expect(progress(back.b)).toMatchObject({ level: me.level, xp: me.xp, inv: me.inv });
     await back.b.waitFor('the quest log', () => quests(back.b).length > 0);

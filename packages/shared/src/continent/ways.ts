@@ -4,10 +4,12 @@ import { contSites } from './index.ts';
 /** Waystones: where one can travel to once one has been there, and where the dead wake up. */
 const HAS_WAYSTONE: ReadonlySet<Site['kind']> = new Set(['waystone', 'gate', 'capital', 'town', 'village', 'harbour']);
 /** Places people have made where the land had nothing to offer. They have a stone like all the others. */
+/** Two of them a few steps apart would be one place twice in the list. */
+const apart = (list: readonly Site[]): Site[] => { const out: Site[] = []; for (const s of list) if (out.every((o) => Math.hypot(o.x - s.x, o.z - s.z) >= 40)) out.push(s); return out; };
 let raised: readonly Site[] = [], all: readonly Site[] = [], allOf: readonly Site[] | null = null;
 export function raiseSites(list: readonly Site[]): void { raised = list; allOf = null; }
 export function waystoneSites(): readonly Site[] {
-  if (allOf !== contSites()) { allOf = contSites(); all = [...allOf.filter((s) => HAS_WAYSTONE.has(s.kind)), ...raised]; }
+  if (allOf !== contSites()) { allOf = contSites(); all = apart([...allOf.filter((s) => HAS_WAYSTONE.has(s.kind)), ...raised]); }
   return all;
 }
 /** A site of the land, or a place that has been raised. */
