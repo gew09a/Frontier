@@ -2,6 +2,7 @@ import { region } from '../../author.ts';
 import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
 import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { DUES } from './tales/dues.ts';
 import { CHAPEL } from './tales/chapel.ts';
 import { CLIFFS } from './tales/cliffs.ts';
 import { HAVEN } from './tales/haven.ts';
@@ -18,5 +19,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const SKERROW = region({
   id: 'skerrow', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...HAVEN, ...CLIFFS, ...THURSDAY, ...CHAPEL, ...SKERRY, ...LIGHTS }, tasks: TASKS,
+  tales: { ...HAVEN, ...CLIFFS, ...THURSDAY, ...CHAPEL, ...SKERRY, ...LIGHTS, ...DUES }, tasks: TASKS,
 });

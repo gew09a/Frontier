@@ -39,7 +39,7 @@ export type HoldStrength = 0 | 1 | 2 | 3;
 export interface HoldState {
   owner: HoldOwner;
   strength: HoldStrength;
-  /** When it last changed hands, ms since 1970. */
+  /** When it last changed hands: the clock of the world, in ms. It stands still while no server runs. */
   since: number;
   /** How far the taking has come, 0 to 1: kills in and around it count towards it. While 1 the fire can be put out. */
   held: number;

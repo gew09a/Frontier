@@ -1,5 +1,5 @@
 import {
-  ENEMIES, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, goalOpen, isLastWord, isTaleReady, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, zoneOfTale,
+  ENEMIES, FINDS, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isTaleReady, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonId, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -10,6 +10,7 @@ import type { EnemyEntity, PlayerEntity } from '../../sim/entities.ts';
 import { forEach } from '../../sim/faults.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
 import { changePurse } from '../purse.ts';
+import { hasWord } from '../finds/meet.ts';
 import { reportActivity } from '../realm/activity.ts';
 
 /** The quests of Briarvale and of all regions: who offers what to whom, what counts, and what it pays. Every rule is checked here, whatever the client shows. */
@@ -82,6 +83,8 @@ export function creditTalk(p: PlayerEntity, who: PersonId): string | null {
 /** Zone system, a few times a second: whoever stands where a quest wanted them has been there. */
 export function creditPlaces(p: PlayerEntity): void {
   for (const { tale, i, goal } of openGoals(p, 'explore')) { const at = placeOfGoal(tale, goal); if (at && Math.hypot(at.x - p.move.x, at.z - p.move.z) <= at.r) advance(p, tale.id, i); }
+  // Anywhere on its ground, the edge included. Holds are the war's to count (world/war/goals.ts).
+  for (const { tale, i, goal } of openGoals(p, 'enter')) if ('area' in goal && placeReach(goal.area, p.move.x, p.move.z) <= 1) advance(p, tale.id, i);
 }
 
 // ── Offers ──────────────────────────────────────────────────────────────────────
@@ -113,6 +116,7 @@ export function taleMark(p: PlayerEntity, who: PersonId): InteractMeta['quest'] 
   const s = talesAt(p, who)[0]?.status;
   if (s === 'ready' || s === 'available') return s;
   // Somebody I was sent to on the way is as good as somebody who waits for me.
+  if (hasWord(p, who)) return 'ready';
   if (openGoals(p, 'talk').some(({ goal }) => goal.who === who) || openGoals(p, 'escort').some(({ goal }) => goal.who === who)) return 'ready';
   return s === 'active' ? s : null;
 }
@@ -194,7 +198,9 @@ function placeOfGoal(t: TaleDef, g: TaleGoal): Place | null {
     case 'talk': { const e = g.who ? PEOPLE[g.who] : null; return e ? { x: e.x, z: e.z, r: 4 } : null; }
     case 'explore': { const at = g.at && t.region ? spotOf(t.region, g.at) : PLACES[g.area]; return { x: Math.round(at.x), z: Math.round(at.z), r: g.r }; }
     case 'escort': { const e = PEOPLE[g.who]; return { x: e.x, z: e.z, r: 4 }; }
+    case 'find': { const f = FINDS[g.id]; return f ? { x: Math.round(f.x), z: Math.round(f.z), r: 14 } : null; }
     case 'use': case 'defend': return null;
+    case 'hold': case 'enter': { const h = holdDef(holdOfGoal(g) ?? ''), a = 'area' in g ? PLACES[g.area] : null; return h ? { x: h.x, z: h.z, r: h.r } : a ? { x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) } : null; }
     default: {
       const site = 'inside' in g && g.inside ? siteById(g.inside) : undefined, foes = g.t === 'collect' ? g.from : g.enemies, a = PLACES[g.area];
       if (site) return { x: Math.round(site.x), z: Math.round(site.z), r: 10 };
@@ -207,8 +213,13 @@ function placeOfGoal(t: TaleDef, g: TaleGoal): Place | null {
 /** Things somebody else has just used are not there; those nobody is near are, as far as anybody knows. */
 function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
   const def = TALES[t.id]!;
+  if (isReady(t)) {
+    const who = enderOf(def, p.classId);
+    // In the other world: then the coach is the way to them.
+    const e = worldOf(who) === zone.def.id ? PEOPLE[who] : zone.vale && zone.coach ? PEOPLE.bram : null;
+    return e ? [{ x: e.x, z: e.z, r: 4 }] : [];
+  }
   if (zone.def.id !== zoneOfTale(def)) return [];
-  if (isReady(t)) { const e = PEOPLE[enderOf(def, p.classId)]; return [{ x: e.x, z: e.z, r: 4 }]; }
   const out: Place[] = [], gone: { x: number; z: number }[] = [], d = (g: { x: number; z: number; r?: number }) => Math.max(0, Math.hypot(g.x - p.move.x, g.z - p.move.z) - (g.r ?? 0));
   def.goals.forEach((g, i) => {
     if (!goalOpen(def, t.parts, i)) return;

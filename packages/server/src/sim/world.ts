@@ -6,6 +6,7 @@ import { createPlayer, type PlayerEntity } from './entities.ts';
 import { isAiGround } from '../world/events.ts';
 import { createLiving, type LivingWorld } from '../world/living.ts';
 import { dropCrate } from '../world/questLog.ts';
+import { settleFinds } from '../world/finds/settle.ts';
 import { dropStaleQuests } from '../world/siegeQuests.ts';
 import { claimRewards } from '../world/siegeRewards.ts';
 import { canLeave } from '../world/reach.ts';
@@ -15,6 +16,7 @@ import { createCopies, doorTo, isDungeon, isFrozen, placeInCopy, rememberPlace, 
 import { addEntrances } from '../world/instances/entrances.ts';
 import { createParties, leaveWorldParty, rejoinParty, tendParties, type Parties } from '../world/party/parties.ts';
 import { settleTowns } from '../world/settlements/run.ts';
+import { settleWar } from '../world/war/run.ts';
 import { moveIn, surveyRealm } from '../world/realm/settle.ts';
 import { settleVale } from '../world/vale/folk.ts';
 import { refreshBuild } from '../world/talents.ts';
@@ -74,7 +76,9 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
     surveyRealm();
     settleAldermark(land);
     moveIn(land);
+    settleFinds(land);
     settleTowns(land, { store: o.store, snapshot: o.snapshot, living, raids: o.raids ?? false, zones: () => zones.values() });
+    settleWar(land, { store: o.store, snapshot: o.snapshot, living, zones: () => zones.values() });
   }
   // Whoever starts on the training ground stays there: the bare sandbox is exactly that.
   if (startZone !== sandbox) { addStones(zones); linkAldermark(zones); }
@@ -214,6 +218,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.seen = state.seen;
   p.skills = state.skills;
   p.ways = state.ways;
+  p.finds = state.finds;
   // Checked with the rules of today when it was read (see db/talents.ts).
   p.talents = state.talents;
   if (state.bar) { p.self.bar = state.bar; p.barSaved = true; }

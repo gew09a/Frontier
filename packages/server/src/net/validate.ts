@@ -62,7 +62,7 @@ const LIMITS: Readonly<Record<ClientMsg['t'], readonly [number, number]>> = {
   respec: [1, 3],
   bar: [6, 20],
   respawn: [1, 3],
-  way: [1, 3],
+  way: [1, 3], find: [4, 8],
   civic: [5, 12],
   tool: [4, 8],
   chat: [1, 5],

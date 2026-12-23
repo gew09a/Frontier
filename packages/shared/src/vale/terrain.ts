@@ -7,7 +7,9 @@ import type { Bounds } from '../world.ts';
 export const VALE_BOUNDS: Bounds = { minX: -320, maxX: 320, minZ: -320, maxZ: 320 };
 export const VALE_CELL = 2.5;
 
-export type AreaId = 'larkwell' | 'goldmeadow' | 'southwood' | 'stillmere' | 'crossways' | 'candlepit' | 'webwood' | 'northwatch' | 'redsash' | 'barrowfield' | 'thornkeep' | 'dawnroad';
+export type AreaId = 'larkwell' | 'goldmeadow' | 'southwood' | 'stillmere' | 'crossways' | 'candlepit' | 'webwood' | 'northwatch' | 'redsash' | 'barrowfield' | 'thornkeep' | 'dawnroad'
+  // Between them: smaller, and further from any road.
+  | 'sowhollow' | 'orchard' | 'hives' | 'smoulder' | 'farshore' | 'tithepost' | 'lookout' | 'highfold' | 'wagonroad';
 export interface AreaDef {
   id: AreaId;
   name: string;
@@ -25,7 +27,7 @@ export const AREAS: Readonly<Record<AreaId, AreaDef>> = {
   larkwell: area('larkwell', 'Larkwell', 0, 120, 58, null, 'A walled town holding out. Trainers, merchants, an inn, and fresh graves by the gate.'),
   goldmeadow: area('goldmeadow', 'Goldmeadow Farms', -152, 186, 68, [1, 2], 'The last wheat in the vale. Boars have been at the graves behind the barn.'),
   southwood: area('southwood', 'The Southwood', 138, 226, 70, [1, 3], 'Old oaks and no birdsong. Wolves hunt under them, bears further in.'),
-  stillmere: area('stillmere', 'Stillmere', 212, 52, 80, [3, 4], 'A cold lake with an empty dock. Boglings sit along the shore at dusk.'),
+  stillmere: area('stillmere', 'Stillmere', 212, 52, 68, [3, 4], 'A cold lake with an empty dock. Boglings sit along the shore at dusk.'),
   crossways: area('crossways', 'The Old North Road', 2, -12, 58, [2, 3], 'Burnt carts on both sides. Wolves have learned to wait here.'),
   candlepit: area('candlepit', 'Candlepit Quarry', -226, 38, 64, [3, 5], 'Forty men went down. There are lights in the tunnels, and they aren\'t miners.'),
   webwood: area('webwood', 'The Webwood', -186, -126, 82, [4, 6], 'Dark pines strung with silk, and things hanging in it.'),
@@ -34,6 +36,16 @@ export const AREAS: Readonly<Record<AreaId, AreaDef>> = {
   barrowfield: area('barrowfield', 'The Barrowfield', 228, -176, 74, [6, 7], 'The dead of three wars. Somebody is calling the roll.'),
   thornkeep: area('thornkeep', 'Thornkeep', -36, -256, 58, [7, 8], 'A ruined castle. Its last lord never left his chair.'),
   dawnroad: area('dawnroad', 'The Dawnhold Road', 296, 140, 26, null, 'East, out of the vale, to Dawnhold and the burning frontier.'),
+
+  sowhollow: area('sowhollow', 'Sowhollow', -238, 260, 44, [1, 2], 'Low ground, brambles, and a great deal of snoring. Something has been buried here, and it was not the sows.'),
+  orchard: area('orchard', 'Cobb\'s Orchard', -12, 258, 40, [1, 2], 'Five old trees, each with a name on it, and a widow who talks to them.'),
+  hives: area('hives', 'Fell\'s Hives', -258, 146, 30, [2, 3], 'Straw hives on a sunny shelf. Keep your voice down. They have had news.'),
+  smoulder: area('smoulder', 'The Smoulder', 238, 196, 34, [2, 3], 'Smoke that keeps low, from a fire nobody will own to.'),
+  farshore: area('farshore', 'The Far Shore', 278, 72, 28, [3, 4], 'A strip of shingle under the cliffs. The ferry stopped here, and so did the ferrywoman.'),
+  tithepost: area('tithepost', 'The Tithe Post', -96, -52, 44, [4, 5], 'White handprints on grey cloth. They weigh what comes in, and write down who carried it.'),
+  lookout: area('lookout', 'The Lookout', 196, -90, 42, [4, 5], 'From up here one sees both roads, the lake, and who is on them. Somebody is being paid to.'),
+  highfold: area('highfold', 'Highfold', -212, -254, 42, [5, 6], 'A sheepfold with no sheep in it. Somebody has swept the hearth, and hung things in the walls.'),
+  wagonroad: area('wagonroad', 'The Paymaster\'s Camp', 150, -258, 42, [6, 7], 'Where the wagons stop on their way over the rim. There are cages, and a man with a cash box.'),
 };
 export const AREA_IDS = Object.keys(AREAS) as AreaId[];
 
@@ -64,6 +76,7 @@ export const NORTHWATCH_SAFE = 19;
 const LIE: Readonly<Record<AreaId, readonly [long: number, turn: number, ragged: number]>> = {
   larkwell: [1, 0, 0], goldmeadow: [1.34, 2.05, 0.2], southwood: [1.3, 1.25, 0.24], stillmere: [1.16, 0.3, 0.16], crossways: [1.5, 0.12, 0.2], candlepit: [1.3, -0.1, 0.2],
   webwood: [1.22, 0.75, 0.26], northwatch: [1.1, 1.2, 0.08], redsash: [1.3, 1.95, 0.22], barrowfield: [1.24, 0.7, 0.24], thornkeep: [1.2, 0.35, 0.24], dawnroad: [1.35, 1.5, 0.1],
+  sowhollow: [1.3, 1.3, 0.24], orchard: [1.25, 1.7, 0.18], hives: [1.3, 0.4, 0.18], smoulder: [1.25, 0.2, 0.22], farshore: [2.1, 0.08, 0.12], tithepost: [1.3, 1.45, 0.22], lookout: [1.4, 1.35, 0.2], highfold: [1.25, 1.1, 0.24], wagonroad: [1.3, 0.3, 0.22],
 };
 const lobes = (a: number, seed: number): number => 0.42 * Math.sin(a * 2 + seed) + 0.34 * Math.sin(a * 3 + seed * 2.3) + 0.24 * Math.sin(a * 5 - seed * 1.7);
 /** Metres from the middle of an area to its edge, in the direction `angle` (0 = south, a quarter turn = east). */
@@ -127,6 +140,17 @@ export const VALE_ROADS: readonly ValeRoad[] = [
   road(2.6, [12, 120, 8], [48, 120, 8], [92, 112, 9], [150, 102, 6], [208, 126, 8], [262, 138, 14], [318, 140, 17]),
   road(2.0, [150, 102, 6], [164, 84, 3], [172, 68, 1.8]),
   road(2.0, [92, 112, 9], [104, 152, 11], [114, 184, 13]),
+  // Tracks: made by feet and by whatever people had to push. To the orchard, into Sowhollow, up to the hives, through the wood to the charcoal burners.
+  road(1.2, [-112, 146, 5.5], [-84, 188, 6.5], [-52, 224, 8.5], [-22, 247, 11.5]),
+  road(1.1, [-150, 192, 5], [-149, 208, 5.4], [-174, 224, 6], [-204, 240, 6.8], [-224, 251, 7.5]),
+  road(1.1, [-168, 58, 17], [-196, 92, 16.5], [-226, 118, 15], [-247, 138, 14]),
+  road(1.1, [114, 184, 13], [150, 196, 15], [192, 194, 20], [230, 197, 22]),
+  // Up through the scarp to the Tithe Post; along the hill to the Lookout; over the bare upland to Highfold.
+  road(1.4, [-2, -35, 12], [-34, -47, 18], [-62, -51, 22], [-88, -51, 23]),
+  road(1.1, [116, -128, 29], [150, -108, 30.5], [186, -91, 32]),
+  road(1.1, [-24, -172, 33], [-72, -192, 30], [-118, -212, 28.5], [-158, -229, 27], [-186, -238, 25]),
+  // The wagon road: from the Redsash north, and through a cut in the rim to wherever they are paid from.
+  road(1.9, [116, -128, 29], [137, -152, 31.5], [142, -180, 33.5], [145, -205, 38], [150, -232, 43], [153, -262, 45.5], [160, -290, 48], [164, -311, 52]),
 ];
 const segments = VALE_ROADS.flatMap((r) => r.points.slice(1).map((p, i) => ({ ax: r.points[i]!.x, az: r.points[i]!.z, ay: r.points[i]!.y, bx: p.x, bz: p.z, by: p.y, half: r.half })));
 

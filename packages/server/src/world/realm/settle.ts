@@ -68,7 +68,8 @@ export function onArrival(zone: Zone, e: EnemyEntity, slot: SpawnSlot): void {
 
 /** Zone system: gates are watched, used things come back, places are found. */
 export function runRealm(zone: Zone): void {
-  if (!zone.realm || zone.players.size === 0) return;
+  // Briarvale looks after its own: world/vale/folk.ts.
+  if (!zone.realm || zone.vale || zone.players.size === 0) return;
   if (zone.tick % 2 === 0) for (const e of zone.npcs.values()) {
     if (e.role === 'guard') { if (zone.now >= e.nextSwingAt) watch(zone, e); } else if (e.thing && e.state === 'dead' && zone.now >= e.backAt) e.state = 'idle';
   }

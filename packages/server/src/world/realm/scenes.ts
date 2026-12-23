@@ -171,7 +171,8 @@ function end(zone: Zone, s: Scene): void {
     removeEntity(zone, s.walker.npc);
     zone.realm!.away.delete(s.walker.who);
     const d = PEOPLE[s.walker.who];
-    stir(zone, d.x, d.z, 1);
+    // The continent wakes that corner up again, and they are in it. Briarvale is never put to sleep.
+    if (zone.vale) addEntity(zone, createNpc(zone.nextId(), 'person', d.name, null, d.x, d.z, d.yaw, zone.collision, { person: d })); else stir(zone, d.x, d.z, 1);
   }
   const thing = s.thing === null ? undefined : zone.npcs.get(s.thing);
   if (thing) thing.backAt = zone.now + 3000;

@@ -24,6 +24,8 @@ import { createModels, type Models } from './models.ts';
 import { createPatch } from './patch.ts';
 import { heightFor } from './planting.ts';
 import { showRealm } from './realm.ts';
+import { showFinds } from './finds/index.ts';
+import { createFindSigns } from './finds/signs.ts';
 import { createRivers } from './rivers.ts';
 import { createTerrain, type Terrain } from './terrain.ts';
 import { createSkyline } from './war/skyline.ts';
@@ -32,6 +34,7 @@ import { createWeather } from './weather.ts';
 import { createWoods, woodUniforms, type Woods } from './woods.ts';
 import { createWorkshop } from './workshop.ts';
 
+export { findBook } from './finds/index.ts';
 export { structureFeed, type Built, type StructureSource } from './feed.ts';
 
 /**
@@ -73,8 +76,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   yield 0.05;
   const air = createAtmosphere(), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), built = createBuiltView(models, high), puffs = createPuffs();
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
-  const cells = createCells(models, land, labour, trees, () => fine), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), skyline = createSkyline(high), dropRealm = land === theLand() ? showRealm() : null;
-  object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object, skyline.object);
+  const cells = createCells(models, land, labour, trees, () => fine), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), skyline = createSkyline(high);
+  object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object, signs.object, skyline.object);
   // One of everything that may only turn up later, never drawn: whoever gets the shaders ready finds it here, and nobody waits for a shader at the first river.
   const samples = new THREE.Group(), speck = new THREE.BufferGeometry();
   speck.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); samples.visible = false; samples.name = 'samples';
@@ -90,7 +93,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
 
   const eye = new THREE.Vector3(), last = new THREE.Vector3(1e9, 0, 0), stood = new THREE.Vector3();
   let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
-  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) ways.setLamps(lamps.light(built.standing)); smoke = built.version; };
+  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); signs.look(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) ways.setLamps(lamps.light(built.standing)); smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
@@ -115,7 +118,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       if (camera) eye.copy(camera.position); else eye.set(focus.x, focus.y + 3, focus.z);
       terrain.look(eye); ways.update(focus.x, focus.z);
       rested += dt;
-      if ((rested > STIR_S && eye.distanceToSquared(last) > STIR_M * STIR_M) || smoke !== built.version) { rested = 0; choose(); }
+      if ((rested > STIR_S && eye.distanceToSquared(last) > STIR_M * STIR_M) || smoke !== built.version) { rested = 0; choose(); } else signs.look(eye);
       // Grass is only worth it for somebody who is close to it.
       const low = 1 - Math.min(1, Math.max(0, (eye.y - land.height(eye.x, eye.z) - 26) / 22));
       if (low > 0) patch.update(eye.x, eye.z);
@@ -160,7 +163,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       object.removeFromParent();
       if (!source.labour) labour.dispose();
       coming = null; self.setDetail!(2);
-      dropRealm?.(); speck.dispose(); cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); skyline.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
+      dropRealm?.(); dropFinds?.(); signs.dispose(); speck.dispose(); cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); skyline.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
     },
   };
   const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4), ROUND_M);

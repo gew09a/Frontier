@@ -1,3 +1,4 @@
+import { findCommand } from '../world/finds/dev.ts';
 import { CLASSES, GOODS, type DevCommand } from '@frontier/shared';
 import { removeAuras } from '../sim/combat/auras.ts';
 import { die } from '../sim/combat/death.ts';
@@ -17,6 +18,7 @@ import { learnAll } from '../world/vale/training.ts';
 import { devDungeon, devDungeonAt } from '../world/instances/dev.ts';
 import { goTo, hurry } from './placeCommands.ts';
 import { runTownCommand } from './townCommands.ts';
+import { runWarCommand } from './warCommands.ts';
 import { giveItem, giveSet } from './gearCommands.ts';
 import { enterScene, runWorldCommand } from './worldCommands.ts';
 
@@ -31,8 +33,10 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
       if (text.ok) restore(zoneOf(world, p), p);
       return note(p, text.message, text.ok ? 'info' : 'error');
     }
+    case 'find': case 'finds': return note(p, findCommand(zoneOf(world, p), p, cmd));
     case 'goto': { const r = goTo(world, p, cmd.to); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'town': { const r = runTownCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
+    case 'hold': { const r = runWarCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'speed': return note(p, hurry(p, cmd.factor).text);
     // Handled where it waits for its step: net/intents.ts.
     case 'fly': return;

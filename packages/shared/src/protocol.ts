@@ -15,7 +15,9 @@ import type { Look, PersonId, Service } from './vale/people.ts';
 import type { ThingId } from './vale/things.ts';
 import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
 import type { CivicClientMsg, CivicDevCommand, CivicServerMsg } from './protocol/cities.ts';
+import type { WarDevCommand, WarServerMsg } from './protocol/war.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
+import type { FindClientMsg, FindDevCommand, FindEvent, FindServerMsg } from './protocol/finds.ts';
 import type { TalentClientMsg, TalentDevCommand, TalentEvent, TalentSelf } from './protocol/talents.ts';
 
 /**
@@ -62,7 +64,8 @@ export type ClientMsg =
   | { t: 'ping'; c: number }
   /** Refused unless the server runs with dev commands enabled. */
   | { t: 'dev'; cmd: DevCommand }
-  | ContentClientMsg | TalentClientMsg;
+  | ContentClientMsg | TalentClientMsg
+  | FindClientMsg;
 
 export type SceneId = 'briarvale' | 'combat_sandbox' | 'player_town' | 'frontier_skirmish' | 'active_siege' | 'ai_stronghold';
 
@@ -70,6 +73,7 @@ export type DevCommand =
   | PartyDevCommand
   | WorldDevCommand
   | CivicDevCommand
+  | WarDevCommand
   | { k: 'scene'; id: SceneId }
   | { k: 'teleport'; x: number; z: number }
   | { k: 'level'; level: number }
@@ -98,7 +102,8 @@ export type DevCommand =
   | { k: 'siegeEnd'; node: NodeId; outcome: SiegeOutcome }
   /** Game days per real hour, from now on and across restarts. */
   | { k: 'clock'; scale: number }
-  | TalentDevCommand;
+  | TalentDevCommand
+  | FindDevCommand;
 
 // ── Server → client ─────────────────────────────────────────────────────────────
 
@@ -192,6 +197,7 @@ export type GameEvent =
   | { e: 'learned'; abil: string; rank: number }
   /** First time in a place. */
   | { e: 'discovered'; area: PlaceId }
+  | FindEvent
   /** `leap`: a wind-up that ends in this leap. It lands when the warning does, so it starts before the `fire`. */
   | { e: 'dash'; id: number; leap?: { abil: string; x: number; z: number; yaw: number } }
   /** Something moves across a room (see HazardDef). Where it is follows from the time alone. */
@@ -278,7 +284,9 @@ export type InteractableId = /** A lever, a chest, a book or a way out in a dung
   /** Somebody with a name, in Briarvale: `meta.who` says who. `d` on the wire is their Look. */
   | 'person'
   /** Something a tale needs: `meta.thing` says what. `d` on the wire is its ThingId. */
-  | 'thing';
+  | 'thing'
+  /** One of the finds between the places: `meta.find` says which. `d` is a Look where somebody stands there, else 'find', and there is nothing to draw. */
+  | 'find';
 /** What `EntityFull.d` can be for people and things of Briarvale. */
 export type ValeBody = Look | ThingId;
 
@@ -288,7 +296,7 @@ export type SceneryId = 'war_tent' | 'ember_brazier';
 /** `EntityFull.meta` of npcs and objects, as this viewer sees them. */
 export interface InteractMeta {
   /** What F does here, or null when it does nothing for this player right now. */
-  use: /** A lever, a chest, a page to read. */ 'fixture' | 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | /** Open the storehouse. */ 'bank' | /** Work on something a tale needs. */ 'work' | null;
+  use: /** A lever, a chest, a page to read. */ 'fixture' | 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | /** Open the storehouse. */ 'bank' | /** Work on something a tale needs. */ 'work' | /** A find: what comes of it is in FINDS. */ 'find' | null;
   /** This viewer can do something with it right now. No prompt and no marker otherwise. */
   usable: boolean;
   /** Channel length; 0 = at once. */
@@ -307,6 +315,8 @@ export interface InteractMeta {
   prompt?: string;
   /** Dungeons: what it is. Its state is in WireDungeon.used. */
   fixture?: string;
+  /** Finds: which one. `ghost`: only there to be pressed F on. */
+  find?: string; ghost?: boolean;
 }
 
 export interface SnapMsg {
@@ -342,7 +352,7 @@ export type ServerMsg =
   /** Somebody with a name answers. The client closes the dialog by itself when one walks away. */
   | { t: 'talk'; npc: number; who: PersonId; text: string; tales: TaleOffer[]; services: Service[] }
   /** A merchant's counter. Stock and prices are shared data (VENDORS, vendorGear). null = closed (walked away). */
-  | { t: 'shop'; npc: number; vendor: VendorId | null; /** Sold a moment ago, newest first; costs what was paid for it. */ buyback: ItemInstance[] }
+  | { t: 'shop'; npc: number; vendor: VendorId | null; /** What they ask, against the usual; left out: the usual. Things sold a moment ago are not part of it. */ rate?: number; /** Sold a moment ago, newest first; costs what was paid for it. */ buyback: ItemInstance[] }
   /** Lessons are shared data (LESSONS), what is known is in `self`. */
   | { t: 'trainer'; npc: number; open: boolean }
   /** Places seen so far. On joining, and when one is added. */
@@ -352,10 +362,13 @@ export type ServerMsg =
   /** Answer to interacting with a quest giver. */
   | { t: 'offers'; npc: number; node: NodeId; quests: QuestOffer[] }
   | PartyServerMsg
+  | WarServerMsg
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { t: 'error'; code: string; message: string }
-  | ContentServerMsg;
+  | ContentServerMsg
+  | FindServerMsg;
 
 export * from './protocol/content.ts';
+export type * from './protocol/finds.ts';
 export * from './protocol/talents.ts';

@@ -1,10 +1,13 @@
-import { DUNGEON_IDS, ZONES, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { DUNGEON_IDS, HOLDS, ZONES, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { CreateModule, EnvironmentView } from '../contracts.ts';
 import { createEnvironment } from '../render/env/index.ts';
 import { structureFeed } from '../render/env/continent/feed.ts';
+import { findStore } from './findStore.ts';
 import type { SettlementScenery } from '../render/env/settlements/source.ts';
 import { loadSurfaces } from '../render/materials/index.ts';
 import { runSteps, type Steps } from '../steps.ts';
+import type { showHolds, WarFeed } from '../render/env/continent/war/feed.ts';
+import { holdGround } from './holdGround.ts';
 import { townGround } from './townGround.ts';
 
 /**
@@ -42,6 +45,14 @@ function showTowns(view: SettlementScenery): void {
   townGround.watch((id, layout) => view.show(id, layout));
 }
 
+/** The same for the holds of the Host. */
+let war: WarFeed | null = null;
+function showWar(show: typeof showHolds): void {
+  if (war) return;
+  const feed = war = show(HOLDS, holdGround.look);
+  holdGround.watch((id) => feed.changed(id));
+}
+
 /** Milliseconds of work between two pictures while a form is on screen; more where a picture takes long anyway. */
 const QUIET_MS = 6;
 const QUIET_SHARE = 0.3;
@@ -56,8 +67,10 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
   briarvale: async () => (await import('../render/env/vale/index.ts')).valeSteps,
   ...Object.fromEntries(DUNGEON_IDS.map((id) => [id, async () => (await import('../render/env/dungeon/index.ts')).dungeonSteps])),
   continent: async () => {
-    const [land, towns] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts')]);
+    const [land, towns, war] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts'), import('../render/env/continent/war/feed.ts')]);
     showTowns(towns.createSettlementScenery());
+    showWar(war.showHolds);
+    findStore.watch((known, resting) => { for (const r of resting) land.findBook.hush(r.id, r.ms); land.findBook.set(known); });
     return land.loadContinent();
   },
 };

@@ -6,6 +6,7 @@ import type { EnemyAbilityDef } from '../data/types.ts';
 import type { VendorDef, VendorId } from '../data/vendors.ts';
 import type { PersonDef, PersonId } from '../vale/people.ts';
 import type { ThingDef, ThingId } from '../vale/things.ts';
+import type { FindId } from '../finds/types.ts';
 import { enemyFrom, levelCost } from './archetypes.ts';
 import type { At, CampDraft, Compass, GoalDraft, HubDraft, NamedDraft, PackDraft, PatrolDraft, PayDraft, PersonDraft, RegionDraft, TaleDraft, ThingDraft, Want } from './draft.ts';
 import { realmId, realmTaleId, type RealmId } from './ids.ts';
@@ -63,10 +64,13 @@ export function region(draft: RegionDraft): RegionContent {
       case 'collect': return { ...g, ...s, from: g.from.map(foe), area: place(g.area) };
       case 'use': return { ...g, ...s, thing: thing(g.thing), area: place(g.area) };
       case 'talk': { const { who: w, ...rest } = g; return { ...rest, ...s, ...(w ? { who: who(w) } : {}) }; }
+      case 'find': return { ...g, ...s, id: (g.id.startsWith('find:') ? g.id : `find:${id}:${g.id}`) as FindId };
       case 'explore': return { ...g, ...s, r: g.r ?? 14, area: place(g.area) };
       case 'useOn': return { ...g, ...s, enemies: g.enemies.map(foe), area: place(g.area) };
       case 'defend': return { ...g, ...s, thing: thing(g.thing), waves: g.waves.map((w) => w.map(foe)), area: place(g.area) };
       case 'escort': return { ...g, ...s, who: who(g.who), to: place(g.to), waves: g.waves.map((w) => w.map(foe)) };
+      case 'hold': return { ...g, ...s };
+      case 'enter': return 'hold' in g ? { ...g, ...s } : { ...g, ...s, area: place(g.area) };
     }
   };
   const stages = (goals: TaleDraft['goals']): TaleGoal[] => (Array.isArray(goals[0]) ? (goals as readonly (readonly GoalDraft[])[]).flatMap((list, i) => list.map((g) => goal(g, i))) : (goals as readonly GoalDraft[]).map((g) => goal(g, 0)));
@@ -128,6 +132,8 @@ export const see = (label: string): One<'talk'> => ({ t: 'talk', label });
 /** Somebody on the way, and what they say when one comes. */
 export const ask = (who: string, label: string, says: string): One<'talk'> => ({ t: 'talk', who, label, says });
 export const explore = (area: string, label: string, more: { at?: At; r?: number } = {}): One<'explore'> => ({ t: 'explore', area, label, ...more });
+/** Go and do what there is to do at a find of this country (docs/finds.md): `find('grave_2', 'The bowman\'s grave')`. */
+export const find = (id: string, label: string): One<'find'> => ({ t: 'find', id, label });
 export const useOn = (tool: string, doing: string, when: 'weak' | 'dead', enemies: string | readonly string[], count: number, label: string, area: string): One<'useOn'> => ({ t: 'useOn', tool, doing, when, enemies: many(enemies), count, label, area });
 export const defend = (thing: string, waves: One<'defend'>['waves'], level: number, label: string, area: string): One<'defend'> => ({ t: 'defend', thing, waves, level, label, area });
 export const escort = (who: string, to: string, waves: One<'escort'>['waves'], level: number, label: string, says?: string): One<'escort'> => ({ t: 'escort', who, to, waves, level, label, ...(says ? { says } : {}) });

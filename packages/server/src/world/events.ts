@@ -6,10 +6,12 @@ import { creditKill, dropCrate } from './questLog.ts';
 import { onGuestDied } from './guests.ts';
 import { pushSiege } from './siege.ts';
 import { siegeAt } from './siegeState.ts';
+import { creditFindKill } from './finds/meet.ts';
 import { creditTales } from './vale/tales.ts';
 import { countDeed } from './settlements/towns.ts';
 import { creditWork } from './settlements/work.ts';
 import { onRaiderDied } from './settlements/raid.ts';
+import { onHostDied } from './war/run.ts';
 import { onGarrisonLoss } from './strongholds.ts';
 
 const KILLS = { normal: 'kill', elite: 'elite', champion: 'champion', boss: 'boss' } as const;
@@ -19,10 +21,12 @@ const KILLS = { normal: 'kill', elite: 'elite', champion: 'champion', boss: 'bos
 /** `slot` is the spawn it came from (already free again), `earners` everyone with a share in the kill. */
 export function onEnemyDied(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void {
   for (const p of earners) creditTales(zone, p, e);
+  creditFindKill(zone, e, earners);
   zone.dungeon?.died(e, earners);
   // What somebody calls up in the middle of a fight is part of him.
   if (e.summoner === null) for (const p of earners) { countDeed(zone, p, KILLS[e.def.rank], e.move, e.level); creditWork(zone, p, e); }
   onRaiderDied(zone, e, earners);
+  onHostDied(zone, e, slot, earners);
   const w = zone.living;
   if (!w) return;
   const where = nodeAt(e.move.x, e.move.z);

@@ -199,7 +199,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     // Names of bystanders would bury a town; the ones worth talking to are marked.
     const mute = e.kind === 'npc' && !isTarget && !isHover && dist > (e.def === 'elder' ? 26 : who ? 15 : 9) || e.kind === 'object' && dist > 14;
     p.mute(mute);
-    p.title(who && !mute && !dead ? (typeof e.meta.title === 'string' ? e.meta.title : who.title) : '');
+    if (!who && typeof e.meta.find === 'string') p.title(!mute && typeof e.meta.title === 'string' ? e.meta.title : ''); else p.title(who && !mute && !dead ? (typeof e.meta.title === 'string' ? e.meta.title : who.title) : '');
     p.speech.shown(p.speech.until > now);
     p.pinned = isTarget;
     const big = e.kind === 'enemy' ? rankOf(e) : 'normal';

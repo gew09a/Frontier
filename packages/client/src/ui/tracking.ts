@@ -1,4 +1,4 @@
-import { countryOf, nodeAt, TALES, zoneOfTale, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { countryOf, leavesHome, nodeAt, TALES, zoneOfTale, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
@@ -64,7 +64,7 @@ export function createTracking(ui: Ui): Tracking {
 
   const settle = () => {
     quests = state.quests; tales = state.tales; zone = state.zone;
-    const q = quests.log.map(questTask), t = tales.log.flatMap(taleTask), all = [...q, ...t], here = (x: Task): boolean => (x.kind === 'quest' ? 'frontier' : zoneOfTale(x.d)) === zone;
+    const q = quests.log.map(questTask), t = tales.log.flatMap(taleTask), all = [...q, ...t], here = (x: Task): boolean => (x.kind === 'quest' ? 'frontier' : zoneOfTale(x.d)) === zone || (x.kind === 'tale' && (zone === 'continent' || zone === 'briarvale') && leavesHome(x.d, x.ready, state.classId ?? 'warrior'));
     tasks = all.filter(here);
     elsewhere = zone === 'sandbox' ? [] : all.filter((x) => !here(x));
     // Whoever just took a task wants to be shown the way.

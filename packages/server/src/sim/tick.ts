@@ -19,7 +19,9 @@ import { runWays } from '../world/aldermark/ways.ts';
 import { runScouts } from '../world/settlements/work.ts';
 import { runTownsfolk } from '../world/settlements/people.ts';
 import { runTowns } from '../world/settlements/run.ts';
+import { runHoldFolk, runWar } from '../world/war/run.ts';
 import { runRealm } from '../world/realm/settle.ts';
+import { runFinds } from '../world/finds/settle.ts';
 import { runVale } from '../world/vale/folk.ts';
 import { closeCounters } from '../world/vale/talk.ts';
 import { tellTales } from '../world/vale/tales.ts';
@@ -44,7 +46,7 @@ const SYSTEMS: readonly System[] = [
   runLife, runSpawner, wakeNeighbourhoods, runEnemyAi, runEnemyMotion,
   runUpkeep, runCorpses,
   // Last: the map changes when everyone has acted, and before anyone is told where things are.
-  runLivingWorld, runVale, runRealm, runWays, runTownsfolk, runScouts, runTowns, runDungeon, closeBanks, closeCounters, tellQuests, tellTales, runPace, publish,
+  runLivingWorld, runVale, runRealm, runFinds, runWays, runTownsfolk, runScouts, runTowns, runHoldFolk, runWar, runDungeon, closeBanks, closeCounters, tellQuests, tellTales, runPace, publish,
 ];
 
 /**

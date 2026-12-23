@@ -8,7 +8,7 @@ import { KNOWN_CHARACTERS, definitionFor } from '../src/render/characters/regist
 import { createRig, instantiateRig } from '../src/render/characters/rig.ts';
 
 const everybody = Object.keys(ENEMIES) as EnemyId[], regional = (id: string): boolean => id.includes(':');
-const enemies = everybody.filter((id) => !regional(id)), looks = [...new Set(VALE_PERSON_IDS.map((id) => PEOPLE[id].look))], things = Object.keys(THINGS).filter((id) => !regional(id));
+const enemies = everybody.filter((id) => !regional(id)), looks = [...new Set(VALE_PERSON_IDS.map((id) => PEOPLE[id].look))], things = Object.keys(THINGS).filter((id) => !regional(id) && !THINGS[id as keyof typeof THINGS].look);
 /** The regions borrow bodies. One enemy per body, the one that can do most, stands for all who wear it. */
 const borrowed = [...everybody.filter(regional).reduce((m, id) => { const b = bodyOf(id), was = m.get(b); if (!was || ENEMIES[was].abilities.length < ENEMIES[id].abilities.length) m.set(b, id); return m; }, new Map<string, EnemyId>()).values()];
 function bodyOf(id: EnemyId): string { return (ENEMIES[id] as { body?: string }).body ?? id; }
@@ -77,9 +77,9 @@ describe('casting', () => {
         const def: AbilityDef = ENEMY_ABILITIES[a]!;
         if (def.castMs === 0) continue;
         const key = def.fx.cast, casts = anim.casts as Partial<Record<string, unknown>>;
-        expect(casts[`${key}:${def.school}` satisfies `${string}:${School}`] ?? casts[key] ?? (regional(id) ? casts.channel : undefined), `${id} ${a} cast`).toBeDefined();
+        expect(casts[`${key}:${def.school}` satisfies `${string}:${School}`] ?? casts[key] ?? (bodyOf(id) !== id ? casts.channel : undefined), `${id} ${a} cast`).toBeDefined();
         const strike = (key === 'channel' ? 'throw' : key) as ActionKey, clips = anim.clips as Partial<Record<string, unknown>>;
-        expect(clips[`${strike}:${def.school}`] ?? clips[strike] ?? (regional(id) ? clips.attack : undefined), `${id} ${a} strike`).toBeDefined();
+        expect(clips[`${strike}:${def.school}`] ?? clips[strike] ?? (bodyOf(id) !== id ? clips.attack : undefined), `${id} ${a} strike`).toBeDefined();
       }
     }
   });

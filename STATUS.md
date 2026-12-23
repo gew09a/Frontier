@@ -26,6 +26,8 @@ All five parts' failures were run again on the final code and pass.
 
 **After his first flight (2026-12-23).** Enemies notice by level (`shared/src/aggro.ts`), follow for 50 m, 100 m in a fight, and come back after 3½ to 4 minutes instead of half a minute. Checked: 997 shared and server tests, of which seven had been written for the old numbers and were adapted; Briarvale's balance bands unchanged; the browser tests of M8, the ranger and the rules of fighting green. The world itself is being filled now: `docs/WAR.md`.
 
+**Briarvale, spread out (2026-12-23, noon).** 54 tales instead of 34, 21 named places instead of 12, all of them wanted by somebody; ground within 40 m of something a tale sends you to: 86 % instead of 58 %. Checked: all three classes play every tale to its end over real messages, balance bands unchanged, five of the six browser tests of M8 (the sixth only takes pictures).
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - A lone mage loses to two of the abbey's bosses and a lone ranger to the last (scripted players).

@@ -5,6 +5,7 @@ import { grantXp } from '../../sim/combat/progression.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import type { SafeCircle } from '../../sim/safe.ts';
 import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
+import { runScenes } from '../realm/scenes.ts';
 import { watch } from '../townsfolk.ts';
 import { creditPlaces } from './tales.ts';
 
@@ -29,6 +30,8 @@ export function settleVale(zone: Zone): void {
   add(createNpc(zone.nextId(), 'storehouse_chest', 'Storehouse', null, TOWN.x + 13.4, TOWN.z + 16.6, Math.PI, collision));
   const things = valeThings().map((t) => add(createNpc(zone.nextId(), 'thing', THINGS[t.id].name, null, t.x, t.z, t.yaw, collision, { thing: THINGS[t.id] })));
   zone.vale = { guards, things };
+  // What tales set going: a place to hold, somebody to walk with, a patrol on its round.
+  zone.realm = { away: new Set(), scenes: [] };
 }
 
 /** Zone system: gates are watched, used things come back, places are discovered. */
@@ -38,6 +41,7 @@ export function runVale(zone: Zone): void {
   for (const g of vale.guards) if (zone.now >= g.nextSwingAt) watch(zone, g);
   for (const t of vale.things) if (t.state === 'dead' && zone.now >= t.backAt) t.state = 'idle';
   if (zone.tick % 10 === 0) for (const p of zone.players.values()) { discover(zone, p); if (p.state !== 'dead') creditPlaces(p); }
+  runScenes(zone);
 }
 
 /** What a first visit is worth: a little, and more where it takes courage. */

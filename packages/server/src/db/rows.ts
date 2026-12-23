@@ -55,7 +55,7 @@ export function sift<R>(rows: readonly R[], check: (row: R) => string | null): {
 }
 
 /** The tables rows may be taken out of, and the column that names one. */
-const KEYS = { character_items: 'uid', character_quests: 'quest_id', pending_rewards: 'id', siege_quests: 'id', world_modifiers: 'id', settlements: 'id', settlement_folk: 'character_id' } as const;
+const KEYS = { character_items: 'uid', character_quests: 'quest_id', pending_rewards: 'id', siege_quests: 'id', world_modifiers: 'id', settlements: 'id', settlement_folk: 'character_id', war_holds: 'id', war_marches: 'id' } as const;
 
 /** Moves rows into quarantine, whole. Belongs into the transaction that has read them. */
 export async function quarantine(sql: Sql, source: keyof typeof KEYS, bad: readonly { key: string; problem: string }[], characterId: string | null, log: (line: string) => void): Promise<void> {

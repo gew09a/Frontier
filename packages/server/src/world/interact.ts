@@ -8,7 +8,10 @@ import { burnEngine } from './siegeArmy.ts';
 import { completeQuest, elderBusiness, inReach, sendOffers } from './questGiver.ts';
 import { askStone } from './aldermark/ways.ts';
 import { townMeta, townTalk } from './settlements/counter.ts';
+import { finishHold, holdMeta, useHold } from './war/hands.ts';
 import type { QuestEntry } from './types.ts';
+import { findMeta } from './finds/settle.ts';
+import { finishFind, meetFind } from './finds/meet.ts';
 import { canWorkOn, finishThing, servicesOf, talkTo, workOn } from './vale/talk.ts';
 import { taleMark } from './vale/tales.ts';
 
@@ -37,6 +40,7 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
   if (!e || p.state === 'dead') return;
   if (!inReach(p, e)) return refuse(p, 'Too far away.');
   if (e.town) return townTalk(zone, p, e);
+  if (e.hold) return useHold(zone, p, e, at);
   const w = zone.living;
   switch (e.role) {
     case 'elder': if (w) sendOffers(w, p, e); return;
@@ -46,6 +50,7 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
     case 'waystone': return travel(zone, p, e);
     case 'person': return talkTo(zone, p, e);
     case 'thing': return workOn(zone, p, e, at);
+    case 'find': return meetFind(zone, p, e, at);
     case 'fixture': zone.dungeon?.use(p, e, at); return;
     case 'merchant': case 'villager': case 'guard': {
       const lines = SMALL_TALK[e.role];
@@ -86,7 +91,9 @@ function setOnFire(zone: Zone, p: PlayerEntity, engine: NpcEntity, at: number): 
 export function finishWork(zone: Zone, p: PlayerEntity, id: number): boolean {
   const e = zone.npcs.get(id);
   if (!e || !inReach(p, e)) return false;
+  if (e.hold) return finishHold(zone, p, e);
   if (e.role === 'thing') return finishThing(zone, p, e);
+  if (e.role === 'find') return finishFind(zone, p, e);
   if (e.role === 'fixture') return zone.dungeon?.finished(p, e) ?? false;
   if (e.role === 'siege_engine') {
     const q = questForEngine(p, e);
@@ -140,6 +147,7 @@ const leads = new WeakMap<NpcEntity, Record<string, string | number | boolean | 
 
 export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> {
   if (e.town) return townMeta(zone, p, e);
+  if (e.hold) return holdMeta(zone, p, e);
   switch (e.role) {
     case 'elder': return intern('talk', 0, zone.living && e.node ? elderBusiness(zone.living, p, e.node) : null);
     case 'supply_crate': return questForCrate(p, e) ? intern('take', WORLD_ABILITIES.use_crate.castMs) : intern(null);
@@ -149,6 +157,7 @@ export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<
     case 'waystone': return e.to ? intern('travel', 0, null, { prompt: e.to.prompt }) : e.way !== null ? WAYSTONE : NOTHING;
     case 'person': { const d = e.person!; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(zone, p, d).join(), ...(d.board ? { prompt: 'Read what is posted' } : {}) }); }
     case 'thing': return canWorkOn(p, e) ? intern('work', e.thing!.ms, null, { prompt: e.thing!.verb }) : NOTHING;
+    case 'find': return findMeta(zone, p, e);
     case 'fixture': return zone.dungeon?.meta(p, e) ?? NOTHING;
     case 'companion': { let m = leads.get(e); if (!m) leads.set(e, m = { ...NOTHING, owner: e.pack!.owner }); return m; }
     default: return NOTHING;

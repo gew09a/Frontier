@@ -16,6 +16,8 @@ import { createNodeCollision, type NodeCollision } from './nodeCollision.ts';
 import { createDungeonCollision, type DungeonCollision } from './party/dungeonCollision.ts';
 import { applyVitals, partyView } from './party/partyState.ts';
 import type { GameEntity, GameState } from './State.ts';
+import { holdGround } from './holdGround.ts';
+import { findStore } from './findStore.ts';
 import { townGround } from './townGround.ts';
 
 /** A character of a logged-in account, or a throwaway one where nothing is saved. */
@@ -236,12 +238,16 @@ export function createSession(d: SessionDeps): Session {
         break;
       }
       case 'places': state.seen = new Set(m.seen); bus.emit({ e: 'local:places' }); break;
-      case 'towns': { const changes = state.setTowns(m); townGround.set(state.towns.all.values()); bus.emit({ e: 'local:towns', changes }); break; }
+      case 'towns': { const changes = state.setTowns(m); townGround.set(state.towns.all.values()); holdGround.set(state.war.holds.values(), state.towns.all.values()); bus.emit({ e: 'local:towns', changes }); break; }
+      case 'war': { const changes = state.setWar(m, performance.now()); holdGround.set(state.war.holds.values(), state.towns.all.values()); bus.emit({ e: 'local:war', changes }); break; }
+      case 'marches': state.war = { ...state.war, marches: m.list, marchesAt: performance.now() }; bus.emit({ e: 'local:marches' }); break;
       case 'townbook': state.towns = { ...state.towns, book: m.book }; bus.emit({ e: 'local:townbook', page: m.page ?? null }); break;
       case 'townwork': state.towns = { ...state.towns, work: m.log }; bus.emit({ e: 'local:townwork' }); break;
       case 'townfolk': bus.emit({ e: 'local:townfolk', npc: m.npc, town: m.town, name: m.name, title: m.title, text: m.text, services: m.services, fares: m.fares ?? [] }); break;
+      case 'finds': state.finds = new Map([...(m.full ? [] : state.finds), ...Object.entries(m.known)]); findStore.set(state.finds, m.full ? {} : m.known); bus.emit({ e: 'local:finds' }); break;
+      case 'meet': bus.emit({ e: 'local:meet', m }); break;
       case 'ways': state.ways = new Set(m.known); bus.emit({ e: 'local:ways', open: m.open ?? null }); break;
-      case 'shop': state.shop = m.vendor ? { npc: m.npc, vendor: m.vendor, buyback: m.buyback } : null; bus.emit({ e: 'local:shop' }); break;
+      case 'shop': state.shop = m.vendor ? { npc: m.npc, vendor: m.vendor, buyback: m.buyback, rate: m.rate ?? 1 } : null; bus.emit({ e: 'local:shop' }); break;
       case 'trainer': state.trainer = m.open ? m.npc : null; bus.emit({ e: 'local:trainer' }); break;
       case 'sieges': state.sieges = m.sieges; state.modifiers = m.modifiers; bus.emit({ e: 'local:sieges' }); break;
       case 'party': state.party = partyView(m.party, state.party, state.vitals); bus.emit({ e: 'local:party' }); break;

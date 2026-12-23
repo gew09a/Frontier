@@ -119,6 +119,7 @@ export function installGameDebug(game: Game): GameDebug {
     scene(id) { intents.dev({ k: 'scene', id }); },
     dev(cmd) { intents.dev(cmd); },
     get towns() { return { ...state.towns, here: state.town }; },
+    get war() { return state.war; },
     civic(act) { intents.civic(act); },
     castAbility(id) { intents.castAbility(id); },
     setTarget(id) { intents.setTarget(id); },
