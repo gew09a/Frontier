@@ -56,7 +56,7 @@ It ends with the old light lit, and one boat with sixty dead men in it. Then Isa
 
 Named: the Constant Heart (17), Mr Lusk (18), the Late Mr Thole (19), Mother Tongue (19), Uncle Hawser (20), the Chief Mourner (21), the Man From Next Door (21), the Wedding Gale (21), the Gannet (22). Rare: the Reverend, the Tuesday Conger, a Lamp With Nobody.
 Not led to: the organ of blowpipes on the Far Ness, the tea laid on the Drowned Men's Stair, the graveyard of figureheads at the Bone Yard, a ewe's worth of driftglass at the Cape.
-Out: a mast from `elderwood_town` (mast), a letter to the beach by `sallowfen_ruin_1` (yes), the report to `dawnhold` (nil_return). In: Quince at the southern bridge (twelve); the bottle on Isa's windowsill.
+Out: a mast from `elderwood_town` (mast), a letter to the beach by `mudhaven_harbour` (yes), the report to `dawnhold` (nil_return). In: Quince where the road from the south forks (twelve); the bottle on Isa's windowsill.
 
 ## Dungeon: `wreckers_deep`, Wreckers' Deep (18 to 20)
 A harbour inside the cliff. One goes in by a crack and comes out on a gallery, and below, in the dark, forty ships are moored side by side with their masts against the roof. The way leads over their decks, by planks and rope bridges, down into one hold and out of the next. Lanterns, tar, dripping, somebody always hammering: the crews that were never sent home are taking the ships to pieces. Free them and they fight with mallets. The tide comes in twice during a visit and lifts everything by two metres: other planks reach, other ways open. Trap: loose guns that roll when the deck tilts.

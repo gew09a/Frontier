@@ -27,7 +27,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
   jumper: {
     level: 16, name: 'Not the Brown', giver: 'perran',
     text: 'Will you get me some sea glass? The green sort. Not brown, brown\'s only beer. It\'s on the Wrack Line, and I\'m not allowed, because of the crabs.\n\nIt\'s for my dad. He\'s dead, he\'s been dead since I was a baby. He likes green. If I put things on the wall by the boats they\'re gone in the morning, and once there was a whistle.\n\nI need seven. I think he\'s doing a window.',
-    wait: 'Not the brown.',
+    wait: 'Not the brown. Brown\'s beer.',
     done: 'That\'s seven! This one\'s got a bubble in.\n\nMum says I\'m not to say "likes". I\'m to say "liked". And there\'s one come home now, in our back room, and she says that\'s him. He hasn\'t got the jumper, though. And I showed him the whistle, and he didn\'t know what it was for.',
     goals: [use('green_glass', 7, 'Green glass found', 'wrack_line')], pay: { gear: ['ring', 'neck'] },
   },
@@ -61,8 +61,8 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
   },
   calendar: {
     level: 17, name: 'Subject to Weather', giver: 'quince', after: ['heart'],
-    text: 'I\'ve been thinking about Thursdays. All of last year\'s twelve went down on a Thursday. It was the first in the month. I put it down to the tides. Then I looked up the tides.\n\nThere\'s a crew on the beach below here who call themselves the Black Pennant. They\'ve got lamps, and hooks, and what I can only describe as a timetable. A mate comes by and reads it to them. They\'ll have it in pieces, so that no one of them knows it all. It\'s what I\'d do. Get me five pieces, and we shall see if they make a month.',
-    wait: 'Inside pockets. One can hear them singing from here. It\'s rather good.',
+    text: 'I\'ve been thinking about Thursdays. All of last year\'s twelve went down on a Thursday. It was the first in the month. I put it down to the tides. Then I looked up the tides.\n\nThere\'s a crew on a beach, over on the north side of the water, who call themselves the Black Pennant. They\'ve got lamps, and hooks, and what I can only describe as a timetable. A mate comes by and reads it to them. They\'ll have it in pieces, so that no one of them knows it all. It\'s what I\'d do. Get me five pieces, and we shall see if they make a month.',
+    wait: 'Inside pockets. On a still evening one can hear them singing from here. It\'s rather good.',
     done: '"Thursday the fourth, the Swift. First Thursday next month, the Charlotte. The month after, the Merry Andrew, subject to weather."\n\nBut it\'s only the second today.\n\nThese haven\'t sunk yet. The Charlotte hasn\'t even sailed. They\'ve got down what she\'s carrying, and what she\'s insured for, and over here there\'s a column for soup. "Soup, for fourteen." I don\'t understand the soup.',
     goals: [collect(['pennant_hand', 'pennant_gunner', 'pennant_lampman'], 5, 'Pieces of a calendar', 'wreckers_beach', 0.5)], pay: { gear: ['neck', 'head'] },
   },
@@ -78,7 +78,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     level: 18, name: 'That Isn\'t Weather', giver: 'ffion', classId: 'mage', after: ['twelve'], weight: 1.2,
     text: 'Put your hand out of that window, and tell me what you feel. Cold and wet, very good, so would a fish. Now listen to it. There\'s a wind on the Ledges that has been going round and round since Tuesday, and isn\'t on its way to anywhere. Real weather is always on its way to somewhere. That\'s what makes it weather.\n\nStand in three places for me, shut your eyes, and point to where it comes from. The top of the Ledges, the Old Widowhouse, the Goat Rigs. Don\'t tell me what you think. Show me your arm.',
     wait: 'Eyes shut. People always see wind much too early.',
-    done: 'South-west, south-west, and south-west. Three different winds, and they all came out of the same door.\n\nI wrote to him about it once, the Keeper. I said, your squalls have corks in them. I got such a polite reply. He said it was only what had been asked for, and that he was being as gentle as he could.\n\nNobody has ever asked me for any. I can\'t decide if I\'m shocked or hurt.',
+    done: 'South, west, and south-east. Now lay those three on a map, and see where they cross. They all came out of the same door.\n\nI wrote to him about it once, the Keeper. I said, your squalls have corks in them. I got such a polite reply. He said it was only what had been asked for, and that he was being as gentle as he could.\n\nNobody has ever asked me for any. I can\'t decide if I\'m shocked or hurt.',
     goals: [explore('gull_camp', 'The top of the Ledges', { at: by('gull_camp', { want: 'high' }), r: 24 }), explore('widowhouse', 'The Old Widowhouse', { r: 24 }), explore('goat_rigs', 'The Goat Rigs', { r: 26 })], pay: { gear: ['weapon', 'offhand'], ilvl: 20 },
   },
   two_ends: {

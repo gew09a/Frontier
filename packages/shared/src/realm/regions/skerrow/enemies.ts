@@ -50,7 +50,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   the_gannet: { name: 'The Gannet', title: 'It Is Her Haven', kind: 'swift', rank: 'champion', level: 22, body: 'roc', scale: 1.4, tint: ['#e8e4d8', 0.6], abilities: ['e_dive', 'e_screech', 'e_thunderclap', 'e_maul_swipe'], hide: 'leather', carries: 'chief' },
   // Rare ones. Nobody is sent after them.
   the_reverend: { name: 'The Reverend', title: 'Has Eaten Three Hymnals', kind: 'brute', rank: 'elite', level: 17, body: 'ram', scale: 1.5, tint: ['#3a3438', 0.7], abilities: ['e_trample', 'e_sweep_round'], carries: 'chief', tough: 1.2 },
-  tuesday_conger: { name: 'The Tuesday Conger', title: 'Also Seen on Fridays', kind: 'swift', rank: 'elite', level: 19, body: 'serpent_giant', scale: 1.3, tint: ['#e6e4dc', 0.45], abilities: ['e_drag_down', 'e_venom_spray', 'e_rend'], hide: 'leather', carries: 'chief', tough: 1.2 },
+  tuesday_conger: { name: 'The Tuesday Conger', title: 'Also Seen on Fridays', kind: 'swift', rank: 'elite', level: 17, body: 'serpent_giant', scale: 1.3, tint: ['#e6e4dc', 0.45], abilities: ['e_drag_down', 'e_venom_spray', 'e_rend'], hide: 'leather', carries: 'chief', tough: 1.2 },
   nobodys_lamp: { name: 'A Lamp With Nobody', title: 'Going Round Again', kind: 'caster', rank: 'elite', level: 21, body: 'bog_wraith', scale: 1.3, tint: ['#4a5a6a', 0.5], abilities: ['e_firebolt', 'e_dread', 'e_candle_flick'], school: 'fire', hide: 'bare', carries: 'chief', tough: 1.2 },
 
   // ── Below and above, in the two dungeons (NOTES.md). They stand nowhere on the land. ──
