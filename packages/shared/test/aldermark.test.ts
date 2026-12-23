@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CELL_M, CONTINENT, FLYING, FLY_FAST, FLY_SPEED, INPUT_DT, ON_FOOT, PLAYER_SPEED, SWIMMING, SWIM_DEPTH, cellScatter, collisionForZone, contHeight, createCollisionWorld, createLandCollision, createMoveState, endFlight, mulberry32, setCellSource,
   resolveCollisions, startDash, startFlight, stepMovement, waterAt, wildSpawns, type Collider, type CollisionWorld, type LandCollision, type MoveCommand, type MoveState, type WaterAt,
@@ -10,6 +10,8 @@ const land = (): LandCollision => collisionForZone(CONTINENT) as LandCollision;
 
 describe('a land by cells', () => {
   const bare = (cx: number, cz: number) => ({ scatter: cellScatter(cx, cz), colliders: [] as Collider[] });
+  // Whatever has been built meanwhile: here it is about the trees.
+  beforeEach(() => setCellSource(bare));
   afterEach(() => setCellSource(bare));
 
   it('finds exactly what a complete list would find, in the same order, from wherever one comes', () => {
