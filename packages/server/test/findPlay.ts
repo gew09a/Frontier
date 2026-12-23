@@ -37,6 +37,8 @@ export function playFind(h: Hands, id: FindId, pick?: number): string | null {
     const settle = pick ?? m.open.find((i) => !choicesOf(f)[i]!.open || k.each);
     if (settle === undefined) return `${id}: nothing that settles it can be chosen: ${JSON.stringify(m.shut)}`;
     h.say({ t: 'find', npc: npc.id, pick: settle }); h.run(300);
+    // Somebody came by just then and took offence: get rid of them, and say it again.
+    for (let i = 0; i < 8 && !done() && !zone.finds!.fights.length && p.self.combat; i++) { clear(h, f.x, f.z, 45); h.run(3000); p.hp = p.stats.maxHp; h.say({ t: 'find', npc: npc.id, pick: settle }); h.run(300); }
   } else if (!isRead(f) && p.casting) return `${id}: still working on it`;
   for (let i = 0; i < 12 && zone.finds!.fights.length; i++) { for (const x of zone.finds!.fights) for (const foe of [...x.foes]) { const o = zone.enemies.get(foe); if (o && o.state !== 'dead') slayAt(h, o); } h.run(200); }
   return done() ? null : `${id}: done all there is to do, and it is not done`;

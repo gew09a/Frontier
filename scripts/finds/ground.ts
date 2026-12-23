@@ -1,4 +1,4 @@
-import { BOOKS, contSites, contSlope, planOf, regionAt, waterAt, type RegionId, type Site } from '@frontier/shared';
+import { BOOKS, contSites, contSlope, planOf, regionAt, sitesOf, walkFrom, waterAt, type RegionId, type Site, type SpotRow } from '@frontier/shared';
 
 /** What reasons.ts asks of a country, for whoever lays out finds: which ground counts, and what is there already. */
 export interface Round { x: number; z: number; r: number }
@@ -20,4 +20,16 @@ export function thereAlready(region: RegionId, honest: boolean): Round[] {
   for (const t of plan.things) out.push({ x: t.x, z: t.z, r: 0 });
   for (const s of plan.spawns) out.push({ x: s.x, z: s.z, r: 0 });
   return out;
+}
+
+export type Reach = (x: number, z: number, within: number) => boolean;
+/**
+ * Where one can get to in a country on foot, and with the baskets that hang over its chasms: from the waystone, and
+ * from the far end of every line whose near end one can walk to.
+ */
+export function reachOf(region: RegionId, rows: readonly SpotRow[]): { any: Reach; open(x: number, z: number): void } {
+  const parts: Reach[] = [walkFrom(region, planOf(region)?.wakes[0] ?? sitesOf(region).find((s) => s.kind === 'waystone') ?? sitesOf(region)[0]!)], any: Reach = (x, z, within) => parts.some((p) => p(x, z, within)), open = (x: number, z: number): void => { parts.push(walkFrom(region, { x, z })); };
+  const ropes = rows.filter((r) => r[0] === 'rope');
+  for (let more = true; more;) { more = false; for (const r of ropes) { const to = ropes.find((o) => o[1] === r[6]); if (to && any(r[2], r[3], 4) && !any(to[2], to[3], 4)) { open(to[2], to[3]); more = true; } } }
+  return { any, open };
 }

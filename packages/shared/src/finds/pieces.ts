@@ -54,6 +54,8 @@ const BUILD: Readonly<Record<FindKindId, Build>> = {
   dicer: () => [['f_dice', 0, 0, 0], ['lamp_post', -1.8, -1.2], ['barrels', 2, -1.6], ['awning', 0, -0.4, 0]],
   drover: (r) => [['cart', 0, 0, Math.PI / 2 + r() * 0.3], ['crates', 2.8, -1.4, r() * 6], ['f_pennant', -2.4, -1.4]],
   runaway: (r) => [['rubble', -1.6, -1.6, r() * 6, 1.3], ['log_pile', 1.6, -1.6, 0.3], ['f_spill', 1.4, 0.8, r() * 6]],
+  // The arm looks out over the drop, so the front is on this side of it.
+  rope: (r) => [['f_winch', 0, 0, 0], ['f_pennant', -2.2, 0.2], ...(r() < 0.5 ? [['barrels', 2.4, 0.4] as Piece] : [['crates', 2.5, 0.3, r() * 6] as Piece])],
   idol: (r, d) => [['f_idol', 0, 0, 0, 1, DRESSES.indexOf(d)], ['ember_brazier', -2.4, 0.8, 0, 0.7], ['ember_brazier', 2.4, 0.8, 0, 0.7], ...(r() < 0.5 ? [['rubble', -3, -1.8, r() * 6] as Piece] : [])],
   well: (r) => [['well', 0, 0, r() * 6], ['rubble', 2.8, -1.2, r() * 6], ['f_spill', -2.2, 1.6, r() * 6]],
   riddle: (r, d) => [['f_asking', 0, -0.6, 0, 1, DRESSES.indexOf(d)], ['f_carved', -3.2, 0.4, 0.4, 0.55, DRESSES.indexOf(d)], ['f_carved', 3.2, 0.4, -0.4, 0.6, DRESSES.indexOf(d)], ['candle_cluster', 1, 0.9]],
@@ -120,3 +122,21 @@ export function findCell(cx: number, cz: number): FindCell {
 }
 /** Height of what one stands on to use it: finds in the water float. */
 export const levelOf = (f: FindDef): number => waterAt(f.x, f.z)?.level ?? contHeight(f.x, f.z);
+
+/** These are level inside, whatever the hill does: they are set into it, like every other house (built.ts). */
+const LEVEL: ReadonlySet<StructureKind> = new Set(['stilt_hut', 'root_house', 'yurt', 'hide_hut', 'reed_hut', 'ruin_house', 'longhouse', 'awning', 'f_nest', 'f_mound', 'f_raft', 'f_rod']);
+/** How far those reach that nobody can bump into: half their width and half their length. */
+const REACH: Readonly<Partial<Record<StructureKind, number>>> = { f_spill: 0.9, f_cloak: 0.9, f_trapdoor: 0.8, f_dugout: 1, f_herb: 0.35, f_goat: 0.6, f_bones: 2.2, campfire: 0.7, bone_pile: 0.8, flower_bed: 1 };
+export interface Seat { y: number; /** Rise per metre along its own x and z. */ lean: number; tilt: number }
+/**
+ * How it sits on the ground: a cart, a stone or somebody's coat lies the way the hill lies, with its uprights upright, so
+ * that no side hangs in the air and none is buried. Null: like a house.
+ */
+export function seatOf(s: Structure): Seat | null {
+  if (s.kind === 'f_raft') return { y: (waterAt(s.x, s.z)?.level ?? contHeight(s.x, s.z)) + 0.02, lean: 0, tilt: 0 };
+  if (LEVEL.has(s.kind)) return null;
+  const b = sizeOf(s.kind, s.s), r = REACH[s.kind], hx = Math.max(0.3, r ? r * s.s : b.hx), hz = Math.max(0.3, r ? r * s.s : b.hz), c = Math.cos(s.yaw), n = Math.sin(s.yaw), h = (x: number, z: number): number => contHeight(s.x + x * c + z * n, s.z - x * n + z * c);
+  const e = h(hx, 0), w = h(-hx, 0), f = h(0, hz), k = h(0, -hz), rise = (d: number): number => Math.max(-0.9, Math.min(0.9, d));
+  // On a hump the middle carries it, in a dip the edges do: between the two, and a finger's breadth into the earth.
+  return { y: contHeight(s.x, s.z) * 0.6 + (e + w + f + k) * 0.1 - 0.02, lean: rise((e - w) / (2 * hx)), tilt: rise((f - k) / (2 * hz)) };
+}

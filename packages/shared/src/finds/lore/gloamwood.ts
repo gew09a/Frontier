@@ -1,4 +1,4 @@
-import { aura, coins, foes, gear, goods, heal, hurt, lore, luck, may, reveal, text } from '../write.ts';
+import { aura, coins, foes, gear, heal, hurt, lore, luck, may, reveal, text } from '../write.ts';
 
 /** The Gloam: where it does not get light. The Host likes it here. Nobody can count them, and their own quartermasters cannot either. */
 export const GLOAMWOOD_FINDS = lore({

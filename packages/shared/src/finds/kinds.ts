@@ -36,6 +36,8 @@ const list: readonly FindKind[] = [
   kind('dicer', 'Gambler', 'Gamblers', { sign: 'light', road: [3, 30], want: ['flat'], per5: 1, least: 1, most: 1, apart: 1400, room: 4, near: 12, verb: 'Talk', doing: '', ms: 0, calm: true, each: true }),
   kind('drover', 'Cart going somewhere', 'Carts going somewhere', { sign: 'pennant', road: [2, 9], per5: 1.2, least: 1, most: 2, apart: 1100, room: 4, near: 12, verb: 'Talk', doing: '', ms: 0, calm: true, each: true }),
   kind('runaway', 'Runaway', 'Runaways', { sign: 'tracks', want: ['low', 'offroad'], per5: 1.2, least: 1, most: 2, apart: 1000, room: 3, near: 8, verb: 'Talk', doing: '', ms: 0, calm: true }),
+  /** Two of them on one line, over what nobody can climb. Laid by themselves, wherever the land has a hole in it (lay.ts). */
+  kind('rope', 'Basket on a line', 'Baskets on a line', { sign: 'pennant', want: ['flat'], per5: 0, least: 0, most: 0, apart: 0, room: 2.5, near: 12, verb: 'Look at the basket', doing: '', ms: 0, calm: true, each: true }),
   // ── Something to decide or to risk ──
   kind('idol', 'Idol', 'Idols', { sign: 'light', per5: 1.2, least: 1, most: 2, apart: 900, room: 4, near: 12, verb: 'Look at the bowl', doing: '', ms: 0 }),
   kind('well', 'Dry well', 'Dry wells', { sign: 'birds', want: ['flat'], not: [...FROZEN, 'lavafield'], per5: 1, least: 1, most: 2, apart: 1000, room: 4, near: 12, verb: 'Look down', doing: '', ms: 0 }),

@@ -10,6 +10,8 @@ import type { FindDef, FindId, FindKindId, FindSet, FindText, Yield } from './ty
 export const findId = (region: RegionId, kind: FindKindId, n: number): FindId => `find:${region}:${kind}_${n}`;
 export const FIND_REGIONS = Object.keys(LORE) as RegionId[];
 
+/** What a find leads to that has another end. */
+const LEADS: Readonly<Partial<Record<FindKindId, FindKindId>>> = { chart: 'cache', cache: 'chart', rope: 'rope' };
 const GATHERED: Readonly<Partial<Record<FindKindId, 'herb' | 'ore' | 'fishing' | 'fruit'>>> = { herb: 'herb', ore: 'ore', fishing: 'fishing', fruit: 'fruit' };
 function make(region: RegionId): FindDef[] {
   const book = LORE[region]!, sets: Partial<Record<FindKindId, FindSet>> = Object.fromEntries(book.sets.map((s) => [s.kind, s]));
@@ -19,7 +21,7 @@ function make(region: RegionId): FindDef[] {
     const what = GATHERED[kind];
     if (what) { const list = book.yields[what], y: Yield = list[(n - 1) % list.length]!; return { ...at, name: y.name, text: { name: y.name }, yields: y }; }
     const text: FindText = texts?.[(n - 1) % texts.length] ?? { name: kind };
-    return { ...at, name: text.name, text, ...(kind === 'bees' ? { yields: book.yields.bees } : {}), ...(link ? { link: findId(region, kind === 'chart' ? 'cache' : 'chart', link) } : {}) };
+    return { ...at, name: text.name, text, ...(kind === 'bees' ? { yields: book.yields.bees } : {}), ...(link ? { link: findId(region, LEADS[kind] ?? 'chart', link) } : {}) };
   });
 }
 const all: readonly FindDef[] = FIND_REGIONS.flatMap(make);
