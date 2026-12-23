@@ -6,6 +6,7 @@ import type { ThingId } from '../vale/things.ts';
 import type { PersonId } from '../vale/people.ts';
 import type { AreaId } from '../vale/terrain.ts';
 import type { At } from './draft.ts';
+import type { HoldId } from '../war/types.ts';
 import type { RealmId, TaleId } from './ids.ts';
 import { giftsFor, type GearPay } from './rewards.ts';
 
@@ -30,7 +31,11 @@ export type TaleGoal = Stage & (
   /** Working on the thing brings them, one wave after the other. Whoever stays until the last one falls has done it. */
   | { t: 'defend'; thing: ThingId; waves: readonly (readonly EnemyId[])[]; level: number; label: string; area: PlaceId }
   /** Somebody walks there, and does not walk alone. */
-  | { t: 'escort'; who: PersonId; to: PlaceId; waves: readonly (readonly EnemyId[])[]; level: number; label: string; says?: string });
+  | { t: 'escort'; who: PersonId; to: PlaceId; waves: readonly (readonly EnemyId[])[]; level: number; label: string; says?: string }
+  /** That hold of the Host is free, by whoever's hand. */
+  | { t: 'hold'; id: HoldId; label: string }
+  /** Be anywhere on the ground of an area or a hold. */
+  | { t: 'enter'; area: PlaceId; label: string } | { t: 'enter'; hold: HoldId; label: string });
 
 export interface TaleDef {
   id: TaleId;
@@ -70,6 +75,8 @@ export const goalCountOf = (g: TaleGoal): number => ('count' in g ? g.count : 1)
 export const isLastWord = (g: TaleGoal): boolean => g.t === 'talk' && g.who === undefined;
 export const goalDone = (g: TaleGoal, have: number | undefined): boolean => isLastWord(g) || (have ?? 0) >= goalCountOf(g);
 export const isTaleReady = (t: TaleDef, parts: readonly number[]): boolean => t.goals.every((g, i) => goalDone(g, parts[i]));
+/** The hold a goal is about, if it is about one. */
+export const holdOfGoal = (g: TaleGoal): HoldId | null => (g.t === 'hold' ? g.id : g.t === 'enter' && 'hold' in g ? g.hold : null);
 /** Which stage it has come to. */
 export function stageOf(t: TaleDef, parts: readonly number[]): number {
   let at = Infinity;

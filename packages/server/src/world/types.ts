@@ -1,5 +1,6 @@
 import type { MobAffix, NodeId, NodeState, QuestDef, SiegeBracket, SiegeOutcome, SiegeState, WireModifier } from '@frontier/shared';
 import type { TownChange } from './settlements/types.ts';
+import type { WarChange } from './war/types.ts';
 
 /**
  * What the living world and its database have to agree on. The simulation never waits: every call
@@ -67,6 +68,8 @@ export interface WorldSnapshot {
   history?: readonly HistoryRecord[];
   /** Loading only: they are saved by `WorldStore.saveTowns`. */
   settlements?: TownChange;
+  /** The same for the holds of the Host: `WorldStore.saveWar`. */
+  war?: WarChange;
 }
 
 /** Things worth counting per node, for the dungeon master's view of the world. `detail` says which. */
@@ -95,6 +98,8 @@ export interface WorldStore {
   save(change: WorldSnapshot, characters?: readonly string[]): void;
   /** The same for settlements of the continent, which have a system of their own (world/settlements/run.ts). Whatever it is handed over with is one transaction. */
   saveTowns?(change: TownChange, characters?: readonly string[]): void;
+  /** And for the holds and the war parties on the road. No character is part of it. */
+  saveWar?(change: WarChange): void;
   /** Adds up. `node` is null for things that happened in the wilds. */
   count(kind: CounterKind, node: NodeId | null, detail?: string, by?: number): void;
 }

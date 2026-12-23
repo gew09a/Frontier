@@ -9,13 +9,13 @@ import type { Yard } from '../ways.ts';
 export interface HoldView { owner: 'host' | 'free'; strength: number }
 export interface WarFeed { /** This hold is different now. */ changed(id: string): void; dispose(): void }
 
-export function showHolds(defs: readonly HoldPlace[], stateOf: (id: string) => HoldView): WarFeed {
+export function showHolds(defs: readonly HoldPlace[], stateOf: (id: string) => HoldView | null): WarFeed {
   /** Which holds reach into a cell. A layout keeps within twice its radius, and twelve metres. */
   const near = new Map<number, HoldPlace[]>(), sorted = new Map<string, Map<number, Structure[]>>();
   const reach = (d: HoldPlace): number => d.r * 2.2 + 14;
   for (const d of defs) for (let j = cellOf(d.z - reach(d)); j <= cellOf(d.z + reach(d)); j++) for (let i = cellOf(d.x - reach(d)); i <= cellOf(d.x + reach(d)); i++) { const k = cellKey(i, j), l = near.get(k); if (l) l.push(d); else near.set(k, [d]); }
   const cellsOf = (d: HoldPlace): Map<number, Structure[]> => {
-    const s = stateOf(d.id), key = `${d.id}|${s.owner}|${s.strength}`; let known = sorted.get(key);
+    const s = stateOf(d.id); if (!s) return new Map(); const key = `${d.id}|${s.owner}|${s.strength}`; let known = sorted.get(key);
     if (!known) { known = new Map(); for (const q of holdLayout(d, s.owner, s.strength).structures) { const k = cellKey(cellOf(q.x), cellOf(q.z)), l = known.get(k); if (l) l.push(q); else known.set(k, [q]); } if (sorted.size > 80) sorted.delete(sorted.keys().next().value!); sorted.set(key, known); }
     return known;
   };
@@ -23,7 +23,7 @@ export function showHolds(defs: readonly HoldPlace[], stateOf: (id: string) => H
   structureFeed.add({
     id: 'war',
     structures: (cx, cz) => near.get(cellKey(cx, cz))?.flatMap((d) => cellsOf(d).get(cellKey(cx, cz)) ?? none) ?? none,
-    clears: (cx, cz) => { const l = near.get(cellKey(cx, cz)); if (!l) return []; const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M; return l.flatMap((d) => { const s = stateOf(d.id); return holdLayout(d, s.owner, s.strength).scatterCleared.filter((c) => Math.abs(c.x - x) < CELL_M / 2 + c.r && Math.abs(c.z - z) < CELL_M / 2 + c.r); }); },
+    clears: (cx, cz) => { const l = near.get(cellKey(cx, cz)); if (!l) return []; const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M; return l.flatMap((d) => { const s = stateOf(d.id); return !s ? [] : holdLayout(d, s.owner, s.strength).scatterCleared.filter((c) => Math.abs(c.x - x) < CELL_M / 2 + c.r && Math.abs(c.z - z) < CELL_M / 2 + c.r); }); },
     // Rough, because it is asked for the whole land at once: laying them all out would take seconds.
     yards: (): readonly Yard[] => defs.map((d) => ({ x: d.x, z: d.z, r: Math.min(26, d.r * 0.62), grade: 0.4 })),
   });
