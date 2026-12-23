@@ -1,4 +1,4 @@
-import { NODES, NODE_IDS, VALE_RESPAWNS, nodePoints, resolveCollisions } from '@frontier/shared';
+import { NODES, NODE_IDS, VALE_RESPAWNS, nodePoints, planOf, regionAt, resolveCollisions } from '@frontier/shared';
 import { beforeStone, nearestKnown } from '../world/aldermark/ways.ts';
 import type { Zone } from './zone.ts';
 
@@ -24,6 +24,9 @@ export function respawnPoint(zone: Zone, x: number, z: number, n: number, ways: 
     return fanOut(zone, near.x, near.z, near.yaw, n);
   }
   const stone = zone.life ? nearestKnown(ways, x, z) : undefined;
+  // A fire somebody keeps burning may be closer than the last stone one has touched.
+  const region = zone.realm ? regionAt(x, z) : null, fires = region ? planOf(region)?.wakes ?? [] : [], fire = fires.reduce<(typeof fires)[number] | null>((a, b) => (!a || Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a), null);
+  if (fire && (!stone || Math.hypot(fire.x - x, fire.z - z) < Math.hypot(stone.x - x, stone.z - z))) return fanOut(zone, fire.x, fire.z, fire.yaw, n);
   if (stone) { const at = beforeStone(stone); return fanOut(zone, at.x, at.z, at.yaw, n); }
   if (!living) return spawnPoint(zone, n);
   let best = NODES.dawnhold, bestD = Infinity;

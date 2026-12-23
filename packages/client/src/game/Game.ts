@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { BAR_ROW, BAR_SLOTS, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
@@ -108,9 +108,9 @@ export function createGame(o: GameOptions) {
     debugOverlay: () => o.onToggleDebug(),
     fly: () => intents.fly(),
   };
-  for (let slot = 1; slot <= 6; slot++) {
-    runAction[`slot${slot}` as ActionId] = () => intents.castSlot(slot);
-    runAction[`self${slot}` as ActionId] = () => intents.castSlotOnSelf(slot);
+  for (let i = 0; i < BAR_SLOTS; i++) {
+    runAction[`slot${i + 1}` as ActionId] = () => intents.useSlot(i);
+    if (i < BAR_ROW) runAction[`self${i + 1}` as ActionId] = () => intents.useSlot(i, true);
   }
 
   const input = createInput(o.canvas, bindings, {
@@ -267,12 +267,14 @@ export function createGame(o: GameOptions) {
       const t = state.target;
       ring.update(dt, t, t ? Math.max(0.75, (t.view?.radius ?? t.radius) * 1.25) : 1, t ? ringColor(t) : 0);
     } else { closeSeeThrough(); backdrop?.(dt, now / 1000); }
-    env?.update(dt, now / 1000, focus);
+    env?.update(dt, now / 1000, focus, camera);
     spent('env');
     modules.update(dt, now);
     spent('modules');
     renderer.render(elapsed);
     spent('render');
+    // Set down at the other end of a big land: the same cover as for a new one, until there is ground to stand on.
+    if (me && (env?.arrived ?? 1) < 1) { o.onTravel(zone, env!.arrived!); arriving = 2; }
     if (arriving > 0 && state.me && --arriving === 0) o.onEntered();
     if (freezeNext) { frozen = true; freezeNext = false; session.hold(true); }
   };

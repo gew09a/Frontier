@@ -44,7 +44,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   old_ferryman: { name: 'The Old Ferryman', title: 'Still on His Round', kind: 'brute', rank: 'champion', level: 14, body: 'drowned', scale: 1.7, tint: [WET, 0.5], abilities: ['e_sweep_round', 'e_drag_down', 'e_hook', 'e_frost_ring'], hide: 'mail', carries: 'chief' },
   // Rare ones. Nobody is sent after them.
   tethera: { name: 'Tethera', title: 'The Lost Bellwether', kind: 'brute', rank: 'elite', level: 9, body: 'ram', scale: 1.6, tint: ['#f0e6c8', 0.35], abilities: ['e_trample', 'e_sweep_round'], carries: 'chief', tough: 1.2 },
-  keelback: { name: 'Keelback', title: 'Somebody\'s Boat, Once', kind: 'brute', rank: 'elite', level: 12, body: 'boat_crab', scale: 1.2, abilities: ['e_sweep_round', 'e_heavy_blow'], hide: 'stone', carries: 'chief', tough: 1.2 },
+  keelback: { name: 'Keelback', title: 'Somebody\'s Boat, Once', kind: 'brute', rank: 'elite', level: 12, body: 'crab_giant', scale: 1.2, abilities: ['e_sweep_round', 'e_heavy_blow'], hide: 'stone', carries: 'chief', tough: 1.2 },
   wet_walter: { name: 'Wet Walter', title: 'Looking for His Hat', kind: 'fighter', rank: 'elite', level: 13, body: 'drowned', scale: 1.25, tint: ['#7fa0c0', 0.5], abilities: ['e_heavy_blow', 'e_drag_down'], hide: 'leather', carries: 'chief', tough: 1.2 },
 };
 

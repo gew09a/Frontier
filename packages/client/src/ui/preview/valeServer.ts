@@ -1,5 +1,5 @@
 import {
-  enderOf, goalCountOf, GOODS, itemPrice, itemWorth, LESSONS, lessonState, PEOPLE, TALE_IDS, TALES, taleGear, vendorGear,
+  enderOf, goalCountOf, GOODS, itemPrice, itemWorth, LESSONS, lessonState, PEOPLE, TALE_IDS, TALES, taleGifts, vendorGear,
   type PersonId, type Service, type TaleOffer, type WireTale,
 } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
@@ -57,7 +57,7 @@ export function serveVale(f: Fake): ValeServer {
   const trainer = (who: PersonId) => { state.trainer = people.get(who)!.id; bus.emit({ e: 'local:trainer' }); };
 
   Object.assign(intents, {
-    quest(action: 'accept' | 'abandon' | 'turnin', id: string) {
+    quest(action: 'accept' | 'abandon' | 'turnin', id: string, rewardChoice = 0) {
       later(() => {
         const d = TALES[id]!, rest = mine.log.filter((t) => t.id !== id);
         if (action === 'accept') know([...rest, wire(id, d.goals.every((g) => g.t === 'talk') ? 'ready' : 'active')]);
@@ -65,7 +65,7 @@ export function serveVale(f: Fake): ValeServer {
         else {
           know(rest, new Set(mine.done).add(id));
           bus.emit({ e: 'xp', amt: d.rewards.xp, reason: 'quest' });
-          const gear = taleGear(d, cls());
+          const gear = taleGifts(d, cls())[rewardChoice];
           let goods = state.inv.goods;
           for (const [g, n] of Object.entries(d.rewards.goods ?? {})) goods = { ...goods, [g]: (goods[g] ?? 0) + n };
           bus.emit({ e: 'loot', items: gear ? [gear] : [], coins: d.rewards.coins, goods: d.rewards.goods ?? {}, from: 'quest' });
@@ -100,7 +100,7 @@ export function serveVale(f: Fake): ValeServer {
       later(() => {
         const l = LESSONS[cls()].find((x) => x.abil === abil && lessonState(x, state.self.known, state.me.level, state.inv.coins) === 'open');
         if (!l) { refuse('Not yet.'); return; }
-        state.self = { ...state.self, known: { ...state.self.known, [abil]: l.rank } };
+        f.teach({ [abil]: l.rank });
         inv({ coins: state.inv.coins - l.cost });
         bus.emit({ e: 'learned', abil, rank: l.rank });
       });

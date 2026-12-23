@@ -103,7 +103,7 @@ export function growCell(land: GrowthLand, cx: number, cz: number, clear?: Clear
 // ── Things that belong together ──────────────────────────────────────────────────
 
 type Piece = readonly [kind: ScatterKind, dx: number, dz: number, yaw: number, s: number];
-export const SETS: Readonly<Record<SetId, { /** Metres it takes up. */ r: number; lay(r: () => number): Piece[] }>> = {
+export const GROWTH_SETS: Readonly<Record<SetId, { /** Metres it takes up. */ r: number; lay(r: () => number): Piece[] }>> = {
   // It lies as it fell: the skull, a bent neck, a cage of ribs one can walk through, and the tail.
   dragon: { r: 27, lay(r) {
     const out: Piece[] = [], bend = (r() - 0.5) * 0.9, big = 0.9 + r() * 0.35, at = (t: number): readonly [number, number, number] => { const a = bend * t * t * Math.sign(t); return [Math.sin(a) * 23 * Math.abs(t) * Math.sign(t), Math.cos(a) * 23 * t, a]; };
@@ -148,9 +148,9 @@ function setsNear(land: GrowthLand, x: number, z: number, r: number, clear?: Cle
     if (!odds) continue;
     let q = roll(i, k, 23), id: SetId | null = null;
     for (const [s, w] of odds) { if (q < w) { id = s; break; } q -= w; }
-    if (!id || land.water(sx, sz) || land.road(sx, sz) < SETS[id].r * 0.6 || slopeAt(land, sx, sz) > 0.35 || (clear && !clear(sx, sz, SETS[id].r))) continue;
+    if (!id || land.water(sx, sz) || land.road(sx, sz) < GROWTH_SETS[id].r * 0.6 || slopeAt(land, sx, sz) > 0.35 || (clear && !clear(sx, sz, GROWTH_SETS[id].r))) continue;
     const rnd = mulberry32(hash(i, k, 24)), turn = roll(i, k, 25) * Math.PI * 2, c = Math.cos(turn), s = Math.sin(turn);
-    out.push({ x: sx, z: sz, r: SETS[id].r, parts: SETS[id].lay(rnd).map(([kind, dx, dz, yaw, size]) => prop(kind, sx + dx * c + dz * s, sz + dz * c - dx * s, size, yaw + turn, Math.floor(rnd() * 1e9))) });
+    out.push({ x: sx, z: sz, r: GROWTH_SETS[id].r, parts: GROWTH_SETS[id].lay(rnd).map(([kind, dx, dz, yaw, size]) => prop(kind, sx + dx * c + dz * s, sz + dz * c - dx * s, size, yaw + turn, Math.floor(rnd() * 1e9))) });
   }
   return out;
 }

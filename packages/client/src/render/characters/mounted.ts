@@ -21,7 +21,9 @@ export function mountUp(rider: FrontierCharacter, riderDef: string, mount: Front
   mount.object.position.copy(person.position); mount.object.rotation.copy(person.rotation);
   person.position.set(0, 0, 0); person.rotation.set(0, 0, 0);
   mount.object.add(person); home?.add(mount.object);
-  rider.ride(ridingPose(riderDef, definitionFor(riderDef, 'player').rig), mount.flight ?? undefined);
+  // People in clothes know how to sit from what is in their hands; anybody else sits as if his were empty.
+  const { anim, rig } = definitionFor(riderDef, 'player');
+  rider.ride(anim.saddle ?? ridingPose('fists', rig), mount.flight ?? undefined);
   const sit = (): void => {
     if (!mount.bonePlace('seat', seat, turn)) return;
     person.position.copy(seat).add(up.set(0, SEAT.cushion - rider.hipHeight, 0).applyQuaternion(turn));
@@ -31,9 +33,8 @@ export function mountUp(rider: FrontierCharacter, riderDef: string, mount: Front
   return {
     ...rider,
     rider, mount, object: mount.object, height: Math.max(mount.height, seat.y + rider.height - rider.hipHeight + SEAT.cushion), radius: mount.radius,
-    triangles: rider.triangles + mount.triangles,
     // Getters do not survive a spread.
-    get winding() { return rider.winding; }, get footfalls() { return mount.footfalls; }, get flight() { return mount.flight; },
+    get triangles() { return rider.triangles + mount.triangles; }, get dressing() { return rider.dressing; }, get winding() { return rider.winding; }, get footfalls() { return mount.footfalls; }, get flight() { return mount.flight; }, get wingbeats() { return mount.wingbeats; }, wings: mount.wings,
     setHighlight(on) { rider.setHighlight(on); mount.setHighlight(on); },
     setStealthTint(c) { rider.setStealthTint(c); mount.setStealthTint(c); },
     setDead(on, instant) { rider.setDead(on, instant); mount.setDead(on, instant); },

@@ -1,0 +1,191 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { STUB_LAND, type Land } from '@frontier/shared';
+import { finish } from '../src/steps.ts';
+import { PRACTICE_LAND } from '../src/preview/practice-land.ts';
+import { createBuilder, newArrays } from '../src/render/env/continent/build.ts';
+import { dayClock, hourAt, newHour } from '../src/render/env/continent/day.ts';
+import { structureFeed, type Built } from '../src/render/env/continent/feed.ts';
+import { FLAT, LEVELS, NODES, ORIGIN, QUADS, RIM, SIDE, across, cellOf, chunkIndex, columnOf, levelOf, nodeId, rowOf, sizeOf } from '../src/render/env/continent/grid.ts';
+import { createLabour } from '../src/render/env/continent/labour.ts';
+import { createModels } from '../src/render/env/continent/models.ts';
+import { createBuiltView } from '../src/render/env/continent/built.ts';
+import { createMoodMix } from '../src/render/env/continent/moods.ts';
+import { newPlanted, plantFar, plantNear } from '../src/render/env/continent/planting.ts';
+import { createSelection, reachOf } from '../src/render/env/continent/select.ts';
+import { createTerrain } from '../src/render/env/continent/terrain.ts';
+import { createWorkshop } from '../src/render/env/continent/workshop.ts';
+
+const chunkAt = (level: number, x: number, z: number): number => nodeId(level, Math.floor((x - ORIGIN) / sizeOf(level)), Math.floor((z - ORIGIN) / sizeOf(level)));
+const corner = (id: number): [number, number, number] => { const l = levelOf(id), s = sizeOf(l); return [ORIGIN + columnOf(id, l) * s, ORIGIN + rowOf(id, l) * s, cellOf(l)]; };
+
+describe('the grid', () => {
+  it('numbers every chunk once, and back', () => {
+    let n = 0;
+    for (let l = 0; l < LEVELS; l++) for (const [i, j] of [[0, 0], [across(l) - 1, 0], [0, across(l) - 1], [across(l) - 1, across(l) - 1]] as const) { const id = nodeId(l, i, j); expect([levelOf(id), columnOf(id, l), rowOf(id, l)]).toEqual([l, i, j]); }
+    for (let l = 0; l < LEVELS; l++) n += across(l) ** 2;
+    expect(n).toBe(NODES);
+  });
+  it('splits squares along the diagonal feet walk on', () => {
+    const idx = chunkIndex(), a = 3 * SIDE + 5, seen = new Set<string>();
+    for (let t = 0; t < QUADS * QUADS * 6; t += 3) { const tri = [idx[t]!, idx[t + 1]!, idx[t + 2]!]; if (tri.includes(a) && tri.includes(a + SIDE + 1)) seen.add(tri.join()); }
+    expect(seen.size).toBe(2);
+    expect(Math.max(...idx)).toBe(FLAT + RIM - 1);
+  });
+});
+
+describe('a chunk', () => {
+  const land = PRACTICE_LAND, builder = createBuilder(land), out = newArrays();
+  it('near the eye is exactly the ground feet stand on', () => {
+    for (const [x, z] of [[-2200, 1300], [1150, -200], [-4000, -1700], [3000, 2900]] as const) {
+      const id = chunkAt(0, x, z), [x0, z0, cell] = corner(id);
+      finish(builder.build(id, out));
+      for (let j = 0; j < SIDE; j += 7) for (let i = 0; i < SIDE; i += 7) expect(out.h[(j * SIDE + i) * 2]).toBeCloseTo(land.height(x0 + i * cell, z0 + j * cell), 3);
+      expect(out.lo).toBeLessThanOrEqual(out.hi);
+    }
+  }, 60_000);
+  it('knows how the next coarser grid would draw it', () => {
+    const id = chunkAt(1, 600, 300);
+    finish(builder.build(id, out));
+    const h = (i: number, j: number, k: 0 | 1): number => out.h[(j * SIDE + i) * 2 + k]!;
+    for (const [i, j] of [[4, 6], [20, 32]] as const) expect(h(i, j, 1)).toBe(h(i, j, 0));
+    expect(h(5, 6, 1)).toBeCloseTo((h(4, 6, 0) + h(6, 6, 0)) / 2, 3);
+    expect(h(4, 7, 1)).toBeCloseTo((h(4, 6, 0) + h(4, 8, 0)) / 2, 3);
+    expect(h(5, 7, 1)).toBeCloseTo((h(4, 6, 0) + h(6, 8, 0)) / 2, 3);
+    // And the coarser chunk does draw it that way.
+    const [x0, z0, cell] = corner(id), at = out.h.slice(), up = chunkAt(2, x0 + 1, z0 + 1), [px, pz, pc] = corner(up);
+    finish(builder.build(up, out));
+    const u = (x0 + 8 * cell - px) / pc, v = (z0 + 10 * cell - pz) / pc;
+    expect(out.h[(v * SIDE + u) * 2]).toBeCloseTo(at[(10 * SIDE + 8) * 2 + 1]!, 3);
+  }, 60_000);
+  it('has water where the land has some, at its level', () => {
+    const id = chunkAt(0, -900, -2700), [x0, z0, cell] = corner(id);
+    finish(builder.build(id, out));
+    expect(out.wet).toBeGreaterThan(0);
+    for (let j = 0; j < SIDE; j += 8) for (let i = 0; i < SIDE; i += 8) { const w = land.water(x0 + i * cell, z0 + j * cell), v = j * SIDE + i; if (w) expect(out.level[v * 2]).toBeCloseTo(w.level, 2); }
+    finish(builder.build(chunkAt(0, -2500, 1300), out));
+    expect(out.sunk).toBe(false);
+  }, 60_000);
+  it('out at sea is nothing but sea', () => {
+    finish(builder.build(nodeId(0, 1, 1), out));
+    expect(out.sunk).toBe(true);
+    expect(out.wet).toBe(QUADS * QUADS * 6);
+  }, 60_000);
+});
+
+describe('what is drawn from where', () => {
+  const all = createSelection(() => 88);
+  for (let id = 0; id < NODES; id++) all.built(id, 0, 40);
+  it('covers the whole square once, finer near than far', () => {
+    for (const [x, y, z] of [[0, 5, 0], [-2200, 40, 1300], [4000, 900, -4000]] as const) {
+      all.update(x, y, z);
+      let area = 0;
+      for (let i = 0; i < all.count; i++) area += sizeOf(levelOf(all.drawn[i]!)) ** 2;
+      expect(area).toBe(sizeOf(LEVELS - 1) ** 2);
+      expect(all.wantedCount).toBe(0);
+      for (let i = 0; i < all.count; i++) { const id = all.drawn[i]!, l = levelOf(id); if (l > 0) expect(all.distance(id)).toBeGreaterThanOrEqual(reachOf(l - 1, 88)); }
+    }
+    all.update(-2200, 5, 1300);
+    expect(levelOf(all.drawn.subarray(0, all.count).find((id) => { const [x, z] = corner(id), s = sizeOf(levelOf(id)); return x <= -2200 && z <= 1300 && x + s > -2200 && z + s > 1300; })!)).toBe(0);
+    // From high above nobody needs the finest.
+    all.update(-2200, 700, 1300);
+    for (let i = 0; i < all.count; i++) expect(levelOf(all.drawn[i]!)).toBeGreaterThan(0);
+  });
+  it('never leaves a hole while pieces are missing', () => {
+    const s = createSelection(() => 88);
+    s.update(0, 5, 0);
+    expect(s.count).toBe(0); expect(levelOf(s.wanted[0]!)).toBe(LEVELS - 1);
+    for (let k = 0; k < 60; k++) {
+      s.update(0, 5, 0);
+      if (!s.wantedCount) break;
+      if (k > 0) { let area = 0; for (let i = 0; i < s.count; i++) area += sizeOf(levelOf(s.drawn[i]!)) ** 2; expect(area).toBe(sizeOf(LEVELS - 1) ** 2); }
+      s.built(s.wanted[0]!, 0, 40);
+    }
+  });
+});
+
+/** Everything of a flight that does not need a graphics card. */
+const pilot = (land: Land) => {
+  const labour = createLabour(createWorkshop(land), null), terrain = createTerrain(labour);
+  return { labour, terrain, fly(eye: THREE.Vector3, ms: number): number { terrain.look(eye); terrain.order(); const t = performance.now(); labour.work(t + ms, false); return performance.now() - t; } };
+};
+
+describe('a long flight', () => {
+  it('keeps to a fixed number of buffers, and everything goes when it ends', () => {
+    const { terrain, labour, fly } = pilot(STUB_LAND), eye = new THREE.Vector3(), geos = new Set<unknown>();
+    let most = 0;
+    for (let k = 0; k < 1500; k++) {
+      // Two minutes at 120 m/s and more, from one corner to the other and back.
+      const t = k / 1500, a = Math.min(1, t * 2) - Math.max(0, t * 2 - 1);
+      eye.set(-4600 + 9200 * a, 220 + 120 * Math.sin(k * 0.02), -4300 + 8600 * a);
+      fly(eye, 8);
+      for (const o of terrain.object.children) geos.add((o as THREE.Mesh).geometry);
+      most = Math.max(most, terrain.stats.slots);
+    }
+    expect(terrain.stats.built).toBeGreaterThan(200);
+    expect(most).toBeLessThanOrEqual(176);
+    expect(geos.size).toBe(terrain.stats.slots + terrain.stats.ponds);
+    let gone = 0;
+    for (const g of geos) (g as THREE.BufferGeometry).addEventListener('dispose', () => { gone++; });
+    terrain.dispose(); labour.dispose();
+    expect(gone).toBe(geos.size);
+  }, 120_000);
+  it('works in slices', () => {
+    const { terrain, labour, fly } = pilot(PRACTICE_LAND), eye = new THREE.Vector3(-2200, 60, 1300), took: number[] = [];
+    for (let k = 0; k < 400; k++) took.push(fly(eye, 1.8));
+    took.sort((a, b) => a - b);
+    // One slow slice is the machine's; the usual one keeps its budget.
+    expect(took[Math.floor(took.length * 0.9)]!).toBeLessThan(6);
+    expect(terrain.stats.built).toBeGreaterThan(0);
+    terrain.dispose(); labour.dispose();
+  }, 60_000);
+});
+
+describe('woods as cards', () => {
+  it('the same trees as up close, and groves only where there is a wood', () => {
+    const trees = (cx: number, cz: number) => PRACTICE_LAND.scatter(cx, cz), a = finish(plantNear(PRACTICE_LAND, trees, -9, -3, newPlanted(false)));
+    let tall = 0;
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) tall += trees(-36 + i, -12 + j).filter((p) => p.h > 3).length;
+    expect(a.count).toBe(tall);
+    for (let i = 0; i < a.count; i++) expect(a.what[i * 4]!).toBeLessThan(a.subjects.length);
+    expect(finish(plantFar(PRACTICE_LAND, 3, 2, newPlanted(true))).count).toBeLessThan(finish(plantFar(PRACTICE_LAND, -3, -1, newPlanted(true))).count);
+  }, 60_000);
+});
+
+describe('buildings', () => {
+  it('come and go with what the sources say', () => {
+    const models = createModels(), view = createBuiltView(models, () => 3), eye = new THREE.Vector3(10, 5, 10), house = (x: number, seed: number): Built => ({ kind: 'cottage', x, z: 20, yaw: 0, s: 1, seed });
+    let list = [house(20, 1), house(40, 2)];
+    structureFeed.add({ id: 'test', structures: (cx, cz) => (cx === 0 && cz === 0 ? list : []), clears: (cx, cz) => (cx === 0 && cz === 0 ? [{ x: 20, z: 20, r: 8 }] : []) });
+    view.look(eye); while (view.work(Infinity)) { /* all of it */ }
+    expect(view.standing.size).toBe(2);
+    expect(view.free(22, 22, 1)).toBe(false); expect(view.free(60, 60, 1)).toBe(true);
+    const kept = [...view.standing].find((t) => t.x === 40)!;
+    list = [house(40, 2), house(50, 3)];
+    structureFeed.invalidate(0, 0);
+    // The old one sinks before it is gone, the new one rises.
+    expect(view.standing.size).toBe(2); expect(view.standing.has(kept)).toBe(true); expect(models.items.size).toBe(3);
+    for (let i = 0; i < 80; i++) view.update(0.1);
+    expect(models.items.size).toBe(2);
+    view.look(new THREE.Vector3(5000, 5, 5000));
+    expect(models.items.size).toBe(0);
+    structureFeed.remove('test'); view.dispose(); models.dispose();
+  });
+});
+
+describe('light', () => {
+  it('goes round once a day, and is never flatter than shadows can stand', () => {
+    const h = newHour();
+    for (let i = 0; i < 480; i++) { hourAt(i / 480, h); expect(h.light.length()).toBeCloseTo(1, 5); expect(h.light.y).toBeGreaterThan(0.3); expect(h.strength).toBeGreaterThanOrEqual(0); expect(h.strength).toBeLessThanOrEqual(1); }
+    expect(hourAt(0.5, h).day).toBe(1); expect(hourAt(0, h).day).toBe(0);
+    let light = 0; for (let i = 0; i < 480; i++) if (hourAt(i / 480, h).day > 0.5) light++;
+    expect(light / 480).toBeGreaterThan(0.6);
+    dayClock.fixed = 0.3; expect(dayClock.now()).toBe(0.3); dayClock.fixed = null;
+  });
+  it('turns from one country into the next while one travels', () => {
+    const mix = createMoodMix((x) => (x < 0 ? 'hollowdown' : 'gloamwood')), at = (x: number): number => { for (let i = 0; i < 100; i++) mix.update(0.2, x, 0, 0); return mix.now.sunI; };
+    const down = at(-800), mid = at(0), dark = at(800);
+    expect(mid).toBeLessThan(down); expect(mid).toBeGreaterThan(dark);
+    expect(mix.home).toBe('gloamwood');
+  });
+});

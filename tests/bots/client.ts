@@ -30,6 +30,8 @@ export interface BotOptions {
   jitterMs?: number;
   /** Remember only about this many of the last messages and events. Default: everything, which is what tests want. */
   keep?: number;
+  /** How long to wait for the world. Default: 5 s. */
+  joinTimeoutMs?: number;
   /** Has this process just been standing still for longer than any connection is allowed to? */
   frozen?: () => boolean;
 }
@@ -390,7 +392,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
       wake();
       reject(new Error(`closed before joining: ${code} ${closed.reason}`));
     });
-    waitFor('welcome and first snapshot', () => id !== 0 && lastSnap !== null).then(() => resolve(bot), reject);
+    waitFor('welcome and first snapshot', () => id !== 0 && lastSnap !== null, opts.joinTimeoutMs).then(() => resolve(bot), reject);
   });
 }
 

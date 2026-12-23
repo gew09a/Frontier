@@ -80,3 +80,15 @@ Milestones run strictly in order. A milestone is done only when its command has 
 - [x] Trees 16–40 m high, boughs above the camera, undergrowth between them; the ground around the character visible at every zoom and angle
 - [x] No place on the ground or on the map is a circle
 - [x] Frame cost and loading time measured against the version before
+
+## M9 — Talents, action bar, gear (owner's request, 2026-12-22)
+**Verify:** `npm run verify`
+- [x] Levels to 50. One talent point per level from 5 on; three trees per class with a role each; talents that change abilities, that grant new ones, and one last talent each
+- [x] One place where an ability is worked out for a character (`resolveAbility`), used by server, prediction, tooltips and bots
+- [x] Spellbook, talent window, two rows of twelve on the bar with drag and drop, kept per character
+- [x] Sixteen places for gear; cloth, leather, mail; fifteen kinds of weapons; items made to a budget; sets and named things
+- [x] What is worn is seen on the character, by everybody, piece by piece
+- [x] Characters from before keep every item, lesson and level (migrations 008 and 009 on a database of the version before)
+- [x] Fights in Briarvale last as long as they did
+
+What follows is planned in `docs/BIG_WORLD.md`: a continent of 10 by 10 km to level 50, a second zone with the first dungeon, cities that grow and can be run by a player.

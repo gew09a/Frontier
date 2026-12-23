@@ -7,7 +7,7 @@ import type { TaleStatus } from './tales.ts';
  */
 export type TalkRow = { readonly t: 'tale'; readonly id: string; readonly status: TaleStatus } | { readonly t: 'service'; readonly what: Service };
 
-const ORDER: readonly TaleStatus[] = ['ready', 'available', 'active', 'full', 'level'];
+const ORDER: readonly TaleStatus[] = ['ready', 'available', 'active', 'full', 'level', 'resting'];
 /** Most urgent first; otherwise in the order they were told. */
 export function talkRows(offers: readonly { offer: TaleOffer; status: TaleStatus | null }[], services: readonly Service[]): TalkRow[] {
   const tales = offers.flatMap(({ offer, status }): Extract<TalkRow, { t: 'tale' }>[] => (status ? [{ t: 'tale', id: offer.id, status }] : []));
@@ -42,6 +42,7 @@ export const SERVICE_TEXT: Readonly<Record<Service, { say: string; note: string 
   trade: { say: 'Show me your wares', note: '' },
   train: { say: 'Teach me', note: '' },
   rest: { say: 'A room for the night', note: `${Math.round((xpMult - 1) * 100)}% more experience from kills for ${Math.round(durationMs / 60_000)} minutes. Free` },
+  lead: { say: 'I am ready. Lead on', note: 'Stay close. They stop when you fall behind' },
   travel: { say: 'Take me down the Dawnhold Road', note: 'Out of the vale, into Hollowdown' },
 };
 

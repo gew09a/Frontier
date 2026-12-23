@@ -1,12 +1,17 @@
+import { BEAST_BANK } from './beasts.ts';
+import { MONSTER_BANK } from './bestiary.ts';
 import { finish, seamless, track, type Track } from './dsp.ts';
 import * as B from './recipes/bow.ts';
 import * as E from './recipes/enemy.ts';
 import * as L from './recipes/land.ts';
 import * as M from './recipes/magic.ts';
 import * as H from './recipes/melee.ts';
+import * as S from './recipes/skills.ts';
 import * as T from './recipes/throats.ts';
 import * as V from './recipes/vale.ts';
+import * as G from './recipes/wear.ts';
 import * as W from './recipes/world.ts';
+import { WEATHER_BANK } from './weather.ts';
 
 export type BusName = 'sfx' | 'ui' | 'ambience';
 export interface SoundDef {
@@ -45,6 +50,13 @@ export const BANK = {
   ice_nova: def(M.iceNova, 1.2, -11, 5, { takes: 2 }), ice_shatter: def(M.iceShatter, 0.8, -21, 2, { takes: 2 }), ice_hit: def(M.iceHit, 0.35, -18, 2),
   heal_cast: def(M.healCast, 2.4, -26, 2, { takes: 1, loop: 0.3 }), heal: def(M.heal, 1.3, -17, 3), renew: def(M.renew, 0.9, -20, 2, one), hot_tick: def(M.hotTick, 0.5, -32, 0, { takes: 5 }), dot_tick: def(M.dotTick, 0.16, -31, 0),
   interrupt: def(M.interrupt, 1.2, -11.5, 5, one), interrupt_far: def(M.interruptFar, 0.5, -17, 3), fizzle: def(M.fizzle, 0.2, -25, 1),
+  // What comes with later lessons and talents
+  war_cry: def(S.warCry, 0.85, -13.5, 4, { reach: 15 }), brace: def(S.brace, 0.6, -16, 3), stone_rise: def(S.stoneRise, 1.2, -11.5, 5, { takes: 1, reach: 16 }), whirl: def(S.whirl, 0.5, -18, 2, { takes: 4 }), rip: def(S.ripOpen, 0.6, -11.5, 4),
+  ward_up: def(S.wardUp, 0.9, -18, 3, { takes: 2 }), ward_break: def(S.wardBreak, 0.7, -14.5, 4, { takes: 2 }), hush: def(S.hush, 0.36, -14.5, 4, one), lullaby: def(S.lullaby, 1.3, -18, 3, one), clear_mind: def(S.clearMind, 1.3, -19, 3, one),
+  flame_breath: def(S.flameBreath, 0.9, -11.5, 5, { takes: 2, reach: 15 }), stoke: def(S.stoke, 0.8, -15.5, 3, one), frost_fall: def(S.frostFall, 1.3, -14, 4, { takes: 1, reach: 14 }), freeze: def(S.freeze, 0.95, -12, 4, { takes: 2 }),
+  star_open: def(S.starOpen, 1.2, -12.5, 5, { takes: 1, reach: 18 }), star_close: def(S.starClose, 1.3, -10.5, 5, { takes: 1, reach: 20 }), lantern: def(S.lantern, 1.5, -14.5, 4, { takes: 1, reach: 16 }),
+  trap_set: def(S.trapSet, 0.3, -18, 3, one), trap_snap: def(S.trapSnap, 0.5, -12, 4), smoke: def(S.smoke, 1.05, -15.5, 3, one), breath_in: def(S.breathIn, 0.75, -17, 3, one), through_shot: def(S.throughShot, 0.85, -10.8, 5, { takes: 2, reach: 18 }),
+  knife: def(S.knife, 0.2, -20, 2, { takes: 5 }), grow: def(S.grow, 0.9, -15.5, 3, { takes: 2, reach: 14 }), call_dog: def(S.callDog, 0.42, -16.5, 3, { takes: 2, reach: 18 }), hound: def(S.hound, 0.24, -16, 3, { takes: 5 }), pale_hounds: def(S.paleHounds, 1.8, -13.5, 5, { takes: 1, reach: 22 }),
   // Enemies
   bark_skirmisher: def(E.barkSkirmisher, 0.4, -17, 2, { takes: 4 }), bark_cultist: def(E.barkCultist, 0.5, -19, 2), bark_brute: def(E.barkBrute, 0.95, -13.5, 3, { reach: 15 }), bark_champion: def(E.barkChampion, 1.2, -12.5, 4, { takes: 2, reach: 18 }), bark_cinder: def(E.barkCinder, 0.24, -20, 1),
   taunt: def(E.tauntRoar, 0.7, -14, 4), slam: def(E.slam, 1.5, -10, 5, { takes: 2, reach: 18 }), boulder_air: def(E.boulderAir, 0.46, -18, 3, { takes: 1, reach: 14 }), boulder_hit: def(E.boulderHit, 1.2, -11, 5, { takes: 2, reach: 16 }),
@@ -69,6 +81,8 @@ export const BANK = {
   // Hands and things
   coin_clink: def(L.coinClink, 0.36, -21, 3), goods_take: def(L.goodsTake, 0.24, -19, 2), eat: def(L.eat, 0.85, -18.5, 2, { takes: 2, reach: 7 }), drink: def(L.drink, 0.7, -19, 3, { takes: 2, reach: 7 }), learned: def(L.learned, 2.0, -15, 5, one), discovered: def(L.discovered, 2.2, -16, 4, one), tale_paid: def(L.talePaid, 1.4, -15.5, 5, one),
   hen: def(L.hen, 0.6, -20, 3, { takes: 2 }), snare: def(L.snare, 0.4, -14.5, 3, one), douse: def(L.douse, 1.1, -19, 3, one), petal: def(L.petal, 1.1, -22, 3, one), eggs_burn: def(L.eggsBurn, 1.0, -17, 3, { takes: 2 }), crate: def(L.crate, 0.45, -15, 3, { takes: 2 }), grave_rest: def(L.graveRest, 1.9, -18, 4, one),
+  // Putting things on
+  wear_cloth: def(G.wearCloth, 0.5, -24, 2), wear_leather: def(G.wearLeather, 0.45, -21.5, 2), wear_mail: def(G.wearMail, 0.5, -20.5, 2), wear_blade: def(G.wearBlade, 0.75, -20.5, 2, { takes: 2 }), wear_wood: def(G.wearWood, 0.3, -20, 2), wear_jewel: def(G.wearJewel, 0.5, -24, 2, { takes: 2 }), wear_off: def(G.wearOff, 0.35, -24, 1),
   // World and body
   step_grass: def(W.stepGrass, 0.16, -27, 0, { takes: 6, reach: 6 }), step_ash: def(W.stepAsh, 0.16, -26, 0, { takes: 6, reach: 6 }), step_stone: def(W.stepStone, 0.14, -22.5, 0, { takes: 6, reach: 7 }), step_dirt: def(W.stepDirt, 0.15, -23.5, 0, { takes: 6, reach: 6 }), step_heavy: def(W.stepHeavy, 0.3, -21, 1, { takes: 4, reach: 9 }),
   step_skitter: def(L.stepSkitter, 0.12, -29, 0, { takes: 5, reach: 7 }), step_paw: def(L.stepPaw, 0.13, -26, 0, { takes: 5, reach: 6 }), step_wet: def(L.stepWet, 0.13, -26, 0, { takes: 5, reach: 6 }), step_bone: def(L.stepBone, 0.12, -26, 0, { takes: 5, reach: 7 }),
@@ -78,6 +92,9 @@ export const BANK = {
   cold_wind: def(L.coldWind, 12, -25, 1, { takes: 1, loop: 1.5, bus: 'ambience' }), tree_wind: def(L.treeWind, 9, -30, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), hearth: def(L.hearth, 10, -22, 1, { takes: 1, loop: 1, bus: 'ambience' }), lake_lap: def(L.lakeLap, 9, -28, 1, { takes: 1, loop: 1.2, bus: 'ambience' }),
   crow: def(L.crow, 1.4, -23, 1, { takes: 4, bus: 'ambience', reach: 30 }), owl: def(L.owl, 1.0, -26, 1, { takes: 2, bus: 'ambience', reach: 30 }), creak: def(L.creak, 1.0, -26, 1, { bus: 'ambience', reach: 22 }), far_bell: def(L.farBell, 3.8, -24, 1, { takes: 1, bus: 'ambience', reach: 60 }), far_frog: def(L.farFrog, 0.9, -26, 1, { bus: 'ambience', reach: 26 }), whisper: def(L.whisper, 1.7, -26, 1, { bus: 'ambience', reach: 20 }), drip: def(L.drip, 0.4, -27, 1, { bus: 'ambience', reach: 18 }),
   wind: def(W.windLoop, 9, -30, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), volcano: def(W.volcanoLoop, 11, -25, 1, { takes: 1, loop: 1.5, bus: 'ambience' }),
+  ...BEAST_BANK,
+  ...MONSTER_BANK,
+  ...WEATHER_BANK,
 } as const satisfies Record<string, SoundDef>;
 
 export type SoundName = keyof typeof BANK;

@@ -1,0 +1,23 @@
+import type { ArmorClass, GearRole, GearSlot, ItemInstance, ItemStats, Rarity } from '../items/types.ts';
+import type { Goods } from '../data/goods.ts';
+
+/** What client and server tell each other about gear. */
+export type GearClientMsg =
+  /** `place`: which finger, or which of the two trinkets. Left out: wherever it makes most sense. */
+  | { t: 'equip'; uid: string; place?: GearSlot }
+  /** `at`: where in the bag it should land. */
+  | { t: 'unequip'; slot: GearSlot; at?: number }
+  /** One ring for the other. */
+  | { t: 'swapWorn'; a: GearSlot; b: GearSlot }
+  | { t: 'destroyItem'; uid: string }
+  /** Onto another item: they trade places. Onto an empty square: to the end. */
+  | { t: 'moveItem'; uid: string; to: number }
+  | { t: 'sortBag' };
+
+export type GearDevCommand =
+  /** `base`: what it is (ITEM_BASES), or the id of something made by hand (UNIQUES); then the rest is ignored. */
+  | { k: 'giveItem'; base: string; ilvl: number; rarity?: Rarity }
+  /** A whole outfit of one level and rarity, put on at once. What was worn goes into the bag, or is gone if that is full. `set`: a matching suit from SETS instead. */
+  | { k: 'giveSet'; ilvl: number; rarity: Rarity; role?: GearRole; armor?: ArmorClass; set?: string };
+
+export interface InventoryState { bag: ItemInstance[]; gear: Record<GearSlot, ItemInstance | null>; /** What all of it gives together, sets included. Ratings, not shares. */ total: ItemStats; /** Copper. */ coins: number; /** Good → how many. Never zero. */ goods: Goods }

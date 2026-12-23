@@ -50,7 +50,7 @@ async function leaveWorld(page: Page): Promise<void> {
 }
 const progress = (page: Page) => read(page, (d) => ({
   name: d.player!.name, classId: d.player!.classId, level: d.player!.level, xp: d.player!.xp,
-  weapon: d.inventory!.gear.weapon?.uid ?? null, bag: d.inventory!.bag.map((i) => i.uid).sort(),
+  weapon: d.inventory!.gear.mainhand?.uid ?? null, bag: d.inventory!.bag.map((i) => i.uid).sort(),
 }));
 
 test.describe.serial('M3 accounts and characters', () => {
@@ -81,12 +81,12 @@ test.describe.serial('M3 accounts and characters', () => {
     await page.evaluate(() => {
       const d = window.__GAME_DEBUG__!;
       d.dev({ k: 'level', level: 4 });
-      d.dev({ k: 'giveItem', base: 'sword', ilvl: 5 });
-      d.dev({ k: 'giveItem', base: 'charm', ilvl: 5 });
+      d.dev({ k: 'giveItem', base: 'sword', ilvl: 3 });
+      d.dev({ k: 'giveItem', base: 'charm', ilvl: 3 });
     });
     await expect.poll(() => read(page, (d) => d.inventory!.bag.length)).toBe(2);
-    await page.evaluate(() => { const d = window.__GAME_DEBUG__!; d.equip(d.inventory!.bag.find((i) => i.slot === 'weapon')!.uid); });
-    await expect.poll(() => read(page, (d) => d.inventory!.gear.weapon?.slot)).toBe('weapon');
+    await page.evaluate(() => { const d = window.__GAME_DEBUG__!; d.equip(d.inventory!.bag.find((i) => i.slot === 'mainhand')!.uid); });
+    await expect.poll(() => read(page, (d) => d.inventory!.gear.mainhand?.slot)).toBe('mainhand');
     // Experience the honest way: something dies.
     await page.evaluate(() => { const d = window.__GAME_DEBUG__!; d.dev({ k: 'kill', id: d.entities.find((e) => e.def === 'skirmisher' && e.state !== 'dead')!.id }); });
     await expect.poll(() => read(page, (d) => d.player!.xp)).toBeGreaterThan(0);

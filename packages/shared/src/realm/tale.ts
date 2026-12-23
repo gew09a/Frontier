@@ -7,7 +7,7 @@ import type { PersonId } from '../vale/people.ts';
 import type { AreaId } from '../vale/terrain.ts';
 import type { At } from './draft.ts';
 import type { RealmId, TaleId } from './ids.ts';
-import { gearFor, type GearPay } from './rewards.ts';
+import { giftsFor, type GearPay } from './rewards.ts';
 
 /**
  * What a quest is, wherever it is told. Each is done once in a character's life, except for work from a board;
@@ -49,7 +49,7 @@ export interface TaleDef {
   wait: string;
   done: string;
   goals: readonly TaleGoal[];
-  /** `gear`: one piece, or some to choose from. */
+  /** `gear`: one place on the body, `choice`: several. Either way one thing is chosen; see taleGifts. */
   rewards: { xp: number; coins: number; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[] };
   /** Better not alone, or a level or two later. */
   hard?: boolean;
@@ -60,6 +60,9 @@ export interface TaleDef {
   /** Work that is posted again after so many minutes. */
   repeat?: number;
 }
+
+/** Using a quest's own tool: below this share of its health somebody holds still long enough, and from this far. Asked by the server, and by the client before it offers. */
+export const TOOL = { weak: 0.35, reachWeak: 9, reachDead: 5 } as const;
 
 export const enderOf = (t: TaleDef, c: ClassId): PersonId => (typeof t.ender === 'string' ? t.ender : t.ender[c]);
 export const goalCountOf = (g: TaleGoal): number => ('count' in g ? g.count : 1);
@@ -76,11 +79,16 @@ export function stageOf(t: TaleDef, parts: readonly number[]): number {
 /** This goal counts right now: its turn has come, and it is not reached yet. */
 export const goalOpen = (t: TaleDef, parts: readonly number[], i: number): boolean => { const g = t.goals[i]!; return !goalDone(g, parts[i]) && (g.stage ?? 0) <= stageOf(t, parts); };
 
-/** What a quest pays in gear, for this class: one piece, or some to choose from. Always the same, so it can be shown before anybody says yes. */
+/**
+ * The gear a quest pays, for this class: up to three things to choose from, or none. Always the same, so they can be shown
+ * before anybody says yes. The `uid` only says which it is; the real thing gets one of its own.
+ */
 export function taleGifts(t: TaleDef, c: ClassId): readonly ItemInstance[] {
-  const { gear, choice } = t.rewards;
-  if (choice?.length) return choice.map((p, i) => gearFor(p, c, `${t.id}:${i}`));
-  return gear ? [gearFor(gear, c, t.id)] : [];
+  const key = `${t.id}:${c}`, { gear, choice } = t.rewards;
+  let gifts = known.get(key);
+  if (!gifts) known.set(key, gifts = choice?.length ? giftsFor(choice, c, t.id) : gear ? giftsFor(gear, c, t.id) : []);
+  return gifts;
 }
-/** The piece somebody gets for it: the one they chose, if there is a choice. */
-export const taleGear = (t: TaleDef, c: ClassId, pick = 0): ItemInstance | null => taleGifts(t, c)[pick] ?? null;
+const known = new Map<string, readonly ItemInstance[]>();
+/** The first of them. */
+export const taleGear = (t: TaleDef, c: ClassId): ItemInstance | null => taleGifts(t, c)[0] ?? null;

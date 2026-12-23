@@ -1,6 +1,6 @@
 import type { GoodDef } from '@frontier/shared';
 import { div, h, keepFocusOut, textOf } from '../dom.ts';
-import { iconClass } from '../icons/index.ts';
+import { goodIcon } from '../icons/index.ts';
 import { KIND_NAMES } from '../logic/goods.ts';
 import { coinRow } from '../parts/coins.ts';
 import { tipFacts, tipText, tipTitle } from '../parts/tooltip.ts';
@@ -43,7 +43,7 @@ export function createGoodCell(ui: Ui, parent: Element | null, side: 'left' | 'r
       if (next === def) return;
       def = next;
       el.classList.toggle('has-item', !!next);
-      art.className = next ? `cell__art ${iconClass('gd', next.id)}` : 'cell__art ic';
+      art.className = next ? `cell__art ${goodIcon(next.id)}` : 'cell__art ic';
       if (next) { el.dataset.kind = next.kind; el.dataset.good = next.id; el.setAttribute('aria-label', next.name); } else { delete el.dataset.kind; delete el.dataset.good; el.setAttribute('aria-label', 'Empty'); }
     },
   };
