@@ -5,6 +5,7 @@ import { chain, toGrip, type Body, type CharacterDefinition } from '../../body.t
 import { withPosture } from '../../clips/folk.ts';
 import { greatswordAnims } from '../../clips/greatsword.ts';
 import { staffAnims } from '../../clips/staff.ts';
+import { laid } from '../../clips/monsters/lie.ts';
 import { belt, castGlow, horn, limb } from '../../parts.ts';
 import { tufts } from '../beast-kit.ts';
 import { ROPE } from '../giants/kit.ts';
@@ -52,8 +53,8 @@ const SEER_RIG = personRig([
 ]);
 /** Reads the weather in a goat. The goat was against it. */
 export const clanSeer: CharacterDefinition = {
-  ...FOE, rig: SEER_RIG, height: 2.1, radius: 0.5, rim: '#e4f0ff', rimStrength: 0.9, muzzle: { bone: 'handR', at: [0, 0, 1.3] }, castMuzzle: { bone: 'handR', at: [0, 0, 1.3] }, glows: ['glowL'], castTint: '#9fdcff',
-  anim: withPosture(SEER_RIG, staffAnims(SEER_RIG), { spRx: 0.16, chRx: 0.1, hdRx: -0.16, rx: -0.42, rz: 0.3 }, { spRx: 0.18, hdRx: -0.2 }, { stride: 0.88, sway: 1.3 }),
+  ...FOE, rig: SEER_RIG, height: 2.35, radius: 0.5, rim: '#e4f0ff', rimStrength: 0.9, muzzle: { bone: 'handR', at: [0, 0, 1.3] }, castMuzzle: { bone: 'handR', at: [0, 0, 1.3] }, glows: ['glowL'], castTint: '#9fdcff',
+  anim: laid(withPosture(SEER_RIG, staffAnims(SEER_RIG), { spRx: 0.16, chRx: 0.1, hdRx: -0.16, rx: -0.42, rz: 0.3 }, { spRx: 0.18, hdRx: -0.2 }, { stride: 0.88, sway: 1.3 }), 0.1),
   build(b) {
     folk(b, { tunic: '#5f5a50', trim: BLUE, sleeve: '#7f7664', legs: '#4c443c', skin: '#b07f62', hair: '#cfc6b4', boots: '#43342a', long: 0.5 });
     bindings(b, '#7a93a0'); cloak(b, 1.02, 1.0, BLUE, CREAM, RED); b.part('chest', loft([{ y: 0.0, rx: 0.33, rz: 0.25 }, { y: 0.18, rx: 0.28, rz: 0.21 }, { y: 0.31, rx: 0.14, rz: 0.14 }], { n: 12 }), { v: 0.09, c: (f) => (f.g < 12 ? (f.g % 2 ? CREAM : RED) : BLUE) }); b.part('chest', fringe(16, 0.02, [0.32, 0.24], 0.16, 0.026, { flare: 0.03, seed: 4, rag: 0.4 }), { c: CREAM, v: 0.1, line: 0.7 });

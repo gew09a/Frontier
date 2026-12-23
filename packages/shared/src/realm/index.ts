@@ -3,6 +3,7 @@ export * from './draft.ts';
 export * from './rewards.ts';
 export * from './tale.ts';
 export * from './archetypes.ts';
+export { REALM_ABILITIES } from './abilities.ts';
 export { taleCoins, taleXp, type RegionContent } from './author.ts';
 export { bringPlans, packPlan, planKey, unbaked, written, type BakedPlan } from './bake.ts';
 export { BOOKS, bookOf } from './books.ts';

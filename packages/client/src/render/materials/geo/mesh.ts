@@ -47,7 +47,10 @@ export interface MeshBuilder {
   place(poly: Poly, paint: Paint, t: Xform): void;
   readonly triangles: number;
   build(skinned: boolean): THREE.BufferGeometry;
+  /** Characters only: the bare numbers, for whoever packs them himself. Three each of position, normal, smooth normal, colour and `fx`; four joints and weights; one roll of the dice. */
+  readonly raw?: RawMesh;
 }
+export interface RawMesh { pos: readonly number[]; nor: readonly number[]; smo: readonly number[]; col: readonly number[]; fx: readonly number[]; dice: readonly number[]; si: readonly number[]; sw: readonly number[]; idx: readonly number[] }
 
 const hash = (n: number): number => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -63,6 +66,7 @@ function createCharacterMeshBuilder(): MeshBuilder {
 
   let placing: Xform | null = null;
   const builder: MeshBuilder = {
+    raw: { pos, nor, smo, col, fx, dice, si, sw, idx },
     get triangles() { return idx.length / 3; },
     place(poly, paint, t) { placing = t; builder.add(poly, paint); placing = null; },
     add(poly, paint, at = [0, 0, 0], weights = [[0, 1]]) {
@@ -71,8 +75,10 @@ function createCharacterMeshBuilder(): MeshBuilder {
 
       // Area-weighted normals per facet, and welded normals for the outline hull and rim light.
       const groups = new Map<number, { n: [number, number, number]; c: [number, number, number]; k: number; tris: number[] }>();
-      const weld = new Map<string, [number, number, number]>();
-      const key = (i: number) => `${Math.round(p[i * 3]! * 2000)},${Math.round(p[i * 3 + 1]! * 2000)},${Math.round(p[i * 3 + 2]! * 2000)}`;
+      const weld = new Map<number, [number, number, number]>();
+      // Half a millimetre apart is the same point. Three coordinates of 17 bits in one number: a body is not wider than sixty metres.
+      const at17 = (v: number) => Math.round(v * 2000) + 65536;
+      const key = (i: number) => (at17(p[i * 3]!) * 131072 + at17(p[i * 3 + 1]!)) * 131072 + at17(p[i * 3 + 2]!);
       for (let t = 0; t < f.length; t += 3) {
         const a = f[t]! * 3, b = f[t + 1]! * 3, d = f[t + 2]! * 3;
         const ux = p[b]! - p[a]!, uy = p[b + 1]! - p[a + 1]!, uz = p[b + 2]! - p[a + 2]!;
@@ -95,7 +101,7 @@ function createCharacterMeshBuilder(): MeshBuilder {
       }
 
       for (const [id, q] of groups) {
-        const l = Math.hypot(...q.n) || 1;
+        const l = Math.hypot(q.n[0], q.n[1], q.n[2]) || 1;
         const facet: Facet = { g: id, nx: q.n[0] / l, ny: q.n[1] / l, nz: q.n[2] / l, x: q.c[0] / q.k, y: q.c[1] / q.k, z: q.c[2] / q.k };
         c.copy(tone(typeof paint.c === 'string' ? paint.c : paint.c(facet)));
         const glow = typeof paint.glow === 'function' ? paint.glow(facet) : paint.glow ?? 0;
@@ -124,7 +130,7 @@ function createCharacterMeshBuilder(): MeshBuilder {
               pos.push(q[0]! + o[0], q[1]! + o[1], q[2]! + o[2]);
             } else pos.push(x + at[0], y + at[1], z + at[2]);
             if (paint.flatUp) nor.push(0, 1, 0); else nor.push(fn[0]!, fn[1]!, fn[2]!);
-            const w = weld.get(key(vi))!, wl = Math.hypot(...w) || 1;
+            const w = weld.get(key(vi))!, wl = Math.hypot(w[0], w[1], w[2]) || 1;
             smo.push(w[0] / wl, w[1] / wl, w[2] / wl);
             let m = 1;
             if (paint.fade) { const [y0, y1, k] = paint.fade; m = k + (1 - k) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); }

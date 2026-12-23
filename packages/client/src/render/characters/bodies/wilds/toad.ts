@@ -3,6 +3,7 @@ import { PAL } from '../../../materials/palette.ts';
 import { block, join, loft, rock, tube, xf, type Facet, type Paint, type V3 } from '../../../materials/geo/index.ts';
 import type { CharacterDefinition } from '../../body.ts';
 import { toadAnims } from '../../clips/monsters/toad.ts';
+import { laid } from '../../clips/monsters/lie.ts';
 import { planSpec, type BeastPlan } from '../../plans.ts';
 import { beastLeg, hideWeights, trunk } from '../beast-kit.ts';
 import { lump, ROPE } from '../giants/kit.ts';
@@ -25,7 +26,7 @@ export const frogGiant: CharacterDefinition = {
     { name: 'sac', parent: 'chest', pos: [0, D + 0.36, 0.62], drive: { k: 'pulse', amount: 0.09, rate: 2.6 } }, { name: 'pull', parent: 'jaw', pos: [0.5, D + 0.56, 0.72], drive: { k: 'cloth', stiff: 20, lift: 0.1, back: 0, min: -0.6, max: 0.9, flutter: 0.6, wag: 0.16 } },
     { name: 'lidR', parent: 'head', pos: [-0.33, D + 1.0, 0.56], drive: { k: 'twitch', amount: 0.3, rate: 1.1 } }, { name: 'lidL', parent: 'head', pos: [0.33, D + 1.0, 0.56], drive: { k: 'twitch', amount: 0.3, rate: 1.3 } },
   ]),
-  anim: toadAnims({ k: 1, crouch: D, thick: 0.46, tall: 0.75 }), height: 1.35, radius: 1.05, rim: '#e4ecc0', rimStrength: 0.8,
+  anim: laid(toadAnims({ k: 1, crouch: D, thick: 0.46, tall: 0.75 }), 0.14), height: 1.35, radius: 1.05, rim: '#e4ecc0', rimStrength: 0.8,
   muzzle: { bone: 'head', at: [0, -0.1, 0.6] }, glows: [],
   build(b) {
     const back = '#57523a', side = '#7c7347', belly = '#c3b283', wart = '#8d6a45', dark = '#3f3b2e', hide = hideWeights(b, [['hips', -0.44], ['spine', 0.05], ['spine', 0.3], ['chest', 0.6]]);

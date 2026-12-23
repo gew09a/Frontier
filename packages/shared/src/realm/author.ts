@@ -85,7 +85,7 @@ export function region(draft: RegionDraft): RegionContent {
   };
 
   const places: PlaceRow[] = [
-    ...map(draft.hubs, (h, n): PlaceRow => ({ id: realmId(id, n), name: h.name, blurb: h.blurb, levels: null, at: h.at, hub: h, r: { town: 64, village: 44, camp: 22 }[h.kind], packs: [], every: 0 })),
+    ...map(draft.hubs, (h, n): PlaceRow => ({ id: realmId(id, n), name: h.name, blurb: h.blurb, levels: null, at: h.at, hub: h, r: { city: 100, town: 64, village: 44, camp: 22 }[h.kind], packs: [], every: 0 })),
     ...map(draft.areas, (a, n): PlaceRow => ({ id: realmId(id, n), name: a.name, blurb: a.blurb, levels: a.levels, at: a.at, hub: null, r: a.r, long: a.long, turn: a.turn, ragged: a.ragged, packs: (a.packs ?? []).map(pack), every: a.every ?? 40 })),
   ];
   const afterwards = (d: PersonDraft): PersonDef['after'] => map(d.after, (lines, t) => ({ tale: realmTaleId(id, t), lines }));

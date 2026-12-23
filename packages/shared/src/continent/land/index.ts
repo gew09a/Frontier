@@ -107,7 +107,7 @@ export function createLand(meta: LandMeta, layers: Layers): Land {
         if (out.road) out.road[i] = road(x, z);
       }
     },
-    biomeNames: names,
+    biomeNames: names, hash: meta.hash,
   };
   return land;
 }

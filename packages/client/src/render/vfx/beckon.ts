@@ -4,7 +4,7 @@ import { clamp01 } from './core/ease.ts';
 import { Glyph } from './core/glyphs.ts';
 import { RAMP_ID } from './core/ramps.ts';
 import type { Stage } from './core/stage.ts';
-import { BECKON, THING_DONE } from './data/moments.ts';
+import { BECKON, thingDone } from './data/moments.ts';
 import type { Place } from './place.ts';
 
 /**
@@ -43,7 +43,7 @@ export function createBeckon(ctx: GameContext, stage: Stage, place: Place, rng: 
         if (before !== now) whole.set(e.id, now);
         const d = me ? Math.hypot(e.x - me.x, e.z - me.z) : 0;
         if (d > FAR) continue;
-        if (before === true && !now) { const p = place.under(e.id); if (p) stage.play(THING_DONE[e.def as ThingId], p); }
+        if (before === true && !now) { const p = place.under(e.id); if (p) stage.play(thingDone(e.def as ThingId), p); }
         if (now && e.meta.usable === true) call(e, d, dt, time);
       }
     },

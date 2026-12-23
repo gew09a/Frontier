@@ -5,8 +5,9 @@ import type { Joint } from './rig.ts';
 import type { SecondaryInput } from './secondary.ts';
 
 const E = new THREE.Euler(0, 0, 0, 'YXZ');
-const AXIS = new THREE.Vector3();
+const AXIS = new THREE.Vector3(), R3 = new THREE.Vector3();
 const clamp = THREE.MathUtils.clamp;
+const back = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ');
 
 /** The drives of plansMore.ts. `px, py, pz` is the bone's own place under its parent, `y0` its height in the rest pose. No state: everything follows from time and pose. */
 export function driveMore(d: MoreDrive, b: Joint, px: number, py: number, pz: number, y0: number, t: number, slot: number, i: SecondaryInput, p: Pose): void {
@@ -33,6 +34,13 @@ export function driveMore(d: MoreDrive, b: Joint, px: number, py: number, pz: nu
       const r = Math.sqrt(px * px + pz * pz), a = Math.atan2(px, pz) + t * d.rate * alive + i.cast * d.rate * 0.8, k = i.dead * i.dead;
       // Down where it was, a little further out.
       b.position.set(Math.sin(a) * r * (1 + 0.3 * k), py + Math.sin(t * 1.7 + slot * 2.1) * d.bob * alive - k * Math.max(0, y0 - 0.08), Math.cos(a) * r * (1 + 0.3 * k));
+      // A body that has fallen over has turned `root` with it; what falls off it still falls straight down.
+      if (k > 0.001 && Math.abs(py - y0) < 1e-5) {
+        const sq = 1 + p[CH.squash]!, wide = Math.sqrt(sq);
+        back.setFromEuler(R.set(p[CH.rootRx]!, p[CH.rootRy]!, p[CH.rootRz]!)).invert();
+        AXIS.set(b.position.x - p[CH.rootX]!, b.position.y - p[CH.rootY]!, b.position.z - p[CH.rootZ]!).applyQuaternion(back).multiply(R3.set(wide, 1 / sq, wide));
+        b.position.lerp(AXIS, k);
+      }
       const w = (d.tumble ?? 0) * t * alive;
       b.quaternion.setFromEuler(E.set(w * 0.7 + k, a + w, w * 0.4 + k * 0.6));
       break;

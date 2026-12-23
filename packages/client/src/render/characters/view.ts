@@ -7,6 +7,8 @@ import { outlineMaterial, SCHOOL_GLOW, tone, toonCharacterMaterial, viewFocus } 
 import { createAnimator } from './animator.ts';
 import type { RideMotion } from './clips/ride.ts';
 import { buildBody, type BuiltBody, type CharacterDefinition } from './body.ts';
+import { cancel, giveBack, order, rigOf, warmClassic, work, type Clothes, type Fitting } from './outfits/dress.ts';
+import type { Looks } from './outfits/types.ts';
 import { B, instantiateRig } from './rig.ts';
 import { tinted } from './tint.ts';
 
@@ -33,6 +35,10 @@ export interface FrontierCharacter extends CharacterView {
   bonePlace(name: string, at: THREE.Vector3, turn: THREE.Quaternion): boolean;
   /** Height of the hips over the soles, standing: what a saddle has to know. */
   readonly hipHeight: number;
+  /** Put these on: slot → look. Null: the class as everybody knows it. What is worn stays on until the new things are ready, unless `now`. */
+  setGear(gear: Looks | null, now?: boolean): void;
+  /** Ordered clothes are not on yet. */
+  readonly dressing: boolean;
   /** Triangles in the body (the outline and shadow draw the same count again). */
   readonly triangles: number;
   /** Strokes of its wings so far; a change means one has just come down. */
@@ -51,17 +57,21 @@ function bodyFor(def: CharacterDefinition): BuiltBody {
 }
 
 /** Build a body ahead of time, so the first one of its kind does not cost a frame mid-game. */
-export const warmBody = (def: CharacterDefinition): void => { bodyFor(def); };
+export const warmBody = (def: CharacterDefinition): void => { if (def.wears) warmClassic(def.wears); else bodyFor(def); };
 
 const ANCHOR_BONE: Record<Exclude<AnchorName, 'muzzle' | 'feet'>, number> = { head: B.head, chest: B.chest, handR: B.handR, handL: B.handL };
 
 const AFFIX_RIM: Readonly<Record<MobAffix, string>> = { swift: '#b4fff2', burning: '#ff6a1e', armored: '#a9c3e6', frenzied: '#ff1f1a' };
+/** Past this, a player's buckles and stitches are not drawn any more. */
+const FINE_M = 24;
+/** Before the first clothes are ready there is nothing to draw. */
+const NOBODY = new THREE.BufferGeometry();
 /** Burning Death goes off this long after the body falls; see the ability's castMs. */
 const FUSE_S = 1.4;
 
-/** `tint` as in EnemyDef: a colour and how much of it, 0..1. */
+/** `tint` as in EnemyDef: a colour and how much of it, 0..1. For bodies; clothes have palettes of their own. */
 export function createCharacterView(def: CharacterDefinition, desc: CharacterDesc, tint?: readonly [hex: string, k: number]): FrontierCharacter {
-  const body = bodyFor(def), { rig } = body, inst = instantiateRig(rig), geometry = tint ? tinted(body.geometry, tint[0], tint[1]) : body.geometry;
+  const body = def.wears ? null : bodyFor(def), rig = body?.rig ?? rigOf(def.wears!), inst = instantiateRig(rig), geometry = !body ? NOBODY : tint ? tinted(body.geometry, tint[0], tint[1]) : body.geometry;
   const seed = (desc.seed ^ hashString(desc.def)) >>> 0;
   // A few percent of size variation keeps a pack from looking stamped out.
   const jitter = desc.kind === 'player' || desc.scale > 1.3 ? 1 : 0.97 + (seed % 61) / 1000;
@@ -91,11 +101,29 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   fx[4] = rim.r; fx[5] = rim.g; fx[6] = rim.b; fx[7] = rimBase; fx[13] = 1;
   let gone = 0, flash = 0, highlight = 0, highlightTarget = 0, casting = false, glowShown = false, disposed = false;
 
-  const muzzle = { idle: rig.index[def.muzzle.bone]!, cast: rig.index[(def.castMuzzle ?? def.muzzle).bone]! };
-  const glows = (def.glows ?? ['glowR', 'glowL']).map((n) => inst.bones[rig.index[n]!]!);
-  for (const b of [B.glowR, B.glowL]) inst.bones[b]!.scale.setScalar(0.0001);
+  let reach: Pick<CharacterDefinition, 'muzzle' | 'castMuzzle' | 'glows'> = def;
+  const lights = ['glowR', 'glowL', 'glowS'].flatMap((n) => { const i = rig.index[n]; return i === undefined ? [] : [inst.bones[i]!]; });
+  const glowing = (names: readonly string[] | undefined) => { for (const l of lights) l.scale.setScalar(0.0001); return (names ?? ['glowR', 'glowL']).map((n) => inst.bones[rig.index[n]!]!); };
+  let glows = glowing(def.glows);
   const carry = rig.index.carry === undefined ? null : inst.bones[rig.index.carry]!;
   let carryOn = false, carryT = 0;
+
+  let clothes: Clothes | null = null, fitting: Fitting | null = null, looks: Looks | null = desc.gear ?? null, packed = false;
+  const putOn = (c: Clothes): void => {
+    const old = clothes;
+    clothes = c; reach = c.reach; glows = glowing(c.reach.glows);
+    mesh.geometry = ink.geometry = c.near;
+    mesh.visible = ink.visible = true;
+    anim.restyle(c.anims, c.used);
+    if (old) giveBack(old);
+  };
+  const tailor = (now: boolean): void => {
+    if (!def.wears) return;
+    cancel(fitting);
+    fitting = order(def.wears, desc.seed, looks, { pack: packed, now });
+    if (fitting.clothes) { putOn(fitting.clothes); fitting = null; }
+  };
+  if (def.wears) { mesh.visible = ink.visible = false; tailor(!desc.later); }
   carry?.scale.setScalar(0.0001);
   const motionIn = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0, flying: false };
 
@@ -111,7 +139,9 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     object,
     height: def.height * scale,
     radius: def.radius !== undefined ? def.radius * scale : ENEMIES[desc.def as EnemyId]?.radius ?? PLAYER_RADIUS,
-    triangles: body.triangles,
+    get triangles() { return clothes?.triangles ?? body?.triangles ?? 0; },
+    get dressing() { return fitting !== null; },
+    setGear(gear, now = false) { looks = gear; tailor(now); },
     get footfalls() { return anim.footfalls; },
     get wingbeats() { return anim.flight?.beats ?? 0; }, wings: desc.def,
     play(action: CharacterAction, ms?: number) { anim.play(action, ms); },
@@ -159,19 +189,28 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       fx[8] = c.r; fx[9] = c.g; fx[10] = c.b; fx[11] = 0.55;
       inst.skeleton.dirty = true;
     },
-    setCarrying(on) { carryOn = on; anim.burden(on); },
+    setCarrying(on) {
+      carryOn = on; anim.burden(on);
+      // The crate is only part of the mesh once somebody has picked one up.
+      if (on && !packed) { packed = true; tailor(false); }
+    },
     setHighlight(on) { highlightTarget = on ? 1 : 0; },
     update(dt, motion) {
       if (disposed) return;
       if (gone > 0 && (gone -= dt) <= 0) model.visible = true;
+      if (fitting) {
+        work(fitting);
+        if (fitting.clothes) { putOn(fitting.clothes); fitting = null; } else if (fitting.failed) fitting = null;
+      }
       motionIn.speed = motion.speed; motionIn.moveAngle = motion.moveAngle; motionIn.grounded = motion.grounded; motionIn.vy = motion.vy; motionIn.flying = motion.flying ?? false;
       motionIn.yaw = object.rotation.y;
       anim.update(dt, motionIn);
-      if (viewFocus.on) {
-        // Past ~35 m the ink line is thinner than a pixel, and the sun's shadow map ends at 20 m.
-        const d = Math.sqrt((object.position.x - viewFocus.x) ** 2 + (object.position.z - viewFocus.z) ** 2) - def.height * scale;
-        ink.visible = d < (ink.visible ? 36 : 33);
+      if (viewFocus.on && !desc.close) {
+        // Past ~35 m the ink line is thinner than a pixel, and the sun's shadow map ends at 20 m. What a body stands on may have been moved instead.
+        const at = object.parent?.position, d = Math.sqrt((object.position.x + (at?.x ?? 0) - viewFocus.x) ** 2 + (object.position.z + (at?.z ?? 0) - viewFocus.z) ** 2) - def.height * scale;
+        ink.visible = d < (ink.visible ? 36 : 33) && mesh.visible;
         mesh.castShadow = d < 26;
+        if (clothes) { const g = d < (mesh.geometry === clothes.near ? FINE_M + 2 : FINE_M) ? clothes.near : clothes.far; if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
       }
       flash = Math.max(0, flash - dt * 9 * (0.35 + flash));
       highlight += (highlightTarget - highlight) * Math.min(1, dt * 18);
@@ -203,8 +242,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     getAnchor(name, out) {
       if (name === 'feet') return object.getWorldPosition(out);
       if (name === 'muzzle') {
-        const m = casting || anim.castLevel > 0.2 ? def.castMuzzle ?? def.muzzle : def.muzzle;
-        return spot(m === def.muzzle ? muzzle.idle : muzzle.cast, m.at[0], m.at[1], m.at[2], out);
+        const m = casting || anim.castLevel > 0.2 ? reach.castMuzzle ?? reach.muzzle : reach.muzzle;
+        return spot(rig.index[m.bone]!, m.at[0], m.at[1], m.at[2], out);
       }
       const up = name === 'head' ? (def.height - rig.rest[B.head * 3 + 1]!) * 0.5 : name === 'chest' ? (rig.spec.shoulderY - rig.spec.chestY) * 0.6 : 0;
       return spot(ANCHOR_BONE[name], 0, up, 0, out);
@@ -215,6 +254,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       object.removeFromParent();
       // Geometry and materials are shared; only the bone texture belongs to this instance.
       inst.skeleton.dispose();
+      cancel(fitting); fitting = null;
+      if (clothes) { giveBack(clothes); clothes = null; }
     },
   };
   view.update(0, motionIn);

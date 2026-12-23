@@ -4,6 +4,7 @@ import { block, join, loft, rock, tube, xf, type Paint, type V3 } from '../../..
 import { toGrip, type CharacterDefinition } from '../../body.ts';
 import { withPosture } from '../../clips/folk.ts';
 import { staffAnims } from '../../clips/staff.ts';
+import { laid } from '../../clips/monsters/lie.ts';
 import { castGlow, horn, limb } from '../../parts.ts';
 import type { RigSpec } from '../../rig.ts';
 import { tufts } from '../beast-kit.ts';
@@ -23,7 +24,7 @@ const RIG: RigSpec = {
 };
 export const fenHag: CharacterDefinition = {
   rig: RIG, height: 2.0, radius: 0.6, rim: '#cfe8d0', rimStrength: 0.9, muzzle: { bone: 'trap', at: [0, -0.4, 0] }, glows: ['glowT', 'glowL'], castTint: '#a8f08a',
-  anim: withPosture(RIG, staffAnims(RIG), { hipY: -0.1, spRx: 0.52, chRx: 0.4, hdRx: -0.72, hdRz: 0.12, rx: -0.4, ry: -0.05, rz: 0.36, rp: -1.62, lx: 0.32, ly: -0.3, lz: 0.42, lp: 0.7, fRz: 0.02, fLz: 0.1 }, { hipY: -0.16, spRx: 0.56, chRx: 0.36, hdRx: -0.74, rz: 0.4, rp: -1.4, rh: 0.1, lx: 0.3, ly: -0.02, lz: 0.5, lp: -0.3, le: 0.6, fRz: -0.14, fLz: 0.2 }, { stride: 0.92, lift: 1.9, bob: 0.09, lean: 0.1, sway: 1.4 }),
+  anim: laid(withPosture(RIG, staffAnims(RIG), { hipY: -0.1, spRx: 0.52, chRx: 0.4, hdRx: -0.72, hdRz: 0.12, rx: -0.4, ry: -0.05, rz: 0.36, rp: -1.62, lx: 0.32, ly: -0.3, lz: 0.42, lp: 0.7, fRz: 0.02, fLz: 0.1 }, { hipY: -0.16, spRx: 0.56, chRx: 0.36, hdRx: -0.74, rz: 0.4, rp: -1.4, rh: 0.1, lx: 0.3, ly: -0.02, lz: 0.5, lp: -0.3, le: 0.6, fRz: -0.14, fLz: 0.2 }, { stride: 0.92, lift: 1.9, bob: 0.09, lean: 0.1, sway: 1.4 }), 0.36, { hdRx: -0.3 }),
   build(b) {
     const skin: Paint = { c: (f) => (f.g % 9 === 0 ? '#6f7f5c' : '#93a07c'), v: 0.1, top: 0.14 }, reed: Paint = { c: (f) => (f.g % 4 === 0 ? '#5f6a38' : f.g % 4 === 1 ? '#a08d55' : '#857a48'), v: 0.14, top: 0.14 }, wet: Paint = { c: (f) => (f.g % 3 ? '#3f4a35' : '#56633f'), v: 0.12 }, leg: Paint = { c: (f) => (f.g % 5 === 0 ? '#6a5c46' : '#a08a5c'), v: 0.1, top: 0.14 }, bone: Paint = { c: PAL.bone, v: 0.08 };
     // A bundle of mats with a rope round it. The hump is where she keeps things.

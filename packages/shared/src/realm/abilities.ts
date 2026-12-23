@@ -11,7 +11,7 @@ const circle = (r: number) => ({ k: 'aroundTarget', r, maxTargets: 20 }) as cons
 const around = (r: number) => ({ k: 'aroundSelf', r, maxTargets: 20 }) as const;
 const cone = (r: number, angle: number) => ({ k: 'frontCone', r, angle, maxTargets: 20 }) as const;
 
-export const REALM_ABILITIES: Readonly<Record<string, AbilityDraft>> = {
+const list: Readonly<Record<string, AbilityDraft>> = {
   // ── Teeth and claws ──
   e_rend: { ...base, name: 'Rend', school: 'physical', target: 'enemy', area: single, range: 3.4, castMs: 0, cooldownMs: 10_000, impactDelayMs: 220,
     effects: [{ t: 'damage', base: 2, coeff: 0.55 }, { t: 'aura', aura: 'bleeding', on: 'target' }], fx: { cast: 'swing', tier: 'small' }, ai: { minRange: 0, maxRange: 3.2, weight: 3 } },
@@ -70,3 +70,5 @@ export const REALM_ABILITIES: Readonly<Record<string, AbilityDraft>> = {
   e_wail: { ...base, name: 'Wail', school: 'shadow', target: 'none', area: around(10), range: 10, castMs: 2300, cooldownMs: 18_000, interruptible: true,
     effects: [{ t: 'damage', base: 8, coeff: 2 }, { t: 'aura', aura: 'shaken', on: 'target' }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 9, weight: 5 } },
 };
+/** Each remembers its own name, so that whatever an author makes out of it still looks and sounds like it. */
+export const REALM_ABILITIES: Readonly<Record<string, AbilityDraft>> = Object.fromEntries(Object.entries(list).map(([id, a]) => [id, { ...a, like: id }]));

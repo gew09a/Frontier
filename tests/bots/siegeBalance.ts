@@ -1,8 +1,8 @@
 import { pathToFileURL } from 'node:url';
 import { bossHpScale, bossPowerScale, enemyStats, type ClassId } from '@frontier/shared';
-import { setLevel } from '../../packages/server/src/sim/combat/progression.ts';
+import { recalcStats, setLevel } from '../../packages/server/src/sim/combat/progression.ts';
 import { createArena, emptyField } from './arena.ts';
-import { dress } from './balance.ts';
+import { dress, fitForGroup } from './balance.ts';
 import { CARELESS, GOOD, PLAY, type Skill } from './rotations.ts';
 
 /**
@@ -20,7 +20,7 @@ export function fightMorghul(party: readonly ClassId[], level: number, seed: num
   boss.stats = { ...stats, maxHp: Math.round(stats.maxHp * bossHpScale(n)), power: stats.power * bossPowerScale(n) };
   boss.hp = boss.stats.maxHp;
   const team = party.map((c, i) => a.join(c, i === 0 ? 0 : Math.sin(i * 2.4) * (8 + (i % 5) * 2), i === 0 ? 9 : 17 + Math.cos(i * 2.4) * 4));
-  for (const s of team) { dress(s.p, level); setLevel(a.zone, s.p, level); }
+  for (const s of team) { dress(s.p, level); setLevel(a.zone, s.p, level); if (n > 1) { fitForGroup(s.p); recalcStats(s.p); } }
   const add = () => [...a.zone.enemies.values()].find((e) => e.summoner === boss.id && e.state !== 'dead') ?? null;
   const up = () => (boss.state === 'dead' ? null : boss);
   const from = a.now;

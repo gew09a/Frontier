@@ -5,6 +5,7 @@ import { withPosture } from '../../clips/folk.ts';
 import { fistAnims } from '../../clips/monsters/giant.ts';
 import { ritualAnims } from '../../clips/ritual.ts';
 import { swordShieldAnims } from '../../clips/swordshield.ts';
+import { laid } from '../../clips/monsters/lie.ts';
 import { castGlow, limb } from '../../parts.ts';
 import type { ExtraBone, RigSpec } from '../../rig.ts';
 import { bigHand, lump, ring } from '../giants/kit.ts';
@@ -53,7 +54,7 @@ const JARS = [0, 1, 2, 3], P_RIG: RigSpec = {
 };
 /** Embalmer to four dynasties, and in the end to himself. He keeps the jars close; one of them is his. */
 export const embalmedPriest: CharacterDefinition = {
-  rig: P_RIG, anim: { ...ritualAnims(P_RIG), idle: { breath: 0.6, rate: 1, sway: 1 } }, height: 2.36, radius: 0.55, rim: '#ffdf9a', rimStrength: 1.05, muzzle: { bone: 'handR', at: [0, 0, 0.14] }, castMuzzle: { bone: 'glowC', at: [0, 0, 0] }, glows: ['glowC', 'glowL', 'glowR'], castTint: '#ffcf5a',
+  rig: P_RIG, anim: laid({ ...ritualAnims(P_RIG), idle: { breath: 0.6, rate: 1, sway: 1 } }, 0.16), height: 2.36, radius: 0.55, rim: '#ffdf9a', rimStrength: 1.05, muzzle: { bone: 'handR', at: [0, 0, 0.14] }, castMuzzle: { bone: 'glowC', at: [0, 0, 0] }, glows: ['glowC', 'glowL', 'glowR'], castTint: '#ffcf5a',
   build(b) {
     const linen: Paint = { v: 0.08, top: 0.14, c: (f) => (f.y < -0.72 ? '#dfa942' : f.g % 14 === 7 || f.g % 14 === 6 ? '#3a78c8' : f.g % 3 ? '#e6dcc0' : '#d2c5a0') }, w = skirtWeights(b, 0.02, 0.3);
     b.part('hips', warp(loft([{ y: -0.86, rx: 0.3, rz: 0.3 }, { y: -0.72, rx: 0.285, rz: 0.285 }, { y: -0.4, rx: 0.225, rz: 0.215 }, { y: -0.05, rx: 0.175, rz: 0.15 }, { y: 0.14, rx: 0.145, rz: 0.125 }], { n: 14, capBot: false }), (x, y, z) => { const a = Math.atan2(x, z), k = 1 + 0.05 * Math.sin(a * 7); return [x * k, y, z * k]; }), linen, w); b.part('hips', loft([{ y: -0.7, r: 0.2 }, { y: -0.1, r: 0.12 }], { n: 8 }), DARK, w);

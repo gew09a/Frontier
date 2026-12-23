@@ -14,8 +14,12 @@ The model to copy is Hollowdown: `packages/shared/src/realm/regions/hollowdown/`
 3. Add your region to `packages/shared/src/realm/books.ts`: one import, one entry in `BOOKS`. That is the only line outside your folder you touch. (The test runs over all of `BOOKS`, so there is nothing to add there.)
 4. `npx tsx scripts/realm/check.ts <region> --draft` as often as you like; without `--draft` when you think you are done. Zero errors, and every hint read.
 5. Draw the map again, once as a whole and once for each hub: `map.ts <region> out.png <hub> 220`. Look at it hard.
+6. `npx tsx scripts/realm/bake.ts <region>` writes down where everything stands (`shared/assets/realm/<region>.json`; commit it). Again after every change to hubs, areas, camps, people, things or the land, not after changes to texts. A file that is out of date does no harm: the plan is then worked out at the start, which takes a second or two.
+7. `npx vitest run packages/server/test/realm.test.ts -t <region>`: somebody plays it from the first quest to the last, with the messages a client sends, going where the arrow points. What it says is wrong would be wrong for a player.
 
-Everything heavy goes through `/tmp/bin/heavy`. The check takes about three seconds.
+Everything heavy goes through `/tmp/bin/heavy`. The check takes about three seconds. It judges your region alone; a written neighbour's enemies count only where they stand too close to your people and to where the dead wake up.
+
+Playing it yourself: `START_ZONE=continent npm run dev`, then `/goto <site or region>` in the chat. F talks, reads, works on things and uses what a quest gave one; L is the log, M the map.
 
 **What a finished region has:** 3 hubs or more, 10 areas or more, 30 tales, 15 kinds of enemies, 6 named foes, 2 rare ones, 8 tasks on boards, 4 merchants, a trainer, an inn, a stable, at least one tale for a group, and a tale for every level of its band. The check insists on this.
 
@@ -65,11 +69,13 @@ If the land moves, everything moves with it. So: put your hubs on sites, your ar
       build: ['well', 'statue', 'notice_board', 'market*3', 'guildhall', 'inn', 'store', 'smithy', 'cottage*9', 'field*4'],
     }
 
-`kind`: `town` (about 60 m from the middle to the edge), `village` (40), `camp` (18). The generator builds along the road that passes, or along a lane of its own, the first in your list nearest to the middle. `cottage*5` is five of them. Lamps, barrels, log piles, signposts and flower beds come by themselves. `wall`: `palisade`, `stone_wall`, `fence`, `hedge`, with a gate wherever a road goes through.
+`kind`: `city` (about 100 m from the middle to the edge), `town` (60), `village` (40), `camp` (18). The generator builds along the road that passes, or along a lane of its own, the first in your list nearest to the middle. `cottage*5` is five of them. Lamps, barrels, log piles, signposts and flower beds come by themselves. `wall`: `palisade`, `stone_wall`, `fence`, `hedge`, with a gate wherever a road goes through.
 
 On the square: `well fountain statue notice_board market waystone campfire banner gibbet`. Along the streets: `inn store smithy armory chapel guildhall storehouse longhouse townhouse cottage lodge mage_tower tent keep watchtower round_tower mine_entrance weapon_rack training_dummy archery_butt cart barrels crates log_pile` and anything else in `FOOTPRINTS` (shared/src/frontier/layout.ts). Outside among the fields: `field barn windmill haystack scarecrow crypt gravestone burrow_hut`. At the water, if there is any: `dock rowboat fish_rack`. A `storehouse` is a bank.
 
-A hub's name replaces the name of the site it stands on.
+A `city` has streets of its own: a crooked ring, spokes wherever the land's roads leave too wide a gap, and three small squares where they cross. The great square takes the first of each kind (and three markets); the next `market`, `well` or `banner` goes to the small ones. People can stand `by: 'quarter'`, `'quarter#2'`, `'quarter#3'`. Give it 50 to 80 buildings; houses stand closer than in a town.
+
+A hub that stands right on a site gives it its name. One that lies some way from it (`by('town', 's', 500)`) is a place of its own, with a waystone of its own.
 
 ### Areas
 
@@ -129,11 +135,11 @@ Two abilities for ordinary ones, three or four for champions. Every ability asks
 | shrug it off, but notice | `e_lunge e_hamstring e_boar_charge e_bog_leap e_leap_at e_candle_flick e_venom_bite e_dirty_cut e_rend e_loose e_rock_toss e_hook` |
 | hurry up | `e_rally` (below half health), and calling for friends |
 
-Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/abilities.ts`, and `call(...)` in Hollowdown's `enemies.ts` for summoning). They get effects and sounds by their school and tier.
+Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/abilities.ts`, and `call(...)` in Hollowdown's `enemies.ts` for summoning). They get effects and sounds by their school and tier; one made out of a shared ability (`{ ...REALM_ABILITIES.e_rend, name: '...' }`) looks and sounds like that one.
 
 ### What they carry
 
-`carries` names spoils: `none boar wolf bear bogling burrowkin spider bandit undead raider chief` or your own: `spoils: { flock: { coins: 'none', goods: [['wool', 0.6]] } }`, with `coins` `none some more many`. Champions carry `chief`. Gear drops by itself. Your own goods: `goods: { wool: { name: 'Greasy Wool', kind: 'junk', desc: 'It wants washing. So do you now.', worth: 26 } }`. Worth for junk: about 3 to 4 times the level. Food for your levels: copy `pasty` and `smoked_eel`.
+`carries` names spoils: `none boar wolf bear bogling burrowkin spider bandit undead raider chief` or your own: `spoils: { flock: { coins: 'none', goods: [['wool', 0.6]] } }`, with `coins` `none some more many`. Champions carry `chief`. Gear drops by itself: people carry some, animals next to nothing, elites and champions something worth having (`loot: 'greymaw'` names another table of `shared/src/items/tables.ts`, for a foe with things of its own). Your own goods: `goods: { wool: { name: 'Greasy Wool', kind: 'junk', desc: 'It wants washing. So do you now.', worth: 26 } }`. Worth for junk: about 3 to 4 times the level. Food for your levels: copy `pasty` and `smoked_eel`.
 
 ## People
 
@@ -143,7 +149,7 @@ Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/
 
 `at` a hub or an area. In a hub `by` is the door they stand at (`inn`, `cottage#2`, `dock`), `square` or `gate`. Outside: `spot: by(...)` and `camp: 'jetty'` for what they have around them; nothing hostile comes near them, and one wakes up there after dying. Two or three `lines`, said when there is nothing to be done.
 
-What they are there for: `vendor: 'arms'`, `trainer: 'warrior' | 'mage' | 'ranger' | 'all'`, `inn: true`, `stable: true` (coaches between all stables one has been to), `board: true` (a board, not a person: look `quest_board`).
+What they are there for: `vendor: 'arms'`, `trainer: 'warrior' | 'mage' | 'ranger' | 'all'`, `inn: true`, `stable: true` (coaches between all stables one has been to), `board: true` (a board, not a person: look `quest_board`, `by: 'notice_board'`; it takes the place of the board in `build`).
 
 Looks: `folk_reeve folk_sergeant folk_knight folk_magister folk_huntress folk_smith folk_armorer folk_innkeeper folk_grocer folk_priestess folk_child folk_farmer folk_farmwife folk_trapper folk_fisher folk_miner folk_warden folk_corporal folk_monk folk_peddler folk_carter`, and the peoples in `docs/monsters.md`.
 
@@ -237,6 +243,14 @@ export const SKERROW = region({
 });
 ```
 
+## What the player sees of it, without your doing anything
+
+- **Pictures.** Bodies come from the registry, tinted and scaled as you say. Goods get one of forty pictures by their name (`client/src/ui/logic/goodArt.ts`: "Eel Pie" a bowl, "Torn Letter" a letter), merchants a sign by what they sell, enemies a face by their body, places one by hub kind, camp or wood. If yours comes out silly, add a word there.
+- **Marks** over heads, on the round map and on the map of the land; from afar one for a whole town.
+- **The map** (M) draws an area with the outline its rules use once somebody has been there, and lights it up while a quest is about it.
+- **The log** (L) has every quest by country, with your text, and room for five at the edge of the screen. Later stages stay hidden until their turn.
+- **Escort and defend** say how they stand in the tracker. A `useOn` tool is offered on F when an enemy is ready for it.
+
 ## How it works, for whoever extends it
 
 | File | |
@@ -246,6 +260,7 @@ export const SKERROW = region({
 | `ground.ts`, `outline.ts`, `ways.ts` | questions to the land: sites, wishes, outlines, roads |
 | `hubs.ts`, `camps.ts` | layouts |
 | `plan.ts` | a region put on the land, once, always the same |
+| `bake.ts` | the same written down; believed only while land and draft still say what they said then. `PLAN_VERSION` goes up when a layout rule changes |
 | `cell.ts` | `realmCell(cx, cz)`: structures, trees, people, things, spawns of 64 m |
 | `tables.ts` | `PEOPLE TALES PLACES THINGS` of Briarvale and all regions; `placeAt`, `talesOf` |
 | `tale.ts` | what a tale is, stages, when it is ready |
@@ -254,5 +269,6 @@ export const SKERROW = region({
 Decisions:
 - Nothing about a position is stored. The plan is worked out from the land when it is first asked for, on both sides, and thrown away when another land is installed. Every single thing draws its luck from its own name, so adding one does not move the others.
 - What roams is worked out per cell from its own seed, on a grid of three by three spots, so groups cannot come closer than 14 m; what the author places comes from the plan.
+- The server keeps a region going in `server/src/world/realm/`: `settle.ts` (who lives in a cell, patrols, rare ones, discovery), `scenes.ts` (defend, escort), `tools.ts` (useOn), `activity.ts` (`onActivity`: every finished quest and piece of work, with where; settlements grow on it). What counts and what it pays is `world/vale/tales.ts`, for Briarvale and all regions alike.
 - Ids carry the region. Briarvale's older ids stay bare, and old characters load as they are.
 - Experience is a share of what the level costs (`xpToNext`), so it stays right when the curve is changed.

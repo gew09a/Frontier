@@ -31,3 +31,11 @@
 .land__side { box-sizing: border-box; overflow: hidden; } .land__title { font: 700 22px/1.1 var(--serif); } .land__band { font: 700 13px/1.4 var(--sans); }
 .land__list { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; margin-top: 6px; } .land__row { align-items: center; }
 .mini__land canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* What I know of it, and what I have to do there (map/land/doings.ts). */
+.land__area { fill: rgb(92 60 30 / .07); stroke: rgb(74 44 22 / .55); stroke-width: 1.500px; stroke-dasharray: 7 5; }
+.land__zone { fill: rgb(255 190 60 / .3); stroke: #8a4a08; stroke-width: 2.500px; } .land__zone.is-faint { fill: rgb(255 190 60 / .12); stroke-width: 1.500px; opacity: .8; }
+.land__layer > * { position: absolute; left: 0; top: 0; }
+.land__layer > .pin { left: -11px; top: -11px; } .land__layer > .pin.is-spot { left: -7px; top: -7px; }
+.land__layer > .who-pin { translate: none; left: -10px; top: -10px; width: 20px; height: 20px; } .land__layer > .land__asking { left: 6px; top: -20px; width: 22px; height: 22px; }
+.land__place .land__site { left: 0; translate: -50% 0; text-align: center; font-size: 12.500px; font-style: italic; } .land__place .land__levels { position: absolute; left: 0; top: 6px; translate: -50% 0; white-space: nowrap; font-size: 11px; }
+.land__place.is-hub .land__art { width: 18px; height: 18px; margin: -9px; } .land__place.is-hub .land__site { left: 13px; translate: none; font-style: normal; font-size: 13px; }

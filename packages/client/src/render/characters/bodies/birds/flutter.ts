@@ -1,6 +1,7 @@
 import { mulberry32 } from '@frontier/shared';
 import { block, fin, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import type { CharacterDefinition } from '../../body.ts';
+import { layer } from '../../clip.ts';
 import { withPosture } from '../../clips/folk.ts';
 import { phantomAnims } from '../../clips/phantom.ts';
 import { castGlow, horn, limb } from '../../parts.ts';
@@ -28,7 +29,9 @@ const GULL: RigSpec = {
   ],
 };
 // Leaning into the wind with her claws out; the legs trail like a gull's.
-const gull = withPosture(GULL, phantomAnims(GULL, { lunge: 0.42, slow: 0.86 }), { hipRx: 0.22, spRx: 0.08, chRx: 0.02, hdRx: -0.26, rx: -0.5, ry: -0.02, rz: 0.3, rp: -0.3, re: 0.7, lx: 0.52, ly: 0.04, lz: 0.28, lp: -0.4, le: 0.7, fRy: 0.2, fRz: -0.16, fRp: 0.5, fLy: 0.3, fLz: -0.05, fLp: 0.35 }, { ry: 0.14, ly: 0.2, rz: 0.36, lz: 0.34, jaw: 0.2 });
+const held = withPosture(GULL, phantomAnims(GULL, { lunge: 0.42, slow: 0.86 }), { hipRx: 0.22, spRx: 0.08, chRx: 0.02, hdRx: -0.26, rx: -0.5, ry: -0.02, rz: 0.3, rp: -0.3, re: 0.7, lx: 0.52, ly: 0.04, lz: 0.28, lp: -0.4, le: 0.7, fRy: 0.2, fRz: -0.16, fRp: 0.5, fLy: 0.3, fLz: -0.05, fLp: 0.35 }, { ry: 0.14, ly: 0.2, rz: 0.36, lz: 0.34, jaw: 0.2 });
+// The ritual set falls like a robe with nobody in it; she has legs, and they end up stretched out behind her.
+const gull: typeof held = { ...held, death: layer(held.death, [{ t: 0, hipY: 0, fRy: 0, fRz: 0, fRp: 0, fLy: 0, fLz: 0, fLp: 0 }, { t: 0.5, e: 'in', hipY: -0.34, fRy: 0.12, fRz: -0.2, fRp: 0.6, fLy: 0.16, fLz: -0.1, fLp: 0.5 }, { t: 0.74, e: 'in', hipY: -0.05, fRy: 0, fRz: -0.06, fRp: 1.1, fLy: 0.05, fLz: 0.02, fLp: 0.9 }, { t: 1, hipY: -0.05, fRy: 0, fRz: -0.06, fRp: 1.1, fLy: 0.05, fLz: 0.02, fLp: 0.9 }]) };
 export const harpy: CharacterDefinition = {
   rig: GULL, height: 2.12, radius: 0.6, reach: 1.9, headScale: 1.3, rim: '#eaf6ff', rimStrength: 0.9, muzzle: { bone: 'head', at: [0, 0, 0.2] }, castMuzzle: { bone: 'glowC', at: [0, 0, 0] }, glows: ['glowC'], castTint: '#a8e0ff',
   anim: { ...gull, idle: { breath: 1.5, rate: 1.9, sway: 1.6 }, flinch: 1.3 },

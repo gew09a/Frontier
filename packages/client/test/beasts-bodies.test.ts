@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { createCharacter } from '../src/render/characters/index.ts';
+import { CLASS_IDS } from '@frontier/shared';
+import { CH } from '../src/render/characters/channels.ts';
+import { SEAT } from '../src/render/characters/clips/ride.ts';
+import { CLASSIC } from '../src/render/characters/outfits/dress.ts';
+import { animsFor } from '../src/render/characters/outfits/stance.ts';
+import type { Looks } from '../src/render/characters/outfits/types.ts';
 import { mountUp } from '../src/render/characters/mounted.ts';
 import { definitionFor } from '../src/render/characters/registry.ts';
 import { BEASTS } from '../src/render/characters/registryBeasts.ts';
@@ -83,6 +89,35 @@ describe('the riding wyvern', () => {
     expect(r.object.position.y).toBeCloseTo(0);
   });
 
+  it('is ridden with anything in the hands, and the seat changes with the weapon', () => {
+    for (const cls of CLASS_IDS) for (const grip of ['fists', 'one', 'shield', 'pair', 'two', 'staff', 'wand', 'bow'] as const) {
+      const p = animsFor(cls, grip).saddle!;
+      expect(p, `${cls} ${grip}`).toBeDefined(); expect([...p].every(Number.isFinite), `${cls} ${grip}`).toBe(true);
+      // Both feet in the stirrups, whatever the hands do.
+      expect(p[CH.fRz]).toBeCloseTo(SEAT.ahead); expect(p[CH.fLy]).toBeCloseTo(definitionFor(cls, 'player').rig.hipY - SEAT.drop);
+    }
+    const v = mountUp(make('warrior', 'player'), 'warrior', make('mount_wyvern')), hand = new THREE.Vector3(), bow = new THREE.Vector3();
+    for (let i = 0; i < 60; i++) v.update(1 / 30, aloft);
+    v.getAnchor('handL', hand);
+    v.setGear({ ...CLASSIC.warrior, offhand: undefined, mainhand: 'mainhand/bow_classic/hero_moss' } as Looks, true);
+    for (let i = 0; i < 60; i++) v.update(1 / 30, aloft);
+    expect(sound(v)).toBe(true); expect(v.getAnchor('handL', bow).distanceTo(hand)).toBeGreaterThan(0.1);
+  });
+  it('lies down when it is dead: head and wings on the ground, not under it', () => {
+    for (const id of ids) {
+      const def = definitionFor(id, 'enemy'), rig = createRig(def.rig), inst = instantiateRig(rig), a = createAnimator(rig, inst, def.anim, 5, 1), at = new THREE.Vector3(), head = rig.index.head!;
+      const top = (bone: number): number => { inst.commit(); inst.carry(bone, rig.rest[bone * 3]!, rig.rest[bone * 3 + 1]!, rig.rest[bone * 3 + 2]!, at); return at.y; };
+      for (let i = 0; i < 30; i++) a.update(1 / 30, { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 });
+      const stood = top(head);
+      a.dead(true, false);
+      for (let i = 0; i < 180; i++) a.update(1 / 30, { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 });
+      // Four of them sink down rather than fall over; none of them keeps its head up.
+      expect(top(head), id).toBeLessThan(stood * 0.62); expect(top(head), id).toBeGreaterThan(-0.12);
+      // Wings that flap by themselves end flat, with their upper side up.
+      const wing = rig.index.wingAL ?? rig.index.fwL;
+      if (wing !== undefined) { const low = top(wing); inst.carry(wing, rig.rest[wing * 3]!, rig.rest[wing * 3 + 1]! + 1, rig.rest[wing * 3 + 2]!, at); expect(at.y - low, id).toBeGreaterThan(0.8); }
+    }
+  });
   it('beats its wings: they go up and down in the air and stay folded on the ground', () => {
     const def = definitionFor('mount_wyvern', 'npc'), rig = createRig(def.rig), inst = instantiateRig(rig), a = createAnimator(rig, inst, def.anim, 1, 3), tip = rig.index.f0bL!, v = new THREE.Vector3();
     const reach = (flying: boolean): { up: number; out: number } => {

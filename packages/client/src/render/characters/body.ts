@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import { createMeshBuilder, mirrorX, xf, type Paint, type Poly, type V3, type WeightFn, type Weights } from '../materials/geo/index.ts';
+import type { ClassId } from '@frontier/shared';
 import type { AnimSet } from './animator.ts';
 import { B, createRig, type BoneName, type Rig, type RigSpec } from './rig.ts';
 
@@ -28,6 +29,8 @@ export interface CharacterDefinition {
   burns?: boolean;
   /** Bones that carry a cast glow (see castGlow). Default: both hands. */
   glows?: readonly string[];
+  /** Somebody who puts things on: the body comes from the wardrobe (outfits/), `build` is not asked. */
+  wears?: ClassId;
   /** Colour of that glow, where the school's own would tell the wrong story: the barrow dead burn cold. */
   castTint?: string;
 }

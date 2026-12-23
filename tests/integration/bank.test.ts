@@ -39,8 +39,8 @@ describe('the bank', () => {
     expect(back.bank).toEqual(bank);
     expect(back.inv.bag).toEqual(bag);
     // One more than there are places is a defect of the game, and the database says no.
-    await expect(sql(db, "insert into character_items (uid, character_id, base, name, slot, rarity, ilvl, stats, location, bag_pos) values ($1, $2, 'charm', 'x', 'trinket', 'rare', 1, '{}', 'bank', $3)", [randomUUID(), id, BANK_SIZE])).rejects.toThrow(/character_items_fits/);
-    await expect(sql(db, "insert into character_items (uid, character_id, base, name, slot, rarity, ilvl, stats, location, bag_pos) values ($1, $2, 'charm', 'x', 'trinket', 'rare', 1, '{}', 'bank', 0)", [randomUUID(), id])).rejects.toThrow(/one_per_bank_place/);
+    await expect(sql(db, "insert into character_items (uid, character_id, base, name, slot, rarity, ilvl, req, stats, look, location, bag_pos) values ($1, $2, 'charm', 'x', 'trinket', 'rare', 1, 1, '{}', 'trinket/jewel/gold', 'bank', $3)", [randomUUID(), id, BANK_SIZE])).rejects.toThrow(/character_items_fits/);
+    await expect(sql(db, "insert into character_items (uid, character_id, base, name, slot, rarity, ilvl, req, stats, look, location, bag_pos) values ($1, $2, 'charm', 'x', 'trinket', 'rare', 1, 1, '{}', 'trinket/jewel/gold', 'bank', 0)", [randomUUID(), id])).rejects.toThrow(/one_per_bank_place/);
   });
 
   it('never has an item twice, nor loses one, whatever the connection does while things are moved', async () => {
