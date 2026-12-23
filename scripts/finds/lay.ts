@@ -1,0 +1,164 @@
+/**
+ * Lays the finds out over the land and writes the table: `npx tsx scripts/finds/lay.ts [region ...]`.
+ * The rule: always the spot from which most ground gets a reason that has none yet; what stands there is the kind
+ * the country has too few of and that belongs on such ground. What was laid before stays where it is, with its number,
+ * unless something has come too close; so the ids in people's saved games stay true. `--fresh` begins from nothing.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { BOOKS, FIND_KINDS, FIND_KIND_IDS, REGION_IDS, SPOTS, biomeAt, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, hashString, planOf, regionAt, sitesOf, unevenness, walkFrom, waterAt, wildLevelAt, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
+import { installRealLand } from '../../packages/server/src/world/land.ts';
+import { counts, holdsOf, thereAlready, type Round } from './ground.ts';
+
+installRealLand();
+const args = process.argv.slice(2), fresh = args.includes('--fresh'), named = args.filter((a) => !a.startsWith('-')) as RegionId[], todo = named.length ? named : REGION_IDS;
+/** Metres between two points that want a reason, between two spots that are tried, and how far a reason reaches. */
+const ASK = 30, TRY = 17, REACH = 100;
+/** Enough of the country, and what a further find has to be worth: so many points of 900 square metres. */
+const ENOUGH = 0.92, WORTH = 5;
+/** What there may be more of than was meant, where a country is larger than its ideas. */
+const FILLERS: readonly FindKindId[] = ['herb', 'ore', 'fishing', 'fruit', 'view', 'hollow', 'wagon', 'den'];
+/** Metres between any two finds. */
+const APART = 78, OFF_AREA = 60;
+const SITE_ROOM: Readonly<Record<Site['kind'], number>> = { capital: 80, town: 66, village: 60, harbour: 60, camp: 26, ruin: 26, landmark: 6, dungeon: 62, gate: 46, waystone: 24, bridge: 26, founding: 100 };
+const luck = (...k: (string | number)[]): number => (hashString(k.join(' ')) % 100_003) / 100_003;
+const holds = await holdsOf();
+
+/** Metres that are missing to the nearest thing this must keep away from; positive: too close. */
+function keepOut(region: RegionId): (x: number, z: number) => boolean {
+  const near = BOOKS.map((b) => planOf(b.id)!).filter(Boolean), places = near.flatMap((p) => [...p.places.values()].map((q) => q.outline)), rounds: Round[] = [];
+  for (const s of contSites()) rounds.push({ x: s.x, z: s.z, r: (s.kind === 'founding' ? 40 : s.r) + SITE_ROOM[s.kind] });
+  for (const p of near) { for (const s of p.safe) rounds.push({ x: s.x, z: s.z, r: s.r + (s.town ? 52 : 34) }); for (const t of p.things) rounds.push({ x: t.x, z: t.z, r: 34 }); for (const s of p.spawns) rounds.push({ x: s.x, z: s.z, r: 30 }); for (const s of p.structures) rounds.push({ x: s.x, z: s.z, r: 22 }); }
+  for (const h of holds) rounds.push({ x: h.x, z: h.z, r: h.r + 60 });
+  const mine = rounds.filter((o) => { for (let a = 0; a < 8; a++) if (regionAt(o.x + Math.sin(a * 0.785) * (o.r + 60), o.z + Math.cos(a * 0.785) * (o.r + 60)) === region) return true; return regionAt(o.x, o.z) === region; });
+  const grid = new Map<string, Round[]>(), G = 128;
+  for (const o of mine) for (let i = Math.floor((o.x - o.r) / G); i <= Math.floor((o.x + o.r) / G); i++) for (let k = Math.floor((o.z - o.r) / G); k <= Math.floor((o.z + o.r) / G); k++) { const key = `${i},${k}`, l = grid.get(key); if (l) l.push(o); else grid.set(key, [o]); }
+  return (x, z) => {
+    for (const o of grid.get(`${Math.floor(x / G)},${Math.floor(z / G)}`) ?? []) if ((o.x - x) ** 2 + (o.z - z) ** 2 < o.r * o.r) return true;
+    for (const p of places) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d < p.r * 2 + OFF_AREA && d < edgeAt(p, Math.atan2(dx, dz)) + OFF_AREA) return true; }
+    return false;
+  };
+}
+
+interface Spot { x: number; z: number; gain: number; stamp: number; seen: Map<string, number>; road: number; biome: string }
+function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number; points: number } {
+  const points: { x: number; z: number; done: boolean }[] = [], index = new Map<number, number[]>(), key = (i: number, k: number): number => (i + 512) * 1024 + k + 512, G = 64;
+  for (let x = -5090; x < 5120; x += ASK) for (let z = -5090; z < 5120; z += ASK) if (counts(x, z, region)) { const c = key(Math.floor(x / G), Math.floor(z / G)), l = index.get(c); if (l) l.push(points.length); else index.set(c, [points.length]); points.push({ x, z, done: false }); }
+  const within = (x: number, z: number, r: number): number[] => { const out: number[] = []; for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let k = Math.floor((z - r) / G); k <= Math.floor((z + r) / G); k++) for (const p of index.get(key(i, k)) ?? []) { const q = points[p]!; if ((q.x - x) ** 2 + (q.z - z) ** 2 < r * r) out.push(p); } return out; };
+  let covered = 0;
+  const cover = (x: number, z: number, r: number): void => { for (const i of within(x, z, r)) if (!points[i]!.done) { points[i]!.done = true; covered++; } };
+  for (const o of thereAlready(region, true)) cover(o.x, o.z, o.r + REACH);
+  for (const h of holds) if (h.region === region) cover(h.x, h.z, h.r + REACH);
+  const km2 = points.length * ASK * ASK / 1e6, most = (k: FindKind): number => Math.max(k.least, Math.min(k.most, Math.round(k.per5 * Math.min(1.15, km2 / 5))));
+  const target = new Map(FIND_KIND_IDS.map((k) => [k, most(FIND_KINDS[k])]));
+  const start = planOf(region)?.wakes[0] ?? sitesOf(region).find((s) => s.kind === 'waystone') ?? sitesOf(region)[0]!;
+  const reach = walkFrom(region, start), shut = keepOut(region), rows: SpotRow[] = [];
+  const far = (x: number, z: number, d: number, k?: FindKindId): boolean => rows.every((r) => (k !== undefined && r[0] !== k) || (r[2] - x) ** 2 + (r[3] - z) ** 2 > d * d);
+  const count = (k: FindKindId): number => rows.reduce((n, r) => n + (r[0] === k ? 1 : 0), 0);
+  const old = fresh ? [] : SPOTS[region] ?? [], next = new Map<FindKindId, number>();
+  for (const r of old) next.set(r[0], Math.max(next.get(r[0]) ?? 0, r[1]));
+  const put = (k: FindKindId, x: number, z: number, n?: number, yaw?: number): void => {
+    const num = n ?? (next.get(k) ?? 0) + 1;
+    next.set(k, Math.max(next.get(k) ?? 0, num));
+    rows.push([k, num, Math.round(x * 10) / 10, Math.round(z * 10) / 10, yaw ?? frontOf(k, x, z), wildLevelAt(region, x, z)]);
+    cover(x, z, REACH);
+  };
+  for (const r of old) { const [k, n, x, z, yaw] = r; if (!shut(x, z) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && FIND_KINDS[k]) put(k, x, z, n, yaw); }
+
+  // ── Where one could put something ──
+  const spots: Spot[] = [], bins = new Map<number, Spot[]>();
+  for (let x = -5080; x < 5090; x += TRY) for (let z = -5080; z < 5090; z += TRY) {
+    const px = x + (luck(region, x, z) - 0.5) * 9, pz = z + (luck(region, z, x, 1) - 0.5) * 9;
+    if (regionAt(px, pz) !== region || waterAt(px, pz) || contSlope(px, pz, 3) > 0.5 || contRoadDistance(px, pz) < 2 || shut(px, pz) || !reach(px, pz, 2)) continue;
+    const s: Spot = { x: px, z: pz, gain: Infinity, stamp: -1, seen: new Map(), road: contRoadDistance(px, pz), biome: biomeAt(px, pz) }, c = key(Math.floor(px / G), Math.floor(pz / G)), l = bins.get(c);
+    spots.push(s); if (l) l.push(s); else bins.set(c, [s]);
+  }
+  const around = (x: number, z: number, r: number): Spot[] => { const out: Spot[] = []; for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let k = Math.floor((z - r) / G); k <= Math.floor((z + r) / G); k++) for (const s of bins.get(key(i, k)) ?? []) if ((s.x - x) ** 2 + (s.z - z) ** 2 < r * r) out.push(s); return out; };
+  const gainOf = (s: Spot): number => { if (s.stamp !== covered) { s.gain = within(s.x, s.z, REACH).reduce((n, i) => n + (points[i]!.done ? 0 : 1), 0); s.stamp = covered; } return s.gain; };
+  const wish = (s: Spot, w: Want): number => { let v = s.seen.get(w); if (v === undefined) s.seen.set(w, v = fits(w, s.x, s.z)); return v; };
+  const rough = (s: Spot, r: number): number => { const w = `r${r}`; let v = s.seen.get(w); if (v === undefined) s.seen.set(w, v = unevenness(s.x, s.z, r)); return v; };
+  /** How well this kind belongs here, 0: not at all. */
+  const fit = (k: FindKind, s: Spot): number => {
+    if (k.id === 'raft' || (k.in && !k.in.includes(s.biome as never)) || k.not?.includes(s.biome as never)) return 0;
+    if (k.road && (s.road < k.road[0] || s.road > k.road[1])) return 0;
+    if (!far(s.x, s.z, k.apart, k.id)) return 0;
+    if (rough(s, k.room) > 0.8 + k.room * 0.26) return 0;
+    let sum = 1, all = 1;
+    for (const [i, w] of (k.want ?? []).entries()) { const v = wish(s, w), share = 1.4 / (i + 1); if (v < 0.3 && w !== 'flat' && w !== 'open') return 0; sum += v * share; all += share; }
+    return (sum / all) * (0.9 + luck(region, k.id, Math.round(s.x), Math.round(s.z)) * 0.2);
+  };
+  const place = (want: readonly FindKindId[], from: readonly Spot[], best: number): boolean => {
+    let top = 0, pick: Spot | null = null, of: FindKindId | null = null;
+    for (const s of from) {
+      if (!far(s.x, s.z, APART)) continue;
+      const g = best > 0 ? gainOf(s) / best : 1;
+      if (g < 0.62) continue;
+      for (const id of want) {
+        const goal = target.get(id)!, have = count(id), need = (goal - have) / goal + (have < FIND_KINDS[id].least ? 0.6 : 0), f = fit(FIND_KINDS[id], s) * need * g * g;
+        if (f > top) { top = f; pick = s; of = id; }
+      }
+    }
+    if (!pick || !of) return false;
+    put(of, pick.x, pick.z);
+    return true;
+  };
+
+  // Rafts lie in the water, so they are looked for by themselves.
+  for (let i = 0, tries = [...spots].sort((a, b) => luck('raft', a.x, a.z) - luck('raft', b.x, b.z)); i < tries.length && count('raft') < target.get('raft')!; i++) {
+    const s = tries[i]!; if (wish(s, 'shore') < 1) continue;
+    for (let a = 0; a < 12; a++) { const x = s.x + Math.sin(a * 0.52) * 15, z = s.z + Math.cos(a * 0.52) * 15, w = waterAt(x, z); if (w && w.kind !== 'lava' && w.depth > 0.35 && w.depth < 0.95 && Math.hypot(w.flowX, w.flowZ) < 1.2 && !shut(x, z) && far(x, z, 200) && far(x, z, FIND_KINDS.raft.apart, 'raft')) { put('raft', x, z); break; } }
+  }
+  const wanted = (): FindKindId[] => FIND_KIND_IDS.filter((k) => k !== 'raft' && count(k) < target.get(k)!);
+  const stuck = new Set<Spot>();
+  for (let guard = 0; guard < 1500 && covered / points.length < ENOUGH; guard++) {
+    let best: Spot | null = null;
+    for (const s of spots) if (!stuck.has(s) && (s.stamp === -1 || !best || s.gain > best.gain) && far(s.x, s.z, APART) && (!best || gainOf(s) > best.gain)) best = s;
+    if (!best || best.gain < WORTH) break;
+    if (place(wanted(), around(best.x, best.z, 46), best.gain)) continue;
+    // The country needs more than was meant for it, or what it still wants does not belong here: more of what grows, lies about and can be looked at.
+    for (const k of FILLERS) target.set(k, Math.max(target.get(k)!, count(k) + 1));
+    if (!place(FILLERS, around(best.x, best.z, 46), best.gain)) stuck.add(best);
+    for (const k of FILLERS) target.set(k, Math.max(most(FIND_KINDS[k]), count(k)));
+  }
+  if (args.includes('--why')) {
+    const left = points.filter((p) => !p.done), none = left.filter((p) => !around(p.x, p.z, REACH).length), open = left.filter((p) => around(p.x, p.z, REACH).some((s) => far(s.x, s.z, APART)));
+    const why = { nobody: 0, water: 0, steep: 0, road: 0, shut: 0, reach: 0 };
+    for (const p of none) { const n = { water: 0, steep: 0, road: 0, shut: 0, reach: 0 }; for (let a = 0; a < 40; a++) { const d = 95 * Math.sqrt(a / 40), x = p.x + Math.sin(a * 2.4) * d, z = p.z + Math.cos(a * 2.4) * d; if (waterAt(x, z)) n.water++; else if (contSlope(x, z, 3) > 0.5) n.steep++; else if (shut(x, z)) n.shut++; else if (!reach(x, z, 2)) n.reach++; } const m = Object.entries(n).sort((a, b) => b[1] - a[1])[0]!; if (m[1]) why[m[0] as 'water']++; else why.nobody++; }
+    console.log(`  ${left.length} of ${points.length} points without: ${none.length} have no spot (${JSON.stringify(why)}), ${open.length} have a spot nobody used, ${stuck.size} stuck`);
+  }
+  // What every country has to have, wherever there is room left for it.
+  target.set('cache', Math.max(count('cache'), count('chart'), FIND_KINDS.cache.least)); target.set('chart', target.get('cache')!);
+  for (const k of FIND_KIND_IDS) while (k !== 'raft' && count(k) < (k === 'cache' || k === 'chart' ? target.get(k)! : FIND_KINDS[k].least)) if (!place([k], spots, 0)) { if (FIND_KINDS[k].least > 0) console.log(`  ${region}: no room for ${k} ${count(k) + 1}`); break; }
+  link(rows);
+  return { rows: rows.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1])), have: rows.length, covered, points: points.length };
+}
+
+/** Carts look down the road, everything else the way its number says. */
+function frontOf(k: FindKindId, x: number, z: number): number {
+  if (!FIND_KINDS[k].road) return Math.round(luck(k, Math.round(x), Math.round(z)) * 628) / 100;
+  let a = 0, d = Infinity;
+  for (let i = 0; i < 24; i++) { const t = i * Math.PI / 12, r = contRoadDistance(x + Math.sin(t) * 5, z + Math.cos(t) * 5); if (r < d) { d = r; a = t; } }
+  return Math.round(a * 100) / 100;
+}
+/** Every scrap of map leads to a cache some way off, and to one of its own. */
+function link(rows: SpotRow[]): void {
+  const charts = rows.filter((r) => r[0] === 'chart'), caches = new Set(rows.filter((r) => r[0] === 'cache'));
+  for (const c of charts) {
+    const best = [...caches].sort((a, b) => Math.abs(Math.hypot(a[2] - c[2], a[3] - c[3]) - 420) - Math.abs(Math.hypot(b[2] - c[2], b[3] - c[3]) - 420))[0];
+    if (!best) break;
+    caches.delete(best);
+    for (const [me, other] of [[c, best], [best, c]] as const) { const i = rows.indexOf(me); rows[i] = [me[0], me[1], me[2], me[3], me[4], me[5], other[1]]; }
+  }
+}
+
+const out: Partial<Record<RegionId, readonly SpotRow[]>> = { ...SPOTS };
+for (const region of todo) {
+  const from = performance.now(), r = lay(region);
+  out[region] = r.rows;
+  const kinds = new Map<string, number>();
+  for (const [k] of r.rows) kinds.set(k, (kinds.get(k) ?? 0) + 1);
+  console.log(`${region.padEnd(12)} ${String(r.have).padStart(3)} finds, ${(100 * r.covered / r.points).toFixed(1)} % within ${REACH} m, ${Math.round(performance.now() - from)} ms  ${FIND_KIND_IDS.filter((k) => !kinds.has(k)).length ? `without ${FIND_KIND_IDS.filter((k) => !kinds.has(k)).join(', ')}` : ''}`);
+}
+const file = new URL('../../packages/shared/src/finds/spots.ts', import.meta.url), head = readFileSync(file, 'utf8').split('export const SPOTS')[0]!;
+writeFileSync(file, `${head}export const SPOTS: Partial<Record<RegionId, readonly SpotRow[]>> = {\n${REGION_IDS.filter((id) => out[id]?.length).map((id) => `  ${id}: [\n${chunks(out[id]!.map((r) => JSON.stringify(r).replaceAll('"', "'")), 6).map((l) => `    ${l.join(', ')},`).join('\n')}\n  ],`).join('\n')}\n};\n`);
+console.log(`${Object.values(out).reduce((n, r) => n + r!.length, 0)} in all`);
+function chunks<T>(l: readonly T[], n: number): T[][] { const o: T[][] = []; for (let i = 0; i < l.length; i += n) o.push(l.slice(i, i + n)); return o; }

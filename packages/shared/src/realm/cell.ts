@@ -99,7 +99,7 @@ export function placeIn(plan: RegionPlan, x: number, z: number): Place | null {
 }
 
 /** Between the areas it is about as dangerous as in the nearest ones, and a little less. */
-function wildLevel(plan: RegionPlan, x: number, z: number, roll: number): number {
+export function wildLevelOf(plan: RegionPlan, x: number, z: number, roll: number): number {
   let sum = 0, weight = 0;
   for (const a of areasOf(plan)) { const d = Math.max(20, Math.hypot(a.outline.x - x, a.outline.z - z) - a.outline.r), w = 1 / d ** 2, [lo, hi] = a.row.levels!; sum += w * (lo + (hi - lo) * 0.3); weight += w; }
   const [lo, hi] = plan.book.def.levels;
@@ -121,7 +121,7 @@ function whoAt(gx: number, gz: number): Standing | null {
   const who = fit.find((k) => (roll -= k.share) <= 0);
   if (!who) return null;
   const band = who.levels ?? area?.row.levels, deep = area ? 1 - reachIn(area.outline, p.x, p.z) : 0;
-  const level = band ? Math.min(band[1], band[0] + Math.floor(Math.max(0, Math.min(0.999, deep * 1.15 + (luck(gx, gz, 5) - 0.5) * 0.5)) * (band[1] - band[0] + 1))) : wildLevel(plan, p.x, p.z, luck(gx, gz, 5));
+  const level = band ? Math.min(band[1], band[0] + Math.floor(Math.max(0, Math.min(0.999, deep * 1.15 + (luck(gx, gz, 5) - 0.5) * 0.5)) * (band[1] - band[0] + 1))) : wildLevelOf(plan, p.x, p.z, luck(gx, gz, 5));
   // Nobody is met before their time: a kind that begins at level nine is never eight.
   return { ...p, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
