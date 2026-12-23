@@ -31,10 +31,10 @@ export function propGeometrySliced(prop: Prop, slice = 420): () => THREE.BufferG
       const q = prop[at];
       if (!q) return mb.build(false);
       // Cut only between facets, or a facet would get two colours.
-      const { f, g, p } = q.poly, total = f.length / 3;
+      const { f, g } = q.poly, total = f.length / 3;
       let end = Math.min(total, tri + left);
       while (end < total && g[end] === g[end - 1]) end++;
-      mb.add({ p, f: f.slice(tri * 3, end * 3), g: g.slice(tri, end) }, q.paint);
+      mb.add({ ...q.poly, f: f.slice(tri * 3, end * 3), g: g.slice(tri, end) }, q.paint);
       left -= end - tri;
       tri = end;
       if (tri >= total) { at++; tri = 0; }

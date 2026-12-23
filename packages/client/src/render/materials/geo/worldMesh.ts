@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { tone } from '../palette.ts';
-import { CARD_LAYER, COURSED, GRAINED, surfaceId, surfaceOfPaint, type Surface } from '../surfaces.ts';
+import { BLOOM_LAYER, CARD_LAYER, COURSED, GRAINED, surfaceId, surfaceOfPaint, type Surface } from '../surfaces.ts';
 import type { Facet, MeshBuilder, Paint } from './mesh.ts';
 import { rotate, type Poly, type V3, type Xform } from './poly.ts';
 
@@ -115,7 +115,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
       frameOf.set(key, i);
       return i;
     };
-    const cards = poly.uv;
+    const cards = poly.uv, bloom = paint.bloom ? tone(paint.bloom) : null, petal = bloom ? [bloom.r, bloom.g, bloom.b].map((k) => Math.max(1, Math.round(Math.sqrt(k) * 127))) : null;
     if (surf !== 'none' && !cards) for (const l of facets) l.frame = frameFor(l, firstOf.get(l.id)!);
     const layer = cards ? 0 : surfaceId(surf);
 
@@ -162,7 +162,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
         col.push(r * m, gr * m, b * m);
         fx.push(l.glow, paint.sway ? paint.sway(x, y, z) : paint.cast ?? 0, 1);
         const fr = layer > 0 ? frames[l.frame]! : null;
-        if (cards) { tex.push(cards[vi * 3]!, cards[vi * 3 + 1]!, cards[vi * 3 + 2]!); texN.push(0, 127, 0, CARD_LAYER); } else if (!fr || l.glow >= 0.3) { tex.push(0, 0, 0); texN.push(0, 0, 0, 0); } else {
+        if (cards) { tex.push(cards[vi * 3]!, cards[vi * 3 + 1]!, cards[vi * 3 + 2]!); if (petal) texN.push(petal[0]!, petal[1]!, petal[2]!, BLOOM_LAYER); else texN.push(0, 127, 0, CARD_LAYER); } else if (!fr || l.glow >= 0.3) { tex.push(0, 0, 0); texN.push(0, 0, 0, 0); } else {
           const v: V3 = [x * k0, y * k0, z * k0], w3: V3 = [tx, ty, tz], off = fr[3];
           tex.push(dot(v, fr[0]) + off[0], dot(v, fr[1]) + off[1], dot(v, fr[2]) + off[2]);
           texN.push(Math.round(dot(w3, fr[0]) * 127), Math.round(dot(w3, fr[1]) * 127), Math.round(dot(w3, fr[2]) * 127), layer);

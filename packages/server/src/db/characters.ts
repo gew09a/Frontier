@@ -61,10 +61,10 @@ export async function writeCharacter(sql: Sql, { id, lease, version, state, item
   else if (tales.remove.length > 0) await sql('delete from character_tales where character_id = $1 and tale_id = any($2::text[])', [id, tales.remove]);
   if (tales.put.length > 0) {
     await sql(
-      `insert into character_tales as old (character_id, tale_id, status, parts)
-       select $1, t.tale_id, t.status, case when t.parts is null then null else array(select jsonb_array_elements_text(t.parts)::integer) end
-       from jsonb_to_recordset($2::jsonb) as t(tale_id text, status text, parts jsonb)
-       on conflict (character_id, tale_id) do update set status = excluded.status, parts = excluded.parts, changed_at = case when old.status = excluded.status then old.changed_at else now() end`,
+      `insert into character_tales as old (character_id, tale_id, status, parts, again_at)
+       select $1, t.tale_id, t.status, case when t.parts is null then null else array(select jsonb_array_elements_text(t.parts)::integer) end, t.again_at
+       from jsonb_to_recordset($2::jsonb) as t(tale_id text, status text, parts jsonb, again_at timestamptz)
+       on conflict (character_id, tale_id) do update set status = excluded.status, parts = excluded.parts, again_at = excluded.again_at, changed_at = case when old.status = excluded.status then old.changed_at else now() end`,
       [id, JSON.stringify(tales.put)],
     );
   }
@@ -149,7 +149,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
         await quarantine(sql, 'character_items', items.bad.map((b) => ({ key: b.row.uid, problem: b.problem })), id, log);
         const quests = sift((await sql<QuestRow>('select quest_id, status, def, progress, cooldown_until from character_quests where character_id = $1 order by accepted_at, quest_id', [id])).rows, (q) => (q.status === 'cooldown' ? null : questProblem(q.def)));
         await quarantine(sql, 'character_quests', quests.bad.map((b) => ({ key: b.row.quest_id, problem: b.problem })), id, log);
-        const tales = (await sql<TaleRow>('select tale_id, status, parts from character_tales where character_id = $1 order by changed_at, tale_id', [id])).rows, own = belongingsFrom(items.good);
+        const tales = (await sql<TaleRow>('select tale_id, status, parts, again_at from character_tales where character_id = $1 order by changed_at, tale_id', [id])).rows, own = belongingsFrom(items.good);
         const rewards = sift((await sql<WaitingReward>('select id, payload from pending_rewards where character_id = $1 and claimed_at is null order by created_at, id', [id])).rows, (r) => earningsProblem(r.payload));
         await quarantine(sql, 'pending_rewards', rewards.bad.map((b) => ({ key: b.row.id, problem: b.problem })), id, log);
         return {

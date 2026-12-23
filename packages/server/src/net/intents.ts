@@ -61,6 +61,7 @@ const HANDLERS: Handlers = {
   sellJunk: act,
   train: act,
   useGood: act,
+  tool: act,
 };
 
 export function applyIntent(ctx: IntentContext, msg: PlayerIntent): void {

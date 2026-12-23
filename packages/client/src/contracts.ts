@@ -3,7 +3,7 @@
  * its neighbours, so rendering, UI, audio and netcode can evolve independently.
  */
 import type * as THREE from 'three';
-import type { AreaId, MobAffix, MoveMode, PersonId, Service, TaleOffer, VendorId, WireTale,
+import type { MobAffix, PlaceId, MoveMode, PersonId, Service, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId,
 } from '@frontier/shared';
 
@@ -48,7 +48,9 @@ export interface WorldView { readonly day: number; readonly dayMs: number; reado
 export interface QuestView { readonly log: readonly WireQuest[]; /** Quest whose supply crate I am carrying. */ readonly carrying: string | null }
 
 /** Tales in my log, and those already told. A new object after every change. */
-export interface TaleView { readonly log: readonly WireTale[]; readonly done: ReadonlySet<string> }
+export interface TaleView { readonly log: readonly WireTale[]; readonly done: ReadonlySet<string>; /** Work from a board I have just done: when it is posted again, in performance.now(). */ readonly resting?: Readonly<Record<string, number>> }
+/** Something under way: one line about how it stands, and where. */
+export interface SceneView { readonly text: string; readonly at: { readonly x: number; readonly z: number; readonly r: number } | null }
 /** The counter I am standing at. Stock and prices are shared data. A new object after every change. */
 export interface ShopView { readonly npc: number; readonly vendor: VendorId; readonly buyback: readonly ItemInstance[] }
 
@@ -84,10 +86,12 @@ export interface ClientState {
   /** null while I am not standing at an open storehouse. */
   readonly bank: BankView | null;
   readonly tales: TaleView;
-  /** The area of Briarvale I am in; null elsewhere and in open country. Sticky at the border. */
-  readonly area: AreaId | null;
-  /** Areas I have been to. */
-  readonly seen: ReadonlySet<AreaId>;
+  /** The place I am in, in Briarvale or on the continent; null elsewhere and in open country. Sticky at the border. */
+  readonly area: PlaceId | null;
+  /** Places I have been to. */
+  readonly seen: ReadonlySet<PlaceId>;
+  /** What is going on that I am part of, by the quest it belongs to: a place to hold, somebody to walk with. */
+  readonly scenes: ReadonlyMap<string, SceneView>;
   /** Waystones of the continent I have touched, by site id. */
   readonly ways: ReadonlySet<string>;
   /** null while no merchant is serving me. */
@@ -131,6 +135,8 @@ export interface Intents {
   train(abil: string): void;
   /** Eat or drink. */
   useGood(id: string): void;
+  /** What a quest gave me, on an enemy that is nearly beaten or on its body. */
+  tool(tale: string, target: number): void;
   /** From the waystone I stand at to another one I know. */
   way(to: string): void;
   /** Dev: up on a mount, or down from it; without `on` the other way round from now. */
@@ -153,6 +159,8 @@ export type ClientEvent =
   | { e: 'local:castEnd'; abil: string; completed: boolean }
   | { e: 'local:target'; id: number | null }
   | { e: 'local:footstep'; id: number; x: number; y: number; z: number }
+  /** A wing has come down once. `def` names the flyer, mount or not; `size` is its height in metres. */
+  | { e: 'local:wingbeat'; id: number; def: string; size: number; x: number; y: number; z: number }
   | { e: 'local:jump' }
   | { e: 'local:land'; speed: number }
   | { e: 'local:zone'; zone: ZoneId }
@@ -176,6 +184,8 @@ export type ClientEvent =
   | { e: 'local:trainer' }
   /** state.seen has been replaced. */
   | { e: 'local:places' }
+  /** state.scenes has been replaced; `text` is the news, null when it is over. */
+  | { e: 'local:scene'; tale: string; text: string | null }
   /** state.ways has been replaced. `open`: I am asking a waystone to take me somewhere. */
   | { e: 'local:ways'; open: { npc: number; here: string } | null }
   | { e: 'local:notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
@@ -220,7 +230,7 @@ export interface CharacterView {
   dispose(): void;
 }
 
-export interface CharacterDesc { kind: EntityKind; def: string; seed: number; scale: number; level: number }
+export interface CharacterDesc { kind: EntityKind; def: string; seed: number; scale: number; level: number; /** Colour laid over the body; left out, the one of the enemy's definition. */ tint?: readonly [hex: string, k: number] }
 /** render/characters/index.ts exports `createCharacter: CreateCharacter`. */
 export type CreateCharacter = (desc: CharacterDesc) => CharacterView;
 
@@ -230,12 +240,17 @@ export interface EnvironmentView {
   readonly object: THREE.Object3D;
   readonly sun: THREE.DirectionalLight;
   /** Fog/background/ambient mood; may be sampled by the renderer each frame. */
-  readonly mood: { sky: THREE.Color; fog: THREE.Color; fogNear: number; fogFar: number; exposure: number };
+  readonly mood: { sky: THREE.Color; fog: THREE.Color; fogNear: number; fogFar: number; exposure: number; /** How far the camera sees, metres. Left out: 900. */ viewFar?: number; /** And from where on. Left out: 0.1. */ viewNear?: number };
   /** Zones with nodes: build or rebuild what changed. Called with the full map every time it changes. */
   setNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
   /** Running sieges: sky, haze and camp smoke. Call whenever the list changes. */
   setSieges?(sieges: readonly WireSiege[]): void;
-  update(dt: number, timeSec: number, focus: THREE.Vector3): void;
+  /** `focus` is where the player stands; `camera` what the picture is taken with, already in place for this frame. */
+  update(dt: number, timeSec: number, focus: THREE.Vector3, camera?: THREE.PerspectiveCamera): void;
+  /** Lands too big to be there as a whole: how much of them to draw, 0 as little as a slow machine needs, 2 all of it, 3 more than that. */
+  setDetail?(level: 0 | 1 | 2 | 3): void;
+  /** The same lands, when somebody turns up far from where they were a moment ago: how much of the place is there. Below 1 a cover should hide it. */
+  readonly arrived?: number;
   dispose(): void;
 }
 /** render/env/index.ts and render/env/frontier/index.ts each export one. */

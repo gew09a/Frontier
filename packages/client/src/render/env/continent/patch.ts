@@ -1,0 +1,126 @@
+import * as THREE from 'three';
+import { newBiomeMix, patches, type BiomeId, type Land } from '@frontier/shared';
+import type { Steps } from '../../../steps.ts';
+import { smoothstep } from '../noise.ts';
+import { BIOME_COVER, type CoverId, type CoverPart } from '../kit/biomes/index.ts';
+import { CELL, ORIGIN, QUADS, SIDE, nodeId, sizeOf } from './grid.ts';
+import type { Terrain } from './terrain.ts';
+
+/**
+ * The ground a stone's throw around the player as a few small pictures, for what grows on it: how
+ * high it is, its colour, and for every kind of plant how thick it stands here and in which colours.
+ * Made anew every couple of dozen metres, behind the scenes, then swapped in.
+ */
+/** Corners along the side of the fine pictures, two metres apart; of the coarse ones, four metres apart. */
+export const FINE = 97, COARSE = 49;
+export const PATCH_M = (FINE - 1) * CELL;
+/** The pictures are made again when the player is this far off their middle. */
+const SHIFT = 22;
+
+export const COVERS: readonly CoverId[] = [...new Set((Object.values(BIOME_COVER) as (readonly CoverPart[])[]).flatMap((l) => l.map((p) => p.id)))];
+/** The most any country has of each: densities are shares of this. */
+export const COVER_MOST: ReadonlyMap<CoverId, number> = new Map(COVERS.map((id) => [id, Math.max(...(Object.values(BIOME_COVER) as (readonly CoverPart[])[]).flatMap((l) => l.filter((p) => p.id === id).map((p) => p.n)))]));
+/** Layers per kind: dark colour and density; light colour and share of the ground's; petals and depth of water. */
+const PER = 3, LAYERS = COVERS.length * PER;
+
+interface Part { slot: number; share: number; dark: THREE.Color; light: THREE.Color; bloom: THREE.Color[]; ground: number; patch: number; patchM: number; salt: number }
+const PARTS = new Map<BiomeId, Part[]>();
+for (const [b, list] of Object.entries(BIOME_COVER) as [BiomeId, readonly CoverPart[]][]) PARTS.set(b, list.map((p, j) => ({ slot: COVERS.indexOf(p.id), share: p.n / COVER_MOST.get(p.id)!, dark: new THREE.Color(p.tint[0]), light: new THREE.Color(p.tint[1]), bloom: (p.bloom ?? ['#e8e0d0']).map((c) => new THREE.Color(c)), ground: p.ground ?? 0, patch: p.patch ?? 0, patchM: p.patchM ?? 8, salt: 60 + j * 5 })));
+
+export const patchUniforms = {
+  uPatchH: { value: null as THREE.Texture | null }, uPatchC: { value: null as THREE.Texture | null }, uPatchK: { value: null as THREE.Texture | null },
+  /** Corner of the pictures, x and z; side in metres, and one over it. */
+  uPatchAt: { value: new THREE.Vector4(1e6, 1e6, PATCH_M, 1 / PATCH_M) },
+};
+
+export interface Patch {
+  update(x: number, z: number): void;
+  work(until: number): boolean;
+  /** 0..1 how much of a kind there is anywhere around: what is not there is not even submitted. */
+  readonly there: Float32Array;
+  readonly version: number;
+  /** Look at the same ground again. */
+  stale(): void;
+  dispose(): void;
+}
+
+export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, terrain: Pick<Terrain, 'arrays'>): Patch {
+  const H = new Float32Array(FINE * FINE), C = new Uint8Array(FINE * FINE * 4), K = new Uint8Array(COARSE * COARSE * 4 * LAYERS), there = new Float32Array(COVERS.length), seen = new Float32Array(COVERS.length), mix = newBiomeMix();
+  const tex = <T extends THREE.Texture>(t: T, f: THREE.MagnificationTextureFilter): T => { t.minFilter = t.magFilter = f; t.needsUpdate = true; return t; };
+  const hData = new Float32Array(FINE * FINE), cData = new Uint8Array(C.length), kData = new Uint8Array(K.length);
+  const h = tex(new THREE.DataTexture(hData, FINE, FINE, THREE.RedFormat, THREE.FloatType), THREE.NearestFilter), c = tex(new THREE.DataTexture(cData, FINE, FINE, THREE.RGBAFormat), THREE.LinearFilter), k = tex(new THREE.DataArrayTexture(kData, COARSE, COARSE, LAYERS), THREE.LinearFilter);
+  patchUniforms.uPatchH.value = h; patchUniforms.uPatchC.value = c; patchUniforms.uPatchK.value = k;
+  const at = patchUniforms.uPatchAt.value;
+  at.set(1e6, 1e6, PATCH_M, 1 / PATCH_M);
+  let job: Steps<{ x0: number; z0: number }> | null = null, px = 1e7, pz = 1e7, version = 0, old = false;
+
+  function* draw(cx: number, cz: number): Steps<{ x0: number; z0: number }> {
+    const x0 = Math.round((cx - PATCH_M / 2) / 4) * 4, z0 = Math.round((cz - PATCH_M / 2) / 4) * 4, big = sizeOf(0), page = COARSE * COARSE * 4;
+    // Heights and colours lie ready in the finest chunks, if those are there.
+    for (let r = 0; r < FINE; r++) {
+      for (let q = 0; q < FINE; q++) {
+        const x = x0 + q * CELL, z = z0 + r * CELL, ci = Math.floor((x - ORIGIN) / big), cj = Math.floor((z - ORIGIN) / big), a = terrain.arrays(nodeId(0, ci, cj)), o = r * FINE + q;
+        if (a) {
+          const v = ((z - ORIGIN) / CELL - cj * QUADS) * SIDE + (x - ORIGIN) / CELL - ci * QUADS, nx = a.n[v * 4]! / 32767, nz = a.n[v * 4 + 1]! / 32767, up = Math.sqrt(Math.max(0, 1 - nx * nx - nz * nz));
+          H[o] = a.h[v * 2]!;
+          for (let i = 0; i < 3; i++) C[o * 4 + i] = a.tone[v * 4 + i]!;
+          // Nothing holds on to rock, and little shows through snow.
+          C[o * 4 + 3] = 255 * smoothstep(0.70, 0.82, up) * (1 - 0.92 * (a.more[v * 4]! / 255));
+        } else { H[o] = land.height(x, z); C[o * 4] = C[o * 4 + 1] = C[o * 4 + 2] = 90; C[o * 4 + 3] = 255; }
+      }
+      if (r % 8 === 7) yield 0.2;
+    }
+    K.fill(0); seen.fill(0);
+    yield 0.25;
+    for (let r = 0; r < COARSE; r++) {
+      for (let q = 0; q < COARSE; q++) {
+        const x = x0 + q * 4, z = z0 + r * 4, o = (r * COARSE + q) * 4, w = land.water(x, z), deep = w ? (w.kind === 'lava' ? 4 : w.depth) : -1;
+        land.biomes(x, z, mix);
+        for (let m = 0; m < 3; m++) {
+          const weight = m === 0 ? mix.wa : m === 1 ? mix.wb : mix.wc, biome = m === 0 ? mix.a : m === 1 ? mix.b : mix.c;
+          if (weight < 0.02) continue;
+          for (const p of PARTS.get(biome)!) {
+            const clump = patches(x, z, p.patchM, p.salt), thick = p.share * weight * smoothstep(p.patch * 0.62 - 0.14, p.patch * 0.62 + 0.14, clump + (1 - p.patch) * 0.3);
+            const l = p.slot * PER * page + o, l2 = l + page, l3 = l2 + page, had = K[l + 3]! / 255, sum = had + thick, part = sum > 0 ? thick / sum : 1;
+            // Two countries that share a plant give it a colour between theirs.
+            blend(K, l, p.dark, part); K[l + 3] = Math.min(255, sum * 255);
+            blend(K, l2, p.light, part); K[l2 + 3] = K[l2 + 3]! + (p.ground * 255 - K[l2 + 3]!) * part;
+            // Petals of one colour stand together.
+            if (part >= 0.5) blend(K, l3, p.bloom[Math.floor(patches(x, z, 9, p.salt + 3) * 1.6 * p.bloom.length) % p.bloom.length]!, 1);
+            seen[p.slot] = Math.max(seen[p.slot]!, thick);
+          }
+        }
+        // Depth of water, two metres either way; for all kinds, whether they grow here or not.
+        const d = Math.max(0, Math.min(255, 128 + deep * 64));
+        for (let i = 0; i < COVERS.length; i++) K[(i * PER + 2) * page + o + 3] = d;
+      }
+      yield 0.3 + (0.7 * r) / COARSE;
+    }
+    return { x0, z0 };
+  }
+
+  const self: Patch = {
+    there, get version() { return version; },
+    update(x, z) {
+      px = x; pz = z;
+      if (!job && (old || Math.abs(at.x + PATCH_M / 2 - x) > SHIFT || Math.abs(at.y + PATCH_M / 2 - z) > SHIFT)) { old = false; job = draw(x, z); }
+    },
+    work(until) {
+      while (job) {
+        const s = job.next();
+        if (s.done) {
+          hData.set(H); cData.set(C); kData.set(K); h.needsUpdate = c.needsUpdate = k.needsUpdate = true;
+          there.set(seen); at.set(s.value.x0, s.value.z0, PATCH_M, 1 / PATCH_M); version++; job = null;
+          self.update(px, pz);
+        }
+        if (performance.now() > until) return true;
+      }
+      return false;
+    },
+    stale() { old = true; },
+    dispose() { h.dispose(); c.dispose(); k.dispose(); patchUniforms.uPatchH.value = patchUniforms.uPatchC.value = patchUniforms.uPatchK.value = null; },
+  };
+  return self;
+}
+const root = (v: number): number => Math.sqrt(Math.max(0, v)) * 255;
+function blend(a: Uint8Array, o: number, c: THREE.Color, k: number): void { a[o] = a[o]! + (root(c.r) - a[o]!) * k; a[o + 1] = a[o + 1]! + (root(c.g) - a[o + 1]!) * k; a[o + 2] = a[o + 2]! + (root(c.b) - a[o + 2]!) * k; }

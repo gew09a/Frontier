@@ -4,6 +4,7 @@ import { createEntityGrid, type EntityGrid } from './grid.ts';
 import type { Impact, Telegraph } from './combat/model.ts';
 import { bornWith } from '../world/affixes.ts';
 import type { LivingWorld } from '../world/living.ts';
+import type { RealmLife } from '../world/realm/scenes.ts';
 import type { ValeLife } from '../world/vale/folk.ts';
 import { refreshWire, type EnemyEntity, type Entity, type Journey, type NpcEntity, type PlayerEntity } from './entities.ts';
 import type { RegionLife } from './regions.ts';
@@ -68,6 +69,8 @@ export interface Zone {
   living: LivingWorld | null;
   /** People and things of Briarvale. Null everywhere else. */
   vale: ValeLife | null;
+  /** What is going on in the regions of the continent: who is away from home, and which places are being held. */
+  realm: RealmLife | null;
   /** What lives where, cell by cell, in a land too big to be alive all at once (see sim/regions.ts). Null everywhere else. */
   life: RegionLife | null;
   /** `collision` of such a land, which forgets what nobody is near. Null everywhere else. */
@@ -97,7 +100,7 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
   return {
     def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query, ...(collision.water ? { water: collision.water } : {}) }, entities, players: new Map(), enemies, npcs: new Map(), awake: big ? new Map() : enemies, lively: big ? new Map() : entities,
     grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
-    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, life: null, land: def.makeCollision ? collision as LandCollision : null, coach: null, sleeps: false, departures: [], faults: [], broken: new Set(),
+    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, realm: null, life: null, land: def.makeCollision ? collision as LandCollision : null, coach: null, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
   };
 }

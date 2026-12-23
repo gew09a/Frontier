@@ -1,19 +1,19 @@
-import { PEOPLE, PERSON_IDS, type AreaId, type ClassId, type PersonDef, type PersonId } from '@frontier/shared';
+import { PEOPLE, PERSON_IDS, zoneOfPerson, type PlaceId, type ZoneId, type ClassId, type PersonDef, type PersonId } from '@frontier/shared';
 import { markOver, type TaleLog } from './tales.ts';
 
 /** What somebody is there for, as a sign: their wares, their school, their coach. '' for those who only live there. */
 export function signOfPerson(p: PersonDef, mine: ClassId | null): string {
   if (p.vendor) return p.vendor;
-  if (p.trainer) return p.trainer === mine || mine === null ? 'train' : '';
+  if (p.trainer) return p.trainer === 'all' || p.trainer === mine || mine === null ? 'train' : '';
   if (p.inn) return 'rest';
-  return p.coach ? 'travel' : '';
+  return p.coach || p.stable ? 'travel' : '';
 }
 
 export interface PersonMark { readonly id: PersonId; readonly mark: 'ready' | 'offer' | 'active' | ''; readonly sign: string }
-export interface MapView { readonly seen: ReadonlySet<AreaId>; readonly met: ReadonlySet<PersonId>; readonly tales: TaleLog; readonly level: number; readonly classId: ClassId }
+export interface MapView { readonly seen: ReadonlySet<PlaceId>; readonly met: ReadonlySet<PersonId>; readonly tales: TaleLog; readonly level: number; readonly classId: ClassId }
 /** Everybody I know of: whoever lives where I have been, or has spoken to me. With what they have for me. */
-export function peopleOnMap(v: MapView): PersonMark[] {
-  return PERSON_IDS.filter((id) => v.seen.has(PEOPLE[id].area) || v.met.has(id)).map((id) => ({ id, mark: markOver(id, v.tales, v.level, v.classId), sign: signOfPerson(PEOPLE[id], v.classId) }));
+export function peopleOnMap(v: MapView, zone: ZoneId = 'briarvale'): PersonMark[] {
+  return PERSON_IDS.filter((id) => zoneOfPerson(id) === zone && (v.seen.has(PEOPLE[id].area) || v.met.has(id))).map((id) => ({ id, mark: markOver(id, v.tales, v.level, v.classId), sign: signOfPerson(PEOPLE[id], v.classId) }));
 }
 /** The ones worth a mark on the sheet: with something for me, or something to offer. */
 export const worthAMark = (p: PersonMark): boolean => p.mark === 'ready' || p.mark === 'offer' || p.sign !== '';

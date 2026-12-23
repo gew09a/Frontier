@@ -3,7 +3,15 @@ import { contSites } from './index.ts';
 
 /** Waystones: where one can travel to once one has been there, and where the dead wake up. */
 const HAS_WAYSTONE: ReadonlySet<Site['kind']> = new Set(['waystone', 'gate', 'capital', 'town', 'village', 'harbour']);
-export const waystoneSites = (): readonly Site[] => contSites().filter((s) => HAS_WAYSTONE.has(s.kind));
+/** Places people have made where the land had nothing to offer. They have a stone like all the others. */
+let raised: readonly Site[] = [], all: readonly Site[] = [], allOf: readonly Site[] | null = null;
+export function raiseSites(list: readonly Site[]): void { raised = list; allOf = null; }
+export function waystoneSites(): readonly Site[] {
+  if (allOf !== contSites()) { allOf = contSites(); all = [...allOf.filter((s) => HAS_WAYSTONE.has(s.kind)), ...raised]; }
+  return all;
+}
+/** A site of the land, or a place that has been raised. */
+export const wayById = (id: string): Site | undefined => waystoneSites().find((s) => s.id === id) ?? contSites().find((s) => s.id === id);
 
 export interface WayPoint { x: number; z: number; yaw: number }
 const moved = new Map<string, WayPoint>();

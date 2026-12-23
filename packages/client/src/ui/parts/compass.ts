@@ -1,4 +1,4 @@
-import { NODE_IDS, NODES, TOWN } from '@frontier/shared';
+import { NODE_IDS, NODES, PLACES, PLACE_IDS, TOWN, regionAt } from '@frontier/shared';
 import { div, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bearing, HALF_VIEW, headingOf, metres, pipOf, type Pip } from '../logic/compass.ts';
@@ -14,6 +14,8 @@ const EDGE = INNER / 2 - 17;
 const NAMES = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
 /** Two labels closer than this would print over each other. */
 const LABEL_PX = 58;
+
+const HUBS = PLACE_IDS.filter((id) => PLACES[id].hub && PLACES[id].zone === 'continent');
 
 interface Mark { el: HTMLElement; x: number; place(target: number, heading: number): void; dist(v: string): void; labelled(v: boolean): void; shown(v: boolean): void }
 
@@ -66,7 +68,11 @@ export function createCompass(ui: Ui, parent: HTMLElement, tracking: Tracking): 
   const findTown = (x: number, z: number) => {
     let best = Infinity;
     hasTown = false;
-    if (!state.world) { best = Math.hypot(TOWN.x - x, TOWN.z - z); townX = TOWN.x; townZ = TOWN.z; hasTown = best > TOWN.wall; }
+    // On the continent: the nearest one of this country, whatever its people call it.
+    if (state.zone === 'continent') {
+      const here = regionAt(x, z);
+      for (const id of HUBS) { const p = PLACES[id]; if (p.region !== here) continue; const d = Math.hypot(p.x - x, p.z - z); if (d < best) { best = d; townX = p.x; townZ = p.z; hasTown = d > p.r; } }
+    } else if (!state.world) { best = Math.hypot(TOWN.x - x, TOWN.z - z); townX = TOWN.x; townZ = TOWN.z; hasTown = best > TOWN.wall; }
     else for (const id of NODE_IDS) {
       const n = state.world.nodes.get(id);
       if (!n || n.owner !== 'player' || n.tier < 1 || n.ruined) continue;
@@ -85,7 +91,7 @@ export function createCompass(ui: Ui, parent: HTMLElement, tracking: Tracking): 
   return {
     update(_dt, now) {
       const me = state.me;
-      const on = !!me && (!!state.world || state.zone === 'briarvale');
+      const on = !!me && (!!state.world || state.zone === 'briarvale' || state.zone === 'continent');
       shown(on);
       if (!on) return;
       const heading = headingOf(camera.matrixWorld.elements);

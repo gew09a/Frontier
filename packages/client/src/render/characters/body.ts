@@ -8,6 +8,8 @@ export interface CharacterDefinition {
   rig: RigSpec;
   build(b: Body): void;
   anim: AnimSet;
+  /** Drawn this many times as big as it was written down. `height` and `radius` are before it. Great things are written at the size of a horse, so that clips and hides are shared with smaller kin. */
+  size?: number;
   /** Top of the head/helm at scale 1; crests and horns may go above. */
   height: number;
   /** How far it gets from its own middle, tail and wings included; for culling. Default: from the height. */

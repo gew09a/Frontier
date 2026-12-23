@@ -97,7 +97,7 @@ export function region(draft: RegionDraft): RegionContent {
     }))),
     things: table(map(draft.things, (d, n) => ({ id: realmId(id, n) as ThingId, name: d.name, verb: d.verb, doing: d.doing, ms: d.ms ?? 1600, backMs: (d.back ?? 25) * 1000, look: d.look, draft: d }))),
     enemies: table(map(draft.enemies, (d, n) => enemyFrom(id, n, { ...d, abilities: d.abilities.map(ability), carries: own(draft.spoils)(d.carries) }))),
-    abilities: table(map(draft.abilities, (a, n): EnemyAbilityDef => ({ ...a, id: realmId(id, n), desc: '' }))),
+    abilities: table(map(draft.abilities, (a, n): EnemyAbilityDef => ({ ...a, ...('id' in a ? { like: String(a.id) } : {}), id: realmId(id, n), desc: '' }))),
     goods: table(map(draft.goods, (g, n): GoodDef => ({ price: 0, minLevel: 1, ...g, id: realmId(id, n) }))),
     spoils: Object.fromEntries(map(draft.spoils, (s, n): [string, Spoils] => [realmId(id, n), { coins: COINS[s.coins], goods: s.goods.map(([g, chance]) => [good(g), chance] as const) }])),
     vendors: table(map(draft.vendors, (v, n): VendorDef => ({ id: vendor(n), title: v.title, goods: v.goods.map(good), gear: [], racks: (v.racks ?? []).flatMap((r) => r.slots.map((slot): GearPay => ({ slot, ilvl: r.ilvl, rarity: r.rarity }))) }))),

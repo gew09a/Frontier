@@ -1,7 +1,17 @@
 import { GROWTH_KINDS, isGrowth, type GrowthKind, type HomeScatterKind } from '@frontier/shared';
-import { xf } from '../../../materials/geo/index.ts';
 import { AUTUMN, BEECH, HEMLOCK, NEEDLES, OAK, SICKLY, bush, distantPine, distantTree, type Leaves } from '../trees.ts';
-import { part, type Prop } from '../prop.ts';
+import type { Prop } from '../prop.ts';
+import { BONES } from './bones.ts';
+import { BUSHES } from './bushes.ts';
+import { COLD } from './cold.ts';
+import { DRY } from './dry.ts';
+import { MILD } from './mild.ts';
+import { ROCKS } from './rocks.ts';
+import { moved } from './shapes.ts';
+import { SMALL } from './small.ts';
+import { STRANGE } from './strange.ts';
+import { WET, seapine } from './wet.ts';
+import { WRONG } from './wrong.ts';
 import { dressStandIn, growthStandIn } from './standin.ts';
 import type { DressKind, WildEntry, WildKind } from './types.ts';
 
@@ -10,14 +20,14 @@ const DRESS_KINDS: readonly DressKind[] = [
   'stones', 'mossstones', 'redstones', 'blackstones', 'emberstones', 'icechips', 'saltplates', 'crystalbuds', 'twigs', 'driftwood', 'bones', 'skull', 'mushrooms', 'gloomshrooms', 'pustules',
   'lilypads', 'papyrus', 'knees', 'breathers', 'seaweed', 'kelp', 'shells', 'firecrack',
 ];
-const GROWN: Readonly<Partial<Record<GrowthKind, WildEntry>>> = {};
-const LAID: Readonly<Partial<Record<DressKind, WildEntry>>> = {};
+const GROWN: Readonly<Partial<Record<GrowthKind, WildEntry>>> = { ...MILD, ...COLD, ...DRY, ...WET, ...WRONG, ...ROCKS, ...STRANGE, ...BONES, seapine: { variants: 3, build: seapine } };
+const LAID: Readonly<Partial<Record<DressKind, WildEntry>>> = { ...BUSHES, ...SMALL };
 
 export const GROWTH_KIT = Object.fromEntries(GROWTH_KINDS.map((k) => [k, GROWN[k] ?? growthStandIn(k)])) as Readonly<Record<GrowthKind, WildEntry>>;
 export const DRESS_KIT = Object.fromEntries(DRESS_KINDS.map((k) => [k, LAID[k] ?? dressStandIn()])) as Readonly<Record<DressKind, WildEntry>>;
 
 /** The models of the old kinds end at two levels; this is what they look like on the horizon. */
-const sized = (p: Prop, k: number): Prop => p.map((q) => part(xf(q.poly, { s: k }), { ...q.paint, ...(Array.isArray(q.paint.round) ? { round: [q.paint.round[0] * k, q.paint.round[1] * k, q.paint.round[2] * k] } : {}) }));
+const sized = (p: Prop, k: number): Prop => moved(p, [0, 0, 0], k);
 const leafy = (h: number, l: Leaves, bare = false) => (v: number): Prop => sized(distantTree(l, 520 + v, bare), h / 7.4);
 const needled = (h: number, l: Leaves) => (v: number): Prop => sized(distantPine(l, 500 + v), h / 8.6);
 export const HOME_FAR: Readonly<Record<HomeScatterKind, (v: number) => Prop>> = {

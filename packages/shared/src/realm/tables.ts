@@ -34,6 +34,8 @@ export const TALES: Readonly<Record<string, TaleDef>> = Object.fromEntries(all.m
 export const TALE_IDS = all.map((t) => t.id);
 const byPerson = new Map<PersonId, TaleDef[]>();
 for (const t of all) for (const who of new Set([t.giver, ...(typeof t.ender === 'string' ? [t.ender] : Object.values(t.ender)), ...t.goals.flatMap((g) => ((g.t === 'talk' || g.t === 'escort') && g.who ? [g.who] : []))])) { const l = byPerson.get(who); if (l) l.push(t); else byPerson.set(who, [t]); }
+/** Where one has to be to get on with it. */
+export const zoneOfTale = (t: Pick<TaleDef, 'region'>): ZoneId => (t.region ? 'continent' : 'briarvale');
 /** Everything this person has a part in, in the order it is told. */
 export const talesOf = (who: PersonId): readonly TaleDef[] => byPerson.get(who) ?? [];
 

@@ -9,6 +9,8 @@ import type { GameEntity, GameState } from './State.ts';
 /** Building a character takes a few ms; spread a crowd over several frames. */
 const VIEWS_PER_FRAME = 2;
 const FOOTSTEP_RANGE = 24;
+/** Wings carry further than boots. */
+const WINGBEAT_RANGE = 45;
 /** A shove is over in a blink; longer and it reads as the server moving the body. */
 const KNOCK_HALF_LIFE_S = 0.055;
 /**
@@ -133,8 +135,15 @@ export function createActors(d: ActorsDeps): Actors {
     }
   };
 
+  /** Wing beats already heard, per view: a view that is built again starts over. */
+  const beats = new WeakMap<FrontierCharacter, number>();
   /** The animation knows when a foot lands; sound and dust follow it. */
   const footsteps = (e: GameEntity, v: FrontierCharacter) => {
+    if (v.wingbeats !== (beats.get(v) ?? 0)) {
+      beats.set(v, v.wingbeats);
+      const p = state.me;
+      if (e.state !== 'dead' && (!p || (e.x - p.x) ** 2 + (e.z - p.z) ** 2 < WINGBEAT_RANGE ** 2)) bus.emit({ e: 'local:wingbeat', id: e.id, def: v.wings, size: v.height, x: e.x, y: e.y + v.height * 0.6, z: e.z });
+    }
     if (v.footfalls === e.footfalls) return;
     e.footfalls = v.footfalls;
     const me = state.me;

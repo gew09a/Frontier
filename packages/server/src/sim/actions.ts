@@ -4,6 +4,7 @@ import { interact } from '../world/interact.ts';
 import { questAction } from '../world/questGiver.ts';
 import { consumeGood } from '../world/purse.ts';
 import { dismount, mountUp } from '../world/riding.ts';
+import { useTool } from '../world/realm/tools.ts';
 import { serve, taleAction } from '../world/vale/talk.ts';
 import { sellJunk, trade } from '../world/vale/trade.ts';
 import { learn } from '../world/vale/training.ts';
@@ -34,7 +35,8 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'destroyItem': destroyItem(p, msg.uid); break;
     case 'bank': moveItem(zone, p, msg.action, msg.uid); break;
     case 'interact': interact(zone, p, msg.id, at); break;
-    case 'quest': (msg.questId.startsWith('tale:') ? taleAction : questAction)(zone, p, msg.action, msg.questId); break;
+    case 'quest': msg.questId.startsWith('tale:') ? taleAction(zone, p, msg.action, msg.questId, msg.rewardChoice) : questAction(zone, p, msg.action, msg.questId); break;
+    case 'tool': useTool(zone, p, msg.tale, msg.target); break;
     case 'service': serve(zone, p, msg.npc, msg.what); break;
     case 'trade': trade(zone, p, msg.action, msg.id, msg.n ?? 1); break;
     case 'sellJunk': sellJunk(zone, p); break;

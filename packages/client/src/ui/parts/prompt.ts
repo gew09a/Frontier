@@ -1,4 +1,5 @@
 import { div, shownOf, textOf } from '../dom.ts';
+import { openTools } from '../../game/tools.ts';
 import { promptText } from '../logic/quests.ts';
 import type { Part, Ui } from '../ui.ts';
 
@@ -20,7 +21,8 @@ export function createPrompt(ui: Ui): Part {
       shown(on);
       if (!on) return;
       key(ui.key('interact'));
-      text(promptText(e));
+      const tool = e.kind === 'enemy' && !e.lootable ? openTools(state.tales).find((t) => (t.goal.enemies as readonly string[]).includes(e.def)) : undefined;
+      text(tool ? tool.goal.doing : promptText(e));
     },
   };
 }

@@ -1,0 +1,171 @@
+import { ENEMIES, PEOPLE, PLACES, TALES, addThreat, planOf, regionOf, resolveCollisions, wayBetween, type EnemyId, type PersonId, type TaleDef, type TaleGoal } from '@frontier/shared';
+import { requestState } from '../../sim/ai/types.ts';
+import { createEnemy, createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
+import { stir } from '../../sim/regions.ts';
+import { addEntity, emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
+import { advance, openGoals } from '../vale/tales.ts';
+
+/**
+ * Things that happen once somebody has set them going: a place to hold against waves of enemies, and somebody
+ * who walks somewhere and is set upon on the way. Nobody who is helped can die; what can fail is that
+ * everybody who came to help has left or fallen. Then it is over, and can be begun again.
+ */
+type Defend = Extract<TaleGoal, { t: 'defend' }>;
+type Escort = Extract<TaleGoal, { t: 'escort' }>;
+export interface Scene {
+  tale: TaleDef; i: number; goal: Defend | Escort;
+  /** Everybody who takes part: who began it, and who has the same goal and is close by. */
+  crew: Set<number>;
+  /** Middle of what happens: the thing to hold, or the one who walks. */
+  at: { x: number; z: number };
+  /** Waves that have come, and who is left of them. */
+  waves: number; foes: Set<number>;
+  nextAt: number;
+  /** Last time anybody of the crew was near and on their feet. */
+  heldAt: number;
+  walker: { npc: number; who: PersonId; path: readonly { x: number; z: number }[]; next: number; walked: number; length: number; stuckAt: number } | null;
+  thing: number | null;
+  /** Over and done: still there for a moment, so that one sees them arrive. */
+  goneAt: number | null;
+}
+export interface RealmLife { /** People who are on the road with somebody, and not at home. */ away: Set<string>; scenes: Scene[] }
+
+/** One may step this far away, and be gone for this long. */
+const HOLD_M = 42, PATIENCE_MS = 12_000;
+/** Somebody who walks waits when their company is further behind than this. */
+const HEEL_M = 20;
+const WALK_MS = 3.7;
+/** After the last one of a wave has fallen; and however it goes, the next one does not wait longer than this. */
+const BREATH_MS = 4000, WAVE_MS = 40_000;
+
+const near = (zone: Zone, s: Scene, r: number): PlayerEntity[] => [...s.crew].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p && p.state !== 'dead' && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < r);
+const same = (p: PlayerEntity, s: Pick<Scene, 'tale' | 'i'>): boolean => openGoals(p, TALES[s.tale.id]!.goals[s.i]!.t).some((o) => o.tale.id === s.tale.id && o.i === s.i);
+
+function tell(zone: Zone, s: Scene, text: string | null): void {
+  for (const id of s.crew) zone.players.get(id)?.outbox.push({ t: 'scene', tale: s.tale.id, text, ...(text ? { at: { x: Math.round(s.at.x), z: Math.round(s.at.z), r: HOLD_M } } : {}) });
+}
+const create = (zone: Zone, p: PlayerEntity, tale: TaleDef, i: number, goal: Defend | Escort, at: { x: number; z: number }): Scene => ({ tale, i, goal, crew: new Set([p.id]), at: { x: at.x, z: at.z }, waves: 0, foes: new Set(), nextAt: zone.now + 1800, heldAt: zone.now, walker: null, thing: null, goneAt: null });
+
+/** The thing has been worked on: they are coming. */
+export function beginDefence(zone: Zone, p: PlayerEntity, tale: TaleDef, i: number, thing: NpcEntity): void {
+  if (!zone.realm || zone.realm.scenes.some((s) => s.thing === thing.id)) return;
+  const s = create(zone, p, tale, i, tale.goals[i] as Defend, thing.move);
+  s.thing = thing.id;
+  zone.realm.scenes.push(s);
+  tell(zone, s, 'They are coming');
+}
+
+/** "Let us go." Whoever is asked leaves their place and walks. */
+export function beginEscort(zone: Zone, p: PlayerEntity, who: PersonId): boolean {
+  const open = openGoals(p, 'escort').find((o) => o.goal.who === who), realm = zone.realm;
+  if (!open || !realm || realm.away.has(who)) return false;
+  const home = [...zone.npcs.values()].find((e) => e.person?.id === who);
+  if (!home) return false;
+  const { goal, tale, i } = open, to = PLACES[goal.to], region = regionOf(goal.to), hub = region ? planOf(region)?.places.get(goal.to)?.hub : null, end = hub ? hub.square : to;
+  const s = create(zone, p, tale, i, goal, home.move), path = wayBetween(home.move, end), d = PEOPLE[who];
+  realm.away.add(who);
+  removeEntity(zone, home.id);
+  const npc = createNpc(zone.nextId(), 'person', d.name, null, home.move.x, home.move.z, home.move.yaw, zone.collision, { person: d });
+  addEntity(zone, npc);
+  s.walker = { npc: npc.id, who, path, next: 1, walked: 0, length: path.reduce((n, q, k) => (k ? n + Math.hypot(q.x - path[k - 1]!.x, q.z - path[k - 1]!.z) : 0), 0), stuckAt: zone.now };
+  realm.scenes.push(s);
+  tell(zone, s, `Stay with ${d.name}`);
+  return true;
+}
+
+function sendWave(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): void {
+  const wave = s.goal.waves[s.waves]!, from = zone.rng() * Math.PI * 2;
+  s.waves++;
+  s.nextAt = zone.now + WAVE_MS;
+  wave.forEach((id: EnemyId, k) => {
+    const def = ENEMIES[id], a = from + (k - (wave.length - 1) / 2) * 0.28, d = 17 + zone.rng() * 3, p = resolveCollisions(zone.collision, s.at.x + Math.sin(a) * d, s.at.z + Math.cos(a) * d, def.radius);
+    const e = createEnemy(zone.nextId(), def, s.goal.level, p.x, p.z, a + Math.PI, 0, null, zone.collision);
+    // They came for whoever is here, and they do not go home.
+    e.home.x = s.at.x; e.home.z = s.at.z;
+    for (const c of crew) { addThreat(e.threat, c.id, 1 + zone.rng()); e.credit.add(c.id); }
+    e.ai.reactAt = zone.now + 300 + k * 200;
+    requestState(e, 'alert');
+    e.awakeUntil = zone.now + 5000;
+    addEntity(zone, e);
+    s.foes.add(e.id);
+  });
+}
+
+export function runScenes(zone: Zone): void {
+  const { realm } = zone;
+  if (!realm || realm.scenes.length === 0) return;
+  let over = false;
+  for (const s of realm.scenes) if (step(zone, s)) { over = true; end(zone, s); }
+  if (over) realm.scenes = realm.scenes.filter((s) => s.goneAt !== -1);
+}
+
+/** True when there is nothing left of it. */
+function step(zone: Zone, s: Scene): boolean {
+  if (s.goneAt !== null) return zone.now >= s.goneAt;
+  // Whoever has the same goal and comes by takes part.
+  if (zone.tick % 10 === 0) for (const p of zone.players.values()) if (!s.crew.has(p.id) && p.state !== 'dead' && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < HOLD_M * 0.7 && same(p, s)) s.crew.add(p.id);
+  const crew = near(zone, s, HOLD_M);
+  if (crew.length > 0) s.heldAt = zone.now; else if (zone.now - s.heldAt > PATIENCE_MS) { tell(zone, s, null); return true; }
+  for (const id of s.foes) { const e = zone.enemies.get(id); if (!e || e.state === 'dead') s.foes.delete(id); else { e.awakeUntil = zone.now + 5000; if (e.state === 'idle' && crew.length > 0) { addThreat(e.threat, crew[0]!.id, 1); requestState(e, 'alert'); } } }
+  return s.walker ? walk(zone, s, crew) : hold(zone, s, crew);
+}
+
+function hold(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
+  if (s.foes.size === 0 && s.waves === s.goal.waves.length) return succeed(zone, s);
+  if (s.foes.size === 0 && s.waves > 0 && s.nextAt > zone.now + BREATH_MS) s.nextAt = zone.now + BREATH_MS;
+  if (crew.length > 0 && zone.now >= s.nextAt && s.waves < s.goal.waves.length) { sendWave(zone, s, crew); tell(zone, s, s.goal.waves.length > 1 ? `Wave ${s.waves} of ${s.goal.waves.length}` : 'Hold your ground'); }
+  return false;
+}
+
+function walk(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
+  const w = s.walker!, e = zone.npcs.get(w.npc);
+  if (!e) return true;
+  s.at.x = e.move.x; s.at.z = e.move.z;
+  const stop = (): false => { e.spd = 0; return false; };
+  // Set upon after equal parts of the way, and nobody walks on through a fight.
+  if (s.foes.size > 0 || crew.length === 0) return stop();
+  if (s.waves < s.goal.waves.length && w.walked > (w.length * (s.waves + 1)) / (s.goal.waves.length + 1)) { sendWave(zone, s, crew); tell(zone, s, `They have found ${e.name}`); return stop(); }
+  if (crew.every((p) => Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) > HEEL_M)) return stop();
+  const to = w.path[w.next];
+  if (!to) {
+    e.spd = 0;
+    const text = (s.goal as Escort).says;
+    if (text) emitAt(zone, { e: 'say', id: e.id, text }, e.move.x, e.move.z);
+    return succeed(zone, s);
+  }
+  const dx = to.x - e.move.x, dz = to.z - e.move.z, d = Math.hypot(dx, dz), step = Math.min(d, WALK_MS * 0.05);
+  if (d < 0.6 || zone.now - w.stuckAt > 2500) { w.next++; w.stuckAt = zone.now; return false; }
+  const p = resolveCollisions(zone.collision, e.move.x + (dx / d) * step, e.move.z + (dz / d) * step, 0.45), gone = Math.hypot(p.x - e.move.x, p.z - e.move.z);
+  if (gone > step * 0.4) w.stuckAt = zone.now;
+  // Round a tree rather than into it.
+  const slide = gone < step * 0.4 ? resolveCollisions(zone.collision, e.move.x - (dz / d) * step, e.move.z + (dx / d) * step, 0.45) : p;
+  e.move.yaw = Math.atan2(slide.x - e.move.x, slide.z - e.move.z);
+  e.move.x = slide.x; e.move.z = slide.z; e.move.y = zone.collision.height(slide.x, slide.z);
+  e.spd = WALK_MS;
+  w.walked += step;
+  zone.grid.update(e);
+  return false;
+}
+
+function succeed(zone: Zone, s: Scene): boolean {
+  tell(zone, s, null);
+  for (const p of near(zone, s, HOLD_M * 1.4)) advance(p, s.tale.id, s.i);
+  // Whoever has just fallen beside it has done their part as well.
+  for (const id of s.crew) { const p = zone.players.get(id); if (p?.state === 'dead' && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < HOLD_M) advance(p, s.tale.id, s.i); }
+  s.goneAt = zone.now + (s.walker ? 7000 : 0);
+  return false;
+}
+
+/** Everything as it was: whoever is left of the waves goes, and who walked is at home again. */
+function end(zone: Zone, s: Scene): void {
+  for (const id of s.foes) if (zone.enemies.get(id)?.state !== 'dead') removeEntity(zone, id);
+  if (s.walker) {
+    removeEntity(zone, s.walker.npc);
+    zone.realm!.away.delete(s.walker.who);
+    const d = PEOPLE[s.walker.who];
+    stir(zone, d.x, d.z, 1);
+  }
+  const thing = s.thing === null ? undefined : zone.npcs.get(s.thing);
+  if (thing) thing.backAt = zone.now + 3000;
+  s.goneAt = -1;
+}

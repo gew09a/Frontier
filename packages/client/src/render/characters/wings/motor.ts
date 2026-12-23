@@ -25,7 +25,7 @@ const add = (p: Pose, c: number, v: number): void => { p[c] = p[c]! + v; };
 
 export interface WingedMotor extends Motor {
   /** For whoever sits on it: leaning, and how strong the last beat was. */
-  readonly flight: { fly: number; bank: number; pitch: number; row: number; beat: number };
+  readonly flight: { fly: number; bank: number; pitch: number; row: number; beat: number; beats: number };
 }
 
 export function wingedMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed: number, scale: number): WingedMotor {
@@ -34,7 +34,7 @@ export function wingedMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed
   for (let i = 1; rig.index[`n${i}`] !== undefined; i++) neck.push(rig.index[`n${i}`]!);
   const tail = createTail(rig, inst, st, flyer.tail[flyer.tail.length - 1]!, seed);
   const wings = SIDES.map(([d, n]) => ({ d, pose: newWingPose(), wing: createWing(rig, inst, flyer.wing, st, d), arm: [B[`pad${n}`], B[`arm${n}`], B[`fore${n}`], B[`hand${n}`]] }));
-  const flight = { fly: st.aloft === undefined ? 0 : 1, bank: 0, pitch: 0, row: st.aloft === undefined ? 0 : 1, beat: (seed % 63) / 10 };
+  const flight = { fly: st.aloft === undefined ? 0 : 1, bank: 0, pitch: 0, row: st.aloft === undefined ? 0 : 1, beat: (seed % 63) / 10, beats: 0 };
   const ground: Ground = { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 };
   const slow = 1 / Math.sqrt(scale), [cy, cz] = st.centre;
   let clock = 0, yaw = NaN, spin = 0, pace = 0, climb = 0, hover = 1, dive = 0, launch = 9, wasUp = false, rest = 0, dead = 0, look = 0, asked = 0;
@@ -64,12 +64,15 @@ export function wingedMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed
     rest += dt;
     const lazy = smooth(0.45 * g, 1.1 * g, pace), want = Math.max(hover, asked, smooth(0.04 * g, 0.3 * g, climb), launch < 1.6 ? 1 : 0, (1 - lazy) * 0.75, Math.sin(rest * 0.92 * slow + seed) > 0.25 ? 0.62 : 0.0) * (1 - dive);
     f.row += (want - f.row) * (1 - Math.exp(-dt * (want > f.row ? 3.2 : 1.7)));
+    const before = f.beat % TAU;
     f.beat += dt * TAU * st.rate * slow * (0.72 + 0.3 * hover + 0.22 * smooth(0, 0.3 * g, climb)) * (0.35 + 0.65 * smooth(0, 0.35, f.row));
+    // Half way down is when it is heard.
+    if (f.row > 0.25 && before < 1.1 && f.beat % TAU >= 1.1) f.beats++;
     if (f.beat > TAU * 64) f.beat -= TAU * 64;
 
     // The body: stands on its tail to hover, lies down to travel, leans into every turn.
     const path = Math.atan2(climb, Math.max(2, pace)), lean = clamp(-spin * (0.16 + 0.55 * smooth(0.1 * g, g, pace)), -0.95, 0.95);
-    f.pitch += (-st.rear * hover * (st.aloft === undefined ? 1 : 0.6) - path * 0.8 * (1 - hover) - f.pitch) * (1 - Math.exp(-dt * 3.5));
+    f.pitch += (-st.rear * hover * (st.aloft === undefined ? 1 : 0.6) - path * (path < 0 ? 1.2 : 0.8) * (1 - hover) - f.pitch) * (1 - Math.exp(-dt * 3.5));
     f.bank += (lean - f.bank) * (1 - Math.exp(-dt * 3.2));
     const b = f.beat, rx = f.pitch * w - 0.035 * f.row * Math.sin(b - 0.3) * w, rz = f.bank * w;
     add(p, CH.rootRx, rx); add(p, CH.rootRz, rz);
@@ -82,12 +85,12 @@ export function wingedMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed
     p[CH.neckS] = p[CH.neckS]! * (1 - 0.55 * w * (1 - hover));
     // Legs: pushed off, then folded under or trailed behind.
     const push = launch < 0.5 ? 1 - launch / 0.5 : 0, L = plan.hind.a + plan.hind.b + plan.hind.c, t = (1 - st.dangle * hover) * (1 - push) * w, reachDown = smooth(0.5, 3, -climb) * hover * w;
-    for (const [c, o] of [[CH.fRx, 0], [CH.fLx, 0.7]] as const) {
-      const sway = 0.03 * Math.sin(b - 1.2 - o);
+    for (let i = 0; i < 2; i++) {
+      const c = i ? CH.fLx : CH.fRx, o = i * 0.7, sway = 0.03 * Math.sin(b - 1.2 - o);
       p[c] = p[c]! * (1 - 0.35 * w); add(p, c + 1, L * (st.tuck[0] * t + 0.06 * w + sway * w - 0.18 * reachDown)); add(p, c + 2, L * (st.tuck[1] * t + (0.02 - 0.1 * o) * w + 0.3 * reachDown)); add(p, c + 3, -1.25 * t - 0.25 * w + 0.6 * reachDown);
     }
     p[CH.plant] = p[CH.plant]! * (1 - w);
-    if (!flyer.wing.walks) for (const c of [CH.rx, CH.lx]) { add(p, c + 1, L * 0.34 * t); add(p, c + 2, -L * 0.12 * t); add(p, c + 4, -0.9 * t); }
+    if (!flyer.wing.walks) for (let c = CH.rx; c <= CH.lx; c += CH.lx - CH.rx) { add(p, c + 1, L * 0.34 * t); add(p, c + 2, -L * 0.12 * t); add(p, c + 4, -0.9 * t); }
   };
 
   return {

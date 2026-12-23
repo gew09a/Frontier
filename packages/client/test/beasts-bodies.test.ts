@@ -6,6 +6,8 @@ import { definitionFor } from '../src/render/characters/registry.ts';
 import { BEASTS } from '../src/render/characters/registryBeasts.ts';
 import { createRig, instantiateRig } from '../src/render/characters/rig.ts';
 import { createAnimator } from '../src/render/characters/animator.ts';
+import { BEAST_VOICES } from '../src/audio/beasts.ts';
+import { material } from '../src/audio/table.ts';
 import type { CharacterAction } from '../src/contracts.ts';
 
 const ids = Object.keys(BEASTS), still = { speed: 0, moveAngle: 0, grounded: true, vy: 0 }, aloft = { speed: 14, moveAngle: 0, grounded: false, vy: 0, flying: true };
@@ -56,6 +58,8 @@ describe('the bestiary', () => {
     v.dispose();
   });
 
+  it('has a voice for every body, and a borrowed body lends its own', () => { for (const id of ids) { expect(BEAST_VOICES[id], id).toBeDefined(); expect(material(id)).toBe(BEAST_VOICES[id]!.hit); } });
+
   it.each(ids)('%s has a clip for whatever content may ask of it', (id) => {
     const { anim } = definitionFor(id, 'enemy');
     for (const k of ['attack', 'swing', 'slam', 'shout', 'throw'] as const) expect(anim.clips[k]?.length, `${id} ${k}`).toBeGreaterThan(0);
@@ -92,5 +96,20 @@ describe('the riding wyvern', () => {
     const air = reach(true);
     expect(air.up).toBeGreaterThan(1.2); expect(air.out).toBeGreaterThan(2.4);
     expect(reach(false).out).toBeLessThan(1.6);
+  });
+});
+
+describe('tint', () => {
+  const colours = (tint?: readonly [string, number]) => { const v = createCharacter({ kind: 'enemy', def: 'drake', seed: 5, scale: 1, level: 1, ...(tint ? { tint } : {}) }), m = v.object.getObjectByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh; return { geo: m.geometry, c: m.geometry.getAttribute('color').array }; };
+  const spread = (c: ArrayLike<number>) => { const l: number[] = []; for (let i = 0; i < c.length; i += 3) l.push(c[i]! * 0.2126 + c[i + 1]! * 0.7152 + c[i + 2]! * 0.0722); l.sort((a, b) => a - b); return Math.log(l[Math.floor(l.length * 0.95)]! / Math.max(0.002, l[Math.floor(l.length * 0.05)]!)); };
+  it('colours a body, keeps its lights apart from its darks, and shares everything else', () => {
+    const plain = colours(), blue = colours(['#3050c0', 0.7]);
+    let warm = 0, cold = 0;
+    for (let i = 0; i < plain.c.length; i += 3) { warm += plain.c[i]! - plain.c[i + 2]!; cold += blue.c[i]! - blue.c[i + 2]!; }
+    expect(cold).toBeLessThan(warm);
+    expect(spread(blue.c)).toBeGreaterThan(spread(plain.c) * 0.8);
+    expect(blue.geo.getAttribute('position')).toBe(plain.geo.getAttribute('position'));
+    expect(colours(['#3050c0', 0.7]).geo).toBe(blue.geo);
+    expect(Math.max(...Array.from(blue.c))).toBeLessThanOrEqual(1.0001);
   });
 });
