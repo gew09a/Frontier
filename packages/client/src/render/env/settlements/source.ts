@@ -47,7 +47,7 @@ export function createSettlementScenery(): SettlementScenery {
     },
     show(id, layout) {
       const cells = new Set(all.get(id)?.cells.keys());
-      if (layout && layout.stage > 0) all.set(id, scenery(layout)); else all.delete(id);
+      if (layout?.structures.length) all.set(id, scenery(layout)); else all.delete(id);
       for (const k of all.get(id)?.cells.keys() ?? []) cells.add(k);
       for (const k of cells) { const [cx, cz] = k.split(',').map(Number) as [number, number]; structureFeed.invalidate(cx, cz); }
     },

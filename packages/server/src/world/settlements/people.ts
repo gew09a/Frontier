@@ -1,22 +1,23 @@
 import { CELL_M, hashString, mulberry32, type InteractableId, type PersonDef } from '@frontier/shared';
 import { isOpen, type BuildingId, type TownLayout } from '@frontier/shared/settlements';
-import { createNpc, type NpcEntity } from '../../sim/entities.ts';
+import { createNpc, type Entity, type NpcEntity } from '../../sim/entities.ts';
 import type { CellFigure, LifeSource } from '../../sim/regions.ts';
 import { TICK_MS } from '@frontier/shared';
-import type { Zone } from '../../sim/zone.ts';
+import { emitAt, type Zone } from '../../sim/zone.ts';
 import { watch } from '../townsfolk.ts';
 import type { Town, Towns } from './types.ts';
 
 /** Who lives in a settlement: people behind counters, guards at the gates, and others who are on their way somewhere. */
 
 /** What somebody is there for. */
-export type Job = 'board' | 'crier' | 'pedlar' | 'innkeeper' | 'keeper' | 'smith' | 'armourer' | 'grocer' | 'priest' | 'captain' | 'warrior' | 'mage' | 'ranger' | 'groom' | 'harbourmaster' | 'villager' | 'guard';
+export type Job = 'board' | 'wayfarer' | 'crier' | 'pedlar' | 'innkeeper' | 'keeper' | 'smith' | 'armourer' | 'grocer' | 'priest' | 'captain' | 'warrior' | 'mage' | 'ranger' | 'groom' | 'harbourmaster' | 'villager' | 'guard';
 export interface TownRole { town: string; job: Job; /** Walks up and down here. */ beat: Beat | null }
 interface Beat { points: readonly { x: number; z: number }[]; i: number; dir: 1 | -1; until: number; pace: number }
 
 type Look = PersonDef['look'];
 interface JobDef { title: string; look: Look; lines: readonly string[]; vendor?: PersonDef['vendor']; trainer?: PersonDef['trainer']; inn?: boolean }
 const JOBS: Readonly<Record<Exclude<Job, 'board' | 'villager' | 'guard'>, JobDef>> = {
+  wayfarer: { title: 'Wayfarer', look: 'folk_peddler', lines: ['Good ground, this. Water, wind from the right side, and nobody\'s. If somebody made it a little quieter around here, I would light a fire and leave it lit.', 'Everybody stops here, and everybody goes on. It only takes one who does not.', 'I have put up a post. When there is a name, it goes on the post.'] },
   crier: { title: 'Crier', look: 'folk_reeve', lines: ['I say what is so. If you want it nicer, go to the inn.', 'I had a bell. They took up a collection, and I sold it to them.', 'Louder than the smithy, cheaper than a letter.'] },
   pedlar: { title: 'Pedlar', look: 'folk_peddler', vendor: 'peddler', lines: ['I was here before the well. Remember that when it has a name.', 'Everything on this cart has been somewhere. So have I.'] },
   innkeeper: { title: 'Innkeeper', look: 'folk_innkeeper', vendor: 'inn', inn: true, lines: ['There is a bed. I will not lie to you about the bed.', 'Boots by the door, trouble outside it.', 'The roof only leaks where nobody sleeps.'] },
@@ -57,6 +58,7 @@ function figuresOf(t: Town): readonly Figure[] {
       return e;
     } });
   };
+  if (s.stage === 0) { put('wayfarer', 'wayfarer', g.hearth.x - 0.6, g.hearth.z + 1.4, 0.7); made.set(l, out); return out; }
   if (s.stage >= 2) { put('board', 'board', g.board.x + Math.sin(g.board.yaw) * 0.4, g.board.z + Math.cos(g.board.yaw) * 0.4, g.board.yaw); put('crier', 'crier', g.crier.x, g.crier.z, Math.atan2(g.hearth.x - g.crier.x, g.hearth.z - g.crier.z)); }
   if (s.stage >= 2 && !isOpen(s, 'market')) { const q = g.stalls[5] ?? g.crier; put('pedlar', 'pedlar', q.x + Math.sin(q.yaw) * 2, q.z + Math.cos(q.yaw) * 2, q.yaw); }
   for (const [kind, jobs] of Object.entries(AT) as [BuildingId, readonly Job[]][]) {
@@ -107,8 +109,17 @@ export function runTownsfolk(zone: Zone): void {
   if (!zone.towns || zone.players.size === 0) return;
   for (const e of zone.npcs.values()) {
     if (!e.town) continue;
+    if (e.town.job === 'crier' && zone.now >= e.nextSwingAt) shout(zone, e);
     if (e.town.job === 'guard') { if (zone.now >= e.nextSwingAt) watch(zone, e); } else if (e.town.beat) stroll(zone, e, e.town.beat);
   }
+}
+const EARSHOT = 24, near: Entity[] = [];
+/** What has happened lately, now and then, and only to somebody. */
+function shout(zone: Zone, e: NpcEntity): void {
+  const t = zone.towns!.all.get(e.town!.town), first = e.nextSwingAt === 0;
+  e.nextSwingAt = zone.now + 38_000 + ((e.id * 104_729) % 24_000);
+  if (!t?.s.news.length || first) return;
+  for (const o of zone.grid.query(e.move.x, e.move.z, EARSHOT, near)) if (o.kind === 'player') { emitAt(zone, { e: 'say', id: e.id, text: t.s.news[(zone.tick >> 9) % Math.min(3, t.s.news.length)]!.text }, e.move.x, e.move.z); return; }
 }
 function stroll(zone: Zone, e: NpcEntity, b: Beat): void {
   if (zone.now < b.until) { e.spd = 0; return; }

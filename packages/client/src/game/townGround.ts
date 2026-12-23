@@ -1,5 +1,5 @@
 import type { WireTown } from '@frontier/shared';
-import { STAGE_DEFS, layoutKey, layoutWithin, townBuilt, type LayoutState, type TownLayout } from '@frontier/shared/settlements';
+import { STAGE_DEFS, foundingSites, layoutKey, layoutWithin, townBuilt, type LayoutState, type TownLayout } from '@frontier/shared/settlements';
 import { landBuilt } from './landCollision.ts';
 
 /**
@@ -21,13 +21,15 @@ export const townRadius = (t: Pick<WireTown, 'id' | 'stage'>): number => Math.ma
 
 const all = new Map<string, Spot>(), watching = new Set<Watcher>();
 const reach = (s: LayoutState): number => 60 + STAGE_DEFS[s.stage]!.houses;
-const tell = (id: string, l: TownLayout | null): void => { landBuilt(`town:${id}`, l && l.stage > 0 ? townBuilt(l) : null); for (const w of watching) w(id, l); };
+const tell = (id: string, l: TownLayout | null): void => { landBuilt(`town:${id}`, l?.structures.length ? townBuilt(l) : null); for (const w of watching) w(id, l); };
 
 export const townGround = {
   /** All settlements there are, as they are now. */
   set(list: Iterable<WireTown>): void {
-    const seen = new Set<string>();
-    for (const state of list) { seen.add(state.id); const s = all.get(state.id); if (s) s.state = state; else all.set(state.id, { state, layout: null, key: '' }); }
+    const seen = new Set<string>(), put = (state: LayoutState): void => { seen.add(state.id); const s = all.get(state.id); if (s) s.state = state; else all.set(state.id, { state, layout: null, key: '' }); };
+    for (const t of list) put(t);
+    // Where something could begin there is a post already. The land knows of these, so nobody has to be told.
+    for (const s of foundingSites()) if (!seen.has(s.id)) put({ id: s.id, origin: 'site', x: s.x, z: s.z, yaw: s.yaw, region: s.region, stage: 0, built: [], works: [] });
     for (const [id, s] of all) if (!seen.has(id)) { all.delete(id); if (s.layout) tell(id, null); }
   },
   /** Once per frame on the continent. True while there is more to do near by. */

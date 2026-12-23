@@ -67,7 +67,12 @@ const STALLS = [0, 0, 0, 0, 3, 5, 6, 8];
 function* laySteps(s: LayoutState): Generator<undefined, TownLayout> {
   const plan = planOf(s), t = new Layer(s.id), culture = cultureOf(s.region), { stage } = s, fronts = new Map<BuildingId, Post>(), posts: Post[] = [], decks: Deck[] = [];
   const { greens: g } = plan, has = (k: BuildingId): boolean => s.built.some((b) => b.kind === k);
-  if (stage === 0) return { plan, stage, culture, structures: [], streets: [], doors: [], fronts, posts, decks, radius: 0 };
+  if (stage === 0) {
+    // Good ground, and nobody stays. But there is a post with nothing on it yet, and somebody has left firewood.
+    t.put('signpost', 'post', g.board.x, g.board.z, g.board.yaw);
+    t.put('log_pile', 'wood', g.hearth.x + 1.9, g.hearth.z - 0.8, 0.5);
+    return { plan, stage, culture, structures: t.out, streets: [], doors: [], fronts, posts, decks, radius: 7 };
+  }
 
   // The green.
   if (has('fountain')) { t.put('fountain', 'hearth', g.hearth.x, g.hearth.z); fronts.set('fountain', g.crier); } else if (stage <= 4) t.put('campfire', 'hearth', g.hearth.x, g.hearth.z);

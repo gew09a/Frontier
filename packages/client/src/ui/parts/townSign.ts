@@ -1,12 +1,14 @@
 import { animate, div, flagOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
-import { countryAt, kindOf, stageIcon } from '../logic/towns.ts';
+import { countryAt, kindOf, stageIcon, waitingSites } from '../logic/towns.ts';
 import type { Part, Ui } from '../ui.ts';
 import type { Announcer } from './announce.ts';
 import { SIGN_PX } from './sign.ts';
 import type { TopStack } from './topStack.ts';
 
 const FULL_MS = 5500, LOOK_MS = 700;
+/** So near a place that waits for somebody, one can read the post. */
+const WAIT_M = 22;
 
 /** The board one passes at the first house: the name of the settlement, what it is, and who runs it. And in its country, one line that says whose it is. */
 export function createTownSign(ui: Ui, parent: HTMLElement, stack: TopStack, announcer: Announcer): Part & { readonly shown: boolean } {
@@ -31,17 +33,17 @@ export function createTownSign(ui: Ui, parent: HTMLElement, stack: TopStack, ann
   return {
     get shown() { return on; },
     update(_dt, now) {
-      const t = state.zone === 'continent' && state.town !== null ? state.towns.all.get(state.town) : undefined;
+      const me = state.me, t = state.zone !== 'continent' ? undefined : state.town !== null ? state.towns.all.get(state.town) : me ? waitingSites(state.towns.all).find((s) => Math.abs(s.x - me.x) < WAIT_M && Math.abs(s.z - me.z) < WAIT_M) : undefined;
       if (state.zone === 'continent') cross(now); else country = null;
       if (!t) { if (on) { on = false; id = null; shown(false); stack.set('sign', SIGN_PX.none); } return; }
-      const key = `${t.stage}${t.name}${t.steward ?? ''}`;
+      const lives = 'stage' in t ? t : null, key = lives ? `${lives.stage}${lives.name}${lives.steward ?? ''}` : t.name;
       if (t.id !== id || key !== known) {
         if (t.id !== id && !ui.calm) animate(el, [{ translate: '0 -70px', opacity: 0 }, { translate: '0 5px', opacity: 1, offset: 0.7 }, { translate: '0 0' }], 320);
         id = t.id; known = key; on = true;
         until = Math.max(now, announcer.titleUntil) + FULL_MS;
-        art.className = `sign__art ${iconClass('nd', stageIcon(t.stage))}`;
+        art.className = `sign__art ${iconClass('nd', lives ? stageIcon(lives.stage) : 'wild')}`;
         name(t.name);
-        line(`${kindOf(t)}${t.steward === state.me?.name && t.steward ? '. That is me' : ''}`);
+        line(!lives ? 'Good ground, and nobody lives here yet. Whatever is done around here brings that nearer' : `${kindOf(lives)}${lives.steward && lives.steward === me?.name ? '. That is me' : ''}`);
         shown(true);
       }
       const open = now < until && !state.self?.combat;

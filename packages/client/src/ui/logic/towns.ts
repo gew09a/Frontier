@@ -32,9 +32,13 @@ export function borderNow(all: ReadonlyMap<string, WireTown>, id: string): { x: 
 }
 
 /** Places that wait for somebody, under the names they will have: the same as on the server, as long as nobody has taken one. */
-export function waitingSites(all: ReadonlyMap<string, WireTown>): { id: string; name: string; x: number; z: number }[] {
+export interface WaitingSite { id: string; name: string; x: number; z: number }
+let waiting: readonly WaitingSite[] = [], waitingOf: ReadonlyMap<string, WireTown> | null = null;
+export function waitingSites(all: ReadonlyMap<string, WireTown>): readonly WaitingSite[] {
+  if (all === waitingOf) return waiting;
+  waitingOf = all;
   const taken = new Set([...all.values()].map((t) => t.name.toLowerCase()));
-  return foundingSites().filter((s) => !all.has(s.id)).map((s) => { const name = nameFor(s.id, s.region, taken); taken.add(name.toLowerCase()); return { id: s.id, name, x: s.x, z: s.z }; });
+  return waiting = foundingSites().filter((s) => !all.has(s.id)).map((s) => { const name = nameFor(s.id, s.region, taken); taken.add(name.toLowerCase()); return { id: s.id, name, x: s.x, z: s.z }; });
 }
 
 /** Picture of a settlement by its size, in the family "nd". */

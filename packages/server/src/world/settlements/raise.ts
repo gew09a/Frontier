@@ -18,13 +18,13 @@ export function raiseTowns(w: Towns): void {
   const { zone } = w;
   let next: Town | null = null, best = SEEN_M, at = Infinity;
   for (const t of w.all.values()) {
-    if (t.builtKey === layoutKey(t.s) || (t.s.stage === 0 && t.layout === null)) continue;
+    if (t.builtKey === layoutKey(t.s)) continue;
     for (const p of zone.players.values()) { const d = Math.hypot(p.move.x - t.s.x, p.move.z - t.s.z); if (d < best) { best = d; next = t; } }
   }
   const stop = performance.now() + SLICE_MS;
   if (!next) {
     // Time on one's hands: think about what may be needed next.
-    for (const t of w.all.values()) if (t.s.stage >= 1 && t.layout === null) { for (const p of zone.players.values()) at = Math.min(at, Math.hypot(p.move.x - t.s.x, p.move.z - t.s.z)); if (at < 2500) { planWithin(t.s, () => performance.now() < stop); return; } }
+    for (const t of w.all.values()) if (t.layout === null) { for (const p of zone.players.values()) at = Math.min(at, Math.hypot(p.move.x - t.s.x, p.move.z - t.s.z)); if (at < 2500) { planWithin(t.s, () => performance.now() < stop); return; } }
     return;
   }
   const near = best < AT_ONCE_M + (next.layout?.radius ?? 0) && next.layout === null, layout = layoutWithin(next.s, near ? () => true : () => performance.now() < stop);
@@ -39,7 +39,7 @@ function raise(w: Towns, t: Town, layout: TownLayout): void {
   const shut = s.built.filter((b) => b.shut).length;
   if (t.layout === null && s.stage >= 3) fitBuildings(s);
   if (s.built.filter((b) => b.shut).length !== shut) { touch(w, t); return; }
-  t.layout = layout.stage > 0 ? layout : null;
+  t.layout = layout.structures.length > 0 ? layout : null;
   t.builtKey = layoutKey(s);
   const old = t.safe, r = s.stage < 2 ? 9 : Math.max(16, layout.radius + 6), safe: SafeCircle | null = s.stage < 1 ? null : { node: null, x: layout.plan.centre.x, z: layout.plan.centre.z, r, town: s.stage >= 3 };
   if (old?.r !== safe?.r || old?.town !== safe?.town) { setSafe(zone, old, safe); t.safe = safe; }
