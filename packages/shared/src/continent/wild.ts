@@ -70,7 +70,7 @@ export function wildSpawns(cx: number, cz: number): EnemySpawn[] {
     const level = wildLevel(x, z, region);
     pack.who.forEach((enemy, k) => {
       const a = turn + (k / pack.who.length) * Math.PI * 2, d = pack.who.length > 1 ? 2.4 : 0;
-      out.push({ enemy, x: x + Math.sin(a) * d, z: z + Math.cos(a) * d, roam: pack.roam ?? (pack.who.length > 1 ? 3 : 5), level: level + (k === 0 && pack.who.length === 1 ? 1 : 0), respawnMs: 90_000 });
+      out.push({ enemy, x: x + Math.sin(a) * d, z: z + Math.cos(a) * d, roam: pack.roam ?? (pack.who.length > 1 ? 3 : 5), level: level + (k === 0 && pack.who.length === 1 ? 1 : 0), respawnMs: 240_000 });
     });
   }
   return out;

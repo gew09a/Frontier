@@ -1,4 +1,4 @@
-import { ENEMIES, resolveCollisions } from '@frontier/shared';
+import { ENEMIES, NOT_IN_SIGHT_M, WAITS_AT_MOST_MS, resolveCollisions } from '@frontier/shared';
 import { onAppear } from '../world/guests.ts';
 import { onArrival } from '../world/realm/settle.ts';
 import { mayAppear } from '../world/strongholds.ts';
@@ -13,11 +13,19 @@ export function runSpawner(zone: Zone): void {
   if (zone.life && zone.tick % LAND_EVERY_TICKS !== 0) return;
   for (const slot of zone.slots) {
     if (slot.entityId !== null || zone.now < slot.respawnAt || (zone.living && !mayAppear(zone, slot))) continue;
+    if (inSomebodysFace(zone, slot)) continue;
     try { fillSlot(zone, slot); } catch (err) {
       const half = slot.entityId === null ? undefined : zone.enemies.get(slot.entityId);
       if (half) takeOut(zone, half, 'appearing', err); else { zone.faults.push({ what: `spawning ${slot.spawn.enemy}`, e: null, err }); slot.respawnAt = zone.now + 30_000; }
     }
   }
+}
+
+/** The first ones of a place are simply there; whoever comes back waits until nobody stands on the spot. */
+function inSomebodysFace(zone: Zone, slot: SpawnSlot): boolean {
+  if (slot.respawnAt === 0 || zone.dungeon || slot.spawn.role === 'siege' || zone.now > slot.respawnAt + WAITS_AT_MOST_MS || (slot.spawn.respawnMs ?? ENEMIES[slot.spawn.enemy].respawnMs) < 60_000) return false;
+  for (const p of zone.players.values()) if (Math.hypot(p.move.x - slot.spawn.x, p.move.z - slot.spawn.z) < NOT_IN_SIGHT_M) return true;
+  return false;
 }
 
 function fillSlot(zone: Zone, slot: SpawnSlot): void {

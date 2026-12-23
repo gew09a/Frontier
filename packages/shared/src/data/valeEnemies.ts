@@ -80,7 +80,7 @@ export const VALE_ENEMY_ABILITIES: readonly EnemyAbilityDef[] = [
     effects: [{ t: 'summon', enemy: 'skeleton', count: 2 }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp: 0.5, oncePerFight: true } },
 ];
 
-const stay = { leashRadius: 26, respawnMs: 32_000 } as const;
+const stay = { leashRadius: 32, respawnMs: 210_000 } as const;
 const enemy = (d: EnemyDef): EnemyDef => d;
 
 export const VALE_ENEMIES: Readonly<Record<ValeEnemyId, EnemyDef>> = {
@@ -91,7 +91,7 @@ export const VALE_ENEMIES: Readonly<Record<ValeEnemyId, EnemyDef>> = {
   greymaw: enemy({ ...stay, id: 'greymaw', name: 'Greymaw', title: 'Terror of the Southwood', rank: 'elite', level: 3, crowd: 1, leashRadius: 42, hp: 446, hpPerLevel: 94, power: 11.9, powerPerLevel: 3.4, armor: 14, speed: 5, chaseSpeed: 7.8, radius: 0.85, scale: 1.5,
     aggroRadius: 9, assistRadius: 6, preferredRange: 2.2, auto: { range: 3.2, intervalMs: 1700, base: 3, coeff: 0.7, school: 'physical', impactDelayMs: 240 }, abilities: ['e_pounce', 'e_maul_swipe', 'e_hamstring', 'e_call_pack'], abilityGapMs: [1600, 2800], xp: 130, loot: 'greymaw', spoils: 'wolf', respawnMs: 120_000 }),
   bear: enemy({ ...stay, id: 'bear', name: 'Old Oak Bear', rank: 'elite', level: 3, hp: 493, hpPerLevel: 119, power: 15.3, powerPerLevel: 4.2, armor: 22, speed: 3.4, chaseSpeed: 7.1, radius: 0.95, scale: 1.25,
-    aggroRadius: 6, assistRadius: 0, preferredRange: 2.5, auto: { range: 3.3, intervalMs: 2300, base: 4, coeff: 0.75, school: 'physical', impactDelayMs: 320 }, abilities: ['e_maul_swipe'], abilityGapMs: [2200, 3600], xp: 95, loot: 'elite', spoils: 'bear', respawnMs: 60_000 }),
+    aggroRadius: 6, assistRadius: 0, preferredRange: 2.5, auto: { range: 3.3, intervalMs: 2300, base: 4, coeff: 0.75, school: 'physical', impactDelayMs: 320 }, abilities: ['e_maul_swipe'], abilityGapMs: [2200, 3600], xp: 95, loot: 'elite', spoils: 'bear', respawnMs: 240_000 }),
   bogling: enemy({ ...stay, id: 'bogling', name: 'Stillmere Bogling', rank: 'normal', level: 3, hp: 207, hpPerLevel: 46, power: 17.5, powerPerLevel: 3.9, armor: 12, speed: 4.2, chaseSpeed: 7.4, radius: 0.5, scale: 0.9,
     aggroRadius: 7, assistRadius: 7, preferredRange: 2, auto: { range: 2.7, intervalMs: 1700, base: 2, coeff: 0.62, school: 'physical', impactDelayMs: 230 }, abilities: ['e_bog_leap'], abilityGapMs: [1400, 2600], xp: 34, loot: 'common', spoils: 'bogling' }),
   bogling_caller: enemy({ ...stay, id: 'bogling_caller', name: 'Bogling Tidecaller', rank: 'normal', level: 3, hp: 196, hpPerLevel: 46, power: 17.1, powerPerLevel: 4.4, armor: 4, speed: 3.8, chaseSpeed: 7.2, radius: 0.5, scale: 0.95,
@@ -121,7 +121,7 @@ export const VALE_ENEMIES: Readonly<Record<ValeEnemyId, EnemyDef>> = {
   wight: enemy({ ...stay, id: 'wight', name: 'Barrow Wight', rank: 'normal', level: 6, hp: 378, hpPerLevel: 66, power: 26.6, powerPerLevel: 4.8, armor: 10, speed: 3.6, chaseSpeed: 7.1, radius: 0.5, scale: 1.1,
     aggroRadius: 9, assistRadius: 5, preferredRange: 13, auto: { range: 2.8, intervalMs: 2200, base: 1, coeff: 0.35, school: 'shadow', impactDelayMs: 260 }, abilities: ['e_grave_bolt', 'e_grave_grasp'], abilityGapMs: [600, 1300], xp: 58, loot: 'common', spoils: 'undead' }),
   barrow_guard: enemy({ ...stay, id: 'barrow_guard', name: 'Barrow Guardian', rank: 'elite', level: 7, hp: 992, hpPerLevel: 152, power: 27.2, powerPerLevel: 4.3, armor: 46, speed: 3.4, chaseSpeed: 7, radius: 0.85, scale: 1.45,
-    aggroRadius: 7, assistRadius: 0, preferredRange: 2.8, auto: { range: 3.7, intervalMs: 2500, base: 5, coeff: 0.7, school: 'physical', impactDelayMs: 400 }, abilities: ['e_ground_slam', 'e_bone_cleave'], abilityGapMs: [1900, 3200], xp: 165, loot: 'elite', spoils: 'undead', respawnMs: 75_000 }),
+    aggroRadius: 7, assistRadius: 0, preferredRange: 2.8, auto: { range: 3.7, intervalMs: 2500, base: 5, coeff: 0.7, school: 'physical', impactDelayMs: 400 }, abilities: ['e_ground_slam', 'e_bone_cleave'], abilityGapMs: [1900, 3200], xp: 165, loot: 'elite', spoils: 'undead', respawnMs: 240_000 }),
   hollow_king: enemy({ ...stay, id: 'hollow_king', name: 'The Hollow King', title: 'Last Lord of Thornkeep', rank: 'champion', level: 8, crowd: 1, leashRadius: 42, hp: 1950, hpPerLevel: 265, power: 13.6, powerPerLevel: 2.5, armor: 48, speed: 4, chaseSpeed: 7.2, radius: 1.05, scale: 1.8,
     aggroRadius: 9, assistRadius: 0, preferredRange: 3.2, auto: { range: 4.3, intervalMs: 2300, base: 6, coeff: 0.6, school: 'physical', impactDelayMs: 380 }, abilities: ['e_sweeping_blade', 'e_kings_ring', 'e_grave_grasp', 'e_dread_bolt', 'e_call_dead'], abilityGapMs: [1600, 2800], stunImmune: true, xp: 700, loot: 'hoard', spoils: 'chief', respawnMs: 240_000 }),
 };

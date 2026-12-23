@@ -1,4 +1,4 @@
-import { selectTarget } from '@frontier/shared';
+import { LOSES_INTEREST_MS, aggroReach, leashOf, selectTarget } from '@frontier/shared';
 import { addThreatTo } from '../combat/threat.ts';
 import { canSee, distance, edgeDistance, livingPlayer } from '../combat/rules.ts';
 import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
@@ -22,17 +22,24 @@ const near: Entity[] = [];
 /** Whoever plunders a town is looking for people, not guarding a camp. */
 const PLUNDER_AGGRO_M = 12;
 
-/** Proximity pull: the closest visible player inside the aggro radius. */
+/** This close to somebody one talks to, enemies only notice what comes as near as they always did. */
+const BESIDE_PERSON_M = 9;
+const about: Entity[] = [];
+const besidePerson = (zone: Zone, p: PlayerEntity): boolean => zone.grid.query(p.move.x, p.move.z, BESIDE_PERSON_M, about).some((o) => o.kind === 'npc' && o.person !== null);
+
+/** Proximity pull: the closest visible player inside the aggro radius, which grows with what the enemy has over them. */
 export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   if (zone.players.size === 0 || (zone.tick + e.id) % LOOK_EVERY_TICKS !== 0) return;
-  if (e.nearest > e.def.aggroRadius + NOBODY_NEAR_M) return;
+  // In a dungeon the packs stand as close together as their author meant them to be pulled.
+  const close = e.march?.yard ? Math.max(PLUNDER_AGGRO_M, e.def.aggroRadius) : e.def.aggroRadius, most = zone.dungeon ? close : Math.max(close, aggroReach(e.def, e.level, 1));
+  if (e.nearest > most + NOBODY_NEAR_M) return;
   let best: PlayerEntity | null = null, bestD = Infinity;
-  const reach = e.march?.yard ? Math.max(PLUNDER_AGGRO_M, e.def.aggroRadius) : e.def.aggroRadius;
-  for (const o of zone.grid.query(e.move.x, e.move.z, reach, near)) {
+  for (const o of zone.grid.query(e.move.x, e.move.z, most, near)) {
     // Freshly risen players are left alone until they start something.
     if (o.kind !== 'player' || o.state === 'dead' || o.mods.taken <= 0 || isAloft(o) || inTown(zone, o.move.x, o.move.z)) continue;
     const d = distance(e, o);
-    if (d < bestD && canSee(zone, e, o)) { best = o; bestD = d; }
+    if (!zone.dungeon && !e.march?.yard && d > aggroReach(e.def, e.level, o.level)) continue;
+    if (d < bestD && canSee(zone, e, o) && (d <= e.def.aggroRadius || !besidePerson(zone, o))) { best = o; bestD = d; }
   }
   if (best) addThreatTo(zone, e, best.id, 1);
 }
@@ -48,7 +55,11 @@ export function currentFoe(zone: Zone, e: EnemyEntity): PlayerEntity | null {
     (pid) => edgeDistance(e, zone.players.get(pid)!) <= MELEE_REACH,
   );
   if (id === null) return null;
-  if (Math.hypot(e.move.x - e.home.x, e.move.z - e.home.z) > e.def.leashRadius) return null;
+  const out = Math.hypot(e.move.x - e.home.x, e.move.z - e.home.z);
+  if (zone.dungeon) { if (out > e.def.leashRadius) return null; } else {
+    const { soft, hard } = leashOf(e.def);
+    if (out > hard || (out > soft && zone.now - Math.max(e.ai.provokedAt, e.ai.usefulAt) > LOSES_INTEREST_MS)) return null;
+  }
   const foe = zone.players.get(id)!;
   const patience = inTown(zone, foe.move.x, foe.move.z) ? GIVE_UP_AT_TOWN_MS : GIVE_UP_MS;
   if (e.summoner === null && zone.now - e.ai.usefulAt > patience) return null;

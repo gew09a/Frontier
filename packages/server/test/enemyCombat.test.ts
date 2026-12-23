@@ -1,4 +1,4 @@
-import { ENEMIES, ENEMY_ABILITIES, SANDBOX, type Collider, type EnemySpawn } from '@frontier/shared';
+import { ENEMIES, ENEMY_ABILITIES, SANDBOX, aggroReach, leashOf, type Collider, type EnemySpawn } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import type { EnemyEntity } from '../src/sim/entities.ts';
 import { SPAWN_SAFE_RADIUS } from '../src/sim/zone.ts';
@@ -11,10 +11,11 @@ describe('pulling', () => {
   it('notices players in range and sight, waits a readable moment, then runs', () => {
     const a = createArena(emptyField([mob('skirmisher')]), 3);
     const e = a.enemy('skirmisher');
-    a.join('warrior', 0, ENEMIES.skirmisher.aggroRadius + 0.5);
+    const sees = aggroReach(ENEMIES.skirmisher, e.level, 1);
+    a.join('warrior', 0, sees + 0.5);
     a.run(2000);
     expect(e.state).toBe('idle');
-    a.players[0]!.p.move.z = ENEMIES.skirmisher.aggroRadius - 0.3;
+    a.players[0]!.p.move.z = sees - 0.3;
     const from = { x: e.move.x, z: e.move.z };
     a.run(3000, () => a.events('aggro').length > 0);
     const seen = a.now;
@@ -22,6 +23,18 @@ describe('pulling', () => {
     expect(a.now - seen).toBeGreaterThanOrEqual(200);
     expect(a.now - seen).toBeLessThan(500);
     expect(a.events('aggro')).toMatchObject([{ id: e.id, target: a.players[0]!.p.id }]);
+  });
+
+  it('sees the weak from afar, and hardly looks up at the strong', () => {
+    const def = ENEMIES.skirmisher;
+    expect(aggroReach(def, 20, 20)).toBeCloseTo(aggroReach(def, 5, 5));
+    expect(aggroReach(def, 25, 20)).toBeGreaterThan(aggroReach(def, 20, 20) + 4);
+    expect(aggroReach(def, 10, 20)).toBeLessThan(aggroReach(def, 20, 20) - 6);
+    expect(aggroReach(def, 1, 50)).toBeGreaterThan(4); expect(aggroReach(def, 50, 1)).toBeLessThanOrEqual(40);
+    const a = createArena(emptyField([{ ...mob('skirmisher'), level: 12 }]), 3), w = a.join('warrior', 0, 18);
+    a.run(1500, () => a.events('aggro').length > 0);
+    expect(a.events('aggro')).toHaveLength(1);
+    w.p.god = true;
   });
 
   it('does not notice anyone behind a boulder', () => {
@@ -203,7 +216,9 @@ describe('leash, evade, reset', () => {
     r.input.mz = 1;
     a.run(20_000, () => e.state === 'evade');
     expect(e.state).toBe('evade');
-    expect(Math.hypot(e.move.x, e.move.z)).toBeLessThan(e.def.leashRadius + 1);
+    // It follows for a good while: past the soft end as long as there are blows, never past the hard one.
+    const { soft, hard } = leashOf(e.def), out = Math.hypot(e.move.x, e.move.z);
+    expect(out).toBeGreaterThan(soft - 1); expect(out).toBeLessThan(hard + 1);
     expect(e.threat.entries.size).toBe(0);
     r.halt();
     r.face(e.id);

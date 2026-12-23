@@ -8,6 +8,7 @@ export * from './zones.ts';
 export * from './combat.ts';
 export { xpToNext } from './ladder.ts';
 export * from './threat.ts';
+export * from './aggro.ts';
 export * from './shapes.ts';
 export * from './protocol.ts';
 export * from './protocol/worldserver.ts';

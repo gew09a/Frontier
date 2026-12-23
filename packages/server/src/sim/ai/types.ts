@@ -43,6 +43,8 @@ export interface EnemyAi {
   /** Shuffling around while attacking: sideways drift on the ring around the target, and until when. */
   drift: number;
   nextDriftAt: number;
+  /** Last time somebody hurt it, or made it angry. */
+  provokedAt: number;
   /** Ranged only: no stepping back before this time, so melee players are not kited forever. */
   nextRetreatAt: number;
 }
@@ -77,7 +79,7 @@ export function createEnemyAi(yaw: number): EnemyAi {
   return {
     state: 'idle', since: -1, until: 0, goalX: 0, goalZ: 0, wishX: 0, wishZ: 0, wishPace: 0, pace: 0,
     lookYaw: yaw, nextLookAt: 0, rush: 0, reachedAt: 0, side: 0, bestDist: 0, bestAt: 0,
-    reactAt: 0, usefulAt: 0, drift: 0, nextDriftAt: 0, nextRetreatAt: 0,
+    reactAt: 0, usefulAt: 0, provokedAt: 0, drift: 0, nextDriftAt: 0, nextRetreatAt: 0,
   };
 }
 

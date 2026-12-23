@@ -49,7 +49,7 @@ export function nodeSpawns(id: NodeId, states: NodeStates): NodeSpawn[] {
   const taken: { x: number; z: number }[] = [];
   const group = (x: number, z: number, list: EnemyId[], camp: number, role: NodeSpawn['role'], lvl: number) => list.forEach((enemy, i) => {
     const a = (i / list.length) * Math.PI * 2 + rng(), d = list.length === 1 ? 0 : 1.9;
-    out.push({ enemy, x: x + Math.sin(a) * d, z: z + Math.cos(a) * d, roam: 2, level: lvl, node: id, role, camp, respawnMs: role === 'raider' ? 30_000 : 90_000 });
+    out.push({ enemy, x: x + Math.sin(a) * d, z: z + Math.cos(a) * d, roam: 2, level: lvl, node: id, role, camp, respawnMs: role === 'raider' ? 150_000 : 180_000 });
   });
 
   if (s.owner === 'ai') {

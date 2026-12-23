@@ -30,10 +30,10 @@ const HIDES = { bare: -10, leather: 0, mail: 14, stone: 26 } as const;
 
 /** What a rank adds. A champion's own blows are weaker: its abilities do the work, and there is somebody to step out of them. */
 const RANKS: Readonly<Record<EnemyDef['rank'], { hp: number; power: number; armor: number; xp: number; loot: string; respawnMs: number; leash: number; aggro: number; gap: number }>> = {
-  normal: { hp: 1, power: 1, armor: 0, xp: 1, loot: 'common', respawnMs: 32_000, leash: 26, aggro: 0, gap: 1 },
-  elite: { hp: 2.3, power: 0.95, armor: 8, xp: 2.6, loot: 'elite', respawnMs: 75_000, leash: 30, aggro: 0, gap: 1.05 },
-  champion: { hp: 3.9, power: 0.5, armor: 12, xp: 6, loot: 'champion', respawnMs: 180_000, leash: 42, aggro: 2, gap: 1.1 },
-  boss: { hp: 9, power: 0.8, armor: 16, xp: 14, loot: 'boss', respawnMs: 600_000, leash: 46, aggro: 3, gap: 1.1 },
+  normal: { hp: 1, power: 1, armor: 0, xp: 1, loot: 'common', respawnMs: 240_000, leash: 32, aggro: 0, gap: 1 },
+  elite: { hp: 2.3, power: 0.95, armor: 8, xp: 2.6, loot: 'elite', respawnMs: 420_000, leash: 34, aggro: 0, gap: 1.05 },
+  champion: { hp: 3.9, power: 0.5, armor: 12, xp: 6, loot: 'champion', respawnMs: 600_000, leash: 42, aggro: 2, gap: 1.1 },
+  boss: { hp: 9, power: 0.8, armor: 16, xp: 14, loot: 'boss', respawnMs: 900_000, leash: 46, aggro: 3, gap: 1.1 },
 };
 
 /** Experience a level takes. The last one has no next: it counts like the one before. */

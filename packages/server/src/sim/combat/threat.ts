@@ -18,6 +18,7 @@ export function addThreatTo(zone: Zone, e: EnemyEntity, playerId: number, amount
   const fresh = !isEngaged(e);
   addThreat(e.threat, playerId, amount);
   e.credit.add(playerId);
+  e.ai.provokedAt = zone.now;
   if (!fresh) return;
   rouse(zone, e);
   alert(zone, e, REACT_MS);
@@ -30,6 +31,7 @@ export function joinFight(zone: Zone, e: EnemyEntity, playerId: number, after: n
   if (!canFight(e) || isEngaged(e) || !livingPlayer(zone, playerId)) return;
   addThreat(e.threat, playerId, 1);
   e.credit.add(playerId);
+  e.ai.provokedAt = zone.now;
   alert(zone, e, REACT_MS + after);
 }
 
@@ -51,6 +53,7 @@ function assist(zone: Zone, e: EnemyEntity, playerId: number): void {
     // Friends do not call friends of their own, or one pull would empty the field.
     addThreat(o.threat, playerId, 1);
     o.credit.add(playerId);
+    o.ai.provokedAt = zone.now;
     alert(zone, o, REACT_MS + ASSIST_DELAY_MS * ++n);
   }
 }
