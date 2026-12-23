@@ -2,6 +2,7 @@ import type { EnemyId, GameEvent } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import type { Fake } from './fake.ts';
 import { FRONTIER_SCENES } from './frontierScenes.ts';
+import { PARTY_SCENES } from './partyScenes.ts';
 import { SIEGE_SCENES } from './siegeScenes.ts';
 import { VALE_SCENES } from './valeScenes.ts';
 
@@ -27,6 +28,7 @@ export const SCENES: Record<string, Scene> = {
   ...FRONTIER_SCENES,
   ...SIEGE_SCENES,
   ...VALE_SCENES,
+  ...PARTY_SCENES,
   /** Nothing going on: how quiet is quiet? */
   idle: { freeze: 5200, run(f) {
     f.player('warrior', 1); f.state.self.combat = false; f.state.self.auto = false; f.state.self.res = 0;
