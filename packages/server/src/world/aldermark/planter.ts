@@ -58,10 +58,11 @@ export function startPlanter(log: (line: string) => void): () => void {
     return w;
   };
   const send = (): void => {
-    while (away < AT_ONCE && waiting.length > 0) {
+    // No worker: let go while its last answer was still on the way here.
+    while (worker && away < AT_ONCE && waiting.length > 0) {
       const j = waiting.shift()!;
       away++;
-      worker!.postMessage([[j.cx, j.cz]] satisfies Order);
+      worker.postMessage([[j.cx, j.cz]] satisfies Order);
     }
   };
 

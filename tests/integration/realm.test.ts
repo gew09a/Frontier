@@ -29,6 +29,7 @@ describe('the regions are saved', () => {
     const rows = await sql<{ tale_id: string; status: string; again_at: Date | null }>(db, 'select tale_id, status, again_at from character_tales where character_id = $1 order by status', [hero.character.id]);
     expect(rows).toMatchObject([{ tale_id: first.id, status: 'active', again_at: null }, { tale_id: work.id, status: 'resting' }]);
     expect(Math.abs(rows[1]!.again_at!.getTime() - again)).toBeLessThan(5);
+    await until('the place to be noticed', () => p.seen.some((id) => id.startsWith(`${book.id}:`)));
     const seen = [...p.seen];
     expect(seen.some((id) => id.startsWith(`${book.id}:`))).toBe(true);
     b.close();
