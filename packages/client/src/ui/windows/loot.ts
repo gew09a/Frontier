@@ -1,12 +1,11 @@
-import { canEquip, GOODS, RARITY, type Goods, type ItemInstance } from '@frontier/shared';
+import { GOODS, RARITY, type Goods, type ItemInstance } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
 import type { Toaster } from '../parts/toaster.ts';
-import { goodIcon, iconClass } from '../icons/index.ts';
-import { verdict } from '../logic/tooltip.ts';
+import { goodIcon, iconClass, itemIcon } from '../icons/index.ts';
 import { coinRow } from '../parts/coins.ts';
 import type { Part, Ui } from '../ui.ts';
 import { whereIs, type Whereabouts } from '../logic/loot.ts';
-import { diffLine, itemTip } from './items.ts';
+import { diffLine, itemTip, verdictFor } from './items.ts';
 
 const WINDOW_MS = 9000;
 /** Small change found within this time is added up on one card. As long as a toast stays. */
@@ -33,12 +32,12 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
 
   const toast = (item: ItemInstance) => toaster.show((el) => {
     el.dataset.rarity = item.rarity;
-    div(`toast__art ${iconClass('it', item.base)}`, el);
+    div(`toast__art ${itemIcon(item)}`, el);
     const t = div('toast__text', el);
     const n = div('toast__name', t, item.name);
     n.style.color = RARITY[item.rarity].color;
     div('toast__sub', t, diffLine(ui, item) || 'Added to your bag');
-    if (verdict(item, state.inv?.gear[item.slot] ?? null) === 'better') div(`toast__up ${iconClass('gl', 'up')}`, el);
+    if (verdictFor(ui, item) === 'better') div(`toast__up ${iconClass('gl', 'up')}`, el);
   });
 
   // ── Coins and odds and ends: every other corpse has some, so they share one card and add up ──
@@ -68,7 +67,7 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
     el.dataset.rarity = item.rarity;
     const cell = div('cell has-item', el);
     cell.dataset.rarity = item.rarity;
-    div(`cell__art ${iconClass('it', item.base)}`, cell);
+    div(`cell__art ${itemIcon(item)}`, cell);
     const t = div('loot__text', el);
     div('loot__name', t, item.name);
     const diff = div('loot__diff', t), end = div('loot__end', el);
@@ -76,17 +75,16 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
     keepFocusOut(wear);
     // The server decides; the row says "Worn" when the inventory does.
     wear.addEventListener('click', () => { wear.disabled = true; intents.equip(item.uid); });
-    const usable = state.classId !== null && canEquip(item, state.classId);
     let was: Whereabouts = 'coming';
     const refresh = () => {
       const at = (was = whereIs(item.uid, state.inv, was));
-      const v = verdict(item, state.inv?.gear[item.slot] ?? null);
+      const v = verdictFor(ui, item);
       wear.disabled = false;
       wear.className = `btn ${v === 'better' ? '' : 'btn--plain'}`;
       if (at === 'gone') end.replaceChildren(div('loot__worn is-gone', null, 'Gone'));
       else if (at === 'worn') end.replaceChildren(div('loot__worn', null, 'Worn'));
-      else end.replaceChildren(...(usable ? [wear] : []));
-      diff.className = `loot__diff ${at === 'worn' || at === 'gone' ? '' : `is-${v}`}`;
+      else end.replaceChildren(...(v === 'no' ? [] : [wear]));
+      diff.className = `loot__diff ${at === 'worn' || at === 'gone' ? '' : `is-${v === 'no' ? 'worse' : v}`}`;
       diff.textContent = at === 'worn' ? 'You are wearing this' : at === 'gone' ? 'No longer in your bag' : diffLine(ui, item) || 'Same as what you wear';
     };
     refresh();

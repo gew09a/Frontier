@@ -1,4 +1,5 @@
 import type { BiomeId, BiomeMix, GroundSamples, Land, RegionId, RiverLine, RoadLine, Site, WaterAt } from '../api.ts';
+import { createFields } from '../fields.ts';
 import { growCell } from '../growthCell.ts';
 import { decodeLand, type LandData, type LandMeta, type Layers, type LineSet } from './data.ts';
 import { createGround, GROUND_CELL } from './ground.ts';
@@ -57,11 +58,10 @@ export function createLand(meta: LandMeta, layers: Layers): Land {
     let gx = (wx + HALF_M) / mc, gz = (wz + HALF_M) / mc; gx = gx < 0 ? 0 : gx > mn - 1.001 ? mn - 1.001 : gx; gz = gz < 0 ? 0 : gz > mn - 1.001 ? mn - 1.001 : gz;
     const c = Math.floor(gx), r = Math.floor(gz), u = gx - c, v = gz - r; let k = 0;
     for (let q = 0; q < 4; q++) {
-      const i = (r + (q >> 1)) * mn + c + (q & 1), w = (q & 1 ? u : 1 - u) * (q >> 1 ? v : 1 - v), wa = (w * data.biomeW[i]!) / 255, a = data.biomeA[i]!, b = data.biomeB[i]!;
-      // Rounding can leave a hair of less than nothing over: it must never stay behind, or the biome is lost for good.
-      const rest = w - wa > 1e-9 ? w - wa : 0;
-      if (wa > 0) { if (share[a] === 0) found[k++] = a; share[a]! += wa; }
-      if (rest > 0) { if (share[b] === 0) found[k++] = b; share[b]! += rest; }
+      // Whole numbers for the two shares: a remainder left by rounding would stay behind in the table and spoil every later answer.
+      const i = (r + (q >> 1)) * mn + c + (q & 1), w = (q & 1 ? u : 1 - u) * (q >> 1 ? v : 1 - v) + 1e-9, ia = data.biomeW[i]!, a = data.biomeA[i]!, b = data.biomeB[i]!;
+      if (ia > 0) { if (share[a] === 0) found[k++] = a; share[a]! += w * ia; }
+      if (ia < 255) { if (share[b] === 0) found[k++] = b; share[b]! += w * (255 - ia); }
     }
     let a = found[0]!, b = -1, d = -1;
     for (let q = 1; q < k; q++) { const id = found[q]!, s = share[id]!; if (s > share[a]!) { d = b; b = a; a = id; } else if (b < 0 || s > share[b]!) { d = b; b = id; } else if (d < 0 || s > share[d]!) d = id; }
@@ -85,6 +85,8 @@ export function createLand(meta: LandMeta, layers: Layers): Land {
     }
     return true;
   };
+  // Bridges and waystones often stand on a border: they belong to whatever country the land itself names there.
+  const sites = meta.sites.map((s) => (s.kind === 'bridge' || s.kind === 'waystone' ? { ...s, region: region(s.x, s.z) ?? s.region } : s));
   const heightOf = ground.height;
   const land: Land = {
     height: heightOf,
@@ -94,7 +96,8 @@ export function createLand(meta: LandMeta, layers: Layers): Land {
     },
     biome: (x, z): BiomeId => names[mixAt(x, z).a]!,
     biomes(x, z, out: BiomeMix): BiomeMix { const m = mixAt(x, z); out.a = names[m.a]!; out.b = names[m.b]!; out.c = names[m.c]!; out.wa = m.wa; out.wb = m.wb; out.wc = m.wc; return out; },
-    region, road, roads, rivers, lakes, sites: meta.sites,
+    region, road, roads, rivers, lakes, sites,
+    field: createFields(sites),
     scatter: (cx, cz) => growCell(land, cx, cz, clear),
     sampleGrid(x0, z0, step, n, out: GroundSamples): void {
       // Close by the very corners feet walk on; from afar without what one would not see, and without baking a tile for one point.
@@ -107,7 +110,7 @@ export function createLand(meta: LandMeta, layers: Layers): Land {
         if (out.road) out.road[i] = road(x, z);
       }
     },
-    biomeNames: names,
+    biomeNames: names, hash: meta.hash,
   };
   return land;
 }

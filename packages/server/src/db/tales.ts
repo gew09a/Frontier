@@ -44,7 +44,7 @@ export const seenFrom = (raw: readonly string[]): PlaceId[] => PLACE_IDS.filter(
 /** A stone that is no longer on the map is kept: maps change back, and a journey there is refused anyway. */
 export const waysFrom = (raw: readonly string[] | null | undefined): string[] => [...new Set((raw ?? []).filter((w) => /^[a-z0-9_:-]{1,48}$/i.test(w)))];
 /** Lessons the trainers no longer give, and what whoever paid for them knows instead. */
-const TAUGHT_INSTEAD: Readonly<Record<string, string>> = { renewing_light: 'blink', group_mend: 'meteor' };
+const TAUGHT_INSTEAD: Readonly<Record<string, string>> = { renewing_light: 'blink', group_mend: 'meteor', /* Mending is a talent now. */ arcane_mend: 'arcane_blast' };
 export function skillsFrom(raw: unknown, classId: ClassId): Known | null {
   if (raw === null || raw === undefined) return null;
   const learned: Record<string, unknown> = { ...(raw as Record<string, unknown>) };

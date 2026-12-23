@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import type { Land } from '@frontier/shared';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { landUniforms, SLIDE } from './ground.ts';
-import { SHEET_PX, TILE_GLSL, type Portrait, type Portraits } from './impostor.ts';
+import { SHEET_PX, SMALLEST, TILE_GLSL, type Portrait, type Portraits } from './impostor.ts';
 import type { Labour } from './labour.ts';
-import { FAR_M, NEAR_M, newPlanted, type Planted } from './planting.ts';
+import { FAR_M, NEAR_M, SHADE_N, heightFor, newPlanted, type Planted } from './planting.ts';
 
 /**
  * Forests from the last real tree to the horizon. Two rings of squares around the eye: in the inner
@@ -65,10 +65,13 @@ const VERT = /* glsl */`
 `;
 const FRAG = /* glsl */`
 #include <color_fragment>
-vec4 pic = texture2D( uSheet, vUvA );
+vec2 cardPx = fwidth( vUvA ) * ${SHEET_PX.toFixed(1)};
+float cardLod = log2( max( max( cardPx.x, cardPx.y ), 1.0 ) );
+float cardRead = min( cardLod, ${SMALLEST.toFixed(1)} );
+vec4 pic = textureLod( uSheet, vUvA, cardRead );
 {
   // Far away the holes between the leaves close: the edge moves with the size.
-  vec2 px = fwidth( vUvA ) * ${SHEET_PX.toFixed(1)}; float blurred = clamp( log2( max( max( px.x, px.y ), 1.0 ) ) / 4.0, 0.0, 1.0 );
+  float blurred = clamp( cardLod / 4.0, 0.0, 1.0 );
   if ( pic.a < mix( 0.48, 0.22, blurred ) ) discard;
   vec3 c = pic.rgb / max( pic.a, 0.01 );
   diffuseColor.rgb = c * c * vShade;
@@ -83,13 +86,15 @@ export interface Woods {
   order(): boolean;
   /** Something has been built or felled: plant the square around a point again. */
   stir(x: number, z: number): void;
+  /** Whether squares nearer than this are still missing. */
+  wants(within: number): boolean;
   readonly stats: { near: number; far: number; cards: number };
   dispose(): void;
 }
 interface Square { far: boolean; key: number; i: number; j: number; mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; at: THREE.InstancedBufferAttribute; what: THREE.InstancedBufferAttribute; foot: THREE.InstancedBufferAttribute; owners: Portrait[]; /** Whose portrait each card shows, by its place in `owners`; 255 where the tree had to go. */ own: Uint8Array; count: number; stale: boolean; busy: boolean; gone: boolean }
 
 /** `free`: false where something has been built since we came, and the tree has made way. */
-export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portraits: Portraits, free: (x: number, z: number, r: number) => boolean): Woods {
+export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: Labour, portraits: Portraits, free: (x: number, z: number, r: number) => boolean): Woods {
   const object = new THREE.Group(), squares = new Map<number, Square>(), spare: Record<'near' | 'far', Square[]> = { near: [], far: [] }, eye = new THREE.Vector3(1e9, 0, 0), bags = [false, true].map((far) => Array.from({ length: ROOM }, () => newPlanted(far))) as [Planted[], Planted[]];
   object.name = 'woods';
   const stats = { near: 0, far: 0, cards: 0 };
@@ -102,13 +107,23 @@ export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portrait
           .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = vF;`).replace('#include <begin_vertex>', '');
         s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D uSheet, uSheetN;\nvarying vec2 vUvA;\nvarying vec3 vR, vU, vF;\nvarying float vShade;\nvoid main() {')
           .replace('#include <color_fragment>', FRAG)
-          .replace('#include <normal_fragment_maps>', 'vec3 cardN = normalize( texture2D( uSheetN, vUvA ).rgb / max( pic.a, 0.01 ) * 2.0 - 1.0 );\nnormal = normalize( ( viewMatrix * vec4( vR * cardN.x + vU * cardN.y + vF * cardN.z, 0.0 ) ).xyz );');
+          .replace('#include <normal_fragment_maps>', 'vec3 cardN = normalize( textureLod( uSheetN, vUvA, cardRead ).rgb / max( pic.a, 0.01 ) * 2.0 - 1.0 );\nnormal = normalize( ( viewMatrix * vec4( vR * cardN.x + vU * cardN.y + vF * cardN.z, 0.0 ) ).xyz );');
       },
     });
     m.vertexColors = false; m.side = THREE.DoubleSide;
     return m;
   };
   const mats = [material(false), material(true)] as const, quad = new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3), quadN = new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3), quadI = new THREE.BufferAttribute(new Uint16Array([0, 1, 2, 0, 2, 3]), 1);
+
+  const shade = new THREE.DataArrayTexture(new Uint8Array(SHADE_N * SHADE_N * 64), SHADE_N, SHADE_N, 64);
+  shade.format = THREE.RedFormat; shade.minFilter = shade.magFilter = THREE.LinearFilter; shade.needsUpdate = true; landUniforms.uUnder.value = shade;
+  /** The square's own picture, or none any more. Layers go round every two kilometres, further than anybody looks at them. */
+  const whose = new Float64Array(64).fill(-1);
+  const darken = (s: Square, a: Uint8Array | null): void => {
+    const l = (s.i & 7) + (s.j & 7) * 8, d = shade.image.data as Uint8Array, at = l * SHADE_N * SHADE_N;
+    if (a) { d.set(a, at); whose[l] = s.key; } else if (whose[l] === s.key) { d.fill(0, at, at + SHADE_N * SHADE_N); whose[l] = -1; } else return;
+    shade.addLayerUpdate(l); shade.needsUpdate = true;
+  };
 
   const make = (far: boolean): Square => {
     const first = newPlanted(far), geo = new THREE.InstancedBufferGeometry(), at = new THREE.InstancedBufferAttribute(first.at, 4), what = new THREE.InstancedBufferAttribute(first.what, 4), foot = new THREE.InstancedBufferAttribute(first.foot, 2);
@@ -123,7 +138,7 @@ export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portrait
   };
   const keyOf = (far: boolean, i: number, j: number): number => (far ? 1 : 0) + ((i + 64) * 256 + j + 64) * 2;
   /** Metres from the eye to a square, as the crow flies: from high up there are no single trees below. */
-  const reach = (s: number, i: number, j: number): number => { const dx = Math.max(i * s - eye.x, 0, eye.x - (i + 1) * s), dz = Math.max(j * s - eye.z, 0, eye.z - (j + 1) * s), dy = Math.max(0, eye.y - 60 - Math.max(0, land.height((i + 0.5) * s, (j + 0.5) * s))); return Math.sqrt(dx * dx + dz * dz + dy * dy); };
+  const reach = (s: number, i: number, j: number): number => { const dx = Math.max(i * s - eye.x, 0, eye.x - (i + 1) * s), dz = Math.max(j * s - eye.z, 0, eye.z - (j + 1) * s), dy = Math.max(0, eye.y - 60 - Math.max(0, heightFor(land, (i + 0.5) * s, (j + 0.5) * s))); return Math.sqrt(dx * dx + dz * dz + dy * dy); };
 
   let wanted: { far: boolean; i: number; j: number; d: number }[] = [], over = false;
 
@@ -131,6 +146,7 @@ export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portrait
   const take = (s: Square, a: Planted): void => {
     const at = s.at.array as Float32Array, what = s.what.array as Uint8Array, foot = s.foot.array as Float32Array, size = s.far ? FAR_M : NEAR_M, n = a.count;
     s.at.array = a.at; s.what.array = a.what; s.foot.array = a.foot; a.at = at; a.what = what; a.foot = foot;
+    if (!s.far) darken(s, a.shade);
     stats.cards += n - s.count; s.count = n; s.busy = false;
     for (const q of a.subjects) s.owners.push('grove' in q ? portraits.grove(q.grove) : portraits.tree(q.kind, q.variant));
     const p = s.at.array as Float32Array, w = s.what.array as Uint8Array;
@@ -152,13 +168,15 @@ export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portrait
   const slotOf = (p: Portrait): number => (p.slot < 0 ? 255 : p.slot);
   portraits.onReady = () => { for (const s of squares.values()) settle(s); };
 
-  const drop = (s: Square): void => { squares.delete(s.key); s.mesh.visible = false; s.gone = true; stats.cards -= s.count; s.count = 0; s.owners.length = 0; spare[s.far ? 'far' : 'near'].push(s); };
+  const drop = (s: Square): void => { if (!s.far && !s.stale) darken(s, null); squares.delete(s.key); s.mesh.visible = false; s.gone = true; stats.cards -= s.count; s.count = 0; s.owners.length = 0; spare[s.far ? 'far' : 'near'].push(s); };
 
   const self: Woods = {
     object, stats,
+    wants(within) { for (const w of wanted) if (w.d < within) return true; for (const s of squares.values()) if (s.busy && !s.far && reach(NEAR_M, s.i, s.j) < within) return true; return false; },
     look(e) {
       eye.copy(e); woodUniforms.uWoodEye.value.copy(e); portraits.tick();
       const [mid, end] = [woodUniforms.uWoodEnd.value.x * 1.05, woodUniforms.uWoodEnd.value.y];
+      landUniforms.uUnderEnd.value = mid * 0.92;
       for (const s of [...squares.values()]) if (!s.busy && reach(s.far ? FAR_M : NEAR_M, s.i, s.j) > (s.far ? end : mid) + (s.far ? 300 : 90)) drop(s);
       wanted = [];
       for (const far of [false, true]) {
@@ -196,7 +214,7 @@ export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portrait
       return wanted.length > 0 || labour.under('near') + labour.under('far') > 0;
     },
     stir(x, z) { const s = squares.get(keyOf(false, Math.floor(x / NEAR_M), Math.floor(z / NEAR_M))); if (s && !s.busy) { s.stale = true; wanted.push({ far: false, i: s.i, j: s.j, d: 0 }); } },
-    dispose() { over = true; object.removeFromParent(); for (const s of [...squares.values(), ...spare.near, ...spare.far]) s.geo.dispose(); for (const m of mats) m.dispose(); squares.clear(); portraits.onReady = null; },
+    dispose() { over = true; object.removeFromParent(); for (const s of [...squares.values(), ...spare.near, ...spare.far]) s.geo.dispose(); for (const m of mats) m.dispose(); shade.dispose(); landUniforms.uUnder.value = null; squares.clear(); portraits.onReady = null; },
   };
   return self;
 }

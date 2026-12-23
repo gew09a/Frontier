@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ENEMIES, ITEM_BASES, NODE_IDS, type ItemInstance, type NodeId, type QuestDef } from '@frontier/shared';
+import { ENEMIES, ITEM_BASES, ITEM_SLOTS, NODE_IDS, RARITIES, UNIQUES, placesOf, type ItemInstance, type ItemSlot, type NodeId, type Rarity, type QuestDef } from '@frontier/shared';
 import type { SiegeEarnings } from '../world/types.ts';
 import type { Sql } from './database.ts';
 
@@ -20,10 +20,13 @@ const questDef = z.object({
   minLevel: z.number().int().min(1).max(100), rewards: z.object({ xp: amount, nodeXp: amount, item: z.boolean() }), siegeId: z.string().min(1).optional(),
 });
 const item = z.object({
-  base: z.string().refine((b) => Object.hasOwn(ITEM_BASES, b), 'no such item'), name: text.min(1), slot: z.enum(['weapon', 'armor', 'trinket']), rarity: z.enum(['common', 'uncommon', 'rare', 'epic']), ilvl: amount,
+  base: z.string().refine((b) => Object.hasOwn(ITEM_BASES, b), 'no such item'), name: text.min(1), slot: z.enum(ITEM_SLOTS as [ItemSlot, ...ItemSlot[]]), rarity: z.enum(RARITIES as [Rarity, ...Rarity[]]), ilvl: amount,
+  req: z.number().int().min(1).max(100), look: z.string().regex(/^[a-z0-9]+\/[a-z0-9_]+\/[a-z0-9_]+$/, 'not a look'), bind: z.enum(['none', 'equip', 'pickup']),
+  unique_id: z.string().refine((u) => Object.hasOwn(UNIQUES, u), 'no such unique').nullish(), location: z.string().optional(), gear_place: z.string().nullish(),
   // Whatever is in there gets added up.
-  stats: z.object({ power: amount.optional(), armor: amount.optional(), hp: amount.optional(), crit: amount.optional() }).catchall(amount),
-});
+  stats: z.object({ power: amount.optional(), armor: amount.optional(), hp: amount.optional(), crit: amount.optional(), haste: amount.optional(), guard: amount.optional(), spirit: amount.optional() }).catchall(amount),
+}).refine((i) => ITEM_BASES[i.base]?.slot === i.slot, 'it is not made for that place')
+  .refine((i) => i.location !== 'gear' || placesOf(i.slot).some((p) => p === i.gear_place), 'nobody can wear it there');
 const earnings = z.object({ siegeId: z.string(), node, outcome: z.enum(['victory', 'defeat', 'stalemate']), bracket: z.union([z.literal(1), z.literal(2), z.literal(3)]) });
 /** Only what every kind has. What it does is optional, and has to be numbers or words. */
 const effect = z.object({ label: z.string() }).catchall(z.union([z.number(), z.string(), z.boolean()]));

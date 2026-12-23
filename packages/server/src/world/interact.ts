@@ -1,7 +1,7 @@
 import { WORLD_ABILITIES, type AbilityDef, type InteractMeta } from '@frontier/shared';
 import { startWork } from '../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../sim/entities.ts';
-import { emitAt, type Zone } from '../sim/zone.ts';
+import { emitAt, setOut, type Zone } from '../sim/zone.ts';
 import { isBank, openBank } from './bank.ts';
 import { addProgress, dropCrate, findQuest } from './questLog.ts';
 import { burnEngine } from './siegeArmy.ts';
@@ -113,7 +113,7 @@ function deliver(zone: Zone, p: PlayerEntity, chest: NpcEntity): void {
 function travel(zone: Zone, p: PlayerEntity, stone: NpcEntity): void {
   if (p.self.combat) return refuse(p, 'The waystone stays silent while you are fighting.');
   if (stone.way !== null) return askStone(p, stone);
-  if (stone.to) zone.departures.push({ player: p, to: stone.to.zone, at: stone.to.at });
+  if (stone.to) setOut(zone, { player: p, to: stone.to.zone, at: stone.to.at });
 }
 
 // ── What this viewer sees ───────────────────────────────────────────────────────
@@ -133,6 +133,8 @@ function intern(use: InteractMeta['use'], ms = 0, quest: InteractMeta['quest'] =
 
 /** Asked for every object in view of every player, every tick: the common answers are ready made. */
 const NOTHING = intern(null), TALK = intern('talk'), WAYSTONE = intern('travel', 0, null, { prompt: 'Lay a hand on the waystone' });
+/** Hounds: whose they are. The same object every time, because snapshots compare by reference. */
+const leads = new WeakMap<NpcEntity, Record<string, string | number | boolean | null>>();
 
 export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> {
   if (e.town) return townMeta(zone, p, e);
@@ -143,8 +145,9 @@ export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<
     case 'siege_engine': return questForEngine(p, e) ? intern('burn', WORLD_ABILITIES.use_engine.castMs) : intern(null);
     case 'merchant': case 'villager': return TALK;
     case 'waystone': return e.to ? intern('travel', 0, null, { prompt: e.to.prompt }) : e.way !== null ? WAYSTONE : NOTHING;
-    case 'person': { const d = e.person!; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(p, d).join() }); }
+    case 'person': { const d = e.person!; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(p, d).join(), ...(d.board ? { prompt: 'Read what is posted' } : {}) }); }
     case 'thing': return canWorkOn(p, e) ? intern('work', e.thing!.ms, null, { prompt: e.thing!.verb }) : NOTHING;
+    case 'companion': { let m = leads.get(e); if (!m) leads.set(e, m = { ...NOTHING, owner: e.pack!.owner }); return m; }
     default: return NOTHING;
   }
 }

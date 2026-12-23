@@ -141,6 +141,8 @@ export function createSession(d: SessionDeps): Session {
     state.enter(m.you, m.time, m.time);
     caster.onSelf(m.self);
     bus.emit({ e: 'local:inventory' });
+    bus.emit({ e: 'local:build' });
+    bus.emit({ e: 'local:bar' });
     if (who?.scene && m.dev && !sceneSent) {
       sceneSent = true;
       send({ t: 'dev', cmd: { k: 'scene', id: who.scene } });
@@ -169,6 +171,8 @@ export function createSession(d: SessionDeps): Session {
     if (m.self) {
       state.truth = state.truth ? { ...state.truth, ...m.self } : null;
       caster.onSelf(m.self);
+      if (m.self.known || m.self.talents) bus.emit({ e: 'local:build' });
+      if (m.self.bar) bus.emit({ e: 'local:bar' });
     }
     prediction.reconcile(m.move);
     confirmed.x = m.move.x; confirmed.z = m.move.z;

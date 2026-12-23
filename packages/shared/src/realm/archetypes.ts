@@ -1,6 +1,6 @@
 import type { RegionId } from '../continent/api.ts';
 import { MAX_LEVEL } from '../constants.ts';
-import { xpToNext } from '../combat.ts';
+import { xpToNext } from '../ladder.ts';
 import type { EnemyDef, EnemyId } from '../data/enemies.ts';
 import type { EnemyDraft, FightKind } from './draft.ts';
 import { realmId } from './ids.ts';
@@ -43,6 +43,12 @@ const killsPerLevel = (level: number): number => Math.min(180, 75 + Math.max(0, 
 /** `xpForKill` multiplies with the level by itself; what stands here is without it. */
 const xpAt = (level: number): number => levelCost(level) / killsPerLevel(level) / (1 + 0.12 * (level - 1));
 
+/** They own nothing. Now and then something somebody else owned is found inside. */
+const ANIMALS: ReadonlySet<string> = new Set([
+  'boar', 'wolf', 'snow_wolf', 'greymaw', 'bear', 'ram', 'stag', 'elder_stag', 'mammoth', 'giant_ape', 'hyena', 'quillmane', 'boat_crab', 'crab_giant', 'spinner', 'spiderling', 'silkmother', 'beetle', 'moth_giant',
+  'frog_giant', 'serpent_giant', 'mirejaw', 'bat_swarm', 'carrion_bird', 'roc', 'marchwing',
+]);
+const lootOf = (d: EnemyDraft): string => d.loot ?? (d.kind === 'swarm' ? 'none' : (d.rank ?? 'normal') === 'normal' && ANIMALS.has(d.body) ? 'scant' : RANKS[d.rank ?? 'normal'].loot);
 const round = (v: number, step: number): number => Math.round(v / step) * step;
 
 export function enemyFrom(region: RegionId, name: string, d: EnemyDraft): EnemyDef {
@@ -54,6 +60,6 @@ export function enemyFrom(region: RegionId, name: string, d: EnemyDraft): EnemyD
     aggroRadius: k.aggroRadius + rank.aggro, assistRadius: d.rank === undefined || d.rank === 'normal' ? k.assistRadius : 0, leashRadius: rank.leash, respawnMs: rank.respawnMs, preferredRange: k.preferredRange < 5 ? round(k.preferredRange + (big - 1) * 0.9, 0.1) : k.preferredRange,
     auto: { ...k.auto, range: round(k.auto.range + (big - 1) * 1.6, 0.1), school: d.school ?? 'physical' }, abilities: [...d.abilities], abilityGapMs: [Math.round(k.abilityGapMs[0] * rank.gap), Math.round(k.abilityGapMs[1] * rank.gap)],
     ...(d.rank === 'champion' || d.rank === 'boss' ? { stunImmune: true, crowd: 1 } : {}),
-    xp: Math.max(1, Math.round(xpAt(d.level) * rank.xp * (d.kind === 'swarm' ? 0.3 : 1))), loot: d.kind === 'swarm' ? 'none' : rank.loot, spoils: d.carries,
+    xp: Math.max(1, Math.round(xpAt(d.level) * rank.xp * (d.kind === 'swarm' ? 0.3 : 1))), loot: lootOf(d), spoils: d.carries,
   };
 }

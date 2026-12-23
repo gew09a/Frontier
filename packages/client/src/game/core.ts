@@ -86,7 +86,7 @@ export function createCore(o: CoreOptions) {
   // First in line, so whoever hears about a hit already sees its effect on the health bar.
   bus.on('dmg', (ev) => state.showHealthChange(ev.dst, -ev.amt));
   bus.on('heal', (ev) => state.showHealthChange(ev.dst, ev.amt));
-  bus.on('local:rollback', (ev) => director.rollback(ev.abil));
+  bus.on('local:rollback', (ev) => { director.rollback(ev.abil); state.unspend(); });
 
   const local = createLocalPlayer({ prediction, input: o.input, camera: o.camera, state, bus, flush: () => session.flushInput() });
   // Attack what you are looking at: the body turns with the first frame of the ability.

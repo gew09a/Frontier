@@ -59,29 +59,36 @@ export interface Labour {
 
 interface Order { n: number; t: Task; done: (a: never) => void; sent: boolean; /** How long each array was before it was handed over: a detached one no longer knows. */ sizes: Record<string, number> }
 
+/** Orders the worker has at a time: enough never to stand idle, few enough that this side can take the next one while somebody waits. */
+const AHEAD = 3;
+
 export function createLabour(shop: Workshop, hire: (() => Worker) | null): Labour {
   const orders = new Map<number, Order>(), count: Record<Task['k'], number> = { chunk: 0, cell: 0, near: 0, far: 0, chart: 0 };
-  let next = 1, worker: Worker | null = null, up = false, job: { o: Order; steps: Steps<Answer> } | null = null;
+  let next = 1, out = 0, worker: Worker | null = null, up = false, job: { o: Order; steps: Steps<Answer> } | null = null;
 
   const finish = (o: Order, a: Answer): void => { orders.delete(o.n); count[o.t.k]--; o.done(a as never); };
-  const send = (o: Order): void => { o.sent = true; if ('out' in o.t) for (const [k, v] of Object.entries(o.t.out)) if (ArrayBuffer.isView(v)) o.sizes[k] = (v as unknown as { length: number }).length; worker!.postMessage({ n: o.n, t: o.t } satisfies ToWorker, 'out' in o.t ? goods(o.t.out) : []); };
+  const send = (o: Order): void => { o.sent = true; out++; if ('out' in o.t) for (const [k, v] of Object.entries(o.t.out)) if (ArrayBuffer.isView(v)) o.sizes[k] = (v as unknown as { length: number }).length; worker!.postMessage({ n: o.n, t: o.t } satisfies ToWorker, 'out' in o.t ? goods(o.t.out) : []); };
+  /** What matters most of what nobody has begun. */
+  const best = (): Order | null => { let o: Order | null = null; for (const q of orders.values()) if (!q.sent && (!o || RANK[q.t.k] < RANK[o.t.k])) o = q; return o; };
+  const feed = (): void => { while (up && out < AHEAD) { const o = best(); if (!o) return; send(o); } };
   /** The worker is gone, and with it the buffers it had: orders are done here from now on. */
   const quit = (why: unknown): void => {
     if (!worker) return;
     console.warn('the land is worked out without help from now on:', why);
-    worker.terminate(); worker = null; up = false;
-    for (const o of orders.values()) if (o.sent) { o.sent = false; if ('out' in o.t) revive(o.t.out, o.sizes); }
+    worker.terminate(); worker = null; up = false; out = 0;
+    for (const o of orders.values()) if (o.sent && o !== job?.o) { o.sent = false; if ('out' in o.t) revive(o.t.out, o.sizes); }
   };
   if (hire) {
     try {
       worker = hire();
       worker.onmessage = (e: MessageEvent<FromWorker>) => {
         const m = e.data;
-        if ('ready' in m) { up = true; return; }
+        if ('ready' in m) { up = true; feed(); return; }
         if ('error' in m) { quit(m.error); return; }
+        out--;
         const o = orders.get(m.n);
-        if (!o) return;
-        finish(o, m.a);
+        if (o) finish(o, m.a);
+        feed();
       };
       worker.onerror = (e) => { quit(e.message); };
     } catch (err) { worker = null; quit(err); }
@@ -92,20 +99,19 @@ export function createLabour(shop: Workshop, hire: (() => Worker) | null): Labou
     ask(t, done) {
       const o: Order = { n: next++, t, done: done as (a: never) => void, sent: false, sizes: {} };
       orders.set(o.n, o); count[t.k]++;
-      if (up) send(o);
+      feed();
     },
     under: (k) => count[k],
     work(until, waiting) {
       if (up && !waiting && !job) return false;
       for (;;) {
         if (!job) {
-          let o: Order | null = null;
-          for (const q of orders.values()) if (!q.sent && (!o || RANK[q.t.k] < RANK[o.t.k])) o = q;
+          const o = best();
           if (!o) return false;
           o.sent = true; job = { o, steps: doTask(shop, o.t) };
         }
         const s = job.steps.next();
-        if (s.done) { const { o } = job; job = null; finish(o, s.value); }
+        if (s.done) { const { o } = job; job = null; finish(o, s.value); if (up && !waiting) return false; }
         if (performance.now() > until) return true;
       }
     },

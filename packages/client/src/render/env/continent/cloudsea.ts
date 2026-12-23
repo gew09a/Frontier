@@ -3,6 +3,7 @@ import type { Land } from '@frontier/shared';
 import { HAZE_GLSL, worldUniforms } from '../../materials/index.ts';
 import { smoothstep } from '../noise.ts';
 import { lightUniforms } from './light.ts';
+import { heightFor } from './planting.ts';
 
 /**
  * Clouds that lie against the highest mountains: a lid when one stands below, a sea with islands in it
@@ -50,7 +51,8 @@ uniform vec3 uLight, uShade, uSunDir, uSunCol, uFog;
 uniform float uVeil;
 ${HAZE_GLSL}
 ${NOISE}
-float fine( vec2 w, float far ) { vec2 p = drift( w ) + 14.0 * vec2( n2( w / 60.0 ), n2( w / 60.0 + 5.0 ) ); return lump( p / 62.0 + 2.1 ) * 9.0 + lump( p / 27.0 + 4.4 ) * 4.2 * far + lump( p / 11.0 ) * 1.6 * far * far; }
+// far: 1 near by, 0 where small lumps would only flicker.
+float fine( vec2 w, float far ) { vec2 p = drift( w ) + 14.0 * vec2( n2( w / 60.0 ), n2( w / 60.0 + 5.0 ) ); return lump( p / 62.0 + 2.1 ) * 9.0 * ( 0.35 + 0.65 * far ) + lump( p / 27.0 + 4.4 ) * 4.2 * far + lump( p / 11.0 ) * 1.6 * far * far; }
 void main() {
   vec3 way = vAt - cameraPosition; float d = length( way );
   // Whoever is about to enter sees them give way, not end in a wall.
@@ -68,10 +70,11 @@ void main() {
     float rag = vHeap * 0.5 + f0 / 30.0, a = smoothstep( 0.10, 0.42, vRoom.x * 1.15 - 0.55 + rag ) * smoothstep( - 3.0, 26.0, vRoom.y + ( rag - 0.5 ) * 26.0 ) * near_;
     if ( a < 0.01 ) discard;
     float lit = clamp( dot( n, uSunDir ) * 0.72 + 0.28, 0.0, 1.0 ), deep = smoothstep( 0.05, 0.62, vHeap + f0 * 0.018 );
-    vec3 col = mix( uShade * 0.92, uLight, clamp( lit * 0.75 + 0.35, 0.0, 1.0 ) * mix( 0.42, 1.0, deep ) ) + uSunCol * 0.42 * lit * lit * deep;
+    vec3 col = mix( uShade * 0.92, uLight * 0.97, clamp( lit * 1.05 + 0.02, 0.0, 1.0 ) * mix( 0.45, 1.0, deep ) ) + uSunCol * 0.20 * lit * lit * deep;
     // The light comes through where they are thin and stand against it.
     col += uSunCol * 0.35 * pow( max( dot( way / d, uSunDir ), 0.0 ), 5.0 ) * ( 1.0 - deep * 0.5 );
-    if ( ! gl_FrontFacing ) col = mix( uShade * 0.8, uShade * 1.25, deep );
+    // From below they are a dark ceiling; from some way off, a white collar round the mountain.
+    if ( ! gl_FrontFacing ) col = mix( mix( uShade, uLight, 0.55 + 0.3 * deep ), mix( uShade * 0.8, uShade * 1.25, deep ), smoothstep( 0.10, 0.45, abs( way.y ) / d ) );
   #endif
   gl_FragColor = vec4( col, a );
   #include <tonemapping_fragment>
@@ -81,7 +84,7 @@ void main() {
 
 export interface CloudSea { readonly object: THREE.Group; /** 0..1: how deep in the clouds the eye is. */ readonly within: number; update(eye: THREE.Vector3, lit: THREE.Color, shade: THREE.Color, fog: THREE.Color): void; dispose(): void }
 
-export function createCloudSea(land: Pick<Land, 'height' | 'region'>): CloudSea {
+export function createCloudSea(land: Pick<Land, 'height' | 'region' | 'sampleGrid'>): CloudSea {
   const object = new THREE.Group();
   object.name = 'cloudsea';
   // Where the country lies, and a wide soft border around it.
@@ -98,7 +101,7 @@ export function createCloudSea(land: Pick<Land, 'height' | 'region'>): CloudSea 
   for (let j = h - 2; j >= 0; j--) for (let i = w - 2; i > 0; i--) { const q = j * w + i; relax(q, q + 1, 1); relax(q, q + w, 1); relax(q, q + w + 1, 1.41); relax(q, q + w - 1, 1.41); }
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const q = j * w + i, x = -5120 + (i0 + i) * STEP, z = -5120 + (j0 + j) * STEP;
-    pos.set([x, 0, z], q * 3); room[q * 2] = 1 - smoothstep(100, BEYOND, far[q]! * STEP); room[q * 2 + 1] = LEVEL - land.height(x, z);
+    pos.set([x, 0, z], q * 3); room[q * 2] = 1 - smoothstep(100, BEYOND, far[q]! * STEP); room[q * 2 + 1] = LEVEL - heightFor(land, x, z);
     if (i > 0 && j > 0 && Math.max(room[q * 2]!, room[(q - 1) * 2]!, room[(q - w) * 2]!, room[(q - w - 1) * 2]!) > 0.05) idx.push(q - w - 1, q, q - w, q - w - 1, q - 1, q);
   }
   const g = new THREE.BufferGeometry();

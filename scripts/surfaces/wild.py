@@ -79,9 +79,10 @@ def moss():
     d1, _, i = cells(pts)
     dome = np.sqrt(np.clip(1 - (d1 / 0.085) ** 2, 0, 1))
     star, fine, big = noise(342, 40, 200, 0.35), noise(343, 12, 90, 0.7), noise(344, 1, 6, 1.0)
-    h = lift(0.75 * blur(dome, 3) + 0.36 * star + 0.25 * fine + 0.3 * big)
+    # No cushion may show as a scale: they run into each other, and the stars are what one sees.
+    h = lift(0.30 * blur(dome, 5) + 0.42 * star + 0.55 * fine + 0.45 * big)
     tone = rng(345).random(len(pts))[i]
-    return (0.40 + 0.48 * h + 0.24 * star)[..., None] * lerp(np.array([1.06, 1.01, 0.80]), np.array([0.92, 1.01, 0.88]), blur(tone, 6)[..., None]), h
+    return (0.40 + 0.48 * h + 0.24 * star)[..., None] * lerp(np.array([1.06, 1.01, 0.80]), np.array([0.92, 1.01, 0.88]), blur(tone, 16)[..., None]), h
 
 
 def redrock():

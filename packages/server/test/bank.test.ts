@@ -9,7 +9,7 @@ import { interactMeta } from '../src/world/interact.ts';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 import { besieged, last, notices } from './siegeField.ts';
 
-const thing = (uid: string): ItemInstance => ({ uid, base: 'charm', name: uid, slot: 'trinket', rarity: 'rare', ilvl: 3, stats: { hp: 5 } });
+const thing = (uid: string): ItemInstance => ({ uid, base: 'charm', name: uid, slot: 'trinket', rarity: 'rare', ilvl: 3, req: 1, stats: { hp: 5 }, look: 'trinket/jewel/gold', bind: 'none' });
 const things = (n: number, tag = 'i'): ItemInstance[] => Array.from({ length: n }, (_, i) => thing(`${tag}${i}`));
 const chestOf = (a: Arena, node: string): NpcEntity => [...a.zone.npcs.values()].find((e) => e.role === 'storehouse_chest' && e.node === node)!;
 const uids = (list: readonly ItemInstance[]): string[] => list.map((i) => i.uid);
@@ -81,11 +81,11 @@ describe('the bank', () => {
     stand(a, s, chest);
     open(a, s, chest);
     // Worn things have to be taken off first, and other people's things are not theirs.
-    s.p.inv = { ...s.p.inv, gear: { ...s.p.inv.gear, trinket: thing('worn') } };
+    s.p.inv = { ...s.p.inv, gear: { ...s.p.inv.gear, trinket1: thing('worn') } };
     deposit('worn');
     deposit('somebody-elses');
     expect(s.p.bank).toEqual([]);
-    expect(s.p.inv.gear.trinket?.uid).toBe('worn');
+    expect(s.p.inv.gear.trinket1?.uid).toBe('worn');
     s.p.bank = things(BANK_SIZE, 'b');
     deposit('i0');
     expect([s.p.bank.length, s.p.inv.bag.length]).toEqual([BANK_SIZE, 3]);
@@ -124,7 +124,7 @@ describe('the bank', () => {
 
   it('a lost siege touches neither bag nor gear nor bank, not even where the chest stood', () => {
     const { a, w, s: siege, team } = besieged(1, 1), s = team[0]!, chest = chestOf(a, 'millbrook');
-    s.p.inv = { ...s.p.inv, bag: things(2), gear: { ...s.p.inv.gear, trinket: thing('worn') } };
+    s.p.inv = { ...s.p.inv, bag: things(2), gear: { ...s.p.inv.gear, trinket1: thing('worn') } };
     s.p.bank = things(4, 'b');
     stand(a, s, chest);
     open(a, s, chest);

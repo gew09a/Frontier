@@ -1,8 +1,86 @@
-import { describe, it } from 'vitest';
+import { REGION_IDS, contSlope, installLand, type RegionId } from '@frontier/shared';
+import { describe, expect, it } from 'vitest';
 import { checkLand } from '../../shared/test/checkLand.ts';
 import { readLand } from '../src/world/land.ts';
+import { SIDE, STEP, cellOf, walkFrom, type Walk } from './landWalk.ts';
 
 const land = readLand();
+const of = (kind: string, region?: RegionId) => land.sites.filter((s) => s.kind === kind && (!region || s.region === region));
+let walked: Walk | null = null;
+const walk = (): Walk => { const g = of('gate')[0]!; return (walked ??= walkFrom(land, g.x, g.z)); };
+
 describe('the real Aldermark', () => {
-  it('keeps what every land has to keep', () => { checkLand(land); });
+  it('keeps what every land has to keep', () => { checkLand(land, 211); });
+
+  it('is the same land every time', () => {
+    const again = readLand();
+    for (let i = 0; i < 400; i++) { const x = -4900 + (i * 7919) % 9800, z = -4900 + (i * 5381) % 9800; expect(again.height(x + 0.37, z + 0.11)).toBe(land.height(x + 0.37, z + 0.11)); }
+    expect(again.scatter(-39, 24)).toEqual(land.scatter(-39, 24));
+  });
+
+  it('has rivers that only ever run downhill, and end in water or in the salt', () => {
+    for (const r of land.rivers) {
+      for (let i = 1; i < r.points.length; i++) expect(r.points[i]!.level, `${r.name} at ${i}`).toBeLessThanOrEqual(r.points[i - 1]!.level + 0.03);
+      const e = r.points.at(-1)!, others = land.rivers.some((o) => o !== r && o.points.some((p) => Math.hypot(p.x - e.x, p.z - e.z) < p.half + 14)), w = land.water(e.x, e.z), pan = Math.hypot(e.x - 3560, e.z - 3340) < 700;
+      expect(others || w !== null || pan, `${r.name || 'a brook'} ends at ${e.x.toFixed(0)}, ${e.z.toFixed(0)}`).toBe(true);
+    }
+  });
+
+  it('holds its water: no lake or river stands above the land beside it', () => {
+    let hanging = 0, asked = 0;
+    for (const r of land.rivers) for (let i = 2; i + 2 < r.points.length; i += 3) {
+      const a = r.points[i]!, b = r.points[i + 1]!, m = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / m, nz = (b.x - a.x) / m;
+      for (const s of [-1, 1]) { const x = a.x + nx * s * (a.half + 5), z = a.z + nz * s * (a.half + 5); asked++; if (land.height(x, z) < a.level - 0.4 && !land.water(x, z)) hanging++; }
+    }
+    expect(hanging / asked).toBeLessThan(0.01);
+    // Standing water: from a wet point to a dry neighbour the ground has to come up through the surface. Pairs of points in one bulk question.
+    const n = 170, height = new Float32Array(4), waterLevel = new Float32Array(4), waterKind = new Uint8Array(4);
+    for (let i = 0; i < n * n; i++) {
+      const x = -5000 + (i % n) * 59, z = -5000 + Math.floor(i / n) * 59; land.sampleGrid!(x, z, 6, 2, { height, waterLevel, waterKind });
+      if (waterKind[0] && waterKind[0] !== 3 && waterKind[0] !== 5) for (let k = 1; k < 4; k++) if (!waterKind[k] && height[k]! < waterLevel[0]! - 0.35) throw new Error(`still water at ${x}, ${z} ends in a wall of water`);
+    }
+  });
+
+  it('has roads one can walk from end to end', () => {
+    for (const r of land.roads) for (let i = 0; i + 1 < r.points.length; i++) {
+      const a = r.points[i]!, b = r.points[i + 1]!, m = Math.hypot(b.x - a.x, b.z - a.z); if (m < 1) continue;
+      const grade = Math.abs(land.height(b.x, b.z) - land.height(a.x, a.z)) / m, w = land.water(a.x, a.z);
+      expect(grade, `road at ${a.x.toFixed(0)}, ${a.z.toFixed(0)}`).toBeLessThan(0.62);
+      expect(w ? w.depth : 0, `road under water at ${a.x.toFixed(0)}, ${a.z.toFixed(0)}`).toBeLessThan(0.8);
+    }
+  });
+
+  it('can be reached on foot from the gate: every place, and most of the ground', () => {
+    const w = walk(), cut: string[] = [];
+    for (const s of land.sites) if (s.kind !== 'bridge') { let ok = false; for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) ok ||= w.seen[cellOf(s.x + dx * STEP, s.z + dz * STEP)] === 1; if (!ok) cut.push(`${s.id} (${s.x}, ${s.z})`); }
+    expect(cut).toEqual([]);
+    const dry: Record<string, [number, number]> = {};
+    for (let i = 0; i < SIDE * SIDE; i += 7) { if (w.deep[i]! > 0) continue; const r = land.region((i % SIDE) * STEP - 5120, Math.floor(i / SIDE) * STEP - 5120); if (!r) continue; const d = (dry[r] ??= [0, 0]); d[0]++; if (w.seen[i]) d[1]++; }
+    for (const r of REGION_IDS) expect(dry[r]![1] / dry[r]![0], `share of ${r} one can reach`).toBeGreaterThan(0.6);
+  });
+
+  it('gives content what it asked for', () => {
+    for (const r of REGION_IDS) {
+      expect(of('town', r).length + of('capital', r).length, r).toBeGreaterThanOrEqual(1); expect(of('village', r).length, r).toBeGreaterThanOrEqual(2);
+      for (const [k, n] of [['camp', 3], ['ruin', 3], ['landmark', 3], ['dungeon', 1], ['waystone', 2], ['founding', 1]] as const) expect(of(k, r).length, `${k} in ${r}`).toBeGreaterThanOrEqual(n);
+    }
+    for (const id of ['briarvale_gate', 'hollowdown_town', 'drowned_abbey', 'dawnhold']) expect(land.sites.some((s) => s.id === id), id).toBe(true);
+    expect(of('founding').length).toBeGreaterThanOrEqual(34);
+  });
+
+  it('builds on level ground', () => {
+    installLand(land);
+    for (const s of land.sites) {
+      if (s.kind === 'bridge' || s.kind === 'waystone' || s.kind === 'landmark') continue;
+      let steep = 0, n = 0;
+      for (let a = 0; a < 6.2; a += 0.52) for (const k of [0.25, 0.55, 0.8]) { steep += contSlope(s.x + Math.sin(a) * s.r * k, s.z + Math.cos(a) * s.r * k, 4); n++; }
+      expect(steep / n, `${s.id} (${s.x}, ${s.z})`).toBeLessThan(s.kind === 'harbour' ? 0.32 : 0.2);
+    }
+  });
+
+  it('answers fast enough for feet', () => {
+    let x = -2500, z = 1500, sum = 0; for (let i = 0; i < 2e5; i++) { x += 0.05 * ((i & 7) - 3.5); z += 0.05 * ((i & 15) - 7.5); sum += land.height(x, z); }
+    const t = performance.now(); for (let i = 0; i < 1e6; i++) { x += 0.05 * ((i & 7) - 3.5); z += 0.05 * ((i & 15) - 7.5); sum += land.height(x, z); }
+    expect(Number.isFinite(sum)).toBe(true); expect((performance.now() - t) / 1e3).toBeLessThan(1);
+  });
 });

@@ -1,8 +1,8 @@
-import { newBiomeMix, type GroundSamples, type Land, type RiverLine, type WaterAt } from '@frontier/shared';
+import { FARMED, newBiomeMix, type GroundSamples, type Land, type RiverLine, type WaterAt } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { fbm, noise2, smoothstep } from '../noise.ts';
 import { CELL, FLAT, ORIGIN, QUADS, RIM, SIDE, VERTS, cellOf, columnOf, levelOf, rimVertices, rowOf, sizeOf } from './grid.ts';
-import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, WOOD, mixGround, mixGroundOf } from './grounds.ts';
+import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, WOOD, mixGround, mixGroundOf, till } from './grounds.ts';
 
 /**
  * Works out one chunk of land from what the land says: shape, light, paint and water, as plain
@@ -57,7 +57,7 @@ const EDGE = 5120, outside = (v: number): boolean => v < -EDGE || v > EDGE;
 /** From this level on squares are too wide for a river: it gets a ribbon of its own (rivers.ts), and the ground a trench for it. */
 export const RIBBON_LEVEL = 2;
 
-export type BuildLand = Pick<Land, 'height' | 'water' | 'biomes'> & Partial<Pick<Land, 'sampleGrid' | 'biomeNames' | 'rivers'>>;
+export type BuildLand = Pick<Land, 'height' | 'water' | 'biomes'> & Partial<Pick<Land, 'sampleGrid' | 'biomeNames' | 'rivers' | 'field'>>;
 export interface Builder {
   /** Work on chunk `id`. Stops for breath now and then. */
   build(id: number, out: ChunkArrays): Steps<ChunkArrays>;
@@ -178,6 +178,8 @@ export function createBuilder(land: BuildLand): Builder {
         for (let i = 0; i < HALF; i++) {
           const x = clamp(x0 + i * SKIP * cell), z = clamp(z0 + j * SKIP * cell), o = j * HALF + i;
           if (bulk) mixGroundOf(names!, ids, shares, o, F, o * FIELDS); else { land.biomes(x, z, mix); mixGround(mix, F, o * FIELDS); }
+          const plot = cell <= 32 ? land.field?.(x, z) : null;
+          if (plot && (bulk ? FARMED.has(names![ids[o * 3]!]!) && shares[o * 3]! > 0.55 : FARMED.has(mix.a) && mix.wa > 0.55)) till(F, o * FIELDS, plot.crop, plot.dice);
           drift[o * 2] = fbm(x * 0.021 + 3, z * 0.021); drift[o * 2 + 1] = fbm(x * 0.0041 - 7, z * 0.0041 + 11);
         }
         if (j % 6 === 5) yield share(j, 0.88, 0.93, HALF);

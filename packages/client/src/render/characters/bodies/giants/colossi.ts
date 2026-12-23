@@ -4,6 +4,7 @@ import { blade, block, cloth, clothRow, dome, isBladeEdge, join, loft, loft4, ro
 import { chain, toGrip, type Body, type CharacterDefinition } from '../../body.ts';
 import { maulAnims } from '../../clips/maul.ts';
 import { ogreAnims, roaring } from '../../clips/monsters/giant.ts';
+import { laid } from '../../clips/monsters/lie.ts';
 import { eyes, horn, limb, OUTLINES } from '../../parts.ts';
 import type { ExtraBone, RigSpec } from '../../rig.ts';
 import { tufts } from '../beast-kit.ts';
@@ -48,7 +49,7 @@ const HILL_RIG = RIG([
 ]);
 /** Wears a cottage and swings a mill. The people are all right; he put them down first. He says. */
 export const hillGiant: CharacterDefinition = {
-  rig: HILL_RIG, anim: roaring(ogreAnims(HILL_RIG, { sp: 0.12, ch: 0.12, hd: -0.2 }, { slow: 1.22, death: 0.55 }), 0.5), height: 4.8, radius: 1.35, rim: '#ffe4bd', rimStrength: 0.7,
+  rig: HILL_RIG, anim: laid(roaring(ogreAnims(HILL_RIG, { sp: 0.12, ch: 0.12, hd: -0.2 }, { slow: 1.22, death: 0.55 }), 0.5), 0.36), height: 4.8, radius: 1.35, rim: '#ffe4bd', rimStrength: 0.7,
   muzzle: { bone: 'handL', at: [0, -0.4, 0.1] }, glows: [],
   build(b) {
     frame(b, { skin: '#b98a68', dark: '#93694f', pale: '#cda283', blotch: '#b26a54', nail: '#cbb68f', eye: '#e8d9b4', brow: '#a98a5a' });
@@ -92,7 +93,7 @@ const FROST_RIG = RIG([
 ]);
 /** The sea froze round his boat, so he walked, and wore it. The beard has not thawed in his lifetime. */
 export const frostGiant: CharacterDefinition = {
-  rig: FROST_RIG, anim: { ...maulAnims(FROST_RIG, { sp: 0.14, ch: 0.12, hd: -0.22 }), idle: { breath: 1.6, rate: 1.1, sway: 1.1 }, flinch: 0.35 }, height: 4.7, radius: 1.35, rim: '#cfeaff', rimStrength: 1,
+  rig: FROST_RIG, anim: laid({ ...maulAnims(FROST_RIG, { sp: 0.14, ch: 0.12, hd: -0.22 }), idle: { breath: 1.6, rate: 1.1, sway: 1.1 }, flinch: 0.35 }, 0.56), height: 4.7, radius: 1.35, rim: '#cfeaff', rimStrength: 1,
   muzzle: { bone: 'handL', at: [0, -0.4, 0.1] }, glows: [],
   build(b) {
     frame(b, { skin: '#7c96a8', dark: '#56708a', pale: '#93abb8', blotch: '#64809a', nail: '#c9d6d8', eye: '#bff0ff', brow: '#d5e6ec' });

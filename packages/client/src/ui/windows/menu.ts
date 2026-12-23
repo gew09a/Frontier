@@ -1,5 +1,7 @@
-import { div, h, keepFocusOut, shownOf } from '../dom.ts';
+import { div, h, keepFocusOut, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
+import { bookPages } from '../logic/book.ts';
+import { pointsLeft } from '../logic/talentView.ts';
 import type { Part, Ui } from '../ui.ts';
 import { tipText, tipTitle } from '../parts/tooltip.ts';
 
@@ -22,6 +24,25 @@ export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): P
   add('log', 'log', 'Quests', 'L', 'Everything you have promised, and what it was about');
   add('character', 'person', 'Character', 'C', 'Your gear and stats');
   add('bag', 'bag', 'Bag', 'B', 'What you carry, and what is in your purse');
+  const book = add('spellbook', 'book', 'Abilities', 'P', () => (lessons > 0 ? `All you can do. Your trainer has something new for you` : 'All you can do, and what is still to come'));
+  const tree = add('talents', 'talents', 'Talents', 'N', () => (points > 0 ? `${points} ${points === 1 ? 'point' : 'points'} to spend` : 'What you have made of yourself'));
   add('settings', 'cog', 'Settings', 'Esc', 'Sound, view, mouse and keys');
-  return { update() { town(ui.g.state.zone === 'continent'); map(ui.g.state.world !== null || ui.g.state.zone === 'briarvale' || ui.g.state.zone === 'continent'); } };
+  // Something is waiting: a point, a lesson. Counted when it can have changed, not every frame.
+  const badge = (b: HTMLElement) => { const el = div('menu__badge', b); return { text: textOf(el), shown: shownOf(el) }; };
+  const forLessons = badge(book), forPoints = badge(tree);
+  let points = 0, lessons = 0, seen: unknown = null, level = -1;
+  return {
+    update() {
+      const { state } = ui.g;
+      town(state.zone === 'continent');
+      map(state.world !== null || state.zone === 'briarvale' || state.zone === 'continent');
+      const b = state.build, lvl = state.me?.level ?? 1;
+      if (!b || (b === seen && lvl === level)) return;
+      seen = b; level = lvl;
+      points = Math.max(0, pointsLeft(lvl, b.talents));
+      lessons = state.zone === 'briarvale' || state.zone === 'continent' ? bookPages(b.classId, b.known, lvl)[0]!.lines.filter((l) => l.ready).length : 0;
+      forPoints.text(String(points)); forPoints.shown(points > 0);
+      forLessons.text(String(lessons)); forLessons.shown(lessons > 0);
+    },
+  };
 }

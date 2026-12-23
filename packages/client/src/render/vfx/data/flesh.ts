@@ -10,6 +10,7 @@ export type Flesh = 'ember' | 'blood' | 'ichor' | 'bone';
 
 const FLESH: Readonly<Record<string, Flesh>> = {
   skirmisher: 'blood', cultist: 'blood',
+  hound: 'blood', hound_pale: 'bone',
   boar: 'blood', wolf: 'blood', greymaw: 'blood', bear: 'blood', bogling: 'blood', bogling_caller: 'blood', mudwallow: 'blood', burrowkin: 'blood', fusetosser: 'blood', tallowick: 'blood',
   spinner: 'ichor', spiderling: 'ichor', silkmother: 'ichor', cutthroat: 'blood', poacher: 'blood', rusk: 'blood',
   skeleton: 'bone', wight: 'bone', barrow_guard: 'bone', hollow_king: 'bone',

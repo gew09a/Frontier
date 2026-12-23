@@ -9,6 +9,9 @@ import { tone } from '../materials/index.ts';
 const LUM = [0.2126, 0.7152, 0.0722] as const;
 const made = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGeometry>>();
 
+/** Half way between two far colours lies mud: past the middle the tint takes over faster than it is asked to. */
+const share = (k: number): number => Math.min(1, k < 0.5 ? k : 0.5 + (k - 0.5) * 1.6);
+
 /** `k` 0 leaves it alone, 1 paints it in shades of the tint. Teeth, eyes, linen and other near-white things take less of it. */
 export function tinted(geo: THREE.BufferGeometry, hex: string, k: number): THREE.BufferGeometry {
   if (!(k > 0)) return geo;
@@ -18,15 +21,15 @@ export function tinted(geo: THREE.BufferGeometry, hex: string, k: number): THREE
   const old = own.get(key);
   if (old) return old;
   const c = tone(hex), t = [c.r, c.g, c.b] as const, tl = Math.max(0.02, t[0] * LUM[0] + t[1] * LUM[1] + t[2] * LUM[2]);
-  const from = geo.getAttribute('color').array, to = new Float32Array(from.length), amount = Math.min(1, k);
-  // A dark tint darkens and a pale one lightens, but only a little: the paint underneath keeps the say.
-  const lift = THREE.MathUtils.clamp((tl / 0.16) ** 0.35, 0.62, 1.45);
+  const from = geo.getAttribute('color').array, to = new Float32Array(from.length), amount = share(k);
+  // A pale tint lifts the darks more than the lights, a dark one sinks them: a white drake has to be white. As a power, so that no two shades ever change places.
+  const bend = THREE.MathUtils.clamp(1 - 0.27 * Math.log2(tl / 0.16), 0.42, 1.22);
   for (let i = 0; i < from.length; i += 3) {
     const r = from[i]!, g = from[i + 1]!, b = from[i + 2]!, l = r * LUM[0] + g * LUM[1] + b * LUM[2], hi = Math.max(r, g, b), grey = hi > 0 ? 1 - (hi - Math.min(r, g, b)) / hi : 1;
     const q = amount * (1 - 0.6 * grey * THREE.MathUtils.smoothstep(l, 0.35, 0.7));
     for (let e = 0; e < 3; e++) {
       // Past one a strong hue would clip and lose its shape: what does not fit goes to the other two.
-      const want = (t[e]! / tl) * l * lift;
+      const want = (t[e]! / tl) * l ** bend;
       to[i + e] = from[i + e]! + (Math.min(1, want) - from[i + e]!) * q;
     }
   }

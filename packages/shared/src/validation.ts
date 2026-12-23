@@ -7,6 +7,8 @@ import type { ClientMsg } from './protocol.ts';
 import { civicClientSchemas, civicDevSchemas } from './validation/cities.ts';
 import { contentMsgs } from './validation/content.ts';
 import { worldClientSchemas, worldDevSchemas } from './validation/worldserver.ts';
+import { gearDev, gearMsgs } from './validation/gear.ts';
+import { talentDevSchemas, talentMsgSchemas, usingSchema } from './validation/talents.ts';
 
 /**
  * Shape-level validation of every client message. The server's net/validate.ts is the only
@@ -16,7 +18,6 @@ const id = z.number().int().nonnegative().max(2 ** 31);
 const finite = z.number().refine(Number.isFinite);
 const unit = z.number().min(-1.001).max(1.001);
 const key = z.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
-const slot = z.enum(['weapon', 'armor', 'trinket']);
 /** The largest zone reaches 5120 m from its middle. */
 const world = z.number().min(-5120).max(5120);
 const NAME_RULE = 'Names are 2 to 16 letters. Spaces, hyphens and apostrophes are fine after the first letter.';
@@ -36,10 +37,10 @@ const dev = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('heal') }),
   z.strictObject({ k: z.literal('resetZone') }),
   z.strictObject({ k: z.literal('god'), on: z.boolean() }),
-  z.strictObject({ k: z.literal('giveItem'), base: key, ilvl: z.number().int().min(1).max(30) }),
+  ...gearDev,
   z.strictObject({ k: z.literal('giveGood'), id: key, n: z.number().int().min(1).max(99) }),
   z.strictObject({ k: z.literal('coins'), amount: z.number().int().min(-1_000_000).max(1_000_000) }),
-  z.strictObject({ k: z.literal('learnAll'), rank: z.number().int().min(0).max(4) }),
+  z.strictObject({ k: z.literal('learnAll'), rank: z.number().int().min(0).max(10) }),
   z.strictObject({ k: z.literal('tale'), id: key, state: z.enum(['done', 'ready', 'active']) }),
   z.strictObject({ k: z.literal('kill'), id }),
   z.strictObject({
@@ -53,6 +54,7 @@ const dev = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('siegeSet'), node, meter: z.number().min(-99.9).max(99.9).optional(), day: z.number().min(0).max(7).optional() }),
   z.strictObject({ k: z.literal('siegeEnd'), node, outcome: z.enum(['victory', 'defeat']) }),
   z.strictObject({ k: z.literal('clock'), scale: z.number().min(0.001).max(10_000) }),
+  ...talentDevSchemas,
 ]);
 
 export const clientMsgSchema = z.discriminatedUnion('t', [
@@ -61,14 +63,12 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('join'), token: z.string().max(200).optional(), characterId: z.string().max(64).optional(), name: characterName.optional(), classId: classId.optional() }),
   z.strictObject({ t: z.literal('input'), c: z.array(command).min(1).max(30) }),
   z.strictObject({ t: z.literal('target'), id: id.nullable() }),
-  z.strictObject({ t: z.literal('cast'), req: id, abil: key, target: id.nullable(), seq: id }),
+  z.strictObject({ t: z.literal('cast'), req: id, abil: key, target: id.nullable(), seq: id, using: usingSchema }),
   z.strictObject({ t: z.literal('stopCast') }),
   z.strictObject({ t: z.literal('auto'), on: z.boolean() }),
   z.strictObject({ t: z.literal('interact'), id }),
   z.strictObject({ t: z.literal('loot'), id }),
-  z.strictObject({ t: z.literal('equip'), uid: key }),
-  z.strictObject({ t: z.literal('unequip'), slot }),
-  z.strictObject({ t: z.literal('destroyItem'), uid: key }),
+  ...gearMsgs,
   z.strictObject({ t: z.literal('bank'), action: z.enum(['deposit', 'withdraw']), uid: key }),
   z.strictObject({ t: z.literal('quest'), action: z.enum(['accept', 'abandon', 'turnin']), questId: key, rewardChoice: z.number().int().min(0).max(9).optional() }),
   z.strictObject({ t: z.literal('service'), npc: id, what: z.enum(['trade', 'train', 'rest', 'travel', 'lead']) }),
@@ -81,6 +81,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('ping'), c: finite }),
   z.strictObject({ t: z.literal('dev'), cmd: dev }),
   ...contentMsgs,
+  ...talentMsgSchemas,
 ]);
 
 // Compile-time proof that the schema and the protocol type agree.

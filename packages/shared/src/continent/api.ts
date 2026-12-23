@@ -1,3 +1,4 @@
+import type { FieldSpot } from './fields.ts';
 import type { ScatterProp } from '../frontier/layout.ts';
 import type { Bounds } from '../world.ts';
 
@@ -92,10 +93,14 @@ export interface Land {
   rivers: readonly RiverLine[];
   lakes: readonly LakeInfo[];
   sites: readonly Site[];
+  /** Farmland round towns and villages: which field, and how far to its hedge. Null: nobody ploughs here. The answer is used again for the next question. */
+  field?(x: number, z: number): FieldSpot | null;
   /** Trees and rocks of one cell. The same every time. */
   scatter(cx: number, cz: number): readonly ScatterProp[];
   /** Many points at once, for meshes: the same numbers as one by one when `step` is 2 or 4 and the corner is on the grid; coarser steps leave out the finest detail. */
   sampleGrid?(x0: number, z0: number, step: number, n: number, out: GroundSamples): void;
   /** What `biomeIds` count in. */
   biomeNames?: readonly BiomeId[];
+  /** Changes with every change to the land's files. Left out by lands that come from no file. */
+  readonly hash?: string;
 }

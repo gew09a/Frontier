@@ -1,4 +1,5 @@
-import { CLASSES, MAX_LEVEL, NODES, applyXp, mulberry32, nodeAt, resolveCollisions, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { randomUUID } from 'node:crypto';
+import { CLASSES, MAX_LEVEL, NODES, applyXp, mulberry32, nodeAt, resolveCollisions, starterGear, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { LoadedCharacter } from '../db/state.ts';
 import { recalcStats } from './combat/progression.ts';
 import { createPlayer, type PlayerEntity } from './entities.ts';
@@ -13,12 +14,13 @@ import { addStones } from '../world/journeys.ts';
 import { settleTowns } from '../world/settlements/run.ts';
 import { moveIn, surveyRealm } from '../world/realm/settle.ts';
 import { settleVale } from '../world/vale/folk.ts';
-import { beginInVale, refreshKnown } from '../world/vale/training.ts';
+import { refreshBuild } from '../world/talents.ts';
+import { beginInVale } from '../world/vale/training.ts';
 import type { WorldSnapshot, WorldStore } from '../world/types.ts';
 import { respawnPoint, spawnPoint } from './spawnPoint.ts';
 import { teleportPlayer } from './teleport.ts';
 import { tickZone } from './tick.ts';
-import { addEntity, createZone, removeEntity, type Zone } from './zone.ts';
+import { addEntity, createZone, removeEntity, type Departure, type Zone } from './zone.ts';
 
 /** All live zones plus the counters they share. */
 export interface World {
@@ -79,8 +81,23 @@ export function tickWorld(world: World, now: number, lateMs = 0): void {
   let failed: unknown = null;
   // The training ground has nothing to do with trouble at the front.
   for (const zone of world.zones.values()) try { tickZone(zone, now, lateMs); } catch (err) { failed ??= err; }
-  for (const zone of world.zones.values()) for (const d of zone.departures.splice(0)) movePlayer(world, d.player, d.to, d.at);
+  for (const zone of world.zones.values()) for (const d of zone.departures.splice(0)) {
+    // Killed on the doorstep: the road is not a way out of that.
+    if (d.player.state === 'dead') continue;
+    if (!isPrepared(world, d)) zone.departures.push(d);
+    else if (movePlayer(world, d.player, d.to, d.at) && d.up && d.player.mount !== null) d.player.move.y += d.up;
+  }
   if (failed) throw failed;
+}
+
+/** Longest anybody is kept waiting at a waystone. Usual: well under half a second. */
+const PREPARE_MS = 4000;
+/** Where they are going, the trees may still have to be planted: better a moment here than everybody else standing still. */
+function isPrepared(world: World, d: Departure): boolean {
+  const land = world.zones.get(d.to)?.land;
+  if (!land || !d.at) return true;
+  d.since ??= world.now;
+  return land.warm(d.at.x, d.at.z, 0, 0) === 0 || world.now - d.since > PREPARE_MS;
 }
 
 export const zoneOf = (world: World, p: PlayerEntity): Zone => world.zones.get(p.zoneId)!;
@@ -112,9 +129,14 @@ export function spawnPlayer(zone: Zone, name: string, classId: ClassId): PlayerE
   const at = spawnPoint(zone, zone.players.size);
   const p = createPlayer(zone.nextId(), name, classId, 1, at.x, at.z, at.yaw, zone.collision);
   p.lastInputAt = zone.now;
-  if (zone.vale) beginInVale(p);
+  if (zone.vale) { beginInVale(p); dressForTheRoad(p); }
   addEntity(zone, p);
   return p;
+}
+
+/** Nobody arrives naked. It is worth nothing, in a fight or at a counter. */
+function dressForTheRoad(p: PlayerEntity): void {
+  p.inv = { ...p.inv, gear: starterGear(p.classId, randomUUID) };
 }
 
 /** How far collisions may push a returning player before the saved spot counts as blocked. */
@@ -156,14 +178,19 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.seen = state.seen;
   p.skills = state.skills;
   p.ways = state.ways;
+  // Checked with the rules of today when it was read (see db/talents.ts).
+  p.talents = state.talents;
+  if (state.bar) { p.self.bar = state.bar; p.barSaved = true; }
   // The very first time, for those who begin in Briarvale.
-  if (zone.vale && state.at === null && state.skills === null) beginInVale(p); else refreshKnown(p);
+  if (zone.vale && state.at === null && state.skills === null) { beginInVale(p); dressForTheRoad(p); } else refreshBuild(p);
+  p.hound = p.build.known.call_hound !== undefined;
   if (world.living) dropStaleQuests(world.living, p);
   recalcStats(p);
   p.hp = state.hp ? Math.min(state.hp, p.stats.maxHp) : p.stats.maxHp;
   p.self.res = Math.min(state.resource ?? CLASSES[c.classId].resource.start, p.self.mres);
   addEntity(zone, p);
   claimRewards(zone, p, c.rewards ?? []);
+  if (c.forgot) p.outbox.push({ t: 'notice', text: 'The world has changed, and with it your talents. All your points are back: press N.', kind: 'info' });
   return { zone, player: p };
 }
 

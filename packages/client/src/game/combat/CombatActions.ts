@@ -1,4 +1,4 @@
-import { ABILITIES, CLASSES, ENEMY_ABILITIES, type AbilityDef, type ClassId, type EnemyAbilityDef } from '@frontier/shared';
+import { ABILITIES, CLASSES, ENEMY_ABILITIES, isSteady, type AbilityDef, type ClassId, type EnemyAbilityDef } from '@frontier/shared';
 import type { CharacterAction, ClientEventOf, ClientSettings, EventBus } from '../../contracts.ts';
 import { angleDelta } from '../../input/steering.ts';
 import type { GameEntity, GameState } from '../State.ts';
@@ -84,9 +84,10 @@ export function createCombatActions(d: CombatActionsDeps): CombatActions {
     if (!def) return;
     // The cast bar already told us when this would go off and the body acted on that.
     if (e.releasedCast === ev.abil) { e.releasedCast = null; return; }
-    const cast = def.castMs > 0, blink = def.effects.find((f) => f.t === 'dash' && f.dir === 'heading');
+    // With a cast bar the body has been told already (see above). Without one, a boon has made it instant: throw it like any instant.
+    const blink = def.effects.find((f) => f.t === 'dash' && f.dir === 'heading');
     if (blink?.t === 'dash') { e.view.vanish(blink.seconds); e.view.flash(1); }
-    strike(e, releaseAction(def), landsByHand(def) ? ev.hitAt : ev.at + (cast ? RELEASE_LEAD_MS / 2 : SNAP_RELEASE_MS), ev.abil, cast);
+    strike(e, releaseAction(def), landsByHand(def) ? ev.hitAt : ev.at + SNAP_RELEASE_MS, ev.abil, false);
   };
 
   const onDamage = (ev: ClientEventOf<'dmg'>) => {
@@ -95,7 +96,8 @@ export function createCombatActions(d: CombatActionsDeps): CombatActions {
     // Damage over time shows in the number; a body that blinks every second says nothing new.
     if (ev.kind === 'dot') return;
     const def = abilityOf(ev.abil);
-    const w = WEIGHT[ev.kind === 'auto' || !def ? 'auto' : def.fx.tier];
+    // Ground that burns once a second, or the fourth of five quick blows, has no weight of its own.
+    const w = WEIGHT[ev.kind === 'auto' || !def || isSteady(ev.abil) ? 'auto' : def.repeat ? 'small' : def.fx.tier];
     const now = performance.now();
     flashLook(ev.crit ? Math.min(1, w.flash * 1.25) : w.flash, victim.rank, victim.isSelf, now - victim.flashedAt, d.settings.reduceFlashing, look);
     if (look.strength > 0) { victim.view?.flash(look.strength, look.rim); victim.flashedAt = now; }

@@ -14,6 +14,7 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
     if (!p.hub) continue;
     const town = p.hub.r > 48;
     yield { ...p.hub.square, r: town ? 12 : 8, grade: town ? 0.7 : 0.34 };
+    for (const l of p.hub.lanes) yield { ...l, grade: town ? 0.7 : 0.34 };
     for (const d of p.hub.doors.values()) yield { x: d.x, z: d.z, r: 3.4, grade: town ? 0.5 : 0.34 };
   }
 }

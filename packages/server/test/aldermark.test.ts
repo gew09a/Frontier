@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import {
-  BRIARVALE, CELL_M, CONTINENT, CONTINENT_CLIMB, FLYING, FRONTIER, ON_FOOT, PLAYER_SPEED, SANDBOX, STUB_LAND, SWIMMING, cellGround, collisionForZone, contHeight, contSlope, createMoveState, installLand, mulberry32, siteById, stepMovement, waterAt, waystoneSites, wildSpawns,
+  BRIARVALE, CELL_M, CONTINENT, CONTINENT_CLIMB, FLYING, FRONTIER, ON_FOOT, PLAYER_SPEED, SANDBOX, STUB_LAND, SWIMMING, cellGround, collisionForZone, contHeight, contSlope, createMoveState, forgetCells, hirePlanter, installLand, mulberry32, regionAt, siteById, stepMovement, waterAt, waystoneSites, wildSpawns,
   type LandCollision, type ZoneDef,
 } from '@frontier/shared';
 import { runDevCommand } from '../src/dev/commands.ts';
@@ -173,7 +173,7 @@ describe('getting about', () => {
     const gate = siteById('briarvale_gate')!;
     expect(land.players.has(p.id)).toBe(true); expect(Math.hypot(p.move.x - gate.x, p.move.z - gate.z)).toBeLessThan(8);
     use(land, 'briarvale'); expect(vale.players.has(p.id)).toBe(true); expect(Math.hypot(p.move.x - bram.move.x, p.move.z - bram.move.z)).toBeLessThan(12);
-    runDevCommand(world, p, { k: 'goto', to: 'dawnhold' }); expect(land.players.has(p.id)).toBe(true);
+    runDevCommand(world, p, { k: 'goto', to: 'dawnhold' }); step(1); expect(land.players.has(p.id)).toBe(true);
     use(land, 'frontier'); expect(frontier.players.has(p.id)).toBe(true);
     use(frontier, 'continent'); expect(land.players.has(p.id)).toBe(true); expect(Math.hypot(p.move.x - siteById('dawnhold')!.x, p.move.z - siteById('dawnhold')!.z)).toBeLessThan(8);
   });
@@ -184,11 +184,27 @@ describe('getting about', () => {
       p.outbox.length = 0;
       runDevCommand(world, p, { k: 'goto', to });
       expect(p.outbox.some((m) => m.t === 'notice' && m.kind === 'info'), to).toBe(true);
+      step(1); expect(regionAt(p.move.x, p.move.z), to).toBe(id);
       expect(waterAt(p.move.x, p.move.z), id).toBeNull();
       step(3);
     }
     runDevCommand(world, p, { k: 'goto', to: 'atlantis' });
     expect(p.outbox.at(-1)).toMatchObject({ t: 'notice', kind: 'error' });
+  });
+
+  it('whoever travels waits until the ground there is planted, though not for ever, and only once', () => {
+    const { world, zone, step } = start(), p = guest(zone), there = siteById('dawnhold')!, away = (): number => Math.hypot(p.move.x - there.x, p.move.z - there.z), ordered = new Set<string>();
+    // Ground nobody has asked for yet in this file.
+    forgetCells();
+    try {
+      hirePlanter((cx, cz) => { ordered.add(`${cx},${cz}`); return true; });
+      runDevCommand(world, p, { k: 'goto', to: 'dawnhold' }); runDevCommand(world, p, { k: 'goto', to: 'dawnhold' });
+      step(20); expect(zone.departures).toHaveLength(1); expect(away()).toBeGreaterThan(100); expect(ordered.size).toBeGreaterThanOrEqual(9);
+      step(20 * 4); expect(away()).toBeLessThan(8); expect(zone.departures).toHaveLength(0);
+      forgetCells();
+      runDevCommand(world, p, { k: 'goto', to: 'hollowdown' }); step(10); expect(away()).toBeLessThan(8);
+      hirePlanter(null); step(1); expect(away()).toBeGreaterThan(100);
+    } finally { hirePlanter(null); }
   });
 });
 

@@ -1,6 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
-import { grassTuft, pebble } from '../nature.ts';
-import { add, arc, card, cards, join, loft, part, polar, soft, strip, tube, xf, type Paint, type Poly, type Prop, type V3 } from './shapes.ts';
+import { grassTuft } from '../nature.ts';
+import { add, arc, card, cards, join, loft, part, polar, rock, soft, strip, tube, xf, type Paint, type Poly, type Prop, type V3 } from './shapes.ts';
 import type { Card } from '../../../materials/surfaces.ts';
 import type { CoverId } from './types.ts';
 
@@ -33,8 +33,8 @@ function reeds(): Prop {
 }
 function cushion(): Prop {
   const r = mulberry32(5), out: Poly[] = [];
-  for (let i = 0; i < 3; i++) { const p = polar(i * 2.1 + r(), i ? 0.24 + r() * 0.1 : 0), q = 0.24 - i * 0.05; out.push(xf(loft([{ y: -0.03, r: q }, { y: q * 0.28, r: q * 0.86 }, { y: q * 0.46, r: q * 0.42 }], { n: 6, phase: r() }), { p })); }
-  return [part(join(...out), { c: WHITE, v: 0.08, top: 0.05, surf: 'moss' })];
+  for (let i = 0; i < 3; i++) { const p = polar(i * 2.1 + r(), i ? 0.24 + r() * 0.1 : 0), q = 0.24 - i * 0.05; out.push(xf(loft([{ y: -0.03, r: q * 1.15 }, { y: q * 0.16, r: q * 0.88 }, { y: q * 0.25, r: q * 0.42 }], { n: 7, phase: r() }), { p, s: [1, 1, 0.7 + r() * 0.5], r: [0, r() * 6, 0] })); }
+  return [part(join(...out), { c: WHITE, v: 0.1, top: 0.1, fade: [0, 0.08, 0.62], surf: 'moss' })];
 }
 function cinderweed(): Prop {
   const r = mulberry32(6), sway = (_x: number, y: number): number => Math.max(0, y) * 0.22, stalks: Poly[] = [], coals: Poly[] = [];
@@ -42,12 +42,12 @@ function cinderweed(): Prop {
   return [part(join(...stalks), { c: '#2c2628', sway, v: 0.1, surf: 'none' }), part(join(...coals), { c: '#ff6a24', glow: 0.8, sway, v: 0, surf: 'none' })];
 }
 /** A few caps on thin stalks. `glow` lights the cap from below. */
-export function caps(seed: number, n: number, h: number, w: number, cap: Paint['c'], stalk: string, glow: number, sides = 6): Prop {
+export function caps(seed: number, n: number, h: number, w: number, cap: Paint['c'], stalk: string, glow: number, sides = 6, plain = false): Prop {
   const r = mulberry32(seed), stems: Poly[] = [], tops: Poly[] = [];
   for (let i = 0; i < n; i++) {
     const k = i ? 0.45 + r() * 0.45 : 1, p = polar(i * 2.3 + r() * 0.8, i ? w * (0.9 + r() * 0.9) : 0), y = h * k, q = w * (0.55 + 0.45 * k), l: V3 = [p[0] + (r() - 0.5) * h * 0.3, 0, p[2] + (r() - 0.5) * h * 0.3];
     stems.push(tube([[p[0], -0.05, p[2]], [(p[0] + l[0]) / 2 + p[0] * 0.2, y * 0.55, (p[2] + l[2]) / 2 + p[2] * 0.2], [l[0], y, l[2]]], [q * 0.24, q * 0.15, q * 0.13], 4));
-    tops.push(xf(loft([{ y: -q * 0.10, r: q * 0.22 }, { y: -q * 0.24, r: q }, { y: q * 0.12, r: q * 0.78 }, { y: q * 0.44, r: q * 0.3 }, { y: q * 0.52, r: q * 0.05 }], { n: sides, phase: r(), capBot: true }), { p: [l[0], y, l[2]], r: [(r() - 0.5) * 0.4, 0, (r() - 0.5) * 0.4] }));
+    tops.push(xf(loft(plain ? [{ y: -q * 0.2, r: q }, { y: q * 0.2, r: q * 0.7 }, { y: q * 0.5, r: q * 0.05 }] : [{ y: -q * 0.10, r: q * 0.22 }, { y: -q * 0.24, r: q }, { y: q * 0.12, r: q * 0.78 }, { y: q * 0.44, r: q * 0.3 }, { y: q * 0.52, r: q * 0.05 }], { n: sides, phase: r(), capBot: true }), { p: [l[0], y, l[2]], r: [(r() - 0.5) * 0.4, 0, (r() - 0.5) * 0.4] }));
   }
   return [part(join(...stems), { c: stalk, v: 0.05, surf: 'none', ...(glow ? { glow: glow * 0.3 } : {}) }), part(join(...tops), { c: cap, v: 0.08, top: glow ? 0 : 0.2, surf: 'none', glow: glow ? (f) => (f.ny < -0.15 ? glow : glow * 0.55) : 0 })];
 }
@@ -59,19 +59,19 @@ export function coverProp(id: CoverId, bloom = '#e8e0d0'): Prop {
     case 'turfgrass': return grassTuft(5, 0.22, 5);
     case 'tallgrass': return stand('tussock', 0.85, 0.66, 3, 9, 0.32);
     case 'plumes': return stand('plume', 1.0, 1.05, 3, 21, 0.34, bloom);
-    case 'flowers': return stand('wildflower', 0.62, 0.62, 2, 23, 0.4, bloom);
-    case 'bells': return stand('bells', 0.55, 0.46, 2, 25, 0.4, bloom);
-    case 'spires': return stand('spire', 0.72, 1.0, 2, 27, 0.26, bloom);
+    case 'flowers': return stand('wildflower', 0.95, 0.66, 3, 23, 0.4, bloom);
+    case 'bells': return stand('bells', 0.85, 0.48, 3, 25, 0.4, bloom);
+    case 'spires': return stand('spire', 0.9, 1.0, 3, 27, 0.26, bloom);
     case 'fern': return fern();
     case 'heather': return stand('heather', 0.78, 0.46, 3, 29, 0.12, bloom);
     case 'reeds': return reeds();
     case 'moss': return cushion();
     case 'clover': return mat('clover', 0.62, 2, 31, 0.05);
     case 'litter': return mat('litter', 0.95, 1, 33, 0.025);
-    case 'pebbles': return pebble(5);
+    case 'pebbles': return [part(xf(rock(mulberry32(5), 0.12, { detail: 0, cuts: 3, squash: [1.2, 0.55, 1] }), { p: [0, 0.03, 0] }), { c: WHITE, v: 0.1, top: 0.12, surf: 'stone' })];
     case 'thornweed': return stand('thorn', 0.75, 0.62, 2, 35, 0.08);
     case 'cinderweed': return cinderweed();
     case 'seagrass': return stand('tussock', 0.7, 0.42, 3, 37, 0.5);
-    case 'glowcaps': return caps(39, 4, 0.2, 0.075, bloom, '#8f98a8', 0.75, 5);
+    case 'glowcaps': return caps(39, 3, 0.2, 0.08, bloom, '#8f98a8', 0.75, 4, true);
   }
 }

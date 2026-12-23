@@ -44,12 +44,12 @@ export function redwood(v: number, l: Level): Prop {
 /** What stands between the giants: as old, half as high, three times as wide, and wearing more moss than leaves. */
 const MAPLE: Leaves = ['#35501f', '#668432', '#a3b04a'];
 export const mossoak = (v: number, l: Level): Prop => leafy({
-  h: 24, girth: 1.0, from: 0.29, top: 0.62, limbs: 9, reach: 0.4, rise: [0.45, 1.15], crook: 0.95, sub: 2, droop: 0.06, flare: 1.1, cone: 0.25, leaf: v === 2 ? ['#4a5520', '#8b8e32', '#c2ae48'] : MAPLE,
-  bark: (f) => (f.ny > 0.05 || f.nx < -0.35 ? (f.g % 3 ? '#647a2e' : '#7f8f3c') : '#483c2c'), surf: 'moss', card: 'bough', clump: 2.5, flat: 0.5, n: 13, size: 2.3, inner: 0.3, fill: 3, ridge: ridges(mulberry32(v + 7), 5, 0.3),
+  h: 24, girth: 1.0, from: 0.31, top: 0.62, limbs: 9, reach: 0.4, rise: [0.45, 1.15], crook: 0.95, sub: 2, droop: 0.06, flare: 0.7, cone: 0.25, leaf: v === 2 ? ['#4a5520', '#8b8e32', '#c2ae48'] : MAPLE,
+  bark: (f) => (f.ny > 0.05 || f.nx < -0.35 ? (f.g % 3 ? '#54632f' : '#6b773a') : '#483c2c'), surf: 'moss', card: 'bough', clump: 2.5, flat: 0.5, n: 13, size: 2.3, inner: 0.3, fill: 3, ridge: ridges(mulberry32(v + 7), 5, 0.3),
   extra(b, r) {
     const beard = cards();
     drape(b, r, 'hanging', 34, 3.4, 1.9, 5.2, beard, card);
-    return [part(beard, { c: '#7d8c3e', v: 0.2, top: 0, round: b.mid, sway: (_x, y) => Math.max(0, 11 - y) * 0.012 }), part(join(...roots(r, 6, 1.1, 1.9, 0.34, 0.6)), { c: (f) => (f.ny > 0.3 ? '#66792f' : '#483c2c'), v: 0.08, surf: 'moss' })];
+    return [part(beard, { c: '#7d8c3e', v: 0.2, top: 0, round: b.mid, sway: (_x, y) => Math.max(0, 11 - y) * 0.012 }), part(join(...roots(r, 6, 1.0, 1.6, 0.3, 0.45)), { c: (f) => (f.ny > 0.3 ? '#566431' : '#483c2c'), v: 0.08, surf: 'moss' })];
   },
 }, 3200 + v * 13, l);
 
@@ -62,7 +62,7 @@ export const chestnut = (v: number, l: Level): Prop => leafy({
 /** Stands alone in the fields, and has had all the room it wanted: a cloud on a stick. */
 export const fieldelm = (v: number, l: Level): Prop => leafy({
   h: 16, girth: 0.58, from: 0.38, top: 0.7, limbs: 10, reach: 0.33, rise: [0.3, 1.3], crook: 0.45, sub: 1, cone: 0.35, leaf: v === 1 ? ['#46562a', '#7d8f3e', '#b9bb62'] : v === 2 ? ['#3b4a30', '#647648', '#96a266'] : ['#324826', '#587434', '#93a24c'],
-  bark: bark('#54483a', '#6b5e4c'), card: 'bough', clump: 2.3, flat: 0.78, n: 15, size: 2.2, heart: 0.56, sway: 0.02, fill: 5, ridge: ridges(mulberry32(v + 2), 4, 0.34),
+  bark: bark('#54483a', '#6b5e4c'), card: 'bough', clump: 2.35, flat: 0.78, n: 16, size: 2.2, heart: 0.56, sway: 0.02, fill: 3, ridge: ridges(mulberry32(v + 2), 4, 0.34),
 }, 3400 + v * 11, l);
 
 /** Poplar: planted in a row by somebody who wanted to see the road from far off. */
@@ -76,13 +76,13 @@ export function poplar(v: number, l: Level): Prop {
 
 /** Hawthorn of the downs. The wind has been cutting it since it was a hedge; in May nobody minds. */
 export const hawthorn = (v: number, l: Level): Prop => leafy({
-  h: 6.5, girth: 0.3, from: 0.4, top: 0.6, limbs: 8, reach: 0.36, rise: [0.35, 0.75], crook: 1, sub: 1, lean: [0.34 + v * 0.05, 0.04], cone: 0.2, flare: 0.8, leaf: v === 1 ? ['#3d4c2a', '#667640', '#929a58'] : ['#3a4a28', '#5e7038', '#8b9652'],
+  h: 6.5, girth: 0.3, from: 0.47, top: 0.64, limbs: 8, reach: 0.36, rise: [0.35, 0.75], crook: 1, sub: 1, lean: [0.34 + v * 0.05, 0.04], cone: 0.2, flare: 0.8, leaf: v === 1 ? ['#3d4c2a', '#667640', '#929a58'] : ['#3a4a28', '#5e7038', '#8b9652'],
   bark: bark('#4b4036', '#6a5f52'), card: 'bough', bloom: v === 0 ? ['#f3ede0', 0.75] : v === 1 ? ['#f3ede0', 0.12] : ['#b53a22', 0.5, 'berries'], clump: 1.12, flat: 0.52, n: 15, size: 1.05, fill: 2, heart: 0.42, sway: 0.03,
 }, 3600 + v * 23, l);
 
 /** Orchard: pruned low once, and left alone since. */
 export const appletree = (v: number, l: Level): Prop => leafy({
-  h: 6.4, girth: 0.3, from: 0.36, top: 0.58, limbs: 9, reach: 0.38, rise: [0.42, 0.95], crook: 0.85, sub: 1, cone: 0.15, flare: 0.7, leaf: ['#3d5226', '#64803a', '#97a754'],
+  h: 6.4, girth: 0.3, from: 0.43, top: 0.62, limbs: 9, reach: 0.38, rise: [0.42, 0.95], crook: 0.85, sub: 1, cone: 0.15, flare: 0.7, leaf: ['#3d5226', '#64803a', '#97a754'],
   bark: bark('#574a3e', '#74665a', '#6d7347', 1.5), card: 'bough', ...(v === 2 ? {} : { bloom: v === 0 ? ['#f7e4e2', 0.85] as const : ['#eeb4bc', 0.7] as const }), clump: 1.05, flat: 0.62, n: 17, size: 1.0, fill: 2, heart: 0.32, sway: 0.03,
   ...(v === 2 ? { extra: (b: Bones, r: () => number) => [part(join(...b.tips.flatMap((t) => [0, 1].map(() => stone(r, add(t.at, [(r() - 0.5) * 1.7, -0.3 - r() * 0.4, (r() - 0.5) * 1.7]), [0.11, 0.11, 0.11], { detail: 0, cuts: 0, rough: 0.02 })))), { c: (f) => (f.nx > 0 ? '#b8322a' : '#c9862f'), v: 0.1, surf: 'none', crease: 80 })] } : {}),
 }, 3700 + v * 29, l);

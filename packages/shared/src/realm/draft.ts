@@ -37,7 +37,8 @@ export interface HubDraft {
   name: string;
   /** One line for the map and the sign when one first comes there. */
   blurb: string;
-  kind: 'town' | 'village' | 'camp';
+  /** A city has streets of its own, a ring and spokes, and three small squares ('quarter', 'quarter#2', 'quarter#3') besides the great one. */
+  kind: 'city' | 'town' | 'village' | 'camp';
   at: At;
   /** What stands there, the most important first: the generator gives it the best place on the street. 'cottage*5' is five of them. */
   build: readonly string[];
@@ -147,6 +148,8 @@ export interface EnemyDraft {
   hide?: 'bare' | 'leather' | 'mail' | 'stone';
   /** Its pockets: a spoils table, shared or the region's own. */
   carries: string;
+  /** What gear drops: a table of items/tables.ts. Left out, it follows from the rank, and animals have little. */
+  loot?: string;
   /** Where the kind does not fit, as factors. */
   tough?: number; fierce?: number;
   /** Walking and running, m/s. */

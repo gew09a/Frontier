@@ -1,6 +1,6 @@
 import { siteById, siteName, wayById, waystoneAt, waystoneSites, type Site } from '@frontier/shared';
 import { createNpc, isAloft, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
-import { addEntity, type Zone } from '../../sim/zone.ts';
+import { addEntity, setOut, type Zone } from '../../sim/zone.ts';
 import { inReach } from '../questGiver.ts';
 import { countDeed } from '../settlements/towns.ts';
 
@@ -74,5 +74,5 @@ export function takeWay(zone: Zone, p: PlayerEntity, to: string): void {
   if (p.self.combat) return refuse('The waystone stays silent while you are fighting.');
   if (!site || !p.ways.includes(to)) return refuse('You have never been there.');
   if (here.way === to) return refuse('You are there already.');
-  zone.departures.push({ player: p, to: zone.def.id, at: beforeStone(site) });
+  setOut(zone, { player: p, to: zone.def.id, at: beforeStone(site) });
 }

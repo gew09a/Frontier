@@ -1,5 +1,5 @@
 import { abilitiesForClass, type PlayerAbilityDef } from '@frontier/shared';
-import type { ActionId } from '../../input/bindings.ts';
+import { keyOfEntry } from '../logic/barKeys.ts';
 import { outOfRange } from '../logic/slot.ts';
 import type { Part, Ui } from '../ui.ts';
 
@@ -27,9 +27,9 @@ export function createInterruptWatch(ui: Ui): InterruptWatch {
         def = state.classId ? abilitiesForClass(state.classId).find((a) => a.effects.some((e) => e.t === 'interrupt')) : undefined;
       }
       const me = state.me;
-      const ready = !!def && !!me && me.state !== 'dead' && me.level >= def.levelReq && state.cooldownEnd(def.id) <= srv;
+      const ready = !!def && !!me && me.state !== 'dead' && !!state.self?.known[def.id] && state.cooldownEnd(def.id) <= srv;
       far = ready && outOfRange(def!, me!, state.target);
-      key = ready ? ui.key(`slot${def!.slot}` as ActionId) : '';
+      key = ready ? keyOfEntry(state.bar, def!.id, ui.key) : '';
     },
   };
 }

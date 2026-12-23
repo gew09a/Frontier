@@ -1,0 +1,55 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { BRIARVALE, CONTINENT, FRONTIER, REGION_IDS, SANDBOX, contHeight, siteById } from '@frontier/shared';
+import { runDevCommand } from '../../packages/server/src/dev/commands.ts';
+import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
+import type { StartOptions } from '../../packages/server/src/server.ts';
+import { boot, createDatabase, createHero, play, sql, until, type Hero, type TestServer } from './support.ts';
+
+/** What the continent adds to a saved character: a place ten kilometres wide, and the waystones they know. */
+const ALL: StartOptions = { zones: [SANDBOX, FRONTIER, BRIARVALE, CONTINENT], startZone: 'briarvale', lingerMs: 0, devCommands: true };
+let db = '';
+beforeAll(async () => { db = await createDatabase('aldermark'); });
+const entity = (s: TestServer, h: Hero): PlayerEntity => [...s.world.zones.values()].flatMap((z) => [...z.players.values()]).find((e) => e.characterId === h.character.id)!;
+const row = async (h: Hero): Promise<Record<string, any>> => (await sql(db, 'select zone, x, z, ways from characters where id = $1', [h.character.id]))[0]!;
+
+describe('a character on the continent', () => {
+  it('is back where they were after a restart, at the far end of the land, and knows the same stones', async () => {
+    const s = await boot(db, ALL), hero = await createHero(s.api), b = await play(s.url, hero), p = entity(s, hero);
+    expect(p.ways).toEqual([]);
+    for (const [i, r] of [REGION_IDS[0]!, 'dawnhold'].entries()) { runDevCommand(s.world, p, { k: 'goto', to: r }); await until(`the stone of ${r}`, () => p.ways.length > i && p.zoneId === 'continent'); }
+    const known = [...p.ways];
+    expect(known).toContain('dawnhold'); expect(known.length).toBeGreaterThanOrEqual(2);
+    b.send({ t: 'dev', cmd: { k: 'teleport', x: 4630, z: -4410 } });
+    await b.waitFor('the far corner', () => Math.hypot(b.predicted.x - 4630, b.predicted.z + 4410) < 8);
+    const at = { x: p.move.x, z: p.move.z };
+    await b.close(); await s.close();
+    expect(await row(hero)).toMatchObject({ zone: 'continent', ways: known });
+    const again = await boot(db, ALL), c = await play(again.url, hero), q = entity(again, hero);
+    expect(q.zoneId).toBe('continent'); expect(Math.hypot(q.move.x - at.x, q.move.z - at.z)).toBeLessThan(0.02);
+    expect(c.messages).toContainEqual({ t: 'ways', known });
+  });
+
+  it('who leaves in the middle of a flight stands on the ground below when they come back', async () => {
+    const s = await boot(db, ALL), hero = await createHero(s.api), b = await play(s.url, hero), p = entity(s, hero);
+    runDevCommand(s.world, p, { k: 'goto', to: 'hollowdown' });
+    await b.waitFor('the continent', () => p.zoneId === 'continent' && Math.hypot(b.predicted.x - p.move.x, b.predicted.z - p.move.z) < 3);
+    b.fly(true); Object.assign(b.input, { my: 1, mx: 0.3 });
+    await until('up in the air', () => p.wire.h > 40, 20_000);
+    expect(b.reconcileStats().max).toBeLessThan(0.05);
+    await b.close();
+    await until('they are gone', () => entity(s, hero) === undefined);
+    await play(s.url, hero);
+    const q = entity(s, hero);
+    expect(q.mount).toBeNull(); expect(q.move.grounded).toBe(true); expect(Math.abs(q.move.y - contHeight(q.move.x, q.move.z))).toBeLessThan(1.5);
+  });
+
+  it('a character from before there was a continent knows no stones, and wakes up at the gate if they die there', async () => {
+    const s = await boot(db, ALL), hero = await createHero(s.api);
+    await sql(db, "update characters set zone = 'continent', x = -900, z = 1200, yaw = 0, hp = 0 where id = $1", [hero.character.id]);
+    expect((await row(hero)).ways).toEqual([]);
+    await play(s.url, hero);
+    const p = entity(s, hero), gate = siteById('briarvale_gate')!;
+    expect(Math.hypot(p.move.x - gate.x, p.move.z - gate.z)).toBeLessThan(12);
+    await expect(sql(db, "update characters set ways = array['a', null] where id = $1", [hero.character.id])).rejects.toThrow(/check/);
+  });
+});

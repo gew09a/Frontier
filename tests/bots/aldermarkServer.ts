@@ -9,10 +9,11 @@ export interface LandVitals {
   players: number; enemies: number; awake: number; cells: number; blocks: number; graves: number; faults: number;
 }
 const { gc } = globalThis as { gc?: () => void };
+let ticked = performance.now();
 let faults = 0, spent = process.cpuUsage(), work: number[] = [];
 const s = await startServer({
   ephemeral: true, startZone: 'continent', zones: [CONTINENT], devCommands: true, maxSocketsPerAddress: 1000, rateLimitScale: 1000, seed: 5,
-  onTicked() { const now = process.cpuUsage(); work.push((now.user + now.system - spent.user - spent.system) / 1000); spent = now; },
+  onTicked() { const at = performance.now(); if (at - ticked > 400) console.log(`server stood still for ${(at - ticked).toFixed(0)} ms at tick ${s?.world.tick}`); ticked = at; const now = process.cpuUsage(); work.push((now.user + now.system - spent.user - spent.system) / 1000); spent = now; },
   log: (l) => { if (/fail|error|exception/i.test(l)) { faults++; if (faults < 20) console.log(l); } },
 });
 const zone = s.world.zones.get('continent')!;

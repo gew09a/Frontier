@@ -1,6 +1,7 @@
 import { mulberry32 } from '../rng.ts';
 import type { ScatterKind, ScatterProp } from '../frontier/layout.ts';
 import { CELL_M, type BiomeId, type BiomeMix, type Land } from './api.ts';
+import { FARMED } from './fields.ts';
 import { BIOME_GROWTH, growthDef, type GrowthOdds, type SetId } from './growth.ts';
 
 /**
@@ -8,7 +9,7 @@ import { BIOME_GROWTH, growthDef, type GrowthOdds, type SetId } from './growth.t
  * be asked for alone, in any order, and its trees still keep their distance from those next door:
  * whoever has the better dice stays, and both cells come to the same verdict.
  */
-export type GrowthLand = Pick<Land, 'height' | 'water' | 'biomes' | 'road'>;
+export type GrowthLand = Pick<Land, 'height' | 'water' | 'biomes' | 'road'> & Partial<Pick<Land, 'field' | 'sampleGrid'>>;
 /** False where somebody else needs the ground: a town, a camp, a dungeon's door. */
 export type ClearAt = (x: number, z: number, r: number) => boolean;
 
@@ -24,7 +25,8 @@ const hash = (x: number, z: number, salt: number): number => {
   h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
   return (h ^ (h >>> 16)) >>> 0;
 };
-const roll = (x: number, z: number, salt: number): number => hash(x, z, salt) / 4294967296;
+/** 0..1, always the same for the same three numbers. */
+export const roll = (x: number, z: number, salt: number): number => hash(x, z, salt) / 4294967296;
 const ease = (t: number): number => t * t * (3 - 2 * t);
 const smooth = (a: number, b: number, v: number): number => ease(Math.max(0, Math.min(1, (v - a) / (b - a))));
 /** Soft patches, 0..1, about `size` metres across. */
@@ -57,17 +59,47 @@ export function canStand(land: GrowthLand, kind: ScatterKind, x: number, z: numb
   return land.road(x, z) > d.r * s + 1.2 && slopeAt(land, x, z) <= d.slope;
 }
 
+// ── Where trees gather ───────────────────────────────────────────────────────────
+
+/** Open country, where trees keep to the folds of the land: 0 not at all … 1 nearly always. Its backs are bare, for grass and sheep. */
+const FOLDED: Partial<Record<BiomeId, number>> = { meadow: 0.8, downs: 1, steppe: 0.9, heath: 0.6, alpine: 0.5, savanna: 0.5, tundra: 0.6, scrub: 0.4 };
+/** How many times the usual number of trees stands here: 0 in the open, about 2 in the thick of a copse. `fold`: 0 on a ridge, 1 in a hollow. */
+export function groveAt(biome: BiomeId, x: number, z: number, fold: number): number {
+  const g = BIOME_GROWTH[biome], k = FOLDED[biome] ?? 0, p = patches(x, z, g.groveM, 11) * 0.7 + 0.3 * patches(x, z, g.groveM * 0.31, 12);
+  // Groves with open ground between, and as many trees over all as if they stood evenly.
+  if (!k) return 1 - g.grove + g.grove * 2 * smooth(0.36, 0.64, p);
+  return (1 - g.grove) * 0.3 + g.grove * 2.6 * smooth(0.50, 0.66, p * (1 - 0.5 * k) + fold * 0.5 * k);
+}
+/** Metres between the points whose heights tell a fold from a ridge, and how much deeper than those around it a full hollow lies. */
+export const FOLD_M = 32, FOLD_DEEP = 5;
+export const foldOf = (here: number, a: number, b: number, c: number, d: number): number => Math.max(0, Math.min(1, 0.5 + ((a + b + c + d) / 4 - here) / FOLD_DEEP));
+/** Folds round one cell, worked out when the first tree asks. */
+function foldsRound(land: GrowthLand, cx: number, cz: number): (x: number, z: number) => number {
+  const margin = REACH * ROUNDS, i0 = Math.floor((cx * CELL_M - margin) / FOLD_M) - 1, j0 = Math.floor((cz * CELL_M - margin) / FOLD_M) - 1, n = Math.ceil((CELL_M + 2 * margin) / FOLD_M) + 4;
+  let h: Float32Array | null = null;
+  const at = (i: number, j: number): number => { const o = (j - j0) * n + i - i0; return foldOf(h![o]!, h![o - 1]!, h![o + 1]!, h![o - n]!, h![o + n]!); };
+  return (x, z) => {
+    if (!h) { h = new Float32Array(n * n); if (land.sampleGrid) land.sampleGrid(i0 * FOLD_M, j0 * FOLD_M, FOLD_M, n, { height: h }); else for (let o = 0; o < h.length; o++) h[o] = land.height((i0 + (o % n)) * FOLD_M, (j0 + Math.floor(o / n)) * FOLD_M); }
+    const X = x / FOLD_M, Z = z / FOLD_M, i = Math.floor(X), j = Math.floor(Z), u = X - i, v = Z - j;
+    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+  };
+}
+/** What stands in a hedge, how near the line, and the odds of one per point of the lattice there and out in the field. */
+const HEDGEROW: readonly GrowthOdds[] = [['hawthorn', 0.6, 0.7, 1.15], ['fieldelm', 0.27, 0.8, 1.15], ['appletree', 0.13, 0.9, 1.1]];
+export const HEDGE_M = 3;
+const IN_HEDGE = 0.2, IN_FIELD = 0.0015;
+
 interface Seed { ix: number; iz: number; x: number; z: number; kind: ScatterKind; s: number; gap: number; dice: number; /** 0 undecided, 1 stays, 2 goes. */ state: 0 | 1 | 2 }
 
 /** Share of lattice points that try, so that about `per` are left once they have crowded each other out. */
 const tries = (per: number): number => { const k = per / (CELL_M / STEP) ** 2; return Math.min(0.98, k * (1.1 + 7 * k)); };
 
-function seedAt(land: GrowthLand, ix: number, iz: number, clear: ClearAt | undefined, sets: readonly PlacedSet[]): Seed | null {
+function seedAt(land: GrowthLand, ix: number, iz: number, clear: ClearAt | undefined, sets: readonly PlacedSet[], fold: (x: number, z: number) => number): Seed | null {
   const x = (ix + 0.5 + (roll(ix, iz, 1) - 0.5) * 0.98) * STEP, z = (iz + 0.5 + (roll(ix, iz, 2) - 0.5) * 0.98) * STEP, biome = biomeByDice(land, x, z, roll(ix, iz, 3)), g = BIOME_GROWTH[biome];
-  // Groves with open ground between, and as many trees over all as if they stood evenly.
-  const grove = 1 - g.grove + g.grove * 2 * smooth(0.36, 0.64, patches(x, z, g.groveM, 11) * 0.7 + 0.3 * patches(x, z, g.groveM * 0.31, 12));
-  if (roll(ix, iz, 4) > tries(g.per * grove)) return null;
-  const [kind, , lo = 0.85, hi = 1.2] = pickKind(g.kinds, roll(ix, iz, 5)), s = lo + (hi - lo) * roll(ix, iz, 6) ** 1.3, d = growthDef(kind);
+  // Where people farm, the ground is kept clear, and what is left stands in the hedges.
+  const farm = FARMED.has(biome) ? land.field?.(x, z) ?? null : null;
+  if (roll(ix, iz, 4) > (farm ? (farm.edge < HEDGE_M ? IN_HEDGE : IN_FIELD) : tries(g.per * groveAt(biome, x, z, FOLDED[biome] ? fold(x, z) : 0)))) return null;
+  const [kind, , lo = 0.85, hi = 1.2] = pickKind(farm ? HEDGEROW : g.kinds, roll(ix, iz, 5)), s = lo + (hi - lo) * roll(ix, iz, 6) ** 1.3, d = growthDef(kind);
   if (sets.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < (q.r + d.r * s) ** 2) || !canStand(land, kind, x, z, s) || (clear && !clear(x, z, d.r * s))) return null;
   return { ix, iz, x, z, kind, s, gap: d.gap * (0.6 + 0.4 * s), dice: roll(ix, iz, 7), state: 0 };
 }
@@ -75,8 +107,8 @@ function seedAt(land: GrowthLand, ix: number, iz: number, clear: ClearAt | undef
 const prop = (kind: ScatterKind, x: number, z: number, s: number, yaw: number, seed: number): ScatterProp => { const d = growthDef(kind); return { kind, x, z, r: d.r * s, h: d.h * s, s, yaw: d.wind ? LEE + (yaw - Math.PI) * 0.11 : yaw, seed }; };
 
 export function growCell(land: GrowthLand, cx: number, cz: number, clear?: ClearAt): ScatterProp[] {
-  const n = CELL_M / STEP, wide = Math.ceil((REACH * ROUNDS) / STEP), W = n + 2 * wide, x0 = cx * n - wide, z0 = cz * n - wide, grid = new Array<Seed | null>(W * W), all: Seed[] = [], sets = setsNear(land, (cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M, CELL_M / 2 + REACH * ROUNDS, clear);
-  for (let k = 0; k < W; k++) for (let i = 0; i < W; i++) { const q = seedAt(land, x0 + i, z0 + k, clear, sets); grid[k * W + i] = q; if (q) all.push(q); }
+  const n = CELL_M / STEP, wide = Math.ceil((REACH * ROUNDS) / STEP), W = n + 2 * wide, x0 = cx * n - wide, z0 = cz * n - wide, grid = new Array<Seed | null>(W * W), all: Seed[] = [], sets = setsNear(land, (cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M, CELL_M / 2 + REACH * ROUNDS, clear), fold = foldsRound(land, cx, cz);
+  for (let k = 0; k < W; k++) for (let i = 0; i < W; i++) { const q = seedAt(land, x0 + i, z0 + k, clear, sets, fold); grid[k * W + i] = q; if (q) all.push(q); }
   const near = Math.ceil(REACH / STEP) + 1, next: (0 | 1 | 2)[] = new Array<0 | 1 | 2>(all.length);
   for (let round = 0; round < ROUNDS; round++) {
     all.forEach((q, j) => {
@@ -103,7 +135,7 @@ export function growCell(land: GrowthLand, cx: number, cz: number, clear?: Clear
 // ── Things that belong together ──────────────────────────────────────────────────
 
 type Piece = readonly [kind: ScatterKind, dx: number, dz: number, yaw: number, s: number];
-export const SETS: Readonly<Record<SetId, { /** Metres it takes up. */ r: number; lay(r: () => number): Piece[] }>> = {
+export const GROWTH_SETS: Readonly<Record<SetId, { /** Metres it takes up. */ r: number; lay(r: () => number): Piece[] }>> = {
   // It lies as it fell: the skull, a bent neck, a cage of ribs one can walk through, and the tail.
   dragon: { r: 27, lay(r) {
     const out: Piece[] = [], bend = (r() - 0.5) * 0.9, big = 0.9 + r() * 0.35, at = (t: number): readonly [number, number, number] => { const a = bend * t * t * Math.sign(t); return [Math.sin(a) * 23 * Math.abs(t) * Math.sign(t), Math.cos(a) * 23 * t, a]; };
@@ -148,9 +180,9 @@ function setsNear(land: GrowthLand, x: number, z: number, r: number, clear?: Cle
     if (!odds) continue;
     let q = roll(i, k, 23), id: SetId | null = null;
     for (const [s, w] of odds) { if (q < w) { id = s; break; } q -= w; }
-    if (!id || land.water(sx, sz) || land.road(sx, sz) < SETS[id].r * 0.6 || slopeAt(land, sx, sz) > 0.35 || (clear && !clear(sx, sz, SETS[id].r))) continue;
+    if (!id || land.water(sx, sz) || land.road(sx, sz) < GROWTH_SETS[id].r * 0.6 || slopeAt(land, sx, sz) > 0.35 || (clear && !clear(sx, sz, GROWTH_SETS[id].r))) continue;
     const rnd = mulberry32(hash(i, k, 24)), turn = roll(i, k, 25) * Math.PI * 2, c = Math.cos(turn), s = Math.sin(turn);
-    out.push({ x: sx, z: sz, r: SETS[id].r, parts: SETS[id].lay(rnd).map(([kind, dx, dz, yaw, size]) => prop(kind, sx + dx * c + dz * s, sz + dz * c - dx * s, size, yaw + turn, Math.floor(rnd() * 1e9))) });
+    out.push({ x: sx, z: sz, r: GROWTH_SETS[id].r, parts: GROWTH_SETS[id].lay(rnd).map(([kind, dx, dz, yaw, size]) => prop(kind, sx + dx * c + dz * s, sz + dz * c - dx * s, size, yaw + turn, Math.floor(rnd() * 1e9))) });
   }
   return out;
 }

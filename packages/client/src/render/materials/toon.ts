@@ -32,6 +32,8 @@ export const worldUniforms = {
   /** Towards the sun the air shines: its colour (as on screen), how much. And where the sun is. */
   uHazeSun: { value: new THREE.Vector4(0, 0, 0, 0) },
   uHazeDir: { value: new THREE.Vector3(0, 1, 0) },
+  /** Shadows of clouds that travel over a wide land: how dark (0 none), how much of it they cover, and how far they have drifted, metres. */
+  uShade: { value: new THREE.Vector4(0, 0.4, 0, 0) },
 };
 
 /** Where the player is, so characters can drop outline and shadow far away. The environment keeps it current. */
@@ -262,6 +264,20 @@ float hazeOf( vec3 way, float eyeY ) {
 }
 vec3 hazeColour( vec3 fog, vec3 way ) { return mix( fog, uHazeSun.rgb, uHazeSun.a * pow( max( dot( normalize( way ), uHazeDir ), 0.0 ), 6.0 ) ); }
 `;
+/** Soft patches some hundred metres across. Only the light of the sun is kept off, never that of the sky. */
+const SHADE_GLSL = /* glsl */`
+uniform vec4 uShade;
+float shadeHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+float shadeNoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( shadeHash( i ), shadeHash( i + vec2( 1, 0 ) ), f.x ), mix( shadeHash( i + vec2( 0, 1 ) ), shadeHash( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+float underClouds( vec2 at ) {
+  vec2 p = ( at + uShade.zw ) / 520.0;
+  float c = shadeNoise( p ) * 0.68 + shadeNoise( p * 3.1 + 5.0 ) * 0.32;
+  return 1.0 - uShade.x * smoothstep( 0.04, 0.20, c - 0.80 + uShade.y * 0.62 );
+}
+`;
+const SHADE = /* glsl */`
+if ( uShade.x > 0.0 ) reflectedLight.directDiffuse *= underClouds( ( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ).xz );
+`;
 const FOG_FRAG = `#ifdef USE_FOG
 if ( uHaze.x > 0.0 ) {
   vec3 hazeWay = - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
@@ -384,7 +400,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uFogLift = worldUniforms.uFogLift;
     s.uniforms.uFogNorth = worldUniforms.uFogNorth;
     s.uniforms.uPall = worldUniforms.uPall;
-    s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir;
+    s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
     Object.assign(s.uniforms, surfaceUniforms);
     const defines = `${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}`;
     s.vertexShader = s.vertexShader
@@ -394,9 +410,10 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${HAZE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${HAZE_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)
       .replace('#include <opaque_fragment>', `${SHINE}\n${GLOW}\n#include <opaque_fragment>`)
       .replace('#include <fog_fragment>', FOG_FRAG);
     if (v.seeThrough) patchSeeThrough(s);

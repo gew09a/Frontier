@@ -8,25 +8,52 @@ export type TelegraphShape =
   | { k: 'ring'; inner: number; r: number }
   | { k: 'line'; len: number; width: number };
 
+/** What may be true of a target and make a blow worth more. `weak`: below WEAK_BELOW of its health. The rest comes from the tags of the auras on it. */
+export type TargetState = 'stunned' | 'slowed' | 'bleeding' | 'burning' | 'poisoned' | 'marked' | 'weak';
+export const WEAK_BELOW = 0.35;
+
 /** What an ability does when it lands. Executed in order by the server's effect runner. */
 export type Effect =
-  | { t: 'damage'; base: number; coeff: number; threat?: number; /** Extra multiplier against interrupted/stunned targets. */ vsStunned?: number }
-  | { t: 'heal'; base: number; coeff: number }
+  | { t: 'damage'; base: number; coeff: number; threat?: number; /** Extra multiplier against interrupted/stunned targets. */ vsStunned?: number; /** The same for other states. */ vs?: Readonly<Partial<Record<TargetState, number>>> }
+  | { t: 'heal'; base: number; coeff: number; vs?: Readonly<Partial<Record<TargetState, number>>> }
   | { t: 'aura'; aura: string; on: 'target' | 'self' }
   | { t: 'toggleAura'; aura: string }
   | { t: 'taunt'; ms: number }
   | { t: 'interrupt'; lockoutMs: number }
   | { t: 'resource'; amount: number }
-  /** `heading`: where the newest movement command walks, or straight ahead without one. */
-  | { t: 'dash'; dir: 'back' | 'forward' | 'heading'; distance: number; seconds: number; hop: number }
-  | { t: 'summon'; enemy: string; count: number };
+  /** `heading`: where the newest movement command walks, or straight ahead without one. `target`: up to it, however far that is; `seconds` is for the whole distance. */
+  | { t: 'dash'; dir: 'back' | 'forward' | 'heading' | 'target'; distance: number; seconds: number; hop: number }
+  | { t: 'summon'; enemy: string; count: number }
+  // What follows is only ever used by players and their talents.
+  /** Something that stays on the ground (see fields.ts): under the target, or under the caster without one. */
+  | { t: 'field'; field: string }
+  /** The caster gets back a share of full health. */
+  | { t: 'recover'; share: number }
+  /** Takes time off the caster's cooldowns; without `ms` they are simply over. */
+  | { t: 'cooldown'; of: readonly string[]; ms?: number }
+  /** Whoever is angry at the caster forgets all but this share of it. */
+  | { t: 'calm'; share: number }
+  /** What the caster's own auras would still have done to the target happens at once, times `mult`, and they are gone. */
+  | { t: 'reap'; auras: readonly string[]; mult: number }
+  /** A share of the damage just dealt: to others near the target, back to the caster, or to the most hurt friend nearby. */
+  | { t: 'splash'; share: number; r: number; max: number }
+  | { t: 'leech'; share: number }
+  | { t: 'kindle'; share: number; r: number }
+  /** A ward worth a share of the healing just done. */
+  | { t: 'ward'; aura: string; share: number }
+  /** The companion: come here, go for the target, or bring friends for a while. */
+  | { t: 'pet'; order: 'call' }
+  | { t: 'pet'; order: 'strike'; base: number; coeff: number; aura?: string }
+  | { t: 'pet'; order: 'pack'; count: number; ms: number };
 
 /** Who the effects hit. */
 export type Area =
   | { k: 'single' }
   | { k: 'aroundSelf'; r: number; maxTargets: number }
   | { k: 'aroundTarget'; r: number; maxTargets: number }
-  | { k: 'frontCone'; r: number; angle: number; maxTargets: number };
+  | { k: 'frontCone'; r: number; angle: number; maxTargets: number }
+  /** From the caster through the target and on. */
+  | { k: 'line'; r: number; width: number; maxTargets: number };
 
 export interface AbilityDef {
   id: string;
@@ -50,6 +77,12 @@ export interface AbilityDef {
   effects: Effect[];
   /** Taking damage ends the cast (picking things up, burning engines). */
   breaksOnDamage?: boolean;
+  /** The area gathers friends instead of enemies, the caster included. */
+  allies?: boolean;
+  /** Lands several times, this far apart. One cast, one cost. */
+  repeat?: { readonly times: number; readonly everyMs: number };
+  /** Of no use without a companion at one's side. */
+  needsPet?: boolean;
   /** Presentation hints. Server ignores these. */
   fx: { cast: 'cut' | 'swing' | 'bash' | 'slam' | 'shout' | 'channel' | 'throw' | 'shoot' | 'nova' | 'dash' | 'bless'; tier: 'small' | 'medium' | 'large' };
 }
@@ -57,7 +90,10 @@ export interface AbilityDef {
 export interface PlayerAbilityDef extends AbilityDef {
   classId: ClassId;
   levelReq: number;
+  /** Order in the book. The first six also name the place on the bar where it first lands. */
   slot: number;
+  /** Comes from a talent, never from a trainer. */
+  talent?: boolean;
 }
 
 export interface EnemyAbilityDef extends AbilityDef {
@@ -111,4 +147,38 @@ export interface AuraDef {
   dropsOnAttack?: boolean;
   /** Periodic damage or healing per tick, snapshotting the caster's power on application. */
   tick?: { everyMs: number; kind: 'damage' | 'heal'; base: number; coeff: number };
+  /** What the bearer counts as while it lasts. Being slowed or stunned needs no tag. */
+  tag?: 'bleeding' | 'burning' | 'poisoned' | 'marked';
+  /** Swallows this much damage, then breaks. Strength of the caster when applied, plus a share of the bearer's full health. */
+  absorb?: { base: number; coeff: number; hp?: number };
+  /** Beats out from the bearer: everything around takes this much, every so often. */
+  pulse?: { everyMs: number; r: number; max: number; base: number; coeff: number };
+  /** Added per second to what the bearer's resource regains. */
+  regen?: number;
+  /** Added to the chance to land a critical hit. */
+  crit?: number;
+  /** The first damage wakes the bearer. */
+  fragile?: boolean;
+  /** Speed of the bearer's companion. */
+  petHaste?: number;
+  /** What the next abilities get out of it (see talents/resolve.ts). */
+  empowers?: Empowerment;
+}
+
+/**
+ * An aura that changes abilities instead of its bearer. What changes a cast bar, a price or a
+ * cooldown has to be agreed on: the client says which of these it counted on (`using` of a cast),
+ * and the server either has them too or refuses. The rest the server decides alone.
+ */
+export interface Empowerment {
+  of: readonly string[];
+  /** Cast time times this: 0 = at once. */
+  cast?: number;
+  cost?: number;
+  cooldown?: number;
+  /** Share added to whatever the ability does. */
+  might?: number;
+  crit?: number;
+  /** Used up, one stack at a time, by the ability that got something out of it. */
+  spent: boolean;
 }
