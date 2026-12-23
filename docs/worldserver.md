@@ -13,7 +13,7 @@ What the `content`, `cities`, `worldview` and `beasts` streams need to know, and
 - `warm(x, z, r, budget)`: work out at most `budget` cells around a place, nearest first. The server does it within a time budget per tick, the client one per frame (`game/landCollision.ts`).
 - `put(key, { colliders, clears } | null)`: what changes while the game runs. `clears` are circles in which trees make way. Whoever puts what in which order does not matter: things are sorted by key.
 
-Planting a cell costs 2 to 8 ms, and a hundred walkers need forty a second. So the server has a second thread for it (`server/src/world/aldermark/planter.ts`, started by the first order, one land more in memory): `hirePlanter(fn)` says who takes orders, `offerCell` is how the result comes back. The worker runs the same `cellGround`, so whatever sets the cell source has to be loaded there too: **import it in `planterWorker.ts`**. If the thread dies the simulation plants for itself. Whoever travels to a stone waits up to 1.5 s until the ground there is planted.
+Planting a cell costs 2 to 8 ms, and a hundred walkers need forty a second. So the server has a second thread for it (`server/src/world/aldermark/planter.ts`, started by the first order, one land more in memory): `hirePlanter(fn)` says who takes orders, `offerCell` is how the result comes back. The worker runs the same `cellGround`, so whatever sets the cell source has to be loaded there too: **import it in `planterWorker.ts`**. If the thread dies the simulation plants for itself. Whoever travels (stones, coaches, `/goto`, dev teleports: all through `setOut(zone, departure)`) waits until the ground there is planted, 4 s at most.
 
 ## Life in a cell (server)
 `packages/server/src/sim/regions.ts`. A cell comes to life when a player comes within 92 m, and is put away 25 s after the last one has left (later if somebody is still fighting there). Three doors, all of them by zone, so that private copies of zones work the same way:
@@ -62,3 +62,19 @@ A flight starts and ends on an exact movement command on both sides (`Prediction
 - Nobody can swim under a bridge: the land raises the ground there.
 - Who was killed when is forgotten when the server restarts, for named enemies too.
 - There is no swimming animation: what shows above the water is head and shoulders, and that looks right; from below it does not.
+
+## Measured
+On the real land (`worldgen`), on a machine with two cores that other work was using at the same time. "Computing time" is what the thread itself used, not time on the wall.
+
+| What | Result |
+|---|---|
+| 100 people walking all over the map for ten minutes, simulation alone, computing time per tick, from minute 4 on | mean 3.3 to 4.6 ms, p95 6.2 to 8.9 ms |
+| The same in minutes 1 to 3, while the land is planted for the first time | mean 7.3 to 8.5 ms, p95 15.3 to 20.1 ms |
+| Snapshots for all 100, computing time per tick | mean 0.9 to 2.3 ms, p95 3.6 to 4.9 ms |
+| Memory, minutes 4 to 10 | flat, 77 to 81 MB of heap; about 3700 enemies, 490 of them awake |
+| 20.4 km on foot and swimming, 0 to 200 ms of delay | worst correction 0.03 mm |
+| 7.9 km of flight, 52 times up or down, 0 to 200 ms | worst correction 23 mm |
+| Colliders at a point, height, water, one movement step | 0.2, 0.4, 0.8 and 7 to 10 µs |
+| Planting one cell | 2 to 6 ms, rarely above 100 |
+
+**Not measured cleanly**: a hundred players over real sockets. Forty of them, while the machine had ten to twenty jobs for its two cores, used 7.5 to 8.8 ms of computing time per tick, but the time on the wall (p95 54 to 252 ms) and the corrections say nothing about the game there. `npx tsx tests/bots/aldermark.ts --bots=100 --minutes=10` on a machine that has nothing else to do is still owed.
