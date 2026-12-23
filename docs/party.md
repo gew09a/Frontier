@@ -9,7 +9,44 @@ Status and design notes of the `party` stream. The last part explains how to bui
 - **Parties live in memory**, by character id, so a dropped line does not end one. A restart does.
 - **Interiors are made of convex pieces of floor.** The walls are the outline of all pieces together, so a room cannot leak. One height per place: rooms lie on several levels, but never one exactly above another. Ledges are real, one can jump down.
 - **Everything that moves in a dungeon** (doors, water) is a small state both sides rebuild the same colliders from, as towns in the frontier do.
-- **Numbers of dungeon enemies are for one player.** `dungeonScale` makes them stronger for two to five.
+- **Numbers of dungeon enemies are for one player.** `shared/src/dungeons/scaling.ts` makes them right for two to five: health and power (`dungeonScale`), what they do between abilities (`blowScale`: alone it finds somebody in cloth), casts one has to interrupt (`interruptibleCastScale`), hazards (`hazardScale`). Measured again whenever somebody comes or goes, never in a fight.
+- **A door in the country** stands at the dungeon's site (`shared/src/dungeons/doors.ts`): the same walls on both sides, a front to look at (`render/env/kit/abbeyFront.ts`), and an npc that leads inside. People come out seven metres before it.
+- **Dev**: `/dungeon drowned_abbey [room]`, `/room <id>` (with `clear`: and everything before it done), `/reset`; and Carter Bram in Larkwell offers the way on servers that take dev commands.
+
+## Where things are
+| | |
+|---|---|
+| `shared/src/dungeons/` | a dungeon as data (`types.ts`), its ground (`ground.ts`), ways (`nav.ts`), moving hazards, scaling, checks |
+| `shared/src/dungeons/abbey/` | the first one: `layout` rooms and doors, `dress` furniture, `people` enemies and what they can do, `script` fights, packs, rules, loot |
+| `server/src/world/party/` | parties, shared credit |
+| `server/src/world/instances/` | copies, and one file per thing that happens in a dungeon (see the top of `life.ts`) |
+| `client/src/game/party/` | what the client knows of a party; doors for prediction |
+| `client/src/render/env/dungeon/` | draws any dungeon from its data |
+| `client/src/render/vfx/hazards.ts` | waves, tolls, pages, barrels, jets |
+| `client/src/audio/hall.ts` | rooms, doors, water and fights by ear |
+| `client/src/ui/map/hall*.ts`, `ui/parts/{halls,partyFrames,partyMenu}.ts` | plan, tracker, frames |
+| `tests/bots/dungeon.ts` | plays it: `npx tsx tests/bots/dungeon.ts bosses 3 12 steady`, or `solo`, `all`, `warrior,mage 2 12 --optional` |
+
+## Another dungeon, step by step
+1. **Name it.** One id in `DungeonId` and one line in `DUNGEONS` (`shared/src/dungeons/index.ts`), one in `ZONES`. The id is a zone id as well. `site` is the place on the continent where its door stands.
+2. **Draw the plan** on squared paper first. Metres, x east, z south, y up. Rooms may lie on any level, but never one exactly above another. Then write it down in a `layout.ts`:
+   - `ROOMS`: id, name, storey (which sheet of the map), `top` (height of the ceiling above zero), roof (`vault`, `barrel`, `timber`, `broken`, `open`), style (see `env/dungeon/styles.ts`), sound (see `audio/hall.ts`).
+   - `FLOORS`: convex pieces, in order: a later piece lies over an earlier one. `slope` for stairs (keep them under 1.1 up per metre), `steps` for a dais or a sunken court. Two pieces that touch are one space; where nothing touches there is a wall. Leave at least 0.9 m between rooms that have nothing to do with each other: walls are that thick.
+   - `GATES`: doors in short passages. Everything that is not `open` from the start needs a rule that opens it.
+   - `POOLS`: levels by name. `CHECKPOINTS`: the first is where one comes in. `MARKS`: names for places that scripts need.
+3. **Run the checks** (`packages/shared/test/dungeons.test.ts` runs them for every dungeon in the list): every room can be reached, every door opens in some order that ends with the last boss, nothing stands in a wall, packs have room.
+4. **Furnish it.** `PROPS`: kind, place, turn. Pillars, shelves and tombs are cover and block sight from 1.6 m on. What there is stands in `fixtures.ts`; its shape in `env/dungeon/pieces/`. A new kind needs one line in each; a test says so when one is missing. Light comes from the furniture: candles, torches, windows, and `ray` where the roof is gone. Vault bays follow the pillars.
+5. **Fill it.** Enemies with numbers for ONE player, a level or so of trash below its boss. Teach every mechanic with somebody ordinary before a boss asks for it. `PACKS`: about four to seven enemies' worth of time between two rests, `path` for patrols, `from: 3` for those who only come to groups, `linked` for rooms that wake up together.
+6. **Write the fights** in `script.ts`. A boss is phases (`below`: share of health) with acts on entering and patterns that come again. Acts are listed in `types.ts` (`Act`): doors, water, floods, adds, warnings at marks or under people, moving hazards, auras, walking somewhere, `oneOf` for patterns nobody should learn by heart. `PerPlayers` numbers read `[one, three, five]`. Say once what is going to happen (`say`), then draw it on the ground.
+7. **Rules**: what follows from what. `on: 'boss:x:down'`, `'use:lever'`, `'pack:x:down'`, `'pool:x:low'`, `'enter:room'`, several joined by `+`.
+8. **Loot**: named things per boss, a chance for each player by themselves, an ordinary table besides. `server/src/world/instances/loot.ts` is the one place that makes items out of it.
+9. **Play it with bots**, then yourself. Aims: steady bots win every boss at the first try alone in 70 to 120 seconds with a third of their health left; bots that step out of nothing die to every boss.
+10. A door: a front in `env/kit/` and a line in `characters/bodies/fixtures.ts` (`door_<id>`).
+
+## For whoever writes quests
+`dungeonListeners` in `server/src/world/instances/script.ts` hears every event with the players who are inside. Of use in the abbey: `boss:gudgeon:down`, `boss:scrivener:down`, `boss:precentor:down`, `boss:cellarer:down` (optional), `boss:abbot:down`, `use:book_names` (the forty-one names), `use:book_cook` (hint to the cellar), `use:candlestick` (finds the reliquary), `use:chest_reliquary` (the Pilgrim's Token), `use:bell` (tying up the clapper: the end of the story, only there once the Abbot is down). Kills count like anywhere: enemy ids `drowned_brother`, `drowned_cantor`, `ink_scribe`, `crypt_warden`, `bell_thrall`, and the bosses by their own.
+Four hooks that would fit: Martin Slype wants the page with his own name on it (`use:book_names`); somebody's father is a `bell_thrall` (kill six); the reeve wants the lead weighed (`boss:cellarer:down`, he kept the ledger); and the bell has to stop (`use:bell`).
+
 
 ## The Drowned Abbey, plan
 x east, z south, entrance in the south. Levels 10 to 14.

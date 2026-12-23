@@ -83,7 +83,8 @@ describe('scaling', () => {
         expect(s.health).toBeGreaterThan(less.health);
         expect(s.power).toBeGreaterThan(less.power);
         // More people are always faster together.
-        expect(s.health / n).toBeLessThan(less.health / (n - 1));
+        // Ordinary ones fall faster to more people; bosses are to last about as long, or a little longer.
+        if (rank === 'normal' || rank === 'elite') expect(s.health / n).toBeLessThan(less.health / (n - 1)); else expect(s.health / n).toBeLessThan(1.25);
       }
       expect(dungeonScale(9, rank)).toEqual(dungeonScale(5, rank));
       expect(dungeonScale(0, rank)).toEqual(dungeonScale(1, rank));

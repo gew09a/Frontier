@@ -60,7 +60,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   ui.on('local:notice', (ev) => {
     if (ev.kind === 'error') { error(ev.text); return; }
     // In the living world, parts/moments.ts knows what is really news.
-    if (ev.kind === 'zone') { if (!state.world) card(ev.text); return; }
+    if (ev.kind === 'zone') { if (!state.world || state.dungeon) card(ev.text); return; }
     // So does the siege, and it adds what the server says to its own banner.
     if (ev.kind === 'siege') return;
     // Small talk goes to the chat log only, and the quest tracker has its own way of telling.
