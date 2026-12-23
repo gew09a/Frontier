@@ -9,7 +9,8 @@ export function findCommand(zone: Zone, p: PlayerEntity, c: FindDevCommand): str
     const d = (o: { x: number; z: number }): number => Math.hypot(o.x - p.move.x, o.z - p.move.z), region = regionAt(p.move.x, p.move.z);
     const f = FINDS[c.id as FindId] ?? [...FIND_LIST].filter((o) => (o.kind === c.id || `${o.region}:${o.kind}` === c.id || o.id === `find:${c.id}`) && !(p.finds[o.id] ?? 0) && (c.id.includes(':') || !region || o.region === region || !FIND_LIST.some((q) => q.region === region))).sort((a, b) => d(a) - d(b))[0];
     if (!f) return `No find called ${c.id}.`;
-    const a = f.yaw + 0.35;
+    // Somebody who fishes has the water before them.
+    const a = f.yaw + 0.35 + (f.kind === 'fishing' ? Math.PI : 0);
     setOut(zone, { player: p, to: 'continent', at: { x: f.x + Math.sin(a) * 4.4, z: f.z + Math.cos(a) * 4.4, yaw: a + Math.PI } });
     return `${f.name} (${f.id})`;
   }

@@ -6,7 +6,7 @@
  * `--prune` takes away what has become superfluous since.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { BOOKS, FIND_KINDS, FIND_KIND_IDS, HOLDS, LORE, NUMBERED, REGION_IDS, SPOTS, biomeAt, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, hashString, planOf, regionAt, sitsWell, unevenness, walkFrom, waterAt, wildLevelAt, type FindDef, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
+import { BOOKS, FIND_KINDS, FIND_KIND_IDS, HOLDS, LORE, NUMBERED, REGION_IDS, SPOTS, biomeAt, contHeight, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, hashString, planOf, regionAt, sitsWell, unevenness, walkFrom, waterAt, wildLevelAt, type FindDef, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { counts, reachOf, thereAlready, type Round } from './ground.ts';
 
@@ -15,7 +15,7 @@ const args = process.argv.slice(2), fresh = args.includes('--fresh'), named = ar
 /** Metres between two points that want a reason, between two spots that are tried, and how far a reason reaches. ASK is fine because the best spot is chosen by it: with 30 m the winners were those that caught many points, not much ground, and a country was three hundredths emptier than it said. */
 const ASK = 16, TRY = 17, REACH = 100;
 /** Enough of the country, and what a further find has to be worth, in points of ASK squared: half a hectare. */
-const ENOUGH = 0.908, WORTH = 5000 / (ASK * ASK);
+const ENOUGH = 0.912, WORTH = 5000 / (ASK * ASK);
 /** What there may be more of than was meant, where a country is larger than its ideas. */
 const FILLERS: readonly FindKindId[] = ['herb', 'ore', 'fishing', 'fruit', 'view', 'hollow', 'wagon', 'den'];
 /** Metres between any two finds. */
@@ -73,11 +73,23 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   const wantedBy = errands();
   /** What the next of a kind will be called. Pages and carved stones are parts of a set: a number that has become free is missing there. */
   const numberFor = (k: FindKindId): number => { if (k !== 'page' && k !== 'stone') return (next.get(k) ?? 0) + 1; for (let n = 1; ; n++) if (!rows.some((r) => r[0] === k && r[1] === n)) return n; };
-  const put = (k: FindKindId, x: number, z: number, n?: number, yaw?: number): void => {
+  /** The nearest bank from which a line reaches the water, not far above it, looking out: for fishing. */
+  const bankAt = (x: number, z: number, apart = 64): { x: number; z: number; yaw: number } | null => {
+    let best: { x: number; z: number; yaw: number } | null = null, least = Infinity;
+    for (let r = 0; r <= 44 && r < least; r += 2) for (let i = 0; i < (r ? 24 : 1); i++) {
+      const cx = tenth(x + Math.sin(i * 0.2618) * r), cz = tenth(z + Math.cos(i * 0.2618) * r);
+      if (waterAt(cx, cz) || regionAt(cx, cz) !== region || contSlope(cx, cz, 2) > 0.7 || shut(cx, cz) || !reach(cx, cz, 3) || (apart && !far(cx, cz, apart))) continue;
+      for (let a = 0; a < 16; a++) { const yaw = a * 0.3927, w = waterAt(cx + Math.sin(yaw) * 2.9, cz + Math.cos(yaw) * 2.9); if (!w || w.kind === 'lava' || w.depth < 0.2) continue; const cost = r + 14 * Math.max(0, contHeight(cx, cz) - w.level - 0.5) - Math.min(w.depth, 1.5); if (cost < least) { least = cost; best = { x: cx, z: cz, yaw: Math.round(yaw * 100) / 100 }; } }
+    }
+    return best;
+  };
+  const put = (k: FindKindId, x: number, z: number, n?: number, yaw?: number): boolean => {
+    if (k === 'fishing') { const b = bankAt(x, z); if (!b) return false; ({ x, z, yaw } = b); }
     const num = n ?? numberFor(k);
     next.set(k, Math.max(next.get(k) ?? 0, num));
     rows.push([k, num, tenth(x), tenth(z), yaw ?? frontOf(k, x, z), wildLevelAt(region, x, z)]);
     cover(x, z, REACH);
+    return true;
   };
   for (const [k, n, x, z, yaw] of old) if (FIND_KINDS[k] && (k !== 'rope' || tied.has(n)) && !shut(x, z) && n <= (parts(k) ?? Infinity) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && sits(k, n, x, z, yaw)) put(k, x, z, n, yaw);
 
@@ -162,7 +174,8 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     for (const [i, w] of (k.want ?? []).entries()) { const v = wish(s, w), share = 1.4 / (i + 1); if (v < 0.3 && w !== 'flat' && w !== 'open') return 0; sum += v * share; all += share; }
     return (sum / all) * (0.9 + luck(region, k.id, Math.round(s.x), Math.round(s.z)) * 0.2);
   };
-  const stands = (k: FindKindId, s: Spot): boolean => { const n = numberFor(k), w = `on ${k} ${n}`; let v = s.seen.get(w); if (v === undefined) s.seen.set(w, v = sits(k, n, s.x, s.z, frontOf(k, s.x, s.z)) ? 1 : 0); return v === 1; };
+  const hasBank = (s: Spot): boolean => { let v = s.seen.get('bank'); if (v === undefined) s.seen.set('bank', v = bankAt(s.x, s.z, 0) ? 1 : 0); return v === 1; };
+  const stands = (k: FindKindId, s: Spot): boolean => { const n = numberFor(k), w = `on ${k} ${n}`; let v = s.seen.get(w); if (v === undefined) s.seen.set(w, v = (k !== 'fishing' || hasBank(s)) && sits(k, n, s.x, s.z, frontOf(k, s.x, s.z)) ? 1 : 0); return v === 1; };
   const place = (want: readonly FindKindId[], from: readonly Spot[], best: number, closer = 1): boolean => {
     let top = 0, pick: Spot | null = null, of: FindKindId | null = null;
     for (const s of from) {
@@ -175,7 +188,8 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
       }
     }
     if (!pick || !of) return false;
-    put(of, pick.x, pick.z);
+    // The bank it wanted has been taken meanwhile: something else, then.
+    if (!put(of, pick.x, pick.z)) { pick.seen.set(`on ${of} ${numberFor(of)}`, 0); return place(want, from, best, closer); }
     return true;
   };
 

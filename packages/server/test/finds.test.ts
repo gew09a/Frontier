@@ -57,6 +57,7 @@ describe.each(FIND_REGIONS)('the finds of %s', (region) => {
       const at = standOf(f), wet = depthAt(f.x, f.z);
       if (regionAt(f.x, f.z) !== region) wrong.push(`${f.id}: lies in ${regionAt(f.x, f.z)}`);
       if (f.kind === 'raft' ? wet < 0.2 || wet > WADE : waterAt(f.x, f.z) !== null) wrong.push(`${f.id}: ${wet.toFixed(1)} m of water`);
+      if (f.kind === 'fishing' && depthAt(f.x + Math.sin(f.yaw) * 2.9, f.z + Math.cos(f.yaw) * 2.9) < 0.15) wrong.push(`${f.id}: the float lies on dry land`);
       if (f.kind !== 'raft' && !reach(f.x, f.z, 4)) wrong.push(`${f.id}: nobody can walk there`);
       if (f.kind !== 'raft' && contSlope(at.x, at.z, 2) > 0.8) wrong.push(`${f.id}: on a slope of ${contSlope(at.x, at.z, 2).toFixed(2)}`);
       for (const h of HOLDS) if (Math.hypot(h.x - f.x, h.z - f.z) < h.r + 59) wrong.push(`${f.id}: ${Math.round(Math.hypot(h.x - f.x, h.z - f.z) - h.r)} m from ${h.name}`);

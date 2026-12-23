@@ -86,7 +86,7 @@ export function outOf(f: Pick<FindDef, 'x' | 'z' | 'yaw'>, x: number, z: number)
 export const standOf = (f: FindDef): { x: number; z: number } => { const [x, z] = STAND[f.kind] ?? [0, 0]; return outOf(f, x, z); };
 
 /** These are level inside, whatever the hill does: they are set into it, like every other house (built.ts). */
-const LEVEL: ReadonlySet<StructureKind> = new Set(['stilt_hut', 'root_house', 'yurt', 'hide_hut', 'reed_hut', 'ruin_house', 'longhouse', 'awning', 'f_nest', 'f_mound', 'f_raft', 'f_rod']);
+const LEVEL: ReadonlySet<StructureKind> = new Set(['stilt_hut', 'root_house', 'yurt', 'hide_hut', 'reed_hut', 'ruin_house', 'longhouse', 'awning', 'f_nest', 'f_mound', 'f_raft']);
 /** How far those reach that nobody can bump into: half their width and half their length. */
 const REACH: Readonly<Partial<Record<StructureKind, number>>> = { f_spill: 0.9, f_cloak: 0.9, f_trapdoor: 0.8, f_dugout: 1, f_herb: 0.35, f_goat: 0.6, f_bones: 2.2, campfire: 0.7, bone_pile: 0.8, flower_bed: 1 };
 export interface Seat { y: number; /** Rise per metre along its own x and z. */ lean: number; tilt: number }
@@ -98,6 +98,7 @@ export interface Seat { y: number; /** Rise per metre along its own x and z. */ 
 export function spanOf(s: Structure): { hx: number; hz: number } { const r = REACH[s.kind], b = r ? { hx: r * s.s, hz: r * s.s } : sizeOf(s.kind, s.s); return { hx: Math.max(0.3, b.hx), hz: Math.max(0.3, b.hz) }; }
 export function seatOf(s: Structure): Seat | null {
   if (s.kind === 'f_raft') return { y: (waterAt(s.x, s.z)?.level ?? contHeight(s.x, s.z)) + 0.02, lean: 0, tilt: 0 };
+  if (s.kind === 'f_rod') return { y: contHeight(s.x, s.z), lean: 0, tilt: 0 };
   if (LEVEL.has(s.kind)) return null;
   const { hx, hz } = spanOf(s), c = Math.cos(s.yaw), n = Math.sin(s.yaw), h = (x: number, z: number): number => contHeight(s.x + x * c + z * n, s.z - x * n + z * c);
   const e = h(hx, 0), w = h(-hx, 0), f = h(0, hz), k = h(0, -hz), rise = (d: number): number => Math.max(-0.9, Math.min(0.9, d));
@@ -107,7 +108,7 @@ export function seatOf(s: Structure): Seat | null {
 /** How far its worst corner is off the ground, or in it. */
 export function misfitOf(s: Structure): number {
   const seat = seatOf(s);
-  if (!seat || s.kind === 'f_raft') return 0;
+  if (!seat || s.kind === 'f_raft' || s.kind === 'f_rod') return 0;
   const { hx, hz } = spanOf(s), c = Math.cos(s.yaw), n = Math.sin(s.yaw);
   return Math.max(...[[hx, hz], [-hx, hz], [hx, -hz], [-hx, -hz], [0, 0]].map(([x, z]) => Math.abs(seat.y + seat.lean * x! + seat.tilt * z! - contHeight(s.x + x! * c + z! * n, s.z - x! * n + z! * c))));
 }
