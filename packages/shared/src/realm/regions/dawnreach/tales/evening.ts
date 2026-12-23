@@ -1,4 +1,4 @@
-import { collect, explore, kill, see, use, useOn } from '../../../author.ts';
+import { by, collect, explore, kill, see, use, useOn } from '../../../author.ts';
 import type { TaleDraft } from '../../../draft.ts';
 
 /** The Evening Society, which meets at the old priory and never discusses it. Levels 20 to 24. */
@@ -15,7 +15,7 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
     text: 'I followed the carriage. In my slippers, with a ladle. West over the river, up to the old priory, and there\'s forty carriages in the grass, and not one lit. Good families. I could\'ve told you who by their horses.\n\nThey go in with a lamp burning, and come out without it. I got as far as the wall. I didn\'t like how nice it smelled.\n\nYou go in. Stand in the garth, where the well was, and look about. There\'s lamps lying everywhere, and there\'s something tied on them. Read me three. Then take it to Noll Ember, he does the street lamps. If anyone knows about lamps, it\'s Noll.',
     wait: 'Don\'t let them give you anything to eat. That\'s not superstition. It\'s only that I know the caterer.',
     done: 'Let\'s see them. That\'s a good lamp. That\'s Fairlight\'s best, that is, there\'s weeks in that. You couldn\'t get tallow to hold so much as a headache. Who\'d put out a lamp with weeks in it?\n\nThere\'s writing. "The gate." "Her face when I told her." "Edmund."\n\nIt\'s not the lamp they\'re putting out, is it? They\'ve only used the lamp to hold it by.',
-    goals: [explore('cloister', 'The garth of the old priory', { r: 30 }), use('dead_lamp', 3, 'Tags read', 'cloister'), see('Take the tags to Noll Ember')], pay: { gear: ['neck', 'trinket'] },
+    goals: [explore('cloister', 'The garth of the old priory', { at: by('cloister', 'se', 55, { want: 'flat', within: 40 }), r: 30 }), use('dead_lamp', 3, 'Tags read', 'cloister'), see('Take the tags to Noll Ember')], pay: { gear: ['neck', 'trinket'] },
   },
   tapers: {
     level: 21, name: 'Good Evening', giver: 'noll', after: ['three_nights'],
@@ -28,7 +28,7 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
     level: 22, name: 'Any Objections', giver: 'addicott', after: ['tapers'], hard: true, weight: 1.6,
     text: 'I went to Alderman Vail about it. Who else would I go to, he\'s on the Watch Committee. I said, sir, there\'s respectable people being emptied up at that priory. He was so nice. He offered me a chair, he said he\'d see to it, he asked if there was anything I\'d be glad to be rid of myself.\n\nI\'ve been thinking about it since. That\'s what bothers me. There\'s a list.\n\nHe\'ll be up there tonight. I\'ve four constables and I sent them home, because all four of them asked me what it costs. So it\'s you.',
     wait: 'When he starts to speak, stop him. I mean it. I got as far as the door handle.',
-    done: 'Did he say anything? They generally thank you.\n\nI found his lamp. He only had the one, and he\'d kept it by. "What we are doing." He never put it in. He knew the whole time. He was the only one of them that did.',
+    done: 'Did he say anything? They generally thank you.\n\nI found his lamp. He\'d only the one, on his own desk, and it was still burning. The tag says, "What we are doing here." He\'d got it all ready, and he never put it out. He\'d have been so much happier. I suppose somebody had to know where the matches were.',
     goals: [kill('vail', 1, 'Alderman Vail slain', 'cloister')], pay: { gear: ['weapon', 'shoulders', 'neck'], rarity: 'rare' },
   },
   sunken: {

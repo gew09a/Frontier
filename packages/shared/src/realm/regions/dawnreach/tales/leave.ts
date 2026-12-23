@@ -21,7 +21,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     level: 20, name: 'Rations for Four Thousand', giver: 'constance', after: ['receipts'], hard: true, weight: 1.6,
     text: 'His name\'s Larder. Jack Larder. He was quartermaster, and he\'s still drawing rations for the whole regiment. Four thousand one hundred and twelve breakfasts. There\'s perhaps four hundred of them up at that Keep to eat it.\n\nI asked him what happens to the rest. He said it\'s laid out. On plates. He said he couldn\'t very well strike a man off for not coming to breakfast.\n\nHe wept, and he took my other horse. I want him stopped. He\'s got a great hook, and barrels, and I don\'t care to say what\'s in the barrels but it burns.',
     wait: 'He\'s camped in the hops, where the smoke\'s thickest. He\'ll offer you something. Don\'t sit.',
-    done: 'He had my horse in the shade. With a hat on. He\'d cut ear holes.\n\nI\'ve been through his books. They\'re beautiful. Every loaf\'s there, and next to each name he\'s put what they\'d like. "No crusts." "Allergic, eggs."\n\nI\'ll start Number Two tonight. I don\'t want to talk about him any more, thank you.',
+    done: 'He had my horse in the shade. With a hat on. He\'d cut ear holes.\n\nI\'ve been through his books. They\'re beautiful. Every loaf\'s there, and next to each name he\'s put what they\'d like. "No crusts." "Swells up, eggs." "Likes the burnt bit."\n\nI\'ll start Number Two tonight. I don\'t want to talk about him any more, thank you.',
     goals: [kill('larder', 1, 'Jack Larder stopped', 'hop_gardens')], pay: { gear: ['weapon', 'chest'], rarity: 'rare' },
   },
   whistle: {
@@ -49,7 +49,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     level: 21, name: 'Discharged', giver: 'verity', after: ['whistle'],
     text: 'You\'ll have met our provosts. Decent boys. They hang one of us about every fortnight, and they\'re sick behind a tree afterwards.\n\nThey can\'t leave, you see. A man who\'s enlisted is enlisted until his badge is taken off him by an officer or an equal. It\'s in the book, page nine, and they believe in the book. It\'s all they have left that hasn\'t been killed.\n\nI\'m an officer. I\'ve lent you my knife. When one of them can\'t fight any more, cut the badge off, and tell him he\'s done his time. You\'ll be surprised how fast they run.',
     wait: 'Left breast, brass, a nine. Be brisk about it. They\'ll want to argue the paragraph.',
-    done: 'Six. Thank you. Two came through here, without boots, asking which way was Oxcombe.\n\nI did page nine myself, you know. As a subaltern, for a dare. I wrote in a paragraph nobody had voted on, and sent it to the printer, and it\'s been law ever since. I\'ve never been so glad of a joke.',
+    done: 'Six. Thank you. Two came through here, without boots, asking which way was Oxcombe.\n\nI did page nine myself, you know. As a subaltern, for a dare. I wrote in a paragraph nobody had voted on, and sent it to the printer, and it\'s been law ever since. The Colonel read it out to us once, very solemnly. I had to bite my glove.',
     goals: [useOn('Lieutenant\'s Knife', 'Cutting off the badge', 'weak', ['ninth_foot', 'ninth_bow'], 6, 'Soldiers discharged', 'keep_fields')], pay: { gear: ['hands', 'wrists'] },
   },
   standing_orders: {
