@@ -26,10 +26,9 @@ export function placeCity(q: URLSearchParams): CitySpots | null {
   s.built = built;
   if (q.has('works')) { const last = built.filter((b) => b.lot !== 'green' && b.lot !== 'ring').slice(-2); s.built = built.filter((b) => !last.includes(b)); s.works = last.map((b) => ({ ...b, left: 1, whole: 1 })); }
   const view = createSettlementScenery();
-  view.set([s]);
-  while (view.work(s.x, s.z, () => true)) { /* until it stands */ }
-  structureFeed.add(view.source);
   const l = layoutOf(s);
+  view.show(s.id, l);
+  structureFeed.add(view.source);
   console.info(`city: ${l.structures.length} things, ${l.doors.length} doors`);
   const back = (x: number, z: number, yaw: number, d: number) => ({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, yaw });
   return {

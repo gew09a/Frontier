@@ -226,6 +226,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     useGood(id) { send({ t: 'useGood', id }); },
     respawn() { send({ t: 'respawn' }); },
     way(to) { send({ t: 'way', to }); },
+    civic(act) { send({ t: 'civic', act }); },
     tool(tale, target) {
       d.local().engage(target, performance.now());
       send({ t: 'tool', tale, target });

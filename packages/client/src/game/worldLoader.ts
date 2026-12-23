@@ -1,8 +1,11 @@
 import { ZONES, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { CreateModule, EnvironmentView } from '../contracts.ts';
 import { createEnvironment } from '../render/env/index.ts';
+import { structureFeed } from '../render/env/continent/feed.ts';
+import type { SettlementScenery } from '../render/env/settlements/source.ts';
 import { loadSurfaces } from '../render/materials/index.ts';
 import { runSteps, type Steps } from '../steps.ts';
+import { townGround } from './townGround.ts';
 
 /**
  * Everything that takes a while before somebody can play: the downloads (HUD, sound and effects; the
@@ -30,6 +33,15 @@ export interface WorldLoaderDeps {
   frameMs(): number;
 }
 
+/** Settlements are laid out by the game and drawn by the scenery, which is a download of its own. Once. */
+let towns: SettlementScenery | null = null;
+function showTowns(view: SettlementScenery): void {
+  if (towns) return;
+  towns = view;
+  structureFeed.add(view.source);
+  townGround.watch((id, layout) => view.show(id, layout));
+}
+
 /** Milliseconds of work between two pictures while a form is on screen; more where a picture takes long anyway. */
 const QUIET_MS = 6;
 const QUIET_SHARE = 0.3;
@@ -42,7 +54,11 @@ const LOADED = 0.12, BUILT = 0.85;
 const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => Steps<EnvironmentView>>>>> = {
   frontier: async () => (await import('../render/env/frontier/index.ts')).frontierSteps,
   briarvale: async () => (await import('../render/env/vale/index.ts')).valeSteps,
-  continent: async () => (await import('../render/env/continent/index.ts')).loadContinent(),
+  continent: async () => {
+    const [land, towns] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts')]);
+    showTowns(towns.createSettlementScenery());
+    return land.loadContinent();
+  },
 };
 
 export function createWorldLoader(d: WorldLoaderDeps): WorldLoader {

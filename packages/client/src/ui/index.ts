@@ -25,6 +25,7 @@ import './css/vale.css';
 import './css/valeMap.css';
 import './css/aldermark.css';
 import './css/landMap.css';
+import './css/cities.css';
 import './css/log.css';
 import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
@@ -61,6 +62,8 @@ import { createTargetFrame } from './parts/targetFrame.ts';
 import { createToaster } from './parts/toaster.ts';
 import { createTopStack } from './parts/topStack.ts';
 import { createTips } from './parts/tooltip.ts';
+import { createTownSign } from './parts/townSign.ts';
+import { createTownWork } from './parts/townWork.ts';
 import { createTracker } from './parts/tracker.ts';
 import { createXpBar } from './parts/xpBar.ts';
 import { hudScale, loadPrefs } from './prefs.ts';
@@ -77,6 +80,8 @@ import { createOffersWindow } from './windows/offers.ts';
 import { createSettingsWindow } from './windows/settings.ts';
 import { createShopWindow } from './windows/shop.ts';
 import { createTalkWindow } from './windows/talk.ts';
+import { createFolkWindow } from './windows/town/folk.ts';
+import { createTownWindow } from './windows/town/window.ts';
 import { createTrainerWindow } from './windows/trainer.ts';
 import { createWaysWindow } from './windows/ways.ts';
 
@@ -125,7 +130,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const chat = createChat(ui);
   const death = createDeath(ui);
   const toaster = createToaster(ui), tracking = createTracking(ui), announcer = createAnnouncer(ui, column);
-  const offers = createOffersWindow(ui, tracking), talk = createTalkWindow(ui, tracking), shop = createShopWindow(ui), trainer = createTrainerWindow(ui), ways = createWaysWindow(ui);
+  const offers = createOffersWindow(ui, tracking), talk = createTalkWindow(ui, tracking), shop = createShopWindow(ui), trainer = createTrainerWindow(ui), ways = createWaysWindow(ui), folk = createFolkWindow(ui), town = createTownWindow(ui);
   /** M, and the button. Every country has its map; in the Proving Field there is nothing to draw. */
   const openMap = (): void => {
     if (g.state.world) ui.windows.toggle('map');
@@ -143,14 +148,15 @@ export const createHud: CreateModule = (g): GameModule => {
   const sign = createSign(ui, signAt, stack, announcer, () => siege.here || boss.shown || moments.ending);
   const player = createPlayerFrame(ui), bank = createBankWindow(ui);
   const bar = div('hb', layers.dock), hotbar = createHotbar(ui, bar, interrupt), quick = createQuickSlots(ui, bar);
+  const townSign = createTownSign(ui, signAt, stack, announcer);
   const parts: Part[] = [
     interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, quick, createXpBar(ui), createCastBar(ui),
-    createPrompt(ui), announcer, compass, boss, siege, sign, createAreaSign(ui, signAt, stack, announcer), createMinimap(ui, corner, tracking, openMap), createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, quick), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createLogWindow(ui, tracking, openMap), createMenu(ui, openMap),
+    createPrompt(ui), announcer, compass, boss, siege, sign, townSign, createAreaSign(ui, signAt, stack, announcer, () => townSign.shown), createMinimap(ui, corner, tracking, openMap), createTracker(ui, questList, tracking), createTownWork(ui, questList, town.open), moments, chat, createGuide(ui), createRumors(ui), createPerf(ui), death,
+    createCharacterWindow(ui), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, quick), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, folk, town, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createLogWindow(ui, tracking, openMap), createMenu(ui, openMap, town.open),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
-  off.push(installKeys(ui, { chat, death, quick, bindings, dialogs: { offers, talk, shop, trainer, ways }, map: openMap }));
+  off.push(installKeys(ui, { chat, death, quick, bindings, dialogs: { offers, talk, shop, trainer, ways, folk }, map: openMap, town: town.open }));
 
   const online = flagOf(root, 'is-offline'), calm = flagOf(root, 'is-calm'), deadFlag = flagOf(root, 'is-dead');
   return {

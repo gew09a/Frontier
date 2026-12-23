@@ -8,7 +8,7 @@ import { inLot, type Layer } from './layer.ts';
 import type { Pt } from './plan/ground.ts';
 import type { Ring, Street, TownPlan } from './plan/plan.ts';
 import { evenly, pointOn } from './plan/streets.ts';
-import type { SettlementState } from './types.ts';
+import type { LayoutState } from './layout.ts';
 
 /** What is not a house: lamps, bridges, walls, the waterfront and the fields. */
 export interface Post extends Pt { yaw: number }
@@ -29,7 +29,7 @@ export function lamps(t: Layer, plan: TownPlan, stage: number): void {
 const nearTo = (pts: readonly Pt[], p: Pt): number => { let best = Infinity; for (const q of pts) best = Math.min(best, Math.hypot(q.x - p.x, q.z - p.z)); return best; };
 
 /** Logs or stones along a line of the plan. The old town keeps its wall when the city builds a bigger one. */
-export function wall(t: Layer, ring: Ring, plan: TownPlan, s: Pick<SettlementState, 'stage' | 'built' | 'works'>, posts: Post[]): void {
+export function wall(t: Layer, ring: Ring, plan: TownPlan, s: Pick<LayoutState, 'stage' | 'built' | 'works'>, posts: Post[]): void {
   const { stage } = s, has = (k: BuildingId): boolean => s.built.some((b) => b.kind === k), outer = ring.from === 6, stone = has('bulwark'), going = s.works.find((w) => w.kind === 'palisade' || w.kind === 'bulwark');
   if (stage < ring.from) return;
   if (outer ? !stone : !has('palisade')) {

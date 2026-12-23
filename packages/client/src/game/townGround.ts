@@ -16,6 +16,9 @@ const SIGHT_M = 2000;
 /** Close to a place that is not there yet, milliseconds a frame may take for it. Further away it must not be felt. */
 const NEAR_M = 160, HURRY_MS = 26, QUIET_MS = 3;
 
+/** How far its houses go, once they are there; before that, how far they may. */
+export const townRadius = (t: Pick<WireTown, 'id' | 'stage'>): number => Math.max(16, (townGround.layoutOf(t.id)?.radius ?? STAGE_DEFS[t.stage]!.houses) + 6);
+
 const all = new Map<string, Spot>(), watching = new Set<Watcher>();
 const reach = (s: LayoutState): number => 60 + STAGE_DEFS[s.stage]!.houses;
 const tell = (id: string, l: TownLayout | null): void => { landBuilt(`town:${id}`, l && l.stage > 0 ? townBuilt(l) : null); for (const w of watching) w(id, l); };

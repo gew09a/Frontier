@@ -1,0 +1,118 @@
+/* Settlements: the book of one of them, its plan, the notice board, and what the map says about them. */
+.win--town { left: 50%; top: 50%; translate: -50% -50%; }
+.win--town .win__body { padding: 10px; }
+.town { display: flex; gap: 14px; }
+.town__left { flex: none; }
+.town__right { width: 372px; height: 526px; display: flex; flex-direction: column; min-height: 0; }
+.town.is-free .town__right { width: 460px; height: auto; max-height: 526px; }
+.town__tabs { flex: none; display: flex; gap: 3px; margin-bottom: 9px; border-bottom: 2.5px solid var(--ink); }
+.hud .town__tab { padding: 5px 9px 4px; font: 700 13px/1.2 var(--sans); color: var(--on-parch-dim); border: 2.5px solid transparent; border-bottom: 0; white-space: nowrap; }
+.hud .town__tab:hover { background: var(--dip-hi); }
+.hud .town__tab.is-chosen { color: #1c0f05; background: var(--pick); border-color: var(--ink); }
+.town__page { flex: 1; min-height: 0; overflow-y: auto; padding-right: 5px; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; }
+.town__h { margin: 13px 0 5px; }
+.town__top { display: flex; align-items: center; gap: 12px; }
+.town__emblem { flex: none; width: 58px; height: 58px; }
+.town__stage { font: 700 23px/1.1 var(--serif); }
+.town__who { color: var(--on-parch-dim); }
+.town__bar { height: 13px; margin: 9px 0 0; border: 2.5px solid var(--ink); background: #7c6a48; }
+.town__bar > div { height: 100%; width: calc(var(--f, 0) * 100%); background: linear-gradient(#ffe39a 0 40%, #e2a53a 40%); }
+.town__outlook { margin: 7px 0 0; font: 400 14.5px/1.4 var(--serif); }
+.town__outlook.is-bad { color: var(--ink-bad); font-weight: 700; } .town__outlook.is-good { color: var(--ink-good); }
+.town__hint { margin-top: 3px; font-size: 13px; line-height: 1.3; font-weight: 400; color: var(--on-parch-dim); min-height: 1px; }
+.town__facts { margin-top: 9px; display: grid; gap: 2px; border-top: 2px solid var(--parch-lo); padding-top: 7px; }
+.town__fact { display: flex; justify-content: space-between; gap: 12px; }
+.town__k { color: var(--on-parch-dim); } .town__v { text-align: right; }
+.town__fact.is-big .town__v { font-size: 19px; }
+.town .coins { color: inherit; }
+.town__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 9px; margin-top: 9px; }
+.town__acts:empty { display: none; }
+.town__claim { display: grid; gap: 9px; margin: 11px 0; padding: 10px 11px; background: var(--dip); border: 2.5px solid var(--ink); font: 400 15px/1.4 var(--serif); }
+.hud .town__claim .btn--big { font-size: 18px; padding: 8px 14px 10px; }
+.town .btn .coins { display: inline-flex; margin-left: 5px; color: #160b04; }
+.hud .town .btn:disabled { filter: grayscale(.7) brightness(.86); cursor: default; }
+.town__home { color: var(--ink-good); flex: 1; }
+.town__give { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; }
+.town__give > div:first-child:not(.coins) { flex-basis: 100%; }
+.town__news { display: grid; gap: 4px; }
+.town__line { display: grid; grid-template-columns: 104px 1fr; gap: 9px; font: 400 14px/1.35 var(--serif); }
+.town__ago { font: 400 12.5px/1.5 var(--sans); color: var(--on-parch-dim); }
+.town__none { margin-top: 9px; font: 400 14.5px/1.4 var(--serif); font-style: italic; color: var(--on-parch-dim); }
+.town__purse { display: flex; align-items: center; gap: 9px; padding-bottom: 8px; border-bottom: 2px solid var(--parch-lo); }
+.town__hands { margin-left: auto; font-size: 13px; color: var(--on-parch-dim); }
+.town__list { display: grid; gap: 3px; margin-top: 8px; }
+.hud .build { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; padding: 5px 9px; text-align: left; background: var(--dip-hi); border: 2.5px solid transparent; border-left: 6px solid var(--parch-lo); }
+.hud .build:hover { background: var(--dip); }
+.hud .build.is-chosen { background: var(--pick); border-color: var(--ink); }
+.build__name { font: 700 16px/1.2 var(--serif); }
+.build__note { font-size: 13px; color: var(--on-parch-dim); }
+.build__bar { grid-column: 1 / 3; margin-top: 3px; height: 10px; }
+.hud .build.is-open { border-left-color: #3f7a2a; } .hud .build.is-works { border-left-color: #d8962c; } .hud .build.is-harmed, .hud .build.is-shut { border-left-color: #a3301f; }
+.hud .build.is-can { border-left-color: #1f8a83; }
+.build:is(.is-later, .is-no) .build__name { font-weight: 400; color: var(--on-parch-dim); }
+.build__more { margin: 0 0 6px; padding: 7px 10px 9px; background: var(--parch-hi); border: 2.5px solid var(--ink); border-top: 0; margin-top: -3px; }
+.build__does { font: 400 15px/1.4 var(--serif); }
+.build__facts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 5px; font-size: 13px; color: var(--on-parch-dim); }
+.build__facts .coins { color: var(--on-parch); margin-right: 6px; }
+.build__pick { font-size: 13px; font-weight: 400; color: var(--on-parch-dim); }
+.renown { margin-top: 9px; padding: 8px 11px 10px; background: var(--dip-hi); border: 2.5px solid var(--parch-lo); }
+.renown.is-on { border-color: var(--ink); background: var(--parch-hi); }
+.renown__top { display: flex; justify-content: space-between; align-items: center; }
+.renown__name { font: 700 18px/1.2 var(--serif); }
+.renown__pips { display: flex; gap: 5px; } .renown__pips > div { width: 15px; height: 15px; rotate: 45deg; border: 2.5px solid var(--ink); background: #8d7a55; }
+.renown__pips > .is-done { background: #ffcf52; } .renown__pips > .is-now { background: linear-gradient(135deg, #ffcf52 50%, #8d7a55 50%); }
+.renown__has { margin-top: 4px; color: var(--ink-good); } .renown__next { margin-top: 3px; font-weight: 400; font-size: 13.5px; color: var(--on-parch-dim); }
+.town__tax { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 10px; margin-top: 11px; }
+.town__people { display: grid; gap: 4px; margin-top: 5px; }
+.town__person { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hud .town .btn { padding: 4px 11px 5px; font-size: 13.5px; }
+.hud .town .btn--big { font-size: 18px; padding: 8px 16px 10px; }
+.town__name { display: flex; gap: 8px; margin-top: 5px; }
+.town__name .field { flex: 1; min-width: 0; padding: 6px 9px; font: 700 16px/1.2 var(--serif); color: var(--on-parch); background: var(--parch-hi); border: 2.5px solid var(--ink); pointer-events: auto; }
+.town__name .field::placeholder { font-weight: 400; font-style: italic; color: var(--on-parch-dim); }
+
+/* ── The plan ── */
+.plan { position: relative; overflow: hidden; background: #cbbb92; border: 3px solid var(--ink); }
+.plan::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 46px rgb(62 36 14 / .5), inset 0 0 0 3px rgb(62 36 14 / .4); }
+.plan.is-blank::before { content: "Nobody has drawn a plan of it from here."; position: absolute; inset: 0; display: grid; place-items: center; font: 400 17px/1.3 var(--serif); font-style: italic; color: var(--on-parch-dim); }
+.plan__ground { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plan__sheet { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plan__sheet path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.plan__sheet .plan__square { fill: #dccba0; stroke: #6d5030; stroke-width: .5; }
+.plan__verge { stroke: #7b5c38; opacity: .75; } .plan__street { stroke: #d9c391; } .plan__street.is-2 { stroke: #d3c5ab; }
+.plan__house rect { fill: #9c5b3a; stroke: #2a1710; stroke-width: .55; } .plan__sheet .plan__ridge { stroke: #e0a878; stroke-width: .5; opacity: .8; }
+.plan__wall rect { fill: #4a3b34; stroke: #1d1312; stroke-width: .4; } .plan__water rect { fill: #8a6a44; stroke: #2a1710; stroke-width: .3; }
+.plan__field rect { fill: #b79c55; stroke: #7b5c38; stroke-width: .3; }
+.plan__lot { fill: rgb(31 138 131 / .34); stroke: #0f5f5a; stroke-width: 1; stroke-dasharray: 2.500 1.500; cursor: pointer; pointer-events: auto; }
+.plan__lot:hover { fill: rgb(31 138 131 / .6); } .plan__lot.is-chosen { fill: rgb(255 206 74 / .75); stroke: #1b1322; stroke-dasharray: none; }
+.plan__names, .plan__me { position: absolute; left: 0; top: 0; pointer-events: none; }
+.plan__name { position: absolute; white-space: nowrap; font: 700 12.5px/1 var(--serif); color: #1c0e06; -webkit-text-stroke: 3.500px rgb(232 217 178 / .92); paint-order: stroke fill; }
+.plan__name.is-works { font-style: italic; color: #7a4a05; } .plan__name.is-harmed, .plan__name.is-shut { color: #8a1424; }
+.plan__me::before { content: ""; position: absolute; left: -7px; top: -9px; border: 7px solid transparent; border-bottom: 15px solid #fff6da; border-top: 0; filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(0 1px 1px var(--ink)); }
+
+/* ── Notices ── */
+.notice { margin-top: 8px; padding: 8px 11px 9px; background: var(--parch-hi); border: 2.5px solid var(--ink); box-shadow: 2px 3px 0 rgb(74 42 20 / .3); }
+.notice:nth-child(3n + 1) { rotate: -.35deg; } .notice:nth-child(3n) { rotate: .3deg; }
+.notice.is-ready { background: linear-gradient(#f2dc9a, #e6c877); } .notice.is-again { opacity: .62; }
+.notice__top { display: flex; align-items: center; gap: 8px; }
+.notice__mark { width: 20px; height: 20px; flex: none; } .notice__mark:not([class*=ic]) { display: none; }
+.notice__name { flex: 1; font: 700 17px/1.2 var(--serif); }
+.notice__level { font-size: 12.5px; } .notice__level.con-hard, .notice__level.con-deadly { color: var(--ink-bad); }
+.notice__text { margin: 3px 0 5px; font: 400 14.5px/1.38 var(--serif); }
+.notice__goal { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--on-parch-dim); }
+.notice__count { font: 700 16px/1 var(--serif); color: var(--on-parch); }
+.notice__foot { display: flex; align-items: center; gap: 12px; margin-top: 7px; } .notice__foot .btn { margin-left: auto; }
+.notice__xp { font-size: 13px; color: var(--on-parch-dim); }
+
+/* ── Talking, and the sign ── */
+.win--folk { left: 16px; top: 66px; width: 424px; }
+.folk__fare { grid-column: 4; }
+.hud:has(.win--folk:not([hidden])) :is(.guide, .chat) { visibility: hidden; }
+
+/* ── On the map of the land ── */
+.land__towns path { stroke-linejoin: round; }
+.land__country { fill: rgb(214 138 38 / .13); stroke: #6b3410; stroke-dasharray: 7 4; opacity: .85; }
+.land__country.is-mine { fill: rgb(31 138 131 / .2); stroke: #0c5a55; }
+.hud .land__town { position: absolute; left: 0; top: 0; pointer-events: auto; }
+.land__town .land__art { filter: drop-shadow(0 2px 1px rgb(27 19 34 / .6)); }
+.land__town .land__site { color: #5c1e08; font-size: 14.5px; } .land__town.is-mine .land__site { color: #0c4a45; }

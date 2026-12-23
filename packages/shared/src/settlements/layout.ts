@@ -10,7 +10,7 @@ import type { Pt } from './plan/ground.ts';
 import { planOf, planWithin, type Street, type TownPlan } from './plan/plan.ts';
 import { lengthOf, pointOn } from './plan/streets.ts';
 import type { Stage } from './stages.ts';
-import type { SettlementState } from './types.ts';
+import type { SettlementState, WorksState } from './types.ts';
 
 /**
  * What stands in a settlement, piece by piece: a pure function of its plan, its stage and what has been built.
@@ -33,7 +33,7 @@ export interface TownLayout {
   /** How far from the middle the place reaches. */
   radius: number;
 }
-export type LayoutState = Pick<SettlementState, 'id' | 'x' | 'z' | 'yaw' | 'region' | 'stage' | 'built' | 'works' | 'origin'>;
+export type LayoutState = Pick<SettlementState, 'id' | 'x' | 'z' | 'yaw' | 'region' | 'stage' | 'built' | 'origin'> & { works: readonly Pick<WorksState, 'kind' | 'lot'>[] };
 
 /** Everything about the looks of a place. The same key: the same place, stone by stone. */
 export const layoutKey = (s: Pick<LayoutState, 'stage' | 'built' | 'works'>): string => `${s.stage}|${s.built.map((b) => `${b.kind}@${b.lot}${b.harmed ? '!' : ''}`).sort().join(',')}|${s.works.map((w) => `${w.kind}@${w.lot}`).sort().join(',')}`;

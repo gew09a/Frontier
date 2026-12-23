@@ -83,7 +83,7 @@ export function createActors(d: ActorsDeps): Actors {
       // Already dead when we first see it: lie there, do not fall over again.
       if (e.state === 'dead') { view.setDead(true, true); e.shownState = 'dead'; }
       // In the frontier the waystone is a building already; this one is only there to be clicked.
-      if (e.def === 'waystone' && state.zone === 'frontier') view.object.visible = false;
+      if ((e.def === 'waystone' && state.zone === 'frontier') || e.meta.ghost === true) view.object.visible = false;
       scene.add(view.object);
       return view;
     } catch (err) {

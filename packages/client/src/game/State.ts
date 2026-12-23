@@ -2,8 +2,9 @@ import {
   AREAS, CLASSES, ENEMIES, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, nodeAt, placeAt, placeReach,
   ON_FOOT, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
-import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, SceneView, ShopView, TaleView, WorldView } from '../contracts.ts';
+import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
+import { townRadius } from './townGround.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
 
 /** Client entity plus the bookkeeping only the game core touches. */
@@ -43,6 +44,7 @@ export interface GameEntity extends ClientEntity {
 }
 
 const NO_QUESTS: QuestView = { log: [], carrying: null };
+const NO_TOWNS: TownsView = { all: new Map(), book: null, work: [] };
 const NO_TALES: TaleView = { log: [], done: new Set() };
 const NO_SCENES: ReadonlyMap<string, SceneView> = new Map();
 /** How far past a node's border you go before it lets go of you, and how much nearer another one must be to take over. */
@@ -80,6 +82,8 @@ export class GameState implements ClientState {
   seen: ReadonlySet<PlaceId> = new Set();
   scenes: ReadonlyMap<string, SceneView> = NO_SCENES;
   ways: ReadonlySet<string> = new Set();
+  towns: TownsView = NO_TOWNS;
+  town: string | null = null;
   shop: ShopView | null = null;
   trainer: number | null = null;
   area: PlaceId | null = null;
@@ -126,6 +130,8 @@ export class GameState implements ClientState {
     this.seen = new Set();
     this.scenes = NO_SCENES;
     this.ways = new Set();
+    this.towns = NO_TOWNS;
+    this.town = null;
     this.shop = null;
     this.trainer = null;
     this.area = null;
@@ -138,6 +144,7 @@ export class GameState implements ClientState {
   /** Which node am I in? Sticky, or a banner would flicker for someone fighting on the border. */
   locate(): void {
     const me = this.me;
+    this.town = me && this.zone === 'continent' ? this.townNow(me.x, me.z) : null;
     this.area = !me ? null : this.zone === 'briarvale' ? this.areaNow(me.x, me.z) : this.zone === 'continent' ? this.placeNow(me.x, me.z) : null;
     if (!me || this.zone !== 'frontier') { this.currentNode = null; return; }
     const here = nodeAt(me.x, me.z), cur = this.currentNode;
@@ -148,6 +155,22 @@ export class GameState implements ClientState {
       if (away < NODES[cur].influence + BORDER_M && other > away - BORDER_M) return;
     }
     this.currentNode = here;
+  }
+
+  private townNow(x: number, z: number): string | null {
+    for (const t of this.towns.all.values()) {
+      const r = townRadius(t) + (t.id === this.town ? BORDER_M : 0), dx = t.x - x, dz = t.z - z;
+      if (dx * dx + dz * dz < r * r) return t.id;
+    }
+    return null;
+  }
+
+  setTowns(m: Extract<ServerMsg, { t: 'towns' }>): { id: string; from: number | null; to: number }[] {
+    const all = new Map(m.full ? undefined : this.towns.all), changes: { id: string; from: number | null; to: number }[] = [];
+    for (const t of m.towns) { const old = this.towns.all.get(t.id); changes.push({ id: t.id, from: old?.stage ?? null, to: t.stage }); all.set(t.id, t); }
+    for (const id of m.gone ?? []) if (all.delete(id)) changes.push({ id, from: this.towns.all.get(id)?.stage ?? null, to: 0 });
+    this.towns = { ...this.towns, all };
+    return changes;
   }
 
   private areaNow(x: number, z: number): AreaId | null {

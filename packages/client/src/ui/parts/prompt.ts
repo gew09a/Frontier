@@ -4,7 +4,7 @@ import { promptText } from '../logic/quests.ts';
 import type { Part, Ui } from '../ui.ts';
 
 /** Windows that come from pressing F. */
-const TALKING = ['offers', 'talk', 'shop', 'trainer', 'bank'] as const;
+const TALKING = ['offers', 'talk', 'shop', 'trainer', 'bank', 'folk', 'town'] as const;
 
 /** "F  Talk to Elder Maren": says what the interact key would do right now. */
 export function createPrompt(ui: Ui): Part {
