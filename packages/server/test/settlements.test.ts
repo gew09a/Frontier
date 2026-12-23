@@ -21,7 +21,8 @@ import { checkStewards, countDeed, folkOf, forceStage, forgetCharacter, passTime
 import type { Town, TownChange, Towns } from '../src/world/settlements/types.ts';
 import { boardAt } from '../src/world/settlements/work.ts';
 
-beforeAll(() => { installRealLand(); });
+// The first world of a process works out where every region has its things. That is no part of any test here.
+beforeAll(() => { installRealLand(); surveyRealm(); }, 300_000);
 
 const HOLLOW = 'hollowdown_founding';
 interface Game { world: World; zone: Zone; w: Towns; saves: { change: TownChange; characters: readonly string[] }[]; step(ticks?: number): void; join(name: string, at: { x: number; z: number }, coins?: number): PlayerEntity }
@@ -100,7 +101,7 @@ describe('a place that nobody runs', () => {
 describe('a charter', () => {
   /** Somewhere the land allows it, whatever it looks like today. */
   let spot = { x: 0, z: 0 };
-  beforeAll(() => { surveyRealm(); for (let x = -4200; x < 4200; x += 90) for (let z = -4200; z < 4200; z += 90) if (canFound(x, z, foundingSites().map((s) => ({ id: s.id, x: s.x, z: s.z, stage: 3 as Stage, name: s.id }))).ok && !heldByRegion(x, z)) { spot = { x, z }; return; } throw new Error('no room anywhere'); }, 300_000);
+  beforeAll(() => { for (let x = -4200; x < 4200; x += 90) for (let z = -4200; z < 4200; z += 90) if (canFound(x, z, foundingSites().map((s) => ({ id: s.id, x: s.x, z: s.z, stage: 3 as Stage, name: s.id }))).ok && !heldByRegion(x, z)) { spot = { x, z }; return; } throw new Error('no room anywhere'); });
   it('costs, and wants ground, distance and a name', () => {
     const g = game(), p = g.join('Ann', spot, 100);
     expect(act(g, p, { k: 'found', name: 'New Haven' })).toContain('That costs');

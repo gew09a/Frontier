@@ -29,15 +29,18 @@ const wrong = (r: { success: boolean; error?: z.ZodError | undefined }): string 
 
 interface Row { id: string; origin: 'site' | 'charter'; x: number; z: number; yaw: number; region: string; name: string; stage: number; xp: number; treasury: number; steward: string | null; state: z.infer<typeof rest>; /** The steward still exists. */ here: boolean }
 
+/** A deleted character keeps their rows, like everything else of theirs (see characters.ts, `remove`), but counts for nothing here any more. */
+const living = (row: string): string => `exists (select 1 from characters c where c.id = ${row}.character_id and c.deleted_at is null)`;
+
 export async function readSettlements(sql: Sql, log: (line: string) => void): Promise<TownChange> {
-  const towns = sift((await sql<Row>('select s.id, origin, x, z, yaw, region, s.name, stage, xp, treasury, steward, state, exists (select 1 from characters c where c.id = s.steward) as here from settlements s order by s.id')).rows,
+  const towns = sift((await sql<Row>('select s.id, origin, x, z, yaw, region, s.name, stage, xp, treasury, steward, state, exists (select 1 from characters c where c.id = s.steward and c.deleted_at is null) as here from settlements s order by s.id')).rows,
     (r) => ((REGION_IDS as readonly string[]).includes(r.region) ? wrong(rest.safeParse(r.state)) : `region: there is no ${r.region}`));
   // What its people have done there stays: whoever repairs the row and puts it back finds everything as it was.
   await quarantine(sql, 'settlements', towns.bad.map((b) => ({ key: b.row.id, problem: b.problem })), null, log);
-  const deeds = (await sql<DeedRecord>('select settlement as town, character_id as "characterId", name, total, day, today from settlement_deeds')).rows;
-  const folk = sift((await sql<FolkRecord>('select character_id as "characterId", home, tasks, done from settlement_folk')).rows, (r) => wrong(tasks.safeParse(r.tasks)) ?? wrong(done.safeParse(r.done)));
+  const deeds = (await sql<DeedRecord>('select settlement as town, character_id as "characterId", name, total, day, today from settlement_deeds d where ' + living('d'))).rows;
+  const folk = sift((await sql<FolkRecord>('select character_id as "characterId", home, tasks, done from settlement_folk f where ' + living('f'))).rows, (r) => wrong(tasks.safeParse(r.tasks)) ?? wrong(done.safeParse(r.done)));
   await quarantine(sql, 'settlement_folk', folk.bad.map((b) => ({ key: b.row.characterId, problem: b.problem })), null, log);
-  const living = new Set((await sql<{ id: string }>('select id from characters where id::text in (select jsonb_array_elements(state -> \'helpers\') ->> \'id\' from settlements)')).rows.map((r) => r.id));
+  const alive = new Set((await sql<{ id: string }>('select id from characters where deleted_at is null and id::text in (select jsonb_array_elements(state -> \'helpers\') ->> \'id\' from settlements)')).rows.map((r) => r.id));
   return {
     gone: [], deeds, folk: folk.good,
     towns: towns.good.map((r): SettlementState => {
@@ -47,7 +50,7 @@ export async function readSettlements(sql: Sql, log: (line: string) => void): Pr
         peak: s.peak as Stage, pulse: s.pulse, founder: s.founder, foundedAt: s.foundedAt, tax: s.tax, owed: s.owed, works: s.works, policy: s.policy, study: s.study, news: s.news,
         built: s.built.map(({ kind, lot: at, shut, harmed }) => ({ kind, lot: at, ...(shut ? { shut } : {}), ...(harmed ? { harmed } : {}) })),
         // Deleted while no server was running, or by hand.
-        steward: r.here ? s.steward : null, helpers: s.helpers.filter((h) => living.has(h.id)),
+        steward: r.here ? s.steward : null, helpers: s.helpers.filter((h) => alive.has(h.id)),
       };
     }),
   };
@@ -77,14 +80,14 @@ export async function writeSettlements(sql: Sql, c: TownChange): Promise<void> {
     await sql(
       `insert into settlement_deeds (settlement, character_id, name, total, day, today)
        select town, "characterId", name, total, day, today from jsonb_to_recordset($1::jsonb) as d(town text, "characterId" uuid, name text, total double precision, day integer, today double precision)
-       where exists (select 1 from characters where characters.id = "characterId")
+       where exists (select 1 from characters where characters.id = "characterId" and deleted_at is null)
        on conflict (settlement, character_id) do update set name = excluded.name, total = excluded.total, day = excluded.day, today = excluded.today, updated_at = now()`, [JSON.stringify(c.deeds)]);
   }
   if (c.folk.length > 0) {
     await sql(
       `insert into settlement_folk (character_id, home, tasks, done)
        select "characterId", home, tasks, done from jsonb_to_recordset($1::jsonb) as f("characterId" uuid, home text, tasks jsonb, done jsonb)
-       where exists (select 1 from characters where characters.id = "characterId")
+       where exists (select 1 from characters where characters.id = "characterId" and deleted_at is null)
        on conflict (character_id) do update set home = excluded.home, tasks = excluded.tasks, done = excluded.done, updated_at = now()`, [JSON.stringify(c.folk)]);
   }
 }
