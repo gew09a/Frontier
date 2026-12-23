@@ -1,4 +1,4 @@
-import { GEAR_SLOTS, type AreaId, type ClassId, type GearSlot, type InventoryState, type ItemInstance, type Known } from '@frontier/shared';
+import { GEAR_SLOTS, emptyGear, type ActionBar, type AreaId, type ClassId, type GearSlot, type InventoryState, type ItemInstance, type Known, type Talents } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import type { QuestLogState, RewardRecord } from '../world/types.ts';
 import type { TaleLog } from '../world/vale/tales.ts';
@@ -25,6 +25,9 @@ export interface CharacterState {
   seen: readonly AreaId[];
   /** Waystones of the continent. The same. */
   ways: readonly string[];
+  /** Shared and replaced as wholes, both. Bar: null while they have never arranged it. */
+  talents: Talents;
+  bar: ActionBar | null;
   /** Rewards from the time away that have been paid since entering the world. Replaced as a whole. */
   claimed: readonly string[];
 }
@@ -43,6 +46,8 @@ export interface LoadedCharacter {
   rewards: readonly WaitingReward[];
   /** The places in the bag or the bank are not counted through in the database, as they are in `state`. The first save has to write them all. */
   gaps?: boolean;
+  /** Their talents did not add up any more and are forgotten: they should be told. */
+  forgot?: boolean;
   state: CharacterState;
 }
 
@@ -50,29 +55,31 @@ export function captureState(p: PlayerEntity): CharacterState {
   return {
     level: p.level, xp: Math.round(p.self.xp), zone: p.zoneId,
     at: { x: p.move.x, z: p.move.z, yaw: Math.atan2(Math.sin(p.move.yaw), Math.cos(p.move.yaw)) },
-    hp: p.state === 'dead' ? 0 : p.hp, resource: p.self.res, inv: p.inv, bank: p.bank, quests: p.quests, tales: p.tales, skills: p.skills, seen: p.seen, ways: p.ways, claimed: p.claimedRewards,
+    hp: p.state === 'dead' ? 0 : p.hp, resource: p.self.res, inv: p.inv, bank: p.bank, quests: p.quests, tales: p.tales, skills: p.skills, seen: p.seen, ways: p.ways, talents: p.talents, bar: p.barSaved ? p.self.bar : null, claimed: p.claimedRewards,
   };
 }
 
 /** Anything worth a periodic save. Standing still and full costs nothing. */
 export function hasChanged(a: CharacterState, b: CharacterState): boolean {
-  return a.level !== b.level || a.inv !== b.inv || a.bank !== b.bank || a.quests !== b.quests || a.tales !== b.tales || a.skills !== b.skills || a.seen !== b.seen || a.ways !== b.ways || a.claimed !== b.claimed || a.xp !== b.xp || a.zone !== b.zone || (a.hp === 0) !== (b.hp === 0)
+  return a.level !== b.level || a.inv !== b.inv || a.bank !== b.bank || a.quests !== b.quests || a.tales !== b.tales || a.skills !== b.skills || a.seen !== b.seen || a.ways !== b.ways || a.talents !== b.talents || a.bar !== b.bar || a.claimed !== b.claimed || a.xp !== b.xp || a.zone !== b.zone || (a.hp === 0) !== (b.hp === 0)
     || Math.abs((a.hp ?? 0) - (b.hp ?? 0)) >= 1 || Math.abs((a.resource ?? 0) - (b.resource ?? 0)) >= 1
     || !a.at || !b.at || Math.hypot(a.at.x - b.at.x, a.at.z - b.at.z) > 0.01 || Math.abs(a.at.yaw - b.at.yaw) > 0.01;
 }
 
 /** Everything a character owns. */
 export interface Belongings { inv: InventoryState; bank: readonly ItemInstance[] }
-export type ItemPlace = { location: 'bag' | 'bank'; bag_pos: number } | { location: 'gear'; bag_pos: null };
-export type ItemRow = ItemInstance & ItemPlace;
+export type ItemPlace = { location: 'bag' | 'bank'; bag_pos: number; gear_place: null } | { location: 'gear'; bag_pos: null; gear_place: GearSlot };
+/** As in the table: what an item only sometimes has is null there. */
+export type ItemRow = Omit<ItemInstance, 'bound' | 'unique'> & { bound: boolean; unique_id: string | null } & ItemPlace;
 
+export const itemRow = ({ bound, unique, ...i }: ItemInstance, place: ItemPlace): ItemRow => ({ ...i, bound: bound ?? false, unique_id: unique ?? null, ...place });
 function* rowsOf({ inv, bank }: Belongings): Generator<ItemRow> {
-  for (const [i, item] of inv.bag.entries()) yield { ...item, location: 'bag', bag_pos: i };
-  for (const slot of GEAR_SLOTS) {
-    const item = inv.gear[slot];
-    if (item) yield { ...item, location: 'gear', bag_pos: null };
+  for (const [i, item] of inv.bag.entries()) yield itemRow(item, { location: 'bag', bag_pos: i, gear_place: null });
+  for (const place of GEAR_SLOTS) {
+    const item = inv.gear[place];
+    if (item) yield itemRow(item, { location: 'gear', bag_pos: null, gear_place: place });
   }
-  for (const [i, item] of bank.entries()) yield { ...item, location: 'bank', bag_pos: i };
+  for (const [i, item] of bank.entries()) yield itemRow(item, { location: 'bank', bag_pos: i, gear_place: null });
 }
 
 export interface ItemChanges {
@@ -91,8 +98,8 @@ export function diffItems(stored: Belongings | null, now: Belongings): ItemChang
   for (const row of rowsOf(now)) {
     const old = before.get(row.uid);
     before.delete(row.uid);
-    // An item never changes after it dropped; only its place does.
-    if (old && old.location === row.location && old.bag_pos === row.bag_pos) continue;
+    // After it dropped, only two things about an item ever change: where it is, and that it now belongs to somebody.
+    if (old && old.location === row.location && old.bag_pos === row.bag_pos && old.gear_place === row.gear_place && old.bound === row.bound) continue;
     if (old) remove.push(row.uid);
     put.push(row);
   }
@@ -100,8 +107,8 @@ export function diffItems(stored: Belongings | null, now: Belongings): ItemChang
 }
 
 export function belongingsFrom(rows: readonly ItemRow[]): Belongings {
-  const gear: Record<GearSlot, ItemInstance | null> = { weapon: null, armor: null, trinket: null };
-  for (const row of rows) if (row.location === 'gear') gear[row.slot] = instance(row);
+  const gear = emptyGear();
+  for (const row of rows) if (row.location === 'gear') gear[row.gear_place] = instance(row);
   return { inv: { bag: inOrder(rows, 'bag').map(instance), gear, total: {}, coins: 0, goods: {} }, bank: inOrder(rows, 'bank').map(instance) };
 }
 export const inventoryFrom = (rows: readonly ItemRow[]): InventoryState => belongingsFrom(rows).inv;
@@ -109,4 +116,6 @@ const inOrder = (rows: readonly ItemRow[], where: 'bag' | 'bank'): ItemRow[] => 
 /** Something is missing in between: see LoadedCharacter.gaps. */
 export const hasGaps = (rows: readonly ItemRow[]): boolean => (['bag', 'bank'] as const).some((where) => inOrder(rows, where).some((r, i) => r.bag_pos !== i));
 
-const instance = ({ uid, base, name, slot, rarity, ilvl, stats }: ItemRow): ItemInstance => ({ uid, base, name, slot, rarity, ilvl, stats });
+const instance = ({ uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id }: ItemRow): ItemInstance => ({
+  uid, base, name, slot, rarity, ilvl, req, stats, look, bind, ...(bound ? { bound } : {}), ...(unique_id ? { unique: unique_id } : {}),
+});

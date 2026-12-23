@@ -131,6 +131,8 @@ function intern(use: InteractMeta['use'], ms = 0, quest: InteractMeta['quest'] =
 
 /** Asked for every object in view of every player, every tick: the common answers are ready made. */
 const NOTHING = intern(null), TALK = intern('talk'), WAYSTONE = intern('travel', 0, null, { prompt: 'Lay a hand on the waystone' });
+/** Hounds: whose they are. The same object every time, because snapshots compare by reference. */
+const leads = new WeakMap<NpcEntity, Record<string, string | number | boolean | null>>();
 
 export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> {
   switch (e.role) {
@@ -142,6 +144,7 @@ export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<
     case 'waystone': return e.to ? intern('travel', 0, null, { prompt: e.to.prompt }) : e.way !== null ? WAYSTONE : NOTHING;
     case 'person': { const d = e.person!; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(p, d).join() }); }
     case 'thing': return canWorkOn(p, e) ? intern('work', e.thing!.ms, null, { prompt: e.thing!.verb }) : NOTHING;
+    case 'companion': { let m = leads.get(e); if (!m) leads.set(e, m = { ...NOTHING, owner: e.pack!.owner }); return m; }
     default: return NOTHING;
   }
 }

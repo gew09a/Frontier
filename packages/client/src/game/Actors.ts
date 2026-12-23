@@ -9,6 +9,8 @@ import type { GameEntity, GameState } from './State.ts';
 /** Building a character takes a few ms; spread a crowd over several frames. */
 const VIEWS_PER_FRAME = 2;
 const FOOTSTEP_RANGE = 24;
+/** Wings carry further than boots. */
+const WINGBEAT_RANGE = 45;
 /** A shove is over in a blink; longer and it reads as the server moving the body. */
 const KNOCK_HALF_LIFE_S = 0.055;
 /**
@@ -75,7 +77,9 @@ export function createActors(d: ActorsDeps): Actors {
     try {
       // Players keep their look across sessions; enemies vary per instance.
       const seed = hashString(e.kind === 'player' ? e.name : `${e.def}:${e.id}`);
-      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level });
+      // My own clothes are made at once: the first thing I see must not be an empty meadow. Everybody else's in slices.
+      const view = d.createCharacter({ kind: e.kind, def: e.def, seed, scale: e.scale, level: e.level, ...(e.kind === 'player' ? { gear: e.net.gear ?? null, later: !e.isSelf } : {}) });
+      e.shownGear = e.net.gear;
       view.object.position.set(e.x, e.y, e.z);
       view.object.rotation.y = e.yaw;
       // Already dead when we first see it: lie there, do not fall over again.
@@ -119,6 +123,8 @@ export function createActors(d: ActorsDeps): Actors {
     if (stunned !== e.shownStun) { e.shownStun = stunned; v.setStunned(stunned); }
     const carrying = e.isSelf ? state.quests.carrying !== null : e.meta.carrying === true;
     if (carrying !== e.shownCarry) { e.shownCarry = carrying; v.setCarrying?.(carrying); }
+    // The server sends the whole outfit anew when any of it changes, so comparing the object is enough.
+    if (e.net.gear !== e.shownGear) { e.shownGear = e.net.gear; v.setGear?.(e.net.gear ?? null); }
     // My own cast bar is the predicted one; it starts with the key press.
     const cast = e.isSelf ? state.cast : e.cast;
     const def = cast ? ABILITY_LOOKS[cast.abil] : undefined;
@@ -133,8 +139,15 @@ export function createActors(d: ActorsDeps): Actors {
     }
   };
 
+  /** Wing beats already heard, per view: a view that is built again starts over. */
+  const beats = new WeakMap<FrontierCharacter, number>();
   /** The animation knows when a foot lands; sound and dust follow it. */
   const footsteps = (e: GameEntity, v: FrontierCharacter) => {
+    if (v.wingbeats !== (beats.get(v) ?? 0)) {
+      beats.set(v, v.wingbeats);
+      const p = state.me;
+      if (e.state !== 'dead' && (!p || (e.x - p.x) ** 2 + (e.z - p.z) ** 2 < WINGBEAT_RANGE ** 2)) bus.emit({ e: 'local:wingbeat', id: e.id, def: v.wings, size: v.height, x: e.x, y: e.y + v.height * 0.6, z: e.z });
+    }
     if (v.footfalls === e.footfalls) return;
     e.footfalls = v.footfalls;
     const me = state.me;

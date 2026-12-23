@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { InventoryState, ItemInstance } from '@frontier/shared';
+import { emptyGear, type InventoryState, type ItemInstance } from '@frontier/shared';
 import { ApiError, createAccountApi, type Character } from '../src/game/account/api.ts';
 import { createSessionStore } from '../src/game/account/store.ts';
 import { explain, isCharacterName, isUsername, lastPlayed, preselect, sameName } from '../src/game/account/text.ts';
@@ -113,8 +113,8 @@ describe('account wording', () => {
 });
 
 describe('loot window', () => {
-  const item = { uid: 'x', slot: 'weapon' } as ItemInstance;
-  const inv = (bag: ItemInstance[], weapon: ItemInstance | null): InventoryState => ({ bag, gear: { weapon, armor: null, trinket: null }, total: {}, coins: 0, goods: {} });
+  const item = { uid: 'x', slot: 'mainhand' } as ItemInstance;
+  const inv = (bag: ItemInstance[], weapon: ItemInstance | null): InventoryState => ({ bag, gear: { ...emptyGear(), mainhand: weapon }, total: {}, coins: 0, goods: {} });
   it('follows the item wherever it goes', () => {
     expect(whereIs('x', inv([], null), 'coming')).toBe('coming');
     expect(whereIs('x', inv([item], null), 'coming')).toBe('bag');

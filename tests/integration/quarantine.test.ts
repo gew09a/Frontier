@@ -6,7 +6,7 @@ import { boot, createDatabase, createHero, play, sleep, sql, until } from './sup
 /** Rows that every constraint of the database accepts and the game cannot use. They cost one item or quest, not a character and not the server. */
 const BAD_QUEST = '{"id":"cull:old","name":"A quest from an older version"}';
 const item = (db: string, character: string, pos: number, stats: string, base = 'charm'): Promise<{ uid: string }[]> =>
-  sql(db, "insert into character_items (uid, character_id, base, name, slot, rarity, ilvl, stats, location, bag_pos) values ($1, $2, $3, 'Thing', 'trinket', 'rare', 3, $4, 'bag', $5) returning uid", [randomUUID(), character, base, stats, pos]);
+  sql(db, "insert into character_items (uid, character_id, base, name, slot, rarity, ilvl, req, stats, look, location, bag_pos) values ($1, $2, $3, 'Thing', 'trinket', 'rare', 3, 1, $4, 'trinket/jewel/gold', 'bag', $5) returning uid", [randomUUID(), character, base, stats, pos]);
 
 describe('rows that make no sense', () => {
   it('are put away when a character enters, who plays on with everything else, and so does everybody', async () => {

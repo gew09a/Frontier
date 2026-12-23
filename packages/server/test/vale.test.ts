@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { damage } from '../src/sim/combat/damage.ts';
 import { die } from '../src/sim/combat/death.ts';
 import { setLevel } from '../src/sim/combat/progression.ts';
+import { refreshBuild } from '../src/world/talents.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import type { NpcEntity } from '../src/sim/entities.ts';
 import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
@@ -403,6 +404,7 @@ describe('trainers', () => {
     const boar = a.enemy('boar');
     const hits = (rank: number): number => {
       s.p.skills = { firebolt: rank };
+      refreshBuild(s.p);
       boar.hp = 1e6;
       a.zone.rng = () => 0.5;
       put(a, s, boar.move.x + 12, boar.move.z);

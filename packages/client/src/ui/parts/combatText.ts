@@ -84,8 +84,15 @@ export function createCombatText(ui: Ui): Part {
 
   ui.on('dmg', (ev) => {
     const me = state.me?.id;
-    const mine = ev.src === me, onMe = ev.dst === me;
+    // What the hound does is mine as well, only quieter.
+    const hound = state.entities.get(ev.src)?.meta.owner === me && me !== undefined, mine = ev.src === me || hound, onMe = ev.dst === me;
     if (!mine && !onMe) return;
+    if (ev.how === 'dodge') { spawn(ev.dst, onMe ? 'Dodged' : 'Missed', 'word', onMe ? -1 : 1, '', `dodge:${ev.dst}`); return; }
+    if (ev.absorbed && ev.amt <= 0) {
+      const key = `ward:${ev.dst}`;
+      if (!merge(key, ev.absorbed, 'Ward ')) spawn(ev.dst, `Ward ${amount(ev.absorbed)}`, 'word', onMe ? -1 : 1, '', key, ev.absorbed);
+      return;
+    }
     if (ev.immune || ev.amt <= 0) {
       const key = `null:${ev.dst}`;
       if (!merge(key, 0, '')) spawn(ev.dst, nullWord(state.entities.get(ev.dst)), 'word', onMe ? -1 : 1, '', key);
@@ -95,7 +102,7 @@ export function createCombatText(ui: Ui): Part {
     if (onMe) {
       const key = ev.kind === 'dot' ? `hurt:${ev.abil}` : '';
       if (key && merge(key, ev.amt, MINUS)) return;
-      spawn(ev.dst, MINUS + amount(ev.amt), ev.crit ? 'hurtcrit' : 'hurt', -1, '', key, ev.amt);
+      spawn(ev.dst, `${MINUS}${amount(ev.amt)}${ev.how === 'block' ? ' blocked' : ''}`, ev.crit ? 'hurtcrit' : 'hurt', -1, '', key, ev.amt);
       return;
     }
     if (ev.kind === 'dot') {
@@ -103,6 +110,7 @@ export function createCombatText(ui: Ui): Part {
       if (!merge(key, ev.amt, '')) spawn(ev.dst, amount(ev.amt), 'dot', -1, ev.school, key, ev.amt);
       return;
     }
+    if (hound) { spawn(ev.dst, `${amount(ev.amt)}${ev.crit ? '!' : ''}`, 'auto', -1, ev.school); return; }
     if (ev.crit) spawn(ev.dst, `${amount(ev.amt)}!`, 'crit', 1, ev.school);
     else spawn(ev.dst, amount(ev.amt), ev.kind === 'auto' ? 'auto' : 'direct', ev.kind === 'auto' ? -1 : 1, ev.school);
   });
