@@ -83,6 +83,21 @@ describe('the riding wyvern', () => {
     expect(r.object.position.y).toBeCloseTo(0);
   });
 
+  it('lies down when it is dead: head and wings on the ground, not under it', () => {
+    for (const id of ids) {
+      const def = definitionFor(id, 'enemy'), rig = createRig(def.rig), inst = instantiateRig(rig), a = createAnimator(rig, inst, def.anim, 5, 1), at = new THREE.Vector3(), head = rig.index.head!;
+      const top = (bone: number): number => { inst.commit(); inst.carry(bone, rig.rest[bone * 3]!, rig.rest[bone * 3 + 1]!, rig.rest[bone * 3 + 2]!, at); return at.y; };
+      for (let i = 0; i < 30; i++) a.update(1 / 30, { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 });
+      const stood = top(head);
+      a.dead(true, false);
+      for (let i = 0; i < 180; i++) a.update(1 / 30, { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 });
+      // Four of them sink down rather than fall over; none of them keeps its head up.
+      expect(top(head), id).toBeLessThan(stood * 0.62); expect(top(head), id).toBeGreaterThan(-0.12);
+      // Wings that flap by themselves end flat, with their upper side up.
+      const wing = rig.index.wingAL ?? rig.index.fwL;
+      if (wing !== undefined) { const low = top(wing); inst.carry(wing, rig.rest[wing * 3]!, rig.rest[wing * 3 + 1]! + 1, rig.rest[wing * 3 + 2]!, at); expect(at.y - low, id).toBeGreaterThan(0.8); }
+    }
+  });
   it('beats its wings: they go up and down in the air and stay folded on the ground', () => {
     const def = definitionFor('mount_wyvern', 'npc'), rig = createRig(def.rig), inst = instantiateRig(rig), a = createAnimator(rig, inst, def.anim, 1, 3), tip = rig.index.f0bL!, v = new THREE.Vector3();
     const reach = (flying: boolean): { up: number; out: number } => {

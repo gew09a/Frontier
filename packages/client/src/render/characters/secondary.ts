@@ -20,7 +20,7 @@ export interface SecondaryInput {
 }
 
 const E = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3(), q = new THREE.Quaternion(), qs = new THREE.Quaternion(), d = new THREE.Vector3();
-const DOWN = new THREE.Vector3(0, -1, 0), FWD = new THREE.Vector3(0, 0, 1);
+const DOWN = new THREE.Vector3(0, -1, 0), FWD = new THREE.Vector3(0, 0, 1), UP = new THREE.Vector3(0, 1, 0);
 
 export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryState, p: Pose, i: SecondaryInput): void {
   const { bones } = inst, { rest } = rig;
@@ -163,6 +163,13 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
       case 'flap': {
         const ph = st.t * dr.rate * 6.283 + (x.slot >> 1) * 1.7, up = (Math.sin(ph) + 0.25 * Math.sin(ph * 2 + 0.6)) * dr.amp * alive + (dr.rise ?? 0.1) * alive - i.dead * 0.5;
         b.quaternion.setFromEuler(E.set(-0.25 * Math.cos(ph) * alive, 0, dr.side * up));
+        if (i.dead > 0) {
+          // Whichever way the body came down, its wings lie flat on the ground beside it, their upper side up.
+          q.identity();
+          for (let j = b.parent; j && j !== inst.root; j = j.parent) q.premultiply(j.quaternion);
+          v.copy(UP).applyQuaternion(q.premultiply(inst.root.quaternion).invert());
+          b.quaternion.slerp(qs.setFromUnitVectors(UP, v).multiply(q.setFromEuler(E.set(0, 0, -0.1 * dr.side))), i.dead);
+        }
         break;
       }
       case 'glow': case 'none': break;

@@ -4,7 +4,7 @@ import { CH, type Pose } from '../channels.ts';
 import { beastMotor } from '../motors/beast.ts';
 import type { Ground, Motor } from '../motors/motor.ts';
 import { B, type Rig, type SkeletonInstance } from '../rig.ts';
-import { createTail, solveNeck } from './chain.ts';
+import { createTail, layNeck, solveNeck } from './chain.ts';
 import { SIDES } from './plan.ts';
 import { createWing, newWingPose } from './spread.ts';
 import type { FlightStyle } from './style.ts';
@@ -120,6 +120,8 @@ export function wingedMotor(rig: Rig, inst: SkeletonInstance, set: AnimSet, seed
     solve(p) {
       legs.solve(p);
       solveNeck(inst, neck, p);
+      const down = smooth(0.3, 1, p[CH.limp]!);
+      if (down > 0 && neck.length > 1) layNeck(rig, inst, neck, st.girth[0] * 1.05, st.girth[0] * 0.66, down);
       asked = clamp(p[CH.fly]!, 0, 1);
       const fly = Math.max(flight.fly, asked), w = smooth(0, 1, fly), { row, beat: b } = flight, rowing = row * w;
       tail.solve(fly);

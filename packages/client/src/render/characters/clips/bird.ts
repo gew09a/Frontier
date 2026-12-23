@@ -41,9 +41,9 @@ export function birdAnims(f: BirdFit, flight: FlightStyle, flinch = 0.9): AnimSe
   const death = k(1300, [{ ...still, rootRz: 0, limp: 0 },
     { t: 0.13, e: 'out', hipRx: -0.4, chRx: -0.6, hdRz: 0.4, jaw: 1, wFold: -0.95, wUp: 0.9, hipZ: -0.1 },
     { t: 0.4, e: 'in', hipY: low * 0.4, hipRx: 0.0, chRx: -0.2, wFold: -0.9, wUp: 0.5, limp: 0.3, jaw: 0.6 },
-    { t: 0.62, e: 'in', hipY: low, hipRx: f.stand + 0.12, hipRz: 0.2, chRx: 0.3, chRy: 0.5, hdRz: 0.4, wFold: -0.85, wUp: 0.05, wCup: -0.2, wUpD: 0.1, jaw: 0.4, fRz: -0.35, fLz: -0.2, fRy: 0.03, fLy: 0.06, fRp: -0.8, fLp: -0.6, limp: 1 },
+    { t: 0.62, e: 'in', hipY: low, hipRx: f.stand + 0.12, hipRz: 0.2, chRx: 0.3, chRy: 0.5, hdRz: 0.4, wFold: -0.85, wUp: 0.05, wCup: -0.2, wUpD: -0.1, jaw: 0.4, fRz: -0.35, fLz: -0.2, fRy: 0.03, fLy: 0.06, fRp: -0.8, fLp: -0.6, limp: 1 },
     { t: 0.72, e: 'out', hipY: low + 0.05, wUp: 0.12 },
-    { t: 1, e: 'in', hipY: low, hipRx: f.stand + 0.12, hipRz: 0.24, chRx: 0.5, chRy: 0.6, hdRx: 0.2, hdRz: 0.5, wFold: -0.78, wUp: -0.06, wCup: -0.3, wUpD: 0.12, jaw: 0.3, fRz: -0.35, fLz: -0.2, fRy: 0.03, fLy: 0.06, fRp: -0.8, fLp: -0.6, limp: 1 },
+    { t: 1, e: 'in', hipY: low, hipRx: f.stand + 0.12, hipRz: 0.16, chRx: 0.5, chRy: 0.6, hdRx: 0.2, hdRz: 0.5, wFold: -0.74, wUp: -0.14, wCup: -0.3, wUpD: -0.18, jaw: 0.3, fRz: -0.35, fLz: -0.2, fRy: 0.03, fLy: 0.06, fRp: -0.8, fLp: -0.6, limp: 1 },
   ], { out: 1 });
 
   // Birds do not turn their heads, they have them somewhere else.
