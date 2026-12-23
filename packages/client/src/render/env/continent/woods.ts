@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Land } from '@frontier/shared';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { landUniforms, SLIDE } from './ground.ts';
-import { SHEET_PX, TILE_GLSL, type Portrait, type Portraits } from './impostor.ts';
+import { SHEET_PX, SMALLEST, TILE_GLSL, type Portrait, type Portraits } from './impostor.ts';
 import type { Labour } from './labour.ts';
 import { FAR_M, NEAR_M, heightFor, newPlanted, type Planted } from './planting.ts';
 
@@ -65,10 +65,13 @@ const VERT = /* glsl */`
 `;
 const FRAG = /* glsl */`
 #include <color_fragment>
-vec4 pic = texture2D( uSheet, vUvA );
+vec2 cardPx = fwidth( vUvA ) * ${SHEET_PX.toFixed(1)};
+float cardLod = log2( max( max( cardPx.x, cardPx.y ), 1.0 ) );
+float cardRead = min( cardLod, ${SMALLEST.toFixed(1)} );
+vec4 pic = textureLod( uSheet, vUvA, cardRead );
 {
   // Far away the holes between the leaves close: the edge moves with the size.
-  vec2 px = fwidth( vUvA ) * ${SHEET_PX.toFixed(1)}; float blurred = clamp( log2( max( max( px.x, px.y ), 1.0 ) ) / 4.0, 0.0, 1.0 );
+  float blurred = clamp( cardLod / 4.0, 0.0, 1.0 );
   if ( pic.a < mix( 0.48, 0.22, blurred ) ) discard;
   vec3 c = pic.rgb / max( pic.a, 0.01 );
   diffuseColor.rgb = c * c * vShade;
@@ -102,7 +105,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
           .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = vF;`).replace('#include <begin_vertex>', '');
         s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D uSheet, uSheetN;\nvarying vec2 vUvA;\nvarying vec3 vR, vU, vF;\nvarying float vShade;\nvoid main() {')
           .replace('#include <color_fragment>', FRAG)
-          .replace('#include <normal_fragment_maps>', 'vec3 cardN = normalize( texture2D( uSheetN, vUvA ).rgb / max( pic.a, 0.01 ) * 2.0 - 1.0 );\nnormal = normalize( ( viewMatrix * vec4( vR * cardN.x + vU * cardN.y + vF * cardN.z, 0.0 ) ).xyz );');
+          .replace('#include <normal_fragment_maps>', 'vec3 cardN = normalize( textureLod( uSheetN, vUvA, cardRead ).rgb / max( pic.a, 0.01 ) * 2.0 - 1.0 );\nnormal = normalize( ( viewMatrix * vec4( vR * cardN.x + vU * cardN.y + vF * cardN.z, 0.0 ) ).xyz );');
       },
     });
     m.vertexColors = false; m.side = THREE.DoubleSide;

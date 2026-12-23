@@ -53,7 +53,8 @@ const VERT = /* glsl */`
   vec2 f = mix( aN.xy, aN.zw, k );
   landN = vec3( f.x, sqrt( max( 0.0, 1.0 - dot( f, f ) ) ), f.y );
   transformed = vec3( position.x, w.y, position.z );
-  vWorld = w; vUp = landN;
+  // Painted by the slope of a wider piece of ground than it is lit by, or a narrow edge across the squares would come out as a saw.
+  vWorld = w; vUp = vec3( aN.z, sqrt( max( 0.0, 1.0 - dot( aN.zw, aN.zw ) ) ), aN.w );
 }
 vTone = aTone.rgb * aTone.rgb; vRock = aRock.rgb * aRock.rgb; vCrown = aCrown.rgb * aCrown.rgb; vWood = aCrown.a;
 vA = aShareA; vB = aShareB; vMore = vec4( aMore.xy, aTone.a, aRock.a );

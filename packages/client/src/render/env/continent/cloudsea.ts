@@ -51,7 +51,7 @@ uniform vec3 uLight, uShade, uSunDir, uSunCol, uFog;
 uniform float uVeil;
 ${HAZE_GLSL}
 ${NOISE}
-// `far`: 1 near, 0 where small lumps would only flicker.
+// far: 1 near by, 0 where small lumps would only flicker.
 float fine( vec2 w, float far ) { vec2 p = drift( w ) + 14.0 * vec2( n2( w / 60.0 ), n2( w / 60.0 + 5.0 ) ); return lump( p / 62.0 + 2.1 ) * 9.0 * ( 0.35 + 0.65 * far ) + lump( p / 27.0 + 4.4 ) * 4.2 * far + lump( p / 11.0 ) * 1.6 * far * far; }
 void main() {
   vec3 way = vAt - cameraPosition; float d = length( way );
@@ -73,7 +73,8 @@ void main() {
     vec3 col = mix( uShade * 0.92, uLight * 0.97, clamp( lit * 1.05 + 0.02, 0.0, 1.0 ) * mix( 0.45, 1.0, deep ) ) + uSunCol * 0.20 * lit * lit * deep;
     // The light comes through where they are thin and stand against it.
     col += uSunCol * 0.35 * pow( max( dot( way / d, uSunDir ), 0.0 ), 5.0 ) * ( 1.0 - deep * 0.5 );
-    if ( ! gl_FrontFacing ) col = mix( uShade * 0.8, uShade * 1.25, deep );
+    // From below they are a dark ceiling; from some way off, a white collar round the mountain.
+    if ( ! gl_FrontFacing ) col = mix( mix( uShade, uLight, 0.55 + 0.3 * deep ), mix( uShade * 0.8, uShade * 1.25, deep ), smoothstep( 0.10, 0.45, abs( way.y ) / d ) );
   #endif
   gl_FragColor = vec4( col, a );
   #include <tonemapping_fragment>

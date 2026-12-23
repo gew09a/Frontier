@@ -52,8 +52,8 @@ const STIR_S = 0.14;
 const LEAP_M = 320;
 /** What one sees with one's head under water, by what kind it is. */
 const SUNK: Readonly<Record<string, THREE.Color>> = { sea: new THREE.Color('#1b5663'), lake: new THREE.Color('#1f5a5c'), river: new THREE.Color('#2b5a50'), swamp: new THREE.Color('#38411f'), lava: new THREE.Color('#a8300a') };
-/** What one frame may spend while a cover hides the picture, ms. */
-const HASTE_MS = 26;
+/** What one frame may spend while a cover hides the picture: ms, or half of what a picture takes anyway where that is more. */
+const HASTE_MS = 26, HASTE_MOST = 400;
 
 /** The land that is drawn, and what grows on it. Left out: the one that is installed, with a worker's help. */
 export interface ContinentSource { land: Land; trees(cx: number, cz: number): readonly ScatterProp[]; /** Who does the heavy work. Left out: this side does all of it. */ labour?: Labour }
@@ -115,7 +115,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone()); arrived = 0; }
       stood.copy(focus);
       if (!coming) work(performance.now() + SLICE_MS, false);
-      else for (const stop = performance.now() + HASTE_MS; performance.now() < stop;) {
+      else for (const stop = performance.now() + Math.min(HASTE_MOST, Math.max(HASTE_MS, dt * 500)); performance.now() < stop;) {
         const s = coming.next();
         if (s.done) { coming = null; arrived = 1; break; }
         arrived = Math.min(0.99, s.value);

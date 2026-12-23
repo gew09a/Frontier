@@ -106,6 +106,8 @@ void main() {
         if ( lift < 0.01 ) continue;
         vec2 q = vec2( u * 4.0, high * 2.2 + P ); q += 0.35 * vec2( ring( q * 0.5 + 9.0, P * 2.0 ), ring( q * 0.5 + vec2( 0.0, 23.0 ), P * 2.0 ) );
         float r = balls( q, P * 4.0 ), r2 = balls( q + vec2( side * 0.26, 0.34 ), P * 4.0 );
+        // The nearest are the largest: they need crumbs of their own, or they look out of focus.
+        if ( k == 2 ) r += ( ball( q * 11.0 + vec2( 0.0, 6.0 ), P * 44.0 ) - 0.55 ) * 0.13 + ( ball( q * 23.0 + vec2( 0.0, 2.0 ), P * 92.0 ) - 0.55 ) * 0.06;
         float f = lift * 1.05 + ( r - 0.45 ) * 0.62 * smoothstep( 0.05, 0.45, high ) - high, dense = smoothstep( 0.0, 0.10, f ) * smoothstep( - 0.05, 0.05, high + ( r - 0.5 ) * 0.10 ) * smoothstep( 0.0, 0.12, lift );
         if ( dense < 0.004 ) continue;
         // Bright on top and toward the sun, blue below: that alone gives them their body.
