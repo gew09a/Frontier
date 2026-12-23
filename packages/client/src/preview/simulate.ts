@@ -1,4 +1,4 @@
-import { ENEMIES, type ClassId, type EnemyId, type MobAffix, type School } from '@frontier/shared';
+import { ENEMIES, isDoing, type ClassId, type EnemyId, type MobAffix, type School } from '@frontier/shared';
 import type { CharacterAction } from '../contracts.ts';
 import { mountUp } from '../render/characters/mounted.ts';
 import { CLASSIC } from '../render/characters/outfits/dress.ts';
@@ -67,6 +67,8 @@ export function simulate(v: FrontierCharacter, unit: string, anim: string, t: nu
   v.setCombat(name !== 'idle' && !(name in FLIGHT) && name !== 'takeoff' && name !== 'land');
   if (flyFor(v, name, t)) return;
   if (name === 'idle') { run(0.6 + t); return; }
+  // Busy with something, as while nobody disturbs it: do:graze, do:sit.
+  if (name === 'do') { v.setCombat(false); run(0.3); v.setDoing(isDoing(arg) ? arg : null); run(1 + t); return; }
   if (name === 'dead') { v.setDead(true, true); v.update(0, m); return; }
   // The speeds this one really walks and hunts at.
   const own = ENEMIES[unit as EnemyId], loco: [number, number] | undefined = own && name === 'roam' ? [own.speed * 0.45, 0] : own && name === 'chase' ? [own.chaseSpeed, 0] : SPEED[name];

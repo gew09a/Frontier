@@ -4,7 +4,7 @@ import { collisionOf } from './collision.ts';
 import type { EnemySpawn } from '../zones.ts';
 import { VALE_PEOPLE, VALE_PERSON_IDS, VALE_RESPAWNS } from './people.ts';
 import type { ValeThingId } from './things.ts';
-import { AREAS, NORTHWATCH_SAFE, QUARRY, TOWN, VALE_BOUNDS, areaAt, areaEdge, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
+import { AREAS, NORTHWATCH_SAFE, QUARRY, TOWN, VALE_BOUNDS, VALE_ROADS, areaAt, areaEdge, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
 /** What roams Briarvale, and the things quests send people to. Seeded: the same on every start. */
 
@@ -57,47 +57,47 @@ const strip = (x: number, z: number): boolean => { const l = lakeAt(x, z); retur
 
 const PACKS: readonly Pack[] = [
   // Few on the farm itself. They come from the hollow, and that is where they have to be stopped.
-  { area: 'goldmeadow', from: 36, to: 62, who: ['boar'], n: 6, level: 1, roam: 5, gap: 18 },
-  { area: 'sowhollow', from: 6, to: 42, who: ['boar'], n: 9, level: 1, roam: 5, gap: 13 },
-  { area: 'sowhollow', from: 4, to: 44, who: ['boar'], n: 6, level: 2, roam: 4, gap: 13 },
-  { area: 'orchard', from: 24, to: 58, who: ['boar'], n: 8, level: 1, roam: 5, gap: 15 },
-  { area: 'southwood', from: 0, to: 48, who: ['wolf', 'wolf'], n: 5, level: 2, roam: 4, gap: 18 },
-  { area: 'southwood', from: 26, to: 76, who: ['wolf'], n: 10, level: 1, roam: 5, gap: 16 },
-  { area: 'southwood', from: 20, to: 66, who: ['bear'], n: 3, level: 3, roam: 5, gap: 22 },
-  { area: 'smoulder', from: 20, to: 44, who: ['wolf', 'wolf'], n: 3, level: 3, roam: 4, gap: 18 },
-  { area: 'smoulder', from: 24, to: 48, who: ['bear'], n: 2, level: 3, roam: 5, gap: 24 },
-  { area: 'crossways', from: 10, to: 74, who: ['boar'], n: 4, level: 2, roam: 5, gap: 16 },
-  { area: 'crossways', from: 10, to: 74, who: ['road_wolf'], n: 10, level: 2, roam: 5, gap: 15 },
-  { area: 'crossways', from: 30, to: 84, who: ['road_wolf', 'road_wolf'], n: 5, level: 3, roam: 4, gap: 18, only: (_x, z) => z < 8 },
-  { area: 'stillmere', from: 20, to: 92, who: ['bogling'], n: 6, level: 3, roam: 4, gap: 15, only: hither },
-  { area: 'stillmere', from: 20, to: 92, who: ['bogling', 'bogling_caller'], n: 6, level: 3, roam: 3, gap: 15, only: shore },
-  { area: 'farshore', from: 0, to: 122, who: ['bogling', 'bogling'], n: 9, level: 4, roam: 2.5, gap: 11, road: 3, only: strip },
-  { area: 'farshore', from: 0, to: 130, who: ['bogling'], n: 9, level: 3, roam: 3, gap: 11, road: 3, only: beyondWater },
-  { area: 'candlepit', from: 40, to: 78, who: ['burrowkin'], n: 7, level: 3, roam: 4, gap: 15, only: above },
-  { area: 'candlepit', from: 0, to: 40, who: ['burrowkin', 'fusetosser'], n: 6, level: 4, roam: 2.5, gap: 11.5, road: 0, only: pit },
-  { area: 'candlepit', from: 0, to: 40, who: ['burrowkin', 'burrowkin'], n: 4, level: 4, roam: 2.5, gap: 11.5, road: 0, only: pit },
-  { area: 'tithepost', from: 26, to: 46, who: ['levyman'], n: 5, level: 4, roam: 4, gap: 16 },
-  { area: 'tithepost', from: 6, to: 30, who: ['levyman', 'levy_bow'], n: 5, level: 4, roam: 2, gap: 13, road: 2 },
-  { area: 'tithepost', from: 4, to: 26, who: ['levyman', 'levyman'], n: 2, level: 5, roam: 2, gap: 13, road: 2 },
-  { area: 'lookout', from: 14, to: 44, who: ['levyman'], n: 5, level: 4, roam: 4, gap: 16 },
-  { area: 'lookout', from: 8, to: 40, who: ['levyman', 'levy_bow'], n: 5, level: 5, roam: 2.5, gap: 15 },
-  { area: 'webwood', from: 40, to: 86, who: ['spinner'], n: 12, level: 4, roam: 4, gap: 16 },
-  { area: 'webwood', from: 0, to: 60, who: ['spinner', 'spinner'], n: 8, level: 5, roam: 3, gap: 17 },
-  { area: 'highfold', from: 14, to: 46, who: ['spinner'], n: 7, level: 5, roam: 4, gap: 15 },
-  { area: 'highfold', from: 14, to: 44, who: ['spinner', 'spinner'], n: 3, level: 6, roam: 3, gap: 17 },
-  { area: 'redsash', from: 34, to: 74, who: ['cutthroat'], n: 6, level: 5, roam: 4, gap: 16 },
-  { area: 'redsash', from: 34, to: 70, who: ['poacher'], n: 5, level: 5, roam: 3, gap: 16 },
-  { area: 'redsash', from: 10, to: 42, who: ['cutthroat', 'poacher'], n: 7, level: 6, roam: 2.5, gap: 14, road: 2 },
-  { area: 'redsash', from: 10, to: 40, who: ['cutthroat', 'cutthroat'], n: 4, level: 6, roam: 2.5, gap: 14, road: 2 },
-  { area: 'wagonroad', from: 24, to: 46, who: ['levyman'], n: 5, level: 6, roam: 4, gap: 15 },
-  { area: 'wagonroad', from: 6, to: 34, who: ['levyman', 'levy_bow'], n: 6, level: 6, roam: 2.5, gap: 14, road: 2 },
-  { area: 'wagonroad', from: 6, to: 32, who: ['levyman', 'levyman'], n: 3, level: 7, roam: 2.5, gap: 14, road: 2 },
-  { area: 'barrowfield', from: 14, to: 78, who: ['skeleton'], n: 11, level: 6, roam: 4, gap: 14 },
-  { area: 'barrowfield', from: 10, to: 70, who: ['skeleton', 'wight'], n: 8, level: 6, roam: 3, gap: 16 },
-  { area: 'barrowfield', from: 26, to: 70, who: ['barrow_guard'], n: 4, level: 7, roam: 3, gap: 18 },
-  { area: 'thornkeep', from: 38, to: 72, who: ['skeleton', 'nailed_captain'], n: 7, level: 7, roam: 3, gap: 15, only: slope },
-  { area: 'thornkeep', from: 38, to: 66, who: ['skeleton', 'wight'], n: 3, level: 7, roam: 3, gap: 16, only: slope },
-  { area: 'thornkeep', from: 0, to: 26, who: ['barrow_guard'], n: 2, level: 7, roam: 2, gap: 13, road: 1, only: yard },
+  { area: 'goldmeadow', from: 44, to: 84, who: ['boar'], n: 11, level: 1, roam: 5, gap: 18 },
+  { area: 'sowhollow', from: 7, to: 55, who: ['boar'], n: 16, level: 1, roam: 5, gap: 13 },
+  { area: 'sowhollow', from: 5, to: 58, who: ['boar'], n: 10, level: 2, roam: 4, gap: 13 },
+  { area: 'orchard', from: 33, to: 93, who: ['boar'], n: 15, level: 1, roam: 5, gap: 15 },
+  { area: 'southwood', from: 0, to: 64, who: ['wolf', 'wolf'], n: 9, level: 2, roam: 4, gap: 18 },
+  { area: 'southwood', from: 31, to: 102, who: ['wolf'], n: 18, level: 1, roam: 5, gap: 16 },
+  { area: 'southwood', from: 24, to: 89, who: ['bear'], n: 5, level: 3, roam: 5, gap: 22 },
+  { area: 'smoulder', from: 25, to: 62, who: ['wolf', 'wolf'], n: 6, level: 3, roam: 4, gap: 18 },
+  { area: 'smoulder', from: 30, to: 68, who: ['bear'], n: 4, level: 3, roam: 5, gap: 24 },
+  { area: 'crossways', from: 11, to: 84, who: ['boar'], n: 5, level: 2, roam: 5, gap: 16 },
+  { area: 'crossways', from: 11, to: 84, who: ['road_wolf'], n: 13, level: 2, roam: 5, gap: 15 },
+  { area: 'crossways', from: 32, to: 96, who: ['road_wolf', 'road_wolf'], n: 6, level: 3, roam: 4, gap: 18, only: (_x, z) => z < 8 },
+  { area: 'stillmere', from: 21, to: 97, who: ['bogling'], n: 7, level: 3, roam: 4, gap: 15, only: hither },
+  { area: 'stillmere', from: 21, to: 97, who: ['bogling', 'bogling_caller'], n: 7, level: 3, roam: 3, gap: 15, only: shore },
+  { area: 'farshore', from: 0, to: 148, who: ['bogling', 'bogling'], n: 13, level: 4, roam: 2.5, gap: 11, road: 3, only: strip },
+  { area: 'farshore', from: 0, to: 158, who: ['bogling'], n: 13, level: 3, roam: 3, gap: 11, road: 3, only: beyondWater },
+  { area: 'candlepit', from: 46, to: 98, who: ['burrowkin'], n: 11, level: 3, roam: 4, gap: 15, only: above },
+  { area: 'candlepit', from: 0, to: 50, who: ['burrowkin', 'fusetosser'], n: 9, level: 4, roam: 2.5, gap: 11.5, road: 0, only: pit },
+  { area: 'candlepit', from: 0, to: 50, who: ['burrowkin', 'burrowkin'], n: 6, level: 4, roam: 2.5, gap: 11.5, road: 0, only: pit },
+  { area: 'tithepost', from: 31, to: 61, who: ['levyman'], n: 9, level: 4, roam: 4, gap: 16 },
+  { area: 'tithepost', from: 7, to: 40, who: ['levyman', 'levy_bow'], n: 9, level: 4, roam: 2, gap: 13, road: 2 },
+  { area: 'tithepost', from: 5, to: 34, who: ['levyman', 'levyman'], n: 3, level: 5, roam: 2, gap: 13, road: 2 },
+  { area: 'lookout', from: 16, to: 57, who: ['levyman'], n: 8, level: 4, roam: 4, gap: 16 },
+  { area: 'lookout', from: 9, to: 51, who: ['levyman', 'levy_bow'], n: 8, level: 5, roam: 2.5, gap: 15 },
+  { area: 'webwood', from: 44, to: 101, who: ['spinner'], n: 16, level: 4, roam: 4, gap: 16 },
+  { area: 'webwood', from: 0, to: 70, who: ['spinner', 'spinner'], n: 11, level: 5, roam: 3, gap: 17 },
+  { area: 'highfold', from: 17, to: 64, who: ['spinner'], n: 13, level: 5, roam: 4, gap: 15 },
+  { area: 'highfold', from: 17, to: 61, who: ['spinner', 'spinner'], n: 6, level: 6, roam: 3, gap: 17 },
+  { area: 'redsash', from: 38, to: 90, who: ['cutthroat'], n: 9, level: 5, roam: 4, gap: 16 },
+  { area: 'redsash', from: 38, to: 85, who: ['poacher'], n: 7, level: 5, roam: 3, gap: 16 },
+  { area: 'redsash', from: 11, to: 51, who: ['cutthroat', 'poacher'], n: 10, level: 6, roam: 2.5, gap: 14, road: 2 },
+  { area: 'redsash', from: 11, to: 49, who: ['cutthroat', 'cutthroat'], n: 6, level: 6, roam: 2.5, gap: 14, road: 2 },
+  { area: 'wagonroad', from: 29, to: 61, who: ['levyman'], n: 9, level: 6, roam: 4, gap: 15 },
+  { area: 'wagonroad', from: 7, to: 45, who: ['levyman', 'levy_bow'], n: 11, level: 6, roam: 2.5, gap: 14, road: 2 },
+  { area: 'wagonroad', from: 7, to: 43, who: ['levyman', 'levyman'], n: 5, level: 7, roam: 2.5, gap: 14, road: 2 },
+  { area: 'barrowfield', from: 16, to: 93, who: ['skeleton'], n: 16, level: 6, roam: 4, gap: 14 },
+  { area: 'barrowfield', from: 11, to: 83, who: ['skeleton', 'wight'], n: 11, level: 6, roam: 3, gap: 16 },
+  { area: 'barrowfield', from: 29, to: 83, who: ['barrow_guard'], n: 6, level: 7, roam: 3, gap: 18 },
+  { area: 'thornkeep', from: 45, to: 94, who: ['skeleton', 'nailed_captain'], n: 12, level: 7, roam: 3, gap: 15, only: slope },
+  { area: 'thornkeep', from: 45, to: 86, who: ['skeleton', 'wight'], n: 5, level: 7, roam: 3, gap: 16, only: slope },
+  { area: 'thornkeep', from: 0, to: 34, who: ['barrow_guard'], n: 3, level: 7, roam: 2, gap: 13, road: 1, only: yard },
 ];
 /** Those with a name, each in their own place. */
 const NAMED: readonly { enemy: EnemyId; area: AreaId; x: number; z: number; level: number }[] = [
@@ -141,31 +141,63 @@ export function valeSpawns(): readonly ValeSpawn[] {
     });
     camp++;
   }
+  // Along the roads: nobody walks far without somebody to fight, and one sees them before they see him. Now on this side, now on that.
+  for (const [r, road] of VALE_ROADS.entries()) for (let i = 1, gone = 0, next = ROADSIDE.every * 0.5, side = r % 2 ? 1 : -1; i < road.points.length; i++) {
+    const a = road.points[i - 1]!, b = road.points[i]!, len = Math.hypot(b.x - a.x, b.z - a.z);
+    for (; next <= gone + len; next += ROADSIDE.every) {
+      const t = (next - gone) / len, nx = (b.z - a.z) / len, nz = (a.x - b.x) / len;
+      for (let k = 0; k < 10; k++) {
+        // Ten tries: this side first, then the other, a little further up or down the road each time.
+        const s = side * (k % 2 ? -1 : 1), off = road.half + ROADSIDE.from + rng() * (ROADSIDE.to - ROADSIDE.from), slip = (rng() - 0.5) * 10, x = a.x + (b.x - a.x) * t + nx * s * off + nz * -slip, z = a.z + (b.z - a.z) * t + nz * s * off + nx * slip;
+        if (!open(x, z) || valeRoadDistance(x, z) < ROADSIDE.from || taken.some((o) => Math.hypot(o.x - x, o.z - z) < Math.max(o.gap - 1, ROADSIDE.gap))) continue;
+        const who = wayside(x, z, rng());
+        taken.push({ x, z, gap: ROADSIDE.gap });
+        who.who.forEach((enemy, m) => { const p = collisionOf().settle(x + m * 2.1, z + m * 0.8, 0.8); out.push({ enemy, x: p.x, z: p.z, roam: 5, level: who.level, area: placeWithEnemies(x, z), camp }); });
+        camp++; side = -side;
+        break;
+      }
+    }
+    gone += len;
+  }
   // Open country: something to meet on the way, one at a time, and tougher the further north.
-  for (let i = 0; i < 1600 && taken.length < WILD_UNTIL; i++) {
+  for (let i = 0; i < 5000 && taken.length < WILD_UNTIL; i++) {
     const b = VALE_BOUNDS, x = b.minX + 40 + rng() * (b.maxX - b.minX - 80), z = b.minZ + 40 + rng() * (b.maxZ - b.minZ - 80), pick = rng();
     if (areaAt(x, z) || !peaceful(x, z) || valeRoadDistance(x, z) < 9 || lakeAt(x, z) < 1.5 || quarryDistance(x, z) < 26 || taken.some((o) => Math.hypot(o.x - x, o.z - z) < 24) || !collisionOf().free(x, z, 1.4)) continue;
-    const home = Math.hypot(x - TOWN.x, z - TOWN.z), level = home < 100 ? 1 : z > 30 ? 2 : z > -70 ? 3 : 4;
+    const level = wildLevel(x, z);
     taken.push({ x, z, gap: 24 });
     out.push({ enemy: level <= 2 ? (pick < 0.6 ? 'boar' : 'wolf') : pick < 0.25 ? 'bear' : pick < 0.6 ? 'boar' : 'wolf', x, z, roam: 7, level, area: null, camp: camp++ });
   }
   return spawns = out;
 }
+/** Every so many metres of road somebody, this far from its edge: out of earshot of whoever stays on it. */
+const ROADSIDE = { every: 24, from: 8.5, to: 15, gap: 14 } as const;
+const open = (x: number, z: number): boolean => x > VALE_BOUNDS.minX + 14 && x < VALE_BOUNDS.maxX - 14 && z > VALE_BOUNDS.minZ + 14 && z < VALE_BOUNDS.maxZ - 14 && peaceful(x, z) && lakeAt(x, z) > 1.12 && quarryDistance(x, z) > QUARRY.rim + 5 && keepDistance(x, z) > 7 && collisionOf().free(x, z, 1.4);
+/** How strong something is that belongs to no place. */
+const wildLevel = (x: number, z: number): number => (Math.hypot(x - TOWN.x, z - TOWN.z) < 100 ? 1 : z > 30 ? 2 : z > -70 ? 3 : 4);
+/** Areas where nobody is meant to be fought do not count whoever strays there by the road as their own. */
+const placeWithEnemies = (x: number, z: number): AreaId | null => { const a = areaAt(x, z); return a && AREAS[a].levels ? a : null; };
+/** Who stands by the road there: the people of the place it leads through, at their weakest; elsewhere what lives in the open. */
+function wayside(x: number, z: number, dice: number): { who: readonly EnemyId[]; level: number } {
+  const area = areaAt(x, z), here = area === null ? [] : PACKS.filter((p) => p.area === area && p.who.length < 3);
+  if (here.length > 0) return here[Math.floor(dice * Math.min(2, here.length))]!;
+  const [lo, hi] = (area && AREAS[area].levels) || [1, 4], level = Math.max(lo, Math.min(hi, wildLevel(x, z)));
+  return { who: level <= 2 ? [dice < 0.65 ? 'boar' : 'wolf'] : dice < 0.4 ? ['boar'] : ['road_wolf'], level };
+}
 /** Groups in all, wild ones included. */
-const WILD_UNTIL = 330;
+const WILD_UNTIL = 520;
 
 // ── Things for quests ───────────────────────────────────────────────────────────
 
 const PLACED: readonly (Where & { id: ValeThingId; n: number })[] = [
-  { id: 'seed_sack', n: 10, area: 'goldmeadow', from: 24, to: 74, gap: 12, road: 2 }, { id: 'lost_hen', n: 7, area: 'goldmeadow', from: 12, to: 62, gap: 13, road: 1 },
-  { id: 'wolf_snare', n: 9, area: 'southwood', from: 0, to: 74, gap: 16, only: (x, z) => Math.hypot(x - 118, z - 186) > 52 && valeRoadDistance(x, z) > 5 && lakeAt(x, z) > 1.3 }, { id: 'fishing_net', n: 9, area: 'farshore', from: 0, to: 130, gap: 13, only: (x, z) => { const l = lakeAt(x, z); return l > 0.9 && l < 1.06 && (x > 240 || z < 4); } },
-  { id: 'powder_keg', n: 8, area: 'candlepit', from: 0, to: 40, gap: 8, road: 0, only: pit }, { id: 'moonpetal', n: 11, area: 'webwood', from: 34, to: 84, gap: 12 },
-  { id: 'egg_sac', n: 9, area: 'highfold', from: 8, to: 44, gap: 11 }, { id: 'stolen_crate', n: 10, area: 'wagonroad', from: 6, to: 42, gap: 9, road: 1 },
-  { id: 'buried_sack', n: 8, area: 'sowhollow', from: 6, to: 40, gap: 12 },
+  { id: 'seed_sack', n: 10, area: 'goldmeadow', from: 24, to: 100, gap: 12, road: 2 }, { id: 'lost_hen', n: 7, area: 'goldmeadow', from: 12, to: 84, gap: 13, road: 1 },
+  { id: 'wolf_snare', n: 9, area: 'southwood', from: 0, to: 99, gap: 16, only: (x, z) => Math.hypot(x - 118, z - 186) > 52 && valeRoadDistance(x, z) > 5 && lakeAt(x, z) > 1.3 }, { id: 'fishing_net', n: 9, area: 'farshore', from: 0, to: 130, gap: 13, only: (x, z) => { const l = lakeAt(x, z); return l > 0.9 && l < 1.06 && (x > 240 || z < 4); } },
+  { id: 'powder_keg', n: 8, area: 'candlepit', from: 0, to: 50, gap: 8, road: 0, only: pit }, { id: 'moonpetal', n: 11, area: 'webwood', from: 34, to: 98, gap: 12 },
+  { id: 'egg_sac', n: 9, area: 'highfold', from: 8, to: 61, gap: 11 }, { id: 'stolen_crate', n: 10, area: 'wagonroad', from: 6, to: 56, gap: 9, road: 1 },
+  { id: 'buried_sack', n: 8, area: 'sowhollow', from: 6, to: 53, gap: 12 },
   // They did not all fall in one place, and nobody carried them far.
-  { id: 'restless_grave', n: 2, area: 'barrowfield', from: 8, to: 40, gap: 20, road: 2 }, { id: 'restless_grave', n: 2, area: 'crossways', from: 20, to: 60, gap: 40 }, { id: 'restless_grave', n: 1, area: 'lookout', from: 20, to: 44, gap: 12 },
-  { id: 'restless_grave', n: 1, area: 'southwood', from: 10, to: 50, gap: 12 }, { id: 'restless_grave', n: 1, area: 'orchard', from: 24, to: 46, gap: 12 }, { id: 'restless_grave', n: 1, area: 'hives', from: 18, to: 36, gap: 12 },
-  { id: 'restless_grave', n: 1, area: 'highfold', from: 14, to: 40, gap: 12 }, { id: 'restless_grave', n: 1, area: 'sowhollow', from: 14, to: 40, gap: 12 },
+  { id: 'restless_grave', n: 2, area: 'barrowfield', from: 8, to: 48, gap: 20, road: 2 }, { id: 'restless_grave', n: 2, area: 'crossways', from: 20, to: 68, gap: 40 }, { id: 'restless_grave', n: 1, area: 'lookout', from: 20, to: 57, gap: 12 },
+  { id: 'restless_grave', n: 1, area: 'southwood', from: 10, to: 67, gap: 12 }, { id: 'restless_grave', n: 1, area: 'orchard', from: 24, to: 74, gap: 12 }, { id: 'restless_grave', n: 1, area: 'hives', from: 18, to: 55, gap: 12 },
+  { id: 'restless_grave', n: 1, area: 'highfold', from: 14, to: 55, gap: 12 }, { id: 'restless_grave', n: 1, area: 'sowhollow', from: 14, to: 53, gap: 12 },
 ];
 /** Those there is one of, or that stand in a row: put where they are by hand. */
 const SET: readonly (readonly [id: ValeThingId, x: number, z: number, yaw: number])[] = [
@@ -175,13 +207,16 @@ const SET: readonly (readonly [id: ValeThingId, x: number, z: number, yaw: numbe
   // Around the water: from the hamlet by the south shore to the landing, and by the north shore back.
   ['shore_lamp', 183.5, 84, 0], ['shore_lamp', 202, 108.5, 0], ['shore_lamp', 233, 113, 0], ['shore_lamp', 272.6, 62, 0], ['shore_lamp', 257, -8.6, 0], ['shore_lamp', 223, -17, 0], ['shore_lamp', 186, 18, 0],
 ];
+const FOR_BEGINNERS: ReadonlySet<ValeThingId> = new Set(['seed_sack', 'lost_hen']), EARSHOT = 10.5;
 export interface ValePlacedThing { id: ValeThingId; x: number; z: number; yaw: number }
 let things: readonly ValePlacedThing[] | null = null;
 export function valeThings(): readonly ValePlacedThing[] {
   if (things) return things;
   const rng = mulberry32(9091), out: ValePlacedThing[] = SET.map(([id, x, z, yaw]) => ({ id, ...collisionOf().settle(x, z, 0.7), yaw })), taken: (Spot & { gap: number })[] = out.map((t) => ({ x: t.x, z: t.z, gap: 6 }));
+  // What beginners pick up lies where nobody minds: out of earshot of whoever roams there.
+  const roamers = valeSpawns().map((e) => ({ x: e.x, z: e.z, gap: EARSHOT }));
   for (const p of PLACED) for (let i = 0; i < p.n; i++) {
-    const at = find(rng, p, taken, 0.9, false);
+    const at = find(rng, p, FOR_BEGINNERS.has(p.id) ? [...taken, ...roamers] : taken, 0.9, false);
     if (at) { taken.push({ ...at, gap: 5 }); out.push({ id: p.id, ...at, yaw: rng() * Math.PI * 2 }); }
   }
   return things = out;

@@ -16,6 +16,8 @@ import type { InterruptWatch } from './interrupt.ts';
 
 /** Gap between the top of the head and the plate, in metres. */
 const HEADROOM = 0.32;
+/** Whoever one could fight is announced from further off than whoever one could talk to: that is what one looks for on the way. */
+const FOE_NEAR_M = 36, FOE_FAR_M = 54;
 const SPEECH_MS = 4200;
 /** Effects worth a mark over the head: they change what the enemy can do, or are mine to refresh. */
 const MARKS = 3;
@@ -263,7 +265,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           const dist = Math.hypot(e.x - me.x, e.z - me.z);
           const isTarget = state.targetId === e.id;
           // What I came for shows from across the town.
-          const sign = signOf(e), fade = isTarget ? 1 : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : plateFade(dist);
+          const sign = signOf(e), fade = isTarget ? 1 : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? plateFade(dist, FOE_NEAR_M, FOE_FAR_M) : plateFade(dist);
           if (fade <= 0 || !sight(e)) continue;
           const dead = e.state === 'dead';
           if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;

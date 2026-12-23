@@ -39,3 +39,21 @@ export function tinted(geo: THREE.BufferGeometry, hex: string, k: number): THREE
   own.set(key, out);
   return out;
 }
+
+/** Darks are raised by this power of what they were, and colours keep that much more of themselves. */
+const LIFT = 0.68, RICHER = 1.16;
+/**
+ * A coat that was mixed on a grey table is mud in front of a wood. Before a body is used for the first time its
+ * dark shades are lifted and its colours made a little fuller; what is light already stays, and no two shades
+ * change places. In place: this is the paint everybody of its kind wears. Players' clothes are not touched.
+ */
+export function aired(geo: THREE.BufferGeometry): void {
+  const c = geo.getAttribute('color') as THREE.BufferAttribute, a = c.array as Float32Array;
+  for (let i = 0; i < a.length; i += 3) {
+    const l = a[i]! * LUM[0] + a[i + 1]! * LUM[1] + a[i + 2]! * LUM[2];
+    if (l <= 0.0005) continue;
+    const k = l ** LIFT / l;
+    for (let e = 0; e < 3; e++) a[i + e] = Math.min(1, Math.max(0, (l + (a[i + e]! - l) * RICHER) * k));
+  }
+  c.needsUpdate = true;
+}

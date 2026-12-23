@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { AREAS, FOOTPRINTS, LAKE, TOWN, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeGround, valeHeight, valeRoadDistance } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { createWorldMaterial } from '../../materials/index.ts';
-import { bird, butterfly, deer, dog, duck, hen, rabbit } from '../kit/vale/beasts.ts';
+import { bird, butterfly, cat, deer, dog, duck, fish, frog, hen, rabbit, ripple, squirrel } from '../kit/vale/beasts.ts';
 import { propGeometry, type Prop } from '../kit/prop.ts';
 import { dist } from '../noise.ts';
+import { COMPANY_SIZE, createCompany, type Species } from './company.ts';
 import { CROWS } from './dressing.ts';
 
 /**
@@ -30,10 +31,13 @@ export const MODELS = {
   pigeon: () => bird('pigeon', false), pigeonFly: () => bird('pigeon', true), crow: () => bird('crow', false), crowFly: () => bird('crow', true), gull: () => bird('gull', false), gullFly: () => bird('gull', true),
   rabbit: () => rabbit(false), rabbitRun: () => rabbit(true), deer: () => deer(false, false), deerRun: () => deer(true, false), stag: () => deer(false, true), stagRun: () => deer(true, true),
   dog: () => dog('sit'), dogRun: () => dog('run'), duck: () => duck(false), drake: () => duck(true), white: () => butterfly('#fff4d8'), amber: () => butterfly('#f0a03c'), blue: () => butterfly('#8fb4f0'),
+  sparrow: () => bird('sparrow', false), sparrowFly: () => bird('sparrow', true), jay: () => bird('jay', false), jayFly: () => bird('jay', true), frog: () => frog(false), frogLeap: () => frog(true),
+  squirrel: () => squirrel(false), squirrelEat: () => squirrel(false, true), squirrelRun: () => squirrel(true), catSit: () => cat('sit', 'ginger'), catWalk: () => cat('walk', 'ginger'), catLoaf: () => cat('loaf', 'ginger'), greySit: () => cat('sit', 'grey'), greyWalk: () => cat('walk', 'grey'), greyLoaf: () => cat('loaf', 'grey'),
+  fish: () => fish(), ripple: () => ripple(),
 } satisfies Record<string, () => Prop>;
 type Model = keyof typeof MODELS;
 
-type Kind = 'hen' | 'dog' | 'bird' | 'grazer' | 'duck' | 'butterfly';
+type Kind = 'hen' | 'dog' | 'cat' | 'bird' | 'grazer' | 'duck' | 'butterfly';
 interface Beast {
   kind: Kind; still: Model; moving: Model; low: Model;
   hx: number; hz: number; /** How far it strays from home. */ stray: number;
@@ -70,6 +74,8 @@ function population(): Beast[] {
     add('hen', red ? 'henRed' : 'hen', red ? 'henRed' : 'hen', red ? 'henRedPeck' : 'henPeck', x, z, 3.4, 0.9, 2.1, 1.12);
   }
   add('dog', 'dog', 'dogRun', 'dog', TOWN.x - 6, TOWN.z + 9, 13, 2.6, 0, 1.05); add('dog', 'dog', 'dogRun', 'dog', AREAS.goldmeadow.x + 3, AREAS.goldmeadow.z + 1, 11, 2.6, 0, 1.05);
+  // Cats have places of their own, and look at everybody from there.
+  for (const [i, [x, z]] of ([[TOWN.x + 18, TOWN.z - 14], [TOWN.x - 26, TOWN.z - 12], [TOWN.x + 4, TOWN.z + 30], [AREAS.goldmeadow.x - 8, AREAS.goldmeadow.z + 10], [AREAS.northwatch.x + 5, AREAS.northwatch.z + 6]] as const).entries()) { const [cx, cz] = around(x, z, 0, 6, (px, pz) => clear(px, pz, 0.5)), g = i % 2 === 1; add('cat', g ? 'greySit' : 'catSit', g ? 'greyWalk' : 'catWalk', g ? 'greyLoaf' : 'catLoaf', cx, cz, 9, 1.1, 0, 1.25); }
   // Birds sit about in flocks and all go up together.
   const flock = (cx: number, cz: number, n: number, spread: number, kind: 'pigeon' | 'crow' | 'gull', shy: number) => { for (let i = 0; i < n; i++) { const [x, z] = around(cx, cz, 0.3, spread, (px, pz) => clear(px, pz, 0.3)); add('bird', kind, `${kind}Fly`, kind, x, z, 1.2, 0.5, shy, 1.25); } };
   flock(TOWN.x + 7, TOWN.z - 4.5, 6, 2.6, 'pigeon', 3.2); flock(TOWN.x - 16, TOWN.z + 2, 5, 2.2, 'pigeon', 3.2); flock(CROWS.x, CROWS.z, 6, 4, 'crow', 7); flock(-60, 116, 5, 3, 'pigeon', 8); flock(60, 119, 5, 3, 'pigeon', 8);
@@ -77,7 +83,7 @@ function population(): Beast[] {
   for (const [dx, dz] of [[-14, 12], [8, -2], [2, 26], [-26, -8], [20, 8]] as const) flock(AREAS.barrowfield.x + dx, AREAS.barrowfield.z + dz, 5, 3.4, 'crow', 9);
   flock(AREAS.thornkeep.x + 4, AREAS.thornkeep.z + 44, 5, 3, 'crow', 10); flock(178, 78, 5, 3, 'gull', 6); flock(178, 34, 6, 4, 'gull', 9);
   const meadow = (x: number, z: number) => { const g = valeGround(x, z); return Math.max(g.town, g.farm * 0.6, g.forest, g.web, g.stone, g.grave, g.blight, g.shore) < 0.35 && valeRoadDistance(x, z) > 7 && clear(x, z, 2); };
-  for (let i = 0; i < 16; i++) { const [x, z] = around(0, 60, 62, 190, meadow); add('grazer', 'rabbit', 'rabbitRun', 'rabbit', x, z, 3, 5.6, 9, 1.35); }
+  for (let i = 0; i < 6; i++) { const [x, z] = around(0, 60, 62, 190, meadow); add('grazer', 'rabbit', 'rabbitRun', 'rabbit', x, z, 3, 5.6, 9, 1.35); }
   for (const [cx, cz] of [[70, 178], [-70, 200], [80, 30], [-84, 20], [-60, -60], [92, 246]] as const) { const [x, z] = around(cx, cz, 0, 20, (px, pz) => valeRoadDistance(px, pz) > 9 && clear(px, pz, 3)); for (let i = 0; i < 3; i++) add('grazer', i ? 'deer' : 'stag', i ? 'deerRun' : 'stagRun', i ? 'deer' : 'stag', x + i * 2.1 - 2, z + (i % 2) * 2.4, 5, 8.2, 20); }
   for (let i = 0; i < 7; i++) { const [x, z] = around(LAKE.x - 26, LAKE.z + 6, 0, 26, (px, pz) => lakeAt(px, pz) < 0.76); add('duck', i % 2 ? 'drake' : 'duck', i % 2 ? 'drake' : 'duck', 'duck', x, z, 8, 0.6, 0, 1.4); }
   for (let i = 0; i < 16; i++) add('butterfly', (['white', 'amber', 'blue'] as const)[i % 3]!, (['white', 'amber', 'blue'] as const)[i % 3]!, 'white', TOWN.x, TOWN.z, 22, 1.4, 0, 1.5);
@@ -91,10 +97,12 @@ export function* lifeSteps(): Steps<Life> {
   let verts = 0, idx = 0;
   for (const [, g] of geos) { verts += g.getAttribute('position').count; idx += g.index!.count; }
   const mat = createWorldMaterial({ key: 'life', patch: (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `${PATCH}\n#include <project_vertex>`); } });
-  const mesh = new THREE.BatchedMesh(beasts.length, verts, idx, mat);
+  const mesh = new THREE.BatchedMesh(beasts.length + COMPANY_SIZE + FISH * 2, verts, idx, mat);
   mesh.name = 'life'; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.sortObjects = false;
   for (const [k, g] of geos) { ids[k] = mesh.addGeometry(g); g.dispose(); }
   for (const b of beasts) { b.id = mesh.addInstance(ids[b.still]); mesh.setVisibleAt(b.id, false); b.y = valeHeight(b.x, b.z); }
+
+  const company = createCompany(mesh, ids, { height: valeHeight, who: whoLives, clear: (x, z, r) => clear(x, z, r) && valeRoadDistance(x, z) > 2.5 }), leaps = createLeaps(mesh, ids.fish, ids.ripple);
 
   // Decoration may roll its own dice: nobody else ever sees these animals.
   const dice = mulberry32(77), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -128,6 +136,7 @@ export function* lifeSteps(): Steps<Life> {
   return {
     mesh,
     update(dt, time, px, pz) {
+      company.update(dt, time, px, pz); leaps(dt, px, pz);
       for (let i = 0; i < beasts.length; i++) {
         const b = beasts[i]!, dx = b.x - px, dz = b.z - pz, near = dist(dx, dz), home = dist(b.hx - px, b.hz - pz);
         if (b.kind === 'butterfly') {
@@ -147,9 +156,9 @@ export function* lifeSteps(): Steps<Life> {
             b.tx = b.x + Math.sin(a) * far; b.tz = b.z + Math.cos(a) * far; b.state = 'flee'; b.age = b.kind === 'bird' ? -b.seed * 0.35 : 0;
           }
           if (b.state === 'idle' || b.state === 'low') {
-            if (b.t <= 0) { const roll = dice(); if (roll < 0.45) { b.state = b.state === 'low' ? 'idle' : 'low'; b.t = 0.7 + dice() * 2; } else if (roll < 0.8 || b.kind === 'duck') wander(b); else b.t = 1 + dice() * 3; }
+            if (b.t <= 0) { const roll = dice(); if (roll < 0.45) { b.state = b.state === 'low' ? 'idle' : 'low'; b.t = b.kind === 'cat' ? 8 + dice() * 20 : 0.7 + dice() * 2; } else if (roll < 0.8 || b.kind === 'duck') wander(b); else b.t = 1 + dice() * 3; }
           } else if (b.state === 'walk') {
-            if (step(b, b.speed * (b.kind === 'grazer' ? 0.16 : 1), dt, 5) || b.t <= 0) { b.state = 'idle'; b.t = 1 + dice() * (b.kind === 'dog' ? 9 : 4); }
+            if (step(b, b.speed * (b.kind === 'grazer' ? 0.16 : 1), dt, 5) || b.t <= 0) { b.state = 'idle'; b.t = 1 + dice() * (b.kind === 'dog' ? 9 : b.kind === 'cat' ? 24 : 4); }
           } else if (b.state === 'flee') {
             b.age += dt;
             if (b.age > 0 && (step(b, b.kind === 'bird' ? 9 : b.kind === 'hen' ? 3 : b.speed, dt, 9) || b.age > 9)) {
@@ -170,5 +179,44 @@ export function* lifeSteps(): Steps<Life> {
       }
     },
     dispose() { mesh.dispose(); mat.dispose(); },
+  };
+}
+
+/** Who might be met on this ground, the likeliest first. Not where it is burnt, nor right among the graves' mourners. */
+function whoLives(x: number, z: number): readonly Species[] {
+  const g = valeGround(x, z), l = lakeAt(x, z);
+  if (l < 1.0) return NOBODY;
+  if (l < 1.3) return SHORE;
+  if (g.town > 0.4) return STREET;
+  if (g.web > 0.5 || g.blight > 0.5 || g.grave > 0.4) return GRIM;
+  if (g.stone > 0.5) return ROCK;
+  if (g.farm > 0.35) return FIELD;
+  return g.forest > 0.4 ? WOOD : MEADOW;
+}
+const NOBODY: readonly Species[] = [], SHORE: readonly Species[] = ['frog', 'gull', 'sparrow'], STREET: readonly Species[] = ['pigeon', 'sparrow'], GRIM: readonly Species[] = ['crow'], ROCK: readonly Species[] = ['crow', 'rabbit'];
+const FIELD: readonly Species[] = ['sparrow', 'crow', 'rabbit', 'hen'], WOOD: readonly Species[] = ['squirrel', 'jay', 'rabbit', 'deer', 'sparrow'], MEADOW: readonly Species[] = ['rabbit', 'sparrow', 'deer', 'jay'];
+
+/** Fish that jump, each with a ring where it left the water and one where it comes back. */
+const FISH = 3, LEAP_S = 0.75, RING_S = 2.6;
+function createLeaps(mesh: THREE.BatchedMesh, fishId: number, ringId: number): (dt: number, px: number, pz: number) => void {
+  const dice = mulberry32(5), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ');
+  const all = Array.from({ length: FISH }, (_, i) => { const body = mesh.addInstance(fishId), ring = mesh.addInstance(ringId); mesh.setVisibleAt(body, false); mesh.setVisibleAt(ring, false); return { body, ring, x: 0, z: 0, yaw: 0, t: -1 - i * 1.7 }; });
+  return (dt, px, pz) => {
+    const close = dist(px - LAKE.x, pz - LAKE.z) < 130;
+    for (const f of all) {
+      const was = f.t; f.t += dt;
+      if (was < 0 && f.t >= 0) {
+        let ok = false;
+        if (close) for (let i = 0; i < 6 && !ok; i++) { const a = dice() * 6.283, d = 8 + dice() * 34; f.x = px + Math.sin(a) * d; f.z = pz + Math.cos(a) * d; ok = lakeAt(f.x, f.z) < 0.82; }
+        if (!ok) { f.t = -1.5; continue; }
+        f.yaw = dice() * 6.283; mesh.setVisibleAt(f.body, true); mesh.setVisibleAt(f.ring, true);
+      }
+      if (f.t < 0) continue;
+      const u = f.t / LEAP_S, r = f.t / RING_S;
+      if (u < 1) mesh.setMatrixAt(f.body, M.compose(P.set(f.x + Math.sin(f.yaw) * u * 1.3, WATER_Y - 0.15 + Math.sin(Math.PI * u) * 0.85, f.z + Math.cos(f.yaw) * u * 1.3), Q.setFromEuler(E.set(-1.1 + 2.2 * u, f.yaw, 0)), S.setScalar(1.5)));
+      else if (was / LEAP_S < 1) mesh.setVisibleAt(f.body, false);
+      if (r < 1) mesh.setMatrixAt(f.ring, M.compose(P.set(f.x + (u < 1 ? 0 : Math.sin(f.yaw) * 1.3), WATER_Y + 0.03, f.z + (u < 1 ? 0 : Math.cos(f.yaw) * 1.3)), Q.identity(), S.setScalar(0.2 + (u < 1 ? f.t : f.t - LEAP_S) * 0.95)));
+      else { mesh.setVisibleAt(f.ring, false); f.t = -1.2 - dice() * 4; }
+    }
   };
 }

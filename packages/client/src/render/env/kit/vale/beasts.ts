@@ -28,8 +28,8 @@ export function hen(russet: boolean, peck: boolean): Prop {
 }
 
 /** `fly`: wings out and beating; else folded, standing. */
-export function bird(kind: 'pigeon' | 'crow' | 'gull', fly: boolean): Prop {
-  const c = { pigeon: '#8b97a1', crow: '#26232e', gull: '#ece8dc' }[kind], wing = { pigeon: '#6d7884', crow: '#1c1a24', gull: '#b9bcc0' }[kind], k = kind === 'pigeon' ? 1 : 1.35;
+export function bird(kind: 'pigeon' | 'crow' | 'gull' | 'sparrow' | 'jay', fly: boolean): Prop {
+  const c = { pigeon: '#8b97a1', crow: '#26232e', gull: '#ece8dc', sparrow: '#b08a5c', jay: '#c79a86' }[kind], wing = { pigeon: '#6d7884', crow: '#1c1a24', gull: '#b9bcc0', sparrow: '#7a5638', jay: '#4f86c0' }[kind], k = kind === 'pigeon' ? 1 : kind === 'sparrow' ? 0.72 : kind === 'jay' ? 1.05 : 1.35;
   const out: Prop = [
     part(join(egg(0.13, 0.06, 0.062, 0.12, 0, fly ? 0 : -0.35), egg(fly ? 0.15 : 0.215, 0.04, 0.042, 0.045, fly ? 0.13 : 0.085), xf(block(0.07, 0.014, 0.12, { tx: 1.5 }), { p: [0, fly ? 0.13 : 0.08, -0.15], r: [fly ? 0 : -0.3, 0, 0] })), { c, v: 0.06, top: 0.16 }),
     part(xf(loft([{ y: 0, r: 0.016 }, { y: 0.06, r: 0.002 }], { n: 4 }), { r: [1.6, 0, 0], p: [0, fly ? 0.145 : 0.21, fly ? 0.165 : 0.12] }), { c: kind === 'crow' ? '#4a4350' : '#e0a03c' }),
@@ -88,3 +88,47 @@ export function butterfly(c: string): Prop {
   const wing = (s: number): Poly => xf({ p: [0, 0, 0.012, 0, 0, -0.012, 0.05, 0, 0.055, 0.075, 0, 0.012, 0.055, 0, -0.048], f: [0, 2, 3, 0, 3, 1, 1, 3, 4, 0, 3, 2, 0, 1, 3, 1, 4, 3], g: [0, 0, 1, 2, 2, 3] }, { s: [s, 1, 1] });
   return [part(join(wing(-1), wing(1)), { c, v: 0.05, line: WING(1.6), glow: 0.2 }), part(tube([[0, 0, -0.03], [0, 0, 0.035]], [0.006, 0.005], 3), { c: '#3a2c34' })];
 }
+
+/** Sits like a stone with eyes; `leap`: stretched out, legs behind. */
+export function frog(leap: boolean): Prop {
+  const c = '#7f9a4e', pale = '#cfd3a0';
+  return [
+    part(join(xf(egg(0, 0.075, 0.055, 0.1), { p: [0, leap ? 0.09 : 0.07, 0], r: [leap ? -0.35 : -0.5, 0, 0] })), { c: (f) => (f.ny < -0.3 ? pale : c), v: 0.08, top: 0.2 }),
+    part(join(...[-1, 1].map((s) => egg(0, 0.022, 0.024, 0.024)).map((e, i) => xf(e, { p: [i ? 0.04 : -0.04, leap ? 0.155 : 0.145, 0.06] }))), { c: '#e6b83c', glow: 0.15 }),
+    part(join(...[-1, 1].flatMap((s) => (leap ? [tube([[s * 0.05, 0.07, -0.06], [s * 0.09, 0.05, -0.18], [s * 0.07, 0.02, -0.3]], [0.026, 0.016, 0.01], 4), tube([[s * 0.05, 0.07, 0.06], [s * 0.08, 0.03, 0.15]], [0.014, 0.01], 3)]
+      : [tube([[s * 0.05, 0.05, -0.05], [s * 0.12, 0.07, 0.0], [s * 0.1, 0.01, -0.07], [s * 0.12, 0.005, 0.04]], [0.03, 0.022, 0.014, 0.012], 4), tube([[s * 0.05, 0.06, 0.06], [s * 0.08, 0.005, 0.09]], [0.014, 0.01], 3)]))), { c: '#6b8440', v: 0.08 }),
+  ];
+}
+
+/** Tail as long as the rest of it. `eat`: up on its haunches with something in its paws. */
+export function squirrel(run: boolean, eat = false): Prop {
+  const c = '#b0602c', up = eat ? 0.1 : 0;
+  return [
+    part(join(xf(egg(0, 0.05, 0.06, 0.1), { p: [0, 0.09 + up * 0.5, -0.01], r: [eat ? -1.0 : run ? 0.05 : -0.35, 0, 0] }), egg(run ? 0.13 : 0.17 + up, 0.038, 0.038, 0.05, run ? 0.12 : 0.07), ...[-1, 1].map((s) => xf(block(0.018, 0.045, 0.012, { tx: 0.3, y0: 0 }), { p: [s * 0.022, (run ? 0.155 : 0.195) + up, run ? 0.1 : 0.055] }))), { c: (f) => (f.nz > 0.5 && f.y < 0.2 + up ? '#f0dcc0' : c), v: 0.07 }),
+    part(run ? tube([[0, 0.1, -0.08], [0, 0.13, -0.2], [0, 0.12, -0.34]], [0.03, 0.055, 0.015], 5) : tube([[0, 0.05, -0.1], [0, 0.14, -0.17], [0, 0.27, -0.13], [0, 0.32, -0.2]], [0.03, 0.055, 0.05, 0.012], 5), { c: '#c9743a', v: 0.09 }),
+    ...legs(run, 0.035, 0.06, -0.06, 0.06, 0.012, c),
+  ];
+}
+
+export function cat(pose: 'walk' | 'sit' | 'loaf', coat: 'ginger' | 'grey'): Prop {
+  const c = coat === 'ginger' ? '#cd7f3a' : '#6d6c74', pale = coat === 'ginger' ? '#f0dcc0' : '#d6d4d0', h: V3 = pose === 'sit' ? [0, 0.4, 0.1] : pose === 'loaf' ? [0, 0.24, 0.17] : [0, 0.33, 0.27];
+  const body = pose === 'sit' ? join(xf(egg(0, 0.085, 0.1, 0.18), { p: [0, 0.18, 0], r: [-1.0, 0, 0] })) : pose === 'loaf' ? egg(0.1, 0.1, 0.095, 0.2) : egg(0.25, 0.075, 0.08, 0.2);
+  return [
+    part(join(body, tube([[0, h[1] - 0.1, h[2] - 0.06], h], [0.06, 0.05], 6), xf(egg(0, 0.062, 0.058, 0.062), { p: h })), { c: (f) => (f.nz > 0.45 && f.y < h[1] - 0.02 ? pale : c), v: 0.07, top: 0.12 }),
+    part(join(...[-1, 1].map((s) => xf(block(0.04, 0.05, 0.02, { tx: 0.1, y0: 0 }), { p: [s * 0.036, h[1] + 0.04, h[2]], r: [0, 0, -s * 0.25] }))), { c, v: 0.05 }),
+    part(join(...[-1, 1].map((s) => xf(rock(mulberry32(2), 0.013, { detail: 0, cuts: 0 }), { p: [s * 0.027, h[1] + 0.01, h[2] + 0.056] }))), { c: '#a6d05a', glow: 0.35 }),
+    part(pose === 'walk' ? tube([[0, 0.28, -0.18], [0, 0.42, -0.3], [0.03, 0.55, -0.27]], [0.026, 0.024, 0.014], 5) : tube([[0, 0.05, -0.14], [0.14, 0.03, -0.1], [0.16, 0.03, 0.08]], [0.026, 0.026, 0.014], 5), { c, v: 0.06 }),
+    ...(pose === 'loaf' ? [] : pose === 'walk' ? legs(true, 0.045, 0.13, -0.13, 0.2, 0.017, c) : [part(join(...[-1, 1].map((s) => tube([[s * 0.035, 0.22, 0.09], [s * 0.035, 0, 0.12]], [0.022, 0.018], 4))), { c: pale })]),
+  ];
+}
+
+/** Out of the water and back: a curved bar of silver. */
+export const fish = (): Prop => [
+  part(xf(egg(0, 0.045, 0.075, 0.2), { p: [0, 0, 0] }), { c: (f) => (f.ny < -0.2 ? '#e8e4d8' : '#8fa3a8'), v: 0.06, top: 0.2 }),
+  part(join(xf(block(0.012, 0.16, 0.1, { tz: 0.5 }), { p: [0, 0, -0.24] }), xf(block(0.01, 0.07, 0.09, { tz: 0.3, y0: 0 }), { p: [0, 0.06, 0] })), { c: '#6f8388' }),
+];
+/** What it leaves: a ring that widens. Flat, so that only its size has to change. */
+export const ripple = (): Prop => { const p: number[] = [], f: number[] = [], g: number[] = []; const n = 20;
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; p.push(Math.sin(a), 0, Math.cos(a), Math.sin(a) * 0.9, 0, Math.cos(a) * 0.9); }
+  for (let i = 0; i < n; i++) { const a = i * 2, b = ((i + 1) % n) * 2; f.push(a, b, a + 1, b, b + 1, a + 1); g.push(i, i); }
+  return [part({ p, f, g } as Poly, { c: '#dfeaea', glow: 0.25, line: 1 })]; };

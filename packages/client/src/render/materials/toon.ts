@@ -126,6 +126,7 @@ const SKIN_FRAG_COLOR = /* glsl */`
 `;
 
 const SKIN_FRAG_OUT = /* glsl */`
+  float farOff = smoothstep( 7.0, 28.0, length( vViewPosition ) );
   float glow = max( max( vFx.x, affixGlow ) * vState.y, castMask * vCast.a );
   {
     // Glowing facets still need form: hot toward the eye, saturated at the edge.
@@ -140,10 +141,13 @@ const SKIN_FRAG_OUT = /* glsl */`
     float f = 1.0 - abs( dot( sn, V ) );
     // Rim favours up-facing edges so it reads as sky light, not as a sticker border.
     float up = 0.55 + 0.45 * dot( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, sn );
-    float rim = smoothstep( 0.63, 0.69, f ) * up * ( 1.0 - clamp( glow, 0.0, 1.0 ) );
-    outgoingLight += vRim.rgb * rim * vRim.a * ( 0.22 + diffuseColor.rgb );
+    // Forty metres off a body is a few dark pixels in front of dark leaves. The further away, the broader and paler its lit edge.
+    float rim = smoothstep( 0.63 - 0.27 * farOff, 0.69 - 0.15 * farOff, f ) * up * ( 1.0 - clamp( glow, 0.0, 1.0 ) );
+    outgoingLight += vRim.rgb * rim * vRim.a * ( 0.22 + 0.16 * farOff + diffuseColor.rgb ) * ( 1.0 + 0.5 * farOff );
     outgoingLight += diffuseColor.rgb * vState.z * 0.35;
   }
+  // And what is dark on it is lifted, what is light stays: more of its own colour, never a glow. Close by nothing changes.
+  outgoingLight *= 1.0 + farOff * 1.15 * ( 1.0 - smoothstep( 0.08, 0.52, dot( outgoingLight, vec3( 0.3, 0.55, 0.15 ) ) ) );
   if ( affix == 3 ) {
     // A hard highlight, one facet at a time: this is plate, not skin.
     vec3 H = normalize( normalize( vViewPosition ) + normalize( ( viewMatrix * vec4( -0.35, 0.80, 0.48, 0.0 ) ).xyz ) );
@@ -301,6 +305,8 @@ function patchRamp(fragment: string, soft: boolean): string {
   return fragment.replace('#include <gradientmap_pars_fragment>', soft ? SOFT_LIGHT : RAMP).replace('#include <lights_fragment_begin>', soft ? SOFT_LIGHTS : STEPPED_LIGHTS);
 }
 
+const SKIN_FOG = THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 0.55;\n\tgl_FragColor.rgb = mix(');
+
 function createCharacterMaterial(): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
   m.name = 'toon-character';
@@ -311,7 +317,9 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
     s.fragmentShader = patchRamp(s.fragmentShader, false)
       .replace('void main() {', `${SKIN_FRAG_PARS}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${SKIN_FRAG_COLOR}`)
-      .replace('#include <opaque_fragment>', `${SKIN_FRAG_OUT}\n#include <opaque_fragment>`);
+      .replace('#include <opaque_fragment>', `${SKIN_FRAG_OUT}\n#include <opaque_fragment>`)
+      // The air swallows a hill before it swallows whoever stands in front of it.
+      .replace('#include <fog_fragment>', SKIN_FOG);
   };
   m.customProgramCacheKey = () => 'frontier-toon-character';
   return m;
