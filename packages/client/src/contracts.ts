@@ -239,6 +239,10 @@ export interface EnvironmentView {
   setSieges?(sieges: readonly WireSiege[]): void;
   /** `focus` is where the player stands; `camera` what the picture is taken with, already in place for this frame. */
   update(dt: number, timeSec: number, focus: THREE.Vector3, camera?: THREE.PerspectiveCamera): void;
+  /** Lands too big to be there as a whole: how much of them to draw, 0 as little as a slow machine needs, 2 all of it, 3 more than that. */
+  setDetail?(level: 0 | 1 | 2 | 3): void;
+  /** The same lands, when somebody turns up far from where they were a moment ago: how much of the place is there. Below 1 a cover should hide it. */
+  readonly arrived?: number;
   dispose(): void;
 }
 /** render/env/index.ts and render/env/frontier/index.ts each export one. */

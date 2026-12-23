@@ -62,6 +62,13 @@ export function planOf(region: RegionId): RegionPlan | null {
   return plan;
 }
 
+/** A plan somebody else has worked out from the same land and the same books: on a player's machine a helper does it, because the picture cannot wait a second for a region. */
+export function adoptPlan(plan: Omit<RegionPlan, 'book'>): void {
+  const book = bookOf(plan.region);
+  if (plannedFor !== landKey()) { plans = new Map(); plannedFor = landKey(); }
+  if (book && !plans.has(plan.region)) plans.set(plan.region, { ...plan, book });
+}
+
 /** Hostile groups keep this far from people and from where the dead wake up. */
 const PEACE = 21;
 /** Camps want ground that does not differ by more than so much within them. */

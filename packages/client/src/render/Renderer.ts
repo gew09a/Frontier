@@ -154,6 +154,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     backend.setShadows(shadows);
     e.sun.castShadow = shadows;
     backend.setFinish(opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'));
+    e.setDetail?.(quality === 'low' || !fit.shadows ? 0 : quality === 'high' ? 3 : fit.finish ? 2 : 1);
   };
 
   const self: Renderer = {

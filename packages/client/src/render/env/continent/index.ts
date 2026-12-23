@@ -10,9 +10,11 @@ import { createBridges } from './bridges.ts';
 import { createBuiltView } from './built.ts';
 import { createCells } from './cells.ts';
 import { createCloudSea } from './cloudsea.ts';
+import { FINESSE, type Finesse, type FinesseLevel } from './detail.ts';
 import { structureFeed } from './feed.ts';
 import { ensureLand } from '../../../net/land.ts';
 import { createGroundCover } from './cover.ts';
+import { landUniforms } from './ground.ts';
 import { loadGrounds } from './groundPictures.ts';
 import { createPortraits, type Portraits } from './impostor.ts';
 import { createLabour, type Labour } from './labour.ts';
@@ -20,11 +22,12 @@ import { landLabour } from './shared-labour.ts';
 import { createLamps } from './lamps.ts';
 import { createModels, type Models } from './models.ts';
 import { createPatch } from './patch.ts';
+import { createRealm } from './realm.ts';
 import { createRivers } from './rivers.ts';
 import { createTerrain, type Terrain } from './terrain.ts';
 import { createWays, type Yard } from './ways.ts';
 import { createWeather } from './weather.ts';
-import { createWoods, type Woods } from './woods.ts';
+import { createWoods, woodUniforms, type Woods } from './woods.ts';
 import { createWorkshop } from './workshop.ts';
 
 export { structureFeed, type Built, type StructureSource } from './feed.ts';
@@ -42,6 +45,10 @@ export interface ContinentEnvironment extends EnvironmentView {
 const SLICE_MS = 1.8;
 /** The eye may move this far before trees choose anew between model and card. */
 const STIR_M = 5;
+/** Nobody walks or flies this far between two pictures. Whoever does was put there. */
+const LEAP_M = 320;
+/** What one frame may spend while a cover hides the picture, ms. */
+const HASTE_MS = 26;
 
 /** The land that is drawn, and what grows on it. Left out: the one that is installed, with a worker's help. */
 export interface ContinentSource { land: Land; trees(cx: number, cz: number): readonly ScatterProp[]; /** Who does the heavy work. Left out: this side does all of it. */ labour?: Labour }
@@ -49,6 +56,7 @@ const installed = (): ContinentSource => ({ land: theLand(), trees: (cx, cz) => 
 
 export function* continentSteps(zone: ZoneDef, source: ContinentSource = installed()): Steps<ContinentEnvironment> {
   const object = new THREE.Group(), { land } = source;
+  let fine: Finesse = FINESSE[2]!, level: FinesseLevel = 2;
   object.name = `env:${zone.id}`;
   const labour = source.labour ?? createLabour(createWorkshop(land, source.trees), null), terrain = createTerrain(labour), rivers = createRivers(land.rivers), bridges = createBridges(land.sites, land.roads, land.height);
   yield 0.02;
@@ -56,7 +64,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   yield 0.05;
   const air = createAtmosphere(), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), built = createBuiltView(models, land.height), puffs = createPuffs();
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
-  const cells = createCells(models, land, labour, trees, () => 1), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps();
+  const cells = createCells(models, land, labour, trees, () => fine.dress), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), realm = createRealm(labour, land);
   object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object);
   // Portraits need the renderer; the sky is drawn in every picture.
   air.sky.onBeforeRender = (gl) => { portraits.paint(gl); };
@@ -66,9 +74,9 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   built.onDust = (x, y, z, size) => puffs.dust(x, y, z, size, 0.2);
   built.onClear = (cx, cz) => { cells.stir(cx, cz); woods.stir((cx + 0.5) * 64, (cz + 0.5) * 64); };
 
-  const eye = new THREE.Vector3(), last = new THREE.Vector3(1e9, 0, 0);
-  let smoke = -1;
-  const choose = (): void => { last.copy(eye); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) ways.setLamps(lamps.light(built.standing)); smoke = built.version; };
+  const eye = new THREE.Vector3(), last = new THREE.Vector3(1e9, 0, 0), stood = new THREE.Vector3();
+  let smoke = -1, coming: Steps<void> | null = null, arrived = 1;
+  const choose = (): void => { last.copy(eye); realm.look(eye.x, eye.z); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) ways.setLamps(lamps.light(built.standing)); smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
@@ -80,6 +88,13 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   };
   const self: ContinentEnvironment = {
     object, terrain, air, models, woods, portraits, labour, sun: air.sun, mood: air.mood,
+    get arrived() { return arrived; },
+    setDetail(l) {
+      if (l === level) return;
+      level = l; fine = FINESSE[l]!;
+      landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves);
+      last.set(1e9, 0, 0);
+    },
     update(dt, timeSec, focus, camera) {
       worldUniforms.uTime.value = timeSec;
       viewFocus.on = true; viewFocus.x = focus.x; viewFocus.z = focus.z;
@@ -89,8 +104,15 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       // Grass is only worth it for somebody who is close to it.
       const low = 1 - Math.min(1, Math.max(0, (eye.y - land.height(eye.x, eye.z) - 26) / 22));
       if (low > 0) patch.update(eye.x, eye.z);
-      cover.update(eye.x, eye.z, low);
-      work(performance.now() + SLICE_MS, false);
+      cover.update(eye.x, eye.z, low * fine.cover);
+      if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone()); arrived = 0; }
+      stood.copy(focus);
+      if (!coming) work(performance.now() + SLICE_MS, false);
+      else for (const stop = performance.now() + HASTE_MS; performance.now() < stop;) {
+        const s = coming.next();
+        if (s.done) { coming = null; arrived = 1; break; }
+        arrived = Math.min(0.99, s.value);
+      }
       built.update(dt); puffs.update();
       const ground = Math.max(0, land.height(focus.x, focus.z));
       air.update(dt, focus, eye, ground);
@@ -98,12 +120,12 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       clouds.update(eye, air.cloud, air.under, air.mood.fog);
     },
     *settle(focus, at) {
-      eye.copy(at);
+      eye.copy(at); stood.copy(focus);
       ways.update(focus.x, focus.z); terrain.look(eye); choose();
       if (at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z);
       let near = false;
       for (;;) {
-        const more = work(0, true);
+        const more = work(0, true) || realm.missing;
         // The patch is copied from the ground around the player, so it waits for that.
         if (!more && !near) { near = true; patch.stale(); if (at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z); } else if (!more) break;
         yield Math.min(0.99, terrain.ready);
@@ -115,7 +137,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.set(0, 0, 0, 0); worldUniforms.uPall.value.set(0.86, 0.88, 0.92, 0.66);
       object.removeFromParent();
       if (!source.labour) labour.dispose();
-      cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
+      coming = null; self.setDetail!(2);
+      realm.dispose(); cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
     },
   };
   const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4));

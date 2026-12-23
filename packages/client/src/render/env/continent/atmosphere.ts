@@ -60,6 +60,7 @@ export function createAtmosphere(): Atmosphere {
       hourAt(dayClock.now(), hour);
       const m = mix.now, dusk = m.dusk, night = (1 - hour.day) * (1 - dusk * 0.6), glow = hour.glow * (1 - dusk) * (1 - m.cover * 0.45);
       lightUniforms.uNight.value = night;
+      lightUniforms.uShimmer.value = Math.min(1, m.heat) * hour.strength * (1 - m.cover);
 
       // ── Sky ──
       haze.copy(m.haze).lerp(DAWN_HAZE, glow * 0.42).lerp(NIGHT.haze, night * (1 - dusk) * 0.93);

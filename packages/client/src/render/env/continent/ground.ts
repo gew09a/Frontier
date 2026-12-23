@@ -68,8 +68,10 @@ varying float vWood;
 uniform sampler2D uNear, uFar;
 uniform vec4 uNearAt;
 uniform float uHeat;
-uniform float uTime, uNight;
+uniform float uTime, uNight, uShimmer;
+uniform vec3 uSkyLow;
 vec3 landGlow = vec3( 0.0 );
+float mirror = 0.0;
 vec4 wayAt( vec2 p ) {
   vec4 far = vec4( texture2D( uFar, ( p + 5120.0 ) / 10240.0 ).r, 0.0, 0.0, 0.0 );
   vec2 q = ( p - uNearAt.xy ) * uNearAt.w, e = abs( q - 0.5 );
@@ -164,6 +166,11 @@ const FRAG = /* glsl */`
   col *= 1.0 - 0.46 * damp_; gloss = mix( gloss, 1.0, damp_ * 0.8 );
   // Lamps and fires: by day one hardly sees what they throw on the ground, at night it is all there is.
   col += ( col + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * way.a * way.a * ( 0.7 + 3.4 * uNight );
+  // Over hot plains the air mirrors the sky wherever one looks along the ground: water that is never there when one comes.
+  if ( uShimmer > 0.05 && vUp.y > 0.985 ) {
+    float fall = ( cameraPosition.y - vWorld.y ) / max( dist, 1.0 ), wave = texture( uSurfTint, vec3( wp / vec2( 260.0, 190.0 ) + vec2( uTime * 0.012, uTime * 0.02 ), float( SURF_EARTH ) ) ).a;
+    mirror = uShimmer * smoothstep( 90.0, 260.0, dist ) * ( 1.0 - smoothstep( 900.0, 1700.0, dist ) ) * smoothstep( 0.030, 0.008, fall + ( wave - 0.5 ) * 0.022 ) * smoothstep( 0.985, 0.997, vUp.y );
+  }
   // Pictures blur into their average far away; the bumps would only shimmer.
   diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint * s.open, 0.30 + 0.70 * near_ );
   sPos = vWorld; sSlope = s.slope * near_; sGloss = gloss;
@@ -174,7 +181,7 @@ export function createLandMaterial(): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
     key: 'continent-ground', surfaced: false,
     patch: (s) => {
-      Object.assign(s.uniforms, landUniforms, groundUniforms, { uNight: lightUniforms.uNight });
+      Object.assign(s.uniforms, landUniforms, groundUniforms, { uNight: lightUniforms.uNight, uShimmer: lightUniforms.uShimmer, uSkyLow: lightUniforms.uSkyLow });
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', VERT_PARS)
         // The shape first: normals are asked for before positions.
         .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = landN;`)
@@ -182,7 +189,7 @@ export function createLandMaterial(): THREE.MeshToonMaterial {
         .replace('#include <begin_vertex>', '');
       s.fragmentShader = s.fragmentShader.replace('void main() {', `${GROUND_GLSL}\n${FRAG_PARS}\nvoid main() {`)
         .replace('#include <color_fragment>', FRAG)
-        .replace('#include <opaque_fragment>', 'outgoingLight += landGlow;\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight + landGlow, uSkyLow * 0.96, mirror * 0.8 );\n#include <opaque_fragment>');
     },
   });
   m.vertexColors = false;
