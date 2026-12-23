@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import {
-  DUNGEONS, LESSONS, SANDBOX, buildNav, cellAt, groundOf, hazardPose, hazardTouches, inConvex, insideShape, lineOfSightBlocked, mulberry32, navField, rollItem, startingKnown, wayPoint,
+  ABILITIES, DUNGEONS, LESSONS, SANDBOX, buildNav, cellAt, groundOf, hazardPose, hazardTouches, inConvex, insideShape, lineOfSightBlocked, mulberry32, navField, rollItem, startingKnown, wayPoint,
   type ClassId, type DungeonId, type HazardPose, type NavField, type NavGrid,
 } from '@frontier/shared';
 import { setLevel, recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
@@ -120,6 +120,8 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       // A big spell nobody can stop: a pillar can.
       if (target.casting?.def.interruptible && target.casting.target === p.id && target.casting.def.castMs >= 2800 && p.classId !== 'warrior' && skill.interrupt && !slips(p.id, `cast${target.casting.start}`) && hide(s, target)) return;
       if ((blocked || far > 24) && !p.casting) { toward(s, target.move.x, target.move.z, p.classId === 'warrior' ? 2.2 : 5); s.face(target.id); return; }
+      // Whoever can mend others can mend themselves, given a moment.
+      if (team.length === 1 && p.classId === 'mage' && p.hp < p.stats.maxHp * 0.55 && !p.casting && !p.queued && p.self.gcdEnd <= a.now + 300 && (p.skills?.arcane_mend ?? 0) > 0 && p.self.res >= ABILITIES.arcane_mend!.cost) { s.halt(); s.cast('arcane_mend', p.id); return; }
       const careful = { ...skill, dodge: skill.dodge && !slips(p.id, `tele${Math.floor(a.now / 6000)}`) };
       PLAY[p.classId](a, s, { target: () => target, ...(team.length > 1 ? { friends: () => team, tank: i === 0 } : {}) }, careful);
       // On the way to safety through a wall one gets nowhere: never out of the room.

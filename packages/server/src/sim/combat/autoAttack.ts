@@ -53,6 +53,6 @@ function playerSwing(zone: Zone, p: PlayerEntity): void {
 /** Returns true when it attacked. */
 export function enemySwing(zone: Zone, e: EnemyEntity, target: PlayerEntity): boolean {
   if (zone.now < e.nextSwingAt || edgeDistance(e, target) > e.def.auto.range || !canSee(zone, e, target)) return false;
-  swing(zone, e, target, e.def.auto);
+  swing(zone, e, target, zone.dungeon?.autoOf(e) ?? e.def.auto);
   return true;
 }

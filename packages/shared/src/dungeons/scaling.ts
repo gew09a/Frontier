@@ -9,7 +9,7 @@ export const DUNGEON_MAX_PLAYERS = 5;
 /** Extra health per further player, as a share of what it is alone. Below 1: five people are not five times one, they get in each other's way. */
 const HEALTH: Readonly<Record<'normal' | 'elite' | 'champion' | 'boss', number>> = { normal: 0.62, elite: 0.7, champion: 0.86, boss: 0.86 };
 /** Extra strength per further player. There is somebody to hold them and somebody to heal by then. */
-const POWER: Readonly<Record<'normal' | 'elite' | 'champion' | 'boss', number>> = { normal: 0.13, elite: 0.16, champion: 0.17, boss: 0.17 };
+const POWER: Readonly<Record<'normal' | 'elite' | 'champion' | 'boss', number>> = { normal: 0.13, elite: 0.16, champion: 0.22, boss: 0.22 };
 
 export const clampPlayers = (n: number): number => Math.max(1, Math.min(DUNGEON_MAX_PLAYERS, Math.round(n)));
 
@@ -21,6 +21,11 @@ export function dungeonScale(players: number, rank: 'normal' | 'elite' | 'champi
 /** Alone nobody covers for a missed interrupt: casts that want one take this much longer. */
 export function interruptibleCastScale(players: number): number {
   return [1.35, 1.35, 1.15, 1.05, 1, 1][clampPlayers(players)]!;
+}
+
+/** What an enemy does between its abilities. In a group somebody in mail takes it; alone it finds whoever there is, cloth or not. */
+export function blowScale(players: number): number {
+  return [0.55, 0.55, 0.76, 0.92, 1, 1][clampPlayers(players)]!;
 }
 
 /** Hazards and traps take a share of full health; a healer makes more of it bearable. */

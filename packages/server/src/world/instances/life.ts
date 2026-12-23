@@ -1,5 +1,5 @@
 import {
-  buildNav, cellAt, gateColliderOf, groundOf, interruptibleCastScale, navField, poolLevel, resolveCollisions, straightWay, wayLength, wayPoint,
+  buildNav, cellAt, gateColliderOf, groundOf, blowScale, interruptibleCastScale, navField, poolLevel, resolveCollisions, straightWay, wayLength, wayPoint,
   type BossState, type CheckpointDef, type DungeonDef, type FixtureDef, type NavField, type NavGrid, type WireDungeon, type WirePool,
 } from '@frontier/shared';
 import type { Drops, EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
@@ -50,6 +50,8 @@ export interface DungeonLife {
 
   // ── What the simulation asks ──
   readonly castScale: number;
+  /** How it hits between its abilities: softer for few. */
+  autoOf(e: EnemyEntity): EnemyEntity['def']['auto'];
   readonly entrance: { x: number; z: number; yaw: number };
   readonly checkpoint: { x: number; z: number; yaw: number };
   /** Where to walk first to get to (x, z), or null when there is nothing in the way. Shared object. */
@@ -82,6 +84,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
   const ground = groundOf(def.id), shut = def.gates.filter((g) => !g.open);
   zone.collision.swap([], shut.map((g) => gateColliderOf(def.id, g.id)));
   let nav: NavGrid | null = null;
+  const softer = new Map<string, EnemyEntity['def']['auto']>();
   const fields = new Map<number, NavField>(), told = new WeakMap<PlayerEntity, number>();
   const grid = (): NavGrid => (nav ??= buildNav(zone.collision, ground.inside));
   const pools: DungeonLife['pools'] = {};
@@ -91,6 +94,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     zone, def, pools, open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], rooms: new Set(),
     point: def.checkpoints[0]!, size: 1, startedAt: zone.now, endedAt: null, version: 1,
     get castScale() { return interruptibleCastScale(life.size); },
+    autoOf(e) { const a = e.def.auto, k = blowScale(life.size); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
     entrance: def.checkpoints[0]!,
     get checkpoint() { return life.point; },
     way(e, x, z) {
@@ -171,7 +175,7 @@ function roomSpot(def: DungeonDef, room: string): { x: number; z: number; yaw: n
 /** Dev: whatever bars the way to this room is dealt with, bosses in the order they are written, each with the levers that come after it. */
 function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
   const ground = groundOf(life.def.id), start = life.def.checkpoints[0]!, within = (): boolean => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 600), start.x, start.z) < Infinity;
-  for (const b of life.def.bosses.filter((x) => !x.optional)) {
+  for (const b of life.def.bosses.filter((x) => !x.optional && !x.last)) {
     if (within()) break;
     const run = life.bosses.get(b.id)!, e = run.entity === null ? undefined : life.zone.enemies.get(run.entity);
     run.state = 'down';

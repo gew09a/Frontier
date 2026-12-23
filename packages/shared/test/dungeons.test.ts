@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DUNGEONS, DUNGEON_IDS, PLAYER_SPEED, countForPlayers, createMoveState, dungeonScale, forPlayers, groundOf, hazardScale, interruptibleCastScale, lineOfSightBlocked, mulberry32, poolLevel, startDash, stepMovement, WALL_M } from '../src/index.ts';
+import { DUNGEONS, DUNGEON_IDS, PLAYER_SPEED, blowScale, countForPlayers, createMoveState, dungeonScale, forPlayers, groundOf, hazardScale, interruptibleCastScale, lineOfSightBlocked, mulberry32, poolLevel, startDash, stepMovement, WALL_M } from '../src/index.ts';
 import { checkDungeon, dungeonWorld, playThrough, startsOpen, walkingDistance } from '../src/dungeons/check.ts';
 
 for (const id of DUNGEON_IDS) describe(id, () => {
@@ -92,6 +92,8 @@ describe('scaling', () => {
   it('is kinder to one alone', () => {
     expect(interruptibleCastScale(1)).toBeGreaterThan(interruptibleCastScale(5));
     expect(interruptibleCastScale(5)).toBe(1);
+    expect(blowScale(1)).toBeLessThan(blowScale(3));
+    expect(blowScale(5)).toBe(1);
     expect(hazardScale(1)).toBeLessThan(hazardScale(4));
   });
   it('reads numbers for one, three and five', () => {
