@@ -125,8 +125,8 @@ if (mode === 'unit') {
   (mode === 'vale' ? valeScene : valeKitScene)({ q, scene, camera, renderer });
 } else if (mode === 'wear') {
   studio();
-  if (q.get('cam') !== 'game') scene.children.filter((o) => o instanceof THREE.Mesh).forEach((o) => scene.remove(o));
-  (await import('./wear-mode.ts')).wearScene({ q, scene, camera, renderer });
+  if (q.get('cam') !== 'game' && !q.has('crowd')) scene.children.filter((o) => o instanceof THREE.Mesh).forEach((o) => scene.remove(o));
+  await (await import('./wear-mode.ts')).wearScene({ q, scene, camera, renderer });
 } else if (mode === 'surfaces') {
   studio();
   (await import('./surface-mode.ts')).surfaceScene({ q, scene, camera, renderer });

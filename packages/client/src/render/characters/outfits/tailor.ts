@@ -7,7 +7,7 @@ import type { Company, Tailor } from './types.ts';
 
 /** Parts are drawn, and painted, in the proportions of their home body; here they are taken in for another one. */
 function refit(paint: Paint, k: V3): Paint {
-  const back = (f: Facet): Facet => ({ ...f, x: f.x / k[0], y: f.y / k[1], z: f.z / k[2] });
+  const back = (f: Facet): Facet => ({ g: f.g, x: f.x / k[0], y: f.y / k[1], z: f.z / k[2], nx: f.nx, ny: f.ny, nz: f.nz });
   const { c, glow, fade } = paint;
   return {
     ...paint, c: typeof c === 'function' ? (f) => c(back(f)) : c, ...(typeof glow === 'function' ? { glow: (f: Facet) => glow(back(f)) } : {}),
@@ -42,9 +42,7 @@ export function sew(o: Order, build: (b: Tailor) => void): Pack {
   };
   build(b);
   if (main.triangles === 0) return NOTHING;
-  const a = main.build(true), f = small.triangles > 0 ? small.build(true) : null, out = pack(a, f);
-  a.dispose(); f?.dispose();
-  return out;
+  return pack(main.raw!, small.triangles > 0 ? small.raw! : null);
 }
 /** For slots that show nothing. */
 export const NOTHING: Pack = { verts: 0, pos: new Float32Array(0), nor: new Int8Array(0), smo: new Int8Array(0), col: new Uint16Array(0), fx: new Uint8Array(0), si: new Uint8Array(0), sw: new Uint8Array(0), idx: new Uint16Array(0), fine: new Uint16Array(0), bones: [] };

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { RawMesh } from '../../materials/geo/index.ts';
 
 /**
  * Geometry of one garment, ready to be copied into a character. Normals, colours and weights are
@@ -14,32 +15,29 @@ export interface Pack {
   bones: readonly number[];
 }
 
-const unit = (a: ArrayLike<number>, n: number): Int8Array => { const o = new Int8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) o[i * 4 + k] = Math.round(a[i * 3 + k]! * 127); return o; };
-
-function weigh(w: ArrayLike<number>, n: number): Uint8Array {
-  const o = new Uint8Array(n * 4);
-  for (let i = 0; i < n; i++) {
-    const at = i * 4, sum = w[at]! + w[at + 1]! + w[at + 2]! + w[at + 3]! || 1;
-    // Must add up to one exactly: joints are metres from the origin, and one part in 255 would be a hole at the seam.
-    let left = 255, big = at;
-    for (let k = 0; k < 4; k++) { o[at + k] = Math.round((w[at + k]! / sum) * 255); left -= o[at + k]!; if (w[at + k]! > w[big]!) big = at + k; }
-    o[big] = o[big]! + left;
-  }
-  return o;
-}
+const unit = (n: number): number => Math.round(n * 127), full = (v: number, most: number): number => Math.round(Math.min(1, Math.max(0, v)) * most);
 
 /** `near` and `fine` as they come out of the mesh builder. */
-export function pack(main: THREE.BufferGeometry, fine: THREE.BufferGeometry | null): Pack {
-  const arr = (g: THREE.BufferGeometry, name: string) => g.getAttribute(name).array as unknown as ArrayLike<number>;
-  const parts = fine ? [main, fine] : [main], verts = parts.reduce((s, g) => s + g.getAttribute('position').count, 0);
-  const both = (name: string, size: number): Float32Array => { const o = new Float32Array(verts * size); let at = 0; for (const g of parts) { o.set(arr(g, name), at); at += arr(g, name).length; } return o; };
-  const color = both('color', 3), aFx = both('aFx', 4), si = Uint8Array.from(both('skinIndex', 4)), sw = weigh(both('skinWeight', 4), verts), off = main.getAttribute('position').count, used = new Set<number>();
-  for (let i = 0; i < si.length; i++) if (sw[i]) used.add(si[i]!); else si[i] = 0;
-  return {
-    verts, pos: both('position', 3), nor: unit(both('normal', 3), verts), smo: unit(both('aSmooth', 3), verts),
-    col: Uint16Array.from(color, (v) => Math.round(Math.min(1, Math.max(0, v)) * 65535)), fx: Uint8Array.from(aFx, (v) => Math.round(Math.min(1, Math.max(0, v)) * 255)), si, sw,
-    idx: Uint16Array.from(main.index!.array), fine: fine ? Uint16Array.from(fine.index!.array, (i) => i + off) : new Uint16Array(0), bones: [...used],
+export function pack(main: RawMesh, fine: RawMesh | null): Pack {
+  const off = main.pos.length / 3, verts = off + (fine ? fine.pos.length / 3 : 0), used = new Set<number>();
+  const pos = new Float32Array(verts * 3), nor = new Int8Array(verts * 4), smo = new Int8Array(verts * 4), col = new Uint16Array(verts * 3), fx = new Uint8Array(verts * 4), si = new Uint8Array(verts * 4), sw = new Uint8Array(verts * 4);
+  const put = (m: RawMesh, from: number): void => {
+    const n = m.pos.length / 3;
+    for (let i = 0; i < n; i++) {
+      const v = from + i, i3 = i * 3, v3 = v * 3, i4 = i * 4, v4 = v * 4;
+      for (let k = 0; k < 3; k++) { pos[v3 + k] = m.pos[i3 + k]!; nor[v4 + k] = unit(m.nor[i3 + k]!); smo[v4 + k] = unit(m.smo[i3 + k]!); col[v3 + k] = full(m.col[i3 + k]!, 65535); fx[v4 + k] = full(m.fx[i3 + k]!, 255); }
+      fx[v4 + 3] = full(m.dice[i]!, 255);
+      const sum = m.sw[i4]! + m.sw[i4 + 1]! + m.sw[i4 + 2]! + m.sw[i4 + 3]! || 1;
+      // Must add up to one exactly: joints are metres from the origin, and one part in 255 would be a hole at the seam.
+      let left = 255, big = 0;
+      for (let k = 0; k < 4; k++) { const w = Math.round((m.sw[i4 + k]! / sum) * 255); sw[v4 + k] = w; left -= w; if (m.sw[i4 + k]! > m.sw[i4 + big]!) big = k; }
+      sw[v4 + big] = sw[v4 + big]! + left;
+      for (let k = 0; k < 4; k++) if (sw[v4 + k]) { si[v4 + k] = m.si[i4 + k]!; used.add(m.si[i4 + k]!); }
+    }
   };
+  put(main, 0);
+  if (fine) put(fine, off);
+  return { verts, pos, nor, smo, col, fx, si, sw, idx: Uint16Array.from(main.idx), fine: fine ? Uint16Array.from(fine.idx, (i) => i + off) : new Uint16Array(0), bones: [...used] };
 }
 
 export interface Merged { near: THREE.BufferGeometry; far: THREE.BufferGeometry; triangles: number; farTriangles: number; bones: ReadonlySet<number>; bytes: number }

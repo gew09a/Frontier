@@ -173,7 +173,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       if (disposed) return;
       if (gone > 0 && (gone -= dt) <= 0) model.visible = true;
       if (fitting) {
-        work();
+        work(fitting);
         if (fitting.clothes) { putOn(fitting.clothes); fitting = null; } else if (fitting.failed) fitting = null;
       }
       motionIn.speed = motion.speed; motionIn.moveAngle = motion.moveAngle; motionIn.grounded = motion.grounded; motionIn.vy = motion.vy;

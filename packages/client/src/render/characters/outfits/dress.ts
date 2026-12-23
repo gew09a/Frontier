@@ -42,7 +42,7 @@ export const rigOf = (c: ClassId): Rig => { let r = rigs.get(c); if (!r) { r = c
 interface Step { key: string; make(): Pack }
 interface Plan { key: string; steps: Step[]; anims: AnimSet; reach: Reach; rig: Rig }
 
-const asked = (g: Garment, all: Company): Company => { if (!g.piece.asks) return ALONE; const c = { ...ALONE }; for (const q of g.piece.asks) c[q] = all[q]; return c; };
+const heard = (g: Garment, all: Company): Company => { if (!g.piece.asks) return ALONE; const c = { ...ALONE }; for (const q of g.piece.asks) c[q] = all[q]; return c; };
 
 function planFor(classId: ClassId, p: Person, looks: Looks, pack: boolean): Plan {
   const frame = FRAMES[classId], rig = rigOf(classId), worn: Garment[] = [];
@@ -61,7 +61,7 @@ function planFor(classId: ClassId, p: Person, looks: Looks, pack: boolean): Plan
   const steps: Step[] = [];
   const add = (key: string, home: ClassId, pal: string, company: Company, build: (b: Tailor) => void): void => { steps.push({ key, make: () => sew({ rig, home: FRAMES[home], frame, pal: paletteOf(pal), with: company }, build) }); };
   for (const r of ALL_REGIONS) if (!hidden.has(r)) add(`${classId}|${r}|${p.key}`, classId, 'undyed', ALONE, (b) => REGIONS[r](b, p));
-  for (const g of shown) { const c = asked(g, all); add(`${classId}|${g.key}|${(g.piece.asks ?? []).filter((q) => c[q]).join('+')}`, g.piece.home, g.pal.name, c, g.piece.build); }
+  for (const g of shown) { const c = heard(g, all); add(`${classId}|${g.key}|${(g.piece.asks ?? []).filter((q) => c[q]).join('+')}`, g.piece.home, g.pal.name, c, g.piece.build); }
   add(`${classId}|glow`, classId, 'undyed', ALONE, (b) => { for (const n of ['glowR', 'glowL']) castGlow(b, n, 0.085); castGlow(b, 'glowS', 0.12); });
   if (pack) add(`${classId}|pack`, classId, 'undyed', ALONE, (b) => carryPack(b));
   return { key: steps.map((s) => s.key).join('\n'), steps, rig, anims: animsFor(classId, gripOf(classId, main?.weapon, both ? undefined : off?.weapon)), reach: main?.piece.reach ?? off?.piece.reach ?? HANDS };
@@ -134,10 +134,12 @@ export function cancel(f: Fitting | null): void {
 
 /** Milliseconds of tailoring per picture. One garment is never cut in half, so it can run over by one. */
 const PER_FRAME_MS = 2.5;
-let windowStart = -1, spent = 0;
-/** Work on what has been ordered. Called by everybody who is waiting; together they get one share per picture. */
-export function work(now = performance.now()): void {
-  if (now - windowStart > 7) { windowStart = now; spent = 0; }
+let spent = 0;
+const asked = new Set<object>();
+/** Work on what has been ordered. Called once per picture by everybody who is waiting; together they get one share. Somebody asking a second time means that the next picture has begun. */
+export function work(who: object): void {
+  if (asked.has(who)) { asked.clear(); spent = 0; }
+  asked.add(who);
   while (queue.length > 0 && spent < PER_FRAME_MS) {
     const j = queue[0]!, t = performance.now();
     if (j.f.cancelled) { queue.shift(); continue; }
@@ -146,6 +148,7 @@ export function work(now = performance.now()): void {
     } catch (err) { queue.shift(); j.f.failed = true; console.error('clothes', err); }
     spent += performance.now() - t;
   }
+  if (queue.length === 0) asked.clear();
 }
 /** Make the usual clothes of a class ahead of time. */
 export function warmClassic(c: ClassId): void { for (const s of planFor(c, personOf(1, c), CLASSIC[c], false).steps) pieceOf(s); }
