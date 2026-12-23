@@ -21,7 +21,7 @@ In the game: `/hold goto Fort Ledger`, F9 to fly.
 
 * **Paper first.** A plan is written in metres right of the middle and ahead of it, the gate ahead. `layoutGround.ts` puts every piece where the land will have it: not in water, not on the road, not on a slope it cannot swallow, or a few steps from there, or nowhere. So no two are alike, and none is a circle: camps have three plans, forts five outlines, strongholds follow the ground, a toll gate the road.
 * **Kinds.** Watch (a beacon on the highest step), camp, toll, works (timber, quarry, slag, vats, by `trade`), fort in `layouts.ts`; stronghold and works in `layoutBrick.ts`; the Kiln in `layoutKiln.ts`: three walls across a valley, one road, the lava on the left hand all the way.
-* **Afterwards.** `free` swaps things for what is left of them (`AFTER`), puts locals round a new fire, and leaves the shape. Strength below 1 shows damage (`PATCHED`).
+* **Afterwards.** `free` swaps things for what is left of them (`AFTER`), puts locals round a new fire, hangs their cloth where the hand was, and leaves the shape. Strength below 1 shows damage (`PATCHED`).
 * **Burnt farms** (`burntFarm`): up to three round a stronghold, one or two round a fort, one near most camps. They stay burnt.
 * A new piece: its kind and footprint in `hostKinds.ts`, its model in `client/src/render/env/kit/host/`, a light in `lit.ts` if it burns. `client/test/host.test.ts` says what is missing.
 
@@ -35,7 +35,9 @@ Bodies of their own: levy, pike, firepot boy, ganger (`bodies/host/soldiers.ts`)
 
 ## From afar
 
-`client/src/render/env/continent/war/`. `feed.ts` shows the holds (`showHolds(defs, stateOf)`, then `changed(id)`). `skyline.ts` draws, in one call, a column of smoke over every hold the Host has and a light at its foot by night; a freed hold has neither, so the sky over a country says who has it. The Kiln's column is a good kilometre high, feels only a third of the haze, and its towers are drawn up to 5 km away, where buildings otherwise end at 1.7.
+`client/src/render/env/continent/war/`. `feed.ts` shows the holds (`showHolds(defs, stateOf)`, then `changed(id)`). `skyline.ts` draws, in one call, a column of smoke over every hold the Host has and a light at its foot by night; a freed hold has neither, so the sky over a country says who has it. The Kiln's plume is 2.7 km high, because the mountains hide the lowest 1.1 to 1.6 km of it from the Highmarch's towns; it feels only a third of the haze, and the Kiln's towers are drawn up to 5 km away, where buildings otherwise end at 1.7.
+
+Cost, in the real client at the gate: a stronghold (Tallow Keep) 213 draw calls and 681k triangles on `low`, 261 and 745k on `high`; a town (Wethercross) 210 and 704k, 264 and 806k.
 
 ## Weak, or left out
 

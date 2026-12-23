@@ -9,7 +9,8 @@ import { lightUniforms } from '../light.ts';
 /**
  * The occupation from afar. Every hold the Host has makes smoke by day and a light by night, and one can count them from
  * any hill; a hold that was freed makes neither. That is the whole idea: the sky over a country says who has it. The Kiln
- * makes more of both than all the others together: its smoke has to clear the mountains, or the Highmarch would never see it; and its towers stay on the skyline where other buildings are long gone.
+ * makes more of both than all the others together, and enough to clear the mountains, or the Highmarch would never see it.
+ * Its towers stay on the skyline where other buildings are long gone.
  */
 export interface SmokeSource { def: HoldPlace; held: () => boolean }
 const sources = new Map<string, SmokeSource>(); let edition = 0;
@@ -54,9 +55,9 @@ void main() {
   } else {
     float t = position.y, s = aFoot.w * 6.283, h = aForm.x;
     vec2 wind = normalize( vec2( 1.3 + 0.25 * sin( s ), 0.5 + 0.25 * cos( s * 1.7 ) ) );
-    float big = step( 100.0, aForm.y ), lean = mix( 0.52, 0.3, big ) * h * pow( t, 1.6 ), sway = sin( uTime * 0.07 + s + t * 5.0 ) * 0.035 * h * t;
-    vec3 mid = aFoot.xyz + vec3( wind.x * lean - wind.y * sway, h * t * ( 1.0 - 0.16 * t ), wind.y * lean + wind.x * sway ), along = normalize( vec3( wind.x * 0.83 * pow( t, 0.6 ), 1.0 - 0.32 * t, wind.y * 0.83 * pow( t, 0.6 ) ) ), way = cameraPosition - mid;
-    float d = length( way ), w = aForm.y * ( 0.24 + 1.5 * pow( t, 0.75 ) + big * 2.6 * smoothstep( 0.5, 1.0, t ) );
+    float big = step( 100.0, aForm.y ), over = mix( 0.52, 0.3, big ), lean = over * h * pow( t, 1.6 ), sway = sin( uTime * 0.07 + s + t * 5.0 ) * 0.035 * h * t;
+    vec3 mid = aFoot.xyz + vec3( wind.x * lean - wind.y * sway, h * t * ( 1.0 - 0.16 * t ), wind.y * lean + wind.x * sway ), along = normalize( vec3( wind.x * over * 1.6 * pow( t, 0.6 ), 1.0 - 0.32 * t, wind.y * over * 1.6 * pow( t, 0.6 ) ) ), way = cameraPosition - mid;
+    float d = length( way ), w = aForm.y * ( 0.24 + 1.5 * pow( t, 0.75 ) + big * 2.1 * t * t * t );
     at = mid + normalize( cross( along, way ) + 1e-4 ) * position.x * w;
     vRise = t;
     // Whoever is close sees the puffs of the fire itself; this is for the others.
@@ -90,9 +91,9 @@ void main() {
     float big = step( 300.0, vForm.y ), k = mix( mix( 0.0, 0.16, big ), mix( 0.95, 0.62, big ), uNight ) * beat * vMore.x * clear * mix( 1.0, 0.55 + 0.45 * vRise, 1.0 - big );
     gl_FragColor = vec4( ( vec3( 1.0, 0.36, 0.09 ) * soft + vec3( 1.0, 0.68, 0.3 ) * core * core * ( 1.0 - big ) ) * k, 0.0 );
   } else {
-    float t = vRise, big = step( 100.0, vForm.y ), width = 0.24 + 1.5 * pow( t, 0.75 ) + big * 2.6 * smoothstep( 0.5, 1.0, t ), climb = mod( uTime, 3600.0 ) * ( 2.2 + 0.016 * vForm.x ) / vForm.y;
+    float t = vRise, big = step( 100.0, vForm.y ), width = 0.24 + 1.5 * pow( t, 0.75 ) + big * 2.1 * t * t * t, climb = mod( uTime, 3600.0 ) * ( 2.2 + 0.016 * vForm.x ) / vForm.y;
     // Heaps grow on the way up. The way itself is stretched, never the time: that would press them flat after an hour.
-    vec2 p = vec2( vP.x * width * 1.5 / ( 0.55 + 0.75 * t ) + vMore.z * 31.0, log( 1.0 + 1.364 * t ) * 1.533 * vForm.x / vForm.y - climb * 2.0 );
+    vec2 p = vec2( vP.x * width * 1.5 / ( 0.55 + 0.75 * t ) + vMore.z * 31.0, log( 1.0 + 1.364 * t ) * 1.533 * vForm.x / vForm.y - climb * 2.0 ) * ( 1.0 + 0.9 * big );
     float a = heaps( p ), b = heaps( p + vec2( 0.16, 0.12 ) * ( uSunDir.x > 0.0 ? 1.0 : -1.0 ) ), body = 1.0 - abs( vP.x );
     float cover = smoothstep( 0.02, 0.4, body * 1.3 + ( a - 0.55 ) * ( 0.5 + 0.55 * t ) ) * smoothstep( 0.0, mix( 0.025, 0.07, big ), t ) * ( 1.0 - smoothstep( mix( 0.35, 0.62, big ), 1.0, t + ( 0.5 - a ) * 0.25 ) ) * ( 0.62 + 0.38 * vForm.z );
     // Three tones, like everything else here, a little softened because it is far away.

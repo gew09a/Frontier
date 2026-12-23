@@ -104,7 +104,7 @@ function fort(s: Sheet): void {
 const AFTER: Readonly<Partial<Record<StructureKind, readonly [StructureKind | null, number, StructureKind | null]>>> = {
   host_palisade: ['host_palisade', 0.55, 'host_palisade_burnt'], host_gate: ['host_gate_burnt', 1, null], host_tower: ['host_tower', 0.4, 'host_tower_burnt'], host_beacon: ['host_beacon_cold', 1, null], host_tent: ['host_tent_burnt', 0.62, 'free_shelter'], host_pavilion: ['free_shelter', 1, null], host_banner: ['free_banner', 0.75, null],
   host_hearth: ['host_hearth_out', 1, null], host_cage: ['host_cage_open', 1, null], host_scaffold: [null, 1, null], host_engine: ['host_engine_burnt', 1, null], host_stakes: ['host_stakes', 0.45, null], host_dump: ['host_dump', 0.4, 'crates'], host_board: ['host_board', 0.2, null], host_rack: ['weapon_rack', 0.6, null], host_tollbar: [null, 1, null],
-  host_wall: ['host_wall', 0.6, 'host_wall_broken'], host_kiln: ['host_kiln_cold', 1, null], host_hall: ['host_hall_burnt', 1, null], host_barracks: ['host_barracks', 0.5, 'ruin_house'],
+  host_wall: ['host_wall', 0.6, 'host_wall_broken'], host_gatehouse: ['host_gatehouse_free', 1, null], host_bastion: ['host_bastion_cold', 1, null], host_kiln: ['host_kiln_cold', 1, null], host_hall: ['host_hall_burnt', 1, null], host_barracks: ['host_barracks', 0.5, 'ruin_house'],
 };
 /** Just taken back: nobody has had time to mend it. */
 const PATCHED: Readonly<Partial<Record<StructureKind, readonly [StructureKind, number]>>> = { host_palisade: ['host_palisade_burnt', 0.24], host_tower: ['host_tower_burnt', 0.35], host_tent: ['host_tent_burnt', 0.5], host_wall: ['host_wall_broken', 0.2], host_engine: ['host_engine_burnt', 0.7] };
@@ -126,7 +126,7 @@ export function holdLayout(place: HoldPlace, owner: 'host' | 'free', strength: n
   const luck = mulberry32(hashString(`after:${def.id}`)), free = owner === 'free', structures: Structure[] = [];
   for (const q of s.p.out) {
     const l = luck();
-    if (free) { const a = AFTER[q.kind]; const to = a ? (l < a[1] ? a[0] : a[2]) : q.kind; if (to) structures.push(to === q.kind ? q : { ...q, kind: to, s: 1 }); }
+    if (free) { const a = AFTER[q.kind]; const to = a ? (l < a[1] ? a[0] : a[2]) : q.kind; if (to) structures.push(to === q.kind ? (q.kind === 'host_wall' && q.seed % 8 === 0 ? { ...q, seed: q.seed + 3 } : q) : { ...q, kind: to, s: to === 'host_gatehouse_free' || to === 'host_bastion_cold' ? q.s : 1 }); }
     else { const a = strength < 1 ? PATCHED[q.kind] : undefined; structures.push(a && l < a[1] ? { ...q, kind: a[0], s: 1 } : q); }
   }
   const people: HostPerson[] = [], look = (): string => FOLK[Math.floor(luck() * FOLK.length)]!, fire = s.things.find((t) => t.kind === 'fire') ?? { x: def.x, z: def.z, yaw: def.yaw };
