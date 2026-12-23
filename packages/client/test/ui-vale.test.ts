@@ -7,7 +7,7 @@ import { failText } from '../src/ui/logic/errors.ts';
 import { bestGood, goodLine, useRefusal } from '../src/ui/logic/goods.ts';
 import { nextValeStep, valeHint, type ValeStepId, type ValeView } from '../src/ui/logic/guideVale.ts';
 import { gainsOf, lessonName, lessonRows, newLessons, nextRank, slotLesson } from '../src/ui/logic/lessons.ts';
-import { buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, takes, waresOf } from '../src/ui/logic/money.ts';
+import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, takes, waresOf } from '../src/ui/logic/money.ts';
 import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
@@ -22,16 +22,18 @@ const log = (list: WireTale[] = [], done: string[] = []): TaleLog => ({ log: lis
 const tale = (id: string) => TALES[`tale:${id}`]!;
 
 describe('at the counter', () => {
-  it('shows food and draughts first, then gear for my class only, the cheap before the dear', () => {
+  it('shows food and draughts first, then gear for my class only, by level, in pages', () => {
     for (const v of Object.keys(VENDORS) as VendorId[]) for (const c of CLASS_IDS) {
       const w = waresOf(v, c), kinds = w.map((x) => x.t);
       expect(kinds.lastIndexOf('good')).toBeLessThan(kinds.includes('gear') ? kinds.indexOf('gear') : 99);
       const gear = w.filter((x) => x.t === 'gear');
       for (const g of gear) { expect(ITEM_BASES[g.item.base]!.classes ?? [c]).toContain(c); expect(g.price).toBe(itemPrice(g.item)); }
-      expect(gear.map((g) => g.price)).toEqual(gear.map((g) => g.price).sort((a, b) => a - b));
-      // The number keys reach all of it.
-      expect(w.length).toBeLessThanOrEqual(9);
+      expect(gear.map((g) => g.item.ilvl)).toEqual(gear.map((g) => g.item.ilvl).sort((a, b) => a - b));
       expect(w.length).toBeGreaterThan(0);
+      // The number keys reach all of it, a page at a time, and nothing is on two pages or on none.
+      const pages = pagesOf(w);
+      for (const p of pages) { expect(p.wares.length, `${v} ${p.name}`).toBeLessThanOrEqual(9); expect(p.name).not.toMatch(/Infinity|NaN/); }
+      expect(pages.flatMap((p) => p.wares)).toEqual(w);
     }
   });
   const bread = waresOf('inn', 'mage')[0]!, blade = waresOf('weapons', 'warrior')[0]!;

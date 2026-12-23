@@ -78,7 +78,8 @@ export function profilesFor(base: ItemBase, classId: ClassId | null, role?: Gear
   const who = classId ? [classId] : base.classes ?? (['warrior', 'mage', 'ranger'] as const);
   const roles = new Set(who.flatMap((c) => CLASS_ROLES[c]));
   const only = base.weapon ? ONLY[base.weapon] : undefined, trinket = TRINKET_ONLY[base.id];
-  const fits = list.filter((p) => roles.has(p.role) && (!only || only.includes(p.role)) && (!trinket || trinket.includes(p.id)));
+  // A blade made mostly for walking would only be a worse one of the quarry kind.
+  const fits = list.filter((p) => roles.has(p.role) && (!only || only.includes(p.role)) && (!trinket || trinket.includes(p.id)) && !(isArm(base.slot) && p.id === 'longroad'));
   const wanted = role ? fits.filter((p) => p.role === role) : fits;
   // A greatsword for somebody who guards: there is none, so they get a good greatsword.
   return wanted.length > 0 ? wanted : fits;

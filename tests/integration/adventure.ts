@@ -52,9 +52,11 @@ export async function adventure(b: Bot, fight = true): Promise<void> {
 
   // The champion always drops two items and is worth more than a level. Killing him takes three people, or a debug command.
   const boss = [...b.entities.values()].find((e) => e.d === 'champion')!;
+  // Of his own level, as anybody is who gets that far: what he drops asks for it.
+  dev(b, { k: 'level', level: 5 });
   dev(b, { k: 'teleport', x: boss.x, z: boss.z + 3 });
   dev(b, { k: 'kill', id: boss.id });
-  await b.waitFor('the champion to drop something', () => b.entities.get(boss.id)?.loot === true && b.me.lvl > 1);
+  await b.waitFor('the champion to drop something', () => b.entities.get(boss.id)?.loot === true && b.me.lvl >= 5);
   b.send({ t: 'loot', id: boss.id });
   await b.waitFor('loot', () => b.events.some((e) => e.e === 'loot'));
   const [first] = inventory(b).bag;

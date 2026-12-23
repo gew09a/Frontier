@@ -38,7 +38,8 @@ describe('the budget', () => {
     for (const level of [5, 10, 20, 35, 50]) {
       const k = (level + 1) * RARITY_MULT.uncommon, totals = seeds(20).map((s) => gearStats(setOf(c, level, 'uncommon', s))), points = totals.map(({ armor: _armor, ...rest }) => statPoints(rest));
       expect(mean(points) / (OLD[c].points * k), `level ${level}`).toBeGreaterThan(0.95);
-      expect(mean(points) / (OLD[c].points * k), `level ${level}`).toBeLessThan(1.05);
+      // Whole numbers are coarse on small things: at level 5 a bracer has one point to spend, and it cannot spend half of one.
+      expect(mean(points) / (OLD[c].points * k), `level ${level}`).toBeLessThan(level < 10 ? 1.07 : 1.05);
       expect(mean(totals.map((t) => t.armor!)) / (OLD[c].armor * k), `armor at ${level}`).toBeGreaterThan(0.93);
       expect(mean(totals.map((t) => t.armor!)) / (OLD[c].armor * k), `armor at ${level}`).toBeLessThan(1.1);
       // Nobody is lucky enough to break it.
@@ -144,7 +145,8 @@ describe('things made by hand', () => {
       // A good step above what falls out of a table, and no more.
       const plain = mean(seeds(10).map((s) => statPoints(rollItem(u.base, u.ilvl, u.rarity, mulberry32(s), 'x').stats)));
       expect(statPoints(i.stats) / plain, id).toBeGreaterThan(0.95);
-      expect(statPoints(i.stats) / plain, id).toBeLessThan(1.25);
+      // Half a point is what rounding can do to a ring.
+      expect(statPoints(i.stats), id).toBeLessThan(plain * 1.25 + 0.5);
     }
     expect(() => makeUnique('no_such_thing', 'x')).toThrow(/unknown unique/);
   });

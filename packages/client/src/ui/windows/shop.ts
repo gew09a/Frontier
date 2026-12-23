@@ -2,7 +2,7 @@ import { BUYBACK_SIZE, itemWorth, PEOPLE, VENDORS, type ClassId, type ItemInstan
 import type { ShopView } from '../../contracts.ts';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodLine } from '../logic/goods.ts';
-import { buyRefusal, junkOf, takes, waresOf, type Ware } from '../logic/money.ts';
+import { buyRefusal, junkOf, pagesOf, takes, waresOf, type Ware, type WarePage } from '../logic/money.ts';
 import { coinRow } from '../parts/coins.ts';
 import type { Part, Ui } from '../ui.ts';
 import type { Drag } from './drag.ts';
@@ -27,7 +27,7 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
     onClose: () => { if (performance.now() - asked < ECHO_MS) quiet = performance.now() + ECHO_MS; if (mine) ui.windows.toggle('bag', false); mine = false; },
   });
   const by = textOf(div('offers__place', win.body));
-  const list = div('wares', win.body);
+  const tabs = div('shelves', win.body), list = div('wares', win.body);
   const again = div('regret', win.body);
   div('regret__h', again, 'Sold a moment ago');
   const shelf = div('regret__shelf', again);
@@ -86,11 +86,24 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
     r.refresh();
     return r;
   };
-  const stock = (v: VendorId, c: ClassId) => {
+  let pages: WarePage[] = [], page = 0;
+  const show = (n: number) => {
+    page = n;
     list.replaceChildren();
     rows.length = 0;
-    waresOf(v, c).forEach((w, i) => rows.push(row(w, i)));
+    pages[n]?.wares.forEach((w, i) => rows.push(row(w, i)));
+    list.scrollTop = 0;
     chosen = -1;
+    [...tabs.children].forEach((b, i) => { b.classList.toggle('is-on', i === n); b.setAttribute('aria-pressed', String(i === n)); });
+  };
+  /** Opens on the best I can wear already: that is what one goes to a smith for. */
+  const stock = (v: VendorId, c: ClassId) => {
+    pages = pagesOf(waresOf(v, c));
+    tabs.replaceChildren();
+    tabs.hidden = pages.length < 2;
+    if (pages.length > 1) pages.forEach((p, i) => { const b = h('button', 'pick', tabs, { type: 'button', tabindex: '-1', text: p.name }); keepFocusOut(b); b.addEventListener('click', () => { ui.tips.hide(); show(i); }); });
+    const level = state.me?.level ?? 1, wearable = pages.map((p) => p.wares.some((w) => w.t === 'gear' && w.item.req <= level && w.item.rarity === 'common'));
+    show(Math.max(0, wearable.lastIndexOf(true)));
   };
 
   const cells: ItemCell[] = Array.from({ length: BUYBACK_SIZE }, () => {

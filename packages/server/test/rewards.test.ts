@@ -166,6 +166,7 @@ describe('gear', () => {
     expect(w.p.inv.gear.mainhand?.uid).toBe('sword');
     expect(w.p.self.gcdEnd).toBeGreaterThan(a.now + 500);
     // The moment the last of them is down, still out of breath.
+    w.p.lastCombatAt = a.now;
     die(a.zone, e, w.p.id);
     a.run(100);
     expect(w.p.self.combat).toBe(true);
