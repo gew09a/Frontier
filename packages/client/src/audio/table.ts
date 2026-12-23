@@ -1,3 +1,4 @@
+import { HOST_SOUNDS } from './host.ts';
 import { ENEMIES, THINGS, type AbilityDef, type School, type ThingId } from '@frontier/shared';
 import { ABBEY_SOUNDS } from './abbey.ts';
 import type { SoundName } from './bank.ts';
@@ -26,6 +27,7 @@ export interface AbilitySound {
 }
 
 export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
+  ...HOST_SOUNDS,
   ...ABBEY_SOUNDS,
   savage_strike: { swing: 'swing_heavy', contact: 'tear', material: true },
   shield_slam: { swing: 'swing_heavy', contact: 'shield_slam', material: true },

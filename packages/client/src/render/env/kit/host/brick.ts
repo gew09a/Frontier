@@ -33,22 +33,24 @@ function curtain(v: number, d: Detail): Prop {
   return out;
 }
 /** A tower where walls meet: an oven somebody forgot to put a door in, with a watch fire in its neck. */
-function bastion(v: number, d: Detail): Prop {
-  const n = d ? 9 : 20, H = 12.4, R = 3.25, out: Prop = [part(bottle(R, H, n, 6), brick(H, { soot: 0.8 })), part(loft([{ y: H * 0.42, r: R * 1.02 }, { y: H * 0.46, r: R * 1.22 }, { y: H * 0.55, r: R * 1.22 }, { y: H * 0.55, r: R * 1.08 }], { n, capTop: false, capBot: false }), brick(H, { soot: 0.8 })), ...fire([0, H - 0.2, 0], 1.5, 71 + v, d)]; if (d) return out;
-  out.push(part(hoops(R, H, [0.1, 0.27, 0.72, 0.88], n), IRON), part(join(...Array.from({ length: 11 }, (_, i) => { const a = (i / 11) * TAU; return xf(block(0.95, 0.9, 0.36, { y0: 0, tx: 0.86 }), { p: polar(a, R * 1.12, H * 0.55), r: [0, a, 0] }); })), brick(H * 0.5, { soot: 2 })), part(join(...Array.from({ length: 5 }, (_, i) => { const a = i * 1.257 + 0.3; return xf(block(0.18, 1.15, 0.12), { p: polar(a, bellyAt(R, H, 3.4) + 0.02, 3.4), r: [0, a, 0] }); })), GLOW));
+function bastion(v: number, d: Detail, cold = false): Prop {
+  const n = d ? 9 : 20, H = 12.4, R = 3.25, out: Prop = [part(bottle(R, H, n, 6), brick(H, { soot: 0.8 })), part(loft([{ y: H * 0.42, r: R * 1.02 }, { y: H * 0.46, r: R * 1.22 }, { y: H * 0.55, r: R * 1.22 }, { y: H * 0.55, r: R * 1.08 }], { n, capTop: false, capBot: false }), brick(H, { soot: 0.8 })), ...(cold ? [] : fire([0, H - 0.2, 0], 1.5, 71 + v, d))]; if (d) return out;
+  out.push(part(hoops(R, H, [0.1, 0.27, 0.72, 0.88], n), IRON), part(join(...Array.from({ length: 11 }, (_, i) => { const a = (i / 11) * TAU; return xf(block(0.95, 0.9, 0.36, { y0: 0, tx: 0.86 }), { p: polar(a, R * 1.12, H * 0.55), r: [0, a, 0] }); })), brick(H * 0.5, { soot: 2 })), part(join(...Array.from({ length: 5 }, (_, i) => { const a = i * 1.257 + 0.3; return xf(block(0.18, 1.15, 0.12), { p: polar(a, bellyAt(R, H, 3.4) + 0.02, 3.4), r: [0, a, 0] }); })), cold ? DARK : GLOW));
   for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.2; out.push(part(tube([polar(a, R * 1.18, H * 0.47), polar(a, R * 1.42, H * 0.5), polar(a, R * 1.5, H * 0.58)], [0.07, 0.05, 0.008], 4), IRON)); }
-  return [...out, part(xf(splash(2.6, 4 + v), { p: [0, 1.1, bellyAt(R, H, 2) + 0.03], r: [-0.02, 0, 0] }), WHITE)];
+  return cold ? out : [...out, part(xf(splash(2.6, 4 + v), { p: [0, 1.1, bellyAt(R, H, 2) + 0.03], r: [-0.02, 0, 0] }), WHITE)];
 }
 /** Two ovens and an arch: one walks in between them, and it is warm. */
-function gatehouse(v: number, d: Detail): Prop {
+function gatehouse(v: number, d: Detail, cold = false): Prop {
   const n = d ? 10 : 20, H = 12.8, R = 2.08, brk = brick(H, { soot: 0.82 }), out: Prop = [], cx = 5.2;
-  for (const s of [-1, 1]) out.push(part(xf(bottle(R, H, n, 6), { p: [s * cx, 0, 0] }), brk), ...fire([s * cx, H - 0.2, 0], 1.3, 81 + s, d));
+  for (const s of [-1, 1]) out.push(part(xf(bottle(R, H, n, 6), { p: [s * cx, 0, 0] }), brk), ...(cold ? [] : fire([s * cx, H - 0.2, 0], 1.3, 81 + s, d)));
   // Over the road: a wall on an arch, low enough to touch with a pike.
   const m = d ? 4 : 10, top = 8.2, arch = (x: number): number => 4.4 + Math.sqrt(Math.max(0, 1 - (x / 3.5) ** 2)) * 1.3, q: Poly = { p: [], f: [], g: [] }; for (let i = 0; i <= m; i++) { const x = -3.5 + (7 * i) / m; q.p.push(x, arch(x), 1.5, x, top, 1.3, x, top, -1.3, x, arch(x), -1.5); } let g = 0; for (let i = 0; i < m; i++) { const a = i * 4, b = a + 4; for (const [w, x, y, z] of [[a, b, b + 1, a + 1], [a + 1, b + 1, b + 2, a + 2], [a + 2, b + 2, b + 3, a + 3], [a + 3, b + 3, b, a]] as const) { q.f.push(w, x, y, w, y, z); q.g.push(g, g); g++; } }
-  out.push(part(q, brk), ...standard([0, 8.0, 1.62], 2.6, 3.0, d, { seed: 91 + v, torn: 0.24, stiff: 0.03 })); if (d) return out;
+  // Whoever takes it first takes down the hand, and hangs up whatever cloth there is.
+  out.push(part(q, brk), ...standard([0, 8.0, 1.62], 2.6, 3.0, d, { seed: 91 + v, stiff: 0.03, ...(cold ? { torn: 0.08, plain: true, colour: v ? '#5f7f3f' : '#3f6f8a' } : { torn: 0.24 }) })); if (d) return out;
+  if (cold) out.push(part(join(xf(block(1.9, 0.3, 0.05), { p: [0, 6.6, 1.78] }), xf(block(0.3, 2.1, 0.05), { p: [0, 6.6, 1.78] })), { ...WHITE, c: '#ded4bc' }));
   out.push(part(join(...[-1, 1].map((s) => xf(hoops(R, H, [0.08, 0.3, 0.72, 0.9], n), { p: [s * cx, 0, 0] })), ...[-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((x) => xf(loft([{ y: 0, r: 0.02 }, { y: 0.5, r: 0.11 }, { y: 1.9, r: 0.1 }], { n: 5 }), { p: [x, arch(x) - 0.85, 0.7] })), ...[-1, 1].map((s) => chain([s * 2.4, 7.4, 1.7], [s * 5.4, 6.6, 2.1], 0.7, 12))), IRON));
   out.push(part(join(...[-2.6, -1.3, 0, 1.3, 2.6].flatMap((x) => [-1, 1].map((s) => xf(block(0.8, 0.8, 0.34, { y0: 0, tx: 0.86 }), { p: [x, top, s * 1.12] })))), brick(9, { soot: 0.5 })), part(drips(rnd(5), -2.9, 2.9, 5.4, 1.62, 5, 1), GLAZE));
-  for (const s of [-1, 1]) { out.push(...mouth([s * cx, 0.5, bellyAt(R, H, 1) - 0.05], 0, 1.15, 1.9, d), ...mask([s * cx, 4.6, bellyAt(R, H, 4.6) + 0.02], 2.6), part(xf(block(0.16, 1.0, 0.12), { p: [s * cx, 6.7, bellyAt(R, H, 6.7) + 0.02] }), GLOW)); }
+  for (const s of [-1, 1]) { out.push(...mouth([s * cx, 0.5, bellyAt(R, H, 1) - 0.05], 0, 1.15, 1.9, d, cold ? DARK : GLOW), ...(cold && s < 0 ? [] : mask([s * cx, 4.6, bellyAt(R, H, 4.6) + 0.02], 2.6)), part(xf(block(0.16, 1.0, 0.12), { p: [s * cx, 6.7, bellyAt(R, H, 6.7) + 0.02] }), cold ? DARK : GLOW)); }
   return out;
 }
 /** It is never let go out; they are not sure they could light it again. */
@@ -116,5 +118,6 @@ function hallBurnt(v: number, d: Detail): Prop {
 }
 const many = (variants: number, build: KitEntry['build'], plume?: KitEntry['plume']): KitEntry => ({ variants, build, ...(plume ? { plume } : {}) });
 export const BRICK_KIT = {
+  host_gatehouse_free: many(2, (v, d) => gatehouse(v, d, true)), host_bastion_cold: many(2, (v, d) => bastion(v, d, true)),
   host_wall: many(8, curtain), host_bastion: many(2, bastion, () => ({ at: [0, 13.4, 0], size: 1.2, soot: 0.8 })), host_gatehouse: many(2, gatehouse, () => ({ at: [5.2, 13.6, 0], size: 1.2, soot: 0.8 })), host_kiln: many(2, kiln, () => ({ at: [0, 12.8, 0], size: 1.9, soot: 0.95, tall: 1.8 })), host_hall: many(1, hall, () => ({ at: [0.2, 17.4, -1.4], size: 2.4, soot: 0.95, tall: 2.2 })), host_barracks: many(2, barracks, () => ({ at: [4.3, 6.8, -1.2], size: 0.5, soot: 0.5 })), host_forge: many(1, forge, () => ({ at: [-1.5, 6.6, -1.5], size: 0.9, soot: 0.8 })), host_slag: many(3, slag), host_pots: many(3, pots), host_crane: many(2, crane), host_pit: many(2, pit), host_kiln_cold: many(2, kilnCold), host_hall_burnt: many(1, hallBurnt),
 } satisfies Partial<Record<HostStructureKind, KitEntry>>;
