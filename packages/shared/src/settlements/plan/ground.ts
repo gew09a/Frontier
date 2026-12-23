@@ -1,3 +1,4 @@
+import type { Keep } from '../types.ts';
 import { contHeight, contRoadDistance, contSites, waterAt } from '../../continent/index.ts';
 
 /** The ground a settlement has to live with, sampled once: a square window of the land around its middle. */
@@ -27,7 +28,7 @@ export interface Ground {
 /** What the land has put down that nobody builds over, and how much room it wants beyond its own. */
 const ROOM = 6;
 
-export function readGround(cx: number, cz: number, self: string): Ground {
+export function readGround(cx: number, cz: number, self: string, keeps: readonly Keep[] = []): Ground {
   const n = N, size = n * n, high = new Float32Array(size), wet = new Uint8Array(size), level = new Float32Array(size), grade = new Float32Array(size), road = new Float32Array(size), taken = new Uint8Array(size);
   const X = (i: number) => cx - HALF + (i % n) * STEP, Z = (i: number) => cz - HALF + Math.floor(i / n) * STEP;
   for (let i = 0; i < size; i++) {
@@ -44,6 +45,16 @@ export function readGround(cx: number, cz: number, self: string): Ground {
     if (s.id === self || s.kind === 'founding' || s.kind === 'bridge' || Math.abs(s.x - cx) > HALF + 60 || Math.abs(s.z - cz) > HALF + 60) continue;
     const r = (s.kind === 'waystone' ? 5 : Math.min(s.r, 45)) + ROOM;
     for (let i = 0; i < size; i++) if ((X(i) - s.x) ** 2 + (Z(i) - s.z) ** 2 < r * r) taken[i] = 1;
+  }
+  for (const k of keeps) {
+    const r = k.r + 2.5;
+    for (let j = Math.floor((k.z - r - cz + HALF) / STEP); j <= Math.ceil((k.z + r - cz + HALF) / STEP); j++) for (let c = Math.floor((k.x - r - cx + HALF) / STEP); c <= Math.ceil((k.x + r - cx + HALF) / STEP); c++) {
+      if (j < 0 || c < 0 || j >= n || c >= n) continue;
+      const i = j * n + c;
+      if ((X(i) - k.x) ** 2 + (Z(i) - k.z) ** 2 < r * r) taken[i] = 1;
+    }
+    // Smaller than the grid is wide: at least the point next to it.
+    if (Math.abs(k.x - cx) < HALF && Math.abs(k.z - cz) < HALF) taken[Math.round((k.z - cz + HALF) / STEP) * n + Math.round((k.x - cx + HALF) / STEP)] = 1;
   }
   return {
     cx, cz, n, high, wet, level, grade, road, taken, x: X, z: Z,

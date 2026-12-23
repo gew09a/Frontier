@@ -1,6 +1,7 @@
 import { waterAt } from '../../continent/index.ts';
 import { hashString, mulberry32 } from '../../rng.ts';
 import type { Stage } from '../stages.ts';
+import type { Keep } from '../types.ts';
 import { Buckets, STEP, overlaps, readGround, type Ground, type Pt, type Rect } from './ground.ts';
 import { greensOf, type Greens } from './greens.ts';
 import { Lots, type Lot } from './lots.ts';
@@ -55,8 +56,16 @@ export function planWithin(s: PlanSeat, more: () => boolean): TownPlan | null {
 }
 /** Worked out already? */
 export const isPlanned = (s: PlanSeat): boolean => plans.has(keyOf(s));
-export type PlanSeat = { id: string; x: number; z: number; yaw: number; origin?: 'site' | 'charter' };
-const keyOf = (s: PlanSeat): string => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}`;
+export type PlanSeat = { id: string; x: number; z: number; yaw: number; origin?: 'site' | 'charter'; keeps?: readonly Keep[] };
+const marks = new WeakMap<readonly Keep[], string>();
+/** The same things in the way, the same mark. Worked out once per list, because plans are asked for all the time. */
+export function keepsMark(keeps: readonly Keep[] | undefined): string {
+  if (!keeps?.length) return '';
+  let m = marks.get(keeps);
+  if (m === undefined) marks.set(keeps, m = `|${hashString(keeps.map((k) => `${k.x},${k.z},${k.r}`).join(';')).toString(36)}`);
+  return m;
+}
+const keyOf = (s: PlanSeat): string => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}${keepsMark(s.keeps)}`;
 const drawing = new Map<string, Generator<undefined, TownPlan>>();
 function workOn(key: string, s: PlanSeat, more: () => boolean): TownPlan | null {
   let job = drawing.get(key);
@@ -81,7 +90,7 @@ export function drawPlan(s: PlanSeat): TownPlan {
 function* planSteps(s: PlanSeat): Generator<undefined, TownPlan> {
   // Whoever plants a charter means this spot; the land only means about here.
   const centre = pickCentre(s.x, s.z, s.origin === 'charter' ? 8 : 16), rng = mulberry32(hashString(`${s.id}:plan`));
-  const g = readGround(centre.x, centre.z, s.id), net = new Net(g, mulberry32(hashString(`${s.id}:paths`))), square = squareAt(centre, s.yaw + Math.PI / 2, rng);
+  const g = readGround(centre.x, centre.z, s.id, s.keeps), net = new Net(g, mulberry32(hashString(`${s.id}:paths`))), square = squareAt(centre, s.yaw + Math.PI / 2, rng);
   yield;
   for (let i = 0; i < net.block.length; i++) if (within(square.rim, g.x(i), g.z(i))) net.block[i] = 1;
   openWays(net, square);

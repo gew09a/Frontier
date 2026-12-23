@@ -13,7 +13,7 @@ export function wireTown(w: Towns, t: Town): WireTown {
   // In whole steps, or it would be news with every wolf that falls.
   const step = Math.max(1, Math.round(need / 200));
   return {
-    id: s.id, origin: s.origin, x: s.x, z: s.z, yaw: s.yaw, region: s.region, name: s.name, stage: s.stage, peak: s.peak, built: s.built, policy: s.policy, works: s.works.map(({ kind, lot }) => ({ kind, lot })),
+    id: s.id, origin: s.origin, x: s.x, z: s.z, yaw: s.yaw, region: s.region, name: s.name, stage: s.stage, peak: s.peak, built: s.built, policy: s.policy, ...(s.keeps?.length ? { keeps: s.keeps } : {}), works: s.works.map(({ kind, lot }) => ({ kind, lot })),
     have: Math.floor(have / step) * step, need, steward: s.steward?.name ?? null, founder: s.founder?.name ?? null, capBy: by !== null && cap <= s.stage ? by : null, cap, life: Math.round(liveliness(s) * 10) / 10,
   };
 }

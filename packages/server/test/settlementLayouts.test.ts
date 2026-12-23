@@ -1,17 +1,27 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { contHeight, contRoadDistance, waterAt } from '@frontier/shared';
+import { contHeight, contRoadDistance, realmCell, waterAt, type Structure } from '@frontier/shared';
 import {
   BUILDINGS, foundingSites, forgetPlans, halfOf, layoutOf, newSettlement, planOf, setStage, townBuilt,
   type BuildingId, type Placed, type SettlementState, type Stage, type TownLayout,
 } from '@frontier/shared/settlements';
 import { installRealLand } from '../src/world/land.ts';
+import { surveyRealm } from '../src/world/realm/settle.ts';
+import { keepsNear } from '../src/world/settlements/regions.ts';
 
 /** Every founding site of the real land, at every stage, with everything built that fits: a town one can live in. */
 
-beforeAll(() => { installRealLand(); });
+beforeAll(() => { installRealLand(); surveyRealm(); }, 300_000);
+/** What the regions have put down around a place. */
+const around = new Map<string, { keeps: ReturnType<typeof keepsNear>; things: Structure[] }>();
+function regionAround(s: { id: string; x: number; z: number }): { keeps: ReturnType<typeof keepsNear>; things: Structure[] } {
+  let a = around.get(s.id);
+  if (!a) { const things: Structure[] = []; for (let cx = Math.floor((s.x - 260) / 64); cx <= Math.floor((s.x + 260) / 64); cx++) for (let cz = Math.floor((s.z - 260) / 64); cz <= Math.floor((s.z + 260) / 64); cz++) things.push(...realmCell(cx, cz).structures); around.set(s.id, a = { keeps: keepsNear(s.x, s.z), things }); }
+  return a;
+}
 
 function placeAt(site: { id: string; x: number; z: number; yaw: number; region: SettlementState['region'] }, stage: Stage): SettlementState {
   const s = newSettlement({ ...site, origin: 'site', name: 'Testing' });
+  s.keeps = regionAround(site).keeps;
   setStage(s, stage);
   const plan = planOf(s), free = new Set(plan.lots.map((l) => l.name));
   for (const b of Object.values(BUILDINGS)) {
@@ -74,6 +84,7 @@ describe('settlements on the real land', () => {
     for (const site of foundingSites()) for (const stage of [3, 4, 5, 6, 7] as const) {
       const l = layoutOf(placeAt(site, stage)), houses = l.structures.filter(isHouse), say = (what: string, p: { x: number; z: number }): void => { wrong.push(`${site.id} ${stage}: ${what} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}`); };
       expect(houses.length, `${site.id} ${stage}`).toBeGreaterThan(5);
+      for (const h of houses) for (const o of regionAround(site).things) if (Math.hypot(o.x - h.x, o.z - h.z) < 22 && meet(h, o as Placed)) say(`${h.kind} on top of the region's ${o.kind}`, h);
       houses.forEach((h, i) => {
         for (const c of corners(h)) if (waterAt(c.x, c.z) && h.kind !== 'harbour_house') say(`${h.kind} in water`, h);
         if ([...corners(h), h].some((c) => contRoadDistance(c.x, c.z) < -0.4)) say(`${h.kind} on a road`, h);

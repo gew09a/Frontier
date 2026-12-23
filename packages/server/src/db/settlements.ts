@@ -54,7 +54,7 @@ export async function readSettlements(sql: Sql, log: (line: string) => void): Pr
 }
 
 const toRow = (s: SettlementState): Omit<Row, 'here'> => {
-  const { id, origin, x, z: at, yaw, region, name, stage, xp, treasury, ...state } = s;
+  const { id, origin, x, z: at, yaw, region, name, stage, xp, treasury, keeps: _, ...state } = s;
   // Players of the sandbox have no id in the database. They never get here, but a wrong one would stop the save.
   return { id, origin, x, z: at, yaw, region, name, stage, xp, treasury, steward: UUID.test(s.steward?.id ?? '') ? s.steward!.id : null, state: state as Row['state'] };
 };

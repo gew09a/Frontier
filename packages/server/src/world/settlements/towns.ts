@@ -8,6 +8,7 @@ import {
 import { isActive } from '../../sim/activity.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { Zone } from '../../sim/zone.ts';
+import { keepsNear } from './regions.ts';
 import { EMPTY_FOLK, type DeedRecord, type FolkRecord, type Town, type TownChange, type TownSnapshot, type Towns } from './types.ts';
 
 /**
@@ -37,7 +38,7 @@ export function createTowns(zone: Zone, o: TownsOptions = {}): Towns {
     names.add(name.toLowerCase());
     w.all.set(site.id, blank(newSettlement({ id: site.id, origin: 'site', x: site.x, z: site.z, yaw: site.yaw, region: site.region, name })));
   }
-  for (const t of w.all.values()) { w.seats.set(t.s.id, seatOf(t.s)); }
+  for (const t of w.all.values()) { t.s.keeps = keepsNear(t.s.x, t.s.z); w.seats.set(t.s.id, seatOf(t.s)); }
   zone.towns = w;
   return w;
 }
@@ -244,6 +245,7 @@ export const takenNames = (w: Towns, but: string | null = null): Set<string> => 
 export function addTown(w: Towns, o: { x: number; z: number; yaw: number; name: string; founder: { id: string; name: string } | null }): Town {
   const x = Math.round(o.x * 10) / 10, z = Math.round(o.z * 10) / 10, id = `c_${hashString(`${x}|${z}|${clockOf(w)}|${o.founder?.id ?? ''}`).toString(36)}${w.all.size.toString(36)}`;
   const t = blank(newSettlement({ id, origin: 'charter', x, z, yaw: Math.round(o.yaw * 100) / 100, region: regionAt(x, z) ?? 'hollowdown', name: o.name, founder: o.founder, at: clockOf(w) }));
+  t.s.keeps = keepsNear(x, z);
   w.all.set(id, t);
   resized(w, t);
   touch(w, t);

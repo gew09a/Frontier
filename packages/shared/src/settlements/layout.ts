@@ -7,7 +7,7 @@ import { civicHouse, common, homestead, worksite } from './houses.ts';
 import { Layer, inLot, type Door, type Placed } from './layer.ts';
 import { bridge, farmland, lamps, wall, waterfront, type Post } from './outworks.ts';
 import type { Pt } from './plan/ground.ts';
-import { planOf, planWithin, type Street, type TownPlan } from './plan/plan.ts';
+import { keepsMark, planOf, planWithin, type Street, type TownPlan } from './plan/plan.ts';
 import { lengthOf, pointOn } from './plan/streets.ts';
 import type { Stage } from './stages.ts';
 import type { SettlementState, WorksState } from './types.ts';
@@ -33,13 +33,13 @@ export interface TownLayout {
   /** How far from the middle the place reaches. */
   radius: number;
 }
-export type LayoutState = Pick<SettlementState, 'id' | 'x' | 'z' | 'yaw' | 'region' | 'stage' | 'built' | 'origin'> & { works: readonly Pick<WorksState, 'kind' | 'lot'>[] };
+export type LayoutState = Pick<SettlementState, 'id' | 'x' | 'z' | 'yaw' | 'region' | 'stage' | 'built' | 'origin' | 'keeps'> & { works: readonly Pick<WorksState, 'kind' | 'lot'>[] };
 
 /** Everything about the looks of a place. The same key: the same place, stone by stone. */
 export const layoutKey = (s: Pick<LayoutState, 'stage' | 'built' | 'works'>): string => `${s.stage}|${s.built.map((b) => `${b.kind}@${b.lot}${b.harmed ? '!' : ''}`).sort().join(',')}|${s.works.map((w) => `${w.kind}@${w.lot}`).sort().join(',')}`;
 
 const kept = new Map<string, TownLayout>(), laying = new Map<string, Generator<undefined, TownLayout>>();
-const nameOf = (s: LayoutState): string => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}|${layoutKey(s)}`;
+const nameOf = (s: LayoutState): string => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}${keepsMark(s.keeps)}|${layoutKey(s)}`;
 export const layoutOf = (s: LayoutState): TownLayout => layoutWithin(s, () => true)!;
 /** The same in pieces of a millisecond or two, plan and all, as long as `more` says so: null until it is ready. */
 export function layoutWithin(s: LayoutState, more: () => boolean): TownLayout | null {

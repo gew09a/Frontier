@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CONTINENT, FRONTIER, waterAt, type CivicAct, type ServerMsg } from '@frontier/shared';
-import { BUILDINGS, CHARTER_COST, canFound, DAY_MS, STAGE_DEFS, foundingSites, isOpen, type Stage } from '@frontier/shared/settlements';
+import { CONTINENT, FRONTIER, PLACES, TALES, waterAt, type CivicAct, type ServerMsg } from '@frontier/shared';
+import { ACTIVITY, BUILDINGS, CHARTER_COST, canFound, DAY_MS, STAGE_DEFS, foundingSites, isOpen, type Stage } from '@frontier/shared/settlements';
 import type { PlayerEntity } from '../src/sim/entities.ts';
 import { createEnemy } from '../src/sim/entities.ts';
 import { createWorld, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
@@ -10,8 +10,11 @@ import { teleportPlayer } from '../src/sim/teleport.ts';
 import { addEntity, type Zone } from '../src/sim/zone.ts';
 import { installRealLand } from '../src/world/land.ts';
 import { changePurse } from '../src/world/purse.ts';
+import { surveyRealm } from '../src/world/realm/settle.ts';
+import { reportActivity } from '../src/world/realm/activity.ts';
 import { civic } from '../src/world/settlements/acts.ts';
 import { faresFrom, taxSale } from '../src/world/settlements/counter.ts';
+import { heldByRegion } from '../src/world/settlements/regions.ts';
 import { raiseNow } from '../src/world/settlements/raise.ts';
 import { startRaid } from '../src/world/settlements/raid.ts';
 import { checkStewards, countDeed, folkOf, forceStage, forgetCharacter, passTime, takeChanges, townAt } from '../src/world/settlements/towns.ts';
@@ -68,6 +71,12 @@ describe('a place that nobody runs', () => {
     expect(g.saves.some((s) => s.change.towns.some((q) => q.id === HOLLOW && q.stage === 3))).toBe(true);
     expect(g.saves.flatMap((s) => s.change.deeds).some((d) => d.characterId === p.characterId && d.total > 200)).toBe(true);
   });
+  it('counts the quests of the regions, and the work from their boards', () => {
+    const g = game(), site = foundingSites().find((s) => s.id === HOLLOW)!, p = g.join('Ann', site), t = g.w.all.get(HOLLOW)!, tales = Object.values(TALES).filter((d) => d.region === 'hollowdown');
+    reportActivity(g.zone, p, tales.find((d) => d.repeat === undefined)!);
+    expect(t.s.xp).toBeCloseTo(ACTIVITY.quest); reportActivity(g.zone, p, tales.find((d) => d.repeat !== undefined)!);
+    expect(t.s.xp).toBeCloseTo(ACTIVITY.quest + ACTIVITY.task);
+  });
   it('only counts what happens in its own country', () => {
     const g = game(), p = g.join('Ann', { x: 0, z: 0 }), far = foundingSites().find((s) => s.id === HOLLOW)!;
     countDeed(g.zone, p, 'boss', { x: far.x + 4000, z: far.z });
@@ -91,7 +100,7 @@ describe('a place that nobody runs', () => {
 describe('a charter', () => {
   /** Somewhere the land allows it, whatever it looks like today. */
   let spot = { x: 0, z: 0 };
-  beforeAll(() => { for (let x = -4200; x < 4200; x += 90) for (let z = -4200; z < 4200; z += 90) if (canFound(x, z, foundingSites().map((s) => ({ id: s.id, x: s.x, z: s.z, stage: 3 as Stage, name: s.id }))).ok) { spot = { x, z }; return; } throw new Error('no room anywhere'); });
+  beforeAll(() => { surveyRealm(); for (let x = -4200; x < 4200; x += 90) for (let z = -4200; z < 4200; z += 90) if (canFound(x, z, foundingSites().map((s) => ({ id: s.id, x: s.x, z: s.z, stage: 3 as Stage, name: s.id }))).ok && !heldByRegion(x, z)) { spot = { x, z }; return; } throw new Error('no room anywhere'); }, 300_000);
   it('costs, and wants ground, distance and a name', () => {
     const g = game(), p = g.join('Ann', spot, 100);
     expect(act(g, p, { k: 'found', name: 'New Haven' })).toContain('That costs');
@@ -101,6 +110,11 @@ describe('a charter', () => {
     grown(g, site.id, 3);
     expect(act(g, p, { k: 'found', name: 'New Haven' })).toMatch(/close|near|away|already/i);
     expect(p.inv.coins).toBe(CHARTER_COST + 100);
+  });
+  it('is not for the ground of a region\'s towns, nor for the middle of a place with a name', () => {
+    const g = game(), hub = Object.values(PLACES).find((q) => q.region === 'hollowdown' && q.hub)!, wild = Object.values(PLACES).find((q) => q.region === 'hollowdown' && !q.hub && q.levels)!;
+    expect(heldByRegion(hub.x + 40, hub.z)).toContain(hub.name); expect(heldByRegion(wild.x, wild.z)).toContain(wild.name);
+    const p = g.join('Ann', { x: wild.x, z: wild.z }, CHARTER_COST); act(g, p, { k: 'found', name: 'New Haven' }); expect(p.inv.coins).toBe(CHARTER_COST);
   });
   it('plants a camp there, in one go with the coins it took', () => {
     const g = game(), p = g.join('Ann', spot, CHARTER_COST + 40), before = g.w.all.size;

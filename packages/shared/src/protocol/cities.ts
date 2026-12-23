@@ -8,7 +8,7 @@ import type { Service } from '../vale/people.ts';
 /** Settlements on the wire: what everybody knows of them, what stands in the book of one, and what one may ask for. */
 
 /** Everything both sides need to put the same walls in the same places, and what the map says about it. */
-export interface WireTown extends Pick<SettlementState, 'id' | 'origin' | 'x' | 'z' | 'yaw' | 'region' | 'name' | 'stage' | 'peak' | 'built' | 'policy'> {
+export interface WireTown extends Pick<SettlementState, 'id' | 'origin' | 'x' | 'z' | 'yaw' | 'region' | 'name' | 'stage' | 'peak' | 'built' | 'policy' | 'keeps'> {
   /** Without the time that is left: it would change with every tick. */
   works: readonly Omit<WorksState, 'left' | 'whole'>[];
   /** Points since this stage began, and how many the next one takes. */

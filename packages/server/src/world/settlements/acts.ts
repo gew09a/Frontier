@@ -10,6 +10,7 @@ import type { Zone } from '../../sim/zone.ts';
 import { changePurse } from '../purse.ts';
 import { bless, ride, standsAt } from './counter.ts';
 import { closeBook, openBook } from './book.ts';
+import { heldByRegion } from './regions.ts';
 import { addTown, clockOf, folkOf, forceStage, idOf, note, setFolk, takenNames, tellThere, touch, townHere, unseat } from './towns.ts';
 import type { Town, Towns } from './types.ts';
 import { dropTask, handIn, takeTask } from './work.ts';
@@ -56,6 +57,8 @@ function found(w: Towns, p: PlayerEntity, wanted: string): void {
   if (problem) return refuse(p, problem);
   const ground = canFound(x, z, [...w.all.values()].map((t) => t.s));
   if (!ground.ok) return refuse(p, ground.text);
+  const held = heldByRegion(x, z);
+  if (held) return refuse(p, held);
   if (!pay(w, p, CHARTER_COST)) return;
   const t = addTown(w, { x, z, yaw: p.move.yaw, name, founder: { id: idOf(p), name: p.name } });
   t.s.xp = CHARTER_POINTS;
