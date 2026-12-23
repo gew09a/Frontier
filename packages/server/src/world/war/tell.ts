@@ -12,11 +12,12 @@ export function wireHold(w: War, h: Hold): WireHold {
 const without = (h: WireHold): string => JSON.stringify({ ...h, ago: undefined });
 export function tellWar(w: War, to: PlayerEntity | null = null): void {
   if (to) {
-    to.outbox.push({ t: 'war', full: true, holds: [...w.holds.values()].filter((h) => !asEver(h)).map((h) => wireHold(w, h)) }, { t: 'marches', list: wireMarches(w) });
+    to.outbox.push({ t: 'war', full: true, holds: [...w.holds.values()].flatMap((h) => (asEver(h) ? [] : [wireHold(w, h)])) }, { t: 'marches', list: wireMarches(w) });
     return;
   }
   const news: WireHold[] = [];
-  for (const h of w.holds.values()) { const wire = wireHold(w, h), text = without(wire); if (text === h.told) continue; const first = h.told === ''; h.told = text; if (!first || !asEver(h)) news.push(wire); }
+  for (const id of w.news) { const h = w.holds.get(id)!, wire = wireHold(w, h), text = without(wire); if (text === h.told) continue; h.told = text; news.push(wire); }
+  w.news.clear();
   if (news.length) for (const p of w.zone.players.values()) p.outbox.push({ t: 'war', full: false, holds: news });
 }
 const ten = (v: number): number => Math.round(v / 10) * 10;

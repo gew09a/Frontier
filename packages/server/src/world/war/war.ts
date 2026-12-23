@@ -18,7 +18,7 @@ export interface WarOptions { snapshot?: WarSnapshot | null; clock?: (() => numb
 export function createWar(zone: Zone, o: WarOptions = {}): War {
   const w: War = {
     zone, holds: new Map(), columns: [], soldiers: new Map(), clockMs: o.snapshot?.clockMs ?? 0, clock: o.clock ?? null, save: o.save ?? (() => {}), cry: o.cry ?? (() => {}), everybody: o.everybody ?? null,
-    dirty: new Set(), marchesDirty: false, saveSoon: false, tellSoon: true, lastAt: zone.now, stepAt: 0, saveAt: 0, toldMarches: '[]', taken: [], stragglers: new Set(), carts: [], walkers: [],
+    dirty: new Set(), news: new Set(), marchesDirty: false, saveSoon: false, tellSoon: true, lastAt: zone.now, stepAt: 0, saveAt: 0, toldMarches: '[]', taken: [], stragglers: new Set(), carts: [], walkers: [],
   };
   const known = new Map((o.snapshot?.holds ?? []).map((h) => [h.id, h])), now = clockOf(w);
   for (const def of HOLDS) {
@@ -29,7 +29,7 @@ export function createWar(zone: Zone, o: WarOptions = {}): War {
     });
   }
   // Somebody has settled there already, from before there was a war, or behind its back.
-  for (const h of w.holds.values()) if (h.s.owner === 'host' && settledOn(w, h)) { h.s = { owner: 'free', strength: 1, since: now, held: 0 }; w.dirty.add(h.def.id); }
+  for (const h of w.holds.values()) if (h.s.owner === 'host' && settledOn(w, h)) { h.s = { owner: 'free', strength: 1, since: now, held: 0 }; w.dirty.add(h.def.id); w.news.add(h.def.id); }
   zone.war = w;
   return w;
 }
@@ -50,7 +50,7 @@ export function occupied(zone: Zone, site: string): Hold | null {
 /** What merchants ask here, against the usual. */
 export function rateAt(zone: Zone, x: number, z: number): number { const w = zone.war, r = w ? regionAt(x, z) : null; return w && r ? priceUnder(r, ownerIn(w)) : 1; }
 
-export function touch(w: War, h: Hold, soon = true): void { w.dirty.add(h.def.id); w.tellSoon = true; if (soon) w.saveSoon = true; }
+export function touch(w: War, h: Hold, soon = true): void { w.dirty.add(h.def.id); w.news.add(h.def.id); w.tellSoon = true; if (soon) w.saveSoon = true; }
 export function tellRegion(w: War, region: RegionId, text: string, kind: 'zone' | 'siege' | 'info' = 'zone', near: { x: number; z: number; r: number } | null = null): void {
   for (const p of w.zone.players.values()) if (near ? Math.hypot(p.move.x - near.x, p.move.z - near.z) < near.r : regionOfPlayer(p) === region) p.outbox.push({ t: 'notice', kind, text });
 }
@@ -143,7 +143,7 @@ export function tendHolds(w: War, dtMs: number): void {
   for (const h of w.holds.values()) {
     // Somebody lives there now: then nobody of the Host does.
     if (h.s.owner === 'host' && h.def.site !== undefined && settledOn(w, h)) { h.s = { owner: 'free', strength: 1, since: now, held: 0 }; h.backAt = null; touch(w, h); }
-    if (h.s.held > 0 && w.zone.now - h.foughtAt > RALLY.afterMs) { const held = Math.max(0, h.s.held - (RALLY.perMinute * dtMs) / 60_000); h.s = { ...h.s, held }; if (held === 0) touch(w, h, false); else w.tellSoon = true; }
+    if (h.s.held > 0 && w.zone.now - h.foughtAt > RALLY.afterMs) { const held = Math.max(0, h.s.held - (RALLY.perMinute * dtMs) / 60_000); h.s = { ...h.s, held }; if (held === 0) touch(w, h, false); else { w.news.add(h.def.id); w.tellSoon = true; } }
     if (now - h.grewAt < RECOVER_MS) continue;
     h.grewAt = now;
     const goal = strengthGoal(h.def, owner), { strength } = h.s;

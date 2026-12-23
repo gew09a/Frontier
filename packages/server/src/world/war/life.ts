@@ -16,11 +16,12 @@ export const holdSpawn = (s: object | null | undefined): HoldCellSpawn | null =>
 const SEEN_M = 330;
 const keyOf = (w: War, h: Hold): string => (settledOn(w, h) ? 'town' : `${h.s.owner}${h.s.strength}`);
 
-/** One a tick, the nearest first: laying out a fort takes some milliseconds. `now`: whatever it takes (dev, tests, a change under somebody's eyes). */
+/** At most one a tick, the nearest first: laying out a fort takes some milliseconds. A tenth of them is looked at each tick; from this far away nobody can tell. */
+const ROUNDS = 10;
 export function raiseHolds(w: War): void {
-  let next: Hold | null = null, best = SEEN_M;
+  let next: Hold | null = null, best = SEEN_M, i = w.zone.tick;
   for (const h of w.holds.values()) {
-    if (h.built === keyOf(w, h)) continue;
+    if (i++ % ROUNDS !== 0 || h.built === keyOf(w, h)) continue;
     for (const p of w.zone.players.values()) { const d = Math.hypot(p.move.x - h.def.x, p.move.z - h.def.z) - h.def.r; if (d < best) { best = d; next = h; } }
   }
   if (next) raiseHold(w, next);

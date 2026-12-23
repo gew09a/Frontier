@@ -70,6 +70,8 @@ export interface War {
   cry: (text: string) => void;
   everybody: (() => Iterable<PlayerEntity>) | null;
   dirty: Set<HoldId>;
+  /** Those clients may not know the latest of. */
+  news: Set<HoldId>;
   marchesDirty: boolean;
   saveSoon: boolean; tellSoon: boolean;
   lastAt: number; stepAt: number; saveAt: number; toldMarches: string;
