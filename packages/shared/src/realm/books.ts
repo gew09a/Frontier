@@ -13,6 +13,7 @@ import { SALLOWFEN } from './regions/sallowfen/index.ts';
 import { SKERROW } from './regions/skerrow/index.ts';
 import { STORMCROWN } from './regions/stormcrown/index.ts';
 import { SUNSCAR } from './regions/sunscar/index.ts';
+import { WYRMSPINE } from './regions/wyrmspine/index.ts';
 
 /** Every region that is written so far. A new one: its folder under regions/, an import, and one line here, in the order of levels. */
 export const BOOKS: readonly RegionContent[] = [
@@ -29,6 +30,7 @@ export const BOOKS: readonly RegionContent[] = [
   GLOAMWOOD,
   CINDERLANDS,
   STORMCROWN,
+  WYRMSPINE,
   RIVEN,
 ];
 export const bookOf = (region: string | null): RegionContent | undefined => BOOKS.find((b) => b.id === region);
