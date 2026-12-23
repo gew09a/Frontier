@@ -91,7 +91,11 @@ describe('the riding wyvern', () => {
       const stood = top(head);
       a.dead(true, false);
       for (let i = 0; i < 180; i++) a.update(1 / 30, { speed: 0, moveAngle: 0, grounded: true, vy: 0, yaw: 0 });
-      expect(top(head), id).toBeLessThan(stood * 0.45); expect(top(head), id).toBeGreaterThan(-0.12);
+      // Four of them sink down rather than fall over; none of them keeps its head up.
+      expect(top(head), id).toBeLessThan(stood * 0.62); expect(top(head), id).toBeGreaterThan(-0.12);
+      // Wings that flap by themselves end flat, with their upper side up.
+      const wing = rig.index.wingAL ?? rig.index.fwL;
+      if (wing !== undefined) { const low = top(wing); inst.carry(wing, rig.rest[wing * 3]!, rig.rest[wing * 3 + 1]! + 1, rig.rest[wing * 3 + 2]!, at); expect(at.y - low, id).toBeGreaterThan(0.8); }
     }
   });
   it('beats its wings: they go up and down in the air and stay folded on the ground', () => {

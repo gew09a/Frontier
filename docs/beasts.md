@@ -11,7 +11,7 @@ Bodies for levels 8 to 50. Every id below is a name for `EnemyDef.body`. They li
 - **`body`** any id from the tables. Left out: the enemy's own id.
 - **`scale`** 1 is the size in the table. 0.8 to 1.4 always looks right; beyond that take another body. Big ones move more slowly by themselves.
 - **`radius`** the server's own circle. Take the one from the table times `scale`.
-- **`tint`** `[hex, k]`. Moves the hue of every facet and leaves its lightness alone, so contrast, teeth and linen survive. `k` 0.3 is a cast, 0.5 a breed, 0.7 another animal. Lights (eyes, fire, runes) turn with it. Dark tints darken a little, pale ones lighten a little.
+- **`tint`** `[hex, k]`. Moves the hue of every facet and leaves its lightness alone, so contrast, teeth and linen survive. `k` 0.3 is a cast, 0.5 a breed, 0.7 another animal. Lights (eyes, fire, runes) turn with it. Dark tints darken a little, pale ones lighten: they give ice, ash and bone, not paper white.
 - **Voices** come with the body: alert, hurt, attack, death, steps, wings. An enemy that borrows a body borrows its voice.
 - **Clips.** Every body answers every action and every cast kind; nothing is left standing with its arms down. The column *Does best* names what it was made for: use those for `fx.cast`.
 
@@ -43,7 +43,7 @@ Bodies for levels 8 to 50. Every id below is a name for `EnemyDef.body`. They li
 | id | what | height m | radius | does best | tints that work |
 |---|---|---|---|---|---|
 | `drakeling` | man-high, all head and paws and ears | 1.8 | 0.7 | attack (bite, paw), dash | any, 0.6 to 0.8 |
-| `drake` | horse-sized, ram's horns, club on the tail | 2.8 | 1.15 | attack, swing (tail), slam (wings), throw (breath) | any: `#3f7f8f` 0.6 coast, `#d8e0e8` 0.85 ice, `#7a2f8f` 0.6 |
+| `drake` | horse-sized, ram's horns, club on the tail | 2.8 | 1.15 | attack, swing (tail), slam (wings), throw (breath) | any: `#3f7f8f` 0.6 coast, `#d8e0e8` 0.85 ice grey, `#7a2f8f` 0.6 |
 | `drake_crested` | the same with a frill, a nose blade and a fin on the tail | 2.8 | 1.15 | as above | greens and golds by nature |
 | `drake_spined` | the same with a crown of spikes; frost by nature | 2.8 | 1.15 | as above | blues, whites |
 | `wyrm` | great dragon, 18 m long, fire between its throat plates. Boss | 6.6 | 2.55 | throw/channel (breath), slam (wings), swing (tail), shout, dash | `#2f6f4f` 0.75, `#4a3a9a` 0.75: the fire turns too |
@@ -55,7 +55,7 @@ Bodies for levels 8 to 50. Every id below is a name for `EnemyDef.body`. They li
 ### Great birds and other flyers
 | id | what | height m | radius | does best | tints that work |
 |---|---|---|---|---|---|
-| `roc` | eagle that takes sheep; 11 m across. Elite | 3.5 | 1.26 | attack (peck, both feet), slam (gust), shout | `#5f7f9f` 0.75 stormcrown, `#e8e4dc` 0.9 white |
+| `roc` | eagle that takes sheep; 11 m across. Elite | 3.5 | 1.26 | attack (peck, both feet), slam (gust), shout | `#5f7f9f` 0.75 stormcrown, `#e8e4dc` 0.9 ash |
 | `carrion_bird` | bald neck, judge's collar | 1.6 | 0.57 | attack, shout | `#a08a60` 0.5 desert |
 | `marchwing` | horned owl before, snow cat behind, ringed tail | 2.5 | 1.06 | attack, swing (tail), slam, dash | `#b08a5a` 0.5 summer coat |
 | `harpy` | gull's wings, somebody's net for a shawl; always in the air | 2.1 | 0.6 | attack, throw, shout | `#7a5a4a` 0.5 inland |
@@ -72,6 +72,10 @@ is all it takes: beats, glides, banks, climbs, dives, lands by themselves.
 - `view.wingbeats` counts strokes; `Actors` turns them into `local:wingbeat`, which the audio plays.
 
 ## Riding
+| id | what | height m | radius | does best | tints that work |
+|---|---|---|---|---|---|
+| `mount_wyvern` | saddled wyvern on two legs and its wrists, slate blue with copper wings, leaf at the end of the tail | 3.1 | 1.5 | flying; attack (bite), swing (tail), slam (wings), shout | not looked at; the saddle would take the colour too |
+
 `mountUp(riderView, riderDef, mountView)` in `mounted.ts` answers with one `FrontierCharacter`: its
 `object` is the mount's, casts and blows go to the rider. `dismount()` gives the rider back. Another
 mount needs a bone called `seat`; the numbers a saddle is built to are `SEAT` in `clips/ride.ts`. A new
@@ -89,5 +93,6 @@ class needs one line in `RIDING` there: what the hand that does not hold the rei
 ## Decided, and not done
 - Names are ours: the lich is the pale regent, the stitched one the charnel hulk, the griffon the marchwing.
 - Hovering bodies have no real height; the server sees them on the ground.
+- The dead lie down: `layNeck` lays a long neck along the ground when the clip's `limp` goes to 1; small wings (`flap`) fall flat by themselves.
 - Harpy, bats and moth beat their wings by the clock and are not heard doing it.
 - No two-headed or wingless wyrms yet. Wyrmkin have a plain tail, without the springs of the great ones.

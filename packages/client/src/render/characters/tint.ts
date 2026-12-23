@@ -23,7 +23,7 @@ export function tinted(geo: THREE.BufferGeometry, hex: string, k: number): THREE
   const c = tone(hex), t = [c.r, c.g, c.b] as const, tl = Math.max(0.02, t[0] * LUM[0] + t[1] * LUM[1] + t[2] * LUM[2]);
   const from = geo.getAttribute('color').array, to = new Float32Array(from.length), amount = share(k);
   // A pale tint lifts the darks more than the lights, a dark one sinks them: a white drake has to be white. As a power, so that no two shades ever change places.
-  const bend = THREE.MathUtils.clamp(1 - 0.17 * Math.log2(tl / 0.16), 0.64, 1.22);
+  const bend = THREE.MathUtils.clamp(1 - 0.27 * Math.log2(tl / 0.16), 0.42, 1.22);
   for (let i = 0; i < from.length; i += 3) {
     const r = from[i]!, g = from[i + 1]!, b = from[i + 2]!, l = r * LUM[0] + g * LUM[1] + b * LUM[2], hi = Math.max(r, g, b), grey = hi > 0 ? 1 - (hi - Math.min(r, g, b)) / hi : 1;
     const q = amount * (1 - 0.6 * grey * THREE.MathUtils.smoothstep(l, 0.35, 0.7));
