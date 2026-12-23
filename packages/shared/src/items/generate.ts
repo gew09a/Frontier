@@ -29,18 +29,22 @@ export function rollItem(baseId: string, ilvl: number, rarity: Rarity, rng: Rng,
   const level = Math.max(1, Math.round(ilvl)), die = rng(), named = o.profile ? PROFILES[o.profile] : one(profilesFor(base, o.classId ?? null, o.role), () => die);
   const profile = rarity === 'common' ? null : named, better = rarity === 'epic' || rarity === 'legendary';
   const band = Math.min(5, bandOf(level) + (better ? 1 : 0)) as Band;
-  const quality = 1 - SPREAD + rng() * SPREAD * 2;
+  const quality = 1 - SPREAD + rng() * SPREAD * 2, name = nameOf(base, bandOf(level), rarity, profile, rng), look = lookOf(base, band, level, rarity, rng, o.palette);
   return {
-    uid, base: baseId, name: nameOf(base, bandOf(level), rarity, profile, rng), slot: base.slot, rarity, ilvl: level, req: levelNeeded(level, rarity),
-    stats: statsOf(base, level, rarity, profile ? sharesFor(profile, makerOf(base, o.classId)) : plainShares(base, o.classId), quality), look: lookOf(base, band, level, rarity, rng, o.palette), bind: o.bind ?? (rarity === 'common' ? 'none' : 'equip'),
+    uid, base: baseId, name, slot: base.slot, rarity, ilvl: level, req: levelNeeded(level, rarity),
+    stats: statsOf(base, level, rarity, profile ? sharesFor(profile, makerOf(base, o.classId)) : plainShares(base, o.classId), quality, rng()), look, bind: o.bind ?? (rarity === 'common' ? 'none' : 'equip'),
     ...(o.bind === 'pickup' ? { bound: true } : {}),
   };
 }
 
 const plainShares = (base: ItemBase, c?: ClassId): Shares => PLAIN_SHARES[c ?? (base.classes?.length === 1 ? base.classes[0]! : base.armor === 'leather' ? 'ranger' : 'anyone')];
 
-/** Whole numbers whose worth adds up to the budget as nearly as whole numbers can: what power leaves over goes into health. */
-export function statsOf(base: ItemBase, ilvl: number, rarity: Rarity, shares: Shares, quality = 1): ItemStats {
+/**
+ * Whole numbers whose worth adds up to the budget as nearly as whole numbers can: what power leaves over goes into health.
+ * `crumb`, from 0 to 1, decides about the fractions. A ring of level 3 is worth a third of a point of power, so every third
+ * one has a point. Always rounding the same way would take nearly all power off low-level gear and turn it into health.
+ */
+export function statsOf(base: ItemBase, ilvl: number, rarity: Rarity, shares: Shares, quality = 1, crumb = 0.5): ItemStats {
   const points = itemPoints(base.slot, ilvl, rarity) * quality, out: ItemStats = {}, s: Record<string, number> = { ...shares };
   if (isArm(base.slot) && (s.power ?? 0) < WEAPON_POWER) {
     const rest = 1 - (s.power ?? 0), k = (1 - WEAPON_POWER) / rest;
@@ -53,7 +57,7 @@ export function statsOf(base: ItemBase, ilvl: number, rarity: Rarity, shares: Sh
   for (const id of ['crit', 'haste', 'guard', 'spirit', 'power'] as const) {
     const share = s[id];
     if (!share) continue;
-    const v = Math.min(Math.round(points * share * PER_POINT[id]), Math.floor(left * PER_POINT[id] + 0.5));
+    const v = Math.min(Math.floor(points * share * PER_POINT[id] + crumb), Math.floor(left * PER_POINT[id] + 0.5));
     if (v <= 0) continue;
     out[id] = v;
     left -= v / PER_POINT[id];
