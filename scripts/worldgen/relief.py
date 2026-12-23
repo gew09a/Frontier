@@ -77,10 +77,13 @@ def sketch_land(n):
     x, z = warp(xs, zs, SEED + 10, 260, 1300, 5)
     base, rough, hard = pins(x, z, S.PINS, 300)
     h = base + rough * 1.2 * fbm(x, z, SEED + 20, 900, 4, 0.5)
+    cx, cz = warp(x, z, SEED + 30, 110, 480, 3)
     for width, sharp, pts in S.CRESTS:
-        d, top = line_field(x, z, [pts])
+        d, top = line_field(cx, cz, [pts])
         jag = 1 + 0.35 * fbm(x, z, SEED + 31, 700, 3)
         h = smax(h, (top * jag + 60) * np.exp(-((d / width) ** sharp) * 1.1) - 60, 50)
+    # High country is ranges behind ranges, not one crest.
+    h = h + smooth(170, 430, h) * (165 * (fbm(x, z, SEED + 34, 620, 3, 0.45, mode='ridged') - 0.5))
     bed = np.zeros_like(h)
     x2, z2 = warp(xs, zs, SEED + 50, 70, 700, 4)
     for floor, _side, pts in S.VALLEYS:
@@ -124,9 +127,11 @@ def rain_from(h, n):
         wet = 0.86 * wet + 0.07 * np.roll(wet, 1) + 0.07 * np.roll(wet, -1)
     out = blur(out, 220, cell)
     # The sea in the south is warm, and its air reaches inland as far as the first hills.
-    _, zs = grid(257)
-    xs, _ = grid(257)
-    out += 1.15 * smooth(2300, 3900, zs) * smooth(-1500, -900, xs) * (1 - smooth(1500, 2150, xs))
+    xs, zs = grid(257)
+    x, z = warp(xs, zs, SEED + 215, 260, 1100, 4)
+    out += 1.3 * smooth(2000, 3700, z) * np.exp(-((x - 150) / 1350) ** 4)
+    # Snow: what falls on the high peaks comes down on both sides of them.
+    out += 1.1 * smooth(240, 460, blur(small, 90, cell))
     return np.clip(resize(out, n, cv2.INTER_LINEAR), 0.05, 3).astype(np.float32)
 
 
@@ -149,7 +154,7 @@ def grown(rounds, p=None):
         else:
             h = resize(h, n) + 1.2 * fine * smooth(4, 60, s['h'])
         h = np.where(s['coast'] <= 0, 0, np.maximum(h, 0.3)).astype(np.float32)
-        rain = rain_from(s['h'], n)
+        rain = np.maximum(rain_from(s['h'], n), 0.4)
         k = p['k'] * (0.6 + 0.9 * (1 - s['hard'])) * np.clip(s['rough'] / 18, 0.05, 2.2) * (1 + 0.6 * fbm(xs, zs, SEED + 60, 260, 3))
         for i in range(steps):
             miss = blur(s['h'] - h, p['over'], cell) if i % 2 == 0 else miss

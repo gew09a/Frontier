@@ -10,13 +10,13 @@ STEEPEST = 0.30  # what it takes at all
 FORD = 3.4  # half width up to which nobody builds a bridge
 
 
-def costs(h10, d_river, half, under, coast, wet, cell=10.0):
+def costs(h10, d_river, half, under, d_still, coast, wet, cell=10.0):
     extra = np.zeros(h10.shape, np.float32)
     river = d_river < half + 5
     extra += np.where(river, 2.5 + 1.6 * np.minimum(half, 30), 0)
     # Beside a river the ground is soft and the bank steep: a little way off is better.
-    extra += 0.6 * np.clip(1 - (d_river - half) / 24, 0, 1)
-    extra += 2.2 * wet
+    extra += 1.6 * np.clip(1 - (d_river - half) / 26, 0, 1)
+    extra += 2.2 * wet + 3.5 * np.clip(1 - d_still / 40, 0, 1)
     extra[(under > 0) | (coast < 14)] = 1e7
     return extra
 
@@ -83,7 +83,7 @@ def limit(lv, s, grade, fixed):
     return v
 
 
-def draw(paths, h5, rivers, cell=5.0):
+def draw(paths, h5, rivers, d_river, half_river, level_river, d_still, l_still, cell=5.0):
     """Cell paths into roads with bends one can ride, a profile, bridges and fords."""
     out, bridges = [], []
     joints = {}
@@ -108,7 +108,8 @@ def draw(paths, h5, rivers, cell=5.0):
         fixed = np.zeros(len(x), bool)
         fixed[[0, -1]] = True
         flag = np.zeros(len(x), np.uint8)
-        for c in crossings(line, rivers):
+        # The widest last: where a brook joins under a bridge, the bridge counts.
+        for c in sorted(crossings(line, rivers), key=lambda c: c['half']):
             if c['half'] > FORD or c['kind'] == 'lava':
                 reach, deck = c['half'] + 7, c['level'] + 1.7 + 0.05 * c['half']
                 bridges.append(dict(x=c['x'], z=c['z'], yaw=c['yaw'], level=deck, half=c['half'], water=c['level'], road=len(out)))
@@ -120,6 +121,20 @@ def draw(paths, h5, rivers, cell=5.0):
             lv = np.where(near, deck, lv)
             flag[near] = 2 if deck > c['level'] else 1
             fixed |= near
+        # Beside a lake it stays above the lake.
+        shore = (sample(d_still, x, z, cell) < 24) & (flag == 0)
+        lv = np.where(shore, np.maximum(lv, sample(l_still, x, z, cell) + 0.8), lv)
+        fixed |= shore & (lv < sample(l_still, x, z, cell) + 0.9)
+        # Where a road has to share a narrow place with a brook it goes through the brook.
+        by, hr, lr = (sample(a, x, z, cell) for a in (d_river, half_river, level_river))
+        wade = (by < hr + 2.6) & (hr <= FORD) & (flag == 0) & ~fixed
+        lv = np.where(wade, lr - 0.2, lv)
+        flag[wade] = 1
+        # Another road may end on a bridge, or run on over it.
+        span = (by < hr + 1.5) & (hr > FORD) & (flag == 0)
+        lv = np.where(span, lr + 1.7 + 0.05 * hr, lv)
+        flag[span] = 2
+        fixed |= span
         line['level'], line['flag'] = limit(lv, s, STEEPEST, fixed), flag
         out.append(line)
     return out, bridges
@@ -130,7 +145,7 @@ def cut(h5, lines, d_river, half_river, cell=5.0):
     d, (level, half) = paint(lines, h5.shape, cell)
     w = 1 - smooth(half + 1, half + 16, d)
     dry = smooth(0, 5, d_river - half_river)
-    return (h5 + (level - h5) * w * dry).astype(np.float32), d - half
+    return (h5 + (level - h5) * w * dry).astype(np.float32), d - half, level
 
 
 def waystones(lines, gap=1000.0):

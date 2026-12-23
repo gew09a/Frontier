@@ -54,9 +54,36 @@ describe('migration runner', () => {
     await migrate(url, { dir });
     await rm(join(dir, '002_future.sql'));
     await expect(migrate(url, { dir })).rejects.toThrow(/002_future\.sql, which this build does not know/);
-    await expect(readMigrations(await folder({ '001_a.sql': '', '003_b.sql': '' }))).rejects.toThrow(/out of sequence: expected number 002/);
-    await expect(readMigrations(await folder({ '001_a.sql': '', '001_b.sql': '' }))).rejects.toThrow(/out of sequence/);
+    await expect(readMigrations(await folder({ '001_a.sql': '', '001_b.sql': '' }))).rejects.toThrow(/"001_a\.sql" and "001_b\.sql" have the same number/);
     await expect(readMigrations(await folder({ 'nodes.sql': '' }))).rejects.toThrow(/must be named like/);
+  });
+
+  it('applies what was numbered earlier and finished later, to a database that is ahead of it', async () => {
+    const url = await createDatabase('gaps');
+    const dir = await folder({ '001_a.sql': 'create table a (id int);', '004_d.sql': 'create table d (id int);' });
+    expect(await migrate(url, { dir })).toEqual(['001_a.sql', '004_d.sql']);
+    await writeFile(join(dir, '003_c.sql'), 'create table c (id int);');
+    await writeFile(join(dir, '002_b.sql'), 'create table b (id int);');
+    await writeFile(join(dir, '005_e.sql'), 'create table e (id int);');
+    expect(await pendingMigrations(url, dir)).toEqual(['002_b.sql', '003_c.sql', '005_e.sql']);
+    expect(await migrate(url, { dir })).toEqual(['002_b.sql', '003_c.sql', '005_e.sql']);
+    expect(await migrate(url, { dir })).toEqual([]);
+    await writeFile(join(dir, '003_c.sql'), 'create table c (id bigint);');
+    await expect(migrate(url, { dir })).rejects.toThrow(/003_c\.sql was changed/);
+  });
+
+  it('gives the same tables whether the continent comes before or after what was numbered below it', async () => {
+    const shape = async (url: string): Promise<unknown> => [
+      await sql(url, "select table_name, column_name, data_type, is_nullable, column_default from information_schema.columns where table_schema = 'public' order by 1, 2"),
+      await sql(url, "select conrelid::regclass::text as t, conname, pg_get_constraintdef(oid) as def from pg_constraint where connamespace = 'public'::regnamespace order by 1, 2"),
+    ];
+    const all = await readMigrations(), dir = await folder({}), first = all.filter((m) => m.version <= 9 || m.version === 13);
+    for (const m of first) await writeFile(join(dir, m.file), m.sql);
+    const [straight, late] = [await createDatabase('straight'), await createDatabase('late')];
+    await migrate(late, { dir });
+    expect(await migrate(late)).toEqual(all.filter((m) => !first.includes(m)).map((m) => m.file));
+    await migrate(straight);
+    expect(await shape(late)).toEqual(await shape(straight));
   });
 
   it('lets several servers start at the same moment', async () => {

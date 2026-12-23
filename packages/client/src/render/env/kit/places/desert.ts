@@ -3,7 +3,7 @@ import { cloth, card } from '../../../materials/geo/index.ts';
 import { extrude, type Detail } from '../carpentry.ts';
 import { part, type Prop } from '../prop.ts';
 import type { KitEntry } from '../structures.ts';
-import { add, block, drift, fallen, join, loft, ragged, rnd, rock, tube, wall, xf, type Paint, type Poly, type V3 } from './masonry.ts';
+import { add, block, drift, fallen, join, lidLines, loft, ragged, rnd, rock, tube, visage, wall, xf, type Paint, type Poly, type V3, type Visage } from './masonry.ts';
 
 /**
  * The buried kings built everything leaning inwards, so that it would still stand when nobody came to
@@ -11,8 +11,10 @@ import { add, block, drift, fallen, join, loft, ragged, rnd, rock, tube, wall, x
  * and younger by three thousand years.
  */
 const sandstone = (h: number, more: Partial<Paint> = {}): Paint => ({ c: (f) => (f.g % 6 === 1 ? '#c9a878' : f.ny > 0.6 ? '#d0b488' : f.g % 6 === 4 ? '#a98658' : '#ba9766'), v: 0.05, top: 0.12, fade: [-0.3, h * 0.25, 0.76], surf: 'brick', ...more });
+/** Worked stone: smooth, and darker where it looks down. */
+const carved = (h: number): Paint => ({ c: (f) => (f.ny < -0.42 ? '#96774c' : f.ny > 0.7 ? '#dcc194' : f.g % 9 === 4 ? '#c0a070' : '#c9aa78'), v: 0.035, top: 0.08, fade: [-0.3, h * 0.4, 0.78], surf: 'bone' });
 const SAND: Paint = { c: '#cfa96c', v: 0.02, top: 0.04, surf: 'sand' };
-const mud = (h: number, c = '#b08a5e'): Paint => ({ c: (f) => (f.g % 7 === 2 ? '#9c7850' : c), v: 0.05, top: 0.1, fade: [0, h * 0.5, 0.74], surf: 'plaster' });
+const mud = (h: number, c = '#b08a5e'): Paint => ({ c: (f) => (f.g % 7 === 2 ? '#9c7850' : c), v: 0.05, top: 0.1, fade: [0, h * 0.5, 0.74], surf: 'earth' });
 const pole: Paint = { c: '#6e5238', v: 0.08, surf: 'timber' }, DYES = ['#8e3b2e', '#2f6a68', '#b98a3a'] as const;
 /** Four straight sides leaning in: the shape of everything they made. */
 const battered = (w: number, h: number, dd: number, lean = 0.1, y0 = -0.5): Poly => loft([{ y: y0, rx: w / 2, rz: dd / 2, sq: 1 }, { y: h, rx: w / 2 - h * lean, rz: dd / 2 - h * lean, sq: 1 }], { n: 4, phase: Math.PI / 4 });
@@ -85,32 +87,37 @@ function obelisk(v: number, d: Detail): Prop {
 }
 /** Body of a lion, cloth of a king, and a face the sand has taken back. */
 function guardian(v: number, d: Detail): Prop {
-  const n = d ? 7 : 14, r = rnd(191 + v), P = sandstone(4), out: Poly[] = [block(2.7, 0.9, 6.6, { y0: -0.4, bev: d ? 0 : 0.06 })];
+  const n = d ? 7 : 16, r = rnd(191 + v), P = carved(3), out: Poly[] = [], who = { w: 0.5, d: 0.5, h: 1.15, far: d > 0 }, up: V3 = [0, 2.1, 1.0];
   out.push(xf(loft([{ y: -2.6, rx: 0.62, rz: 0.6 }, { y: -1.9, rx: 0.98, rz: 0.92 }, { y: -0.4, rx: 0.82, rz: 0.78 }, { y: 1.0, rx: 0.86, rz: 0.92 }, { y: 1.7, rx: 0.7, rz: 0.9 }], { n }), { r: [Math.PI / 2, 0, 0], p: [0, 1.35, -0.2] }));
   for (const s of [-1, 1]) { out.push(xf(loft([{ y: 0, rx: 0.26, rz: 0.24, sq: 0.5 }, { y: 2.0, rx: 0.24, rz: 0.2, sq: 0.5 }, { y: 2.3, rx: 0.28, rz: 0.2, sq: 0.4 }], { n: d ? 5 : 9 }), { r: [Math.PI / 2, 0, 0], p: [s * 0.55, 0.72, 0.75] }), xf(rock(r, 1, { detail: d ? 0 : 1, cuts: 0, rough: 0.05 }), { p: [s * 0.82, 1.1, -1.9], s: [0.42, 0.66, 0.86] })); }
   out.push(tube([[0.3, 1.0, -2.8], [1.1, 0.75, -2.7], [1.22, 0.72, -1.6], [1.15, 0.78, -1.0]], [0.13, 0.12, 0.11, 0.13], d ? 4 : 6));
-  if (v !== 1) {
-    // Headcloth: broad at the shoulders, banded.
-    out.push(xf(loft([{ y: 0, rx: 0.78, rz: 0.5 }, { y: 0.55, rx: 0.86, rz: 0.52 }, { y: 1.25, rx: 0.62, rz: 0.5 }, { y: 1.6, rx: 0.42, rz: 0.4 }, { y: 1.72, r: 0.12 }], { n }), { p: [0, 2.0, 1.1] }), xf(loft([{ y: 0, rx: 0.2, rz: 0.2 }, { y: 0.35, rx: 0.36, rz: 0.32 }, { y: 0.8, rx: 0.38, rz: 0.32 }, { y: 1.1, rx: 0.3, rz: 0.24 }], { n }), { p: [0, 2.3, 1.42] }), tube([[0, 2.36, 1.7], [0, 1.75, 1.78]], [0.1, 0.05], 5));
-    if (!d) out.push(xf(block(0.5, 0.1, 0.12), { p: [0, 3.08, 1.72] }), xf(block(0.1, 0.24, 0.14), { p: [0, 2.9, 1.76] }));
-  } else out.push(...fallen(r, 4, [1.1, 0.9], 0.55).map((p) => xf(p, { p: [0.2, 2.2, 1.0] })));
-  const prop: Prop = [part(join(...out), P)];
+  // Chest and mane, haunches, toes; then the king's own face, or the place where it was.
+  out.push(xf(loft([{ y: 0, rx: 0.8, rz: 0.62 }, { y: 0.7, rx: 0.78, rz: 0.6 }, { y: 1.25, rx: 0.46, rz: 0.42 }], { n }), { p: [0, 0.95, 0.72] }));
+  if (!d) for (const s of [-1, 1]) for (const k of [-1, 0, 1]) out.push(xf(rock(r, 1, { detail: 1, cuts: 0, rough: 0 }), { p: [s * 0.55 + k * 0.17, 0.62, 3.05], s: [0.1, 0.14, 0.2] }));
+  const prop: Prop = [part(block(2.7, 0.9, 6.6, { y0: -0.4, bev: d ? 0 : 0.06 }), sandstone(3))];
+  if (v !== 1) { out.push(xf(visage(who), { p: up })); prop.push(...headcloth(who, up, [0, 0, 0], DYES[1], d)); if (!d) prop.push(part(join(...lidLines(who, 0.012).map((p) => xf(p, { p: up }))), CUT)); }
+  else out.push(...fallen(r, 4, [1.1, 0.9], 0.45).map((p) => xf(p, { p: [0.2, 2.0, 0.6], s: 0.7 })));
+  prop.push(part(join(...out), P));
   if (d) return prop;
-  if (v !== 1) prop.push(part(join(...[0, 1, 2, 3].flatMap((i) => [-1, 1].map((s) => xf(block(0.34, 0.09, 0.05), { p: [s * 0.62, 2.2 + i * 0.27, 1.52 - i * 0.02], r: [0, s * 0.5, s * 0.12] })))), { c: DYES[1], v: 0.14, surf: 'plaster' }));
   prop.push(part(join(drift(r, [-1.0, -0.2, 2.3], [1.2, 0.55, 1.6]), drift(r, [1.0, -0.2, -2.2], [1.3, 0.7, 1.7])), SAND));
   return prop;
 }
+/** The striped cloth a king wears, down to the shoulders on both sides, and the snake over his brow. */
+function headcloth(o: Visage, at: V3, turn: V3, dye: string, d: Detail, snake = true): Prop {
+  const { w, h } = o, D = o.d, put = (p: Poly): Poly => xf(p, { p: at, r: turn }), keys: readonly (readonly [number, number, number, number])[] = [[-0.3, 1.36, 0.42, -0.35], [0, 1.56, 0.5, -0.3], [0.35, 1.5, 0.62, -0.22], [0.62, 1.24, 0.86, -0.12], [0.75, 1.1, 1.1, 0.02], [0.9, 1.08, 1.08, 0], [1.03, 0.82, 0.82, 0], [1.1, 0.3, 0.3, 0]];
+  const ring = (t: number): { y: number; rx: number; rz: number; z: number } => { let i = 0; while (i < keys.length - 2 && keys[i + 1]![0] < t) i++; const a = keys[i]!, b = keys[i + 1]!, k = (t - a[0]) / (b[0] - a[0]), m = (q: 1 | 2 | 3): number => a[q] + (b[q] - a[q]) * k; return { y: t * h, rx: m(1) * w, rz: m(2) * D, z: m(3) * D }; };
+  const n = d ? 9 : 20, bands = d ? 7 : 15, light: Poly[] = [], dark: Poly[] = [];
+  for (let i = 0; i < bands; i++) { const a = ring(-0.3 + (1.4 * i) / bands), b = ring(-0.3 + (1.4 * (i + 1)) / bands); (i % 2 ? dark : light).push(put(loft([a, b], { n, capBot: i === 0, capTop: i === bands - 1 }))); }
+  for (const s of [-1, 1]) for (let i = 0; i < (d ? 1 : 5); i++) { const k = d ? 5 : 1, y = 0.12 - (i + k) * 0.13; (i % 2 ? dark : light).push(put(xf(block(w * (0.62 - i * 0.03), h * 0.13 * k, D * 0.34, { y0: 0 }), { p: [s * w * (0.98 - i * 0.03), y * h, D * (0.42 + i * 0.03)] }))); }
+  const gold: Poly[] = d ? [] : [put(xf(loft([{ y: 0, rx: 1.13 * w, rz: 1.13 * D, z: 0.02 * D }, { y: 0.045 * h, rx: 1.12 * w, rz: 1.12 * D, z: 0.02 * D }], { n }), { p: [0, 0.745 * h, 0] }))];
+  if (snake && !d) gold.push(put(tube([[0, 0.78 * h, 1.1 * D], [0, 0.86 * h, 1.3 * D], [0, 0.94 * h, 1.2 * D], [0, 1.0 * h, 1.34 * D]], [0.05 * w, 0.08 * w, 0.16 * w, 0.05 * w], 6)));
+  return [part(join(...light), { ...carved(9), fade: undefined }), part(join(...dark), { c: dye, v: 0.14, top: 0.1, surf: 'bone' }), ...(gold.length ? [part(join(...gold), { c: '#b98a3a', v: 0.1, top: 0.12, surf: 'none' })] : [])];
+}
 /** Only the head is above ground. Nobody has dug, because everybody has thought about how big the rest must be. */
 function head(v: number, d: Detail): Prop {
-  const n = d ? 8 : 18, r = rnd(201 + v), T = { r: [-0.18, 0.1, v ? -0.32 : 0.16] as V3, p: [0, -0.35, 0] as V3 }, P = sandstone(3), face: Poly[] = [loft([{ y: -0.8, rx: 1.0, rz: 1.05 }, { y: 0.4, rx: 1.25, rz: 1.25 }, { y: 1.5, rx: 1.42, rz: 1.35 }, { y: 2.6, rx: 1.4, rz: 1.35 }, { y: 3.3, rx: 1.25, rz: 1.2 }], { n })];
-  face.push(xf(loft([{ y: 0, rx: 1.42, rz: 1.38 }, { y: 0.35, rx: 1.46, rz: 1.42 }, { y: 1.3, rx: 1.12, rz: 1.12 }, { y: 1.5, rx: 0.7, rz: 0.7 }], { n }), { p: [0, 3.1, -0.05] }));
-  if (!d) {
-    face.push(xf(block(0.42, 1.15, 0.5, { bev: 0.1, tx: 0.6 }), { p: [0, 1.7, 1.42] }), xf(block(2.0, 0.26, 0.36, { bev: 0.08 }), { p: [0, 2.44, 1.24] }), xf(block(0.95, 0.17, 0.3, { bev: 0.06 }), { p: [0, 0.86, 1.28] }), xf(block(0.8, 0.15, 0.28, { bev: 0.06 }), { p: [0, 0.66, 1.26] }));
-    for (const s of [-1, 1]) face.push(xf(rock(r, 1, { detail: 1, cuts: 0, rough: 0.02 }), { p: [s * 0.56, 2.08, 1.2], s: [0.36, 0.17, 0.16] }), xf(rock(r, 1, { detail: 1, cuts: 0, rough: 0.05 }), { p: [s * 1.42, 1.8, 0.1], s: [0.16, 0.5, 0.34] }));
-    face.push(tube([[0, 3.35, 1.4], [0, 3.75, 1.62], [0, 4.1, 1.5]], [0.16, 0.17, 0.06], 6));
-  }
-  const out: Prop = [part(xf(join(...face), T), P), part(join(drift(r, [-0.6, -0.3, 1.0], [2.2, 0.9, 1.6]), drift(r, [0.9, -0.3, -0.7], [1.9, 1.2, 1.7])), SAND)];
-  if (!d) out.push(part(xf(xf(block(2.72, 0.2, 2.62, { bev: 0.05 }), { p: [0, 3.3, -0.03] }), T), { c: DYES[v]!, v: 0.12, surf: 'plaster' }));
+  const r = rnd(201 + v), turn: V3 = [-0.2, 0.1, v ? -0.34 : 0.17], at: V3 = [v ? -0.4 : 0.2, -0.45, 0.1], who = { w: 1.32, d: 1.3, h: 3.6, nose: v ? 0.25 : 1, far: d > 0 }, to = (p: Poly): Poly => xf(p, { p: at, r: turn });
+  const out: Prop = [part(to(visage(who)), carved(2)), ...headcloth(who, at, turn, DYES[v ? 0 : 1], d, v === 0), part(join(drift(r, [-0.6, -0.3, 1.0], [2.2, 0.9, 1.6]), drift(r, [0.9, -0.3, -0.7], [2.0, 1.3, 1.8])), SAND)];
+  if (!d) out.push(part(join(...lidLines(who, 0.024).map(to)), CUT));
   return out;
 }
 

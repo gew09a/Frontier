@@ -16,7 +16,7 @@ describe('a character on the continent', () => {
   it('is back where they were after a restart, at the far end of the land, and knows the same stones', async () => {
     const s = await boot(db, ALL), hero = await createHero(s.api), b = await play(s.url, hero), p = entity(s, hero);
     expect(p.ways).toEqual([]);
-    for (const r of [REGION_IDS[0]!, 'dawnhold']) { runDevCommand(s.world, p, { k: 'goto', to: r }); await until(`the stone of ${r}`, () => p.ways.length > 0 && p.zoneId === 'continent'); await new Promise((f) => { setTimeout(f, 900); }); }
+    for (const [i, r] of [REGION_IDS[0]!, 'dawnhold'].entries()) { runDevCommand(s.world, p, { k: 'goto', to: r }); await until(`the stone of ${r}`, () => p.ways.length > i && p.zoneId === 'continent'); }
     const known = [...p.ways];
     expect(known).toContain('dawnhold'); expect(known.length).toBeGreaterThanOrEqual(2);
     b.send({ t: 'dev', cmd: { k: 'teleport', x: 4630, z: -4410 } });
