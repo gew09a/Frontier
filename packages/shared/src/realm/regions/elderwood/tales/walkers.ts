@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const WALKERS: Readonly<Record<string, TaleDraft>> = {
   clay: {
     level: 17, name: 'A Minute and a Bit of Clay', giver: 'wenna', after: ['notice'],
-    text: 'Who are you? Never mind. Can you dig? There\'s sixteen hundred trees in there with a hole in each, and they\'re running. When one\'s dry the Company pulls the tap and goes on to the next. They don\'t plug it. It\'d take them a minute. It\'d take a minute, and a bit of clay!\n\nThumb it in hard and smear it round the edge. Do seven. If anybody in a blue coat says it\'s private, do him after.',
+    text: 'Who are you? Never mind. Can you dig? There\'s sixteen hundred trees in there with a hole in each, and they\'re running. When one\'s dry the Company pulls the tap and goes on to the next. They don\'t plug it. It\'d take them a minute. It\'d take a minute, and a bit of clay.\n\nThumb it in hard and smear it round the edge. Do seven. If anybody in a blue coat says it\'s private, do him after.',
     wait: 'Hard. It\'s a wound, it\'s not a pie.',
     done: 'Let me see your thumbs. All right. You did it properly.\n\nPut your hand here. No, flat. Wood\'s cold, it ought to be cold. That\'s not the sun, there isn\'t any sun. That\'s what they come for. It\'s every summer it ever stood in, and they sell it by the pint to people who like to read in bed.',
     goals: [use('tap_hole', 7, 'Holes packed with clay', 'weeping_rows'), kill(['tapper', 'lampman', 'company_shot', 'cooper'], 6, 'Company men done after', 'weeping_rows')], pay: { gear: ['hands', 'chest'] },
@@ -19,9 +19,9 @@ export const WALKERS: Readonly<Record<string, TaleDraft>> = {
   },
   home_soil: {
     level: 18, name: 'The Right Side of the Bed', giver: 'wenna', after: ['clay'], minLevel: 17,
-    text: 'You\'ve seen them walking. The empties. Everybody thinks it\'s rage. I wish it was! They\'ve had their light let out, and they go toward anything that\'s got some. A lamp. A window. You.\n\nHere. It\'s dirt. It\'s from under the ones they were seeded off. When one of them\'s nearly beaten, get a handful on its roots. It\'ll stop. You\'ll hear it settle, like somebody finding the right side of the bed. Four of them, up at the Stumps. I can\'t. I know them all by the bark.',
+    text: 'You\'ve seen them walking. The empties. Everybody thinks it\'s rage. I wish it was. They\'ve had their light let out, and they go toward anything that\'s got some. A lamp. A window. You.\n\nHere. It\'s dirt. It\'s from under the ones they were seeded off. When one of them\'s nearly beaten, get a handful on its roots. It\'ll stop. You\'ll hear it settle, like somebody finding the right side of the bed. Four of them, up at the Stumps. I can\'t. I know them all by the bark.',
     wait: 'Not in the face. They\'ve got faces, sort of. Don\'t look for them.',
-    done: 'I heard it from here. That long creak. Four times.\n\nThey won\'t live. I\'m not going to tell you they\'ll live. But they\'ll come down when they\'re ready, and they\'ll come down as trees, and there\'ll be foxgloves in them. That\'s all anybody wants.',
+    done: 'I heard it from here. That long creak. Four times.\n\nThey won\'t live. I\'m not going to tell you they\'ll live. But they\'ll come down when they\'re ready, in one piece, and by the second summer there\'ll be foxgloves in them. I\'ve got the seed for it somewhere. I\'ve had it years.',
     goals: [useOn('Handful of Home Soil', 'Putting it to its roots', 'weak', 'emptied', 4, 'Emptied oaks settled', 'stumps')], pay: { gear: ['legs', 'offhand'] },
   },
   mother_of_rows: {

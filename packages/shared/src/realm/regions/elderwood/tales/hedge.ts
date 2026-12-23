@@ -61,9 +61,9 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
   },
   tobit: {
     level: 16, name: 'The Dresser of Stumps', giver: 'nolly', after: ['sawn'], hard: true, weight: 1.6,
-    text: 'She told me. She thought I was asleep, and for once I wasn\'t. I\'ve been back over it in my head. Three years. Eleven hundred cords. I knew some of those trees, I used to say good morning to them, when I was a boy and it wasn\'t the no sleep.\n\nTobit Crane he\'s called. He goes round after a felling and puts the moss on, so it looks like God did it. He brought us a ham! He\'s out on the Burning Ground with his tent and his pot of paste.\n\nI\'m no good at being angry. I get the words wrong. So would you?',
+    text: 'She told me. She thought I was asleep, and for once I wasn\'t. I\'ve been back over it in my head. Three years. Eleven hundred cords. I knew some of those trees, I used to say good morning to them, when I was a boy and it wasn\'t the no sleep.\n\nTobit Crane he\'s called. He goes round after a felling and puts the moss on, so it looks like God did it. He brought us a ham. He\'s out on the Burning Ground with his tent and his pot of paste.\n\nI\'m no good at being angry. I get the words wrong. So would you?',
     wait: 'He\'s got a very kind face. He\'ll tell you about his mother.',
-    done: 'That\'s his brush. He was ever so careful with that brush, he\'d wash it after.\n\nThere\'s a book in his coat. It\'s all in there, which tree, what night, and against every one of them it says "dry". They never wanted the wood. The wood was the rubbish! They\'d had what they wanted out of it first, and we were how you get rid of the rest.\n\nWhat do you take out of a tree, so there\'s nothing left but tree?',
+    done: 'That\'s his brush. He was ever so careful with that brush, he\'d wash it after.\n\nThere\'s a book in his coat. It\'s all in there, which tree, what night, and against every one of them it says "dry". They never wanted the wood. The wood was the rubbish. They\'d had what they wanted out of it first, and we were how you get rid of the rest.\n\nWhat do you take out of a tree, so there\'s nothing left but tree?',
     goals: [kill('tobit_crane', 1, 'Tobit Crane slain', 'burning_ground')], pay: { gear: ['weapon', 'shoulders', 'head'], rarity: 'rare' },
   },
   bridge_graft: {

@@ -8,6 +8,8 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   clamp: { name: 'The Fifth Night\'s Clamp', verb: 'Take the stool', doing: 'Sitting down carefully', look: 'powder_keg', area: 'burning_ground', n: 1, at: { by: 'five_nights', toward: 'burning_ground', share: 0.5, want: 'flat' }, back: 90 },
   cord_wood: { name: 'Stacked Cordwood', verb: 'Look at the butt end', doing: 'Scraping off moss', look: 'supply_crate', area: 'burning_ground', ms: 2200 },
   ringed_tree: { name: 'Ringed Tree', verb: 'Bridge the ring', doing: 'Setting in twigs', look: 'moonpetal', area: 'ringed_acre', n: 5, apart: 30, ms: 2600 },
+  fern_print: { name: 'A Print, Filling With Water', verb: 'Follow it', doing: 'Measuring it with a boot', look: 'restless_grave', area: 'deep_fern', n: 8, apart: 34, ms: 2000 },
+  leaf_drift: { name: 'Leaf Drift', verb: 'Rake it', doing: 'Raking. Not looking up', look: 'moonpetal', area: 'greenfall', n: 10, apart: 26, ms: 2600 },
   // ── Rent ──
   laid_out: { name: 'Lot, Laid Out', verb: 'Read the lot', doing: 'Counting', look: 'stolen_crate', area: 'rent_table', n: 3, ms: 2000 },
   clause: { name: 'Carved Clause', verb: 'Pull back the ivy', doing: 'Reading with a finger', look: 'restless_grave', area: 'ivy_court', n: 4, apart: 26, ms: 2800 },
