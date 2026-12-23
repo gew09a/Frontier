@@ -49,7 +49,7 @@ export const FOLDS: Readonly<Record<string, TaleDraft>> = {
   },
   nine_aunts: {
     level: 10, name: 'The Nine Aunts', giver: 'frye', after: ['chalk_ewe'],
-    text: 'South of here, toward the cliffs, are nine stones. Aunt Bet, Aunt Sorrow, Aunt Nine-Times, and so on. They are said to be sisters who stood too long gossiping. It\'s always gossiping, have you noticed? Never a stone for a man who wouldn\'t stop explaining.\n\nThere are marks cut in them. Bring me rubbings from six. Harpies have moved in, which is not in my notes, because the notes stop the day he went up there.',
+    text: 'Northeast of here, and it is a good step, are nine stones. Aunt Bet, Aunt Sorrow, Aunt Nine-Times, and so on. They are said to be sisters who stood too long gossiping. It\'s always gossiping, have you noticed? Never a stone for a man who wouldn\'t stop explaining.\n\nThere are marks cut in them. Bring me rubbings from six. Harpies have moved in, which is not in my notes, because the notes stop the day he went up there.',
     wait: 'Lay the paper flat and rub sideways. Look up now and then.',
     done: 'Good clean work, thank you. Bet, Sorrow, Long Meg, this is the one they call Quiet, and here. Well, that\'s odd.\n\nThis stone has no marks at all. It\'s warm on the paper. How many did you say were standing there? No. No, count them for me again.',
     goals: [use('aunt_stone', 6, 'Rubbings taken', 'nine_aunts')], pay: { gear: ['shoulders', 'ring'] },

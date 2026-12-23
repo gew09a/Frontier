@@ -16,14 +16,14 @@ export const COURT: Readonly<Record<string, TaleDraft>> = {
   },
   green_wood: {
     level: 15, name: 'It Screams', giver: 'jessamy', minLevel: 13, weight: 1.2,
-    text: 'Can you hear that? No? You\'ve slept, then.\n\nYou burn wood that\'s dead. It ticks. It\'s company. If you put green on it spits, and the wet comes out at the ends, and it makes this noise. It\'s only steam. I know that it\'s only steam.\n\nThere\'s a lot of them in tents, off to the north-east, Stump Camp. They burn whatever they\'ve cut that morning. All night long. And I sit here on my one leg, and I\'m meant to stay awake, and I do. Oh, I do. Go and put them out.',
+    text: 'Can you hear that? No? You\'ve slept, then.\n\nYou burn wood that\'s dead. It ticks. It\'s company. If you put green on it spits, and the wet comes out at the ends, and it makes this noise. It\'s only steam. I know that it\'s only steam.\n\nThere\'s a lot of them in tents, off to the south, Stump Camp. They burn whatever they\'ve cut that morning. All night long. And I sit here on my one leg, and I\'m meant to stay awake, and I do. Oh, I do. Go and put them out.',
     wait: 'If I\'m asleep when you come back, kick the stool.',
     done: 'Listen. No, listen. That\'s nothing, that is. That\'s just the dark.\n\nNolly\'s gone off. He\'s asleep sitting up, with his mouth open, look at him.\n\nIf there\'s anybody writing down what they did, you can say I\'ll tell it. I don\'t know about laws. I can do the noise for them. I\'ll do it in front of anybody.',
     goals: [hold('stump_camp', 'The fires at Stump Camp put out')], pay: { gear: ['feet', 'hands', 'waist'] },
   },
   ground: {
     level: 17, name: 'I Saw Ground', giver: 'ines', minLevel: 15, weight: 1.2,
-    text: 'I rake. I expect they told you. Since I was nineteen. And there was one day I\'d got nearly to the edge, and I saw ground. I\'ve thought about it all my life. It was brown.\n\nWell, they\'ve got ground. North-east of me, they call it Rootpit. They cut the trees, and then they dig up what\'s left, so it can\'t come back. There\'s nothing on it. Not a leaf. It\'s a quarter of a mile of brown.\n\nI went and stood there with my rake. I\'d got nothing to do. I never want to see it again.',
+    text: 'I rake. I expect they told you. Since I was nineteen. And there was one day I\'d got nearly to the edge, and I saw ground. I\'ve thought about it all my life. It was brown.\n\nWell, they\'ve got ground. South-east of me, they call it Rootpit. They cut the trees, and then they dig up what\'s left, so it can\'t come back. There\'s nothing on it. Not a leaf. It\'s a quarter of a mile of brown.\n\nI went and stood there with my rake. I\'d got nothing to do. I never want to see it again.',
     wait: 'Take a rake, if you like. No, I suppose that you\'ve got your own thing.',
     done: 'It blew, last night. I went over this morning, and it was all covered. Ankle deep. Oak, mostly.\n\nI stood there, and I thought, well, that wants raking. And then I thought, no. Let it lie. I went home and I had my breakfast sitting down.\n\nI\'ll be a witness. I\'ll say what colour it was.',
     goals: [hold('rootpit', 'The digging at Rootpit stopped')], pay: { gear: ['legs', 'back', 'neck'] },
