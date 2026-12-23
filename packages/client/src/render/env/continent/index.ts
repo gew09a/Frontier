@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { cellGround, theLand, type Land, type ScatterProp, type ZoneDef } from '@frontier/shared';
+import { cellGround, theLand, type Land, type ScatterProp, type WaterAt, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { viewFocus, worldUniforms } from '../../materials/index.ts';
@@ -47,6 +47,8 @@ const SLICE_MS = 1.8;
 const STIR_M = 5;
 /** Nobody walks or flies this far between two pictures. Whoever does was put there. */
 const LEAP_M = 320;
+/** What one sees with one's head under water, by what kind it is. */
+const SUNK: Readonly<Record<string, THREE.Color>> = { sea: new THREE.Color('#1b5663'), lake: new THREE.Color('#1f5a5c'), river: new THREE.Color('#2b5a50'), swamp: new THREE.Color('#38411f'), lava: new THREE.Color('#a8300a') };
 /** What one frame may spend while a cover hides the picture, ms. */
 const HASTE_MS = 26;
 
@@ -75,8 +77,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   built.onClear = (cx, cz) => { cells.stir(cx, cz); woods.stir((cx + 0.5) * 64, (cz + 0.5) * 64); };
 
   const eye = new THREE.Vector3(), last = new THREE.Vector3(1e9, 0, 0), stood = new THREE.Vector3();
-  let smoke = -1, coming: Steps<void> | null = null, arrived = 1;
-  const choose = (): void => { last.copy(eye); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) ways.setLamps(lamps.light(built.standing)); smoke = built.version; };
+  let smoke = -1, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
+  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) ways.setLamps(lamps.light(built.standing)); smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
@@ -118,6 +120,11 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       air.update(dt, focus, eye, ground);
       weather.update(eye, air.mix.now, ground, air.hour.strength * (1 - air.mix.now.cover * 0.5));
       clouds.update(eye, air.cloud, air.under, air.mood.fog);
+      const sunk = pool !== null && eye.y < pool.level - 0.05;
+      air.sky.visible = !sunk;
+      if (sunk) { const c = SUNK[pool!.kind]!, k = 0.12 + 0.88 * air.hour.day; air.mood.fog.copy(c).multiplyScalar(k); air.mood.sky.copy(air.mood.fog); worldUniforms.uHaze.value.set(0.075, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0; }
+      // In the middle of a cloud one sees one's own hand.
+      if (clouds.within > 0) worldUniforms.uHaze.value.x += clouds.within * 0.035;
     },
     *settle(focus, at) {
       eye.copy(at); stood.copy(focus);

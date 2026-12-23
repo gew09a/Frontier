@@ -55,7 +55,7 @@ export const GROUNDS: Readonly<Record<BiomeId, Ground>> = {
   lavafield: g('#403839', '#282327', '#2e292b', 0.2, { crust: 1 }, { glow: 0.85 }),
   stormrock: g('#666d77', '#484f5a', '#4f5561', 0.6, { gravel: 0.75, turf: 0.25 }, { snow: 430 }),
   badlands: g('#a8917a', '#806d5e', '#92745a', 0.95, { cracked: 0.6, gravel: 0.4 }, { snow: 400 }),
-  rift: g('#6f647a', '#4a4057', '#51465d', 0.5, { cracked: 0.5, crust: 0.3, gravel: 0.2 }, { glow: 0.3 }),
+  rift: g('#7b6f78', '#51474f', '#5a4d5c', 0.5, { cracked: 0.5, crust: 0.3, gravel: 0.2 }, { glow: 0.3 }),
 };
 
 // ── The same as rows of numbers, for mixing ──
