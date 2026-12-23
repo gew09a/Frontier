@@ -8,7 +8,7 @@ import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { counts, thereAlready } from './ground.ts';
 
 installRealLand();
-const named = process.argv.slice(2) as RegionId[], pct = (n: number, of: number): string => `${Math.round((100 * n) / of)} %`.padStart(6), STEP = 40;
+const named = process.argv.slice(2) as RegionId[], pct = (n: number, of: number): string => `${Math.round((100 * n) / of)} %`.padStart(6), STEP = 25;
 console.log('country           km2  without finds or holds  with holds  with finds   finds');
 let all = 0, had = 0, held = 0, has = 0, sum = 0;
 for (const id of named.length ? named : REGION_IDS) {

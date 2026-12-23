@@ -34,7 +34,7 @@ export function playFind(h: Hands, id: FindId, pick?: number): string | null {
   if (choicesOf(f).length) {
     const m = h.last('meet');
     if (m?.id !== id) return `${id}: nobody answered`;
-    const settle = pick ?? m.open.find((i) => !choicesOf(f)[i]!.open || k.each);
+    const settle = pick ?? m.open.find((i) => !choicesOf(f)[i]!.open) ?? (k.each ? m.open[0] : undefined);
     if (settle === undefined) return `${id}: nothing that settles it can be chosen: ${JSON.stringify(m.shut)}`;
     h.say({ t: 'find', npc: npc.id, pick: settle }); h.run(300);
     // Somebody came by just then and took offence: get rid of them, and say it again.

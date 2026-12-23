@@ -20,4 +20,3 @@ export * from './things.ts';
 export { lengthOf, wayBetween } from './ways.ts';
 export { checkRegion, censusOf, FULL, type Report } from './check.ts';
 export { takenName, uglyIn } from './words.ts';
-export { sizeOf } from './boxes.ts';
