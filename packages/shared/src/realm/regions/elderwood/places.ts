@@ -14,7 +14,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
   five_nights: { name: 'Five Nights', blurb: 'That is how long a clamp burns. Somebody has to sit up with it.', kind: 'camp', at: by('camp#3'), build: ['campfire', 'notice_board', 'burrow_hut*3', 'tent*2', 'log_pile*4', 'cart'], guards: 1 },
   rootholm: {
     name: 'Rootholm', blurb: 'A town grown, not built. Knock before you lean on anything.', kind: 'town', at: by('town'), guards: 6, villagers: 9,
-    build: ['well', 'notice_board', 'waystone', 'market*2', 'longhouse', 'inn', 'store', 'smithy', 'armory', 'storehouse', 'round_tower*3', 'mage_tower', 'lodge*4', 'cottage*8', 'flower_bed*3', 'log_pile*2'],
+    build: ['well', 'notice_board', 'market*2', 'longhouse', 'inn', 'store', 'smithy', 'armory', 'storehouse', 'round_tower*3', 'mage_tower', 'lodge*4', 'cottage*8', 'flower_bed*3', 'log_pile*2'],
   },
   mossmouth: {
     name: 'Mossmouth', blurb: 'Tan pits, tar, and low tide. One gets used to it, and then one cannot smell anything else.', kind: 'village', at: by('mossmouth'), guards: 3, villagers: 6,
@@ -37,7 +37,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['deathwatch', 'deathwatch'], share: 3 }, { who: ['deathwatch'], share: 2 }, { who: ['mast_boar'], share: 2 }, { who: ['bark_stripper'], share: 1, levels: [15, 15] }],
   },
   ringed_acre: {
-    name: 'The Ringed Acre', blurb: 'Every trunk has a pale belt, a hand wide, all the way round. They are still green at the top. They do not know yet.', levels: [15, 16], at: by('ruin#4'), r: 200, every: 38,
+    name: 'The Ringed Acre', blurb: 'Every trunk has a pale belt, all the way round. They are still green at the top. They do not know yet.', levels: [15, 16], at: by('ruin#4'), r: 200, every: 38,
     packs: [{ who: ['bark_stripper', 'bark_stripper'], share: 3 }, { who: ['bark_stripper', 'ringer'], share: 3 }, { who: ['deathwatch', 'deathwatch'], share: 2, levels: [15, 15] }, { who: ['windfall'], share: 1 }],
   },
   deep_fern: {
@@ -117,10 +117,10 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'deep_fern', look: 'stones', n: 1 },
   { area: 'greenfall', look: 'shrine', n: 1 },
   { area: 'greenfall', look: [['crates', 0, 0], ['barrels', 2.2, 1], ['candle_cluster', -1.6, 1.4]], n: 4, who: ['lamp_moth', 'lamp_moth'] },
-  { area: 'spill', look: [['barrels', 0, 0], ['barrels', 2, 0.6], ['barrels', 0.8, 2.2], ['crates', -2.4, 1.2], ['cart', -4.6, -1.8, 0.9]], n: 6, who: ['tapper', 'cooper'], things: { oil_barrel: 1 }, at: by('spill', { want: 'shore' }) },
+  { area: 'spill', look: [['barrels', 0, 0], ['barrels', 2, 0.6], ['barrels', 0.8, 2.2], ['crates', -2.4, 1.2], ['cart', -4.6, -1.8, 0.9]], n: 6, who: ['tapper', 'cooper'], levels: [17, 17], things: { oil_barrel: 1 }, at: by('spill', { want: 'shore' }) },
   { area: 'spill', look: 'tents', n: 2, who: ['tapper', 'company_shot'], things: { strongbox: 2 } },
   { area: 'named_wood', look: [['gravestone', 0, 0, 0, 0.7], ['flower_bed', 1.6, 0.8], ['gravestone', 3.4, -0.4, 0.3, 0.6], ['gravestone', -3, 0.6, -0.2, 0.7]], n: 5, who: ['tapper', 'tapper'], things: { family_tap: 1 } },
-  { area: 'rent_table', look: [['statue', 0, 0, 0, 0.6], ['crates', 3.4, 1.2], ['barrels', -3.2, 1.8], ['weapon_rack', 0.4, -3.6]], n: 3, who: ['landlord', 'distrainer'], things: { laid_out: 2 } },
+  { area: 'rent_table', look: [['statue', 0, 0, 0, 0.6], ['crates', 3.4, 1.2], ['barrels', -3.2, 1.8], ['weapon_rack', 0.4, -3.6]], n: 3, who: ['landlord', 'distrainer'], levels: [17, 17], things: { laid_out: 2 } },
   { area: 'ivy_court', look: 'ruin', n: 3, who: ['distrainer', 'landlord'], things: { clause: 1 } },
   { area: 'weeping_rows', look: [['barrels', 0, 0], ['barrels', 2.4, 0.4], ['scaffold', -3.4, -1.4], ['ore_cart', 1, 3.2, 1.1]], n: 6, who: ['tapper', 'lampman'], things: { tap_hole: 1 } },
   { area: 'weeping_rows', look: 'watch', n: 1, who: ['company_shot', 'cooper'] },
@@ -143,7 +143,7 @@ export const NAMED: readonly NamedDraft[] = [
   { enemy: 'sister_bodkin', level: 18, area: 'silk_water', look: [['web_wall', -3, -3, 0.5], ['web_wall', 3, -3, -0.5], ['cocoon', 0, -4], ['cocoon', 2.2, -4.4], ['cocoon', -2.2, -4.2]] },
   { enemy: 'bailiff', level: 18, area: 'ivy_court', look: 'stones', at: by('ivy_court', { want: 'flat' }) },
   { enemy: 'mother_of_rows', level: 19, area: 'stumps', look: [['barrels', 4.4, 1], ['scaffold', -5, 0.4, 0.9], ['ore_cart', 3, -3.8]], at: by('stumps') },
-  { enemy: 'edric', level: 20, area: 'dim_edge', look: [['lamp_post', 2.4, 0], ['campfire', 0, 1.6]] },
+  { enemy: 'edric', level: 20, area: 'dim_edge', look: [['castle_gate', 0, 0], ['rubble', 6.4, 1]], at: by('dim_edge', 'n', 70, { want: 'flat', within: 110 }) },
   { enemy: 'gardener', level: 16, area: 'deep_fern', places: 4 },
   { enemy: 'spoons', level: 17, area: 'greenfall', places: 4 },
   { enemy: 'long_tick', level: 19, area: 'moth_lofts', places: 4 },

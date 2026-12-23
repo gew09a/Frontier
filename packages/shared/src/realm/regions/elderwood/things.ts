@@ -16,7 +16,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   strongbox: { name: 'Company Strongbox', verb: 'Break the seal', doing: 'Breaking it, regretfully', look: 'storehouse_chest', area: 'spill', n: 2, ms: 2600 },
   // ── Silk ──
   bundle: { name: 'Bundle, Breathing', verb: 'Cut it down', doing: 'Cutting, slowly', look: 'egg_sac', area: 'silk_water', n: 4, apart: 26, ms: 3000 },
-  dressing: { name: 'Bandaged Trunk', verb: 'Look underneath', doing: 'Lifting a corner', look: 'egg_sac', area: 'silk_water', n: 8, apart: 28, ms: 2400 },
+  dressing: { name: 'Bandaged Trunk', verb: 'Look underneath', doing: 'Lifting a corner', look: 'egg_sac', area: 'silk_water', n: 10, apart: 24, ms: 2400 },
   // ── Planted ──
   open_ground: { name: 'A Good Spot', verb: 'Plant him', doing: 'Heeling him in', look: 'restless_grave', area: 'named_wood', n: 3, apart: 40, ms: 4200 },
   family_tap: { name: 'Tapped Family Tree', verb: 'Pull the tap', doing: 'Working it loose', look: 'tally_post', area: 'named_wood', n: 5, apart: 30, ms: 2400 },
