@@ -38,6 +38,8 @@ export interface CoreOptions {
   onWorld(world: CollisionWorld, yaw: number): void;
   /** See SessionDeps.onNodes. */
   onNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
+  /** See SessionDeps.onDungeon. */
+  onDungeon?(): void;
   /** See SessionDeps.ready. */
   ready?(zone: ZoneId): Promise<unknown> | null;
   onRemove(e: GameEntity): void;
@@ -101,6 +103,7 @@ export function createCore(o: CoreOptions) {
       o.onWorld(world, yaw);
     },
     onNodes: (nodes) => o.onNodes?.(nodes),
+    onDungeon: () => o.onDungeon?.(),
     ready: (zone) => o.ready?.(zone) ?? null,
     onRemove: o.onRemove,
     onStatus(status, attempt) {

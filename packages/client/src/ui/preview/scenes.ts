@@ -2,6 +2,7 @@ import { emptyGear, type EnemyId, type GameEvent } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import type { Fake } from './fake.ts';
 import { FRONTIER_SCENES } from './frontierScenes.ts';
+import { PARTY_SCENES } from './partyScenes.ts';
 import { LAND_SCENES } from './landScenes.ts';
 import { GEAR_SCENES } from './gearScenes.ts';
 import { SIEGE_SCENES } from './siegeScenes.ts';
@@ -28,6 +29,7 @@ export const SCENES: Record<string, Scene> = {
   ...LAND_SCENES,
   ...SIEGE_SCENES,
   ...VALE_SCENES,
+  ...PARTY_SCENES,
   ...TALENT_SCENES,
   ...GEAR_SCENES,
   /** Nothing going on: how quiet is quiet? */

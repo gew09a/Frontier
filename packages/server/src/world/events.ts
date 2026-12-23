@@ -14,6 +14,7 @@ import { onGarrisonLoss } from './strongholds.ts';
 /** `slot` is the spawn it came from (already free again), `earners` everyone with a share in the kill. */
 export function onEnemyDied(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void {
   for (const p of earners) creditTales(zone, p, e);
+  zone.dungeon?.died(e, earners);
   const w = zone.living;
   if (!w) return;
   const where = nodeAt(e.move.x, e.move.z);
@@ -32,6 +33,7 @@ export function onEnemyDied(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, 
 
 /** The fight is over and it still stands. */
 export function onEnemyGaveUp(zone: Zone, e: EnemyEntity): void {
+  zone.dungeon?.gaveUp(e);
   if (e.victorious && e.def.rank !== 'normal') zone.living?.store.count('fights_lost', nodeAt(e.home.x, e.home.z), e.def.rank);
 }
 

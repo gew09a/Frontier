@@ -70,13 +70,14 @@ export function createGame(o: GameOptions) {
     beforeMove: (dt) => orbit.keyTurn(input.turn, input.pitch, dt),
     onWorld(world, yaw) {
       if (state.zoneDef) showZone(state.zoneDef);
-      env?.setSieges?.(state.sieges);
+      dressZone();
       orbit.setWorld(world);
       orbit.snap(yaw);
       arriving = env ? 2 : 0;
       mountModules();
     },
     onNodes: (nodes) => env?.setNodes?.(nodes),
+    onDungeon: () => env?.setDungeon?.(state.dungeon, serverNow),
     ready(next) {
       if (next !== 'continent' || landInstalled()) return null;
       if (state.me) o.onTravel(ZONES[next], 0);
@@ -90,6 +91,7 @@ export function createGame(o: GameOptions) {
     onRefused: o.onRefused,
     onRetime: (abil, at) => combat.retime(abil, at),
   });
+  const serverNow = (): number => state.serverNow();
   const { bus, state, clock, interp, impacts, prediction, intents, caster, director, local, session } = core;
 
   bus.on('local:sieges', () => env?.setSieges?.(state.sieges));
@@ -103,7 +105,7 @@ export function createGame(o: GameOptions) {
     interact: () => intents.interactNearest(),
     targetNext: () => intents.targetNearest(),
     targetPrev: () => intents.targetPrevious(),
-    targetSelf: () => intents.setTarget(state.selfId),
+    targetSelf: () => intents.targetMember(0), party2: () => intents.targetMember(1), party3: () => intents.targetMember(2), party4: () => intents.targetMember(3), party5: () => intents.targetMember(4),
     cancel: () => { intents.cancel(); },
     debugOverlay: () => o.onToggleDebug(),
     fly: () => intents.fly(),
@@ -144,7 +146,7 @@ export function createGame(o: GameOptions) {
     },
   });
   /** Tell a scenery that has just been put up what the world looks like now. */
-  const dressZone = () => { env?.setSieges?.(state.sieges); if (state.world) env?.setNodes?.(state.world.nodes); };
+  const dressZone = () => { env?.setSieges?.(state.sieges); if (state.world) env?.setNodes?.(state.world.nodes); env?.setDungeon?.(state.dungeon, serverNow); orbit.setIndoors(env?.ceiling ?? null); };
   const showZone = (z: ZoneDef) => {
     zone = z;
     env = loader.environment(z);
@@ -275,7 +277,7 @@ export function createGame(o: GameOptions) {
     spent('render');
     // Set down at the other end of a big land: the same cover as for a new one, until there is ground to stand on.
     if (me && (env?.arrived ?? 1) < 1) { o.onTravel(zone, env!.arrived!); arriving = 2; }
-    if (arriving > 0 && state.me && --arriving === 0) o.onEntered();
+    if (arriving > 0 && state.me && --arriving === 0) { o.onEntered(); bus.emit({ e: 'local:arrived' }); }
     if (freezeNext) { frozen = true; freezeNext = false; session.hold(true); }
   };
 

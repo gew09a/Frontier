@@ -19,7 +19,7 @@ const KINDS: readonly (readonly [RegExp, string])[] = [
   [/^(bone|revenant|embalmed|tomb_|frost_dead)/, 'skeleton'], [/(drowned|ghoul|charnel|pale_)/, 'k_dead'], [/(shade|gloam|umbral|choir|eclipse|lantern_eater|wraith|cult_)/, 'k_shade'],
   [/(roc|bird|harpy|marchwing|bat_|moth)/, 'k_bird'], [/(drake|wyrm|dragon|salamander)/, 'k_dragon'], [/(ogre|giant$|hill_|frost_giant|giant_ape|hag)/, 'k_giant'], [/(ram|stag|mammoth|quillmane|hyena)/, 'k_horned'],
   [/(serpent|worm|lizard|mirejaw|frog)/, 'k_scales'], [/(crab|scorpion|beetle)/, 'k_claws'], [/(osier|treant|strawman|hedge_|sprite)/, 'k_wood'], [/(fire|magma|cinder)/, 'k_flame'], [/(golem|stone_|elemental|rift_|ooze)/, 'k_stone'], [/snow_wolf/, 'wolf'],
-  [/(pirate|clan|veldt|nomad|rime)/, 'k_rogue'],
+  [/(pirate|clan|veldt|nomad|rime|^guard)/, 'k_rogue'],
 ];
 /** A hooded face for everybody else: whoever invents a body need not think of this list. */
 export const emblemOfBody = (body: string): string => KINDS.find(([re]) => re.test(body))?.[1] ?? 'k_rogue';

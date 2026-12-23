@@ -1,5 +1,5 @@
 import {
-  WORLD_ABILITIES, collisionForZone,
+  WORLD_ABILITIES, collisionForZone, isDungeon,
   type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
@@ -13,6 +13,8 @@ import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { WorldChannel } from './WorldChannel.ts';
 import { landCollision, onLandBuilt } from './landCollision.ts';
 import { createNodeCollision, type NodeCollision } from './nodeCollision.ts';
+import { createDungeonCollision, type DungeonCollision } from './party/dungeonCollision.ts';
+import { applyVitals, partyView } from './party/partyState.ts';
 import type { GameEntity, GameState } from './State.ts';
 
 /** A character of a logged-in account, or a throwaway one where nothing is saved. */
@@ -36,6 +38,8 @@ export interface SessionDeps {
   onWorld(world: CollisionWorld, yaw: number): void;
   /** Nodes changed: the buildings on screen must follow the ones we already collide with, in this same frame. */
   onNodes(nodes: ReadonlyMap<NodeId, WireNode>): void;
+  /** state.dungeon has been replaced: doors and water on screen must follow what we collide with. */
+  onDungeon(): void;
   /** What has to be there before a zone can be entered at all: the ground of a continent. Null: nothing. */
   ready?(zone: ZoneId): Promise<unknown> | null;
   onRemove(e: GameEntity): void;
@@ -74,6 +78,8 @@ export function createSession(d: SessionDeps): Session {
   let world: CollisionWorld | null = null;
   /** Kept for good: it takes a moment to build and follows the map from then on. */
   let nodeCollision: NodeCollision | null = null;
+  /** Of the dungeon I am in. A new one for every visit. */
+  let halls: DungeonCollision | null = null;
   let sceneSent = false;
   const confirmed = { x: 0, z: 0 };
   let nextPing = 0;
@@ -91,8 +97,19 @@ export function createSession(d: SessionDeps): Session {
     }
   };
 
-  const collisionOf = (zone: ZoneDef): CollisionWorld =>
-    zone.id === 'frontier' ? (nodeCollision ??= createNodeCollision()).world : zone.id === 'continent' ? landCollision() : collisionForZone(zone);
+  const collisionOf = (zone: ZoneDef): CollisionWorld => {
+    halls = isDungeon(zone.id) ? createDungeonCollision(zone) : null;
+    return halls ? halls.world : zone.id === 'frontier' ? (nodeCollision ??= createNodeCollision()).world : zone.id === 'continent' ? landCollision() : collisionForZone(zone);
+  };
+
+  /** Right after `zone` or `welcome`, and again whenever a door moves: always before the positions that go with it. */
+  const onDungeon = (m: Extract<ServerMsg, { t: 'dungeon' }>) => {
+    const was = state.dungeon;
+    state.dungeon = m.state;
+    if (m.state && halls?.apply(m.state)) prediction.collisionChanged();
+    d.onDungeon();
+    bus.emit({ e: 'local:dungeon', was });
+  };
   onLandBuilt(() => { if (world === landCollision()) prediction.collisionChanged(); });
 
   /** The full map comes before `welcome`, so the first frame already shows the right towns. */
@@ -109,6 +126,7 @@ export function createSession(d: SessionDeps): Session {
 
   const enterWorld = (zone: ZoneId, x: number, z: number, yaw: number, freshSession: boolean) => {
     state.setZone(zone);
+    if (!isDungeon(zone)) state.dungeon = null;
     if (!state.zoneDef) { d.onRefused(`This client does not know the zone "${zone}".`, 'unknown_zone'); return; }
     world = collisionOf(state.zoneDef);
     director.clear();
@@ -221,6 +239,10 @@ export function createSession(d: SessionDeps): Session {
       case 'shop': state.shop = m.vendor ? { npc: m.npc, vendor: m.vendor, buyback: m.buyback } : null; bus.emit({ e: 'local:shop' }); break;
       case 'trainer': state.trainer = m.open ? m.npc : null; bus.emit({ e: 'local:trainer' }); break;
       case 'sieges': state.sieges = m.sieges; state.modifiers = m.modifiers; bus.emit({ e: 'local:sieges' }); break;
+      case 'party': state.party = partyView(m.party, state.party, state.vitals); bus.emit({ e: 'local:party' }); break;
+      case 'partyVitals': state.vitals = m.v; applyVitals(state.party, m); break;
+      case 'partyInvite': state.invite = m.from === null ? null : { from: m.from, until: m.until }; bus.emit({ e: 'local:invite' }); break;
+      case 'dungeon': onDungeon(m); break;
       case 'offers': bus.emit({ e: 'local:offers', npc: m.npc, node: m.node, quests: m.quests }); break;
       case 'chat': bus.emit({ e: 'local:chat', from: m.from, text: m.text, ch: m.ch }); break;
       case 'notice': bus.emit({ e: 'local:notice', text: m.text, kind: m.kind }); break;

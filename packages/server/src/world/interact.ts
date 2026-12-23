@@ -44,6 +44,7 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
     case 'waystone': return travel(zone, p, e);
     case 'person': return talkTo(zone, p, e);
     case 'thing': return workOn(zone, p, e, at);
+    case 'fixture': zone.dungeon?.use(p, e, at); return;
     case 'merchant': case 'villager': case 'guard': {
       const lines = SMALL_TALK[e.role];
       e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
@@ -84,6 +85,7 @@ export function finishWork(zone: Zone, p: PlayerEntity, id: number): boolean {
   const e = zone.npcs.get(id);
   if (!e || !inReach(p, e)) return false;
   if (e.role === 'thing') return finishThing(zone, p, e);
+  if (e.role === 'fixture') return zone.dungeon?.finished(p, e) ?? false;
   if (e.role === 'siege_engine') {
     const q = questForEngine(p, e);
     // Someone else was faster: the work was for nothing, but the next engine is not far.
@@ -119,8 +121,8 @@ function travel(zone: Zone, p: PlayerEntity, stone: NpcEntity): void {
 const metas = new Map<string, Record<string, string | number | boolean | null>>();
 
 /** Equal metas are the same object, because snapshots compare by reference. */
-function intern(use: InteractMeta['use'], ms = 0, quest: InteractMeta['quest'] = null, extra: Pick<InteractMeta, 'who' | 'title' | 'services' | 'prompt'> = {}): Record<string, string | number | boolean | null> {
-  const key = `${use}|${ms}|${quest}|${extra.who ?? ''}|${extra.services ?? ''}|${extra.prompt ?? ''}`;
+export function intern(use: InteractMeta['use'], ms = 0, quest: InteractMeta['quest'] = null, extra: Pick<InteractMeta, 'who' | 'title' | 'services' | 'prompt' | 'fixture'> = {}): Record<string, string | number | boolean | null> {
+  const key = `${use}|${ms}|${quest}|${extra.who ?? ''}|${extra.services ?? ''}|${extra.prompt ?? ''}|${extra.fixture ?? ''}`;
   let m = metas.get(key);
   if (!m) {
     const meta: InteractMeta = { use, usable: use !== null, ms, quest, mark: quest === 'ready' ? '?' : quest === 'available' ? '!' : null, ...extra };
@@ -142,8 +144,9 @@ export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<
     case 'siege_engine': return questForEngine(p, e) ? intern('burn', WORLD_ABILITIES.use_engine.castMs) : intern(null);
     case 'merchant': case 'villager': return TALK;
     case 'waystone': return e.to ? intern('travel', 0, null, { prompt: e.to.prompt }) : e.way !== null ? WAYSTONE : NOTHING;
-    case 'person': { const d = e.person!; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(p, d).join(), ...(d.board ? { prompt: 'Read what is posted' } : {}) }); }
+    case 'person': { const d = e.person!; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(zone, p, d).join(), ...(d.board ? { prompt: 'Read what is posted' } : {}) }); }
     case 'thing': return canWorkOn(p, e) ? intern('work', e.thing!.ms, null, { prompt: e.thing!.verb }) : NOTHING;
+    case 'fixture': return zone.dungeon?.meta(p, e) ?? NOTHING;
     case 'companion': { let m = leads.get(e); if (!m) leads.set(e, m = { ...NOTHING, owner: e.pack!.owner }); return m; }
     default: return NOTHING;
   }

@@ -27,6 +27,8 @@ export interface Attacker {
   echo: boolean;
 }
 export const PLAIN_ATTACKER = { skill: 1, critMult: CRIT_MULT, build: null, echo: false } as const;
+/** Lava, a jet of water, a rolling barrel: nobody's doing. Id 0 belongs to no entity. */
+export const nobody = (level: number): Attacker => ({ ...PLAIN_ATTACKER, id: 0, kind: 'enemy', level, power: 0, crit: 0, done: 1, mending: 1, threat: 0, owner: 0 });
 
 export interface ActiveAura {
   def: AuraDef;

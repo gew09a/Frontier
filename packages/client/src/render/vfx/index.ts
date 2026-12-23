@@ -15,6 +15,7 @@ import { boltFor, breakBits, fadeBits, fxFor, TIER_SCALE } from './data/index.ts
 import { COINS, consumeSeq, DISCOVERED, GOODS_TAKEN, LEARNED, TALE_PAID } from './data/moments.ts';
 import * as W from './data/world.ts';
 import { useDirector, type FireEvent, type Hit } from './director.ts';
+import { createHazards } from './hazards.ts';
 import { createPlace, heft } from './place.ts';
 import { surfaceAt } from './surface.ts';
 import { AURA_MOMENTS } from './data/skills/auras.ts';
@@ -58,7 +59,7 @@ export const createVfx: CreateModule = (ctx) => {
   const fields = createFields(ctx, stage, rng);
   const auras = createAuraLoops(ctx, stage, place, rng);
   const bodies = createBodies(ctx, stage, place, rng);
-  const beckon = createBeckon(ctx, stage, place, rng);
+  const beckon = createBeckon(ctx, stage, place, rng), hazards = createHazards(ctx, stage);
 
   /** Alternates mirrored swings per attacker, in step with the animation's own alternation. */
   const swings = new Map<number, number>();
@@ -207,6 +208,7 @@ export const createVfx: CreateModule = (ctx) => {
 
   const offs = [
     stop,
+    bus.on('haz', (ev) => hazards.add(ev)), bus.on('hazStop', (ev) => hazards.stop(ev.id)),
     bus.on('castStop', (ev) => {
       if (ev.reason !== 'interrupted' && ev.reason !== 'stunned') return;
       const fx = fxFor(ev.abil);
@@ -275,7 +277,7 @@ export const createVfx: CreateModule = (ctx) => {
     }),
     bus.on('local:jump', () => { if (state.me) at(W.JUMP_DUST, place.under(state.me.id)); }),
     bus.on('local:land', (ev) => { const p = state.me ? place.under(state.me.id) : null; if (p) { p.scale = 0.6 + 0.5 * clamp01(ev.speed / 12); stage.play(W.LAND_DUST, p); } }),
-    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); strikes.clear(); fields.clear(); wakes.clear(); bodies.clear(); beckon.clear(); swings.clear(); }),
+    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); strikes.clear(); fields.clear(); wakes.clear(); bodies.clear(); beckon.clear(); hazards.clear(); swings.clear(); }),
   ];
 
   let time = 0;
@@ -290,6 +292,7 @@ export const createVfx: CreateModule = (ctx) => {
       casting.update(dt, time);
       bolts.update(dt, time);
       warnings.update(dt, time);
+      hazards.update(dt, time);
       volleys.update();
       strikes.update(dt, time);
       fields.update(dt, time);
@@ -304,6 +307,7 @@ export const createVfx: CreateModule = (ctx) => {
       done();
       fields.dispose();
       bodies.clear();
+      hazards.dispose();
       stage.dispose();
     },
   };

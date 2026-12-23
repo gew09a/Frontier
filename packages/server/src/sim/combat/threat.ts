@@ -22,6 +22,15 @@ export function addThreatTo(zone: Zone, e: EnemyEntity, playerId: number, amount
   rouse(zone, e);
   alert(zone, e, REACT_MS);
   assist(zone, e, playerId);
+  zone.dungeon?.pulled(e, playerId);
+}
+
+/** Join a fight somebody else has begun: a pack stands together however far apart it stands. */
+export function joinFight(zone: Zone, e: EnemyEntity, playerId: number, after: number): void {
+  if (!canFight(e) || isEngaged(e) || !livingPlayer(zone, playerId)) return;
+  addThreat(e.threat, playerId, 1);
+  e.credit.add(playerId);
+  alert(zone, e, REACT_MS + after);
 }
 
 function alert(zone: Zone, e: EnemyEntity, delay: number): void {

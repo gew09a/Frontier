@@ -3,6 +3,7 @@ import { MONSTER_BANK } from './bestiary.ts';
 import { finish, seamless, track, type Track } from './dsp.ts';
 import * as B from './recipes/bow.ts';
 import * as E from './recipes/enemy.ts';
+import * as I from './recipes/hall.ts';
 import * as L from './recipes/land.ts';
 import * as M from './recipes/magic.ts';
 import * as H from './recipes/melee.ts';
@@ -91,6 +92,10 @@ export const BANK = {
   ui_click: def(W.uiClick, 0.06, -27, 2, ui), ui_error: def(W.uiError, 0.2, -25, 3, ui), ui_ready: def(W.uiReady, 0.3, -27, 2, ui), ui_target: def(W.uiTarget, 0.09, -29, 1, ui),
   cold_wind: def(L.coldWind, 12, -25, 1, { takes: 1, loop: 1.5, bus: 'ambience' }), tree_wind: def(L.treeWind, 9, -30, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), hearth: def(L.hearth, 10, -22, 1, { takes: 1, loop: 1, bus: 'ambience' }), lake_lap: def(L.lakeLap, 9, -28, 1, { takes: 1, loop: 1.2, bus: 'ambience' }),
   crow: def(L.crow, 1.4, -23, 1, { takes: 4, bus: 'ambience', reach: 30 }), owl: def(L.owl, 1.0, -26, 1, { takes: 2, bus: 'ambience', reach: 30 }), creak: def(L.creak, 1.0, -26, 1, { bus: 'ambience', reach: 22 }), far_bell: def(L.farBell, 3.8, -24, 1, { takes: 1, bus: 'ambience', reach: 60 }), far_frog: def(L.farFrog, 0.9, -26, 1, { bus: 'ambience', reach: 26 }), whisper: def(L.whisper, 1.7, -26, 1, { bus: 'ambience', reach: 20 }), drip: def(L.drip, 0.4, -27, 1, { bus: 'ambience', reach: 18 }),
+  // Indoors
+  hall_air: def(I.hallAir, 12, -27, 1, { takes: 1, loop: 1.5, bus: 'ambience' }), rain_in: def(I.rainIn, 9, -27, 1, { takes: 1, loop: 1, bus: 'ambience' }), water_in: def(I.waterIn, 10, -27, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), dread: def(I.dread, 10, -19, 2, { takes: 1, loop: 0.6, bus: 'ambience' }),
+  toll: def(I.toll, 4.6, -12, 5, { takes: 2, reach: 40 }), gate_iron: def(I.gateIron, 1.3, -13, 4, { takes: 2, reach: 22 }), gate_stone: def(I.gateStone, 1.9, -14, 4, { takes: 2, reach: 22 }), lever_throw: def(I.leverThrow, 0.7, -16, 3, { takes: 2 }), water_rush: def(I.waterRush, 4.4, -13, 4, { takes: 2, reach: 30 }),
+  jet_hiss: def(I.jetHiss, 0.95, -19, 2, { takes: 3, reach: 9 }), barrel_roll: def(I.barrelRoll, 1.7, -17, 3, { takes: 3, reach: 14 }), bell_rest: def(I.bellRest, 5.2, -14, 5, one),
   wind: def(W.windLoop, 9, -30, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), volcano: def(W.volcanoLoop, 11, -25, 1, { takes: 1, loop: 1.5, bus: 'ambience' }),
   ...BEAST_BANK,
   ...MONSTER_BANK,

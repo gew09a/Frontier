@@ -84,6 +84,7 @@ export function createActors(d: ActorsDeps): Actors {
       view.object.rotation.y = e.yaw;
       // Already dead when we first see it: lie there, do not fall over again.
       if (e.state === 'dead') { view.setDead(true, true); e.shownState = 'dead'; }
+      if (e.meta.fixture !== undefined) { e.spent = e.meta.use === null; if (e.spent) view.setDead(true, true); }
       // In the frontier the waystone is a building already; this one is only there to be clicked.
       if (e.def === 'waystone' && state.zone === 'frontier') view.object.visible = false;
       scene.add(view.object);
@@ -118,6 +119,8 @@ export function createActors(d: ActorsDeps): Actors {
       v.setCombat(e.state === 'combat');
       v.setDead(e.state === 'dead');
     }
+    // A lever that has been thrown lies over, a chest that is empty stands open.
+    if (e.meta.fixture !== undefined && (e.meta.use === null) !== e.spent) { e.spent = e.meta.use === null; v.setDead(e.spent); }
     let stunned = false;
     for (const a of e.auras) if (AURAS[a.id]?.stun) stunned = true;
     if (stunned !== e.shownStun) { e.shownStun = stunned; v.setStunned(stunned); }

@@ -2,6 +2,7 @@ import { GOODS, THINGS, abilitiesForClass, type Rarity, type ThingId } from '@fr
 import type { GameContext } from '../contracts.ts';
 import { surfaceAt } from '../render/vfx/surface.ts';
 import { createAmbience } from './ambience.ts';
+import { createHall } from './hall.ts';
 import type { SoundName } from './bank.ts';
 import { createGearAudio } from './gear.ts';
 import type { Mixer } from './mixer.ts';
@@ -21,7 +22,7 @@ const ERROR_GAP_MS = 260;
 export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
   const { state, bus } = ctx;
   const spot = { x: 0, y: 0, z: 0 };
-  const ambience = createAmbience(ctx, mix), wearing = createGearAudio(ctx, mix);
+  const ambience = createAmbience(ctx, mix), hall = createHall(ctx, mix), wearing = createGearAudio(ctx, mix);
   /** Things a tale asks for, whole or used up, as last seen. */
   const whole = new Map<number, boolean>();
   let beat = 0, lastError = -1e9;
@@ -35,7 +36,7 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       if (!e) return;
       spot.x = ev.x; spot.y = ev.y; spot.z = ev.z;
       const heavy = (e.view?.radius ?? 0.5) > 0.8, own = e === me;
-      const name: SoundName = (e.kind === 'enemy' ? stepOf(e.def) : null) ?? (heavy ? 'step_heavy' : `step_${surfaceAt(state.zone, ev.x, ev.z)}`);
+      const name: SoundName = (e.kind === 'enemy' ? stepOf(e.def) : null) ?? (heavy ? 'step_heavy' : hall.wades(ev.x, ev.z) ? 'step_wet' : `step_${surfaceAt(state.zone, ev.x, ev.z)}`);
       mix.play(name, { at: own ? null : spot, gain: (own ? 0.85 : 0.7) * Math.min(1, 0.45 + e.speed / 11), rate: own ? 1 : 0.96 });
     }),
     bus.on('local:wingbeat', (ev) => {
@@ -140,11 +141,12 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
   return {
     update(dt) {
       ambience.update(dt);
+      hall.update(dt);
       grounds();
       things();
       readyTicks();
       pulse(dt);
     },
-    dispose() { for (const off of offs) off(); ctx.uiRoot.removeEventListener('pointerdown', click, true); ambience.dispose(); wearing.dispose(); },
+    dispose() { for (const off of offs) off(); ctx.uiRoot.removeEventListener('pointerdown', click, true); ambience.dispose(); hall.dispose(); wearing.dispose(); },
   };
 }

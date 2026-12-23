@@ -17,6 +17,7 @@ import { serveStatic } from './http/static.ts';
 import { createGateway } from './net/gateway.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
+import { openDelves } from './world/instances/entrances.ts';
 import { startPlanter } from './world/aldermark/planter.ts';
 import { installRealLand } from './world/land.ts';
 import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts';
@@ -83,6 +84,8 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const world = createWorld(zones, opts.seed ?? Date.now(), startedAt, {
     start, dayMs: config.dayMs, store: persistence?.world, snapshot: await persistence?.world.load() ?? null,
   });
+
+  if (config.devCommands) openDelves(world.zones, 'drowned_abbey');
 
   const router = createRouter();
   const http = createServer((req, res) => {

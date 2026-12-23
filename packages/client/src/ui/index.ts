@@ -25,6 +25,7 @@ import './css/map.css';
 import './css/siege.css';
 import './css/vale.css';
 import './css/valeMap.css';
+import './css/party.css';
 import './css/aldermark.css';
 import './css/landMap.css';
 import './css/log.css';
@@ -35,6 +36,7 @@ import { installKeys } from './keys.ts';
 import { keyLabel } from './logic/format.ts';
 import { createLandMap } from './map/land/window.ts';
 import { createMapWindow } from './map/window.ts';
+import { createHallMap } from './map/hallWindow.ts';
 import { createValeMap } from './map/valeWindow.ts';
 import { createAnnouncer } from './parts/announce.ts';
 import { createAreaSign } from './parts/areaSign.ts';
@@ -48,6 +50,11 @@ import { createDeath } from './parts/death.ts';
 import { createDrag as createBarDrag } from './parts/drag.ts';
 import { createEating } from './parts/eating.ts';
 import { createGuide } from './parts/guide.ts';
+import { createHalls } from './parts/halls.ts';
+import { createPartyFrames } from './parts/partyFrames.ts';
+import { createPartyMenu } from './parts/partyMenu.ts';
+import { createSight } from './logic/sight.ts';
+import { createPageWindow } from './windows/page.ts';
 import { createHotbar } from './parts/hotbar.ts';
 import { createInterruptWatch } from './parts/interrupt.ts';
 import { createMinimap } from './parts/minimap.ts';
@@ -136,6 +143,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const openMap = (): void => {
     if (g.state.world) ui.windows.toggle('map');
     else if (g.state.zone === 'briarvale') ui.windows.toggle('vale');
+    else if (g.state.dungeon) ui.windows.toggle('halls');
     else if (g.state.zone === 'continent') ui.windows.toggle('land');
     else g.bus.emit({ e: 'local:notice', text: 'Nobody has drawn a map of the Proving Field. You can see all of it from here', kind: 'error' });
   };
@@ -151,11 +159,12 @@ export const createHud: CreateModule = (g): GameModule => {
   // The hand for what goes on the bar; pieces of gear have their own (windows/drag.ts). Dropped beside the bar, what came from it is taken off.
   const toBar = createBarDrag(layers.over, () => size.scale, (held, to) => { if (to !== null || held.from !== null) g.intents.setBar(moved(g.state.bar, held.entry, held.from ?? (g.state.bar.includes(held.entry) ? g.state.bar.indexOf(held.entry) : null), to)); }, tips.hide);
   const eating = createEating(ui), bar = div('hb', layers.dock), hotbar = createHotbar(ui, bar, interrupt, toBar, eating);
+  const sight = createSight(g.state);
   const parts: Part[] = [
-    interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id), createCombatText(ui),
+    interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id, sight), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, createXpBar(ui), createCastBar(ui),
-    createPrompt(ui), announcer, compass, boss, siege, sign, createAreaSign(ui, signAt, stack, announcer), createMinimap(ui, corner, tracking, openMap), createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createMenu(ui, openMap),
+    createPrompt(ui), announcer, compass, boss, siege, sign, createAreaSign(ui, signAt, stack, announcer), createMinimap(ui, corner, tracking, openMap, sight), createHalls(ui, corner), createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
+    createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createMenu(ui, openMap),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
   off.push(installKeys(ui, { chat, death, dialogs: { offers, talk, shop, trainer, ways }, map: openMap }));

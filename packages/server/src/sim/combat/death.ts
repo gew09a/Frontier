@@ -7,6 +7,7 @@ import { respawnPoint } from '../spawnPoint.ts';
 import { emitAt, removeEntity, rouse, type Zone } from '../zone.ts';
 import { applyAura } from './auras.ts';
 import { rollDrops } from './loot.ts';
+import { withParty } from '../../world/party/credit.ts';
 import { NEUTRAL_MODS } from './model.ts';
 import { clearQueue, resetCasting } from './playerCasts.ts';
 import { grantKillXp } from './progression.ts';
@@ -59,7 +60,7 @@ function enemyDied(zone: Zone, e: EnemyEntity): void {
   }
   // Leading a pack to the town guards is a rescue, not a harvest.
   const earned = e.guardDamage < e.stats.maxHp / 2;
-  const earners = earned ? [...e.credit].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p) : [];
+  const earners = earned ? withParty(e, [...e.credit].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p)) : [];
   grantKillXp(zone, e, earners);
   rollDrops(zone, e, earners);
   onEnemyDied(zone, e, slot, earners);

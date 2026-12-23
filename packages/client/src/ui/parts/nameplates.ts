@@ -65,7 +65,7 @@ interface Plate extends PlateBox {
 const BAR_Y = 268, BAR_X = 300;
 
 /** `framed`: whoever has a bar of his own across the top, -1 for nobody. */
-export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tracking, framed: () => number): Part {
+export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tracking, framed: () => number, sight: (e: ClientEntity) => boolean = () => true): Part {
   const { state } = ui.g;
   const layer = div('plates', ui.layers.world);
   const free: Plate[] = [];
@@ -264,7 +264,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           const isTarget = state.targetId === e.id;
           // What I came for shows from across the town.
           const sign = signOf(e), fade = isTarget ? 1 : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : plateFade(dist);
-          if (fade <= 0) continue;
+          if (fade <= 0 || !sight(e)) continue;
           const dead = e.state === 'dead';
           if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;
           const x = at.x / ui.scale, y = at.y / ui.scale;

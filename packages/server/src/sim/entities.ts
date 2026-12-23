@@ -1,6 +1,6 @@
 import {
   CARRY_SPEED, CLASSES, FLYING, ON_FOOT, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, emptyGear, enemyStats, playerStats, plainBuild, untaughtKnown, talentMods, visibleGear, xpToNext, NO_TALENTS, defaultBar,
-  type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type InteractableId, type InventoryState, type MobAffix,
+  type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type FixtureDef, type InteractableId, type InventoryState, type MobAffix,
   type PlaceId, type Build, type ItemInstance, type Talents, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type WornGear, type ZoneId,
 } from '@frontier/shared';
 import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
@@ -9,6 +9,7 @@ import { createPlayerControl, type PlayerControl } from './control.ts';
 import { EMPTY_QUESTS, type QuestLogState } from '../world/types.ts';
 import { NO_TALES, type TaleLog } from '../world/vale/tales.ts';
 import type { OpenShop } from '../world/vale/trade.ts';
+import type { Party } from '../world/party/parties.ts';
 import { createTrail, type Trail } from './trail.ts';
 import type { SpawnSlot } from './zone.ts';
 
@@ -73,6 +74,12 @@ export interface PlayerEntity extends EntityBase {
   bankOpen: number | null;
   /** Zone it is in. Kept right by addEntity; the saver stores it. */
   zoneId: ZoneId;
+  /** The same, down to the private copy: `Zone.key`. */
+  zoneKey: string;
+  /** Inside a private copy: where they stand as far as the rest of the world, and the database, is concerned. */
+  outside: { zone: ZoneId; x: number; z: number; yaw: number } | null;
+  /** Shared by all its members, see world/party/. */
+  party: Party | null;
   /** Replaced, never mutated, like `inv`. Every change goes through world/quests.ts. */
   quests: QuestLogState;
   /** The quests of Briarvale. Replaced, never mutated (see world/vale/tales.ts). */
@@ -171,6 +178,8 @@ export interface EnemyEntity extends EntityBase {
   pushX: number; pushZ: number;
   /** On its way to a besieged town (see world/siegeWaves.ts). */
   march: March | null;
+  /** Dungeons: the pack or the boss it is, or the boss who called it up (see world/instances/). */
+  post: { pack?: string; boss?: string; of?: string } | null;
 }
 
 export interface Journey { zone: ZoneId; at: { x: number; z: number; yaw: number } | null; /** On the key prompt. */ prompt: string }
@@ -186,6 +195,8 @@ export interface NpcEntity extends EntityBase {
   /** Briarvale: who this is, or what a tale needs it for, and when a used thing is there again. */
   person: PersonDef | null;
   thing: ThingDef | null;
+  /** Dungeons: a lever, a chest, a page. */
+  fixture: FixtureDef | null;
   backAt: number;
   /** Waystones and coaches: where they take people. */
   to: Journey | null;
@@ -232,7 +243,7 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
     },
     inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} },
     bank: [], bankOpen: null, tales: NO_TALES, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
-    zoneId: 'sandbox', quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, mount: null, haste: 1, ways: [], god: false, control: createPlayerControl(), outbox: [], viewReset: false,
+    zoneId: 'sandbox', zoneKey: 'sandbox', outside: null, party: null, quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, mount: null, haste: 1, ways: [], god: false, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }
 
@@ -242,16 +253,16 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
     kind: 'enemy', id, name: def.name, level, def, slot, hp: stats.maxHp, stats, radius: def.radius,
     move: createMoveState(x, z, yaw, world), home: { x, z }, roam, ai: createEnemyAi(yaw),
     ...freshCombatState(), threat: createThreatTable(), credit: new Set(), casting: null, cooldowns: new Map(), spent: new Set(),
-    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, nearest: 0, nearestAt: -Infinity, pushX: 0, pushZ: 0, march: null,
+    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, nearest: 0, nearestAt: -Infinity, pushX: 0, pushZ: 0, march: null, post: null,
     wire: blankWire(id, 'enemy', def.id),
   };
 }
 
-export function createNpc(id: number, role: NpcEntity['role'], name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'to' | 'way' | 'pack'>> & { body?: string } = {}): NpcEntity {
+export function createNpc(id: number, role: NpcEntity['role'], name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'to' | 'pack' | 'way' | 'fixture'>> & { body?: string } = {}): NpcEntity {
   const kind = role === 'person' || o.body !== undefined || role === 'elder' || role === 'merchant' || role === 'guard' || role === 'villager' ? 'npc' : 'object';
   return {
-    kind, role, node, pack: o.pack ?? null, person: o.person ?? null, thing: o.thing ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, radius: 0.5,
-    move: createMoveState(x, z, yaw, world), ...freshCombatState(), casting: null, wire: blankWire(id, kind, o.body ?? o.person?.look ?? o.thing?.id ?? role),
+    kind, role, node, pack: o.pack ?? null, person: o.person ?? null, thing: o.thing ?? null, fixture: o.fixture ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, radius: 0.5,
+    move: createMoveState(x, z, yaw, world), ...freshCombatState(), casting: null, wire: blankWire(id, kind, o.body ?? o.person?.look ?? o.thing?.id ?? (o.fixture ? `fixture_${o.fixture.kind}` : role)),
   };
 }
 

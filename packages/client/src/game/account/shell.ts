@@ -45,7 +45,7 @@ export function createShell(root: HTMLElement): Shell {
   window.addEventListener('resize', resize);
 
   // The game's own key handler would swallow Tab, Space and the arrows. Nothing typed here is for it.
-  const keep = (e: KeyboardEvent) => { if (e.code !== 'F3') e.stopPropagation(); };
+  const keep = (e: KeyboardEvent) => { if (e.code !== 'F8') e.stopPropagation(); };
   el.addEventListener('keydown', keep);
   const onKey = (e: KeyboardEvent) => {
     if (e.isComposing) return;

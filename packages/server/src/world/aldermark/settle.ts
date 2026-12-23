@@ -1,4 +1,4 @@
-import { keepCells, siteById, waystoneAt, waystoneSites, wildSpawns, type ZoneId } from '@frontier/shared';
+import { keepCells, siteById, waystoneAt, waystoneSites, wildSpawns } from '@frontier/shared';
 import { createRegionLife, type LifeSource } from '../../sim/regions.ts';
 import type { SafeCircle } from '../../sim/safe.ts';
 import type { Zone } from '../../sim/zone.ts';
@@ -30,7 +30,7 @@ const beside = (id: string, right: number, back: number): { x: number; z: number
   return { x: at.x - c * right - s * back, z: at.z + s * right - c * back, yaw: at.yaw };
 };
 
-export function linkAldermark(zones: ReadonlyMap<ZoneId, Zone>): void {
+export function linkAldermark(zones: ReadonlyMap<string, Zone>): void {
   const land = zones.get('continent');
   if (!land) return;
   if (zones.has('briarvale') && siteById('briarvale_gate')) {

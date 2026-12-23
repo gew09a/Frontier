@@ -1,4 +1,4 @@
-import type { DevCommand, EntityKind, EntityState, InventoryState, NodeId, SceneId, WireCast, WireModifier, WireNode, Known, WireQuest, WireTale, WireSiege, ZoneId } from '@frontier/shared';
+import type { DevCommand, WireDungeon, EntityKind, EntityState, InventoryState, NodeId, SceneId, WireCast, WireModifier, WireNode, Known, WireQuest, WireTale, WireSiege, ZoneId } from '@frontier/shared';
 import type { ClientEvent, PredictedCast } from '../contracts.ts';
 
 // Types only, so the end-to-end tests can use them without pulling in the client.
@@ -49,6 +49,10 @@ export interface GameDebug {
   readonly cast: PredictedCast | null;
   readonly queued: string | null;
   readonly zone: ZoneId | null;
+  /** Inside a dungeon: doors, water, bosses, levers. */
+  readonly dungeon: WireDungeon | null;
+  /** Server time in ms, as this client reckons it. */
+  readonly serverNow: number;
   /** The node the player stands in, as the server last described it. */
   readonly node: (WireNode & { name: string }) | null;
   /** The whole map, by node id; null outside the frontier. */

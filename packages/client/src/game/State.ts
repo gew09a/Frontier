@@ -1,10 +1,11 @@
 import {
   AREAS, AURAS, CLASSES, ENEMIES, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
-  ON_FOOT, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type ZoneDef, type ZoneId,
+  ON_FOOT, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, SceneView, ShopView, TaleView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
+import type { InviteView, PartyView } from './party/partyState.ts';
 
 /** Client entity plus the bookkeeping only the game core touches. */
 export interface GameEntity extends ClientEntity {
@@ -22,6 +23,8 @@ export interface GameEntity extends ClientEntity {
   shownState: EntityState | null;
   shownCast: boolean;
   shownStun: boolean;
+  /** Fixtures: used up, as far as I am concerned. */
+  spent: boolean;
   shownCarry: boolean;
   /** The outfit the view has been told about; compared by reference. */
   shownGear: EntityFull['gear'];
@@ -96,6 +99,11 @@ export class GameState implements ClientState {
   modifiers: readonly WireModifier[] = [];
   currentNode: NodeId | null = null;
   interactId: number | null = null;
+  party: PartyView | null = null;
+  invite: InviteView | null = null;
+  dungeon: WireDungeon | null = null;
+  /** The newest vitals, for a roster that comes after them. */
+  vitals: readonly WireVitals[] = [];
   /** The map outlives a visit to the sandbox: after joining, the server only sends what changes. */
   private map: WorldView | null = null;
 
@@ -188,6 +196,10 @@ export class GameState implements ClientState {
     this.modifiers = [];
     this.currentNode = null;
     this.interactId = null;
+    this.party = null;
+    this.invite = null;
+    this.dungeon = null;
+    this.vitals = [];
     this.made = null;
     this.laid = null;
     this.unspend();
@@ -256,7 +268,7 @@ export class GameState implements ClientState {
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null, seatedOn: null,
-      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, shownCarry: false, shownGear: undefined, footfalls: 0, poseDebt: 0,
+      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownGear: undefined, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0,
     };
     e.y = full.alt ?? (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;

@@ -1,4 +1,5 @@
-import { bandOf, describeLook, type ItemInstance } from '@frontier/shared';
+import { ENEMIES, GOODS, bandOf, describeLook, type ItemInstance, type VendorId } from '@frontier/shared';
+import { ABBEY_AURAS_ICONS, ABBEY_EMBLEMS } from './abbey.ts';
 import { ABILITY_ICONS, AURA_ICONS } from './abilities.ts';
 import { dataUri, ground, svg } from './draw.ts';
 import { VALE_AURAS } from './effects.ts';
@@ -10,11 +11,11 @@ import { MARK_ICONS, NODE_ICONS } from './nodes.ts';
 import { REALM_GOOD_ICONS } from './realmGoods.ts';
 import { emblemOfBody, REALM_EMBLEMS } from './realmFoes.ts';
 import { artOfGood, signOfShop } from '../logic/goodArt.ts';
-import { ENEMIES, GOODS, type VendorId } from '@frontier/shared';
 import { SIEGE_ICONS } from './siege.ts';
 import { TALENT_ICONS, TREE_CRESTS } from './talents.ts';
 import { AREA_ICONS, SERVICE_ICONS } from './vale.ts';
 import { VALE_EMBLEMS } from './valeFoes.ts';
+import { PARTY_VARS } from './party.ts';
 
 /**
  * Every icon becomes one CSS class with a data-URI background. Switching an icon is then a class
@@ -23,7 +24,7 @@ import { VALE_EMBLEMS } from './valeFoes.ts';
 export type IconFamily = 'ab' | 'au' | 'cl' | 'en' | 'it' | 'gl' | 'sl' | 'nd' | 'mk' | /** Goods. */ 'gd' | /** Coins. */ 'cn' | /** Services and trades. */ 'sv' | /** Areas of Briarvale. */ 'ar' | /** Talents, and the crests of their trees. */ 'tl' | 'cr';
 
 const FAMILIES: Readonly<Record<IconFamily, Readonly<Record<string, string>>>> = {
-  ab: ABILITY_ICONS, au: { ...AURA_ICONS, ...VALE_AURAS }, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, ...VALE_EMBLEMS, ...REALM_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS },
+  ab: ABILITY_ICONS, au: { ...AURA_ICONS, ...VALE_AURAS, ...ABBEY_AURAS_ICONS }, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, ...VALE_EMBLEMS, ...ABBEY_EMBLEMS, ...REALM_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS },
   gd: { ...GOOD_ICONS, ...REALM_GOOD_ICONS }, cn: COIN_ICONS, sv: SERVICE_ICONS, ar: AREA_ICONS, tl: TALENT_ICONS, cr: TREE_CRESTS,
 };
 const FALLBACK = ground('#5b4f66', '#7a6c88', '#3a3044');
@@ -65,7 +66,7 @@ export function installIcons(): void {
     for (const [id, art] of Object.entries(icons)) css.push(`.ic-${family}-${id}{background-image:${dataUri(svg(art))}}`);
   }
   for (const f of ['ab', 'au', 'it', 'tl'] as const) css.push(`.ic-${f}-unknown{background-image:${dataUri(svg(FALLBACK))}}`);
-  css.push(`:root{${Object.entries(frames()).map(([k, v]) => `--frame-${k}:${v}`).join(';')}}`);
+  css.push(`:root{${Object.entries(frames()).map(([k, v]) => `--frame-${k}:${v}`).join(';')}}`, PARTY_VARS);
   // Not a <style> element: the game master's page forbids inline styles.
   sheet = new CSSStyleSheet();
   sheet.replaceSync(css.join('\n'));

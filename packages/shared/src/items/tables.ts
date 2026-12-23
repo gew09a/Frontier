@@ -72,12 +72,18 @@ const list: Readonly<Record<string, LootTable>> = {
   /** The last chest of the starting zone. */
   hoard: [named(1, [...suitOf('barrow'), 'nobodys_oath', 'the_lid', 'kings_regret', 'barrow_yew', 'unnamed_ring', 'gravecloth', 'pallbearer', 'mourner_mantle']), roll(1, { uncommon: 0.4, rare: 0.5, epic: 0.1 }, 2, { times: 2, ...ALL_MINE })],
 
-  // ── The Drowned Abbey, levels 10 to 14. `abbey_trash` for whatever stands about, one table for each of up to three bosses, `abbey_last` for the end. ──
+  // ── The Drowned Abbey, levels 10 to 14. `abbey_trash` for whatever stands about, one table for each boss, `abbey_last` for the end, and what is locked away. ──
   abbey_trash: [roll(0.3, { common: 0.3, uncommon: 0.58, rare: 0.12 }, 1), named(0.015, ['gull_ring', 'verger_key', 'cold_votive'])],
   abbey_boss_1: [named(0.7, ['bilge_axe', 'penitent_drape', 'gull_ring', 'reed_quiver', 'cantor_wand', ...piecesOf(['hands', 'waist', 'feet'])]), roll(1, { uncommon: 0.35, rare: 0.65 }, 2, ALL_MINE)],
   abbey_boss_2: [named(0.7, ['sexton_spade', 'verger_key', 'drowned_rosary', 'cold_votive', ...piecesOf(['legs', 'waist', 'hands'])]), roll(1, { uncommon: 0.35, rare: 0.65 }, 2, ALL_MINE)],
   abbey_boss_3: [named(0.8, ['wet_psalter', 'compline', 'tidewrack', 'drowned_rosary', ...piecesOf(['head', 'feet', 'legs'])]), roll(1, { uncommon: 0.25, rare: 0.7, epic: 0.05 }, 2, ALL_MINE)],
   abbey_last: [named(1, ['compline', 'drowned_shepherd', 'tidewrack', 'sanctuary_door', 'wet_psalter', ...piecesOf(['head', 'chest', 'shoulders'])]), named(0.35, piecesOf(['chest', 'shoulders'])), roll(1, { rare: 0.8, epic: 0.2 }, 3, ALL_MINE)],
+
+  /** The one nobody has to fight. */
+  abbey_cellar: [named(1, ['bung_hammer', 'stave_bow', 'tapsters_staff', 'cellar_key', 'bilge_axe', 'penitent_drape']), roll(1, { uncommon: 0.2, rare: 0.7, epic: 0.1 }, 2, ALL_MINE)],
+  abbey_chest: [roll(1, { uncommon: 0.7, rare: 0.3 }, 1, ALL_MINE)],
+  abbey_hoard: [roll(1, { uncommon: 0.4, rare: 0.55, epic: 0.05 }, 1, ALL_MINE), named(0.3, ['orla_shoes', 'inkwell', 'cold_votive', 'gull_ring'])],
+  abbey_reliquary: [named(1, ['orla_token'])],
 
   // ── Bosses of far countries, until each has a dungeon with lists of its own ──
   sunscar_boss: [named(0.8, [...suitOf('sandveil', 'dunestrider', 'sunforged'), 'kingsun', 'the_sting']), roll(1, { rare: 0.75, epic: 0.25 }, 3, { times: 2, ...ALL_MINE })],

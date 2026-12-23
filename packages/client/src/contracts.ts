@@ -4,8 +4,9 @@
  */
 import type * as THREE from 'three';
 import type { Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleOffer, VendorId, WireTale,
-  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId,
+  CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, PartyCommand, WireDungeon,
 } from '@frontier/shared';
+import type { InviteView, PartyView } from './game/party/partyState.ts';
 
 // ── State the presentation layer reads (never writes) ───────────────────────────
 
@@ -109,6 +110,12 @@ export interface ClientState {
   readonly modifiers: readonly WireModifier[];
   /** Node whose influence I am standing in. Sticky at the border, so a banner cannot flicker. */
   readonly currentNode: NodeId | null;
+  /** null while I am on my own. */
+  readonly party: PartyView | null;
+  /** Somebody wants me in theirs. */
+  readonly invite: InviteView | null;
+  /** Doors, water, bosses of the dungeon I am in; null outside. A new object after every change. */
+  readonly dungeon: WireDungeon | null;
   /** What F would use or loot right now, or null. Show the prompt for this and it can never disagree with the key. */
   readonly interactId: number | null;
 }
@@ -161,6 +168,9 @@ export interface Intents {
   fly(on?: boolean): void;
   respawn(): void;
   chat(text: string): void;
+  party(cmd: PartyCommand): void;
+  /** Me is 0, the others follow as state.party lists them. Somebody out of sight cannot be targeted. */
+  targetMember(index: number): void;
   dev(cmd: import('@frontier/shared').DevCommand): void;
 }
 
@@ -182,6 +192,8 @@ export type ClientEvent =
   | { e: 'local:jump' }
   | { e: 'local:land'; speed: number }
   | { e: 'local:zone'; zone: ZoneId }
+  /** The curtain has lifted: the zone I am in can be seen now. */
+  | { e: 'local:arrived' }
   | { e: 'local:inventory' }
   /** state.world has been replaced; `changed` lists every node on the first message after joining. */
   | { e: 'local:world'; changed: readonly NodeId[] }
@@ -202,6 +214,16 @@ export type ClientEvent =
   | { e: 'local:trainer' }
   /** state.seen has been replaced. */
   | { e: 'local:places' }
+  /** state.party has been replaced. */
+  | { e: 'local:party' }
+  /** state.invite has been replaced. */
+  | { e: 'local:invite' }
+  /** state.dungeon has been replaced. */
+  | { e: 'local:dungeon'; was: WireDungeon | null }
+  /** I am reading something that is written down in a dungeon: id of a FixtureDef. */
+  | { e: 'local:read'; fixture: string }
+  /** Right click on a player: what can be done with them. */
+  | { e: 'local:person'; id: number }
   /** state.scenes has been replaced; `text` is the news, null when it is over. */
   | { e: 'local:scene'; tale: string; text: string | null }
   /** state.ways has been replaced. `open`: I am asking a waystone to take me somewhere. */
@@ -213,7 +235,7 @@ export type ClientEvent =
   /** state.bar has been replaced. */
   | { e: 'local:bar' }
   | { e: 'local:notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
-  | { e: 'local:chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' };
+  | { e: 'local:chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' };
 
 export type ClientEventOf<E extends ClientEvent['e']> = Extract<ClientEvent, { e: E }>;
 
@@ -281,6 +303,10 @@ export interface EnvironmentView {
   setNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
   /** Running sieges: sky, haze and camp smoke. Call whenever the list changes. */
   setSieges?(sieges: readonly WireSiege[]): void;
+  /** Dungeons: doors, water and bosses as they are now. `now` is the server's clock. */
+  setDungeon?(state: WireDungeon | null, now: () => number): void;
+  /** Dungeons: how high the ceiling hangs over a place, for the camera. */
+  ceiling?(x: number, z: number): number;
   /** `focus` is where the player stands; `camera` what the picture is taken with, already in place for this frame. */
   update(dt: number, timeSec: number, focus: THREE.Vector3, camera?: THREE.PerspectiveCamera): void;
   /** Lands too big to be there as a whole: how much of them to draw, 0 as little as a slow machine needs, 2 all of it, 3 more than that. */

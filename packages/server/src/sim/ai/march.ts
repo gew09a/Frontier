@@ -2,7 +2,7 @@ import { emitFire } from '../combat/effects.ts';
 import { distance } from '../combat/rules.ts';
 import type { EnemyEntity, Entity, NpcEntity } from '../entities.ts';
 import { nearbySafe } from '../safe.ts';
-import type { Zone } from '../zone.ts';
+import { girth, type Zone } from '../zone.ts';
 import { isClear, steerToward } from './steering.ts';
 import { stopMoving, type AiState, type March, type Yard } from './types.ts';
 
@@ -55,7 +55,7 @@ export const marchState: AiState = {
       stopMoving(ai);
       return null;
     }
-    const dir = steerToward(zone.collision, move.x, move.z, to.x, to.z, e.radius, ai.side, nearbySafe(zone, move.x, move.z));
+    const via = zone.dungeon?.way(e, to.x, to.z) ?? to, dir = steerToward(zone.collision, move.x, move.z, via.x, via.z, girth(zone, e), ai.side, nearbySafe(zone, move.x, move.z));
     ai.side = dir.side;
     ai.wishX = dir.x;
     ai.wishZ = dir.z;

@@ -32,8 +32,13 @@ const work = (id: string, name: string, castMs: number): AbilityDef => ({
 });
 /** Working on a thing for a tale: `use_` and its ThingId (see vale/things.ts). */
 const THING_WORK = Object.fromEntries(Object.values(THINGS).map((t) => [`use_${t.id}`, work(`use_${t.id}`, t.doing, t.ms)])) as Record<`use_${ThingId}`, AbilityDef>;
-export const WORLD_ABILITIES: Readonly<Record<'use_crate' | 'use_engine' | `use_${ThingId}`, AbilityDef>> = {
+export const WORLD_ABILITIES: Readonly<Record<'use_crate' | 'use_engine' | 'use_fixture' | `use_${ThingId}`, AbilityDef>> = {
   ...THING_WORK,
+  /** Levers, wheels and chests in dungeons: how long it takes stands in the FixtureDef. */
+  use_fixture: {
+    id: 'use_fixture', name: 'Using', desc: '', school: 'physical', target: 'none', area: { k: 'single' }, range: 0, castMs: 2000, cooldownMs: 0, gcd: false, cost: 0,
+    projectileSpeed: 0, impactDelayMs: 0, effects: [], breaksOnDamage: true, fx: { cast: 'channel', tier: 'small' },
+  },
   use_crate: {
     id: 'use_crate', name: 'Lifting a crate', desc: '', school: 'physical', target: 'none', area: { k: 'single' }, range: 0, castMs: 2000, cooldownMs: 0, gcd: false, cost: 0,
     projectileSpeed: 0, impactDelayMs: 0, effects: [], breaksOnDamage: true, fx: { cast: 'channel', tier: 'small' },

@@ -41,6 +41,10 @@ const GATE_REACH = 4.5;
 /** One missing piece of a town wall is a keyhole. Its neighbours within this distance open with it. */
 const WALL_REACH = 6.5;
 const WALL = /(wall|palisade|gate)$/;
+/** Indoors the camera stays in the room if it can, but never closer than this: then the wall makes way (see env/dungeon). */
+const INDOOR_LEAST = 4.4, INDOOR_MOST = 11.5;
+/** Walls and shut doors of a building one is inside of. */
+const SOLID_INSIDE = /^(wall|gate:(great_door|door|secret|rubble))$/;
 
 const WILD: ReadonlySet<string> = new Set(['tree', 'pine', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', 'deadtree', 'boulder', 'obsidian', 'pillar', 'fence']);
 
@@ -74,6 +78,8 @@ export interface OrbitCamera {
   /** Add trauma 0..1. Shake is trauma squared, so small hits stay small. */
   shake(amount: number): void;
   setWorld(world: CollisionWorld | null): void;
+  /** Inside a building: how high the ceiling hangs over a place. Null: under the open sky. */
+  setIndoors(ceiling: ((x: number, z: number) => number) | null): void;
   /** Things in the way that are not part of the world's collision (camp tents, engines). The array is read every frame. */
   setObstacles(list: readonly Extract<Collider, { k: 'circle' }>[]): void;
   /** Place the camera behind the pivot. The follow itself is rigid: input must never feel elastic. */
@@ -108,6 +114,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
   /** What the wheel asks for in the air; on foot it stays as it was. */
   let wantedAir = AIR_DISTANCE, air = 0, airTarget = 0, pull = 0, pullTarget = 0;
   let trauma = 0;
+  let ceiling: ((x: number, z: number) => number) | null = null;
   let time = 0;
   const pivot = new THREE.Vector3();
   const lookAt = new THREE.Vector3();
@@ -119,6 +126,19 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     const step = Math.max(PROBE_STEP, length / PROBES);
     for (let d = step; d <= length; d += step) {
       if (pivot.y + dy * d < world.height(pivot.x + dx * d, pivot.z + dz * d) + CLEARANCE) return Math.max(0.6, d - step);
+    }
+    return length;
+  };
+
+  /** Indoors: how far back there is room, before a wall or the vault. */
+  const roomBehind = (pitch: number, length: number): number => {
+    if (!world || !ceiling) return length;
+    const dx = -Math.sin(self.yaw) * Math.cos(pitch), dy = Math.sin(pitch), dz = -Math.cos(self.yaw) * Math.cos(pitch);
+    for (let d = PROBE_STEP; d <= length; d += PROBE_STEP) {
+      const x = pivot.x + dx * d, z = pivot.z + dz * d;
+      let stop = pivot.y + dy * d > ceiling(x, z) - CLEARANCE;
+      if (!stop) for (const c of world.query(x, z, CLEARANCE)) if (c.tag !== undefined && SOLID_INSIDE.test(c.tag) && touches(c, x, z, CLEARANCE)) { stop = true; break; }
+      if (stop) return Math.min(length, Math.max(INDOOR_LEAST, d - PROBE_STEP));
     }
     return length;
   };
@@ -144,7 +164,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       const t = i / steps, x = pivot.x + dx * t, y = pivot.y + dy * t, z = pivot.z + dz * t;
       for (const c of world!.query(x, z, BLOCK_FAR)) {
         // Trunks are thin and rocks low: the small opening around the character is enough for those.
-        if (c.h < TALL_M || (c.tag !== undefined && WILD.has(c.tag))) continue;
+        if (c.h < TALL_M || (c.tag !== undefined && (WILD.has(c.tag) || (ceiling && SOLID_INSIDE.test(c.tag))))) continue;
         // The wider margin grows with the distance: a wall in front of my nose is not behind my back.
         const margin = isOpen(c) ? Math.max(BLOCK_NEAR, Math.min(BLOCK_FAR, i * PROBE_STEP)) : BLOCK_NEAR;
         if (y > world!.height(c.x, c.z) + c.h + margin || !touches(c, x, z, margin)) continue;
@@ -195,6 +215,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     },
     shake(amount) { trauma = Math.min(1, trauma + Math.max(0, amount)); },
     setWorld(w) { world = w; },
+    setIndoors(c) { ceiling = c; },
     setObstacles(list) { obstacles = list; },
     setGiant(height) { giantTarget = Math.min(3, Math.max(0, height - GIANT_FROM)); },
     setFlight(on, speed) { airTarget = on ? 1 : 0; pullTarget = on ? Math.min(AIR_PULL_MAX, speed * AIR_PULL) : 0; },
@@ -209,7 +230,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       pull += (pullTarget - pull) * damp(0.5, dt);
       // Back on the ground the neck finds its way back by itself.
       if (airTarget === 0) self.pitch += (Math.max(MIN_PITCH, Math.min(MAX_PITCH, self.pitch)) - self.pitch) * damp(0.12, dt);
-      const reach = zoomed + (wantedAir - zoomed) * air + pull + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed);
+      const reach = Math.min(ceiling ? INDOOR_MOST : Infinity, zoomed + (wantedAir - zoomed) * air + pull + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed));
       const sy = Math.sin(self.yaw), cy = Math.cos(self.yaw);
       // Closing in, the pivot rises to the head and the view levels out over the shoulder.
       const near = 1 - Math.min(1, (zoomed - MIN_DISTANCE) / 6);
@@ -219,7 +240,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       const cp = Math.cos(pitch), sp = Math.sin(pitch);
       const bx = -sy * cp, by = sp, bz = -cy * cp;
 
-      const free = freeLength(pitch, reach) / reach;
+      const free = Math.min(freeLength(pitch, reach), roomBehind(pitch, reach)) / reach;
       // Come in at once so a slope never cuts the view, ease back out so a bump does not pump.
       clear = free < clear ? clear + (free - clear) * damp(0.02, dt) : clear + (free - clear) * damp(0.16, dt);
       const d = (boom = reach * clear);

@@ -12,6 +12,7 @@ import { champion, commander } from './bodies/champion.ts';
 import { cultist } from './bodies/cultist.ts';
 import * as Out from './bodies/folk/outskirts.ts';
 import * as Town from './bodies/folk/town.ts';
+import { FIXTURE_BODIES } from './bodies/fixtures.ts';
 import { hollowKing } from './bodies/hollow.ts';
 import { hound, houndPale } from './bodies/hounds.ts';
 import { elder, guard, merchant, supplies, villager, wanderer } from './bodies/npcs.ts';
@@ -35,7 +36,7 @@ const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   folk_farmer: Out.farmer, folk_farmwife: Out.farmwife, folk_trapper: Out.trapper, folk_fisher: Out.fisher, folk_miner: Out.miner, folk_warden: Out.warden, folk_corporal: Out.corporal, folk_monk: Out.monk, folk_peddler: Out.peddler, folk_carter: Out.carter,
   seed_sack: seedSack, lost_hen: lostHen, wolf_snare: wolfSnare, fishing_net: fishingNet, powder_keg: powderKeg, moonpetal, egg_sac: eggSac, stolen_crate: stolenCrate, restless_grave: restlessGrave,
   supply_crate: supplyCrate, storehouse_chest: storehouseChest, siege_engine: siegeEngine, war_standard: warStandard, war_tent: campTent, ember_brazier: campBrazier, waystone: travelStone,
-  ...BEASTS, ...REALM_THINGS,
+  ...BEASTS, ...FIXTURE_BODIES, ...REALM_THINGS,
 };
 export const KNOWN_CHARACTERS: readonly string[] = Object.keys(DEFS);
 

@@ -61,7 +61,8 @@ export function tryAbility(zone: Zone, e: EnemyEntity, foe: PlayerEntity): 'cast
     fireAbility(zone, e, def, target);
     return null;
   }
-  const start = zone.now, end = zone.now + def.castMs;
+  // Alone one has nobody who covers for a missed interrupt: such casts take longer then.
+  const start = zone.now, end = zone.now + def.castMs * (def.interruptible ? zone.dungeon?.castScale ?? 1 : 1);
   e.casting = { def, target, start, end, leapt: false };
   e.cast = { abil: def.id, start: round2(start), end: round2(end), target, interruptible: def.interruptible };
   emitAt(zone, { e: 'castStart', src: e.id, abil: def.id, target, start: e.cast.start, end: e.cast.end }, e.move.x, e.move.z);

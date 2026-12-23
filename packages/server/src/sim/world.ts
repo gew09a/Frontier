@@ -11,6 +11,9 @@ import { claimRewards } from '../world/siegeRewards.ts';
 import { canLeave } from '../world/reach.ts';
 import { linkAldermark, settleAldermark } from '../world/aldermark/settle.ts';
 import { addStones } from '../world/journeys.ts';
+import { createCopies, doorTo, isDungeon, isFrozen, placeInCopy, rememberPlace, tendCopies, wayOut, type Copies } from '../world/instances/copies.ts';
+import { addEntrances } from '../world/instances/entrances.ts';
+import { createParties, leaveWorldParty, rejoinParty, tendParties, type Parties } from '../world/party/parties.ts';
 import { moveIn, surveyRealm } from '../world/realm/settle.ts';
 import { settleVale } from '../world/vale/folk.ts';
 import { refreshBuild } from '../world/talents.ts';
@@ -23,7 +26,11 @@ import { addEntity, createZone, removeEntity, type Departure, type Zone } from '
 
 /** All live zones plus the counters they share. */
 export interface World {
-  zones: Map<ZoneId, Zone>;
+  /** By key: the id, or `id#n` for private copies. */
+  zones: Map<string, Zone>;
+  copies: Copies;
+  parties: Parties;
+  seed: number;
   tick: number;
   now: number;
   /** Zone new characters enter. */
@@ -46,7 +53,7 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   if (defs.length === 0) throw new Error('a world needs at least one zone');
   let id = 0;
   const nextId = (): number => ++id;
-  const zones = new Map<ZoneId, Zone>();
+  const zones = new Map<string, Zone>();
   defs.forEach((def, i) => zones.set(def.id, createZone(def, mulberry32(seed + i * 7919), nextId, now)));
   const startZone = zones.get(o.start ?? defs[0]!.id);
   if (!startZone) throw new Error(`the start zone ${o.start} is not loaded`);
@@ -63,7 +70,8 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   if (land) { surveyRealm(); settleAldermark(land); moveIn(land); }
   // Whoever starts on the training ground stays there: the bare sandbox is exactly that.
   if (startZone !== sandbox) { addStones(zones); linkAldermark(zones); }
-  return { zones, tick: 0, now, startZone, living };
+  addEntrances(zones);
+  return { zones, copies: createCopies(), parties: createParties(), seed, tick: 0, now, startZone, living };
 }
 
 /** `now` is when the tick was due, `lateMs` how much later it really runs. */
@@ -72,13 +80,18 @@ export function tickWorld(world: World, now: number, lateMs = 0): void {
   world.now = now;
   let failed: unknown = null;
   // The training ground has nothing to do with trouble at the front.
-  for (const zone of world.zones.values()) try { tickZone(zone, now, lateMs); } catch (err) { failed ??= err; }
-  for (const zone of world.zones.values()) for (const d of zone.departures.splice(0)) {
+  for (const zone of world.zones.values()) {
+    if (isFrozen(world, zone)) { zone.tick++; zone.now = now; continue; }
+    try { tickZone(zone, now, lateMs); } catch (err) { failed ??= err; }
+  }
+  for (const zone of [...world.zones.values()]) for (const d of zone.departures.splice(0)) {
     // Killed on the doorstep: the road is not a way out of that.
     if (d.player.state === 'dead') continue;
     if (!isPrepared(world, d)) zone.departures.push(d);
     else if (movePlayer(world, d.player, d.to, d.at) && d.up && d.player.mount !== null) d.player.move.y += d.up;
   }
+  for (const p of tendCopies(world)) leaveCopy(world, p);
+  tendParties(world);
   if (failed) throw failed;
 }
 
@@ -86,17 +99,22 @@ export function tickWorld(world: World, now: number, lateMs = 0): void {
 const PREPARE_MS = 4000;
 /** Where they are going, the trees may still have to be planted: better a moment here than everybody else standing still. */
 function isPrepared(world: World, d: Departure): boolean {
-  const land = world.zones.get(d.to)?.land;
-  if (!land || !d.at) return true;
+  // Out of a dungeon is wherever they came in from.
+  const { to, at } = zoneOf(world, d.player)?.dungeon && isDungeon(d.to) ? wayOut(world, d.player) : d, land = world.zones.get(to)?.land;
+  if (!land || !at) return true;
   d.since ??= world.now;
-  return land.warm(d.at.x, d.at.z, 0, 0) === 0 || world.now - d.since > PREPARE_MS;
+  return land.warm(at.x, at.z, 0, 0) === 0 || world.now - d.since > PREPARE_MS;
 }
 
-export const zoneOf = (world: World, p: PlayerEntity): Zone => world.zones.get(p.zoneId)!;
+export const zoneOf = (world: World, p: PlayerEntity): Zone => world.zones.get(p.zoneKey)!;
 
 /** Take a player to another zone (or another place in this one). Only between ticks: see Zone.departures. */
 export function movePlayer(world: World, p: PlayerEntity, to: ZoneId, at: { x: number; z: number; yaw: number } | null = null): boolean {
-  const from = zoneOf(world, p), zone = world.zones.get(to);
+  const from = zoneOf(world, p);
+  // Out of a dungeon is wherever they came in from; into one is a copy of their own.
+  if (from.dungeon && to === from.def.id) return leaveCopy(world, p);
+  const door = isDungeon(to) && from.players.has(p.id) ? doorTo(world, p, to) : null, zone = door?.zone ?? world.zones.get(to);
+  if (door) at = door.at;
   // Left the game in the same tick, or there is nowhere to go.
   if (!zone || !from.players.has(p.id)) return false;
   if (zone !== from) {
@@ -107,8 +125,24 @@ export function movePlayer(world: World, p: PlayerEntity, to: ZoneId, at: { x: n
     addEntity(zone, p);
   }
   const spot = at ?? spawnPoint(zone, zone.players.size - 1);
+  if (!zone.dungeon) p.outside = null;
   teleportPlayer(zone, p, spot.x, spot.z, spot.yaw);
+  zone.dungeon?.entered(p);
+  if (from.dungeon && zone !== from) from.dungeon.left(p);
   return true;
+}
+
+/** Back to the doorstep. */
+export function leaveCopy(world: World, p: PlayerEntity): boolean {
+  const { to, at } = wayOut(world, p);
+  return movePlayer(world, p, to, at);
+}
+
+/** Somebody leaves the world, for now or for good. Before `despawnPlayer`. */
+export function partWith(world: World, p: PlayerEntity): void {
+  const zone = zoneOf(world, p);
+  if (zone.dungeon) { rememberPlace(world, zone, p); zone.dungeon.left(p); }
+  leaveWorldParty(world, p);
 }
 
 export function playerCount(world: World): number {
@@ -153,9 +187,11 @@ function savedSpot(zone: Zone, at: { x: number; z: number; yaw: number }): { x: 
 export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; player: PlayerEntity } {
   const { state } = c;
   const home = world.zones.get(state.zone as ZoneId);
-  const zone = home ?? world.startZone;
-  let at = home && state.at ? respawnPoint(zone, state.at.x, state.at.z, zone.players.size, state.ways) : spawnPoint(zone, zone.players.size);
-  if (home && state.at && state.hp !== 0) at = savedSpot(zone, state.at) ?? at;
+  // Still a place kept for them in a private copy?
+  const kept = placeInCopy(world, c.id);
+  const zone = kept?.zone ?? home ?? world.startZone;
+  let at = kept ? kept.at : home && state.at ? respawnPoint(zone, state.at.x, state.at.z, zone.players.size, state.ways) : spawnPoint(zone, zone.players.size);
+  if (!kept && home && state.at && state.hp !== 0) at = savedSpot(zone, state.at) ?? at;
   // Settles experience earned under an older, steeper curve.
   const { level, xp } = applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
   const p = createPlayer(zone.nextId(), c.name, c.classId, level, at.x, at.z, at.yaw, zone.collision);
@@ -180,7 +216,10 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   recalcStats(p);
   p.hp = state.hp ? Math.min(state.hp, p.stats.maxHp) : p.stats.maxHp;
   p.self.res = Math.min(state.resource ?? CLASSES[c.classId].resource.start, p.self.mres);
+  if (kept) p.outside = home && state.at ? { zone: home.def.id, ...state.at } : { zone: world.startZone.def.id, ...world.startZone.def.spawn };
   addEntity(zone, p);
+  rejoinParty(world, p);
+  zone.dungeon?.entered(p);
   claimRewards(zone, p, c.rewards ?? []);
   if (c.forgot) p.outbox.push({ t: 'notice', text: 'The world has changed, and with it your talents. All your points are back: press N.', kind: 'info' });
   return { zone, player: p };

@@ -3,6 +3,8 @@ import type { Fault } from './faults.ts';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
 import type { Field, Impact, Telegraph } from './combat/model.ts';
 import { bornWith } from '../world/affixes.ts';
+import type { DungeonId } from '@frontier/shared';
+import type { DungeonLife } from '../world/instances/life.ts';
 import type { LivingWorld } from '../world/living.ts';
 import type { RealmLife } from '../world/realm/scenes.ts';
 import type { ValeLife } from '../world/vale/folk.ts';
@@ -53,6 +55,8 @@ export interface ZoneEvent {
 }
 
 export interface Zone {
+  /** Its id, or `id#n` for a private copy (see world/instances/copies.ts). */
+  key: string;
   def: ZoneDef;
   collision: MutableCollisionWorld;
   /** The same ground as enemies walk it: they scramble up cliffs, or anybody with a bow could stand on one and never be reached. */
@@ -86,6 +90,8 @@ export interface Zone {
   living: LivingWorld | null;
   /** People and things of Briarvale. Null everywhere else. */
   vale: ValeLife | null;
+  /** Doors, water, bosses and scripts of a dungeon. Null everywhere else. */
+  dungeon: DungeonLife | null;
   /** What is going on in the regions of the continent: who is away from home, and which places are being held. */
   realm: RealmLife | null;
   /** What lives where, cell by cell, in a land too big to be alive all at once (see sim/regions.ts). Null everywhere else. */
@@ -94,6 +100,8 @@ export interface Zone {
   land: LandCollision | null;
   /** Where the coach of Carter Bram goes. Null: nowhere today. */
   coach: Journey | null;
+  /** Dev servers: a dungeon the same coach goes to (see world/instances/entrances.ts). */
+  delve: DungeonId | null;
   /** Too big to simulate where nobody is (see systems/sleep.ts). */
   sleeps: boolean;
   departures: Departure[];
@@ -114,20 +122,25 @@ const ROUSED_MS = 1000;
 /** Entities are thin on the ground in a big land, and looked up in wide circles. */
 const LAND_GRID = 36;
 
-export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: number): Zone {
+export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: number, key: string = def.id): Zone {
   const collision = collisionForZone(def), entities = new Map<number, Entity>(), enemies = new Map<number, EnemyEntity>(), big = def.makeCollision !== undefined;
   return {
-    def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query, ...(collision.water ? { water: collision.water } : {}) }, entities, players: new Map(), enemies, npcs: new Map(), awake: big ? new Map() : enemies, lively: big ? new Map() : entities,
+    // Indoors nobody scrambles anywhere: enemies take the stairs like everybody else.
+    key, def, collision, scramble: def.storey !== undefined ? collision : { bounds: collision.bounds, height: collision.height, query: collision.query, ...(collision.water ? { water: collision.water } : {}) }, entities, players: new Map(), enemies, npcs: new Map(), awake: big ? new Map() : enemies, lively: big ? new Map() : entities,
     grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [], fields: [], companions: new Set(),
-    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, realm: null, life: null, land: def.makeCollision ? collision as LandCollision : null, coach: null, sleeps: false, departures: [], faults: [], broken: new Set(),
+    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, dungeon: null, realm: null, life: null, land: def.makeCollision ? collision as LandCollision : null, coach: null, delve: null, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
   };
 }
 
+/** Indoors the ways are found for a slim body (shared/dungeons/nav.ts), and whoever is wider would hang at the first pillar. So they brush against things. */
+const DOORWAY_R = 0.5;
+export const girth = (zone: Zone, e: Entity): number => (zone.dungeon && e.radius > DOORWAY_R ? DOORWAY_R : e.radius);
+
 export function addEntity(zone: Zone, e: Entity): void {
   zone.roster = null;
   zone.entities.set(e.id, e);
-  if (e.kind === 'player') { zone.players.set(e.id, e); e.zoneId = zone.def.id; }
+  if (e.kind === 'player') { zone.players.set(e.id, e); e.zoneId = zone.def.id; e.zoneKey = zone.key; }
   else if (e.kind === 'enemy') { zone.enemies.set(e.id, e); bornWith(zone, e); }
   else zone.npcs.set(e.id, e);
   zone.grid.insert(e);

@@ -13,7 +13,7 @@ const TARGET_M = 1.2;
  * What matters more counts as this much nearer: loot despawns, a quest is why I am here, and small
  * talk can wait. Without it a trader leaning on the crates would swallow the key press meant for them.
  */
-const WORTH_M: Readonly<Record<string, number>> = { loot: 3, deliver: 2.5, take: 2, travel: 0, talk: 0, bank: 0 };
+const WORTH_M: Readonly<Record<string, number>> = { loot: 3, deliver: 2.5, take: 2, travel: 0, talk: 0, bank: 0, fixture: 1 };
 /** Anything else that can be used is there for a quest: an engine to burn, a standard to tear down. */
 const WORTH_QUEST_M = 2;
 const MARK_M = 1.5;

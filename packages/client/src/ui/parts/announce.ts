@@ -1,4 +1,5 @@
-import { ABILITIES, abilitiesForClass, CLASSES, FIRST_TALENT_LEVEL, PLACES, type NodeId, type PlaceId } from '@frontier/shared';
+import { ABILITIES, abilitiesForClass, CLASSES, DUNGEONS, FIRST_TALENT_LEVEL, PLACES, type NodeId, type PlaceId } from '@frontier/shared';
+import type { ActionId } from '../../input/bindings.ts';
 import { animate, div, h, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { keyOfEntry } from '../logic/barKeys.ts';
@@ -91,8 +92,14 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   const enterZone = () => {
     if (!state.zoneDef || state.zone === named || state.self?.combat) return;
     named = state.zone;
-    if (state.zone === 'frontier') zoneAt = performance.now() + 1500; else card(state.zoneDef.name);
+    if (state.zone === 'frontier') zoneAt = performance.now() + 1500; else card(state.zoneDef.name, state.dungeon ? DUNGEONS[state.dungeon.id].blurb : '');
   };
+  ui.on('local:dungeon', ({ was }) => {
+    const d = state.dungeon;
+    if (!d || d.endedAt === null || !was || was.endedAt !== null) return;
+    const s = Math.round((d.endedAt - d.startedAt) / 1000), down = Object.values(d.bosses).filter((b) => b === 'down').length;
+    card(DUNGEONS[d.id].ending, `${DUNGEONS[d.id].name}, done in ${Math.floor(s / 60)} minutes ${s % 60} seconds. ${down} of ${Object.keys(d.bosses).length} laid to rest`, 'found');
+  });
   let node: NodeId | null = null;
   const visited = new Set<NodeId>();
   const watchNode = (now: number) => {
@@ -120,7 +127,8 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     if (!old) card(PLACES[found.area].name, `Discovered${Math.abs(gainedAt - found.at) < 1000 ? `. +${gained} experience` : ''}`, 'found');
     found = null;
   };
-  ui.on('local:zone', enterZone);
+  // Not when the server moves me: while the scenery is built nobody can read it.
+  ui.on('local:arrived', enterZone);
   // The HUD is mounted while entering the world, just before the event for the first zone.
   if (state.me) enterZone();
 

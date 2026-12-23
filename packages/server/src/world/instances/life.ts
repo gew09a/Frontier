@@ -1,0 +1,189 @@
+import {
+  buildNav, cellAt, gateColliderOf, groundOf, blowScale, interruptibleCastScale, navField, poolLevel, resolveCollisions, straightWay, wayLength, wayPoint,
+  type BossState, type CheckpointDef, type DungeonDef, type FixtureDef, type NavField, type NavGrid, type WireDungeon, type WirePool,
+} from '@frontier/shared';
+import type { Drops, EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
+import { removeEntity, type Zone } from '../../sim/zone.ts';
+import { whoIs } from '../party/parties.ts';
+import { commandBoss, createBosses, type BossRun } from './bosses.ts';
+import { finishFixture, metaOfFixture, placeFixtures, useFixture } from './fixtures.ts';
+import { placePacks, pullPack, remeasure, someoneDied, someoneGaveUp, type PackRun } from './foes.ts';
+import type { LiveHazard } from './hazards.ts';
+import { lootOf } from './loot.ts';
+import { happen, runPending, type Pending } from './script.ts';
+
+/**
+ * One dungeon being played: what stands open, how high the water is, who is down. The simulation only
+ * knows this interface; the rest of the folder is what it does.
+ *
+ *   script.ts    rules and acts: what follows from what
+ *   foes.ts      packs, their strength for so many players, pulls
+ *   bosses.ts    phases, seals, going where the script wants them
+ *   hazards.ts   what moves across a room; traps
+ *   waters.ts    pools rising and falling, wading, floods
+ *   fixtures.ts  levers, chests, pages, the way out
+ *   run.ts       all of it, once a tick
+ */
+export interface DungeonLife {
+  readonly zone: Zone;
+  readonly def: DungeonDef;
+  readonly open: Set<string>;
+  readonly pools: Record<string, WirePool & { level: string; /** Has word gone out that it is there? */ told: boolean }>;
+  readonly used: Set<string>;
+  /** Chests, by who has emptied them. */
+  readonly emptied: Map<string, Set<string>>;
+  readonly bosses: Map<string, BossRun>;
+  readonly packs: Map<string, PackRun>;
+  readonly fixtures: Map<string, NpcEntity>;
+  /** Everything that has happened once and for all (see Rule.on). */
+  readonly done: Set<string>;
+  readonly pending: Pending[];
+  hazards: LiveHazard[];
+  /** Rooms somebody has been in. */
+  readonly rooms: Set<string>;
+  point: CheckpointDef;
+  size: number;
+  readonly startedAt: number;
+  endedAt: number | null;
+  /** Goes up whenever clients have to hear something new. */
+  version: number;
+
+  // ── What the simulation asks ──
+  readonly castScale: number;
+  /** How it hits between its abilities: softer for few. */
+  autoOf(e: EnemyEntity): EnemyEntity['def']['auto'];
+  readonly entrance: { x: number; z: number; yaw: number };
+  readonly checkpoint: { x: number; z: number; yaw: number };
+  /** Where to walk first to get to (x, z), or null when there is nothing in the way. Shared object. */
+  way(e: EnemyEntity, x: number, z: number): { x: number; z: number } | null;
+  /** The script moves this boss at the moment. */
+  command(e: EnemyEntity): boolean;
+  pulled(e: EnemyEntity, playerId: number): void;
+  died(e: EnemyEntity, earners: readonly PlayerEntity[]): void;
+  gaveUp(e: EnemyEntity): void;
+  spoils(e: EnemyEntity, p: PlayerEntity): Drops | null;
+  use(p: PlayerEntity, e: NpcEntity, at: number): void;
+  finished(p: PlayerEntity, e: NpcEntity): boolean;
+  meta(p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null>;
+  /** Could somebody be put here? */
+  stands(x: number, z: number): boolean;
+  entered(p: PlayerEntity): void;
+  left(p: PlayerEntity): void;
+  /** Their client starts from nothing. */
+  forget(p: PlayerEntity): void;
+  /** Dev: a place in this room, and with `clear` everything before it done. */
+  inRoom(room: string, clear: boolean): { x: number; z: number; yaw: number } | null;
+  setGate(id: string, open: boolean): void;
+  dispose(): void;
+}
+
+/** Enemies of one dungeon chase a handful of players at most: this many fields are kept, for as long as the doors stay as they are. */
+const FIELDS = 16, REACH_M = 120;
+
+export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
+  const ground = groundOf(def.id), shut = def.gates.filter((g) => !g.open);
+  zone.collision.swap([], shut.map((g) => gateColliderOf(def.id, g.id)));
+  let nav: NavGrid | null = null;
+  const softer = new Map<string, EnemyEntity['def']['auto']>();
+  const fields = new Map<number, NavField>(), told = new WeakMap<PlayerEntity, number>();
+  const grid = (): NavGrid => (nav ??= buildNav(zone.collision, ground.inside));
+  const pools: DungeonLife['pools'] = {};
+  for (const p of def.pools) { const y = p.levels[p.start]!; pools[p.id] = { from: y, to: y, start: 0, end: 0, level: p.start, told: true }; }
+
+  const life: DungeonLife = {
+    zone, def, pools, open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], rooms: new Set(),
+    point: def.checkpoints[0]!, size: 1, startedAt: zone.now, endedAt: null, version: 1,
+    get castScale() { return interruptibleCastScale(life.size); },
+    autoOf(e) { const a = e.def.auto, k = blowScale(life.size); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
+    entrance: def.checkpoints[0]!,
+    get checkpoint() { return life.point; },
+    way(e, x, z) {
+      const g = grid(), from = cellAt(g, e.move.x, e.move.z), to = cellAt(g, x, z);
+      if (from < 0 || to < 0 || from === to || straightWay(g, from, to)) return null;
+      let f = fields.get(to);
+      if (!f) {
+        if (fields.size >= FIELDS) fields.delete(fields.keys().next().value!);
+        fields.set(to, f = navField(g, x, z, REACH_M));
+      }
+      return wayPoint(f, e.move.x, e.move.z);
+    },
+    command: (e) => commandBoss(life, e),
+    pulled: (e, id) => pullPack(life, e, id),
+    died: (e, earners) => someoneDied(life, e, earners),
+    gaveUp: (e) => someoneGaveUp(life, e),
+    spoils: (e, p) => lootOf(life, e, p),
+    use: (p, e, at) => useFixture(life, p, e, at),
+    finished: (p, e) => finishFixture(life, p, e),
+    meta: (p, e) => metaOfFixture(life, p, e),
+    stands(x, z) {
+      if (!ground.inside(x, z)) return false;
+      const p = resolveCollisions(zone.collision, x, z, 0.45);
+      return Math.hypot(p.x - x, p.z - z) < 0.6 && ![...life.bosses.values()].some((b) => b.state === 'fight' && b.arena.has(ground.roomAt(x, z)?.id ?? ''));
+    },
+    entered(p) { told.delete(p); remeasure(life); },
+    left(p) { told.delete(p); p.outbox.push({ t: 'dungeon', state: null }); remeasure(life); },
+    forget(p) { told.delete(p); },
+    inRoom(room, clear) {
+      const at = def.checkpoints.find((c) => c.id === room) ?? roomSpot(def, room);
+      if (!at) return null;
+      if (clear) clearBefore(life, at);
+      return at;
+    },
+    setGate(id, open) {
+      if (life.open.has(id) === open) return;
+      const c = gateColliderOf(def.id, id);
+      if (open) { life.open.add(id); zone.collision.swap([c], []); } else { life.open.delete(id); zone.collision.swap([], [c]); }
+      nav = null;
+      fields.clear();
+      life.version++;
+    },
+    dispose() { fields.clear(); nav = null; life.pending.length = 0; life.hazards = []; life.fixtures.clear(); life.packs.clear(); life.bosses.clear(); },
+  };
+  createBosses(life);
+  placePacks(life);
+  placeFixtures(life);
+  tellers.set(life, told);
+  return life;
+}
+
+const tellers = new WeakMap<DungeonLife, WeakMap<PlayerEntity, number>>();
+/** Everybody whose picture of it is out of date gets a new one. */
+export function tellDungeon(life: DungeonLife): void {
+  const told = tellers.get(life)!;
+  for (const p of life.zone.players.values()) {
+    if (told.get(p) === life.version) continue;
+    told.set(p, life.version);
+    p.outbox.push({ t: 'dungeon', state: wireOf(life, p) });
+  }
+}
+function wireOf(life: DungeonLife, p: PlayerEntity): WireDungeon {
+  const bosses: Record<string, BossState> = {}, pools: Record<string, WirePool> = {};
+  for (const [id, b] of life.bosses) bosses[id] = b.state;
+  for (const id in life.pools) { const { from, to, start, end } = life.pools[id]!; pools[id] = { from, to, start, end, ...(life.pools[id]!.alarm ? { alarm: life.pools[id]!.alarm } : {}) }; }
+  return { id: life.def.id, size: life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: life.point.id };
+}
+
+export const levelNow = (life: DungeonLife, pool: string): number => poolLevel(life.pools[pool]!, life.zone.now);
+
+function roomSpot(def: DungeonDef, room: string): { x: number; z: number; yaw: number } | null {
+  const f = def.floors.find((x) => x.room === room);
+  if (!f) return null;
+  const [a, b] = [f.shape[0]!, f.shape[Math.floor(f.shape.length / 2)]!];
+  return { x: a[0] + (b[0] - a[0]) * 0.3, z: a[1] + (b[1] - a[1]) * 0.3, yaw: 0 };
+}
+
+/** Dev: whatever bars the way to this room is dealt with, bosses in the order they are written, each with the levers that come after it. */
+function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
+  const ground = groundOf(life.def.id), start = life.def.checkpoints[0]!, within = (): boolean => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 600), start.x, start.z) < Infinity;
+  for (const b of life.def.bosses.filter((x) => !x.optional && !x.last)) {
+    if (within()) break;
+    const run = life.bosses.get(b.id)!, e = run.entity === null ? undefined : life.zone.enemies.get(run.entity);
+    run.state = 'down';
+    if (e) { removeEntity(life.zone, e.id); run.entity = null; }
+    happen(life, `boss:${b.id}:down`);
+    runPending(life);
+  }
+  for (const f of life.def.fixtures) if (isSwitch(f) && !within()) { life.used.add(f.id); happen(life, `use:${f.id}`); runPending(life); for (const id in life.pools) { const p = life.pools[id]!; if (!p.told) { p.start = p.end = 0; p.from = p.to; p.told = true; happen(life, `pool:${id}:${p.level}`); runPending(life); } } }
+  life.version++;
+}
+export const isSwitch = (f: FixtureDef): boolean => f.kind === 'lever' || f.kind === 'wheel';

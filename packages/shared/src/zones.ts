@@ -8,8 +8,9 @@ import { VALE_SPAWN } from './vale/people.ts';
 import { VALE_BOUNDS } from './vale/terrain.ts';
 import { VALE_CLIMB, valeHeight } from './vale/relief.ts';
 import { valeSpawns } from './vale/wild.ts';
+import { DUNGEONS, dungeonZone, type DungeonId } from './dungeons/index.ts';
 
-export type ZoneId = 'sandbox' | 'frontier' | 'briarvale' | 'continent';
+export type ZoneId = 'sandbox' | 'frontier' | 'briarvale' | 'continent' | DungeonId;
 
 export interface EnemySpawn {
   enemy: EnemyId;
@@ -35,6 +36,8 @@ export interface ZoneDef {
   height(x: number, z: number): number;
   /** Rise over run a player can walk up. Left out: every slope there is. */
   climb?: number;
+  /** Indoors: floors further apart than this are different storeys. Nobody sees, hits or notices anybody across. */
+  storey?: number;
   /** Zones too big to list make their own world, cell by cell. `colliders` is empty there. */
   makeCollision?(): MutableCollisionWorld;
 }
@@ -117,9 +120,9 @@ export const CONTINENT: ZoneDef = {
   makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB }),
 };
 
-export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT };
+export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
 
 export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
   if (zone.makeCollision) { const w = zone.makeCollision(); if (extra.length > 0) w.swap([], extra); return w; }
-  return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height, zone.climb);
+  return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height, zone.climb, zone.storey);
 }

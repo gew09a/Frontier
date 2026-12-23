@@ -1,0 +1,54 @@
+import * as THREE from 'three';
+import { DUNGEONS, dungeonZone, groundOf, type DungeonId } from '@frontier/shared';
+import { createDungeon } from '../render/env/dungeon/index.ts';
+import { updateSeeThrough } from '../render/seeThrough.ts';
+import type { EnvModeContext } from './env-mode.ts';
+import { simulate, spawnUnit } from './simulate.ts';
+
+/**
+ * Dungeon previews, seen as in the game: somebody stands there, the camera hangs behind.
+ *   ?mode=hall&at=nave|crossing|...[&x=&z=][&yaw=deg][&d=7][&h=3][&pitch=-9][&hero=mage|0][&foes=a,b][&state=...]
+ * Asking for another view does not build anything again (see shoot.mjs).
+ */
+/** x, z, yaw in degrees (0 = south, 90 = east, 180 = north), then camera distance, height over the feet and pitch. */
+const VIEWS: Record<string, readonly [number, number, number, number?, number?, number?]> = {
+  porch: [0, 66, 180], porchback: [0, 58, 10], parlour: [14, 62, 80], cloister: [21.5, 49, 150], walk: [21, 47, 180], garth: [30, 44, 145], garth2: [36, 40, 180], refectory: [61, 34, 60], refectory2: [66, 50, 180], kitchen: [79, 42, 90], cellar: [89, 42, 90], cellar2: [104, 44, -100],
+  daystair: [50, 15, 180], landing: [50, 0, 180], scriptorium: [42, -1, -90], scriptorium2: [32.8, 8, 180], nightstair: [18.8, -8, 0], crossing: [15, 3.8, -130], crossing2: [-13, 1, 130], pit: [-10, -10, 90], pit2: [0, -2, 180], choir: [0, -30, 180], reliquary: [0, -49, 180], nave: [0, 11, 0], nave2: [0, 46, 180], nave3: [-9, 40, 150], aisle: [-9.5, 14, 0],
+  cryptstair: [-15, 20, -90], ossuary: [-31, 20, -90], ossuary2: [-44, 28, 130], conduit: [-37, 6, 180], tombs: [-37, -8, 180], tombs2: [-30, -26, -40], undercroft: [-25, -10, 90],
+  over: [0, 0, 180, 40, 60, -50], top: [30, 0, 180, 4, 130, -88],
+};
+
+export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void {
+  const id = (q.get('hall') ?? 'drowned_abbey') as DungeonId, def = DUNGEONS[id], g = groundOf(id), t0 = performance.now(), env = createDungeon(dungeonZone(def)), created = Math.round(performance.now() - t0);
+  scene.add(env.object);
+  const fog = new THREE.Fog(0, 1, 2), focus = new THREE.Vector3(), cast = new THREE.Group();
+  scene.fog = fog; scene.add(cast);
+  let clock = 10;
+
+  const look = (s: URLSearchParams): object => {
+    const num = (k: string, d: number) => Number(s.get(k) ?? d), v = VIEWS[s.get('at') ?? 'nave'] ?? VIEWS.nave!;
+    const x = num('x', v[0]), z = num('z', v[1]), yaw = (num('yaw', v[2]) * Math.PI) / 180, d = num('d', v[3] ?? 6.4), h = num('h', v[4] ?? 3.1), pitch = (num('pitch', v[5] ?? -10) * Math.PI) / 180, y = g.inside(x, z) ? g.height(x, z) : 0, dx = Math.sin(yaw), dz = Math.cos(yaw);
+    camera.fov = num('fov', 58); camera.near = 0.1; camera.far = 900;
+    const cx = x - dx * d, cz = z - dz * d;
+    camera.position.set(cx, y + h, cz);
+    camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch));
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    cast.clear();
+    const put = (unit: string, px: number, pz: number, a: number) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, g.height(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
+    const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
+    if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
+    if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => { const px = x + dx * [6, 11, 17][i % 3]! + dz * (i % 3 - 1) * 3, pz = z + dz * [6, 11, 17][i % 3]! - dx * (i % 3 - 1) * 3; if (g.inside(px, pz)) put(u, px, pz, yaw + Math.PI); });
+    focus.set(x, y, z);
+    for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
+    fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.fog; renderer.toneMappingExposure = env.mood.exposure;
+    const t1 = performance.now();
+    for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
+    return { createMs: created, updateMs: +((performance.now() - t1) / 60).toFixed(3) };
+  };
+  const again = (query: string): object => {
+    const extra = look(new URLSearchParams(query));
+    renderer.info.reset(); renderer.render(scene, camera);
+    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...extra };
+  };
+  Object.assign(window, { __extra: look(q), __again: again });
+}

@@ -7,7 +7,7 @@ import type { QuestLogState } from '../../packages/server/src/world/types.ts';
  * The real server, configured from the environment as always, with an ear for load.ts: it can say
  * what is true at the end of a given tick, how it is doing, and what it held in memory at the end.
  */
-export interface Truth { tick: number; zones: Partial<Record<ZoneId, EntityFull[]>>; players: { id: number; zone: ZoneId; x: number; z: number }[] }
+export interface Truth { tick: number; zones: Partial<Record<string, EntityFull[]>>; players: { id: number; zone: ZoneId; x: number; z: number }[] }
 /** A pause between two ticks that players could feel, and how much of it this process was really computing. */
 export interface Hitch { tick: number; ms: number; cpuMs: number }
 export interface Vitals { hitches: Hitch[]; ticks: number; spanMs: number; mean: number; p95: number; max: number; skipped: number; heapMb: number; rssMb: number; cpuPerTick: number }
@@ -51,7 +51,7 @@ function tell(): void {
   const truth: Truth = { tick: wanted, zones: {}, players: [] };
   for (const [id, zone] of world.zones) {
     truth.zones[id] = [...zone.entities.values()].map((e) => e.wire);
-    for (const p of zone.players.values()) truth.players.push({ id: p.id, zone: id, x: p.move.x, z: p.move.z });
+    for (const p of zone.players.values()) truth.players.push({ id: p.id, zone: id as ZoneId, x: p.move.x, z: p.move.z });
   }
   say({ a: 'truth', truth });
 }

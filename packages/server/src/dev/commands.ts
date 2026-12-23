@@ -14,6 +14,7 @@ import { changePurse } from '../world/purse.ts';
 import { forgetTalents, takeTree } from '../world/talents.ts';
 import { setTale } from '../world/vale/tales.ts';
 import { learnAll } from '../world/vale/training.ts';
+import { devDungeon, devDungeonAt } from '../world/instances/dev.ts';
 import { goTo, hurry } from './placeCommands.ts';
 import { giveItem, giveSet } from './gearCommands.ts';
 import { enterScene, runWorldCommand } from './worldCommands.ts';
@@ -36,6 +37,8 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
     case 'teleport':
       // On the big land the ground may have to be planted first.
       return zone.land ? setOut(zone, { player: p, to: zone.def.id, at: { x: cmd.x, z: cmd.z, yaw: p.move.yaw } }) : teleportPlayer(zone, p, cmd.x, cmd.z);
+    case 'dungeon': return devDungeon(world, p, cmd.id);
+    case 'dungeonAt': return devDungeonAt(zone, p, cmd.room, cmd.clear === true);
     case 'heal':
       restore(zone, p);
       return note(p, 'Restored.');

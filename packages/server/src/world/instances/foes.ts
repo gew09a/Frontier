@@ -1,0 +1,120 @@
+import { ENEMIES, clampPlayers, dungeonScale, enemyStats, groundOf, resolveCollisions, type EnemyId, type PackDef } from '@frontier/shared';
+import { stopMoving, requestState } from '../../sim/ai/types.ts';
+import { joinFight } from '../../sim/combat/threat.ts';
+import { createEnemy, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
+import { addEntity, removeEntity } from '../../sim/zone.ts';
+import { bossDown, resetBoss, startBoss, type BossRun } from './bosses.ts';
+import type { DungeonLife } from './life.ts';
+import { forceCast, happen } from './script.ts';
+import { ENEMY_ABILITIES } from '@frontier/shared';
+
+/** Packs and adds, and how strong all of them are for so many players. */
+export interface PackRun { def: PackDef; alive: Set<number>; /** Somebody has laid hands on it: its members no longer come and go with the number of players. */ touched: boolean; /** Measured for. */ size: number }
+
+/** Brings an enemy into line with the number of players, at the same share of health. */
+export function measure(life: DungeonLife, e: EnemyEntity): void {
+  const k = dungeonScale(life.size, e.def.rank), s = enemyStats(e.def, e.level), share = e.hp / e.stats.maxHp;
+  e.stats = { ...s, maxHp: Math.round(s.maxHp * k.health), power: s.power * k.power };
+  e.hp = share * e.stats.maxHp;
+  e.measuredFor = life.size;
+}
+
+export function makeFoe(life: DungeonLife, id: EnemyId, level: number, x: number, z: number, yaw: number, roam: number, post: NonNullable<EnemyEntity['post']>): EnemyEntity {
+  const { zone } = life, def = ENEMIES[id], p = resolveCollisions(zone.collision, x, z, def.radius), e = createEnemy(zone.nextId(), def, level, p.x, p.z, yaw, roam, null, zone.collision);
+  e.post = post;
+  measure(life, e);
+  addEntity(zone, e);
+  return e;
+}
+
+export function placePacks(life: DungeonLife): void { for (const p of life.def.packs) if (!p.waits) placePack(life, p); }
+
+export function placePack(life: DungeonLife, def: PackDef): void {
+  if (life.packs.has(def.id)) return;
+  const run: PackRun = { def, alive: new Set(), touched: false, size: 0 };
+  life.packs.set(def.id, run);
+  man(life, run);
+}
+
+/** Everybody who should be in it for this many players, and nobody else. */
+function man(life: DungeonLife, run: PackRun): void {
+  const { def } = run, { zone } = life;
+  for (const id of run.alive) removeEntity(zone, id);
+  run.alive.clear();
+  run.size = life.size;
+  const path = def.path?.map(([x, z]) => ({ x, z }));
+  def.members.filter((m) => (m.from ?? 1) <= life.size).forEach((m, i, all) => {
+    // On patrol they walk in twos, one behind the other.
+    const aside = path ? (all.length === 1 ? 0 : i % 2 ? 0.9 : -0.9) : 0, yaw = path ? Math.atan2(path[1]!.x - path[0]!.x, path[1]!.z - path[0]!.z) : def.yaw ?? 0;
+    const x = path ? path[0]!.x - Math.sin(yaw) * Math.floor(i / 2) * 2 + Math.cos(yaw) * aside : def.x + m.dx, z = path ? path[0]!.z - Math.cos(yaw) * Math.floor(i / 2) * 2 - Math.sin(yaw) * aside : def.z + m.dz;
+    const e = makeFoe(life, m.enemy, m.level ?? ENEMIES[m.enemy].level, x, z, yaw, path ? 0 : def.roam ?? 0, { pack: def.id });
+    if (path) e.march = { path, next: 1, aside, arrived: false, siege: `pack:${def.id}`, patrol: true, gate: 0, yard: null, prowlAt: 0 };
+    run.alive.add(e.id);
+  });
+}
+
+/** Somebody has come or gone. Whoever is fighting keeps the strength the fight began with. */
+export function remeasure(life: DungeonLife): void {
+  const { zone } = life, n = clampPlayers(zone.players.size);
+  if (n === life.size || zone.players.size === 0) return;
+  life.size = n;
+  life.version++;
+  catchUp(life);
+}
+
+/** Those who were busy, or watched, when the number changed. Now and then. */
+export function catchUp(life: DungeonLife): void {
+  const { zone } = life, ground = groundOf(life.def.id), watched = new Set([...zone.players.values()].map((p) => ground.roomAt(p.move.x, p.move.z)?.id));
+  for (const run of life.packs.values()) {
+    if (run.touched || run.size === life.size || watched.has(run.def.room)) continue;
+    // Nobody pops up, or out, before anybody's eyes.
+    if (run.def.members.some((m) => ((m.from ?? 1) <= run.size) !== ((m.from ?? 1) <= life.size))) man(life, run); else run.size = life.size;
+  }
+  for (const e of zone.enemies.values()) if (e.post && e.state === 'idle' && e.threat.entries.size === 0 && e.measuredFor !== life.size) measure(life, e);
+}
+
+/** One of them has been noticed, or has noticed somebody. */
+export function pullPack(life: DungeonLife, e: EnemyEntity, playerId: number): void {
+  if (e.post?.boss) { startBoss(life, life.bosses.get(e.post.boss)!); return; }
+  const run = e.post?.pack ? life.packs.get(e.post.pack) : undefined;
+  if (!run) return;
+  run.touched = true;
+  let n = 0;
+  for (const id of [run, ...(run.def.linked ?? []).map((l) => life.packs.get(l))].flatMap((r) => { if (!r) return []; r.touched = true; return [...r.alive]; })) {
+    const mate = life.zone.enemies.get(id);
+    if (mate && mate !== e) joinFight(life.zone, mate, playerId, 150 * ++n);
+  }
+}
+
+export function someoneDied(life: DungeonLife, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
+  void earners;
+  const { post } = e;
+  if (!post) return;
+  if (post.boss) { bossDown(life, life.bosses.get(post.boss)!); return; }
+  if (post.pack) {
+    const run = life.packs.get(post.pack);
+    if (run?.alive.delete(e.id) && run.alive.size === 0) happen(life, `pack:${post.pack}:down`);
+    return;
+  }
+  const boss = post.of ? life.bosses.get(post.of) : undefined;
+  if (!boss?.adds.delete(e.id)) return;
+  if (![...boss.adds].some((id) => life.zone.enemies.get(id)?.def.id === e.def.id)) happen(life, `adds:${e.def.id}:down`, boss);
+}
+
+export function someoneGaveUp(life: DungeonLife, e: EnemyEntity): void {
+  if (e.post?.boss) resetBoss(life, life.bosses.get(e.post.boss)!);
+}
+
+/** Adds: there at once, and angry at everybody who is fighting. */
+export function callUp(life: DungeonLife, by: BossRun, boss: EnemyEntity, enemy: EnemyId, count: number, marks: readonly string[], idle: boolean): void {
+  const { zone } = life, level = Math.max(1, ENEMIES[enemy].level + boss.level - boss.def.level);
+  for (let i = 0; i < count; i++) {
+    const m = life.def.marks[marks[i % marks.length]!]!, off = Math.floor(i / marks.length) * 1.4;
+    const e = makeFoe(life, enemy, level, m.x + off, m.z + off * 0.5, m.yaw ?? Math.atan2(boss.move.x - m.x, boss.move.z - m.z), 0, { of: by.def.id });
+    e.summoner = boss.id;
+    by.adds.add(e.id);
+    for (const id of boss.threat.entries.keys()) { e.threat.entries.set(id, 1); e.credit.add(id); }
+    e.ai.reactAt = zone.now + 500 + i * 150;
+    if (idle) { stopMoving(e.ai); forceCast(life, e, ENEMY_ABILITIES.e_choir_note!, 600_000); } else requestState(e, 'alert');
+  }
+}

@@ -1,0 +1,192 @@
+import * as THREE from 'three';
+import { DUNGEONS, hazardPose, trapPhase, type GameEvent, type HazardDef, type HazardPose, type TelegraphShape, type TrapDef } from '@frontier/shared';
+import type { GameContext } from '../../contracts.ts';
+import { clamp01 } from './core/ease.ts';
+import { RAMP_ID } from './core/ramps.ts';
+import type { Stage } from './core/stage.ts';
+import { shapeParams, shapePatch, telegraphProgress } from './telegraphShape.ts';
+
+/**
+ * What moves across a room in a dungeon: a wave of the drowned, the ring a bell sends out, pages on a
+ * wind, barrels. Place and size come from the same function of time the server judges by, so what is
+ * drawn is what hurts. On the ground lies its true outline in the colours of a warning; the body above
+ * it is only there to be believed.
+ */
+export interface Hazards { add(ev: Extract<GameEvent, { e: 'haz' }>): void; stop(id: number): void; update(dt: number, time: number): void; clear(): void; dispose(): void }
+
+const EMBER = RAMP_ID.ember, SEE_M = 60;
+type Ev = Extract<GameEvent, { e: 'haz' }>;
+interface Track { ev: Ev; def: HazardDef; slot: number; body: Body; settled: 'no' | 'lane' | 'foot'; x: number; z: number; yaw: number }
+interface Body { readonly object: THREE.Object3D; /** `k` 0..1 how much of it is there. */ pose(p: HazardPose, y: number, k: number, time: number, moved: number): void }
+
+const GLOW_VERT = /* glsl */`
+varying vec2 vUv; varying vec3 vN; varying vec3 vEye;
+uniform float uTime, uWave;
+void main() {
+  vUv = uv; vec3 p = position;
+  p.y *= 1.0 + uWave * 0.14 * sin( uTime * 5.0 + position.x * 3.1 ); p.z += uWave * 0.12 * sin( uTime * 4.2 + position.x * 2.3 + position.y * 2.0 );
+  vec4 w = modelMatrix * vec4( p, 1.0 ); vN = normalize( mat3( modelMatrix ) * normal ); vEye = normalize( cameraPosition - w.xyz );
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const GLOW_FRAG = /* glsl */`
+varying vec2 vUv; varying vec3 vN; varying vec3 vEye;
+uniform float uTime, uK, uStreak; uniform vec3 uHue, uEdge;
+void main() {
+  float rim = 1.0 - abs( dot( normalize( vN ), normalize( vEye ) ) );
+  float run = 0.5 + 0.5 * sin( vUv.x * uStreak + sin( vUv.y * 7.0 - uTime * 3.0 ) * 1.4 + uTime * 2.0 ), top = smoothstep( 0.62, 1.0, vUv.y + 0.12 * run );
+  float a = ( 0.30 + 0.35 * run + 0.35 * rim ) * smoothstep( 0.0, 0.08, vUv.y ) * ( 1.0 - 0.55 * smoothstep( 0.85, 1.0, vUv.y ) );
+  gl_FragColor = vec4( mix( uHue, uEdge, max( top, rim * 0.6 ) ), clamp( a * uK, 0.0, 0.92 ) );
+}`;
+
+export function createHazards(ctx: GameContext, stage: Stage): Hazards {
+  const group = new THREE.Group(), tracks: Track[] = [], jets = new Map<string, { slot: number; mesh: THREE.Mesh }>(), geos: THREE.BufferGeometry[] = [], mats: THREE.Material[] = [], uTime = { value: 0 }, pose: HazardPose = { x: 0, z: 0, yaw: 0, r: 0 };
+  group.name = 'hazards';
+  ctx.scene.add(group);
+  const keep = <T extends THREE.BufferGeometry>(g: T): T => { geos.push(g); return g; };
+  const glow = (hue: string, edge: string, wave: number, streak: number): THREE.ShaderMaterial => { const m = new THREE.ShaderMaterial({ vertexShader: GLOW_VERT, fragmentShader: GLOW_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime, uK: { value: 1 }, uWave: { value: wave }, uStreak: { value: streak }, uHue: { value: new THREE.Color(hue).convertLinearToSRGB() }, uEdge: { value: new THREE.Color(edge).convertLinearToSRGB() } } }); mats.push(m); return m; };
+  const solid = (c: string): THREE.MeshToonMaterial => { const m = new THREE.MeshToonMaterial({ color: c }); mats.push(m); return m; };
+  const setK = (m: THREE.Material, k: number): void => { (m as THREE.ShaderMaterial).uniforms.uK!.value = k; };
+
+  /** A wall of river with people walking in it. */
+  let wave: THREE.BufferGeometry | null = null, walker: THREE.BufferGeometry | null = null;
+  const tide = (w: number): Body => {
+    wave ??= keep(waveShape()); walker ??= keep(walkerShape());
+    const o = new THREE.Group(), water = glow('#1f5a5e', '#d6fff4', 1, 34), folk = glow('#0c2426', '#7fd8cc', 0.4, 6), sheet = new THREE.Mesh(wave, water);
+    sheet.scale.set(w / 2, 1, 1); o.add(sheet);
+    const n = Math.max(2, Math.round(w / 1.25)), people = Array.from({ length: n }, (_, i) => { const m = new THREE.Mesh(walker!, folk); m.position.set((i - (n - 1) / 2) * (w / n), 0, 0.1 - (i % 2) * 0.3); o.add(m); return m; });
+    return { object: o, pose(p, y, k, time) { o.position.set(p.x, y - (1 - k) * 0.9, p.z); o.rotation.y = p.yaw; setK(water, 0.35 + 0.65 * k); setK(folk, k * 1.3); people.forEach((m, i) => { m.position.y = 0.08 * Math.sin(time * 5 + i * 1.7); m.rotation.z = 0.09 * Math.sin(time * 2.5 + i * 2.1); }); } };
+  };
+  const ringBody = (): Body => {
+    const wall = keep(new THREE.CylinderGeometry(1, 1, 1, 64, 1, true).translate(0, 0.5, 0)), m = glow('#1d7f78', '#dcfff8', 0, 180), mesh = new THREE.Mesh(wall, m);
+    return { object: mesh, pose(p, y, k) { mesh.position.set(p.x, y + 0.02, p.z); mesh.scale.set(p.r, 0.62 * Math.max(0.15, k), p.r); setK(m, 0.4 + 0.9 * k); } };
+  };
+  const pagesBody = (len: number, thick: number): Body => {
+    const sheet = keep(new THREE.PlaneGeometry(0.3, 0.4)), n = Math.round(len * 3.2), mat = new THREE.MeshBasicMaterial({ color: '#e9dcb8', side: THREE.DoubleSide }), mesh = new THREE.InstancedMesh(sheet, mat, n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
+    mats.push(mat); mesh.frustumCulled = false;
+    const o = new THREE.Group(), band = glow('#4a3a7a', '#d9c8ff', 1, 40), wind = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1, 24, 4).rotateY(-Math.PI / 2).translate(0, 0.5, 0.5)), band);
+    wind.scale.set(1, 1.5, len); o.add(mesh, wind);
+    return { object: o, pose(p, y, k, time) {
+      o.position.set(p.x, y, p.z); o.rotation.y = p.yaw;
+      setK(band, 0.25 + 0.5 * k);
+      for (let i = 0; i < n; i++) { const a = i * 2.399 + time * (2.6 + (i % 5) * 0.3), along = ((i / n) * len + time * 1.8) % len; v.set(Math.cos(a) * thick * 0.42, 0.35 + ((i * 7) % 10) * 0.13 + 0.12 * Math.sin(a), along); m.compose(v, q.setFromEuler(e.set(a, a * 0.7, i)), s.setScalar(k)); mesh.setMatrixAt(i, m); }
+      mesh.instanceMatrix.needsUpdate = true;
+    } };
+  };
+  const barrelBody = (r: number): Body => {
+    const pts = [0, 0.18, 0.5, 0.82, 1].map((t) => new THREE.Vector2(r * (0.8 + 0.2 * Math.sin(t * Math.PI)), (t - 0.5) * r * 2.1)), staves = keep(new THREE.LatheGeometry(pts, 14)), caps = keep(new THREE.CylinderGeometry(r * 0.79, r * 0.79, r * 2.0, 14)), hoop = keep(new THREE.TorusGeometry(r * 0.97, r * 0.05, 5, 18).rotateX(Math.PI / 2)), wood = solid('#7a5534'), iron = solid('#4a4644');
+    const o = new THREE.Group(), roll = new THREE.Group(), lie = new THREE.Group();
+    lie.rotation.z = Math.PI / 2;
+    for (const [g, c, y] of [[staves, wood, 0], [caps, wood, 0], [hoop, iron, r * 0.5], [hoop, iron, -r * 0.5]] as const) { const x = new THREE.Mesh(g, c); x.position.y = y; x.castShadow = true; lie.add(x); }
+    roll.add(lie); o.add(roll);
+    return { object: o, pose(p, y, k, time, moved) { o.position.set(p.x, y + r * 0.96 + (moved > 0 ? 0.05 * Math.abs(Math.sin(moved * 1.7)) : 0), p.z); o.rotation.y = p.yaw; roll.rotation.x = moved / r + (moved > 0 ? 0 : 0.05 * Math.sin(time * 26) * k); } };
+  };
+  const lightBody = (r: number): Body => { const m = glow('#8a7a3a', '#fff3c8', 0, 20), mesh = new THREE.Mesh(keep(new THREE.CylinderGeometry(r * 0.8, r, 6, 20, 1, true).translate(0, 3, 0)), m); return { object: mesh, pose(p, y, k) { mesh.position.set(p.x, y, p.z); setK(m, k); } }; };
+
+  const bodyOf = (d: HazardDef): Body => {
+    const s = d.shape, wide = s.k === 'bar' ? s.w : s.k === 'disc' ? s.r * 2 : 3;
+    switch (d.look) {
+      case 'tide': return tide(wide);
+      case 'toll': return ringBody();
+      case 'pages': return s.k === 'arm' ? pagesBody(s.len, s.thick) : lightBody(wide / 2);
+      case 'barrel': return barrelBody(wide / 2);
+      case 'light': return lightBody(wide / 2);
+    }
+  };
+  /** The outline it has at this moment, as a telegraph and where that begins. */
+  const outline = (d: HazardDef, p: HazardPose): { shape: TelegraphShape; back: number } => {
+    const s = d.shape;
+    switch (s.k) {
+      case 'disc': return { shape: { k: 'circle', r: s.r }, back: 0 };
+      case 'ring': return { shape: { k: 'ring', inner: Math.max(0.1, p.r - s.thick / 2), r: p.r + s.thick / 2 }, back: 0 };
+      case 'bar': return { shape: { k: 'line', len: s.d, width: s.w }, back: s.d / 2 };
+      case 'arm': return { shape: { k: 'line', len: s.len, width: s.thick }, back: 0 };
+    }
+  };
+  const drop = (i: number): void => { const t = tracks[i]!; stage.decals.release(t.slot); group.remove(t.body.object); tracks.splice(i, 1); };
+
+  const drawTraps = (now: number, time: number, near: boolean): void => {
+    const d = ctx.state.dungeon, me = ctx.state.me;
+    if (!d || !me || !near) { for (const j of jets.values()) { stage.decals.release(j.slot); j.mesh.visible = false; } jets.clear(); return; }
+    for (const t of DUNGEONS[d.id].traps) {
+      const quiet = t.until !== undefined && over(t.until, d.used, d.bosses), far = Math.hypot(t.x - me.x, t.z - me.z) > 34;
+      let j = jets.get(t.id);
+      if (quiet || far) { if (j) { stage.decals.release(j.slot); group.remove(j.mesh); jets.delete(t.id); } continue; }
+      if (!j) { j = { slot: stage.decals.claim(true), mesh: trapMesh(t) }; const patch = shapePatch(t.shape, 0.2); if (j.slot >= 0) stage.decals.settle(j.slot, t.x, t.z, t.yaw, patch.halfX, patch.halfZ, patch.offZ); group.add(j.mesh); jets.set(t.id, j); }
+      const p = trapPhase(t, now - d.startedAt), [style, p0, p1] = shapeParams(t.shape);
+      j.mesh.visible = p.on || p.warn;
+      const k = p.on ? Math.min(1, p.k * 8) * Math.min(1, (1 - p.k) * 5) : p.warn ? 0.16 + 0.1 * Math.sin(time * 40) : 0;
+      j.mesh.scale.z = p.on ? Math.min(1, 0.3 + p.k * 6) : 0.22;
+      setK(j.mesh.material as THREE.Material, k * 1.3);
+      if (j.slot >= 0 && (p.on || p.warn)) stage.decals.put(j.slot, style, p0, p1, 0, EMBER, 0, p.on ? 1 : p.k, 0, p.on ? 0.25 : 0, p.on ? 0.8 : 0.9, 0, 0);
+    }
+  };
+  const trapMesh = (t: TrapDef): THREE.Mesh => {
+    const len = t.shape.k === 'line' ? t.shape.len : 'r' in t.shape ? t.shape.r : 3, w = t.shape.k === 'line' ? t.shape.width : 2, fire = t.kind === 'flame';
+    const g = keep(new THREE.CylinderGeometry(w * 0.52, w * 0.2, len, 14, 1, true).rotateX(Math.PI / 2).translate(0, 0, len / 2)), mesh = new THREE.Mesh(g, glow(fire ? '#c2481a' : '#3f8a90', fire ? '#ffd58a' : '#e8fffb', 0.6, 46));
+    mesh.position.set(t.x, ctx.groundHeight(t.x + Math.sin(t.yaw) * 0.6, t.z + Math.cos(t.yaw) * 0.6) + 0.95, t.z); mesh.rotation.y = t.yaw; mesh.frustumCulled = false;
+    return mesh;
+  };
+
+  return {
+    add(ev) {
+      const def = ctx.state.dungeon ? DUNGEONS[ctx.state.dungeon.id].hazards.find((h) => h.id === ev.hazard) : undefined;
+      if (!def) return;
+      const body = bodyOf(def);
+      body.object.visible = false;
+      group.add(body.object);
+      tracks.push({ ev, def, slot: stage.decals.claim(true), body, settled: 'no', x: 0, z: 0, yaw: 0 });
+    },
+    stop(id) { const i = tracks.findIndex((t) => t.ev.id === id); if (i >= 0) drop(i); },
+    update(_dt, time) {
+      uTime.value = time;
+      const now = ctx.state.serverNow(), me = ctx.state.me;
+      for (let i = tracks.length - 1; i >= 0; i--) {
+        const t = tracks[i]!, { ev, def } = t;
+        if (now > ev.end + 260) { drop(i); continue; }
+        if (now < ev.at) continue;
+        hazardPose(def, ev, now, pose);
+        const y = ctx.groundHeight(pose.x, pose.z), warn = now < ev.start, arrive = clamp01((now - ev.at) / 500), gone = clamp01((now - ev.end) / 260), moved = Math.hypot(pose.x - ev.x, pose.z - ev.z);
+        t.body.object.visible = !me || Math.hypot(pose.x - me.x, pose.z - me.z) < SEE_M;
+        t.body.pose(pose, y, (warn ? 0.3 + 0.55 * arrive : 1) * (1 - gone), time, moved);
+        if (t.slot < 0) continue;
+        const lane = warn && def.shape.k !== 'arm' && def.shape.k !== 'ring' ? Math.hypot(ev.x2 - ev.x, ev.z2 - ev.z) : 0, { shape, back } = outline(def, pose);
+        if (lane > 0) {
+          // Before it moves one sees where it will go: which lane is free is the whole question.
+          const wide = def.shape.k === 'bar' ? def.shape.w : def.shape.k === 'disc' ? def.shape.r * 2 : 1, way: TelegraphShape = { k: 'line', len: lane, width: wide - 0.15 };
+          if (t.settled !== 'lane') { const p = shapePatch(way, 0.2); stage.decals.settle(t.slot, ev.x, ev.z, ev.yaw, p.halfX, p.halfZ, p.offZ); t.settled = 'lane'; }
+          const [style, p0, p1] = shapeParams(way);
+          stage.decals.put(t.slot, style, p0, p1, 0, EMBER, 0, telegraphProgress(now, ev.at, ev.start), 0, 0, 0.75, 0, 0);
+          continue;
+        }
+        const x = pose.x - Math.sin(pose.yaw) * back, z = pose.z - Math.cos(pose.yaw) * back;
+        // A ring grows inside its patch; everything else takes its patch along.
+        if (t.settled !== 'foot' || (def.shape.k !== 'ring' && (Math.hypot(x - t.x, z - t.z) > 0.04 || Math.abs(pose.yaw - t.yaw) > 0.004))) {
+          const p = shapePatch(def.shape.k === 'ring' ? { k: 'circle', r: def.shape.to + 1 } : shape, 0.25);
+          stage.decals.settle(t.slot, x, z, pose.yaw, p.halfX, p.halfZ, p.offZ); t.settled = 'foot'; t.x = x; t.z = z; t.yaw = pose.yaw;
+        }
+        const [style, p0, p1] = shapeParams(shape);
+        stage.decals.put(t.slot, style, p0, p1, 0, EMBER, 0, warn ? telegraphProgress(now, ev.at, ev.start) : 1, gone, 0, 1, 0, 0);
+      }
+      drawTraps(now, time, true);
+    },
+    clear() { for (let i = tracks.length - 1; i >= 0; i--) drop(i); drawTraps(0, 0, false); },
+    dispose() { this.clear(); group.removeFromParent(); for (const g of geos) g.dispose(); for (const m of mats) m.dispose(); },
+  };
+}
+
+/** Has this happened, as far as a client can tell? */
+function over(until: string, used: readonly string[], bosses: Readonly<Record<string, string>>): boolean {
+  const [what, id, how] = until.split(':');
+  return what === 'use' ? used.includes(id!) : what === 'boss' && how === 'down' ? bosses[id!] === 'down' : false;
+}
+/** A breaker: thin at the foot, curling forward at the top. Two metres wide, scaled to its width. */
+function waveShape(): THREE.BufferGeometry {
+  const g = new THREE.PlaneGeometry(2, 1, 20, 8), p = g.getAttribute('position');
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), t = p.getY(i) + 0.5; p.setXYZ(i, x, t * (1.75 + 0.18 * Math.sin(x * 9)), -0.5 + 0.95 * t * t + 0.1 * Math.sin(x * 7)); }
+  g.computeVertexNormals();
+  return g;
+}
+/** A hood, shoulders, and a habit that ends in water. */
+function walkerShape(): THREE.BufferGeometry {
+  return new THREE.LatheGeometry([[0.42, 0], [0.34, 0.5], [0.3, 0.95], [0.33, 1.25], [0.2, 1.42], [0.19, 1.6], [0.13, 1.76], [0.001, 1.84]].map(([r, y]) => new THREE.Vector2(r, y)), 12);
+}

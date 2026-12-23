@@ -1,3 +1,4 @@
+import { DUNGEONS } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { animate, div, flagOf, numberOf, shownOf, textOf } from '../dom.ts';
 import { foeIcon, iconClass } from '../icons/index.ts';
@@ -36,6 +37,8 @@ export function createBossFrame(ui: Ui, parent: HTMLElement, stack: TopStack, in
   const casting = flagOf(el, 'is-casting');
 
   let id = -1, look = 0, goneAt = 0, last = 0, on = false;
+  /** World bosses, and in a dungeon whoever its script calls one, from the first blow on. */
+  const isBoss = (e: ClientEntity): boolean => { const d = state.dungeon; return d ? DUNGEONS[d.id].bosses.some((b) => b.enemy === e.def && (e.state === 'combat' || d.bosses[b.id] === 'fight')) : rankOf(e) === 'boss'; };
   const find = (now: number): ClientEntity | null => {
     const me = state.me;
     if (!me) return null;
@@ -44,7 +47,7 @@ export function createBossFrame(ui: Ui, parent: HTMLElement, stack: TopStack, in
     if (now_?.state === 'dead' && now < goneAt) return now_;
     if (now < look) return null;
     look = now + LOOK_MS;
-    for (const e of state.entities.values()) if (e.kind === 'enemy' && e.state !== 'dead' && rankOf(e) === 'boss' && Math.hypot(e.x - me.x, e.z - me.z) < NEAR_M) return e;
+    for (const e of state.entities.values()) if (e.kind === 'enemy' && e.state !== 'dead' && isBoss(e) && Math.hypot(e.x - me.x, e.z - me.z) < NEAR_M) return e;
     return null;
   };
 

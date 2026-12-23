@@ -85,8 +85,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     text: 'You can get in by the porter\'s lodge, the water\'s only waist deep there. After that I can\'t tell you, the house I knew was dry.\n\nHis name is Corvane. He was a very good abbot. The roof never leaked. Take people you trust with you, and tie up the bell when it\'s over, or it will only find somebody else to ring it.\n\nAnd then don\'t come to me. Go to Maud Tansley. Tell her how many, and let her write it down. She\'s the only person I know who\'ll get it right and not say anything kind.',
     wait: 'If you see a pair of shoes in there, quite dry, touch them for luck. They were hers.',
     done: 'Forty-one, and one more. Give me the names slowly.\n\nI\'ve a page here that\'s headed Sheep. I\'ll turn it over. There. Philippa will want to check it. She\'ll check it twice, and she\'ll say it\'s one short, and I\'ll tell her: no, love. We\'ve stopped there.',
-    // The door of the dungeon for now. With the abbey merged: kill('abbot', 1, 'Abbot Corvane laid to rest', 'abbey_water', { inside: 'drowned_abbey' }).
-    goals: [explore('abbey_water', 'The porter\'s lodge', { r: 26 })], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'epic', ilvl: 15 },
+    goals: [kill('abbot', 1, 'Abbot Corvane laid to rest', 'abbey_water', { inside: 'drowned_abbey' })], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'epic', ilvl: 15 },
   },
   at_the_door: {
     level: 13, name: 'Somebody at the Door', giver: 'beckett', after: ['walking_home'], weight: 1.3,

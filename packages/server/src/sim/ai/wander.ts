@@ -1,6 +1,6 @@
 import type { EnemyEntity, Entity } from '../entities.ts';
 import { nearbySafe } from '../safe.ts';
-import type { Zone } from '../zone.ts';
+import { girth, type Zone } from '../zone.ts';
 import { isClear, steerToward } from './steering.ts';
 import { stopMoving, type AiState } from './types.ts';
 
@@ -78,7 +78,7 @@ export const roamState: AiState = {
     // Give up instead of rubbing against a rock or a friend.
     else if (zone.now - ai.bestAt > STUCK_MS) return 'idle';
 
-    const dir = steerToward(zone.collision, move.x, move.z, ai.goalX, ai.goalZ, e.radius, ai.side, nearbySafe(zone, move.x, move.z));
+    const dir = steerToward(zone.collision, move.x, move.z, ai.goalX, ai.goalZ, girth(zone, e), ai.side, nearbySafe(zone, move.x, move.z));
     ai.side = dir.side;
     ai.wishX = dir.x;
     ai.wishZ = dir.z;

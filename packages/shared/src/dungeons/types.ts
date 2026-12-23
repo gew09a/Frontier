@@ -1,0 +1,267 @@
+import type { EnemyId } from '../data/enemies.ts';
+import type { TelegraphShape, School } from '../data/types.ts';
+import type { DungeonId } from './index.ts';
+
+/**
+ * A dungeon as data. Nothing here is code: the server plays it, the client draws it, and both work out
+ * the same ground from it (see ground.ts). docs/party.md explains how to write one.
+ *
+ * x east, z south, y up, in metres. yaw 0 looks south (+z), as everywhere.
+ */
+export type Pt = readonly [x: number, z: number];
+
+// ── The building ────────────────────────────────────────────────────────────────
+
+/** A convex piece of floor. All pieces together are where one can go; their common outline becomes the walls. */
+export interface FloorPiece {
+  room: string;
+  /** Corners, in either order. Convex. */
+  shape: readonly Pt[];
+  y: number;
+  /** A stair or slope: `y` at `from`, `to` at the other end. Runs along the straight line between the two points. */
+  ramp?: { from: Pt; to: Pt; y: number };
+  /** Raised or sunk with steps all round, this wide, instead of an edge. What is raised never cuts into what stands higher beside it. */
+  steps?: number;
+  /** What the steps begin at. Left out: the floor next to its first side. */
+  base?: number;
+  /** What it is paved with, when it is not what the room is. */
+  paving?: string;
+}
+
+export type RoofKind = /** Ribbed stone. */ 'vault' | /** Low and round. */ 'barrel' | /** Beams and boards. */ 'timber' | /** It has come down: beams, holes and daylight. */ 'broken' | 'open';
+export interface RoomDef {
+  id: string;
+  name: string;
+  /** How high above y = 0 the walls end. */
+  top: number;
+  roof: RoofKind;
+  /** Which walls, windows and light it gets (see the client's env/dungeon). */
+  style: string;
+  /** Which sheet of the map it is on, lowest first. */
+  storey: number;
+  /** For what is heard in it. */
+  sound?: string;
+}
+
+export type GateKind = 'great_door' | 'door' | 'portcullis' | 'bars' | /** A wall that is not one. */ 'secret' | /** Water too deep to walk into. */ 'deep' | 'rubble';
+/** Something that can bar the way. Shut, it is a wall both sides collide with; `deep` can be looked across. */
+export interface GateDef { id: string; kind: GateKind; x: number; z: number; /** Along the wall it stands in. */ yaw: number; /** Width and height of the opening. */ w: number; h: number; open?: boolean }
+
+export interface PoolDef {
+  id: string;
+  /** Convex pieces it covers. Floors that rise above the surface stay dry. */
+  shapes: readonly (readonly Pt[])[];
+  /** Named surfaces, heights above y = 0. */
+  levels: Readonly<Record<string, number>>;
+  start: string;
+  /** What colour it is, and whether something shines in it. */
+  look?: string;
+}
+
+/** Furniture: drawn, and stood in the way of. `h` as for colliders: from 1.6 on it hides whoever is behind it. */
+export interface PropDef { kind: string; x: number; z: number; yaw?: number; s?: number; /** Drawn only. */ soft?: boolean; /** Metres above the floor. */ lift?: number; /** Which of its looks. */ v?: number }
+
+// ── What one can use ────────────────────────────────────────────────────────────
+
+export type FixtureKind = 'lever' | 'wheel' | 'chest' | 'book' | 'bell' | 'shrine' | 'exit';
+export interface FixtureDef {
+  id: string;
+  kind: FixtureKind;
+  name: string;
+  x: number; z: number; yaw: number;
+  /** On the key prompt. */
+  verb: string;
+  /** How long it takes. 0: at once. */
+  ms: number;
+  /** Does nothing until this has happened (see Rule.on), and says so. */
+  needs?: string; else?: string;
+  /** Chests: a table in this dungeon's loot, for everyone by themselves. */
+  loot?: string;
+  /** Books and shrines: what is read. */
+  text?: string;
+  /** Can be used again and again. */
+  again?: boolean;
+  /** Not there before this has happened. */
+  waits?: string;
+  /** Effect it leaves on whoever uses it. */
+  aura?: string;
+}
+
+// ── Who lives there ─────────────────────────────────────────────────────────────
+
+export interface PackMember { enemy: EnemyId; dx: number; dz: number; level?: number; /** Only there when at least this many players are. */ from?: number }
+export interface PackDef {
+  id: string;
+  room: string;
+  x: number; z: number; yaw?: number;
+  /** Touch one, fight all. */
+  members: readonly PackMember[];
+  /** Walks back and forth along these points, together. */
+  path?: readonly Pt[];
+  /** Other packs that come running with it. */
+  linked?: readonly string[];
+  /** Not there before this has happened. */
+  waits?: string;
+  /** Strolls about this far from its place. */
+  roam?: number;
+}
+
+export interface TrapDef {
+  id: string;
+  kind: 'jet' | 'flame' | 'spikes';
+  shape: TelegraphShape;
+  x: number; z: number; yaw: number;
+  /** The clock: every `everyMs` it threatens for `warnMs` and then goes off for `onMs`. Runs from the moment the copy was made. */
+  everyMs: number; warnMs: number; onMs: number; offsetMs: number;
+  /** Share of full health, each time. */
+  hurt: number;
+  /** Quiet from this event on. */
+  until?: string;
+}
+
+// ── What happens ────────────────────────────────────────────────────────────────
+
+/** A number that depends on how many players there are: for one, for three, for five. In between it is worked out. */
+export type PerPlayers = number | readonly [one: number, three: number, five: number];
+
+/** Things that move across a room and hurt whoever they touch. Position is a pure function of time, so everybody sees the same. */
+export interface HazardDef {
+  id: string;
+  name: string;
+  school: School;
+  /** What touches: a line lies across its way, centred. A ring grows from `inner` size on. */
+  shape: { k: 'bar'; w: number; d: number } | { k: 'disc'; r: number } | { k: 'ring'; from: number; to: number; thick: number } | { k: 'arm'; len: number; thick: number };
+  /** Share of full health. */
+  hurt: number;
+  /** Whoever is in the air when it passes is not touched. */
+  jump?: boolean;
+  /** Effect left on whoever it touches. */
+  aura?: string;
+  /** Pushes along its way, metres. */
+  shove?: number;
+  /** For drawing. */
+  look: 'tide' | 'toll' | 'pages' | 'barrel' | 'light';
+}
+export interface HazardRun {
+  /** Id of a HazardDef. */
+  hazard: string;
+  /** From a mark, along a way, or round about. Bars look along `yaw`. */
+  at: string; to?: string;
+  /** For arms: turns, positive is clockwise from above. */
+  turns?: number;
+  seconds: PerPlayers;
+  /** After it has been announced; meanwhile it is drawn where it will start. */
+  warnMs: number;
+  delayMs?: number;
+}
+
+export type Act =
+  | { t: 'gate'; id: string; open: boolean }
+  | { t: 'water'; pool: string; level: string; seconds: number }
+  /**
+   * The water is the blow. The boss casts `abil`, meanwhile the surface goes to `warn` and lights up; when the
+   * cast ends it stands at `to`, and whoever has wet feet then gets the effects. After that it goes `back`.
+   */
+  | { t: 'flood'; pool: string; abil: string; warn: string; to: string; back: string; backSeconds: number }
+  /** Whoever is talking: the boss, in fights. */
+  | { t: 'say'; text: string }
+  /** In big letters, for everybody inside. */
+  | { t: 'banner'; text: string }
+  | { t: 'checkpoint'; id: string }
+  | { t: 'pack'; id: string }
+  /** Adds, at these marks in turn. */
+  | { t: 'summon'; enemy: EnemyId; count: PerPlayers; at: readonly string[]; /** Do not fight, but have to be dealt with. */ idle?: boolean }
+  /** The boss uses this ability now, whatever its cooldown says. */
+  | { t: 'cast'; abil: string }
+  /** Warnings out of nowhere: at marks, or under players. */
+  | { t: 'warn'; abil: string; at: readonly string[] | 'players'; /** How many of them; left out: all. */ count?: PerPlayers; staggerMs?: number }
+  | { t: 'hazard'; runs: readonly HazardRun[] }
+  /** One of these at random. For patterns that must not be learnt by heart. */
+  | { t: 'oneOf'; acts: readonly (readonly Act[])[] }
+  | { t: 'aura'; aura: string; on: 'boss' | 'players' }
+  | { t: 'unaura'; aura: string }
+  /** The boss walks to a mark and stays there for a while, or until told otherwise. */
+  | { t: 'go'; mark: string; ms: number }
+  /** For adds and packs: everybody of this kind, gone. */
+  | { t: 'dismiss'; enemy: EnemyId }
+  | { t: 'wait'; ms: number };
+
+/**
+ * `on`: `boss:<id>:start|reset|down`, `use:<fixture>`, `pack:<id>:down`, `pool:<id>:<level>` (it has got there),
+ * `enter:<room>`, `adds:<enemy>:down` (the last of those called up has fallen), or a word of one's own. Several, separated by `+`: when all of them have happened.
+ */
+export interface Rule { on: string; do: readonly Act[] }
+
+export interface PhaseDef {
+  /** Begins when health falls to this share. The first one: 1. */
+  below: number;
+  /** Once, on entering. */
+  enter?: readonly Act[];
+  /** Instead of what the enemy usually does. */
+  abilities?: readonly string[];
+  gapMs?: readonly [number, number];
+  /** Again and again while it lasts. */
+  every?: readonly { ms: PerPlayers; first: number; do: readonly Act[] }[];
+}
+export interface BossDef {
+  id: string;
+  enemy: EnemyId;
+  room: string;
+  x: number; z: number; yaw: number;
+  /** Optional ones do not count toward the end. */
+  optional?: boolean;
+  /** The last one: the dungeon is over when it falls. */
+  last?: boolean;
+  /** Rooms the fight may spread over, when it is not just the one. */
+  arena?: readonly string[];
+  /** Gates that shut when everybody is in, and open again after. */
+  seals?: readonly string[];
+  phases: readonly PhaseDef[];
+  /** After this long it stops being a fair fight. */
+  enrageMs: PerPlayers;
+  /** Per named item: chance for each player by themselves. */
+  loot: string;
+  /** Not there before this has happened. */
+  waits?: string;
+  /** A charge that ends beside one of these marks ends badly for whoever charged. */
+  crash?: { abil: string; at: readonly string[]; within: number; aura: string; say?: string };
+}
+
+/** What one player finds in a box or on a boss: a table of items/tables.ts, coins, and things for the purse. */
+export interface DungeonLoot {
+  table: string;
+  /** Item level the table works from. */
+  level: number;
+  coins: readonly [number, number];
+  goods?: readonly (readonly [string, number])[];
+}
+
+export interface CheckpointDef { id: string; name: string; x: number; z: number; yaw: number }
+
+export interface DungeonDef {
+  id: DungeonId;
+  name: string;
+  /** Said when one walks in. */
+  blurb: string;
+  /** Said when the last boss is down. */
+  ending: string;
+  levels: readonly [number, number];
+  /** Where on the continent it is (Site.id), and where people stand after coming out, from the site. */
+  site: string;
+  rooms: readonly RoomDef[];
+  floors: readonly FloorPiece[];
+  gates: readonly GateDef[];
+  pools: readonly PoolDef[];
+  props: readonly PropDef[];
+  fixtures: readonly FixtureDef[];
+  packs: readonly PackDef[];
+  traps: readonly TrapDef[];
+  bosses: readonly BossDef[];
+  hazards: readonly HazardDef[];
+  rules: readonly Rule[];
+  /** Named places for scripts. */
+  marks: Readonly<Record<string, { x: number; z: number; yaw?: number }>>;
+  /** The first one is where one comes in. */
+  checkpoints: readonly CheckpointDef[];
+  loot: Readonly<Record<string, DungeonLoot>>;
+}

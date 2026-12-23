@@ -25,9 +25,10 @@ const finite = (o: THREE.Object3D): boolean => { let ok = true; o.updateMatrixWo
 
 describe('everybody in Briarvale has a body of their own', () => {
   it('registers every enemy, look and thing by its exact id', () => {
-    for (const id of [...enemies, ...looks, ...things]) expect(KNOWN_CHARACTERS, id).toContain(id);
-    const own = new Set([...enemies, ...looks, ...things].map((id) => definitionFor(id, 'enemy')));
-    expect(own.size).toBe(enemies.length + looks.length + things.length);
+    for (const id of [...enemies.map(bodyOf), ...looks, ...things]) expect(KNOWN_CHARACTERS, id).toContain(id);
+    // Those that borrow somebody else's body say so in the data; everybody else has one of their own.
+    const plain = enemies.filter((id) => bodyOf(id) === id), own = new Set([...plain, ...looks, ...things].map((id) => definitionFor(id, 'enemy')));
+    expect(own.size).toBe(plain.length + looks.length + things.length);
     expect(VALE_GUARDS.length).toBeGreaterThan(0);
     expect(KNOWN_CHARACTERS).toContain('guard');
   });
@@ -39,7 +40,8 @@ describe('everybody in Briarvale has a body of their own', () => {
   });
 
   it('stays inside the triangle budget', () => {
-    for (const id of enemies) expect(triangles(make(id, 'enemy').object), id).toBeLessThanOrEqual(ENEMIES[id].rank === 'normal' ? 4600 : 9000);
+    // Borrowed bodies have budgets of their own (beasts-bodies.test.ts, monsters.test.ts).
+    for (const id of enemies) expect(triangles(make(id, 'enemy').object), id).toBeLessThanOrEqual(ENEMIES[id].rank !== 'normal' ? 9000 : bodyOf(id) === id ? 4600 : 7000);
     for (const id of looks) expect(triangles(make(id, 'npc').object), id).toBeLessThanOrEqual(3600);
     for (const id of things) expect(triangles(make(id, 'object').object), id).toBeLessThanOrEqual(3600);
   });

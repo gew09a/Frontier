@@ -14,6 +14,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=strip&unit=brute&anim=slam&from=0&to=0.6[&n=6][&yaw=60]
  *   ?mode=env&cam=game|spawn|entry|arena|south|west|east|high|top[&units=1|fight|entry]
  *   ?node=…, ?mode=tiers, ?mode=fly, ?mode=build   the frontier; see world-mode.ts
+ *   ?mode=hall&at=nave|crossing|…                         a dungeon from inside; see hall-mode.ts
  *   ?mode=vale&at=town|farm|…, ?mode=valekit&list=inn:0   Briarvale; see vale-mode.ts
  *   ?mode=cells&cells=unit~anim~t~yaw~pitch~size;…  contact sheets and motion strips; see cells-mode.ts
  *   ?mode=continent&at=hollowdown[&h=300]        the big land; see continent-mode.ts
@@ -123,6 +124,8 @@ if (mode === 'unit') {
 } else if (['node', 'tiers', 'fly', 'build', 'kinds', 'damage'].includes(mode)) {
   const { worldScene } = await import('./world-mode.ts');
   worldScene({ q, scene, camera, renderer });
+} else if (mode === 'hall') {
+  (await import('./hall-mode.ts')).hallScene({ q, scene, camera, renderer });
 } else if (mode === 'cells') {
   (await import('./cells-mode.ts')).cellScene(q, renderer);
   Object.assign(window, { __tiled: true });
