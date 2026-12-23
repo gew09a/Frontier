@@ -73,18 +73,21 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   const wantedBy = errands();
   /** What the next of a kind will be called. Pages and carved stones are parts of a set: a number that has become free is missing there. */
   const numberFor = (k: FindKindId): number => { if (k !== 'page' && k !== 'stone') return (next.get(k) ?? 0) + 1; for (let n = 1; ; n++) if (!rows.some((r) => r[0] === k && r[1] === n)) return n; };
+  /** How deep it is where the float lies, 0 on land and in fire. */
+  const wetAt = (x: number, z: number, yaw: number): number => { const w = waterAt(x + Math.sin(yaw) * 2.9, z + Math.cos(yaw) * 2.9); return w && w.kind !== 'lava' ? w.depth : 0; };
   /** The nearest bank from which a line reaches the water, not far above it, looking out: for fishing. */
   const bankAt = (x: number, z: number, apart = 64): { x: number; z: number; yaw: number } | null => {
     let best: { x: number; z: number; yaw: number } | null = null, least = Infinity;
     for (let r = 0; r <= 44 && r < least; r += 2) for (let i = 0; i < (r ? 24 : 1); i++) {
       const cx = tenth(x + Math.sin(i * 0.2618) * r), cz = tenth(z + Math.cos(i * 0.2618) * r);
-      if (waterAt(cx, cz) || regionAt(cx, cz) !== region || contSlope(cx, cz, 2) > 0.7 || shut(cx, cz) || !reach(cx, cz, 3) || (apart && !far(cx, cz, apart))) continue;
+      if (waterAt(cx, cz) || regionAt(cx, cz) !== region || contSlope(cx, cz, 2) > 1 || shut(cx, cz) || !reach(cx, cz, 3) || (apart && !far(cx, cz, apart))) continue;
       for (let a = 0; a < 16; a++) { const yaw = a * 0.3927, w = waterAt(cx + Math.sin(yaw) * 2.9, cz + Math.cos(yaw) * 2.9); if (!w || w.kind === 'lava' || w.depth < 0.2) continue; const cost = r + 14 * Math.max(0, contHeight(cx, cz) - w.level - 0.5) - Math.min(w.depth, 1.5); if (cost < least) { least = cost; best = { x: cx, z: cz, yaw: Math.round(yaw * 100) / 100 }; } }
     }
     return best;
   };
   const put = (k: FindKindId, x: number, z: number, n?: number, yaw?: number): boolean => {
-    if (k === 'fishing') { const b = bankAt(x, z); if (!b) return false; ({ x, z, yaw } = b); }
+    // One that lies well stays: a better bank can always be found, and then it would wander from run to run.
+    if (k === 'fishing' && !(yaw !== undefined && !waterAt(x, z) && wetAt(x, z, yaw) >= 0.2)) { const b = bankAt(x, z); if (!b) return false; ({ x, z, yaw } = b); }
     const num = n ?? numberFor(k);
     next.set(k, Math.max(next.get(k) ?? 0, num));
     rows.push([k, num, tenth(x), tenth(z), yaw ?? frontOf(k, x, z), wildLevelAt(region, x, z)]);
@@ -111,7 +114,8 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
       const [k, n] = name.split('_') as [FindKindId, string], was = old.find((r) => r[0] === k && r[1] === Number(n));
       if (!FIND_KINDS[k] || rows.some((r) => r[0] === k && r[1] === Number(n))) continue;
       if (!was || k === 'raft' || k === 'rope') { console.log(`  ${region}: a quest names ${name}, and there is none`); continue; }
-      const to = [...around(was[2], was[3], 420)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
+      let to: Spot | undefined;
+      for (const [r, closer] of [[420, 1], [900, 0.6], [1600, 0.3]] as const) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s, closer) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
       if (to) { put(k, to.x, to.z, Number(n)); console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m, a quest names it`); } else console.log(`  ${region}: a quest names ${name}, and it has nowhere to go`);
     }
   }

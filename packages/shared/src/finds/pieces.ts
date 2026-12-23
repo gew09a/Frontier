@@ -98,7 +98,8 @@ export interface Seat { y: number; /** Rise per metre along its own x and z. */ 
 export function spanOf(s: Structure): { hx: number; hz: number } { const r = REACH[s.kind], b = r ? { hx: r * s.s, hz: r * s.s } : sizeOf(s.kind, s.s); return { hx: Math.max(0.3, b.hx), hz: Math.max(0.3, b.hz) }; }
 export function seatOf(s: Structure): Seat | null {
   if (s.kind === 'f_raft') return { y: (waterAt(s.x, s.z)?.level ?? contHeight(s.x, s.z)) + 0.02, lean: 0, tilt: 0 };
-  if (s.kind === 'f_rod') return { y: contHeight(s.x, s.z), lean: 0, tilt: 0 };
+  // The rod leans out over the bank, as far as the bank falls away.
+  if (s.kind === 'f_rod') return { y: contHeight(s.x, s.z), lean: 0, tilt: Math.max(-0.6, Math.min(0.1, contHeight(s.x + Math.sin(s.yaw) * 0.8, s.z + Math.cos(s.yaw) * 0.8) - contHeight(s.x, s.z)) / 0.8) };
   if (LEVEL.has(s.kind)) return null;
   const { hx, hz } = spanOf(s), c = Math.cos(s.yaw), n = Math.sin(s.yaw), h = (x: number, z: number): number => contHeight(s.x + x * c + z * n, s.z - x * n + z * c);
   const e = h(hx, 0), w = h(-hx, 0), f = h(0, hz), k = h(0, -hz), rise = (d: number): number => Math.max(-0.9, Math.min(0.9, d));
