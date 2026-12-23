@@ -48,6 +48,14 @@ Style `<type>_<make>` or, with a name, an entry in `weapons/named.ts`. Weapons a
 
 `createDoll(canvas, { classId, seed, looks, yaw?, ready?, drag? })` in `outfits/doll.ts`: `setLooks`, `setWho`, `turn`, `resize`, `dispose`. `seed` is `hashString(name)`. It draws itself, 30 times a second, only while the canvas is on the page; mouse and arrow keys turn it. The character window uses it through `render/portrait.ts`.
 
+## In the saddle
+
+How somebody rides follows from the same grip: `RIDING` in `clips/ride.ts`, handed over as `AnimSet.saddle`. Skirts swing out with the thighs (`seated` in `secondary.ts`). To look at it: `?mode=cells&cells=mage%2Bmainhand/wand_runed/storm@mount_wyvern~cruise~0.3~50~8~2.3`.
+
+## What a crowd costs
+
+Thirty strangers in thirty different outfits (`?mode=wear&crowd=30`): one mesh and one material each, about 6,300 triangles, 16.5 MB together, 0.4 ms per picture to pose them all. Dressing one of them the first time takes about 23 ms of processor time, in parts of which 99 of 100 are shorter than 2.5 ms.
+
 ## Preview
 
 `/preview.html?mode=wear` and
@@ -64,6 +72,7 @@ Style `<type>_<make>` or, with a name, an entry in `weapons/named.ts`. Weapons a
 ## Decisions
 
 - Three bodies with the same joints in the same order. So one garment fits all, and changing clothes never touches the skeleton.
+- Things found one by one never match, so the chest leads: the other clothes lean a third of the way toward its colours (`beside()`); trim, light, cloak and weapons stay what they are.
 - Rings, neck and trinkets are never drawn.
 - A two-hander hides whatever the off hand holds. A bow without a quiver gets a plain one.
 - The off hand of a mage always casts: wand, orb, tome and dagger share one set of clips.
