@@ -5,6 +5,7 @@ import { hashString, mulberry32 } from '../rng.ts';
 import { TIMBER, WOODED, cornersOf, facing, fell, paper, wallRound, type Gate } from './layoutGround.ts';
 import { approach, banners, cages, captain, clutter, hearth, near, squad, tents, tread, type HoldPlace, type Sheet } from './layoutParts.ts';
 import { stronghold, works } from './layoutBrick.ts';
+import { theKiln } from './layoutKiln.ts';
 import type { HoldKind, HoldLayout, HoldPerson } from './types.ts';
 
 export type { HoldPlace } from './layoutParts.ts';
@@ -109,8 +110,8 @@ const AFTER: Readonly<Partial<Record<StructureKind, readonly [StructureKind | nu
 const PATCHED: Readonly<Partial<Record<StructureKind, readonly [StructureKind, number]>>> = { host_palisade: ['host_palisade_burnt', 0.24], host_tower: ['host_tower_burnt', 0.35], host_tent: ['host_tent_burnt', 0.5], host_wall: ['host_wall_broken', 0.2], host_engine: ['host_engine_burnt', 0.7] };
 const FOLK = ['folk_farmer', 'folk_miner', 'folk_warden', 'folk_trapper', 'folk_huntress', 'folk_farmwife', 'folk_smith'] as const;
 
-const PLANS: Readonly<Partial<Record<HoldKind, (s: Sheet) => void>>> = { watch, camp, toll, fort, works, stronghold };
-export const LAID_OUT: readonly HoldKind[] = ['watch', 'camp', 'toll', 'works', 'fort', 'stronghold'];
+const PLANS: Readonly<Partial<Record<HoldKind, (s: Sheet) => void>>> = { watch, camp, toll, fort, works, stronghold, kiln: theKiln };
+export const LAID_OUT: readonly HoldKind[] = ['watch', 'camp', 'toll', 'works', 'fort', 'stronghold', 'kiln'];
 
 const kept = new Map<string, HostLayout>();
 /** Forget everything: another land has been put in place. */

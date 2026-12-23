@@ -6,10 +6,11 @@ import type { KitEntry } from '../structures.ts';
 import { AFTER_KIT } from './after.ts';
 import { BRICK_KIT } from './brick.ts';
 import { CAMP_KIT } from './camp.ts';
+import { KILN_KIT } from './kiln.ts';
 import { TIMBER_KIT } from './timber.ts';
 
 /** What the Host builds, what it leaves behind, and what is put up in its place. */
-const MADE: Readonly<Partial<Record<HostStructureKind, KitEntry>>> = { ...TIMBER_KIT, ...CAMP_KIT, ...AFTER_KIT, ...BRICK_KIT };
+const MADE: Readonly<Partial<Record<HostStructureKind, KitEntry>>> = { ...TIMBER_KIT, ...CAMP_KIT, ...AFTER_KIT, ...BRICK_KIT, ...KILN_KIT };
 
 /** Something of the right size where a model is still missing. */
 function plain(k: HostStructureKind): Prop {
