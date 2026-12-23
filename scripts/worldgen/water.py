@@ -145,7 +145,20 @@ def resample(cols, step):
     return [np.interp(t, s, c) for c in cols]
 
 
-def lines(net, paths, ground, under, cell, kind='river', area=None, wide=None):
+def seaward(x, z, lv, hw, coast, cell):
+    """A mouth lies out in the water, not on the beach."""
+    n = len(x) - 1
+    k = max(0, n - 5)
+    dx, dz = x[n] - x[k], z[n] - z[k]
+    m = np.hypot(dx, dz) + 1e-6
+    for _ in range(12):
+        if sample(coast, x[-1:], z[-1:], cell)[0] < -22:
+            break
+        x, z, lv, hw = np.r_[x, x[-1] + 8 * dx / m], np.r_[z, z[-1] + 8 * dz / m], np.r_[lv, 0.0], np.r_[hw, hw[-1] * 1.05]
+    return x, z, lv, hw
+
+
+def lines(net, paths, ground, under, coast, cell, kind='river', area=None, wide=None):
     """Stems as rivers one can draw: cut at lakes, bends rounded, meanders where the land is flat, falls where it breaks off."""
     n = ground.shape[0]
     lake, areas, levels, wide = under.ravel(), (net['area'] if area is None else area).ravel(), net['level'].ravel(), wide or width
@@ -167,6 +180,8 @@ def lines(net, paths, ground, under, cell, kind='river', area=None, wide=None):
             x, z, lv, hw, own = resample([x, z, lv, hw, np.arange(len(c), dtype=float)], 8)
             x, z = meander(x, z, lv, hw, ground, cell, sid)
             lv = steps(x, z, np.minimum.accumulate(np.maximum(lv, lv[-1])))
+            if lv[-1] < 0.05 and int(c[-1]) not in placed:
+                x, z, lv, hw = seaward(x, z, lv, hw, coast, cell)
             for q, ci in enumerate(c):
                 j = min(len(own) - 1, int(np.searchsorted(own, q)))
                 placed.setdefault(int(ci), (x[j], z[j], lv[j]))
@@ -286,6 +301,13 @@ def paint(rivers, shape, cell, keys=('level', 'half')):
         table[lab[zz, xx]] = v[zz, xx]
         out.append(table[lab])
     return d * cell, out
+
+
+def shores(ground, lakes, under, cell):
+    """A lake needs a rim: thirty metres of land a little higher than itself, and then gently down. Rivers cut through it by themselves."""
+    d, (level,) = paint_cells(under > 0, [np.array([0.0] + [l['level'] for l in lakes], np.float32)[under]], cell)
+    rim = level + 0.4 - 0.09 * np.maximum(d - 32, 0)
+    return np.where((under == 0) & (d < 90), np.maximum(ground, rim), ground).astype(np.float32)
 
 
 def paint_cells(mask, vals, cell):

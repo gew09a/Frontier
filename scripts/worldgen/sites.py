@@ -17,6 +17,7 @@ class Ground:
         self.taken = []
         self.clear = np.full(h.shape, 1e9, np.float32)  # metres to the nearest place, counted from half way out of it
         self.memo = {}
+        self.foot = np.ones(h.shape, bool)
         gz, gx = np.gradient(h, 10.0)
         self.slope = np.hypot(gx, gz)
 
@@ -36,7 +37,7 @@ class Ground:
         s = max(1.0, r / 10 * 0.62) * 10
         mean = blur(h, s, 10)
         rough = np.sqrt(np.maximum(blur(h * h, s, 10) - mean * mean, 0))
-        ok = deep & (self.under[win] == 0) & (self.coast[win] > r * 0.9 + 12) & (d - half > min(r * 0.62, 70) + 5) & (self.clear[win] > gap) & (mean > self.level[win] + 1.2 * (d < 60 + r))
+        ok = deep & self.foot[win] & (self.under[win] == 0) & (self.coast[win] > r * 0.9 + 12) & (d - half > min(r * 0.62, 70) + 5) & (self.clear[win] > gap) & (mean > self.level[win] + 1.2 * (d < 60 + r))
         s = score[win] - rough * (30.0 / (r + 12)) * 1.6 * flat
         xs, zs = self.xs[win], self.zs[win]
         o = ok
@@ -52,6 +53,9 @@ class Ground:
         i = int(np.argmax(np.where(o, s, -1e9)))
         return float(xs.flat[i]), float(zs.flat[i])
 
+    def still_good(self, q, region):
+        return self.region[q] == P.REGIONS.index(region) + 1 and self.under[q] == 0 and self.d[q] > self.half[q] + 5 and self.coast[q] > 5 and self.foot[q]
+
     def take(self, **site):
         self.taken.append(site)
         self.clear = np.minimum(self.clear, np.hypot(self.xs - site['x'], self.zs - site['z']) - site['r'] * 0.5)
@@ -59,7 +63,7 @@ class Ground:
 
 
 def level(h, site, cell):
-    """The ground under a place: a leaning plane with a little of the old unevenness, running out raggedly."""
+    """The ground under a place: a leaning plane with a little of the old unevenness, running out raggedly. Changes `h`."""
     n = h.shape[0]
     r = site['r']
     far = r * 2.4 + 45
@@ -81,10 +85,9 @@ def level(h, site, cell):
     rr = np.hypot(u / 1.22, v) / r * (1 + 0.55 * fbm(xs, zs, SEED + seed % 9999, r * 1.6 + 22, 3))
     rr = np.minimum(rr, d / r * 1.0) if r < 30 else np.minimum(rr, d / (r * 0.98))
     w = 1 - smooth(1.0, 1.0 + max(0.75, 34 / r), rr)
-    out = h.copy()
-    out[win] = old + (plane + 0.10 * np.clip(old - plane, -8, 8) - old) * w
+    h[win] = old + (plane + 0.10 * np.clip(old - plane, -8, 8) - old) * w
     site['y'] = float(c)
-    return out
+    return h
 
 
 def hash_of(s):

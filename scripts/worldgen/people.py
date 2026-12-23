@@ -1,4 +1,9 @@
 """Settlements, roads between them, and everything that lies along those."""
+import functools
+import json
+import os
+
+import cv2
 import numpy as np
 
 import countries as C
@@ -6,8 +11,11 @@ import places as P
 import roads as W
 import sites as T
 import water as H
-from native import fbm
+from native import fbm, reach
 from relief import HALF, SEED, blur, smooth
+
+
+LOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sites.lock.json')
 
 
 def ten(a):
@@ -19,17 +27,29 @@ def at_ten(p):
 
 
 def settle_all(g, w, say):
-    h5, coast = w['h'], ten(g['coast'])
+    h5, coast = w['h'].copy(), ten(g['coast'])
     d, half, level = ten(w['d']), ten(w['half']), ten(w['level'])
     still = np.maximum(ten(w['under']), ten(w['pool']) * (ten(h5) < 0.3 + pool_level(w)).astype(np.uint8))
+    d_still, l_still = still_water(w, h5)
     lie = C.Lie(ten(h5), coast, d, half)
     region, cost = C.regions(lie)
     land = T.Ground(ten(h5), region, d, half, level, still, coast)
     sites, at = [], {}
 
+    lock = json.load(open(LOCK)) if os.path.exists(LOCK) else {}
+
     def settle(id, kind, reg, r, name, gap, score, wish=None, within=420.0, flat=1.0):
         nonlocal h5
-        p = land.find(reg, r, gap, score, wish, within, flat)
+        p = None
+        if id in lock:
+            # Others have built on it: it stays where it is, unless the land there has gone.
+            x, z, r0 = lock[id]
+            q = at_ten(dict(x=x, z=z))
+            if land.still_good(q, reg):
+                p, r = (x, z), r0
+            else:
+                say('  moved:', id)
+        p = p or land.find(reg, r, gap, score, wish, within, flat)
         if not p:
             say('  no room for', id)
             return None
@@ -37,11 +57,11 @@ def settle_all(g, w, say):
         least = -1e9
         if d[q] < r + 60:
             least = float(level[q] + 1.0)
-        if w['pool'][::2, ::2][q]:
-            least = max(least, float(pool_level(w)[q] + 0.8))
+        if ten(d_still)[q] < r + 30:
+            least = max(least, float(ten(l_still)[q] + 0.8))
         s = land.take(id=id, kind=kind, region=reg, x=p[0], z=p[1], yaw=0.0, r=r, name=name, least=least)
         h5 = T.level(h5, s, 5.0)
-        land.h = ten(h5)
+        land.h = np.ascontiguousarray(ten(h5))
         sites.append(s)
         at[id] = s
         return s
@@ -55,33 +75,37 @@ def settle_all(g, w, say):
     hot = np.zeros(land.h.shape, np.float32)
     dl, _ = H.paint([r for r in w['rivers'] if r['kind'] == 'lava'], land.h.shape, 10.0)
     hot += 14 * (1 - smooth(10, 60, dl))
-    extra = W.costs(land.h, d, half, still, coast, 0.9 * (ten(w['pool']) > 0) + 5 * chasm + hot)
+    extra = W.costs(land.h, d, half, still, ten(d_still), coast, 0.9 * (ten(w['pool']) > 0) + 5 * chasm + hot)
     paths = W.lay(land.h, extra, at, P.LINKS)
-    lines, bridges = W.draw(paths, h5, w['rivers'])
-    h5, d_road = W.cut(h5, lines, w['d'], w['half'])
+    lines, bridges = W.draw(paths, h5, w['rivers'], w['d'], w['half'], w['level'], d_still, l_still)
+    h5, d_road, l_road = W.cut(h5, lines, w['d'], w['half'])
     say(f"{len(lines)} roads, {sum(H.along(r['x'], r['z'])[-1] for r in lines) / 1000:.0f} km, {len(bridges)} bridges")
     land.h, road10 = ten(h5), ten(d_road)
+    land.foot = on_foot(h5, d_road, l_road, w, g['coast'], at['briarvale_gate'])
     beside = lambda a, b: smooth(a * 0.5, a, road10) * (1 - smooth(b, b * 2.5, road10))
     for id, reg, x, z, name in P.DUNGEONS:
         settle(id, 'dungeon', reg, 26, name, 160, 1.0 * beside(60, 260) + (0.9 * near_water if id == 'drowned_abbey' else 0), (x, z))
     clear = smooth(8, 30, road10) - 1
     marks = Marks(lie, land, w, g, road10)
+    for_camps = 1.5 * beside(50, 220) + 3 * clear + 0.5 * near_water
+    for_ruins = 0.8 * beside(60, 420) + 3 * clear + 0.7 * marks.top
+    for_homes = 1.6 * near_water + 0.8 * beside(80, 300) + 4 * clear
     for reg, (camps, ruins, sights) in P.NAMES.items():
         for i, (name, hint) in enumerate(sights):
-            settle(f'{reg}_landmark_{i + 1}', 'landmark', reg, 14, name, 200, marks.score(hint) + 3 * clear, None, flat=0.25)
+            settle(f'{reg}_landmark_{i + 1}', 'landmark', reg, 14, name, 200, marks.score(hint, name if hint == 'lake' else '') + 3 * clear, None, flat=0.25)
         for i, name in enumerate(camps):
-            settle(f'{reg}_camp_{i + 1}', 'camp', reg, 20, name, 230, 1.5 * beside(50, 220) + 3 * clear + 0.5 * near_water + 0.5 * marks.dice(i))
+            settle(f'{reg}_camp_{i + 1}', 'camp', reg, 20, name, 230, for_camps + 0.5 * marks.dice(i))
         for i, name in enumerate(ruins):
-            settle(f'{reg}_ruin_{i + 1}', 'ruin', reg, 20, name, 230, 0.8 * beside(60, 420) + 3 * clear + 0.7 * marks.top + 0.5 * marks.dice(i + 5))
+            settle(f'{reg}_ruin_{i + 1}', 'ruin', reg, 20, name, 230, for_ruins + 0.5 * marks.dice(i + 5))
         for i in range(3 if reg in ('hollowdown', 'dawnreach', 'elderwood', 'highmarch', 'amberveldt', 'sunscar', 'jadewater', 'frostmere') else 2):
             for size in (72 - 8 * i, 52, 44):
-                if settle(f'{reg}_founding' if i == 0 and reg == 'hollowdown' else f'{reg}_founding_{i + 1}', 'founding', reg, size, '', 520 if size > 50 else 380, 1.6 * near_water + 0.8 * beside(80, 300) + 4 * clear):
+                if settle(f'{reg}_founding' if i == 0 and reg == 'hollowdown' else f'{reg}_founding_{i + 1}', 'founding', reg, size, '', 520 if size > 50 else 380, for_homes):
                     break
     for of, name in P.HARBOURS:
         if of in at:
             s = at[of]
             far = np.hypot(land.xs - s['x'], land.zs - s['z'])
-            ok = (coast > 6) & (coast < 26) & (land.h > 0.4) & (land.h < 9) & (region == P.REGIONS.index(s['region']) + 1) & (land.under == 0) & (far > s['r'] * 0.7) & (d > half + 14)
+            ok = (coast > 6) & (coast < 26) & (land.h > 0.4) & (land.h < 9) & (region == P.REGIONS.index(s['region']) + 1) & (land.under == 0) & (far > s['r'] * 0.7) & (far < 750) & (lie.slope < 0.25) & (d > half + 14)
             if ok.any():
                 i = int(np.argmin(np.where(ok, far + 12 * land.h, 1e9)))
                 h = dict(id=f'{of}_harbour', kind='harbour', region=s['region'], x=float(land.xs.flat[i]), z=float(land.zs.flat[i]), yaw=0.0, r=12, name=name, least=1.2)
@@ -99,6 +123,9 @@ def settle_all(g, w, say):
             k += 1
             sites.append(dict(id=f'waystone_{k}', kind='waystone', region=P.REGIONS[region[q] - 1], x=s['x'], z=s['z'], yaw=s['yaw'], r=5, name=''))
     face(sites, road10, coast)
+    if not lock or os.environ.get('WORLDGEN_RELOCK'):
+        with open(LOCK, 'w') as f:
+            json.dump({s['id']: [s['x'], s['z'], s['r']] for s in sites if s['kind'] not in ('bridge', 'waystone')}, f, indent=0)
     say(len(sites), 'sites')
     built = np.zeros(land.h.shape, np.float32)
     for s in sites:
@@ -106,9 +133,29 @@ def settle_all(g, w, say):
     return dict(h=h5, region=region, cost=cost, sites=sites, roads=lines, d_road=road10, built=built)
 
 
+def on_foot(h5, d_road, l_road, w, coast, gate):
+    """What one can walk to from the gate, on the 10 m grid. Nothing is placed anywhere else."""
+    path = d_road < 2.5
+    deep = ((w['d'] < w['half']) & (w['half'] > 6.2)) | ((w['under'] > 0) & (h5 < pool_table(w)[w['under']] - 1.2)) | ((coast <= 0) & (h5 < -1.2))
+    hot = np.isin(w['under'], [i + 1 for i, l in enumerate(w['lakes']) if l['kind'] == 'lava']) | ((w['fire'] > 0) & (w['d'] < w['half'] + 6))
+    seen = reach(np.where(path, l_road, h5), (deep | hot) & ~path, 5.0, ((gate['x'] + HALF) / 5, (gate['z'] + HALF) / 5), 0.95)
+    return cv2.erode(ten(seen), np.ones((3, 3), np.uint8)) > 0
+
+
+def still_water(w, h5):
+    """Metres to the nearest lake or pool, and how high it stands."""
+    table = pool_table(w)
+    id_ = np.where(w['under'] > 0, w['under'], np.where(h5 < table[w['pool']], w['pool'], 0))
+    d, (level,) = H.paint_cells(id_ > 0, [table[id_]], 5.0)
+    return d, level
+
+
+def pool_table(w):
+    return np.array([-99.0] + [l['level'] for l in w['lakes']], np.float32)
+
+
 def pool_level(w):
-    table = np.array([-99.0] + [l['level'] for l in w['lakes']], np.float32)
-    return table[ten(w['pool'])]
+    return pool_table(w)[ten(w['pool'])]
 
 
 def face(sites, road10, coast):
@@ -132,16 +179,21 @@ class Marks:
         self.top = np.clip((h - blur(np.maximum(h, 0), 200, 10)) / 20, -1, 1.5)
         self.seen = 0.6 * (1 - smooth(150, 700, road10))
 
+    @functools.cache
     def dice(self, k):
         return 2 * fbm(self.land.xs, self.land.zs, SEED + 500 + k * 7, 700, 3)
 
     def near(self, pts, wide):
         out = np.zeros(self.land.h.shape, np.float32)
+        k, n = int(wide * 2.6 / 10), out.shape[0]
         for x, z, v in pts:
-            out = np.maximum(out, v * np.exp(-((self.land.xs - x) ** 2 + (self.land.zs - z) ** 2) / wide ** 2))
+            r, c = at_ten(dict(x=x, z=z))
+            win = np.s_[max(0, r - k):min(n, r + k + 1), max(0, c - k):min(n, c + k + 1)]
+            out[win] = np.maximum(out[win], v * np.exp(-((self.land.xs[win] - x) ** 2 + (self.land.zs[win] - z) ** 2) / wide ** 2))
         return out
 
-    def score(self, hint):
+    @functools.cache
+    def score(self, hint, name=''):
         lie, h, w = self.lie, self.land.h, self.w
         tall = np.clip((h - blur(np.maximum(h, 0), 260, 10)) / 45, -1, 2.5)
         if hint == 'peak':
@@ -164,8 +216,7 @@ class Marks:
             big = [r for r in w['rivers'] if r['area'] > 8 and r['kind'] == 'river']
             return 1.5 * np.exp(-np.maximum(lie.d - lie.half, 0) / 60) * (lie.half > 9) + self.near([(r['x'][i], r['z'][i], 0.6) for r in big for i in range(10, len(r['x']) - 10, 25)], 90)
         if hint in ('lake', 'pool'):
-            import cv2
-            kinds = [i + 1 for i, l in enumerate(w['lakes']) if l['kind'] == ('lake' if hint == 'lake' else 'swamp')]
+            kinds = [i + 1 for i, l in enumerate(w['lakes']) if l['name'] == name] or [i + 1 for i, l in enumerate(w['lakes']) if l['kind'] == ('lake' if hint == 'lake' else 'swamp')]
             m = np.isin(ten(w['under']) if hint == 'lake' else ten(w['pool']) * (h < pool_level(w)), kinds)
             return 2.5 * np.exp(-cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 5) * 10 / 60) + self.seen
         if hint in ('shore', 'stack'):

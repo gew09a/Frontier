@@ -61,14 +61,15 @@ def water(done):
     # Lava first: it does not care about rain, and no brook crosses it.
     hot = np.isin(under, [i + 1 for i, l in enumerate(lakes) if l['kind'] == 'lava'])
     fire = gather(net['recv'], net['order'], hot.astype(np.float32)) * 25 / 1e6
-    lava = H.lines(net, H.stems(net, (fire > 0) & ~hot & ~base, fire), ground, under, 5.0, 'lava', fire, lambda a: np.clip(3 + 11 * np.sqrt(a / 0.1), 4, 13))
+    lava = H.lines(net, H.stems(net, (fire > 0) & ~hot & ~base, fire), ground, under, g['coast'], 5.0, 'lava', fire, lambda a: np.clip(3 + 11 * np.sqrt(a / 0.1), 4, 13))
     strong = (net['area'] > H.LEAST) & (fire <= 0) & ~((who['palewaste'] > 0.55) & (bed < 0.1)) & ~((share > 0.4) & (net['area'] < 4)) & ~((sand > 0.3) & (bed < 0.12)) & ~((who['riven'] > 0.45) & (net['area'] < 1.5))
-    rivers = H.lines(net, H.stems(net, strong), ground, under, 5.0)
+    rivers = H.lines(net, H.stems(net, strong), ground, under, g['coast'], 5.0)
     rivers += H.arms(rivers, share, g['coast'], ground, 5.0)
     H.christen(rivers)
     rivers += lava
     tight = smooth(0.2, 0.7, 0.8 * who['sunscar'] * smooth(0.1, 0.4, bed) * (1 - whole(g['desert'], g['desert']['pan'])) + whole(g['desert'], g['desert']['rocky']) + 0.8 * who['wyrmspine'])
     ground, d, level, half = H.valleys(ground, rivers, 5.0, 1.0, tight)
+    ground = H.shores(ground, lakes, under, 5.0)
     # The pools of the fen are lakes too, each with a level of its own.
     p, pool = g['pools'], np.zeros((N, N), np.uint8)
     names, count = np.unique(p['who'][p['share'] > 0.5], return_counts=True)
@@ -106,14 +107,13 @@ def pack(done):
     standing = np.zeros(h.shape, np.uint8)
     grown = cv2.dilate(under, np.ones((5, 5), np.uint8))
     for i, l in enumerate(w['lakes']):
-        m = (grown == i + 1) & ((under == i + 1) | (h > l['level'] - 0.1))
-        standing[m] = i + 1
+        standing[grown == i + 1] = i + 1
     sea = (coast <= 0) & (h < 0.2)
     standing[(cv2.dilate(sea.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0) & (standing == 0) & ((pool == 0) | (coast < 25))] = 255
     standing = np.where((standing == 0) & (pool > 0), pool, standing)
     calm = np.clip(np.maximum(p['built'], 1 - smooth(2, 22, p['d_road'])), 0, 1)
     rock = 0.95 * who['skerrow'] + who['stormcrown'] + 0.75 * who['highmarch'] + who['wyrmspine'] + who['riven'] + 0.9 * who['jadewater'] + 0.45 * who['elderwood'] + 0.6 * who['frostmere'] + 0.5 * who['gloamwood'] + 0.6 * who['cinderlands'] + 0.6 * who['palewaste'] + 0.3 * who['dawnreach'] + 0.2 * who['hollowdown'] + 0.6 * who['amberveldt'] + rocky
-    crag = smooth(.36, .66, lie.slope) * smooth(3, 14, h) * np.clip(rock, 0, 1) * 0.95
+    crag = smooth(.36, .66, lie.slope) * (1 - smooth(1.15, 1.7, lie.slope)) * smooth(3, 14, h) * np.clip(rock, 0, 1) * 0.95
     maps = dict(crag=np.round(crag * 255), biomeA=a, biomeB=b, biomeW=wa, region=p['region'], lake=standing, calm=np.round(calm * 255))
     say('packing')
     clean = [{k: (round(v, 3) if isinstance(v, float) else v) for k, v in s.items() if k not in ('least', 'y')} for s in p['sites']]

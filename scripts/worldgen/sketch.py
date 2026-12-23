@@ -99,7 +99,7 @@ VALLEYS = [
     # The Elderwood's two rivers.
     (45, 0.16, [(-2700, -1250, 118), (-3060, -820, 74), (-3320, -420, 45), (-3640, 60, 22), (-4120, 240, 7), (-4640, 260, 0)]), (35, 0.15, [(-2850, 480, 84), (-3260, 640, 46), (-3820, 800, 17), (-4480, 980, 0)]),
     # Fjords and firths of the north-west.
-    (70, 0.42, [(-3100, -2560, 90), (-3420, -2640, 20), (-3700, -2780, -8), (-4020, -2760, -16), (-4340, -2860, -30)]), (60, 0.36, [(-3300, -1980, 90), (-3620, -1960, 24), (-3900, -1860, -6), (-4240, -1800, -20)]), (60, 0.36, [(-2950, -3560, 110), (-3240, -3700, 40), (-3520, -3820, -12)]),
+    (70, 0.42, [(-3100, -2560, 90), (-3420, -2640, 20), (-3700, -2780, -10), (-4020, -2760, -18), (-4340, -2860, -26), (-4800, -2900, -34)]), (60, 0.36, [(-3300, -1980, 90), (-3620, -1960, 24), (-3900, -1860, -6), (-4240, -1800, -20)]), (60, 0.36, [(-2950, -3560, 110), (-3240, -3700, 40), (-3520, -3820, -12)]),
     # The Rime, to the north and under the ice.
     (75, 0.24, [(-900, -3050, 98), (-1080, -3480, 66), (-1330, -3880, 28), (-1340, -4180, -8), (-1320, -4560, -24)]),
     # Cold water off the Wyrmspine.
@@ -119,14 +119,14 @@ LAKES = [
     ('Mirror of Hest', 60, 3460, 15, 9, 180, 100, 0.8), ('Mossmere', -3380, -560, 45, 9, 130, 80, 0.6), ('Last Water', 2700, 750, 118, 7, 150, 80, 1.0),
 ]
 # In the craters it is not water: which volcano, name, share of the crater, depth.
-LAVA = [(0, "Old Mother's Eye", 0.62, 9), (1, 'The Cough', 0.55, 6), (2, 'Sister Ash', 0.55, 6), (3, 'Tinder Hill', 0.55, 6), (5, 'Low Kiln', 0.5, 5)]
+LAVA = [(0, "Old Mother's Eye", 0.62, 9), (1, 'The Cough', 0.55, 6), (2, 'Sister Ash', 0.55, 6), (3, 'Tinder Hill', 0.55, 6)]
 # Lagoons behind the bars of the warm coast, and names for the tarns the ice has left: where those lie the land says.
 LAGOONS = [('Hest Lagoon', 1150, 4560, 0, 4, 230, 80, 1.5), ('The Long Lagoon', -820, 4330, 0, 4, 210, 70, 0.5), ('Pearl Water', 420, 4250, 0, 4, 140, 70, 1.2), ('Hook Lagoon', 4180, 4480, 0, 4, 170, 80, 1.9)]
 TARNS = ['The Cold Eye', 'Thimble Tarn', 'Goat Tarn', 'Three Coins', 'The Hail Pool', 'Stag Tarn', 'The Black Cup', 'Lantern Tarn', 'The Saucer', 'Ravens Bath']
 # Arms of the delta: how far down the river through the fen they leave it (0..1), where they reach the sea, how wide next to it.
 ARMS = [(0.02, -4500, 3560, 0.42), (0.10, -4330, 4320, 0.55), (0.24, -1760, 3900, 0.45), (0.34, -3650, 4900, 0.6), (0.52, -2150, 4760, 0.5)]
 # Names for the rivers: a point on the lower course of each.
-RIVERS = [('The Aldrun', -2120, 1480), ('The Whitewend', -1180, -1300), ('The Clatter', -560, -260), ('The Sill', -420, 560), ('The Nightbourne', -1980, -2050), ('The Mosswater', -3640, 60), ('The Fernbeck', -3820, 800), ('The Rime', -1330, -3880), ('The Jade', -140, 3560), ('Little Jade', 860, 3020), ('Parrot Water', 1280, 3900), ('The Dwindle', 2760, 1880), ('The Splitwater', 3360, 260), ('Oxbrook', -1000, 1760), ('Sheepwash Brook', -3150, 1690), ('Barrow Brook', -2650, 2280), ('Drakewater', 1920, -3260), ('Gannet Water', -3420, -2640)]
+RIVERS = [('The Aldrun', -2120, 1480), ('The Whitewend', -1180, -1300), ('The Clatter', -560, -260), ('The Sill', -420, 560), ('The Nightbourne', -1664, -1792), ('The Mosswater', -3640, 60), ('The Fernbeck', -3820, 800), ('The Rime', -1330, -3880), ('The Jade', -140, 3560), ('Little Jade', 860, 3020), ('Parrot Water', 1280, 3900), ('The Dwindle', 2760, 1880), ('The Splitwater', 2400, -330), ('Oxbrook', -1000, 1760), ('Sheepwash Brook', -3150, 1690), ('Barrow Brook', -2650, 2280), ('Drakewater', 1920, -3260), ('Gannet Water', -3420, -2640)]
 # Where water ends: the salt pan the Dwindle dies in.
 SINKS = [(3560, 3340, 11.5, 420, 250, 0.7)]
 

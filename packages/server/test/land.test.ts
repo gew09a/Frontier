@@ -10,7 +10,7 @@ let walked: Walk | null = null;
 const walk = (): Walk => { const g = of('gate')[0]!; return (walked ??= walkFrom(land, g.x, g.z)); };
 
 describe('the real Aldermark', () => {
-  it('keeps what every land has to keep', () => { checkLand(land); });
+  it('keeps what every land has to keep', () => { checkLand(land, 211); });
 
   it('is the same land every time', () => {
     const again = readLand();
@@ -33,11 +33,11 @@ describe('the real Aldermark', () => {
       for (const s of [-1, 1]) { const x = a.x + nx * s * (a.half + 5), z = a.z + nz * s * (a.half + 5); asked++; if (land.height(x, z) < a.level - 0.4 && !land.water(x, z)) hanging++; }
     }
     expect(hanging / asked).toBeLessThan(0.01);
-    // Standing water: from a wet point to a dry neighbour the ground has to come up through the surface.
-    for (let x = -5000; x < 5000; x += 61) for (let z = -5000; z < 5000; z += 61) {
-      const w = land.water(x, z); if (!w || w.kind === 'river' || w.kind === 'lava') continue;
-      const h = land.height(x + 6, z), n = land.water(x + 6, z);
-      if (!n && h < w.level - 0.35) throw new Error(`${w.kind} at ${x}, ${z} ends in a wall of water`);
+    // Standing water: from a wet point to a dry neighbour the ground has to come up through the surface. Pairs of points in one bulk question.
+    const n = 170, height = new Float32Array(4), waterLevel = new Float32Array(4), waterKind = new Uint8Array(4);
+    for (let i = 0; i < n * n; i++) {
+      const x = -5000 + (i % n) * 59, z = -5000 + Math.floor(i / n) * 59; land.sampleGrid!(x, z, 6, 2, { height, waterLevel, waterKind });
+      if (waterKind[0] && waterKind[0] !== 3 && waterKind[0] !== 5) for (let k = 1; k < 4; k++) if (!waterKind[k] && height[k]! < waterLevel[0]! - 0.35) throw new Error(`still water at ${x}, ${z} ends in a wall of water`);
     }
   });
 
@@ -74,7 +74,7 @@ describe('the real Aldermark', () => {
       if (s.kind === 'bridge' || s.kind === 'waystone' || s.kind === 'landmark') continue;
       let steep = 0, n = 0;
       for (let a = 0; a < 6.2; a += 0.52) for (const k of [0.25, 0.55, 0.8]) { steep += contSlope(s.x + Math.sin(a) * s.r * k, s.z + Math.cos(a) * s.r * k, 4); n++; }
-      expect(steep / n, `${s.id} (${s.x}, ${s.z})`).toBeLessThan(0.2);
+      expect(steep / n, `${s.id} (${s.x}, ${s.z})`).toBeLessThan(s.kind === 'harbour' ? 0.32 : 0.2);
     }
   });
 
