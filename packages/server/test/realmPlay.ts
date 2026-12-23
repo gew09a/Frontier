@@ -104,7 +104,7 @@ export function play(region: RegionId, classId: ClassId, name = 'Una'): Played {
         if (g.when === 'dead') { slay(e); say({ t: 'tool', tale: id, target: e.id }); } else { e.credit.add(p.id); e.hp = Math.floor(e.stats.maxHp * (TOOL.weak - 0.05)); say({ t: 'tool', tale: id, target: e.id }); }
         run(900);
       });
-      case 'talk': { if (g.who) { go(at.x + 0.9, at.z + 0.9); for (let t = 0; t < 40 && !person(g.who); t++) run(250); const e = person(g.who); if (!e) return `goal ${i + 1}: ${g.who} is not there`; say({ t: 'interact', id: e.id }); } return open() ? `goal ${i + 1}: they had nothing to say` : null; }
+      case 'talk': { if (g.who) { /* Two may be waiting to be asked, and the arrow shows the nearer one. */ go(PEOPLE[g.who].x + 0.9, PEOPLE[g.who].z + 0.9); for (let t = 0; t < 40 && !person(g.who); t++) run(250); const e = person(g.who); if (!e) return `goal ${i + 1}: ${g.who} is not there`; say({ t: 'interact', id: e.id }); } return open() ? `goal ${i + 1}: they had nothing to say` : null; }
       // Two hills may be open at once: whoever is asked to see both goes to both.
       case 'explore': for (const to of wire(id)!.goals) { if (!open()) break; go(to.x, to.z); run(800); } return open() ? `goal ${i + 1}: standing right where the arrow points does not count` : null;
       case 'use': for (let n = 0; n < 40 && open(); n++) {

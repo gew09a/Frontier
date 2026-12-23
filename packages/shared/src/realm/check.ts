@@ -12,7 +12,7 @@ import { reachIn } from './outline.ts';
 import { settleRealm } from './install.ts';
 import { cellOf, planOf, type RealmSpawn } from './plan.ts';
 import { walkFrom } from './reach.ts';
-import { PEOPLE, PLACES, TALES } from './tables.ts';
+import { PEOPLE, PLACES, TALES, closedDungeon } from './tables.ts';
 import { goalCountOf, type PlaceId, type TaleDef } from './tale.ts';
 import { THINGS } from './things.ts';
 import { lengthOf, wayBetween } from './ways.ts';
@@ -198,6 +198,10 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
     // Chains: nothing waits for itself, and everything hangs together from the first ones on.
     for (let before = -1; before !== done.size;) { before = done.size; for (const t of book.tales) if (!done.has(t.id) && t.after.every((a) => done.has(a) || !a.startsWith(`tale:${book.id}:`))) { done.add(t.id); order.push(t); } }
     for (const t of book.tales) if (!done.has(t.id)) bad(`chain: ${short(t.id)} can never begin`);
+    // What waits for a dungeon, and what waits for that.
+    const shut = new Set<string>(), closed = new Set<string>();
+    for (const t of order) { const d = closedDungeon(t); if (d) closed.add(d); if (d || t.after.some((a) => shut.has(a))) shut.add(t.id); }
+    if (shut.size > 0) hint(`chain: ${shut.size} quests are not offered until there is a dungeon called ${[...closed].join(', ')} (${[...shut].map(short).join(', ')})`);
     for (const t of book.tales) for (const a of t.after) { const p = TALES[a]!; if (p.minLevel > t.level) bad(`chain: ${short(t.id)} comes after ${short(a)}, which is for higher levels`); if (killsOnly(t) && killsOnly(p) && !t.repeat) bad(`chain: ${short(a)} and ${short(t.id)} are nothing but killing, one after the other`); }
     const told = book.tales.filter((t) => !t.repeat), dull = told.filter(killsOnly);
     if (told.length >= 6 && dull.length / told.length > 0.15) bad(`tale: ${dull.length} of ${told.length} are nothing but killing (${dull.map((t) => short(t.id)).join(', ')}). 15 in a hundred at most`);
