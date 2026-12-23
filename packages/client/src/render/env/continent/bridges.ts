@@ -57,7 +57,10 @@ export function createBridges(sites: readonly Site[], roads: readonly RoadLine[]
     let bed = y - 3; for (const k of [-1, 1]) for (const t of [-0.5, -0.25, 0, 0.25, 0.5]) bed = Math.min(bed, height(s.x + sx * k * (half + 6) + Math.sin(s.yaw) * t * 2 * s.r, s.z + sz * k * (half + 6) + Math.cos(s.yaw) * t * 2 * s.r));
     const prop = bridgeProp(s.r * 2 + 3, half + 2.9, half + 0.35, y - bed + 1);
     yield 0.2;
-    const m = new THREE.Mesh(yield* propGeometrySliced(prop), toonStructureMaterial());
+    const slice = propGeometrySliced(prop);
+    let geo = slice();
+    while (!geo) { yield 0.5; geo = slice(); }
+    const m = new THREE.Mesh(geo, toonStructureMaterial());
     m.position.set(s.x, y, s.z); m.rotation.y = s.yaw; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'bridge';
     b.mesh = m; object.add(m);
   }
