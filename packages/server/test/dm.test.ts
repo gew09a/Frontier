@@ -215,7 +215,8 @@ describe('affixes', () => {
     // Whoever replaces the fallen is born with it.
     const x = mine.find((o) => o !== e && Math.hypot(o.slot!.spawn.x - s.p.move.x, o.slot!.spawn.z - s.p.move.z) > 25)!, slot = x.slot!;
     die(a.zone, x, null);
-    a.run(31_000);
+    slot.respawnAt = a.now + 1000;
+    a.run(2_000);
     expect(a.zone.enemies.get(slot.entityId!)!.affix).toBe('armored');
     // The end, for those who are not fighting.
     advanceDays(w, 1.1);
