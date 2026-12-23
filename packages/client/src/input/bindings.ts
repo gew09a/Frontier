@@ -1,3 +1,11 @@
+const BAR_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal'] as const;
+type Upto12 = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+type Upto24 = Upto12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24;
+interface ActionDef { label: string; hold: boolean; keys: readonly string[] }
+type BarActions = Record<`slot${Upto24}` | `self${Upto12}`, ActionDef>;
+const bar = (name: 'slot' | 'self', from: number, label: string, mod: string): BarActions =>
+  Object.fromEntries(BAR_KEYS.map((k, i) => [`${name}${from + i + 1}`, { label: `${label} ${i + 1}`, hold: false, keys: [mod + k] }])) as unknown as BarActions;
+
 /**
  * Action map. Game code only ever sees action names; which key produces them is data the player
  * can change. A chord is a KeyboardEvent.code, optionally prefixed with modifiers ("Shift+Tab").
@@ -16,20 +24,10 @@ export const ACTIONS = {
   turnRight: { label: 'Turn camera right', hold: true, keys: ['Shift+ArrowRight'] },
   cameraUp: { label: 'Camera up', hold: true, keys: ['Shift+ArrowUp'] },
   cameraDown: { label: 'Camera down', hold: true, keys: ['Shift+ArrowDown'] },
-  slot1: { label: 'Ability 1', hold: false, keys: ['Digit1'] },
-  slot2: { label: 'Ability 2', hold: false, keys: ['Digit2'] },
-  slot3: { label: 'Ability 3', hold: false, keys: ['Digit3'] },
-  slot4: { label: 'Ability 4', hold: false, keys: ['Digit4'] },
-  slot5: { label: 'Ability 5', hold: false, keys: ['Digit5'] },
-  slot6: { label: 'Ability 6', hold: false, keys: ['Digit6'] },
-  potion: { label: 'Healing draught', hold: false, keys: ['Digit7'] },
-  food: { label: 'Eat', hold: false, keys: ['Digit8'] },
-  self1: { label: 'Ability 1 on yourself', hold: false, keys: ['Shift+Digit1'] },
-  self2: { label: 'Ability 2 on yourself', hold: false, keys: ['Shift+Digit2'] },
-  self3: { label: 'Ability 3 on yourself', hold: false, keys: ['Shift+Digit3'] },
-  self4: { label: 'Ability 4 on yourself', hold: false, keys: ['Shift+Digit4'] },
-  self5: { label: 'Ability 5 on yourself', hold: false, keys: ['Shift+Digit5'] },
-  self6: { label: 'Ability 6 on yourself', hold: false, keys: ['Shift+Digit6'] },
+  // The twelve places of the first bar, then the second, then the first again but on oneself.
+  ...bar('slot', 0, 'Bar 1, place', ''),
+  ...bar('slot', 12, 'Bar 2, place', 'Shift+'),
+  ...bar('self', 0, 'On yourself, place', 'Alt+'),
   toggleAuto: { label: 'Auto-attack', hold: false, keys: ['KeyT'] },
   interact: { label: 'Interact / loot', hold: false, keys: ['KeyF'] },
   targetNext: { label: 'Next enemy', hold: false, keys: ['Tab'] },
@@ -37,12 +35,31 @@ export const ACTIONS = {
   targetSelf: { label: 'Target yourself', hold: false, keys: ['F1'] },
   cancel: { label: 'Stop cast / clear target', hold: false, keys: ['Escape'] },
   debugOverlay: { label: 'Debug overlay', hold: false, keys: ['F3'] },
-} as const satisfies Record<string, { label: string; hold: boolean; keys: readonly string[] }>;
+} as const satisfies Record<string, ActionDef>;
 
 export type ActionId = keyof typeof ACTIONS;
 export const ACTION_IDS = Object.keys(ACTIONS) as ActionId[];
 
-const STORAGE_KEY = 'frontier.bindings';
+const STORAGE_KEY = 'frontier.bindings.2';
+/**
+ * Before there were two bars, all actions were stored whether changed or not, and six places, draughts,
+ * food and "on yourself" had the keys that belong to the bars now. Of that only what was really changed is taken over.
+ */
+const OLD_KEY = 'frontier.bindings';
+const OLD_DEFAULTS: Readonly<Record<string, readonly string[]>> = Object.fromEntries([1, 2, 3, 4, 5, 6].flatMap((n) => [[`slot${n}`, [`Digit${n}`]], [`self${n}`, [`Shift+Digit${n}`]]]));
+/** Where draughts and food lie on the usual bar. */
+const OLD_NAMES: Readonly<Record<string, { now: string; keys: string }>> = { potion: { now: 'slot7', keys: 'Digit7' }, food: { now: 'slot8', keys: 'Digit8' } };
+type Saved = Partial<Record<string, unknown>>;
+const isKeys = (v: unknown): v is string[] => Array.isArray(v) && v.every((c) => typeof c === 'string');
+function fromOld(old: Saved): Saved {
+  const out: Saved = {};
+  for (const [name, v] of Object.entries(old)) {
+    if (!isKeys(v)) continue;
+    const moved = OLD_NAMES[name], a = moved?.now ?? name, was = moved ? [moved.keys] : OLD_DEFAULTS[a] ?? (ACTIONS as Record<string, ActionDef>)[a]?.keys;
+    if (was && v.join() !== was.join()) out[a] = v;
+  }
+  return out;
+}
 
 export interface Bindings {
   keysFor(action: ActionId): readonly string[];
@@ -70,11 +87,10 @@ export function createBindings(storage: Pick<Storage, 'getItem' | 'setItem' | 'r
 
   defaults();
   try {
-    const saved = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '{}') as Partial<Record<ActionId, unknown>>;
-    for (const a of ACTION_IDS) {
-      const v = saved[a];
-      if (Array.isArray(v) && v.every((c) => typeof c === 'string')) keys[a] = v as string[];
-    }
+    const now = storage?.getItem(STORAGE_KEY), saved = now ? JSON.parse(now) as Saved : fromOld(JSON.parse(storage?.getItem(OLD_KEY) ?? '{}') as Saved);
+    for (const a of ACTION_IDS) if (isKeys(saved[a])) keys[a] = [...(saved[a] as string[])];
+    // A key somebody gave to one thing must not still belong to another by default.
+    for (const a of ACTION_IDS) if (saved[a] === undefined) keys[a] = keys[a].filter((c) => !ACTION_IDS.some((b) => b !== a && isKeys(saved[b]) && (saved[b] as string[]).includes(c)));
   } catch { /* unreadable settings: keep the defaults */ }
   index();
 

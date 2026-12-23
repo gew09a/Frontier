@@ -1,9 +1,10 @@
 import { collisionForZone, type CollisionWorld, type LandCollision, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { Fault } from './faults.ts';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
-import type { Impact, Telegraph } from './combat/model.ts';
+import type { Field, Impact, Telegraph } from './combat/model.ts';
 import { bornWith } from '../world/affixes.ts';
 import type { LivingWorld } from '../world/living.ts';
+import type { RealmLife } from '../world/realm/scenes.ts';
 import type { ValeLife } from '../world/vale/folk.ts';
 import { refreshWire, type EnemyEntity, type Entity, type Journey, type NpcEntity, type PlayerEntity } from './entities.ts';
 import type { RegionLife } from './regions.ts';
@@ -26,7 +27,7 @@ export interface SpawnSlot {
 export const createSlot = (spawn: SpawnSlot['spawn'], respawnAt = 0): SpawnSlot => ({ spawn, entityId: null, respawnAt, retired: false });
 
 /** A player on the way to another zone. Carried out between ticks, never in the middle of one. */
-export interface Departure { player: PlayerEntity; to: ZoneId; at: { x: number; z: number; yaw: number } | null }
+export interface Departure { player: PlayerEntity; to: ZoneId; at: { x: number; z: number; yaw: number } | null; /** When they set out, if their destination was not ready for them. */ since?: number }
 
 /** An event waiting to be delivered with this tick's snapshots. */
 export interface ZoneEvent {
@@ -63,11 +64,17 @@ export interface Zone {
   /** Projectiles in flight and blows being wound up. */
   impacts: Impact[];
   telegraphs: Telegraph[];
+  /** What players have left on the ground. */
+  fields: Field[];
+  /** Entity ids of the hounds (see combat/companions.ts). */
+  companions: Set<number>;
   safe: SafeCircle[];
   /** Node state and everything built on it. Null in the sandbox. */
   living: LivingWorld | null;
   /** People and things of Briarvale. Null everywhere else. */
   vale: ValeLife | null;
+  /** What is going on in the regions of the continent: who is away from home, and which places are being held. */
+  realm: RealmLife | null;
   /** What lives where, cell by cell, in a land too big to be alive all at once (see sim/regions.ts). Null everywhere else. */
   life: RegionLife | null;
   /** `collision` of such a land, which forgets what nobody is near. Null everywhere else. */
@@ -89,6 +96,8 @@ export interface Zone {
   lateMs: number;
 }
 
+/** Stays awake at least this long after something has happened to it, ms. */
+const ROUSED_MS = 1000;
 /** Entities are thin on the ground in a big land, and looked up in wide circles. */
 const LAND_GRID = 36;
 
@@ -96,8 +105,8 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
   const collision = collisionForZone(def), entities = new Map<number, Entity>(), enemies = new Map<number, EnemyEntity>(), big = def.makeCollision !== undefined;
   return {
     def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query, ...(collision.water ? { water: collision.water } : {}) }, entities, players: new Map(), enemies, npcs: new Map(), awake: big ? new Map() : enemies, lively: big ? new Map() : entities,
-    grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
-    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, life: null, land: def.makeCollision ? collision as LandCollision : null, coach: null, sleeps: false, departures: [], faults: [], broken: new Set(),
+    grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [], fields: [], companions: new Set(),
+    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, realm: null, life: null, land: def.makeCollision ? collision as LandCollision : null, coach: null, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
   };
 }
@@ -116,6 +125,8 @@ export function addEntity(zone: Zone, e: Entity): void {
 /** Something is happening to somebody nobody may have been near a moment ago: from now on the tick looks at them. */
 export function rouse(zone: Zone, e: Entity): void {
   zone.lively.set(e.id, e);
+  // Long enough for somebody to come round and see that they are being looked at.
+  if (zone.life && e.kind !== 'player') e.awakeUntil = Math.max(e.awakeUntil, zone.now + ROUSED_MS);
   if (e.kind === 'enemy') zone.awake.set(e.id, e);
 }
 

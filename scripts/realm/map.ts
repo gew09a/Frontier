@@ -23,6 +23,7 @@ for (let y = 0; y < pic.h; y++) for (let x = 0; x < pic.w; x++) {
 }
 for (const r of contRoads()) for (let i = 1; i < r.points.length; i++) { const a = r.points[i - 1]!, b = r.points[i]!; pic.line(X(a.x), Y(a.z), X(b.x), Y(b.z), r.paved ? [214, 202, 176] : [176, 152, 112], Math.max(0, Math.round(r.half * k * 0.8))); }
 if (plan && book) {
+  for (const p of plan.places.values()) for (const l of p.hub?.lanes ?? []) pic.disc(X(l.x), Y(l.z), Math.max(0, Math.round(l.r * k)), [198, 184, 150]);
   for (const b of plan.structures) { const f = FOOTPRINTS[b.kind], hx = (f.k === 'none' ? 1.5 : f.k === 'circle' ? f.r : f.hx) * b.s, hz = f.k === 'none' ? 1.5 : f.k === 'circle' ? f.r : f.hz, c = Math.cos(b.yaw), t = Math.sin(b.yaw), n = Math.max(1, Math.ceil(Math.max(hx, hz) * k)); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const lx = (i / n) * hx, lz = (j / n) * hz; pic.dot(X(b.x + lx * c + lz * t), Y(b.z - lx * t + lz * c), j > n * 0.6 && f.k === 'box' ? [226, 186, 120] : f.k === 'none' ? [120, 100, 60] : [92, 62, 40]); } }
   for (const p of plan.places.values()) { const c: Rgb = p.hub ? [255, 236, 170] : [28, 24, 22]; for (let i = 0; i < 180; i++) { const a = (i / 180) * Math.PI * 2, b = ((i + 1) / 180) * Math.PI * 2, u = edgeAt(p.outline, a), v = edgeAt(p.outline, b); if (i % 3 !== 2) pic.line(X(p.outline.x + Math.sin(a) * u), Y(p.outline.z + Math.cos(a) * u), X(p.outline.x + Math.sin(b) * v), Y(p.outline.z + Math.cos(b) * v), c); } }
   const [lo, hi] = REGIONS[region].levels, big = middle ? 3 : 1;

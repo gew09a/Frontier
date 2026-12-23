@@ -63,6 +63,7 @@ export function evenly(way: readonly Spot[], step: number): Spot[] {
     left -= len - at;
   }
   const end = way.at(-1)!;
-  if (Math.hypot(out.at(-1)!.x - end.x, out.at(-1)!.z - end.z) > step * 0.3) out.push(end);
+  // It ends where the way ends: a last step that would be a stumble becomes part of the one before.
+  if (out.length > 1 && Math.hypot(out.at(-1)!.x - end.x, out.at(-1)!.z - end.z) <= step * 0.3) out[out.length - 1] = end; else out.push(end);
   return out;
 }

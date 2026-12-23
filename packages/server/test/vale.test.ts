@@ -1,11 +1,12 @@
 import {
-  BRIARVALE, GOODS, INVENTORY_SIZE, LESSONS, PEOPLE, SANDBOX, STARTING_ABILITIES, TICK_MS, TALES, TALE_IDS, THINGS, TOWN, VALE_RESPAWNS, VENDORS, areaAt, itemPrice, itemWorth, resolveCollisions, rollItem, valeSpawns, vendorGear,
+  BRIARVALE, GOODS, INVENTORY_SIZE, LESSONS, PEOPLE, SANDBOX, STARTING_ABILITIES, TICK_MS, TALES, VALE_TALES, THINGS, TOWN, VALE_RESPAWNS, VENDORS, areaAt, itemPrice, itemWorth, resolveCollisions, rollItem, valeSpawns, vendorGear,
   type EnemyId, type PersonId, type ServerMsg, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { damage } from '../src/sim/combat/damage.ts';
 import { die } from '../src/sim/combat/death.ts';
 import { setLevel } from '../src/sim/combat/progression.ts';
+import { refreshBuild } from '../src/world/talents.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import type { NpcEntity } from '../src/sim/entities.ts';
 import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
@@ -14,6 +15,9 @@ import { changePurse } from '../src/world/purse.ts';
 import { diffTales, taleLogFrom } from '../src/db/tales.ts';
 import { acceptTale, finishTale, setTale, talesAt } from '../src/world/vale/tales.ts';
 import { createArena, emptyField, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
+
+/** Those of Briarvale. The regions have their own tests. */
+const TALE_IDS = VALE_TALES.map((t) => t.id);
 
 function setup(classId: 'warrior' | 'mage' | 'ranger' = 'warrior'): { a: Arena; s: SimPlayer } {
   const a = createArena(BRIARVALE, 3);
@@ -403,6 +407,7 @@ describe('trainers', () => {
     const boar = a.enemy('boar');
     const hits = (rank: number): number => {
       s.p.skills = { firebolt: rank };
+      refreshBuild(s.p);
       boar.hp = 1e6;
       a.zone.rng = () => 0.5;
       put(a, s, boar.move.x + 12, boar.move.z);

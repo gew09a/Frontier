@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import {
-  ABILITIES, abilitiesForClass, CLASSES, ENEMIES, ENEMY_ABILITIES, GCD_MS, playerStats, rollItem, SANDBOX, xpToNext,
+  ABILITIES, abilitiesForClass, barAfter, CLASSES, defaultBar, emptyGear, empowering, ENEMIES, ENEMY_ABILITIES, equip, GCD_MS, gearStats, INVENTORY_SIZE, knownWith, moveInBag, NO_TALENTS, plainBuild, playerStats, resolveAbility, rollItem, SANDBOX, sortBag, swapPlaces, unequip, xpToNext,
   areaAt, BRIARVALE, FRONTIER, initialNodeStates, NODE_IDS, nodeAt, RUIN_RECLAIM_XP, TIER_XP, tierCap, xpRate,
-  type CastFailReason, type ClassId, type EnemyId, type EntityFull, type InventoryState, type NodeId, type NodeState, type NodeStates, type Rarity, type SelfState, type WireAura, type WireModifier, type WireNode, type WireQuest, type WireSiege, untaughtKnown, startingKnown, type AreaId, type Goods, type Known,
+  type CastFailReason, type ClassId, type EnemyId, type EntityFull, type InventoryState, type NodeId, type NodeState, type NodeStates, type Rarity, type SelfState, type WireAura, type WireModifier, type WireNode, type WireQuest, type WireSiege, untaughtKnown, startingKnown, type AreaId, type Build, type Goods, type Known, type Talents,
 } from '@frontier/shared';
 import type { ClientEntity, ClientSettings, ClientState, EventBus, GameContext, Intents, PredictedCast } from '../../contracts.ts';
 import { createEventBus } from '../../game/EventBus.ts';
@@ -17,6 +17,9 @@ export interface Fake {
   camera: THREE.PerspectiveCamera;
   now(): number;
   player(classId: ClassId, level: number): void;
+  /** Learn all of it at once. */
+  talents(t: Talents): void;
+  teach(known: Known): void;
   enemy(def: EnemyId, x: number, z: number, o?: Partial<ClientEntity>): ClientEntity;
   ally(classId: ClassId, name: string, x: number, z: number, o?: Partial<ClientEntity>): ClientEntity;
   aura(e: ClientEntity, id: string, dur: number, left: number, src?: number, n?: number): void;
@@ -36,6 +39,8 @@ export interface Fake {
   quests(log: WireQuest[], carrying?: string | null): void;
   /** Replaces the sieges and says so, like a 'sieges' message. */
   sieges(list: WireSiege[], modifiers?: WireModifier[]): void;
+  /** Wear these, keep those. */
+  dress(bag: InventoryState['bag'], gear: InventoryState['gear']): void;
   item(base: string, rarity: Rarity, ilvl: number): ReturnType<typeof rollItem>;
 }
 
@@ -53,6 +58,13 @@ export function createFake(uiRoot: HTMLElement): Fake {
   const rng = () => ((rnd = (rnd * 16807) % 2147483647) - 1) / 2147483646;
   const T0 = 5_000_000;
   const now = () => T0 + performance.now();
+  /** What was taught, without what comes from talents. */
+  let taught: Known = {};
+  const learn = (talents: Talents) => {
+    const before = state.self.known, known = knownWith(taught, state.me.level, talents), classId = state.classId!;
+    Object.assign(state.self, { known, talents, bar: state.self.bar.length ? barAfter(state.self.bar, before, known) : barAfter(defaultBar(taught), taught, known) });
+    Object.assign(state, { build: plainBuild(classId, known, talents), bar: state.self.bar });
+  };
 
   const entity = (kind: ClientEntity['kind'], def: string, name: string, level: number, hp: number, x: number, z: number, height: number): ClientEntity => {
     const id = nextId++;
@@ -63,7 +75,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     };
   };
 
-  const empty: InventoryState = { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {} };
+  const empty: InventoryState = { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} };
   const state: Fake['state'] = {
     connected: true, zone: 'sandbox', zoneDef: SANDBOX, entities: new Map<number, ClientEntity>(), me: null!, classId: null, self: null!, inv: empty,
     targetId: null, hoverId: null, ping: 38, dev: true, ephemeral: true,
@@ -71,7 +83,9 @@ export function createFake(uiRoot: HTMLElement): Fake {
     get gcdStart() { return gcd.start; }, get gcdEnd() { return gcd.end; },
     cooldownEnd: (a: string) => cds.get(a) ?? 0,
     get cast() { return cast; }, queued: null as string | null,
-    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], bank: null, currentNode: null, interactId: null, tales: { log: [], done: new Set() }, area: null, seen: new Set(), ways: new Set(), shop: null, trainer: null,
+    build: null as Build | null, bar: [],
+    ability(id: string) { return state.build && resolveAbility(id, state.build, empowering(id, state.me.auras.map((a) => a.id))); },
+    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], bank: null, currentNode: null, interactId: null, tales: { log: [], done: new Set() }, area: null, seen: new Set(), scenes: new Map(), ways: new Set(), shop: null, trainer: null,
   } as unknown as Fake['state'];
 
   const finish = (completed: boolean) => {
@@ -81,11 +95,23 @@ export function createFake(uiRoot: HTMLElement): Fake {
     if (!completed) gcd = { start: 0, end: 0 };
     bus.emit({ e: 'local:castEnd', abil: c.abil, completed });
   };
+  /** What is worn changes what I can take and give, as it does in the game. */
+  const dress = (bag: InventoryState['bag'], gear: InventoryState['gear']): void => {
+    state.inv = { ...state.inv, bag, gear, total: gearStats(Object.values(gear)) };
+    const { me, self, classId } = state, share = me.hp / me.maxHp, s = playerStats(classId!, me.level, { gear: Object.values(gear) });
+    me.maxHp = Math.round(s.maxHp); me.hp = Math.round(share * me.maxHp);
+    const { maxHp: _hp, ...shown } = s;
+    state.self = { ...self, stats: shown };
+    bus.emit({ e: 'local:inventory' });
+  };
   const intents: Intents = {
-    service() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {}, way() {}, fly() {},
-    castSlot(slot) { const a = abilitiesForClass(state.classId!).find((d) => d.slot === slot); if (a) intents.castAbility(a.id); },
+    service() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {}, way() {}, tool() {}, fly() {},
+    useSlot(slot) { const x = state.bar[slot]; if (!x) return; if (x in ABILITIES) intents.castAbility(x); else bus.emit({ e: 'local:useGood', entry: x }); },
+    setBar(bar) { state.self.bar = bar; (state as { bar: typeof bar }).bar = bar; bus.emit({ e: 'local:bar' }); },
+    learnTalents(t) { setTimeout(() => { learn(t); bus.emit({ e: 'local:build' }); bus.emit({ e: 'local:bar' }); }, 60); },
+    respec() { intents.learnTalents(NO_TALENTS); },
     castAbility(abil) {
-      const def = ABILITIES[abil]!;
+      const def = state.ability(abil) ?? { ...ABILITIES[abil]! };
       const fail = (reason: CastFailReason) => bus.emit({ e: 'local:castFail', abil, reason });
       if (state.me.level < def.levelReq) return fail('level');
       if ((cds.get(abil) ?? 0) > now()) return fail('cooldown');
@@ -101,15 +127,12 @@ export function createFake(uiRoot: HTMLElement): Fake {
     setTarget(id) { state.targetId = id; },
     targetNearest() {}, toggleAuto() { state.self.auto = !state.self.auto; },
     interact() {}, loot() {},
-    equip(uid) {
-      const i = state.inv.bag.findIndex((b) => b.uid === uid);
-      if (i < 0) return;
-      const item = state.inv.bag[i]!, old = state.inv.gear[item.slot];
-      state.inv.gear[item.slot] = item;
-      if (old) state.inv.bag[i] = old; else state.inv.bag.splice(i, 1);
-      bus.emit({ e: 'local:inventory' });
-    },
-    unequip(slot) { const it = state.inv.gear[slot]; if (it) { state.inv.gear[slot] = null; state.inv.bag.push(it); bus.emit({ e: 'local:inventory' }); } },
+    // The server's own rules, without the server.
+    equip(uid, place) { const r = equip(state.inv, uid, { classId: state.classId!, level: state.me.level }, INVENTORY_SIZE, place); if (r.ok) dress(r.bag, r.gear); else bus.emit({ e: 'local:notice', text: `No: ${r.why}`, kind: 'error' }); },
+    unequip(slot, at) { const r = unequip(state.inv, slot, INVENTORY_SIZE, at); if (r.ok) dress(r.bag, r.gear); },
+    swapWorn(a, b) { const gear = swapPlaces(state.inv.gear, a, b); if (gear) dress(state.inv.bag, gear); },
+    moveItem(uid, to) { dress(moveInBag(state.inv.bag, uid, to), state.inv.gear); },
+    sortBag() { dress(sortBag(state.inv.bag, state.classId!), state.inv.gear); },
     bank(action, uid) {
       setTimeout(() => {
         const b = state.bank, from = action === 'deposit' ? state.inv.bag : b?.items ?? [], item = from.find((x) => x.uid === uid);
@@ -155,7 +178,9 @@ export function createFake(uiRoot: HTMLElement): Fake {
     vale(x, z, o = {}) {
       Object.assign(state, { zone: 'briarvale', zoneDef: BRIARVALE, world: null, seen: new Set(o.seen ?? ['larkwell']) });
       this.stand(x, z, o.yaw);
-      Object.assign(state.self, { combat: false, auto: false, known: o.known ?? startingKnown(state.classId!) });
+      Object.assign(state.self, { combat: false, auto: false, known: {}, bar: [] });
+      taught = o.known ?? startingKnown(state.classId!);
+      learn(NO_TALENTS);
       state.inv = { ...state.inv, coins: o.coins ?? 0, goods: o.goods ?? {} };
     },
     stand(x, z, yaw = Math.PI) {
@@ -189,9 +214,13 @@ export function createFake(uiRoot: HTMLElement): Fake {
       state.entities.set(me.id, me);
       state.self = {
         res: CLASSES[classId].resource.max * 0.55, mres: CLASSES[classId].resource.max, xp: xpToNext(level) * 0.42, xpNext: xpToNext(level), gcdEnd: 0, cds: {}, auto: true, combat: true,
-        stats: { power: s.power, armor: s.armor, crit: s.crit }, threat: 0, queued: null, known: untaughtKnown(classId, level),
+        stats: { power: s.power, armor: s.armor, crit: s.crit, haste: s.haste, guard: s.guard, spirit: s.spirit }, threat: 0, queued: null, known: {}, talents: NO_TALENTS, bar: [], pet: null,
       };
+      taught = untaughtKnown(classId, level);
+      learn(NO_TALENTS);
     },
+    talents: learn,
+    teach(known) { taught = { ...taught, ...known }; learn(state.self.talents); bus.emit({ e: 'local:build' }); bus.emit({ e: 'local:bar' }); },
     enemy(def, x, z, o = {}) {
       const d = ENEMIES[def];
       const level = o.level ?? d.level;
@@ -214,6 +243,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     },
     target(e) { state.targetId = e?.id ?? null; },
     cooldown(abil, left) { cds.set(abil, now() + left); },
+    dress,
     item: (base, rarity, ilvl) => rollItem(base, ilvl, rarity, rng, `i${nextId++}`),
   };
 }

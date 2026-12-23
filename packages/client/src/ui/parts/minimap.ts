@@ -1,8 +1,9 @@
-import { NODE_IDS, NODES, PEOPLE, type PersonId } from '@frontier/shared';
+import { NODE_IDS, NODES, PEOPLE, teaches, type PersonId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, h, keepFocusOut, placeOf, shownOf } from '../dom.ts';
-import { iconClass } from '../icons/index.ts';
+import { iconClass, shopIcon } from '../icons/index.ts';
 import { MAP_H, MAP_W, toMap } from '../map/geometry.ts';
+import { createLiveSheet, type LiveSheet } from '../map/land/sheet.ts';
 import { mapPaper } from '../map/paper.ts';
 import { toVale, VALE_H, VALE_W } from '../map/valeGeometry.ts';
 import { valePaper } from '../map/valePaper.ts';
@@ -21,7 +22,7 @@ const FOE_M = 42;
 const LAND_MS = 60, DOTS_MS = 200;
 const DOTS = 40, PINS = 24;
 
-interface Sheet { paper(): string; w: number; h: number; to(x: number, z: number): { x: number; y: number } }
+interface Sheet { paper(): string; w: number; h: number; to(x: number, z: number): { x: number; y: number }; /** A land too large for one picture: this one follows the player. */ live?: LiveSheet }
 const SHEETS: Readonly<Record<string, Sheet>> = {
   briarvale: { paper: () => valePaper(true), w: VALE_W, h: VALE_H, to: toVale },
   frontier: { paper: () => mapPaper(true), w: MAP_W, h: MAP_H, to: toMap },
@@ -51,15 +52,19 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
   const dots = Array.from({ length: DOTS }, () => mark(dotsAt, 'mini__dot')), pins = Array.from({ length: PINS }, () => mark(pinsAt, 'mini__pin ic')), rings = Array.from({ length: 6 }, () => { const e = div('mini__ring', goalRings); e.hidden = true; return { e, shown: shownOf(e), at: placeOf(e), r: 0 }; });
   let usedDots = 0, usedPins = 0;
 
-  let sheet: Sheet | null = null, zone = '', nextLand = 0, nextDots = 0, turn = NaN, icon = 'goal';
+  /** The continent has no paper of its own; a piece of it is painted wherever I am. */
+  const continent = (): Sheet => { const live = createLiveSheet(); return { paper: () => 'none', w: live.size, h: live.size, to: (x, z) => ({ x: x - live.at.x, y: z - live.at.z }), live }; };
+  let sheet: Sheet | null = null, ground: Sheet | null = null, zone = '', nextLand = 0, nextDots = 0, turn = NaN, icon = 'goal';
   const enter = (z: string) => {
     zone = z;
-    sheet = SHEETS[z] ?? null;
+    ground?.live?.canvas.remove();
+    sheet = SHEETS[z] ?? (z === 'continent' ? (ground ??= continent()) : null);
     shown(sheet !== null);
     if (!sheet) return;
     land.style.width = `${sheet.w * K}px`;
     land.style.height = `${sheet.h * K}px`;
     land.style.backgroundImage = sheet.paper();
+    if (sheet.live) land.prepend(sheet.live.canvas);
   };
 
   /** Icon for somebody on foot or something on the ground, or '' for none. */
@@ -67,8 +72,8 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
     if (e.kind !== 'npc' && e.kind !== 'object') return '';
     const m = markOf(e, state.quests.carrying !== null, false);
     if (m) return m === 'hand' && e.kind === 'object' ? 'mini__pin is-thing ic ic-mk-goal' : `mini__pin ${iconClass('mk', m)}`;
-    const who = PEOPLE[e.meta.who as PersonId];
-    return who?.vendor ? `mini__pin is-trade ${iconClass('sv', who.vendor)}` : who?.trainer && who.trainer === state.classId ? `mini__pin is-trade ${iconClass('sv', 'train')}` : '';
+    const who = PEOPLE[e.meta.who as PersonId], cls = state.classId;
+    return who?.vendor ? `mini__pin is-trade ${shopIcon(who.vendor)}` : who?.trainer && cls && teaches(who, cls) ? `mini__pin is-trade ${iconClass('sv', 'train')}` : '';
   };
 
   const populate = (s: Sheet) => {
@@ -132,6 +137,8 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
       if (!sheet) return;
       if (now >= nextLand) {
         nextLand = now + LAND_MS;
+        // A new piece has another corner: everything on it has to be set out again at once.
+        if (sheet.live?.follow(me.x, me.z)) nextDots = 0;
         const at = sheet.to(me.x, me.z);
         slide(HALF - at.x * K, HALF - at.y * K);
         const deg = Math.round(((Math.PI - me.yaw) * 60) / Math.PI) * 3;

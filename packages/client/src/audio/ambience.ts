@@ -1,12 +1,13 @@
-import { AREAS, PEOPLE, areaAt, type AreaId } from '@frontier/shared';
+import { AREAS, PEOPLE, PLACES, areaAt, type AreaId } from '@frontier/shared';
 import type { GameContext } from '../contracts.ts';
-import type { SoundName } from './bank.ts';
+import { HUB_CALLS, createEar, type Call, type Ear } from './lands.ts';
 import type { Mixer, Playing } from './mixer.ts';
 
 /**
  * What the land sounds like when nobody is fighting. Beds are loops whose level follows where I
  * stand; calls are single voices somewhere out there, with long silences between them. The vale is
- * cold and wide, so its one warm room can be heard from the square.
+ * cold and wide, so its one warm room can be heard from the square. The continent has a table of its
+ * own for every kind of land (lands.ts).
  */
 export interface Ambience { update(dt: number): void; dispose(): void }
 
@@ -16,7 +17,6 @@ const near = (x: number, z: number, id: AreaId, soft = 40): number => { const a 
 const INN = Object.values(PEOPLE).find((p) => p.inn) ?? AREAS.larkwell;
 const HEARTH_M = 24;
 
-type Call = readonly [SoundName, number];
 const OPEN: readonly Call[] = [['crow', 5], ['creak', 0.6]];
 /** Weights per area. Crows are everywhere; they do well here. */
 const CALLS: Readonly<Partial<Record<AreaId, readonly Call[]>>> = {
@@ -27,10 +27,11 @@ const CALLS: Readonly<Partial<Record<AreaId, readonly Call[]>>> = {
 const GAP_S = [8, 22] as const;
 
 /** Level of every bed at a place. Written into `out`, called every frame. */
-export type BedName = 'wind' | 'volcano' | 'cold_wind' | 'tree_wind' | 'lake_lap' | 'hearth';
-export const BEDS: readonly BedName[] = ['wind', 'volcano', 'cold_wind', 'tree_wind', 'lake_lap', 'hearth'];
+export type BedName = 'wind' | 'volcano' | 'cold_wind' | 'tree_wind' | 'lake_lap' | 'hearth' | 'surf' | 'stream' | 'sand_wind' | 'insects';
+export const BEDS: readonly BedName[] = ['wind', 'volcano', 'cold_wind', 'tree_wind', 'lake_lap', 'hearth', 'surf', 'stream', 'sand_wind', 'insects'];
 export function bedsAt(zone: string | null, x: number, z: number, out: Record<BedName, number>): void {
   const vale = zone === 'briarvale';
+  out.surf = out.stream = out.sand_wind = out.insects = 0;
   const inn = vale ? clamp01(1 - Math.hypot(x - INN.x, z - INN.z) / HEARTH_M) : 0;
   out.hearth = inn ** 1.5 * 1.3;
   // By the fire the wind is something that happens to other people.
@@ -41,16 +42,26 @@ export function bedsAt(zone: string | null, x: number, z: number, out: Record<Be
   // The mountain is north of the proving ground: walking toward it, the ground starts to hum.
   out.volcano = vale ? 0 : zone === 'sandbox' ? 0.55 + 0.75 * clamp01((12 - z) / 28) : 0.5;
 }
+/** The same for somebody on the continent, from what their ear has gathered. */
+export function bedsOnLand(ear: Ear, out: Record<BedName, number>): void {
+  out.wind = ear.wind; out.volcano = ear.fire; out.cold_wind = ear.cold; out.tree_wind = ear.trees; out.lake_lap = ear.lap;
+  out.hearth = ear.hearth; out.surf = ear.surf; out.stream = ear.stream; out.sand_wind = ear.sand; out.insects = ear.insects;
+}
 
 export function createAmbience(ctx: GameContext, mix: Mixer, random: () => number = Math.random): Ambience {
   const { state } = ctx;
-  const level = { wind: 0, volcano: 0, cold_wind: 0, tree_wind: 0, lake_lap: 0, hearth: 0 } satisfies Record<BedName, number>;
+  const level = Object.fromEntries(BEDS.map((b) => [b, 0])) as Record<BedName, number>, ear = createEar();
   const playing: Partial<Record<BedName, Playing | null>> = {};
   const spot = { x: 0, y: 0, z: 0 };
   let wait = 6;
 
+  const callsAt = (x: number, z: number): readonly Call[] => {
+    if (state.zone === 'briarvale') { const area = areaAt(x, z); return (area && CALLS[area]) ?? OPEN; }
+    if (state.zone !== 'continent') return OPEN;
+    return state.area && PLACES[state.area].hub && random() < 0.5 ? HUB_CALLS : ear.landAt(random()).calls;
+  };
   const call = (x: number, y: number, z: number): void => {
-    const area = state.zone === 'briarvale' ? areaAt(x, z) : null, list = (area ? CALLS[area] : undefined) ?? OPEN;
+    const list = callsAt(x, z);
     let total = 0;
     for (const c of list) total += c[1];
     let pick = random() * total, name = list[0]![0];
@@ -64,7 +75,8 @@ export function createAmbience(ctx: GameContext, mix: Mixer, random: () => numbe
     update(dt) {
       const me = state.me;
       if (!me) return;
-      bedsAt(state.zone, me.x, me.z, level);
+      const land = state.zone === 'continent';
+      if (land) { ear.listen(me.x, me.y, me.z); bedsOnLand(ear, level); } else bedsAt(state.zone, me.x, me.z, level);
       for (const n of BEDS) {
         const v = playing[n];
         if (level[n] < 0.02) { if (v) { v.stop(1.2); playing[n] = null; } continue; }
@@ -74,7 +86,7 @@ export function createAmbience(ctx: GameContext, mix: Mixer, random: () => numbe
       // Birds do not sing over a fight, and nobody would hear them.
       wait -= state.me?.state === 'combat' ? dt * 0.25 : dt;
       if (wait > 0) return;
-      wait = GAP_S[0] + (GAP_S[1] - GAP_S[0]) * random() * (state.zone === 'briarvale' ? 1 : 1.8);
+      wait = GAP_S[0] + (GAP_S[1] - GAP_S[0]) * random() * (land ? 1 / (ear.landAt(0).busy ?? 1) : state.zone === 'briarvale' ? 1 : 1.8);
       call(me.x, me.y, me.z);
     },
     dispose() { for (const n of BEDS) playing[n]?.stop(0.05); },

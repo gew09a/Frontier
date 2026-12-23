@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { BRACKET_NAMES, INVENTORY_SIZE, ITEM_BASES, NODES, rollItem, siegeBracket, siegeReward, type Rarity } from '@frontier/shared';
+import { BRACKET_NAMES, INVENTORY_SIZE, NODES, rollReward, siegeBracket, siegeReward, type Rarity } from '@frontier/shared';
 import type { WaitingReward } from '../db/state.ts';
 import { sendInventory } from '../sim/combat/loot.ts';
 import { grantXp } from '../sim/combat/progression.ts';
@@ -44,10 +44,9 @@ function pay(zone: Zone, p: PlayerEntity, { node, outcome, bracket }: SiegeEarni
   return true;
 }
 
-/** Always something the player's class can use. The caller has made sure that there is room. */
+/** Always something made for the player's class. The caller has made sure that there is room. */
 export function giveItem(zone: Zone, p: PlayerEntity, rarity: Rarity, ilvl: number): void {
-  const bases = Object.values(ITEM_BASES).filter((b) => !b.classes || b.classes.includes(p.classId));
-  const item = rollItem(bases[Math.floor(zone.rng() * bases.length)]!.id, ilvl, rarity, zone.rng, randomUUID());
+  const item = rollReward(p.classId, ilvl, rarity, zone.rng, randomUUID());
   p.inv = { ...p.inv, bag: [...p.inv.bag, item] };
   emitAt(zone, { e: 'loot', items: [item] }, p.move.x, p.move.z, p.id);
   sendInventory(p);

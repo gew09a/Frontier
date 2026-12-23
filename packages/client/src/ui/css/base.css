@@ -91,6 +91,16 @@
 .tip .is-dim { color: var(--bone-dim); font-size: 13px; }
 .tip .is-warn { color: #ff9a80; }
 .tip__stats { font-weight: 700; }
+.tip__stats .is-plain { color: var(--bone); font-weight: 400; }
+.tip__pct { color: var(--bone-dim); font-weight: 400; font-size: 13px; }
+.tip__stats--row { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.tip__pair { display: flex; justify-content: space-between; gap: 18px; }
+.tip__ilvl { margin-bottom: 5px; color: var(--bone-dim); font-size: 13px; }
+.tip__set { margin: 6px 0; font-size: 13px; line-height: 1.3; }
+.tip__sethead { color: #ffdc7e; font-weight: 700; }
+.tip__set .is-worn { color: var(--bone); }
+.tip .is-up, .tip__set .is-up { color: #96e463; }
+.tip__story { font: italic 400 14.5px/1.3 var(--serif); color: #e6c98e; }
 .tip__stats .is-up { color: #96e463; }
 .tip__stats .is-down { color: #ff8a76; }
 .tip__vs { margin-top: 7px; padding-top: 6px; border-top: 2px solid rgb(255 243 216 / .16); color: var(--bone-dim); font-size: 13px; }

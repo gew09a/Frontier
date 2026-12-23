@@ -1,15 +1,18 @@
-import { siteById } from '../continent/index.ts';
+import { regionAt, siteById, waystoneAt, waystoneSites } from '../continent/index.ts';
 import { AURAS } from '../data/auras.ts';
 import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { GOODS, SPOILS } from '../data/goods.ts';
+import { LOOT_TABLES } from '../items/tables.ts';
 import { VENDORS } from '../data/vendors.ts';
 import type { RegionContent } from './author.ts';
 import { realmCell } from './cell.ts';
 import { depthAt, surveyOf, WADE, type Spot } from './ground.ts';
+import { regionOf } from './ids.ts';
 import { reachIn } from './outline.ts';
+import { settleRealm } from './install.ts';
 import { cellOf, planOf, type RealmSpawn } from './plan.ts';
 import { walkFrom } from './reach.ts';
-import { PEOPLE, PLACES, TALES } from './tables.ts';
+import { PEOPLE, PLACES, TALES, closedDungeon } from './tables.ts';
 import { goalCountOf, type PlaceId, type TaleDef } from './tale.ts';
 import { THINGS } from './things.ts';
 import { lengthOf, wayBetween } from './ways.ts';
@@ -28,22 +31,28 @@ const FAR = 950, TOO_FAR = 1500;
 export const FULL = { hubs: 3, areas: 10, tales: 30, enemies: 15, named: 6, tasks: 8, vendors: 4, group: 1, rares: 2 } as const;
 
 /** Every enemy there is in a region, cell by cell, exactly as the server will put them there. */
-export function censusOf(book: RegionContent): RealmSpawn[] {
+export function censusOf(book: RegionContent, neighbours = false): RealmSpawn[] {
   const s = surveyOf(book.id), out: RealmSpawn[] = [];
   if (!s) return out;
   for (let cx = cellOf(s.minX) - 1; cx <= cellOf(s.maxX) + 1; cx++) for (let cz = cellOf(s.minZ) - 1; cz <= cellOf(s.maxZ) + 1; cz++) out.push(...realmCell(cx, cz).spawns);
-  return out;
+  return neighbours ? out : out.filter(ownedBy(book));
+}
+/** The box round a region holds a good deal of the next one. Its own are those it has put somewhere, those that carry its name, and nameless ones on its ground. */
+function ownedBy(book: RegionContent): (s: RealmSpawn) => boolean {
+  const placed = new Set(planOf(book.id)?.spawns);
+  return (s) => placed.has(s) || (regionOf(s.enemy) ?? regionAt(s.x, s.z)) === book.id;
 }
 
 export function checkRegion(book: RegionContent, o: { finished?: boolean } = {}): Report {
   const errors: string[] = [], hints: string[] = [], bad = (t: string): void => { errors.push(t); }, hint = (t: string): void => { hints.push(t); };
+  settleRealm();
   const plan = planOf(book.id)!, { draft } = book, short = (id: string): string => id.replace(`tale:${book.id}:`, '').replace(`${book.id}:`, ''), [lowest, highest] = book.def.levels;
   for (const c of plan.complaints) bad(`place: ${c}`);
   names();
   // With names that lead nowhere the rest would only repeat it.
   if (errors.some((e) => e.startsWith('name:'))) return { errors, hints, facts: {} };
   texts();
-  const census = censusOf(book), inArea = new Map<string, RealmSpawn[]>();
+  const everybody = censusOf(book, true), census = everybody.filter(ownedBy(book)), inArea = new Map<string, RealmSpawn[]>();
   for (const s of census) if (s.area) { const l = inArea.get(s.area); if (l) l.push(s); else inArea.set(s.area, [s]); }
   ground();
   tales();
@@ -66,7 +75,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
     for (const p of book.patrols) for (const w of p.who) need('an enemy', w, ENEMIES, 'a patrol');
     for (const p of Object.values(book.people)) { places(p.area, short(p.id)); if (p.vendor) need('a merchant', p.vendor, VENDORS, short(p.id)); for (const a of p.after ?? []) need('a tale', a.tale, TALES, short(p.id)); }
     for (const t of Object.values(book.things)) if (!book.places[`${book.id}:${t.draft.area}`]) bad(`name: thing ${short(t.id)} lies in "${t.draft.area}", which is no place`);
-    for (const e of Object.values(book.enemies)) { need('spoils', e.spoils, SPOILS, short(e.id)); for (const a of e.abilities) need('an ability', a, ENEMY_ABILITIES, short(e.id)); }
+    for (const e of Object.values(book.enemies)) { need('spoils', e.spoils, SPOILS, short(e.id)); need('a loot table', e.loot, LOOT_TABLES, short(e.id)); for (const a of e.abilities) need('an ability', a, ENEMY_ABILITIES, short(e.id)); }
     for (const a of Object.values(book.abilities)) for (const f of a.effects) { if (f.t === 'aura') need('an aura', f.aura, AURAS, short(a.id)); if (f.t === 'summon') need('an enemy', f.enemy, ENEMIES, short(a.id)); }
     for (const [id, s] of Object.entries(book.spoils)) for (const [g] of s.goods) need('a good', g, GOODS, short(id));
     for (const v of Object.values(book.vendors)) for (const g of v.goods) need('a good', g, GOODS, short(v.id));
@@ -134,8 +143,13 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
       if (depthAt(s.x, s.z) > WADE) bad(`ground: ${where} stands in deep water`);
       if (s.level < lowest || s.level > highest) bad(`level: ${where} is level ${s.level}, the region has ${lowest} to ${highest}`);
       if (s.level < def.level) bad(`level: ${where} is level ${s.level}, its kind begins at ${def.level}`);
-      for (const [id, p] of plan.people) if (!s.route && Math.hypot(p.x - s.x, p.z - s.z) < def.aggroRadius + s.roam + 2) bad(`ground: ${where} would attack whoever talks to ${short(id)}`);
-      for (const w of plan.wakes) if (!s.route && Math.hypot(w.x - s.x, w.z - s.z) < def.aggroRadius + s.roam + 1) bad(`ground: ${where} waits for people to wake up at ${at(w)}`);
+    }
+    // Here a neighbour's count as well: they do not ask whose people those are.
+    for (const s of everybody) {
+      if (s.route) continue;
+      const far = ENEMIES[s.enemy].aggroRadius + s.roam, who = `${short(s.enemy)} at ${at(s)}`;
+      for (const [id, p] of plan.people) if (Math.hypot(p.x - s.x, p.z - s.z) < far + 2) bad(`ground: ${who} would attack whoever talks to ${short(id)}`);
+      for (const w of plan.wakes) if (Math.hypot(w.x - s.x, w.z - s.z) < far + 1) bad(`ground: ${who} waits for people to wake up at ${at(w)}`);
     }
     if (stuck > census.length * 0.02) bad(`ground: ${stuck} of ${census.length} enemies are out of reach`);
     const list = [...plan.places.values()];
@@ -145,7 +159,9 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
 
   // ── Can every tale be told to its end, and is it worth it? ──
   function tales(): void {
-    const spot = (id: PlaceId): Spot & { r: number } => PLACES[id], away = (a: Spot, b: Spot & { r?: number }): number => Math.max(0, lengthOf(wayBetween(a, b)) - (b.r ?? 0) * 0.8);
+    const spot = (id: PlaceId): Spot & { r: number } => PLACES[id], stones = waystoneSites().filter((s) => s.region === book.id).map(waystoneAt), toStone = (a: Spot): number => Math.min(...stones.map((s) => Math.hypot(s.x - a.x, s.z - a.z)));
+    // On foot, or by way of two waystones where that is shorter.
+    const away = (a: Spot, b: Spot & { r?: number }): number => Math.max(0, Math.min(lengthOf(wayBetween(a, b)), toStone(a) + toStone(b) + 60) - (b.r ?? 0) * 0.8);
     const killsOnly = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'kill' && g.count > 1), order: TaleDef[] = [], done = new Set<string>();
     for (const t of book.tales) {
       const w = short(t.id), giver = PEOPLE[t.giver];
@@ -182,6 +198,10 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
     // Chains: nothing waits for itself, and everything hangs together from the first ones on.
     for (let before = -1; before !== done.size;) { before = done.size; for (const t of book.tales) if (!done.has(t.id) && t.after.every((a) => done.has(a) || !a.startsWith(`tale:${book.id}:`))) { done.add(t.id); order.push(t); } }
     for (const t of book.tales) if (!done.has(t.id)) bad(`chain: ${short(t.id)} can never begin`);
+    // What waits for a dungeon, and what waits for that.
+    const shut = new Set<string>(), closed = new Set<string>();
+    for (const t of order) { const d = closedDungeon(t); if (d) closed.add(d); if (d || t.after.some((a) => shut.has(a))) shut.add(t.id); }
+    if (shut.size > 0) hint(`chain: ${shut.size} quests are not offered until there is a dungeon called ${[...closed].join(', ')} (${[...shut].map(short).join(', ')})`);
     for (const t of book.tales) for (const a of t.after) { const p = TALES[a]!; if (p.minLevel > t.level) bad(`chain: ${short(t.id)} comes after ${short(a)}, which is for higher levels`); if (killsOnly(t) && killsOnly(p) && !t.repeat) bad(`chain: ${short(a)} and ${short(t.id)} are nothing but killing, one after the other`); }
     const told = book.tales.filter((t) => !t.repeat), dull = told.filter(killsOnly);
     if (told.length >= 6 && dull.length / told.length > 0.15) bad(`tale: ${dull.length} of ${told.length} are nothing but killing (${dull.map((t) => short(t.id)).join(', ')}). 15 in a hundred at most`);

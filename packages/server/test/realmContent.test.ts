@@ -1,4 +1,4 @@
-import { BOOKS, CLASS_IDS, ENEMIES, PEOPLE, PLACES, TALES, THINGS, VENDORS, WORLD_ABILITIES, canEquip, checkRegion, contRoads, planOf, placeAt, realmCell, cellOf, taleGifts, talesOf, vendorGear, type VendorId } from '@frontier/shared';
+import { BOOKS, CLASS_IDS, ENEMIES, PEOPLE, PLACES, TALES, THINGS, VENDORS, WORLD_ABILITIES, canEquip, censusOf, checkRegion, regionAt, regionOf, contRoads, planOf, placeAt, realmCell, cellOf, taleGifts, talesOf, vendorGear, type VendorId } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installRealLand } from '../src/world/land.ts';
 
@@ -6,6 +6,13 @@ import { installRealLand } from '../src/world/land.ts';
 beforeAll(() => { installRealLand(); });
 
 describe.each(BOOKS.map((b) => [b.id, b] as const))('%s', (_id, book) => {
+  it('counts only its own enemies, however far a neighbour reaches into its corner of the map', () => {
+    const owner = (s: { enemy: string; x: number; z: number }): string | null => regionOf(s.enemy) ?? regionAt(s.x, s.z), mine = censusOf(book), all = censusOf(book, true);
+    expect(mine.length).toBeGreaterThan(0);
+    for (const s of mine) expect(owner(s), `${s.enemy} at ${Math.round(s.x)}, ${Math.round(s.z)}`).toBe(book.id);
+    expect(mine.length).toBe(all.filter((s) => owner(s) === book.id).length);
+  });
+
   it('is complete, reachable, readable and fair', () => {
     const r = checkRegion(book, { finished: true });
     expect(r.errors).toEqual([]);

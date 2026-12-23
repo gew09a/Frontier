@@ -62,7 +62,9 @@ describe('bindings', () => {
     // Two hands, one walk; with Shift the arrows look around.
     for (const [arrow, letter] of [['ArrowUp', 'KeyW'], ['ArrowLeft', 'KeyA'], ['ArrowDown', 'KeyS'], ['ArrowRight', 'KeyD']] as const) expect(b.lookup(arrow, false, false, false)).toBe(b.lookup(letter, false, false, false));
     expect(b.lookup('ArrowLeft', true, false, false)).toBe('turnLeft');
-    expect(b.lookup('Digit4', true, false, false)).toBe('self4');
+    // Two rows of twelve: the bare keys, and the same with Shift. With Alt: on oneself.
+    expect([b.lookup('Digit4', false, false, false), b.lookup('Digit4', true, false, false), b.lookup('Digit4', false, false, true)]).toEqual(['slot4', 'slot16', 'self4']);
+    expect([b.lookup('Digit0', false, false, false), b.lookup('Minus', false, false, false), b.lookup('Equal', false, false, false), b.lookup('Equal', true, false, false)]).toEqual(['slot10', 'slot11', 'slot12', 'slot24']);
   });
   it('rebinds, takes the key from its old owner and remembers', () => {
     const s = store();
@@ -73,5 +75,16 @@ describe('bindings', () => {
     expect(again.lookup('Space', false, false, false)).toBeNull();
     again.reset();
     expect(createBindings(s).lookup('Space', false, false, false)).toBe('jump');
+  });
+  it('takes over what somebody had changed before there were two bars, and nothing else', () => {
+    const s = store();
+    // As it was written then: everything, whether changed or not.
+    s.setItem('frontier.bindings', JSON.stringify({ slot1: ['Digit1'], slot4: ['KeyR'], slot5: ['Digit5'], self4: ['Shift+Digit4'], potion: ['KeyG'], food: ['Digit8'], jump: ['Space'], nonsense: ['KeyZ'], forward: 7 }));
+    const b = createBindings(s);
+    expect([b.lookup('KeyR', false, false, false), b.lookup('Digit1', false, false, false), b.lookup('Digit4', true, false, false)]).toEqual(['slot4', 'slot1', 'slot16']);
+    // Draughts used to be a key of their own. They lie on the seventh place now, and so does the key.
+    expect([b.lookup('KeyG', false, false, false), b.lookup('Digit8', false, false, false), b.lookup('Digit4', false, false, false), b.lookup('KeyW', false, false, false)]).toEqual(['slot7', 'slot8', null, 'forward']);
+    s.setItem('frontier.bindings', '{broken');
+    expect(createBindings(s).lookup('Digit1', false, false, false)).toBe('slot1');
   });
 });
