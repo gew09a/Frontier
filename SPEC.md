@@ -6,7 +6,7 @@ Browser-based, stylized 3D tab-target MMO. An AI Dungeon Master (DM) directs the
 
 ### Combat (priority #1)
 - Third-person tab-target. WASD + mouse-orbit, Tab/click target, target ring + nameplate, GCD, cast bars, cooldown sweeps, floating numbers, VFX, procedural Web Audio, ground telegraphs.
-- 3 classes, levels 1–20, auto-attack + hotbar:
+- 3 classes, levels 1–50, auto-attack + hotbar. What each class starts from:
   | Class | Resource | Abilities |
   |---|---|---|
   | Warrior | Rage | Savage Strike, Cleave, Shield Bash, Shield Slam, Taunt, Defensive Stance |
@@ -14,8 +14,11 @@ Browser-based, stylized 3D tab-target MMO. An AI Dungeon Master (DM) directs the
   | Ranger | Focus | Quick Shot, Aimed Shot, Poison Arrow, Volley, Disengage |
   In the order of their keys, which is the order trainers teach them in (the mage's heal is known from the start). Changed on 2026-12-22 at the owner's request: the mage has one heal, and the warrior starts as a fighter. Guarding is a posture: the stance doubles his threat, and his first two blows hold nobody by themselves.
 - 4 enemy archetypes: Skirmisher (melee), Cultist (interruptible caster), Brute (telegraphed slam), Champion (mini-boss: cone, circles, interruptible cast, adds). Real threat tables, leash/evade/reset.
-- Loot, gear slots `weapon | armor | trinket`, a bag (24 places), death + safe respawn.
-- A bank (48 places) for each character, opened at the storehouse of any settlement. Nothing in the bag, the bank or the gear is ever lost to a siege.
+- **Talents** (M9). Three trees per class, each a way to play: warrior Bulwark (guard), Red Harvest and Stormblood (damage); mage Cinderwright and Starless (damage), Hearthkeeper (healer); ranger Deadeye, Briarfoot, Packbond (damage; the last with a hound). One point per level from 5 on, 46 at 50. Healing beyond the one spell every mage has is a choice. See `docs/talents.md`.
+- **Action bar**: 24 places the player fills; trainers and talents fill the first free one.
+- **Gear** (M9). Sixteen places; cloth for mages, leather for rangers, mail for warriors; common, uncommon, rare, epic, legendary. What is worn is seen. Armour can't be changed while an enemy is after you. See `docs/gear.md`, `docs/wardrobe.md`.
+- A bag (40 places), death + safe respawn.
+- A bank (64 places) for each character, opened at the storehouse of any settlement. Nothing in the bag, the bank or the gear is ever lost to a siege.
 
 ### Starting zone (`briarvale`, M8)
 - 640 m × 640 m, levels 1–8, twelve named areas around the walled town of Larkwell. New characters begin here; the coach on the Dawnhold Road links it to the frontier. It has no nodes, and sieges never reach it.
@@ -101,7 +104,6 @@ v2 hooks, schema only, no gameplay: `nodes.pvp_enabled boolean default false`, `
 
 ## 4. Non-goals for v1
 - PvP combat, dueling, guild-war UI
-- Subclass selection UI
 - Crafting trees, auction house
 - Photorealistic assets, a build that needs Blender or any other outside program, recorded voice/music
 - Autonomous live code generation or self-modifying deployments

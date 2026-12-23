@@ -1,6 +1,6 @@
 # STATUS
 
-**All eight milestones are done.** Last full gate: `npm run verify` on 2026-12-22, 52 min on 2 CPU cores, with the new look and the starting zone in place. Eleven of sixteen parts were green at once. In the other five one check each failed:
+**M1 to M9 are done; the big world is being built (see PLAN.md).** Last full gate: `npm run verify` on 2026-12-22, 52 min on 2 CPU cores, with the new look and the starting zone in place. Eleven of sixteen parts were green at once. In the other five one check each failed:
 - a real one, fixed: an attack on a target running into cover was taken back at 200 ms round trip;
 - a drawing-speed limit missed by 1 % while something else ran on the machine;
 - three tests that did not know the new zone yet, or that the new look takes half a minute per picture without a graphics card.
@@ -17,14 +17,17 @@ All five parts' failures were run again on the final code and pass.
 | M6 Dungeon master | Hashes of every world table stay identical until a human approves. The enemy never builds by itself. |
 | M7 Scale | 30 players for 4 min over real sockets: 113 quests, 32 reconnects, 0 differences between client and server, worst correction 0.06 cm, tick p95 10 ms (budget 50), database equals memory. |
 | M8.1 Class kits | Time for a level 1 boar: warrior 5.7 s (was 6.9), mage 5.1, ranger 5.6. The mage has one heal, and Blink and Meteor instead of the other two; nobody blinks through a wall (server test). A guard in his stance no longer beats Morghul alone. Old characters get the new spell for the lesson they had paid for. |
+| M9 Talents, bar, gear | Damage trees at 50 are worth +42 to 52 % and lie within 6 % of each other; the guard's tree lasts 37 % longer. A full uncommon outfit does 0.94 to 1.03 times the damage of the three pieces it replaces. A level 50 character with 16 pieces and 46 points comes back equal from the database; characters of the version before keep everything (migration tests on PostgreSQL). Every look of every item is built and tested. |
 | M8.2 Tall country | 69 m from the bed of the lake to the highest rim; 3400 trees and rocks, more than 1200 of them over 22 m high. On a one metre grid every road, person, enemy and quest object can be reached on foot, and no place one can get to has no way back. At the ordinary distance leaves or boughs cross 0.4 % of the lines from the camera to the ground around the character (16.7 % in the first draft); zoomed out and steep, where it would be 22 %, the crowns come off. Triangles per picture 1.4 to 2.2 times those of the version before, 5 more draw calls at most; loading takes about a second longer on this machine (3.3 s against 2.3). |
 | M8 Starting zone and look | 295 enemies of 20 kinds, 34 quests, 21 people, 9 kinds of things to find. All quests can be finished in order (server test). Balance bands for three classes with the gear and lessons they have at that point. A browser takes a quest, buys, sells, learns, fights, opens the map and hands in (`m8-briarvale.spec.ts`). Trades are checked on the server and saved in one transaction. |
 
 **Class kits (M8.1).** Full gate on 2026-12-22, 57 min: 13 of 16 parts green at once. Two of the other three only had to be told about the new kits (a hard-coded health, a taunt that is now on 5) and pass. The third found a real one: over a slow line a dash could come out one step longer or shorter in the browser than on the server, 1.3 m for a blink, until the next message put it right. It's fixed and has a test. In the load test after that, one of 143,083 messages still moved somebody by 11 cm; see the long soak below.
 
-**Tall country (M8.2)** went out on 2026-12-22 after all 1034 unit and server tests and the browser tests for the zone and for the rules of fighting. The full gate follows; until its result stands here, take it as played less than the rest.
+**Tall country (M8.2)** went out on 2026-12-22. Its full gate was run while twelve other jobs worked on the same two cores. Green: types, all unit, server and persistence tests, the load test (14 of 14), the production build and its checks (16 of 16), all of M2 and M3, the whole journey of M4. Two picture tests (town outlines, a siege) ran into their time limit there and have not been repeated since; M6 and M7 did not get their turn.
 
-Tests in the full run: 1130 (unit, server, persistence, restart), 14 load-test checks, all production checks, all browser specs M1–M8.
+**Talents, bar and gear (M9)**, checked on 2026-12-22 on a quiet machine: 1821 unit, server, persistence and restart tests, of which four failed in the full run while other jobs kept the machine busy. Repeated alone, three of them pass; the fourth put an item into the bank in the old shape and passes since that is corrected. Browser: M2, M3 and M8, 39 green, one failed because it still changed armour in the middle of a fight, which the game no longer allows; the test was corrected and passes with the three behind it. Looked at in the running game: the three windows, level 50, 30 and 20 outfits for the three classes. M4 to M7 in the browser were not repeated for this version.
+
+Tests: 1821 (unit, server, persistence, restart), 14 load-test checks, all production checks, all browser specs M1–M8.
 
 ## Not proven here
 - **The new look on a real graphics card.** The first player likes the combat as it was before M8 (Windows 11). The smooth world, with textures, soft shade, glow and grading, has only been drawn in software here, at 1–7 frames per second. If a machine cannot keep up, the game drops soft shade and glow first; the switch is in the settings.
@@ -41,7 +44,8 @@ Tests in the full run: 1130 (unit, server, persistence, restart), 14 load-test c
 - The first quest is tight for someone who never dodges: a scripted beginner survived every time, but once with 1% health.
 - Time does not advance while the server is down; quest cooldowns pause too.
 - A crash can lose about 10 s of activity counters (telemetry only). A crash *during* a database outage loses what happened since the outage began; the server stops itself after 60 s without a database.
-- There is no party system, and since the class changes nobody can heal more than one person at a time.
+- There is no party system yet.
+- Above level 9 there is nothing to fight in the starting zone yet: levels 10 to 50, their talents and gear can be seen with the shortcuts in README.md.
 - WebGPU: the renderer is created in one place, but about 15 files contain WebGL shader code that would have to be ported.
 - No password change or reset. The admin key is shared, so the audit log cannot tell game masters apart.
 - When many enemies stack up, name plates can still touch.
