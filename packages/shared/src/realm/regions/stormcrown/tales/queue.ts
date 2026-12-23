@@ -25,7 +25,7 @@ export const QUEUE: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('crown_ram', 6, 'Rams, licking, seen off', 'cloud_camp')], pay: { gear: ['waist', 'feet'] },
   },
   number_one: {
-    level: 43, name: 'Apologies for Absence', giver: 'winifred', after: ['his_doing'], minLevel: 42, weight: 1.3, hard: true,
+    level: 43, name: 'Apologies for Absence', giver: 'winifred', after: ['pane_seventeen'], minLevel: 42, weight: 1.3, hard: true,
     text: 'Miss Stamp. Twelfth. I take the minutes. One moment, I am at "Matters Arising".\n\nThere is a matter. This line has not moved for thirty years. We have never liked to say so. One supposes that the First is having a word, and that it is a long word. But he has now failed to answer to his number at one thousand, five hundred and sixty meetings. I have put "apologies for absence" each time, and I am not sure that he sent any.\n\nHe\'s up at the very front, a little way to the east. Would you see whether he is quite well? You are only Forty-Fifth. You have the least to lose.',
     wait: 'Do say "excuse me" as you go past. It is a very long line, and they will all have to stand up.',
     done: 'I see. I shall write it down as you say it.\n\n"That the First was found standing at the head of the path. That he had his hand up, to knock. That he had been frozen for some considerable time. That he took it very badly, being passed."\n\nOh dear. He was a Mr Harbottle. It was a marquee.\n\nAnd there was nothing in front of him? Not a guard? Not a notice? He had simply not liked to go first. I don\'t think that I shall read that part out until everybody has had their tea.',

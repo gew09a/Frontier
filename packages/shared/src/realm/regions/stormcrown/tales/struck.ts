@@ -7,7 +7,7 @@ export const STRUCK: Readonly<Record<string, TaleDraft>> = {
     level: 42, name: 'Ground First', giver: 'dorit', minLevel: 40, weight: 0.9,
     text: 'Ground first. Whole palm. Right, now you can shake.\n\nDorit. Nine. You\'re none, I can tell by the eyebrows.\n\nIt works like this. It wants to come down, and it comes down on whoever it knows. It knows all of us. So we moved up here, away from our kids, and put a mile of iron outside the gate for it to play with. Only the frost lifts the spikes, and then it gets bored and comes in to see what\'s for dinner.\n\nFive loose ones, up at the Iron Gate. Knock them in. If your teeth start to sing, let go of the hammer.',
     wait: 'Were they singing? High or low? Low\'s fine. Low\'s only interested.',
-    done: 'Five, and both boots still on. That\'s better than my first day.\n\nThere\'s a cup with your name on it. We scratched it when you came through the gate. It\'s no compliment, we do it for everybody. It\'s just that when it does hit you, you\'ll want a cup, and nobody\'s hands are steady enough to scratch one then.',
+    done: 'Five, and both boots still on. That\'s better than my first day.\n\nThere\'s a cup with your name on it. We scratched it when you came through the gate. It\'s no compliment, we do it for everybody. It\'s just that when it does hit you, nobody\'s hands are steady enough to scratch one.\n\nTake it down to Marten, at the Rod Camp, a long way south, by Thunder Steps. He\'s one short. He\'s always one short.',
     goals: [use('ground_spike', 5, 'Earth spikes knocked in', 'iron_gate')], pay: { gear: ['feet', 'hands'] },
   },
   crows: {
