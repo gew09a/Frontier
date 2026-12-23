@@ -42,6 +42,13 @@ describe('what is written on finds', () => {
     expect(ropes.length).toBeGreaterThan(1);
     for (const f of ropes) { const to = f.link && FINDS[f.link]; expect(to && to.kind === 'rope' && to.link, f.id).toBe(f.id); expect(choicesOf(f).some((c) => c.open && c.gives.some((e) => e.t === 'across')), f.id).toBe(true); }
   });
+  it('whoever is told to look for a pole finds something tall', () => {
+    // A notice stands by the road, and a ribbon tree is what it is.
+    const TALL = new Set(['f_pennant', 'war_banner', 'f_ribbons', 'f_notice']), without = new Set<string>();
+    for (const f of FIND_LIST) if (FIND_KINDS[f.kind].sign === 'pennant' && !piecesAt(f).some((s) => TALL.has(s.kind))) without.add(f.kind === 'raft' ? f.kind : f.id);
+    without.delete('raft');
+    expect([...without]).toEqual([]);
+  });
   it('there is a piece of gear for every class wherever one is promised', () => {
     for (const f of FIND_LIST) for (const e of all(f.text)) if (e.t === 'gear') for (const c of ['warrior', 'mage', 'ranger'] as const) expect(findGear(f, e, c), `${f.id} ${c}`).not.toBeNull();
     expect(givesGear([{ t: 'luck', of: [{ w: 1, says: '', gives: [{ t: 'gear', rarity: 'rare' }] }] }])).toBe(true);

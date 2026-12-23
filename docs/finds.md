@@ -94,3 +94,10 @@ Carts, stones and coats lie the way the hill lies (`seatOf` in `pieces.ts`), hou
 the air for more than a hand (`LOOSE`) is left out if it is an extra, and if it is what the find is about, the layout
 takes other ground. Where the land has a hole that one can fall into and not climb out of, it hangs up two baskets on one
 line (`rope`): that is the way out, and the reason to go in.
+
+## Signs
+
+Each kind has one (`sign` in `kinds.ts`), drawn by `client/.../finds/signs.ts`: smoke, steam and birds by day, light and
+glints at night, a tall rag (`f_pennant`) or a banner among its pieces where the sign is `pennant`. They are made for 60 to
+100 m: what shines has a smallest size in the picture, and covers by day what it could not outshine. Look at a new one from
+75 m before you call it done, in daylight, on snow and in a wood. Tracks are the exception: one has to come across them.

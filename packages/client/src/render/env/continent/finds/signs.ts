@@ -19,24 +19,28 @@ varying vec4 vCol; varying float vStar;
 void main() {
   vec3 p = position; float kind = aSign.x, ph = aSign.y, t = uTime * aSign.w + ph * 17.0, a = 1.0, size = aSign.z, reach = 260.0;
   vec3 c = vec3( 1.0, 0.72, 0.34 ); vStar = 0.0;
-  if ( kind < 0.5 ) { size *= 0.92 + 0.08 * sin( uTime * 7.0 + ph * 30.0 ); a = 0.55 + 0.6 * uNight; reach = mix( 300.0, 900.0, uNight ); }
-  else if ( kind < 1.5 ) { float s = max( 0.0, sin( t * 1.9 ) ); a = pow( s, 14.0 ) * 1.5; size *= 0.55 + 0.45 * s; c = vec3( 0.92, 0.97, 1.0 ); vStar = 1.0; reach = 210.0; }
-  else if ( kind < 2.5 ) { float life = fract( t * 0.11 + ph ); p += vec3( sin( t * 0.6 + ph * 20.0 ) * 0.9, life * 3.4, cos( t * 0.5 + ph * 33.0 ) * 0.9 ); a = sin( 3.14159 * life ) * 0.95; c = vec3( 1.0, 0.90, 0.52 ); reach = 150.0; }
-  else { float r = 0.5 + 0.5 * fract( ph * 7.3 ); p += vec3( sin( t * 2.3 + ph * 20.0 ) * r, sin( t * 3.1 + ph * 9.0 ) * 0.45, cos( t * 2.0 + ph * 41.0 ) * r ); c = vec3( 0.95, 0.62, 0.12 ); a = 0.9; reach = 90.0; }
+  // What calls somebody from eighty metres may not shrink to a dot on the way: from afar everything has a smallest size, and rises higher.
+  float away = distance( cameraPosition, position ), far = smoothstep( 18.0, 70.0, away );
+  if ( kind < 0.5 ) { size *= 0.92 + 0.08 * sin( uTime * 7.0 + ph * 30.0 ); a = 0.8 + 0.4 * uNight; size = max( size, away * 0.034 ); reach = mix( 300.0, 900.0, uNight ); }
+  else if ( kind < 1.5 ) { float s = max( 0.0, sin( t * 1.9 ) ); a = pow( s, 6.0 ) * 1.5; size = max( size, away * 0.032 ) * ( 0.55 + 0.45 * s ); c = mix( vec3( 1.0, 0.93, 0.66 ), vec3( 0.92, 0.97, 1.0 ), uNight ); vStar = 1.0; reach = 210.0; }
+  else if ( kind < 2.5 ) { float life = fract( t * 0.11 + ph ); p += vec3( sin( t * 0.6 + ph * 20.0 ) * 0.9, life * mix( 3.4, 6.5, far ), cos( t * 0.5 + ph * 33.0 ) * 0.9 ); size = max( size, away * 0.0085 ); a = sin( 3.14159 * life ) * 0.95; c = mix( vec3( 1.0, 0.76, 0.22 ), vec3( 1.0, 0.90, 0.52 ), uNight ); reach = 170.0; }
+  else { float r = 0.5 + 0.5 * fract( ph * 7.3 ); p += vec3( sin( t * 2.3 + ph * 20.0 ) * r, sin( t * 3.1 + ph * 9.0 ) * 0.45, cos( t * 2.0 + ph * 41.0 ) * r ) * mix( 1.0, 2.6, far ); size = max( size, away * 0.0062 ); c = vec3( 0.95, 0.62, 0.12 ); a = 0.9; reach = 140.0; }
   vec4 mv = viewMatrix * vec4( p, 1.0 ); float d = -mv.z;
   gl_Position = projectionMatrix * mv;
   gl_PointSize = clamp( size * projectionMatrix[1][1] * 420.0 / max( 0.5, d ), 1.8, 190.0 );
   vCol = vec4( c, a * smoothstep( 0.8, 3.0, d ) * ( 1.0 - smoothstep( reach * 0.72, reach, d ) ) );
 }`;
 const SHINE_FRAG = /* glsl */`
-varying vec4 vCol; varying float vStar;
+varying vec4 vCol; varying float vStar; uniform float uNight;
 void main() {
   vec2 q = abs( gl_PointCoord - 0.5 ) * 2.0; float r = length( q ), glow = pow( max( 0.0, 1.0 - r ), 2.2 ) * 0.55 + ( 1.0 - smoothstep( 0.1, 0.34, r ) ) * 0.5;
   float star = max( ( 1.0 - q.x ) * ( 1.0 - smoothstep( 0.0, 0.09, q.y * ( 1.0 + q.x * 3.0 ) ) ), ( 1.0 - q.y ) * ( 1.0 - smoothstep( 0.0, 0.09, q.x * ( 1.0 + q.y * 3.0 ) ) ) ) + pow( max( 0.0, 1.0 - r * 2.2 ), 2.0 );
   float a = mix( glow, star, vStar ) * vCol.a;
   if ( a < 0.008 ) discard;
-  gl_FragColor = vec4( vCol.rgb, a );
+  gl_FragColor = vec4( vCol.rgb, min( a, 1.0 ) );
   #include <colorspace_fragment>
+  // Light is added at night. By day, over snow and sand, there is nothing left to add: there it covers.
+  gl_FragColor = vec4( gl_FragColor.rgb * a, gl_FragColor.a * 0.85 * ( 1.0 - uNight ) );
 }`;
 const SMOKE_VERT = /* glsl */`
 attribute vec4 aSign; // tint 0..3, phase, size, height it rises to
@@ -91,13 +95,13 @@ export function createFindSigns(height: (x: number, z: number) => number): FindS
   const cloud = (n: number, vert: string, frag: string, blending: THREE.Blending, order: number) => {
     const pos = new Float32Array(n * 3), sign = new Float32Array(n * 4), g = new THREE.BufferGeometry(), a = new THREE.BufferAttribute(pos, 3), b = new THREE.BufferAttribute(sign, 4);
     g.setAttribute('position', a); g.setAttribute('aSign', b); g.setDrawRange(0, 0);
-    const m = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending, uniforms }), p = new THREE.Points(g, m);
+    const m = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending, uniforms, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }), p = new THREE.Points(g, m);
     p.frustumCulled = false; p.renderOrder = order; p.matrixAutoUpdate = false;
     object.add(p);
     let k = 0;
     return { begin() { k = 0; }, add(x: number, y: number, z: number, s: readonly [number, number, number, number]) { if (k >= n) return; pos.set([x, y, z], k * 3); sign.set(s, k * 4); k++; }, end() { g.setDrawRange(0, k); a.needsUpdate = b.needsUpdate = true; p.visible = k > 0; }, dispose() { g.dispose(); m.dispose(); } };
   };
-  const shine = cloud(SHINE, SHINE_VERT, SHINE_FRAG, THREE.AdditiveBlending, 11), smoke = cloud(SMOKE, SMOKE_VERT, SMOKE_FRAG, THREE.NormalBlending, 9);
+  const shine = cloud(SHINE, SHINE_VERT, SHINE_FRAG, THREE.CustomBlending, 11), smoke = cloud(SMOKE, SMOKE_VERT, SMOKE_FRAG, THREE.NormalBlending, 9);
 
   // Two wings and a tail, one metre across.
   const bird = new THREE.InstancedBufferGeometry(), round = new THREE.InstancedBufferAttribute(new Float32Array(BIRDS * 4), 4), flight = new THREE.InstancedBufferAttribute(new Float32Array(BIRDS * 4), 4);
@@ -151,9 +155,9 @@ export function createFindSigns(height: (x: number, z: number) => number): FindS
         if (puff) { const [tint, size, high, n] = puff; for (let i = 0; i < n; i++) smoke.add(f.x, y + 0.7, f.z, [tint, (i + r() * 0.5) / n, size * (0.8 + r() * 0.4), high * (0.85 + r() * 0.3)]); }
         if (sign === 'light') shine.add(f.x, y + (LIGHT_AT[f.kind] ?? 1.8), f.z, [0, r(), 1.7, 1]);
         else if (sign === 'glint' && d < 230) for (let i = 0; i < 2; i++) shine.add(f.x + (r() - 0.5) * 0.7, y + 0.9 + r() * 0.9, f.z + (r() - 0.5) * 0.7, [1, r(), 1.5, 0.8 + r() * 0.4]);
-        else if (sign === 'motes' && d < 170) for (let i = 0; i < 12; i++) shine.add(f.x + (r() - 0.5) * 1.6, y + 0.15, f.z + (r() - 0.5) * 1.6, [2, r(), 0.1 + r() * 0.07, 0.8 + r() * 0.7]);
-        else if (sign === 'bees' && d < 100) for (let i = 0; i < 16; i++) shine.add(f.x, y + 1.7, f.z + 0.4, [3, r(), 0.075, 0.9 + r() * 0.7]);
-        else if (sign === 'birds' && nb + 5 < BIRDS) for (let i = 0, n = f.kind === 'fishing' ? 3 : 5; i < n; i++, nb++) { round.setXYZW(nb, f.x, y, f.z, 6 + r() * 7); flight.setXYZW(nb, r(), (0.34 + r() * 0.2) * (i % 4 === 3 ? -1 : 1), (f.kind === 'fishing' ? 7 : 13) + r() * 8, 1.5 + r() * 0.8); }
+        else if (sign === 'motes' && d < 180) for (let i = 0; i < 12; i++) shine.add(f.x + (r() - 0.5) * 1.6, y + 0.15, f.z + (r() - 0.5) * 1.6, [2, r(), 0.1 + r() * 0.07, 0.8 + r() * 0.7]);
+        else if (sign === 'bees' && d < 150) for (let i = 0; i < 16; i++) shine.add(f.x, y + 1.7, f.z + 0.4, [3, r(), 0.075, 0.9 + r() * 0.7]);
+        else if (sign === 'birds' && nb + 5 < BIRDS) for (let i = 0, n = f.kind === 'fishing' ? 4 : 5; i < n; i++, nb++) { round.setXYZW(nb, f.x, y, f.z, 6 + r() * 7); flight.setXYZW(nb, r(), (0.34 + r() * 0.2) * (i % 4 === 3 ? -1 : 1), (f.kind === 'fishing' ? 7 : 13) + r() * 8, 2.3 + r() * 1.1); }
         else if (sign === 'tracks' && d < 190 && np + 74 < PRINTS) np = layTracks(f, np);
       }
       shine.end(); smoke.end();
