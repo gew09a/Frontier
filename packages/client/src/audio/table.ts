@@ -42,6 +42,22 @@ export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
   poison_arrow: { release: 'bow_loose', hit: 'poison_hit' },
   volley: { release: 'bow_volley', after: ['volley_rain', 0.12], hit: 'arrow_hit' },
   disengage: { release: 'dash' },
+  // Later lessons and talents.
+  rush: { release: 'charge', contact: 'hit_heavy', material: true },
+  rouse: { release: 'war_cry' }, split_plate: { swing: 'swing_heavy', contact: 'shield_bash', material: true },
+  put_down: { swing: 'swing_huge', contact: 'rip', material: true }, grit: { release: 'brace' }, hobble: { swing: 'swing_light', contact: 'tear' }, reaping_wheel: { swing: 'swing_huge', material: true },
+  brace: { release: 'brace' }, no_one_passes: { release: 'taunt', after: ['slam', 0.02] }, last_stone: { release: 'stone_rise' },
+  gut: { swing: 'swing_light', contact: 'tear', material: true }, harvest: { swing: 'swing_huge', contact: 'rip' }, red_work: { release: 'war_cry' },
+  hail: { swing: 'swing_light', material: true }, blood_up: { release: 'war_cry' }, eye_of_storm: { release: 'swing_huge', material: true },
+  hush: { release: 'hush' }, rime_lance: { castLoop: 'shadow_cast', release: 'arcane_release', hit: 'ice_hit' }, ember_brand: { release: 'fire_release', hit: 'fire_hit' },
+  glass_ward: { release: 'ward_up' }, clear_mind: { release: 'clear_mind' }, hoarfrost: { release: 'arcane_release', hit: 'ice_hit' }, lull: { castLoop: 'heal_cast', release: 'lullaby' },
+  flashfire: { swing: 'flame_breath' }, stoke: { release: 'stoke' }, pyre: { release: 'fire_release', hit: 'dot_tick' },
+  splinters: { release: 'arcane_release', hit: 'arcane_tap_hit' }, stillness: { release: 'arcane_release', hit: 'freeze' }, hollow_star: { release: 'arcane_release', hit: 'dot_tick' },
+  banked_embers: { release: 'renew' }, hearthward: { release: 'ward_up' }, gather_round: { castLoop: 'heal_cast', release: 'renew' }, last_lantern: { release: 'lantern' },
+  pinning_shot: { release: 'bow_loose', hit: 'arrow_heavy' }, rattling_shot: { release: 'bow_loose', hit: 'deflect' }, mark_prey: { release: 'call_dog' }, jaw_trap: { release: 'trap_set', hit: 'trap_snap', material: true },
+  field_dressing: { release: 'goods_take' }, smoke_pot: { release: 'smoke' }, last_word: { release: 'bow_heavy', hit: 'arrow_heavy' }, held_breath: { release: 'breath_in' }, through: { castOnce: 'bow_draw', swing: 'through_shot', hit: 'arrow_heavy' },
+  long_knife: { swing: 'knife', material: true }, flense: { swing: 'knife', hit: 'tear' }, thornbed: { release: 'swing_light', hit: 'dot_tick' }, knife_dance: { swing: 'whirl', material: true },
+  call_hound: { release: 'call_dog', after: ['hound', 0.5] }, sic_em: { release: 'call_dog', hit: 'bite', material: true }, worry_heels: { release: 'call_dog', after: ['hound', 0.35] }, both_of_us: { release: 'call_dog', after: ['hound', 0.35] }, old_pack: { release: 'pale_hounds' },
   e_lunge: { release: 'lunge', swing: 'swing_light', material: true },
   e_ash_bolt: { castLoop: 'shadow_cast', release: 'shadow_release', hit: 'shadow_hit' },
   e_ground_slam: { land: 'slam' },
@@ -99,8 +115,9 @@ const GENERIC_SWING: AbilitySound = { swing: 'swing_heavy', material: true, land
 
 const flesh = (bark: SoundName, death: SoundName, swing: SoundName = 'swing_light', step?: SoundName): Voice => ({ hit: 'hit_flesh', bark, death, swing, ...(step ? { step } : {}) });
 const BODIES: Readonly<Record<string, Voice>> = {
-  ...BEAST_VOICES,
+  hound: flesh('hound', 'death_beast', 'bite', 'step_paw'), hound_pale: flesh('hound', 'death_beast', 'bite', 'step_paw'),
   ...MONSTER_VOICES,
+  ...BEAST_VOICES,
   warrior: { hit: 'hit_armor', bark: null, death: 'death_enemy', swing: 'swing_light' },
   skirmisher: flesh('bark_skirmisher', 'death_enemy'), cultist: flesh('bark_cultist', 'death_enemy'),
   brute: { hit: 'hit_stone', bark: 'bark_brute', death: 'death_big', swing: 'swing_heavy' }, worldboss: { hit: 'hit_stone', bark: 'bark_brute', death: 'death_big', swing: 'swing_huge' }, cinderling: { hit: 'hit_stone', bark: 'bark_cinder', death: 'death_enemy', swing: 'swing_light' },
@@ -130,6 +147,16 @@ export const pitchOf = (def: string): number => (def === 'greymaw' ? 0.78 : def 
 /** What is heard of it when a blow lands, now and then; and with every beat of its wings. */
 export const painOf = (def: string): SoundName | null => bodyOf(def).pain ?? null;
 export const wingOf = (def: string): SoundName | null => bodyOf(def).wing ?? null;
+
+/** What is heard when an aura comes or goes, beyond the ability that brought it. */
+export const AURA_SOUNDS: Readonly<Record<string, { on?: SoundName; off?: SoundName }>> = {
+  defensive_stance: { on: 'stance' }, glass_ward: { off: 'ward_break' }, hearthward: { off: 'ward_break' }, stillness: { off: 'ice_shatter' }, lulled: { on: 'lullaby' },
+};
+/** What lies on the ground: when it is put there, and when it ends. */
+export const FIELD_SOUNDS: Readonly<Record<string, { on: SoundName; off?: SoundName; loop?: SoundName }>> = {
+  hoarfrost: { on: 'frost_fall', off: 'ice_shatter' }, pyre: { on: 'meteor_hit', loop: 'fire_cast' }, hollow_star: { on: 'star_open', off: 'star_close' },
+  last_lantern: { on: 'hot_tick', loop: 'heal_cast' }, jaw_trap: { on: 'trap_set' }, thornbed: { on: 'grow' },
+};
 
 /** Something a tale asked for, done with. */
 const THING_SOUNDS: Readonly<Record<string, SoundName>> = {

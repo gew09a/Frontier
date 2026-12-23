@@ -2,6 +2,7 @@ import { regionAt, siteById, waystoneAt, waystoneSites } from '../continent/inde
 import { AURAS } from '../data/auras.ts';
 import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { GOODS, SPOILS } from '../data/goods.ts';
+import { LOOT_TABLES } from '../items/tables.ts';
 import { VENDORS } from '../data/vendors.ts';
 import type { RegionContent } from './author.ts';
 import { realmCell } from './cell.ts';
@@ -74,7 +75,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
     for (const p of book.patrols) for (const w of p.who) need('an enemy', w, ENEMIES, 'a patrol');
     for (const p of Object.values(book.people)) { places(p.area, short(p.id)); if (p.vendor) need('a merchant', p.vendor, VENDORS, short(p.id)); for (const a of p.after ?? []) need('a tale', a.tale, TALES, short(p.id)); }
     for (const t of Object.values(book.things)) if (!book.places[`${book.id}:${t.draft.area}`]) bad(`name: thing ${short(t.id)} lies in "${t.draft.area}", which is no place`);
-    for (const e of Object.values(book.enemies)) { need('spoils', e.spoils, SPOILS, short(e.id)); for (const a of e.abilities) need('an ability', a, ENEMY_ABILITIES, short(e.id)); }
+    for (const e of Object.values(book.enemies)) { need('spoils', e.spoils, SPOILS, short(e.id)); need('a loot table', e.loot, LOOT_TABLES, short(e.id)); for (const a of e.abilities) need('an ability', a, ENEMY_ABILITIES, short(e.id)); }
     for (const a of Object.values(book.abilities)) for (const f of a.effects) { if (f.t === 'aura') need('an aura', f.aura, AURAS, short(a.id)); if (f.t === 'summon') need('an enemy', f.enemy, ENEMIES, short(a.id)); }
     for (const [id, s] of Object.entries(book.spoils)) for (const [g] of s.goods) need('a good', g, GOODS, short(id));
     for (const v of Object.values(book.vendors)) for (const g of v.goods) need('a good', g, GOODS, short(v.id));

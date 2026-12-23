@@ -28,6 +28,8 @@ export interface AnimSet {
   gait: GaitStyle;
   /** Four legs only: when it trots, when it gallops. */
   beast?: BeastStyle;
+  /** People only: how they sit on a mount with these things in their hands. */
+  saddle?: Pose;
   /** Wings only: how it flies. */
   flight?: FlightStyle;
   /** Variants alternate on successive calls (right slash, left slash). */
@@ -71,10 +73,12 @@ export interface Animator {
   burden(on: boolean): void;
   /** Shorter, faster steps. The feet still never slide. */
   hurry(on: boolean): void;
-  /** In the saddle: the pose, and what the mount is doing, read every frame. Null gets off again. */
+  /** In the saddle: the pose, unless what is in the hands has one of its own (`AnimSet.saddle`), and what the mount is doing, read every frame. Null gets off again. */
   ride(pose: Pose | null, m?: RideMotion): void;
   /** Wings and what they do, for whoever sits between them. */
   readonly flight: RideMotion | null;
+  /** Another weapon, another way to stand and strike. A blow already under way is finished as it began. `used`: which extra joints anything hangs from. */
+  restyle(next: AnimSet, used: Uint8Array | null): void;
   dead(on: boolean, instant: boolean): void;
   update(dt: number, m: MotionInput): void;
   /** 0..1, for glows. */
@@ -86,11 +90,14 @@ export interface Animator {
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => { const t = clamp01(x); return t * t * (3 - 2 * t); };
 
-export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, scale: number, seed: number): Animator {
+export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet, scale: number, seed: number): Animator {
+  // One object for a lifetime: the motor holds on to it, and `restyle` changes what is in it.
+  const set: AnimSet = { ...style };
+  let current = style;
   const pose = newPose(), last = newPose(), offset = newPose();
   const motor: Motor = rig.spec.plan?.k === 'beast' ? rig.spec.plan.flyer ? wingedMotor(rig, inst, set, seed, scale) : beastMotor(rig, inst, set, seed) : rig.spec.plan?.k === 'crawler' ? crawlerMotor(rig, inst, set, seed) : motorMore(rig, inst, set, seed) ?? bipedMotor(rig, inst, set, seed);
   const { gait } = motor, sec = newSecondary(rig, seed);
-  const secIn: SecondaryInput = { dt: 0, fwd: 0, side: 0, vy: 0, yaw: 0, dead: 0, cast: 0 };
+  const secIn: SecondaryInput = { dt: 0, fwd: 0, side: 0, vy: 0, yaw: 0, dead: 0, cast: 0, used: null };
   let time = (seed % 1000) * 0.013;
   gait.phase = 0;
 
@@ -185,6 +192,16 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
     hurry(on) { gait.step = on ? 0.7 : 1; },
     ride(pose, m) { if ((pose === null) !== (ridePose === null)) transition(0.25); ridePose = pose; rideOn = pose ? m ?? null : null; },
     get flight() { return 'flight' in motor ? (motor as unknown as { flight: RideMotion }).flight : null; },
+    restyle(next, used) {
+      secIn.used = used;
+      if (next === current) return;
+      current = next;
+      set.fidgets = undefined; set.beast = undefined; set.saddle = undefined;
+      Object.assign(set, next);
+      fidget = null;
+      if (castClip) castClip = (castSchool && set.casts[`${castKind}:${castSchool}`]) ?? set.casts[castKind] ?? set.casts.channel ?? null;
+      transition(0.22);
+    },
     dead(on, instant) {
       if (on === deadOn && !instant) return;
       deadOn = on;
@@ -207,7 +224,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, set: AnimSet, s
 
       // 1. Base stance.
       const r = smooth(ready);
-      if (ridePose && !deadOn) pose.set(ridePose); else for (let i = 0; i < pose.length; i++) pose[i] = set.relax[i]! + (set.ready[i]! - set.relax[i]!) * r;
+      if (ridePose && !deadOn) pose.set(set.saddle ?? ridePose); else for (let i = 0; i < pose.length; i++) pose[i] = set.relax[i]! + (set.ready[i]! - set.relax[i]!) * r;
 
       if (deadOn) {
         deadT += dt;

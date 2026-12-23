@@ -21,10 +21,10 @@ export interface BeastStyle {
   trot: number; gallop: number;
   /** How much the back bends in the gallop, and how much the shoulders roll at a walk. */
   flex: number; roll: number;
-  /** Goes on its hind legs alone: birds. The front ones are nowhere to be seen and keep out of the count. */
-  two?: boolean;
   /** Hind feet leave and land together, and so do the front ones: toads and hares. Set `gallop` next to 0 with it. */
   hop?: boolean;
+  /** Goes on its hind legs alone: birds. The front ones are nowhere to be seen and keep out of the count. */
+  two?: boolean;
 }
 const DEFAULT: BeastStyle = { trot: 0.85, gallop: 1.5, flex: 1, roll: 1 };
 
@@ -33,7 +33,7 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const TAU = Math.PI * 2;
 
 /** Touchdown of each paw as a share of the cycle: hind right, hind left, fore right, fore left. */
-const WALK = [0.5, 0, 0.75, 0.25], TROT = [0.5, 0, 1, 0.5], GALLOP = [0.13, 0, 0.6, 0.45], RUN = [0.5, 0, 1, 0.5], HOP = [0.02, 0, 0.55, 0.53];
+const WALK = [0.5, 0, 0.75, 0.25], TROT = [0.5, 0, 1, 0.5], GALLOP = [0.13, 0, 0.6, 0.45], HOP = [0.02, 0, 0.55, 0.53], RUN = [0.5, 0, 1, 0.5];
 /** Folds back when lifted: hind heel, front wrist. */
 const FOLD = [1.0, 1.0, 1.45, 1.45];
 

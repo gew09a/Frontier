@@ -5,7 +5,8 @@ import { ArcStyle } from './core/arcs.ts';
 import { clamp01, outBack } from './core/ease.ts';
 import { RAMP_ID } from './core/ramps.ts';
 import type { Stage } from './core/stage.ts';
-import { DRIPS } from './data/auras.ts';
+import { DRIPS as FIRST_DRIPS, type Drip } from './data/auras.ts';
+import { ORBITERS, SKILL_DRIPS, WALLS, type Orbiter, type Wall } from './data/skills/auras.ts';
 import type { Place } from './place.ts';
 
 /**
@@ -17,6 +18,7 @@ export interface AuraLoops { update(dt: number, time: number): void }
 
 const FWD = new THREE.Vector3(0, 0, 1), UP = new THREE.Vector3(0, 1, 0);
 const RANGE_SQ = 38 * 38;
+const DRIPS: Readonly<Record<string, readonly Drip[]>> = { ...FIRST_DRIPS, ...SKILL_DRIPS };
 
 export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: Rng): AuraLoops {
   const q = new THREE.Quaternion(), dir = new THREE.Vector3(), head = new THREE.Vector3(), basis = new THREE.Matrix4();
@@ -124,6 +126,80 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
   /** The tonic grows three slabs of bark that follow at the shoulder. Ten minutes long, so nearly still. */
   const bark = (e: ClientEntity, time: number): void => plates(e, 3, time * 0.35, 0.74, 0.3, 0.42, LEAF, 2.1, 0);
 
+  /** What swallows blows for them stands round them, and is gone when it is used up. */
+  const wall = (e: ClientEntity, w: Wall, a: WireAura, time: number, now: number): void => {
+    const g = grip(a, now), k = Math.max(1, place.radius(e) * 1.6);
+    plates(e, w.n, time * w.turn * Math.PI * 2 + e.id, w.r * k, w.w * g, w.h * g, RAMP_ID[w.ramp], w.stage, w.glow);
+  };
+
+  /** Something ready to be used, going round them until it is. */
+  const orbit = (e: ClientEntity, o: Orbiter, a: WireAura, time: number, now: number): void => {
+    const n = o.n ?? a.n, g = grip(a, now);
+    for (let i = 0; i < n; i++) {
+      const t = (time * o.turn + i / n) * Math.PI * 2, s = Math.sin(t), c = Math.cos(t);
+      dir.set(c * 0.5 * Math.sign(o.turn), 1, -s * 0.5 * Math.sign(o.turn)).normalize();
+      q.setFromUnitVectors(FWD, dir);
+      fx.solids.put(o.shape, e.x + s * o.r, e.y + o.y + Math.sin(time * 3 + i * 2) * 0.07, e.z + c * o.r, q, o.size * g, o.size * g, o.size * o.long * g, RAMP_ID[o.ramp], o.stage + 0.3 * Math.sin(time * 9 + i), o.glow);
+    }
+  };
+
+  /** Pointed out to everybody: an arrowhead over the head. */
+  const mark = (e: ClientEntity, a: WireAura, time: number, now: number): void => {
+    if (!place.anchor(e.id, 'head', head)) return;
+    const s = Math.max(1, place.radius(e) * 1.3) * grip(a, now), y = head.y + 0.95 * s + Math.sin(time * 4) * 0.07;
+    q.setFromUnitVectors(FWD, dir.set(0, -1, 0));
+    fx.solids.put('shard', head.x, y, head.z, q, 0.24 * s, 0.24 * s, 0.5 * s, RAMP_ID.rage, 0.7, 0.7);
+    q.identity();
+    fx.arcs.put(head.x, y + 0.16 * s, head.z, q, 0.36 * s, 0.045 * s, time * 2.4, time * 2.4 + 4.6, RAMP_ID.rage, 0.7, 0, 0, ArcStyle.crescent, 0);
+  };
+
+  /** Iron teeth, closed round a leg. */
+  const jaws = (e: ClientEntity, a: WireAura, now: number): void => {
+    const s = Math.max(0.85, place.radius(e) * 1.7), g = grip(a, now);
+    for (let i = 0; i < 10; i++) {
+      const t = i * 0.6283 + 0.3 + e.id, sx = Math.sin(t), sz = Math.cos(t);
+      dir.set(-sx * 0.75, 1, -sz * 0.75).normalize(); q.setFromUnitVectors(FWD, dir);
+      fx.solids.put('crystal', e.x + sx * 0.46 * s, e.y + 0.03, e.z + sz * 0.46 * s, q, 0.09 * s, 0.09 * s, 0.42 * s * g, STEEL, 1.4 + (i % 2) * 0.5, 0.05);
+    }
+    q.identity();
+    fx.arcs.put(e.x, e.y + 0.07, e.z, q, 0.52 * s, 0.09 * s, 0, Math.PI * 2, STEEL, 2.4, 0, 0, ArcStyle.ring, 1);
+  };
+
+  /** An arrow through the foot. */
+  const nailed = (e: ClientEntity, a: WireAura): void => {
+    const s = Math.max(1, place.radius(e) * 1.4), t = e.id * 1.7 + a.src;
+    dir.set(Math.sin(t) * 0.45, -1, Math.cos(t) * 0.45).normalize(); q.setFromUnitVectors(FWD, dir);
+    fx.solids.put('arrow', e.x + dir.x * 0.35 * s, e.y - 0.16, e.z + dir.z * 0.35 * s, q, 1.6 * s, 1.6 * s, 1.6 * s, LEAF, 0.6, 0.1);
+  };
+
+  /** Ice up to the chin. */
+  const frozen = (e: ClientEntity, a: WireAura, now: number): void => {
+    const s = Math.max(0.85, place.radius(e) * 1.7), g = grip(a, now), h = place.height(e);
+    for (let i = 0; i < 11; i++) {
+      const t = i * 2.39996 + e.id, up = ((i * 7) % 11) / 11, r = (0.52 - 0.2 * up) * s;
+      dir.set(Math.sin(t) * 0.4, 1, Math.cos(t) * 0.4).normalize(); q.setFromUnitVectors(FWD, dir);
+      fx.solids.put('crystal', e.x + Math.sin(t) * r, e.y - 0.05 + up * h * 0.55, e.z + Math.cos(t) * r, q, 0.26 * s, 0.26 * s, (0.62 + 0.3 * (i % 3)) * s * g, FROST, 0.2 + (i % 3) * 0.45, 0.2);
+    }
+  };
+
+  /** Moons that turn slowly round a sleeping head. */
+  const asleep = (e: ClientEntity, a: WireAura, time: number, now: number): void => {
+    if (!place.anchor(e.id, 'head', head)) return;
+    const s = Math.max(1, place.radius(e) * 1.3), g = grip(a, now);
+    q.identity();
+    for (let i = 0; i < 3; i++) { const t = time * 0.9 + i * 2.0944; fx.arcs.put(head.x + Math.sin(t) * 0.42 * s, head.y + 0.45 * s + 0.06 * Math.sin(time * 1.6 + i), head.z + Math.cos(t) * 0.42 * s, q, 0.13 * s * g, 0.07 * s * g, t, t + 3.6, RAMP_ID.arcane, 0.4 + 0.5 * i, 0, 0, ArcStyle.crescent, i); }
+  };
+
+  /** Steel going round so fast that there is only its track. */
+  const storm = (e: ClientEntity, a: WireAura, time: number, now: number): void => {
+    const g = grip(a, now), turn = -time * 13;
+    q.identity();
+    for (let i = 0; i < 3; i++) {
+      const t = turn + i * 2.0944, r = (5.2 - i * 1.25) * g;
+      fx.arcs.put(e.x, e.y + 0.85 + i * 0.22, e.z, q, r, 1.1 - i * 0.2, t, t + 1.5, i === 1 ? RAMP_ID.rage : STEEL, 0.5 + 0.3 * i, 0.12, 0.12, ArcStyle.slash, i);
+    }
+  };
+
   /** Safeguard after a respawn: a loose cage of light that thins out as it runs down. */
   const safeguard = (e: ClientEntity, a: WireAura, time: number, now: number): void => {
     const left = clamp01((a.end - now) / 400);
@@ -147,11 +223,21 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
         any = true;
         for (const a of e.auras) {
           if (a.dur > 0 && a.end < now) continue;
-          if (AURAS[a.id]?.stun) pips(e, a, time, now, true);
+          const w = WALLS[a.id], o = w ? undefined : ORBITERS[a.id];
+          if (w) wall(e, w, a, time, now);
+          else if (o) orbit(e, o, a, time, now);
+          else if (a.id === 'stillness') frozen(e, a, now);
+          else if (a.id === 'lulled') asleep(e, a, time, now);
+          else if (AURAS[a.id]?.stun) pips(e, a, time, now, true);
+          else if (a.id === 'marked') mark(e, a, time, now);
+          else if (a.id === 'jawed') jaws(e, a, now);
+          else if (a.id === 'pinned') nailed(e, a);
+          else if (a.id === 'eye_of_storm') storm(e, a, time, now);
+          else if (a.id === 'ringing_ears') pips(e, a, time, now, false);
           else if (a.id === 'brute_daze') pips(e, a, time, now, false);
           else if (a.id === 'defensive_stance') stance(e, time);
           else if (a.id === 'spawn_shield') safeguard(e, a, time, now);
-          else if (a.id === 'frost_nova') frostFeet(e, a, now);
+          else if (a.id === 'frost_nova' || a.id === 'rimed' || a.id === 'chilled') frostFeet(e, a, now);
           else if (a.id === 'webbed') webFeet(e, a, now);
           else if (a.id === 'grasped') deadHands(e, a, time, now);
           else if (a.id === 'barkskin') bark(e, time);
@@ -162,4 +248,4 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
     },
   };
 }
-const GOLD = RAMP_ID.gold, FROST = RAMP_ID.frost, BRASS = RAMP_ID.brass, HOLY = RAMP_ID.holy, ASH = RAMP_ID.ash, SILK = RAMP_ID.silk, BONE = RAMP_ID.bone, LEAF = RAMP_ID.leaf;
+const GOLD = RAMP_ID.gold, FROST = RAMP_ID.frost, BRASS = RAMP_ID.brass, HOLY = RAMP_ID.holy, ASH = RAMP_ID.ash, SILK = RAMP_ID.silk, BONE = RAMP_ID.bone, LEAF = RAMP_ID.leaf, STEEL = RAMP_ID.steel;

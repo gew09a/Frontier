@@ -139,7 +139,7 @@ Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/
 
 ### What they carry
 
-`carries` names spoils: `none boar wolf bear bogling burrowkin spider bandit undead raider chief` or your own: `spoils: { flock: { coins: 'none', goods: [['wool', 0.6]] } }`, with `coins` `none some more many`. Champions carry `chief`. Gear drops by itself. Your own goods: `goods: { wool: { name: 'Greasy Wool', kind: 'junk', desc: 'It wants washing. So do you now.', worth: 26 } }`. Worth for junk: about 3 to 4 times the level. Food for your levels: copy `pasty` and `smoked_eel`.
+`carries` names spoils: `none boar wolf bear bogling burrowkin spider bandit undead raider chief` or your own: `spoils: { flock: { coins: 'none', goods: [['wool', 0.6]] } }`, with `coins` `none some more many`. Champions carry `chief`. Gear drops by itself: people carry some, animals next to nothing, elites and champions something worth having (`loot: 'greymaw'` names another table of `shared/src/items/tables.ts`, for a foe with things of its own). Your own goods: `goods: { wool: { name: 'Greasy Wool', kind: 'junk', desc: 'It wants washing. So do you now.', worth: 26 } }`. Worth for junk: about 3 to 4 times the level. Food for your levels: copy `pasty` and `smoked_eel`.
 
 ## People
 

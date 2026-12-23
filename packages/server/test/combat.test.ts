@@ -4,6 +4,7 @@ import { applyAura } from '../src/sim/combat/auras.ts';
 import { damage } from '../src/sim/combat/damage.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
+import { refreshBuild } from '../src/world/talents.ts';
 import type { EnemyEntity, Entity } from '../src/sim/entities.ts';
 import { createArena, emptyField, type Arena } from '../../../tests/bots/arena.ts';
 
@@ -18,7 +19,7 @@ function tame(e: EnemyEntity): EnemyEntity {
   Object.defineProperty(e.ai, 'usefulAt', { get: () => Infinity, set: () => {} });
   return e;
 }
-const hit = (a: Arena, by: Entity, dst: Entity, base: number): void => damage(a.zone, { ...snapshotAttacker(by), crit: 0 }, dst, { base, coeff: 0, school: 'arcane', abil: null, kind: 'direct' });
+const hit = (a: Arena, by: Entity, dst: Entity, base: number): number => damage(a.zone, { ...snapshotAttacker(by), crit: 0 }, dst, { base, coeff: 0, school: 'arcane', abil: null, kind: 'direct' });
 
 describe('damage and healing', () => {
   it('delivers projectiles after distance / speed, on the first tick at or after hitAt', () => {
@@ -76,6 +77,7 @@ describe('damage and healing', () => {
     a.run(1500);
     m.cast('meteor', e.id);
     a.run(3500);
+    m.p.level = 5; m.p.talents = { learn_mend: 1 }; refreshBuild(m.p);
     m.cast('arcane_mend', w.p.id);
     a.run(1500);
     expect(new Set(a.events('dmg').map((d) => d.dst))).toEqual(new Set([e.id]));
@@ -230,6 +232,7 @@ describe('threat', () => {
     addThreatRaw(a, one, w.p.id, 1000); addThreatRaw(a, two, w.p.id, 1000);
     a.run(400);
     w.p.hp = 20;
+    m.p.level = 5; m.p.talents = { learn_mend: 1 }; refreshBuild(m.p);
     m.cast('arcane_mend', w.p.id);
     a.run(1300);
     const healed = a.events('heal').reduce((n, h) => n + h.amt, 0);

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { SceneryId } from '@frontier/shared';
 import { pickBody, type PickBody } from '../render/targeting.ts';
-import type { GameState } from './State.ts';
+import { isHound, type GameState } from './State.ts';
 
 /** Part of a camp and nothing more: a click on a tent is meant for whoever stands in front of it. */
 const SCENERY: ReadonlySet<string> = new Set<SceneryId>(['war_tent', 'ember_brazier']);
@@ -19,7 +19,7 @@ export function createPicker(state: GameState, camera: THREE.PerspectiveCamera):
     at(x, y) {
       list.length = 0;
       for (const e of state.entities.values()) {
-        if (e.isSelf || SCENERY.has(e.def)) continue;
+        if (e.isSelf || SCENERY.has(e.def) || isHound(e.def)) continue;
         const b = (bodies[list.length] ??= { id: 0, x: 0, y: 0, z: 0, height: 0, radius: 0 });
         b.id = e.id; b.x = e.x; b.y = e.y; b.z = e.z;
         // A corpse is a low, wide thing.

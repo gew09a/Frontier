@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { createCharacter } from '../src/render/characters/index.ts';
+import { CLASS_IDS } from '@frontier/shared';
+import { CH } from '../src/render/characters/channels.ts';
+import { SEAT } from '../src/render/characters/clips/ride.ts';
+import { CLASSIC } from '../src/render/characters/outfits/dress.ts';
+import { animsFor } from '../src/render/characters/outfits/stance.ts';
+import type { Looks } from '../src/render/characters/outfits/types.ts';
 import { mountUp } from '../src/render/characters/mounted.ts';
 import { definitionFor } from '../src/render/characters/registry.ts';
 import { BEASTS } from '../src/render/characters/registryBeasts.ts';
@@ -83,6 +89,20 @@ describe('the riding wyvern', () => {
     expect(r.object.position.y).toBeCloseTo(0);
   });
 
+  it('is ridden with anything in the hands, and the seat changes with the weapon', () => {
+    for (const cls of CLASS_IDS) for (const grip of ['fists', 'one', 'shield', 'pair', 'two', 'staff', 'wand', 'bow'] as const) {
+      const p = animsFor(cls, grip).saddle!;
+      expect(p, `${cls} ${grip}`).toBeDefined(); expect([...p].every(Number.isFinite), `${cls} ${grip}`).toBe(true);
+      // Both feet in the stirrups, whatever the hands do.
+      expect(p[CH.fRz]).toBeCloseTo(SEAT.ahead); expect(p[CH.fLy]).toBeCloseTo(definitionFor(cls, 'player').rig.hipY - SEAT.drop);
+    }
+    const v = mountUp(make('warrior', 'player'), 'warrior', make('mount_wyvern')), hand = new THREE.Vector3(), bow = new THREE.Vector3();
+    for (let i = 0; i < 60; i++) v.update(1 / 30, aloft);
+    v.getAnchor('handL', hand);
+    v.setGear({ ...CLASSIC.warrior, offhand: undefined, mainhand: 'mainhand/bow_classic/hero_moss' } as Looks, true);
+    for (let i = 0; i < 60; i++) v.update(1 / 30, aloft);
+    expect(sound(v)).toBe(true); expect(v.getAnchor('handL', bow).distanceTo(hand)).toBeGreaterThan(0.1);
+  });
   it('lies down when it is dead: head and wings on the ground, not under it', () => {
     for (const id of ids) {
       const def = definitionFor(id, 'enemy'), rig = createRig(def.rig), inst = instantiateRig(rig), a = createAnimator(rig, inst, def.anim, 5, 1), at = new THREE.Vector3(), head = rig.index.head!;

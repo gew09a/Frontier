@@ -6,10 +6,13 @@ import type { AnimSet } from '../animator.ts';
 import type { RigSpec } from '../rig.ts';
 import { deathClip, lootClip } from './shared.ts';
 
-/** One-handed blade in the right hand, shield on the left. */
-export function swordShieldAnims(s: RigSpec): AnimSet {
+/** Without a shield the left arm is what the blow is balanced with: it goes back as the blade comes forward. */
+const loosen = (keys: Parameters<typeof fitKeys>[1]): Parameters<typeof fitKeys>[1] => keys.map((k) => (k.lx === undefined ? k : { ...k, ...(k.t < CONTACT ? { lx: 0.34, ly: 0.06, lz: 0.36, lh: 0.2, lp: -0.3 } : { lx: 0.52, ly: 0.0, lz: -0.1, lh: 0.5, lp: 0.2 }), lr: 0, le: 0.45 }));
+
+/** One-handed blade in the right hand; on the left a shield, or nothing. */
+export function swordShieldAnims(s: RigSpec, off: 'shield' | 'free' = 'shield'): AnimSet {
   const f = fitFor(s);
-  const k = (dur: number, keys: Parameters<typeof fitKeys>[1], o?: Parameters<typeof clip>[2]): Clip => clip(dur, fitKeys(f, keys), o);
+  const k = (dur: number, keys: Parameters<typeof fitKeys>[1], o?: Parameters<typeof clip>[2]): Clip => clip(dur, fitKeys(f, off === 'free' ? loosen(keys) : keys), o);
   const C = CONTACT;
 
   // Diagonal cut, high right to low left. The chest leads, the hand follows, the tip arrives last.

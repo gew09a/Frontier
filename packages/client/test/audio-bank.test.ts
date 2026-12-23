@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ABILITIES, AREAS, ENEMIES, ENEMY_ABILITIES, PEOPLE, REALM_ABILITIES, THINGS } from '@frontier/shared';
-import { BEDS, bedsAt, type BedName } from '../src/audio/ambience.ts';
+import { BEDS, bedsAt, bedsOnLand, type BedName } from '../src/audio/ambience.ts';
 import { BANK, renderTake, SOUND_NAMES, soundDef, type SoundName } from '../src/audio/bank.ts';
 import { measure, type Measure } from '../src/audio/dsp.ts';
+import { LAND_SOUNDS, createEar } from '../src/audio/lands.ts';
 import { ABILITY_SOUNDS, thingSound, autoSwing, barkOf, deathOf, material, soundsFor, stepOf } from '../src/audio/table.ts';
 
 const takes = new Map<SoundName, Float32Array>(), stats = new Map<SoundName, Measure>();
@@ -116,5 +117,23 @@ describe('the land', () => {
     expect(at('briarvale', 0, 120).volcano).toBe(0);
     expect(at('frontier', 0, 0).volcano).toBeGreaterThan(0);
     expect(at('frontier', 0, 0).hearth).toBe(0);
+  });
+
+  it('has a sound for every land of the continent, and no volcano where there is none', () => {
+    for (const [biome, l] of Object.entries(LAND_SOUNDS)) {
+      expect(l.calls.length, biome).toBeGreaterThan(0);
+      for (const [name] of l.calls) expect(name in BANK, `${biome}: ${name}`).toBe(true);
+      expect((l.cold ?? 0) + (l.wind ?? 0) + (l.trees ?? 0) + (l.insects ?? 0) + (l.sand ?? 0) + (l.fire ?? 0), biome).toBeGreaterThan(0.6);
+      expect(l.fire === undefined, biome).toBe(!['ashland', 'lavafield', 'rift'].includes(biome));
+    }
+    const ear = createEar(), out = Object.fromEntries(BEDS.map((b) => [b, 0])) as Record<BedName, number>;
+    // The whole look around at once the first time, then piece by piece.
+    ear.listen(0, 0, 0); bedsOnLand(ear, out);
+    expect(Object.values(out).some((v) => v > 0)).toBe(true);
+    ear.listen(0, 400, 0);
+    const before = ear.wind;
+    for (let i = 0; i < 40; i++) ear.listen(0, 400, 0);
+    expect(ear.wind, 'on wings there is only wind').toBeGreaterThan(before);
+    expect(ear.insects + ear.trees + ear.surf + ear.stream + ear.lap).toBe(0);
   });
 });

@@ -48,9 +48,9 @@ function tumbleweed(v: number, l: Level): Prop {
 function agave(v: number, l: Level): Prop {
   const r = mulberry32(11_220 + v), out: Poly[] = [], n = l === 2 ? 7 : l ? 10 : 24, z = v === 2 ? 0.7 : 0.95, edge: Poly[] = [];
   for (let i = 0; i < n; i++) { const t = i / n, a = i * 2.39996, up = 0.18 + 1.5 * t, L = z * (1 - 0.35 * t), d: V3 = [Math.sin(a) * Math.cos(up), Math.sin(up), Math.cos(a) * Math.cos(up)], s: V3 = [Math.cos(a), 0, -Math.sin(a)], w = 0.085, at = (u: number, k: number, y: number): V3 => add(add([0, 0.02, 0], d, L * u), [s[0] * k, y - L * u * u * 0.12, s[2] * k]), p = [at(0.02, -w * 0.7, 0), at(0.02, w * 0.7, 0), at(0.5, -w, 0.03), at(0.5, w, 0.03), at(1, 0, 0.05), at(0.02, 0, -0.05), at(0.5, 0, -0.045)]; out.push({ p: p.flat(), f: [0, 6, 2, 0, 5, 6, 5, 1, 3, 5, 3, 6, 2, 6, 4, 6, 3, 4, 0, 2, 3, 0, 3, 1, 2, 4, 3], g: [0, 0, 1, 1, 2, 3, 4, 4, 4] }); if (!l && i % 2) edge.push(tube([at(0.93, 0, 0.045), at(1.05, 0, 0.055)], [0.014, 0.002], 3)); }
-  const res: Prop = [part({ ...join(...out), crease: 30 }, { c: (f) => (f.ny < 0 ? '#58705c' : v === 1 ? '#a2a468' : '#8aa28a'), v: 0.09, top: 0.12, fade: [0, 0.5, 0.6], surf: 'none' })];
+  const res: Prop = [part({ ...join(...out), crease: 30 }, { c: (f) => (f.ny < 0 ? '#7c9080' : v === 1 ? '#b8ba7c' : '#a4baa2'), v: 0.09, top: 0.08, fade: [0, 0.4, 0.72], surf: 'none' })];
   if (edge.length) res.push(part(join(...edge), { c: '#4a3428', surf: 'none' }));
-  if (v === 1 && l !== 2) { const H = 3.1, mast = tube([[0, 0, 0], [0.06, H * 0.6, 0], [0.1, H, 0.04]], [0.05, 0.035, 0.014], l ? 3 : 5), plates: Poly[] = []; for (let i = 0; i < (l ? 4 : 11); i++) { const y = H * (0.55 + 0.42 * (i / 11)), a = i * 2.4, k = 0.42 * (1.3 - i / 11); plates.push(xf(loft([{ y: 0, r: 0.1 }, { y: 0.07, r: 0.17 }, { y: 0.13, r: 0.06 }], { n: 6 }), { p: add(polar(a, k), [0.08, y, 0]) }), tube([[0.07, y - 0.05, 0], add(polar(a, k), [0.08, y, 0])], [0.018, 0.012], 3)); } res.push(part(join(mast, ...plates), { c: (f) => (f.y > H * 0.55 && f.ny > 0.2 ? '#e8c050' : '#8a7a4c'), v: 0.1, surf: 'none', sway: above(1, 0.02) })); }
+  if (v === 1 && l !== 2) { const H = 3.1, mast = tube([[0, 0, 0], [0.06, H * 0.6, 0], [0.1, H, 0.04]], [0.05, 0.035, 0.014], l ? 3 : 5), plates: Poly[] = []; for (let i = 0; i < (l ? 2 : 11); i++) { const y = H * (0.55 + 0.42 * (i / 11)), a = i * 2.4, k = 0.42 * (1.3 - i / 11); plates.push(xf(loft([{ y: 0, r: 0.1 }, { y: 0.07, r: 0.17 }, { y: 0.13, r: 0.06 }], { n: 6 }), { p: add(polar(a, k), [0.08, y, 0]) }), tube([[0.07, y - 0.05, 0], add(polar(a, k), [0.08, y, 0])], [0.018, 0.012], 3)); } res.push(part(join(mast, ...plates), { c: (f) => (f.y > H * 0.55 && f.ny > 0.2 ? '#e8c050' : '#8a7a4c'), v: 0.1, surf: 'none', sway: above(1, 0.02) })); }
   return res;
 }
 function pricklypear(v: number, l: Level): Prop {
@@ -78,8 +78,8 @@ function fernclump(v: number, l: Level): Prop {
 }
 /** Stems as thick as a wrist, thorns as long as a finger; it grows over whatever stops moving. */
 function thornbush(v: number, l: Level): Prop {
-  const r = mulberry32(11_300 + v), stems: Poly[] = [], spikes: Poly[] = [], twigs = cards(), n = l === 2 ? 2 : l ? 4 : 8;
-  for (let i = 0; i < n; i++) { const a = i * 0.8 + r() * 0.4, L = 0.7 + r() * 0.6, h = 0.6 + r() * 0.55, p: V3[] = [polar(a, 0.05, -0.1), polar(a, L * 0.35, h), polar(a + 0.3, L * 0.95, h * 0.85), polar(a + 0.45, L * 1.25, 0.02)]; stems.push(l ? tube(p, [0.05, 0.04, 0.03, 0.01], 3) : vine(p, [0.06, 0.05, 0.036, 0.008], 5, 3)); if (!l) for (let k = 0; k < 7; k++) { const t = 0.12 + k * 0.12, j = Math.min(2, Math.floor(t * 3)), u = t * 3 - j, q: V3 = [p[j]![0] + (p[j + 1]![0] - p[j]![0]) * u, p[j]![1] + (p[j + 1]![1] - p[j]![1]) * u + 0.03, p[j]![2] + (p[j + 1]![2] - p[j]![2]) * u], b = r() * 6.28; spikes.push(tube([q, add(q, [Math.sin(b) * 0.1, 0.09, Math.cos(b) * 0.1])], [0.017, 0.001], 3)); } }
+  const r = mulberry32(11_300 + v), stems: Poly[] = [], spikes: Poly[] = [], twigs = cards(), n = l === 2 ? 2 : l ? 4 : 7;
+  for (let i = 0; i < n; i++) { const a = i * 0.9 + r() * 0.4, L = 0.7 + r() * 0.6, h = 0.6 + r() * 0.55, p: V3[] = [polar(a, 0.05, -0.1), polar(a, L * 0.35, h), polar(a + 0.3, L * 0.95, h * 0.85), polar(a + 0.45, L * 1.25, 0.02)]; stems.push(l ? tube(p, [0.05, 0.04, 0.03, 0.01], 3) : vine(p, [0.06, 0.05, 0.036, 0.008], 4, 3)); if (!l) for (let k = 0; k < 4; k++) { const t = 0.15 + k * 0.2, j = Math.min(2, Math.floor(t * 3)), u = t * 3 - j, q: V3 = [p[j]![0] + (p[j + 1]![0] - p[j]![0]) * u, p[j]![1] + (p[j + 1]![1] - p[j]![1]) * u + 0.03, p[j]![2] + (p[j + 1]![2] - p[j]![2]) * u], b = r() * 6.28; spikes.push(tube([q, add(q, [Math.sin(b) * 0.1, 0.09, Math.cos(b) * 0.1])], [0.017, 0.001], 3)); } }
   for (let i = 0; i < (l ? 1 : 3); i++) card('thorn', polar(i * 2, 0.15, -0.05), [(r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4], polar(i * 1.05, 1), 1.3, 1.0, twigs);
   return [part(join(...stems), { c: '#2f2a34', v: 0.1, top: 0.24, surf: l === 2 ? 'none' : 'bark' }), ...(spikes.length ? [part(join(...spikes), { c: '#8a8092', v: 0.08, surf: 'none' as const })] : []), part(twigs, { c: '#453c4c', v: 0.12, top: 0, round: [0, -0.3, 0] })];
 }
@@ -90,7 +90,7 @@ function cinderbush(v: number, l: Level): Prop {
   if (!l) for (let i = 0; i < 2; i++) card('thorn', [0, -0.03, 0], [(r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4], polar(i * 1.5, 1), 1.0, 0.85, c);
   return [part(join(...twigs), { c: (f) => (f.ny > 0.4 ? '#6e6866' : '#2b2624'), v: 0.1, surf: 'none' }), ...(c.f.length ? [part(c, { c: '#3a3432', v: 0.1, top: 0, round: [0, -0.3, 0] })] : []), ...(coals.length ? [part(join(...coals), { c: '#ff7028', glow: 0.8, v: 0.1, surf: 'none' as const })] : [])];
 }
-export const BUSHES: Readonly<Partial<Record<DressKind, WildEntry>>> = {
+export const BUSHES = {
   hazel: three(hazel), gorse: three(gorse), heatherbush: three(heatherbush), dwarfpine: three(dwarfpine), berrybush: three(berrybush), snowbush: three(snowbush), sage: three(sage), drybush: three(drybush), tumbleweed: three(tumbleweed), agave: three(agave),
   pricklypear: three(pricklypear), laurel: three(laurel), bigleaf: three(bigleaf), fernclump: three(fernclump), thornbush: three(thornbush), cinderbush: three(cinderbush), blightbush: three(blightbush),
-};
+} satisfies Partial<Record<DressKind, WildEntry>>;

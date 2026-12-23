@@ -1,7 +1,7 @@
 import { collisionForZone, type CollisionWorld, type LandCollision, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { Fault } from './faults.ts';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
-import type { Impact, Telegraph } from './combat/model.ts';
+import type { Field, Impact, Telegraph } from './combat/model.ts';
 import { bornWith } from '../world/affixes.ts';
 import type { LivingWorld } from '../world/living.ts';
 import type { RealmLife } from '../world/realm/scenes.ts';
@@ -64,6 +64,10 @@ export interface Zone {
   /** Projectiles in flight and blows being wound up. */
   impacts: Impact[];
   telegraphs: Telegraph[];
+  /** What players have left on the ground. */
+  fields: Field[];
+  /** Entity ids of the hounds (see combat/companions.ts). */
+  companions: Set<number>;
   safe: SafeCircle[];
   /** Node state and everything built on it. Null in the sandbox. */
   living: LivingWorld | null;
@@ -99,7 +103,7 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
   const collision = collisionForZone(def), entities = new Map<number, Entity>(), enemies = new Map<number, EnemyEntity>(), big = def.makeCollision !== undefined;
   return {
     def, collision, scramble: { bounds: collision.bounds, height: collision.height, query: collision.query, ...(collision.water ? { water: collision.water } : {}) }, entities, players: new Map(), enemies, npcs: new Map(), awake: big ? new Map() : enemies, lively: big ? new Map() : entities,
-    grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [],
+    grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [], fields: [], companions: new Set(),
     safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, realm: null, life: null, land: def.makeCollision ? collision as LandCollision : null, coach: null, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
   };

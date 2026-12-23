@@ -19,8 +19,8 @@ export function gloamtree(v: number, l: Level): Prop {
   const seed = 7000 + v * 31, h = 27, o = { h, girth: 0.92, from: 0.32, top: 0.74, limbs: 11, reach: 0.34, rise: [0.35, 1.15] as const, crook: 1.7, sub: 2, cone: 0.2, flare: 1.15, droop: 0.2 }, b = bones(o, seed), r = mulberry32(seed + 1), skin: Paint = { c: (f) => (f.ny > 0.6 ? '#3a4058' : f.g % 5 === 1 ? '#2f2e3e' : '#22212d'), v: 0.08, top: 0.22, surf: 'bark' }, hue = ['#4fd6dc', '#9a7cf4', '#54b4f0'][v]!;
   const at = (t: number): { p: V3; r: number } => { const i = Math.min(b.trunk.length - 2, Math.floor(t * (b.trunk.length - 1))), k = t * (b.trunk.length - 1) - i, p = b.trunk[i]!, q = b.trunk[i + 1]!; return { p: [mix(p.p[0], q.p[0], k), mix(p.p[1], q.p[1], k), mix(p.p[2], q.p[2], k)], r: mix(p.r, q.r, k) }; };
   if (l === 2) {
-    const arms = b.limbs.filter((q) => !q.side).slice(0, 7).map((q) => tube([q.p[0]!, q.p[2]!, q.p[4]!], [0.34, 0.2, 0.03], 3));
-    return [part(join(tube([[0, -0.5, 0], b.trunk[4]!.p, b.trunk[7]!.p], [1.4, 0.8, 0.25], 4), ...arms), { c: '#262534', v: 0.05, surf: 'none' }), ...shelves(r, 3, at, 0.3, 0.55, 1.3, hue, 0.8, 4)];
+    const arms = b.limbs.filter((q) => !q.side).filter((_, i) => i % 4 === 1 || i === 10).map((q) => tube([q.p[0]!, q.p[2]!, q.p[4]!], [0.34, 0.2, 0.05], 3));
+    return [part(join(tube([[0, -0.5, 0], b.trunk[4]!.p, b.trunk[7]!.p], [1.4, 0.8, 0.25], 3), ...arms), { c: '#262534', v: 0.05, surf: 'none' }), ...shelves(r, 1, at, 0.35, 0.5, 1.7, hue, 0.8, 4)];
   }
   const claws: Poly[] = [], rags = cards();
   if (!l) {
@@ -37,10 +37,10 @@ export function gloamtree(v: number, l: Level): Prop {
 export function blighttree(v: number, l: Level): Prop {
   const seed = 7100 + v * 37, h = 14, o = { h, girth: 0.62, from: 0.36, top: 0.66, limbs: 9, reach: 0.36, rise: [0.25, 0.9] as const, crook: 1.5, sub: 1, cone: 0.15, flare: 1.2, droop: 0.34, bare: 0.3 }, b = bones(o, seed), r = mulberry32(seed + 1), c = crown(), leaf: Leaves = v === 1 ? ['#5a4030', '#8c5a3a', '#b07c44'] : ['#5c5630', '#918a42', '#bcb05c'], round: V3 = [b.mid[0], b.mid[1] - 2, b.mid[2]], sores: Poly[] = [], pods: Poly[] = [];
   if (l === 2) { blot(c, r, 'twigs', b.mid, b.half[0], b.half[1] + 0.6, 6, 0.9); return [pole(b.mid[1] + 1, 0.7, '#574a42'), ...leaves(c, leaf, { round })]; }
-  for (const t of b.tips) if (!t.dead) puff(c, r, add(t.at, [0, -0.2, 0]), [1.1, 0.8, 1.1], { card: 'twigs', n: l ? 3 : 11, size: l ? 1.9 : 1.2, deep: 0.1 });
-  for (let i = 0; i < (l ? 4 : 11); i++) { const y = 0.4 + r() * 4.6, a = r() * 6.28, z = 0.2 + r() * 0.34; const j = b.trunk.findIndex((g) => g.p[1] > y), q = b.trunk[Math.max(1, j) - 1]!, u = b.trunk[Math.max(1, j)]!, t = (y - q.p[1]) / Math.max(0.01, u.p[1] - q.p[1]); sores.push(stone(r, add([mix(q.p[0], u.p[0], t), y, mix(q.p[2], u.p[2], t)], polar(a, mix(q.r, u.r, t) * 0.92)), [z, z * 1.15, z * 0.8], { detail: 1, cuts: 0, rough: 0.12, yaw: a })); }
+  for (const t of b.tips) if (!t.dead) puff(c, r, add(t.at, [0, -0.2, 0]), [1.1, 0.8, 1.1], { card: 'twigs', n: l ? 2 : 10, size: l ? 2.3 : 1.25, deep: 0.1 });
+  for (let i = 0; i < (l ? 3 : 10); i++) { const y = 0.4 + r() * 4.6, a = r() * 6.28, z = 0.2 + r() * 0.34; const j = b.trunk.findIndex((g) => g.p[1] > y), q = b.trunk[Math.max(1, j) - 1]!, u = b.trunk[Math.max(1, j)]!, t = (y - q.p[1]) / Math.max(0.01, u.p[1] - q.p[1]); sores.push(stone(r, add([mix(q.p[0], u.p[0], t), y, mix(q.p[2], u.p[2], t)], polar(a, mix(q.r, u.r, t) * 0.92)), [z, z * 1.15, z * 0.8], { detail: l ? 0 : 1, cuts: 0, rough: 0.12, yaw: a })); }
   // Sacs on the undersides of the limbs, ripe ones low.
-  for (let i = 0; i < (l ? 5 : 14); i++) { const q = b.limbs[Math.floor(r() * b.limbs.length)]!, p = along(q.p, 0.35 + r() * 0.6), z = 0.12 + r() * 0.17; if (p[1] > 3.4) pods.push(xf(loft([{ y: 0.1, r: 0.03 }, { y: -z, r: z * 0.7 }, { y: -z * 2.2, r: z }, { y: -z * 3.1, r: z * 0.5 }], { n: l ? 4 : 6, phase: r() }), { p })); }
+  for (let i = 0; i < (l ? 3 : 12); i++) { const q = b.limbs[Math.floor(r() * b.limbs.length)]!, p = along(q.p, 0.35 + r() * 0.6), z = 0.12 + r() * 0.17; if (p[1] > 3.4) pods.push(xf(loft([{ y: 0.1, r: 0.03 }, { y: -z, r: z * 0.7 }, { y: -z * 2.2, r: z }, { y: -z * 3.1, r: z * 0.5 }], { n: l ? 4 : 6, phase: r() }), { p })); }
   return [
     part(join(...wood(b, l, ridges(mulberry32(seed + 2), 5, 0.35)), ...(l ? [] : roots(r, 6, 0.7, 1.7, 0.2, 0.45))), { c: bark('#5b4d44', '#746456', '#6d6a3c', 1.2), v: 0.08, top: 0.12, fade: [0, 4, 0.7], surf: 'bark' }),
     part(join(...sores), { c: (f) => (f.ny > 0.5 ? '#b08a56' : f.g % 3 ? '#8f4c36' : '#a4643e'), v: 0.12, top: 0.1, surf: 'moss' }), part(join(...pods), { c: (f) => (f.g % 2 ? '#c8b43c' : '#a8a03a'), v: 0.12, top: 0, glow: 0.24, surf: 'none', sway: above(3, 0.02) }),
@@ -69,10 +69,10 @@ const AGATE: readonly (readonly [string, string, string, string])[] = [['#b8795c
 export function petrified(v: number, l: Level): Prop {
   const r = mulberry32(7300 + v * 43), H = [5.6, 7, 3.6][v]!, tilt = (r() - 0.5) * 0.12, col = AGATE[v]!, rings: Girth[] = [[-0.4, 1.2, 0.4], [0.2, 0.98, 0.3], [1.2, 0.82, 0.16], [H * 0.5, 0.72, 0.12], [H * 0.86, 0.66, 0.1], [H, 0.6, 0.06]].map(([y, q, k]) => ({ p: [y! * tilt, y!, y! * tilt * 0.4], r: q!, k: k! })), shape = l === 2 ? evenly(5) : l ? evenly(7) : ridges(r, 5, 0.32), drums: Poly[] = [], faces: Poly[] = [], arms: Poly[] = [];
   // Its rings, grown over with agate: dark rim, bright bands, a red heart.
-  const slice = (c: V3, q: number, tip: V3): void => { [1, 0.78, 0.5, 0.22].forEach((k, i) => faces.push(xf(loft([{ y: -0.02, r: q * k }, { y: 0.012 + i * 0.012, r: q * k * 0.98 }], { n: l ? 6 : 12, capBot: false }), { p: c, r: tip }))); };
+  const slice = (c: V3, q: number, tip: V3): void => { (l === 2 ? [1] : [1, 0.78, 0.5, 0.22]).forEach((k, i) => faces.push(xf(loft([{ y: -0.02, r: q * k }, { y: 0.012 + i * 0.012, r: q * k * 0.98 }], { n: l ? 6 : 12, capBot: false }), { p: c, r: tip }))); };
   const top = rings[rings.length - 1]!;
   slice(add(top.p, [0, 0.0, 0]), top.r * 0.97, [0, 0, 0]);
-  if (l !== 2) for (let i = 0; i < 2 + (l ? 0 : 1); i++) { const a = 1 + i * 2.2 + r(), d = 1.35 + r() * 0.5, q = 0.42 + r() * 0.14, L = 0.7 + r() * 0.5, yaw = r() * 6.28; drums.push(xf(loft([{ y: 0, r: q }, { y: L * 0.5, r: q * 1.05 }, { y: L, r: q * 0.97 }], { n: l ? 6 : 10 }), { p: polar(a, d, q * 0.8), r: [Math.PI / 2, yaw, 0] })); const e: V3 = add(polar(a, d, q * 0.8), [Math.sin(yaw) * L, 0, Math.cos(yaw) * L]); if (!l) slice(e, q * 0.95, [Math.PI / 2, yaw, 0]); }
+  if (l !== 2) for (let i = 0; i < 2 + (l ? 0 : 1); i++) { const a = 1 + i * 2.2 + r(), d = 1.2 + r() * 0.25, q = 0.34 + r() * 0.1, L = 0.5 + r() * 0.3, yaw = r() * 6.28; drums.push(xf(loft([{ y: 0, r: q }, { y: L * 0.5, r: q * 1.05 }, { y: L, r: q * 0.97 }], { n: l ? 6 : 10 }), { p: polar(a, d, q * 0.8), r: [Math.PI / 2, yaw, 0] })); const e: V3 = add(polar(a, d, q * 0.8), [Math.sin(yaw) * L, 0, Math.cos(yaw) * L]); if (!l) slice(e, q * 0.95, [Math.PI / 2, yaw, 0]); }
   if (!l && v < 2) for (let i = 0; i < 3; i++) { const a = i * 2.3 + v, y = H * (0.5 + i * 0.14); arms.push(tube([polar(a, 0.4, y), polar(a, 1.05, y + 0.35), polar(a + 0.1, 1.25 + r() * 0.4, y + 0.6)], [0.24, 0.19, 0.16], 6)); }
   const body: Paint = { c: (f) => (f.g % 7 === 2 ? col[1] : f.g % 5 === 1 ? col[2] : col[0]), v: 0.08, top: 0.14, fade: [0, 2.4, 0.72], surf: l === 2 ? 'none' : 'bark' };
   return [part(join(bole(rings, shape), ...drums, ...arms), body), part(join(...faces), { c: (f) => col[[2, 3, 1, 2][Math.floor(f.g / (l ? 7 : 13)) % 4] as 0]!, v: 0.05, top: 0.12, surf: l === 2 ? 'none' : 'stone', crease: 20 })];
@@ -80,7 +80,7 @@ export function petrified(v: number, l: Level): Prop {
 
 /** Cap, gills and stalk of a mushroom one could live under. */
 export function toadstool(r: Rng, o: { p: V3; h: number; cap: number; /** Height of the cap as a share of its width. */ dome: number; lean: number; a: number; skin: string; spots?: string; gills: string; glow: number; stalk: string }, l: Level): Prop {
-  const top: V3 = add(o.p, [Math.sin(o.a) * o.lean, o.h, Math.cos(o.a) * o.lean]), n = l === 2 ? 7 : l ? 9 : 18, w = o.cap, d = o.dome * w, q = w * 0.17, tip: V3 = [Math.cos(o.a) * o.lean * 0.06, 0, -Math.sin(o.a) * o.lean * 0.06], place = { p: top, r: tip };
+  const top: V3 = add(o.p, [Math.sin(o.a) * o.lean, o.h, Math.cos(o.a) * o.lean]), n = l === 2 ? 6 : l ? 9 : 18, w = o.cap, d = o.dome * w, q = w * 0.17, tip: V3 = [Math.cos(o.a) * o.lean * 0.06, 0, -Math.sin(o.a) * o.lean * 0.06], place = { p: top, r: tip };
   const stem = tube([add(o.p, [0, -0.3, 0]), add(o.p, [0, o.h * 0.08, 0]), add(o.p, [Math.sin(o.a) * o.lean * 0.35 - 0.06 * o.h * Math.cos(o.a), o.h * 0.5, Math.cos(o.a) * o.lean * 0.35]), top], [q * 1.75, q * 1.3, q * 0.95, q * 0.9], l === 2 ? 4 : l ? 6 : 10);
   const cap = xf(loft([{ y: -0.16 * d, r: w * 0.97 }, { y: 0, r: w }, { y: d * 0.34, r: w * 0.86 }, { y: d * 0.68, r: w * 0.58 }, { y: d * 0.92, r: w * 0.26 }, { y: d, r: w * 0.04 }], { n, capBot: false }), place), out: Prop = [part(stem, { c: o.stalk, v: 0.05, fade: [0, o.h * 0.4, 0.66], surf: l === 2 ? 'none' : 'bark' }), part(cap, { c: o.skin, v: 0.07, top: 0.16, surf: l === 2 ? 'none' : 'cloth' })];
   // The underside is what lights the ground.
@@ -95,7 +95,7 @@ export function toadstool(r: Rng, o: { p: V3; h: number; cap: number; /** Height
 const CAPS: readonly (readonly [string, string, string, string])[] = [['#3d4a78', '#7fe6e2', '#4fd0d8', '#8890a4'], ['#6a3f7c', '#dba8f4', '#a87cf2', '#8f869c'], ['#7c5a44', '#e0cf98', '#c8c060', '#a0957e']];
 export function giantcap(v: number, l: Level): Prop {
   const r = mulberry32(7400 + v * 47), [skin, spots, gills, stalk] = CAPS[v]!, big = { p: [0, 0, 0] as V3, h: [8, 7.2, 6.2][v]!, cap: [3.7, 3.2, 4.0][v]!, dome: [0.42, 0.72, 0.26][v]!, lean: 0.7, a: v * 2, skin, spots, gills, glow: 0.62, stalk };
-  return [...toadstool(r, big, l), ...(l === 2 ? [] : [...toadstool(r, { ...big, p: polar(2.2 + v, 0.85), h: big.h * 0.36, cap: big.cap * 0.32, lean: 0.8, a: 2.2 + v }, l), ...toadstool(r, { ...big, p: polar(4.4 + v, 0.75), h: big.h * 0.2, cap: big.cap * 0.22, lean: 0.5, a: 4.4 + v }, l)])];
+  return [...toadstool(r, big, l), ...(l === 2 ? [] : [...toadstool(r, { ...big, p: polar(2.2 + v, 0.85), h: big.h * 0.36, cap: big.cap * 0.3, lean: 0.35, a: 2.2 + v }, l), ...toadstool(r, { ...big, p: polar(4.4 + v, 0.75), h: big.h * 0.12, cap: big.cap * 0.13, lean: 0.1, a: 4.4 + v }, l)])];
 }
 /** Lantern caps: thin stalks as high as a house door and higher, each with a light on it. */
 export function glowcap(v: number, l: Level): Prop {
@@ -104,7 +104,7 @@ export function glowcap(v: number, l: Level): Prop {
     const a = i * 2.1 + r(), H = 5 * (i ? 0.35 + r() * 0.5 : 1), d = i ? 0.2 + r() * 0.26 : 0, out = i ? 0.5 + r() * 0.7 : 0.25, s = polar(a, d, -0.1), e: V3 = add(polar(a, d + out), [0, H, 0]), w = 0.34 + 0.2 * (H / 5);
     // The stalk bows under its own light.
     stems.push(tube([s, polar(a, d + out * 0.2, H * 0.55), polar(a, d + out * 0.62, H * 0.95), e], [0.11 * w * 2, 0.075 * w * 2, 0.06 * w * 2, 0.05], l ? 3 : 6));
-    bells.push(xf(loft([{ y: -w * 0.95, r: w * 0.86 }, { y: -w * 0.75, r: w * 0.95 }, { y: -w * 0.2, r: w * 0.72 }, { y: w * 0.16, r: w * 0.36 }, { y: w * 0.3, r: w * 0.06 }], { n: l === 2 ? 4 : l ? 6 : 10, phase: r() }), { p: e, r: [Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3] }));
+    bells.push(xf(loft(l === 2 ? [{ y: -w * 0.9, r: w * 0.95 }, { y: -w * 0.1, r: w * 0.7 }, { y: w * 0.3, r: w * 0.06 }] : [{ y: -w * 0.95, r: w * 0.86 }, { y: -w * 0.75, r: w * 0.95 }, { y: -w * 0.2, r: w * 0.72 }, { y: w * 0.16, r: w * 0.36 }, { y: w * 0.3, r: w * 0.06 }], { n: l === 2 ? 4 : l ? 6 : 10, phase: r() }), { p: e, r: [Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3] }));
   }
   return [part(join(...stems), { c: '#6d7690', v: 0.06, glow: 0.12, surf: 'none', sway: above(0.6, 0.02) }), part(join(...bells), { c: hue, v: 0.08, top: 0, surf: 'none', sway: above(0.6, 0.02), glow: (f) => (f.ny < -0.3 ? 0.95 : 0.5) })];
 }
