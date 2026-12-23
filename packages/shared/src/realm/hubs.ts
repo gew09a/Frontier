@@ -138,7 +138,7 @@ export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
   }
   shores.sort((a, b) => Math.hypot(a.x - middle.x, a.z - middle.z) - Math.hypot(b.x - middle.x, b.z - middle.z));
   for (const kind of wanted.filter((k) => AT_WATER.has(k))) {
-    const inland = { dock: 2.5, rowboat: -1.5, fish_rack: 6 }[kind as 'dock'], at = shores.map((s): Box => ({ x: s.x - Math.sin(s.yaw) * inland, z: s.z - Math.cos(s.yaw) * inland, ...sizeOf(kind), yaw: kind === 'dock' ? s.yaw : s.yaw + 0.5 })).find((b) => free(b, 1.2));
+    const at = { dock: [2.5], rowboat: [-1.5], fish_rack: [6, 9, 13] }[kind as 'dock'].flatMap((inland) => shores.map((s): Box => ({ x: s.x - Math.sin(s.yaw) * inland, z: s.z - Math.cos(s.yaw) * inland, ...sizeOf(kind), yaw: kind === 'dock' ? s.yaw : s.yaw + 0.5 }))).find((b) => free(b, 1.2));
     if (at) { put(kind, at); doors.set(name(kind), { ...beside(at, 0, -(at.hz + 1.2)), yaw: at.yaw + Math.PI }); }
   }
 

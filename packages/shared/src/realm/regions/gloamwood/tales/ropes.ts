@@ -5,9 +5,9 @@ import type { TaleDraft } from '../../../draft.ts';
 export const ROPES: Readonly<Record<string, TaleDraft>> = {
   second_bend: {
     level: 38, name: 'He Stops When You Stop', giver: 'hesper', ender: 'benet', after: ['knock'], weight: 0.6, minLevel: 37,
-    text: 'Dimhollow. North-west, up the steep road. They\'re our cousins, and I\'ll say no more than that. They have no lamps. They\'ve had none for four generations, and they are perfectly cheerful, and it gets on my nerves.\n\nThey ring a bell for us at noon, and we ring back. They haven\'t rung since Tuesday. Go and find out if they\'re dead or only pleased about something. And if they start telling you that it isn\'t dark at all, you\'ll oblige me by not repeating it here.',
+    text: 'Dimhollow. North, up the road past the lake. They\'re our cousins, and I\'ll say no more than that. They have no lamps. They\'ve had none for four generations, and they are perfectly cheerful, and it gets on my nerves.\n\nThey ring a bell for us at noon, and we ring back. They haven\'t rung since Tuesday. Go and find out if they\'re dead or only pleased about something. And if they start telling you that it isn\'t dark at all, you\'ll oblige me by not repeating it here.',
     wait: 'There\'s a rope the whole way. Hold on to it, and don\'t let them make you sing.',
-    done: 'No, don\'t tell me. Tall-ish. Something heavy on the left hip. You had an onion.\n\nAnd who\'s that with you?\n\nWell, there\'s somebody. He\'s got a bad left foot, and he stops when you stop. He\'s been behind you since the bridge. I don\'t want to put you off your supper. Only I\'d want to be told. Would you mind putting that lamp out? You\'re blinding everybody.',
+    done: 'No, don\'t tell me. Tall-ish. Something heavy on the left hip. You had an onion.\n\nAnd who\'s that with you?\n\nWell, there\'s somebody. He\'s got a bad left foot, and he stops when you stop. He\'s been behind you since the lake. I don\'t want to put you off your supper. Only I\'d want to be told. Would you mind putting that lamp out? You\'re blinding everybody.',
     goals: [see('Look in on Dimhollow')],
   },
   mend_ropes: {

@@ -141,7 +141,8 @@ function settle(book: RegionContent): RegionPlan {
   const somewhere = (area: string, rng: Rng, room: number, o: { deep?: number; road?: number; peace?: boolean; want?: readonly Want[]; flat?: boolean }): Spot | null => {
     const { outline } = place(area), wish = o.want ?? [], wet = wish.includes('shallows');
     let best: Spot | null = null, score = 0;
-    for (let i = 0; i < 420; i++) {
+    // The strip where one can stand in the water is narrow: it takes more throws to hit it.
+    for (let i = 0, most = wet ? 2400 : 420; i < most; i++) {
       const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * (o.deep ?? 0.92) * edgeAt(outline, a), x = outline.x + Math.sin(a) * d, z = outline.z + Math.cos(a) * d;
       if (wet ? regionAt(x, z) !== region || fits('shallows', x, z) === 0 : !steady(x, z)) continue;
       if (contRoadDistance(x, z) < (o.road ?? 6) || !roomy(x, z, room) || (o.peace && !outOfTown(x, z, 14)) || (o.flat && unevenness(x, z, room * 0.8) > LEVEL)) continue;

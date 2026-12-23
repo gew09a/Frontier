@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CELL_M, CONTINENT, FLYING, FLY_FAST, FLY_SPEED, INPUT_DT, ON_FOOT, PLAYER_SPEED, SWIMMING, SWIM_DEPTH, cellScatter, collisionForZone, contHeight, createCollisionWorld, createLandCollision, createMoveState, endFlight, mulberry32, setCellSource,
   resolveCollisions, startDash, startFlight, stepMovement, waterAt, wildSpawns, type Collider, type CollisionWorld, type LandCollision, type MoveCommand, type MoveState, type WaterAt,
@@ -10,12 +10,14 @@ const land = (): LandCollision => collisionForZone(CONTINENT) as LandCollision;
 
 describe('a land by cells', () => {
   const bare = (cx: number, cz: number) => ({ scatter: cellScatter(cx, cz), colliders: [] as Collider[] });
+  // The land by itself, without the towns that stand on it.
+  beforeEach(() => setCellSource(bare));
   afterEach(() => setCellSource(bare));
 
   it('finds exactly what a complete list would find, in the same order, from wherever one comes', () => {
     // A corner of the land, built whole, against the same corner worked out bit by bit along random ways.
     const cx0 = -41, cz0 = 18, n = 8, all: Collider[] = [];
-    for (let cz = cz0 - 1; cz <= cz0 + n; cz++) for (let cx = cx0 - 1; cx <= cx0 + n; cx++) for (const p of cellScatter(cx, cz)) all.push({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind });
+    for (let cz = cz0 - 1; cz <= cz0 + n; cz++) for (let cx = cx0 - 1; cx <= cx0 + n; cx++) for (const p of cellScatter(cx, cz)) if (p.r > 0) all.push({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind });
     const whole = createCollisionWorld(CONTINENT.bounds, all, contHeight), rng = mulberry32(5), worlds = [land(), land()];
     const at = (): [number, number] => [(cx0 + rng() * n) * CELL_M, (cz0 + rng() * n) * CELL_M];
     // Two that have been to different places first.

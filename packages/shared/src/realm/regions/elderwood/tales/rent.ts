@@ -6,7 +6,7 @@ export const RENT: Readonly<Record<string, TaleDraft>> = {
   to_rootholm: {
     level: 14, name: 'If the Road\'s In', giver: 'bettany', ender: 'oda', after: ['by_your_leave'], weight: 0.4,
     text: 'Rootholm\'s what you want. Straight up this road, if the road\'s in. It goes away sometimes! Don\'t fret. Sit on your pack, it\'s generally back by teatime.\n\nAsk for Oda, she\'s the Reeve. You\'ll like her. I\'ve never heard of anybody who didn\'t, and I hear about everybody. Give her my love, and say the post is late because a tree sat on it.',
-    wait: 'Over the last rise, keep the water on your left, and duck. Everything in Rootholm\'s at the height of somebody\'s forehead.',
+    wait: 'Over the last rise, over the bridge, and duck. Everything in Rootholm\'s at the height of somebody\'s forehead.',
     done: 'Bettany\'s love, and a tree on the post. Thank you. Come to the fire, you are wet through. I\'m told one gets used to it. I couldn\'t say, I was born here.\n\nYou knocked, before you came in? Good. And did anything answer? No. You needn\'t look as if that were your fault.',
     goals: [see('Speak with Oda in Rootholm')],
   },
@@ -22,14 +22,14 @@ export const RENT: Readonly<Record<string, TaleDraft>> = {
   },
   window_oil: {
     level: 16, name: 'Somebody Drinks the Lamps', giver: 'tansy', after: ['notice'],
-    text: 'I fill them all the same, up to the line. And in the morning they\'re empty. Idony\'s got the very same lamp inside her shop and it lasts three nights. I told Gran Oda, and she said not to fret about it. That\'s what she says when she does know.\n\nI think it\'s moths. There\'s big ones at Greenfall, east, with yellow on. If they\'ve been at our lamps they\'ll have soot on their wings. Can you look at six? I\'d go. But there\'s sixty-four windows.',
+    text: 'I fill them all the same, up to the line. And in the morning they\'re empty. Idony\'s got the very same lamp inside her shop and it lasts three nights. I told Gran Oda, and she said not to fret about it. That\'s what she says when she does know.\n\nI think it\'s moths. There\'s big ones in the Leaffall, south-east, with yellow on. If they\'ve been at our lamps they\'ll have soot on their wings. Can you look at six? I\'d go. But there\'s sixty-four windows.',
     wait: 'You have to look underneath. The top\'s just pattern.',
     done: 'Not even a bit of soot? Not on one?\n\nThen it isn\'t moths. And it isn\'t mice, I put flour down. I\'m going to sit up tonight and watch, and you mustn\'t tell her. She\'ll only say it\'s in the lease. I said what\'s it for, and she said, it\'s for the window.\n\nThat\'s not what a thing\'s for.',
     goals: [collect('lamp_moth', 6, 'Wings looked at for soot', 'greenfall', 0.6)], pay: { gear: ['ring', 'back'] },
   },
   one_of_each: {
     level: 16, name: 'One of Everything', giver: 'linnet', ender: 'serle', after: ['notice'],
-    text: 'One boot. One glove, one hinge. Mab had forty-two spoons at midsummer and now it\'s thirty-one. People say it\'s spite, and it isn\'t, they would never. It\'s distraint! One takes goods against a debt. It\'s in the book. It\'s just that nobody\'s ever done it.\n\nThey\'ll have it all laid out at the Rent Table, west of here, with a peg beside each. I can\'t go. They know me, it would look like pleading. Would you read six of the lots, and take the figures on to Counsel at Ivy Court? He\'s a little. Well. He\'s been on the case for some time.',
+    text: 'One boot. One glove, one hinge. Mab had forty-two spoons at midsummer and now it\'s thirty-one. People say it\'s spite, and it isn\'t, they would never. It\'s distraint! One takes goods against a debt. It\'s in the book. It\'s just that nobody\'s ever done it.\n\nThey\'ll have it all laid out at the Rent Table, west of here, with a peg beside each. I can\'t go. They know me, it would look like pleading. Would you read six of the lots, and take the figures to Counsel, at Ivy Court, east? He\'s a little. Well. He\'s been on the case for some time.',
     wait: 'A notch on the peg is a ring. Please don\'t tidy anything. They\'ll have a reason.',
     done: 'Figures! Be seated. Not on that, that\'s Exhibit Nine. You\'ll excuse the robe, it was cut for my grandfather.\n\nForty rings for a boot. Two hundred for a door hinge. But you see what they\'re doing? They aren\'t valuing the hinge. They are taking it off a total, and here\'s the total, on the last peg. One thousand, nine hundred and eighty.\n\nThat isn\'t money. They have never used money. That is trees.',
     goals: [use('laid_out', 6, 'Lots read', 'rent_table')], pay: { gear: ['legs', 'offhand'] },
@@ -43,7 +43,7 @@ export const RENT: Readonly<Record<string, TaleDraft>> = {
   },
   witnesses: {
     level: 17, name: 'Stones Are Admissible', giver: 'serle', after: ['clauses'], minLevel: 16,
-    text: 'I must have witnesses. The trees won\'t do, they are a party. But across the river, north, there are the Speaking Stones, and a stone is admissible. I looked it up.\n\nPut your ear to three of them. The tall one, the one that leans, and the one lying down. Don\'t put any questions. One does not lead a witness. Simply write down what they say, and if all three should agree, I believe I have a case.',
+    text: 'I must have witnesses. The trees won\'t do, they are a party. But a little way south of here are the Listening Stones, and a stone is admissible. I looked it up.\n\nPut your ear to three of them. The tall one, the one that leans, and the one lying down. Don\'t put any questions. One does not lead a witness. Simply write down what they say, and if all three should agree, I believe I have a case.',
     wait: 'The one lying down mumbles. You will have to kneel.',
     done: 'You have moss in your ear. Excellent. So, the sea, and then a great many people breathing, and then "two hundred and eleven". All three of them?\n\nThat will be houses, a lease counts by houses. There\'s a year under those chisel marks, and I know that year. It\'s when the road north was first put down as bad.\n\nI went through the rolls last night. There was never a hearing. They stopped paying, and the other side sent one letter, and after that it simply stopped coming.',
     goals: [

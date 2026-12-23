@@ -173,7 +173,8 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       mine.style.transform = `translate(${toX(me.x).toFixed(1)}px,${toY(me.z).toFixed(1)}px)`;
       const deg = Math.round((bearing(Math.sin(me.yaw), Math.cos(me.yaw)) * 60) / Math.PI) * 3;
       if (deg !== turn) { turn = deg; arrow.style.rotate = `${deg}deg`; }
-      const t = tracking.followed, g = t ? tracking.aim(t) : null, there = g !== null && Number.isFinite(g.x) && g.r !== Infinity;
+      // Quests of people have their marks from doings.ts.
+      const t = tracking.followed, g = t && t.kind !== 'tale' ? tracking.aim(t) : null, there = g !== null && Number.isFinite(g.x) && g.r !== Infinity;
       goal.hidden = !there;
       if (there) goal.style.transform = `translate(${toX(g.x).toFixed(1)}px,${toY(g.z).toFixed(1)}px)`;
     },
