@@ -38,7 +38,7 @@ export function blighttree(v: number, l: Level): Prop {
   const seed = 7100 + v * 37, h = 14, o = { h, girth: 0.62, from: 0.36, top: 0.66, limbs: 9, reach: 0.36, rise: [0.25, 0.9] as const, crook: 1.5, sub: 1, cone: 0.15, flare: 1.2, droop: 0.34, bare: 0.3 }, b = bones(o, seed), r = mulberry32(seed + 1), c = crown(), leaf: Leaves = v === 1 ? ['#5a4030', '#8c5a3a', '#b07c44'] : ['#5c5630', '#918a42', '#bcb05c'], round: V3 = [b.mid[0], b.mid[1] - 2, b.mid[2]], sores: Poly[] = [], pods: Poly[] = [];
   if (l === 2) { blot(c, r, 'twigs', b.mid, b.half[0], b.half[1] + 0.6, 6, 0.9); return [pole(b.mid[1] + 1, 0.7, '#574a42'), ...leaves(c, leaf, { round })]; }
   for (const t of b.tips) if (!t.dead) puff(c, r, add(t.at, [0, -0.2, 0]), [1.1, 0.8, 1.1], { card: 'twigs', n: l ? 3 : 11, size: l ? 1.9 : 1.2, deep: 0.1 });
-  for (let i = 0; i < (l ? 4 : 11); i++) { const y = 0.4 + r() * 4.6, a = r() * 6.28, z = 0.2 + r() * 0.34; sores.push(stone(r, polar(a, 0.62 - y * 0.035, y), [z, z * 1.15, z * 0.8], { detail: 1, cuts: 0, rough: 0.12, yaw: a })); }
+  for (let i = 0; i < (l ? 4 : 11); i++) { const y = 0.4 + r() * 4.6, a = r() * 6.28, z = 0.2 + r() * 0.34; const j = b.trunk.findIndex((g) => g.p[1] > y), q = b.trunk[Math.max(1, j) - 1]!, u = b.trunk[Math.max(1, j)]!, t = (y - q.p[1]) / Math.max(0.01, u.p[1] - q.p[1]); sores.push(stone(r, add([mix(q.p[0], u.p[0], t), y, mix(q.p[2], u.p[2], t)], polar(a, mix(q.r, u.r, t) * 0.92)), [z, z * 1.15, z * 0.8], { detail: 1, cuts: 0, rough: 0.12, yaw: a })); }
   // Sacs on the undersides of the limbs, ripe ones low.
   for (let i = 0; i < (l ? 5 : 14); i++) { const q = b.limbs[Math.floor(r() * b.limbs.length)]!, p = along(q.p, 0.35 + r() * 0.6), z = 0.12 + r() * 0.17; if (p[1] > 3.4) pods.push(xf(loft([{ y: 0.1, r: 0.03 }, { y: -z, r: z * 0.7 }, { y: -z * 2.2, r: z }, { y: -z * 3.1, r: z * 0.5 }], { n: l ? 4 : 6, phase: r() }), { p })); }
   return [
@@ -54,7 +54,7 @@ export function burnttree(v: number, l: Level): Prop {
   if (l === 2) return [part(join(tube([[0, -0.5, 0], b.trunk[4]!.p, end.p], [0.7, 0.42, 0.1], 3), ...b.limbs.filter((q, i) => !q.side && i % 3 === 0).map((q) => tube([q.p[0]!, q.p[2]!, q.p[4]!], [0.17, 0.1, 0.02], 3))), { c: '#2c2726', v: 0.05, surf: 'none' })];
   // Snapped, not sawn.
   for (let i = 0; i < 4; i++) spikes.push(tube([add(end.p, polar(i * 1.6, 0.07, -0.3)), add(end.p, polar(i * 1.6 + r(), 0.1, 0.4 + r() * 0.8))], [0.09, 0.006], 3));
-  const limbs = b.limbs.filter((_, i) => i % 3 !== 1).map((q) => ({ ...q, p: q.p.slice(0, q.side ? 3 : 4), w: q.w.map((w, i) => (i === (q.side ? 2 : 3) ? Math.max(0.03, w) : w)) }));
+  const limbs = b.limbs.filter((_, i) => Math.floor(i / 2) % 3 !== 1).map((q) => ({ ...q, p: q.p.slice(0, q.side ? 3 : 4), w: q.w.map((w, i) => (i === (q.side ? 2 : 3) ? Math.max(0.03, w) : w)) }));
   if (!l) for (const q of limbs) if (r() < 0.55) { const p = q.p[q.p.length - 1]!; coals.push(stone(r, p, [0.055, 0.055, 0.055], { detail: 0, cuts: 0 })); }
   const trunk = bole(l ? b.trunk.filter((_, i) => i % 2 === 0 || i === 7) : b.trunk, l ? evenly(6) : ridges(mulberry32(seed + 2), 4, 0.34)), arms = limbs.map((q) => tube(q.p, q.w.slice(0, q.p.length), l ? 3 : 5));
   return [
@@ -84,7 +84,7 @@ export function toadstool(r: Rng, o: { p: V3; h: number; cap: number; /** Height
   const stem = tube([add(o.p, [0, -0.3, 0]), add(o.p, [0, o.h * 0.08, 0]), add(o.p, [Math.sin(o.a) * o.lean * 0.35 - 0.06 * o.h * Math.cos(o.a), o.h * 0.5, Math.cos(o.a) * o.lean * 0.35]), top], [q * 1.75, q * 1.3, q * 0.95, q * 0.9], l === 2 ? 4 : l ? 6 : 10);
   const cap = xf(loft([{ y: -0.16 * d, r: w * 0.97 }, { y: 0, r: w }, { y: d * 0.34, r: w * 0.86 }, { y: d * 0.68, r: w * 0.58 }, { y: d * 0.92, r: w * 0.26 }, { y: d, r: w * 0.04 }], { n, capBot: false }), place), out: Prop = [part(stem, { c: o.stalk, v: 0.05, fade: [0, o.h * 0.4, 0.66], surf: l === 2 ? 'none' : 'bark' }), part(cap, { c: o.skin, v: 0.07, top: 0.16, surf: l === 2 ? 'none' : 'cloth' })];
   // The underside is what lights the ground.
-  const under = xf(loft([{ y: -0.02 * d, r: q * 0.95 }, { y: -0.17 * d, r: w * 0.965 }], { n: l ? n : 36, capTop: false, capBot: false }), place), gills: Poly = { ...under, f: under.f.flatMap((_, i) => (i % 3 ? [] : [under.f[i]!, under.f[i + 2]!, under.f[i + 1]!])) };
+  const gills = xf(loft([{ y: -0.02 * d, r: q * 0.95 }, { y: -0.17 * d, r: w * 0.965 }], { n: l ? n : 36, capTop: false, capBot: false }), place);
   out.push(part(gills, { c: (f) => (f.g % 2 ? o.gills : o.stalk), v: 0.05, top: 0, glow: (f) => (f.g % 2 ? o.glow : o.glow * 0.45), surf: 'none', crease: 0 }));
   if (l) return out;
   // A torn veil round the stalk.

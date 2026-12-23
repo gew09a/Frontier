@@ -23,7 +23,6 @@ export function mangrove(v: number, l: Level): Prop {
     // Some fork before they reach the ground.
     if (!l && i % 3 === 0) legs.push(tube([p[1]!, polar(a - 0.3, d * 0.8, y * 0.5), polar(a - 0.42, d * 0.92, -0.4)], [w * 0.8, w * 0.7, w * 0.6], 4));
   }
-  if (!l) for (let i = 0; i < 5; i++) { const a = i * 1.3 + r(), d = 1.9 + r() * 1.5; legs.push(tube([polar(a, d, H + 2.6), polar(a + 0.05, d + 0.1, 1.4), polar(a, d, 0.8 + r())], [0.03, 0.022, 0.006], 3)); }
   // The tide has painted them.
   return [...top, part(join(...legs), { c: (f) => (f.y < 0.55 ? '#3b382c' : f.g % 5 === 1 ? '#7a6a54' : '#61533f'), v: 0.07, surf: 'bark' })];
 }
@@ -31,14 +30,14 @@ export function mangrove(v: number, l: Level): Prop {
 /** Swamp cypress: feet like a cathedral, a flat ragged top, and grey beards that nobody has ever combed. */
 export function bogcypress(v: number, l: Level): Prop {
   const seed = 6100 + v * 19, h = 27, o = { h, girth: 0.6, from: 0.4, top: v === 2 ? 0.8 : 0.92, limbs: 13, reach: 0.21, rise: [0.05, 0.35] as const, crook: 0.7, sub: 1, cone: 0.35, bare: v === 2 ? 0.35 : 0.12, flare: 0.1, droop: 0.14 }, b = bones(o, seed), r = mulberry32(seed + 1), c = crown(), leaf: Leaves = v === 1 ? ['#5a3c20', '#96602c', '#c08a44'] : ['#3a4826', '#667a38', '#98a254'], round: V3 = [b.mid[0], b.mid[1] - 4, b.mid[2]], skin = bark('#5e5448', '#7a6e5e', '#5a6638', 4);
-  const foot: Girth[] = ([[-0.6, 1.62, 0.55], [0.3, 1.3, 0.5], [1.5, 1.0, 0.42], [3.2, 0.72, 0.3], [5.4, 0.58, 0.14], [8, 0.52, 0]] as const).map(([y, q, k]) => ({ p: [0, y, 0], r: q, k }));
+  const foot: Girth[] = ([[-0.6, 1.62, 0.55], [0.3, 1.3, 0.5], [1.5, 1.0, 0.42], [3.2, 0.72, 0.3], [5.6, 0.58, 0.12]] as const).map(([y, q, k]) => ({ p: [0, y, 0], r: q, k }));
   if (l === 2) { for (let i = 0; i < 7; i++) { const t = i / 6, a = i * 2.4 + r(), q = 5.6 - Math.abs(t - 0.6) * 3; card('needles', [0, mix(12, 23, t), 0], [Math.sin(a), 0.02, Math.cos(a)], [(r() - 0.5) * 0.9, 1, (r() - 0.5) * 0.9], q * 1.6, q, i > 3 ? c.light : c.mid); } return [pole(23, 0.62, '#5e5448'), ...leaves(c, leaf, { round })]; }
   for (const t of b.tips) if (!t.dead) puff(c, r, add(t.at, [0, 0.15, 0]), [1.9, 0.5, 1.9], { card: 'needles', n: l ? 4 : 14, size: l ? 2.8 : 1.65, lay: 'flat', deep: 0.1 });
   const beard = cards();
   if (!l) drape(b, r, 'hanging', 30, 4.4, 1.5, 5.6, beard, card); else for (const q of b.limbs.filter((_, i) => i % 4 === 0)) card('hanging', q.p[Math.min(3, q.p.length - 1)]!, [0, -1, 0], polar(q.a + 1.57, 1), 2.4, 3.4, beard);
-  const shafts = wood({ ...b, trunk: [{ p: [0, 7, 0], r: 0.56 }, ...b.trunk.filter((g) => g.p[1] > 7.2)] }, 0, undefined, l ? 6 : 8).slice(0, 1), limbs = wood(b, l).slice(1);
+  const trunk = [...foot, ...b.trunk.filter((g) => g.p[1] > 9).map((g) => ({ ...g, r: Math.min(g.r, 0.52) }))], limbs = wood(b, l).slice(1);
   return [
-    part(join(bole(foot, l ? evenly(8) : ridges(r, 9, 0.3)), ...shafts, ...limbs), { c: (f) => (f.y < 0.7 ? '#403a2c' : skin instanceof Function ? skin(f) : skin), v: 0.07, top: 0.1, fade: [0, 5, 0.68], surf: 'bark' }),
+    part(join(bole(trunk, l ? evenly(7) : ridges(r, 7, 0.3)), ...limbs), { c: (f) => (f.y < 0.7 ? '#403a2c' : skin instanceof Function ? skin(f) : skin), v: 0.07, top: 0.1, fade: [0, 5, 0.68], surf: 'bark' }),
     ...leaves(c, leaf, { round, sway: above(9, 0.009) }), part(beard, { c: '#8b9478', v: 0.14, top: 0, round, sway: (_x, y) => Math.max(0, 16 - y) * 0.018 }),
   ];
 }
@@ -56,8 +55,8 @@ export function junglegiant(v: number, l: Level): Prop {
   const seed = 6300 + v * 23, h = 46, o = { h, girth: 1.0, from: 0.52, top: 0.76, limbs: 10, reach: 0.27, rise: [0.35, 1.05] as const, crook: 0.5, sub: 1, cone: 0.15, flare: 0.05 }, b = bones(o, seed), r = mulberry32(seed + 1), c = crown(), leaf: Leaves = v === 1 ? ['#33501e', '#5f8a2e', '#a4b844'] : v === 2 ? ['#2c4a30', '#4c7c48', '#86aa58'] : ['#28481f', '#48782e', '#8aa843'], round: V3 = [b.mid[0], b.mid[1] - 6, b.mid[2]];
   if (l === 2) { blot(c, r, 'bough', b.mid, b.half[0] + 3, b.half[1] + 2.2, 9); return [pole(b.mid[1], 1.1, '#7e7666'), ...leaves(c, leaf, { round })]; }
   clothe(c, r, b, { card: 'bough', clump: 3.7, flat: 0.52, n: 17, size: 3.1, heart: 0.36, fill: 5 }, l);
-  const fins: Girth[] = ([[-0.6, 1.25, 1.35], [0.4, 1.18, 1.05], [1.6, 1.12, 0.72], [3.4, 1.06, 0.42], [6, 1.0, 0.2], [10, 0.95, 0.05]] as const).map(([y, q, k]) => ({ p: [0, y, 0], r: q, k })), shaft = wood({ ...b, trunk: [{ p: [0, 9.5, 0], r: 0.96 }, ...b.trunk.filter((g) => g.p[1] > 10)] }, 0, undefined, l ? 6 : 9)[0]!;
-  const out: Prop = [part(join(bole(fins, l ? ridges(mulberry32(seed + 2), 5, 0.12) : ridges(mulberry32(seed + 2), 6, 0.12)), shaft, ...wood(b, l).slice(1)), { c: (f) => (f.y < 7 && f.nx - f.nz * 0.6 < -0.5 ? '#5e7038' : f.g % 6 === 1 ? '#6d6656' : '#8d8573'), v: 0.06, top: 0.1, fade: [0, 9, 0.62], surf: 'bark' }), ...leaves(c, leaf, { round, sway: above(24, 0.006) })];
+  const fins: Girth[] = ([[-0.6, 1.25, 1.35], [0.4, 1.18, 1.05], [1.6, 1.12, 0.72], [3.4, 1.06, 0.42], [6, 1.0, 0.2], [9, 0.92, 0.05]] as const).map(([y, q, k]) => ({ p: [0, y, 0], r: q, k })), trunk = [...fins, ...b.trunk.filter((g) => g.p[1] > 11)];
+  const out: Prop = [part(join(bole(l ? trunk.filter((_, i) => i % 2 === 0 || i > 6) : trunk, ridges(mulberry32(seed + 2), l ? 3 : 6, 0.12)), ...wood(b, l).slice(1)), { c: (f) => (f.y < 7 && f.nx - f.nz * 0.6 < -0.5 ? '#5e7038' : f.g % 6 === 1 ? '#6d6656' : '#8d8573'), v: 0.06, top: 0.1, fade: [0, 9, 0.62], surf: 'bark' }), ...leaves(c, leaf, { round, sway: above(24, 0.006) })];
   if (l) return out;
   // Creepers: ropes down to the ground, and curtains that end over one's head.
   const ropes: Poly[] = [], curtain = cards(), plants = cards();
@@ -85,11 +84,11 @@ export function treefern(v: number, l: Level): Prop {
 
 /** Bamboo: a wall that whispers. */
 export function bamboo(v: number, l: Level): Prop {
-  const r = mulberry32(6500 + v * 7), n = l === 2 ? 4 : l ? 8 : 17, canes: Poly[] = [], rings: Poly[] = [], c = crown(), leaf: Leaves = v === 1 ? ['#5c6a28', '#90a03c', '#c0c25c'] : ['#3e5a28', '#6c8c38', '#a4b454'], round: V3 = [0, 5, 0];
+  const r = mulberry32(6500 + v * 7), n = l === 2 ? 4 : l ? 8 : 15, canes: Poly[] = [], rings: Poly[] = [], c = crown(), leaf: Leaves = v === 1 ? ['#5c6a28', '#90a03c', '#c0c25c'] : ['#3e5a28', '#6c8c38', '#a4b454'], round: V3 = [0, 5, 0];
   for (let i = 0; i < n; i++) {
     const a = i * 2.39996 + v, d = 0.95 * Math.sqrt((i + 0.4) / n), H = (l === 2 ? 11.5 : 9 + r() * 4), out = 0.9 + r() * 1.6, p0 = polar(a, d, -0.2), at = (t: number): V3 => [p0[0] * (1 + 0.2 * t) + Math.sin(a) * out * t ** 3, -0.2 + H * (t - 0.06 * t ** 4), p0[2] * (1 + 0.2 * t) + Math.cos(a) * out * t ** 3], w = 0.055 + r() * 0.035;
     canes.push(tube(l === 2 ? [at(0), at(1)] : l ? [at(0), at(0.5), at(1)] : [0, 0.25, 0.5, 0.75, 1].map(at), l === 2 ? [0.12, 0.03] : [w, w, w * 0.8, w * 0.5, 0.008], l ? 3 : 6));
-    if (!l) for (let k = 1; k < 7; k++) { const q = at(k * 0.105); rings.push(xf(loft([{ y: -0.025, r: w * 1.02 }, { y: 0, r: w * 1.3 }, { y: 0.025, r: w * 1.02 }], { n: 6, capTop: false, capBot: false }), { p: q })); }
+    if (!l) for (let k = 1; k < 5; k++) { const q = at(k * 0.12); rings.push(xf(loft([{ y: -0.025, r: w * 1.02 }, { y: 0, r: w * 1.3 }, { y: 0.025, r: w * 1.02 }], { n: 5, capTop: false, capBot: false }), { p: q })); }
     const N = l === 2 ? 2 : l ? 2 : 6;
     for (let k = 0; k < N; k++) { const t = l ? 0.6 + k * 0.3 : 0.44 + (0.56 * k) / (N - 1), q = at(t), z = l === 2 ? 4.4 : l ? 3 : 1.75 + r() * 0.6, b = r() * 6.28; card('bamboo', add(q, [0, -z * 0.35, 0]), [Math.sin(a) * 0.35, 1, Math.cos(a) * 0.35], polar(b, 1), z, z, k % 3 === 2 ? c.light : k % 3 ? c.mid : c.dark); }
   }
@@ -111,10 +110,10 @@ export function figruin(v: number, l: Level): Prop {
   }
   const o = { h: 14.6, girth: 0.72, from: 0.3, top: 0.52, limbs: 9, reach: 0.42, rise: [0.3, 1] as const, crook: 0.9, sub: 1, cone: 0.15, flare: 0.5 }, b0 = bones(o, seed), up: V3 = [0.2, H, 0], shift = (p: V3): V3 => add(p, up), b: Bones = { trunk: b0.trunk.map((g) => ({ ...g, p: shift(g.p) })), limbs: b0.limbs.map((q) => ({ ...q, p: q.p.map(shift) })), tips: b0.tips.map((t) => ({ ...t, at: shift(t.at) })), mid: shift(b0.mid), half: b0.half }, c = crown(), leaf: Leaves = ['#2c4a22', '#4e7a30', '#8caa46'], round: V3 = [b.mid[0], b.mid[1] - 3, b.mid[2]], masonry = part(join(...stones), { c: (f) => (f.ny > 0.5 ? '#6b7a48' : f.nx < -0.6 ? '#6d7058' : '#8f8a76'), v: 0.08, fade: [0, 3, 0.7], surf: l === 2 ? 'none' : 'stone', crease: 30 });
   if (l === 2) { blot(c, r, 'bough', b.mid, b.half[0] + 1.6, b.half[1] + 1.2, 8); return [masonry, pole(b.mid[1], 0.8, '#7d7260'), ...leaves(c, leaf, { round })]; }
-  clothe(c, r, b, { card: 'bough', clump: 2.2, flat: 0.55, n: 15, size: 2.0, heart: 0.36, fill: 4 }, l);
-  const grip: Poly[] = [], n = l ? 8 : 20;
+  clothe(c, r, b, { card: 'bough', clump: 2.2, flat: 0.55, n: 13, size: 2.1, heart: 0.36, fill: 3 }, l);
+  const grip: Poly[] = [], n = l ? 6 : 17;
   // Roots over the edge and down the walls, melting into each other where they meet.
-  for (let i = 0; i < n; i++) { const a = (i / n) * TAU + (r() - 0.5) * 0.25, q = 1 / Math.max(Math.abs(Math.sin(a)), Math.abs(Math.cos(a))), e = S * Math.min(q, 1.3) * 1.04, w = 0.1 + r() * 0.13, b2 = a + (r() - 0.5) * 0.5, q2 = S * Math.min(1 / Math.max(Math.abs(Math.sin(b2)), Math.abs(Math.cos(b2))), 1.3) * 1.05; const p: V3[] = [add(up, polar(a, 0.4, 0.9)), polar(a, e * 0.72, H + 0.24), polar(a, e + 0.06, H - 0.35), polar((a + b2) / 2, (e + q2) / 2 + 0.07, H * 0.5), polar(b2, q2 + 0.1, 0.5), polar(b2, q2 + 0.75 + r() * 0.7, -0.2)]; grip.push(l ? tube([p[0]!, p[2]!, p[4]!, p[5]!], [w * 1.5, w * 1.1, w, w * 0.6], 3) : vine(p, [w * 1.7, w * 1.35, w * 1.15, w, w * 1.15, w * 0.5], 5, 2)); }
+  for (let i = 0; i < n; i++) { const a = (i / n) * TAU + (r() - 0.5) * 0.25, q = 1 / Math.max(Math.abs(Math.sin(a)), Math.abs(Math.cos(a))), e = S * Math.min(q, 1.3) * 1.04, w = 0.1 + r() * 0.13, b2 = a + (r() - 0.5) * 0.5, q2 = S * Math.min(1 / Math.max(Math.abs(Math.sin(b2)), Math.abs(Math.cos(b2))), 1.3) * 1.05; const p: V3[] = [add(up, polar(a, 0.4, 0.9)), polar(a, e * 0.72, H + 0.24), polar(a, e + 0.06, H - 0.35), polar((a + b2) / 2, (e + q2) / 2 + 0.07, H * 0.5), polar(b2, q2 + 0.1, 0.5), polar(b2, q2 + 0.75 + r() * 0.7, -0.2)]; grip.push(l ? tube([p[0]!, p[2]!, p[4]!, p[5]!], [w * 1.5, w * 1.1, w, w * 0.6], 3) : vine(p, [w * 1.7, w * 1.35, w * 1.15, w, w * 1.15, w * 0.5], 4, 2)); }
   const hang = cards(); if (!l) drape(b, r, 'hanging', 16, 5, 1.5, 5.2, hang, card);
   return [masonry, part(join(...wood(b, l, l ? undefined : ridges(r, 6, 0.3)), ...grip, ...(l ? [] : roots(r, 5, 2.3, 1.2, 0.16, 0.2, 4))), { c: bark('#7d7260', '#948872', '#66763c', 0), v: 0.06, top: 0.1, fade: [0, 4, 0.7], surf: 'bark' }), ...leaves(c, leaf, { round, sway: above(9, 0.012) }), ...(l ? [] : [part(hang, { c: '#5f7c3c', v: 0.16, top: 0, round, sway: (_x, y) => Math.max(0, 14 - y) * 0.014 })])];
 }
