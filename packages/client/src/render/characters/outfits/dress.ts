@@ -8,7 +8,7 @@ import { REGIONS } from './body/skin.ts';
 import { garment, type Garment } from './catalogue.ts';
 import { FRAMES } from './frames.ts';
 import { merge, type Merged, type Pack } from './pack.ts';
-import { paletteOf } from './palettes.ts';
+import { beside, paletteOf } from './palettes.ts';
 import { animsFor, gripOf } from './stance.ts';
 import { NOTHING, stitches } from './tailor.ts';
 import { SLOTS, type Company, type Looks, type Question, type Reach, type Region, type Tailor } from './types.ts';
@@ -39,6 +39,9 @@ export function suit(style: string, palette: string, more: Looks = {}): Looks {
 const rigs = new Map<ClassId, Rig>();
 export const rigOf = (c: ClassId): Rig => { let r = rigs.get(c); if (!r) { r = createRig(FRAMES[c].rig); rigs.set(c, r); } return r; };
 
+/** These speak for themselves. */
+const APART: ReadonlySet<string> = new Set(['chest', 'back', 'mainhand', 'offhand']);
+
 interface Step { key: string; make(): Generator<void, Pack> }
 interface Plan { key: string; steps: Step[]; anims: AnimSet; reach: Reach; rig: Rig }
 
@@ -47,6 +50,8 @@ const heard = (g: Garment, all: Company): Company => { if (!g.piece.asks) return
 function planFor(classId: ClassId, p: Person, looks: Looks, pack: boolean): Plan {
   const frame = FRAMES[classId], rig = rigOf(classId), worn: Garment[] = [];
   for (const slot of SLOTS) { const look = looks[slot]; if (look) worn.push(garment(slot, look, classId)); }
+  const lead = worn.find((g) => g.slot === 'chest')?.pal;
+  if (lead) for (const g of worn) if (!APART.has(g.slot) && g.pal !== lead) { g.pal = beside(g.pal, lead); g.key = `${g.key}~${lead.name}`; }
   const main = worn.find((g) => g.slot === 'mainhand'), off = worn.find((g) => g.slot === 'offhand');
   // An archer without arrows is a man with a stick.
   if (main?.weapon === 'bow' && !off) worn.push(garment('offhand', 'offhand/quiver_plain/walnut', classId));
