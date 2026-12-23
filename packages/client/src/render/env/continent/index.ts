@@ -113,7 +113,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       // Grass is only worth it for somebody who is close to it.
       const low = 1 - Math.min(1, Math.max(0, (eye.y - land.height(eye.x, eye.z) - 26) / 22));
       if (low > 0) patch.update(eye.x, eye.z);
-      cover.update(eye.x, eye.z, low * fine.cover);
+      cover.update(eye.x, eye.z, low * fine.cover, fine.green);
       if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone(), ROUND_M); arrived = 0; }
       stood.copy(focus);
       if (!coming) work(performance.now() + SLICE_MS, false);
