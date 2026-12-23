@@ -12,10 +12,10 @@ export const PEAT: Readonly<Record<string, TaleDraft>> = {
   },
   six_feet: {
     level: 14, name: 'Six Feet Too High', giver: 'ambrose', after: ['pegs'],
-    text: 'I shall tell you something in confidence, since you have an honest sort of mud on you. I have levelled this fen four times. The sea stands at nought, as one would hope. The water here, a mile from it, stands at six feet. It has no business to. Water is the one thing I have ever been able to rely upon to go down.\n\nTake the staff, and hold it upright for me at three places. I shall look through the glass. I believe that somebody has put in a plug, and I don\'t like to say so to the Reeve.',
+    text: 'I shall tell you something in confidence, since you have an honest sort of mud on you. I have levelled this fen four times. The sea stands at nought, as one would hope. The water here, no distance from it, stands at six feet. It has no business to. Water is the one thing I have ever been able to rely upon to go down.\n\nTake the staff, and hold it upright for me at three places. I shall look through the glass. I believe that somebody has put in a plug, and I don\'t like to say so to the Reeve.',
     wait: 'Upright. The bubble should sit in the middle, like a good child.',
     done: 'Six feet, six feet, and six feet and a thumb. It is still coming up.\n\nI was born in a cellar, you know, in Dawnhold, by the docks. Every spring one put the chairs on the table, and then oneself on the chairs. My mother called it the river visiting. I swore I would find every inch of wet in the world and run it off. I\'ve never before met any that was being kept.',
-    goals: [explore('folly', 'The staff at the Folly', { at: by('folly', 's', 60), r: 18 }), explore('hurry_bend', 'The staff at the river', { at: by('hurry_bend', { want: 'shore' }), r: 20 }), explore('bellwater', 'The staff at the Bellwater', { r: 20 })], pay: { gear: ['ring', 'waist'] },
+    goals: [explore('cuttings', 'The staff at the Cuttings', { r: 20 }), explore('bellwater', 'The staff at the Bellwater', { r: 20 }), explore('folly', 'The staff at the Folly', { at: by('folly', 's', 50), r: 18 })], pay: { gear: ['ring', 'waist'] },
   },
   faces: {
     level: 13, name: 'If It\'s Got Eyelashes', giver: 'dorcas',

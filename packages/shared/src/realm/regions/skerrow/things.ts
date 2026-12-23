@@ -13,8 +13,8 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   harpy_nest: { name: 'Harpy Nest', verb: 'Go through the lining', doing: 'Unpicking it', look: 'egg_sac', area: 'needles', n: 2, ms: 2400 },
   // ── Thursday's wreck ──
   dry_blanket: { name: 'Folded Blankets', verb: 'Look underneath', doing: 'Lifting the corner', look: 'supply_crate', area: 'wreckers_beach', n: 2 },
-  tar_barrel: { name: 'Barrel of Best Tar', verb: 'Bung it and roll it', doing: 'Rolling it off', look: 'powder_keg', area: 'tarpot', n: 2, ms: 2200 },
-  oil_keg: { name: 'Keg of Lamp Oil', verb: 'Shoulder it', doing: 'Getting under it', look: 'powder_keg', area: 'tarpot', n: 1, ms: 2000 },
+  tar_barrel: { name: 'Barrel of Best Tar', verb: 'Bung it and roll it', doing: 'Rolling it off', look: 'powder_keg', area: 'deep_mouth', n: 2, ms: 2200 },
+  oil_keg: { name: 'Keg of Lamp Oil', verb: 'Shoulder it', doing: 'Getting under it', look: 'powder_keg', area: 'tarpot', n: 2, ms: 2000 },
   folded_things: { name: 'Sea Chest', verb: 'Lift the lid', doing: 'Looking, not touching', look: 'storehouse_chest', area: 'bone_yard', n: 3 },
   // ── The chapel, and next door ──
   light_grave: { name: 'Well-Kept Grave', verb: 'Lift one end', doing: 'Lifting. It comes up easily', look: 'restless_grave', area: 'salt_chapel', n: 3, ms: 2600 },
