@@ -5,7 +5,7 @@ import {
 import type { Drops, EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { removeEntity, type Zone } from '../../sim/zone.ts';
 import { whoIs } from '../party/parties.ts';
-import { commandBoss, createBosses, enterDungeon, type BossRun } from './bosses.ts';
+import { commandBoss, createBosses, type BossRun } from './bosses.ts';
 import { finishFixture, metaOfFixture, placeFixtures, useFixture } from './fixtures.ts';
 import { placePacks, pullPack, remeasure, someoneDied, someoneGaveUp, type PackRun } from './foes.ts';
 import type { LiveHazard } from './hazards.ts';
@@ -120,7 +120,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
       const p = resolveCollisions(zone.collision, x, z, 0.45);
       return Math.hypot(p.x - x, p.z - z) < 0.6 && ![...life.bosses.values()].some((b) => b.state === 'fight' && b.arena.has(ground.roomAt(x, z)?.id ?? ''));
     },
-    entered(p) { told.delete(p); remeasure(life); enterDungeon(life, p); },
+    entered(p) { told.delete(p); remeasure(life); },
     left(p) { told.delete(p); p.outbox.push({ t: 'dungeon', state: null }); remeasure(life); },
     forget(p) { told.delete(p); },
     inRoom(room, clear) {

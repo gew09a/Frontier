@@ -61,7 +61,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   ui.on('local:notice', (ev) => {
     if (ev.kind === 'error') { error(ev.text); return; }
     // In the living world, parts/moments.ts knows what is really news.
-    if (ev.kind === 'zone') { if (!state.world || state.dungeon) card(ev.text); return; }
+    if (ev.kind === 'zone') { if (!state.world) card(ev.text); return; }
     // So does the siege, and it adds what the server says to its own banner.
     if (ev.kind === 'siege') return;
     // Small talk goes to the chat log only, and the quest tracker has its own way of telling.
@@ -92,7 +92,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   const enterZone = () => {
     if (!state.zoneDef || state.zone === named || state.self?.combat) return;
     named = state.zone;
-    if (state.zone === 'frontier') zoneAt = performance.now() + 1500; else card(state.zoneDef.name);
+    if (state.zone === 'frontier') zoneAt = performance.now() + 1500; else card(state.zoneDef.name, state.dungeon ? DUNGEONS[state.dungeon.id].blurb : '');
   };
   ui.on('local:dungeon', ({ was }) => {
     const d = state.dungeon;
@@ -127,7 +127,8 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     if (!old) card(AREAS[found.area].name, `Discovered${Math.abs(gainedAt - found.at) < 1000 ? `. +${gained} experience` : ''}`, 'found');
     found = null;
   };
-  ui.on('local:zone', enterZone);
+  // Not when the server moves me: while the scenery is built nobody can read it.
+  ui.on('local:arrived', enterZone);
   // The HUD is mounted while entering the world, just before the event for the first zone.
   if (state.me) enterZone();
 

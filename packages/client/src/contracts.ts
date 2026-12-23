@@ -186,6 +186,8 @@ export type ClientEvent =
   | { e: 'local:jump' }
   | { e: 'local:land'; speed: number }
   | { e: 'local:zone'; zone: ZoneId }
+  /** The curtain has lifted: the zone I am in can be seen now. */
+  | { e: 'local:arrived' }
   | { e: 'local:inventory' }
   /** state.world has been replaced; `changed` lists every node on the first message after joining. */
   | { e: 'local:world'; changed: readonly NodeId[] }

@@ -276,7 +276,7 @@ export function createGame(o: GameOptions) {
     spent('modules');
     renderer.render(elapsed);
     spent('render');
-    if (arriving > 0 && state.me && --arriving === 0) o.onEntered();
+    if (arriving > 0 && state.me && --arriving === 0) { o.onEntered(); bus.emit({ e: 'local:arrived' }); }
     if (freezeNext) { frozen = true; freezeNext = false; session.hold(true); }
   };
 

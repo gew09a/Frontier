@@ -177,8 +177,3 @@ export function commandBoss(life: DungeonLife, e: EnemyEntity): boolean {
   ai.lookYaw = Math.atan2(dir.x, dir.z);
   return true;
 }
-
-/** Somebody has just walked in. */
-export function enterDungeon(life: DungeonLife, p: PlayerEntity): void {
-  p.outbox.push({ t: 'notice', text: `${life.def.name}. ${life.def.blurb}`, kind: 'zone' });
-}
