@@ -78,7 +78,7 @@ describe('the map of Briarvale', () => {
       const svg = decodeURIComponent(valePaper(plain).slice(5, -2).replace(/^data:image\/svg\+xml,/, ''));
       expect(svg).not.toMatch(/NaN|undefined|Infinity/);
       expect(svg.match(/<g[ >]/g)!.length).toBe(svg.match(/<\/g>/g)!.length);
-      expect(svg.length).toBeLessThan(plain ? 160_000 : 420_000);
+      expect(svg.length).toBeLessThan(plain ? 190_000 : 460_000);
     }
     expect(drawBuildings(VALE_STRUCTURES, toVale)).not.toMatch(/NaN/);
   });

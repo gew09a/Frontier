@@ -1,0 +1,122 @@
+import { CELL_M, type RegionId } from '../continent/api.ts';
+import { contHeight, waterAt } from '../continent/index.ts';
+import type { Structure, StructureKind } from '../frontier/layout.ts';
+import { dry } from '../realm/ground.ts';
+import { sizeOf } from '../realm/boxes.ts';
+import { findsIn, luckOf } from './defs.ts';
+import { FIND_KINDS } from './kinds.ts';
+import type { FindDef, FindKindId } from './types.ts';
+
+/** What stands at a find, and where one stands to use it. Turned by the find's own front, varied by its own luck, dressed by country. */
+
+/** [kind, metres right, metres forward, turn, size, which of its looks]. */
+type Piece = readonly [kind: StructureKind, x: number, z: number, yaw?: number, s?: number, look?: number];
+type Rng = () => number;
+/** What people there build with, and what lies about. */
+type Dress = 'green' | 'wet' | 'wood' | 'salt' | 'gold' | 'high' | 'jungle' | 'sand' | 'snow' | 'gloom' | 'ash';
+const DRESS: Readonly<Record<RegionId, Dress>> = { hollowdown: 'green', sallowfen: 'wet', elderwood: 'wood', skerrow: 'salt', dawnreach: 'green', highmarch: 'high', amberveldt: 'gold', jadewater: 'jungle', sunscar: 'sand', frostmere: 'snow', gloamwood: 'gloom', palewaste: 'snow', cinderlands: 'ash', stormcrown: 'high', wyrmspine: 'ash', riven: 'ash' };
+const DRESSES: readonly Dress[] = ['green', 'wet', 'wood', 'salt', 'gold', 'high', 'jungle', 'sand', 'snow', 'gloom', 'ash'];
+export const dressOf = (region: RegionId): number => DRESSES.indexOf(DRESS[region]);
+
+/** A roof for somebody who lives alone, as it is made there. */
+const HUT: Readonly<Record<Dress, readonly Piece[]>> = {
+  green: [['tent', -3.6, -2.6, 1], ['log_pile', 3.4, -2.4, 0.4]], wet: [['stilt_hut', -4, -3.4, 0.6], ['net_rack', 3.6, -1.8, -0.4]], wood: [['root_house', -4.6, -4, 0.7], ['glow_post', 2.8, -1.6]], salt: [['rowboat', -3.8, -2, 1.2], ['fish_rack', 3.4, -2.4, -0.3]],
+  gold: [['yurt', -4.6, -3.8, 0.8], ['spirit_poles', 3, -1.4]], high: [['hide_hut', -4.2, -3.4, 0.8], ['carved_post', 3, -2.2]], jungle: [['reed_hut', -4.4, -3.4, 0.8], ['crates', 3, -2]], sand: [['awning', -2.6, -2.2, 0.5], ['cistern', 3.4, -2.4]], snow: [['hide_hut', -4.2, -3.2, 0.8], ['pelt_rack', 3.4, -1.8, -0.5]],
+  gloom: [['bandit_tent', -4, -3, 0.8], ['lamp_post', 2.8, -1.4]], ash: [['bandit_tent', -4, -3, 0.8], ['barrels', 3, -2]],
+};
+const near = (r: Rng, a: number, d: number): [number, number] => { const t = a + (r() - 0.5) * 0.9, k = d * (0.85 + r() * 0.4); return [Math.sin(t) * k, Math.cos(t) * k]; };
+const pick = <T>(r: Rng, l: readonly T[]): T => l[Math.floor(r() * l.length)]!;
+
+type Build = (r: Rng, d: Dress, f: FindDef) => readonly Piece[];
+const cooking: Piece = ['campfire', 0, 0];
+const BUILD: Readonly<Record<FindKindId, Build>> = {
+  wagon: (r) => [['f_wagon', 0, 0, 0.3 + r() * 0.5], ['f_pennant', -2.6, 1.4], ['f_spill', 2.4, 1.2, r() * 6], ...(r() < 0.6 ? [['crates', 2.8, -2.2, r() * 6] as Piece] : []), ...(r() < 0.5 ? [['barrels', -2.6, -2.6] as Piece] : [])],
+  wreck: (r) => [['f_ribs', 0, 0, r() * 6], ['f_spill', 2.6, 2.4, r() * 6], ...(r() < 0.6 ? [['barrels', -3.2, 2] as Piece] : [['crates', 3.4, -1.4] as Piece]), ['f_pennant', -2.8, -2.6]],
+  courier: (r) => [['f_cloak', 0, 0, r() * 6], pick(r, [['f_page', 1.6, -1.2, 0.4], ['rubble', -2, -1.4, r() * 6], ['log_pile', -2.2, -1.6, r() * 6]] as const)],
+  hollow: (r) => [['f_strongbox', 0, 0, r() * 6], ...(r() < 0.5 ? [['bone_pile', 1.8, -1, r() * 6] as Piece] : [['rubble', 2.2, -1.2, r() * 6] as Piece]), ...(r() < 0.5 ? [['log_pile', -2.2, -1.4, r() * 6] as Piece] : [['f_cairn', -2.4, -1.6, r() * 6, 0.8] as Piece])],
+  cellar: (r) => [['ruin_house', -1.6, -5.4, 0.1 + r() * 0.4], ['f_trapdoor', 0, 0, r() * 0.6], ['fence', 5.6, 1.5, 1.4], ['fence', 5.2, -2.8, 1.7], ...(r() < 0.5 ? [['scarecrow', 4, 5] as Piece] : [['haystack', -5.4, 2.6] as Piece]), ['rubble', 3.4, -4.4, r() * 6]],
+  cache: (r) => [['f_dugout', 0, 0, r() * 6]],
+  perch: (r) => [['f_cairn', -1.4, -0.9, r() * 6], ['f_lookout', 0.4, 0, 0], ['f_pennant', -1.6, 0.8]],
+  raft: () => [['f_raft', 0, 0, 0]],
+  bones: (r) => [['f_bones', 0, 0, r() * 6]],
+  page: () => [['f_page', 0, 0, 0]],
+  stone: (r, d) => [['f_carved', 0, 0, 0, 0.9 + r() * 0.25, DRESSES.indexOf(d)], ...(r() < 0.4 ? [['f_cairn', 2, -1, r() * 6, 0.6] as Piece] : [])],
+  grave: (r, d) => [['f_grave', 0, 0, 0, 1, DRESSES.indexOf(d)], ...(r() < 0.5 ? [['flower_bed', 0, 1.1, 0, 0.6] as Piece] : [])],
+  chart: (r) => [['f_bottle', 0, 0, r() * 6]],
+  notice: () => [['f_notice', 0, 0, 0]],
+  shrine: (r, d) => [['f_shrine', 0, 0, 0, 1, DRESSES.indexOf(d)], ...(d === 'snow' || d === 'ash' || d === 'sand' ? [['f_cairn', 1.9, -0.6, r() * 6, 0.7] as Piece] : [['flower_bed', -1.5, 0.5, 0.3, 0.8] as Piece, ['flower_bed', 1.5, 0.6, -0.3, 0.8] as Piece]), ['candle_cluster', 0.9, 0.9, r() * 6]],
+  spring: (r) => [['f_basin', 0, 0, r() * 6], ['f_cairn', -2, -1.2, r() * 6, 0.7]],
+  ribbons: () => [['f_ribbons', 0, 0, 0]],
+  view: (r) => [['f_cairn', 0, 0, r() * 6], ['f_pennant', 0.5, -0.7], ...(r() < 0.5 ? [['bench', -1.8, 1.4, 0.5] as Piece] : [])],
+  hermit: (r, d) => [cooking, ...HUT[d], ...(r() < 0.5 ? [['barrels', 2.2, 2.6] as Piece] : [['crates', -2.4, 2.8] as Piece])],
+  tinker: (r) => [cooking, ['cart', -3.4, -1.8, 0.9], ['tent', 3.4, -3, -0.8], ['crates', -1.6, -3.2, r() * 6], ['f_pennant', -3.8, 1.2]],
+  deserter: (r) => [['campfire', 0, 0], ['tent', -2.8, -2.4, 0.9], ...(r() < 0.5 ? [['log_pile', 2.8, -1.6, 0.4] as Piece] : [['rubble', 2.8, -2, r() * 6] as Piece])],
+  dicer: () => [['f_dice', 0, 0, 0], ['lamp_post', -1.8, -1.2], ['barrels', 2, -1.6], ['awning', 0, -0.4, 0]],
+  drover: (r) => [['cart', 0, 0, Math.PI / 2 + r() * 0.3], ['crates', 2.8, -1.4, r() * 6], ['f_pennant', -2.4, -1.4]],
+  runaway: (r) => [['rubble', -1.6, -1.6, r() * 6, 1.3], ['log_pile', 1.6, -1.6, 0.3], ['f_spill', 1.4, 0.8, r() * 6]],
+  idol: (r, d) => [['f_idol', 0, 0, 0, 1, DRESSES.indexOf(d)], ['ember_brazier', -2.4, 0.8, 0, 0.7], ['ember_brazier', 2.4, 0.8, 0, 0.7], ...(r() < 0.5 ? [['rubble', -3, -1.8, r() * 6] as Piece] : [])],
+  well: (r) => [['well', 0, 0, r() * 6], ['rubble', 2.8, -1.2, r() * 6], ['f_spill', -2.2, 1.6, r() * 6]],
+  riddle: (r, d) => [['f_asking', 0, -0.6, 0, 1, DRESSES.indexOf(d)], ['f_carved', -3.2, 0.4, 0.4, 0.55, DRESSES.indexOf(d)], ['f_carved', 3.2, 0.4, -0.4, 0.6, DRESSES.indexOf(d)], ['candle_cluster', 1, 0.9]],
+  bell: (r) => [['f_bell', 0, 0, 0], ['barricade', -3.4, 1.6, 0.5], ['barricade', 3.4, 1.8, -0.4], ['campfire', 1.8, -2.4], ...(r() < 0.5 ? [['weapon_rack', -2.6, -2, 0.5] as Piece] : [])],
+  snare: () => [['f_snare', 0, 0, 0]],
+  quarrel: () => [['f_goat', 0, 0.8, 1.2], ['fence', -3.6, -2, 0.2], ['fence', 0.4, -2.4, 0], ['campfire', 4, -1.6]],
+  mired: (r) => [['cart', 0, 0, Math.PI / 2, 1.1], ['crates', -2.6, -1.8, r() * 6], ['barrels', 2.8, -1.8], ['f_pennant', -2.6, 1]],
+  hunt: () => [cooking, ['pelt_rack', -3.2, -2, 0.6], ['tent', 3, -2.8, -0.7]],
+  beast: (r) => [['f_bones', ...near(r, 1, 3.4), r() * 6, 0.6], ...(r() < 0.6 ? [['bone_pile', ...near(r, 4, 3.2), r() * 6] as Piece] : [])],
+  den: (r) => [['loot_pile', 0, 0, r() * 6], ['bone_pile', ...near(r, 1.4, 3.4), r() * 6], ['bone_pile', ...near(r, 4.4, 3), r() * 6], ['rubble', ...near(r, 3, 4), r() * 6, 1.4]],
+  bait: (r) => [['f_strongbox', 0, 0, 0, 1.15], ['cart', -2.6, -1.8, 0.8 + r()], ['f_spill', 2, -0.6, r() * 6], ['f_pennant', -3.6, 1]],
+  mound: (r, d) => [['f_mound', 0, -1.6, 0, 1, DRESSES.indexOf(d)], ['f_carved', -3.2, 1.2, 0.3, 0.5, DRESSES.indexOf(d)], ['candle_cluster', 1.4, 1.6], ...(r() < 0.5 ? [['bone_pile', 3.2, 0.8, r() * 6] as Piece] : [])],
+  eyrie: () => [['f_nest', 0, 0, 0]],
+  captive: (r) => [['cage', 0, -0.4, 0], ['campfire', 3.6, 1.8], ['war_banner', -2.8, -1.6], ['crates', 3.4, -2.2, r() * 6], ['tent', -4.6, 1.8, 1.2]],
+  herb: (r, _d, f) => [0, 1, 2, 3].map((i): Piece => ['f_herb', i === 0 ? 0 : Math.sin(i * 2.2 + f.n) * (0.9 + r() * 0.8), i === 0 ? 0 : Math.cos(i * 2.2 + f.n) * (0.9 + r() * 0.8), r() * 6, 0.8 + r() * 0.5, (dressOf(f.region) * 2 + (f.n % 2)) % 6]),
+  ore: (r, _d, f) => [['f_ore', 0, 0, r() * 6, 1, (dressOf(f.region) + (f.n % 2) * 3) % 6], ...(r() < 0.6 ? [['f_ore', 1.8, -1, r() * 6, 0.6, (dressOf(f.region) + (f.n % 2) * 3) % 6] as Piece] : [])],
+  fishing: () => [['f_rod', 0, 0, 0]],
+  bees: () => [['f_hive', 0, 0, 0]],
+  fruit: (r, _d, f) => [['f_fruit', 0, 0, r() * 6, 1, dressOf(f.region) % 5], ...(r() < 0.6 ? [['f_fruit', 1.9, -0.9, r() * 6, 0.75, dressOf(f.region) % 5] as Piece] : [])],
+};
+
+/** Metres before the middle where the one one talks to stands, or where a hand has to reach. */
+const STAND: Readonly<Partial<Record<FindKindId, readonly [x: number, z: number]>>> = { hermit: [0.3, 1.8], tinker: [-0.6, 1.8], deserter: [0.4, 1.7], dicer: [0, -1.1], drover: [-1.8, 1.4], runaway: [0, 0], quarrel: [-1.9, 1], mired: [-1.9, 1.5], hunt: [0.6, 1.8], captive: [0, 1.6], riddle: [0, 1.2] };
+/** Others who are there: metres right and forward of the middle. */
+export const COMPANY: Readonly<Partial<Record<FindKindId, readonly (readonly [x: number, z: number, look: string])[]>>> = { quarrel: [[1.9, 1.2, 'folk_farmer']], hunt: [[-1.7, 1.4, 'folk_trapper']], captive: [[0, -0.4, 'folk_farmer']] };
+/** Turned by the front of the find: from its own metres to those of the land. */
+export function outOf(f: Pick<FindDef, 'x' | 'z' | 'yaw'>, x: number, z: number): { x: number; z: number } { const c = Math.cos(f.yaw), s = Math.sin(f.yaw); return { x: f.x + x * c + z * s, z: f.z - x * s + z * c }; }
+export const standOf = (f: FindDef): { x: number; z: number } => { const [x, z] = STAND[f.kind] ?? [0, 0]; return outOf(f, x, z); };
+
+const known = new WeakMap<FindDef, readonly Structure[]>();
+/** Small things may lie on a slope, but what belongs to a find must not hang over the water or half a storey above it. */
+const DROP = 2.2;
+export function piecesAt(f: FindDef): readonly Structure[] {
+  let list = known.get(f);
+  if (list) return list;
+  const r = luckOf(f, 'pieces'), h = contHeight(f.x, f.z), wet = f.kind === 'raft' || f.kind === 'fishing';
+  list = BUILD[f.kind](r, DRESS[f.region], f).flatMap(([kind, x, z, yaw = 0, s = 1, look], i): Structure[] => {
+    const at = outOf(f, x, z), seed = look ?? Math.floor(r() * 1e9);
+    if (i > 0 && !wet && (!dry(at.x, at.z) || Math.abs(contHeight(at.x, at.z) - h) > DROP)) return [];
+    return [{ kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed }];
+  });
+  known.set(f, list);
+  return list;
+}
+/** How far from the middle no tree may stand. */
+export const clearingOf = (f: FindDef): number => Math.max(1.6, ...BUILD[f.kind](luckOf(f, 'pieces'), DRESS[f.region], f).map(([kind, x, z, , s = 1]) => { const b = sizeOf(kind, s); return Math.min(9, Math.hypot(x, z) + Math.hypot(b.hx, b.hz) * 0.7 + 0.8); }), FIND_KINDS[f.kind].room > 4 ? 4.5 : 0);
+
+export interface FindCell { structures: readonly Structure[]; clearings: readonly { x: number; z: number; r: number }[] }
+const NOTHING: FindCell = { structures: [], clearings: [] }, kept = new Map<number, FindCell>();
+/** What finds add to one cell of the land: pieces whose middle lies in it, and circles that reach into it where nothing grows. */
+export function findCell(cx: number, cz: number): FindCell {
+  const key = (cx + 4096) * 8192 + cz + 4096, old = kept.get(key);
+  if (old) return old;
+  const structures: Structure[] = [], clearings: { x: number; z: number; r: number }[] = [];
+  for (let i = cx - 1; i <= cx + 1; i++) for (let k = cz - 1; k <= cz + 1; k++) for (const f of findsIn(i, k)) {
+    for (const s of piecesAt(f)) if (Math.floor(s.x / CELL_M) === cx && Math.floor(s.z / CELL_M) === cz) structures.push(s);
+    const r = clearingOf(f), x = Math.max(cx * CELL_M, Math.min((cx + 1) * CELL_M, f.x)), z = Math.max(cz * CELL_M, Math.min((cz + 1) * CELL_M, f.z));
+    if ((x - f.x) ** 2 + (z - f.z) ** 2 < (r + 4) ** 2) clearings.push({ x: f.x, z: f.z, r });
+  }
+  const out = structures.length || clearings.length ? { structures, clearings } : NOTHING;
+  if (kept.size > 4000) kept.clear();
+  kept.set(key, out);
+  return out;
+}
+/** Height of what one stands on to use it: finds in the water float. */
+export const levelOf = (f: FindDef): number => waterAt(f.x, f.z)?.level ?? contHeight(f.x, f.z);

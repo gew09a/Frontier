@@ -12,7 +12,7 @@ import { REGIONS } from './regions.ts';
  */
 interface Pack { who: readonly EnemyId[]; /** Only in these biomes. */ in?: readonly BiomeId[]; roam?: number }
 
-const WILD: Readonly<Record<RegionId, readonly Pack[]>> = {
+export const WILD_PACKS: Readonly<Record<RegionId, readonly Pack[]>> = {
   hollowdown: [{ who: ['wolf', 'wolf'] }, { who: ['boar'] }, { who: ['cutthroat', 'poacher'] }, { who: ['skeleton'] }],
   sallowfen: [{ who: ['bogling', 'bogling'] }, { who: ['bogling', 'bogling_caller'] }, { who: ['spinner'] }],
   elderwood: [{ who: ['spinner', 'spinner'] }, { who: ['bear'] }, { who: ['wolf', 'wolf', 'wolf'] }],
@@ -65,7 +65,7 @@ export function wildSpawns(cx: number, cz: number): EnemySpawn[] {
     const q = (first + i * 2) % 4, x = mx + (q & 1 ? 16 : -16) * (0.7 + rng() * 0.6), z = mz + ((q === 1 || q === 2) ? 16 : -16) * (0.7 + rng() * 0.6), pick = rng(), turn = rng() * Math.PI * 2;
     const region = regionAt(x, z);
     if (region === null || !wildGround(x, z)) continue;
-    const biome = biomeAt(x, z), choice = WILD[region].filter((p) => !p.in || p.in.includes(biome)), pack = choice[Math.floor(pick * choice.length)];
+    const biome = biomeAt(x, z), choice = WILD_PACKS[region].filter((p) => !p.in || p.in.includes(biome)), pack = choice[Math.floor(pick * choice.length)];
     if (!pack) continue;
     const level = wildLevel(x, z, region);
     pack.who.forEach((enemy, k) => {

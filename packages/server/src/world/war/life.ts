@@ -37,14 +37,17 @@ export function raiseHold(w: War, h: Hold): void {
 // ── Who is in it ────────────────────────────────────────────────────────────────
 
 type Look = PersonDef['look'];
-const LINES: Readonly<Record<'prisoner' | 'guard' | 'warden' | 'merchant' | 'caged', readonly string[]>> = {
+/** What the layout calls them, and what they do here: the one who has the say, those with pikes, those in cages and those at work. */
+const JOB = { prisoner: 'prisoner', worker: 'worker', local: 'warden', armed: 'guard', merchant: 'merchant' } as const;
+const LINES: Readonly<Record<'prisoner' | 'worker' | 'guard' | 'warden' | 'merchant' | 'caged', readonly string[]>> = {
+  worker: ['Do not talk to me. He counts that as well.', 'Two loads a day, and the second one is for the feed of the ox. We have no ox.', 'I used to do this for money. You would be surprised how much slower one was.', 'If you are here to buy, it is all sold. If you are here for the other thing, he is by the fire.'],
   caged: ['The key is on him. The one who shouts.', 'I owed them two sheep. Then I owed them for the feed.', 'Do not mind me. Mind the one behind you.', 'They count us morning and evening. One of us is always wrong.'],
   prisoner: ['I am going home. If it is still there, I am going in.'],
   guard: ['I had a fork in my hand this morning. This is heavier.', 'We drew lots for the night watch. I have never been lucky.', 'They will be back. They leave their boots here, they are bound to come back.', 'If you see smoke, it is ours. If you see a lot of smoke, it is not.'],
   warden: ['We have eleven bolts and a gate that does not shut. Write that down as a yes.', 'They want it back. Everybody wants something back.', 'The fire stays out. We cook on the other one. It is a matter of principle, and of smell.'],
   merchant: ['Fresh out of a Host wagon. I am not asking what it was before.', 'I follow the trouble, at a distance. It buys well and it sells better.'],
 };
-const TITLES: Readonly<Record<string, string>> = { guard: 'Took Up a Pike', warden: 'Has the Say Here', merchant: 'Pedlar', prisoner: 'Prisoner of the Host' };
+const TITLES: Readonly<Record<string, string>> = { guard: 'Took Up a Pike', warden: 'Has the Say Here', merchant: 'Pedlar', prisoner: 'Prisoner of the Host', worker: 'Works Off a Debt' };
 const made = new WeakMap<Hold, { spawns: Map<number, HoldCellSpawn[]>; figures: Map<number, CellFigure[]> }>();
 const cellKey = (x: number, z: number): number => Math.floor(x / CELL_M + 4096) * 8192 + Math.floor(z / CELL_M + 4096);
 const into = <T>(m: Map<number, T[]>, x: number, z: number, v: T): void => { const k = cellKey(x, z), l = m.get(k); if (l) l.push(v); else m.set(k, [v]); };
@@ -53,7 +56,7 @@ function sorted(w: War, h: Hold): { spawns: Map<number, HoldCellSpawn[]>; figure
   const known = made.get(h);
   if (known) return known;
   const spawns = new Map<number, HoldCellSpawn[]>(), figures = new Map<number, CellFigure[]>(), l = h.layout!, { def } = h, host = h.s.owner === 'host';
-  for (const s of l.spawns) into(spawns, s.x, s.z, { key: `${def.id}/${s.key}`, hold: def.id, enemy: s.enemy, x: s.x, z: s.z, level: s.level, roam: s.roam, respawnMs: s.captain ? CAPTAIN_BACK_MS : GUARD_BACK_MS, ...(s.route ? { route: s.route } : {}), ...(s.captain ? { captain: true as const } : {}) });
+  for (const s of l.spawns) into(spawns, s.x, s.z, { key: `${def.id}/${s.key}`, hold: def.id, enemy: s.enemy, x: s.x, z: s.z, level: s.level, roam: s.roam, respawnMs: s.role === 'captain' ? CAPTAIN_BACK_MS : GUARD_BACK_MS, ...(s.route ? { route: s.route } : {}), ...(s.role === 'captain' ? { captain: true as const } : {}) });
   const put = (key: string, job: HoldRole['job'], role: InteractableId, name: string, x: number, z: number, yaw: number, body: string, person: PersonDef | null = null): void => into(figures, x, z, { key: `${def.id}/${h.s.owner}/${key}`, make: (zone) => {
     // The fire stands where its stones are; people step out of walls.
     const at = role === 'thing' ? { x, z } : resolveCollisions(zone.collision, x, z, 0.45), e = createNpc(zone.nextId(), role, name, null, at.x, at.z, yaw, zone.collision, { body, person });
@@ -63,7 +66,7 @@ function sorted(w: War, h: Hold): { spawns: Map<number, HoldCellSpawn[]>; figure
   } });
   if (host) for (const t of l.things) if (t.kind === 'fire') put(t.key, 'fire', 'thing', `Fire of ${def.name}`, t.x, t.z, t.yaw, 'war_fire');
   for (const p of l.people) {
-    const job = p.role, name = nameOfPerson(def.id, p.key), lines = LINES[host && job === 'prisoner' ? 'caged' : job], look = p.look as Look;
+    const job = JOB[p.kind], name = nameOfPerson(def.id, p.key), lines = LINES[host && job === 'prisoner' ? 'caged' : job], look = p.look as Look;
     put(p.key, job, 'person', name, p.x, p.z, p.yaw, p.look, { id: `hold_${job}` as PersonDef['id'], name, title: TITLES[job]!, look, area: 'larkwell', x: p.x, z: p.z, yaw: p.yaw, lines, ...(job === 'merchant' ? { vendor: 'peddler' as const } : {}) });
   }
   const out = { spawns, figures };

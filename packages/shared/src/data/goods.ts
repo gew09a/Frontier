@@ -1,3 +1,5 @@
+import { FIND_SPOILS } from '../finds/beasts.ts';
+import { FIND_GOODS } from '../finds/goods.ts';
 import { BOOKS } from '../realm/books.ts';
 import type { Rng } from '../rng.ts';
 
@@ -42,7 +44,7 @@ const list: GoodDef[] = [
   good('silk', 'Spider Silk', 'junk', 'Tailors ask no questions.', 0, 14), good('venom', 'Venom Sac', 'junk', 'Carry it upright.', 0, 18),
   good('sash', 'Red Sash', 'junk', 'The watch pays by the piece.', 0, 16), good('dice', 'Loaded Dice', 'junk', 'Always sixes.', 0, 20), good('trinket', 'Stolen Brooch', 'junk', 'There is a name on the back.', 0, 38),
   good('bone', 'Old Bone', 'junk', 'Nobody asks whose.', 0, 14), good('coinage', 'Dead King\'s Penny', 'junk', 'The face on it is gone.', 0, 28), good('ashrag', 'Scorched Rag', 'junk', 'It was a banner once.', 0, 10),
-  ...BOOKS.flatMap((b) => Object.values(b.goods)),
+  ...BOOKS.flatMap((b) => Object.values(b.goods)), ...FIND_GOODS,
 ];
 export const GOODS: Readonly<Record<string, GoodDef>> = Object.fromEntries(list.map((g) => [g.id, g]));
 export const GOOD_IDS = list.map((g) => g.id);
@@ -69,6 +71,7 @@ export const SPOILS: Readonly<Record<string, Spoils>> = {
   undead: { coins: BASE_COINS.some, goods: [['bone', 0.55], ['coinage', 0.24]] },
   chief: { coins: BASE_COINS.many, goods: [['potion', 0.7], ['trinket', 0.6]] },
   ...Object.assign({}, ...BOOKS.map((b) => b.spoils)) as Record<string, Spoils>,
+  ...Object.fromEntries(Object.entries(FIND_SPOILS).map(([id, s]) => [id, { coins: BASE_COINS[s.coins], goods: s.goods }])),
 };
 export function rollSpoils(id: string, enemyLevel: number, rng: Rng): { coins: number; goods: Record<string, number> } {
   const s = SPOILS[id];

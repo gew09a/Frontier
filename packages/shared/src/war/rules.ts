@@ -8,7 +8,7 @@ export interface KindRules {
   a: string;
   /** Its share in the grip on a country. */
   weight: number;
-  /** Kills in and around it until the fire can be put out. An elite counts twice, its captain three times. */
+  /** Kills in and around it until the fire can be put out. An elite and its captain count twice. */
   need: number;
   /** Minutes until somebody comes to take it back, if everything behind it is as it should be. */
   back: number;
@@ -32,7 +32,7 @@ export const LOADS: Readonly<Record<NonNullable<HoldDef['trade']>, string>> = { 
 
 export type OwnerOf = (id: HoldId) => HoldOwner;
 /** Kills against `held`: how far one of them brings it. */
-export const weaken = (kind: HoldKind, held: number, by: 'normal' | 'elite' | 'captain'): number => Math.min(1, held + (by === 'captain' ? 3 : by === 'elite' ? 2 : 1) / HOLD_RULES[kind].need);
+export const weaken = (kind: HoldKind, held: number, by: 'normal' | 'elite' | 'captain'): number => Math.min(1, held + (by === 'normal' ? 1 : 2) / HOLD_RULES[kind].need);
 /** From here on the fire can be put out, once its captain is down. Nobody has to hunt for the last sentry. */
 export const FIRE_FROM = 0.6;
 /** Left alone, they pull themselves together again: this much a minute, after so many minutes without a fight. */
@@ -67,6 +67,9 @@ export function priceUnder(region: RegionId, owner: OwnerOf): number {
   for (const h of holdsOf(region)) if (h.kind === 'toll') { tolls++; if (owner(h.id) === 'free') open++; }
   return Math.round((1 - (breathes(region, owner) ? 0.08 : 0) - (tolls ? (0.04 * open) / tolls : 0)) * 1000) / 1000;
 }
+
+/** What one piece costs at that rate. Asked by the counter and by whoever stands before it. */
+export const askedAt = (price: number, rate = 1): number => (rate === 1 ? price : Math.max(1, Math.round(price * rate)));
 
 /** Nobody plants a charter under their eyes, nor between somebody else's walls. Null: nothing against it. Both sides ask. */
 const EYES_M = 170;

@@ -1,6 +1,7 @@
 import { GEAR_SLOTS, emptyGear, type ActionBar, type PlaceId, type ClassId, type GearSlot, type InventoryState, type ItemInstance, type Known, type Talents } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import type { QuestLogState, RewardRecord } from '../world/types.ts';
+import type { FindLog } from '../world/finds/log.ts';
 import type { TaleLog } from '../world/vale/tales.ts';
 
 /** What survives a restart, as plain data. Everything else about a player starts fresh. */
@@ -25,6 +26,8 @@ export interface CharacterState {
   seen: readonly PlaceId[];
   /** Waystones of the continent. The same. */
   ways: readonly string[];
+  /** Finds of the continent, see world/finds/log.ts. */
+  finds: FindLog;
   /** Shared and replaced as wholes, both. Bar: null while they have never arranged it. */
   talents: Talents;
   bar: ActionBar | null;
@@ -56,13 +59,13 @@ export function captureState(p: PlayerEntity): CharacterState {
     // A place inside a private copy means nothing once the copy is gone: stored is the doorstep.
     level: p.level, xp: Math.round(p.self.xp), zone: p.outside?.zone ?? p.zoneId,
     at: p.outside ? { x: p.outside.x, z: p.outside.z, yaw: p.outside.yaw } : { x: p.move.x, z: p.move.z, yaw: Math.atan2(Math.sin(p.move.yaw), Math.cos(p.move.yaw)) },
-    hp: p.state !== 'dead' ? p.hp : p.outside ? Math.ceil(p.stats.maxHp * 0.4) : 0, resource: p.self.res, inv: p.inv, bank: p.bank, quests: p.quests, tales: p.tales, skills: p.skills, seen: p.seen, ways: p.ways, talents: p.talents, bar: p.barSaved ? p.self.bar : null, claimed: p.claimedRewards,
+    hp: p.state !== 'dead' ? p.hp : p.outside ? Math.ceil(p.stats.maxHp * 0.4) : 0, resource: p.self.res, inv: p.inv, bank: p.bank, quests: p.quests, tales: p.tales, skills: p.skills, seen: p.seen, ways: p.ways, finds: p.finds, talents: p.talents, bar: p.barSaved ? p.self.bar : null, claimed: p.claimedRewards,
   };
 }
 
 /** Anything worth a periodic save. Standing still and full costs nothing. */
 export function hasChanged(a: CharacterState, b: CharacterState): boolean {
-  return a.level !== b.level || a.inv !== b.inv || a.bank !== b.bank || a.quests !== b.quests || a.tales !== b.tales || a.skills !== b.skills || a.seen !== b.seen || a.ways !== b.ways || a.talents !== b.talents || a.bar !== b.bar || a.claimed !== b.claimed || a.xp !== b.xp || a.zone !== b.zone || (a.hp === 0) !== (b.hp === 0)
+  return a.level !== b.level || a.inv !== b.inv || a.bank !== b.bank || a.quests !== b.quests || a.tales !== b.tales || a.skills !== b.skills || a.seen !== b.seen || a.ways !== b.ways || a.finds !== b.finds || a.talents !== b.talents || a.bar !== b.bar || a.claimed !== b.claimed || a.xp !== b.xp || a.zone !== b.zone || (a.hp === 0) !== (b.hp === 0)
     || Math.abs((a.hp ?? 0) - (b.hp ?? 0)) >= 1 || Math.abs((a.resource ?? 0) - (b.resource ?? 0)) >= 1
     || !a.at || !b.at || Math.hypot(a.at.x - b.at.x, a.at.z - b.at.z) > 0.01 || Math.abs(a.at.yaw - b.at.yaw) > 0.01;
 }

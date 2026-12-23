@@ -1,0 +1,43 @@
+/* At a find: like a conversation, with something to show for it. */
+.win--meet { left: 16px; top: 44px; width: 408px; max-height: calc(100% - 44px - 102px); display: flex; flex-direction: column; }
+.win--meet .win__body { min-height: 0; display: flex; flex-direction: column; }
+.meet__head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.meet__icon { flex: none; width: 26px; height: 26px; }
+.meet__kind { margin: 0; }
+.meet__says { white-space: pre-line; }
+.meet__whole { margin-top: .8em; padding-top: .7em; border-top: 2px solid var(--parch-lo); font-style: normal; }
+.meet__got { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; }
+.meet__got:empty, .meet__foot:empty { display: none; }
+.meet__coins { font-weight: 700; color: var(--on-parch); }
+.meet__told { flex: 1 1 100%; font-weight: 700; color: var(--ink-good); }
+.meet__gear { flex: 1 1 100%; }
+.meet__kin { margin-bottom: 8px; font-size: 14px; font-style: italic; color: var(--on-parch-dim); }
+.meet__list .offer.is-shut { opacity: .62; }
+.hud:has(.win--meet:not([hidden])) :is(.guide, .chat) { visibility: hidden; }
+/* The book of finds shares its page with the log of quests. */
+.win--finds { left: 50%; top: 50%; translate: -50% -50%; width: 836px; }
+.finds__list { grid-template-columns: 1fr !important; }
+.hud .finds__row { grid-template-columns: 1fr auto; gap: 1px 10px; padding: 5px 8px; }
+.finds__row .finds__n { font-size: 13px; color: var(--on-parch-dim); text-align: right; }
+.finds__row.is-followed .finds__n { color: #1c0f05; }
+.finds__bar { align-self: center; height: 6px; background: var(--dip); border: 1.5px solid var(--ink); }
+.finds__bar div { height: 100%; background: #e8ab2c; }
+.hud .finds__set { grid-template-columns: 26px 1fr auto; gap: 8px; width: 100%; text-align: left; }
+.finds__set[disabled] { opacity: .6; }
+.finds__loose { display: grid; grid-template-columns: 26px 1fr; gap: 8px; cursor: default; }
+.finds__loose .mp__icon, .finds__set .mp__icon, .finds__kind .mp__icon { width: 24px; height: 24px; }
+.finds__n { white-space: nowrap; font-size: 13px; color: var(--on-parch-dim); }
+.finds__kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 14px; }
+.finds__kind { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 7px; }
+.finds__kind.is-all .finds__n { color: var(--ink-good); font-weight: 700; }
+.finds__more { margin-top: 10px; font-style: italic; }
+.finds__leaf { min-height: 190px; padding: 16px 18px; background: #efe0b6; border: 2px solid var(--ink); box-shadow: inset 0 0 26px rgb(120 84 30 / .35); font-style: italic; color: #2a1c0c; }
+.finds__leaf.is-missing { color: rgb(60 42 20 / .55); }
+.finds__leaves { display: flex; gap: 4px; margin-top: 8px; }
+.hud .finds__tab { min-width: 30px; height: 28px; padding: 0 6px; font: 700 14px/1 var(--serif); color: var(--on-parch); background: var(--dip); border: 2px solid var(--ink); }
+.finds__tab.is-on { background: #e8ab2c; }
+.finds__tab.is-missing:not(.is-on) { opacity: .5; }
+.land__find .land__art { width: 17px; height: 17px; margin: -8.5px; }
+.land__find.is-done .land__art { width: 14px; height: 14px; margin: -7px; opacity: .72; filter: saturate(.55); }
+.land__find.is-told .land__art { width: 19px; height: 19px; margin: -14px -9.5px; }
+.land__find .land__site { left: 11px; font-size: 11px; font-style: italic; }

@@ -1,4 +1,4 @@
-import type { EnemyId, HoldDef, HoldId, HoldLayout, HoldState } from '@frontier/shared';
+import type { EnemyId, HoldDef, HoldId, HoldState, HostLayout } from '@frontier/shared';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { Zone } from '../../sim/zone.ts';
 
@@ -23,7 +23,7 @@ export interface Hold {
   /** World clock of the last step in strength. */
   grewAt: number;
   /** What stands in the zone right now, and what it was made from. */
-  layout: HoldLayout | null; built: string;
+  layout: HostLayout | null; built: string;
   /** Its captain is down until then (zone time). */
   downUntil: number;
   /** Zone time of the last blow struck for it. */
@@ -84,4 +84,4 @@ export interface War {
 }
 export interface Walker { npc: number; path: readonly { x: number; z: number }[]; next: number; pace: number }
 /** What somebody or something in a hold is there for (NpcEntity.hold). */
-export interface HoldRole { hold: HoldId; job: 'fire' | 'cage' | 'stores' | 'chest' | 'prisoner' | 'guard' | 'warden' | 'merchant' | 'cart' }
+export interface HoldRole { hold: HoldId; job: 'fire' | 'cage' | 'stores' | 'chest' | 'prisoner' | 'worker' | 'guard' | 'warden' | 'merchant' | 'cart' }

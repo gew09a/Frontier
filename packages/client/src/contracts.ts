@@ -5,7 +5,7 @@
 import type * as THREE from 'three';
 import type { Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, PartyCommand, WireDungeon,
-  CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
+  FindServerMsg, FindState, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
 } from '@frontier/shared';
 import type { InviteView, PartyView } from './game/party/partyState.ts';
 
@@ -54,7 +54,7 @@ export interface TaleView { readonly log: readonly WireTale[]; readonly done: Re
 /** Something under way: one line about how it stands, and where. */
 export interface SceneView { readonly text: string; readonly at: { readonly x: number; readonly z: number; readonly r: number } | null }
 /** The counter I am standing at. Stock and prices are shared data. A new object after every change. */
-export interface ShopView { readonly npc: number; readonly vendor: VendorId; readonly buyback: readonly ItemInstance[] }
+export interface ShopView { readonly npc: number; readonly vendor: VendorId; readonly buyback: readonly ItemInstance[]; /** What they ask, against the usual. */ readonly rate: number }
 
 /** What lies in my storehouse. A new object after every change. */
 export interface BankView { readonly items: readonly ItemInstance[]; readonly size: number }
@@ -115,6 +115,8 @@ export interface ClientState {
   readonly scenes: ReadonlyMap<string, SceneView>;
   /** Waystones of the continent I have touched, by site id. */
   readonly ways: ReadonlySet<string>;
+  /** Finds of the continent I have been told of (0), found (1), done with (2), or brought word of (3), by id. */
+  readonly finds: ReadonlyMap<string, FindState>;
   readonly towns: TownsView;
   readonly war: WarView;
   /** Id of the settlement I am in: between its houses, not only in its country. Sticky at the edge. */
@@ -182,6 +184,8 @@ export interface Intents {
   tool(tale: string, target: number): void;
   /** From the waystone I stand at to another one I know. */
   way(to: string): void;
+  /** At a find: do the nth thing one may do there. The answer is 'local:meet'. */
+  find(npc: number, pick: number): void;
   /** Everything about settlements. Answers come as state.towns. */
   civic(act: CivicAct): void;
   /** Dev: up on a mount, or down from it; without `on` the other way round from now. */
@@ -259,6 +263,10 @@ export type ClientEvent =
   | { e: 'local:townwork' }
   /** Somebody in a settlement answered: open the dialog. */
   | { e: 'local:townfolk'; npc: number; town: string; name: string; title: string; text: string; services: readonly TownService[]; fares: readonly Fare[] }
+  /** state.finds has been replaced. */
+  | { e: 'local:finds' }
+  /** I stand at a find and read, or something came of what I did there. */
+  | { e: 'local:meet'; m: Extract<FindServerMsg, { t: 'meet' }> }
   | { e: 'local:ways'; open: { npc: number; here: string } | null }
   /** A place on the bar with something to eat or drink in it was used. */
   | { e: 'local:useGood'; entry: string }

@@ -37,7 +37,7 @@ export function useHold(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): 
   const d = e.person;
   if (!d) return;
   e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
-  if (job === 'merchant') openShop(p, e.id, d.vendor!);
+  if (job === 'merchant') openShop(zone, p, e.id, d.vendor!);
   emitAt(zone, { e: 'say', id: e.id, text: d.lines[Math.floor(zone.now / 5000 + p.id) % d.lines.length]! }, e.move.x, e.move.z, p.id);
 }
 
@@ -79,7 +79,7 @@ const THANKS = ['Is it out? Is it really out?', 'I am going home. Nobody is to c
 function letOut(w: War, h: Hold): void {
   const { zone } = w, l = h.layout;
   if (!l) return;
-  l.people.filter((q) => q.role === 'prisoner').slice(0, 6).forEach((q, i) => {
+  l.people.filter((q) => q.kind === 'prisoner' || q.kind === 'worker').slice(0, 7).forEach((q, i) => {
     const g = l.gates[0], e = createNpc(zone.nextId(), 'person', 'Prisoner', null, q.x, q.z, q.yaw, zone.collision, { body: q.look });
     e.hold = { hold: h.def.id, job: 'prisoner' };
     addEntity(zone, e);
@@ -110,6 +110,6 @@ export function runHoldFolk(zone: Zone): void {
     if (!e.hold || (e.hold.job !== 'guard' && e.hold.job !== 'warden') || zone.now < e.nextSwingAt) continue;
     const s = w.holds.get(e.hold.hold)?.s.strength ?? 1;
     // They are farmers with crossbows. Two of them hold up a party; they do not beat it.
-    watch(zone, e, 6, 0.3 + 0.17 * s);
+    watch(zone, e, 6, 0.17 + 0.13 * s);
   }
 }

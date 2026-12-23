@@ -1,5 +1,5 @@
 import type { CivicAct, DevCommand, WireDungeon, EntityKind, EntityState, InventoryState, NodeId, SceneId, WireCast, WireModifier, WireNode, Known, WireQuest, WireTale, WireSiege, ZoneId } from '@frontier/shared';
-import type { ClientEvent, PredictedCast, TownsView } from '../contracts.ts';
+import type { ClientEvent, PredictedCast, TownsView, WarView } from '../contracts.ts';
 
 // Types only, so the end-to-end tests can use them without pulling in the client.
 
@@ -90,6 +90,7 @@ export interface GameDebug {
   dev(cmd: DevCommand): void;
   /** Settlements: what I know of them, which one I stand in, and asking for something. */
   readonly towns: TownsView & { readonly here: string | null };
+  readonly war: WarView;
   civic(act: CivicAct): void;
   castAbility(id: string): void;
   setTarget(id: number | null): void;

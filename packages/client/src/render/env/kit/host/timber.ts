@@ -7,13 +7,13 @@ import { ASH_DARK, CANVAS, CLAY, EMBER, IRON, ROPE, SAWN, WHITE, add, block, cha
 /** Six metres of somebody's wood. Outside is +z. */
 function palisade(v: number, d: Detail): Prop {
   const r = rnd(901 + v), n = d ? 6 : 12, W = 6.1, out: Poly[] = [], prop: Prop = [];
-  for (let i = 0; i < n; i++) { const w = W / n, h = 3.9 + (r() - 0.45) * 1.1 + (i === v * 3 + 2 ? 0.8 : 0); out.push(trunk(r, [-W / 2 + (i + 0.5) * w, 0, (r() - 0.5) * 0.22], h, w * 0.56, { lean: [(r() - 0.5) * 0.2, (r() - 0.5) * 0.24], n: d ? 4 : 7, deep: 2.8 })); }
+  for (let i = 0; i < n; i++) { const w = W / n, h = 3.9 + (r() - 0.45) * 1.1 + (i === (v * 3 + 2) % 12 ? 0.8 : 0); out.push(trunk(r, [-W / 2 + (i + 0.5) * w, 0, (r() - 0.5) * 0.22], h, w * 0.56, { lean: [(r() - 0.5) * 0.2, (r() - 0.5) * 0.24], n: d ? 4 : 7, deep: 2.8 })); }
   prop.push(part(join(...out), trunkPaint(3.55))); if (d) return prop;
   // Inside: two rails, a step to stand on, struts against whoever leans on it.
   prop.push(part(join(...[1.0, 2.6].map((y) => tube([[-3, y + (r() - 0.5) * 0.2, -0.36], [3, y + (r() - 0.5) * 0.2, -0.36]], [0.11, 0.1], 6)), xf(block(5.9, 0.1, 0.7), { p: [0, 1.75, -0.78] }), ...[-2.1, 0.1, 2.2].map((x) => tube([[x, 1.7, -1.05], [x + 0.1, -0.6, -1.5]], [0.09], 5)), ...[-2.2, 2.2].map((x) => tube([[x, 2.7, -0.4], [x, -0.7, -2.1]], [0.1], 5))), SAWN), part(join(...[-2.4, -0.8, 0.9, 2.5].map((x, i) => lash([x, i % 2 ? 1.0 : 2.6, -0.2], 0.34, 0))), ROPE));
   if (v === 0) prop.push(part(xf(splash(2.2, 3), { p: [0.3, 1.15, 0.44], r: [0, 0, 0.05] }), WHITE));
   else if (v === 1) { for (const [x, y] of [[-2, 2.7], [-0.7, 2.95], [0.8, 2.75], [2.1, 2.9]] as const) prop.push(...mask([x, y, 0.36], 1.25, 0, (r() - 0.5) * 0.3)); }
-  else prop.push(part(join(xf(block(1.5, 1.9, 0.1), { p: [-1.6, 1.6, 0.34], r: [0, 0, 0.05] }), xf(block(1.2, 1.3, 0.1), { p: [1.7, 1.2, 0.36], r: [0, 0, -0.08] })), { ...SAWN, c: '#6a5a46' }), part(xf(splash(1.05, 5), { p: [-1.6, 1.2, 0.41] }), WHITE));
+  else if (v === 2) prop.push(part(join(xf(block(1.5, 1.9, 0.1), { p: [-1.6, 1.6, 0.34], r: [0, 0, 0.05] }), xf(block(1.2, 1.3, 0.1), { p: [1.7, 1.2, 0.36], r: [0, 0, -0.08] })), { ...SAWN, c: '#6a5a46' }), part(xf(splash(1.05, 5), { p: [-1.6, 1.2, 0.41] }), WHITE));
   return prop;
 }
 function post(v: number, d: Detail): Prop {
@@ -72,5 +72,5 @@ function tollbar(_v: number, d: Detail): Prop {
 }
 const many = (variants: number, build: KitEntry['build'], plume?: KitEntry['plume']): KitEntry => ({ variants, build, ...(plume ? { plume } : {}) });
 export const TIMBER_KIT = {
-  host_palisade: many(3, palisade), host_post: many(2, post), host_gate: many(2, gate), host_tower: many(2, tower), host_beacon: many(2, beacon, () => ({ at: [0, 12.8, 0], size: 2.4, soot: 0.85, tall: 3.4 })), host_stakes: many(3, stakes), host_tollbar: many(1, tollbar),
+  host_palisade: many(6, palisade), host_post: many(2, post), host_gate: many(2, gate), host_tower: many(2, tower), host_beacon: many(2, beacon, () => ({ at: [0, 12.8, 0], size: 2.4, soot: 0.85, tall: 3.4 })), host_stakes: many(3, stakes), host_tollbar: many(1, tollbar),
 } satisfies Partial<Record<HostStructureKind, KitEntry>>;

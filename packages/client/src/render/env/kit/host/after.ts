@@ -20,8 +20,8 @@ function palisadeBurnt(v: number, d: Detail): Prop {
 }
 function gateBurnt(v: number, d: Detail): Prop {
   const r = rnd(1211 + v), logs: Poly[] = []; for (const s of [-1, 1]) for (const [x, z, h, w] of [[3.4, 0.35, s > 0 ? 4.6 : 2.2, 0.36], [4.1, 0, s > 0 ? 3.1 : 5.2, 0.42], [3.6, -0.5, 1.6, 0.32]] as const) logs.push(trunk(r, [s * x, 0, z], h, w * 0.92, { lean: [s * 0.2, 0], n: d ? 5 : 8 }));
-  logs.push(tube([[4.0, 4.3, 0.2], [1.6, 0.4, 2.6], [1.2, 0.2, 3.0]], [0.2, 0.24, 0.12], d ? 4 : 7)); if (d) return [part(join(...logs), CHAR)];
-  return [part(join(...logs), CHAR), scorch(r, 1.6, 1.3, [-3.8, 0, 0]), scorch(r, 1.6, 1.3, [3.8, 0, 0]), part(sheet([[[1.2, 0.1, 2.0], [2.0, 0.5, 2.1], [2.7, 0.08, 1.8]], [[1.0, 0.08, 2.8], [1.9, 0.12, 2.9], [2.8, 0.05, 2.9]]]), { c: (f) => (f.g % 3 ? '#6b665f' : '#3b3633'), v: 0.1, surf: 'cloth' }), ...weeds(v + 9, [[-2.9, 0.9], [4.6, 1.1], [3.1, -1.2]])];
+  logs.push(tube([[4.0, 4.3, 0.2], [3.7, 0.4, 2.6], [3.6, 0.2, 3.0]], [0.2, 0.24, 0.12], d ? 4 : 7)); if (d) return [part(join(...logs), CHAR)];
+  return [part(join(...logs), CHAR), scorch(r, 1.6, 1.3, [-3.8, 0, 0]), scorch(r, 1.6, 1.3, [3.8, 0, 0]), part(sheet([[[1.2, 0.1, 2.0], [2.0, 0.36, 2.1], [2.7, 0.08, 1.8]], [[1.0, 0.08, 2.8], [1.9, 0.12, 2.9], [2.8, 0.05, 2.9]]]), { c: (f) => (f.g % 3 ? '#6b665f' : '#3b3633'), v: 0.1, surf: 'cloth' }), ...weeds(v + 9, [[-2.9, 0.9], [4.6, 1.1], [3.1, -1.2]])];
 }
 function towerBurnt(v: number, d: Detail): Prop {
   const r = rnd(1221 + v), logs: Poly[] = []; for (const [s, z, h] of [[-1, -1, 4.6], [1, -1, 1.7], [-1, 1, 2.8], [1, 1, 0.9]] as const) logs.push(tube([[s * 1.62, -2.4, z * 1.62], [s * 1.55, h * 0.5, z * 1.55], [s * 1.4, h, z * 1.4]], [0.24, 0.2, 0.09], d ? 4 : 7));
@@ -29,8 +29,8 @@ function towerBurnt(v: number, d: Detail): Prop {
   return [part(join(...logs), CHAR), scorch(r, 2.3, 2.2), ...(d ? [] : weeds(v + 13, [[1.8, 0.4], [-0.9, 2.0], [0.2, -1.9]]))];
 }
 function beaconCold(v: number, d: Detail): Prop {
-  const r = rnd(1231 + v), logs = [tube([[2.0, -2, 0.5], [1.6, 1.6, 0.4], [1.2, 3.1, 0.3]], [0.32, 0.27, 0.12], d ? 5 : 8), tube([[-1.9, 0.25, -1.0], [0.6, 0.7, 0.4], [4.4, 0.3, 2.4]], [0.3, 0.26, 0.13], d ? 5 : 8), tube([[-1.4, 0.2, 1.8], [-2.2, 0.35, -2.2], [-3.4, 0.2, -5.4]], [0.3, 0.24, 0.13], d ? 5 : 8)];
-  return [part(join(...logs), CHAR), scorch(r, 2.7, 2.4), part(xf(loft([{ y: 0, r: 0.35 }, { y: 0.5, r: 1.05 }, { y: 1.05, r: 1.2 }], { n: d ? 6 : 10, capTop: false }), { p: [3.4, 0.75, 2.6], r: [1.25, 0.6, 0.3] }), IRON), ...(d ? [] : [part(join(stones(r, 9, 1.9, 0.3)), { c: '#3b3634', v: 0.12, surf: 'stone' }), ...weeds(v + 17, [[-1.2, 0.8], [1.2, -1.6], [2.8, 1.2], [-2.2, -1.2]])])];
+  const r = rnd(1231 + v), logs = [tube([[2.0, -2, 0.5], [1.6, 1.6, 0.4], [1.2, 3.1, 0.3]], [0.32, 0.27, 0.12], d ? 5 : 8), tube([[-1.9, 0.1, -1.0], [0.6, 0.18, 0.4], [4.4, 0.12, 2.4]], [0.28, 0.24, 0.13], d ? 5 : 8), tube([[-1.4, 0.1, 1.8], [-2.2, 0.16, -2.2], [-3.4, 0.1, -5.4]], [0.28, 0.23, 0.13], d ? 5 : 8)];
+  return [part(join(...logs), CHAR), scorch(r, 2.7, 2.4), part(xf(loft([{ y: 0, r: 0.35 }, { y: 0.5, r: 1.05 }, { y: 1.05, r: 1.2 }], { n: d ? 6 : 10, capTop: false }), { p: [1.5, 0.75, 1.5], r: [1.25, 0.6, 0.3] }), IRON), ...(d ? [] : [part(join(stones(r, 9, 1.9, 0.3)), { c: '#3b3634', v: 0.12, surf: 'stone' }), ...weeds(v + 17, [[-1.2, 0.8], [1.2, -1.6], [2.8, 1.2], [-2.2, -1.2]])])];
 }
 function tentBurnt(v: number, d: Detail): Prop {
   const r = rnd(1241 + v), out: Prop = [scorch(r, 2.1, 2.7), part(join(tube([[-0.9, -0.2, 2.6], [0.12, 2.3, 2.5]], [0.06, 0.04], 5), tube([[0.95, -0.2, 2.6], [-0.1, 1.7, 2.55]], [0.06, 0.03], 5), tube([[0.05, 2.1, 2.5], [0.4, 0.3, -1.6]], [0.07, 0.04], d ? 3 : 5)), CHAR)]; if (d) return out;
@@ -79,7 +79,7 @@ function crowTree(v: number, d: Detail): Prop {
 /** Broken off at the height at which the counting stopped. */
 function wallBroken(v: number, d: Detail): Prop {
   const r = rnd(1331 + v), n = d ? 4 : 9, tops = Array.from({ length: n + 1 }, (_, i) => 0.9 + 2.3 * Math.abs(Math.sin(i * 1.3 + v)) * (0.5 + r() * 0.5)), q: Poly = { p: [], f: [], g: [] }; tops.forEach((y, i) => { const x = -3.05 + (6.1 * i) / n; q.p.push(x, -2.5, 1.25, x, y, 0.95, x, y, -0.95, x, -2.5, -1.25); }); let g = 0; const f4 = (a: number, b: number, c: number, e: number): void => { q.f.push(a, b, c, a, c, e); q.g.push(g, g); g++; }; for (let i = 0; i < n; i++) { const a = i * 4, b = a + 4; f4(a, b, b + 1, a + 1); f4(a + 1, b + 1, b + 2, a + 2); f4(a + 2, b + 2, b + 3, a + 3); } f4(1, 2, 3, 0); f4(n * 4, n * 4 + 3, n * 4 + 2, n * 4 + 1);
-  return [part(q, brick(5, { soot: 0.6 })), ...(d ? [] : [part(join(...Array.from({ length: 16 }, () => { const s = 0.24 + r() * 0.5; return xf(block(s * 1.5, s * 0.8, s), { p: [(r() - 0.5) * 6, s * 0.25, (r() < 0.6 ? 1 : -1) * (1.3 + r() * 1.5)], r: [(r() - 0.5) * 0.7, r() * 6, (r() - 0.5) * 0.7] }); })), brick(3, { soot: 2 })), ...weeds(v + 61, [[-2.2, 1.8], [1.4, 2.2], [0.3, -1.9]])])];
+  return [part(q, brick(5, { soot: 0.6 })), ...(d ? [] : [part(join(...Array.from({ length: 16 }, () => { const s = 0.22 + r() * 0.4; return xf(block(s * 1.5, s * 0.8, s), { p: [(r() - 0.5) * 6, s * 0.2, (r() < 0.6 ? 1 : -1) * (1.3 + r() * 1.1)], r: [(r() - 0.5) * 0.7, r() * 6, (r() - 0.5) * 0.7] }); })), brick(3, { soot: 2 })), ...weeds(v + 61, [[-2.2, 1.8], [1.4, 2.2], [0.3, -1.9]])])];
 }
 const many = (variants: number, build: KitEntry['build'], plume?: KitEntry['plume']): KitEntry => ({ variants, build, ...(plume ? { plume } : {}) });
 export const AFTER_KIT = {

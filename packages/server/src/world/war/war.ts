@@ -1,5 +1,5 @@
 import {
-  HOLDS, HOLD_RULES, RALLY, RECOVER_MS, REGIONS, breathes, comeback, fedBy, gripOn, gripWord, hashString, oddsOfLosing, regionAt, strengthGoal, taleCoins, taleXp, weaken,
+  HOLDS, HOLD_RULES, RALLY, RECOVER_MS, REGIONS, breathes, comeback, fedBy, gripOn, gripWord, hashString, oddsOfLosing, priceUnder, regionAt, strengthGoal, taleCoins, taleXp, weaken,
   type HoldId, type HoldOwner, type HoldStrength, type RegionId,
 } from '@frontier/shared';
 import { grantXp } from '../../sim/combat/progression.ts';
@@ -46,6 +46,9 @@ export function occupied(zone: Zone, site: string): Hold | null {
   for (const h of zone.war?.holds.values() ?? []) if (h.def.site === site) return h.s.owner === 'host' ? h : null;
   return null;
 }
+
+/** What merchants ask here, against the usual. */
+export function rateAt(zone: Zone, x: number, z: number): number { const w = zone.war, r = w ? regionAt(x, z) : null; return w && r ? priceUnder(r, ownerIn(w)) : 1; }
 
 export function touch(w: War, h: Hold, soon = true): void { w.dirty.add(h.def.id); w.tellSoon = true; if (soon) w.saveSoon = true; }
 export function tellRegion(w: War, region: RegionId, text: string, kind: 'zone' | 'siege' | 'info' = 'zone', near: { x: number; z: number; r: number } | null = null): void {

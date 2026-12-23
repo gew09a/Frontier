@@ -53,7 +53,7 @@ export function serveVale(f: Fake): ValeServer {
     if (p.coach) s.push('travel');
     bus.emit({ e: 'local:talk', npc: people.get(who)!.id, who, text: p.lines[0]!, tales: offers(who), services: s });
   };
-  const shop = (who: PersonId) => { state.shop = { npc: people.get(who)!.id, vendor: PEOPLE[who].vendor!, buyback: [] }; bus.emit({ e: 'local:shop' }); };
+  const shop = (who: PersonId) => { state.shop = { npc: people.get(who)!.id, vendor: PEOPLE[who].vendor!, buyback: [], rate: 1 }; bus.emit({ e: 'local:shop' }); };
   const trainer = (who: PersonId) => { state.trainer = people.get(who)!.id; bus.emit({ e: 'local:trainer' }); };
 
   Object.assign(intents, {

@@ -5,6 +5,7 @@ import type { ClassId } from '../data/types.ts';
 import type { ThingId } from '../vale/things.ts';
 import type { PersonId } from '../vale/people.ts';
 import type { AreaId } from '../vale/terrain.ts';
+import type { FindId } from '../finds/types.ts';
 import type { At } from './draft.ts';
 import type { HoldId } from '../war/types.ts';
 import type { RealmId, TaleId } from './ids.ts';
@@ -26,6 +27,8 @@ export type TaleGoal = Stage & (
   | { t: 'talk'; label: string; who?: PersonId; says?: string }
   /** Be there. */
   | { t: 'explore'; area: PlaceId; at?: At; r: number; label: string }
+  /** A find: do there what there is to do, or stand there again if that is done already. */
+  | { t: 'find'; id: FindId; label: string }
   /** A tool of the quest's own, used on an enemy that is nearly beaten, or on its body. */
   | { t: 'useOn'; tool: string; doing: string; enemies: readonly EnemyId[]; when: 'weak' | 'dead'; count: number; label: string; area: PlaceId }
   /** Working on the thing brings them, one wave after the other. Whoever stays until the last one falls has done it. */
