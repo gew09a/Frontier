@@ -36,6 +36,8 @@ export interface SessionDeps {
   onWorld(world: CollisionWorld, yaw: number): void;
   /** Nodes changed: the buildings on screen must follow the ones we already collide with, in this same frame. */
   onNodes(nodes: ReadonlyMap<NodeId, WireNode>): void;
+  /** What has to be there before a zone can be entered at all: the ground of a continent. Null: nothing. */
+  ready?(zone: ZoneId): Promise<unknown> | null;
   onRemove(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
   /** The server refused to let us in, or ended the session; retrying will not help. */
@@ -52,6 +54,8 @@ export interface Session {
   update(nowMs: number): void;
   /** Debugging: keep incoming messages back while the picture is frozen, then catch up in order. */
   hold(on: boolean): void;
+  /** We have been moved to a zone that is still on its way to us: nobody can take a step meanwhile. */
+  readonly waiting: boolean;
   readonly world: CollisionWorld | null;
   readonly connection: Connection;
   /** Position in the last authoritative state, for debugging. */
@@ -213,11 +217,30 @@ export function createSession(d: SessionDeps): Session {
     }
   };
 
-  let held: ServerMsg[] | null = null;
-  const receive = (m: ServerMsg) => { if (held) held.push(m); else onMessage(m); };
+  let held: ServerMsg[] | null = null, waiting = 0, entry = 0;
+  const release = () => { const backlog = held; held = null; if (backlog) for (const m of backlog) receive(m); };
+  /** Everything after the move is about a place we cannot stand on yet, so it waits in line. The clock does not. */
+  const receive = (m: ServerMsg): void => {
+    if (m.t === 'pong') return onMessage(m);
+    if (held) { held.push(m); return; }
+    const coming = m.t === 'welcome' || m.t === 'zone' ? d.ready?.(m.zone) ?? null : null;
+    if (!coming) return onMessage(m);
+    held = [m];
+    waiting++;
+    const mine = entry;
+    coming.then(() => { waiting--; if (mine === entry) release(); }, (err: unknown) => {
+      waiting--;
+      if (mine !== entry) return;
+      console.error(err);
+      connection.close();
+      d.onRefused('Parts of the game could not be downloaded. Check your connection and try again.', 'download');
+    });
+  };
 
   const connection = createConnection(d.url, {
     onOpen() {
+      // Whatever was waiting belongs to the last connection.
+      entry++; held = null;
       if (!who) return;
       state.forgetWorld();
       // Also after a dropped line: the same request brings the same character back.
@@ -235,6 +258,7 @@ export function createSession(d: SessionDeps): Session {
     leave() {
       connection.close();
       who = null;
+      entry++;
       held = null;
       state.connected = false;
       for (const e of [...state.entities.values()]) removeEntity(e);
@@ -261,10 +285,9 @@ export function createSession(d: SessionDeps): Session {
     },
     hold(on) {
       if (on) { held ??= []; return; }
-      const backlog = held;
-      held = null;
-      if (backlog) for (const m of backlog) onMessage(m);
+      if (waiting === 0) release();
     },
+    get waiting() { return waiting > 0; },
     get world() { return world; },
     connection,
     confirmed,

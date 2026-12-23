@@ -1,14 +1,16 @@
 import * as THREE from 'three';
-import { ABILITIES, AURAS, ENEMY_ABILITIES, WORLD_ABILITIES, hashString, type AbilityDef, type School } from '@frontier/shared';
+import { ABILITIES, AURAS, ENEMY_ABILITIES, FLYING, WORLD_ABILITIES, hashString, type AbilityDef, type School } from '@frontier/shared';
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
+import { mountUp, type Mounted } from '../render/characters/mounted.ts';
 import { angleDelta } from '../input/steering.ts';
-import { createRiding } from './riding.ts';
 import type { GameEntity, GameState } from './State.ts';
 
 /** Building a character takes a few ms; spread a crowd over several frames. */
 const VIEWS_PER_FRAME = 2;
 const FOOTSTEP_RANGE = 24;
+/** Wings carry further than boots. */
+const WINGBEAT_RANGE = 45;
 /** A shove is over in a blink; longer and it reads as the server moving the body. */
 const KNOCK_HALF_LIFE_S = 0.055;
 /**
@@ -45,8 +47,7 @@ export interface ActorsDeps {
 
 export function createActors(d: ActorsDeps): Actors {
   const { scene, state, bus } = d;
-  const motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
-  const riding = createRiding(d);
+  const motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0, flying: false };
   const castPose: { school: School; kind: string } = { school: 'physical', kind: '' };
   const frozen = new Map<number, number>();
   const frustum = new THREE.Frustum();
@@ -92,12 +93,20 @@ export function createActors(d: ActorsDeps): Actors {
     }
   };
 
+  /** Up on its mount, or down from it: from then on both are one view. */
+  const seat = (e: GameEntity, v: FrontierCharacter): FrontierCharacter => {
+    if (e.seatedOn !== null) v = (v as Mounted).dismount();
+    e.seatedOn = e.mount;
+    if (e.mount !== null) v = mountUp(v, e.def, d.createCharacter({ kind: 'enemy', def: e.mount, seed: hashString(`${e.mount} of ${e.name}`), scale: 1, level: 1 }));
+    return (e.view = v);
+  };
+
   const drop = (e: GameEntity) => {
-    riding.drop(e);
     if (!e.view) return;
     scene.remove(e.view.object);
     e.view.dispose();
     e.view = null;
+    e.seatedOn = null;
   };
 
   /** Poses that follow from state. One-shot actions (swings, hits) come from events instead. */
@@ -126,8 +135,15 @@ export function createActors(d: ActorsDeps): Actors {
     }
   };
 
+  /** Wing beats already heard, per view: a view that is built again starts over. */
+  const beats = new WeakMap<FrontierCharacter, number>();
   /** The animation knows when a foot lands; sound and dust follow it. */
   const footsteps = (e: GameEntity, v: FrontierCharacter) => {
+    if (v.wingbeats !== (beats.get(v) ?? 0)) {
+      beats.set(v, v.wingbeats);
+      const p = state.me;
+      if (e.state !== 'dead' && (!p || (e.x - p.x) ** 2 + (e.z - p.z) ** 2 < WINGBEAT_RANGE ** 2)) bus.emit({ e: 'local:wingbeat', id: e.id, def: v.wings, size: v.height, x: e.x, y: e.y + v.height * 0.6, z: e.z });
+    }
     if (v.footfalls === e.footfalls) return;
     e.footfalls = v.footfalls;
     const me = state.me;
@@ -145,8 +161,9 @@ export function createActors(d: ActorsDeps): Actors {
       frustum.setFromProjectionMatrix(toClip.multiplyMatrices(d.camera.projectionMatrix, d.camera.matrixWorldInverse));
       for (const e of state.entities.values()) {
         if (!e.view && !e.viewFailed && (e.isSelf || budget-- > 0)) e.view = build(e);
-        const v = e.view;
+        let v = e.view;
         if (!v) continue;
+        if (e.mount !== e.seatedOn) v = seat(e, v);
         const until = frozen.get(e.id);
         let animDt = dt;
         if (until !== undefined) { if (performance.now() < until) animDt = 0; else frozen.delete(e.id); }
@@ -155,16 +172,14 @@ export function createActors(d: ActorsDeps): Actors {
         e.knockX *= k; e.knockZ *= k;
         v.object.position.set(e.x + e.knockX, e.y, e.z + e.knockZ);
         v.object.rotation.y = e.yaw;
-        if (e.mount || e.steed) riding.update(e, v, dt);
         applyState(e, v, serverNow);
         const pose = animDt === 0 ? 0 : poseStep(e, v, animDt, meX, meZ);
         if (pose === 0 && animDt > 0) continue;
-        // In the saddle one sits still, whatever is going on below.
-        const sits = e.steed !== null;
-        motion.speed = sits ? 0 : e.speed;
+        motion.speed = e.speed;
         motion.moveAngle = e.speed > 0.2 ? angleDelta(e.yaw, Math.atan2(e.vx, e.vz)) : 0;
-        motion.grounded = sits || e.grounded;
-        motion.vy = sits ? 0 : e.vy;
+        motion.grounded = e.grounded;
+        motion.vy = e.vy;
+        motion.flying = e.mode === FLYING && !e.grounded;
         v.update(pose, motion);
         footsteps(e, v);
       }

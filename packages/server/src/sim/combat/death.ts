@@ -5,7 +5,7 @@ import { onEnemyDied, onPlayerDied } from '../../world/events.ts';
 import { dismount } from '../../world/riding.ts';
 import { homeOf } from '../../world/settlements/towns.ts';
 import { respawnPoint } from '../spawnPoint.ts';
-import { emitAt, removeEntity, type Zone } from '../zone.ts';
+import { emitAt, removeEntity, rouse, type Zone } from '../zone.ts';
 import { applyAura } from './auras.ts';
 import { rollDrops } from './loot.ts';
 import { NEUTRAL_MODS } from './model.ts';
@@ -18,6 +18,7 @@ import { cancelTelegraphs, warnAt } from './telegraphs.ts';
 /** Hit points ran out. Called once per life, by whoever dealt the last blow. */
 export function die(zone: Zone, e: Entity, by: number | null): void {
   if (e.state === 'dead') return;
+  rouse(zone, e);
   stopCasting(zone, e, 'dead');
   const last = e.kind === 'enemy' ? e.activeAuras.find((a) => a.def.onDeath)?.def.onDeath : undefined;
   e.hp = 0;
@@ -80,5 +81,5 @@ export function respawn(zone: Zone, p: PlayerEntity): void {
 }
 
 export function runCorpses(zone: Zone): void {
-  for (const e of zone.enemies.values()) if (e.state === 'dead' && zone.now >= e.corpseUntil) removeEntity(zone, e.id);
+  for (const e of zone.awake.values()) if (e.state === 'dead' && zone.now >= e.corpseUntil) removeEntity(zone, e.id);
 }

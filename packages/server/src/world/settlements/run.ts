@@ -3,13 +3,14 @@ import type { PlayerEntity } from '../../sim/entities.ts';
 import { addLife } from '../../sim/regions.ts';
 import type { Zone } from '../../sim/zone.ts';
 import type { LivingWorld } from '../living.ts';
+import { onActivity } from '../realm/activity.ts';
 import type { WorldSnapshot, WorldStore } from '../types.ts';
 import { runReaders, tellTowns } from './book.ts';
 import { townLife } from './people.ts';
 import { raiseTowns } from './raise.ts';
 import { runRaids } from './raid.ts';
 import { DAY_MS } from '@frontier/shared/settlements';
-import { checkStewards, createTowns, onExplored, passTime, saveTowns } from './towns.ts';
+import { checkStewards, countDeed, createTowns, onExplored, passTime, saveTowns } from './towns.ts';
 import type { Towns } from './types.ts';
 
 /** Settlements as a system of the continent: time, walls, news and saving, in this order, at the end of every tick. */
@@ -26,6 +27,7 @@ export function settleTowns(zone: Zone, o: { store?: WorldStore | undefined; sna
     cry: (text) => { tell({ t: 'notice', text, kind: 'zone' }); tell({ t: 'chat', from: 'Town Crier', text, ch: 'crier' }); },
   });
   addLife(zone, townLife(w));
+  onActivity((a) => { if (a.zone === zone) countDeed(zone, a.player, a.repeated ? 'task' : 'quest', a); });
   return w;
 }
 

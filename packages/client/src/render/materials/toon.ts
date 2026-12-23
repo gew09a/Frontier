@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { patchSeeThrough } from '../seeThrough.ts';
-import { CARD_LAYER, SURFACE_GLSL, surfaceUniforms } from './surfaces.ts';
+import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms } from './surfaces.ts';
 
 /**
  * The cel shader. Three patches on MeshToonMaterial so lights, shadows, fog, skinning and
@@ -227,6 +227,7 @@ if ( aFx.y >= 10.0 ) {
 /**
  * Beyond FAR_START, depth is squeezed into what is left of the depth range. Landmarks half a
  * kilometre away then never hit the far plane, whatever the camera uses, and still sort correctly.
+ * Evenly by orders of magnitude, up to 18 km: three kilometres off that still tells one metre from the next.
  */
 const FAR_BODY = /* glsl */`
 {
@@ -234,7 +235,7 @@ const FAR_BODY = /* glsl */`
   const float D0 = 300.0;
   if ( d > D0 ) {
     float z0 = ( -projectionMatrix[2][2] * D0 + projectionMatrix[3][2] ) / D0;
-    gl_Position.z = gl_Position.w * ( z0 + ( 0.99999 - z0 ) * ( 1.0 - D0 / d ) );
+    gl_Position.z = gl_Position.w * ( z0 + ( 0.99999 - z0 ) * min( 1.0, log( d / D0 ) / 4.1 ) );
   }
 }
 `;
@@ -306,31 +307,44 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
  */
 const GLOW = /* glsl */`
 #ifdef GLOW_SHAPED
-  outgoingLight = mix( outgoingLight, diffuseColor.rgb * mix( vec3( 0.92, 0.72, 0.62 ), vec3( 1.12, 1.08, 1.0 ), pow( max( dot( normal, normalize( vViewPosition ) ), 0.0 ), 1.5 ) ), min( vGlow, 1.0 ) );
+  outgoingLight = mix( outgoingLight, diffuseColor.rgb * mix( vec3( 0.92, 0.72, 0.62 ), vec3( 1.12, 1.08, 1.0 ), pow( max( dot( normal, normalize( vViewPosition ) ), 0.0 ), 1.5 ) ), min( glowing, 1.0 ) );
 #else
-  outgoingLight = mix( outgoingLight, diffuseColor.rgb * ( 1.0 + vGlow * 0.6 ), min( vGlow, 1.0 ) );
+  outgoingLight = mix( outgoingLight, diffuseColor.rgb * ( 1.0 + glowing * 0.6 ), min( glowing, 1.0 ) );
 #endif
 `;
 
 /** Paint, then what it is painted on, then the pall over the land. */
 const WEAR = /* glsl */`
+glowing = vGlow;
 #ifdef SURFACED
 if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
   if ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} ) {
-    vec2 k = cardAt( vTex );
+    vec3 k = cardAt( vTex );
     if ( k.y < 0.0 ) discard;
     diffuseColor.rgb *= k.x;
+    if ( vTexN.w > ${(BLOOM_LAYER - 0.5).toFixed(1)} ) {
+      // The colour travels as its square root, or dark ones would come in steps. Only the bloom glows, never the leaves.
+      vec3 b = vTexN.xyz / 127.0;
+      diffuseColor.rgb = mix( diffuseColor.rgb, b * b * ( 0.35 + 0.5 * k.x ), k.z );
+      glowing *= k.z;
+    }
   } else {
   int l = int( vTexN.w - 0.5 );
   sPos = vTex;
   Surf f = surfRound( l, vTex, vTexN.xyz, 1.0 );
   diffuseColor.rgb *= f.tint * f.open;
   sSlope = f.slope; sGloss = SURF_GLOSS[ l ] * ( 0.35 + 0.65 * f.h );
+  if ( l == SURF_LAVA ) {
+    // A faint glow in the paint means that it is still hot below: then the cracks show it, and nothing else does.
+    float heat = smoothstep( 0.02, 0.18, vGlow ), deep = 1.0 - smoothstep( 0.05, 0.30, f.h ), breath = 0.82 + 0.18 * sin( uPulse * 0.9 + vTex.x * 1.7 + vTex.z * 1.3 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.55, 0.045, 0.012 ), vec3( 1.0, 0.36, 0.05 ), deep * deep ) * breath, deep * heat );
+    glowing = deep * heat; sGloss *= 1.0 - deep;
+  }
   }
 }
 #endif
 #ifndef NO_PALL
-diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w, 1.0, min( vGlow, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( vGlow, 1.0 ) );
+diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) ), diffuseColor.rgb, mix( uPall.w, 1.0, min( glowing, 1.0 ) ) ) * mix( uPall.rgb, vec3( 1.0 ), min( glowing, 1.0 ) );
 #endif
 `;
 
@@ -364,7 +378,8 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
   m.name = `toon-${v.key}`;
   m.onBeforeCompile = (s) => {
-    s.uniforms.uTime = worldUniforms.uTime;
+    // The same clock twice: fragment shaders of others already declare uTime for themselves.
+    s.uniforms.uTime = s.uniforms.uPulse = worldUniforms.uTime;
     s.uniforms.uWind = worldUniforms.uWind;
     s.uniforms.uFogLift = worldUniforms.uFogLift;
     s.uniforms.uFogNorth = worldUniforms.uFogNorth;
@@ -379,7 +394,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${HAZE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${HAZE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
       .replace('#include <opaque_fragment>', `${SHINE}\n${GLOW}\n#include <opaque_fragment>`)

@@ -64,7 +64,7 @@ const site = (id: string, kind: Site['kind'], r: RegionId, x: number, z: number,
 export const STUB_LAND: Land = {
   height, water, biome, region, scatter,
   biomes(x, z, out: BiomeMix) { out.a = out.b = out.c = biome(x, z); out.wa = 1; out.wb = out.wc = 0; return out; },
-  road: () => 40, roads: [],
+  road: () => 40, roads: [], rivers: [], lakes: [],
   sites: [
     site('briarvale_gate', 'gate', 'hollowdown', -2600, 1500, 20), site('hollowdown_town', 'town', 'hollowdown', -2200, 1300, 60), site('drowned_abbey', 'dungeon', 'hollowdown', -1750, 2100, 30),
     site('dawnhold', 'capital', 'dawnreach', -900, -100, 180), site('hollowdown_founding', 'founding', 'hollowdown', -2450, 2200, 70),

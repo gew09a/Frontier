@@ -153,6 +153,8 @@ export type ClientEvent =
   | { e: 'local:castEnd'; abil: string; completed: boolean }
   | { e: 'local:target'; id: number | null }
   | { e: 'local:footstep'; id: number; x: number; y: number; z: number }
+  /** A wing has come down once. `def` names the flyer, mount or not; `size` is its height in metres. */
+  | { e: 'local:wingbeat'; id: number; def: string; size: number; x: number; y: number; z: number }
   | { e: 'local:jump' }
   | { e: 'local:land'; speed: number }
   | { e: 'local:zone'; zone: ZoneId }
@@ -220,7 +222,7 @@ export interface CharacterView {
   dispose(): void;
 }
 
-export interface CharacterDesc { kind: EntityKind; def: string; seed: number; scale: number; level: number }
+export interface CharacterDesc { kind: EntityKind; def: string; seed: number; scale: number; level: number; /** Colour laid over the body; left out, the one of the enemy's definition. */ tint?: readonly [hex: string, k: number] }
 /** render/characters/index.ts exports `createCharacter: CreateCharacter`. */
 export type CreateCharacter = (desc: CharacterDesc) => CharacterView;
 
@@ -230,13 +232,17 @@ export interface EnvironmentView {
   readonly object: THREE.Object3D;
   readonly sun: THREE.DirectionalLight;
   /** Fog/background/ambient mood; may be sampled by the renderer each frame. */
-  readonly mood: { sky: THREE.Color; fog: THREE.Color; fogNear: number; fogFar: number; exposure: number; /** How far the camera sees, metres. Left out: 900. */ viewFar?: number };
+  readonly mood: { sky: THREE.Color; fog: THREE.Color; fogNear: number; fogFar: number; exposure: number; /** How far the camera sees, metres. Left out: 900. */ viewFar?: number; /** And from where on. Left out: 0.1. */ viewNear?: number };
   /** Zones with nodes: build or rebuild what changed. Called with the full map every time it changes. */
   setNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
   /** Running sieges: sky, haze and camp smoke. Call whenever the list changes. */
   setSieges?(sieges: readonly WireSiege[]): void;
   /** `focus` is where the player stands; `camera` what the picture is taken with, already in place for this frame. */
   update(dt: number, timeSec: number, focus: THREE.Vector3, camera?: THREE.PerspectiveCamera): void;
+  /** Lands too big to be there as a whole: how much of them to draw, 0 as little as a slow machine needs, 2 all of it, 3 more than that. */
+  setDetail?(level: 0 | 1 | 2 | 3): void;
+  /** The same lands, when somebody turns up far from where they were a moment ago: how much of the place is there. Below 1 a cover should hide it. */
+  readonly arrived?: number;
   dispose(): void;
 }
 /** render/env/index.ts and render/env/frontier/index.ts each export one. */

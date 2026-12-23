@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { createWorldMaterial } from '../../materials/index.ts';
-import { groundUniforms, GROUND_GLSL } from './grounds.ts';
+import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
 import { landUniforms, SLIDE } from './ground.ts';
+import { CELL } from './grid.ts';
 import { lightUniforms } from './light.ts';
 
 /**
@@ -80,8 +81,12 @@ vec3 carried( vec2 p, vec2 v, float scale ) {
 }
 `;
 
+const RIBBON = '#define RIBBON\nuniform vec3 uEye;\nuniform float uReach;\n';
 const FRAG = /* glsl */`
 #include <color_fragment>
+#ifdef RIBBON
+if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) discard;
+#endif
 {
   vec2 p = vWater.xz;
   float dist = length( vViewPosition ), speed = length( vRun.xy );
@@ -180,16 +185,17 @@ const FRAG = /* glsl */`
 
 export const waterUniforms = { /** Height of the swell, metres. */ uSwell: { value: 0.32 } };
 
-export function createWaterMaterial(): THREE.MeshToonMaterial {
+/** `ribbon`: for rivers seen from afar; it ends where the chunks near the eye have their own. */
+export function createWaterMaterial(ribbon = false): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
-    key: 'continent-water', surfaced: false, pall: false,
+    key: ribbon ? 'continent-river' : 'continent-water', surfaced: false, pall: false,
     patch: (s) => {
       Object.assign(s.uniforms, landUniforms, groundUniforms, lightUniforms, waterUniforms, { uRipples: { value: (made ??= ripples()) } });
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', VERT_PARS)
         .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = vec3( 0.0, 1.0, 0.0 );`)
         .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz;')
         .replace('#include <begin_vertex>', '');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${GROUND_GLSL}\n${FRAG_PARS}\nvoid main() {`)
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${ribbon ? RIBBON : ''}${GROUND_GLSL}\n${FRAG_PARS}\nvoid main() {`)
         .replace('#include <color_fragment>', FRAG)
         // The mirror is light that comes from elsewhere: it is added, not lit.
         .replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * ( 1.0 - waterFlat ) + waterShine;\n#include <opaque_fragment>');

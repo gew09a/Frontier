@@ -34,7 +34,7 @@ export const OUT_OF_COMBAT_MS = 5000;
 export const CORPSE_MS = 25_000;
 export const RESPAWN_PROTECTION_MS = 3000;
 
-export const MAX_LEVEL = 20;
+export const MAX_LEVEL = 50;
 
 /** Interest radius: entities beyond this are not sent. Leave > enter so edges do not flicker. */
 export const AOI_ENTER = 62;

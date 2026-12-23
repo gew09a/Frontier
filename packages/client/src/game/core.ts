@@ -1,4 +1,4 @@
-import type { CollisionWorld, NodeId, WireNode, ZoneDef } from '@frontier/shared';
+import type { CollisionWorld, NodeId, WireNode, ZoneDef, ZoneId } from '@frontier/shared';
 import type { Input } from '../input/Input.ts';
 import { createClockSync } from '../net/ClockSync.ts';
 import type { ConnectionStatus } from '../net/Connection.ts';
@@ -38,6 +38,8 @@ export interface CoreOptions {
   onWorld(world: CollisionWorld, yaw: number): void;
   /** See SessionDeps.onNodes. */
   onNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
+  /** See SessionDeps.ready. */
+  ready?(zone: ZoneId): Promise<unknown> | null;
   onRemove(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
   onRefused(message: string, code: string): void;
@@ -99,6 +101,7 @@ export function createCore(o: CoreOptions) {
       o.onWorld(world, yaw);
     },
     onNodes: (nodes) => o.onNodes?.(nodes),
+    ready: (zone) => o.ready?.(zone) ?? null,
     onRemove: o.onRemove,
     onStatus(status, attempt) {
       if (status !== 'open') local.halt();
@@ -123,7 +126,7 @@ export function createCore(o: CoreOptions) {
       interp.update(dt * 1000);
       const renderTime = clock.at(now) - interp.delay;
       if (state.me) {
-        if (state.connected) {
+        if (state.connected && !session.waiting) {
           if (state.zone === 'continent') keepLandReady(state.me.x, state.me.z, state.me.vx, state.me.vz);
           o.beforeMove?.(dt);
           local.update(dt, now);

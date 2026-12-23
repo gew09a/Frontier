@@ -1,8 +1,8 @@
-import { siteById, siteName, waystoneAt, waystoneSites, type Site } from '@frontier/shared';
+import { siteById, siteName, wayById, waystoneAt, waystoneSites, type Site } from '@frontier/shared';
 import { createNpc, isAloft, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, type Zone } from '../../sim/zone.ts';
 import { inReach } from '../questGiver.ts';
-import { onActivity } from '../settlements/towns.ts';
+import { countDeed } from '../settlements/towns.ts';
 
 /** Waystones of the continent. Whoever has been to one can travel to it from any other, and wakes up at the nearest one when they die. */
 
@@ -54,7 +54,7 @@ export function runWays(zone: Zone): void {
     for (const p of zone.players.values()) {
       if (Math.abs(p.move.x - at.x) > TOUCH_M || Math.abs(p.move.z - at.z) > TOUCH_M || p.state === 'dead' || isAloft(p) || !learn(p, s.id)) continue;
       tell(p);
-      onActivity(zone, p, 'discovery');
+      countDeed(zone, p, 'discovery');
       p.outbox.push({ t: 'notice', text: `${siteName(s)}: this stone knows you now.`, kind: 'zone' });
     }
   }
@@ -69,7 +69,7 @@ export function askStone(p: PlayerEntity, stone: NpcEntity): void {
 export function takeWay(zone: Zone, p: PlayerEntity, to: string): void {
   const refuse = (text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
   if (p.state === 'dead') return;
-  const here = [...zone.npcs.values()].find((e) => e.way !== null && inReach(p, e)), site = siteById(to);
+  const here = [...zone.npcs.values()].find((e) => e.way !== null && inReach(p, e)), site = wayById(to);
   if (!here) return refuse('You have to stand at a waystone.');
   if (p.self.combat) return refuse('The waystone stays silent while you are fighting.');
   if (!site || !p.ways.includes(to)) return refuse('You have never been there.');

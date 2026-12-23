@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BIOME_GROWTH, growthDef, mulberry32, type BiomeId, type ScatterKind } from '@frontier/shared';
+import { mulberry32, type BiomeId, type ScatterKind } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { createMeshBuilder } from '../../materials/geo/index.ts';
 import { surfaceUniforms } from '../../materials/index.ts';
@@ -7,6 +7,7 @@ import { SURFACE_GLSL } from '../../materials/surfaces.ts';
 import { HOME_FAR, wildEntry } from '../kit/biomes/index.ts';
 import { propGeometrySliced, stamp, type Prop } from '../kit/prop.ts';
 import { KIT } from '../kit/structures.ts';
+import { LOOKS, treesOf } from './planting.ts';
 
 /**
  * Portraits of trees. A tree a few hundred metres off is one flat card that always faces the eye and
@@ -20,9 +21,6 @@ export const PITCHES = [0.06, 0.66, 1.30] as const;
 const VIEWS = PITCHES.length;
 /** Portraits that fit on the sheet. */
 export const PORTRAITS = Math.floor((ACROSS * ACROSS) / VIEWS);
-
-/** Looks per kind that are painted: at this distance nobody tells three of them apart. */
-const LOOKS = 2;
 
 export interface Portrait { /** Which one it is on the sheet, -1 while there is none. */ slot: number; /** Half the side of the card in metres at scale 1, and the height of its middle. */ half: number; mid: number; used: number; key: string }
 
@@ -66,7 +64,7 @@ ${SURFACE_GLSL}
 void main() {
   vec3 c = vC;
   if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
-    if ( vTexN.w > CARDS_FROM ) { vec2 k = cardAt( vTex ); if ( k.y < 0.0 ) discard; c *= k.x; }
+    if ( vTexN.w > CARDS_FROM ) { vec3 k = cardAt( vTex ); if ( k.y < 0.0 ) discard; c *= k.x; if ( vTexN.w > CARDS_FROM + 1.0 ) { vec3 b = vTexN.xyz / 127.0; c = mix( c, b * b * ( 0.35 + 0.5 * k.x ), k.z ); } }
     else { Surf f = surfRound( int( vTexN.w - 0.5 ), vTex, vTexN.xyz, 1.0 ); c *= f.tint * f.open; }
   }
   // Square roots, or everything dark would be one of ten steps.
@@ -74,9 +72,6 @@ void main() {
   oNormal = vec4( normalize( vN ) * 0.5 + 0.5, 1.0 );
 }`;
 
-/** Trees that make up the look of a country from afar, with their odds. */
-const treesOf = (b: BiomeId): readonly (readonly [ScatterKind, number, number])[] => BIOME_GROWTH[b].kinds.filter(([k]) => growthDef(k).h > 5.5).map(([k, w, lo = 0.85, hi = 1.2]) => [k, w * Math.min(1, growthDef(k).h / 14), (lo + hi) / 2]);
-export const hasGrove = (b: BiomeId): boolean => treesOf(b).length > 0;
 /** Metres from the middle of a grove to its edge. */
 export const GROVE_R = 13;
 

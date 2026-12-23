@@ -7,7 +7,7 @@ import { onGuestDied } from './guests.ts';
 import { pushSiege } from './siege.ts';
 import { siegeAt } from './siegeState.ts';
 import { creditTales } from './vale/tales.ts';
-import { onActivity } from './settlements/towns.ts';
+import { countDeed } from './settlements/towns.ts';
 import { creditWork } from './settlements/work.ts';
 import { onRaiderDied } from './settlements/raid.ts';
 import { onGarrisonLoss } from './strongholds.ts';
@@ -20,7 +20,7 @@ const KILLS = { normal: 'kill', elite: 'elite', champion: 'champion', boss: 'bos
 export function onEnemyDied(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void {
   for (const p of earners) creditTales(zone, p, e);
   // What somebody calls up in the middle of a fight is part of him.
-  if (e.summoner === null) for (const p of earners) { onActivity(zone, p, KILLS[e.def.rank], e.move, e.level); creditWork(zone, p, e); }
+  if (e.summoner === null) for (const p of earners) { countDeed(zone, p, KILLS[e.def.rank], e.move, e.level); creditWork(zone, p, e); }
   onRaiderDied(zone, e, earners);
   const w = zone.living;
   if (!w) return;

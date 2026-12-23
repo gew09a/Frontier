@@ -19,6 +19,10 @@ export const CHANNELS = [
   'fRx', 'fRy', 'fRz', 'fRp', 'fRh', 'fLx', 'fLy', 'fLz', 'fLp', 'fLh',
   // Extras.
   'jaw', 'draw', 'prop', 'limp',
+  // Wings (see wings/motor.ts): folded 0..1, raised, swept forward, leading edge up, tips curled up, left above right, left more folded than right.
+  'wFold', 'wUp', 'wSweep', 'wTwist', 'wCup', 'wUpD', 'wFoldD',
+  // Long necks: how deep the S; tails: tip up, tip to the left; and how much of it is flying.
+  'neckS', 'tailX', 'tailY', 'fly',
   // Hands: grip position, weapon heading/pitch/roll, elbow lift 0..1. Weapon runs along +z of the grip.
   'rx', 'ry', 'rz', 'rh', 'rp', 'rr', 're',
   'lx', 'ly', 'lz', 'lh', 'lp', 'lr', 'le',

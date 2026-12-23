@@ -1,0 +1,86 @@
+import type { RegionId } from '../continent/api.ts';
+import type { EnemyId } from '../data/enemies.ts';
+import type { ItemInstance } from '../data/items.ts';
+import type { ClassId } from '../data/types.ts';
+import type { ThingId } from '../vale/things.ts';
+import type { PersonId } from '../vale/people.ts';
+import type { AreaId } from '../vale/terrain.ts';
+import type { At } from './draft.ts';
+import type { RealmId, TaleId } from './ids.ts';
+import { gearFor, type GearPay } from './rewards.ts';
+
+/**
+ * What a quest is, wherever it is told. Each is done once in a character's life, except for work from a board;
+ * `after` strings them together. Texts are what the person says: `text` when they ask, `wait` while it is under
+ * way, `done` when it is.
+ */
+export type PlaceId = AreaId | RealmId;
+type Stage = { /** Only counts once every goal of the stages before is reached. Left out: from the beginning. */ stage?: number };
+export type TaleGoal = Stage & (
+  | { t: 'kill'; enemies: readonly EnemyId[]; count: number; label: string; area: PlaceId; /** In a dungeon: its id. `area` is where one goes in. */ inside?: string }
+  /** Something the slain have on them. Goes straight into the quest, not into the bag. */
+  | { t: 'collect'; from: readonly EnemyId[]; chance: number; count: number; label: string; area: PlaceId; inside?: string }
+  | { t: 'use'; thing: ThingId; count: number; label: string; area: PlaceId }
+  /** Go and see somebody. Without `who` it is the one who finishes the quest; with it, somebody on the way, who has something to say. */
+  | { t: 'talk'; label: string; who?: PersonId; says?: string }
+  /** Be there. */
+  | { t: 'explore'; area: PlaceId; at?: At; r: number; label: string }
+  /** A tool of the quest's own, used on an enemy that is nearly beaten, or on its body. */
+  | { t: 'useOn'; tool: string; doing: string; enemies: readonly EnemyId[]; when: 'weak' | 'dead'; count: number; label: string; area: PlaceId }
+  /** Working on the thing brings them, one wave after the other. Whoever stays until the last one falls has done it. */
+  | { t: 'defend'; thing: ThingId; waves: readonly (readonly EnemyId[])[]; level: number; label: string; area: PlaceId }
+  /** Somebody walks there, and does not walk alone. */
+  | { t: 'escort'; who: PersonId; to: PlaceId; waves: readonly (readonly EnemyId[])[]; level: number; label: string; says?: string });
+
+export interface TaleDef {
+  id: TaleId;
+  kind: 'tale';
+  name: string;
+  /** Null: Briarvale. */
+  region: RegionId | null;
+  giver: PersonId;
+  /** Whoever wants to hear about it. By class: one's own trainer. */
+  ender: PersonId | Readonly<Record<ClassId, PersonId>>;
+  minLevel: number;
+  /** Meant for about this level. */
+  level: number;
+  after: readonly TaleId[];
+  text: string;
+  wait: string;
+  done: string;
+  goals: readonly TaleGoal[];
+  /** `gear`: one piece, or some to choose from. */
+  rewards: { xp: number; coins: number; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[] };
+  /** Better not alone, or a level or two later. */
+  hard?: boolean;
+  /** Meant for so many together. */
+  group?: number;
+  /** Offered to this class only. */
+  classId?: ClassId;
+  /** Work that is posted again after so many minutes. */
+  repeat?: number;
+}
+
+export const enderOf = (t: TaleDef, c: ClassId): PersonId => (typeof t.ender === 'string' ? t.ender : t.ender[c]);
+export const goalCountOf = (g: TaleGoal): number => ('count' in g ? g.count : 1);
+/** The one who finishes a quest is no goal to be counted: seeing them is handing it in. */
+export const isLastWord = (g: TaleGoal): boolean => g.t === 'talk' && g.who === undefined;
+export const goalDone = (g: TaleGoal, have: number | undefined): boolean => isLastWord(g) || (have ?? 0) >= goalCountOf(g);
+export const isTaleReady = (t: TaleDef, parts: readonly number[]): boolean => t.goals.every((g, i) => goalDone(g, parts[i]));
+/** Which stage it has come to. */
+export function stageOf(t: TaleDef, parts: readonly number[]): number {
+  let at = Infinity;
+  t.goals.forEach((g, i) => { if (!goalDone(g, parts[i])) at = Math.min(at, g.stage ?? 0); });
+  return at === Infinity ? Math.max(0, ...t.goals.map((g) => g.stage ?? 0)) : at;
+}
+/** This goal counts right now: its turn has come, and it is not reached yet. */
+export const goalOpen = (t: TaleDef, parts: readonly number[], i: number): boolean => { const g = t.goals[i]!; return !goalDone(g, parts[i]) && (g.stage ?? 0) <= stageOf(t, parts); };
+
+/** What a quest pays in gear, for this class: one piece, or some to choose from. Always the same, so it can be shown before anybody says yes. */
+export function taleGifts(t: TaleDef, c: ClassId): readonly ItemInstance[] {
+  const { gear, choice } = t.rewards;
+  if (choice?.length) return choice.map((p, i) => gearFor(p, c, `${t.id}:${i}`));
+  return gear ? [gearFor(gear, c, t.id)] : [];
+}
+/** The piece somebody gets for it: the one they chose, if there is a choice. */
+export const taleGear = (t: TaleDef, c: ClassId, pick = 0): ItemInstance | null => taleGifts(t, c)[pick] ?? null;

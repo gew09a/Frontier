@@ -2,6 +2,9 @@ import { GROWTH_KINDS, isGrowth, type GrowthKind, type HomeScatterKind } from '@
 import { xf } from '../../../materials/geo/index.ts';
 import { AUTUMN, BEECH, HEMLOCK, NEEDLES, OAK, SICKLY, bush, distantPine, distantTree, type Leaves } from '../trees.ts';
 import { part, type Prop } from '../prop.ts';
+import { COLD } from './cold.ts';
+import { DRY } from './dry.ts';
+import { MILD } from './mild.ts';
 import { dressStandIn, growthStandIn } from './standin.ts';
 import type { DressKind, WildEntry, WildKind } from './types.ts';
 
@@ -10,7 +13,7 @@ const DRESS_KINDS: readonly DressKind[] = [
   'stones', 'mossstones', 'redstones', 'blackstones', 'emberstones', 'icechips', 'saltplates', 'crystalbuds', 'twigs', 'driftwood', 'bones', 'skull', 'mushrooms', 'gloomshrooms', 'pustules',
   'lilypads', 'papyrus', 'knees', 'breathers', 'seaweed', 'kelp', 'shells', 'firecrack',
 ];
-const GROWN: Readonly<Partial<Record<GrowthKind, WildEntry>>> = {};
+const GROWN: Readonly<Partial<Record<GrowthKind, WildEntry>>> = { ...MILD, ...COLD, ...DRY };
 const LAID: Readonly<Partial<Record<DressKind, WildEntry>>> = {};
 
 export const GROWTH_KIT = Object.fromEntries(GROWTH_KINDS.map((k) => [k, GROWN[k] ?? growthStandIn(k)])) as Readonly<Record<GrowthKind, WildEntry>>;

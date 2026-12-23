@@ -1,4 +1,4 @@
-import { WORLD_ABILITIES, type PersonDef, type Service } from '@frontier/shared';
+import { WORLD_ABILITIES, teaches, type PersonDef, type Service } from '@frontier/shared';
 import { applyAura } from '../../sim/combat/auras.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
@@ -6,8 +6,10 @@ import type { NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
 import { inReach } from '../questGiver.ts';
 import { personInReach } from './reach.ts';
-import { abandonTale, acceptTale, creditThing, findTale, finishTale, taleForThing, talesAt } from './tales.ts';
 import { restAura } from '../settlements/counter.ts';
+import { beginDefence, beginEscort } from '../realm/scenes.ts';
+import { askStone } from '../aldermark/ways.ts';
+import { abandonTale, acceptTale, advance, creditTalk, findTale, finishTale, openGoals, taleForThing, talesAt } from './tales.ts';
 import { closeShop, openShop } from './trade.ts';
 
 /** Talking to somebody with a name, asking them for something, and working on things that tales need. */
@@ -15,19 +17,26 @@ import { closeShop, openShop } from './trade.ts';
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 
 export const servicesOf = (p: PlayerEntity, d: PersonDef): Service[] => [
-  ...(d.vendor ? ['trade' as const] : []), ...(d.trainer === p.classId ? ['train' as const] : []), ...(d.inn ? ['rest' as const] : []), ...(d.coach ? ['travel' as const] : []),
+  ...(openGoals(p, 'escort').some((o) => o.goal.who === d.id) ? ['lead' as const] : []),
+  ...(d.vendor ? ['trade' as const] : []), ...(teaches(d, p.classId) ? ['train' as const] : []), ...(d.inn ? ['rest' as const] : []), ...(d.coach || d.stable ? ['travel' as const] : []),
 ];
+
+/** What somebody says when there is nothing to be done: what the last quest that touched them has left them with, if one has. */
+function smallTalk(p: PlayerEntity, d: PersonDef, now: number): string {
+  const lines = d.after?.findLast((a) => p.tales.done.includes(a.tale))?.lines ?? d.lines;
+  return lines[Math.floor(now / 6000 + p.id) % lines.length]!;
+}
 
 export function talkTo(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
   const d = e.person;
   if (!d) return;
   // They look up. One conversation at a time is all anybody sees, so it does not matter who came first.
   e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
-  const wrongTrainer = d.trainer && d.trainer !== p.classId, text = wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : d.lines[Math.floor(zone.now / 6000 + p.id) % d.lines.length]!;
+  const said = creditTalk(p, d.id), wrongTrainer = d.trainer && !teaches(d, p.classId), text = said ?? (wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : smallTalk(p, d, zone.now));
   p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, tales: talesAt(p, d.id), services: servicesOf(p, d) });
 }
 
-export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'abandon' | 'turnin', id: string): void {
+export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'abandon' | 'turnin', id: string, rewardChoice = 0): void {
   if (action === 'abandon') {
     if (!findTale(p, id)) return;
     abandonTale(p, id);
@@ -39,7 +48,7 @@ export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'aban
   // Two people may stand close together: the one it concerns is meant.
   const here = [...zone.npcs.values()].filter((e) => e.person && inReach(p, e)), one = here.find((e) => talesAt(p, e.person!.id).some((o) => o.id === id && o.status === (action === 'accept' ? 'available' : 'ready'))) ?? here[0];
   if (!one) return refuse(p, 'There is no one here to talk to about that.');
-  if (action === 'accept') acceptTale(p, one.person!.id, id); else finishTale(zone, p, one.person!.id, id);
+  if (action === 'accept') acceptTale(p, one.person!.id, id); else finishTale(zone, p, one.person!.id, id, rewardChoice);
   // The dialog is still open: show what is on offer now.
   talkTo(zone, p, one);
 }
@@ -56,7 +65,12 @@ export function serve(zone: Zone, p: PlayerEntity, npc: number, what: Service): 
       p.hp = p.stats.maxHp;
       p.outbox.push({ t: 'notice', text: 'You sleep like a stone. Experience from kills is increased for a while.', kind: 'info' });
       return;
+    case 'lead':
+      if (p.self.combat) return refuse(p, 'Not with that on your heels.');
+      if (!beginEscort(zone, p, d.id)) return refuse(p, 'Somebody else is walking with them already.');
+      return;
     case 'travel':
+      if (d.stable && e.way) { if (p.self.combat) return refuse(p, 'Not with that on your heels.'); askStone(p, e); return; }
       if (p.self.combat) return refuse(p, 'Not with that on your heels.');
       if (!zone.coach) return refuse(p, 'The road to Dawnhold is closed today.');
       zone.departures.push({ player: p, to: zone.coach.zone, at: zone.coach.at });
@@ -87,8 +101,11 @@ export function workOn(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): v
 
 /** The bar is full. False: somebody else was faster. */
 export function finishThing(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean {
-  if (!canWorkOn(p, e) || !creditThing(p, e.thing!.id)) return false;
+  const f = canWorkOn(p, e) ? taleForThing(p, e.thing!.id) : null;
+  if (!f) return false;
   e.state = 'dead';
   e.backAt = zone.now + e.thing!.backMs;
+  // Some things are only the beginning.
+  if (f.defend) { e.backAt = Infinity; beginDefence(zone, p, f.tale, f.i, e); } else advance(p, f.tale.id, f.i);
   return true;
 }

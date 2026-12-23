@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { CELL_M, type GrowthLand, type ScatterProp } from '@frontier/shared';
-import { dressCell } from '../kit/biomes/index.ts';
+import { CELL_M, rememberCell, type Land, type ScatterProp } from '@frontier/shared';
+import type { DressProp } from '../kit/biomes/index.ts';
+import type { Labour } from './labour.ts';
 import type { Models, Thing } from './models.ts';
-import { cardFrom } from './woods.ts';
+import { cardFrom } from './planting.ts';
 
 /**
  * Trees, rocks and the small things between them as real models, cell by cell, as far as one could
@@ -12,11 +13,14 @@ import { cardFrom } from './woods.ts';
 const TREES_M = 158, DRESS_M = 92;
 /** What has no card: how far it is seen. */
 const LOW_M = 120;
+/** Cells under way at once. */
+const ROOM = 4;
 
-interface Cell { cx: number; cz: number; trees: Thing[] | null; dress: Thing[] | null }
+interface Cell { cx: number; cz: number; trees: Thing[] | null; dress: Thing[] | null; /** Under way: nothing, trees, or trees and small things. */ asked: 0 | 1 | 2; /** Not looked at any more. */ gone: boolean }
 export interface Cells {
   look(eye: THREE.Vector3): void;
-  work(until: number): boolean;
+  /** Order what is missing. True while something is. */
+  order(): boolean;
   /** Plant this cell again: something was built there. */
   stir(cx: number, cz: number): void;
   readonly count: number;
@@ -24,7 +28,8 @@ export interface Cells {
 }
 const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
 
-export function createCells(models: Models, land: GrowthLand, trees: (cx: number, cz: number) => readonly ScatterProp[], share: () => number): Cells {
+/** `trees`: what stands in a cell that is known already. `share`: how many of the small things. */
+export function createCells(models: Models, land: Pick<Land, 'height'>, labour: Labour, trees: (cx: number, cz: number) => readonly ScatterProp[], share: () => number): Cells {
   const cells = new Map<number, Cell>(), queue: { c: Cell; dress: boolean; d: number }[] = [], eye = new THREE.Vector3(1e9, 0, 0);
 
   const reach = (cx: number, cz: number): number => {
@@ -43,9 +48,9 @@ export function createCells(models: Models, land: GrowthLand, trees: (cx: number
     }
     c.trees = out;
   };
-  const strew = (c: Cell): void => {
-    const out: Thing[] = [];
-    for (const p of dressCell(land, c.cx, c.cz, trees(c.cx, c.cz), share())) out.push(models.add(p.kind, p.seed, p.x, land.height(p.x, p.z) - 0.03, p.z, p.yaw, p.s, p.s, p.s, 24, 60 + 30 * Math.min(1, p.s), 0.88 + (p.seed % 48) / 200));
+  const strew = (c: Cell, list: readonly DressProp[]): void => {
+    const out: Thing[] = [], part = share();
+    for (const [i, p] of list.entries()) if ((i * 0.618) % 1 < part) out.push(models.add(p.kind, p.seed, p.x, land.height(p.x, p.z) - 0.03, p.z, p.yaw, p.s, p.s, p.s, 24, 60 + 30 * Math.min(1, p.s), 0.88 + (p.seed % 48) / 200));
     c.dress = out;
   };
 
@@ -57,27 +62,35 @@ export function createCells(models: Models, land: GrowthLand, trees: (cx: number
       for (const [k, c] of cells) {
         const d = reach(c.cx, c.cz);
         if (c.dress && d > DRESS_M + 24) c.dress = clear(c.dress);
-        if (d > TREES_M + 24) { c.trees = clear(c.trees); cells.delete(k); }
+        if (d > TREES_M + 24) { c.trees = clear(c.trees); c.gone = true; cells.delete(k); }
       }
       queue.length = 0;
       for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
         const x = cx + i, z = cz + j, d = reach(x, z);
         if (d > TREES_M || x < -80 || z < -80 || x >= 80 || z >= 80) continue;
         let c = cells.get(keyOf(x, z));
-        if (!c) cells.set(keyOf(x, z), (c = { cx: x, cz: z, trees: null, dress: null }));
-        if (!c.trees) queue.push({ c, dress: false, d }); if (!c.dress && d < DRESS_M) queue.push({ c, dress: true, d: d + 40 });
+        if (!c) cells.set(keyOf(x, z), (c = { cx: x, cz: z, trees: null, dress: null, asked: 0, gone: false }));
+        const dress = !c.dress && d < DRESS_M;
+        if ((!c.trees && !c.asked) || (dress && c.asked < 2)) queue.push({ c, dress, d });
       }
       queue.sort((a, b) => b.d - a.d);
     },
-    work(until) {
-      while (queue.length) {
+    order() {
+      while (queue.length && labour.under('cell') < ROOM) {
         const { c, dress } = queue.pop()!;
-        if (dress) strew(c); else plant(c);
-        if (performance.now() > until) return queue.length > 0;
+        if (c.gone) continue;
+        c.asked = dress ? 2 : 1;
+        labour.ask({ k: 'cell', cx: c.cx, cz: c.cz, dress }, (a) => {
+          if (dress || c.asked === 1) c.asked = 0;
+          if (a.ground) rememberCell(c.cx, c.cz, a.ground);
+          if (c.gone) return;
+          if (!c.trees) plant(c);
+          if (a.dress && !c.dress) strew(c, a.dress);
+        });
       }
-      return false;
+      return queue.length > 0 || labour.under('cell') > 0;
     },
-    stir(cx, cz) { const c = cells.get(keyOf(cx, cz)); if (!c) return; c.trees = clear(c.trees); c.dress = clear(c.dress); queue.push({ c, dress: true, d: 0 }, { c, dress: false, d: 0 }); },
+    stir(cx, cz) { const c = cells.get(keyOf(cx, cz)); if (!c) return; const dress = c.dress !== null; c.trees = clear(c.trees); c.dress = clear(c.dress); queue.push({ c, dress, d: 0 }); },
     dispose() { for (const c of cells.values()) { clear(c.trees); clear(c.dress); } cells.clear(); queue.length = 0; },
   };
 }

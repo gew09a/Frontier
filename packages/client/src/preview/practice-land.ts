@@ -141,7 +141,7 @@ const scatter = (cx: number, cz: number): readonly ScatterProp[] => growCell({ h
 
 const site = (id: string, kind: Site['kind'], x: number, z: number, r: number): Site => ({ id, kind, region: region(x, z) ?? 'hollowdown', x, z, yaw: 0, r });
 export const PRACTICE_LAND: Land = {
-  height, water, biome, biomes, region, road, roads: ROADS, scatter,
+  height, water, biome, biomes, region, road, roads: ROADS, scatter, rivers: [], lakes: [],
   sites: [site('briarvale_gate', 'gate', -3300, 1500, 20), site('hollowdown_town', 'town', -2200, 1300, 60), site('dawnhold', 'capital', -900, -100, 180), site('drowned_abbey', 'dungeon', -1750, 2100, 30)],
 };
 /** Good spots to look at each country from: x, z. */

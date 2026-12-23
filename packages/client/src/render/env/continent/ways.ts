@@ -10,6 +10,9 @@ import { landUniforms } from './ground.ts';
  */
 export interface Yard { x: number; z: number; r: number; /** 0.34 beaten earth, 0.7 cobbles, 1 paving. */ grade: number }
 
+/** Something that lights the ground around it. */
+export interface Lamp { x: number; z: number; r: number }
+
 /** How far from a road's edge the picture still knows about it, and where its shader draws the edge. As in frontier/groundTextures.ts. */
 const REACH = 8, EDGE = 2.45;
 const FAR_N = 2048, FAR_CELL = 10240 / FAR_N;
@@ -35,6 +38,7 @@ export interface Ways {
   work(until: number): boolean;
   /** Settled ground has changed: draw the near picture again. */
   setYards(yards: readonly Yard[]): void;
+  setLamps(lamps: readonly Lamp[]): void;
   dispose(): void;
 }
 
@@ -48,7 +52,7 @@ export function createWays(roads: readonly RoadLine[]): Ways {
   landUniforms.uFar.value = farT; landUniforms.uNear.value = nearT;
   const at = landUniforms.uNearAt.value;
   at.set(1e6, 1e6, NEAR_M, 1 / NEAR_M);
-  let yards: readonly Yard[] = [], px = 1e6, pz = 1e6, job: Steps<{ x0: number; z0: number }> | null = null, stale = true;
+  let yards: readonly Yard[] = [], lamps: readonly Lamp[] = [], px = 1e6, pz = 1e6, job: Steps<{ x0: number; z0: number }> | null = null, stale = true;
 
   function* draw(cx: number, cz: number): Steps<{ x0: number; z0: number }> {
     const x0 = Math.round((cx - NEAR_M / 2) / NEAR_CELL) * NEAR_CELL, z0 = Math.round((cz - NEAR_M / 2) / NEAR_CELL) * NEAR_CELL, x1 = x0 + NEAR_M, z1 = z0 + NEAR_M;
@@ -75,6 +79,11 @@ export function createWays(roads: readonly RoadLine[]): Ways {
         if (r % 24 === 0) yield 0.7;
       }
     }
+    for (const l of lamps) {
+      if (l.x + l.r < x0 || l.x - l.r > x1 || l.z + l.r < z0 || l.z - l.r > z1) continue;
+      const c0 = Math.max(0, Math.floor((l.x - l.r - x0) / NEAR_CELL)), c1 = Math.min(NEAR_N - 1, Math.ceil((l.x + l.r - x0) / NEAR_CELL)), r0 = Math.max(0, Math.floor((l.z - l.r - z0) / NEAR_CELL)), r1 = Math.min(NEAR_N - 1, Math.ceil((l.z + l.r - z0) / NEAR_CELL));
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const dx = x0 + (c + 0.5) * NEAR_CELL - l.x, dz = z0 + (r + 0.5) * NEAR_CELL - l.z, d = Math.sqrt(dx * dx + dz * dz) / l.r, i = (r * NEAR_N + c) * 4 + 3; if (d < 1) back[i] = Math.max(back[i]!, 255 * (1 - d) * (1 - d * 0.4)); }
+    }
     return { x0, z0 };
   }
 
@@ -89,6 +98,7 @@ export function createWays(roads: readonly RoadLine[]): Ways {
       return false;
     },
     setYards(y) { yards = y; stale = true; if (px < 1e5) this.update(px, pz); },
+    setLamps(l) { const same = l.length === lamps.length && l.every((q, i) => q.x === lamps[i]!.x && q.z === lamps[i]!.z); if (same) return; lamps = l; stale = true; if (px < 1e5) this.update(px, pz); },
     dispose() { farT.dispose(); nearT.dispose(); landUniforms.uFar.value = landUniforms.uNear.value = null; },
   };
 }

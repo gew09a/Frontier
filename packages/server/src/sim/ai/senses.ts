@@ -14,6 +14,9 @@ const GIVE_UP_MS = 6000;
 /** Prey that reached a town is lost: no point in standing at the gate. */
 const GIVE_UP_AT_TOWN_MS = 2000;
 
+/** With nobody closer than this beyond its reach a moment ago, there is no need to look. */
+const NOBODY_NEAR_M = 12;
+
 const near: Entity[] = [];
 
 /** Whoever plunders a town is looking for people, not guarding a camp. */
@@ -22,6 +25,7 @@ const PLUNDER_AGGRO_M = 12;
 /** Proximity pull: the closest visible player inside the aggro radius. */
 export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   if (zone.players.size === 0 || (zone.tick + e.id) % LOOK_EVERY_TICKS !== 0) return;
+  if (e.nearest > e.def.aggroRadius + NOBODY_NEAR_M) return;
   let best: PlayerEntity | null = null, bestD = Infinity;
   const reach = e.march?.yard ? Math.max(PLUNDER_AGGRO_M, e.def.aggroRadius) : e.def.aggroRadius;
   for (const o of zone.grid.query(e.move.x, e.move.z, reach, near)) {

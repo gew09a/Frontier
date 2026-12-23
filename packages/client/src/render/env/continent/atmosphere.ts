@@ -17,6 +17,8 @@ export interface Atmosphere {
   readonly mood: EnvironmentView['mood'];
   readonly mix: MoodMix;
   readonly hour: Hour;
+  /** Clouds in the light and in their own shade, as they are now. */
+  readonly cloud: THREE.Color; readonly under: THREE.Color;
   /** `ground`: height of the land under the player. */
   update(dt: number, focus: THREE.Vector3, eye: THREE.Vector3, ground: number): void;
   dispose(): void;
@@ -35,7 +37,7 @@ export function createAtmosphere(): Atmosphere {
   cam.left = cam.bottom = -HALF; cam.right = cam.top = HALF; cam.near = 5; cam.far = 190;
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; sun.shadow.radius = 1.6; sun.shadow.intensity = 0.78;
   object.add(sky.mesh, sun, sun.target, hemi);
-  const mood: EnvironmentView['mood'] = { sky: new THREE.Color(), fog: new THREE.Color(), fogNear: 60, fogFar: 2000, exposure: 1, viewFar: 14_000 };
+  const mood: EnvironmentView['mood'] = { sky: new THREE.Color(), fog: new THREE.Color(), fogNear: 60, fogFar: 2000, exposure: 1, viewFar: 14_000, viewNear: 0.2 };
   const right = new THREE.Vector3(), up = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), haze = new THREE.Color(), c = new THREE.Color(), texel = (HALF * 2) / SHADOW;
   let flash = 0, nextFlash = 6, seed = 1, base = -1e9;
   const dice = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -50,7 +52,7 @@ export function createAtmosphere(): Atmosphere {
   };
 
   return {
-    object, sky: sky.mesh, sun, mood, mix, hour,
+    object, sky: sky.mesh, sun, mood, mix, hour, cloud: u.uCloud!.value as THREE.Color, under: u.uUnder!.value as THREE.Color,
     update(dt, focus, eye, ground) {
       const high = Math.max(0, eye.y - ground - 20);
       base = base < -1e3 ? ground : base + (ground - base) * (1 - Math.exp(-dt * 0.35));
@@ -58,6 +60,7 @@ export function createAtmosphere(): Atmosphere {
       hourAt(dayClock.now(), hour);
       const m = mix.now, dusk = m.dusk, night = (1 - hour.day) * (1 - dusk * 0.6), glow = hour.glow * (1 - dusk) * (1 - m.cover * 0.45);
       lightUniforms.uNight.value = night;
+      lightUniforms.uShimmer.value = Math.min(1, m.heat) * hour.strength * (1 - m.cover);
 
       // ── Sky ──
       haze.copy(m.haze).lerp(DAWN_HAZE, glow * 0.42).lerp(NIGHT.haze, night * (1 - dusk) * 0.93);

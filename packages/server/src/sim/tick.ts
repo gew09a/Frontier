@@ -16,6 +16,7 @@ import { runWays } from '../world/aldermark/ways.ts';
 import { runScouts } from '../world/settlements/work.ts';
 import { runTownsfolk } from '../world/settlements/people.ts';
 import { runTowns } from '../world/settlements/run.ts';
+import { runRealm } from '../world/realm/settle.ts';
 import { runVale } from '../world/vale/folk.ts';
 import { closeCounters } from '../world/vale/talk.ts';
 import { tellTales } from '../world/vale/tales.ts';
@@ -40,7 +41,7 @@ const SYSTEMS: readonly System[] = [
   runLife, runSpawner, wakeNeighbourhoods, runEnemyAi, runEnemyMotion,
   runUpkeep, runCorpses,
   // Last: the map changes when everyone has acted, and before anyone is told where things are.
-  runLivingWorld, runVale, runWays, runTownsfolk, runScouts, runTowns, closeBanks, closeCounters, tellQuests, tellTales, runPace, publish,
+  runLivingWorld, runVale, runRealm, runWays, runTownsfolk, runScouts, runTowns, closeBanks, closeCounters, tellQuests, tellTales, runPace, publish,
 ];
 
 /**
@@ -57,7 +58,7 @@ export function tickZone(zone: Zone, now: number, lateMs = 0): void {
 }
 
 /** Re-file moved entities and refresh their public view for snapshots. */
-function publish(zone: Zone): void { forEach(zone, zone.entities, 'publishing', publishOne); }
+function publish(zone: Zone): void { forEach(zone, zone.lively, 'publishing', publishOne); }
 function publishOne(zone: Zone, e: Entity): void {
   if (e.kind === 'enemy' && isAsleep(zone, e)) return;
   zone.grid.update(e);

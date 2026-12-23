@@ -11,4 +11,6 @@ export const lightUniforms = {
   uSkyHigh: { value: new THREE.Color('#5c7f9c') },
   /** 0 day … 1 deep night. */
   uNight: { value: 0 },
+  /** 0..1: the air over the ground is so hot that it mirrors the sky. */
+  uShimmer: { value: 0 },
 };

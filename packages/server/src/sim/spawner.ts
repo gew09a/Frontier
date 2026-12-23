@@ -1,11 +1,16 @@
 import { ENEMIES, resolveCollisions } from '@frontier/shared';
 import { onAppear } from '../world/guests.ts';
+import { onArrival } from '../world/realm/settle.ts';
 import { mayAppear } from '../world/strongholds.ts';
 import { createEnemy } from './entities.ts';
 import { takeOut } from './faults.ts';
 import { addEntity, emitAt, removeEntity, type SpawnSlot, type Zone } from './zone.ts';
 
+/** A continent has thousands of slots, and nobody waits for a wolf to the twentieth of a second. */
+const LAND_EVERY_TICKS = 4;
+
 export function runSpawner(zone: Zone): void {
+  if (zone.life && zone.tick % LAND_EVERY_TICKS !== 0) return;
   for (const slot of zone.slots) {
     if (slot.entityId !== null || zone.now < slot.respawnAt || (zone.living && !mayAppear(zone, slot))) continue;
     try { fillSlot(zone, slot); } catch (err) {
@@ -22,6 +27,7 @@ function fillSlot(zone: Zone, slot: SpawnSlot): void {
   const e = createEnemy(zone.nextId(), def, slot.spawn.level ?? def.level, p.x, p.z, yaw, slot.spawn.roam, slot, zone.collision);
   slot.entityId = e.id;
   addEntity(zone, e);
+  if (zone.realm) onArrival(zone, e, slot);
   onAppear(zone, e, slot);
 }
 

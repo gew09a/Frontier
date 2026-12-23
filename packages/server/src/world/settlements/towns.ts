@@ -84,7 +84,7 @@ export function townHere(w: Towns, x: number, z: number, margin = 10): Town | nu
 }
 
 /** Somebody has done something out here. This is what every hook in the game calls. */
-export function onActivity(zone: Zone, p: PlayerEntity, kind: ActivityKind, at: { x: number; z: number } = p.move, foe?: number): void {
+export function countDeed(zone: Zone, p: PlayerEntity, kind: ActivityKind, at: { x: number; z: number } = p.move, foe?: number): void {
   const w = zone.towns;
   if (w) giveActivity(w, p, townAt(w, at.x, at.z), worthOf(kind, { level: p.level, ...(foe === undefined ? {} : { foe }) }));
 }

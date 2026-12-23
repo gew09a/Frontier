@@ -1,19 +1,17 @@
 import * as THREE from 'three';
-import { BIOME_GROWTH, CELL_M, growthDef, newBiomeMix, patches, type BiomeId, type Land, type ScatterProp } from '@frontier/shared';
-import type { Steps } from '../../../steps.ts';
+import type { Land } from '@frontier/shared';
 import { createWorldMaterial } from '../../materials/index.ts';
-import { SHEET_PX, TILE_GLSL, hasGrove, type Portrait, type Portraits } from './impostor.ts';
+import { SHEET_PX, TILE_GLSL, type Portrait, type Portraits } from './impostor.ts';
+import type { Labour } from './labour.ts';
+import { FAR_M, NEAR_M, newPlanted, type Planted } from './planting.ts';
 
 /**
  * Forests from the last real tree to the horizon. Two rings of squares around the eye: in the inner
  * one every tree that stands there has its card, in the outer one a card is a grove, dealt out by how
  * wooded the country is. One picture sheet, one material; every square is one draw call.
  */
-/** Side of a square of the inner and the outer ring, metres; how far each ring reaches. */
-const NEAR_M = 256, FAR_M = 1024;
-/** Metres between two groves, before they are shaken. */
-const GROVE_STEP = 21;
-const NEAR_ROOM = 1400, FAR_ROOM = Math.ceil(FAR_M / GROVE_STEP + 1) ** 2;
+/** Squares under way at once. */
+const ROOM = 2;
 
 export const woodUniforms = {
   /** The eye for which trees were chosen: models end where cards begin, seen from here. */
@@ -72,20 +70,18 @@ export interface Woods {
   readonly object: THREE.Group;
   /** Which squares are wanted from here. Call when the eye has moved some metres. */
   look(eye: THREE.Vector3): void;
-  /** Plant until the clock says so. True while something is missing. */
-  work(until: number): boolean;
+  /** Order what is missing. True while something is. */
+  order(): boolean;
   /** Something has been built or felled: plant the square around a point again. */
   stir(x: number, z: number): void;
   readonly stats: { near: number; far: number; cards: number };
   dispose(): void;
 }
-interface Square { far: boolean; key: number; i: number; j: number; mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; at: THREE.InstancedBufferAttribute; what: THREE.InstancedBufferAttribute; owners: Portrait[]; count: number; stale: boolean; busy: boolean }
+interface Square { far: boolean; key: number; i: number; j: number; mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; at: THREE.InstancedBufferAttribute; what: THREE.InstancedBufferAttribute; owners: Portrait[]; /** Whose portrait each card shows, by its place in `owners`; 255 where the tree had to go. */ own: Uint8Array; count: number; stale: boolean; busy: boolean; gone: boolean }
 
-/** From how many metres on this is a card, in whole fours. 0: too low for one, it is simply gone by then. */
-export function cardFrom(p: ScatterProp): number { return p.h > 17 ? 152 : p.h > 9 ? 124 : p.h > 5 ? 104 : p.h > 3 ? 92 : 0; }
-
-export function createWoods(land: Pick<Land, 'height' | 'water' | 'biomes' | 'road'>, trees: (cx: number, cz: number) => readonly ScatterProp[], portraits: Portraits): Woods {
-  const object = new THREE.Group(), squares = new Map<number, Square>(), spare: Record<'near' | 'far', Square[]> = { near: [], far: [] }, eye = new THREE.Vector3(1e9, 0, 0), mix = newBiomeMix();
+/** `free`: false where something has been built since we came, and the tree has made way. */
+export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portraits: Portraits, free: (x: number, z: number, r: number) => boolean): Woods {
+  const object = new THREE.Group(), squares = new Map<number, Square>(), spare: Record<'near' | 'far', Square[]> = { near: [], far: [] }, eye = new THREE.Vector3(1e9, 0, 0), bags = [false, true].map((far) => Array.from({ length: ROOM }, () => newPlanted(far))) as [Planted[], Planted[]];
   object.name = 'woods';
   const stats = { near: 0, far: 0, cards: 0 };
   const material = (groves: boolean): THREE.MeshToonMaterial => {
@@ -106,89 +102,46 @@ export function createWoods(land: Pick<Land, 'height' | 'water' | 'biomes' | 'ro
   const mats = [material(false), material(true)] as const, quad = new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3), quadN = new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3), quadI = new THREE.BufferAttribute(new Uint16Array([0, 1, 2, 0, 2, 3]), 1);
 
   const make = (far: boolean): Square => {
-    const room = far ? FAR_ROOM : NEAR_ROOM, geo = new THREE.InstancedBufferGeometry(), at = new THREE.InstancedBufferAttribute(new Float32Array(room * 4), 4), what = new THREE.InstancedBufferAttribute(new Uint8Array(room * 4), 4);
+    const first = newPlanted(far), geo = new THREE.InstancedBufferGeometry(), at = new THREE.InstancedBufferAttribute(first.at, 4), what = new THREE.InstancedBufferAttribute(first.what, 4);
     at.setUsage(THREE.DynamicDrawUsage); what.setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute('position', quad); geo.setAttribute('normal', quadN); geo.setIndex(quadI); geo.setAttribute('aAt', at); geo.setAttribute('aWhat', what);
     geo.instanceCount = 0; geo.boundingSphere = new THREE.Sphere();
     const mesh = new THREE.Mesh(geo, mats[far ? 1 : 0]);
     mesh.name = far ? 'groves' : 'trees'; mesh.matrixAutoUpdate = false; mesh.visible = false; mesh.receiveShadow = false;
     object.add(mesh);
-    return { far, key: 0, i: 0, j: 0, mesh, geo, at, what, owners: [], count: 0, stale: true, busy: false };
+    return { far, key: 0, i: 0, j: 0, mesh, geo, at, what, owners: [], own: new Uint8Array(first.what.length / 4), count: 0, stale: true, busy: false, gone: false };
   };
   const keyOf = (far: boolean, i: number, j: number): number => (far ? 1 : 0) + ((i + 64) * 256 + j + 64) * 2;
   /** Metres from the eye to a square, as the crow flies: from high up there are no single trees below. */
   const reach = (s: number, i: number, j: number): number => { const dx = Math.max(i * s - eye.x, 0, eye.x - (i + 1) * s), dz = Math.max(j * s - eye.z, 0, eye.z - (j + 1) * s), dy = Math.max(0, eye.y - 60 - Math.max(0, land.height((i + 0.5) * s, (j + 0.5) * s))); return Math.sqrt(dx * dx + dz * dz + dy * dy); };
 
-  let job: Steps<void> | null = null, wanted: { far: boolean; i: number; j: number; d: number }[] = [];
+  let wanted: { far: boolean; i: number; j: number; d: number }[] = [], over = false;
 
-  const put = (s: Square, n: number, x: number, y: number, z: number, size: number, p: Portrait, dice: number, shade: number, from: number): void => {
-    const a = s.at.array as Float32Array, w = s.what.array as Uint8Array, o = n * 4;
-    a[o] = x; a[o + 1] = y; a[o + 2] = z; a[o + 3] = size;
-    let k = s.owners.indexOf(p);
-    if (k < 0) k = s.owners.push(p) - 1;
-    // Which portrait it is among this square's own, until they have their places on the sheet.
-    w[o] = k; w[o + 1] = dice; w[o + 2] = shade; w[o + 3] = from / 4;
-  };
-  function* plantNear(s: Square): Steps<void> {
-    let n = 0, lo = Infinity, hi = -Infinity;
-    const per = NEAR_M / CELL_M;
-    for (let b = 0; b < per; b++) for (let a = 0; a < per; a++) {
-      for (const p of trees(s.i * per + a, s.j * per + b)) {
-        const from = cardFrom(p);
-        if (!from || n >= NEAR_ROOM) continue;
-        const y = land.height(p.x, p.z) - 0.1;
-        put(s, n++, p.x, y, p.z, p.s, portraits.tree(p.kind, p.seed), p.seed & 255, 176 + ((p.seed >> 8) % 48), from);
-        lo = Math.min(lo, y); hi = Math.max(hi, y + p.h);
-      }
-      yield 0;
-    }
-    finish(s, n, lo, hi, NEAR_M);
-  }
-  function* plantFar(s: Square): Steps<void> {
-    let n = 0, lo = Infinity, hi = -Infinity;
-    const k0 = Math.floor((s.i * FAR_M) / GROVE_STEP), j0 = Math.floor((s.j * FAR_M) / GROVE_STEP), per = Math.ceil(FAR_M / GROVE_STEP);
-    for (let b = 0; b <= per; b++) {
-      for (let a = 0; a <= per; a++) {
-        const ix = k0 + a, iz = j0 + b, h = hash(ix, iz), x = (ix + 0.5 + ((h & 255) / 255 - 0.5) * 0.9) * GROVE_STEP, z = (iz + 0.5 + (((h >> 8) & 255) / 255 - 0.5) * 0.9) * GROVE_STEP;
-        if (x < s.i * FAR_M || z < s.j * FAR_M || x >= (s.i + 1) * FAR_M || z >= (s.j + 1) * FAR_M || n >= FAR_ROOM) continue;
-        land.biomes(x, z, mix);
-        const dice = ((h >> 16) & 255) / 255, biome: BiomeId = dice < mix.wa ? mix.a : dice < mix.wa + mix.wb ? mix.b : mix.c, g = BIOME_GROWTH[biome];
-        // The same groves and clearings as up close. A full wood has about 45 trees on a cell, and a grove here stands for five or six.
-        const open = 1 - g.grove + g.grove * 2 * smooth(0.36, 0.64, patches(x, z, g.groveM, 11)), full = Math.min(1, (g.per * open * woodShare(biome)) / 34);
-        if (((h >> 24) & 255) / 255 > full || !hasGrove(biome) || land.road(x, z) < 9) continue;
-        const w = land.water(x, z);
-        if (w && w.depth > 0.9) continue;
-        const y = land.height(x, z) - 1.2;
-        put(s, n++, x, y, z, 0.92 + 0.3 * dice, portraits.grove(biome), (h >> 5) & 255, 172 + ((h >> 3) % 56), 0);
-        lo = Math.min(lo, y); hi = Math.max(hi, y + 40);
-      }
-      yield 0;
-    }
-    finish(s, n, lo, hi, FAR_M);
-  }
-  const finish = (s: Square, n: number, lo: number, hi: number, size: number): void => {
-    stats.cards += n - s.count; s.count = n; s.stale = s.busy = false;
+  /** A square has been planted: take over its buffers, find its portraits. */
+  const take = (s: Square, a: Planted): void => {
+    const at = s.at.array as Float32Array, what = s.what.array as Uint8Array, size = s.far ? FAR_M : NEAR_M, n = a.count;
+    s.at.array = a.at; s.what.array = a.what; a.at = at; a.what = what;
+    stats.cards += n - s.count; s.count = n; s.busy = false;
+    for (const q of a.subjects) s.owners.push('grove' in q ? portraits.grove(q.grove) : portraits.tree(q.kind, q.variant));
+    const p = s.at.array as Float32Array, w = s.what.array as Uint8Array;
+    for (let i = 0; i < n; i++) s.own[i] = s.far || free(p[i * 4]!, p[i * 4 + 2]!, 1) ? w[i * 4]! : 255;
     if (!n) { s.mesh.visible = false; return; }
-    s.geo.boundingSphere!.center.set((s.i + 0.5) * size, (lo + hi) / 2, (s.j + 0.5) * size); s.geo.boundingSphere!.radius = Math.hypot(size, size, hi - lo) / 2 + 20;
+    s.geo.boundingSphere!.center.set((s.i + 0.5) * size, (a.lo + a.hi) / 2, (s.j + 0.5) * size); s.geo.boundingSphere!.radius = Math.hypot(size, size, a.hi - a.lo) / 2 + 20;
     s.at.clearUpdateRanges(); s.at.addUpdateRange(0, n * 4); s.at.needsUpdate = true;
     settle(s);
   };
-  /** Sheet places instead of the square's own numbers. What has not been painted yet is not seen. */
-  const places = new Map<Square, Uint8Array>();
+  /** Places on the sheet instead of the square's own numbers. What has not been painted yet is not seen. */
   const settle = (s: Square): void => {
-    if (s.stale || !s.count) return;
+    if (s.stale || s.busy || !s.count) return;
     const w = s.what.array as Uint8Array;
-    let own = places.get(s);
-    if (!own || own.length < s.count) { own = new Uint8Array(s.far ? FAR_ROOM : NEAR_ROOM); places.set(s, own); s.mesh.userData.raw = false; }
-    if (!s.mesh.userData.raw) { for (let i = 0; i < s.count; i++) own[i] = w[i * 4]!; s.mesh.userData.raw = true; }
-    for (let i = 0; i < s.count; i++) w[i * 4] = slotOf(s.owners[own[i]!]!);
+    for (let i = 0; i < s.count; i++) { const p = s.owners[s.own[i]!]; w[i * 4] = p ? slotOf(p) : 255; }
     s.what.clearUpdateRanges(); s.what.addUpdateRange(0, s.count * 4); s.what.needsUpdate = true;
     s.geo.instanceCount = s.count; s.mesh.visible = true;
   };
   const slotOf = (p: Portrait): number => (p.slot < 0 ? 255 : p.slot);
   portraits.onReady = () => { for (const s of squares.values()) settle(s); };
 
-  const drop = (s: Square): void => { squares.delete(s.key); s.mesh.visible = false; stats.cards -= s.count; s.count = 0; s.owners.length = 0; spare[s.far ? 'far' : 'near'].push(s); };
+  const drop = (s: Square): void => { squares.delete(s.key); s.mesh.visible = false; s.gone = true; stats.cards -= s.count; s.count = 0; s.owners.length = 0; spare[s.far ? 'far' : 'near'].push(s); };
 
   const self: Woods = {
     object, stats,
@@ -209,33 +162,30 @@ export function createWoods(land: Pick<Land, 'height' | 'water' | 'biomes' | 'ro
       }
       wanted.sort((a, b) => b.d - a.d);
     },
-    work(until) {
+    order() {
       for (;;) {
-        if (!job) {
-          const w = wanted.pop();
-          if (!w) return false;
-          let s = squares.get(keyOf(w.far, w.i, w.j));
-          if (!s) { s = spare[w.far ? 'far' : 'near'].pop() ?? make(w.far); s.far = w.far; s.i = w.i; s.j = w.j; s.key = keyOf(w.far, w.i, w.j); squares.set(s.key, s); }
-          s.busy = true; s.owners.length = 0; s.mesh.userData.raw = false; stats.cards -= s.count; s.count = 0; s.mesh.visible = false;
-          stats.near = stats.far = 0; for (const q of squares.values()) if (q.far) stats.far++; else stats.near++;
-          job = w.far ? plantFar(s) : plantNear(s);
-        }
-        if (job.next().done) job = null;
-        if (performance.now() > until) return true;
+        const w = wanted[wanted.length - 1];
+        if (!w || labour.under('near') + labour.under('far') >= ROOM) break;
+        wanted.pop();
+        let s = squares.get(keyOf(w.far, w.i, w.j));
+        if (!s) { s = spare[w.far ? 'far' : 'near'].pop() ?? make(w.far); s.far = w.far; s.i = w.i; s.j = w.j; s.key = keyOf(w.far, w.i, w.j); s.gone = false; s.owners.length = 0; squares.set(s.key, s); }
+        if (s.busy) continue;
+        // A square that is planted again stays as it was until the new cards are there.
+        const q = s, again = q.stale && q.count > 0;
+        q.busy = true;
+        labour.ask({ k: w.far ? 'far' : 'near', i: w.i, j: w.j, out: bags[w.far ? 1 : 0].pop()! }, (a) => {
+          if (over) return;
+          if (again) q.owners.length = 0;
+          q.stale = false;
+          if (q.gone) { q.busy = false; spare[q.far ? 'far' : 'near'].push(q); } else take(q, a);
+          bags[q.far ? 1 : 0].push(a);
+        });
+        stats.near = stats.far = 0; for (const o of squares.values()) if (o.far) stats.far++; else stats.near++;
       }
+      return wanted.length > 0 || labour.under('near') + labour.under('far') > 0;
     },
     stir(x, z) { const s = squares.get(keyOf(false, Math.floor(x / NEAR_M), Math.floor(z / NEAR_M))); if (s && !s.busy) { s.stale = true; wanted.push({ far: false, i: s.i, j: s.j, d: 0 }); } },
-    dispose() { object.removeFromParent(); for (const s of [...squares.values(), ...spare.near, ...spare.far]) s.geo.dispose(); for (const m of mats) m.dispose(); squares.clear(); places.clear(); portraits.onReady = null; job = null; },
+    dispose() { over = true; object.removeFromParent(); for (const s of [...squares.values(), ...spare.near, ...spare.far]) s.geo.dispose(); for (const m of mats) m.dispose(); squares.clear(); portraits.onReady = null; },
   };
   return self;
 }
-
-/** Share of what grows somewhere that is a tree, and no stump or stone. */
-const shares = new Map<BiomeId, number>();
-function woodShare(b: BiomeId): number {
-  let s = shares.get(b);
-  if (s === undefined) { let tall = 0, all = 0; for (const [k, w] of BIOME_GROWTH[b].kinds) { all += w; if (growthDef(k).h > 5.5) tall += w; } shares.set(b, (s = tall / all)); }
-  return s;
-}
-const smooth = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-const hash = (x: number, z: number): number => { let h = Math.imul(x | 0, 0x1f1f1f1f) ^ Math.imul(z | 0, 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); return (h ^ (h >>> 16)) >>> 0; };
