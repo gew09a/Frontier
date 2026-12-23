@@ -344,7 +344,7 @@ export type ServerMsg =
   /** Somebody with a name answers. The client closes the dialog by itself when one walks away. */
   | { t: 'talk'; npc: number; who: PersonId; text: string; tales: TaleOffer[]; services: Service[] }
   /** A merchant's counter. Stock and prices are shared data (VENDORS, vendorGear). null = closed (walked away). */
-  | { t: 'shop'; npc: number; vendor: VendorId | null; /** Sold a moment ago, newest first; costs what was paid for it. */ buyback: ItemInstance[] }
+  | { t: 'shop'; npc: number; vendor: VendorId | null; /** What they ask, against the usual; left out: the usual. Things sold a moment ago are not part of it. */ rate?: number; /** Sold a moment ago, newest first; costs what was paid for it. */ buyback: ItemInstance[] }
   /** Lessons are shared data (LESSONS), what is known is in `self`. */
   | { t: 'trainer'; npc: number; open: boolean }
   /** Places seen so far. On joining, and when one is added. */

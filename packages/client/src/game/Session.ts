@@ -244,7 +244,7 @@ export function createSession(d: SessionDeps): Session {
       case 'townwork': state.towns = { ...state.towns, work: m.log }; bus.emit({ e: 'local:townwork' }); break;
       case 'townfolk': bus.emit({ e: 'local:townfolk', npc: m.npc, town: m.town, name: m.name, title: m.title, text: m.text, services: m.services, fares: m.fares ?? [] }); break;
       case 'ways': state.ways = new Set(m.known); bus.emit({ e: 'local:ways', open: m.open ?? null }); break;
-      case 'shop': state.shop = m.vendor ? { npc: m.npc, vendor: m.vendor, buyback: m.buyback } : null; bus.emit({ e: 'local:shop' }); break;
+      case 'shop': state.shop = m.vendor ? { npc: m.npc, vendor: m.vendor, buyback: m.buyback, rate: m.rate ?? 1 } : null; bus.emit({ e: 'local:shop' }); break;
       case 'trainer': state.trainer = m.open ? m.npc : null; bus.emit({ e: 'local:trainer' }); break;
       case 'sieges': state.sieges = m.sieges; state.modifiers = m.modifiers; bus.emit({ e: 'local:sieges' }); break;
       case 'party': state.party = partyView(m.party, state.party, state.vitals); bus.emit({ e: 'local:party' }); break;

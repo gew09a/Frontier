@@ -68,6 +68,9 @@ export function priceUnder(region: RegionId, owner: OwnerOf): number {
   return Math.round((1 - (breathes(region, owner) ? 0.08 : 0) - (tolls ? (0.04 * open) / tolls : 0)) * 1000) / 1000;
 }
 
+/** What one piece costs at that rate. Asked by the counter and by whoever stands before it. */
+export const askedAt = (price: number, rate = 1): number => (rate === 1 ? price : Math.max(1, Math.round(price * rate)));
+
 /** Nobody plants a charter under their eyes, nor between somebody else's walls. Null: nothing against it. Both sides ask. */
 const EYES_M = 170;
 export function charterByHold(x: number, z: number, owner: OwnerOf): string | null {

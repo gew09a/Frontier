@@ -37,7 +37,7 @@ export function useHold(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): 
   const d = e.person;
   if (!d) return;
   e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
-  if (job === 'merchant') openShop(p, e.id, d.vendor!);
+  if (job === 'merchant') openShop(zone, p, e.id, d.vendor!);
   emitAt(zone, { e: 'say', id: e.id, text: d.lines[Math.floor(zone.now / 5000 + p.id) % d.lines.length]! }, e.move.x, e.move.z, p.id);
 }
 

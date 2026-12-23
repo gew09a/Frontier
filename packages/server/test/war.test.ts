@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CONTINENT, FRONTIER, HOLDS, HOLD_RULES, KILN, holdBuilt, holdDef, holdLayout, gripOn, holdsOf, type HoldId, type ServerMsg } from '@frontier/shared';
+import { CONTINENT, FRONTIER, HOLDS, HOLD_RULES, KILN, askedAt, holdBuilt, holdDef, holdLayout, gripOn, holdsOf, type HoldId, type ServerMsg } from '@frontier/shared';
 import { die } from '../src/sim/combat/death.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../src/sim/entities.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
@@ -13,7 +13,7 @@ import { sendParty } from '../src/world/war/columns.ts';
 import { holdSpawn } from '../src/world/war/life.ts';
 import { marchNow, runWar } from '../src/world/war/run.ts';
 import type { MarchRecord, War, WarChange } from '../src/world/war/types.ts';
-import { clockOf, freeHold, loseHold, ownerIn, saveWar } from '../src/world/war/war.ts';
+import { clockOf, freeHold, loseHold, ownerIn, rateAt, saveWar } from '../src/world/war/war.ts';
 
 beforeAll(() => { installRealLand(); surveyRealm(); }, 300_000);
 
@@ -169,6 +169,17 @@ describe('what comes of it', () => {
     expect(t.s.stage).toBeGreaterThanOrEqual(1);
     g.step(60);
     expect(h.layout).toBeNull(); expect(loseHold(g.w, 'rams_loss')).toBe(false); expect(marchNow(g.w, 'rams_loss')).toContain('live there');
+  }, 60_000);
+
+  it('makes the goods of a country cheaper, one gate after the other', () => {
+    const g = game(), rate = (): number => rateAt(g.zone, -2200, 1500);
+    expect(rate()).toBe(1);
+    freeHold(g.w, PEN, null); expect(rate()).toBe(0.98);
+    freeHold(g.w, 'tallow_keep', null); expect(rate()).toBe(0.98);
+    freeHold(g.w, 'cold_shears', null); expect(rate()).toBe(0.9);
+    expect(rateAt(g.zone, -2869, 760)).toBe(1); expect(askedAt(250, 0.9)).toBe(225); expect(askedAt(1, 0.9)).toBe(1);
+    // The Host sends for its strongholds from the Kiln, and that takes days.
+    expect(g.w.holds.get('tallow_keep')!.backAt! - clockOf(g.w)).toBeGreaterThan(30 * 3_600_000);
   }, 60_000);
 
   it('is the same world after a restart, down to who is on the road', () => {

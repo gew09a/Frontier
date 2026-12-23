@@ -54,7 +54,7 @@ export interface TaleView { readonly log: readonly WireTale[]; readonly done: Re
 /** Something under way: one line about how it stands, and where. */
 export interface SceneView { readonly text: string; readonly at: { readonly x: number; readonly z: number; readonly r: number } | null }
 /** The counter I am standing at. Stock and prices are shared data. A new object after every change. */
-export interface ShopView { readonly npc: number; readonly vendor: VendorId; readonly buyback: readonly ItemInstance[] }
+export interface ShopView { readonly npc: number; readonly vendor: VendorId; readonly buyback: readonly ItemInstance[]; /** What they ask, against the usual. */ readonly rate: number }
 
 /** What lies in my storehouse. A new object after every change. */
 export interface BankView { readonly items: readonly ItemInstance[]; readonly size: number }
