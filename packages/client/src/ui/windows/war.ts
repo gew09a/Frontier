@@ -28,7 +28,7 @@ export function drawWar(ui: Ui, into: HTMLElement, region: RegionId, look: (x: n
     keepFocusOut(b);
     div(`mp__icon ${iconClass('mk', holdIcon(d, v.owner))}`, b);
     const x = div('', b), n = div('mp__name', x, d.name);
-    div(`war__level con-${consider(d.level, level)}`, n, String(d.level));
+    div(`war__level land__band con-${consider(d.level, level)}`, n, String(d.level));
     div('mp__sub', x, standOf(v, now));
     b.addEventListener('click', () => look(d.x, d.z));
   }

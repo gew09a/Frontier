@@ -156,14 +156,14 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     const here = towns.list(r.id);
     if (here.length) h('h3', 'mp__h', list, { text: 'Settlements' });
     for (const t of here) { const b = h('button', 'mp__row land__row', list, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${iconClass('nd', stageIcon(t.stage))}`, b); div('mp__name', b, t.name); b.addEventListener('click', () => { cx = t.x; cz = t.z; k = Math.max(k, 0.3); moved = true; }); }
-    const busy = doings.quests(list, id!);
-    for (const [kind, head] of [['capital', busy ? 'Towns' : ''], ['town', busy && !contSites().some((s) => s.region === id && s.kind === 'capital') ? 'Towns' : ''], ['harbour', ''], ['village', 'Villages'], ['dungeon', 'Places people do not come back from'], ['landmark', 'Worth the walk']] as const) {
+    doings.quests(list, id!);
+    drawWar(ui, list, r.id, goThere);
+    for (const [kind, head] of [['capital', 'Towns'], ['town', !contSites().some((s) => s.region === id && s.kind === 'capital') ? 'Towns' : ''], ['harbour', ''], ['village', 'Villages'], ['dungeon', 'Places people do not come back from'], ['landmark', 'Worth the walk']] as const) {
       const all = contSites().filter((s) => s.region === id && s.kind === kind);
       if (!all.length) continue;
       if (head) h('h3', 'mp__h', list, { text: head });
       for (const s of all) { const b = h('button', 'mp__row land__row', list, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${kind === 'landmark' ? iconClass('nd', 'wild') : MARKS[kind]![1]}`, b); div('mp__name', b, siteName(s)); b.addEventListener('click', () => { cx = s.x; cz = s.z; k = Math.max(k, 0.32); moved = true; }); }
     }
-    drawWar(ui, list, r.id, goThere);
     doings.places(list, id!);
   };
 
