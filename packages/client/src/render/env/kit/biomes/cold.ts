@@ -43,7 +43,7 @@ export function fir(o: Fir, l: Level): Prop {
   }
   for (const a of [0.3, 1.9]) card(kind, at(h * 0.89), [0, 1, 0], polar(a, 1), h * 0.026 + 0.3, h * 0.115, o.snow ? c.bloom : c.light);
   // Boughs the shade has killed, on the bare part of the stem.
-  if (!l) for (let i = 0; i < 9; i++) { const y = h * (0.1 + (o.from - 0.1) * ((i + r()) / 9)), a = i * 2.4 + r(), k = o.girth * 0.7, L = 0.6 + r() * 1.3; twigs.push(tube([add(at(y), polar(a, k * 0.6)), add(at(y), polar(a, k + L * 0.6, -0.05 * L)), add(at(y), polar(a, k + L, -0.32 * L))], [0.06, 0.035, 0.007], 3)); }
+  if (!l) for (let i = 0; i < 9; i++) { const y = h * (0.1 + (o.from - 0.1) * ((i + r()) / 9)), a = i * 2.4 + r(), k = o.girth * 0.7, L = 0.5 + r() * 0.9; twigs.push(tube([add(at(y), polar(a, k * 0.6)), add(at(y), polar(a, k + L * 0.6, -0.05 * L)), add(at(y), polar(a, k + L, -0.32 * L))], [0.06, 0.035, 0.007], 3)); }
   const stem = tube([[0, -0.4, 0], [0, 0.25, 0], at(1.4), at(h * 0.4), at(h * 0.75), at(h * 0.97)], [o.girth * 1.7, o.girth * 1.3, o.girth, o.girth * 0.7, o.girth * 0.35, 0.02], l ? 5 : 8);
   const out: Prop = [part(join(stem, ...twigs), { c: o.bark, v: 0.06, fade: [0, h * 0.2, 0.68], surf: 'bark' }), ...leaves(c, o.leaf, { round, sway: above(h * 0.15, 0.006), ...snow })];
   if (o.snow) {
@@ -56,15 +56,15 @@ export function fir(o: Fir, l: Level): Prop {
 
 const SPRUCES: readonly Leaves[] = [['#1c2c2c', '#33504a', '#547468'], ['#1e2e26', '#38563f', '#648058'], ['#22302e', '#3a5450', '#64807a']];
 /** Spruce: a spear. So narrow that a whole wood of them lets the light down in stripes. */
-export const spruce = (v: number, l: Level): Prop => fir({ h: 30, girth: 0.42, from: 0.21, wide: 2.9, tip: 0.6, whorls: 17, sag: 0.62, leaf: SPRUCES[v]!, bark: bark('#4a3a32', '#5e4c40'), bare: v === 2 ? 0.16 : 0.05, seed: 4000 + v * 7 }, l);
+export const spruce = (v: number, l: Level): Prop => fir({ h: 30, girth: 0.42, from: 0.3, wide: 2.9, tip: 0.6, whorls: 17, sag: 0.62, leaf: SPRUCES[v]!, bark: bark('#4a3a32', '#5e4c40'), bare: v === 2 ? 0.16 : 0.05, seed: 4000 + v * 7 }, l);
 /** Larch: the only one of them that sheds its needles, and it makes the most of it first. */
 export function larch(v: number, l: Level): Prop {
   const r = mulberry32(4100 + v * 7), h = 25, c = crown(), leaf: Leaves = v === 1 ? ['#5a6428', '#93a03e', '#c4c85c'] : v === 2 ? ['#8a5418', '#c07e28', '#e2a83e'] : ['#8a681c', '#c99c32', '#edc852'], round: V3 = [0, 9, 0], bow = 0.5 - r(), at = (y: number): V3 => [Math.sin((y / h) * 2.6) * bow * 1.6, y, 0], twigs: Poly[] = [];
-  if (l === 2) { for (let i = 0; i < 8; i++) { const t = i / 7, q = mix(4.6, 1.6, t), a = i * 2.4 + r(); card('needles', add(at(mix(7.4, 21, t)), [0, 0.6, 0]), [Math.sin(a), -0.1, Math.cos(a)], [(r() - 0.5) * 1.6, 1, (r() - 0.5) * 1.6], q * 1.5, q, i > 3 ? c.light : c.mid); } for (const a of [0.2, 1.8]) card('needles', at(13), [0, 1, 0], polar(a, 1), 3.4, 11, c.mid); return [pole(21, 0.4, '#6a4c3c'), ...leaves(c, leaf, { round })]; }
+  if (l === 2) { for (let i = 0; i < 8; i++) { const t = i / 7, q = mix(4.6, 1.6, t), a = i * 2.4 + r(); card('needles', add(at(mix(8.4, 21, t)), [0, 0.6, 0]), [Math.sin(a), -0.1, Math.cos(a)], [(r() - 0.5) * 1.6, 1, (r() - 0.5) * 1.6], q * 1.5, q, i > 3 ? c.light : c.mid); } for (const a of [0.2, 1.8]) card('needles', at(13), [0, 1, 0], polar(a, 1), 3.4, 11, c.mid); return [pole(21, 0.4, '#6a4c3c'), ...leaves(c, leaf, { round })]; }
   const N = l ? 24 : 58;
   for (let i = 0; i < N; i++) {
     // No storeys: boughs all the way up, each with its own idea, thin at the end and turned up again.
-    const t = i / (N - 1), y = mix(6.4, h * 0.95, t ** 0.92), a = i * 2.39996 + r() * 0.8, L = mix(4.4, 0.5, t ** 0.85) * (0.6 + r() * 0.55), s = at(y), dip = 0.16 + r() * 0.22, on = (u: number): V3 => add(s, polar(a, L * u, L * (-dip * 4 * u * (1 - u) + 0.06 * u)));
+    const t = i / (N - 1), y = mix(7.9, h * 0.95, t ** 0.92), a = i * 2.39996 + r() * 0.8, L = mix(4.4, 0.5, t ** 0.85) * (0.6 + r() * 0.55), s = at(y), dip = 0.16 + r() * 0.22, on = (u: number): V3 => add(s, polar(a, L * u, L * (-dip * 4 * u * (1 - u) + 0.06 * u)));
     if (r() < 0.1) { if (!l) twigs.push(tube([s, on(0.5)], [0.05, 0.01], 3)); continue; }
     if (!l) twigs.push(tube([s, on(0.5), on(1)], [0.06, 0.035, 0.006], 3));
     const n = l ? 1 : 1 + Math.round(3 * (1 - t));
@@ -75,7 +75,7 @@ export function larch(v: number, l: Level): Prop {
   return [part(join(stem, ...twigs), { c: bark('#6a4c3c', '#836252'), v: 0.06, fade: [0, 5, 0.68], surf: 'bark' }), ...leaves(c, leaf, { round, sway: above(5, 0.009), v: 0.1 })];
 }
 /** A fir that has had three weeks of snow. */
-export const snowfir = (v: number, l: Level): Prop => fir({ h: 27, girth: 0.46, from: 0.215, wide: 4.4, tip: 0.7, whorls: 13, sag: 0.78, leaf: ['#1d2d30', '#34504e', '#4e6c66'], bark: bark('#4d4038', '#64564a'), bare: v === 2 ? 0.2 : 0.04, snow: true, seed: 4200 + v * 7 }, l);
+export const snowfir = (v: number, l: Level): Prop => fir({ h: 27, girth: 0.46, from: 0.38, wide: 4.1, tip: 0.7, whorls: 13, sag: 0.46, leaf: ['#1d2d30', '#34504e', '#4e6c66'], bark: bark('#4d4038', '#64564a'), bare: v === 2 ? 0.2 : 0.04, snow: true, seed: 4200 + v * 7 }, l);
 
 /** Birch of the far north: three or four thin stems out of one root, and a handful of coppery leaves. */
 export function tundrabirch(v: number, l: Level): Prop {
@@ -84,7 +84,7 @@ export function tundrabirch(v: number, l: Level): Prop {
     const a = i * 1.7 + r() * 0.6 + v, H = 4.9 * (0.72 + r() * 0.28), d = 0.5 + r() * 0.75, p: V3[] = [polar(a, 0.1, -0.2), polar(a, 0.26, H * 0.28), polar(a + 0.3, d * 0.75, H * 0.62), polar(a + 0.2, d * 1.15, H)];
     stems.push(tube(p, [0.12, 0.085, 0.055, 0.01], l ? 3 : 6));
     if (!l) for (let k = 0; k < 4; k++) { const s = p[2]!, b = a + k * 1.6 + r(), L = 0.6 + r() * 0.5; stems.push(tube([s, add(s, polar(b, L * 0.6, L * 0.4)), add(s, polar(b, L, L * 0.95))], [0.028, 0.017, 0.004], 3)); }
-    puff(c, r, add(p[3]!, [0, -0.35, 0]), [0.85, 0.75, 0.85], { card: 'twigs', n: l === 2 ? 3 : l ? 4 : 15, size: l ? 1.35 : 0.8, deep: 0.3 }); if (l !== 2) puff(c, r, add(p[2]!, [0, 0.35, 0]), [0.7, 0.45, 0.7], { card: 'twigs', n: l ? 2 : 8, size: l ? 1.1 : 0.72, deep: 0.3 });
+    puff(c, r, add(p[3]!, [0, -0.2, 0]), [0.85, 0.65, 0.85], { card: 'twigs', n: l === 2 ? 3 : l ? 4 : 15, size: l ? 1.35 : 0.8, deep: 0.3 }); if (l !== 2) puff(c, r, add(p[2]!, [0, 0.6, 0]), [0.7, 0.4, 0.7], { card: 'twigs', n: l ? 2 : 8, size: l ? 1.1 : 0.72, deep: 0.3 });
   }
   return [part(join(...stems), { c: (f) => (f.g % 7 === 3 || f.y < 0.35 ? '#3f3834' : '#c9c2b2'), v: 0.05, surf: 'bark' }), ...leaves(c, leaf, { round, sway: above(0.6, 0.035), v: 0.16 })];
 }
@@ -92,7 +92,7 @@ export function tundrabirch(v: number, l: Level): Prop {
 /** Pine of the high ridges: lightning has opened it from the top to the roots, and it goes on regardless. */
 export function stormpine(v: number, l: Level): Prop {
   const seed = 4400 + v * 13, h = 19, o = { h, girth: 0.56, from: 0.4, top: v === 2 ? 0.7 : 0.86, limbs: 10, reach: 0.27, rise: [0.05, 0.55] as const, crook: 0.95, sub: 1, lean: [0.14, 0.03] as const, bare: 0.42, cone: 0.45, flare: 1.1, droop: 0.08 }, b = bones(o, seed), r = mulberry32(seed + 5), c = crown(), leaf: Leaves = ['#22302c', '#3c5444', '#667a5c'], round: V3 = [b.mid[0], b.mid[1] - 3, b.mid[2]];
-  for (const t of b.tips) { if (t.dead && !(l === 2 && t.t > 0.5)) continue; puff(c, r, add(t.at, [0, 0.2, 0]), [1.5, 0.42, 1.2], { card: 'needles', n: l === 2 ? 2 : l ? 4 : 13, size: l ? 2.5 : 1.5, lay: 'flat', deep: 0.2 }); }
+  for (const t of b.tips) { if (t.dead ? !(l === 2 && t.t > 0.5 && !t.side) : l === 2 && t.side) continue; puff(c, r, add(t.at, [0, 0.2, 0]), [1.5, 0.42, 1.2], { card: 'needles', n: l === 2 ? 2 : l ? 3 : 13, size: l === 2 ? 3.4 : l ? 2.5 : 1.5, lay: 'flat', deep: 0.2 }); }
   if (l === 2) return [pole(h * o.top, 0.5, '#4a4440', h * 0.12), ...leaves(c, leaf, { round })];
   const top = b.trunk[b.trunk.length - 1]!, k = b.trunk[5]!, scar: Poly[] = [];
   // The split: pale heartwood in a strip down the weather side, and two horns where the top was.
