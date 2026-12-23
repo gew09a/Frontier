@@ -21,8 +21,8 @@ describe('the planter', () => {
     expect(own.reduce((n, c) => n + c.scatter.length + c.colliders.length, 0)).toBeGreaterThan(50);
     forgetCells();
     for (const [cx, cz] of cells) expect(orderCell(cx, cz)).toBe(true);
-    await expect.poll(() => cells.every(([cx, cz]) => cellIsKnown(cx, cz)), { timeout: 30_000, interval: 25 }).toBe(true);
-    expect(cells.map(([cx, cz]) => cellGround(cx, cz))).toEqual(own);
+    await expect.poll(() => said.length > 0 || cells.every(([cx, cz]) => cellIsKnown(cx, cz)), { timeout: 30_000, interval: 25 }).toBe(true);
     expect(said).toEqual([]);
+    expect(cells.map(([cx, cz]) => cellGround(cx, cz))).toEqual(own);
   }, 40_000);
 });
