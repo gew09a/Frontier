@@ -38,4 +38,5 @@ export * from './vale/things.ts';
 export * from './vale/wild.ts';
 export * from './continent/index.ts';
 export * from './dungeons/index.ts';
+export * from './dungeons/doors.ts';
 export * from './protocol/party.ts';

@@ -1,4 +1,4 @@
-import { CONTINENT, collisionForZone, type Built, type LandCollision } from '@frontier/shared';
+import { CONTINENT, collisionForZone, dungeonDoors, type Built, type LandCollision } from '@frontier/shared';
 
 /**
  * What one bumps into on the continent. One for the whole session: it works itself out around the player
@@ -7,7 +7,13 @@ import { CONTINENT, collisionForZone, type Built, type LandCollision } from '@fr
 let land: LandCollision | null = null;
 const watching = new Set<() => void>();
 
-export const landCollision = (): LandCollision => (land ??= collisionForZone(CONTINENT) as LandCollision);
+export function landCollision(): LandCollision {
+  if (land) return land;
+  land = collisionForZone(CONTINENT) as LandCollision;
+  // The fronts of the dungeons never change: the server puts them there when it starts.
+  for (const d of dungeonDoors()) land.put(d.key, d.built);
+  return land;
+}
 
 /**
  * Something was built, changed or (null) torn down. Call it when the message about it comes in, with the

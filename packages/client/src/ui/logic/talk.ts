@@ -43,6 +43,7 @@ export const SERVICE_TEXT: Readonly<Record<Service, { say: string; note: string 
   train: { say: 'Teach me', note: '' },
   rest: { say: 'A room for the night', note: `${Math.round((xpMult - 1) * 100)}% more experience from kills for ${Math.round(durationMs / 60_000)} minutes. Free` },
   travel: { say: 'Take me down the Dawnhold Road', note: 'Out of the vale, into Hollowdown' },
+  delve: { say: 'Drop me at the Drowned Abbey', note: 'A shortcut for trying things out. Only on servers that take commands' },
 };
 
 export const paragraphs = (text: string): string[] => text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);

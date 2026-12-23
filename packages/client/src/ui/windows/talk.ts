@@ -83,7 +83,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     all.forEach((r, i) => {
       const l = lines[i] ??= makeLine(i);
       if (r.t === 'service') {
-        dressRow(l.row, 'is-service', iconClass('sv', r.what), i === chosen);
+        dressRow(l.row, 'is-service', iconClass('sv', r.what === 'delve' ? 'travel' : r.what), i === chosen);
         l.row.name(SERVICE_TEXT[r.what].say); l.row.note(''); l.sub(serviceNote(r.what));
         return;
       }

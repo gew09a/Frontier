@@ -1,6 +1,7 @@
 import { mulberry32 } from '@frontier/shared';
 import { PAL } from '../../materials/palette.ts';
 import { block, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
+import { abbeyFront } from '../../env/kit/abbeyFront.ts';
 import type { CharacterDefinition } from '../body.ts';
 import { stillAnims } from '../clips/folk.ts';
 import type { ExtraBone, RigSpec } from '../rig.ts';
@@ -84,4 +85,7 @@ const exit: CharacterDefinition = {
   },
 };
 
-export const FIXTURE_BODIES: Readonly<Record<string, CharacterDefinition>> = { fixture_lever: lever, fixture_wheel: wheel, fixture_chest: chest, fixture_book: book, fixture_bell: bell, fixture_shrine: shrine, fixture_exit: exit };
+/** The front of a whole ruin, as something one can walk up to and use. World sway means something else on bodies, so it is dropped. */
+const abbeyDoor: CharacterDefinition = { ...still(), height: 6, radius: 2.2, rim: '#cfe9f2', build(b) { for (const { poly, paint: { sway: _sway, ...paint } } of abbeyFront()) if (!poly.uv) b.part('root', poly, paint); } };
+
+export const FIXTURE_BODIES: Readonly<Record<string, CharacterDefinition>> = { fixture_lever: lever, fixture_wheel: wheel, fixture_chest: chest, fixture_book: book, fixture_bell: bell, fixture_shrine: shrine, fixture_exit: exit, door_drowned_abbey: abbeyDoor };

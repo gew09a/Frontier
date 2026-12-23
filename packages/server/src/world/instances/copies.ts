@@ -1,4 +1,4 @@
-import { DUNGEONS, ZONES, isDungeon, mulberry32, siteById, type DungeonId, type ZoneId } from '@frontier/shared';
+import { DOORSTEP_M, DUNGEONS, ZONES, isDungeon, mulberry32, siteById, type DungeonId, type ZoneId } from '@frontier/shared';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { World } from '../../sim/world.ts';
 import { createZone, type Zone } from '../../sim/zone.ts';
@@ -89,8 +89,6 @@ function doorstep(w: World, dungeon: DungeonId, p: PlayerEntity): NonNullable<Pl
   if (site && p.zoneId === 'continent') return { zone: 'continent', x: site.x + Math.sin(site.yaw) * DOORSTEP_M, z: site.z + Math.cos(site.yaw) * DOORSTEP_M, yaw: site.yaw };
   return { zone: p.zoneId, x: p.move.x, z: p.move.z, yaw: p.move.yaw };
 }
-/** How far before the middle of the site people stand who come out. */
-export const DOORSTEP_M = 9;
 
 /** The way out of a copy. */
 export const wayOut = (w: World, p: PlayerEntity): { to: ZoneId; at: { x: number; z: number; yaw: number } | null } => {

@@ -13,8 +13,8 @@ import { closeShop, openShop } from './trade.ts';
 
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 
-export const servicesOf = (p: PlayerEntity, d: PersonDef): Service[] => [
-  ...(d.vendor ? ['trade' as const] : []), ...(d.trainer === p.classId ? ['train' as const] : []), ...(d.inn ? ['rest' as const] : []), ...(d.coach ? ['travel' as const] : []),
+export const servicesOf = (zone: Zone, p: PlayerEntity, d: PersonDef): Service[] => [
+  ...(d.vendor ? ['trade' as const] : []), ...(d.trainer === p.classId ? ['train' as const] : []), ...(d.inn ? ['rest' as const] : []), ...(d.coach ? ['travel' as const] : []), ...(d.coach && zone.delve ? ['delve' as const] : []),
 ];
 
 export function talkTo(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
@@ -23,7 +23,7 @@ export function talkTo(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
   // They look up. One conversation at a time is all anybody sees, so it does not matter who came first.
   e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
   const wrongTrainer = d.trainer && d.trainer !== p.classId, text = wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : d.lines[Math.floor(zone.now / 6000 + p.id) % d.lines.length]!;
-  p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, tales: talesAt(p, d.id), services: servicesOf(p, d) });
+  p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, tales: talesAt(p, d.id), services: servicesOf(zone, p, d) });
 }
 
 export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'abandon' | 'turnin', id: string): void {
@@ -45,7 +45,7 @@ export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'aban
 
 export function serve(zone: Zone, p: PlayerEntity, npc: number, what: Service): void {
   const e = personInReach(zone, p, npc), d = e?.person;
-  if (!e || !d || p.state === 'dead' || !servicesOf(p, d).includes(what)) return refuse(p, 'They cannot help you with that.');
+  if (!e || !d || p.state === 'dead' || !servicesOf(zone, p, d).includes(what)) return refuse(p, 'They cannot help you with that.');
   switch (what) {
     case 'trade': openShop(p, e.id, d.vendor!); return;
     case 'train': p.trainerOpen = e.id; p.outbox.push({ t: 'trainer', npc: e.id, open: true }); return;
@@ -59,6 +59,10 @@ export function serve(zone: Zone, p: PlayerEntity, npc: number, what: Service): 
       if (p.self.combat) return refuse(p, 'Not with that on your heels.');
       if (!zone.coach) return refuse(p, 'The road to Dawnhold is closed today.');
       zone.departures.push({ player: p, to: zone.coach.zone, at: zone.coach.at });
+      return;
+    case 'delve':
+      if (p.self.combat) return refuse(p, 'Not with that on your heels.');
+      if (zone.delve) zone.departures.push({ player: p, to: zone.delve, at: null });
   }
 }
 

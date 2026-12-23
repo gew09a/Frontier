@@ -68,7 +68,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('destroyItem'), uid: key }),
   z.strictObject({ t: z.literal('bank'), action: z.enum(['deposit', 'withdraw']), uid: key }),
   z.strictObject({ t: z.literal('quest'), action: z.enum(['accept', 'abandon', 'turnin']), questId: key }),
-  z.strictObject({ t: z.literal('service'), npc: id, what: z.enum(['trade', 'train', 'rest', 'travel']) }),
+  z.strictObject({ t: z.literal('service'), npc: id, what: z.enum(['trade', 'train', 'rest', 'travel', 'delve']) }),
   z.strictObject({ t: z.literal('trade'), action: z.enum(['buy', 'sell', 'buyback']), id: key, n: z.number().int().min(1).max(99).optional() }),
   z.strictObject({ t: z.literal('sellJunk') }),
   z.strictObject({ t: z.literal('train'), abil: key }),

@@ -7,7 +7,7 @@ export type PersonId =
   | 'alda' | 'hobb' | 'ysolde' | 'quillon' | 'tamsin' | 'borin' | 'greta' | 'posy' | 'nell' | 'wren' | 'pip'
   | 'odo' | 'marta' | 'jory' | 'hesk' | 'dunn' | 'elsbeth' | 'vane' | 'cassian' | 'silas' | 'bram';
 
-export type Service = 'trade' | 'train' | 'rest' | /** The coach to Dawnhold. */ 'travel';
+export type Service = 'trade' | 'train' | 'rest' | /** The coach to Dawnhold. */ 'travel' | /** Straight to a dungeon: only on servers that take dev commands. */ 'delve';
 /** Body to draw. The client knows these ids; see render/characters. */
 export type Look =
   | 'folk_reeve' | 'folk_sergeant' | 'folk_knight' | 'folk_magister' | 'folk_huntress' | 'folk_smith' | 'folk_armorer' | 'folk_innkeeper' | 'folk_grocer' | 'folk_priestess' | 'folk_child'

@@ -1,16 +1,19 @@
-import { DUNGEONS, DUNGEON_IDS, siteById } from '@frontier/shared';
+import { DUNGEONS, dungeonDoors, type DungeonId } from '@frontier/shared';
 import { createNpc } from '../../sim/entities.ts';
 import { addEntity, type Zone } from '../../sim/zone.ts';
 
-/** Every dungeon has a door in the open country, at its site. A door is a waystone that leads inside. */
+/** Every dungeon has a door in the open country, at its site. A door works like a waystone that leads inside. */
 export function addEntrances(zones: ReadonlyMap<string, Zone>): void {
   const land = zones.get('continent');
   if (!land) return;
-  for (const id of DUNGEON_IDS) {
-    const def = DUNGEONS[id], site = siteById(def.site);
-    if (!site) continue;
-    const e = createNpc(land.nextId(), 'waystone', def.name, null, site.x, site.z, site.yaw, land.collision, { to: { zone: id, at: null, prompt: `Enter ${def.name}` } });
-    e.radius = 1.6;
+  for (const d of dungeonDoors()) {
+    const def = DUNGEONS[d.id];
+    land.land?.put(d.key, d.built);
+    const e = createNpc(land.nextId(), 'waystone', def.name, null, d.x, d.z, d.yaw, land.collision, { body: `door_${d.id}`, to: { zone: d.id, at: null, prompt: `Enter ${def.name}` } });
+    e.radius = 2.2;
     addEntity(land, e);
   }
 }
+
+/** Only where dev commands are allowed: the coach in Larkwell goes straight to a dungeon as well, so that nobody has to walk there to try it. */
+export function openDelves(zones: ReadonlyMap<string, Zone>, to: DungeonId): void { const vale = zones.get('briarvale'); if (vale) vale.delve = to; }
