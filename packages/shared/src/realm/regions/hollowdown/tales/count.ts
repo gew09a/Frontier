@@ -30,7 +30,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Find the one who got away')],
   },
   moved_on: {
-    level: 12, name: 'One Short', giver: 'arthur', after: ['little'], minLevel: 10, weight: 1.3,
+    level: 11, name: 'One Short', giver: 'arthur', after: ['little'], minLevel: 10, weight: 1.3,
     text: 'They stop at Sodden Row. It\'s a camp, down by the water. They keep everybody there until there\'s enough for a wagon.\n\nI went and looked. I can see over things. There\'s a sergeant who counts them all, morning and night, and if it comes out one short then he takes it out on whoever\'s next in the row. So I couldn\'t get anybody out, do you see? It would have been somebody else.\n\nBut if there wasn\'t any sergeant.',
     wait: 'Wilf\'s got red hair. He\'ll say he\'s nineteen. He isn\'t.',
     done: 'They came by here! Thirty of them, all walking. I stood up. I frightened an old lady.\n\nWilf wasn\'t there. But there was a man who\'d been chained next to him, and he said "Tallow Keep". That\'s where all the stone men go. They\'ve got a wall to build.\n\nIt\'ll be a good wall. I\'m sorry. It will, though. We can\'t do a bad one.',
@@ -60,21 +60,21 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
 
   // ── One in ten: what it is like to live next door to it ──
   lambing: {
-    level: 10, name: 'The Lambing Light', giver: 'noakes', after: ['yan_tan'], minLevel: 9, weight: 1.2,
+    level: 9, name: 'The Lambing Light', giver: 'noakes', after: ['yan_tan'], minLevel: 8, weight: 1.2,
     text: 'See the hill to the west, with the post on it? My grandfather put that up. You lit it when the first ewe started, and they all came. Whoever they were, and whoever they weren\'t speaking to. Nobody slept for a week. I met my wife with my arm in a sheep.\n\nThere\'s a handful of the grey ones on it now. They light it when somebody goes out after dark. Last week it was for a lad and a girl from the lower farm.\n\nPut it out for me. I never thought I\'d ask anybody that.',
     wait: 'Come at it from the bracken side. My grandfather always meant to clear that bracken.',
     done: 'Dark. That\'s better. You can see the stars get up.\n\nWe\'ll want it again, come February. I\'ve told Rosamund who\'s to be asked. She said, "Even the Tansleys?" I said, it\'s not a party, girl. It\'s everybody. It was always everybody.',
     goals: [hold('lambing_beacon', 'The Lambing Beacon put out')], pay: { gear: ['head', 'wrists', 'back'] },
   },
   damp_beds: {
-    level: 11, name: 'The Beds Are Damp', giver: 'marsh', after: ['downriver'], minLevel: 9, weight: 1.2,
+    level: 10, name: 'The Beds Are Damp', giver: 'marsh', after: ['downriver'], minLevel: 9, weight: 1.2,
     text: 'They came in here in the autumn, four of them, from that camp at Ram\'s Loss. Beautiful manners. They paid. They asked who I\'d got staying, and I told them, why wouldn\'t I? And whoever\'d slept here on the Monday wasn\'t on the road on the Tuesday.\n\nI\'ve gone on letting the rooms, or they\'d know. But I tell everybody that the beds are damp. I\'ve had people walk out of here into the rain, thinking I\'m a slattern.\n\nIt\'s south-west, down past the willows. I\'d like to be asked who\'s staying by somebody who only wants to know.',
     wait: 'Don\'t sleep here tonight. No, I mean it, dear. The beds are damp.',
     done: 'I\'ve two in the front, and an old lady in the back with a parrot.\n\nShe said to me, "Is it dry?" and I said, "Madam, it\'s the driest bed in Hollowdown, I ironed it." And then I had to go and stand in the yard for a bit.',
     goals: [hold('rams_loss', 'The camp at Ram\'s Loss broken up')], pay: { gear: ['chest', 'waist', 'feet'] },
   },
   nine_glad: {
-    level: 11, name: 'Nine Glad People', giver: 'sorrel', after: ['downriver'], minLevel: 10, weight: 1.3,
+    level: 10, name: 'Nine Glad People', giver: 'sorrel', after: ['downriver'], minLevel: 9, weight: 1.3,
     text: 'They stood us in the street in a row, everybody over fifteen. A man came along and tapped every tenth one on the shoulder. Very lightly. It was like being asked to dance.\n\nMy Colin was ninth. I was glad. I want you to know that about me. I looked at the Hobley boy next to him, with that hand on his shoulder, and I was glad.\n\nHis mother still comes in. She has a half, and she sits where she always sat. He\'s at Thistle Levy, out east, past the mills. Fetch him home. I\'ve got to be able to take her glass.',
     wait: 'Dan Hobley. He\'s got a scar through his eyebrow. My Colin did that, with a gate, when they were six.',
     done: 'He walked in at ten past six with his boots round his neck. She\'d got her half in her hand.\n\nShe said, "You\'ve missed your tea."\n\nThirty years I\'ve kept this bar, and I\'ve never heard it so quiet. And then she looked round at me, over the top of him. And I took her glass, and she let me.',
