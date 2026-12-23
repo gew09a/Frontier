@@ -19,10 +19,10 @@ export const CUPS: Readonly<Record<string, TaleDraft>> = {
   },
   by_law: {
     level: 31, name: 'There Can\'t Be, by Law', giver: 'mirel', after: ['spilled'], minLevel: 29, weight: 1.5,
-    text: 'You haven\'t asked. Everybody does, in the end. "What is in it?" Well, it\'s stoneleaf. It drinks once in eleven years, and it keeps it. One squeezes.\n\nAnd I\'m out. I\'ve had an order from the Host, for four hundred, and they don\'t say please. It grows a little way north of here, and a good way to the west. One takes it by the root, and one ought to be polite about it. And I want honey, out of a dead tree in the northeast, or people make a face.\n\nI do rather hope that you won\'t tell anybody. I\'d have to say that there\'s water in it. And there can\'t be, by law.',
+    text: 'You haven\'t asked. Everybody does, in the end. "What is in it?" Well, it\'s stoneleaf. It drinks once in eleven years, and it keeps it. One squeezes.\n\nAnd I\'m out. I\'ve had an order from the Host, for four hundred, and they don\'t say please. It grows north of here, in two places, and a good way to the west. One takes it by the root, and one ought to be polite about it. And I want honey, out of a dead tree in the northeast, or people make a face.\n\nI do rather hope that you won\'t tell anybody. I\'d have to say that there\'s water in it. And there can\'t be, by law.',
     wait: 'By the root. If it goes limp in your hand, it\'s sulking. Say something nice.',
     done: 'That\'s a good one. That\'s a very old one. It\'ll have been my mother\'s rain, that.\n\nI\'ve put up forty. And I\'ve written to the Host. "I regret that I cannot fill your order. I find that there is water in it. It would have to be declared, in triplicate, by the cup, by whoever drinks it."\n\nThey sent a sergeant to say they\'d do without. He held the bottle as if it had bitten him.\n\nWould you like one? It\'s yours, you squeezed it. There\'s nothing in it.',
-    goals: [find('herb_7', 'Stoneleaf, in the north'), find('herb_3', 'Stoneleaf, in the west'), find('bees_2', 'Honey, so nobody makes a face')], pay: { gear: ['wrists', 'hands', 'neck'] },
+    goals: [find('herb_7', 'Stoneleaf, in the north'), find('herb_5', 'Stoneleaf, over by the reeds'), find('herb_3', 'Stoneleaf, in the west'), find('bees_2', 'Honey, so nobody makes a face')], pay: { gear: ['wrists', 'hands', 'neck'] },
   },
   one_cup_still: {
     level: 32, name: 'It\'s All One Cup', giver: 'lio', after: ['shrinking'], minLevel: 30, weight: 1.6,
@@ -47,10 +47,10 @@ export const CUPS: Readonly<Record<string, TaleDraft>> = {
   },
   one_says_it: {
     level: 34, name: 'One of Them Says It Back', giver: 'merle', after: ['hiccups'], minLevel: 31, weight: 1.5,
-    text: 'Nineteen years I wasn\'t to talk to anybody! And now I can, and I\'ve used them all up. They see me coming, and they go in.\n\nThere\'s date trees out west, on their own. They\'ve got names. And there\'s one, people say, that says thank you, if you pick any. I\'d like to know that! I\'d go and live there!\n\nAnd there\'s a bit of paper blown up against a rock, in the north. It\'s off that man who wrote down everybody that ever had a drink from him. Fetch me that. I\'d like to have something to read out. They can\'t go in if I start while they\'re eating.',
+    text: 'Nineteen years I wasn\'t to talk to anybody! And now I can, and I\'ve used them all up. They see me coming, and they go in.\n\nThere\'s date trees out west, with names. And there\'s one that says thank you, if you pick any. I\'d go and live there!\n\nAnd there\'s a boat, past the last house, out in the sand with her oars in. I rowed for nineteen years, I\'d like to know that she\'s all right.\n\nAnd there\'s a bit of paper blown up against a rock, in the north. It\'s off that man who wrote down everybody that ever had a drink from him. Fetch me that. I\'d like to have something to read out. They can\'t go in if I start while they\'re eating.',
     wait: 'You\'ve to say it first. "Thank you." Out loud. And then wait.',
     done: 'Did it? Did it say it? Or was it more of a rustle?\n\nNo. Don\'t tell me. I\'m going to go and ask it myself. I\'ll take a rug.\n\n"The man on foot gave it to him, as he had fallen off. He says that this makes them quits." Quits! With a camel driver! Oh, I like that. I read it to them over the soup, and nobody went in. Gran said, "Read the bit with the camel driver again."\n\nI\'m to do it every Thursday. They\'ve put a chair out.',
-    goals: [find('fruit_5', 'The trees with names'), find('page_2', 'The paper in the north')], pay: { gear: ['shoulders', 'ring', 'legs'] },
+    goals: [find('fruit_5', 'The trees with names'), find('page_2', 'The paper in the north'), find('wreck_2', 'A boat with her oars in')], pay: { gear: ['shoulders', 'ring', 'legs'] },
   },
   day_shift: {
     level: 34, name: 'Not Now, I\'m Working', giver: 'nila', after: ['light_on'], minLevel: 31, weight: 1.5,
@@ -58,5 +58,19 @@ export const CUPS: Readonly<Record<string, TaleDraft>> = {
     wait: 'Tell him I\'m sorry. Tell him that I had a king under each arm.',
     done: 'Hats? It\'s about the budget for hats?\n\nTwo years! I\'ve lain awake over that! I thought that it was from his mother.\n\nAnd you can see all of it? From up there? The Pan, and the road, and the Row, right out to where it goes blue? What\'s blue?\n\nHuh. It looks like that. I go through there every night, and I\'d thought that it was black.\n\nI\'m going to stop up, one morning. I\'ll take a stool. Don\'t you tell anybody. I\'m supposed to work nights.',
     goals: [find('courier_1', 'The man with the letter'), find('view_9', 'The view from the rock')], pay: { gear: ['feet', 'weapon', 'trinket'] },
+  },
+  thought_better: {
+    level: 31, name: 'Thought Better of It', giver: 'senna', after: ['sold_on'], minLevel: 29, weight: 1.4,
+    text: 'There\'s only one other thing that does what I do. It comes down out of the sky, and it points at something, and that\'s that. It hasn\'t been here for a hundred and ninety years.\n\nBut where it did come down it left glass. You find it in the sand, like a root. I use it to teach with. It\'s what it looks like when somebody very strong has had second thoughts.\n\nI\'m down to my last one. There\'s some by the Quay, and there\'s some out west. And on your way there\'s an old king, up to his chin, who asks people things. Would you ask him what it was like? He\'ll have been standing there.',
+    wait: 'Dig round it. Don\'t pull. It\'s been one piece for longer than anybody I know.',
+    done: 'Look at that. You see where it was going? Straight down, and it meant it. And then there, about as deep as my arm, it\'s turned aside.\n\nThere was something under it. There was something down there, and it saw it, at the last moment, and it went round.\n\nI give one of these to every pupil, when they leave me. They ask what it\'s for. I tell them it\'s so that they\'ve got something in their pocket to hold on to, just before.\n\nHe said "nothing"? The king? Well. He\'d know.',
+    goals: [find('ore_7', 'Storm glass, by the Quay'), find('ore_1', 'Storm glass, in the west'), find('riddle_1', 'The king up to his chin')], pay: { gear: ['offhand', 'trinket', 'hands'] },
+  },
+  late_not_dead: {
+    level: 32, name: 'Late and Not Dead', giver: 'tahl', after: ['in_step'], minLevel: 30, weight: 1.5,
+    text: 'I had a band once. I told you. Nine of them, with a drum. I was in front. I\'d said walk, walk, stop, and they were laughing, and they did it all together, for a joke.\n\nThere\'s a tree, east of the Awning, with rags on. You tie one on, and you say what you want. I did that, the first year. I\'ve not been past it since. I go round.\n\nWould you look if it\'s still up? It\'s a bit of red sash. And there\'s a rock, further south, where you can see all of the road at once. You might look down it for me, while you\'re there. I know. But you might look.',
+    wait: 'Walk, walk, stop. Even you. You\'ve got careless.',
+    done: 'It\'s still up. And what\'s it say? No, it doesn\'t say anything. It\'s a sash.\n\n"Let him be late and not dead." That\'s somebody else\'s? Next to mine?\n\nSo there\'s two of us who\'ve stood there. I\'d thought that they\'d all be for rain.\n\nYou looked down the road, and there was nobody. No. I know. But there were tracks? One, and one, and then a gap?\n\nThat\'s somebody who walks right. I don\'t know who it is. But that\'s somebody that somebody\'s taught.',
+    goals: [find('ribbons_1', 'A red sash, still up'), find('view_5', 'All of the road at once')], pay: { gear: ['neck', 'feet', 'back'] },
   },
 };

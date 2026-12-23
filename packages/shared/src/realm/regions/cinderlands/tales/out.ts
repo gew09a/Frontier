@@ -38,4 +38,11 @@ export const OUT: Readonly<Record<string, TaleDraft>> = {
     done: '"I asked what the four hundred are for. The foreman said, Small ones."\n\nRight.\n\nAnd then he got up, and he fetched a bucket.\n\nThere\'s no name on it? Nor on the stone? "He could make anything. He would not." So that\'s two of them, then. There\'s one who wouldn\'t, and there\'s one who did, and then he stopped.\n\nI\'ve told the lads. We had our hats off, all along the ridge, toward the gap. Nat says you can see a star through it.',
     goals: [find('page_1', 'The first report'), find('bones_1', 'The great big ribs'), find('grave_2', 'The forge man\'s stone'), find('page_5', 'The last sum he did')], pay: { gear: ['head', 'chest', 'offhand'] },
   },
+  thursday_boat: {
+    level: 44, name: 'The Thursday Boat', giver: 'edda', after: ['supper'], minLevel: 41, weight: 1.5,
+    text: 'One up, two up. I\'ve a customer that I can\'t make out. She\'s got a hut, out on the northeast point, all by herself. And every spring she has forty foot of rope off me, and it\'s to tie herself on with. "So that I don\'t get carried away," she says. "When I wave."\n\nHe\'s on the Thursday boat, she says. There\'s no Thursday boat! There\'s no water, out there! There\'s steam!\n\nIt\'s time for her rope, and I\'ve not seen her. Would you take it up? And there\'s a yellow vent on the way. Get me a bit of that, it keeps the moth out. I\'m not worried. It\'s only that it\'s a Friday.',
+    wait: 'Mrs. Gullwright. She\'ll ask if you\'ve seen a flag. Just say that you weren\'t looking.',
+    done: 'She\'s all right? And you stood there with her? On the edge?\n\nAnd something waved?\n\nYou\'re not having me on. From side to side, like that. In the steam. Like somebody who\'s been at it for years, and his arm\'s tired.\n\nI\'m not going to think about that. I\'ve got ladders to do.\n\nI\'ll take it up to her myself, next year. I\'ll take eighty foot. It comes cheaper by the eighty. And then there\'d be enough for two to tie on.',
+    goals: [find('ore_1', 'A bit of the yellow vent'), find('hermit_2', 'Mrs. Gullwright\'s rope')], pay: { gear: ['waist', 'hands', 'ring'] },
+  },
 };
