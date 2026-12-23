@@ -6,6 +6,8 @@ import { BIOME_GROWTH, CELL_M, growthDef, newBiomeMix, patches, type BiomeId, ty
  */
 /** Side of a square of the inner and the outer ring, metres. */
 export const NEAR_M = 256, FAR_M = 1024;
+/** Points along a square in the picture of what lies in the shade. */
+export const SHADE_N = 192;
 /** Metres between two groves, before they are shaken. */
 export const GROVE_STEP = 21;
 export const NEAR_ROOM = 1400, FAR_ROOM = Math.ceil(FAR_M / GROVE_STEP + 1) ** 2;
@@ -19,10 +21,12 @@ export interface Planted {
   what: Uint8Array;
   /** Groves only: the height there as the ground is drawn further off, on squares of 32 and of 64 metres. `at` has the one of 16. */
   foot: Float32Array;
+  /** Single trees only: how dark it is on the ground under them, SHADE_N points a side. Real shadows end where the player's surroundings do. */
+  shade: Uint8Array;
   count: number; lo: number; hi: number;
   subjects: Subject[];
 }
-export const newPlanted = (far: boolean): Planted => ({ at: new Float32Array((far ? FAR_ROOM : NEAR_ROOM) * 4), what: new Uint8Array((far ? FAR_ROOM : NEAR_ROOM) * 4), foot: new Float32Array(far ? FAR_ROOM * 2 : 2), count: 0, lo: 0, hi: 0, subjects: [] });
+export const newPlanted = (far: boolean): Planted => ({ at: new Float32Array((far ? FAR_ROOM : NEAR_ROOM) * 4), what: new Uint8Array((far ? FAR_ROOM : NEAR_ROOM) * 4), foot: new Float32Array(far ? FAR_ROOM * 2 : 2), shade: new Uint8Array(far ? 1 : SHADE_N * SHADE_N), count: 0, lo: 0, hi: 0, subjects: [] });
 
 /** From how many metres on this is a card, in whole fours. 0: too low for one, it is simply gone by then. */
 export const cardFrom = (p: ScatterProp): number => (p.h > 17 ? 152 : p.h > 9 ? 124 : p.h > 5 ? 104 : p.h > 3 ? 92 : 0);
@@ -64,6 +68,21 @@ export function* plantNear(land: PlantLand, trees: TreesOf, i: number, j: number
       let s = known.get(key);
       if (s === undefined) { s = out.subjects.push({ kind: p.kind, variant }) - 1; known.set(key, s); }
       put(out, p.x, heightFor(land, p.x, p.z) - 0.12, p.z, p.s, p.h, s, p.seed & 255, 176 + ((p.seed >> 8) % 48), from);
+    }
+    yield 0;
+  }
+  // Under every tree, and under those next door whose crowns reach over.
+  const { shade } = out, m = NEAR_M / SHADE_N, x0 = i * NEAR_M, z0 = j * NEAR_M;
+  shade.fill(0);
+  for (let b = -1; b <= per; b++) {
+    for (let a = -1; a <= per; a++) for (const p of trees(i * per + a, j * per + b)) {
+      if (p.h < 3) continue;
+      const r = Math.min(10, 1.4 + p.h * 0.24), u = (p.x - x0) / m - 0.5, v = (p.z - z0) / m - 0.5, w = r / m, dark = p.h > 9 ? 235 : 190;
+      for (let q = Math.max(0, Math.ceil(v - w)); q <= Math.min(SHADE_N - 1, Math.floor(v + w)); q++) for (let t = Math.max(0, Math.ceil(u - w)); t <= Math.min(SHADE_N - 1, Math.floor(u + w)); t++) {
+        const d = ((t - u) ** 2 + (q - v) ** 2) / (w * w), o = q * SHADE_N + t;
+        // Two crowns over one spot: darker than under either, never black.
+        if (d < 1) shade[o] = 255 - ((255 - shade[o]!) * (255 - dark * (1 - d) ** 1.5)) / 255;
+      }
     }
     yield 0;
   }

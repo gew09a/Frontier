@@ -12,7 +12,7 @@ import { createLabour, doTask, type FromWorker, type ToWorker } from '../src/ren
 import { createModels } from '../src/render/env/continent/models.ts';
 import { createBuiltView } from '../src/render/env/continent/built.ts';
 import { createMoodMix } from '../src/render/env/continent/moods.ts';
-import { newPlanted, plantFar, plantNear } from '../src/render/env/continent/planting.ts';
+import { NEAR_M, SHADE_N, newPlanted, plantFar, plantNear } from '../src/render/env/continent/planting.ts';
 import { createSelection, reachOf } from '../src/render/env/continent/select.ts';
 import { createTerrain } from '../src/render/env/continent/terrain.ts';
 import { createWorkshop } from '../src/render/env/continent/workshop.ts';
@@ -195,6 +195,13 @@ describe('the whole scenery', () => {
 });
 
 describe('woods as cards', () => {
+  it('it is dark under a tree and nowhere else, and a crown reaches over into the square next door', () => {
+    const one = { kind: 'oak' as const, x: 255, z: 100, yaw: 0, s: 1, seed: 7, r: 1, h: 25 }, trees = (cx: number, cz: number) => (cx === 3 && cz === 1 ? [one] : []), at = (a: Uint8Array, x: number, z: number): number => a[Math.floor((z / NEAR_M) * SHADE_N) * SHADE_N + Math.floor((x / NEAR_M) * SHADE_N)]!;
+    const here = finish(plantNear(PRACTICE_LAND, trees, 0, 0, newPlanted(false))), there = finish(plantNear(PRACTICE_LAND, trees, 1, 0, newPlanted(false)));
+    expect(here.count).toBe(1); expect(there.count).toBe(0);
+    expect(at(here.shade, 254, 100)).toBeGreaterThan(180); expect(at(here.shade, 200, 100)).toBe(0);
+    expect(at(there.shade, 1, 100)).toBeGreaterThan(100); expect(at(there.shade, 40, 100)).toBe(0);
+  });
   it('groves stand on the ground as it is drawn that far away', () => {
     const land = PRACTICE_LAND, out = finish(plantFar(land, -3, 1, newPlanted(true))), chunk = newArrays(), id = chunkAt(4, -3 * 1024 + 1, 1025), [x0, z0, cell] = corner(id);
     expect(out.count).toBeGreaterThan(20);
