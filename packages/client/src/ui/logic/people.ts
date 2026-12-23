@@ -1,9 +1,10 @@
 import { PEOPLE, PERSON_IDS, zoneOfPerson, type PlaceId, type ZoneId, type ClassId, type PersonDef, type PersonId } from '@frontier/shared';
+import { signOfShop } from './goodArt.ts';
 import { markOver, type TaleLog } from './tales.ts';
 
 /** What somebody is there for, as a sign: their wares, their school, their coach. '' for those who only live there. */
 export function signOfPerson(p: PersonDef, mine: ClassId | null): string {
-  if (p.vendor) return p.vendor;
+  if (p.vendor) return signOfShop(p.vendor, (id) => !id.includes(':'));
   if (p.trainer) return p.trainer === 'all' || p.trainer === mine || mine === null ? 'train' : '';
   if (p.inn) return 'rest';
   return p.coach || p.stable ? 'travel' : '';

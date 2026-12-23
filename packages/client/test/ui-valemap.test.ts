@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AREA_IDS, VALE_BOUNDS, areaReach, AREAS, LAKE, PERSON_IDS, TOWN, VALE_STRUCTURES } from '@frontier/shared';
+import { AREA_IDS, VALE_BOUNDS, areaReach, AREAS, LAKE, VALE_PERSON_IDS as PERSON_IDS, TOWN, VALE_STRUCTURES } from '@frontier/shared';
 import { drawBuildings } from '../src/ui/map/buildings.ts';
 import { areaOf, contours, smoothLoop } from '../src/ui/map/contour.ts';
 import { areaAtGoal, areaPoint, fogRing, isKeptFree, namePoint, peaks, personPoint, spread, townsfolk, toVale, VALE_H, VALE_W, washOf } from '../src/ui/map/valeGeometry.ts';

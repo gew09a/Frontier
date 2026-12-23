@@ -24,7 +24,7 @@ const scorpionPlan = (k: number): CrawlerPlan => { const y = 0.62 * k; return {
   legs: [{ x: 0.26 * k, y, z: 0.3 * k, yaw: 0.8, reach: 0.78 * k, a: 0.42 * k, b: 0.38 * k, c: 0.36 * k }, { x: 0.28 * k, y, z: 0.14 * k, yaw: 1.3, reach: 0.82 * k, a: 0.44 * k, b: 0.4 * k, c: 0.38 * k }, { x: 0.28 * k, y, z: -0.03 * k, yaw: 1.8, reach: 0.84 * k, a: 0.45 * k, b: 0.4 * k, c: 0.38 * k }, { x: 0.25 * k, y, z: -0.2 * k, yaw: 2.35, reach: 0.9 * k, a: 0.47 * k, b: 0.42 * k, c: 0.4 * k }],
 }; };
 const bones = (k: number, p: CrawlerPlan): readonly ExtraBone[] => { const [y, z] = p.abdomen, c = p.claw!, hy = c.y - c.a - c.b; return [
-  ...TAIL.map((t, i): ExtraBone => ({ name: `tail${i}`, parent: i ? `tail${i - 1}` : 'spine', pos: [0, y + 0.05 * k, z - 0.66 * k - i * 0.27 * k], drive: { k: 'curl', rest: t.rest, strike: t.strike, dead: i === 0 ? 0.3 : 0.12, sway: 0.05 } })),
+  ...TAIL.map((t, i): ExtraBone => ({ name: `tail${i}`, parent: i ? `tail${i - 1}` : 'spine', pos: [0, y + 0.05 * k, z - 0.66 * k - i * 0.27 * k], drive: { k: 'curl', rest: t.rest, strike: t.strike, dead: i === 0 ? -0.16 : i % 2 ? 0.1 : -0.04, sway: 0.05 } })),
   { name: 'pinchR', parent: 'handR', pos: [-c.x, hy + 0.05 * k, c.z + 0.26 * k], drive: { k: 'jaw' } }, { name: 'pinchL', parent: 'handL', pos: [c.x, hy + 0.05 * k, c.z + 0.26 * k], drive: { k: 'jaw' } },
 ]; };
 function scorpionBody(b: Body, p: CrawlerPlan, k: number, c: Shell): void {
@@ -42,12 +42,12 @@ function scorpionBody(b: Body, p: CrawlerPlan, k: number, c: Shell): void {
 }
 const S1 = scorpionPlan(1.1), S2 = scorpionPlan(2.1);
 export const scorpion: CharacterDefinition = {
-  rig: planSpec(S1, bones(1.1, S1)), anim: pincerAnims(0.9, { sting: true, down: 0.36, slow: 0.9 }), height: 1.35, radius: 0.85, rim: '#ffe0b0', rimStrength: 0.8, muzzle: { bone: 'tail5', at: [0, 0.2, -0.4] }, glows: [],
+  rig: planSpec(S1, bones(1.1, S1)), anim: pincerAnims(0.9, { sting: true, down: 0.36, claws: 0.06, slow: 0.9 }), height: 1.6, radius: 0.85, rim: '#ffe0b0', rimStrength: 0.8, muzzle: { bone: 'tail5', at: [0, 0.2, -0.4] }, glows: [],
   build(b) { scorpionBody(b, S1, 1.1, { top: '#8f5f34', side: '#b9854c', under: '#e0bd84', tip: '#33211f', joint: '#6b4428' }); b.part('hips', join(...[-1, 0, 1].flatMap((i) => [-1, 1].map((s) => tube([[0, 0.222, 0.05 + i * 0.1], [s * 0.14, 0.2, i * 0.13], [s * 0.25, 0.12, i * 0.16]], [0.006, 0.013, 0.004], 4)))), { c: '#5b3a26', line: 0 }); },
 };
 /** It nested in a king. The gold came off on the way out, and stayed on. */
 export const scorpionGiant: CharacterDefinition = {
-  rig: planSpec(S2, bones(2.1, S2)), anim: pincerAnims(1.75, { sting: true, down: 0.7, slow: 1.25 }), height: 2.6, radius: 1.6, rim: '#cfe0ff', rimStrength: 0.9, muzzle: { bone: 'tail5', at: [0, 0.4, -0.8] }, glows: [],
+  rig: planSpec(S2, bones(2.1, S2)), anim: pincerAnims(1.75, { sting: true, down: 0.7, claws: 0.18, slow: 1.25 }), height: 2.85, radius: 1.6, rim: '#cfe0ff', rimStrength: 0.9, muzzle: { bone: 'tail5', at: [0, 0.4, -0.8] }, glows: [],
   build(b) {
     const k = 2.1; scorpionBody(b, S2, k, { top: '#2e3040', side: '#454a62', under: '#7a6a72', tip: '#d9a03c', joint: '#8a6a34' }); const gold: Paint = { c: (f) => (f.g % 5 === 0 ? '#a87a2c' : '#e0ab45'), v: 0.1, top: 0.28 }, lapis: Paint = { c: '#3f7fd0', glow: 0.3, v: 0.08 };
     for (let i = 0; i < 5; i++) { const t = i / 5; b.part('spine', join(xf(block((0.3 - t * 0.12) * k, 0.03 * k, 0.07 * k, { bev: 0.01 * k }), { p: [0, (0.17 - t * 0.045) * k, (-0.06 - i * 0.135) * k], r: [0.06, 0, 0] })), gold); b.part('spine', xf(rock(mulberry32(i), 0.028 * k, { detail: 0, cuts: 0, squash: [1, 0.5, 1] }), { p: [0, (0.19 - t * 0.045) * k, (-0.06 - i * 0.135) * k] }), lapis); }
@@ -61,7 +61,7 @@ const BP: CrawlerPlan = { k: 'crawler', body: [0.62, 0], abdomen: [0.68, -0.1], 
 /** Grave beetle. Rolls things home. It is not particular whose they were, or whether they were finished. */
 export const beetle: CharacterDefinition = {
   rig: planSpec(BP, [{ name: 'mand', parent: 'head', pos: [0, 0.54, 0.62], drive: { k: 'jaw' } }, { name: 'feelR', parent: 'head', pos: [-0.13, 0.68, 0.6], drive: { k: 'twitch', amount: 0.6, rate: 2.1 } }, { name: 'feelL', parent: 'head', pos: [0.13, 0.68, 0.6], drive: { k: 'twitch', amount: 0.6, rate: 2.6 } }, { name: 'charm', parent: 'head', pos: [0, 1.1, 1.02], drive: { k: 'hang', stiff: 26, swing: 0.2 } }]),
-  anim: gougeAnims(0.9, { down: 0.92 }), height: 1.2, radius: 0.85, rim: '#bff2e6', rimStrength: 1, muzzle: { bone: 'head', at: [0, 0.2, 0.4] }, glows: [],
+  anim: gougeAnims(0.9, { down: 1.36 }), height: 1.2, radius: 0.85, rim: '#bff2e6', rimStrength: 1, muzzle: { bone: 'head', at: [0, 0.2, 0.4] }, glows: [],
   build(b) {
     const c: Shell = { top: '#2a6a6c', side: '#234a5a', under: '#6a5648', tip: '#1d1a24', joint: '#7a5a34' }, wing: Paint = { v: 0.12, top: 0.34, c: (f) => (f.ny > 0.7 ? '#4fa896' : f.g % 9 === 0 ? '#6a4f8a' : f.ny > 0.2 ? '#2f7f7c' : '#27506a') }, gold: Paint = { c: '#d9a03c', v: 0.1, top: 0.28 }; legs(b, BP, c, 1.5);
     b.part('hips', trunk([{ z: -0.5, y: -0.06, w: 0.3, h: 0.16 }, { z: -0.1, y: -0.08, w: 0.44, h: 0.2 }, { z: 0.36, y: -0.04, w: 0.34, h: 0.18 }], 10), { c: c.under, v: 0.1 });

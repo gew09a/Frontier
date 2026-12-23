@@ -65,12 +65,14 @@ function boneBody(b: Body): void {
   b.part('spine', join(xf(rock(mulberry32(9), 0.2, { detail: 1, cuts: 0, rough: 0.2, squash: [0.9, 1.1, 1.3] }), { p: [0, 0.02, 0.55] }), ...[0, 1, 2, 3].map((i) => horn([[0.1 * Math.cos(i * 1.7), 0.08, 0.55 + 0.14 * Math.sin(i * 1.7)], [0.14 * Math.cos(i * 1.7 + 0.5), 0.26, 0.5 + 0.16 * Math.sin(i * 1.7)], [0.08 * Math.cos(i * 1.7 + 1), 0.46, 0.42 + 0.1 * Math.sin(i * 1.7)]], 0.07, 4))), { c: COLD_DEEP, glow: 0.9, v: 0, top: 0, line: 0 });
   b.part('hips', join(...[-1, 1].map((d) => xf(loft([{ y: -0.24, rx: 0.05, rz: 0.1 }, { y: -0.02, rx: 0.07, rz: 0.2 }, { y: 0.24, rx: 0.045, rz: 0.26, z: -0.06 }, { y: 0.32, rx: 0.02, rz: 0.12, z: -0.1 }], { n: 7 }), { p: [d * 0.27, 0.1, -0.02], r: [0, 0, -d * 0.42] }))), BONE);
   // The bands, and the links nobody took off.
-  const band = (z: number, r: number, bone: string, chainAt: V3, n: number): void => {
+  const band = (z: number, rx: number, rz: number, lift: number, bone: string, chainAt: V3, n: number): void => {
     const s = t.at(z), a = t.at(z - 0.05), e = t.at(z + 0.05), tilt = Math.atan2(e.y - a.y, e.z - a.z);
-    b.part('root', xf(join(loft([{ y: -0.09, rx: s.w * r, rz: s.h * r }, { y: 0.09, rx: s.w * r, rz: s.h * r }], { n: 12, arc: [0.02, 6.26], thick: 0.035 }), ...Array.from({ length: 6 }, (_, i) => { const q = (i / 6) * Math.PI * 2; return xf(rock(mulberry32(i), 0.05, { detail: 0, cuts: 0 }), { p: [Math.sin(q) * s.w * r, 0, Math.cos(q) * s.h * r] }); })), { r: [Math.PI / 2 - tilt, 0, 0], p: [0, s.y, z] }), RUST, t.w);
+    b.part('root', xf(join(loft([{ y: -0.09, rx, rz }, { y: 0.09, rx, rz }], { n: 12, arc: [0.02, 6.26], thick: 0.035 }), ...Array.from({ length: 6 }, (_, i) => { const q = (i / 6) * Math.PI * 2; return xf(rock(mulberry32(i), 0.05, { detail: 0, cuts: 0 }), { p: [Math.sin(q) * rx, 0, Math.cos(q) * rz] }); })), { r: [Math.PI / 2 - tilt, 0, 0], p: [0, s.y + lift, z] }), RUST, t.w);
     b.part(bone, join(...Array.from({ length: n }, (_, i) => xf(tube(Array.from({ length: 7 }, (_, q): V3 => { const w = (q / 6) * Math.PI * 2; return [Math.cos(w) * 0.045, Math.sin(w) * 0.075, 0]; }), [0.018, 0.018, 0.018, 0.018, 0.018, 0.018, 0.018], 4), { p: [chainAt[0], chainAt[1] - i * 0.115, chainAt[2]], r: [0, i % 2 ? Math.PI / 2 : 0, 0] }))), RUST);
   };
-  band(1.32, 1.24, 'chain0', [0, 0, 0], 5); band(-0.02, 1.07, 'chain1', [0, 0, 0], 4);
+  const neck = t.at(1.4), ribs = t.at(-0.02);
+  // The collar was forged when there was still flesh under it; it has slid down on to the bones.
+  band(1.4, 0.23, 0.25, neck.h * 0.4, 'chain0', [0, 0, 0], 5); band(-0.02, ribs.w * 1.07, ribs.h * 1.07, 0, 'chain1', [0, 0, 0], 4);
   b.sides((d, n) => {
     for (const fore of [false, true]) {
       const l = fore ? WYRM.fore : WYRM.hind, names = fore ? [`arm${n}`, `fore${n}`, `hand${n}`, `toeF${n}`] : [`leg${n}`, `shin${n}`, `foot${n}`, `toe${n}`];
@@ -85,7 +87,7 @@ function boneBody(b: Body): void {
 }
 export const boneDragon: CharacterDefinition = {
   rig: planSpec(WYRM, [...WYRM_EXTRAS,
-    { name: 'chain0', parent: 'chest', pos: [0, 1.55, 1.34], drive: { k: 'cloth', stiff: 30, lift: 0.05, back: 0, min: -0.6, max: 0.9, wag: 0.12 } }, { name: 'chain1', parent: 'spine', pos: [0.2, 1.1, 0.0], drive: { k: 'cloth', stiff: 34, lift: 0.05, back: 0, min: -0.6, max: 0.9, wag: 0.1 } }]),
+    { name: 'chain0', parent: 'chest', pos: [0, 2.03, 1.42], drive: { k: 'cloth', stiff: 30, lift: 0.05, back: 0, min: -0.6, max: 0.9, wag: 0.12 } }, { name: 'chain1', parent: 'spine', pos: [0.2, 1.1, 0.0], drive: { k: 'cloth', stiff: 34, lift: 0.05, back: 0, min: -0.6, max: 0.9, wag: 0.1 } }]),
   anim: { ...wyrmAnim, idle: { breath: 0.4, rate: 0.8, sway: 1.1 } }, size: 1.8, height: 3.4, radius: 1.3, reach: 4.2, rim: '#b4f0e0', rimStrength: 1.0, castTint: COLD_DEEP, glows: ['glowM'], muzzle: { bone: 'head', at: [0, -0.05, 0.95] },
   build: boneBody,
 };

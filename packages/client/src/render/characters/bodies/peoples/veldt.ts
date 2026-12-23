@@ -3,6 +3,7 @@ import { PAL } from '../../../materials/palette.ts';
 import { block, cloth, join, loft, rock, tube, warp, xf, type Facet, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { toGrip, type Body, type CharacterDefinition } from '../../body.ts';
 import { mountedAnims } from '../../clips/monsters/mounted.ts';
+import { laid } from '../../clips/monsters/lie.ts';
 import { castGlow, eyes, fist, horn, limb } from '../../parts.ts';
 import type { BeastLeg } from '../../plans.ts';
 import type { RiderPlan } from '../../plansMore.ts';
@@ -66,7 +67,7 @@ const FOE = { rim: '#ffe7b0', rimStrength: 0.8, glows: [] as string[], height: 2
 
 const LANCE = rig([strip('pennon', 'handR', [-0.31, 1.18, 1.9], { stiff: 16, flutter: 3, lift: 0.14, back: 0.3 }), strip('flag', 'hips', [-0.24, 2.1, -1.0], { stiff: 14, flutter: 3, lift: 0.14, back: 0.4 })]);
 export const veldtLancer: CharacterDefinition = {
-  ...FOE, rig: LANCE, anim: mountedAnims(LANCE, { arms: 'lance' }), muzzle: { bone: 'handR', at: [0, 0, 1.6] },
+  ...FOE, rig: LANCE, anim: laid(mountedAnims(LANCE, { arms: 'lance' }), 0.16), muzzle: { bone: 'handR', at: [0, 0, 1.6] },
   build(b) {
     const c: Look = { coat: '#b98a4e', back: '#8a6238', pale: '#e3cfa0', dark: '#5a3f2c', cloth: '#9c3a2c', trim: '#e0b04a' }; saighe(b, c, 1); household(b, c, true);
     // Lamellar of horn, laced red.
@@ -82,7 +83,7 @@ export const veldtLancer: CharacterDefinition = {
 const HAND = 1.86 - 0.68;
 const ARCH = rig([{ name: 'string', parent: 'handL', pos: [0.31, HAND + 0.2, 0.46], drive: { k: 'string', axis: 'y', pull: 1 } }, { name: 'arrow', parent: 'handL', pos: [0.31, HAND + 0.2, 0.46], drive: { k: 'none' } }]);
 export const veldtArcher: CharacterDefinition = {
-  ...FOE, rig: ARCH, anim: mountedAnims(ARCH, { arms: 'bow' }), muzzle: { bone: 'handL', at: [0, 0, 0.1] },
+  ...FOE, rig: ARCH, anim: laid(mountedAnims(ARCH, { arms: 'bow' }), 0.16), muzzle: { bone: 'handL', at: [0, 0, 0.1] },
   build(b) {
     const c: Look = { coat: '#a58560', back: '#6f5740', pale: '#dccdaa', dark: '#443530', cloth: '#3f6f73', trim: '#e6d3a0' }; saighe(b, c, 0.72); household(b, c, false);
     // Travelling robe, one arm out of the sleeve.
@@ -100,7 +101,7 @@ export const veldtArcher: CharacterDefinition = {
 };
 const SING = rig([strip('beads', 'handR', [-0.31, 1.18, 1.2], { stiff: 18, flutter: 2 }), { name: 'glowH', parent: 'handR', pos: [-0.31, 1.18, 1.36], drive: { k: 'glow' } }, strip('veil', 'head', [0, 2.3, 0.4], { stiff: 22, back: 0.16, flutter: 1.6 })]);
 export const veldtSinger: CharacterDefinition = {
-  ...FOE, rig: SING, height: 2.7, anim: mountedAnims(SING, { arms: 'staff' }), rim: '#ffe9a8', rimStrength: 1, muzzle: { bone: 'handR', at: [0, 0, 1.3] }, glows: ['glowH', 'glowL'], castTint: '#ffc65a',
+  ...FOE, rig: SING, height: 2.7, anim: laid(mountedAnims(SING, { arms: 'staff' }), 0.16), rim: '#ffe9a8', rimStrength: 1, muzzle: { bone: 'handR', at: [0, 0, 1.3] }, glows: ['glowH', 'glowL'], castTint: '#ffc65a',
   build(b) {
     const c: Look = { coat: '#cbb48c', back: '#a58a62', pale: '#f0e6cc', dark: '#7a604a', cloth: '#6c4a6f', trim: '#e6b04a' }; saighe(b, c, 1.36); household(b, c, false);
     b.part('chest', loft([{ y: 0.3, rx: 0.33, rz: 0.27, z: 0.05 }, { y: 0.48, rx: 0.33, rz: 0.25, z: 0.055 }, { y: 0.66, rx: 0.24, rz: 0.19, z: 0.06 }, { y: 0.76, rx: 0.14, rz: 0.14, z: 0.075 }], { n: 13 }), { v: 0.09, c: (f) => (f.g < 13 ? (f.g % 2 ? c.trim : c.cloth) : f.g < 26 ? c.cloth : c.trim) }); b.part('chest', fringe(17, 0.32, [0.32, 0.26], 0.3, 0.03, { flare: 0.02, seed: 4, z: 0.05, rag: 0.3 }), { c: c.trim, v: 0.1, line: 0.7 });

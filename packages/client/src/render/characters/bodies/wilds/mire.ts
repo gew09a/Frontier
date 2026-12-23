@@ -4,6 +4,7 @@ import { block, join, loft, rock, tube, xf, type Facet, type Paint, type V3 } fr
 import type { CharacterDefinition } from '../../body.ts';
 import { titanAnims } from '../../clips/beast.ts';
 import { lowAnims } from '../../clips/monsters/prowl.ts';
+import { laid } from '../../clips/monsters/lie.ts';
 import { eyes, horn, limb } from '../../parts.ts';
 import { planSpec, type BeastPlan } from '../../plans.ts';
 import type { ExtraBone, RigSpec } from '../../rig.ts';
@@ -56,7 +57,7 @@ const APE: RigSpec = {
 };
 /** Giant ape. Grey down the back, gold on the brow: the crown is from the sunken temple and it has never once been contested. */
 export const giantApe: CharacterDefinition = {
-  rig: APE, anim: titanAnims(APE, { sp: 0.5, ch: 0.2, hd: -0.62, quad: { x: 0.74, y: 0.2, z: 0.86 } }), height: 2.25, radius: 1.1, rim: '#ffe9c4', rimStrength: 0.75, muzzle: { bone: 'head', at: [0, 0, 0.4] }, glows: [],
+  rig: APE, anim: laid(titanAnims(APE, { sp: 0.5, ch: 0.2, hd: -0.62, quad: { x: 0.74, y: 0.2, z: 0.86 } }), 0.26), height: 2.25, radius: 1.1, rim: '#ffe9c4', rimStrength: 0.75, muzzle: { bone: 'head', at: [0, 0, 0.4] }, glows: [],
   build(b) {
     const fur: Paint = { v: 0.12, top: 0.18, c: (f) => (f.ny > 0.45 ? '#5a4c46' : f.g % 6 === 0 ? '#2d2529' : '#40363a') }, silver: Paint = { v: 0.12, top: 0.18, c: (f) => (f.ny > 0.2 ? '#b3aba2' : f.g % 3 ? '#8b8480' : '#6d6766') }, hide: Paint = { c: (f) => (f.g % 7 === 0 ? '#4b3e40' : '#6b585a'), v: 0.08, top: 0.18 }, gold: Paint = { c: (f) => (f.g % 6 === 0 ? '#6d9a7c' : '#d3a03c'), v: 0.1, top: 0.26 };
     b.part('hips', loft([{ y: -0.26, rx: 0.26, rz: 0.26 }, { y: -0.02, rx: 0.4, rz: 0.36 }, { y: 0.2, rx: 0.4, rz: 0.36 }], { n: 10 }), fur); b.part('spine', loft([{ y: -0.1, rx: 0.4, rz: 0.36 }, { y: 0.16, rx: 0.46, rz: 0.42, z: 0.05 }, { y: 0.42, rx: 0.56, rz: 0.44, z: 0.03 }], { n: 11 }), { ...fur, c: (f) => (f.nz > 0.45 ? '#6b585a' : f.nz < -0.4 ? '#8b8480' : '#40363a') });

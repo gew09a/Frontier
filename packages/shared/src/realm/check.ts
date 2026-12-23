@@ -1,4 +1,4 @@
-import { siteById, waystoneAt, waystoneSites } from '../continent/index.ts';
+import { regionAt, siteById, waystoneAt, waystoneSites } from '../continent/index.ts';
 import { AURAS } from '../data/auras.ts';
 import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { GOODS, SPOILS } from '../data/goods.ts';
@@ -6,6 +6,7 @@ import { VENDORS } from '../data/vendors.ts';
 import type { RegionContent } from './author.ts';
 import { realmCell } from './cell.ts';
 import { depthAt, surveyOf, WADE, type Spot } from './ground.ts';
+import { regionOf } from './ids.ts';
 import { reachIn } from './outline.ts';
 import { settleRealm } from './install.ts';
 import { cellOf, planOf, type RealmSpawn } from './plan.ts';
@@ -29,11 +30,16 @@ const FAR = 950, TOO_FAR = 1500;
 export const FULL = { hubs: 3, areas: 10, tales: 30, enemies: 15, named: 6, tasks: 8, vendors: 4, group: 1, rares: 2 } as const;
 
 /** Every enemy there is in a region, cell by cell, exactly as the server will put them there. */
-export function censusOf(book: RegionContent): RealmSpawn[] {
+export function censusOf(book: RegionContent, neighbours = false): RealmSpawn[] {
   const s = surveyOf(book.id), out: RealmSpawn[] = [];
   if (!s) return out;
   for (let cx = cellOf(s.minX) - 1; cx <= cellOf(s.maxX) + 1; cx++) for (let cz = cellOf(s.minZ) - 1; cz <= cellOf(s.maxZ) + 1; cz++) out.push(...realmCell(cx, cz).spawns);
-  return out;
+  return neighbours ? out : out.filter(ownedBy(book));
+}
+/** The box round a region holds a good deal of the next one. Its own are those it has put somewhere, those that carry its name, and nameless ones on its ground. */
+function ownedBy(book: RegionContent): (s: RealmSpawn) => boolean {
+  const placed = new Set(planOf(book.id)?.spawns);
+  return (s) => placed.has(s) || (regionOf(s.enemy) ?? regionAt(s.x, s.z)) === book.id;
 }
 
 export function checkRegion(book: RegionContent, o: { finished?: boolean } = {}): Report {
@@ -45,7 +51,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
   // With names that lead nowhere the rest would only repeat it.
   if (errors.some((e) => e.startsWith('name:'))) return { errors, hints, facts: {} };
   texts();
-  const census = censusOf(book), inArea = new Map<string, RealmSpawn[]>();
+  const everybody = censusOf(book, true), census = everybody.filter(ownedBy(book)), inArea = new Map<string, RealmSpawn[]>();
   for (const s of census) if (s.area) { const l = inArea.get(s.area); if (l) l.push(s); else inArea.set(s.area, [s]); }
   ground();
   tales();
@@ -136,8 +142,13 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
       if (depthAt(s.x, s.z) > WADE) bad(`ground: ${where} stands in deep water`);
       if (s.level < lowest || s.level > highest) bad(`level: ${where} is level ${s.level}, the region has ${lowest} to ${highest}`);
       if (s.level < def.level) bad(`level: ${where} is level ${s.level}, its kind begins at ${def.level}`);
-      for (const [id, p] of plan.people) if (!s.route && Math.hypot(p.x - s.x, p.z - s.z) < def.aggroRadius + s.roam + 2) bad(`ground: ${where} would attack whoever talks to ${short(id)}`);
-      for (const w of plan.wakes) if (!s.route && Math.hypot(w.x - s.x, w.z - s.z) < def.aggroRadius + s.roam + 1) bad(`ground: ${where} waits for people to wake up at ${at(w)}`);
+    }
+    // Here a neighbour's count as well: they do not ask whose people those are.
+    for (const s of everybody) {
+      if (s.route) continue;
+      const far = ENEMIES[s.enemy].aggroRadius + s.roam, who = `${short(s.enemy)} at ${at(s)}`;
+      for (const [id, p] of plan.people) if (Math.hypot(p.x - s.x, p.z - s.z) < far + 2) bad(`ground: ${who} would attack whoever talks to ${short(id)}`);
+      for (const w of plan.wakes) if (Math.hypot(w.x - s.x, w.z - s.z) < far + 1) bad(`ground: ${who} waits for people to wake up at ${at(w)}`);
     }
     if (stuck > census.length * 0.02) bad(`ground: ${stuck} of ${census.length} enemies are out of reach`);
     const list = [...plan.places.values()];

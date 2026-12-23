@@ -20,7 +20,7 @@ export const spiral = (r: number, turns = 2.4): Poly => { const n = 22, p: V3[] 
 
 /** Stone elemental: a dolmen that stood up. The dead were carried out of it first; it was particular about that. */
 export const stoneElemental: CharacterDefinition = {
-  rig: RIG, anim: { ...fistAnims(RIG, { sp: 0.04, ch: 0.02, hd: 0.04 }, { slow: 1.22, thick: 0.5, flinch: 0.25, loose: 0.7 }) }, height: 3.2, radius: 1.3, rim: '#e8f6dc', rimStrength: 0.8, muzzle: { bone: 'heart', at: [0, 0, 0.5] }, glows: ['glowR', 'glowL'], castTint: '#9af0c0',
+  rig: RIG, anim: { ...fistAnims(RIG, { sp: 0.04, ch: 0.02, hd: 0.04 }, { slow: 1.22, thick: 0.5, flinch: 0.25, loose: 0.7 }) }, height: 3.3, radius: 1.3, headScale: 1.3, rim: '#e8f6dc', rimStrength: 0.8, muzzle: { bone: 'heart', at: [0, 0, 0.5] }, glows: ['glowR', 'glowL'], castTint: '#9af0c0',
   build(b) {
     const stone: Paint = { v: 0.12, top: 0.2, c: (f) => (f.ny > 0.55 ? '#a3a698' : f.g % 5 === 0 ? '#6f7269' : f.g % 5 === 3 ? '#93968a' : '#83867c') }, dark: Paint = { c: '#5b5e58', v: 0.12, top: 0.18 }, moss: Paint = { c: (f) => (f.ny > 0.2 ? '#7f9a44' : '#566f34'), v: 0.14, top: 0.14 }, light: Paint = { c: '#a8ffd0', glow: 1, line: 0, v: 0, top: 0 }, glyph: Paint = { c: '#7df0b4', glow: 0.75, line: 0, v: 0, top: 0 };
     // The chamber: two uprights, a back stone, and in the doorway the light that was buried there.
