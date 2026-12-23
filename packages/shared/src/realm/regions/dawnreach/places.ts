@@ -10,7 +10,7 @@ import type { AreaDraft, CampDraft, HubDraft, NamedDraft, PatrolDraft, RegionDra
 export const HUBS: Readonly<Record<string, HubDraft>> = {
   dawnhold: {
     name: 'Dawnhold', blurb: 'Capital of everything on the map. The bell says the line holds. It says so at noon, every noon.', kind: 'city', at: by('dawnhold'),
-    build: ['statue', 'fountain', 'notice_board', 'market*6', 'guildhall*2', 'inn', 'storehouse', 'chapel', 'smithy', 'armory', 'store*2', 'mage_tower', 'keep', 'townhouse*6', 'longhouse*2', 'training_dummy*3', 'archery_butt*2', 'weapon_rack*2', 'storehouse', 'well*3', 'banner*3', 'smithy', 'inn', 'cart*2'], wall: 'stone_wall', guards: 10, villagers: 24,
+    build: ['statue', 'fountain', 'notice_board', 'market*6', 'guildhall*2', 'inn', 'storehouse', 'chapel', 'smithy', 'armory', 'store*2', 'mage_tower', 'keep', 'townhouse*8', 'longhouse*2', 'training_dummy*3', 'archery_butt*2', 'weapon_rack*2', 'storehouse', 'well*3', 'banner*3', 'smithy', 'inn', 'cart*2', 'townhouse*52', 'cottage*18'], wall: 'stone_wall', guards: 10, villagers: 28,
   },
   the_drip: {
     name: 'The Drip', blurb: 'Below the walls, where the city\'s gutters end. Everybody owns a bucket. Nobody owns a deed.', kind: 'village', at: by('dawnhold', 's', 168, { want: ['shore', 'flat'], within: 40 }),
