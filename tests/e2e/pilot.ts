@@ -1,16 +1,17 @@
 import {
-  ABILITIES, DUNGEONS, ENEMY_ABILITIES, buildNav, cellAt, groundOf, insideShape, isDungeon, lineOfSightBlocked, navField, wayPoint,
+  ABILITIES, DUNGEONS, ENEMY_ABILITIES, buildNav, cellAt, contRoadDistance, groundOf, insideShape, isDungeon, lineOfSightBlocked, navField, siteById, walkable, wayPoint,
   type ClassId, type CollisionWorld, type DungeonId, type GameEvent, type HazardPath, type NavField, type NavGrid,
 } from '../../packages/shared/src/index.ts';
 import { dungeonWorld } from '../../packages/shared/src/dungeons/check.ts';
 import type { DebugEntity, GameDebug } from '../../packages/client/src/debug/types.ts';
-import { escape, type Perils } from '../bots/evade.ts';
+import { escape, type Escape, type Perils } from '../bots/evade.ts';
 import { ROUTES } from '../bots/routes.ts';
 
 /**
- * Plays a dungeon in the real client, from the door to the last boss: loaded into the page, it sees
- * what the client was told and acts through the same intents as a hand on the keys. No teleports,
- * no god mode. Started by play.mjs (`pilot:warrior`), progress in `window.__PILOT__`.
+ * Plays in the real client: loaded into the page, it sees what the client was told and acts through the
+ * same intents as a hand on the keys. No teleports, no god mode. `delve` goes through a dungeon from the
+ * door to the last boss, `hike` across the open land to somewhere. Started by play.mjs (`pilot:35`,
+ * `hike:drowned_abbey`), progress in `window.__PILOT__`.
  */
 export interface Leg { goal: string; seconds: number; low: number; deaths: number }
 export interface Flight { goal: string; legs: Leg[]; deaths: number; done: boolean; note: string; stop(): void }
@@ -18,6 +19,7 @@ declare global { interface Window { __PILOT__?: Flight } }
 
 type Tele = Extract<GameEvent, { e: 'tele' }>;
 type Haz = Extract<GameEvent, { e: 'haz' }>;
+type XZ = { x: number; z: number };
 const REACTION_MS = 300, MARGIN = 0.8;
 /** First what is best. */
 const BLOWS: Readonly<Record<ClassId, readonly string[]>> = {
@@ -25,16 +27,23 @@ const BLOWS: Readonly<Record<ClassId, readonly string[]>> = {
 };
 const key = (code: string, ms = 90): void => { window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true })); setTimeout(() => window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true })), ms); };
 
-export function fly(d: GameDebug, o: { optional?: boolean } = {}): Flight {
-  const id = d.zone as DungeonId;
-  if (!isDungeon(id)) throw new Error('not in a dungeon');
-  const def = DUNGEONS[id], ground = groundOf(id), melee = d.player!.classId === 'warrior', cls = d.player!.classId as ClassId;
-  const goals = ROUTES[id].filter((g) => o.optional || !g.startsWith('?')).map((g) => g.replace('?', ''));
-  const teles = new Map<number, Tele>(), hazards = new Map<number, Haz>();
-  let seen = d.events.length ? d.events.at(-1)!.at : 0, world: CollisionWorld | null = null, nav: NavGrid | null = null, stamp = '', fields = new Map<number, NavField>();
-  let at = 0, leg: Leg = { goal: goals[0]!, seconds: 0, low: 1, deaths: 0 }, legFrom = performance.now(), resting = false, dead = false, usedAt = 0, potionAt = -1e9, pressedAt = 0, reached = 0, jumpAt = 0;
-  const flight: Flight = { goal: goals[0]!, legs: [], deaths: 0, done: false, note: '', stop() { clearInterval(timer); d.setMove(0, 0); } };
-  window.__PILOT__ = flight;
+const isBoss = (def: string): boolean => Object.values(DUNGEONS).some((q) => q.bosses.some((b) => b.enemy === def));
+
+/** What a fighter has to know about where it stands. */
+interface Ground {
+  inside(x: number, z: number): boolean;
+  blocked(a: XZ, b: XZ): boolean;
+  /** One step nearer. True: there. */
+  toward(x: number, z: number, near: number): boolean;
+  /** Things that move and water that strikes. */
+  escape(hazards: readonly Haz[], now: number): Escape | null;
+}
+
+/** Fights whatever comes, gets out of what is drawn on the ground, drinks when it is hurt, rests, rises again. True: busy. */
+function createFighter(d: GameDebug, g: Ground, log: { deaths(): void; note(t: string): void; health(share: number): void }): () => boolean {
+  const cls = d.player!.classId as ClassId, melee = cls === 'warrior', teles = new Map<number, Tele>(), hazards = new Map<number, Haz>();
+  let seen = d.events.length ? d.events.at(-1)!.at : 0, resting = false, dead = false, potionAt = -1e9, pressedAt = 0, jumpAt = 0;
+  const head = (dx: number, dz: number): void => { const l = Math.hypot(dx, dz) || 1; d.setMove(dx / l, dz / l); };
 
   const listen = (): void => {
     for (const { at: t, ev } of d.events) {
@@ -46,41 +55,16 @@ export function fly(d: GameDebug, o: { optional?: boolean } = {}): Flight {
     for (const [k, t] of teles) if (t.end < now - 50) teles.delete(k);
     for (const [k, h] of hazards) if (h.end < now) hazards.delete(k);
   };
-  const ways = (): NavGrid => {
-    const open = [...d.dungeon!.open].sort().join();
-    if (!nav || open !== stamp) { stamp = open; world = dungeonWorld(def, new Set(d.dungeon!.open)); nav = buildNav(world, ground.inside, 0.55, true); fields = new Map(); }
-    return nav;
-  };
-  const head = (dx: number, dz: number): void => { const l = Math.hypot(dx, dz) || 1; d.setMove(dx / l, dz / l); };
-  /** True: there. */
-  const toward = (x: number, z: number, near: number): boolean => {
-    const p = d.player!, g = ways();
-    if (Math.hypot(x - p.x, z - p.z) <= near) { d.setMove(0, 0); return true; }
-    const cell = cellAt(g, x, z);
-    let f = fields.get(cell);
-    if (!f) { if (fields.size > 30) fields.clear(); fields.set(cell, f = navField(g, x, z, 600)); }
-    // Not too far ahead: between two pictures one runs on.
-    const w = wayPoint(f, p.x, p.z, 4) ?? { x, z };
-    head(w.x - p.x, w.z - p.z);
-    d.look(Math.atan2(w.x - p.x, w.z - p.z), 0.32);
-    return false;
-  };
   const threatens = (t: Tele, x: number, z: number): boolean => insideShape(t.shape, t.x, t.z, t.yaw, x, z, MARGIN);
   const dodge = (): boolean => {
-    const p = d.player!, now = d.serverNow, g = d.dungeon!, room = ground.roomAt(p.x, p.z)?.id ?? '';
-    const perils: Perils = {
-      now, def, ground, height: world!.height, reactionMs: REACTION_MS, slips: () => false,
-      hazards: [...hazards.values()].map((h): HazardPath & { id: number; def: Perils['hazards'][number]['def'] } => ({ ...h, def: def.hazards.find((q) => q.id === h.hazard)! })),
-      floods: def.bosses.some((b) => g.bosses[b.id] === 'fight' && (b.arena ?? [b.room]).includes(room)) ? Object.entries(g.pools).flatMap(([pool, w]) => (w.alarm ? [{ pool, from: w.alarm[0], strikes: w.alarm[1] }] : [])) : [],
-    };
-    const e = escape(perils, p.x, p.z, true);
-    if (e.jump && performance.now() - jumpAt > 500) { jumpAt = performance.now(); key('Space'); }
-    if (e.to) { head(e.to.x - p.x, e.to.z - p.z); return true; }
+    const p = d.player!, now = d.serverNow, e = g.escape([...hazards.values()], now);
+    if (e?.jump && performance.now() - jumpAt > 500) { jumpAt = performance.now(); key('Space'); }
+    if (e?.to) { head(e.to.x - p.x, e.to.z - p.z); return true; }
     const active = [...teles.values()].filter((t) => now >= t.start + REACTION_MS);
     if (!active.some((t) => threatens(t, p.x, p.z))) return false;
     for (let r = 0.6; r < 12; r += 0.6) for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
-      if (!ground.inside(x, z) || active.some((t) => threatens(t, x, z))) continue;
+      if (!g.inside(x, z) || active.some((t) => threatens(t, x, z))) continue;
       head(x - p.x, z - p.z);
       return true;
     }
@@ -100,52 +84,153 @@ export function fly(d: GameDebug, o: { optional?: boolean } = {}): Flight {
     const a = BLOWS[cls].find(off);
     if (a) d.castAbility(a);
   };
-  const hostile = (): DebugEntity[] => d.entities.filter((e) => e.kind === 'enemy' && e.hostile && e.state !== 'dead' && e.hp > 0);
-  const boss = (def1: string): boolean => def.bosses.some((b) => b.enemy === def1);
 
-  const step = (): void => {
-    const p = d.player;
-    if (flight.done || !p || !d.ready || !d.dungeon) return;
-    listen(); ways();
-    if (p.state === 'dead') { if (!dead) { dead = true; flight.deaths++; leg.deaths++; setTimeout(() => { d.respawn(); }, 1500); setTimeout(() => { dead = false; }, 4000); } d.setMove(0, 0); return; }
-    leg.low = Math.min(leg.low, p.hp / p.maxHp);
-    const all = hostile(), foes = all.filter((e) => e.state === 'combat' && (e.target === p.id || e.distance < 16)), bossFight = foes.some((e) => boss(e.def));
-    if (bossFight) foes.push(...all.filter((e) => e.def === 'chorister' && !foes.includes(e)));
+  return () => {
+    const p = d.player!;
+    listen();
+    if (p.state === 'dead') { if (!dead) { dead = true; log.deaths(); setTimeout(() => { d.respawn(); }, 1500); setTimeout(() => { dead = false; }, 4000); } d.setMove(0, 0); return true; }
+    log.health(p.hp / p.maxHp);
+    const all = d.entities.filter((e) => e.kind === 'enemy' && e.hostile && e.state !== 'dead' && e.hp > 0), foes = all.filter((e) => e.state === 'combat' && (e.target === p.id || (e.distance < 16 && isBoss(e.def))));
+    // The choir fights nobody, and has to be silenced all the same.
+    if (foes.some((e) => isBoss(e.def))) foes.push(...all.filter((e) => e.def === 'chorister' && !foes.includes(e)));
     if (p.hp < p.maxHp * 0.42 && p.combat && performance.now() - potionAt > 31_000) { potionAt = performance.now(); key('Digit7'); }
-    if (dodge()) { flight.note = 'dodging'; return; }
+    if (dodge()) { log.note('dodging'); return true; }
     if (foes.length > 0) {
-      const e = foes.sort((x, y) => Number(boss(x.def)) - Number(boss(y.def)) || x.distance - y.distance)[0]!;
-      const blocked = lineOfSightBlocked(world!, p.x, p.z, e.x, e.z), reach = melee ? 2.6 + (boss(e.def) ? 0.9 : 0) : 19;
-      flight.note = `fighting ${e.def} ${Math.round((e.hp / e.maxHp) * 100)}%`;
-      if ((blocked || e.distance > reach) && !d.cast) toward(e.x, e.z, melee ? 1.8 : 4); else { d.setMove(0, 0); d.look(Math.atan2(e.x - p.x, e.z - p.z), 0.3); }
+      const e = foes.sort((x, y) => Number(isBoss(x.def)) - Number(isBoss(y.def)) || x.distance - y.distance)[0]!, reach = melee ? 2.6 + (isBoss(e.def) ? 0.9 : 0) : 19;
+      log.note(`fighting ${e.def} ${Math.round((e.hp / e.maxHp) * 100)}%`);
+      if ((g.blocked(p, e) || e.distance > reach) && !d.cast) g.toward(e.x, e.z, melee ? 1.8 : 4); else { d.setMove(0, 0); d.look(Math.atan2(e.x - p.x, e.z - p.z), 0.3); }
       strike(e);
       resting = false;
-      return;
+      return true;
     }
-    const [kind, name] = flight.goal.split(':') as ['pack' | 'boss' | 'use', string], g = d.dungeon;
-    const next = (): void => { leg.seconds = Math.round((performance.now() - legFrom) / 1000); flight.legs.push(leg); at++; reached = 0; if (at >= goals.length) { flight.done = true; flight.stop(); return; } flight.goal = goals[at]!; leg = { goal: flight.goal, seconds: 0, low: 1, deaths: 0 }; legFrom = performance.now(); };
-    if (kind === 'boss' ? g.bosses[name] === 'down' : kind === 'use' && g.used.includes(name)) { next(); return; }
     const body = d.entities.find((e) => e.lootable && e.distance < 3.5);
     if (body) d.loot(body.id);
     const share = Math.min(p.hp / p.maxHp, melee ? 1 : 0.35 + p.resource / 120);
     if (share < 0.7) resting = true; else if (share > 0.95) resting = false;
-    if (resting) { flight.note = 'resting'; d.setMove(0, 0); return; }
+    if (resting) { log.note('resting'); d.setMove(0, 0); return true; }
+    return false;
+  };
+}
+
+function begin(d: GameDebug, first: string, step: (f: Flight, next: (goal: string | null) => void, leg: () => Leg) => void): Flight {
+  let leg: Leg = { goal: first, seconds: 0, low: 1, deaths: 0 }, from = performance.now();
+  const flight: Flight = { goal: first, legs: [], deaths: 0, done: false, note: '', stop() { clearInterval(timer); d.setMove(0, 0); } };
+  const next = (goal: string | null): void => {
+    leg.seconds = Math.round((performance.now() - from) / 1000); flight.legs.push(leg);
+    if (goal === null) { flight.done = true; flight.stop(); return; }
+    flight.goal = goal; leg = { goal, seconds: 0, low: 1, deaths: 0 }; from = performance.now();
+  };
+  const timer = setInterval(() => { try { if (!flight.done && d.player && d.ready) step(flight, next, () => leg); } catch (err) { flight.note = String(err); } }, 60);
+  window.__PILOT__ = flight;
+  return flight;
+}
+
+export function delve(d: GameDebug, o: { optional?: boolean } = {}): Flight {
+  const id = d.zone as DungeonId;
+  if (!isDungeon(id)) throw new Error('not in a dungeon');
+  const def = DUNGEONS[id], ground = groundOf(id), melee = d.player!.classId === 'warrior';
+  const goals = ROUTES[id].filter((g) => o.optional || !g.startsWith('?')).map((g) => g.replace('?', ''));
+  let world: CollisionWorld | null = null, nav: NavGrid | null = null, stamp = '', fields = new Map<number, NavField>(), at = 0, reached = 0, usedAt = 0;
+  const ways = (): NavGrid => {
+    const open = [...d.dungeon!.open].sort().join();
+    if (!nav || open !== stamp) { stamp = open; world = dungeonWorld(def, new Set(d.dungeon!.open)); nav = buildNav(world, ground.inside, 0.55, true); fields = new Map(); }
+    return nav;
+  };
+  const toward = (x: number, z: number, near: number): boolean => {
+    const p = d.player!, g = ways();
+    if (Math.hypot(x - p.x, z - p.z) <= near) { d.setMove(0, 0); return true; }
+    const cell = cellAt(g, x, z);
+    let f = fields.get(cell);
+    if (!f) { if (fields.size > 30) fields.clear(); fields.set(cell, f = navField(g, x, z, 600)); }
+    const w = wayPoint(f, p.x, p.z, 5) ?? { x, z }, dx = w.x - p.x, dz = w.z - p.z, l = Math.hypot(dx, dz) || 1;
+    d.setMove(dx / l, dz / l);
+    d.look(Math.atan2(dx, dz), 0.32);
+    return false;
+  };
+  const place: Ground = {
+    inside: ground.inside, toward, blocked: (a, b) => lineOfSightBlocked(world!, a.x, a.z, b.x, b.z),
+    escape(hazards, now) {
+      const p = d.player!, g = d.dungeon!, room = ground.roomAt(p.x, p.z)?.id ?? '', fighting = def.bosses.some((b) => g.bosses[b.id] === 'fight' && (b.arena ?? [b.room]).includes(room));
+      const perils: Perils = {
+        now, def, ground, height: world!.height, reactionMs: REACTION_MS, slips: () => false,
+        hazards: hazards.map((h): HazardPath & { id: number; def: Perils['hazards'][number]['def'] } => ({ ...h, def: def.hazards.find((q) => q.id === h.hazard)! })),
+        floods: fighting ? Object.entries(g.pools).flatMap(([pool, w]) => (w.alarm ? [{ pool, from: w.alarm[0], strikes: w.alarm[1] }] : [])) : [],
+      };
+      return escape(perils, p.x, p.z, true);
+    },
+  };
+  let fighter: (() => boolean) | null = null;
+  return begin(d, goals[0]!, (flight, next, leg) => {
+    if (!d.dungeon) return;
+    ways();
+    fighter ??= createFighter(d, place, { deaths() { flight.deaths++; leg().deaths++; }, note(t) { flight.note = t; }, health(s) { leg().low = Math.min(leg().low, s); } });
+    if (fighter()) return;
+    const p = d.player!, g = d.dungeon, [kind, name] = flight.goal.split(':') as ['pack' | 'boss' | 'use', string], on = (): void => { at++; reached = 0; next(goals[at] ?? null); };
+    if (kind === 'boss' ? g.bosses[name] === 'down' : kind === 'use' && g.used.includes(name)) { on(); return; }
     flight.note = 'walking';
     if (kind === 'use') {
       const f = def.fixtures.find((q) => q.id === name)!, there = toward(f.x, f.z, 1.9), e = d.entities.find((q) => q.meta.fixture === name);
       if (there && e && performance.now() - usedAt > f.ms + 2500) { usedAt = performance.now(); d.interact(e.id); }
       return;
     }
-    const spots = kind === 'boss' ? [def.bosses.find((b) => b.id === name)!] : [def.packs.find((q) => q.id === name)!, ...(def.packs.find((q) => q.id === name)!.path ?? []).map(([x, z]) => ({ x, z }))];
-    const members = new Set(kind === 'boss' ? [def.bosses.find((b) => b.id === name)!.enemy as string] : def.packs.find((q) => q.id === name)!.members.map((m) => m.enemy as string));
-    const spot = spots[Math.min(reached, spots.length - 1)]!, prey = all.filter((e) => members.has(e.def) && spots.some((q) => Math.hypot(e.x - q.x, e.z - q.z) < 9)).sort((a, b) => a.distance - b.distance)[0];
+    const pack = def.packs.find((q) => q.id === name), lair = def.bosses.find((b) => b.id === name), spots: readonly XZ[] = kind === 'boss' ? [lair!] : [pack!, ...(pack!.path ?? []).map(([x, z]) => ({ x, z }))];
+    const members = new Set<string>(kind === 'boss' ? [lair!.enemy] : pack!.members.map((m) => m.enemy)), spot = spots[Math.min(reached, spots.length - 1)]!;
+    const prey = d.entities.find((e) => e.hostile && e.state !== 'dead' && members.has(e.def) && spots.some((q) => Math.hypot(e.x - q.x, e.z - q.z) < 9));
     if (prey) {
-      const sight = !lineOfSightBlocked(world!, p.x, p.z, prey.x, prey.z);
-      if (toward(prey.x, prey.z, sight ? (melee ? 2.4 : 19) : 0.8) && sight) strike(prey);
+      const sight = !place.blocked(p, prey);
+      if (toward(prey.x, prey.z, sight ? (melee ? 2.4 : 19) : 0.8) && sight) { d.setTarget(prey.id); if (!p.auto) key('KeyT'); }
       return;
     }
-    if (toward(spot.x, spot.z, 5) && kind === 'pack' && ++reached >= spots.length) next();
-  };
-  const timer = setInterval(() => { try { step(); } catch (err) { flight.note = String(err); } }, 80);
-  return flight;
+    if (toward(spot.x, spot.z, 5) && kind === 'pack' && ++reached >= spots.length) on();
+  });
+}
+
+/** The cheapest way over the open land, on a grid of six metres: roads count half, what is too steep or too deep not at all. */
+function route(from: XZ, to: XZ): XZ[] {
+  const M = 6, edge = 260, x0 = Math.min(from.x, to.x) - edge, z0 = Math.min(from.z, to.z) - edge, w = Math.ceil((Math.abs(from.x - to.x) + edge * 2) / M), h = Math.ceil((Math.abs(from.z - to.z) + edge * 2) / M);
+  const price = new Float32Array(w * h).fill(-1), cost = new Float32Array(w * h).fill(Infinity), back = new Int32Array(w * h).fill(-1), cell = (p: XZ): number => Math.round((p.z - z0) / M) * w + Math.round((p.x - x0) / M), at = (k: number): XZ => ({ x: x0 + (k % w) * M, z: z0 + Math.floor(k / w) * M });
+  const priceOf = (k: number): number => { if (price[k]! < 0) { const p = at(k); price[k] = contRoadDistance(p.x, p.z) < 2 ? 0.5 : walkable(p.x, p.z) && walkable(p.x + 2.5, p.z) && walkable(p.x, p.z + 2.5) ? 1 : 60; } return price[k]!; };
+  const start = cell(from), goal = cell(to), buckets: number[][] = [[start]];
+  cost[start] = 0;
+  for (let b = 0; b < buckets.length; b++) for (let i = 0; i < (buckets[b]?.length ?? 0); i++) {
+    const k = buckets[b]![i]!;
+    if (k === goal) b = buckets.length;
+    if (Math.floor(cost[k]!) < b) continue;
+    const cx = k % w, cz = Math.floor(k / w);
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = cx + dx, nz = cz + dz, n = nz * w + nx;
+      if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= w || nz >= h) continue;
+      const c = cost[k]! + priceOf(n) * Math.hypot(dx, dz);
+      if (c < cost[n]!) { cost[n] = c; back[n] = k; (buckets[Math.floor(c)] ??= []).push(n); }
+    }
+  }
+  const out: XZ[] = [to];
+  for (let k = back[goal]!; k >= 0 && k !== start; k = back[k]!) out.push(at(k));
+  return out.reverse();
+}
+
+/** On foot to a site of the continent, and through its door if it has one. */
+export function hike(d: GameDebug, site: string): Flight {
+  const goal = siteById(site)!, name = isDungeon(site) ? DUNGEONS[site].name : '';
+  let way: XZ[] = [], i = 0, stuckAt = performance.now(), last: XZ = { x: 0, z: 0 }, side = 0, sideUntil = 0, enteredAt = 0, fighter: (() => boolean) | null = null;
+  const go = (x: number, z: number): void => { const p = d.player!, dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz) || 1, now = performance.now(), s = now < sideUntil ? side : 0; d.setMove((dx + dz * s) / l, (dz - dx * s) / l); d.look(Math.atan2(dx, dz), 0.3); };
+  const toward = (x: number, z: number, near: number): boolean => { const p = d.player!; if (Math.hypot(x - p.x, z - p.z) <= near) { d.setMove(0, 0); return true; } go(x, z); return false; };
+  const place: Ground = { inside: walkable, blocked: () => false, toward, escape: () => null };
+  return begin(d, `hike:${site}`, (flight, next, leg) => {
+    if (d.zone !== 'continent') { next(null); return; }
+    fighter ??= createFighter(d, place, { deaths() { flight.deaths++; leg().deaths++; way = []; }, note(t) { flight.note = t; }, health(s) { leg().low = Math.min(leg().low, s); } });
+    if (fighter()) { stuckAt = performance.now(); return; }
+    const p = d.player!, now = performance.now();
+    const door = d.entities.find((e) => e.name === name && e.distance < 40);
+    if (door) { flight.note = 'at the door'; if (toward(door.x, door.z, 3) && now - enteredAt > 5000) { enteredAt = now; d.interact(door.id); } return; }
+    if (way.length === 0) { way = route(p, goal); i = 0; }
+    // Always the furthest point ahead that is near enough to walk straight to.
+    while (i < way.length - 1 && Math.hypot(way[i]!.x - p.x, way[i]!.z - p.z) < 9) i++;
+    const to = way[i]!;
+    flight.note = `on the way, ${Math.round(Math.hypot(goal.x - p.x, goal.z - p.z))} m to go`;
+    if (Math.hypot(p.x - last.x, p.z - last.z) > 1.5) { last = { x: p.x, z: p.z }; stuckAt = now; }
+    // Something stands in the way: round it, now on this side, now on that.
+    if (now - stuckAt > 900) { side = side === 1.6 ? -1.6 : 1.6; sideUntil = now + 1100; stuckAt = now; if (Math.random() < 0.2) way = []; }
+    go(to.x, to.z);
+  });
 }
