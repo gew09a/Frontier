@@ -2,7 +2,7 @@ import type { ClassId } from '../data/types.ts';
 import type { Rng } from '../rng.ts';
 import { ITEM_BASES, madeFor, usableBy, BASE_LIST } from './bases.ts';
 import { CLOAK_ARMOR, PER_POINT, SHIELD_ARMOR, SUIT_ARMOR, SUIT_SHARE, RARITY_MULT, itemPoints, levelNeeded } from './budget.ts';
-import { MAKES, PALETTES, STYLES, bandOf, familiesOf, lookKey, type Band } from './looks.ts';
+import { COUNTRY_COLOURS, MAKES, PALETTES, STYLES, bandOf, familiesOf, lookKey, type Band } from './looks.ts';
 import { nameOf } from './names.ts';
 import { PLAIN_SHARES, WEAPON_POWER, isArm, makerOf, profilesFor, sharesFor, type ProfileId, PROFILES, type Shares } from './profiles.ts';
 import { GEAR_SLOTS, type ArmorClass, type ArmorSlot, type Bind, type GearRole, type GearSlot, type ItemBase, type ItemInstance, type ItemStats, type Rarity } from './types.ts';
@@ -32,7 +32,7 @@ export function rollItem(baseId: string, ilvl: number, rarity: Rarity, rng: Rng,
   const quality = 1 - SPREAD + rng() * SPREAD * 2;
   return {
     uid, base: baseId, name: nameOf(base, bandOf(level), rarity, profile, rng), slot: base.slot, rarity, ilvl: level, req: levelNeeded(level, rarity),
-    stats: statsOf(base, level, rarity, profile ? sharesFor(profile, makerOf(base, o.classId)) : plainShares(base, o.classId), quality), look: lookOf(base, band, rarity, rng, o.palette), bind: o.bind ?? (rarity === 'common' ? 'none' : 'equip'),
+    stats: statsOf(base, level, rarity, profile ? sharesFor(profile, makerOf(base, o.classId)) : plainShares(base, o.classId), quality), look: lookOf(base, band, level, rarity, rng, o.palette), bind: o.bind ?? (rarity === 'common' ? 'none' : 'equip'),
     ...(o.bind === 'pickup' ? { bound: true } : {}),
   };
 }
@@ -70,11 +70,16 @@ function armorOf(b: ItemBase, ilvl: number, rarity: Rarity): number {
 }
 
 const SHADES: Readonly<Record<Rarity, readonly [from: number, to: number]>> = { common: [0, 0.6], uncommon: [0.15, 0.85], rare: [0.4, 1], epic: [0.55, 1], legendary: [0.55, 1] };
-function lookOf(b: ItemBase, band: Band, rarity: Rarity, rng: Rng, palette?: string): string {
+/** This often a thing is in the colours of the country it comes from. */
+const LOCAL = 0.75;
+const localColour = (all: readonly string[], ilvl: number): string | undefined => { let c = COUNTRY_COLOURS[0]![1]; for (const [from, p] of COUNTRY_COLOURS) if (ilvl >= from) c = p; return c.find((p) => all.includes(p)); };
+function lookOf(b: ItemBase, band: Band, ilvl: number, rarity: Rarity, rng: Rng, palette?: string): string {
   const style = b.weapon ? STYLES[`${b.weapon}_${MAKES[band]}`]! : b.armor ? familiesOf(b.armor)[band]! : b.slot === 'back' ? familiesOf('cloak')[band]! : STYLES.jewel!;
   const all = style.palettes, die = rng();
   // Plainest first in every list: the better the thing, the further down one looks.
-  const [from, to] = SHADES[rarity], rolled = all[Math.min(all.length - 1, Math.floor((from + die * (to - from)) * all.length))]!;
+  const [from, to] = SHADES[rarity], local = b.armor || b.weapon || b.slot === 'back' ? localColour(all, ilvl) : undefined, any = all[Math.min(all.length - 1, Math.floor((from + die * (to - from)) * all.length))]!;
+  // The same number of dice whether there is such a colour or not.
+  const near = rng() < LOCAL, rolled = local && near ? local : any;
   return lookKey(b.slot, style.id, palette && Object.hasOwn(PALETTES, palette) && all.includes(palette) ? palette : rolled);
 }
 

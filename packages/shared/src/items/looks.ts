@@ -14,6 +14,24 @@ import type { ArmorClass, GearSlot, ItemSlot, WeaponType, WornGear } from './typ
  * Styles with `like` are special. Whoever has not built one yet draws the family named there in the special one's palette.
  */
 
+/**
+ * What is worn in the country one is in at that level, most typical first. Most of what is found there comes in these colours
+ * (generate.ts), so that a jumble of finds still looks like somebody and not like a fair. From item level, colours.
+ */
+export const COUNTRY_COLOURS: readonly (readonly [from: number, palettes: readonly string[]])[] = [
+  [1, ['undyed', 'walnut', 'rust', 'iron']],            // Briarvale, the poor end
+  [6, ['moss', 'russet', 'iron', 'walnut']],            // Briarvale, Hollowdown
+  [14, ['teal', 'forest', 'verdigris', 'soot']],        // the fens and the old wood
+  [20, ['midnight', 'steel', 'wine', 'slate']],         // Dawnreach, the Highmarch
+  [26, ['ochre', 'forest', 'bronze', 'wine', 'gold']],  // steppe and jungle
+  [32, ['bone', 'bronze', 'gold', 'blackiron']],        // the Sunscar
+  [37, ['gloam', 'blackiron', 'midnight']],             // the Gloam
+  [41, ['frost', 'silver', 'steel']],                   // the Pale Waste
+  [44, ['ember', 'crimson', 'blood', 'blackiron']],     // the Cinderlands
+  [48, ['storm', 'silver', 'steel']],                   // Stormcrown and the Wyrmspine
+  [52, ['dawn', 'gold', 'storm']],                      // the end of the road
+];
+
 /** Places that can be seen. */
 export type LookSlot = Exclude<GearSlot, 'neck' | 'finger1' | 'finger2' | 'trinket1' | 'trinket2'>;
 export const LOOK_SLOTS: readonly LookSlot[] = ['head', 'shoulders', 'back', 'chest', 'wrists', 'hands', 'waist', 'legs', 'feet', 'mainhand', 'offhand'];
