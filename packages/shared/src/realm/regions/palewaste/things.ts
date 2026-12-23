@@ -2,23 +2,24 @@ import { by } from '../../author.ts';
 import type { GoodDraft, SpoilsDraft, ThingDraft, VendorDraft } from '../../draft.ts';
 
 export const THINGS: Readonly<Record<string, ThingDraft>> = {
-  the_stack: { name: 'The Kitchen Chimney', verb: 'Let the basket down', doing: 'Hand over hand', look: 'tally_post', area: 'low_town', n: 1, at: by('low_town', { want: 'flat', within: 60 }), back: 60, ms: 3000 },
+  the_stack: { name: 'The Kitchen Chimney', verb: 'Let the basket down', doing: 'Hand over hand', look: 'tally_post', area: 'low_town', n: 2, apart: 9, at: by('low_town', { want: 'flat', within: 60 }), back: 60, ms: 3000 },
   bed_label: { name: 'Bed Label', verb: 'Read it', doing: 'Scraping off the frost', look: 'tally_post', area: 'kitchen_garden', n: 3, apart: 30, ms: 2000 },
   cold_frame: { name: 'Cold Frame', verb: 'Lift the glass', doing: 'Lifting the glass', look: 'storehouse_chest', area: 'kitchen_garden', n: 3, apart: 30, ms: 2200 },
   chimney_pot: { name: 'Chimney Pot', verb: 'Listen at it', doing: 'Listening', look: 'restless_grave', area: 'low_town', n: 2, apart: 34, ms: 2600 },
   sentry_box: { name: 'Sentry Box', verb: 'Look at the slate inside', doing: 'Reading', look: 'stolen_crate', area: 'old_gate', n: 3, apart: 30, ms: 2200 },
+  gate_bell: { name: 'The Gate Bell', verb: 'Ring it, one long, two short', doing: 'Ringing', look: 'tally_post', area: 'old_gate', n: 1, at: by('old_gate', { want: 'flat', within: 50 }), back: 90, ms: 2800 },
   road_shaft: { name: 'Shaft to the Road', verb: 'Look down', doing: 'Looking down', look: 'restless_grave', area: 'kings_road', n: 3, apart: 34 },
   open_shaft: { name: 'Open Shaft', verb: 'Fill it in', doing: 'Shovelling', look: 'restless_grave', area: 'shafts', n: 3, apart: 30, ms: 3000 },
   place_card: { name: 'Place Card', verb: 'Dig it out', doing: 'Digging it out', look: 'seed_sack', area: 'iced_hall', n: 4, apart: 28 },
-  delivery_note: { name: 'Delivery Note', verb: 'Unpin it', doing: 'Unpinning it', look: 'tally_post', area: 'long_silence', n: 3, apart: 32 },
+  delivery_note: { name: 'Delivery Note', verb: 'Unpin it', doing: 'Unpinning it', look: 'tally_post', area: 'long_silence', n: 6, apart: 32 },
   old_layer: { name: 'The First Evening', verb: 'Cut a piece out', doing: 'Cutting, quite carefully', look: 'moonpetal', area: 'blue_wall', n: 4, apart: 30, ms: 2800 },
   pane: { name: 'Skylight', verb: 'Rub it clear', doing: 'Rubbing it clear', look: 'moonpetal', area: 'skylights', n: 2, apart: 30, ms: 2600 },
-  the_window: { name: 'The Low Window', verb: 'Hold it up to the glass', doing: 'Holding it to the glass', look: 'moonpetal', area: 'skylights', n: 1, at: by('skylights', 'w', 90, { want: 'flat', within: 60 }), back: 60, ms: 3000 },
+  the_window: { name: 'The Low Window', verb: 'Hold it up to the glass', doing: 'Holding it to the glass', look: 'moonpetal', area: 'skylights', n: 2, apart: 9, at: by('skylights', 'w', 90, { want: 'flat', within: 60 }), back: 60, ms: 3000 },
   great_chimney: { name: 'The Great Chimney', verb: 'Let the bowl down', doing: 'Very slowly', look: 'tally_post', area: 'skylights', n: 1, at: by('skylights', { want: 'flat', within: 50 }), back: 90, ms: 3400 },
   sea_chest: { name: 'Sea Chest', verb: 'Lever it open', doing: 'Levering', look: 'storehouse_chest', area: 'frozen_quay', n: 3, apart: 34, ms: 2400 },
   lifted_stone: { name: 'Lifted Stone', verb: 'Set it back, and say it', doing: 'Setting it back', look: 'restless_grave', area: 'the_rows', n: 3, apart: 28, ms: 2800 },
   borrowed_chair: { name: 'Somebody\'s Chair', verb: 'Look underneath', doing: 'Turning it over', look: 'seed_sack', area: 'other_table', n: 3, apart: 26, ms: 2200 },
-  coach_door: { name: 'Coach, on Its Side', verb: 'Climb in', doing: 'Climbing in', look: 'stolen_crate', area: 'cold_miles', ms: 2800 },
+  coach_door: { name: 'Coach, on Its Side', verb: 'Climb in', doing: 'Climbing in', look: 'stolen_crate', area: 'cold_miles', n: 1, ms: 2800 },
 };
 
 export const GOODS: Readonly<Record<string, GoodDraft>> = {

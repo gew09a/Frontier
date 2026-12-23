@@ -20,8 +20,8 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
 
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
   kitchen_garden: {
-    name: 'The Kitchen Garden', blurb: 'Rows of something, under glass, and then under everything else. The labels have been kept up to date.', levels: [36, 37], at: by('waystone_61', 'e', 90, { want: ['open', 'flat'], within: 120 }), r: 175, every: 42,
-    packs: [{ who: ['table_wolf', 'table_wolf'], share: 3 }, { who: ['shawl_ram'], share: 3 }, { who: ['lamp_moth', 'lamp_moth', 'lamp_moth'], share: 2, levels: [37, 37] }, { who: ['bald_skua', 'bald_skua'], share: 2 }],
+    name: 'The Kitchen Garden', blurb: 'Rows of something, under glass, and then under everything else. The labels have been kept up to date.', levels: [36, 37], at: by('waystone_61', 'e', 90, { want: ['open', 'flat'], within: 120 }), r: 175, every: 38,
+    packs: [{ who: ['table_wolf', 'table_wolf'], share: 4 }, { who: ['shawl_ram'], share: 3 }, { who: ['lamp_moth', 'lamp_moth', 'lamp_moth'], share: 2, levels: [37, 37] }, { who: ['bald_skua', 'bald_skua'], share: 2 }],
   },
   low_town: {
     name: 'Outside the Walls', blurb: 'A baker, a cobbler, an inn that is shut. Only the chimneys come up through it, and one of them is warm.', levels: [36, 37], at: by('palewaste_ruin_4', { want: ['open', 'flat'], within: 120 }), r: 175, every: 41,
@@ -32,7 +32,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['bone_buyer', 'bone_buyer'], share: 3 }, { who: ['bone_buyer', 'bone_slinger'], share: 3 }, { who: ['footman'], share: 2 }, { who: ['shawl_ram'], share: 1, levels: [37, 37] }],
   },
   old_gate: {
-    name: 'The Gate of the Pale King', blurb: 'Two towers, up to the shoulders in snow, and a sentry at each side. "Halt," they say. They have been saying it for some time.', levels: [37, 38], at: by('palewaste_ruin_1', { want: ['open', 'flat'], within: 120 }), r: 180, every: 40,
+    name: 'The Gate of the Pale King', blurb: 'Two towers, up to the shoulders in snow. "Halt," say the sentries. They have been saying it for some time.', levels: [37, 38], at: by('palewaste_ruin_1', { want: ['open', 'flat'], within: 120 }), r: 180, every: 40,
     packs: [{ who: ['gate_sentry', 'gate_sentry'], share: 3 }, { who: ['gate_sentry', 'court_archer'], share: 3 }, { who: ['shawl_ram'], share: 1, levels: [37, 37] }, { who: ['table_wolf', 'table_wolf'], share: 1, levels: [37, 37] }],
   },
   shafts: {
@@ -60,7 +60,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['snow_bearer', 'snow_caller'], share: 3 }, { who: ['heavy_delivery'], share: 3 }, { who: ['late_delivery', 'small_delivery', 'small_delivery'], share: 2 }, { who: ['edge_crab'], share: 1, want: 'shore' }],
   },
   skylights: {
-    name: 'The Skylights', blurb: 'A palace roof, level with the snow. There are lights on down there, and four hundred people, and nobody has sat down.', levels: [39, 41], at: by('winter_court', { want: ['open', 'flat'], within: 90 }), r: 175, every: 38,
+    name: 'The Skylights', blurb: 'A palace roof, level with the snow. There are lights on down there, and nobody has sat down.', levels: [39, 41], at: by('winter_court', { want: ['open', 'flat'], within: 90 }), r: 175, every: 38,
     packs: [{ who: ['footman', 'court_fiddle'], share: 3, levels: [40, 40] }, { who: ['footman', 'lady_in_waiting'], share: 3, levels: [40, 40] }, { who: ['court_fiddle', 'court_fiddle'], share: 1, levels: [41, 41] }, { who: ['lamp_moth', 'lamp_moth', 'lamp_moth'], share: 1, levels: [39, 39] }],
   },
   frozen_quay: {
@@ -72,7 +72,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['bone_buyer', 'bone_slinger'], share: 3, levels: [39, 39] }, { who: ['no_rations'], share: 3, levels: [40, 40] }, { who: ['no_rations', 'no_rations'], share: 1, levels: [40, 40] }, { who: ['bald_skua', 'bald_skua'], share: 2, levels: [39, 39] }],
   },
   other_table: {
-    name: 'The Other Table', blurb: 'Chairs, out on the ice, four hundred, all different. They have been brought from everywhere, and nobody is sitting on them either.', levels: [41, 42], at: by('palewaste_landmark_4', 'e', 110, { want: ['open', 'flat'], within: 110 }), r: 175, every: 39,
+    name: 'The Other Table', blurb: 'Four hundred chairs, out on the ice, all different. Nobody is sitting on them either.', levels: [41, 42], at: by('palewaste_landmark_4', 'e', 110, { want: ['open', 'flat'], within: 110 }), r: 175, every: 39,
     packs: [{ who: ['no_rations', 'no_rations'], share: 4 }, { who: ['no_rations', 'bone_slinger'], share: 2 }, { who: ['heavy_delivery'], share: 1 }],
   },
   cold_miles: {
@@ -93,16 +93,16 @@ export const WILD: RegionDraft['wild'] = {
 const CHIMNEYS = [['ruin_wall', 0, -3.4], ['rubble', 2.8, 0.6], ['rubble', -2.6, 1.4, 1], ['ember_brazier', 0, 1.8]] as const;
 export const CAMPS: readonly CampDraft[] = [
   { area: 'kitchen_garden', look: [['fence', -4, 0, 1.57], ['fence', 4, 0, 1.57], ['flower_bed', -1.6, -1.2], ['flower_bed', 1.6, -1.2], ['flower_bed', 0, 1.8], ['crates', 3, 3.4]], n: 5, things: { bed_label: 1, cold_frame: 1 }, apart: 60 },
-  { area: 'low_town', look: CHIMNEYS, n: 5, who: ['footman', 'footman'], things: { chimney_pot: 1 }, apart: 56 },
+  { area: 'low_town', look: CHIMNEYS, n: 5, who: ['footman', 'footman'], levels: [37, 37], things: { chimney_pot: 1 }, apart: 56 },
   { area: 'low_town', look: [['ruin_house', 0, -3], ['barrels', 3.6, 1.2], ['crates', -3.4, 1.4]], n: 3, who: ['table_wolf', 'table_wolf'], apart: 60 },
   { area: 'kings_road', look: 'dig', n: 4, who: ['bone_buyer', 'bone_slinger'], things: { road_shaft: 1 }, apart: 58 },
   { area: 'old_gate', look: [['ruin_wall', -5, 0], ['ruin_wall', 5, 0], ['banner', -2.6, -1], ['banner', 2.6, -1], ['ember_brazier', 0, 2.4]], n: 4, who: ['gate_sentry', 'court_archer'], things: { sentry_box: 1 }, apart: 60 },
   { area: 'old_gate', look: [['stone_gate', 0, 0]], n: 1, at: by('old_gate', { want: 'flat', within: 40 }) },
   { area: 'shafts', look: 'dig', n: 6, who: ['bone_buyer', 'bone_buyer'], things: { open_shaft: 1 }, apart: 54 },
   { area: 'cold_stairs', look: 'barrow', n: 2, who: ['footman', 'lady_in_waiting'] },
-  { area: 'iced_hall', look: CHIMNEYS, n: 4, who: ['unseated', 'unseated'], things: { place_card: 1 }, apart: 58 },
+  { area: 'iced_hall', look: CHIMNEYS, n: 4, who: ['unseated', 'unseated'], levels: [38, 39], things: { place_card: 1 }, apart: 58 },
   { area: 'breaking_edge', look: 'wreck', n: 2, who: ['edge_crab'] },
-  { area: 'long_silence', look: [['tent', -3, -1.6, 0.6], ['hide_hut', 3.4, -1, -0.5], ['crates', 0, 3], ['pelt_rack', -3.6, 3]], n: 4, who: ['snow_bearer', 'snow_bearer'], things: { delivery_note: 1 }, apart: 60 },
+  { area: 'long_silence', look: [['tent', -3, -1.6, 0.6], ['hide_hut', 3.4, -1, -0.5], ['crates', 0, 3], ['pelt_rack', -3.6, 3]], n: 4, who: ['snow_bearer', 'snow_bearer'], levels: [39, 39], things: { delivery_note: 1 }, apart: 60 },
   { area: 'blue_wall', look: [['hide_hut', 0, -2.4], ['crates', 3, 1.6], ['barrels', -3, 1.2]], n: 3, who: ['snow_bearer', 'snow_caller'], things: { old_layer: 1 }, apart: 60 },
   { area: 'skylights', look: [['ruin_wall', -4.6, 0, 1.57], ['ruin_wall', 4.6, 0, 1.57], ['candle_cluster', 0, 1.2], ['candle_cluster', 1.4, -1.6]], n: 6, who: ['footman', 'court_fiddle'], things: { pane: 1 }, apart: 50 },
   { area: 'frozen_quay', look: 'wreck', n: 4, who: ['unseated', 'unseated'], things: { sea_chest: 1 }, apart: 56 },
