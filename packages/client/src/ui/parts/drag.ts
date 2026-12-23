@@ -1,5 +1,5 @@
 import { div } from '../dom.ts';
-import { iconClass } from '../icons/index.ts';
+import { goodIcon, iconClass } from '../icons/index.ts';
 
 /**
  * Carrying something to the action bar with the mouse: out of the book, out of the bag, or from one
@@ -17,7 +17,7 @@ export interface Drag {
 }
 
 const FAR_PX = 6;
-export const entryIcon = (entry: string): string => (entry.startsWith('good:') ? iconClass('gd', entry.slice(5)) : entry === 'quick:potion' ? iconClass('gd', 'potion') : entry === 'quick:food' ? iconClass('gd', 'bread') : iconClass('ab', entry));
+export const entryIcon = (entry: string): string => (entry.startsWith('good:') ? goodIcon(entry.slice(5)) : entry === 'quick:potion' ? iconClass('gd', 'potion') : entry === 'quick:food' ? iconClass('gd', 'bread') : iconClass('ab', entry));
 
 export function createDrag(layer: HTMLElement, scale: () => number, drop: (held: Held, to: number | null) => void, pickUp: () => void): Drag {
   const ghost = div('drag', layer), art = div('drag__art ic', ghost);

@@ -2,7 +2,7 @@ import type { ClassId } from '../data/types.ts';
 import type { Rng } from '../rng.ts';
 import { ITEM_BASES, madeFor, usableBy, BASE_LIST } from './bases.ts';
 import { CLOAK_ARMOR, PER_POINT, SHIELD_ARMOR, SUIT_ARMOR, SUIT_SHARE, RARITY_MULT, itemPoints, levelNeeded } from './budget.ts';
-import { MAKES, PALETTES, STYLES, bandOf, familiesOf, lookKey, type Band } from './looks.ts';
+import { COUNTRY_COLOURS, MAKES, PALETTES, STYLES, bandOf, familiesOf, lookKey, type Band } from './looks.ts';
 import { nameOf } from './names.ts';
 import { PLAIN_SHARES, WEAPON_POWER, isArm, makerOf, profilesFor, sharesFor, type ProfileId, PROFILES, type Shares } from './profiles.ts';
 import { GEAR_SLOTS, type ArmorClass, type ArmorSlot, type Bind, type GearRole, type GearSlot, type ItemBase, type ItemInstance, type ItemStats, type Rarity } from './types.ts';
@@ -29,18 +29,22 @@ export function rollItem(baseId: string, ilvl: number, rarity: Rarity, rng: Rng,
   const level = Math.max(1, Math.round(ilvl)), die = rng(), named = o.profile ? PROFILES[o.profile] : one(profilesFor(base, o.classId ?? null, o.role), () => die);
   const profile = rarity === 'common' ? null : named, better = rarity === 'epic' || rarity === 'legendary';
   const band = Math.min(5, bandOf(level) + (better ? 1 : 0)) as Band;
-  const quality = 1 - SPREAD + rng() * SPREAD * 2;
+  const quality = 1 - SPREAD + rng() * SPREAD * 2, name = nameOf(base, bandOf(level), rarity, profile, rng), look = lookOf(base, band, level, rarity, rng, o.palette);
   return {
-    uid, base: baseId, name: nameOf(base, bandOf(level), rarity, profile, rng), slot: base.slot, rarity, ilvl: level, req: levelNeeded(level, rarity),
-    stats: statsOf(base, level, rarity, profile ? sharesFor(profile, makerOf(base, o.classId)) : plainShares(base, o.classId), quality), look: lookOf(base, band, rarity, rng, o.palette), bind: o.bind ?? (rarity === 'common' ? 'none' : 'equip'),
+    uid, base: baseId, name, slot: base.slot, rarity, ilvl: level, req: levelNeeded(level, rarity),
+    stats: statsOf(base, level, rarity, profile ? sharesFor(profile, makerOf(base, o.classId)) : plainShares(base, o.classId), quality, rng()), look, bind: o.bind ?? (rarity === 'common' ? 'none' : 'equip'),
     ...(o.bind === 'pickup' ? { bound: true } : {}),
   };
 }
 
 const plainShares = (base: ItemBase, c?: ClassId): Shares => PLAIN_SHARES[c ?? (base.classes?.length === 1 ? base.classes[0]! : base.armor === 'leather' ? 'ranger' : 'anyone')];
 
-/** Whole numbers whose worth adds up to the budget as nearly as whole numbers can: what power leaves over goes into health. */
-export function statsOf(base: ItemBase, ilvl: number, rarity: Rarity, shares: Shares, quality = 1): ItemStats {
+/**
+ * Whole numbers whose worth adds up to the budget as nearly as whole numbers can: what power leaves over goes into health.
+ * `crumb`, from 0 to 1, decides about the fractions. A ring of level 3 is worth a third of a point of power, so every third
+ * one has a point. Always rounding the same way would take nearly all power off low-level gear and turn it into health.
+ */
+export function statsOf(base: ItemBase, ilvl: number, rarity: Rarity, shares: Shares, quality = 1, crumb = 0.5): ItemStats {
   const points = itemPoints(base.slot, ilvl, rarity) * quality, out: ItemStats = {}, s: Record<string, number> = { ...shares };
   if (isArm(base.slot) && (s.power ?? 0) < WEAPON_POWER) {
     const rest = 1 - (s.power ?? 0), k = (1 - WEAPON_POWER) / rest;
@@ -53,7 +57,7 @@ export function statsOf(base: ItemBase, ilvl: number, rarity: Rarity, shares: Sh
   for (const id of ['crit', 'haste', 'guard', 'spirit', 'power'] as const) {
     const share = s[id];
     if (!share) continue;
-    const v = Math.min(Math.round(points * share * PER_POINT[id]), Math.floor(left * PER_POINT[id] + 0.5));
+    const v = Math.min(Math.floor(points * share * PER_POINT[id] + crumb), Math.floor(left * PER_POINT[id] + 0.5));
     if (v <= 0) continue;
     out[id] = v;
     left -= v / PER_POINT[id];
@@ -70,11 +74,16 @@ function armorOf(b: ItemBase, ilvl: number, rarity: Rarity): number {
 }
 
 const SHADES: Readonly<Record<Rarity, readonly [from: number, to: number]>> = { common: [0, 0.6], uncommon: [0.15, 0.85], rare: [0.4, 1], epic: [0.55, 1], legendary: [0.55, 1] };
-function lookOf(b: ItemBase, band: Band, rarity: Rarity, rng: Rng, palette?: string): string {
+/** This often a thing is in the colours of the country it comes from. */
+const LOCAL = 0.75;
+const localColour = (all: readonly string[], ilvl: number): string | undefined => { let c = COUNTRY_COLOURS[0]![1]; for (const [from, p] of COUNTRY_COLOURS) if (ilvl >= from) c = p; return c.find((p) => all.includes(p)); };
+function lookOf(b: ItemBase, band: Band, ilvl: number, rarity: Rarity, rng: Rng, palette?: string): string {
   const style = b.weapon ? STYLES[`${b.weapon}_${MAKES[band]}`]! : b.armor ? familiesOf(b.armor)[band]! : b.slot === 'back' ? familiesOf('cloak')[band]! : STYLES.jewel!;
   const all = style.palettes, die = rng();
   // Plainest first in every list: the better the thing, the further down one looks.
-  const [from, to] = SHADES[rarity], rolled = all[Math.min(all.length - 1, Math.floor((from + die * (to - from)) * all.length))]!;
+  const [from, to] = SHADES[rarity], local = b.armor || b.weapon || b.slot === 'back' ? localColour(all, ilvl) : undefined, any = all[Math.min(all.length - 1, Math.floor((from + die * (to - from)) * all.length))]!;
+  // The same number of dice whether there is such a colour or not.
+  const near = rng() < LOCAL, rolled = local && near ? local : any;
   return lookKey(b.slot, style.id, palette && Object.hasOwn(PALETTES, palette) && all.includes(palette) ? palette : rolled);
 }
 

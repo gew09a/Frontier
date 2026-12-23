@@ -41,6 +41,10 @@ export function dualBladeAnims(s: RigSpec, hunch: { sp: number; ch: number; hd: 
     { t: 0.68, spRx: -0.45, chRx: -0.27, hdRx: 0.1, hipY: 0.04, rx: -0.66, ry: 0.24, rz: 0.06, rh: -0.9, rp: -1.05, rr: 0, re: 0.7, lx: 0.66, ly: 0.24, lz: 0.06, lh: 0.9, lp: -1.05, lr: 0, le: 0.7 },
   ], { out: 0.7 });
 
+  // Whatever takes a moment, for those who borrow these moves: one blade over the shoulder, the other hand feeling for the distance.
+  const poised = { spRy: -0.2, chRy: -0.4, spRx: -0.1, hipZ: -0.08, hipY: -0.06, hdRy: 0.5, fRz: -0.1, rx: -0.5, ry: 0.44, rz: -0.1, rh: -0.3, rp: -1.3, rr: 0, re: 0.9, lx: 0.3, ly: 0.1, lz: 0.46, lh: 0.4, lp: -0.2, lr: 0, le: 0.5 };
+  const heave = k(1200, [zero, { t: 0.32, e: 'out', ...poised }, { t: 1, ...poised, chRy: -0.5, ry: 0.5, hipZ: -0.12 }]);
+
   const back = -hunch.crouch;
   return {
     relax: poseOf(fitPose(f, {
@@ -54,7 +58,7 @@ export function dualBladeAnims(s: RigSpec, hunch: { sp: number; ch: number; hd: 
     run: fitPose(f, { rx: -0.46, ry: -0.04, rz: -0.06, rh: -0.5, rp: 0.25, re: 0.7, lx: 0.46, ly: -0.04, lz: -0.06, lh: 0.5, lp: 0.25, le: 0.7, spRx: 0.08 }),
     gait: { stride: 1.1, lift: 1.15, bob: 0.08, lean: 0.24, twist: 0.42, sway: 1.5, swingR: 0.2, swingL: 0.2, swingUp: 0.3 },
     clips: { attack: [slashR, slashL], swing: [cross], slam: [cross], dash: [lunge], bash: [slashL], shout: [shout], throw: [slashR], shoot: [slashR], nova: [shout], bless: [shout], loot: [lootClip(f)] },
-    casts: {},
+    casts: { channel: heave },
     death: deathClip(f, { dir: 'back', thick: 0.17, twist: 0.4, dur: 760 }),
     idle: { breath: 1.7, rate: 2.9, sway: 1.6 },
     flinch: 1.3,

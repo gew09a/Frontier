@@ -27,6 +27,11 @@ const slit = (x: number, y: number, h: number): string => p(FIRE, `M${x - 2} ${y
 const fit = (inner: string): string => at('translate(3.500 4) scale(.89)', inner);
 
 export const NODE_ICONS: Readonly<Record<string, string>> = {
+  /** Something one can see from afar: old stones on a hill, and a bent tree. */
+  landmark: inked(p('#8a9a5e', 'M1 60C9 46 24 40 37 42C50 44 60 51 63 60z') + p('#66763f', 'M37 42C50 44 60 51 63 60H40C46 54 44 47 37 42z'), 6) + inked(p('#cfc2a8', 'M13 48L15 22L22 17L25 45z') + p('#9c8d78', 'M22 17L28 22L30 44L25 45z') + p('#cfc2a8', 'M34 44L35 29L40 26L42 44z') + p('#9c8d78', 'M40 26L45 30L46 46L42 44z'), 5)
+    + inked(line(WOOD, 4, 'M53 53C52 44 54 38 50 31') + p('#7f9150', 'M37 25C39 17 51 13 57 19C64 23 60 32 53 31C47 36 36 32 37 25z'), 5),
+  /** A door that somebody should have left shut: steps going down into the dark. */
+  delve: inked(p('#b3a690', 'M5 60V27L14 13L32 6L50 13L59 27V60z') + p('#857867', 'M32 6L50 13L59 27V60H46V34L32 22z'), 6) + p('#17111c', 'M17 60V33C17 20 47 20 47 33V60z') + p('#54485a', 'M17 60V55H47V60z') + p('#40364a', 'M20 55V50H44V55z') + p('#2d2536', 'M23 50V45H41V50z') + p(FIRE, 'M11 38L13 31L15 38z') + p(FIRE, 'M49 38L51 31L53 38z'),
   /** Nobody's ground: a cairn and a snapped banner pole. */
   wild: inked(p('#b9aa90', 'M12 57L17 45H34L40 57z') + p('#8d7e6a', 'M27 45H34L40 57H27z') + p('#cfc2a8', 'M17 45L21 35H31L34 45z') + p('#9c8d78', 'M27 35H31L34 45H27z') + p('#ded3ba', 'M21 35L25 27L31 35z'), 6)
     + inked(line(WOOD, 4, 'M43 57V9') + p('#c2b7a6', 'M44 11L61 15L55 20L60 25L52 28L56 34L44 32z') + p('#91877a', 'M44 24L52 28L56 34L44 32z'), 5),

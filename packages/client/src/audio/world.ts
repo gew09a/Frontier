@@ -6,7 +6,7 @@ import type { SoundName } from './bank.ts';
 import { createGearAudio } from './gear.ts';
 import type { Mixer } from './mixer.ts';
 import type { Playing } from './mixer.ts';
-import { FIELD_SOUNDS, THING_SOUNDS, stepOf, wingOf } from './table.ts';
+import { FIELD_SOUNDS, thingSound, stepOf, wingOf } from './table.ts';
 
 /** Feet, rewards, meals, buttons and my own pulse. The weather has its own module. */
 export interface WorldAudio { update(dt: number): void; dispose(): void }
@@ -119,7 +119,7 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       whole.set(e.id, now);
       if (before !== true || now) continue;
       spot.x = e.x; spot.y = e.y + 0.5; spot.z = e.z;
-      mix.play(THING_SOUNDS[e.def as ThingId], { at: spot });
+      mix.play(thingSound(e.def as ThingId), { at: spot });
     }
   };
 

@@ -3,7 +3,7 @@ import type { Portrait } from '../../render/portrait.ts';
 import { div, h, keepFocusOut, textOf, type Writer } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { amount } from '../logic/format.ts';
-import { averageLevel, ROLE_NAMES, roleOf, setRole, share, STAT_NAMES, STAT_WHY } from '../logic/gear.ts';
+import { averageLevel, ROLE_NAMES, roleOf, setRole, share, spiritNote, STAT_NAMES, STAT_WHY } from '../logic/gear.ts';
 import { tipText, tipTitle } from '../parts/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
 import type { Drag } from './drag.ts';
@@ -84,12 +84,12 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
     const n = total(k);
     return n === 0 ? 'None of it comes from your gear.' : isRating(k) ? `Your gear has ${n}. The higher your level, the more it takes for the same share. No more than ${share(STAT_CAP[k])} counts.` : `${amount(n)} of it comes from your gear.`;
   };
-  const group = (text: string): void => { div('stats__h', stats, text); };
+  const group = (text: string): HTMLElement => div('stats__h', stats, text);
   group('To stand');
   const hp = stat('hp', fromGear('hp')), armor = stat('armor', fromGear('armor')), guard = stat('guard', fromGear('guard'));
   group('To strike');
   const power = stat('power', fromGear('power')), crit = stat('crit', fromGear('crit')), haste = stat('haste', fromGear('haste'));
-  group('To mend');
+  const mending = group('To mend');
   const spirit = stat('spirit', fromGear('spirit'));
 
   const buttons = new Map<GearRole, HTMLButtonElement>();
@@ -131,11 +131,13 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
       power.v(amount(s.power)); power.note('damage and healing');
       crit.v(share(s.crit)); crit.note('of hits');
       haste.v(share(s.haste)); haste.note('quicker');
-      spirit.v(share(s.spirit)); spirit.note('better heals');
+      spirit.v(share(s.spirit)); spirit.note(spiritNote(cls));
       if (!dirty) return;
       dirty = false;
       emblem.className = `who__emblem ${iconClass('cl', cls)}`;
       cols.mid.dataset.class = cls;
+      // Whoever has no use for spirit only sees it when they wear some, and then without a reason to.
+      mending.hidden = spirit.el.hidden = spiritNote(cls) === '' && total('spirit') === 0;
       drawRoles();
       const gear = state.inv?.gear;
       if (!gear) return;

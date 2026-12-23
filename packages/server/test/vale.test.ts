@@ -1,5 +1,5 @@
 import {
-  BRIARVALE, GOODS, INVENTORY_SIZE, LESSONS, PEOPLE, SANDBOX, STARTING_ABILITIES, TICK_MS, TALES, TALE_IDS, THINGS, TOWN, VALE_RESPAWNS, VENDORS, areaAt, itemPrice, itemWorth, resolveCollisions, rollItem, valeSpawns, vendorGear,
+  BRIARVALE, GOODS, INVENTORY_SIZE, LESSONS, PEOPLE, SANDBOX, STARTING_ABILITIES, TICK_MS, TALES, VALE_TALES, THINGS, TOWN, VALE_RESPAWNS, VENDORS, areaAt, itemPrice, itemWorth, resolveCollisions, rollItem, valeSpawns, vendorGear,
   type EnemyId, type PersonId, type ServerMsg, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
@@ -15,6 +15,9 @@ import { changePurse } from '../src/world/purse.ts';
 import { diffTales, taleLogFrom } from '../src/db/tales.ts';
 import { acceptTale, finishTale, setTale, talesAt } from '../src/world/vale/tales.ts';
 import { createArena, emptyField, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
+
+/** Those of Briarvale. The regions have their own tests. */
+const TALE_IDS = VALE_TALES.map((t) => t.id);
 
 function setup(classId: 'warrior' | 'mage' | 'ranger' = 'warrior'): { a: Arena; s: SimPlayer } {
   const a = createArena(BRIARVALE, 3);

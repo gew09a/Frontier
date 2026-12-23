@@ -1,6 +1,7 @@
 import { CONTINENT_BOUNDS, PLAYER_SPEED, REGIONS, REGION_IDS, contSites, regionAt, siteName, waterAt, waystoneSites, type RegionId, type Site } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
-import { movePlayer, type World } from '../sim/world.ts';
+import { zoneOf, type World } from '../sim/world.ts';
+import { setOut } from '../sim/zone.ts';
 import { beforeStone } from '../world/aldermark/ways.ts';
 
 /** Dev commands for getting about in a land this size. */
@@ -47,8 +48,9 @@ export function goTo(world: World, p: PlayerEntity, to: string): Answer {
   if (!world.zones.has('continent')) return { ok: false, text: 'There is no continent on this server.' };
   const at = findPlace(to);
   if (!at) return { ok: false, text: `Nothing on the map is called "${to}". Regions: ${REGION_IDS.join(', ')}.` };
-  movePlayer(world, p, 'continent', at);
-  if (p.mount !== null) p.move.y += ARRIVE_AT_M;
+  if (p.state === 'dead') return { ok: false, text: 'First you have to get up again.' };
+  // The way everybody travels, so that the ground there is planted by the time they stand on it.
+  setOut(zoneOf(world, p), { player: p, to: 'continent', at, up: ARRIVE_AT_M });
   return { ok: true, text: at.name };
 }
 

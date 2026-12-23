@@ -103,22 +103,20 @@ async function pixels(url: string, width: number, height: number): Promise<Uint8
 /** Slopes between neighbouring pixels, up to this many eighths of the full height per pixel. */
 export const SLOPE_RANGE = 0.35;
 
-/** The old layers and the new ones, one below the other. */
+/** Two pictures of layers, one below the other. The second may be missing. */
 async function pair(a: string, na: number, b: string, nb: number, width: number): Promise<Uint8ClampedArray> {
-  const [p, q] = await Promise.all([pixels(a, width, SIZE * na), pixels(b, width, SIZE * nb)]), out = new Uint8ClampedArray(p.length + q.length);
+  const [p, q] = await Promise.all([pixels(a, width, SIZE * na), nb > 0 ? pixels(b, width, SIZE * nb) : null]);
+  if (!q) return p;
+  const out = new Uint8ClampedArray(p.length + q.length);
   out.set(p); out.set(q, p.length);
   return out;
 }
 
-async function load(): Promise<void> {
-  const [colour, height, cards] = await Promise.all([
-    pair(new URL('./surfaces/colour.webp', import.meta.url).href, FIRST, new URL('./surfaces/colour-wild.webp', import.meta.url).href, LAYERS - FIRST, SIZE),
-    pair(new URL('./surfaces/height.webp', import.meta.url).href, FIRST, new URL('./surfaces/height-wild.webp', import.meta.url).href, LAYERS - FIRST, SIZE),
-    // Cover on the left, brightness on the right.
-    pair(new URL('./surfaces/cards.webp', import.meta.url).href, FIRST_CARDS, new URL('./surfaces/cards-wild.webp', import.meta.url).href, CARDS.length - FIRST_CARDS, SIZE * 2),
-  ]);
+/** Colour and height pictures, one layer below the other, as the two textures shaders read: tint with height, slopes with openness. `more`: a second pair with the remaining layers. */
+export async function surfaceArrays(colourUrl: string, heightUrl: string, layers: number, more?: { colour: string; height: string; from: number }): Promise<{ tint: THREE.DataArrayTexture; bump: THREE.DataArrayTexture }> {
+  const first = more?.from ?? layers, [colour, height] = await Promise.all([pair(colourUrl, first, more?.colour ?? '', layers - first, SIZE), pair(heightUrl, first, more?.height ?? '', layers - first, SIZE)]);
   const tint = new Uint8Array(colour), bump = new Uint8Array(colour.length), M = SIZE - 1;
-  for (let l = 0; l < LAYERS; l++) {
+  for (let l = 0; l < layers; l++) {
     const base = l * SIZE * SIZE, at = (x: number, y: number): number => height[(base + (y & M) * SIZE + (x & M)) * 4]! / 255;
     for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
       const i = (base + y * SIZE + x) * 4, h = at(x, y), dx = (at(x + 1, y) - at(x - 1, y)) / 2, dy = (at(x, y + 1) - at(x, y - 1)) / 2;
@@ -132,12 +130,22 @@ async function load(): Promise<void> {
     // All of these in one go would be half a second without a picture.
     await new Promise((r) => { setTimeout(r, 0); });
   }
+  return { tint: arrayTexture(tint, SIZE, layers), bump: arrayTexture(bump, SIZE, layers) };
+}
+
+async function load(): Promise<void> {
+  const [{ tint, bump }, cards] = await Promise.all([
+    surfaceArrays(new URL('./surfaces/colour.webp', import.meta.url).href, new URL('./surfaces/height.webp', import.meta.url).href, LAYERS,
+      { colour: new URL('./surfaces/colour-wild.webp', import.meta.url).href, height: new URL('./surfaces/height-wild.webp', import.meta.url).href, from: FIRST }),
+    // Cover on the left, brightness on the right.
+    pair(new URL('./surfaces/cards.webp', import.meta.url).href, FIRST_CARDS, new URL('./surfaces/cards-wild.webp', import.meta.url).href, CARDS.length - FIRST_CARDS, SIZE * 2),
+  ]);
   const sprays = new Uint8Array(SIZE * SIZE * CARDS.length * 2);
   for (let i = 0, y = 0; y < SIZE * CARDS.length; y++) for (let x = 0; x < SIZE; x++, i += 2) { sprays[i] = cards[(y * SIZE * 2 + SIZE + x) * 4]!; sprays[i + 1] = cards[(y * SIZE * 2 + x) * 4]!; }
   const old = [surfaceUniforms.uSurfTint.value, surfaceUniforms.uSurfBump.value, surfaceUniforms.uCards.value];
   surfaceUniforms.uCards.value = arrayTexture(sprays, SIZE, CARDS.length);
   surfaceUniforms.uCards.value.wrapS = surfaceUniforms.uCards.value.wrapT = THREE.ClampToEdgeWrapping;
-  surfaceUniforms.uSurfTint.value = arrayTexture(tint, SIZE); surfaceUniforms.uSurfBump.value = arrayTexture(bump, SIZE);
+  surfaceUniforms.uSurfTint.value = tint; surfaceUniforms.uSurfBump.value = bump;
   for (const t of old) t.dispose();
 }
 

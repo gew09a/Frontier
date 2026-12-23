@@ -1,6 +1,7 @@
-import { createLand, installLand, type Land, type LandMeta } from '@frontier/shared';
+import { bringPlans, createLand, installLand, settleRealm, type Land, type LandMeta } from '@frontier/shared';
 import binUrl from '../../../shared/assets/continent/land.bin?url';
 import metaUrl from '../../../shared/assets/continent/land.json?url';
+import { fetchPlans } from './realm.ts';
 
 async function inflate(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
@@ -15,7 +16,7 @@ export async function fetchLand(): Promise<Land> {
 }
 
 let coming: Promise<Land> | null = null;
-/** Fetches it once and puts it in place of the made-up one. Tried again after a failure. */
+/** Fetches it once, with everything people have put on it, in place of the made-up one. Tried again after a failure. */
 export function ensureLand(): Promise<Land> {
-  return coming ??= fetchLand().then((l) => { installLand(l); return l; }).catch((e: unknown) => { coming = null; throw e; });
+  return coming ??= Promise.all([fetchLand(), fetchPlans()]).then(([l, plans]) => { bringPlans(plans); installLand(l); settleRealm(); return l; }).catch((e: unknown) => { coming = null; throw e; });
 }

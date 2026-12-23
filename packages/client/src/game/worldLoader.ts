@@ -42,6 +42,7 @@ const LOADED = 0.12, BUILT = 0.85;
 const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => Steps<EnvironmentView>>>>> = {
   frontier: async () => (await import('../render/env/frontier/index.ts')).frontierSteps,
   briarvale: async () => (await import('../render/env/vale/index.ts')).valeSteps,
+  continent: async () => (await import('../render/env/continent/index.ts')).loadContinent(),
 };
 
 export function createWorldLoader(d: WorldLoaderDeps): WorldLoader {

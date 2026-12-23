@@ -8,7 +8,7 @@ import { createCasting } from './casting.ts';
 import { clamp01 } from './core/ease.ts';
 import { createStage, type PlayAt, type Seq } from './core/stage.ts';
 import { legs } from './core/glsl.ts';
-import { AUTO_SWING, AUTO_SWING_FALLBACK, HEAVY_AUTO } from './data/enemy.ts';
+import { autoSwingOf, HEAVY_AUTO } from './data/enemy.ts';
 import { DEATH, LORD_FALL, RETURN, WOUND, WOUND_PLAYER, fleshOf, passingOf } from './data/flesh.ts';
 import { CRIT, CRIT_RING, DOT, HEAL_DIRECT, HITS, HOT, HURT, IMMUNE } from './data/hits.ts';
 import { boltFor, breakBits, fadeBits, fxFor, TIER_SCALE } from './data/index.ts';
@@ -168,7 +168,7 @@ export const createVfx: CreateModule = (ctx) => {
       swings.set(ev.src, turn + 1);
       p.flip = turn % 2 ? -1 : 1;
       p.dy = 0;
-      stage.play(AUTO_SWING[src.def] ?? AUTO_SWING_FALLBACK, p);
+      stage.play(autoSwingOf(src.def), p);
     },
     contact(ev, def) {
       const fx = def ? fxFor(def.id) : undefined;
