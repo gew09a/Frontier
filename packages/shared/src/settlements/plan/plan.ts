@@ -167,8 +167,8 @@ function openLane(net: Net, lots: Lots, phase: number, far: number, rng: () => n
   }
   if (best < 0) return false;
   const p = { x: g.x(best), z: g.z(best) }, way = net.wayTo(p, { most: 420 });
-  // Nobody gets there, or it is hardly worth a street: no reason to look at it again.
-  if (!way || way.points.length < 2 || lengthOf(way.points) < 15) { for (const d of [0, 1, -1, g.n, -g.n, g.n + 1, g.n - 1, -g.n + 1, -g.n - 1]) near[best + d] = Math.min(18, near[best + d]!); return true; }
+  // Nobody gets there, or it is hardly worth a street, or it would cut through somebody's yard: no reason to look at it again.
+  if (!way || way.points.length < 2 || lengthOf(way.points) < 15 || cutsLot(lots, way.points, 1.6)) { for (const d of [0, 1, -1, g.n, -g.n, g.n + 1, g.n - 1, -g.n + 1, -g.n - 1]) near[best + d] = Math.min(18, near[best + d]!); return true; }
   const first: Street = { kind: way.cost > 80 && phase < 7 ? 'street' : 'lane', half: way.cost > 80 && phase < 7 ? 1.9 : 1.6, points: way.points, start: way.start, from: phase, bridges: [] };
   const second = net.wayTo(p, { shun: net.around(way.points, 26), most: way.cost * 3 + 160 });
   net.add(first); lots.front(first);

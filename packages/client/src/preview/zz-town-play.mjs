@@ -2,7 +2,7 @@
 //  {"dev":{…}} {"civic":{…}} {"key":"KeyU"} {"click":"selector"} {"clickText":"Build it"} {"wait":2} {"shot":"name"} {"look":[yaw,pitch]} {"walk":[yaw,seconds]} {"type":["selector","text"]} {"face":"Title"} {"zoom":n} {"say":"/town …"} {"state":1}
 import { chromium } from '@playwright/test';
 const [port, size, user, name, ...steps] = process.argv.slice(2), [width, height] = size.split('x').map(Number), dir = '/tmp/w-logs/cities/pics', PASS = 'hollow-lantern-17';
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage', '--renderer-process-limit=1', '--js-flags=--max-old-space-size=900'] });
 const page = await browser.newPage({ viewport: { width, height } });
 page.setDefaultTimeout(240_000);
 await page.routeWebSocket(/token=/, () => {});
