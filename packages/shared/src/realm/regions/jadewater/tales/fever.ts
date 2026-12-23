@@ -40,7 +40,7 @@ export const FEVER: Readonly<Record<string, TaleDraft>> = {
   },
   jar_of_dust: {
     level: 30, name: 'There Is No Law About Dust', giver: 'yssa', ender: 'otho', after: ['at_home'], weight: 0.8,
-    text: 'What does the boy want for it? For the question. You don\'t take a thing like that off a child and give nothing back.\n\nDust. He wants dust? We\'ve a law about most things over here, and I\'ve just been through all of them, and there isn\'t one. Four scoops, then, from my side, where it\'s never once been wet. Take my jar for it. I\'ve carried it up here every night for six years to catch a drop or two. It\'s had nothing but dust in it the whole time, if I\'m honest.',
+    text: 'What does the boy want for it? For the question. You don\'t take a thing like that off a child and give nothing back.\n\nDust. He wants dust? We\'ve a law about most things over here, and I\'ve just been through all of them, and there isn\'t one. Four scoops, then, from my side, where it\'s never been wet. Take my jar for it. I\'ve carried it up here every night for six years to catch a drop or two. It\'s had nothing but dust in it the whole time, if I\'m honest.',
     wait: 'Put the lid on before you go back over. Or you\'ll have brought him mud, and he\'s got mud.',
     done: 'Is that it? It\'s so quiet.\n\nLook, it just lies there, and then if you blow. Oh! Oh, that\'s brilliant. It\'s in my nose! I\'m going to show bed four. He\'s from somewhere with a road, and he said the thing he missed most was how you can see a cart coming before you can hear it.',
     goals: [use('dry_ground', 4, 'Scoops of dust', 'last_wet_stone')], pay: { gear: ['trinket', 'feet'] },
