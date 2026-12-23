@@ -9,7 +9,7 @@ import type { RegionId } from '../continent/api.ts';
 import { hashString } from '../rng.ts';
 import { FIND_KINDS } from './kinds.ts';
 import { luckOf } from './defs.ts';
-import type { Choice, Effect, FindDef, FoePick } from './types.ts';
+import type { Choice, FindEffect, FindDef, FoePick } from './types.ts';
 
 /** What finds are worth, and who guards them. */
 
@@ -23,7 +23,7 @@ export const findCoins = (f: FindDef, share: number): number => Math.max(3, Math
 
 const SLOTS = ['weapon', 'head', 'chest', 'legs', 'hands', 'feet', 'shoulders', 'waist', 'wrists', 'back', 'neck', 'ring', 'trinket', 'offhand'] as const;
 /** The piece of gear a find has for this class: always the same one. */
-export function findGear(f: FindDef, e: Extract<Effect, { t: 'gear' }>, c: ClassId): ItemInstance | null {
+export function findGear(f: FindDef, e: Extract<FindEffect, { t: 'gear' }>, c: ClassId): ItemInstance | null {
   const from = Math.floor(luckOf(f, 'slot')() * SLOTS.length), ilvl = f.level + (e.rarity === 'rare' ? 1 : 0);
   if (e.slot) return gearFor({ slot: e.slot, ilvl, rarity: e.rarity }, c, f.id);
   // A class may have nothing for some place: then the next one.
@@ -31,7 +31,7 @@ export function findGear(f: FindDef, e: Extract<Effect, { t: 'gear' }>, c: Class
   return null;
 }
 /** Whether something of this goes into the bag, where there may be no room. `luck` counts as if it did. */
-export const givesGear = (gives: readonly Effect[]): boolean => gives.some((e) => e.t === 'gear' || (e.t === 'luck' && e.of.some((o) => givesGear(o.gives))));
+export const givesGear = (gives: readonly FindEffect[]): boolean => gives.some((e) => e.t === 'gear' || (e.t === 'luck' && e.of.some((o) => givesGear(o.gives))));
 
 // ── Who comes ───────────────────────────────────────────────────────────────────
 const MEN = new Set(['cutthroat', 'poacher', 'rusk', 'skirmisher', 'cultist', 'brute', 'champion', 'guard', 'cult_blade', 'cult_thrall', 'cult_voice', 'clan_raider', 'clan_seer', 'pirate_cutlass', 'pirate_gunner', 'pirate_captain', 'nomad_blade', 'nomad_archer', 'nomad_seer', 'veldt_lancer', 'veldt_archer', 'veldt_singer', 'lizard_hunter', 'lizard_shaman', 'rime_hunter', 'rime_caller', 'umbral_cultist', 'wyrmkin', 'wyrmkin_seer', 'burrowkin', 'fusetosser', 'ogre']);

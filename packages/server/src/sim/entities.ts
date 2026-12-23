@@ -1,12 +1,13 @@
 import {
   CARRY_SPEED, CLASSES, FLYING, ON_FOOT, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, emptyGear, enemyStats, playerStats, plainBuild, untaughtKnown, talentMods, visibleGear, xpToNext, NO_TALENTS, defaultBar,
-  type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type FixtureDef, type InteractableId, type InventoryState, type MobAffix,
+  type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type FindDef, type FixtureDef, type InteractableId, type InventoryState, type MobAffix,
   type PlaceId, type Build, type ItemInstance, type Talents, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type WornGear, type ZoneId,
 } from '@frontier/shared';
 import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
 import { NEUTRAL_MODS, type ActiveAura, type EnemyCast, type PlayerCast, type QueuedCast } from './combat/model.ts';
 import { createPlayerControl, type PlayerControl } from './control.ts';
 import { EMPTY_QUESTS, type QuestLogState } from '../world/types.ts';
+import { NO_FINDS, type FindLog } from '../world/finds/log.ts';
 import type { TownRole } from '../world/settlements/people.ts';
 import { NO_TALES, type TaleLog } from '../world/vale/tales.ts';
 import type { OpenShop } from '../world/vale/trade.ts';
@@ -85,6 +86,8 @@ export interface PlayerEntity extends EntityBase {
   quests: QuestLogState;
   /** The quests of Briarvale. Replaced, never mutated (see world/vale/tales.ts). */
   tales: TaleLog;
+  /** What they know of the finds of the continent. Replaced, never mutated; saved (see world/finds/log.ts). */
+  finds: FindLog;
   /** What a trainer has taught them; null for those who never met one (see world/vale/training.ts). Replaced, never mutated. */
   skills: Known | null;
   /** Points put into talents (see world/talents.ts). Replaced, never mutated. */
@@ -196,6 +199,8 @@ export interface NpcEntity extends EntityBase {
   /** Briarvale: who this is, or what a tale needs it for, and when a used thing is there again. */
   person: PersonDef | null;
   thing: ThingDef | null;
+  /** The continent: which find one meets here. */
+  find: FindDef | null;
   /** Dungeons: a lever, a chest, a page. */
   fixture: FixtureDef | null;
   backAt: number;
@@ -245,7 +250,7 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
       stats: shownStats(stats), threat: 0, queued: null, known, talents: NO_TALENTS, bar: defaultBar(known), pet: null,
     },
     inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} },
-    bank: [], bankOpen: null, tales: NO_TALES, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
+    bank: [], bankOpen: null, tales: NO_TALES, finds: NO_FINDS, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
     zoneId: 'sandbox', zoneKey: 'sandbox', outside: null, party: null, quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, mount: null, haste: 1, ways: [], god: false, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }
@@ -261,10 +266,10 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
   };
 }
 
-export function createNpc(id: number, role: NpcEntity['role'], name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'to' | 'pack' | 'way' | 'fixture'>> & { body?: string } = {}): NpcEntity {
+export function createNpc(id: number, role: NpcEntity['role'], name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'find' | 'to' | 'pack' | 'way' | 'fixture'>> & { body?: string } = {}): NpcEntity {
   const kind = role === 'person' || o.body !== undefined || role === 'elder' || role === 'merchant' || role === 'guard' || role === 'villager' ? 'npc' : 'object';
   return {
-    kind, role, node, pack: o.pack ?? null, person: o.person ?? null, thing: o.thing ?? null, fixture: o.fixture ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, town: null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, radius: 0.5,
+    kind, role, node, pack: o.pack ?? null, person: o.person ?? null, thing: o.thing ?? null, find: o.find ?? null, fixture: o.fixture ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, town: null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, radius: 0.5,
     move: createMoveState(x, z, yaw, world), ...freshCombatState(), casting: null, wire: blankWire(id, kind, o.body ?? o.person?.look ?? o.thing?.id ?? (o.fixture ? `fixture_${o.fixture.kind}` : role)),
   };
 }

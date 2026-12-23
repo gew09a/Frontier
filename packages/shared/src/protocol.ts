@@ -16,6 +16,7 @@ import type { ThingId } from './vale/things.ts';
 import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
 import type { CivicClientMsg, CivicDevCommand, CivicServerMsg } from './protocol/cities.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
+import type { FindClientMsg, FindDevCommand, FindEvent, FindServerMsg } from './protocol/finds.ts';
 import type { TalentClientMsg, TalentDevCommand, TalentEvent, TalentSelf } from './protocol/talents.ts';
 
 /**
@@ -62,7 +63,8 @@ export type ClientMsg =
   | { t: 'ping'; c: number }
   /** Refused unless the server runs with dev commands enabled. */
   | { t: 'dev'; cmd: DevCommand }
-  | ContentClientMsg | TalentClientMsg;
+  | ContentClientMsg | TalentClientMsg
+  | FindClientMsg;
 
 export type SceneId = 'briarvale' | 'combat_sandbox' | 'player_town' | 'frontier_skirmish' | 'active_siege' | 'ai_stronghold';
 
@@ -98,7 +100,8 @@ export type DevCommand =
   | { k: 'siegeEnd'; node: NodeId; outcome: SiegeOutcome }
   /** Game days per real hour, from now on and across restarts. */
   | { k: 'clock'; scale: number }
-  | TalentDevCommand;
+  | TalentDevCommand
+  | FindDevCommand;
 
 // ── Server → client ─────────────────────────────────────────────────────────────
 
@@ -192,6 +195,7 @@ export type GameEvent =
   | { e: 'learned'; abil: string; rank: number }
   /** First time in a place. */
   | { e: 'discovered'; area: PlaceId }
+  | FindEvent
   /** `leap`: a wind-up that ends in this leap. It lands when the warning does, so it starts before the `fire`. */
   | { e: 'dash'; id: number; leap?: { abil: string; x: number; z: number; yaw: number } }
   /** Something moves across a room (see HazardDef). Where it is follows from the time alone. */
@@ -278,7 +282,9 @@ export type InteractableId = /** A lever, a chest, a book or a way out in a dung
   /** Somebody with a name, in Briarvale: `meta.who` says who. `d` on the wire is their Look. */
   | 'person'
   /** Something a tale needs: `meta.thing` says what. `d` on the wire is its ThingId. */
-  | 'thing';
+  | 'thing'
+  /** One of the finds between the places: `meta.find` says which. `d` is a Look where somebody stands there, else 'find', and there is nothing to draw. */
+  | 'find';
 /** What `EntityFull.d` can be for people and things of Briarvale. */
 export type ValeBody = Look | ThingId;
 
@@ -288,7 +294,7 @@ export type SceneryId = 'war_tent' | 'ember_brazier';
 /** `EntityFull.meta` of npcs and objects, as this viewer sees them. */
 export interface InteractMeta {
   /** What F does here, or null when it does nothing for this player right now. */
-  use: /** A lever, a chest, a page to read. */ 'fixture' | 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | /** Open the storehouse. */ 'bank' | /** Work on something a tale needs. */ 'work' | null;
+  use: /** A lever, a chest, a page to read. */ 'fixture' | 'talk' | 'take' | 'deliver' | 'travel' | /** Set fire to a siege engine. */ 'burn' | /** Open the storehouse. */ 'bank' | /** Work on something a tale needs. */ 'work' | /** A find: what comes of it is in FINDS. */ 'find' | null;
   /** This viewer can do something with it right now. No prompt and no marker otherwise. */
   usable: boolean;
   /** Channel length; 0 = at once. */
@@ -307,6 +313,8 @@ export interface InteractMeta {
   prompt?: string;
   /** Dungeons: what it is. Its state is in WireDungeon.used. */
   fixture?: string;
+  /** Finds: which one. `ghost`: only there to be pressed F on. */
+  find?: string; ghost?: boolean;
 }
 
 export interface SnapMsg {
@@ -355,7 +363,9 @@ export type ServerMsg =
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { t: 'error'; code: string; message: string }
-  | ContentServerMsg;
+  | ContentServerMsg
+  | FindServerMsg;
 
 export * from './protocol/content.ts';
+export type * from './protocol/finds.ts';
 export * from './protocol/talents.ts';

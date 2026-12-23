@@ -8,7 +8,7 @@ export { taleCoins, taleXp, type RegionContent } from './author.ts';
 export { bringPlans, forBrowser, packPlan, planKey, unbaked, written, type BakedPlan } from './bake.ts';
 export { BOOKS, bookOf } from './books.ts';
 export { CAMP_LOOKS } from './camps.ts';
-export { WADE, depthAt, dry, fits as groundFits, siteNamed, sitesOf, surveyOf, unevenness, walkable, type Spot } from './ground.ts';
+export { WADE, depthAt, dry, fits as groundFits, siteNamed, sitesOf, surveyOf, unevenness, walkable } from './ground.ts';
 export { walkFrom } from './reach.ts';
 export { type Door } from './hubs.ts';
 export { edgeAt, reachIn, type Outline as PlaceOutline } from './outline.ts';

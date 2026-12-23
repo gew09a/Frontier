@@ -30,11 +30,11 @@ const list: readonly FindKind[] = [
   kind('ribbons', 'Ribbon tree', 'Ribbon trees', { sign: 'pennant', want: ['open'], not: ['glacier', 'lavafield'], per5: 1, least: 1, most: 2, apart: 900, room: 3, near: 13, verb: 'Look at the ribbons', doing: '', ms: 0, calm: true }),
   kind('view', 'View', 'Views', { sign: 'pennant', want: ['high', 'open'], per5: 4, least: 2, most: 6, apart: 420, room: 2, near: 9, verb: 'Look round', doing: 'Looking round', ms: 1800 }),
   // ── Somebody ──
-  kind('hermit', 'Somebody on their own', 'People on their own', { sign: 'smoke', want: ['offroad', 'flat'], per5: 2, least: 1, most: 3, apart: 700, room: 6, near: 12, verb: 'Talk', doing: '', ms: 0, calm: true }),
-  kind('tinker', 'Pedlar', 'Pedlars', { sign: 'smoke', road: [3, 16], want: ['flat'], per5: 1, least: 1, most: 2, apart: 1000, room: 5, near: 12, verb: 'Talk', doing: '', ms: 0, calm: true }),
-  kind('deserter', 'Deserter', 'Deserters', { sign: 'thin_smoke', want: ['offroad'], per5: 1.6, least: 1, most: 3, apart: 800, room: 4, near: 10, verb: 'Talk', doing: '', ms: 0, calm: true }),
-  kind('dicer', 'Gambler', 'Gamblers', { sign: 'light', road: [3, 30], want: ['flat'], per5: 1, least: 1, most: 1, apart: 1400, room: 4, near: 12, verb: 'Talk', doing: '', ms: 0, calm: true }),
-  kind('drover', 'Cart going somewhere', 'Carts going somewhere', { sign: 'pennant', road: [2, 9], per5: 1.2, least: 1, most: 2, apart: 1100, room: 4, near: 12, verb: 'Talk', doing: '', ms: 0, calm: true }),
+  kind('hermit', 'Somebody on their own', 'People on their own', { sign: 'smoke', want: ['offroad', 'flat'], per5: 2, least: 1, most: 3, apart: 700, room: 6, near: 12, verb: 'Talk', doing: '', ms: 0, calm: true, each: true }),
+  kind('tinker', 'Pedlar', 'Pedlars', { sign: 'smoke', road: [3, 16], want: ['flat'], per5: 1, least: 1, most: 2, apart: 1000, room: 5, near: 12, verb: 'Talk', doing: '', ms: 0, calm: true, each: true }),
+  kind('deserter', 'Deserter', 'Deserters', { sign: 'thin_smoke', want: ['offroad'], per5: 1.6, least: 1, most: 3, apart: 800, room: 4, near: 10, verb: 'Talk', doing: '', ms: 0, calm: true, each: true }),
+  kind('dicer', 'Gambler', 'Gamblers', { sign: 'light', road: [3, 30], want: ['flat'], per5: 1, least: 1, most: 1, apart: 1400, room: 4, near: 12, verb: 'Talk', doing: '', ms: 0, calm: true, each: true }),
+  kind('drover', 'Cart going somewhere', 'Carts going somewhere', { sign: 'pennant', road: [2, 9], per5: 1.2, least: 1, most: 2, apart: 1100, room: 4, near: 12, verb: 'Talk', doing: '', ms: 0, calm: true, each: true }),
   kind('runaway', 'Runaway', 'Runaways', { sign: 'tracks', want: ['low', 'offroad'], per5: 1.2, least: 1, most: 2, apart: 1000, room: 3, near: 8, verb: 'Talk', doing: '', ms: 0, calm: true }),
   // ── Something to decide or to risk ──
   kind('idol', 'Idol', 'Idols', { sign: 'light', per5: 1.2, least: 1, most: 2, apart: 900, room: 4, near: 12, verb: 'Look at the bowl', doing: '', ms: 0 }),

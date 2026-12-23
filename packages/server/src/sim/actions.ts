@@ -1,4 +1,5 @@
 import { moveItem } from '../world/bank.ts';
+import { chooseAtFind } from '../world/finds/meet.ts';
 import { takeWay } from '../world/aldermark/ways.ts';
 import { interact } from '../world/interact.ts';
 import { questAction } from '../world/questGiver.ts';
@@ -43,6 +44,7 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'sellJunk': sellJunk(zone, p); break;
     case 'train': learn(zone, p, msg.abil); break;
     case 'way': takeWay(zone, p, msg.to); break;
+    case 'find': chooseAtFind(zone, p, msg.npc, msg.pick); break;
     case 'civic': civic(zone, p, msg.act); break;
     case 'fly': if (msg.on ?? p.mount === null) mountUp(zone, p); else dismount(zone, p); break;
     case 'useGood': consumeGood(zone, p, msg.id, at); break;

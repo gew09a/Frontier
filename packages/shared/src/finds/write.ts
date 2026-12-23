@@ -2,7 +2,7 @@ import type { BiomeId, RegionId } from '../continent/api.ts';
 import type { GoodDef } from '../data/goods.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import type { EnemyDraft } from '../realm/draft.ts';
-import type { Choice, CountryFinds, Effect, FindText, Yield } from './types.ts';
+import type { Choice, CountryFinds, FindEffect, FindText, Yield } from './types.ts';
 
 /** Short words for whoever writes the finds of a country. Only shapes in here: this file is read before anything else is there. */
 
@@ -37,17 +37,17 @@ export const LEVELS: Readonly<Record<RegionId, readonly [number, number]>> = {
 };
 
 // ── Outcomes ────────────────────────────────────────────────────────────────────
-export const coins = (share: number): Effect => ({ t: 'coins', share });
-export const goods = (good: string, n = 1): Effect => ({ t: 'goods', good, n });
-export const gear = (rarity: 'common' | 'uncommon' | 'rare' | 'epic' = 'uncommon', slot?: Extract<Effect, { t: 'gear' }>['slot']): Effect => ({ t: 'gear', rarity, ...(slot ? { slot } : {}) });
-export const aura = (id: string): Effect => ({ t: 'aura', aura: id });
-export const heal: Effect = { t: 'heal' }, lift: Effect = { t: 'lift' };
-export const hurt = (share: number): Effect => ({ t: 'hurt', share });
-export const foes = (who: Extract<Effect, { t: 'foes' }>['who'], then: readonly Effect[] = [], after?: string): Effect => ({ t: 'foes', who, then, ...(after ? { after } : {}) });
-export const reveal = (n = 3, within = 900): Effect => ({ t: 'reveal', n, within });
-export const luck = (...of: readonly (readonly [w: number, says: string, ...gives: Effect[]])[]): Effect => ({ t: 'luck', of: of.map(([w, says, ...gives]) => ({ w, says, gives })) });
+export const coins = (share: number): FindEffect => ({ t: 'coins', share });
+export const goods = (good: string, n = 1): FindEffect => ({ t: 'goods', good, n });
+export const gear = (rarity: 'common' | 'uncommon' | 'rare' | 'epic' = 'uncommon', slot?: Extract<FindEffect, { t: 'gear' }>['slot']): FindEffect => ({ t: 'gear', rarity, ...(slot ? { slot } : {}) });
+export const aura = (id: string): FindEffect => ({ t: 'aura', aura: id });
+export const heal: FindEffect = { t: 'heal' }, lift: FindEffect = { t: 'lift' };
+export const hurt = (share: number): FindEffect => ({ t: 'hurt', share });
+export const foes = (who: Extract<FindEffect, { t: 'foes' }>['who'], then: readonly FindEffect[] = [], after?: string): FindEffect => ({ t: 'foes', who, then, ...(after ? { after } : {}) });
+export const reveal = (n = 3, within = 900): FindEffect => ({ t: 'reveal', n, within });
+export const luck = (...of: readonly (readonly [w: number, says: string, ...gives: FindEffect[]])[]): FindEffect => ({ t: 'luck', of: of.map(([w, says, ...gives]) => ({ w, says, gives })) });
 /** One thing one may do. */
-export const may = (text: string, says: string, gives: readonly Effect[] = [], more: Omit<Choice, 'text' | 'says' | 'gives'> = {}): Choice => ({ text, says, gives, ...more });
+export const may = (text: string, says: string, gives: readonly FindEffect[] = [], more: Omit<Choice, 'text' | 'says' | 'gives'> = {}): Choice => ({ text, says, gives, ...more });
 /** The same dice everywhere: small, middling and foolish. */
 export const throwDice = (copper: number, note?: string): Choice => ({ text: `Throw for ${copper >= 100 ? `${copper / 100} silver` : `${copper} copper`}`, ...(note ? { note } : {}), costs: { copper }, gives: [{ t: 'dice', stake: copper }], says: '', open: true, again: 0 });
 export const text = (name: string, more: Omit<FindText, 'name'> = {}): FindText => ({ name, ...more });

@@ -5,23 +5,23 @@
  * unless something has come too close; so the ids in people's saved games stay true. `--fresh` begins from nothing.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { BOOKS, FIND_KINDS, FIND_KIND_IDS, REGION_IDS, SPOTS, biomeAt, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, hashString, planOf, regionAt, sitesOf, unevenness, walkFrom, waterAt, wildLevelAt, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
+import { BOOKS, FIND_KINDS, FIND_KIND_IDS, HOLDS, REGION_IDS, SPOTS, biomeAt, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, hashString, planOf, regionAt, sitesOf, unevenness, walkFrom, waterAt, wildLevelAt, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
-import { counts, holdsOf, thereAlready, type Round } from './ground.ts';
+import { counts, thereAlready, type Round } from './ground.ts';
 
 installRealLand();
 const args = process.argv.slice(2), fresh = args.includes('--fresh'), named = args.filter((a) => !a.startsWith('-')) as RegionId[], todo = named.length ? named : REGION_IDS;
 /** Metres between two points that want a reason, between two spots that are tried, and how far a reason reaches. */
 const ASK = 30, TRY = 17, REACH = 100;
 /** Enough of the country, and what a further find has to be worth: so many points of 900 square metres. */
-const ENOUGH = 0.92, WORTH = 5;
+const ENOUGH = 0.912, WORTH = 5;
 /** What there may be more of than was meant, where a country is larger than its ideas. */
 const FILLERS: readonly FindKindId[] = ['herb', 'ore', 'fishing', 'fruit', 'view', 'hollow', 'wagon', 'den'];
 /** Metres between any two finds. */
 const APART = 78, OFF_AREA = 60;
 const SITE_ROOM: Readonly<Record<Site['kind'], number>> = { capital: 80, town: 66, village: 60, harbour: 60, camp: 26, ruin: 26, landmark: 6, dungeon: 62, gate: 46, waystone: 24, bridge: 26, founding: 100 };
 const luck = (...k: (string | number)[]): number => (hashString(k.join(' ')) % 100_003) / 100_003;
-const holds = await holdsOf();
+const holds = HOLDS;
 
 /** Metres that are missing to the nearest thing this must keep away from; positive: too close. */
 function keepOut(region: RegionId): (x: number, z: number) => boolean {
@@ -57,7 +57,9 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   const old = fresh ? [] : SPOTS[region] ?? [], next = new Map<FindKindId, number>();
   for (const r of old) next.set(r[0], Math.max(next.get(r[0]) ?? 0, r[1]));
   const put = (k: FindKindId, x: number, z: number, n?: number, yaw?: number): void => {
-    const num = n ?? (next.get(k) ?? 0) + 1;
+    // Pages and carved stones are parts of a set: a number that has become free is missing there.
+    let num = n ?? (next.get(k) ?? 0) + 1;
+    if (n === undefined && (k === 'page' || k === 'stone')) for (num = 1; rows.some((r) => r[0] === k && r[1] === num);) num++;
     next.set(k, Math.max(next.get(k) ?? 0, num));
     rows.push([k, num, Math.round(x * 10) / 10, Math.round(z * 10) / 10, yaw ?? frontOf(k, x, z), wildLevelAt(region, x, z)]);
     cover(x, z, REACH);

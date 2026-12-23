@@ -31,7 +31,7 @@ export type FindId = `find:${string}`;
 export type Sign = 'smoke' | 'thin_smoke' | 'dark_smoke' | 'light' | 'glint' | 'birds' | 'pennant' | 'tracks' | 'motes' | 'steam' | 'bees' | 'none';
 
 /** What comes of it. The numbers follow from the level of the find (rules.ts). */
-export type Effect =
+export type FindEffect =
   /** A share of what an ordinary quest pays there. */
   | { t: 'coins'; share: number }
   | { t: 'goods'; good: string; n?: number }
@@ -41,13 +41,13 @@ export type Effect =
   /** A share of full health. It never kills. */
   | { t: 'hurt'; share: number }
   /** They come at once. What is behind `then` is for whoever beats them. */
-  | { t: 'foes'; who: readonly FoePick[]; then?: readonly Effect[]; after?: string }
+  | { t: 'foes'; who: readonly FoePick[]; then?: readonly FindEffect[]; after?: string }
   /** The nearest finds one does not know yet, marked on the map. */
   | { t: 'reveal'; n: number; within: number }
   /** To the nearest hub, or to one further on. */
   | { t: 'lift' }
   /** One of these, by weight. `says` is what one reads then. */
-  | { t: 'luck'; of: readonly { w: number; says: string; gives: readonly Effect[] }[] }
+  | { t: 'luck'; of: readonly { w: number; says: string; gives: readonly FindEffect[] }[] }
   /** Dice: the stake is gone, or comes back twice. */
   | { t: 'dice'; stake: number };
 /** Who comes: somebody of this country of that sort, or one certain enemy. */
@@ -60,7 +60,7 @@ export interface Choice {
   note?: string;
   /** Handed over. `coins` as a share of a quest's pay there, or an exact number of copper. */
   costs?: { coins?: number; copper?: number; goods?: Readonly<Record<string, number>> };
-  gives: readonly Effect[];
+  gives: readonly FindEffect[];
   /** What one reads when it is done. */
   says: string;
   /** Minutes until it can be done again. Left out: once in a life. */
@@ -95,6 +95,8 @@ export interface FindKind {
   again?: number;
   /** Nothing hostile comes near. */
   calm?: boolean;
+  /** Every choice stands for itself, as in a shop. Left out: one decides, and that is that. */
+  each?: boolean;
   /** Who guards it, there from the beginning. */
   guards?: readonly FoePick[];
   /** The body one presses F on, by its name in the character registry. Left out: nothing is drawn, the pieces are all there is. */
@@ -114,7 +116,7 @@ export interface FindText {
   /** Said when there is nothing left to do. */
   after?: string;
   /** Something of its own that comes with it. */
-  gives?: readonly Effect[];
+  gives?: readonly FindEffect[];
   /** Graves: who would want to know. `word` is what they say when one tells them. */
   kin?: { who: PersonId; word: string };
   /** Beasts, nests, dens: who. */
@@ -131,7 +133,7 @@ export interface FindSet {
   parts: readonly string[];
   /** Read when the last one is there. */
   whole: string;
-  gives: readonly Effect[];
+  gives: readonly FindEffect[];
 }
 export interface CountryFinds {
   region: RegionId;

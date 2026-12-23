@@ -1,3 +1,4 @@
+import { FINDS } from '../finds/defs.ts';
 import { regionAt, siteById, waystoneAt, waystoneSites } from '../continent/index.ts';
 import { AURAS } from '../data/auras.ts';
 import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
@@ -87,6 +88,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
       for (const g of Object.keys(t.rewards.goods ?? {})) need('a good', g, GOODS, where);
       for (const g of t.goals) {
         if ('area' in g) places(g.area, where);
+        if (g.t === 'find' && !FINDS[g.id]) bad(`name: ${where}: there is no find "${g.id}" (docs/finds.md, npx tsx scripts/finds/list.ts ${book.id})`);
         if (g.t === 'escort') places(g.to, where);
         if ((g.t === 'talk' || g.t === 'escort') && g.who) need('somebody', g.who, PEOPLE, where);
         if (g.t === 'use' || g.t === 'defend') need('a thing', g.thing, THINGS, where);
@@ -170,7 +172,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
       if (t.minLevel > t.level || t.level - t.minLevel > 3) bad(`level: ${w} is meant for ${t.level} and offered from ${t.minLevel}`);
       let from: Spot = giver, abroad = false;
       for (const [i, g] of t.goals.entries()) {
-        const place = 'area' in g ? g.area : g.t === 'escort' ? g.to : null, to = g.t === 'explore' && g.at ? { ...spotOf(book.id, g.at), r: g.r } : place ? spot(place) : g.t === 'talk' ? PEOPLE[g.who ?? (typeof t.ender === 'string' ? t.ender : t.ender.warrior)] : from, d = away(from, to);
+        const place = 'area' in g ? g.area : g.t === 'escort' ? g.to : null, to = g.t === 'explore' && g.at ? { ...spotOf(book.id, g.at), r: g.r } : place ? spot(place) : g.t === 'find' && FINDS[g.id] ? FINDS[g.id]! : g.t === 'talk' ? PEOPLE[g.who ?? (typeof t.ender === 'string' ? t.ender : t.ender.warrior)] : from, d = away(from, to);
         // A look at the country next door is a journey, and meant as one.
         if (to && regionAt(to.x, to.z) !== book.id) abroad = true;
         if (d > TOO_FAR && !abroad) bad(`way: ${w} sends one ${Math.round(d)} m on foot to its goal ${i + 1}`); else if (d > FAR) hint(`way: ${w} sends one ${Math.round(d)} m on foot to its goal ${i + 1}`);

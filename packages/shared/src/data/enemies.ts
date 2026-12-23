@@ -1,5 +1,6 @@
 import type { EnemyAbilityDef, School } from './types.ts';
 import { ABBEY_ABILITIES, ABBEY_ENEMIES, type AbbeyEnemyId } from '../dungeons/abbey/people.ts';
+import { FIND_ENEMIES } from '../finds/beasts.ts';
 import { REALM_ABILITIES } from '../realm/abilities.ts';
 import { BOOKS } from '../realm/books.ts';
 import type { RealmId } from '../realm/ids.ts';
@@ -139,4 +140,5 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
   ...VALE_ENEMIES,
   ...ABBEY_ENEMIES,
   ...Object.assign({}, ...BOOKS.map((b) => b.enemies)) as Record<RealmId, EnemyDef>,
+  ...Object.fromEntries(FIND_ENEMIES.map((e) => [e.id, e])) as Record<RealmId, EnemyDef>,
 };

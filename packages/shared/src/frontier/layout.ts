@@ -19,7 +19,7 @@ export type StructureKind =
   | 'ruin_wall' | 'ruin_house' | 'rubble'
   // AI strongholds
   | 'war_tent' | 'spike_wall' | 'spike_gate' | 'ember_brazier' | 'war_banner' | 'bone_totem' | 'obsidian_wall' | 'obsidian_gate' | 'obsidian_tower' | 'dark_keep' | 'cinder_citadel' | 'lava_forge' | 'cage'
-  | ValeStructureKind | CityStructureKind | PlaceStructureKind;
+  | ValeStructureKind | CityStructureKind | PlaceStructureKind | FindStructureKind;
 
 /** What only stands in Briarvale (see vale/layout.ts). */
 export type ValeStructureKind =

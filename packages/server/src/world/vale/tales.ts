@@ -1,5 +1,5 @@
 import {
-  ENEMIES, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, goalOpen, isLastWord, isTaleReady, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, zoneOfTale,
+  ENEMIES, FINDS, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, goalOpen, isLastWord, isTaleReady, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonId, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -10,6 +10,7 @@ import type { EnemyEntity, PlayerEntity } from '../../sim/entities.ts';
 import { forEach } from '../../sim/faults.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
 import { changePurse } from '../purse.ts';
+import { hasWord } from '../finds/meet.ts';
 import { reportActivity } from '../realm/activity.ts';
 
 /** The quests of Briarvale and of all regions: who offers what to whom, what counts, and what it pays. Every rule is checked here, whatever the client shows. */
@@ -113,6 +114,7 @@ export function taleMark(p: PlayerEntity, who: PersonId): InteractMeta['quest'] 
   const s = talesAt(p, who)[0]?.status;
   if (s === 'ready' || s === 'available') return s;
   // Somebody I was sent to on the way is as good as somebody who waits for me.
+  if (hasWord(p, who)) return 'ready';
   if (openGoals(p, 'talk').some(({ goal }) => goal.who === who) || openGoals(p, 'escort').some(({ goal }) => goal.who === who)) return 'ready';
   return s === 'active' ? s : null;
 }
@@ -194,6 +196,7 @@ function placeOfGoal(t: TaleDef, g: TaleGoal): Place | null {
     case 'talk': { const e = g.who ? PEOPLE[g.who] : null; return e ? { x: e.x, z: e.z, r: 4 } : null; }
     case 'explore': { const at = g.at && t.region ? spotOf(t.region, g.at) : PLACES[g.area]; return { x: Math.round(at.x), z: Math.round(at.z), r: g.r }; }
     case 'escort': { const e = PEOPLE[g.who]; return { x: e.x, z: e.z, r: 4 }; }
+    case 'find': { const f = FINDS[g.id]; return f ? { x: Math.round(f.x), z: Math.round(f.z), r: 14 } : null; }
     case 'use': case 'defend': return null;
     default: {
       const site = 'inside' in g && g.inside ? siteById(g.inside) : undefined, foes = g.t === 'collect' ? g.from : g.enemies, a = PLACES[g.area];

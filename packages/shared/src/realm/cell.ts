@@ -1,6 +1,8 @@
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
 import { cellScatter, contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
 import { ENEMIES } from '../data/enemies.ts';
+import { findsNear } from '../finds/defs.ts';
+import { FIND_KINDS } from '../finds/kinds.ts';
 import type { ScatterProp, Structure } from '../frontier/layout.ts';
 import { hashString } from '../rng.ts';
 import type { PersonId } from '../vale/people.ts';
@@ -116,6 +118,8 @@ function whoAt(gx: number, gz: number): Standing | null {
   if (!dry(p.x, p.z) || contSlope(p.x, p.z, 3) > 0.6 || contRoadDistance(p.x, p.z) < (area ? 7 : 11)) return null;
   for (const s of plan.safe) if (Math.hypot(s.x - p.x, s.z - p.z) < s.r + (s.town ? 16 : 13)) return null;
   for (const s of plan.spawns) if (Math.hypot(s.x - p.x, s.z - p.z) < 17) return null;
+  // Whoever lives out here alone, prays or lies buried has peace, and what has its own guards needs nobody else's.
+  for (const f of findsNear(p.x, p.z, 26)) { const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - p.x, f.z - p.z); if (d < (k.calm || k.guards || f.kind === 'beast' ? 25 : 9)) return null; }
   const fit = packs.filter((k) => !k.want || fits(k.want, p.x, p.z) > 0.3);
   let roll = luck(gx, gz, 4) * fit.reduce((s, k) => s + k.share, 0);
   const who = fit.find((k) => (roll -= k.share) <= 0);
