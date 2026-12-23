@@ -194,11 +194,11 @@ export const CREWS: Readonly<Record<string, Crew>> = {
 
 /** Boss by boss, many times over: how often it is won at the first try, how long it takes, what is left. */
 export function bossTable(names: readonly string[], skill: Player, runs: number, level?: number): string {
-  const before: Record<string, string> = { gudgeon: 'cloister', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'cellar_stair', abbot: 'undercroft' }, out: string[] = [`${''.padEnd(12)}${names.map((n) => n.padEnd(22)).join('')}`];
+  const before: Record<string, string> = { gudgeon: 'cloister', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'cellar_stair', abbot: 'tombs' }, out: string[] = [`${''.padEnd(12)}${names.map((n) => n.padEnd(22)).join('')}`];
   for (const boss of Object.keys(before)) {
     const cells = names.map((n) => {
       const crew = { ...CREWS[n]!, ...(level ? { level } : {}) }, won: number[] = [], low: number[] = [];
-      for (let seed = 1; seed <= runs; seed++) { const r = runDungeonBots('drowned_abbey', crew, skill, { seed, only: [`boss:${boss}`], from: before[boss]!, quiet: true, once: true, maxMinutes: 12 }); if (r.finished && r.legs[0]?.tries === 1) { won.push(r.legs[0]!.seconds); low.push(r.legs[0]!.low); } }
+      for (let seed = 1; seed <= runs; seed++) { const r = runDungeonBots('drowned_abbey', crew, skill, { seed, only: [...(boss === 'abbot' ? ['use:wheel_bell'] : []), `boss:${boss}`], from: before[boss]!, quiet: true, once: true, maxMinutes: 12 }); if (r.finished && r.legs.at(-1)?.tries === 1) { won.push(r.legs.at(-1)!.seconds); low.push(r.legs.at(-1)!.low); } }
       const mean = (v: number[]) => v.reduce((x, y) => x + y, 0) / (v.length || 1);
       return `${Math.round((won.length / runs) * 100)}% ${mean(won).toFixed(0)}s low ${Math.round(mean(low) * 100)}%`.padEnd(22);
     });

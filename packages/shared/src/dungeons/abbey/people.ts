@@ -65,7 +65,7 @@ export const ABBEY_ABILITIES: readonly EnemyAbilityDef[] = [
   { ...base, id: 'e_hymn', name: 'Hymn of the Deep', school: 'holy', target: 'none', area: single, range: 40, castMs: 3400, cooldownMs: 26_000, interruptible: true,
     effects: [{ t: 'aura', aura: 'hymn', on: 'self' }], fx: { cast: 'bless', tier: 'large' }, ai: { minRange: 0, maxRange: 40, weight: 5, belowHp: 0.9 } },
   { ...base, id: 'e_sour_note', name: 'Sour Note', school: 'shadow', target: 'enemy', area: single, range: 26, castMs: 1500, cooldownMs: 4200, projectileSpeed: 19,
-    effects: [{ t: 'damage', base: 8, coeff: 0.7 }], fx: { cast: 'throw', tier: 'medium' }, ai: { minRange: 0, maxRange: 26, weight: 3 } },
+    effects: [{ t: 'damage', base: 7, coeff: 0.55 }], fx: { cast: 'throw', tier: 'medium' }, ai: { minRange: 0, maxRange: 26, weight: 3 } },
   /** What the choristers do, for as long as they are let. */
   { ...base, id: 'e_choir_note', name: 'Second Voice', school: 'holy', target: 'none', area: single, range: 0, castMs: 60_000, cooldownMs: 0,
     effects: [], fx: { cast: 'channel', tier: 'small' }, ai: { minRange: 0, maxRange: 0, weight: 0 } },
