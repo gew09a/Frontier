@@ -4,7 +4,7 @@ import { removeAuras } from '../sim/combat/auras.ts';
 import { die } from '../sim/combat/death.ts';
 import { sendInventory } from '../sim/combat/loot.ts';
 import { resetCasting } from '../sim/combat/playerCasts.ts';
-import { setLevel } from '../sim/combat/progression.ts';
+import { setLevel, setXpRate } from '../sim/combat/progression.ts';
 import { livingEnemy } from '../sim/combat/rules.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { resetEnemies } from '../sim/spawner.ts';
@@ -16,6 +16,7 @@ import { forgetTalents, takeTree } from '../world/talents.ts';
 import { setTale } from '../world/vale/tales.ts';
 import { learnAll } from '../world/vale/training.ts';
 import { devDungeon, devDungeonAt } from '../world/instances/dev.ts';
+import { makeReady } from './ready.ts';
 import { goTo, hurry } from './placeCommands.ts';
 import { runTownCommand } from './townCommands.ts';
 import { runWarCommand } from './warCommands.ts';
@@ -37,6 +38,8 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
     case 'goto': { const r = goTo(world, p, cmd.to); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'town': { const r = runTownCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'hold': { const r = runWarCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
+    case 'ready': { const text = makeReady(world, p, cmd.level, cmd.tree); restore(zoneOf(world, p), p); return note(p, text); }
+    case 'xp': setXpRate(p, cmd.factor); return note(p, `${cmd.factor} times the experience, until you leave.`);
     case 'speed': return note(p, hurry(p, cmd.factor).text);
     // Handled where it waits for its step: net/intents.ts.
     case 'fly': return;

@@ -136,7 +136,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       air.update(dt, focus, eye, ground);
       weather.update(eye, air.mix.now, ground, air.hour.strength * (1 - air.mix.now.cover * 0.5));
       clouds.update(eye, air.cloud, air.under, air.mood.fog);
-      skyline.update(dt, eye, air.cloud, air.under, air.mood.fog);
+      skyline.update(dt, clouds.over, eye, air.cloud, air.under, air.mood.fog);
       const sunk = pool !== null && eye.y < pool.level - 0.05;
       air.sky.visible = !sunk;
       if (sunk) { const c = SUNK[pool!.kind]!, k = 0.12 + 0.88 * air.hour.day; air.mood.fog.copy(c).multiplyScalar(k); air.mood.sky.copy(air.mood.fog); worldUniforms.uHaze.value.set(0.075, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0; }
