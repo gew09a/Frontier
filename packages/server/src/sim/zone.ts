@@ -26,7 +26,7 @@ export interface SpawnSlot {
 export const createSlot = (spawn: SpawnSlot['spawn'], respawnAt = 0): SpawnSlot => ({ spawn, entityId: null, respawnAt, retired: false });
 
 /** A player on the way to another zone. Carried out between ticks, never in the middle of one. */
-export interface Departure { player: PlayerEntity; to: ZoneId; at: { x: number; z: number; yaw: number } | null }
+export interface Departure { player: PlayerEntity; to: ZoneId; at: { x: number; z: number; yaw: number } | null; /** When they set out, if their destination was not ready for them. */ since?: number }
 
 /** An event waiting to be delivered with this tick's snapshots. */
 export interface ZoneEvent {
