@@ -158,9 +158,10 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     }
   }
   function* approach(e: EnemyEntity, reach: number): Step {
-    const from = a.now; let path = ways.find(p.move, e.move, reach), planned = a.now;
+    const from = a.now; let path = ways.find(p.move, e.move, reach), planned = a.now, was = { x: p.move.x, z: p.move.z }, wasAt = a.now;
     while (e.state !== 'dead' && far(e) > reach && a.now - from < 20_000 && p.state !== 'dead') {
       if (attackers().some((o) => o !== e)) return;
+      if (a.now - wasAt > 1000) { if (dist(was, p.move) < 1 && path?.[0]) { const n = path[0], d = dist(n, p.move) || 1; log(`${clock(now())}  something in the way at ${p.move.x.toFixed(1)}, ${p.move.z.toFixed(1)} towards ${n.x.toFixed(1)}, ${n.z.toFixed(1)}`); ways.shut({ x: p.move.x + ((n.x - p.move.x) / d) * 1.4, z: p.move.z + ((n.z - p.move.z) / d) * 1.4 }); planned = 0; } was = { x: p.move.x, z: p.move.z }; wasAt = a.now; }
       if (a.now - planned > 1500) { path = ways.find(p.move, e.move, reach); planned = a.now; }
       if (!path) return;
       while (path.length > 1 && dist(path[0]!, p.move) < 0.8) path.shift();
