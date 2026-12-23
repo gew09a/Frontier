@@ -5,12 +5,14 @@ import { shapeSdf, toShapeSpace } from '../render/vfx/telegraphShape.ts';
 import { soundDef, type SoundName } from './bank.ts';
 import type { Graph } from './graph.ts';
 import type { Mixer, Playing } from './mixer.ts';
-import { autoSwing, barkOf, deathOf, material, pitchOf, schoolHit, soundsFor, type AbilitySound } from './table.ts';
+import { autoSwing, barkOf, cryOf, deathOf, material, pitchOf, schoolHit, soundsFor, type AbilitySound } from './table.ts';
 
 /** Everything a fight says out loud. Listens to the same beats as the effects. */
 export interface CombatAudio { update(): void; dispose(): void }
 
 const BARK_GAP_MS = 5000;
+/** A creature cries out over a blow worth it, and not at every one. */
+const CRY_GAP_MS = 1500, CRY_SHARE = 0.06;
 /** Distance outside a telegraph at which its warning still concerns me. */
 const DANGER_M = 1.6;
 
@@ -19,7 +21,7 @@ interface CastVoice { id: number; abil: string; loop: boolean; voice: Playing | 
 export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, director: Director): CombatAudio {
   const { state, bus } = ctx;
   const casts: CastVoice[] = [];
-  const barked = new Map<number, number>();
+  const barked = new Map<number, number>(), cried = new Map<number, number>();
   const incoming = new WeakSet<Flight | Warning>();
   let riser: { w: Warning; voice: Playing } | null = null;
   /** Called down by players: heard on the way, and where they land. */
@@ -77,6 +79,8 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
         if (!def && (big(src) || src?.def === 'worldboss')) from(dst, 'hit_heavy', 0.9);
       } else if (telegraphed) from(dst, 'hit_heavy', 0.8);
       if (ev.crit) from(dst, 'crit', mine(ev.src) || mine(ev.dst) ? 1 : 0.45, 0.012);
+      const cry = mine(ev.dst) ? null : cryOf(dst.def), now = performance.now();
+      if (cry && (ev.crit || ev.amt >= dst.maxHp * CRY_SHARE) && now - (cried.get(ev.dst) ?? -1e9) > CRY_GAP_MS) { cried.set(ev.dst, now); from(dst, cry, 0.9, 0.05, pitchOf(dst.def)); }
       if (mine(ev.dst)) {
         // Weight follows what it cost me, so a scratch and a disaster do not sound alike.
         const share = Math.min(1, ev.amt / Math.max(1, dst.maxHp * 0.22));
@@ -174,10 +178,10 @@ export function createCombatAudio(ctx: GameContext, mix: Mixer, graph: Graph, di
     }),
     bus.on('death', (ev) => {
       const e = get(ev.id);
-      barked.delete(ev.id);
+      barked.delete(ev.id); cried.delete(ev.id);
       if (mine(ev.id)) { mix.play('death_player'); graph.duck(0.7, 3); } else if (e) from(e, deathOf(e.def), 1, 0, pitchOf(e.def));
     }),
-    bus.on('local:zone', () => { for (const c of casts) c.voice?.stop(0.05); casts.length = 0; strikes.length = 0; barked.clear(); riser?.voice.stop(0.05); riser = null; }),
+    bus.on('local:zone', () => { for (const c of casts) c.voice?.stop(0.05); casts.length = 0; strikes.length = 0; barked.clear(); cried.clear(); riser?.voice.stop(0.05); riser = null; }),
   ];
 
   return {

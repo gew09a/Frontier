@@ -50,8 +50,9 @@ const D = 0.3, SP: BeastPlan = {
 /** Salamander. Drinks lava, sleeps in hearths. Smiths leave the back door open for it and never mention it to the guild. */
 export const salamander: CharacterDefinition = {
   rig: planSpec(SP, [
-    { name: 'jaw', parent: 'head', pos: [0, D + 0.4, 0.86], drive: { k: 'jaw' } }, ...FL.map(([name, parent, pos]): ExtraBone => ({ name, parent, pos, drive: { k: 'fire', dies: true } })), { name: 'tip', parent: 'tail4', pos: [0, D + 0.36, -0.98 - (TAIL - 0.4) * TL], drive: { k: 'fire', dies: true } },
+    { name: 'jaw', parent: 'head', pos: [0, D + 0.4, 0.86], drive: { k: 'jaw' } }, ...FL.map(([name, parent, pos]): ExtraBone => ({ name, parent, pos, drive: { k: 'fire', dies: true } })), 
     ...Array.from({ length: TAIL }, (_, i): ExtraBone => ({ name: `tail${i}`, parent: i ? `tail${i - 1}` : 'hips', pos: [0, D + 0.36, -0.98 - i * TL], drive: { k: 'whip', amount: 0.44 + i * 0.05, rate: 1.7, lag: i * 0.6 } })),
+    { name: 'tip', parent: 'tail4', pos: [0, D + 0.36, -0.98 - (TAIL - 0.4) * TL], drive: { k: 'fire', dies: true } },
   ]),
   anim: lowAnims({ k: 0.85, crouch: D, thick: 0.28, tall: 0.45 }, { spits: true }), height: 1.15, radius: 1.05, rim: '#ffb060', rimStrength: 0.95, muzzle: { bone: 'head', at: [0, 0, 0.6] }, glows: [],
   build(b) {

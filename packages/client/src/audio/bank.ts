@@ -7,6 +7,7 @@ import * as H from './recipes/melee.ts';
 import * as T from './recipes/throats.ts';
 import * as V from './recipes/vale.ts';
 import * as W from './recipes/world.ts';
+import * as Z from './recipes/bestiary.ts';
 
 export type BusName = 'sfx' | 'ui' | 'ambience';
 export interface SoundDef {
@@ -27,7 +28,7 @@ export interface SoundDef {
 }
 
 const def = (make: SoundDef['make'], len: number, peak: number, prio: number, o: Partial<SoundDef> = {}): SoundDef => ({ make, len, peak, prio, takes: 3, ...o });
-const one = { takes: 1 }, ui = { bus: 'ui', takes: 1 } as const;
+const one = { takes: 1 }, two = { takes: 2 }, ui = { bus: 'ui', takes: 1 } as const;
 
 export const BANK = {
   // Steel
@@ -45,6 +46,17 @@ export const BANK = {
   ice_nova: def(M.iceNova, 1.2, -11, 5, { takes: 2 }), ice_shatter: def(M.iceShatter, 0.8, -21, 2, { takes: 2 }), ice_hit: def(M.iceHit, 0.35, -18, 2),
   heal_cast: def(M.healCast, 2.4, -26, 2, { takes: 1, loop: 0.3 }), heal: def(M.heal, 1.3, -17, 3), renew: def(M.renew, 0.9, -20, 2, one), hot_tick: def(M.hotTick, 0.5, -32, 0, { takes: 5 }), dot_tick: def(M.dotTick, 0.16, -31, 0),
   interrupt: def(M.interrupt, 1.2, -11.5, 5, one), interrupt_far: def(M.interruptFar, 0.5, -17, 3), fizzle: def(M.fizzle, 0.2, -25, 1),
+  // The wider Aldermark: alert, cry, attack, end. Few takes: this is a whole bestiary and it is all rendered up front.
+  bark_stag: def(Z.barkStag, 0.82, -16.5, 2, two), bark_ram: def(Z.barkRam, 0.48, -18, 2, two), bark_ogre: def(Z.barkOgre, 0.9, -15, 3, { takes: 2, reach: 15 }), bark_giant: def(Z.barkGiant, 1.05, -13, 4, { takes: 2, reach: 20 }), bark_stone: def(Z.barkStone, 0.95, -15, 3, { takes: 2, reach: 15 }), bark_wood: def(Z.barkWood, 0.9, -15.5, 3, { takes: 2, reach: 15 }),
+  bark_osier: def(Z.barkOsier, 0.72, -19, 2, two), bark_sprites: def(Z.barkSprites, 0.7, -22, 1, two), bark_water: def(Z.barkWater, 0.85, -15.5, 2, two), bark_fire: def(Z.barkFire, 0.8, -15.5, 2, two), bark_ice: def(Z.barkIce, 0.7, -18, 2, two), bark_storm: def(Z.barkStorm, 1.05, -14, 3, { takes: 2, reach: 15 }), bark_rift: def(Z.barkRift, 1.6, -12, 5, { takes: 2, reach: 20 }),
+  bark_hag: def(Z.barkHag, 0.65, -18, 2, two), bark_straw: def(Z.barkStraw, 0.42, -18.5, 2, two), bark_pirate: def(Z.barkPirate, 0.47, -17.5, 2, two), bark_unlit: def(Z.barkUnlit, 0.6, -18.5, 2, two), bark_clan: def(Z.barkClan, 0.44, -17, 2, two), bark_veldt: def(Z.barkVeldt, 0.57, -18, 2, two), bark_lizard: def(Z.barkLizard, 0.44, -18, 2, two),
+  bark_dust: def(Z.barkDust, 0.92, -17, 2, two), bark_nomad: def(Z.barkNomad, 0.7, -18.5, 2, two), bark_rime: def(Z.barkRime, 0.48, -17.5, 2, two), bark_crab: def(Z.barkCrab, 0.56, -17, 2, two), bark_scorpion: def(Z.barkScorpion, 0.52, -18, 2, two), bark_beetle: def(Z.barkBeetle, 0.64, -18, 2, two), bark_toad: def(Z.barkToad, 1.15, -14.5, 3, { takes: 2, reach: 15 }),
+  bark_ooze: def(Z.barkOoze, 0.5, -18, 2, two), bark_hyena: def(Z.barkHyena, 0.6, -18, 2, two), bark_cat: def(Z.barkCat, 0.88, -15, 3, { takes: 2, reach: 15 }), bark_mire: def(Z.barkMire, 0.98, -15, 3, { takes: 2, reach: 15 }), bark_ape: def(Z.barkApe, 1.1, -14.5, 3, { takes: 2, reach: 15 }), bark_serpent: def(Z.barkSerpent, 0.82, -16.5, 3, { takes: 2, reach: 15 }),
+  bark_worm: def(Z.barkWorm, 1.25, -13, 4, { takes: 2, reach: 20 }), bark_mammoth: def(Z.barkMammoth, 1.05, -13.5, 4, { takes: 2, reach: 20 }), bark_fox: def(Z.barkFox, 0.26, -21, 1, two), bark_gull: def(Z.barkGull, 0.52, -23, 1, two), cry_beast: def(Z.cryBeast, 0.2, -20, 2), cry_big: def(Z.cryBig, 0.33, -18, 2), cry_folk: def(Z.cryFolk, 0.18, -20, 2),
+  cry_dry: def(Z.cryDry, 0.26, -20, 2), cry_shell: def(Z.cryShell, 0.2, -21, 2, two), cry_wood: def(Z.cryWood, 0.22, -20, 2, two), cry_surge: def(Z.crySurge, 0.27, -20, 2, two), cry_stone: def(Z.cryStone, 0.3, -19, 2, two), cry_ice: def(Z.cryIce, 0.32, -21, 2, two), cry_ooze: def(Z.cryOoze, 0.2, -20, 2, two), cry_small: def(Z.crySmall, 0.1, -24, 1, two),
+  swing_maw: def(Z.swingMaw, 0.24, -18, 2, two), swing_claw: def(Z.swingClaw, 0.18, -19, 2, two), swing_surge: def(Z.swingSurge, 0.43, -19, 2, two), death_giant: def(Z.deathGiant, 1.5, -12, 4, { takes: 2, reach: 15 }), death_stone: def(Z.deathStone, 1.5, -13, 4, { takes: 2, reach: 15 }), death_wood: def(Z.deathWood, 1.3, -13, 4, { takes: 2, reach: 15 }),
+  death_water: def(Z.deathWater, 1.2, -15, 3, { takes: 2, reach: 15 }), death_fire: def(Z.deathFire, 1.25, -15.5, 3, { takes: 2, reach: 15 }), death_ice: def(Z.deathIce, 1.2, -15.5, 3, { takes: 2, reach: 15 }), death_storm: def(Z.deathStorm, 1.5, -13.5, 4, { takes: 2, reach: 15 }), death_rift: def(Z.deathRift, 2.2, -11, 5, { takes: 1, reach: 22 }),
+  death_dust: def(Z.deathDust, 1.1, -16.5, 3, { takes: 2, reach: 15 }), death_straw: def(Z.deathStraw, 0.75, -17, 2, { takes: 2, reach: 15 }), death_ooze: def(Z.deathOoze, 0.7, -16.5, 2, { takes: 2, reach: 15 }),
   // Enemies
   bark_skirmisher: def(E.barkSkirmisher, 0.4, -17, 2, { takes: 4 }), bark_cultist: def(E.barkCultist, 0.5, -19, 2), bark_brute: def(E.barkBrute, 0.95, -13.5, 3, { reach: 15 }), bark_champion: def(E.barkChampion, 1.2, -12.5, 4, { takes: 2, reach: 18 }), bark_cinder: def(E.barkCinder, 0.24, -20, 1),
   taunt: def(E.tauntRoar, 0.7, -14, 4), slam: def(E.slam, 1.5, -10, 5, { takes: 2, reach: 18 }), boulder_air: def(E.boulderAir, 0.46, -18, 3, { takes: 1, reach: 14 }), boulder_hit: def(E.boulderHit, 1.2, -11, 5, { takes: 2, reach: 16 }),
