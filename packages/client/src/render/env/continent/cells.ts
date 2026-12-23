@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CELL_M, rememberCell, type Land, type ScatterProp } from '@frontier/shared';
+import { CELL_M, offerCell, type Land, type ScatterProp } from '@frontier/shared';
 import type { DressProp } from '../kit/biomes/index.ts';
 import type { Labour } from './labour.ts';
 import type { Models, Thing } from './models.ts';
@@ -82,7 +82,7 @@ export function createCells(models: Models, land: Pick<Land, 'height'>, labour: 
         c.asked = dress ? 2 : 1;
         labour.ask({ k: 'cell', cx: c.cx, cz: c.cz, dress }, (a) => {
           if (dress || c.asked === 1) c.asked = 0;
-          if (a.ground) rememberCell(c.cx, c.cz, a.ground);
+          if (a.ground) offerCell(c.cx, c.cz, a.ground);
           if (c.gone) return;
           if (!c.trees) plant(c);
           if (a.dress && !c.dress) strew(c, a.dress);
