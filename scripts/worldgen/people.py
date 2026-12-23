@@ -15,11 +15,18 @@ from native import fbm, reach
 from relief import HALF, SEED, blur, smooth
 
 
-LOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sites.lock.json')
+HERE = os.path.dirname(os.path.abspath(__file__))
+# What others have built on, and what therefore stays: where places lie, how roads run, whose land is whose.
+LOCK, ROADS, BORDERS = (os.path.join(HERE, f) for f in ('sites.lock.json', 'roads.lock.json', 'regions.lock.png'))
+AGAIN = bool(os.environ.get('WORLDGEN_RELOCK'))
 
 
 def ten(a):
     return a[::2, ::2]
+
+
+def locked_places():
+    return list(json.load(open(LOCK)).values()) if os.path.exists(LOCK) and not AGAIN else []
 
 
 def at_ten(p):
@@ -33,10 +40,14 @@ def settle_all(g, w, say):
     d_still, l_still = still_water(w, h5)
     lie = C.Lie(ten(h5), coast, d, half)
     region, cost = C.regions(lie)
+    if os.path.exists(BORDERS) and not AGAIN:
+        region = np.where(region > 0, cv2.imread(BORDERS, cv2.IMREAD_GRAYSCALE), 0).astype(np.uint8)
+    else:
+        cv2.imwrite(BORDERS, region)
     land = T.Ground(ten(h5), region, d, half, level, still, coast)
     sites, at = [], {}
 
-    lock = json.load(open(LOCK)) if os.path.exists(LOCK) else {}
+    lock = json.load(open(LOCK)) if os.path.exists(LOCK) and not AGAIN else {}
 
     def settle(id, kind, reg, r, name, gap, score, wish=None, within=420.0, flat=1.0):
         nonlocal h5
@@ -76,7 +87,8 @@ def settle_all(g, w, say):
     dl, _ = H.paint([r for r in w['rivers'] if r['kind'] == 'lava'], land.h.shape, 10.0)
     hot += 14 * (1 - smooth(10, 60, dl))
     extra = W.costs(land.h, d, half, still, ten(d_still), coast, 0.9 * (ten(w['pool']) > 0) + 5 * chasm + hot)
-    paths = W.lay(land.h, extra, at, P.LINKS)
+    paths = W.kept(ROADS) if os.path.exists(ROADS) and not AGAIN else W.lay(land.h, extra, at, P.LINKS)
+    W.keep(ROADS, paths)
     lines, bridges = W.draw(paths, h5, w['rivers'], w['d'], w['half'], w['level'], d_still, l_still)
     h5, d_road, l_road = W.cut(h5, lines, w['d'], w['half'])
     say(f"{len(lines)} roads, {sum(H.along(r['x'], r['z'])[-1] for r in lines) / 1000:.0f} km, {len(bridges)} bridges")
@@ -123,7 +135,7 @@ def settle_all(g, w, say):
             k += 1
             sites.append(dict(id=f'waystone_{k}', kind='waystone', region=P.REGIONS[region[q] - 1], x=s['x'], z=s['z'], yaw=s['yaw'], r=5, name=''))
     face(sites, road10, coast)
-    if not lock or os.environ.get('WORLDGEN_RELOCK'):
+    if not lock:
         with open(LOCK, 'w') as f:
             json.dump({s['id']: [s['x'], s['z'], s['r']] for s in sites if s['kind'] not in ('bridge', 'waystone')}, f, indent=0)
     say(len(sites), 'sites')

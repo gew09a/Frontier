@@ -6,7 +6,7 @@ import sketch as S
 from native import L, call, f32, fbm, flood, gather, u8
 from relief import HALF, SEED, grid, resize, smooth, warp
 
-LEAST = 0.11  # km2 of ordinary rain that make a stream worth drawing
+LEAST = 0.07  # km2 of ordinary rain that make a stream worth drawing
 
 
 def oval(x, z, lx, lz, a, b, turn):
@@ -115,6 +115,27 @@ def stems(net, strong, area=None, cell=5.0, shortest=140):
             path.append(int(r[c]))
         if len(path) * cell > shortest:
             out.append(np.array(path))
+    return out
+
+
+def spare(paths, area, places, n, cell, old=0.11):
+    """Brooks that came later give way to what people have built on: they begin below it, or not at all."""
+    a, out, kept, every = area.ravel(), [], set(), {int(c) for p in paths for c in p[:-1]}
+    for p in sorted(paths, key=lambda p: -a[p[-2]]):
+        small = a[p] < old
+        if small.any() and places:
+            x, z = (p % n) * cell - HALF, (p // n) * cell - HALF
+            near = np.zeros(len(p), bool)
+            for px, pz, r in places:
+                near |= (np.abs(x - px) < r + 9) & (np.abs(z - pz) < r + 9)
+            hit = np.flatnonzero(near & small)
+            if len(hit):
+                p = p[hit[-1] + 1:]
+        # It must still end somewhere: in a river that is there, in the sea or in a lake.
+        if len(p) * cell <= 140 or (a[p[-2]] < old and int(p[-1]) not in kept and int(p[-1]) in every):
+            continue
+        out.append(p)
+        kept.update(int(c) for c in p)
     return out
 
 

@@ -29,8 +29,12 @@ const SETTLE_FRAMES = 2;
 /** Quick to go down, patient about going up again. */
 const FAST_WINDOWS = 5;
 
-export function createAdaptive(): Adaptive {
-  let scale = 1, shadows = true, finish = true;
+/**
+ * `hopeless`: there is no graphics card, the processor paints. It then begins where it would end up anyway:
+ * getting there step by step means building every shader anew twice, which takes such a machine minutes.
+ */
+export function createAdaptive(hopeless = false): Adaptive {
+  let scale = hopeless ? MIN_SCALE : 1, shadows = !hopeless, finish = !hopeless;
   let sum = 0, frames = 0, skip = 0, hitches = 0, fast = 0;
   /** Frame time before the last step down; 0 when there is nothing to compare with. */
   let before = 0;
@@ -71,6 +75,6 @@ export function createAdaptive(): Adaptive {
       if (fast >= FAST_WINDOWS && scale < 1) { scale = Math.min(1, scale / STEP); before = 0; return changed(); }
       return false;
     },
-    reset() { scale = 1; before = 0; helps = true; finish = true; changed(); },
+    reset() { scale = hopeless ? MIN_SCALE : 1; before = 0; helps = true; finish = !hopeless; changed(); },
   };
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ClassId, ZoneId } from '@frontier/shared';
+import { LOOK_SLOTS, starterGear, visibleGear, type ClassId, type EntityFull, type ZoneId } from '@frontier/shared';
 import { MAX_CHARACTERS, characterIdSchema, nameKey } from '@frontier/shared/validation';
 import { ApiError } from '../http/errors.ts';
 import type { Database, Sql } from './database.ts';
@@ -10,7 +10,7 @@ import { coinsFrom, goodsFrom, seenFrom, skillsFrom, taleLogFrom, waysFrom, type
 import { belongingsFrom, hasGaps, type CharacterState, type ItemChanges, type ItemRow, type LoadedCharacter, type WaitingReward } from './state.ts';
 
 /** A character as the selection screen sees it. */
-export interface CharacterSummary { id: string; name: string; classId: ClassId; level: number; zone: string; createdAt: string; lastPlayedAt: string | null }
+export interface CharacterSummary { id: string; name: string; classId: ClassId; level: number; zone: string; createdAt: string; lastPlayedAt: string | null; /** What can be seen of what it wears: slot -> look, as in EntityFull. */ gear: NonNullable<EntityFull['gear']> }
 
 export interface CharacterSave {
   id: string;
@@ -63,10 +63,10 @@ export async function writeCharacter(sql: Sql, { id, lease, version, state, item
   else if (tales.remove.length > 0) await sql('delete from character_tales where character_id = $1 and tale_id = any($2::text[])', [id, tales.remove]);
   if (tales.put.length > 0) {
     await sql(
-      `insert into character_tales as old (character_id, tale_id, status, parts)
-       select $1, t.tale_id, t.status, case when t.parts is null then null else array(select jsonb_array_elements_text(t.parts)::integer) end
-       from jsonb_to_recordset($2::jsonb) as t(tale_id text, status text, parts jsonb)
-       on conflict (character_id, tale_id) do update set status = excluded.status, parts = excluded.parts, changed_at = case when old.status = excluded.status then old.changed_at else now() end`,
+      `insert into character_tales as old (character_id, tale_id, status, parts, again_at)
+       select $1, t.tale_id, t.status, case when t.parts is null then null else array(select jsonb_array_elements_text(t.parts)::integer) end, t.again_at
+       from jsonb_to_recordset($2::jsonb) as t(tale_id text, status text, parts jsonb, again_at timestamptz)
+       on conflict (character_id, tale_id) do update set status = excluded.status, parts = excluded.parts, again_at = excluded.again_at, changed_at = case when old.status = excluded.status then old.changed_at else now() end`,
       [id, JSON.stringify(tales.put)],
     );
   }
@@ -89,16 +89,19 @@ export interface CharacterStore {
   remove(accountId: string, id: string): Promise<boolean>;
 }
 
-interface SummaryRow { id: string; name: string; class_id: ClassId; level: number; zone: string; created_at: Date; last_played_at: Date | null }
+interface SummaryRow { id: string; name: string; class_id: ClassId; level: number; zone: string; created_at: Date; last_played_at: Date | null; looks?: Readonly<Record<string, string>> | null }
 const SUMMARY = 'id, name, class_id, level, zone, created_at, last_played_at';
+/** Rings and trinkets are nobody's business. Who has never been in the world has nothing yet, and will find the starting clothes there. */
+const seenOn = (r: SummaryRow): Record<string, string> => (r.last_played_at ? Object.fromEntries(LOOK_SLOTS.flatMap((s) => (r.looks?.[s] ? [[s, r.looks[s]]] : []))) : visibleGear(starterGear(r.class_id, () => '')));
 const summary = (r: SummaryRow): CharacterSummary => ({
+  gear: seenOn(r),
   id: r.id, name: r.name, classId: r.class_id, level: r.level, zone: r.zone, createdAt: r.created_at.toISOString(), lastPlayedAt: r.last_played_at?.toISOString() ?? null,
 });
 
 interface CharacterRow {
   name: string; class_id: ClassId; level: number; xp: number; zone: string; x: number | null; z: number | null; yaw: number | null;
   hp: number | null; resource: number | null; save_version: string;
-  coins: number; goods: unknown; skills: unknown; seen: string[]; ways: string[]; talents: unknown; action_bar: unknown;
+  coins: number; goods: unknown; skills: unknown; seen: string[]; talents: unknown; action_bar: unknown; ways: string[];
 }
 
 export function createCharacterStore(db: Database, log: (line: string) => void = () => {}): CharacterStore {
@@ -107,7 +110,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
 
   return {
     async list(accountId) {
-      const r = await db.query<SummaryRow>(`select ${SUMMARY} from characters where account_id = $1 and deleted_at is null order by created_at, id`, [accountId]);
+      const r = await db.query<SummaryRow>(`select ${SUMMARY}, (select jsonb_object_agg(i.gear_place, i.look) from character_items i where i.character_id = characters.id and i.location = 'gear') as looks from characters where account_id = $1 and deleted_at is null order by created_at, id`, [accountId]);
       return r.rows.map(summary);
     },
 
@@ -151,7 +154,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
         await quarantine(sql, 'character_items', items.bad.map((b) => ({ key: b.row.uid, problem: b.problem })), id, log);
         const quests = sift((await sql<QuestRow>('select quest_id, status, def, progress, cooldown_until from character_quests where character_id = $1 order by accepted_at, quest_id', [id])).rows, (q) => (q.status === 'cooldown' ? null : questProblem(q.def)));
         await quarantine(sql, 'character_quests', quests.bad.map((b) => ({ key: b.row.quest_id, problem: b.problem })), id, log);
-        const tales = (await sql<TaleRow>('select tale_id, status, parts from character_tales where character_id = $1 order by changed_at, tale_id', [id])).rows, own = belongingsFrom(items.good);
+        const tales = (await sql<TaleRow>('select tale_id, status, parts, again_at from character_tales where character_id = $1 order by changed_at, tale_id', [id])).rows, own = belongingsFrom(items.good);
         const rewards = sift((await sql<WaitingReward>('select id, payload from pending_rewards where character_id = $1 and claimed_at is null order by created_at, id', [id])).rows, (r) => earningsProblem(r.payload));
         await quarantine(sql, 'pending_rewards', rewards.bad.map((b) => ({ key: b.row.id, problem: b.problem })), id, log);
         const chosen = talentsFrom(c.talents, c.class_id, c.level);

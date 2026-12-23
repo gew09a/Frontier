@@ -149,9 +149,9 @@ export const astral: Family = {
     home: 'mage', hides: [],
     build(b) {
       const { trim } = b.pal;
-      // A thin crown; over it, touching nothing, a broken ring of light.
-      b.part('head', loft([{ y: 0.252, rx: 0.17, rz: 0.183, z: -0.008, tz: 0.12 }, { y: 0.282, rx: 0.172, rz: 0.185, z: -0.008, tz: 0.12 }], { n: 14 }), trim_(trim));
-      b.part('head', join(...[-2, -1, 0, 1, 2].map((i) => { const a = i * 0.42, h = 0.15 - Math.abs(i) * 0.036; return xf(dome([[0, 0], [0.018, 0.03], [0, h], [-0.018, 0.03]], [{ s: 1, z: -0.006 }, { s: 0.5, z: 0.01 }], 0.004), { r: [-0.1, a, 0], p: [Math.sin(a) * 0.172, 0.268 + Math.cos(a) * 0.022, Math.cos(a) * 0.184] }); })), trim_(trim)); b.part('head', xf(jewel(0.026, 1.5), { p: [0, 0.285, 0.197] }), gem_(b.pal, 1));
+      // A thin crown, wide enough behind for a full head of hair; over it, touching nothing, a broken ring of light.
+      b.part('head', loft([{ y: 0.252, rx: 0.18, rz: 0.204, z: -0.026, tz: 0.1 }, { y: 0.282, rx: 0.182, rz: 0.206, z: -0.026, tz: 0.1 }], { n: 14 }), trim_(trim));
+      b.part('head', join(...[-2, -1, 0, 1, 2].map((i) => { const a = i * 0.42, h = 0.15 - Math.abs(i) * 0.036; return xf(dome([[0, 0], [0.018, 0.03], [0, h], [-0.018, 0.03]], [{ s: 1, z: -0.006 }, { s: 0.5, z: 0.01 }], 0.004), { r: [-0.1, a, 0], p: [Math.sin(a) * 0.18, 0.268 + Math.cos(a) * 0.022, Math.cos(a) * 0.206 - 0.024] }); })), trim_(trim)); b.part('head', xf(jewel(0.026, 1.5), { p: [0, 0.285, 0.197] }), gem_(b.pal, 1));
       const arc = (a: number, c: number, r: number) => { const p = ringOf(6, r, r, 0, a, c); return tube(p, p.map((_, i) => (i === 0 || i === 5 ? 0.004 : 0.014)), 4); };
       b.part('head', xf(join(arc(-0.9, 0.9, 0.23), arc(1.25, 2.8, 0.23), arc(-2.8, -1.25, 0.23)), { p: [0, 0.31, -0.15], r: [-1.25, 0, 0] }), { ...gem_(b.pal, 1), line: 0 });
       b.part('head', join(...[-2, -1, 0, 1, 2].map((i) => xf(jewel(0.022 - Math.abs(i) * 0.003, 2.2), { r: [0, 0, -i * 0.55], p: [Math.sin(i * 0.55) * 0.305, 0.31 + Math.cos(i * 0.55) * 0.29, -0.245] }))), gem_(b.pal, 1));

@@ -1,21 +1,23 @@
-import { AREAS, GOODS, MAX_ACTIVE_TALES, PEOPLE, TALES, taleGifts, worthOf, type ItemInstance, type Service, type TaleDef, type TaleOffer } from '@frontier/shared';
+import { GOODS, MAX_ACTIVE_TALES, PEOPLE, TALES, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleDef, type TaleOffer } from '@frontier/shared';
 import { div, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
-import { areaBand, countText, goalLines, goalPlace, isErrand, taleStatus, type TaleStatus } from '../logic/tales.ts';
+import { countText, isErrand, openLine, taleStatus, type TaleStatus } from '../logic/tales.ts';
+import { waitText } from '../logic/quests.ts';
 import { canAct, favourite, firstPage, goOn, paragraphs, SERVICE_TEXT, talkRows, type TalkRow } from '../logic/talk.ts';
 import { coinRow } from '../parts/coins.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 import { ANSWER_MS, dressRow, ECHO_MS, isOver, listRow, markIcon, pageFoot, STATUS_MARK, type Dialog, type ListRow } from './dialog.ts';
+import { drawGoals } from './goals.ts';
 import { createGoodCell } from './goods.ts';
 import { createItemCell, drawDiff, verdictFor } from './items.ts';
 import { comparison, roleOf } from '../logic/gear.ts';
 
 interface Line { row: ListRow; sub: (t: string) => void }
 
-/** Talking to somebody in Briarvale: what they say, what they want done, and what they are there for. */
+/** Talking to somebody in Briarvale or on the continent, or reading what is nailed to a board: what they say, what they want done, and what they are there for. */
 export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   const { state, intents } = ui.g;
   const win = ui.windows.create({
@@ -68,7 +70,12 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   };
 
   // ── The hall ──
+  const who = (): PersonDef | undefined => PEOPLE[state.entities.get(npc)?.meta.who as PersonId];
+  /** A coach of the vale goes to one place; one of the continent goes wherever I have been. */
+  const serviceSay = (what: Service): string => (what === 'travel' && who()?.stable ? 'Where do your coaches go?' : SERVICE_TEXT[what].say);
+  const restsFor = (id: string): number => { const at = state.tales.resting?.[id]; return at === undefined ? 0 : (at - performance.now()) / 1000; };
   const serviceNote = (what: Service): string => {
+    if (what === 'travel' && who()?.stable) return 'To every stable and every waystone you have been to';
     const cls = state.classId, inv = state.inv;
     if (what === 'trade' && junkOf(inv?.goods ?? {}).n > 0) return 'Your odds and ends are worth coin here';
     if (what === 'train' && cls && state.self) {
@@ -87,13 +94,13 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
       const l = lines[i] ??= makeLine(i);
       if (r.t === 'service') {
         dressRow(l.row, 'is-service', iconClass('sv', r.what), i === chosen);
-        l.row.name(SERVICE_TEXT[r.what].say); l.row.note(''); l.sub(serviceNote(r.what));
+        l.row.name(serviceSay(r.what)); l.row.note(''); l.sub(serviceNote(r.what));
         return;
       }
-      const d = TALES[r.id]!, mine = state.tales.log.find((t) => t.id === r.id), g = goalLines(d, mine?.parts)[0]!;
+      const d = TALES[r.id]!, mine = state.tales.log.find((t) => t.id === r.id), going = mine ? countText(openLine(mine, d)) : '';
       dressRow(l.row, `is-${r.status}`, markIcon(STATUS_MARK[r.status]!), i === chosen);
       l.row.name(d.name);
-      l.row.note(r.status === 'level' ? `Level ${d.minLevel}` : r.status === 'active' ? countText(g) || 'Under way' : r.status === 'ready' && !isErrand(d) ? 'Done' : '');
+      l.row.note(r.status === 'level' ? `Level ${d.minLevel}` : r.status === 'active' ? going || 'Under way' : r.status === 'ready' && !isErrand(d) ? 'Done' : r.status === 'resting' ? waitText(restsFor(r.id)) : '');
       l.sub('');
     });
   };
@@ -107,21 +114,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     for (const t of paragraphs(s === 'ready' ? d.done : s === 'active' ? d.wait : d.text)) div('', story, t);
 
     if (s !== 'ready') {
-      const box = div('talk__goals', scroll);
-      goalLines(d, mine?.parts).forEach((l, i) => {
-        const g = d.goals[i]!, at = goalPlace(g, d, c), row = div(`offers__goal ${s === 'active' && l.done ? 'is-done' : ''}`, box);
-        div(`offers__icon ${iconClass('mk', 'goal')}`, row);
-        const t = div('talk__goal', row);
-        div('', t, l.label);
-        div('talk__where', t, `${AREAS[at].name}, ${areaBand(at).toLowerCase()}`);
-        if (l.of > 1) div('talk__count', row, s === 'active' ? countText(l) : String(l.of));
-        // Those are always about one enemy, so the place where others have their number is free.
-        if (!d.hard || i > 0) return;
-        const w = div('talk__warn', row), words = div('', w);
-        w.prepend(div(`offers__icon ${iconClass('gl', 'skull')}`));
-        div('', words, 'Better with a friend');
-        if ((state.me?.level ?? 1) < d.level) div('talk__or', words, `or at level ${d.level}`);
-      });
+      drawGoals(scroll, d, s === 'active' ? mine?.parts ?? [] : null, c, state.me?.level ?? 1);
     }
 
     const pay = div('offers__pay', scroll);
@@ -151,9 +144,10 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
       for (const [id, n] of goods) if (GOODS[id]) createGoodCell(ui, gifts, 'right', () => '').set(GOODS[id], n);
     }
 
-    const { button, say } = pageFoot(page, waiting !== null), count = mine ? countText(goalLines(d, mine.parts)[0]!) : '';
+    const { button, say } = pageFoot(page, waiting !== null), count = mine ? countText(openLine(mine, d)) : '';
     if (s === 'available') button('Accept', 'btn--big', 'Enter', () => send('accept', d.id));
     else if (s === 'ready') button(isErrand(d) ? 'I came as asked' : 'Hand it in', 'btn--big', 'Enter', () => send('turnin', d.id));
+    else if (s === 'resting') say(`Posted again ${waitText(restsFor(d.id))}.`);
     else if (s === 'active') { say(count ? `Under way: ${count}.` : 'Under way.'); button('Give up', 'btn--plain', '', () => send('abandon', d.id)); } else if (s === 'level') say(`Come back at level ${d.minLevel}.`);
     else say(`You already carry ${MAX_ACTIVE_TALES} quests. Finish or give up one first.`);
     if (hallBehind) button('Back', 'btn--plain', 'Esc', () => { back(); });

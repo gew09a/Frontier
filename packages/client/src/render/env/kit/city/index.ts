@@ -1,0 +1,46 @@
+import type { StructureKind } from '@frontier/shared';
+import type { CityStructureKind, CultureId } from '@frontier/shared/settlements';
+import type { Detail } from '../carpentry.ts';
+import type { Prop } from '../prop.ts';
+import type { KitEntry, Plume } from '../structures.ts';
+import { bench, boat, bridge, crane, footing, FOOTED, garden, jetty, lowWall, quay, steps } from './bits.ts';
+import { restyle, STYLES } from './culture.ts';
+import * as mud from './foreign.ts';
+import { fineHouse, harbourHouse, stables, warehouse, watchHouse, worksite } from './houses.ts';
+
+/** Everything a settlement is made of, in every culture. `structures.ts` takes it in with one line. */
+type Foreign = Exclude<CultureId, 'vale'>;
+/** What is built differently elsewhere. The rest looks the same everywhere. */
+const STYLED = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'market', 'well', 'keep', 'grand_spire', 'stone_wall', 'stone_gate', 'round_tower', 'palisade_gate', 'watchtower', 'footing', 'steps', 'low_wall', 'fence', 'quay', 'windmill', 'banner', 'tent'] as const;
+type Styled = (typeof STYLED)[number];
+export type CityKitId = CityStructureKind | 'footing' | `${Foreign}.${Styled}`;
+
+const one = (build: (v: number, d: Detail) => Prop, plume?: Plume): KitEntry => ({ variants: 1, build, ...(plume ? { plume: () => plume } : {}) });
+const many = (variants: number, build: (v: number, d: Detail) => Prop, plume?: KitEntry['plume']): KitEntry => ({ variants, build, ...(plume ? { plume } : {}) });
+const smoke = (x: number, y: number, z: number, size = 0.55, soot = 0.25): Plume => ({ at: [x, y, z], size, soot });
+
+const HOME: Readonly<Record<CityStructureKind | 'footing', KitEntry>> = {
+  watch_house: one(watchHouse), stables: one(stables), warehouse: one(warehouse), harbour_house: one(harbourHouse, smoke(3.3, 8.8, -1.4)), fine_house: many(3, fineHouse, (v) => smoke(v === 1 ? -1.7 : 1.75, [11.1, 12, 10.7][v]!, -1.3)),
+  quay: many(2, quay), jetty: many(2, jetty), bridge: many(2, bridge), steps: one(steps), worksite: one(worksite), garden: many(3, garden), crane: one(crane), boat: many(3, boat), bench: one(bench), low_wall: many(3, lowWall),
+  footing: many(FOOTED.length, footing),
+};
+const MUD: Readonly<Partial<Record<Styled, KitEntry>>> = {
+  cottage: many(3, mud.mudCottage), longhouse: many(3, mud.mudLonghouse), townhouse: many(3, mud.mudTownhouse), fine_house: many(3, mud.mudFine), inn: one(mud.mudInn), storehouse: one(mud.mudStore), smithy: one(mud.mudSmithy, smoke(2.2, 7, -1.4, 0.6, 0.8)), chapel: one(mud.mudChapel),
+  armory: one(mud.mudHall), guildhall: one(mud.mudGuildhall), watch_house: one(mud.mudWatch), warehouse: one(mud.mudDepot), harbour_house: one(mud.mudHarbour), stables: one(mud.mudStables),
+};
+const FELT: Readonly<Partial<Record<Styled, KitEntry>>> = { cottage: many(3, mud.yurt, () => smoke(0.2, 3.9, 0, 0.35, 0.3)) };
+
+/** `base`: the kit as it was before, which knows how a cottage is built. */
+export function cityKit(base: Readonly<Partial<Record<StructureKind, KitEntry>>>): Record<CityKitId, KitEntry> {
+  const out: Record<string, KitEntry> = { ...HOME };
+  for (const [culture, style] of Object.entries(STYLES)) for (const kind of STYLED) {
+    const own = culture === 'desert' ? MUD[kind] : culture === 'steppe' ? FELT[kind] : undefined, e = own ?? (HOME as Record<string, KitEntry>)[kind] ?? base[kind as StructureKind]!;
+    out[`${culture}.${kind}`] = own ?? { ...e, build: (v, d) => restyle(e.build(v, d), style) };
+  }
+  return out as Record<CityKitId, KitEntry>;
+}
+const STYLED_SET: ReadonlySet<string> = new Set(STYLED);
+/** Which model stands for a thing in this country. */
+export const styledId = (kind: StructureKind | 'footing', culture: CultureId): string => (culture !== 'vale' && STYLED_SET.has(kind) ? `${culture}.${kind}` : kind);
+/** The footing for what stands on it, or -1. */
+export const footingOf = (kind: StructureKind): number => FOOTED.indexOf(kind);

@@ -65,8 +65,8 @@ export function createSign(ui: Ui, parent: HTMLElement, stack: TopStack, announc
   return {
     update(dt, t) {
       const n = state.world && state.currentNode ? state.world.nodes.get(state.currentNode) ?? null : null;
-      // Briarvale has a board of its own (areaSign.ts).
-      if (state.zone === 'briarvale') { shown(false); return; }
+      // Briarvale and the continent have a board of their own (areaSign.ts).
+      if (state.zone === 'briarvale' || state.zone === 'continent') { shown(false); return; }
       stack.set('compass', state.world ? COMPASS_PX : 0);
       if (!state.world) { shown(false); top('none'); return; }
       if ((n?.id ?? null) !== id) {

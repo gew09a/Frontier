@@ -1,6 +1,6 @@
 import { ABILITIES, BAR_ROW, BAR_SLOTS, CLASSES, GOOD_COOLDOWN, moved, type Ability, type BarEntry, type ClassId, type WireAura } from '@frontier/shared';
 import { animate, div, flagOf, h, keepFocusOut, textOf, varOf } from '../dom.ts';
-import { iconClass } from '../icons/index.ts';
+import { goodIcon, iconClass } from '../icons/index.ts';
 import { secondRowUsed, slotAction } from '../logic/barKeys.ts';
 import { liesThere, type Lies } from '../logic/entry.ts';
 import { cooldownText } from '../logic/format.ts';
@@ -156,7 +156,7 @@ export function createHotbar(ui: Ui, bar: HTMLElement, interrupt: InterruptWatch
     if (lies.k === 'none') { s.el.setAttribute('aria-label', `Place ${s.i + 1}, empty`); return; }
     if (lies.k === 'ability') { s.art(iconClass('ab', lies.id)); s.many(''); s.el.setAttribute('aria-label', ABILITIES[lies.id]!.name); return; }
     const n = lies.def ? state.inv?.goods[lies.def.id] ?? 0 : 0;
-    s.art(lies.def ? iconClass('gd', lies.def.id) : entryIcon(s.entry!));
+    s.art(lies.def ? goodIcon(lies.def.id) : entryIcon(s.entry!));
     s.many(n > 0 ? String(n) : '');
     s.gone(n === 0);
     s.el.setAttribute('aria-label', lies.def?.name ?? EMPTY_GOOD[lies.quick ?? 'potion'][0]);

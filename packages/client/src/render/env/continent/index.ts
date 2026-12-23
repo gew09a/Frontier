@@ -1,0 +1,174 @@
+import * as THREE from 'three';
+import { cellGround, theLand, type Land, type ScatterProp, type WaterAt, type ZoneDef } from '@frontier/shared';
+import type { EnvironmentView } from '../../../contracts.ts';
+import { finish, type Steps } from '../../../steps.ts';
+import { toonStructureMaterial, viewFocus, worldUniforms } from '../../materials/index.ts';
+import { CARD_LAYER } from '../../materials/surfaces.ts';
+import { createPuffs } from '../frontier/puffs.ts';
+import { createAtmosphere, type Atmosphere } from './atmosphere.ts';
+import { createBridges } from './bridges.ts';
+import { createBuiltView } from './built.ts';
+import { createCells } from './cells.ts';
+import { createCloudSea } from './cloudsea.ts';
+import { FINESSE, type Finesse, type FinesseLevel } from './detail.ts';
+import { structureFeed } from './feed.ts';
+import { ensureLand } from '../../../net/land.ts';
+import { createGroundCover } from './cover.ts';
+import { landUniforms } from './ground.ts';
+import { loadGrounds } from './groundPictures.ts';
+import { createPortraits, type Portraits } from './impostor.ts';
+import { createLabour, type Labour } from './labour.ts';
+import { landLabour } from './shared-labour.ts';
+import { createLamps } from './lamps.ts';
+import { createModels, type Models } from './models.ts';
+import { createPatch } from './patch.ts';
+import { heightFor } from './planting.ts';
+import { showRealm } from './realm.ts';
+import { createRivers } from './rivers.ts';
+import { createTerrain, type Terrain } from './terrain.ts';
+import { createWays, type Yard } from './ways.ts';
+import { createWeather } from './weather.ts';
+import { createWoods, woodUniforms, type Woods } from './woods.ts';
+import { createWorkshop } from './workshop.ts';
+
+export { structureFeed, type Built, type StructureSource } from './feed.ts';
+
+/**
+ * The Aldermark: ten kilometres square, drawn round the eye. Nothing is ever there as a whole; all of
+ * it is worked out from the land's functions when somebody comes near, a little in every frame.
+ */
+export interface ContinentEnvironment extends EnvironmentView {
+  readonly terrain: Terrain; readonly air: Atmosphere; readonly models: Models; readonly woods: Woods; readonly portraits: Portraits; readonly labour: Labour;
+  /** Work until everything one sees from here is there, for pictures; or with `near`, until everything within so many metres is, for people. */
+  settle(focus: THREE.Vector3, eye: THREE.Vector3, near?: number): Steps<void>;
+}
+/** What one frame may spend on new land, ms. */
+const SLICE_MS = 1.8;
+/** The eye may move this far before trees choose anew between model and card. */
+const STIR_M = 5;
+/** But not more often than this, seconds: on a griffon it would be every other picture. */
+const STIR_S = 0.14;
+/** Nobody walks or flies this far between two pictures. Whoever does was put there. */
+const LEAP_M = 320;
+/** Whoever arrives may look round when this much is there, metres. The rest comes in behind the haze. */
+const ROUND_M = 420;
+/** What one sees with one's head under water, by what kind it is. */
+const SUNK: Readonly<Record<string, THREE.Color>> = { sea: new THREE.Color('#1b5663'), lake: new THREE.Color('#1f5a5c'), river: new THREE.Color('#2b5a50'), swamp: new THREE.Color('#38411f'), lava: new THREE.Color('#a8300a') };
+/** What one frame may spend while a cover hides the picture: ms, or half of what a picture takes anyway where that is more. */
+const HASTE_MS = 26, HASTE_MOST = 400;
+
+/** The land that is drawn, and what grows on it. Left out: the one that is installed, with a worker's help. */
+export interface ContinentSource { land: Land; trees(cx: number, cz: number): readonly ScatterProp[]; /** Who does the heavy work. Left out: this side does all of it. */ labour?: Labour }
+const installed = (): ContinentSource => ({ land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter, labour: landLabour() });
+
+export function* continentSteps(zone: ZoneDef, source: ContinentSource = installed()): Steps<ContinentEnvironment> {
+  const object = new THREE.Group(), { land } = source;
+  let fine: Finesse = FINESSE[2]!, level: FinesseLevel = 2;
+  object.name = `env:${zone.id}`;
+  const high = (x: number, z: number): number => heightFor(land, x, z);
+  const labour = source.labour ?? createLabour(createWorkshop(land, source.trees), null), terrain = createTerrain(labour), rivers = createRivers(land.rivers), bridges = createBridges(land.sites, land.roads, high);
+  yield 0.02;
+  const ways = createWays(land.roads);
+  yield 0.05;
+  const air = createAtmosphere(), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), built = createBuiltView(models, high), puffs = createPuffs();
+  const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
+  const cells = createCells(models, land, labour, trees, () => fine), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null;
+  object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object);
+  // One of everything that may only turn up later, never drawn: whoever gets the shaders ready finds it here, and nobody waits for a shader at the first river.
+  const samples = new THREE.Group(), speck = new THREE.BufferGeometry();
+  speck.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); samples.visible = false; samples.name = 'samples';
+  for (const m of [terrain.water, toonStructureMaterial()]) samples.add(new THREE.Mesh(speck, m));
+  object.add(samples);
+  // Portraits need the renderer; the sky is drawn in every picture.
+  air.sky.onBeforeRender = (gl) => { portraits.paint(gl); };
+  const yards = (): void => { const all: Yard[] = []; for (const s of structureFeed.all()) if (s.yards) all.push(...s.yards()); ways.setYards(all); };
+  yards();
+  built.onYards = yards;
+  built.onDust = (x, y, z, size) => puffs.dust(x, y, z, size, 0.2);
+  built.onClear = (cx, cz) => { cells.stir(cx, cz); woods.stir((cx + 0.5) * 64, (cz + 0.5) * 64); };
+
+  const eye = new THREE.Vector3(), last = new THREE.Vector3(1e9, 0, 0), stood = new THREE.Vector3();
+  let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
+  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) ways.setLamps(lamps.light(built.standing)); smoke = built.version; };
+  /**
+   * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
+   * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.
+   */
+  const work = (until: number, waiting: boolean): boolean => {
+    const ground = terrain.order(), near = cells.order(), wood = woods.order();
+    const here = ways.work(until) || patch.work(until) || models.work(until) || built.work(until) || bridges.work(until) || portraits.work(until);
+    return labour.work(until, waiting) || here || ground || near || wood;
+  };
+  const self: ContinentEnvironment = {
+    object, terrain, air, models, woods, portraits, labour, sun: air.sun, mood: air.mood,
+    get arrived() { return arrived; },
+    setDetail(l) {
+      if (l === level) return;
+      level = l; fine = FINESSE[l]!;
+      landUniforms.uReach.value = fine.reach; woodUniforms.uWoodEnd.value.set(fine.cards, fine.groves);
+      last.set(1e9, 0, 0);
+    },
+    update(dt, timeSec, focus, camera) {
+      worldUniforms.uTime.value = timeSec;
+      viewFocus.on = true; viewFocus.x = focus.x; viewFocus.z = focus.z;
+      if (camera) eye.copy(camera.position); else eye.set(focus.x, focus.y + 3, focus.z);
+      terrain.look(eye); ways.update(focus.x, focus.z);
+      rested += dt;
+      if ((rested > STIR_S && eye.distanceToSquared(last) > STIR_M * STIR_M) || smoke !== built.version) { rested = 0; choose(); }
+      // Grass is only worth it for somebody who is close to it.
+      const low = 1 - Math.min(1, Math.max(0, (eye.y - land.height(eye.x, eye.z) - 26) / 22));
+      if (low > 0) patch.update(eye.x, eye.z);
+      cover.update(eye.x, eye.z, low * fine.cover, fine.green);
+      if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone(), ROUND_M); arrived = 0; }
+      stood.copy(focus);
+      if (!coming) work(performance.now() + SLICE_MS, false);
+      else for (const stop = performance.now() + Math.min(HASTE_MOST, Math.max(HASTE_MS, dt * 500)); performance.now() < stop;) {
+        const s = coming.next();
+        if (s.done) { coming = null; arrived = 1; break; }
+        arrived = Math.min(0.99, s.value);
+      }
+      built.update(dt); puffs.update();
+      const ground = Math.max(0, land.height(focus.x, focus.z));
+      air.update(dt, focus, eye, ground);
+      weather.update(eye, air.mix.now, ground, air.hour.strength * (1 - air.mix.now.cover * 0.5));
+      clouds.update(eye, air.cloud, air.under, air.mood.fog);
+      const sunk = pool !== null && eye.y < pool.level - 0.05;
+      air.sky.visible = !sunk;
+      if (sunk) { const c = SUNK[pool!.kind]!, k = 0.12 + 0.88 * air.hour.day; air.mood.fog.copy(c).multiplyScalar(k); air.mood.sky.copy(air.mood.fog); worldUniforms.uHaze.value.set(0.075, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0; }
+      // In the middle of a cloud one sees one's own hand.
+      if (clouds.within > 0) worldUniforms.uHaze.value.x += clouds.within * 0.035;
+    },
+    *settle(focus, at, round = Infinity) {
+      eye.copy(at); stood.copy(focus);
+      ways.update(focus.x, focus.z); terrain.look(eye); choose();
+      if (at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z);
+      let near = false;
+      for (;;) {
+        const all = work(0, true), more = all && (round === Infinity || terrain.wants(round) || cells.waiting || woods.wants(round) || built.wants(round) || models.waiting);
+        // The patch is copied from the ground around the player, so it waits for that.
+        if (!more && !near) { near = true; patch.stale(); if (at.y - land.height(at.x, at.z) < 48) patch.update(at.x, at.z); } else if (!more) break;
+        yield Math.min(0.99, terrain.ready);
+      }
+      models.refresh(eye);
+      cover.ripen();
+    },
+    dispose() {
+      viewFocus.on = false;
+      worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.set(0, 0, 0, 0); worldUniforms.uShade.value.x = 0; worldUniforms.uPall.value.set(0.86, 0.88, 0.92, 0.66);
+      object.removeFromParent();
+      if (!source.labour) labour.dispose();
+      coming = null; self.setDetail!(2);
+      dropRealm?.(); speck.dispose(); cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
+    },
+  };
+  const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4), ROUND_M);
+  for (let s = first.next(); !s.done; s = first.next()) yield 0.1 + 0.88 * s.value;
+  return self;
+}
+export const createContinent = (zone: ZoneDef, source?: ContinentSource): ContinentEnvironment => finish(continentSteps(zone, source));
+
+/** For the world loader: its own downloads first. */
+export async function loadContinent(): Promise<(zone: ZoneDef) => Steps<EnvironmentView>> {
+  await Promise.all([loadGrounds(), ensureLand()]);
+  return (zone) => continentSteps(zone);
+}

@@ -108,7 +108,7 @@ export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = {
   scrub: b(17, 0.5, 45, [['olive', 0.36, 0.8, 1.3], ['juniper', 0.26, 0.8, 1.25], ['drythorn', 0.16, 0.8, 1.2], ['boulder', 0.22, 0.6, 1.6]]),
   savanna: b(5, 0.6, 80, [['umbrella', 0.46, 0.8, 1.3], ['bottletree', 0.14, 0.75, 1.2], ['termite', 0.18, 0.6, 1.25], ['drythorn', 0.12, 0.9, 1.2], ['boulder', 0.1, 0.8, 1.6]]),
   dunes: b(0.9, 0.7, 90, [['mesarock', 0.34, 0.5, 1.2], ['petrified', 0.26, 0.5, 0.9], ['drythorn', 0.2, 0.7, 1], ['tusk', 0.2, 0.7, 1.1]], [['mammoths', 0.05]]),
-  mesa: b(14, 0.5, 50, [['mesarock', 0.32, 0.6, 1.6], ['hoodoo', 0.16, 0.7, 1.5], ['saguaro', 0.24, 0.7, 1.3], ['cactus', 0.16, 0.7, 1.3], ['juniper', 0.12, 0.8, 1.2]]),
+  mesa: b(14, 0.86, 56, [['mesarock', 0.32, 0.6, 1.6], ['hoodoo', 0.16, 0.7, 1.5], ['saguaro', 0.24, 0.7, 1.3], ['cactus', 0.16, 0.7, 1.3], ['juniper', 0.12, 0.8, 1.2]]),
   saltflat: b(1.8, 0.8, 90, [['saltpillar', 0.72, 0.6, 1.5], ['petrified', 0.18, 0.5, 1], ['tusk', 0.1, 0.7, 1]], [['mammoths', 0.05]]),
   oasis: b(40, 0.35, 40, [['datepalm', 0.78, 0.75, 1.25], ['umbrella', 0.06, 0.7, 0.9], ['olive', 0.06, 0.8, 1.1], ['mesarock', 0.1, 0.5, 0.9]]),
   jungle: b(74, 0.25, 50, [['junglegiant', 0.2, 0.75, 1.25], ['treefern', 0.26, 0.8, 1.35], ['bamboo', 0.18, 0.8, 1.2], ['shorepalm', 0.16, 0.85, 1.25], ['figruin', 0.05, 0.8, 1.1], ['karst', 0.05, 0.7, 1.4], ['log', 0.06, 0.9, 1.3], ['boulder', 0.04, 0.8, 1.5]]),
@@ -118,6 +118,6 @@ export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = {
   ashland: b(22, 0.5, 50, [['burnttree', 0.62, 0.7, 1.3], ['lavarock', 0.14, 0.5, 1.1], ['stump', 0.08, 0.3, 0.6], ['basalt', 0.08, 0.5, 1], ['obsidian', 0.08, 0.7, 1.3]]),
   lavafield: b(18, 0.5, 45, [['lavarock', 0.5, 0.6, 1.7], ['basalt', 0.16, 0.6, 1.3], ['obsidian', 0.2, 0.8, 1.9], ['lavaspire', 0.14, 0.6, 1.3]]),
   stormrock: b(20, 0.5, 45, [['crag', 0.3, 0.7, 1.6], ['basalt', 0.24, 0.7, 1.5], ['stormpine', 0.24, 0.8, 1.15], ['fulgurite', 0.14, 0.7, 1.5], ['crystal', 0.08, 0.5, 0.9]]),
-  badlands: b(9, 0.55, 60, [['hoodoo', 0.3, 0.6, 1.6], ['mesarock', 0.24, 0.6, 1.4], ['petrified', 0.18, 0.7, 1.3], ['dragonrib', 0.1, 0.6, 1.2], ['vertebra', 0.1, 0.8, 1.5], ['burnttree', 0.08, 0.6, 0.9]], [['dragon', 0.5]]),
-  rift: b(19, 0.45, 50, [['riftrock', 0.32, 0.7, 1.5], ['crystal', 0.36, 0.6, 1.7], ['petrified', 0.08, 0.7, 1.2], ['fulgurite', 0.1, 0.8, 1.6], ['basalt', 0.14, 0.7, 1.3]], [['rampart', 0.2]]),
+  badlands: b(9, 0.86, 60, [['hoodoo', 0.3, 0.6, 1.6], ['mesarock', 0.24, 0.6, 1.4], ['petrified', 0.18, 0.7, 1.3], ['dragonrib', 0.1, 0.6, 1.2], ['vertebra', 0.1, 0.8, 1.5], ['burnttree', 0.08, 0.6, 0.9]], [['dragon', 0.5]]),
+  rift: b(19, 0.8, 46, [['riftrock', 0.32, 0.7, 1.5], ['crystal', 0.36, 0.6, 1.7], ['petrified', 0.08, 0.7, 1.2], ['fulgurite', 0.1, 0.8, 1.6], ['basalt', 0.14, 0.7, 1.3]], [['rampart', 0.2]]),
 };

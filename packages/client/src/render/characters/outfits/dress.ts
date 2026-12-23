@@ -8,9 +8,9 @@ import { REGIONS } from './body/skin.ts';
 import { garment, type Garment } from './catalogue.ts';
 import { FRAMES } from './frames.ts';
 import { merge, type Merged, type Pack } from './pack.ts';
-import { paletteOf } from './palettes.ts';
+import { beside, paletteOf } from './palettes.ts';
 import { animsFor, gripOf } from './stance.ts';
-import { NOTHING, sew } from './tailor.ts';
+import { NOTHING, stitches } from './tailor.ts';
 import { SLOTS, type Company, type Looks, type Question, type Reach, type Region, type Tailor } from './types.ts';
 
 /**
@@ -39,7 +39,10 @@ export function suit(style: string, palette: string, more: Looks = {}): Looks {
 const rigs = new Map<ClassId, Rig>();
 export const rigOf = (c: ClassId): Rig => { let r = rigs.get(c); if (!r) { r = createRig(FRAMES[c].rig); rigs.set(c, r); } return r; };
 
-interface Step { key: string; make(): Pack }
+/** These speak for themselves. */
+const APART: ReadonlySet<string> = new Set(['chest', 'back', 'mainhand', 'offhand']);
+
+interface Step { key: string; make(): Generator<void, Pack> }
 interface Plan { key: string; steps: Step[]; anims: AnimSet; reach: Reach; rig: Rig }
 
 const heard = (g: Garment, all: Company): Company => { if (!g.piece.asks) return ALONE; const c = { ...ALONE }; for (const q of g.piece.asks) c[q] = all[q]; return c; };
@@ -47,6 +50,8 @@ const heard = (g: Garment, all: Company): Company => { if (!g.piece.asks) return
 function planFor(classId: ClassId, p: Person, looks: Looks, pack: boolean): Plan {
   const frame = FRAMES[classId], rig = rigOf(classId), worn: Garment[] = [];
   for (const slot of SLOTS) { const look = looks[slot]; if (look) worn.push(garment(slot, look, classId)); }
+  const lead = worn.find((g) => g.slot === 'chest')?.pal;
+  if (lead) for (const g of worn) if (!APART.has(g.slot) && g.pal !== lead) { g.pal = beside(g.pal, lead); g.key = `${g.key}~${lead.name}`; }
   const main = worn.find((g) => g.slot === 'mainhand'), off = worn.find((g) => g.slot === 'offhand');
   // An archer without arrows is a man with a stick.
   if (main?.weapon === 'bow' && !off) worn.push(garment('offhand', 'offhand/quiver_plain/walnut', classId));
@@ -59,7 +64,7 @@ function planFor(classId: ClassId, p: Person, looks: Looks, pack: boolean): Plan
   if (shown.some((g) => g.slot === 'back')) all.cloak = true;
 
   const steps: Step[] = [];
-  const add = (key: string, home: ClassId, pal: string, company: Company, build: (b: Tailor) => void): void => { steps.push({ key, make: () => sew({ rig, home: FRAMES[home], frame, pal: paletteOf(pal), with: company }, build) }); };
+  const add = (key: string, home: ClassId, pal: string, company: Company, build: (b: Tailor) => void): void => { steps.push({ key, make: () => stitches({ rig, home: FRAMES[home], frame, pal: paletteOf(pal), with: company }, build) }); };
   for (const r of ALL_REGIONS) if (!hidden.has(r)) add(`${classId}|${r}|${p.key}`, classId, 'undyed', ALONE, (b) => REGIONS[r](b, p));
   for (const g of shown) { const c = heard(g, all); add(`${classId}|${g.key}|${(g.piece.asks ?? []).filter((q) => c[q]).join('+')}`, g.piece.home, g.pal.name, c, g.piece.build); }
   add(`${classId}|glow`, classId, 'undyed', ALONE, (b) => { for (const n of ['glowR', 'glowL']) castGlow(b, n, 0.085); castGlow(b, 'glowS', 0.12); });
@@ -73,14 +78,24 @@ const PACKS_KEPT = 700, CLOTHES_KEPT = 10;
 const packs = new Map<string, Pack>();
 const made = new Map<string, { c: Clothes; refs: number }>();
 
-function pieceOf(s: Step): Pack {
-  let p = packs.get(s.key);
+function kept(s: Step): Pack | undefined {
+  const p = packs.get(s.key);
   // Moved to the end: the one nobody has asked for the longest goes first.
-  if (p) { packs.delete(s.key); packs.set(s.key, p); return p; }
-  // One bad garment must not leave somebody invisible.
-  try { p = s.make(); } catch (err) { console.error(`garment ${s.key}`, err); p = NOTHING; }
+  if (p) { packs.delete(s.key); packs.set(s.key, p); }
+  return p;
+}
+function keep(s: Step, p: Pack): Pack {
   packs.set(s.key, p);
   if (packs.size > PACKS_KEPT) packs.delete(packs.keys().next().value!);
+  return p;
+}
+/** Goes on with a garment. One bad one must not leave somebody invisible. */
+function sewOn(s: Step, g: Generator<void, Pack>): Pack | null {
+  try { const r = g.next(); return r.done ? keep(s, r.value) : null; } catch (err) { console.error(`garment ${s.key}`, err); return keep(s, NOTHING); }
+}
+function pieceOf(s: Step): Pack {
+  let p = kept(s) ?? null;
+  for (const g = p ? null : s.make(); !p;) p = sewOn(s, g!);
   return p;
 }
 
@@ -109,7 +124,7 @@ export function giveBack(c: Clothes): void {
 }
 
 export interface Fitting { /** Set once they are ready, and then yours: give them back. */ clothes: Clothes | null; failed: boolean; cancelled: boolean }
-interface Job { plan: Plan; at: number; f: Fitting }
+interface Job { plan: Plan; at: number; /** The garment on the table. */ now: Generator<void, Pack> | null; f: Fitting }
 const queue: Job[] = [];
 
 const deliver = (j: Job): void => {
@@ -122,7 +137,7 @@ const deliver = (j: Job): void => {
 export function order(classId: ClassId, seed: number, looks: Looks | null, o: { pack?: boolean; now?: boolean } = {}): Fitting {
   const plan = planFor(classId, personOf(seed, classId), looks ?? CLASSIC[classId], o.pack ?? false), f: Fitting = { clothes: take(plan.key), failed: false, cancelled: false };
   if (f.clothes) return f;
-  const job: Job = { plan, at: 0, f };
+  const job: Job = { plan, at: 0, now: null, f };
   if (o.now) deliver(job); else queue.push(job);
   return f;
 }
@@ -132,7 +147,7 @@ export function cancel(f: Fitting | null): void {
   if (f.clothes) { giveBack(f.clothes); f.clothes = null; }
 }
 
-/** Milliseconds of tailoring per picture. One garment is never cut in half, so it can run over by one. */
+/** Milliseconds of tailoring per picture. It can run over by one part of a garment. */
 const PER_FRAME_MS = 2.5;
 let spent = 0;
 const asked = new Set<object>();
@@ -144,7 +159,8 @@ export function work(who: object): void {
     const j = queue[0]!, t = performance.now();
     if (j.f.cancelled) { queue.shift(); continue; }
     try {
-      if (j.at < j.plan.steps.length) pieceOf(j.plan.steps[j.at++]!); else { queue.shift(); deliver(j); }
+      const s = j.plan.steps[j.at];
+      if (!s) { queue.shift(); deliver(j); } else if (j.now ? sewOn(s, j.now) : kept(s)) { j.at++; j.now = null; } else j.now ??= s.make();
     } catch (err) { queue.shift(); j.f.failed = true; console.error('clothes', err); }
     spent += performance.now() - t;
   }

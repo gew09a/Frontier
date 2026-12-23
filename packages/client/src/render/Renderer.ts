@@ -5,6 +5,8 @@ import { createFinish, type Finish } from './finish.ts';
 import { applyRendererGrade, loadSurfaces, surfaceUniforms } from './materials/index.ts';
 
 const MAX_DPR = 2;
+/** How far one sees where the scenery does not say otherwise. */
+const VIEW_FAR = 900, VIEW_NEAR = 0.1;
 /** Parts of a scenery that are not in the same place in the next picture, or are only painted on the sky. */
 const PASSING: ReadonlySet<string> = new Set(['sky', 'skyline', 'puffs', 'drift', 'foliage', 'motes']);
 
@@ -28,8 +30,15 @@ export interface GraphicsBackend {
   /** What stands in front of nothing, as seen by this camera: one byte per pixel, bottom row first, 0 where the sky shows. */
   shapes(scene: THREE.Scene, camera: THREE.Camera, width: number, height: number): Uint8Array;
   readonly stats: RenderStats;
+  /** No graphics card: a program paints the picture on the processor. */
+  readonly software: boolean;
   dispose(): void;
 }
+
+/** Longest time the picture may stand still for new shaders. After that they are waited for one by one. */
+const PATIENCE_MS = 15_000;
+/** What such painters call themselves. */
+const PAINTERS = /swiftshader|llvmpipe|softpipe|basic render/i;
 
 function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): GraphicsBackend {
   const gl = new THREE.WebGLRenderer({ canvas, antialias, powerPreference: 'high-performance', stencil: false });
@@ -61,6 +70,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       gl.getDrawingBufferSize(px);
       finish?.setSize(px.x, px.y);
     },
+    get software() { const c = gl.getContext(), info = c.getExtension('WEBGL_debug_renderer_info'); return info !== null && PAINTERS.test(String(c.getParameter(info.UNMASKED_RENDERER_WEBGL))); },
     setShadows(on) { gl.shadowMap.enabled = on; },
     setExposure(v) { gl.toneMappingExposure = v; },
     setFinish(on) { finished = on; },
@@ -120,12 +130,12 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   const background = new THREE.Color(0x1b1f2a);
   scene.background = background;
   scene.fog = fog;
-  const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 900);
+  const camera = new THREE.PerspectiveCamera(58, 1, VIEW_NEAR, VIEW_FAR);
 
   let env: EnvironmentView | null = null;
   let width = 1, height = 1;
   let ratio = 1;
-  const fit = createAdaptive();
+  const fit = createAdaptive(backend.software);
 
   const applySize = () => {
     width = Math.max(1, window.innerWidth);
@@ -147,11 +157,15 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', onContextRestored);
 
+  const shadowed = (): boolean => opts.settings.shadows && quality !== 'low' && (fit.shadows || quality === 'high');
+  /** What the shaders on the card were built for, and whether new ones are being built. */
+  let builtFor: boolean | null = null, building = false;
   const mood = (e: EnvironmentView) => {
-    const shadows = opts.settings.shadows && quality !== 'low' && (fit.shadows || quality === 'high');
+    const shadows = shadowed();
     backend.setShadows(shadows);
     e.sun.castShadow = shadows;
     backend.setFinish(opts.settings.effects && quality !== 'low' && (fit.finish || quality === 'high'));
+    e.setDetail?.(quality === 'low' || !fit.shadows ? 0 : quality === 'high' ? 3 : fit.finish ? 2 : 1);
   };
 
   const self: Renderer = {
@@ -195,14 +209,27 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     },
     render(frameMs) {
       if (lost) return;
+      // The last picture stays up meanwhile, and the game goes on behind it.
+      if (building) return;
       if (quality === 'auto' && fit.frame(frameMs)) applySize();
       if (env) {
+        if (builtFor !== null && builtFor !== shadowed()) {
+          // With or without shadows is another shader for everything there is: all of them at once, and not one by one in the middle of drawing.
+          mood(env); builtFor = shadowed(); building = true;
+          const done = (): void => { building = false; };
+          // A card that lost its memory never says that it is ready.
+          window.setTimeout(done, PATIENCE_MS); backend.compile(scene, camera).then(done, done);
+          return;
+        }
+        builtFor = shadowed();
         mood(env);
         background.copy(env.mood.sky);
         fog.color.copy(env.mood.fog);
         fog.near = env.mood.fogNear;
         fog.far = env.mood.fogFar;
         backend.setExposure(env.mood.exposure);
+        const far = env.mood.viewFar ?? VIEW_FAR, near = env.mood.viewNear ?? VIEW_NEAR;
+        if (camera.far !== far || camera.near !== near) { camera.far = far; camera.near = near; camera.updateProjectionMatrix(); }
       }
       backend.render(scene, camera);
     },
