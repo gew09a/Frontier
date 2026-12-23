@@ -1,4 +1,4 @@
-import { ABILITIES, abilitiesForClass, AREAS, CLASSES, type AreaId, type NodeId } from '@frontier/shared';
+import { ABILITIES, abilitiesForClass, CLASSES, PLACES, type NodeId, type PlaceId } from '@frontier/shared';
 import type { ActionId } from '../../input/bindings.ts';
 import { animate, div, h, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
@@ -107,9 +107,9 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     }
     if (zoneAt && now > zoneAt) { zoneAt = 0; if (state.zoneDef) card(state.zoneDef.name); }
   };
-  // ── A place in Briarvale, for the first time ──
+  // ── A place, for the first time ──
   /** The experience for it comes in the same breath, before or after. */
-  let found: { area: AreaId; at: number } | null = null, gained = 0, gainedAt = -1e9;
+  let found: { area: PlaceId; at: number } | null = null, gained = 0, gainedAt = -1e9;
   ui.on('discovered', (ev) => { found = { area: ev.area, at: performance.now() }; });
   ui.on('xp', (ev) => { if (ev.reason === 'discovery') { gained = ev.amt; gainedAt = performance.now(); } });
   const watchFound = (now: number) => {
@@ -117,7 +117,7 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
     if (!found || now < found.at + 120) return;
     const old = now - found.at > STALE_MS;
     if (!old && (now < Math.max(zoneUntil, lvUntil) || state.self?.combat)) return;
-    if (!old) card(AREAS[found.area].name, `Discovered${Math.abs(gainedAt - found.at) < 1000 ? `. +${gained} experience` : ''}`, 'found');
+    if (!old) card(PLACES[found.area].name, `Discovered${Math.abs(gainedAt - found.at) < 1000 ? `. +${gained} experience` : ''}`, 'found');
     found = null;
   };
   ui.on('local:zone', enterZone);

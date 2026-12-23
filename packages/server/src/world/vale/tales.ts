@@ -1,5 +1,5 @@
 import {
-  ENEMIES, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, enderOf, goalCountOf, goalOpen, isLastWord, isTaleReady, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings,
+  ENEMIES, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, enderOf, goalCountOf, goalOpen, isLastWord, isTaleReady, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonId, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -174,7 +174,6 @@ export function setTale(p: PlayerEntity, id: string, state: 'done' | 'ready' | '
 type Place = WireTale['goals'][number];
 /** So many places for one errand at most; the map would not get clearer with more. */
 const PLACES_MOST = 4;
-const zoneOfTale = (t: TaleDef): string => (t.region ? 'continent' : 'briarvale');
 const round = (v: number): number => Math.round(v * 10) / 10;
 
 const things = new Map<ThingId, readonly { x: number; z: number }[]>();

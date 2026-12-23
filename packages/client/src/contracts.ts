@@ -3,7 +3,7 @@
  * its neighbours, so rendering, UI, audio and netcode can evolve independently.
  */
 import type * as THREE from 'three';
-import type { AreaId, MobAffix, MoveMode, PersonId, Service, TaleOffer, VendorId, WireTale,
+import type { MobAffix, PlaceId, MoveMode, PersonId, Service, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId,
 } from '@frontier/shared';
 
@@ -48,7 +48,9 @@ export interface WorldView { readonly day: number; readonly dayMs: number; reado
 export interface QuestView { readonly log: readonly WireQuest[]; /** Quest whose supply crate I am carrying. */ readonly carrying: string | null }
 
 /** Tales in my log, and those already told. A new object after every change. */
-export interface TaleView { readonly log: readonly WireTale[]; readonly done: ReadonlySet<string> }
+export interface TaleView { readonly log: readonly WireTale[]; readonly done: ReadonlySet<string>; /** Work from a board I have just done: when it is posted again, in performance.now(). */ readonly resting?: Readonly<Record<string, number>> }
+/** Something under way: one line about how it stands, and where. */
+export interface SceneView { readonly text: string; readonly at: { readonly x: number; readonly z: number; readonly r: number } | null }
 /** The counter I am standing at. Stock and prices are shared data. A new object after every change. */
 export interface ShopView { readonly npc: number; readonly vendor: VendorId; readonly buyback: readonly ItemInstance[] }
 
@@ -84,10 +86,12 @@ export interface ClientState {
   /** null while I am not standing at an open storehouse. */
   readonly bank: BankView | null;
   readonly tales: TaleView;
-  /** The area of Briarvale I am in; null elsewhere and in open country. Sticky at the border. */
-  readonly area: AreaId | null;
-  /** Areas I have been to. */
-  readonly seen: ReadonlySet<AreaId>;
+  /** The place I am in, in Briarvale or on the continent; null elsewhere and in open country. Sticky at the border. */
+  readonly area: PlaceId | null;
+  /** Places I have been to. */
+  readonly seen: ReadonlySet<PlaceId>;
+  /** What is going on that I am part of, by the quest it belongs to: a place to hold, somebody to walk with. */
+  readonly scenes: ReadonlyMap<string, SceneView>;
   /** Waystones of the continent I have touched, by site id. */
   readonly ways: ReadonlySet<string>;
   /** null while no merchant is serving me. */
@@ -131,6 +135,8 @@ export interface Intents {
   train(abil: string): void;
   /** Eat or drink. */
   useGood(id: string): void;
+  /** What a quest gave me, on an enemy that is nearly beaten or on its body. */
+  tool(tale: string, target: number): void;
   /** From the waystone I stand at to another one I know. */
   way(to: string): void;
   /** Dev: up on a mount, or down from it; without `on` the other way round from now. */
@@ -178,6 +184,8 @@ export type ClientEvent =
   | { e: 'local:trainer' }
   /** state.seen has been replaced. */
   | { e: 'local:places' }
+  /** state.scenes has been replaced; `text` is the news, null when it is over. */
+  | { e: 'local:scene'; tale: string; text: string | null }
   /** state.ways has been replaced. `open`: I am asking a waystone to take me somewhere. */
   | { e: 'local:ways'; open: { npc: number; here: string } | null }
   | { e: 'local:notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }

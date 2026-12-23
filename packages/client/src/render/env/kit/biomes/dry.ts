@@ -51,7 +51,7 @@ export function bottletree(v: number, l: Level): Prop {
   }
   const skin: Paint = { c: (f) => (f.g % 5 === 1 ? '#8d7a6c' : f.y < 1.4 ? '#7d6656' : '#a08a7a'), v: 0.05, fade: [0, 3, 0.7], surf: 'bark' }, trunk = bole(rings, l === 2 ? evenly(6) : l ? evenly(9) : ridges(r, 8, 0.4), true);
   if (l === 2) return [part(trunk, { ...skin, surf: 'none' }), ...(v === 2 ? [part(tube([[-3, h * 0.85, 0], [0, H, 0], [3, h * 0.9, 1]], [0.05, 0.6, 0.05], 3), { c: '#8d7a6c', surf: 'none' })] : leaves(c, leaf, { round }))];
-  return [part(trunk, skin), part(join(...limbs), { ...skin, fade: undefined as never }), ...(v === 2 ? [] : leaves(c, leaf, { round, sway: above(9, 0.016) }))];
+  return [part(trunk, skin), part(join(...limbs), { ...skin, fade: undefined }), ...(v === 2 ? [] : leaves(c, leaf, { round, sway: above(9, 0.016) }))];
 }
 
 /** Thorn tree: grey sticks and white needles, and in one of them a shrike's larder. */

@@ -25,6 +25,7 @@ import './css/vale.css';
 import './css/valeMap.css';
 import './css/aldermark.css';
 import './css/landMap.css';
+import './css/log.css';
 import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
@@ -68,6 +69,7 @@ import type { Part, Ui } from './ui.ts';
 import { createBagWindow } from './windows/bag.ts';
 import { createBankWindow } from './windows/bank.ts';
 import { createCharacterWindow } from './windows/character.ts';
+import { createLogWindow } from './windows/log.ts';
 import { createLoot } from './windows/loot.ts';
 import { createWindows } from './windows/manager.ts';
 import { createMenu } from './windows/menu.ts';
@@ -145,7 +147,7 @@ export const createHud: CreateModule = (g): GameModule => {
     interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, quick, createXpBar(ui), createCastBar(ui),
     createPrompt(ui), announcer, compass, boss, siege, sign, createAreaSign(ui, signAt, stack, announcer), createMinimap(ui, corner, tracking, openMap), createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, quick), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createMenu(ui, openMap),
+    createCharacterWindow(ui), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, quick), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createLogWindow(ui, tracking, openMap), createMenu(ui, openMap),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
   off.push(installKeys(ui, { chat, death, quick, bindings, dialogs: { offers, talk, shop, trainer, ways }, map: openMap }));

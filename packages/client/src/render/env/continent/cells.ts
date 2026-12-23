@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CELL_M, rememberCell, type Land, type ScatterProp } from '@frontier/shared';
+import { CELL_M, offerCell, type Land, type ScatterProp } from '@frontier/shared';
 import type { DressProp } from '../kit/biomes/index.ts';
 import type { Labour } from './labour.ts';
 import type { Models, Thing } from './models.ts';
@@ -31,6 +31,7 @@ const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
 /** `trees`: what stands in a cell that is known already. `share`: how many of the small things. */
 export function createCells(models: Models, land: Pick<Land, 'height'>, labour: Labour, trees: (cx: number, cz: number) => readonly ScatterProp[], share: () => number): Cells {
   const cells = new Map<number, Cell>(), queue: { c: Cell; dress: boolean; d: number }[] = [], eye = new THREE.Vector3(1e9, 0, 0);
+  let under = 0;
 
   const reach = (cx: number, cz: number): number => {
     const dx = Math.max(cx * CELL_M - eye.x, 0, eye.x - (cx + 1) * CELL_M), dz = Math.max(cz * CELL_M - eye.z, 0, eye.z - (cz + 1) * CELL_M), flat = Math.sqrt(dx * dx + dz * dz);
@@ -76,19 +77,20 @@ export function createCells(models: Models, land: Pick<Land, 'height'>, labour: 
       queue.sort((a, b) => b.d - a.d);
     },
     order() {
-      while (queue.length && labour.under('cell') < ROOM) {
+      while (queue.length && under < ROOM) {
         const { c, dress } = queue.pop()!;
         if (c.gone) continue;
-        c.asked = dress ? 2 : 1;
+        c.asked = dress ? 2 : 1; under++;
         labour.ask({ k: 'cell', cx: c.cx, cz: c.cz, dress }, (a) => {
+          under--;
           if (dress || c.asked === 1) c.asked = 0;
-          if (a.ground) rememberCell(c.cx, c.cz, a.ground);
+          if (a.ground) offerCell(c.cx, c.cz, a.ground);
           if (c.gone) return;
           if (!c.trees) plant(c);
           if (a.dress && !c.dress) strew(c, a.dress);
         });
       }
-      return queue.length > 0 || labour.under('cell') > 0;
+      return queue.length > 0 || under > 0;
     },
     stir(cx, cz) { const c = cells.get(keyOf(cx, cz)); if (!c) return; const dress = c.dress !== null; c.trees = clear(c.trees); c.dress = clear(c.dress); queue.push({ c, dress, d: 0 }); },
     dispose() { for (const c of cells.values()) { clear(c.trees); clear(c.dress); } cells.clear(); queue.length = 0; },

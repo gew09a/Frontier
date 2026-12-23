@@ -1,4 +1,4 @@
-import type { CellGround, RegionId, RegionPlan } from '@frontier/shared';
+import type { CellGround } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import type { DressProp } from '../kit/biomes/index.ts';
 import type { Chart, ChartOrder } from '../../../ui/map/land/chart.ts';
@@ -15,14 +15,10 @@ export type Task =
   | { k: 'cell'; cx: number; cz: number; dress: boolean }
   | { k: 'near'; i: number; j: number; out: Planted }
   | { k: 'far'; i: number; j: number; out: Planted }
-  | { k: 'chart'; o: ChartOrder }
-  /** `soon`: somebody stands in it, or is about to. */
-  | { k: 'plan'; region: RegionId; soon: boolean };
-/** Where the authors' towns, camps and people ended up in one region. Without the book, which both sides have. */
-export interface PlanAnswer { plan: Omit<RegionPlan, 'book'> | null }
+  | { k: 'chart'; o: ChartOrder };
 export interface CellAnswer { ground: CellGround | null; dress: DressProp[] | null }
-export interface Answers { chunk: ChunkArrays; cell: CellAnswer; near: Planted; far: Planted; chart: Chart; plan: PlanAnswer }
-type Answer = ChunkArrays | CellAnswer | Planted | Chart | PlanAnswer;
+export interface Answers { chunk: ChunkArrays; cell: CellAnswer; near: Planted; far: Planted; chart: Chart }
+type Answer = ChunkArrays | CellAnswer | Planted | Chart;
 
 /** The same work for both: the worker runs it to the end, this side in slices. */
 export interface Workshop {
@@ -31,18 +27,15 @@ export interface Workshop {
   near(i: number, j: number, out: Planted): Steps<Planted>;
   far(i: number, j: number, out: Planted): Steps<Planted>;
   chart(o: ChartOrder): Steps<Chart>;
-  plan(region: RegionId): PlanAnswer;
 }
 export function* doTask(w: Workshop, t: Task): Steps<Answer> {
   if (t.k === 'chunk') return yield* w.builder.build(t.id, t.out);
   if (t.k === 'cell') { yield 0; return w.cell(t.cx, t.cz, t.dress); }
   if (t.k === 'chart') return yield* w.chart(t.o);
-  if (t.k === 'plan') { yield 0; return w.plan(t.region); }
   return yield* (t.k === 'near' ? w.near(t.i, t.j, t.out) : w.far(t.i, t.j, t.out));
 }
 /** What somebody sees first is done first; maps are drawn when there is nothing better to do. */
-const RANK: Readonly<Record<Task['k'], number>> = { chunk: 0, cell: 1, near: 2, far: 3, chart: 4, plan: 5 };
-export const rankOf = (t: Task): number => (t.k === 'plan' && t.soon ? 0.5 : RANK[t.k]);
+export const RANK: Readonly<Record<Task['k'], number>> = { chunk: 0, cell: 1, near: 2, far: 3, chart: 4 };
 /** Everything in an answer that can be handed over instead of copied. */
 export function goods(a: Answer): ArrayBuffer[] {
   const out: ArrayBuffer[] = [];
@@ -67,7 +60,7 @@ export interface Labour {
 interface Order { n: number; t: Task; done: (a: never) => void; sent: boolean; /** How long each array was before it was handed over: a detached one no longer knows. */ sizes: Record<string, number> }
 
 export function createLabour(shop: Workshop, hire: (() => Worker) | null): Labour {
-  const orders = new Map<number, Order>(), count: Record<Task['k'], number> = { chunk: 0, cell: 0, near: 0, far: 0, chart: 0, plan: 0 };
+  const orders = new Map<number, Order>(), count: Record<Task['k'], number> = { chunk: 0, cell: 0, near: 0, far: 0, chart: 0 };
   let next = 1, worker: Worker | null = null, up = false, job: { o: Order; steps: Steps<Answer> } | null = null;
 
   const finish = (o: Order, a: Answer): void => { orders.delete(o.n); count[o.t.k]--; o.done(a as never); };
@@ -107,7 +100,7 @@ export function createLabour(shop: Workshop, hire: (() => Worker) | null): Labou
       for (;;) {
         if (!job) {
           let o: Order | null = null;
-          for (const q of orders.values()) if (!q.sent && (!o || rankOf(q.t) < rankOf(o.t))) o = q;
+          for (const q of orders.values()) if (!q.sent && (!o || RANK[q.t.k] < RANK[o.t.k])) o = q;
           if (!o) return false;
           o.sent = true; job = { o, steps: doTask(shop, o.t) };
         }

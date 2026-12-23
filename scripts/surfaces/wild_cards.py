@@ -115,7 +115,7 @@ def bamboo(r, line, blade):
 def hanging(r, line, blade):
     # Beard moss. Drawn growing upwards; whoever hangs it up turns it over.
     for i in range(44):
-        x = 0.5 + (i / 43 - 0.5) * 0.86 + r.normal() * 0.012; l = r.uniform(0.30, 0.94) * (1 - 0.65 * abs(x - 0.5)); a, v, y = r.normal() * 0.05, r.uniform(0.35, 0.72), 0.995
+        x = 0.5 + (i / 43 - 0.5) * 0.86 + r.normal() * 0.012; l = r.uniform(0.30, 0.94) * (1 - 0.65 * abs(x - 0.5)); a, v, y = r.normal() * 0.05, r.uniform(0.35, 0.72), 0.995 - 0.55 * (x - 0.5) ** 2 - 0.10 * r.random() ** 2 - 0.05 * np.sin(x * 23) ** 2; l = min(l, y - 0.03)
         for k in range(16):
             t = k / 16; a = 0.7 * a + r.normal() * 0.16; nx, ny = x + np.sin(a) * 0.02, y - l / 16
             line([(x, y), (nx, ny)], 0.0125 * (1 - t) ** 0.7 + 0.002, v)
