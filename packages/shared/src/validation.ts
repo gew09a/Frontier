@@ -17,7 +17,6 @@ const id = z.number().int().nonnegative().max(2 ** 31);
 const finite = z.number().refine(Number.isFinite);
 const unit = z.number().min(-1.001).max(1.001);
 const key = z.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
-const slot = z.enum(['weapon', 'armor', 'trinket']);
 /** The largest zone reaches 5120 m from its middle. */
 const world = z.number().min(-5120).max(5120);
 const NAME_RULE = 'Names are 2 to 16 letters. Spaces, hyphens and apostrophes are fine after the first letter.';

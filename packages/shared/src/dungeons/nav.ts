@@ -17,6 +17,8 @@ export interface NavField { readonly grid: NavGrid; readonly dist: Uint16Array; 
 const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]] as const;
 const COST = [10, 14, 10, 14, 10, 14, 10, 14] as const;
 export const NOWHERE = 0xffff;
+/** More than this within an elbow's width is a face, not a stair. */
+const FACE_M = 1.3, ELBOW_M = 0.42;
 
 /** `r`: how much room a body needs. `drops`: may one jump down ledges? Only players do. */
 export function buildNav(world: CollisionWorld, inside: (x: number, z: number) => boolean, r = 0.55, drops = false): NavGrid {
@@ -29,6 +31,16 @@ export function buildNav(world: CollisionWorld, inside: (x: number, z: number) =
     if (Math.abs(p.x - x) > 0.05 || Math.abs(p.z - z) > 0.05) continue;
     free[k] = 1; y[k] = world.height(x, z);
   }
+  // Rock faces and the edges of holes are only a step in the height of the floor, no collider: a way right along one
+  // would be right on paper, and whoever walks it hangs at the first corner. Looked at only where the floor makes a step.
+  const cramped: number[] = [];
+  for (let j = 1; j < rows - 1; j++) for (let i = 1; i < cols - 1; i++) {
+    const k = j * cols + i, h = y[k]!;
+    if (!free[k] || !DIRS.some(([dx, dz]) => { const k2 = k + dz * cols + dx; return !free[k2] || Math.abs(y[k2]! - h) > FACE_M; })) continue;
+    const x = minX + i + 0.5, z = minZ + j + 0.5;
+    if (DIRS.some(([dx, dz]) => { const n = Math.hypot(dx, dz), px = x + (dx / n) * ELBOW_M, pz = z + (dz / n) * ELBOW_M, d = inside(px, pz) ? world.height(px, pz) - h : 0; return d > FACE_M || (!drops && d < -FACE_M); })) cramped.push(k);
+  }
+  for (const k of cramped) free[k] = 0;
   /** Straight from cell to cell without anything in between? Looked at half way, floors included. */
   const passable = (k: number, i: number, j: number, d: number): boolean => {
     const [dx, dz] = DIRS[d]!, i2 = i + dx, j2 = j + dz;
