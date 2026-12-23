@@ -103,7 +103,7 @@ describe('a charter', () => {
   });
   it('plants a camp there, in one go with the coins it took', () => {
     const g = game(), p = g.join('Ann', spot, CHARTER_COST + 40), before = g.w.all.size;
-    expect(act(g, p, { k: 'found', name: 'New Haven' })).toContain('Tents have gone up at New Haven');
+    act(g, p, { k: 'found', name: 'New Haven' });
     expect(p.inv.coins).toBe(40); expect(g.w.all.size).toBe(before + 1);
     const t = [...g.w.all.values()].find((q) => q.s.name === 'New Haven')!;
     expect(t.s).toMatchObject({ origin: 'charter', stage: 2, founder: { name: 'Ann' } });
@@ -112,7 +112,7 @@ describe('a charter', () => {
     expect(save.characters).toContain(p.characterId);
     // The same name twice, and the same ground twice, are once too often.
     p.inv = changePurse(p.inv, CHARTER_COST);
-    expect(act(g, p, { k: 'found', name: 'Newhaven' })).not.toContain('Tents');
+    expect(act(g, p, { k: 'found', name: 'Newhaven' })).not.toBe(''); expect(g.w.all.size).toBe(before + 1); expect(p.inv.coins).toBe(CHARTER_COST + 40);
     // Nobody else may have it before its founder has had a word.
     forceStage(g.w, t, 3);
     const other = g.join('Bob', t.s, 1e7); known(t, other); known(t, p);

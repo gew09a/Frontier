@@ -33,10 +33,10 @@ export function createTownSign(ui: Ui, parent: HTMLElement, stack: TopStack, ann
   return {
     get shown() { return on; },
     update(_dt, now) {
-      const me = state.me, t = state.zone !== 'continent' ? undefined : state.town !== null ? state.towns.all.get(state.town) : me ? waitingSites(state.towns.all).find((s) => Math.abs(s.x - me.x) < WAIT_M && Math.abs(s.z - me.z) < WAIT_M) : undefined;
+      const me = state.me, lives = state.zone === 'continent' && state.town !== null ? state.towns.all.get(state.town) : undefined, t = state.zone !== 'continent' ? undefined : lives ?? (state.town === null && me ? waitingSites(state.towns.all).find((s) => Math.abs(s.x - me.x) < WAIT_M && Math.abs(s.z - me.z) < WAIT_M) : undefined);
       if (state.zone === 'continent') cross(now); else country = null;
       if (!t) { if (on) { on = false; id = null; shown(false); stack.set('sign', SIGN_PX.none); } return; }
-      const lives = 'stage' in t ? t : null, key = lives ? `${lives.stage}${lives.name}${lives.steward ?? ''}` : t.name;
+      const key = lives ? `${lives.stage}${lives.name}${lives.steward ?? ''}` : t.name;
       if (t.id !== id || key !== known) {
         if (t.id !== id && !ui.calm) animate(el, [{ translate: '0 -70px', opacity: 0 }, { translate: '0 5px', opacity: 1, offset: 0.7 }, { translate: '0 0' }], 320);
         id = t.id; known = key; on = true;
