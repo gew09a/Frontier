@@ -33,7 +33,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
   },
   black_and_poor: {
     level: 14, name: 'Look at the Smoke', giver: 'agnes', ender: 'nolly', after: ['by_your_leave'], weight: 0.5,
-    text: 'You want to know who\'s upset the wood? Ask who\'s been burning it. There\'s a camp of them west of here, where the stream starts, black as boots, and forty cords a week going up. When I was a girl it was whatever the wind gave them.\n\nI\'m not saying it was them. I\'m saying, when I found a bent twig tied to my door, I looked at the smoke.\n\nTake them this salve, they\'re bound to have burns. I\'m fair.',
+    text: 'You want to know who\'s upset the wood? Ask who\'s been burning it. There\'s a camp of them west of here, down the stream, black as boots, and forty cords a week going up. When I was a girl it was whatever the wind gave them.\n\nI\'m not saying it was them. I\'m saying, when I found a bent twig tied to my door, I looked at the smoke.\n\nTake them this salve, they\'re bound to have burns. I\'m fair.',
     wait: 'Follow your nose, and after that your cough.',
     done: 'Who\'s that? Are you real? Say something only a real person would say. "Agnes sent me." Oh, that\'s good, I\'d never have thought of that by myself.\n\nSalve! She thinks we did it, and she\'s sent salve. That\'s her all over. She\'d hang you, but she\'d want you in a clean shirt. Sit down. Not there. That\'s the stool.',
     goals: [see('Find the colliers at Five Nights')],
@@ -68,7 +68,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
   },
   bridge_graft: {
     level: 15, name: 'One Hand Wide', giver: 'iven', after: ['by_your_leave'],
-    text: 'Here. Look at that.\n\nOne strip, a hand wide. A tree can spare you that. All the way round, it\'s dead. Not today. Two summers. It stays green the whole time. That\'s what I can\'t forgive.\n\nThe Ringed Acre, north of the road. Cut a twig. Sharpen both ends. One end in above the ring, one end in below. Seven or eight round the trunk. The sap\'ll climb it like a ladder. Do six trees.\n\nYou\'ll meet who did it. Hit them.',
+    text: 'Here. Look at that.\n\nOne strip, a hand wide. A tree can spare you that. All the way round, it\'s dead. Not today. Two summers. It stays green the whole time. That\'s what I can\'t forgive.\n\nThe Ringed Acre, up the hill, north-east. Cut a twig. Sharpen both ends. One end in above the ring, one end in below. Seven or eight round the trunk. The sap\'ll climb it like a ladder. Do six trees.\n\nYou\'ll meet who did it. Hit them.',
     wait: 'Thin end up. Sap\'s not clever.',
     done: 'That one\'ll live. That one\'s a fool, but it\'ll live.\n\nI wanted my son to have this. I said, when you\'re older. He\'s a clerk in Dawnhold now. He writes. He says there\'s lamps the whole length of the street, so bright you could peel by them.',
     goals: [use('ringed_tree', 6, 'Rings bridged', 'ringed_acre'), kill(['bark_stripper', 'ringer'], 6, 'Strippers seen off', 'ringed_acre')], pay: { gear: ['wrists', 'back'] },

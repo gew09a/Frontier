@@ -3,18 +3,18 @@ import type { AreaDraft, CampDraft, HubDraft, NamedDraft, PatrolDraft, RegionDra
 
 /**
  * The lie of the Elderwood. The road comes up from Hollowdown through the Windfalls to Thornglade and on to
- * Rootholm in the middle, where it crosses the water; west along the river lies Mossmouth with its tan pits.
- * The south is only wet. North of Rootholm the trees have been bled, and at the last house the light ends.
+ * Rootholm in the middle, where it crosses the water; south-west along the river lie Mossmouth and its quay. The
+ * west has been bled. The road north goes up past the lake and the silk, and at the last house the light ends.
  */
 export const HUBS: Readonly<Record<string, HubDraft>> = {
   thornglade: {
     name: 'Thornglade', blurb: 'Eleven roofs and a hedge. The hedge was here first, and lets them stay.', kind: 'village', at: by('thornglade'), wall: 'hedge', guards: 3, villagers: 5,
-    build: ['well', 'notice_board', 'inn', 'store', 'smithy', 'lodge', 'cottage*7', 'storehouse', 'log_pile*3'],
+    build: ['well', 'notice_board', 'inn', 'store', 'smithy', 'lodge', 'cottage*4', 'root_house*4', 'storehouse', 'log_pile*3'],
   },
-  five_nights: { name: 'Five Nights', blurb: 'That is how long a clamp burns. Somebody has to sit up with it.', kind: 'camp', at: by('camp#3'), build: ['campfire', 'notice_board', 'burrow_hut*3', 'tent*2', 'log_pile*4', 'cart'], guards: 1 },
+  five_nights: { name: 'Five Nights', blurb: 'That is how long a clamp burns. Somebody has to sit up with it.', kind: 'camp', at: by('thornglade', 'w', 410, { want: 'flat', within: 70 }), build: ['campfire', 'notice_board', 'burrow_hut*3', 'tent*2', 'log_pile*4', 'cart'], guards: 1 },
   rootholm: {
     name: 'Rootholm', blurb: 'A town grown, not built. Knock before you lean on anything.', kind: 'town', at: by('town'), guards: 6, villagers: 9,
-    build: ['well', 'notice_board', 'market*2', 'longhouse', 'inn', 'store', 'smithy', 'armory', 'storehouse', 'round_tower*3', 'mage_tower', 'lodge*4', 'cottage*8', 'flower_bed*3', 'log_pile*2'],
+    build: ['well', 'notice_board', 'market*2', 'longhouse', 'inn', 'store', 'smithy', 'armory', 'storehouse', 'tree_house*7', 'root_house*7', 'mage_tower', 'lodge*3', 'glow_post*6', 'flower_bed*3', 'log_pile*2'],
   },
   mossmouth: {
     name: 'Mossmouth', blurb: 'Tan pits, tar, and low tide. One gets used to it, and then one cannot smell anything else.', kind: 'village', at: by('mossmouth'), guards: 3, villagers: 6,
@@ -29,15 +29,15 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['fern_wolf', 'fern_wolf'], share: 3 }, { who: ['mast_boar'], share: 3, levels: [14, 14] }, { who: ['windfall'], share: 3 }],
   },
   moss_gate: {
-    name: 'Moss Gate', blurb: 'A gate with no wall to it. Nobody can tell you which side is in.', levels: [15, 16], at: by('ruin#3'), r: 165, every: 40,
+    name: 'Moss Gate', blurb: 'A gate with no wall to it. Nobody can tell you which side is in.', levels: [16, 17], at: by('ruin#3'), r: 165, every: 40,
     packs: [{ who: ['bark_stripper'], share: 2 }, { who: ['fern_wolf', 'fern_wolf'], share: 2 }, { who: ['windfall'], share: 2 }, { who: ['moss_bear'], share: 2 }],
   },
   burning_ground: {
-    name: 'The Burning Ground', blurb: 'Black circles, one beside the other, back to the time of somebody\'s grandfather. All cold but two.', levels: [14, 15], at: by('five_nights', 'w', 300, { want: 'flat' }), r: 190, every: 38,
+    name: 'The Burning Ground', blurb: 'Black circles, one beside the other, back to the time of somebody\'s grandfather. All cold but two.', levels: [14, 15], at: by('five_nights', 'sw', 300, { want: 'flat', within: 60 }), r: 185, every: 38,
     packs: [{ who: ['deathwatch', 'deathwatch'], share: 3 }, { who: ['deathwatch'], share: 2 }, { who: ['mast_boar'], share: 2 }, { who: ['bark_stripper'], share: 1, levels: [15, 15] }],
   },
   ringed_acre: {
-    name: 'The Ringed Acre', blurb: 'Every trunk has a pale belt, all the way round. They are still green at the top. They do not know yet.', levels: [15, 16], at: by('ruin#4'), r: 200, every: 38,
+    name: 'The Ringed Acre', blurb: 'Every trunk has a pale belt, all the way round. They are still green at the top. They do not know yet.', levels: [15, 16], at: by('landmark#4'), r: 190, every: 38,
     packs: [{ who: ['bark_stripper', 'bark_stripper'], share: 3 }, { who: ['bark_stripper', 'ringer'], share: 3 }, { who: ['deathwatch', 'deathwatch'], share: 2, levels: [15, 15] }, { who: ['windfall'], share: 1 }],
   },
   deep_fern: {
@@ -45,11 +45,11 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['rain_toad'], share: 3 }, { who: ['moss_bear'], share: 3 }, { who: ['crowned_stag'], share: 2, levels: [16, 16] }, { who: ['fern_wolf', 'fern_wolf', 'fern_wolf'], share: 1 }],
   },
   greenfall: {
-    name: 'Greenfall', blurb: 'The leaves come down all year here, like water off a roof. Nobody has found the tree.', levels: [16, 17], at: by('landmark#3'), r: 200, every: 39,
+    name: 'The Leaffall', blurb: 'The leaves come down all year here, like water off a roof. Nobody has found the tree.', levels: [16, 17], at: by('founding#3', 'w', 190, { want: 'flat', within: 60 }), r: 185, every: 39,
     packs: [{ who: ['lamp_moth'], share: 4 }, { who: ['lamp_moth', 'lamp_moth'], share: 2 }, { who: ['crowned_stag'], share: 2 }, { who: ['small_change', 'small_change', 'small_change'], share: 1 }],
   },
   spill: {
-    name: 'The Spill', blurb: 'The river\'s last bend before the sea, and a great many barrels for such a small beach.', levels: [16, 17], at: by('camp#1'), r: 180, every: 37,
+    name: 'The Spill', blurb: 'The river\'s last bend before the sea, and a great many barrels for such a small beach.', levels: [16, 17], at: by('harbour#1', 'ne', 90, { want: 'flat', within: 60 }), r: 170, every: 37,
     packs: [{ who: ['tapper'], share: 3 }, { who: ['tapper', 'company_shot'], share: 3 }, { who: ['cooper'], share: 2, levels: [17, 17] }, { who: ['rain_toad'], share: 1 }],
   },
   named_wood: {
@@ -65,11 +65,11 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['distrainer'], share: 3 }, { who: ['landlord', 'distrainer'], share: 3 }, { who: ['small_change', 'small_change', 'small_change', 'small_change'], share: 1 }],
   },
   weeping_rows: {
-    name: 'The Weeping Rows', blurb: 'Forty trees by forty, a tap in each. Somebody has drawn the lines with a string.', levels: [17, 18], at: by('camp#4'), r: 200, every: 37,
+    name: 'The Weeping Rows', blurb: 'Forty trees by forty, a tap in each. Somebody has drawn the lines with a string.', levels: [17, 18], at: by('camp#1'), r: 195, every: 37,
     packs: [{ who: ['tapper', 'company_shot'], share: 3 }, { who: ['tapper', 'lampman'], share: 3 }, { who: ['cooper'], share: 2 }, { who: ['quick_resin'], share: 3 }],
   },
   speaking_stones: {
-    name: 'The Speaking Stones', blurb: 'Lay your ear to one and it is the sea. Lay your ear to the next, and it is somebody listening.', levels: [17, 18], at: by('landmark#2'), r: 165, every: 42,
+    name: 'The Listening Stones', blurb: 'Lay your ear to one and it is the sea. Lay your ear to the next, and it is somebody listening.', levels: [17, 18], at: by('ivy_court', 's', 410, { want: 'flat', within: 70 }), r: 165, every: 42,
     packs: [{ who: ['crowned_stag', 'crowned_stag'], share: 2 }, { who: ['landlord', 'landlord'], share: 2 }, { who: ['hollow_bats'], share: 2, levels: [18, 18] }, { who: ['moss_bear'], share: 2 }],
   },
   silk_water: {
@@ -77,12 +77,16 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['swaddler', 'bobbin', 'bobbin'], share: 3 }, { who: ['stitcher'], share: 3 }, { who: ['bobbin', 'bobbin', 'bobbin', 'bobbin'], share: 2 }, { who: ['stitcher', 'swaddler'], share: 2, levels: [18, 18] }],
   },
   moth_lofts: {
-    name: 'The Moth Lofts', blurb: 'Seven storeys of branches. On the upper ones the moths hang folded, like washing.', levels: [18, 19], at: by('silkfall', 'e', 400, { want: 'high' }), r: 205, every: 42,
+    name: 'The Moth Lofts', blurb: 'Seven storeys of branches. On the upper ones the moths hang folded, like washing.', levels: [18, 19], at: by('silkfall', 'w', 430, { want: 'high', within: 90 }), r: 205, every: 42,
     packs: [{ who: ['hollow_bats'], share: 3 }, { who: ['lamp_moth', 'lamp_moth'], share: 3 }, { who: ['moss_bear'], share: 1 }, { who: ['crowned_stag', 'crowned_stag'], share: 2 }],
   },
   stumps: {
-    name: 'The Stumps', blurb: 'There is a great deal of sky here. Nobody from Rootholm will walk under it.', levels: [18, 19], at: by('hollow_heart', 'w', 395, { want: 'flat' }), r: 200, every: 38,
+    name: 'The Stumps', blurb: 'There is a great deal of sky here. Nobody from Rootholm will walk under it.', levels: [18, 19], at: by('ruin#4', { want: 'flat', within: 60 }), r: 200, every: 38,
     packs: [{ who: ['stump_light'], share: 3 }, { who: ['stump_light', 'stump_light'], share: 1 }, { who: ['emptied'], share: 2 }, { who: ['lampman', 'tapper'], share: 2 }],
+  },
+  sea_stones: {
+    name: 'The Speaking Stones', blurb: 'Lay your ear to one and it is the sea. It is the sea, though. It is just over there.', levels: [18, 19], at: by('landmark#2', { want: 'flat', within: 60 }), r: 175, every: 42,
+    packs: [{ who: ['hollow_bats'], share: 3 }, { who: ['crowned_stag', 'crowned_stag'], share: 3 }, { who: ['stump_light'], share: 2 }, { who: ['landlord', 'landlord', 'distrainer'], share: 1 }],
   },
   swallowed_tower: {
     name: 'The Swallowed Tower', blurb: 'An oak has it to the third floor. One window is still lit, and it is up inside the oak.', levels: [18, 19], at: by('ruin#2'), r: 185, every: 40,
@@ -93,7 +97,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['company_shot', 'lampman'], share: 3 }, { who: ['cooper', 'tapper'], share: 3 }, { who: ['quick_resin'], share: 2 }, { who: ['emptied'], share: 1 }],
   },
   dim_edge: {
-    name: 'The Dim Edge', blurb: 'The trees go on. The daylight has stopped about here, as if somebody had called it back.', levels: [19, 20], at: by('founding#2', 'e', 260, { want: 'flat' }), r: 210, every: 40,
+    name: 'The Dim Edge', blurb: 'The trees go on. The daylight has stopped about here, as if somebody had called it back.', levels: [19, 20], at: by('last_sill', 'nw', 270, { want: 'flat', within: 80 }), r: 210, every: 40,
     packs: [{ who: ['thin_shade'], share: 4 }, { who: ['dusk_stalker'], share: 3 }, { who: ['thin_shade', 'dusk_stalker'], share: 2 }, { who: ['emptied'], share: 1 }],
   },
 };
@@ -125,6 +129,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'weeping_rows', look: [['barrels', 0, 0], ['barrels', 2.4, 0.4], ['scaffold', -3.4, -1.4], ['ore_cart', 1, 3.2, 1.1]], n: 6, who: ['tapper', 'lampman'], things: { tap_hole: 1 } },
   { area: 'weeping_rows', look: 'watch', n: 1, who: ['company_shot', 'cooper'] },
   { area: 'speaking_stones', look: 'stones', n: 2 },
+  { area: 'sea_stones', look: 'stones', n: 3 },
   { area: 'silk_water', look: [['cocoon', 0, 0], ['cocoon', 2, 0.6], ['web_wall', -2.6, -1.4, 0.5], ['web_wall', 3.6, -2.2, -0.4], ['cocoon', -1.8, 1.8]], n: 6, who: ['stitcher', 'bobbin', 'bobbin'], things: { bundle: 1 } },
   { area: 'moth_lofts', look: [['web_wall', 0, -2], ['cocoon', 2.4, 0.4], ['cocoon', -2, 0.8], ['log_pile', 0.4, 3]], n: 3, who: ['lamp_moth', 'hollow_bats'] },
   { area: 'stumps', look: [['log_pile', 0, 0], ['log_pile', 3, 0.4, 0.2], ['cart', -3.8, 0.8, 0.6], ['weapon_rack', 1.2, 3.4]], n: 4, who: ['tapper', 'lampman'] },
@@ -146,13 +151,13 @@ export const NAMED: readonly NamedDraft[] = [
   { enemy: 'edric', level: 20, area: 'dim_edge', look: [['castle_gate', 0, 0], ['rubble', 6.4, 1]], at: by('dim_edge', 'n', 70, { want: 'flat', within: 110 }) },
   { enemy: 'gardener', level: 16, area: 'deep_fern', places: 4 },
   { enemy: 'spoons', level: 17, area: 'greenfall', places: 4 },
-  { enemy: 'long_tick', level: 19, area: 'moth_lofts', places: 4 },
+  { enemy: 'long_tick', level: 19, area: 'swallowed_tower', places: 3 },
 ];
 
 export const PATROLS: readonly PatrolDraft[] = [
-  { who: ['bark_stripper', 'ringer'], level: 15, from: 'ringed_acre', to: 'moss_gate' },
-  { who: ['tapper', 'company_shot'], level: 17, from: 'spill', to: 'named_wood' },
+  { who: ['bark_stripper', 'ringer'], level: 15, from: 'ringed_acre', to: 'greenfall' },
+  { who: ['tapper', 'company_shot'], level: 17, from: 'spill', to: 'moss_gate' },
   { who: ['cooper', 'lampman'], level: 18, from: 'weeping_rows', to: 'stumps' },
-  { who: ['distrainer', 'landlord'], level: 17, from: 'rent_table', to: 'speaking_stones' },
+  { who: ['distrainer', 'landlord'], level: 17, from: 'rent_table', to: 'named_wood' },
   { who: ['tapper', 'lampman', 'cooper'], level: 19, from: 'heart_ground', to: 'stumps' },
 ];

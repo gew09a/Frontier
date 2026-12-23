@@ -35,7 +35,7 @@ export const HARBOUR: Readonly<Record<string, TaleDraft>> = {
     level: 18, name: 'The Company Regrets', giver: 'sculley', after: ['in_writing'], hard: true, weight: 1.7,
     text: 'They\'ve stopped work on the harbour wall. Well. They\'d not started. I went over to ask, I took my drawing, and Mr Prewett was ever so civil. He said that they\'d only want the harbour till the wood was finished, and after that they wouldn\'t be wanting it.\n\nI said, how d\'you mean, finished?\n\nI\'d like my bell back. I lent it him for the light on the end of the wall. He\'s in the big tent on the Spill. He throws fire about, and then he puts it down as breakages. If you could see that he\'s, well. Finished. I\'ve never said anything like that before.',
     wait: 'He\'ll say "kindly". Don\'t let it get to you, it got to me.',
-    done: 'My bell! He\'d not even polished it.\n\nThey\'ll send another one, won\'t they? That sort\'s like gulls. But there\'s half a letter here. It says the rows by Rootholm are as good as dry, and it\'s all hands to the big one up north now. "The Heart." It says that ought to see them through to spring.\n\nWhat are they going to do in the summer?',
+    done: 'My bell! He\'d not even polished it.\n\nThey\'ll send another one, won\'t they? That sort\'s like gulls. But there\'s half a letter here. It says the Rows are as good as dry, and it\'s all hands to the Heart now. The Heart! You can see it from Oda\'s door. Nobody goes near, it\'s manners. It says it ought to see them through to spring.\n\nWhat are they going to do in the summer?',
     goals: [kill('factor_prewett', 1, 'Factor Prewett slain', 'spill')], pay: { gear: ['weapon', 'offhand', 'head'], rarity: 'rare' },
   },
   signed: {

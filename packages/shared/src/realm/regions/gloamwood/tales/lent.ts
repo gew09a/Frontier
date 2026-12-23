@@ -27,7 +27,7 @@ export const LENT: Readonly<Record<string, TaleDraft>> = {
   real_fish: {
     level: 35, name: 'Is It Really Fish', giver: 'nell', after: ['tallow'], weight: 0.8,
     text: 'Hoskin does the noon. I do the rest of the day, and it\'s a long day. I\'m sick of pig.\n\nThere\'s a lake up in Frostmere where they pay each other in oil. Fish oil! You could light a whole village on it, and it\'d smell of somewhere. Only I\'ve heard "fish oil" before, off a man with a very nice coat, and it was no such thing, and he wouldn\'t meet my eye. So I don\'t want to write to them. I want somebody to go up as far as the town, and stand there, and breathe in. Then come and tell me that it\'s fish.',
-    wait: 'North road, then follow the cold. You\'ll want another jumper.',
+    wait: 'East road, then follow the cold. You\'ll want another jumper.',
     done: 'And it was horrible? How horrible? Oh, that\'s wonderful.\n\nI\'ll have twenty gallons. I\'ll put it out here on the counter and stand next to it. You\'ve no idea what it\'s like, to have a light in the room and be quite sure that it\'s only a fish.',
     goals: [{ t: 'explore', area: 'noon_slope', at: by('frostmere_town'), r: 90, label: 'Breathed in, up in Frostmere' }], pay: { gear: ['neck', 'back'] },
   },

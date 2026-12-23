@@ -6,7 +6,7 @@ export const NORTH: Readonly<Record<string, TaleDraft>> = {
   north_road: {
     level: 19, name: 'The Other One of Everybody\'s', giver: 'linnet', ender: 'hild', after: ['witnesses'], minLevel: 18, weight: 0.6,
     text: 'There was another name on that lease, and I\'ve looked at the rubbing till I saw spots. But somebody must remember. There\'s a house at the end of the north road, the last with a window in it. She pays! Every night for forty years. The oil goes up by cart, and I\'ve only just thought to ask why it\'s so much.\n\nWould you find out who used to live further on? And give her these. They\'re gloves. I\'ve been knitting the other one of everybody\'s, while I waited to be evicted. I had the pattern.',
-    wait: 'Past the Heart, and keep on. If it\'s dark and you can see your hand, that\'s normal. If you can\'t see your hand, sing.',
+    wait: 'Past the lake, and keep on. If it\'s dark and you can see your hand, that\'s normal. If you can\'t see your hand, sing.',
     done: 'Two right hands. No, don\'t take them back. I like them.\n\nFurther on, there was Candlecross. My mother used to sell them eggs. Two hundred houses, and such a light over it, she said, you could see it on the clouds from here, like a second evening.\n\nAnd then one autumn they gave up the lamp in the window. She was quite shocked. They told her, why burn good oil for nobody? And after that? I couldn\'t tell you. After that there was no seeing it from here.',
     goals: [see('Speak with Hild at the Last Sill')],
   },
@@ -19,10 +19,10 @@ export const NORTH: Readonly<Record<string, TaleDraft>> = {
   },
   what_falls: {
     level: 19, name: 'A Fly, Having a Lovely Day', giver: 'hild', after: ['north_road'],
-    text: 'I need a bit of resin for the wick. Only what\'s fallen, mind. I\'m particular. There are people who\'d knock it off with a stick and tell you it was on the ground.\n\nDown round the Heart it\'s coming off in drips, and it sets among the needles. Six pieces will do me. The men there will say it belongs to the Company. You can tell them they may have it when I\'ve finished with it.',
+    text: 'I need a bit of resin for the wick. Only what\'s fallen, mind. I\'m particular. There are people who\'d knock it off with a stick and tell you it was on the ground.\n\nDown in the Moth Lofts there\'s a few that nobody\'s ever got a ladder up, and it comes off them in drips and sets among the needles. Six pieces will do me. The moths sit on it. They seem to feel it\'s theirs. You can tell them they may have it when I\'ve finished with it.',
     wait: 'Lift it, don\'t scrape. And don\'t go putting the big ones in your other pocket, I\'ve known some very nice people do that.',
     done: 'That\'s lovely and old. Hold it up to the fire. Can you see him? There\'s a fly in there, having a lovely day.\n\nOne for the lamp, and one for luck. There always used to be a drop left over in the morning, and I\'d put it on the step for the cat. Now it\'s dry when I come down. It doesn\'t burn any quicker than it did. I\'ve watched it. It\'s only that there\'s more of them.',
-    goals: [use('fallen_amber', 6, 'Pieces of amber picked up', 'heart_ground'), kill(['company_shot', 'lampman', 'cooper', 'tapper'], 6, 'Company men told so', 'heart_ground')], pay: { gear: ['ring', 'wrists'] },
+    goals: [use('fallen_amber', 6, 'Pieces of amber picked up', 'moth_lofts'), kill(['lamp_moth', 'hollow_bats'], 6, 'Moths and bats told so', 'moth_lofts')], pay: { gear: ['ring', 'wrists'] },
   },
   at_the_window: {
     level: 19, name: 'Up Late for the Fireworks', giver: 'hild', after: ['what_falls'],

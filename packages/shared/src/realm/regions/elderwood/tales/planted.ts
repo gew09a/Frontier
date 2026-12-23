@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const PLANTED: Readonly<Record<string, TaleDraft>> = {
   a_good_spot: {
     level: 16, name: 'Within Talking Distance', giver: 'yarrow', after: ['notice'], weight: 0.9,
-    text: 'This is Corm. He\'s not heavy. He was eighty-eight. Some of him\'s in the box, and the rest of him\'s a quince, that\'s the sapling, carry it by the pot and never by the stem.\n\nHe wants to be by his mother. There\'s a hornbeam in the Named Wood that says Adela on it, down past Mossmouth, where the ferns stop. Find him a spot within talking distance, and firm him in with your heel. You\'ll feel rude. He won\'t mind it, he was a cobbler.',
+    text: 'This is Corm. He\'s not heavy. He was eighty-eight. Some of him\'s in the box, and the rest of him\'s a quince, that\'s the sapling, carry it by the pot and never by the stem.\n\nHe wants to be by his mother. There\'s a hornbeam in the Named Wood that says Adela on it, out west, where you begin to smell the sea. Find him a spot within talking distance, and firm him in with your heel. You\'ll feel rude. He won\'t mind it, he was a cobbler.',
     wait: 'If it\'s raining, that\'s good. If it isn\'t, wait a minute.',
     done: 'So they can talk now. They never did, not for thirty rings, it was over a wedding, and I believe a goat. They\'ve time.\n\nYou\'ve got a face on you. What did you see down there? Taps. In the Named Wood? No. No, you\'ll have been looking at something else. Nobody\'d do that. You would have to walk past the names.',
     goals: [use('open_ground', 1, 'Corm planted by his mother', 'named_wood')], pay: { gear: ['neck', 'feet'] },
@@ -26,9 +26,9 @@ export const PLANTED: Readonly<Record<string, TaleDraft>> = {
   },
   good_evening: {
     level: 18, name: 'Say Good Evening', giver: 'hew', after: ['family_taps'], weight: 0.8, minLevel: 17,
-    text: 'My gran was a beech. Third from the gate. They had forty gallons out of her, Yarrow\'s seen the book, and it says where they went. There\'s a town in Dawnreach, out east down that road, where the rivers come in. She\'s in the lamp by the gate.\n\nI don\'t want anything done. You can\'t pour it back. Only if you\'re over that way and it\'s getting dark, stop, and say good evening. She was very particular about good evening.',
+    text: 'My gran was a beech. Third from the gate. They had forty gallons out of her, Yarrow\'s seen the book, and it says where they went. There\'s a town in Dawnreach, a day east of here, where the rivers come in. She\'s in the lamp by the gate.\n\nI don\'t want anything done. You can\'t pour it back. Only if you\'re over that way and it\'s getting dark, stop, and say good evening. She was very particular about good evening.',
     wait: 'You don\'t have to stay long. She never knew what to say to people either.',
     done: 'What\'s it look like?\n\nYellow. She had a yellow shawl. And you could see the step by it, and there were folk going home.\n\nThere were nine of us. She\'d stand in the door with a candle till the last one was in, and count heads. She\'d not think much of how she got there. But I\'d say she\'d stay on for that.',
-    goals: [{ t: 'explore', area: 'moss_gate', at: by('dawnreach_town'), r: 70, label: 'The lamp at the gate in Dawnreach' }], pay: { gear: ['back', 'neck'] },
+    goals: [{ t: 'explore', area: 'ringed_acre', at: by('dawnreach_town'), r: 70, label: 'The lamp at the gate in Dawnreach' }], pay: { gear: ['back', 'neck'] },
   },
 };
