@@ -42,10 +42,19 @@ export function playerStats(classId: ClassId, level: number, { gear, talents = N
 const ANSWER_FROM = 10;
 /** Per level above that: of health, and of power. Players hit harder, but get hurt for the same share of their health. */
 const ANSWER_HP = 0.03, ANSWER_POWER = 0.008;
-export const enemyAnswer = (level: number): { hp: number; power: number } => { const l = Math.max(0, level - ANSWER_FROM); return { hp: 1 + ANSWER_HP * l, power: 1 + ANSWER_POWER * l }; };
+/**
+ * Fights with ordinary enemies also grow a little on purpose: from five seconds at 10 to about seven from 20 on, because
+ * a bar with twelve things on it wants time to be used. Elites and bosses are long enough as they are.
+ */
+const LINGER = 0.36, LINGER_OVER = 10;
+export function enemyAnswer(level: number, rank: EnemyDef['rank'] = 'normal'): { hp: number; power: number } {
+  const l = Math.max(0, level - ANSWER_FROM), linger = rank === 'normal' ? LINGER * Math.min(1, l / LINGER_OVER) : 0;
+  // What takes longer to fall must not hurt longer as well: half of it is taken back from its blows.
+  return { hp: (1 + ANSWER_HP * l) * (1 + linger), power: (1 + ANSWER_POWER * l) / (1 + linger / 2) };
+}
 
 export function enemyStats(def: EnemyDef, level: number): CombatStats {
-  const l = Math.max(0, level - def.level), more = enemyAnswer(level);
+  const l = Math.max(0, level - def.level), more = enemyAnswer(level, def.rank);
   return { maxHp: Math.round((def.hp + def.hpPerLevel * l) * more.hp), power: (def.power + def.powerPerLevel * l) * more.power, armor: def.armor + 6 * l, crit: 0.04, haste: 0, guard: 0, spirit: 0 };
 }
 

@@ -2,12 +2,13 @@ import { TREES, type ClassId, type TreeDef } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { alone, mending, output, prepare, survival } from '../../../tests/bots/talentLab.ts';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
+import { EVERYDAY } from '../../../tests/bots/greedy.ts';
 
 /**
  * What talents are worth, held in place. The same careful player plays every build (see
  * tests/bots/talentLab.ts). Bands are wide enough for dice and for tuning, not for accidents.
  * Contract, docs/BIG_WORLD.md: a finished tree is worth +35 to 45 % at level 50, growing evenly
- * from level 5, and enemies above level 10 answer, so a fight of equals does not get shorter.
+ * from level 5, and enemies above level 10 answer: everyday fights last 6 to 9 s from 20 on.
  */
 const DAMAGE = (['warrior', 'mage', 'ranger'] as ClassId[]).flatMap((c) => TREES[c].filter((t) => t.role === 'damage'));
 const close = (t: TreeDef): boolean => t.id === 'briarfoot';
@@ -58,14 +59,19 @@ describe('the power of a finished tree', () => {
 });
 
 describe('enemies answer above level 10', () => {
-  it('a fight of equals takes as long at 45 as at 5, and costs about as much', () => {
-    const at = (level: number): { seconds: number; left: number } => { const all = DAMAGE.map((t) => alone(t.classId, level, t, 'skirmisher', 3)); for (const [i, d] of all.entries()) expect(d.wins, `${DAMAGE[i]!.name} at ${level}`).toBe(1); return { seconds: mean(all.map((d) => d.seconds)), left: mean(all.map((d) => d.left)) }; };
-    const early = at(5), late = at(45), middle = at(25);
-    console.log([early, middle, late].map((d) => `${d.seconds.toFixed(1)} s, ${Math.round(d.left * 100)}% left`).join(' | '));
-    for (const later of [middle, late]) {
-      expect(later.seconds / early.seconds).toBeGreaterThan(0.75);
-      expect(later.seconds / early.seconds).toBeLessThan(1.35);
-      expect(Math.abs(later.left - early.left)).toBeLessThan(0.15);
+  it('an everyday fight takes about five seconds up to 10, and 6 to 9 from 20 on, at every level', () => {
+    // Finished trees, gear of their level, somebody who needs a moment for each key: warriors, mages and rangers against both kinds of everyday enemy.
+    const at = (level: number): { seconds: number; left: number } => {
+      const all = DAMAGE.flatMap((t) => (['skirmisher', 'cultist'] as const).map((foe) => ({ t, foe, d: alone(t.classId, level, t, foe, 2, EVERYDAY) })));
+      for (const { t, foe, d } of all) { expect(d.wins, `${t.name} against a ${foe} at ${level}`).toBe(1); expect(d.seconds, `${t.name} against a ${foe} at ${level}`).toBeLessThan(12); }
+      return { seconds: mean(all.map((x) => x.d.seconds)), left: mean(all.map((x) => x.d.left)) };
+    };
+    const [early, ...later] = [8, 20, 35, 50].map(at);
+    console.log([early!, ...later].map((d) => `${d.seconds.toFixed(1)} s, ${Math.round(d.left * 100)}% left`).join(' | '));
+    expect(early!.seconds).toBeGreaterThan(4); expect(early!.seconds).toBeLessThan(6);
+    for (const d of later) {
+      expect(d.seconds).toBeGreaterThan(6); expect(d.seconds).toBeLessThan(9);
+      expect(d.left, 'it costs something, and leaves enough for the next one').toBeGreaterThan(0.6); expect(d.left).toBeLessThan(0.9);
     }
   });
 });
