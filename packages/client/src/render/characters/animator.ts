@@ -6,6 +6,7 @@ import type { GaitStyle } from './locomotion.ts';
 import { beastMotor, type BeastStyle } from './motors/beast.ts';
 import { bipedMotor } from './motors/biped.ts';
 import { crawlerMotor } from './motors/crawler.ts';
+import { motorMore } from './motors/more.ts';
 import type { Motor } from './motors/motor.ts';
 import type { Rig, SkeletonInstance } from './rig.ts';
 import { newSecondary, updateSecondary, type SecondaryInput } from './secondary.ts';
@@ -83,7 +84,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
   const set: AnimSet = { ...style };
   let current = style;
   const pose = newPose(), last = newPose(), offset = newPose();
-  const motor: Motor = rig.spec.plan?.k === 'beast' ? beastMotor(rig, inst, set, seed) : rig.spec.plan?.k === 'crawler' ? crawlerMotor(rig, inst, set, seed) : bipedMotor(rig, inst, set, seed);
+  const motor: Motor = rig.spec.plan?.k === 'beast' ? beastMotor(rig, inst, set, seed) : rig.spec.plan?.k === 'crawler' ? crawlerMotor(rig, inst, set, seed) : motorMore(rig, inst, set, seed) ?? bipedMotor(rig, inst, set, seed);
   const { gait } = motor, sec = newSecondary(rig, seed);
   const secIn: SecondaryInput = { dt: 0, fwd: 0, side: 0, vy: 0, yaw: 0, dead: 0, cast: 0, used: null };
   let time = (seed % 1000) * 0.013;

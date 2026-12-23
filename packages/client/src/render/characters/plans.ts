@@ -13,13 +13,17 @@ import { B, type AddBone, type ExtraBone, type PutBone, type RigSpec } from './r
  */
 
 /** One leg, top to bottom: thigh, shank, and the raised heel or pastern. `ball` = height of the paw joint. */
-export interface BeastLeg { x: number; z: number; a: number; b: number; c: number; ball: number; /** How far the lowest link leans back when standing (radians). */ lean: number }
+export interface BeastLeg { x: number; z: number; a: number; b: number; c: number; ball: number; /** How far the lowest link leans back when standing (radians). */ lean: number;
+  /** Knees and elbows point outward instead of ahead: 0 a horse, 1 a lizard. */ splay?: number;
+  /** How much further out than the hip the paw stands. */ out?: number }
 /** Joints as [y, z] in the rest pose, standing on straight legs. The stance lowers the body from there. */
 export interface BeastPlan { k: 'beast'; hips: readonly [number, number]; spine: readonly [number, number]; neck: readonly [number, number]; head: readonly [number, number]; hind: BeastLeg; fore: BeastLeg }
 
 /** `yaw` = where it points, 0 ahead … PI behind; `reach` = how far out the foot stands. */
 export interface CrawlerLeg { x: number; y: number; z: number; yaw: number; reach: number; a: number; b: number; c: number }
-export interface CrawlerPlan { k: 'crawler'; body: readonly [number, number]; abdomen: readonly [number, number]; head: readonly [number, number]; legs: readonly CrawlerLeg[] }
+export interface CrawlerPlan { k: 'crawler'; body: readonly [number, number]; abdomen: readonly [number, number]; head: readonly [number, number]; legs: readonly CrawlerLeg[];
+  /** Pincers: the arms, hung from the front of the body. `at` is where the wrist is held; `r*`/`l*` then move the claws and no longer the front feet. */
+  claw?: { x: number; y: number; z: number; a: number; b: number; at: readonly [number, number, number] } }
 
 export const legTop = (l: BeastLeg): number => l.a + l.b + l.c + l.ball;
 
@@ -45,8 +49,13 @@ export function layCrawler(p: CrawlerPlan, at: PutBone, more: AddBone): void {
   at(-1, 0, 0, 0); at(-1, 0, 0, 0);
   at(B.root, 0, y, z); at(B.hips, 0, ...p.abdomen); at(B.hips, 0, y, z); at(B.hips, 0, ...p.head);
   // Hands and feet nobody has: they stay with the body, so an effect that asks for one lands somewhere sane.
-  for (let i: number = B.padR; i <= B.footL; i++) at(B.hips, 0, y, z);
-  at(B.head, 0, ...p.head); at(B.head, 0, ...p.head);
+  const c = p.claw;
+  for (let i: number = B.padR; i <= B.footL; i++) {
+    const d = i < B.padL ? -1 : 1, j = (i - B.padR) % 4;
+    if (!c || i >= B.legR) at(B.hips, 0, y, z);
+    else at(j === 0 ? B.hips : i - 1, d * c.x, c.y - (j > 1 ? c.a : 0) - (j > 2 ? c.b : 0), c.z);
+  }
+  for (const d of [-1, 1]) if (c) at(d < 0 ? B.handR : B.handL, d * c.x, c.y - c.a - c.b, c.z); else at(B.head, 0, ...p.head);
   p.legs.forEach((l, j) => {
     for (const [d, n] of [[-1, 'R'], [1, 'L']] as const) {
       const a = more(`l${j}${n}0`, B.hips, d * l.x, l.y, l.z), b = more(`l${j}${n}1`, a, d * l.x, l.y - l.a, l.z);
