@@ -15,6 +15,7 @@ import type { Look, PersonId, Service } from './vale/people.ts';
 import type { ThingId } from './vale/things.ts';
 import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
 import type { CivicClientMsg, CivicDevCommand, CivicServerMsg } from './protocol/cities.ts';
+import type { WarDevCommand, WarServerMsg } from './protocol/war.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
 import type { TalentClientMsg, TalentDevCommand, TalentEvent, TalentSelf } from './protocol/talents.ts';
 
@@ -70,6 +71,7 @@ export type DevCommand =
   | PartyDevCommand
   | WorldDevCommand
   | CivicDevCommand
+  | WarDevCommand
   | { k: 'scene'; id: SceneId }
   | { k: 'teleport'; x: number; z: number }
   | { k: 'level'; level: number }
@@ -352,6 +354,7 @@ export type ServerMsg =
   /** Answer to interacting with a quest giver. */
   | { t: 'offers'; npc: number; node: NodeId; quests: QuestOffer[] }
   | PartyServerMsg
+  | WarServerMsg
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { t: 'error'; code: string; message: string }

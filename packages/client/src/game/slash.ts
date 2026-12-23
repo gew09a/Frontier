@@ -7,7 +7,7 @@ import { GEAR_HELP, readGearSlash } from './gearSlash.ts';
  */
 export type Slash = { t: 'dev'; cmd: DevCommand } | { t: 'fly'; on: boolean | null } | { t: 'say'; text: string; error?: boolean };
 
-const HELP = '/fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
+const HELP = '/fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /hold list|goto|free|lose|march|captain <name>. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
 const bad = (text: string): Slash => ({ t: 'say', text, error: true });
 
 /** Null: not a command, just something to say. */
@@ -25,6 +25,7 @@ export function readSlash(line: string): Slash | null {
     case 'heal': return { t: 'dev', cmd: { k: 'heal' } };
     case 'god': return { t: 'dev', cmd: { k: 'god', on: rest !== 'off' } };
     case 'town': return readTown(words);
+    case 'hold': return readHold(words);
     default: return readGearSlash(name.toLowerCase(), words) ?? bad(`There is no /${name}. /help lists what there is.`);
   }
 }
@@ -36,4 +37,13 @@ function readTown(words: readonly string[]): Slash {
   if (!what) return bad(`/town takes one of: ${TOWN_DEEDS.join(', ')}`);
   const rest = words.slice(1), n = Number(rest[0]), counted = rest.length > 0 && Number.isFinite(n), id = (counted ? rest.slice(1) : rest).join('_').replace(/[^A-Za-z0-9_:-]/g, '-').slice(0, 64);
   return { t: 'dev', cmd: { k: 'town', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
+}
+
+const HOLD_DEEDS = ['list', 'goto', 'free', 'lose', 'march', 'captain', 'strength'] as const;
+/** `/hold goto Pennygate`, `/hold list hollowdown`, `/hold strength 3`: about the one named, or the nearest. */
+function readHold(words: readonly string[]): Slash {
+  const what = HOLD_DEEDS.find((d) => d === words[0]?.toLowerCase());
+  if (!what) return bad(`/hold takes one of: ${HOLD_DEEDS.join(', ')}`);
+  const rest = words.slice(1), n = Number(rest[0]), counted = rest.length > 0 && Number.isInteger(n) && n >= 0 && n <= 100, id = (counted ? rest.slice(1) : rest).join('_').replace(/['’]/g, '').replace(/[^A-Za-z0-9_:-]/g, '-').slice(0, 64);
+  return { t: 'dev', cmd: { k: 'hold', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
 }

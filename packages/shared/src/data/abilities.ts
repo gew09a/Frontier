@@ -32,8 +32,10 @@ const work = (id: string, name: string, castMs: number): AbilityDef => ({
 });
 /** Working on a thing for a tale: `use_` and its ThingId (see vale/things.ts). */
 const THING_WORK = Object.fromEntries(Object.values(THINGS).map((t) => [`use_${t.id}`, work(`use_${t.id}`, t.doing, t.ms)])) as Record<`use_${ThingId}`, AbilityDef>;
-export const WORLD_ABILITIES: Readonly<Record<'use_crate' | 'use_engine' | 'use_fixture' | `use_${ThingId}`, AbilityDef>> = {
+export const WORLD_ABILITIES: Readonly<Record<'use_crate' | 'use_engine' | 'use_fixture' | 'use_host_fire' | 'use_host_wagon' | `use_${ThingId}`, AbilityDef>> = {
   ...THING_WORK,
+  /** In the holds of the Host (server/src/world/war/hands.ts). A blow in between, and it burns on. */
+  use_host_fire: work('use_host_fire', 'Putting out the fire', 5000), use_host_wagon: work('use_host_wagon', 'Going through the wagon', 2600),
   /** Levers, wheels and chests in dungeons: how long it takes stands in the FixtureDef. */
   use_fixture: {
     id: 'use_fixture', name: 'Using', desc: '', school: 'physical', target: 'none', area: { k: 'single' }, range: 0, castMs: 2000, cooldownMs: 0, gcd: false, cost: 0,

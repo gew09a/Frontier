@@ -9,6 +9,7 @@ import type { EnemyEntity, NpcEntity, PlayerEntity } from '../src/sim/entities.t
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 import type { Zone } from '../src/sim/zone.ts';
+import { freeHold } from '../src/world/war/war.ts';
 
 /**
  * Somebody who plays a region the way a client does: what they do goes in as messages, and where they go is
@@ -105,6 +106,8 @@ export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'U
         run(900);
       });
       case 'talk': { if (g.who) { /* Two may be waiting to be asked, and the arrow shows the nearer one. */ go(PEOPLE[g.who].x + 0.9, PEOPLE[g.who].z + 0.9); for (let t = 0; t < 40 && !person(g.who); t++) run(250); const e = person(g.who); if (!e) return `goal ${i + 1}: ${g.who} is not there`; say({ t: 'interact', id: e.id }); } return open() ? `goal ${i + 1}: they had nothing to say` : null; }
+      case 'enter': go(at.x, at.z); run(1200); return open() ? `goal ${i + 1}: standing in the middle of it does not count` : null;
+      case 'hold': { const w = zone.war; if (!w) return `goal ${i + 1}: there is no war here`; freeHold(w, g.id, null); run(1200); return open() ? `goal ${i + 1}: ${g.id} is free, and it does not count` : null; }
       // Two hills may be open at once: whoever is asked to see both goes to both.
       case 'explore': for (const to of wire(id)!.goals) { if (!open()) break; go(to.x, to.z); run(800); } return open() ? `goal ${i + 1}: standing right where the arrow points does not count` : null;
       case 'use': for (let n = 0; n < 40 && open(); n++) {

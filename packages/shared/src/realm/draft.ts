@@ -167,7 +167,11 @@ export type GoalDraft =
   | { t: 'explore'; area: string; at?: At; r?: number; label: string }
   | { t: 'useOn'; tool: string; doing: string; enemies: readonly string[]; when: 'weak' | 'dead'; count: number; label: string; area: string }
   | { t: 'defend'; thing: string; waves: readonly (readonly string[])[]; level: number; label: string; area: string }
-  | { t: 'escort'; who: string; to: string; waves: readonly (readonly string[])[]; level: number; label: string; says?: string };
+  | { t: 'escort'; who: string; to: string; waves: readonly (readonly string[])[]; level: number; label: string; says?: string }
+  /** A hold of the Host (war/defs.ts) is free: whoever has freed it, and also if it was before. */
+  | { t: 'hold'; id: string; label: string }
+  /** Set foot in an area of this region, or on the ground of a hold, whoever has it. */
+  | { t: 'enter'; area: string; label: string } | { t: 'enter'; hold: string; label: string };
 
 /** What it pays besides experience and coin. */
 export interface PayDraft {

@@ -15,6 +15,7 @@ import { createCopies, doorTo, isDungeon, isFrozen, placeInCopy, rememberPlace, 
 import { addEntrances } from '../world/instances/entrances.ts';
 import { createParties, leaveWorldParty, rejoinParty, tendParties, type Parties } from '../world/party/parties.ts';
 import { settleTowns } from '../world/settlements/run.ts';
+import { settleWar } from '../world/war/run.ts';
 import { moveIn, surveyRealm } from '../world/realm/settle.ts';
 import { settleVale } from '../world/vale/folk.ts';
 import { refreshBuild } from '../world/talents.ts';
@@ -75,6 +76,7 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
     settleAldermark(land);
     moveIn(land);
     settleTowns(land, { store: o.store, snapshot: o.snapshot, living, raids: o.raids ?? false, zones: () => zones.values() });
+    settleWar(land, { store: o.store, snapshot: o.snapshot, living, zones: () => zones.values() });
   }
   // Whoever starts on the training ground stays there: the bare sandbox is exactly that.
   if (startZone !== sandbox) { addStones(zones); linkAldermark(zones); }

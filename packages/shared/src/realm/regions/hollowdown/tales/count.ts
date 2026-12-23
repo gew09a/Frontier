@@ -1,4 +1,5 @@
-import { hold, see } from '../../../author.ts';
+import { see } from '../../../author.ts';
+import { hold } from '../../host.ts';
 import type { TaleDraft } from '../../../draft.ts';
 
 /**
@@ -54,7 +55,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
     text: 'They\'re all here! Wilf\'s got a beard! It\'s a terrible beard!\n\nMr Hallam\'s hand\'s bad, and Joe Pike doesn\'t talk much, but it\'s nineteen. I\'ve counted it on my fingers and gone round again. We\'re going home. We thought we\'d go by the road, and in the day.\n\nOnly there\'s a lady who writes down what goes past. The others said that she\'d be worried. Would you go ahead and tell her? Say it\'s only us. Say we\'ll try and keep it down.',
     wait: 'You go on. We\'re slow. Every time we come to a wall they all stop and look at it.',
     done: 'I heard them a mile off. I had my pencil ready. "Nineteen, on foot, westbound. Singing. No wagons."\n\nI asked them to go past again, so as to be sure of the count. They did it three times.\n\nAnd the big one asked if he might touch the stone. He says it\'s one of theirs. He says that Mr Dunn\'s father cut it. And they all went quiet, the whole nineteen, and stood there and looked at the edges.',
-    goals: [see('Tell Ilse Garrod who is coming')], pay: { gear: ['neck', 'offhand'], rarity: 'rare' },
+    goals: [see('Tell Ilse Garrod who is coming')], pay: { gear: ['neck', 'offhand'] },
   },
 
   // ── One in ten: what it is like to live next door to it ──

@@ -67,6 +67,8 @@ export function region(draft: RegionDraft): RegionContent {
       case 'useOn': return { ...g, ...s, enemies: g.enemies.map(foe), area: place(g.area) };
       case 'defend': return { ...g, ...s, thing: thing(g.thing), waves: g.waves.map((w) => w.map(foe)), area: place(g.area) };
       case 'escort': return { ...g, ...s, who: who(g.who), to: place(g.to), waves: g.waves.map((w) => w.map(foe)) };
+      case 'hold': return { ...g, ...s };
+      case 'enter': return 'hold' in g ? { ...g, ...s } : { ...g, ...s, area: place(g.area) };
     }
   };
   const stages = (goals: TaleDraft['goals']): TaleGoal[] => (Array.isArray(goals[0]) ? (goals as readonly (readonly GoalDraft[])[]).flatMap((list, i) => list.map((g) => goal(g, i))) : (goals as readonly GoalDraft[]).map((g) => goal(g, 0)));

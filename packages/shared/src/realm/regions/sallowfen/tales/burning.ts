@@ -1,4 +1,4 @@
-import { hold } from '../../../author.ts';
+import { hold } from '../../host.ts';
 import type { TaleDraft } from '../../../draft.ts';
 
 /**
@@ -11,7 +11,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     text: 'There\'s a buyer who takes all I can cut. Grey coat, white hand on it. He pays double and he never turns one over. Everybody turns them over. You want to see if it\'s black through.\n\nI thought, well, he\'s a fool, and it\'s good money.\n\nAnd then I lay awake. Because I turn them over, I always have, and there\'s a reason for that in this place, and I\'ve never told him what it is. He\'s got a camp up on the duckboards, north-east. The carts stand there overnight. Go and stop them, and I\'ll come up after you. I want to look.',
     wait: 'Don\'t you turn any over. You\'d not know what you were looking at. Well, you would.',
     done: 'Three. In the first cart. One of them had plaits.\n\nI didn\'t know. I\'m going to say that to you once, and then I\'m not going to say it any more, because it\'s no use to anybody.\n\nIt goes north, all of it. The carter told me. There\'s a fire up there that they never let out, and they\'ve got through all the trees. I\'ve brought them back down. I\'d got them in my lap.',
-    goals: [hold('duckboard_camp', 'The carts at Duckboard Camp stopped')], pay: { gear: ['chest', 'hands', 'legs'] },
+    goals: [hold('duckboard_camp', 'The carts at Duckboard stopped')], pay: { gear: ['chest', 'hands', 'legs'] },
   },
   left_out: {
     level: 14, name: 'What He Left Out', giver: 'hal', after: ['plank'], minLevel: 12, weight: 1.5, hard: true,
@@ -39,7 +39,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     text: 'My dear friend. I shall not deceive you. In three years with the Company I have surveyed eleven hundred acres, and one of them is dry.\n\nIt is a knoll, in the east. It has a thistle on it. I have never spoken of it to the directors. I go there on my birthday, and I stand on it, and then I come home and write to them about barley.\n\nThere are soldiers on it now. They have lit a beacon on my thistle. I grew up in a cellar. I don\'t ask for much. I should like it back, and I should like you not to laugh.',
     wait: 'It\'s just high enough to see over the reeds. I had thought that I might build a bench.',
     done: 'It is quite dry. I took my shoes off.\n\nThere is some ash, but a thistle is a determined sort of plant. I sat there for an hour. A person came by with a cow, and she said, "Lovely and dry up there," and I said, "Yes. Isn\'t it." And I moved over.\n\nThe cow sat down as well. I shall have to tell the directors something.',
-    goals: [hold('dry_knoll_beacon', 'The beacon on the Dry Knoll put out')], pay: { gear: ['feet', 'neck', 'ring'] },
+    goals: [hold('dry_knoll_beacon', 'The Dry Knoll\'s beacon put out')], pay: { gear: ['feet', 'neck', 'ring'] },
   },
   kindling: {
     level: 16, name: 'Eleven Posts', giver: 'ansel', after: ['likeness', 'double'], minLevel: 14, weight: 1.4,

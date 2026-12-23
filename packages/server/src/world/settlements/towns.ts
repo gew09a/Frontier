@@ -8,6 +8,7 @@ import {
 import { isActive } from '../../sim/activity.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { Zone } from '../../sim/zone.ts';
+import { occupied } from '../war/war.ts';
 import { keepsNear } from './regions.ts';
 import { EMPTY_FOLK, type DeedRecord, type FolkRecord, type Town, type TownChange, type TownSnapshot, type Towns } from './types.ts';
 
@@ -113,6 +114,12 @@ export function onExplored(w: Towns): void {
 }
 export function giveActivity(w: Towns, p: PlayerEntity, t: Town | null, points: number): void {
   if (!t || !(points > 0)) return;
+  const camp = t.s.stage === 0 ? occupied(w.zone, t.s.id) : null;
+  if (camp) {
+    // Whatever people do around it: nobody lights a fire next to that one.
+    if (w.zone.now - t.heldAt > 10 * 60_000) { t.heldAt = w.zone.now; p.outbox.push({ t: 'notice', kind: 'zone', text: `People would settle at ${t.s.name}, but the Host sits on the spot: ${camp.def.name}.` }); }
+    return;
+  }
   const { s } = t, id = idOf(p), day = today(w);
   let deed = t.deeds.get(id);
   if (!deed) t.deeds.set(id, deed = { town: s.id, characterId: id, name: p.name, total: 0, day, today: 0 });

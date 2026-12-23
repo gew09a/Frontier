@@ -1,4 +1,4 @@
-import { regionAt, type WireTown } from '@frontier/shared';
+import { charterByHold, regionAt, type WireTown } from '@frontier/shared';
 import { CHARTER_COST, canFound, stageDef, tidyTownName, townNameLook, townNameProblem } from '@frontier/shared/settlements';
 import { div, h } from '../../dom.ts';
 import { bearing, metres, pointOf } from '../../logic/compass.ts';
@@ -15,7 +15,7 @@ export function charterPage(): (ui: Ui, into: HTMLElement, busy: boolean, found:
   return (ui, into, busy, found) => {
     const { state } = ui.g, me = state.me;
     if (!me) return;
-    const all = [...state.towns.all.values()], at = { x: me.x, z: me.z }, ground = canFound(at.x, at.z, all), coins = state.inv?.coins ?? 0;
+    const all = [...state.towns.all.values()], at = { x: me.x, z: me.z }, free = canFound(at.x, at.z, all), hold = free.ok ? charterByHold(at.x, at.z, (id) => state.war.holds.get(id)?.owner ?? 'host') : null, ground = hold === null ? free : { ok: false, text: hold }, coins = state.inv?.coins ?? 0;
     div('town__outlook', into, 'Nobody\'s country. The nearest smoke is somebody else\'s.');
     head(into, 'Plant a charter here');
     div(`town__outlook ${ground.ok ? 'is-good' : 'is-bad'}`, into, ground.ok ? 'This would do. The tents go up at once, and from then on it is up to whoever comes: every fight, every errand, every new face makes it grow.' : ground.text);
