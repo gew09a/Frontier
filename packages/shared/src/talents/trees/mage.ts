@@ -10,11 +10,11 @@ export const CINDERWRIGHT: TreeDef = {
   id: 'cinderwright', classId: 'mage', name: 'Cinderwright', role: 'damage',
   blurb: 'Fire is patient. Light one thing, then the thing beside it, then see what is left.',
   talents: [
-    talent('hot_hands', 'Hot Hands', 0, 1, steps(0.03, 5), (v) => `Firebolt takes ${v} sec less to cast.`, (v) => [ability(['firebolt'], { castMs: -Math.round(v * 1000) })]),
-    talent('dry_tinder', 'Dry Tinder', 0, 2, steps(1, 5), (v) => `Your fire is ${v}% more likely to land critical hits.`, (v) => [ability(FIRE, { crit: pc(v) })]),
+    talent('dry_tinder', 'Dry Tinder', 0, 1, steps(1, 5), (v) => `Your fire is ${v}% more likely to land critical hits.`, (v) => [ability(FIRE, { crit: pc(v) })]),
+    talent('hot_hands', 'Hot Hands', 0, 2, steps(0.03, 5), (v) => `Firebolt takes ${v} sec less to cast.`, (v) => [ability(['firebolt'], { castMs: -Math.round(v * 1000) })]),
 
     talent('thrift', 'Thrift', 1, 0, steps(2, 3), (v) => `Fire costs ${v}% less Mana.`, (v) => [ability(FIRE, { cost: -pc(v) })]),
-    talent('flint_and_steel', 'Flint and Steel', 1, 1, steps(1, 3), (v) => `${v}% more Power.`, (v) => [stats({ power: pc(v) })]),
+    talent('flint_and_steel', 'Flint and Steel', 1, 1, steps(2, 3), (v) => `${v}% more Power.`, (v) => [stats({ power: pc(v) })]),
     talent('long_burn', 'Long Burn', 1, 2, steps(6, 3), (v) => `Whatever you have set alight burns ${v}% hotter.`, (v) => [aura(['ember_brand', 'ablaze', 'smoulder'], { might: pc(v) })]),
 
     talent('far_throw', 'Far Throw', 2, 0, steps(2, 2), (v) => `Your fire reaches ${v} m further.`, (v) => [ability(['firebolt', 'meteor', 'ember_brand', 'pyre'], { range: v }), ability(['flashfire'], { radius: v / 2 })]),
@@ -29,7 +29,7 @@ export const CINDERWRIGHT: TreeDef = {
     talent('it_spreads', 'It Spreads', 4, 1, [1], () => 'Flashfire leaves an Ember Brand on everything it touches.', () => [{ t: 'also', of: 'flashfire', effects: [{ t: 'aura', aura: 'ember_brand', on: 'target' }] }], 'learn_flashfire'),
     talent('kindling', 'Kindling', 4, 2, steps(1, 3), (v) => `Every critical Firebolt brings Meteor and Flashfire ${v} sec closer.`, (v) => [proc({ on: 'crit', of: ['firebolt'], chance: 1, then: [{ t: 'cooldown', of: ['meteor', 'flashfire'], ms: v * 1000 }] })]),
 
-    talent('white_heat', 'White Heat', 5, 1, steps(3, 3), (v) => `Critical hits with fire do ${v}% more.`, (v) => [ability(FIRE, { critDamage: pc(v) })]),
+    talent('white_heat', 'White Heat', 5, 1, steps(2, 3), (v) => `Critical hits with fire do ${v}% more.`, (v) => [ability(FIRE, { critDamage: pc(v) })]),
     talent('chimney', 'Chimney', 5, 2, steps(2, 2), (v) => `Meteor is ready ${v} sec sooner.`, (v) => [ability(['meteor'], { cooldownMs: -v * 1000 })]),
     talent('sooty_glass', 'Sooty Glass', 5, 3, steps(15, 2), (v) => `Glass Ward swallows ${v}% more.`, (v) => [aura(['glass_ward'], { might: pc(v) })]),
 
@@ -46,8 +46,8 @@ export const STARLESS: TreeDef = {
   id: 'starless', classId: 'mage', name: 'Starless', role: 'damage',
   blurb: 'Between two stars there is mostly nothing. You have learned to use it. Arcane and frost.',
   talents: [
-    talent('cold_nerves', 'Cold Nerves', 0, 1, steps(1, 5), (v) => `Arcane and frost are ${v}% more likely to land critical hits.`, (v) => [ability(COLD_AND_DARK, { crit: pc(v) })]),
-    talent('sharp_ice', 'Sharp Ice', 0, 2, steps(4, 5), (v) => `Rime Lance does ${v}% more damage.`, (v) => [ability(['rime_lance'], { might: pc(v) })]),
+    talent('sharp_ice', 'Sharp Ice', 0, 1, steps(4, 5), (v) => `Rime Lance does ${v}% more damage.`, (v) => [ability(['rime_lance'], { might: pc(v) })]),
+    talent('cold_nerves', 'Cold Nerves', 0, 2, steps(1, 5), (v) => `Arcane and frost are ${v}% more likely to land critical hits.`, (v) => [ability(COLD_AND_DARK, { crit: pc(v) })]),
 
     talent('quick_step', 'Quick Step', 1, 0, steps(2, 2), (v) => `Blink is ready ${v} sec sooner.`, (v) => [ability(['blink'], { cooldownMs: -v * 1000 })]),
     talent('studied', 'Too Many Books', 1, 1, steps(1, 3), (v) => `${v}% more Power.`, (v) => [stats({ power: pc(v) })]),
