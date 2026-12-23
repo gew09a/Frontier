@@ -1,4 +1,4 @@
-import { BOOKS, CONTINENT, FRONTIER, REGIONS, holdDef, lengthOf, mulberry32, planOf, regionAt, wayBetween, waystoneAt, waystoneSites, type RegionId } from '@frontier/shared';
+import { BOOKS, CONTINENT, FRONTIER, REGIONS, lengthOf, mulberry32, planOf, wayBetween, waystoneAt, waystoneSites, type RegionId } from '@frontier/shared';
 import { createWorld } from '../../packages/server/src/sim/world.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { runColumns, runsNow } from '../../packages/server/src/world/war/columns.ts';
@@ -31,4 +31,3 @@ console.log(`all together ${((all / min) * 10).toFixed(1)} in ten minutes`);
 const people = BOOKS.flatMap((b) => [...planOf(b.id)!.people].map(([id, p]) => ({ id: String(id), x: p.x, z: p.z }))), near = (list: readonly { x: number; z: number }[], r: number): number => { let n = 0; for (const q of list) if (w.columns.some((c) => c.way.pts.length > 2 && c.way.pts.some((p, i) => i > 0 && Math.abs(p.x - q.x) < 90 && Math.abs(p.z - q.z) < 90 && toLine(q, c.way.pts[i - 1]!, p) < r))) n++; return n; };
 function toLine(q: { x: number; z: number }, a: { x: number; z: number }, b: { x: number; z: number }): number { const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(a.x + dx * t - q.x, a.z + dz * t - q.z); }
 console.log(`${near(people, 25)} of ${people.length} people within 25 m of a way, ${near(people, 40)} within 40 m; ${near(stones, 25)} of ${stones.length} stones within 25 m, ${near(stones, 45)} within 45 m`);
-void holdDef; void regionAt;

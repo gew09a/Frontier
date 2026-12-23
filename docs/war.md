@@ -20,10 +20,13 @@ By the rules a toll gate is wanted back after about an hour, a fort after two, a
 
 ## How it plays
 
-* **Taking one:** kills count toward it (`HOLD_RULES[kind].need`), elites and the captain twice. From 60 % on, and with the captain down, the fire can be put out. Left alone for three minutes they rally. Guards are back after 9 minutes, a captain after 20.
+* **Taking one:** kills count toward it (`HOLD_RULES[kind].need`), elites and the captain twice. From 60 % on, and with the captain down, the fire can be put out. Left alone for three minutes they rally. Guards are back after 9 minutes, a captain after 20. Holds up to level 10 begin with their smallest garrison: one careful player of any class takes them (`tests/bots/holdSolo.ts`).
 * **Supply:** the Kiln feeds the strongholds, they feed forts, those feed the rest (`feeds`, `fedBy`). A party sets out from the next hold up the chain that is still theirs. Every link that is cut makes it later and weaker. A hold of theirs that is cut off starves down to strength 1; one that is fed grows back.
 * **Marches:** a party walks the real way at 2.4 m/s, down from the Kiln that is more than an hour. Somebody near sees them; they storm the fire and have the place after about a minute there. Two farmers with crossbows slow them down, a player decides it. With nobody near it is settled by numbers (`oddsOfLosing`).
-* **On the roads:** some 310 patrols and wagons between holds, as long as both ends are the Host's. A beaten patrol is replaced after 20 minutes. A wagon without its escort has a pay chest in it, and what it does not bring is missed.
+* **On the roads:** every road of the war is cut into beats of about 2.6 km, each walked once: two patrols, then a wagon. Ten minutes of travel meet two or three of them (`scripts/war/travel.ts`). No beat comes near a quest giver's door, a waystone or a hub, and whoever has just come out of a waystone has a minute's peace. A beat is walked as long as both ends are the Host's. A beaten patrol is replaced after 20 minutes. A wagon without its escort has a pay chest in it, and what it does not bring is missed.
+* **The hour after:** prisoners thank whoever put the fire out by name, the next hub talks about it a minute later, after 12 minutes neighbours move in and the place has its people. A party comes after about an hour, and says so on the map before it does.
+* **Prices:** traders ask 8 % less in a country that breathes again, and up to 4 % less the more of its toll gates stand open. See `priceUnder`.
+* **Coming back:** whoever logs in out in the wild cannot be hurt until they move or act, for 30 seconds at most (`sim/combat/arrival.ts`). A hold may have changed hands around them meanwhile. Reconnecting to a character that is still standing there gives nothing.
 * **Strongholds:** with all of a country's strongholds free, half its patrols are gone, and the crier tells everybody.
 * **Settlements:** nothing begins at a founding site while the Host has its camp there. Freeing a hold counts a lot for the settlement in whose country it lies. Where a settlement stands on a hold, the hold is no more. No charters within 170 m of a hold of theirs.
 
@@ -39,9 +42,11 @@ By the rules a toll gate is wanted back after about an hour, a fort after two, a
 
 * Holds moved, hubs added, gates turned, the land changed: `npx tsx scripts/war/ways.ts` (a minute or two), commit the JSON. `packages/server/test/warWays.test.ts` says when it is due.
 * `npx tsx scripts/war/map.ts out.png [region | hold | x,z] [metres]` draws them. `scripts/war/place.ts` is how the spots were found.
-* What it costs: `packages/server/test/war.test.ts`, last test.
+* What it costs: `packages/server/test/war.test.ts`, last test; with a hundred players `npx tsx scripts/war/cost.ts 100 1000`.
+* How it plays, without a client: `scripts/war/travel.ts` (who one meets on the way), `hour.ts` (the hour after a hold falls), `storm.ts` (who wins when a party arrives), `tests/bots/holdSolo.ts` (one player of each class against a small hold; `TRACE=1` tells it step by step).
 
 ## Not done
 
 * Four holds cannot be reached by an army on foot (Tied Down, Rib Camp, The Jawgate, Shifting Tents): parties for them are only numbers.
+* Stormcrown's holds lie off the ways people take: hardly anybody meets a patrol there.
 * Nobody rides, nobody besieges: a party that arrives storms the fire and nothing else.

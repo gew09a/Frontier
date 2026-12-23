@@ -1,9 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CONTINENT, FRONTIER, HOLDS, HOLD_RULES, KILN, askedAt, holdBuilt, holdDef, holdLayout, gripOn, holdsOf, type HoldId, type ServerMsg } from '@frontier/shared';
+import { ARRIVAL_PROTECTION_MS, CONTINENT, FRONTIER, HOLDS, HOLD_RULES, KILN, askedAt, emptyGear, holdBuilt, holdDef, holdLayout, gripOn, holdsOf, type HoldId, type ServerMsg } from '@frontier/shared';
+import type { LoadedCharacter } from '../src/db/state.ts';
 import { die } from '../src/sim/combat/death.ts';
+import { enqueueCommands } from '../src/sim/control.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../src/sim/entities.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
-import { createWorld, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
+import { createWorld, spawnCharacter, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
 import type { Zone } from '../src/sim/zone.ts';
 import { interact } from '../src/world/interact.ts';
 import { installRealLand } from '../src/world/land.ts';
@@ -11,6 +13,8 @@ import { surveyRealm } from '../src/world/realm/settle.ts';
 import { countDeed } from '../src/world/settlements/towns.ts';
 import { arrivedLongAgo, sendParty } from '../src/world/war/columns.ts';
 import { holdSpawn } from '../src/world/war/life.ts';
+import { EMPTY_QUESTS } from '../src/world/types.ts';
+import { NO_TALES } from '../src/world/vale/tales.ts';
 import { marchNow, runWar } from '../src/world/war/run.ts';
 import type { MarchRecord, War, WarChange } from '../src/world/war/types.ts';
 import { clockOf, freeHold, loseHold, ownerIn, rateAt, saveWar } from '../src/world/war/war.ts';
@@ -36,6 +40,7 @@ const until = (g: Game, ok: () => boolean, ticks: number, every = 20): boolean =
 /** As if they had been here for a while. */
 const settled = (p: PlayerEntity): void => { arrivedLongAgo(p); };
 const PEN = 'pennygate';
+const holdSpotOutside = (d: { x: number; z: number }): { x: number; z: number } => ({ x: d.x + 14, z: d.z + 6 });
 
 describe('a hold', () => {
   it('stands there with soldiers in it, and falls when its captain and its fire do', () => {
@@ -186,6 +191,24 @@ describe('what comes of it', () => {
     expect(rateAt(g.zone, -2869, 760)).toBe(1); expect(askedAt(250, 0.9)).toBe(225); expect(askedAt(1, 0.9)).toBe(1);
     // The Host sends for its strongholds from the Kiln, and that takes days.
     expect(g.w.holds.get('tallow_keep')!.backAt! - clockOf(g.w)).toBeGreaterThan(30 * 3_600_000);
+  }, 60_000);
+
+  it('does not kill whoever comes back into the middle of it before they can see anything', () => {
+    const g = game(), d = holdDef(PEN)!, l = holdSpotOutside(d);
+    const c: LoadedCharacter = {
+      id: 'c', name: 'Asta', classId: 'mage', lease: 'l', version: 1, rewards: [],
+      state: { level: 8, xp: 0, zone: 'continent', at: { ...l, yaw: 1 }, hp: 60, resource: 50, inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} }, bank: [], quests: EMPTY_QUESTS, tales: NO_TALES, skills: null, seen: [], ways: [], finds: {}, talents: {}, bar: null, claimed: [] },
+    };
+    const { player: p } = spawnCharacter(g.world, c);
+    expect(Math.hypot(p.move.x - l.x, p.move.z - l.z)).toBeLessThan(4);
+    // The country takes its time to load, and the garrison does not wait for it.
+    g.step(ARRIVAL_PROTECTION_MS / 50 - 100);
+    expect([p.state === 'dead', p.hp >= 60]).toEqual([false, true]);
+    expect([...g.zone.enemies.values()].some((e) => e.target === p.id)).toBe(true);
+    // The first step ends it, three seconds later.
+    enqueueCommands(p.control, [[1, 1, 0, 0, 0]], g.zone.now); g.step(2);
+    expect(p.auras.find((a) => a.id === 'spawn_shield')!.end).toBeLessThanOrEqual(g.zone.now + 3000);
+    expect(until(g, () => p.state === 'dead', 1200)).toBe(true);
   }, 60_000);
 
   it('is the same world after a restart, down to who is on the road', () => {

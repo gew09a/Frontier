@@ -33,6 +33,8 @@ export const AIR_ACCEL = 24;
 export const OUT_OF_COMBAT_MS = 5000;
 export const CORPSE_MS = 25_000;
 export const RESPAWN_PROTECTION_MS = 3000;
+/** Whoever comes into the world out in the wild is left alone until they move, or this long: their country is still loading. */
+export const ARRIVAL_PROTECTION_MS = 30_000;
 
 export const MAX_LEVEL = 50;
 
