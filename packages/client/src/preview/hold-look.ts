@@ -13,7 +13,7 @@ export function placeHold(s: URLSearchParams): { view(s: URLSearchParams): { x: 
   if (key !== shown) {
     let yaw = 0, near = 1e9; for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, d = contRoadDistance(x + Math.sin(a) * 40, z + Math.cos(a) * 40); if (d < near - 0.5) { near = d; yaw = a; } }
     if (s.has('turn')) yaw = (Number(s.get('turn')) * Math.PI) / 180;
-    const region = regionAt(x, z) ?? 'hollowdown', def: HoldPlace = { id: `look:${kind}:${s.get('seed') ?? 1}`, region, kind: kind as HoldPlace['kind'], x, z, yaw, r: Number(s.get('r') ?? R[kind] ?? 30), level: Number(s.get('level') ?? Math.round((REGIONS[region].levels[0] + REGIONS[region].levels[1]) / 2)), ...(s.has('trade') ? { trade: s.get('trade')! } : {}) };
+    const region = regionAt(x, z) ?? 'hollowdown', def: HoldPlace = { id: `look:${kind}:${s.get('seed') ?? 1}`, region, kind: kind as HoldPlace['kind'], x, z, yaw, r: Number(s.get('r') ?? R[kind] ?? 30), level: Number(s.get('level') ?? Math.round((REGIONS[region].levels[0] + REGIONS[region].levels[1]) / 2)), ...(s.has('trade') ? { trade: s.get('trade') as NonNullable<HoldPlace['trade']> } : {}) };
     here = { def, owner: owner as 'host', strength: Number(strength) }; feed?.dispose(); feed = showHolds([def], () => ({ owner: here!.owner, strength: here!.strength })); shown = key;
   }
   const { def } = here!;

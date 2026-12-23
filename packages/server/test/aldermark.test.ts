@@ -32,7 +32,7 @@ function start(defs: readonly ZoneDef[] = [CONTINENT]): { world: World; zone: Zo
   let now = 0;
   return { world, zone, step(n, each) { for (let i = 0; i < n; i++) { each?.(); tickWorld(world, now += 50); } } };
 }
-const guest = (zone: Zone, name = 'Una'): PlayerEntity => { const p = spawnPlayer(zone, name, 'warrior'); p.god = true; return p; };
+const guest = (zone: Zone, name = 'Una'): PlayerEntity => { const p = spawnPlayer(zone, name, 'warrior'); p.god = true; p.level = 50; /* Nobody out here looks up at somebody so far above them. */ return p; };
 /** In the middle of a stretch with a few packs, and nobody's town. */
 const WILD = { x: -2850, z: 2300 };
 const near = (zone: Zone, x: number, z: number, r: number): EnemyEntity[] => [...zone.enemies.values()].filter((e) => Math.hypot(e.move.x - x, e.move.z - z) < r);
@@ -72,7 +72,8 @@ describe('life on the continent', () => {
     expect(zone.life!.graves.size).toBe(1);
     teleportPlayer(zone, p, WILD.x, WILD.z); step(20 * 60);
     expect(alive()).toBeUndefined();
-    step(20 * 60 * 8 + 200);
+    // Ten minutes, give or take, and not in front of somebody's nose.
+    teleportPlayer(zone, p, WILD.x + 50, WILD.z); step(20 * 60 * 11);
     expect(alive()).toBeDefined();
   });
 
@@ -88,7 +89,7 @@ describe('life on the continent', () => {
     });
     const calls: string[] = [];
     addCellHook(zone, { id: 'log', settle: (_z, cx, cz) => { calls.push(`+${cx},${cz}`); }, leave: (_z, cx, cz) => { calls.push(`-${cx},${cz}`); } });
-    p.god = false; p.stats = { ...p.stats, maxHp: 1e6 }; p.hp = 1e6;
+    p.god = false; p.level = 9; p.stats = { ...p.stats, maxHp: 1e6 }; p.hp = 1e6;
     teleportPlayer(zone, p, WILD.x, WILD.z); step(60);
     const wolf = [...zone.enemies.values()].find((e) => e.home.x === WILD.x + 6)!, well = [...zone.npcs.values()].find((e) => e.role === 'villager')!;
     expect(wolf.state).toBe('combat');

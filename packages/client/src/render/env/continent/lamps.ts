@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { worldUniforms } from '../../materials/index.ts';
+import { HOST_LIT } from '../kit/host/lit.ts';
 import { lightUniforms } from './light.ts';
 import type { Thing } from './models.ts';
 import type { Lamp } from './ways.ts';
@@ -11,6 +12,7 @@ const LIT: Readonly<Record<string, { at: readonly [number, number, number]; size
   crypt: { at: [0, 1.4, 3.5], size: 1, warm: 0, k: 0.7, reach: 5 }, throne_ruin: { at: [0, 3.9, 0.4], size: 1.6, warm: 0, k: 0.8, reach: 8 }, lava_forge: { at: [0, 2, 1], size: 1.4, warm: 1, k: 1, reach: 8 }, smithy: { at: [0, 1.4, 1.8], size: 0.9, warm: 1, k: 0.8, reach: 7 },
   // Windows: no lamp of their own, but light falls out of them.
   inn: { at: [0, 2.2, 4.4], size: 1.5, warm: 1, k: 0.45, reach: 11 }, cottage: { at: [0, 1.7, 2.6], size: 0.9, warm: 1, k: 0.35, reach: 7 }, longhouse: { at: [0, 1.8, 3.2], size: 1.1, warm: 1, k: 0.35, reach: 8 }, townhouse: { at: [0, 2.2, 3], size: 1.1, warm: 1, k: 0.4, reach: 8 }, guildhall: { at: [0, 2.6, 4], size: 1.5, warm: 1, k: 0.4, reach: 10 }, store: { at: [0, 2, 3.4], size: 1, warm: 1, k: 0.4, reach: 8 }, chapel: { at: [0, 2.6, 4], size: 1.1, warm: 1, k: 0.35, reach: 8 },
+  ...HOST_LIT,
 };
 const VERT = /* glsl */`
 attribute vec4 aLamp; // size, phase, warm 1 .. cold 0, strength

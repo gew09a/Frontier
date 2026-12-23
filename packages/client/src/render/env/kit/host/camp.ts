@@ -1,6 +1,6 @@
 import type { HostStructureKind } from '@frontier/shared';
 import type { KitEntry } from '../structures.ts';
-import { ASH, ASH_DARK, CANVAS, CLAY, EMBER, IRON, ROPE, SAWN, TAR, TARRED, TAU, WHITE, add, block, chain, fire, hand, handBoth, jar, join, lash, loft, mask, part, polar, rnd, rock, sheet, standard, stones, trunk, trunkPaint, tube, xf, type Detail, type Paint, type Poly, type Prop, type V3 } from './parts.ts';
+import { ASH, ASH_DARK, CANVAS, CLAY, EMBER, IRON, ROPE, SAWN, TAR, TARRED, TAU, WHITE, add, block, chain, fire, hand, handBoth, jar, join, lash, loft, mask, part, polar, rnd, rock, sheet, splash, standard, stones, trunk, trunkPaint, tube, xf, type Detail, type Paint, type Poly, type Prop, type V3 } from './parts.ts';
 
 /** What an army carries about with it, and what it makes other people carry. */
 
@@ -14,7 +14,7 @@ function tent(v: number, d: Detail): Prop {
   // One flap tied back, the other not; bedding; somebody's boots.
   out.push(part(sheet([[[0, H - 0.1, L + 0.02], [-0.8, 1.35, L + 0.1], [-W, 0.05, L]], [[0, H - 0.15, L + 0.04], [-0.62, 1.2, L + 0.22], [-1.5, 0.05, L + 0.35]]]), HEM), part(sheet([[[0.02, H - 0.1, L + 0.02], [0.85, 1.3, L + 0.05], [W, 0.05, L]], [[0.0, H - 0.2, L + 0.05], [0.4, 1.2, L + 0.12], [0.75, 0.05, L + 0.3]]]), HEM));
   out.push(part(join(...[-1, 1].flatMap((s) => [-1.8, 0, 1.8].map((z) => tube([[s * W * 0.94, 0.3, z], [s * (W + 0.75), -0.05, z + (r() - 0.5) * 0.3]], [0.018], 3)))), ROPE), part(join(...[-1, 1].flatMap((s) => [-1.8, 0, 1.8].map((z) => xf(block(0.07, 0.4, 0.07), { p: [s * (W + 0.75), 0.05, z], r: [0, 0, s * -0.4] })))), SAWN));
-  const k = v === 1 ? -1 : 1, at = 0.52; out.push(part(xf(hand(1.05), { r: [-0.93, (k * Math.PI) / 2, 0], p: [k * (W * at ** 0.86 + 0.42), H * (1 - at) - 0.52, 0.4] }), WHITE), part(join(xf(loft([{ y: -0.4, r: 0.17 }, { y: 0.4, r: 0.17 }], { n: 7 }), { r: [0, 0, Math.PI / 2], p: [-0.5, 0.18, L - 0.75] }), xf(block(0.14, 0.3, 0.2), { p: [0.75, 0.14, L + 0.5], r: [0, 0.4, 0] }), xf(block(0.14, 0.3, 0.2), { p: [0.95, 0.1, L + 0.62], r: [0, 0.9, 1.3] })), { c: '#4c3f33', v: 0.1, surf: 'cloth' }));
+  const k = v === 1 ? -1 : 1, at = 0.52; out.push(part(xf(xf(splash(1.0, v + 2), { r: [-0.63, 0, 0] }), { r: [0, (k * Math.PI) / 2, 0], p: [k * (W * 0.7 ** 0.86 + 0.13), H * 0.3 - 0.06, 0.4] }), WHITE), part(join(xf(loft([{ y: -0.4, r: 0.17 }, { y: 0.4, r: 0.17 }], { n: 7 }), { r: [0, 0, Math.PI / 2], p: [-0.5, 0.18, L - 0.75] }), xf(block(0.14, 0.3, 0.2), { p: [0.75, 0.14, L + 0.5], r: [0, 0.4, 0] }), xf(block(0.14, 0.3, 0.2), { p: [0.95, 0.1, L + 0.62], r: [0, 0.9, 1.3] })), { c: '#4c3f33', v: 0.1, surf: 'cloth' }));
   return out;
 }
 /** Whoever gives the orders sleeps dry. */
