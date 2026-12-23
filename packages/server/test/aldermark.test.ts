@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import {
-  BRIARVALE, CELL_M, CONTINENT, CONTINENT_CLIMB, FLYING, FRONTIER, ON_FOOT, PLAYER_SPEED, SANDBOX, STUB_LAND, SWIMMING, cellGround, collisionForZone, contHeight, contSlope, createMoveState, forgetCells, hirePlanter, installLand, mulberry32, regionAt, siteById, stepMovement, waterAt, waystoneAt, waystoneSites, wildSpawns,
+  BRIARVALE, CELL_M, CONTINENT, CONTINENT_CLIMB, FLYING, FRONTIER, ON_FOOT, PLAYER_SPEED, SANDBOX, STUB_LAND, SWIMMING, cellGround, collisionForZone, contHeight, contSlope, createMoveState, forgetCells, hirePlanter, installLand, mulberry32, planOf, regionAt, siteById, stepMovement, waterAt, waystoneAt, waystoneSites, wildSpawns,
   type LandCollision, type ZoneDef,
 } from '@frontier/shared';
 import { runDevCommand } from '../src/dev/commands.ts';
@@ -159,8 +159,10 @@ describe('getting about', () => {
     expect(Math.hypot(p.move.x - WILD.x, p.move.z - WILD.z)).toBeLessThan(3);
     p.god = false; die(zone, p, null); step(2);
     queueAction(p.control, { t: 'respawn' }, zone.now); step(1);
-    const nearest = waystoneSites().filter((s) => p.ways.includes(s.id)).sort((a, b) => Math.hypot(a.x - WILD.x, a.z - WILD.z) - Math.hypot(b.x - WILD.x, b.z - WILD.z))[0]!;
-    expect(p.state).toBe('idle'); expect(Math.hypot(p.move.x - nearest.x, p.move.z - nearest.z)).toBeLessThan(8);
+    // At a stone they know, or in a village that is nearer.
+    const beds = [...waystoneSites().filter((s) => p.ways.includes(s.id)).map(waystoneAt), ...planOf('hollowdown')!.wakes], away = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
+    const nearest = beds.sort((a, b) => away(a, WILD) - away(b, WILD))[0]!;
+    expect(p.state).toBe('idle'); expect(away(p.move, nearest)).toBeLessThan(8);
   });
 
   it('there is a way in and a way out: Briarvale, the continent, the frontier, and back', () => {

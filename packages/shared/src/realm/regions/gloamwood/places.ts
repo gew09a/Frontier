@@ -1,17 +1,17 @@
-import { by } from '../../author.ts';
+import { between, by } from '../../author.ts';
 import type { AreaDraft, CampDraft, HubDraft, NamedDraft, PatrolDraft, RegionDraft } from '../../draft.ts';
 
 /**
- * The lie of the Gloam. In the east, on a rise, Lastlight, where at midday it is grey. The road goes down from
- * there over the bridge to Candlecross, and on to Dimhollow in the steep north-west, where they do without. The lake
- * lies in the middle, the Unlit have the works on its far shore, and in the north stands one tree nobody has tapped.
+ * The lie of the Gloam. In the east, on a rise, Lastlight, where at midday it is grey. The road goes from
+ * there over the bridge and round to Candlecross, and north past the lake to Dimhollow, where they do without. The
+ * Unlit have the works beyond the lake, and on its eastern shore stands one tree nobody has tapped.
  */
 export const HUBS: Readonly<Record<string, HubDraft>> = {
   lastlight: {
     name: 'Lastlight', blurb: 'One hour of grey, daily, at noon. Benches in three rows. They do not like to boast.', kind: 'village', at: by('village#2'), wall: 'palisade', guards: 4, villagers: 6,
     build: ['well', 'notice_board', 'inn', 'store', 'smithy', 'longhouse', 'cottage*7', 'storehouse', 'market', 'watchtower'],
   },
-  last_lantern: { name: 'The Last Lantern', blurb: 'Two people and a ladder. Forty posts on the south road, and every one of them known by name.', kind: 'camp', at: by('camp#1'), build: ['campfire', 'notice_board', 'watchtower', 'tent*2', 'lamp_post*4', 'cart', 'barrels'], guards: 2 },
+  last_lantern: { name: 'First Post', blurb: 'Two people and a ladder. Forty posts on the south road, and every one of them known by name.', kind: 'camp', at: by('waystone#1', { want: ['road', 'flat'], within: 90 }), build: ['campfire', 'notice_board', 'watchtower', 'tent*2', 'lamp_post*4', 'cart', 'barrels'], guards: 2 },
   candlecross: {
     name: 'Candlecross', blurb: 'Two hundred and eleven houses, every shutter closed. Say who you are and where you live.', kind: 'town', at: by('town'), wall: 'stone_wall', guards: 8, villagers: 9,
     build: ['well', 'notice_board', 'statue', 'market*2', 'guildhall', 'inn', 'store', 'smithy', 'armory', 'storehouse', 'chapel', 'mage_tower', 'townhouse*6', 'cottage*9', 'longhouse', 'watchtower'],
@@ -25,11 +25,11 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
 
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
   noon_slope: {
-    name: 'The Noon Slope', blurb: 'Benches, in rows, facing a hillside. At midday one can make out one\'s own knees.', levels: [35, 36], at: by('lastlight', 'n', 330, { want: 'flat' }), r: 185, every: 39,
+    name: 'The Noon Slope', blurb: 'Benches, in rows, facing a hillside. At midday one can make out one\'s own knees.', levels: [35, 36], at: by('lastlight', 'e', 300, { want: 'flat', within: 70 }), r: 175, every: 39,
     packs: [{ who: ['soot_moth'], share: 3 }, { who: ['soot_moth', 'soot_moth'], share: 2 }, { who: ['eyeless_boar'], share: 3 }, { who: ['gloam_stalker'], share: 1 }],
   },
   the_round: {
-    name: 'The Round', blurb: 'The south road, forty lamp posts long. It is the gaps one notices.', levels: [35, 36], at: by('last_lantern', 'e', 190, { want: 'road', within: 90 }), r: 185, long: 1.6, turn: 's', every: 38,
+    name: 'The Round', blurb: 'The south road, forty lamp posts long. It is the gaps one notices.', levels: [35, 36], at: between('last_lantern', 'lastlight', 0.44, { want: 'road', within: 90 }), r: 170, long: 1.6, turn: 'e', every: 38,
     packs: [{ who: ['thin_traveller'], share: 3 }, { who: ['snuffer', 'snuffer'], share: 2, levels: [36, 36] }, { who: ['old_watch'], share: 2, levels: [36, 36] }, { who: ['eyeless_boar'], share: 1 }, { who: ['lantern_eater'], share: 1, levels: [36, 36] }],
   },
   high_numbers: {
@@ -53,7 +53,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['grave_light'], share: 3 }, { who: ['snuffer', 'evening_voice'], share: 3 }, { who: ['wickcutter'], share: 2 }, { who: ['white_bats'], share: 2 }],
   },
   sleeping_firs: {
-    name: 'The Sleeping Firs', blurb: 'They have not dropped a needle in ninety years, or put one out. Do not lean on them.', levels: [37, 38], at: by('blind_church', 'w', 510, { want: 'flat' }), r: 205, every: 42,
+    name: 'The Sleeping Firs', blurb: 'They have not dropped a needle in ninety years, or put one out. Do not lean on them.', levels: [37, 38], at: by('rent_office', 'se', 345, { want: 'flat', within: 50 }), r: 150, every: 42,
     packs: [{ who: ['grey_hart', 'grey_hart'], share: 2 }, { who: ['gloam_stalker', 'gloam_stalker'], share: 3 }, { who: ['burnt_out'], share: 2, levels: [38, 38] }, { who: ['blind_adder'], share: 3 }],
   },
   wake_garden: {
@@ -61,8 +61,8 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['trimmer'], share: 3 }, { who: ['trimmer', 'sitter'], share: 3 }, { who: ['sitter'], share: 2 }, { who: ['thin_traveller', 'thin_traveller'], share: 1 }],
   },
   blackwater: {
-    name: 'The Blackwater', blurb: 'Quite still. There are lights in it, a long way down, in no pattern anybody knows from the sky.', levels: [38, 39], at: by('dimhollow', 's', 235, { want: 'shore', within: 80 }), r: 165, every: 39,
-    packs: [{ who: ['lampblack'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['white_bats', 'white_bats'], share: 5 }, { who: ['blind_adder'], share: 1 }],
+    name: 'The Blackwater', blurb: 'Quite still. There are lights in it, a long way down, in no pattern anybody knows from the sky.', levels: [38, 39], at: by('candlecross', 'n', 345, { want: 'shore', within: 110 }), r: 155, every: 34,
+    packs: [{ who: ['lampblack'], share: 2 }, { who: ['knocker', 'knocker'], share: 1 }, { who: ['white_bats'], share: 8 }, { who: ['blind_adder'], share: 1 }],
   },
   roperies: {
     name: 'The Long Ropes', blurb: 'Every path has a line along it at the height of the hand, and a knot where one should turn.', levels: [38, 39], at: by('landmark#4', { want: 'flat', within: 80 }), r: 200, every: 40,
@@ -73,7 +73,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['snuffer', 'masked'], share: 3 }, { who: ['wickcutter', 'wickcutter'], share: 2 }, { who: ['lantern_eater'], share: 3 }, { who: ['lampblack', 'lampblack'], share: 1 }],
   },
   still_pool: {
-    name: 'The Still Pool', blurb: 'It has not heard. Look in, and it is about eleven in the morning.', levels: [39, 40], at: by('unlit_tree', 'n', 250, { want: 'flat', within: 60 }), r: 160, every: 42,
+    name: 'The Still Pool', blurb: 'It has not heard. Look in, and it is about eleven in the morning.', levels: [39, 40], at: by('founding#1', 'w', 130, { want: 'flat', within: 80 }), r: 160, every: 42,
     packs: [{ who: ['grey_hart', 'grey_hart'], share: 3 }, { who: ['grave_light', 'grave_light'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['burnt_out'], share: 1 }],
   },
   curtains: {
@@ -113,7 +113,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'mourners_row', look: [['gravestone', -6, 0], ['gravestone', -3, 0.3, 0.1], ['gravestone', 0, 0], ['gravestone', 3, -0.2, -0.1], ['gravestone', 6, 0.2]], n: 4, who: ['thin_traveller', 'thin_traveller', 'thin_traveller'] },
   { area: 'black_tents', look: [['war_tent', 0, -5], ['war_tent', 5.4, -1.6, -0.9], ['war_tent', -5.4, -1.6, 0.9], ['crates', 0, 1.6]], n: 4, who: ['snuffer', 'wickcutter', 'evening_voice'], levels: [37, 38] },
   { area: 'blind_church', look: 'graves', n: 3, who: ['grave_light', 'grave_light'], things: { church_stone: 2 } },
-  { area: 'blind_church', look: 'ruin', n: 1, who: ['snuffer', 'evening_voice'], at: by('blind_church', { want: 'flat' }) },
+  { area: 'blind_church', look: [['abbey_front', 0, 7], ['abbey_wall', -5.6, 2.8, 1.57], ['abbey_wall', 5.6, 2.8, -1.57], ['abbey_tomb', 0, -4.6], ['abbey_saint', -3.2, -5], ['rubble', 4.6, -5.4]], n: 1, who: ['snuffer', 'evening_voice'], at: by('blind_church', { want: 'flat' }) },
   { area: 'sleeping_firs', look: 'stones', n: 2 },
   { area: 'sleeping_firs', look: 'nest', n: 3, who: ['blind_adder', 'blind_adder'] },
   { area: 'wake_garden', look: [['hedge', -4, 0, 1.57], ['hedge', 4, 0, 1.57], ['flower_bed', 0, -2.4], ['statue', 0, 2.4, 0, 0.7]], n: 4, who: ['trimmer', 'sitter'] },
@@ -123,7 +123,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'still_pool', look: 'shrine', n: 1 },
   { area: 'curtains', look: [['ruin_house', 0, -4], ['banner', -4, 0], ['banner', 4, 0], ['statue', 0, 3, 0, 0.7], ['hedge', -6, 3, 1.57], ['hedge', 6, 3, 1.57]], n: 5, who: ['guest', 'guest', 'footman'], things: { curtain: 1 } },
   { area: 'curtains', look: [['castle_tower', -7, -6], ['castle_wall', 0, -7], ['castle_tower', 7, -6], ['fountain', 0, 2]], n: 1, who: ['small_orchestra'], levels: [40, 40], at: by('curtains', { want: 'flat' }) },
-  { area: 'abbey_ground', look: [['obsidian_wall', 0, -5], ['ember_brazier', -3, 0], ['ember_brazier', 3, 0], ['loot_pile', 0, 1.6]], n: 4, who: ['masked', 'evening_voice', 'snuffer'], levels: [40, 41] },
+  { area: 'abbey_ground', look: [['abbey_wall', -3.1, -5], ['abbey_wall', 3.1, -5], ['abbey_pillar', -3.6, 0], ['abbey_pillar', 3.6, 0], ['loot_pile', 0, 1.6]], n: 4, who: ['masked', 'evening_voice', 'snuffer'], levels: [40, 41] },
   { area: 'unlit_tree', look: 'stones', n: 1 },
   { area: 'unlit_tree', look: 'tents', n: 2, who: ['trimmer', 'trimmer', 'sitter'] },
   { area: 'rent_office', look: [['ruin_house', 0, -3], ['crates', 3.6, 0.6], ['crates', -3.4, 1], ['notice_board', 0.4, 3.4]], n: 5, who: ['old_clerk', 'old_clerk'], things: { unopened: 1 } },
@@ -147,5 +147,5 @@ export const PATROLS: readonly PatrolDraft[] = [
   { who: ['snuffer', 'snuffer', 'evening_voice'], level: 37, from: 'black_tents', to: 'ashgarden' },
   { who: ['trimmer', 'sitter'], level: 38, from: 'wake_garden', to: 'blind_church' },
   { who: ['masked', 'wickcutter'], level: 40, from: 'abbey_ground', to: 'lantern_heaps' },
-  { who: ['knocker', 'knocker', 'knocker'], level: 39, from: 'still_pool', to: 'blackwater' },
+  { who: ['knocker', 'knocker', 'knocker'], level: 39, from: 'blackwater', to: 'high_numbers' },
 ];

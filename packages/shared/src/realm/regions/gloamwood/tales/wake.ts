@@ -1,4 +1,4 @@
-import { ask, escort, kill, use } from '../../../author.ts';
+import { ask, collect, escort, kill, use } from '../../../author.ts';
 import type { GoalDraft, TaleDraft } from '../../../draft.ts';
 
 /** The house with a lamp in the window, and whose names are on the bases. Levels 37 to 39. */
@@ -25,6 +25,13 @@ export const WAKE: Readonly<Record<string, TaleDraft>> = {
     done: 'What number? No, don\'t say it. I know what number. I\'m stood in it.\n\nNine years they\'ve been lending him out. To strangers! He\'d have hated that. He never could talk to strangers.\n\nYou keep hold of him. I mean it. I\'ve bread in. And then you go up to that house, and you find out who\'s got the rest.',
     goals: [ask('lettice', 'Ask Lettice about Ellis', 'Ellis. E, double L. He was on the first list I ever had. I remember because somebody\'d put a number after the name, and then crossed it out, and written "leave off". It was fifty-two.'), { t: 'talk', label: 'Tell Annis what was on the list' }], pay: { goods: { potion: 3, bark: 1 } },
   },
+  lent_out: {
+    level: 39, name: 'A Column Headed Returned', giver: 'lettice', after: ['stammer'], minLevel: 37,
+    text: 'I\'ve been thinking about Mondays. Somebody writes my list, so there\'s a book it\'s copied from. I\'d have thought that they would keep it in a safe. They carry it about! It\'s in leaves, and the trimmers have each got a few, folded, in the breast pocket. They go round the town with them of an evening, and look up at our windows, and tick.\n\nI\'d like to see it whole. Five leaves would give me the ruling, and then I can work out the rest from how it\'s laid out. You\'ll find them in the garden of the Wake House, being civil to the hedges.',
+    wait: 'Keep them flat. Don\'t fold them again, it spoils the line.',
+    done: 'It is lovely work. There\'s a column for the name, and one for who has got him, and one at the end that says "Returned". It\'s been ruled on every page for eighty years. There\'s nothing in it.\n\nSo it\'s them. All over town, on the shelf, on the stairs. It\'s them, and they\'re quite well, they\'re only in there.\n\nYou have to tell people that before you tell them anything else. Nobody\'s to blow anything out.',
+    goals: [collect(['trimmer', 'sitter'], 5, 'Leaves of the lending book', 'wake_garden', 0.5)], pay: { gear: ['wrists', 'back'] },
+  },
   up_the_stairs: {
     level: 38, name: 'They\'ll Hold the Bread for Him', giver: 'annis', after: ['stammer'], hard: true, group: 3, weight: 1.9,
     text: 'I went up there yesterday with a loaf. I thought, I\'ll be civil. There\'s a very nice girl on the door. She said that he\'d slipped away quite peacefully, and that she\'d hold the bread for him. He slipped away nine years ago! And she took the loaf.\n\nSo I\'m done with civil. There\'s two that sit, one on each side of the bed, and they\'ll pat your hand, and you\'ll want to lie down. Don\'t. And there\'s one who goes from room to room and tells everybody it\'s all right. You can tell her that it isn\'t, from Number Fifty-Two.\n\nTake two who don\'t nod off.',
@@ -33,14 +40,14 @@ export const WAKE: Readonly<Record<string, TaleDraft>> = {
     goals: [within('under_sitters', 'The Under-Sitters got up'), within('patience', 'Sister Patience told it isn\'t')], pay: { gear: ['chest', 'legs', 'weapon'], rarity: 'rare' },
   },
   chandler: {
-    level: 39, name: 'It Was Only Lent', giver: 'lettice', after: ['up_the_stairs'], hard: true, group: 3, weight: 2,
+    level: 39, name: 'It Was Only Lent', giver: 'lettice', after: ['up_the_stairs', 'lent_out'], hard: true, group: 3, weight: 2,
     text: 'He came down to see me. Mr Ivo Fairlight, the Master Chandler himself. I\'d cut Monday\'s list all wrong, on purpose, it\'s the first time I ever did. He wasn\'t cross. He looked at it for a while, and he said, "What a pity." And then he said, "They\'re only lent, you know, Miss Hollin. My great-grandfather meant to give back every one of them. It\'s just that there has never been a good winter for it."\n\nAnd I could see that he believed it. That was what frightened me.\n\nHe\'s in the works, under the house. When he takes one down off the shelf, say the name. I cut them so you can feel it with your thumb.',
     wait: 'He\'ll offer you a chair. He\'s got beautiful manners. They all have.',
-    done: 'I\'ve got the book. It is lovely work. There\'s a column for the name, and one for who has got him, and one at the end that says "Returned". It\'s been ruled on every page for eighty years. There\'s nothing in it.\n\nSo it\'s them. All over town, on the shelf, on the stairs. It\'s them, and they\'re quite well, they\'re only in there.\n\nYou have to tell people that before you tell them anything else. Nobody\'s to blow anything out.',
+    done: 'And he went on being polite? Right up to the end?\n\nI had one of the girls read me what\'s over his desk. It\'s a motto. "Every One Returned In Better Condition." In very good lettering.\n\nIt\'s mine. He ordered it my first year. I gave it a border.',
     goals: [within('chandler', 'Ivo Fairlight, Master Chandler')], pay: { gear: ['weapon', 'offhand', 'trinket'], rarity: 'rare' },
   },
   whose: {
-    level: 39, name: 'The Odd Side of the Street', giver: 'hesper', after: ['chandler'], weight: 1.2,
+    level: 39, name: 'The Odd Side of the Street', giver: 'hesper', after: ['lent_out'], weight: 1.2,
     text: 'I have had the book open on this table since second candle. There are four lamps at Number Three. The one on the stairs is called Alys, and she smokes, and I have run past her every night of my life because I didn\'t care for the smell. There\'s an Alys Quill here. She was my grandmother\'s sister.\n\nI could ring the bell and tell the whole street. I\'d sooner that each of them had it from somebody who\'s looking at them. I\'ll do the even side. Would you take three? Cress at Forty, Ferris, and Granny Ure. Say it plainly. Say the name. And then stand there till they\'ve sat down.',
     wait: 'If they want to be cross with somebody, let them be cross with you. It\'s a service.',
     done: 'And nobody dropped one? At One-Fifteen he put his under his coat, and sat down on the stairs with it.\n\nYou\'ve seen what it means, though. I\'ve been all day at the edge of it. Those out there, in the hats. We say that there\'s half of them gone. We\'ve always said it.\n\nTwenty-two years I\'ve been going round stuffing up the windows. And it was the same people on both sides of the shutter.',
