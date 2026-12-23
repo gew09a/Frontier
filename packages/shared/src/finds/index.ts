@@ -1,7 +1,7 @@
 export * from './types.ts';
 export * from './kinds.ts';
 export * from './footprints.ts';
-export { SPOTS } from './spots.ts';
+export { NUMBERED, SPOTS } from './spots.ts';
 export * from './defs.ts';
 export * from './rules.ts';
 export * from './ground.ts';
