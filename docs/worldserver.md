@@ -46,13 +46,21 @@ Measured with `npx tsx tests/bots/aldermarkSim.ts 100 12000` (computing time, re
 ## Waystones
 Every site of kind `waystone`, `gate`, `capital`, `town`, `village` or `harbour` has one, in the middle unless `placeWaystone(id, { x, z, yaw })` says otherwise. Names: `nameSites({ id: 'Name' })`, `siteName(site)`. Saved in `characters.ways` (migration 013).
 
+## Migrations
+Numbers may have gaps, and one that is finished later is applied later, also to a database that has higher numbers already. So whoever fills a gap must not count on what comes after it. The test "gives the same tables whether the continent comes before or after" holds that for everything numbered 10 to 12.
+
+## When the land changes
+Region plans are baked for one land (`packages/shared/assets/realm/*.json`). After anything that changes `land.bin` or `land.json`, run `npx tsx scripts/realm/bake.ts` and commit the result. Without it the browser works the plans out while it enters the continent: tens of seconds in which it does not answer, and the server gives up on it after 20.
+
 ## Dev tools
 `/fly` (or F4), `/goto <region or place>`, `/speed <times>`; as dev commands `fly`, `goto`, `speed`.
+
+While mounted the keys, the height and the speed stand above the bar (`client/src/ui/parts/flight.ts`).
 
 A flight starts and ends on an exact movement command on both sides (`Prediction.ride`, `seq` in the dev command), so there is no correction when mounting. `mountUp`/`dismount` in `server/src/world/riding.ts` are what a real flying mount would call later; `mount` in `EntityFull.meta` is the body, seated in `client/src/game/Actors.ts`. No casting, no channelling, no auto-attack in the saddle; enemies ignore whoever is more than 14 m up. Above 160 m or faster than 55 m/s nothing on the ground is brought to life.
 
 ## Decisions
-- The way out of Briarvale is Carter Bram's coach. It ends at `briarvale_gate`; without a continent it goes to the old frontier as before. Dawnhold has a marshal who takes people to the frontier zone, and the frontier's Dawnhold a carter who takes them back.
+- There are two ways out of Briarvale: Carter Bram's coach, and on foot past the end of the Dawnhold Road (`runRoads` in `world/aldermark/ways.ts`, not while fighting). Both end at `briarvale_gate`; without a continent it goes to the old frontier as before. Dawnhold has a marshal who takes people to the frontier zone, and the frontier's Dawnhold a carter who takes them back.
 - The dead wake up at the nearest waystone they know, or at the gate if they know none.
 - A waystone knows whoever comes within 9 m, on foot or low in the air.
 - Somebody who logs out in the air stands on the ground below when they come back. Mounts are not saved.
