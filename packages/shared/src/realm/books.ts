@@ -3,6 +3,7 @@ import { AMBERVELDT } from './regions/amberveldt/index.ts';
 import { CINDERLANDS } from './regions/cinderlands/index.ts';
 import { DAWNREACH } from './regions/dawnreach/index.ts';
 import { ELDERWOOD } from './regions/elderwood/index.ts';
+import { FROSTMERE } from './regions/frostmere/index.ts';
 import { GLOAMWOOD } from './regions/gloamwood/index.ts';
 import { HIGHMARCH } from './regions/highmarch/index.ts';
 import { HOLLOWDOWN } from './regions/hollowdown/index.ts';
@@ -24,6 +25,7 @@ export const BOOKS: readonly RegionContent[] = [
   AMBERVELDT,
   JADEWATER,
   SUNSCAR,
+  FROSTMERE,
   GLOAMWOOD,
   CINDERLANDS,
   STORMCROWN,
