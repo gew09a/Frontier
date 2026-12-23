@@ -68,7 +68,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     text: 'You\'re not from the Host? No? Only you want to be careful, there\'s a lot of it about.\n\nThey\'re signing up pirates. Did you know that? It\'s all proper. There\'s a tent, and a fellow with a pen, and you get a coat. Windbreak, it\'s called, over at the west end. Half the lads I sailed with have gone in. Regular pay! Dinners! And I thought, Jonty, that\'s you. That\'s warm feet, that is.\n\nSo I went. I\'d got the pen in my hand. And I looked along the line, and it was all the ones that I\'d run away from. Every one. I\'ve come out in a rash. You couldn\'t sort of close it?',
     wait: 'They know my face. They\'ll say, "Where\'s Jonty?" Say that I drowned. Everybody does, round here.',
     done: 'All of it? The tent and all? And the coats?\n\nYou didn\'t bring me a coat. No. No, that\'s right. I\'d only have worn it.\n\nDo you know what, I\'ve never not joined something before. It\'s always been, come on, Jonty, and there I\'d be. It\'s a funny feeling. It\'s sort of draughty. I think I might get to like it.',
-    goals: [hold('windbreak', 'The recruiters at Windbreak sent off')], pay: { gear: ['feet', 'shoulders', 'hands'] },
+    goals: [hold('windbreak', 'Windbreak\'s recruiters sent off')], pay: { gear: ['feet', 'shoulders', 'hands'] },
   },
   herring: {
     level: 20, name: 'They Tax the Herring', giver: 'tib', after: ['eggs'], minLevel: 18, weight: 1.2,
