@@ -4,7 +4,7 @@
  * place, a camp, a thing, somebody with a name), and does any quest send one within 130 m of it.
  * `briarvale` has a table of its own (it is 640 m across, so it is asked in strides of 40 m), `--map` draws what no quest wants.
  */
-import { AREAS, AREA_IDS, BOOKS, PEOPLE, REGIONS, VALE_PERSON_IDS, VALE_TALES, contSites, contSlope, enderOf, lakeAt, planOf, regionAt, townDistance, valeSlope, valeSpawns, valeThings, waterAt, type AreaId } from '@frontier/shared';
+import { AREAS, AREA_IDS, BOOKS, PEOPLE, REGIONS, VALE_PERSON_IDS, VALE_TALES, contSites, contSlope, enderOf, holdDef, holdOfGoal, holdsOf, lakeAt, planOf, regionAt, townDistance, valeSlope, valeSpawns, valeThings, waterAt, type AreaId } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 installRealLand();
 const map = process.argv.includes('--map'), only = process.argv.slice(2).filter((a) => !a.startsWith('--')), P = (n: number): string => `${Math.round(n * 100)}%`.padStart(5);
@@ -19,10 +19,13 @@ for (const id of Object.keys(REGIONS) as (keyof typeof REGIONS)[]) {
     for (const p of plan.places.values()) spots.push({ x: p.outline.x, z: p.outline.z, r: p.hub ? p.outline.r : 35 });
     for (const t of plan.things) spots.push({ x: t.x, z: t.z, r: 0 });
     for (const s of plan.spawns) spots.push({ x: s.x, z: s.z, r: 0 });
+    for (const h of holdsOf(id)) spots.push({ x: h.x, z: h.z, r: h.r });
     for (const t of Object.values(book.tales) as any[]) {
       if (t.kind === 'task') { /* counts as a reason as well */ }
       const g = plan.people.get(t.giver);
       for (const goal of t.goals as any[]) {
+        const hold = holdDef(holdOfGoal(goal) ?? '');
+        if (hold) { goals.push({ x: hold.x, z: hold.z, r: hold.r }); if (g) away.push(Math.hypot(hold.x - g.x, hold.z - g.z)); continue; }
         const place = goal.area ? plan.places.get(goal.area) : null, who = goal.who ? plan.people.get(goal.who) : goal.t === 'talk' ? plan.people.get(t.ender) : null, at = place ? { x: place.outline.x, z: place.outline.z, r: place.hub ? 40 : place.outline.r } : who ? { ...who, r: 20 } : null;
         if (!at) continue;
         if (goal.area) wanted.add(goal.area);
