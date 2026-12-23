@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BIOME_GROWTH, CELL_M, GROWTH, SETS, STUB_LAND, cellScatter, growCell, growthDef, mulberry32, type BiomeId, type GrowthLand, type ScatterProp, type SetId,
+  BIOME_GROWTH, CELL_M, GROWTH, GROWTH_SETS, STUB_LAND, cellScatter, growCell, growthDef, mulberry32, type BiomeId, type GrowthLand, type ScatterProp, type SetId,
 } from '../src/index.ts';
 
 /** Level dry ground of one country. */
@@ -15,7 +15,7 @@ describe('what grows on the continent', () => {
     for (const b of BIOMES) for (const [k, odds, lo = 1, hi = 1] of BIOME_GROWTH[b].kinds) { expect(growthDef(k), `${b} ${k}`).toBeDefined(); expect(odds).toBeGreaterThan(0); expect(lo).toBeLessThanOrEqual(hi); }
     // Few kinds to a country: each is a set of models somebody has to load.
     for (const b of BIOMES) expect(BIOME_GROWTH[b].kinds.length, b).toBeLessThanOrEqual(8);
-    const used = new Set(BIOMES.flatMap((b) => [...BIOME_GROWTH[b].kinds.map((k) => k[0]), ...(BIOME_GROWTH[b].sets ?? []).flatMap(([s]) => SETS[s].lay(mulberry32(3)).map((p) => p[0]))]));
+    const used = new Set(BIOMES.flatMap((b) => [...BIOME_GROWTH[b].kinds.map((k) => k[0]), ...(BIOME_GROWTH[b].sets ?? []).flatMap(([s]) => GROWTH_SETS[s].lay(mulberry32(3)).map((p) => p[0]))]));
     for (const k of Object.keys(GROWTH)) expect(used.has(k as never), `${k} grows nowhere`).toBe(true);
   });
 
@@ -52,13 +52,13 @@ describe('what grows on the continent', () => {
   });
 
   it('lays out things that belong together', () => {
-    for (const id of Object.keys(SETS) as SetId[]) for (let i = 0; i < 20; i++) {
-      const parts = SETS[id].lay(mulberry32(i));
+    for (const id of Object.keys(GROWTH_SETS) as SetId[]) for (let i = 0; i < 20; i++) {
+      const parts = GROWTH_SETS[id].lay(mulberry32(i));
       expect(parts.length, id).toBeGreaterThan(2);
-      for (const [k, x, z, , s] of parts) expect(Math.hypot(x, z) + growthDef(k).r * s, `${id} ${k}`).toBeLessThan(SETS[id].r + 4);
+      for (const [k, x, z, , s] of parts) expect(Math.hypot(x, z) + growthDef(k).r * s, `${id} ${k}`).toBeLessThan(GROWTH_SETS[id].r + 4);
     }
     // One can walk down the middle of a dead dragon.
-    for (let i = 0; i < 20; i++) for (const [k, x, , , s] of SETS.dragon.lay(mulberry32(i))) if (k === 'dragonrib') expect(Math.abs(x) - GROWTH.dragonrib.r * s).toBeGreaterThan(1.4);
+    for (let i = 0; i < 20; i++) for (const [k, x, , , s] of GROWTH_SETS.dragon.lay(mulberry32(i))) if (k === 'dragonrib') expect(Math.abs(x) - GROWTH.dragonrib.r * s).toBeGreaterThan(1.4);
     const bones = Array.from({ length: 81 }, (_, i) => growCell(plain('badlands'), i % 9, Math.floor(i / 9))).flat().filter((p) => p.kind === 'dragonskull');
     expect(bones.length).toBeGreaterThan(0);
   });

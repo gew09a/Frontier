@@ -1,7 +1,7 @@
-import { CLASSES, INTERP_DELAY_MS, RANGE_TOLERANCE, lineOfSightBlocked } from '@frontier/shared';
-import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
+import { CLASSES, INTERP_DELAY_MS, RANGE_TOLERANCE, WEAK_BELOW, lineOfSightBlocked, talentMods, type TargetState } from '@frontier/shared';
+import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import type { Zone } from '../zone.ts';
-import type { Attacker } from './model.ts';
+import { PLAIN_ATTACKER, type Attacker } from './model.ts';
 
 /** Small shared questions about entities. Everything here is a pure read. */
 
@@ -58,12 +58,31 @@ export function hadInSight(zone: Zone, p: PlayerEntity, target: Entity): boolean
 export const crowdFactor = (e: Entity, share: number): number => (e.kind === 'enemy' && e.def.crowd !== undefined ? 1 + e.def.crowd * share * Math.max(0, e.credit.size - 1) : 1);
 
 export function snapshotAttacker(e: Entity): Attacker {
+  const talents = e.kind === 'player' ? talentMods(e.talents).self : null;
   return {
+    ...PLAIN_ATTACKER, owner: e.id, build: e.kind === 'player' ? e.build : null,
     // Guards fight on the players' side.
-    id: e.id, kind: e.kind === 'enemy' ? 'enemy' : 'player', level: e.level, power: e.stats.power, crit: e.stats.crit, done: e.mods.done * crowdFactor(e, 0.5),
-    threat: e.mods.threat * (e.kind === 'player' ? CLASSES[e.classId].threatMult : 1),
-    skill: 1,
+    id: e.id, kind: e.kind === 'enemy' ? 'enemy' : 'player', level: e.level, power: e.stats.power, crit: e.stats.crit + e.mods.crit, done: e.mods.done * crowdFactor(e, 0.5) * (1 + (talents?.done ?? 0)),
+    threat: e.mods.threat * (e.kind === 'player' ? CLASSES[e.classId].threatMult : 1) * (1 + (talents?.threat ?? 0)),
+    mending: 1 + e.stats.spirit,
   };
+}
+
+/** Is this true of somebody right now? */
+export function isIn(e: Entity, state: TargetState): boolean {
+  switch (state) {
+    case 'stunned': return e.mods.stunned;
+    case 'slowed': return e.mods.speed < 1;
+    case 'weak': return e.hp < e.stats.maxHp * WEAK_BELOW;
+    default: for (const a of e.activeAuras) if (a.def.tag === state) return true;
+      return false;
+  }
+}
+/** What an effect is worth against somebody, given what it does more against. */
+export function against(e: Entity, vs: Readonly<Partial<Record<TargetState, number>>> | undefined): number {
+  let k = 1;
+  if (vs) for (const state in vs) if (isIn(e, state as TargetState)) k *= vs[state as TargetState]!;
+  return k;
 }
 
 const found: Entity[] = [];
@@ -71,7 +90,7 @@ const found: Entity[] = [];
 /** Living members of `side` whose body touches the circle, nearest first, at most `max`. */
 export function inCircle(zone: Zone, side: Entity['kind'], x: number, z: number, r: number, max: number): Entity[] {
   // 2 m covers the biggest body radius, which the grid (centres only) does not know about.
-  const hits = zone.grid.query(x, z, r + 2, found).filter((e) => e.kind === side && e.state !== 'dead' && Math.hypot(e.move.x - x, e.move.z - z) <= r + e.radius);
+  const hits = zone.grid.query(x, z, r + 2, found).filter((e) => e.kind === side && e.state !== 'dead' && !isAloft(e) && Math.hypot(e.move.x - x, e.move.z - z) <= r + e.radius);
   if (hits.length > 1) hits.sort((a, b) => Math.hypot(a.move.x - x, a.move.z - z) - Math.hypot(b.move.x - x, b.move.z - z));
   if (hits.length > max) hits.length = max;
   return hits;

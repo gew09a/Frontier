@@ -1,19 +1,40 @@
 import {
-  canEquip, coinText, GOODS, GOOD_IDS, GOOD_STACK, INVENTORY_SIZE, itemPrice, itemWorth, vendorGear, VENDORS,
+  coinText, GOODS, GOOD_IDS, GOOD_STACK, INVENTORY_SIZE, itemPrice, itemWorth, RARITIES, vendorGear, VENDORS,
   type ClassId, type GoodDef, type Goods, type InventoryState, type ItemInstance, type VendorId,
 } from '@frontier/shared';
-import { verdict } from './tooltip.ts';
+import type { Verdict } from './gear.ts';
 
 /** What a merchant has for me. Prices are shared data: the counter shows them before anybody asks. */
 export type Ware =
   | { readonly t: 'good'; readonly id: string; readonly price: number; readonly def: GoodDef }
   | { readonly t: 'gear'; readonly id: string; readonly price: number; readonly item: ItemInstance };
 
-/** Food and draughts first, then gear, the cheap before the dear. */
+const tier = (i: ItemInstance): number => i.ilvl * 10 + RARITIES.indexOf(i.rarity);
+/** Food and draughts first, then gear by its level. */
 export function waresOf(v: VendorId, c: ClassId): Ware[] {
   const goods = VENDORS[v].goods.flatMap((id): Ware[] => { const def = GOODS[id]; return def ? [{ t: 'good', id, price: def.price, def }] : []; });
   const gear = vendorGear(v, c).map((item): Ware => ({ t: 'gear', id: item.uid, price: itemPrice(item), item }));
-  return [...goods, ...gear.sort((a, b) => a.price - b.price)];
+  // By what they are for, and the cheap before the dear within that.
+  return [...goods, ...gear.sort((a, b) => (a.t === 'gear' && b.t === 'gear' ? tier(a.item) - tier(b.item) : 0) || a.price - b.price)];
+}
+
+/** As many as there are number keys. */
+export const PAGE = 9;
+export interface WarePage { readonly name: string; readonly wares: readonly Ware[] }
+/**
+ * A smith has a suit for every few levels. Things of one level and quality stay together, and small shelves share a page, so
+ * that every page can be read at a glance and reached with the number keys.
+ */
+export function pagesOf(wares: readonly Ware[]): WarePage[] {
+  const shelves = new Map<string, Ware[]>();
+  for (const w of wares) { const k = w.t === 'good' ? 'goods' : `${w.item.ilvl}:${w.item.rarity}`, s = shelves.get(k); if (s) s.push(w); else shelves.set(k, [w]); }
+  const pages: Ware[][] = [];
+  for (const s of shelves.values()) for (let i = 0; i < s.length; i += PAGE) { const part = s.slice(i, i + PAGE), last = pages.at(-1); if (last && last.length + part.length <= PAGE) last.push(...part); else pages.push(part); }
+  return pages.map((p) => ({ wares: p, name: nameOf(p) }));
+}
+function nameOf(p: readonly Ware[]): string {
+  const levels = p.flatMap((w) => (w.t === 'gear' ? [w.item.req] : [])), lo = Math.min(...levels), hi = Math.max(...levels), fine = p.every((w) => w.t === 'gear' && w.item.rarity !== 'common');
+  return levels.length === 0 ? 'Provisions' : `${fine ? 'Fine, level' : 'Level'} ${lo === hi ? lo : `${lo} to ${hi}`}`;
 }
 
 type Pockets = Pick<InventoryState, 'coins' | 'goods' | 'bag'>;
@@ -31,9 +52,8 @@ export function buyRefusal(w: Ware, inv: Pockets): string | null {
 }
 
 /** A question before something leaves my bag that I might miss. Null: nobody would. */
-export function sellQuestion(item: ItemInstance, worn: ItemInstance | null, c: ClassId | null): string | null {
-  const better = c !== null && canEquip(item, c) && verdict(item, worn) === 'better';
-  const rare = item.rarity === 'rare' || item.rarity === 'epic';
+export function sellQuestion(item: ItemInstance, verdict: Verdict): string | null {
+  const better = verdict === 'better', rare = item.rarity === 'rare' || item.rarity === 'epic' || item.rarity === 'legendary';
   if (!better && !rare) return null;
   return `Sell ${item.name} for ${coinText(itemWorth(item))}? ${better ? 'It is better than what you wear.' : `It is ${item.rarity}, and you will not see many of those.`}`;
 }

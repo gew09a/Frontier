@@ -1,3 +1,4 @@
+import { MORE_ABILITY_ICONS, MORE_AURA_ICONS } from './abilitiesMore.ts';
 import { at, dot, ground, INK, inked, line, p, poly, star } from './draw.ts';
 
 const CREAM = '#fff3d2', STEEL = '#cfd3d6', STEEL_D = '#8d959e', BRASS = '#e2a94c', BRASS_D = '#a56c2b', WOOD = '#a06a3c', WOOD_D = '#6f4527';
@@ -14,6 +15,7 @@ const kite = (body: string, shade: string, rim: string): string =>
   p(rim, 'M8 10L32 3L56 10C57 35 47 52 32 61C17 52 7 35 8 10z') + p(body, 'M14 15L32 9.500V54C20 46 13.500 33 14 15z') + p(shade, 'M50 15L32 9.500V54C44 46 50.500 33 50 15z');
 
 export const ABILITY_ICONS: Readonly<Record<string, string>> = {
+  ...MORE_ABILITY_ICONS,
   // ── Warrior ────────────────────────────────────────────────────────────────────
   savage_strike: ground('#6b1420', '#a3262c', '#3d0b16')
     + inked(p('#e2323a', 'M6 50C14 40 20 30 23 17C33 24 45 40 47 60C34 62 16 60 6 50z') + p('#ff7a62', 'M13 49C19 41 23 34 25 26C31 32 37 42 39 54C30 55 20 54 13 49z'), 5)
@@ -101,6 +103,7 @@ export const ABILITY_ICONS: Readonly<Record<string, string>> = {
 };
 
 export const AURA_ICONS: Readonly<Record<string, string>> = {
+  ...MORE_AURA_ICONS,
   defensive_stance: ABILITY_ICONS.defensive_stance!,
   frost_nova: ABILITY_ICONS.frost_nova!,
   deep_wound: ABILITY_ICONS.savage_strike!,

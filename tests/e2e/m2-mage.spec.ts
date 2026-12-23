@@ -67,14 +67,18 @@ test.describe.serial('M2 mage', () => {
     await slowed;
   });
 
-  test('Arcane Mend heals me even with an enemy selected, and Shift+4 too', async () => {
+  test('a Hearthkeeper\'s Arcane Mend heals me even with an enemy selected, and with Alt too', async () => {
     await stage(page, 5.2, 6.5, { level: 6 });
+    // Mending comes from a talent, and lands on the first free place of the bar.
+    await page.evaluate(() => window.__GAME_DEBUG__!.dev({ k: 'talentTree', tree: 'hearthkeeper' }));
+    await expect.poll(() => read(page, (d) => d.bar.indexOf('arcane_mend'))).toBeGreaterThanOrEqual(0);
+    const key = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((k) => `Digit${k}`).concat('Minus', 'Equal')[await read(page, (d) => d.bar.indexOf('arcane_mend'))]!;
     await pick(page, 'skirmisher');
     await expect.poll(() => read(page, (d) => d.player!.hp < d.player!.maxHp - 12), { timeout: 20_000 }).toBe(true);
     const self = await me();
     const before = await read(page, (d) => d.player!.hp);
     let t = await mark(page);
-    await page.keyboard.press('Digit4');
+    await page.keyboard.press(key);
     const heal = await waitEvent(page, t, 'a heal', (e) => e.e === 'heal' && e.abil === 'arcane_mend');
     expect(heal.ev).toMatchObject({ src: self, dst: self });
     expect(Number(heal.ev.amt)).toBeGreaterThan(0);
@@ -83,7 +87,7 @@ test.describe.serial('M2 mage', () => {
     expect(await read(page, (d) => d.player!.hp)).toBeGreaterThan(before - hurt - 25);
     expect(await read(page, (d) => d.target?.hostile ?? true)).toBe(true);
     t = await mark(page);
-    await page.keyboard.press('Shift+Digit4');
+    await page.keyboard.press(`Alt+${key}`);
     expect((await waitEvent(page, t, 'a self heal', (e) => e.e === 'heal' && e.abil === 'arcane_mend')).ev.dst).toBe(self);
   });
 

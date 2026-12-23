@@ -219,6 +219,7 @@ const slash = (ramp: RampName, r: number, w: number, roll: number, ms = 190, spa
 const snap = (ramp: RampName, r: number): Seq => [{ k: 'arc', style: 'slash', ramp, stage: [0.2, 2], ms: 150, r: [r * 0.8, r], width: [0.2, 0.08], span: [-0.8, 0.8], roll: 1.3, y: 0.1 }, { k: 'arc', style: 'slash', ramp, stage: [0.2, 2], ms: 150, r: [r * 0.8, r], width: [0.2, 0.08], span: [0.8, -0.8], roll: 1.75, y: -0.1 }];
 /** Trails of plain blows. Teeth close from two sides, claws rake, blades sweep. */
 export const VALE_SWING: Readonly<Record<string, Seq>> = {
+  hound: snap('bone', 1.05), hound_pale: snap('grave', 1.05),
   boar: slash('bone', 1.35, 0.3, 1.25, 210, 1.1), wolf: snap('bone', 1.15), greymaw: snap('bone', 1.75), bear: claws(2.6, 1.1, 'bone', { ms: 240, y: -0.2 }),
   bogling: slash('bone', 1.35, 0.32, 0.6), bogling_caller: slash('brine', 1.2, 0.26, 0.3), mudwallow: [...slash('mud', 3.0, 1.0, 0.25, 320, 1.35), dirt(6, 0.2, { at: 60, along: [4, 8], cone: 0.9 })],
   burrowkin: slash('dust', 1.4, 0.34, -1.1, 200), fusetosser: slash('dust', 1.0, 0.22, 0.4), tallowick: [...slash('wax', 2.7, 0.8, -0.35, 280, 1.3), { k: 'burst', at: 50, shape: 'flame', n: 6, ramp: 'fire', stage: [0.4, 3.4], glow: 1, life: [220, 420], size: [0.1, 0.2], long: 1.8, along: [3, 7], cone: 0.8, drag: 3 }],

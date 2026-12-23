@@ -1,7 +1,7 @@
 import { addThreat, taunt } from '@frontier/shared';
 import { requestState } from '../ai/types.ts';
 import type { EnemyEntity, Entity } from '../entities.ts';
-import type { Zone } from '../zone.ts';
+import { rouse, type Zone } from '../zone.ts';
 import { distance, livingPlayer } from './rules.ts';
 
 /** Reaction time before a pulled enemy moves: long enough to read, short enough to matter. */
@@ -19,6 +19,7 @@ export function addThreatTo(zone: Zone, e: EnemyEntity, playerId: number, amount
   addThreat(e.threat, playerId, amount);
   e.credit.add(playerId);
   if (!fresh) return;
+  rouse(zone, e);
   alert(zone, e, REACT_MS);
   assist(zone, e, playerId);
 }
@@ -49,4 +50,13 @@ export function tauntEnemy(zone: Zone, e: EnemyEntity, playerId: number, ms: num
   if (!canFight(e)) return;
   addThreatTo(zone, e, playerId, 1);
   taunt(e.threat, playerId, zone.now, ms);
+}
+
+/** Whoever is angry at this player forgets all but this share of it. */
+export function calmDown(zone: Zone, playerId: number, share: number): void {
+  for (const e of zone.awake.values()) {
+    const have = e.threat.entries.get(playerId);
+    if (have !== undefined) e.threat.entries.set(playerId, Math.max(1, have * share));
+    if (e.threat.target === playerId) e.threat.forcedUntil = 0;
+  }
 }

@@ -1,7 +1,13 @@
-.hb { position: absolute; left: 50%; bottom: 30px; translate: -50% 0; display: flex; align-items: flex-end; gap: 5px; }
-.hud .hb__slot { position: relative; width: 60px; height: 60px; flex: none; touch-action: manipulation; }
-.hud .hb__slot--auto { width: 50px; height: 50px; margin-right: 7px; }
-.hb__face { position: absolute; inset: 4px; overflow: hidden; background: var(--ink); clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px); }
+/* Two rows of twelve, the second above the first and smaller. --cell is the size of a place in the first. */
+.hb { --cell: 46px; position: absolute; left: 50%; bottom: 29px; translate: -50% 0; display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
+.hb__row { display: flex; align-items: flex-end; gap: 4px; }
+/* Each place stands over the one below it. */
+.hb__row--2 { display: none; gap: 12px; padding-right: 4px; }
+.hb__row--2.is-open { display: flex; }
+.hud .hb__slot { position: relative; width: var(--cell); height: var(--cell); flex: none; touch-action: manipulation; }
+.hud .hb__slot--small { width: 38px; height: 38px; }
+.hud .hb__slot--auto { width: 42px; height: 42px; margin-right: 6px; }
+.hb__face { position: absolute; inset: 3px; overflow: hidden; background: var(--ink); clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px); }
 .hb__art { position: absolute; inset: 0; }
 .hb__frame { position: absolute; inset: 0; background: var(--frame-slot) center / 100% 100% no-repeat; }
 .hb__slot:hover .hb__art { filter: brightness(1.14); }
@@ -12,12 +18,28 @@
 .is-sweeping .hb__sweep { display: block; }
 .is-cooling .hb__sweep { background: conic-gradient(transparent calc(var(--p) * 1turn - 3deg), #ffd27a 0 calc(var(--p) * 1turn), rgb(22 13 28 / .78) 0); }
 .is-cooling .hb__art { filter: saturate(.55); }
-.hb__count { position: absolute; inset: 0; display: grid; place-items: center; font: 700 26px/1 var(--sans); color: #fff; -webkit-text-stroke-width: 4px; }
+.hb__count { position: absolute; inset: 0; display: grid; place-items: center; font: 700 21px/1 var(--sans); color: #fff; -webkit-text-stroke-width: 4px; }
+.hb__slot--small .hb__count { font-size: 17px; }
 
 .hb__key {
-  position: absolute; left: 50%; bottom: -9px; min-width: 23px; height: 20px; padding: 0 5px; translate: -50% 0; font: 700 14px/15px var(--sans); text-align: center;
-  color: var(--on-parch); background: linear-gradient(var(--parch-hi) 0 45%, var(--parch) 45%); border: 2.5px solid var(--ink); border-radius: 3px; -webkit-text-stroke: 0;
+  position: absolute; left: 50%; bottom: -8px; min-width: 19px; height: 17px; padding: 0 4px; translate: -50% 0; font: 700 12.5px/13px var(--sans); text-align: center;
+  color: var(--on-parch); background: linear-gradient(var(--parch-hi) 0 45%, var(--parch) 45%); border: 2px solid var(--ink); border-radius: 3px; -webkit-text-stroke: 0;
 }
+.hb__slot--small .hb__key { bottom: -7px; min-width: 0; height: 15px; padding: 0 3px; font: 700 10.5px/11px var(--sans); }
+.hb__n { position: absolute; right: 3px; top: -3px; font: 700 13px/1 var(--sans); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+
+/* An empty place: only its outline, until something is being carried or arranged. */
+.hb__slot.is-empty .hb__face { background: rgb(27 19 34 / .42); }
+.hb__slot.is-empty .hb__frame { opacity: .4; }
+.hb__slot.is-empty .hb__key { opacity: .5; }
+.hb__slot.is-empty { cursor: default; }
+.is-arranging .hb__slot.is-empty .hb__frame { opacity: .9; }
+.is-arranging .hb__slot.is-empty .hb__face { background: rgb(27 19 34 / .66); }
+.hb__slot.is-over::before { content: ""; position: absolute; inset: -4px; background: #ffd27a; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); }
+.hb__slot.is-held .hb__art { opacity: .3; }
+/* Known no longer, or none of it left in the bag. */
+.is-gone .hb__art { filter: grayscale(1) brightness(.5); }
+.is-gone .hb__frame { background-image: var(--frame-slot-dark); }
 /* Out of range: the key you are about to press turns red. */
 .is-far .hb__key { color: #fff; background: linear-gradient(#ff7a62 0 45%, #d92a1e 45%); -webkit-text-stroke: 2.5px var(--ink); }
 .is-far .hb__art { filter: brightness(.72) saturate(.75); }
@@ -28,28 +50,24 @@
 .hb__ring { position: absolute; inset: -2px; border: 4px solid #fff3b8; opacity: 0; clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); pointer-events: none; }
 
 /* On: stance or auto-attack running. A lit frame that stays lit. */
-.hb__slot.is-on::before, .hb__slot.is-queued::before, .hb__slot.is-hint::before {
-  content: ""; position: absolute; inset: -5px; background: var(--glow, #ffb52e);
+.hb__slot.is-on::before, .hb__slot.is-queued::before, .hb__slot.is-hint::before, .hb__slot.is-boon::before {
+  content: ""; position: absolute; inset: -4px; background: var(--glow, #ffb52e);
   clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
 }
 .is-on { --glow: #ff9a2e; }
 .is-queued { --glow: #fff3d2; }
+/* Something I wear makes the next one better. */
+.is-boon { --glow: #8ff06a; }
+.hb__slot.is-boon .hb__ring { opacity: .9; border-color: #d9ff9a; border-width: 3px; inset: 0; }
 .is-hint { --glow: #ffe23e; }
 .hb__slot.is-hint { animation: hb-hint .3s infinite alternate ease-out; }
 .hb__slot.is-hint::before { inset: -7px; }
 .hud.is-calm .hb__slot.is-hint { animation: none; }
 @keyframes hb-hint { to { translate: 0 -5px; } }
 
-.hb__lock { position: absolute; inset: 4px; display: none; }
-.is-locked .hb__lock { display: block; }
-.is-locked .hb__art { filter: grayscale(1) brightness(.34); }
-.is-locked .hb__frame { background-image: var(--frame-slot-dark); }
-.hb__lock .ic { position: absolute; left: 50%; top: 5px; width: 26px; height: 26px; translate: -50% 0; }
-.hb__lv { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font: 700 12px/1 var(--sans); color: var(--bone); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
-.is-locked .hb__key { opacity: .55; }
 
 /* ── My cast ──────────────────────────────────────────────────────────────── */
-.cb { --c: #ffc154; position: absolute; left: calc(50% - 147px); bottom: 112px; width: 330px; height: 30px; }
+.cb { --c: #ffc154; position: absolute; left: calc(50% - 147px); bottom: 142px; width: 330px; height: 30px; }
 .cb__icon { position: absolute; left: -36px; top: -3px; width: 36px; height: 36px; border: 3px solid var(--ink); }
 .cb__track { position: absolute; inset: 0; overflow: hidden; background: #170f1c; border: 3px solid var(--ink); box-shadow: inset 0 0 0 2px var(--brass-lo); }
 .cb__fill { position: absolute; inset: 0; background: linear-gradient(color-mix(in oklab, var(--c) 55%, #fff) 0 16%, var(--c) 16% 56%, color-mix(in oklab, var(--c) 78%, #1b1322) 56%); box-shadow: 4px 0 0 #fff; will-change: transform; }
@@ -68,11 +86,12 @@
 .xp { position: absolute; left: 50%; bottom: 5px; width: 452px; height: 13px; translate: -50% 0; }
 .xp__bar { --c: #b98bf0; position: absolute; inset: 0; }
 .xp__bar::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgb(27 19 34 / .62) 0 10%); }
-.xp__pop { position: absolute; left: 0; right: 0; bottom: 176px; text-align: center; font: 700 16px/1 var(--sans); color: #d9bbff; pointer-events: none; white-space: nowrap; }
+.xp__pop { position: absolute; left: 0; right: 0; bottom: 184px; text-align: center; font: 700 16px/1 var(--sans); color: #d9bbff; pointer-events: none; white-space: nowrap; }
 
 /* ── Corner menu ──────────────────────────────────────────────────────────── */
 .menu { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 7px; }
 .hud .menu__b { position: relative; width: 42px; height: 42px; border: 9px solid transparent; border-image: var(--frame-wood) 18 fill / 10px stretch; }
 .menu__art { position: absolute; inset: -3px; }
 .menu__b:hover .menu__art { scale: 1.12; }
+.menu__badge { position: absolute; left: -9px; top: -9px; min-width: 20px; height: 20px; padding: 0 4px; font: 700 13px/16px var(--sans); text-align: center; color: #1d0f04; background: linear-gradient(#ffe9a6 0 45%, #f0b43a 45%); border: 2px solid var(--ink); border-radius: 10px; }
 .menu__key { position: absolute; right: -11px; bottom: -12px; font-size: 11px; line-height: 1.25; border-bottom-width: 2px; padding: 0 .25em; }

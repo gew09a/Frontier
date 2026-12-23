@@ -26,7 +26,7 @@ export function talkTo(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
   p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, tales: talesAt(p, d.id), services: servicesOf(p, d) });
 }
 
-export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'abandon' | 'turnin', id: string): void {
+export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'abandon' | 'turnin', id: string, rewardChoice = 0): void {
   if (action === 'abandon') {
     if (!findTale(p, id)) return;
     abandonTale(p, id);
@@ -38,7 +38,7 @@ export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'aban
   // Two people may stand close together: the one it concerns is meant.
   const here = [...zone.npcs.values()].filter((e) => e.person && inReach(p, e)), one = here.find((e) => talesAt(p, e.person!.id).some((o) => o.id === id && o.status === (action === 'accept' ? 'available' : 'ready'))) ?? here[0];
   if (!one) return refuse(p, 'There is no one here to talk to about that.');
-  if (action === 'accept') acceptTale(p, one.person!.id, id); else finishTale(zone, p, one.person!.id, id);
+  if (action === 'accept') acceptTale(p, one.person!.id, id); else finishTale(zone, p, one.person!.id, id, rewardChoice);
   // The dialog is still open: show what is on offer now.
   talkTo(zone, p, one);
 }
@@ -57,8 +57,8 @@ export function serve(zone: Zone, p: PlayerEntity, npc: number, what: Service): 
       return;
     case 'travel':
       if (p.self.combat) return refuse(p, 'Not with that on your heels.');
-      if (!zone.travel) return refuse(p, 'The road to Dawnhold is closed today.');
-      zone.departures.push({ player: p, to: 'frontier', at: null });
+      if (!zone.coach) return refuse(p, 'The road to Dawnhold is closed today.');
+      zone.departures.push({ player: p, to: zone.coach.zone, at: zone.coach.at });
   }
 }
 

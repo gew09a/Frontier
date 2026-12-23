@@ -40,6 +40,8 @@ function dropEverything(zone: Zone, p: PlayerEntity): void {
   p.target = null;
   p.self.auto = false;
   p.bankOpen = null;
+  // The new client knows nothing of a mount, and a rider without a hand on the reins is no better off.
+  p.mount = null;
 }
 
 function standStill(zone: Zone, p: PlayerEntity): void {
