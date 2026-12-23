@@ -5,6 +5,7 @@
 import type * as THREE from 'three';
 import type { Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, PartyCommand, WireDungeon,
+  CivicAct, Fare, TownBook, TownService, WireTask, WireTown,
 } from '@frontier/shared';
 import type { InviteView, PartyView } from './game/party/partyState.ts';
 
@@ -58,6 +59,15 @@ export interface ShopView { readonly npc: number; readonly vendor: VendorId; rea
 /** What lies in my storehouse. A new object after every change. */
 export interface BankView { readonly items: readonly ItemInstance[]; readonly size: number }
 
+/** Settlements of the continent. A new object after every change. */
+export interface TownsView {
+  readonly all: ReadonlyMap<string, WireTown>;
+  /** The book of the one I am asking about; null while I am not. */
+  readonly book: TownBook | null;
+  /** What I have taken off their notice boards. */
+  readonly work: readonly WireTask[];
+}
+
 export interface ClientState {
   readonly connected: boolean;
   readonly zone: ZoneId | null;
@@ -101,6 +111,9 @@ export interface ClientState {
   readonly scenes: ReadonlyMap<string, SceneView>;
   /** Waystones of the continent I have touched, by site id. */
   readonly ways: ReadonlySet<string>;
+  readonly towns: TownsView;
+  /** Id of the settlement I am in: between its houses, not only in its country. Sticky at the edge. */
+  readonly town: string | null;
   /** null while no merchant is serving me. */
   readonly shop: ShopView | null;
   /** Entity id of the trainer who is teaching me; null while none is. Lessons are shared data, what I know is self.known. */
@@ -164,6 +177,8 @@ export interface Intents {
   tool(tale: string, target: number): void;
   /** From the waystone I stand at to another one I know. */
   way(to: string): void;
+  /** Everything about settlements. Answers come as state.towns. */
+  civic(act: CivicAct): void;
   /** Dev: up on a mount, or down from it; without `on` the other way round from now. */
   fly(on?: boolean): void;
   respawn(): void;
@@ -227,6 +242,14 @@ export type ClientEvent =
   /** state.scenes has been replaced; `text` is the news, null when it is over. */
   | { e: 'local:scene'; tale: string; text: string | null }
   /** state.ways has been replaced. `open`: I am asking a waystone to take me somewhere. */
+  /** state.towns has been replaced. `from`: the stage it had, null when I hear of it for the first time; `to` 0: it is gone. */
+  | { e: 'local:towns'; changes: readonly { id: string; from: number | null; to: number }[] }
+  /** state.towns.book has been replaced. `page`: I have asked for it, so open it there. */
+  | { e: 'local:townbook'; page: 'town' | 'work' | null }
+  /** state.towns.work has been replaced. */
+  | { e: 'local:townwork' }
+  /** Somebody in a settlement answered: open the dialog. */
+  | { e: 'local:townfolk'; npc: number; town: string; name: string; title: string; text: string; services: readonly TownService[]; fares: readonly Fare[] }
   | { e: 'local:ways'; open: { npc: number; here: string } | null }
   /** A place on the bar with something to eat or drink in it was used. */
   | { e: 'local:useGood'; entry: string }

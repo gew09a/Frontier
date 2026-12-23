@@ -11,6 +11,7 @@ export * from './threat.ts';
 export * from './shapes.ts';
 export * from './protocol.ts';
 export * from './protocol/worldserver.ts';
+export * from './protocol/cities.ts';
 export type * from './protocol/gear.ts';
 export * from './data/types.ts';
 export * from './data/abilities.ts';

@@ -249,6 +249,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       if (m) bus.emit({ e: 'local:notice', text: m.id === null ? `${m.name} is not here at the moment.` : `${m.name} is too far away.`, kind: 'error' });
     },
     way(to) { send({ t: 'way', to }); },
+    civic(act) { send({ t: 'civic', act }); },
     tool(tale, target) {
       d.local().engage(target, performance.now());
       send({ t: 'tool', tale, target });

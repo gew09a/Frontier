@@ -7,7 +7,7 @@ import { GEAR_HELP, readGearSlash } from './gearSlash.ts';
  */
 export type Slash = { t: 'dev'; cmd: DevCommand } | { t: 'fly'; on: boolean | null } | { t: 'say'; text: string; error?: boolean };
 
-const HELP = '/fly (or F4): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. ' + GEAR_HELP;
+const HELP = '/fly (or F4): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
 const bad = (text: string): Slash => ({ t: 'say', text, error: true });
 
 /** Null: not a command, just something to say. */
@@ -21,8 +21,19 @@ export function readSlash(line: string): Slash | null {
     case 'goto': case 'go': return rest ? { t: 'dev', cmd: { k: 'goto', to: rest.slice(0, 60) } } : bad('Where to? A region or a place: /goto sunscar');
     case 'speed': return rest === '' ? { t: 'dev', cmd: { k: 'speed', factor: 1 } } : n >= 0.1 && n <= 10 ? { t: 'dev', cmd: { k: 'speed', factor: n } } : bad('/speed takes a number from 0.1 to 10');
     case 'level': return Number.isInteger(n) && n >= 1 ? { t: 'dev', cmd: { k: 'level', level: n } } : bad('/level takes a whole number');
+    case 'coins': return Number.isInteger(n) && n > 0 && n <= 1_000_000 ? { t: 'dev', cmd: { k: 'coins', amount: n } } : bad('/coins takes a whole number of copper, a million at most: 10000 is one gold');
     case 'heal': return { t: 'dev', cmd: { k: 'heal' } };
     case 'god': return { t: 'dev', cmd: { k: 'god', on: rest !== 'off' } };
+    case 'town': return readTown(words);
     default: return readGearSlash(name.toLowerCase(), words) ?? bad(`There is no /${name}. /help lists what there is.`);
   }
+}
+
+const TOWN_DEEDS = ['found', 'claim', 'finish', 'remove', 'raid', 'goto', 'stage', 'activity', 'treasury', 'days', 'standing'] as const;
+/** `/town stage 5`, `/town goto Harrowcote`, `/town treasury 200000 Hobfield`: about the one named, or the one I am in, or the nearest. */
+function readTown(words: readonly string[]): Slash {
+  const what = TOWN_DEEDS.find((d) => d === words[0]?.toLowerCase());
+  if (!what) return bad(`/town takes one of: ${TOWN_DEEDS.join(', ')}`);
+  const rest = words.slice(1), n = Number(rest[0]), counted = rest.length > 0 && Number.isFinite(n), id = (counted ? rest.slice(1) : rest).join('_').replace(/[^A-Za-z0-9_:-]/g, '-').slice(0, 64);
+  return { t: 'dev', cmd: { k: 'town', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
 }

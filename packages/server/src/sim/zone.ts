@@ -6,6 +6,7 @@ import { bornWith } from '../world/affixes.ts';
 import type { DungeonId } from '@frontier/shared';
 import type { DungeonLife } from '../world/instances/life.ts';
 import type { LivingWorld } from '../world/living.ts';
+import type { Towns } from '../world/settlements/types.ts';
 import type { RealmLife } from '../world/realm/scenes.ts';
 import type { ValeLife } from '../world/vale/folk.ts';
 import { refreshWire, type EnemyEntity, type Entity, type Journey, type NpcEntity, type PlayerEntity } from './entities.ts';
@@ -96,6 +97,8 @@ export interface Zone {
   realm: RealmLife | null;
   /** What lives where, cell by cell, in a land too big to be alive all at once (see sim/regions.ts). Null everywhere else. */
   life: RegionLife | null;
+  /** Settlements that people make grow. Null everywhere but on the continent. */
+  towns: Towns | null;
   /** `collision` of such a land, which forgets what nobody is near. Null everywhere else. */
   land: LandCollision | null;
   /** Where the coach of Carter Bram goes. Null: nowhere today. */
@@ -128,7 +131,7 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
     // Indoors nobody scrambles anywhere: enemies take the stairs like everybody else.
     key, def, collision, scramble: def.storey !== undefined ? collision : { bounds: collision.bounds, height: collision.height, query: collision.query, ...(collision.water ? { water: collision.water } : {}) }, entities, players: new Map(), enemies, npcs: new Map(), awake: big ? new Map() : enemies, lively: big ? new Map() : entities,
     grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [], fields: [], companions: new Set(),
-    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, dungeon: null, realm: null, life: null, land: def.makeCollision ? collision as LandCollision : null, coach: null, delve: null, sleeps: false, departures: [], faults: [], broken: new Set(),
+    safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, dungeon: null, realm: null, life: null, towns: null, land: def.makeCollision ? collision as LandCollision : null, coach: null, delve: null, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
   };
 }

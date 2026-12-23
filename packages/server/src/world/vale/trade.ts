@@ -4,6 +4,7 @@ import { sendInventory } from '../../sim/combat/loot.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
 import { changePurse, goodsOf } from '../purse.ts';
+import { taxSale } from '../settlements/counter.ts';
 import { personInReach } from './reach.ts';
 
 /** Buying and selling. An item is always in exactly one place, and coins change hands in the same tick. */
@@ -47,6 +48,7 @@ function buyGoods(zone: Zone, p: PlayerEntity, shop: OpenShop, id: string, n: nu
   if (count < 1) return refuse(p, `You cannot carry more than ${GOOD_STACK} of those.`);
   if (short(p, def.price * count)) return;
   p.inv = changePurse(p.inv, -def.price * count, { [id]: count });
+  taxSale(zone, shop.npc, p, def.price * count);
   emitAt(zone, { e: 'loot', items: [], goods: { [id]: count }, from: 'shop' }, p.move.x, p.move.z, p.id);
   sendInventory(p);
 }
@@ -58,6 +60,7 @@ function buyGear(zone: Zone, p: PlayerEntity, shop: OpenShop, uid: string): void
   if (short(p, itemPrice(piece))) return;
   const item = { ...piece, uid: randomUUID() };
   p.inv = changePurse({ ...p.inv, bag: [...p.inv.bag, item] }, -itemPrice(piece));
+  taxSale(zone, shop.npc, p, itemPrice(piece));
   emitAt(zone, { e: 'loot', items: [item], from: 'shop' }, p.move.x, p.move.z, p.id);
   sendInventory(p);
 }

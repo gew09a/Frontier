@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { INVENTORY_SIZE, RANGE_TOLERANCE, rollSpoils, rollTable } from '@frontier/shared';
 import { spoilsBonus } from '../../world/modifiers.ts';
+import { boonsAt } from '../../world/settlements/counter.ts';
 import { changePurse } from '../../world/purse.ts';
 import type { EnemyEntity, PlayerEntity } from '../entities.ts';
 import { emitAt, type Zone } from '../zone.ts';
@@ -15,7 +16,7 @@ export function rollDrops(zone: Zone, e: EnemyEntity, earners: readonly PlayerEn
   const bonus = spoilsBonus(zone, e);
   for (const p of earners) {
     const items = rollTable(e.def.loot, { level: e.level, classId: p.classId, rng: zone.rng, uid: randomUUID, bonus, gear: p.inv.gear });
-    const { coins, goods } = rollSpoils(e.def.spoils, e.level, zone.rng), more = zone.dungeon?.spoils(e, p);
+    const { coins: found, goods } = rollSpoils(e.def.spoils, e.level, zone.rng), coins = Math.round(found * boonsAt(zone, e.move.x, e.move.z).coins), more = zone.dungeon?.spoils(e, p);
     if (more) { items.push(...more.items); for (const g in more.goods) goods[g] = (goods[g] ?? 0) + more.goods[g]!; }
     if (items.length > 0 || coins > 0 || more || Object.keys(goods).length > 0) (e.loot ??= new Map()).set(p.id, { items, coins: coins + (more?.coins ?? 0), goods });
   }

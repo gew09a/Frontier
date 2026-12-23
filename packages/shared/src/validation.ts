@@ -5,6 +5,7 @@ import { dmDirectiveSchema } from './dm.ts';
 import { isReservedName } from './names.ts';
 import type { ClientMsg } from './protocol.ts';
 import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
+import { civicClientSchemas, civicDevSchemas } from './validation/cities.ts';
 import { contentMsgs } from './validation/content.ts';
 import { worldClientSchemas, worldDevSchemas } from './validation/worldserver.ts';
 import { gearDev, gearMsgs } from './validation/gear.ts';
@@ -31,6 +32,7 @@ const command = z.tuple([id, unit, unit, finite.refine((v) => Math.abs(v) < 1000
 const dev = z.discriminatedUnion('k', [
   ...partyDevSchemas,
   ...worldDevSchemas,
+  ...civicDevSchemas,
   z.strictObject({ k: z.literal('scene'), id: z.enum(['briarvale', 'combat_sandbox', 'player_town', 'frontier_skirmish', 'active_siege', 'ai_stronghold']) }),
   z.strictObject({ k: z.literal('teleport'), x: world, z: world }),
   z.strictObject({ k: z.literal('level'), level: z.number().int().min(1).max(MAX_LEVEL) }),
@@ -59,6 +61,7 @@ const dev = z.discriminatedUnion('k', [
 
 export const clientMsgSchema = z.discriminatedUnion('t', [
   ...worldClientSchemas,
+  ...civicClientSchemas,
   z.strictObject({ t: z.literal('join'), token: z.string().max(200).optional(), characterId: z.string().max(64).optional(), name: characterName.optional(), classId: classId.optional() }),
   z.strictObject({ t: z.literal('input'), c: z.array(command).min(1).max(30) }),
   z.strictObject({ t: z.literal('target'), id: id.nullable() }),

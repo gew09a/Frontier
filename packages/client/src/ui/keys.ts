@@ -11,6 +11,7 @@ export const UI_KEYS: readonly { label: string; codes: readonly string[] }[] = [
   { label: 'Talents', codes: ['KeyN'] },
   { label: 'Map', codes: ['KeyM'] },
   { label: 'Quests', codes: ['KeyL'] },
+  { label: 'Settlement', codes: ['KeyU'] },
   { label: 'Chat', codes: ['Enter'] },
   { label: 'Rise again when dead', codes: ['KeyR', 'Enter'] },
   { label: 'Close window, open settings', codes: ['Escape'] },
@@ -24,6 +25,7 @@ export interface KeyTargets {
   /** By window id. While one is open, digits choose in it and Enter acts. */
   dialogs: Readonly<Record<string, Dialog>>;
   map(): void;
+  town(): void;
 }
 
 /**
@@ -31,7 +33,7 @@ export interface KeyTargets {
  * from the outside in: close a window, else let the game stop the cast or drop the target, else
  * open settings.
  */
-export function installKeys(ui: Ui, { chat, death, dialogs, map }: KeyTargets): () => void {
+export function installKeys(ui: Ui, { chat, death, dialogs, map, town }: KeyTargets): () => void {
   const { state } = ui.g, all = Object.values(dialogs);
   const talking = (): Dialog | undefined => { for (const d of all) if (d.open) return d; return undefined; };
   const handle = (e: KeyboardEvent): boolean => {
@@ -62,6 +64,7 @@ export function installKeys(ui: Ui, { chat, death, dialogs, map }: KeyTargets): 
       case 'KeyN': ui.windows.toggle('talents'); return true;
       case 'KeyM': map(); return true;
       case 'KeyL': ui.windows.toggle('log'); return true;
+      case 'KeyU': town(); return true;
       default: return false;
     }
   };
@@ -69,7 +72,7 @@ export function installKeys(ui: Ui, { chat, death, dialogs, map }: KeyTargets): 
     if (!state.connected || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target)) return;
     // Enter on a focused button presses that button.
     if (e.code.endsWith('Enter') && e.target instanceof HTMLButtonElement) return;
-    if (e.repeat ? (['Escape', 'Enter', 'KeyC', 'KeyB', 'KeyI', 'KeyM', 'KeyL', 'KeyP', 'KeyN'].includes(e.code) || (talking() && e.code.startsWith('Digit'))) : handle(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (e.repeat ? (['Escape', 'Enter', 'KeyC', 'KeyB', 'KeyI', 'KeyM', 'KeyL', 'KeyP', 'KeyN', 'KeyU'].includes(e.code) || (talking() && e.code.startsWith('Digit'))) : handle(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
   };
   window.addEventListener('keydown', onKey, true);
   return () => window.removeEventListener('keydown', onKey, true);

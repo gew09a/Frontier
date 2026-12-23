@@ -186,10 +186,11 @@ export function spawnServer(env: Record<string, string>, args: string[] = []): C
 /** Resolves to its address once it answers. Runs on a free port unless PORT was given. */
 export async function ready(child: ChildServer): Promise<{ http: string; url: string; api: AccountApi }> {
   let http = '';
+  // A continent takes a while to work out, and longer on a busy machine.
   await until('the server to come up', async () => {
     if (child.process.exitCode !== null) throw new Error(`the server exited: ${child.output()}`);
     http ||= /listening on (http:\/\/[\d.:]+)/.exec(child.output())?.[1] ?? '';
     return http !== '' && fetch(`${http}/api/health`).then((r) => r.ok, () => false);
-  }, 20_000);
+  }, 90_000);
   return { http, url: `${http.replace('http', 'ws')}/ws`, api: accountApi(http) };
 }

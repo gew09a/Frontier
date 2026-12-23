@@ -14,6 +14,7 @@ import type { PlaceId } from './realm/tale.ts';
 import type { Look, PersonId, Service } from './vale/people.ts';
 import type { ThingId } from './vale/things.ts';
 import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
+import type { CivicClientMsg, CivicDevCommand, CivicServerMsg } from './protocol/cities.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
 import type { TalentClientMsg, TalentDevCommand, TalentEvent, TalentSelf } from './protocol/talents.ts';
 
@@ -30,6 +31,7 @@ export type WireCommand = [number, number, number, number, number, number?];
 
 export type ClientMsg =
   | WorldClientMsg
+  | CivicClientMsg
   | { t: 'join'; token?: string; characterId?: string; /** Ephemeral sandbox only. */ name?: string; classId?: ClassId }
   | { t: 'input'; c: WireCommand[] }
   | { t: 'target'; id: number | null }
@@ -67,6 +69,7 @@ export type SceneId = 'briarvale' | 'combat_sandbox' | 'player_town' | 'frontier
 export type DevCommand =
   | PartyDevCommand
   | WorldDevCommand
+  | CivicDevCommand
   | { k: 'scene'; id: SceneId }
   | { k: 'teleport'; x: number; z: number }
   | { k: 'level'; level: number }
@@ -320,6 +323,7 @@ export interface SnapMsg {
 
 export type ServerMsg =
   | WorldServerMsg
+  | CivicServerMsg
   | { t: 'welcome'; id: number; zone: ZoneId; time: number; tick: number; self: SelfState; you: EntityFull; inv: InventoryState; dev: boolean; ephemeral: boolean }
   /** Moved to another zone or teleported: drop all entities and prediction history. */
   | { t: 'zone'; zone: ZoneId; x: number; z: number; yaw: number }

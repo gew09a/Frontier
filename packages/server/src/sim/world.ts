@@ -14,6 +14,7 @@ import { addStones } from '../world/journeys.ts';
 import { createCopies, doorTo, isDungeon, isFrozen, placeInCopy, rememberPlace, tendCopies, wayOut, type Copies } from '../world/instances/copies.ts';
 import { addEntrances } from '../world/instances/entrances.ts';
 import { createParties, leaveWorldParty, rejoinParty, tendParties, type Parties } from '../world/party/parties.ts';
+import { settleTowns } from '../world/settlements/run.ts';
 import { moveIn, surveyRealm } from '../world/realm/settle.ts';
 import { settleVale } from '../world/vale/folk.ts';
 import { refreshBuild } from '../world/talents.ts';
@@ -45,6 +46,8 @@ export interface WorldOptions {
   dayMs?: number;
   store?: WorldStore;
   snapshot?: WorldSnapshot | null;
+  /** Settlements of the continent are raided from time to time. Off unless somebody wants it. */
+  raids?: boolean;
 }
 
 const DAY_MS = 3_600_000;
@@ -66,8 +69,13 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   const vale = zones.get('briarvale');
   if (vale) settleVale(vale);
   const land = zones.get('continent');
-  // The hubs say where their waystones stand before these are put up, and move in afterwards.
-  if (land) { surveyRealm(); settleAldermark(land); moveIn(land); }
+  // The hubs say where their waystones stand before these are put up, and move in afterwards. Settlements come last: they keep clear of all of them.
+  if (land) {
+    surveyRealm();
+    settleAldermark(land);
+    moveIn(land);
+    settleTowns(land, { store: o.store, snapshot: o.snapshot, living, raids: o.raids ?? false, zones: () => zones.values() });
+  }
   // Whoever starts on the training ground stays there: the bare sandbox is exactly that.
   if (startZone !== sandbox) { addStones(zones); linkAldermark(zones); }
   addEntrances(zones);

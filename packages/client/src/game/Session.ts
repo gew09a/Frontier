@@ -16,6 +16,7 @@ import { createNodeCollision, type NodeCollision } from './nodeCollision.ts';
 import { createDungeonCollision, type DungeonCollision } from './party/dungeonCollision.ts';
 import { applyVitals, partyView } from './party/partyState.ts';
 import type { GameEntity, GameState } from './State.ts';
+import { townGround } from './townGround.ts';
 
 /** A character of a logged-in account, or a throwaway one where nothing is saved. */
 export type JoinRequest = { scene: SceneId | null } & ({ token: string; characterId: string } | { name: string; classId: ClassId });
@@ -235,6 +236,10 @@ export function createSession(d: SessionDeps): Session {
         break;
       }
       case 'places': state.seen = new Set(m.seen); bus.emit({ e: 'local:places' }); break;
+      case 'towns': { const changes = state.setTowns(m); townGround.set(state.towns.all.values()); bus.emit({ e: 'local:towns', changes }); break; }
+      case 'townbook': state.towns = { ...state.towns, book: m.book }; bus.emit({ e: 'local:townbook', page: m.page ?? null }); break;
+      case 'townwork': state.towns = { ...state.towns, work: m.log }; bus.emit({ e: 'local:townwork' }); break;
+      case 'townfolk': bus.emit({ e: 'local:townfolk', npc: m.npc, town: m.town, name: m.name, title: m.title, text: m.text, services: m.services, fares: m.fares ?? [] }); break;
       case 'ways': state.ways = new Set(m.known); bus.emit({ e: 'local:ways', open: m.open ?? null }); break;
       case 'shop': state.shop = m.vendor ? { npc: m.npc, vendor: m.vendor, buyback: m.buyback } : null; bus.emit({ e: 'local:shop' }); break;
       case 'trainer': state.trainer = m.open ? m.npc : null; bus.emit({ e: 'local:trainer' }); break;

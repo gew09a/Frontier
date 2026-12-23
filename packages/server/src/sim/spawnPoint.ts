@@ -1,5 +1,6 @@
 import { NODES, NODE_IDS, VALE_RESPAWNS, nodePoints, planOf, regionAt, resolveCollisions } from '@frontier/shared';
 import { beforeStone, nearestKnown } from '../world/aldermark/ways.ts';
+import { wakeUpAt } from '../world/settlements/counter.ts';
 import type { Zone } from './zone.ts';
 
 const GOLDEN_ANGLE = 2.399963;
@@ -17,7 +18,7 @@ export function spawnPoint(zone: Zone, n: number): { x: number; z: number; yaw: 
 }
 
 /** Where the dead come back: the nearest waystone that is neither in enemy hands nor in ruins. `ways`: those of the continent this character knows. */
-export function respawnPoint(zone: Zone, x: number, z: number, n: number, ways: readonly string[] = []): { x: number; z: number; yaw: number } {
+export function respawnPoint(zone: Zone, x: number, z: number, n: number, ways: readonly string[] = [], home: string | null = null): { x: number; z: number; yaw: number } {
   const { living } = zone;
   if (zone.dungeon) { const c = zone.dungeon.checkpoint; return fanOut(zone, c.x, c.z, c.yaw, n); }
   if (zone.vale) {
@@ -27,6 +28,9 @@ export function respawnPoint(zone: Zone, x: number, z: number, n: number, ways: 
   const stone = zone.life ? nearestKnown(ways, x, z) : undefined;
   // A fire somebody keeps burning may be closer than the last stone one has touched.
   const region = zone.realm ? regionAt(x, z) : null, fires = region ? planOf(region)?.wakes ?? [] : [], fire = fires.reduce<(typeof fires)[number] | null>((a, b) => (!a || Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a), null);
+  // A bed of one's own, or a settlement nearer than either.
+  const away = Math.min(stone ? Math.hypot(stone.x - x, stone.z - z) : Infinity, fire ? Math.hypot(fire.x - x, fire.z - z) : Infinity), bed = zone.towns ? wakeUpAt(zone.towns, home, x, z, away) : null;
+  if (bed) return fanOut(zone, bed.x, bed.z, bed.yaw, n);
   if (fire && (!stone || Math.hypot(fire.x - x, fire.z - z) < Math.hypot(stone.x - x, stone.z - z))) return fanOut(zone, fire.x, fire.z, fire.yaw, n);
   if (stone) { const at = beforeStone(stone); return fanOut(zone, at.x, at.z, at.yaw, n); }
   if (!living) return spawnPoint(zone, n);

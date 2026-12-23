@@ -1,12 +1,14 @@
-import { CONTINENT_BOUNDS as B, REGIONS, REGION_IDS, contRoads, contSites, regionAt, siteName, theLand, waystoneAt, type RegionId, type Site } from '@frontier/shared';
+import { CONTINENT_BOUNDS as B, REGIONS, REGION_IDS, contRoads, contSites, regionAt, siteName, theLand, waystoneAt, type RegionId, type Site, type WireTown } from '@frontier/shared';
 import { landLabour } from '../../../render/env/continent/shared-labour.ts';
 import { div, h, keepFocusOut } from '../../dom.ts';
 import { iconClass } from '../../icons/index.ts';
 import { bearing } from '../../logic/compass.ts';
+import { kindOf, outlook, stageIcon } from '../../logic/towns.ts';
 import { consider } from '../../logic/levels.ts';
 import type { Tracking } from '../../tracking.ts';
 import type { Part, Ui } from '../../ui.ts';
 import { REGION_N, type Chart } from './chart.ts';
+import { createTownsLayer } from './settlements.ts';
 import { createDoings } from './doings.ts';
 import { createVisited } from './visited.ts';
 
@@ -49,6 +51,9 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   const doings = createDoings(ui, tracking, sheet, fog, view, (r) => visited.has(r), (x, z) => { cx = x; cz = z; k = Math.max(k, 0.3); moved = true; });
   const title = div('land__title', side), band = div('land__band', side), blurb = div('mp__blurb', side), list = div('land__list', side);
 
+  let over: WireTown | null = null;
+  const towns = createTownsLayer(ui, sheet, fog, pins, (t) => { over = t; shown = ''; });
+
   // ── The view: a point of the land in the middle, and how close one looks ──
   let k = 0.17, cx = 0, cz = 0, moved = true, chart: Chart | null = null, asked = false, stale = true, shown = '', hovered: RegionId | null = null;
   const marks: Mark[] = [], labels: Label[] = [];
@@ -68,8 +73,11 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       m.el.hidden = !on;
       if (!on) continue;
       m.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      // Where somebody lives by now, the land need not say that somebody could.
+      if (m.s.kind === 'founding' && (state.towns.all.get(m.s.id)?.stage ?? 0) > 0) { m.el.hidden = true; continue; }
       if (m.name) m.name.hidden = k < m.from * NAMED;
     }
+    towns.place(toX, toY, k, inside);
   };
 
   let from: { x: number; y: number } | null = null;
@@ -140,6 +148,9 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     blurb.textContent = !r ? 'Nobody has charted it, and few who tried came back to say why.' : known ? r.blurb : 'You have not been there. The paper is blank, and whoever sold it to you was honest about that.';
     list.replaceChildren();
     if (!r || !known) return;
+    const here = towns.list(r.id);
+    if (here.length) h('h3', 'mp__h', list, { text: 'Settlements' });
+    for (const t of here) { const b = h('button', 'mp__row land__row', list, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${iconClass('nd', stageIcon(t.stage))}`, b); div('mp__name', b, t.name); b.addEventListener('click', () => { cx = t.x; cz = t.z; k = Math.max(k, 0.3); moved = true; }); }
     const busy = doings.quests(list, id!);
     for (const [kind, head] of [['capital', busy ? 'Towns' : ''], ['town', busy && !contSites().some((s) => s.region === id && s.kind === 'capital') ? 'Towns' : ''], ['harbour', ''], ['village', 'Villages'], ['dungeon', 'Places people do not come back from'], ['landmark', 'Worth the walk']] as const) {
       const all = contSites().filter((s) => s.region === id && s.kind === kind);
@@ -150,9 +161,16 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     doings.places(list, id!);
   };
 
+  const drawTown = (t: WireTown): void => {
+    title.textContent = t.name; band.textContent = kindOf(t); band.className = 'land__band';
+    blurb.textContent = outlook(t, state.towns.all);
+    list.replaceChildren();
+    div('mp__blurb', list, t.stage >= 3 ? 'The dashed line is how far its country goes. Click for its book.' : 'Click for its book.');
+  };
+
   for (const e of ['local:tales', 'local:places', 'local:ways', 'level'] as const) ui.on(e, () => { stale = true; });
 
-  let turn = NaN, nextLook = 0, followed = tracking.followed;
+  let turn = NaN, nextLook = 0, followed = tracking.followed, drawn: unknown = null;
   return {
     update(_dt, now) {
       const me = state.me;
@@ -167,9 +185,11 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
         for (const l of labels) { const known = visited.has(l.id), [lo, hi] = REGIONS[l.id].levels; l.el.classList.toggle('is-blank', !known); l.band.textContent = `${lo}–${hi}`; l.band.className = `land__levels con-${consider(lo, me.level)}`; }
         for (const m of marks) m.el.classList.toggle('is-known', state.ways.has(m.s.id));
       }
+      towns.refresh();
+      if (state.towns !== drawn) { drawn = state.towns; moved = true; shown = ''; }
       if (moved) place();
       const id = hovered ?? regionAt(me.x, me.z), key = `${id}`;
-      if (key !== shown) { shown = key; drawSide(id); for (const l of labels) l.el.classList.toggle('is-chosen', l.id === id); }
+      if (key !== shown) { shown = key; if (over) drawTown(over); else drawSide(id); for (const l of labels) l.el.classList.toggle('is-chosen', l.id === id); }
       mine.style.transform = `translate(${toX(me.x).toFixed(1)}px,${toY(me.z).toFixed(1)}px)`;
       const deg = Math.round((bearing(Math.sin(me.yaw), Math.cos(me.yaw)) * 60) / Math.PI) * 3;
       if (deg !== turn) { turn = deg; arrow.style.rotate = `${deg}deg`; }

@@ -11,8 +11,8 @@ import type { Models, Thing } from './models.ts';
  * topple and sink; when one comes from afar everything simply stands there.
  */
 /** Gone from view long before the skyline is, and drawn in full only close by. */
-const SMALL: ReadonlySet<string> = new Set(['campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'war_banner', 'bone_totem', 'cage', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost']);
-const TINY: ReadonlySet<string> = new Set(['training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone']);
+const SMALL: ReadonlySet<string> = new Set(['campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'war_banner', 'bone_totem', 'cage', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'steps', 'low_wall', 'boat', 'crane', 'worksite']);
+const TINY: ReadonlySet<string> = new Set(['training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench']);
 /** Seen as a town from the back of a griffon. */
 const FAR_M = 1700, BIG_M = 1650, PLAIN_M = 1000, SMALL_M = 210, TINY_M = 115;
 
@@ -57,7 +57,8 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
     const kind = (b.look ?? b.kind) as KitId, { w, h } = size(b);
     structureScale(b, scale);
     const [lod, hide] = TINY.has(b.kind) ? [34, TINY_M] : SMALL.has(b.kind) ? [50, SMALL_M] : [92, h > 8 ? BIG_M : PLAIN_M];
-    const t = models.add(kind, b.seed % KIT[kind].variants, b.x, footing(b, w), b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide);
+    const t = models.add(kind, b.seed % KIT[kind].variants, b.x, b.y ?? footing(b, w), b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide);
+    if (b.lean || b.tilt) { t.lean = b.lean ?? 0; t.tilt = b.tilt ?? 0; models.pose(t, 1, 1, 0, 0); }
     standing.add(t); version++;
     return t;
   };

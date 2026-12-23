@@ -9,6 +9,9 @@ export interface Who { id: string; name: string }
 export interface BuiltState { kind: BuildingId; /** Name of the lot it stands on (see plan/). */ lot: string; /** Closed for want of upkeep, or because the place has shrunk. */ shut?: boolean; /** Harmed in a raid: closed until mended. */ harmed?: boolean }
 export interface WorksState { kind: BuildingId; lot: string; /** Milliseconds of work left, and in all. */ left: number; whole: number }
 
+/** Something that was there before the settlement, and stays: it is built around. */
+export interface Keep { x: number; z: number; r: number }
+
 /** One settlement, as it is saved. Everything about its looks follows from id, place, stage and buildings. */
 export interface SettlementState {
   /** The land's own name for a founding site, or `c_…` for one that somebody chartered. */
@@ -16,6 +19,8 @@ export interface SettlementState {
   origin: 'site' | 'charter';
   x: number; z: number; yaw: number;
   region: RegionId;
+  /** What the plan has to leave alone. Not saved: worked out anew at every start, and part of what clients are told. */
+  keeps?: readonly Keep[];
   name: string;
   /** Points in all. Sinks when nobody comes any more. */
   xp: number;

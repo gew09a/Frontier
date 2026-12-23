@@ -148,7 +148,7 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
           const cls = state.classId ?? 'warrior', key = `${s.vendor}:${cls}`;
           if (key !== stockOf) { stockOf = key; stock(s.vendor, cls); }
           if (!win.open && (now > quiet || !was || was.npc !== s.npc)) {
-            const who = PEOPLE[state.entities.get(s.npc)?.meta.who as PersonId] ?? Object.values(PEOPLE).find((p) => p.vendor === s.vendor);
+            const e = state.entities.get(s.npc), who = e?.meta.town ? { name: e.name, title: String(e.meta.title ?? '') } : PEOPLE[state.entities.get(s.npc)?.meta.who as PersonId] ?? Object.values(PEOPLE).find((p) => p.vendor === s.vendor);
             win.setTitle(VENDORS[s.vendor].title);
             by(who ? `${who.name}, ${who.title}` : '');
             chosen = -1; mark();

@@ -2,6 +2,7 @@ import { siteById, siteName, wayById, waystoneAt, waystoneSites, type Site } fro
 import { createNpc, isAloft, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, setOut, type Zone } from '../../sim/zone.ts';
 import { inReach } from '../questGiver.ts';
+import { countDeed } from '../settlements/towns.ts';
 import { AREAS, VALE_BOUNDS } from '@frontier/shared';
 
 /** Waystones of the continent. Whoever has been to one can travel to it from any other, and wakes up at the nearest one when they die. */
@@ -67,6 +68,7 @@ export function runWays(zone: Zone): void {
     for (const p of zone.players.values()) {
       if (Math.abs(p.move.x - at.x) > TOUCH_M || Math.abs(p.move.z - at.z) > TOUCH_M || p.state === 'dead' || isAloft(p) || !learn(p, s.id)) continue;
       tell(p);
+      countDeed(zone, p, 'discovery');
       p.outbox.push({ t: 'notice', text: `${siteName(s)}: this stone knows you now.`, kind: 'zone' });
     }
   }

@@ -31,6 +31,8 @@ export interface ServerConfig {
   simJitterMs: number;
   /** Real milliseconds per game day. */
   dayMs: number;
+  /** Settlements of the continent are raided from time to time. */
+  townRaids: boolean;
   /** Opens the admin API (/api/admin). Null: there is none. */
   adminToken: string | null;
   /** The dungeon master. */
@@ -138,6 +140,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
     simJitterMs: int(env, 'SIM_JITTER_MS', 0, 2000),
     // Dev lives through a week in an evening; the real world takes real days.
     dayMs: 3_600_000 / positive(env, 'GAME_DAYS_PER_REAL_HOUR', production ? 1 / 24 : 1, 10_000),
+    townRaids: flag(env, 'TOWN_RAIDS', false),
     adminToken: env.ADMIN_TOKEN || null,
     dm: {
       everyDays: days(env, 'DM_EVERY_DAYS', production ? 7 : DM_DEFAULTS.everyDays),

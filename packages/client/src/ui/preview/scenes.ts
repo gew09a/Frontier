@@ -6,6 +6,7 @@ import { PARTY_SCENES } from './partyScenes.ts';
 import { LAND_SCENES } from './landScenes.ts';
 import { GEAR_SCENES } from './gearScenes.ts';
 import { SIEGE_SCENES } from './siegeScenes.ts';
+import { TOWN_SCENES } from './townScenes.ts';
 import { TALENT_SCENES } from './talentScenes.ts';
 import { VALE_SCENES } from './valeScenes.ts';
 
@@ -30,6 +31,7 @@ export const SCENES: Record<string, Scene> = {
   ...SIEGE_SCENES,
   ...VALE_SCENES,
   ...PARTY_SCENES,
+  ...TOWN_SCENES,
   ...TALENT_SCENES,
   ...GEAR_SCENES,
   /** Nothing going on: how quiet is quiet? */

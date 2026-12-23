@@ -65,9 +65,30 @@ export class Lots {
     if (!c) return null;
     const r = this.boxAt(c, c.w, c.d), kind = c.kind;
     if (this.fits(r, ROLL[kind])) return this.keep(r, kind, from, c);
-    // Too tight for that: a small house will do.
-    for (const shift of kind === 'house' ? [1.8, -1.8] : [0, 2.7, -2.7]) { const at = { ...c, at: c.at + shift }, n = this.boxAt(at, 7.4, 9.4); if (this.fits(n, ROLL.house)) return this.keep(n, 'house', from, at); }
+    // Too tight for that: a small house will do, a step to the side or further back.
+    const small = kind === 'house' ? c.w - 0.6 : 7.4;
+    for (const push of [0, 1.1]) for (const shift of [0, 2.2, -2.2]) { const at = { ...c, at: c.at + shift }, n = this.boxAt(at, small, 9.2, push); if (this.fits(n, ROLL.house)) return this.keep(n, 'house', from, at); }
     return null;
+  }
+  /** Goes along all streets once more: where a small house still fits, one can be built. Returns how many there may be. */
+  infill(far: number): number {
+    let n = 0;
+    for (const s of this.net.streets) {
+      if (s.start > far * 1.6) continue;
+      const len = lengthOf(s.points), loop = s.points[0] === s.points[s.points.length - 1];
+      for (const side of [1, -1] as const) {
+        if (loop && side === (turnsLeft(s.points) ? 1 : -1)) continue;
+        for (let at = 4.6 + (loop ? 0 : s.half); at < len - 3; at += 3.6) {
+          const key = this.distance(s, at);
+          if (key > far) continue;
+          const c: Candidate = { street: s, side, at, w: 7.8, d: 9.2, kind: 'house', key };
+          if (!this.fits(this.boxAt(c, 7.2, 9.2), ROLL.house)) continue;
+          this.queue.push(c); n++; at += 4.4;
+        }
+      }
+    }
+    if (n > 0) this.queue.sort((a, b) => a.key - b.key);
+    return n;
   }
 
   /** The best place for something of a given size: near the square, on level ground, at a street that is there by then. */
@@ -95,10 +116,10 @@ export class Lots {
 
   private readonly counts = new Map<string, number>();
   private count(kind: string): number { const n = (this.counts.get(kind) ?? 0) + 1; this.counts.set(kind, n); return n; }
-  private boxAt(c: Candidate, w: number, d: number): Rect {
+  private boxAt(c: Candidate, w: number, d: number, push = 0): Rect {
     // The chord of the bend, not its tangent, or corners would stand in the street.
     const { points } = c.street, a = pointOn(points, c.at - w * 0.4), b = pointOn(points, c.at + w * 0.4), m = pointOn(points, c.at), len = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = (-(b.z - a.z) / len) * c.side, nz = ((b.x - a.x) / len) * c.side;
-    const bulge = Math.max(0, (m.x - (a.x + b.x) / 2) * nx + (m.z - (a.z + b.z) / 2) * nz), off = c.street.half + VERGE + bulge + d / 2;
+    const bulge = Math.max(0, (m.x - (a.x + b.x) / 2) * nx + (m.z - (a.z + b.z) / 2) * nz), off = c.street.half + VERGE + bulge + push + d / 2;
     return { x: m.x + nx * off, z: m.z + nz * off, hx: w / 2, hz: d / 2, yaw: Math.atan2(-nx, -nz) };
   }
   fits(r: Rect, roll: number): boolean {

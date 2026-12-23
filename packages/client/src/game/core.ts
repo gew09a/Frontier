@@ -10,6 +10,7 @@ import { createEventBus } from './EventBus.ts';
 import { createIntents } from './Intents.ts';
 import { findInteractable } from './interaction.ts';
 import { keepLandReady } from './landCollision.ts';
+import { townGround } from './townGround.ts';
 import { createLocalPlayer } from './LocalPlayer.ts';
 import { placeEntities } from './placement.ts';
 import { createSession } from './Session.ts';
@@ -130,7 +131,7 @@ export function createCore(o: CoreOptions) {
       const renderTime = clock.at(now) - interp.delay;
       if (state.me) {
         if (state.connected && !session.waiting) {
-          if (state.zone === 'continent') keepLandReady(state.me.x, state.me.z, state.me.vx, state.me.vz);
+          if (state.zone === 'continent') { keepLandReady(state.me.x, state.me.z, state.me.vx, state.me.vz); townGround.work(state.me.x, state.me.z, Math.min(400, elapsed)); }
           o.beforeMove?.(dt);
           local.update(dt, now);
           channel.update();

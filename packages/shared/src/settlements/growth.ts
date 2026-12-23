@@ -15,6 +15,8 @@ export const ACTIVITY = {
   quest: 20, task: 18,
   /** First time somewhere. */
   discovery: 8,
+  /** Walking over ground one has not walked on today. */
+  explore: 1.5,
   delivery: 16,
   /** For whoever makes things, once that exists. */
   craft: 2,

@@ -7,7 +7,7 @@ export interface TrackDef { id: Track; name: string; /** Has to be open. */ need
 
 export const TRACKS: Readonly<Record<Track, TrackDef>> = {
   trade: { id: 'trade', name: 'Trade', needs: 'market', steps: ['Coins from enemies +5%. Coaches and ships cost a quarter less.', 'Coins from enemies +10%. Coaches and ships at half price.', 'Coins from enemies +15%. Coaches and ships are free for citizens.'] },
-  war: { id: 'war', name: 'Arms', needs: 'watch', steps: ['Damage to enemies +2%.', 'Damage to enemies +4%. Guards patrol the roads.', 'Damage to enemies +6%. Guards strike harder.'] },
+  war: { id: 'war', name: 'Arms', needs: 'watch', steps: ['Damage to enemies +2%.', 'Damage to enemies +4%. Guards walk the streets as well.', 'Damage to enemies +6%. Guards strike harder.'] },
   faith: { id: 'faith', name: 'Faith', needs: 'chapel', steps: ['Blessings last twice as long.', 'Blessings last twice as long, and health returns a quarter faster out of combat.', 'Whoever comes back from the dead here comes back blessed.'] },
   lore: { id: 'lore', name: 'Lore', needs: 'drillhall', steps: ['Experience from enemies +3%.', 'Experience from enemies +6%.', 'Experience from enemies +9%.'] },
 };

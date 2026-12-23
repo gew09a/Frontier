@@ -36,7 +36,7 @@ const list: readonly BuildingDef[] = [
   def('watch', 'Watch House', 's', 'watch_house', 4, 6_000, 15, 120, 'More guards, and they look further. Raids meet somebody.', {}),
   def('smithy', 'Smithy', 'm', 'smithy', 4, 8_000, 20, 120, 'Weapons and armour over the counter.', {}),
   def('market', 'Market', 'green', 'market', 4, 7_000, 15, 90, 'Merchants on the square, and a quarter more in taxes.', { people: 5 }),
-  def('chapel', 'Chapel', 'm', 'chapel', 4, 9_000, 25, 120, 'Herbs, and a blessing on whoever asks: 5% more health for half an hour.', {}),
+  def('chapel', 'Chapel', 'm', 'chapel', 4, 9_000, 25, 120, 'Herbs, and a blessing on whoever asks: 5% less damage taken for half an hour.', {}),
   def('drillhall', 'Drill Hall', 'm', 'armory', 4, 10_000, 25, 160, 'Trainers for every calling.', {}),
   def('stables', 'Stables', 'm', 'stables', 4, 9_000, 20, 140, 'A coach to every other place that has stables.', {}),
   def('palisade', 'Palisade', 'ring', 'palisade', 5, 25_000, 45, 260, 'Logs around the town. Raiders have to use the gate, and fewer get in.', { people: 5 }),
@@ -50,4 +50,6 @@ const list: readonly BuildingDef[] = [
   def('spire', 'Great Spire', 'l', 'grand_spire', 7, 900_000, 300, 3_500, 'Seen from half the Aldermark. Its country reaches a fifth further.', { needs: 'seat' }),
 ];
 export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = Object.fromEntries(list.map((b) => [b.id, b])) as Record<BuildingId, BuildingDef>;
+/** "an inn", in the middle of a sentence. */
+export const aThing = (name: string): string => `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name.toLowerCase()}`;
 export const BUILDING_IDS = list.map((b) => b.id);

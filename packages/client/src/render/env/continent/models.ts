@@ -10,7 +10,7 @@ import { KIT, type KitId } from '../kit/structures.ts';
  * first of its kind comes near and given up when nobody has needed it for a while: the whole land
  * has far more kinds than would fit on a card at once, any one place has a dozen.
  */
-export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; mesh: THREE.BatchedMesh | null }
+export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; mesh: THREE.BatchedMesh | null }
 export interface Models {
   readonly object: THREE.Group;
   /** Whether a kind that stands somewhere has no model yet. */
@@ -61,6 +61,7 @@ export function createModels(): Models {
   const pose: Models['pose'] = (t, stretch, spread, sink, tilt) => {
     if (!t.mesh) return;
     M.compose(P.set(t.x, t.y - sink, t.z), Q.setFromEuler(E.set(tilt, t.yaw, tilt * 0.6)), S.set(t.sx * spread, Math.max(0.001, t.sy * stretch), t.sz * spread));
+    if (t.lean || t.tilt) { M.elements[1] += t.lean * t.sx * spread; M.elements[9] += t.tilt * t.sz * spread; }
     t.mesh.setMatrixAt(t.id, M);
   };
   const stand = (b: Batch, t: Thing): void => {
@@ -102,7 +103,7 @@ export function createModels(): Models {
     add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1) {
       let b = batches.get(kind);
       if (!b) { b = { kind, mesh: null, near: [], far: [], room: 0, items: new Set(), used: clock, vertices: 0 }; batches.set(kind, b); queue.push(b); }
-      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, lod, hide, shown: 0, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false };
+      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, lod, hide, shown: 0, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false };
       b.items.add(t); items.add(t); stats.items = items.size;
       if (b.mesh) stand(b, t);
       return t;

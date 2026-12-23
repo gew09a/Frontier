@@ -5,6 +5,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import { grantXp } from '../../sim/combat/progression.ts';
+
 import type { EnemyEntity, PlayerEntity } from '../../sim/entities.ts';
 import { forEach } from '../../sim/faults.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';

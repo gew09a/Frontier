@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { NODE_IDS, initialNodeStates, type NodeId, type NodeOwner, type NodeState, type NodeTier, type StrongholdLevel } from '@frontier/shared';
+import type { TownChange } from '../world/settlements/types.ts';
 import type { WorldSnapshot } from '../world/types.ts';
 import { ConfigError } from '../config.ts';
 import { writeCharacter, type CharacterSave } from './characters.ts';
 import type { Database, Sql } from './database.ts';
 import { sqlState } from './database.ts';
+import { readSettlements, writeSettlements } from './settlements.ts';
 import { readSieges, writeSieges, type SiegeChanges } from './sieges.ts';
 
 /** The world as taken out of the database for running it. */
@@ -17,6 +19,8 @@ export interface WorldSave extends SiegeChanges {
   clockMs: number;
   dayMs: number | null;
   nodes: readonly NodeState[];
+  /** Settlements of the continent, and what people have done for them. */
+  settlements?: TownChange;
   /** How many characters are in the world. */
   online: number;
   /** Characters whose changes belong to the same moment and must not be stored without the nodes, or the other way round. */
@@ -75,10 +79,10 @@ export function createWorldRows(db: Database, log: (line: string) => void = () =
       const missing = NODE_IDS.filter((id) => !nodes.some((n) => n.id === id));
       // Filling the gaps would quietly undo what players built, so a person has to look at it.
       if (missing.length > 0) throw new ConfigError(`the world in the database is damaged: ${missing.length} of ${NODE_IDS.length} nodes are missing (${missing.join(', ')}). Nothing was changed. Restore a backup, or start a new world by emptying "sieges", "world_modifiers", "nodes" and "world_state".`);
-      return { day: w.day, clockMs: w.clock_ms, dayMs: w.day_ms, nodes: nodes.map(fromRow), ...(await readSieges(sql, log)), lease, version: Number(w.save_version), counterBatch: Number(w.counter_batch) };
+      return { day: w.day, clockMs: w.clock_ms, dayMs: w.day_ms, nodes: nodes.map(fromRow), ...(await readSieges(sql, log)), settlements: await readSettlements(sql, log), lease, version: Number(w.save_version), counterBatch: Number(w.counter_batch) };
     }),
 
-    save: ({ lease, version, day, clockMs, dayMs, nodes, online, characters, ...sieges }) => db.tx(async (sql) => {
+    save: ({ lease, version, day, clockMs, dayMs, nodes, settlements, online, characters, ...sieges }) => db.tx(async (sql) => {
       const world = await sql('update world_state set save_version = $2, day = $3, clock_ms = $4, day_ms = $5, online = $6, updated_at = now() where lease = $1 and save_version < $2', [lease, version, day, clockMs, dayMs, online]);
       if (world.count !== 1) return { world: false, characters: [] };
       if (nodes.length > 0) {
@@ -88,6 +92,7 @@ export function createWorldRows(db: Database, log: (line: string) => void = () =
            from ${AS_NODES} where nodes.id = n.id`, [JSON.stringify(nodes.map(toRow))]);
       }
       await writeSieges(sql, sieges);
+      if (settlements) await writeSettlements(sql, settlements);
       const results: WorldSaveResult['characters'] = [];
       for (const c of characters) results.push(await guarded(sql, c));
       return { world: true, characters: results };

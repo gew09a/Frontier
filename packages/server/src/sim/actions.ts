@@ -4,6 +4,7 @@ import { interact } from '../world/interact.ts';
 import { questAction } from '../world/questGiver.ts';
 import { consumeGood } from '../world/purse.ts';
 import { dismount, mountUp } from '../world/riding.ts';
+import { civic } from '../world/settlements/acts.ts';
 import { useTool } from '../world/realm/tools.ts';
 import { learnTalents, respec, setBar } from '../world/talents.ts';
 import { serve, taleAction } from '../world/vale/talk.ts';
@@ -42,6 +43,7 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'sellJunk': sellJunk(zone, p); break;
     case 'train': learn(zone, p, msg.abil); break;
     case 'way': takeWay(zone, p, msg.to); break;
+    case 'civic': civic(zone, p, msg.act); break;
     case 'fly': if (msg.on ?? p.mount === null) mountUp(zone, p); else dismount(zone, p); break;
     case 'useGood': consumeGood(zone, p, msg.id, at); break;
     case 'talents': learnTalents(zone, p, msg.talents); break;

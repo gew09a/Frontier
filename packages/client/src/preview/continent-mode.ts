@@ -8,12 +8,14 @@ import { loadGrounds } from '../render/env/continent/groundPictures.ts';
 import { continentSteps } from '../render/env/continent/index.ts';
 import { updateSeeThrough } from '../render/seeThrough.ts';
 import type { EnvModeContext } from './env-mode.ts';
+import { placeCity } from './city-mode.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import { simulate, spawnUnit } from './simulate.ts';
 
 /**
  * The continent, seen as in the game or from the air.
  *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…][&land=practice][&alone=1][&detail=112][&slow=1]
+ * &city=<x>,<z>,<stage>: a settlement, and the view relative to its square; see city-mode.ts
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
  */
 export async function continentScene({ q, scene, camera, renderer }: EnvModeContext): Promise<void> {
@@ -21,6 +23,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   if (practice) installLand(PRACTICE_LAND); else await ensureLand();
   const fetched = Math.round(performance.now() - tf);
   await loadGrounds();
+  let city = placeCity(q), shown = q.get('city');
   const hurry = (): number => 60, t0 = performance.now(), zone = { ...ZONES.continent, spawn: spot(q) };
   const env = await runSteps(practice || q.has('alone') ? continentSteps(zone, { land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter }) : continentSteps(zone), hurry, () => {}), created = Math.round(performance.now() - t0);
   scene.add(env.object);
@@ -30,9 +33,13 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
 
   function spot(s: URLSearchParams): { x: number; z: number; yaw: number } {
     const at = s.get('at'), site = at ? siteById(at) : undefined, r = at && (REGION_IDS as readonly string[]).includes(at) ? spotIn(at as RegionId) : null;
+    const st = city && s.has('stand') ? city.stand(s.get('stand')!) : null;
+    if (st) return { x: st.x, z: st.z, yaw: st.yaw + (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
+    if (city) return { x: city.x + Number(s.get('x') ?? 0), z: city.z + Number(s.get('z') ?? 0), yaw: (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
     return { x: Number(s.get('x') ?? site?.x ?? r?.[0] ?? -2200), z: Number(s.get('z') ?? site?.z ?? r?.[1] ?? 1300), yaw: (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
   }
   const look = async (s: URLSearchParams): Promise<object> => {
+    if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
     const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, y = contHeight(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
     dayClock.fixed = num('t', 0.42);
     camera.fov = num('fov', 58); camera.near = env.mood.viewNear ?? 0.1; camera.far = env.mood.viewFar ?? 900;

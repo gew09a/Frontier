@@ -13,7 +13,7 @@ import type { TopStack } from './topStack.ts';
 const FULL_MS = 5500;
 
 /** The board that hangs from the compass in Briarvale and on the continent: where I am, and whether I should be. */
-export function createAreaSign(ui: Ui, parent: HTMLElement, stack: TopStack, announcer: Announcer): Part {
+export function createAreaSign(ui: Ui, parent: HTMLElement, stack: TopStack, announcer: Announcer, elsewhere: () => boolean = () => false): Part {
   const { state } = ui.g;
   const el = div('sign sign--area', parent);
   el.hidden = true;
@@ -30,7 +30,8 @@ export function createAreaSign(ui: Ui, parent: HTMLElement, stack: TopStack, ann
       if (state.zone !== 'briarvale' && state.zone !== 'continent') { if (here) { here = false; id = null; shown(false); } return; }
       here = true;
       stack.set('compass', COMPASS_PX);
-      const a = state.area;
+      // In a settlement its own board hangs there.
+      const other = elsewhere(), a = other ? null : state.area;
       if (a !== id) {
         id = a;
         hung = false;
@@ -46,7 +47,7 @@ export function createAreaSign(ui: Ui, parent: HTMLElement, stack: TopStack, ann
           line(PLACES[a].blurb);
         }
       }
-      if (!a) { top('none'); return; }
+      if (!a) { if (!other) top('none'); return; }
       // A discovery is announced a moment after the area has changed.
       if (!hung && announcer.titleUntil > from) { from = announcer.titleUntil; until = until && from + FULL_MS; }
       if (now < from && !hung) { top('none'); return; }

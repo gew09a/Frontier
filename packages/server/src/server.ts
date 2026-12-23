@@ -18,6 +18,7 @@ import { createGateway } from './net/gateway.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
+import { forgetCharacter, saveTowns } from './world/settlements/towns.ts';
 import { startPlanter } from './world/aldermark/planter.ts';
 import { installRealLand } from './world/land.ts';
 import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts';
@@ -65,7 +66,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
     startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, maxSocketsPerAddress: opts.maxSocketsPerAddress ?? MAX_SOCKETS_PER_ADDRESS, devCommands: opts.devCommands ?? !production,
-    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
+    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, townRaids: opts.townRaids ?? false, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
   };
   assertRunnable(config);
   const log = opts.log ?? ((line: string) => console.log(`[server] ${line}`));
@@ -82,7 +83,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   // Without anybody saying so: the frontier for real characters, the training ground where nothing is saved.
   const start = config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
   const world = createWorld(zones, opts.seed ?? Date.now(), startedAt, {
-    start, dayMs: config.dayMs, store: persistence?.world, snapshot: await persistence?.world.load() ?? null,
+    start, dayMs: config.dayMs, store: persistence?.world, snapshot: await persistence?.world.load() ?? null, raids: config.townRaids,
   });
 
   if (config.devCommands) openDelves(world.zones, 'drowned_abbey');
@@ -114,7 +115,13 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const dm = persistence && world.living ? createDungeonMaster({ world: world.living, persistence, providers: [createOpenAiProvider({ key, model, baseUrl }), createMockProvider()], everyDays, log }) : null;
   addApiRoutes(router, {
     persistence, devCommands: config.devCommands, trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale,
-    startZone: world.startZone.def.id, accepting: () => closing === undefined, evict: gateway.evict,
+    startZone: world.startZone.def.id, accepting: () => closing === undefined,
+    evict: (who, code, message) => {
+      gateway.evict(who, code, message);
+      // Deleted: nobody may go on running a town after that.
+      const towns = world.zones.get('continent')?.towns;
+      if (towns && 'characterId' in who && code === 'not_found') forgetCharacter(towns, who.characterId);
+    },
   });
 
   /** A world that cannot get through a tick is no world to play in, and nobody should have to guess why. */
@@ -176,6 +183,8 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     // Everyone leaves first, which hands their final state to the saver; then we wait for it.
     const sockets = gateway.close();
     if (world.living) saveAll(world.living);
+    const towns = world.zones.get('continent')?.towns;
+    if (towns) saveTowns(towns, true);
     const unsaved = await persistence?.close(DRAIN_MS) ?? [];
     if (unsaved.length > 0) log(`NOT SAVED: the latest changes of ${unsaved.join(', ')}`);
     await sockets;

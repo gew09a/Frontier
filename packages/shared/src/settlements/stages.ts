@@ -28,7 +28,7 @@ export interface StageDef {
 }
 
 const stage = (name: string, xp: number, lively: number, reach: number, apart: number, residents: number, houses: number, claim: number, upkeep: number, works: number): StageDef =>
-  ({ name, a: `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name}`, xp, lively, reach, apart, residents, houses, claim, upkeep, works });
+  ({ name, a: `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name.toLowerCase()}`, xp, lively, reach, apart, residents, houses, claim, upkeep, works });
 
 /**
  * One person alone gathers some 250 points in an hour of play (see ACTIVITY), so an evening is worth a hamlet
@@ -41,8 +41,8 @@ export const STAGE_DEFS: readonly StageDef[] = [
   stage('Hamlet', 240, 25, 640, 420, 34, 8, 6_000, 120, 1),
   stage('Village', 1_500, 90, 860, 620, 130, 24, 20_000, 500, 1),
   stage('Town', 8_000, 350, 1_150, 1_050, 460, 62, 80_000, 2_200, 2),
-  stage('City', 40_000, 1_400, 1_550, 2_300, 1_700, 140, 300_000, 8_000, 2),
-  stage('Metropolis', 200_000, 6_000, 2_100, 4_600, 5_200, 250, 1_000_000, 26_000, 3),
+  stage('City', 90_000, 1_400, 1_550, 2_300, 1_700, 140, 300_000, 8_000, 2),
+  stage('Metropolis', 500_000, 6_000, 2_100, 4_600, 5_200, 250, 1_000_000, 26_000, 3),
 ];
 export const stageDef = (s: Stage): StageDef => STAGE_DEFS[s]!;
 export const stageName = (s: Stage): string => STAGE_DEFS[s]!.name;

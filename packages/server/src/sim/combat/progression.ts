@@ -1,6 +1,7 @@
 import { CLASSES, MAX_LEVEL, applyXp, gearStats, playerStats, talentMods, xpForKill, xpToNext } from '@frontier/shared';
 import { shownStats, type EnemyEntity, type PlayerEntity } from '../entities.ts';
 import { refreshBuild } from '../../world/talents.ts';
+import { boonsAt } from '../../world/settlements/counter.ts';
 import { emitAt, type Zone } from '../zone.ts';
 
 /** Recompute stats after gear, level or talents changed. Keeps the health PERCENTAGE, so gear never heals or hurts. */
@@ -34,8 +35,9 @@ export function setLevel(zone: Zone, p: PlayerEntity, level: number): void {
 }
 
 export function grantKillXp(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
+  const lore = earners.length > 0 ? boonsAt(zone, e.move.x, e.move.z).xp : 1;
   for (const p of earners) {
     const rested = p.activeAuras.reduce((k, a) => k * (a.def.xpMult ?? 1), 1);
-    grantXp(zone, p, Math.round(xpForKill(e.def.xp, e.level, p.level, earners.length) * rested), 'kill');
+    grantXp(zone, p, Math.round(xpForKill(e.def.xp, e.level, p.level, earners.length) * rested * lore), 'kill');
   }
 }
