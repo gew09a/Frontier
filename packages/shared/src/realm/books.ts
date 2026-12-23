@@ -6,6 +6,7 @@ import { GLOAMWOOD } from './regions/gloamwood/index.ts';
 import { HIGHMARCH } from './regions/highmarch/index.ts';
 import { HOLLOWDOWN } from './regions/hollowdown/index.ts';
 import { JADEWATER } from './regions/jadewater/index.ts';
+import { RIVEN } from './regions/riven/index.ts';
 import { SALLOWFEN } from './regions/sallowfen/index.ts';
 import { SKERROW } from './regions/skerrow/index.ts';
 import { STORMCROWN } from './regions/stormcrown/index.ts';
@@ -24,5 +25,6 @@ export const BOOKS: readonly RegionContent[] = [
   GLOAMWOOD,
   CINDERLANDS,
   STORMCROWN,
+  RIVEN,
 ];
 export const bookOf = (region: string | null): RegionContent | undefined => BOOKS.find((b) => b.id === region);
