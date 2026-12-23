@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BOOKS, HOLDS, HOLD_KINDS, KILN, REGIONS, REGION_IDS, contRoadDistance, contSites, contSlope, edgeAt, fedBy, holdDef, holdOn, holdsAt, holdsOf, planOf, regionAt, siteName, takenName, uglyIn, waterAt } from '@frontier/shared';
-import { installRealLand } from '../../server/src/world/land.ts';
+import { installRealLand } from '../src/world/land.ts';
 
 beforeAll(() => { installRealLand(); });
 const gap = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
