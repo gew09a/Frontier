@@ -94,7 +94,8 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     cover(x, z, REACH);
     return true;
   };
-  for (const [k, n, x, z, yaw] of old) if (FIND_KINDS[k] && (k !== 'rope' || tied.has(n)) && !shut(x, z) && n <= (parts(k) ?? Infinity) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && sits(k, n, x, z, yaw)) put(k, x, z, n, yaw);
+  // Named ones first: whoever stands on top of another gives way.
+  for (const [k, n, x, z, yaw] of [...old].sort((a, b) => Number(wantedBy.has(`${b[0]}_${b[1]}`)) - Number(wantedBy.has(`${a[0]}_${a[1]}`)))) if (FIND_KINDS[k] && (k !== 'rope' || tied.has(n)) && !shut(x, z) && (k === 'rope' || far(x, z, 60)) && n <= (parts(k) ?? Infinity) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && sits(k, n, x, z, yaw)) put(k, x, z, n, yaw);
 
   prune();
   lines();
