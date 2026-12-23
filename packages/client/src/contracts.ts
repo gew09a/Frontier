@@ -161,6 +161,8 @@ export type ClientEvent =
   | { e: 'local:castEnd'; abil: string; completed: boolean }
   | { e: 'local:target'; id: number | null }
   | { e: 'local:footstep'; id: number; x: number; y: number; z: number }
+  /** A wing has come down once. `def` names the flyer, mount or not; `size` is its height in metres. */
+  | { e: 'local:wingbeat'; id: number; def: string; size: number; x: number; y: number; z: number }
   | { e: 'local:jump' }
   | { e: 'local:land'; speed: number }
   | { e: 'local:zone'; zone: ZoneId }
@@ -229,7 +231,7 @@ export interface CharacterView {
   /** Players: change clothes. What is worn stays on until the new things are ready. `now`: no waiting. */
   setGear?(gear: Readonly<Partial<Record<string, string>>> | null, now?: boolean): void;
   /** Called every frame by the renderer. speed m/s; moveAngle = movement direction relative to facing (radians). */
-  update(dt: number, motion: { speed: number; moveAngle: number; grounded: boolean; vy: number }): void;
+  update(dt: number, motion: { speed: number; moveAngle: number; grounded: boolean; vy: number; /** On its wings, for bodies that have some: beats, banks and glides by itself. */ flying?: boolean }): void;
   getAnchor(name: AnchorName, out: THREE.Vector3): THREE.Vector3;
   dispose(): void;
 }
@@ -242,6 +244,8 @@ export interface CharacterDesc {
   later?: boolean;
   /** Stands on a stage of its own, not in the world: drawn in full however far away the player is. */
   close?: boolean;
+  /** Colour laid over the body; left out, the one of the enemy's definition. */
+  tint?: readonly [hex: string, k: number];
 }
 /** render/characters/index.ts exports `createCharacter: CreateCharacter`. */
 export type CreateCharacter = (desc: CharacterDesc) => CharacterView;

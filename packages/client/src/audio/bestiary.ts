@@ -1,4 +1,5 @@
 import type { SoundDef, SoundName } from './bank.ts';
+import type { Voice } from './beasts.ts';
 import * as R from './recipes/bestiary.ts';
 
 /** The voices of render/characters/registryMonsters.ts: their part of the bank, and who says what. bank.ts and table.ts only spread this in, next to beasts.ts. */
@@ -19,8 +20,6 @@ export const MONSTER_BANK = {
   death_dust: def(R.deathDust, 1.1, -16.5, 3, { takes: 2, reach: 15 }), death_straw: def(R.deathStraw, 0.75, -17, 2, { takes: 2, reach: 15 }), death_ooze: def(R.deathOoze, 0.7, -16.5, 2, { takes: 2, reach: 15 }),
 } as const satisfies Record<string, SoundDef>;
 
-/** What a body is made of, what it says when it notices somebody, is hurt, attacks, dies; how it walks. */
-export interface Voice { hit: SoundName; bark: SoundName | null; death: SoundName; swing: SoundName; /** Instead of a boot on the ground. */ step?: SoundName; /** Now and then, when a blow lands. */ pain?: SoundName; /** One beat of its wings. */ wing?: SoundName; /** From a bigger (below 1) or a smaller chest. */ pitch?: number }
 const v = (hit: SoundName, bark: SoundName | null, pain: SoundName | null, death: SoundName, swing: SoundName, o: { step?: SoundName; pitch?: number } = {}): Voice => ({ hit, bark, death, swing, ...(pain ? { pain } : {}), ...o });
 const paw = { step: 'step_paw' } as const, legs = { step: 'step_skitter' } as const, wet = { step: 'step_wet' } as const;
 const folk = (bark: SoundName, pitch = 1): Voice => v('hit_flesh', bark, 'pain_folk', 'death_enemy', 'swing_light', { pitch });

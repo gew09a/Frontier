@@ -2,6 +2,7 @@ import type { ClassId } from '@frontier/shared';
 import type { AnimSet } from '../animator.ts';
 import { bowAnims } from '../clips/bow.ts';
 import { fistAnims, oneHandAnims, pairAnims, shieldAnims, twoHandAnims, wandAnims } from '../clips/hero.ts';
+import { ridingPose } from '../clips/ride.ts';
 import { staffAnims } from '../clips/staff.ts';
 import type { RigSpec } from '../rig.ts';
 import type { WeaponType } from './contract.ts';
@@ -26,6 +27,6 @@ const cache = new Map<string, AnimSet>();
 export function animsFor(classId: ClassId, grip: Grip): AnimSet {
   const key = `${classId}/${grip}`;
   let a = cache.get(key);
-  if (!a) { a = MAKE[grip](FRAMES[classId].rig); cache.set(key, a); }
+  if (!a) { const { rig } = FRAMES[classId]; a = { ...MAKE[grip](rig), saddle: ridingPose(grip, rig) }; cache.set(key, a); }
   return a;
 }
