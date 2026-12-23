@@ -4,7 +4,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   // ── Iron and bells ──
   ground_spike: { name: 'Loose Earth Spike', verb: 'Knock it in', doing: 'Knocking it in, at arm\'s length', look: 'tally_post', area: 'iron_gate', n: 5, apart: 26, ms: 2200 },
   great_rod: { name: 'The End Rod', verb: 'Take the watch', doing: 'Holding it up', look: 'tally_post', area: 'rod_ridge', n: 1, at: { by: 'rod_camp', toward: 'rod_ridge', share: 0.5, want: 'flat' }, back: 90 },
-  lost_bell: { name: 'Bell, With a Name In It', verb: 'Pick it up by the clapper', doing: 'Not letting it ring', look: 'stolen_crate', area: 'ledges', n: 4, apart: 28, ms: 2200 },
+  lost_bell: { name: 'Bell, With a Name In It', verb: 'Pick it up by the clapper', doing: 'Not letting it ring', look: 'stolen_crate', area: 'drying_ground', n: 1, apart: 28, ms: 2200 },
   // ── The queue ──
   petition: { name: 'Something Somebody Said', verb: 'Catch it', doing: 'Smoothing it out', look: 'seed_sack', area: 'hanging_floors', n: 10, apart: 22 },
   storm_label: { name: 'Hung Storm, Labelled', verb: 'Read the label', doing: 'Turning it to the light', look: 'egg_sac', area: 'hanging_floors', n: 4, apart: 28, ms: 2800 },

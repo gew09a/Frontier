@@ -1,4 +1,4 @@
-import { ask, defend, kill, see, use } from '../../../author.ts';
+import { collect, defend, kill, see, use } from '../../../author.ts';
 import type { TaleDraft } from '../../../draft.ts';
 
 /** Highanvil and the ridge. People who stand where it hits so that it does not hit somebody else. Levels 42 to 45. */
@@ -38,16 +38,23 @@ export const STRUCK: Readonly<Record<string, TaleDraft>> = {
     done: 'Say it again. "Go to somebody you know."\n\nSo it\'s not after us. All those times. It\'s only, it doesn\'t know anybody else.\n\nNine! And I hit it with a shovel once. I feel dreadful.\n\nNo, she\'s not to go anywhere. You tell her to take her coat off. I\'ll come round. I\'ll bring the cups. Nineteen years, and she got them to sit down, and they remembered one thing that she said. I\'ve got two sons and I couldn\'t tell you as much.',
     goals: [see('Dorit told')],
   },
+  a_word: {
+    level: 43, name: 'A Word, Lost', giver: 'odd', ender: 'joss', after: ['touch_ground'], minLevel: 41,
+    text: 'I\'m only once. It was a bad once. We were up a tree, my brother and me. He\'d dared me. It hit the tree, and I came down with a sense of north and a word gone.\n\nIt\'s a short one. I know where it goes. You say it, and then the other fellow says that it\'s all right. I get as far as there, and there\'s a hole.\n\nMarl would know. He was on the next branch. He\'s in the Elderwood now, and he shouts at soldiers. I write every year, and he writes back "SPEAK UP". Well, now he\'s answered, and the crows have had the postbag! It\'s in bits, all over the Iron Gate. Take them to Joss, he reads for me.',
+    wait: 'You\'ll know his hand. It\'s all capitals. He writes like he talks.',
+    done: 'Hold them flat. I\'ll do it out loud, the horse likes a letter.\n\n"ODD. SHORT, IS IT? AND THEN THE OTHER FELLOW SAYS IT\'S ALL RIGHT? IT\'S PUDDING. MARL."\n\nHang on. There\'s something on the back. It\'s tiny. He\'s rubbed it out, only he\'d pressed so hard that you can feel it with your thumb.\n\n"It\'s sorry. I shouldn\'t have dared him. I never found out how loud you say it. DON\'T TELL HIM."\n\nWell. I only read you the front. And he didn\'t hear a thing, did you? He says he didn\'t.',
+    goals: [collect('storm_crow', 4, 'Pieces of a loud letter', 'iron_gate')], pay: { gear: ['neck', 'ring'] },
+  },
   still_shouting: {
-    level: 43, name: 'A Word, Lost', giver: 'odd', after: ['touch_ground'], minLevel: 42, weight: 1.3,
-    text: 'I\'m only once. It was a bad once. We were up a tree, my brother and me. He\'d dared me. It hit the tree, and I came down with a sense of north and a word gone.\n\nYou wouldn\'t think that you\'d miss one. It\'s short. I know where it goes. You say it, and then the other fellow says that it\'s all right. And I get as far as there, and there\'s a hole, and I just stand and look at him.\n\nMarl would know it. He was on the next branch. He trains soldiers in Rootholm, down in the Elderwood, you\'ll hear him from the road. I\'ve written. He writes back "SPEAK UP". Would you ask him to his face?',
-    wait: 'Big man. No indoor voice. You follow the squirrels, they\'re all going the other way.',
-    done: 'Pudding.\n\nPUDDING? "I trod on your foot, pudding"? I know pudding! I\'ve had pudding!\n\nOh, he\'s laughing at me. He\'s sitting in that wood and he\'s laughing.\n\nWhat\'s that face for? Did he say something else? Did he say it quietly? Marl? In your ear?\n\nNo. Don\'t tell me it. If he had to whisper, he\'s not got the hang of it any more than I have. So that\'s the pair of us. That\'s all right, then. You can tell him that, if you\'re passing. Tell him that it\'s all right.',
-    goals: [ask('elderwood:marl', 'Ask Marl in Rootholm', 'IT\'S PUDDING! TELL HIM IT\'S PUDDING! Come here. Closer. It\'s "sorry". It\'s a small one, it means that I shouldn\'t have dared him. I\'ve still got mine, I\'ve had it by me for thirty years, only I never found out how loud you\'re supposed to say it. PUDDING! YOU TELL HIM!')], pay: { gear: ['neck', 'ring'] },
+    level: 43, name: 'Well, What Did He Say?', giver: 'odd', after: ['a_word'], minLevel: 41, weight: 0.4,
+    text: 'It\'s come! Joss walked straight past me with his collar up, so I know that it\'s come. The horse wouldn\'t look at me either.\n\nIs he well? Did he say? Is he still going grey just on the one side?\n\nNo, wait. Let me sit down for it. I\'ve been thirty years without that word, I don\'t want to be standing up when it goes in. Right. That way\'s north. I\'m ready. What is it?',
+    wait: 'Go on. I\'m holding on to the bench.',
+    done: 'Pudding.\n\nPUDDING? "I trod on your foot, pudding"? I know pudding! I\'ve had pudding!\n\nOh, he\'s laughing at me. He\'s sitting in that wood and he\'s laughing.\n\nWhat\'s that face for? Is there something on the back? Has he put it small? MARL has?\n\nNo. Don\'t tell me it. If he had to write it small, he\'s not got the hang of it any more than I have. So that\'s the pair of us. That\'s all right, then. I\'ll write and tell him that it\'s all right.',
+    goals: [see('Odd told')],
   },
   in_bed: {
     level: 44, name: 'In Bed, of a Cold', giver: 'dorit', after: ['four_hours'], minLevel: 42,
-    text: 'We lost Old Ferris on Sunday. Fifteen times it had him. Fifteen, that\'s the record. And he went and died in bed. Of a cold.\n\nWe\'ve told everybody that it was the sixteenth. I\'d be obliged if you\'d say the same.\n\nHe\'s to be let go tomorrow. That\'s what we do, up at the Drying Ground, out east. You wait for a proper wind and then you open the bag, and somebody says where he\'s blowing to. But there\'s harpies sat all along the poles, passing remarks. Clear eight of them off, would you? He was a shy man. He\'d not like to be heckled.',
+    text: 'We lost Old Ferris on Sunday. Fifteen times it had him. Fifteen, that\'s the record. And he went and died in bed. Of a cold.\n\nWe\'ve told everybody that it was the sixteenth. I\'d be obliged if you\'d say the same.\n\nHe\'s to be let go tomorrow. That\'s what we do, up at the Drying Ground, just south-east of the town. You wait for a proper wind and then you open the bag, and somebody says where he\'s blowing to. But there\'s harpies sat all along the poles, passing remarks. Clear eight of them off, would you? He was a shy man. He\'d not like to be heckled.',
     wait: 'And see which way it\'s blowing. He\'d a sister at the coast.',
     done: 'South-west. That\'s not the coast.\n\nDoesn\'t matter. We stood in a row, and Marten said, "He\'s going over the ridge now," and "He\'s going over the Steps." And then he said, "He\'s going down over that village with the washing." And nobody said anything after that.\n\nYou know he did four hours a day, for thirty-one years? They\'ll be shaking him out of their sheets. They\'ll never know what it was. Have some soup.',
     goals: [kill('gale_harpy', 8, 'Harpies seen off', 'drying_ground')], pay: { gear: ['wrists', 'legs', 'head'] },

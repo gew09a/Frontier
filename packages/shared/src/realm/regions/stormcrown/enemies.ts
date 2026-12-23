@@ -14,7 +14,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   hail_ewe: { name: 'Hail Ewe', kind: 'fighter', level: 44, body: 'frost_elemental', scale: 0.8, tint: ['#e8f4ff', 0.4], abilities: ['e_frost_shard', 'e_volley_fire'], school: 'frost', hide: 'stone', carries: 'weather' },
   thunderhead: { name: 'Thunderhead', kind: 'brute', rank: 'elite', level: 45, body: 'storm_elemental', scale: 1.35, tint: [VIOLET, 0.55], abilities: ['e_thunderclap', 'e_eruption', 'e_spark'], school: 'arcane', hide: 'leather', carries: 'weather' },
   spark: { name: 'Spark, Second Form', kind: 'swarm', level: 42, body: 'sprite_swarm', scale: 0.6, tint: [GOLD, 0.5], abilities: ['e_candle_flick'], school: 'arcane', hide: 'bare', carries: 'none' },
-  prefect: { name: 'Prefect', kind: 'caster', rank: 'elite', level: 43, body: 'storm_elemental', scale: 0.9, tint: [GOLD, 0.4], abilities: ['e_spark', 'e_thunderclap'], school: 'arcane', hide: 'bare', carries: 'weather' },
+  prefect: { name: 'Prefect', kind: 'caster', rank: 'elite', level: 42, body: 'storm_elemental', scale: 0.9, tint: [GOLD, 0.4], abilities: ['e_spark', 'e_thunderclap'], school: 'arcane', hide: 'bare', carries: 'weather' },
   // ── Stone that was meant to stay put ──
   scree_walker: { name: 'Scree Walker', kind: 'brute', level: 42, body: 'stone_elemental', scale: 0.75, tint: [SLATE, 0.6], abilities: ['e_rockfall', 'e_heavy_blow'], hide: 'stone', carries: 'stone' },
   fold_wall: { name: 'Fold Wall, Got Up', kind: 'brute', level: 43, body: 'stone_elemental', scale: 0.95, tint: ['#8d8a7c', 0.5], abilities: ['e_ground_slam', 'e_sweep_round'], hide: 'stone', carries: 'stone' },

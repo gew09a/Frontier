@@ -1,4 +1,4 @@
-import { collect, explore, kill, see, use } from '../../../author.ts';
+import { by, collect, explore, kill, see, use } from '../../../author.ts';
 import type { TaleDraft } from '../../../draft.ts';
 
 /** Thunder Steps, in order of arrival. They are not ones to make a fuss. Levels 42 to 45. */
@@ -41,8 +41,8 @@ export const QUEUE: Readonly<Record<string, TaleDraft>> = {
   door: {
     level: 44, name: 'The Door', giver: 'winifred', ender: 'talla', after: ['for_and_against'], minLevel: 42, weight: 0.8,
     text: 'Here is the box. Forty-three complaints, one "will not say", and a pane of glass. It has been put to the vote who is to go, and it was unanimous. You were out.\n\nOne follows the path past where Mr Harbottle stood, and then east, and up. It\'s only a thousand yards or so. One can see the chimney. We have all been looking at that chimney for thirty years.\n\nYou are to knock. If he throws something, please note what. If there is a bell, do ring it only once.',
-    wait: 'A thousand yards or so. I had it measured. By eye.',
+    wait: 'A thousand yards, as the crow flies. It has since been pointed out that you are not one.',
     done: 'The gate? It\'s never locked, love, you\'ve got to lift it. Who are you, then? Is it people? HOW many? For thirty YEARS? In those little houses? We thought it was a village!\n\nOh, the poor loves. Why ever didn\'t they knock?\n\nHANNO! He can\'t hear you, he\'s in with the calves. What\'s this? "Hail, a Tuesday, ten past four, forty-one panes." Oh, I remember that. That was the little one. That was the one he couldn\'t hold.\n\nSit down. You look perished. Do you take cheese?',
-    goals: [explore('near_cloud', 'The gate of the Eyrie, and up to it', { at: { by: 'eyrie', dir: 'w', dist: 40 }, r: 26 }), see('The complaints handed in')], pay: { gear: ['trinket', 'ring'] },
+    goals: [explore('near_cloud', 'Up as far as the gate', { at: by('eyrie'), r: 40 }), see('The complaints handed in')], pay: { gear: ['trinket', 'ring'] },
   },
 };
