@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { CONTINENT, FLYING, ON_FOOT, SWIMMING, collisionForZone, contSlope, mulberry32, waterAt, type CollisionWorld, type SelfMove, type WireCommand } from '@frontier/shared';
+import { CONTINENT, FLYING, installLand, landInstalled, type Land, ON_FOOT, SWIMMING, collisionForZone, REGION_IDS, contSlope, mulberry32, regionAt, waterAt, type CollisionWorld, type SelfMove, type WireCommand } from '@frontier/shared';
 import { climbAngle } from '../src/input/steering.ts';
 import { EntityTrack, type InterpolatedPose } from '../src/net/Interpolation.ts';
 import { Prediction } from '../src/net/Prediction.ts';
 import { readSlash } from '../src/game/slash.ts';
 import { FakeServer, pipe } from './helpers.ts';
+
+/** On the real ground. The files are read by server code, which the client must not be compiled against. */
+const { readLand } = await import(/* @vite-ignore */ new URL('../../server/src/world/land.ts', import.meta.url).href) as { readLand(): Land };
+if (!landInstalled()) installLand(readLand());
 
 const wire = (v: number): number => Math.round(v * 1e5) / 1e5;
 
@@ -35,8 +39,10 @@ function walk(x: number, z: number, frames: number): Walk {
   return w;
 }
 
-/** Cliffs, woods, open country: the feet of the mountains, the great forest, the coast. */
-const STARTS = [[-1530, 900], [1000, 300], [-2700, 200], [-3900, 1200], [1500, -2900], [-1700, 1900], [900, 1500], [-2300, -1500]] as const;
+/** One in every other region: cliffs, woods, dunes, ice, marsh, lava. */
+const STARTS = REGION_IDS.filter((_, i) => i % 2 === 0).map((id) => {
+  for (let i = 0; ; i++) { const t = i * 2.4, r = 60 * Math.sqrt(i), x = Math.sin(t) * r, z = Math.cos(t) * r; if (regionAt(x, z) === id && !waterAt(x, z) && contSlope(x, z) < 0.7) return [x, z] as const; }
+});
 
 /** Rivers deep enough to swim in, and the dry land on both sides of each. */
 const fords = (() => {

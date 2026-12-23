@@ -1,11 +1,12 @@
 import type { Bounds, Collider, MutableCollisionWorld } from '../world.ts';
+import { createDecks, type Deck } from '../settlements/decks.ts';
 import { CELL_M, type WaterAt } from './api.ts';
-import { cellGround, cellIsKnown } from './ground.ts';
+import { cellGround, cellIsKnown, orderCell } from './ground.ts';
 
 /** Room that somebody has taken: whatever grows there is gone. */
 export interface Clearing { x: number; z: number; r: number }
 /** One thing that can change while the game runs: a settlement, a barricade. */
-export interface Built { colliders: readonly Collider[]; clears?: readonly Clearing[] }
+export interface Built { colliders: readonly Collider[]; clears?: readonly Clearing[]; /** Bridges, jetties and quays: what one walks on instead of the ground, dry. */ decks?: readonly Deck[] }
 
 /**
  * Collision for a land that is far too big to keep. What stands in a cell is worked out when somebody
@@ -21,7 +22,8 @@ export interface LandCollision extends MutableCollisionWorld {
   cleared(x: number, z: number, r: number): boolean;
   /**
    * Work out what stands within `r` metres before somebody gets there: at most `budget` cells per call,
-   * nearest first, because planting one takes milliseconds. Returns how many it took. 0: all of it is there.
+   * nearest first, because planting one takes milliseconds. Returns how many were missing, ordered from
+   * a planter ones included (see ground.ts; those cost nothing here and are not counted against the budget). 0: all of it is there.
    */
   warm(x: number, z: number, r: number, budget: number): number;
   /** Call it now and then. What has not been touched during the last `keep` calls is forgotten. Returns how much is left. */
@@ -51,7 +53,9 @@ const reachOf = (c: Collider): number => (c.k === 'circle' ? c.r : Math.hypot(c.
 const cellOf = (v: number): number => Math.floor(v / CELL_M);
 
 export function createLandCollision(o: LandCollisionOptions): LandCollision {
-  const { bounds, height, water, climb, limit = 6000 } = o;
+  const { bounds, climb, limit = 6000 } = o, decks = createDecks();
+  const height = (x: number, z: number): number => Math.max(o.height(x, z), decks.at(x, z));
+  const water = (x: number, z: number): WaterAt | null => { const w = o.water(x, z); return w && decks.at(x, z) >= w.level ? null : w; };
   const x0 = cellOf(bounds.minX) - 1, z0 = cellOf(bounds.minZ) - 1, wide = cellOf(bounds.maxX) + 2 - x0, deep = cellOf(bounds.maxZ) + 2 - z0;
   /** By place, so that asking costs an index and nothing else. */
   const blocks: (Block | undefined)[] = new Array<Block | undefined>(wide * deep).fill(undefined);
@@ -155,16 +159,17 @@ export function createLandCollision(o: LandCollisionOptions): LandCollision {
     bounds, height, water, climb,
     warm(x, z, r, budget) {
       const cx = cellOf(x), cz = cellOf(z);
-      let took = 0;
+      let took = 0, ordered = 0;
       // One further than asked for: a cell cannot be sorted into squares without those around it.
       for (const [dx, dz] of ringsOf(Math.ceil(r / CELL_M) + 1)) {
         if (took >= budget) break;
         const i = indexOf(cx + dx, cz + dz);
         if (i < 0 || lists.has(i) || cellIsKnown(cx + dx, cz + dz)) continue;
+        if (orderCell(cx + dx, cz + dz)) { ordered++; continue; }
         cellGround(cx + dx, cz + dz);
         took++;
       }
-      return took;
+      return took + ordered;
     },
     query(x, z) {
       const bx = Math.floor(x / BUCKET), bz = Math.floor(z / BUCKET), cx = Math.floor(bx / PER_CELL), cz = Math.floor(bz / PER_CELL);
@@ -180,6 +185,7 @@ export function createLandCollision(o: LandCollisionOptions): LandCollision {
     },
     put(key, next) {
       const old = built.get(key), touched = new Set<number>();
+      decks.set(key, next?.decks);
       if (old) for (const i of cellsOf(old)) touched.add(i);
       if (next) { built.set(key, next); for (const i of cellsOf(next)) touched.add(i); } else built.delete(key);
       const now = next ? new Set(cellsOf(next)) : null;

@@ -3,6 +3,7 @@ import { SCHOOL_RAMP } from '../core/ramps.ts';
 import type { Seq } from '../core/stage.ts';
 import { ENEMY_FX } from './enemy.ts';
 import { PLAYER_FX } from './player.ts';
+import { landOf, REALM_FX } from './realm.ts';
 import { VALE_FX } from './vale.ts';
 import type { AbilityFx, BoltStyle, CastFx } from './types.ts';
 
@@ -38,7 +39,13 @@ const cache = new Map<string, AbilityFx | undefined>();
 export function fxFor(abil: string): AbilityFx | undefined {
   if (cache.has(abil)) return cache.get(abil);
   const def = ABILITIES[abil] ?? ENEMY_ABILITIES[abil];
-  const fx = PLAYER_FX[abil] ?? ENEMY_FX[abil] ?? VALE_FX[abil] ?? (def ? fallback(def) : undefined);
+  let fx = PLAYER_FX[abil] ?? ENEMY_FX[abil] ?? VALE_FX[abil];
+  if (!fx && def) {
+    // An author may give one of the shared abilities another name and other numbers: it is told by what it is built from.
+    const of = (def as { like?: string }).like ?? abil;
+    const land = landOf(def as Parameters<typeof landOf>[0]);
+    fx = { ...fallback(def), ...(land ? { land } : {}), ...REALM_FX[of] };
+  }
   cache.set(abil, fx);
   return fx;
 }

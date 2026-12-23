@@ -7,7 +7,13 @@ import { PAL } from './palette.ts';
  * are tints around mid-grey: colour stays with the paint, the surface adds grain, dirt and bumps.
  * Made by scripts/surfaces/make.py. If they cannot be loaded, everything is drawn plain.
  */
-export const SURFACES = ['stone', 'brick', 'timber', 'bark', 'plaster', 'thatch', 'slate', 'cloth', 'metal', 'earth', 'turf', 'cobble', 'leaf', 'bone'] as const;
+export const SURFACES = [
+  'stone', 'brick', 'timber', 'bark', 'plaster', 'thatch', 'slate', 'cloth', 'metal', 'earth', 'turf', 'cobble', 'leaf', 'bone',
+  // The continent's own, made by scripts/surfaces/wild.py and kept in files of their own.
+  'snow', 'ice', 'sand', 'lava', 'moss', 'redrock', 'salt', 'scree', 'mud',
+] as const;
+/** How many layers come out of the first pair of files. */
+const FIRST = 14;
 export type Surface = (typeof SURFACES)[number] | 'none';
 
 /** Metres one picture covers, how deep its bumps are in metres, how strongly it colours, how it shines when wet. */
@@ -15,13 +21,20 @@ const LOOK: Record<(typeof SURFACES)[number], readonly [tile: number, depth: num
   stone: [3.2, 0.085, 1.1, 0.35], brick: [2.6, 0.05, 1.15, 0.3], timber: [1.5, 0.014, 1.15, 0.16], bark: [1.5, 0.05, 1.1, 0.12], plaster: [3.0, 0.016, 1.0, 0.08],
   thatch: [2.4, 0.045, 1.1, 0.05], slate: [2.0, 0.03, 1.15, 0.6], cloth: [1.3, 0.012, 1.0, 0], metal: [1.6, 0.008, 1.0, 1.0], earth: [2.6, 0.045, 1.0, 0.4],
   turf: [2.2, 0.05, 0.95, 0.1], cobble: [2.8, 0.05, 1.1, 0.5], leaf: [1.7, 0.05, 0.9, 0.1], bone: [1.2, 0.012, 1.0, 0.2],
+  snow: [4.2, 0.09, 0.8, 0.25], ice: [4.5, 0.05, 1.1, 1.3], sand: [3.4, 0.045, 0.9, 0], lava: [3.4, 0.14, 1.15, 0.45], moss: [1.6, 0.06, 1.0, 0.1], redrock: [4.6, 0.16, 1.0, 0.08], salt: [3.6, 0.06, 1.0, 0.3], scree: [3.0, 0.12, 1.05, 0.25], mud: [2.6, 0.05, 1.05, 0.3],
 };
 
-/** Pictures of foliage with holes in it, for flat cards. The order is that of make.py. */
-export const CARDS = ['broadleaf', 'conifer', 'twigs', 'tussock', 'canopy'] as const;
+/** Pictures of foliage with holes in it, for flat cards. The order is that of make.py, then that of wild_cards.py. */
+export const CARDS = [
+  'broadleaf', 'conifer', 'twigs', 'tussock', 'canopy',
+  'palm', 'umbrella', 'thorn', 'snowfir', 'blossom', 'frond', 'bamboo', 'hanging', 'kelp', 'fan', 'plume', 'wildflower', 'bigleaf', 'heather', 'bells', 'spire', 'clover', 'litter', 'bough', 'berries', 'needles',
+] as const;
+const FIRST_CARDS = 5;
 export type Card = (typeof CARDS)[number];
 /** What a vertex says instead of a surface when it belongs to a card. */
 export const CARD_LAYER = SURFACES.length + 1;
+/** The same, with a second colour for whatever is brightest in the picture: snow, petals, glowing caps. */
+export const BLOOM_LAYER = CARD_LAYER + 1;
 
 /** 0 is none: the value a mesh without the attribute has. */
 export const surfaceId = (s: Surface): number => (s === 'none' ? 0 : SURFACES.indexOf(s) + 1);
@@ -90,14 +103,20 @@ async function pixels(url: string, width: number, height: number): Promise<Uint8
 /** Slopes between neighbouring pixels, up to this many eighths of the full height per pixel. */
 export const SLOPE_RANGE = 0.35;
 
-async function load(): Promise<void> {
-  const [colour, height, cards] = await Promise.all([
-    pixels(new URL('./surfaces/colour.webp', import.meta.url).href, SIZE, SIZE * LAYERS), pixels(new URL('./surfaces/height.webp', import.meta.url).href, SIZE, SIZE * LAYERS),
-    // Cover on the left, brightness on the right.
-    pixels(new URL('./surfaces/cards.webp', import.meta.url).href, SIZE * 2, SIZE * CARDS.length),
-  ]);
+/** Two pictures of layers, one below the other. The second may be missing. */
+async function pair(a: string, na: number, b: string, nb: number, width: number): Promise<Uint8ClampedArray> {
+  const [p, q] = await Promise.all([pixels(a, width, SIZE * na), nb > 0 ? pixels(b, width, SIZE * nb) : null]);
+  if (!q) return p;
+  const out = new Uint8ClampedArray(p.length + q.length);
+  out.set(p); out.set(q, p.length);
+  return out;
+}
+
+/** Colour and height pictures, one layer below the other, as the two textures shaders read: tint with height, slopes with openness. `more`: a second pair with the remaining layers. */
+export async function surfaceArrays(colourUrl: string, heightUrl: string, layers: number, more?: { colour: string; height: string; from: number }): Promise<{ tint: THREE.DataArrayTexture; bump: THREE.DataArrayTexture }> {
+  const first = more?.from ?? layers, [colour, height] = await Promise.all([pair(colourUrl, first, more?.colour ?? '', layers - first, SIZE), pair(heightUrl, first, more?.height ?? '', layers - first, SIZE)]);
   const tint = new Uint8Array(colour), bump = new Uint8Array(colour.length), M = SIZE - 1;
-  for (let l = 0; l < LAYERS; l++) {
+  for (let l = 0; l < layers; l++) {
     const base = l * SIZE * SIZE, at = (x: number, y: number): number => height[(base + (y & M) * SIZE + (x & M)) * 4]! / 255;
     for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
       const i = (base + y * SIZE + x) * 4, h = at(x, y), dx = (at(x + 1, y) - at(x - 1, y)) / 2, dy = (at(x, y + 1) - at(x, y - 1)) / 2;
@@ -108,15 +127,25 @@ async function load(): Promise<void> {
       bump[i + 2] = Math.max(70, Math.min(255, 255 - Math.max(0, around - h) * 420));
       bump[i + 3] = 255;
     }
-    // Fourteen of these in one go would be a third of a second without a picture.
+    // All of these in one go would be half a second without a picture.
     await new Promise((r) => { setTimeout(r, 0); });
   }
+  return { tint: arrayTexture(tint, SIZE, layers), bump: arrayTexture(bump, SIZE, layers) };
+}
+
+async function load(): Promise<void> {
+  const [{ tint, bump }, cards] = await Promise.all([
+    surfaceArrays(new URL('./surfaces/colour.webp', import.meta.url).href, new URL('./surfaces/height.webp', import.meta.url).href, LAYERS,
+      { colour: new URL('./surfaces/colour-wild.webp', import.meta.url).href, height: new URL('./surfaces/height-wild.webp', import.meta.url).href, from: FIRST }),
+    // Cover on the left, brightness on the right.
+    pair(new URL('./surfaces/cards.webp', import.meta.url).href, FIRST_CARDS, new URL('./surfaces/cards-wild.webp', import.meta.url).href, CARDS.length - FIRST_CARDS, SIZE * 2),
+  ]);
   const sprays = new Uint8Array(SIZE * SIZE * CARDS.length * 2);
   for (let i = 0, y = 0; y < SIZE * CARDS.length; y++) for (let x = 0; x < SIZE; x++, i += 2) { sprays[i] = cards[(y * SIZE * 2 + SIZE + x) * 4]!; sprays[i + 1] = cards[(y * SIZE * 2 + x) * 4]!; }
   const old = [surfaceUniforms.uSurfTint.value, surfaceUniforms.uSurfBump.value, surfaceUniforms.uCards.value];
   surfaceUniforms.uCards.value = arrayTexture(sprays, SIZE, CARDS.length);
   surfaceUniforms.uCards.value.wrapS = surfaceUniforms.uCards.value.wrapT = THREE.ClampToEdgeWrapping;
-  surfaceUniforms.uSurfTint.value = arrayTexture(tint, SIZE); surfaceUniforms.uSurfBump.value = arrayTexture(bump, SIZE);
+  surfaceUniforms.uSurfTint.value = tint; surfaceUniforms.uSurfBump.value = bump;
   for (const t of old) t.dispose();
 }
 
@@ -155,10 +184,11 @@ float sGloss = 0.0;
 vec3 surfTint( vec3 c, int l ) { return pow( max( c * 2.0, vec3( 0.02 ) ), vec3( SURF_COLOUR[ l ] * 1.25 ) ); }
 
 /** One foliage card at uv, cell. Brightness around 1, and what is left of the pixel: far away the holes between leaves close, so the edge moves with the size. */
-vec2 cardAt( vec3 uvc ) {
+vec3 cardAt( vec3 uvc ) {
   vec2 t = texture( uCards, uvc ).rg, size = fwidth( uvc.xy ) * 512.0;
   float blurred = clamp( log2( max( max( size.x, size.y ), 1.0 ) ) / 5.0, 0.0, 1.0 );
-  return vec2( 0.45 + 1.1 * t.r, t.g - mix( 0.5, 0.26, blurred ) );
+  // The last one: how much of this is petal, snow or cap.
+  return vec3( 0.45 + 1.1 * t.r, t.g - mix( 0.5, 0.26, blurred ), smoothstep( mix( 0.70, 0.50, blurred ), mix( 0.80, 0.72, blurred ), t.r ) );
 }
 
 /** Seen from straight above, for ground: p is world xz in metres, k scales the picture (2 = twice as big). */

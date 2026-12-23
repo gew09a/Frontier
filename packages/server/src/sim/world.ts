@@ -10,6 +10,7 @@ import { claimRewards } from '../world/siegeRewards.ts';
 import { canLeave } from '../world/reach.ts';
 import { linkAldermark, settleAldermark } from '../world/aldermark/settle.ts';
 import { addStones } from '../world/journeys.ts';
+import { moveIn, surveyRealm } from '../world/realm/settle.ts';
 import { settleVale } from '../world/vale/folk.ts';
 import { beginInVale, refreshKnown } from '../world/vale/training.ts';
 import type { WorldSnapshot, WorldStore } from '../world/types.ts';
@@ -56,7 +57,8 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   const vale = zones.get('briarvale');
   if (vale) settleVale(vale);
   const land = zones.get('continent');
-  if (land) settleAldermark(land);
+  // The hubs say where their waystones stand before these are put up, and move in afterwards.
+  if (land) { surveyRealm(); settleAldermark(land); moveIn(land); }
   // Whoever starts on the training ground stays there: the bare sandbox is exactly that.
   if (startZone !== sandbox) { addStones(zones); linkAldermark(zones); }
   return { zones, tick: 0, now, startZone, living };

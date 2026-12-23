@@ -6,11 +6,12 @@ import { hashString, mulberry32, type Rng } from '../rng.ts';
 import type { PersonId } from '../vale/people.ts';
 import type { ThingId } from '../vale/things.ts';
 import type { PlaceRow, RegionContent } from './author.ts';
+import { broughtPlan, packPlan, unpackPlan, written, type BakedPlan } from './bake.ts';
 import { bookOf } from './books.ts';
 import { piecesOf, roomOf } from './camps.ts';
 import type { At, CampLook, Want } from './draft.ts';
 import { dry, fits, landKey, seek, siteNamed, sitesOf, surveyOf, unevenness, wants, type Spot } from './ground.ts';
-import { layOutHub, sizeOf, type Door, type HubPlan } from './hubs.ts';
+import { HUB_R, layOutHub, sizeOf, type Door, type HubPlan } from './hubs.ts';
 import type { RealmId } from './ids.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
 import type { PlaceId } from './tale.ts';
@@ -38,6 +39,10 @@ export interface RegionPlan {
   guards: readonly Door[]; villagers: readonly Spot[]; chests: readonly Door[];
   /** Where the dead wake up. */
   wakes: readonly Door[];
+  /** Hubs that stand on ground nobody had a name for, as sites of their own, with a waystone like every other. */
+  sites: readonly Site[];
+  /** Site → where its waystone stands, now that there is a hub round it. */
+  stones: Readonly<Record<string, Door>>;
   /** No enemy enters: hubs, and a few steps round everybody who lives outside one. */
   safe: readonly SafeSpot[];
   /** Nothing grows here. */
@@ -53,10 +58,14 @@ export function planOf(region: RegionId): RegionPlan | null {
   if (known) return known;
   const book = bookOf(region);
   if (!book) return null;
-  const plan = settle(book);
+  // Worked out here or brought along, it goes through the same hands and comes out the same to the millimetre.
+  const plan = broughtPlan(book) ?? freshPlan(book);
   plans.set(region, plan);
   return plan;
 }
+
+/** Worked out anew, whatever has been brought along. */
+export const freshPlan = (book: RegionContent): RegionPlan => unpackPlan(JSON.parse(written(packPlan(settle(book)))) as BakedPlan, book);
 
 /** Hostile groups keep this far from people and from where the dead wake up. */
 const PEACE = 21;
@@ -72,6 +81,8 @@ export function createLocator(book: RegionContent, complain: (text: string) => v
     if (known) return known;
     const own = draft.hubs[name]?.at ?? draft.areas[name]?.at, s = own ? undefined : siteNamed(id, name);
     if (s) return s;
+    // A hub may be called what the site it stands on is called.
+    if (busy.has(name)) { const same = siteNamed(id, name); if (same) return same; }
     if (!own || busy.has(name)) { complain(own ? `"${name}" lies by itself: its place leads back to it` : `nobody knows a place called "${name}"`); return surveyOf(id)?.middle ?? { x: 0, z: 0 }; }
     busy.add(name);
     const spot = find(own);
@@ -95,7 +106,7 @@ export function createLocator(book: RegionContent, complain: (text: string) => v
 
 function settle(book: RegionContent): RegionPlan {
   const { id: region, draft } = book, complaints: string[] = [], complain = (t: string): void => { complaints.push(t); }, find = createLocator(book, complain);
-  const structures: Structure[] = [], clearings: Clearing[] = [], spawns: RealmSpawn[] = [], people = new Map<PersonId, Door>(), things: PlacedThing[] = [], wakes: Door[] = [], safe: SafeSpot[] = [], guards: Door[] = [], villagers: Spot[] = [], chests: Door[] = [];
+  const structures: Structure[] = [], clearings: Clearing[] = [], spawns: RealmSpawn[] = [], people = new Map<PersonId, Door>(), things: PlacedThing[] = [], wakes: Door[] = [], sites: Site[] = [], stones: Record<string, Door> = {}, safe: SafeSpot[] = [], guards: Door[] = [], villagers: Spot[] = [], chests: Door[] = [];
   const places = new Map<string, Place>();
   /** What must not stand on top of each other, and how much room each wants. */
   const taken: Clearing[] = [];
@@ -105,13 +116,15 @@ function settle(book: RegionContent): RegionPlan {
 
   // ── Hubs, then areas: an area may lie by a hub, and a hub by an area ──
   for (const [name, h] of Object.entries(draft.hubs)) {
-    const id: RealmId = `${region}:${name}`, spot = find.find(h.at), site = find.site(h.at.by), exact = site && Math.hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: { town: 60, village: 40, camp: 18 }[h.kind] }, plan = layOutHub(id, h, exact);
+    const id: RealmId = `${region}:${name}`, spot = find.find(h.at), site = find.site(h.at.by), exact = site && Math.hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: HUB_R[h.kind] }, plan = layOutHub(id, h, exact);
     places.set(id, { row: book.places[id]!, outline: { ...outlineOf(id, plan.square, plan.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan });
     structures.push(...plan.structures); guards.push(...plan.guards); villagers.push(...plan.villagers);
+    if (exact.id === id) sites.push({ id, kind: h.kind === 'camp' ? 'camp' : 'village', region, x: plan.square.x, z: plan.square.z, yaw: plan.stone.yaw, r: Math.round(plan.r), name: h.name });
+    stones[exact.id] = plan.stone;
     if (plan.chest) chests.push(plan.chest);
     wakes.push(plan.wake); safe.push({ ...plan.square, r: plan.r + 7, town: true });
     // In a town nothing grows but what was planted. In a village trees stand between the houses.
-    clear(plan.square.x, plan.square.z, h.kind === 'town' ? plan.r + 3 : 14, plan.r + 12);
+    clear(plan.square.x, plan.square.z, h.kind === 'town' || h.kind === 'city' ? plan.r + 3 : 14, plan.r + 12);
     for (const s of plan.structures) { const f = sizeOf(s.kind, s.s); clearings.push({ x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 2 }); }
     if (plan.doors.size === 0) complain(`hub "${name}": nothing could be built there`);
     for (const want of new Set(h.build)) { const [kind, n = '1'] = want.split('*'), have = plan.structures.filter((s) => s.kind === kind).length; if (have < Number(n)) complain(`hub "${name}": room for ${have} of ${n} ${kind}`); }
@@ -148,7 +161,7 @@ function settle(book: RegionContent): RegionPlan {
     }
     clear(at.x, at.z, pieces.length ? Math.min(12, roomOf(pieces)) : 3, Math.max(keep, roomOf(pieces)));
   };
-  const freeOfWalls = (x: number, z: number, r = 0.8): boolean => { for (const s of structures) { if (Math.abs(s.x - x) > 12 || Math.abs(s.z - z) > 12) continue; const f = sizeOf(s.kind, s.s); if (Math.hypot(s.x - x, s.z - z) < Math.max(f.hx, f.hz) + r) return false; } return true; };
+  const freeOfWalls = (x: number, z: number, r = 0.8): boolean => { for (const s of Object.values(stones)) if (Math.hypot(s.x - x, s.z - z) < 1.6 + r) return false; for (const s of structures) { if (Math.abs(s.x - x) > 12 || Math.abs(s.z - z) > 12) continue; const f = sizeOf(s.kind, s.s); if (Math.hypot(s.x - x, s.z - z) < Math.max(f.hx, f.hz) + r) return false; } return true; };
   const beside = (at: Spot, rng: Rng, from: number, to: number, ok: (x: number, z: number) => boolean = steady): Spot => { for (let i = 0; i < 60; i++) { const a = rng() * Math.PI * 2, d = from + rng() * (to - from), x = at.x + Math.sin(a) * d, z = at.z + Math.cos(a) * d; if (ok(x, z) && freeOfWalls(x, z)) return { x, z }; } return at; };
 
   // ── People: before their doors, or out in the country with a fire of their own ──
@@ -230,9 +243,19 @@ function settle(book: RegionContent): RegionPlan {
     stand(p.who, way[0]!, p.level, null, rng, { route: way, roam: 0 });
     camp++;
   });
-  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, safe, clearings, complaints };
+  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, complaints };
 }
 
 /** Sorted into cells, for those who look at one at a time. */
 export const cellKey = (cx: number, cz: number): number => (cx + 512) * 4096 + (cz + 512);
 export const cellOf = (v: number): number => Math.floor(v / CELL_M);
+
+/** Where a goal or anything else said by an author is, for whoever has to point at it. */
+const spots = new WeakMap<At, Spot>();
+export function spotOf(region: RegionId, at: At): Spot {
+  const known = spots.get(at);
+  if (known) return known;
+  const book = bookOf(region), found = book ? createLocator(book, () => {}).find(at) : { x: 0, z: 0 };
+  spots.set(at, found);
+  return found;
+}

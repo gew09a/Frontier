@@ -1,6 +1,6 @@
 import {
-  AREAS, coinText, enderOf, goalCountOf, GOODS, PEOPLE, TALES, TALE_IDS,
-  type AreaId, type ClassId, type PersonId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
+  coinText, enderOf, goalCountOf, goalOpen, GOODS, isLastWord, PEOPLE, PLACES, stageOf, talesOf, TALES,
+  type ClassId, type PersonId, type PlaceId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
 import type { Goal } from './quests.ts';
 
@@ -9,11 +9,12 @@ export const taleOf = (id: string): TaleDef | undefined => TALES[id];
 export const isTale = (id: string): boolean => id.startsWith('tale:');
 
 /** Nothing to do but to go and see somebody. Such a tale is ready from the moment it is accepted. */
-export const isErrand = (d: TaleDef): boolean => d.goals.every((g) => g.t === 'talk');
+export const isErrand = (d: TaleDef): boolean => d.goals.every(isLastWord);
 
-export interface GoalLine { readonly label: string; readonly have: number; readonly of: number; readonly done: boolean }
+export interface GoalLine { readonly label: string; readonly have: number; readonly of: number; readonly done: boolean; /** Its turn has not come yet, and nobody has spoken of it. */ readonly later: boolean }
 export function goalLines(d: TaleDef, parts: readonly number[] = []): GoalLine[] {
-  return d.goals.map((g, i) => { const of = goalCountOf(g), have = Math.min(of, parts[i] ?? 0); return { label: g.label, have, of, done: have >= of }; });
+  const stage = stageOf(d, parts);
+  return d.goals.map((g, i) => { const of = goalCountOf(g), have = Math.min(of, parts[i] ?? 0); return { label: g.label, have, of, done: have >= of, later: (g.stage ?? 0) > stage }; });
 }
 /** "3/8", or nothing where there is only one of it. */
 export const countText = (l: Pick<GoalLine, 'have' | 'of'>): string => (l.of > 1 ? `${l.have}/${l.of}` : '');
@@ -21,22 +22,22 @@ export const countText = (l: Pick<GoalLine, 'have' | 'of'>): string => (l.of > 1
 /** What to do next, in a few words. */
 export function taleTask(t: WireTale, d: TaleDef, c: ClassId): string {
   if (t.status === 'ready') return isErrand(d) ? d.goals[0]!.label : `Return to ${PEOPLE[enderOf(d, c)].name}`;
-  return (goalLines(d, t.parts).find((l) => !l.done) ?? goalLines(d, t.parts)[0]!).label;
+  return openLine(t, d).label;
 }
 /** The part of a tale the tracker counts: the first that is not finished. */
-export const openLine = (t: WireTale, d: TaleDef): GoalLine => { const all = goalLines(d, t.parts); return all.find((l) => !l.done) ?? all[0]!; };
+export const openLine = (t: WireTale, d: TaleDef): GoalLine => { const all = goalLines(d, t.parts); return all.find((l, i) => !l.done && !l.later && (!isLastWord(d.goals[i]!) || isErrand(d))) ?? all[0]!; };
 
 /** Where a goal is, for somebody who has not accepted yet. */
-export const goalPlace = (g: TaleGoal, d: TaleDef, c: ClassId): AreaId => (g.t === 'talk' ? PEOPLE[enderOf(d, c)].area : g.area);
+export const goalPlace = (g: TaleGoal, d: TaleDef, c: ClassId): PlaceId => (g.t === 'talk' ? PEOPLE[g.who ?? enderOf(d, c)].area : g.t === 'escort' ? g.to : g.area);
 
 /** Enemies that still count for this tale, and things that still do. */
 export function wantedBy(t: WireTale, d: TaleDef): { foes: ReadonlySet<string>; things: ReadonlySet<string> } {
   const foes = new Set<string>(), things = new Set<string>();
   if (t.status === 'active') d.goals.forEach((g, i) => {
-    if ((t.parts[i] ?? 0) >= goalCountOf(g)) return;
-    if (g.t === 'kill') for (const e of g.enemies) foes.add(e);
+    if (!goalOpen(d, t.parts, i)) return;
+    if (g.t === 'kill' || g.t === 'useOn') for (const e of g.enemies) foes.add(e);
     else if (g.t === 'collect') for (const e of g.from) foes.add(e);
-    else if (g.t === 'use') things.add(g.thing);
+    else if (g.t === 'use' || g.t === 'defend') things.add(g.thing);
   });
   return { foes, things };
 }
@@ -52,7 +53,7 @@ export const rewardWords = (d: TaleDef): string[] => [`+${d.rewards.xp} experien
 
 // ── What people have for me ─────────────────────────────────────────────────────
 
-export interface TaleLog { readonly log: readonly WireTale[]; readonly done: ReadonlySet<string> }
+export interface TaleLog { readonly log: readonly WireTale[]; readonly done: ReadonlySet<string>; readonly resting?: Readonly<Record<string, number>> }
 /**
  * How things stand between me and this person about a tale. Null: nothing left to say about it.
  * `logIsNewer`: my log has changed since they answered. An answer comes a moment before the log it
@@ -64,6 +65,7 @@ export function taleStatus(o: TaleOffer, me: TaleLog, logIsNewer: boolean): Tale
   const mine = me.log.find((t) => t.id === o.id);
   // They only call it ready where it can be handed in; my log does not know where I am standing.
   if (mine) return mine.status === 'ready' && o.status === 'active' ? 'active' : mine.status;
+  if (me.resting?.[o.id] !== undefined) return 'resting';
   return o.status === 'active' || o.status === 'ready' ? 'available' : o.status;
 }
 
@@ -76,9 +78,8 @@ export function markOver(who: PersonId, me: TaleLog, level: number, c: ClassId):
     if (t.status === 'ready' && enderOf(d, c) === who) return 'ready';
     if (d.giver === who || enderOf(d, c) === who) mark ||= 'active';
   }
-  for (const id of TALE_IDS) {
-    const d = TALES[id]!;
-    if (d.giver === who && d.minLevel <= level && !me.done.has(id) && !me.log.some((t) => t.id === id) && d.after.every((a) => me.done.has(a))) return 'offer';
+  for (const d of talesOf(who)) {
+    if (d.giver === who && d.minLevel <= level && (!d.classId || d.classId === c) && !me.done.has(d.id) && me.resting?.[d.id] === undefined && !me.log.some((t) => t.id === d.id) && d.after.every((a) => me.done.has(a))) return 'offer';
   }
   return mark;
 }
@@ -101,12 +102,14 @@ export function taleNews(before: TaleLog, now: TaleLog): TaleNews[] {
     if (i >= 0) out.push({ t: 'progress', w, d, line: goalLines(d, w.parts)[i]! });
   }
   for (const id of now.done) { const d = TALES[id]; if (d && !before.done.has(id) && before.log.some((o) => o.id === id)) out.push({ t: 'done', d }); }
+  // Work from a board is never done for good: it has left the log, and it rests.
+  for (const o of before.log) { const d = TALES[o.id]; if (d?.repeat && now.resting?.[o.id] !== undefined && !now.log.some((w) => w.id === o.id)) out.push({ t: 'done', d }); }
   return out;
 }
 
 // ── Areas ───────────────────────────────────────────────────────────────────────
 
 export const levelBand = (l: readonly [number, number] | null): string => (l === null ? 'Safe ground' : l[0] === l[1] ? `Level ${l[0]}` : `Levels ${l[0]} to ${l[1]}`);
-export const areaBand = (id: AreaId): string => levelBand(AREAS[id].levels);
+export const areaBand = (id: PlaceId): string => levelBand(PLACES[id].levels);
 /** In the middle of a sentence: "the Southwood". */
-export const areaIn = (id: AreaId): string => AREAS[id].name.replace(/^The /, 'the ');
+export const areaIn = (id: PlaceId): string => PLACES[id].name.replace(/^The /, 'the ');

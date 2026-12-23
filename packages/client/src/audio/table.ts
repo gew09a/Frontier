@@ -1,5 +1,7 @@
-import type { AbilityDef, School, ThingId } from '@frontier/shared';
+import { ENEMIES, THINGS, type AbilityDef, type School, type ThingId } from '@frontier/shared';
 import type { SoundName } from './bank.ts';
+import { BEAST_VOICES, type Voice } from './beasts.ts';
+import { MONSTER_VOICES } from './bestiary.ts';
 
 /** What each ability sounds like. Same beats as the effect table: release, swing, contact, hit, land. */
 export interface AbilitySound {
@@ -85,7 +87,7 @@ export const schoolHit = (s: School): SoundName | null => SCHOOL_HIT[s];
 /** New abilities get a voice from their school and tier until someone gives them their own. */
 export function soundsFor(abil: string | null, def: AbilityDef | null): AbilitySound {
   if (abil === null || !def) return NONE;
-  const own = ABILITY_SOUNDS[abil];
+  const own = ABILITY_SOUNDS[abil] ?? ABILITY_SOUNDS[(def as { like?: string }).like ?? ''];
   if (own) return own;
   const magic = def.school !== 'physical', hit = schoolHit(def.school);
   if (!magic) return def.projectileSpeed > 0 ? ABILITY_SOUNDS.quick_shot! : GENERIC_SWING;
@@ -95,10 +97,10 @@ export function soundsFor(abil: string | null, def: AbilityDef | null): AbilityS
 const NONE: AbilitySound = {};
 const GENERIC_SWING: AbilitySound = { swing: 'swing_heavy', material: true, land: 'slam' };
 
-/** One body: what it is made of, what it says when it notices you, how it goes down, how it walks. */
-interface Voice { hit: SoundName; bark: SoundName | null; death: SoundName; swing: SoundName; /** Instead of a boot on the ground. */ step?: SoundName }
 const flesh = (bark: SoundName, death: SoundName, swing: SoundName = 'swing_light', step?: SoundName): Voice => ({ hit: 'hit_flesh', bark, death, swing, ...(step ? { step } : {}) });
 const BODIES: Readonly<Record<string, Voice>> = {
+  ...BEAST_VOICES,
+  ...MONSTER_VOICES,
   warrior: { hit: 'hit_armor', bark: null, death: 'death_enemy', swing: 'swing_light' },
   skirmisher: flesh('bark_skirmisher', 'death_enemy'), cultist: flesh('bark_cultist', 'death_enemy'),
   brute: { hit: 'hit_stone', bark: 'bark_brute', death: 'death_big', swing: 'swing_heavy' }, worldboss: { hit: 'hit_stone', bark: 'bark_brute', death: 'death_big', swing: 'swing_huge' }, cinderling: { hit: 'hit_stone', bark: 'bark_cinder', death: 'death_enemy', swing: 'swing_light' },
@@ -113,7 +115,8 @@ const BODIES: Readonly<Record<string, Voice>> = {
   barrow_guard: { hit: 'hit_armor', bark: 'bark_skeleton', death: 'death_big', swing: 'swing_huge' }, hollow_king: { hit: 'hit_armor', bark: 'bark_king', death: 'death_king', swing: 'swing_huge' },
 };
 const ANYBODY: Voice = { hit: 'hit_flesh', bark: null, death: 'death_enemy', swing: 'swing_light' };
-const bodyOf = (def: string): Voice => BODIES[def] ?? ANYBODY;
+/** By its own name, or by the body it borrows (EnemyDef.body), so that content may add enemies without coming here. */
+const bodyOf = (def: string): Voice => BODIES[def] ?? BODIES[(ENEMIES as Readonly<Record<string, { body?: string }>>)[def]?.body ?? ''] ?? ANYBODY;
 /** What a body is made of. */
 export const material = (def: string): SoundName => bodyOf(def).hit;
 export const barkOf = (def: string): SoundName | null => bodyOf(def).bark;
@@ -123,9 +126,15 @@ export const autoSwing = (def: string): SoundName => bodyOf(def).swing;
 /** Null: whatever is underfoot decides. */
 export const stepOf = (def: string): SoundName | null => bodyOf(def).step ?? null;
 /** Bodies whose bark has to come from a bigger, or a smaller, chest than the one it was made for. */
-export const pitchOf = (def: string): number => (def === 'greymaw' ? 0.78 : def === 'spiderling' ? 1.35 : def === 'bogling_caller' ? 1.12 : def === 'barrow_guard' ? 0.7 : def === 'fusetosser' ? 1.12 : def === 'poacher' ? 1.08 : 1);
+export const pitchOf = (def: string): number => (def === 'greymaw' ? 0.78 : def === 'spiderling' ? 1.35 : def === 'bogling_caller' ? 1.12 : def === 'barrow_guard' ? 0.7 : def === 'fusetosser' ? 1.12 : def === 'poacher' ? 1.08 : bodyOf(def).pitch ?? 1);
+/** What is heard of it when a blow lands, now and then; and with every beat of its wings. */
+export const painOf = (def: string): SoundName | null => bodyOf(def).pain ?? null;
+export const wingOf = (def: string): SoundName | null => bodyOf(def).wing ?? null;
 
 /** Something a tale asked for, done with. */
-export const THING_SOUNDS: Readonly<Record<ThingId, SoundName>> = {
+const THING_SOUNDS: Readonly<Record<string, SoundName>> = {
   seed_sack: 'goods_take', lost_hen: 'hen', wolf_snare: 'snare', fishing_net: 'splat', powder_keg: 'douse', moonpetal: 'petal', egg_sac: 'eggs_burn', stolen_crate: 'crate', restless_grave: 'grave_rest',
+  supply_crate: 'crate', sheep: 'goods_take', tally_post: 'crate', quest_board: 'goods_take',
 };
+/** By its own name, or by what it looks like. */
+export const thingSound = (id: ThingId): SoundName => THING_SOUNDS[id] ?? THING_SOUNDS[THINGS[id]?.look ?? ''] ?? 'goods_take';

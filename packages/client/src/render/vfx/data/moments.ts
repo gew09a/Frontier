@@ -1,4 +1,4 @@
-import { GOODS, type ThingId } from '@frontier/shared';
+import { GOODS, THINGS, type ThingId } from '@frontier/shared';
 import type { BurstSpec } from '../core/particles.ts';
 import type { RampName } from '../core/ramps.ts';
 import type { BurstLayer, Seq } from '../core/stage.ts';
@@ -51,7 +51,7 @@ export const DISCOVERED: Seq = [
 const puffs = (ramp: RampName, n: number): BurstLayer => ({ k: 'burst', shape: 'puff', n, ramp, stage: [0.6, 3], life: [420, 800], size: [0.14, 0.32], curve: 'puff', from: { k: 'disc', r: 0.4, y: 0.25 }, out: [0.5, 1.5], up: [0.5, 1.6], drag: 2.6, align: 'tumble', spin: [1, 3] });
 const bits = (ramp: RampName, n: number, o: Partial<BurstLayer> = {}): BurstLayer => ({ k: 'burst', shape: 'shard', n, ramp, stage: [0.4, 2.4], life: [460, 860], size: [0.05, 0.1], long: 2, from: { k: 'disc', r: 0.35, y: 0.4 }, out: [0.6, 2], up: [1.4, 3.4], gravity: 13, bounce: 0.2, align: 'tumble', spin: [5, 12], ...o });
 /** The moment one of them is done with, whoever did it. */
-export const THING_DONE: Readonly<Record<ThingId, Seq>> = {
+const THING_DONE: Readonly<Record<string, Seq>> = {
   seed_sack: [puffs('dust', 6), bits('wax', 14, { size: [0.025, 0.045], long: 1.4 })],
   // Feathers take their time.
   lost_hen: [puffs('haze', 4), bits('silk', 16, { gravity: 1.6, drag: 2.4, up: [1.4, 3], life: [900, 1700], size: [0.06, 0.1], flat: 0.15, spin: [1, 4] })],
@@ -64,5 +64,8 @@ export const THING_DONE: Readonly<Record<ThingId, Seq>> = {
   stolen_crate: [puffs('dust', 5), bits('leaf', 9, { long: 3 })],
   restless_grave: [{ k: 'line', glyph: 'shaft', axis: 'up', ramp: 'grave', stage: [0.6, 2.4], ms: 1100, len: [2, 5], width: [1.4, 0.6], alpha: 0.55, add: 0.4, hold: 0.2 }, bits('grave', 18, { glow: 1, gravity: -0.8, drag: 1, up: [0.8, 2.4], life: [900, 1700], curve: 'soft' }), puffs('soot', 5)],
 };
+const DONE: Seq = [puffs('dust', 6), bits('leaf', 6, { long: 2 })];
+/** By its own name, or by what it looks like. */
+export const thingDone = (id: ThingId): Seq => THING_DONE[id] ?? THING_DONE[THINGS[id]?.look ?? ''] ?? DONE;
 /** Motes over something that wants picking up. */
 export const BECKON: BurstSpec = { shape: 'shard', n: 1, ramp: 'gold', stage: [0, 2.4], glow: 1, life: [900, 1400], size: [0.045, 0.08], long: 2, curve: 'soft', from: { k: 'disc', r: 0.55, y: 0.25 }, up: [0.5, 1.1], drag: 0.3 };

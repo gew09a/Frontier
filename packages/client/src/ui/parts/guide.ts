@@ -14,7 +14,7 @@ const FOE_M = 24, LOOT_M = 14;
 /** A step that was done in passing should not flash by, and the next one should not trip over it. */
 const CALM_MS = 900;
 /** Windows that say more than a hint could, or stand where it would be. */
-const COVERS = ['offers', 'talk', 'shop', 'trainer', 'bank', 'map', 'vale', 'character'] as const;
+const COVERS = ['offers', 'talk', 'shop', 'trainer', 'bank', 'map', 'vale', 'character', 'log'] as const;
 
 /** What a player has behind them, whichever character it was with: a second one does not need all of it again. */
 function load<S extends string>(key: string, all: readonly S[]): Set<S> {

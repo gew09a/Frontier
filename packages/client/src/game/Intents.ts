@@ -13,6 +13,7 @@ import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
 import { readSlash } from './slash.ts';
 import type { GameEntity, GameState } from './State.ts';
+import { toolFor, usedToolOn } from './tools.ts';
 
 /** What the server calls the wait before a thing gives way. */
 const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard', ...Object.fromEntries(Object.keys(THINGS).map((t) => [t, `use_${t}`])) };
@@ -225,6 +226,10 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     useGood(id) { send({ t: 'useGood', id }); },
     respawn() { send({ t: 'respawn' }); },
     way(to) { send({ t: 'way', to }); },
+    tool(tale, target) {
+      d.local().engage(target, performance.now());
+      send({ t: 'tool', tale, target });
+    },
     fly(on = !prediction.flying) {
       if (!state.dev || !state.connected || on === prediction.flying || !state.me || state.me.state === 'dead') return;
       if (caster.stop() || channel.stop()) send({ t: 'stopCast' });
@@ -246,6 +251,8 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     interactNearest() {
       const e = state.interactId === null ? undefined : state.entities.get(state.interactId);
       if (!e) return;
+      const tool = e.kind === 'enemy' && !e.lootable ? toolFor(e, distanceTo(e), state.tales) : null;
+      if (tool) { if (tool.goal.when === 'dead') usedToolOn(e.id); intents.tool(tool.tale, e.id); return; }
       if (e.lootable) intents.loot(e.id); else intents.interact(e.id);
     },
     useEntity(id) {

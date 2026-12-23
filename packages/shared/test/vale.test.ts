@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ABILITIES, AREAS, AREA_IDS, AURAS, BRIARVALE, CLASS_IDS, ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, GOODS, LAKE, LESSONS, LOOT_TABLES, PEOPLE, PERSON_IDS, PLAYER_RADIUS, SPOILS, STARTING_ABILITIES, TALES, TALE_IDS, THINGS, TOWN, VALE_BOUNDS, VALE_CLIMB, VALE_GUARDS, VALE_RESPAWNS, VALE_ROADS,
+  ABILITIES, AREAS, AREA_IDS, AURAS, BRIARVALE, CLASS_IDS, ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, GOODS, LAKE, LESSONS, LOOT_TABLES, PEOPLE, VALE_PERSON_IDS as PERSON_IDS, PLAYER_RADIUS, SPOILS, STARTING_ABILITIES, TALES, VALE_TALES, THINGS, TOWN, VALE_BOUNDS, VALE_CLIMB, VALE_GUARDS, VALE_RESPAWNS, VALE_ROADS,
   VALE_SPAWN, VALE_STRUCTURES, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, valeSpawns, valeThings, vendorGear, type VendorId,
 } from '../src/index.ts';
+
+/** Those of Briarvale. The regions have their own tests. */
+const TALE_IDS = VALE_TALES.map((t) => t.id);
 
 const world = collisionForZone(BRIARVALE);
 const CELL = 1;

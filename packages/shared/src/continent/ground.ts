@@ -36,11 +36,27 @@ export const cellIsKnown = (cx: number, cz: number): boolean => cells.has(keyOf(
 export function cellGround(cx: number, cz: number): CellGround {
   const key = keyOf(cx, cz);
   let c = cells.get(key);
-  if (c) cells.delete(key);
-  else {
-    c = source(cx, cz);
-    if (cells.size >= most) for (const old of cells.keys()) { cells.delete(old); if (cells.size < most * 0.95) break; }
-  }
+  if (c) cells.delete(key); else { c = source(cx, cz); makeRoom(); }
   cells.set(key, c);
   return c;
 }
+/** A worker has worked this cell out already, with the same source on the same land. */
+export function offerCell(cx: number, cz: number, c: CellGround): void {
+  const key = keyOf(cx, cz);
+  if (cells.has(key)) return;
+  makeRoom();
+  cells.set(key, c);
+}
+function makeRoom(): void {
+  if (cells.size >= most) for (const old of cells.keys()) { cells.delete(old); if (cells.size < most * 0.95) break; }
+}
+
+/**
+ * Somebody who plants cells in the background: takes an order, and says no when it cannot. The answer
+ * comes back through `offerCell`. Without one, cells are planted when they are needed.
+ */
+export type Planter = (cx: number, cz: number) => boolean;
+let planter: Planter | null = null;
+export function hirePlanter(p: Planter | null): void { planter = p; }
+/** True: it is on its way, look again later. */
+export const orderCell = (cx: number, cz: number): boolean => planter !== null && planter(cx, cz);

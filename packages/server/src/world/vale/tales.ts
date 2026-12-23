@@ -1,6 +1,6 @@
 import {
-  AREAS, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, TALES, TALE_IDS, enderOf, goalCountOf, taleGear, valeSpawns,
-  type InteractMeta, type PersonId, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
+  ENEMIES, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, enderOf, goalCountOf, goalOpen, isLastWord, isTaleReady, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, zoneOfTale,
+  type EnemyId, type InteractMeta, type PersonId, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
 import { sendInventory } from '../../sim/combat/loot.ts';
@@ -9,28 +9,42 @@ import type { EnemyEntity, PlayerEntity } from '../../sim/entities.ts';
 import { forEach } from '../../sim/faults.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
 import { changePurse } from '../purse.ts';
+import { reportActivity } from '../realm/activity.ts';
 
-/** The quests of Briarvale: who offers what to whom, what counts, and what it pays. Every rule is checked here, whatever the client shows. */
+/** The quests of Briarvale and of all regions: who offers what to whom, what counts, and what it pays. Every rule is checked here, whatever the client shows. */
 
 export interface TaleEntry { readonly id: string; readonly parts: readonly number[] }
 /** Replaced, never mutated. Saved with the character in the same transaction as the items. */
-export interface TaleLog { readonly active: readonly TaleEntry[]; readonly done: readonly string[] }
+export interface TaleLog {
+  readonly active: readonly TaleEntry[]; readonly done: readonly string[];
+  /** Work from a board, done a while ago: when it is posted again, as a date in ms. */
+  readonly resting?: Readonly<Record<string, number>>;
+}
 export const NO_TALES: TaleLog = { active: [], done: [] };
 
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 
 export const findTale = (p: PlayerEntity, id: string): TaleEntry | undefined => p.tales.active.find((t) => t.id === id);
 /** Somebody to go and see is all there is to it: then it is ready from the start. */
-export const isReady = (t: TaleEntry): boolean => TALES[t.id]!.goals.every((g, i) => g.t === 'talk' || t.parts[i]! >= goalCountOf(g));
+export const isReady = (t: TaleEntry): boolean => isTaleReady(TALES[t.id]!, t.parts);
+/** Seconds until this work is posted again; 0 when it is there. */
+const restsFor = (p: PlayerEntity, id: string): number => Math.max(0, Math.ceil(((p.tales.resting?.[id] ?? 0) - Date.now()) / 1000));
 
 function replace(p: PlayerEntity, next: TaleEntry): void {
   p.tales = { ...p.tales, active: p.tales.active.map((t) => (t.id === next.id ? next : t)) };
 }
 
 /** One more toward goal `i`. */
-function advance(p: PlayerEntity, t: TaleEntry, i: number): void {
-  const want = goalCountOf(TALES[t.id]!.goals[i]!);
-  if (t.parts[i]! < want) replace(p, { ...t, parts: t.parts.map((n, k) => (k === i ? n + 1 : n)) });
+export function advance(p: PlayerEntity, id: string, i: number): void {
+  const t = findTale(p, id);
+  if (t && goalOpen(TALES[id]!, t.parts, i)) replace(p, { ...t, parts: t.parts.map((n, k) => (k === i ? n + 1 : n)) });
+}
+
+/** Every goal of this kind that counts for this player right now. The log may change while one goes through it. */
+export function openGoals<T extends TaleGoal['t']>(p: PlayerEntity, kind: T): { tale: TaleDef; i: number; goal: Extract<TaleGoal, { t: T }> }[] {
+  const out: { tale: TaleDef; i: number; goal: Extract<TaleGoal, { t: T }> }[] = [];
+  for (const t of p.tales.active) { const tale = TALES[t.id]!; tale.goals.forEach((goal, i) => { if (goal.t === kind && goalOpen(tale, t.parts, i)) out.push({ tale, i, goal: goal as Extract<TaleGoal, { t: T }> }); }); }
+  return out;
 }
 
 // ── What counts ─────────────────────────────────────────────────────────────────
@@ -39,30 +53,34 @@ function advance(p: PlayerEntity, t: TaleEntry, i: number): void {
 const PATIENCE = 4;
 const unlucky = new WeakMap<PlayerEntity, Map<string, number>>();
 
+/** Called for everybody with a share in the kill, their party included. */
 export function creditTales(zone: Zone, p: PlayerEntity, e: EnemyEntity): void {
-  for (const t of p.tales.active) TALES[t.id]!.goals.forEach((g, i) => {
-    if (g.t === 'kill' && g.enemies.includes(e.def.id)) advance(p, findTale(p, t.id)!, i);
-    else if (g.t === 'collect' && g.from.includes(e.def.id) && t.parts[i]! < g.count) {
-      const misses = unlucky.get(p) ?? new Map<string, number>(), n = misses.get(t.id) ?? 0, found = n >= PATIENCE || zone.rng() < g.chance;
-      misses.set(t.id, found ? 0 : n + 1);
-      unlucky.set(p, misses);
-      if (found) advance(p, findTale(p, t.id)!, i);
-    }
-  });
+  for (const { tale, i, goal } of openGoals(p, 'kill')) if (goal.enemies.includes(e.def.id)) advance(p, tale.id, i);
+  for (const { tale, i, goal } of openGoals(p, 'collect')) {
+    if (!goal.from.includes(e.def.id)) continue;
+    const misses = unlucky.get(p) ?? new Map<string, number>(), n = misses.get(tale.id) ?? 0, found = n >= PATIENCE || zone.rng() < goal.chance;
+    misses.set(tale.id, found ? 0 : n + 1);
+    unlucky.set(p, misses);
+    if (found) advance(p, tale.id, i);
+  }
 }
 
 /** The tale and goal this thing is for, if the player needs one more of it. */
-export function taleForThing(p: PlayerEntity, thing: ThingId): { tale: TaleEntry; goal: number } | null {
-  for (const tale of p.tales.active) {
-    const goal = TALES[tale.id]!.goals.findIndex((g, i) => g.t === 'use' && g.thing === thing && tale.parts[i]! < g.count);
-    if (goal >= 0) return { tale, goal };
-  }
+export function taleForThing(p: PlayerEntity, thing: ThingId): { tale: TaleDef; i: number; defend: boolean } | null {
+  for (const { tale, i, goal } of openGoals(p, 'use')) if (goal.thing === thing) return { tale, i, defend: false };
+  for (const { tale, i, goal } of openGoals(p, 'defend')) if (goal.thing === thing) return { tale, i, defend: true };
   return null;
 }
-export function creditThing(p: PlayerEntity, thing: ThingId): boolean {
-  const f = taleForThing(p, thing);
-  if (f) advance(p, f.tale, f.goal);
-  return f !== null;
+
+/** Somebody on the way has been spoken to. What they have to say, or null when it is not about any quest. */
+export function creditTalk(p: PlayerEntity, who: PersonId): string | null {
+  for (const { tale, i, goal } of openGoals(p, 'talk')) if (goal.who === who) { advance(p, tale.id, i); return goal.says ?? null; }
+  return null;
+}
+
+/** Zone system, a few times a second: whoever stands where a quest wanted them has been there. */
+export function creditPlaces(p: PlayerEntity): void {
+  for (const { tale, i, goal } of openGoals(p, 'explore')) { const at = placeOfGoal(tale, goal); if (at && Math.hypot(at.x - p.move.x, at.z - p.move.z) <= at.r) advance(p, tale.id, i); }
 }
 
 // ── Offers ──────────────────────────────────────────────────────────────────────
@@ -74,15 +92,17 @@ const SOON_LEVELS = 2;
 export function talesAt(p: PlayerEntity, who: PersonId): TaleOffer[] {
   const ready: TaleOffer[] = [], open: TaleOffer[] = [], active: TaleOffer[] = [], later: TaleOffer[] = [];
   const full = p.tales.active.length >= MAX_ACTIVE_TALES;
-  for (const id of TALE_IDS) {
-    const t = TALES[id]!, mine = findTale(p, id);
+  for (const t of talesOf(who)) {
+    const { id } = t, mine = findTale(p, id);
     if (mine) {
       if (enderOf(t, p.classId) === who && isReady(mine)) ready.push({ id, status: 'ready' });
       else if (t.giver === who || enderOf(t, p.classId) === who) active.push({ id, status: 'active' });
       continue;
     }
-    if (t.giver !== who || p.tales.done.includes(id) || !t.after.every((a) => p.tales.done.includes(a))) continue;
-    if (p.level >= t.minLevel) open.push({ id, status: full ? 'full' : 'available' });
+    if (t.giver !== who || (t.classId && t.classId !== p.classId) || p.tales.done.includes(id) || !t.after.every((a) => p.tales.done.includes(a))) continue;
+    const rest = t.repeat ? restsFor(p, id) : 0;
+    if (rest > 0) later.push({ id, status: 'resting', waitSec: rest });
+    else if (p.level >= t.minLevel) open.push({ id, status: full ? 'full' : 'available' });
     else if (p.level >= t.minLevel - SOON_LEVELS) later.push({ id, status: 'level' });
   }
   return [...ready, ...open, ...active, ...later];
@@ -90,7 +110,10 @@ export function talesAt(p: PlayerEntity, who: PersonId): TaleOffer[] {
 
 export function taleMark(p: PlayerEntity, who: PersonId): InteractMeta['quest'] {
   const s = talesAt(p, who)[0]?.status;
-  return s === 'ready' || s === 'available' || s === 'active' ? s : null;
+  if (s === 'ready' || s === 'available') return s;
+  // Somebody I was sent to on the way is as good as somebody who waits for me.
+  if (openGoals(p, 'talk').some(({ goal }) => goal.who === who) || openGoals(p, 'escort').some(({ goal }) => goal.who === who)) return 'ready';
+  return s === 'active' ? s : null;
 }
 
 const startOf = (t: TaleDef): TaleEntry => ({ id: t.id, parts: t.goals.map(() => 0) });
@@ -99,7 +122,10 @@ const startOf = (t: TaleDef): TaleEntry => ({ id: t.id, parts: t.goals.map(() =>
 export function acceptTale(p: PlayerEntity, who: PersonId, id: string): boolean {
   const offer = talesAt(p, who).find((o) => o.id === id);
   if (!offer) { refuse(p, 'Nobody here knows anything about that.'); return false; }
-  if (offer.status !== 'available') { refuse(p, offer.status === 'full' ? `You cannot follow more than ${MAX_ACTIVE_TALES} quests at once.` : offer.status === 'level' ? 'You are not experienced enough for that yet.' : 'You are already on that quest.'); return false; }
+  if (offer.status !== 'available') {
+    refuse(p, offer.status === 'full' ? `You cannot follow more than ${MAX_ACTIVE_TALES} quests at once.` : offer.status === 'level' ? 'You are not experienced enough for that yet.' : offer.status === 'resting' ? 'That has only just been done. Come back later.' : 'You are already on that quest.');
+    return false;
+  }
   p.tales = { ...p.tales, active: [...p.tales.active, startOf(TALES[id]!)] };
   return true;
 }
@@ -109,22 +135,26 @@ export function abandonTale(p: PlayerEntity, id: string): void {
 }
 
 /** Paid and closed in one tick, so that both are saved together or not at all. */
-export function finishTale(zone: Zone, p: PlayerEntity, who: PersonId, id: string): boolean {
+export function finishTale(zone: Zone, p: PlayerEntity, who: PersonId, id: string, rewardChoice = 0): boolean {
   const mine = findTale(p, id), t = TALES[id];
   if (!mine || !t || !isReady(mine)) { refuse(p, 'That quest is not finished yet.'); return false; }
   const ender = enderOf(t, p.classId);
   if (ender !== who) { refuse(p, `${PEOPLE[ender].name} is waiting to hear about that.`); return false; }
-  const gear = taleGear(t, p.classId);
+  // A number that names nothing is a client out of step. They get the first rather than nothing.
+  const gifts = taleGifts(t, p.classId), gear = gifts[rewardChoice] ?? gifts[0] ?? null;
   // Checked first: a reward that does not fit would be gone for good.
   if (gear && p.inv.bag.length >= INVENTORY_SIZE) { refuse(p, 'Your bag is full. Make room for the reward first.'); return false; }
-  p.tales = { active: p.tales.active.filter((x) => x.id !== id), done: [...p.tales.done, id] };
+  const active = p.tales.active.filter((x) => x.id !== id);
+  p.tales = t.repeat ? { ...p.tales, active, resting: { ...stillResting(p.tales), [id]: Date.now() + t.repeat * 60_000 } } : { ...p.tales, active, done: [...p.tales.done, id] };
   const { xp, coins, goods } = t.rewards, item = gear ? { ...gear, uid: randomUUID() } : null, inv = changePurse(p.inv, coins, goods);
   p.inv = item ? { ...inv, bag: [...inv.bag, item] } : inv;
   emitAt(zone, { e: 'loot', items: item ? [item] : [], coins, ...(goods ? { goods } : {}), from: 'quest' }, p.move.x, p.move.z, p.id);
   sendInventory(p);
   grantXp(zone, p, xp, 'quest');
+  reportActivity(zone, p, t);
   return true;
 }
+const stillResting = (log: TaleLog): Record<string, number> => Object.fromEntries(Object.entries(log.resting ?? {}).filter(([, at]) => at > Date.now()));
 
 /** Dev: put a tale where a test needs it, as if everything before it had happened. */
 export function setTale(p: PlayerEntity, id: string, state: 'done' | 'ready' | 'active'): boolean {
@@ -134,7 +164,7 @@ export function setTale(p: PlayerEntity, id: string, state: 'done' | 'ready' | '
   add(t);
   if (state === 'done') before.add(id); else before.delete(id);
   const rest = p.tales.active.filter((x) => x.id !== id && !before.has(x.id));
-  p.tales = { done: [...before], active: state === 'done' ? rest : [...rest, state === 'active' ? startOf(t) : { id, parts: t.goals.map((g) => (g.t === 'talk' ? 0 : goalCountOf(g))) }] };
+  p.tales = { done: [...before], active: state === 'done' ? rest : [...rest, state === 'active' ? startOf(t) : { id, parts: t.goals.map((g) => (isLastWord(g) ? 0 : goalCountOf(g))) }] };
   return true;
 }
 
@@ -142,26 +172,51 @@ export function setTale(p: PlayerEntity, id: string, state: 'done' | 'ready' | '
 
 type Place = WireTale['goals'][number];
 /** So many places for one errand at most; the map would not get clearer with more. */
-const PLACES = 4;
+const PLACES_MOST = 4;
+const round = (v: number): number => Math.round(v * 10) / 10;
 
-/** A single one with a name has a place; many have an area. */
-function hunt(g: Extract<TaleGoal, { t: 'kill' | 'collect' }>): Place {
-  const only = g.t === 'kill' && g.count === 1 ? valeSpawns().find((s) => s.enemy === g.enemies[0]) : undefined, a = AREAS[g.area];
-  return only ? { x: Math.round(only.x), z: Math.round(only.z), r: 14 } : { x: a.x, z: a.z, r: Math.round(a.r * 0.85) };
+const things = new Map<ThingId, readonly { x: number; z: number }[]>();
+/** Where all the things of a kind lie, near or far. */
+function thingsOf(t: TaleDef, thing: ThingId): readonly { x: number; z: number }[] {
+  let list = things.get(thing);
+  if (!list) things.set(thing, list = ((t.region ? planOf(t.region)?.things : valeThings()) ?? []).filter((x) => x.id === thing).map((x) => ({ x: round(x.x), z: round(x.z) })));
+  return list;
+}
+/** Somebody there is only one of. */
+function lairOf(t: TaleDef, enemy: EnemyId): { x: number; z: number } | undefined {
+  return t.region ? planOf(t.region)?.spawns.find((s) => s.enemy === enemy && s.named) : valeSpawns().find((s) => s.enemy === enemy);
 }
 
+/** Where a goal is that has one place only: a lair, a hill, the end of a walk, the way into a dungeon. */
+function placeOfGoal(t: TaleDef, g: TaleGoal): Place | null {
+  switch (g.t) {
+    case 'talk': { const e = g.who ? PEOPLE[g.who] : null; return e ? { x: e.x, z: e.z, r: 4 } : null; }
+    case 'explore': { const at = g.at && t.region ? spotOf(t.region, g.at) : PLACES[g.area]; return { x: Math.round(at.x), z: Math.round(at.z), r: g.r }; }
+    case 'escort': { const e = PEOPLE[g.who]; return { x: e.x, z: e.z, r: 4 }; }
+    case 'use': case 'defend': return null;
+    default: {
+      const site = 'inside' in g && g.inside ? siteById(g.inside) : undefined, foes = g.t === 'collect' ? g.from : g.enemies, a = PLACES[g.area];
+      if (site) return { x: Math.round(site.x), z: Math.round(site.z), r: 10 };
+      const lair = g.t === 'kill' && g.count === 1 && ENEMIES[foes[0]!].rank !== 'normal' ? lairOf(t, foes[0]!) : undefined;
+      return lair ? { x: Math.round(lair.x), z: Math.round(lair.z), r: 14 } : { x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) };
+    }
+  }
+}
+
+/** Things somebody else has just used are not there; those nobody is near are, as far as anybody knows. */
 function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
   const def = TALES[t.id]!;
-  if (zone.def.id !== 'briarvale') return [];
+  if (zone.def.id !== zoneOfTale(def)) return [];
   if (isReady(t)) { const e = PEOPLE[enderOf(def, p.classId)]; return [{ x: e.x, z: e.z, r: 4 }]; }
-  const out: Place[] = [];
+  const out: Place[] = [], gone: { x: number; z: number }[] = [], d = (g: { x: number; z: number; r?: number }) => Math.max(0, Math.hypot(g.x - p.move.x, g.z - p.move.z) - (g.r ?? 0));
   def.goals.forEach((g, i) => {
-    if (g.t === 'talk' || t.parts[i]! >= g.count) return;
-    if (g.t !== 'use') { out.push(hunt(g)); return; }
-    for (const e of zone.npcs.values()) if (e.thing?.id === g.thing && e.state !== 'dead') out.push({ x: Math.round(e.move.x * 10) / 10, z: Math.round(e.move.z * 10) / 10, r: 2.5 });
+    if (!goalOpen(def, t.parts, i)) return;
+    if (g.t === 'use' || g.t === 'defend') {
+      if (gone.length === 0) for (const e of zone.npcs.values()) if (e.thing && e.state === 'dead') gone.push(e.move);
+      for (const x of thingsOf(def, g.thing)) if (!gone.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out.push({ ...x, r: 2.5 });
+    } else { const at = placeOfGoal(def, g); if (at) out.push(at); }
   });
-  const d = (g: Place) => Math.max(0, Math.hypot(g.x - p.move.x, g.z - p.move.z) - g.r);
-  return out.sort((a, b) => d(a) - d(b)).slice(0, PLACES);
+  return out.sort((a, b) => d(a) - d(b)).slice(0, PLACES_MOST);
 }
 
 const told = new WeakMap<PlayerEntity, { tales: TaleLog; places: string }>();
@@ -177,5 +232,6 @@ function tellOne(zone: Zone, p: PlayerEntity): void {
   const log = p.tales.active.map((t): WireTale => ({ id: t.id, status: isReady(t) ? 'ready' : 'active', parts: t.parts, goals: placesOf(zone, p, t) })), places = JSON.stringify(log.map((t) => t.goals));
   if (last?.tales === p.tales && last.places === places) return;
   told.set(p, { tales: p.tales, places });
-  p.outbox.push({ t: 'tales', log, done: [...p.tales.done] });
+  const resting = stillResting(p.tales);
+  p.outbox.push({ t: 'tales', log, done: [...p.tales.done], ...(Object.keys(resting).length ? { resting: Object.fromEntries(Object.keys(resting).map((id) => [id, restsFor(p, id)])) } : {}) });
 }

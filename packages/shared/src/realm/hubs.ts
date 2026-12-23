@@ -19,14 +19,18 @@ export interface HubPlan {
   square: Spot; gates: readonly Door[]; guards: readonly Door[]; villagers: readonly Spot[];
   /** Where the dead wake up. */
   wake: Door;
+  /** Where the waystone stands, on the square and in nobody's way. */
+  stone: Door;
   /** Where the storehouse keeps people's things, if it has one. */
   chest: Door | null;
+  /** Streets the land knows nothing about, as beaten or paved ground: a circle every few steps. */
+  lanes: readonly { x: number; z: number; r: number }[];
   /** Metres from the middle to the last house. */
   r: number;
 }
 
 interface Box extends Spot { hx: number; hz: number; yaw: number }
-interface Street { points: Spot[]; half: number }
+interface Street { points: Spot[]; half: number; /** Laid out here, not by the land. */ own?: boolean; /** Ends inside the wall. */ inner?: boolean }
 
 /** Metres left between two buildings: room to walk, and for the camera. */
 const ALLEY = 1.7;
@@ -80,25 +84,58 @@ function streetsAt(site: Site, r: number, rng: Rng): Street[] {
   if (!near || near.d > 9) {
     const yaw = near && near.d < r + 30 ? Math.atan2(near.p.x - site.x, near.p.z - site.z) : site.yaw, bend = (rng() - 0.5) * 0.7, points: Spot[] = [];
     for (let k = -r * 0.8; k <= (near && near.d < r + 30 ? near.d : r); k += 2) { const a = yaw + bend * Math.sin(k / r * 1.6); points.push({ x: site.x + Math.sin(a) * k, z: site.z + Math.cos(a) * k }); }
-    out.push({ points: points.filter((p) => dry(p.x, p.z)), half: 1.9 });
+    out.push({ points: points.filter((p) => dry(p.x, p.z)), half: 1.9, own: true });
   }
   return out;
 }
 
+/** What makes a city of it: spokes where the land's roads leave too wide a gap, a crooked ring that ties them together, and a small square on three of the crossings. */
+function cityStreets(site: Site, r: number, open: number, roads: readonly Street[], rng: Rng): { streets: Street[]; quarters: Spot[] } {
+  const TAU = Math.PI * 2, out: Street[] = [], a1 = rng() * TAU, a2 = rng() * TAU;
+  const ringAt = (a: number): number => r * 0.53 * (1 + 0.09 * Math.sin(a * 2 + a1) + 0.05 * Math.sin(a * 3 + a2));
+  /** Leaves out what lies in a river: a street has two ends there. */
+  const lay = (points: Spot[], half: number): void => { let run: Spot[] = []; const flush = (): void => { if (run.length > 6) out.push({ points: run, half, own: true, inner: true }); run = []; }; for (const p of points) if (dry(p.x, p.z)) run.push(p); else flush(); flush(); };
+  const ways = roads.flatMap((s) => { const e = s.points.filter((p) => Math.abs(Math.hypot(p.x - site.x, p.z - site.z) - r * 0.7) < 1.6); return e.map((p) => Math.atan2(p.x - site.x, p.z - site.z)); });
+  const taken = ways.filter((a, i) => ways.findIndex((b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 0.3) === i);
+  if (taken.length === 0) taken.push(site.yaw);
+  while (taken.length < 8) {
+    const s = [...taken].map((a) => (a + TAU) % TAU).sort((a, b) => a - b);
+    let at = 0, wide = 0;
+    s.forEach((a, i) => { const gap = (i + 1 < s.length ? s[i + 1]! : s[0]! + TAU) - a; if (gap > wide) { wide = gap; at = a; } });
+    if (wide < 1.05) break;
+    const n = Math.max(2, Math.round(wide / 0.95)), a = at + wide / n + (rng() - 0.5) * 0.16, bend = (rng() - 0.5) * 0.3, points: Spot[] = [];
+    for (let d = open * 0.8; d < r * 0.9; d += 2) { const b = a + bend * (d / r) ** 2; points.push({ x: site.x + Math.sin(b) * d, z: site.z + Math.cos(b) * d }); }
+    taken.push(a);
+    lay(points, 1.9);
+  }
+  const ring: Spot[] = [], n = Math.round((TAU * r * 0.53) / 2);
+  for (let i = 0; i <= n; i++) { const a = (i / n) * TAU, d = ringAt(a); ring.push({ x: site.x + Math.sin(a) * d, z: site.z + Math.cos(a) * d }); }
+  lay(ring, 2);
+  const quarters: Spot[] = [], order = [...taken].sort((a, b) => a - b), first = Math.floor(rng() * order.length);
+  for (let i = 0; i < order.length && quarters.length < 3; i++) { const a = order[(first + i * Math.max(1, Math.round(order.length / 3))) % order.length]!, d = ringAt(a), q = { x: site.x + Math.sin(a) * d, z: site.z + Math.cos(a) * d }; if (dry(q.x, q.z) && unevenness(q.x, q.z, 8) < 2 && quarters.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 40)) quarters.push(q); }
+  return { streets: out, quarters };
+}
+
+/** Metres from the middle to the edge, before the land has its say. */
+export const HUB_R: Readonly<Record<HubDraft['kind'], number>> = { city: 95, town: 60, village: 40, camp: 18 };
 export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
-  const rng = mulberry32(hashString(`hub ${id}`)), size = { town: 60, village: 40, camp: 18 }[h.kind], r = Math.max(size, Math.min(site.r, size * 1.4)), open = { town: 11, village: 8, camp: 5 }[h.kind];
-  const middle: Spot = { x: site.x, z: site.z }, streets = streetsAt(site, r, rng), boxes: Box[] = [], structures: Structure[] = [], doors = new Map<string, Door>(), count: Record<string, number> = {};
+  const rng = mulberry32(hashString(`hub ${id}`)), size = HUB_R[h.kind], r = Math.max(size, Math.min(site.r, size * (h.kind === 'city' ? 1.12 : 1.4))), open = { city: 15, town: 11, village: 8, camp: 5 }[h.kind], alley = h.kind === 'city' ? 1.25 : ALLEY;
+  const middle: Spot = { x: site.x, z: site.z }, streets = streetsAt(site, r, rng), city = h.kind === 'city' ? cityStreets(site, r, open, streets, rng) : null, quarters = city?.quarters ?? [], boxes: Box[] = [], kept: Box[] = [], structures: Structure[] = [], doors = new Map<string, Door>(), count: Record<string, number> = {};
+  if (city) streets.push(...city.streets);
   const alongStreets = streets.flatMap((s) => s.points.map((p, i) => { const q = s.points[Math.min(i + 1, s.points.length - 1)]!, o = s.points[Math.max(0, i - 1)]!, l = Math.hypot(q.x - o.x, q.z - o.z) || 1; return { ...p, ux: (q.x - o.x) / l, uz: (q.z - o.z) / l, half: s.half, d: Math.hypot(p.x - middle.x, p.z - middle.z) }; }));
   const streetGap = (b: Box, wide = 0): number => alongStreets.reduce((m, p) => Math.min(m, Math.abs(p.x - b.x) > 22 || Math.abs(p.z - b.z) > 22 ? m : beyondBox(b, p.x, p.z) - p.half - wide), 99);
   const put = (kind: StructureKind, b: Box, s = 1): void => { structures.push({ kind, x: b.x, z: b.z, yaw: b.yaw, s, seed: Math.floor(rng() * 1e9) }); boxes.push(b); };
   const level = (b: Box, most: number): boolean => { const e = Math.max(b.hx, b.hz); return dry(b.x, b.z) && [[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([i, k]) => { const p = beside(b, b.hx * i!, b.hz * k!); return dry(p.x, p.z); }) && unevenness(b.x, b.z, e) < most; };
-  const free = (b: Box, gap: number): boolean => !boxes.some((o) => touch(o, b, gap));
+  const free = (b: Box, gap: number): boolean => !boxes.some((o) => touch(o, b, gap)) && !kept.some((o) => touch(o, b, gap + 0.6));
   const name = (kind: string): string => { const n = count[kind] = (count[kind] ?? 0) + 1; return n === 1 ? kind : `${kind}#${n}`; };
 
   // ── The square ──
+  const square = middle, wide = open;
   const wanted = h.build.flatMap((w) => { const [kind, n = '1'] = w.split('*'); return Array.from({ length: Number(n) }, () => kind as StructureKind); });
   for (const kind of wanted.filter((k) => ON_SQUARE[k] !== undefined)) {
-    const from = ON_SQUARE[kind]!, { hx, hz } = sizeOf(kind);
+    const from = ON_SQUARE[kind]!, { hx, hz } = sizeOf(kind), already = count[kind] ?? 0, most = kind === 'market' ? 3 : 1;
+    // The great square has room for one of each. The next ones make the small squares worth crossing.
+    const middle = quarters.length > 0 && already >= most ? quarters[(already - most) % quarters.length]! : square, open = middle === square ? wide : 8;
     let done = false;
     for (let i = 0; i < 90 && !done; i++) {
       const a = rng() * Math.PI * 2, d = from === 0 && i === 0 ? 0 : from + (i / 90) * open, b: Box = { x: middle.x + Math.sin(a) * d, z: middle.z + Math.cos(a) * d, hx, hz, yaw: a + Math.PI };
@@ -106,6 +143,11 @@ export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
       put(kind, b); doors.set(name(kind), { ...beside(b, 0, hz + 1.3), yaw: b.yaw }); done = true;
     }
   }
+  // Its waystone, facing the middle: every hub has one, so the generator keeps the place.
+  let stone: Door = { x: middle.x + open * 0.7, z: middle.z, yaw: -Math.PI / 2 };
+  for (let i = 0; i < 72; i++) { const a = i * 2.4 + 0.7, d = open * 0.62 + i * 0.06, b: Box = { x: middle.x + Math.sin(a) * d, z: middle.z + Math.cos(a) * d, hx: 1, hz: 1, yaw: a + Math.PI }; if (streetGap(b) > 0.4 && free(b, 1.6) && level(b, 1)) { stone = { x: b.x, z: b.z, yaw: b.yaw }; break; } }
+  kept.push({ ...stone, hx: 1, hz: 1 });
+  quarters.forEach((q, i) => { kept.push({ ...q, hx: 6, hz: 6, yaw: 0 }); doors.set(i ? `quarter#${i + 1}` : 'quarter', { x: q.x + 4.5, z: q.z, yaw: -Math.PI / 2 }); });
   // ── Along the streets, the first ones nearest to the middle ──
   const place = (kind: StructureKind): boolean => {
     const s = kind === 'field' ? 1.2 + rng() * 0.3 : 0.96 + rng() * 0.08, { hx, hz } = sizeOf(kind, s), back = SETBACK[kind] ?? 2.8, tries: { b: Box; score: number }[] = [];
@@ -123,7 +165,7 @@ export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
     tries.sort((a, b) => a.score - b.score);
     for (const { b } of tries) {
       const d = Math.hypot(b.x - middle.x, b.z - middle.z);
-      if (d - Math.min(hx, hz) < open - 1 || (!OUTSIDE.has(kind) && d > r) || streetGap(b, kind === 'field' ? 1.5 : 0.7) < 0 || !free(b, kind === 'field' ? 1 : ALLEY) || !level(b, kind === 'field' ? 3 : 1.7)) continue;
+      if (d - Math.min(hx, hz) < open - 1 || (!OUTSIDE.has(kind) && d > r) || streetGap(b, kind === 'field' ? 1.5 : 0.7) < 0 || !free(b, kind === 'field' ? 1 : alley) || !level(b, kind === 'field' ? 3 : 1.7)) continue;
       put(kind, b, s);
       doors.set(name(kind), { ...beside(b, 0, hz + 1.4), yaw: b.yaw });
       return true;
@@ -144,10 +186,10 @@ export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
   }
 
   const reach = boxes.reduce((m, b, i) => (OUTSIDE.has(structures[i]!.kind) ? m : Math.max(m, Math.hypot(b.x - middle.x, b.z - middle.z) + Math.max(b.hx, b.hz))), open + 4);
-  const wall = h.wall ? enclose(h.wall, middle, boxes.filter((_, i) => !OUTSIDE.has(structures[i]!.kind) && !AT_WATER.has(structures[i]!.kind)), streets, open, rng) : null;
+  const wall = h.wall ? enclose(h.wall, middle, boxes.filter((_, i) => !OUTSIDE.has(structures[i]!.kind) && !AT_WATER.has(structures[i]!.kind)), streets.filter((s) => !s.inner), open, rng, city ? 24 : 15) : null;
   const gates: Door[] = wall ? wall.gates : [];
   if (wall) for (const w of wall.pieces) { structures.push(w); const f = sizeOf(w.kind, w.s); boxes.push({ x: w.x, z: w.z, hx: w.kind.endsWith('gate') ? 0.1 : f.hx, hz: w.kind.endsWith('gate') ? 0.1 : f.hz, yaw: w.yaw }); }
-  else for (const s of streets) for (const [p, q] of [[s.points[0], s.points[3]], [s.points.at(-1), s.points.at(-4)]] as const) if (p && q && Math.hypot(p.x - middle.x, p.z - middle.z) > reach * 0.6) gates.push({ x: p.x, z: p.z, yaw: Math.atan2(p.x - q.x, p.z - q.z) });
+  else for (const s of streets.filter((s) => !s.inner)) for (const [p, q] of [[s.points[0], s.points[3]], [s.points.at(-1), s.points.at(-4)]] as const) if (p && q && Math.hypot(p.x - middle.x, p.z - middle.z) > reach * 0.6) gates.push({ x: p.x, z: p.z, yaw: Math.atan2(p.x - q.x, p.z - q.z) });
 
   // ── What makes it look lived in ──
   const small = (kind: StructureKind, x: number, z: number, yaw = 0): void => { const b: Box = { x, z, ...sizeOf(kind), yaw }; if (streetGap(b) > -0.2 && free(b, 0.25) && dry(x, z)) put(kind, b); };
@@ -164,7 +206,7 @@ export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
   for (const g of gates.slice(0, 3)) small('signpost', g.x + Math.cos(g.yaw) * 4.6 + Math.sin(g.yaw) * 4, g.z - Math.sin(g.yaw) * 4.6 + Math.cos(g.yaw) * 4, g.yaw);
 
   // ── People ──
-  const roomFor = (x: number, z: number, gap = 0.9): boolean => dry(x, z) && !boxes.some((b) => beyondBox(b, x, z) < gap);
+  const roomFor = (x: number, z: number, gap = 0.9): boolean => dry(x, z) && !boxes.some((b) => beyondBox(b, x, z) < gap) && !kept.some((b) => beyondBox(b, x, z) < gap + 0.8);
   const guards: Door[] = [];
   for (const g of gates) for (const side of [-1, 1]) {
     if (guards.length >= (h.guards ?? 0)) break;
@@ -177,12 +219,12 @@ export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
   let wake: Door = { ...middle, yaw: site.yaw };
   for (let i = 0; i < 60; i++) { const a = i * 2.4, d = i * 0.2, x = middle.x + Math.sin(a) * d, z = middle.z + Math.cos(a) * d; if (roomFor(x, z, 1)) { wake = { x, z, yaw: a }; break; } }
   const store = doors.get('storehouse');
-  return { structures, doors, square: middle, gates, guards, villagers, wake, chest: store ? { x: store.x + Math.cos(store.yaw) * 1.5, z: store.z - Math.sin(store.yaw) * 1.5, yaw: store.yaw } : null, r: wall ? Math.max(reach, wall.r) : reach };
+  return { structures, doors, square: middle, gates, guards, villagers, wake, stone, chest: store ? { x: store.x + Math.cos(store.yaw) * 1.5, z: store.z - Math.sin(store.yaw) * 1.5, yaw: store.yaw } : null, lanes: streets.filter((s) => s.own).flatMap((s) => s.points.filter((_, i) => i % 2 === 0).map((p) => ({ x: p.x, z: p.z, r: s.half + 0.5 }))), r: wall ? Math.max(reach, wall.r) : reach };
 }
 
 /** A wall round everything that needs one: it follows the backs of the houses, and opens where a street goes through. */
-function enclose(kind: NonNullable<HubDraft['wall']>, middle: Spot, boxes: readonly Box[], streets: readonly Street[], open: number, rng: Rng): { pieces: Structure[]; gates: Door[]; r: number } {
-  const N = 15, radii: number[] = [], turn = rng() * 0.4;
+function enclose(kind: NonNullable<HubDraft['wall']>, middle: Spot, boxes: readonly Box[], streets: readonly Street[], open: number, rng: Rng, N: number): { pieces: Structure[]; gates: Door[]; r: number } {
+  const radii: number[] = [], turn = rng() * 0.4;
   for (let i = 0; i < N; i++) {
     const a = turn + (i / N) * Math.PI * 2;
     let far = open + 9;

@@ -5,6 +5,10 @@ import { CLASS_EMBLEMS, ENEMY_EMBLEMS, GLYPHS, ITEM_ICONS, SLOT_HINTS, UNKNOWN_E
 import { frames } from './frames.ts';
 import { COIN_ICONS, GOOD_ICONS } from './goods.ts';
 import { MARK_ICONS, NODE_ICONS } from './nodes.ts';
+import { REALM_GOOD_ICONS } from './realmGoods.ts';
+import { emblemOfBody, REALM_EMBLEMS } from './realmFoes.ts';
+import { artOfGood, signOfShop } from '../logic/goodArt.ts';
+import { ENEMIES, GOODS, type VendorId } from '@frontier/shared';
 import { SIEGE_ICONS } from './siege.ts';
 import { AREA_ICONS, SERVICE_ICONS } from './vale.ts';
 import { VALE_EMBLEMS } from './valeFoes.ts';
@@ -16,12 +20,19 @@ import { VALE_EMBLEMS } from './valeFoes.ts';
 export type IconFamily = 'ab' | 'au' | 'cl' | 'en' | 'it' | 'gl' | 'sl' | 'nd' | 'mk' | /** Goods. */ 'gd' | /** Coins. */ 'cn' | /** Services and trades. */ 'sv' | /** Areas of Briarvale. */ 'ar';
 
 const FAMILIES: Readonly<Record<IconFamily, Readonly<Record<string, string>>>> = {
-  ab: ABILITY_ICONS, au: { ...AURA_ICONS, ...VALE_AURAS }, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, ...VALE_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS },
-  gd: GOOD_ICONS, cn: COIN_ICONS, sv: SERVICE_ICONS, ar: AREA_ICONS,
+  ab: ABILITY_ICONS, au: { ...AURA_ICONS, ...VALE_AURAS }, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, ...VALE_EMBLEMS, ...REALM_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS },
+  gd: { ...GOOD_ICONS, ...REALM_GOOD_ICONS }, cn: COIN_ICONS, sv: SERVICE_ICONS, ar: AREA_ICONS,
 };
 const FALLBACK = ground('#5b4f66', '#7a6c88', '#3a3044');
 
 export const iconClass = (family: IconFamily, id: string): string => `ic ic-${family}-${id in FAMILIES[family] ? id : 'unknown'}`;
+
+/** The picture of a good, or of the kind of thing it is. */
+export const goodIcon = (id: string): string => { const d = GOODS[id]; return iconClass('gd', d ? artOfGood(d, (a) => a in FAMILIES.gd) : id); };
+/** The face of an enemy: its own, or that of the body it borrows. */
+export const foeIcon = (def: string): string => { const has = (id: string): boolean => id in FAMILIES.en, body = (ENEMIES as Readonly<Record<string, { body?: string }>>)[def]?.body; return iconClass('en', has(def) ? def : body && has(body) ? body : emblemOfBody(body ?? def) ?? 'unknown'); };
+/** The sign of a shop. */
+export const shopIcon = (v: VendorId): string => iconClass('sv', signOfShop(v, (a) => a in FAMILIES.sv));
 
 /** What there is of one kind. For the preview, and for tests that nothing is missing. */
 export const iconIds = (family: IconFamily): string[] => Object.keys(FAMILIES[family]);
