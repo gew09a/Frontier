@@ -75,9 +75,9 @@ function treeHouse(v: number, d: Detail): Prop {
 const furrowed = (o: Ridges): Ridges => ({ a: o.a.map((a) => a - o.a[3]!), k: o.k });
 /** It was the biggest of them once. A storm took the top; the rest got a door. */
 function rootHouse(v: number, d: Detail): Prop {
-  const r = rnd(831 + v), out: Prop = [], n = d ? undefined : furrowed(ridges(r, 8, 0.32)), top = 3.0 + v * 0.25, rows: Girth[] = ([[-0.4, 3.1, 0.55], [0.35, 2.62, 0.42], [1.1, 2.36, 0.24], [2.0, 2.22, 0.12], [top, 2.18, 0.06], [top + 0.45, 2.22, 0.02]] as const).map(([y, q, k], i) => ({ p: [Math.sin(y * 0.4 + v) * 0.06 * i, y, 0], r: q, k }));
+  const r = rnd(831 + v), out: Prop = [], n = d ? undefined : furrowed(ridges(r, 8, 0.32)), top = 3.0 + v * 0.25, rows: Girth[] = ([[-0.4, 3.1, 0.55], [0.35, 2.62, 0.42], [1.1, 2.36, 0.24], [2.0, 2.22, 0.12], [top, 2.18, 0.06], [top + 0.12, 2.18, 0.02]] as const).map(([y, q, k], i) => ({ p: [Math.sin(y * 0.4 + v) * 0.06 * i, y, 0], r: q, k }));
   const trunk = bole(d ? rows.filter((_, i) => i % 2 === 0 || i === 5) : rows, n ?? evenly(9), true);
-  if (!d) { const m = (n ?? evenly(9)).a.length, last = (rows.length - 1) * m; for (let i = 0; i < m; i++) trunk.p[(last + i) * 3 + 1]! += Math.sin(i * 1.9 + v) * 0.35 + (i % 3 === 0 ? 0.3 : 0); }
+  if (!d) { const m = (n ?? evenly(9)).a.length, last = (rows.length - 1) * m; for (let i = 0; i < m; i++) trunk.p[(last + i) * 3 + 1]! += Math.sin(i * 1.9 + v) * 0.12; }
   out.push(part(join(trunk, ...roots(r, d ? 5 : 9, 2.3, 1.1, 0.42, 0.75, d ? 3 : 6)), { ...BARK, fade: [0, 2.6, 0.7] }));
   // Roof: a lean cap of shingles over the break, with a crooked chimney through it.
   const tilt = v === 1 ? -0.1 : 0.08; out.push(part(hat([0.05, top + 0.18, 0], 2.95, 0.12, 2.0 + v * 0.2, d ? 9 : 18, d ? 1 : 5, d ? 0 : 0.06, v * 2, tilt), SHINGLE('#8a6a3e')));

@@ -57,7 +57,7 @@ function bay(v: number, d: Detail): Prop {
   return out;
 }
 function freeArch(v: number, d: Detail): Prop {
-  const w = 3.8, spring = 3.5, r = rnd(71 + v), broken = v === 1, n = d ? 5 : 9, out: Prop = [part(join(...[-1, 1].flatMap((s) => shaft(broken && s > 0 ? 2.6 : spring, 0.72, d ? 0 : 4, d ? 6 : 9, { at: [s * (w / 2 + 0.52), 0, 0], head: !(broken && s > 0) }))), cut(4)), part(join(...archStones(w, spring, 0, 0.62, 0.85, n, (i, s) => broken && s > 0 && i < n * 0.6), ...(broken ? [] : [wall(-w / 2 - 0.6, w / 2 + 0.6, d ? 6 : 12, (x) => spring + (Math.abs(x) < w / 2 ? pointed(w, x) : 0) + 0.55, (x) => spring + apex(w) + 0.95 - ragged(v + 2, 0.7)(x), -0.3, 0.3)])), ashlar(6))];
+  const w = 3.8, spring = 3.5, r = rnd(71 + v), broken = v === 1, n = d ? 5 : 9, out: Prop = [part(join(...[-1, 1].flatMap((s) => shaft(broken && s > 0 ? 2.6 : spring, 0.72, d ? 0 : 4, d ? 6 : 9, { at: [s * (w / 2 + 0.52), 0, 0], head: !(broken && s > 0) }))), cut(4)), part(join(...archStones(w, spring, 0, 0.62, 0.85, n, (i, s) => broken && s > 0 && i < n * 0.6), ...(broken ? [] : [xf(block(0.42, 0.86, 0.92, { tx: 1.35, bev: d ? 0 : 0.04 }), { p: [0, spring + apex(w) + 0.36, 0] }), wall(-w / 2 - 0.6, w / 2 + 0.6, d ? 6 : 12, (x) => spring + (Math.abs(x) < w / 2 ? pointed(w, x) : 0) + 0.55, (x) => spring + apex(w) + 0.95 - ragged(v + 2, 0.7)(x), -0.3, 0.3)])), ashlar(6))];
   if (!d) out.push(part(join(...fallen(r, broken ? 8 : 3, [2.9, 1.7], 0.6, 0.8).filter((p) => Math.abs(p.p[0]!) > 1.9)), cut(1, 0.2)), ...ivy(27 + v, [[-1.9, 5.2, 0.35], [broken ? -2.4 : 1.7, 4.6, 0.35]], 2.4, d));
   return out;
 }
