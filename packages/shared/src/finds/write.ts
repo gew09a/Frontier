@@ -41,7 +41,7 @@ export const coins = (share: number): FindEffect => ({ t: 'coins', share });
 export const goods = (good: string, n = 1): FindEffect => ({ t: 'goods', good, n });
 export const gear = (rarity: 'common' | 'uncommon' | 'rare' | 'epic' = 'uncommon', slot?: Extract<FindEffect, { t: 'gear' }>['slot']): FindEffect => ({ t: 'gear', rarity, ...(slot ? { slot } : {}) });
 export const aura = (id: string): FindEffect => ({ t: 'aura', aura: id });
-export const heal: FindEffect = { t: 'heal' }, lift: FindEffect = { t: 'lift' };
+export const heal: FindEffect = { t: 'heal' }, lift: FindEffect = { t: 'lift' }, across: FindEffect = { t: 'across' };
 export const hurt = (share: number): FindEffect => ({ t: 'hurt', share });
 export const foes = (who: Extract<FindEffect, { t: 'foes' }>['who'], then: readonly FindEffect[] = [], after?: string): FindEffect => ({ t: 'foes', who, then, ...(after ? { after } : {}) });
 export const reveal = (n = 3, within = 900): FindEffect => ({ t: 'reveal', n, within });

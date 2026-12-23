@@ -1,4 +1,4 @@
-import { aura, coins, foes, gear, goods, heal, lore, luck, may, reveal, text } from '../write.ts';
+import { aura, coins, foes, gear, lore, luck, may, reveal, text } from '../write.ts';
 
 /** The Highmarch: everything here is a verse in somebody's song. The Host has asked to be in it, and been told how it ends. */
 export const HIGHMARCH_FINDS = lore({

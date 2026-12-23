@@ -1,4 +1,4 @@
-import { BOOKS, FIND_LIST, findCoins, findGear, findsOf, planOf, throwOnce, waystoneAt, waystoneSites, type FindDef, type FindEffect, type ItemInstance } from '@frontier/shared';
+import { BOOKS, FINDS, FIND_LIST, findCoins, findGear, findsOf, outOf, planOf, throwOnce, waystoneAt, waystoneSites, type FindDef, type FindEffect, type ItemInstance } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
 import { applyAura } from '../../sim/combat/auras.ts';
 import { sendInventory } from '../../sim/combat/loot.ts';
@@ -25,6 +25,7 @@ export function work(zone: Zone, p: PlayerEntity, f: FindDef, gives: readonly Fi
     case 'foes': sendFoes(zone, p, f, e); break;
     case 'reveal': got.told += reveal(p, f, e.n, e.within); break;
     case 'lift': { const at = roofNear(f, p); if (at) setOut(zone, { player: p, to: 'continent', at }); break; }
+    case 'across': { const to = f.link && FINDS[f.link]; if (to) setOut(zone, { player: p, to: 'continent', at: { ...outOf(to, 0, 3), yaw: to.yaw } }); break; }
     case 'luck': { let roll = zone.rng() * e.of.reduce((n, o) => n + o.w, 0); const o = e.of.find((x) => (roll -= x.w) <= 0) ?? e.of[0]!; if (o.says) got.lines.push(o.says); work(zone, p, f, o.gives, got); break; }
     case 'dice': {
       const t = throwOnce(zone.rng), mine = t.mine[0] + t.mine[1], theirs = t.theirs[0] + t.theirs[1];

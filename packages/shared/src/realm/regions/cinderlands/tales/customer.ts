@@ -4,7 +4,7 @@ import { hold } from '../../host.ts';
 
 /**
  * What the Host does in the Cinderlands, and to whom. This is where it lives, and it has always been a good customer: it buys
- * ladders, swords, glass and hands, and pays on the nail. One after another they find out what for. Levels 41 to 46 (the Kiln itself is 50), and it
+ * ladders, swords, glass and hands, and pays on the nail. One after another they find out what for. Levels 41 to 50, and it
  * ends at the Kiln, with the man who has kept up the only road to it.
  */
 export const CUSTOMER: Readonly<Record<string, TaleDraft>> = {
@@ -100,10 +100,10 @@ export const CUSTOMER: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('quench', 'The Quench taken')], pay: { gear: ['weapon', 'shoulders', 'trinket'], rarity: 'epic', ilvl: 47 },
   },
   one_road_in: {
-    level: 46, name: 'One Road In', giver: 'crumb', after: ['the_sea', 'the_pen', 'for_the_white'], minLevel: 46, weight: 3, hard: true, group: 5,
+    level: 50, name: 'One Road In', giver: 'crumb', after: ['the_sea', 'the_pen', 'for_the_white'], minLevel: 47, weight: 3, hard: true, group: 5,
     text: 'There\'s one road in. It\'s a good road.\n\nThat\'s mine. I\'ve mended it for thirty years. Nobody asked me to, it was a road and it was broken. You could take a full cup over that stretch. And everything they ever sent out went over it. Every cart, every boot, to the Downs, to Skerrow, everywhere. Smooth as you like. Not a rattle.\n\nI stopped on Monday. I dug a hole in it. I sat and looked at it, and a cart went round.\n\nIt\'s not going to be enough, is it, a hole? There\'s somebody in there with a thumb like a shovel. Get all the people you can. I\'ve put planks over. You\'ll want it smooth.',
     wait: 'East. Keep to the middle, the edge is only gravel. If there\'s a loose one, shout. I\'ll see to it after.',
     done: 'It\'s out. I\'ve had that glow on the back of my neck for thirty years. I put my hand up, and it was only my neck.\n\nThey\'ll be coming out of there for weeks. From all over. There\'s some won\'t know where they are.\n\nSo I\'ve filled the hole in. And I\'ve put a stone up at the first bend. I\'m no good at words, I asked Ottoline. It hasn\'t got any names on. It says "Home", and then there\'s arrows, all the different ways.',
-    goals: [hold('kiln', 'The fire in the Kiln put out')], pay: { gear: ['weapon', 'chest', 'back'], rarity: 'epic', ilvl: 48 },
+    goals: [hold('kiln', 'The fire in the Kiln put out')], pay: { gear: ['weapon', 'chest', 'back'], rarity: 'epic', ilvl: 52 },
   },
 };
