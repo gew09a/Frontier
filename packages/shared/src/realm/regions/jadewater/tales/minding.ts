@@ -36,7 +36,7 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     text: 'Eleven beds! I had a letter. "Eleven inspectors of the Host. One night, with supper." So I made up eleven beds, and there was stew for eleven, and at eight o\'clock there was nobody.\n\nAt nine I ate it. That was not a sorrow. But it is three weeks now, and one does not like to take the beds apart, in case they are only late.\n\nThey were coming from the west, one by one, each to find out what had become of the last. There was a man with their letters, too, in the north. Would you look? Ask them whether they still want supper.',
     wait: 'If one of them is thin, bring him first.',
     done: 'Hammocks? Ten of them, in a row, with coffee? And one in a pit, with his umbrella up, and he is the owner of the pit?\n\nThey are quite well, then. They do not want supper. They have resigned, and they have not told anybody, because whoever is told must do something.\n\nI have written to the Host. "Your eleven inspectors have arrived, and have been made comfortable." I did not say where. It is all true. I shall go and unmake the beds.\n\nPerhaps I shall leave one.',
-    goals: [find('deserter_1', 'The one who was sent last'), find('snare_1', 'One who has not got far'), find('courier_1', 'The man with their letters')], pay: { gear: ['chest', 'waist', 'offhand'] },
+    goals: [find('deserter_1', 'The one who was sent last'), find('snare_2', 'One who has not got far'), find('courier_1', 'The man with their letters')], pay: { gear: ['chest', 'waist', 'offhand'] },
   },
   only_a_sock: {
     level: 30, name: 'A Bell That Does Not Ring', giver: 'vigil', after: ['late'], minLevel: 28, weight: 1.5,
@@ -65,5 +65,33 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     wait: 'I\'m not crying. It\'s coming down from up there. Look.',
     done: '"They have not come for it. We have written."\n\nWritten.\n\nThere was a letter. My gran told me. It came over the hills in a skin bag, when her gran was small, and it was wet. It was wet right through. Nobody had ever seen a thing like it. And they never looked if it said anything! They wrung it out. Everybody got a sip.\n\nIt had been so good of somebody. That\'s what she always said. They\'d cried, she said. That somebody should send that.',
     goals: [find('cellar_1', 'A house on this side'), find('stone_3', 'The stone that was left out'), find('hollow_5', 'A drain with a shelf')], pay: { gear: ['ring', 'chest', 'legs'] },
+  },
+  behind_me: {
+    level: 28, name: 'What\'s Behind You, Benno?', giver: 'benno', after: ['off_what'], minLevel: 26, weight: 1.5,
+    text: 'Forty years I\'ve looked at that water. And my wife said to me on Sunday, "What\'s behind you?" I said, "What do you mean, behind me?" She said, "There\'s a whole country there, Benno."\n\nWell, I\'ve never looked! It\'s not the job. Things come from the front. My father looked at the front, and so did his.\n\nI can\'t turn round now, I\'d get a crick. Would you go, and tell me what there is? It\'s uphill, north, all trees. There\'s something with a bit of a roof on it that the apes see to. And somebody says there\'s a dry place, further round, but people say anything.',
+    wait: 'I\'m listening. I\'m only not turning round.',
+    done: 'Every day? They bring it a fresh mango, every day? And nobody\'s ever come for it, that they know of?\n\nWell! That\'s just like me and the beacon!\n\nI\'ve told her. I said, there\'s an ape back there who\'s got the same job as I have. She said, "Somebody ought to wave, then."\n\nSo I do it once a day. I turn round, and I wave. And then I turn back, quick. There\'s been nothing yet from the front.',
+    goals: [find('chart_2', 'A paper, not under the stone'), find('shrine_2', 'The one the apes see to'), find('view_8', 'The dry place')], pay: { gear: ['back', 'neck', 'head'] },
+  },
+  try_again: {
+    level: 30, name: 'Marked Try Again', giver: 'percy', after: ['resigned'], minLevel: 28, weight: 1.5,
+    text: 'I\'ve two letters here that can\'t be delivered. They were in the Company\'s tray, marked "try again". I\'ve resigned, I know. But it\'s printed on them.\n\nThe one is for a Mr. Birch, "Ground Floor, Verdance". And there is no ground floor, it was a cellar for years, and then it was fish. I\'m told that he moved out this way, to the southeast, and that it is rather final.\n\nAnd the other is for "Whoever It Is, Low Door, Up the Hill". That\'s north. I\'ve no idea. I\'ve kept it in my hat.',
+    wait: 'They\'re only circulars, I expect. I keep telling myself so.',
+    done: '"GROUND FLOOR." With a foot of water over it. He\'d have liked that. He was a very consistent man.\n\nAnd the other door opened? As if it had been waiting for somebody to ask? Good heavens. Did they take the letter?\n\nI\'ve looked at the copies. They were circulars. "The Company regrets that your season has been extended."\n\nI\'m so glad that you didn\'t read it to them.',
+    goals: [find('grave_2', 'Mr. Birch, Ground Floor'), find('mound_2', 'Whoever it is, Low Door')], pay: { gear: ['ring', 'offhand', 'waist'] },
+  },
+  so_am_i: {
+    level: 30, name: 'A Rag on a Stick', giver: 'oil', after: ['aunts'], minLevel: 28, weight: 1.6,
+    text: 'There were two of us who hunted the north side. The other was Fourth of Oil. We were born a day apart, and we agreed about everything. Then there was a matter of a spear. I said that it was with me. He said that it was with him.\n\nThat is nine years ago. He went to live somewhere wetter.\n\nAnd there is a stick up there, with a rag on it. It is how we used to mark a thing for each other. I walk round it. I have walked round it for nine years. You are nobody\'s brother. Would you dig?\n\nThere are breadnuts on the way, and a drain where we kept our things dry. I should like to know whether he still uses it.',
+    wait: 'Dig with your hands. He would not have used iron.',
+    done: 'A slate. And one word on it.\n\nDid the first letter lean back? Yes. He could never make it stand.\n\nNine years. I went past it, and I thought, he wants me to see that he is still angry. And he will have been sitting up in some tree, watching whether I dug.\n\nI have put up a rag for him. I only wrote, "So am I." Then I thought that he might take it the wrong way. So I have put the spear in with it.',
+    goals: [find('fruit_2', 'Breadnuts, where they were'), find('hollow_2', 'The drain, and what is dry in it'), find('cache_2', 'The stick with the rag')], pay: { gear: ['weapon', 'feet', 'hands'] },
+  },
+  another_name: {
+    level: 30, name: 'One That Nobody Is Using', giver: 'short_vigil', after: ['supper'], minLevel: 28, weight: 1.6,
+    text: 'I am called Short because I was. Also because I fell asleep in it. One is given a name on one\'s first day, and one is not asked.\n\nThere is a fig tree, over in the northeast, that has eaten a temple, and it has left the face for last. The face asks for your name. You tell it, and it keeps it for you. I have always thought that it might have some to spare.\n\nI should not like to offend anybody. But if you were there, and if it had one that nobody was using? There are mangoes on the way. And there is a bottle, that has been lying there since my father\'s time. He always said that he would read it when it was drier.',
+    wait: 'Nothing with a great deal of meaning in it. Something one can call up a stair.',
+    done: '"I am given to you, and everybody else uses me more than you do." It said that?\n\nYes. I have thought about it all the way up the steps, with the basket.\n\nIt is not with me, then, my name. It is with my sister, and with the girl who does the lamps, and whoever is cross with me at six bells. I had only looked at it from the inside.\n\nI find that I should not like them to have to learn another one.\n\nIt was a very good mango. I ate it behind a pillar. There is no other way.',
+    goals: [find('fruit_1', 'A mango, on the way'), find('chart_1', 'The bottle, read at last'), find('riddle_1', 'The face in the fig')], pay: { gear: ['head', 'trinket', 'legs'] },
   },
 };

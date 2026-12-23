@@ -15,12 +15,12 @@ for (const id of Object.keys(REGIONS) as (keyof typeof REGIONS)[]) {
   if (only.length && !only.includes(id)) continue;
   const book = BOOKS.find((b) => b.id === id), plan = book ? planOf(id) : null, spots: { x: number; z: number; r: number }[] = [], goals: { x: number; z: number; r: number }[] = [], away: number[] = [], wanted = new Set<string>();
   for (const s of contSites()) if (s.region === id && s.kind !== 'founding' && s.kind !== 'bridge') spots.push({ x: s.x, z: s.z, r: s.r });
+  for (const h of holdsOf(id)) spots.push({ x: h.x, z: h.z, r: h.r });
+  for (const f of findsOf(id)) spots.push({ x: f.x, z: f.z, r: 0 });
   if (book && plan) {
     for (const p of plan.places.values()) spots.push({ x: p.outline.x, z: p.outline.z, r: p.hub ? p.outline.r : 35 });
     for (const t of plan.things) spots.push({ x: t.x, z: t.z, r: 0 });
     for (const s of plan.spawns) spots.push({ x: s.x, z: s.z, r: 0 });
-    for (const h of holdsOf(id)) spots.push({ x: h.x, z: h.z, r: h.r });
-    for (const f of findsOf(id)) spots.push({ x: f.x, z: f.z, r: 0 });
     for (const t of Object.values(book.tales) as any[]) {
       if (t.kind === 'task') { /* counts as a reason as well */ }
       const g = plan.people.get(t.giver);

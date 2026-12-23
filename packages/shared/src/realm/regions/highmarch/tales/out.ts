@@ -1,4 +1,4 @@
-import { explore, kill } from '../../../author.ts';
+import { explore, find, kill } from '../../../author.ts';
 import type { TaleDraft } from '../../../draft.ts';
 
 /** Out to the places of the Highmarch that nobody had been sent to. */
@@ -30,5 +30,19 @@ export const OUT: Readonly<Record<string, TaleDraft>> = {
     wait: 'Lean back. See where it catches you. That\'s where the pause goes.',
     done: 'You can see both halls? Both? From the one seat?\n\nSo he\'s sat there, all this time, and he\'s watched the whole feud. He\'ll know who threw the first stone! He\'ll know who moved the cows! And nobody\'s ever thought to ask him, because we were all shouting.\n\nI\'ve got the first line. "I was there, and I was sitting down." It\'s slow. But it\'s got weight.\n\nHe\'s paid. There\'s eleven sheep in my shop. I\'ll have to do him a chorus.',
     goals: [explore('giants_chair', 'The chair, sat in'), kill('crag_harpy', 6, 'Harpies, kept off the client', 'giants_chair')], pay: { gear: ['chest', 'waist', 'trinket'] },
+  },
+  with_a_spoon: {
+    level: 23, name: 'With a SPOON?', giver: 'hask', after: ['whole_song'], minLevel: 20, weight: 1.5,
+    text: 'There\'s a Skarn woman who killed a bear with a SPOON! It\'s on a stone! I\'ve had four people tell me, and they were Skarns, and they were all very quiet about it. That\'s how I know that it\'s true!\n\nI\'ve been teaching the axe. Thirty years! What have I been DOING?\n\nIt\'s down southeast, by Craghollow. Go and read it to me, every word! I want to know which end! I want to know, was it wood, or was it iron! And there\'s been a lowlander about, taking down the song, further out that way. See if he\'s got her verse!',
+    wait: 'Was there a run-up? Find out if there was a run-up!',
+    done: '"It was a big spoon." That\'s all? That\'s ALL?\n\nAnd no verse.\n\nShe killed a bear, and she put the stone up herself, because nobody else was going to. And then I expect that she went home and finished the soup.\n\nI\'ve got nineteen lads out there with an axe each. I\'ve sent them down to the kitchen! "Come back when you\'ve each got a spoon," I said. One of them\'s come back with a whisk.\n\nI don\'t know what to do about him. I\'m frightened of him.',
+    goals: [find('stone_4', 'Grete Skarn, and her stone'), find('courier_2', 'The lowlander with the song')], pay: { gear: ['weapon', 'wrists', 'hands'] },
+  },
+  shut_it: {
+    level: 25, name: 'Were You Born in a Gale?', giver: 'ulla', after: ['same_nine_cows'], minLevel: 22, weight: 1.6,
+    text: 'I\'m perfectly calm. It\'s only that I\'ve had a letter, about my grandmother\'s house, up at the north end. "There is nothing left of it but the door."\n\nWell, that\'s exactly like her. She\'d never have it left open. She used to say, "Were you born in a gale?" And we\'d say, "Yes, Gran." Because we were.\n\nI can\'t go. If I go then I\'m a chief, and I\'ve got to do something about it. You\'re nobody in particular. Go and see if it\'s shut. There are bilberries on the slope, to the west, and gentian, higher up. You\'ll want to bring something. She wouldn\'t have liked you to come with your hands empty.',
+    wait: 'North. If you hear somebody say "Wipe your feet", then wipe your feet.',
+    done: 'Shut. With the key in it. And a note.\n\n"Take what you need. Shut it after you." That\'s not her hand, she\'s been dead for thirty years. That\'s whoever was stopping there. They\'d nothing left, and the roof was going, and they stood out there in the wind. And they shut the door.\n\nI\'m not upset. There\'s something in my eye. It\'s this hall, there\'s always a draught.\n\nWHO LEFT THAT OPEN?',
+    goals: [find('fruit_7', 'Bilberries, not to come empty'), find('herb_2', 'Gentian, higher up'), find('cellar_2', 'The door, and whether it is shut')], pay: { gear: ['neck', 'back', 'shoulders'] },
   },
 };
