@@ -1,5 +1,5 @@
 /* Short messages: above the bar, under the character's feet. */
-.err { position: absolute; left: 0; right: 0; bottom: 151px; text-align: center; font: 700 18px/1 var(--sans); color: #ff7a62; -webkit-text-stroke-width: 4px; }
+.err { position: absolute; left: 0; right: 0; bottom: 178px; text-align: center; font: 700 18px/1 var(--sans); color: #ff7a62; -webkit-text-stroke-width: 4px; }
 .top { position: absolute; left: 0; right: 0; top: var(--top-y, 40px); transition: top .2s; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .note { order: 2; max-width: 620px; text-align: center; text-wrap: balance; font: 700 19px/1.3 var(--sans); color: #ffe6a8; -webkit-text-stroke-width: 4px; }
 .note[data-kind=quest] { color: #ffd84a; } .note[data-kind=siege] { color: #ff8a4a; }
@@ -13,6 +13,7 @@
 
 /* The two share a place: while I am doing something, that is what counts. */
 .cb:not([hidden]) ~ .prompt { visibility: hidden; }
+.has-second-row .prompt { bottom: 131px; }
 .prompt { position: absolute; left: 50%; bottom: 104px; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 1px 5px 1px 1px; border: 9px solid transparent; border-image: var(--frame-slate) 18 fill / 11px stretch; font: 700 14px/1.2 var(--sans); white-space: nowrap; }
 
 .zone { text-align: center; }

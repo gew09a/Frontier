@@ -67,8 +67,9 @@ export function createGround(data: LandData): Ground {
     // Rock breaks off in ledges: a tread to stand on, a riser nobody climbs, and gaps where it has come down.
     const steps = say[5]! * wild;
     if (steps > 0.02) {
-      const gap = smooth(-0.35, 0.15, swell(x * 0.021, z * 0.021, 16) + 0.35 * swell(x * 0.057, z * 0.057, 17)), k = (h + 1.4 * swell(x * 0.045, z * 0.045, 18) + 0.7 * swell(x * 0.13, z * 0.13, 19)) / STOREY, f = k - Math.floor(k);
-      h += (0.24 * f + 0.76 * smooth(0.56, 0.8, f) - f) * STOREY * steps * gap;
+      // No two ledges run level or parallel for long: the beds are tilted and bent, and thicker here than there.
+      const gap = smooth(-0.2, 0.3, swell(x * 0.021, z * 0.021, 16) + 0.45 * swell(x * 0.057, z * 0.057, 17)), storey = STOREY * (1 + 0.28 * swell(x * 0.011, z * 0.011, 20)), k = (h + 0.10 * x - 0.07 * z + 4.2 * swell(x * 0.026, z * 0.026, 18) + 1.3 * swell(x * 0.11, z * 0.11, 19)) / storey, f = k - Math.floor(k);
+      h += (0.24 * f + 0.76 * smooth(0.56, 0.8, f) - f) * storey * steps * gap;
     }
     return h;
   }

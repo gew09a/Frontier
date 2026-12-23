@@ -19,9 +19,9 @@ export const LESSONS: Readonly<Record<string, TaleDraft>> = {
   },
   by_ear: {
     level: 38, name: 'Mostly Breathing', giver: 'linus', classId: 'ranger', after: ['to_candlecross'], minLevel: 36, weight: 1.2,
-    text: 'Crake, Sixty-Six. Shut your eyes. What have you got?\n\nThe fire, and me. And what else? There\'s a cat on the dresser. There\'s a woman next door who\'s been crying and doesn\'t want it known. You had all that, and you were going to tell me "the fire".\n\nBats, over by the Blackwater. White ones, fifteen to the cloud, and you can\'t pick out one by looking. So don\'t look. Stand on the shore and let them come, and when you hear the gap, that\'s your shot. Eight clouds. You\'ll miss a good many. Miss them with your eyes shut, or it\'s no use to either of us.',
+    text: 'Crake, Sixty-Six. Shut your eyes. What have you got?\n\nThe fire, and me. And what else? There\'s a cat on the dresser. There\'s a woman next door who\'s been crying and doesn\'t want it known. You had all that, and you were going to tell me "the fire".\n\nBats, over by the Blackwater. White ones, fifteen to the cloud, and you can\'t pick out one by looking. So don\'t look. Stand on the shore and let them come, and when you hear the gap, that\'s your shot. Six clouds. You\'ll miss a good many. Miss them with your eyes shut, or it\'s no use to either of us.',
     wait: 'It\'s never where the noise is. It\'s where the noise is going to be.',
     done: 'And what did you hear, in between? Go on.\n\nYes. Somebody standing a little way behind you, on the shingle. Bad left foot. I\'ve got him as well. He\'s been there since you came in, he\'s outside on the step.\n\nI shouldn\'t worry. I\'ve been listening to him breathe. He\'s not after anything. He\'s only making sure that you don\'t put it down.',
-    goals: [kill('white_bats', 8, 'Clouds of bats, by ear', 'blackwater')], pay: { gear: ['weapon', 'offhand'], ilvl: 40 },
+    goals: [kill('white_bats', 6, 'Clouds of bats, by ear', 'blackwater')], pay: { gear: ['weapon', 'offhand'], ilvl: 40 },
   },
 };

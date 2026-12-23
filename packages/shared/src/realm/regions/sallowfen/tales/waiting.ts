@@ -83,10 +83,10 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
   },
   button: {
     level: 18, name: 'Seventeen Hands, Brown', giver: 'fenn', after: ['harness', 'overflow'], hard: true, group: 2, weight: 1.8,
-    text: 'I went and asked your hag. I did. I wiped my feet. She looked it up. "Horse, brown. Came Friday, swimming. Not pleased." Swimming!\n\nThey put him out to grass, down at Kettle Mere, and now they can\'t get to him. There\'s something got up out of the water. It isn\'t one of theirs. She says it\'s only the river, all the part of it that couldn\'t get out, and it\'s been waiting so long that it\'s lost its temper. I\'ve one good arm and an apple. I could do with you.',
+    text: 'I went and asked your hag. I did. I wiped my feet. She looked it up. "Horse, brown. Came Friday, swimming. Not pleased." Swimming!\n\nThey put him out to grass, down by the Swallow, and now they can\'t get to him. There\'s something got up out of the water. It isn\'t one of theirs. She says it\'s only the river, all the part of it that couldn\'t get out, and it\'s been waiting so long that it\'s lost its temper. I\'ve one good arm and an apple. I could do with you.',
     wait: 'If he bites you, he likes you. If he doesn\'t, he\'s thinking about it.',
     done: 'He\'s there! He was stood right there, the fat fool, looking at me as if I was late.\n\nHe\'d a label on. "Horse. Kept. Likes his ears done." I never told anybody that. He\'d have had to tell them.\n\nThey all came out of the tents when we walked in, and not one of them laughed. I\'d left the gap and everything.',
-    goals: [kill('undertow', 1, 'The Undertow let past', 'kettle_mere')], pay: { gear: ['weapon', 'back', 'ring'], rarity: 'rare' },
+    goals: [kill('undertow', 1, 'The Undertow let past', 'swallow')], pay: { gear: ['weapon', 'back', 'ring'], rarity: 'rare' },
   },
   hagmother: {
     level: 18, name: 'Open Her Hands', giver: 'prudence', after: ['overflow', 'nineteenth'], hard: true, group: 3, weight: 2.4,

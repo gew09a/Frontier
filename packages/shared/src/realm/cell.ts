@@ -139,7 +139,10 @@ function wildIn(cx: number, cz: number): RealmSpawn[] {
     if (crowded) continue;
     // Camps of the author are numbered from one; these get a number nobody else is likely to have.
     const camp = 100_000 + (hashString(`${gx} ${gz}`) % 1_000_000_000), turn = luck(gx, gz, 7) * Math.PI * 2, n = me.who.who.length;
-    me.who.who.forEach((enemy, i) => { const a = turn + (i / n) * Math.PI * 2, d = n === 1 ? 0 : 1.7 + n * 0.25; out.push({ enemy, x: me.x + Math.sin(a) * d, z: me.z + Math.cos(a) * d, level: me.level, roam: me.roam, camp, area: me.area?.row.id ?? null }); });
+    me.who.who.forEach((enemy, i) => {
+      const a = turn + (i / n) * Math.PI * 2, full = n === 1 ? 0 : 1.7 + n * 0.25, d = full > 0 && !dry(me.x + Math.sin(a) * full, me.z + Math.cos(a) * full) ? full * 0.35 : full;
+      out.push({ enemy, x: me.x + Math.sin(a) * d, z: me.z + Math.cos(a) * d, level: me.level, roam: me.roam, camp, area: me.area?.row.id ?? null });
+    });
   }
   return out;
 }

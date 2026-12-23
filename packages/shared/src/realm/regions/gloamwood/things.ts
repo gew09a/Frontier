@@ -12,7 +12,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   sill_52: { name: 'The Sill at Fifty-Two', verb: 'Put Ellis in the window', doing: 'Turning him to face the street', look: 'supply_crate', area: 'high_numbers', n: 2, at: { by: 'candlecross', dir: 'e', dist: 30, want: 'flat', within: 34 }, apart: 5, ms: 4200 },
   // ── The Wake House, the church, the lake ──
   church_stone: { name: 'Headstone', verb: 'Read it', doing: 'Reading with a thumb', look: 'restless_grave', area: 'blind_church', n: 3, apart: 26, ms: 2200 },
-  sunk_lamp: { name: 'Light Under the Water', verb: 'Bring it up', doing: 'Reaching down', look: 'moonpetal', area: 'blackwater', n: 8, want: 'shallows', apart: 7, ms: 2600 },
+  sunk_lamp: { name: 'Light Under the Water', verb: 'Bring it up', doing: 'Reaching down', look: 'moonpetal', area: 'blackwater', n: 8, want: 'shore', apart: 14, ms: 2600 },
   // ── Dimhollow ──
   cut_rope: { name: 'Rope, Cut Through', verb: 'Splice it', doing: 'Splicing, by feel', look: 'wolf_snare', area: 'roperies', n: 4, apart: 34, ms: 2600 },
   // ── The heaps, the garden, the north ──

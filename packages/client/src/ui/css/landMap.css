@@ -23,7 +23,7 @@
 .land__art { position: absolute; filter: drop-shadow(0 1px 1px rgb(27 19 34 / .5)); } .land__mark.is-waystone:not(.is-known) .land__art { filter: grayscale(1) brightness(.8); opacity: .75; }
 .land__site { position: absolute; left: 13px; top: -8px; font: 700 13px/1.1 var(--serif); color: #1c0e06; white-space: nowrap; -webkit-text-stroke: 3.500px rgb(226 208 164 / .9); paint-order: stroke fill; }
 .land__mark.is-capital .land__site { left: 18px; font-size: 16px; } .land__mark.is-landmark .land__site { left: 11px; font-size: 11.500px; font-style: italic; }
-.land__view > .pin { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; }
+.land__view > .pin { position: absolute; scale: none; left: -15px; top: -15px; width: 30px; height: 30px; }
 .land__wait { position: absolute; inset: 0; display: grid; place-items: center; font: 700 20px/1 var(--serif); font-style: italic; color: #e2d0a4; background: #4b3a2c; } .land__wait[hidden] { display: none; }
 .land__tools { position: absolute; right: 10px; bottom: 10px; z-index: 1; display: grid; gap: 5px; }
 .hud .land__tool { width: 32px; height: 32px; display: grid; place-items: center; font: 700 19px/1 var(--sans); color: var(--title); background: var(--timber); border: 2px solid var(--ink); box-shadow: inset 0 2px 0 var(--timber-hi); pointer-events: auto; cursor: pointer; }

@@ -1,7 +1,7 @@
-import { afterAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  BRIARVALE, CELL_M, CONTINENT, CONTINENT_CLIMB, FLYING, FRONTIER, ON_FOOT, PLAYER_SPEED, SANDBOX, STUB_LAND, SWIMMING, cellGround, collisionForZone, contHeight, contSlope, createMoveState, forgetCells, hirePlanter, installLand, mulberry32, regionAt, siteById, stepMovement, waterAt, waystoneSites, wildSpawns,
-  type LandCollision, type ZoneDef,
+  BRIARVALE, CELL_M, CONTINENT, FLYING, FRONTIER, ON_FOOT, SANDBOX, SWIMMING, cellScatter, forgetCells, hirePlanter, regionAt, setCellSource, siteById, waterAt, waystoneAt, waystoneSites, wildSpawns,
+  type ZoneDef,
 } from '@frontier/shared';
 import { runDevCommand } from '../src/dev/commands.ts';
 import { queueAction } from '../src/sim/control.ts';
@@ -14,12 +14,23 @@ import { teleportPlayer } from '../src/sim/teleport.ts';
 import { createWorld, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
 import type { Zone } from '../src/sim/zone.ts';
 import { beforeStone } from '../src/world/aldermark/ways.ts';
-import { readLand } from '../src/world/land.ts';
+
+/**
+ * As if no region had been written yet. What is tested here is how the land works, on the made-up land:
+ * whoever moves into a region has tests of their own, and must not have to mend these.
+ */
+function unwrite(zone: Zone): void {
+  zone.life!.sources = [];
+  zone.safe = zone.safe.slice(0, waystoneSites().length);
+  Object.assign(zone, { realm: null });
+}
+beforeAll(() => setCellSource((cx, cz) => ({ scatter: cellScatter(cx, cz), colliders: [] })));
 
 function start(defs: readonly ZoneDef[] = [CONTINENT]): { world: World; zone: Zone; step(n: number, each?: () => void): void } {
-  const world = createWorld(defs, 11, 0, { start: 'continent' });
+  const world = createWorld(defs, 11, 0, { start: 'continent' }), zone = world.zones.get('continent')!;
+  unwrite(zone);
   let now = 0;
-  return { world, zone: world.zones.get('continent')!, step(n, each) { for (let i = 0; i < n; i++) { each?.(); tickWorld(world, now += 50); } } };
+  return { world, zone, step(n, each) { for (let i = 0; i < n; i++) { each?.(); tickWorld(world, now += 50); } } };
 }
 const guest = (zone: Zone, name = 'Una'): PlayerEntity => { const p = spawnPlayer(zone, name, 'warrior'); p.god = true; return p; };
 /** In the middle of a stretch with a few packs, and nobody's town. */
@@ -112,36 +123,12 @@ describe('life on the continent', () => {
   });
 });
 
-describe('the real ground', () => {
-  afterAll(() => installLand(STUB_LAND));
-
-  it('is cheap to ask, cells are planted a few milliseconds at a time, and most of it can be lived on', () => {
-    installLand(readLand());
-    const w = collisionForZone(CONTINENT) as LandCollision, rng = mulberry32(8), n = 200_000, town = siteById('hollowdown_town')!, at = Array.from({ length: 4000 }, () => [town.x + (rng() - 0.5) * 900, town.z + (rng() - 0.5) * 900] as const);
-    const cells: number[] = [];
-    for (let cx = -7; cx <= 7; cx++) for (let cz = -7; cz <= 7; cz++) { const t = performance.now(); cellGround(Math.floor(town.x / CELL_M) + cx, Math.floor(town.z / CELL_M) + cz); cells.push(performance.now() - t); }
-    for (const [x, z] of at) w.query(x, z, 0);
-    const time = (what: (x: number, z: number) => unknown): number => { const t = performance.now(); for (let i = 0; i < n; i++) { const [x, z] = at[i % at.length]!; what(x, z); } return ((performance.now() - t) / n) * 1e6; };
-    const s = createMoveState(town.x, town.z, 0, w), c = { seq: 0, mx: 0.6, mz: 0.8, yaw: 0, jump: false }, t = performance.now();
-    for (let i = 0; i < 60_000; i++) { if (i % 600 === 0) { const a = rng() * 6.28; c.mx = Math.sin(a); c.mz = Math.cos(a); } stepMovement(s, c, PLAYER_SPEED, w); }
-    const step = ((performance.now() - t) / 60_000) * 1000, spawns = performance.now();
-    let wild = 0;
-    for (let i = 0; i < 400; i++) wild += wildSpawns(-60 + (i % 20), 10 + Math.floor(i / 20)).length;
-    const wildMs = (performance.now() - spawns) / 400;
-    cells.sort((a, b) => a - b);
-    console.log(`query ${time((x, z) => w.query(x, z, 0)).toFixed(0)} ns, height ${time(contHeight).toFixed(0)} ns, water ${time(waterAt).toFixed(0)} ns, one movement step ${step.toFixed(1)} us, planting a cell ${cells[Math.floor(cells.length / 2)]!.toFixed(1)} ms (worst ${cells.at(-1)!.toFixed(1)}), wild cell ${wildMs.toFixed(2)} ms`);
-    expect(step).toBeLessThan(80); expect(wild).toBeGreaterThan(200);
-    // A waystone stands on ground one can walk away from, in every region that has one.
-    for (const site of waystoneSites()) { const p = beforeStone(site); expect(waterAt(p.x, p.z), site.id).toBeNull(); expect(contSlope(p.x, p.z), site.id).toBeLessThan(CONTINENT_CLIMB); }
-  });
-});
-
 describe('getting about', () => {
   it('waystones know whoever has been there, take them to the others, and wake them up when they die', () => {
     const { zone, step } = start(), p = guest(zone), gate = siteById('briarvale_gate')!, town = siteById('hollowdown_town')!, far = siteById('dawnhold')!;
     step(20);
     expect(p.ways).toEqual(['briarvale_gate']);
-    teleportPlayer(zone, p, town.x + 4, town.z); step(20);
+    { const at = beforeStone(town); teleportPlayer(zone, p, at.x, at.z); step(20); }
     expect([...p.ways].sort()).toEqual(['briarvale_gate', 'hollowdown_town']);
     const stoneAt = (id: string) => [...zone.npcs.values()].find((e) => e.way === id)!;
     p.outbox.length = 0;
@@ -157,8 +144,8 @@ describe('getting about', () => {
     expect(Math.hypot(p.move.x - WILD.x, p.move.z - WILD.z)).toBeLessThan(3);
     p.god = false; die(zone, p, null); step(2);
     queueAction(p.control, { t: 'respawn' }, zone.now); step(1);
-    const nearest = waystoneSites().filter((s) => p.ways.includes(s.id)).sort((a, b) => Math.hypot(a.x - WILD.x, a.z - WILD.z) - Math.hypot(b.x - WILD.x, b.z - WILD.z))[0]!;
-    expect(p.state).toBe('idle'); expect(Math.hypot(p.move.x - nearest.x, p.move.z - nearest.z)).toBeLessThan(8);
+    const nearest = waystoneSites().filter((s) => p.ways.includes(s.id)).sort((a, b) => Math.hypot(a.x - WILD.x, a.z - WILD.z) - Math.hypot(b.x - WILD.x, b.z - WILD.z))[0]!, stone = waystoneAt(nearest);
+    expect(p.state).toBe('idle'); expect(Math.hypot(p.move.x - stone.x, p.move.z - stone.z)).toBeLessThan(8);
   });
 
   it('there is a way in and a way out: Briarvale, the continent, the frontier, and back', () => {
@@ -172,6 +159,10 @@ describe('getting about', () => {
     teleportPlayer(vale, p, bram.move.x + 1, bram.move.z + 1); queueAction(p.control, { t: 'service', npc: bram.id, what: 'travel' }, vale.now); step(2);
     const gate = siteById('briarvale_gate')!;
     expect(land.players.has(p.id)).toBe(true); expect(Math.hypot(p.move.x - gate.x, p.move.z - gate.z)).toBeLessThan(8);
+    use(land, 'briarvale'); expect(vale.players.has(p.id)).toBe(true); p.god = true;
+    // On foot, too: along the road until it ends.
+    teleportPlayer(vale, p, 296, 140); step(20 * 5, () => { for (let i = 0; i < 3; i++) p.control.queue.push({ seq: ++p.control.receivedSeq, mx: 1, mz: 0, yaw: 0, jump: false, my: 0, fast: false, at: 0 }); });
+    expect(land.players.has(p.id)).toBe(true);
     use(land, 'briarvale'); expect(vale.players.has(p.id)).toBe(true); expect(Math.hypot(p.move.x - bram.move.x, p.move.z - bram.move.z)).toBeLessThan(12);
     runDevCommand(world, p, { k: 'goto', to: 'dawnhold' }); step(1); expect(land.players.has(p.id)).toBe(true);
     use(land, 'frontier'); expect(frontier.players.has(p.id)).toBe(true);

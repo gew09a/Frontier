@@ -30,8 +30,13 @@ export interface GraphicsBackend {
   /** What stands in front of nothing, as seen by this camera: one byte per pixel, bottom row first, 0 where the sky shows. */
   shapes(scene: THREE.Scene, camera: THREE.Camera, width: number, height: number): Uint8Array;
   readonly stats: RenderStats;
+  /** No graphics card: a program paints the picture on the processor. */
+  readonly software: boolean;
   dispose(): void;
 }
+
+/** What such painters call themselves. */
+const PAINTERS = /swiftshader|llvmpipe|softpipe|basic render/i;
 
 function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): GraphicsBackend {
   const gl = new THREE.WebGLRenderer({ canvas, antialias, powerPreference: 'high-performance', stencil: false });
@@ -63,6 +68,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       gl.getDrawingBufferSize(px);
       finish?.setSize(px.x, px.y);
     },
+    get software() { const c = gl.getContext(), info = c.getExtension('WEBGL_debug_renderer_info'); return info !== null && PAINTERS.test(String(c.getParameter(info.UNMASKED_RENDERER_WEBGL))); },
     setShadows(on) { gl.shadowMap.enabled = on; },
     setExposure(v) { gl.toneMappingExposure = v; },
     setFinish(on) { finished = on; },
@@ -127,7 +133,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   let env: EnvironmentView | null = null;
   let width = 1, height = 1;
   let ratio = 1;
-  const fit = createAdaptive();
+  const fit = createAdaptive(backend.software);
 
   const applySize = () => {
     width = Math.max(1, window.innerWidth);

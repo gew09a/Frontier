@@ -134,3 +134,8 @@ SINKS = [(3560, 3340, 11.5, 420, 250, 0.7)]
 VOLCANOES = [
     ('Old Mother', 3130, -3320, 430, 860, 210, 150, 0.7), ('The Cough', 2480, -2960, 270, 420, 85, 60, 2.2), ('Sister Ash', 3750, -3640, 285, 460, 100, 80, 1.4), ('Tinder Hill', 3560, -2560, 215, 380, 80, 50, 0.4), ('The Stub', 2750, -3900, 205, 340, 70, 40, 3.6), ('Low Kiln', 4080, -2840, 170, 280, 60, 40, 5.4), ('The Offering', 4860, -4660, 120, 260, 60, 40, 5.0),
 ]
+
+# A way up where the land alone would keep whoever fell in: points x, z, height.
+RAMPS = [[(4150, 374, 3), (4200, 405, 26), (4250, 450, 62), (4300, 485, 98), (4338, 504, 125)]]
+# At the bottom of the Riven's cracks: name, middle, how far, surface, what it is.
+DEEPS = [('The Red Deep', 3880, 590, 330, 3.0, 'lava'), ('The Drowned Crack', 4070, 325, 200, 1.6, 'lake'), ('The Cold Seam', 3560, -640, 260, 2.4, 'lake')]

@@ -18,15 +18,17 @@ function stage(others: { id: number; z: number }[]) {
   state.setZone('sandbox');
   state.selfId = 1;
   const full = (id: number, z: number): EntityFull => ({ id, k: 'player', d: 'warrior', n: `E${id}`, lvl: 1, x: 0, z, h: 0, yaw: 0, hp: 1, mhp: 1, st: 'idle', tgt: null, cast: null, auras: [], spd: 0 });
-  const asked = new Map<string, { calls: number; sec: number; longest: number }>();
+  const asked = new Map<string, { calls: number; sec: number; longest: number }>(), dressed: { later: boolean; looks: unknown[] }[] = [];
   const actors = createActors({
     scene: new THREE.Scene(), camera, state, bus: createEventBus(), isHeld: () => false,
     createCharacter(desc) {
       const n = { calls: 0, sec: 0, longest: 0 };
       asked.set(`${desc.seed}`, n);
+      const worn = { later: desc.later === true, looks: [desc.gear] as unknown[] };
+      dressed.push(worn);
       const noop = () => {};
       return {
-        object: new THREE.Group(), height: 1.8, radius: 0.45, footfalls: 0, setDead: noop, setCombat: noop, setStunned: noop, setCasting: noop, dispose: noop,
+        object: new THREE.Group(), height: 1.8, radius: 0.45, footfalls: 0, setDead: noop, setCombat: noop, setStunned: noop, setCasting: noop, dispose: noop, setGear(g: unknown) { worn.looks.push(g); },
         update(dt: number) { n.calls++; n.sec += dt; n.longest = Math.max(n.longest, dt); },
       } as unknown as FrontierCharacter;
     },
@@ -34,7 +36,7 @@ function stage(others: { id: number; z: number }[]) {
   for (const o of [{ id: 1, z: 0 }, ...others]) state.enter(full(o.id, o.z), 0, 0);
   // Bodies are built two per frame, in order.
   const counts = () => [...asked.values()];
-  return { actors, state, counts };
+  return { actors, state, counts, dressed };
 }
 
 describe('animating a crowd', () => {
@@ -56,5 +58,22 @@ describe('animating a crowd', () => {
     far!.calls = 0;
     for (let i = 0; i < 30; i++) actors.update(DT);
     expect(far!.calls).toBe(30);
+  });
+});
+
+describe('what people wear', () => {
+  it('is put on when somebody appears, and again only when it has changed', () => {
+    const { actors, state, dressed } = stage([{ id: 2, z: -5 }]), old = { chest: 'chest/rags/dun' }, now = { chest: 'chest/footman/iron', mainhand: 'mainhand/axe_fine/steel' };
+    state.entities.get(2)!.net.gear = old;
+    for (let i = 0; i < 5; i++) actors.update(DT);
+    const [me, other] = dressed;
+    // I am there at once; strangers are dressed out of sight, a little per picture.
+    expect([me!.later, other!.later]).toEqual([false, true]);
+    expect(me!.looks).toEqual([null]);
+    expect(other!.looks).toEqual([old]);
+    state.entities.get(2)!.net.gear = now;
+    for (let i = 0; i < 5; i++) actors.update(DT);
+    expect(other!.looks).toEqual([old, now]);
+    expect(me!.looks).toHaveLength(1);
   });
 });

@@ -28,7 +28,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   its_stump: { name: 'A Stump, Fresh on One Side', verb: 'Lay the beam down', doing: 'Laying it down', look: 'supply_crate', area: 'stumps', n: 1, at: { by: 'stumps', dir: 'se', dist: 90, want: 'flat', within: 60 }, back: 90 },
   // ── North ──
   dusk_post: { name: 'Dusk Post', verb: 'Read the year', doing: 'Holding up a match', look: 'tally_post', area: 'dim_edge', n: 7, apart: 40, ms: 2200 },
-  fallen_amber: { name: 'Fallen Amber', verb: 'Pick it up', doing: 'Brushing off the needles', look: 'seed_sack', area: 'heart_ground', n: 10, apart: 26 },
+  fallen_amber: { name: 'Fallen Amber', verb: 'Pick it up', doing: 'Brushing off the needles', look: 'seed_sack', area: 'moth_lofts', n: 10, apart: 26 },
 };
 
 export const GOODS: Readonly<Record<string, GoodDraft>> = {

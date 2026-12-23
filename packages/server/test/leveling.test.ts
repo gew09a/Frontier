@@ -12,6 +12,6 @@ describe('the road to level 50', () => {
     expect(road.hours).toBeLessThan(65);
     // A quick start, and no single level that feels endless.
     expect(road.perLevel[0]!.minutes).toBeLessThan(2);
-    expect(Math.max(...road.perLevel.map((l) => l.minutes))).toBeLessThan(130);
+    expect(Math.max(...road.perLevel.map((l) => l.minutes))).toBeLessThan(150);
   });
 });

@@ -68,7 +68,7 @@ export function groveAt(biome: BiomeId, x: number, z: number, fold: number): num
   const g = BIOME_GROWTH[biome], k = FOLDED[biome] ?? 0, p = patches(x, z, g.groveM, 11) * 0.7 + 0.3 * patches(x, z, g.groveM * 0.31, 12);
   // Groves with open ground between, and as many trees over all as if they stood evenly.
   if (!k) return 1 - g.grove + g.grove * 2 * smooth(0.36, 0.64, p);
-  return (1 - g.grove) * 0.3 + g.grove * 2.6 * smooth(0.50, 0.66, p * (1 - 0.5 * k) + fold * 0.5 * k);
+  return (1 - g.grove) * 0.3 + g.grove * 2.8 * smooth(0.46, 0.60, p * (1 - 0.5 * k) + fold * 0.5 * k);
 }
 /** Metres between the points whose heights tell a fold from a ridge, and how much deeper than those around it a full hollow lies. */
 export const FOLD_M = 32, FOLD_DEEP = 5;

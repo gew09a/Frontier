@@ -7,6 +7,8 @@ export interface Finesse {
   reach: number;
   /** Share of the grass and flowers, and of the small things that lie about. */
   cover: number; dress: number;
+  /** Triangles all the undergrowth together may cost. */
+  green: number;
   /** Share of the distance up to which a tree has all its leaves. */
   near: number;
   /** Where single trees end and groves begin, and where the last grove stands, metres. */
@@ -14,8 +16,8 @@ export interface Finesse {
 }
 export type FinesseLevel = 0 | 1 | 2 | 3;
 export const FINESSE: readonly Finesse[] = [
-  { reach: 64, cover: 0.35, dress: 0.35, near: 0.5, cards: 430, groves: 1700 },
-  { reach: 74, cover: 0.65, dress: 0.65, near: 0.65, cards: 590, groves: 2300 },
-  { reach: 88, cover: 1, dress: 1, near: 0.8, cards: 760, groves: 3000 },
-  { reach: 104, cover: 1, dress: 1, near: 1, cards: 900, groves: 3800 },
+  { reach: 64, cover: 0.35, dress: 0.35, green: 90_000, near: 0.5, cards: 430, groves: 1700 },
+  { reach: 74, cover: 0.65, dress: 0.65, green: 200_000, near: 0.65, cards: 590, groves: 2300 },
+  { reach: 88, cover: 1, dress: 1, green: 340_000, near: 0.8, cards: 760, groves: 3000 },
+  { reach: 104, cover: 1, dress: 1, green: 620_000, near: 1, cards: 900, groves: 3800 },
 ];
