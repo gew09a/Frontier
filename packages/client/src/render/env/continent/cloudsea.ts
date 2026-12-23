@@ -3,6 +3,7 @@ import type { Land } from '@frontier/shared';
 import { HAZE_GLSL, worldUniforms } from '../../materials/index.ts';
 import { smoothstep } from '../noise.ts';
 import { lightUniforms } from './light.ts';
+import { heightFor } from './planting.ts';
 
 /**
  * Clouds that lie against the highest mountains: a lid when one stands below, a sea with islands in it
@@ -81,7 +82,7 @@ void main() {
 
 export interface CloudSea { readonly object: THREE.Group; /** 0..1: how deep in the clouds the eye is. */ readonly within: number; update(eye: THREE.Vector3, lit: THREE.Color, shade: THREE.Color, fog: THREE.Color): void; dispose(): void }
 
-export function createCloudSea(land: Pick<Land, 'height' | 'region'>): CloudSea {
+export function createCloudSea(land: Pick<Land, 'height' | 'region' | 'sampleGrid'>): CloudSea {
   const object = new THREE.Group();
   object.name = 'cloudsea';
   // Where the country lies, and a wide soft border around it.
@@ -98,7 +99,7 @@ export function createCloudSea(land: Pick<Land, 'height' | 'region'>): CloudSea 
   for (let j = h - 2; j >= 0; j--) for (let i = w - 2; i > 0; i--) { const q = j * w + i; relax(q, q + 1, 1); relax(q, q + w, 1); relax(q, q + w + 1, 1.41); relax(q, q + w - 1, 1.41); }
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const q = j * w + i, x = -5120 + (i0 + i) * STEP, z = -5120 + (j0 + j) * STEP;
-    pos.set([x, 0, z], q * 3); room[q * 2] = 1 - smoothstep(100, BEYOND, far[q]! * STEP); room[q * 2 + 1] = LEVEL - land.height(x, z);
+    pos.set([x, 0, z], q * 3); room[q * 2] = 1 - smoothstep(100, BEYOND, far[q]! * STEP); room[q * 2 + 1] = LEVEL - heightFor(land, x, z);
     if (i > 0 && j > 0 && Math.max(room[q * 2]!, room[(q - 1) * 2]!, room[(q - w) * 2]!, room[(q - w - 1) * 2]!) > 0.05) idx.push(q - w - 1, q, q - w, q - w - 1, q - 1, q);
   }
   const g = new THREE.BufferGeometry();

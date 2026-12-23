@@ -23,7 +23,7 @@ for (let i = 0; i < rest.length; i += 2) {
   if (s.go) { await ask((y) => window.__GAME_DEBUG__.setMove(Math.sin(y), Math.cos(y), 0, true), s.yaw ?? 0); await wait(s.go * 1000); }
   await ask(() => window.__GAME_DEBUG__.setMove(0, 0, 0, false));
   await wait((s.wait ?? 3) * 1000);
-  await page.screenshot({ path: `${dir}/${rest[i]}.png` });
+  await page.screenshot({ path: `${dir}/${rest[i]}.png`, timeout: 240_000 });
   console.log(rest[i], JSON.stringify(await ask(() => { const g = window.__GAME_DEBUG__, r = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v * 100) / 100])); return { calls: g.drawCalls, triangles: g.triangles, frameMs: Math.round(g.frameMs), cpu: r(g.cpu), self: g.self && { x: g.self.x, y: g.self.y, z: g.self.z }, near: g.entities.length, heap: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6) }; })));
 }
 await browser.close();

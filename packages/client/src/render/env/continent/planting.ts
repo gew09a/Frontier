@@ -63,7 +63,7 @@ export function* plantNear(land: PlantLand, trees: TreesOf, i: number, j: number
       const variant = p.seed % LOOKS, key = `${p.kind}:${variant}`;
       let s = known.get(key);
       if (s === undefined) { s = out.subjects.push({ kind: p.kind, variant }) - 1; known.set(key, s); }
-      put(out, p.x, land.height(p.x, p.z) - 0.1, p.z, p.s, p.h, s, p.seed & 255, 176 + ((p.seed >> 8) % 48), from);
+      put(out, p.x, heightFor(land, p.x, p.z) - 0.12, p.z, p.s, p.h, s, p.seed & 255, 176 + ((p.seed >> 8) % 48), from);
     }
     yield 0;
   }
@@ -77,6 +77,23 @@ function groundAt(laid: Float32Array, u: number, v: number, k: number): number {
   const cell = LAID * k, c = Math.min(Math.floor(u / cell), (LAID_N - 1) / k - 1), r = Math.min(Math.floor(v / cell), (LAID_N - 1) / k - 1), fx = u / cell - c, fz = v / cell - r, o = (r * LAID_N + c) * k;
   const a = laid[o]!, b = laid[o + k]!, d = laid[o + LAID_N * k]!, e = laid[o + (LAID_N + 1) * k]!;
   return fx >= fz ? a + (b - a) * fx + (e - b) * fz : a + (e - d) * fx + (d - a) * fz;
+}
+const foot = { height: new Float32Array(1) };
+/**
+ * The height of the land at one point, for everything that is looked at from afar. The walked ground (`height`)
+ * is kept in tiles, and asking for one lays all of it down: a millisecond for a tree nobody stands beside.
+ */
+export function heightFor(land: Pick<Land, 'height'> & Partial<Pick<Land, 'sampleGrid'>>, x: number, z: number): number {
+  if (!land.sampleGrid) return land.height(x, z);
+  land.sampleGrid(x, z, 4.001, 1, foot);
+  return foot.height[0]!;
+}
+const spot = { height: new Float32Array(1), waterLevel: new Float32Array(1), waterKind: new Uint8Array(1) };
+/** Metres of water there. Asked of the grid, one point at a time: the walked ground would lay down a whole tile for every one of them. */
+function deepAt(land: PlantLand, x: number, z: number): number {
+  if (!land.sampleGrid) return land.water(x, z)?.depth ?? 0;
+  land.sampleGrid(x, z, LAID, 1, spot);
+  return spot.waterKind[0] ? spot.waterLevel[0]! - spot.height[0]! : 0;
 }
 /** Groves of a square of a kilometre, dealt out by how wooded the country is. */
 export function* plantFar(land: PlantLand, i: number, j: number, out: Planted): Generator<number, Planted, void> {
@@ -94,8 +111,7 @@ export function* plantFar(land: PlantLand, i: number, j: number, out: Planted): 
       // The same groves and clearings as up close. A full wood has about 45 trees on a cell, and a grove here stands for five or six.
       const open = 1 - g.grove + g.grove * 2 * smooth(0.36, 0.64, patches(x, z, g.groveM, 11)), full = Math.min(1, (g.per * open * woodShare(biome)) / 34);
       if (((h >> 24) & 255) / 255 > full || !treesOf(biome).length || land.road(x, z) < 9) continue;
-      const w = land.water(x, z);
-      if (w && w.depth > 0.9) continue;
+      if (deepAt(land, x, z) > 0.9) continue;
       let s = known.get(biome);
       if (s === undefined) { s = out.subjects.push({ grove: biome }) - 1; known.set(biome, s); }
       const u = x - x0, v = z - z0, y = groundAt(laid, u, v, 1), n = out.count * 2;

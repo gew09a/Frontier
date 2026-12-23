@@ -4,7 +4,7 @@ import { createWorldMaterial } from '../../materials/index.ts';
 import { landUniforms, SLIDE } from './ground.ts';
 import { SHEET_PX, TILE_GLSL, type Portrait, type Portraits } from './impostor.ts';
 import type { Labour } from './labour.ts';
-import { FAR_M, NEAR_M, newPlanted, type Planted } from './planting.ts';
+import { FAR_M, NEAR_M, heightFor, newPlanted, type Planted } from './planting.ts';
 
 /**
  * Forests from the last real tree to the horizon. Two rings of squares around the eye: in the inner
@@ -89,7 +89,7 @@ export interface Woods {
 interface Square { far: boolean; key: number; i: number; j: number; mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; at: THREE.InstancedBufferAttribute; what: THREE.InstancedBufferAttribute; foot: THREE.InstancedBufferAttribute; owners: Portrait[]; /** Whose portrait each card shows, by its place in `owners`; 255 where the tree had to go. */ own: Uint8Array; count: number; stale: boolean; busy: boolean; gone: boolean }
 
 /** `free`: false where something has been built since we came, and the tree has made way. */
-export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portraits: Portraits, free: (x: number, z: number, r: number) => boolean): Woods {
+export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: Labour, portraits: Portraits, free: (x: number, z: number, r: number) => boolean): Woods {
   const object = new THREE.Group(), squares = new Map<number, Square>(), spare: Record<'near' | 'far', Square[]> = { near: [], far: [] }, eye = new THREE.Vector3(1e9, 0, 0), bags = [false, true].map((far) => Array.from({ length: ROOM }, () => newPlanted(far))) as [Planted[], Planted[]];
   object.name = 'woods';
   const stats = { near: 0, far: 0, cards: 0 };
@@ -123,7 +123,7 @@ export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portrait
   };
   const keyOf = (far: boolean, i: number, j: number): number => (far ? 1 : 0) + ((i + 64) * 256 + j + 64) * 2;
   /** Metres from the eye to a square, as the crow flies: from high up there are no single trees below. */
-  const reach = (s: number, i: number, j: number): number => { const dx = Math.max(i * s - eye.x, 0, eye.x - (i + 1) * s), dz = Math.max(j * s - eye.z, 0, eye.z - (j + 1) * s), dy = Math.max(0, eye.y - 60 - Math.max(0, land.height((i + 0.5) * s, (j + 0.5) * s))); return Math.sqrt(dx * dx + dz * dz + dy * dy); };
+  const reach = (s: number, i: number, j: number): number => { const dx = Math.max(i * s - eye.x, 0, eye.x - (i + 1) * s), dz = Math.max(j * s - eye.z, 0, eye.z - (j + 1) * s), dy = Math.max(0, eye.y - 60 - Math.max(0, heightFor(land, (i + 0.5) * s, (j + 0.5) * s))); return Math.sqrt(dx * dx + dz * dz + dy * dy); };
 
   let wanted: { far: boolean; i: number; j: number; d: number }[] = [], over = false;
 

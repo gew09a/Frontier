@@ -22,6 +22,7 @@ import { landLabour } from './shared-labour.ts';
 import { createLamps } from './lamps.ts';
 import { createModels, type Models } from './models.ts';
 import { createPatch } from './patch.ts';
+import { heightFor } from './planting.ts';
 import { showRealm } from './realm.ts';
 import { createRivers } from './rivers.ts';
 import { createTerrain, type Terrain } from './terrain.ts';
@@ -45,6 +46,8 @@ export interface ContinentEnvironment extends EnvironmentView {
 const SLICE_MS = 1.8;
 /** The eye may move this far before trees choose anew between model and card. */
 const STIR_M = 5;
+/** But not more often than this, seconds: on a griffon it would be every other picture. */
+const STIR_S = 0.14;
 /** Nobody walks or flies this far between two pictures. Whoever does was put there. */
 const LEAP_M = 320;
 /** What one sees with one's head under water, by what kind it is. */
@@ -60,11 +63,12 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const object = new THREE.Group(), { land } = source;
   let fine: Finesse = FINESSE[2]!, level: FinesseLevel = 2;
   object.name = `env:${zone.id}`;
-  const labour = source.labour ?? createLabour(createWorkshop(land, source.trees), null), terrain = createTerrain(labour), rivers = createRivers(land.rivers), bridges = createBridges(land.sites, land.roads, land.height);
+  const high = (x: number, z: number): number => heightFor(land, x, z);
+  const labour = source.labour ?? createLabour(createWorkshop(land, source.trees), null), terrain = createTerrain(labour), rivers = createRivers(land.rivers), bridges = createBridges(land.sites, land.roads, high);
   yield 0.02;
   const ways = createWays(land.roads);
   yield 0.05;
-  const air = createAtmosphere(), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), built = createBuiltView(models, land.height), puffs = createPuffs();
+  const air = createAtmosphere(), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), built = createBuiltView(models, high), puffs = createPuffs();
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
   const cells = createCells(models, land, labour, trees, () => fine.dress), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null;
   object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object);
@@ -77,7 +81,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   built.onClear = (cx, cz) => { cells.stir(cx, cz); woods.stir((cx + 0.5) * 64, (cz + 0.5) * 64); };
 
   const eye = new THREE.Vector3(), last = new THREE.Vector3(1e9, 0, 0), stood = new THREE.Vector3();
-  let smoke = -1, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
+  let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
   const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) ways.setLamps(lamps.light(built.standing)); smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
@@ -102,7 +106,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       viewFocus.on = true; viewFocus.x = focus.x; viewFocus.z = focus.z;
       if (camera) eye.copy(camera.position); else eye.set(focus.x, focus.y + 3, focus.z);
       terrain.look(eye); ways.update(focus.x, focus.z);
-      if (eye.distanceToSquared(last) > STIR_M * STIR_M || smoke !== built.version) choose();
+      rested += dt;
+      if ((rested > STIR_S && eye.distanceToSquared(last) > STIR_M * STIR_M) || smoke !== built.version) { rested = 0; choose(); }
       // Grass is only worth it for somebody who is close to it.
       const low = 1 - Math.min(1, Math.max(0, (eye.y - land.height(eye.x, eye.z) - 26) / 22));
       if (low > 0) patch.update(eye.x, eye.z);
@@ -141,7 +146,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
     },
     dispose() {
       viewFocus.on = false;
-      worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.set(0, 0, 0, 0); worldUniforms.uPall.value.set(0.86, 0.88, 0.92, 0.66);
+      worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.set(0, 0, 0, 0); worldUniforms.uShade.value.x = 0; worldUniforms.uPall.value.set(0.86, 0.88, 0.92, 0.66);
       object.removeFromParent();
       if (!source.labour) labour.dispose();
       coming = null; self.setDetail!(2);
