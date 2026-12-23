@@ -25,27 +25,27 @@ const area = (id: AreaId, name: string, x: number, z: number, r: number, levels:
 
 export const AREAS: Readonly<Record<AreaId, AreaDef>> = {
   larkwell: area('larkwell', 'Larkwell', 0, 120, 58, null, 'A walled town holding out. Trainers, merchants, an inn, and fresh graves by the gate.'),
-  goldmeadow: area('goldmeadow', 'Goldmeadow Farms', -152, 186, 68, [1, 2], 'The last wheat in the vale. Boars have been at the graves behind the barn.'),
-  southwood: area('southwood', 'The Southwood', 138, 226, 70, [1, 3], 'Old oaks and no birdsong. Wolves hunt under them, bears further in.'),
-  stillmere: area('stillmere', 'Stillmere', 212, 52, 68, [3, 4], 'A cold lake with an empty dock. Boglings sit along the shore at dusk.'),
-  crossways: area('crossways', 'The Old North Road', 2, -12, 58, [2, 3], 'Burnt carts on both sides. Wolves have learned to wait here.'),
-  candlepit: area('candlepit', 'Candlepit Quarry', -226, 38, 64, [3, 5], 'Forty men went down. There are lights in the tunnels, and they aren\'t miners.'),
-  webwood: area('webwood', 'The Webwood', -186, -126, 82, [4, 6], 'Dark pines strung with silk, and things hanging in it.'),
-  northwatch: area('northwatch', 'Northwatch Camp', 14, -98, 24, null, 'What\'s left of the town watch holds the road here.'),
-  redsash: area('redsash', 'Redsash Hold', 98, -172, 64, [5, 7], 'Deserters in a broken tower, wearing what they took from the dead.'),
-  barrowfield: area('barrowfield', 'The Barrowfield', 228, -176, 74, [6, 7], 'The dead of three wars. Somebody is calling the roll.'),
-  thornkeep: area('thornkeep', 'Thornkeep', -36, -256, 58, [7, 8], 'A ruined castle. Its last lord never left his chair.'),
-  dawnroad: area('dawnroad', 'The Dawnhold Road', 296, 140, 26, null, 'East, out of the vale, to Dawnhold and the burning frontier.'),
+  goldmeadow: area('goldmeadow', 'Goldmeadow Farms', -152, 186, 92, [1, 2], 'The last wheat in the vale, a mill, and a lane of cottages. Boars have been at the graves behind the barn.'),
+  southwood: area('southwood', 'The Southwood', 148, 232, 94, [1, 3], 'Old oaks and no birdsong, and one tree older than the vale. Wolves hunt under them, bears further in.'),
+  stillmere: area('stillmere', 'Stillmere', 204, 54, 72, [3, 4], 'A fishing village with its feet in a cold lake, and an empty dock. Boglings sit along the shore at dusk.'),
+  crossways: area('crossways', 'The Old North Road', 2, -4, 66, [2, 3], 'There was a village here until the spring. Burnt houses on both sides, and wolves that have learned to wait.'),
+  candlepit: area('candlepit', 'Candlepit Quarry', -220, 42, 80, [3, 5], 'Forty men went down. There are lights in the tunnels, and they aren\'t miners.'),
+  webwood: area('webwood', 'The Webwood', -184, -122, 96, [4, 6], 'Dark pines strung with silk, things hanging in it, and four houses that nobody lives in any more.'),
+  northwatch: area('northwatch', 'Northwatch Camp', 14, -98, 36, null, 'What\'s left of the town watch holds the road here.'),
+  redsash: area('redsash', 'Redsash Hold', 94, -174, 78, [5, 7], 'Deserters in an old border fort, wearing what they took from the dead.'),
+  barrowfield: area('barrowfield', 'The Barrowfield', 234, -178, 88, [6, 7], 'The dead of three wars. Somebody is calling the roll.'),
+  thornkeep: area('thornkeep', 'Thornkeep', -34, -246, 76, [7, 8], 'A ruined castle. Its last lord never left his chair.'),
+  dawnroad: area('dawnroad', 'The Dawnhold Road', 282, 140, 38, null, 'The last inn, and east out of the vale, to Dawnhold and the burning frontier.'),
 
-  sowhollow: area('sowhollow', 'Sowhollow', -238, 260, 44, [1, 2], 'Low ground, brambles, and a great deal of snoring. Something has been buried here, and it was not the sows.'),
-  orchard: area('orchard', 'Cobb\'s Orchard', -12, 258, 40, [1, 2], 'Five old trees, each with a name on it, and a widow who talks to them.'),
-  hives: area('hives', 'Fell\'s Hives', -258, 146, 30, [2, 3], 'Straw hives on a sunny shelf. Keep your voice down. They have had news.'),
-  smoulder: area('smoulder', 'The Smoulder', 238, 196, 34, [2, 3], 'Smoke that keeps low, from a fire nobody will own to.'),
-  farshore: area('farshore', 'The Far Shore', 278, 72, 28, [3, 4], 'A strip of shingle under the cliffs. The ferry stopped here, and so did the ferrywoman.'),
-  tithepost: area('tithepost', 'The Tithe Post', -96, -52, 44, [4, 5], 'White handprints on grey cloth. They weigh what comes in, and write down who carried it.'),
-  lookout: area('lookout', 'The Lookout', 196, -90, 42, [4, 5], 'From up here one sees both roads, the lake, and who is on them. Somebody is being paid to.'),
-  highfold: area('highfold', 'Highfold', -212, -254, 42, [5, 6], 'A sheepfold with no sheep in it. Somebody has swept the hearth, and hung things in the walls.'),
-  wagonroad: area('wagonroad', 'The Paymaster\'s Camp', 150, -258, 42, [6, 7], 'Where the wagons stop on their way over the rim. There are cages, and a man with a cash box.'),
+  sowhollow: area('sowhollow', 'Sowhollow', -238, 260, 58, [1, 2], 'A burnt farm in low ground, brambles, and a great deal of snoring. Something has been buried here, and it was not the sows.'),
+  orchard: area('orchard', 'Cobb\'s Orchard', -12, 258, 64, [1, 2], 'Rows of apple trees, and five old ones, each with a name on it, and a widow who talks to them.'),
+  hives: area('hives', 'Fell\'s Hives', -258, 146, 46, [2, 3], 'Straw hives on sunny terraces. Keep your voice down. They have had news.'),
+  smoulder: area('smoulder', 'The Smoulder', 238, 196, 48, [2, 3], 'Smoke that keeps low, from a fire nobody will own to.'),
+  farshore: area('farshore', 'The Far Shore', 276, 72, 34, [3, 4], 'A strip of shingle under the cliffs. The ferry stopped here, and so did the ferrywoman.'),
+  tithepost: area('tithepost', 'The Tithe Post', -96, -52, 58, [4, 5], 'White handprints on grey cloth. They weigh what comes in, and write down who carried it.'),
+  lookout: area('lookout', 'The Lookout', 196, -90, 54, [4, 5], 'From up here one sees both roads, the lake, and who is on them. Somebody is being paid to.'),
+  highfold: area('highfold', 'Highfold', -212, -254, 58, [5, 6], 'A sheepfold with no sheep in it. Somebody has swept the hearth, and hung things in the walls.'),
+  wagonroad: area('wagonroad', 'The Paymaster\'s Camp', 150, -258, 56, [6, 7], 'Where the wagons stop on their way over the rim. There are cages, and a man with a cash box.'),
 };
 export const AREA_IDS = Object.keys(AREAS) as AreaId[];
 
@@ -69,14 +69,14 @@ const TOWN_WALL: Outline = [[-12, -48], [12, -48], [32, -43], [45, -28], [48, -1
 export const TOWN = { x: AREAS.larkwell.x, z: AREAS.larkwell.z, /** The palisade. */ outline: TOWN_WALL, /** About how far that is from the middle. */ wall: 48, /** Enemies never come this close. */ safe: 60 } as const;
 /** Metres outside the town wall; negative within. */
 export const townDistance = (x: number, z: number): number => beyond(TOWN_WALL, x - TOWN.x, z - TOWN.z);
-export const NORTHWATCH_WALL: Outline = [[-7, 17.2], [7.6, 16.8], [19.5, 7], [16.6, -6.5], [10.2, -14.3], [-4.2, -17.2], [-12.8, -12.2], [-21, -1], [-16.5, 11.5]];
-export const NORTHWATCH_SAFE = 19;
+export const NORTHWATCH_WALL: Outline = [[-12, 25.4], [11, 24.6], [28, 11], [25, -9], [15, -21], [-6, -25], [-18, -18], [-30, -1], [-24, 17]];
+export const NORTHWATCH_SAFE = 28;
 
 /** How an area lies in the land: how much longer than wide it is, which way its long side points, and how ragged its edge. */
 const LIE: Readonly<Record<AreaId, readonly [long: number, turn: number, ragged: number]>> = {
-  larkwell: [1, 0, 0], goldmeadow: [1.34, 2.05, 0.2], southwood: [1.3, 1.25, 0.24], stillmere: [1.16, 0.3, 0.16], crossways: [1.5, 0.12, 0.2], candlepit: [1.3, -0.1, 0.2],
-  webwood: [1.22, 0.75, 0.26], northwatch: [1.1, 1.2, 0.08], redsash: [1.3, 1.95, 0.22], barrowfield: [1.24, 0.7, 0.24], thornkeep: [1.2, 0.35, 0.24], dawnroad: [1.35, 1.5, 0.1],
-  sowhollow: [1.3, 1.3, 0.24], orchard: [1.25, 1.7, 0.18], hives: [1.3, 0.4, 0.18], smoulder: [1.25, 0.2, 0.22], farshore: [2.1, 0.08, 0.12], tithepost: [1.3, 1.45, 0.22], lookout: [1.4, 1.35, 0.2], highfold: [1.25, 1.1, 0.24], wagonroad: [1.3, 0.3, 0.22],
+  larkwell: [1, 0, 0], goldmeadow: [1.42, 2.05, 0.16], southwood: [1.3, 1.25, 0.2], stillmere: [1.3, 0.2, 0.12], crossways: [1.6, 0.1, 0.16], candlepit: [1.12, 1.2, 0.14],
+  webwood: [1.2, 0.75, 0.22], northwatch: [1.12, 0.9, 0.08], redsash: [1.3, 1.6, 0.18], barrowfield: [1.24, 0.9, 0.18], thornkeep: [1.35, 0.15, 0.18], dawnroad: [1.4, 1.5, 0.1],
+  sowhollow: [1.3, 1.3, 0.22], orchard: [1.7, 1.62, 0.12], hives: [1.3, 0.2, 0.16], smoulder: [1.25, 1.2, 0.2], farshore: [2.3, 0.05, 0.1], tithepost: [1.3, 1.45, 0.2], lookout: [1.4, 1.35, 0.18], highfold: [1.25, 1.1, 0.2], wagonroad: [1.3, 0.2, 0.2],
 };
 const lobes = (a: number, seed: number): number => 0.42 * Math.sin(a * 2 + seed) + 0.34 * Math.sin(a * 3 + seed * 2.3) + 0.24 * Math.sin(a * 5 - seed * 1.7);
 /** Metres from the middle of an area to its edge, in the direction `angle` (0 = south, a quarter turn = east). */
@@ -128,27 +128,38 @@ const road = (half: number, ...p: [x: number, z: number, y: number][]): ValeRoad
 export const VALE_ROADS: readonly ValeRoad[] = [
   // North: out of the gate, through the cut between the ridges, and up the scarp to Northwatch.
   road(2.6, [0, 108, 8], [0, 72, 8], [-6, 40, 6.5], [4, 5, 8], [-2, -35, 12], [10, -72, 20], [14, -98, 24]),
-  road(2.2, [14, -98, 24], [44, -122, 26.5], [72, -140, 29], [98, -150, 31]),
+  road(2.2, [14, -98, 24], [44, -122, 26.5], [70, -138, 28.8], [92, -137, 30], [99, -146, 31.4], [98, -160, 32]),
   // The castle road goes up in one long climb along the shoulder of the crag.
-  road(2.0, [14, -98, 24], [-6, -138, 27], [-24, -172, 33], [-7, -200, 38.5], [-24, -214, 43.5], [-35, -231, 48], [-36, -243, 48]),
-  road(2.0, [72, -140, 29], [116, -128, 29], [162, -142, 33], [196, -164, 36], [216, -172, 37]),
+  road(2.0, [14, -98, 24], [-6, -138, 27], [-24, -172, 33], [-5, -192, 38], [-17, -206, 43], [-32, -216, 47], [-35.4, -228, 48], [-36, -243, 48]),
+  road(2.0, [92, -137, 30], [116, -128, 29], [162, -142, 33], [196, -164, 36], [216, -172, 37]),
   // West: past the farms, and up to the quarry on its shelf.
   road(2.6, [-12, 120, 8], [-48, 120, 8], [-86, 106, 7], [-130, 80, 11], [-168, 58, 17], [-198, 46, 14.5]),
   road(2.2, [-86, 106, 7], [-112, 146, 5.5], [-140, 170, 5], [-150, 192, 5]),
-  road(1.8, [-168, 58, 17], [-190, 0, 21], [-192, -48, 19], [-184, -84, 12]),
+  road(1.8, [-168, 58, 17], [-190, 0, 21], [-192, -48, 19], [-184, -84, 12], [-166, -106, 10], [-150, -114, 10.5]),
   // East: down to the lake and out through the hills.
   road(2.6, [12, 120, 8], [48, 120, 8], [92, 112, 9], [150, 102, 6], [208, 126, 8], [262, 138, 14], [318, 140, 17]),
   road(2.0, [150, 102, 6], [164, 84, 3], [172, 68, 1.8]),
+  // The village street, along the water, both ways.
+  road(1.6, [172, 68, 1.8], [171, 50, 1.9], [173, 34, 2.1], [175, 18, 2.6]),
+  road(1.5, [172, 68, 1.8], [178, 84, 1.8], [186, 104, 2.6], [200, 119, 6], [208, 126, 8]),
   road(2.0, [92, 112, 9], [104, 152, 11], [114, 184, 13]),
   // Tracks: made by feet and by whatever people had to push. To the orchard, into Sowhollow, up to the hives, through the wood to the charcoal burners.
-  road(1.2, [-112, 146, 5.5], [-84, 188, 6.5], [-52, 224, 8.5], [-22, 247, 11.5]),
+  road(1.2, [-112, 146, 5.5], [-90, 172, 6.2], [-76, 198, 7], [-52, 224, 8.5], [-22, 247, 11.5]),
+  road(1.2, [-128, 158, 5.2], [-122, 168, 8], [-114, 171, 11.4]),
+  // From tree to tree: through the orchard, over to the Old Oak, and back out where the trapper lives.
+  road(1.1, [-22, 247, 11.5], [2, 251, 12.4], [22, 258, 12.6], [54, 254, 13], [92, 244, 14], [124, 240, 16], [143, 237, 17]),
+  road(1.2, [114, 184, 13], [128, 204, 14.6], [136, 222, 16.2], [143, 237, 17]),
+  road(1.0, [143, 237, 17], [160, 254, 18.6], [176, 254, 20], [194, 244, 20.6], [204, 226, 20.4], [203, 206, 20], [192, 194, 20]),
+  // Into the wood, as far as the hollow lets one.
+  road(1.1, [-184, -84, 12], [-190, -110, 9.4], [-204, -136, 9.4], [-214, -152, 9.8]),
   road(1.1, [-150, 192, 5], [-149, 208, 5.4], [-174, 224, 6], [-204, 240, 6.8], [-224, 251, 7.5]),
   road(1.1, [-168, 58, 17], [-196, 92, 16.5], [-226, 118, 15], [-247, 138, 14]),
   road(1.1, [114, 184, 13], [150, 196, 15], [192, 194, 20], [230, 197, 22]),
   // Up through the scarp to the Tithe Post; along the hill to the Lookout; over the bare upland to Highfold.
   road(1.4, [-2, -35, 12], [-34, -47, 18], [-62, -51, 22], [-88, -51, 23]),
   road(1.1, [116, -128, 29], [150, -108, 30.5], [186, -91, 32]),
-  road(1.1, [-24, -172, 33], [-72, -192, 30], [-118, -212, 28.5], [-158, -229, 27], [-186, -238, 25]),
+  road(1.0, [42, -124, 26.4], [42, -148, 29], [46, -170, 31.5], [44, -181, 32]),
+  road(1.1, [-24, -172, 33], [-72, -192, 30], [-118, -212, 28.5], [-158, -229, 27], [-186, -238, 25], [-198, -235, 25.2], [-211, -241, 25.4]),
   // The wagon road: from the Redsash north, and through a cut in the rim to wherever they are paid from.
   road(1.9, [116, -128, 29], [137, -152, 31.5], [142, -180, 33.5], [145, -205, 38], [150, -232, 43], [153, -262, 45.5], [160, -290, 48], [164, -311, 52]),
 ];
@@ -224,13 +235,13 @@ export const QUARRY = { x: -230, z: 34, floor: QUARRY_FLOOR, /** Metres from the
 /** Metres outside the quarry's floor; negative on it. */
 export const quarryDistance = (x: number, z: number): number => beyond(QUARRY_FLOOR, x - QUARRY.x, z - QUARRY.z);
 /** The walls of Thornkeep, which took the shape of the rock they stand on. */
-const KEEP_WALL: Outline = [[-12.5, 28.6], [13.6, 29.1], [27, 19], [32, 1], [25, -19], [10, -31], [-11, -28], [-28, -21], [-30, 1], [-25, 18]];
-export const KEEP = { x: -36, z: -260, outline: KEEP_WALL } as const;
+const KEEP_WALL: Outline = [[-15, 34.3], [16.3, 34.9], [32.4, 22.8], [38.4, 1.2], [30, -22.8], [12, -37.2], [-13.2, -33.6], [-33.6, -25.2], [-36, 1.2], [-30, 21.6]];
+export const KEEP = { x: -36, z: -260, outline: KEEP_WALL, /** Where the gate is, from the middle. */ gate: [0.6, 34.62] } as const;
 /** Metres outside the castle walls; negative within. */
 export const keepDistance = (x: number, z: number): number => beyond(KEEP_WALL, x - KEEP.x, z - KEEP.z);
 /** Long barrows: middle, half their length and half their width, and which way they lie. The door is at the end that looks at the middle of the field. */
 export interface Barrow { x: number; z: number; long: number; wide: number; turn: number }
-export const BARROWS: readonly Barrow[] = [{ x: 236, z: -212, long: 13, wide: 7, turn: -0.2 }, { x: 266, z: -184, long: 11, wide: 6.5, turn: 1.25 }, { x: 256, z: -146, long: 10, wide: 6, turn: 2.35 }, { x: 203, z: -208, long: 10, wide: 5.5, turn: 0.62 }];
+export const BARROWS: readonly Barrow[] = [{ x: 236, z: -212, long: 13, wide: 7, turn: -0.2 }, { x: 266, z: -184, long: 11, wide: 6.5, turn: 1.25 }, { x: 256, z: -146, long: 10, wide: 6, turn: 2.35 }, { x: 203, z: -208, long: 10, wide: 5.5, turn: 0.62 }, { x: 286, z: -158, long: 10, wide: 6, turn: 1.9 }, { x: 238, z: -246, long: 12, wide: 6.5, turn: 0.35 }];
 /** 0 on the crown of a barrow, 1 at its foot. */
 export function barrowReach(b: Barrow, x: number, z: number): number {
   const dx = x - b.x, dz = z - b.z, s = Math.sin(b.turn), c = Math.cos(b.turn);
