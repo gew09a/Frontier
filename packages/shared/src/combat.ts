@@ -44,15 +44,17 @@ const ANSWER_FROM = 10;
 /** Per level above that: of health, and of power. Players hit harder, but get hurt for the same share of their health. */
 const ANSWER_HP = 0.03, ANSWER_POWER = 0.008;
 /**
- * Ordinary enemies come in twos and threes, so their line is flatter: one of them takes as long at 50 as at 8 (five seconds with everything on the bar, seven to ten with the plain kit) and costs
- * about as much of one's health, and somebody careful walks away from two. Elites and bosses stand alone and get all of it.
- * Measured with tests/bots/realmBalance.ts; asserted in packages/server/test/fightLength.test.ts.
+ * Ordinary enemies: fights grow a little from 10 to 15, because a bar with ten things on it wants time to be used, and then
+ * stay as long as they are there. The owner played the teens on 2026-12-23 and called them great, so 15 is the measure for
+ * everything above. (They once went on growing, to twice that at 50.) Measured with tests/bots/realmBalance.ts, held by fightLength.test.ts.
  */
-const MANY_HP = 0.024, MANY_EASE = 0.1, MANY_EASE_OVER = 5, MANY_POWER = 0.001;
+const TEENS = 5, LINGER = 0.036, KEEP_HP = 0.024, KEEP_POWER = 0.0011;
 export function enemyAnswer(level: number, rank: EnemyDef['rank'] = 'normal'): { hp: number; power: number } {
-  const l = Math.max(0, level - ANSWER_FROM);
-  if (rank === 'normal') return { hp: 1 + MANY_HP * l, power: 1 - MANY_EASE * Math.min(1, l / MANY_EASE_OVER) - MANY_POWER * Math.max(0, l - MANY_EASE_OVER) };
-  return { hp: 1 + ANSWER_HP * l, power: 1 + ANSWER_POWER * l };
+  const l = Math.max(0, level - ANSWER_FROM), plain = (n: number): { hp: number; power: number } => ({ hp: 1 + ANSWER_HP * n, power: 1 + ANSWER_POWER * n });
+  if (rank !== 'normal') return plain(l);
+  const young = Math.min(TEENS, l), at = plain(young), linger = LINGER * young, over = l - young;
+  // What takes longer to fall must not hurt longer as well: half of it is taken back from its blows.
+  return { hp: at.hp * (1 + linger) * ((1 + KEEP_HP * l) / (1 + KEEP_HP * young)), power: (at.power / (1 + linger / 2)) * (1 - KEEP_POWER * over) };
 }
 
 export function enemyStats(def: EnemyDef, level: number): CombatStats {

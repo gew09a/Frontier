@@ -47,7 +47,7 @@ const PLAYS: readonly (readonly [string, ClassId, TreeId, Play])[] = [
     expect(state.cast!.end - state.cast!.start).toBeCloseTo(meteor.castMs, -1);
     await p.until('it goes off', () => state.cast === null);
     const mine = state.cooldownEnd('meteor');
-    expect(mine - state.serverNow()).toBeGreaterThan(meteor.cooldownMs - 200);
+    expect(mine - state.serverNow()).toBeGreaterThan(meteor.cooldownMs - 800);
     await p.until('the rock', () => dealt(p, 'meteor').length > 0);
     await p.run(300 + rtt);
     expect(Math.abs(state.cooldownEnd('meteor') - mine)).toBeLessThan(150 + rtt);

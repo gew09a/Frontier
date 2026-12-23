@@ -59,18 +59,18 @@ describe('the power of a finished tree', () => {
 });
 
 describe('enemies answer above level 10', () => {
-  it('an everyday fight takes about five seconds at every level', () => {
+  it('an everyday fight takes about five seconds at 8 and six from the teens on, at every level', () => {
     // Finished trees, gear of their level, somebody who needs a moment for each key: warriors, mages and rangers against both kinds of everyday enemy.
     const at = (level: number): { seconds: number; left: number } => {
       const all = DAMAGE.flatMap((t) => (['skirmisher', 'cultist'] as const).map((foe) => ({ t, foe, d: alone(t.classId, level, t, foe, 2, EVERYDAY) })));
       for (const { t, foe, d } of all) { expect(d.wins, `${t.name} against a ${foe} at ${level}`).toBe(1); expect(d.seconds, `${t.name} against a ${foe} at ${level}`).toBeLessThan(12); }
       return { seconds: mean(all.map((x) => x.d.seconds)), left: mean(all.map((x) => x.d.left)) };
     };
-    const [early, ...later] = [8, 20, 35, 50].map(at);
+    const [early, ...later] = [8, 15, 35, 50].map(at);
     console.log([early!, ...later].map((d) => `${d.seconds.toFixed(1)} s, ${Math.round(d.left * 100)}% left`).join(' | '));
     expect(early!.seconds).toBeGreaterThan(4); expect(early!.seconds).toBeLessThan(6);
     for (const d of later) {
-      expect(Math.abs(d.seconds - early!.seconds), 'as long as at the beginning').toBeLessThan(1);
+      expect(Math.abs(d.seconds - later[0]!.seconds), 'as long as at fifteen').toBeLessThan(1); expect(d.seconds).toBeLessThan(7.5);
       expect(d.left, 'it costs something, and leaves enough for the next one').toBeGreaterThan(0.6); expect(d.left).toBeLessThan(0.92);
     }
   });
