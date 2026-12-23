@@ -38,6 +38,10 @@ def world(g, w, p, k, size, box=(-5120, -5120, 5120, 5120), biomes=True, names=T
     im = np.where(sea[..., None], np.array((165, 130, 70)) * (1 - depth) + np.array((95, 55, 25)) * depth, im)
     under = cv2.remap(w['under'], mx, mz, cv2.INTER_NEAREST)
     im[under > 0] = (170, 120, 60)
+    hot = np.isin(under, [i + 1 for i, l in enumerate(w['lakes']) if l['kind'] == 'lava'])
+    im[hot] = (30, 90, 250)
+    pool, lv = cv2.remap(w['pool'], mx, mz, cv2.INTER_NEAREST), np.array([-99.0] + [l['level'] for l in w['lakes']], np.float32)
+    im[(hh < lv[pool]) & (pool > 0)] = (120, 105, 60)
     im = np.clip(im, 0, 255).astype(np.uint8)
     q = lambda l: np.stack([(l['x'] - box[0]) * m * 8, (l['z'] - box[1]) * m * 8], 1).astype(np.int32)
     for r in w['rivers']:
