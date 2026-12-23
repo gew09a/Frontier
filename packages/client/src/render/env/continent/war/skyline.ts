@@ -94,8 +94,8 @@ void main() {
     // Mountains in between: how steep the eye has to look to clear them, in this direction.
     float turn = atan( way.x, way.z ) - uAim.x; turn = clamp( ( mod( turn + 3.14159, 6.28318 ) - 3.14159 ) / uAim.y * 0.5 + 0.5, 0.0, 1.0 ) * ${(RAYS - 1).toFixed(1)};
     int i = int( min( turn, ${(RAYS - 2).toFixed(1)} ) ); float ridge = mix( uRidge[ i ], uRidge[ i + 1 ], turn - float( i ) );
-    seen = smoothstep( ridge - 0.002, ridge + 0.006, way.y / length( way.xz ) );
-  } else if ( vForm.w < 0.5 ) seen = 1.0 - vMore.w * smoothstep( 235.0, 292.0, vAt.y );
+    seen = smoothstep( ridge - 0.002, ridge + mix( 0.05, 0.02, uNight ), way.y / length( way.xz ) );
+  } else if ( vForm.w < 0.5 ) seen = 1.0 - vMore.w * smoothstep( 222.0, 288.0, vAt.y );
   if ( seen < 0.004 ) discard; float thick = hazeOf( way, cameraPosition.y ), clear = pow( max( 1.0 - thick, 0.0 ), vMore.y );
   float beat = 0.86 + 0.14 * sin( uTime * ( 2.1 + vMore.z ) + vMore.z * 40.0 ) * sin( uTime * 3.7 + vMore.z * 9.0 );
   if ( vForm.w > 0.5 ) {

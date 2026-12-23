@@ -116,7 +116,7 @@ export function createCloudSea(land: Pick<Land, 'height' | 'region' | 'sampleGri
   return {
     object,
     get within() { return within; },
-    over(x, z) { const ci = Math.round((x + 5120) / STEP) - i0, cj = Math.round((z + 5120) / STEP) - j0; return ci < 0 || cj < 0 || ci >= w || cj >= h ? 0 : smoothstep(0.3, 0.7, room[(cj * w + ci) * 2]!); },
+    over(x, z) { const ci = Math.round((x + 5120) / STEP) - i0, cj = Math.round((z + 5120) / STEP) - j0; return ci < 0 || cj < 0 || ci >= w || cj >= h ? 0 : smoothstep(0.02, 0.2, room[(cj * w + ci) * 2]!); },
     update(eye, lit, shade, fog) {
       shared.uLight.value.copy(lit); shared.uShade.value.copy(shade); shared.uFog.value.copy(fog).convertLinearToSRGB();
       // The far one first, seen from whichever side one is on.
