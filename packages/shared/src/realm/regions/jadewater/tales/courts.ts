@@ -19,7 +19,7 @@ export const COURTS: Readonly<Record<string, TaleDraft>> = {
   },
   put_back: {
     level: 28, name: 'Green Side Out', giver: 'lew', after: ['pairs'],
-    text: 'Sold eyes. Me too. Eleven pairs.\n\nThey swept. Before. Every night, the whole court, under water. Swept round us. Very careful. Now they\'re blind. They sweep what they bump into. Got Abe. Got Little Dan.\n\nBought these back. Cost me the boat. Get one on its knees. Put them in. Green side out.',
+    text: 'Sold eyes. Me too. Five pairs.\n\nThey swept. Before. Every night, the whole court, under water. Swept round us. Very careful. Now they\'re blind. They sweep what they bump into. Got Abe. Got Little Dan.\n\nBought these back. Cost me the boat. Get one on its knees. Put them in. Green side out.',
     wait: 'Knees first. Then quick.',
     done: 'Watched. From the rock. It got up. Looked at its hands. Went and found the broom.\n\nI thought they were guarding something. That\'s why I didn\'t mind. You\'d think, stone fellow, something behind him, fair game. There\'s nothing behind them. They were told somebody\'d be back. They were keeping it nice.',
     goals: [useOn('Pair of Jade Eyes', 'Setting them in', 'weak', ['court_ward', 'court_warden'], 6, 'Wards given back their eyes', 'courts')], pay: { gear: ['shoulders', 'chest'] },

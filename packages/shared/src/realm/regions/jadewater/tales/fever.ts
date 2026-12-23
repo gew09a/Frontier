@@ -7,7 +7,7 @@ export const FEVER: Readonly<Record<string, TaleDraft>> = {
     level: 28, name: 'It Starts With a Nap', giver: 'blount',
     text: 'Can you climb? Can you tell a grey tree from a grey tree with a snake on it? Good, you\'re hired.\n\nThey sit down in the wood south of here because it\'s warm, and somebody finds them with a smile on. They don\'t wake up. They don\'t die, either, not for months. Bitterbark makes them swallow, and if they swallow, I can feed them. Seven strips. Peel from the bottom. And if you catch yourself thinking what a nice place it is, bite your tongue. I mean with your teeth.',
     wait: 'Grey, smooth, and it smells of cellar. If your lips go numb, that\'s the right one.',
-    done: 'Good, it\'s wet inside. Hold his head for me. No, underneath, like a cup. There, he\'s swallowed. That\'s a week you\'ve given him.\n\nI asked the Company for eleven mattresses and a case of this in bottles. They sent me the most civil letter. They couldn\'t see their way to it, they said, with the season so nearly over.',
+    done: 'Good, it\'s wet inside. Hold his head for me. No, underneath, like a cup. There, he\'s swallowed. That\'s a week you\'ve given him.\n\nI asked the Company for mattresses, and a case of this in bottles. They sent me the most civil letter. They couldn\'t see their way to it, they said, with the season so nearly over.',
     goals: [use('bitterbark', 7, 'Strips of bitterbark', 'drowsing_wood')], pay: { gear: ['hands', 'back'] },
   },
   moth_dust: {
@@ -28,7 +28,7 @@ export const FEVER: Readonly<Record<string, TaleDraft>> = {
     level: 30, name: 'Something Rude', giver: 'blount', after: ['moth_dust'], hard: true, group: 2, weight: 1.8,
     text: 'I\'ve worked it out on the wall there. Thirty cases, and every one of them was picked up within a stone\'s throw of the same hollow. There\'s a moth in it. I\'ve only ever seen her from behind. I took her for a tarpaulin.\n\nShe comes out at night and beats her wings, very softly, and all the others go off and drink. In the morning I\'ve a new patient. I need her gone. Don\'t go by yourself. You\'ll want somebody with you who\'s willing to kick you.',
     wait: 'When she starts to hum, sing something rude. I\'m serious. It\'s the only thing in my notes that\'s underlined twice.',
-    done: 'Bed four has opened his eyes. He asked for eggs.\n\nI had to go outside. I\'m fine. It\'s only that it\'s nine years of training and five of turning people over, and nobody ever told me what to do if one of them asks for eggs. I haven\'t got any eggs. Otho\'s gone to see if there\'s a mule.',
+    done: 'Bed four has opened his eyes. He asked for eggs.\n\nI had to go outside. I\'m fine. It\'s only that it\'s six years of training and five of turning people over, and nobody ever told me what to do if one of them asks for eggs. I haven\'t got any eggs. Otho\'s gone to see if there\'s a mule.',
     goals: [kill('grey_lullaby', 1, 'The Grey Lullaby slain', 'drowsing_wood')], pay: { gear: ['weapon', 'head', 'trinket'], rarity: 'rare' },
   },
   at_home: {

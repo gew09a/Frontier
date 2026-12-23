@@ -78,7 +78,7 @@ export const LANTERNS: Readonly<Record<string, TaleDraft>> = {
     level: 30, name: 'Out of My Hand', giver: 'short_vigil', after: ['washed'], hard: true, weight: 1.6,
     text: 'The one who tips the baskets over is called Early Supper. I named her. I ought not to have. She came up the stair in the year of the comet, no longer than my arm, and took a piece of eel out of my hand, so politely. I thought, where is the harm?\n\nShe is the eldest child, and she has grown, and now she will let nothing go down past her. So there is somebody at the bottom, sitting by an empty bowl. I cannot do it. She still comes when I call. That is how I know where she will be.',
     wait: 'She goes round you in a ring, and it closes. Be in the middle of it. It is quite roomy there.',
-    done: 'Yes. I heard. She was not very loud about it, for her.\n\nThree times this morning I have put my hand in the basket and held out a piece, so, and then I have had to think what to do with it. I ate it. It wants salt. In ninety years nobody had told me that it wants salt.',
+    done: 'Yes. I heard. She was not very loud about it, for her.\n\nThree times this morning I have put my hand in the basket and held out a piece, so, and then I have had to think what to do with it. I ate it. It wants salt. All those years, and nobody had ever sent up to say so.',
     goals: [kill('early_supper', 1, 'Early Supper laid down', 'stair_mouth')], pay: { gear: ['weapon', 'waist', 'ring'], rarity: 'rare' },
   },
 };

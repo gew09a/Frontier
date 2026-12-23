@@ -14,7 +14,7 @@ export const PALMS: Readonly<Record<string, TaleDraft>> = {
     level: 27, name: 'A Fair Price for Rain', giver: 'kesh', after: ['off_what'],
     text: 'Look at this. A jar, in a ditch, full to the lip, and a frog sitting in it. Where I come from they\'d hang the frog.\n\nI\'ll tell you my trade, because you smell of wet and you have an honest face. These people have no salt. By noon their fish has opinions. So I bring salt, and they say what do you want for it, and I say, that. What, they say. That, what\'s falling on your heads. They think the sun has been at me. Fetch me six jars out of the Stilt Roots, stopped with wax, before somebody explains it to them.',
     wait: 'Full. If one comes back not full, somebody has drunk from it, and you and I would have to talk.',
-    done: 'Six. Put them down softly.\n\nIt\'s nine days home, over the hills. On the sixth I come up on the ridge, and it stops, like the edge of a carpet. My grandfather used to say that in his grandfather\'s day it went on down the other side. Everybody\'s grandfather says so. We\'re great ones for grandfathers.\n\nDon\'t thank me. At home we\'d just stand here for a bit and both look at it.',
+    done: 'Six. Put them down softly.\n\nIt\'s twelve days home, over the hills. On the seventh I come up on the ridge, and it stops, like the edge of a carpet. My grandfather used to say that in his grandfather\'s day it went on down the other side. Everybody\'s grandfather says so. We\'re great ones for grandfathers.\n\nDon\'t thank me. At home we\'d just stand here for a bit and both look at it.',
     goals: [use('rain_jar', 6, 'Jars stopped with wax', 'stilt_roots')], pay: { gear: ['neck', 'ring'] },
   },
   beacon: {

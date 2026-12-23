@@ -15,7 +15,7 @@ export const VERDANCE: Readonly<Record<string, TaleDraft>> = {
     level: 26, name: 'Should Do', giver: 'jossel', after: ['acting'],
     text: 'You\'ve good shoulders! Can I borrow them? I\'ve the baker to lift before the week\'s out, six yards of house with an oven in it, and no timber. What grows here goes soft while you\'re nailing it.\n\nBut the old floors, out in the Drowned Gardens. Ironwood. My father laid them. Thirty years under water, and they ring like a bell. Six beams would do the baker. There\'s spiders living in the sheds, I\'d knock first. Not for manners. So they come out on the side you\'re looking at.',
     wait: 'West of the wall. Mind the ducks, they nest on the landing. It used to be a landing.',
-    done: 'Hear that? You can\'t buy that. And look, he\'s cut the year in, they all do it, so whoever lifts it next knows how long it\'s been good for.\n\nHere\'s what he wrote underneath. "Should do." Every beam. There are nine floors down there, he went up a yard at a time till his back gave, and each one of them was going to be the last. Should do! I\'m going to put that on the baker.',
+    done: 'Hear that? You can\'t buy that. And look, he\'s cut the year in, they all do it, so whoever lifts it next knows how long it\'s been good for.\n\nHere\'s what he wrote underneath. "Should do." Every beam. There\'s eight floors down there, he went up a yard at a time till his back gave, and each one of them was going to be the last. Should do! I\'m going to put that on the baker.',
     goals: [use('ironwood', 6, 'Ironwood beams', 'gardens')], pay: { gear: ['hands', 'chest'] },
   },
   frog_night: {
@@ -29,7 +29,7 @@ export const VERDANCE: Readonly<Record<string, TaleDraft>> = {
     level: 27, name: 'Mind the Third Step', giver: 'crewe', after: ['acting'], hard: true, weight: 1.6,
     text: 'There are nine steps down to the Old Landing. People come off the boat, they put their trunk down on the third one while they look for their papers, and when they look up there\'s no trunk. I\'d put it down to theft.\n\nThen last week it was a man who had sat down on it. He\'d paid for his room in advance, that\'s how I noticed.\n\nI went at it with a boathook. It\'s the right colour, it\'s got moss on. It breathes in about once every quarter of an hour. Would you remove it? And then I suppose we shall need a step.',
     wait: 'Third from the top. The others are only stone, I\'ve poked them.',
-    done: 'Eleven trunks. A birdcage. And a brass plate with the screws still in it, "Harbourmaster".\n\nThat\'ll be from the old office. It must have gone in during a move. I\'d have known, wouldn\'t I, if he\'d come? I\'d have seen him. I\'ve been sitting right here.',
+    done: 'Eight trunks. A birdcage. And a brass plate with the screws still in it, "Harbourmaster".\n\nThat\'ll be from the old office. It must have gone in during a move. I\'d have known, wouldn\'t I, if he\'d come? I\'d have seen him. I\'ve been sitting right here.',
     goals: [kill('third_step', 1, 'Third Step slain', 'landing')], pay: { gear: ['weapon', 'legs'], rarity: 'rare' },
   },
   old_prices: {
