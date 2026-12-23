@@ -16,8 +16,8 @@ export const CUSTODY: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('rustwater_camp', 'Rustwater Camp cleared')], pay: { gear: ['chest', 'feet', 'back'] },
   },
   aunts: {
-    level: 29, name: 'One Does Not Touch an Aunt', giver: 'oil', after: ['wet_leaves'], minLevel: 27, weight: 1.2,
-    text: 'You step better. I heard you only twice.\n\nWest of here there are big trees that we call the aunts. One does not touch an aunt. The soldiers have cut a mouth in every one, and hung a cup under it. It is for their tents. They smear it on, and the rain comes through, and they go back and cut a second mouth.\n\nI have hunted in that wood for thirty years, and I know what it sounds like. It drips. It always drips. This is slower.\n\nI cannot go in there and be quiet. So I am sending you. You are not quiet.',
+    level: 29, name: 'One Does Not Touch an Aunt', giver: 'oil', after: ['late'], minLevel: 27, weight: 1.2,
+    text: 'You step quite well. I heard you only four times.\n\nWest of here there are big trees that we call the aunts. One does not touch an aunt. The soldiers have cut a mouth in every one, and hung a cup under it. It is for their tents. They smear it on, and the rain comes through, and they go back and cut a second mouth.\n\nI have hunted in that wood for thirty years, and I know what it sounds like. It drips. It always drips. This is slower.\n\nI cannot go in there and be quiet. So I am sending you. You are not quiet.',
     wait: 'Step where it is wet. Not where it is sticky. You would be there until my feast day.',
     done: 'I went along behind you with clay. One puts it in with two fingers. I have done sixty.\n\nIt is what one does for a grown person who is ill, and who would sooner that one did not look. So I looked at my feet.\n\nThey will have scars. I told them that I had seen worse. That is what my aunt said to me.',
     goals: [hold('bleeding_trees', 'The Bleeding Trees left in peace')], pay: { gear: ['hands', 'legs', 'waist'] },

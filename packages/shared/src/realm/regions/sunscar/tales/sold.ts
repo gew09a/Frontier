@@ -23,7 +23,7 @@ export const SOLD: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('awning_camp', 'Awning Camp cleared')], pay: { gear: ['feet', 'legs', 'back'] },
   },
   my_line: {
-    level: 31, name: 'One Sun', giver: 'senna', after: ['in_a_hurry'], minLevel: 29, weight: 1.2,
+    level: 31, name: 'One Sun', giver: 'senna', after: ['sold_on'], minLevel: 29, weight: 1.2,
     text: 'I point at things and they catch fire. It\'s a living. There\'s one sun, and I\'ve always felt that there\'s room for one person to be clever with it.\n\nThere\'s a fellow northwest of here, on the hill, with a mirror on a post. Flash, flash, all day, to somebody out east. On Tuesday he got bored, and he did the sheets on Ume\'s line. They went up like paper! I could see him laughing.\n\nIt wasn\'t even well done. I\'ve spent nineteen years learning how not to do that. Would you go up there and take it off him? And bring me a piece. I\'d like to see who ground it.',
     wait: 'Keep the sun behind you. No. Behind him. Keep moving, anyway.',
     done: 'Oh, that\'s good. That\'s beautiful glass. Somebody who loved their work made that, and then somebody else said, here, hold this, and wait for washing.\n\nI\'ve laid it flat in the window on a cloth. It puts a little round sun on the ceiling. My pupils come in, and they lie down under it, and nobody says anything.\n\nUme\'s got four new sheets. They were on her step. I don\'t know anything about that. I\'ve never been able to hem.',
