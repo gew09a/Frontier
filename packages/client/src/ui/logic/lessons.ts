@@ -1,5 +1,5 @@
-import { ABILITIES, LESSONS, lessonState, MAX_RANK, RANK_NAMES, type ClassId, type Known, type Lesson, type PlayerAbilityDef } from '@frontier/shared';
-import { numbersOf, type PowerView } from './tooltip.ts';
+import { ABILITIES, LESSONS, lessonState, RANK_NAMES, type ClassId, type Known, type Lesson, type PlayerAbilityDef } from '@frontier/shared';
+import { numbersOf, type PowerView } from './abilityText.ts';
 
 export interface LessonRow {
   readonly lesson: Lesson;
@@ -34,6 +34,7 @@ export function gainsOf(l: Lesson, s: Omit<PowerView, 'rank'>): Gain[] {
   const a = numbersOf(def, { ...s, rank: l.rank - 1 }), b = numbersOf(def, { ...s, rank: l.rank }), out: Gain[] = [];
   if (a.dmg && b.dmg) out.push({ what: 'Damage', now: a.dmg, then: b.dmg });
   if (a.heal && b.heal) out.push({ what: 'Healing', now: a.heal, then: b.heal });
+  if (a.ward && b.ward) out.push({ what: 'Ward', now: a.ward, then: b.ward });
   if (a.over && b.over) out.push({ what: `${a.over.kind === 'heal' ? 'Healing' : 'Damage'} over time`, now: String(a.over.total), then: String(b.over.total) });
   return out;
 }
@@ -49,4 +50,4 @@ export function slotLesson(c: ClassId, known: Known, abil: string, level: number
   return !l ? null : level < l.level ? { t: 'later', level: l.level } : { t: 'now', cost: l.cost };
 }
 /** The next rank of something I know, or null at the top and for what never gets better. */
-export const nextRank = (c: ClassId, known: Known, abil: string): Lesson | null => { const r = known[abil] ?? 0; return r > 0 && r < MAX_RANK ? LESSONS[c].find((l) => l.abil === abil && l.rank === r + 1) ?? null : null; };
+export const nextRank = (c: ClassId, known: Known, abil: string): Lesson | null => { const r = known[abil] ?? 0; return r > 0 ? LESSONS[c].find((l) => l.abil === abil && l.rank === r + 1) ?? null : null; };

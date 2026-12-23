@@ -100,7 +100,7 @@ export function serveVale(f: Fake): ValeServer {
       later(() => {
         const l = LESSONS[cls()].find((x) => x.abil === abil && lessonState(x, state.self.known, state.me.level, state.inv.coins) === 'open');
         if (!l) { refuse('Not yet.'); return; }
-        state.self = { ...state.self, known: { ...state.self.known, [abil]: l.rank } };
+        f.teach({ [abil]: l.rank });
         inv({ coins: state.inv.coins - l.cost });
         bus.emit({ e: 'learned', abil, rank: l.rank });
       });

@@ -4,6 +4,9 @@ import type { ScatterProp } from '../frontier/layout.ts';
 
 export * from './api.ts';
 export * from './regions.ts';
+export * from './growth.ts';
+export * from './growthCell.ts';
+export * from './places.ts';
 export { STUB_LAND } from './stub.ts';
 
 let land: Land = STUB_LAND;

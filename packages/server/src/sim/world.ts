@@ -11,7 +11,8 @@ import { claimRewards } from '../world/siegeRewards.ts';
 import { canLeave } from '../world/reach.ts';
 import { addStones } from '../world/journeys.ts';
 import { settleVale } from '../world/vale/folk.ts';
-import { beginInVale, refreshKnown } from '../world/vale/training.ts';
+import { refreshBuild } from '../world/talents.ts';
+import { beginInVale } from '../world/vale/training.ts';
 import type { WorldSnapshot, WorldStore } from '../world/types.ts';
 import { respawnPoint, spawnPoint } from './spawnPoint.ts';
 import { teleportPlayer } from './teleport.ts';
@@ -148,14 +149,19 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.tales = state.tales;
   p.seen = state.seen;
   p.skills = state.skills;
+  // Checked with the rules of today when it was read (see db/talents.ts).
+  p.talents = state.talents;
+  if (state.bar) { p.self.bar = state.bar; p.barSaved = true; }
   // The very first time, for those who begin in Briarvale.
-  if (zone.vale && state.at === null && state.skills === null) { beginInVale(p); dressForTheRoad(p); } else refreshKnown(p);
+  if (zone.vale && state.at === null && state.skills === null) { beginInVale(p); dressForTheRoad(p); } else refreshBuild(p);
+  p.hound = p.build.known.call_hound !== undefined;
   if (world.living) dropStaleQuests(world.living, p);
   recalcStats(p);
   p.hp = state.hp ? Math.min(state.hp, p.stats.maxHp) : p.stats.maxHp;
   p.self.res = Math.min(state.resource ?? CLASSES[c.classId].resource.start, p.self.mres);
   addEntity(zone, p);
   claimRewards(zone, p, c.rewards ?? []);
+  if (c.forgot) p.outbox.push({ t: 'notice', text: 'The world has changed, and with it your talents. All your points are back: press N.', kind: 'info' });
   return { zone, player: p };
 }
 

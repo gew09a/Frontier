@@ -16,6 +16,15 @@ describe('experience curve', () => {
     expect(kills).toBeLessThan(8);
   });
 
+  it('takes hours, not days: about an hour a level from 20 on, never more than one and a half times that', () => {
+    // Kills an hour stay about the same, because fights of equals take as long at 45 as at 5.
+    const kills = (level: number): number => xpToNext(level) / xpForKill(ENEMIES.skirmisher.xp, level, level, 1);
+    for (let level = 21; level < MAX_LEVEL; level++) {
+      expect(kills(level) / kills(20)).toBeGreaterThan(0.95);
+      expect(kills(level) / kills(20)).toBeLessThan(1.5);
+    }
+  });
+
   it('adds up the same way in one step and in many', () => {
     let state = { level: 1, xp: 0 }, total = 0;
     while (state.level < 12) { state = applyXp(state.level, state.xp, 137); total += 137; }

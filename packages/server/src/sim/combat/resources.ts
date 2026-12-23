@@ -1,4 +1,4 @@
-import { CLASSES, OUT_OF_COMBAT_MS, TICK_MS, threatPercent } from '@frontier/shared';
+import { CLASSES, OUT_OF_COMBAT_MS, TICK_MS, talentMods, threatPercent } from '@frontier/shared';
 import { mealPerSecond } from '../../world/purse.ts';
 import type { PlayerEntity } from '../entities.ts';
 import { forEach } from '../faults.ts';
@@ -33,7 +33,7 @@ function keepUp(zone: Zone, p: PlayerEntity): void {
   p.state = self.combat ? 'combat' : 'idle';
   const res = CLASSES[p.classId].resource;
   // Spirit brings back what comes back by itself. Rage does not: it only ever goes.
-  gainResource(p, (self.combat ? res.regen : res.regenOoc) * (res.regen > 0 ? 1 + SPIRIT_REGEN * p.stats.spirit : 1) * DT);
+  gainResource(p, ((self.combat ? res.regen : res.regenOoc) * (res.regen > 0 ? 1 + SPIRIT_REGEN * p.stats.spirit : 1) + p.mods.regen + talentMods(p.talents).self.regen) * DT);
   const meal = p.activeAuras.length > 0 ? mealPerSecond(zone, p) : 0;
   if (!self.combat && p.hp < p.stats.maxHp) p.hp = Math.min(p.stats.maxHp, p.hp + p.stats.maxHp * (REST_REGEN + meal) * DT);
   const target = p.target === null ? undefined : zone.enemies.get(p.target);

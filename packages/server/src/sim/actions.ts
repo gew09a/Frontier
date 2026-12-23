@@ -2,6 +2,7 @@ import { moveItem } from '../world/bank.ts';
 import { interact } from '../world/interact.ts';
 import { questAction } from '../world/questGiver.ts';
 import { consumeGood } from '../world/purse.ts';
+import { learnTalents, respec, setBar } from '../world/talents.ts';
 import { serve, taleAction } from '../world/vale/talk.ts';
 import { sellJunk, trade } from '../world/vale/trade.ts';
 import { learn } from '../world/vale/training.ts';
@@ -37,5 +38,8 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'sellJunk': sellJunk(zone, p); break;
     case 'train': learn(zone, p, msg.abil); break;
     case 'useGood': consumeGood(zone, p, msg.id, at); break;
+    case 'talents': learnTalents(zone, p, msg.talents); break;
+    case 'respec': respec(zone, p); break;
+    case 'bar': setBar(p, msg.bar); break;
   }
 }

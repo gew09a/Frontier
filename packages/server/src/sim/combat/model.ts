@@ -1,4 +1,4 @@
-import type { AbilityDef, AuraDef, AuraMods, Effect, EnemyAbilityDef, PlayerAbilityDef, School, TelegraphShape } from '@frontier/shared';
+import { CRIT_MULT, type Ability, type AbilityDef, type AuraDef, type AuraMods, type Build, type Effect, type EnemyAbilityDef, type FieldDef, type School, type TelegraphShape } from '@frontier/shared';
 
 /** Plain-data records of the combat systems. All times are server ms. */
 
@@ -15,9 +15,18 @@ export interface Attacker {
   mending: number;
   /** Threat multiplier: class passive and auras. */
   threat: number;
-  /** How well the ability was taught (see training.ts in shared). Of its damage, its healing, and what it leaves behind. */
+  /** Rank and talents of the ability (see resolveAbility in shared). Of its damage, its healing, and what it leaves behind. */
   skill: number;
+  /** Of critical hits. */
+  critMult: number;
+  /** Who gets the threat and the credit: the attacker, or whoever a companion belongs to. */
+  owner: number;
+  /** Players: what they have made of themselves, for the auras and fields they leave. */
+  build: Build | null;
+  /** Something a talent did by itself. It sets off no further talents, or two of them could feed each other for ever. */
+  echo: boolean;
 }
+export const PLAIN_ATTACKER = { skill: 1, critMult: CRIT_MULT, build: null, echo: false } as const;
 
 export interface ActiveAura {
   def: AuraDef;
@@ -28,9 +37,11 @@ export interface ActiveAura {
   end: number;
   /** Infinity for auras without periodic effects. */
   nextTick: number;
+  /** Wards: damage it can still swallow. */
+  left: number;
 }
 
-export const NEUTRAL_MODS: Readonly<AuraMods> = { speed: 1, taken: 1, takenPhysical: 1, done: 1, threat: 1, haste: 1, stunned: false };
+export const NEUTRAL_MODS: Readonly<AuraMods> = { speed: 1, taken: 1, takenPhysical: 1, done: 1, threat: 1, haste: 1, stunned: false, crit: 0, regen: 0, petHaste: 1 };
 
 interface CastProgress {
   start: number;
@@ -40,12 +51,12 @@ interface CastProgress {
 }
 /** A player's cast in progress: a class ability, or work on an object in the world (`using`). */
 export type PlayerCast =
-  | (CastProgress & { def: PlayerAbilityDef; target: number | null; using: null })
+  | (CastProgress & { def: Ability; target: number | null; using: null })
   | (CastProgress & { def: AbilityDef; target: null; using: number });
 
 /** The one-slot spell queue. */
 export interface QueuedCast {
-  def: PlayerAbilityDef;
+  def: Ability;
   target: number | null;
   req: number;
   /** Arrival time, and the client's newest movement command at that moment. */
@@ -79,7 +90,7 @@ export interface Impact {
   /** Chosen when it was fired (homing). */
   targets: readonly number[];
   /** Or: whoever stands in this circle when it lands. */
-  zone: { x: number; z: number; r: number; max: number } | null;
+  zone: { x: number; z: number; r: number; max: number; /** For friends of the attacker, not for enemies. */ allies?: boolean } | null;
 }
 
 /** A ground warning. Drawn from `start`, judged per player shortly after `end`. */
@@ -95,4 +106,17 @@ export interface Telegraph {
   /** The cast behind it finished, so an interrupt can no longer call it off. */
   committed: boolean;
   judged: Set<number>;
+}
+
+/** Something a player has left on the ground (see FIELDS in shared). It outlives its owner. */
+export interface Field {
+  id: number;
+  def: FieldDef;
+  by: Attacker;
+  /** Ability it came from: the name on its damage. */
+  abil: string | null;
+  payload: Payload;
+  x: number; z: number;
+  nextAt: number;
+  end: number;
 }

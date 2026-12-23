@@ -3,7 +3,9 @@ import { NODE_IDS, type NodeId } from './data/nodes.ts';
 import { dmDirectiveSchema } from './dm.ts';
 import { isReservedName } from './names.ts';
 import type { ClientMsg } from './protocol.ts';
+import { MAX_LEVEL } from './constants.ts';
 import { gearDev, gearMsgs } from './validation/gear.ts';
+import { talentDevSchemas, talentMsgSchemas, usingSchema } from './validation/talents.ts';
 
 /**
  * Shape-level validation of every client message. The server's net/validate.ts is the only
@@ -25,14 +27,14 @@ const command = z.tuple([id, unit, unit, finite.refine((v) => Math.abs(v) < 1000
 const dev = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('scene'), id: z.enum(['briarvale', 'combat_sandbox', 'player_town', 'frontier_skirmish', 'active_siege', 'ai_stronghold']) }),
   z.strictObject({ k: z.literal('teleport'), x: world, z: world }),
-  z.strictObject({ k: z.literal('level'), level: z.number().int().min(1).max(50) }),
+  z.strictObject({ k: z.literal('level'), level: z.number().int().min(1).max(MAX_LEVEL) }),
   z.strictObject({ k: z.literal('heal') }),
   z.strictObject({ k: z.literal('resetZone') }),
   z.strictObject({ k: z.literal('god'), on: z.boolean() }),
   ...gearDev,
   z.strictObject({ k: z.literal('giveGood'), id: key, n: z.number().int().min(1).max(99) }),
   z.strictObject({ k: z.literal('coins'), amount: z.number().int().min(-1_000_000).max(1_000_000) }),
-  z.strictObject({ k: z.literal('learnAll'), rank: z.number().int().min(0).max(4) }),
+  z.strictObject({ k: z.literal('learnAll'), rank: z.number().int().min(0).max(10) }),
   z.strictObject({ k: z.literal('tale'), id: key, state: z.enum(['done', 'ready', 'active']) }),
   z.strictObject({ k: z.literal('kill'), id }),
   z.strictObject({
@@ -46,13 +48,14 @@ const dev = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('siegeSet'), node, meter: z.number().min(-99.9).max(99.9).optional(), day: z.number().min(0).max(7).optional() }),
   z.strictObject({ k: z.literal('siegeEnd'), node, outcome: z.enum(['victory', 'defeat']) }),
   z.strictObject({ k: z.literal('clock'), scale: z.number().min(0.001).max(10_000) }),
+  ...talentDevSchemas,
 ]);
 
 export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('join'), token: z.string().max(200).optional(), characterId: z.string().max(64).optional(), name: characterName.optional(), classId: classId.optional() }),
   z.strictObject({ t: z.literal('input'), c: z.array(command).min(1).max(30) }),
   z.strictObject({ t: z.literal('target'), id: id.nullable() }),
-  z.strictObject({ t: z.literal('cast'), req: id, abil: key, target: id.nullable(), seq: id }),
+  z.strictObject({ t: z.literal('cast'), req: id, abil: key, target: id.nullable(), seq: id, using: usingSchema }),
   z.strictObject({ t: z.literal('stopCast') }),
   z.strictObject({ t: z.literal('auto'), on: z.boolean() }),
   z.strictObject({ t: z.literal('interact'), id }),
@@ -69,6 +72,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('chat'), text: z.string().trim().min(1).max(200) }),
   z.strictObject({ t: z.literal('ping'), c: finite }),
   z.strictObject({ t: z.literal('dev'), cmd: dev }),
+  ...talentMsgSchemas,
 ]);
 
 // Compile-time proof that the schema and the protocol type agree.

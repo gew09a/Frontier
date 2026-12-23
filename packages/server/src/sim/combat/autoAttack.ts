@@ -1,4 +1,4 @@
-import { CLASSES, TICK_MS, type School } from '@frontier/shared';
+import { CLASSES, TICK_MS, talentMods, type School } from '@frontier/shared';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import { forEach } from '../faults.ts';
 import type { Zone } from '../zone.ts';
@@ -27,8 +27,10 @@ function swing(zone: Zone, src: Entity, target: Entity, auto: AutoDef): void {
   emitFire(zone, src, null, target.id, hitAt);
   // A swing that was due within this tick keeps its rhythm; a late one starts a new rhythm now.
   const due = src.nextSwingAt > zone.now - TICK_MS ? src.nextSwingAt : zone.now;
-  src.nextSwingAt = due + auto.intervalMs / (src.mods.haste * (1 + src.stats.haste));
-  launch(zone, { at: hitAt, by: snapshotAttacker(src), payload: payloadFor(auto, src), targets: [target.id], zone: null });
+  const talents = src.kind === 'player' ? talentMods(src.talents).self : null, by = snapshotAttacker(src);
+  if (talents) by.skill = 1 + talents.autoDamage;
+  src.nextSwingAt = due + auto.intervalMs / (src.mods.haste * (1 + src.stats.haste + (talents?.autoHaste ?? 0)));
+  launch(zone, { at: hitAt, by, payload: payloadFor(auto, src), targets: [target.id], zone: null });
 }
 
 /** Weapons that reach farther than this are shot, not swung. */
@@ -46,7 +48,7 @@ function playerSwing(zone: Zone, p: PlayerEntity): void {
   if (auto.range > MELEE_M && p.control.moving) return;
   if (!inPlayerRange(p, target, auto.range) || !canSee(zone, p, target)) return;
   dropPeacefulAuras(zone, p);
-  gainResource(p, auto.resourceGain);
+  gainResource(p, auto.resourceGain + talentMods(p.talents).self.autoGain);
   swing(zone, p, target, auto);
 }
 

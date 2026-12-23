@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {
-  ABILITIES, CLASSES, ENEMIES, ENEMY_ABILITIES, SANDBOX, collisionForZone, insideShape,
-  type AbilityDef, type ClassId, type EnemyAbilityDef, type EnemyId, type EntityFull, type EntityState, type GameEvent, type School, type WireAura, type WireCast,
+  ABILITIES, AURAS, CLASSES, ENEMIES, ENEMY_ABILITIES, FIELDS, SANDBOX, collisionForZone, insideShape,
+  type AbilityDef, type ClassId, type Effect, type EnemyAbilityDef, type EnemyId, type EntityFull, type EntityState, type GameEvent, type School, type WireAura, type WireCast,
 } from '@frontier/shared';
 import type { CharacterAction, ClientEntity, ClientSettings, ClientState, GameContext, GameModule, Intents, PredictedCast } from '../../../contracts.ts';
 import { createEventBus } from '../../../game/EventBus.ts';
@@ -93,11 +93,12 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
   const dash = (a: Actor, dx: number, dz: number, sec: number, hop: number) => { dashes.push({ a, vx: dx / sec, vz: dz / sec, left: sec, vy: hop }); };
 
   const inArea = (def: AbilityDef, src: Actor, target: Actor | null): Actor[] => {
-    const all = [...entities.values()].filter((e) => e.state !== 'dead'), foes = all.filter((e) => e.hostile !== src.hostile), ar = def.area;
+    const all = [...entities.values()].filter((e) => e.state !== 'dead' && !e.def.startsWith('hound')), foes = all.filter((e) => (e.hostile !== src.hostile) !== (def.allies === true)), ar = def.area;
     switch (ar.k) {
       case 'single': return target ? [target] : [];
       case 'aroundSelf': return foes.filter((e) => dist(e, src) <= ar.r);
       case 'aroundTarget': return target ? foes.filter((e) => dist(e, target) <= ar.r) : [];
+      case 'line': { const yaw = target ? Math.atan2(target.x - src.x, target.z - src.z) : src.yaw; return foes.filter((e) => insideShape({ k: 'line', len: ar.r, width: ar.width }, src.x, src.z, yaw, e.x, e.z, 0.4)); }
       case 'frontCone': return foes.filter((e) => insideShape({ k: 'cone', r: ar.r, angle: ar.angle }, src.x, src.z, src.yaw, e.x, e.z, 0.4));
     }
   };
@@ -118,9 +119,38 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
     for (const v of inArea(def, src, target)) for (const ef of def.effects) {
       if (ef.t === 'damage') hurt(src, v, def.id, def.school, crit);
       else if (ef.t === 'heal') emit({ e: 'heal', src: src.id, dst: v.id, abil: def.id, amt: 30, over: 0, crit, kind: 'direct' });
-      else if (ef.t === 'aura') aura(ef.on === 'self' ? src : v, src, ef.aura, ef.aura === 'shield_bash_stun' ? 2000 : 5000);
+      else if (ef.t === 'aura') aura(ef.on === 'self' ? src : v, src, ef.aura, AURAS[ef.aura]?.durationMs || 5000);
+    }
+    if (def.target === 'self' || def.target === 'none') for (const ef of def.effects) if (ef.t === 'aura' && ef.on === 'self' && inArea(def, src, target).length === 0) aura(src, src, ef.aura, AURAS[ef.aura]!.durationMs);
+    for (const ef of def.effects) {
+      if (ef.t === 'aura' && AURAS[ef.aura]?.pulse) { const p = AURAS[ef.aura]!.pulse!; for (let t = p.everyMs; t <= AURAS[ef.aura]!.durationMs; t += p.everyMs) after(t, () => { for (const v of [...entities.values()]) if (v.hostile !== src.hostile && dist(v, src) < p.r) hurt(src, v, def.id, def.school); }); }
+      if (ef.t === 'field') lay(ef.field, def, src, target);
+      if (ef.t === 'pet') hounds(ef, def, src, target);
     }
     for (const ef of def.effects) if (ef.t === 'toggleAura') aura(src, src, ef.aura, 0);
+  };
+
+  /** Ground, as the server's fields.ts does it. */
+  const lay = (field: string, def: AbilityDef, src: Actor, target: Actor | null): void => {
+    const f = FIELDS[field]!, id = nextId++, at = f.trap || f.for === 'allies' || !target ? { x: src.x, z: src.z } : { x: target.x, z: target.z };
+    const near = (): Actor[] => [...entities.values()].filter((e) => (e.kind === 'enemy' || e.kind === 'player') && e.hostile === (f.for === 'foes') && Math.hypot(e.x - at.x, e.z - at.z) < f.r + 0.4);
+    const strike = (effects: readonly Effect[], v: Actor): void => { for (const x of effects) if (x.t === 'damage') hurt(src, v, def.id, f.school); else if (x.t === 'heal') emit({ e: 'heal', src: src.id, dst: v.id, abil: def.id, amt: 30, over: 0, crit: false, kind: 'direct' }); else if (x.t === 'aura') aura(v, src, x.aura, AURAS[x.aura]!.durationMs); };
+    emit({ e: 'field', id, src: src.id, field, x: at.x, z: at.z, r: f.r, start: now, end: now + f.ms });
+    if (f.trap) { const watch = (): void => { const v = near()[0]; if (!v) { after(50, watch); return; } emit({ e: 'fieldStop', id, sprung: true }); strike(f.effects, v); }; after(f.trap.armMs, watch); return; }
+    for (let t = f.everyMs; t <= f.ms; t += f.everyMs) after(t, () => { for (const v of near()) strike(f.effects, v); });
+    if (f.finale) after(f.ms, () => { for (const v of near()) strike(f.finale!, v); });
+  };
+  const hounds = (ef: Extract<AbilityDef['effects'][number], { t: 'pet' }>, def: AbilityDef, src: Actor, target: Actor | null): void => {
+    const bring = (body: string, side: number): Actor => { const h = spawn(body, src.x + Math.cos(src.yaw) * side, src.z + 0.4, src.yaw); h.kind = 'npc'; h.hostile = false; h.meta = { owner: src.id }; return h; };
+    if (ef.order === 'call') { bring('hound', -1.7); return; }
+    if (ef.order === 'pack') { for (const s of [1.7, 3]) bring('hound_pale', s); return; }
+    const h = [...entities.values()].find((e) => e.def === 'hound');
+    if (!h || !target) return;
+    const dx = target.x - h.x, dz = target.z - h.z, d = Math.hypot(dx, dz), go = d - 1.3;
+    h.yaw = Math.atan2(dx, dz);
+    h.view.play('dash');
+    dash(h, (dx / d) * go, (dz / d) * go, 0.34, 3);
+    after(340, () => { hurt(h, target, def.id, 'physical'); if (ef.aura) aura(target, src, ef.aura, 6000); });
   };
 
   /** The moment an ability goes off, for either side. */
@@ -129,9 +159,10 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
     act(src, def.fx.cast === 'channel' ? 'throw' : def.fx.cast, wait);
     const on = def.area.k === 'aroundTarget' && target ? target : src;
     emit({ e: 'fire', src: src.id, abil: def.id, target: target?.id ?? null, x: on.x, z: on.z, yaw: src.yaw, at: now, hitAt: now + wait });
-    for (const ef of def.effects) if (ef.t === 'dash') { const s = ef.dir === 'back' ? -ef.distance : ef.distance; dash(src, Math.sin(src.yaw) * s, Math.cos(src.yaw) * s, ef.seconds, ef.hop); if (ef.dir === 'heading') src.view.vanish(ef.seconds); }
+    for (const ef of def.effects) if (ef.t === 'dash' && ef.dir === 'target' && target) { const d = dist(src, target) - 1.6; dash(src, ((target.x - src.x) / (d + 1.6)) * d, ((target.z - src.z) / (d + 1.6)) * d, ef.seconds, ef.hop); }
+      else if (ef.t === 'dash') { const s = ef.dir === 'back' ? -ef.distance : ef.distance; dash(src, Math.sin(src.yaw) * s, Math.cos(src.yaw) * s, ef.seconds, ef.hop); if (ef.dir === 'heading') src.view.vanish(ef.seconds); }
     if (o.rollback) after(RTT_MS, () => bus.emit({ e: 'local:rollback', abil: def.id }));
-    else if (!o.miss) after(wait, () => resolve(def, src, target, o.crit ?? false));
+    else if (!o.miss) for (let i = 0; i < (def.repeat?.times ?? 1); i++) after(wait + i * (def.repeat?.everyMs ?? 0), () => resolve(def, src, target, o.crit ?? false));
   };
 
   return {

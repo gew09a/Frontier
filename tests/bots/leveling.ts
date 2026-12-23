@@ -1,10 +1,12 @@
 import { pathToFileURL } from 'node:url';
-import { MAX_LEVEL, TICK_MS, xpToNext, type ClassId, type EnemySpawn } from '@frontier/shared';
+import { MAX_LEVEL, TICK_MS, TREES, xpToNext, type ClassId, type EnemySpawn } from '@frontier/shared';
 import { setLevel } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { createArena, emptyField, type SimPlayer } from './arena.ts';
 import { dress } from './balance.ts';
+import { playGreedy } from './greedy.ts';
 import { GOOD, PLAY } from './rotations.ts';
+import { prepare } from './talentLab.ts';
 
 /**
  * How long is the road to the level cap? Plays the real simulation: a field of enemies of the
@@ -28,8 +30,9 @@ export interface Pace { xpPerHour: number; killsPerHour: number; deaths: number 
 export function grind(classId: ClassId, level: number, minutes: number, seed = 1): Pace {
   const a = createArena(emptyField(camp(level)), seed);
   const s = a.join(classId, 0, 45);
-  dress(s.p, level);
-  setLevel(a.zone, s.p, level);
+  // Up to level 10 the few first buttons, from there on everything their trainer and their talents gave them.
+  const grown = level > 10;
+  if (grown) prepare(a, s, level, TREES[classId][classId === 'mage' ? 0 : 1]!); else { dress(s.p, level); setLevel(a.zone, s.p, level); }
   let xp = 0, kills = 0, deaths = 0;
   let foe: EnemyEntity | null = null, corpse: EnemyEntity | null = null, resting = false;
   const far = (e: EnemyEntity): number => Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z);
@@ -52,7 +55,9 @@ export function grind(classId: ClassId, level: number, minutes: number, seed = 1
       if (!foe) { s.halt(); return false; }
     }
     const target = foe;
-    if (far(target) > REACH[classId] && !s.p.casting) walk(s, target); else PLAY[classId](a, s, { target: () => target }, GOOD);
+    if (far(target) > REACH[classId] && !s.p.casting) walk(s, target);
+    else if (!grown) PLAY[classId](a, s, { target: () => target }, GOOD);
+    else { playGreedy(a, s, target); if (classId !== 'mage' && far(target) > 2.6 && !s.p.casting) walk(s, target); else s.halt(); }
     return false;
   });
   const perHour = 60 / minutes;
@@ -67,7 +72,7 @@ function walk(s: SimPlayer, e: EnemyEntity): void {
 export interface Road { hours: number; perLevel: { level: number; minutes: number; kills: number }[]; deaths: number }
 
 /** Measured at a few levels, interpolated between them. */
-export function timeToCap(classId: ClassId, minutes = 6, samples: readonly number[] = [1, 4, 8, 12, 16, 19]): Road {
+export function timeToCap(classId: ClassId, minutes = 6, samples: readonly number[] = [1, 4, 8, 12, 20, 30, 40, 49]): Road {
   const paces = samples.map((level) => ({ level, ...grind(classId, level, minutes, level) }));
   const between = (level: number, of: (p: (typeof paces)[number]) => number): number => {
     const i = Math.max(1, paces.findIndex((p) => p.level >= level));
