@@ -1,5 +1,5 @@
 import {
-  ENEMIES, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, goalOpen, isLastWord, isTaleReady, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, zoneOfTale,
+  ENEMIES, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, goalOpen, isLastWord, isTaleReady, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonId, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -207,8 +207,13 @@ function placeOfGoal(t: TaleDef, g: TaleGoal): Place | null {
 /** Things somebody else has just used are not there; those nobody is near are, as far as anybody knows. */
 function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
   const def = TALES[t.id]!;
+  if (isReady(t)) {
+    const who = enderOf(def, p.classId);
+    // In the other world: then the coach is the way to them.
+    const e = worldOf(who) === zone.def.id ? PEOPLE[who] : zone.vale && zone.coach ? PEOPLE.bram : null;
+    return e ? [{ x: e.x, z: e.z, r: 4 }] : [];
+  }
   if (zone.def.id !== zoneOfTale(def)) return [];
-  if (isReady(t)) { const e = PEOPLE[enderOf(def, p.classId)]; return [{ x: e.x, z: e.z, r: 4 }]; }
   const out: Place[] = [], gone: { x: number; z: number }[] = [], d = (g: { x: number; z: number; r?: number }) => Math.max(0, Math.hypot(g.x - p.move.x, g.z - p.move.z) - (g.r ?? 0));
   def.goals.forEach((g, i) => {
     if (!goalOpen(def, t.parts, i)) return;

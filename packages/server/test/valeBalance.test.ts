@@ -5,7 +5,7 @@ import { CARELESS, GOOD } from '../../../tests/bots/rotations.ts';
 
 /** Wide bands: they catch a slip of the pen in the data, not a matter of taste. The full table: npx tsx tests/bots/valeBalance.ts */
 describe('Briarvale is a fair fight', () => {
-  const one: readonly (readonly [EnemyId, number])[] = [['boar', 1], ['wolf', 2], ['bogling', 3], ['burrowkin', 3], ['spinner', 5], ['cutthroat', 5], ['skeleton', 6], ['wight', 6]];
+  const one: readonly (readonly [EnemyId, number])[] = [['boar', 1], ['wolf', 2], ['bogling', 3], ['burrowkin', 3], ['spinner', 5], ['cutthroat', 5], ['skeleton', 6], ['wight', 6], ['road_wolf', 2], ['levyman', 4], ['levyman', 6], ['levy_bow', 5], ['nailed_captain', 7]];
   it.each(CLASSES3)('%s against one of its own level: wins, and notices', (c) => {
     for (const [e, level] of one) {
       const o = meet([c], [e], level, level, GOOD, 8);
@@ -23,7 +23,7 @@ describe('Briarvale is a fair fight', () => {
       expect(meet([c], ['barrow_guard'], 7, 7, CARELESS, 40).hpLeft).toBeLessThan(meet([c], ['barrow_guard'], 7, 7, GOOD, 40).hpLeft - 0.15);
     }
   });
-  it.each([['greymaw', 3], ['mudwallow', 4], ['tallowick', 5], ['silkmother', 6], ['rusk', 7]] as const)('%s can be beaten alone two levels late, and lasts longer than a moment against three', (e, level) => {
+  it.each([['greymaw', 3], ['mudwallow', 4], ['tallowick', 5], ['silkmother', 6], ['rusk', 7], ['grole', 5], ['dole', 7]] as const)('%s can be beaten alone two levels late, and lasts longer than a moment against three', (e, level) => {
     for (const c of CLASSES3) expect(meet([c], [e], level + 2, level, GOOD, 6, true).wins, c).toBeGreaterThanOrEqual(0.8);
     const three = meet(CLASSES3, [e], level, level, GOOD, 4, true);
     expect(three.wins).toBe(1);

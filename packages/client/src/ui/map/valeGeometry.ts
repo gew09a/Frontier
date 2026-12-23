@@ -10,6 +10,7 @@ export const areaPoint = (id: AreaId): P => toVale(AREAS[id].x, AREAS[id].z);
 /** The name stands here, in metres from the middle of its area: off the buildings, the lake and the road. */
 const NAME_AT: Readonly<Record<AreaId, readonly [number, number]>> = {
   larkwell: [0, 60], goldmeadow: [-6, 44], southwood: [6, -8], stillmere: [16, 62], crossways: [0, 6], candlepit: [2, 54], webwood: [-6, 8], northwatch: [0, 27], redsash: [6, 34], barrowfield: [0, 36], thornkeep: [0, 38], dawnroad: [-38, 24],
+  sowhollow: [0, 22], orchard: [0, 20], hives: [6, 16], smoulder: [0, 18], farshore: [-2, 34], tithepost: [0, 20], lookout: [0, 18], highfold: [2, 20], wagonroad: [0, 22],
 };
 export const namePoint = (id: AreaId): P => { const p = areaPoint(id), [dx, dz] = NAME_AT[id]; return { x: p.x + dx, y: p.y + dz }; };
 

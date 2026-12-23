@@ -12,7 +12,9 @@ export type ValeEnemyId =
   | 'burrowkin' | 'fusetosser' | 'tallowick'
   | 'spinner' | 'spiderling' | 'silkmother'
   | 'cutthroat' | 'poacher' | 'rusk'
-  | 'skeleton' | 'wight' | 'barrow_guard' | 'hollow_king';
+  | 'skeleton' | 'wight' | 'barrow_guard' | 'hollow_king'
+  // Their cousins further off, and those who are paid to be here.
+  | 'road_wolf' | 'nailed_captain' | 'levyman' | 'levy_bow' | 'grole' | 'dole';
 
 const base = { desc: '', gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false } as const;
 const single = { k: 'single' } as const;
@@ -67,6 +69,11 @@ export const VALE_ENEMY_ABILITIES: readonly EnemyAbilityDef[] = [
     effects: [{ t: 'dash', dir: 'forward', distance: 11, seconds: 0.35, hop: 0 }, { t: 'damage', base: 13, coeff: 1.6 }], fx: { cast: 'dash', tier: 'large' }, telegraph: { shape: { k: 'line', len: 13, width: 3 }, at: 'self' }, ai: { minRange: 3, maxRange: 13, weight: 5 } },
   { ...base, id: 'e_call_sashes', name: 'To Me!', school: 'physical', target: 'none', area: single, range: 30, castMs: 1200, cooldownMs: 60_000,
     effects: [{ t: 'summon', enemy: 'cutthroat', count: 1 }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp: 0.5, oncePerFight: true } },
+  // ── The Host ──
+  { ...base, id: 'e_call_levy', name: 'Fall In', school: 'physical', target: 'none', area: single, range: 30, castMs: 1200, cooldownMs: 60_000,
+    effects: [{ t: 'summon', enemy: 'levyman', count: 1 }], fx: { cast: 'shout', tier: 'large' }, ai: { minRange: 0, maxRange: 30, weight: 100, belowHp: 0.5, oncePerFight: true } },
+  { ...base, id: 'e_exact_change', name: 'Exact Change', school: 'physical', target: 'none', area: { k: 'aroundTarget', r: 2.6, maxTargets: 20 }, range: 22, castMs: 1600, cooldownMs: 12_000,
+    effects: [{ t: 'damage', base: 11, coeff: 1.5 }], fx: { cast: 'throw', tier: 'medium' }, telegraph: { shape: { k: 'circle', r: 2.6 }, at: 'scatter', count: 3, staggerMs: 320 }, ai: { minRange: 0, maxRange: 22, weight: 4 } },
   // ── The dead ──
   { ...base, id: 'e_bone_cleave', name: 'Bone Cleave', school: 'physical', target: 'none', area: { k: 'frontCone', r: 4.8, angle: Math.PI * 0.55, maxTargets: 20 }, range: 4.4, castMs: 1200, cooldownMs: 9000,
     effects: [{ t: 'damage', base: 8, coeff: 1.4 }], fx: { cast: 'swing', tier: 'medium' }, telegraph: { shape: { k: 'cone', r: 4.8, angle: Math.PI * 0.55 }, at: 'self' }, ai: { minRange: 0, maxRange: 4, weight: 3 } },
@@ -124,4 +131,19 @@ export const VALE_ENEMIES: Readonly<Record<ValeEnemyId, EnemyDef>> = {
     aggroRadius: 7, assistRadius: 0, preferredRange: 2.8, auto: { range: 3.7, intervalMs: 2500, base: 5, coeff: 0.7, school: 'physical', impactDelayMs: 400 }, abilities: ['e_ground_slam', 'e_bone_cleave'], abilityGapMs: [1900, 3200], xp: 165, loot: 'elite', spoils: 'undead', respawnMs: 240_000 }),
   hollow_king: enemy({ ...stay, id: 'hollow_king', name: 'The Hollow King', title: 'Last Lord of Thornkeep', rank: 'champion', level: 8, crowd: 1, leashRadius: 42, hp: 1950, hpPerLevel: 265, power: 13.6, powerPerLevel: 2.5, armor: 48, speed: 4, chaseSpeed: 7.2, radius: 1.05, scale: 1.8,
     aggroRadius: 9, assistRadius: 0, preferredRange: 3.2, auto: { range: 4.3, intervalMs: 2300, base: 6, coeff: 0.6, school: 'physical', impactDelayMs: 380 }, abilities: ['e_sweeping_blade', 'e_kings_ring', 'e_grave_grasp', 'e_dread_bolt', 'e_call_dead'], abilityGapMs: [1600, 2800], stunImmune: true, xp: 700, loot: 'hoard', spoils: 'chief', respawnMs: 240_000 }),
+
+  // The same wolf after a winter of following carts.
+  road_wolf: enemy({ ...stay, id: 'road_wolf', name: 'Road Wolf', rank: 'normal', level: 2, body: 'wolf', tint: ['#4a4038', 0.4], hp: 140, hpPerLevel: 33, power: 13, powerPerLevel: 3.4, armor: 8, speed: 5, chaseSpeed: 7.8, radius: 0.5, scale: 1.06,
+    aggroRadius: 7.5, assistRadius: 8, preferredRange: 1.9, auto: { range: 2.6, intervalMs: 1500, base: 1.5, coeff: 0.6, school: 'physical', impactDelayMs: 200 }, abilities: ['e_hamstring'], abilityGapMs: [2000, 3500], xp: 28, loot: 'scant', spoils: 'wolf' }),
+  nailed_captain: enemy({ ...stay, id: 'nailed_captain', name: 'Nailed Captain', rank: 'normal', level: 7, body: 'wight', tint: ['#7a5a3a', 0.3], hp: 452, hpPerLevel: 66, power: 31.4, powerPerLevel: 4.8, armor: 18, speed: 3.6, chaseSpeed: 7.1, radius: 0.55, scale: 1.24,
+    aggroRadius: 9, assistRadius: 5, preferredRange: 13, auto: { range: 2.8, intervalMs: 2200, base: 1, coeff: 0.35, school: 'shadow', impactDelayMs: 260 }, abilities: ['e_grave_bolt', 'e_bone_cleave'], abilityGapMs: [600, 1300], xp: 62, loot: 'common', spoils: 'undead' }),
+  // The Host has no quarrel with the vale. It has an entry for it.
+  levyman: enemy({ ...stay, id: 'levyman', name: 'Host Levyman', rank: 'normal', level: 4, body: 'skirmisher', tint: ['#a39d92', 0.55], hp: 262, hpPerLevel: 56, power: 19.2, powerPerLevel: 3.9, armor: 24, speed: 4, chaseSpeed: 7.4, radius: 0.5, scale: 1,
+    aggroRadius: 7.5, assistRadius: 7, preferredRange: 2.1, auto: { range: 2.8, intervalMs: 1700, base: 2, coeff: 0.6, school: 'physical', impactDelayMs: 230 }, abilities: ['e_lunge'], abilityGapMs: [1500, 2800], xp: 44, loot: 'common', spoils: 'bandit' }),
+  levy_bow: enemy({ ...stay, id: 'levy_bow', name: 'Host Bowman', rank: 'normal', level: 4, body: 'poacher', tint: ['#a39d92', 0.6], hp: 236, hpPerLevel: 55, power: 18.4, powerPerLevel: 4.1, armor: 12, speed: 4, chaseSpeed: 7.2, radius: 0.5, scale: 1,
+    aggroRadius: 10, assistRadius: 6, preferredRange: 14, auto: { range: 2.7, intervalMs: 2100, base: 1, coeff: 0.35, school: 'physical', impactDelayMs: 240 }, abilities: ['e_loose', 'e_piercing_shot'], abilityGapMs: [600, 1300], xp: 46, loot: 'common', spoils: 'bandit' }),
+  grole: enemy({ ...stay, id: 'grole', name: 'Lantern-Sergeant Grole', title: 'Counts You In', rank: 'elite', level: 5, crowd: 1, leashRadius: 42, body: 'champion', tint: ['#a39d92', 0.5], hp: 1090, hpPerLevel: 200, power: 18.6, powerPerLevel: 3.8, armor: 30, speed: 4, chaseSpeed: 7.2, radius: 0.75, scale: 0.95,
+    aggroRadius: 8, assistRadius: 5, preferredRange: 2.6, auto: { range: 3.5, intervalMs: 2200, base: 4, coeff: 0.65, school: 'physical', impactDelayMs: 330 }, abilities: ['e_sweeping_blade', 'e_dirty_cut', 'e_call_levy'], abilityGapMs: [1700, 2900], xp: 200, loot: 'elite', spoils: 'chief', respawnMs: 240_000 }),
+  dole: enemy({ ...stay, id: 'dole', name: 'Paymaster Dole', title: 'Exact Change', rank: 'champion', level: 7, crowd: 1, leashRadius: 42, body: 'commander', tint: ['#a39d92', 0.5], hp: 1540, hpPerLevel: 254, power: 15.4, powerPerLevel: 2.9, armor: 34, speed: 4.2, chaseSpeed: 7.3, radius: 0.75, scale: 0.8,
+    aggroRadius: 9, assistRadius: 6, preferredRange: 2.8, auto: { range: 3.7, intervalMs: 2000, base: 4, coeff: 0.58, school: 'physical', impactDelayMs: 300 }, abilities: ['e_exact_change', 'e_sweeping_blade', 'e_call_levy'], abilityGapMs: [1600, 2700], stunImmune: true, xp: 380, loot: 'champion', spoils: 'chief', respawnMs: 240_000 }),
 };
