@@ -36,11 +36,11 @@ const m = (over: Partial<Mood>): Mood => ({ ...PLAIN, ...over });
 export const MOODS: Readonly<Record<RegionId | 'sea', Mood>> = {
   sea: m({ haze: '#b2c4cc', mid: '#94b6ca', high: '#4f80ae', sunI: 2.8, sight: 5200, motes: 0, wind: 1 }),
   // Late summer, a fair wind, and somewhere a sheep.
-  hollowdown: m({ haze: '#b9c7c9', mid: '#9cbccd', high: '#4f87b9', sun: '#ffe6b8', soil: '#878050', sunI: 3.2, cover: 0.46, sight: 4400, mist: 1500, mistTop: 26, keep: 0.86, tint: '#e8e4d8' }),
+  hollowdown: m({ haze: '#b9c7c9', mid: '#9cbccd', high: '#4f87b9', sun: '#ffe9c0', soil: '#878050', sunI: 3.7, cover: 0.44, sight: 5200, mist: 1900, mistTop: 26, keep: 0.94, tint: '#efece0' }),
   sallowfen: m({ haze: '#a3a988', mid: '#9ba999', high: '#6c8587', cloud: '#cfcbb0', under: '#7c8374', sun: '#f2e4ae', sky: '#a9b8a2', soil: '#6c6a40', sunI: 2.3, hemiI: 2.6, cover: 0.72, sight: 1700, mist: 260, mistTop: 13, keep: 0.72, tint: '#dcdfc8', motes: 0.7, wind: 0.5 }),
   elderwood: m({ haze: '#94ab8b', mid: '#97b1a4', high: '#588694', cloud: '#e4e6d2', sun: '#fff0b4', sky: '#aacda8', soil: '#748748', sunI: 3.3, hemiI: 3.2, cover: 0.5, sight: 2100, mist: 520, mistTop: 34, keep: 0.86, tint: '#e0e8da', motes: 1, beams: 1, wind: 0.6 }),
   skerrow: m({ haze: '#aab8be', mid: '#8fa5b2', high: '#58788f', cloud: '#d8dcdc', under: '#6e7c88', sun: '#eceade', sky: '#a9bccc', soil: '#6c7060', sunI: 2.5, cover: 0.74, sight: 2900, mist: 900, mistTop: 40, keep: 0.72, tint: '#dce2e6', rain: 0.25, motes: 0, wind: 1.5 }),
-  dawnreach: m({ haze: '#bfcac6', mid: '#9ebfd0', high: '#4a84bb', sun: '#ffe6b4', soil: '#8a804e', sunI: 3.3, cover: 0.34, sight: 5000, mist: 1700, mistTop: 24, keep: 0.9, tint: '#eae6da' }),
+  dawnreach: m({ haze: '#bfcac6', mid: '#9ebfd0', high: '#4a84bb', sun: '#ffe9be', soil: '#8a804e', sunI: 3.7, cover: 0.34, sight: 5000, mist: 1700, mistTop: 24, keep: 0.9, tint: '#eae6da' }),
   highmarch: m({ haze: '#b2c8d8', mid: '#86b2d2', high: '#3873b2', cloud: '#f4f2ec', sun: '#fff1d6', sky: '#b4d0ec', soil: '#768056', sunI: 3.4, cover: 0.38, sight: 7600, keep: 0.92, tint: '#e6e9ec', motes: 0.2, wind: 1.3 }),
   amberveldt: m({ haze: '#d6c8a4', mid: '#b4c5c4', high: '#568eb8', cloud: '#fbf0d8', under: '#a49c92', sun: '#ffe2ae', sky: '#c2ccd4', soil: '#9c8456', sunI: 3.3, cover: 0.26, sight: 5200, keep: 0.92, tint: '#efe6d4', wind: 1.4, heat: 0.2 }),
   jadewater: m({ haze: '#aac6b0', mid: '#8fc0c0', high: '#4590aa', cloud: '#eef0e0', sun: '#fff2c0', sky: '#a6d2c0', soil: '#6f8444', sunI: 3.1, hemiI: 3.0, cover: 0.56, sight: 2200, mist: 460, mistTop: 40, keep: 0.95, tint: '#e2ebde', motes: 0.9, beams: 0.7, rain: 0.15, wind: 0.5 }),
