@@ -176,7 +176,12 @@ function settle(book: RegionContent): RegionPlan {
       if (d.by && d.by !== 'square' && d.by !== 'gate' && !door) complain(`${name} stands at "${d.by}" in ${d.at}, which was not built`);
       const free = (x: number, z: number): boolean => dry(x, z) && freeOfWalls(x, z, 0.35) && [...people.values()].every((p) => Math.hypot(p.x - x, p.z - z) > 3.6);
       let at: Door | null = null;
-      if (door) for (const off of [1.7, -1.7, 3.6, -3.6, 0, 5.2, -5.2]) { for (const out of [0, 1.2, 2.4]) { const x = door.x + Math.cos(door.yaw) * off + Math.sin(door.yaw) * out, z = door.z - Math.sin(door.yaw) * off + Math.cos(door.yaw) * out; if (free(x, z)) { at = { x, z, yaw: door.yaw + (rng() - 0.5) * 0.5 }; break; } } if (at) break; }
+      // A board where work is posted is the board that stands there, not a second one beside it.
+      if (d.board && door) {
+        const near = structures.findIndex((s) => s.kind === 'notice_board' && Math.hypot(s.x - door.x, s.z - door.z) < 4);
+        if (near >= 0) { const [s] = structures.splice(near, 1); at = { x: s!.x, z: s!.z, yaw: s!.yaw }; }
+      }
+      if (door && !at) for (const off of [1.7, -1.7, 3.6, -3.6, 0, 5.2, -5.2]) { for (const out of [0, 1.2, 2.4]) { const x = door.x + Math.cos(door.yaw) * off + Math.sin(door.yaw) * out, z = door.z - Math.sin(door.yaw) * off + Math.cos(door.yaw) * out; if (free(x, z)) { at = { x, z, yaw: door.yaw + (rng() - 0.5) * 0.5 }; break; } } if (at) break; }
       const gate = hub.gates[n % Math.max(1, hub.gates.length)], about: Spot = d.by === 'gate' && gate ? { x: gate.x - Math.sin(gate.yaw) * 7, z: gate.z - Math.cos(gate.yaw) * 7 } : door ?? hub.square;
       for (let i = 0; i < 90 && !at; i++) { const a = rng() * Math.PI * 2, r = 3 + i * 0.12, x = about.x + Math.sin(a) * r, z = about.z + Math.cos(a) * r; if (free(x, z)) at = { x, z, yaw: Math.atan2(hub.square.x - x, hub.square.z - z) }; }
       people.set(id, at ?? { x: about.x, z: about.z, yaw: 0 });
