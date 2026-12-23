@@ -75,10 +75,12 @@ export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'U
     // Where the arrow points first, then ever further from it.
     const spots = foes.flatMap((f) => byEnemy.get(f) ?? []).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z));
     // Somebody there is only one of may have fallen already, in another quarrel: then one waits for them like everybody else.
-    for (const s of [...spots, ...(spots.length < 8 ? spots : [])]) {
+    // Once round, and if that was not enough, round again when they have come back, as people do.
+    for (const [n, s] of [...spots, ...spots].entries()) {
       if (!open()) return null;
+      if (n === spots.length) run(300_000);
       go(s.x, s.z + 3);
-      if (spots.length < 8) for (let t = 0; t < 40 && alive(foes).length === 0; t++) run(6000);
+      if (spots.length < 8) for (let t = 0; t < 60 && alive(foes).length === 0; t++) run(6000);
       for (const e of alive(foes)) { if (!open()) return null; go(e.move.x, e.move.z + e.def.radius + 1.2); each(e); }
     }
     run(200);
