@@ -3,7 +3,7 @@ import { applyAura } from '../../sim/combat/auras.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
 import type { NpcEntity, PlayerEntity } from '../../sim/entities.ts';
-import { emitAt, type Zone } from '../../sim/zone.ts';
+import { emitAt, setOut, type Zone } from '../../sim/zone.ts';
 import { inReach } from '../questGiver.ts';
 import { personInReach } from './reach.ts';
 import { abandonTale, acceptTale, creditThing, findTale, finishTale, taleForThing, talesAt } from './tales.ts';
@@ -58,11 +58,11 @@ export function serve(zone: Zone, p: PlayerEntity, npc: number, what: Service): 
     case 'travel':
       if (p.self.combat) return refuse(p, 'Not with that on your heels.');
       if (!zone.coach) return refuse(p, 'The road to Dawnhold is closed today.');
-      zone.departures.push({ player: p, to: zone.coach.zone, at: zone.coach.at });
+      setOut(zone, { player: p, to: zone.coach.zone, at: zone.coach.at });
       return;
     case 'delve':
       if (p.self.combat) return refuse(p, 'Not with that on your heels.');
-      if (zone.delve) zone.departures.push({ player: p, to: zone.delve, at: null });
+      if (zone.delve) setOut(zone, { player: p, to: zone.delve, at: null });
   }
 }
 

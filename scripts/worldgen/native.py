@@ -123,3 +123,25 @@ def reach(h, closed, cell, start, climb):
     seen = np.zeros(h.shape, np.uint8)
     call('reach', f32(h), u8(closed), seen, I(nx), I(nz), F(cell), I(int(start[1]) * nx + int(start[0])), F(climb), ret=_L)
     return seen
+
+
+def cells(xs, zs, seed, size, shake=0.9):
+    """Nearest and second nearest of scattered points: d1, d2, a dice per point, its place."""
+    xs, zs = f32(xs), f32(zs)
+    out = [np.empty(xs.shape, np.float32) for _ in range(5)]
+    call('cells_at', *out, xs, zs, L(xs.size), U(seed), D(size), D(shake))
+    return out
+
+
+def dunes(n, seed, sand=9, rounds=260, hop=4, steepest=3):
+    """A square of blown sand, heights in slabs; its edges fit together."""
+    rng = np.random.default_rng(seed)
+    a = np.ascontiguousarray(rng.integers(0, 2 * sand + 1, (n, n)), np.int32)
+    call('dunes', a, I(n), I(n), I(rounds), I(hop), D(0.6), D(0.4), D(1.2), I(steepest), U(seed))
+    return a
+
+
+def basins(recv, order, area, least):
+    lab = np.zeros(recv.shape, np.int32)
+    call('basins', lab, L(lab.size), recv, order, L(len(order)), f32(area), F(least), ret=_I)
+    return lab

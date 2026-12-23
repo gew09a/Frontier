@@ -1,7 +1,7 @@
 import { WORLD_ABILITIES, type AbilityDef, type InteractMeta } from '@frontier/shared';
 import { startWork } from '../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../sim/entities.ts';
-import { emitAt, type Zone } from '../sim/zone.ts';
+import { emitAt, setOut, type Zone } from '../sim/zone.ts';
 import { isBank, openBank } from './bank.ts';
 import { addProgress, dropCrate, findQuest } from './questLog.ts';
 import { burnEngine } from './siegeArmy.ts';
@@ -113,7 +113,7 @@ function deliver(zone: Zone, p: PlayerEntity, chest: NpcEntity): void {
 function travel(zone: Zone, p: PlayerEntity, stone: NpcEntity): void {
   if (p.self.combat) return refuse(p, 'The waystone stays silent while you are fighting.');
   if (stone.way !== null) return askStone(p, stone);
-  if (stone.to) zone.departures.push({ player: p, to: stone.to.zone, at: stone.to.at });
+  if (stone.to) setOut(zone, { player: p, to: stone.to.zone, at: stone.to.at });
 }
 
 // ── What this viewer sees ───────────────────────────────────────────────────────

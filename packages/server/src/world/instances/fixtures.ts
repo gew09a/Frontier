@@ -4,7 +4,7 @@ import { sendInventory } from '../../sim/combat/loot.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
-import { addEntity, emitAt } from '../../sim/zone.ts';
+import { addEntity, emitAt, setOut } from '../../sim/zone.ts';
 import { intern } from '../interact.ts';
 import { whoIs } from '../party/parties.ts';
 import { changePurse } from '../purse.ts';
@@ -56,7 +56,7 @@ export function finishFixture(life: DungeonLife, p: PlayerEntity, e: NpcEntity):
 
 function act(life: DungeonLife, p: PlayerEntity, f: FixtureDef): void {
   const { zone } = life;
-  if (f.kind === 'exit') { zone.departures.push({ player: p, to: life.def.id, at: null }); return; }
+  if (f.kind === 'exit') { setOut(zone, { player: p, to: life.def.id, at: null }); return; }
   if (f.kind === 'chest') {
     const me = whoIs(p), mine = life.emptied.get(me) ?? new Set<string>(), { items, coins, goods } = chestOf(life, f.loot!, p);
     life.emptied.set(me, mine.add(f.id));

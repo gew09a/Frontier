@@ -82,20 +82,26 @@ export function tickWorld(world: World, now: number, lateMs = 0): void {
     if (isFrozen(world, zone)) { zone.tick++; zone.now = now; continue; }
     try { tickZone(zone, now, lateMs); } catch (err) { failed ??= err; }
   }
-  for (const zone of [...world.zones.values()]) for (const d of zone.departures.splice(0)) if (isPrepared(world, d)) movePlayer(world, d.player, d.to, d.at); else zone.departures.push(d);
+  for (const zone of [...world.zones.values()]) for (const d of zone.departures.splice(0)) {
+    // Killed on the doorstep: the road is not a way out of that.
+    if (d.player.state === 'dead') continue;
+    if (!isPrepared(world, d)) zone.departures.push(d);
+    else if (movePlayer(world, d.player, d.to, d.at) && d.up && d.player.mount !== null) d.player.move.y += d.up;
+  }
   for (const p of tendCopies(world)) leaveCopy(world, p);
   tendParties(world);
   if (failed) throw failed;
 }
 
-/** Longest anybody is kept waiting at a waystone. */
-const PREPARE_MS = 1500;
+/** Longest anybody is kept waiting at a waystone. Usual: well under half a second. */
+const PREPARE_MS = 4000;
 /** Where they are going, the trees may still have to be planted: better a moment here than everybody else standing still. */
 function isPrepared(world: World, d: Departure): boolean {
-  const land = world.zones.get(d.to)?.land;
-  if (!land || !d.at) return true;
+  // Out of a dungeon is wherever they came in from.
+  const { to, at } = zoneOf(world, d.player)?.dungeon && isDungeon(d.to) ? wayOut(world, d.player) : d, land = world.zones.get(to)?.land;
+  if (!land || !at) return true;
   d.since ??= world.now;
-  return land.warm(d.at.x, d.at.z, 0, 0) === 0 || world.now - d.since > PREPARE_MS;
+  return land.warm(at.x, at.z, 0, 0) === 0 || world.now - d.since > PREPARE_MS;
 }
 
 export const zoneOf = (world: World, p: PlayerEntity): Zone => world.zones.get(p.zoneKey)!;
