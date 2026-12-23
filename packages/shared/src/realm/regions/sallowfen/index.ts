@@ -8,6 +8,7 @@ import { MUD } from './tales/mud.ts';
 import { PEAT } from './tales/peat.ts';
 import { ROWS } from './tales/rows.ts';
 import { STILTS } from './tales/stilts.ts';
+import { TIDE } from './tales/tide.ts';
 import { WAITING } from './tales/waiting.ts';
 import { TASKS } from './tasks.ts';
 import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
@@ -19,5 +20,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const SALLOWFEN = region({
   id: 'sallowfen', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...KEEP, ...ROWS, ...PEAT, ...MUD, ...STILTS, ...WAITING, ...BURNING }, tasks: TASKS,
+  tales: { ...KEEP, ...ROWS, ...PEAT, ...MUD, ...STILTS, ...WAITING, ...BURNING, ...TIDE }, tasks: TASKS,
 });
