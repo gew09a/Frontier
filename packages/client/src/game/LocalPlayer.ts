@@ -1,7 +1,7 @@
-import { INPUT_DT } from '@frontier/shared';
+import { FLYING, INPUT_DT, type MoveMode } from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
 import type { Input } from '../input/Input.ts';
-import { createCourse, desiredFacing, moveDirection, turnToward, type FacingInput, type Vec2 } from '../input/steering.ts';
+import { climbAngle, createCourse, desiredFacing, moveDirection, turnToward, type FacingInput, type Vec2 } from '../input/steering.ts';
 import type { PredictedPose, Prediction } from '../net/Prediction.ts';
 import type { GameState } from './State.ts';
 
@@ -27,6 +27,8 @@ export interface LocalPlayer {
   /** Heading that is drawn; chases `facing`. */
   readonly visualYaw: number;
   readonly pose: PredictedPose;
+  /** On foot, swimming or flying. */
+  readonly mode: MoveMode;
   jump(nowMs: number): void;
   /** Turn to a target because we are attacking it. `holdMs` 0 = until release(). */
   engage(targetId: number, nowMs: number, holdMs?: number): void;
@@ -40,7 +42,7 @@ export interface LocalPlayer {
   /** Run the fixed steps that are due and update the drawn pose. */
   update(dt: number, nowMs: number): void;
   /** Test hook: world-space direction that replaces the keyboard. */
-  setOverride(x: number, z: number): void;
+  setOverride(x: number, z: number, up?: number, fast?: boolean): void;
   place(yaw: number): void;
   /**
    * Carry on after a pause without walking through the time that was lost. The next update runs a
@@ -54,9 +56,9 @@ export interface LocalPlayer {
 
 export interface LocalPlayerDeps {
   prediction: Prediction;
-  input: Pick<Input, 'forward' | 'right' | 'turn' | 'mouselook' | 'freeLook' | 'consumeTaps'>;
+  input: Pick<Input, 'forward' | 'right' | 'turn' | 'mouselook' | 'freeLook' | 'consumeTaps'> & Partial<Pick<Input, 'rise' | 'fast'>>;
   /** Read, and swung back behind the character after looking around. */
-  camera: { yaw: number };
+  camera: { yaw: number; readonly pitch?: number };
   state: GameState;
   bus: EventBus;
   /** Put unsent commands on the wire. */
@@ -71,7 +73,9 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
   const facingIn: FacingInput = {
     current: 0, cameraYaw: 0, mouselook: false, moveX: 0, moveZ: 0, targetYaw: null, engaged: false, inCombat: false, dashing: false,
   };
-  let override: Vec2 | null = null;
+  let override: (Vec2 & { up: number; fast: boolean }) | null = null;
+  /** In the air: how much of the wish goes up, and whether to hurry. */
+  let up = 0, fast = false;
   let acc = 0;
   let facing = 0;
   let visualYaw = 0;
@@ -92,9 +96,17 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
 
   const readInput = () => {
     const alive = state.me !== null && state.me.state !== 'dead';
+    up = 0; fast = false;
     if (!alive) { dir.x = dir.z = 0; return; }
-    if (override) { dir.x = override.x; dir.z = override.z; }
-    else moveDirection(input.forward, input.right, course.yaw, dir);
+    if (override) { dir.x = override.x; dir.z = override.z; up = override.up; fast = override.fast; return; }
+    if (!prediction.flying) { moveDirection(input.forward, input.right, course.yaw, dir); return; }
+    // Forward is where the camera looks, up and down included.
+    const climb = climbAngle(camera.pitch ?? 0), level = input.forward * Math.cos(climb);
+    moveDirection(level, input.right, course.yaw, dir);
+    up = Math.max(-1, Math.min(1, input.forward * Math.sin(climb) + (input.rise ?? 0)));
+    fast = input.fast ?? false;
+    const m = Math.hypot(dir.x, up, dir.z);
+    if (m > 1) { dir.x /= m; dir.z /= m; up /= m; }
   };
 
   const steer = (nowMs: number) => {
@@ -115,11 +127,11 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
 
   const step = (nowMs: number) => {
     const s = prediction.state;
-    const grounded = s.grounded, fall = s.vy;
-    const jump = grounded && nowMs < jumpUntil && !prediction.dashing;
+    const grounded = s.grounded, fall = s.vy, flying = s.mode === FLYING;
+    const jump = grounded && !flying && nowMs < jumpUntil && !prediction.dashing;
     if (jump) jumpUntil = -1;
-    prediction.step(dir.x, dir.z, facing, jump);
-    const moves = dir.x !== 0 || dir.z !== 0 || !s.grounded || prediction.dashing;
+    prediction.step(dir.x, dir.z, facing, jump, up, fast);
+    const moves = dir.x !== 0 || dir.z !== 0 || up !== 0 || !s.grounded || prediction.dashing;
     if (!moves) movingSeq = -1; else if (movingSeq < 0) movingSeq = prediction.seq;
     if (jump && !s.grounded) bus.emit({ e: 'local:jump' });
     else if (!grounded && s.grounded) bus.emit({ e: 'local:land', speed: Math.abs(fall) });
@@ -131,6 +143,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
     get facing() { return facing; },
     get visualYaw() { return visualYaw; },
     pose,
+    get mode() { return prediction.state.mode; },
     jump(nowMs) { jumpUntil = nowMs + JUMP_BUFFER_MS; },
     engage(id, nowMs, holdMs = ENGAGE_MS) {
       engagedId = id;
@@ -166,9 +179,9 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
       prediction.sample(acc / INPUT_DT, dt, pose);
       visualYaw = turnToward(visualYaw, facing, (facingIn.mouselook ? LOOK_TURN_RATE : facingIn.engaged ? ACT_TURN_RATE : TURN_RATE) * dt);
     },
-    setOverride(x, z) {
-      const m = Math.hypot(x, z);
-      override = m < 1e-6 ? null : { x: x / Math.max(1, m), z: z / Math.max(1, m) };
+    setOverride(x, z, rise = 0, hurry = false) {
+      const m = Math.hypot(x, z, rise), k = 1 / Math.max(1, m);
+      override = m < 1e-6 ? null : { x: x * k, z: z * k, up: rise * k, fast: hurry };
     },
     resume() { resuming = true; },
     halt() {

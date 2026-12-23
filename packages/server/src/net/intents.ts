@@ -43,6 +43,7 @@ const HANDLERS: Handlers = {
   sortBag: act,
   bank: act,
   respawn: act,
+  way: act,
   talents: act,
   respec: act,
   bar: act,
@@ -53,8 +54,10 @@ const HANDLERS: Handlers = {
     broadcastChat(player.name, text);
     emitAt(zoneOf(world, player), { e: 'say', id: player.id, text }, player.move.x, player.move.z);
   },
-  dev: ({ world, player, devCommands }, msg) => {
-    if (devCommands) runDevCommand(world, player, msg.cmd);
+  dev: ({ world, player, now, devCommands }, msg) => {
+    // Takes off on the step the key was pressed on, so that the client can do the same at once.
+    if (devCommands && msg.cmd.k === 'fly') queueAction(player.control, { t: 'fly', on: msg.cmd.on ?? null, seq: Math.min(msg.cmd.seq ?? 0, player.control.receivedSeq) }, now);
+    else if (devCommands) runDevCommand(world, player, msg.cmd);
     else player.outbox.push({ t: 'notice', text: 'Dev commands are disabled on this server.', kind: 'error' });
   },
   interact: act,

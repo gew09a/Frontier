@@ -12,6 +12,7 @@ import type { VendorId } from './data/vendors.ts';
 import type { AreaId } from './vale/terrain.ts';
 import type { Look, PersonId, Service } from './vale/people.ts';
 import type { ThingId } from './vale/things.ts';
+import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
 import type { TalentClientMsg, TalentDevCommand, TalentEvent, TalentSelf } from './protocol/talents.ts';
 
 /**
@@ -22,10 +23,11 @@ import type { TalentClientMsg, TalentDevCommand, TalentEvent, TalentSelf } from 
 
 // ── Client → server: intents only ───────────────────────────────────────────────
 
-/** [seq, mx, mz, yaw, flags]; flags bit 0 = jump. mx/mz world-space, |m| <= 1. */
-export type WireCommand = [number, number, number, number, number];
+/** [seq, mx, mz, yaw, flags, my]; flags bit 0 = jump, bit 1 = hurry (flying). mx/mz world-space, |m| <= 1. my: up and down, sent only while flying. */
+export type WireCommand = [number, number, number, number, number, number?];
 
 export type ClientMsg =
+  | WorldClientMsg
   | { t: 'join'; token?: string; characterId?: string; /** Ephemeral sandbox only. */ name?: string; classId?: ClassId }
   | { t: 'input'; c: WireCommand[] }
   | { t: 'target'; id: number | null }
@@ -60,6 +62,7 @@ export type ClientMsg =
 export type SceneId = 'briarvale' | 'combat_sandbox' | 'player_town' | 'frontier_skirmish' | 'active_siege' | 'ai_stronghold';
 
 export type DevCommand =
+  | WorldDevCommand
   | { k: 'scene'; id: SceneId }
   | { k: 'teleport'; x: number; z: number }
   | { k: 'level'; level: number }
@@ -111,6 +114,8 @@ export interface EntityFull {
   x: number; z: number;
   /** Height above ground (jumping, leaping). */
   h: number;
+  /** Height above the sea of whoever flies or swims: not carried by the ground, so not drawn by it either. Null: back on their feet. */
+  alt?: number | null;
   yaw: number;
   hp: number; mhp: number;
   st: EntityState;
@@ -129,7 +134,7 @@ export interface EntityFull {
 export type EntityDelta = { id: number } & Partial<Omit<EntityFull, 'id' | 'k' | 'd'>>;
 
 /** Authoritative movement for reconciliation, taken right after command `ack`. */
-export interface SelfMove { ack: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: boolean; dT: number; dx: number; dz: number; /** Speed right after command `ack`. */ spd: number; /** Announced change: from command [0] on the speed is [1]. See pace.ts. */ nx?: readonly [number, number] }
+export interface SelfMove { ack: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: boolean; dT: number; dx: number; dz: number; /** Speed right after command `ack`. */ spd: number; /** Announced change: from command [0] on the speed is [1]. See pace.ts. */ nx?: readonly [number, number]; /** Swimming or flying (see MoveMode). Left out: on foot. */ m?: 1 | 2 }
 
 export interface SelfState extends TalentSelf {
   res: number; mres: number;
@@ -150,7 +155,7 @@ export interface SelfState extends TalentSelf {
 }
 
 export type CastFailReason =
-  | 'cooldown' | 'gcd' | 'range' | 'los' | 'resource' | 'noTarget' | 'badTarget' | 'dead' | 'stunned' | 'moving' | 'casting' | 'level' | 'untrained' | 'unknown'
+  | 'cooldown' | 'gcd' | 'range' | 'los' | 'resource' | 'noTarget' | 'badTarget' | 'dead' | 'stunned' | 'moving' | 'casting' | 'level' | 'untrained' | 'mounted' | 'unknown'
   /** Something the cast counted on is gone (see `using`), or there is no companion. */
   | 'changed' | 'noPet';
 export type CastStopReason = 'interrupted' | 'moved' | 'cancelled' | 'dead' | 'invalid' | 'stunned';
@@ -305,6 +310,7 @@ export interface SnapMsg {
 }
 
 export type ServerMsg =
+  | WorldServerMsg
   | { t: 'welcome'; id: number; zone: ZoneId; time: number; tick: number; self: SelfState; you: EntityFull; inv: InventoryState; dev: boolean; ephemeral: boolean }
   /** Moved to another zone or teleported: drop all entities and prediction history. */
   | { t: 'zone'; zone: ZoneId; x: number; z: number; yaw: number }
