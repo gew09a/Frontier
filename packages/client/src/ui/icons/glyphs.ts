@@ -1,7 +1,8 @@
-import type { ClassId, GearSlot } from '@frontier/shared';
+import { GEAR_SLOTS, ITEM_BASES, PALETTES, type ClassId, type GearSlot } from '@frontier/shared';
 import { BRASS, BRASS_D, CREAM, STEEL, STEEL_D, WOOD, WOOD_D, brokenBolt } from './abilities.ts';
 import { at, dot, INK, inked, line, p, poly, star } from './draw.ts';
 import { MOTIFS } from './motifs.ts';
+import { gearArt } from './gearArt.ts';
 
 /** Class emblems for medallions. Same three shapes as the entry screen, painted. */
 export const CLASS_EMBLEMS: Readonly<Record<ClassId, string>> = {
@@ -30,23 +31,16 @@ export const ENEMY_EMBLEMS: Readonly<Record<string, string>> = {
 };
 export const UNKNOWN_EMBLEM = inked(p(CREAM, 'M32 6A14 14 0 1 1 31.990 6zM8 60C8 42 18 37 32 37C46 37 56 42 56 60z'));
 
-export const ITEM_ICONS: Readonly<Record<string, string>> = {
-  sword: at('rotate(45 32 32)', inked(poly('#f1f3f4', '32 -6L38 3V38H26V3') + poly('#b4bcc4', '32 -6L38 3V38H32') + p(BRASS, 'M18 38H46V44H18z') + p(WOOD_D, 'M29 44H35V58H29z') + dot(BRASS, 32, 61, 5))),
-  staff: at('rotate(45 32 32)', inked(p(WOOD, 'M29 20H35V70H29z') + line(BRASS, 5, 'M22 4C20 16 25 21 32 21C39 21 44 16 42 4')) + inked(poly('#8ff0ff', '32 -6L40 5L32 16L24 5') + poly('#49b9e8', '32 -6L40 5L32 16'), 5)),
-  bow: at('rotate(45 32 32) translate(-4 0)', inked(line(CREAM, 2.500, 'M24 -2V66') + line(WOOD, 6.500, 'M24 -2C48 8 52 22 52 32C52 42 48 56 24 66')) + line('#c99257', 2, 'M28 1C47 9 50 23 50 30')),
-  plate: inked(p('#d5d9dc', 'M10 12L24 6C27 13 37 13 40 6L54 12L56 28L47 30L48 56L32 61L16 56L17 30L8 28z')) + p('#98a2ab', 'M40 6L54 12L56 28L47 30L48 56L32 61V12C36 12 39 10 40 6z') + p(BRASS, 'M29 14H35V60L32 61L29 60z') + line(INK, 2, 'M18 40L30 45M46 40L34 45'),
-  robe: inked(p('#2f8d8a', 'M22 5H42L56 22L50 32L45 27L52 60H12L19 27L14 32L8 22z')) + p('#1c5f66', 'M32 5H42L56 22L50 32L45 27L52 60H32z') + p('#ffd976', 'M29 5H35V60H29z') + p('#a8313a', 'M18 33H46V39H18z'),
-  leather: inked(p('#a76d3f', 'M12 10L24 5L32 14L40 5L52 10L55 28L46 30L48 58H16L18 30L9 28z')) + p('#74472a', 'M40 5L52 10L55 28L46 30L48 58H32V14z') + line('#f0dfb6', 2.500, 'M27 24L37 30M37 24L27 30M27 36L37 42M37 36L27 42') + p(WOOD_D, 'M16 48H48V53H16z'),
-  charm: inked(line(BRASS, 5, 'M14 4C12 22 24 28 32 28C40 28 52 22 50 4') + poly('#63d6a0', '32 24L46 38L32 60L18 38') + poly('#2f9a72', '32 24L46 38L32 60')) + poly('#d2ffe6', '32 28L38 36L32 40L26 36'),
-  ember: inked(poly('#ff7a24', '32 4L54 20V44L32 60L10 44V20') + poly('#c43a1c', '32 32L54 20V44L32 60')) + poly('#ffc25e', '32 14L45 24L32 32L19 24') + poly('#ff9b3a', '19 24L32 32V50L19 40'),
-};
+const PLAIN = { ...PALETTES.walnut!, band: 1 };
+/** Every kind of thing in plain colours. A real item is drawn in its own (see itemIcon in index.ts). */
+export const ITEM_ICONS: Readonly<Record<string, string>> = Object.fromEntries(Object.keys(ITEM_BASES).flatMap((id) => { const art = gearArt(id, PLAIN); return art ? [[id, art]] : []; }));
 
-/** Faint outline shown in an empty gear slot. */
-export const SLOT_HINTS: Readonly<Record<GearSlot, string>> = {
-  weapon: at('rotate(45 32 32)', p('#000', 'M32 -4L38 4V38H46V44H36V58H28V44H18V38H26V4z')),
-  armor: p('#000', 'M10 12L24 6C27 13 37 13 40 6L54 12L56 28L47 30L48 56L32 61L16 56L17 30L8 28z'),
-  trinket: p('#000', 'M32 4L52 22L32 60L12 22z'),
+const HINT: Readonly<Record<GearSlot, string>> = {
+  head: 'leather_head', neck: 'amulet', shoulders: 'mail_shoulders', back: 'cloak', chest: 'leather', wrists: 'leather_wrists', hands: 'leather_hands', waist: 'leather_waist', legs: 'leather_legs', feet: 'leather_feet',
+  finger1: 'ring', finger2: 'ring', trinket1: 'charm', trinket2: 'charm', mainhand: 'sword', offhand: 'shield',
 };
+/** Faint shape shown in an empty place: the thing itself, all in black. */
+export const SLOT_HINTS: Readonly<Record<GearSlot, string>> = Object.fromEntries(GEAR_SLOTS.map((s) => [s, ITEM_ICONS[HINT[s]]!.replace(/ (fill|stroke)="#[0-9a-f]+"/gi, ' $1="#000"')])) as Record<GearSlot, string>;
 
 /** Single-purpose marks. */
 export const GLYPHS: Readonly<Record<string, string>> = {

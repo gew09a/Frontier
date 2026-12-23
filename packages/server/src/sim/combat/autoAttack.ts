@@ -29,7 +29,7 @@ function swing(zone: Zone, src: Entity, target: Entity, auto: AutoDef): void {
   const due = src.nextSwingAt > zone.now - TICK_MS ? src.nextSwingAt : zone.now;
   const talents = src.kind === 'player' ? talentMods(src.talents).self : null, by = snapshotAttacker(src);
   if (talents) by.skill = 1 + talents.autoDamage;
-  src.nextSwingAt = due + auto.intervalMs / (src.mods.haste * (1 + (talents?.autoHaste ?? 0)));
+  src.nextSwingAt = due + auto.intervalMs / (src.mods.haste * (1 + src.stats.haste + (talents?.autoHaste ?? 0)));
   launch(zone, { at: hitAt, by, payload: payloadFor(auto, src), targets: [target.id], zone: null });
 }
 

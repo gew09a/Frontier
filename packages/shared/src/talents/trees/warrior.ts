@@ -43,7 +43,7 @@ export const RED_HARVEST: TreeDef = {
   blurb: 'One target, many wounds. What does not fall at once bleeds until it does.',
   talents: [
     talent('butchers_eye', 'Butcher\'s Eye', 0, 1, steps(1, 5), (v) => `${v}% more chance to land a critical hit.`, (v) => [stats({ crit: pc(v) })]),
-    talent('deep_cuts', 'Deep Cuts', 0, 2, steps(1.5, 5), (v) => `Savage Strike and the wound it leaves do ${v}% more damage.`, (v) => [ability(['savage_strike'], { might: pc(v) })]),
+    talent('deep_cuts', 'Deep Cuts', 0, 2, steps(2, 5), (v) => `Savage Strike and the wound it leaves do ${v}% more damage.`, (v) => [ability(['savage_strike'], { might: pc(v) })]),
 
     talent('follow_through', 'Follow Through', 1, 0, steps(2, 2), (v) => `Savage Strike builds ${v} more Rage.`, (v) => [{ t: 'also', of: 'savage_strike', effects: [{ t: 'resource', amount: v }] }]),
     talent('whetstone', 'Whetstone', 1, 1, steps(1, 3), (v) => `${v}% more Power.`, (v) => [stats({ power: pc(v) })]),
@@ -63,7 +63,7 @@ export const RED_HARVEST: TreeDef = {
 
     talent('red_mist', 'Red Mist', 5, 1, steps(3, 3), (v) => `Whenever one of your wounds bleeds, there is a ${v}% chance that Savage Strike is ready at once.`, (v) => [proc({ on: 'tick', of: ['deep_wound', 'gutted', 'open_vein'], chance: pc(v), everyMs: 1000, then: [{ t: 'cooldown', of: ['savage_strike'] }] })], 'last_breath'),
     talent('waste_nothing', 'Waste Nothing', 5, 2, steps(1.5, 2), (v) => `Bring In the Harvest is ready ${v} sec sooner and costs nothing.`, (v) => [ability(['harvest'], { cooldownMs: -v * 1000, cost: -1 })], 'learn_harvest'),
-    talent('heavy_hand', 'Heavy Hand', 5, 3, steps(5, 3), (v) => `Critical hits with Savage Strike, Gut and Put Down do ${v}% more.`, (v) => [ability(['savage_strike', 'gut', 'put_down'], { critDamage: pc(v) })]),
+    talent('heavy_hand', 'Heavy Hand', 5, 3, steps(6, 3), (v) => `Critical hits with Savage Strike, Gut and Put Down do ${v}% more.`, (v) => [ability(['savage_strike', 'gut', 'put_down'], { critDamage: pc(v) })]),
 
     talent('nowhere_to_go', 'Nowhere to Go', 6, 0, steps(15, 2), (v) => `Gut doubles them over: the target walks ${v + 15}% slower for 6 sec.`, (_v, rank) => [{ t: 'also', of: 'gut', effects: [{ t: 'aura', aura: 'gut_wound', on: 'target' }] }, ...(rank > 1 ? [aura(['gut_wound'], { speed: -0.15 })] : [])]),
     talent('butchers_bill', 'The Butcher\'s Bill', 6, 2, steps(4, 3), (v) => `Whatever you kill pays for it: ${v}% of your health back.`, (v) => [proc({ on: 'kill', chance: 1, then: [{ t: 'recover', share: pc(v) }] })]),
@@ -90,7 +90,7 @@ export const STORMBLOOD: TreeDef = {
     talent('in_the_rhythm', 'In the Rhythm', 2, 2, steps(4, 3), (v) => `Each hit with your weapon has a ${v}% chance to make your next Cleave cost nothing and do 20% more damage.`, (v) => [proc({ on: 'auto', chance: pc(v), then: [{ t: 'aura', aura: 'rhythm', on: 'self' }] })]),
 
     talent('red_fist', 'Red Fist', 3, 0, steps(4, 3), (v) => `After a critical hit your weapon swings ${v}% faster for 8 sec.`, (v) => [proc({ on: 'crit', chance: 1, then: [{ t: 'aura', aura: 'red_fist', on: 'self' }] }), ...(v > 4 ? [aura(['red_fist'], { haste: pc(v - 4) })] : [])]),
-    talent('weight_behind_it', 'Weight Behind It', 3, 3, steps(4, 3), (v) => `Your weapon itself hits ${v}% harder.`, (v) => [self({ autoDamage: pc(v) })]),
+    talent('weight_behind_it', 'Weight Behind It', 3, 3, steps(5, 3), (v) => `Your weapon itself hits ${v}% harder.`, (v) => [self({ autoDamage: pc(v) })]),
     talent('crowd_work', 'Crowd Work', 3, 2, steps(0.4, 2), (v) => `Cleave and Reaping Wheel reach ${v} m further.`, (v) => [ability(['cleave', 'reaping_wheel'], { radius: v })]),
 
     teaches('learn_blood_up', 'The Sound in the Ears', 4, 0, 'blood_up', 'Teaches Blood Up.', 'red_fist'),

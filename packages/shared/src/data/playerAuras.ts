@@ -66,7 +66,7 @@ export const PLAYER_AURAS: readonly AuraDef[] = [
   { ...foe, id: 'jawed', name: 'Caught', desc: 'Held fast, and bleeding.', school: 'physical', durationMs: 4000, speedMult: 0, tag: 'bleeding', tick: { everyMs: 1000, kind: 'damage', base: 1, coeff: 0.1 } },
   { ...own, id: 'field_dressing', name: 'Field Dressing', desc: 'Regaining health.', school: 'nature', durationMs: 10_000, tick: { everyMs: 2000, kind: 'heal', base: 5, coeff: 0.22 } },
   { ...own, id: 'smoked', name: 'In the Smoke', desc: 'Damage taken {taken}.', school: 'nature', durationMs: 4000, damageTakenMult: 0.6 },
-  { ...own, id: 'held_breath', name: 'Held Breath', desc: 'The next Aimed Shot needs no drawing, does 25% more damage and is 40% likelier to crit.', school: 'physical', durationMs: 12_000, empowers: { of: ['aimed_shot'], cast: 0, might: 0.25, crit: 0.4, spent: true } },
+  { ...own, id: 'held_breath', name: 'Held Breath', desc: 'The next Aimed Shot needs no drawing, does 20% more damage and is 30% likelier to crit.', school: 'physical', durationMs: 12_000, empowers: { of: ['aimed_shot'], cast: 0, might: 0.2, crit: 0.3, spent: true } },
   { ...foe, id: 'thorned', name: 'Among Thorns', desc: 'Movement speed {speed}.', school: 'nature', durationMs: 1600, speedMult: 0.5 },
   { ...own, id: 'knife_dance', name: 'Knife Dance', desc: 'Flense costs nothing. Movement speed {speed}.', school: 'physical', durationMs: 8000, speedMult: 1.2, empowers: { of: ['flense'], cost: 0, spent: false } },
   { ...foe, id: 'hound_bite', name: 'Hound Bite', desc: 'Bleeding.', school: 'physical', durationMs: 6000, tag: 'bleeding', tick: { everyMs: 1500, kind: 'damage', base: 1, coeff: 0.13 } },

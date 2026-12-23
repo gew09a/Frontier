@@ -11,6 +11,8 @@ export interface Attacker {
   crit: number;
   /** Damage-done multiplier from auras. */
   done: number;
+  /** Healing-done multiplier, from spirit. */
+  mending: number;
   /** Threat multiplier: class passive and auras. */
   threat: number;
   /** Rank and talents of the ability (see resolveAbility in shared). Of its damage, its healing, and what it leaves behind. */

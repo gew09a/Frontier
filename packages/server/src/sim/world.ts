@@ -1,4 +1,5 @@
-import { CLASSES, MAX_LEVEL, NODES, applyXp, mulberry32, nodeAt, resolveCollisions, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { randomUUID } from 'node:crypto';
+import { CLASSES, MAX_LEVEL, NODES, applyXp, mulberry32, nodeAt, resolveCollisions, starterGear, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { LoadedCharacter } from '../db/state.ts';
 import { recalcStats } from './combat/progression.ts';
 import { createPlayer, type PlayerEntity } from './entities.ts';
@@ -100,9 +101,14 @@ export function spawnPlayer(zone: Zone, name: string, classId: ClassId): PlayerE
   const at = spawnPoint(zone, zone.players.size);
   const p = createPlayer(zone.nextId(), name, classId, 1, at.x, at.z, at.yaw, zone.collision);
   p.lastInputAt = zone.now;
-  if (zone.vale) beginInVale(p);
+  if (zone.vale) { beginInVale(p); dressForTheRoad(p); }
   addEntity(zone, p);
   return p;
+}
+
+/** Nobody arrives naked. It is worth nothing, in a fight or at a counter. */
+function dressForTheRoad(p: PlayerEntity): void {
+  p.inv = { ...p.inv, gear: starterGear(p.classId, randomUUID) };
 }
 
 /** How far collisions may push a returning player before the saved spot counts as blocked. */
@@ -147,7 +153,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.talents = state.talents;
   if (state.bar) { p.self.bar = state.bar; p.barSaved = true; }
   // The very first time, for those who begin in Briarvale.
-  if (zone.vale && state.at === null && state.skills === null) beginInVale(p); else refreshBuild(p);
+  if (zone.vale && state.at === null && state.skills === null) { beginInVale(p); dressForTheRoad(p); } else refreshBuild(p);
   p.hound = p.build.known.call_hound !== undefined;
   if (world.living) dropStaleQuests(world.living, p);
   recalcStats(p);

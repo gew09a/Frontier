@@ -11,7 +11,7 @@ import { canSee, edgeDistance, livingEnemy, snapshotAttacker } from './rules.ts'
  * the owner's strength. Nobody can hurt it and nobody tries: its threat, its credit and its luck are the
  * owner's. That keeps it out of the enemies' heads altogether, which know only players.
  */
-const BITE = { everyMs: 1700, base: 2, coeff: 0.29, reach: 1.9, impactMs: 220 } as const;
+const BITE = { everyMs: 1700, base: 2, coeff: 0.28, reach: 1.9, impactMs: 220 } as const;
 /** Those who come back for a while are only half there. */
 const PACK_SHARE = 0.75;
 /** It grows up with its owner: half a dog at level 5, a whole one from 45 on. */

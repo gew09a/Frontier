@@ -64,7 +64,7 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
     attacker: { power: by.power, crit: by.crit, level: by.level, doneMult: by.done * strikeMult(zone, by, dst) * sharpened(by, dst), critMult: by.critMult },
     defender: {
       armor: dst.stats.armor, level: dst.level,
-      takenMult: (dst.mods.taken / crowdFactor(dst, 1)) * (spec.school === 'physical' ? dst.mods.takenPhysical : 1) * (dst.kind === 'player' ? hardened(dst, spec.school) : 1) * (blocked ? 1 - BLOCKED : 1),
+      takenMult: ((dst.mods.taken * (1 - dst.stats.guard)) / crowdFactor(dst, 1)) * (spec.school === 'physical' ? dst.mods.takenPhysical : 1) * (dst.kind === 'player' ? hardened(dst, spec.school) : 1) * (blocked ? 1 - BLOCKED : 1),
     },
     // Periodic damage never crits: a DoT is a promise, not a gamble.
   }, zone.rng, spec.kind !== 'dot');
@@ -123,7 +123,7 @@ export interface HealSpec { base: number; coeff: number; abil: string; kind: 'di
 /** The only place combat healing happens. Healing someone who is fighting draws attention. Returns what it was worth, needed or not. */
 export function heal(zone: Zone, by: Attacker, dst: Entity, spec: HealSpec): number {
   if (dst.state === 'dead' || isHostile(by, dst)) return 0;
-  const { amount, crit } = rollHeal(spec.base, spec.coeff, by.power, by.crit, zone.rng, spec.kind === 'direct');
+  const { amount, crit } = rollHeal(spec.base * by.mending, spec.coeff * by.mending, by.power, by.crit, zone.rng, spec.kind === 'direct');
   giveHealth(zone, by, dst, amount, spec.abil, spec.kind, crit);
   const healer = by.echo ? undefined : zone.players.get(by.id);
   if (healer && spec.kind === 'direct') {

@@ -1,5 +1,5 @@
 import {
-  AURAS, GCD_MS, SLIDE_CAST_MS, SPELL_QUEUE_MS,
+  AURAS, GCD_MS, SLIDE_CAST_MS, SPELL_QUEUE_MS, hasted,
   type Ability, type CastFailReason, type CastStopReason, type SelfState, type WireAura,
 } from '@frontier/shared';
 import type { ClientEvent, PredictedCast } from '../contracts.ts';
@@ -95,6 +95,9 @@ export class CastPredictor {
   private readonly env: CastEnv;
 
   constructor(env: CastEnv) { this.env = env; }
+
+  /** As long as this takes me with the haste I have. The server works it out the same way. */
+  private quick(ms: number): number { return hasted(ms, this.env.self()?.stats.haste ?? 0); }
 
   get gcdStart(): number { return this.gcd.start; }
   get gcdEnd(): number { return this.gcd.end; }
@@ -286,7 +289,7 @@ export class CastPredictor {
     if (!self) return;
     const now = this.env.now(), lead = this.env.lead();
     const gcdEnd = self.gcdEnd - lead;
-    if (def.gcd && gcdEnd > Math.max(now, this.gcd.end) + tolerance) this.gcd = { start: gcdEnd - GCD_MS, end: gcdEnd };
+    if (def.gcd && gcdEnd > Math.max(now, this.gcd.end) + tolerance) this.gcd = { start: gcdEnd - this.quick(GCD_MS), end: gcdEnd };
     const cdEnd = (self.cds[def.id] ?? 0) - lead;
     if (cdEnd > Math.max(now, this.cooldownEnd(def.id)) + tolerance) this.cds.set(def.id, { start: this.cds.get(def.id)?.start ?? cdEnd - def.cooldownMs, end: cdEnd });
   }
@@ -324,7 +327,7 @@ export class CastPredictor {
     const now = this.env.now();
     if (delta.gcdEnd !== undefined && !this.requests.some((r) => r.def.gcd && r.executed && !r.confirmed)) {
       const end = delta.gcdEnd - lead;
-      if (Math.abs(end - this.gcd.end) > SYNC_TOLERANCE_MS && (end > now || this.gcd.end > now)) this.gcd = { start: end - GCD_MS, end };
+      if (Math.abs(end - this.gcd.end) > SYNC_TOLERANCE_MS && (end > now || this.gcd.end > now)) this.gcd = { start: end - this.quick(GCD_MS), end };
     }
     if (delta.cds) {
       for (const [abil, serverEnd] of Object.entries(delta.cds)) {
@@ -397,13 +400,13 @@ export class CastPredictor {
   private execute(def: Ability, target: number | null, req: number, start: number): void {
     const r = this.requests.find((x) => x.req === req);
     const prevGcd = this.gcd;
-    if (def.gcd) this.gcd = { start, end: start + GCD_MS };
+    if (def.gcd) this.gcd = { start, end: start + this.quick(GCD_MS) };
     if (r) {
       r.executed = true;
       if (def.gcd) { r.prevGcd = prevGcd; r.gcd = this.gcd; }
     }
     if (def.castMs > 0) {
-      this.cast = { abil: def.id, start, end: start + def.castMs, confirmed: r?.confirmed ?? false };
+      this.cast = { abil: def.id, start, end: start + this.quick(def.castMs), confirmed: r?.confirmed ?? false };
       this.castDef = def;
       this.castTarget = target;
       this.castReq = req;

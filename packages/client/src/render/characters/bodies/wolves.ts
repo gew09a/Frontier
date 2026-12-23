@@ -23,10 +23,10 @@ const EXTRAS = [
   { name: 'tail1', parent: 'tail0', pos: [0, 0.74, -0.6], drive: { k: 'cloth', stiff: 40, lift: -0.012, back: 0.12, min: -0.5, max: 0.8, wag: 0.2 } },
   { name: 'tail2', parent: 'tail1', pos: [0, 0.52, -0.6], drive: { k: 'cloth', stiff: 30, lift: -0.02, back: 0.16, min: -0.5, max: 0.8, flutter: 1.6, wag: 0.22 } },
 ] as const;
-export const RIG = planSpec(PLAN, EXTRAS);
-export const FIT: BeastFit = { k: 1, crouch: 0.13, thick: 0.17, tall: 0.72 };
+export const WOLF_RIG = planSpec(PLAN, EXTRAS);
+export const WOLF_FIT: BeastFit = { k: 1, crouch: 0.13, thick: 0.17, tall: 0.72 };
 
-interface Fur { back: string; flank: string; belly: string; legs: string; muzzle: string; dark: string; eye: string; ruff: number; /** Where the mange has been. */ skin: string }
+export interface Fur { back: string; flank: string; belly: string; legs: string; muzzle: string; dark: string; eye: string; ruff: number; /** Where the mange has been. */ skin: string }
 
 export function wolfBody(body: Body, c: Fur): void {
   const b = bigHead(body, H);
@@ -84,7 +84,7 @@ export function wolfBody(body: Body, c: Fur): void {
 }
 
 export const wolf: CharacterDefinition = {
-  rig: RIG, anim: wolfAnims(FIT), height: 1.3, rim: '#ffe2c0', rimStrength: 0.65,
+  rig: WOLF_RIG, anim: wolfAnims(WOLF_FIT), height: 1.3, rim: '#ffe2c0', rimStrength: 0.65,
   muzzle: { bone: 'head', at: [0, -0.02, 0.32] }, glows: [],
   build(b) { wolfBody(b, { back: '#49434a', flank: '#726960', belly: '#b3a48a', legs: '#80766c', muzzle: '#a89a84', dark: '#2e2930', eye: '#ffb63d', ruff: 1.12, skin: '#8f6d62' }); },
 };
@@ -94,7 +94,7 @@ export const wolf: CharacterDefinition = {
  * four old claw marks, and the shafts of everybody who came to collect the bounty.
  */
 export const greymaw: CharacterDefinition = {
-  rig: RIG, anim: wolfAnims(FIT, { heavy: true }), height: 1.38, rim: '#dfe6ee', rimStrength: 0.85,
+  rig: WOLF_RIG, anim: wolfAnims(WOLF_FIT, { heavy: true }), height: 1.38, rim: '#dfe6ee', rimStrength: 0.85,
   muzzle: { bone: 'head', at: [0, -0.02, 0.32] }, glows: [],
   build(body) {
     wolfBody(body, { back: '#38343b', flank: '#544e52', belly: '#8d8478', legs: '#4b464b', muzzle: '#b9b1a4', dark: '#8f8a86', eye: '#ff8f3a', ruff: 1.42, skin: '#7d5b56' });

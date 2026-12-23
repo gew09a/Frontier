@@ -65,7 +65,7 @@ export const STARLESS: TreeDef = {
     teaches('learn_stillness', 'Hold That Thought', 4, 2, 'stillness', 'Teaches Stillness: it stands there and thinks about it.', 'cold_snap'),
     talent('thick_glass', 'Thick Glass', 4, 3, steps(15, 2), (v) => `Glass Ward swallows ${v}% more and is ready ${v / 5} sec sooner.`, (v) => [aura(['glass_ward'], { might: pc(v) }), ability(['glass_ward'], { cooldownMs: -v * 200 })]),
 
-    talent('shatterpoint', 'Shatterpoint', 5, 1, steps(10, 3), (v) => `Critical hits with arcane and frost do ${v}% more.`, (v) => [ability(COLD_AND_DARK, { critDamage: pc(v) })]),
+    talent('shatterpoint', 'Shatterpoint', 5, 1, steps(8, 3), (v) => `Critical hits with arcane and frost do ${v}% more.`, (v) => [ability(COLD_AND_DARK, { critDamage: pc(v) })]),
     talent('borrowed_time', 'Borrowed Time', 5, 2, steps(4, 2), (v) => `Stillness is ready ${v} sec sooner.`, (v) => [ability(['stillness'], { cooldownMs: -v * 1000 })], 'learn_stillness'),
     talent('resonance', 'Resonance', 5, 3, steps(2, 3), (v) => `Critical hits with arcane and frost give back ${v} Mana.`, (v) => [proc({ on: 'crit', schools: ['arcane', 'frost'], chance: 1, everyMs: 300, then: [{ t: 'resource', amount: v }] })]),
 

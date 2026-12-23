@@ -1,7 +1,8 @@
-import { NO_TALENTS, TREES, defaultBar, fillTree, goodEntry, moved, startingKnown, talentPoints, type Talents } from '@frontier/shared';
+import { randomUUID } from 'node:crypto';
+import { GEAR_SLOTS, NO_TALENTS, TREES, defaultBar, fillTree, fullSet, goodEntry, moved, mulberry32, playerStats, startingKnown, talentPoints, type Talents } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
-import { boot, createDatabase, createHero, play, sql, until, type Hero, type TestServer } from './support.ts';
+import { boot, createDatabase, createHero, play, sleep, sql, until, type Hero, type TestServer } from './support.ts';
 
 let db: string;
 beforeAll(async () => { db = await createDatabase('talents'); });
@@ -35,6 +36,34 @@ describe('talents and the action bar, saved', () => {
     p = entity(s, hero);
     expect({ talents: p.talents, known: p.build.known, bar: p.self.bar, stats: p.stats }).toEqual(before);
     expect(b.messages.find((m) => m.t === 'welcome')).toMatchObject({ self: { talents: want, bar } });
+    await b.close();
+  });
+
+  it('a full character of 50: every place worn, every point spent, and both count after the next login', async () => {
+    const s = await boot(db, { lingerMs: 0 }), hero = await createHero(s.api, 'warrior');
+    let b = await play(s.url, hero), p = entity(s, hero);
+    b.send({ t: 'dev', cmd: { k: 'level', level: 50 } });
+    await b.waitFor('level 50', () => p.level === 50);
+    const set = fullSet('warrior', 50, 'rare', mulberry32(7), () => randomUUID(), { role: 'tank' }), pieces = GEAR_SLOTS.flatMap((g) => (set[g] ? [set[g]] : []));
+    p.inv = { ...p.inv, bag: pieces };
+    // One after the other, as a hand does it: sixteen at once would be taken for a machine.
+    for (const i of pieces) { b.send({ t: 'equip', uid: i.uid }); await b.waitFor(`${i.name} on`, () => Object.values(p.inv.gear).some((g) => g?.uid === i.uid)); await sleep(150); }
+    expect(Object.values(p.inv.gear).filter(Boolean)).toHaveLength(pieces.length);
+    const talents = fillTree(TREES.warrior[0]!, talentPoints(50));
+    b.send({ t: 'talents', talents });
+    await b.waitFor('the talents', () => p.build.known.last_stone !== undefined);
+    const worn = Object.values(p.inv.gear), want = playerStats('warrior', 50, { gear: worn, talents });
+    expect(p.stats).toEqual(want);
+    expect(want.maxHp).toBeGreaterThan(playerStats('warrior', 50, { gear: worn }).maxHp);
+    expect(want.maxHp).toBeGreaterThan(playerStats('warrior', 50, { talents }).maxHp);
+    await b.close();
+    await until('the last save', async () => (await row(hero)).level === 50);
+
+    b = await play(s.url, hero);
+    p = entity(s, hero);
+    expect(p.stats).toEqual(want);
+    expect(Object.values(p.inv.gear).map((i) => i?.uid)).toEqual(worn.map((i) => i?.uid));
+    expect(b.messages.find((m) => m.t === 'welcome')).toMatchObject({ self: { talents }, you: { mhp: Math.round(want.maxHp) } });
     await b.close();
   });
 

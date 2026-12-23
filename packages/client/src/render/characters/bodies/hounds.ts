@@ -3,7 +3,7 @@ import { block, loft, xf, type Paint } from '../../materials/geo/index.ts';
 import type { CharacterDefinition } from '../body.ts';
 import { wolfAnims } from '../clips/fourlegs.ts';
 import { bigHead, hideWeights, trunk } from './beast-kit.ts';
-import { FIT, H, RIG, wolfBody } from './wolves.ts';
+import { H, WOLF_FIT as FIT, WOLF_RIG as RIG, wolfBody } from './wolves.ts';
 
 /**
  * A ranger's hound. Same bones as the wolves it is meant to frighten, but fed, brushed and red as a

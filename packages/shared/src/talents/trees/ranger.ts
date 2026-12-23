@@ -20,8 +20,8 @@ export const DEADEYE: TreeDef = {
     teaches('learn_last_word', 'And Another Thing', 2, 3, 'last_word', 'Teaches Last Word: for those who are nearly done.'),
 
     talent('mark_it_well', 'Mark It Well', 3, 1, steps(1, 2), (v) => `Marked prey takes another ${v}% more damage from everybody, and stays marked ${v * 5} sec longer.`, (v) => [aura(['marked'], { taken: pc(v), ms: v * 5000 })], 'easy_prey'),
-    talent('heavy_draw', 'Heavy Draw', 3, 2, steps(6, 3), (v) => `Critical hits with Aimed Shot, Last Word and Through and Through do ${v}% more.`, (v) => [ability(['aimed_shot', 'last_word', 'through'], { critDamage: pc(v) })]),
-    talent('aim_small', 'Aim Small', 3, 0, steps(5, 3), (v) => `Quick Shot has a ${v}% chance to show you a clear line: the next Aimed Shot is drawn twice as fast and costs half.`, (v) => [proc({ on: 'hit', of: ['quick_shot'], chance: pc(v), then: [{ t: 'aura', aura: 'clear_line', on: 'self' }] })]),
+    talent('heavy_draw', 'Heavy Draw', 3, 2, steps(4, 3), (v) => `Critical hits with Aimed Shot, Last Word and Through and Through do ${v}% more.`, (v) => [ability(['aimed_shot', 'last_word', 'through'], { critDamage: pc(v) })]),
+    talent('aim_small', 'Aim Small', 3, 0, steps(4, 3), (v) => `Quick Shot has a ${v}% chance to show you a clear line: the next Aimed Shot is drawn twice as fast and costs half.`, (v) => [proc({ on: 'hit', of: ['quick_shot'], chance: pc(v), then: [{ t: 'aura', aura: 'clear_line', on: 'self' }] })]),
 
     talent('out_of_reach', 'Out of Reach', 4, 0, steps(1.5, 2), (v) => `Disengage is ready ${v} sec sooner.`, (v) => [ability(['disengage'], { cooldownMs: -v * 1000 })]),
     teaches('learn_held_breath', 'Between Two Heartbeats', 4, 2, 'held_breath', 'Teaches Held Breath: the shot that needs no time.', 'heavy_draw'),

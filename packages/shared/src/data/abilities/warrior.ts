@@ -150,7 +150,7 @@ export const WARRIOR: readonly PlayerAbilityDef[] = [
     ...MELEE, id: 'hail', name: 'Hail of Blows', classId: 'warrior', slot: 26, levelReq: 15,
     desc: 'Hit the target {n} times in quick succession, for {dmg} damage each.',
     cost: 30, cooldownMs: 7000, impactDelayMs: 120, repeat: { times: 4, everyMs: 170 },
-    effects: [{ t: 'damage', base: 2.5, coeff: 0.26 }],
+    effects: [{ t: 'damage', base: 2.5, coeff: 0.28 }],
     fx: { cast: 'cut', tier: 'small' },
   }),
   talented({

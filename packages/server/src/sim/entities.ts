@@ -1,7 +1,7 @@
 import {
-  CARRY_SPEED, CLASSES, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, enemyStats, playerStats, plainBuild, untaughtKnown, talentMods, xpToNext, NO_TALENTS, defaultBar,
+  CARRY_SPEED, CLASSES, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, emptyGear, enemyStats, playerStats, plainBuild, untaughtKnown, talentMods, visibleGear, xpToNext, NO_TALENTS, defaultBar,
   type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type InteractableId, type InventoryState, type MobAffix,
-  type AreaId, type Build, type ItemInstance, type Talents, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type ZoneId,
+  type AreaId, type Build, type ItemInstance, type Talents, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type WornGear, type ZoneId,
 } from '@frontier/shared';
 import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
 import { NEUTRAL_MODS, type ActiveAura, type EnemyCast, type PlayerCast, type QueuedCast } from './combat/model.ts';
@@ -215,9 +215,9 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
     wire: blankWire(id, 'player', classId),
     self: {
       res: res.start, mres: res.max, xp: 0, xpNext: xpToNext(level), gcdEnd: 0, cds: {}, auto: false, combat: false,
-      stats: { power: stats.power, armor: stats.armor, crit: stats.crit }, threat: 0, queued: null, known, talents: NO_TALENTS, bar: defaultBar(known), pet: null,
+      stats: shownStats(stats), threat: 0, queued: null, known, talents: NO_TALENTS, bar: defaultBar(known), pet: null,
     },
-    inv: { bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {} },
+    inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} },
     bank: [], bankOpen: null, tales: NO_TALES, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
     zoneId: 'sandbox', quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, god: false, control: createPlayerControl(), outbox: [], viewReset: false,
   };
@@ -237,7 +237,7 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
 export function createNpc(id: number, role: NpcEntity['role'], name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'to' | 'pack'>> & { body?: string } = {}): NpcEntity {
   const kind = role === 'person' || o.body !== undefined || role === 'elder' || role === 'merchant' || role === 'guard' || role === 'villager' ? 'npc' : 'object';
   return {
-    kind, role, node, pack: o.pack ?? null, person: o.person ?? null, thing: o.thing ?? null, backAt: 0, to: o.to ?? null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0 }, radius: 0.5,
+    kind, role, node, pack: o.pack ?? null, person: o.person ?? null, thing: o.thing ?? null, backAt: 0, to: o.to ?? null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, radius: 0.5,
     move: createMoveState(x, z, yaw, world), ...freshCombatState(), casting: null, wire: blankWire(id, kind, o.body ?? o.person?.look ?? o.thing?.id ?? role),
   };
 }
@@ -268,10 +268,10 @@ export function refreshWire(e: Entity, world: CollisionWorld, tick: number): voi
   const w = e.wire, m = e.move;
   const x = round3(m.x), z = round3(m.z), yaw = round3(wrapAngle(m.yaw)), h = m.grounded ? 0 : round2(Math.max(0, m.y - world.height(m.x, m.z)));
   // Alive must never look like zero.
-  const hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp)), mhp = Math.round(e.stats.maxHp), spd = Math.round(e.spd * 10) / 10, meta = metaOf(e);
+  const hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp)), mhp = Math.round(e.stats.maxHp), spd = Math.round(e.spd * 10) / 10, meta = metaOf(e), gear = e.kind === 'player' ? looksOf(e.inv.gear) : undefined;
   // Most of the world stands still.
   if (w.x === x && w.z === z && w.yaw === yaw && w.h === h && w.hp === hp && w.mhp === mhp && w.spd === spd && w.st === e.state && w.tgt === e.target
-    && w.cast === e.cast && w.auras === e.auras && w.n === e.name && w.lvl === e.level && w.meta === meta) return;
+    && w.cast === e.cast && w.auras === e.auras && w.n === e.name && w.lvl === e.level && w.meta === meta && w.gear === gear) return;
   const { news } = e;
   // Refreshed twice for the same tick (it has just come back to life, or changed hands): both changes are news.
   const d: Partial<EntityFull> = news.tick === tick && news.delta ? news.delta : {};
@@ -289,10 +289,23 @@ export function refreshWire(e: Entity, world: CollisionWorld, tick: number): voi
   if (w.lvl !== e.level) d.lvl = w.lvl = e.level;
   if (w.n !== e.name) d.n = w.n = e.name;
   if (w.meta !== meta) { w.meta = meta; if (meta) d.meta = meta; }
+  if (gear && w.gear !== gear) d.gear = w.gear = gear;
   news.tick = tick;
   news.delta = d;
   news.text = null;
 }
+
+/** What a player wears, as others see it. Worked out once per outfit: `gear` is replaced whenever any of it changes, so it can be the key. */
+const looks = new WeakMap<WornGear, Readonly<Record<string, string>>>();
+function looksOf(gear: WornGear): Readonly<Record<string, string>> {
+  let l = looks.get(gear);
+  if (!l) looks.set(gear, l = visibleGear(gear));
+  return l;
+}
+
+/** The part of the stats the client is told, tidied. It shows them, and works out cast times with haste. */
+export const shownStats = (s: CombatStats): SelfState['stats'] => ({ power: Math.round(s.power * 10) / 10, armor: Math.round(s.armor), crit: tidy(s.crit), haste: s.haste, guard: tidy(s.guard), spirit: tidy(s.spirit) });
+const tidy = (v: number): number => Math.round(v * 10_000) / 10_000;
 
 /** What only some have. Shared objects, because snapshots compare them by reference. */
 function metaOf(e: Entity): EntityFull['meta'] {

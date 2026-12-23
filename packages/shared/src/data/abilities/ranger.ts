@@ -90,7 +90,7 @@ export const RANGER: readonly PlayerAbilityDef[] = [
   }),
   talented({
     ...SELF, id: 'held_breath', name: 'Held Breath', classId: 'ranger', slot: 21, levelReq: 25,
-    desc: 'Your next Aimed Shot within {sec} sec needs no drawing, does 25% more damage, and is 40% likelier to find something vital.',
+    desc: 'Your next Aimed Shot within {sec} sec needs no drawing, does 20% more damage, and is 30% likelier to find something vital.',
     school: 'physical', cooldownMs: 30_000,
     effects: [{ t: 'aura', aura: 'held_breath', on: 'self' }],
     fx: { cast: 'bless', tier: 'small' },
@@ -99,7 +99,7 @@ export const RANGER: readonly PlayerAbilityDef[] = [
     ...SHOT, id: 'through', name: 'Through and Through', classId: 'ranger', slot: 22, levelReq: 40,
     desc: 'A shot that does not stop at the first one: {dmg} damage to everything on a line of {r} m.',
     area: { k: 'line', r: 30, width: 2.6, maxTargets: 10 }, range: 28, castMs: 1800, cooldownMs: 20_000, cost: 50, projectileSpeed: 0, impactDelayMs: 160,
-    effects: [{ t: 'damage', base: 24, coeff: 3.1 }],
+    effects: [{ t: 'damage', base: 24, coeff: 2.8 }],
     fx: { cast: 'shoot', tier: 'large' },
   }),
 
@@ -115,7 +115,7 @@ export const RANGER: readonly PlayerAbilityDef[] = [
     ...MELEE, id: 'flense', name: 'Flense', classId: 'ranger', slot: 24, levelReq: 15,
     desc: 'Two cuts, {dmg} damage each. A poisoned enemy takes 35% more.',
     range: 3.6, cost: 35, impactDelayMs: 110, repeat: { times: 2, everyMs: 150 },
-    effects: [{ t: 'damage', base: 4.5, coeff: 0.42, vs: { poisoned: 1.35 } }],
+    effects: [{ t: 'damage', base: 4.5, coeff: 0.38, vs: { poisoned: 1.35 } }],
     fx: { cast: 'cut', tier: 'medium' },
   }),
   talented({
@@ -145,7 +145,7 @@ export const RANGER: readonly PlayerAbilityDef[] = [
     ...SHOT, id: 'sic_em', name: 'Sic \'Em', classId: 'ranger', slot: 28, levelReq: 15,
     desc: 'The hound leaps at the target: {strike} damage, and a bite that bleeds for {sec} sec.',
     range: 28, cooldownMs: 9000, cost: 20, projectileSpeed: 0, impactDelayMs: 260, needsPet: true,
-    effects: [{ t: 'pet', order: 'strike', base: 9, coeff: 0.95, aura: 'hound_bite' }],
+    effects: [{ t: 'pet', order: 'strike', base: 9, coeff: 0.88, aura: 'hound_bite' }],
     fx: { cast: 'shout', tier: 'small' },
   }),
   talented({

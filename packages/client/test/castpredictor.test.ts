@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ABILITIES, GCD_MS, SLIDE_CAST_MS, plainBuild, resolveAbility, type Ability, type CastFailReason, type ClassId, type SelfState, type WireAura } from '@frontier/shared';
+import { ABILITIES, GCD_MS, SLIDE_CAST_MS, hasted, plainBuild, resolveAbility, type Ability, type CastFailReason, type ClassId, type SelfState, type WireAura } from '@frontier/shared';
 import type { ClientEvent } from '../src/contracts.ts';
 import { CastPredictor } from '../src/game/CastPredictor.ts';
 
@@ -13,7 +13,7 @@ function setup() {
     now: 10_000,
     moving: false, movingFor: 16, alive: true, released: [] as string[], level: 20,
     auras: [] as WireAura[],
-    self: { res: 100, mres: 100, gcdEnd: 0, cds: {} as Record<string, number>, known: everything } as SelfState,
+    self: { res: 100, mres: 100, gcdEnd: 0, cds: {} as Record<string, number>, stats: { power: 10, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, known: everything } as SelfState,
     targetFail: null as CastFailReason | null,
     sent: [] as { req: number; abil: string; using: readonly string[] }[],
     events: [] as ClientEvent[],
@@ -45,6 +45,13 @@ describe('CastPredictor', () => {
     expect(t.s.sent).toHaveLength(1);
     expect(t.p.gcdEnd).toBe(10_000 + GCD_MS);
     expect(t.p.cooldownEnd('arcane_blast')).toBe(10_000 + 9000);
+  });
+
+  it('is quicker with haste, by as much as the server', () => {
+    t.s.self = { ...t.s.self, stats: { ...t.s.self.stats, haste: 0.25 } };
+    t.p.press(ab('firebolt'), 5);
+    expect(t.p.cast!.end - t.p.cast!.start).toBe(hasted(ab('firebolt').castMs, 0.25));
+    expect(t.p.gcdEnd - t.p.gcdStart).toBe(hasted(GCD_MS, 0.25));
   });
 
   it('queues inside the last 400 ms of the GCD and chains without a gap', () => {

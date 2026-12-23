@@ -15,6 +15,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=env&cam=game|spawn|entry|arena|south|west|east|high|top[&units=1|fight|entry]
  *   ?node=…, ?mode=tiers, ?mode=fly, ?mode=build   the frontier; see world-mode.ts
  *   ?mode=vale&at=town|farm|…, ?mode=valekit&list=inn:0   Briarvale; see vale-mode.ts
+ *   ?mode=wear&kind=mail, ?mode=wear&who=…        what players wear; see wear-mode.ts
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
  */
@@ -122,6 +123,10 @@ if (mode === 'unit') {
 } else if (mode === 'vale' || mode === 'valekit') {
   const { valeKitScene, valeScene } = await import('./vale-mode.ts');
   (mode === 'vale' ? valeScene : valeKitScene)({ q, scene, camera, renderer });
+} else if (mode === 'wear') {
+  studio();
+  if (q.get('cam') !== 'game' && !q.has('crowd')) scene.children.filter((o) => o instanceof THREE.Mesh).forEach((o) => scene.remove(o));
+  await (await import('./wear-mode.ts')).wearScene({ q, scene, camera, renderer });
 } else if (mode === 'surfaces') {
   studio();
   (await import('./surface-mode.ts')).surfaceScene({ q, scene, camera, renderer });

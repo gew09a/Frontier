@@ -120,10 +120,16 @@ export interface Intents {
   toggleAuto(): void;
   interact(id: number): void;
   loot(id: number): void;
-  equip(uid: string): void;
-  unequip(slot: GearSlot): void;
+  /** `place`: which finger; left out, wherever it makes most sense. */
+  equip(uid: string, place?: GearSlot): void;
+  /** `at`: which square of the bag. */
+  unequip(slot: GearSlot, at?: number): void;
+  swapWorn(a: GearSlot, b: GearSlot): void;
   destroyItem(uid: string): void;
-  quest(action: 'accept' | 'abandon' | 'turnin', questId: string): void;
+  moveItem(uid: string, to: number): void;
+  sortBag(): void;
+  /** `rewardChoice`: handing in, which of the things offered. */
+  quest(action: 'accept' | 'abandon' | 'turnin', questId: string, rewardChoice?: number): void;
   /** Between bag and storehouse; the answer is a new state.bank and state.inv. */
   bank(action: 'deposit' | 'withdraw', uid: string): void;
   /** Something other than a quest from the person I am talking to. Answers: state.shop, state.trainer, or an aura. */
@@ -220,13 +226,23 @@ export interface CharacterView {
   setAffix?(affix: MobAffix | null, roused?: boolean): void;
   /** Show or hide a supply crate in the arms. */
   setCarrying?(on: boolean): void;
+  /** Players: change clothes. What is worn stays on until the new things are ready. `now`: no waiting. */
+  setGear?(gear: Readonly<Partial<Record<string, string>>> | null, now?: boolean): void;
   /** Called every frame by the renderer. speed m/s; moveAngle = movement direction relative to facing (radians). */
   update(dt: number, motion: { speed: number; moveAngle: number; grounded: boolean; vy: number }): void;
   getAnchor(name: AnchorName, out: THREE.Vector3): THREE.Vector3;
   dispose(): void;
 }
 
-export interface CharacterDesc { kind: EntityKind; def: string; seed: number; scale: number; level: number }
+export interface CharacterDesc {
+  kind: EntityKind; def: string; seed: number; scale: number; level: number;
+  /** Players: slot → look, as in `EntityFull.gear`. Missing or null: the class as everybody knows it. */
+  gear?: Readonly<Partial<Record<string, string>>> | null;
+  /** Players: do not make the clothes on the spot. Nobody is seen until they are done, a few frames later. */
+  later?: boolean;
+  /** Stands on a stage of its own, not in the world: drawn in full however far away the player is. */
+  close?: boolean;
+}
 /** render/characters/index.ts exports `createCharacter: CreateCharacter`. */
 export type CreateCharacter = (desc: CharacterDesc) => CharacterView;
 

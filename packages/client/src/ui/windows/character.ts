@@ -1,72 +1,151 @@
-import { armorMitigation, CLASSES, GEAR_SLOTS, type GearSlot } from '@frontier/shared';
-import { div, h, textOf, type Writer } from '../dom.ts';
+import { armorMitigation, CLASSES, CLASS_ROLES, GEAR_SLOTS, STAT_CAP, hashString, isRating, placesOf, swapPlaces, visibleGear, wearProblem, type GearRole, type GearSlot, type StatId } from '@frontier/shared';
+import type { Portrait } from '../../render/portrait.ts';
+import { div, h, keepFocusOut, textOf, type Writer } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
-import { amount, percent } from '../logic/format.ts';
+import { amount } from '../logic/format.ts';
+import { averageLevel, ROLE_NAMES, roleOf, setRole, share, STAT_NAMES, STAT_WHY } from '../logic/gear.ts';
+import { tipText, tipTitle } from '../parts/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
-import { createItemCell, SLOT_NAMES, type ItemCell } from './items.ts';
+import type { Drag } from './drag.ts';
+import { createItemCell, type ItemCell } from './items.ts';
+
+const LEFT: readonly GearSlot[] = ['head', 'neck', 'shoulders', 'back', 'chest', 'wrists', 'hands'], RIGHT: readonly GearSlot[] = ['waist', 'legs', 'feet', 'finger1', 'finger2', 'trinket1', 'trinket2'], BELOW: readonly GearSlot[] = ['mainhand', 'offhand'];
+const ROLE_WHY: Readonly<Record<GearRole, string>> = { damage: 'The green arrows look for what makes you hit harder.', tank: 'The green arrows look for what keeps you standing.', heal: 'The green arrows look for what makes you mend better.' };
+/** Radians per pixel. */
+const TURN = 0.012;
 
 /** C: who I am, what I wear, what it adds up to. */
-export function createCharacterWindow(ui: Ui): Part {
+export function createCharacterWindow(ui: Ui, drag: Drag): Part {
   const { state, intents } = ui.g;
   let dirty = true;
-  const win = ui.windows.create({ id: 'character', title: 'Character', group: 'left', onOpen: () => { dirty = true; } });
-  const who = div('who', win.body);
-  const emblem = div('who__emblem ic', who);
-  const whoText = div('who__text', who);
+  const win = ui.windows.create({ id: 'character', title: 'Character', group: 'left', onOpen: () => { dirty = true; stage(); }, onClose: () => ui.tips.hide() });
+  const who = div('who', win.body), emblem = div('who__emblem ic', who), whoText = div('who__text', who);
   const name = textOf(div('who__name', whoText)), role = textOf(div('who__role', whoText));
+  const wish = div('who__wish', who);
+  div('', wish, 'I look for');
+  const roles = div('stats__roles', wish);
+  const ilvl = div('who__ilvl', who), ilvlText = textOf(div('who__ilvln', ilvl));
+  div('', ilvl, 'item level');
+  ui.tips.attach(ilvl, (into) => { tipTitle(into, 'Average item level'); tipText(into, 'Over all sixteen places. An empty one counts as nothing.'); return true; }, 'right');
 
-  const gear = div('gear', win.body);
-  const cells = {} as Record<GearSlot, { cell: ItemCell; name: HTMLElement; sub: Writer<string> }>;
-  for (const slot of GEAR_SLOTS) {
-    const row = div('gear__row', gear);
-    const cell = createItemCell(ui, row, slot, 'right', () => 'Click to take off');
-    cell.el.classList.add('cell--big');
-    const t = div('gear__text', row);
-    const n = div('gear__name', t);
-    const take = () => { if (cell.item) intents.unequip(slot); };
-    cell.el.addEventListener('click', take);
-    cell.el.addEventListener('contextmenu', take);
-    cells[slot] = { cell, name: n, sub: textOf(div('gear__sub', t)) };
-  }
-
-  const stats = div('stats', win.body);
-  const stat = (label: string, why: string) => {
-    const row = div('stats__row', stats);
-    h('span', 'stats__k', row, { text: label });
-    const v = textOf(h('span', 'stats__v', row));
-    const note = textOf(div('stats__note', row, why));
-    note(why);
-    return { v, note };
+  // ── The figure, with everything it wears around it ──
+  const main = div('sheet', win.body), doll = div('doll', main);
+  const cols = { left: div('doll__col', doll), mid: div('doll__mid', doll), right: div('doll__col', doll) };
+  const canvas = h('canvas', 'doll__figure', cols.mid, { 'aria-hidden': 'true' }), hands = div('doll__hands', cols.mid);
+  const cells = {} as Record<GearSlot, ItemCell>;
+  const place = (s: GearSlot, parent: HTMLElement, side: 'left' | 'right'): void => {
+    const c = cells[s] = createItemCell(ui, parent, s, side, () => 'Right-click to take it off');
+    c.el.classList.add('cell--worn');
+    const take = (): void => { if (c.item) { ui.tips.hide(); intents.unequip(s); } };
+    c.el.addEventListener('contextmenu', take);
+    c.el.addEventListener('dblclick', take);
+    drag.source(c, 'worn');
+    // Onto this very place: which finger is my choice.
+    drag.target({
+      el: c.el,
+      takes: (item, from, cell) => (from === 'bag' ? placesOf(item.slot).includes(s) && !!state.classId && wearProblem(item, state.classId, state.me?.level ?? 1) === null : from === 'worn' && cell !== c && !!state.inv && swapPlaces(state.inv.gear, cell.place!, s) !== null),
+      drop: (item, from, cell) => { if (from === 'worn') intents.swapWorn(cell.place!, s); else intents.equip(item.uid, s); },
+    }, true);
   };
-  const hp = stat('Health', ''), power = stat('Power', 'Raises all damage and healing'), armor = stat('Armor', ''), crit = stat('Critical chance', 'Critical hits deal 75% more damage');
+  for (const s of LEFT) place(s, cols.left, 'right');
+  for (const s of RIGHT) place(s, cols.right, 'right');
+  for (const s of BELOW) place(s, hands, 'right');
+  // Anywhere on the figure: wherever it goes.
+  drag.target({ el: doll, takes: (item, from) => from === 'bag' && !!state.classId && wearProblem(item, state.classId, state.me?.level ?? 1) === null, drop: (item) => intents.equip(item.uid) });
+
+  let portrait: Portrait | null = null, asked = false, turning: number | null = null, drawnGear: unknown = null;
+  /** Made on first opening. A machine that cannot do it shows the emblem behind the canvas and nothing is missing that matters. */
+  function stage(): void {
+    if (asked) return;
+    asked = true;
+    import('../../render/portrait.ts').then(({ createPortrait }) => {
+      portrait = createPortrait(canvas);
+      portrait.resize(canvas.clientWidth, canvas.clientHeight);
+      dirty = true;
+      cols.mid.classList.add('is-live');
+    }).catch((err: unknown) => { console.warn('the character window has no figure', err); });
+  }
+  cols.mid.addEventListener('pointerdown', (e) => { if (e.button === 0 && e.target === canvas) { turning = e.clientX; canvas.setPointerCapture(e.pointerId); } });
+  cols.mid.addEventListener('pointermove', (e) => { if (turning !== null) { portrait?.turn((e.clientX - turning) * TURN); turning = e.clientX; } });
+  for (const t of ['pointerup', 'pointercancel'] as const) cols.mid.addEventListener(t, () => { turning = null; });
+
+  // ── What it adds up to ──
+  const stats = div('stats', main);
+  interface Row { v: Writer<string>; note: Writer<string>; el: HTMLElement }
+  const stat = (k: StatId, more: () => string): Row => {
+    const el = div('stats__row', stats);
+    h('span', 'stats__k', el, { text: STAT_NAMES[k] });
+    const v = textOf(h('span', 'stats__v', el)), note = textOf(div('stats__note', el));
+    ui.tips.attach(el, (into) => { tipTitle(into, STAT_NAMES[k]); tipText(into, STAT_WHY[k]); const m = more(); if (m) tipText(into, m, 'is-dim'); return true; }, 'right');
+    return { v, note, el };
+  };
+  const total = (k: StatId): number => Math.round(state.inv?.total[k] ?? 0);
+  const fromGear = (k: StatId) => (): string => {
+    const n = total(k);
+    return n === 0 ? 'None of it comes from your gear.' : isRating(k) ? `Your gear has ${n}. The higher your level, the more it takes for the same share. No more than ${share(STAT_CAP[k])} counts.` : `${amount(n)} of it comes from your gear.`;
+  };
+  const group = (text: string): void => { div('stats__h', stats, text); };
+  group('To stand');
+  const hp = stat('hp', fromGear('hp')), armor = stat('armor', fromGear('armor')), guard = stat('guard', fromGear('guard'));
+  group('To strike');
+  const power = stat('power', fromGear('power')), crit = stat('crit', fromGear('crit')), haste = stat('haste', fromGear('haste'));
+  group('To mend');
+  const spirit = stat('spirit', fromGear('spirit'));
+
+  const buttons = new Map<GearRole, HTMLButtonElement>();
+  let rolesFor = '';
+  const drawRoles = (): void => {
+    const c = state.classId;
+    if (!c) return;
+    if (rolesFor !== c) {
+      rolesFor = c; roles.replaceChildren(); buttons.clear();
+      for (const r of CLASS_ROLES[c]) {
+        const b = h('button', 'pick', roles, { type: 'button', tabindex: '-1', text: ROLE_NAMES[r] });
+        keepFocusOut(b);
+        b.addEventListener('click', () => { setRole(c, r); ui.g.bus.emit({ e: 'local:inventory' }); });
+        ui.tips.attach(b, (into) => { tipTitle(into, ROLE_NAMES[r]); tipText(into, ROLE_WHY[r]); return true; }, 'right');
+        buttons.set(r, b);
+      }
+    }
+    const now = roleOf(c);
+    for (const [r, b] of buttons) { b.classList.toggle('is-on', r === now); b.setAttribute('aria-pressed', String(r === now)); }
+  };
 
   ui.on('local:inventory', () => { dirty = true; });
   ui.on('level', () => { dirty = true; });
   let next = 0;
   return {
-    update(_dt, now) {
-      if (!win.open || (!dirty && now < next)) return;
+    update(dt, now) {
+      if (!win.open) return;
+      portrait?.update(dt);
+      if (!dirty && now < next) return;
       next = now + 250;
       const me = state.me, self = state.self, cls = state.classId;
       if (!me || !self || !cls) return;
+      const s = self.stats;
       name(me.name);
       role(`Level ${me.level} ${CLASSES[cls].name}`);
-      hp.v(amount(me.maxHp));
-      hp.note(me.hp >= me.maxHp ? 'Unhurt' : `${amount(me.hp)} right now`);
-      power.v(amount(self.stats.power));
-      armor.v(amount(self.stats.armor));
-      armor.note(`Blocks ${Math.round(armorMitigation(self.stats.armor, me.level) * 100)}% of physical hits from level ${me.level} enemies`);
-      crit.v(percent(self.stats.crit));
+      hp.v(amount(me.maxHp)); hp.note(me.hp >= me.maxHp ? 'unhurt' : `${amount(me.hp)} right now`);
+      armor.v(amount(s.armor)); armor.note(`${Math.round(armorMitigation(s.armor, me.level) * 100)}% off physical hits`);
+      guard.v(share(s.guard)); guard.note('off everything');
+      power.v(amount(s.power)); power.note('damage and healing');
+      crit.v(share(s.crit)); crit.note('of hits');
+      haste.v(share(s.haste)); haste.note('quicker');
+      spirit.v(share(s.spirit)); spirit.note('better heals');
       if (!dirty) return;
       dirty = false;
       emblem.className = `who__emblem ${iconClass('cl', cls)}`;
-      for (const slot of GEAR_SLOTS) {
-        const item = state.inv?.gear[slot] ?? null, c = cells[slot];
-        c.cell.set(item);
-        c.name.textContent = item ? item.name : 'Empty';
-        if (item) c.name.dataset.rarity = item.rarity; else delete c.name.dataset.rarity;
-        c.name.classList.toggle('is-empty', !item);
-        c.sub(item ? `${SLOT_NAMES[slot]}, item level ${item.ilvl}` : SLOT_NAMES[slot]);
+      cols.mid.dataset.class = cls;
+      drawRoles();
+      const gear = state.inv?.gear;
+      if (!gear) return;
+      ilvlText(String(averageLevel(gear)));
+      for (const slot of GEAR_SLOTS) cells[slot].set(gear[slot]);
+      cells.offhand.el.classList.toggle('is-taken', gear.mainhand?.slot === 'twohand');
+      if (portrait && drawnGear !== gear) {
+        drawnGear = gear;
+        // Clothes are drawn by somebody else's code, and a slip there must not take the window along.
+        try { portrait.dress(cls, hashString(me.name), visibleGear(gear)); } catch (err) { console.warn('the figure could not be dressed', err); portrait.dispose(); portrait = null; cols.mid.classList.remove('is-live'); }
       }
     },
   };

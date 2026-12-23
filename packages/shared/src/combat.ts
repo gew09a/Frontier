@@ -1,38 +1,37 @@
 import { MAX_LEVEL } from './constants.ts';
 import { CLASSES } from './data/classes.ts';
 import type { EnemyDef } from './data/enemies.ts';
-import type { ItemInstance } from './data/items.ts';
 import type { AuraDef, ClassId, School } from './data/types.ts';
+import { capShare, gearStats, ratingsAt } from './items/stats.ts';
+import type { ItemInstance } from './items/types.ts';
 import type { Rng } from './rng.ts';
 import { NO_TALENTS, talentMods } from './talents/mods.ts';
 import type { Talents } from './talents/types.ts';
 
-export interface CombatStats { maxHp: number; power: number; armor: number; crit: number }
+/**
+ * `crit`, `haste`, `guard` and `spirit` are shares: 0.05 is five percent. `haste`: auto-attacks and casts take less time.
+ * `guard`: less damage taken, of every kind. `spirit`: more healing done, and mana and focus come back faster.
+ */
+export interface CombatStats { maxHp: number; power: number; armor: number; crit: number; haste: number; guard: number; spirit: number }
 
-/** Gear and talents each contribute through a pure function of their own; nobody else adds to it. */
-export function playerStats(classId: ClassId, level: number, { gear = [], talents = NO_TALENTS }: { gear?: readonly (ItemInstance | null | undefined)[]; talents?: Talents } = {}): CombatStats {
+/** What makes somebody stronger than their class and level. Each part comes from a pure function of its own; nobody else adds to it. */
+export interface StatSources {
+  /** Everything worn, in any order. */
+  gear?: Iterable<ItemInstance | null | undefined>;
+  talents?: Talents;
+}
+
+export function playerStats(classId: ClassId, level: number, { gear, talents = NO_TALENTS }: StatSources = {}): CombatStats {
   const c = CLASSES[classId];
   const l = level - 1;
-  const s: CombatStats = {
-    maxHp: c.hp.base + c.hp.perLevel * l,
-    power: c.power.base + c.power.perLevel * l,
-    armor: c.armor.base + c.armor.perLevel * l,
-    crit: c.critChance,
+  // Talents are shares of what class and gear give, so they are worth as much in rags as in plate.
+  const worn = gearStats(gear ?? []), share = ratingsAt(worn, level), t = talentMods(talents).stats;
+  return {
+    maxHp: Math.round((c.hp.base + c.hp.perLevel * l + (worn.hp ?? 0)) * (1 + t.hp)),
+    power: (c.power.base + c.power.perLevel * l + (worn.power ?? 0)) * (1 + t.power),
+    armor: (c.armor.base + c.armor.perLevel * l + (worn.armor ?? 0)) * (1 + t.armor),
+    crit: capShare('crit', c.critChance + share.crit + t.crit), haste: capShare('haste', share.haste), guard: capShare('guard', share.guard), spirit: capShare('spirit', share.spirit),
   };
-  for (const g of gear) {
-    if (!g) continue;
-    s.maxHp += g.stats.hp ?? 0;
-    s.power += g.stats.power ?? 0;
-    s.armor += g.stats.armor ?? 0;
-    s.crit += g.stats.crit ?? 0;
-  }
-  // Shares of what class and gear give, so a talent is worth as much in rags as in plate.
-  const t = talentMods(talents).stats;
-  s.maxHp = Math.round(s.maxHp * (1 + t.hp));
-  s.power *= 1 + t.power;
-  s.armor *= 1 + t.armor;
-  s.crit = Math.min(0.5, s.crit + t.crit);
-  return s;
 }
 
 /**
@@ -47,8 +46,11 @@ export const enemyAnswer = (level: number): { hp: number; power: number } => { c
 
 export function enemyStats(def: EnemyDef, level: number): CombatStats {
   const l = Math.max(0, level - def.level), more = enemyAnswer(level);
-  return { maxHp: Math.round((def.hp + def.hpPerLevel * l) * more.hp), power: (def.power + def.powerPerLevel * l) * more.power, armor: def.armor + 6 * l, crit: 0.04 };
+  return { maxHp: Math.round((def.hp + def.hpPerLevel * l) * more.hp), power: (def.power + def.powerPerLevel * l) * more.power, armor: def.armor + 6 * l, crit: 0.04, haste: 0, guard: 0, spirit: 0 };
 }
+
+/** How long something takes for somebody this quick. Used by the server and by the client's prediction, which have to agree to the millisecond. */
+export const hasted = (ms: number, haste: number): number => (haste > 0 ? Math.round(ms / (1 + haste)) : ms);
 
 /** Physical mitigation with diminishing returns, scaled to the attacker so armor ages with level. */
 export function armorMitigation(armor: number, attackerLevel: number): number {

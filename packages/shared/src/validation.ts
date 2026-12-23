@@ -4,6 +4,7 @@ import { dmDirectiveSchema } from './dm.ts';
 import { isReservedName } from './names.ts';
 import type { ClientMsg } from './protocol.ts';
 import { MAX_LEVEL } from './constants.ts';
+import { gearDev, gearMsgs } from './validation/gear.ts';
 import { talentDevSchemas, talentMsgSchemas, usingSchema } from './validation/talents.ts';
 
 /**
@@ -14,7 +15,6 @@ const id = z.number().int().nonnegative().max(2 ** 31);
 const finite = z.number().refine(Number.isFinite);
 const unit = z.number().min(-1.001).max(1.001);
 const key = z.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
-const slot = z.enum(['weapon', 'armor', 'trinket']);
 const world = z.number().min(-5000).max(5000);
 const NAME_RULE = 'Names are 2 to 16 letters. Spaces, hyphens and apostrophes are fine after the first letter.';
 const characterName = z.string().trim().min(2, NAME_RULE).max(16, NAME_RULE).regex(/^[\p{L}][\p{L}' -]*$/u, NAME_RULE)
@@ -31,7 +31,7 @@ const dev = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('heal') }),
   z.strictObject({ k: z.literal('resetZone') }),
   z.strictObject({ k: z.literal('god'), on: z.boolean() }),
-  z.strictObject({ k: z.literal('giveItem'), base: key, ilvl: z.number().int().min(1).max(30) }),
+  ...gearDev,
   z.strictObject({ k: z.literal('giveGood'), id: key, n: z.number().int().min(1).max(99) }),
   z.strictObject({ k: z.literal('coins'), amount: z.number().int().min(-1_000_000).max(1_000_000) }),
   z.strictObject({ k: z.literal('learnAll'), rank: z.number().int().min(0).max(10) }),
@@ -60,11 +60,9 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('auto'), on: z.boolean() }),
   z.strictObject({ t: z.literal('interact'), id }),
   z.strictObject({ t: z.literal('loot'), id }),
-  z.strictObject({ t: z.literal('equip'), uid: key }),
-  z.strictObject({ t: z.literal('unequip'), slot }),
-  z.strictObject({ t: z.literal('destroyItem'), uid: key }),
+  ...gearMsgs,
   z.strictObject({ t: z.literal('bank'), action: z.enum(['deposit', 'withdraw']), uid: key }),
-  z.strictObject({ t: z.literal('quest'), action: z.enum(['accept', 'abandon', 'turnin']), questId: key }),
+  z.strictObject({ t: z.literal('quest'), action: z.enum(['accept', 'abandon', 'turnin']), questId: key, rewardChoice: z.number().int().min(0).max(9).optional() }),
   z.strictObject({ t: z.literal('service'), npc: id, what: z.enum(['trade', 'train', 'rest', 'travel']) }),
   z.strictObject({ t: z.literal('trade'), action: z.enum(['buy', 'sell', 'buyback']), id: key, n: z.number().int().min(1).max(99).optional() }),
   z.strictObject({ t: z.literal('sellJunk') }),
