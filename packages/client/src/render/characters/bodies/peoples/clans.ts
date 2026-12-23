@@ -53,7 +53,7 @@ const SEER_RIG = personRig([
 ]);
 /** Reads the weather in a goat. The goat was against it. */
 export const clanSeer: CharacterDefinition = {
-  ...FOE, rig: SEER_RIG, height: 2.1, radius: 0.5, rim: '#e4f0ff', rimStrength: 0.9, muzzle: { bone: 'handR', at: [0, 0, 1.3] }, castMuzzle: { bone: 'handR', at: [0, 0, 1.3] }, glows: ['glowL'], castTint: '#9fdcff',
+  ...FOE, rig: SEER_RIG, height: 2.35, radius: 0.5, rim: '#e4f0ff', rimStrength: 0.9, muzzle: { bone: 'handR', at: [0, 0, 1.3] }, castMuzzle: { bone: 'handR', at: [0, 0, 1.3] }, glows: ['glowL'], castTint: '#9fdcff',
   anim: laid(withPosture(SEER_RIG, staffAnims(SEER_RIG), { spRx: 0.16, chRx: 0.1, hdRx: -0.16, rx: -0.42, rz: 0.3 }, { spRx: 0.18, hdRx: -0.2 }, { stride: 0.88, sway: 1.3 }), 0.1),
   build(b) {
     folk(b, { tunic: '#5f5a50', trim: BLUE, sleeve: '#7f7664', legs: '#4c443c', skin: '#b07f62', hair: '#cfc6b4', boots: '#43342a', long: 0.5 });

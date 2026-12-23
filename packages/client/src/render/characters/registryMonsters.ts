@@ -33,9 +33,10 @@ import { sandWorm, serpentGiant } from './bodies/wilds/serpents.ts';
 import { snowWolf } from './bodies/wilds/snow-wolf.ts';
 import { elderStag, stag } from './bodies/wilds/stag.ts';
 import { frogGiant } from './bodies/wilds/toad.ts';
+import { complete } from './clips/monsters/complete.ts';
 
 /** The bestiary of the Aldermark from level 8 up, except the dead, the dragons and the birds. Sizes, clips and tints: docs/monsters.md. */
-export const MONSTERS: Readonly<Record<string, CharacterDefinition>> = {
+const BODIES: Readonly<Record<string, CharacterDefinition>> = {
   // Elements
   water_elemental: waterElemental, fire_elemental: fireElemental, cinderwick, magma_brute: magmaBrute, salamander, frost_elemental: frostElemental, storm_elemental: stormElemental, stone_elemental: stoneElemental, rift_warden: riftWarden,
   // Giants
@@ -55,3 +56,4 @@ export const MONSTERS: Readonly<Record<string, CharacterDefinition>> = {
   // Harmless
   critter_hare: critterHare, critter_hare_snow: critterHareSnow, critter_fox: critterFox, critter_fox_sand: critterFoxSand, critter_fox_snow: critterFoxSnow, critter_lizard: critterLizard, critter_newt: critterNewt, critter_iguana: critterIguana, critter_crab: critterCrab, critter_gull: critterGull, critter_crow: critterCrow, critter_finch: critterFinch,
 };
+export const MONSTERS: Readonly<Record<string, CharacterDefinition>> = Object.fromEntries(Object.entries(BODIES).map(([id, d]) => [id, { ...d, anim: complete(d.anim) }]));

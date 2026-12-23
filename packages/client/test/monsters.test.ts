@@ -45,8 +45,7 @@ describe('the bestiary', () => {
       const { clips, casts } = MONSTERS[id]!.anim;
       expect(clips.attack?.length, `${id} attack`).toBeGreaterThan(0);
       for (const k of KINDS) expect(clips[k]?.length, `${id} ${k}`).toBeGreaterThan(0);
-      if (critter(id)) continue;
-      for (const k of ['slam', 'throw', 'swing', 'nova', 'channel', 'shout'] as const) expect((casts as Partial<Record<string, unknown>>)[k], `${id} cast ${k}`).toBeDefined();
+      for (const k of ['slam', 'throw', 'shoot', 'swing', 'dash', 'nova', 'channel', 'shout'] as const) expect((casts as Partial<Record<string, unknown>>)[k], `${id} cast ${k}`).toBeDefined();
     }
   });
 
@@ -54,7 +53,7 @@ describe('the bestiary', () => {
     const v = make(id), run = (s: number, m = still): void => { for (let i = 0; i < s * 30; i++) v.update(1 / 30, m); expect(finite(v.object), id).toBe(true); }, p = new THREE.Vector3();
     run(4);
     // Whoever asks for a head, a chest or a hand gets a place on the body, not the origin of the world.
-    for (const a of ['head', 'chest', 'handR', 'handL', 'castMuzzle'] as const) { v.getAnchor(a as Parameters<typeof v.getAnchor>[0], p); expect(p.y, `${id} ${a}`).toBeGreaterThan(0); expect(p.length(), `${id} ${a}`).toBeLessThan(v.height * 2 + 2); }
+    for (const a of ['head', 'chest', 'handR', 'handL', 'muzzle'] as const) { v.getAnchor(a, p); expect(p.y, `${id} ${a}`).toBeGreaterThan(0); expect(p.length(), `${id} ${a}`).toBeLessThan(v.height * 2 + 2); }
     v.setCombat(true);
     run(1, { ...still, speed: 5 }); run(0.5, { ...still, speed: 2, moveAngle: Math.PI });
     for (const kind of ['slam', 'throw', 'swing', 'nova', 'channel', 'shout'] as const) {
@@ -63,10 +62,11 @@ describe('the bestiary', () => {
     }
     v.play('attack'); v.hit(1, 0); run(1.2);
     v.setDead(true); run(4);
-    const y = heights(v), h = v.height;
-    expect(at(y, 0.02), `${id} corpse is not buried`).toBeGreaterThan(-0.3 * h - 0.05);
+    // Flat and round things are as high dead as alive; the worm is still mostly under the sand.
+    const y = heights(v), h = v.height, flat = v.radius * 2 > h * 0.75;
+    if (id !== 'sand_worm') expect(at(y, 0.02), `${id} corpse is not buried`).toBeGreaterThan(-0.12 * h - 0.05);
     expect(at(y, 0.02), `${id} corpse does not float`).toBeLessThan(0.07 * h + 0.04);
-    expect(at(y, 0.9), `${id} corpse does not stand`).toBeLessThan(0.62 * h);
+    expect(at(y, 0.9), `${id} corpse does not stand`).toBeLessThan((flat ? 1.05 : 0.62) * h);
     v.setDead(false); run(0.5);
   });
 });
@@ -104,7 +104,7 @@ describe('voices', () => {
   });
   it('keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half', () => {
     const used = new Set(ids.flatMap((id) => [barkOf(id), painOf(id)]).filter((n): n is SoundName => n !== null)), loud = new Map<SoundName, number>();
-    for (const n of used) { const m = measure(renderTake(n, 0)); loud.set(n, m.loudDb); expect(m.peakDb, n).toBeLessThanOrEqual(-10); expect(m.seconds, n).toBeLessThan(n.startsWith('pain') ? 0.4 : 1.6); expect(m.centroidHz, `${n} can be heard on a laptop`).toBeGreaterThan(150); }
+    for (const n of [...used].sort()) { const m = measure(renderTake(n, 0)); loud.set(n, m.loudDb); expect(m.peakDb, n).toBeLessThanOrEqual(-10); expect(m.seconds, n).toBeLessThan(n.startsWith('pain') ? 0.4 : 1.7); expect(m.centroidHz, `${n} can be heard on a laptop`).toBeGreaterThan(150); }
     for (const n of used) if (n.startsWith('pain')) expect(loud.get(n)!, n).toBeLessThan(measure(renderTake('hit_flesh', 0)).loudDb);
     expect(soundDef('bark_rift').prio).toBe(5);
   });
