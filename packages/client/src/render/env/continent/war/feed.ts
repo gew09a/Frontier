@@ -25,7 +25,7 @@ export function showHolds(defs: readonly HoldPlace[], stateOf: (id: string) => H
     structures: (cx, cz) => near.get(cellKey(cx, cz))?.flatMap((d) => cellsOf(d).get(cellKey(cx, cz)) ?? none) ?? none,
     clears: (cx, cz) => { const l = near.get(cellKey(cx, cz)); if (!l) return []; const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M; return l.flatMap((d) => { const s = stateOf(d.id); return holdLayout(d, s.owner, s.strength).scatterCleared.filter((c) => Math.abs(c.x - x) < CELL_M / 2 + c.r && Math.abs(c.z - z) < CELL_M / 2 + c.r); }); },
     // Rough, because it is asked for the whole land at once: laying them all out would take seconds.
-    yards: (): readonly Yard[] => defs.map((d) => ({ x: d.x, z: d.z, r: Math.min(26, d.r * 0.62), grade: 0.4 })),
+    yards: (): readonly Yard[] => defs.flatMap((d) => [{ x: d.x, z: d.z, r: Math.min(46, d.r * 0.64), grade: d.kind === 'stronghold' ? 0.5 : 0.42 }, ...(d.r > 36 ? [1, 1.25].map((k) => ({ x: d.x + Math.sin(d.yaw) * d.r * k, z: d.z + Math.cos(d.yaw) * d.r * k, r: 9, grade: 0.4 })) : [])]),
   });
   return {
     changed(id) { const d = byId.get(id); if (d) structureFeed.invalidateAround(d.x, d.z, reach(d)); },

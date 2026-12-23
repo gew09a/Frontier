@@ -25,7 +25,7 @@ export const CLAY: Paint = { c: (f) => (f.g % 5 === 1 ? '#a5593a' : f.g % 7 === 
 export const WHITE: Paint = { c: HAND, v: 0.04, top: 0, surf: 'none' };
 export const EMBER: Paint = { c: '#ff9a3c', glow: 0.95, v: 0, top: 0, surf: 'none' };
 /** Brick that has been through more fires than it was made for: darker upwards, where the smoke goes. */
-export const brick = (h: number, o: { soot?: number; base?: string } = {}): Paint => ({ c: (f) => (f.y > h * (o.soot ?? 0.86) ? '#3d2c27' : f.y > h * ((o.soot ?? 0.86) - 0.14) ? '#5a372c' : f.g % 5 === 1 ? '#a5593c' : f.g % 7 === 4 ? '#6f3c2c' : o.base ?? '#8b4a33'), v: 0.07, top: 0.1, fade: [-0.5, h * 0.3, 0.66], surf: 'brick' });
+export const brick = (h: number, o: { soot?: number; base?: string } = {}): Paint => ({ c: (f) => (f.y > h * (o.soot ?? 0.86) ? '#2f2522' : f.y > h * ((o.soot ?? 0.86) - 0.16) ? '#46302a' : f.y < 0.7 ? '#4a332b' : f.g % 5 === 1 ? '#7f4a38' : f.g % 7 === 4 ? '#573528' : o.base ?? '#6c3f31'), v: 0.08, top: 0.1, fade: [-0.5, h * 0.42, 0.6], surf: 'brick' });
 
 /** A trunk from under the ground to a point, a flat cut or a break. */
 export function trunk(r: Rng, at: V3, h: number, w: number, o: { lean?: readonly [number, number]; tip?: 'point' | 'flat'; deep?: number; n?: number } = {}): Poly {

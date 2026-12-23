@@ -1,5 +1,6 @@
 import { contHeight, contRoadDistance } from '../continent/index.ts';
 import { depthAt, type Spot } from '../realm/ground.ts';
+import type { StructureKind } from '../frontier/layout.ts';
 import { hashString, type Rng } from '../rng.ts';
 import { inside, type Gate, type Paper } from './layoutGround.ts';
 import { captainFor, hostFor, type HostRole } from './people.ts';
@@ -39,6 +40,15 @@ export function tread(s: Sheet, line: readonly Spot[] | null, r: number): void {
   for (const b of s.p.boxes) s.clears.push({ x: b.x, z: b.z, r: Math.hypot(b.hx, b.hz) + 1.4 });
 }
 
+/** What gathers in the corners of a yard over a winter: things put down wherever there was room. */
+export function clutter(s: Sheet, kinds: readonly StructureKind[], n: number, R: number, apart: number): void {
+  for (let i = 0, put = 0; put < n && i < n * 7; i++) { const r = near(s.rng, R), a = near(s.rng, R), q = s.p.spot(r, a), kind = kinds[Math.floor(s.rng() * kinds.length)]!, yaw = s.rng() * 6; if (!s.p.yard || !inside(s.p.yard, q.x, q.z) || s.p.boxes.some((b) => Math.hypot(b.x - q.x, b.z - q.z) < apart)) continue; if (s.p.put(kind, r, a, { yaw, slack: 1, gap: 2.2, steep: 3 })) put++; }
+}
+/** Nobody has left a tree standing in front of the gate. Stumps say that there were some. */
+export function approach(s: Sheet, right: number, ahead: number, length: number, half: number): void {
+  for (let d = 4; d <= length; d += 9) for (const k of d > length * 0.6 ? [0] : [-1, 0, 1]) s.clears.push({ ...s.p.spot(right + k * half * 0.7, ahead + d), r: half * 0.62 });
+  for (let i = 0; i < 4; i++) { const q = s.p.spot(right + (i % 2 ? 1 : -1) * (half * 0.6 + s.rng() * half * 0.3), ahead + 14 + i * (length - 18) / 4); if (s.rng() < 0.8) s.p.set('felled', q.x, q.z, s.rng() * 6, 1, false); }
+}
 /** Soldiers walk the wall road: there and back along these spots on paper. */
 export const wayOf = (s: Sheet, list: readonly (readonly [number, number])[]): Spot[] => list.map(([r, a]) => s.p.stand(r, a, 4)).filter((q): q is Spot => q !== null);
 /** Is there room for something large here, for all the land says? */

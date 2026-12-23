@@ -3,7 +3,7 @@ import type { Structure, StructureKind } from '../frontier/layout.ts';
 import { depthAt, type Spot } from '../realm/ground.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { TIMBER, WOODED, cornersOf, facing, fell, paper, wallRound, type Gate } from './layoutGround.ts';
-import { banners, cages, captain, hearth, near, squad, tents, tread, type HoldPlace, type Sheet } from './layoutParts.ts';
+import { approach, banners, cages, captain, clutter, hearth, near, squad, tents, tread, type HoldPlace, type Sheet } from './layoutParts.ts';
 import { stronghold, works } from './layoutBrick.ts';
 import type { HoldKind, HoldLayout, HoldPerson } from './types.ts';
 
@@ -89,6 +89,7 @@ function fort(s: Sheet): void {
   tents(s, [-6.4 * flip, -12.4 * flip, -18 * flip], [R * 0.36, R * 0.16, -R * 0.2], flip * (Math.PI / 2)); tents(s, [6.6 * flip], [-R * 0.36], -flip * (Math.PI / 2));
   p.put('host_forge', 10.6 * flip, R * 0.2, { yaw: -flip * (Math.PI / 2), slack: 5, steep: 2.8 }); p.put('host_slag', 16.4 * flip, R * 0.34, { slack: 4 }); p.put('host_dump', 8.6 * flip, -R * 0.12, { yaw: -flip * 1.5 }); p.put('host_dump', 14 * flip, -R * 0.2, { yaw: 0.2 }); p.put('host_engine', 14.6 * flip, -R * 0.42, { yaw: flip * 0.4, slack: 5, steep: 3 }); p.put('host_wagon', 6 * flip, R * 0.5, { yaw: 0.15 }); p.put('host_rack', -3.9 * flip, -R * 0.1, { yaw: flip * 1.5, slack: 2 }); p.put('host_rack', -3.9 * flip, R * 0.26, { yaw: flip * 1.5, slack: 2 });
   p.put('host_beacon', -R * 0.42 * flip, -R * 0.56, { slack: 7, steep: 4 }); cages(s, [[9 * flip, -R * 0.62], [12.6 * flip, -R * 0.66], [-7 * flip, -R * 0.66]]);
+  clutter(s, ['host_tent', 'host_pots', 'log_pile', 'crates', 'barrels', 'host_rack', 'host_wagon'], 9, R, 7.5); approach(s, gx, gz, 30, 12);
   // Outside: what one is meant to see first.
   for (const k of [-1, 1]) { p.put('host_banner', gx + k * 5.8, gz + 2.4, { slack: 1.5, steep: 4, road: true, out: true }); p.put('host_stakes', gx + k * 9, gz + 6.5, { yaw: k * 0.35, slack: 3, steep: 3, road: true, out: true }); p.put('host_stakes', gx + k * 15, gz + 3.5, { yaw: k * 0.55, slack: 3, steep: 3, road: true, out: true }); }
   p.put('host_scaffold', gx - 8.6 * flip, gz + 12, { yaw: 0.25 * flip, slack: 4, out: true }); p.put('host_board', gx + 4.4 * flip, gz + 9.6, { yaw: -0.4 * flip, steep: 3, out: true });

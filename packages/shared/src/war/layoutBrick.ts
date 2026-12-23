@@ -2,7 +2,7 @@ import { contRoadDistance } from '../continent/index.ts';
 import type { StructureKind } from '../frontier/layout.ts';
 import { depthAt, type Spot } from '../realm/ground.ts';
 import { BRICK, cornersOf, fell, wallRound } from './layoutGround.ts';
-import { banners, cages, captain, hearth, level, near, squad, tents, tread, wayOf, type Sheet } from './layoutParts.ts';
+import { approach, banners, cages, captain, clutter, hearth, level, near, squad, tents, tread, wayOf, type Sheet } from './layoutParts.ts';
 
 /** Works and strongholds: where the Host does not mean to leave again. */
 
@@ -63,6 +63,7 @@ export function stronghold(s: Sheet): void {
   // Outside the gate.
   for (const q of [-1, 1]) { p.put('host_banner', gx + q * 8.2, gz + 3.4, { slack: 2, steep: 5, road: true, out: true }); p.put('host_banner', gx + q * 5, gz + 15, { slack: 2, steep: 5, road: true, out: true }); for (const [r, a, y] of [[11, 9, 0.25], [17, 6.5, 0.4], [23, 4, 0.5]] as const) p.put('host_stakes', gx + q * r, gz + a, { yaw: q * y, slack: 3, steep: 4, road: true, out: true }); p.put('crow_tree', gx + q * (13 + near(rng, 2)), gz + 18, { slack: 6, steep: 4, out: true }); }
   p.put('host_board', gx + 4.8 * flip, gz + 11, { yaw: -0.4 * flip, steep: 4, out: true }); p.put('host_scaffold', gx - 10 * flip, gz + 16, { yaw: 0.3 * flip, slack: 5, steep: 3, out: true });
+  clutter(s, ['host_barracks', 'host_tent', 'host_tent', 'host_pots', 'host_pots', 'host_dump', 'host_slag', 'log_pile', 'host_wagon', 'host_pit', 'crates', 'barrels', 'host_rack'], 26, R, 11); approach(s, gx, gz, 46, 17);
   // ── Who is at home ──
   captain(s, 0.6, -R * 0.58, 0); squad(s, 'left', -4.4, -R * 0.5, ['heavy'], 0, { roam: 0.8 }); squad(s, 'right', 5.4, -R * 0.52, ['heavy'], 0, { roam: 0.8 });
   squad(s, 'gate.a', gx + 4.4, gz + 7, ['foot', 'foot'], 0, { roam: 1.4, out: true }); squad(s, 'gate.b', gx - 5, gz + 11, ['foot', 'shot'], 0, { roam: 1.6, out: true }); squad(s, 'in.a', gx + 3.6, gz - 8, ['foot', 'foot', 'shot'], 0); squad(s, 'in.b', gx - 5.4, gz - 11, ['heavy'], 0); squad(s, 'beds.a', -13 * flip, R * 0.36, ['foot', 'shot'], 0); squad(s, 'beds.b', -24 * flip * k, R * 0.24, ['foot', 'foot', 'fire'], 0); squad(s, 'forge.a', 10.4 * flip, R * 0.48, ['heavy', 'foot'], 0); squad(s, 'forge.b', 20 * flip * k, R * 0.18, ['fire', 'foot'], 0); squad(s, 'kiln', 24 * flip * k, R * 0.42, ['fire', 'fire'], 0); squad(s, 'door', ix + 3.4, mid + 6.4, ['foot', 'foot'], 0, { roam: 1.4 }); squad(s, 'door.b', ix - 4, mid + 8, ['heavy'], 0); squad(s, 'upper.a', -12 * flip * k, -R * 0.34, ['foot', 'shot'], 0); squad(s, 'upper.b', 13 * flip * k, -R * 0.4, ['fire', 'foot'], 0);

@@ -56,7 +56,7 @@ export function paper(at: Site2D, rng: Rng): Paper {
       return null;
     },
     lane(a, b, half) { const p = spot(...a), q = spot(...b), dx = q.x - p.x, dz = q.z - p.z; lanes.push({ x: (p.x + q.x) / 2, z: (p.z + q.z) / 2, yaw: Math.atan2(dx, dz), hx: half, hz: Math.hypot(dx, dz) / 2 }); },
-    free(x, z, slack) { for (let i = 0; i < 26; i++) { const d = slack * Math.sqrt(i / 26), a = i * GOLDEN, X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (walkable(X, Z) && depthAt(X, Z) < 0.5 && !boxes.some((q) => beyondBox(q, X, Z) < 0.75)) return { x: X, z: Z }; } return null; },
+    free(x, z, slack) { for (let i = 0; i < 26; i++) { const d = slack * Math.sqrt(i / 26), a = i * GOLDEN, X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (walkable(X, Z) && depthAt(X, Z) < 0.5 && !boxes.some((q) => beyondBox(q, X, Z) < 1.1)) return { x: X, z: Z }; } return null; },
     stand(right, ahead, slack = 5, outside = false) {
       const base = spot(right, ahead), n = self.yard && !outside ? 120 : 40, far = self.yard && !outside ? slack * 3.2 : slack;
       for (let i = 0; i < n; i++) { const d = far * Math.sqrt(i / n), a = i * GOLDEN, x = base.x + Math.sin(a) * d, z = base.z + Math.cos(a) * d; if (self.yard && inside(self.yard, x, z) === outside) continue; if (walkable(x, z) && depthAt(x, z) < 0.5 && !boxes.some((q) => beyondBox(q, x, z) < 1.3)) return { x, z }; }
