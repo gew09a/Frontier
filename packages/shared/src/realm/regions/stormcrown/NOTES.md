@@ -31,6 +31,10 @@ Burying: one is let go in a high wind, and someone says where it was blowing to.
 6. **Beasts** (44 to 46). About enough of the rest of us. Halters, folds, hollow licks. One short.
 7. **Salt** (45 to 47). He is forty-fourth. What did not come. The rope.
 
+## The ground (measured on foot, not by air)
+Most of the middle is too steep to stand on. There are three islands of good ground, and one gets from one to the next by road or by waystone, never straight across: **north** (Highanvil, Iron Gate, School, Drying Ground, Widow Tarn, the Ring), **south-west** (Thunder Steps, Rod Camp, Observatory, Hanging Floors, Folds, Stone Choir, the Foot of It, Dry Camp, Hammerhead), **east** (Climbers' Rest with the Last Pitch and Her Ledges; the Eyrie with the Near Cloud, the Long Drive, the Overdue and the Top).
+The Crown itself is a needle and cannot be climbed. The chair, the kettle and the washing line stand on **the Top**, the highest ground that a person can walk to, 800 m from Talla's kitchen: she is ninety-one and has a bad knee. Whoever moves something here should measure the way on the ground: the Eyrie and the Folds are 580 m apart by air and 3 km on foot.
+
 ## Those with a name
 The Headmaster 43, Number One 43, Aunt Hail 44, Harl Dry-Well 44, The Long Fold 45, Her Upstairs 46, The Mutter 45. Rare: A Fine Day 43, Last Week's Fog 44, The Other Shoe 46.
 
