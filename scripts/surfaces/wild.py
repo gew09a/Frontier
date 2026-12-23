@@ -65,10 +65,11 @@ def lava():
     edge, i = plates(pts, (noise(331, 2, 12) - 0.5) * 0.13, (noise(332, 2, 12) - 0.5) * 0.13)
     crack = np.minimum(ss(0.004, 0.05, edge), 1 - 0.8 * ss(0.955, 0.995, ridges(334, 3, 24, 1.5)))
     turn, fold = rng(335).uniform(0, np.pi, len(pts))[i], noise(336, 2, 10, 1.3)
-    rope = 0.5 + 0.5 * np.sin(2 * np.pi * (7 * (X * np.round(2 * np.cos(turn)) + Y * np.round(2 * np.sin(turn))) + 9 * fold))
+    # Ropes only where it was pushed, and never evenly: evenly they look like fingerprints.
+    rope = (0.5 + 0.5 * np.sin(2 * np.pi * (4 * (X * np.round(2 * np.cos(turn)) + Y * np.round(2 * np.sin(turn))) + 5 * fold + 1.6 * noise(330, 5, 40, 1.0)))) * ss(0.42, 0.66, noise(329, 1, 7, 1.1))
     pit, fine = ss(0.62, 0.78, noise(337, 26, 120, 0.4)), noise(338, 10, 200, 0.9)
     # The lowest fifth of the height is the crack itself: that is what glows.
-    h = 0.04 + crack * (0.30 + 0.60 * lift(0.55 * rope + 0.7 * fold + 0.35 * fine - 0.35 * pit))
+    h = 0.04 + crack * (0.30 + 0.60 * lift(0.30 * rope + 0.75 * fold + 0.50 * fine - 0.35 * pit))
     return dye(0.44 + 0.42 * h + 0.18 * fine - 0.12 * pit, h, (1.06, 1.0, 0.98), (0.94, 0.98, 1.06), 339, 0.6), h
 
 
@@ -95,7 +96,7 @@ def redrock():
     hard, shade, warm = r.uniform(0.25, 1.0, n)[k], r.uniform(0.70, 1.20, n)[k], r.normal(size=n)[k]
     lam, fine, chunk = noise(354, 8, 120, 0.8, 12.0, 1.0), noise(355, 8, 200, 1.0), noise(356, 2, 20, 1.2)
     # Each bed bulges, and is broken by joints down its face.
-    joint = ss(0.93, 0.99, ridges(357, 3, 26, 1.2, 1.0, 5.0)) * ss(0.4, 0.8, hard)
+    joint = ss(0.93, 0.99, ridges(357, 4, 40, 0.8, 1.0, 14.0)) * ss(0.4, 0.8, hard)
     bed = hard * np.sqrt(np.clip(1 - (2 * t - 1) ** 6, 0, 1))
     h = lift(blur(bed, 1.4) * 0.9 + 0.30 * chunk + 0.20 * lam + 0.14 * fine - 0.45 * joint)
     c = (shade * (0.66 + 0.24 * lam + 0.20 * fine))[..., None] * np.stack([1 + 0.05 * warm, np.ones((N, N)), 1 - 0.09 * warm], -1)
