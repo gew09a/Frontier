@@ -20,7 +20,7 @@ export type MoreDrive =
   | { k: 'whip'; amount: number; rate: number; lag: number }
   /** Turns about its own upright axis for ever: whirls, eddies. Faster while casting, runs down with its owner. */
   | { k: 'spin'; rate: number; tilt?: number; bob?: number }
-  /** Circles its parent at the distance it has in the rest pose. Falls to the ground when nobody holds it up any more. */
+  /** Circles its parent at the distance it has in the rest pose. Falls straight to the ground when nobody holds it up any more; for that it has to hang on `root`. */
   | { k: 'orbit'; rate: number; bob: number; tumble?: number }
   /** Swells and shrinks: throats, hearts, jellies. */
   | { k: 'pulse'; amount: number; rate: number; /** Beats like a heart instead of breathing. */ beat?: boolean }

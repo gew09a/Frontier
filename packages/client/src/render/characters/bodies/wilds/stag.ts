@@ -3,6 +3,7 @@ import { PAL } from '../../../materials/palette.ts';
 import { block, cloth, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import type { CharacterDefinition } from '../../body.ts';
 import { hoofAnims } from '../../clips/monsters/hoofed.ts';
+import { laid } from '../../clips/monsters/lie.ts';
 import { horn } from '../../parts.ts';
 import { planSpec, type BeastPlan } from '../../plans.ts';
 import type { ExtraBone } from '../../rig.ts';
@@ -83,7 +84,7 @@ const horned: Paint = { c: (f) => (f.y > 0.95 || f.z > 0.12 ? PAL.cream : f.y > 
 
 /** People of the downs tie a ribbon to him for a wish. Getting close enough is the wish. */
 export const stag: CharacterDefinition = {
-  rig: planSpec(PLAN, extras(RIBBONS)), anim: hoofAnims({ k: 1.33, crouch: 0.05, thick: 0.2, tall: 1.05 }, { bow: [0.8, 0.62], rears: true, graze: 1.75 }), height: 2.12, radius: 0.75, rim: '#ffe6bd', rimStrength: 0.7,
+  rig: planSpec(PLAN, extras(RIBBONS)), anim: laid(hoofAnims({ k: 1.33, crouch: 0.05, thick: 0.2, tall: 1.05 }, { bow: [0.8, 0.62], rears: true, graze: 1.75 }), 0.05, { hdRz: 0.95, chRz: 0.45, hdRx: 0.2 }), height: 2.6, radius: 0.75, rim: '#ffe6bd', rimStrength: 0.7,
   muzzle: { bone: 'head', at: [0, 0.4, 0.3] }, glows: [],
   build(body) {
     const b = bigHead(body, H);
@@ -99,7 +100,7 @@ export const stag: CharacterDefinition = {
 const MOSS: readonly ExtraBone[] = ([[0.44, 0.36, 0.02, 20], [-0.5, 0.5, -0.06, 17], [0.55, 0.62, -0.16, 15], [-0.34, 0.26, 0.08, 22]] as const).map(([x, y, z, st], i): ExtraBone => ({ name: `moss${i}`, parent: 'head', pos: onHead(HEAD, H, x, y, z), drive: { k: 'cloth', stiff: st, lift: 0.1, back: 0, min: -0.5, max: 1.2, flutter: 1.6, wag: 0.08 } }));
 /** Older than the paths through the wood. Moss hangs where the velvet was, and something in the moss is lit. */
 export const elderStag: CharacterDefinition = {
-  rig: planSpec(PLAN, extras(MOSS)), anim: hoofAnims({ k: 1.33, crouch: 0.04, thick: 0.22, tall: 1.05 }, { bow: [0.78, 0.66], rears: true, heavy: 1.2, graze: 1.7 }), height: 2.12, radius: 0.85, rim: '#d5f0c8', rimStrength: 0.95,
+  rig: planSpec(PLAN, extras(MOSS)), anim: laid(hoofAnims({ k: 1.33, crouch: 0.04, thick: 0.22, tall: 1.05 }, { bow: [0.78, 0.66], rears: true, heavy: 1.2, graze: 1.7 }), 0.06, { hdRz: 0.95, chRz: 0.45, hdRx: 0.2 }), height: 2.6, radius: 0.85, rim: '#d5f0c8', rimStrength: 0.95,
   muzzle: { bone: 'head', at: [0, 0.4, 0.3] }, glows: [],
   build(body) {
     const b = bigHead(body, H), hide = hideWeights(b, [['hips', -0.38], ['spine', 0.0], ['spine', 0.24], ['chest', 0.46]]), r = mulberry32(12);

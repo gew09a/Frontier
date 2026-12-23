@@ -11,7 +11,7 @@ import { lump, OLDWOOD, ROPE } from '../giants/kit.ts';
 
 /** Crabs. A big one outgrows every shell there is, and then it finds a boat. */
 
-const plan = (k: number, claw: NonNullable<CrawlerPlan['claw']>, y: number): CrawlerPlan => ({
+export const crabPlan = (k: number, claw: NonNullable<CrawlerPlan['claw']>, y: number): CrawlerPlan => ({
   k: 'crawler', body: [y, 0], abdomen: [y, -0.2 * k], head: [y + 0.06 * k, 0.5 * k], claw,
   legs: [
     { x: 0.5 * k, y: y + 0.02, z: 0.3 * k, yaw: 0.95, reach: 0.78 * k, a: 0.5 * k, b: 0.42 * k, c: 0.42 * k },
@@ -21,8 +21,8 @@ const plan = (k: number, claw: NonNullable<CrawlerPlan['claw']>, y: number): Cra
   ],
 });
 
-interface Shell { top: string; side: string; under: string; tip: string; spot: string }
-function legs(b: Body, p: CrawlerPlan, c: Shell, w: number): void {
+export interface Shell { top: string; side: string; under: string; tip: string; spot: string }
+export function legs(b: Body, p: CrawlerPlan, c: Shell, w: number): void {
   p.legs.forEach((l, j) => {
     for (const n of ['R', 'L'] as const) {
       const at = (i: number) => `l${j}${n}${i}`, coat: Paint = { c: (f) => (f.y < -l.a * 0.85 ? c.tip : f.nz > 0.2 ? c.side : c.top), v: 0.1, top: 0.24 };
@@ -33,7 +33,7 @@ function legs(b: Body, p: CrawlerPlan, c: Shell, w: number): void {
   });
 }
 /** Claw hanging from the wrist and pointing ahead: a fixed finger, and a hinged one on the `pinch` bone. */
-function pincer(b: Body, n: 'R' | 'L', k: number, c: Shell): void {
+export function pincer(b: Body, n: 'R' | 'L', k: number, c: Shell): void {
   const s = n === 'R' ? -1 : 1, shell: Paint = { c: (f) => (f.ny > 0.35 ? c.top : f.ny < -0.4 ? c.under : c.side), v: 0.12, top: 0.26 }, tooth: Paint = { c: PAL.creamShade, v: 0.08, top: 0.2, line: 0.6 };
   b.part(`hand${n}`, trunk([{ z: -0.12 * k, y: 0, w: 0.1 * k, h: 0.1 * k }, { z: 0.06 * k, y: 0.01 * k, w: 0.2 * k, h: 0.25 * k }, { z: 0.3 * k, y: 0.0, w: 0.22 * k, h: 0.29 * k }, { z: 0.5 * k, y: -0.03 * k, w: 0.16 * k, h: 0.2 * k }], 9), shell);
   // Lower finger is part of the hand.
@@ -42,18 +42,18 @@ function pincer(b: Body, n: 'R' | 'L', k: number, c: Shell): void {
   b.part(`hand${n}`, join(...[0.6, 0.72, 0.84].map((z, i) => lump(i, 0.034 * k, [1, 1, 1], [0, (-0.1 + i * 0.025) * k, z * k]))), tooth); b.part(`pinch${n}`, join(...[0.14, 0.27, 0.4].map((z, i) => lump(i, 0.032 * k, [1, 1, 1], [0, (-0.03 - i * 0.015) * k, z * k]))), tooth);
   b.part(`hand${n}`, join(...[[0.14, 0.24], [0.3, 0.29], [0.44, 0.2]].map(([z, y]) => horn([[s * 0.04 * k, y! * k * 0.9, z! * k], [s * 0.06 * k, y! * k * 1.18, z! * k * 0.98], [s * 0.07 * k, y! * k * 1.38, z! * k * 0.9]], 0.045 * k, 5))), { c: c.tip, v: 0.08 });
 }
-const pinchers = (p: CrawlerPlan, kr: number, kl: number): readonly ExtraBone[] => { const c = p.claw!, y = c.y - c.a - c.b; return [{ name: 'pinchR', parent: 'handR', pos: [-c.x, y + 0.13 * kr, c.z + 0.42 * kr], drive: { k: 'jaw' } }, { name: 'pinchL', parent: 'handL', pos: [c.x, y + 0.13 * kl, c.z + 0.42 * kl], drive: { k: 'jaw' } }]; };
-const stalks = (p: CrawlerPlan, x: number, y: number, z: number): readonly ExtraBone[] => ([[-1, 'R'], [1, 'L']] as const).map(([d, n]): ExtraBone => ({ name: `eye${n}`, parent: 'head', pos: [d * x, p.head[0] + y, p.head[1] + z], drive: { k: 'twitch', amount: 0.5, rate: d < 0 ? 1.7 : 2.2 } }));
-const arms = (b: Body, a: number, l: number, w: number, c: Shell): void => b.sides((s, n) => {
+export const pinchers = (p: CrawlerPlan, kr: number, kl: number): readonly ExtraBone[] => { const c = p.claw!, y = c.y - c.a - c.b; return [{ name: 'pinchR', parent: 'handR', pos: [-c.x, y + 0.13 * kr, c.z + 0.42 * kr], drive: { k: 'jaw' } }, { name: 'pinchL', parent: 'handL', pos: [c.x, y + 0.13 * kl, c.z + 0.42 * kl], drive: { k: 'jaw' } }]; };
+export const stalks = (p: CrawlerPlan, x: number, y: number, z: number): readonly ExtraBone[] => ([[-1, 'R'], [1, 'L']] as const).map(([d, n]): ExtraBone => ({ name: `eye${n}`, parent: 'head', pos: [d * x, p.head[0] + y, p.head[1] + z], drive: { k: 'twitch', amount: 0.5, rate: d < 0 ? 1.7 : 2.2 } }));
+export const arms = (b: Body, a: number, l: number, w: number, c: Shell): void => b.sides((s, n) => {
   const shell: Paint = { c: (f) => (f.ny > 0.2 || f.nx * s > 0.4 ? c.top : c.side), v: 0.1, top: 0.24 };
   b.part(`arm${n}`, loft([{ y: -a - 0.02, r: 0.09 * w }, { y: -a * 0.7, r: 0.135 * w }, { y: 0, r: 0.1 * w }], { n: 7 }), shell); b.part(`fore${n}`, loft([{ y: -l, r: 0.08 * w }, { y: -l * 0.5, r: 0.14 * w }, { y: 0.03, r: 0.1 * w }], { n: 7 }), shell);
 });
-const eyeballs = (b: Body, h: number, r: number, stalk: string, eye: string): void => b.sides((s, n) => {
+export const eyeballs = (b: Body, h: number, r: number, stalk: string, eye: string): void => b.sides((s, n) => {
   b.part(`eye${n}`, tube([[0, -0.04, 0], [s * h * 0.12, h * 0.5, h * 0.1], [s * h * 0.16, h, h * 0.12]], [r * 0.75, r * 0.6, r * 0.7], 5), { c: stalk, v: 0.1 });
   b.part(`eye${n}`, xf(rock(mulberry32(3), r, { detail: 1, cuts: 0, rough: 0 }), { p: [s * h * 0.17, h * 1.12, h * 0.14] }), { c: eye, v: 0, top: 0.5, line: 0.8 }); b.part(`eye${n}`, xf(block(r * 0.5, r * 0.4, r * 0.3), { p: [s * h * 0.17 - r * 0.2, h * 1.12 + r * 0.5, h * 0.14 + r * 0.72] }), { c: '#fff2cf', glow: 0.9, line: 0, v: 0 });
 });
 
-const GP = plan(1.05, { x: 0.44, y: 0.72, z: 0.5, a: 0.5, b: 0.5, at: [0.62, 0.56, 1.0] }, 0.78);
+const GP = crabPlan(1.05, { x: 0.44, y: 0.72, z: 0.5, a: 0.5, b: 0.5, at: [0.62, 0.56, 1.0] }, 0.78);
 /** The boat, keel up, bow forward: half width, gunwale height and keel height at each station from the transom to the stem. */
 const HULL = [{ z: -1.34, w: 0.42, g: 0.1, k: 0.66 }, { z: -0.95, w: 0.66, g: 0.13, k: 0.8 }, { z: -0.4, w: 0.84, g: 0.17, k: 0.88 }, { z: 0.2, w: 0.84, g: 0.17, k: 0.88 }, { z: 0.75, w: 0.62, g: 0.12, k: 0.82 }, { z: 1.2, w: 0.3, g: 0.03, k: 0.68 }, { z: 1.56, w: 0.03, g: -0.1, k: 0.44 }] as const;
 function upturned(st: readonly { z: number; w: number; g: number; k: number }[]): Poly {
@@ -64,9 +64,10 @@ function upturned(st: readonly { z: number; w: number; g: number; k: number }[])
   return out;
 }
 const NAME: readonly V3[] = [[-0.12, 0, 0], [-0.04, 0.0, 0], [0.05, 0, 0], [0.13, 0, 0]];
-export const crabGiant: CharacterDefinition = {
+/** The one that found a boat. */
+export const boatCrab: CharacterDefinition = {
   rig: planSpec(GP, [...pinchers(GP, 1.25, 0.8), ...stalks(GP, 0.17, 0.12, 0.14), { name: 'line', parent: 'hips', pos: [0.74, 1.28, -0.2], drive: { k: 'cloth', stiff: 22, lift: 0.08, back: 0.05, min: -0.4, max: 0.9, flutter: 0.8, wag: 0.1 } }]),
-  anim: pincerAnims(1.1, { big: 1, down: 0.44 }), height: 1.8, radius: 1.15, rim: '#ffe4cc', rimStrength: 0.75,
+  anim: pincerAnims(1.1, { big: 1, down: 0.44, claws: 0.24 }), height: 1.8, radius: 1.15, rim: '#ffe4cc', rimStrength: 0.75,
   muzzle: { bone: 'head', at: [0, 0, 0.3] }, glows: [],
   build(b) {
     const c: Shell = { top: '#9c4a33', side: '#b9694a', under: '#d3a57c', tip: '#3c2a30', spot: '#d98f5c' }, shell: Paint = { c: (f: Facet) => (f.ny > 0.3 ? c.top : f.ny < -0.3 ? c.under : f.g % 7 === 0 ? c.spot : c.side), v: 0.12, top: 0.24 };
@@ -89,5 +90,23 @@ export const crabGiant: CharacterDefinition = {
     b.part('hips', join(...[[-0.5, 0.52, -0.7], [-0.62, 0.42, 0.2], [0.42, 0.56, 0.62], [0.2, 0.7, -1.0]].map((p, i) => tube([p as unknown as V3, [p[0]! * 1.12, p[1]! - 0.16, p[2]! + 0.03], [p[0]! * 1.16, p[1]! - 0.36, p[2]! - 0.02 * i]], [0.05, 0.06, 0.012], 4, 0.4))), { c: '#5d6b38', v: 0.14 });
     b.part('hips', join(...NAME.map((p, i) => xf(block(0.05, 0.075, 0.012), { p: [0.585 - i * 0.062 + p[0] * 0, 0.24, 0.84 + i * 0.09], r: [0, 1.0, 0.1 * (i % 2 ? 1 : -1)] }))), { c: '#4d3a30', line: 0, v: 0.05 });
     b.part('line', tube([[0, 0.02, 0], [0.05, -0.24, 0.02], [0.02, -0.5, -0.02], [0.06, -0.72, 0]], [0.024, 0.024, 0.022, 0.03], 5), ROPE);
+  },
+};
+
+const SP = crabPlan(1.05, { x: 0.46, y: 0.66, z: 0.5, a: 0.5, b: 0.5, at: [0.66, 0.5, 1.02] }, 0.72);
+/** Shore crab at the size where it is no longer funny. Its back is a rock with things living on it, and it sits still long enough for them to settle. */
+export const crabGiant: CharacterDefinition = {
+  rig: planSpec(SP, [...pinchers(SP, 0.9, 1.2), ...stalks(SP, 0.15, 0.13, 0.14)]), anim: pincerAnims(1.1, { big: -1, down: 0.4, claws: 0.24 }), height: 1.45, radius: 1.1, rim: '#e4f4e8', rimStrength: 0.75, muzzle: { bone: 'head', at: [0, 0, 0.3] }, glows: [],
+  build(b) {
+    const c: Shell = { top: '#4f6f62', side: '#6f8f74', under: '#dcc596', tip: '#2b3a3c', spot: '#9ab07e' }, shell: Paint = { v: 0.12, top: 0.24, c: (f: Facet) => (f.ny < -0.3 ? c.under : f.g % 9 === 0 ? c.spot : f.ny > 0.45 ? c.top : f.g % 5 === 0 ? c.top : c.side) }, r = mulberry32(11);
+    legs(b, SP, c, 1.35); arms(b, 0.5, 0.5, 1.2, c); pincer(b, 'R', 0.9, c); pincer(b, 'L', 1.2, c); eyeballs(b, 0.28, 0.085, c.side, '#1d1a20');
+    // Carapace: broad in front, a keel of knobs down the middle, saw teeth round the edge.
+    b.part('hips', loft([{ y: -0.26, rx: 0.4, rz: 0.36 }, { y: -0.1, rx: 0.76, rz: 0.56, z: 0.02 }, { y: 0.04, rx: 0.94, rz: 0.68, z: 0.04 }, { y: 0.2, rx: 0.88, rz: 0.64, z: 0.0 }, { y: 0.4, rx: 0.62, rz: 0.46, z: -0.06 }, { y: 0.52, rx: 0.26, rz: 0.22, z: -0.1 }], { n: 15 }), shell);
+    b.part('hips', join(...Array.from({ length: 9 }, (_, i) => { const a = -1.36 + i * 0.34, x = Math.sin(a), z = Math.cos(a); return horn([[x * 0.88, 0.06, z * 0.64 + 0.04], [x * 1.02, 0.09, z * 0.77 + 0.05], [x * 1.12, 0.15, z * 0.86 + 0.06]], 0.085, 5); })), shell); b.part('hips', join(...[[0, 0.5, 0.06, 0.12], [0, 0.55, -0.18, 0.13], [-0.36, 0.42, 0.04, 0.11], [0.36, 0.42, 0.04, 0.11], [-0.32, 0.42, -0.3, 0.1], [0.34, 0.41, -0.28, 0.1]].map(([x, y, z, q], i) => lump(i + 3, q!, [1, 0.7, 1], [x!, y!, z!]))), { ...shell, c: c.spot });
+    b.part('head', join(...[-1, 1].flatMap((s) => [xf(block(0.1, 0.2, 0.06, { bev: 0.02, tx: 0.6 }), { p: [s * 0.075, -0.1, 0.13], r: [0.1, 0, s * 0.18] }), tube([[s * 0.13, -0.06, 0.12], [s * 0.2, -0.14, 0.2], [s * 0.12, -0.24, 0.22]], [0.03, 0.026, 0.012], 5)])), { c: c.under, v: 0.12 });
+    // Tenants: barnacles, two mussels, an anemone that has done well, weed.
+    b.part('hips', join(...Array.from({ length: 15 }, (_, i) => { const a = i * 2.4, k = 0.4 + r() * 0.42, q = 0.045 + r() * 0.04, y = 0.5 - k * k * 0.42; return xf(loft([{ y: 0, r: q }, { y: q * 1.3, r: q * 0.5 }], { n: 6 }), { p: [Math.sin(a) * k * 0.98, y, Math.cos(a) * k * 0.68 - 0.04], r: [Math.cos(a) * k * 0.7, 0, -Math.sin(a) * k * 0.7] }); })), { c: '#e6dcc2', v: 0.12, top: 0.2, line: 0.7 });
+    b.part('hips', join(...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * 0.785; return tube([[-0.42 + Math.sin(a) * 0.04, 0.42, 0.2 + Math.cos(a) * 0.04], [-0.44 + Math.sin(a) * 0.09, 0.54, 0.2 + Math.cos(a) * 0.09], [-0.44 + Math.sin(a) * 0.15, 0.6 - (i % 2) * 0.03, 0.2 + Math.cos(a) * 0.15]], [0.026, 0.024, 0.012], 4); }), lump(4, 0.085, [1, 0.8, 1], [-0.42, 0.42, 0.2])), { c: (f) => (f.y > 0.56 ? '#ffd0c0' : '#d0566a'), v: 0.08 });
+    b.part('hips', join(...[[0.62, 0.3, -0.22], [0.5, 0.36, -0.36], [-0.6, 0.28, -0.3], [0.1, 0.5, -0.36], [-0.22, 0.44, 0.34]].map((p, i) => tube([p as unknown as V3, [p[0]! * 1.2, p[1]! - 0.06, p[2]! * 1.2 - 0.04], [p[0]! * 1.42, p[1]! - 0.24, p[2]! * 1.3 - 0.03 * i], [p[0]! * 1.44, p[1]! - 0.44, p[2]! * 1.3]], [0.05, 0.07, 0.06, 0.008], 4, 0.4))), { c: '#6d7a3a', v: 0.14 });
   },
 };

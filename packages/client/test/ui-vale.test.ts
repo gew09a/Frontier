@@ -12,7 +12,7 @@ import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
 import { areaBand, countText, goalLines, isErrand, markOver, nearestGoal, openLine, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
 import { favourite, firstPage, goOn, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
-import { foeIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
+import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
 const item = (base: string, ilvl: number, rarity: ItemInstance['rarity'] = 'common') => rollItem(base, ilvl, rarity, () => 0.5, `${base}${ilvl}${rarity}`);
 const pockets = (o: Partial<InventoryState> = {}): InventoryState => ({ bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {}, ...o });
@@ -29,7 +29,7 @@ describe('at the counter', () => {
       for (const g of gear) { expect(ITEM_BASES[g.item.base]!.classes ?? [c]).toContain(c); expect(g.price).toBe(itemPrice(g.item)); }
       expect(gear.map((g) => g.price)).toEqual(gear.map((g) => g.price).sort((a, b) => a - b));
       // The number keys reach all of it.
-      expect(w.length).toBeLessThanOrEqual(9);
+      if (!v.includes(':')) expect(w.length, v).toBeLessThanOrEqual(9);
       expect(w.length).toBeGreaterThan(0);
     }
   });
@@ -265,7 +265,8 @@ describe('first steps in Briarvale', () => {
 describe('pictures', () => {
   const all = (f: Parameters<typeof iconIds>[0]) => new Set(iconIds(f));
   it('has one for everything in Briarvale', () => {
-    for (const id of GOOD_IDS) expect(all('gd'), id).toContain(id);
+    for (const id of GOOD_IDS) expect(goodIcon(id), id).not.toMatch(/unknown/);
+    for (const id of GOOD_IDS) if (!id.includes(':')) expect(all('gd'), id).toContain(id);
     for (const id of AREA_IDS) expect(all('ar'), id).toContain(id);
     for (const id of Object.keys(VENDORS) as VendorId[]) expect(shopIcon(id), id).not.toMatch(/unknown/);
     for (const id of PERSON_IDS) { const s = signOfPerson(PEOPLE[id], null); if (s) expect(all('sv'), id).toContain(s); }

@@ -3,6 +3,7 @@ import { PAL } from '../../../materials/palette.ts';
 import { block, cloth, clothRow, dome, join, loft, rock, tube, warp, xf, type Facet, type Paint, type V3 } from '../../../materials/geo/index.ts';
 import { chain, toGrip, type Body, type CharacterDefinition } from '../../body.ts';
 import { drumAnims, ogreAnims } from '../../clips/monsters/giant.ts';
+import { laid } from '../../clips/monsters/lie.ts';
 import { castGlow, eyes, horn, limb, OUTLINES } from '../../parts.ts';
 import type { ExtraBone, RigSpec } from '../../rig.ts';
 import { tufts } from '../beast-kit.ts';
@@ -74,7 +75,7 @@ const OGRE_RIG = RIG([
   { name: 'rock', parent: 'handL', pos: [0.76, 0.86, 0], drive: { k: 'prop' } }, { name: 'ladle', parent: 'hips', pos: [-0.5, 1.24, 0.24], drive: { k: 'hang', stiff: 24, swing: 0.2 } }, { name: 'rope', parent: 'handR', pos: [-0.76, 0.86, 1.5], drive: { k: 'hang', stiff: 20, swing: 0.5 } },
 ]);
 export const ogre: CharacterDefinition = {
-  rig: OGRE_RIG, anim: ogreAnims(OGRE_RIG, { sp: 0.2, ch: 0.16, hd: -0.3 }), height: 2.82, radius: 1.0, rim: '#ffdcb4', rimStrength: 0.7,
+  rig: OGRE_RIG, anim: laid(ogreAnims(OGRE_RIG, { sp: 0.2, ch: 0.16, hd: -0.3 }), 0.3), height: 2.82, radius: 1.0, rim: '#ffdcb4', rimStrength: 0.7,
   muzzle: { bone: 'handL', at: [0, -0.3, 0.1] }, glows: [],
   build(b) {
     flesh(b, { skin: '#a8805c', dark: '#7d5a44', pale: '#c39c74', blotch: '#a96a52', nail: '#cdb78c', eye: '#f7d98a' });
@@ -110,7 +111,7 @@ const SHAMAN_RIG = RIG([
 ]);
 /** The one who tells the others when. An ox looked at him wrong; he has been looking out of it ever since. */
 export const ogreShaman: CharacterDefinition = {
-  rig: SHAMAN_RIG, anim: drumAnims(SHAMAN_RIG, { sp: 0.3, ch: 0.2, hd: -0.44 }), height: 2.9, radius: 1.0, rim: '#ffd9a0', rimStrength: 0.8,
+  rig: SHAMAN_RIG, anim: laid(drumAnims(SHAMAN_RIG, { sp: 0.3, ch: 0.2, hd: -0.44 }), -0.1), height: 2.9, radius: 1.0, rim: '#ffd9a0', rimStrength: 0.8,
   muzzle: { bone: 'handL', at: [0, 0.1, 0.3] }, glows: ['glowD'], castTint: '#ff9b4a',
   build(b) {
     flesh(b, { skin: '#8f8a72', dark: '#5f5c4e', pale: '#b0a88a', blotch: '#7d6f5c', nail: '#bfae86', eye: '#ffb648' }, 0.92);

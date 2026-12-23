@@ -3,6 +3,7 @@ import { block, join, loft, rock, tube, xf, type Facet, type Paint, type Poly, t
 import type { CharacterDefinition } from '../../body.ts';
 import { surgeAnims } from '../../clips/monsters/surge.ts';
 import { ritualAnims } from '../../clips/ritual.ts';
+import { laid } from '../../clips/monsters/lie.ts';
 import { castGlow, horn } from '../../parts.ts';
 import type { ExtraBone } from '../../rig.ts';
 import { columnWeights, floating } from '../elementals/kit.ts';
@@ -26,7 +27,7 @@ function basket(y0: number, y1: number, hoops: number, posts: number, at: (y: nu
 }
 /** Osier: woven, not grown. A light sits in the breast like a hen in a basket, and it is the basket you have to break. */
 export const osier: CharacterDefinition = {
-  rig: RIG, anim: { ...ritualAnims(RIG), idle: { breath: 0.9, rate: 1.3, sway: 1.4 } }, height: 2.16, radius: 0.55, rim: '#e8f7b0', rimStrength: 1,
+  rig: RIG, anim: laid({ ...ritualAnims(RIG), idle: { breath: 0.9, rate: 1.3, sway: 1.4 } }, 0.36), height: 2.16, radius: 0.55, rim: '#e8f7b0', rimStrength: 1,
   muzzle: { bone: 'handR', at: [0, -0.1, 0.1] }, castMuzzle: { bone: 'glowC', at: [0, 0, 0] }, glows: ['glowC', 'glowL', 'glowR'], castTint: '#c6f27a',
   build(b) {
     const withy: Paint = { c: (f) => (f.g % 5 === 0 ? '#8c6238' : f.g % 5 < 3 ? '#c49a5c' : '#a57c48'), v: 0.1, top: 0.14 }, green: Paint = { c: (f: Facet) => (f.ny > 0.3 ? '#c2cc6a' : f.g % 3 ? '#8fa24a' : '#6b8238'), v: 0.13, top: 0.16 }, lit: Paint = { c: (f) => (f.nz > 0.5 ? '#f6ffb0' : '#cfe86a'), glow: 1, v: 0, line: 0 };
