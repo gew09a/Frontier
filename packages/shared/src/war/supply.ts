@@ -37,6 +37,8 @@ export function partySize(target: HoldDef, strength: number): number {
   const base = { watch: 3, toll: 4, camp: 5, works: 5, fort: 7, stronghold: 11, kiln: 14 }[target.kind];
   return Math.round(base * (0.6 + 0.2 * strength));
 }
+/** How hard the locals of a hold hit back, all of them together: 1 is a town guard who only buys time (server/src/world/townsfolk.ts). More of them share it, or a crowd would never lose. */
+export const defenceOf = (def: HoldDef, strength: number): number => (0.3 + 0.24 * strength) * (partySize(def, 2) / 4);
 /** What happens when they arrive and nobody is there to see it: 0 to 1, how likely the place is lost. */
 export function oddsOfLosing(partyLeft: number, target: HoldDef, defence: HoldStrength): number {
   const full = partySize(target, 3), force = (partyLeft / full) * 1.5;

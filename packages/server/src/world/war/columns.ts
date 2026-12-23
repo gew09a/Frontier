@@ -93,7 +93,7 @@ export function sendParty(w: War, from: HoldId, to: HoldId, strength: number, sa
   if (!target || !src) return null;
   const way = marchWay(from, to) ?? crowWay(from, to), s = saved?.s ?? 0, at = pointAt(way, s), id = saved?.id ?? `war:${to}:${Math.round(clockOf(w) / 1000).toString(36)}`;
   if (w.columns.some((c) => c.id === id || (c.party && c.to === to))) return null;
-  const c: Column = { id, kind: 'party', way, from, to, s, dir: 1, i: at.i, x: at.x, z: at.z, men: saved ? [...saved.men] : musterParty(target.def, strength, w.zone.rng), restUntil: 0, goneUntil: 0, real: null, party: { to: target, strength, stormed: 0, warned: false } };
+  const c: Column = { id, kind: 'party', way, from, to, s, dir: 1, i: at.i, x: at.x, z: at.z, men: saved ? [...saved.men] : musterParty(target.def, strength, w.zone.rng), restUntil: 0, goneUntil: 0, real: null, party: { to: target, strength, stormed: 0, warned: null } };
   w.columns.push(c);
   w.marchesDirty = w.tellSoon = w.saveSoon = true;
   return c;
@@ -227,12 +227,14 @@ export function rollCarts(w: War, dtMs: number): void {
   }
 }
 /** Seconds the ground has to be theirs until the place is. */
-const STORM_S = 50;
+const STORM_S = 50, LONGEST_STORM_MS = 7 * 60_000;
 function storm(w: War, c: Column, alive: readonly EnemyEntity[], dtMs: number): boolean {
   const p = c.party!, { to } = p, { def } = to;
   if (to.s.owner === 'host') { disband(w, c, alive); return true; }
   const there = alive.filter((e) => Math.hypot(e.move.x - def.x, e.move.z - def.z) < def.r * 0.8 + 6);
-  if (!p.warned && alive.some((e) => Math.hypot(e.move.x - def.x, e.move.z - def.z) < def.r + 70)) { p.warned = true; tellRegion(w, def.region, `The Host is at ${def.name}. ${c.men.length} of them.`, 'siege', { x: def.x, z: def.z, r: def.r + 220 }); }
+  if (p.warned === null && alive.some((e) => Math.hypot(e.move.x - def.x, e.move.z - def.z) < def.r + 70)) { p.warned = w.zone.now; tellRegion(w, def.region, `The Host is at ${def.name}. ${c.men.length} of them.`, 'siege', { x: def.x, z: def.z, r: def.r + 220 }); }
+  // Neither side gets anywhere: they have orders, supper and a long way home. Then it goes as it would have gone with nobody there.
+  if (p.warned !== null && w.zone.now - p.warned > LONGEST_STORM_MS) { disband(w, c, alive); settleUnseen(w, to, alive.length, p.strength); return true; }
   if (there.length < Math.max(1, Math.ceil(c.men.length * 0.3))) { p.stormed = Math.max(0, p.stormed - dtMs / 2000); return false; }
   // Whoever stands there and fights holds them up; whoever only watches does not.
   let defended = false;

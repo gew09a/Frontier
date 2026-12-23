@@ -1,4 +1,4 @@
-import { LOADS, TICK_MS, WORLD_ABILITIES, breathes, gripOn, holdsOf, regionAt, stillAbout, taleCoins, type HoldStrength, type InteractMeta } from '@frontier/shared';
+import { LOADS, TICK_MS, WORLD_ABILITIES, breathes, defenceOf, gripOn, holdsOf, regionAt, stillAbout, taleCoins, type HoldStrength, type InteractMeta } from '@frontier/shared';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
@@ -77,7 +77,7 @@ export function gossip(zone: Zone, x: number, z: number, n: number): string | nu
 export function finishHold(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean {
   const w = zone.war, { hold, job } = e.hold!, h = w?.holds.get(hold);
   if (!w || !h) return false;
-  if (job === 'fire') { if (whyNot(w, h)) return false; letOut(w, h); w.thanks.push({ to: p.id, hold, at: zone.now + 2600 }); return freeHold(w, hold, p); }
+  if (job === 'fire') { if (whyNot(w, h)) return false; letGo(w, hold, p); return freeHold(w, hold, p); }
   if (job !== 'cart' || !w.carts.some((c) => c.npc === e.id)) return false;
   w.carts = w.carts.filter((c) => c.npc !== e.id);
   removeEntity(zone, e.id);
@@ -106,6 +106,8 @@ export function holdMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<stri
 
 // ── People who go home ──────────────────────────────────────────────────────────
 
+/** What happens in the moment before the place changes hands: cages open, and somebody looks for words. */
+export function letGo(w: War, hold: string, p: PlayerEntity): void { const h = w.holds.get(hold)!; letOut(w, h); w.thanks.push({ to: p.id, hold, at: w.zone.now + 2600 }); }
 const THANKS = ['Is it out? Is it really out?', 'I am going home. Nobody is to count me.', 'My hands have forgotten what else they are for.', 'If my wife asks, I was very brave.', 'Eleven weeks. I kept count, so that they would not be the only ones.'];
 /** The cages are open. Those in them walk out by the gate and off down the road; the figures of the hold are about to be exchanged for others. */
 function letOut(w: War, h: Hold): void {
@@ -134,14 +136,18 @@ export function walkHome(w: War): void {
   });
 }
 
-/** Zone system, twice a second: whoever has picked up a pike keeps an eye on the road. */
+const armed = new Map<string, number>();
+/** Zone system: whoever has picked up a pike keeps an eye on the road. */
 export function runHoldFolk(zone: Zone): void {
   const w = zone.war;
   if (!w || zone.players.size === 0) return;
+  armed.clear();
+  for (const e of zone.npcs.values()) if (e.hold && (e.hold.job === 'guard' || e.hold.job === 'warden')) armed.set(e.hold.hold, (armed.get(e.hold.hold) ?? 0) + 1);
+  if (armed.size === 0) return;
   for (const e of zone.npcs.values()) {
     if (!e.hold || (e.hold.job !== 'guard' && e.hold.job !== 'warden') || zone.now < e.nextSwingAt) continue;
-    const s = w.holds.get(e.hold.hold)?.s.strength ?? 1;
-    // They are farmers with crossbows. Two of them hold up a party; they do not beat it.
-    watch(zone, e, 6, 0.17 + 0.13 * s);
+    const h = w.holds.get(e.hold.hold);
+    // They are farmers with crossbows. A handful holds up a party; it takes a well held place, or a player, to beat it.
+    if (h) watch(zone, e, 6, defenceOf(h.def, h.s.strength) / armed.get(e.hold.hold)!);
   }
 }

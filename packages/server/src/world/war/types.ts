@@ -55,7 +55,7 @@ export interface Column {
   goneUntil: number;
   /** While somebody is near: the soldiers, and the wagon between them. */
   real: { ids: Set<number>; cart: number | null; /** How far along the wagon is. */ cartS: number; since: number } | null;
-  party: { to: Hold; strength: number; /** Seconds they have held the ground they came for. */ stormed: number; warned: boolean } | null;
+  party: { to: Hold; strength: number; /** Seconds they have held the ground they came for. */ stormed: number; /** Zone time at which they came within sight of it. */ warned: number | null } | null;
 }
 
 export interface War {
