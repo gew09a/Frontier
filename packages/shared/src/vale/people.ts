@@ -11,7 +11,7 @@ export type ValePersonId =
 /** Everybody with a name, the people of the regions included (see realm/tables.ts). */
 export type PersonId = ValePersonId | RealmId;
 
-export type Service = 'trade' | 'train' | 'rest' | /** The coach to Dawnhold. */ 'travel';
+export type Service = 'trade' | 'train' | 'rest' | /** The coach. */ 'travel' | /** Somebody who has to be taken somewhere: go now. */ 'lead';
 /** Body to draw. The client knows these ids; see render/characters. */
 export type Look =
   | 'folk_reeve' | 'folk_sergeant' | 'folk_knight' | 'folk_magister' | 'folk_huntress' | 'folk_smith' | 'folk_armorer' | 'folk_innkeeper' | 'folk_grocer' | 'folk_priestess' | 'folk_child'

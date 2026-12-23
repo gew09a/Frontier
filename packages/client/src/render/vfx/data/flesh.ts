@@ -1,3 +1,4 @@
+import { ENEMIES } from '@frontier/shared';
 import type { BurstLayer, Seq } from '../core/stage.ts';
 
 /**
@@ -9,11 +10,24 @@ export type Flesh = 'ember' | 'blood' | 'ichor' | 'bone';
 
 const FLESH: Readonly<Record<string, Flesh>> = {
   skirmisher: 'blood', cultist: 'blood',
+  hound: 'blood', hound_pale: 'bone',
   boar: 'blood', wolf: 'blood', greymaw: 'blood', bear: 'blood', bogling: 'blood', bogling_caller: 'blood', mudwallow: 'blood', burrowkin: 'blood', fusetosser: 'blood', tallowick: 'blood',
   spinner: 'ichor', spiderling: 'ichor', silkmother: 'ichor', cutthroat: 'blood', poacher: 'blood', rusk: 'blood',
   skeleton: 'bone', wight: 'bone', barrow_guard: 'bone', hollow_king: 'bone',
 };
-export const fleshOf = (def: string): Flesh => FLESH[def] ?? 'ember';
+/** Bodies of the big world that are not simply alive. Whoever borrows one is made of the same. */
+const NOT_BLOOD: readonly (readonly [RegExp, Flesh])[] = [
+  [/^(bone|revenant|frost_dead|wight|skeleton|barrow|pale_|embalmed|tomb_|bog_wraith|drowned|ghoul|charnel)/, 'bone'], [/(shade|gloam|umbral|choir|eclipse|lantern_eater|wraith)/, 'bone'],
+  [/(beetle|scorpion|crab|worm$|moth|spin|spider|ooze|osier|treant|strawman|hedge_)/, 'ichor'], [/(fire|magma|cinder|salamander|storm_el|rift_)/, 'ember'], [/(stone_|frost_el|water_el)/, 'bone'],
+];
+const bodies = new Map<string, Flesh>();
+export function fleshOf(def: string): Flesh {
+  const own = FLESH[def] ?? bodies.get(def);
+  if (own) return own;
+  const body = (ENEMIES as Readonly<Record<string, { body?: string }>>)[def]?.body, flesh = body === undefined ? 'ember' : FLESH[body] ?? NOT_BLOOD.find(([re]) => re.test(body))?.[1] ?? 'blood';
+  bodies.set(def, flesh);
+  return flesh;
+}
 /** Raised from ash or not: people of the Horde bleed, but still leave it as embers. */
 export const passingOf = (def: string): Flesh => (def === 'skirmisher' || def === 'cultist' ? 'ember' : fleshOf(def));
 

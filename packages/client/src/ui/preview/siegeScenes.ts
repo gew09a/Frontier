@@ -1,4 +1,4 @@
-import { NODES, siegeQuest, type NodeId, type QuestOffer, type WireModifier, type WireQuest, type WireSiege } from '@frontier/shared';
+import { emptyGear, NODES, siegeQuest, type NodeId, type QuestOffer, type WireModifier, type WireQuest, type WireSiege } from '@frontier/shared';
 import type { Fake } from './fake.ts';
 import type { Scene } from './scenes.ts';
 
@@ -85,12 +85,11 @@ export const SIEGE_SCENES: Record<string, Scene> = {
     f.state.sieges = [siege({ meter: 20, contributed: { kills: 20, quests: 30, boss: 0, mine: 12, today: 11 } })]; at(f, 'millbrook'); when(100, () => open('KeyM'));
   } },
   bank: { freeze: 1500, run(f, when) {
-    f.player('warrior', 5); f.world(WAR); at(f, 'dawnhold'); const g = f.state.inv;
-    g.gear.weapon = f.item('sword', 'uncommon', 3); g.gear.armor = f.item('plate', 'common', 2);
-    g.bag = [f.item('sword', 'rare', 5), f.item('charm', 'epic', 6), f.item('plate', 'uncommon', 4), f.item('ember', 'uncommon', 3)];
+    f.player('warrior', 5); f.world(WAR); at(f, 'dawnhold');
+    f.dress([f.item('sword', 'rare', 5), f.item('charm', 'epic', 6), f.item('plate', 'uncommon', 4), f.item('ember', 'uncommon', 3)], { ...emptyGear(), mainhand: f.item('sword', 'uncommon', 3), chest: f.item('plate', 'common', 2) });
     const items = [f.item('plate', 'epic', 7), f.item('sword', 'common', 1), f.item('charm', 'uncommon', 2), f.item('plate', 'rare', 5), f.item('ember', 'rare', 6)];
     f.state.interactId = f.person('object', 'storehouse_chest', 'Storehouse', 1.8, -3, { use: 'bank' }).id;
-    when(300, () => { f.state.bank = { items, size: 48 }; f.bus.emit({ e: 'local:bank' }); });
+    when(300, () => { f.state.bank = { items, size: 64 }; f.bus.emit({ e: 'local:bank' }); });
   } },
   /** What an approved directive looks like in the game: a rumor, and enemies that have changed. */
   rumor: { ash: 8, freeze: 3400, run(f, when) {

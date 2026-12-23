@@ -156,13 +156,16 @@ test.describe.serial('M2 world rules', () => {
     await snap(page, 'm2-loot');
 
     const before = await read(page, (d) => ({ hp: d.player!.maxHp, ...d.player!.stats! }));
+    // Nobody changes armour in a fight, and not everything that drops is for a warrior.
+    await page.evaluate(() => { const d = window.__GAME_DEBUG__!; d.dev({ k: 'resetZone' }); d.dev({ k: 'giveItem', base: 'mail_head', ilvl: 8, rarity: 'rare' }); d.dev({ k: 'teleport', x: 0, z: 30 }); });
+    await expect.poll(() => page.evaluate(() => window.__GAME_DEBUG__!.inventory!.bag.some((i) => i.base === 'mail_head'))).toBe(true);
     const slot = await page.evaluate(() => {
       const d = window.__GAME_DEBUG__!;
-      const item = d.inventory!.bag[0]!;
+      const item = d.inventory!.bag.find((i) => i.base === 'mail_head')!;
       d.equip(item.uid);
-      return item.slot;
+      return item.uid;
     });
-    await expect.poll(() => page.evaluate((s) => window.__GAME_DEBUG__!.inventory!.gear[s] !== null, slot)).toBe(true);
+    await expect.poll(() => page.evaluate((s) => Object.values(window.__GAME_DEBUG__!.inventory!.gear).some((i) => i?.uid === s), slot)).toBe(true);
     await expect.poll(async () => JSON.stringify(await read(page, (d) => ({ hp: d.player!.maxHp, ...d.player!.stats! })))).not.toBe(JSON.stringify(before));
     await page.keyboard.press('KeyB');
     await page.keyboard.press('KeyC');

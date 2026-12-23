@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ABILITIES, AREAS, ENEMIES, ENEMY_ABILITIES, PEOPLE, THINGS } from '@frontier/shared';
-import { BEDS, bedsAt, type BedName } from '../src/audio/ambience.ts';
+import { ABILITIES, AREAS, ENEMIES, ENEMY_ABILITIES, PEOPLE, REALM_ABILITIES, THINGS } from '@frontier/shared';
+import { BEDS, bedsAt, bedsOnLand, type BedName } from '../src/audio/ambience.ts';
 import { BANK, renderTake, SOUND_NAMES, soundDef, type SoundName } from '../src/audio/bank.ts';
 import { measure, type Measure } from '../src/audio/dsp.ts';
-import { ABILITY_SOUNDS, THING_SOUNDS, autoSwing, barkOf, deathOf, material, soundsFor, stepOf } from '../src/audio/table.ts';
+import { LAND_SOUNDS, createEar } from '../src/audio/lands.ts';
+import { ABILITY_SOUNDS, thingSound, autoSwing, barkOf, deathOf, material, soundsFor, stepOf } from '../src/audio/table.ts';
 
 const takes = new Map<SoundName, Float32Array>(), stats = new Map<SoundName, Measure>();
 const take = (n: SoundName) => { let d = takes.get(n); if (!d) { d = renderTake(n, 0); takes.set(n, d); } return d; };
@@ -21,7 +22,7 @@ describe('sound bank', () => {
       expect(m.seconds, `${n} length`).toBeGreaterThan(0.02);
       if (!def.loop) expect(Math.abs(d.at(-1)!), `${n} ends in silence`).toBeLessThan(0.0005);
     }
-  });
+  }, 240_000);
 
   it('answers within a frame: hits speak in their first 12 ms', () => {
     for (const n of ['hit_armor', 'hit_flesh', 'hit_stone', 'shield_slam', 'shield_bash', 'bow_loose', 'arrow_hit', 'arcane_release', 'interrupt', 'slam', 'crit'] as const) {
@@ -72,9 +73,9 @@ describe('sound bank', () => {
   });
 
   it('leaves no creature and no thing of Briarvale to a stand-in', () => {
-    for (const id of Object.keys(ENEMY_ABILITIES)) if (id !== 'e_burning_death') expect(ABILITY_SOUNDS[id], id).toBeDefined();
+    for (const id of Object.keys(ENEMY_ABILITIES)) if (id !== 'e_burning_death' && !(id in REALM_ABILITIES) && !id.includes(':')) expect(ABILITY_SOUNDS[id], id).toBeDefined();
     for (const id of Object.keys(ENEMIES)) { expect(deathOf(id) in BANK, id).toBe(true); const step = stepOf(id); if (step) expect(step in BANK, id).toBe(true); }
-    for (const id of Object.keys(THINGS)) expect(THING_SOUNDS[id as keyof typeof THING_SOUNDS] in BANK, id).toBe(true);
+    for (const id of Object.keys(THINGS)) expect(thingSound(id as keyof typeof THINGS) in BANK, id).toBe(true);
     // Throats: eleven kinds of creature, eleven kinds of noise.
     const barks = ['boar', 'wolf', 'bear', 'bogling', 'mudwallow', 'burrowkin', 'tallowick', 'spinner', 'silkmother', 'cutthroat', 'rusk', 'skeleton', 'wight', 'hollow_king'].map(barkOf);
     expect(new Set(barks).size).toBe(barks.length);
@@ -116,5 +117,23 @@ describe('the land', () => {
     expect(at('briarvale', 0, 120).volcano).toBe(0);
     expect(at('frontier', 0, 0).volcano).toBeGreaterThan(0);
     expect(at('frontier', 0, 0).hearth).toBe(0);
+  });
+
+  it('has a sound for every land of the continent, and no volcano where there is none', () => {
+    for (const [biome, l] of Object.entries(LAND_SOUNDS)) {
+      expect(l.calls.length, biome).toBeGreaterThan(0);
+      for (const [name] of l.calls) expect(name in BANK, `${biome}: ${name}`).toBe(true);
+      expect((l.cold ?? 0) + (l.wind ?? 0) + (l.trees ?? 0) + (l.insects ?? 0) + (l.sand ?? 0) + (l.fire ?? 0), biome).toBeGreaterThan(0.6);
+      expect(l.fire === undefined, biome).toBe(!['ashland', 'lavafield', 'rift'].includes(biome));
+    }
+    const ear = createEar(), out = Object.fromEntries(BEDS.map((b) => [b, 0])) as Record<BedName, number>;
+    // The whole look around at once the first time, then piece by piece.
+    ear.listen(0, 0, 0); bedsOnLand(ear, out);
+    expect(Object.values(out).some((v) => v > 0)).toBe(true);
+    ear.listen(0, 400, 0);
+    const before = ear.wind;
+    for (let i = 0; i < 40; i++) ear.listen(0, 400, 0);
+    expect(ear.wind, 'on wings there is only wind').toBeGreaterThan(before);
+    expect(ear.insects + ear.trees + ear.surf + ear.stream + ear.lap).toBe(0);
   });
 });

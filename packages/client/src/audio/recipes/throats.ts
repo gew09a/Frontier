@@ -5,23 +5,23 @@ import { BELL, bell, glide, perc, plate, type Curve, type Track } from '../dsp.t
  * dry, and a different take each time. Nothing here sings except the wolf, and it only does so
  * when it calls the pack.
  */
-type Formants = readonly (readonly [number, number, number])[];
+export type Formants = readonly (readonly [number, number, number])[];
 const MAW: Formants = [[470, 4, 1], [1080, 5, 0.6], [2250, 6, 0.22]], SNOUT: Formants = [[360, 4, 1], [880, 5, 0.7], [1900, 5, 0.3]], POUCH: Formants = [[560, 6, 1], [1180, 8, 0.6], [2100, 8, 0.12]];
 const SMALL: Formants = [[880, 5, 1], [1850, 6, 0.6], [3100, 7, 0.25]], MAN: Formants = [[660, 5, 1], [1100, 6, 0.65], [2500, 7, 0.28]], TOMB: Formants = [[390, 5, 1], [760, 6, 0.5], [2100, 7, 0.1]];
 const env = (c: Curve, x: number): number => (typeof c === 'number' ? c : c(x));
 /** A slow flutter on the breath, from deep in the chest: what makes a growl of a hum. */
-const growl = (t: Track, o: { at?: number; dur: number; f: Curve; amp: Curve; formants: Formants; flutter: number; depth?: number; breath?: number }): void => {
+export const growl = (t: Track, o: { at?: number; dur: number; f: Curve; amp: Curve; formants: Formants; flutter: number; depth?: number; breath?: number }): void => {
   const k = o.depth ?? 0.6, ph = t.rng() * 6;
   t.voice({ at: o.at ?? 0, dur: o.dur, f: o.f, formants: o.formants, rough: 1, breath: o.breath ?? 0.35, amp: (x) => env(o.amp, x) * (1 - k * (0.5 + 0.5 * Math.sin(x * o.flutter * 6.283 + ph))) });
 };
-const teeth = (t: Track, at: number, amp: number): void => {
+export const teeth = (t: Track, at: number, amp: number): void => {
   t.noise({ at, dur: 0.03, f: t.vary(2500, 0.12), q: 1.4, amp: (x) => amp * perc(0.0004, 0.014)(x) });
   t.modes([{ f: t.vary(1350, 0.08), decay: 0.024, amp: 1 }, { f: t.vary(2650, 0.08), decay: 0.014, amp: 0.6 }], { at, amp: amp * 0.7 });
 };
 /** Dry bones knocking together. */
 export const knock = (t: Track, at: number, amp: number, pitch = 1): void => t.modes([{ f: t.vary(620 * pitch, 0.18), decay: 0.034, amp: 1 }, { f: t.vary(1420 * pitch, 0.15), decay: 0.02, amp: 0.7 }, { f: t.vary(2750 * pitch, 0.12), decay: 0.011, amp: 0.35 }], { at, amp });
 /** Chitin: clicks too fast to count. */
-const clicks = (t: Track, n: number, from: number, to: number, f: number, amp: number): void => {
+export const clicks = (t: Track, n: number, from: number, to: number, f: number, amp: number): void => {
   for (let i = 0; i < n; i++) { const u = i / n, at = from + (to - from) * (u + (t.rng() - 0.5) * 0.35 / n); t.modes([{ f: t.vary(f, 0.12), decay: 0.013, amp: 1 }, { f: t.vary(f * 1.63, 0.1), decay: 0.008, amp: 0.5 }], { at: Math.max(0, at), amp: amp * (0.4 + 0.6 * Math.sin(Math.PI * Math.min(1, u * 1.2 + 0.1))) }); }
 };
 
@@ -67,7 +67,7 @@ export const bearWind = (t: Track): void => {
   t.noise({ dur: d, f: (x) => 320 + 420 * (x / d) ** 2, q: 1.4, amp: (x) => 0.35 * (x / d) ** 1.5 });
   t.drive(1.6);
 };
-const croak = (t: Track, at: number, d: number, f: number, rate: number, amp: number): void => {
+export const croak = (t: Track, at: number, d: number, f: number, rate: number, amp: number): void => {
   let p = 0;
   // A pouch lets the air go in gulps; the gulps slow down as it empties.
   t.voice({ at, dur: d, f: (x) => f * (1 + 0.18 * bell(d, 0.3, 1)(x)), formants: POUCH, rough: 0.35, breath: 0.12, amp: (x) => { p += (rate * (1 - 0.4 * (x / d))) / 44100; const g = p - Math.floor(p); return amp * bell(d, 0.25, 0.7)(x) * (g < 0.5 ? Math.sin(Math.PI * g * 2) ** 0.7 : 0); } });

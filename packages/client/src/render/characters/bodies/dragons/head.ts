@@ -13,19 +13,20 @@ export interface HeadLook {
   /** Broad and blunt above 1, lean below. */ wide?: number;
   /** Height of a blade along the nose; 0 leaves it bare. */ crest?: number;
   /** Beaked: the tip hooks over the jaw. */ hook?: number;
+  /** Length of everything before the eyes: 1 is lean and long, 0.6 a pup's. */ snout?: number;
 }
 
 export function dragonHead(b: Body, k: HeadLook): void {
-  const K = k.k, W = k.wide ?? 1, at = (p: V3): V3 => [p[0] * K, p[1] * K, p[2] * K], hook = k.hook ?? 0.06;
+  const K = k.k, W = k.wide ?? 1, hook = k.hook ?? 0.06, S = k.snout ?? 1, far = (z: number): number => (z > 0.3 ? 0.3 + (z - 0.3) * S : z), at = (p: V3): V3 => [p[0] * K, p[1] * K, far(p[2]) * K];
   const skull: Station[] = [
     { z: -0.16, y: 0.0, w: 0.15 * W, h: 0.16, d: 0.9 }, { z: 0.0, y: 0.045, w: 0.2 * W, h: 0.175, d: 0.75, sq: 0.2 }, { z: 0.16, y: 0.06, w: 0.205 * W, h: 0.155, d: 0.6, sq: 0.35 }, { z: 0.3, y: 0.045, w: 0.165 * W, h: 0.12, d: 0.55, sq: 0.4 },
     { z: 0.5, y: 0.015, w: 0.125 * W, h: 0.09, d: 0.55, sq: 0.45 }, { z: 0.72, y: 0.005, w: 0.108 * W, h: 0.085, d: 0.55, sq: 0.45 }, { z: 0.88, y: -0.005, w: 0.092 * W, h: 0.085, d: 0.55, sq: 0.4 }, { z: 0.98, y: -0.04, w: 0.045 * W, h: 0.06, d: 0.5 + hook * 6 },
   ];
-  const s = (l: readonly Station[]): Station[] => l.map((q) => ({ ...q, z: q.z * K, y: q.y * K, w: q.w * K, h: q.h * K }));
+  const s = (l: readonly Station[]): Station[] => l.map((q) => ({ ...q, z: far(q.z) * K, y: q.y * K, w: q.w * K, h: q.h * K }));
   b.part('head', serpent(s(skull), 10), hide(10, k.back, k.flank, k.belly, { at: [0.3, 0.72], mark: (f, r) => (r > 0.55 && r < 0.75 && f.z > 0.3 * K ? k.dark : null) }));
   // Mouth, tongue, and the jaw on its own bone.
   b.part('jaw', serpent(s([{ z: -0.02, y: 0.0, w: 0.135 * W, h: 0.03, d: 2.4, sq: 0.4 }, { z: 0.2, y: -0.01, w: 0.12 * W, h: 0.028, d: 2.2, sq: 0.4 }, { z: 0.5, y: -0.005, w: 0.085 * W, h: 0.026, d: 1.9, sq: 0.4 }, { z: 0.72, y: 0.0, w: 0.07 * W, h: 0.028, d: 1.7, sq: 0.4 }, { z: 0.83, y: 0.012, w: 0.035 * W, h: 0.02, d: 1.4 }]), 8), { v: 0.07, top: 0.15, c: (f) => (f.ny > 0.6 ? '#6e2b35' : f.ny < -0.4 ? k.belly : k.flank) });
-  b.part('jaw', xf(block(0.07, 0.022, 0.5, { bev: 0.006, tx: 0.7 }), { p: at([0, 0.04, 0.36]), s: K }), { c: k.tongue ?? '#a5404a', v: 0.05, line: 0 });
+  b.part('jaw', xf(block(0.07, 0.022, 0.5 * S, { bev: 0.006, tx: 0.7 }), { p: at([0, 0.04, 0.36]), s: K }), { c: k.tongue ?? '#a5404a', v: 0.05, line: 0 });
   const teeth = (y: number, len: number, zs: readonly number[], half: (z: number) => number, down: 1 | -1) => join(...zs.flatMap((z, i) => [-1, 1].map((d) => horn([at([d * half(z), y, z]), at([d * (half(z) + 0.006), y - down * len * 0.55 * (i % 3 ? 0.7 : 1), z + 0.01]), at([d * half(z) * 0.98, y - down * len * (i % 3 ? 0.7 : 1), z - 0.008])], 0.017 * K, 4))));
   b.part('head', teeth(-0.045, 0.085, [0.84, 0.76, 0.66, 0.57, 0.48, 0.39], (z) => (0.155 - 0.075 * z) * W, 1), k.tooth);
   b.part('jaw', teeth(0.02, 0.07, [0.72, 0.63, 0.53, 0.43, 0.33], (z) => (0.125 - 0.075 * z) * W, -1), k.tooth);

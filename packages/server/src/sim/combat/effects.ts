@@ -1,15 +1,18 @@
-import { insideShape, rankMult, startDash, type AbilityDef } from '@frontier/shared';
-import { round2, round3, type Entity } from '../entities.ts';
+import { chargeAt, insideShape, startDash, type Ability, type AbilityDef, type Effect } from '@frontier/shared';
+import { round2, round3, type Entity, type PlayerEntity } from '../entities.ts';
 import { takeOut } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
-import { applyAura, toggleAura } from './auras.ts';
-import { damage, heal, isImmune } from './damage.ts';
+import { applyAura, reap, toggleAura } from './auras.ts';
+import { callHound, callPack, sendHound } from './companions.ts';
+import { damage, giveHealth, heal, isImmune } from './damage.ts';
+import { placeField } from './fields.ts';
 import type { Attacker, Impact, Payload } from './model.ts';
+import { trigger } from './procs.ts';
 import { gainResource } from './resources.ts';
-import { distance, inCircle, isAlive, isHostile, snapshotAttacker } from './rules.ts';
+import { against, distance, inCircle, isAlive, isHostile, snapshotAttacker } from './rules.ts';
 import { stopCasting } from './stopCasting.ts';
 import { summon } from './summon.ts';
-import { tauntEnemy } from './threat.ts';
+import { addThreatTo, calmDown, tauntEnemy } from './threat.ts';
 
 /**
  * The effect runner. It interprets AbilityDef for players and enemies alike and knows nothing
@@ -29,11 +32,15 @@ export function impactDelay(src: Entity, target: Entity | null, def: { projectil
   return (Math.max(0, distance(src, target) - target.radius) / def.projectileSpeed) * 1000;
 }
 
-/** Cone and self areas are decided when the button goes off: what was in front of you gets hit. */
-function areaTargets(zone: Zone, src: Entity, def: AbilityDef): Entity[] {
+/** Cone, line and self areas are decided when the button goes off: what was in front of you gets hit. */
+function areaTargets(zone: Zone, src: Entity, def: AbilityDef, target: Entity | null): Entity[] {
   const { x, z, yaw } = src.move;
-  const foe = src.kind === 'player' ? 'enemy' : 'player';
+  const foe = (src.kind === 'player') === (def.allies === true) ? 'player' : 'enemy';
   switch (def.area.k) {
+    case 'line': {
+      const { r, width, maxTargets } = def.area, toward = target ? Math.atan2(target.move.x - x, target.move.z - z) : yaw;
+      return inCircle(zone, foe, x, z, r, Infinity).filter((e) => insideShape({ k: 'line', len: r, width }, x, z, toward, e.move.x, e.move.z, e.radius)).slice(0, maxTargets);
+    }
     case 'aroundSelf': return inCircle(zone, foe, x, z, def.area.r, def.area.maxTargets);
     case 'frontCone': {
       const { r, angle, maxTargets } = def.area;
@@ -53,14 +60,21 @@ export function emitFire(zone: Zone, src: Entity, abil: string | null, target: n
 /** An ability goes off right now: announce it, run what happens to the caster, send off the rest. */
 export function fireAbility(zone: Zone, src: Entity, def: AbilityDef, targetId: number | null): void {
   const by = snapshotAttacker(src);
-  if (src.kind === 'player') by.skill = rankMult(src.skills?.[def.id] ?? 1);
+  if (src.kind === 'player') {
+    const a = def as Ability;
+    by.skill = a.skill; by.crit += a.crit; by.critMult += a.critDamage; by.threat *= a.threatShare;
+  }
   const target = targetId === null ? null : zone.entities.get(targetId) ?? null;
   const hitAt = zone.now + impactDelay(src, target, def);
-  const ground = def.area.k === 'aroundTarget' && target ? { x: target.move.x, z: target.move.z, r: def.area.r, max: def.area.maxTargets } : null;
+  const ground = def.area.k === 'aroundTarget' && target ? { x: target.move.x, z: target.move.z, r: def.area.r, max: def.area.maxTargets, ...(def.allies ? { allies: true } : {}) } : null;
   emitFire(zone, src, def.id, targetId, hitAt, ground?.x, ground?.z);
   runSelfEffects(zone, src, by, def, target);
-  const targets = def.area.k === 'single' ? (target ? [target.id] : []) : areaTargets(zone, src, def).map((e) => e.id);
-  if (ground || targets.length > 0) launch(zone, { at: hitAt, by, payload: payloadOf(def), targets, zone: ground });
+  const targets = def.area.k === 'single' ? (target ? [target.id] : []) : areaTargets(zone, src, def, target).map((e) => e.id);
+  if (ground || targets.length > 0) {
+    const { times, everyMs } = def.repeat ?? { times: 1, everyMs: 0 };
+    for (let i = 0; i < times; i++) launch(zone, { at: hitAt + i * everyMs, by, payload: payloadOf(def), targets, zone: ground });
+  }
+  if (src.kind === 'player') trigger(zone, src, 'cast', { abil: def.id, school: def.school, target });
 }
 
 /** Things that need no travel land at once, in the same snapshot as their `fire`. */
@@ -69,7 +83,7 @@ export function launch(zone: Zone, impact: Impact): void {
 }
 
 /** The part of an ability that happens to its caster. */
-export function runSelfEffects(zone: Zone, src: Entity, by: Attacker, def: AbilityDef, target: Entity | null, leapt = false): void {
+export function runSelfEffects(zone: Zone, src: Entity, by: Attacker, def: { id: string; effects: readonly Effect[] }, target: Entity | null, leapt = false): void {
   for (const f of def.effects) {
     switch (f.t) {
       case 'resource': if (src.kind === 'player') gainResource(src, f.amount); break;
@@ -77,12 +91,47 @@ export function runSelfEffects(zone: Zone, src: Entity, by: Attacker, def: Abili
       case 'toggleAura': toggleAura(zone, src, f.aura, by, zone.now); break;
       case 'dash': if (!leapt) dash(zone, src, f, target); break;
       case 'summon': if (src.kind === 'enemy') summon(zone, src, f.enemy, f.count); break;
-      default: break;
+      default: if (src.kind === 'player') ownBusiness(zone, src, by, def.id, f, target); break;
     }
   }
 }
 
-function dash(zone: Zone, src: Entity, f: { dir: 'back' | 'forward' | 'heading'; distance: number; seconds: number; hop: number }, target: Entity | null): void {
+/** What only players and their talents do, as far as it happens to themselves. */
+function ownBusiness(zone: Zone, p: PlayerEntity, by: Attacker, abil: string, f: Effect, target: Entity | null): void {
+  switch (f.t) {
+    case 'field': placeField(zone, by, f.field, abil, (target ?? p).move.x, (target ?? p).move.z); break;
+    case 'recover': giveHealth(zone, by, p, f.share * p.stats.maxHp, abil, 'hot'); break;
+    case 'cooldown': sooner(p, f.of, f.ms ?? Infinity, zone.now); break;
+    case 'calm': calmDown(zone, p.id, f.share); break;
+    case 'pet':
+      if (f.order === 'call') callHound(zone, p);
+      else if (f.order === 'pack') callPack(zone, p, f.count, f.ms);
+      else if (target) sendHound(zone, p, by, abil, f, target);
+      break;
+    default: break;
+  }
+}
+
+/** Takes time off cooldowns. `cds` is replaced, never mutated (see entities.ts). */
+function sooner(p: PlayerEntity, of: readonly string[], ms: number, now: number): void {
+  let cds: Record<string, number> | null = null;
+  for (const id of of) {
+    const end = p.self.cds[id];
+    if (end === undefined) continue;
+    cds ??= { ...p.self.cds };
+    if (end - ms <= now) delete cds[id]; else cds[id] = Math.round((end - ms) * 10) / 10;
+  }
+  if (cds) p.self.cds = cds;
+}
+
+function dash(zone: Zone, src: Entity, f: { dir: 'back' | 'forward' | 'heading' | 'target'; distance: number; seconds: number; hop: number }, target: Entity | null): void {
+  if (f.dir === 'target') {
+    if (!target) return;
+    const c = chargeAt(src.move, target.move, src.radius + target.radius, f);
+    startDash(src.move, c.dx, c.dz, c.distance, c.seconds, f.hop);
+    emitAt(zone, { e: 'dash', id: src.id }, src.move.x, src.move.z);
+    return;
+  }
   const yaw = f.dir === 'heading' && src.kind === 'player' ? src.control.heading : src.move.yaw + (f.dir === 'back' ? Math.PI : 0);
   // A leap at someone lands in front of them, not behind.
   const reach = f.dir === 'forward' && target ? Math.max(0.5, distance(src, target) - src.radius - target.radius - 0.3) : Infinity;
@@ -109,7 +158,7 @@ export function runImpacts(zone: Zone): void {
 
 function land(zone: Zone, i: Impact): void {
   if (i.zone) {
-    const foe = i.by.kind === 'player' ? 'enemy' : 'player';
+    const foe = (i.by.kind === 'player') === (i.zone.allies === true) ? 'player' : 'enemy';
     for (const e of inCircle(zone, foe, i.zone.x, i.zone.z, i.zone.r, i.zone.max)) applyEffects(zone, i.by, i.payload, e);
     return;
   }
@@ -120,29 +169,65 @@ function land(zone: Zone, i: Impact): void {
   }
 }
 
-/** Everything the payload does to one target, in data order. */
-export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: Entity): void {
+/** Everything the payload does to one target, in data order. `amount`: what a talent was set off by, for effects that are a share of it. */
+export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: Entity, amount = 0): void {
   const wasHelpless = dst.mods.stunned;
-  let interrupted = false;
+  let interrupted = false, dealt = amount;
   for (const f of payload.effects) {
-    if (dst.state === 'dead') return;
+    if (dst.state === 'dead' && !(f.t === 'leech' || f.t === 'kindle' || f.t === 'splash')) continue;
     const hostile = isHostile(by, dst);
     switch (f.t) {
       case 'damage': {
-        const mult = (wasHelpless || interrupted ? f.vsStunned ?? 1 : 1) * by.skill;
-        damage(zone, by, dst, { base: f.base * mult, coeff: f.coeff * mult, school: payload.school, abil: payload.abil, kind: payload.kind, threat: f.threat });
+        const mult = (wasHelpless || interrupted ? f.vsStunned ?? 1 : 1) * against(dst, f.vs) * by.skill;
+        dealt += damage(zone, by, dst, { base: f.base * mult, coeff: f.coeff * mult, school: payload.school, abil: payload.abil, kind: payload.kind, threat: f.threat });
         break;
       }
-      case 'heal': heal(zone, by, dst, { base: f.base * by.skill, coeff: f.coeff * by.skill, abil: payload.abil ?? '', kind: 'direct' }); break;
-      case 'aura': if (f.on === 'target' && !(hostile && isImmune(dst))) applyAura(zone, dst, f.aura, by, zone.now); break;
+      case 'reap': {
+        const left = reap(zone, dst, by, f.auras);
+        // Bleeding all at once is still bleeding: strength and rank are those the wounds were made with.
+        if (left.base > 0) dealt += damage(zone, by, dst, { base: left.base * f.mult, coeff: left.coeff * f.mult, school: payload.school, abil: payload.abil, kind: 'direct' });
+        break;
+      }
+      case 'heal': { const mult = by.skill * against(dst, f.vs); dealt += heal(zone, by, dst, { base: f.base * mult, coeff: f.coeff * mult, abil: payload.abil ?? '', kind: 'direct' }); break; }
+      case 'aura':
+        if (f.on !== 'target' || (hostile && isImmune(dst))) break;
+        applyAura(zone, dst, f.aura, by, zone.now);
+        // Nobody lets that be done to them without looking for who did it.
+        if (hostile && dst.kind === 'enemy') addThreatTo(zone, dst, by.owner, 1);
+        break;
+      case 'ward': if (!hostile && dealt * f.share >= 1) applyAura(zone, dst, f.aura, by, zone.now, dealt * f.share); break;
       case 'taunt': if (dst.kind === 'enemy' && by.kind === 'player') tauntEnemy(zone, dst, by.id, f.ms); break;
+      case 'splash': splash(zone, by, payload, dst, dealt * f.share, f.r, f.max); break;
+      case 'leech': { const p = zone.players.get(by.id); if (p) giveHealth(zone, by, p, dealt * f.share, payload.abil ?? '', 'hot'); break; }
+      case 'kindle': { const p = mostHurt(zone, by.id, f.r); if (p) giveHealth(zone, by, p, dealt * f.share, payload.abil ?? '', 'hot'); break; }
       case 'interrupt':
         if (hostile && dst.state !== 'evade' && dst.cast?.interruptible) {
           interrupted = stopCasting(zone, dst, 'interrupted', by.id);
           if (interrupted && dst.kind === 'enemy') dst.lockedUntil = zone.now + f.lockoutMs;
+          const p = interrupted && !by.echo ? zone.players.get(by.id) : undefined;
+          if (p) trigger(zone, p, 'interrupt', { abil: payload.abil, school: payload.school, target: dst });
         }
         break;
       default: break; // caster-side effects already ran in runSelfEffects
     }
   }
+}
+
+function splash(zone: Zone, by: Attacker, payload: Payload, dst: Entity, amount: number, r: number, max: number): void {
+  if (amount < 1) return;
+  // Already rolled, and already what this attacker does: only what the others are made of still counts.
+  const plain: Attacker = { ...by, power: 0, crit: 0, done: 1, skill: 1, echo: true };
+  for (const e of inCircle(zone, dst.kind, dst.move.x, dst.move.z, r, max + 1)) if (e !== dst) damage(zone, plain, e, { base: amount, coeff: 0, school: payload.school, abil: payload.abil, kind: 'direct' });
+}
+
+/** Whoever has lost the largest share of their health near this player, themselves included. */
+function mostHurt(zone: Zone, id: number, r: number): PlayerEntity | null {
+  const me = zone.players.get(id);
+  if (!me) return null;
+  let best: PlayerEntity | null = null, least = 1;
+  for (const p of zone.players.values()) {
+    const share = p.hp / p.stats.maxHp;
+    if (p.state !== 'dead' && share < least && distance(me, p) <= r) { best = p; least = share; }
+  }
+  return best;
 }

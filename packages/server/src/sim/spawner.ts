@@ -1,5 +1,6 @@
 import { ENEMIES, resolveCollisions } from '@frontier/shared';
 import { onAppear } from '../world/guests.ts';
+import { onArrival } from '../world/realm/settle.ts';
 import { mayAppear } from '../world/strongholds.ts';
 import { createEnemy } from './entities.ts';
 import { takeOut } from './faults.ts';
@@ -26,6 +27,7 @@ function fillSlot(zone: Zone, slot: SpawnSlot): void {
   const e = createEnemy(zone.nextId(), def, slot.spawn.level ?? def.level, p.x, p.z, yaw, slot.spawn.roam, slot, zone.collision);
   slot.entityId = e.id;
   addEntity(zone, e);
+  if (zone.realm) onArrival(zone, e, slot);
   onAppear(zone, e, slot);
 }
 

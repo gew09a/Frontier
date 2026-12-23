@@ -1,8 +1,8 @@
 import {
-  AREAS, CLASSES, ENEMIES, NODES, PLAYER_RADIUS, ZONES, areaAt, nodeAt,
-  ON_FOOT, type MoveMode, type AreaId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type ZoneDef, type ZoneId,
+  AREAS, AURAS, CLASSES, ENEMIES, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
+  ON_FOOT, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
-import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, ShopView, TaleView, WorldView } from '../contracts.ts';
+import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, SceneView, ShopView, TaleView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
 
@@ -23,6 +23,8 @@ export interface GameEntity extends ClientEntity {
   shownCast: boolean;
   shownStun: boolean;
   shownCarry: boolean;
+  /** The outfit the view has been told about; compared by reference. */
+  shownGear: EntityFull['gear'];
   /** Foot touchdowns already turned into footsteps. */
   footfalls: number;
   /** Seconds of animation not yet played; see Actors. */
@@ -42,8 +44,12 @@ export interface GameEntity extends ClientEntity {
   seatedOn: string | null;
 }
 
+/** The server is believed again after this long, whatever became of my own change. */
+const BAR_WAIT_MS = 2500, SPENT_WAIT_MS = 1200;
+const EMPTY_BAR: ActionBar = defaultBar({});
 const NO_QUESTS: QuestView = { log: [], carrying: null };
 const NO_TALES: TaleView = { log: [], done: new Set() };
+const NO_SCENES: ReadonlyMap<string, SceneView> = new Map();
 /** How far past a node's border you go before it lets go of you, and how much nearer another one must be to take over. */
 const BORDER_M = 6;
 
@@ -56,6 +62,10 @@ export interface StateSources {
   cast(): PredictedCast | null;
   queued(): string | null;
 }
+
+/** Somebody's companion: it follows, bites, and is never in the way of a click. */
+export const isHound = (def: string): boolean => def === 'hound' || def === 'hound_pale';
+const HOUND_SCALE = 0.86;
 
 export class GameState implements ClientState {
   connected = false;
@@ -76,11 +86,12 @@ export class GameState implements ClientState {
   quests: QuestView = NO_QUESTS;
   bank: BankView | null = null;
   tales: TaleView = NO_TALES;
-  seen: ReadonlySet<AreaId> = new Set();
+  seen: ReadonlySet<PlaceId> = new Set();
+  scenes: ReadonlyMap<string, SceneView> = NO_SCENES;
   ways: ReadonlySet<string> = new Set();
   shop: ShopView | null = null;
   trainer: number | null = null;
-  area: AreaId | null = null;
+  area: PlaceId | null = null;
   sieges: readonly WireSiege[] = [];
   modifiers: readonly WireModifier[] = [];
   currentNode: NodeId | null = null;
@@ -89,11 +100,57 @@ export class GameState implements ClientState {
   private map: WorldView | null = null;
 
   private shownFrom: SelfState | null = null;
+  private made: Build | null = null;
+  /** My own layout until the server has said the same, and when I sent it. */
+  private laid: { bar: ActionBar; at: number } | null = null;
+  /** Boons I have used up that the server still lists: with how many stacks at that time, and when. */
+  private readonly spent = new Map<string, { n: number; at: number }>();
+  private worn: { from: readonly WireAura[] | null; ids: readonly string[]; dirty: boolean } = { from: null, ids: [], dirty: false };
   private readonly src: StateSources;
 
   constructor(src: StateSources) { this.src = src; }
 
   get classId(): ClassId | null { return this.me && this.me.def in CLASSES ? (this.me.def as ClassId) : null; }
+  get build(): Build | null {
+    const t = this.truth, classId = this.classId;
+    if (!t || !classId) return null;
+    if (!this.made || this.made.known !== t.known || this.made.talents !== t.talents || this.made.classId !== classId) this.made = plainBuild(classId, t.known, t.talents);
+    return this.made;
+  }
+  get bar(): ActionBar {
+    const truth = this.truth?.bar ?? EMPTY_BAR;
+    if (!this.laid) return truth;
+    if (sameBar(this.laid.bar, truth) || performance.now() - this.laid.at > BAR_WAIT_MS) { this.laid = null; return truth; }
+    return this.laid.bar;
+  }
+  layOut(bar: ActionBar): void { this.laid = { bar, at: performance.now() }; }
+  ability(id: string): Ability | null { const b = this.build; return b && resolveAbility(id, b, empowering(id, this.boons())); }
+  /** Ids of what I wear that changes abilities, without what I have just used up. */
+  private boons(): readonly string[] {
+    const auras = this.me?.auras ?? null, w = this.worn;
+    if (auras === w.from && !w.dirty) return w.ids;
+    const now = performance.now();
+    w.from = auras;
+    w.dirty = false;
+    w.ids = (auras ?? []).filter((a) => {
+      if (!AURAS[a.id]?.empowers) return false;
+      const s = this.spent.get(a.id);
+      if (!s) return true;
+      if (s.n !== a.n || now - s.at > SPENT_WAIT_MS) { this.spent.delete(a.id); return true; }
+      return a.n > 1;
+    }).map((a) => a.id);
+    return w.ids;
+  }
+  /** An ability of mine went off with these. The server says so a trip later; until then I must not count on them again. */
+  spendBoons(ids: readonly string[]): void {
+    for (const id of ids) {
+      const a = AURAS[id]?.empowers?.spent ? this.me?.auras.find((x) => x.id === id) : undefined;
+      if (a) this.spent.set(id, { n: a.n, at: performance.now() });
+    }
+    this.worn.dirty = true;
+  }
+  /** It never happened: they are still there. */
+  unspend(): void { this.spent.clear(); this.worn.dirty = true; }
   get target(): GameEntity | null { return this.targetId === null ? null : this.entities.get(this.targetId) ?? null; }
   get gcdStart(): number { return this.src.gcdStart(); }
   get gcdEnd(): number { return this.src.gcdEnd(); }
@@ -122,6 +179,7 @@ export class GameState implements ClientState {
     this.bank = null;
     this.tales = NO_TALES;
     this.seen = new Set();
+    this.scenes = NO_SCENES;
     this.ways = new Set();
     this.shop = null;
     this.trainer = null;
@@ -130,12 +188,15 @@ export class GameState implements ClientState {
     this.modifiers = [];
     this.currentNode = null;
     this.interactId = null;
+    this.made = null;
+    this.laid = null;
+    this.unspend();
   }
 
   /** Which node am I in? Sticky, or a banner would flicker for someone fighting on the border. */
   locate(): void {
     const me = this.me;
-    this.area = me && this.zone === 'briarvale' ? this.areaNow(me.x, me.z) : null;
+    this.area = !me ? null : this.zone === 'briarvale' ? this.areaNow(me.x, me.z) : this.zone === 'continent' ? this.placeNow(me.x, me.z) : null;
     if (!me || this.zone !== 'frontier') { this.currentNode = null; return; }
     const here = nodeAt(me.x, me.z), cur = this.currentNode;
     if (here === cur) return;
@@ -148,10 +209,21 @@ export class GameState implements ClientState {
   }
 
   private areaNow(x: number, z: number): AreaId | null {
-    const here = areaAt(x, z), cur = this.area;
+    const here = areaAt(x, z), cur = this.area as AreaId | null;
     if (here === cur || !cur) return here;
     const a = AREAS[cur], away = Math.hypot(a.x - x, a.z - z);
     return here === null && away < a.r + BORDER_M ? cur : here;
+  }
+
+  private lookedX = NaN;
+  private lookedZ = NaN;
+  /** The same on the continent, where asking costs more: not before I have taken a step. */
+  private placeNow(x: number, z: number): PlaceId | null {
+    const cur = this.area;
+    if (Math.abs(x - this.lookedX) + Math.abs(z - this.lookedZ) < 0.7) return cur;
+    this.lookedX = x; this.lookedZ = z;
+    const here = placeAt('continent', x, z);
+    return here === null && cur && placeReach(cur, x, z) < 1 + BORDER_M / PLACES[cur].r ? cur : here;
   }
 
   spend(pending: number): void {
@@ -184,7 +256,7 @@ export class GameState implements ClientState {
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null, seatedOn: null,
-      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? 1, vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, shownCarry: false, footfalls: 0, poseDebt: 0,
+      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, shownCarry: false, shownGear: undefined, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0,
     };
     e.y = full.alt ?? (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;

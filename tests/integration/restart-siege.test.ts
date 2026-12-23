@@ -103,7 +103,7 @@ describe('restart: sieges', () => {
     const db = await createDatabase('stalemate');
     const s = await start(db, ENV);
     const hero = await createHero(s.api), id = hero.character.id;
-    const put = (pos: number): Promise<any[]> => sql(db, "insert into character_items (uid, character_id, base, name, slot, rarity, ilvl, stats, location, bag_pos) values (gen_random_uuid(), $1, 'charm', 'Kept', 'trinket', 'rare', 3, '{\"hp\": 5}', 'bank', $2)", [id, pos]);
+    const put = (pos: number): Promise<any[]> => sql(db, "insert into character_items (uid, character_id, base, name, slot, rarity, ilvl, req, stats, look, location, bag_pos) values (gen_random_uuid(), $1, 'charm', 'Kept', 'trinket', 'rare', 3, 1, '{\"hp\": 5}', 'trinket/jewel/gold', 'bank', $2)", [id, pos]);
     for (let i = 0; i < 3; i++) await put(i);
     const bank = (): Promise<any[]> => sql(db, "select uid, bag_pos, stats from character_items where character_id = $1 and location = 'bank' order by bag_pos", [id]);
     const b = await play(s.url, hero);

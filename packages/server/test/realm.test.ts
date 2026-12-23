@@ -1,0 +1,222 @@
+import { BOOKS, CLASS_IDS, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, isLastWord, planOf, type ClassId, type PersonId, type RegionId, type TaleDef } from '@frontier/shared';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { diffTales, seenFrom, taleLogFrom, type TaleRow } from '../src/db/tales.ts';
+import { setLevel } from '../src/sim/combat/progression.ts';
+import { onActivity, type Activity } from '../src/world/realm/activity.ts';
+import { installRealLand } from '../src/world/land.ts';
+import { inOrder, play, type Played } from './realmPlay.ts';
+
+beforeAll(() => { installRealLand(); });
+
+/** One quest from the first word to the pay, or what went wrong. */
+function tell(g: Played, t: TaleDef, classId: ClassId): string | null {
+  const { p } = g;
+  if (p.level < t.minLevel) setLevel(g.zone, p, t.minLevel);
+  p.inv = { ...p.inv, bag: [] };
+  g.meet(t.giver);
+  const offer = g.last('talk')?.tales.find((o) => o.id === t.id);
+  // Dungeons are played through elsewhere. Here it only counts that nobody is sent to a door that is not there.
+  if (t.goals.some((x) => 'inside' in x && x.inside)) { if (closedDungeon(t) && offer) return `is offered, and there is no ${closedDungeon(t)}`; g.p.tales = { ...g.p.tales, done: [...g.p.tales.done, t.id] }; return null; }
+  if (offer?.status !== 'available') return `${PEOPLE[t.giver].name} does not offer it (${offer?.status ?? 'not a word'})`;
+  g.accept(t.id);
+  if (!g.wire(t.id)) return `could not be accepted: ${g.notices.at(-1)}`;
+  const wrong = g.fulfil(t.id);
+  if (wrong) return wrong;
+  // The arrow leads to whoever wants to hear about it.
+  const who = enderOf(t, classId), at = g.wire(t.id)!.goals[0]!, d = PEOPLE[who];
+  if (Math.hypot(at.x - d.x, at.z - d.z) > 1) return `the arrow does not lead to ${d.name}`;
+  const { xp, level } = { xp: p.self.xp, level: p.level }, coins = p.inv.coins, bag = p.inv.bag.length;
+  g.meet(who);
+  g.handIn(t.id);
+  if (g.wire(t.id)) return `${d.name} did not take it: ${g.notices.at(-1)}`;
+  if (p.inv.coins !== coins + t.rewards.coins) return 'the coins are not right';
+  if (p.self.xp === xp && p.level === level) return 'no experience for it';
+  if ((t.rewards.gear || t.rewards.choice?.length) && p.inv.bag.length !== bag + 1) return 'the promised piece is not in the bag';
+  return null;
+}
+
+describe.each(BOOKS.map((b, i) => [b.id, CLASS_IDS[i % CLASS_IDS.length]!] as const))('%s, played by a %s', (region, classId) => {
+  it('can be told from the first quest to the last, and all its boards worked off', () => {
+    const g = play(region, classId), order = inOrder(region, classId), wrong: string[] = [];
+    expect(order.length).toBe(BOOKS.find((b) => b.id === region)!.tales.filter((t) => !t.classId || t.classId === classId).length);
+    for (const t of order) { const w = tell(g, t, classId); if (w) { wrong.push(`${t.id}: ${w}`); g.say({ t: 'quest', action: 'abandon', questId: t.id }); g.p.tales = { ...g.p.tales, done: [...g.p.tales.done, t.id] }; } }
+    expect(wrong).toEqual([]);
+    expect(g.zone.faults).toEqual([]);
+  }, 300_000);
+  it('has something for the other two classes as well', () => {
+    for (const c of CLASS_IDS.filter((x) => x !== classId)) {
+      const own = BOOKS.find((b) => b.id === region)!.tales.filter((t) => t.classId === c), g = play(region, c), wrong: string[] = [];
+      for (const t of own) { g.p.tales = { ...g.p.tales, done: [...new Set([...g.p.tales.done, ...before(t)])] }; const w = tell(g, t, c); if (w) wrong.push(`${t.id}: ${w}`); }
+      expect(wrong).toEqual([]);
+    }
+  }, 200_000);
+});
+function before(t: TaleDef): string[] { return t.after.flatMap((a) => [...before(TALES[a]!), a]); }
+
+// ── The rules, one by one, on the first region ──────────────────────────────────
+
+const R: RegionId = 'hollowdown', book = BOOKS.find((b) => b.id === R)!;
+const having = (what: (t: TaleDef) => boolean): TaleDef => book.tales.find((t) => what(t) && !t.classId)!;
+/** Everything before it is done, and it is in the log. */
+function ready(t: TaleDef, classId: ClassId = 'warrior'): Played {
+  const g = play(R, classId);
+  setLevel(g.zone, g.p, Math.max(t.minLevel, t.level));
+  g.p.tales = { ...g.p.tales, done: before(t) };
+  g.meet(t.giver); g.accept(t.id);
+  expect(g.wire(t.id)).toBeDefined();
+  return g;
+}
+
+describe('work from a board', () => {
+  it('is posted again after a while, not at once, and never counts as done for good', () => {
+    const t = having((x) => x.repeat !== undefined && x.goals.every((g) => g.t === 'kill' || g.t === 'collect')), g = ready(t);
+    expect(g.fulfil(t.id)).toBeNull();
+    g.meet(t.giver); g.handIn(t.id);
+    expect(g.p.tales.done).not.toContain(t.id);
+    expect(g.last('talk')!.tales.find((o) => o.id === t.id)).toMatchObject({ status: 'resting', waitSec: expect.any(Number) });
+    expect(g.last('tales')!.resting![t.id]).toBeGreaterThan(t.repeat! * 60 - 30);
+    g.accept(t.id);
+    expect(g.wire(t.id)).toBeUndefined();
+    // Time passes.
+    g.p.tales = { ...g.p.tales, resting: { [t.id]: Date.now() - 1 } };
+    g.meet(t.giver);
+    expect(g.last('talk')!.tales.find((o) => o.id === t.id)!.status).toBe('available');
+    g.accept(t.id);
+    expect(g.wire(t.id)).toBeDefined();
+  });
+  it('a board neither turns round nor is a place where quests of the log get lost', () => {
+    const board = Object.values(book.people).find((p) => p.board)!, g = play(R, 'mage'), e = g.meet(board.id as PersonId), { yaw } = e.move;
+    g.go(PEOPLE[board.id as PersonId].x - 1.2, PEOPLE[board.id as PersonId].z - 0.4); g.say({ t: 'interact', id: e.id });
+    expect(e.move.yaw).toBe(yaw);
+  });
+});
+
+describe('stages', () => {
+  it('what comes later does not count before its turn, and the arrow knows', () => {
+    const t = having((x) => x.goals.some((g) => (g.stage ?? 0) > 0)), later = t.goals.findIndex((g) => (g.stage ?? 0) > 0), g = ready(t), first = g.wire(t.id)!.goals;
+    expect(g.wire(t.id)!.parts[later]).toBe(0);
+    // Everything of the first stage, by hand: only then the arrow swings round.
+    g.p.tales = { ...g.p.tales, active: g.p.tales.active.map((x) => (x.id === t.id ? { ...x, parts: t.goals.map((q, i) => ((q.stage ?? 0) === 0 && !isLastWord(q) ? goalCountOf(q) : x.parts[i]!)) } : x)) };
+    g.run(1200);
+    expect(g.wire(t.id)!.goals).not.toEqual(first);
+    expect(g.wire(t.id)!.status).toBe('active');
+  });
+});
+
+describe('a thing to use on somebody', () => {
+  it('is only for whom it is meant, only when they are ready for it, and once', () => {
+    const t = having((x) => x.goals.some((q) => q.t === 'useOn' && q.when === 'dead')), g = ready(t), { zone, p } = g, have = (): number => g.wire(t.id)!.parts[0]!, goal = t.goals.find((q) => q.t === 'useOn')! as Extract<TaleDef['goals'][number], { t: 'useOn' }>;
+    const at = planOf(R)!.places.get(goal.area)!.outline;
+    g.go(at.x, at.z);
+    let e = [...zone.enemies.values()].find((x) => goal.enemies.includes(x.def.id));
+    for (const s of planOf(R)!.spawns) { if (e) break; if (goal.enemies.includes(s.enemy)) { g.go(s.x, s.z + 3); e = [...zone.enemies.values()].find((x) => goal.enemies.includes(x.def.id)); } }
+    const wrong = [...zone.enemies.values()].find((x) => !goal.enemies.includes(x.def.id));
+    g.go(e!.move.x, e!.move.z + 2);
+    g.say({ t: 'tool', tale: t.id, target: e!.id }); expect(have()).toBe(0); expect(g.notices.at(-1)).toMatch(/still moving/);
+    if (wrong) { g.run(1000); g.say({ t: 'tool', tale: t.id, target: wrong.id }); expect(have()).toBe(0); }
+    e!.hp = 0; e!.state = 'dead';
+    g.run(1000); g.say({ t: 'tool', tale: t.id, target: e!.id }); expect(have()).toBe(1);
+    g.run(1000); g.say({ t: 'tool', tale: t.id, target: e!.id }); expect(have()).toBe(1);
+    g.go(p.move.x + 30, p.move.z); g.say({ t: 'tool', tale: 'tale:none', target: e!.id }); expect(have()).toBe(1);
+  });
+});
+
+describe('a place to hold and somebody to walk with', () => {
+  it('begins, tells everybody who takes part, and is over when they leave; then it can be begun again', () => {
+    const t = having((x) => x.goals.some((q) => q.t === 'defend')), g = ready(t), at = g.wire(t.id)!.goals[0]!, goal = t.goals.find((q) => q.t === 'defend')! as Extract<TaleDef['goals'][number], { t: 'defend' }>;
+    const begin = (): void => { g.go(at.x + 0.8, at.z); const e = [...g.zone.npcs.values()].find((o) => o.thing?.id === goal.thing)!; g.say({ t: 'interact', id: e.id }); g.run(e.thing!.ms + 400); };
+    begin();
+    expect(g.zone.realm!.scenes).toHaveLength(1);
+    expect(g.last('scene')).toMatchObject({ tale: t.id, text: expect.any(String), at: { r: expect.any(Number) } });
+    g.run(3000);
+    expect(g.zone.realm!.scenes[0]!.foes.size).toBe(goal.waves[0]!.length);
+    g.go(at.x + 400, at.z);
+    g.run(16_000);
+    expect(g.zone.realm!.scenes).toEqual([]);
+    expect(g.last('scene')).toMatchObject({ tale: t.id, text: null });
+    expect(g.wire(t.id)!.parts).toEqual(t.goals.map(() => 0));
+    begin();
+    expect(g.zone.realm!.scenes).toHaveLength(1);
+  });
+  it('whoever is walked with waits for company, and is at home again when it fails', () => {
+    const t = having((x) => x.goals.some((q) => q.t === 'escort')), g = ready(t), goal = t.goals.find((q) => q.t === 'escort')! as Extract<TaleDef['goals'][number], { t: 'escort' }>, home = PEOPLE[goal.who];
+    const e = g.meet(goal.who);
+    expect(g.last('talk')!.services).toContain('lead');
+    g.say({ t: 'service', npc: e.id, what: 'lead' });
+    const walker = g.person(goal.who)!;
+    expect(walker.id).not.toBe(e.id);
+    g.run(6000);
+    const gone = Math.hypot(walker.move.x - home.x, walker.move.z - home.z);
+    expect(gone).toBeGreaterThan(4);
+    g.go(walker.move.x + 30, walker.move.z); g.run(2000);
+    const { x, z } = walker.move;
+    g.run(3000);
+    expect(Math.hypot(walker.move.x - x, walker.move.z - z)).toBeLessThan(0.5);
+    g.go(home.x + 900, home.z); g.run(20_000);
+    expect(g.zone.realm!.scenes).toEqual([]);
+    g.meet(goal.who);
+    expect(Math.hypot(g.person(goal.who)!.move.x - home.x, g.person(goal.who)!.move.z - home.z)).toBeLessThan(0.5);
+  });
+});
+
+describe('the log', () => {
+  it('has room for so many and no more', () => {
+    const g = play(R, 'warrior'), all = book.tales.filter((t) => !t.classId);
+    setLevel(g.zone, g.p, 14);
+    g.p.tales = { done: [], active: all.slice(0, MAX_ACTIVE_TALES).map((t) => ({ id: t.id, parts: t.goals.map(() => 0) })) };
+    const next = all.slice(MAX_ACTIVE_TALES).find((t) => t.after.length > 0)!;
+    g.p.tales = { ...g.p.tales, done: before(next) };
+    g.meet(next.giver);
+    expect(g.last('talk')!.tales.find((o) => o.id === next.id)?.status).toBe('full');
+    g.accept(next.id);
+    expect(g.wire(next.id)).toBeUndefined();
+  });
+  it('gives nobody the quest of another class', () => {
+    const t = book.tales.find((x) => x.classId)!, other = CLASS_IDS.find((c) => c !== t.classId)!, g = play(R, other);
+    setLevel(g.zone, g.p, 14); g.p.tales = { ...g.p.tales, done: before(t) };
+    g.meet(t.giver);
+    expect(g.last('talk')!.tales.map((o) => o.id)).not.toContain(t.id);
+    g.accept(t.id);
+    expect(g.wire(t.id)).toBeUndefined();
+  });
+  it('keeps everything in the database and finds it there again, old rows as well', () => {
+    const work = book.tales.find((t) => t.repeat)!, long = having((x) => x.goals.length > 1), at = Date.now() + 600_000;
+    const log = { done: ['tale:welcome', book.tales[0]!.id], active: [{ id: long.id, parts: long.goals.map(() => 1) }], resting: { [work.id]: at } };
+    expect(taleLogFrom(diffTales(null, log).put)).toEqual(log);
+    // As migration 007 left them: no column for a date, and only Briarvale.
+    const old: TaleRow[] = [{ tale_id: 'tale:welcome', status: 'done', parts: null }, { tale_id: 'tale:boars', status: 'active', parts: [3] }, { tale_id: 'tale:gone', status: 'done', parts: null }];
+    expect(taleLogFrom(old)).toEqual({ done: ['tale:welcome'], active: [{ id: 'tale:boars', parts: [3] }] });
+    expect(seenFrom(['larkwell', 'nowhere', 'hollowdown:wether_tor'])).toEqual(['larkwell', 'hollowdown:wether_tor']);
+  });
+});
+
+describe('on the land', () => {
+  it('a place is found once, with a little experience for it', () => {
+    const g = play(R, 'warrior'), a = [...planOf(R)!.places.values()].find((p) => p.row.levels && !p.hub)!;
+    setLevel(g.zone, g.p, 9);
+    const { xp } = g.p.self;
+    g.go(a.outline.x, a.outline.z); g.run(1200);
+    expect(g.p.seen).toContain(a.row.id);
+    expect(g.last('places')!.seen).toEqual(g.p.seen);
+    expect(g.p.self.xp).toBeGreaterThan(xp);
+    expect(PLACES[a.row.id].name).toBe(a.row.name);
+  });
+  it('a stable takes one to every stone one has touched, its own included', () => {
+    const d = Object.values(book.people).find((p) => p.stable)!, g = play(R, 'ranger'), e = g.meet(d.id as PersonId);
+    expect(g.last('talk')!.services).toContain('travel');
+    g.p.ways = [...new Set([...g.p.ways, 'dawnhold'])];
+    g.say({ t: 'service', npc: e.id, what: 'travel' });
+    expect(g.last('ways')).toMatchObject({ known: expect.arrayContaining(['dawnhold']) as string[], open: { npc: e.id } });
+    const from = { ...g.p.move };
+    g.say({ t: 'way', to: 'dawnhold' }); g.run(500);
+    expect(Math.hypot(g.p.move.x - from.x, g.p.move.z - from.z)).toBeGreaterThan(500);
+  });
+  it('tells whoever counts how busy a place is about every quest and every piece of work', () => {
+    const heard: Activity[] = [], stop = onActivity((a) => heard.push(a)), t = having((x) => x.goals.every(isLastWord)), g = ready(t), who = enderOf(t, 'warrior');
+    g.meet(who); g.handIn(t.id);
+    stop();
+    expect(heard).toHaveLength(1);
+    expect(heard[0]).toMatchObject({ tale: { id: t.id }, repeated: false, xp: t.rewards.xp });
+    expect(Math.hypot(heard[0]!.x - PEOPLE[who].x, heard[0]!.z - PEOPLE[who].z)).toBeLessThan(6);
+  });
+});

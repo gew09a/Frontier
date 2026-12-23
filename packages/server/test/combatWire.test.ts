@@ -123,7 +123,7 @@ describe('dev commands', () => {
     const p = s.world.startZone.players.get(b.id)!;
     b.send({ t: 'dev', cmd: { k: 'level', level: 4 } });
     await b.waitFor('level', () => b.me.lvl === 4 && b.me.hp === b.me.mhp && b.me.mhp > 120);
-    b.send({ t: 'dev', cmd: { k: 'giveItem', base: 'staff', ilvl: 12 } });
+    b.send({ t: 'dev', cmd: { k: 'giveItem', base: 'staff', ilvl: 7 } });
     b.send({ t: 'dev', cmd: { k: 'giveItem', base: 'excalibur', ilvl: 12 } });
     await b.waitFor('item', () => p.inv.bag.length === 1 && b.messages.some((m) => m.t === 'notice' && m.text.includes('excalibur')));
     const power = b.self.stats.power;

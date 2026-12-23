@@ -140,6 +140,8 @@ export function createSession(d: SessionDeps): Session {
     state.enter(m.you, m.time, m.time);
     caster.onSelf(m.self);
     bus.emit({ e: 'local:inventory' });
+    bus.emit({ e: 'local:build' });
+    bus.emit({ e: 'local:bar' });
     if (who?.scene && m.dev && !sceneSent) {
       sceneSent = true;
       send({ t: 'dev', cmd: { k: 'scene', id: who.scene } });
@@ -168,6 +170,8 @@ export function createSession(d: SessionDeps): Session {
     if (m.self) {
       state.truth = state.truth ? { ...state.truth, ...m.self } : null;
       caster.onSelf(m.self);
+      if (m.self.known || m.self.talents) bus.emit({ e: 'local:build' });
+      if (m.self.bar) bus.emit({ e: 'local:bar' });
     }
     prediction.reconcile(m.move);
     confirmed.x = m.move.x; confirmed.z = m.move.z;
@@ -201,7 +205,17 @@ export function createSession(d: SessionDeps): Session {
       case 'quests': state.setQuests(m); bus.emit({ e: 'local:quests' }); break;
       case 'bank': state.bank = m.items ? { items: m.items, size: m.size } : null; bus.emit({ e: 'local:bank' }); break;
       case 'talk': bus.emit({ e: 'local:talk', npc: m.npc, who: m.who, text: m.text, tales: m.tales, services: m.services }); break;
-      case 'tales': state.tales = { log: m.log, done: new Set(m.done) }; bus.emit({ e: 'local:tales' }); break;
+      case 'tales':
+        state.tales = { log: m.log, done: new Set(m.done), ...(m.resting ? { resting: Object.fromEntries(Object.entries(m.resting).map(([id, s]) => [id, performance.now() + s * 1000])) } : {}) };
+        bus.emit({ e: 'local:tales' });
+        break;
+      case 'scene': {
+        const scenes = new Map(state.scenes);
+        if (m.text === null) scenes.delete(m.tale); else scenes.set(m.tale, { text: m.text, at: m.at ?? null });
+        state.scenes = scenes;
+        bus.emit({ e: 'local:scene', tale: m.tale, text: m.text });
+        break;
+      }
       case 'places': state.seen = new Set(m.seen); bus.emit({ e: 'local:places' }); break;
       case 'ways': state.ways = new Set(m.known); bus.emit({ e: 'local:ways', open: m.open ?? null }); break;
       case 'shop': state.shop = m.vendor ? { npc: m.npc, vendor: m.vendor, buyback: m.buyback } : null; bus.emit({ e: 'local:shop' }); break;

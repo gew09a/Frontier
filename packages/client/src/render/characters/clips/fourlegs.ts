@@ -18,16 +18,16 @@ export interface BeastFit {
   tall: number;
 }
 const LENGTH = new Set<Channel>(['rootX', 'rootY', 'rootZ', 'hipX', 'hipY', 'hipZ', 'fRx', 'fRy', 'fRz', 'fLx', 'fLy', 'fLz', 'rx', 'ry', 'rz', 'lx', 'ly', 'lz']);
-function fit<T extends PoseSpec>(f: BeastFit, p: T): T {
+export function fit<T extends PoseSpec>(f: BeastFit, p: T): T {
   const o: Record<string, unknown> = { ...p };
   for (const c in p) { const v = p[c as Channel]; if (LENGTH.has(c as Channel) && c in CH && typeof v === 'number') o[c] = v * f.k; }
   return o as T;
 }
-const maker = (f: BeastFit) => (dur: number, keys: readonly Key[], o?: Parameters<typeof clip>[2]): Clip => clip(dur, keys.map((q) => fit(f, q)), o);
-const still = { t: 0, hipX: 0, hipY: 0, hipZ: 0, hipRx: 0, hipRy: 0, hipRz: 0, spRx: 0, spRy: 0, spRz: 0, chRx: 0, chRy: 0, chRz: 0, hdRx: 0, hdRy: 0, hdRz: 0, jaw: 0 };
+export const maker = (f: BeastFit) => (dur: number, keys: readonly Key[], o?: Parameters<typeof clip>[2]): Clip => clip(dur, keys.map((q) => fit(f, q)), o);
+export const still = { t: 0, hipX: 0, hipY: 0, hipZ: 0, hipRx: 0, hipRy: 0, hipRz: 0, spRx: 0, spRy: 0, spRz: 0, chRx: 0, chRy: 0, chRz: 0, hdRx: 0, hdRy: 0, hdRz: 0, jaw: 0 };
 
 /** Over on its side: struck, front legs fold, the weight goes, one bounce, and the last of the breath. */
-function fall(f: BeastFit, dur: number, side: 1 | -1 = 1): Clip {
+export function fall(f: BeastFit, dur: number, side: 1 | -1 = 1): Clip {
   const lie = { rootRz: 1.5 * side, rootX: (f.tall * 0.62 * side) / f.k, rootY: f.thick / f.k };
   return maker(f)(dur, [
     { ...still, rootRz: 0, rootX: 0, rootY: 0, plant: 1, limp: 0, rx: 0, ry: 0, rz: 0, lx: 0, ly: 0, lz: 0, fRy: 0, fLy: 0, fRz: 0, fLz: 0 },

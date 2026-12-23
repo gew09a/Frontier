@@ -2,7 +2,9 @@ import { runEnemyCasts } from './ai/abilities.ts';
 import { runAuras } from './combat/auras.ts';
 import { runPlayerSwings } from './combat/autoAttack.ts';
 import { runCorpses } from './combat/death.ts';
+import { runCompanions } from './combat/companions.ts';
 import { runImpacts } from './combat/effects.ts';
+import { runFields } from './combat/fields.ts';
 import { runPlayerCasts } from './combat/playerCasts.ts';
 import { runUpkeep } from './combat/resources.ts';
 import { runTelegraphs } from './combat/telegraphs.ts';
@@ -13,6 +15,7 @@ import { runLivingWorld } from '../world/living.ts';
 import { tellQuests } from '../world/questLog.ts';
 import { runGuards } from '../world/townsfolk.ts';
 import { runWays } from '../world/aldermark/ways.ts';
+import { runRealm } from '../world/realm/settle.ts';
 import { runVale } from '../world/vale/folk.ts';
 import { closeCounters } from '../world/vale/talk.ts';
 import { tellTales } from '../world/vale/tales.ts';
@@ -32,12 +35,12 @@ export type System = (zone: Zone) => void;
  * wins the tick; telegraphs are judged right after movement, by where everyone actually is.
  */
 const SYSTEMS: readonly System[] = [
-  runPlayerCommands, runPlayerCasts, runPlayerSwings, runGuards, runImpacts, runAuras, runWaters,
+  runPlayerCommands, runPlayerCasts, runPlayerSwings, runCompanions, runGuards, runImpacts, runFields, runAuras, runWaters,
   runEnemyCasts, runTelegraphs,
   runLife, runSpawner, wakeNeighbourhoods, runEnemyAi, runEnemyMotion,
   runUpkeep, runCorpses,
   // Last: the map changes when everyone has acted, and before anyone is told where things are.
-  runLivingWorld, runVale, runWays, closeBanks, closeCounters, tellQuests, tellTales, runPace, publish,
+  runLivingWorld, runVale, runRealm, runWays, closeBanks, closeCounters, tellQuests, tellTales, runPace, publish,
 ];
 
 /**
