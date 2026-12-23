@@ -14,7 +14,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
   },
   saltgate: {
     name: 'Saltgate', blurb: 'A gate, and no wall. One pays at the gate. Nobody has ever gone round it.', kind: 'town', at: by('sunscar_town'),
-    build: ['cistern', 'statue', 'notice_board', 'market*3', 'guildhall', 'inn', 'store', 'smithy', 'armory', 'storehouse', 'mage_tower', 'mud_house*13', 'wind_tower*3', 'awning*5', 'townhouse*2'], guards: 7, villagers: 11,
+    build: ['cistern', 'statue', 'notice_board', 'market*3', 'guildhall', 'tomb_gate', 'inn', 'store', 'smithy', 'armory', 'storehouse', 'mage_tower', 'mud_house*13', 'wind_tower*3', 'awning*5', 'townhouse*2'], guards: 7, villagers: 11,
   },
   quay: {
     name: 'The Old Quay', blurb: 'Good stone, iron rings, room for thirty boats. The salt cutters keep their boots on it.', kind: 'camp', at: by('sunscar_ruin_4'),
@@ -81,14 +81,14 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   hook_shore: {
     name: 'The Salt Shore', blurb: 'Reeds, lilies, dragonflies. Terribly salt.', levels: [33, 34], at: by('sunscar_harbour_1', { want: 'shore', within: 120 }), r: 165,
-    packs: [{ who: ['frog'], share: 3 }, { who: ['frog', 'frog'], share: 1 }, { who: ['lake_jaw'], share: 2 }, { who: ['officer', 'crossbow'], share: 1 }], every: 39,
+    packs: [{ who: ['frog'], share: 3 }, { who: ['frog', 'frog'], share: 1 }, { who: ['lake_jaw'], share: 4 }, { who: ['officer', 'crossbow'], share: 2 }], every: 37,
   },
   half_buried: {
     name: 'The Half-Buried', blurb: 'Kings\' statues, up to the chin in sand. Some of them look as though they had been told to wait.', levels: [33, 35], at: by('sunscar_ruin_1'), r: 195,
     packs: [{ who: ['doorman'], share: 1 }, { who: ['buried_archer', 'buried_archer'], share: 3 }, { who: ['servant', 'embalmer'], share: 3 }, { who: ['dune_worm'], share: 2 }], every: 42,
   },
   broken_stair: {
-    name: 'The Broken Stair', blurb: 'The way up to the Table, for kings. The Table has been shedding steps ever since.', levels: [34, 35], at: between('forgotten_kings', 'sunscar_landmark_4', 0.62, { want: 'flat', within: 160 }), r: 180,
+    name: 'The Broken Stair', blurb: 'The way up to the Table, for kings. The Table has been shedding steps ever since.', levels: [34, 35], at: between('forgotten_kings', 'sunscar_landmark_4', 0.88, { want: 'flat', within: 140 }), r: 185,
     packs: [{ who: ['table_stone'], share: 3 }, { who: ['mirror_blade', 'mirror_blade'], share: 1 }, { who: ['doorman'], share: 1 }, { who: ['buried_archer', 'servant'], share: 2 }], every: 42,
   },
   kings_table: {
@@ -118,6 +118,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'tomb_road', look: [['tomb_wall', 0, -3], ['obelisk', -4.6, 0], ['obelisk', 4.6, 0], ['rubble', 1.6, 2]], n: 3, who: ['servant', 'buried_archer'] },
   { area: 'dry_wells', look: [['cistern', 0, 0], ['barricade', -4.6, 0, 1.5], ['signpost', 3.4, 2], ['crates', 3, -2.4]], n: 5, who: ['officer', 'crossbow'], things: { well_lid: 1 } },
   { area: 'hook_shore', look: 'jetty', n: 3, who: ['frog', 'frog'], at: by('hook_shore', { want: 'shore' }) },
+  { area: 'hook_shore', look: [['log_pile', 0, 0, 0.6], ['log_pile', 2.6, 1.4, 1.4]], n: 3, who: ['lake_jaw'], at: by('hook_shore', { want: 'shore' }) },
   { area: 'half_buried', look: [['colossus_head', 0, -2], ['tomb_column', -6, 1], ['rubble', 5, 2]], n: 4, who: ['buried_archer', 'embalmer'], things: { statue_belt: 1 } },
   { area: 'broken_stair', look: [['tomb_steps', 0, -4], ['tomb_column', -5, 1], ['tomb_column', 5, 1], ['rubble', 2, 4]], n: 3, who: ['table_stone', 'servant'] },
   { area: 'kings_table', look: 'watch', n: 3, who: ['officer', 'crossbow'] },

@@ -56,5 +56,5 @@ export const VENDORS: Readonly<Record<string, VendorDraft>> = {
   long_awning: { title: 'Under the Awning', goods: ['date_goat', 'flat_bread', 'potion', 'swift'], racks: [{ slots: ['hands', 'feet', 'waist'], ilvl: 32, rarity: 'uncommon' }] },
   storm_glass: { title: 'Storm Glass', goods: ['swift'], racks: [{ slots: ['weapon'], ilvl: 34, rarity: 'uncommon' }, { slots: ['ring', 'trinket'], ilvl: 33, rarity: 'uncommon' }, { slots: ['ring'], ilvl: 34, rarity: 'rare' }] },
   bitter_end: { title: 'The Bitter End', goods: ['date_goat', 'flat_bread', 'potion'] },
-  hild: { title: 'Hild, Hooks and Blades', goods: ['potion', 'bark', 'might'], racks: [{ slots: ['weapon', 'offhand'], ilvl: 34, rarity: 'common' }, { slots: BODY, ilvl: 34, rarity: 'common' }, { slots: ['weapon', 'chest', 'legs'], ilvl: 36, rarity: 'uncommon' }] },
+  gerda: { title: 'Gerda, Hooks and Blades', goods: ['potion', 'bark', 'might'], racks: [{ slots: ['weapon', 'offhand'], ilvl: 34, rarity: 'common' }, { slots: BODY, ilvl: 34, rarity: 'common' }, { slots: ['weapon', 'chest', 'legs'], ilvl: 36, rarity: 'uncommon' }] },
 };

@@ -31,6 +31,13 @@ export const TEMPLE: Readonly<Record<string, TaleDraft>> = {
     done: 'Put that away. Put it away! Do you know what it is? No more do I, but I know the shape of the hole it came out of. It\'s cut over the door of the Measure, in Saltgate. Half a stone, and under it, it says PAID.\n\nMy mother said the wet people stole it. The rain. Everybody\'s mother said so. It\'s the only thing we\'ve ever had off them.\n\nThey\'ve been keeping it for us?',
     goals: [see('Show the stone to Yssa')], pay: { goods: { potion: 3, swift: 2, leaf_crab: 3 } },
   },
+  bread_tin: {
+    level: 32, name: 'There Isn\'t Any Bread', giver: 'yssa', ender: 'sunscar:orru', after: ['keeping_him'], weight: 0.6,
+    text: 'It can\'t stop here with me. I stand at the edge every night with my hand out, do you think that nobody has noticed? I get searched twice a week. They never find anything, only that I\'m damp.\n\nMy uncle Orru has the first well at Last Shade. He\'s a Nine-Fathom, he\'d sooner bite through his own tongue. It\'s down the road, on the dry side, an hour if you don\'t stop to look up. Put it inside your shirt, and ask him for some bread. He\'ll say that there isn\'t any. Say that you\'ll wait.',
+    wait: 'And put your hand over the cup when he gives you one. Flat. You\'ll see everybody do it.',
+    done: 'There isn\'t any bread.\n\nGive me that. Don\'t look at the door, look at me, we\'re having words about the price of flour. This tin has been in the family for as long as the name has. See? It goes in like an egg. I always thought that was a funny shape for a loaf.\n\nIt had better go to my aunt Ume in Saltgate, she washes sheets, and she\'s the only one of us who\'s mad enough. I\'ll send it up with the baker. You haven\'t been here. Have you drunk?',
+    goals: [see('Ask Orru for some bread')], pay: { goods: { potion: 2, swift: 2 } },
+  },
   // ── For when the doors are open. Nothing above waits for these. ──
   down_the_stair: {
     level: 31, name: 'Go By Her, If You Can', giver: 'short_vigil', after: ['cloth'], hard: true, group: 3, weight: 1.7,
