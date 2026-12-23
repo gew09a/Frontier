@@ -42,7 +42,7 @@ export function fxFor(abil: string): AbilityFx | undefined {
   let fx = PLAYER_FX[abil] ?? ENEMY_FX[abil] ?? VALE_FX[abil];
   if (!fx && def) {
     // An author may give one of the shared abilities another name and other numbers: it is told by what it is built from.
-    const of = ('like' in def ? def.like : undefined) ?? abil;
+    const of = (def as { like?: string }).like ?? abil;
     const land = landOf(def as Parameters<typeof landOf>[0]);
     fx = { ...fallback(def), ...(land ? { land } : {}), ...REALM_FX[of] };
   }

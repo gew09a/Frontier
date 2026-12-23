@@ -7,6 +7,7 @@ import { consider } from '../../logic/levels.ts';
 import type { Tracking } from '../../tracking.ts';
 import type { Part, Ui } from '../../ui.ts';
 import { REGION_N, type Chart } from './chart.ts';
+import { createDoings } from './doings.ts';
 import { createVisited } from './visited.ts';
 
 /** Metres along a side of the land, and of a pixel of its picture. */
@@ -45,6 +46,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   const tools = div('land__tools', view);
   const tool = (text: string, label: string, fn: () => void): void => { const b = h('button', 'land__tool', tools, { type: 'button', 'aria-label': label, text }); keepFocusOut(b); b.addEventListener('click', fn); };
   tool('+', 'Closer', () => zoom(1.5)); tool('−', 'Further', () => zoom(1 / 1.5)); tool('◎', 'Where I am', () => { k = Math.max(k, 0.16); centre(); place(); });
+  const doings = createDoings(ui, tracking, sheet, fog, view, (r) => visited.has(r), (x, z) => { cx = x; cz = z; k = Math.max(k, 0.3); moved = true; });
   const title = div('land__title', side), band = div('land__band', side), blurb = div('mp__blurb', side), list = div('land__list', side);
 
   // ── The view: a point of the land in the middle, and how close one looks ──
@@ -57,6 +59,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   const zoom = (by: number, px = VIEW_W / 2, py = VIEW_H / 2): void => { const x = cx + (px - VIEW_W / 2) / k, z = cz + (py - VIEW_H / 2) / k; k *= by; k = Math.max(LEAST, Math.min(MOST, k)); cx = x - (px - VIEW_W / 2) / k; cz = z - (py - VIEW_H / 2) / k; moved = true; };
   const place = (): void => {
     clamp(); moved = false;
+    doings.place(k, toX, toY);
     sheet.style.transform = `translate(${toX(B.minX).toFixed(1)}px,${toY(B.minZ).toFixed(1)}px) scale(${(k * PX).toFixed(5)})`;
     const inside = (x: number, y: number): boolean => x > -60 && y > -40 && x < VIEW_W + 60 && y < VIEW_H + 40;
     for (const l of labels) { const x = toX(l.x), y = toY(l.z); l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${Math.min(1.7, 0.78 + k * 2.4).toFixed(2)})`; l.el.classList.toggle('is-out', !inside(x, y)); l.el.style.opacity = k > 0.36 ? '0.35' : ''; }
@@ -137,6 +140,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     blurb.textContent = !r ? 'Nobody has charted it, and few who tried came back to say why.' : known ? r.blurb : 'You have not been there. The paper is blank, and whoever sold it to you was honest about that.';
     list.replaceChildren();
     if (!r || !known) return;
+    doings.side(list, id!);
     for (const [kind, head] of [['capital', ''], ['town', ''], ['harbour', ''], ['village', 'Villages'], ['dungeon', 'Places people do not come back from'], ['landmark', 'Worth the walk']] as const) {
       const all = contSites().filter((s) => s.region === id && s.kind === kind);
       if (!all.length) continue;
@@ -145,16 +149,20 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     }
   };
 
-  let turn = NaN, nextLook = 0;
+  for (const e of ['local:tales', 'local:places', 'local:ways', 'level'] as const) ui.on(e, () => { stale = true; });
+
+  let turn = NaN, nextLook = 0, followed = tracking.followed;
   return {
     update(_dt, now) {
       const me = state.me;
       if (!me || state.zone !== 'continent') { if (win.open) ui.windows.toggle('land', false); return; }
       if (now > nextLook) { nextLook = now + 1000; if (visited.step(me.name || 'me', me.x, me.z, state.ways)) stale = true; }
       if (!win.open) return;
+      if (tracking.followed !== followed) { followed = tracking.followed; stale = true; }
       if (stale) {
         stale = false; moved = true; shown = '';
         drawFog();
+        doings.redraw();
         for (const l of labels) { const known = visited.has(l.id), [lo, hi] = REGIONS[l.id].levels; l.el.classList.toggle('is-blank', !known); l.band.textContent = `${lo}–${hi}`; l.band.className = `land__levels con-${consider(lo, me.level)}`; }
         for (const m of marks) m.el.classList.toggle('is-known', state.ways.has(m.s.id));
       }

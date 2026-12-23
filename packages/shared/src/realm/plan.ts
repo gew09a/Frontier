@@ -11,7 +11,7 @@ import { bookOf } from './books.ts';
 import { piecesOf, roomOf } from './camps.ts';
 import type { At, CampLook, Want } from './draft.ts';
 import { dry, fits, landKey, seek, siteNamed, sitesOf, surveyOf, unevenness, wants, type Spot } from './ground.ts';
-import { layOutHub, sizeOf, type Door, type HubPlan } from './hubs.ts';
+import { HUB_R, layOutHub, sizeOf, type Door, type HubPlan } from './hubs.ts';
 import type { RealmId } from './ids.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
 import type { PlaceId } from './tale.ts';
@@ -116,7 +116,7 @@ function settle(book: RegionContent): RegionPlan {
 
   // ── Hubs, then areas: an area may lie by a hub, and a hub by an area ──
   for (const [name, h] of Object.entries(draft.hubs)) {
-    const id: RealmId = `${region}:${name}`, spot = find.find(h.at), site = find.site(h.at.by), exact = site && Math.hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: { town: 60, village: 40, camp: 18 }[h.kind] }, plan = layOutHub(id, h, exact);
+    const id: RealmId = `${region}:${name}`, spot = find.find(h.at), site = find.site(h.at.by), exact = site && Math.hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: HUB_R[h.kind] }, plan = layOutHub(id, h, exact);
     places.set(id, { row: book.places[id]!, outline: { ...outlineOf(id, plan.square, plan.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan });
     structures.push(...plan.structures); guards.push(...plan.guards); villagers.push(...plan.villagers);
     if (exact.id === id) sites.push({ id, kind: h.kind === 'camp' ? 'camp' : 'village', region, x: plan.square.x, z: plan.square.z, yaw: plan.stone.yaw, r: Math.round(plan.r), name: h.name });
@@ -124,7 +124,7 @@ function settle(book: RegionContent): RegionPlan {
     if (plan.chest) chests.push(plan.chest);
     wakes.push(plan.wake); safe.push({ ...plan.square, r: plan.r + 7, town: true });
     // In a town nothing grows but what was planted. In a village trees stand between the houses.
-    clear(plan.square.x, plan.square.z, h.kind === 'town' ? plan.r + 3 : 14, plan.r + 12);
+    clear(plan.square.x, plan.square.z, h.kind === 'town' || h.kind === 'city' ? plan.r + 3 : 14, plan.r + 12);
     for (const s of plan.structures) { const f = sizeOf(s.kind, s.s); clearings.push({ x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 2 }); }
     if (plan.doors.size === 0) complain(`hub "${name}": nothing could be built there`);
     for (const want of new Set(h.build)) { const [kind, n = '1'] = want.split('*'), have = plan.structures.filter((s) => s.kind === kind).length; if (have < Number(n)) complain(`hub "${name}": room for ${have} of ${n} ${kind}`); }

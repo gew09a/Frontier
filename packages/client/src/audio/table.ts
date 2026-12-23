@@ -86,7 +86,7 @@ export const schoolHit = (s: School): SoundName | null => SCHOOL_HIT[s];
 /** New abilities get a voice from their school and tier until someone gives them their own. */
 export function soundsFor(abil: string | null, def: AbilityDef | null): AbilitySound {
   if (abil === null || !def) return NONE;
-  const own = ABILITY_SOUNDS[abil] ?? ABILITY_SOUNDS[('like' in def ? def.like : undefined) ?? ''];
+  const own = ABILITY_SOUNDS[abil] ?? ABILITY_SOUNDS[(def as { like?: string }).like ?? ''];
   if (own) return own;
   const magic = def.school !== 'physical', hit = schoolHit(def.school);
   if (!magic) return def.projectileSpeed > 0 ? ABILITY_SOUNDS.quick_shot! : GENERIC_SWING;
