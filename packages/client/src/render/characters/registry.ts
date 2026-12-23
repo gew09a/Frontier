@@ -18,6 +18,7 @@ import { elder, guard, merchant, supplies, villager, wanderer } from './bodies/n
 import { campBrazier, campTent, siegeEngine, storehouseChest, supplyCrate, travelStone, warStandard } from './bodies/objects.ts';
 import { BEASTS } from './registryBeasts.ts';
 import { ranger } from './bodies/ranger.ts';
+import { REALM_THINGS } from './bodies/realmThings.ts';
 import { skirmisher } from './bodies/skirmisher.ts';
 import { silkmother, spiderling, spinner } from './bodies/spiders.ts';
 import { eggSac, fishingNet, lostHen, moonpetal, powderKeg, restlessGrave, seedSack, stolenCrate, wolfSnare } from './bodies/things.ts';
@@ -35,7 +36,7 @@ const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   folk_farmer: Out.farmer, folk_farmwife: Out.farmwife, folk_trapper: Out.trapper, folk_fisher: Out.fisher, folk_miner: Out.miner, folk_warden: Out.warden, folk_corporal: Out.corporal, folk_monk: Out.monk, folk_peddler: Out.peddler, folk_carter: Out.carter,
   seed_sack: seedSack, lost_hen: lostHen, wolf_snare: wolfSnare, fishing_net: fishingNet, powder_keg: powderKeg, moonpetal, egg_sac: eggSac, stolen_crate: stolenCrate, restless_grave: restlessGrave,
   supply_crate: supplyCrate, storehouse_chest: storehouseChest, siege_engine: siegeEngine, war_standard: warStandard, war_tent: campTent, ember_brazier: campBrazier, waystone: travelStone,
-  ...BEASTS,
+  ...BEASTS, ...REALM_THINGS,
 };
 export const KNOWN_CHARACTERS: readonly string[] = Object.keys(DEFS);
 
