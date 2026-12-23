@@ -79,7 +79,7 @@ const THANKS = ['Is it out? Is it really out?', 'I am going home. Nobody is to c
 function letOut(w: War, h: Hold): void {
   const { zone } = w, l = h.layout;
   if (!l) return;
-  l.people.filter((q) => q.role === 'prisoner').slice(0, 6).forEach((q, i) => {
+  l.people.filter((q) => q.kind === 'prisoner' || q.kind === 'worker').slice(0, 7).forEach((q, i) => {
     const g = l.gates[0], e = createNpc(zone.nextId(), 'person', 'Prisoner', null, q.x, q.z, q.yaw, zone.collision, { body: q.look });
     e.hold = { hold: h.def.id, job: 'prisoner' };
     addEntity(zone, e);
