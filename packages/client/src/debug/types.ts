@@ -113,6 +113,8 @@ export interface GameDebug {
    */
   freezeOn(event: ClientEvent['e'] | null, abil?: string, afterMs?: number): void;
   quality(q: 'auto' | 'low' | 'high'): void;
+  /** Hold the picture, with everybody in it or with nobody but me: the two compared show how well creatures stand out. null: go on. */
+  still(beings: boolean | null): void;
   resetNetStats(): void;
   /** Where an entity's chest is on screen, in CSS pixels; null when off screen. */
   screenPos(id: number): { x: number; y: number } | null;

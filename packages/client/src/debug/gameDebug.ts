@@ -134,6 +134,10 @@ export function installGameDebug(game: Game): GameDebug {
     get frozen() { return game.frozen; },
     freezeOn(e, abil, afterMs = 0) { armed = e ? { e, abil, afterMs } : null; if (!e) game.freeze(false); },
     quality(q) { renderer.setQuality(q); },
+    still(beings) {
+      game.freeze(beings !== null);
+      for (const e of state.entities.values()) if (!e.isSelf && e.view) e.view.object.visible = beings !== false;
+    },
     resetNetStats() { prediction.resetStats(); },
     screenPos(id) {
       const e = state.entities.get(id);

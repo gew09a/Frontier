@@ -1,6 +1,6 @@
 import {
   CARRY_SPEED, CLASSES, FLYING, ON_FOOT, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, emptyGear, enemyStats, playerStats, plainBuild, untaughtKnown, talentMods, visibleGear, xpToNext, NO_TALENTS, defaultBar,
-  type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type FindDef, type FixtureDef, type InteractableId, type InventoryState, type MobAffix,
+  type AuraMods, type Doing, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type FindDef, type FixtureDef, type InteractableId, type InventoryState, type MobAffix,
   type PlaceId, type Build, type ItemInstance, type Talents, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type WornGear, type ZoneId,
 } from '@frontier/shared';
 import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
@@ -351,7 +351,7 @@ const tidy = (v: number): number => Math.round(v * 10_000) / 10_000;
 /** What only some have. Shared objects, because snapshots compare them by reference. */
 function metaOf(e: Entity): EntityFull['meta'] {
   const old = e.wire.meta;
-  if (e.kind === 'enemy') return e.affix !== null ? AFFIX_META[e.affix] : old ? NO_META : undefined;
+  if (e.kind === 'enemy') { const doing = e.state === 'idle' ? e.ai.doing : null; return e.affix !== null || doing !== null ? enemyMeta(e.affix, doing) : old ? NO_META : undefined; }
   if (e.kind === 'player') return e.mount !== null ? riding(e.mount) : e.carrying !== null ? CARRYING : old ? EMPTY_HANDED : undefined;
   return old;
 }
@@ -366,5 +366,11 @@ function riding(mount: string): { mount: string } {
   if (!m) RIDING.set(mount, m = { mount });
   return m;
 }
-const AFFIX_META: Readonly<Record<MobAffix, { affix: MobAffix }>> = { swift: { affix: 'swift' }, burning: { affix: 'burning' }, armored: { affix: 'armored' }, frenzied: { affix: 'frenzied' } };
+const ENEMY_META = new Map<string, { affix?: MobAffix; doing?: Doing }>();
+function enemyMeta(affix: MobAffix | null, doing: Doing | null): { affix?: MobAffix; doing?: Doing } {
+  const key = `${affix}:${doing}`;
+  let m = ENEMY_META.get(key);
+  if (!m) ENEMY_META.set(key, m = { ...(affix ? { affix } : {}), ...(doing ? { doing } : {}) });
+  return m;
+}
 const NO_META = {};

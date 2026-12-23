@@ -1,4 +1,5 @@
 import { runEnemyCasts } from './ai/abilities.ts';
+import { runHunts } from './ai/hunt.ts';
 import { runAuras } from './combat/auras.ts';
 import { runPlayerSwings } from './combat/autoAttack.ts';
 import { runCorpses } from './combat/death.ts';
@@ -43,7 +44,7 @@ export type System = (zone: Zone) => void;
 const SYSTEMS: readonly System[] = [
   runPlayerCommands, runPlayerCasts, runPlayerSwings, runCompanions, runGuards, runImpacts, runFields, runAuras, runWaters,
   runEnemyCasts, runTelegraphs,
-  runLife, runSpawner, wakeNeighbourhoods, runEnemyAi, runEnemyMotion,
+  runLife, runSpawner, wakeNeighbourhoods, runHunts, runEnemyAi, runEnemyMotion,
   runUpkeep, runCorpses,
   // Last: the map changes when everyone has acted, and before anyone is told where things are.
   runLivingWorld, runVale, runRealm, runFinds, runWays, runTownsfolk, runScouts, runTowns, runHoldFolk, runWar, runDungeon, closeBanks, closeCounters, tellQuests, tellTales, runPace, publish,

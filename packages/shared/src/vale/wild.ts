@@ -4,7 +4,7 @@ import { collisionOf } from './collision.ts';
 import type { EnemySpawn } from '../zones.ts';
 import { VALE_PEOPLE, VALE_PERSON_IDS, VALE_RESPAWNS } from './people.ts';
 import type { ValeThingId } from './things.ts';
-import { AREAS, NORTHWATCH_SAFE, QUARRY, TOWN, VALE_BOUNDS, areaAt, areaEdge, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
+import { AREAS, NORTHWATCH_SAFE, QUARRY, TOWN, VALE_BOUNDS, VALE_ROADS, areaAt, areaEdge, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
 /** What roams Briarvale, and the things quests send people to. Seeded: the same on every start. */
 
@@ -141,18 +141,48 @@ export function valeSpawns(): readonly ValeSpawn[] {
     });
     camp++;
   }
+  // Along the roads: nobody walks far without somebody to fight, and one sees them before they see him. Now on this side, now on that.
+  for (const [r, road] of VALE_ROADS.entries()) for (let i = 1, gone = 0, next = ROADSIDE.every * 0.5, side = r % 2 ? 1 : -1; i < road.points.length; i++) {
+    const a = road.points[i - 1]!, b = road.points[i]!, len = Math.hypot(b.x - a.x, b.z - a.z);
+    for (; next <= gone + len; next += ROADSIDE.every) {
+      const t = (next - gone) / len, nx = (b.z - a.z) / len, nz = (a.x - b.x) / len;
+      for (let k = 0; k < 10; k++) {
+        // Ten tries: this side first, then the other, a little further up or down the road each time.
+        const s = side * (k % 2 ? -1 : 1), off = road.half + ROADSIDE.from + rng() * (ROADSIDE.to - ROADSIDE.from), slip = (rng() - 0.5) * 10, x = a.x + (b.x - a.x) * t + nx * s * off + nz * -slip, z = a.z + (b.z - a.z) * t + nz * s * off + nx * slip;
+        if (!open(x, z) || valeRoadDistance(x, z) < ROADSIDE.from || taken.some((o) => Math.hypot(o.x - x, o.z - z) < Math.max(o.gap - 1, ROADSIDE.gap))) continue;
+        const who = wayside(x, z, rng());
+        taken.push({ x, z, gap: ROADSIDE.gap });
+        who.who.forEach((enemy, m) => { const p = collisionOf().settle(x + m * 2.1, z + m * 0.8, 0.8); out.push({ enemy, x: p.x, z: p.z, roam: 5, level: who.level, area: areaAt(x, z), camp }); });
+        camp++; side = -side;
+        break;
+      }
+    }
+    gone += len;
+  }
   // Open country: something to meet on the way, one at a time, and tougher the further north.
   for (let i = 0; i < 1600 && taken.length < WILD_UNTIL; i++) {
     const b = VALE_BOUNDS, x = b.minX + 40 + rng() * (b.maxX - b.minX - 80), z = b.minZ + 40 + rng() * (b.maxZ - b.minZ - 80), pick = rng();
     if (areaAt(x, z) || !peaceful(x, z) || valeRoadDistance(x, z) < 9 || lakeAt(x, z) < 1.5 || quarryDistance(x, z) < 26 || taken.some((o) => Math.hypot(o.x - x, o.z - z) < 24) || !collisionOf().free(x, z, 1.4)) continue;
-    const home = Math.hypot(x - TOWN.x, z - TOWN.z), level = home < 100 ? 1 : z > 30 ? 2 : z > -70 ? 3 : 4;
+    const level = wildLevel(x, z);
     taken.push({ x, z, gap: 24 });
     out.push({ enemy: level <= 2 ? (pick < 0.6 ? 'boar' : 'wolf') : pick < 0.25 ? 'bear' : pick < 0.6 ? 'boar' : 'wolf', x, z, roam: 7, level, area: null, camp: camp++ });
   }
   return spawns = out;
 }
+/** Every so many metres of road somebody, this far from its edge: out of earshot of whoever stays on it. */
+const ROADSIDE = { every: 24, from: 8.5, to: 15, gap: 14 } as const;
+const open = (x: number, z: number): boolean => x > VALE_BOUNDS.minX + 14 && x < VALE_BOUNDS.maxX - 14 && z > VALE_BOUNDS.minZ + 14 && z < VALE_BOUNDS.maxZ - 14 && peaceful(x, z) && lakeAt(x, z) > 1.12 && quarryDistance(x, z) > QUARRY.rim + 5 && keepDistance(x, z) > 7 && collisionOf().free(x, z, 1.4);
+/** How strong something is that belongs to no place. */
+const wildLevel = (x: number, z: number): number => (Math.hypot(x - TOWN.x, z - TOWN.z) < 100 ? 1 : z > 30 ? 2 : z > -70 ? 3 : z > -170 ? 4 : 5);
+/** Who stands by the road there: the people of the place it leads through, at their weakest; elsewhere what lives in the open. */
+function wayside(x: number, z: number, dice: number): { who: readonly EnemyId[]; level: number } {
+  const area = areaAt(x, z), here = area === null ? [] : PACKS.filter((p) => p.area === area && p.who.length < 3);
+  if (here.length > 0) return here[Math.floor(dice * Math.min(2, here.length))]!;
+  const level = wildLevel(x, z);
+  return { who: level <= 2 ? [dice < 0.65 ? 'boar' : 'wolf'] : dice < 0.4 ? ['boar'] : ['road_wolf'], level };
+}
 /** Groups in all, wild ones included. */
-const WILD_UNTIL = 330;
+const WILD_UNTIL = 400;
 
 // ── Things for quests ───────────────────────────────────────────────────────────
 

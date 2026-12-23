@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ABILITIES, AURAS, ENEMY_ABILITIES, FLYING, WORLD_ABILITIES, hashString, type AbilityDef, type School } from '@frontier/shared';
+import { ABILITIES, AURAS, ENEMY_ABILITIES, FLYING, WORLD_ABILITIES, hashString, isDoing, type AbilityDef, type School } from '@frontier/shared';
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { mountUp, type Mounted } from '../render/characters/mounted.ts';
@@ -124,6 +124,8 @@ export function createActors(d: ActorsDeps): Actors {
     let stunned = false;
     for (const a of e.auras) if (AURAS[a.id]?.stun) stunned = true;
     if (stunned !== e.shownStun) { e.shownStun = stunned; v.setStunned(stunned); }
+    const doing = e.state === 'idle' && isDoing(e.meta.doing) ? e.meta.doing : null;
+    if (doing !== e.shownDoing) { e.shownDoing = doing; v.setDoing(doing); }
     const carrying = e.isSelf ? state.quests.carrying !== null : e.meta.carrying === true;
     if (carrying !== e.shownCarry) { e.shownCarry = carrying; v.setCarrying?.(carrying); }
     // The server sends the whole outfit anew when any of it changes, so comparing the object is enough.

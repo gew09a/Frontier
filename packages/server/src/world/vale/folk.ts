@@ -1,5 +1,5 @@
 import {
-  AREAS, NORTHWATCH_SAFE, THINGS, TOWN, VALE_PEOPLE, VALE_PERSON_IDS, VALE_GUARDS, VALE_RESPAWNS, VALE_VILLAGERS, areaAt, hashString, mulberry32, valeThings, type AreaId,
+  AREAS, NORTHWATCH_SAFE, THINGS, TOWN, VALE_PEOPLE, VALE_PERSON_IDS, VALE_GUARDS, VALE_RESPAWNS, VALE_VILLAGERS, areaAt, hashString, lakeAt, mulberry32, valeThings, type AreaId,
 } from '@frontier/shared';
 import { grantXp } from '../../sim/combat/progression.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
@@ -10,7 +10,7 @@ import { watch } from '../townsfolk.ts';
 import { creditPlaces } from './tales.ts';
 
 /** Fills Briarvale with people and things, and keeps it going. */
-export interface ValeLife { guards: readonly NpcEntity[]; things: readonly NpcEntity[] }
+export interface ValeLife { guards: readonly NpcEntity[]; things: readonly NpcEntity[]; /** Where one gets wet feet. */ wet(x: number, z: number): boolean }
 
 /** Around places where the dead wake up outside of town: enemies stop at the edge. */
 const CAMP_SAFE = 9;
@@ -29,7 +29,7 @@ export function settleVale(zone: Zone): void {
   // The chest stands before the storehouse door.
   add(createNpc(zone.nextId(), 'storehouse_chest', 'Storehouse', null, TOWN.x + 13.4, TOWN.z + 16.6, Math.PI, collision));
   const things = valeThings().map((t) => add(createNpc(zone.nextId(), 'thing', THINGS[t.id].name, null, t.x, t.z, t.yaw, collision, { thing: THINGS[t.id] })));
-  zone.vale = { guards, things };
+  zone.vale = { guards, things, wet: (x, z) => lakeAt(x, z) < 0.97 };
   // What tales set going: a place to hold, somebody to walk with, a patrol on its round.
   zone.realm = { away: new Set(), scenes: [] };
 }

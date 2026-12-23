@@ -1,3 +1,4 @@
+import type { Doing } from '@frontier/shared';
 import type { EnemyEntity } from '../entities.ts';
 import type { Zone } from '../zone.ts';
 
@@ -10,7 +11,7 @@ import type { Zone } from '../zone.ts';
  *   idle ⇄ march → alert
  *                    any of these → evade → idle
  */
-export type AiStateId = 'idle' | 'roam' | 'march' | 'alert' | 'chase' | 'attack' | 'cast' | 'evade';
+export type AiStateId = 'idle' | 'roam' | 'march' | 'alert' | 'chase' | 'attack' | 'cast' | 'evade' | /** After another animal, or away from one (see hunt.ts). */ 'hunt' | 'flee';
 
 export interface EnemyAi {
   state: AiStateId;
@@ -47,6 +48,11 @@ export interface EnemyAi {
   provokedAt: number;
   /** Ranged only: no stepping back before this time, so melee players are not kited forever. */
   nextRetreatAt: number;
+  /** What it is busy with while nobody disturbs it (see pastime.ts), and how many such things it has begun. */
+  doing: Doing | null;
+  pastimes: number;
+  /** What it does as soon as it stands still, whatever the dice say. */
+  errand: { doing: Doing; until: number; yaw: number } | null;
 }
 
 /** The part of a damaged town that is not safe any more: a ring around the centre. */
@@ -79,7 +85,7 @@ export function createEnemyAi(yaw: number): EnemyAi {
   return {
     state: 'idle', since: -1, until: 0, goalX: 0, goalZ: 0, wishX: 0, wishZ: 0, wishPace: 0, pace: 0,
     lookYaw: yaw, nextLookAt: 0, rush: 0, reachedAt: 0, side: 0, bestDist: 0, bestAt: 0,
-    reactAt: 0, usefulAt: 0, provokedAt: 0, drift: 0, nextDriftAt: 0, nextRetreatAt: 0,
+    reactAt: 0, usefulAt: 0, provokedAt: 0, drift: 0, nextDriftAt: 0, nextRetreatAt: 0, doing: null, pastimes: 0, errand: null,
   };
 }
 

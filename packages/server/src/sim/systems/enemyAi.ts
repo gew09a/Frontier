@@ -1,5 +1,6 @@
 import { evadeState } from '../ai/evade.ts';
 import { alertState, attackState, castState, chaseState } from '../ai/fight.ts';
+import { fleeState, huntState } from '../ai/hunt.ts';
 import { marchState } from '../ai/march.ts';
 import { lookForPrey } from '../ai/senses.ts';
 import { stopMoving, type AiState, type AiStateId } from '../ai/types.ts';
@@ -10,11 +11,12 @@ import type { Zone } from '../zone.ts';
 import { isAsleep } from './sleep.ts';
 
 const STATES: Readonly<Record<AiStateId, AiState>> = {
-  idle: idleState, roam: roamState, march: marchState, alert: alertState, chase: chaseState, attack: attackState, cast: castState, evade: evadeState,
+  idle: idleState, roam: roamState, march: marchState, alert: alertState, chase: chaseState, attack: attackState, cast: castState, evade: evadeState, hunt: huntState, flee: fleeState,
 };
 
 export function setAiState(zone: Zone, e: EnemyEntity, next: AiStateId): void {
   e.ai.state = next;
+  if (next !== 'idle') e.ai.doing = null;
   e.ai.since = zone.now;
   STATES[next].enter(zone, e);
 }
@@ -35,7 +37,7 @@ function think(zone: Zone, e: EnemyEntity): void {
   }
   // Newly spawned, or a state was requested from outside (pull, summon).
   if (e.ai.since < 0) setAiState(zone, e, e.ai.state);
-  if (e.ai.state === 'idle' || e.ai.state === 'roam' || e.ai.state === 'march') lookForPrey(zone, e);
+  if (e.ai.state === 'idle' || e.ai.state === 'roam' || e.ai.state === 'march' || e.ai.state === 'hunt') lookForPrey(zone, e);
   if (e.ai.since < 0) setAiState(zone, e, e.ai.state);
   // A script may have other plans for it.
   if (e.post?.boss !== undefined && zone.dungeon?.command(e)) return;
