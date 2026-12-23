@@ -35,7 +35,7 @@ Bodies of their own: levy, pike, firepot boy, ganger (`bodies/host/soldiers.ts`)
 
 ## From afar
 
-`client/src/render/env/continent/war/`. `feed.ts` shows the holds (`showHolds(defs, stateOf)`, then `changed(id)`). `skyline.ts` draws, in one call, a column of smoke over every hold the Host has and a light at its foot by night; a freed hold has neither, so the sky over a country says who has it. The Kiln's plume is 2.7 km high, because the mountains hide the lowest 1.1 to 1.6 km of it from the Highmarch's towns; it feels only a third of the haze, and the Kiln's towers are drawn up to 5 km away, where buildings otherwise end at 1.7.
+`client/src/render/env/continent/war/`. `feed.ts` shows the holds (`showHolds(defs, stateOf)`, then `changed(id)`). `skyline.ts` draws, in one call, a column of smoke over every hold the Host has and a light at its foot by night; a freed hold has neither, so the sky over a country says who has it. The Kiln's plume is 2.7 km high, because the mountains hide the lowest 1.1 to 1.6 km of it from the Highmarch's towns; it feels only a third of the haze, and the Kiln's towers are drawn up to 5 km away, where buildings otherwise end at 1.7. The clouds over Stormcrown lie exactly between it and the Highmarch, so for an eye below them the plume is drawn in front of the clouds, and what mountains hide of it is worked out from the land (`uRidge`, one of 16 directions in every picture). All other smoke dissolves where it reaches the clouds.
 
 Cost, in the real client at the gate: a stronghold (Tallow Keep) 213 draw calls and 681k triangles on `low`, 261 and 745k on `high`; a town (Wethercross) 210 and 704k, 264 and 806k.
 

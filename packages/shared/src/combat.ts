@@ -44,14 +44,15 @@ const ANSWER_FROM = 10;
 /** Per level above that: of health, and of power. Players hit harder, but get hurt for the same share of their health. */
 const ANSWER_HP = 0.03, ANSWER_POWER = 0.008;
 /**
- * Fights with ordinary enemies also grow a little on purpose: from five seconds at 10 to about seven from 20 on, because
- * a bar with twelve things on it wants time to be used. Elites and bosses are long enough as they are.
+ * Ordinary enemies come in twos and threes, so their line is flatter: one of them takes as long at 50 as at 8 (five seconds with everything on the bar, seven to ten with the plain kit) and costs
+ * about as much of one's health, and somebody careful walks away from two. Elites and bosses stand alone and get all of it.
+ * Measured with tests/bots/realmBalance.ts; asserted in packages/server/test/fightLength.test.ts.
  */
-const LINGER = 0.36, LINGER_OVER = 10;
+const MANY_HP = 0.024, MANY_EASE = 0.1, MANY_EASE_OVER = 5, MANY_POWER = 0.001;
 export function enemyAnswer(level: number, rank: EnemyDef['rank'] = 'normal'): { hp: number; power: number } {
-  const l = Math.max(0, level - ANSWER_FROM), linger = rank === 'normal' ? LINGER * Math.min(1, l / LINGER_OVER) : 0;
-  // What takes longer to fall must not hurt longer as well: half of it is taken back from its blows.
-  return { hp: (1 + ANSWER_HP * l) * (1 + linger), power: (1 + ANSWER_POWER * l) / (1 + linger / 2) };
+  const l = Math.max(0, level - ANSWER_FROM);
+  if (rank === 'normal') return { hp: 1 + MANY_HP * l, power: 1 - MANY_EASE * Math.min(1, l / MANY_EASE_OVER) - MANY_POWER * Math.max(0, l - MANY_EASE_OVER) };
+  return { hp: 1 + ANSWER_HP * l, power: 1 + ANSWER_POWER * l };
 }
 
 export function enemyStats(def: EnemyDef, level: number): CombatStats {

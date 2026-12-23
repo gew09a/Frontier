@@ -18,7 +18,7 @@ He has said: work-in-progress decisions are ours until he reviews. Do not ask hi
 - `MAX_LEVEL` is 50. Talent points: one per level from level 5 on, 46 at the cap.
 - Briarvale stays for levels 1 to 8, its feel and its balance tests stay as they are.
 - A full set of uncommon gear at item level L is worth about what the old three pieces (weapon, armour, trinket) were at L. More slots spread the budget, they do not multiply it.
-- A finished talent build is worth +35 to 45 % output or survival at level 50, growing evenly from level 5. `enemyStats` answers with the same factor above level 10, so a fight of equals takes as long at 45 as at 5: 6 to 9 seconds for a normal enemy, alone.
+- A finished talent build is worth +35 to 45 % output or survival at level 50, growing evenly from level 5. `enemyStats` answers with the same factor above level 10, so a fight of equals takes as long at 45 as at 5: 5 to 9 seconds for a normal enemy, alone.
 - Party: up to 5. Raids later.
 
 ## The continent: the Aldermark
