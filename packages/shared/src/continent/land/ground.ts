@@ -31,25 +31,38 @@ export function createGround(data: LandData): Ground {
   const nearRiver = indexLines(riv, (h) => h + BANK), nearRoad = indexLines(roads, (h) => h + 40);
   const tex = meta.biomes.map((b) => TEXTURE[b]), rough = Float32Array.from(tex, (t) => t.rough), rock = Float32Array.from(tex, (t) => t.rock), tuft = Float32Array.from(tex, (t) => t.tuft), ripple = Float32Array.from(tex, (t) => t.ripple);
 
-  /** Smooth between the corners of the map, and through them (Catmull and Rom). */
+  // Bound here once: these run thousands of times for every tile, and an import costs a call to look up in some loaders.
+  const sway = swell, soft = smooth, nearest = nearestLine;
+
+  /** Smooth between the corners of the map, and through them (Catmull and Rom). Written out: a function in here would be made anew for every point. */
   function base(x: number, z: number): number {
-    let gx = (x + HALF_M) / hc, gz = (z + HALF_M) / hc; gx = gx < 0 ? 0 : gx > hn - 1 ? hn - 1 : gx; gz = gz < 0 ? 0 : gz > hn - 1 ? hn - 1 : gz;
+    let gx = (x + HALF_M) / hc, gz = (z + HALF_M) / hc; const last = hn - 1; gx = gx < 0 ? 0 : gx > last ? last : gx; gz = gz < 0 ? 0 : gz > last ? last : gz;
     let c = Math.floor(gx), r = Math.floor(gz); if (c > hn - 2) c = hn - 2; if (r > hn - 2) r = hn - 2;
-    const u = gx - c, v = gz - r, c0 = c > 0 ? c - 1 : 0, c3 = c < hn - 2 ? c + 2 : hn - 1, u2 = u * u, u3 = u2 * u, a0 = 0.5 * (2 * u2 - u - u3), a1 = 0.5 * (2 - 5 * u2 + 3 * u3), a2 = 0.5 * (u + 4 * u2 - 3 * u3), a3 = 0.5 * (u3 - u2);
-    const row = (q: number): number => { const o = q * hn; return a0 * H[o + c0]! + a1 * H[o + c]! + a2 * H[o + c + 1]! + a3 * H[o + c3]!; };
-    const v2 = v * v, v3 = v2 * v;
-    return low + step * (0.5 * (2 * v2 - v - v3) * row(r > 0 ? r - 1 : 0) + 0.5 * (2 - 5 * v2 + 3 * v3) * row(r) + 0.5 * (v + 4 * v2 - 3 * v3) * row(r + 1) + 0.5 * (v3 - v2) * row(r < hn - 2 ? r + 2 : hn - 1));
+    const u = gx - c, v = gz - r, c0 = c > 0 ? c - 1 : 0, c2 = c + 1, c3 = c < hn - 2 ? c + 2 : last, u2 = u * u, u3 = u2 * u, a0 = 2 * u2 - u - u3, a1 = 2 - 5 * u2 + 3 * u3, a2 = u + 4 * u2 - 3 * u3, a3 = u3 - u2;
+    const v2 = v * v, v3 = v2 * v, o0 = (r > 0 ? r - 1 : 0) * hn, o1 = r * hn, o2 = o1 + hn, o3 = (r < hn - 2 ? r + 2 : last) * hn;
+    const sum = (2 * v2 - v - v3) * (a0 * H[o0 + c0]! + a1 * H[o0 + c]! + a2 * H[o0 + c2]! + a3 * H[o0 + c3]!)
+      + (2 - 5 * v2 + 3 * v3) * (a0 * H[o1 + c0]! + a1 * H[o1 + c]! + a2 * H[o1 + c2]! + a3 * H[o1 + c3]!)
+      + (v + 4 * v2 - 3 * v3) * (a0 * H[o2 + c0]! + a1 * H[o2 + c]! + a2 * H[o2 + c2]! + a3 * H[o2 + c3]!)
+      + (v3 - v2) * (a0 * H[o3 + c0]! + a1 * H[o3 + c]! + a2 * H[o3 + c2]! + a3 * H[o3 + c3]!);
+    return low + step * 0.25 * sum;
   }
 
-  // What the biomes around a point say about its ground: rough, rock, tuft, ripple, calm, crag.
-  const say = new Float64Array(6);
+  // What the biomes around a point say about its ground: rough, rock, tuft, ripple, calm, crag. The four corners of a square of
+  // the map are looked up once and serve every point in it: neighbours are asked one after the other.
+  const say = new Float64Array(6), corner = new Float64Array(24);
+  let square = -1;
   function ask(x: number, z: number): void {
-    let gx = (x + HALF_M) / mc, gz = (z + HALF_M) / mc; gx = gx < 0 ? 0 : gx > mn - 1.001 ? mn - 1.001 : gx; gz = gz < 0 ? 0 : gz > mn - 1.001 ? mn - 1.001 : gz;
-    const c = Math.floor(gx), r = Math.floor(gz), u = gx - c, v = gz - r; say.fill(0);
-    for (let k = 0; k < 4; k++) {
-      const i = (r + (k >> 1)) * mn + c + (k & 1), w = (k & 1 ? u : 1 - u) * (k >> 1 ? v : 1 - v), wa = (w * biomeW[i]!) / 255, wb = w - wa, a = biomeA[i]!, b = biomeB[i]!;
-      say[0]! += wa * rough[a]! + wb * rough[b]!; say[1]! += wa * rock[a]! + wb * rock[b]!; say[2]! += wa * tuft[a]! + wb * tuft[b]!; say[3]! += wa * ripple[a]! + wb * ripple[b]!; say[4]! += (w * calm[i]!) / 255; say[5]! += (w * crag[i]!) / 255;
+    const most = mn - 1.001; let gx = (x + HALF_M) / mc, gz = (z + HALF_M) / mc; gx = gx < 0 ? 0 : gx > most ? most : gx; gz = gz < 0 ? 0 : gz > most ? most : gz;
+    const c = Math.floor(gx), r = Math.floor(gz), u = gx - c, v = gz - r, at = r * mn + c;
+    if (at !== square) {
+      square = at;
+      for (let k = 0; k < 4; k++) {
+        const i = at + (k >> 1) * mn + (k & 1), wa = biomeW[i]! / 255, wb = 1 - wa, a = biomeA[i]!, b = biomeB[i]!, o = k * 6;
+        corner[o] = wa * rough[a]! + wb * rough[b]!; corner[o + 1] = wa * rock[a]! + wb * rock[b]!; corner[o + 2] = wa * tuft[a]! + wb * tuft[b]!; corner[o + 3] = wa * ripple[a]! + wb * ripple[b]!; corner[o + 4] = calm[i]! / 255; corner[o + 5] = crag[i]! / 255;
+      }
     }
+    const w0 = (1 - u) * (1 - v), w1 = u * (1 - v), w2 = (1 - u) * v, w3 = u * v;
+    for (let q = 0; q < 6; q++) say[q] = w0 * corner[q]! + w1 * corner[6 + q]! + w2 * corner[12 + q]! + w3 * corner[18 + q]!;
   }
 
   /** The map's ground with everything on it that is too small for the map. */
@@ -58,44 +71,44 @@ export function createGround(data: LandData): Ground {
     const wild = 1 - say[4]!; if (wild <= 0.01) return base(x, z);
     // Rock is asked a little way off, a different way everywhere: or its walls would show the squares of the map as a comb.
     const off = 3.4 * say[1]! * wild;
-    let h = off > 0.15 ? base(x + off * (swell(x * 0.09, z * 0.09, 21) + 0.5 * swell(x * 0.23, z * 0.23, 22)), z + off * (swell(x * 0.09, z * 0.09, 23) + 0.5 * swell(x * 0.23, z * 0.23, 24))) : base(x, z);
-    const under = smooth(-3, 0.6, h) * 0.75 + 0.25;
-    let d = say[0]! * (swell(x * 0.071, z * 0.071, 11) + 0.45 * swell(x * 0.17, z * 0.17, 12)) * under;
-    if (say[2]! > 0.01) { const q = swell(x * 0.31, z * 0.31, 13); d += say[2]! * (q > 0 ? q * 1.5 : q * 0.5) * under; }
-    if (say[3]! > 0.01) { const q = 1 - Math.abs(swell(x * 0.115 + 0.6 * swell(x * 0.03, z * 0.03, 15), z * 0.036, 14)); d += say[3]! * (q * q * 2 - 1); }
+    let h = off > 0.15 ? base(x + off * (sway(x * 0.09, z * 0.09, 21) + 0.5 * sway(x * 0.23, z * 0.23, 22)), z + off * (sway(x * 0.09, z * 0.09, 23) + 0.5 * sway(x * 0.23, z * 0.23, 24))) : base(x, z);
+    const under = soft(-3, 0.6, h) * 0.75 + 0.25;
+    let d = say[0]! * (sway(x * 0.071, z * 0.071, 11) + 0.45 * sway(x * 0.17, z * 0.17, 12)) * under;
+    if (say[2]! > 0.01) { const q = sway(x * 0.31, z * 0.31, 13); d += say[2]! * (q > 0 ? q * 1.5 : q * 0.5) * under; }
+    if (say[3]! > 0.01) { const q = 1 - Math.abs(sway(x * 0.115 + 0.6 * sway(x * 0.03, z * 0.03, 15), z * 0.036, 14)); d += say[3]! * (q * q * 2 - 1); }
     h += d * wild;
     // Rock breaks off in ledges: a tread to stand on, a riser nobody climbs, and gaps where it has come down.
     const steps = say[5]! * wild;
     if (steps > 0.02) {
       // No two ledges run level or parallel for long: the beds are tilted and bent, and thicker here than there.
-      const gap = smooth(-0.2, 0.3, swell(x * 0.021, z * 0.021, 16) + 0.45 * swell(x * 0.057, z * 0.057, 17)), storey = STOREY * (1 + 0.28 * swell(x * 0.011, z * 0.011, 20)), k = (h + 0.10 * x - 0.07 * z + 4.2 * swell(x * 0.026, z * 0.026, 18) + 1.3 * swell(x * 0.11, z * 0.11, 19)) / storey, f = k - Math.floor(k);
-      h += (0.24 * f + 0.76 * smooth(0.56, 0.8, f) - f) * storey * steps * gap;
+      const gap = soft(-0.2, 0.3, sway(x * 0.021, z * 0.021, 16) + 0.45 * sway(x * 0.057, z * 0.057, 17)), storey = STOREY * (1 + 0.28 * sway(x * 0.011, z * 0.011, 20)), k = (h + 0.10 * x - 0.07 * z + 4.2 * sway(x * 0.026, z * 0.026, 18) + 1.3 * sway(x * 0.11, z * 0.11, 19)) / storey, f = k - Math.floor(k);
+      h += (0.24 * f + 0.76 * soft(0.56, 0.8, f) - f) * storey * steps * gap;
     }
     return h;
   }
 
   function cutRiver(tile: number, x: number, z: number, h: number): number {
-    const q = nearestLine(riv, nearRiver, tile, x, z); if (q.piece < 0) return h;
+    const q = nearest(riv, nearRiver, tile, x, z); if (q.piece < 0) return h;
     const out = q.d - q.half; if (out > BANK) return h;
     const w = q.half, depth = 0.4 + (w < 28 ? 0.13 * w : 3.64);
     if (out <= 0) { const t = q.d / (w + 1e-6), bed = q.level - depth * (1 - t * t) - 0.04; return bed < h || h > q.level - depth ? Math.min(bed, h) : h; }
     // Banks: up from the water to the land, and nowhere lower than the water.
     // Out in the sea there are no banks: the river's line only runs on a little way there.
-    const least = q.level + 0.45 - (q.level < 0.8 ? 1.6 * (1 - smooth(-1.2, 0, h)) : 0), land = h > least ? h : least, wide = 2.2 + 0.24 * w, up = smooth(0, wide, out);
+    const least = q.level + 0.45 - (q.level < 0.8 ? 1.6 * (1 - soft(-1.2, 0, h)) : 0), land = h > least ? h : least, wide = 2.2 + 0.24 * w, up = soft(0, wide, out);
     const bank = q.level + (land - q.level) * up;
-    return out < wide ? bank : h >= land ? h : h + (land - h) * (1 - smooth(wide, BANK, out));
+    return out < wide ? bank : h >= land ? h : h + (land - h) * (1 - soft(wide, BANK, out));
   }
 
   function cutRoad(tile: number, x: number, z: number, h: number): number {
-    const q = nearestLine(roads, nearRoad, tile, x, z); if (q.piece < 0) return h;
+    const q = nearest(roads, nearRoad, tile, x, z); if (q.piece < 0) return h;
     const out = q.d - q.half; if (out > SHOULDER) return h;
     const a = roads.flag[q.piece]!, b = roads.flag[q.piece + 1]!, lv = q.level, bridge = a === ROAD_FLAG.bridge && b === ROAD_FLAG.bridge;
     if (bridge) return out < 0.9 ? lv : h;
-    if (a !== b && (a === ROAD_FLAG.bridge || b === ROAD_FLAG.bridge)) return out < 0.9 ? lv : lv + (h - lv) * smooth(0.9, 5, out);
-    if (a === ROAD_FLAG.ford || b === ROAD_FLAG.ford) return lv + (h - lv) * smooth(0.4, 4, out);
-    let w = 1 - smooth(0.6, SHOULDER, out);
+    if (a !== b && (a === ROAD_FLAG.bridge || b === ROAD_FLAG.bridge)) return out < 0.9 ? lv : lv + (h - lv) * soft(0.9, 5, out);
+    if (a === ROAD_FLAG.ford || b === ROAD_FLAG.ford) return lv + (h - lv) * soft(0.4, 4, out);
+    let w = 1 - soft(0.6, SHOULDER, out);
     // A bank of earth beside a river ends where the river begins.
-    const r = nearestLine(riv, nearRiver, tile, x, z); if (r.piece >= 0) w *= smooth(0.5, 5, r.d - r.half);
+    const r = nearest(riv, nearRiver, tile, x, z); if (r.piece >= 0) w *= soft(0.5, 5, r.d - r.half);
     const crown = out < 0 ? 0.06 : 0;
     return h + (lv + crown - h) * w;
   }
