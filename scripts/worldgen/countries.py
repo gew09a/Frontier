@@ -25,7 +25,8 @@ class Lie:
         filled, self.recv, self.order = flood(h, coast <= 0, 1e-3, 0)
         self.area = gather(self.recv, self.order, np.ones_like(h)) * cell * cell / 1e6
         idx = np.log(np.maximum(self.area * 1e6 / cell, 1) / np.maximum(self.slope, 0.02))
-        self.damp = blur(smooth(5.5, 11.5, idx), 18, cell)
+        # Stretched so that a third is ordinary ground and everything above a half is a hollow one gets wet feet in.
+        self.damp = np.clip(blur(smooth(5.5, 11.5, idx), 18, cell) / 0.45, 0, 1) ** 0.7
         self.river = np.exp(-np.maximum(d_river - half, 0) / (30 + 4 * half)) * np.clip(half / 3, 0, 1)
 
     def noise(self, seed, wave, octaves=4):
@@ -83,15 +84,18 @@ def bell(v, lo, hi, soft):
     return smooth(lo - soft, lo + soft, v) * (1 - smooth(hi - soft, hi + soft, v))
 
 
+# From the ice to the warm sea: z, and degrees at the height of the sea.
+LATITUDE, DEGREES = [-5120, -4000, -3000, -2200, -1400, 0, 1500, 3000, 4800], [-10, -5.5, -0.5, 3.5, 7.5, 12.5, 16.5, 20.5, 24]
 WET = dict(hollowdown=.5, sallowfen=.9, elderwood=.84, skerrow=.6, dawnreach=.54, highmarch=.56, amberveldt=.27, jadewater=.9, sunscar=.04, frostmere=.55, gloamwood=.64, palewaste=.45, cinderlands=.12, stormcrown=.5, wyrmspine=.2, riven=.32)
 
 
 def climate(lie, soft, rain):
     """Wetness 0..1 and warmth in degrees: where the wind brings rain, how the ground drains, how high it lies and which way it looks."""
     wide = {r: blur(soft[r], 170, 10) for r in REGIONS}
-    wet = sum(WET[r] * wide[r] for r in REGIONS) * (0.80 + 0.34 * smooth(0.2, 1.5, rain))
-    wet = wet + 0.16 * (lie.damp - 0.35) + 0.07 * lie.shade * (wet > 0.15) - 0.07 * lie.top * smooth(.15, .4, wet) + 0.20 * lie.river + 0.10 * lie.noise(210, 480)
-    warm = -7 + 31 * smooth(-5200, 4300, lie.zs + 160 * lie.noise(212, 900)) ** 0.9 - 0.031 * np.maximum(lie.h, 0) - 1.6 * lie.shade + 0.9 * lie.noise(211, 700) + 9 * wide['cinderlands'] + 3 * wide['sunscar'] - 2.5 * wide['palewaste']
+    wide_wet = sum(WET[r] * wide[r] for r in REGIONS)
+    wet = wide_wet * (0.80 + 0.34 * smooth(0.2, 1.5, rain))
+    wet = wet + 0.16 * (lie.damp - 0.35) + 0.07 * lie.shade * (wet > 0.15) - 0.07 * lie.top * smooth(.15, .4, wet) + 0.20 * lie.river * smooth(.12, .4, wide_wet) + 0.065 * lie.noise(210, 480)
+    warm = np.interp(lie.zs + 160 * lie.noise(212, 900), LATITUDE, DEGREES).astype(np.float32) - 0.029 * np.maximum(lie.h, 0) - 1.6 * lie.shade + 0.9 * lie.noise(211, 700) + 9 * wide['cinderlands'] + 3 * wide['sunscar'] - 2.5 * wide['palewaste'] + 3.4 * wide['skerrow'] * np.exp(-np.maximum(lie.coast, 0) / 900)
     return np.clip(wet, 0, 1).astype(np.float32), warm.astype(np.float32)
 
 
@@ -99,6 +103,7 @@ def biomes(lie, s, wet, warm, d_water, lava, rocky, pan, element):
     """Shares of everything that grows. First what the climate alone would have, then what the strange countries put in its place."""
     h, slope, coast, top, damp, shade = lie.h, lie.slope, lie.coast, lie.top, lie.damp, lie.shade
     n1, n2, n3 = lie.noise(220, 300), lie.noise(221, 190), lie.noise(222, 520)
+    dry_land = smooth(.05, .35, s['amberveldt'] + s['sunscar'] + s['wyrmspine'] + 0.5 * s['cinderlands'])
     strange = np.clip(s['gloamwood'] + s['cinderlands'] + s['wyrmspine'] + s['riven'] + 0.6 * s['stormcrown'], 0, 1)
     plain = 1 - 0.95 * smooth(0.3, 0.72, strange + 0.10 * n2)
     w = {}
@@ -107,58 +112,70 @@ def biomes(lie, s, wet, warm, d_water, lava, rocky, pan, element):
     hill = 0.5 * top + 0.35 * n1
     # Mild and wet: open in the valleys and by the rivers, woods on the shaded slopes, heath on the tops.
     open_ = plain * mild * bell(wet, .36, .74, .06) * (1 - smooth(18, 22, warm))
-    w['meadow'] = open_ * flat * (0.75 + 0.6 * lie.river + 0.35 * damp - 0.55 * n1) * (1 - 0.75 * s['hollowdown'] * (1 - damp))
-    w['downs'] = plain * mild * bell(wet, .32, .66, .06) * (2.0 * s['hollowdown'] + 0.45 * s['dawnreach'] * smooth(-.2, .5, top)) * (0.9 + 0.3 * top)
-    w['broadleaf'] = plain * mild * bell(wet, .42, .82, .06) * (0.35 + 0.9 * smooth(-.2, .8, shade + 0.8 * n1 - 0.4 * top)) * (1 - smooth(17, 21, warm)) * (0.7 + 0.6 * smooth(.05, .3, slope))
-    w['oldgrowth'] = mild * smooth(.55, .72, wet) * smooth(.3, .62, s['elderwood'] + 0.10 * n2) * (3 - 1.2 * smooth(.3, 1.1, top)) * (1 - 0.8 * smooth(.45, .8, n1 - 0.5 * damp + 0.2))
-    w['heath'] = plain * bell(warm, 2, 15, 2) * bell(wet, .28, .70, .07) * (0.12 + 0.85 * smooth(.15, 1.0, hill + 0.35 * smooth(50, 170, h)) + 0.35 * s['skerrow'])
-    w['marsh'] = plain * smooth(3, 6, warm) * (smooth(.62, .8, wet) * smooth(.3, .65, s['sallowfen']) * bell(h, -99, 9, 3) * 2.4 + smooth(.70, .92, wet) * smooth(.55, .85, damp) * flat * bell(n3, 0.02, 9, .15) * (1 - s['sallowfen']) * (1 - s['jadewater'] * .5) * 1.3)
-    w['mangrove'] = smooth(.6, .8, wet) * smooth(13, 16, warm) * bell(coast, -40, 300, 80) * bell(h, -99, 2.6, 1) * (s['sallowfen'] + 0.8 * s['jadewater']) * (2.4 + 1.6 * n1)
+    w['meadow'] = open_ * flat * (0.75 + 0.6 * lie.river + 0.35 * damp - 0.55 * n1) * (1 - 0.75 * s['hollowdown'] * (1 - damp)) * (1 - 0.95 * dry_land) * (1 + 0.9 * s['hollowdown'] * smooth(.25, .6, damp))
+    w['downs'] = plain * mild * bell(wet, .32, .66, .06) * (1.35 * s['hollowdown'] + 0.45 * s['dawnreach'] * smooth(-.2, .5, top)) * (0.8 + 0.4 * top)
+    w['broadleaf'] = plain * mild * bell(wet, .42, .82, .06) * (0.45 + 1.15 * smooth(-.2, .7, shade + 1.0 * n1 - 0.4 * top)) * (1 - smooth(17, 21, warm)) * (0.7 + 0.6 * smooth(.05, .3, slope))
+    w['oldgrowth'] = mild * smooth(.55, .72, wet) * smooth(.3, .62, s['elderwood'] + 0.10 * n2) * (3 - 1.2 * smooth(.3, 1.1, top)) * (1 - 0.8 * smooth(.25, .6, n1 - 0.4 * damp + 0.2))
+    w['heath'] = plain * bell(warm, 2, 15, 2) * bell(wet, .28, .70, .07) * (0.12 + 0.85 * smooth(.15, 1.0, hill + 0.35 * smooth(50, 170, h)) + 0.6 * s['skerrow'] + 0.3 * s['hollowdown'] * smooth(.3, 1, top))
+    w['marsh'] = plain * smooth(3, 6, warm) * (smooth(.62, .8, wet) * smooth(.3, .65, s['sallowfen']) * bell(h, -99, 9, 3) * 2.4 + smooth(.70, .92, wet) * smooth(.42, .7, damp) * flat * bell(n3, 0.02, 9, .15) * (1 - s['sallowfen']) * 1.3 + smooth(.35, .6, damp) * flat * bell(n3, 0.1, 9, .15) * (0.9 * s['frostmere'] + 1.4 * s['jadewater']))
+    w['mangrove'] = smooth(.6, .8, wet) * smooth(13, 16, warm) * bell(coast, -40, 300, 80) * bell(h, -99, 3.4, 1.2) * (s['sallowfen'] + s['jadewater']) * (2.4 + 1.6 * n1)
     # High and cold.
-    w['alpine'] = plain * bell(warm, 0.5, 7.5, 1.3) * smooth(.34, .48, wet) * smooth(120, 200, h) * (0.8 + 0.7 * n1 + 0.4 * flat)
+    w['alpine'] = plain * bell(warm, 0.5, 9, 1.3) * smooth(.34, .48, wet) * smooth(95, 170, h) * (0.9 + 0.7 * n1 + 0.5 * flat) * (1 + 0.9 * s['highmarch'])
     w['conifer'] = plain * bell(warm, 1.5, 9.5, 1.4) * smooth(.36, .5, wet) * (0.85 + 0.5 * shade - 0.6 * n1 - 0.35 * np.maximum(top, 0)) * smooth(.02, .2, s['highmarch'] + s['frostmere'] + s['skerrow'] + s['stormcrown'] + s['gloamwood'] + 0.4 * s['elderwood'] + 0.5 * smooth(110, 200, h))
-    w['taiga'] = plain * bell(warm, -5, 3.5, 1.2) * smooth(.34, .48, wet) * (1.0 + 0.35 * damp - 0.45 * np.maximum(top, 0) - 0.55 * n1)
-    w['tundra'] = plain * bell(warm, -9.5, 1.5, 1.4) * (0.55 + 0.45 * np.maximum(top, 0) + 0.55 * n1)
-    w['glacier'] = (plain * smooth(.32, .6, s['palewaste'] + 0.08 * n2) * 2.4 * (1 - smooth(.7, 1.1, slope)) + plain * smooth(260, 340, h) * smooth(.2, .7, -top) * (1 - smooth(-5, -3, warm)) * 1.6)
-    w['snowpeak'] = (1 - smooth(-8, -5, warm)) * smooth(330, 430, h + 60 * n1) * 1.6 * (1 - smooth(.9, 1.3, slope) * .6)
+    w['taiga'] = plain * bell(warm, -6, 3.0, 1.2) * smooth(.34, .48, wet) * (1.0 + 0.35 * damp - 0.45 * np.maximum(top, 0) - 0.55 * n1)
+    w['tundra'] = plain * bell(warm, -11, 0.5, 1.4) * (0.55 + 0.45 * np.maximum(top, 0) + 0.55 * n1)
+    w['glacier'] = (plain * smooth(.32, .6, s['palewaste'] + 0.08 * n2) * 2.4 * (1 - smooth(.55, .95, slope)) * (1 - 0.8 * smooth(.5, .9, n1 - 0.02 * (coast - 60).clip(-20, 40))) + plain * smooth(260, 340, h) * smooth(.2, .7, -top) * (1 - smooth(-5, -3, warm)) * 1.6)
+    snow = (1 - smooth(-4, -0.5, warm - 1.5 * n1)) * smooth(230, 330, h)
+    w['snowpeak'] = snow * 2.2 * (1 - 0.7 * smooth(.95, 1.4, slope))
     w['scree'] = smooth(.62, .95, slope) * smooth(100, 220, h) * (1 - s['sunscar']) * 1.4 * plain
+    # What stands out of the ice, and the snow that never packs down on its heights.
+    w['tundra'] = w['tundra'] + plain * s['palewaste'] * 2.2 * smooth(.28, .5, slope + 0.10 * n1)
+    w['snowpeak'] = w['snowpeak'] + plain * s['palewaste'] * 2.0 * smooth(128, 165, h + 26 * n1)
     # Warm and dry.
-    w['steppe'] = plain * smooth(5, 9, warm) * bell(wet, .16, .40, .045) * (1.15 - 0.3 * n1)
-    w['savanna'] = plain * smooth(12, 16, warm) * bell(wet, .30, .60, .06) * (0.85 + 0.6 * n1 + 0.5 * damp) * smooth(.02, .25, s['amberveldt'] + s['jadewater'] + s['sunscar'])
+    w['steppe'] = plain * smooth(5, 9, warm) * bell(wet, .16, .40, .045) * (1.15 - 0.3 * n1) * (0.05 + 0.95 * dry_land)
+    w['savanna'] = plain * smooth(8, 11, warm) * bell(wet, .24, .60, .05) * (0.95 + 0.8 * n1 + 0.9 * damp) * smooth(.02, .25, s['amberveldt'] + s['jadewater'] + s['sunscar'])
     w['scrub'] = plain * smooth(8, 12, warm) * bell(wet, .075, .24, .03) * (1.0 + 0.45 * np.maximum(top, 0) + 0.4 * n2)
     dry = plain * smooth(11, 15, warm) * (1 - smooth(.075, .13, wet))
     w['dunes'] = dry * (1 - rocky) * 1.5
     w['mesa'] = dry * np.maximum(rocky, smooth(.45, .7, slope)) * 1.5
     w['saltflat'] = smooth(.35, .75, pan) * 5
-    w['oasis'] = smooth(12, 16, warm) * np.exp(-(d_water / (38 + 26 * np.clip(n1, -1, 1))) ** 2) * smooth(.45, .8, s['sunscar']) * 4 * (1 - pan)
-    w['jungle'] = plain * smooth(14.5, 17.5, warm) * smooth(.54, .70, wet) * (0.3 + 1.7 * s['jadewater'])
+    w['oasis'] = smooth(12, 16, warm) * np.exp(-(d_water / (38 + 26 * np.clip(n1, -1, 1))) ** 2) * smooth(.35, .7, s['sunscar'] + 0.45 * s['amberveldt'] * smooth(1200, 1900, lie.zs)) * 4 * (1 - pan)
+    w['jungle'] = plain * smooth(14.5, 17.5, warm) * smooth(.54, .70, wet) * 2 * smooth(.12, .5, s['jadewater'] + 0.08 * n2) * (1 - 0.75 * smooth(.45, .9, n1 + 0.5 * top))
     # Where something is wrong. The dark lies in the valleys and thins out on the heights; the wind carries the blight east.
     dark = s['gloamwood'] + 0.12 * n2 - 0.10 * top
-    w['gloam'] = smooth(.42, .72, dark) * 3 * (1 - 0.8 * smooth(.5, .9, n1 + 0.45 * top))
+    near = smooth(.04, .16, s['gloamwood'])
+    w['gloam'] = smooth(.42, .72, dark) * 3 * (1 - 0.8 * smooth(.3, .75, n1 + 0.45 * top))
     west = np.roll(blur(s['gloamwood'], 90, 10), 26, axis=1)
-    w['marsh'] = w['marsh'] + smooth(.42, .72, dark) * 2.6 * smooth(.55, .85, damp - 0.2 * n1) * (1 - smooth(.15, .3, slope))
-    w['blight'] = (np.clip(bell(dark, .16, .55, .12) + 0.7 * smooth(.2, .6, west) * (1 - smooth(.5, .8, dark)), 0, 1) * 1.1 + smooth(.42, .72, dark) * 2.4 * smooth(.35, .85, n1 + 0.45 * top)) * (1 - s['skerrow'] * 0.5)
+    w['marsh'] = w['marsh'] + smooth(.42, .72, dark) * 4.6 * smooth(.40, .62, damp - 0.2 * n1) * (1 - smooth(.15, .32, slope))
+    w['blight'] = (np.clip(near * bell(dark, .16, .55, .12) + 0.7 * smooth(.2, .6, west) * (1 - smooth(.5, .8, dark)), 0, 1) * 1.1 + smooth(.42, .72, dark) * 2.4 * smooth(.35, .8, n1 + 0.45 * top)) * (1 - s['skerrow'] * 0.5)
     # Fire country: ash where the wind lays it, black fields where lava ran, and between them old ground, red and yellow, with a little on it.
     cin = smooth(.28, .62, s['cinderlands'] + 0.12 * n2)
     ash = np.clip(1.5 * smooth(.12, .55, lava['plume'] + 0.10 * n1), 0, 1.3)
-    w['ashland'] = cin * (0.25 + ash) * 2.2 + 1.3 * smooth(.3, .7, lava['plume']) * (1 - cin)
+    w['ashland'] = cin * (0.15 + ash) * 1.9 + 1.3 * smooth(.3, .7, lava['plume']) * (1 - cin)
     w['lavafield'] = lava['field'] * 6
     old = cin * (1 - smooth(.1, .5, lava['plume'])) * (1 - lava['field'])
     w['badlands'] = old * 1.7 * smooth(-.2, .5, hill + 1.2 * slope)
     w['scrub'] = w['scrub'] + old * 1.9 * smooth(-.1, .6, damp - 0.2 + 0.5 * n1)
     w['scree'] = w['scree'] + cin * smooth(.5, .8, slope) * smooth(90, 200, h) * 1.4
-    w['stormrock'] = smooth(.35, .65, s['stormcrown'] + 0.08 * n2) * smooth(230, 340, h + 50 * n1) * 1.7
+    w['stormrock'] = smooth(.35, .65, s['stormcrown'] + 0.08 * n2) * smooth(200, 300, h + 50 * n1) * 1.7 * (1 - 0.8 * snow * (1 - smooth(.95, 1.4, slope)))
     wy = s['wyrmspine'] + 0.12 * n2
     green = smooth(.05, .6, 0.9 * damp + .55 * n1 - 0.25 * top)
     w['badlands'] = w['badlands'] + smooth(.35, .65, wy) * (2.5 - 1.7 * green)
     w['scrub'] = w['scrub'] + smooth(.35, .65, wy) * 2.0 * green * smooth(1, 5, warm)
     w['scree'] = w['scree'] + smooth(.35, .65, wy) * smooth(.75, 1.1, slope) * 1.3
-    w['tundra'] = w['tundra'] + smooth(.35, .65, wy) * 2.0 * green * (1 - smooth(1, 5, warm))
+    w['tundra'] = w['tundra'] + smooth(.35, .65, wy) * 2.0 * green * (1 - smooth(-8, -5, warm))
+    w['steppe'] = w['steppe'] + smooth(.35, .65, wy) * 2.0 * green * smooth(-8, -5, warm) * (1 - smooth(1, 5, warm))
     # The Riven: every plate has gone over to one of the four, and at the cracks nobody has won.
     r = smooth(.35, .62, s['riven'] + 0.12 * n2)
     inner = smooth(18, 60, element['edge'] + 18 * n2)
     for name, lo, hi in (('ashland', 0, .24), ('stormrock', .24, .5), ('steppe', .5, .76), ('marsh', .76, 1.01)):
-        w[name] = w[name] + r * inner * 2.6 * ((element['dice'] >= lo) & (element['dice'] < hi))
+        mine = r * inner * 2.6 * ((element['dice'] >= lo) & (element['dice'] < hi))
+        if name == 'marsh':
+            # Water does not stay on a table: there it has left moor behind.
+            wet_one = 1 - smooth(45, 85, h)
+            w['heath'] = w['heath'] + mine * (1 - wet_one)
+            mine = mine * wet_one
+        w[name] = w[name] + mine
     w['rift'] = r * (2.4 * (1 - inner) + 0.7)
     w['beach'] = bell(coast, -70, 34 + 16 * n1, 12) * bell(h, -99, 4.2, 1.4) * (1 - smooth(.3, .5, slope)) * 6 * (1 - 0.7 * s['palewaste']) * (1 - 0.6 * s['sallowfen'])
     w['seacliff'] = bell(coast, -40, 90 + 60 * n1, 40) * np.maximum(smooth(.45, .8, slope), 0.55 * s['skerrow'] * smooth(6, 20, h)) * 4 * plain

@@ -63,13 +63,17 @@ def water(done):
     fire = gather(net['recv'], net['order'], hot.astype(np.float32)) * 25 / 1e6
     lava = H.lines(net, H.stems(net, (fire > 0) & ~hot & ~base, fire), ground, under, g['coast'], 5.0, 'lava', fire, lambda a: np.clip(3 + 11 * np.sqrt(a / 0.1), 4, 13))
     strong = (net['area'] > H.LEAST) & (fire <= 0) & ~((who['palewaste'] > 0.55) & (bed < 0.1)) & ~((share > 0.4) & (net['area'] < 4)) & ~((sand > 0.3) & (bed < 0.12)) & ~((who['riven'] > 0.45) & (net['area'] < 1.5))
-    rivers = H.lines(net, H.stems(net, strong), ground, under, g['coast'], 5.0)
+    rivers = H.lines(net, H.spare(H.stems(net, strong), net['area'], F.locked_places(), N, 5.0), ground, under, g['coast'], 5.0)
     rivers += H.arms(rivers, share, g['coast'], ground, 5.0)
     H.christen(rivers)
     rivers += lava
     tight = smooth(0.2, 0.7, 0.8 * who['sunscar'] * smooth(0.1, 0.4, bed) * (1 - whole(g['desert'], g['desert']['pan'])) + whole(g['desert'], g['desert']['rocky']) + 0.8 * who['wyrmspine'])
     ground, d, level, half = H.valleys(ground, rivers, 5.0, 1.0, tight)
     ground = H.shores(ground, lakes, under, 5.0)
+    for ramp in S.RAMPS:
+        x, z, y = (np.array(c, float) for c in zip(*ramp))
+        far, (lv,) = H.paint([dict(x=x, z=z, level=y)], ground.shape, 5.0, ('level',))
+        ground = ground + (lv - ground) * (1 - smooth(4, 15, far))
     # The pools of the fen are lakes too, each with a level of its own.
     p, pool = g['pools'], np.zeros((N, N), np.uint8)
     names, count = np.unique(p['who'][p['share'] > 0.5], return_counts=True)
@@ -78,6 +82,11 @@ def water(done):
             m = (p['who'] == w) & (p['share'] > 0.25)
             lakes.append(dict(name='', kind='swamp', level=round(float(np.median(p['level'][m])), 2)))
             pool[p['win']][m] = len(lakes)
+    # What has gathered at the bottom of the Riven's cracks.
+    xs, zs = grid(N)
+    for name, x, z, r, lv, kind in S.DEEPS:
+        lakes.append(dict(name=name, kind=kind, level=lv))
+        pool[(g['chasm'] > 0.15) & (np.hypot(xs - x, zs - z) < r) & (ground < lv + 6)] = len(lakes)
     wet = [r for r in rivers if r['kind'] == 'river']
     say(f"{len(wet)} rivers, {sum(H.along(r['x'], r['z'])[-1] for r in wet) / 1000:.0f} km; {len(lava)} of lava, {sum(H.along(r['x'], r['z'])[-1] for r in lava) / 1000:.1f} km; {len(lakes)} still waters")
     bad = [(r.get('name', ''), round(float(np.max(r['level'] - H.sample(np.maximum(ground, 0), r['x'], r['z'], 5.0))), 1)) for r in rivers]
@@ -89,7 +98,8 @@ def people(done):
     return F.settle_all(done['shape'], done['water'], say)
 
 
-def pack(done):
+def grows(done):
+    """Climate and what grows in it. Returns everything `pack` writes besides heights and lines."""
     g, w, p = done['shape'], done['water'], done['people']
     h, coast, under, pool = ten(p['h']), ten(g['coast']), ten(w['under']), ten(w['pool'])
     who = {k: ten(v).astype(np.float32) / 255 for k, v in g['who'].items()}
@@ -113,12 +123,26 @@ def pack(done):
     standing = np.where((standing == 0) & (pool > 0), pool, standing)
     calm = np.clip(np.maximum(p['built'], 1 - smooth(2, 22, p['d_road'])), 0, 1)
     rock = 0.95 * who['skerrow'] + who['stormcrown'] + 0.75 * who['highmarch'] + who['wyrmspine'] + who['riven'] + 0.9 * who['jadewater'] + 0.45 * who['elderwood'] + 0.6 * who['frostmere'] + 0.5 * who['gloamwood'] + 0.6 * who['cinderlands'] + 0.6 * who['palewaste'] + 0.3 * who['dawnreach'] + 0.2 * who['hollowdown'] + 0.6 * who['amberveldt'] + rocky
-    crag = smooth(.36, .66, lie.slope) * (1 - smooth(1.15, 1.7, lie.slope)) * smooth(3, 14, h) * np.clip(rock, 0, 1) * 0.95
+    crag = smooth(.36, .66, lie.slope) * (1 - smooth(0.85, 1.3, lie.slope)) * smooth(3, 14, h) * np.clip(rock, 0, 1) * 0.95
     maps = dict(crag=np.round(crag * 255), biomeA=a, biomeB=b, biomeW=wa, region=p['region'], lake=standing, calm=np.round(calm * 255))
-    say('packing')
-    clean = [{k: (round(v, 3) if isinstance(v, float) else v) for k, v in s.items() if k not in ('least', 'y')} for s in p['sites']]
-    write(p['h'], maps, w['rivers'], p['roads'], clean, w['lakes'], dict(biomes=C.BIOMES, regions=P.REGIONS))
     return dict(maps=maps, warm=warm, wet=wet, soft={k: (v * 255).astype(np.uint8) for k, v in soft.items()})
+
+
+def pack(done):
+    k, p, w = grows(done), done['people'], done['water']
+    for r, line in shares(k['maps']['biomeA'], p['region'], ten(p['h'])):
+        say(f'  {r:12s}', line)
+    say('packing')
+    clean = [{q: (round(v, 3) if isinstance(v, float) else v) for q, v in s.items() if q not in ('least', 'y')} for s in p['sites']]
+    write(p['h'], k['maps'], w['rivers'], p['roads'], clean, w['lakes'], dict(biomes=C.BIOMES, regions=P.REGIONS))
+    return k
+
+
+def shares(a, region, h):
+    for i, r in enumerate(P.REGIONS):
+        m = (region == i + 1) & (h > 0.5)
+        n = np.bincount(a[m], minlength=len(C.BIOMES)) / m.sum()
+        yield r, ' '.join(f'{C.BIOMES[j]} {n[j] * 100:.0f}' for j in np.argsort(-n) if n[j] > .015)
 
 
 def lava_marks(w, lie, under):

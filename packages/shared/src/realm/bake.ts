@@ -15,7 +15,7 @@ import type { Place, RegionPlan } from './plan.ts';
  */
 
 /** One more whenever plan.ts, hubs.ts, camps.ts or ground.ts put things elsewhere than before. */
-const PLAN_VERSION = 4;
+const PLAN_VERSION = 6;
 
 export interface BakedPlan {
   region: RegionId; key: string;

@@ -1,9 +1,26 @@
-import { BOOKS, CLASS_IDS, ENEMIES, PEOPLE, PLACES, TALES, THINGS, VENDORS, WORLD_ABILITIES, canEquip, censusOf, checkRegion, regionAt, regionOf, contRoads, planOf, placeAt, realmCell, cellOf, taleGifts, talesOf, vendorGear, type VendorId } from '@frontier/shared';
+import { BOOKS, CLASS_IDS, contSites, freshPlan, packPlan, settleRealm, siteName, unbaked, waystoneAt, waystoneSites, written, ENEMIES, PEOPLE, PLACES, TALES, THINGS, VENDORS, WORLD_ABILITIES, canEquip, censusOf, checkRegion, regionAt, regionOf, contRoads, planOf, placeAt, realmCell, cellOf, taleGifts, talesOf, vendorGear, type VendorId } from '@frontier/shared';
+import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installRealLand } from '../src/world/land.ts';
 
 /** Every region that is in BOOKS has to be something one can play from one end to the other. */
 beforeAll(() => { installRealLand(); });
+
+describe('the plans of all regions', () => {
+  it('are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts', () => {
+    expect(unbaked(BOOKS)).toEqual([]);
+    // The key knows the land and the books, but not the code that lays out: whoever changes that raises PLAN_VERSION.
+    const first = BOOKS[0]!, file = readFileSync(new URL(`../../shared/assets/realm/${first.id}.json`, import.meta.url), 'utf8');
+    expect(written(packPlan(freshPlan(first))) === file, 'layout code has changed: raise PLAN_VERSION in realm/bake.ts, and bake').toBe(true);
+  }, 60_000);
+  it('have one waystone to a place', () => {
+    settleRealm();
+    // Where a region is written. Two harbours of Skerrow lie 14 m apart in the land itself: for whoever opens Skerrow.
+    const stones = waystoneSites().filter((s) => BOOKS.some((b) => b.id === s.region)).map((s) => ({ name: siteName(s), ...waystoneAt(s) }));
+    expect(contSites().length).toBeGreaterThan(50);
+    stones.forEach((a, i) => { for (const b of stones.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.z - b.z), `${a.name} and ${b.name}`).toBeGreaterThan(40); });
+  });
+});
 
 describe.each(BOOKS.map((b) => [b.id, b] as const))('%s', (_id, book) => {
   it('counts only its own enemies, however far a neighbour reaches into its corner of the map', () => {

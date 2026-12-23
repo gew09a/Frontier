@@ -16,5 +16,9 @@ export function settleRealm(): void {
   done = contSites();
   const plans = BOOKS.map((b) => planOf(b.id)!);
   raiseSites(plans.flatMap((p) => p.sites));
-  for (const p of plans) for (const [site, at] of Object.entries(p.stones)) placeWaystone(site, at);
+  for (const p of plans) for (const [site, at] of Object.entries(p.stones)) {
+    placeWaystone(site, at);
+    const hub = [...p.places.values()].find((h) => h.hub && Math.hypot(h.hub.stone.x - at.x, h.hub.stone.z - at.z) < 0.1);
+    if (hub) nameSites({ [site]: hub.row.name });
+  }
 }

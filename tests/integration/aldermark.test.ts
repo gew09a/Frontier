@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { BRIARVALE, CONTINENT, FRONTIER, REGION_IDS, SANDBOX, contHeight, siteById } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, FRONTIER, REGION_IDS, SANDBOX, bookOf, contHeight, contSites, siteById } from '@frontier/shared';
 import { runDevCommand } from '../../packages/server/src/dev/commands.ts';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import type { StartOptions } from '../../packages/server/src/server.ts';
@@ -44,8 +44,9 @@ describe('a character on the continent', () => {
   });
 
   it('a character from before there was a continent knows no stones, and wakes up at the gate if they die there', async () => {
-    const s = await boot(db, ALL), hero = await createHero(s.api);
-    await sql(db, "update characters set zone = 'continent', x = -900, z = 1200, yaw = 0, hp = 0 where id = $1", [hero.character.id]);
+    // Somewhere without a village: where there is one, people wake up by its fire.
+    const s = await boot(db, ALL), hero = await createHero(s.api), nowhere = contSites().find((o) => o.kind === 'landmark' && !bookOf(o.region))!;
+    await sql(db, "update characters set zone = 'continent', x = $2, z = $3, yaw = 0, hp = 0 where id = $1", [hero.character.id, nowhere.x, nowhere.z]);
     expect((await row(hero)).ways).toEqual([]);
     await play(s.url, hero);
     const p = entity(s, hero), gate = siteById('briarvale_gate')!;

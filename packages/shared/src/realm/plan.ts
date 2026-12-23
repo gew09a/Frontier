@@ -102,7 +102,9 @@ export function createLocator(book: RegionContent, complain: (text: string) => v
     if (!spot) complain(`no fit ground near "${at.by}"${at.dir ? ` (${at.dist} m ${at.dir})` : ''}${wish.length ? ` that is ${wish.join(' and ')}` : ''}`);
     return spot ?? { x, z };
   };
-  return { site: (name) => (draft.hubs[name] || draft.areas[name] ? undefined : siteNamed(id, name)), find };
+  // A hub that is called what its site is called stands on that site; any other hub or area of the name is a place of its own.
+  const itself = (name: string): boolean => { const at = draft.hubs[name]?.at; return at !== undefined && at.by === name && !at.dir && !at.toward; };
+  return { site: (name) => (!itself(name) && (draft.hubs[name] || draft.areas[name]) ? undefined : siteNamed(id, name)), find };
 }
 
 function settle(book: RegionContent): RegionPlan {
@@ -120,8 +122,10 @@ function settle(book: RegionContent): RegionPlan {
     const id: RealmId = `${region}:${name}`, spot = find.find(h.at), site = find.site(h.at.by), exact = site && Math.hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: HUB_R[h.kind] }, plan = layOutHub(id, h, exact);
     places.set(id, { row: book.places[id]!, outline: { ...outlineOf(id, plan.square, plan.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan });
     structures.push(...plan.structures); guards.push(...plan.guards); villagers.push(...plan.villagers);
-    if (exact.id === id) sites.push({ id, kind: h.kind === 'camp' ? 'camp' : 'village', region, x: plan.square.x, z: plan.square.z, yaw: plan.stone.yaw, r: Math.round(plan.r), name: h.name });
-    stones[exact.id] = plan.stone;
+    // Beside a roadside stone nobody puts up a second one: that one moves in with them, and gets their name.
+    const milestone = exact.id === id ? sitesOf(region).find((s) => s.kind === 'waystone' && !stones[s.id] && Math.hypot(s.x - plan.square.x, s.z - plan.square.z) < 60) : undefined;
+    if (exact.id === id && !milestone) sites.push({ id, kind: h.kind === 'camp' ? 'camp' : 'village', region, x: plan.square.x, z: plan.square.z, yaw: plan.stone.yaw, r: Math.round(plan.r), name: h.name });
+    stones[milestone?.id ?? exact.id] = plan.stone;
     if (plan.chest) chests.push(plan.chest);
     wakes.push(plan.wake); safe.push({ ...plan.square, r: plan.r + 7, town: true });
     // In a town nothing grows but what was planted. In a village trees stand between the houses.
