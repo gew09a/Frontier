@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { STUB_LAND, type Land } from '@frontier/shared';
+import { STUB_LAND, ZONES, type Land } from '@frontier/shared';
 import { finish } from '../src/steps.ts';
 import { PRACTICE_LAND } from '../src/preview/practice-land.ts';
 import { createBuilder, newArrays } from '../src/render/env/continent/build.ts';
 import { dayClock, hourAt, newHour } from '../src/render/env/continent/day.ts';
 import { structureFeed, type Built } from '../src/render/env/continent/feed.ts';
 import { FLAT, LEVELS, NODES, ORIGIN, QUADS, RIM, SIDE, across, cellOf, chunkIndex, columnOf, levelOf, nodeId, rowOf, sizeOf } from '../src/render/env/continent/grid.ts';
-import { createLabour } from '../src/render/env/continent/labour.ts';
+import { createContinent } from '../src/render/env/continent/index.ts';
+import { createLabour, doTask, type FromWorker, type ToWorker } from '../src/render/env/continent/labour.ts';
 import { createModels } from '../src/render/env/continent/models.ts';
 import { createBuiltView } from '../src/render/env/continent/built.ts';
 import { createMoodMix } from '../src/render/env/continent/moods.ts';
@@ -139,6 +140,59 @@ describe('a long flight', () => {
     expect(terrain.stats.built).toBeGreaterThan(0);
     terrain.dispose(); labour.dispose();
   }, 60_000);
+});
+
+/** A worker that does its work when told to, on this side. */
+function helper(land: Land) {
+  const shop = createWorkshop(land, (cx, cz) => land.scatter(cx, cz)), box: ToWorker[] = [];
+  const worker = { onmessage: null as ((e: { data: FromWorker }) => void) | null, onerror: null, terminate() { box.length = 0; }, postMessage(m: ToWorker) { box.push(m); } };
+  return { shop, box, worker, answer(n: number): void { for (; n > 0 && box.length; n--) { const m = box.shift()!; worker.onmessage!({ data: { n: m.n, a: finish(doTask(shop, m.t)) } }); } } };
+}
+describe('a helper', () => {
+  it('gets what was ordered before it was ready, and only a few things at a time', () => {
+    const h = helper(PRACTICE_LAND), labour = createLabour(h.shop, () => h.worker as unknown as Worker), done: number[] = [];
+    for (let i = 0; i < 6; i++) labour.ask({ k: 'cell', cx: i, cz: 0, dress: false }, () => { done.push(i); });
+    expect(h.box.length).toBe(0);
+    h.worker.onmessage!({ data: { ready: true } });
+    expect(h.box.length).toBeGreaterThan(0); expect(h.box.length).toBeLessThan(6);
+    // Whoever waits lends a hand with what the helper has not begun.
+    labour.work(0, true); expect(done.length).toBe(0); labour.work(Infinity, true);
+    const mine = done.length;
+    expect(mine).toBeGreaterThan(0);
+    h.answer(20);
+    expect([...done].sort()).toEqual([0, 1, 2, 3, 4, 5]); expect(labour.under('cell')).toBe(0);
+    labour.dispose();
+  });
+  it('that dies leaves its work to this side', () => {
+    const h = helper(PRACTICE_LAND), labour = createLabour(h.shop, () => h.worker as unknown as Worker); let n = 0;
+    h.worker.onmessage!({ data: { ready: true } });
+    for (let i = 0; i < 4; i++) labour.ask({ k: 'cell', cx: i, cz: 1, dress: false }, () => { n++; });
+    h.worker.onmessage!({ data: { n: 0, error: 'gone' } });
+    expect(labour.helped).toBe(false);
+    while (labour.work(Infinity, false)) { /* all of it */ }
+    expect(n).toBe(4); labour.dispose();
+  });
+});
+
+describe('the whole scenery', () => {
+  it('follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind', () => {
+    const land = PRACTICE_LAND, h = helper(land), labour = createLabour(h.shop, () => h.worker as unknown as Worker);
+    const env = createContinent({ ...ZONES.continent, spawn: { x: -2200, z: 1300, yaw: 0 } }, { land, trees: (cx, cz) => land.scatter(cx, cz), labour }), cam = new THREE.PerspectiveCamera(), at = new THREE.Vector3(-2200, 0, 1300);
+    h.worker.onmessage!({ data: { ready: true } });
+    const frame = (i: number): number => { at.y = Math.max(0, land.height(at.x, at.z)) + 60; cam.position.set(at.x - 8, at.y + 3, at.z); const t = performance.now(); env.update(1 / 60, i / 60, at, cam); return performance.now() - t; };
+    const took: number[] = [];
+    for (let i = 0; i < 300; i++) { at.x += 2; took.push(frame(i)); h.answer(2); }
+    took.sort((a, b) => a - b);
+    expect(took[150]!).toBeLessThan(3); expect(env.arrived).toBe(1);
+    const some = env.models.items.size;
+    expect(some).toBeLessThan(4000);
+    at.set(3000, 0, 2900); frame(0);
+    expect(env.arrived).toBeLessThan(1);
+    for (let i = 0; i < 4000 && env.arrived! < 1; i++) { frame(i); h.answer(4); }
+    expect(env.arrived).toBe(1);
+    env.setDetail!(0); frame(1); env.dispose();
+    expect(env.models.items.size).toBe(0); expect(env.object.parent).toBeNull();
+  }, 240_000);
 });
 
 describe('woods as cards', () => {
