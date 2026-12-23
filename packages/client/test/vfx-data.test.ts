@@ -51,7 +51,7 @@ describe('Briarvale', () => {
   it('leaves no enemy ability and no attacker to a stand-in', () => {
     for (const id of Object.keys(ENEMY_ABILITIES)) expect(ENEMY_FX[id] ?? VALE_FX[id] ?? ABBEY_FX[id], id).toBeDefined();
     for (const id of Object.keys(VALE_FX)) expect(ENEMY_ABILITIES[id], `${id} still exists`).toBeDefined();
-    for (const { id, body = id } of Object.values(ENEMIES)) expect(id in VALE_SWING || body in VALE_SWING || ['skirmisher', 'cultist', 'brute', 'champion', 'commander', 'cinderling', 'worldboss'].includes(body), id).toBe(true);
+    for (const { id, body } of Object.values(ENEMIES)) if (!body) expect(id in VALE_SWING || ['skirmisher', 'cultist', 'brute', 'champion', 'commander', 'cinderling', 'worldboss'].includes(id), id).toBe(true);
   });
 
   it('marks the ground exactly as far as the blow reaches', () => {

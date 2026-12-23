@@ -32,7 +32,8 @@ describe('everybody in Briarvale has a body of their own', () => {
   });
 
   it('stays inside the triangle budget', () => {
-    for (const id of enemies) expect(triangles(make(id, 'enemy').object), id).toBeLessThanOrEqual(ENEMIES[id].rank === 'normal' ? 4600 : 9000);
+    // Borrowed bodies have budgets of their own (beasts-bodies.test.ts, monsters.test.ts).
+    for (const id of enemies) expect(triangles(make(id, 'enemy').object), id).toBeLessThanOrEqual(ENEMIES[id].rank !== 'normal' ? 9000 : bodyOf(id) === id ? 4600 : 7000);
     for (const id of looks) expect(triangles(make(id, 'npc').object), id).toBeLessThanOrEqual(3600);
     for (const id of things) expect(triangles(make(id, 'object').object), id).toBeLessThanOrEqual(3600);
   });

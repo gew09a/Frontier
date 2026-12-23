@@ -1,4 +1,4 @@
-import { ENEMIES, type EnemyId } from '@frontier/shared';
+import { ENEMIES } from '@frontier/shared';
 import type { Seq } from '../core/stage.ts';
 import type { AbilityFx } from './types.ts';
 import { VALE_SWING } from './vale.ts';
@@ -182,9 +182,10 @@ export const AUTO_SWING: Readonly<Record<string, Seq>> = {
   ...VALE_SWING,
   cinderling: [{ k: 'burst', shape: 'flame', n: 5, ramp: 'ember', stage: [0.2, 3.4], glow: 1, life: [180, 320], size: [0.1, 0.18], long: 1.5, along: [3, 6], cone: 0.7, drag: 5 }],
 };
-export const AUTO_SWING_FALLBACK = AUTO_SWING.skirmisher!;
-/** By name, else by the body it has. */
-export const autoSwingOf = (def: string): Seq | undefined => AUTO_SWING[def] ?? AUTO_SWING[ENEMIES[def as EnemyId]?.body ?? ''];
+const REALM_SWING: Seq = [{ k: 'arc', style: 'slash', ramp: 'steel', stage: [0.2, 2.2], ms: 200, r: [1.5, 1.65], width: [0.4, 0.24], span: [-1.2, 1.2], roll: 0.6 }];
+const REALM_SWING_BIG: Seq = [{ k: 'arc', style: 'slash', ramp: 'dust', stage: [0.2, 2.2], ms: 300, r: [2.9, 3.15], width: [1.05, 0.7], span: [-1.35, 1.35], roll: -0.35, lift: 0.3 }];
+/** By its own name, by the body it borrows, or by its size. */
+export const autoSwingOf = (def: string): Seq => { const d = (ENEMIES as Readonly<Record<string, { body?: string; radius: number }>>)[def]; return AUTO_SWING[def] ?? (d?.body ? AUTO_SWING[d.body] ?? (d.radius > 0.9 ? REALM_SWING_BIG : REALM_SWING) : AUTO_SWING.skirmisher!); };
 
 /** Heavy hitters land with more than sparks. */
 export const HEAVY_AUTO: Seq = [...HITS.physical, { k: 'decal', style: 'shock', ramp: 'dust', stage: [0.2, 1.8], ms: 320, r: [0.3, 1.7], width: 0.45, ease: 'outQ', hold: 0.2, alpha: 0.8 }];
