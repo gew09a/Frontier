@@ -17,7 +17,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   hawser_cleat: { name: 'Hawser Pin', verb: 'Drive the pin home', doing: 'Hammering', look: 'tally_post', area: 'hawsers', n: 4, apart: 34, ms: 2400 },
   // ── The clear ──
   clear_seam: { name: 'Seam of Clear', verb: 'Cut it at the root', doing: 'Not listening', look: 'moonpetal', area: 'faultworks', n: 3, apart: 30, ms: 2600 },
-  high_boat: { name: 'Boat on the Grass', verb: 'Look under the stern bench', doing: 'Knocking on planks', look: 'storehouse_chest', area: 'tideline', n: 4, apart: 30, want: 'open', ms: 2400 },
+  high_boat: { name: 'Boat on the Grass', verb: 'Look under the stern bench', doing: 'Knocking on planks', look: 'storehouse_chest', area: 'tideline', n: 8, apart: 26, want: 'open', ms: 2400 },
   survey_peg: { name: 'Survey Peg', verb: 'Read the height', doing: 'Wiping the brass', look: 'tally_post', area: 'quay', n: 7, at: { by: 'quay', within: 44 }, apart: 14, ms: 1800 },
   // ── The end of the road ──
   taut_rope: { name: 'Taut Rope', verb: 'Put a hand on it', doing: 'Keeping still', look: 'tally_post', area: 'worlds_edge', n: 6, apart: 30, ms: 3400 },

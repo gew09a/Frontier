@@ -130,7 +130,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'sundering', look: [['ruin_house', -4.6, 0, 1.57], ['ruin_house', 4.8, -0.6, -1.57], ['rubble', 0, 2.6], ['lamp_post', 1.6, 5.4]], n: 4, who: ['sleeper', 'sleeper'] },
   { area: 'loose_ground', look: 'fold', n: 3, things: { ballast_heap: 1 }, apart: 60 },
   { area: 'hawsers', look: 'bandits', n: 4, who: ['line_cutter', 'line_cutter', 'cutter_bow'], things: { hawser_cleat: 1 } },
-  { area: 'tideline', look: 'wreck', n: 4, who: ['dredger', 'dredger_gun'], things: { high_boat: 1 } },
+  { area: 'tideline', look: 'wreck', n: 4, who: ['dredger', 'dredger_gun'] },
   { area: 'tideline', look: 'jetty', n: 2, who: ['undertow', 'tide_crab'] },
   { area: 'hush', look: 'tents', n: 3, who: ['usher', 'pleader'], levels: [49, 49] },
   { area: 'gate_field', look: 'tents', n: 2, who: ['usher', 'usher', 'pleader'] },

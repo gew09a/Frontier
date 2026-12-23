@@ -1,4 +1,5 @@
 import type { RegionContent } from './author.ts';
+import { AMBERVELDT } from './regions/amberveldt/index.ts';
 import { CINDERLANDS } from './regions/cinderlands/index.ts';
 import { DAWNREACH } from './regions/dawnreach/index.ts';
 import { ELDERWOOD } from './regions/elderwood/index.ts';
@@ -20,6 +21,7 @@ export const BOOKS: readonly RegionContent[] = [
   SKERROW,
   DAWNREACH,
   HIGHMARCH,
+  AMBERVELDT,
   JADEWATER,
   SUNSCAR,
   GLOAMWOOD,
