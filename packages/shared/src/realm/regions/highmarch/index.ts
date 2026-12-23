@@ -12,6 +12,7 @@ import { SKARN } from './tales/skarn.ts';
 import { SO } from './tales/so.ts';
 import { THIRD } from './tales/third.ts';
 import { VERSES } from './tales/verses.ts';
+import { OUT } from './tales/out.ts';
 import { TASKS } from './tasks.ts';
 import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
 
@@ -21,5 +22,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const HIGHMARCH = region({
   id: 'highmarch', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...HALL, ...FEUD, ...VERSES, ...SKARN, ...CAIRNS, ...EXACT, ...PASS, ...SO, ...LESSONS, ...THIRD }, tasks: TASKS,
+  tales: { ...HALL, ...FEUD, ...VERSES, ...SKARN, ...CAIRNS, ...EXACT, ...PASS, ...SO, ...LESSONS, ...THIRD, ...OUT }, tasks: TASKS,
 });

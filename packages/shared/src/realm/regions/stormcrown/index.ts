@@ -11,6 +11,7 @@ import { REPLY } from './tales/reply.ts';
 import { SALT } from './tales/salt.ts';
 import { SCHOOL } from './tales/school.ts';
 import { STRUCK } from './tales/struck.ts';
+import { OUT } from './tales/out.ts';
 import { TASKS } from './tasks.ts';
 import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
 
@@ -20,5 +21,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const STORMCROWN = region({
   id: 'stormcrown', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...STRUCK, ...SCHOOL, ...QUEUE, ...HIGH, ...EYRIE, ...DRY, ...SALT, ...LESSONS, ...REPLY }, tasks: TASKS,
+  tales: { ...STRUCK, ...SCHOOL, ...QUEUE, ...HIGH, ...EYRIE, ...DRY, ...SALT, ...LESSONS, ...REPLY, ...OUT }, tasks: TASKS,
 });

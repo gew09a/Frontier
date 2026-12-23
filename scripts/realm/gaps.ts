@@ -26,6 +26,7 @@ let open = cells;
 console.log(`${id}: ${share()} of the ground has a quest near it. Areas without one: ${[...idle].join(', ') || 'none'}`);
 if (args.includes('--draw')) for (let z = Math.min(...cells.map((c) => c.z)); z <= Math.max(...cells.map((c) => c.z)); z += STEP * 2) { let s = ''; for (let x = Math.min(...cells.map((c) => c.x)); x <= Math.max(...cells.map((c) => c.x)); x += STEP) s += cells.some((c) => c.x === x && (c.z === z || c.z === z + STEP)) ? 'o' : regionAt(x, z) === id ? '.' : ' '; console.log(s); }
 const pool = findsOf(id).filter((f) => !used.has(f.id));
+if (!pool.length) { console.log('There are no finds here, or none left.'); process.exit(0); }
 for (let i = 0; i < most && open.length; i++) {
   const gain = (f: { x: number; z: number }): number => open.reduce((n, c) => n + (Math.hypot(c.x - f.x, c.z - f.z) < R ? 1 : 0), 0), best = pool.reduce((a, f) => (gain(f) > gain(a) ? f : a));
   const g = gain(best); if (g < 3) break;
