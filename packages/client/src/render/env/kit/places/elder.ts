@@ -25,7 +25,7 @@ function hat(at: V3, r0: number, r1: number, h: number, n: number, rows: number,
     out.push(p);
   }
   // Seen from below: the same again, turned inside out.
-  const under = loft([{ y: -0.12, r: r0 + 0.06 }, { y: h * 0.4, r: mix(r0, r1, 0.45) }], { n, capTop: false, capBot: false }); under.f = under.f.flatMap((_, i, f) => (i % 3 ? [] : [f[i]!, f[i + 2]!, f[i + 1]!])); out.push(under);
+  const under = loft([{ y: -0.12, r: r0 + 0.06 }, { y: h * 0.4, r: mix(r0, r1, 0.66) }], { n, capTop: false, capBot: false }); under.f = under.f.flatMap((_, i, f) => (i % 3 ? [] : [f[i]!, f[i + 2]!, f[i + 1]!])); out.push(under);
   return xf(join(...out), { p: at, r: [tilt, spin, tilt * 0.6] });
 }
 /** A lantern of bent twigs with something alive in it. It is let out in the morning; it comes back. */
@@ -89,7 +89,7 @@ function rootHouse(v: number, d: Detail): Prop {
   const caps: Poly[] = [], stems: Poly[] = []; for (let i = 0; i < 9; i++) { const a = 1.2 + i * 0.36 + (i > 4 ? 1.6 : 0), y = 0.6 + (i % 4) * 0.42, s = 0.28 + r() * 0.2, q = polar(a, 2.42 - y * 0.06, y); caps.push(xf(loft([{ y: -0.05, r: s }, { y: 0.03, r: s * 0.96 }, { y: 0.12, r: s * 0.5 }, { y: 0.15, r: 0.02 }], { n: 9 }), { p: q })); stems.push(xf(loft([{ y: -0.1, r: s * 0.4 }, { y: -0.05, r: s * 0.95 }], { n: 9 }), { p: q })); }
   out.push(part(join(...caps), { c: (f) => (f.g % 3 ? '#b0683a' : '#c98a4e'), v: 0.1, top: 0.15, surf: 'none' }), part(join(...stems), { c: '#dcc79a', v: 0.05, surf: 'none', glow: 0.12 }));
   const fern = cards(), moss = cards(); for (let i = 0; i < 12; i++) { const a = 0.75 + (i / 12) * (TAU - 1.5), p = polar(a, 2.75 + r() * 0.4, -0.05); for (let k = 0; k < 4; k++) card('tussock', p, [Math.sin(a + k * 1.6) * 0.8, 1, Math.cos(a + k * 1.6) * 0.8], polar(a + k * 1.6 + 1.5, 1), 0.85, 0.75, fern); }
-  for (let i = 0; i < 7; i++) { const a = r() * TAU, t = 0.1 + r() * 0.5, p = polar(a, mix(2.95, 0.2, t ** 0.78), top + 0.2 + 2 * t); for (let k = 0; k < 3; k++) card('tussock', p, [Math.sin(a + k * 2) * 0.7, 1, Math.cos(a + k * 2) * 0.7], polar(a + k * 2 + 1.5, 1), 0.65, 0.55, fern); } for (let i = 0; i < 11; i++) { const a = 0.8 + (i / 11) * (TAU - 1.6); card('hanging', polar(a, 2.85, top + 0.15), [0, -1, 0], polar(a, 1), 1.1, 0.7 + r() * 0.8, moss); }
+  for (let i = 0; i < 7; i++) { const a = r() * TAU, t = 0.1 + r() * 0.5, p = polar(a, mix(2.95, 0.2, t ** 0.78), top + 0.2 + 2 * t); for (let k = 0; k < 3; k++) card('tussock', p, [Math.sin(a + k * 2) * 0.7, 1, Math.cos(a + k * 2) * 0.7], polar(a + k * 2 + 1.5, 1), 0.65, 0.55, fern); } for (let i = 0; i < 11; i++) { const a = 0.8 + (i / 11) * (TAU - 1.6); card('hanging', polar(a, 2.62, top - 0.05), [0, -1, 0], polar(a, 1), 1.1, 0.7 + r() * 0.8, moss); }
   return [...out, part(fern, { c: '#688a3a', v: 0.16, top: 0, round: [0, -1, 0], sway: (_x, y) => Math.max(0, y) * 0.02 }), part(moss, { c: '#6f7f3a', v: 0.18, top: 0, round: [0, 1, 0], sway: () => 0.02 })];
 }
 
