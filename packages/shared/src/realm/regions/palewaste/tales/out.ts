@@ -78,7 +78,7 @@ export const OUT: Readonly<Record<string, TaleDraft>> = {
     text: 'He has taken his helmet off. There is nothing in it, particularly. He holds it under his arm.\n\n"I\'ve had my back to it," he says. "They put you on facing out. You\'re not to turn round. You hear things. I heard a cart go by behind me once, in the summer. I think it was a summer." He thinks. "It smelt of apples.\n\n"I could look now. I\'m off." He doesn\'t. He shifts his feet. "Only it\'d be nine hundred years, wouldn\'t it, all at once. I\'d sooner that somebody went first, and told me. It\'s west. And if there were such a thing as an apple."\n\nHe gives you his pike to hold, and then he takes it back.',
     wait: 'He is standing with his back to it. He has moved round by about a foot.',
     done: 'You tell him about the green line, and the sea after it, quite black. You tell him how loud it is when a piece goes. He nods at each thing, as if he were ticking it off.\n\nHe holds the apple up to the light. It has that whole afternoon in it.\n\n"That\'s her," he says. "That\'s the one that I smelt."\n\nAnd then he turns round. It takes him some time. He has to do it in four goes. And he stands there, with his mouth a little open, and for once nobody has to tell him what to say.',
-    goals: [find('view_3', 'What there is, behind him'), find('fruit_6', 'Such a thing as an apple')], pay: { gear: ['offhand', 'waist', 'trinket'] },
+    goals: [find('view_3', 'What there is, behind him'), find('fruit_10', 'Such a thing as an apple')], pay: { gear: ['offhand', 'waist', 'trinket'] },
   },
   one_buckle: {
     level: 37, name: 'Eleven Buckles', giver: 'boots', after: ['expected'], weight: 1.2,

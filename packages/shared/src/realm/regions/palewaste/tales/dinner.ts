@@ -1,4 +1,4 @@
-import { defend, explore, find, kill, use } from '../../../author.ts';
+import { ask, defend, explore, kill, use } from '../../../author.ts';
 import type { TaleDraft } from '../../../draft.ts';
 
 /** Who is late, who will not stop talking, and who gets up first. Levels 38 to 42. */
@@ -8,7 +8,7 @@ export const DINNER: Readonly<Record<string, TaleDraft>> = {
     text: 'I track for a living. I\'ve got forty noses. And there\'s one track out there that I don\'t take people to see.\n\nIt\'s southeast, on the Cold Miles. There\'s a coach on its side, and one set of prints goes off from it, a dancing shoe. And they go ten steps, and stop. And the toes turn round. And then it\'s ten more. I thought, she\'s lost. And then I thought, no. If you\'re lost you go in a ring.\n\nIt\'s fresh. It\'s fresh every morning. The dogs won\'t follow it, they lie down and put their chins on it.\n\nLook in the coach. And southwest of here, off the road, I\'ve seen somebody standing. Go up to her quietly.',
     wait: 'Lady\'s been lying in the door since you left. She\'s not my dog\'s name for nothing.',
     done: 'She\'d stopped to look at it?\n\nShe\'d never seen any. That\'s all that it was? She got out to look at the snow, and she thought that they wouldn\'t start without her.\n\nAnd they didn\'t.\n\nI\'ve had it wrong for thirty years. She was the only one of the whole lot who was having a nice time.\n\nAnd you told her that there\'s a light on? Which way did she go? No, don\'t point. Button\'s up. They\'re all up. Would you look at that, they\'re all looking the same way.',
-    goals: [use('coach_door', 1, 'The coach climbed into', 'cold_miles'), find('hermit_1', 'Somebody looking at the snow')], pay: { gear: ['feet', 'back', 'ring'] },
+    goals: [use('coach_door', 1, 'The coach climbed into', 'cold_miles'), ask('lady', 'Somebody looking at the snow', '"Oh," she says. "Have they sent you for me? I only got out to look at it. I had never seen any. One came down on my glove, and it had six points, all alike, and I thought, now who has had the time to cut that out?"\n\nShe shows you the glove. There is nothing on it.\n\n"They won\'t have begun without me. Is there a light on?"\n\nYou tell her that there is.\n\n"Then I am not so very late," she says, and she begins to put up her hair.')], pay: { gear: ['feet', 'back', 'ring'] },
   },
   pray_silence: {
     level: 42, name: 'Pray Silence', giver: 'grace', after: ['enough'], minLevel: 40, weight: 2, hard: true, group: 2,
