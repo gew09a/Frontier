@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, DUNGEONS, LESSONS, SANDBOX, buildNav, cellAt, fullSet, groundOf, hazardPose, hazardTouches, inConvex, insideShape, lineOfSightBlocked, mulberry32, navField, startingKnown, treeOf, wayPoint,
-  type ClassId, type DungeonId, type HazardPose, type NavField, type NavGrid, type TreeId,
+  ABILITIES, DUNGEONS, LESSONS, SANDBOX, buildNav, cellAt, fullSet, groundOf, insideShape, lineOfSightBlocked, mulberry32, navField, startingKnown, treeOf, wayPoint,
+  type ClassId, type DungeonId, type NavField, type NavGrid, type TreeId,
 } from '@frontier/shared';
 import { setLevel, recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
@@ -10,23 +10,20 @@ import type { DungeonLife } from '../../packages/server/src/world/instances/life
 import { partyCommand } from '../../packages/server/src/world/party/parties.ts';
 import { refreshBuild, takeTree } from '../../packages/server/src/world/talents.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
+import { escape } from './evade.ts';
 import { PLAY, type Skill } from './rotations.ts';
+import { ROUTES } from './routes.ts';
 
 /**
  * A dungeon played from the door to the last boss by scripted people: they walk the way, pull pack after
  * pack, step out of what is drawn on the ground, get out of the water, jump over the toll, rest and go on.
- * Run: npx tsx tests/bots/dungeon.ts [solo|three|five|bosses]
+ * Run: npx tsx tests/bots/dungeon.ts solo|three|five|bosses [runs] [level] [steady|clumsy|blind] [crew,crew]
  */
 export interface Crew { classes: readonly ClassId[]; level: number; rarity?: 'common' | 'uncommon' | 'rare' }
 export interface Player extends Skill { /** Share of the big things that catch them all the same: nobody is perfect. */ slips: number }
 export const STEADY: Player = { dodge: true, interrupt: true, reactionMs: 350, slips: 0.12 };
 export const CLUMSY: Player = { dodge: true, interrupt: false, reactionMs: 600, slips: 0.45 };
 export const BLIND: Player = { dodge: false, interrupt: false, reactionMs: 600, slips: 1 };
-
-/** The way through the abbey. `?`: worth a look, but not on the way. */
-export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
-  drowned_abbey: ['pack:parlour_1', 'pack:parlour_2', 'pack:walk_south', 'pack:walk_round', 'pack:walk_east', '?pack:supper_1', '?pack:supper_2', '?pack:high_table', '?use:spit', '?pack:cellar_rats', '?boss:cellarer', 'boss:gudgeon', 'pack:stair_top', 'pack:copyists', 'pack:rubricators', 'boss:scrivener', 'pack:rim_east', 'pack:rim_south', '?pack:choir_guard', 'pack:aisle_west', 'pack:aisle_east', 'boss:precentor', 'use:great_bar', 'pack:ossuary_1', 'pack:ossuary_2', 'pack:wheel_guard', 'use:wheel_crypt', 'pack:rest_walk', 'pack:rest_west', 'pack:rest_guard', 'use:wheel_bell', 'boss:abbot'],
-};
 
 /** What each of them made of themselves. Whoever goes first in a crew takes the blows, and its mage mends. */
 const SOLO_TREE: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
@@ -48,9 +45,6 @@ export function dress(a: Arena, s: SimPlayer, level: number, rarity: 'common' | 
 
 export interface Leg { goal: string; seconds: number; /** Lowest share of health anybody alive was at. */ low: number; deaths: number; tries: number }
 export interface Run { legs: Leg[]; minutes: number; deaths: number; finished: boolean; arena: Arena; life: DungeonLife }
-
-const JUMP_BEFORE_S = 0.22;
-const pose: HazardPose = { x: 0, z: 0, yaw: 0, r: 0 };
 
 export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { seed?: number; optional?: boolean; from?: string; only?: readonly string[]; /** Nobody there but the bosses. */ quiet?: boolean; /** Stop at the first death of everybody. */ once?: boolean; maxMinutes?: number; onTick?: (a: Arena) => void } = {}): Run {
   const seed = o.seed ?? 1, a = createArena({ ...SANDBOX, spawns: [] }, seed), rng = mulberry32(seed * 77 + 5), def = DUNGEONS[id], ground = groundOf(id);
@@ -80,34 +74,14 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
   /** One roll per person and danger: they see it, or they do not. */
   const luck = new Map<string, boolean>(), slips = (who: number, what: string): boolean => { const k = `${who}:${what}`; let v = luck.get(k); if (v === undefined) luck.set(k, v = rng() < skill.slips); return v; };
   const evade = (s: SimPlayer): boolean => {
-    const { p } = s, { now } = a, { x, z } = p.move;
-    // Water that strikes: somewhere dry.
-    for (const pool of def.pools) {
-      const w = life.pools[pool.id]!;
-      if (!w.alarm || w.alarm[1] <= now || now < w.alarm[0] + skill.reactionMs || slips(p.id, `flood${w.alarm[1]}`)) continue;
-      const act = [...life.bosses.values()].find((b) => b.state === 'fight' && b.arena.has(ground.roomAt(x, z)?.id ?? ''));
-      if (!act) continue;
-      const level = Math.max(...Object.entries(pool.levels).filter(([k]) => k === 'surge' || k === 'flood').map(([, v]) => v)), dry = (px: number, pz: number): boolean => ground.inside(px, pz) && (a.zone.collision.height(px, pz) > level + 0.05 || !pool.shapes.some((q) => inConvex(q, px, pz)));
-      if (dry(x, z)) return false;
-      for (let d = 0.6; d < 26; d += 0.6) for (let i = 0; i < 20; i++) { const an = (i / 20) * Math.PI * 2, px = x + Math.sin(an) * d, pz = z + Math.cos(an) * d; if (dry(px, pz) && Math.abs(a.zone.collision.height(px, pz) - a.zone.collision.height(x, z)) < 3) { s.walkTo(px, pz); return true; } }
-    }
-    // What moves: jump, or be somewhere else.
-    const mine = life.hazards.filter((h) => now > h.start - h.def.shape.k.length * 0 - 1400 && !slips(p.id, `haz${h.id}`));
-    for (const h of mine) if (h.def.jump && now > h.start) { hazardPose(h.def, h, now + JUMP_BEFORE_S * 1000, pose); if (Math.abs(Math.hypot(x - pose.x, z - pose.z) - pose.r) < 0.8 && p.move.grounded) s.input.jump = true; }
-    const solid = mine.filter((h) => !h.def.jump);
-    if (solid.length === 0) return false;
-    const risk = (dx: number, dz: number): number => {
-      const l = Math.hypot(dx, dz) || 1;
-      for (let t = 0; t <= 1500; t += 100) { const w = Math.min(l, (6.2 * t) / 1000), px = x + (dx / l) * w, pz = z + (dz / l) * w; if (!ground.inside(px, pz)) return -1; for (const h of solid) if (now + t >= h.start && now + t <= h.end && hazardTouches(h.def, hazardPose(h.def, h, now + t, pose), px, pz, -0.3)) return t; }
-      return Infinity;
-    };
-    const here = risk(0, 0);
-    if (here === Infinity) return false;
-    let best = here, bx = 0, bz = 0;
-    for (const d of [1.5, 3, 4.5, 6.5, 9]) { for (let i = 0; i < 16; i++) { const an = (i / 16) * Math.PI * 2, r = risk(Math.sin(an) * d, Math.cos(an) * d); if (r > best) { best = r; bx = Math.sin(an) * d; bz = Math.cos(an) * d; } } if (best === Infinity) break; }
-    if (bx === 0 && bz === 0) return false;
-    s.walkTo(x + bx, z + bz);
-    return true;
+    const { p } = s, { x, z } = p.move, room = ground.roomAt(x, z)?.id ?? '', act = [...life.bosses.values()].some((b) => b.state === 'fight' && b.arena.has(room));
+    const e = escape({
+      now: a.now, def, ground, height: a.zone.collision.height, hazards: life.hazards, reactionMs: skill.reactionMs, slips: (what) => slips(p.id, what),
+      floods: act ? def.pools.flatMap((q) => { const w = life.pools[q.id]!.alarm; return w ? [{ pool: q.id, from: w[0], strikes: w[1] }] : []; }) : [],
+    }, x, z, p.move.grounded);
+    if (e.jump) s.input.jump = true;
+    if (e.to) s.walkTo(e.to.x, e.to.z);
+    return e.to !== null;
   };
 
   const isBoss = (e: EnemyEntity): boolean => e.post?.boss !== undefined;
@@ -218,7 +192,7 @@ export function bossTable(names: readonly string[], skill: Player, runs: number,
 
 function main(): void {
   const what = process.argv[2] ?? 'solo', solo = ['warrior', 'mage', 'ranger'], seeds = Number(process.argv[3] ?? 2), level = process.argv[4] ? Number(process.argv[4]) : undefined;
-  if (what === 'bosses') { for (const [title, skill] of [['steady', STEADY], ['clumsy', CLUMSY], ['blind', BLIND]] as const) if (!process.argv[5] || process.argv[5] === title) console.log(`\n${title}${level ? `, level ${level}` : ''}\n${bossTable([...solo, 'three', 'five'], skill, seeds, level)}`); return; }
+  if (what === 'bosses') { for (const [title, skill] of [['steady', STEADY], ['clumsy', CLUMSY], ['blind', BLIND]] as const) if (!process.argv[5] || process.argv[5] === title) console.log(`\n${title}${level ? `, level ${level}` : ''}\n${bossTable(process.argv[6]?.split(',') ?? [...solo, 'three', 'five'], skill, seeds, level)}`); return; }
   for (const n of what === 'solo' ? solo : what === 'all' ? Object.keys(CREWS) : what.split(',')) for (let seed = 1; seed <= seeds; seed++) {
     const crew = { ...CREWS[n]!, ...(level ? { level } : {}) }, t = performance.now(), r = runDungeonBots('drowned_abbey', crew, STEADY, { seed, optional: process.argv.includes('--optional') });
     console.log(`\n${n} level ${crew.level} seed ${seed}: ${r.finished ? 'finished' : 'STUCK'} after ${r.minutes.toFixed(1)} min, ${r.deaths} deaths (${((performance.now() - t) / 1000).toFixed(0)} s to work out)`);

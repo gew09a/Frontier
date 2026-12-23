@@ -5,7 +5,7 @@ import { applyAura } from '../../sim/combat/auras.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
 import type { EnemyEntity, PlayerEntity } from '../../sim/entities.ts';
 import { teleportPlayer } from '../../sim/teleport.ts';
-import { emitAt, removeEntity } from '../../sim/zone.ts';
+import { emitAt, girth, removeEntity } from '../../sim/zone.ts';
 import { makeFoe } from './foes.ts';
 import { dropHazards } from './hazards.ts';
 import type { DungeonLife } from './life.ts';
@@ -109,6 +109,8 @@ export function runBosses(life: DungeonLife): void {
 function fight(life: DungeonLife, run: BossRun, e: EnemyEntity): void {
   const { zone } = life, { def } = run, { now } = zone;
   if (run.sealed === null) seal(life, run);
+  // Behind shut doors nobody gives up and nurses his wounds, however well somebody hides.
+  else if (def.seals?.length && fighters(life, run).some((p) => isInside(run, life, p))) e.ai.usefulAt = now;
   // Whoever hits hard may skip a chapter. The last one that counts is the one that is played.
   const share = e.hp / e.stats.maxHp;
   let phase = Math.max(0, run.phase);
@@ -146,10 +148,12 @@ function crash(life: DungeonLife, run: BossRun, e: EnemyEntity, c: NonNullable<B
 /** Whoever is this near when the doors shut belongs to the fight, struck or not: a healer on the stairs is no use to anybody. */
 const COMPANY_M = 60;
 
-/** The doors shut when everybody is in the room. Whoever dawdles is brought in. */
+const isInside = (run: BossRun, life: DungeonLife, who: PlayerEntity | EnemyEntity): boolean => run.arena.has(groundOf(life.def.id).roomAt(who.move.x, who.move.z)?.id ?? '');
+
+/** The doors shut when everybody is in the room, the host included. Whoever dawdles is brought in. */
 function seal(life: DungeonLife, run: BossRun): void {
-  const { zone, def } = life, ground = groundOf(def.id), gates = run.def.seals ?? [], here = (p: PlayerEntity): boolean => run.arena.has(ground.roomAt(p.move.x, p.move.z)?.id ?? '');
-  const e = entityOf(life, run)!, fight = fighters(life, run), out = [...zone.players.values()].filter((p) => p.state !== 'dead' && !here(p) && (fight.includes(p) || Math.hypot(p.move.x - e.home.x, p.move.z - e.home.z) < COMPANY_M));
+  const { zone, def } = life, ground = groundOf(def.id), gates = run.def.seals ?? [];
+  const e = entityOf(life, run)!, fight = fighters(life, run), out = [...zone.players.values()].filter((p) => p.state !== 'dead' && !isInside(run, life, p) && (fight.includes(p) || Math.hypot(p.move.x - e.home.x, p.move.z - e.home.z) < COMPANY_M));
   if (out.length > 0 && zone.now - run.startedAt < SEAL_AFTER_MS) return;
   if (out.length > 0) {
     for (const p of out) {
@@ -160,6 +164,8 @@ function seal(life: DungeonLife, run: BossRun): void {
       teleportPlayer(zone, p, at.x, at.z, Math.atan2(dx, dz));
     }
   }
+  // He has run out after somebody: with them back inside he turns round.
+  if (!isInside(run, life, e)) return;
   run.sealed = gates.filter((g) => life.open.has(g));
   for (const g of run.sealed) life.setGate(g, false);
 }
@@ -174,7 +180,7 @@ export function commandBoss(life: DungeonLife, e: EnemyEntity): boolean {
   ai.bestDist = Infinity;
   if (e.casting) return true;
   if (d < 0.5) { stopMoving(ai); if (going.yaw !== null) ai.lookYaw = going.yaw; return true; }
-  const to = life.way(e, going.x, going.z) ?? going, dir = steerToward(zone.collision, move.x, move.z, to.x, to.z, e.radius, ai.side);
+  const to = life.way(e, going.x, going.z) ?? going, dir = steerToward(zone.collision, move.x, move.z, to.x, to.z, girth(zone, e), ai.side);
   ai.side = dir.side; ai.wishX = dir.x; ai.wishZ = dir.z; ai.wishPace = 1.5;
   ai.lookYaw = Math.atan2(dir.x, dir.z);
   return true;

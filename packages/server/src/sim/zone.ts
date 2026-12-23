@@ -130,6 +130,10 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
   };
 }
 
+/** Indoors the ways are found for a slim body (shared/dungeons/nav.ts), and whoever is wider would hang at the first pillar. So they brush against things. */
+const DOORWAY_R = 0.5;
+export const girth = (zone: Zone, e: Entity): number => (zone.dungeon && e.radius > DOORWAY_R ? DOORWAY_R : e.radius);
+
 export function addEntity(zone: Zone, e: Entity): void {
   zone.roster = null;
   zone.entities.set(e.id, e);

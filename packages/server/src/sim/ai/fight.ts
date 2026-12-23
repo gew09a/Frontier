@@ -3,7 +3,7 @@ import { enemySwing } from '../combat/autoAttack.ts';
 import { canSee, distance } from '../combat/rules.ts';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import { inTown } from '../safe.ts';
-import type { Zone } from '../zone.ts';
+import { girth, type Zone } from '../zone.ts';
 import { continueCast, tryAbility } from './abilities.ts';
 import { currentFoe } from './senses.ts';
 import { steerToward } from './steering.ts';
@@ -64,7 +64,7 @@ function walkTo(zone: Zone, e: EnemyEntity, x: number, z: number, pace: number):
   // Indoors: round the corner first.
   if (way) { x = way.x; z = way.z; }
   // The safe circle is not an obstacle here: they run up to its edge and stand there, glaring.
-  const dir = steerToward(zone.collision, move.x, move.z, x, z, e.radius, ai.side);
+  const dir = steerToward(zone.collision, move.x, move.z, x, z, girth(zone, e), ai.side);
   ai.side = dir.side;
   ai.wishX = dir.x;
   ai.wishZ = dir.z;

@@ -42,7 +42,19 @@ for (const step of steps) {
     else if (k === 'shot') { await page.screenshot({ path: `${out}/${v}.png` }); console.log('shot', v); }
     else if (k === 'eval') console.log(JSON.stringify(await run(v)));
     else if (k === 'until') await page.waitForFunction(`((d) => (${v}))(window.__GAME_DEBUG__)`, null, { timeout: 120_000 });
-    else console.log(`no such step: ${k}`);
+    else if (k === 'pilot') {
+      // pilot:minutes : somebody plays the dungeon one stands in, to its end. A picture every so often, and one of every boss.
+      const minutes = Number(v || 30), t0 = Date.now(), pictured = new Set();
+      await page.evaluate(async (at) => { const m = await import(/* @vite-ignore */ at); m.fly(window.__GAME_DEBUG__); }, `/@fs${new URL('./pilot.ts', import.meta.url).pathname}`);
+      for (let last = '';;) {
+        await page.waitForTimeout(4000);
+        const f = await page.evaluate(() => { const q = window.__PILOT__, d = window.__GAME_DEBUG__, p = d.player; return { goal: q.goal, done: q.done, deaths: q.deaths, note: q.note, legs: q.legs, hp: p ? Math.round((p.hp / p.maxHp) * 100) : 0, at: p ? [Math.round(p.x), Math.round(p.z)] : null, fps: Math.round(d.fps * 10) / 10, fight: Object.entries(d.dungeon?.bosses ?? {}).find(([, s]) => s === 'fight')?.[0] }; });
+        if (f.goal !== last) { last = f.goal; const l = f.legs.at(-1); if (l) console.log(`  ${l.goal.padEnd(18)} ${String(l.seconds).padStart(4)} s  low ${Math.round(l.low * 100)} %${l.deaths ? `  ${l.deaths} deaths` : ''}`); }
+        if (process.env.V) console.log(`    ${((Date.now() - t0) / 1000).toFixed(0)} s ${f.goal} ${f.note} hp ${f.hp} at ${f.at} fps ${f.fps}`);
+        if (f.fight && !pictured.has(f.fight)) { pictured.add(f.fight); await page.waitForTimeout(9000); await page.screenshot({ path: `${out}/pilot_${f.fight}.png` }).catch(() => {}); }
+        if (f.done || Date.now() - t0 > minutes * 60_000) { console.log(f.done ? `THROUGH after ${((Date.now() - t0) / 60_000).toFixed(1)} min, ${f.deaths} deaths` : `not through: ${f.goal}, ${f.note}`); break; }
+      }
+    } else console.log(`no such step: ${k}`);
   } catch (err) { console.log(`${s.slice(0, 80)}: ${String(err).split('\n')[0]}`); }
 }
 await browser.close();

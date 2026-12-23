@@ -74,6 +74,8 @@ export function installGameDebug(game: Game): GameDebug {
     get cast() { return state.cast; },
     get queued() { return caster.queued; },
     get zone() { return state.zone; },
+    get dungeon() { return state.dungeon; },
+    get serverNow() { return state.serverNow(); },
     get node() {
       const n = state.currentNode === null ? undefined : state.world?.nodes.get(state.currentNode);
       return n ? { ...n, name: NODES[n.id].name } : null;
