@@ -48,39 +48,38 @@ def thorn(r, line, blade):
             line([(x, y), (nx, ny)], w * (1 - 0.13 * i), 0.40 + 0.2 * r.random())
             for s in (-1, 1):
                 if r.random() < 0.8: b = a + s * r.uniform(0.9, 1.5); line([(nx, ny), (nx + np.cos(b) * 0.032, ny + np.sin(b) * 0.032)], 0.0038, 0.66)
-            if depth and r.random() < 0.80: limb(nx, ny, a + r.choice([-1, 1]) * r.uniform(0.6, 1.1), l * r.uniform(0.5, 0.75), w * 0.62, depth - 1)
-            if depth < 2 and r.random() < 0.5: blade(nx, ny, r.uniform(0, 6.28), 0.034, 0.010, r.uniform(0.45, 0.7), False)
+            if depth and r.random() < 0.66: limb(nx, ny, a + r.choice([-1, 1]) * r.uniform(0.6, 1.1), l * r.uniform(0.5, 0.75), w * 0.62, depth - 1)
+            if depth < 2 and r.random() < 0.3: blade(nx, ny, r.uniform(0, 6.28), 0.034, 0.010, r.uniform(0.45, 0.7), False)
             x, y = nx, ny
     for a in (-1.57, -2.3, -0.85, -1.95, -1.2): limb(0.5, 0.96, a, r.uniform(0.62, 0.86), 0.014, 3)
 
 
 def snowfir(r, line, blade):
-    # The boughs of the old fir, bent under what fell on them: needles only show at the rim.
-    def bough(x, y, a, l, w):
-        pts = [(x + np.cos(a) * l * i / 14, y + np.sin(a) * l * i / 14) for i in range(15)]
-        for px, py in pts:
-            for s in (-1, 1):
-                for _ in range(3): blade(px + r.normal() * 0.006, py + r.normal() * 0.006, a + s * r.uniform(0.3, 0.95), r.uniform(0.045, 0.078), 0.0042, r.uniform(0.18, 0.55), False)
-        return pts, w
-    lines = [bough(0.5, 0.96, UP, 0.88, 0.052)]
-    for i in range(9):
-        for s in (-1, 1): lines.append(bough(0.5, 0.92 - i * 0.092, UP + s * r.uniform(1.0, 1.25), 0.44 * (1 - i / 10.5) * r.uniform(0.85, 1.05), 0.040))
-    for pts, w in lines:
-        for k, (px, py) in enumerate(pts[1:-1]):
-            if r.random() < 0.10: continue
-            q = w * (1 - 0.62 * k / 12) * r.uniform(0.75, 1.2)
-            for a in (0.0, 1.57, 3.14, 4.71): blade(px - np.cos(a) * q * 0.8, py - np.sin(a) * q * 0.8, a, q * 1.7, q * 0.62, r.uniform(0.84, 1.0), False)
+    # A fir bough bent under three weeks of snow: it lies in heaps, and the needles show between them and at the rim.
+    line([(0.5, 0.98), (0.5, 0.10)], 0.012, 0.26)
+    for i in range(11):
+        y = 0.94 - i * 0.078; l = 0.45 * (1 - i / 12.5)
+        for s in (-1, 1):
+            a = UP + s * r.uniform(0.95, 1.3); q = l * r.uniform(0.8, 1.08)
+            for k in range(13):
+                t = k / 12
+                for d in (-1, 1):
+                    for _ in range(2): blade(0.5 + np.cos(a) * q * t + r.normal() * 0.008, y + np.sin(a) * q * t + r.normal() * 0.008, a + d * r.uniform(0.3, 0.95), r.uniform(0.045, 0.078), 0.0042, r.uniform(0.20, 0.55), False)
+    for _ in range(58):
+        t = r.random() ** 0.85; y = 0.90 - 0.76 * t; x = 0.5 + r.uniform(-1, 1) * 0.36 * (1 - 0.86 * t); w = r.uniform(0.028, 0.062) * (1.1 - 0.5 * t); a = 0.5 * np.sign(x - 0.5) * r.uniform(0.4, 1.2)
+        for k in range(5): blade(x + r.normal() * w * 0.5 - np.cos(a) * w, y + r.normal() * w * 0.28 - np.sin(a) * w, a + r.normal() * 0.25, w * r.uniform(1.6, 2.4), w * r.uniform(0.38, 0.56), r.uniform(0.84, 1.0), False)
 
 
 def blossom(r, line, blade):
     spots = []
     def leaf(x, y, a, t):
         if np.hypot(x - 0.5, y - 0.52) > 0.40: return
-        if r.random() < 0.55: blade(x, y, a + r.choice([-1, 1]) * r.uniform(0.4, 1.3), r.uniform(0.045, 0.07), 0.015, r.uniform(0.32, 0.68))
-        if r.random() < 0.62: spots.append((x + r.normal() * 0.02, y + r.normal() * 0.02))
+        for _ in range(2):
+            if r.random() < 0.5: blade(x, y, a + r.choice([-1, 1]) * r.uniform(0.4, 1.3), r.uniform(0.032, 0.052), 0.0115, r.uniform(0.32, 0.66), False)
+            if r.random() < 0.85: spots.append((x + r.normal() * 0.026, y + r.normal() * 0.026))
     for a in (-1.57, -2.25, -0.9, -2.9, -0.25): branch(r, line, blade, 0.5, 0.92, a, r.uniform(0.42, 0.54) if a == -1.57 else r.uniform(0.32, 0.42), 0.011, 2, leaf)
     for x, y in spots:
-        t, q = r.uniform(0, 6.28), r.uniform(0.017, 0.026)
+        t, q = r.uniform(0, 6.28), r.uniform(0.016, 0.025)
         for k in range(5): blade(x, y, t + k * 1.257, q, q * 0.42, r.uniform(0.84, 1.0), False)
         blade(x - 0.004, y, 0, 0.009, 0.004, 0.5, False)
 
@@ -116,7 +115,7 @@ def bamboo(r, line, blade):
 def hanging(r, line, blade):
     # Beard moss. Drawn growing upwards; whoever hangs it up turns it over.
     for i in range(44):
-        x = 0.5 + (i / 43 - 0.5) * 0.86 + r.normal() * 0.012; l = r.uniform(0.30, 0.94) * (1 - 0.65 * abs(x - 0.5)); a, v, y = r.normal() * 0.05, r.uniform(0.35, 0.72), 0.995
+        x = 0.5 + (i / 43 - 0.5) * 0.86 + r.normal() * 0.012; l = r.uniform(0.30, 0.94) * (1 - 0.65 * abs(x - 0.5)); a, v, y = r.normal() * 0.05, r.uniform(0.35, 0.72), 0.995 - 0.55 * (x - 0.5) ** 2 - 0.10 * r.random() ** 2 - 0.05 * np.sin(x * 23) ** 2; l = min(l, y - 0.03)
         for k in range(16):
             t = k / 16; a = 0.7 * a + r.normal() * 0.16; nx, ny = x + np.sin(a) * 0.02, y - l / 16
             line([(x, y), (nx, ny)], 0.0125 * (1 - t) ** 0.7 + 0.002, v)
@@ -236,8 +235,49 @@ def litter(r, line, blade):
     for i in range(9): a = r.uniform(0, 6.28); x, y = 0.5 + r.normal() * 0.17, 0.5 + r.normal() * 0.17; line([(x, y), (x + np.cos(a) * 0.12, y + np.sin(a) * 0.12)], 0.005, 0.34)
 
 
+def bough(r, line, blade):
+    # A limb's worth of leaves in clumps with real gaps between them: the outline stays torn when the picture is a dozen pixels high.
+    def clump(x, y, a, l, w, n, v):
+        for _ in range(n):
+            u, q = r.random() ** 0.8, r.normal() * 0.42; k = np.sin(np.pi * min(1, 0.12 + 0.86 * u)) ** 0.7
+            blade(x + np.cos(a) * l * u - np.sin(a) * w * q * k, y + np.sin(a) * l * u + np.cos(a) * w * q * k, a + r.normal() * 0.9, r.uniform(0.026, 0.044), r.uniform(0.0085, 0.0135), min(0.74, v * r.uniform(0.78, 1.25)), False)
+    line([(0.5, 1.0), (0.48, 0.70), (0.53, 0.42), (0.50, 0.24)], 0.012, 0.28)
+    for x, y, a, l, w, n, v in ((0.49, 0.82, -2.75, 0.34, 0.085, 60, 0.40), (0.49, 0.76, -0.30, 0.38, 0.095, 75, 0.44), (0.49, 0.62, -2.45, 0.42, 0.105, 95, 0.52), (0.51, 0.55, -0.72, 0.40, 0.10, 90, 0.55), (0.53, 0.42, -2.20, 0.34, 0.095, 75, 0.60), (0.52, 0.36, -1.05, 0.33, 0.085, 65, 0.62), (0.51, 0.30, -1.72, 0.27, 0.075, 50, 0.66)):
+        line([(x, y), (x + np.cos(a) * l * 0.8, y + np.sin(a) * l * 0.8)], 0.006, 0.28); clump(x, y, a, l, w, n, v)
+
+
+def berries(r, line, blade):
+    def spray(x, y, a, l):
+        line([(x, y), (x + np.cos(a) * l, y + np.sin(a) * l)], 0.005, 0.32)
+        for k in range(7):
+            u = (k + 1) / 7
+            for s in (-1, 1): blade(x + np.cos(a) * l * u, y + np.sin(a) * l * u, a + s * r.uniform(0.7, 1.1), r.uniform(0.055, 0.075), 0.0105, r.uniform(0.34, 0.68), False)
+    for a, l in ((-1.57, 0.50), (-2.2, 0.44), (-0.95, 0.46), (-2.75, 0.36), (-0.4, 0.38)):
+        spray(0.5, 0.92, a, l * 0.55)
+        for t in (0.45, 0.8): spray(0.5 + np.cos(a) * l * t, 0.92 + np.sin(a) * l * t, a + 0.55, l * 0.5); spray(0.5 + np.cos(a) * l * t, 0.92 + np.sin(a) * l * t, a - 0.55, l * 0.5)
+    for _ in range(11):
+        q, a = 0.31 * np.sqrt(r.random()), r.uniform(0, 6.28); x, y = 0.5 + np.cos(a) * q, 0.50 + np.sin(a) * q
+        for _ in range(15): blade(x + r.normal() * 0.024 - 0.008, y + r.normal() * 0.017, r.uniform(0, 6.28), 0.0165, 0.0075, r.uniform(0.84, 1.0), False)
+
+
+def needles(r, line, blade):
+    # A long bough of an old conifer: feathers that hang from it on both sides, none of them touching the next.
+    pts = [(0.5, 1.0), (0.49, 0.72), (0.52, 0.44), (0.50, 0.12)]; line(pts, 0.011, 0.26)
+    def feather(x, y, a, l, v):
+        px, py, n = x, y, max(6, int(l * 46))
+        for k in range(n):
+            t = k / n; a += r.normal() * 0.035; px += np.cos(a) * l / n; py += np.sin(a) * l / n
+            for s in (-1, 1):
+                for _ in range(2): blade(px, py, a + s * r.uniform(0.35, 0.8), r.uniform(0.028, 0.046) * (1.15 - 0.5 * t), 0.0042, min(0.74, v * r.uniform(0.75, 1.3)), False)
+        line([(x, y), (px, py)], 0.0045, 0.28)
+    for i in range(9):
+        y = 0.90 - i * 0.092; l = (0.40 - 0.028 * i) * r.uniform(0.85, 1.1)
+        for s in (-1, 1): feather(0.5, y + s * 0.018, UP + s * r.uniform(0.75, 1.15), l, 0.36 + 0.035 * i)
+    feather(0.5, 0.16, UP, 0.14, 0.62)
+
+
 # The order goes on where make.py ends: the same as CARDS in surfaces.ts.
-SPRAYS = [palm, umbrella, thorn, snowfir, blossom, frond, bamboo, hanging, kelp, fan, plume, wildflower, bigleaf, heather, bells, spire, clover, litter]
+SPRAYS = [palm, umbrella, thorn, snowfir, blossom, frond, bamboo, hanging, kelp, fan, plume, wildflower, bigleaf, heather, bells, spire, clover, litter, bough, berries, needles]
 
 
 def cards():

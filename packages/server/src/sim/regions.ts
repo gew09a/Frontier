@@ -134,16 +134,16 @@ export function runLife(zone: Zone): void {
 
 /** The trees first, one cell at a time, and what lives between them when they stand. What does not fit into this tick waits for the next. */
 function openSome(zone: Zone, life: RegionLife): void {
-  const end = performance.now() + OPEN_MS;
-  let done = 0;
-  for (; done < life.queue.length; done++) {
-    const key = life.queue[done]!, x = (cxOf(key) + 0.5) * CELL_M, z = (czOf(key) + 0.5) * CELL_M;
-    while (zone.land && zone.land.warm(x, z, 0, 1) > 0) if (performance.now() > end) { life.queue.splice(0, done); return; }
+  const end = performance.now() + OPEN_MS, rest: number[] = [];
+  let i = 0;
+  for (; i < life.queue.length && performance.now() < end; i++) {
+    const key = life.queue[i]!;
+    // Still being planted, here or by somebody else: others first.
+    if (zone.land && zone.land.warm((cxOf(key) + 0.5) * CELL_M, (czOf(key) + 0.5) * CELL_M, 0, 1) > 0) { rest.push(key); continue; }
     life.queued.delete(key);
     open(zone, life, key);
-    if (performance.now() > end) { done++; break; }
   }
-  life.queue.splice(0, done);
+  life.queue = [...rest, ...life.queue.slice(i)];
 }
 
 function look(zone: Zone, life: RegionLife, p: PlayerEntity): void {

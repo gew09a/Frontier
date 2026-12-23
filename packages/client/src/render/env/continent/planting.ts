@@ -17,10 +17,12 @@ export interface Planted {
   at: Float32Array;
   /** Index in `subjects`, dice, brightness, and from how many metres on it is seen (in fours). */
   what: Uint8Array;
+  /** Groves only: the height there as the ground is drawn further off, on squares of 32 and of 64 metres. `at` has the one of 16. */
+  foot: Float32Array;
   count: number; lo: number; hi: number;
   subjects: Subject[];
 }
-export const newPlanted = (far: boolean): Planted => ({ at: new Float32Array((far ? FAR_ROOM : NEAR_ROOM) * 4), what: new Uint8Array((far ? FAR_ROOM : NEAR_ROOM) * 4), count: 0, lo: 0, hi: 0, subjects: [] });
+export const newPlanted = (far: boolean): Planted => ({ at: new Float32Array((far ? FAR_ROOM : NEAR_ROOM) * 4), what: new Uint8Array((far ? FAR_ROOM : NEAR_ROOM) * 4), foot: new Float32Array(far ? FAR_ROOM * 2 : 2), count: 0, lo: 0, hi: 0, subjects: [] });
 
 /** From how many metres on this is a card, in whole fours. 0: too low for one, it is simply gone by then. */
 export const cardFrom = (p: ScatterProp): number => (p.h > 17 ? 152 : p.h > 9 ? 124 : p.h > 5 ? 104 : p.h > 3 ? 92 : 0);
@@ -47,7 +49,7 @@ function put(out: Planted, x: number, y: number, z: number, size: number, tall: 
 }
 const begin = (out: Planted): void => { out.count = 0; out.lo = Infinity; out.hi = -Infinity; out.subjects.length = 0; };
 
-export type PlantLand = Pick<Land, 'height' | 'water' | 'biomes' | 'road'>;
+export type PlantLand = Pick<Land, 'height' | 'water' | 'biomes' | 'road'> & Partial<Pick<Land, 'sampleGrid'>>;
 export type TreesOf = (cx: number, cz: number) => readonly ScatterProp[];
 
 /** Every tree of a square of 256 m. */
@@ -68,10 +70,21 @@ export function* plantNear(land: PlantLand, trees: TreesOf, i: number, j: number
   return out;
 }
 
+/** Points of the grid under a square of groves, and metres between them: the finest one it is ever seen on. */
+const LAID = 16, LAID_N = FAR_M / LAID + 1;
+/** The height of the triangle that is drawn at (u, v), metres from the corner of the square, on every k-th point of the grid. */
+function groundAt(laid: Float32Array, u: number, v: number, k: number): number {
+  const cell = LAID * k, c = Math.min(Math.floor(u / cell), (LAID_N - 1) / k - 1), r = Math.min(Math.floor(v / cell), (LAID_N - 1) / k - 1), fx = u / cell - c, fz = v / cell - r, o = (r * LAID_N + c) * k;
+  const a = laid[o]!, b = laid[o + k]!, d = laid[o + LAID_N * k]!, e = laid[o + (LAID_N + 1) * k]!;
+  return fx >= fz ? a + (b - a) * fx + (e - b) * fz : a + (e - d) * fx + (d - a) * fz;
+}
 /** Groves of a square of a kilometre, dealt out by how wooded the country is. */
 export function* plantFar(land: PlantLand, i: number, j: number, out: Planted): Generator<number, Planted, void> {
   begin(out);
-  const mix = newBiomeMix(), known = new Map<BiomeId, number>(), i0 = Math.floor((i * FAR_M) / GROVE_STEP), j0 = Math.floor((j * FAR_M) / GROVE_STEP), per = Math.ceil(FAR_M / GROVE_STEP);
+  const mix = newBiomeMix(), known = new Map<BiomeId, number>(), i0 = Math.floor((i * FAR_M) / GROVE_STEP), j0 = Math.floor((j * FAR_M) / GROVE_STEP), per = Math.ceil(FAR_M / GROVE_STEP), x0 = i * FAR_M, z0 = j * FAR_M;
+  const laid = new Float32Array(LAID_N * LAID_N);
+  if (land.sampleGrid) land.sampleGrid(x0, z0, LAID, LAID_N, { height: laid }); else for (let o = 0; o < laid.length; o++) laid[o] = land.height(x0 + (o % LAID_N) * LAID, z0 + Math.floor(o / LAID_N) * LAID);
+  yield 0;
   for (let b = 0; b <= per; b++) {
     for (let a = 0; a <= per; a++) {
       const ix = i0 + a, iz = j0 + b, h = hash(ix, iz), x = (ix + 0.5 + ((h & 255) / 255 - 0.5) * 0.9) * GROVE_STEP, z = (iz + 0.5 + (((h >> 8) & 255) / 255 - 0.5) * 0.9) * GROVE_STEP;
@@ -85,7 +98,11 @@ export function* plantFar(land: PlantLand, i: number, j: number, out: Planted): 
       if (w && w.depth > 0.9) continue;
       let s = known.get(biome);
       if (s === undefined) { s = out.subjects.push({ grove: biome }) - 1; known.set(biome, s); }
-      put(out, x, land.height(x, z) - 1.2, z, 0.92 + 0.3 * dice, 40, s, (h >> 5) & 255, 172 + ((h >> 3) % 56), 0);
+      const u = x - x0, v = z - z0, y = groundAt(laid, u, v, 1), n = out.count * 2;
+      // A grove is as wide as a house is long: on a slope its lower half would hang in the air.
+      const slope = Math.hypot(groundAt(laid, Math.min(FAR_M, u + 8), v, 1) - groundAt(laid, Math.max(0, u - 8), v, 1), groundAt(laid, u, Math.min(FAR_M, v + 8), 1) - groundAt(laid, u, Math.max(0, v - 8), 1)) / 16, sink = 1.2 + Math.min(6, slope * 8);
+      out.foot[n] = groundAt(laid, u, v, 2) - sink; out.foot[n + 1] = groundAt(laid, u, v, 4) - sink;
+      put(out, x, y - sink, z, 0.92 + 0.3 * dice, 40, s, (h >> 5) & 255, 172 + ((h >> 3) % 56), 0);
     }
     yield 0;
   }

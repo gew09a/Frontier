@@ -58,8 +58,10 @@ export function createLand(meta: LandMeta, layers: Layers): Land {
     const c = Math.floor(gx), r = Math.floor(gz), u = gx - c, v = gz - r; let k = 0;
     for (let q = 0; q < 4; q++) {
       const i = (r + (q >> 1)) * mn + c + (q & 1), w = (q & 1 ? u : 1 - u) * (q >> 1 ? v : 1 - v), wa = (w * data.biomeW[i]!) / 255, a = data.biomeA[i]!, b = data.biomeB[i]!;
-      if (share[a] === 0 && wa > 0) found[k++] = a; share[a]! += wa;
-      if (share[b] === 0 && w - wa > 0) found[k++] = b; share[b]! += w - wa;
+      // Rounding can leave a hair of less than nothing over: it must never stay behind, or the biome is lost for good.
+      const rest = w - wa > 1e-9 ? w - wa : 0;
+      if (wa > 0) { if (share[a] === 0) found[k++] = a; share[a]! += wa; }
+      if (rest > 0) { if (share[b] === 0) found[k++] = b; share[b]! += rest; }
     }
     let a = found[0]!, b = -1, d = -1;
     for (let q = 1; q < k; q++) { const id = found[q]!, s = share[id]!; if (s > share[a]!) { d = b; b = a; a = id; } else if (b < 0 || s > share[b]!) { d = b; b = id; } else if (d < 0 || s > share[d]!) d = id; }

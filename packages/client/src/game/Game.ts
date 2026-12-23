@@ -273,6 +273,8 @@ export function createGame(o: GameOptions) {
     spent('modules');
     renderer.render(elapsed);
     spent('render');
+    // Set down at the other end of a big land: the same cover as for a new one, until there is ground to stand on.
+    if (me && (env?.arrived ?? 1) < 1) { o.onTravel(zone, env!.arrived!); arriving = 2; }
     if (arriving > 0 && state.me && --arriving === 0) o.onEntered();
     if (freezeNext) { frozen = true; freezeNext = false; session.hold(true); }
   };

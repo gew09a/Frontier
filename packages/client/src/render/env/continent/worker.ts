@@ -7,7 +7,8 @@ import { createWorkshop } from './workshop.ts';
 /**
  * Works out land, woods and maps away from the picture. It has a land of its own, and everything that
  * decides what stands on it has to be loaded here as well: whoever calls setCellSource() on the page
- * must be imported in this file too, or trees will grow through houses.
+ * must be imported in this file too, or trees will grow through houses. (The regions' books come with
+ * '@frontier/shared' and call it themselves.)
  */
 const page = self as unknown as { postMessage(m: FromWorker, t?: Transferable[]): void; onmessage: ((e: MessageEvent<ToWorker>) => void) | null };
 interface Job { m: ToWorker; steps: Steps<Answers[keyof Answers]> | null }
