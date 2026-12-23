@@ -41,7 +41,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   const roofs = roofsOf(def), parts = ownParts(def.floors), shells: Shell[] = [];
   const mesh = (geo: THREE.BufferGeometry | null, name: string, open: { value: number } | null, into: THREE.Mesh[]): void => {
     if (!geo) return;
-    const m = new THREE.Mesh(geo, shellMaterial(open));
+    const m = new THREE.Mesh(geo, shellMaterial(open, name.startsWith('roof')));
     m.name = name; m.receiveShadow = true; m.matrixAutoUpdate = false;
     object.add(m); into.push(m);
   };

@@ -48,7 +48,9 @@ describe('strength follows the number of players', () => {
     expect(e.stats.maxHp).toBe(Math.round(alone.maxHp * dungeonScale(3, e.def.rank).health));
     // Touched: it stays what it is until the fight is over.
     put(a, e.move.x + 3, e.move.z); strike(a, e, 10); run(200);
-    movePlayer(world, c, 'sandbox'); run(3000, () => { a.hp = a.stats.maxHp; });
+    movePlayer(world, c, 'sandbox'); run(6000, () => { a.hp = a.stats.maxHp; b.hp = b.stats.maxHp; });
+    // By now the doors are shut, and whoever stood about in the porch has been fetched.
+    expect(l.zone.collision.height(b.move.x, b.move.z)).toBeLessThan(0);
     expect(l.size).toBe(2);
     expect(e.stats.maxHp).toBe(Math.round(alone.maxHp * dungeonScale(3, e.def.rank).health));
     put(a, 0, 66); put(b, 0, 66);

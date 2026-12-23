@@ -110,8 +110,9 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
     return true;
   };
 
-  const foes = (): EnemyEntity[] => [...a.zone.enemies.values()].filter((e) => e.state === 'combat' && e.hp > 0 && [...e.threat.entries.keys()].some((k) => team.some((s) => s.p.id === k)));
   const isBoss = (e: EnemyEntity): boolean => e.post?.boss !== undefined;
+  // The choir fights nobody, and has to be silenced all the same.
+  const foes = (): EnemyEntity[] => { const all = [...a.zone.enemies.values()].filter((e) => e.state === 'combat' && e.hp > 0 && [...e.threat.entries.keys()].some((k) => team.some((s) => s.p.id === k))); return all.some(isBoss) ? [...all, ...[...a.zone.enemies.values()].filter((e) => e.def.id === 'chorister' && e.state !== 'dead' && !all.includes(e))] : all; };
   const fight = (): boolean => {
     const all = foes();
     if (all.length === 0) return false;

@@ -143,13 +143,15 @@ function crash(life: DungeonLife, run: BossRun, e: EnemyEntity, c: NonNullable<B
   if (c.say) emitAt(life.zone, { e: 'say', id: e.id, text: c.say }, e.move.x, e.move.z);
 }
 
-/** The doors shut when everybody in the fight is in the room. Whoever dawdles is brought in. */
+/** Whoever is this near when the doors shut belongs to the fight, struck or not: a healer on the stairs is no use to anybody. */
+const COMPANY_M = 60;
+
+/** The doors shut when everybody is in the room. Whoever dawdles is brought in. */
 function seal(life: DungeonLife, run: BossRun): void {
   const { zone, def } = life, ground = groundOf(def.id), gates = run.def.seals ?? [], here = (p: PlayerEntity): boolean => run.arena.has(ground.roomAt(p.move.x, p.move.z)?.id ?? '');
-  const out = fighters(life, run).filter((p) => !here(p));
+  const e = entityOf(life, run)!, fight = fighters(life, run), out = [...zone.players.values()].filter((p) => p.state !== 'dead' && !here(p) && (fight.includes(p) || Math.hypot(p.move.x - e.home.x, p.move.z - e.home.z) < COMPANY_M));
   if (out.length > 0 && zone.now - run.startedAt < SEAL_AFTER_MS) return;
   if (out.length > 0) {
-    const e = entityOf(life, run)!;
     for (const p of out) {
       // Just inside the nearest of the doors.
       const g = gates.map((id) => def.gates.find((x) => x.id === id)!).sort((a, b) => Math.hypot(a.x - p.move.x, a.z - p.move.z) - Math.hypot(b.x - p.move.x, b.z - p.move.z))[0], dx = e.home.x - (g?.x ?? p.move.x), dz = e.home.z - (g?.z ?? p.move.z), d = Math.hypot(dx, dz) || 1;

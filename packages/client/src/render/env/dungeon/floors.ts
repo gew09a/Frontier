@@ -10,7 +10,7 @@ import { styleOf, type Style } from './styles.ts';
 const RISER = 0.17;
 /** Joints between slabs, and how far down their dark bed lies. */
 const JOINT = 0.022, BED = 0.045;
-const MOSS = '#46503a', MUD = '#3c3528', WET = '#1d2320';
+const MOSS = '#46503a', MUD = '#3c3528', WET = '#2f342c';
 
 export interface FloorJob { piece: FloorPiece; shape: Shape; mesh: LitMesh; room: string; style: Style }
 
@@ -53,8 +53,12 @@ function paved(j: FloorJob, g: DungeonGround, parts: readonly Shape[], y: number
         const q = chance(i, k), x0 = i * w + JOINT, x1 = (i + 1) * w - JOINT, z0 = k * d + shift + JOINT, z1 = (k + 1) * d + shift - JOINT;
         const s = overlap(part, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
         if (!s.length) continue;
-        // Here and there one is broken through and half of it gone.
-        if (!boards && q > 0.965 && !j.piece.steps) { const h = cut(s, (x0 + x1) / 2, (z0 + z1) / 2, q > 0.98 ? 0.8 : -0.6, q > 0.98 ? 0.6 : 0.8); if (h.length >= 3) slab(j, g, h, y - 0.012, q * 0.5, 1.4); continue; }
+        // Here and there one has cracked and sunk a little, each half its own way.
+        if (!boards && q > 0.955 && !j.piece.steps) {
+          const nx = q > 0.98 ? 0.8 : -0.6, nz = q > 0.98 ? 0.6 : 0.8, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+          for (const side of [1, -1]) { const h = cut(s, cx + nx * side * 0.035, cz + nz * side * 0.035, nx * side, nz * side); if (h.length >= 3) slab(j, g, h, y - (side > 0 ? 0.012 : 0.03), q * (side > 0 ? 0.5 : 0.35), 1.4); }
+          continue;
+        }
         slab(j, g, s, y + (q - 0.7) * 0.02, q, 1);
       }
     }

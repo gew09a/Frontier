@@ -43,6 +43,10 @@ const OPEN = /* glsl */`
 {
   float share = vViewPosition.z / max( - uSeeThrough.z, 0.1 ), open = uOpen * smoothstep( 0.97, 0.90, share );
   vec2 off = - vViewPosition.xy - uSeeThrough.xy * share;
+  #ifdef HALL_ROOF
+    // A vault right before the lens is in the way of everything. It goes, the rest of it stays.
+    open = max( open, smoothstep( 4.2, 2.0, length( vViewPosition ) ) );
+  #endif
   open = max( open, uSeeThrough.w * smoothstep( 0.95, 0.86, share ) * smoothstep( 1.5, 1.0, length( off ) / max( share, 0.02 ) ) );
   if ( open > hallDither( gl_FragCoord.xy ) ) discard;
 }
@@ -79,10 +83,10 @@ vec3 outgoingLight;
 }
 `;
 
-function hall(o: { form: string; near: string; open?: { value: number } }): (s: THREE.WebGLProgramParametersWithUniforms) => void {
+function hall(o: { form: string; near: string; open?: { value: number }; roof?: boolean }): (s: THREE.WebGLProgramParametersWithUniforms) => void {
   return (s) => {
     Object.assign(s.uniforms, lampUniforms, o.open ? { uOpen: o.open, uSeeThrough: seeThroughUniforms.uSeeThrough } : {});
-    const defines = `#define HALL_FORM ${o.form}\n#define HALL_NEAR ${o.near}\n${o.open ? '#define HALL_OPEN\n' : ''}`;
+    const defines = `#define HALL_FORM ${o.form}\n#define HALL_NEAR ${o.near}\n${o.open ? '#define HALL_OPEN\n' : ''}${o.roof ? '#define HALL_ROOF\n' : ''}`;
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vHallAt;\nvoid main() {').replace('#include <project_vertex>', `${VERT}\n#include <project_vertex>`);
     const cut = s.fragmentShader.replace(/vec3 outgoingLight = [^;]+;/, LIT);
     if (cut === s.fragmentShader) throw new Error('three.js has changed: the hall material does not find its place');
@@ -91,8 +95,8 @@ function hall(o: { form: string; near: string; open?: { value: number } }): (s: 
 }
 
 /** Floors, walls or vaults of one room. `open` 0..1: how far it has made way for the camera. */
-export function shellMaterial(open: { value: number } | null): THREE.MeshToonMaterial {
-  return createWorldMaterial({ key: open ? 'hall-wall' : 'hall-floor', pall: false, patch: hall({ form: '1.0', near: '0.0', ...(open ? { open } : {}) }) });
+export function shellMaterial(open: { value: number } | null, roof = false): THREE.MeshToonMaterial {
+  return createWorldMaterial({ key: roof ? 'hall-roof' : open ? 'hall-wall' : 'hall-floor', pall: false, patch: hall({ form: '1.0', near: '0.0', roof, ...(open ? { open } : {}) }) });
 }
 let things: THREE.MeshToonMaterial | null = null;
 /** Furniture and pillars: opens up between the camera and the player like a house outside. */
