@@ -371,7 +371,7 @@ function riding(mount: string): { mount: string } {
   return m;
 }
 /** `mild`: the client draws their names in another colour. */
-interface EnemyMeta { affix?: MobAffix; doing?: Doing; mild?: boolean }
+type EnemyMeta = { affix?: MobAffix; doing?: Doing; mild?: boolean };
 const ENEMY_META = new Map<string, EnemyMeta>();
 function enemyMeta(affix: MobAffix | null, doing: Doing | null, mild: boolean): EnemyMeta {
   const key = `${affix}:${doing}:${mild}`;
