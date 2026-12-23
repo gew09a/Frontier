@@ -29,7 +29,7 @@ const besidePerson = (zone: Zone, p: PlayerEntity): boolean => zone.grid.query(p
 
 /** Proximity pull: the closest visible player inside the aggro radius, which grows with what the enemy has over them. */
 export function lookForPrey(zone: Zone, e: EnemyEntity): void {
-  if (zone.players.size === 0 || (zone.tick + e.id) % LOOK_EVERY_TICKS !== 0) return;
+  if (e.mild || zone.players.size === 0 || (zone.tick + e.id) % LOOK_EVERY_TICKS !== 0) return;
   // In a dungeon, and on the training ground, the packs stand as close together as their author meant them to be pulled.
   const asPlaced = zone.dungeon !== null || zone.def.closePacks === true;
   const close = e.march?.yard ? Math.max(PLUNDER_AGGRO_M, e.def.aggroRadius) : e.def.aggroRadius, most = asPlaced ? close : Math.max(close, aggroReach(e.def, e.level, 1));

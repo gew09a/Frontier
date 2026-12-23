@@ -147,6 +147,8 @@ export interface EnemyEntity extends EntityBase {
   slot: SpawnSlot | null;
   home: { x: number; z: number };
   roam: number;
+  /** Starts nothing, and helps nobody: see EnemySpawn. */
+  mild: boolean;
   ai: EnemyAi;
   threat: ThreatTable;
   /** Players with a share in the kill: anyone who built threat since the last reset. */
@@ -264,7 +266,7 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
   const stats = enemyStats(def, level);
   return {
     kind: 'enemy', id, name: def.name, level, def, slot, hp: stats.maxHp, stats, radius: def.radius,
-    move: createMoveState(x, z, yaw, world), home: { x, z }, roam, ai: createEnemyAi(yaw),
+    move: createMoveState(x, z, yaw, world), home: { x, z }, roam, mild: slot?.spawn.mild === true, ai: createEnemyAi(yaw),
     ...freshCombatState(), threat: createThreatTable(), credit: new Set(), casting: null, cooldowns: new Map(), spent: new Set(),
     nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, nearest: 0, nearestAt: -Infinity, pushX: 0, pushZ: 0, march: null, post: null,
     wire: blankWire(id, 'enemy', def.id),
@@ -353,7 +355,7 @@ const tidy = (v: number): number => Math.round(v * 10_000) / 10_000;
 /** What only some have. Shared objects, because snapshots compare them by reference. */
 function metaOf(e: Entity): EntityFull['meta'] {
   const old = e.wire.meta;
-  if (e.kind === 'enemy') { const doing = e.state === 'idle' ? e.ai.doing : null; return e.affix !== null || doing !== null ? enemyMeta(e.affix, doing) : old ? NO_META : undefined; }
+  if (e.kind === 'enemy') { const doing = e.state === 'idle' ? e.ai.doing : null; return e.affix !== null || doing !== null || e.mild ? enemyMeta(e.affix, doing, e.mild) : old ? NO_META : undefined; }
   if (e.kind === 'player') return e.mount !== null ? riding(e.mount) : e.carrying !== null ? CARRYING : old ? EMPTY_HANDED : undefined;
   return old;
 }
@@ -368,11 +370,13 @@ function riding(mount: string): { mount: string } {
   if (!m) RIDING.set(mount, m = { mount });
   return m;
 }
-const ENEMY_META = new Map<string, { affix?: MobAffix; doing?: Doing }>();
-function enemyMeta(affix: MobAffix | null, doing: Doing | null): { affix?: MobAffix; doing?: Doing } {
-  const key = `${affix}:${doing}`;
+/** `mild`: the client draws their names in another colour. */
+type EnemyMeta = { affix?: MobAffix; doing?: Doing; mild?: boolean };
+const ENEMY_META = new Map<string, EnemyMeta>();
+function enemyMeta(affix: MobAffix | null, doing: Doing | null, mild: boolean): EnemyMeta {
+  const key = `${affix}:${doing}:${mild}`;
   let m = ENEMY_META.get(key);
-  if (!m) ENEMY_META.set(key, m = { ...(affix ? { affix } : {}), ...(doing ? { doing } : {}) });
+  if (!m) ENEMY_META.set(key, m = { ...(affix ? { affix } : {}), ...(doing ? { doing } : {}), ...(mild ? { mild } : {}) });
   return m;
 }
 const NO_META = {};

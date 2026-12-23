@@ -1,0 +1,56 @@
+import { BOOKS, CELL_M, CONTINENT, ENEMIES, OPEN_CAMPS, PEOPLE, TICK_MS, aggroReach, contRoadDistance, contSlope, depthAt, planOf, realmCell, type RealmSpawn } from '@frontier/shared';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { teleportPlayer } from '../src/sim/teleport.ts';
+import { damage } from '../src/sim/combat/damage.ts';
+import { snapshotAttacker } from '../src/sim/combat/rules.ts';
+import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
+import { installRealLand } from '../src/world/land.ts';
+
+/** The second layer of life in the open country: shared/src/realm/open.ts. */
+beforeAll(() => { installRealLand(); });
+const cellsOf = (region: string): [number, number][] => { const out: [number, number][] = [], hub = [...planOf(region as never)!.places.values()].find((p) => p.hub)!; const x = Math.floor(hub.outline.x / CELL_M), z = Math.floor(hub.outline.z / CELL_M); for (let i = -9; i <= 9; i++) for (let k = -9; k <= 9; k++) out.push([x + i, z + k]); return out; };
+const layer = (region: string): RealmSpawn[] => cellsOf(region).flatMap(([x, z]) => realmCell(x, z).spawns.filter((s) => s.camp >= OPEN_CAMPS));
+
+describe.each(BOOKS.map((b) => b.id))('the open country of %s', (region) => {
+  it('is lived in, by several kinds, and nobody stands where nobody may', () => {
+    const all = layer(region), camps = new Map<number, RealmSpawn[]>(), wrong: string[] = [];
+    for (const s of all) camps.set(s.camp, [...(camps.get(s.camp) ?? []), s]);
+    expect(camps.size).toBeGreaterThan(60);
+    expect(new Set(all.map((s) => s.enemy)).size).toBeGreaterThanOrEqual(6);
+    expect(all.filter((s) => s.mild).length / all.length).toBeGreaterThan(0.35);
+    const people = Object.values(PEOPLE).filter((p) => p.id.includes(':'));
+    for (const [id, c] of camps) {
+      const s = c[0]!, at = `${s.enemy} at ${Math.round(s.x)} ${Math.round(s.z)}`;
+      if (c.length > 3) wrong.push(`${at}: ${c.length} of them`);
+      if (new Set(c.map((q) => q.mild)).size > 1) wrong.push(`${at}: of two minds`);
+      if (ENEMIES[s.enemy].rank !== 'normal') wrong.push(`${at}: too much for one`);
+      if (depthAt(s.x, s.z) > 1 || contSlope(s.x, s.z, 3) > (c.length === 1 ? 1.05 : 1)) wrong.push(`${at}: no place to stand`);
+      const road = contRoadDistance(s.x, s.z);
+      if (road < 2) wrong.push(`${at}: on the road`);
+      if (road < 20 && !s.mild) wrong.push(`${at}: waits beside the road`);
+      for (const p of people) if (Math.hypot(p.x - s.x, p.z - s.z) < 21) wrong.push(`${at}: beside ${p.id}`);
+      for (const [other, o] of camps) if (other !== id && Math.hypot(o[0]!.x - s.x, o[0]!.z - s.z) < 13) wrong.push(`${at}: on top of ${o[0]!.enemy}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+  it('is the same tomorrow', () => { const a = JSON.stringify(layer(region).slice(0, 80)); for (let i = 0; i < 1000; i++) realmCell(i - 500, 77); expect(JSON.stringify(layer(region).slice(0, 80))).toBe(a); });
+});
+
+describe('those who start nothing', () => {
+  it('look on when somebody comes, and fight, alone, when they are hit', () => {
+    const world = createWorld([CONTINENT], 5, 0, { start: 'continent' }), zone = world.zones.get('continent')!, p = spawnPlayer(zone, 'Una', 'warrior');
+    p.god = true;
+    let now = 0;
+    const run = (ms: number): void => { for (let t = 0; t < ms; t += TICK_MS) tickWorld(world, now += TICK_MS); };
+    const herd = layer('hollowdown').find((s, _i, l) => s.mild && l.filter((o) => o.camp === s.camp).length > 1)!;
+    p.level = herd.level;
+    teleportPlayer(zone, p, herd.x + 2, herd.z + 2); run(4000);
+    const mine = [...zone.enemies.values()].filter((e) => e.slot?.spawn.mild && Math.hypot(e.home.x - herd.x, e.home.z - herd.z) < 9);
+    expect(mine.length).toBeGreaterThan(1);
+    expect(mine.every((e) => aggroReach(e.def, e.level, p.level) > 5)).toBe(true);
+    expect(mine.every((e) => e.threat.entries.size === 0)).toBe(true);
+    damage(zone, snapshotAttacker(p), mine[0]!, { base: 1, coeff: 0, school: 'physical', abil: null, kind: 'direct' }); run(1500);
+    expect(mine[0]!.target).toBe(p.id);
+    expect(mine.slice(1).every((e) => e.target === null)).toBe(true);
+  }, 60_000);
+});

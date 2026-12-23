@@ -12,7 +12,8 @@ import { regionOf } from './ids.ts';
 import { reachIn } from './outline.ts';
 import { settleRealm } from './install.ts';
 import { cellOf, planOf, spotOf, type RealmSpawn } from './plan.ts';
-import { walkFrom } from './reach.ts';
+import { OPEN_CAMPS } from './open.ts';
+import { walkAndRide, walkFrom } from './reach.ts';
 import { PEOPLE, PLACES, TALES, closedDungeon } from './tables.ts';
 import { goalCountOf, holdOfGoal, type PlaceId, type TaleDef } from './tale.ts';
 import { holdDef, holdsOf } from '../war/defs.ts';
@@ -143,9 +144,10 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
     for (const t of plan.things) if (!reach(t.x, t.z, 4)) bad(`ground: ${short(t.id)} at ${at(t)} is out of reach`);
     for (const w of plan.wakes) if (!reach(w.x, w.z, 4)) bad(`ground: whoever wakes up at ${at(w)} is stuck there`);
     let stuck = 0;
+    const ride = walkAndRide(book.id, hub.hub!.square);
     for (const s of census) {
       const def = ENEMIES[s.enemy], where = `${short(s.enemy)} (${s.area ? short(s.area) : 'open country'}) at ${at(s)}`;
-      if (s.named && !reach(s.x, s.z, 4)) bad(`ground: ${where} is out of reach`); else if (!reach(s.x, s.z, 5)) stuck++;
+      if (s.named && !reach(s.x, s.z, 4)) bad(`ground: ${where} is out of reach`); else if (s.camp < OPEN_CAMPS && !ride(s.x, s.z, 5)) stuck++;
       if (depthAt(s.x, s.z) > WADE) bad(`ground: ${where} stands in deep water`);
       if (s.level < lowest || s.level > highest) bad(`level: ${where} is level ${s.level}, the region has ${lowest} to ${highest}`);
       if (s.level < def.level) bad(`level: ${where} is level ${s.level}, its kind begins at ${def.level}`);
@@ -157,8 +159,8 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
       for (const [id, p] of plan.people) if (Math.hypot(p.x - s.x, p.z - s.z) < far + 2) bad(`ground: ${who} would attack whoever talks to ${short(id)}`);
       for (const w of plan.wakes) if (Math.hypot(w.x - s.x, w.z - s.z) < far + 1) bad(`ground: ${who} waits for people to wake up at ${at(w)}`);
     }
-    // Those on an island are for whoever likes to swim.
-    if (stuck > census.length * 0.04) bad(`ground: ${stuck} of ${census.length} enemies are out of reach`);
+    // Those on an island are for whoever likes to swim. The second layer (open.ts) lives there as well, and is not counted.
+    if (stuck > census.filter((s) => s.camp < OPEN_CAMPS).length * 0.04) bad(`ground: ${stuck} of ${census.length} enemies are out of reach`);
     const list = [...plan.places.values()];
     list.forEach((a, i) => { for (const b of list.slice(i + 1)) { const d = Math.hypot(a.outline.x - b.outline.x, a.outline.z - b.outline.z), most = Math.max(a.outline.r, b.outline.r); if (d < most * 0.85) bad(`ground: ${short(a.row.id)} and ${short(b.row.id)} lie on top of each other, ${d.toFixed(0)} m apart`); else if (d < (a.outline.r + b.outline.r) * 0.75) hint(`ground: ${short(a.row.id)} and ${short(b.row.id)} run into each other`); } });
     for (const p of list) if (p.row.packs.length > 0) { const n = inArea.get(p.row.id)?.length ?? 0, want = (Math.PI * p.outline.r ** 2) / p.row.every ** 2 * 0.35; if (n < want) hint(`ground: only ${n} enemies found room in ${short(p.row.id)}, about ${Math.round(want * 2)} were meant`); }
