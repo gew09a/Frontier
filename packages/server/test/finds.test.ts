@@ -6,7 +6,7 @@ import {
 import { findsFrom } from '../src/db/tales.ts';
 import { installRealLand } from '../src/world/land.ts';
 import { counts, reachOf, thereAlready } from '../../../scripts/finds/ground.ts';
-import { playFind } from './findPlay.ts';
+import { playFind, slayAt } from './findPlay.ts';
 import { walker, type Walker } from './findWorld.ts';
 
 beforeAll(() => { installRealLand(); });
@@ -108,6 +108,22 @@ describe('both sides', () => {
 });
 
 describe('somebody who goes to see', () => {
+  it('gets to the other end of the line in a basket, and back again', () => {
+    const g = walker(), ropes = FIND_LIST.filter((f) => f.kind === 'rope'), wrong: string[] = [];
+    for (const f of ropes) {
+      const to = FINDS[f.link!]!, there = outOf(to, 0, 3), before = outOf(f, 0, 1.8);
+      g.go(before.x, before.z); g.run(900);
+      const e = [...g.zone.npcs.values()].find((o) => o.find?.id === f.id);
+      if (!e) { wrong.push(`${f.id}: nothing to press F on`); continue; }
+      g.p.hp = g.p.stats.maxHp;
+      for (let i = 0; i < 40 && g.p.self.combat; i++) { for (const o of [...g.zone.enemies.values()]) if (o.state !== 'dead' && Math.hypot(o.move.x - f.x, o.move.z - f.z) < 60) slayAt(g, o); g.run(250); }
+      g.say({ t: 'interact', id: e.id }); g.run(300);
+      g.say({ t: 'find', npc: e.id, pick: choicesOf(f).findIndex((c) => c.gives.some((x) => x.t === 'across')) }); g.run(1500);
+      const off = Math.hypot(g.p.move.x - there.x, g.p.move.z - there.z);
+      if (off > 4) wrong.push(`${f.id}: ends ${off.toFixed(0)} m from ${to.id}`);
+    }
+    expect(wrong).toEqual([]);
+  }, 120_000);
   const seen = new Map<RegionId, Walker>();
   it.each(FIND_REGIONS)('finds and settles everything there is in %s', (region) => {
     const g = walker(region === 'sallowfen' ? 'mage' : region === 'elderwood' ? 'ranger' : 'warrior'), wrong: string[] = [];
