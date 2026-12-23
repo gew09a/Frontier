@@ -87,9 +87,11 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
    */
   function lines(): void {
     const lost = points.filter((p) => !reach(p.x, p.z, 8)), good = (x: number, z: number): boolean => regionAt(x, z) === region && !waterAt(x, z) && contSlope(x, z, 3) <= 0.45 && contRoadDistance(x, z) > 2 && !shut(x, z);
+    const tried = new Set<(typeof points)[number]>();
     for (const p of lost) {
-      if (p.done || reach(p.x, p.z, 8)) continue;
+      if (p.done || tried.has(p) || reach(p.x, p.z, 8)) continue;
       const pocket = walkFrom(region, p), mine = lost.filter((q) => pocket(q.x, q.z, 8));
+      for (const q of mine) tried.add(q);
       if (mine.filter((q) => !q.done).length < POCKET) continue;
       let best: [number, number, number, number] | null = null, d = LINE;
       for (const q of mine) for (let i = 0; i < 9; i++) {
