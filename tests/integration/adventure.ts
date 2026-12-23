@@ -59,11 +59,14 @@ export async function adventure(b: Bot, fight = true): Promise<void> {
   await b.waitFor('the champion to drop something', () => b.entities.get(boss.id)?.loot === true && b.me.lvl >= 5);
   b.send({ t: 'loot', id: boss.id });
   await b.waitFor('loot', () => b.events.some((e) => e.e === 'loot'));
-  // The others are still after us, and nobody changes clothes in a fight.
-  dev(b, { k: 'resetZone' });
-  await sleep(200);
+  // Nobody changes clothes in a fight: first whoever else has come running.
   const [first] = inventory(b).bag;
-  b.send({ t: 'equip', uid: first!.uid });
+  for (let i = 0; i < 25 && !Object.values(inventory(b).gear).some((g) => g?.uid === first!.uid); i++) {
+    for (const e of b.entities.values()) if (e.k === 'enemy' && e.st === 'combat') dev(b, { k: 'kill', id: e.id });
+    await sleep(120);
+    b.send({ t: 'equip', uid: first!.uid });
+    await sleep(120);
+  }
   await b.waitFor('the item to be worn', () => Object.values(inventory(b).gear).some((i) => i?.uid === first!.uid));
   dev(b, { k: 'teleport', x: 2, z: 11 });
   await b.waitFor('arrival', () => Math.abs(b.server!.z - 11) < 0.01);
