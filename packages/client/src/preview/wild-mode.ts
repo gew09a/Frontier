@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BIOME_GROWTH, CELL_M, GROWTH, PLACE_LOOKS, SETS, growCell, isGrowth, mulberry32, patches, type BiomeId, type GrowthLand, type ScatterProp, type SetId } from '@frontier/shared';
+import { BIOME_GROWTH, CELL_M, GROWTH, PLACE_LOOKS, GROWTH_SETS, growCell, isGrowth, mulberry32, patches, type BiomeId, type GrowthLand, type ScatterProp, type SetId } from '@frontier/shared';
 import { createFinish } from '../render/finish.ts';
 import { createMeshBuilder } from '../render/materials/geo/index.ts';
 import { createWorldMaterial, structureDepthMaterial, toonBatchMaterial, worldUniforms } from '../render/materials/index.ts';
@@ -142,13 +142,13 @@ export function wildScene({ q, scene, camera, renderer }: EnvModeContext): void 
       spots.push({ key: `${p.kind}:${v}:${lv}`, k: p.kind, v, lv, x: p.x, y: land.height(p.x, p.z) - (isGrowth(p.kind) ? 0.05 : 0.02), z: p.z, yaw: p.yaw, s: p.s });
       count[p.kind] = (count[p.kind] ?? 0) + 1;
     };
-    const set = s.get('set') as SetId | null, r = mulberry32(num('seed', 5)), parts: ScatterProp[] = set ? SETS[set].lay(r).map(([kind, px, pz, a, k]) => ({ kind, x: px, z: pz, yaw: a, s: k, seed: Math.floor(r() * 1e9), r: (isGrowth(kind) ? GROWTH[kind].r : 1) * k, h: 1 })) : [];
+    const set = s.get('set') as SetId | null, r = mulberry32(num('seed', 5)), parts: ScatterProp[] = set ? GROWTH_SETS[set].lay(r).map(([kind, px, pz, a, k]) => ({ kind, x: px, z: pz, yaw: a, s: k, seed: Math.floor(r() * 1e9), r: (isGrowth(kind) ? GROWTH[kind].r : 1) * k, h: 1 })) : [];
     for (const p of parts) put(p, 999);
     // A place: its middle is the middle of the world, its front looks towards +z.
     const place = s.get('look'), room = num('radius', 17);
     for (const [i, [kind, px, pz, a = 0, k = 1]] of (place ? PLACE_LOOKS[place] ?? [] : []).entries()) { const v = i % KIT[kind].variants; spots.push({ key: `${kind}:${v}:0`, k: kind, v, lv: 0, x: px, y: land.height(px, pz) - 0.02, z: pz, yaw: a, s: k }); count[kind] = (count[kind] ?? 0) + 1; }
     for (let i = -R; i < R; i++) for (let k = -R; k < R; k++) {
-      const cell = growCell(land, i, k, set ? (px, pz) => Math.hypot(px, pz) > SETS[set].r + 2 : place ? (px, pz) => Math.hypot(px, pz) > room : undefined);
+      const cell = growCell(land, i, k, set ? (px, pz) => Math.hypot(px, pz) > GROWTH_SETS[set].r + 2 : place ? (px, pz) => Math.hypot(px, pz) > room : undefined);
       for (const p of cell) put(p, CELL_M * (R - 0.4));
       if (Math.max(Math.abs(i + 0.5), Math.abs(k + 0.5)) < 2) for (const p of dressCell(land, i, k, cell)) if (!place || Math.hypot(p.x, p.z) > room * 0.75) put(p, 75);
     }
