@@ -1,5 +1,5 @@
 import {
-  CONTINENT, PEOPLE, TALES, TICK_MS, TOOL, censusOf, bookOf, enderOf, goalOpen, planOf,
+  BRIARVALE, CONTINENT, PEOPLE, TALES, VALE_TALES, valeSpawns, TICK_MS, TOOL, censusOf, bookOf, enderOf, goalOpen, planOf,
   type ClassId, type ClientMsg, type EnemyId, type PersonId, type RealmSpawn, type RegionId, type ServerMsg, type TaleDef, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { die } from '../src/sim/combat/death.ts';
@@ -32,12 +32,12 @@ export interface Played {
   handIn(id: string): void;
 }
 
-export function play(region: RegionId, classId: ClassId, name = 'Una'): Played {
-  const world = createWorld([CONTINENT], 11, 0, { start: 'continent' }), zone = world.zones.get('continent')!, p = spawnPlayer(zone, name, classId);
+export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'Una'): Played {
+  const vale = region === 'briarvale', world = createWorld([vale ? BRIARVALE : CONTINENT], 11, 0, { start: vale ? 'briarvale' : 'continent' }), zone = world.zones.get(vale ? 'briarvale' : 'continent')!, p = spawnPlayer(zone, name, classId);
   let now = 0;
   p.god = true;
-  const heard = new Map<string, ServerMsg>(), notices: string[] = [], book = bookOf(region)!, byEnemy = new Map<EnemyId, RealmSpawn[]>();
-  for (const s of censusOf(book)) { const l = byEnemy.get(s.enemy); if (l) l.push(s); else byEnemy.set(s.enemy, [s]); }
+  const heard = new Map<string, ServerMsg>(), notices: string[] = [], byEnemy = new Map<EnemyId, Pick<RealmSpawn, 'x' | 'z'>[]>();
+  for (const s of vale ? valeSpawns() : censusOf(bookOf(region)!)) { const l = byEnemy.get(s.enemy); if (l) l.push(s); else byEnemy.set(s.enemy, [s]); }
   const listen = (): void => { for (const m of p.outbox) { heard.set(m.t, m); if (m.t === 'notice') notices.push(m.text); } p.outbox.length = 0; };
   const run = (ms: number): void => { for (let t = 0; t < ms; t += TICK_MS) { tickWorld(world, now += TICK_MS); listen(); } };
   const go = (x: number, z: number): void => { teleportPlayer(zone, p, x, z); run(400); };
@@ -158,9 +158,9 @@ export function play(region: RegionId, classId: ClassId, name = 'Una'): Played {
   };
 }
 /** In an order in which they can be told. */
-export function inOrder(region: RegionId, classId: ClassId): TaleDef[] {
-  const all = bookOf(region)!.tales.filter((t) => !t.classId || t.classId === classId), done = new Set<string>(), out: TaleDef[] = [];
-  for (let before = -1; before !== out.length;) { before = out.length; for (const t of all) if (!done.has(t.id) && t.after.every((a) => done.has(a) || !a.startsWith(`tale:${region}:`))) { done.add(t.id); out.push(t); } }
+export function inOrder(region: RegionId | 'briarvale', classId: ClassId): TaleDef[] {
+  const all = (region === 'briarvale' ? VALE_TALES : bookOf(region)!.tales).filter((t) => !t.classId || t.classId === classId), done = new Set<string>(), out: TaleDef[] = [];
+  for (let before = -1; before !== out.length;) { before = out.length; for (const t of all) if (!done.has(t.id) && t.after.every((a) => done.has(a) || (region !== 'briarvale' && !a.startsWith(`tale:${region}:`)))) { done.add(t.id); out.push(t); } }
   return out;
 }
 export { enderOf, planOf, setLevel };

@@ -1,4 +1,4 @@
-import { BOOKS, CLASS_IDS, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, isLastWord, planOf, type ClassId, type PersonId, type RegionId, type TaleDef } from '@frontier/shared';
+import { BOOKS, CLASS_IDS, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, VALE_TALES, closedDungeon, enderOf, goalCountOf, isLastWord, planOf, worldOf, type ClassId, type PersonId, type RegionId, type TaleDef } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { diffTales, seenFrom, taleLogFrom, type TaleRow } from '../src/db/tales.ts';
 import { setLevel } from '../src/sim/combat/progression.ts';
@@ -34,6 +34,21 @@ function tell(g: Played, t: TaleDef, classId: ClassId): string | null {
   if ((t.rewards.gear || t.rewards.choice?.length) && p.inv.bag.length !== bag + 1) return 'the promised piece is not in the bag';
   return null;
 }
+
+describe.each(CLASS_IDS)('briarvale, played by a %s', (classId) => {
+  it('can be told from the first quest to the last, out to the people of the next country', () => {
+    const g = play('briarvale', classId), order = inOrder('briarvale', classId), wrong: string[] = [];
+    expect(order.length).toBe(VALE_TALES.length);
+    for (const t of order) {
+      // The last one is heard at the milestone in Hollowdown: here it only has to be taken, and be ready.
+      if (worldOf(enderOf(t, classId)) !== 'briarvale') { g.meet(t.giver); g.accept(t.id); if (g.wire(t.id)?.status !== 'ready') wrong.push(`${t.id}: is not ready to be carried out of the vale`); continue; }
+      const w = tell(g, t, classId);
+      if (w) { wrong.push(`${t.id}: ${w}`); g.say({ t: 'quest', action: 'abandon', questId: t.id }); g.p.tales = { ...g.p.tales, done: [...g.p.tales.done, t.id] }; }
+    }
+    expect(wrong).toEqual([]);
+    expect(g.zone.faults).toEqual([]);
+  }, 300_000);
+});
 
 describe.each(BOOKS.map((b, i) => [b.id, CLASS_IDS[i % CLASS_IDS.length]!] as const))('%s, played by a %s', (region, classId) => {
   it('can be told from the first quest to the last, and all its boards worked off', () => {
