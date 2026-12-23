@@ -26,6 +26,8 @@ type Ground = Pick<ChunkArrays, (typeof OWN)[number][1]>;
 interface Slot { id: number; arrays: Ground; sunk: boolean; land: THREE.Mesh; geo: THREE.BufferGeometry; pond: Pond | null }
 
 export interface Terrain {
+  /** Water as it is near the eye. For whoever gets the shaders ready: there may be none in sight yet. */
+  readonly water: THREE.Material;
   readonly object: THREE.Group;
   /** Choose what to draw from here. Cheap to call every frame. */
   look(eye: THREE.Vector3): void;
@@ -134,6 +136,7 @@ export function createTerrain(labour: Labour): Terrain {
   const self: Terrain = {
     object, selection: select, onChunk: null, stats,
     wants(within) { for (let i = 0; i < select.wantedCount; i++) if (select.distance(select.wanted[i]!) < within) return true; return false; },
+water: wet,
     get ready() { return select.run ? 1 - select.wantedCount / Math.max(1, select.wantedCount + select.count) : 0; },
     arrays(id) { const s = slotOf[id]!; return s < 0 ? null : slots[s]!.arrays; },
     look(e) {
