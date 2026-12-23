@@ -3,7 +3,7 @@ import { CHARTER_COST, STAGE_DEFS } from '@frontier/shared/settlements';
 import { describe, expect, it } from 'vitest';
 import type { Bot } from '../bots/client.ts';
 import { dev, inventory, start } from './adventure.ts';
-import { createDatabase, createHero, play, sleep, sql, type Hero } from './support.ts';
+import { createDatabase, createHero, play, sleep, sql, until, type Hero } from './support.ts';
 
 /** Settlements survive the process: what was paid for is there, and what is there was paid for. */
 const ENV = { START_ZONE: 'continent' }, HOLLOW = 'hollowdown_founding';
@@ -25,10 +25,11 @@ describe('settlements in the database', () => {
     expect(inventory(b).coins).toBe(500_000 - STAGE_DEFS[5]!.claim);
     ask(b, { k: 'home', id: HOLLOW }); ask(b, { k: 'tax', id: HOLLOW, pct: 9 }); ask(b, { k: 'rename', id: HOLLOW, name: 'Ember Hollow' }); ask(b, { k: 'build', id: HOLLOW, kind: 'smithy' }); ask(b, { k: 'give', id: HOLLOW, coins: 1234 });
     await b.waitFor('the works', () => book(b)?.works.some((w) => w.kind === 'smithy') === true && book(b)?.home === true && inventory(b).coins === 500_000 - STAGE_DEFS[5]!.claim - 1234);
-    await sleep(700);
-    const before = book(b)!;
+    const before = book(b)!, left = 500_000 - STAGE_DEFS[5]!.claim - 1234;
+    // Written within moments, busy machine or not. What the gift bought is stored with what it cost.
+    await until('the gift in the database', async () => (await coinsInDb(db, hero)) === left);
     s.child.process.kill('SIGKILL'); await s.child.exited;
-    expect(await coinsInDb(db, hero)).toBe(500_000 - STAGE_DEFS[5]!.claim - 1234);
+    expect((await row(db)).treasury).toBeGreaterThan(1234);
     expect(await row(db)).toMatchObject({ name: 'Ember Hollow', stage: 5, steward: hero.character.id, state: { tax: 9 } });
 
     const again = await start(db, ENV), c = await play(again.url, hero);

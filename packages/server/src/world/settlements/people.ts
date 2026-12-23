@@ -1,4 +1,4 @@
-import { CELL_M, hashString, mulberry32, type InteractableId, type PersonDef } from '@frontier/shared';
+import { CELL_M, hashString, mulberry32, resolveCollisions, type InteractableId, type PersonDef } from '@frontier/shared';
 import { isOpen, type BuildingId, type TownLayout } from '@frontier/shared/settlements';
 import { createNpc, type Entity, type NpcEntity } from '../../sim/entities.ts';
 import type { CellFigure, LifeSource } from '../../sim/regions.ts';
@@ -41,6 +41,9 @@ const FIRST = 'Anselm Bertha Colm Dorrit Edda Fenn Gerrit Hilde Ivo Jessa Kester
 const LAST = 'Ashcombe Barrow Cutler Dray Eastman Fuller Grist Hawker Inkpen Joiner Kettle Loftus Marsh Nettle Osier Pike Quill Rush Slater Thorne Underhill Vickers Wainwright Yarrow Bell Cooper Farrow Hedges Lock Mercer Pound Sallow Tuck Weir'.split(' ');
 export const nameOfPerson = (town: string, key: string): string => { const rng = mulberry32(hashString(`${town}:${key}`)); return `${FIRST[Math.floor(rng() * FIRST.length)]} ${LAST[Math.floor(rng() * LAST.length)]}`; };
 
+/** What people look like who are only there. Mostly farmers in a hamlet, every trade there is in a city, and children everywhere. */
+const FIELD = ['villager', 'folk_farmer', 'folk_farmwife', 'folk_child', 'folk_farmwife', 'folk_trapper'], TRADE = ['folk_carter', 'folk_fisher', 'folk_grocer', 'folk_miner', 'folk_farmwife', 'folk_child', 'folk_monk', 'folk_innkeeper', 'folk_warden', 'folk_magister', 'folk_smith', 'folk_peddler'];
+const bodyOf = (town: string, key: string, stage: number): string => { const h = hashString(`${town}:${key}:body`), all = (h >> 6) % 7 < stage - 1 ? TRADE : FIELD; return all[h % all.length]!; };
 interface Figure extends CellFigure { x: number; z: number }
 const made = new WeakMap<TownLayout, { key: string; list: readonly Figure[] }>();
 /** Doors that close and guards that walk change who is there, and not a single wall. */
@@ -54,7 +57,9 @@ function figuresOf(t: Town): readonly Figure[] {
     const def = job === 'board' || job === 'villager' || job === 'guard' ? null : JOBS[job], role: InteractableId = job === 'villager' ? 'villager' : job === 'guard' ? 'guard' : job === 'board' ? 'thing' : 'person', name = job === 'board' ? 'Notice Board' : job === 'guard' ? 'Town Guard' : nameOfPerson(s.id, key);
     out.push({ key: `${job}:${key}`, x, z, make: (zone) => {
       const person = def ? { id: `town_${job}` as PersonDef['id'], name, title: def.title, look: def.look, area: 'larkwell' as const, x, z, yaw, lines: def.lines, ...(def.vendor ? { vendor: def.vendor } : {}), ...(def.trainer ? { trainer: def.trainer } : {}), ...(def.inn ? { inn: true } : {}) } satisfies PersonDef : null;
-      const e = createNpc(zone.nextId(), role, name, null, x, z, yaw, zone.collision, { person, ...(job === 'board' ? { body: 'notice_board' } : {}) });
+      // Nobody stands in a stall or halfway in a wall.
+      const at = job === 'board' || beat ? { x, z } : resolveCollisions(zone.collision, x, z, 0.5);
+      const e = createNpc(zone.nextId(), role, name, null, at.x, at.z, yaw, zone.collision, { person, ...(job === 'board' ? { body: 'notice_board' } : job === 'villager' ? { body: bodyOf(s.id, key, s.stage) } : {}) });
       if (job === 'board') { e.kind = 'object'; e.wire.k = 'object'; }
       e.town = { town: s.id, job, beat: beat && beat.length > 3 ? { points: beat, i: Math.floor(beat.length * ((hashString(key) % 97) / 97)), dir: hashString(key) % 2 ? 1 : -1, until: 0, pace: 1.1 + ((hashString(key) >> 8) % 40) / 100 } : null };
       return e;
@@ -78,8 +83,9 @@ function figuresOf(t: Town): readonly Figure[] {
   for (let i = 0; i < crowd; i++) {
     const street = beats[Math.floor(rng() * beats.length)];
     if (!street || i % 4 === 0) {
-      const a = rng() * 6.283, q = i % 2 ? g.wake : g.hearth, x = q.x + Math.sin(a) * (3.4 + rng() * 2), z = q.z + Math.cos(a) * (3.4 + rng() * 2);
-      put('villager', `idle${i}`, x, z, a + Math.PI + (rng() - 0.5));
+      // In twos and threes round the fire, the well, the stalls. Not where everybody else arrives.
+      const spots = [g.hearth, g.well, g.crier, g.hearth, ...g.stalls.slice(0, 3)], q = spots[i >> 2] ?? spots[i % spots.length]!, a = rng() * 6.283, r = 2.6 + rng() * 1.6, x = q.x + Math.sin(a) * r, z = q.z + Math.cos(a) * r;
+      if (Math.hypot(x - g.wake.x, z - g.wake.z) > 3.2) put('villager', `idle${i}`, x, z, a + Math.PI + (rng() - 0.5));
       continue;
     }
     // Everybody keeps to a side of their own, so that two who meet pass each other.

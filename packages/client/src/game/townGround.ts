@@ -13,7 +13,7 @@ type Watcher = (id: string, now: TownLayout | null) => void;
 
 /** Nothing is laid out that nobody could see. */
 const SIGHT_M = 2000;
-/** Close to a place that is not there yet, milliseconds a frame may take for it. Further away it must not be felt. */
+/** Close to a place that is not there yet, milliseconds a frame may take for it. Further away it must not be felt. Where frames are slow anyway it is a share of them, or it would take minutes. */
 const NEAR_M = 160, HURRY_MS = 26, QUIET_MS = 3;
 
 /** How far its houses go, once they are there; before that, how far they may. */
@@ -32,12 +32,12 @@ export const townGround = {
     for (const s of foundingSites()) if (!seen.has(s.id)) put({ id: s.id, origin: 'site', x: s.x, z: s.z, yaw: s.yaw, region: s.region, stage: 0, built: [], works: [] });
     for (const [id, s] of all) if (!seen.has(id)) { all.delete(id); if (s.layout) tell(id, null); }
   },
-  /** Once per frame on the continent. True while there is more to do near by. */
-  work(x: number, z: number): boolean {
+  /** Once per frame on the continent; `frameMs` is how long the last one took. True while there is more to do near by. */
+  work(x: number, z: number, frameMs = 16): boolean {
     let next: Spot | null = null, best = SIGHT_M;
     for (const s of all.values()) { const d = Math.hypot(s.state.x - x, s.state.z - z) - reach(s.state); if (d < best && s.key !== layoutKey(s.state)) { best = d; next = s; } }
     if (!next) return false;
-    const near = best < NEAR_M && next.layout === null, stop = performance.now() + (near ? HURRY_MS : QUIET_MS), layout = layoutWithin(next.state, () => performance.now() < stop);
+    const near = best < NEAR_M && next.layout === null, stop = performance.now() + Math.max(near ? HURRY_MS : QUIET_MS, frameMs * (near ? 0.4 : 0.15)), layout = layoutWithin(next.state, () => performance.now() < stop);
     if (!layout) return near;
     next.layout = layout;
     next.key = layoutKey(next.state);

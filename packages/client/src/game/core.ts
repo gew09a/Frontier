@@ -128,7 +128,7 @@ export function createCore(o: CoreOptions) {
       const renderTime = clock.at(now) - interp.delay;
       if (state.me) {
         if (state.connected && !session.waiting) {
-          if (state.zone === 'continent') { keepLandReady(state.me.x, state.me.z, state.me.vx, state.me.vz); townGround.work(state.me.x, state.me.z); }
+          if (state.zone === 'continent') { keepLandReady(state.me.x, state.me.z, state.me.vx, state.me.vz); townGround.work(state.me.x, state.me.z, Math.min(400, elapsed)); }
           o.beforeMove?.(dt);
           local.update(dt, now);
           channel.update();

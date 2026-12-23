@@ -72,6 +72,8 @@ export function createCompass(ui: Ui, parent: HTMLElement, tracking: Tracking): 
     if (state.zone === 'continent') {
       const here = regionAt(x, z);
       for (const id of HUBS) { const p = PLACES[id]; if (p.region !== here) continue; const d = Math.hypot(p.x - x, p.z - z); if (d < best) { best = d; townX = p.x; townZ = p.z; hasTown = d > p.r; } }
+      // And the ones people have made, where one can sleep and wake up.
+      for (const t of state.towns.all.values()) { if (t.stage < 3) continue; const d = Math.hypot(t.x - x, t.z - z); if (d < best) { best = d; townX = t.x; townZ = t.z; hasTown = state.town !== t.id; } }
     } else if (!state.world) { best = Math.hypot(TOWN.x - x, TOWN.z - z); townX = TOWN.x; townZ = TOWN.z; hasTown = best > TOWN.wall; }
     else for (const id of NODE_IDS) {
       const n = state.world.nodes.get(id);

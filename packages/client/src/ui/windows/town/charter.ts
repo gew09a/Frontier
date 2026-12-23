@@ -7,8 +7,7 @@ import { coinRow } from '../../parts/coins.ts';
 import type { Ui } from '../../ui.ts';
 import { button, head } from './page.ts';
 
-const POINTS: Readonly<Record<string, string>> = { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' };
-const way = (from: { x: number; z: number }, to: { x: number; z: number }): string => `${metres(Math.hypot(to.x - from.x, to.z - from.z))} to the ${POINTS[pointOf(bearing(to.x - from.x, to.z - from.z))] ?? 'north'}`;
+const way = (from: { x: number; z: number }, to: { x: number; z: number }): string => `${metres(Math.hypot(to.x - from.x, to.z - from.z))} to the ${pointOf(bearing(to.x - from.x, to.z - from.z))}`;
 
 /** Where nobody lives: may one begin something here, and what is there near by. `typed` survives a redraw. */
 export function charterPage(): (ui: Ui, into: HTMLElement, busy: boolean, found: (name: string) => void) => void {
@@ -19,7 +18,7 @@ export function charterPage(): (ui: Ui, into: HTMLElement, busy: boolean, found:
     const all = [...state.towns.all.values()], at = { x: me.x, z: me.z }, ground = canFound(at.x, at.z, all), coins = state.inv?.coins ?? 0;
     div('town__outlook', into, 'Nobody\'s country. The nearest smoke is somebody else\'s.');
     head(into, 'Plant a charter here');
-    div(`town__outlook ${ground.ok ? 'is-good' : 'is-bad'}`, into, ground.ok ? 'This would do. A camp stands within the hour, and from then on it is up to whoever comes: every fight, every errand, every new face makes it grow.' : ground.text);
+    div(`town__outlook ${ground.ok ? 'is-good' : 'is-bad'}`, into, ground.ok ? 'This would do. The tents go up at once, and from then on it is up to whoever comes: every fight, every errand, every new face makes it grow.' : ground.text);
     if (ground.ok) {
       const form = div('town__name', into), box = h('input', 'field', form, { type: 'text', maxlength: 24, value: typed, placeholder: 'What will it be called?', 'aria-label': 'Name of the new place' }), why = div('town__hint', into);
       const taken = new Set(all.map((t) => townNameLook(t.name))), check = (): string | null => (typed.trim() ? townNameProblem(tidyTownName(typed), taken) : 'A place without a name is a field.');

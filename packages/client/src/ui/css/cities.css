@@ -36,6 +36,7 @@
 .town__give > div:first-child:not(.coins) { flex-basis: 100%; }
 .town__news { display: grid; gap: 4px; }
 .town__line { display: grid; grid-template-columns: 104px 1fr; gap: 9px; font: 400 14px/1.35 var(--serif); }
+.town.is-free .town__line { grid-template-columns: 172px 1fr; }
 .town__ago { font: 400 12.5px/1.5 var(--sans); color: var(--on-parch-dim); }
 .town__none { margin-top: 9px; font: 400 14.5px/1.4 var(--serif); font-style: italic; color: var(--on-parch-dim); }
 .town__purse { display: flex; align-items: center; gap: 9px; padding-bottom: 8px; border-bottom: 2px solid var(--parch-lo); }
@@ -97,7 +98,7 @@
 .notice__top { display: flex; align-items: center; gap: 8px; }
 .notice__mark { width: 20px; height: 20px; flex: none; } .notice__mark:not([class*=ic]) { display: none; }
 .notice__name { flex: 1; font: 700 17px/1.2 var(--serif); }
-.notice__level { font-size: 12.5px; } .notice__level.con-hard, .notice__level.con-deadly { color: var(--ink-bad); }
+.notice__level { font-size: 12.5px; } .notice .notice__level.con-trivial { color: #544c45; } .notice .notice__level.con-easy { color: #1f5212; } .notice .notice__level.con-even { color: #38241a; } .notice .notice__level.con-hard { color: #7d3a05; } .notice .notice__level.con-deadly { color: #84100f; }
 .notice__text { margin: 3px 0 5px; font: 400 14.5px/1.38 var(--serif); }
 .notice__goal { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--on-parch-dim); }
 .notice__count { font: 700 16px/1 var(--serif); color: var(--on-parch); }
