@@ -19,13 +19,13 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   face_post: { name: 'Carved Post', verb: 'Feel for the face', doing: 'Running a thumb down it', look: 'tally_post', area: 'posts', ms: 2200 },
   // ── Mudhaven and the beach ──
   cockle_bed: { name: 'Two Little Holes', verb: 'Rake them up', doing: 'Raking', look: 'seed_sack', area: 'give', n: 11, want: 'low', apart: 18 },
-  line_stake: { name: 'Leveller\'s Stake', verb: 'Pull it up', doing: 'Rocking it loose', look: 'tally_post', area: 'leaning_chapel', n: 3, ms: 1800 },
-  bottle: { name: 'Bottle With a Letter in It', verb: 'Read the number', doing: 'Wiping the glass', look: 'fishing_net', area: 'leaning_chapel', n: 11, want: 'shore', apart: 16 },
+  line_stake: { name: 'Leveller\'s Stake', verb: 'Pull it up', doing: 'Rocking it loose', look: 'tally_post', area: 'stringtown', n: 3, ms: 1800 },
+  bottle: { name: 'Bottle With a Letter in It', verb: 'Read the number', doing: 'Wiping the glass', look: 'fishing_net', area: 'stringtown', n: 11, want: 'shore', apart: 16 },
   sunk_shelf: { name: 'Shelf Above the Water', verb: 'Feel along the shelf', doing: 'Reaching in', look: 'stolen_crate', area: 'old_reedwick', n: 3 },
   // ── The Stilts and those who keep ──
-  dry_timber: { name: 'Sound Oak', verb: 'Lever out a plank', doing: 'Levering', look: 'stolen_crate', area: 'drowned_oak', n: 9, apart: 24, ms: 2200 },
+  dry_timber: { name: 'Sound Oak', verb: 'Lever out a plank', doing: 'Levering', look: 'stolen_crate', area: 'standing_wood', n: 9, apart: 24, ms: 2200 },
   low_step: { name: 'Bottom Step', verb: 'Set down the basket', doing: 'Setting it down quietly', look: 'seed_sack', area: 'millpool', n: 8, apart: 34 },
-  short_reed: { name: 'Reeds, Cut Even', verb: 'Pull one', doing: 'Choosing', look: 'moonpetal', area: 'drowned_oak', n: 6, at: { by: 'stilts', toward: 'drowned_oak', share: 0.5, within: 60 }, ms: 2400 },
+  short_reed: { name: 'Reeds, Cut Even', verb: 'Pull one', doing: 'Choosing', look: 'moonpetal', area: 'standing_wood', n: 6, at: { by: 'stilts', toward: 'standing_wood', share: 0.5, within: 60 }, ms: 2400 },
   wicker_coop: { name: 'Wicker Coop', verb: 'Cut the withies', doing: 'Cutting them out', look: 'egg_sac', area: 'keeping', n: 2, ms: 2600 },
   // ── The Waiting, the mill and the mouths ──
   harness: { name: 'Something Brass', verb: 'Scrape off the mud', doing: 'Scraping', look: 'wolf_snare', area: 'millpool', n: 7, want: 'low', apart: 28 },

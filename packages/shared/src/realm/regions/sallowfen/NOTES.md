@@ -48,7 +48,7 @@ It ends with the mouths open. The dead go out, and with them everybody's living.
 
 Named: Pike Hurry (14), Item Forty (14), Old Compline (14), the First Nay (15), Goody Lack (16), Captain Flatt (16), Reeve Tobias (17), the Nineteenth Hurdle (17), the Undertow (18). Rare: Lost Property, the Good Intent, Whitejaw.
 
-Not led to by any tale: Perrin Stool and his wooden ducks in Longreed; the table laid for nine in the Keeping; the ring of chairs on the Drift; the gallows for a crocodile at the Oak; the row of doors at the Mouths.
+Not led to by any tale: Perrin Stool and his wooden ducks in Longreed; the table laid for nine in the Keeping; the ring of chairs on the Drift; the Drowned Oak in the north-east, and the gallows for a crocodile that stands under it; the row of doors at the Mouths.
 
 Out: the peat cart to `hollowdown_town` (cart_uphill), the withies to `elderwood_town` (whose_wood), the bottle to `skerrow_town` (one_missing). In: Joan Keel at Nether Staithe sends people down (further_down).
 
