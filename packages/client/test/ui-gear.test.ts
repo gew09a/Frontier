@@ -1,6 +1,8 @@
 import { GEAR_SLOTS, ITEM_BASES, PALETTES, RARITIES, SETS, emptyGear, makeUnique, rollItem, type InventoryState, type ItemInstance, type ItemStats } from '@frontier/shared';
+import { clientMsgSchema } from '@frontier/shared/validation';
 import { describe, expect, it } from 'vitest';
 import { wearSound } from '../src/audio/gear.ts';
+import { readGearSlash } from '../src/game/gearSlash.ts';
 import { gearArt } from '../src/ui/icons/gearArt.ts';
 import { iconIds } from '../src/ui/icons/index.ts';
 import { amounts, averageLevel, comparison, diffsOf, kindName, lineOf, otherPlace, setOf, share, signed, verdictOf } from '../src/ui/logic/gear.ts';
@@ -63,5 +65,22 @@ describe('words', () => {
     }
     for (const s of GEAR_SLOTS) expect(iconIds('sl')).toContain(s);
     expect(RARITIES).toHaveLength(5);
+  });
+});
+
+describe('commands for trying gear out', () => {
+  const read = (line: string) => { const [name = '', ...words] = line.split(' '); return readGearSlash(name, words); };
+  it('are understood in any order, and only ever become messages the server accepts', () => {
+    expect(read('gear 20 epic')).toEqual({ t: 'dev', cmd: { k: 'giveSet', ilvl: 20, rarity: 'epic' } });
+    expect(read('gear tank rare 12 leather')).toEqual({ t: 'dev', cmd: { k: 'giveSet', ilvl: 12, rarity: 'rare', role: 'tank', armor: 'leather' } });
+    expect(read('gear Barrow')).toMatchObject({ t: 'dev', cmd: { set: 'barrow' } });
+    expect(read('item nobodys_oath')).toMatchObject({ t: 'dev', cmd: { k: 'giveItem', base: 'nobodys_oath' } });
+    expect(read('item greatsword 30 rare')).toEqual({ t: 'dev', cmd: { k: 'giveItem', base: 'greatsword', ilvl: 30, rarity: 'rare' } });
+    for (const line of ['gear 20 epic', 'gear 999', 'gear 0 common', 'gear barrow', 'item staff', 'item sword 99 legendary']) { const r = read(line); expect(r?.t, line).toBe('dev'); if (r?.t === 'dev') expect(clientMsgSchema.safeParse({ t: 'dev', cmd: r.cmd }).success, line).toBe(true); }
+  });
+  it('say what is wrong instead of guessing, and leave other words alone', () => {
+    for (const line of ['gear nonsense', 'item', 'item laser', 'item constructor', 'gear __proto__']) expect(read(line), line).toMatchObject({ t: 'say', error: true });
+    expect(read('gear')).toMatchObject({ t: 'say', error: false });
+    expect(read('fly')).toBeNull();
   });
 });
