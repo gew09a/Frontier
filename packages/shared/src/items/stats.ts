@@ -39,6 +39,7 @@ const WANTS: Readonly<Record<GearRole, Readonly<Record<StatId, number>>>> = {
   tank: { hp: 1, guard: 1.1, armor: 1.15, power: 0.6, crit: 0.4, haste: 0.4, spirit: 0.1 },
   heal: { power: 1, spirit: 1.1, haste: 0.9, crit: 0.7, hp: 0.55, armor: 0.5, guard: 0.35 },
 };
+/** Measured (tests/bots/gearWorth.ts): rage does not come back by itself, and focus is not what holds a ranger back. */
 const usesSpirit: Readonly<Record<ClassId, number>> = { warrior: 0, mage: 1, ranger: 0 };
 /** One number for a heap of stats. Only good for comparing two of them. */
 export function worthOf(s: ItemStats, role: GearRole, classId?: ClassId | null): number {

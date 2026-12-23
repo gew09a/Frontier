@@ -17,9 +17,14 @@ function refit(paint: Paint, k: V3): Paint {
 
 export interface Order { rig: Rig; home: Frame; frame: Frame; pal: Palette; with: Company }
 
-export function sew(o: Order, build: (b: Tailor) => void): Pack {
+/**
+ * One garment, a few parts at a time: the caller stops wherever his time is up. Shaping the parts is quick
+ * and happens at once; painting them facet by facet is what takes long.
+ */
+export function* stitches(o: Order, build: (b: Tailor) => void): Generator<void, Pack> {
   const main = createMeshBuilder(), small = createMeshBuilder(), { rig } = o;
   let mb = main, fitted = true;
+  const waiting: (() => void)[] = [];
   const bone = (n: string): number => {
     const i = rig.index[n];
     if (i === undefined) throw new Error(`unknown bone ${n}`);
@@ -29,7 +34,8 @@ export function sew(o: Order, build: (b: Tailor) => void): Pack {
     const i = bone(name), k = fitted ? fitOf(o.home, o.frame, name) : ([1, 1, 1] as const);
     const same = k[0] === 1 && k[1] === 1 && k[2] === 1;
     const w: Weights | WeightFn = weights === undefined ? [[i, 1]] : same || typeof weights !== 'function' ? weights : (x, y, z) => weights(x / k[0], y / k[1], z / k[2]);
-    mb.add(same ? poly : xf(poly, { s: k }), same ? paint : refit(paint, k), [rig.rest[i * 3]!, rig.rest[i * 3 + 1]!, rig.rest[i * 3 + 2]!], w);
+    const to = mb;
+    waiting.push(() => to.add(same ? poly : xf(poly, { s: k }), same ? paint : refit(paint, k), [rig.rest[i * 3]!, rig.rest[i * 3 + 1]!, rig.rest[i * 3 + 2]!], w));
   };
   const b: Tailor = {
     rig, bone, part, frame: o.frame, home: o.home, pal: o.pal, with: o.with,
@@ -41,8 +47,14 @@ export function sew(o: Order, build: (b: Tailor) => void): Pack {
     both(name, poly, paint) { part(`${name}L`, poly, paint); part(`${name}R`, mirrorX(poly), paint); },
   };
   build(b);
+  for (const sewOn of waiting) { yield; sewOn(); }
+  yield;
   if (main.triangles === 0) return NOTHING;
   return pack(main.raw!, small.triangles > 0 ? small.raw! : null);
+}
+export function sew(o: Order, build: (b: Tailor) => void): Pack {
+  const g = stitches(o, build);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
 }
 /** For slots that show nothing. */
 export const NOTHING: Pack = { verts: 0, pos: new Float32Array(0), nor: new Int8Array(0), smo: new Int8Array(0), col: new Uint16Array(0), fx: new Uint8Array(0), si: new Uint8Array(0), sw: new Uint8Array(0), idx: new Uint16Array(0), fine: new Uint16Array(0), bones: [] };

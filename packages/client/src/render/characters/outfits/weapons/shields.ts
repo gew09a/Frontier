@@ -16,6 +16,16 @@ export const onShield = (b: Tailor, p: Poly, paint: Paint, k = 0.55): void => b.
 export const board = (b: Tailor, o: P2[], rim: Paint['c'], field: string, k = 0.55, depth = 0.02): void => { const c = rim as string; onShield(b, dome(o, [{ s: 0.98, z: -0.02 }, { s: 1, z: depth }, { s: 0.89, z: depth + 0.024 }, { s: 0.86, z: depth }, { s: 0.4, z: depth + 0.035 }], 0.02), { v: 0.045, top: 0.08, c: (f) => (f.g < o.length * 3 ? c : f.g < o.length * 4 + 1 ? field : '#4f3626') }, k); };
 const heater = (w: number, h: number): P2[] => [[0, -h * 0.55], [w * 0.3, -h * 0.34], [w * 0.47, -h * 0.06], [w * 0.5, h * 0.4], [w * 0.2, h * 0.43], [0, h * 0.46], [-w * 0.2, h * 0.43], [-w * 0.5, h * 0.4], [-w * 0.47, -h * 0.06], [-w * 0.3, -h * 0.34]];
 export const tower = (w: number, h: number): P2[] => [[0, -h * 0.52], [w * 0.36, -h * 0.44], [w * 0.5, -h * 0.26], [w * 0.5, h * 0.3], [w * 0.36, h * 0.44], [0, h * 0.5], [-w * 0.36, h * 0.44], [-w * 0.5, h * 0.3], [-w * 0.5, -h * 0.26], [-w * 0.36, -h * 0.44]];
+/** A painted band from one point to another, following the swell of a field that is `w` and `h` from its middle to its rim. */
+const across = (a: P2, c: P2, half: number, w: number, h: number): Poly => {
+  const n = 9, len = Math.hypot(c[0] - a[0], c[1] - a[1]), nx = -(c[1] - a[1]) / len, ny = (c[0] - a[0]) / len, out: Poly = { p: [], f: [], g: [] };
+  for (let i = 0; i <= n; i++) for (const k of [-1, 0, 1]) {
+    const x = a[0] + ((c[0] - a[0]) * i) / n + nx * half * k, y = a[1] + ((c[1] - a[1]) * i) / n + ny * half * k, s = Math.max(Math.abs(x) / w, Math.abs(y) / h);
+    out.p.push(x, y, 0.066 - 0.035 * Math.min(1, Math.max(0, (s - 0.4) / 0.46)));
+  }
+  for (let i = 0; i < n; i++) for (const k of [0, 1]) { const q = i * 3 + k; out.f.push(q, q + 3, q + 4, q, q + 4, q + 1); out.g.push(i, i); }
+  return out;
+};
 /** Where a point of the face lies in front of the arm. */
 const flat = (x: number, y: number, z = 0.05): V3 => [x, y, z];
 
@@ -26,7 +36,7 @@ export const shields: readonly Piece[] = [
   }),
   shield((b) => { const o = OUTLINES.round(0.37, 12); board(b, o, b.pal.metalDark, oak(b.pal), 0.35); onShield(b, join(...[-0.18, -0.06, 0.06, 0.18].map((x) => xf(block(0.012, 0.6 - Math.abs(x) * 0.8, 0.01), { p: [x, 0, 0.047] }))), { c: mix(oak(b.pal), '#20160f', 0.5), line: 0 }, 0.35); onShield(b, xf(dome(OUTLINES.round(0.1, 9), [{ s: 1, z: 0 }, { s: 0.85, z: 0.045 }, { s: 0.4, z: 0.078 }], 0.01), { p: [0, 0, 0.042] }), iron_(b.pal), 0.35); b.fine(() => onShield(b, join(...Array.from({ length: 8 }, (_, i) => xf(stud(0.018), { p: [Math.cos(i * 0.785 + 0.4) * 0.345, Math.sin(i * 0.785 + 0.4) * 0.345, 0.034] }))), plate_(b.pal.metal), 0.35)); }),
   shield((b) => {
-    const o = heater(0.62, 0.88); board(b, o, b.pal.metal, b.pal.main); onShield(b, xf(dome([[-0.27, 0.13], [0.21, -0.23], [0.255, -0.11], [-0.27, 0.28]], [{ s: 1, z: 0 }, { s: 0.94, z: 0.012 }], 0.01), { p: [0, 0, 0.046] }), cloth_(b.pal.pale)); onShield(b, xf(dome(OUTLINES.round(0.062, 8), [{ s: 1, z: 0 }, { s: 0.7, z: 0.036 }], 0.01), { p: [0, 0.03, 0.06] }), trim_(b.pal.trim));
+    const o = heater(0.62, 0.88); board(b, o, b.pal.metal, b.pal.main); onShield(b, across([-0.238, 0.184], [0.232, -0.151], 0.074, 0.31, 0.4), { ...cloth_(b.pal.pale), line: 0 }); onShield(b, xf(dome(OUTLINES.round(0.062, 8), [{ s: 1, z: 0 }, { s: 0.7, z: 0.036 }], 0.01), { p: [0, 0.03, 0.06] }), trim_(b.pal.trim));
   }),
   shield((b) => {
     // Tall, its rim engraved, and his arms standing out from it in metal.

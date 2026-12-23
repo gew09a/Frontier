@@ -52,10 +52,13 @@ export function createGround(data: LandData): Ground {
     }
   }
 
-  /** What is too small for the map. */
-  function detail(x: number, z: number, h: number): number {
+  /** The map's ground with everything on it that is too small for the map. */
+  function detail(x: number, z: number): number {
     ask(x, z);
-    const wild = 1 - say[4]!; if (wild <= 0.01) return h;
+    const wild = 1 - say[4]!; if (wild <= 0.01) return base(x, z);
+    // Rock is asked a little way off, a different way everywhere: or its walls would show the squares of the map as a comb.
+    const off = 3.4 * say[1]! * wild;
+    let h = off > 0.15 ? base(x + off * (swell(x * 0.09, z * 0.09, 21) + 0.5 * swell(x * 0.23, z * 0.23, 22)), z + off * (swell(x * 0.09, z * 0.09, 23) + 0.5 * swell(x * 0.23, z * 0.23, 24))) : base(x, z);
     const under = smooth(-3, 0.6, h) * 0.75 + 0.25;
     let d = say[0]! * (swell(x * 0.071, z * 0.071, 11) + 0.45 * swell(x * 0.17, z * 0.17, 12)) * under;
     if (say[2]! > 0.01) { const q = swell(x * 0.31, z * 0.31, 13); d += say[2]! * (q > 0 ? q * 1.5 : q * 0.5) * under; }
@@ -76,7 +79,8 @@ export function createGround(data: LandData): Ground {
     const w = q.half, depth = 0.4 + (w < 28 ? 0.13 * w : 3.64);
     if (out <= 0) { const t = q.d / (w + 1e-6), bed = q.level - depth * (1 - t * t) - 0.04; return bed < h || h > q.level - depth ? Math.min(bed, h) : h; }
     // Banks: up from the water to the land, and nowhere lower than the water.
-    const land = h > q.level + 0.45 ? h : q.level + 0.45, wide = 2.2 + 0.24 * w, up = smooth(0, wide, out);
+    // Out in the sea there are no banks: the river's line only runs on a little way there.
+    const least = q.level + 0.45 - (q.level < 0.8 ? 1.6 * (1 - smooth(-1.2, 0, h)) : 0), land = h > least ? h : least, wide = 2.2 + 0.24 * w, up = smooth(0, wide, out);
     const bank = q.level + (land - q.level) * up;
     return out < wide ? bank : h >= land ? h : h + (land - h) * (1 - smooth(wide, BANK, out));
   }
@@ -97,7 +101,7 @@ export function createGround(data: LandData): Ground {
 
   function node(x: number, z: number, fine: boolean): number {
     const tx = Math.floor((x + HALF_M) / TILE_M), tz = Math.floor((z + HALF_M) / TILE_M), tile = (tz < 0 ? 0 : tz >= TILES ? TILES - 1 : tz) * TILES + (tx < 0 ? 0 : tx >= TILES ? TILES - 1 : tx);
-    let h = base(x, z); if (fine) h = detail(x, z, h);
+    let h = fine ? detail(x, z) : base(x, z);
     if (nearRiver.from[tile + 1]! > nearRiver.from[tile]!) h = cutRiver(tile, x, z, h);
     return nearRoad.from[tile + 1]! > nearRoad.from[tile]! ? cutRoad(tile, x, z, h) : h;
   }

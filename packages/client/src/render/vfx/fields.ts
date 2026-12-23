@@ -53,11 +53,11 @@ export function createFields(ctx: GameContext, stage: Stage, rng: Rng): FieldMar
       for (let i = 0; i < 12; i++) {
         const t = i * 0.5236 + ev.id, sx = Math.sin(t), sz = Math.cos(t);
         dir.set(sx * 0.9, 0.7, sz * 0.9).normalize(); q.setFromUnitVectors(FWD, dir);
-        stage.solids.put('crystal', x + sx * 0.42, y + 0.05, z + sz * 0.42, q, 0.08, 0.08, 0.26 * up, RAMP_ID.steel, 1.2 + (i % 2) * 0.6, 0.05);
+        stage.solids.put('crystal', x + sx * 0.58, y + 0.05, z + sz * 0.58, q, 0.13, 0.13, 0.46 * up, RAMP_ID.steel, 1.2 + (i % 2) * 0.6, 0.05);
       }
       q.identity();
-      stage.arcs.put(x, y + 0.06, z, q, 0.46, 0.09, 0, Math.PI * 2, RAMP_ID.steel, 2.6, 0, 0, ArcStyle.ring, 1);
-      stage.solids.put('chunk', x, y + 0.05, z, q, 0.22, 0.08, 0.22, RAMP_ID.steel, 2.2, 0);
+      stage.arcs.put(x, y + 0.06, z, q, 0.62, 0.13, 0, Math.PI * 2, RAMP_ID.steel, 2.6, 0, 0, ArcStyle.ring, 1);
+      stage.solids.put('chunk', x, y + 0.05, z, q, 0.32, 0.12, 0.32, RAMP_ID.steel, 2.2, 0);
     } else if (f.fx.body === 'lantern') {
       const h = 1.35, flick = 0.9 + 0.1 * Math.sin(time * 7) * Math.sin(time * 4.3);
       q.setFromUnitVectors(FWD, dir.set(0, 1, 0));
@@ -73,12 +73,12 @@ export function createFields(ctx: GameContext, stage: Stage, rng: Rng): FieldMar
       stage.glyphs.put(Glyph.halo, x, y + h, z, 4 * k, 4 * k, 0, RAMP_ID.arcane, 0.9, 0, 0.7, 0.8, ev.id);
       for (let i = 0; i < 3; i++) { q.setFromEuler(tilt.set(0.35 + i * 0.5, time * (0.8 + i * 0.3), 0.2 * i)); stage.arcs.put(x, y + h, z, q, (1.1 + 0.42 * i) * k, 0.16, time * (5 - i), time * (5 - i) + 3.8, RAMP_ID.arcane, 0.3 + 0.6 * i, 0.1, 0, ArcStyle.crescent, i); }
     } else if (f.fx.body === 'thorns' || f.fx.body === 'ice') {
-      const thorns = f.fx.body === 'thorns', n = thorns ? 26 : 16;
+      const thorns = f.fx.body === 'thorns', n = thorns ? 34 : 18;
       for (let i = 0; i < n; i++) {
         const t = i * 2.39996 + ev.id, d = Math.sqrt((i + 0.5) / n) * r * 0.94, px = x + Math.sin(t) * d, pz = z + Math.cos(t) * d, lean = thorns ? 0.55 : 0.3, sway = thorns ? 0.06 * Math.sin(time * 2 + i) : 0;
         dir.set(Math.sin(t * 3.1) * lean + sway, 1, Math.cos(t * 3.1) * lean).normalize(); q.setFromUnitVectors(FWD, dir);
-        const s = (thorns ? 0.75 : 0.5) + 0.45 * (((i * 7) % 5) / 5);
-        stage.solids.put(thorns ? 'shard' : 'crystal', px, ctx.groundHeight(px, pz) + (thorns ? 0.36 * s : -0.05), pz, q, (thorns ? 0.11 : 0.2) * s, (thorns ? 0.11 : 0.2) * s, (thorns ? 1.3 : 0.8) * s * up, f.fx.ramp === 'nature' ? RAMP_ID.nature : RAMP_ID.frost, thorns ? 2.2 + (i % 3) * 0.6 : 0.4 + (i % 3) * 0.5, thorns ? 0 : 0.2);
+        const s = (thorns ? 1.15 : 0.7) + 0.6 * (((i * 7) % 5) / 5);
+        stage.solids.put(thorns ? 'shard' : 'crystal', px, ctx.groundHeight(px, pz) + (thorns ? 0.36 * s : -0.05), pz, q, (thorns ? 0.15 : 0.22) * s, (thorns ? 0.15 : 0.22) * s, (thorns ? 1.3 : 0.9) * s * up, f.fx.ramp === 'nature' ? RAMP_ID.nature : RAMP_ID.frost, thorns ? 2.2 + (i % 3) * 0.6 : 0.4 + (i % 3) * 0.5, thorns ? 0 : 0.2);
       }
     }
   };

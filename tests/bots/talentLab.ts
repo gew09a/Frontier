@@ -8,7 +8,7 @@ import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { forgetTalents, refreshBuild, takeTree } from '../../packages/server/src/world/talents.ts';
 import { createArena, emptyField, type Arena, type SimPlayer } from './arena.ts';
 import { dress } from './balance.ts';
-import { inHand, playGreedy } from './greedy.ts';
+import { inHand, playGreedy, type Habits } from './greedy.ts';
 
 /**
  * What a finished tree is worth, measured in the real simulation with the same careful player for
@@ -124,14 +124,14 @@ export function mending(level: number, seconds = 90, friends = 1): number {
 }
 
 /** Alone against one enemy of the same level: seconds, and health left. */
-export function alone(classId: ClassId, level: number, tree: TreeDef | null, enemy: EnemyId = 'skirmisher', runs = 6): { seconds: number; left: number; wins: number } {
+export function alone(classId: ClassId, level: number, tree: TreeDef | null, enemy: EnemyId = 'skirmisher', runs = 6, habits?: Habits): { seconds: number; left: number; wins: number } {
   const sec: number[] = [], left: number[] = [];
   for (let seed = 1; seed <= runs; seed++) {
     const a = createArena(emptyField([{ enemy, x: 0, z: 0, roam: 0, respawnMs: 1e9, level }]), seed), e = a.enemy(enemy), s = a.join(classId, 0, classId === 'warrior' ? 9 : 14);
     prepare(a, s, level, tree);
     let from = 0;
     a.run(90_000, () => {
-      playGreedy(a, s, e);
+      playGreedy(a, s, e, 1, habits);
       const d = Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z);
       if (classId === 'warrior' && d > 2.6 && e.state !== 'dead') s.walkTo(e.move.x, e.move.z); else s.halt();
       if (from === 0 && (s.p.casting || a.events('fire').length > 0)) from = a.now;

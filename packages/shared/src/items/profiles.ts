@@ -48,7 +48,7 @@ export const PLAIN_SHARES: Readonly<Record<ClassId | 'anyone', Shares>> = { warr
  * made for: that is how the first version's three pieces were for each class. Without it a warrior kills a sixth faster and
  * falls over as fast (measured: tests/bots/gearWorth.ts).
  */
-const BLOOD: Readonly<Record<ClassId, number>> = { warrior: 0.3, ranger: 0.1, mage: 0 };
+const BLOOD: Readonly<Record<ClassId, number>> = { warrior: 0.38, ranger: 0.15, mage: 0.04 };
 export function sharesFor(profile: Profile, c: ClassId | null): Shares {
   const k = c && profile.role === 'damage' ? BLOOD[c] : 0;
   if (k === 0) return profile.shares;

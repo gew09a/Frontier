@@ -1,5 +1,5 @@
 import {
-  ARMOR_NAMES, CLASS_ROLES, ITEM_BASES, SETS, UNIQUES, compare, emptyGear, gearChange, isRating, ratingShare, setCounts, swapFor, wearProblem, WEAPON_NAMES,
+  ARMOR_NAMES, CLASSES, CLASS_ROLES, ITEM_BASES, SETS, UNIQUES, compare, emptyGear, gearChange, isRating, ratingShare, setCounts, swapFor, wearProblem, WEAPON_NAMES,
   type ClassId, type Comparison, type GearRole, type GearSlot, type InventoryState, type ItemInstance, type ItemSlot, type ItemStats, type StatId, type WornGear,
 } from '@frontier/shared';
 
@@ -24,6 +24,12 @@ export const STAT_WHY: Readonly<Record<StatId, string>> = {
   crit: 'How often a hit or a heal lands critically. Critical hits deal 75% more damage, critical heals mend half as much again.',
   haste: 'Attacks, casts and the pause between abilities take less time.', guard: 'Less damage from everything, fire and shadow included.', spirit: 'Heals mend more, and mana and focus come back faster.',
 };
+
+/** What spirit does for this class, or nothing: rage does not come back by itself, so there is nothing to hurry. */
+export function spiritNote(c: ClassId): string {
+  const { regen, name } = CLASSES[c].resource, back = regen > 0 ? `${name.toLowerCase()} comes back faster` : '';
+  return CLASS_ROLES[c].includes('heal') ? ['better heals', back].filter(Boolean).join(', ') : back;
+}
 
 /** "+4", "−6". */
 export const signed = (v: number): string => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v))}`;

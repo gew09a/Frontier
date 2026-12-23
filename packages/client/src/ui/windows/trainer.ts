@@ -6,17 +6,18 @@ import { describe, myView, overTime } from '../logic/abilityText.ts';
 import { pointsLeft } from '../logic/talentView.ts';
 import { coinRow } from '../parts/coins.ts';
 import type { Part, Ui } from '../ui.ts';
-import { ANSWER_MS, ECHO_MS, type Dialog } from './dialog.ts';
+import { ANSWER_MS, type Dialog } from './dialog.ts';
 
 const WON_MS = 2600;
 
 /** My trainer: what I can learn now and what it does, then what comes later. */
 export function createTrainerWindow(ui: Ui): Part & Dialog {
   const { state, intents } = ui.g;
-  let seen: number | null = null, quiet = 0, asked = 0, dirty = false, chosen = 0, now: LessonRow[] = [];
+  /** `told`: the trainer has just agreed to teach. That happens only when I ask, so it opens the window every time, also after I have closed it at their side. */
+  let seen: number | null = null, told = false, dirty = false, chosen = 0, now: LessonRow[] = [];
   /** Asked for, not answered yet. */
   let waiting: { abil: string; until: number } | null = null;
-  const win = ui.windows.create({ id: 'trainer', title: 'Trainer', group: 'left', onOpen: () => { dirty = true; chosen = 0; }, onClose: () => { if (performance.now() - asked < ECHO_MS) quiet = performance.now() + ECHO_MS; waiting = null; } });
+  const win = ui.windows.create({ id: 'trainer', title: 'Trainer', group: 'left', onOpen: () => { dirty = true; chosen = 0; }, onClose: () => { waiting = null; } });
   const by = textOf(div('offers__place', win.body));
   const won = div('won', win.body), wonArt = div('won__art ic', won), wonText = textOf(div('won__t', won));
   won.hidden = true;
@@ -33,8 +34,7 @@ export function createTrainerWindow(ui: Ui): Part & Dialog {
   const learn = (r: LessonRow) => {
     if (waiting) return;
     if (r.state === 'coins') { ui.g.bus.emit({ e: 'local:notice', text: 'You cannot pay for that yet', kind: 'error' }); return; }
-    asked = performance.now();
-    waiting = { abil: r.lesson.abil, until: asked + ANSWER_MS };
+    waiting = { abil: r.lesson.abil, until: performance.now() + ANSWER_MS };
     intents.train(r.lesson.abil);
     draw();
   };
@@ -101,6 +101,7 @@ export function createTrainerWindow(ui: Ui): Part & Dialog {
     animate(won, ui.calm ? [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.88 }, { opacity: 0 }]
       : [{ opacity: 0, scale: '.9 .4' }, { opacity: 1, scale: '1.02 1.06', offset: 0.06 }, { scale: '1 1', offset: 0.1 }, { opacity: 1, scale: '1 1', offset: 0.88 }, { opacity: 0, scale: '1 1' }], WON_MS, 'linear');
   });
+  ui.on('local:trainer', () => { told = true; });
   ui.on('local:inventory', () => { dirty = true; });
   ui.on('level', () => { dirty = true; });
   ui.on('local:notice', (ev) => { if (ev.kind === 'error' && waiting) { waiting = null; dirty = true; } });
@@ -112,13 +113,13 @@ export function createTrainerWindow(ui: Ui): Part & Dialog {
     act() { const r = now[chosen]; if (r) learn(r); },
     update(_dt, t) {
       const id = state.trainer;
-      if (id !== seen) {
-        const was = seen;
+      if (told || id !== seen) {
+        told = false;
         seen = id;
         if (id === null) ui.windows.toggle('trainer', false);
-        else if (!win.open && (t > quiet || was !== id)) {
-          const cls = state.classId ?? 'warrior', name = state.entities.get(id)?.name ?? PEOPLE[trainerOf(cls)].name;
-          win.setTitle(name);
+        else if (!win.open) {
+          const cls = state.classId ?? 'warrior', who = PEOPLE[trainerOf(cls)];
+          win.setTitle(state.entities.get(id)?.name ?? who.name);
           by(`Lessons for a ${CLASSES[cls].name.toLowerCase()}`);
           ui.windows.toggle('trainer', true);
         }
