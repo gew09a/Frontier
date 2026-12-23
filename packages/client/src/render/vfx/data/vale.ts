@@ -175,6 +175,17 @@ export const VALE_FX: Readonly<Record<string, AbilityFx>> = {
     ],
   },
   e_call_sashes: summons('rage', 6),
+  e_call_levy: summons('steel', 6),
+  // Three purses, thrown by somebody who knows to the copper what is in them.
+  e_exact_change: {
+    cast: { anchor: 'muzzle', gather: { shape: 'shard', ramp: 'gold', rate: [10, 40], r: 0.6, size: 0.06, long: 1.4, glow: 0.7, stage: [2.4, 0.4] }, rise: { shape: 'puff', ramp: 'haze', rate: [3, 12], r: 0.6, size: 0.14, up: [0.4, 1.2], glow: 0 } },
+    thrown: { what: 'keg', ms: 800, arc: 0.6 },
+    land: [
+      { k: 'burst', shape: 'keg', n: 22, ramp: 'gold', stage: [0.4, 2.2], glow: 0.4, life: [560, 1000], size: [0.12, 0.2], long: 0.14, from: { k: 'disc', r: 0.8, y: 0.1 }, out: [2, 6.5], up: [2.4, 6], gravity: 15, bounce: 0.35 },
+      { k: 'glyph', glyph: 'star', ramp: 'gold', stage: [0, 1.6], ms: 200, size: [0.8, 2.6], y: 0.7, ease: 'outQ', hold: 0.28 },
+      { k: 'decal', style: 'shock', ramp: 'gold', stage: [0.4, 2.4], ms: 460, r: [0.6, 2.8], width: 0.7, ease: 'outQ', hold: 0.25 }, dirt(16, 1.4, { size: [0.22, 0.46] }), { k: 'shake', amount: 0.3 },
+    ],
+  },
 
   // ── The dead ──
   e_bone_cleave: {

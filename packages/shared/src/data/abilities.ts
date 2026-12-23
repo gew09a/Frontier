@@ -36,8 +36,10 @@ const work = (id: string, name: string, castMs: number): AbilityDef => ({
 const THING_WORK = Object.fromEntries(Object.values(THINGS).map((t) => [`use_${t.id}`, work(`use_${t.id}`, t.doing, t.ms)])) as Record<`use_${ThingId}`, AbilityDef>;
 /** The same for finds, by their kind (finds/kinds.ts). */
 const FIND_WORK = Object.fromEntries(FIND_KIND_IDS.map((k) => [`use_find_${k}`, work(`use_find_${k}`, FIND_KINDS[k].doing, FIND_KINDS[k].ms)])) as Record<`use_find_${FindKindId}`, AbilityDef>;
-export const WORLD_ABILITIES: Readonly<Record<'use_crate' | 'use_engine' | 'use_fixture' | `use_find_${FindKindId}` | `use_${ThingId}`, AbilityDef>> = {
-  ...THING_WORK, ...FIND_WORK,
+export const WORLD_ABILITIES: Readonly<Record<'use_crate' | 'use_engine' | 'use_fixture' | 'use_host_fire' | 'use_host_wagon' | `use_find_${FindKindId}` | `use_${ThingId}`, AbilityDef>> = {
+  ...THING_WORK,
+  /** In the holds of the Host (server/src/world/war/hands.ts). A blow in between, and it burns on. */
+  use_host_fire: work('use_host_fire', 'Putting out the fire', 5000), use_host_wagon: work('use_host_wagon', 'Going through the wagon', 2600), ...FIND_WORK,
   /** Levers, wheels and chests in dungeons: how long it takes stands in the FixtureDef. */
   use_fixture: {
     id: 'use_fixture', name: 'Using', desc: '', school: 'physical', target: 'none', area: { k: 'single' }, range: 0, castMs: 2000, cooldownMs: 0, gcd: false, cost: 0,

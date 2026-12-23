@@ -6,6 +6,7 @@ import { isReservedName } from './names.ts';
 import type { ClientMsg } from './protocol.ts';
 import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
 import { civicClientSchemas, civicDevSchemas } from './validation/cities.ts';
+import { warDevSchemas } from './validation/war.ts';
 import { contentMsgs } from './validation/content.ts';
 import { findDev, findMsgs } from './validation/finds.ts';
 import { worldClientSchemas, worldDevSchemas } from './validation/worldserver.ts';
@@ -34,6 +35,7 @@ const dev = z.discriminatedUnion('k', [
   ...partyDevSchemas,
   ...worldDevSchemas,
   ...civicDevSchemas,
+  ...warDevSchemas,
   z.strictObject({ k: z.literal('scene'), id: z.enum(['briarvale', 'combat_sandbox', 'player_town', 'frontier_skirmish', 'active_siege', 'ai_stronghold']) }),
   z.strictObject({ k: z.literal('teleport'), x: world, z: world }),
   z.strictObject({ k: z.literal('level'), level: z.number().int().min(1).max(MAX_LEVEL) }),

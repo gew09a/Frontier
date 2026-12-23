@@ -19,6 +19,7 @@ import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
 import { forgetCharacter, saveTowns } from './world/settlements/towns.ts';
+import { saveWar } from './world/war/war.ts';
 import { startPlanter } from './world/aldermark/planter.ts';
 import { installRealLand } from './world/land.ts';
 import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts';
@@ -185,6 +186,8 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     if (world.living) saveAll(world.living);
     const towns = world.zones.get('continent')?.towns;
     if (towns) saveTowns(towns, true);
+    const war = world.zones.get('continent')?.war;
+    if (war) saveWar(war, true);
     const unsaved = await persistence?.close(DRAIN_MS) ?? [];
     if (unsaved.length > 0) log(`NOT SAVED: the latest changes of ${unsaved.join(', ')}`);
     await sockets;

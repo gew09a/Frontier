@@ -97,8 +97,8 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
     [...tabs.children].forEach((b, i) => { b.classList.toggle('is-on', i === n); b.setAttribute('aria-pressed', String(i === n)); });
   };
   /** Opens on the best I can wear already: that is what one goes to a smith for. */
-  const stock = (v: VendorId, c: ClassId) => {
-    pages = pagesOf(waresOf(v, c));
+  const stock = (v: VendorId, c: ClassId, rate: number) => {
+    pages = pagesOf(waresOf(v, c, rate));
     tabs.replaceChildren();
     tabs.hidden = pages.length < 2;
     if (pages.length > 1) pages.forEach((p, i) => { const b = h('button', 'pick', tabs, { type: 'button', tabindex: '-1', text: p.name }); keepFocusOut(b); b.addEventListener('click', () => { ui.tips.hide(); show(i); }); });
@@ -145,12 +145,12 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
         dirty = true;
         if (!s) ui.windows.toggle('shop', false);
         else {
-          const cls = state.classId ?? 'warrior', key = `${s.vendor}:${cls}`;
-          if (key !== stockOf) { stockOf = key; stock(s.vendor, cls); }
+          const cls = state.classId ?? 'warrior', key = `${s.vendor}:${cls}:${s.rate}`;
+          if (key !== stockOf) { stockOf = key; stock(s.vendor, cls, s.rate); }
           if (!win.open && (now > quiet || !was || was.npc !== s.npc)) {
-            const e = state.entities.get(s.npc), who = e?.meta.town ? { name: e.name, title: String(e.meta.title ?? '') } : PEOPLE[state.entities.get(s.npc)?.meta.who as PersonId] ?? Object.values(PEOPLE).find((p) => p.vendor === s.vendor);
+            const e = state.entities.get(s.npc), who = e?.meta.town || e?.meta.war ? { name: e.name, title: String(e.meta.title ?? '') } : PEOPLE[state.entities.get(s.npc)?.meta.who as PersonId] ?? Object.values(PEOPLE).find((p) => p.vendor === s.vendor);
             win.setTitle(VENDORS[s.vendor].title);
-            by(who ? `${who.name}, ${who.title}` : '');
+            by(who ? `${who.name}, ${who.title}${s.rate < 1 ? `. ${Math.round((1 - s.rate) * 100)} in a hundred off, now that the wagons come through` : ''}` : '');
             chosen = -1; mark();
             mine = !ui.windows.isOpen('bag');
             // The counter last, so that Esc closes it first and takes the bag along.

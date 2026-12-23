@@ -14,7 +14,8 @@ import { settleRealm } from './install.ts';
 import { cellOf, planOf, spotOf, type RealmSpawn } from './plan.ts';
 import { walkFrom } from './reach.ts';
 import { PEOPLE, PLACES, TALES, closedDungeon } from './tables.ts';
-import { goalCountOf, type PlaceId, type TaleDef } from './tale.ts';
+import { goalCountOf, holdOfGoal, type PlaceId, type TaleDef } from './tale.ts';
+import { holdDef } from '../war/defs.ts';
 import { THINGS } from './things.ts';
 import { lengthOf, wayBetween } from './ways.ts';
 import { takenName, uglyIn } from './words.ts';
@@ -91,6 +92,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
         if (g.t === 'find' && !FINDS[g.id]) bad(`name: ${where}: there is no find "${g.id}" (docs/finds.md, npx tsx scripts/finds/list.ts ${book.id})`);
         if (g.t === 'escort') places(g.to, where);
         if ((g.t === 'talk' || g.t === 'escort') && g.who) need('somebody', g.who, PEOPLE, where);
+        const hold = holdOfGoal(g); if (hold !== null && !holdDef(hold)) bad(`tale: ${where} is about a hold called "${hold}", and there is none (war/defs.ts)`);
         if (g.t === 'use' || g.t === 'defend') need('a thing', g.thing, THINGS, where);
         for (const e of g.t === 'kill' || g.t === 'useOn' ? g.enemies : g.t === 'collect' ? g.from : g.t === 'defend' || g.t === 'escort' ? g.waves.flat() : []) need('an enemy', e, ENEMIES, where);
       }
@@ -172,7 +174,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
       if (t.minLevel > t.level || t.level - t.minLevel > 3) bad(`level: ${w} is meant for ${t.level} and offered from ${t.minLevel}`);
       let from: Spot = giver, abroad = false;
       for (const [i, g] of t.goals.entries()) {
-        const place = 'area' in g ? g.area : g.t === 'escort' ? g.to : null, to = g.t === 'explore' && g.at ? { ...spotOf(book.id, g.at), r: g.r } : place ? spot(place) : g.t === 'find' && FINDS[g.id] ? FINDS[g.id]! : g.t === 'talk' ? PEOPLE[g.who ?? (typeof t.ender === 'string' ? t.ender : t.ender.warrior)] : from, d = away(from, to);
+        const place = 'area' in g ? g.area : g.t === 'escort' ? g.to : null, hold = holdDef(holdOfGoal(g) ?? ''), to = hold ? hold : g.t === 'explore' && g.at ? { ...spotOf(book.id, g.at), r: g.r } : place ? spot(place) : g.t === 'find' && FINDS[g.id] ? FINDS[g.id]! : g.t === 'talk' ? PEOPLE[g.who ?? (typeof t.ender === 'string' ? t.ender : t.ender.warrior)] : from, d = away(from, to);
         // A look at the country next door is a journey, and meant as one.
         if (to && regionAt(to.x, to.z) !== book.id) abroad = true;
         if (d > TOO_FAR && !abroad) bad(`way: ${w} sends one ${Math.round(d)} m on foot to its goal ${i + 1}`); else if (d > FAR) hint(`way: ${w} sends one ${Math.round(d)} m on foot to its goal ${i + 1}`);

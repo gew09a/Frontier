@@ -23,6 +23,7 @@ import { skirmisher } from './bodies/skirmisher.ts';
 import { silkmother, spiderling, spinner } from './bodies/spiders.ts';
 import { eggSac, fishingNet, lostHen, moonpetal, powderKeg, restlessGrave, seedSack, stolenCrate, wolfSnare } from './bodies/things.ts';
 import { HEROES } from './outfits/heroes.ts';
+import { warFire, warWagon } from './bodies/warThings.ts';
 import { greymaw, wolf } from './bodies/wolves.ts';
 import { MONSTERS } from './registryMonsters.ts';
 
@@ -37,7 +38,7 @@ const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   seed_sack: seedSack, lost_hen: lostHen, wolf_snare: wolfSnare, fishing_net: fishingNet, powder_keg: powderKeg, moonpetal, egg_sac: eggSac, stolen_crate: stolenCrate, restless_grave: restlessGrave,
   /** Finds: what one sees is a building of the land; this is only there to be pressed F on. */
   find: moonpetal,
-  supply_crate: supplyCrate, storehouse_chest: storehouseChest, siege_engine: siegeEngine, war_standard: warStandard, war_tent: campTent, ember_brazier: campBrazier, waystone: travelStone,
+  supply_crate: supplyCrate, storehouse_chest: storehouseChest, siege_engine: siegeEngine, war_standard: warStandard, war_tent: campTent, ember_brazier: campBrazier, waystone: travelStone, war_fire: warFire, war_wagon: warWagon,
   ...BEASTS, ...FIXTURE_BODIES, ...REALM_THINGS,
 };
 export const KNOWN_CHARACTERS: readonly string[] = Object.keys(DEFS);

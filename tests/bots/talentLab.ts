@@ -48,7 +48,7 @@ const mean = (v: readonly number[]): number => v.reduce((n, x) => n + x, 0) / Ma
 /** Things that stand there and take it. `foes` of them, close together. The first one's health falls as it would in a fight of this length. */
 function dummies(classId: ClassId, level: number, foes: number, seed: number): { a: Arena; s: SimPlayer; e: EnemyEntity } {
   const a = createArena(emptyField(Array.from({ length: foes }, (_, i) => ({ enemy: 'skirmisher' as EnemyId, x: i === 0 ? 0 : Math.sin(i * 1.7) * 1.6, z: i === 0 ? 0 : -Math.abs(Math.cos(i * 1.7) * 1.2), roam: 0, level }))), seed);
-  for (const e of a.zone.enemies.values()) { e.stats = { ...e.stats, maxHp: 1e9 }; e.hp = 1e9; e.def = { ...e.def, abilities: [], speed: 0, auto: { ...e.def.auto, range: 0.1 }, leashRadius: 1e9 }; }
+  for (const e of a.zone.enemies.values()) { e.stats = { ...e.stats, maxHp: 1e9 }; e.hp = 1e9; e.def = { ...e.def, abilities: [], aggroRadius: 0, speed: 0, auto: { ...e.def.auto, range: 0.1 }, leashRadius: 1e9 }; }
   return { a, s: a.join(classId, 0, classId === 'warrior' ? 2.4 : classId === 'mage' ? 8 : 14), e: a.enemy('skirmisher') };
 }
 

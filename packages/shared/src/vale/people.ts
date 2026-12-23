@@ -7,7 +7,8 @@ import { AREAS, TOWN, type AreaId } from './terrain.ts';
 /** Who lives in Briarvale. Quests refer to people by these ids (see data/tales.ts). */
 export type ValePersonId =
   | 'alda' | 'hobb' | 'ysolde' | 'quillon' | 'tamsin' | 'borin' | 'greta' | 'posy' | 'nell' | 'wren' | 'pip'
-  | 'odo' | 'marta' | 'jory' | 'hesk' | 'dunn' | 'elsbeth' | 'vane' | 'cassian' | 'silas' | 'bram';
+  | 'odo' | 'marta' | 'jory' | 'hesk' | 'dunn' | 'elsbeth' | 'vane' | 'cassian' | 'silas' | 'bram'
+  | 'dilys' | 'ambrose' | 'bet' | 'moll' | 'pym' | 'luddock';
 /** Everybody with a name, the people of the regions included (see realm/tables.ts). */
 export type PersonId = ValePersonId | RealmId;
 
@@ -71,9 +72,33 @@ person('vane', 'Corporal Vane', 'Northwatch', 'folk_corporal', 'northwatch', 3.6
 person('silas', 'Silas Quick', 'Peddler', 'folk_peddler', 'northwatch', -6.4, 6.6, 1.4, { vendor: 'peddler' }, 'Everything on this cart fell off somebody. I never push.');
 person('cassian', 'Brother Cassian', 'Keeper of the Barrows', 'folk_monk', 'barrowfield', 196 - AREAS.barrowfield.x + 1.2, -152 - AREAS.barrowfield.z + 2, 1.1, {}, 'I say the words every evening. Lately there\'s a pause after, like somebody\'s thinking it over.');
 person('bram', 'Carter Bram', 'The Dawnhold Coach', 'folk_carter', 'dawnroad', 288 - AREAS.dawnroad.x + 3.4, 140 - AREAS.dawnroad.z + 3.4, -2.4, { coach: true }, 'Dawnhold and back, twice a week, if the road\'s still there. I don\'t take the horses past the third milestone after dark.');
+// Between the places everybody knows.
+person('dilys', 'Dilys Cobb', 'Cider, and Widowed', 'folk_farmwife', 'orchard', 2.6, -5.4, -0.6, {}, 'That\'s Harold on the end. He\'s a russet. He was always a bit rough on the outside.', 'Five husbands, and every one of them\'s come up lovely.', 'You don\'t want to sit there, dear. That\'s Edwin, and he drips.');
+person('ambrose', 'Ambrose Fell', 'Keeps Bees', 'folk_monk', 'hives', 1.4, 2.2, 2.6, {}, 'Lower. They can hear you. They don\'t mind what you say, it\'s the tone.', 'You have to tell them things. Births, and who\'s been buried. If you don\'t, they take it badly, and then they leave.');
+person('bet', 'Bet Ashlock', 'Charcoal', 'folk_farmwife', 'smoulder', -3.4, -1.6, 2.7, {}, 'There\'s nobody here but me. Three bowls? I get hungry.', 'Who sent you? Say it again. Slower.');
+person('moll', 'Moll Harrow', 'Ferry, on the Wrong Side', 'folk_fisher', 'farshore', 270 - AREAS.farshore.x - 0.6, 100 - AREAS.farshore.z + 0.8, -1.8, {}, 'Can you see him? Little grey thing, by the fish racks. He\'s pretending to mend a net. He\'s had that net since Easter.', 'It\'s nice and quiet over here. I hate it.');
+person('pym', 'Under-Assessor Pym', 'Accounts, Western Edge', 'folk_magister', 'crossways', -15.2 - AREAS.crossways.x, -49.2 - AREAS.crossways.z, 0.5, {}, 'Do mind the ink. No, no, sit, there\'s no charge for sitting. Not in this quarter.', 'I\'m not with the army, you understand. I\'m with Accounts. We don\'t eat together.', 'Nobody has laid a hand on me in eleven years. There was a village that did. You won\'t have heard of it.');
+person('luddock', 'Sim Luddock', 'Third Levy, Formerly', 'folk_corporal', 'highfold', 4.2, 6.4, -2.2, {}, 'Luddock, Third Levy, number four-one-one! Sorry. It comes out by itself.', 'I still wake up for the whistle. There isn\'t one. I lie there and wait for it.');
 void SOUTH;
 
-export const VALE_PEOPLE: Readonly<Record<ValePersonId, PersonDef>> = Object.fromEntries(list.map((p) => [p.id, p])) as Record<ValePersonId, PersonDef>;
+/** What they say once something has happened. The last of these that is done counts. */
+const AFTERWARDS: Readonly<Partial<Record<ValePersonId, PersonDef['after']>>> = {
+  alda: [{ tale: 'tale:receipts', lines: ['Nineteen lines I\'ve had to take out. You can\'t, with ink. I\'ve been at them with a knife and a bit of bread, and you can still see where they were. I don\'t mind that they can be seen.'] }],
+  hobb: [{ tale: 'tale:assessor', lines: ['I went and looked at him, from the wall, with the glass. He was having his lunch. He\'d got a napkin.'] }],
+  greta: [{ tale: 'tale:pelts', lines: ['Eight small ones on the rack, and I\'ve left the seams wide. You leave the seams wide when you hope that somebody\'s going to grow.'] }],
+  marta: [{ tale: 'tale:sacks', lines: ['Hush. He\'s just there. Damp, wasn\'t it, that lot. Terrible damp.'] }],
+  hesk: [{ tale: 'tale:lamps', lines: ['She was late with it last night. I\'d got one boot on. Then it went out and came on again, and I took the boot off.'] }],
+  dunn: [{ tale: 'tale:receipts', lines: ['Pike, Hallam, both the Dowsetts, Little Arthur, who\'s six foot four. I say them on the way up and I say them on the way down.'] }],
+  vane: [{ tale: 'tale:levy', lines: ['He\'s got my lot folding their blankets. In thirds. I never asked for it, they just started doing it.'] }],
+  tamsin: [{ tale: 'tale:grole', lines: ['You still walk like a cart. I\'ve decided it\'s a method.'] }],
+  dilys: [{ tale: 'tale:bees', lines: ['That\'s Harold set, look at him, he\'s showing off. I\'ve told Edwin he could take an example.', 'I had a man here on Tuesday, asking what I\'d make from the cider. I said, friends.'] }],
+  ambrose: [{ tale: 'tale:wax', lines: ['I\'ve told them all about you. They\'d like to know if you\'ve anybody at home.'] }],
+  bet: [{ tale: 'tale:roll', lines: ['He\'s dead, then. He\'s round the back, splitting logs. I made him a cake. I don\'t know what for. It felt like you ought to have a cake.', 'A loaf came. No note. I cried all over it, and then we ate it with salt already in.'] }],
+  moll: [{ tale: 'tale:lamps', lines: ['I could go round. It\'s only an hour, by the reeds. I\'ve thought about it. Then who\'d do the lamp?'] }],
+  pym: [{ tale: 'tale:assessor', lines: ['Ah. The sergeant\'s friend. You are number two hundred and fifteen. I put you in myself. I gave you a very good seven.'] }, { tale: 'tale:receipts', lines: ['There has been an irregularity at the Pay Office. There will be another Paymaster by the first of the month, there always is. I do hope that they send his pens on. One gets so attached.'] }],
+  luddock: [{ tale: 'tale:levy', lines: ['Corporal\'s got me up here days, keeping the fire in. If there\'s anybody else come up short on the count, they\'ll want something to walk towards.', 'I made a barrel. It\'s not a good barrel. I\'ve not made one in three years. I sat and looked at it all evening.'] }],
+};
+export const VALE_PEOPLE: Readonly<Record<ValePersonId, PersonDef>> = Object.fromEntries(list.map((p) => { const after = AFTERWARDS[p.id as ValePersonId]; return [p.id, after ? { ...p, after } : p]; })) as Record<ValePersonId, PersonDef>;
 export const VALE_PERSON_IDS = list.map((p) => p.id as ValePersonId);
 /** Who teaches this class in Larkwell. */
 export const trainerOf = (c: ClassId): ValePersonId => VALE_PERSON_IDS.find((id) => VALE_PEOPLE[id].trainer === c)!;
@@ -90,5 +115,5 @@ export const VALE_VILLAGERS: readonly { x: number; z: number }[] = [[-7, -14], [
 export const VALE_SPAWN = { x: TOWN.x, z: TOWN.z + 11, yaw: NORTH } as const;
 /** Where the dead wake up: the nearest of these. */
 export const VALE_RESPAWNS: readonly { x: number; z: number; yaw: number }[] = [
-  VALE_SPAWN, { x: AREAS.goldmeadow.x + 1, z: AREAS.goldmeadow.z - 2, yaw: 0 }, { x: 113, z: 186, yaw: 0.6 }, { x: 170, z: 71, yaw: 1.2 }, { x: AREAS.northwatch.x - 2.4, z: AREAS.northwatch.z + 6, yaw: NORTH }, { x: -173, z: 58, yaw: -1.6 }, { x: -178, z: -52.5, yaw: NORTH }, { x: 193, z: -149, yaw: 1.8 }, { x: 288, z: 141, yaw: -EAST },
+  VALE_SPAWN, { x: AREAS.goldmeadow.x + 1, z: AREAS.goldmeadow.z - 2, yaw: 0 }, { x: 113, z: 186, yaw: 0.6 }, { x: 170, z: 71, yaw: 1.2 }, { x: AREAS.northwatch.x - 2.4, z: AREAS.northwatch.z + 6, yaw: NORTH }, { x: -173, z: 58, yaw: -1.6 }, { x: -178, z: -52.5, yaw: NORTH }, { x: 193, z: -149, yaw: 1.8 }, { x: -4, z: 253, yaw: 0 }, { x: -254, z: 141, yaw: 2 }, { x: 239, z: 193, yaw: 2 }, { x: 272, z: 104, yaw: -EAST }, { x: -203, z: -252, yaw: 0.6 }, { x: 288, z: 141, yaw: -EAST },
 ];

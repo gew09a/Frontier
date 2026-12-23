@@ -2,6 +2,7 @@ import { region } from '../../author.ts';
 import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
 import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { HOUSESTYLE } from './tales/housestyle.ts';
 import { BOOTS } from './tales/boots.ts';
 import { COUNTRY } from './tales/country.ts';
 import { EVENING } from './tales/evening.ts';
@@ -19,5 +20,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const DAWNREACH = region({
   id: 'dawnreach', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...STRAW, ...LETTERS, ...LEAVE, ...PROMISES, ...BOOTS, ...EVENING, ...ROLL, ...COUNTRY }, tasks: TASKS,
+  tales: { ...STRAW, ...LETTERS, ...LEAVE, ...PROMISES, ...BOOTS, ...EVENING, ...ROLL, ...COUNTRY, ...HOUSESTYLE }, tasks: TASKS,
 });

@@ -139,6 +139,23 @@ describe('tales', () => {
       }
     }
   });
+  it('every place is wanted by somebody, and most work lies further off than the next hedge', () => {
+    const wanted = new Set<string>(), away: number[] = [];
+    for (const id of TALE_IDS) {
+      const t = TALES[id]!, from = PEOPLE[t.giver];
+      let far = 0;
+      for (const g of t.goals) {
+        const who = g.t === 'talk' ? PEOPLE[g.who ?? enderOf(t, 'warrior')] : null, area = who ? who.area : g.t === 'escort' ? g.to : 'area' in g ? g.area : null;
+        if (area) wanted.add(area);
+        const at = g.t === 'use' || g.t === 'defend' ? valeThings().filter((x) => x.id === g.thing) : who && !who.id.includes(':') ? [who] : area && Object.hasOwn(AREAS, area) ? [AREAS[area as keyof typeof AREAS]] : [];
+        for (const p of at) far = Math.max(far, Math.hypot(p.x - from.x, p.z - from.z));
+      }
+      if (far > 0) away.push(far);
+    }
+    expect(AREA_IDS.filter((a) => !wanted.has(a))).toEqual([]);
+    away.sort((a, b) => a - b);
+    expect(away[away.length >> 1]!).toBeGreaterThan(160);
+  });
   it('nothing waits for itself, and everything hangs together from the first quest on', () => {
     const done = new Set<string>();
     for (let before = -1; before !== done.size;) { before = done.size; for (const id of TALE_IDS) if (TALES[id]!.after.every((a) => done.has(a))) done.add(id); }

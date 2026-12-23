@@ -1,21 +1,22 @@
-import { BUYBACK_SIZE, GOODS, GOOD_STACK, INVENTORY_SIZE, coinText, itemPrice, itemWorth, vendorGear, vendorGood, type ItemInstance, type VendorId } from '@frontier/shared';
+import { BUYBACK_SIZE, GOODS, GOOD_STACK, INVENTORY_SIZE, askedAt, coinText, itemPrice, itemWorth, vendorGear, vendorGood, type ItemInstance, type VendorId } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
 import { changePurse, goodsOf } from '../purse.ts';
 import { taxSale } from '../settlements/counter.ts';
+import { rateAt } from '../war/war.ts';
 import { personInReach } from './reach.ts';
 
 /** Buying and selling. An item is always in exactly one place, and coins change hands in the same tick. */
 
-export interface OpenShop { npc: number; vendor: VendorId; /** Sold here a moment ago, newest first. Gone when the shop closes. */ buyback: readonly ItemInstance[] }
+export interface OpenShop { npc: number; vendor: VendorId; /** What they ask, against the usual, as it was when the shop opened: nobody changes a price under one's hand. */ rate: number; /** Sold here a moment ago, newest first. Gone when the shop closes. */ buyback: readonly ItemInstance[] }
 
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
-const send = (p: PlayerEntity, shop: OpenShop): void => { p.outbox.push({ t: 'shop', npc: shop.npc, vendor: shop.vendor, buyback: [...shop.buyback] }); };
+const send = (p: PlayerEntity, shop: OpenShop): void => { p.outbox.push({ t: 'shop', npc: shop.npc, vendor: shop.vendor, buyback: [...shop.buyback], ...(shop.rate === 1 ? {} : { rate: shop.rate }) }); };
 
-export function openShop(p: PlayerEntity, npc: number, vendor: VendorId): void {
-  p.shop = { npc, vendor, buyback: p.shop?.vendor === vendor ? p.shop.buyback : [] };
+export function openShop(zone: Zone, p: PlayerEntity, npc: number, vendor: VendorId): void {
+  p.shop = { npc, vendor, rate: rateAt(zone, p.move.x, p.move.z), buyback: p.shop?.vendor === vendor ? p.shop.buyback : [] };
   send(p, p.shop);
 }
 export function closeShop(p: PlayerEntity): void {
@@ -46,9 +47,10 @@ function buyGoods(zone: Zone, p: PlayerEntity, shop: OpenShop, id: string, n: nu
   if (!vendorGood(shop.vendor, id)) return refuse(p, 'That is not for sale here.');
   const count = Math.min(n, GOOD_STACK - goodsOf(p.inv, id));
   if (count < 1) return refuse(p, `You cannot carry more than ${GOOD_STACK} of those.`);
-  if (short(p, def.price * count)) return;
-  p.inv = changePurse(p.inv, -def.price * count, { [id]: count });
-  taxSale(zone, shop.npc, p, def.price * count);
+  const cost = askedAt(def.price, shop.rate) * count;
+  if (short(p, cost)) return;
+  p.inv = changePurse(p.inv, -cost, { [id]: count });
+  taxSale(zone, shop.npc, p, cost);
   emitAt(zone, { e: 'loot', items: [], goods: { [id]: count }, from: 'shop' }, p.move.x, p.move.z, p.id);
   sendInventory(p);
 }
@@ -57,10 +59,11 @@ function buyGear(zone: Zone, p: PlayerEntity, shop: OpenShop, uid: string): void
   const piece = vendorGear(shop.vendor, p.classId).find((i) => i.uid === uid);
   if (!piece) return refuse(p, 'That is not for sale here.');
   if (p.inv.bag.length >= INVENTORY_SIZE) return refuse(p, 'Your bag is full.');
-  if (short(p, itemPrice(piece))) return;
+  const cost = askedAt(itemPrice(piece), shop.rate);
+  if (short(p, cost)) return;
   const item = { ...piece, uid: randomUUID() };
-  p.inv = changePurse({ ...p.inv, bag: [...p.inv.bag, item] }, -itemPrice(piece));
-  taxSale(zone, shop.npc, p, itemPrice(piece));
+  p.inv = changePurse({ ...p.inv, bag: [...p.inv.bag, item] }, -cost);
+  taxSale(zone, shop.npc, p, cost);
   emitAt(zone, { e: 'loot', items: [item], from: 'shop' }, p.move.x, p.move.z, p.id);
   sendInventory(p);
 }

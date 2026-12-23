@@ -8,6 +8,7 @@ import { burnEngine } from './siegeArmy.ts';
 import { completeQuest, elderBusiness, inReach, sendOffers } from './questGiver.ts';
 import { askStone } from './aldermark/ways.ts';
 import { townMeta, townTalk } from './settlements/counter.ts';
+import { finishHold, holdMeta, useHold } from './war/hands.ts';
 import type { QuestEntry } from './types.ts';
 import { findMeta } from './finds/settle.ts';
 import { finishFind, meetFind } from './finds/meet.ts';
@@ -39,6 +40,7 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
   if (!e || p.state === 'dead') return;
   if (!inReach(p, e)) return refuse(p, 'Too far away.');
   if (e.town) return townTalk(zone, p, e);
+  if (e.hold) return useHold(zone, p, e, at);
   const w = zone.living;
   switch (e.role) {
     case 'elder': if (w) sendOffers(w, p, e); return;
@@ -89,6 +91,7 @@ function setOnFire(zone: Zone, p: PlayerEntity, engine: NpcEntity, at: number): 
 export function finishWork(zone: Zone, p: PlayerEntity, id: number): boolean {
   const e = zone.npcs.get(id);
   if (!e || !inReach(p, e)) return false;
+  if (e.hold) return finishHold(zone, p, e);
   if (e.role === 'thing') return finishThing(zone, p, e);
   if (e.role === 'find') return finishFind(zone, p, e);
   if (e.role === 'fixture') return zone.dungeon?.finished(p, e) ?? false;
@@ -144,6 +147,7 @@ const leads = new WeakMap<NpcEntity, Record<string, string | number | boolean | 
 
 export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> {
   if (e.town) return townMeta(zone, p, e);
+  if (e.hold) return holdMeta(zone, p, e);
   switch (e.role) {
     case 'elder': return intern('talk', 0, zone.living && e.node ? elderBusiness(zone.living, p, e.node) : null);
     case 'supply_crate': return questForCrate(p, e) ? intern('take', WORLD_ABILITIES.use_crate.castMs) : intern(null);

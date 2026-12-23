@@ -1,6 +1,6 @@
 import {
   closedDungeon,
-  coinText, enderOf, goalCountOf, goalOpen, GOODS, isLastWord, PEOPLE, PLACES, stageOf, talesOf, TALES,
+  coinText, enderOf, FINDS, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isLastWord, PEOPLE, PLACES, stageOf, talesOf, TALES,
   type ClassId, type PersonId, type PlaceId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
 import type { Goal } from './quests.ts';
@@ -28,8 +28,14 @@ export function taleTask(t: WireTale, d: TaleDef, c: ClassId): string {
 /** The part of a tale the tracker counts: the first that is not finished. */
 export const openLine = (t: WireTale, d: TaleDef): GoalLine => { const all = goalLines(d, t.parts); return all.find((l, i) => !l.done && !l.later && (!isLastWord(d.goals[i]!) || isErrand(d))) ?? all[0]!; };
 
-/** Where a goal is, for somebody who has not accepted yet. */
-export const goalPlace = (g: TaleGoal, d: TaleDef, c: ClassId): PlaceId | null => (g.t === 'find' ? null : g.t === 'talk' ? PEOPLE[g.who ?? enderOf(d, c)].area : g.t === 'escort' ? g.to : g.area);
+/** Where a goal is, for somebody who has not accepted yet: a name, and how dangerous it is there. */
+export function goalWhere(g: TaleGoal, d: TaleDef, c: ClassId): { name: string; band: string } {
+  const hold = holdDef(holdOfGoal(g) ?? '');
+  if (hold) return { name: hold.name, band: levelBand([hold.level, Math.min(50, hold.level + 1)]) };
+  if (g.t === 'find' && FINDS[g.id]) { const f = FINDS[g.id]!; return { name: f.name, band: levelBand([f.level, Math.min(50, f.level + 1)]) }; }
+  const at: PlaceId = g.t === 'talk' ? PEOPLE[g.who ?? enderOf(d, c)].area : g.t === 'escort' ? g.to : 'area' in g ? g.area : PEOPLE[d.giver].area;
+  return { name: PLACES[at].name, band: areaBand(at) };
+}
 
 /** Enemies that still count for this tale, and things that still do. */
 export function wantedBy(t: WireTale, d: TaleDef): { foes: ReadonlySet<string>; things: ReadonlySet<string> } {

@@ -58,7 +58,7 @@ export function serve(zone: Zone, p: PlayerEntity, npc: number, what: Service): 
   const e = personInReach(zone, p, npc), d = e?.person;
   if (!e || !d || p.state === 'dead' || !servicesOf(zone, p, d).includes(what)) return refuse(p, 'They cannot help you with that.');
   switch (what) {
-    case 'trade': openShop(p, e.id, d.vendor!); return;
+    case 'trade': openShop(zone, p, e.id, d.vendor!); return;
     case 'train': p.trainerOpen = e.id; p.outbox.push({ t: 'trainer', npc: e.id, open: true }); return;
     case 'rest':
       if (p.self.combat) return refuse(p, 'Come back when nobody is chasing you.');

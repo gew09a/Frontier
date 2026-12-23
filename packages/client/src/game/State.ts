@@ -1,8 +1,8 @@
 import {
-  AREAS, AURAS, CLASSES, ENEMIES, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
+  AREAS, AURAS, CLASSES, ENEMIES, HOLDS, HOLD_RULES, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
   ON_FOOT, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type FindState, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
-import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, WorldView } from '../contracts.ts';
+import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, WarView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { townRadius } from './townGround.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
@@ -72,6 +72,9 @@ export interface StateSources {
 export const isHound = (def: string): boolean => def === 'hound' || def === 'hound_pale';
 const HOUND_SCALE = 0.86;
 
+/** The world begins with every hold in the Host's hands. */
+const PEACE: WarView = { holds: new Map(HOLDS.map((h) => [h.id, { id: h.id, owner: 'host', strength: HOLD_RULES[h.kind].start, at: 0 }])), marches: [], marchesAt: 0 };
+
 export class GameState implements ClientState {
   connected = false;
   zone: ZoneId | null = null;
@@ -96,6 +99,7 @@ export class GameState implements ClientState {
   ways: ReadonlySet<string> = new Set();
   finds: ReadonlyMap<string, FindState> = new Map();
   towns: TownsView = NO_TOWNS;
+  war: WarView = PEACE;
   town: string | null = null;
   shop: ShopView | null = null;
   trainer: number | null = null;
@@ -196,6 +200,7 @@ export class GameState implements ClientState {
     this.ways = new Set();
     this.finds = new Map();
     this.towns = NO_TOWNS;
+    this.war = PEACE;
     this.town = null;
     this.shop = null;
     this.trainer = null;
@@ -235,6 +240,13 @@ export class GameState implements ClientState {
       if (dx * dx + dz * dz < r * r) return t.id;
     }
     return null;
+  }
+
+  setWar(m: Extract<ServerMsg, { t: 'war' }>, now: number): { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] {
+    const holds = new Map(m.full ? PEACE.holds : this.war.holds), changes: { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] = [];
+    for (const h of m.holds) { const old = this.war.holds.get(h.id); if (!old) continue; changes.push({ id: h.id, from: old.owner, to: h.owner }); holds.set(h.id, { ...h, at: now }); }
+    this.war = { ...this.war, holds };
+    return m.full ? [] : changes;
   }
 
   setTowns(m: Extract<ServerMsg, { t: 'towns' }>): { id: string; from: number | null; to: number }[] {

@@ -9,6 +9,7 @@ import { continentSteps } from '../render/env/continent/index.ts';
 import { updateSeeThrough } from '../render/seeThrough.ts';
 import type { EnvModeContext } from './env-mode.ts';
 import { placeCity } from './city-mode.ts';
+import { placeHold } from './hold-look.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import { simulate, spawnUnit } from './simulate.ts';
 
@@ -16,6 +17,7 @@ import { simulate, spawnUnit } from './simulate.ts';
  * The continent, seen as in the game or from the air.
  *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…][&land=practice][&alone=1][&detail=112][&slow=1]
  * &city=<x>,<z>,<stage>: a settlement, and the view relative to its square; see city-mode.ts
+ * &hold=<kind>[,free|host[,strength]]: a hold of the Host's at &at or &x=&z=, and the view relative to it; see hold-look.ts
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
  */
 export async function continentScene({ q, scene, camera, renderer }: EnvModeContext): Promise<void> {
@@ -23,7 +25,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   if (practice) installLand(PRACTICE_LAND); else await ensureLand();
   const fetched = Math.round(performance.now() - tf);
   await loadGrounds();
-  let city = placeCity(q), shown = q.get('city');
+  let city = placeCity(q), shown = q.get('city'), hold = placeHold(q);
   const hurry = (): number => 60, t0 = performance.now(), zone = { ...ZONES.continent, spawn: spot(q) };
   const env = await runSteps(practice || q.has('alone') ? continentSteps(zone, { land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter }) : continentSteps(zone), hurry, () => {}), created = Math.round(performance.now() - t0);
   scene.add(env.object);
@@ -35,10 +37,12 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     const at = s.get('at'), site = at ? siteById(at) : undefined, r = at && (REGION_IDS as readonly string[]).includes(at) ? spotIn(at as RegionId) : null;
     const st = city && s.has('stand') ? city.stand(s.get('stand')!) : null;
     if (st) return { x: st.x, z: st.z, yaw: st.yaw + (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
+    if (hold) return hold.view(s);
     if (city) return { x: city.x + Number(s.get('x') ?? 0), z: city.z + Number(s.get('z') ?? 0), yaw: (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
     return { x: Number(s.get('x') ?? site?.x ?? r?.[0] ?? -2200), z: Number(s.get('z') ?? site?.z ?? r?.[1] ?? 1300), yaw: (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
   }
   const look = async (s: URLSearchParams): Promise<object> => {
+    hold = placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
     const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, y = contHeight(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
     dayClock.fixed = num('t', 0.42);
@@ -51,6 +55,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     const put = (unit: string, px: number, pz: number, a: number) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, contHeight(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
+    if (hold && s.get('men') !== '0') for (const m of hold.men()) put(m.unit, m.x, m.z, m.yaw);
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => put(u, x + dx * [8, 16, 25][i % 3]! + dz * (i % 3 - 1) * 3, z + dz * [8, 16, 25][i % 3]! - dx * (i % 3 - 1) * 3, yaw + Math.PI));
     focus.set(x, h > 20 ? camera.position.y - 2 : y, z);
     const t1 = performance.now(), before = env.terrain.stats.built;

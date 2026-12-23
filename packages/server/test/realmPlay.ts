@@ -1,6 +1,6 @@
 import { playFind } from './findPlay.ts';
 import {
-  CONTINENT, PEOPLE, TALES, TICK_MS, TOOL, censusOf, bookOf, enderOf, goalOpen, planOf,
+  BRIARVALE, CONTINENT, PEOPLE, TALES, VALE_TALES, valeSpawns, TICK_MS, TOOL, censusOf, bookOf, enderOf, goalOpen, planOf,
   type ClassId, type ClientMsg, type EnemyId, type PersonId, type RealmSpawn, type RegionId, type ServerMsg, type TaleDef, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { die } from '../src/sim/combat/death.ts';
@@ -10,6 +10,7 @@ import type { EnemyEntity, NpcEntity, PlayerEntity } from '../src/sim/entities.t
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 import type { Zone } from '../src/sim/zone.ts';
+import { freeHold } from '../src/world/war/war.ts';
 
 /**
  * Somebody who plays a region the way a client does: what they do goes in as messages, and where they go is
@@ -33,12 +34,12 @@ export interface Played {
   handIn(id: string): void;
 }
 
-export function play(region: RegionId, classId: ClassId, name = 'Una'): Played {
-  const world = createWorld([CONTINENT], 11, 0, { start: 'continent' }), zone = world.zones.get('continent')!, p = spawnPlayer(zone, name, classId);
+export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'Una'): Played {
+  const vale = region === 'briarvale', world = createWorld([vale ? BRIARVALE : CONTINENT], 11, 0, { start: vale ? 'briarvale' : 'continent' }), zone = world.zones.get(vale ? 'briarvale' : 'continent')!, p = spawnPlayer(zone, name, classId);
   let now = 0;
   p.god = true;
-  const heard = new Map<string, ServerMsg>(), notices: string[] = [], book = bookOf(region)!, byEnemy = new Map<EnemyId, RealmSpawn[]>();
-  for (const s of censusOf(book)) { const l = byEnemy.get(s.enemy); if (l) l.push(s); else byEnemy.set(s.enemy, [s]); }
+  const heard = new Map<string, ServerMsg>(), notices: string[] = [], byEnemy = new Map<EnemyId, Pick<RealmSpawn, 'x' | 'z'>[]>();
+  for (const s of vale ? valeSpawns() : censusOf(bookOf(region)!)) { const l = byEnemy.get(s.enemy); if (l) l.push(s); else byEnemy.set(s.enemy, [s]); }
   const listen = (): void => { for (const m of p.outbox) { heard.set(m.t, m); if (m.t === 'notice') notices.push(m.text); } p.outbox.length = 0; };
   const run = (ms: number): void => { for (let t = 0; t < ms; t += TICK_MS) { tickWorld(world, now += TICK_MS); listen(); } };
   const go = (x: number, z: number): void => { teleportPlayer(zone, p, x, z); run(400); };
@@ -75,10 +76,12 @@ export function play(region: RegionId, classId: ClassId, name = 'Una'): Played {
     // Where the arrow points first, then ever further from it.
     const spots = foes.flatMap((f) => byEnemy.get(f) ?? []).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z));
     // Somebody there is only one of may have fallen already, in another quarrel: then one waits for them like everybody else.
-    for (const s of [...spots, ...(spots.length < 8 ? spots : [])]) {
+    // Once round, and if that was not enough, round again when they have come back, as people do.
+    for (const [n, s] of [...spots, ...spots].entries()) {
       if (!open()) return null;
+      if (n === spots.length) run(300_000);
       go(s.x, s.z + 3);
-      if (spots.length < 8) for (let t = 0; t < 40 && alive(foes).length === 0; t++) run(6000);
+      if (spots.length < 8) for (let t = 0; t < 60 && alive(foes).length === 0; t++) run(6000);
       for (const e of alive(foes)) { if (!open()) return null; go(e.move.x, e.move.z + e.def.radius + 1.2); each(e); }
     }
     run(200);
@@ -106,6 +109,8 @@ export function play(region: RegionId, classId: ClassId, name = 'Una'): Played {
         run(900);
       });
       case 'talk': { if (g.who) { /* Two may be waiting to be asked, and the arrow shows the nearer one. */ go(PEOPLE[g.who].x + 0.9, PEOPLE[g.who].z + 0.9); for (let t = 0; t < 40 && !person(g.who); t++) run(250); const e = person(g.who); if (!e) return `goal ${i + 1}: ${g.who} is not there`; say({ t: 'interact', id: e.id }); } return open() ? `goal ${i + 1}: they had nothing to say` : null; }
+      case 'enter': go(at.x, at.z); run(1200); return open() ? `goal ${i + 1}: standing in the middle of it does not count` : null;
+      case 'hold': { const w = zone.war; if (!w) return `goal ${i + 1}: there is no war here`; freeHold(w, g.id, null); run(1200); return open() ? `goal ${i + 1}: ${g.id} is free, and it does not count` : null; }
       // Two hills may be open at once: whoever is asked to see both goes to both.
       case 'explore': for (const to of wire(id)!.goals) { if (!open()) break; go(to.x, to.z); run(800); } return open() ? `goal ${i + 1}: standing right where the arrow points does not count` : null;
       case 'use': for (let n = 0; n < 40 && open(); n++) {
@@ -158,9 +163,9 @@ export function play(region: RegionId, classId: ClassId, name = 'Una'): Played {
   };
 }
 /** In an order in which they can be told. */
-export function inOrder(region: RegionId, classId: ClassId): TaleDef[] {
-  const all = bookOf(region)!.tales.filter((t) => !t.classId || t.classId === classId), done = new Set<string>(), out: TaleDef[] = [];
-  for (let before = -1; before !== out.length;) { before = out.length; for (const t of all) if (!done.has(t.id) && t.after.every((a) => done.has(a) || !a.startsWith(`tale:${region}:`))) { done.add(t.id); out.push(t); } }
+export function inOrder(region: RegionId | 'briarvale', classId: ClassId): TaleDef[] {
+  const all = (region === 'briarvale' ? VALE_TALES : bookOf(region)!.tales).filter((t) => !t.classId || t.classId === classId), done = new Set<string>(), out: TaleDef[] = [];
+  for (let before = -1; before !== out.length;) { before = out.length; for (const t of all) if (!done.has(t.id) && t.after.every((a) => done.has(a) || (region !== 'briarvale' && !a.startsWith(`tale:${region}:`)))) { done.add(t.id); out.push(t); } }
   return out;
 }
 export { enderOf, planOf, setLevel };

@@ -2,6 +2,7 @@ import { region } from '../../author.ts';
 import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
 import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { COURT } from './tales/court.ts';
 import { HARBOUR } from './tales/harbour.ts';
 import { HEDGE } from './tales/hedge.ts';
 import { IDLE } from './tales/idle.ts';
@@ -20,5 +21,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const ELDERWOOD = region({
   id: 'elderwood', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...HEDGE, ...RENT, ...HARBOUR, ...SILK, ...PLANTED, ...WALKERS, ...NORTH, ...LESSONS, ...IDLE }, tasks: TASKS,
+  tales: { ...HEDGE, ...RENT, ...HARBOUR, ...SILK, ...PLANTED, ...WALKERS, ...NORTH, ...LESSONS, ...IDLE, ...COURT }, tasks: TASKS,
 });

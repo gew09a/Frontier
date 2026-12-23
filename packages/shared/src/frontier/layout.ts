@@ -4,6 +4,7 @@ import type { Collider } from '../world.ts';
 import { CITY_FOOTPRINTS, type CityStructureKind } from '../settlements/kinds.ts';
 import type { GrowthKind } from '../continent/growth.ts';
 import { PLACE_FOOTPRINTS, type PlaceStructureKind } from '../continent/places.ts';
+import { HOST_FOOTPRINTS, type HostStructureKind } from '../war/hostKinds.ts';
 import { FIND_FOOTPRINTS, type FindStructureKind } from '../finds/footprints.ts';
 import { ROADS, ashAt, roadDistance, FRONTIER_BOUNDS } from './terrain.ts';
 
@@ -19,7 +20,8 @@ export type StructureKind =
   | 'ruin_wall' | 'ruin_house' | 'rubble'
   // AI strongholds
   | 'war_tent' | 'spike_wall' | 'spike_gate' | 'ember_brazier' | 'war_banner' | 'bone_totem' | 'obsidian_wall' | 'obsidian_gate' | 'obsidian_tower' | 'dark_keep' | 'cinder_citadel' | 'lava_forge' | 'cage'
-  | ValeStructureKind | CityStructureKind | PlaceStructureKind | FindStructureKind;
+  | ValeStructureKind | CityStructureKind | PlaceStructureKind
+  | HostStructureKind | FindStructureKind;
 
 /** What only stands in Briarvale (see vale/layout.ts). */
 export type ValeStructureKind =
@@ -40,7 +42,8 @@ export type ValeStructureKind =
 export type Footprint = { k: 'circle'; r: number; h: number } | { k: 'box'; hx: number; hz: number; h: number } | { k: 'gate'; /** Clear opening half width. */ open: number; hx: number; hz: number; h: number } | { k: 'none' };
 
 export const FOOTPRINTS: Readonly<Record<StructureKind, Footprint>> = {
-  ...PLACE_FOOTPRINTS, ...FIND_FOOTPRINTS,
+  ...PLACE_FOOTPRINTS,
+  ...HOST_FOOTPRINTS, ...FIND_FOOTPRINTS,
   waystone: { k: 'circle', r: 0.9, h: 3.4 }, campfire: { k: 'circle', r: 0.7, h: 0.6 }, tent: { k: 'circle', r: 1.7, h: 2.2 },
   cottage: { k: 'box', hx: 3, hz: 2.5, h: 4.6 }, longhouse: { k: 'box', hx: 5.4, hz: 3, h: 5.6 }, storehouse: { k: 'box', hx: 3.4, hz: 2.8, h: 5 },
   well: { k: 'circle', r: 1.1, h: 1.4 }, field: { k: 'none' }, windmill: { k: 'circle', r: 2.4, h: 9 }, smithy: { k: 'box', hx: 3.4, hz: 2.7, h: 4.6 },

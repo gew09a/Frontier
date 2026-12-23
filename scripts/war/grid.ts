@@ -20,8 +20,11 @@ export function layGrid(cache = '/tmp/w-logs/war/grid.raw'): Grid {
     const x = X(i), z = Z(i), road = contRoadDistance(x, z);
     // A road that only touches the square is a way through all the same.
     if (road < 5.5) { cost[i] = road < 1 ? 0.55 : 0.7; continue; }
+    // A brook that runs between two squares is deep water all the same.
     const w = waterAt(x, z);
-    if (w && (w.kind === 'lava' || w.depth > 1.05)) { cost[i] = Infinity; continue; }
+    let deep = false;
+    for (const [dx, dz] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]] as const) { const q = dx || dz ? waterAt(x + dx, z + dz) : w; if (q && (q.kind === 'lava' || q.depth > 1.05)) { deep = true; break; } }
+    if (deep) { cost[i] = Infinity; continue; }
     // The steepest step to a neighbour, and a closer look in between: a wall three metres wide stops an army as well.
     let steep = Math.max(Math.abs(high[i + 1]! - high[i - 1]!), Math.abs(high[i + N]! - high[i - N]!)) / (2 * STEP);
     for (const [dx, dz] of [[2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]] as const) steep = Math.max(steep, Math.abs(contHeight(x + dx * 1.8, z + dz * 1.8) - contHeight(x + dx * 0.4, z + dz * 0.4)) / 3.5);
