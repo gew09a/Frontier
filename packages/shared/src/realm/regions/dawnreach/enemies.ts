@@ -33,9 +33,9 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   barge_gunner: { name: 'Barge Gunner', kind: 'archer', level: 21, body: 'pirate_gunner', tint: [DRAB, 0.4], abilities: ['e_piercing_shot', 'e_keg_rain'], carries: 'bargee' },
   // ── People who have it ──
   footman: { name: 'House Footman', kind: 'fighter', level: 20, body: 'guard', tint: [PLUM, 0.5], abilities: ['e_heavy_blow', 'e_sweeping_blade'], hide: 'mail', carries: 'house' },
-  lamp_bearer: { name: 'Lamp-Bearer', kind: 'swarm', level: 21, body: 'cult_thrall', abilities: ['e_rend'], hide: 'bare', carries: 'society' },
-  usher: { name: 'Evening Usher', kind: 'fighter', level: 21, body: 'cult_blade', abilities: ['e_sabre_rush', 'e_dirty_cut'], carries: 'society' },
-  reader: { name: 'Evening Reader', kind: 'caster', level: 21, body: 'cult_voice', abilities: ['e_shadow_bolt', 'e_dread'], school: 'shadow', hide: 'bare', carries: 'society' },
+  lamp_bearer: { name: 'Lamp-Bearer', kind: 'swarm', level: 21, body: 'cult_thrall', tint: [PLUM, 0.45], abilities: ['e_rend'], hide: 'bare', carries: 'society' },
+  usher: { name: 'Evening Usher', kind: 'fighter', level: 21, body: 'cult_blade', tint: [PLUM, 0.45], abilities: ['e_sabre_rush', 'e_dirty_cut'], carries: 'society' },
+  reader: { name: 'Evening Reader', kind: 'caster', level: 21, body: 'cult_voice', tint: [PLUM, 0.45], abilities: ['e_shadow_bolt', 'e_dread'], school: 'shadow', hide: 'bare', carries: 'society' },
   put_out: { name: 'Something Put Out', kind: 'caster', level: 22, body: 'shade', tint: ['#c9a45a', 0.3], abilities: ['e_shadow_bolt', 'e_grave_grasp'], school: 'shadow', hide: 'bare', carries: 'shade_lamp' },
   wick_wraith: { name: 'Wick Wraith', kind: 'caster', level: 22, body: 'bog_wraith', tint: ['#c9a45a', 0.35], abilities: ['e_drag_down', 'e_mend'], school: 'shadow', hide: 'bare', carries: 'shade_lamp' },
   // ── The Ninth of Foot ──
@@ -60,7 +60,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   perquisite: { name: 'The Perquisite', title: 'The King\'s, by Right', kind: 'brute', rank: 'champion', level: 22, body: 'elder_stag', scale: 1.3, tint: ['#e6dcc4', 0.45], abilities: ['e_trample', 'e_sweep_round', 'e_thunderclap', 'dawnreach:call_perquisite'], hide: 'mail', carries: 'chief' },
   vail: { name: 'Alderman Vail', title: 'Deputy Chair', kind: 'caster', rank: 'champion', level: 22, body: 'umbral_cultist', scale: 1.2, tint: [PLUM, 0.4], abilities: ['e_shadow_bolt', 'e_dread', 'e_wail', 'dawnreach:call_vail'], school: 'shadow', carries: 'chief' },
   marl: { name: 'Provost Marl', title: 'Nobody Goes Home', kind: 'fighter', rank: 'champion', level: 22, body: 'champion', scale: 0.95, tint: [NINTH, 0.6], abilities: ['e_net', 'e_sweeping_blade', 'e_sabre_rush', 'dawnreach:call_marl'], hide: 'mail', carries: 'chief' },
-  lamp_eater: { name: 'The Lamp-Eater', title: 'Fed Three Nights a Week', kind: 'brute', rank: 'champion', level: 23, body: 'lantern_eater', scale: 1.35, tint: ['#c9a45a', 0.25], abilities: ['e_ground_slam', 'e_dread', 'e_maul_swipe', 'dawnreach:call_eater'], hide: 'stone', carries: 'chief' },
+  gate_man: { name: 'The Man at the Gate', title: 'Put Out Forty Times', kind: 'caster', rank: 'champion', level: 23, body: 'shade', scale: 1.6, tint: [NINTH, 0.5], abilities: ['e_frost_ring', 'e_dread', 'e_grave_grasp', 'dawnreach:call_gate'], school: 'frost', carries: 'chief' },
   toll: { name: 'Sergeant-Major Toll', title: 'Bringing Them In', kind: 'fighter', rank: 'champion', level: 24, body: 'revenant', scale: 1.35, tint: [NINTH, 0.4], abilities: ['e_sweeping_blade', 'e_kings_ring', 'e_heavy_blow', 'dawnreach:call_toll'], hide: 'mail', carries: 'chief' },
   // Rare ones. Nobody is sent after them.
   sir_barley: { name: 'Sir Barley', title: 'Knighted by a Child', kind: 'fighter', rank: 'elite', level: 21, body: 'hedge_reeve', scale: 1.15, tint: ['#e8c860', 0.5], abilities: ['e_sabre_rush', 'e_sweeping_blade'], carries: 'chief', tough: 1.2 },
@@ -75,6 +75,6 @@ const call = (name: string, enemy: string, count: number, belowHp = 0.55): Abili
 });
 export const ABILITIES: Readonly<Record<string, AbilityDraft>> = {
   call_stook: call('Fall In', 'straw_recruit', 2), call_larder: call('Issue Rations', 'forager', 1), call_postmistress: call('Second Delivery', 'letter_crow', 2), call_farthing: call('Small Change', 'paper_runner', 2),
-  call_vat: call('Spill', 'vat_slough', 1), call_perquisite: call('Bellow', 'chase_stag', 1), call_vail: call('Seconded', 'lamp_bearer', 3), call_marl: call('Provosts!', 'provost_man', 2), call_eater: call('Cough Up', 'put_out', 1), call_toll: call('Close Up There', 'footsore', 2),
+  call_vat: call('Spill', 'vat_slough', 1), call_perquisite: call('Bellow', 'chase_stag', 1), call_vail: call('Seconded', 'lamp_bearer', 3), call_marl: call('Provosts!', 'provost_man', 2), call_gate: call('Open the Gate', 'put_out', 1), call_toll: call('Close Up There', 'footsore', 2),
   call_ushers: call('Ushers', 'usher', 2, 0.6), call_hounds: call('Here, Boys', 'kennel_hound', 2), call_absentee: call('Absent Without Leave', 'footsore', 1, 0.7), call_members: call('Any Other Business', 'lamp_bearer', 4, 0.6),
 };

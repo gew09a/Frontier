@@ -13,14 +13,14 @@ export const BOOTS: Readonly<Record<string, TaleDraft>> = {
   night_boots: {
     level: 21, name: 'Without a Lamp', giver: 'mullins', after: ['one_owner'],
     text: 'They put in at the old landings, up the Orrin. It comes down from the Marches, by night: coats, shirts, boots. There\'s somebody up there goes over the field with a cart. Then it\'s shirts to the bleachers, coats to that corporal, and I get the boots.\n\nI was all right while it was boots. It\'s when it\'s a boot with a mend in it.\n\nSix crates came last night and I haven\'t fetched them. You have them. I don\'t want the money. I do want the money, but I\'ll not take it. The lads there have got guns, they\'re not from round here.',
-    wait: 'Up the west bank. There\'s a jetty that isn\'t on the map. If they\'re very polite to you, duck.',
+    wait: 'Round behind the city, and up the river. There\'s a jetty that isn\'t on the map. If they\'re very polite to you, duck.',
     done: 'All six. Put them down. Give me that bar.\n\nThat\'s the other one, isn\'t it? Left foot. No mend.\n\nI\'ll take it up to her. I\'ll say it myself. I\'ve been asleep for three years if anybody asked, and I wish to God that somebody had asked.',
     goals: [use('boot_crate', 6, 'Crates of boots', 'landings'), kill(['night_bargee', 'barge_gunner'], 6, 'Night bargees slain', 'landings')], pay: { gear: ['feet', 'legs'] },
   },
   gates: {
     level: 20, name: 'For the Good of the Quays', giver: 'thimble',
     text: 'Now you\'ve seen my floor, my duck, and you\'ve been very nice about it. That\'s not rain. That\'s the Penny. They\'ve shut the sluices out on the meadows so it stays nice and deep at the merchants\' quay, and what doesn\'t go over the meadows comes in here and has a sit down.\n\nI wrote to them. I had it scratched on a slate, very civil. They wrote back that below is below.\n\nThere\'s a wheel on each gate. You get four of them open and I\'ll have a dry kitchen by Sunday, and I\'ll bake you something, and you\'ll say it\'s lovely. Take a stick. There\'s toads.',
-    wait: 'Out past the bridge and east along the wet. It\'s all wet. Go where it\'s wettest.',
+    wait: 'Out the back and east. It\'s all wet, my duck. Go where it\'s wettest.',
     done: 'Listen. No, listen. That\'s a drip, and there, that\'s another, and then there isn\'t one. I\'ve not heard that since my Albert was alive.\n\nThey\'ve been down from the quay already. A man in a hat. He says his barge is on its side. I said, oh dear. I said, somebody ought to write to somebody.',
     goals: [use('sluice_gate', 4, 'Sluices wound open', 'slow_meadows')], pay: { gear: ['head', 'feet'] },
   },
@@ -50,6 +50,6 @@ export const BOOTS: Readonly<Record<string, TaleDraft>> = {
     text: 'I can\'t sell these now, can I? I did try. I\'d got my mouth open to say "one previous owner".\n\nThere\'s a coach by the stone, up top, goes out to the Marches. The Marshal\'s got a town out there he\'s on about, he says it\'s nine towns, he says there\'s kids standing sentry in clogs. I\'ve two hundred pair, all sizes, and I went through the barrel, and I\'ve matched the lefts.\n\nAsk Nan Coulter for a wagon. And there\'ll be a form, up the hill there\'s always a form, so see that Goodge fellow and get it stamped. Tell him it\'s at cost. Tell him it\'s a gift. I don\'t know, tell him what he likes to hear.',
     wait: 'I\'ve put a pair of socks in each. They\'re the War Fund\'s. They\'ve been sitting on a shelf.',
     done: 'Two hundred pairs. To the Marches. As a delivery?\n\nI\'ve never had a delivery. I have requests: four thousand and six. There\'s a town out there that took our name, you know. Dawnhold! They thought we could hardly refuse ourselves. I send them Form Eleven, and they fill it in so neatly.\n\nThere isn\'t a form for actually sending it. Would you hold this ruler? I\'ll make one.',
-    goals: [ask('coulter', 'Hire a wagon from Nan Coulter', 'For boots? To the Marches? I\'ll drive it up to the Marshal\'s stone myself. If anyone asks, it\'s cabbages.\n\nNo charge. My lad went with the Ninth. He was a size ten.'), see('Get it stamped by Perrin Goodge')], pay: { gear: ['hands', 'back'] },
+    goals: [ask('coulter', 'Hire a wagon from Nan Coulter', 'For boots? To the Marches? I\'ll drive it up to the Marshal\'s stone myself. If anyone asks, it\'s cabbages.\n\nNo charge. My lad went with the Ninth. He was a size ten.'), see('Get it stamped by Septimus Goodge')], pay: { gear: ['hands', 'back'] },
   },
 };

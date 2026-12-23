@@ -6,7 +6,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
   requisition: {
     level: 18, name: 'With Thanks, the Army', giver: 'constance',
     text: 'FORTY SACKS. Sorry. Forty sacks. They came with a cart, in step, and a man read it out to me: the army has need of my flour. I\'ve a nephew in the army, I helped them load it.\n\nThen they came back for the horse. The army doesn\'t need a horse with one eye. And they\'re not on the north road with it, they\'re up in the hop gardens, frying things.\n\nBring me six sacks to be going on with. If they show you a piece of paper, they can keep the paper.',
-    wait: 'North, in among the poles. You\'ll smell pancakes.',
+    wait: 'Up the road and in among the poles, on the right. You\'ll smell pancakes.',
     done: 'One, two, there\'s a hole in that one, three. Right. That\'s bread till Thursday week.\n\nFried it, did they? In what? In lard? They\'ve been eating better than us, then. I don\'t know if I\'m crosser about the flour or the lard.',
     goals: [use('flour_sack', 6, 'Sacks brought back', 'hop_gardens'), kill(['forager', 'forager_bow'], 6, 'Foragers sent off', 'hop_gardens')], pay: { gear: ['chest', 'hands'] },
   },
@@ -27,7 +27,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
   whistle: {
     level: 19, name: 'Four Notes and a Wrong One', giver: 'annis', ender: 'will', weight: 0.7,
     text: 'My husband\'s with the Ninth and he\'s very well, thank you, I had a letter this morning.\n\nHe whistles when he\'s working. Always the same tune, and always wrong in the same place. It drove me up the wall. I\'d shout it at him, the right note, through the window.\n\nI was down by the river on Sunday, looking for the goose. And somebody in the willows was whistling. I stood there. I didn\'t shout. I don\'t know why I didn\'t shout. Will you go and see who it is? Don\'t say it was me who asked.',
-    wait: 'North-west, by the river. Go quietly. If it stops when you tread on something, stand still, he\'ll start again. He can\'t help it.',
+    wait: 'Over the bridge and up the far bank. Go quietly. If it stops when you tread on something, stand still, he\'ll start again. He can\'t help it.',
     done: 'Annis sent you. No, you\'re not to say, I know. She\'d have put it like that. Is she angry?\n\nI\'m Will. I\'m the one who\'s with the Ninth. Sit down, there\'s tea, there\'s one cup but it goes round. Is it right that I write to her? The lads at the ferry said I write to her every week.',
     goals: [see('Find whoever is whistling')],
   },
@@ -68,7 +68,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
   },
   on_the_plinth: {
     level: 21, name: 'The Man on the Horse', giver: 'bray', after: ['receipts'], weight: 0.8,
-    text: 'Oh good, you look like you\'ve been somewhere! It\'s three years Friday since the Long Dyke, and I\'m doing a special. Colonel Strake, how he fell! I\'ve got "with the flag in his hand". I\'ve got "at the head of his men". I\'d love something nobody\'s heard. What he said! They always say something.\n\nThere\'s a lieutenant who was actually there, people say. She\'s down in the willows, on some sort of leave. Would you ask her for a line? Only a short one. It\'s got to be shouted.',
+    text: 'Oh good, you look like you\'ve been somewhere! It\'s three years Friday since the Long Dyke, and I\'m doing a special. Colonel Strake, how he fell! I\'ve got "with the flag in his hand". I\'ve got "at the head of his men". I\'d love something nobody\'s heard. What he said! They always say something.\n\nThere\'s a lieutenant who was actually there, people say. She\'s down river in the willows, on some sort of leave. Would you ask her for a line? Only a short one. It\'s got to be shouted.',
     wait: 'Something like "Onward!" would do. I don\'t want to put words in her mouth, but if she said "Onward!" that\'d be perfect.',
     done: '"Open the gate." That\'s what he said?\n\nBut that\'s not at the Dyke. There\'s no gate at the. Oh. He came here. He came here, and he said it to us.\n\nI was on that night. I called the eleven o\'clock. I remember there was knocking, and somebody told me it was the wind, and I called out that it was windy.',
     goals: [ask('verity', 'Ask Lieutenant Verity', 'What he said? By all means. Four hundred of us, in the snow, under the north wall. He took his hat off to do it. He said, "Open the gate."\n\nThey had the statue up already, you see. We could see its hat over the parapet. Do tell her it\'s a good likeness.'), see('Take it to Jonquil Bray')], pay: { gear: ['trinket', 'neck'] },

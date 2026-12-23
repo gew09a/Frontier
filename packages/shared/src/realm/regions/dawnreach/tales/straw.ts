@@ -5,8 +5,8 @@ import type { TaleDraft } from '../../../draft.ts';
 export const STRAW: Readonly<Record<string, TaleDraft>> = {
   arrivals: {
     level: 18, name: 'Fine Body of Men', giver: 'stiles', ender: 'tarrant', weight: 0.5,
-    text: 'Welcome to Fairlode! Came by the west road? Then you\'ll have seen them. Four thousand men, in ranks, rain or shine. Between ourselves it\'s why nobody troubles us.\n\nDo me a kindness and take this cheese to Corporal Tarrant, he\'s out there with them. Walk along the front rank as you go, people like to. Only don\'t stop and talk to the men. They\'re on duty. And don\'t lean on one.',
-    wait: 'East of the gate, along the road. Look for hats.',
+    text: 'Welcome to Fairlode! Came over the bridge? Then you\'ll have seen them. Four thousand men, in ranks, rain or shine. Between ourselves it\'s why nobody troubles us.\n\nDo me a kindness and take this cheese to Corporal Tarrant, he\'s out there with them. Walk along the front rank as you go, people like to. Only don\'t stop and talk to the men. They\'re on duty. And don\'t lean on one.',
+    wait: 'Out of the gate and along the road, back the way you came. Look for hats.',
     done: 'He told you not to lean on one. Did you lean on one?\n\nYes. That\'s straw. It\'s all straw, barring me. The coach goes by at a good trot, and people see what they\'ve been told is there. I had an order for four thousand men on this field and I\'d got eleven. I\'m from a farm. I did what I knew.',
     goals: [explore('muster_fields', 'The front rank', { at: by('muster_fields', { want: ['road', 'flat'], within: 110 }), r: 42 }), see('Speak with Corporal Tarrant')],
   },

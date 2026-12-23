@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const ROLL: Readonly<Record<string, TaleDraft>> = {
   north_road: {
     level: 21, name: 'Aldercote Regrets', giver: 'addicott', ender: 'harle', weight: 0.5,
-    text: 'Aldercote pays forty silver a quarter to the War Fund. This quarter I got a note. It says "No. Come and look."\n\nThat\'s Tobias Harle. He\'s Warden up there, and he once reported a forest fire in one word, so I take this for a long letter.\n\nI can\'t leave the gate. Go north, across the second bridge and left, and keep on up through the firs. If it\'s trouble I\'ll send him somebody. I\'ll send him you, I suppose. That\'d save time.',
+    text: 'Aldercote pays forty silver a quarter to the War Fund. This quarter I got a note. It says "No. Come and look."\n\nThat\'s Tobias Harle. He\'s Warden up there, and he once reported a forest fire in one word, so I take this for a long letter.\n\nI can\'t leave the gate. Go out by the river bridge and keep on up, north and west, till it\'s all firs. If it\'s trouble I\'ll send him somebody. I\'ll send him you, I suppose. That\'d save time.',
     wait: 'Two hours\' walk. It gets colder than it should. You\'ll see the lamps. They light them early.',
     done: 'She sent one.\n\nGood boots?\n\nYou\'ll want them. Stay in tonight. Pike has a room at the back. If you hear marching, that\'s what I meant.',
     goals: [see('Find Warden Harle at Aldercote')], pay: { goods: { victory_pie: 3, bark: 1 } },
@@ -27,7 +27,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
   dark_beacon: {
     level: 22, name: 'Before the Poplars', giver: 'nayle', ender: 'dole', weight: 0.7,
     text: 'YOU\'LL HAVE TO SPEAK UP. What? No, I\'m asking you.\n\nThere\'s a ring for noon. There\'s a ring for fire, a ring for a king. And there\'s a ring in the book for when they light the beacon. I\'ve never done that one. I looked for the beacon, to see, and I can\'t find it. There\'s a hill, where it says there\'s a hill. There\'s trees.\n\nGo and see if we\'ve still got one. Go up and stand where it is, and look back, and see if you see me. I\'ll wave.',
-    wait: 'NORTH-EAST. PAST THE DEER. I\'ll be waving on the hour.',
+    wait: 'NORTH. PAST THE DEER. I\'ll be waving on the hour.',
     done: 'He waved, did he? I waved back. I\'ve been waving back for three years, he\'s never seen it.\n\nI lit it. You put that down. Third night of the snow, there was a rider, I saw him from here, he couldn\'t get his horse up, and he just stood there and pointed. So I lit it. It burned from ten till five. There\'s not a window in that city it didn\'t shine in at.\n\nAnd in the morning there was a man here with a tape measure, about some poplars.',
     goals: [explore('beacon', 'The top of Beacon Hill', { at: by('beacon', { want: 'high', within: 50 }), r: 28 }), see('Speak with whoever keeps it')], pay: { gear: ['trinket', 'head'] },
   },

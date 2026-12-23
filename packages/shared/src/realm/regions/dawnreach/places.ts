@@ -3,20 +3,21 @@ import type { AreaDraft, CampDraft, HubDraft, NamedDraft, PatrolDraft, RegionDra
 
 /**
  * The lie of Dawnreach. The Orrin comes from the north, the Penny from the east, and they meet under the walls of Dawnhold
- * and go south together as the Wend. West and south is corn and hops; the north is fir and heath, and nobody goes there twice.
+ * and go south together as the Wend. South and west is corn and hops; north of the city it is hill and heath and then the edge
+ * of the Gloam. One comes in by Long Quern, over the southern bridge.
  * Nothing here wishes for a biome: only for water, roads, height and level ground.
  */
 export const HUBS: Readonly<Record<string, HubDraft>> = {
   dawnhold: {
-    name: 'Dawnhold', blurb: 'Capital of everything on the map. The bell says the line holds. It says so at noon, every noon.', kind: 'town', at: by('dawnhold'),
-    build: ['statue', 'fountain', 'notice_board', 'market*4', 'guildhall*2', 'inn', 'storehouse', 'chapel', 'smithy', 'armory', 'store*2', 'mage_tower', 'townhouse*18', 'keep', 'longhouse*2', 'training_dummy*3', 'archery_butt*2', 'weapon_rack*2', 'storehouse', 'banner*2', 'cart*2'], wall: 'stone_wall', guards: 8, villagers: 16,
+    name: 'Dawnhold', blurb: 'Capital of everything on the map. The bell says the line holds. It says so at noon, every noon.', kind: 'city', at: by('dawnhold'),
+    build: ['statue', 'fountain', 'notice_board', 'market*6', 'guildhall*2', 'inn', 'storehouse', 'chapel', 'smithy', 'armory', 'store*2', 'mage_tower', 'keep', 'townhouse*6', 'longhouse*2', 'training_dummy*3', 'archery_butt*2', 'weapon_rack*2', 'storehouse', 'well*3', 'banner*3', 'smithy', 'inn', 'cart*2'], wall: 'stone_wall', guards: 10, villagers: 24,
   },
   the_drip: {
-    name: 'The Drip', blurb: 'Below the walls, where the city\'s gutters end. Everybody owns a bucket. Nobody owns a deed.', kind: 'village', at: by('dawnhold', 's', 182, { want: ['flat', 'road'], within: 45 }),
+    name: 'The Drip', blurb: 'Below the walls, where the city\'s gutters end. Everybody owns a bucket. Nobody owns a deed.', kind: 'village', at: by('dawnhold', 's', 168, { want: ['shore', 'flat'], within: 40 }),
     build: ['notice_board', 'well', 'campfire', 'market*3', 'inn', 'store', 'longhouse', 'storehouse', 'cottage*14', 'tent*5', 'dock*2', 'rowboat*3', 'fish_rack*3'], guards: 1, villagers: 10,
   },
   fairlode: {
-    name: 'Fairlode', blurb: 'First town on the west road. It has a garrison one can see from the coach, and only from the coach.', kind: 'town', at: by('dawnreach_town'),
+    name: 'Fairlode', blurb: 'Where the west road stops. It has a garrison one can see from the coach, and only from the coach.', kind: 'town', at: by('dawnreach_town'),
     build: ['well', 'notice_board', 'market*2', 'inn', 'store', 'guildhall', 'smithy', 'chapel', 'storehouse', 'townhouse*3', 'cottage*10', 'barn*2', 'windmill', 'field*4', 'haystack*4', 'scarecrow*3'], wall: 'palisade', guards: 2, villagers: 7,
   },
   long_quern: {
@@ -32,23 +33,23 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
   // ── West: corn, and what stands in it ──
   muster_fields: {
-    name: 'The Muster Fields', blurb: 'Four thousand men in good order. They have not eaten since they were put up.', levels: [18, 19], at: by('fairlode', 'e', 400, { want: 'flat', within: 90 }), r: 205,
+    name: 'The Muster Fields', blurb: 'Four thousand men in good order. They have not eaten since they were put up.', levels: [18, 19], at: by('fairlode', 'e', 300, { want: 'flat', within: 70 }), r: 190,
     packs: [{ who: ['straw_recruit', 'straw_recruit'], share: 3 }, { who: ['straw_recruit', 'straw_slinger'], share: 3 }, { who: ['straw_recruit'], share: 2 }, { who: ['straw_corporal'], share: 1, levels: [19, 19] }], every: 37,
   },
   burnt_farms: {
-    name: 'The Burnt Farms', blurb: 'Five chimneys and no houses. It was a very orderly fire.', levels: [18, 19], at: by('dawnreach_ruin_3'), r: 190,
+    name: 'The Burnt Farms', blurb: 'Five chimneys and no houses. It was a very orderly fire.', levels: [18, 19], at: by('fairlode', 's', 440, { want: 'flat', within: 90 }), r: 185,
     packs: [{ who: ['forager'], share: 2 }, { who: ['forager', 'forager_bow'], share: 2 }, { who: ['hop_boar'], share: 2 }, { who: ['letter_crow', 'letter_crow'], share: 2 }], every: 40,
   },
   letter_elm: {
-    name: 'The Letter Elm', blurb: 'Where one nails a letter if one cannot pay the post. Something reads them.', levels: [19, 20], at: by('dawnreach_landmark_3'), r: 185,
+    name: 'The Letter Elm', blurb: 'Where one nails a letter if one cannot pay the post. Something reads them.', levels: [19, 20], at: by('fairlode', 'nw', 430, { want: ['high', 'offroad'], within: 90 }), r: 180,
     packs: [{ who: ['letter_crow', 'letter_crow'], share: 4 }, { who: ['letter_crow'], share: 2 }, { who: ['kennel_hound'], share: 2 }, { who: ['hop_boar'], share: 1 }], every: 40,
   },
   crown_hill: {
-    name: 'Crown Hill', blurb: 'Every king was crowned up here, in the rain, by tradition. The last one had a cold.', levels: [19, 20], at: by('dawnreach_landmark_1', { want: 'high', within: 60 }), r: 170,
-    packs: [{ who: ['kennel_hound', 'kennel_hound'], share: 3 }, { who: ['hop_boar'], share: 2 }], every: 44,
+    name: 'Crown Hill', blurb: 'Every king was crowned up here, in the rain, by tradition. The last one had a cold.', levels: [20, 21], at: by('dawnreach_landmark_3'), r: 170,
+    packs: [{ who: ['kennel_hound', 'kennel_hound'], share: 3 }, { who: ['hop_boar'], share: 2 }, { who: ['chase_stag'], share: 2, levels: [21, 21] }], every: 44,
   },
   promised_acres: {
-    name: 'The Promised Acres', blurb: 'One acre for every man of the Ninth, on his return. All staked, all named, all thistles.', levels: [20, 21], at: by('dawnreach_camp_4'), r: 205,
+    name: 'The Promised Acres', blurb: 'One acre for every man of the Ninth, on his return. All staked, all named, all thistles.', levels: [20, 21], at: by('fairlode', 'n', 540, { want: 'flat', within: 90 }), r: 195,
     packs: [{ who: ['straw_settler'], share: 4 }, { who: ['straw_settler', 'straw_settler'], share: 2 }, { who: ['hop_boar'], share: 1, levels: [20, 20] }, { who: ['letter_crow', 'letter_crow'], share: 2 }], every: 41,
   },
   // ── South: hops, mills, and men who went home ──
@@ -57,7 +58,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['forager', 'forager_bow'], share: 3 }, { who: ['forager'], share: 3 }, { who: ['hop_boar'], share: 3 }], every: 38,
   },
   long_leave: {
-    name: 'The Long Leave', blurb: 'Forty men and one kettle, in the willows by the river. They get up when a stick breaks.', levels: [19, 20], at: by('dawnreach_camp_1'), r: 150,
+    name: 'The Long Leave', blurb: 'Forty men and one kettle, in the willows by the river. They get up when a stick breaks.', levels: [19, 20], at: by('dawnreach_camp_2'), r: 145,
     packs: [{ who: ['provost_man'], share: 3 }, { who: ['provost_man', 'forager_bow'], share: 2 }, { who: ['meadow_toad'], share: 2, want: 'shore', levels: [20, 20] }], every: 42,
   },
   keep_fields: {
@@ -66,7 +67,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   // ── Round the city ──
   customs_house: {
-    name: 'The Old Customs House', blurb: 'Every cart for the war was weighed here. The scales have rusted at nothing.', levels: [19, 20], at: by('dawnreach_ruin_1'), r: 160,
+    name: 'The Old Customs House', blurb: 'Every barge and cart for the war was weighed here. The scales have rusted at nothing.', levels: [19, 20], at: by('dawnreach_landmark_2', 'w', 140, { want: 'flat', within: 60 }), r: 160,
     packs: [{ who: ['paper_runner', 'paper_runner'], share: 3 }, { who: ['paper_runner'], share: 2 }, { who: ['press_hand'], share: 2 }], every: 38,
   },
   slow_meadows: {
@@ -74,7 +75,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['meadow_toad'], share: 3 }, { who: ['meadow_toad', 'meadow_toad'], share: 2 }, { who: ['standing_water'], share: 2 }, { who: ['sluice_jaw'], share: 2 }], every: 41,
   },
   terraces: {
-    name: 'The Long Terraces', blurb: 'Where money goes for the air. The hedges are cut to look like swans, and the men like men.', levels: [20, 21], at: by('waystone_46', 'nw', 200, { want: 'flat', within: 90 }), r: 200,
+    name: 'The Long Terraces', blurb: 'Where money goes for the air. The hedges are cut to look like swans, and the men like men.', levels: [20, 21], at: by('dawnhold', 'ne', 560, { want: 'flat', within: 90 }), r: 190,
     packs: [{ who: ['footman'], share: 3 }, { who: ['footman', 'footman'], share: 2 }, { who: ['kennel_hound', 'kennel_hound'], share: 2 }, { who: ['footman', 'kennel_hound'], share: 2 }], every: 41,
   },
   bleachfields: {
@@ -87,15 +88,15 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   // ── North ──
   landings: {
-    name: 'The Night Landings', blurb: 'No name on the boats, no lamp at the stern, and the very best manners if one asks.', levels: [21, 22], at: by('dawnreach_harbour_1', { want: 'flat', within: 60 }), r: 180,
+    name: 'The Night Landings', blurb: 'No name on the boats, no lamp at the stern, and the very best manners if one asks.', levels: [21, 22], at: by('dawnhold', 'n', 530, { want: ['shore', 'flat'], within: 110 }), r: 165,
     packs: [{ who: ['night_bargee'], share: 3 }, { who: ['night_bargee', 'barge_gunner'], share: 3 }, { who: ['kennel_hound', 'kennel_hound'], share: 1 }], every: 40,
   },
   the_chase: {
-    name: 'The Crown Chase', blurb: 'The King\'s own deer. He has not come for four years, and they have begun to take it personally.', levels: [21, 22], at: by('dawnreach_founding_2', 'n', 260), r: 210,
+    name: 'The Crown Chase', blurb: 'The King\'s own deer. He has not come for four years, and they have begun to take it personally.', levels: [21, 22], at: by('dawnreach_camp_4', 'e', 230), r: 200,
     packs: [{ who: ['chase_stag'], share: 3 }, { who: ['kennel_hound', 'kennel_hound', 'kennel_hound'], share: 3 }, { who: ['chase_bear'], share: 1 }, { who: ['kennel_hound', 'kennel_hound'], share: 2 }], every: 43,
   },
   beacon: {
-    name: 'Beacon Hill', blurb: 'To be lit if the line breaks. One can see it from the whole city, or could, before the poplars.', levels: [22, 23], at: by('dawnreach_landmark_4'), r: 180,
+    name: 'Beacon Hill', blurb: 'To be lit if the line breaks. One can see it from the whole city, or could, before the poplars.', levels: [22, 23], at: by('dawnreach_landmark_4', 's', 190, { want: 'high', within: 90 }), r: 170,
     packs: [{ who: ['usher', 'reader'], share: 2 }, { who: ['chase_bear'], share: 1 }, { who: ['chase_stag'], share: 2 }, { who: ['usher', 'lamp_bearer', 'lamp_bearer'], share: 2 }], every: 43,
   },
   lampwater: {
@@ -103,12 +104,17 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['put_out'], share: 3 }, { who: ['wick_wraith'], share: 3, want: 'shore' }, { who: ['put_out', 'put_out'], share: 1 }, { who: ['lamp_bearer', 'lamp_bearer', 'usher'], share: 1, levels: [22, 22] }], every: 41,
   },
   saint_orrins: {
-    name: 'Saint Orrin\'s', blurb: 'A priory hospital. The beds are gone, the patients keep coming, and all of them ask the way south.', levels: [23, 24], at: by('dawnreach_ruin_2'), r: 205,
+    name: 'Saint Orrin\'s', blurb: 'A priory hospital. The beds are gone, the patients keep coming, and all of them ask the way south.', levels: [23, 24], at: by('dawnreach_ruin_3'), r: 195,
     packs: [{ who: ['footsore', 'footsore'], share: 4 }, { who: ['footsore', 'still_aiming'], share: 3 }, { who: ['dead_captain'], share: 1 }], every: 39,
   },
   last_mile: {
-    name: 'The Last Mile', blurb: 'After this the road goes in under the dark. People have been known to stop here and count their fingers.', levels: [23, 24], at: by('waystone_42', { want: 'offroad', within: 70 }), r: 190,
+    name: 'The Last Mile', blurb: 'After this the road goes in under the dark. People have been known to stop here and count their fingers.', levels: [23, 24], at: by('dawnreach_ruin_3', 'w', 390, { want: 'flat', within: 80 }), r: 180,
     packs: [{ who: ['man_in_the_road'], share: 3 }, { who: ['dusk_cat', 'dusk_cat'], share: 3 }, { who: ['footsore', 'footsore'], share: 3 }], every: 42,
+  },
+  // Nobody is sent here. The last forty carts, where they were told to wait.
+  last_convoy: {
+    name: 'The Last Convoy', blurb: 'Forty carts in a row, brakes on. Somebody has kept the axles greased.', levels: [23, 24], at: by('dawnreach_founding_2', 's', 330, { want: 'flat', within: 110 }), r: 180,
+    packs: [{ who: ['footsore', 'footsore'], share: 3 }, { who: ['still_aiming', 'footsore'], share: 2 }, { who: ['chase_bear'], share: 1, levels: [23, 23] }], every: 43,
   },
 };
 
@@ -146,6 +152,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'saint_orrins', look: 'ruin', n: 4, who: ['footsore', 'footsore', 'still_aiming'], things: { name_wall: 2 }, apart: 50 },
   { area: 'saint_orrins', look: 'graves', n: 2, who: ['dead_captain'] },
   { area: 'last_mile', look: 'gallows', n: 1, who: ['man_in_the_road'] },
+  { area: 'last_convoy', look: [['cart', 0, 0], ['cart', 0, 5.4], ['cart', 0, 10.8], ['cart', 0, -5.4], ['cart', 0, -10.8], ['crates', 2.6, 2], ['barrels', -2.4, -4]], n: 6, apart: 44 },
   { area: 'last_mile', look: 'cart', n: 3, who: ['footsore', 'footsore'] },
 ];
 
@@ -158,8 +165,8 @@ export const NAMED: readonly NamedDraft[] = [
   { enemy: 'vat_nine', level: 21, area: 'bleachfields', look: [['barrels', -4, -2], ['barrels', 4, -2], ['scaffold', 0, -5], ['cart', 5, 3, 0.9]] },
   { enemy: 'perquisite', level: 22, area: 'the_chase', look: 'bare' },
   { enemy: 'vail', level: 22, area: 'cloister', look: 'shrine', guards: ['usher', 'reader'] },
-  { enemy: 'marl', level: 22, area: 'keep_fields', look: 'gallows', guards: ['ninth_foot'] },
-  { enemy: 'lamp_eater', level: 23, area: 'lampwater', look: [['bone_pile', 0, 0], ['candle_cluster', 3, 1], ['candle_cluster', -3, 2], ['rubble', 1, -3]], at: by('lampwater', { want: ['shore', 'flat'], within: 150 }) },
+  { enemy: 'marl', level: 22, area: 'keep_fields', look: 'gallows', guards: ['provost_man', 'provost_man'] },
+  { enemy: 'gate_man', level: 23, area: 'lampwater', look: [['ruin_wall', -3.4, -2], ['ruin_wall', 3.4, -2], ['candle_cluster', 2, 2], ['candle_cluster', -2.4, 1.6]], at: by('lampwater', { want: ['shore', 'flat'], within: 150 }) },
   { enemy: 'toll', level: 24, area: 'saint_orrins', look: 'barrow', guards: ['footsore', 'footsore'], at: by('saint_orrins', { want: 'flat' }) },
   { enemy: 'sir_barley', level: 21, area: 'promised_acres', places: 4 },
   { enemy: 'threepenny', level: 22, area: 'the_chase', places: 4 },

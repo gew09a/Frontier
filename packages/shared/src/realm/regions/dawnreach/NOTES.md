@@ -14,9 +14,9 @@ could not bring himself to post 4,112 notices, and wrote letters instead. And th
 when he was coming home. Each thought they were the only one, and were ashamed.
 
 ## Who wants what
-Ansel Thrip (Letter Office): to be caught, by somebody kind. Hester Pole: one more letter, the one where he says goodbye.
+Aubrey Thrip (Letter Office): to be caught, by somebody kind. Hester Pole: one more letter, the one where he says goodbye.
 Corporal Tarrant: to be relieved; he is the garrison. Dame Honor Lisle: her husband to remember their son. Cornelius Brack: value
-for money. Justice Crabbe: one true document. Captain Addicott: new soles. Ottilie Groat: to meet whoever cut that plate.
+for money. Justice Crabbe: one true document. Captain Addicott: new soles. Winifred Groat: to meet whoever cut that plate.
 Tobit Nayle: to be told what the bell is for. Jonquil Bray: good news. Ma Thimble: dry floors. Merrial Dunstan: the other boot.
 Gaff Mullins: not to be asked. Will Rooke: to be as good a man as his letters. Lieutenant Verity: to be tried, properly, by a court.
 Agnes Purl: to get one stain out. Elias Crome: his joke to be understood. Ephraim Dole: somebody to say they saw it.
@@ -45,12 +45,12 @@ Besides: hops, hounds, the King's stag, a man who burnt down his own farm, three
 Sergeant Stook (19, straw). Jack Larder (20, quartermaster of foragers). The Postmistress (20, a great bird that nests in letters).
 Gentleman Farthing (20, forger). The Lockkeeper (21, beast in the sluice). Vat Nine (21, what the uniforms leave behind).
 The Perquisite (22, the King's stag). Alderman Vail (22, Evening Society). Provost Marl (22, hangs those who go home).
-The Lamp-Eater (23, in Lampwater). Sergeant-Major Toll (24, dead, still bringing them in).
+The Man at the Gate (23, in Lampwater: the Colonel, thrown away by forty people). Sergeant-Major Toll (24, dead, still bringing them in).
 Rare: Sir Barley, Threepenny, the Absent Friend.
 
 ## For the regions around
-Hollowdown: the King's wages that stopped (Mag Harrow), the form Piers Lannock filled in. The Gloam: the Society buys its dark by
-the jar from up the north road, and does not ask. The Highmarch: road east, past the Terraces. The frontier: the Marshal of the Road.
+Hollowdown: the King's wages that stopped (Mag Harrow), the form Piers Lannock filled in. The Gloam: the Society's lamps are Fairlight's, from up
+the Elderwood and beyond: nothing else holds so much. No jars, no trade in dark. The Highmarch: road east, past the Terraces. The frontier: the Marshal of the Road.
 
 # The two dungeons
 Bosses are written in `bosses.ts` with ids, levels, bodies and shared abilities; the mechanics below are what they are for.

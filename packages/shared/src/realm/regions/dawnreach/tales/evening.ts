@@ -11,18 +11,18 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('footman', 5, 'Black cards', 'terraces', 0.55), see('Speak with Mrs. Abney')], pay: { gear: ['ring', 'wrists'] },
   },
   three_nights: {
-    level: 21, name: 'Tuesdays, Thursdays, Saturdays', giver: 'abney', ender: 'dob', after: ['mislaid'],
-    text: 'I followed the carriage. In my slippers, with a ladle. West over the river, up to the old priory, and there\'s forty carriages in the grass, and not one lit. Good families. I could\'ve told you who by their horses.\n\nThey go in with a lamp burning, and come out without it. I got as far as the wall. I didn\'t like how nice it smelled.\n\nYou go in. Stand in the garth, where the well was, and look about. There\'s lamps lying everywhere, and there\'s something tied on them. Read me three. Then take it to Dob Ember, he does the street lamps. If anyone knows about lamps, it\'s Dob.',
+    level: 21, name: 'Tuesdays, Thursdays, Saturdays', giver: 'abney', ender: 'noll', after: ['mislaid'],
+    text: 'I followed the carriage. In my slippers, with a ladle. West over the river, up to the old priory, and there\'s forty carriages in the grass, and not one lit. Good families. I could\'ve told you who by their horses.\n\nThey go in with a lamp burning, and come out without it. I got as far as the wall. I didn\'t like how nice it smelled.\n\nYou go in. Stand in the garth, where the well was, and look about. There\'s lamps lying everywhere, and there\'s something tied on them. Read me three. Then take it to Noll Ember, he does the street lamps. If anyone knows about lamps, it\'s Noll.',
     wait: 'Don\'t let them give you anything to eat. That\'s not superstition. It\'s only that I know the caterer.',
-    done: 'Let\'s see them. That\'s a good lamp. That\'s a good lamp too, there\'s hours in that. Who\'d put out a lamp with hours in it?\n\nThere\'s writing. "The gate." "Her face when I told her." "Edmund."\n\nIt\'s not the lamp they\'re putting out, is it? They\'ve only used the lamp to hold it by.',
-    goals: [explore('cloister', 'The garth of the old priory', { r: 30 }), use('dead_lamp', 3, 'Tags read', 'cloister'), see('Take the tags to Dob Ember')], pay: { gear: ['neck', 'trinket'] },
+    done: 'Let\'s see them. That\'s a good lamp. That\'s Fairlight\'s best, that is, there\'s weeks in that. You couldn\'t get tallow to hold so much as a headache. Who\'d put out a lamp with weeks in it?\n\nThere\'s writing. "The gate." "Her face when I told her." "Edmund."\n\nIt\'s not the lamp they\'re putting out, is it? They\'ve only used the lamp to hold it by.',
+    goals: [explore('cloister', 'The garth of the old priory', { r: 30 }), use('dead_lamp', 3, 'Tags read', 'cloister'), see('Take the tags to Noll Ember')], pay: { gear: ['neck', 'trinket'] },
   },
   tapers: {
-    level: 21, name: 'Good Evening', giver: 'dob', after: ['three_nights'],
+    level: 21, name: 'Good Evening', giver: 'noll', after: ['three_nights'],
     text: 'There\'s some of them go about up there in a line, all with a lamp in their hand, and no light in it. I went up to one. I said good evening. She used to have the hat shop.\n\nIf you put out one thing you\'re lighter. If you put out ten you\'re happy. I think these ones went on. I think they put out the lot, and there was nobody left in there to say when.\n\nSo here\'s my taper. When you\'ve got one quiet enough to stand still, light it. The lamp. That\'s all. I\'ve done it all my life, it\'s always the same. You light it, and somebody goes "oh".',
     wait: 'Touch it to the wick and hold it there. Don\'t rush it. Say good evening first.',
     done: 'Seven! I saw them come down the hill. They weren\'t in a line. One had stopped to look at a cat.\n\nThe hat shop lady came by. She said, "My sister\'s dead." And I said, "Yes, I know, love." And she said, "I know it too," and she went on home. She was crying buckets. She\'d got her hat on right.',
-    goals: [useOn('Dob\'s Taper', 'Lighting the lamp', 'weak', 'lamp_bearer', 7, 'Lamps lit again', 'cloister')], pay: { gear: ['chest', 'head'] },
+    goals: [useOn('Noll\'s Taper', 'Lighting the lamp', 'weak', 'lamp_bearer', 7, 'Lamps lit again', 'cloister')], pay: { gear: ['chest', 'head'] },
   },
   vail: {
     level: 22, name: 'Any Objections', giver: 'addicott', after: ['tapers'], hard: true, weight: 1.6,
@@ -38,12 +38,12 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
     done: 'Horrid. Horrid. That\'s a dog. Horrid. Oh, that one\'s just a man standing in a doorway with a hole in his hat. I get such a lot of those. It must be forty people threw him away.\n\nThis one! Look, quick! It\'s a kid eating a dumpling. Why would you throw that? He\'s so happy. He\'s got gravy on his chin.\n\nI\'m keeping that. I\'m putting it next to my bed.',
     goals: [use('sunken_lamp', 6, 'Lamps fished out', 'lampwater')], pay: { gear: ['waist', 'back'] },
   },
-  eater: {
-    level: 23, name: 'Three Nights a Week', giver: 'kezia', after: ['sunken'], hard: true, weight: 1.6,
-    text: 'All right, don\'t laugh. You know how you put the scraps out for a fox, and it\'s a nice fox, and then it\'s a big fox, and then it\'s in the kitchen?\n\nThey\'ve been tipping people\'s worst things in here for three years, and something\'s come down from the north and got used to it. It walks on its hands. It picks them out of the shallows and it swallows them whole, glass and all, and you can see them through its ribs. Hundreds! All lit!\n\nYesterday there wasn\'t a cart. So it came round my hut and stood there and breathed. I think it\'d like to know if I\'ve got anything.',
-    wait: 'It hits the ground first, and then it hits you. There\'s about a breath in between. That\'s when you go.',
-    done: 'They all came out? All of them? I saw it go up from here, like when you kick a fire.\n\nThere was a lady stood on the road just now, in one shoe. She\'d walked here from the Terraces. She said she\'d suddenly had a thought about her father. I gave her my towel.',
-    goals: [kill('lamp_eater', 1, 'The Lamp-Eater slain', 'lampwater')], pay: { gear: ['weapon', 'chest', 'ring'], rarity: 'rare' },
+  hole_in_hat: {
+    level: 23, name: 'Somebody Knocking', giver: 'kezia', after: ['sunken'], hard: true, weight: 1.6,
+    text: 'You know that one I get so many of? The man in the doorway, with the hole in his hat? Well, he\'s out.\n\nI think it\'s because there\'s forty of him. If you throw a thing in once it stays down. But forty people all threw in the same man, on the same night, and I suppose they\'ve sort of run together. He\'s huge! He\'s all made of snow. He walks round the lake, and wherever there\'s a wall or a bit of a door he stops, takes his hat off, and he knocks.\n\nHe knocked at mine. He was ever so civil. I\'d have let him in, only it\'s a tent.\n\nDon\'t stand off from him, it\'s the cold all round him that gets you. Get in close.',
+    wait: 'He says something, when he knocks. It\'s always the same three words. I put the pillow over my head.',
+    done: 'He\'s gone? Did he say it? "Open the gate"? I\'d got it down as "over the gate". I thought he\'d lost a ball.\n\nThere was a lady stood on the road just now, in one shoe. She\'d walked here all the way from the city. She said she\'d suddenly remembered that somebody was at the door. I gave her my towel.',
+    goals: [kill('gate_man', 1, 'The Man at the Gate let in', 'lampwater')], pay: { gear: ['weapon', 'chest', 'ring'], rarity: 'rare' },
   },
   cloakroom: {
     level: 23, name: 'Matters Arising', giver: 'addicott', after: ['vail'], hard: true, group: 3, weight: 1.8,
