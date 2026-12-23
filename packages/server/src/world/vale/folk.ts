@@ -7,10 +7,11 @@ import type { SafeCircle } from '../../sim/safe.ts';
 import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
 import { runScenes } from '../realm/scenes.ts';
 import { watch } from '../townsfolk.ts';
+import { runDay, settleDay, type ValeDay } from './day.ts';
 import { creditPlaces } from './tales.ts';
 
 /** Fills Briarvale with people and things, and keeps it going. */
-export interface ValeLife { guards: readonly NpcEntity[]; things: readonly NpcEntity[]; /** Where one gets wet feet. */ wet(x: number, z: number): boolean }
+export interface ValeLife { guards: readonly NpcEntity[]; things: readonly NpcEntity[]; /** Where one gets wet feet. */ wet(x: number, z: number): boolean; day: ValeDay }
 
 /** Around places where the dead wake up outside of town: enemies stop at the edge. */
 const CAMP_SAFE = 9;
@@ -29,7 +30,7 @@ export function settleVale(zone: Zone): void {
   // The chest stands before the storehouse door.
   add(createNpc(zone.nextId(), 'storehouse_chest', 'Storehouse', null, TOWN.x + 13.4, TOWN.z + 16.6, Math.PI, collision));
   const things = valeThings().map((t) => add(createNpc(zone.nextId(), 'thing', THINGS[t.id].name, null, t.x, t.z, t.yaw, collision, { thing: THINGS[t.id] })));
-  zone.vale = { guards, things, wet: (x, z) => lakeAt(x, z) < 0.97 };
+  zone.vale = { guards, things, wet: (x, z) => lakeAt(x, z) < 0.97, day: settleDay(zone) };
   // What tales set going: a place to hold, somebody to walk with, a patrol on its round.
   zone.realm = { away: new Set(), scenes: [] };
 }
@@ -42,6 +43,7 @@ export function runVale(zone: Zone): void {
   for (const t of vale.things) if (t.state === 'dead' && zone.now >= t.backAt) t.state = 'idle';
   if (zone.tick % 10 === 0) for (const p of zone.players.values()) { discover(zone, p); if (p.state !== 'dead') creditPlaces(p); }
   runScenes(zone);
+  runDay(zone, vale.day, Date.now());
 }
 
 /** What a first visit is worth: a little, and more where it takes courage. */

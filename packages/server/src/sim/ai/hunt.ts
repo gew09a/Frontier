@@ -17,6 +17,7 @@ const EVERY_MS = 50_000, SEEN_FROM = 24, SEEN_TO = 58, PREY_FROM = 6, PREY_TO = 
 const PREY_PACE = 0.74;
 /** Longer than this and they give it up; and this often it was never meant to be caught. */
 const CHASE_MS = 9000, ESCAPES = 0.45;
+const WAYS_OUT = [0, 1, -1, 1.9, -1.9, 2.7] as const;
 const BITE_M = 2.1, BITE_EVERY_MS = 750, BITES = 3, FEED_MS = 21_000;
 
 interface Hunt { prey: number; pack: number[]; until: number; escapes: boolean; bites: number }
@@ -105,7 +106,9 @@ export const fleeState: AiState = {
     if (!h || !hunter || zone.now > h.until) { e.ai.rush = 0; stopMoving(e.ai); return 'roam'; }
     if (h.bites > 0) { stopMoving(e.ai); return null; }
     const dx = (e.move.x - hunter.move.x) / Math.max(0.1, d), dz = (e.move.z - hunter.move.z) / Math.max(0.1, d), bend = Math.sin(zone.now / 700 + e.id) * 0.5;
-    run(zone, e, e.move.x + (dx - dz * bend) * 8, e.move.z + (dz + dx * bend) * 8, h.escapes ? 1 : PREY_PACE);
+    const a = Math.atan2(dx - dz * bend, dz + dx * bend);
+    // Straight away if it can; with its back to a rock, whichever way is open.
+    for (const off of WAYS_OUT) { run(zone, e, e.move.x + Math.sin(a + off) * 8, e.move.z + Math.cos(a + off) * 8, h.escapes ? 1 : PREY_PACE); if (e.ai.wishPace > 0) break; }
     return null;
   },
 };

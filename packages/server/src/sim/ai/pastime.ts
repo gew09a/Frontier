@@ -11,6 +11,8 @@ const dice = (e: EnemyEntity, salt: number): number => { let h = Math.imul(e.id 
 
 /** One in so many times they only stand and look about. */
 const IDLE_SHARE = 0.16;
+/** Milliseconds to a second of the table: whoever sits too long is a statue. */
+const SHORTER = 720;
 /** Whoever is of the same pack stands no further off than this. */
 const PACK_M = 9;
 const WATER_M = 6;
@@ -54,7 +56,7 @@ export function takeUp(zone: Zone, e: EnemyEntity): boolean {
   for (const p of list) if (can(p) && (roll -= p.often) <= 0) { pick = p; break; }
   if (!pick) return false;
   ai.doing = pick.doing;
-  ai.until = zone.now + (pick.from + dice(e, 3) * (pick.to - pick.from)) * 1000;
+  ai.until = zone.now + (pick.from + dice(e, 3) * (pick.to - pick.from)) * (pick.doing === 'howl' ? 1000 : SHORTER);
   ai.nextLookAt = Infinity;
   if (pick.toward === 'water') ai.lookYaw = water!;
   else if (pick.toward === 'pack' && pack) ai.lookYaw = Math.atan2(pack.x - e.move.x, pack.z - e.move.z);

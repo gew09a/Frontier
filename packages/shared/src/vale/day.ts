@@ -1,0 +1,52 @@
+import type { Doing } from '../data/pastimes.ts';
+import type { TaleId } from '../realm/ids.ts';
+import type { ValePersonId } from './people.ts';
+import { AREAS, TOWN } from './terrain.ts';
+
+/** What the people of Briarvale are about all day: who practises what at his post, where one goes on an errand, and what they say to each other about whoever walks past. */
+
+/** At their posts, while nobody talks to them. Whoever is left out only stands there, and mostly has a reason. */
+export const TRADES: Readonly<Partial<Record<ValePersonId, Doing>>> = {
+  borin: 'hammer', greta: 'hammer', posy: 'sweep', nell: 'sweep', quillon: 'talk', wren: 'sweep', pip: 'play', tamsin: 'watch', ysolde: 'drill',
+  odo: 'chop', marta: 'sweep', jory: 'watch', hesk: 'fish', dunn: 'chop', vane: 'watch', silas: 'talk', bram: 'hammer', dilys: 'chop', ambrose: 'talk', bet: 'chop', moll: 'fish',
+};
+
+export interface Errand { x: number; z: number; /** Which way one looks there. */ yaw: number; doing: Doing; /** When people like to be there: early, by day, late. */ early: number; day: number; late: number }
+const t = (dx: number, dz: number, yaw: number, doing: Doing, early: number, day: number, late: number): Errand => ({ x: TOWN.x + dx, z: TOWN.z + dz, yaw, doing, early, day, late });
+/** Doors, stalls and corners of Larkwell. */
+export const ERRANDS: readonly Errand[] = [
+  t(3.4, 3.2, -2.3, 'talk', 1, 3, 3), t(-3.6, 2.6, 2.2, 'talk', 1, 3, 3), t(2.8, -3.4, -0.7, 'watch', 1, 2, 2), t(-3, -3.2, 0.8, 'talk', 1, 2, 2),
+  t(-17.5, 9.4, -1.6, 'talk', 3, 3, 0), t(-18, 12.4, -1.8, 'watch', 3, 2, 0), t(-13.6, -11.4, -2.4, 'talk', 0, 2, 5), t(-17, -8.8, -2.6, 'talk', 0, 1, 5), t(13.4, -9.4, 2.6, 'watch', 2, 3, 0),
+  t(20.6, -3, 2.4, 'talk', 2, 2, 1), t(18.6, 17.4, 0.9, 'watch', 2, 1, 2), t(4.4, 19.4, 0.4, 'talk', 1, 2, 1), t(12, 13.8, 0, 'watch', 2, 2, 1), t(-32.5, 12.4, -1.4, 'sweep', 3, 1, 1),
+  t(-9, 34, 2.6, 'sweep', 3, 1, 1), t(9.4, 34.4, -2.6, 'sweep', 3, 1, 1), t(4.6, -29, 1.6, 'talk', 2, 1, 2), t(-5.6, -33.4, -1.6, 'sweep', 2, 1, 1), t(27, 25, 2.4, 'chop', 2, 2, 1), t(-24, -29, 0.6, 'chop', 2, 2, 1),
+];
+/** Who goes about in town, by body; and those who only run. */
+export const TOWNSPEOPLE: readonly string[] = ['folk_farmwife', 'villager', 'folk_carter', 'folk_grocer', 'folk_farmer', 'villager', 'folk_fisher', 'folk_farmwife', 'folk_miner', 'villager', 'folk_trapper', 'folk_farmwife'];
+export const CHILDREN = 3;
+/** The watch goes its rounds: inside the palisade, and from the north gate to where the ridges begin. */
+export const WATCH_ROUNDS: readonly (readonly (readonly [x: number, z: number])[])[] = [
+  [[3, -38], [0, -14], [-13, -3], [-36, 0.5], [-14, 4], [0, 14], [12, 5], [36, 0.6], [13, -3], [3, -14]].map(([x, z]) => [TOWN.x + x!, TOWN.z + z!] as const),
+  [[AREAS.northwatch.x + 2, AREAS.northwatch.z + 14], [AREAS.northwatch.x + 10, AREAS.northwatch.z + 2], [AREAS.northwatch.x - 2, AREAS.northwatch.z - 12], [AREAS.northwatch.x - 10, AREAS.northwatch.z + 3]],
+];
+
+/** To whoever comes past, now and then. */
+export const GREETINGS: readonly string[] = [
+  'Morning. If it is one.', 'Still alive? Good. Keep at it.', 'Mind the third cobble.', 'You\'re letting the wind in, standing there.', 'Lovely weather for something else.',
+  'If you\'re going out, shut the gate. If you\'re coming in, shut it faster.', 'You\'ve got mud on you. The good sort.', 'Eyes on the road, hand on the purse.', 'We don\'t get many who come back twice.',
+  'Buying, selling or bleeding?', 'My mother said never talk to anybody with a sword. She\'s fine. She\'s inside.', 'The stew\'s safe today. I asked.', 'Quiet, isn\'t it. I hate that.', 'Don\'t feed the crows. They remember.',
+];
+/** Among themselves, by the fountain. The first half says it, somebody else answers. */
+export const SMALL_TALK: readonly (readonly [string, string])[] = [
+  ['They\'ve put the tithe up again.', 'They can put it up all they like. There\'s nothing under it.'], ['I heard digging last night.', 'Up or down?'], ['Did you sleep?', 'I lay there. Does that count?'],
+  ['My turnips are gone.', 'Boar?', ], ['He\'s mended the roof.', 'Which half?'], ['Somebody\'s been at the wax.', 'Somebody small, going by the prints.'], ['You\'re up early.', 'I\'m up late.'],
+  ['They say the old king walks.', 'He might bring the rent down.'], ['Fish on Friday?', 'If one volunteers.'], ['Cold for the season.', 'It\'s been this season for a while.'],
+];
+/** What the town says about somebody who has done this; `$` is their name. The latest thing one has done is what one hears about. */
+export const GOSSIP: readonly (readonly [tale: TaleId, line: string])[] = [
+  ['tale:boars', 'That\'s $. Odo\'s wheat is standing because of that one.'], ['tale:seed', 'Marta\'s sowing again. Ask $ why.'], ['tale:hens', 'Pip says $ found the hens. Pip says a lot, but there are hens.'],
+  ['tale:bees', '$ told the bees. Nobody tells the bees any more.'], ['tale:wolves', 'I walked home through the wood last night. All of it. Thank $.'], ['tale:greymaw', '$ killed Greymaw. I\'ve had that wolf in my dreams since I was six.'],
+  ['tale:boglings', 'You can hear yourself think at the lake again. $ did that.'], ['tale:mudwallow', 'The lake\'s up a foot. $ killed what was drinking it.'], ['tale:burrowkin', '$ went down the quarry and came up again. In that order.'],
+  ['tale:tallowick', 'Dunn\'s men are back at work. Look at $, not a hair singed. Some hair singed.'], ['tale:spinners', 'I found a cobweb this morning and I thought of $. Kindly.'], ['tale:silkmother', '$ burned the heart out of the Webwood. Walk softly near that one.'],
+  ['tale:sashes', 'There\'s $. The Red Sash has a price on that head. I\'d never. It\'s not a good price.'], ['tale:rusk', 'Rusk\'s dead. $ did it. Hobb smiled, I saw it, it was horrible.'], ['tale:bones', 'My uncle\'s stopped walking about, thanks to $. He\'s been dead nine years.'],
+  ['tale:king', '$ killed a king. Up at Thornkeep, on a weekday. Get out of the way and let them drink.'],
+];

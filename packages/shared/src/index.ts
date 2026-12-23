@@ -41,6 +41,7 @@ export * from './vale/terrain.ts';
 export * from './vale/relief.ts';
 export * from './vale/ground.ts';
 export * from './vale/layout.ts';
+export * from './vale/day.ts';
 export * from './vale/people.ts';
 export * from './vale/things.ts';
 export * from './vale/wild.ts';

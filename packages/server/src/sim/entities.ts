@@ -209,6 +209,8 @@ export interface NpcEntity extends EntityBase {
   to: Journey | null;
   /** Waystones of the continent: which site this one stands at. */
   way: string | null;
+  /** What they are busy with while nobody talks to them (see shared/data/pastimes.ts). */
+  doing: Doing | null;
   /** Settlements: whose they are, and what they are there for (see world/settlements/people.ts). */
   town: TownRole | null;
   /** Holds of the Host: which one they belong to, and what they are there for (see world/war/life.ts). */
@@ -272,7 +274,7 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
 export function createNpc(id: number, role: NpcEntity['role'], name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'find' | 'to' | 'pack' | 'way' | 'fixture'>> & { body?: string } = {}): NpcEntity {
   const kind = role === 'person' || o.body !== undefined || role === 'elder' || role === 'merchant' || role === 'guard' || role === 'villager' ? 'npc' : 'object';
   return {
-    kind, role, node, pack: o.pack ?? null, person: o.person ?? null, thing: o.thing ?? null, find: o.find ?? null, fixture: o.fixture ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, town: null, hold: null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, radius: 0.5,
+    kind, role, node, pack: o.pack ?? null, person: o.person ?? null, thing: o.thing ?? null, find: o.find ?? null, fixture: o.fixture ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, doing: null, town: null, hold: null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, radius: 0.5,
     move: createMoveState(x, z, yaw, world), ...freshCombatState(), casting: null, wire: blankWire(id, kind, o.body ?? o.person?.look ?? o.thing?.id ?? (o.fixture ? `fixture_${o.fixture.kind}` : role)),
   };
 }
