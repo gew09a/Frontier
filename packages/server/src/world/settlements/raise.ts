@@ -32,14 +32,18 @@ export function raiseTowns(w: Towns): void {
   if (next) { const layout = layoutWithin(next.s, more); if (layout) raise(w, next, layout); } else if (ahead) planWithin(ahead.s, more);
 }
 /** Now, whatever it takes: for tests and dev commands. */
-export function raiseNow(w: Towns, t: Town): void { if (t.builtKey !== layoutKey(t.s)) raise(w, t, layoutWithin(t.s, () => true)!); }
+export function raiseNow(w: Towns, t: Town): void { for (let i = 0; i < 3 && t.builtKey !== layoutKey(t.s); i++) raise(w, t, layoutWithin(t.s, () => true)!); }
 
 function raise(w: Towns, t: Town, layout: TownLayout): void {
   const { zone } = w, { s } = t;
   // The plan may be a newer one than the one it was built by: what has lost its ground closes. Told with the next news.
-  const shut = s.built.filter((b) => b.shut).length;
-  if (t.layout === null && s.stage >= 3) fitBuildings(s);
-  if (s.built.filter((b) => b.shut).length !== shut) { touch(w, t); return; }
+  if (t.layout === null && s.stage >= 3) {
+    const before = JSON.stringify([s.built, s.works]), key = layoutKey(s);
+    fitBuildings(s);
+    if (JSON.stringify([s.built, s.works]) !== before) touch(w, t);
+    // Something stands on another lot now: this layout is not the right one any more.
+    if (layoutKey(s) !== key) return;
+  }
   t.layout = layout.structures.length > 0 ? layout : null;
   t.builtKey = layoutKey(s);
   t.folkKey = folkKey(t);

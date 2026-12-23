@@ -2,7 +2,23 @@
 
 On the continent people decide where cities stand. Whatever is done in the country of a settlement (fights, quests, notices, new ground, deliveries) makes it grow, from a campfire to a metropolis; more different people count for more. Somebody can claim it, tax it, build in it and lose it again. The nine nodes of the old frontier are a system of their own and stay as they were.
 
-Quick look, with dev commands on: `/goto hollowdown`, `/town goto Harrowcote`, `/town stage 3` … `/town stage 7`, `/town claim`, then **U** for the book. `/town` alone lists the rest.
+## Trying it out
+
+With dev commands on, in the chat (Enter), one after the other:
+
+| Type | What happens |
+|---|---|
+| `/town goto Harrowcote` | You stand at a founding site in Hollowdown. `/town goto` alone goes to the nearest one |
+| `/town stage 3`, then 4, 5, 6, 7 | It is a hamlet, a village, a town, a city, a metropolis. `/town stage 0` clears it away |
+| `/town activity 200` | As if you had fought and run errands around it for an hour |
+| `/coins 200000` | 20 gold in your purse |
+| `/town claim` | It is yours. Or by the rules: `/town standing 200`, then **U**, *Take it on* |
+| `/town found` | A camp right where you stand. By the rules: **U** on free ground, 60 silver and a name |
+| `/town treasury 500000`, `/town finish` | Money to build with, and whatever is being built is done |
+| `/town days 40` | Forty days nobody comes: bills, decay, people leaving |
+| `/town raid` | Raiders on the road |
+
+**U** is the book of the place you are in, **M** shows all of them and how far their country goes, the notice board on the square has work.
 
 ## How it plays
 

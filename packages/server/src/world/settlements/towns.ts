@@ -24,7 +24,9 @@ export function createTowns(zone: Zone, o: TownsOptions = {}): Towns {
     dirty: new Set(), gone: new Set(), dirtyDeeds: new Map(), dirtyFolk: new Set(), linked: new Set(), saveSoon: false, tellSoon: true,
     lastAt: zone.now, stepAt: 0, tellAt: 0, saveAt: 0, raidAt: zone.now + 60_000, readers: new Map(),
   };
-  for (const s of o.snapshot?.towns ?? []) w.all.set(s.id, blank({ ...s }));
+  // A founding site goes where the land has it now: the land may have been worked over since. What stood there is fitted in when it is laid out.
+  const sites = new Map(foundingSites().map((s) => [s.id, s]));
+  for (const s of o.snapshot?.towns ?? []) { const at = s.origin === 'site' ? sites.get(s.id) : undefined; w.all.set(s.id, blank({ ...s, ...(at ? { x: at.x, z: at.z, yaw: at.yaw, region: at.region } : {}) })); }
   for (const d of o.snapshot?.deeds ?? []) w.all.get(d.town)?.deeds.set(d.characterId, { ...d });
   for (const f of o.snapshot?.folk ?? []) w.folk.set(f.characterId, { ...f, home: f.home !== null && w.all.has(f.home) ? f.home : null });
   // Where the land suggests a place, something can begin: nothing is there yet, but what is done around it counts.

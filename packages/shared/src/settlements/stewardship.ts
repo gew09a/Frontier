@@ -128,12 +128,22 @@ export function peopleBuild(s: SettlementState): BuildingId[] {
   }
   return out;
 }
-/** After it has shrunk, or after a change of the plan: what has lost its ground closes, what has it back opens. */
+/** After it has shrunk, or after a change of the plan: what has lost its ground moves to another lot, or closes when there is none. */
 export function fitBuildings(s: SettlementState): void {
-  const lots = new Map(planOf(s).lots.map((l) => [l.name, l]));
-  s.built = s.built.map((b) => {
+  const all = planOf(s).lots, lots = new Map(all.map((l) => [l.name, l])), taken = new Set([...s.built, ...s.works].filter((b) => lots.get(b.lot)?.kind === BUILDINGS[b.kind].lot).map((b) => b.lot));
+  const settle = <B extends { kind: BuildingId; lot: string }>(b: B): B => {
+    const { lot: size } = BUILDINGS[b.kind];
+    if (size === 'green' || size === 'ring' || lots.get(b.lot)?.kind === size) return b;
+    const free = all.find((l) => l.kind === size && l.from <= s.stage && !taken.has(l.name));
+    if (!free) return b;
+    taken.add(free.name);
+    return { ...b, lot: free.name };
+  };
+  s.works = s.works.map(settle);
+  s.built = s.built.map(settle).map((b) => {
     const def = BUILDINGS[b.kind], lot = lots.get(b.lot), stands = def.lot === 'green' || (def.lot === 'ring' ? s.stage >= def.from : lot !== undefined);
-    return stands || b.shut ? b : { ...b, shut: true };
+    if (!stands) return b.shut ? b : { ...b, shut: true };
+    return b.shut && s.owed < SHUT_DAYS ? open(b) : b;
   });
 }
 
