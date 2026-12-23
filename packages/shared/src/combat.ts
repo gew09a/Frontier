@@ -1,7 +1,7 @@
 import { MAX_LEVEL } from './constants.ts';
 import { CLASSES } from './data/classes.ts';
 import type { EnemyDef } from './data/enemies.ts';
-import type { AuraDef, ClassId, School } from './data/types.ts';
+import type { AuraDef, ClassId, Effect, School } from './data/types.ts';
 import { capShare, gearStats, ratingsAt } from './items/stats.ts';
 import type { ItemInstance } from './items/types.ts';
 import type { Rng } from './rng.ts';
@@ -126,6 +126,15 @@ const CHARGE_GAP_M = 0.6;
 export function chargeAt(from: { x: number; z: number }, to: { x: number; z: number }, bodies: number, f: { distance: number; seconds: number }): { dx: number; dz: number; distance: number; seconds: number } {
   const x = to.x - from.x, z = to.z - from.z, far = Math.hypot(x, z) || 1, distance = Math.max(0.2, Math.min(f.distance, far - bodies - CHARGE_GAP_M));
   return { dx: x / far, dz: z / far, distance, seconds: Math.max(0.1, (f.seconds * distance) / f.distance) };
+}
+
+/**
+ * How long the run takes that a blow comes at the end of, in ms: it lands as they arrive, not before and not after.
+ * Null for everything that is no such run. Asked by the server and by the client's prediction.
+ */
+export function arrivalMs(effects: readonly Effect[], from: { x: number; z: number }, to: { x: number; z: number }, bodies: number): number | null {
+  for (const e of effects) if (e.t === 'dash' && e.dir === 'target') return chargeAt(from, to, bodies, e).seconds * 1000;
+  return null;
 }
 
 // ── Progression ─────────────────────────────────────────────────────────────────

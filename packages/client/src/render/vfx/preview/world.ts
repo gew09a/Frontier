@@ -155,11 +155,12 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
 
   /** The moment an ability goes off, for either side. */
   const goOff = (def: AbilityDef, src: Actor, target: Actor | null, lagMs: number, o: CastOptions) => {
-    const wait = Math.max(0, lagMs + (def.projectileSpeed > 0 && target ? (dist(src, target) / def.projectileSpeed) * 1000 : def.impactDelayMs));
+    const charge = def.effects.find((x) => x.t === 'dash' && x.dir === 'target'), run = charge?.t === 'dash' && target ? (charge.seconds * Math.max(0.2, dist(src, target) - 1.6)) / charge.distance : null;
+    const wait = Math.max(0, lagMs + (run !== null ? run * 1000 : def.projectileSpeed > 0 && target ? (dist(src, target) / def.projectileSpeed) * 1000 : def.impactDelayMs));
     act(src, def.fx.cast === 'channel' ? 'throw' : def.fx.cast, wait);
     const on = def.area.k === 'aroundTarget' && target ? target : src;
     emit({ e: 'fire', src: src.id, abil: def.id, target: target?.id ?? null, x: on.x, z: on.z, yaw: src.yaw, at: now, hitAt: now + wait });
-    for (const ef of def.effects) if (ef.t === 'dash' && ef.dir === 'target' && target) { const d = dist(src, target) - 1.6; dash(src, ((target.x - src.x) / (d + 1.6)) * d, ((target.z - src.z) / (d + 1.6)) * d, ef.seconds, ef.hop); }
+    for (const ef of def.effects) if (ef.t === 'dash' && ef.dir === 'target' && target) { const d = dist(src, target) - 1.6; dash(src, ((target.x - src.x) / (d + 1.6)) * d, ((target.z - src.z) / (d + 1.6)) * d, run ?? ef.seconds, ef.hop); }
       else if (ef.t === 'dash') { const s = ef.dir === 'back' ? -ef.distance : ef.distance; dash(src, Math.sin(src.yaw) * s, Math.cos(src.yaw) * s, ef.seconds, ef.hop); if (ef.dir === 'heading') src.view.vanish(ef.seconds); }
     if (o.rollback) after(RTT_MS, () => bus.emit({ e: 'local:rollback', abil: def.id }));
     else if (!o.miss) for (let i = 0; i < (def.repeat?.times ?? 1); i++) after(wait + i * (def.repeat?.everyMs ?? 0), () => resolve(def, src, target, o.crit ?? false));

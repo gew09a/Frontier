@@ -1,4 +1,4 @@
-import { chargeAt, insideShape, startDash, type Ability, type AbilityDef, type Effect } from '@frontier/shared';
+import { arrivalMs, chargeAt, insideShape, startDash, type Ability, type AbilityDef, type Effect } from '@frontier/shared';
 import { round2, round3, type Entity, type PlayerEntity } from '../entities.ts';
 import { takeOut } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
@@ -27,7 +27,8 @@ export function payloadOf(def: AbilityDef): Payload {
 }
 
 /** Travel or wind-up time from firing to landing. */
-export function impactDelay(src: Entity, target: Entity | null, def: { projectileSpeed: number; impactDelayMs: number }): number {
+export function impactDelay(src: Entity, target: Entity | null, def: { projectileSpeed: number; impactDelayMs: number; effects?: readonly Effect[] }): number {
+  if (target && def.effects) { const run = arrivalMs(def.effects, src.move, target.move, src.radius + target.radius); if (run !== null) return run; }
   if (def.projectileSpeed <= 0 || !target) return def.impactDelayMs;
   return (Math.max(0, distance(src, target) - target.radius) / def.projectileSpeed) * 1000;
 }

@@ -1,5 +1,5 @@
 import {
-  THINGS, chargeAt, goodOf, lineOfSightBlocked,
+  THINGS, arrivalMs, chargeAt, goodOf, lineOfSightBlocked,
   type Ability, type CastFailReason, type ClientMsg, type CollisionWorld,
 } from '@frontier/shared';
 import type { EventBus, Intents } from '../contracts.ts';
@@ -103,7 +103,8 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       if (def.using.length > 0) state.spendBoons(def.using);
       const at = def.area.k === 'aroundTarget' ? state.entities.get(target ?? -1) ?? me : me;
       const t = state.entities.get(target ?? -1);
-      const flight = def.projectileSpeed > 0 && t ? (Math.hypot(t.x - me.x, t.z - me.z) / def.projectileSpeed) * 1000 : def.impactDelayMs;
+      const run = t ? arrivalMs(def.effects, me, t, me.radius + t.radius) : null;
+      const flight = run !== null ? run : def.projectileSpeed > 0 && t ? (Math.hypot(t.x - me.x, t.z - me.z) / def.projectileSpeed) * 1000 : def.impactDelayMs;
       // For a finished cast the server has told us the exact end; a key press has to travel first.
       const serverCast = def.castMs > 0 && me.cast?.abil === def.id ? me.cast.end : null;
       d.director().predictFire({
