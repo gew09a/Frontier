@@ -36,7 +36,6 @@ describe('what the Host builds', () => {
   it('burdens nobody else, and shines only where there is something', () => { for (const k of HOST_KINDS) expect(FRONTIER_KINDS).not.toContain(k); for (const k of Object.keys(HOST_LIT)) expect(HOST_KINDS, k).toContain(k); });
   it('has bodies for its soldiers', () => {
     const known = new Set(KNOWN_CHARACTERS), missing = Object.values(HOST_ENEMIES).map((e) => ENEMIES[e.id].body!).filter((b) => !known.has(b));
-    // The Potter comes last; until he does, a golem stands in for him.
-    expect([...new Set(missing)].filter((b) => b !== 'the_potter')).toEqual([]);
+    expect([...new Set(missing)]).toEqual([]);
   });
 });
