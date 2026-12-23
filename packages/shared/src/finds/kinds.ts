@@ -53,7 +53,7 @@ const list: readonly FindKind[] = [
   kind('bait', 'Load by the road', 'Loads by the road', { sign: 'pennant', road: [4, 26], per5: 1.6, least: 1, most: 3, apart: 760, room: 4, near: 13, verb: 'Open the chest', doing: 'Opening the chest', ms: 1800 }),
   kind('mound', 'Barrow', 'Barrows', { sign: 'motes', want: ['flat'], per5: 1.6, least: 1, most: 3, apart: 760, room: 6, near: 14, verb: 'Push the stone aside', doing: 'Pushing the stone aside', ms: 3400 }),
   kind('eyrie', 'Nest', 'Nests', { sign: 'birds', want: ['high', 'open'], per5: 1.6, least: 1, most: 3, apart: 700, room: 3, near: 11, verb: 'Reach into the nest', doing: 'Reaching in', ms: 2400 }),
-  kind('captive', 'Captive', 'Captives', { sign: 'dark_smoke', want: ['flat'], per5: 1.2, least: 1, most: 2, apart: 1000, room: 6, near: 17, verb: 'Break the lock', doing: 'Breaking the lock', ms: 2800, guards: ['@man', '@man'] }),
+  kind('captive', 'Captive', 'Captives', { sign: 'dark_smoke', want: ['flat'], per5: 1.2, least: 1, most: 2, apart: 1000, room: 6, near: 17, verb: 'Break the lock', doing: 'Breaking the lock', ms: 2800, guards: ['@host', '@host'] }),
   // ── Something that grows again ──
   kind('herb', 'Herbs', 'Herbs', { sign: 'motes', per5: 6, least: 3, most: 9, apart: 240, room: 1.5, near: 9, verb: 'Cut some', doing: 'Cutting', ms: 1800, again: 25 }),
   kind('ore', 'Vein', 'Veins', { sign: 'glint', want: ['high'], not: ['marsh', 'mangrove', 'beach'], per5: 4.4, least: 2, most: 7, apart: 260, room: 2, near: 10, verb: 'Break some out', doing: 'Breaking it out', ms: 2800, again: 30 }),

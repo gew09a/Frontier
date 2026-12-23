@@ -50,11 +50,13 @@ function kindsIn(region: RegionId): Record<'@man' | '@dead' | '@beast', EnemyId[
   return s;
 }
 const ANYBODY: Readonly<Record<'@man' | '@dead' | '@beast', readonly EnemyId[]>> = { '@man': ['cutthroat', 'poacher'], '@dead': ['skeleton', 'wight'], '@beast': ['wolf', 'bear'] };
+/** Who of the Host is out on the road in twos and threes, and from which level on (war/people.ts). */
+const SOLDIERS: readonly (readonly [from: number, id: EnemyId])[] = [[1, 'host:levy'], [1, 'host:pike'], [8, 'host:crossbow'], [18, 'host:veteran']];
 /** Somebody of that sort who is at home in this country and of about this strength. `i`: the first one, the second. */
 export function foeFor(f: FindDef, pick: FoePick, i: number): EnemyId {
   if (!pick.startsWith('@')) return pick as EnemyId;
-  // The Host's own people come with the stream that makes them; until then whoever robs people here.
-  const sort = (pick === '@host' ? '@man' : pick) as '@man', list = kindsIn(f.region)[sort], fit = list.filter((id) => ENEMIES[id].level <= f.level + 1).slice(-3), from = fit.length ? fit : list.length ? list.slice(0, 1) : ANYBODY[sort];
+  if (pick === '@host') { const l = SOLDIERS.filter(([from]) => f.level >= from); return l[(hashString(f.id) + i) % l.length]![1]; }
+  const sort = pick as '@man', list = kindsIn(f.region)[sort], fit = list.filter((id) => ENEMIES[id].level <= f.level + 1).slice(-3), from = fit.length ? fit : list.length ? list.slice(0, 1) : ANYBODY[sort];
   return from[(hashString(f.id) + i) % from.length]!;
 }
 

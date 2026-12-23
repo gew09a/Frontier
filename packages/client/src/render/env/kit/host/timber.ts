@@ -72,5 +72,5 @@ function tollbar(_v: number, d: Detail): Prop {
 }
 const many = (variants: number, build: KitEntry['build'], plume?: KitEntry['plume']): KitEntry => ({ variants, build, ...(plume ? { plume } : {}) });
 export const TIMBER_KIT = {
-  host_palisade: many(6, palisade), host_post: many(2, post), host_gate: many(2, gate), host_tower: many(2, tower), host_beacon: many(2, beacon, () => ({ at: [0, 12.8, 0], size: 2.4, soot: 0.85, tall: 3.4 })), host_stakes: many(3, stakes), host_tollbar: many(1, tollbar),
+  host_palisade: many(6, palisade), host_post: many(2, post), host_gate: many(2, gate), host_tower: many(2, tower), host_beacon: many(2, beacon, () => ({ at: [0, 12.8, 0], size: 2.4, soot: 0.85, tall: 2.1 })), host_stakes: many(3, stakes), host_tollbar: many(1, tollbar),
 } satisfies Partial<Record<HostStructureKind, KitEntry>>;

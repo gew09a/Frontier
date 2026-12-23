@@ -21,10 +21,18 @@ one text for four hermits is not.
 
 People's saved games and quests name them. `lay.ts` keeps every row that still fits, with its number, and only fills the
 gaps. Run it after places, quest areas or holds have moved: `npx tsx scripts/finds/lay.ts [region ...]`; a second run must
-change nothing. `--fresh` throws the old rows away: never after a release. `--why` says why ground stays empty.
+change nothing. A find that a quest names keeps its number whatever happens: if it cannot stay, it moves to the nearest
+ground that suits it, and the script says so; look whether the quest still tells the truth. A number that has gone is never
+given to another find (`NUMBERED` in `spots.ts`). When places have come to a country that had none, `--prune` takes away
+what has become superfluous, except in the countries people know already (`KNOWN`). `--fresh` throws everything away, never
+after a release. `--why` says why ground stays empty.
+
+New texts for a kind go to the end of its list, and only where there are at least as many finds as texts: text n belongs to
+find n, and counting starts again after the last one, so a longer list changes what the later finds say.
 
 What it keeps away from: hubs, quest areas and holds (60 m), things, enemies and sites (`OFF_AREA`, `SITE_ROOM`), other
-finds (78 m). What it wants: 91 % of the dry ground within 100 m of something. Measure: `npx tsx scripts/finds/cover.ts`.
+finds (78 m). A fishing hole goes to the nearest bank, looking at the water. What it wants: 91 % of the dry ground within
+100 m of something. Measure, on a grid of its own: `npx tsx scripts/finds/cover.ts`.
 
 ## Sending people to one
 
@@ -58,7 +66,8 @@ A choice (`may(text, says, gives, more)`) can cost something, come back after mi
 4. `client/src/ui/logic/finds.ts`: which of the icons it has on the map.
 5. `npx tsx scripts/finds/lay.ts`, then `npx vitest run packages/server/test/finds.test.ts`: a test player goes to every
    find there is and settles it with the messages of a client. It takes some minutes; `-t "of hollowdown"` for one country.
-6. Look at it in the game: with `/dev` rights, `{ t: 'dev', cmd: { k: 'find', id } }` puts you in front of it.
+6. Look at it in the sandbox: `__GAME_DEBUG__.dev({ k: 'find', id: 'find:hollowdown:wagon_1' })` in the browser's console
+   puts you in front of it; `{ k: 'finds', do: 'reveal' }` marks all of a country on the map, `'forget'` begins again.
 
 ## Texts
 
@@ -78,3 +87,10 @@ them gets `whole` and `gives`.
 `characters.finds` (migration 015), one number for each find: 0 told of, 1 found, 2 settled, 3 word brought; a large number
 is the time in ms from which it can be settled again. `find:...#1` is the second choice at a find where each stands for
 itself. Unknown ids are kept: a country that is taken out for a day costs nobody anything.
+
+## On a slope
+
+Carts, stones and coats lie the way the hill lies (`seatOf` in `pieces.ts`), houses are set into it. What would hang in
+the air for more than a hand (`LOOSE`) is left out if it is an extra, and if it is what the find is about, the layout
+takes other ground. Where the land has a hole that one can fall into and not climb out of, it hangs up two baskets on one
+line (`rope`): that is the way out, and the reason to go in.

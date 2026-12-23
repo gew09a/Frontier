@@ -13,5 +13,9 @@ export type WorldDevCommand =
   | { k: 'fly'; on?: boolean; seq?: number }
   /** To a region or a site of the continent, by id or by (part of) its name; wherever one is. */
   | { k: 'goto'; to: string }
+  /** Somebody who has played up to this level: lessons, talents in one tree, gear, money, and in a country for it. */
+  | { k: 'ready'; level: number; tree?: string }
+  /** So many times the experience, until one leaves. */
+  | { k: 'xp'; factor: number }
   /** Walking and flying this many times as fast. */
   | { k: 'speed'; factor: number };
