@@ -6,7 +6,7 @@ export const LIGHTS: Readonly<Record<string, TaleDraft>> = {
   oil: {
     level: 19, name: 'What I Cost', giver: 'loy',
     text: 'Eleven pound four a year. That\'s oil, and wick, and me. The Box used to pay it. Then Mrs Thole came out here in a very nice bonnet, and told me it didn\'t come out even, and that there was the other light now, by the Glass Sands, which cost them nothing. I said, what does it burn? She said, "Well, Ferris, it doesn\'t."\n\nI\'m going to light mine. I want five kegs of oil, and the Pennant\'s got the lot, down at Tarpot. Don\'t let them tell you that it\'s fish.',
-    wait: 'Don\'t smoke.',
+    wait: 'Don\'t smoke. I\'m not joking. I had eyebrows.',
     done: 'That\'s the stuff. Four nights, if I\'m mean with it, and I was always mean with it.\n\nThey still look for her, you know. You see a ship come up past the Cape, in the dark, and her head comes round to where the light was. And she waits. And then there\'s that other one, over there, all pretty colours, and so she goes to that.',
     goals: [use('oil_keg', 5, 'Kegs of oil', 'tarpot')], pay: { gear: ['feet', 'hands'] },
   },

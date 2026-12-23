@@ -42,7 +42,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['pennant_hand', 'pennant_lampman'], share: 3 }, { who: ['pennant_gunner'], share: 2 }, { who: ['tarling'], share: 4, levels: [18, 19] }], every: 39,
   },
   bone_yard: {
-    name: 'The Bone Yard', blurb: 'Two hundred ships, ribs up. Every one has been emptied by somebody careful.', levels: [18, 19], at: by('skerrow_camp_4'), r: 185,
+    name: 'The Bone Yard', blurb: 'Two hundred ships, ribs up. Every one has been emptied by somebody careful.', levels: [18, 19], at: by('skerrow_camp_4', 'n', 30), r: 175,
     packs: [{ who: ['wrack_crab', 'crabling', 'crabling'], share: 2 }, { who: ['empty'], share: 3 }, { who: ['empty', 'empty'], share: 2 }, { who: ['conger'], share: 2, want: 'shore' }], every: 41,
   },
   salt_chapel: {
@@ -70,8 +70,8 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['empty', 'empty'], share: 3 }, { who: ['pallbearer'], share: 3 }, { who: ['keener', 'empty'], share: 3 }], every: 41,
   },
   far_ness: {
-    name: 'The Far Ness', blurb: 'The last of it. On a clear day one can see nothing at all, for sixty miles.', levels: [21, 22], at: by('skerrow_landmark_2', 'e', 370, { want: ['high', 'open'] }), r: 185,
-    packs: [{ who: ['ness_roc'], share: 2 }, { who: ['squall', 'squall'], share: 3 }, { who: ['ness_stag'], share: 2 }], every: 45,
+    name: 'The Far Ness', blurb: 'The last of it. On a clear day one can see nothing at all, for sixty miles.', levels: [21, 22], at: by('skerrow_landmark_2', 'e', 370, { want: ['flat', 'open'], within: 170 }), r: 185,
+    packs: [{ who: ['ness_roc'], share: 2 }, { who: ['squall', 'squall'], share: 3 }, { who: ['ness_stag'], share: 2 }], every: 37,
   },
   cape: {
     name: 'The Cape', blurb: 'The old light, out these eleven years. The gulls still go round it.', levels: [19, 21], at: by('skerrow_ruin_1'), r: 185,
@@ -129,15 +129,15 @@ export const CAMPS: readonly CampDraft[] = [
 export const NAMED: readonly NamedDraft[] = [
   { enemy: 'constant_heart', level: 17, area: 'wrack_line', look: 'wreck', at: by('wrack_line', { want: 'shore', within: 140 }) },
   { enemy: 'mr_lusk', level: 18, area: 'wreckers_beach', look: 'watch', guards: ['pennant_hand'] },
-  { enemy: 'late_thole', level: 19, area: 'salt_chapel', look: 'barrow' },
+  { enemy: 'late_thole', level: 19, area: 'salt_chapel', look: 'barrow', at: by('salt_chapel', 'e', 60, { want: 'flat', within: 70 }) },
   { enemy: 'mother_tongue', level: 19, area: 'needles', look: 'nest', at: by('needles') },
-  { enemy: 'uncle_hawser', level: 20, area: 'high_ling', look: [['rowboat', -4, 0, 1, 1.4], ['rowboat', 4, 1, 2, 1.4], ['log_pile', 0, -4], ['cart', 2, 5, 0.6]] },
+  { enemy: 'uncle_hawser', level: 20, area: 'high_ling', look: [['rowboat', -4, 0, 1, 1.4], ['rowboat', 4, 1, 2, 1.4], ['log_pile', 0, -4], ['cart', 2, 5, 0.6]], at: by('high_ling', { want: 'flat', within: 120 }) },
   { enemy: 'chief_mourner', level: 21, area: 'drowned_stair', look: 'shrine', at: by('drowned_stair') },
   { enemy: 'man_next_door', level: 21, area: 'blowhole', look: [['ruin_house', 0, -4], ['lamp_post', 3, 1], ['fence', -3, 2]], at: by('blowhole') },
   { enemy: 'wedding_gale', level: 21, area: 'glass_sands', look: [['market', -4, 0], ['market', 4, 1, 0.6], ['banner', 0, -4], ['banner', 3, -5]] },
   { enemy: 'the_gannet', level: 22, area: 'far_ness', look: 'nest', at: by('far_ness') },
-  { enemy: 'the_reverend', level: 17, area: 'goat_rigs', places: 4 },
-  { enemy: 'tuesday_conger', level: 19, area: 'bone_yard', places: 3 },
+  { enemy: 'the_reverend', level: 18, area: 'gull_camp', places: 3 },
+  { enemy: 'tuesday_conger', level: 18, area: 'wreckers_beach', places: 3 },
   { enemy: 'nobodys_lamp', level: 21, area: 'cape', places: 4 },
 ];
 

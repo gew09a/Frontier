@@ -27,7 +27,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
   jumper: {
     level: 16, name: 'Not the Brown', giver: 'perran',
     text: 'Will you get me some sea glass? The green sort. Not brown, brown\'s only beer. It\'s on the Wrack Line, and I\'m not allowed, because of the crabs.\n\nIt\'s for my dad. He\'s dead, he\'s been dead since I was a baby. He likes green. If I put things on the wall by the boats they\'re gone in the morning, and once there was a whistle.\n\nI need seven. I think he\'s doing a window.',
-    wait: 'Not the brown.',
+    wait: 'Not the brown. Brown\'s beer.',
     done: 'That\'s seven! This one\'s got a bubble in.\n\nMum says I\'m not to say "likes". I\'m to say "liked". And there\'s one come home now, in our back room, and she says that\'s him. He hasn\'t got the jumper, though. And I showed him the whistle, and he didn\'t know what it was for.',
     goals: [use('green_glass', 7, 'Green glass found', 'wrack_line')], pay: { gear: ['ring', 'neck'] },
   },
