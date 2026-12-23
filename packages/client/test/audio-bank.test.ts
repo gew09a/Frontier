@@ -21,7 +21,7 @@ describe('sound bank', () => {
       expect(m.seconds, `${n} length`).toBeGreaterThan(0.02);
       if (!def.loop) expect(Math.abs(d.at(-1)!), `${n} ends in silence`).toBeLessThan(0.0005);
     }
-  });
+  }, 240_000); // It renders all there are. On a busy machine that takes more than a minute.
 
   it('answers within a frame: hits speak in their first 12 ms', () => {
     for (const n of ['hit_armor', 'hit_flesh', 'hit_stone', 'shield_slam', 'shield_bash', 'bow_loose', 'arrow_hit', 'arcane_release', 'interrupt', 'slam', 'crit'] as const) {
