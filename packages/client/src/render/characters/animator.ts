@@ -1,4 +1,4 @@
-import type { School } from '@frontier/shared';
+import type { Doing, School } from '@frontier/shared';
 import type { CharacterAction } from '../../contracts.ts';
 import { applyClip, clipWeight, CONTACT, poseDelta, type Clip } from './clip.ts';
 import { CH, newPose, type Pose, type PoseSpec } from './channels.ts';
@@ -9,6 +9,7 @@ import { crawlerMotor } from './motors/crawler.ts';
 import { motorMore } from './motors/more.ts';
 import type { Motor } from './motors/motor.ts';
 import type { Rig, SkeletonInstance } from './rig.ts';
+import { pastimeClips } from './clips/pastimes.ts';
 import { sitting, type RideMotion } from './clips/ride.ts';
 import { wingedMotor } from './wings/motor.ts';
 import type { FlightStyle } from './wings/style.ts';
@@ -71,6 +72,8 @@ export interface Animator {
   stun(on: boolean): void;
   /** Carrying something heavy: stoop, short of breath. */
   burden(on: boolean): void;
+  /** Busy with something while nobody disturbs it, over and over; null: just stands there. */
+  busy(doing: Doing | null): void;
   /** Shorter, faster steps. The feet still never slide. */
   hurry(on: boolean): void;
   /** In the saddle: the pose, unless what is in the hands has one of its own (`AnimSet.saddle`), and what the mount is doing, read every frame. Null gets off again. */
@@ -114,6 +117,8 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
   let load = 0, loadOn = false, ridePose: Pose | null = null, rideOn: RideMotion | null = null;
   // Everybody starts at a different point, or a whole square would scratch its head at once.
   let fidget: Clip | null = null, fidgetT = 0, fidgetIn = (set.fidgets?.every ?? 0) * (0.2 + ((seed * 7) % 13) / 13), fidgetNo = seed % 5;
+  // Two of a pack do not chew in step.
+  let pastime: Clip | null = null, doing: Doing | null = null, pastT = ((seed * 11) % 17) / 17, pastW = 0;
   let ready = 0, readyTarget = 0, air = 0, stunW = 0, stunOn = false;
   let flinchT = 9, flinchSide = 1, flinchBack = 1, flinchAmp = 1;
   let landV = 0, landX = 0, wasGrounded = true, lastVy = 0;
@@ -189,6 +194,14 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
     combat(on) { readyTarget = on ? 1 : 0; },
     stun(on) { if (on !== stunOn) { stunOn = on; if (on) { action = null; transition(0.1); } } },
     burden(on) { loadOn = on; },
+    busy(next) {
+      if (next === doing) return;
+      // Out of the ground takes longer than up from the fire.
+      const from = doing;
+      doing = next; pastime = next ? pastimeClips(rig.spec)[next] ?? null : null;
+      if (pastime) { fidget = null; if (next === 'howl') pastT = 0; }
+      transition(from === 'buried' ? 1.15 : 0.5);
+    },
     hurry(on) { gait.step = on ? 0.7 : 1; },
     ride(pose, m) { if ((pose === null) !== (ridePose === null)) transition(0.25); ridePose = pose; rideOn = pose ? m ?? null : null; },
     get flight() { return 'flight' in motor ? (motor as unknown as { flight: RideMotion }).flight : null; },
@@ -237,7 +250,10 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
         deadLevel = 0;
         motor.breathe(pose, time, r);
         if (rideOn) sitting(pose, rideOn, time);
-        if (set.fidgets && !ridePose) {
+        if (pastime) {
+          pastT = (pastT + (dt * 1000) / pastime.dur) % 1; pastW = (1 - r) * (1 - gait.w);
+          if (pastW > 0.01) applyClip(pastime, pastT, pastW, 1, pose);
+        } else if (set.fidgets && !ridePose) {
           const calm = r < 0.05 && gait.w < 0.05 && !action && !castClip && !stunOn && !loadOn;
           if (fidget) {
             fidgetT += (dt * 1000) / fidget.dur;

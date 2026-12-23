@@ -25,7 +25,7 @@ import { evenly, wayBetween } from './ways.ts';
  * move the others.
  */
 export interface Place { row: PlaceRow; outline: Outline; hub: HubPlan | null }
-export interface RealmSpawn extends Spot { enemy: EnemyId; level: number; roam: number; /** Which group it stands in. */ camp: number; /** Null: open country. */ area: PlaceId | null; named?: boolean; respawnMs?: number; /** Its other places, for a rare one. */ haunts?: readonly Spot[]; /** Back and forth along this. */ route?: readonly Spot[] }
+export interface RealmSpawn extends Spot { enemy: EnemyId; level: number; roam: number; /** Which group it stands in. */ camp: number; /** Null: open country. */ area: PlaceId | null; named?: boolean; /** Lets people pass, and fights only when it is attacked. */ mild?: boolean; respawnMs?: number; /** Its other places, for a rare one. */ haunts?: readonly Spot[]; /** Back and forth along this. */ route?: readonly Spot[] }
 export interface PlacedThing extends Door { id: ThingId }
 export interface Clearing extends Spot { r: number }
 export interface SafeSpot extends Spot { r: number; town: boolean }

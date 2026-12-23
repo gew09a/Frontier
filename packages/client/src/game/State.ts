@@ -1,6 +1,6 @@
 import {
   AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
-  ON_FOOT, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type FindState, type ZoneDef, type ZoneId,
+  ON_FOOT, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type FindState, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, WarView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
@@ -27,6 +27,7 @@ export interface GameEntity extends ClientEntity {
   /** Fixtures: used up, as far as I am concerned. */
   spent: boolean;
   shownCarry: boolean;
+  shownDoing: Doing | null;
   /** The outfit the view has been told about; compared by reference. */
   shownGear: EntityFull['gear'];
   /** Foot touchdowns already turned into footsteps. */
@@ -306,7 +307,7 @@ export class GameState implements ClientState {
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null, seatedOn: null,
-      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownGear: undefined, footfalls: 0, poseDebt: 0,
+      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0,
     };
     e.y = full.alt ?? (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;

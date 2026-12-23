@@ -145,7 +145,17 @@ const NOTHING = intern(null), TALK = intern('talk'), WAYSTONE = intern('travel',
 /** Hounds: whose they are. The same object every time, because snapshots compare by reference. */
 const leads = new WeakMap<NpcEntity, Record<string, string | number | boolean | null>>();
 
-export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> {
+type Meta = Record<string, string | number | boolean | null>;
+const busy = new WeakMap<Meta, Map<string, Meta>>();
+/** The same, and what they are doing. The same object for the same answer, because snapshots compare by reference. */
+function busyWith(m: Meta, doing: string): Meta {
+  let all = busy.get(m); if (!all) busy.set(m, all = new Map());
+  let own = all.get(doing); if (!own) all.set(doing, own = { ...m, doing });
+  return own;
+}
+
+export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Meta { const m = metaFor(zone, p, e); return e.doing ? busyWith(m, e.doing) : m; }
+function metaFor(zone: Zone, p: PlayerEntity, e: NpcEntity): Meta {
   if (e.town) return townMeta(zone, p, e);
   if (e.hold) return holdMeta(zone, p, e);
   switch (e.role) {

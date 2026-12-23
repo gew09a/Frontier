@@ -1,0 +1,52 @@
+import type { EnemyDef } from './enemies.ts';
+
+/**
+ * What somebody does while nobody disturbs them. The server picks (sim/ai/pastime.ts) and says which in
+ * `meta.doing`; the client shows it (render/characters/clips/pastimes.ts). It never changes how anybody fights:
+ * whoever notices a player drops everything.
+ */
+export const DOINGS = ['graze', 'drink', 'dig', 'sleep', 'howl', 'feed', 'watch', 'sit', 'warm', 'chop', 'drill', 'fish', 'squabble', 'weave', 'sway', 'buried', 'sweep', 'hammer', 'talk', 'play'] as const;
+export type Doing = (typeof DOINGS)[number];
+export const isDoing = (v: unknown): v is Doing => typeof v === 'string' && (DOINGS as readonly string[]).includes(v);
+
+/**
+ * `toward`: which way they turn for it. To the others of their pack, to the water (and without water near it is
+ * not done at all), or together with their pack into one direction. Left out: as they stand.
+ */
+export interface Pastime { doing: Doing; /** How often compared with the others. */ often: number; /** Seconds. */ from: number; to: number; toward?: 'pack' | 'water' | 'drill' }
+
+export type LifeKind = 'grazer' | 'rooter' | 'pack' | 'loner' | 'camp' | 'mire' | 'digger' | 'spinner' | 'dead';
+export const PASTIMES: Readonly<Record<LifeKind, readonly Pastime[]>> = {
+  grazer: [{ doing: 'graze', often: 6, from: 7, to: 16 }, { doing: 'watch', often: 2, from: 3, to: 6 }, { doing: 'sleep', often: 1.5, from: 16, to: 34 }, { doing: 'drink', often: 5, from: 6, to: 11, toward: 'water' }],
+  rooter: [{ doing: 'graze', often: 5, from: 6, to: 13 }, { doing: 'dig', often: 4, from: 4, to: 9 }, { doing: 'sleep', often: 1.5, from: 16, to: 30 }, { doing: 'drink', often: 5, from: 6, to: 11, toward: 'water' }],
+  pack: [{ doing: 'watch', often: 3, from: 3, to: 7 }, { doing: 'sleep', often: 3, from: 14, to: 30 }, { doing: 'howl', often: 2, from: 5.2, to: 5.4 }, { doing: 'dig', often: 1.5, from: 3, to: 6 }, { doing: 'drink', often: 5, from: 6, to: 11, toward: 'water' }],
+  loner: [{ doing: 'graze', often: 3, from: 6, to: 12 }, { doing: 'dig', often: 3, from: 4, to: 9 }, { doing: 'sleep', often: 3, from: 18, to: 40 }, { doing: 'drink', often: 5, from: 6, to: 11, toward: 'water' }],
+  camp: [{ doing: 'sit', often: 4, from: 14, to: 30, toward: 'pack' }, { doing: 'warm', often: 2.5, from: 7, to: 15, toward: 'pack' }, { doing: 'drill', often: 2.5, from: 8, to: 16, toward: 'drill' }, { doing: 'chop', often: 2, from: 8, to: 15 }, { doing: 'talk', often: 2, from: 6, to: 12, toward: 'pack' }],
+  mire: [{ doing: 'fish', often: 8, from: 10, to: 22, toward: 'water' }, { doing: 'squabble', often: 3, from: 5, to: 9, toward: 'pack' }, { doing: 'sit', often: 2, from: 10, to: 20, toward: 'pack' }, { doing: 'dig', often: 2, from: 5, to: 9 }],
+  digger: [{ doing: 'chop', often: 6, from: 8, to: 18 }, { doing: 'squabble', often: 2, from: 5, to: 9, toward: 'pack' }, { doing: 'sit', often: 2, from: 10, to: 20, toward: 'pack' }],
+  spinner: [{ doing: 'weave', often: 5, from: 8, to: 18 }, { doing: 'sleep', often: 3, from: 12, to: 28 }],
+  dead: [{ doing: 'sway', often: 4, from: 7, to: 15 }, { doing: 'buried', often: 3, from: 600, to: 900 }],
+};
+/** By body: a wolf is a wolf in every country, whatever it is called there. Whoever is not listed only stands and looks about, as elementals do. */
+const KINDS: Readonly<Record<LifeKind, readonly string[]>> = {
+  grazer: ['ram', 'stag', 'elder_stag', 'mammoth'],
+  rooter: ['boar', 'giant_ape'],
+  pack: ['wolf', 'greymaw', 'snow_wolf', 'hyena', 'gloam_stalker', 'quillmane'],
+  loner: ['bear'],
+  camp: ['cutthroat', 'poacher', 'rusk', 'skirmisher', 'brute', 'cultist', 'host_levy', 'host_pike', 'host_ganger', 'host_firepot', 'host_crossbow', 'pirate_cutlass', 'pirate_gunner', 'pirate_captain', 'clan_raider', 'clan_seer', 'nomad_blade', 'nomad_archer', 'nomad_seer',
+    'hedge_strawman', 'hedge_slinger', 'veldt_lancer', 'veldt_archer', 'lizard_hunter', 'lizard_shaman', 'rime_hunter', 'rime_caller', 'cult_thrall', 'cult_blade', 'umbral_cultist', 'wyrmkin', 'wyrmkin_seer', 'ogre', 'ogre_shaman', 'hill_giant', 'frost_giant'],
+  mire: ['bogling', 'bogling_caller'],
+  digger: ['burrowkin', 'fusetosser'],
+  spinner: ['spinner', 'spiderling', 'silkmother'],
+  dead: ['skeleton', 'wight', 'drowned', 'drowned_monk', 'frost_dead', 'ghoul', 'revenant', 'bone_archer', 'bone_mage', 'embalmed'],
+};
+const kindOf = new Map<string, LifeKind>((Object.keys(KINDS) as LifeKind[]).flatMap((k) => KINDS[k].map((b): [string, LifeKind] => [b, k])));
+/** What sort of creature it is, by its body; undefined for whoever has no life of its own. */
+export const kindOfBody = (d: Pick<EnemyDef, 'id' | 'body'>): LifeKind | undefined => kindOf.get(d.body ?? d.id);
+const NONE: readonly Pastime[] = [];
+/** The great ones do not dig themselves in, and nobody finds a king asleep. */
+export function pastimesOf(d: Pick<EnemyDef, 'id' | 'body' | 'rank'>): readonly Pastime[] {
+  const k = kindOfBody(d);
+  if (!k) return NONE;
+  return d.rank === 'normal' ? PASTIMES[k] : PASTIMES[k].filter((p) => p.doing !== 'buried' && p.doing !== 'sleep');
+}
