@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { CLASSES, MAX_LEVEL, NODES, applyXp, mulberry32, nodeAt, resolveCollisions, starterGear, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { LoadedCharacter } from '../db/state.ts';
+import { guardArrival } from './combat/arrival.ts';
 import { recalcStats } from './combat/progression.ts';
 import { createPlayer, type PlayerEntity } from './entities.ts';
 import { isAiGround } from '../world/events.ts';
@@ -231,6 +232,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.self.res = Math.min(state.resource ?? CLASSES[c.classId].resource.start, p.self.mres);
   if (kept) p.outside = home && state.at ? { zone: home.def.id, ...state.at } : { zone: world.startZone.def.id, ...world.startZone.def.spawn };
   addEntity(zone, p);
+  guardArrival(zone, p);
   rejoinParty(world, p);
   zone.dungeon?.entered(p);
   claimRewards(zone, p, c.rewards ?? []);

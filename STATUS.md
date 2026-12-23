@@ -1,6 +1,6 @@
 # STATUS
 
-**M1 to M9 are done, M10 is playable with gaps (see PLAN.md).** Last full gate: `npm run verify` on 2026-12-22, 52 min on 2 CPU cores, with the new look and the starting zone in place. Eleven of sixteen parts were green at once. In the other five one check each failed:
+**M1 to M9 are done, M10 and M11 are playable with gaps (see PLAN.md).** Last full gate: `npm run verify` on 2026-12-22, 52 min on 2 CPU cores, with the new look and the starting zone in place. Eleven of sixteen parts were green at once. In the other five one check each failed:
 - a real one, fixed: an attack on a target running into cover was taken back at 200 ms round trip;
 - a drawing-speed limit missed by 1 % while something else ran on the machine;
 - three tests that did not know the new zone yet, or that the new look takes half a minute per picture without a graphics card.
@@ -27,6 +27,8 @@ All five parts' failures were run again on the final code and pass.
 **After his first flight (2026-12-23).** Enemies notice by level (`shared/src/aggro.ts`), follow for 50 m, 100 m in a fight, and come back after 3½ to 4 minutes instead of half a minute. Checked: 997 shared and server tests, of which seven had been written for the old numbers and were adapted; Briarvale's balance bands unchanged; the browser tests of M8, the ranger and the rules of fighting green. The world itself is being filled now: `docs/WAR.md`.
 
 **Briarvale, spread out (2026-12-23, noon).** 54 tales instead of 34, 21 named places instead of 12, all of them wanted by somebody; ground within 40 m of something a tale sends you to: 86 % instead of 58 %. Checked: all three classes play every tale to its end over real messages, balance bands unchanged, five of the six browser tests of M8 (the sixth only takes pictures).
+
+**The occupation (M11), 2026-12-23, afternoon.** 182 holds of the Host, all of them reachable on foot by a player; taking and losing them, supply, patrols, wagons, saving (migration 014). 230 finds in three countries (migration 015). A strand of quests about the Host in every written country. Ground within 130 m of a quest: 84 to 95 % in seven countries, 66 to 72 % in Jadewater and the Sunscar (was 38 to 91 %). Checked: 715 server tests, 1472 shared and client tests, 201 tests against PostgreSQL (three had failed: with the longer sight the training ground's packs jumped whoever arrived; they stand as they were placed again). Played in the browser: a toll gate and a camp, map, two strongholds and the Kiln from the ground and from the air. Not repeated in the browser: M1 to M7. Armies cannot walk to four holds; parties for those are only numbers.
 
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.

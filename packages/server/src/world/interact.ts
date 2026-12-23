@@ -8,7 +8,7 @@ import { burnEngine } from './siegeArmy.ts';
 import { completeQuest, elderBusiness, inReach, sendOffers } from './questGiver.ts';
 import { askStone } from './aldermark/ways.ts';
 import { townMeta, townTalk } from './settlements/counter.ts';
-import { finishHold, holdMeta, useHold } from './war/hands.ts';
+import { finishHold, gossip, holdMeta, useHold } from './war/hands.ts';
 import type { QuestEntry } from './types.ts';
 import { findMeta } from './finds/settle.ts';
 import { finishFind, meetFind } from './finds/meet.ts';
@@ -53,9 +53,9 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
     case 'find': return meetFind(zone, p, e, at);
     case 'fixture': zone.dungeon?.use(p, e, at); return;
     case 'merchant': case 'villager': case 'guard': {
-      const lines = SMALL_TALK[e.role];
+      const lines = SMALL_TALK[e.role], news = e.role === 'guard' ? null : gossip(zone, e.move.x, e.move.z, e.id + Math.floor(zone.now / 4000));
       e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
-      emitAt(zone, { e: 'say', id: e.id, text: lines[(e.id + Math.floor(zone.now / 4000)) % lines.length]! }, e.move.x, e.move.z, p.id);
+      emitAt(zone, { e: 'say', id: e.id, text: news ?? lines[(e.id + Math.floor(zone.now / 4000)) % lines.length]! }, e.move.x, e.move.z, p.id);
       return;
     }
     default: // scenery

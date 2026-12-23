@@ -34,6 +34,8 @@ export interface ZoneDef {
   spawn: { x: number; z: number; yaw: number };
   spawns: EnemySpawn[];
   height(x: number, z: number): number;
+  /** Its packs stand as close together as somebody meant them to be pulled: they notice what comes near, whatever its level. */
+  closePacks?: true;
   /** Rise over run a player can walk up. Left out: every slope there is. */
   climb?: number;
   /** Indoors: floors further apart than this are different storeys. Nobody sees, hits or notices anybody across. */
@@ -55,6 +57,7 @@ const HALF = 16;
 export const SANDBOX: ZoneDef = {
   id: 'sandbox',
   name: 'Proving Field',
+  closePacks: true,
   bounds: { minX: -HALF, maxX: HALF, minZ: -HALF, maxZ: HALF },
   colliders: [
     { k: 'circle', x: -6.5, z: 3.5, r: 1.15, h: 2.6, tag: 'boulder' },

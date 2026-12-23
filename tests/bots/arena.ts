@@ -47,7 +47,7 @@ export interface Arena {
 /** Level floor, no props, far from the spawn: nothing but the fight itself. */
 export function emptyField(spawns: EnemySpawn[], half = 80): ZoneDef {
   return {
-    ...SANDBOX, bounds: { minX: -half, maxX: half, minZ: -half, maxZ: half }, colliders: [], spawns,
+    ...SANDBOX, closePacks: undefined, bounds: { minX: -half, maxX: half, minZ: -half, maxZ: half }, colliders: [], spawns,
     spawn: { x: 0, z: half - 5, yaw: Math.PI }, height: () => 0,
   };
 }

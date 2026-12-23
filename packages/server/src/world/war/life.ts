@@ -1,4 +1,4 @@
-import { CELL_M, holdBuilt, holdLayout, resolveCollisions, type HoldDef, type InteractableId, type PersonDef } from '@frontier/shared';
+import { CELL_M, hashString, holdBuilt, holdLayout, resolveCollisions, type HoldDef, type InteractableId, type PersonDef } from '@frontier/shared';
 import { buildOn } from '../../sim/building.ts';
 import { createNpc } from '../../sim/entities.ts';
 import type { CellFigure, CellSpawn, LifeSource } from '../../sim/regions.ts';
@@ -16,11 +16,12 @@ export const holdSpawn = (s: object | null | undefined): HoldCellSpawn | null =>
 const SEEN_M = 330;
 const keyOf = (w: War, h: Hold): string => (settledOn(w, h) ? 'town' : `${h.s.owner}${h.s.strength}`);
 
-/** One a tick, the nearest first: laying out a fort takes some milliseconds. `now`: whatever it takes (dev, tests, a change under somebody's eyes). */
+/** At most one a tick, the nearest first: laying out a fort takes some milliseconds. A tenth of them is looked at each tick; from this far away nobody can tell. */
+const ROUNDS = 10;
 export function raiseHolds(w: War): void {
-  let next: Hold | null = null, best = SEEN_M;
+  let next: Hold | null = null, best = SEEN_M, i = w.zone.tick;
   for (const h of w.holds.values()) {
-    if (h.built === keyOf(w, h)) continue;
+    if (i++ % ROUNDS !== 0 || h.built === keyOf(w, h)) continue;
     for (const p of w.zone.players.values()) { const d = Math.hypot(p.move.x - h.def.x, p.move.z - h.def.z) - h.def.r; if (d < best) { best = d; next = h; } }
   }
   if (next) raiseHold(w, next);
@@ -48,6 +49,7 @@ const LINES: Readonly<Record<'prisoner' | 'worker' | 'guard' | 'warden' | 'merch
   merchant: ['Fresh out of a Host wagon. I am not asking what it was before.', 'I follow the trouble, at a distance. It buys well and it sells better.'],
 };
 const TITLES: Readonly<Record<string, string>> = { guard: 'Took Up a Pike', warden: 'Has the Say Here', merchant: 'Pedlar', prisoner: 'Prisoner of the Host', worker: 'Works Off a Debt' };
+const LATE: readonly Look[] = ['folk_farmer', 'folk_huntress', 'folk_smith', 'folk_trapper', 'folk_miner', 'folk_farmwife'];
 const made = new WeakMap<Hold, { spawns: Map<number, HoldCellSpawn[]>; figures: Map<number, CellFigure[]> }>();
 const cellKey = (x: number, z: number): number => Math.floor(x / CELL_M + 4096) * 8192 + Math.floor(z / CELL_M + 4096);
 const into = <T>(m: Map<number, T[]>, x: number, z: number, v: T): void => { const k = cellKey(x, z), l = m.get(k); if (l) l.push(v); else m.set(k, [v]); };
@@ -68,6 +70,12 @@ function sorted(w: War, h: Hold): { spawns: Map<number, HoldCellSpawn[]>; figure
   for (const p of l.people) {
     const job = JOB[p.kind], name = nameOfPerson(def.id, p.key), lines = LINES[host && job === 'prisoner' ? 'caged' : job], look = p.look as Look;
     put(p.key, job, 'person', name, p.x, p.z, p.yaw, p.look, { id: `hold_${job}` as PersonDef['id'], name, title: TITLES[job]!, look, area: 'larkwell', x: p.x, z: p.z, yaw: p.yaw, lines, ...(job === 'merchant' ? { vendor: 'peddler' as const } : {}) });
+  }
+  // Word gets round: with every step in strength two more have come, and stand where the road comes in.
+  const g = l.gates[0], post = g ?? { x: l.door.x, z: l.door.z, yaw: def.yaw };
+  if (!host) for (let k = 0; k < (h.s.strength - 1) * 2; k++) {
+    const side = (k % 2 ? 1 : -1) * (3.4 + (k >> 1) * 2.4), x = post.x + Math.cos(post.yaw) * side - Math.sin(post.yaw) * 2.5, z = post.z - Math.sin(post.yaw) * side - Math.cos(post.yaw) * 2.5, name = nameOfPerson(def.id, `late${k}`), look = LATE[(hashString(name) >>> 3) % LATE.length]!;
+    put(`late.${k}`, 'guard', 'person', name, x, z, post.yaw, look, { id: 'hold_guard' as PersonDef['id'], name, title: TITLES.guard!, look, area: 'larkwell', x, z, yaw: post.yaw, lines: LINES.guard });
   }
   const out = { spawns, figures };
   made.set(h, out);

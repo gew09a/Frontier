@@ -1,5 +1,5 @@
 import {
-  AREAS, AURAS, CLASSES, ENEMIES, HOLDS, HOLD_RULES, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
+  AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
   ON_FOOT, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type FindState, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, WarView, WorldView } from '../contracts.ts';
@@ -73,7 +73,7 @@ export const isHound = (def: string): boolean => def === 'hound' || def === 'hou
 const HOUND_SCALE = 0.86;
 
 /** The world begins with every hold in the Host's hands. */
-const PEACE: WarView = { holds: new Map(HOLDS.map((h) => [h.id, { id: h.id, owner: 'host', strength: HOLD_RULES[h.kind].start, at: 0 }])), marches: [], marchesAt: 0 };
+const PEACE: WarView = { holds: new Map(HOLDS.map((h) => [h.id, { id: h.id, owner: 'host', strength: startOf(h), at: 0 }])), marches: [], marchesAt: 0 };
 
 export class GameState implements ClientState {
   connected = false;
