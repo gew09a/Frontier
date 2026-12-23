@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, ENEMIES, HOLDS, breathes, contRoads, fedBy, hashString, holdDef, holdLayout, hostFor, mulberry32, partySize, planOf, regionAt, waterAt, waystoneAt, waystoneSites, type EnemyId, type HoldDef, type HoldId, type RegionId } from '@frontier/shared';
+import { BOOKS, CELL_M, ENEMIES, HOLDS, breathes, contRoads, fedBy, hashString, holdDef, holdLayout, hostFor, mulberry32, partySize, planOf, regionAt, waterAt, wayBetween, waystoneAt, waystoneSites, type EnemyId, type HoldDef, type HoldId, type RegionId } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { createEnemy, createNpc, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, removeEntity, type Zone } from '../../sim/zone.ts';
@@ -72,6 +72,13 @@ export function layColumns(w: War): void {
   const order = [...HOLDS].sort((a, b) => rank(a) - rank(b)), rest: { way: Way; hold: HoldDef }[] = [];
   for (const def of order) { const up = fedBy(def.id), way = supplyWay(def.id); if (!up || !way) continue; beats(way, quiet).forEach((b, k) => lay(b, up.id, def.id, def.kind === 'works' || (up.kind === 'kiln' && k % 2) ? 'wagon' : null)); }
   for (const road of contRoads()) for (const b of beats(measure(road.points.filter((_, i) => i % 3 === 0 || i === road.points.length - 1).map((p) => ({ x: p.x, z: p.z }))), quiet)) { const m = pointAt(b, b.length / 2), region = regionAt(m.x, m.z), hold = region && nearestOf(region, m.x, m.z); if (hold) rest.push({ way: b, hold }); }
+  // Where people really walk, from one waystone to the two next ones: a country without roads is watched as well.
+  const stones = waystoneSites().map((q) => ({ ...waystoneAt(q), region: q.region, id: q.id })), walked = new Set<string>();
+  for (const q of stones) for (const o of stones.filter((x) => x.region === q.region && x.id !== q.id).sort((c, d) => Math.hypot(c.x - q.x, c.z - q.z) - Math.hypot(d.x - q.x, d.z - q.z)).slice(0, 2)) {
+    const pair = [q.id, o.id].sort().join(); if (walked.has(pair)) continue; walked.add(pair);
+    const pts = wayBetween(q, o); if (pts.length < 2) continue;
+    for (const b of beats(measure(pts.map((p) => ({ x: p.x, z: p.z }))), quiet)) { const m = pointAt(b, b.length / 2), region = regionAt(m.x, m.z), hold = region && nearestOf(region, m.x, m.z); if (hold) rest.push({ way: b, hold }); }
+  }
   for (const r of rest) lay(r.way, r.hold.id, r.hold.id, null);
 }
 const rank = (d: HoldDef): number => (d.kind === 'works' ? 0 : d.kind === 'stronghold' ? 2 : 1);
