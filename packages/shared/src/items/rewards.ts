@@ -30,8 +30,12 @@ export function itemChoices(slot: RewardSlot, ilvl: number, rarity: Rarity, clas
     // Two staves that both hit harder are no choice.
     const what = profile?.id ?? base.id;
     if (used.has(what)) continue;
+    const item = rollItem(base.id, ilvl, rarity, mulberry32(hashString(`${key}:${base.id}:${profile?.id ?? ''}`)), `reward:${key}:${out.length}`, { classId, ...(profile ? { profile: profile.id } : {}), bind: rarity === 'common' ? 'none' : 'pickup' });
+    // Nor are two belts whose fractions came out the same. A plain sword and a plain axe are: they look different.
+    const same = JSON.stringify(item.stats);
+    if (profile && out.some((i) => JSON.stringify(i.stats) === same)) continue;
     used.add(what);
-    out.push(rollItem(base.id, ilvl, rarity, mulberry32(hashString(`${key}:${base.id}:${profile?.id ?? ''}`)), `reward:${key}:${out.length}`, { classId, ...(profile ? { profile: profile.id } : {}), bind: rarity === 'common' ? 'none' : 'pickup' }));
+    out.push(item);
   }
   return out;
 }
