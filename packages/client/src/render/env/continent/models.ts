@@ -68,7 +68,7 @@ export function createModels(): Models {
     if (mesh.instanceCount >= b.room) { b.room = Math.ceil(b.room * 1.7) + 16; mesh.setInstanceCount(b.room); }
     t.near = b.near[t.variant]!; t.far = b.far[t.variant]!; t.mesh = mesh; t.shown = 2;
     t.id = mesh.addInstance(t.far);
-    mesh.setColorAt(t.id, C.setScalar(t.shade));
+    mesh.setColorAt(t.id, C.setScalar(t.shade)); mesh.visible = true;
     pose(t, 1, 1, 0, 0); pick(t);
   };
   function* make(b: Batch): Steps<void> {
@@ -83,6 +83,8 @@ export function createModels(): Models {
     for (const g of near) { b.near.push(mesh.addGeometry(g)); g.dispose(); yield 0; }
     for (const g of far) { b.far.push(mesh.addGeometry(g)); g.dispose(); yield 0; }
     b.mesh = mesh; stats.vertices += verts; stats.kinds++;
+    // Drawn empty it would ask for a shader without the brightness of single things, and nobody ever needs that one again.
+    mesh.visible = false;
     object.add(mesh);
     for (const t of b.items) stand(b, t);
   }
