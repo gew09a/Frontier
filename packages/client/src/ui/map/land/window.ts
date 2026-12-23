@@ -11,6 +11,7 @@ import { REGION_N, type Chart } from './chart.ts';
 import { drawHold, drawWar } from '../../windows/war.ts';
 import { createHoldsLayer } from './holds.ts';
 import { createTownsLayer } from './settlements.ts';
+import { createFindsLayer } from './finds.ts';
 import { createDoings } from './doings.ts';
 import { createVisited } from './visited.ts';
 
@@ -58,6 +59,8 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   const war = createHoldsLayer(ui, sheet, fog, pins, (d) => { hold = d; shown = ''; });
   const goThere = (x: number, z: number): void => { cx = x; cz = z; k = Math.max(k, 0.3); moved = true; };
 
+  const finds = createFindsLayer(ui, pins);
+
   // ── The view: a point of the land in the middle, and how close one looks ──
   let k = 0.17, cx = 0, cz = 0, moved = true, chart: Chart | null = null, asked = false, stale = true, shown = '', hovered: RegionId | null = null;
   const marks: Mark[] = [], labels: Label[] = [];
@@ -83,6 +86,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     }
     towns.place(toX, toY, k, inside);
     war.place(toX, toY, k, inside, (r) => visited.has(r));
+    finds.place(toX, toY, k, inside);
   };
 
   let from: { x: number; y: number } | null = null;
@@ -164,6 +168,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       if (head) h('h3', 'mp__h', list, { text: head });
       for (const s of all) { const b = h('button', 'mp__row land__row', list, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${kind === 'landmark' ? iconClass('nd', 'wild') : MARKS[kind]![1]}`, b); div('mp__name', b, siteName(s)); b.addEventListener('click', () => { cx = s.x; cz = s.z; k = Math.max(k, 0.32); moved = true; }); }
     }
+    finds.count(list, id!);
     doings.places(list, id!);
   };
 
@@ -174,7 +179,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     div('mp__blurb', list, t.stage >= 3 ? 'The dashed line is how far its country goes. Click for its book.' : 'Click for its book.');
   };
 
-  for (const e of ['local:tales', 'local:places', 'local:ways', 'level'] as const) ui.on(e, () => { stale = true; });
+  for (const e of ['local:tales', 'local:places', 'local:ways', 'local:finds', 'level'] as const) ui.on(e, () => { stale = true; });
 
   let side_: RegionId | null = null;
   let turn = NaN, nextLook = 0, followed = tracking.followed, drawn: unknown = null, fought: unknown = null;
@@ -188,7 +193,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       if (stale) {
         stale = false; moved = true; shown = '';
         drawFog();
-        doings.redraw();
+        doings.redraw(); finds.redraw();
         for (const l of labels) { const known = visited.has(l.id), [lo, hi] = REGIONS[l.id].levels; l.el.classList.toggle('is-blank', !known); l.band.textContent = `${lo}–${hi}`; l.band.className = `land__levels con-${consider(lo, me.level)}`; }
         for (const m of marks) m.el.classList.toggle('is-known', state.ways.has(m.s.id));
       }

@@ -1,11 +1,15 @@
 import { contSites, nameSites, placeWaystone, raiseSites, setCellSource } from '../continent/index.ts';
+import { findCell } from '../finds/pieces.ts';
 import { structureColliders } from '../frontier/layout.ts';
 import { BOOKS } from './books.ts';
 import { realmCell } from './cell.ts';
 import { planOf } from './plan.ts';
 
 /** What stands in a cell, for feet and for eyes. Loading this module is all it takes. */
-setCellSource((cx, cz) => { const c = realmCell(cx, cz); return { scatter: c.scatter, colliders: structureColliders(c.structures) }; });
+setCellSource((cx, cz) => {
+  const c = realmCell(cx, cz), f = findCell(cx, cz), { clearings } = f;
+  return { scatter: clearings.length ? c.scatter.filter((t) => !clearings.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)) : c.scatter, colliders: structureColliders(f.structures.length ? [...c.structures, ...f.structures] : c.structures) };
+});
 // A hub's name is the name of the place it stands on. Half a mile south of a town is not that town.
 nameSites(Object.fromEntries(BOOKS.flatMap((b) => Object.values(b.draft.hubs).filter((h) => !h.at.dir && !h.at.toward).map((h) => [h.at.by, h.name]))));
 

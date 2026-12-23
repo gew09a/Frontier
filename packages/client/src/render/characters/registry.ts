@@ -36,6 +36,8 @@ const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   folk_reeve: Town.reeve, folk_sergeant: Town.sergeant, folk_knight: Town.knight, folk_magister: Town.magister, folk_huntress: Town.huntress, folk_smith: Town.smith, folk_armorer: Town.armorer, folk_innkeeper: Town.innkeeper, folk_grocer: Town.grocer, folk_priestess: Town.priestess, folk_child: Town.child,
   folk_farmer: Out.farmer, folk_farmwife: Out.farmwife, folk_trapper: Out.trapper, folk_fisher: Out.fisher, folk_miner: Out.miner, folk_warden: Out.warden, folk_corporal: Out.corporal, folk_monk: Out.monk, folk_peddler: Out.peddler, folk_carter: Out.carter,
   seed_sack: seedSack, lost_hen: lostHen, wolf_snare: wolfSnare, fishing_net: fishingNet, powder_keg: powderKeg, moonpetal, egg_sac: eggSac, stolen_crate: stolenCrate, restless_grave: restlessGrave,
+  /** Finds: what one sees is a building of the land; this is only there to be pressed F on. */
+  find: moonpetal,
   supply_crate: supplyCrate, storehouse_chest: storehouseChest, siege_engine: siegeEngine, war_standard: warStandard, war_tent: campTent, ember_brazier: campBrazier, waystone: travelStone, war_fire: warFire, war_wagon: warWagon,
   ...BEASTS, ...FIXTURE_BODIES, ...REALM_THINGS,
 };

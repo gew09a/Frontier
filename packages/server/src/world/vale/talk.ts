@@ -8,6 +8,7 @@ import { inReach } from '../questGiver.ts';
 import { personInReach } from './reach.ts';
 import { restAura } from '../settlements/counter.ts';
 import { beginDefence, beginEscort } from '../realm/scenes.ts';
+import { bringWord } from '../finds/meet.ts';
 import { askStone } from '../aldermark/ways.ts';
 import { abandonTale, acceptTale, advance, creditTalk, findTale, finishTale, openGoals, taleForThing, talesAt } from './tales.ts';
 import { closeShop, openShop } from './trade.ts';
@@ -32,7 +33,7 @@ export function talkTo(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
   if (!d) return;
   // They look up. One conversation at a time is all anybody sees, so it does not matter who came first.
   if (!d.board) e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
-  const said = creditTalk(p, d.id), wrongTrainer = d.trainer && !teaches(d, p.classId), text = said ?? (wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : smallTalk(p, d, zone.now));
+  const said = creditTalk(p, d.id) ?? bringWord(zone, p, d.id), wrongTrainer = d.trainer && !teaches(d, p.classId), text = said ?? (wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : smallTalk(p, d, zone.now));
   p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, tales: talesAt(p, d.id), services: servicesOf(zone, p, d) });
 }
 

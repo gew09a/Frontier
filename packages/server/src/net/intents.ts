@@ -45,6 +45,7 @@ const HANDLERS: Handlers = {
   bank: act,
   respawn: act,
   way: act,
+  find: act,
   civic: act,
   talents: act,
   respec: act,
