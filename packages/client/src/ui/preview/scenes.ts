@@ -4,6 +4,7 @@ import type { Fake } from './fake.ts';
 import { FRONTIER_SCENES } from './frontierScenes.ts';
 import { LAND_SCENES } from './landScenes.ts';
 import { SIEGE_SCENES } from './siegeScenes.ts';
+import { TOWN_SCENES } from './townScenes.ts';
 import { VALE_SCENES } from './valeScenes.ts';
 
 /** `at` runs a step a while after mounting; `freeze` is when the picture should be taken. */
@@ -29,6 +30,7 @@ export const SCENES: Record<string, Scene> = {
   ...LAND_SCENES,
   ...SIEGE_SCENES,
   ...VALE_SCENES,
+  ...TOWN_SCENES,
   /** Nothing going on: how quiet is quiet? */
   idle: { freeze: 5200, run(f) {
     f.player('warrior', 1); f.state.self.combat = false; f.state.self.auto = false; f.state.self.res = 0;

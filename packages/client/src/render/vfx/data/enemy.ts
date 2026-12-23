@@ -1,3 +1,4 @@
+import { ENEMIES } from '@frontier/shared';
 import type { Seq } from '../core/stage.ts';
 import type { AbilityFx } from './types.ts';
 import { VALE_SWING } from './vale.ts';

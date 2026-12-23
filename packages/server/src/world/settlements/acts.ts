@@ -1,5 +1,6 @@
 import { coinText, type CivicAct } from '@frontier/shared';
 import {
+  aThing,
   BUILDINGS, CHARTER_COST, CHARTER_POINTS, COPPER_PER_POINT, HELPER_STANDING, MOST_GIVEN_POINTS, MOST_HELPERS, MOST_TREASURY, SALVAGE, STAGE_DEFS, TOP_TAX, TRACKS, canBuild, canClaim, canFound, canStudy, fitBuildings, incomeOf, sayOf, studyCost, tidyTownName, townNameProblem, upkeepOf,
   DAY_MS, type SettlementState,
 } from '@frontier/shared/settlements';
@@ -112,7 +113,7 @@ function govern(w: Towns, p: PlayerEntity, act: Governing): void {
       const def = BUILDINGS[act.kind], whole = def.minutes * 60_000;
       s.treasury -= def.cost;
       s.works = [...s.works, { kind: def.id, lot: r.lot!, left: whole, whole }];
-      note(w, t, `${p.name} has ordered a ${def.name.toLowerCase()}.`);
+      note(w, t, `${p.name} has ordered ${aThing(def.name)}.`);
       return touch(w, t);
     }
     case 'mend': {

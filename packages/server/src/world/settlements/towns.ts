@@ -1,5 +1,6 @@
 import { hashString, regionAt } from '@frontier/shared';
 import {
+  aThing,
   DAY_MS, advanceWorks, awayFrom, credit, decay, fitBuildings, foundingSites, handsOf, nameFor, neighboursOf, newSettlement, peopleBuild, seatAt, settleAccounts, setStage, stageDef, stageName, surveyCountry,
   townNameLook, worthOf, BUILDINGS, WORK_PER_POINT_MS, ABSENT_DAYS, WARN_ABSENT_DAYS, SHUT_DAYS, TRACKS, isOpen,
   type ActivityKind, type Seat, type SettlementState, type Stage,
@@ -127,7 +128,7 @@ const FIRST: Readonly<Partial<Record<Stage, string>>> = { 1: 'Somebody has lit a
 /** It has reached a new stage: news, and what the people build by themselves. */
 export function grown(w: Towns, t: Town, to: Stage): void {
   const { s } = t;
-  for (const kind of peopleBuild(s)) note(w, t, `The people have built a ${BUILDINGS[kind].name.toLowerCase()}.`);
+  for (const kind of peopleBuild(s)) note(w, t, `The people have built ${aThing(BUILDINGS[kind].name)}.`);
   fitBuildings(s);
   const text = to <= 2 ? `${FIRST[to]} ${s.name}.` : `${s.name} has become ${stageDef(to).a}.`;
   note(w, t, text);

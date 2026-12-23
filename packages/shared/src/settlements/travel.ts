@@ -5,7 +5,8 @@ import { CONTINENT_BOUNDS, contHeight, contRoadDistance, theLand, waterAt } from
  * a river, not at all over a ridge. Nothing here is ever a circle, and distances between places count the same way.
  */
 const B = CONTINENT_BOUNDS;
-const enum Kind { Unknown, Land, Road, Ford, Deep }
+/** No enum: the planter's thread reads these files without a compiler. */
+const Kind = { Unknown: 0, Land: 1, Road: 2, Ford: 3, Deep: 4 } as const;
 /** Metres of easy going that a metre of this ground is worth. */
 const EFFORT: readonly number[] = [1, 1, 0.65, 2.2, 7];
 /** Climbing: nothing up to a tenth, then steeply more. Beyond a wall of rock nobody walks at all. */

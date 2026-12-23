@@ -111,7 +111,11 @@ function* planSteps(s: PlanSeat): Generator<undefined, TownPlan> {
     }
     if (phase === 5 || phase === 6) { const r = ringAround(net, lots.list, phase, rings[0] ?? null); if (r) rings.push(r); yield; }
   }
-  const all = lengths(net.streets, lots.list);
+  // Nobody moves in where the wall runs past the front door.
+  const walls = rings.map((r) => ({ from: r.from, points: [...r.runs.flatMap((w) => evenly(w, 2).map((q) => ({ ...q, r: 3.2 }))), ...r.towers.map((t) => ({ x: t.x, z: t.z, r: 4.6 }))] }));
+  const shutIn = (l: Lot): boolean => { const f = inFront(l); return walls.some((w) => w.from <= l.from && w.points.some((q) => Math.hypot(q.x - f.x, q.z - f.z) < q.r)); };
+  const list = lots.list.filter((l) => (l.kind !== 'house' && l.kind !== 'wide' && l.kind !== 'long') || !shutIn(l));
+  const all = lengths(net.streets, list);
   // A lane on which nobody ever came to live was never more than an idea.
   const streets = net.streets.filter((st) => all.get(st)![7]! > 0), shown = new Map(streets.map((st) => [st, all.get(st)!]));
   for (const st of streets) if (st.kind !== 'road') st.bridges = overWater(st);
@@ -121,16 +125,19 @@ function* planSteps(s: PlanSeat): Generator<undefined, TownPlan> {
   for (const st of streets) for (const p of evenly(st.points, 3)) later.add({ ...p, half: st.half, from: Math.max(st.from, shown.get(st)!.findIndex((m) => m > 0)) }, p.x, p.z, 12);
   const busy = (r: Rect): number => {
     let until = 9;
-    for (const l of lots.list) if (l.from < until && overlaps(l, r, 1.5)) until = l.from;
+    for (const l of list) if (l.from < until && overlaps(l, r, 1.5)) until = l.from;
     for (const p of later.near(r.x, r.z)) if (p.from < until) { const c = Math.cos(r.yaw), sn = Math.sin(r.yaw), dx = p.x - r.x, dz = p.z - r.z; if (Math.abs(dx * c - dz * sn) < r.hx + p.half + 0.8 && Math.abs(dx * sn + dz * c) < r.hz + p.half + 0.8) until = p.from; }
     for (const ring of rings) if (ring.from < until && ring.line.some((p) => Math.hypot(p.x - r.x, p.z - r.z) < Math.hypot(r.hx, r.hz) + 3)) until = ring.from;
     return until;
   };
   const wild = mulberry32(hashString(`${s.id}:fields`)), noise: number[] = [];
   const fields = patches(g, centre, (k) => { while (noise.length <= k) noise.push(wild()); return noise[k]!; }, busy);
-  const radius = [0, 0, 0, 0, 0, 0, 0, 0].map((_, st) => Math.max(st > 0 ? 16 : 0, ...lots.list.filter((l) => l.from <= st).map((l) => Math.hypot(l.x - centre.x, l.z - centre.z) + Math.hypot(l.hx, l.hz))));
-  return { id: s.id, centre, square, greens, streets, lots: lots.list, rings, shore, patches: fields, radius, shown };
+  const radius = [0, 0, 0, 0, 0, 0, 0, 0].map((_, st) => Math.max(st > 0 ? 16 : 0, ...list.filter((l) => l.from <= st).map((l) => Math.hypot(l.x - centre.x, l.z - centre.z) + Math.hypot(l.hx, l.hz))));
+  return { id: s.id, centre, square, greens, streets, lots: list, rings, shore, patches: fields, radius, shown };
 }
+
+/** A step outside the door. */
+const inFront = (l: Rect): Pt => ({ x: l.x + Math.sin(l.yaw) * (l.hz + 1), z: l.z + Math.cos(l.yaw) * (l.hz + 1) });
 
 /** Is there room for a house or two around this spot? */
 function roomy(net: Net, i: number): boolean {

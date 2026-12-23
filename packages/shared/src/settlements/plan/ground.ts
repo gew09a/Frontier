@@ -5,7 +5,8 @@ export const STEP = 4;
 export const HALF = 248;
 const N = (HALF * 2) / STEP + 1;
 
-export const enum Wet { Dry = 0, /** A stream or a wet foot: streets cross it on a bridge. */ Shallow = 1, Deep = 2 }
+/** Shallow: a stream or a wet foot, streets cross it on a bridge. No enum: the planter's thread reads these files without a compiler. */
+export const Wet = { Dry: 0, Shallow: 1, Deep: 2 } as const;
 export interface Ground {
   readonly cx: number; readonly cz: number; readonly n: number;
   /** Row by row. Under water: the bed. */

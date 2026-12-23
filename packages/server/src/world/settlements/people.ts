@@ -97,6 +97,8 @@ export const townLife = (w: Towns): LifeSource => ({
     return figures.length ? { figures } : null;
   },
   // Nothing wild comes out of the ground between the houses.
+  // Nor does anybody camp there, whoever has put them down before there was a town.
+  home: (x, z) => { for (const t of w.all.values()) if (t.layout && t.s.stage >= 2 && Math.hypot(t.layout.plan.centre.x - x, t.layout.plan.centre.z - z) < t.layout.radius + 4) return true; return false; },
   owns: (x, z) => { for (const t of w.all.values()) if (t.layout && Math.hypot(t.s.x - x, t.s.z - z) < t.layout.radius + 30) return true; return false; },
 });
 

@@ -50,4 +50,6 @@ const list: readonly BuildingDef[] = [
   def('spire', 'Great Spire', 'l', 'grand_spire', 7, 900_000, 300, 3_500, 'Seen from half the Aldermark. Its country reaches a fifth further.', { needs: 'seat' }),
 ];
 export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = Object.fromEntries(list.map((b) => [b.id, b])) as Record<BuildingId, BuildingDef>;
+/** "an inn", in the middle of a sentence. */
+export const aThing = (name: string): string => `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name.toLowerCase()}`;
 export const BUILDING_IDS = list.map((b) => b.id);
