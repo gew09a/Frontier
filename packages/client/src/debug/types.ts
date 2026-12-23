@@ -94,7 +94,9 @@ export interface GameDebug {
   respawn(): void;
   look(yaw: number, pitch?: number): void;
   /** World-space direction that replaces the keyboard; (0, 0) hands control back. */
-  setMove(dx: number, dz: number): void;
+  setMove(dx: number, dz: number, up?: number, fast?: boolean): void;
+  /** Up on the flying mount, or down from it. */
+  fly(on?: boolean): void;
   readonly frozen: boolean;
   /**
    * Hold the picture on the frame that shows the next event of this kind that involves me

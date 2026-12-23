@@ -20,6 +20,8 @@ const TURN_MAX_WALK = 6.5;
 const TURN_MAX_IDLE = 2.4;
 const TURN_MAX_COMBAT = 11;
 
+const ELBOWS_EVERY_TICKS = 5;
+
 const cmd: MoveCommand = { seq: 0, mx: 0, mz: 0, yaw: 0, jump: false };
 const near: Entity[] = [];
 const push = { x: 0, z: 0 };
@@ -57,7 +59,7 @@ function turnToward(current: number, target: number, max: number): number {
  * Turns AI wishes into motion through the shared stepMovement, so enemies get the same collision,
  * gravity and dash behaviour as players (Lunge in M2 is just startDash on `e.move`).
  */
-export const runEnemyMotion = (zone: Zone): void => forEach(zone, zone.enemies, 'moving', moveEnemy);
+export const runEnemyMotion = (zone: Zone): void => forEach(zone, zone.awake, 'moving', moveEnemy);
 
 function moveEnemy(zone: Zone, e: EnemyEntity): void {
   if (isAsleep(zone, e)) return;
@@ -78,7 +80,10 @@ function moveEnemy(zone: Zone, e: EnemyEntity): void {
   const step = (wantPace > ai.pace ? (calm ? PACE_ACCEL : PACE_ACCEL_COMBAT) : PACE_DECEL) * DT;
   ai.pace += Math.max(-step, Math.min(step, wantPace - ai.pace));
 
-  if (e.state === 'dead') { push.x = 0; push.z = 0; } else separation(zone, e);
+  if (e.state === 'dead') { push.x = 0; push.z = 0; }
+  // On the continent whoever stands about looks round for elbows only now and then; the last shove holds until the next look.
+  else if (zone.life && calm && !walking && (zone.tick + e.id) % ELBOWS_EVERY_TICKS !== 0) { push.x = e.pushX; push.z = e.pushZ; }
+  else { separation(zone, e); e.pushX = push.x; e.pushZ = push.z; }
   let vx = ai.wishX * ai.pace * full, vz = ai.wishZ * ai.pace * full;
   if (speed > 0) { vx += push.x * SEPARATION_SPEED; vz += push.z * SEPARATION_SPEED; }
 

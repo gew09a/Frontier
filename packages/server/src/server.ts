@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
-import { BRIARVALE, FRONTIER, SANDBOX, type ZoneDef } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, landInstalled, type ZoneDef } from '@frontier/shared';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
 import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
@@ -17,6 +17,8 @@ import { serveStatic } from './http/static.ts';
 import { createGateway } from './net/gateway.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
+import { startPlanter } from './world/aldermark/planter.ts';
+import { installRealLand } from './world/land.ts';
 import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts';
 
 export interface StartOptions extends Partial<Omit<ServerConfig, 'dm'>> {
@@ -71,7 +73,11 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const persistence = config.ephemeral ? null
     : await openPersistence({ databaseUrl: config.databaseUrl!, autoMigrate: config.autoMigrate, giveUpMs: config.dbDownLimitMs, saveEveryMs: opts.saveEveryMs, flushCountersMs: opts.flushCountersMs, log });
   let closing: Promise<string[]> | undefined;
-  const zones = opts.zones ?? [SANDBOX, FRONTIER, BRIARVALE];
+  const zones = opts.zones ?? [SANDBOX, FRONTIER, BRIARVALE, CONTINENT];
+  // Everything on the continent hangs on the ground, so that comes first.
+  const onLand = zones.some((z) => z.id === 'continent');
+  if (onLand && !landInstalled()) installRealLand();
+  const dismissPlanter = onLand ? startPlanter(log) : () => {};
   // Without anybody saying so: the frontier for real characters, the training ground where nothing is saved.
   const start = config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
   const world = createWorld(zones, opts.seed ?? Date.now(), startedAt, {
@@ -163,6 +169,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     clearInterval(watchdog);
     dm?.stop();
     loop.stop();
+    dismissPlanter();
     // Everyone leaves first, which hands their final state to the saver; then we wait for it.
     const sockets = gateway.close();
     if (world.living) saveAll(world.living);

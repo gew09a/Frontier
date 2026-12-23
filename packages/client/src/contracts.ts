@@ -3,7 +3,7 @@
  * its neighbours, so rendering, UI, audio and netcode can evolve independently.
  */
 import type * as THREE from 'three';
-import type { Ability, ActionBar, Build, Talents, AreaId, MobAffix, PersonId, Service, TaleOffer, VendorId, WireTale,
+import type { Ability, ActionBar, Build, Talents, AreaId, MobAffix, MoveMode, PersonId, Service, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId,
 } from '@frontier/shared';
 
@@ -21,6 +21,10 @@ export interface ClientEntity {
   /** Rendered horizontal speed (m/s) and velocity direction, for locomotion. */
   speed: number; vx: number; vz: number;
   grounded: boolean;
+  /** On foot, swimming or flying. Left out: on foot. */
+  readonly mode?: MoveMode;
+  /** Body of what it rides, or null. */
+  readonly mount?: string | null;
   hp: number; maxHp: number;
   state: EntityState;
   target: number | null;
@@ -90,6 +94,8 @@ export interface ClientState {
   readonly area: AreaId | null;
   /** Areas I have been to. */
   readonly seen: ReadonlySet<AreaId>;
+  /** Waystones of the continent I have touched, by site id. */
+  readonly ways: ReadonlySet<string>;
   /** null while no merchant is serving me. */
   readonly shop: ShopView | null;
   /** Entity id of the trainer who is teaching me; null while none is. Lessons are shared data, what I know is self.known. */
@@ -143,6 +149,10 @@ export interface Intents {
   train(abil: string): void;
   /** Eat or drink. */
   useGood(id: string): void;
+  /** From the waystone I stand at to another one I know. */
+  way(to: string): void;
+  /** Dev: up on a mount, or down from it; without `on` the other way round from now. */
+  fly(on?: boolean): void;
   respawn(): void;
   chat(text: string): void;
   dev(cmd: import('@frontier/shared').DevCommand): void;
@@ -186,6 +196,8 @@ export type ClientEvent =
   | { e: 'local:trainer' }
   /** state.seen has been replaced. */
   | { e: 'local:places' }
+  /** state.ways has been replaced. `open`: I am asking a waystone to take me somewhere. */
+  | { e: 'local:ways'; open: { npc: number; here: string } | null }
   /** A place on the bar with something to eat or drink in it was used. */
   | { e: 'local:useGood'; entry: string }
   /** state.build has been replaced: something learned, forgotten or grown. */

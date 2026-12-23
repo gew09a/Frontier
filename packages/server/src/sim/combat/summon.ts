@@ -23,5 +23,5 @@ export function summon(zone: Zone, by: EnemyEntity, enemy: string, count: number
 }
 
 export function dismissSummons(zone: Zone, by: EnemyEntity): void {
-  for (const e of [...zone.enemies.values()]) if (e.summoner === by.id && e.state !== 'dead') removeEntity(zone, e.id);
+  for (const e of [...zone.awake.values()]) if (e.summoner === by.id && e.state !== 'dead') removeEntity(zone, e.id);
 }

@@ -52,6 +52,8 @@ export interface LivingWorld {
   announcements: ServerMsg[];
   /** Is there a sandbox to travel to? */
   travel: boolean;
+  /** Is there a continent to go back to? */
+  continent: boolean;
   /** Changed since the last save, and the players whose rewards belong with it. */
   dirty: Set<NodeId>;
   dirtyPlayers: Set<string>;
@@ -75,6 +77,7 @@ export interface LivingOptions {
   snapshot?: WorldSnapshot | null;
   dayMs: number;
   travel: boolean;
+  continent?: boolean;
   /** Defaults to the frontier alone. */
   zones?: () => Iterable<Zone>;
 }
@@ -90,7 +93,7 @@ export function createLiving(zone: Zone, o: LivingOptions): LivingWorld {
   for (const row of o.snapshot?.nodes ?? []) states[row.id] = { ...row };
   const w: LivingWorld = {
     zone, states, rehearsal: false, war: createWar(o.snapshot), zones: o.zones ?? (() => [zone]), day: o.snapshot?.day ?? 0, dayMs: o.snapshot?.dayMs ?? o.dayMs, pace: { configured: o.dayMs, set: o.snapshot?.dayMs ?? null }, clockMs: o.snapshot?.clockMs ?? 0, store: o.store ?? FORGETFUL_STORE,
-    shapes: {}, colliders: {}, people: {}, commanderDownUntil: {}, version: 1, announcements: [], travel: o.travel,
+    shapes: {}, colliders: {}, people: {}, commanderDownUntil: {}, version: 1, announcements: [], travel: o.travel, continent: o.continent ?? false,
     dirty: new Set(), dirtyPlayers: new Set(), saveSoon: false, told: new Map(), tellSoon: false,
     lastAt: zone.now, tellAt: 0, saveAt: 0, driftAt: zone.now + DRIFT_EVERY_MS, cappedAt: {}, beforeScene: new Map(),
   };
