@@ -88,8 +88,10 @@ const PLAYS: readonly (readonly [string, ClassId, TreeId, Play])[] = [
   }],
   ['talents learned and a bar laid out come back from the server as they were sent', 'warrior', 'bulwark', async (p, rtt) => {
     const { intents, state } = p.core;
-    p.dev({ k: 'respec' });
+    // Nobody learns anything in the middle of a fight.
+    p.dev({ k: 'resetZone' }); p.dev({ k: 'teleport', x: 0, z: 22 }); p.dev({ k: 'respec' });
     await p.run(200 + rtt);
+    await p.until('peace', () => !state.self!.combat, 9000);
     expect(state.build!.talents).toEqual({});
     const want = fillTree(TREES.warrior[2]!, talentPoints(50));
     intents.learnTalents(want);
@@ -113,7 +115,7 @@ const PLAYS: readonly (readonly [string, ClassId, TreeId, Play])[] = [
 
 describe('talents, client and server', () => {
   it.concurrent.each([0, 140].flatMap((rtt) => PLAYS.map(([name, c, tree, play]) => [name, rtt, c, tree, play] as const)))('%s (%d ms)', async (_name, rtt, classId, tree, play) => {
-    const server = await startServer(rtt, rtt > 0 ? 6 : 0), p = await join(server, classId, `Talent ${tree}`);
+    const server = await startServer(rtt, rtt > 0 ? 6 : 0), p = await join(server, classId, `Try ${classId}`);
     try {
       await begin(p, tree, rtt);
       await play(p, rtt);

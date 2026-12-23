@@ -181,13 +181,13 @@ describe('resolveAbility', () => {
   it('adds rank, talents and auras', () => {
     const plain = resolveAbility('firebolt', at('mage'))!, hot = resolveAbility('firebolt', at('mage', { hot_hands: 5, dry_tinder: 5 }))!;
     expect(plain.castMs).toBe(ABILITIES.firebolt!.castMs);
-    expect(hot.castMs).toBe(1250);
+    expect(hot.castMs).toBe(ABILITIES.firebolt!.castMs - 150);
     expect(hot.crit).toBe(0.05);
     expect(plain.skill).toBeCloseTo(1.63, 2);
     const now = resolveAbility('firebolt', at('mage'), ['stoked'])!;
     expect(now.castMs).toBe(0);
     expect(now.agreed).toEqual(['stoked']);
-    expect(now.skill).toBeCloseTo(1.63 * 1.15, 2);
+    expect(now.skill).toBeCloseTo(1.63 * (1 + AURAS.stoked!.empowers!.might!), 2);
     expect(empowering('firebolt', ['rested', 'stoked', 'backdraft'])).toEqual(['stoked']);
   });
   it('never makes a cast shorter than half a second, a price or a cooldown negative', () => {

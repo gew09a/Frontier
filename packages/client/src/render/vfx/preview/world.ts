@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {
   ABILITIES, AURAS, CLASSES, ENEMIES, ENEMY_ABILITIES, FIELDS, SANDBOX, collisionForZone, insideShape,
-  type AbilityDef, type ClassId, type EnemyAbilityDef, type EnemyId, type EntityFull, type EntityState, type GameEvent, type School, type WireAura, type WireCast,
+  type AbilityDef, type ClassId, type Effect, type EnemyAbilityDef, type EnemyId, type EntityFull, type EntityState, type GameEvent, type School, type WireAura, type WireCast,
 } from '@frontier/shared';
 import type { CharacterAction, ClientEntity, ClientSettings, ClientState, GameContext, GameModule, Intents, PredictedCast } from '../../../contracts.ts';
 import { createEventBus } from '../../../game/EventBus.ts';
@@ -134,7 +134,7 @@ export function createFakeWorld(scene: THREE.Scene, camera: THREE.PerspectiveCam
   const lay = (field: string, def: AbilityDef, src: Actor, target: Actor | null): void => {
     const f = FIELDS[field]!, id = nextId++, at = f.trap || f.for === 'allies' || !target ? { x: src.x, z: src.z } : { x: target.x, z: target.z };
     const near = (): Actor[] => [...entities.values()].filter((e) => (e.kind === 'enemy' || e.kind === 'player') && e.hostile === (f.for === 'foes') && Math.hypot(e.x - at.x, e.z - at.z) < f.r + 0.4);
-    const strike = (effects: AbilityDef['effects'], v: Actor): void => { for (const x of effects) if (x.t === 'damage') hurt(src, v, def.id, f.school); else if (x.t === 'heal') emit({ e: 'heal', src: src.id, dst: v.id, abil: def.id, amt: 30, over: 0, crit: false, kind: 'direct' }); else if (x.t === 'aura') aura(v, src, x.aura, AURAS[x.aura]!.durationMs); };
+    const strike = (effects: readonly Effect[], v: Actor): void => { for (const x of effects) if (x.t === 'damage') hurt(src, v, def.id, f.school); else if (x.t === 'heal') emit({ e: 'heal', src: src.id, dst: v.id, abil: def.id, amt: 30, over: 0, crit: false, kind: 'direct' }); else if (x.t === 'aura') aura(v, src, x.aura, AURAS[x.aura]!.durationMs); };
     emit({ e: 'field', id, src: src.id, field, x: at.x, z: at.z, r: f.r, start: now, end: now + f.ms });
     if (f.trap) { const watch = (): void => { const v = near()[0]; if (!v) { after(50, watch); return; } emit({ e: 'fieldStop', id, sprung: true }); strike(f.effects, v); }; after(f.trap.armMs, watch); return; }
     for (let t = f.everyMs; t <= f.ms; t += f.everyMs) after(t, () => { for (const v of near()) strike(f.effects, v); });

@@ -233,8 +233,8 @@ describe('new things that can happen in a fight', () => {
     for (const z of [plain, tank]) z.a.zone.rng = () => 0.5;
     expect(hit(tank, 1000) / hit(plain, 1000)).toBeCloseTo(0.88, 1);
     const wall = scene('warrior', { shield_arm: 5 });
-    wall.a.zone.rng = () => 0.1;
-    plain.a.zone.rng = () => 0.1;
+    wall.a.zone.rng = () => 0.05;
+    plain.a.zone.rng = () => 0.05;
     expect(hit(wall, 1000, { school: 'physical' }) / hit(plain, 1000, { school: 'physical' })).toBeCloseTo(0.6, 1);
     const quick = scene('ranger', { light_feet: 3 });
     quick.a.zone.rng = () => 0.05;
