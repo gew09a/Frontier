@@ -1,7 +1,7 @@
 import type { AbilityDraft, EnemyDraft } from "../../draft.ts";
 
 /**
- * Who one meets under Old Mother. Half of them lived inside her until she was stopped, and are only looking for
+ * Who one meets round Old Mother. Half of them lived inside her while she was full, and are only looking for
  * somewhere warm. The other half are paid.
  */
 const ASH = "#8d8780", SLATE = "#4d5561", SULPHUR = "#d8c04a", GLASS = "#7fb8a0", RUST = "#9a5a3a", COLD = "#6f7f8f";
@@ -20,51 +20,51 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   salamander: { name: "Salamander", kind: "fighter", level: 43, body: "salamander", abilities: ["e_fire_breath", "e_lunge"], school: "fire", hide: "leather", carries: "salamander" },
   hearth_fat: { name: "Hearth-Fat Salamander", kind: "brute", rank: "elite", level: 44, body: "salamander", scale: 1.55, tint: ["#c84a2a", 0.35], abilities: ["e_fire_breath", "e_sweep_round", "cinderlands:spill"], school: "fire", hide: "stone", carries: "salamander" },
   // ── Glass and stone ──
-  glassback: { name: "Glassback", kind: "fighter", level: 41, body: "scorpion", tint: [GLASS, 0.6], abilities: ["e_venom_bite", "cinderlands:splinters"], hide: "stone", carries: "glass" },
-  pane_sister: { name: "Pane Sister", kind: "caster", level: 41, body: "bone_mage", tint: [GLASS, 0.6], abilities: ["cinderlands:shard", "e_wail"], school: "arcane", hide: "bare", carries: "glass" },
-  obsidian_walker: { name: "Obsidian Walker", kind: "brute", rank: "elite", level: 44, body: "stone_elemental", tint: ["#23212b", 0.75], abilities: ["e_ground_slam", "e_hurl_rock", "cinderlands:splinters"], hide: "stone", carries: "glass" },
+  glassback: { name: "Glassback", kind: "fighter", level: 43, body: "scorpion", tint: [GLASS, 0.6], abilities: ["e_venom_bite", "cinderlands:splinters"], hide: "stone", carries: "glass" },
+  pane_sister: { name: "Pane Sister", kind: "caster", level: 43, body: "bone_mage", tint: [GLASS, 0.6], abilities: ["cinderlands:shard", "e_wail"], school: "arcane", hide: "bare", carries: "glass" },
+  obsidian_walker: { name: "Obsidian Walker", kind: "brute", rank: "elite", level: 44, body: "stone_golem", scale: 0.7, tint: ["#3a3540", 0.6], abilities: ["e_ground_slam", "e_hurl_rock", "cinderlands:splinters"], hide: "stone", carries: "glass" },
   // ── Yellow ground, grey air, and the shore ──
   vent_ooze: { name: "Vent Ooze", kind: "brute", level: 42, body: "ooze", tint: [SULPHUR, 0.6], abilities: ["e_rot_breath", "cinderlands:scald"], school: "nature", hide: "bare", carries: "sulphur" },
   sulphur_moth: { name: "Sulphur Moth", kind: "caster", level: 42, body: "moth_giant", tint: [SULPHUR, 0.55], abilities: ["cinderlands:yellow_dust", "e_venom_spray"], school: "nature", hide: "bare", carries: "sulphur" },
   ash_devil: { name: "Ash Devil", kind: "caster", level: 44, body: "storm_elemental", tint: [ASH, 0.75], abilities: ["cinderlands:grit", "e_thunderclap"], hide: "bare", carries: "sweepings" },
-  ash_kite: { name: "Ash Kite", kind: "swift", level: 41, body: "carrion_bird", tint: [ASH, 0.5], abilities: ["e_dive", "e_rend"], hide: "bare", carries: "kite" },
-  pumice_crab: { name: "Pumice Crab", kind: "brute", level: 41, body: "crab_giant", scale: 0.9, tint: ["#b8b0a6", 0.55], abilities: ["e_sweep_round", "e_heavy_blow"], hide: "stone", carries: "crab" },
+  ash_kite: { name: "Ash Kite", kind: "swift", level: 40, body: "carrion_bird", tint: [ASH, 0.5], abilities: ["e_dive", "e_rend"], hide: "bare", carries: "kite" },
+  stone_crab: { name: "Stone Crab", kind: "brute", level: 44, body: "crab_giant", scale: 0.95, tint: ["#443c46", 0.55], abilities: ["e_sweep_round", "e_heavy_blow"], hide: "stone", carries: "crab" },
   // ── Gone out ──
   shivering_drakeling: { name: "Shivering Drakeling", kind: "swift", level: 43, body: "drakeling", tint: [COLD, 0.6], abilities: ["e_leap_at", "e_rend"], hide: "leather", carries: "drake" },
   gutter_drake: { name: "Gutter Drake", kind: "brute", rank: "elite", level: 44, body: "drake", tint: [COLD, 0.6], abilities: ["cinderlands:cold_smoke", "e_sweep_round", "e_maul_swipe"], hide: "mail", carries: "drake" },
   // ── The Bastion: ash took the shape of people, and later something hot ran into it ──
-  casting: { name: "Casting", kind: "fighter", level: 42, body: "frost_dead", tint: [RUST, 0.55], abilities: ["e_heavy_blow", "e_lunge"], hide: "stone", carries: "bastion", speed: 3.2, chase: 7 },
-  wall_casting: { name: "Casting of the Wall", kind: "brute", rank: "elite", level: 43, body: "revenant", tint: [RUST, 0.6], abilities: ["e_bone_cleave", "e_sweep_round"], hide: "stone", carries: "bastion" },
+  casting: { name: "Casting", kind: "fighter", level: 41, body: "frost_dead", tint: [RUST, 0.55], abilities: ["e_heavy_blow", "e_lunge"], hide: "stone", carries: "bastion", speed: 3.2, chase: 7 },
+  wall_casting: { name: "Casting of the Wall", kind: "brute", rank: "elite", level: 42, body: "revenant", tint: [RUST, 0.6], abilities: ["e_bone_cleave", "e_sweep_round"], hide: "stone", carries: "bastion" },
   // ── People ──
   slagjack: { name: "Slagjack", kind: "fighter", level: 40, body: "pirate_cutlass", tint: [RUST, 0.45], abilities: ["e_hook", "e_dirty_cut"], hide: "leather", carries: "slagjack" },
   slagjack_slinger: { name: "Slagjack Slinger", kind: "archer", level: 40, body: "poacher", tint: [RUST, 0.45], abilities: ["e_rock_toss", "e_net"], hide: "leather", carries: "slagjack" },
   bowl_bearer: { name: "Bowl-Bearer", kind: "caster", level: 41, body: "umbral_cultist", tint: ["#b8aa94", 0.6], abilities: ["e_ash_bolt", "e_mend"], school: "shadow", hide: "bare", carries: "expectant" },
   barefoot: { name: "Barefoot", kind: "fighter", level: 41, body: "cult_thrall", tint: ["#b8aa94", 0.5], abilities: ["e_lunge", "e_rally"], hide: "bare", carries: "expectant" },
-  quietman: { name: "Quietman", kind: "fighter", level: 43, body: "cutthroat", tint: [SLATE, 0.6], abilities: ["e_sweeping_blade", "e_dirty_cut"], hide: "mail", carries: "quietman" },
-  quiet_bowman: { name: "Quiet Bowman", kind: "archer", level: 43, body: "poacher", tint: [SLATE, 0.6], abilities: ["e_loose", "e_volley_fire"], hide: "leather", carries: "quietman" },
+  sluiceman: { name: "Sluiceman", kind: "fighter", level: 43, body: "cutthroat", tint: [SLATE, 0.6], abilities: ["e_sweeping_blade", "e_dirty_cut"], hide: "mail", carries: "sluiceman" },
+  sluice_archer: { name: "Sluice Archer", kind: "archer", level: 43, body: "poacher", tint: [SLATE, 0.6], abilities: ["e_loose", "e_volley_fire"], hide: "leather", carries: "sluiceman" },
   night_stoker: { name: "Night Stoker", kind: "brute", level: 44, body: "brute", tint: ["#b06a3a", 0.5], abilities: ["e_heavy_blow", "cinderlands:spill"], school: "fire", hide: "stone", carries: "stoker" },
 
   // ── Those with a name ──
   old_harrow: { name: "Old Harrow", title: "Who Ploughs at Night", kind: "brute", rank: "champion", level: 42, body: "sand_worm", scale: 1.15, tint: ["#5a4a3e", 0.5], abilities: ["cinderlands:heave", "e_rockfall", "e_sweep_round", "e_trample"], hide: "leather", carries: "chief" },
-  ivo_brim: { name: "Ivo Brim", title: "The Full Bowl", kind: "caster", rank: "champion", level: 42, body: "cultist", scale: 1.2, tint: ["#c9b99a", 0.5], abilities: ["e_ash_bolt", "e_cinderfall", "e_mend", "cinderlands:call_faithful"], hide: "leather", carries: "chief" },
-  prioress_lucent: { name: "Prioress Lucent", title: "One to a Glass", kind: "caster", rank: "champion", level: 42, body: "bone_mage", scale: 1.45, tint: [GLASS, 0.75], abilities: ["cinderlands:shard", "cinderlands:falling_window", "e_kings_ring", "e_wail"], school: "arcane", hide: "leather", carries: "chief" },
+  jonas_brim: { name: "Jonas Brim", title: "The Full Bowl", kind: "caster", rank: "champion", level: 42, body: "cult_voice", scale: 1.1, tint: ["#d8d4cc", 0.45], abilities: ["e_ash_bolt", "e_cinderfall", "e_mend", "cinderlands:call_faithful"], hide: "leather", carries: "chief" },
+  prioress_lucent: { name: "Prioress Lucent", title: "Keeps the Fire In", kind: "caster", rank: "champion", level: 44, body: "bone_mage", scale: 1.45, tint: [GLASS, 0.75], abilities: ["cinderlands:shard", "cinderlands:falling_window", "e_kings_ring", "e_wail"], school: "arcane", hide: "leather", carries: "chief" },
   cass_tongs: { name: "Cass Tongs", title: "Left Luggage", kind: "fighter", rank: "champion", level: 43, body: "pirate_captain", scale: 1.1, tint: [RUST, 0.4], abilities: ["e_sabre_rush", "e_sweeping_blade", "e_hook", "cinderlands:call_porters"], hide: "mail", carries: "chief" },
-  captain_dray: { name: "Captain Dray", title: "Still on the Wall", kind: "brute", rank: "champion", level: 43, body: "revenant", scale: 1.3, tint: [RUST, 0.7], abilities: ["e_bone_cleave", "e_sweep_round", "e_piercing_shot", "cinderlands:call_watch"], hide: "stone", carries: "chief" },
-  the_snuffer: { name: "The Snuffer", title: "Mother of Wicks", kind: "caster", rank: "champion", level: 43, body: "cinderwick", scale: 2.1, tint: ["#ff9a3a", 0.25], abilities: ["e_firebolt", "e_cinderfall", "cinderlands:ring_of_hearth", "cinderlands:call_wicks"], school: "fire", hide: "leather", carries: "chief" },
-  yardmaster_brandle: { name: "Yardmaster Brandle", title: "Nobody In, Nobody Out", kind: "fighter", rank: "champion", level: 44, body: "rusk", scale: 1.2, tint: [SLATE, 0.6], abilities: ["e_sabre_rush", "e_sweeping_blade", "e_volley_fire", "cinderlands:call_quietmen"], hide: "mail", carries: "chief" },
+  captain_dray: { name: "Captain Dray", title: "Still on the Wall", kind: "brute", rank: "champion", level: 42, body: "revenant", scale: 1.3, tint: [RUST, 0.7], abilities: ["e_bone_cleave", "e_sweep_round", "e_piercing_shot", "cinderlands:call_watch"], hide: "stone", carries: "chief" },
+  granny_flue: { name: "Granny Flue", title: "Mother of Wicks", kind: "caster", rank: "champion", level: 44, body: "cinderwick", scale: 2.1, tint: ["#a03030", 0.5], abilities: ["e_firebolt", "e_cinderfall", "cinderlands:ring_of_hearth", "cinderlands:call_wicks"], school: "fire", hide: "leather", carries: "chief" },
+  yardmaster_brandle: { name: "Yardmaster Brandle", title: "Shut the Door", kind: "fighter", rank: "champion", level: 45, body: "rusk", scale: 1.2, tint: [SLATE, 0.6], abilities: ["e_sabre_rush", "e_sweeping_blade", "e_volley_fire", "cinderlands:call_sluicemen"], hide: "mail", carries: "chief" },
   smutch: { name: "Smutch", title: "Gone Out", kind: "brute", rank: "champion", level: 44, body: "drake_spined", scale: 1.35, tint: [COLD, 0.55], abilities: ["cinderlands:cold_smoke", "e_sweep_round", "e_dive", "cinderlands:call_shiverers"], hide: "mail", carries: "chief" },
   roof_taker: { name: "The Roof-Taker", title: "Four Hundred Years of Sweepings", kind: "caster", rank: "champion", level: 45, body: "storm_elemental", scale: 1.7, tint: [ASH, 0.8], abilities: ["cinderlands:grit", "e_thunderclap", "e_volley_fire", "cinderlands:tile_ring"], hide: "leather", carries: "chief" },
-  his_warmth: { name: "His Warmth", title: "Who Sits on the Crack", kind: "brute", rank: "champion", level: 45, body: "salamander", scale: 2.2, tint: ["#e05a2a", 0.4], abilities: ["e_fire_breath", "e_sweep_round", "e_eruption", "cinderlands:call_court"], school: "fire", hide: "stone", carries: "chief" },
+  his_warmth: { name: "His Warmth", title: "Is Not to Be Disturbed", kind: "brute", rank: "champion", level: 45, body: "salamander", scale: 2.2, tint: ["#e05a2a", 0.4], abilities: ["e_fire_breath", "e_sweep_round", "e_eruption", "cinderlands:call_court"], school: "fire", hide: "stone", carries: "chief" },
+  emmet_quarrel: { name: "Emmet Quarrel", title: "Both Hands on the Gate", kind: "caster", rank: "champion", level: 46, body: "mage", scale: 1.3, tint: [GLASS, 0.5], abilities: ["cinderlands:shard", "cinderlands:falling_window", "e_kings_ring", "e_eruption", "cinderlands:call_shift"], school: "arcane", hide: "stone", carries: "chief", tough: 1.15 },
   // Rare ones. Nobody is sent after them.
   aunt_clinker: { name: "Aunt Clinker", title: "Wearing the Chandelier", kind: "brute", rank: "elite", level: 41, body: "ooze", scale: 1.7, tint: ["#5a5560", 0.6], abilities: ["cinderlands:scald", "e_sweep_round"], hide: "stone", carries: "chief", tough: 1.2 },
-  toasting_fork: { name: "Toasting Fork", title: "Somebody's Salamander, Once", kind: "fighter", rank: "elite", level: 43, body: "salamander", scale: 1.3, tint: ["#ffd06a", 0.45], abilities: ["e_fire_breath", "e_leap_at"], school: "fire", hide: "leather", carries: "chief", tough: 1.2 },
-  cold_bailiff: { name: "The Cold Bailiff", title: "Come About the Arrears", kind: "brute", rank: "elite", level: 44, body: "stone_elemental", scale: 1.25, tint: ["#3a4a5a", 0.7], abilities: ["e_ground_slam", "cinderlands:splinters", "e_kings_ring"], hide: "stone", carries: "chief", tough: 1.2 },
+  toasting_fork: { name: "Toasting Fork", title: "Somebody's Salamander, Once", kind: "fighter", rank: "elite", level: 44, body: "salamander", scale: 1.3, tint: ["#ffd06a", 0.45], abilities: ["e_fire_breath", "e_leap_at"], school: "fire", hide: "leather", carries: "chief", tough: 1.2 },
+  the_paperweight: { name: "The Paperweight", title: "Keeps Things Where They Are", kind: "brute", rank: "elite", level: 45, body: "stone_golem", scale: 0.85, tint: ["#3a3540", 0.6], abilities: ["e_ground_slam", "cinderlands:splinters", "e_kings_ring"], hide: "stone", carries: "chief", tough: 1.2 },
 
   // ── Below: in the dungeons only. Their fights are built there, from NOTES.md ──
-  evan_crake: { name: "Evan Crake", title: "First Stoker", kind: "brute", rank: "boss", level: 45, body: "magma_brute", scale: 1.1, tint: [GLASS, 0.4], abilities: ["e_heavy_blow", "cinderlands:spill", "e_fire_breath"], school: "fire", hide: "stone", carries: "chief" },
-  overseer_gault: { name: "Overseer Gault", title: "Who Keeps It In", kind: "fighter", rank: "boss", level: 45, body: "champion", scale: 1.3, tint: [SLATE, 0.5], abilities: ["e_sweeping_blade", "e_fire_breath", "e_eruption"], school: "fire", hide: "mail", carries: "chief" },
-  three_hundred: { name: "The Three Hundred and Twelve", kind: "caster", rank: "boss", level: 46, body: "hollow_choir", scale: 1.2, tint: [GLASS, 0.6], abilities: ["e_wail", "cinderlands:shard", "cinderlands:falling_window"], school: "arcane", hide: "stone", carries: "chief" },
-  ambrose_pell: { name: "Ambrose Pell", title: "Who Holds Her Breath", kind: "caster", rank: "boss", level: 46, body: "mage", scale: 1.25, tint: [GLASS, 0.5], abilities: ["cinderlands:shard", "cinderlands:falling_window", "e_kings_ring"], school: "arcane", hide: "stone", carries: "chief" },
+  evan_amory: { name: "Evan Amory", title: "First Stoker", kind: "brute", rank: "boss", level: 45, body: "magma_brute", scale: 1.1, tint: [GLASS, 0.4], abilities: ["e_heavy_blow", "cinderlands:spill", "e_fire_breath"], school: "fire", hide: "stone", carries: "chief" },
+  overseer_gault: { name: "Overseer Gault", title: "Shuts the Door Behind You", kind: "fighter", rank: "boss", level: 45, body: "champion", scale: 1.3, tint: [SLATE, 0.5], abilities: ["e_sweeping_blade", "e_fire_breath", "e_eruption"], school: "fire", hide: "mail", carries: "chief" },
+  eleven_years: { name: "Eleven Years", title: "All at Once", kind: "caster", rank: "boss", level: 46, body: "fire_elemental", scale: 2.2, tint: [ASH, 0.5], abilities: ["e_eruption", "cinderlands:ring_of_hearth", "e_cinderfall"], school: "fire", hide: "stone", carries: "chief" },
 };
 
 const call = (name: string, enemy: string, count: number, belowHp = 0.55): AbilityDraft => ({
@@ -91,5 +91,5 @@ export const ABILITIES: Readonly<Record<string, AbilityDraft>> = {
   cold_smoke: { ...base, name: "Cold Smoke", school: "shadow", target: "none", area: { k: "frontCone", r: 9, angle: 1.1, maxTargets: 20 }, range: 9, castMs: 1500, cooldownMs: 10_000, effects: [{ t: "damage", base: 4, coeff: 1.2 }, { t: "aura", aura: "chilled", on: "target" }], fx: { cast: "shout", tier: "large" }, telegraph: { shape: { k: "cone", r: 9, angle: 1.1 }, at: "self" }, ai: { minRange: 0, maxRange: 8.5, weight: 4 } },
   /** Old Harrow comes up where one is standing. */
   heave: { ...base, name: "Heave", school: "physical", target: "enemy", area: { k: "aroundTarget", r: 4, maxTargets: 20 }, range: 22, castMs: 1900, cooldownMs: 12_000, effects: [{ t: "damage", base: 7, coeff: 1.9 }], fx: { cast: "slam", tier: "large" }, telegraph: { shape: { k: "circle", r: 4 }, at: "target" }, ai: { minRange: 0, maxRange: 22, weight: 5 } },
-  call_faithful: call("Wait With Me", "barefoot", 1), call_porters: call("Porters", "slagjack", 1), call_watch: call("Man the Wall", "casting", 1), call_wicks: call("Light the Little Ones", "cinderwick", 3), call_quietmen: call("Lock the Gate", "quietman", 1), call_shiverers: call("Close Together", "shivering_drakeling", 1), call_court: call("Audience", "salamander", 1),
+  call_faithful: call("Wait With Me", "barefoot", 1), call_shift: call("All Hands", "night_stoker", 1), call_porters: call("Porters", "slagjack", 1), call_watch: call("Man the Wall", "casting", 1), call_wicks: call("Light the Little Ones", "cinderwick", 3), call_sluicemen: call("Shut the Door", "sluiceman", 1), call_shiverers: call("Close Together", "shivering_drakeling", 1), call_court: call("Audience", "salamander", 1),
 };
