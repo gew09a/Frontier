@@ -9,7 +9,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   petition: { name: 'Something Somebody Said', verb: 'Catch it', doing: 'Smoothing it out', look: 'seed_sack', area: 'hanging_floors', n: 10, apart: 22 },
   storm_label: { name: 'Hung Storm, Labelled', verb: 'Read the label', doing: 'Turning it to the light', look: 'egg_sac', area: 'hanging_floors', n: 4, apart: 28, ms: 2800 },
   // ── Washing, glass, singing ──
-  washing: { name: 'Piece of Sky, Blown Off', verb: 'Take it in', doing: 'Folding it. It is heavier than it looks', look: 'fishing_net', area: 'widow_tarn', n: 5, apart: 26, ms: 2200 },
+  washing: { name: 'Piece of Sky, Blown Off', verb: 'Take it in', doing: 'Folding it. It is heavy', look: 'fishing_net', area: 'widow_tarn', n: 5, apart: 26, ms: 2200 },
   lens: { name: 'Lens', verb: 'Clean it', doing: 'Breathing on it, and rubbing', look: 'moonpetal', area: 'observatory', n: 4, apart: 26, ms: 2400 },
   humming_stone: { name: 'Stone, Slightly Flat', verb: 'Turn it a little', doing: 'Turning it out of the wind', look: 'restless_grave', area: 'stone_choir', n: 5, apart: 30, ms: 2800 },
   // ── The beasts ──

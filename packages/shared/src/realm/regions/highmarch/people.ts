@@ -83,7 +83,7 @@ export const PEOPLE: Readonly<Record<string, PersonDraft>> = {
   // ── Out of doors ──
   tobber: { name: 'Tobber', title: 'Verse Twenty-Two, Fourth Man', look: 'skeleton', at: 'seven_cairns', spot: by('seven_cairns', 'nw', 175, { want: ['flat', 'offroad'] }), camp: [['gravestone', 0, -2], ['campfire', 0, 1.6], ['log_pile', 2.6, 0.4, 1.2]], lines: ['You wouldn\'t have a cushion?', '"And the fourth man fell." That\'s me. That\'s all of it. I used to keep bees.', 'Shh. Is somebody humming? No. All right.'], after: { kell: ['Nobody\'s got up since Tuesday. I had a whole afternoon. I looked at a beetle.'], wedding: ['Four lines! And I\'m not in one of them. I can\'t tell you how well I\'ve slept.'] } },
   uhl: {
-    name: 'Uhl', title: 'Was There', look: 'ogre', at: 'gale_scarp', spot: by('gale_scarp', 'nw', 170, { want: ['flat', 'offroad'] }), camp: [['rubble', 2.8, 0], ['rubble', 3.6, 1.4, 1], ['log_pile', -3, 0.6]],
+    name: 'Uhl', title: 'Was There', look: 'ogre', at: 'gale_scarp', spot: by('gale_scarp', 'sw', 170, { want: ['flat', 'offroad'] }), camp: [['rubble', 5.6, -5], ['rubble', 7, -3.6, 1], ['log_pile', -5.4, -4.4]],
     lines: ['You have a hole in your coat. It is on the left. You knew about it.', 'It is raining. It will not rain for long. That is not so, I do not know that. It is raining.', 'This is a small rock. It is for "forty". There were thirty-eight.'],
     after: { ugmund: ['He told me that the moon was a cheese. I went out and looked at it for nine nights. I knew it was not. I enjoyed it. I have not told the others.'], say_it: ['They gave me a cup. It was a good cup. There were eleven people between me and the door, and none of them was running.'] },
   },

@@ -119,7 +119,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'cloud_camp', look: 'tents', n: 2 },
   { area: 'dry_camp', look: 'tents', n: 5, who: ['rain_thief', 'cloud_netter', 'rain_thief'], things: { netted_calf: 1 } },
   { area: 'widow_tarn', look: [['fish_rack', -2, 0], ['fish_rack', 2, 0.4], ['barrels', 0, 2.4]], n: 4, who: ['cloud_moth', 'cloud_moth'], things: { washing: 1 } },
-  { area: 'drying_ground', look: [['fish_rack', -3, 0], ['fish_rack', 0, 0], ['fish_rack', 3, 0]], n: 4, who: ['gale_harpy', 'gale_harpy'], things: { lost_bell: 1 } },
+  { area: 'drying_ground', look: [['fish_rack', -3, 0], ['fish_rack', 0, 0], ['fish_rack', 3, 0]], n: 4, who: ['gale_harpy', 'gale_harpy'], things: { lost_bell: 2 } },
   { area: 'hanging_floors', look: [['gibbet', -3, 0], ['gibbet', 0, 0.6], ['gibbet', 3, 0], ['barrels', 0, 3]], n: 5, who: ['mutter', 'mutter'], things: { storm_label: 1 } },
   { area: 'folds', look: 'fold', n: 4, who: ['fold_wall'], things: { fallen_stone: 1 }, apart: 64 },
   { area: 'stone_choir', look: 'stones', n: 3, who: ['choir_stone'], things: { humming_stone: 1 } },
