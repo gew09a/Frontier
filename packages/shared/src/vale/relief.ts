@@ -1,4 +1,6 @@
 import { createHeightfield } from '../heightfield.ts';
+import { FOOTPRINTS } from '../frontier/layout.ts';
+import { VALE_STRUCTURES } from './built.ts';
 import { AREAS, BARROWS, QUARRY, VALE_BOUNDS, VALE_CELL, WATER_Y, barrowReach, keepDistance, lakeAt, onRamp, quarryDistance, smooth, townDistance, valeRoadDistance, valeRoadLevel } from './terrain.ts';
 
 /**
@@ -47,8 +49,13 @@ function pinned(px0: number, pz0: number): Float64Array {
 
 /** Ground flattened for people to camp and fight on: middle, how far at least, how gently it runs out, how high. The town and the castle have outlines of their own. */
 const SITES: readonly (readonly [x: number, z: number, r: number, soft: number, y: number])[] = [
-  [AREAS.northwatch.x, AREAS.northwatch.z, 20, 12, 24], [-152, 186, 34, 30, 5], [120, 191, 14, 14, 13.4], [170, 72, 20, 14, 1.9],
-  [98, -172, 31, 20, 32], [106, -195, 9, 8, 35], [228, -178, 38, 28, 37], [-176, 58, 9, 10, 17], [-181, -56, 8, 8, 17.6], [296, 140, 15, 14, 16.2], [-36, 22, 6, 8, 12], [26, -28, 6, 8, 12], [196, -152, 9, 10, 35.4], [-222, -168, 19, 10, 10],
+  [AREAS.northwatch.x, AREAS.northwatch.z, 27, 13, 24], [-152, 186, 40, 30, 5], [116, 190, 18, 14, 13.4], [170, 72, 20, 14, 1.9], [168, 40, 13, 10, 2], [166, 18, 10, 10, 2.7], [182, 98, 11, 9, 2],
+  // The mill on its hill, and the oak on its own.
+  [-112, 177, 9, 19, 11.6], [152, 238, 15, 16, 17.2], [198, 238, 13, 13, 20.8], [172, 266, 9, 9, 18.6], [240, 194, 20, 14, 22], [-98, 126, 9, 12, 6.4],
+  // Where the north road's village was: a shelf on either side, a little above the road.
+  [-18, 26, 11, 12, 9], [18, 22, 11, 12, 9], [18, -10, 9, 10, 10.2], [-20, -8, 9, 10, 10.4], [34, -44, 8, 10, 14.6],
+  [96, -170, 31, 18, 32], [106, -195, 9, 8, 35], [232, -178, 42, 28, 37], [-174, 60, 13, 12, 17], [-150, 72, 10, 12, 14.4], [-178, -55, 15, 11, 17.6], [284, 140, 18, 16, 16.2], [196, -150, 9, 10, 35.4], [-222, -168, 19, 10, 10], [-146, -118, 14, 14, 10.4], [43, -187, 11, 10, 32],
+  [AREAS.tithepost.x + 2, AREAS.tithepost.z, 29, 14, 23.4], [AREAS.lookout.x + 4, AREAS.lookout.z, 20, 11, 32.4], [168, -96, 8, 9, 31.4], [AREAS.wagonroad.x, AREAS.wagonroad.z, 27, 14, 45], [AREAS.highfold.x, AREAS.highfold.z, 20, 14, 25.6], [-56, -76, 8, 10, 26.4], [-238, 262, 20, 16, 6.4], [-256, 150, 14, 14, 14], [-8, 256, 20, 16, 12], [54, 270, 16, 18, 13.4], [4, -196, 8, 9, 38.4], [-42, -182, 9, 9, 34.6],
 ];
 /** How much further than its least a site reaches in one direction: up to half as far again, and no two alike. */
 const sprawl = (angle: number, seed: number): number => 1.22 + 0.13 * Math.sin(angle * 2 + seed * 1.9) + 0.09 * Math.sin(angle * 3 - seed * 2.7);
@@ -64,6 +71,21 @@ const STOREY = 7.5;
 function stepped(h: number, storey = STOREY): number {
   const k = h / storey, floor = Math.floor(k), f = k - floor;
   return (floor + 0.16 * f + 0.84 * smooth(0.60, 0.80, f)) * storey;
+}
+
+/**
+ * Every house has levelled its own yard: middle, how far, and how high, which is as high as the land lies there anyway.
+ * So a place may lie on a slope, one house above the other, and nothing floats and nothing is buried.
+ */
+interface Pad { x: number; z: number; r: number; y: number }
+const HOUSES: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'storehouse', 'townhouse', 'chapel', 'barn', 'windmill', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'worksite', 'burnt_house', 'burnt_barn', 'ruin_house', 'broken_tower', 'tent', 'war_tent', 'bandit_tent', 'host_tent', 'host_pavilion', 'host_hall', 'host_forge', 'host_dump', 'host_tower', 'host_beacon', 'host_engine', 'round_tower', 'burrow_hut', 'crane', 'obelisk', 'tomb_gate']);
+const SOFT = 6.5;
+let pads: Pad[] | null = null;
+function padsOf(): Pad[] {
+  if (pads) return pads;
+  pads = []; const out: Pad[] = [];
+  for (const s of VALE_STRUCTURES) { if (!HOUSES.has(s.kind)) continue; const f = FOOTPRINTS[s.kind], r = (f.k === 'circle' ? f.r : f.k === 'none' ? 1.5 : Math.hypot(f.hx, f.hz)) * s.s + 0.5; out.push({ x: s.x, z: s.z, r, y: rawHeight(s.x, s.z) }); }
+  return pads = out;
 }
 
 function rawHeight(x: number, z: number): number {
@@ -112,10 +134,14 @@ function rawHeight(x: number, z: number): number {
     }
   }
   // The castle's crag: broken off all around, a few paces from the foot of its walls. More of it has fallen in some places than in others.
-  if (Math.abs(x + 36) < 80 && Math.abs(z + 260) < 80) {
+  if (Math.abs(x + 36) < 90 && Math.abs(z + 260) < 90) {
     const k = keepDistance(x, z), ledge = 4.5 + 3 * Math.sin(x * 0.11 + 0.5) * Math.cos(z * 0.09);
     h = mix(48, h, mix(smooth(ledge, ledge + 10, k), smooth(0, 27, k), 1 - smooth(8, 20, way)));
   }
+  // The yards come last, whatever the road or the shore has done to the ground; only the road itself stays as it is.
+  let sum = 0, weight = 0, most = 0; const yards = padsOf();
+  for (let i = 0; i < yards.length; i++) { const p = yards[i]!, dx = x - p.x, dz = z - p.z, far = p.r + SOFT; if (dx > far || dx < -far || dz > far || dz < -far) continue; const w = 1 - smooth(p.r, far, Math.sqrt(dx * dx + dz * dz)); sum += p.y * w; weight += w; most = Math.max(most, w); }
+  if (weight > 0) h = mix(h, sum / weight, most * smooth(-0.4, 2.2, way));
   if (x > 180 && z < -120) for (const b of BARROWS) { const d = barrowReach(b, x, z); if (d < 1.3) h += 2.6 * (1 - smooth(0.3, 1.3, d)); }
   return h;
 }
