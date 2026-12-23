@@ -20,7 +20,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
   drift: {
     level: 12, name: 'Company for Bernard', giver: 'wilkin', after: ['arrivals'],
     text: 'Do you know what came down last night? I heard it, I had the window open, there was a bump like a wardrobe and then a smaller bump like something that goes with a wardrobe, and I\'m not allowed to the bend by myself since the business with the log.\n\nWould you bring up what\'s on the Drift? Six pieces, anything with joints in it. The elvers get into the upholstery. And you\'ll want to be quick, because there are people about who are quicker.',
-    wait: 'West along the water. If it\'s moving, it isn\'t furniture. That\'s what I\'d tell myself, if I had it over again.',
+    wait: 'South, inside the bend. If it\'s moving, it isn\'t furniture. That\'s what I\'d tell myself, if I had it over again.',
     done: 'Oh, now, look. That\'s a washstand, and that\'s half a loom, and this is a child\'s high chair. Somebody\'s cut a name in the tray, and somebody\'s sanded it off again, and you can see where they stopped halfway.\n\nI\'ll put it next to Bernard. He\'s good with new ones. They\'ve a year and a day to be asked for, and I always tell them, somebody will.',
     goals: [use('driftwood', 6, 'Pieces carried up', 'drift')], pay: { gear: ['chest', 'legs'] },
   },

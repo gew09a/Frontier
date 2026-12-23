@@ -49,7 +49,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     level: 16, name: 'Fine as Flour', giver: 'ines', after: ['labels'],
     text: 'Not everybody stays on a shelf. I\'ve been reading the backs of those labels. When it\'s been a year and a day, and nobody\'s asked, some of them say "to the mill". There\'s a great deal that says "to the mill".\n\nThere\'s a wheel going under that water. You can feel it in the tent pegs. What walks about up there is white all over, and it carries sacks. I want to know what\'s in them. Put your hand in five. Then go and wash it.',
     wait: 'Don\'t breathe it in.',
-    done: 'That\'s a tooth. That\'s a corner of a spectacle frame. This is paper, there\'s half a word on it. "Deares."\n\nSo that\'s what it grinds. Whatever nobody came for. It goes out with the stream, as fine as flour, and settles in the Mouths, and sets. The hurdles only started it. It\'s everybody who wasn\'t asked after that has stopped the river.',
+    done: 'That\'s a tooth. That\'s a corner of a spectacle frame. This is paper, there\'s half a word left on it, and it\'s "dear".\n\nSo that\'s what it grinds. Whatever nobody came for. It goes out with the stream, as fine as flour, and settles in the Mouths, and sets. The hurdles only started it. It\'s everybody who wasn\'t asked after that has stopped the river.',
     goals: [use('silt_sack', 5, 'Sacks looked into', 'millpool'), kill('grist_man', 6, 'Grist men put down', 'millpool')], pay: { gear: ['feet', 'shoulders'] },
   },
   short_measure: {

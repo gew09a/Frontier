@@ -1,4 +1,4 @@
-import { by } from '../../author.ts';
+import { between, by } from '../../author.ts';
 import type { AreaDraft, CampDraft, HubDraft, NamedDraft, PatrolDraft, Piece, RegionDraft } from '../../draft.ts';
 
 /**
@@ -19,7 +19,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
 
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
   drift: {
-    name: 'The Drift', blurb: 'The bend where it all comes ashore. By noon there is nothing left but the footprints.', levels: [12, 13], at: by('reedwick', 'w', 330, { want: ['shore', 'low'] }), r: 170,
+    name: 'The Drift', blurb: 'The bend where it all comes ashore. By noon there is nothing left but the footprints.', levels: [12, 13], at: between('reedwick', 'peat_landing', 0.6), r: 140, long: 1.35, turn: 'e',
     packs: [{ who: ['elver', 'elver', 'elver'], share: 3, want: 'shore' }, { who: ['bittern'], share: 3 }, { who: ['driftjaw'], share: 2, levels: [13, 13] }, { who: ['hurrier'], share: 2, levels: [13, 13] }], every: 38,
   },
   longreed: {
