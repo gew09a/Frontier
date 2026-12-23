@@ -1,4 +1,5 @@
 """Where people settled, where things went wrong, and what is worth a name. The land chooses; places.py only wishes."""
+import cv2
 import numpy as np
 
 import places as P
@@ -16,40 +17,44 @@ class Ground:
         self.taken = []
         self.clear = np.full(h.shape, 1e9, np.float32)  # metres to the nearest place, counted from half way out of it
         self.memo = {}
+        self.foot = np.ones(h.shape, bool)
         gz, gx = np.gradient(h, 10.0)
         self.slope = np.hypot(gx, gz)
 
-    def uneven(self, r):
+    def window(self, region):
+        """Only the rectangle the region lies in, and only what is well inside its border."""
+        if region not in self.memo:
+            i = P.REGIONS.index(region) + 1
+            mine = (self.region == i).astype(np.uint8)
+            deep = cv2.erode(mine, np.ones((7, 7), np.uint8)) > 0
+            r, c = np.flatnonzero(deep.any(1)), np.flatnonzero(deep.any(0))
+            self.memo[region] = np.s_[r[0]:r[-1] + 1, c[0]:c[-1] + 1], deep[r[0]:r[-1] + 1, c[0]:c[-1] + 1]
+        return self.memo[region]
+
+    def find(self, region, r, gap, score, wish=None, within=420.0, flat=1.0):
+        win, deep = self.window(region)
+        h, d, half = self.h[win], self.d[win], self.half[win]
         s = max(1.0, r / 10 * 0.62) * 10
-        m = blur(self.h, s, 10)
-        return np.sqrt(np.maximum(blur(self.h * self.h, s, 10) - m * m, 0)), m
-
-    def room(self, r):
-        """Cells where a place of this size has dry ground under it."""
-        ok = (self.under == 0) & (self.coast > r * 0.9 + 12) & (self.d - self.half > min(r * 0.62, 70) + 5)
-        return ok
-
-    def away(self, gap):
-        return self.clear > gap
-
-    def find(self, region, r, gap, score, wish=None, within=420.0):
-        rough, mean = self.uneven(r)
-        ok = self.room(r) & self.away(gap) & (self.region == P.REGIONS.index(region) + 1) & (mean > self.level + 1.2 * (self.d < 60 + r))
-        # The whole place lies in its region, not only its middle.
-        s = score - rough * (30.0 / (r + 12)) * 1.6
+        mean = blur(h, s, 10)
+        rough = np.sqrt(np.maximum(blur(h * h, s, 10) - mean * mean, 0))
+        ok = deep & self.foot[win] & (self.under[win] == 0) & (self.coast[win] > r * 0.9 + 12) & (d - half > min(r * 0.62, 70) + 5) & (self.clear[win] > gap) & (mean > self.level[win] + 1.2 * (d < 60 + r))
+        s = score[win] - rough * (30.0 / (r + 12)) * 1.6 * flat
+        xs, zs = self.xs[win], self.zs[win]
+        o = ok
         if wish:
-            far = np.hypot(self.xs - wish[0], self.zs - wish[1])
+            far = np.hypot(xs - wish[0], zs - wish[1])
             for reach in (within, within * 2, 1e9):
                 o = ok & (far < reach)
                 if o.any():
                     break
             s = s - far / 130
-        else:
-            o = ok
         if not o.any():
             return None
         i = int(np.argmax(np.where(o, s, -1e9)))
-        return float(self.xs.flat[i]), float(self.zs.flat[i])
+        return float(xs.flat[i]), float(zs.flat[i])
+
+    def still_good(self, q, region):
+        return self.region[q] == P.REGIONS.index(region) + 1 and self.under[q] == 0 and self.d[q] > self.half[q] + 5 and self.coast[q] > 5 and self.foot[q]
 
     def take(self, **site):
         self.taken.append(site)
@@ -58,7 +63,7 @@ class Ground:
 
 
 def level(h, site, cell):
-    """The ground under a place: a leaning plane with a little of the old unevenness, running out raggedly."""
+    """The ground under a place: a leaning plane with a little of the old unevenness, running out raggedly. Changes `h`."""
     n = h.shape[0]
     r = site['r']
     far = r * 2.4 + 45
@@ -80,10 +85,9 @@ def level(h, site, cell):
     rr = np.hypot(u / 1.22, v) / r * (1 + 0.55 * fbm(xs, zs, SEED + seed % 9999, r * 1.6 + 22, 3))
     rr = np.minimum(rr, d / r * 1.0) if r < 30 else np.minimum(rr, d / (r * 0.98))
     w = 1 - smooth(1.0, 1.0 + max(0.75, 34 / r), rr)
-    out = h.copy()
-    out[win] = old + (plane + 0.10 * np.clip(old - plane, -8, 8) - old) * w
+    h[win] = old + (plane + 0.10 * np.clip(old - plane, -8, 8) - old) * w
     site['y'] = float(c)
-    return out
+    return h
 
 
 def hash_of(s):

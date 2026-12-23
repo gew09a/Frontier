@@ -1,7 +1,7 @@
 import type { PlaceStructureKind } from '@frontier/shared';
 import { card } from '../../../materials/geo/index.ts';
 import type { Leaves } from '../trees.ts';
-import { above, bole, cards, crown, evenly, leaves, mix, polar, puff, ridges, roots, type Girth } from '../biomes/shapes.ts';
+import { above, bole, cards, crown, evenly, leaves, mix, polar, puff, ridges, roots, type Girth, type Ridges } from '../biomes/shapes.ts';
 import { bones, clothe, wood } from '../biomes/timber.ts';
 import { rope, type Detail } from '../carpentry.ts';
 import { part, type Prop } from '../prop.ts';
@@ -25,7 +25,7 @@ function hat(at: V3, r0: number, r1: number, h: number, n: number, rows: number,
     out.push(p);
   }
   // Seen from below: the same again, turned inside out.
-  const under = loft([{ y: -0.12, r: r0 + 0.06 }, { y: h * 0.4, r: mix(r0, r1, 0.45) }], { n, capTop: false, capBot: false }); under.f = under.f.flatMap((_, i, f) => (i % 3 ? [] : [f[i]!, f[i + 2]!, f[i + 1]!])); out.push(under);
+  const under = loft([{ y: -0.12, r: r0 + 0.06 }, { y: h * 0.4, r: mix(r0, r1, 0.66) }], { n, capTop: false, capBot: false }); under.f = under.f.flatMap((_, i, f) => (i % 3 ? [] : [f[i]!, f[i + 2]!, f[i + 1]!])); out.push(under);
   return xf(join(...out), { p: at, r: [tilt, spin, tilt * 0.6] });
 }
 /** A lantern of bent twigs with something alive in it. It is let out in the morning; it comes back. */
@@ -39,14 +39,14 @@ const eye = (p: V3, r: number, yaw: number, d: Detail): Prop => { const to = (q:
 function roundDoor(w: number, h: number, p: V3, yaw: number, d: Detail): Prop {
   const to = (q: Poly): Poly => xf(q, { p, r: [0, yaw, 0] }), R = w / 2, ys = h - R, line = (k: number, z: number): V3[] => [[-R - k, -0.1, z], [-R - k, ys, z], ...[1, 2, 3, 4, 5].map((i): V3 => { const a = Math.PI - (i / 6) * Math.PI; return [Math.cos(a) * (R + k), ys + Math.sin(a) * (R + k), z]; }), [R + k, ys, z], [R + k, -0.1, z]];
   const n = d ? 3 : 6, boards = Array.from({ length: n }, (_, i) => { const x = -R + ((i + 0.5) * w) / n; return xf(block(w / n - 0.012, ys + Math.sqrt(Math.max(0, R * R - x * x)), 0.09, { y0: 0 }), { p: [x, 0, 0.02] }); });
-  return [part(join(...boards.map(to)), { ...WOOD, c: (f) => (f.g % 4 === 1 ? '#5f6a3c' : '#6d7a46') }), part(to(tube(line(0.04, 0.05), [0.1], d ? 4 : 6)), DARK), ...(d ? [] : [part(to(xf(rock(() => 0.5, 0.05, { detail: 0, cuts: 0, rough: 0 }), { p: [R * 0.6, h * 0.45, 0.1] })), { c: '#c8a050', surf: 'metal', top: 0.2 })])];
+  return [part(join(...boards.map(to)), { ...WOOD, c: (f) => (f.g % 4 === 1 ? '#3f6a5e' : '#4c7c6c') }), part(to(tube(line(0.04, 0.05), [0.1], d ? 4 : 6)), DARK), ...(d ? [] : [part(to(xf(rock(() => 0.5, 0.05, { detail: 0, cuts: 0, rough: 0 }), { p: [R * 0.6, h * 0.45, 0.1] })), { c: '#c8a050', surf: 'metal', top: 0.2 })])];
 }
 
 /** Twenty-six steps up, no rail for the first ten. Guests are thinned out that way. */
 function treeHouse(v: number, d: Detail): Prop {
   const seed = 801 + v * 7, r = rnd(seed), deckY = 7.2, out: Prop = [], b = bones({ h: 31, girth: 1.5, from: 0.55, top: 0.8, limbs: 10, reach: 0.27, rise: [0.4, 1.1], crook: 0.45, sub: 2, cone: 0.25, flare: 0.75, droop: 0.05 }, seed), c = crown(), round: V3 = [b.mid[0], b.mid[1] - b.half[1] * 0.7, b.mid[2]];
   const mid = (y: number): V3 => { let i = 0; while (i < b.trunk.length - 2 && b.trunk[i + 1]!.p[1] < y) i++; const p = b.trunk[i]!, q = b.trunk[i + 1]!, t = Math.max(0, Math.min(1, (y - p.p[1]) / (q.p[1] - p.p[1]))); return [mix(p.p[0], q.p[0], t), y, mix(p.p[2], q.p[2], t)]; };
-  clothe(c, r, b, { card: 'bough', clump: 2.4, flat: 0.55, n: 9, size: 1.95, heart: d ? 0 : 0.36, fill: d ? 1 : 5, inner: 0.5 }, d);
+  clothe(c, r, b, { card: 'bough', clump: 2.7, flat: 0.55, n: 13, size: 1.9, heart: d ? 0 : 0.42, fill: d ? 1 : 5, inner: 0.4 }, d);
   out.push(part(join(...wood(b, d, d ? undefined : ridges(r, 6, 0.3)), ...(d ? [] : roots(r, 7, 1.45, 1.3, 0.34, 0.6))), { ...BARK, fade: [0, 7, 0.66], sway: above(16, 0.003) }), ...leaves(c, LEAF, { round, sway: above(16, 0.008) }));
   // The deck: boards like the spokes of a wheel, with a gap where the stairs come through.
   const at = mid(deckY), R0 = 1.15, R1 = 4.1, gapA = 0.6, n = d ? 9 : 34, planks: Poly[] = [], struts: Poly[] = [], open = 0.42, off = (a: number): number => Math.abs(((a - gapA + Math.PI * 3) % TAU) - Math.PI);
@@ -67,27 +67,29 @@ function treeHouse(v: number, d: Detail): Prop {
   out.push(...hang(front + 0.7, 3.8, 0.8), ...hang(front - 1.0, 3.6, 1.3), ...hang(front + 2.6, 3.9, 0.6));
   // Ferns on the roof, moss off the deck, washing that has been wet since spring.
   const moss = cards(), fern = cards(); for (let i = 0; i < 13; i++) { const a = r() * TAU; if (off(a) > open) card('hanging', add([at[0], deckY + 0.02, at[2]], polar(a, R1 - 0.05)), [0, -1, 0], polar(a, 1), 1.0 + r() * 0.7, 0.9 + r() * 1.3, moss); }
-  for (let i = 0; i < 9; i++) { const a = r() * TAU, t = 0.15 + r() * 0.5, p = add([at[0], deckY + wh + 3.0 * t, at[2]], polar(a, mix(3.72, 1.02, t ** 0.78))); for (let k = 0; k < 3; k++) card('fan', p, [Math.sin(a + k * 2) * 0.7, 1, Math.cos(a + k * 2) * 0.7], polar(a + k * 2 + 1.5, 1), 0.7, 0.6, fern); }
+  for (let i = 0; i < 9; i++) { const a = r() * TAU, t = 0.15 + r() * 0.5, p = add([at[0], deckY + wh + 3.0 * t, at[2]], polar(a, mix(3.72, 1.02, t ** 0.78))); for (let k = 0; k < 3; k++) card('tussock', p, [Math.sin(a + k * 2) * 0.7, 1, Math.cos(a + k * 2) * 0.7], polar(a + k * 2 + 1.5, 1), 0.7, 0.6, fern); }
   return [...out, part(moss, { c: '#6f7f3a', v: 0.18, top: 0, round: [at[0], deckY + 1, at[2]], sway: (_x, y) => Math.max(0, deckY - y) * 0.03 }), part(fern, { c: '#6f8f3c', v: 0.16, top: 0, round: [at[0], deckY, at[2]], sway: () => 0.02 })];
 }
 
+/** Turns the trunk so that a furrow looks towards +z: that is where the door goes. */
+const furrowed = (o: Ridges): Ridges => ({ a: o.a.map((a) => a - o.a[3]!), k: o.k });
 /** It was the biggest of them once. A storm took the top; the rest got a door. */
 function rootHouse(v: number, d: Detail): Prop {
-  const r = rnd(831 + v), out: Prop = [], n = d ? undefined : ridges(r, 8, 0.32), top = 3.0 + v * 0.25, rows: Girth[] = ([[-0.4, 3.1, 0.55], [0.35, 2.62, 0.42], [1.1, 2.36, 0.24], [2.0, 2.22, 0.12], [top, 2.18, 0.06], [top + 0.45, 2.22, 0.02]] as const).map(([y, q, k], i) => ({ p: [Math.sin(y * 0.4 + v) * 0.06 * i, y, 0], r: q, k }));
+  const r = rnd(831 + v), out: Prop = [], n = d ? undefined : furrowed(ridges(r, 8, 0.32)), top = 3.0 + v * 0.25, rows: Girth[] = ([[-0.4, 3.1, 0.55], [0.35, 2.62, 0.42], [1.1, 2.36, 0.24], [2.0, 2.22, 0.12], [top, 2.18, 0.06], [top + 0.12, 2.18, 0.02]] as const).map(([y, q, k], i) => ({ p: [Math.sin(y * 0.4 + v) * 0.06 * i, y, 0], r: q, k }));
   const trunk = bole(d ? rows.filter((_, i) => i % 2 === 0 || i === 5) : rows, n ?? evenly(9), true);
-  if (!d) { const m = (n ?? evenly(9)).a.length, last = (rows.length - 1) * m; for (let i = 0; i < m; i++) trunk.p[(last + i) * 3 + 1]! += Math.sin(i * 1.9 + v) * 0.35 + (i % 3 === 0 ? 0.3 : 0); }
+  if (!d) { const m = (n ?? evenly(9)).a.length, last = (rows.length - 1) * m; for (let i = 0; i < m; i++) trunk.p[(last + i) * 3 + 1]! += Math.sin(i * 1.9 + v) * 0.12; }
   out.push(part(join(trunk, ...roots(r, d ? 5 : 9, 2.3, 1.1, 0.42, 0.75, d ? 3 : 6)), { ...BARK, fade: [0, 2.6, 0.7] }));
   // Roof: a lean cap of shingles over the break, with a crooked chimney through it.
   const tilt = v === 1 ? -0.1 : 0.08; out.push(part(hat([0.05, top + 0.18, 0], 2.95, 0.12, 2.0 + v * 0.2, d ? 9 : 18, d ? 1 : 5, d ? 0 : 0.06, v * 2, tilt), SHINGLE('#8a6a3e')));
   const cx = v === 1 ? -1.25 : 1.25, chimneyTop: V3 = [cx + 0.12, top + 2.15, -0.75]; out.push(part(tube([[cx, top + 0.3, -0.75], [cx - 0.05, top + 1.2, -0.78], chimneyTop], [0.3, 0.26, 0.24], d ? 5 : 8), { c: (f) => (f.g % 3 ? '#7e7a6c' : '#66644f'), v: 0.1, surf: 'cobble' }));
-  const z = 2.38; out.push(...roundDoor(1.05, 1.95, [0, 0.12, z], 0, d), ...eye([-1.32, 1.65, 1.86], 0.27, -0.62, d), ...eye([1.32, 1.5, 1.86], 0.31, 0.62, d)); if (d) return out;
+  const z = 2.52; out.push(...roundDoor(1.05, 1.95, [0, 0.12, z], 0, d), ...eye([-1.32, 1.65, 1.86], 0.27, -0.62, d), ...eye([1.32, 1.5, 1.86], 0.31, 0.62, d)); if (d) return out;
   // The wood swells round the door like a lip. There is a step, a scraper, a bench for whoever is not let in.
   out.push(part(join(tube([[-0.95, -0.3, z - 0.1], [-0.82, 1.2, z + 0.02], [-0.5, 2.0, z - 0.02], [0, 2.32, z - 0.02], [0.5, 2.05, z - 0.02], [0.84, 1.2, z + 0.02], [1.05, -0.3, z - 0.1]], [0.32, 0.24, 0.2, 0.2, 0.2, 0.24, 0.32], 7), tube([[1.9, 2.3, 0.9], [2.4, 2.9, 1.2], [2.6, 3.5, 1.1], [3.0, 3.9, 1.4]], [0.3, 0.2, 0.12, 0.02], 6), tube([[2.45, 2.95, 1.2], [2.8, 3.0, 1.7], [2.95, 2.9, 2.1]], [0.12, 0.08, 0.02], 5)), { ...BARK, fade: undefined }));
   out.push(part(join(xf(loft([{ y: 0, rx: 0.8, rz: 0.42 }, { y: 0.16, rx: 0.76, rz: 0.4 }], { n: 9 }), { p: [0, -0.04, z + 0.5] }), xf(loft([{ y: 0, rx: 0.5, rz: 0.36 }, { y: 0.1, rx: 0.46, rz: 0.33 }], { n: 8 }), { p: [0.3, -0.04, z + 1.2] })), { c: '#87806c', v: 0.08, surf: 'stone' }), ...glowbug([2.95, 2.55, 2.1], 1.1, d, WARM), part(rope([[2.95, 2.9, 2.1], [2.95, 2.78, 2.1]], 0.012), ROPE));
   const caps: Poly[] = [], stems: Poly[] = []; for (let i = 0; i < 9; i++) { const a = 1.2 + i * 0.36 + (i > 4 ? 1.6 : 0), y = 0.6 + (i % 4) * 0.42, s = 0.28 + r() * 0.2, q = polar(a, 2.42 - y * 0.06, y); caps.push(xf(loft([{ y: -0.05, r: s }, { y: 0.03, r: s * 0.96 }, { y: 0.12, r: s * 0.5 }, { y: 0.15, r: 0.02 }], { n: 9 }), { p: q })); stems.push(xf(loft([{ y: -0.1, r: s * 0.4 }, { y: -0.05, r: s * 0.95 }], { n: 9 }), { p: q })); }
   out.push(part(join(...caps), { c: (f) => (f.g % 3 ? '#b0683a' : '#c98a4e'), v: 0.1, top: 0.15, surf: 'none' }), part(join(...stems), { c: '#dcc79a', v: 0.05, surf: 'none', glow: 0.12 }));
-  const fern = cards(), moss = cards(); for (let i = 0; i < 12; i++) { const a = 0.75 + (i / 12) * (TAU - 1.5), p = polar(a, 2.75 + r() * 0.4, -0.05); for (let k = 0; k < 4; k++) card('fan', p, [Math.sin(a + k * 1.6) * 0.8, 1, Math.cos(a + k * 1.6) * 0.8], polar(a + k * 1.6 + 1.5, 1), 0.85, 0.75, fern); }
-  for (let i = 0; i < 7; i++) { const a = r() * TAU, t = 0.1 + r() * 0.5, p = polar(a, mix(2.95, 0.2, t ** 0.78), top + 0.2 + 2 * t); for (let k = 0; k < 3; k++) card('fan', p, [Math.sin(a + k * 2) * 0.7, 1, Math.cos(a + k * 2) * 0.7], polar(a + k * 2 + 1.5, 1), 0.65, 0.55, fern); } for (let i = 0; i < 11; i++) { const a = 0.8 + (i / 11) * (TAU - 1.6); card('hanging', polar(a, 2.85, top + 0.15), [0, -1, 0], polar(a, 1), 1.1, 0.7 + r() * 0.8, moss); }
+  const fern = cards(), moss = cards(); for (let i = 0; i < 12; i++) { const a = 0.75 + (i / 12) * (TAU - 1.5), p = polar(a, 2.75 + r() * 0.4, -0.05); for (let k = 0; k < 4; k++) card('tussock', p, [Math.sin(a + k * 1.6) * 0.8, 1, Math.cos(a + k * 1.6) * 0.8], polar(a + k * 1.6 + 1.5, 1), 0.85, 0.75, fern); }
+  for (let i = 0; i < 7; i++) { const a = r() * TAU, t = 0.1 + r() * 0.5, p = polar(a, mix(2.95, 0.2, t ** 0.78), top + 0.2 + 2 * t); for (let k = 0; k < 3; k++) card('tussock', p, [Math.sin(a + k * 2) * 0.7, 1, Math.cos(a + k * 2) * 0.7], polar(a + k * 2 + 1.5, 1), 0.65, 0.55, fern); } for (let i = 0; i < 11; i++) { const a = 0.8 + (i / 11) * (TAU - 1.6); card('hanging', polar(a, 2.62, top - 0.05), [0, -1, 0], polar(a, 1), 1.1, 0.7 + r() * 0.8, moss); }
   return [...out, part(fern, { c: '#688a3a', v: 0.16, top: 0, round: [0, -1, 0], sway: (_x, y) => Math.max(0, y) * 0.02 }), part(moss, { c: '#6f7f3a', v: 0.18, top: 0, round: [0, 1, 0], sway: () => 0.02 })];
 }
 
@@ -95,7 +97,7 @@ function rootHouse(v: number, d: Detail): Prop {
 function livingArch(v: number, d: Detail): Prop {
   const r = rnd(851 + v), W = 2.3, H = 4.9, strands: Poly[] = [], out: Prop = [], line = (t: number): V3 => { const a = Math.PI * (1 - t), k = 0.62; return [Math.cos(a) * W * (0.86 + 0.14 * Math.abs(Math.cos(a))), Math.sin(a) ** k * H, 0]; }, m = d ? 9 : 26;
   for (let j = 0; j < (d ? 1 : 4); j++) { const w = d ? 0.36 : 0.17 + j * 0.02; strands.push(tube(Array.from({ length: m }, (_, i): V3 => { const t = i / (m - 1), p = line(t), a = j * (TAU / 4) + t * 13 * (j % 2 ? 1 : -1) + v, q = d ? 0 : 0.2 * (1 + 0.9 * (2 * t - 1) ** 4); return [p[0] + Math.cos(a) * q, p[1] + (i === 0 || i === m - 1 ? -0.4 : Math.sin(a) * q * 0.5), Math.sin(a) * q]; }), Array.from({ length: m }, (_, i) => w * (1 + 0.5 * (2 * (i / (m - 1)) - 1) ** 6)), d ? 5 : 6)); }
-  if (!d) strands.push(...[-1, 1].flatMap((s) => roots(r, 5, 0.3, 0.7, 0.16, 0.35).map((p) => xf(p, { p: [s * W, 0, 0] }))), ...[0.3, 0.42, 0.6, 0.72].map((t, i) => { const p = line(t), a = (i % 2 ? 1 : -1) * 0.7; return tube([p, add(p, [(t - 0.5) * 2, 0.9, a]), add(p, [(t - 0.5) * 4, 1.5, a * 1.8])], [0.12, 0.07, 0.015], 5); }));
+  if (!d) strands.push(...[-1, 1].flatMap((s) => roots(r, 5, 0.3, 0.7, 0.16, 0.35).map((p) => xf(p, { p: [s * W, 0, 0] }))), ...[0.3, 0.42, 0.6, 0.72].map((t, i) => { const p = line(t), a = (i % 2 ? 1 : -1) * 0.7; return tube([p, add(p, [(t - 0.5) * 2, 0.4, a]), add(p, [(t - 0.5) * 3.4, 0.62, a * 1.8])], [0.12, 0.07, 0.015], 5); }));
   out.push(part(join(...strands), { ...BARK, fade: [0, 2, 0.75] })); const c = crown(), round: V3 = [0, 3.6, 0];
   for (const [i, t] of (d ? [0.3, 0.5, 0.7] : [0.24, 0.34, 0.44, 0.52, 0.62, 0.71, 0.79]).entries()) { const p = line(t); puff(c, r, [p[0] * 1.08, p[1] + 0.55, (i % 2 ? 0.25 : -0.25)], [1.15, 0.6, 1.0], { card: 'bough', n: d ? 3 : 9, size: d ? 2.0 : 1.15, from: -0.3, heart: d ? 0 : 0.26, bloom: ['blossom', v ? 0.4 : 0.18] }); }
   out.push(...leaves(c, LEAF, { round, sway: above(3.6, 0.02), bloom: ['#efe6cc', '#e8c3cf', '#cfd8f0'][v]! })); if (d) return out;
