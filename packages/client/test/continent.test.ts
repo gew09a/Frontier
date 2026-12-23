@@ -1,17 +1,18 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { STUB_LAND, type Land } from '@frontier/shared';
+import { STUB_LAND, ZONES, type Land } from '@frontier/shared';
 import { finish } from '../src/steps.ts';
 import { PRACTICE_LAND } from '../src/preview/practice-land.ts';
 import { createBuilder, newArrays } from '../src/render/env/continent/build.ts';
 import { dayClock, hourAt, newHour } from '../src/render/env/continent/day.ts';
 import { structureFeed, type Built } from '../src/render/env/continent/feed.ts';
 import { FLAT, LEVELS, NODES, ORIGIN, QUADS, RIM, SIDE, across, cellOf, chunkIndex, columnOf, levelOf, nodeId, rowOf, sizeOf } from '../src/render/env/continent/grid.ts';
-import { createLabour } from '../src/render/env/continent/labour.ts';
+import { createContinent } from '../src/render/env/continent/index.ts';
+import { createLabour, doTask, type FromWorker, type ToWorker } from '../src/render/env/continent/labour.ts';
 import { createModels } from '../src/render/env/continent/models.ts';
 import { createBuiltView } from '../src/render/env/continent/built.ts';
 import { createMoodMix } from '../src/render/env/continent/moods.ts';
-import { newPlanted, plantFar, plantNear } from '../src/render/env/continent/planting.ts';
+import { NEAR_M, SHADE_N, newPlanted, plantFar, plantNear } from '../src/render/env/continent/planting.ts';
 import { createSelection, reachOf } from '../src/render/env/continent/select.ts';
 import { createTerrain } from '../src/render/env/continent/terrain.ts';
 import { createWorkshop } from '../src/render/env/continent/workshop.ts';
@@ -131,17 +132,94 @@ describe('a long flight', () => {
     expect(gone).toBe(geos.size);
   }, 120_000);
   it('works in slices', () => {
-    const { terrain, labour, fly } = pilot(PRACTICE_LAND), eye = new THREE.Vector3(-2200, 60, 1300), took: number[] = [];
-    for (let k = 0; k < 400; k++) took.push(fly(eye, 1.8));
-    took.sort((a, b) => a - b);
-    // One slow slice is the machine's; the usual one keeps its budget.
-    expect(took[Math.floor(took.length * 0.9)]!).toBeLessThan(6);
-    expect(terrain.stats.built).toBeGreaterThan(0);
-    terrain.dispose(); labour.dispose();
+    // The same chunk several times, and of every slice the quickest: what is left is what the slice costs, not what else the machine was doing.
+    const builder = createBuilder(PRACTICE_LAND), out = newArrays(), id = chunkAt(1, -2200, 1300), best: number[] = [];
+    for (let run = 0; run < 6; run++) { const steps = builder.build(id, out); let i = 0; for (;;) { const t = performance.now(), s = steps.next(), took = performance.now() - t; best[i] = Math.min(best[i] ?? Infinity, took); i++; if (s.done) break; } }
+    expect(best.length).toBeGreaterThan(20);
+    // As a share of the whole: milliseconds would say more about the machine than about the slices.
+    expect(Math.max(...best) / best.reduce((a, b) => a + b, 0)).toBeLessThan(0.15);
   }, 60_000);
 });
 
+/** A worker that does its work when told to, on this side. */
+function helper(land: Land) {
+  const shop = createWorkshop(land, (cx, cz) => land.scatter(cx, cz)), box: ToWorker[] = [];
+  const worker = { onmessage: null as ((e: { data: FromWorker }) => void) | null, onerror: null, terminate() { box.length = 0; }, postMessage(m: ToWorker) { box.push(m); } };
+  return { shop, box, worker, answer(n: number): void { for (; n > 0 && box.length; n--) { const m = box.shift()!; worker.onmessage!({ data: { n: m.n, a: finish(doTask(shop, m.t)) } }); } } };
+}
+describe('a helper', () => {
+  it('gets what was ordered before it was ready, and only a few things at a time', () => {
+    const h = helper(PRACTICE_LAND), labour = createLabour(h.shop, () => h.worker as unknown as Worker), done: number[] = [];
+    for (let i = 0; i < 6; i++) labour.ask({ k: 'cell', cx: i, cz: 0, dress: false }, () => { done.push(i); });
+    expect(h.box.length).toBe(0);
+    h.worker.onmessage!({ data: { ready: true } });
+    expect(h.box.length).toBeGreaterThan(0); expect(h.box.length).toBeLessThan(6);
+    // Whoever waits lends a hand with what the helper has not begun.
+    labour.work(0, true); expect(done.length).toBe(0); labour.work(Infinity, true);
+    const mine = done.length;
+    expect(mine).toBeGreaterThan(0);
+    h.answer(20);
+    expect([...done].sort()).toEqual([0, 1, 2, 3, 4, 5]); expect(labour.under('cell')).toBe(0);
+    labour.dispose();
+  });
+  it('that dies leaves its work to this side', () => {
+    const h = helper(PRACTICE_LAND), labour = createLabour(h.shop, () => h.worker as unknown as Worker); let n = 0;
+    h.worker.onmessage!({ data: { ready: true } });
+    for (let i = 0; i < 4; i++) labour.ask({ k: 'cell', cx: i, cz: 1, dress: false }, () => { n++; });
+    h.worker.onmessage!({ data: { n: 0, error: 'gone' } });
+    expect(labour.helped).toBe(false);
+    while (labour.work(Infinity, false)) { /* all of it */ }
+    expect(n).toBe(4); labour.dispose();
+  });
+});
+
+/** Hills and a few trees, and no question to it costs anything: what is measured here is the scenery, not the land. */
+const TOY: Land = {
+  ...STUB_LAND, height: (x, z) => 14 + 9 * Math.sin(x * 0.011) * Math.cos(z * 0.013), water: () => null, biome: () => 'meadow', biomes: (_x, _z, out) => Object.assign(out, { a: 'meadow', b: 'meadow', c: 'meadow', wa: 1, wb: 0, wc: 0 }), region: () => 'hollowdown', road: () => 40, roads: [], rivers: [], lakes: [], sites: [],
+  scatter: (cx, cz) => Array.from({ length: 7 }, (_, i) => ({ kind: i % 3 ? 'oak' as const : 'boulder' as const, x: cx * 64 + 5 + i * 8, z: cz * 64 + ((i * 23) % 60), yaw: i, s: 1, seed: i * 77 + cx + 500, r: 0.8, h: i % 3 ? 26 : 2 })),
+};
+
+describe('the whole scenery', () => {
+  it('follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind', () => {
+    const land = TOY, h = helper(land), labour = createLabour(h.shop, () => h.worker as unknown as Worker);
+    const env = createContinent({ ...ZONES.continent, spawn: { x: -2200, z: 1300, yaw: 0 } }, { land, trees: (cx, cz) => land.scatter(cx, cz), labour }), cam = new THREE.PerspectiveCamera(), at = new THREE.Vector3(-2200, 0, 1300);
+    h.worker.onmessage!({ data: { ready: true } });
+    const frame = (i: number): number => { at.y = Math.max(0, land.height(at.x, at.z)) + 60; cam.position.set(at.x - 8, at.y + 3, at.z); const t = performance.now(); env.update(1 / 60, i / 60, at, cam); return performance.now() - t; };
+    const took: number[] = [];
+    for (let i = 0; i < 300; i++) { at.x += 2; took.push(frame(i)); h.answer(2); }
+    took.sort((a, b) => a - b);
+    expect(took[150]!).toBeLessThan(3); expect(env.arrived).toBe(1);
+    const some = env.models.items.size;
+    expect(some).toBeLessThan(4000);
+    at.set(3000, 0, 2900); frame(0);
+    expect(env.arrived).toBeLessThan(1);
+    for (let i = 0; i < 4000 && env.arrived! < 1; i++) { frame(i); h.answer(4); }
+    expect(env.arrived).toBe(1);
+    env.setDetail!(0); frame(1); env.dispose();
+    expect(env.models.items.size).toBe(0); expect(env.object.parent).toBeNull();
+  }, 120_000);
+});
+
 describe('woods as cards', () => {
+  it('it is dark under a tree and nowhere else, and a crown reaches over into the square next door', () => {
+    const one = { kind: 'oak' as const, x: 255, z: 100, yaw: 0, s: 1, seed: 7, r: 1, h: 25 }, trees = (cx: number, cz: number) => (cx === 3 && cz === 1 ? [one] : []), at = (a: Uint8Array, x: number, z: number): number => a[Math.floor((z / NEAR_M) * SHADE_N) * SHADE_N + Math.floor((x / NEAR_M) * SHADE_N)]!;
+    const here = finish(plantNear(PRACTICE_LAND, trees, 0, 0, newPlanted(false))), there = finish(plantNear(PRACTICE_LAND, trees, 1, 0, newPlanted(false)));
+    expect(here.count).toBe(1); expect(there.count).toBe(0);
+    expect(at(here.shade, 254, 100)).toBeGreaterThan(180); expect(at(here.shade, 200, 100)).toBe(0);
+    expect(at(there.shade, 1, 100)).toBeGreaterThan(100); expect(at(there.shade, 40, 100)).toBe(0);
+  });
+  it('groves stand on the ground as it is drawn that far away', () => {
+    const land = PRACTICE_LAND, out = finish(plantFar(land, -3, 1, newPlanted(true))), chunk = newArrays(), id = chunkAt(4, -3 * 1024 + 1, 1025), [x0, z0, cell] = corner(id);
+    expect(out.count).toBeGreaterThan(20);
+    finish(createBuilder(land).build(id, chunk));
+    for (let i = 0; i < out.count; i += 7) {
+      const u = (out.at[i * 4]! - x0) / cell, v = (out.at[i * 4 + 2]! - z0) / cell, c = Math.floor(u), r = Math.floor(v), fx = u - c, fz = v - r, h = (a: number, b: number): number => chunk.h[((r + b) * SIDE + c + a) * 2]!;
+      if (c < 0 || r < 0 || c >= QUADS || r >= QUADS) continue;
+      const y = fx >= fz ? h(0, 0) + (h(1, 0) - h(0, 0)) * fx + (h(1, 1) - h(1, 0)) * fz : h(0, 0) + (h(1, 1) - h(0, 1)) * fx + (h(0, 1) - h(0, 0)) * fz, below = y - out.foot[i * 2]!;
+      // Sunk a little, more on a slope, and never above it.
+      expect(below).toBeGreaterThan(1.1); expect(below).toBeLessThan(7.5);
+    }
+  }, 60_000);
   it('the same trees as up close, and groves only where there is a wood', () => {
     const trees = (cx: number, cz: number) => PRACTICE_LAND.scatter(cx, cz), a = finish(plantNear(PRACTICE_LAND, trees, -9, -3, newPlanted(false)));
     let tall = 0;

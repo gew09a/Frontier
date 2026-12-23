@@ -160,8 +160,10 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
     }
     if ( fall > 0.0 ) {
       // Streaks that fall faster than the eye can follow, and a veil between them.
-      vec2 side = normalize( vRun.xy + 1e-4 ); float across = dot( p, vec2( - side.y, side.x ) );
-      float s1 = wNoise( vec2( across * 1.9, vWater.y * 0.16 + uTime * 2.1 ) ), s2 = wNoise( vec2( across * 5.3, vWater.y * 0.42 + uTime * 3.4 ) );
+      // Along whichever axis of the land the sheet is wide: measured across the stream itself, its slightest bend would tear them.
+      float turn = smoothstep( 0.35, 0.65, abs( hang.x ) / max( abs( hang.x ) + abs( hang.z ), 1e-3 ) );
+      float t1 = vWater.y * 0.16 + uTime * 2.1, t2 = vWater.y * 0.42 + uTime * 3.4;
+      float s1 = mix( wNoise( vec2( p.x * 1.9, t1 ) ), wNoise( vec2( p.y * 1.9, t1 ) ), turn ), s2 = mix( wNoise( vec2( p.x * 5.3, t2 ) ), wNoise( vec2( p.y * 5.3, t2 ) ), turn );
       foam = mix( foam, 0.42 + 0.58 * smoothstep( 0.25, 0.75, s1 * 0.6 + s2 * 0.45 ), fall );
     }
     if ( swamp ) {

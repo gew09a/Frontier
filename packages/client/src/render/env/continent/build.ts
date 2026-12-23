@@ -1,8 +1,8 @@
-import { newBiomeMix, type GroundSamples, type Land, type RiverLine, type WaterAt } from '@frontier/shared';
+import { FARMED, newBiomeMix, type GroundSamples, type Land, type RiverLine, type WaterAt } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { fbm, noise2, smoothstep } from '../noise.ts';
 import { CELL, FLAT, ORIGIN, QUADS, RIM, SIDE, VERTS, cellOf, columnOf, levelOf, rimVertices, rowOf, sizeOf } from './grid.ts';
-import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, WOOD, mixGround, mixGroundOf } from './grounds.ts';
+import { BEDS, CROWN, DEEP, FIELDS, GLOW, OF, PALE, ROCK, SNOW, WOOD, mixGround, mixGroundOf, till } from './grounds.ts';
 
 /**
  * Works out one chunk of land from what the land says: shape, light, paint and water, as plain
@@ -57,7 +57,7 @@ const EDGE = 5120, outside = (v: number): boolean => v < -EDGE || v > EDGE;
 /** From this level on squares are too wide for a river: it gets a ribbon of its own (rivers.ts), and the ground a trench for it. */
 export const RIBBON_LEVEL = 2;
 
-export type BuildLand = Pick<Land, 'height' | 'water' | 'biomes'> & Partial<Pick<Land, 'sampleGrid' | 'biomeNames' | 'rivers'>>;
+export type BuildLand = Pick<Land, 'height' | 'water' | 'biomes'> & Partial<Pick<Land, 'sampleGrid' | 'biomeNames' | 'rivers' | 'field'>>;
 export interface Builder {
   /** Work on chunk `id`. Stops for breath now and then. */
   build(id: number, out: ChunkArrays): Steps<ChunkArrays>;
@@ -178,6 +178,8 @@ export function createBuilder(land: BuildLand): Builder {
         for (let i = 0; i < HALF; i++) {
           const x = clamp(x0 + i * SKIP * cell), z = clamp(z0 + j * SKIP * cell), o = j * HALF + i;
           if (bulk) mixGroundOf(names!, ids, shares, o, F, o * FIELDS); else { land.biomes(x, z, mix); mixGround(mix, F, o * FIELDS); }
+          const plot = cell <= 32 ? land.field?.(x, z) : null;
+          if (plot && (bulk ? FARMED.has(names![ids[o * 3]!]!) && shares[o * 3]! > 0.55 : FARMED.has(mix.a) && mix.wa > 0.55)) till(F, o * FIELDS, plot.crop, plot.dice);
           drift[o * 2] = fbm(x * 0.021 + 3, z * 0.021); drift[o * 2 + 1] = fbm(x * 0.0041 - 7, z * 0.0041 + 11);
         }
         if (j % 6 === 5) yield share(j, 0.88, 0.93, HALF);
@@ -258,7 +260,8 @@ function paint(out: ChunkArrays, v: number, f: Float32Array, x: number, z: numbe
   const o = v * 4, y = out.h[v * 2]!, nx = out.n[o]! / 32767, nz = out.n[o + 1]! / 32767, up = Math.sqrt(Math.max(0, 1 - nx * nx - nz * nz));
   const t = smoothstep(0.30, 0.70, d0 * 0.62 + d1 * 0.38), sun = 0.93 + 0.14 * d1;
   // Snow stays where it is high and not too steep, longer on the side that looks north, and in hollows nobody can see.
-  const line = f[SNOW]! + (d0 - 0.5) * 70 + (d1 - 0.5) * 60 - nz * -46, snow = smoothstep(-26, 34, y - line) * smoothstep(0.62, 0.78, up);
+  // The further north, the lower it stays: at the edge of the ice it lies down to the shore.
+  const line = f[SNOW]! - 175 * smoothstep(-2500, -4100, z) * (1 - f[GLOW]!) + (d0 - 0.5) * 70 + (d1 - 0.5) * 60 - nz * -46, snow = smoothstep(-26, 34, y - line) * smoothstep(0.62, 0.78, up);
   const wetAt = out.wet && out.flow[o + 3]! >= 0 ? smoothstep(1.1, 0.05, y - out.level[v * 2]!) : 0;
   for (let k = 0; k < 3; k++) {
     const soil = (f[DEEP + k]! + (f[PALE + k]! - f[DEEP + k]!) * t) * sun;

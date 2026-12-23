@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARMOR_SLOTS, BAND_FROM, BASE_LIST, BUDGET_PER_LEVEL, CLASS_IDS, CLASS_ROLES, ENEMIES, GEAR_SLOTS, INVENTORY_SIZE, ITEM_BASES, LOOK_SLOTS, LOOT_TABLES, PALETTES, PLACE_SHARE, PROFILES, PROFILE_IDS, RARITIES, RARITY_MULT, REWARD_SLOTS, SETS, STAT_IDS, STYLES, SUIT_ARMOR, SUIT_SHARE,
+  ARMOR_SLOTS, BAND_FROM, BASE_LIST, BUDGET_PER_LEVEL, COUNTRY_COLOURS, CLASS_IDS, CLASS_ROLES, ENEMIES, GEAR_SLOTS, INVENTORY_SIZE, ITEM_BASES, LOOK_SLOTS, LOOT_TABLES, PALETTES, PLACE_SHARE, PROFILES, PROFILE_IDS, RARITIES, RARITY_MULT, REWARD_SLOTS, SETS, STAT_IDS, STYLES, SUIT_ARMOR, SUIT_SHARE,
   UNIQUES, UNIQUE_IDS, VENDORS, bandOf, canEquip, compare, describeLook, emptyGear, equip, familiesOf, fullSet, gearStats, itemChoices, itemFor, itemPrice, itemWorth, levelNeeded, madeFor, makeUnique, moveInBag, mulberry32, placesOf, playerStats, ratingShare, regionStock, rollItem, rollReward, rollTable,
   sortBag, starterGear, statPoints, swapFor, swapPlaces, unequip, usableBy, vendorGear, visibleGear, wearProblem,
   type ClassId, type GearSlot, type ItemInstance, type ItemStats, type Rarity, type VendorId,
@@ -105,6 +105,14 @@ describe('generated things', () => {
     expect(rollItem('plate', 50, 'common', () => 0.5, 'x').look).toMatch(/^chest\/kingsguard\//);
     expect(rollItem('greatsword', 30, 'uncommon', () => 0.5, 'x').look).toMatch(/^mainhand\/greatsword_ornate\//);
   });
+  it('what is found in one country goes together, and countries differ', () => {
+    const colours = (level: number): Map<string, number> => { const n = new Map<string, number>(); for (const s of seeds(30)) for (const i of setOf('warrior', level, 'epic', s)) if (ITEM_BASES[i.base]!.armor) { const p = i.look.split('/')[2]!; n.set(p, (n.get(p) ?? 0) + 1); } return n; };
+    const most = [38, 42, 46, 49].map((l) => { const n = colours(l), all = [...n.values()].reduce((a, b) => a + b, 0), [name, k] = [...n].sort((a, b) => b[1] - a[1])[0]!; expect(k / all, `level ${l}`).toBeGreaterThan(0.6); return name; });
+    expect(new Set(most).size).toBe(4);
+    for (const [, palettes] of COUNTRY_COLOURS) for (const p of palettes) expect(PALETTES[p], p).toBeDefined();
+    // Every family and make has something to wear in every country it is worn in.
+    for (const b of BASE_LIST) for (let l = 1; l <= 56; l++) expect(rollItem(b.id, l, 'rare', mulberry32(l), 'x').look.split('/')).toHaveLength(3);
+  });
   it('can be worn by whoever beat what dropped them', () => {
     for (const r of RARITIES) for (const [l, over] of [[8, 2], [20, 2], [40, 2]] as const) expect(levelNeeded(l + over, r)).toBeLessThanOrEqual(l);
     expect(levelNeeded(56, 'legendary')).toBe(50);
@@ -172,6 +180,11 @@ describe('what enemies drop', () => {
       expect(new Set(got.map((i) => i.uid)).size).toBe(got.length);
       expect(got.filter((i) => i.unique).length, id).toBe(new Set(got.flatMap((i) => (i.unique ? [i.unique] : []))).size);
     }
+    // And nothing made by hand is out of reach: somebody has every table with names in it, or it waits for a dungeon.
+    const used = new Set(Object.values(ENEMIES).map((e) => e.loot)), later = /^(abbey|sunscar|gloam|palewaste|cinder|wyrm)_/;
+    for (const [id, t] of Object.entries(LOOT_TABLES)) if (t.some((r) => r.named)) expect(used.has(id) || later.test(id), id).toBe(true);
+    const reachable = new Set(Object.values(LOOT_TABLES).flatMap((t) => t.flatMap((r) => r.named ?? [])));
+    for (const id of UNIQUE_IDS) expect(reachable.has(id), id).toBe(true);
     expect(() => roll('nothing_like_that', 'mage', 1)).toThrow(/unknown loot table/);
     expect(() => roll('constructor', 'mage', 1)).toThrow(/unknown loot table/);
   });

@@ -86,7 +86,7 @@
 .xp { position: absolute; left: 50%; bottom: 5px; width: 452px; height: 13px; translate: -50% 0; }
 .xp__bar { --c: #b98bf0; position: absolute; inset: 0; }
 .xp__bar::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgb(27 19 34 / .62) 0 10%); }
-.xp__pop { position: absolute; left: 0; right: 0; bottom: 184px; text-align: center; font: 700 16px/1 var(--sans); color: #d9bbff; pointer-events: none; white-space: nowrap; }
+.xp__pop { position: absolute; left: 0; right: 0; bottom: 202px; text-align: center; font: 700 16px/1 var(--sans); color: #d9bbff; pointer-events: none; white-space: nowrap; }
 
 /* ── Corner menu ──────────────────────────────────────────────────────────── */
 .menu { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 7px; }

@@ -10,8 +10,8 @@ export const WARRIOR_FX: Readonly<Record<string, AbilityFx>> = {
       { k: 'burst', shape: 'chunk', n: 6, ramp: 'dust', stage: [1.2, 2.8], life: [360, 620], size: [0.06, 0.13], along: [-6, -2], cone: 0.8, up: [2, 4.5], gravity: 19, bounce: 0.3, align: 'tumble', spin: [8, 16] },
     ],
     release: [
-      { k: 'line', glyph: 'streak', axis: 'back', ramp: 'brass', stage: [0.6, 2.4], ms: 520, len: [0.8, 4.2], width: [0.8, 0.25], y: 0.15, follow: true, hold: 0.4, alpha: 0.8 },
-      { k: 'line', glyph: 'streak', axis: 'back', ramp: 'wind', stage: [1, 2.6], ms: 520, len: [0.6, 3], width: [0.45, 0.15], y: -0.4, follow: true, hold: 0.4, alpha: 0.7 },
+      { k: 'line', glyph: 'streak', axis: 'along', ramp: 'brass', stage: [0.6, 2.4], ms: 520, len: [0.8, 4.2], width: [0.8, 0.25], y: 0.15, follow: true, hold: 0.4, alpha: 0.8 },
+      { k: 'line', glyph: 'streak', axis: 'along', ramp: 'wind', stage: [1, 2.6], ms: 520, len: [0.6, 3], width: [0.45, 0.15], y: -0.4, follow: true, hold: 0.4, alpha: 0.7 },
     ],
     contact: [{ k: 'arc', style: 'crescent', ramp: 'brass', stage: [0, 2.2], ms: 260, r: [1, 3], width: [0.9, 0.35], span: [0, 1.8], y: -0.4, lift: 0.4, ease: 'outQ', hold: 0.3 }],
     impact: [star('brass', 1.5, 3.2, 180), sparks('brass', 14), rubble('obsidian', 6), { k: 'shake', amount: 0.26 }],
@@ -90,7 +90,7 @@ export const WARRIOR_FX: Readonly<Record<string, AbilityFx>> = {
     // Up from below, and it stays in.
     swing: [
       { k: 'arc', style: 'slash', plane: 'wall', ramp: 'steel', stage: [0, 1.6], ms: 240, r: [1.3, 1.5], width: [0.7, 0.3], span: [-1.5, 0.8], roll: -1.2, slide: [0.9, 1.2], y: -0.35, hold: 0.3 },
-      { k: 'line', at: 40, glyph: 'streak', axis: 'along', ramp: 'blood', stage: [0, 2], ms: 200, len: [0.8, 2.2], width: [0.6, 0.2], y: -0.35, hold: 0.2 },
+      { k: 'line', at: 40, glyph: 'streak', axis: 'back', ramp: 'blood', stage: [0, 2], ms: 200, len: [0.8, 2.2], width: [0.6, 0.2], y: -0.35, hold: 0.2 },
     ],
     impact: [star('blood', 1.2, 2.6, 180), drops(26, { along: [2, 7], up: [0.5, 5], cone: 1.3 }), { k: 'shake', amount: 0.16 }],
     impactGround: [{ k: 'decal', at: 160, style: 'scorch', ramp: 'blood', stage: [1.7, 2.6], ms: 2400, r: [0.2, 0.9], ease: 'outQ', grow: 0.35, hold: 0.55, alpha: 0.7 }],

@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import type { Steps } from '../../../steps.ts';
 import type { RoadLine, Site } from '@frontier/shared';
 import { block, join, xf, type Paint, type Poly } from '../../materials/geo/index.ts';
 import { toonStructureMaterial } from '../../materials/index.ts';
-import { part, propGeometry, type Prop } from '../kit/prop.ts';
+import { part, propGeometrySliced, type Prop } from '../kit/prop.ts';
 import { PAL } from '../kit/palette.ts';
 
 /**
@@ -49,21 +50,29 @@ export function createBridges(sites: readonly Site[], roads: readonly RoadLine[]
   const object = new THREE.Group(), all = sites.filter((s) => s.kind === 'bridge').map((s) => ({ s, mesh: null as THREE.Mesh | null, near: false }));
   object.name = 'bridges';
   const halfOf = (s: Site): number => { let best = 1e9, half = 2.5; for (const r of roads) for (const p of r.points) { const d = (p.x - s.x) ** 2 + (p.z - s.z) ** 2; if (d < best) { best = d; half = r.half; } } return half; };
+  let job: Steps<void> | null = null;
+  function* raise(b: (typeof all)[number]): Steps<void> {
+    const { s } = b, y = s.level ?? height(s.x, s.z), half = halfOf(s), sx = Math.cos(s.yaw), sz = -Math.sin(s.yaw);
+    // Down into the bed, whatever that is on either side.
+    let bed = y - 3; for (const k of [-1, 1]) for (const t of [-0.5, -0.25, 0, 0.25, 0.5]) bed = Math.min(bed, height(s.x + sx * k * (half + 6) + Math.sin(s.yaw) * t * 2 * s.r, s.z + sz * k * (half + 6) + Math.cos(s.yaw) * t * 2 * s.r));
+    const prop = bridgeProp(s.r * 2 + 3, half + 2.9, half + 0.35, y - bed + 1);
+    yield 0.2;
+    const slice = propGeometrySliced(prop);
+    let geo = slice();
+    while (!geo) { yield 0.5; geo = slice(); }
+    const m = new THREE.Mesh(geo, toonStructureMaterial());
+    m.position.set(s.x, y, s.z); m.rotation.y = s.yaw; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'bridge';
+    b.mesh = m; object.add(m);
+  }
   return {
     object,
     look(eye) { for (const b of all) { b.near = (b.s.x - eye.x) ** 2 + (b.s.z - eye.z) ** 2 < SEEN_M * SEEN_M; if (b.mesh) b.mesh.visible = b.near; } },
     work(until) {
-      for (const b of all) {
-        if (!b.near || b.mesh) continue;
-        const { s } = b, y = s.level ?? height(s.x, s.z), half = halfOf(s), sx = Math.cos(s.yaw), sz = -Math.sin(s.yaw);
-        // Down into the bed, whatever that is on either side.
-        let bed = y - 3; for (const k of [-1, 1]) for (const t of [-0.5, -0.25, 0, 0.25, 0.5]) bed = Math.min(bed, height(s.x + sx * k * (half + 6) + Math.sin(s.yaw) * t * 2 * s.r, s.z + sz * k * (half + 6) + Math.cos(s.yaw) * t * 2 * s.r));
-        const m = new THREE.Mesh(propGeometry(bridgeProp(s.r * 2 + 3, half + 2.9, half + 0.35, y - bed + 1)), toonStructureMaterial());
-        m.position.set(s.x, y, s.z); m.rotation.y = s.yaw; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'bridge';
-        b.mesh = m; object.add(m);
+      for (;;) {
+        if (!job) { const b = all.find((o) => o.near && !o.mesh); if (!b) return false; job = raise(b); }
+        if (job.next().done) job = null;
         if (performance.now() > until) return true;
       }
-      return false;
     },
     dispose() { object.removeFromParent(); for (const b of all) b.mesh?.geometry.dispose(); },
   };

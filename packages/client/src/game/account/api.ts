@@ -3,7 +3,7 @@ import { CLASS_IDS, type ClassId, type ZoneId } from '@frontier/shared';
 /** HTTP side of the game: accounts and characters. Everything in the world itself goes over the socket. */
 export interface ServerInfo { ephemeral: boolean; dev: boolean; /** Where new characters begin. */ startZone: ZoneId }
 export interface Account { id: string; username: string }
-export interface Character { id: string; name: string; classId: ClassId; level: number; zone: ZoneId; createdAt: string; lastPlayedAt: string | null; /** Slot → look, if the server says. */ gear?: Readonly<Record<string, string>> | null }
+export interface Character { id: string; name: string; classId: ClassId; level: number; zone: ZoneId; createdAt: string; lastPlayedAt: string | null; /** Slot → look. */ gear: Readonly<Record<string, string>> }
 export interface Roster { characters: Character[]; max: number }
 export interface SignedIn { token: string; account: Account }
 

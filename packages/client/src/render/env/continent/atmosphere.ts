@@ -5,6 +5,7 @@ import { dayClock, hourAt, newHour, type Hour } from './day.ts';
 import { lightUniforms } from './light.ts';
 import { createMoodMix, type MoodMix } from './moods.ts';
 import { createContinentSky } from './sky.ts';
+import { smoothstep } from '../noise.ts';
 
 /**
  * Country and hour together make the light: sun, sky, haze and the colours of the land. Everything
@@ -26,7 +27,8 @@ export interface Atmosphere {
 
 /** How far from the player shadows reach, metres. */
 const HALF = 34, SHADOW = 2048;
-const NIGHT = { haze: new THREE.Color('#1d2a42'), mid: new THREE.Color('#1b2744'), high: new THREE.Color('#0b1126'), cloud: new THREE.Color('#33405c'), under: new THREE.Color('#141b2e'), moon: new THREE.Color('#a9bfee'), sky: new THREE.Color('#6d86bd'), soil: new THREE.Color('#39415a') };
+/** A night one can fight in: blue and full of moon, never black. */
+const NIGHT = { haze: new THREE.Color('#263653'), mid: new THREE.Color('#213055'), high: new THREE.Color('#0f1733'), cloud: new THREE.Color('#33405c'), under: new THREE.Color('#141b2e'), moon: new THREE.Color('#a9bfee'), sky: new THREE.Color('#8ba3d6'), soil: new THREE.Color('#4d5774') };
 const DAWN = new THREE.Color('#ff9152'), DAWN_HAZE = new THREE.Color('#e3a27c'), LOW_SUN = new THREE.Color('#ff9d5c');
 
 export function createAtmosphere(): Atmosphere {
@@ -39,7 +41,7 @@ export function createAtmosphere(): Atmosphere {
   object.add(sky.mesh, sun, sun.target, hemi);
   const mood: EnvironmentView['mood'] = { sky: new THREE.Color(), fog: new THREE.Color(), fogNear: 60, fogFar: 2000, exposure: 1, viewFar: 14_000, viewNear: 0.2 };
   const right = new THREE.Vector3(), up = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), haze = new THREE.Color(), c = new THREE.Color(), texel = (HALF * 2) / SHADOW;
-  let flash = 0, nextFlash = 6, seed = 1, base = -1e9;
+  let flash = 0, nextFlash = 6, seed = 1, base = -1e9, drift = 0;
   const dice = (): number => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
   /** Whole texels of the shadow map, or its edges crawl as the player walks. */
@@ -84,10 +86,14 @@ export function createAtmosphere(): Atmosphere {
       sun.color.copy(m.sun); if (moonlit && dusk < 0.5) sun.color.copy(NIGHT.moon); else sun.color.lerp(LOW_SUN, glow * 0.62);
       sun.intensity = m.sunI * (dusk + (1 - dusk) * hour.strength);
       hemi.color.copy(m.sky).lerp(DAWN_HAZE, glow * 0.25).lerp(NIGHT.sky, night * 0.9); hemi.groundColor.copy(m.soil).lerp(NIGHT.soil, night * 0.85);
-      hemi.intensity = m.hemiI * (1 - 0.46 * night) * (1 - 0.12 * glow) + beat * m.storm * 2.6;
+      hemi.intensity = m.hemiI * (1 - 0.18 * night) * (1 - 0.12 * glow) + beat * m.storm * 2.6;
       follow(focus);
       lightUniforms.uSunDir.value.copy(moonlit ? hour.moon : hour.sun); lightUniforms.uSunCol.value.copy(sun.color).multiplyScalar(0.36 * sun.intensity * (1 - m.cover * 0.55));
       lightUniforms.uSkyLow.value.copy(haze); lightUniforms.uSkyHigh.value.copy(u.uHigh!.value as THREE.Color).lerp(u.uCloud!.value as THREE.Color, m.cover * 0.5);
+
+      // Shadows of single clouds. Under a closed sky there are none, and at night nobody sees them.
+      drift += dt * 9 * Math.max(0.3, m.wind);
+      worldUniforms.uShade.value.set(0.50 * hour.strength * (1 - dusk) * (moonlit ? 0 : 1) * smoothstep(0.06, 0.24, m.cover) * (1 - smoothstep(0.72, 0.92, m.cover)), m.cover, drift, drift * 0.38);
 
       // ── Air ──
       const h = worldUniforms.uHaze.value;

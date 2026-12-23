@@ -33,6 +33,8 @@ export interface Terrain {
   order(): boolean;
   /** How much of the wanted view is there, 0..1. */
   readonly ready: number;
+  /** Whether ground nearer than this is still coarser than it should be. */
+  wants(within: number): boolean;
   /** Chunk `id` as numbers, if it is there. */
   arrays(id: number): Pick<ChunkArrays, 'h' | 'n' | 'tone' | 'more'> | null;
   readonly selection: Selection;
@@ -131,6 +133,7 @@ export function createTerrain(labour: Labour): Terrain {
 
   const self: Terrain = {
     object, selection: select, onChunk: null, stats,
+    wants(within) { for (let i = 0; i < select.wantedCount; i++) if (select.distance(select.wanted[i]!) < within) return true; return false; },
     get ready() { return select.run ? 1 - select.wantedCount / Math.max(1, select.wantedCount + select.count) : 0; },
     arrays(id) { const s = slotOf[id]!; return s < 0 ? null : slots[s]!.arrays; },
     look(e) {
