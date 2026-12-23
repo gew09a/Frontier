@@ -17,6 +17,34 @@ export function solveNeck(inst: SkeletonInstance, links: readonly number[], p: P
   }
 }
 
+/**
+ * A neck nothing holds up any more. Link by link it bows down from the shoulders until it touches the
+ * ground, and the skull comes to rest on its cheek. `w` 0 alive, 1 lying; `girth` half its thickness
+ * at the shoulders and behind the skull. After `solveNeck` and after the legs have placed the body.
+ */
+export function layNeck(rig: Rig, inst: SkeletonInstance, links: readonly number[], girth0: number, girth1: number, w: number): void {
+  const { rest } = rig, { hips, root, spine, head } = { hips: inst.bones[B.hips]!, root: inst.bones[B.root]!, spine: inst.bones[B.spine]!, head: inst.bones[B.head]! }, n = links.length;
+  acc.copy(root.quaternion).multiply(hips.quaternion);
+  at.copy(hips.position).multiply(root.scale).applyQuaternion(root.quaternion).add(root.position).add(dir.copy(spine.position).applyQuaternion(acc));
+  acc.multiply(spine.quaternion);
+  at.add(dir.copy(inst.bones[links[0]!]!.position).applyQuaternion(acc));
+  for (let i = 0; i < n; i++) {
+    const l = links[i]!, c = i + 1 < n ? links[i + 1]! : B.head, b = inst.bones[l]!, dy = rest[c * 3 + 1]! - rest[l * 3 + 1]!, dz = rest[c * 3 + 2]! - rest[l * 3 + 2]!, len = Math.hypot(dy, dz) || 1;
+    fix.copy(acc).multiply(b.quaternion);
+    dir.set(0, dy / len, dz / len).applyQuaternion(fix);
+    // Never steeper than a thick neck bends, never through the floor.
+    const r = girth0 + (girth1 - girth0) * ((i + 1) / n), fall = Math.max(-0.2 - 0.32 * i, (r - at.y) / len), y = dir.y + (THREE.MathUtils.clamp(fall, -0.9, 0.9) - dir.y) * w, flat = Math.hypot(dir.x, dir.z) || 1, k = Math.sqrt(Math.max(0, 1 - y * y)) / flat;
+    down.set(dir.x * k, y, dir.z * k);
+    fix.premultiply(q.setFromUnitVectors(dir, down));
+    b.quaternion.copy(acc).invert().multiply(fix);
+    at.addScaledVector(down, len); acc.copy(fix);
+  }
+  // Level, turned a little further than the neck, chin down on one side.
+  q.setFromEuler(E.set(0.04, Math.atan2(down.x, down.z) + 0.3, 0.42));
+  fix.copy(acc).multiply(head.quaternion).slerp(q, w);
+  head.quaternion.copy(acc).invert().multiply(fix);
+}
+
 export interface TailMove { dt: number; time: number; /** Turning, rad/s. */ spin: number; /** Hips swinging with the stride. */ stride: number; /** Wing beat: phase and how strong. */ beat: number; row: number; fly: number; /** 1 dead. */ dead: number; vy: number }
 
 export interface Tail { step(p: Pose, m: TailMove): void; solve(fly: number): void }

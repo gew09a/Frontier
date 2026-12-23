@@ -42,11 +42,11 @@ Bodies for levels 8 to 50. Every id below is a name for `EnemyDef.body`. They li
 ### Dragons and their kin
 | id | what | height m | radius | does best | tints that work |
 |---|---|---|---|---|---|
-| `drakeling` | man-high, all head and paws and ears | 1.8 | 0.7 | attack (bite, paw), dash | any, 0.5 to 0.7 |
-| `drake` | horse-sized, ram's horns, club on the tail | 2.8 | 1.15 | attack, swing (tail), slam (wings), throw (breath) | any: `#3f7f8f` 0.6 coast, `#d8d8e0` 0.7 ice, `#7a2f8f` 0.6 |
+| `drakeling` | man-high, all head and paws and ears | 1.8 | 0.7 | attack (bite, paw), dash | any, 0.6 to 0.8 |
+| `drake` | horse-sized, ram's horns, club on the tail | 2.8 | 1.15 | attack, swing (tail), slam (wings), throw (breath) | any: `#3f7f8f` 0.6 coast, `#d8e0e8` 0.85 ice, `#7a2f8f` 0.6 |
 | `drake_crested` | the same with a frill, a nose blade and a fin on the tail | 2.8 | 1.15 | as above | greens and golds by nature |
 | `drake_spined` | the same with a crown of spikes; frost by nature | 2.8 | 1.15 | as above | blues, whites |
-| `wyrm` | great dragon, 18 m long, fire between its throat plates. Boss | 6.6 | 2.55 | throw/channel (breath), slam (wings), swing (tail), shout, dash | `#2f6f4f` 0.65, `#6a4a8a` 0.6: the fire turns too |
+| `wyrm` | great dragon, 18 m long, fire between its throat plates. Boss | 6.6 | 2.55 | throw/channel (breath), slam (wings), swing (tail), shout, dash | `#2f6f4f` 0.75, `#4a3a9a` 0.75: the fire turns too |
 | `wyrm_horned` | the same with two scythes and a blade along the nose, no fire | 6.6 | 2.55 | as above | storm and stone colours |
 | `bone_dragon` | a wyrm dug up again, iron bands, rags for wings. Boss | 6.1 | 2.35 | as above | `#8fb0c0` 0.3 |
 | `wyrmkin` | upright dragon man, great cleaver | 2.3 | 0.75 | attack, swing, slam | match the wyrm they serve |
@@ -55,7 +55,7 @@ Bodies for levels 8 to 50. Every id below is a name for `EnemyDef.body`. They li
 ### Great birds and other flyers
 | id | what | height m | radius | does best | tints that work |
 |---|---|---|---|---|---|
-| `roc` | eagle that takes sheep; 11 m across. Elite | 3.5 | 1.26 | attack (peck, both feet), slam (gust), shout | `#8a9aa8` 0.5 stormcrown, `#d8d0c0` 0.6 |
+| `roc` | eagle that takes sheep; 11 m across. Elite | 3.5 | 1.26 | attack (peck, both feet), slam (gust), shout | `#5f7f9f` 0.75 stormcrown, `#e8e4dc` 0.9 white |
 | `carrion_bird` | bald neck, judge's collar | 1.6 | 0.57 | attack, shout | `#a08a60` 0.5 desert |
 | `marchwing` | horned owl before, snow cat behind, ringed tail | 2.5 | 1.06 | attack, swing (tail), slam, dash | `#b08a5a` 0.5 summer coat |
 | `harpy` | gull's wings, somebody's net for a shawl; always in the air | 2.1 | 0.6 | attack, throw, shout | `#7a5a4a` 0.5 inland |
