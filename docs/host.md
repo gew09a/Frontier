@@ -1,6 +1,6 @@
 # The Host: its holds, its people, the Kiln
 
-What stands in a hold, who stands there, and how one sees it from the next hill. Who owns which hold and what follows from that is docs/war.md.
+What stands in a hold, who stands there, and how one sees it from the next hill. Who owns which hold and what follows from that is docs/holds.md.
 
 ## Looking at it
 

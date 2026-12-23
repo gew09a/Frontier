@@ -6,7 +6,7 @@ export const sleep = (ms: number): Promise<void> => new Promise((resolve) => { s
 /** Big, flat, empty: distances measure speed and visibility, nothing else. */
 export function flatZone(half = 300, spawns: EnemySpawn[] = []): ZoneDef {
   return {
-    ...SANDBOX, name: 'Flat', bounds: { minX: -half, maxX: half, minZ: -half, maxZ: half }, colliders: [], spawns,
+    ...SANDBOX, closePacks: undefined, name: 'Flat', bounds: { minX: -half, maxX: half, minZ: -half, maxZ: half }, colliders: [], spawns,
     spawn: { x: 0, z: 0, yaw: 0 }, height: () => 0,
   };
 }

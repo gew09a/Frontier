@@ -62,7 +62,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   // Up where the river comes in. No tale leads there; one goes because it is on the map.
   oak: {
     name: 'The Drowned Oak', blurb: 'It came down whole, roots and all, stood up in the river, and stopped it for an afternoon.', levels: [14, 16], at: by('sallowfen_landmark_3'), r: 170,
-    packs: [{ who: ['driftjaw'], share: 3 }, { who: ['lantern_moth', 'lantern_moth'], share: 2 }, { who: ['bittern'], share: 2 }, { who: ['oak_root'], share: 1, levels: [15, 16] }], every: 43,
+    packs: [{ who: ['driftjaw'], share: 3 }, { who: ['lantern_moth', 'lantern_moth'], share: 2 }, { who: ['bittern'], share: 2 }, { who: ['oak_root'], share: 3, levels: [15, 16] }], every: 43,
   },
   stringtown: {
     name: 'Stringtown', blurb: 'Two streets, a square and a fountain, all of it in string. It is a beach.', levels: [14, 16], at: by('mudhaven_harbour', 'n', 200, { want: ['flat', 'open'], within: 90 }), r: 160,

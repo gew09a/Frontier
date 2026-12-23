@@ -1,4 +1,4 @@
-import { HOLDS, HOLD_RULES, holdBuilt, holdLayout, type HoldId, type HoldOwner, type HoldStrength, type WireHold } from '@frontier/shared';
+import { HOLDS, holdBuilt, holdLayout, startOf, type HoldId, type HoldOwner, type HoldStrength, type WireHold } from '@frontier/shared';
 import { landBuilt } from './landCollision.ts';
 
 /**
@@ -10,7 +10,7 @@ export interface HoldLook { owner: HoldOwner; strength: HoldStrength }
 type Watcher = (id: HoldId) => void;
 const SIGHT_M = 420;
 
-const now = new Map<HoldId, HoldLook | null>(HOLDS.map((h) => [h.id, { owner: 'host', strength: HOLD_RULES[h.kind].start }])), built = new Map<HoldId, string>(), watching = new Set<Watcher>();
+const now = new Map<HoldId, HoldLook | null>(HOLDS.map((h) => [h.id, { owner: 'host', strength: startOf(h) }])), built = new Map<HoldId, string>(), watching = new Set<Watcher>();
 const keyOf = (v: HoldLook | null): string => (v ? `${v.owner}${v.strength}` : 'town');
 const bySite = new Map(HOLDS.flatMap((h) => (h.site ? [[h.site, h.id] as const] : [])));
 function build(id: HoldId): void {

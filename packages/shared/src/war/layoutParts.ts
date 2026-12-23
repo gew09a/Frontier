@@ -26,7 +26,7 @@ export function captain(s: Sheet, right: number, ahead: number, up = 1): void {
   s.spawns.push({ key: 'captain', enemy: captainFor(d.id, d.kind, d.level, luck), x: at.x, z: at.z, level: Math.min(50, d.level + up), roam: 1.2, from: 0, role: 'captain' });
 }
 export function hearth(s: Sheet, right: number, ahead: number): void {
-  const h = s.p.put('host_hearth', right, ahead, { slack: 6, steep: 3, gap: 1.6 }) ?? s.p.set('host_hearth', s.def.x, s.def.z, s.def.yaw);
+  const h = s.p.put('host_hearth', right, ahead, { slack: 6, steep: 3, gap: 1.6 }) ?? s.p.put('host_hearth', right, ahead, { slack: 13, steep: 4, gap: 0.8 }) ?? s.p.set('host_hearth', s.def.x, s.def.z, s.def.yaw);
   s.things.push({ key: 'fire', kind: 'fire', x: h.x, z: h.z, yaw: h.yaw });
 }
 export function cages(s: Sheet, list: readonly (readonly [number, number])[]): void {
