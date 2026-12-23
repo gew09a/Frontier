@@ -29,7 +29,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['soot_moth'], share: 3 }, { who: ['soot_moth', 'soot_moth'], share: 2 }, { who: ['eyeless_boar'], share: 3 }, { who: ['gloam_stalker'], share: 1 }],
   },
   the_round: {
-    name: 'The Round', blurb: 'The south road, forty lamp posts long. It is the gaps one notices.', levels: [35, 36], at: by('last_lantern', 'se', 330, { want: 'road', within: 160 }), r: 195, long: 1.7, every: 38,
+    name: 'The Round', blurb: 'The south road, forty lamp posts long. It is the gaps one notices.', levels: [35, 36], at: by('last_lantern', 'e', 190, { want: 'road', within: 90 }), r: 185, long: 1.6, turn: 's', every: 38,
     packs: [{ who: ['thin_traveller'], share: 3 }, { who: ['snuffer', 'snuffer'], share: 2, levels: [36, 36] }, { who: ['old_watch'], share: 2, levels: [36, 36] }, { who: ['eyeless_boar'], share: 1 }, { who: ['lantern_eater'], share: 1, levels: [36, 36] }],
   },
   high_numbers: {
@@ -37,7 +37,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['thin_traveller', 'thin_traveller'], share: 3 }, { who: ['thin_traveller'], share: 2 }, { who: ['knocker'], share: 3 }, { who: ['knocker', 'dead_spark', 'dead_spark'], share: 2, levels: [37, 37] }],
   },
   ashgarden: {
-    name: 'Ashgarden', blurb: 'Whatever was left over was burnt here. It has been raked into beds since, and planted. It comes up grey.', levels: [36, 37], at: by('ruin#2'), r: 180, every: 39,
+    name: 'Ashgarden', blurb: 'Whatever was left over was burnt here. It has been raked into beds since, and planted. It comes up grey.', levels: [36, 37], at: by('ruin#2', 'nw', 100, { want: 'flat', within: 50 }), r: 175, every: 39,
     packs: [{ who: ['undertaker', 'undertaker'], share: 3 }, { who: ['undertaker'], share: 2 }, { who: ['snuffed_wick', 'snuffed_wick', 'snuffed_wick', 'snuffed_wick'], share: 3 }, { who: ['eyeless_boar'], share: 1 }],
   },
   mourners_row: {
@@ -61,8 +61,8 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['trimmer'], share: 3 }, { who: ['trimmer', 'sitter'], share: 3 }, { who: ['sitter'], share: 2 }, { who: ['thin_traveller', 'thin_traveller'], share: 1 }],
   },
   blackwater: {
-    name: 'The Blackwater', blurb: 'Quite still. There are lights in it, a long way down, in no pattern anybody knows from the sky.', levels: [38, 39], at: by('gate#1', { want: 'shore', within: 200 }), r: 175, every: 39,
-    packs: [{ who: ['lampblack'], share: 3 }, { who: ['knocker', 'knocker'], share: 3 }, { who: ['white_bats'], share: 2 }, { who: ['blind_adder'], share: 2 }],
+    name: 'The Blackwater', blurb: 'Quite still. There are lights in it, a long way down, in no pattern anybody knows from the sky.', levels: [38, 39], at: by('harbour#1', 'w', 215, { want: 'shore', within: 60 }), r: 165, every: 39,
+    packs: [{ who: ['lampblack'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['white_bats'], share: 5 }, { who: ['blind_adder'], share: 1 }],
   },
   roperies: {
     name: 'The Long Ropes', blurb: 'Every path has a line along it at the height of the hand, and a knot where one should turn.', levels: [38, 39], at: by('landmark#4', { want: 'flat', within: 80 }), r: 200, every: 40,
@@ -77,7 +77,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['grey_hart', 'grey_hart'], share: 3 }, { who: ['grave_light', 'grave_light'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['burnt_out'], share: 1 }],
   },
   curtains: {
-    name: 'The House of Curtains', blurb: 'There is music. All the curtains are drawn, and every guest will tell you what a fine afternoon it is.', levels: [39, 40], at: by('ruin#3'), r: 180, every: 38,
+    name: 'The House of Curtains', blurb: 'There is music. All the curtains are drawn, and every guest will tell you what a fine afternoon it is.', levels: [39, 40], at: by('ruin#3', 's', 60, { want: 'flat', within: 50 }), r: 180, every: 38,
     packs: [{ who: ['guest', 'guest'], share: 3 }, { who: ['guest', 'footman'], share: 3 }, { who: ['footman'], share: 2 }, { who: ['small_orchestra'], share: 1, levels: [40, 40] }],
   },
   abbey_ground: {
@@ -89,7 +89,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['burnt_out'], share: 2 }, { who: ['masked', 'evening_voice'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['trimmer', 'trimmer'], share: 2 }],
   },
   rent_office: {
-    name: 'The Rent Office', blurb: 'A brass plate, polished. Behind the door something has been piling up since the door was last opened.', levels: [40, 41], at: by('ruin#4'), r: 180, every: 40,
+    name: 'The Rent Office', blurb: 'A brass plate, polished. Behind the door something has been piling up since the door was last opened.', levels: [40, 41], at: by('ruin#4', 'se', 80, { want: 'flat', within: 60 }), r: 175, every: 40,
     packs: [{ who: ['old_clerk'], share: 3 }, { who: ['old_clerk', 'grave_light'], share: 3 }, { who: ['knocker', 'knocker', 'knocker'], share: 2 }, { who: ['old_watch', 'old_watch'], share: 1 }],
   },
 };
@@ -133,13 +133,13 @@ export const NAMED: readonly NamedDraft[] = [
   { enemy: 'old_swallow', level: 36, area: 'the_round', look: [['lamp_post', 3.4, 0], ['lamp_post', -3.6, 0.6], ['bone_pile', 0, -2.6]] },
   { enemy: 'verdict', level: 37, area: 'ashgarden', look: [['ruin_wall', 0, -3], ['bone_pile', 2, 0.6], ['bone_pile', -2.4, 0.2]] },
   { enemy: 'deacon_hush', level: 38, area: 'blind_church', look: [['throne_ruin', 0, -4], ['candle_cluster', 3, 0], ['candle_cluster', -3, 0]], guards: ['snuffer'] },
-  { enemy: 'soft', level: 39, area: 'roperies', look: 'nest' },
+  { enemy: 'soft', level: 39, area: 'roperies', look: 'nest', at: by('roperies', { want: 'flat', within: 180 }) },
   { enemy: 'evensong', level: 39, area: 'lantern_heaps', look: [['loot_pile', -4, -2, 0, 1.6], ['loot_pile', 4, -2, 1, 1.6], ['loot_pile', 0, -5, 2, 1.8]] },
   { enemy: 'landlord_north', level: 40, area: 'still_pool', look: 'stones' },
   { enemy: 'mr_fairlight', level: 40, area: 'curtains', look: [['throne_ruin', 0, -3.4], ['banner', -4, -2], ['banner', 4, -2]], guards: ['footman'] },
   { enemy: 'number_212', level: 38, area: 'high_numbers', places: 3 },
-  { enemy: 'noon', level: 37, area: 'sleeping_firs', places: 4 },
-  { enemy: 'else_shadow', level: 40, area: 'rent_office', places: 4 },
+  { enemy: 'noon', level: 37, area: 'mourners_row', places: 3 },
+  { enemy: 'else_shadow', level: 40, area: 'lantern_heaps', places: 3 },
 ];
 
 export const PATROLS: readonly PatrolDraft[] = [
