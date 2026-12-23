@@ -1,6 +1,6 @@
 import {
   AREAS, AURAS, CLASSES, ENEMIES, HOLDS, HOLD_RULES, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
-  ON_FOOT, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type ZoneDef, type ZoneId,
+  ON_FOOT, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type FindState, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, WarView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
@@ -97,6 +97,7 @@ export class GameState implements ClientState {
   seen: ReadonlySet<PlaceId> = new Set();
   scenes: ReadonlyMap<string, SceneView> = NO_SCENES;
   ways: ReadonlySet<string> = new Set();
+  finds: ReadonlyMap<string, FindState> = new Map();
   towns: TownsView = NO_TOWNS;
   war: WarView = PEACE;
   town: string | null = null;
@@ -197,6 +198,7 @@ export class GameState implements ClientState {
     this.seen = new Set();
     this.scenes = NO_SCENES;
     this.ways = new Set();
+    this.finds = new Map();
     this.towns = NO_TOWNS;
     this.war = PEACE;
     this.town = null;

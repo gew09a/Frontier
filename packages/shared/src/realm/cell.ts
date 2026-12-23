@@ -1,6 +1,8 @@
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
 import { cellScatter, contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
 import { ENEMIES } from '../data/enemies.ts';
+import { findsNear } from '../finds/defs.ts';
+import { FIND_KINDS } from '../finds/kinds.ts';
 import type { ScatterProp, Structure } from '../frontier/layout.ts';
 import { hashString } from '../rng.ts';
 import type { PersonId } from '../vale/people.ts';
@@ -99,7 +101,7 @@ export function placeIn(plan: RegionPlan, x: number, z: number): Place | null {
 }
 
 /** Between the areas it is about as dangerous as in the nearest ones, and a little less. */
-function wildLevel(plan: RegionPlan, x: number, z: number, roll: number): number {
+export function wildLevelOf(plan: RegionPlan, x: number, z: number, roll: number): number {
   let sum = 0, weight = 0;
   for (const a of areasOf(plan)) { const d = Math.max(20, Math.hypot(a.outline.x - x, a.outline.z - z) - a.outline.r), w = 1 / d ** 2, [lo, hi] = a.row.levels!; sum += w * (lo + (hi - lo) * 0.3); weight += w; }
   const [lo, hi] = plan.book.def.levels;
@@ -116,12 +118,14 @@ function whoAt(gx: number, gz: number): Standing | null {
   if (!dry(p.x, p.z) || contSlope(p.x, p.z, 3) > 0.6 || contRoadDistance(p.x, p.z) < (area ? 7 : 11)) return null;
   for (const s of plan.safe) if (Math.hypot(s.x - p.x, s.z - p.z) < s.r + (s.town ? 16 : 13)) return null;
   for (const s of plan.spawns) if (Math.hypot(s.x - p.x, s.z - p.z) < 17) return null;
+  // Whoever lives out here alone, prays or lies buried has peace, and what has its own guards needs nobody else's.
+  for (const f of findsNear(p.x, p.z, 26)) { const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - p.x, f.z - p.z); if (d < (k.calm || k.guards || f.kind === 'beast' ? 25 : 9)) return null; }
   const fit = packs.filter((k) => !k.want || fits(k.want, p.x, p.z) > 0.3);
   let roll = luck(gx, gz, 4) * fit.reduce((s, k) => s + k.share, 0);
   const who = fit.find((k) => (roll -= k.share) <= 0);
   if (!who) return null;
   const band = who.levels ?? area?.row.levels, deep = area ? 1 - reachIn(area.outline, p.x, p.z) : 0;
-  const level = band ? Math.min(band[1], band[0] + Math.floor(Math.max(0, Math.min(0.999, deep * 1.15 + (luck(gx, gz, 5) - 0.5) * 0.5)) * (band[1] - band[0] + 1))) : wildLevel(plan, p.x, p.z, luck(gx, gz, 5));
+  const level = band ? Math.min(band[1], band[0] + Math.floor(Math.max(0, Math.min(0.999, deep * 1.15 + (luck(gx, gz, 5) - 0.5) * 0.5)) * (band[1] - band[0] + 1))) : wildLevelOf(plan, p.x, p.z, luck(gx, gz, 5));
   // Nobody is met before their time: a kind that begins at level nine is never eight.
   return { ...p, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }

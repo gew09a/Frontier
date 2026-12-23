@@ -29,8 +29,8 @@ const RANKS: Readonly<Record<string, EnemyDraft>> = {
   fired_small: { name: 'Seconds', title: 'Cracked in the Firing', kind: 'fighter', level: 16, body: 'stone_golem', scale: 0.45, tint: [CLAY, 0.75], abilities: ['e_heavy_blow'], hide: 'stone', carries: 'none' },
   ogre: { name: 'Drafted Ogre', kind: 'brute', rank: 'elite', level: 14, body: 'ogre', scale: 0.95, tint: [ASH, 0.55], abilities: ['e_ground_slam', 'e_hurl_rock'], carries: 'raider' },
   glazier: { name: 'Glaze-Hand', kind: 'caster', level: 22, body: 'umbral_cultist', tint: ['#d8d2c4', 0.6], abilities: ['h_ember', 'h_wet_clay'], school: 'fire', carries: 'raider' },
-  drake: { name: 'Bellows Drake', kind: 'brute', rank: 'elite', level: 30, body: 'drake', scale: 0.8, tint: [ASH, 0.5], abilities: ['e_fire_breath', 'e_trample'], school: 'fire', hide: 'stone', carries: 'none', loot: 'elite' },
-  slagger: { name: 'Slag-Walker', kind: 'brute', rank: 'elite', level: 36, body: 'magma_brute', scale: 0.8, abilities: ['h_slag_pour', 'e_ground_slam'], school: 'fire', hide: 'stone', carries: 'none', loot: 'elite' },
+  drake: { name: 'Bellows Drake', kind: 'brute', rank: 'elite', level: 30, body: 'drake', scale: 0.8, tint: [ASH, 0.5], abilities: ['e_fire_breath', 'e_trample'], school: 'fire', hide: 'leather', fierce: 0.72, carries: 'none', loot: 'elite' },
+  slagger: { name: 'Slag-Walker', kind: 'brute', rank: 'elite', level: 36, body: 'magma_brute', scale: 0.8, abilities: ['h_slag_pour', 'e_ground_slam'], school: 'fire', hide: 'mail', fierce: 0.72, carries: 'none', loot: 'elite' },
   oathed: { name: 'Hand of the Kiln', kind: 'fighter', rank: 'elite', level: 38, body: 'wyrmkin', scale: 0.95, tint: [ASH, 0.55], abilities: ['e_sweeping_blade', 'h_press'], hide: 'mail', carries: 'raider' },
 };
 
@@ -51,7 +51,7 @@ const CAPTAINS: Readonly<Record<string, EnemyDraft>> = {
   gorm: { name: 'Old Gorm', title: 'Drafted Twice', kind: 'brute', rank: 'champion', level: 26, body: 'ogre', scale: 1.3, tint: [ASH, 0.6], abilities: ['e_ground_slam', 'e_hurl_rock', 'e_trample', 'h_call_levies'], hide: 'leather', carries: 'chief' },
   vantry: { name: 'Colonel Vantry', title: 'Bought the Commission', kind: 'fighter', rank: 'champion', level: 30, body: 'host_levy', scale: 1.4, tint: [SOOT, 0.4], abilities: ['e_sabre_rush', 'e_sweeping_blade', 'h_press', 'h_call_levies'], hide: 'mail', carries: 'chief' },
   smoulder: { name: 'Smoulder', title: 'Pulls the Big Bellows', kind: 'brute', rank: 'champion', level: 34, body: 'drake', scale: 1.15, tint: [SOOT, 0.5], abilities: ['e_fire_breath', 'e_trample', 'h_shut_door', 'h_call_sparks'], school: 'fire', hide: 'stone', carries: 'chief' },
-  hask: { name: 'Hask', title: 'The Cold Hand', kind: 'fighter', rank: 'champion', level: 38, body: 'revenant', scale: 1.3, tint: [ASH, 0.35], abilities: ['e_sweeping_blade', 'h_press', 'e_dread_bolt', 'h_call_fired'], school: 'shadow', hide: 'mail', carries: 'chief' },
+  hask: { name: 'Hask', title: 'The Cold Hand', kind: 'fighter', rank: 'champion', level: 38, body: 'revenant', scale: 1.3, tint: [ASH, 0.35], abilities: ['e_sweeping_blade', 'h_press', 'e_dread_bolt', 'h_call_fired'], school: 'shadow', hide: 'mail', fierce: 0.82, carries: 'chief' },
   runnel: { name: 'Runnel', title: 'What Was Left in the Ladle', kind: 'brute', rank: 'champion', level: 42, body: 'magma_brute', scale: 1.2, abilities: ['h_slag_pour', 'h_pot_rain', 'e_ground_slam', 'h_call_sparks'], school: 'fire', hide: 'stone', carries: 'chief' },
   sessaly: { name: 'Sessaly', title: 'Sworn, Paid, and Scaled', kind: 'fighter', rank: 'champion', level: 45, body: 'wyrmkin', scale: 1.3, tint: [ASH, 0.5], abilities: ['e_sweeping_blade', 'e_sabre_rush', 'e_fire_breath', 'h_call_fired'], hide: 'mail', carries: 'chief' },
 };
@@ -92,7 +92,7 @@ const lord = (name: string, title: string, level: number, body: string, scale: n
 const LORDS: Readonly<Record<string, EnemyDraft>> = {
   carrow: lord('Hobb Carrow', 'Assessor of the Downs', 14, 'host_ganger', 1.5, 'brute', ['h_chain', 'h_short_weight', 'h_press', 'h_call_levies']),
   cope: lord('Marrable Cope', 'Fleeces All Alike', 14, 'hedge_reeve', 1.5, 'fighter', ['h_shears', 'h_drive', 'e_sweep_round', 'h_call_hounds'], { tint: [ASH, 0.45] }),
-  anzhe: lord('Drover Anzhe', 'Herds on Two Legs', 30, 'veldt_singer', 1.45, 'caster', ['h_lasso', 'h_stampede', 'h_dust', 'h_call_hounds'], { tint: [ASH, 0.45] }),
+  anzhe: lord('Drover Anzhe', 'Herds on Two Legs', 30, 'veldt_singer', 1.45, 'caster', ['h_lasso', 'h_stampede', 'h_dust', 'e_spark', 'h_call_hounds'], { tint: [ASH, 0.45] }),
   mirewater: lord('Old Mirewater', 'Three Inspectors So Far', 32, 'mirejaw', 1.7, 'brute', ['h_snap', 'h_tail', 'h_undertow', 'e_trample'], { tint: [ASH, 0.35], hide: 'stone' }),
   osh: lord('Kneader Osh', 'Bricks Without Straw', 36, 'tomb_guardian', 1.35, 'brute', ['h_press', 'h_course', 'h_sandglass', 'h_call_fired'], { tint: [CLAY, 0.4], hide: 'stone' }),
   reedmaster: lord('The Reedmaster', 'Every Channel, Every Boat', 18, 'fen_hag', 1.7, 'caster', ['h_low_water', 'h_high_water', 'h_silt', 'e_brine_bolt'], { tint: [ASH, 0.5], school: 'frost' }),
@@ -102,15 +102,15 @@ const LORDS: Readonly<Record<string, EnemyDraft>> = {
   dame_tully: lord('Dame Ottoline Tull', 'Married the Garrison', 23, 'host_pike', 1.55, 'fighter', ['h_pike', 'h_next', 'h_open_door', 'h_call_levies']),
   grindstone: lord('Grindstone', 'Opened the Pass', 26, 'stone_golem', 1.25, 'brute', ['h_grind', 'h_boulders', 'e_kings_ring', 'h_call_fired'], { tint: [CLAY, 0.8], hide: 'stone' }),
   khesh: lord('Khesh Two-Banners', 'Sold His Own River', 30, 'veldt_lancer', 1.55, 'fighter', ['h_two_banners', 'h_arrow_cloud', 'e_sweep_round', 'h_call_hounds'], { tint: [ASH, 0.45] }),
-  greenglaze: lord('Greenglaze', 'Copper Is Difficult', 32, 'lizard_shaman', 1.6, 'caster', ['h_glaze', 'h_crackle', 'h_green_breath', 'h_call_fired'], { tint: [ASH, 0.35], school: 'nature' }),
-  vizier: lord('Vizier Tamun', 'Paid in Advance', 35, 'embalmed_priest', 1.6, 'caster', ['h_noon', 'h_salt_line', 'e_cinderfall', 'h_call_fired'], { tint: [ASH, 0.35], school: 'holy' }),
+  greenglaze: lord('Greenglaze', 'Copper Is Difficult', 32, 'lizard_shaman', 1.6, 'caster', ['h_glaze', 'h_crackle', 'h_green_breath', 'h_ember', 'h_call_fired'], { tint: [ASH, 0.35], school: 'nature', fierce: 0.85 }),
+  vizier: lord('Vizier Tamun', 'Paid in Advance', 35, 'embalmed_priest', 1.6, 'caster', ['h_noon', 'h_salt_line', 'e_cinderfall', 'h_ember', 'h_call_fired'], { tint: [ASH, 0.35], school: 'holy', fierce: 0.8 }),
   hrold: lord('Hrold Ninefingers', 'Lent, Not Given', 36, 'frost_giant', 0.95, 'brute', ['h_axe_down', 'h_long_winter', 'e_hurl_rock', 'h_call_hounds'], { tint: [ASH, 0.4] }),
   wickless: lord('The Wickless', 'Reads Without a Light', 40, 'cult_voice', 1.7, 'caster', ['h_snuff', 'h_dark_breath', 'h_open_door', 'e_dread_bolt'], { tint: [SOOT, 0.4], school: 'shadow' }),
   purser: lord('The Pale Purser', 'Rations: None Required', 41, 'revenant', 1.65, 'fighter', ['h_ration', 'h_requisition', 'e_sweeping_blade', 'h_call_fired'], { tint: ['#d8dcd8', 0.45], school: 'shadow' }),
   asche: lord('Forewoman Asche', 'Two Shifts a Night', 44, 'host_ganger', 1.75, 'brute', ['h_tap', 'h_brand', 'h_flue', 'h_call_sparks'], { tint: [SOOT, 0.5], school: 'fire' }),
   bellows: lord('Bellows', 'Breathes In, Breathes Out', 45, 'drake_crested', 1.35, 'brute', ['h_bellows', 'h_shut_door', 'e_trample', 'h_call_sparks'], { tint: [SOOT, 0.55], school: 'fire', hide: 'stone' }),
   rodman: lord('The Rodman', 'Stands Where It Strikes', 46, 'storm_elemental', 1.4, 'caster', ['h_strike', 'h_ground_wire', 'e_thunderclap', 'e_spark'], { tint: [ASH, 0.35], school: 'arcane' }),
-  vess: lord('Scale-Broker Vess', 'Buys by the Wing', 49, 'wyrmkin_seer', 1.6, 'caster', ['h_appraise', 'h_wing_shadow', 'h_flue', 'h_call_fired'], { tint: [ASH, 0.4], school: 'fire' }),
+  vess: lord('Scale-Broker Vess', 'Buys by the Wing', 49, 'wyrmkin_seer', 1.6, 'caster', ['h_appraise', 'h_wing_shadow', 'h_flue', 'e_firebolt', 'h_call_fired'], { tint: [ASH, 0.4], school: 'fire' }),
   fourth: lord('The Fourth Firing', 'Nobody Asked for It Back', 50, 'magma_brute', 1.45, 'brute', ['h_first_fire', 'h_last_fire', 'h_slag_pour', 'h_pot_rain'], { tint: [CLAY, 0.4], school: 'fire', hide: 'stone' }),
   // Inside the Kiln
   left_hand: lord('The Left Hand', 'Marshal of Everything West', 48, 'host_pike', 1.85, 'fighter', ['h_next', 'h_press', 'e_sweeping_blade', 'h_call_fired'], { tint: [SOOT, 0.45], tough: 0.8 }),
@@ -125,8 +125,17 @@ export const WARLORDS: Readonly<Record<HoldId, HostId>> = {
 export const KILN_LORDS: readonly HostId[] = ['host:left_hand', 'host:right_hand', 'host:potter'];
 
 const drafts: Readonly<Record<string, EnemyDraft>> = { ...RANKS, ...CAPTAINS, ...LORDS };
+/**
+ * Nobody in the Host stands alone. Measured (tests/bots/hostBalance.ts): two ordinary fighters of one's own level are the end
+ * of a mage who came by himself, and the Host posts its people in twos and threes. So each of them is two thirds of what
+ * walks about elsewhere, and worth two thirds; whoever gives orders is what the rules say, a little less hard on the lonely.
+ */
+const SHARE: Readonly<Record<EnemyDef['rank'], { tough: number; fierce: number; xp: number }>> = { normal: { tough: 0.66, fierce: 0.62, xp: 0.7 }, elite: { tough: 0.85, fierce: 0.72, xp: 0.9 }, champion: { tough: 0.85, fierce: 0.72, xp: 1 }, boss: { tough: 0.92, fierce: 1, xp: 1 } };
+/** Warlords: a careful player at the top of the country's levels, alone, with little to spare; three have it in hand. The higher, the more a blow is worth against what one wears. */
+const wrath = (level: number, kind: EnemyDraft['kind']): number => (kind === 'caster' ? 0.84 : 0.6) - Math.max(0, level - 14) * (kind === 'caster' ? 0.007 : 0.0068);
+const enlist = (id: HostId, d: EnemyDraft): EnemyDef => { const k = SHARE[d.rank ?? 'normal'], e = enemyFrom('cinderlands', id, { ...d, tough: (d.tough ?? 1) * k.tough, fierce: (d.fierce ?? 1) * k.fierce * (d.rank === 'boss' ? wrath(d.level, d.kind) : 1) }); return { ...e, xp: Math.max(1, Math.round(e.xp * k.xp)) }; };
 /** All of them, as `ENEMIES` wants them. The region only matters for names without a colon. */
-export const HOST_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, d]) => [`host:${k}`, enemyFrom('cinderlands', `host:${k}`, d)])) as Readonly<Record<HostId, EnemyDef>>;
+export const HOST_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, d]) => [`host:${k}`, enlist(`host:${k}`, d)])) as Readonly<Record<HostId, EnemyDef>>;
 export const HOST_ABILITIES: readonly EnemyAbilityDef[] = Object.entries({ ...HOST_ABILITY_DRAFTS, ...OWN }).map(([id, a]) => asAbility(id, a));
 
 // ── Who goes where ──────────────────────────────────────────────────────────────

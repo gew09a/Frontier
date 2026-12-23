@@ -22,10 +22,10 @@ const near: Entity[] = [];
 /** Whoever plunders a town is looking for people, not guarding a camp. */
 const PLUNDER_AGGRO_M = 12;
 
-/** This close to somebody one talks to, enemies only notice what comes as near as they always did. */
+/** This close to somebody one talks to, or to a waystone (it carries nobody off who is fighting), enemies only notice what comes as near as they always did. */
 const BESIDE_PERSON_M = 9;
 const about: Entity[] = [];
-const besidePerson = (zone: Zone, p: PlayerEntity): boolean => zone.grid.query(p.move.x, p.move.z, BESIDE_PERSON_M, about).some((o) => o.kind === 'npc' && o.person !== null);
+const besidePerson = (zone: Zone, p: PlayerEntity): boolean => zone.grid.query(p.move.x, p.move.z, BESIDE_PERSON_M, about).some((o) => (o.kind === 'npc' && o.person !== null) || (o.kind === 'object' && o.role === 'waystone'));
 
 /** Proximity pull: the closest visible player inside the aggro radius, which grows with what the enemy has over them. */
 export function lookForPrey(zone: Zone, e: EnemyEntity): void {

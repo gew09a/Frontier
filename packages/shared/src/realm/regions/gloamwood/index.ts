@@ -5,6 +5,7 @@ import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
 import { CURTAINS } from './tales/curtains.ts';
 import { LENT } from './tales/lent.ts';
 import { LESSONS } from './tales/lessons.ts';
+import { ROLL } from './tales/roll.ts';
 import { ROPES } from './tales/ropes.ts';
 import { ROW } from './tales/row.ts';
 import { SHUTTERS } from './tales/shutters.ts';
@@ -20,5 +21,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const GLOAMWOOD = region({
   id: 'gloamwood', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...LENT, ...SHUTTERS, ...ROW, ...WAKE, ...ROPES, ...UNLIT, ...CURTAINS, ...WINDOWS, ...LESSONS }, tasks: TASKS,
+  tales: { ...LENT, ...SHUTTERS, ...ROW, ...WAKE, ...ROPES, ...UNLIT, ...CURTAINS, ...WINDOWS, ...LESSONS, ...ROLL }, tasks: TASKS,
 });

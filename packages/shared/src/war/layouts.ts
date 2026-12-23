@@ -5,6 +5,7 @@ import { hashString, mulberry32 } from '../rng.ts';
 import { TIMBER, WOODED, cornersOf, facing, fell, paper, wallRound, type Gate } from './layoutGround.ts';
 import { approach, banners, cages, captain, clutter, hearth, near, squad, tents, tread, type HoldPlace, type Sheet } from './layoutParts.ts';
 import { stronghold, works } from './layoutBrick.ts';
+import { theKiln } from './layoutKiln.ts';
 import type { HoldKind, HoldLayout, HoldPerson } from './types.ts';
 
 export type { HoldPlace } from './layoutParts.ts';
@@ -93,7 +94,7 @@ function fort(s: Sheet): void {
   // Outside: what one is meant to see first.
   for (const k of [-1, 1]) { p.put('host_banner', gx + k * 5.8, gz + 2.4, { slack: 1.5, steep: 4, road: true, out: true }); p.put('host_stakes', gx + k * 9, gz + 6.5, { yaw: k * 0.35, slack: 3, steep: 3, road: true, out: true }); p.put('host_stakes', gx + k * 15, gz + 3.5, { yaw: k * 0.55, slack: 3, steep: 3, road: true, out: true }); }
   p.put('host_scaffold', gx - 8.6 * flip, gz + 12, { yaw: 0.25 * flip, slack: 4, out: true }); p.put('host_board', gx + 4.4 * flip, gz + 9.6, { yaw: -0.4 * flip, steep: 3, out: true });
-  captain(s, 2.2, -R * 0.46); squad(s, 'guard', -2.6, -R * 0.44, ['foot'], 0, { roam: 1 }); squad(s, 'gate', gx + 3.6, gz + 5.6, ['foot', 'foot'], 0, { roam: 1.4, out: true }); squad(s, 'inside', gx - 3.4, gz - 6.5, ['foot', 'shot'], 0); squad(s, 'rows', -9.4 * flip, R * 0.26, ['foot', 'foot', 'shot'], 0); squad(s, 'forge', 6.8 * flip, R * 0.24, ['heavy'], 0); squad(s, 'stores', 11 * flip, -R * 0.04, ['shot', 'fire'], 0); squad(s, 'cages', 10.6 * flip, -R * 0.52, ['foot', 'hound'], 1); squad(s, 'corner', -R * 0.46 * flip, -R * 0.34, ['fire', 'foot'], 1);
+  captain(s, 2.2, -R * 0.46); squad(s, 'guard', -2.6, -R * 0.44, ['foot'], 0, { roam: 1 }); squad(s, 'gate', gx + 3.6, gz + 5.6, ['foot', 'foot'], 0, { roam: 1.4, out: true }); squad(s, 'inside', gx - 3.4, gz - 6.5, ['foot', 'shot'], 0); squad(s, 'rows', -9.4 * flip, R * 0.26, ['foot', 'shot'], 0); squad(s, 'forge', 6.8 * flip, R * 0.24, ['heavy'], 0); squad(s, 'stores', 11 * flip, -R * 0.04, ['shot', 'fire'], 0); squad(s, 'cages', 10.6 * flip, -R * 0.52, ['foot', 'hound'], 1); squad(s, 'corner', -R * 0.46 * flip, -R * 0.34, ['fire', 'foot'], 1);
   squad(s, 'round', 0, 0, ['foot', 'hound'], 2, { route: [p.spot(gx, gz - 8), p.spot(0, -R * 0.1), p.spot(-R * 0.4 * flip, 0)] }); squad(s, 'outside', gx + 12, gz + 13, ['foot', 'shot'], 2, { roam: 5, out: true }); squad(s, 'heavy', -4.6 * flip, -R * 0.2, ['heavy'], 3); squad(s, 'late', 17 * flip, 1, ['foot', 'fire'], 3);
   s.yards.push({ x: def.x, z: def.z, r: R * 0.72, grade: 0.46 }, { ...p.spot(gx, gz + 6), r: 8, grade: 0.44 }); tread(s, line, R); fell(p, R * 1.1, R * 2.1, 16, s.clears);
 }
@@ -109,8 +110,8 @@ const AFTER: Readonly<Partial<Record<StructureKind, readonly [StructureKind | nu
 const PATCHED: Readonly<Partial<Record<StructureKind, readonly [StructureKind, number]>>> = { host_palisade: ['host_palisade_burnt', 0.24], host_tower: ['host_tower_burnt', 0.35], host_tent: ['host_tent_burnt', 0.5], host_wall: ['host_wall_broken', 0.2], host_engine: ['host_engine_burnt', 0.7] };
 const FOLK = ['folk_farmer', 'folk_miner', 'folk_warden', 'folk_trapper', 'folk_huntress', 'folk_farmwife', 'folk_smith'] as const;
 
-const PLANS: Readonly<Partial<Record<HoldKind, (s: Sheet) => void>>> = { watch, camp, toll, fort, works, stronghold };
-export const LAID_OUT: readonly HoldKind[] = ['watch', 'camp', 'toll', 'works', 'fort', 'stronghold'];
+const PLANS: Readonly<Partial<Record<HoldKind, (s: Sheet) => void>>> = { watch, camp, toll, fort, works, stronghold, kiln: theKiln };
+export const LAID_OUT: readonly HoldKind[] = ['watch', 'camp', 'toll', 'works', 'fort', 'stronghold', 'kiln'];
 
 const kept = new Map<string, HostLayout>();
 /** Forget everything: another land has been put in place. */

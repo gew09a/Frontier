@@ -1,4 +1,5 @@
 import { GOODS, LESSONS, MAX_COINS, PLACE_IDS, STARTING_ABILITIES, TALES, goalCountOf, type PlaceId, type ClassId, type Goods, type Known } from '@frontier/shared';
+import type { FindLog } from '../world/finds/log.ts';
 import type { TaleLog } from '../world/vale/tales.ts';
 
 /** How the quests of Briarvale are laid out in `character_tales`: one row per tale, under way or done. */
@@ -43,6 +44,8 @@ export const coinsFrom = (raw: number): number => Math.max(0, Math.min(MAX_COINS
 export const seenFrom = (raw: readonly string[]): PlaceId[] => PLACE_IDS.filter((a) => raw.includes(a));
 /** A stone that is no longer on the map is kept: maps change back, and a journey there is refused anyway. */
 export const waysFrom = (raw: readonly string[] | null | undefined): string[] => [...new Set((raw ?? []).filter((w) => /^[a-z0-9_:-]{1,48}$/i.test(w)))];
+/** Finds by id, and `id#n` for what has been chosen there. One that is no longer on the map is kept: the next time somebody lays them out it may be back. */
+export const findsFrom = (raw: unknown): FindLog => Object.fromEntries(Object.entries((raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}) as Record<string, unknown>).filter((e): e is [string, number] => /^find:[a-z0-9_:#]{1,64}$/.test(e[0]) && typeof e[1] === 'number' && Number.isInteger(e[1]) && e[1] >= 0));
 /** Lessons the trainers no longer give, and what whoever paid for them knows instead. */
 const TAUGHT_INSTEAD: Readonly<Record<string, string>> = { renewing_light: 'blink', group_mend: 'meteor', /* Mending is a talent now. */ arcane_mend: 'arcane_blast' };
 export function skillsFrom(raw: unknown, classId: ClassId): Known | null {

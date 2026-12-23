@@ -8,6 +8,7 @@ import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
 import { civicClientSchemas, civicDevSchemas } from './validation/cities.ts';
 import { warDevSchemas } from './validation/war.ts';
 import { contentMsgs } from './validation/content.ts';
+import { findDev, findMsgs } from './validation/finds.ts';
 import { worldClientSchemas, worldDevSchemas } from './validation/worldserver.ts';
 import { gearDev, gearMsgs } from './validation/gear.ts';
 import { talentDevSchemas, talentMsgSchemas, usingSchema } from './validation/talents.ts';
@@ -59,6 +60,7 @@ const dev = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('siegeEnd'), node, outcome: z.enum(['victory', 'defeat']) }),
   z.strictObject({ k: z.literal('clock'), scale: z.number().min(0.001).max(10_000) }),
   ...talentDevSchemas,
+  ...findDev,
 ]);
 
 export const clientMsgSchema = z.discriminatedUnion('t', [
@@ -87,6 +89,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('dev'), cmd: dev }),
   ...contentMsgs,
   ...talentMsgSchemas,
+  ...findMsgs,
 ]);
 
 // Compile-time proof that the schema and the protocol type agree.

@@ -1,4 +1,5 @@
-import { ABILITIES, abilitiesForClass, CLASSES, DUNGEONS, FIRST_TALENT_LEVEL, PLACES, type NodeId, type PlaceId } from '@frontier/shared';
+import { FINDS, setOf, ABILITIES, abilitiesForClass, CLASSES, DUNGEONS, FIRST_TALENT_LEVEL, PLACES, type NodeId, type PlaceId } from '@frontier/shared';
+import { tallyOf } from '../logic/finds.ts';
 import type { ActionId } from '../../input/bindings.ts';
 import { animate, div, h, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
@@ -116,15 +117,22 @@ export function createAnnouncer(ui: Ui, top: HTMLElement): Announcer {
   };
   // ── A place, for the first time ──
   /** The experience for it comes in the same breath, before or after. */
-  let found: { area: PlaceId; at: number } | null = null, gained = 0, gainedAt = -1e9;
-  ui.on('discovered', (ev) => { found = { area: ev.area, at: performance.now() }; });
+  let found: { name: string; what: string; at: number } | null = null, gained = 0, gainedAt = -1e9;
+  ui.on('discovered', (ev) => { found = { name: PLACES[ev.area].name, what: 'Discovered', at: performance.now() }; });
+  ui.on('found', (ev) => {
+    const f = FINDS[ev.id], set = f && setOf(f);
+    if (!f || ev.how === 'done') return;
+    const t = tallyOf(state.finds, f.region);
+    if (ev.how === 'set' && set) card(set.name, `All ${set.members.length} are there`, 'found');
+    else found = { name: f.text.who?.name ?? (set ? set.name : f.name), what: `Found, ${t.have} of ${t.of} in ${t.name}`, at: performance.now() };
+  });
   ui.on('xp', (ev) => { if (ev.reason === 'discovery') { gained = ev.amt; gainedAt = performance.now(); } });
   const watchFound = (now: number) => {
     // It waits for the experience, for a bigger title, and for the end of a fight. Too long, and it is no news any more.
     if (!found || now < found.at + 120) return;
     const old = now - found.at > STALE_MS;
     if (!old && (now < Math.max(zoneUntil, lvUntil) || state.self?.combat)) return;
-    if (!old) card(PLACES[found.area].name, `Discovered${Math.abs(gainedAt - found.at) < 1000 ? `. +${gained} experience` : ''}`, 'found');
+    if (!old) card(found.name, `${found.what}${Math.abs(gainedAt - found.at) < 1000 ? `. +${gained} experience` : ''}`, 'found');
     found = null;
   };
   // Not when the server moves me: while the scenery is built nobody can read it.
