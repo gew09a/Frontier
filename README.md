@@ -64,10 +64,12 @@ That is a Windows setting about `npm`, not about the game. Use the Command Promp
 | Shift + arrow keys | Turn the camera |
 | Tab, Shift+Tab | Next and previous enemy |
 | Left click | Target. Right click: target and attack |
-| 1 to 6 | Abilities. With Shift: on yourself |
-| 7, 8 | Drink a healing draught, eat (only out of combat) |
+| 1 to 9, 0, -, = | The first row of the action bar. With Alt: on yourself |
+| Shift + 1 to = | The second row |
 | T | Auto-attack on and off |
 | F | Talk, loot, use, open the storehouse. F1: target yourself |
+| P | Abilities: drag them onto the bar, from place to place, or off it |
+| N | Talents |
 | C, B, M | Character, bag, map |
 | Enter | Chat |
 | R | Rise again after death |
@@ -95,13 +97,15 @@ Briarvale is about 640 by 640 metres, for levels 1 to 8.
 - The land rises from the farms and the old wood in the south over fir woods and moor to a castle in the north. Rock faces can't be climbed: look for a road or a gentler flank. Going down is always possible.
 - **Larkwell**, the town in the middle: quests, a trainer for each class, smith, armourer, general goods, herbalist, inn, storehouse.
 - Follow the yellow **!** marks. A small arrow under the minimap points to whatever you are after; **M** opens the map.
+- One talent point per level from level 5 on. **N** shows the three trees of your class; your trainer lets you start over for coins.
+- Sixteen places for gear. What you wear is what others see. Right click or double click puts something on; armour can't be changed in the middle of a fight.
 - You begin with two abilities. **Trainers** teach the others, and stronger ranks of what you know, for coins.
 - Merchants buy everything. What you sold by mistake can be bought back while the window is open.
 - A night at the inn gives more experience for a while. Food heals between fights, draughts in them.
 - Six named enemies end the stories. They can be beaten alone, a level or two late. With more people they get tougher.
 - The **coach** at the eastern end of the road goes to Dawnhold, where the nine places and the sieges are, and back.
 
-The storehouse in Larkwell and in any settlement is your bank: 48 places, the same ones everywhere.
+The storehouse in Larkwell and in any settlement is your bank: 64 places, the same ones everywhere.
 
 ## The dungeon master
 
@@ -174,11 +178,14 @@ __GAME_DEBUG__.dev({ k: 'resetZone' })
 __GAME_DEBUG__.dev({ k: 'god', on: true })
 __GAME_DEBUG__.dev({ k: 'level', level: 20 })
 __GAME_DEBUG__.dev({ k: 'heal' })
-__GAME_DEBUG__.dev({ k: 'giveItem', base: 'sword', ilvl: 20 })
+__GAME_DEBUG__.dev({ k: 'giveSet', ilvl: 50, rarity: 'epic' })
+__GAME_DEBUG__.dev({ k: 'giveItem', base: 'mail_head', ilvl: 20, rarity: 'rare' })
+__GAME_DEBUG__.dev({ k: 'talentTree', tree: 'red_harvest' })
+__GAME_DEBUG__.dev({ k: 'respec' })
 __GAME_DEBUG__.dev({ k: 'teleport', x: 0, z: 200 })
 __GAME_DEBUG__.dev({ k: 'coins', amount: 5000 })
 __GAME_DEBUG__.dev({ k: 'giveGood', id: 'potion', n: 5 })
-__GAME_DEBUG__.dev({ k: 'learnAll', rank: 1 })
+__GAME_DEBUG__.dev({ k: 'learnAll', rank: 10 })
 __GAME_DEBUG__.dev({ k: 'tale', id: 'tale:king', state: 'active' })
 __GAME_DEBUG__.dev({ k: 'setNode', node: 'stonewake', tier: 3 })
 __GAME_DEBUG__.dev({ k: 'setNode', node: 'ashen_ford', stronghold: 2 })
@@ -191,7 +198,8 @@ __GAME_DEBUG__.dev({ k: 'clock', scale: 1 })
 ```
 
 - Places: `dawnhold`, `millbrook`, `amberfield`, `stonewake`, `highmoor`, `ashen_ford`, `broken_spire`, `grimwatch`, `cinder_throne`.
-- Items: `sword`, `staff`, `bow`, `plate`, `robe`, `leather`, `charm`, `ember`.
+- `giveSet` puts on a whole outfit. Rarities: `common`, `uncommon`, `rare`, `epic`. With `role: 'tank'` or `role: 'heal'` you get another kind of outfit.
+- Trees: warrior `bulwark`, `red_harvest`, `stormblood`; mage `cinderwright`, `starless`, `hearthkeeper`; ranger `deadeye`, `briarfoot`, `packbond`. For a look at a finished character: level 50, `learnAll`, `talentTree`, `giveSet`, in that order.
 - From day 5.5 of a siege, its boss appears.
 - `clock` sets the game days per real hour. 1 is normal.
 - `resetZone` brings the enemies back and undoes what a scene did to the map. It does not undo `setNode`.
