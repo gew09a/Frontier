@@ -48,7 +48,7 @@ function sound(p: Pack, slot: Slot, c: ClassId, name: string): void {
 
 let errors: ReturnType<typeof vi.spyOn>;
 beforeEach(() => { errors = vi.spyOn(console, 'error').mockImplementation(() => {}); });
-afterEach(() => { const said = errors.mock.calls.map((c) => c.map(String).join(' ')); errors.mockRestore(); expect(said).toEqual([]); });
+afterEach(() => { const said = errors.mock.calls.map((c: unknown[]) => c.map(String).join(' ')); errors.mockRestore(); expect(said).toEqual([]); });
 
 describe('every look there is', () => {
   const styles = Object.values(STYLES);

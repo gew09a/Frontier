@@ -27,12 +27,12 @@ export interface Dressed { cls: ClassId; seed: number; looks: Looks; label: stri
 export function readPerson(s: string): Dressed {
   const cut = s.indexOf(':'), who = cut < 0 ? s : s.slice(0, cut), what = cut < 0 ? '' : s.slice(cut + 1), [cls = '', seed] = who.split('#');
   const looks: Record<string, string> = {};
-  for (const g of what.split('+').filter(Boolean)) {
+  for (const g of what.split(/[+ ]/).filter(Boolean)) {
     if (g.startsWith('-')) { delete looks[g.slice(1)]; continue; }
     const p = g.split('/');
     if (p.length === 3) looks[p[0]!] = g; else Object.assign(looks, suit(p[0]!, p[1] ?? STYLES[p[0]!]?.palettes[0] ?? 'undyed'));
   }
-  return { cls: (CLASS_IDS as readonly string[]).includes(cls) ? (cls as ClassId) : 'warrior', seed: Number(seed ?? 1), looks, label: what.split('+')[0] || cls };
+  return { cls: (CLASS_IDS as readonly string[]).includes(cls) ? (cls as ClassId) : 'warrior', seed: Number(seed ?? 1), looks, label: what.split(/[+ ]/)[0] || cls };
 }
 function kindRow(q: URLSearchParams): Dressed[] {
   const kind = q.get('kind')!, cls = (q.get('cls') as ClassId | null) ?? HOME[kind] ?? 'warrior', pal = q.get('pal'), more = q.get('more') ?? '';
