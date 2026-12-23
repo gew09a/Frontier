@@ -1,9 +1,9 @@
-import { CELL_M, ENEMIES, HOLDS, breathes, fedBy, hashString, holdDef, holdLayout, hostFor, mulberry32, partySize, regionAt, waterAt, type EnemyId, type HoldDef, type HoldId } from '@frontier/shared';
+import { BOOKS, CELL_M, ENEMIES, HOLDS, breathes, contRoads, fedBy, hashString, holdDef, holdLayout, hostFor, mulberry32, partySize, planOf, regionAt, waterAt, waystoneAt, waystoneSites, type EnemyId, type HoldDef, type HoldId, type RegionId } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { createEnemy, createNpc, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, removeEntity, type Zone } from '../../sim/zone.ts';
 import type { Column, MarchRecord, War, Way } from './types.ts';
-import { alongAt, crowWay, marchWay, pointAt, supplyWay } from './ways.ts';
+import { alongAt, crowWay, marchWay, measure, pointAt, supplyWay } from './ways.ts';
 import { clockOf, ownerIn, repelled, settleUnseen, tellRegion, touch } from './war.ts';
 
 /**
@@ -16,8 +16,6 @@ const PACE = 2.4;
 const APPEAR_M = 118, VANISH_M = 175;
 /** So long there is nobody on a road whose patrol has been beaten. */
 const RELIEF_MS = 22 * 60_000;
-/** The long roads from the Kiln have somebody on every so many metres. */
-const SPACING_M = 1700;
 const REST_MS = 40_000;
 const FILE_M = 1.25, ROW_M = 2.3;
 
@@ -34,18 +32,52 @@ export function musterParty(target: HoldDef, strength: number, rng: () => number
   return out;
 }
 
-/** The regular traffic: one patrol to every way, a wagon to every works, and a string of both down from the Kiln. */
-export function layColumns(w: War): void {
-  for (const def of HOLDS) {
-    const up = fedBy(def.id), way = supplyWay(def.id);
-    if (!up || !way || way.length < 160) continue;
-    const n = up.kind === 'kiln' ? Math.max(2, Math.round(way.length / SPACING_M)) : def.kind === 'works' && way.length > 500 ? 2 : 1;
-    for (let k = 0; k < n; k++) {
-      const id = `road:${def.id}:${k}`, rng = mulberry32(hashString(id)), kind = up.kind === 'kiln' ? (k % 2 ? 'wagon' : 'patrol') : def.kind === 'works' && k === 0 ? 'wagon' : 'patrol', s = way.length * ((k + 0.15 + rng() * 0.7) / n), at = pointAt(way, s);
-      w.columns.push({ id, kind, way, from: up.id, to: def.id, s, dir: rng() < 0.5 ? 1 : -1, i: at.i, x: at.x, z: at.z, men: [], restUntil: 0, goneUntil: 0, real: null, party: null });
-    }
-  }
+/** A beat is so long: whoever goes ten minutes along a road comes through two or three of them, and meets whoever walks there. */
+const BEAT_M = 2600, LEAST_M = 420, SAMPLE_M = 24, SQUARE_M = 48;
+/** Nobody walks up and down past a stone people have just come out of, a hub, or somebody who has work to give. */
+const OFF_STONE_M = 75, OFF_HUB_M = 45, OFF_PERSON_M = 38;
+function quietPlaces(): { x: number; z: number; r: number }[] {
+  return [...waystoneSites().map((s) => ({ ...waystoneAt(s), r: OFF_STONE_M })), ...BOOKS.flatMap((b) => planOf(b.id)!.safe.map((s) => ({ x: s.x, z: s.z, r: s.r + (s.town ? OFF_HUB_M : OFF_PERSON_M) })))];
 }
+/** What is left of a way where nobody minds, in pieces of a beat at most. */
+function beats(w: Way, quiet: readonly { x: number; z: number; r: number }[], from = 0): Way[] {
+  const near = quiet.filter((q) => w.pts.some((p) => Math.abs(p.x - q.x) < q.r + 400 && Math.abs(p.z - q.z) < q.r + 400)), runs: [number, number][] = [];
+  let open: number | null = null;
+  for (let s = from; ; s += SAMPLE_M) {
+    const end = s >= w.length, p = pointAt(w, Math.min(s, w.length)), free = !end && !near.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r);
+    if (free) open ??= s; else if (open !== null) { runs.push([open, Math.min(s, w.length)]); open = null; }
+    if (end) break;
+  }
+  const out: Way[] = [];
+  for (const [a, b] of runs) { const n = Math.max(1, Math.round((b - a) / BEAT_M)); for (let k = 0; k < n; k++) { const lo = a + ((b - a) * k) / n, hi = a + ((b - a) * (k + 1)) / n; if (hi - lo >= LEAST_M) out.push(piece(w, lo, hi)); } }
+  return out;
+}
+function piece(w: Way, lo: number, hi: number): Way { const a = pointAt(w, lo), b = pointAt(w, hi); return measure([{ x: a.x, z: a.z }, ...w.pts.filter((_, i) => w.cum[i]! > lo + 1 && w.cum[i]! < hi - 1), { x: b.x, z: b.z }]); }
+
+/** The regular traffic: every way between two holds and every road has somebody on it once, however many holds hang on it, and wagons go where something is made or eaten. */
+export function layColumns(w: War): void {
+  const quiet = quietPlaces(), taken = new Set<string>(), at = (p: { x: number; z: number }): string => `${Math.round(p.x / SQUARE_M)},${Math.round(p.z / SQUARE_M)}`;
+  let n = 0;
+  const lay = (way: Way, from: HoldId, to: HoldId, fixed: 'wagon' | null): void => {
+    const cells: string[] = [];
+    for (let s = 0; s <= way.length; s += SAMPLE_M) cells.push(at(pointAt(way, s)));
+    // Somebody walks here already.
+    if (cells.filter((c) => taken.has(c)).length > cells.length * 0.3) return;
+    for (const c of cells) taken.add(c);
+    // Every third has a wagon with it: an army eats every day.
+    const kind = fixed ?? (n % 3 === 1 ? 'wagon' : 'patrol'), id = `road:${n++}`, rng = mulberry32(hashString(`${id}:${to}`)), s = way.length * (0.1 + rng() * 0.8), p = pointAt(way, s);
+    w.columns.push({ id, kind, way, from, to, s, dir: rng() < 0.5 ? 1 : -1, i: p.i, x: p.x, z: p.z, men: [], restUntil: 0, goneUntil: 0, real: null, party: null });
+  };
+  // Wagons from the works first: that road is theirs. Then from hold to hold, then down from the Kiln, then whatever roads are left.
+  const order = [...HOLDS].sort((a, b) => rank(a) - rank(b)), rest: { way: Way; hold: HoldDef }[] = [];
+  for (const def of order) { const up = fedBy(def.id), way = supplyWay(def.id); if (!up || !way) continue; beats(way, quiet).forEach((b, k) => lay(b, up.id, def.id, def.kind === 'works' || (up.kind === 'kiln' && k % 2) ? 'wagon' : null)); }
+  for (const road of contRoads()) for (const b of beats(measure(road.points.filter((_, i) => i % 3 === 0 || i === road.points.length - 1).map((p) => ({ x: p.x, z: p.z }))), quiet)) { const m = pointAt(b, b.length / 2), region = regionAt(m.x, m.z), hold = region && nearestOf(region, m.x, m.z); if (hold) rest.push({ way: b, hold }); }
+  for (const r of rest) lay(r.way, r.hold.id, r.hold.id, null);
+}
+const rank = (d: HoldDef): number => (d.kind === 'works' ? 0 : d.kind === 'stronghold' ? 2 : 1);
+/** The hold whose people would walk here. The Kiln has others for that. */
+function nearestOf(region: RegionId, x: number, z: number): HoldDef | null { let best: HoldDef | null = null, d = Infinity; for (const h of HOLDS) if (h.region === region && h.kind !== 'kiln') { const q = Math.hypot(h.x - x, h.z - z); if (q < d) { d = q; best = h; } } return best; }
+export const runsNow = (w: War, c: Column): boolean => runs(w, c);
 /** Is there anybody on this road at all? Both its ends have to be theirs, and somebody has to be left who gives orders. */
 function runs(w: War, c: Column): boolean {
   if (c.party) return true;
@@ -74,6 +106,7 @@ const walkable = (c: Column): boolean => c.way.pts.length > 2;
 const nearbyKeys = new Set<number>(), SQUARE = CELL_M * 4, squareOf = (x: number, z: number): number => Math.floor(x / SQUARE + 512) * 1024 + Math.floor(z / SQUARE + 512);
 export function runColumns(w: War, dtMs: number): void {
   const { zone } = w;
+  noteArrivals(zone);
   nearbyKeys.clear();
   for (const p of zone.players.values()) for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) nearbyKeys.add(squareOf(p.move.x + i * SQUARE, p.move.z + k * SQUARE));
   let over: Column[] | null = null;
@@ -82,11 +115,22 @@ export function runColumns(w: War, dtMs: number): void {
     if (c.restUntil <= zone.now) step(w, c, (PACE * dtMs) / 1000);
     if (c.party && c.s >= c.way.length) { if (arrive(w, c)) (over ??= []).push(c); continue; }
     if (!nearbyKeys.has(squareOf(c.x, c.z)) || !walkable(c) || !runs(w, c)) continue;
-    const d = nearestTo(zone, c.x, c.z);
-    if (d < APPEAR_M && zone.land?.warm(c.x, c.z, 14, 1) === 0) appear(w, c);
+    if ((c.party ? nearestTo(zone, c.x, c.z) < APPEAR_M : expected(zone, c)) && zone.land?.warm(c.x, c.z, 14, 1) === 0) appear(w, c);
   }
   if (over) { const gone = new Set(over); w.columns = w.columns.filter((c) => !gone.has(c)); w.marchesDirty = w.tellSoon = w.saveSoon = true; }
 }
+/** For so long after somebody has come out of a stone, off a coach or into the world, nobody new comes round the corner for them. */
+const GRACE_MS = 60_000, LEAP_M = 60;
+const came = new WeakMap<PlayerEntity, { x: number; z: number; at: number }>();
+/** Once a second: who has just arrived. Nobody runs sixty metres in one. */
+export function noteArrivals(zone: Zone): void {
+  for (const p of zone.players.values()) { const { x, z } = p.move, was = came.get(p); if (!was) came.set(p, { x, z, at: zone.now }); else { if (Math.hypot(x - was.x, z - was.z) > LEAP_M && p.mount === null) was.at = zone.now; was.x = x; was.z = z; } }
+}
+/** Tests and dev: they have been here for a while. */
+export const arrivedLongAgo = (p: PlayerEntity): void => { came.set(p, { x: p.move.x, z: p.move.z, at: -Infinity }); };
+export const hasJustCome = (zone: Zone, p: PlayerEntity): boolean => zone.now - (came.get(p)?.at ?? -Infinity) < GRACE_MS;
+/** Whether somebody would see them come who is ready for it. */
+function expected(zone: Zone, c: Column): boolean { for (const p of zone.players.values()) if (!hasJustCome(zone, p) && Math.hypot(p.move.x - c.x, p.move.z - c.z) < APPEAR_M) return true; return false; }
 function nearestTo(zone: Zone, x: number, z: number): number { let d = Infinity; for (const p of zone.players.values()) d = Math.min(d, Math.hypot(p.move.x - x, p.move.z - z)); return d; }
 const spot = { x: 0, z: 0, i: 0 };
 function step(w: War, c: Column, by: number): void {
@@ -112,9 +156,7 @@ function levelOf(c: Column): number {
   if (c.party) return c.party.to.def.level;
   const region = regionAt(c.x, c.z), way = holdDef(c.to)!;
   if (region === way.region) return way.kind === 'stronghold' ? way.level - 2 : way.level;
-  let best = way.level, d = Infinity;
-  for (const h of HOLDS) if (h.region === region && h.kind !== 'kiln') { const q = Math.hypot(h.x - c.x, h.z - c.z); if (q < d) { d = q; best = h.level; } }
-  return best;
+  return (region && nearestOf(region, c.x, c.z)?.level) ?? way.level;
 }
 /** The way as they walk it, and which point of it comes next. Patrols keep all of it, to turn round at its ends; a party has only what is left, and goes on through the gate to the fire. */
 function ahead(c: Column): { path: { x: number; z: number }[]; next: number } {

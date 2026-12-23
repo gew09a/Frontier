@@ -44,6 +44,8 @@ export function oddsOfLosing(partyLeft: number, target: HoldDef, defence: HoldSt
 }
 
 /** Where strength goes when nobody disturbs it: up while there is bread, down when there is none. */
-export const strengthGoal = (def: HoldDef, owner: OwnerOf): HoldStrength => (owner(def.id) === 'free' ? 2 : isFed(def.id, owner) ? startOf(def) : 1);
+export const strengthGoal = (def: HoldDef, owner: OwnerOf): HoldStrength => (owner(def.id) === 'free' ? (isFed(def.id, owner) ? 2 : 3) : isFed(def.id, owner) ? startOf(def) : 1);
 /** World clock for one step of it. */
 export const RECOVER_MS = 30 * MINUTE;
+/** People come faster to a place that is free than soldiers to one that is not: they live round the corner. */
+export const GATHER_MS = 12 * MINUTE;

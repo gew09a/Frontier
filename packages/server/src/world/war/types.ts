@@ -30,6 +30,8 @@ export interface Hold {
   foughtAt: number;
   /** Who has fought for it lately, by entity id: they get something for it. */
   hands: Map<number, { kills: number; at: number }>;
+  /** Who put the fire out, as far as anybody remembers: they are spoken to differently there. */
+  by: readonly string[];
   /** What everybody was last told. */
   told: string;
 }
@@ -81,6 +83,8 @@ export interface War {
   stragglers: Set<number>;
   /** Wagons without anybody to pull them. */
   carts: { npc: number; until: number }[];
+  /** Who is about to be thanked, by whom, and when. */
+  thanks: { to: number; hold: HoldId; at: number }[];
   /** Prisoners who have been let out and are on their way. */
   walkers: Walker[];
 }

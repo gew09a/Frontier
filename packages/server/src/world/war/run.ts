@@ -6,7 +6,7 @@ import type { LivingWorld } from '../living.ts';
 import type { WorldSnapshot, WorldStore } from '../types.ts';
 import { layColumns, rollCarts, runColumns, sendParty, soldierFell, tendStragglers } from './columns.ts';
 import { creditHolds } from './goals.ts';
-import { runHoldFolk, walkHome } from './hands.ts';
+import { runHoldFolk, thankSoon, walkHome } from './hands.ts';
 import { holdSpawn, raiseHold, raiseHolds, warLife } from './life.ts';
 import { tellMarches, tellWar } from './tell.ts';
 import type { War } from './types.ts';
@@ -57,6 +57,7 @@ export function runWar(zone: Zone): void {
   }
   rollCarts(w, dt);
   walkHome(w);
+  thankSoon(w);
   // What has changed under somebody's eyes goes up or comes down at once, everything else one a tick.
   for (const id of w.dirty) { const h = w.holds.get(id)!; if (h.layout !== null || h.built === 'town') raiseHold(w, h); }
   raiseHolds(w);

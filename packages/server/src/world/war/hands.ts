@@ -1,4 +1,4 @@
-import { LOADS, TICK_MS, WORLD_ABILITIES, stillAbout, taleCoins, type HoldStrength, type InteractMeta } from '@frontier/shared';
+import { LOADS, TICK_MS, WORLD_ABILITIES, breathes, gripOn, holdsOf, regionAt, stillAbout, taleCoins, type HoldStrength, type InteractMeta } from '@frontier/shared';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
@@ -6,7 +6,7 @@ import { addEntity, emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
 import { changePurse } from '../purse.ts';
 import { watch } from '../townsfolk.ts';
 import { openShop } from '../vale/trade.ts';
-import { captainDown, freeHold, struck, touch, watched } from './war.ts';
+import { captainDown, clockOf, freeHold, ownerIn, struck, touch, watched } from './war.ts';
 import type { Hold, War } from './types.ts';
 
 /** What F does in a hold: the fire, the people, and the wagon nobody pulls any more. And what armed locals do by themselves. */
@@ -38,14 +38,46 @@ export function useHold(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): 
   if (!d) return;
   e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
   if (job === 'merchant') openShop(zone, p, e.id, d.vendor!);
-  emitAt(zone, { e: 'say', id: e.id, text: d.lines[Math.floor(zone.now / 5000 + p.id) % d.lines.length]! }, e.move.x, e.move.z, p.id);
+  const n = Math.floor(zone.now / 5000 + p.id), thanks = h.s.owner === 'free' && h.by.includes(p.name) && n % 2 === 0 ? THANKED[(n >> 1) % THANKED.length]!.replace('$', p.name) : null;
+  emitAt(zone, { e: 'say', id: e.id, text: thanks ?? d.lines[n % d.lines.length]! }, e.move.x, e.move.z, p.id);
+}
+const THANKED = ['$, is it? Sit down. No, on the good crate.', 'We have a list of who gets the last of the beer. You are the list.', 'My mother asked who put it out. I said $. She said: eat something.', 'I would shake your hand, $, but look at mine.', 'You did that with one sword? I have seen six men fail to do that with a bucket.'];
+/** The first of them who finds words, a moment after the fire has gone out. */
+export function thankSoon(w: War): void {
+  if (w.thanks.length === 0) return;
+  const { zone } = w;
+  w.thanks = w.thanks.filter((t) => {
+    if (zone.now < t.at) return true;
+    const p = zone.players.get(t.to), e = p && [...zone.npcs.values()].find((o) => o.hold?.hold === t.hold && o.hold.job === 'warden');
+    if (!p || !e) return zone.now < t.at + 8000;
+    e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
+    emitAt(zone, { e: 'say', id: e.id, text: FIRST[p.id % FIRST.length]!.replace('$', p.name) }, e.move.x, e.move.z);
+    return false;
+  });
+}
+const FIRST = ['Out. It is out! Who did that? $? Somebody write that down.', '$. I will remember that name, and I am bad with names.', 'That was you, $? Then this is yours as much as ours. Mostly ours. But still.'];
+
+// ── What people say elsewhere ───────────────────────────────────────────────────
+
+/** In the villages of a country they talk about what goes on in it. Null: nothing new. */
+export function gossip(zone: Zone, x: number, z: number, n: number): string | null {
+  const w = zone.war, region = w ? regionAt(x, z) : null;
+  if (!w || !region) return null;
+  const now = clockOf(w), here = holdsOf(region).map((d) => w.holds.get(d.id)!), fresh = here.filter((h) => h.s.since > 0 && now - h.s.since < 6 * 3_600_000).sort((a, b) => b.s.since - a.s.since)[0], march = w.columns.find((c) => c.party && c.party.to.def.region === region), grip = gripOn(region, ownerIn(w)), out: string[] = [];
+  if (march) out.push(`They are marching on ${march.party!.to.def.name}. My cousin counted ${march.men.length} of them, and he only counts what is there.`);
+  if (fresh?.s.owner === 'free') out.push(fresh.by[0] ? `The fire at ${fresh.def.name} is out. ${fresh.by[0]} did that, they say. I would have liked to see it, from here.` : `The fire at ${fresh.def.name} is out. Nobody knows who, and everybody has an uncle who was there.`, `People have gone up to ${fresh.def.name} with pitchforks and a cheese. We will see which of the two runs out first.`);
+  if (fresh?.s.owner === 'host') out.push(`They have ${fresh.def.name} back. It was nice while it lasted.`);
+  if (breathes(region, ownerIn(w))) out.push('Flour has gone down. I do not know what to do with my face.');
+  else if (grip < 0.6) out.push('There was no levy this week. I have packed anyway. Habit.');
+  else if (grip > 0.98) out.push('They take one in five. They used to take one in four, so one says thank you.', 'If you see a white hand on a door, that one has paid. If you see no hand, they have only not been here yet.');
+  return out.length ? out[n % out.length]! : null;
 }
 
 /** The bar is full. False: it does not count any more. */
 export function finishHold(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean {
   const w = zone.war, { hold, job } = e.hold!, h = w?.holds.get(hold);
   if (!w || !h) return false;
-  if (job === 'fire') { if (whyNot(w, h)) return false; letOut(w, h); return freeHold(w, hold, p); }
+  if (job === 'fire') { if (whyNot(w, h)) return false; letOut(w, h); w.thanks.push({ to: p.id, hold, at: zone.now + 2600 }); return freeHold(w, hold, p); }
   if (job !== 'cart' || !w.carts.some((c) => c.npc === e.id)) return false;
   w.carts = w.carts.filter((c) => c.npc !== e.id);
   removeEntity(zone, e.id);

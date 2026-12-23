@@ -9,7 +9,7 @@ import { interact } from '../src/world/interact.ts';
 import { installRealLand } from '../src/world/land.ts';
 import { surveyRealm } from '../src/world/realm/settle.ts';
 import { countDeed } from '../src/world/settlements/towns.ts';
-import { sendParty } from '../src/world/war/columns.ts';
+import { arrivedLongAgo, sendParty } from '../src/world/war/columns.ts';
 import { holdSpawn } from '../src/world/war/life.ts';
 import { marchNow, runWar } from '../src/world/war/run.ts';
 import type { MarchRecord, War, WarChange } from '../src/world/war/types.ts';
@@ -33,6 +33,8 @@ const garrison = (g: Game, id: HoldId): EnemyEntity[] => [...g.zone.enemies.valu
 const fireOf = (g: Game, id: HoldId): NpcEntity | undefined => [...g.zone.npcs.values()].find((e) => e.hold?.hold === id && e.hold.job === 'fire');
 const slay = (g: Game, p: PlayerEntity, e: EnemyEntity): void => { e.credit.add(p.id); die(g.zone, e, p.id); };
 const until = (g: Game, ok: () => boolean, ticks: number, every = 20): boolean => { for (let t = 0; t < ticks; t += every) { if (ok()) return true; g.step(every); } return ok(); };
+/** As if they had been here for a while. */
+const settled = (p: PlayerEntity): void => { arrivedLongAgo(p); };
 const PEN = 'pennygate';
 
 describe('a hold', () => {
@@ -125,8 +127,12 @@ describe('the Host', () => {
 
   it('has patrols and wagons on its roads, only as long as both ends are its own', () => {
     const g = game(), roads = g.w.columns.filter((c) => !c.party);
-    expect(roads.length).toBeGreaterThan(180); expect(roads.some((c) => c.kind === 'wagon')).toBe(true);
-    const c = roads.find((q) => q.to === 'palisade_nine')!, p = g.join('Cil', { x: c.x + 62, z: c.z + 20 });
+    expect(roads.length).toBeGreaterThan(120); expect(roads.filter((c) => c.kind === 'wagon').length).toBeGreaterThan(roads.length * 0.2);
+    const c = roads.find((q) => q.kind === 'patrol' && holdDef(q.to)!.region === 'hollowdown' && Math.hypot(q.x, q.z) > 0)!, p = g.join('Cil', { x: c.x + 62, z: c.z + 20 });
+    // Nobody comes round the corner in the first minute after one has arrived.
+    g.step(20 * 50); expect(c.real).toBeNull();
+    g.step(20 * 14); teleportPlayer(g.zone, p, p.move.x, p.move.z);
+    { const d = Math.hypot(c.x - p.move.x, c.z - p.move.z); if (d > 110) for (let k = 0; k < 40 && Math.hypot(c.x - p.move.x, c.z - p.move.z) > 90; k++) { p.move.x += (c.x - p.move.x) * (45 / d); p.move.z += (c.z - p.move.z) * (45 / d); g.step(20); } }
     expect(until(g, () => c.real !== null, 200)).toBe(true);
     const men = [...c.real!.ids].map((id) => g.zone.enemies.get(id)!);
     expect(men.every((e) => e.march?.patrol)).toBe(true);
@@ -134,11 +140,11 @@ describe('the Host', () => {
     // Nobody near any more: a number again, that goes on.
     teleportPlayer(g.zone, p, c.x + 600, c.z); g.step(40);
     expect(c.real).toBeNull(); expect(men.every((e) => !g.zone.enemies.has(e.id))).toBe(true);
-    teleportPlayer(g.zone, p, c.x + 20, c.z); expect(until(g, () => c.real !== null, 200)).toBe(true);
+    teleportPlayer(g.zone, p, c.x + 20, c.z); settled(p); expect(until(g, () => c.real !== null, 200)).toBe(true);
     for (const id of [...c.real!.ids]) slay(g, p, g.zone.enemies.get(id)!);
     g.step(25); expect(c.real).toBeNull(); expect(c.goneUntil).toBeGreaterThan(clockOf(g.w));
-    const wagon = roads.find((q) => q.kind === 'wagon' && holdDef(q.to)!.region === 'hollowdown' && holdDef(q.to)!.kind === 'works')!;
-    teleportPlayer(g.zone, p, wagon.x + 62, wagon.z + 20); expect(until(g, () => wagon.real !== null, 200)).toBe(true);
+    const wagon = roads.find((q) => q.kind === 'wagon' && holdDef(q.to)!.region === 'hollowdown' && q !== c)!;
+    teleportPlayer(g.zone, p, wagon.x + 62, wagon.z + 20); settled(p); expect(until(g, () => wagon.real !== null, 200)).toBe(true);
     const cart = g.zone.npcs.get(wagon.real!.cart!)!, x = cart.move.x, z = cart.move.z;
     g.step(120); expect(Math.hypot(cart.move.x - x, cart.move.z - z)).toBeGreaterThan(4);
     teleportPlayer(g.zone, p, cart.move.x + 1.5, cart.move.z); interact(g.zone, p, cart.id, g.zone.now); expect(said(p)).toContain('escort');
