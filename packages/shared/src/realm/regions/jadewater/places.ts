@@ -1,4 +1,5 @@
 import { between, by } from '../../author.ts';
+import { PLACE_LOOKS } from '../../../continent/places.ts';
 import type { AreaDraft, CampDraft, HubDraft, NamedDraft, PatrolDraft, RegionDraft } from '../../draft.ts';
 
 /**
@@ -9,15 +10,15 @@ import type { AreaDraft, CampDraft, HubDraft, NamedDraft, PatrolDraft, RegionDra
 export const HUBS: Readonly<Record<string, HubDraft>> = {
   verdance: {
     name: 'Verdance', blurb: 'Every house is a floor higher than last year. The ground floor is let to fish.', kind: 'town', at: by('jadewater_town'),
-    build: ['well', 'notice_board', 'market*3', 'guildhall', 'inn', 'store', 'storehouse', 'smithy', 'armory', 'mage_tower', 'townhouse*8', 'longhouse', 'cottage*7', 'barrels*2', 'crates*3'], wall: 'palisade', guards: 6, villagers: 9,
+    build: ['well', 'notice_board', 'market*3', 'guildhall', 'inn', 'store', 'storehouse', 'smithy', 'armory', 'mage_tower', 'townhouse*2', 'stilt_house*9', 'longhouse', 'stilt_hut*4', 'net_rack*2', 'barrels*2', 'crates*3'], wall: 'palisade', guards: 6, villagers: 9,
   },
   steps: {
     name: 'Lantern Steps', blurb: 'Nine hundred steps, a lamp on each, and one young man who is late for all of them.', kind: 'village', at: by('lantern_steps'),
-    build: ['campfire', 'waystone', 'notice_board', 'longhouse*2', 'inn', 'store', 'round_tower', 'lodge*3', 'cottage*6', 'storehouse'], wall: 'stone_wall', guards: 4, villagers: 6,
+    build: ['campfire', 'waystone', 'notice_board', 'altar_stone', 'longhouse', 'inn', 'store', 'round_tower', 'lodge', 'serpent_pillar*4', 'reed_hut*8', 'temple_face*2', 'storehouse'], wall: 'stone_wall', guards: 4, villagers: 6,
   },
   palms: {
     name: 'Low Palms', blurb: 'Everybody\'s grandmother was only waiting for the next ship.', kind: 'village', at: by('low_palms'),
-    build: ['well', 'campfire', 'notice_board', 'inn', 'store', 'cottage*8', 'lodge*2', 'storehouse', 'barrels*3', 'field'], wall: 'fence', guards: 3, villagers: 6,
+    build: ['well', 'campfire', 'notice_board', 'inn', 'store', 'cottage*3', 'stilt_house*3', 'reed_hut*4', 'lodge', 'storehouse', 'net_rack*2', 'barrels*3'], wall: 'fence', guards: 3, villagers: 6,
   },
   breath: {
     name: 'Held Breath', blurb: 'The divers\' camp. Nobody talks before noon. Words cost air.', kind: 'camp', at: between('serpent_stair', 'verdance', 0.42, { want: ['shore', 'flat'], within: 220 }),
@@ -35,11 +36,11 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['barker'], share: 3 }, { who: ['midges', 'midges', 'midges'], share: 2 }, { who: ['plank_spider', 'plank_spider'], share: 2 }, { who: ['mirejaw'], share: 1 }], every: 39,
   },
   landing: {
-    name: 'The Old Landing', blurb: 'Nine steps down to the boats. Watch where you put your luggage.', levels: [26, 27], at: by('verdance', 's', 380, { want: 'shore', within: 160 }), r: 170,
+    name: 'The Old Landing', blurb: 'Nine steps down to the boats. Watch where you put your luggage.', levels: [26, 27], at: by('verdance', 's', 330, { want: 'shore', within: 130 }), r: 175, long: 1.5, turn: 'e',
     packs: [{ who: ['landing_crab'], share: 3 }, { who: ['mirejaw'], share: 3 }, { who: ['landing_crab', 'landing_crab'], share: 1 }, { who: ['midges', 'midges', 'midges'], share: 1 }], every: 39,
   },
   stilt_roots: {
-    name: 'The Stilt Roots', blurb: 'The trees stand on tiptoe here, so as not to touch what lives underneath.', levels: [26, 28], at: by('palms', 's', 420, { want: 'low', within: 160 }), r: 190,
+    name: 'The Stilt Roots', blurb: 'The trees stand on tiptoe here, so as not to touch what lives underneath.', levels: [26, 28], at: by('palms', 's', 440, { want: 'shore', within: 110 }), r: 180, long: 1.4, turn: 's',
     packs: [{ who: ['stilt_crab'], share: 3 }, { who: ['leech', 'leech', 'leech'], share: 2 }, { who: ['barker'], share: 2, levels: [26, 27] }, { who: ['mirejaw'], share: 1 }], every: 40,
   },
   punctual_shore: {
@@ -74,6 +75,14 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     name: 'The Sluices', blurb: 'Company ground. A river taken to pieces, and every piece put through a sieve.', levels: [29, 30], at: by('fever', 'ne', 430, { want: ['shore', 'flat'], within: 180 }), r: 185,
     packs: [{ who: ['season_man'], share: 3 }, { who: ['season_man', 'season_shot'], share: 3 }, { who: ['season_shot'], share: 1 }, { who: ['season_man', 'season_man'], share: 1 }], every: 39,
   },
+  leaning_house: {
+    name: 'The Leaning House', blurb: 'Seven storeys, all of them at an angle. The money is on the spring.', levels: [27, 28], at: by('jadewater_ruin_1'), r: 170,
+    packs: [{ who: ['stayer'], share: 3 }, { who: ['stilt_crab'], share: 2 }, { who: ['plank_spider', 'plank_spider'], share: 2 }, { who: ['midges', 'midges', 'midges'], share: 1 }], every: 41,
+  },
+  falls: {
+    name: 'Hest Falls', blurb: 'She comes in here, and drops everything she is carrying.', levels: [30, 31], at: by('jadewater_landmark_2'), r: 175,
+    packs: [{ who: ['loose_water'], share: 3 }, { who: ['knuckle_ape', 'ape_thrower'], share: 2, levels: [30, 31] }, { who: ['spitter'], share: 2 }, { who: ['stair_coil'], share: 1 }], every: 42,
+  },
   loud_house: {
     name: 'The Loud House', blurb: 'Where the tenth bell was cast. They are still pleased about it.', levels: [30, 31], at: by('temple_of_rain', 'n', 430, { want: 'flat', within: 160 }), r: 180,
     packs: [{ who: ['bell_spear'], share: 3 }, { who: ['bell_spear', 'bell_singer'], share: 3 }, { who: ['bell_singer'], share: 1 }, { who: ['bell_hauler'], share: 1 }], every: 40,
@@ -99,7 +108,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'stilt_roots', look: 'jetty', n: 3, who: ['leech', 'leech', 'leech'], things: { rain_jar: 1 } },
   { area: 'punctual_shore', look: 'wreck', n: 5, who: ['salvor', 'salvor_gun'], things: { mail_sack: 1, company_bale: 1 }, at: by('punctual_shore', { want: 'shore' }) },
   { area: 'punctual_shore', look: 'tents', n: 2, who: ['salvor', 'salvor'], things: { company_bale: 2 } },
-  { area: 'courts', look: [['ruin_wall', -4.4, -3, 0.2], ['ruin_wall', 4.6, -2.4, 1.5], ['statue', 0, -4], ['rubble', 3, 3]], n: 5, who: ['court_ward'], things: { dive_line: 1 }, at: by('courts', { want: 'shore' }) },
+  { area: 'courts', look: [['temple_wall', -4.6, -3, 0.2], ['temple_face', 5, -2.6, -0.8], ['serpent_pillar', 0, -4.6], ['rubble', 3, 3]], n: 5, who: ['court_ward'], things: { dive_line: 1 }, at: by('courts', { want: 'shore' }) },
   { area: 'knuckles', look: 'nest', n: 5, who: ['knuckle_ape', 'ape_thrower'], things: { instrument: 1 } },
   { area: 'drowsing_wood', look: [['log_pile', -2.4, 1, 0.5], ['cocoon', 2, -1.4], ['cocoon', -1, -3], ['cocoon', 3.4, 2]], n: 5, who: ['fever_moth'], things: { bitterbark: 1 } },
   { area: 'gutters', look: [['ruin_wall', -5, 0, 1.57], ['ruin_wall', 5, 0, 1.57], ['rubble', 0, -4]], n: 4, who: ['loose_water'] },
@@ -108,23 +117,27 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'sluices', look: 'dig', n: 4, who: ['season_man', 'season_shot'], things: { sluice_board: 2 } },
   { area: 'sluices', look: 'watch', n: 2, who: ['season_man', 'season_shot'] },
   { area: 'loud_house', look: 'horde', n: 4, who: ['bell_spear', 'bell_singer'], things: { night_bell: 1 } },
-  { area: 'temple_yard', look: 'ruin', n: 4, who: ['bell_spear', 'bell_singer'], things: { water_stone: 1 } },
+  { area: 'temple_yard', look: PLACE_LOOKS.sunken_temple, n: 4, who: ['bell_spear', 'bell_singer'], things: { water_stone: 1 } },
   { area: 'last_wet_stone', look: 'stones', n: 2, who: ['loose_water'] },
+  { area: 'leaning_house', look: [['broken_tower', 0, -5], ['rubble', 5, -1], ['log_pile', -5, 0, 1.2], ['log_pile', 5.4, 2.4, 0.3], ['temple_wall', -7.6, -5, 0.3]], n: 1, at: by('leaning_house') },
+  { area: 'leaning_house', look: 'ruin', n: 2, who: ['stayer', 'stayer'] },
+  { area: 'falls', look: [['altar_stone', 0, 0], ['serpent_pillar', -3.4, -2.2], ['serpent_pillar', 3.4, -2.2]], n: 3, who: ['loose_water'] },
 ];
 
 export const NAMED: readonly NamedDraft[] = [
   { enemy: 'third_step', level: 27, area: 'landing', look: 'jetty', at: by('landing', { want: 'shore', within: 150 }) },
-  { enemy: 'nell', level: 28, area: 'punctual_shore', look: 'tents', guards: ['salvor_gun'] },
+  { enemy: 'peg', level: 28, area: 'punctual_shore', look: 'tents', guards: ['salvor_gun'], at: by('punctual_shore', 'e', 60, { want: 'flat', within: 120 }) },
   { enemy: 'leech_wife', level: 28, area: 'stilt_roots', look: 'warrens' },
-  { enemy: 'hostess', level: 29, area: 'courts', look: [['ruin_wall', -5, -4, 0.3], ['ruin_wall', 5, -4, -0.3], ['throne_ruin', 0, -6], ['candle_cluster', -2, -1], ['candle_cluster', 2, -1], ['candle_cluster', 0, 1.6]], at: by('courts', { want: 'shore', within: 150 }) },
+  { enemy: 'hostess', level: 29, area: 'courts', look: [['temple_wall', -5, -4, 0.3], ['temple_wall', 5, -4, -0.3], ['altar_stone', 0, -5], ['candle_cluster', -2, -1], ['candle_cluster', 2, -1], ['candle_cluster', 0, 1.6]], at: by('courts', { want: 'shore', within: 150 }) },
   { enemy: 'out_of_time', level: 30, area: 'knuckles', look: 'stones' },
   { enemy: 'grey_lullaby', level: 30, area: 'drowsing_wood', look: [['cocoon', -3, -2], ['cocoon', 3, -2], ['cocoon', 0, -4], ['cocoon', -4, 2], ['log_pile', 4, 2, 1]] },
   { enemy: 'early_supper', level: 30, area: 'stair_mouth', look: 'nest' },
-  { enemy: 'tench', level: 31, area: 'sluices', look: 'watch', guards: ['season_shot'] },
+  { enemy: 'stobbs', level: 31, area: 'sluices', look: 'watch', guards: ['season_shot'] },
   { enemy: 'tenth_of_bells', level: 31, area: 'loud_house', look: 'shrine', guards: ['bell_singer'] },
   { enemy: 'umbrella', level: 29, area: 'drowsing_wood', places: 4 },
   { enemy: 'uncle_barnacle', level: 28, area: 'stilt_roots', places: 4 },
-  { enemy: 'two_lamps', level: 31, area: 'terraces', places: 3 },
+  { enemy: 'first_of_bells', level: 32, area: 'temple_yard', look: [['fallen_bell', 0, -4.4], ['serpent_pillar', -4.4, -4], ['serpent_pillar', 4.4, -4], ['ember_brazier', -2.6, 1], ['ember_brazier', 2.6, 1]], guards: ['bell_hauler'], every: 6 },
+  { enemy: 'two_lamps', level: 31, area: 'falls', places: 3 },
 ];
 
 export const PATROLS: readonly PatrolDraft[] = [

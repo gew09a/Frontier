@@ -5,6 +5,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   // ── Verdance ──
   ironwood: { name: 'Last Year\'s Floor Beam', verb: 'Work it loose', doing: 'Prising up the beam', look: 'stolen_crate', area: 'gardens', n: 4, ms: 2400 },
   stray_trunk: { name: 'Delivery for Averill\'s', verb: 'Fish it out', doing: 'Fishing it out', look: 'supply_crate', area: 'landing' },
+  wedge: { name: 'Stone at the Back', verb: 'Look under it', doing: 'Lying down to look', look: 'restless_grave', area: 'leaning_house', n: 7, apart: 12, ms: 2400 },
   // ── Low Palms ──
   deed_post: { name: 'Leaning Post', verb: 'Dig under it', doing: 'Digging', look: 'tally_post', area: 'stilt_roots', n: 6, apart: 40, ms: 2800 },
   rain_jar: { name: 'Clay Jar, Brim Full', verb: 'Stop it with wax', doing: 'Pressing the wax down', look: 'seed_sack', area: 'stilt_roots', n: 6 },
@@ -24,6 +25,8 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   // ── The lizardfolk ──
   dark_lamp: { name: 'Lamp, Out', verb: 'Trim and light it', doing: 'Trimming the wick', look: 'egg_sac', area: 'terraces', n: 4, apart: 30, ms: 2200 },
   supper_basket: { name: 'Overturned Basket', verb: 'Pick it all up again', doing: 'Picking up supper', look: 'seed_sack', area: 'stair_mouth', n: 3 },
+  top_step: { name: 'The Top Step', verb: 'Put down the basket', doing: 'Setting it down, very quietly', look: 'seed_sack', area: 'stair_mouth', n: 1, at: by('serpent_stair', { within: 40 }), back: 90 },
+  first_water: { name: 'Water Out of the Stone', verb: 'Hold a cup to it', doing: 'Waiting for it to fill', look: 'moonpetal', area: 'falls', n: 6, want: 'shore', ms: 2600 },
   night_bell: { name: 'New Bronze Bell', verb: 'Take out the tongue', doing: 'Unhooking the clapper', look: 'powder_keg', area: 'loud_house', n: 4, ms: 2600 },
   water_stone: { name: 'Marked Stone', verb: 'Read both marks', doing: 'Feeling for the lower one', look: 'tally_post', area: 'temple_yard', n: 5, apart: 30, ms: 2600 },
 };
@@ -63,5 +66,5 @@ export const VENDORS: Readonly<Record<string, VendorDraft>> = {
   palm_wine: { title: 'Palm Wine by the Jug', goods: ['swift', 'might', 'potion'] },
   upturned: { title: 'The Upturned Boat', goods: ['leaf_crab', 'eel_skewer', 'potion'] },
   salt_cart: { title: 'Salt Cart', goods: ['potion', 'bark'], racks: [{ slots: ['hands', 'feet', 'waist'], ilvl: 28, rarity: 'uncommon' }, { slots: ['ring'], ilvl: 29, rarity: 'uncommon' }] },
-  coyle: { title: 'Coyle, Curios', goods: ['potion'], racks: [{ slots: ['ring', 'neck', 'trinket'], ilvl: 29, rarity: 'uncommon' }, { slots: ['ring'], ilvl: 31, rarity: 'rare' }] },
+  crisp: { title: 'Crisp, Curios', goods: ['potion'], racks: [{ slots: ['ring', 'neck', 'trinket'], ilvl: 29, rarity: 'uncommon' }, { slots: ['ring'], ilvl: 31, rarity: 'rare' }] },
 };

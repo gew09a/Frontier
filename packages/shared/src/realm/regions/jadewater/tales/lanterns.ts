@@ -14,7 +14,7 @@ export const LANTERNS: Readonly<Record<string, TaleDraft>> = {
     level: 28, name: 'A Slippery Hand', giver: 'half_fast', weight: 0.7,
     text: 'A stream comes down past my kitchen, out of the hill country, and all my life it has brought me something. A clog. A washing board. Once it was a whole cheese, in a cloth. I have never met them. But when the cheese came I thought, there are people up there, and one of them has a slippery hand.\n\nThis year there is nothing, and it tastes of smoke. The road goes on up to a place they call Craghollow. Would you go as far as the last bend, and see if there are chimneys? And whether anybody is on the road. I would feel foolish, sending a pie to nobody.',
     wait: 'North, up past the terraces. When your ears are cold you are nearly there.',
-    done: 'Chimneys, and washing out! Then it is only that they have learned to hold on to things. I am glad for them. I shall miss the cheese.\n\nNo, I shall send the pie. One cannot put a pie in a stream, not uphill. If you are going that way, there is a road, and there are hills on the other end of it with people who drop things. Tell them I still have the clog.',
+    done: 'Chimneys, and washing out? Then it is only that they have learned to hold on to things. I am glad for them. I shall miss the cheese.\n\nNo, I shall send the pie. One cannot put a pie in a stream, not uphill. If you are going that way, there is a road, and there are hills on the other end of it with people who drop things. Tell them I still have the clog.',
     goals: [explore('terraces', 'The last bend before Craghollow', { at: between('steps', 'craghollow', 0.38), r: 40 })], pay: { goods: { leaf_crab: 4, swift: 2 } },
   },
   with_her: {
@@ -23,6 +23,13 @@ export const LANTERNS: Readonly<Record<string, TaleDraft>> = {
     wait: 'If they say that there was no need, say that you know. That is all there is to say to it.',
     done: 'Did she ask whose it was? Then she has understood it perfectly.\n\nThere is one more thing on that shelf that is not from here. I cannot send you round with it, because I do not know the address, and it is not a thing one carries. You will have noticed it as you came in. It is still coming down.',
     goals: [ask('half_fast', 'Return the ladle', 'My mother\'s ladle. For eighty years we have been serving with a cup tied to a stick. I thought it was a tradition! I have taught it to people.'), ask('dayafter', 'Return the oil can', 'It\'s got his thumb on it. Look, where the paint\'s worn. Mine goes in the same place. Sorry, could you, I\'ll only be a minute. Sorry.'), ask('nofeast', 'Deliver the present', 'For me? What for? But there\'s no. It\'s a little bell. There is no feast on it. She has had it made with nothing on it at all.')], pay: { gear: ['neck', 'trinket'] },
+  },
+  present: {
+    level: 30, name: 'From Before', giver: 'nofeast', ender: 'vigil', after: ['with_her'], weight: 0.9,
+    text: 'I have had a present, and I do not know what one does next. The traders say that one gives something back, and it must be a little better, and after that there is trouble for years. It sounds wonderful!\n\nBut what? Everything that is with her is somebody else\'s. So listen. Up at Hest Falls there is a place where the water comes out of the rock, before any of it has been rained on anybody. I used to go there when I was small. I told them all that it was mine. Nobody argued, it was too far to walk. Would you fill four cups? I shall say that I went. No, I shall say that you went.',
+    wait: 'Not the big fall, everybody looks at that. The small ones beside it, that come straight out of the stone.',
+    done: 'It is so cold. It does not taste of roofs.\n\nTwo hundred years I have drunk what came down, and said thank you, and I have never once had it from before. And it is Nobody\'s Feast who gives it to me? She says that it is hers, and she gives it to me. She said hers?\n\nWell. It turns out that I do not mind the word in the least, when it is going in that direction.',
+    goals: [use('first_water', 4, 'Cups filled at the rock', 'falls')], pay: { gear: ['hands', 'neck'] },
   },
   nine_and_one: {
     level: 30, name: 'Not Until It Is Written Down', giver: 'nets', after: ['with_her'],
