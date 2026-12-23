@@ -77,7 +77,7 @@ export const RIVEN_FINDS = lore({
       }),
       text('The Mediator', {
         text: '"I have got Fire and Water to sit down," she says. "Separate rooms, naturally. Stone has agreed to think about it. That was in my grandmother\'s day." She has a table with four chairs. One is scorched, one is wet, one is flat, and one keeps moving about.',
-        who: { name: 'Ingrith Vale', title: 'There Is a Table', look: 'folk_scholar' },
+        who: { name: 'Ingrith Vale', title: 'There Is a Table', look: 'folk_priestess' },
         choices: [may('Take the minutes for her', 'You write down what they say. It is a lot of hissing, and one long rumble. When you read it out, there is a pause, and then something is said very quietly. "Oh," she says. "Oh, write that down."', [aura('might'), coins(0.4)], { again: 45, open: true }), may('Ask what it was about', '"It was about whose turn it was," she says. She looks out over it all, the whole country. "That is all it ever was," she says. She shows you how one gets round it.', [reveal(6, 1600)])],
       }),
     ],

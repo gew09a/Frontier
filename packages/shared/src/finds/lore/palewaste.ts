@@ -70,11 +70,6 @@ export const PALEWASTE_FINDS = lore({
       ],
     })],
     hermit: [
-      text('She Was Late', {
-        text: '"I had stopped to look at the snow," she says. "I had never seen any. I thought, they will not start without me." She has good shoes on, for dancing. You can see the ice through her, but only if you are rude. "Is there a light on, down there?"',
-        who: { name: 'A Lady', title: 'Expected at Dinner', look: 'folk_scholar' },
-        choices: [may('Say that there is one', '"Then I am not very late," she says. She gives you her other glove, because her hands are quite warm now. You see her go, across the ice, not fast, putting her hair up.', [gear('uncommon'), aura('blessed_long')]), may('Stay and look at the snow with her', '"It is lovely, is it not?" she says. "One forgets everything else." You look at it. It is. When you turn round, there is just a pair of footprints, and they are quite small, and there is something in the left one.', [coins(0.6)])],
-      }),
       text('The Man Who Reads to Them', {
         text: '"They have only the one book down there," he says, "and it is about forks." He is lying on his stomach on the ice with a lamp, reading aloud, straight down. He has got to chapter nine. "They like the sailor. When I stop, they knock."',
         who: { name: 'Wendell Oaks', title: 'He Has Got to Chapter Nine', look: 'folk_monk' },
