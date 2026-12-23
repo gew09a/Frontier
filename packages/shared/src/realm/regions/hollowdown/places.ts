@@ -14,7 +14,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
   },
   staithe: {
     name: 'Nether Staithe', blurb: 'A landing stage with a village on it. They have stopped counting what lands.', kind: 'village', at: by('hollowdown_town', 's', 520, { want: ['shore', 'flat'], within: 220 }),
-    build: ['campfire', 'notice_board', 'inn', 'store', 'cottage*7', 'storehouse', 'dock*2', 'rowboat*3', 'fish_rack*3'], guards: 2, villagers: 5,
+    build: ['campfire', 'notice_board', 'inn', 'store', 'cottage*7', 'storehouse', 'dock*2', 'rowboat*3', 'fish_rack'], guards: 2, villagers: 5,
   },
   high_fold: { name: 'High Fold', blurb: 'The last roofs before the grass takes over. Every door faces away from the wind.', kind: 'village', at: by('netherby_down'), build: ['well', 'notice_board', 'longhouse', 'lodge', 'cottage*5', 'barn*2', 'haystack*4', 'field'], wall: 'fence', guards: 2, villagers: 4 },
   oxcombe: { name: 'Oxcombe', blurb: 'The far bank. Good beef, thick doors, and a new bolt on every one of them.', kind: 'village', at: by('oxcombe'), build: ['notice_board', 'well', 'inn', 'smithy', 'chapel', 'cottage*8', 'barn', 'field*3', 'haystack*2', 'storehouse'], wall: 'palisade', guards: 4, villagers: 4 },
@@ -62,7 +62,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['penny_shade'], share: 2 }, { who: ['ghoul', 'penny_shade'], share: 2 }, { who: ['unclaimed'], share: 2 }], every: 38,
   },
   old_bed: {
-    name: 'The Old Bed', blurb: 'Where the Wend ran until two winters ago. The boats are still moored.', levels: [12, 13], at: between('hollowdown_ruin_2', 'drowned_abbey', 0.42, { want: 'low' }), r: 190,
+    name: 'The Old Bed', blurb: 'Where the Wend ran until two winters ago. The boats are still moored.', levels: [12, 13], at: by('hollowdown_ruin_2', 'n', 170, { want: 'low' }), r: 180,
     packs: [{ who: ['unclaimed', 'unclaimed'], share: 3 }, { who: ['bell_walker'], share: 3 }, { who: ['unclaimed', 'drowned_pilgrim'], share: 3 }], every: 38,
   },
   abbey_water: {

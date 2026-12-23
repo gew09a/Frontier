@@ -30,7 +30,7 @@ export function shoreDistance(x: number, z: number): number {
 export function fits(want: Want, x: number, z: number): number {
   switch (want) {
     case 'shore': { const d = shoreDistance(x, z); return !dry(x, z) || d > 40 ? 0 : d <= 14 ? 1 : 0.4; }
-    case 'shallows': { const d = depthAt(x, z); return d > 0.1 && d < 0.95 ? 1 : 0; }
+    case 'shallows': { const d = depthAt(x, z); return d > 0.1 && d < WADE - 0.05 ? 1 : 0; }
     case 'road': { const d = contRoadDistance(x, z); return d < 1 ? 0 : d < 7 ? 1 : Math.max(0, 1 - (d - 7) / 25); }
     case 'offroad': return contRoadDistance(x, z) > 25 ? 1 : 0;
     case 'wood': return WOODS.has(biomeAt(x, z)) ? 1 : 0;

@@ -61,8 +61,8 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['trimmer'], share: 3 }, { who: ['trimmer', 'sitter'], share: 3 }, { who: ['sitter'], share: 2 }, { who: ['thin_traveller', 'thin_traveller'], share: 1 }],
   },
   blackwater: {
-    name: 'The Blackwater', blurb: 'Quite still. There are lights in it, a long way down, in no pattern anybody knows from the sky.', levels: [38, 39], at: by('harbour#1', 'w', 215, { want: 'shore', within: 60 }), r: 165, every: 39,
-    packs: [{ who: ['lampblack'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['white_bats'], share: 5 }, { who: ['blind_adder'], share: 1 }],
+    name: 'The Blackwater', blurb: 'Quite still. There are lights in it, a long way down, in no pattern anybody knows from the sky.', levels: [38, 39], at: by('dimhollow', 's', 235, { want: 'shore', within: 80 }), r: 165, every: 39,
+    packs: [{ who: ['lampblack'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['white_bats', 'white_bats'], share: 5 }, { who: ['blind_adder'], share: 1 }],
   },
   roperies: {
     name: 'The Long Ropes', blurb: 'Every path has a line along it at the height of the hand, and a knot where one should turn.', levels: [38, 39], at: by('landmark#4', { want: 'flat', within: 80 }), r: 200, every: 40,
@@ -73,7 +73,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['snuffer', 'masked'], share: 3 }, { who: ['wickcutter', 'wickcutter'], share: 2 }, { who: ['lantern_eater'], share: 3 }, { who: ['lampblack', 'lampblack'], share: 1 }],
   },
   still_pool: {
-    name: 'The Still Pool', blurb: 'It has not heard. Look in, and it is about eleven in the morning.', levels: [39, 40], at: by('landmark#3', { want: 'flat', within: 60 }), r: 160, every: 42,
+    name: 'The Still Pool', blurb: 'It has not heard. Look in, and it is about eleven in the morning.', levels: [39, 40], at: by('unlit_tree', 'n', 250, { want: 'flat', within: 60 }), r: 160, every: 42,
     packs: [{ who: ['grey_hart', 'grey_hart'], share: 3 }, { who: ['grave_light', 'grave_light'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['burnt_out'], share: 1 }],
   },
   curtains: {

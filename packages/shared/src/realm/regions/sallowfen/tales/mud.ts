@@ -57,7 +57,7 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
     text: 'I\'ve put your question in last night\'s letter. Everything here leans toward the sea, that chapel most of all, a thumb a year, as if it were trying to see over somebody\'s shoulder. And nothing ever gets there.\n\nI thought one might stand at the seaward wall and see what it sees. And after that, would you walk down to the Bar, where the river ends, and put your hand in, and tell me which way it is going? I\'ve never dared. I was a clerk. We have a horror of finding the mistake.',
     wait: 'The wall first. If a man with a spirit level speaks to you, you\'re leaning on purpose.',
     done: 'It isn\'t going. It comes down as far as the beach, and stops there, and turns round. Like somebody who\'s been told at the door that the family\'s out.\n\nAnd from the wall there was a line? All along the south, low down, like a hedge standing in the water. I see.\n\n"My dear brother. It is not the sea. Somebody has shut it."',
-    goals: [explore('leaning_chapel', 'The seaward wall', { at: by('sallowfen_ruin_1'), r: 26 }), explore('the_bar', 'Where the river ends', { r: 40 })], pay: { gear: ['wrists', 'waist'] },
+    goals: [explore('leaning_chapel', 'The seaward wall', { at: by('sallowfen_ruin_1'), r: 26 }), explore('the_bar', 'Where the river ends', { at: by('the_bar', 'ne', 130), r: 40 })], pay: { gear: ['wrists', 'waist'] },
   },
   old_book: {
     level: 16, name: 'As Far as the Fourth Stair', giver: 'matthias', ender: 'harriet', after: ['from_the_wall'],

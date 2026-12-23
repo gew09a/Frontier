@@ -1,6 +1,6 @@
 # The land
 
-The Aldermark is made offline by `scripts/worldgen/` and read by `packages/shared/src/continent/land/`.
+The Aldermark is made offline by `scripts/worldgen/` and read by `packages/shared/src/continent/land/`. The drawing says where things are, nature (uplift, rain, rivers, ice, wind, fire) says what they look like.
 
 ## Using it
 - Server: `installRealLand()` from `packages/server/src/world/land.ts`, once, before a zone opens. `readLand()` gives one without installing it (tests).
@@ -8,10 +8,38 @@ The Aldermark is made offline by `scripts/worldgen/` and read by `packages/share
 - After that everything in `continent/index.ts` answers from the real land; until then from the made-up one. `theLand()` hands out the whole object: `rivers`, `lakes`, `roads`, `sampleGrid`.
 - The ground is piecewise linear on a grid of `GROUND_CELL` = 2 m, cells split along (0,0)-(1,1) as in `heightfield.ts`. A mesh with those corners is what feet walk on.
 - `sampleGrid(x0, z0, step, n, out)`: step 2 or 4 on even corners gives the walked ground. Step 8 and more leaves out what one cannot see from afar and bakes no tiles.
-- Water: `river` points carry level and half width, always downhill; two points with a steep drop between them are a fall. Standing water: `WaterAt.level`, one level per lake.
+- Rivers: points carry level and half width, always downhill; two points with a steep drop between them are a fall. `kind: 'lava'` for the ones that glow. Still water has one level per lake; the pools of the Sallowfen are lakes of kind `swamp`.
 - Bridges: the ground itself is raised to the deck in a strip as wide as the road (`Site.level`, `yaw`, `r` = half its length). Whoever draws bridges covers that strip; water runs on beneath in the river's line.
-- Fords: the road dips 0.3 m under water.
-- `Site.name` is there for everything but bridges, waystones and foundings. The order of `sites` never changes for a given land; ids are stable.
+- Fords: the road dips about 0.3 m under water. Along narrow streams a road may run through the brook for a few steps.
+- Water deeper than about 1.25 m counts as impassable in the walking tests; swimming is not this stream's business.
+
+## Places
+- Ids are stable. `sites.lock.json` holds where everything that has been built on lies: a new bake leaves it there as long as the ground is still dry, in the same region and reachable, and says `moved: <id>` when it is not. Delete a line to let the land choose again; `WORLDGEN_RELOCK=1` writes the file anew.
+- Per region: a town (`<region>_town`; the capital is `dawnhold`), 2 villages, 2 dungeons, 3 camps, 3 ruins, 3 or 4 landmarks, 2 or 3 foundings. Then harbours (`<settlement>_harbour`), bridges, waystones. Bridges and waystones are numbered along the roads: their numbers may change when a road does.
+- Everything but bridges, waystones and foundings has a `name`.
+- Nothing is placed where one cannot walk to from `briarvale_gate`.
 
 ## Making it
-`python3 scripts/worldgen/make.py [step]` (numpy, OpenCV, gcc). Steps: `grow`, `water`, `people`, `pack`, `pictures`; naming one redoes the work from there on. Work in progress is kept in `/tmp/worldgen-cache`, pictures go to `/tmp/w-logs/worldgen`.
+`python3 scripts/worldgen/make.py [step]` (numpy, OpenCV, gcc; about five minutes on a quiet machine). Naming a step redoes the work from there on. Work in progress is kept in `$WORLDGEN_CACHE` (/tmp/worldgen-cache), pictures go to `$WORLDGEN_PICTURES` (/tmp/w-logs/worldgen): `map.png`, `regions.png`, `wet.png`, `warm.png`. The same seed gives the same bytes.
+
+| Step | File | What happens |
+|---|---|---|
+| `grow` | `relief.py`, `native/flow.c` | The drawing (`sketch.py`) as fields of mean height, hardness and restlessness. Uplift holds the mean over 330 m to it; rivers cut (dh/dt = U - K A^m S, solved from the mouths up), slopes creep and slump. 20 m, then 10 m, then 5 m. Ridges and valleys come out of the water, not out of the drawing. |
+| `shape` | `shape.py`, `native/forms.c` | What makes each country its own: chalk backs, rock heaps, U-valleys and drumlins, ice cap with shelf and crevasses, broken plates, terraces and dragon backs, volcanoes, karst towers, mesas, dunes (a sand simulation after Werner), stacks, fen pools. Then rain drops for the fine gullies. |
+| `water` | `water.py` | Lakes fill until they find a way out. Priority flood, flow accumulation with orographic rain and snow melt, streams from 0.11 km2 of rain up. Bends, meanders on flat ground, pools and falls where it is steep, five arms for the delta, lava from the craters by the same rules. Valley floors are made to fit. |
+| `people` | `people.py`, `sites.py`, `roads.py` | Regions spread from their cores (`places.py`) over a cost that is high at watersheds, crests and rivers. Settlements look for level dry ground near water around where they were wished. Roads are least-cost paths, cut and banked. What can be reached on foot is worked out, then everything else is placed. |
+| `pack` | `countries.py`, `pack.py` | Climate (west wind, height, shade, drainage), then the shares of 31 biomes, then the files. |
+
+`view.py` shows the land from a man's eyes: `python3 view.py name x z eye yaw pitch`, through the game's own sampler.
+
+## Moving something
+- Coast, crests, valleys, lakes, volcanoes, lagoons, delta arms, river names: `sketch.py`, in metres. Needs `grow`.
+- A country's own landforms: its paragraph in `shape.py`. Needs `shape`.
+- A settlement, its name, a road, a region's heart: `places.py`. Needs `people`. Remove the id from the lock file if it is to move.
+- What grows where: `biomes()` in `countries.py`. Needs `pack`, half a minute.
+- What the ground is like below five metres: `land/texture.ts` and `detail()` in `land/ground.ts`. Needs no bake, but server and client have to change together.
+
+## Decided
+- Heights: 2049 by 2049 at 5 m, in 2 cm steps, guessed from their neighbours and deflated: 3 MB. Maps at 10 m. All in one `land.bin`, `land.json` says what is where.
+- Below 5 m everything is noise from whole numbers, no `Math.sin`: the last bit is the same on the server and in every browser.
+- Every plate of the Riven has gone over to one of four elements; that is the only region where neighbours need not get along.

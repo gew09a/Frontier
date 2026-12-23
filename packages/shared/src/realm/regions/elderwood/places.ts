@@ -33,7 +33,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['bark_stripper'], share: 2 }, { who: ['fern_wolf', 'fern_wolf'], share: 2 }, { who: ['windfall'], share: 2 }, { who: ['moss_bear'], share: 2 }],
   },
   burning_ground: {
-    name: 'The Burning Ground', blurb: 'Black circles, one beside the other, back to the time of somebody\'s grandfather. All cold but two.', levels: [14, 15], at: by('five_nights', 'w', 300, { want: 'flat' }), r: 190, every: 38,
+    name: 'The Burning Ground', blurb: 'Black circles, one beside the other, back to the time of somebody\'s grandfather. All cold but two.', levels: [14, 15], at: by('five_nights', 'se', 340, { want: 'flat' }), r: 190, every: 38,
     packs: [{ who: ['deathwatch', 'deathwatch'], share: 3 }, { who: ['deathwatch'], share: 2 }, { who: ['mast_boar'], share: 2 }, { who: ['bark_stripper'], share: 1, levels: [15, 15] }],
   },
   ringed_acre: {
@@ -69,7 +69,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['tapper', 'company_shot'], share: 3 }, { who: ['tapper', 'lampman'], share: 3 }, { who: ['cooper'], share: 2 }, { who: ['quick_resin'], share: 3 }],
   },
   speaking_stones: {
-    name: 'The Speaking Stones', blurb: 'Lay your ear to one and it is the sea. Lay your ear to the next, and it is somebody listening.', levels: [17, 18], at: by('landmark#2'), r: 165, every: 42,
+    name: 'The Speaking Stones', blurb: 'Lay your ear to one and it is the sea. Lay your ear to the next, and it is somebody listening.', levels: [17, 18], at: by('silkfall', 'w', 470, { want: 'flat', within: 90 }), r: 165, every: 42,
     packs: [{ who: ['crowned_stag', 'crowned_stag'], share: 2 }, { who: ['landlord', 'landlord'], share: 2 }, { who: ['hollow_bats'], share: 2, levels: [18, 18] }, { who: ['moss_bear'], share: 2 }],
   },
   silk_water: {

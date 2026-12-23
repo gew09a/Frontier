@@ -39,7 +39,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['marsh_light'], share: 3, levels: [14, 14] }, { who: ['kettle_toad'], share: 2 }, { who: ['bittern'], share: 2 }], every: 40,
   },
   bellwater: {
-    name: 'The Bellwater', blurb: 'Good eels, bad eels, and at dusk a sound that ought to be in a church.', levels: [13, 14], at: by('sallowfen_camp_1', 'se', 150), r: 170,
+    name: 'The Bellwater', blurb: 'Good eels, bad eels, and at dusk a sound that ought to be in a church.', levels: [13, 14], at: by('sallowfen_camp_1', 'n', 150), r: 165,
     packs: [{ who: ['long_eel'], share: 3 }, { who: ['pew_bogling', 'bogling_deacon'], share: 3 }, { who: ['elver', 'elver', 'elver'], share: 1 }, { who: ['kettle_toad'], share: 2 }], every: 39,
   },
   hurry_bend: {
@@ -80,7 +80,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   hundred_mouths: {
     name: 'The Hundred Mouths', blurb: 'Ninety-nine of them are full of hurdles. The water stands there and leans on them.', levels: [16, 18], at: by('sallowfen_landmark_3'), r: 200,
-    packs: [{ who: ['hurdle_man', 'hurdle_man'], share: 3 }, { who: ['fen_hag', 'hurdle_man'], share: 3 }, { who: ['standing_water'], share: 3, levels: [17, 18] }, { who: ['elder_hand'], share: 1, levels: [17, 18] }], every: 41,
+    packs: [{ who: ['hurdle_man', 'hurdle_man'], share: 3 }, { who: ['fen_hag', 'hurdle_man'], share: 3 }, { who: ['standing_water', 'standing_water'], share: 3, levels: [17, 18] }, { who: ['elder_hand'], share: 1, levels: [17, 18] }], every: 41,
   },
   kettle_mere: {
     name: 'Kettle Mere', blurb: 'It boils, and it is cold. The river has found somewhere to go, and it is down.', levels: [17, 18], at: by('sallowfen_landmark_2'), r: 160,

@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import {
-  BRIARVALE, CELL_M, CONTINENT, CONTINENT_CLIMB, FLYING, FRONTIER, ON_FOOT, PLAYER_SPEED, SANDBOX, STUB_LAND, SWIMMING, cellGround, collisionForZone, contHeight, contSlope, createMoveState, installLand, mulberry32, siteById, stepMovement, waterAt, waystoneSites, wildSpawns,
+  BRIARVALE, CELL_M, CONTINENT, CONTINENT_CLIMB, FLYING, FRONTIER, ON_FOOT, PLAYER_SPEED, SANDBOX, STUB_LAND, SWIMMING, cellGround, collisionForZone, contHeight, contSlope, createMoveState, forgetCells, hirePlanter, installLand, mulberry32, regionAt, siteById, stepMovement, waterAt, waystoneAt, waystoneSites, wildSpawns,
   type LandCollision, type ZoneDef,
 } from '@frontier/shared';
 import { runDevCommand } from '../src/dev/commands.ts';
@@ -21,6 +21,8 @@ function start(defs: readonly ZoneDef[] = [CONTINENT]): { world: World; zone: Zo
   let now = 0;
   return { world, zone: world.zones.get('continent')!, step(n, each) { for (let i = 0; i < n; i++) { each?.(); tickWorld(world, now += 50); } } };
 }
+/** The land before anybody settled it: only what roams there by itself. */
+const startWild = (): ReturnType<typeof start> => { const w = start(); w.zone.life!.sources = w.zone.life!.sources.filter((s) => s.id !== 'realm'); return w; };
 const guest = (zone: Zone, name = 'Una'): PlayerEntity => { const p = spawnPlayer(zone, name, 'warrior'); p.god = true; return p; };
 /** In the middle of a stretch with a few packs, and nobody's town. */
 const WILD = { x: -2850, z: 2300 };
@@ -28,7 +30,7 @@ const near = (zone: Zone, x: number, z: number, r: number): EnemyEntity[] => [..
 
 describe('life on the continent', () => {
   it('is only where somebody is: it comes, stays a while, and goes, and the same is there the next time', () => {
-    const { zone, step } = start();
+    const { zone, step } = startWild();
     step(40);
     expect(zone.enemies.size).toBe(0); expect(zone.life!.cells.size).toBe(0);
     const p = guest(zone);
@@ -48,7 +50,7 @@ describe('life on the continent', () => {
   });
 
   it('remembers who was killed, also while nobody is there', () => {
-    const { zone, step } = start(), p = guest(zone);
+    const { zone, step } = startWild(), p = guest(zone);
     const boss: CellSpawn = { key: 'greymaw', enemy: 'greymaw', x: WILD.x + 10, z: WILD.z, roam: 2, level: 12, respawnMs: 10 * 60_000 };
     addLife(zone, { id: 'test', cell: (cx, cz) => (cx === Math.floor(boss.x / CELL_M) && cz === Math.floor(boss.z / CELL_M) ? { spawns: [boss] } : null), owns: (x, z) => Math.hypot(x - boss.x, z - boss.z) < 60 });
     teleportPlayer(zone, p, WILD.x, WILD.z); step(60);
@@ -66,7 +68,7 @@ describe('life on the continent', () => {
   });
 
   it('follows what its sources say, and lets nobody vanish out of a fight', () => {
-    const { zone, step } = start(), p = guest(zone);
+    const { zone, step } = startWild(), p = guest(zone);
     let grown = false;
     addLife(zone, {
       id: 'village', owns: (x, z) => Math.hypot(x - WILD.x, z - WILD.z) < 80,
@@ -94,7 +96,7 @@ describe('life on the continent', () => {
   });
 
   it('a source with a mistake in it costs only itself', () => {
-    const { zone, step } = start(), p = guest(zone);
+    const { zone, step } = startWild(), p = guest(zone);
     addLife(zone, { id: 'broken', cell: () => { throw new Error('oops'); } });
     teleportPlayer(zone, p, WILD.x, WILD.z); step(60);
     expect(near(zone, WILD.x, WILD.z, 90).length).toBeGreaterThan(5);
@@ -102,7 +104,7 @@ describe('life on the continent', () => {
   });
 
   it('nobody stands in a wall that has just gone up', () => {
-    const { zone, step } = start(), p = guest(zone);
+    const { zone, step } = startWild(), p = guest(zone);
     teleportPlayer(zone, p, WILD.x, WILD.z); step(5);
     const { x, z } = p.move;
     buildOn(zone, 'town', { colliders: [{ k: 'box', x, z, hx: 3, hz: 2, yaw: 0, h: 5, tag: 'house' }] });
@@ -141,7 +143,7 @@ describe('getting about', () => {
     const { zone, step } = start(), p = guest(zone), gate = siteById('briarvale_gate')!, town = siteById('hollowdown_town')!, far = siteById('dawnhold')!;
     step(20);
     expect(p.ways).toEqual(['briarvale_gate']);
-    teleportPlayer(zone, p, town.x + 4, town.z); step(20);
+    { const at = beforeStone(town); teleportPlayer(zone, p, at.x, at.z); step(20); }
     expect([...p.ways].sort()).toEqual(['briarvale_gate', 'hollowdown_town']);
     const stoneAt = (id: string) => [...zone.npcs.values()].find((e) => e.way === id)!;
     p.outbox.length = 0;
@@ -150,7 +152,7 @@ describe('getting about', () => {
     queueAction(p.control, { t: 'way', to: 'dawnhold' }, zone.now); step(1);
     expect(Math.hypot(p.move.x - far.x, p.move.z - far.z)).toBeGreaterThan(500);
     queueAction(p.control, { t: 'way', to: 'briarvale_gate' }, zone.now); step(1);
-    expect(Math.hypot(p.move.x - gate.x, p.move.z - gate.z)).toBeLessThan(6);
+    expect(Math.hypot(p.move.x - waystoneAt(gate).x, p.move.z - waystoneAt(gate).z)).toBeLessThan(6);
     // Not from the middle of nowhere.
     teleportPlayer(zone, p, WILD.x, WILD.z);
     queueAction(p.control, { t: 'way', to: 'hollowdown_town' }, zone.now); step(1);
@@ -173,7 +175,7 @@ describe('getting about', () => {
     const gate = siteById('briarvale_gate')!;
     expect(land.players.has(p.id)).toBe(true); expect(Math.hypot(p.move.x - gate.x, p.move.z - gate.z)).toBeLessThan(8);
     use(land, 'briarvale'); expect(vale.players.has(p.id)).toBe(true); expect(Math.hypot(p.move.x - bram.move.x, p.move.z - bram.move.z)).toBeLessThan(12);
-    runDevCommand(world, p, { k: 'goto', to: 'dawnhold' }); expect(land.players.has(p.id)).toBe(true);
+    runDevCommand(world, p, { k: 'goto', to: 'dawnhold' }); step(1); expect(land.players.has(p.id)).toBe(true);
     use(land, 'frontier'); expect(frontier.players.has(p.id)).toBe(true);
     use(frontier, 'continent'); expect(land.players.has(p.id)).toBe(true); expect(Math.hypot(p.move.x - siteById('dawnhold')!.x, p.move.z - siteById('dawnhold')!.z)).toBeLessThan(8);
   });
@@ -184,11 +186,27 @@ describe('getting about', () => {
       p.outbox.length = 0;
       runDevCommand(world, p, { k: 'goto', to });
       expect(p.outbox.some((m) => m.t === 'notice' && m.kind === 'info'), to).toBe(true);
+      step(1); expect(regionAt(p.move.x, p.move.z), to).toBe(id);
       expect(waterAt(p.move.x, p.move.z), id).toBeNull();
       step(3);
     }
     runDevCommand(world, p, { k: 'goto', to: 'atlantis' });
     expect(p.outbox.at(-1)).toMatchObject({ t: 'notice', kind: 'error' });
+  });
+
+  it('whoever travels waits until the ground there is planted, though not for ever, and only once', () => {
+    const { world, zone, step } = start(), p = guest(zone), there = siteById('dawnhold')!, away = (): number => Math.hypot(p.move.x - there.x, p.move.z - there.z), ordered = new Set<string>();
+    // Ground nobody has asked for yet in this file.
+    forgetCells();
+    try {
+      hirePlanter((cx, cz) => { ordered.add(`${cx},${cz}`); return true; });
+      runDevCommand(world, p, { k: 'goto', to: 'dawnhold' }); runDevCommand(world, p, { k: 'goto', to: 'dawnhold' });
+      step(20); expect(zone.departures).toHaveLength(1); expect(away()).toBeGreaterThan(100); expect(ordered.size).toBeGreaterThanOrEqual(9);
+      step(20 * 4); expect(away()).toBeLessThan(8); expect(zone.departures).toHaveLength(0);
+      forgetCells();
+      runDevCommand(world, p, { k: 'goto', to: 'hollowdown' }); step(10); expect(away()).toBeLessThan(8);
+      hirePlanter(null); step(1); expect(away()).toBeGreaterThan(100);
+    } finally { hirePlanter(null); }
   });
 });
 

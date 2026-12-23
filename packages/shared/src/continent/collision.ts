@@ -162,10 +162,10 @@ export function createLandCollision(o: LandCollisionOptions): LandCollision {
       let took = 0, ordered = 0;
       // One further than asked for: a cell cannot be sorted into squares without those around it.
       for (const [dx, dz] of ringsOf(Math.ceil(r / CELL_M) + 1)) {
-        if (took >= budget) break;
         const i = indexOf(cx + dx, cz + dz);
         if (i < 0 || lists.has(i) || cellIsKnown(cx + dx, cz + dz)) continue;
         if (orderCell(cx + dx, cz + dz)) { ordered++; continue; }
+        if (took >= budget) break;
         cellGround(cx + dx, cz + dz);
         took++;
       }

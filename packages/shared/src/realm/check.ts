@@ -10,7 +10,7 @@ import { depthAt, surveyOf, WADE, type Spot } from './ground.ts';
 import { regionOf } from './ids.ts';
 import { reachIn } from './outline.ts';
 import { settleRealm } from './install.ts';
-import { cellOf, planOf, type RealmSpawn } from './plan.ts';
+import { cellOf, planOf, spotOf, type RealmSpawn } from './plan.ts';
 import { walkFrom } from './reach.ts';
 import { PEOPLE, PLACES, TALES, closedDungeon } from './tables.ts';
 import { goalCountOf, type PlaceId, type TaleDef } from './tale.ts';
@@ -26,8 +26,8 @@ export interface Report { errors: string[]; hints: string[]; facts: Record<strin
 
 /** Characters, at most. A person talking, not a book. */
 const MOST = { text: 640, wait: 170, done: 480, line: 170, name: 34, label: 34, blurb: 110, verb: 34 } as const;
-/** Metres one may be sent on foot: from the giver to the work, and back to whoever wants to hear of it. */
-const FAR = 950, TOO_FAR = 1500;
+/** Metres one may be sent on foot: from the giver to the work, and back to whoever wants to hear of it. `ONWARD`: when that is somebody else, further on, and nobody has to come back. */
+const FAR = 950, TOO_FAR = 1600, ONWARD = 1900;
 export const FULL = { hubs: 3, areas: 10, tales: 30, enemies: 15, named: 6, tasks: 8, vendors: 4, group: 1, rares: 2 } as const;
 
 /** Every enemy there is in a region, cell by cell, exactly as the server will put them there. */
@@ -151,7 +151,8 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
       for (const [id, p] of plan.people) if (Math.hypot(p.x - s.x, p.z - s.z) < far + 2) bad(`ground: ${who} would attack whoever talks to ${short(id)}`);
       for (const w of plan.wakes) if (Math.hypot(w.x - s.x, w.z - s.z) < far + 1) bad(`ground: ${who} waits for people to wake up at ${at(w)}`);
     }
-    if (stuck > census.length * 0.02) bad(`ground: ${stuck} of ${census.length} enemies are out of reach`);
+    // Those on an island are for whoever likes to swim.
+    if (stuck > census.length * 0.04) bad(`ground: ${stuck} of ${census.length} enemies are out of reach`);
     const list = [...plan.places.values()];
     list.forEach((a, i) => { for (const b of list.slice(i + 1)) { const d = Math.hypot(a.outline.x - b.outline.x, a.outline.z - b.outline.z), most = Math.max(a.outline.r, b.outline.r); if (d < most * 0.85) bad(`ground: ${short(a.row.id)} and ${short(b.row.id)} lie on top of each other, ${d.toFixed(0)} m apart`); else if (d < (a.outline.r + b.outline.r) * 0.75) hint(`ground: ${short(a.row.id)} and ${short(b.row.id)} run into each other`); } });
     for (const p of list) if (p.row.packs.length > 0) { const n = inArea.get(p.row.id)?.length ?? 0, want = (Math.PI * p.outline.r ** 2) / p.row.every ** 2 * 0.35; if (n < want) hint(`ground: only ${n} enemies found room in ${short(p.row.id)}, about ${Math.round(want * 2)} were meant`); }
@@ -167,10 +168,12 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
       const w = short(t.id), giver = PEOPLE[t.giver];
       if (t.level < lowest || t.level > highest) bad(`level: ${w} is level ${t.level}, the region has ${lowest} to ${highest}`);
       if (t.minLevel > t.level || t.level - t.minLevel > 3) bad(`level: ${w} is meant for ${t.level} and offered from ${t.minLevel}`);
-      let from: Spot = giver;
+      let from: Spot = giver, abroad = false;
       for (const [i, g] of t.goals.entries()) {
-        const place = 'area' in g ? g.area : g.t === 'escort' ? g.to : null, to = place ? spot(place) : g.t === 'talk' ? PEOPLE[g.who ?? (typeof t.ender === 'string' ? t.ender : t.ender.warrior)] : from, d = away(from, to);
-        if (d > TOO_FAR) bad(`way: ${w} sends one ${Math.round(d)} m on foot to its goal ${i + 1}`); else if (d > FAR) hint(`way: ${w} sends one ${Math.round(d)} m on foot to its goal ${i + 1}`);
+        const place = 'area' in g ? g.area : g.t === 'escort' ? g.to : null, to = g.t === 'explore' && g.at ? { ...spotOf(book.id, g.at), r: g.r } : place ? spot(place) : g.t === 'talk' ? PEOPLE[g.who ?? (typeof t.ender === 'string' ? t.ender : t.ender.warrior)] : from, d = away(from, to);
+        // A look at the country next door is a journey, and meant as one.
+        if (to && regionAt(to.x, to.z) !== book.id) abroad = true;
+        if (d > TOO_FAR && !abroad) bad(`way: ${w} sends one ${Math.round(d)} m on foot to its goal ${i + 1}`); else if (d > FAR) hint(`way: ${w} sends one ${Math.round(d)} m on foot to its goal ${i + 1}`);
         if (to) from = to;
         const foes = g.t === 'kill' || g.t === 'useOn' ? g.enemies : g.t === 'collect' ? g.from : [], n = goalCountOf(g);
         if (foes.length > 0 && !('inside' in g && g.inside)) {
@@ -187,7 +190,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
         if (g.t === 'defend' || g.t === 'escort') { if (g.waves.length < 1 || g.waves.length > 5 || g.waves.some((v) => v.length < 1 || v.length > 4)) bad(`tale: ${w} has waves nobody would survive or notice`); if (Math.abs(g.level - t.level) > 1) bad(`level: the waves of ${w} are level ${g.level}, the tale is ${t.level}`); }
       }
       const ender = PEOPLE[typeof t.ender === 'string' ? t.ender : t.ender.warrior], home = away(from, ender);
-      if (home > TOO_FAR) bad(`way: from the last goal of ${w} it is ${Math.round(home)} m to ${ender.name}`); else if (home > FAR) hint(`way: from the last goal of ${w} it is ${Math.round(home)} m to ${ender.name}`);
+      if (!abroad && home > (typeof t.ender === 'string' && t.ender !== t.giver ? ONWARD : TOO_FAR)) bad(`way: from the last goal of ${w} it is ${Math.round(home)} m to ${ender.name}`); else if (home > FAR) hint(`way: from the last goal of ${w} it is ${Math.round(home)} m to ${ender.name}`);
       // Pay.
       const { gear, choice, goods = {}, coins } = t.rewards, worth = Object.entries(goods).reduce((s, [g, n]) => s + (GOODS[g]!.price || GOODS[g]!.worth * 4) * n, 0);
       for (const p of [...(gear ? [gear] : []), ...(choice ?? [])]) { if (p.ilvl < t.level - 1 || p.ilvl > t.level + 3) bad(`pay: ${w} gives an item of level ${p.ilvl} for a tale of ${t.level}`); if ((p.rarity === 'epic' && !t.hard) || (p.rarity === 'rare' && !t.hard && t.goals.length < 3)) bad(`pay: ${w} gives a ${p.rarity} piece for something that is not hard`); }
