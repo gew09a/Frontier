@@ -1,6 +1,6 @@
 import { createCollisionWorld, type Bounds, type Collider, type MutableCollisionWorld } from './world.ts';
 import type { EnemyId } from './data/enemies.ts';
-import { CONTINENT_BOUNDS, CONTINENT_CLIMB, contHeight, siteById } from './continent/index.ts';
+import { CONTINENT_BOUNDS, CONTINENT_CLIMB, contHeight, createLandCollision, siteById, waterAt } from './continent/index.ts';
 import { NODES } from './data/nodes.ts';
 import { FRONTIER_BOUNDS, frontierHeight } from './frontier/terrain.ts';
 import { valeColliders } from './vale/layout.ts';
@@ -34,6 +34,8 @@ export interface ZoneDef {
   climb?: number;
   /** Indoors: floors further apart than this are different storeys. Nobody sees, hits or notices anybody across. */
   storey?: number;
+  /** Zones too big to list make their own world, cell by cell. `colliders` is empty there. */
+  makeCollision?(): MutableCollisionWorld;
 }
 
 /** Soft rolling ground, flattened near the spawn so the first steps feel clean. */
@@ -107,14 +109,16 @@ export const CONTINENT: ZoneDef = {
   name: 'The Aldermark',
   bounds: CONTINENT_BOUNDS,
   colliders: [],
-  get spawn() { const s = siteById('hollowdown_town')!; return { x: s.x, z: s.z, yaw: s.yaw }; },
+  get spawn() { const s = siteById('briarvale_gate') ?? siteById('hollowdown_town')!; return { x: s.x, z: s.z, yaw: s.yaw }; },
   spawns: [],
   height: contHeight,
   climb: CONTINENT_CLIMB,
+  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB }),
 };
 
 export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
 
 export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
+  if (zone.makeCollision) { const w = zone.makeCollision(); if (extra.length > 0) w.swap([], extra); return w; }
   return createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.height, zone.climb, zone.storey);
 }

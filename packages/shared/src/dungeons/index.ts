@@ -10,7 +10,7 @@ export { WALL_M, gateCollider, buildGround, ngon, rect, strip, type DungeonGroun
 export * from './nav.ts';
 export * from './hazards.ts';
 export { SOLID, solidOf } from './fixtures.ts';
-export type { AbbeyEnemyId } from './abbey/people.ts';
+export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';
 
 /** One line here, one in DUNGEONS, and there is another dungeon. The id is a ZoneId as well. */
 export type DungeonId = 'drowned_abbey';

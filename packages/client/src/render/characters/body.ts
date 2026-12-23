@@ -10,6 +10,8 @@ export interface CharacterDefinition {
   anim: AnimSet;
   /** Top of the head/helm at scale 1; crests and horns may go above. */
   height: number;
+  /** How far it gets from its own middle, tail and wings included; for culling. Default: from the height. */
+  reach?: number;
   /** Click/target radius at scale 1. Default: the enemy table, or a person. */
   radius?: number;
   /** Rim light colour: warm sky for friends, ember for the AI faction. */

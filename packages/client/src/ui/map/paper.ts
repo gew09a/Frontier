@@ -3,7 +3,7 @@ import { dataUri, INK } from '../icons/draw.ts';
 import { ashLine, MAP_H, MAP_W, poly, roadLines, shaky, smooth, toMap, type P } from './geometry.ts';
 
 /** Trees and rocks as a cartographer would dot them in, 10 units tall, standing on (0, 0). */
-export const GLYPHS: Readonly<Record<ScatterKind, string>> = {
+export const GLYPHS: Readonly<Partial<Record<ScatterKind, string>>> = {
   tree: '<path fill="#848a50" d="M-4.500 -5.500a4.500 4.500 0 1 1 9 0a4 3.500 0 0 1 -9 0z"/><path fill="none" d="M0 0V-4"/>',
   pine: '<path fill="#66764a" d="M0 -11L4 -2H-4z"/><path fill="none" d="M0 0V-2"/>',
   deadtree: '<path fill="none" d="M0 0V-9M0 -4L-3.500 -8M0 -5.500L3.500 -9.500"/>',
@@ -31,7 +31,7 @@ function props(): string {
     // Room for names under the settlements.
     if (NODE_IDS.some((id) => { const n = toMap(NODES[id].x, NODES[id].z); return Math.abs(n.x - q.x) < 52 && q.y > n.y - 42 && q.y < n.y + 52; })) continue;
     kept.push(q);
-    out += `<g transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${(0.86 + (s.seed % 30) / 100).toFixed(2)})">${GLYPHS[s.kind]}</g>`;
+    out += `<g transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${(0.86 + (s.seed % 30) / 100).toFixed(2)})">${GLYPHS[s.kind] ?? ''}</g>`;
   }
   return `<g stroke="#4a3226" stroke-width="1.100" stroke-linejoin="round" stroke-linecap="round" opacity=".78">${out}</g>`;
 }

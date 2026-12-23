@@ -1,25 +1,27 @@
-import { AREAS, NODES, TOWN, VALE_SPAWN, nodePoints, type ZoneId } from '@frontier/shared';
+import { AREAS, NODES, TOWN, VALE_SPAWN, nodePoints, siteById, type ZoneId } from '@frontier/shared';
 import { createNpc, type Journey } from '../sim/entities.ts';
 import { addEntity, type Zone } from '../sim/zone.ts';
+import { beforeStone } from './aldermark/ways.ts';
 
 /** Ways from one zone to another: waystones, and the coach between Larkwell's road and Dawnhold. */
 
 const YARD = 'Proving Field', VALE = 'Larkwell';
-/** Beside Carter Bram, where the coach from Dawnhold stops. */
-const COACH_STOP = { x: AREAS.dawnroad.x - 9, z: AREAS.dawnroad.z + 1.5, yaw: -Math.PI / 2 };
+/** Beside Carter Bram, where the coaches stop. */
+export const COACH_STOP = { x: AREAS.dawnroad.x - 9, z: AREAS.dawnroad.z + 1.5, yaw: -Math.PI / 2 };
 
-function stone(zone: Zone, x: number, z: number, name: string, to: Journey, body?: string): number {
+export function stone(zone: Zone, x: number, z: number, name: string, to: Journey, body?: string, yaw = 0.4): number {
   // Stands exactly on the waystone building, so it must not be pushed out of its collider.
-  const e = createNpc(zone.nextId(), 'waystone', name, zone.living ? 'dawnhold' : null, x, z, 0.4, zone.collision, { to, ...(body ? { body } : {}) });
+  const e = createNpc(zone.nextId(), 'waystone', name, zone.living ? 'dawnhold' : null, x, z, yaw, zone.collision, { to, ...(body ? { body } : {}) });
   e.radius = body ? 0.5 : 0.9;
   addEntity(zone, e);
   return e.id;
 }
 
 /** Dawnhold's stands wherever the town is rebuilt, so the townsfolk bring it along. */
-export function stonesOfDawnhold(zone: Zone): number[] {
-  const { x, z } = NODES.dawnhold, { respawn } = nodePoints('dawnhold');
+export function stonesOfDawnhold(zone: Zone, continent: boolean): number[] {
+  const { x, z } = NODES.dawnhold, { respawn } = nodePoints('dawnhold'), capital = continent ? siteById('dawnhold') : undefined;
   return [
+    ...(capital ? [stone(zone, respawn.x + 3.6, respawn.z + 1.2, 'Carter Odile', { zone: 'continent', at: beforeStone(capital), prompt: 'Ride back to Dawnreach, away from all this' }, 'folk_carter')] : []),
     stone(zone, x, z, `Waystone to the ${YARD}`, { zone: 'sandbox', at: null, prompt: `Travel to the ${YARD}` }),
     stone(zone, respawn.x - 3.6, respawn.z + 1.2, 'Carter Edda', { zone: 'briarvale', at: COACH_STOP, prompt: 'Take the coach to Briarvale' }, 'folk_carter'),
   ];
@@ -34,7 +36,9 @@ export function addStones(zones: ReadonlyMap<string, Zone>): void {
     if (frontier) stone(yard, x - 3.4, z + 0.8, 'Waystone to Dawnhold', { zone: 'frontier', at: null, prompt: 'Travel to Dawnhold' });
   }
   if (!vale) return;
-  vale.travel = frontier !== undefined;
+  // Down the Dawnhold Road one comes out in Hollowdown; without a continent the coach goes straight to the frontier.
+  const gate = zones.has('continent') ? siteById('briarvale_gate') : undefined;
+  vale.coach = gate ? { zone: 'continent', at: beforeStone(gate), prompt: '' } : frontier ? { zone: 'frontier', at: null, prompt: '' } : null;
   if (yard) stone(vale, TOWN.x - 9.5, TOWN.z + 15.5, `Waystone to the ${YARD}`, { zone: 'sandbox', at: null, prompt: `Travel to the ${YARD}` });
   stone(vale, AREAS.northwatch.x - 2.4, AREAS.northwatch.z + 9, `Waystone to ${VALE}`, { zone: 'briarvale', at: VALE_SPAWN, prompt: `Travel to ${VALE}` });
 }

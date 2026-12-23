@@ -1,4 +1,5 @@
-import type { AbilityDef, School, ThingId } from '@frontier/shared';
+import { ENEMIES, type AbilityDef, type EnemyId, type School, type ThingId } from '@frontier/shared';
+import { ABBEY_SOUNDS } from './abbey.ts';
 import type { SoundName } from './bank.ts';
 
 /** What each ability sounds like. Same beats as the effect table: release, swing, contact, hit, land. */
@@ -23,6 +24,7 @@ export interface AbilitySound {
 }
 
 export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
+  ...ABBEY_SOUNDS,
   savage_strike: { swing: 'swing_heavy', contact: 'tear', material: true },
   shield_slam: { swing: 'swing_heavy', contact: 'shield_slam', material: true },
   cleave: { swing: 'swing_huge', material: true },
@@ -113,7 +115,7 @@ const BODIES: Readonly<Record<string, Voice>> = {
   barrow_guard: { hit: 'hit_armor', bark: 'bark_skeleton', death: 'death_big', swing: 'swing_huge' }, hollow_king: { hit: 'hit_armor', bark: 'bark_king', death: 'death_king', swing: 'swing_huge' },
 };
 const ANYBODY: Voice = { hit: 'hit_flesh', bark: null, death: 'death_enemy', swing: 'swing_light' };
-const bodyOf = (def: string): Voice => BODIES[def] ?? ANYBODY;
+const bodyOf = (def: string): Voice => BODIES[def] ?? BODIES[ENEMIES[def as EnemyId]?.body ?? ''] ?? ANYBODY;
 /** What a body is made of. */
 export const material = (def: string): SoundName => bodyOf(def).hit;
 export const barkOf = (def: string): SoundName | null => bodyOf(def).bark;

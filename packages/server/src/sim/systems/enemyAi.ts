@@ -19,7 +19,7 @@ export function setAiState(zone: Zone, e: EnemyEntity, next: AiStateId): void {
   STATES[next].enter(zone, e);
 }
 
-export const runEnemyAi = (zone: Zone): void => forEach(zone, zone.enemies, 'thinking', think);
+export const runEnemyAi = (zone: Zone): void => forEach(zone, zone.awake, 'thinking', think);
 
 function think(zone: Zone, e: EnemyEntity): void {
   if (e.state === 'dead' || isAsleep(zone, e)) return;

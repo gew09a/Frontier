@@ -8,13 +8,14 @@ import { createCasting } from './casting.ts';
 import { clamp01 } from './core/ease.ts';
 import { createStage, type PlayAt, type Seq } from './core/stage.ts';
 import { legs } from './core/glsl.ts';
-import { AUTO_SWING, AUTO_SWING_FALLBACK, HEAVY_AUTO } from './data/enemy.ts';
+import { autoSwingOf, AUTO_SWING_FALLBACK, HEAVY_AUTO } from './data/enemy.ts';
 import { DEATH, LORD_FALL, RETURN, WOUND, WOUND_PLAYER, fleshOf, passingOf } from './data/flesh.ts';
 import { CRIT, CRIT_RING, DOT, HEAL_DIRECT, HITS, HOT, HURT, IMMUNE } from './data/hits.ts';
 import { boltFor, breakBits, fadeBits, fxFor, TIER_SCALE } from './data/index.ts';
 import { COINS, consumeSeq, DISCOVERED, GOODS_TAKEN, LEARNED, TALE_PAID } from './data/moments.ts';
 import * as W from './data/world.ts';
 import { useDirector, type FireEvent, type Hit } from './director.ts';
+import { createHazards } from './hazards.ts';
 import { createPlace, heft } from './place.ts';
 import { surfaceAt } from './surface.ts';
 import { createStrikes } from './strikes.ts';
@@ -55,7 +56,7 @@ export const createVfx: CreateModule = (ctx) => {
   const volleys = createVolleys(ctx, stage, place, rng), strikes = createStrikes(ctx, stage, place, rng), wakes = createWakes(ctx, stage, place);
   const auras = createAuraLoops(ctx, stage, place, rng);
   const bodies = createBodies(ctx, stage, place, rng);
-  const beckon = createBeckon(ctx, stage, place, rng);
+  const beckon = createBeckon(ctx, stage, place, rng), hazards = createHazards(ctx, stage);
 
   /** Alternates mirrored swings per attacker, in step with the animation's own alternation. */
   const swings = new Map<number, number>();
@@ -162,7 +163,7 @@ export const createVfx: CreateModule = (ctx) => {
       swings.set(ev.src, n + 1);
       p.flip = n % 2 ? -1 : 1;
       p.dy = 0;
-      stage.play(AUTO_SWING[src.def] ?? AUTO_SWING_FALLBACK, p);
+      stage.play(autoSwingOf(src.def) ?? AUTO_SWING_FALLBACK, p);
     },
     contact(ev, def) {
       const fx = def ? fxFor(def.id) : undefined;
@@ -201,6 +202,7 @@ export const createVfx: CreateModule = (ctx) => {
 
   const offs = [
     stop,
+    bus.on('haz', (ev) => hazards.add(ev)), bus.on('hazStop', (ev) => hazards.stop(ev.id)),
     bus.on('castStop', (ev) => {
       if (ev.reason !== 'interrupted' && ev.reason !== 'stunned') return;
       const fx = fxFor(ev.abil);
@@ -267,7 +269,7 @@ export const createVfx: CreateModule = (ctx) => {
     }),
     bus.on('local:jump', () => { if (state.me) at(W.JUMP_DUST, place.under(state.me.id)); }),
     bus.on('local:land', (ev) => { const p = state.me ? place.under(state.me.id) : null; if (p) { p.scale = 0.6 + 0.5 * clamp01(ev.speed / 12); stage.play(W.LAND_DUST, p); } }),
-    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); strikes.clear(); wakes.clear(); bodies.clear(); beckon.clear(); swings.clear(); }),
+    bus.on('local:zone', () => { stage.clear(); casting.clear(); warnings.clear(); volleys.clear(); strikes.clear(); wakes.clear(); bodies.clear(); beckon.clear(); hazards.clear(); swings.clear(); }),
   ];
 
   let time = 0;
@@ -282,6 +284,7 @@ export const createVfx: CreateModule = (ctx) => {
       casting.update(dt, time);
       bolts.update(dt, time);
       warnings.update(dt, time);
+      hazards.update(dt, time);
       volleys.update();
       strikes.update(dt, time);
       wakes.update();
@@ -294,6 +297,7 @@ export const createVfx: CreateModule = (ctx) => {
       for (const off of offs) off();
       done();
       bodies.clear();
+      hazards.dispose();
       stage.dispose();
     },
   };

@@ -12,7 +12,7 @@ import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
 import { areaBand, countText, goalLines, isErrand, markOver, nearestGoal, openLine, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
 import { favourite, firstPage, goOn, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
-import { iconIds } from '../src/ui/icons/index.ts';
+import { iconClass, iconIds } from '../src/ui/icons/index.ts';
 
 const item = (base: string, ilvl: number, rarity: ItemInstance['rarity'] = 'common') => rollItem(base, ilvl, rarity, () => 0.5, `${base}${ilvl}${rarity}`);
 const pockets = (o: Partial<InventoryState> = {}): InventoryState => ({ bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {}, ...o });
@@ -270,7 +270,7 @@ describe('pictures', () => {
     for (const id of Object.keys(VENDORS)) expect(all('sv'), id).toContain(id);
     for (const id of PERSON_IDS) { const s = signOfPerson(PEOPLE[id], null); if (s) expect(all('sv'), id).toContain(s); }
     for (const s of ['trade', 'train', 'rest', 'travel']) expect(all('sv')).toContain(s);
-    for (const id of Object.keys(ENEMIES)) expect(all('en'), id).toContain(id);
+    for (const id of Object.keys(ENEMIES)) expect(iconClass('en', id), id).not.toContain('unknown');
     for (const id of Object.keys(AURAS)) expect(all('au'), id).toContain(id);
     for (const id of Object.keys(ABILITIES)) expect(all('ab'), id).toContain(id);
   });

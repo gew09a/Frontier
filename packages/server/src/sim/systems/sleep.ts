@@ -1,6 +1,6 @@
 import { AOI_LEAVE } from '@frontier/shared';
 import type { EnemyEntity, Entity } from '../entities.ts';
-import type { Zone } from '../zone.ts';
+import { rouse, type Zone } from '../zone.ts';
 
 /** How often the neighbourhood of every player is woken, and how long that lasts. */
 const WAKE_EVERY_TICKS = 10;
@@ -10,11 +10,45 @@ const WAKE_RADIUS = AOI_LEAVE + 8;
 
 const near: Entity[] = [];
 
+/**
+ * On the continent whoever stands about further away than this from everybody just stands there: nobody
+ * can tell, and it is more than half of all there is. A walk that has been begun is finished.
+ */
+const LIVELY_M = 52;
+/** For so long `nearest` holds: every player comes round once in that time. */
+const ROUND_MS = WAKE_EVERY_TICKS * 50 + 25;
+
 /** In a big world only what players could see is simulated. The cost follows players, not the map. */
 export function wakeNeighbourhoods(zone: Zone): void {
-  if (!zone.sleeps || zone.tick % WAKE_EVERY_TICKS !== 1) return;
+  if (!zone.sleeps) return;
+  if (zone.life) { wakeLand(zone); return; }
+  if (zone.tick % WAKE_EVERY_TICKS !== 1) return;
   for (const p of zone.players.values()) {
     for (const e of zone.grid.query(p.move.x, p.move.z, WAKE_RADIUS, near)) if (e.kind === 'enemy') e.awakeUntil = Math.max(e.awakeUntil, zone.now + STAY_AWAKE_MS);
+  }
+}
+
+/** The same where most are not even looked at while they sleep. A tenth of the players each tick, so that no tick does it all. */
+function wakeLand(zone: Zone): void {
+  const until = zone.now + STAY_AWAKE_MS;
+  for (const p of zone.players.values()) {
+    if ((zone.tick + p.id) % WAKE_EVERY_TICKS !== 1) continue;
+    for (const e of zone.grid.query(p.move.x, p.move.z, WAKE_RADIUS, near)) {
+      if (e.kind === 'player') continue;
+      if (e.kind === 'enemy') {
+        const d = Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z);
+        if (d < e.nearest || zone.now - e.nearestAt > ROUND_MS) { e.nearest = d; e.nearestAt = zone.now; }
+        if (d > LIVELY_M && e.ai.state === 'idle' && e.state === 'idle' && e.ai.since >= 0) continue;
+      }
+      if (e.awakeUntil < zone.now) rouse(zone, e);
+      e.awakeUntil = until;
+    }
+  }
+  if (zone.tick % WAKE_EVERY_TICKS !== 6) return;
+  for (const e of zone.lively.values()) {
+    if (e.kind === 'player' || zone.now <= e.awakeUntil || e.activeAuras.length > 0 || (e.kind === 'enemy' ? e.state !== 'idle' || e.threat.entries.size > 0 : zone.now < e.nextSwingAt)) continue;
+    zone.lively.delete(e.id);
+    if (e.kind === 'enemy') zone.awake.delete(e.id);
   }
 }
 

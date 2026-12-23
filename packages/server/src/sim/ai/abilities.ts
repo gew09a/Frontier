@@ -102,7 +102,7 @@ export function continueCast(zone: Zone, e: EnemyEntity): boolean {
  * Finish casts on time. Runs after everything players did this tick, so an interrupt that arrived
  * wins, and before telegraphs are judged, so a blow lands on the very tick its warning ends.
  */
-export const runEnemyCasts = (zone: Zone): void => forEach(zone, zone.enemies, 'casting', finishDue);
+export const runEnemyCasts = (zone: Zone): void => forEach(zone, zone.awake, 'casting', finishDue);
 const finishDue = (zone: Zone, e: EnemyEntity): void => {
   const cast = e.casting;
   if (!cast) return;

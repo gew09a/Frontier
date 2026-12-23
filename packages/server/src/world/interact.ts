@@ -6,6 +6,7 @@ import { isBank, openBank } from './bank.ts';
 import { addProgress, dropCrate, findQuest } from './questLog.ts';
 import { burnEngine } from './siegeArmy.ts';
 import { completeQuest, elderBusiness, inReach, sendOffers } from './questGiver.ts';
+import { askStone } from './aldermark/ways.ts';
 import type { QuestEntry } from './types.ts';
 import { canWorkOn, finishThing, servicesOf, talkTo, workOn } from './vale/talk.ts';
 import { taleMark } from './vale/tales.ts';
@@ -111,6 +112,7 @@ function deliver(zone: Zone, p: PlayerEntity, chest: NpcEntity): void {
 
 function travel(zone: Zone, p: PlayerEntity, stone: NpcEntity): void {
   if (p.self.combat) return refuse(p, 'The waystone stays silent while you are fighting.');
+  if (stone.way !== null) return askStone(p, stone);
   if (stone.to) zone.departures.push({ player: p, to: stone.to.zone, at: stone.to.at });
 }
 
@@ -130,7 +132,7 @@ export function intern(use: InteractMeta['use'], ms = 0, quest: InteractMeta['qu
 }
 
 /** Asked for every object in view of every player, every tick: the common answers are ready made. */
-const NOTHING = intern(null), TALK = intern('talk');
+const NOTHING = intern(null), TALK = intern('talk'), WAYSTONE = intern('travel', 0, null, { prompt: 'Lay a hand on the waystone' });
 
 export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> {
   switch (e.role) {
@@ -139,7 +141,7 @@ export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<
     case 'storehouse_chest': return questForChest(p, e) ? intern('deliver') : p.carrying === null && isBank(zone, e) ? intern('bank') : intern(null);
     case 'siege_engine': return questForEngine(p, e) ? intern('burn', WORLD_ABILITIES.use_engine.castMs) : intern(null);
     case 'merchant': case 'villager': return TALK;
-    case 'waystone': return e.to ? intern('travel', 0, null, { prompt: e.to.prompt }) : NOTHING;
+    case 'waystone': return e.to ? intern('travel', 0, null, { prompt: e.to.prompt }) : e.way !== null ? WAYSTONE : NOTHING;
     case 'person': { const d = e.person!; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(p, d).join() }); }
     case 'thing': return canWorkOn(p, e) ? intern('work', e.thing!.ms, null, { prompt: e.thing!.verb }) : NOTHING;
     case 'fixture': return zone.dungeon?.meta(p, e) ?? NOTHING;

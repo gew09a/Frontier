@@ -4,6 +4,7 @@ import { dmDirectiveSchema } from './dm.ts';
 import { isReservedName } from './names.ts';
 import type { ClientMsg } from './protocol.ts';
 import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
+import { worldClientSchemas, worldDevSchemas } from './validation/worldserver.ts';
 
 /**
  * Shape-level validation of every client message. The server's net/validate.ts is the only
@@ -14,17 +15,19 @@ const finite = z.number().refine(Number.isFinite);
 const unit = z.number().min(-1.001).max(1.001);
 const key = z.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
 const slot = z.enum(['weapon', 'armor', 'trinket']);
-const world = z.number().min(-5000).max(5000);
+/** The largest zone reaches 5120 m from its middle. */
+const world = z.number().min(-5120).max(5120);
 const NAME_RULE = 'Names are 2 to 16 letters. Spaces, hyphens and apostrophes are fine after the first letter.';
 const characterName = z.string().trim().min(2, NAME_RULE).max(16, NAME_RULE).regex(/^[\p{L}][\p{L}' -]*$/u, NAME_RULE)
   .refine((name) => !isReservedName(name), 'That name belongs to the world, or to whoever runs it. Please pick another.');
 const node = z.enum(NODE_IDS as [NodeId, ...NodeId[]]);
 const classId = z.enum(['warrior', 'mage', 'ranger']);
 
-const command = z.tuple([id, unit, unit, finite.refine((v) => Math.abs(v) < 1000), z.number().int().min(0).max(7)]);
+const command = z.tuple([id, unit, unit, finite.refine((v) => Math.abs(v) < 1000), z.number().int().min(0).max(7), unit.optional()]);
 
 const dev = z.discriminatedUnion('k', [
   ...partyDevSchemas,
+  ...worldDevSchemas,
   z.strictObject({ k: z.literal('scene'), id: z.enum(['briarvale', 'combat_sandbox', 'player_town', 'frontier_skirmish', 'active_siege', 'ai_stronghold']) }),
   z.strictObject({ k: z.literal('teleport'), x: world, z: world }),
   z.strictObject({ k: z.literal('level'), level: z.number().int().min(1).max(20) }),
@@ -51,6 +54,7 @@ const dev = z.discriminatedUnion('k', [
 ]);
 
 export const clientMsgSchema = z.discriminatedUnion('t', [
+  ...worldClientSchemas,
   z.strictObject({ t: z.literal('join'), token: z.string().max(200).optional(), characterId: z.string().max(64).optional(), name: characterName.optional(), classId: classId.optional() }),
   z.strictObject({ t: z.literal('input'), c: z.array(command).min(1).max(30) }),
   z.strictObject({ t: z.literal('target'), id: id.nullable() }),

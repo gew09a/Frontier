@@ -1,3 +1,4 @@
+import { ENEMIES, type EnemyId } from '@frontier/shared';
 import type { BurstLayer, Seq } from '../core/stage.ts';
 
 /**
@@ -13,7 +14,8 @@ const FLESH: Readonly<Record<string, Flesh>> = {
   spinner: 'ichor', spiderling: 'ichor', silkmother: 'ichor', cutthroat: 'blood', poacher: 'blood', rusk: 'blood',
   skeleton: 'bone', wight: 'bone', barrow_guard: 'bone', hollow_king: 'bone',
 };
-export const fleshOf = (def: string): Flesh => FLESH[def] ?? 'ember';
+/** Whoever wears somebody else's body is made of the same stuff. */
+export const fleshOf = (def: string): Flesh => FLESH[def] ?? FLESH[ENEMIES[def as EnemyId]?.body ?? ''] ?? 'ember';
 /** Raised from ash or not: people of the Horde bleed, but still leave it as embers. */
 export const passingOf = (def: string): Flesh => (def === 'skirmisher' || def === 'cultist' ? 'ember' : fleshOf(def));
 

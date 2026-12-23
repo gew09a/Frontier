@@ -1,6 +1,6 @@
 import {
   AREAS, CLASSES, ENEMIES, NODES, PLAYER_RADIUS, ZONES, areaAt, nodeAt,
-  type AreaId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type ZoneDef, type ZoneId,
+  ON_FOOT, type MoveMode, type AreaId, type ClassId, type EnemyDef, type EnemyId, type EntityDelta, type EntityFull, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireVitals, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { BankView, ClientEntity, ClientState, PredictedCast, QuestView, ShopView, TaleView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
@@ -17,10 +17,14 @@ export interface GameEntity extends ClientEntity {
   /** Vertical speed, for jump and landing poses. */
   vy: number;
   viewFailed: boolean;
+  mode: MoveMode;
+  mount: string | null;
   /** What the view was last told, so poses are only set when they change. */
   shownState: EntityState | null;
   shownCast: boolean;
   shownStun: boolean;
+  /** Fixtures: used up, as far as I am concerned. */
+  spent: boolean;
   shownCarry: boolean;
   /** Foot touchdowns already turned into footsteps. */
   footfalls: number;
@@ -37,6 +41,8 @@ export interface GameEntity extends ClientEntity {
   /** Shove from the last hit, in metres. Drawn only; the position is untouched. */
   knockX: number; knockZ: number;
   view: FrontierCharacter | null;
+  /** The mount its view sits on already; see Actors.seat. */
+  seatedOn: string | null;
 }
 
 const NO_QUESTS: QuestView = { log: [], carrying: null };
@@ -74,6 +80,7 @@ export class GameState implements ClientState {
   bank: BankView | null = null;
   tales: TaleView = NO_TALES;
   seen: ReadonlySet<AreaId> = new Set();
+  ways: ReadonlySet<string> = new Set();
   shop: ShopView | null = null;
   trainer: number | null = null;
   area: AreaId | null = null;
@@ -123,6 +130,7 @@ export class GameState implements ClientState {
     this.bank = null;
     this.tales = NO_TALES;
     this.seen = new Set();
+    this.ways = new Set();
     this.shop = null;
     this.trainer = null;
     this.area = null;
@@ -184,15 +192,15 @@ export class GameState implements ClientState {
     const enemy = full.k === 'enemy' ? ENEMIES[full.d as EnemyId] : undefined;
     const e: GameEntity = {
       id: full.id, kind: full.k, def: full.d, name: full.n, level: full.lvl,
-      x: full.x, y: 0, z: full.z, yaw: full.yaw, speed: 0, vx: 0, vz: 0, grounded: full.h <= 0.01,
+      x: full.x, y: 0, z: full.z, yaw: full.yaw, speed: 0, vx: 0, vz: 0, grounded: full.h <= 0.01, mode: ON_FOOT, mount: null,
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
-      net: { ...full }, view: null,
-      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? 1, vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, shownCarry: false, footfalls: 0, poseDebt: 0,
+      net: { ...full }, view: null, seatedOn: null,
+      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? 1, vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0,
     };
-    e.y = (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;
-    e.track.push(time, prevTime, full.x, full.z, full.h, full.yaw);
+    e.y = full.alt ?? (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;
+    e.track.push(time, prevTime, full.x, full.z, full.h, full.yaw, full.alt ?? NaN);
     this.entities.set(full.id, e);
     if (isSelf) this.me = e;
     return e;
@@ -218,9 +226,9 @@ export class GameState implements ClientState {
 
   private apply(e: GameEntity, d: Partial<EntityFull>, time: number, prevTime: number): void {
     const n = e.net;
-    const moved = d.x !== undefined || d.z !== undefined || d.h !== undefined || d.yaw !== undefined;
+    const moved = d.x !== undefined || d.z !== undefined || d.h !== undefined || d.yaw !== undefined || d.alt !== undefined;
     Object.assign(n, d);
-    if (moved && !e.isSelf) e.track.push(time, prevTime, n.x, n.z, n.h, n.yaw);
+    if (moved && !e.isSelf) e.track.push(time, prevTime, n.x, n.z, n.h, n.yaw, n.alt ?? NaN);
     if (d.n !== undefined) e.name = d.n;
     if (d.lvl !== undefined) e.level = d.lvl;
     if (d.mhp !== undefined) e.maxHp = d.mhp;

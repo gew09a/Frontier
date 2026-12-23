@@ -8,6 +8,7 @@ import { dropCrate } from '../world/questLog.ts';
 import { dropStaleQuests } from '../world/siegeQuests.ts';
 import { claimRewards } from '../world/siegeRewards.ts';
 import { canLeave } from '../world/reach.ts';
+import { linkAldermark, settleAldermark } from '../world/aldermark/settle.ts';
 import { addStones } from '../world/journeys.ts';
 import { createCopies, doorTo, isDungeon, isFrozen, placeInCopy, rememberPlace, tendCopies, wayOut, type Copies } from '../world/instances/copies.ts';
 import { addEntrances } from '../world/instances/entrances.ts';
@@ -57,12 +58,14 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   let living: LivingWorld | null = null;
   if (frontier) {
     frontier.sleeps = true;
-    living = createLiving(frontier, { store: o.store, snapshot: o.snapshot, dayMs: o.dayMs ?? DAY_MS, travel: startZone !== sandbox, zones: () => zones.values() });
+    living = createLiving(frontier, { store: o.store, snapshot: o.snapshot, dayMs: o.dayMs ?? DAY_MS, travel: startZone !== sandbox, continent: zones.has('continent'), zones: () => zones.values() });
   }
   const vale = zones.get('briarvale');
   if (vale) settleVale(vale);
+  const land = zones.get('continent');
+  if (land) settleAldermark(land);
   // Whoever starts on the training ground stays there: the bare sandbox is exactly that.
-  if (startZone !== sandbox) addStones(zones);
+  if (startZone !== sandbox) { addStones(zones); linkAldermark(zones); }
   addEntrances(zones);
   return { zones, copies: createCopies(), parties: createParties(), seed, tick: 0, now, startZone, living };
 }
@@ -162,7 +165,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   // Still a place kept for them in a private copy?
   const kept = placeInCopy(world, c.id);
   const zone = kept?.zone ?? home ?? world.startZone;
-  let at = kept ? kept.at : home && state.at ? respawnPoint(zone, state.at.x, state.at.z, zone.players.size) : spawnPoint(zone, zone.players.size);
+  let at = kept ? kept.at : home && state.at ? respawnPoint(zone, state.at.x, state.at.z, zone.players.size, state.ways) : spawnPoint(zone, zone.players.size);
   if (!kept && home && state.at && state.hp !== 0) at = savedSpot(zone, state.at) ?? at;
   // Settles experience earned under an older, steeper curve.
   const { level, xp } = applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
@@ -177,6 +180,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.tales = state.tales;
   p.seen = state.seen;
   p.skills = state.skills;
+  p.ways = state.ways;
   // The very first time, for those who begin in Briarvale.
   if (zone.vale && state.at === null && state.skills === null) beginInVale(p); else refreshKnown(p);
   if (world.living) dropStaleQuests(world.living, p);

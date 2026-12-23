@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { SANDBOX, abilitiesForClass, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
+import { ensureLand } from '../net/land.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter } from '../render/characters/index.ts';
@@ -62,12 +63,14 @@ export function createGame(o: GameOptions) {
       get turn() { return input.turn; },
       get mouselook() { return input.mouselook; },
       get freeLook() { return input.freeLook; },
+      get rise() { return input.rise; },
+      get fast() { return input.fast; },
       consumeTaps: () => input.consumeTaps(),
     },
     beforeMove: (dt) => orbit.keyTurn(input.turn, input.pitch, dt),
     onWorld(world, yaw) {
       if (state.zoneDef) showZone(state.zoneDef);
-      env?.setSieges?.(state.sieges);
+      dressZone();
       orbit.setWorld(world);
       orbit.snap(yaw);
       arriving = env ? 2 : 0;
@@ -75,6 +78,11 @@ export function createGame(o: GameOptions) {
     },
     onNodes: (nodes) => env?.setNodes?.(nodes),
     onDungeon: () => env?.setDungeon?.(state.dungeon, serverNow),
+    ready(next) {
+      if (next !== 'continent' || landInstalled()) return null;
+      if (state.me) o.onTravel(ZONES[next], 0);
+      return ensureLand();
+    },
     onRemove: (e) => actors.remove(e),
     onStatus(status, attempt) {
       if (status !== 'open') input.releaseAll();
@@ -100,6 +108,7 @@ export function createGame(o: GameOptions) {
     targetSelf: () => intents.targetMember(0), party2: () => intents.targetMember(1), party3: () => intents.targetMember(2), party4: () => intents.targetMember(3), party5: () => intents.targetMember(4),
     cancel: () => { intents.cancel(); },
     debugOverlay: () => o.onToggleDebug(),
+    fly: () => intents.fly(),
   };
   for (let slot = 1; slot <= 6; slot++) {
     runAction[`slot${slot}` as ActionId] = () => intents.castSlot(slot);
@@ -137,7 +146,7 @@ export function createGame(o: GameOptions) {
     },
   });
   /** Tell a scenery that has just been put up what the world looks like now. */
-  const dressZone = () => { env?.setSieges?.(state.sieges); if (state.world) env?.setNodes?.(state.world.nodes); env?.setDungeon?.(state.dungeon, serverNow); };
+  const dressZone = () => { env?.setSieges?.(state.sieges); if (state.world) env?.setNodes?.(state.world.nodes); env?.setDungeon?.(state.dungeon, serverNow); orbit.setIndoors(env?.ceiling ?? null); };
   const showZone = (z: ZoneDef) => {
     zone = z;
     env = loader.environment(z);
@@ -250,6 +259,7 @@ export function createGame(o: GameOptions) {
       spent('actors');
       focus.set(me.x, me.y, me.z);
       orbit.setGiant(giantNear(me));
+      orbit.setFlight(me.mode === FLYING, Math.hypot(me.vx, me.vy, me.vz));
       watchProps();
       orbit.update(dt, me.x, me.y, me.z);
       updateSeeThrough(camera, me.x, me.y, me.z, 1, orbit.blockers);
@@ -259,6 +269,7 @@ export function createGame(o: GameOptions) {
       const t = state.target;
       ring.update(dt, t, t ? Math.max(0.75, (t.view?.radius ?? t.radius) * 1.25) : 1, t ? ringColor(t) : 0);
     } else { closeSeeThrough(); backdrop?.(dt, now / 1000); }
+    env?.eye?.(camera.position);
     env?.update(dt, now / 1000, focus);
     spent('env');
     modules.update(dt, now);

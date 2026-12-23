@@ -51,7 +51,7 @@ function tell(): void {
   const truth: Truth = { tick: wanted, zones: {}, players: [] };
   for (const [id, zone] of world.zones) {
     truth.zones[id] = [...zone.entities.values()].map((e) => e.wire);
-    for (const p of zone.players.values()) truth.players.push({ id: p.id, zone: id, x: p.move.x, z: p.move.z });
+    for (const p of zone.players.values()) truth.players.push({ id: p.id, zone: id as ZoneId, x: p.move.x, z: p.move.z });
   }
   say({ a: 'truth', truth });
 }

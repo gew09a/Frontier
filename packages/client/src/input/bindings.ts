@@ -7,7 +7,10 @@ export const ACTIONS = {
   back: { label: 'Move back', hold: true, keys: ['KeyS', 'ArrowDown'] },
   strafeLeft: { label: 'Strafe left', hold: true, keys: ['KeyA', 'ArrowLeft', 'KeyQ'] },
   strafeRight: { label: 'Strafe right', hold: true, keys: ['KeyD', 'ArrowRight', 'KeyE'] },
-  jump: { label: 'Jump', hold: false, keys: ['Space'] },
+  /** In the air it climbs for as long as it is held. */
+  jump: { label: 'Jump, fly up', hold: false, keys: ['Space'] },
+  descend: { label: 'Fly down', hold: true, keys: ['KeyX'] },
+  fly: { label: 'Mount up and fly (dev)', hold: false, keys: ['F4'] },
   // The arrows walk, like W A S D. With Shift they look around.
   turnLeft: { label: 'Turn camera left', hold: true, keys: ['Shift+ArrowLeft'] },
   turnRight: { label: 'Turn camera right', hold: true, keys: ['Shift+ArrowRight'] },

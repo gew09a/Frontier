@@ -1,5 +1,10 @@
 import { AIR_ACCEL, GRAVITY, GROUND_ACCEL, GROUND_DECEL, INPUT_DT, JUMP_SPEED, PLAYER_RADIUS } from './constants.ts';
+import { stepFlight } from './flight.ts';
 import { resolveCollisions, type CollisionWorld } from './world.ts';
+
+/** How somebody gets about. Swimming follows from the water one is in; flying is begun and ended (see flight.ts). */
+export const ON_FOOT = 0, SWIMMING = 1, FLYING = 2;
+export type MoveMode = typeof ON_FOOT | typeof SWIMMING | typeof FLYING;
 
 /**
  * The one movement simulation. The server runs it as truth; the client runs it for
@@ -14,6 +19,7 @@ export interface MoveState {
   grounded: boolean;
   /** Seconds of forced dash movement left (Disengage, knockback). Input is ignored meanwhile. */
   dashT: number; dashVx: number; dashVz: number;
+  mode: MoveMode;
 }
 
 /** One 1/60 s command. mx/mz are a WORLD-space direction, already rotated by the camera. */
@@ -22,10 +28,44 @@ export interface MoveCommand {
   mx: number; mz: number;
   yaw: number;
   jump: boolean;
+  /** Flying only: up and down, together with mx/mz no longer than 1. */
+  my?: number;
+  /** Flying only: as fast as it goes. */
+  fast?: boolean;
+}
+
+/** Deeper than this one swims: the feet hang this far below the surface. */
+export const SWIM_DEPTH = 1.3;
+/** Share of the usual speed that is left up to the neck in water, and in lava. */
+const SWIM_PACE = 0.55, LAVA_PACE = 0.35;
+/** Hop out of the water: enough for a low bank, and not for a cliff. */
+const SWIM_HOP = 4.6;
+/** A bank this far above the surface can be climbed out onto, however steep it is under water. */
+const LEDGE = 0.6;
+/** How much of the current a swimmer feels. Knee-deep nobody feels it at all. */
+const PUSH = 0.7, PUSH_FROM = 0.4;
+/** However wild the water, it carries nobody off faster than this, m/s: slower than one swims, or there would be no way out of it. */
+const PUSH_MAX = 2.4;
+/** Whoever comes down faster than this goes under first. */
+const DIVE_FROM = 6;
+/** Nearer to it than this is on the surface. More than a position loses on its way over the wire, or a hop out of the water would be a hop for one side only. */
+const SKIN = 0.01;
+const BUOYANCY = 26, WATER_DRAG = 4.5;
+/** Nobody falls faster, m/s. */
+const FALL_MAX = 45;
+
+/** Set by `carry`: it was water. */
+let afloat = false;
+/** What carries somebody at this place: the ground, or where it is deep the water. */
+function carry(world: CollisionWorld, x: number, z: number): number {
+  const ground = world.height(x, z), w = world.water ? world.water(x, z) : null;
+  afloat = w !== null && w.level - SWIM_DEPTH > ground;
+  return afloat ? w!.level - SWIM_DEPTH : ground;
 }
 
 export function createMoveState(x: number, z: number, yaw: number, world: CollisionWorld): MoveState {
-  return { x, y: world.height(x, z), z, vx: 0, vy: 0, vz: 0, yaw, grounded: true, dashT: 0, dashVx: 0, dashVz: 0 };
+  const y = carry(world, x, z);
+  return { x, y, z, vx: 0, vy: 0, vz: 0, yaw, grounded: true, dashT: 0, dashVx: 0, dashVz: 0, mode: afloat ? SWIMMING : ON_FOOT };
 }
 
 export function copyMoveState(from: MoveState, to: MoveState): MoveState {
@@ -46,19 +86,23 @@ function slopeAt(world: CollisionWorld, x: number, z: number): { x: number; z: n
   slope.x = (world.height(x + e, z) - world.height(x - e, z)) / (2 * e); slope.z = (world.height(x, z + e) - world.height(x, z - e)) / (2 * e);
   return slope;
 }
-/** Would going there mean walking up a cliff? In the air one may pass over whatever is lower than one's feet. */
-function tooSteep(s: MoveState, world: CollisionWorld, climb: number, x: number, z: number): boolean {
-  const to = world.height(x, z);
-  return to - world.height(s.x, s.z) > climb * Math.hypot(x - s.x, z - s.z) + 1e-4 && (s.grounded || to > s.y);
+/** What carries the body where it is now, and whether that is water. Known from the last step, so that the land is asked once per step and not three times. */
+let footing = 0, onWater = false;
+/** Would going there mean walking up a cliff? In the air one may pass over whatever is lower than one's feet. If not, that is the new footing. */
+function tooSteep(s: MoveState, world: CollisionWorld, climb: number, ledge: number, x: number, z: number): boolean {
+  const to = carry(world, x, z);
+  if (to - footing > climb * Math.hypot(x - s.x, z - s.z) + 1e-4 && (s.grounded || to > s.y) && to > ledge) return true;
+  footing = to; onWater = afloat;
+  return false;
 }
-/** One small step that respects cliffs: straight on, or else along the foot of the cliff, or else not at all. */
-function step(s: MoveState, dx: number, dz: number, world: CollisionWorld, climb: number, radius: number): void {
+/** One small step that respects cliffs: straight on, or else along the foot of the cliff, or else not at all. `ledge`: a swimmer gets out onto anything up to here. */
+function step(s: MoveState, dx: number, dz: number, world: CollisionWorld, climb: number, ledge: number, radius: number): void {
   let p = resolveCollisions(world, s.x + dx, s.z + dz, radius), x = p.x, z = p.z;
-  if (tooSteep(s, world, climb, x, z)) {
+  if (tooSteep(s, world, climb, ledge, x, z)) {
     const g = slopeAt(world, s.x + dx, s.z + dz), up = (dx * g.x + dz * g.z) / (g.x * g.x + g.z * g.z + 1e-9);
     if (up <= 0) return;
     p = resolveCollisions(world, s.x + dx - g.x * up, s.z + dz - g.z * up, radius); x = p.x; z = p.z;
-    if (tooSteep(s, world, climb, x, z)) return;
+    if (tooSteep(s, world, climb, ledge, x, z)) return;
   }
   s.x = x; s.z = z;
 }
@@ -67,6 +111,14 @@ function step(s: MoveState, dx: number, dz: number, world: CollisionWorld, climb
 export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, world: CollisionWorld, radius = PLAYER_RADIUS): void {
   const dt = INPUT_DT;
   s.yaw = cmd.yaw;
+  if (s.mode === FLYING) { stepFlight(s, cmd, speed, world); return; }
+
+  // Copied out at once: whoever answers may use the same object for the next answer.
+  const w = world.water ? world.water(s.x, s.z) : null, level = w ? w.level : -Infinity;
+  /** 0: dry feet, 1: swimming. */
+  const wet = w ? Math.max(0, Math.min(1, (level - s.y) / SWIM_DEPTH)) : 0, push = w ? PUSH * Math.max(0, (wet - PUSH_FROM) / (1 - PUSH_FROM)) : 0;
+  const flow = w ? Math.hypot(w.flowX, w.flowZ) : 0, tamed = flow * push > PUSH_MAX ? PUSH_MAX / flow : push, pushX = w ? w.flowX * tamed * dt : 0, pushZ = w ? w.flowZ * tamed * dt : 0, swims = wet > 0.995;
+  if (w) speed *= w.kind === 'lava' ? 1 - (1 - LAVA_PACE) * wet : 1 - (1 - SWIM_PACE) * wet * wet;
 
   if (s.dashT > 0) {
     s.vx = s.dashVx;
@@ -85,27 +137,43 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
     const max = accel * dt;
     if (dv <= max) { s.vx = tx; s.vz = tz; }
     else { s.vx += (dvx / dv) * max; s.vz += (dvz / dv) * max; }
-    if (cmd.jump && s.grounded && speed > 0 && sureFooted(s, world)) { s.vy = JUMP_SPEED; s.grounded = false; }
+    if (cmd.jump && s.grounded && speed > 0 && (swims || sureFooted(s, world))) { s.vy = swims ? SWIM_HOP : JUMP_SPEED; s.grounded = false; }
   }
 
+  if (world.climb !== undefined) {
+    // Whoever stands somewhere stands on what carries them there.
+    if (s.grounded) { footing = s.y; onWater = s.mode === SWIMMING; } else { footing = carry(world, s.x, s.z); onWater = afloat; }
+  }
   const hops = Math.max(1, Math.ceil((Math.hypot(s.vx, s.vz) * dt) / DASH_STEP_M)), { climb } = world, wasX = s.x, wasZ = s.z;
   for (let i = 0; i < hops; i++) {
-    if (climb !== undefined) { step(s, (s.vx * dt) / hops, (s.vz * dt) / hops, world, climb, radius); continue; }
-    const p = resolveCollisions(world, s.x + (s.vx * dt) / hops, s.z + (s.vz * dt) / hops, radius);
+    const dx = (s.vx * dt + pushX) / hops, dz = (s.vz * dt + pushZ) / hops;
+    if (climb !== undefined) { step(s, dx, dz, world, climb, swims ? level + LEDGE : -Infinity, radius); continue; }
+    const p = resolveCollisions(world, s.x + dx, s.z + dz, radius);
     s.x = p.x;
     s.z = p.z;
   }
 
-  const ground = world.height(s.x, s.z);
+  let ground = footing;
+  if (climb === undefined) ground = carry(world, s.x, s.z); else afloat = onWater;
   if (climb !== undefined && s.grounded && s.y - ground > climb * DROP * Math.hypot(s.x - wasX, s.z - wasZ) + 0.02) { s.grounded = false; s.vy = 0; }
   if (s.grounded) {
     s.y = ground;
     s.vy = 0;
-  } else {
-    s.vy -= GRAVITY * dt;
+  } else if (afloat && s.y < ground - SKIN) {
+    // Under water: it slows whoever fell in, and carries them up again.
+    s.vy += ((ground - s.y) * BUOYANCY - s.vy * WATER_DRAG) * dt;
     s.y += s.vy * dt;
-    if (s.y <= ground) { s.y = ground; s.vy = 0; s.grounded = true; }
+    const bed = world.height(s.x, s.z);
+    if (s.y < bed) { s.y = bed; s.vy = Math.max(0, s.vy); }
+    if (s.y >= ground || (ground - s.y < 0.03 && Math.abs(s.vy) < 0.4)) { s.y = ground; s.vy = 0; s.grounded = true; }
+  } else {
+    s.vy = Math.max(-FALL_MAX, s.vy - GRAVITY * dt);
+    s.y += s.vy * dt;
+    if (s.y <= ground) {
+      if (afloat && s.vy < -DIVE_FROM) s.vy *= 0.5; else { s.y = ground; s.vy = 0; s.grounded = true; }
+    }
   }
+  s.mode = afloat && s.y <= ground ? SWIMMING : ON_FOOT;
 }
 
 /** Nobody jumps up a cliff hop by hop: the ground has to hold one's feet first. */
@@ -120,6 +188,7 @@ export const headingOf = (cmd: { mx: number; mz: number; yaw: number }): number 
 
 /** Start a dash covering `distance` metres over `seconds` in world direction (dx, dz). */
 export function startDash(s: MoveState, dx: number, dz: number, distance: number, seconds: number, hop = 0): void {
+  if (s.mode === FLYING) return;
   const m = Math.hypot(dx, dz) || 1;
   // Whole steps at full speed and one that hands over, and the clock runs out in the middle of that one:
   // rounded on its way over the wire it must not come to a step more or less, which for a blink is over a metre.

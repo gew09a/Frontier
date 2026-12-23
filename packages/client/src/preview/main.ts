@@ -16,6 +16,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?node=…, ?mode=tiers, ?mode=fly, ?mode=build   the frontier; see world-mode.ts
  *   ?mode=hall&at=nave|crossing|…                         a dungeon from inside; see hall-mode.ts
  *   ?mode=vale&at=town|farm|…, ?mode=valekit&list=inn:0   Briarvale; see vale-mode.ts
+ *   ?mode=cells&cells=unit~anim~t~yaw~pitch~size;…  contact sheets and motion strips; see cells-mode.ts
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
  */
@@ -122,6 +123,9 @@ if (mode === 'unit') {
   worldScene({ q, scene, camera, renderer });
 } else if (mode === 'hall') {
   (await import('./hall-mode.ts')).hallScene({ q, scene, camera, renderer });
+} else if (mode === 'cells') {
+  (await import('./cells-mode.ts')).cellScene(q, renderer);
+  Object.assign(window, { __tiled: true });
 } else if (mode === 'vale' || mode === 'valekit') {
   const { valeKitScene, valeScene } = await import('./vale-mode.ts');
   (mode === 'vale' ? valeScene : valeKitScene)({ q, scene, camera, renderer });

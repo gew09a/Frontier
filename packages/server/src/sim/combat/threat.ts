@@ -1,7 +1,7 @@
 import { addThreat, taunt } from '@frontier/shared';
 import { requestState } from '../ai/types.ts';
 import type { EnemyEntity, Entity } from '../entities.ts';
-import type { Zone } from '../zone.ts';
+import { rouse, type Zone } from '../zone.ts';
 import { distance, livingPlayer } from './rules.ts';
 
 /** Reaction time before a pulled enemy moves: long enough to read, short enough to matter. */
@@ -19,6 +19,7 @@ export function addThreatTo(zone: Zone, e: EnemyEntity, playerId: number, amount
   addThreat(e.threat, playerId, amount);
   e.credit.add(playerId);
   if (!fresh) return;
+  rouse(zone, e);
   alert(zone, e, REACT_MS);
   assist(zone, e, playerId);
   zone.dungeon?.pulled(e, playerId);

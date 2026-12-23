@@ -19,7 +19,7 @@ export function activePlayers(zone: Zone): number {
 
 /** Clients send commands all the time. Only those that go somewhere were pressed by someone; looking around was not. */
 export function noteCommand(p: PlayerEntity, cmd: TimedCommand): void {
-  if (cmd.jump || Math.abs(cmd.mx) + Math.abs(cmd.mz) > 0.01) p.lastInputAt = Math.max(p.lastInputAt, cmd.at);
+  if (cmd.jump || Math.abs(cmd.mx) + Math.abs(cmd.mz) + Math.abs(cmd.my ?? 0) > 0.01) p.lastInputAt = Math.max(p.lastInputAt, cmd.at);
 }
 
 /** Clients change targets and drop casts by themselves when something dies. */

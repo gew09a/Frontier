@@ -1,3 +1,5 @@
+import type { WaterAt } from './continent/api.ts';
+
 /** Static geometry both sides collide against, plus the terrain height function. */
 
 export type Collider =
@@ -15,6 +17,8 @@ export interface CollisionWorld {
   readonly climb?: number;
   /** See ZoneDef.storey. */
   readonly storey?: number;
+  /** Rivers, lakes, the sea, lava. Left out: a world without any. */
+  water?(x: number, z: number): WaterAt | null;
 }
 
 /** A collision world whose geometry can change while it is in use. */
@@ -64,8 +68,8 @@ export function createCollisionWorld(bounds: Bounds, colliders: readonly Collide
 
 const out = { x: 0, z: 0 };
 
-/** Push a circle out of everything it overlaps. Returns a shared object; copy the values out. */
-export function resolveCollisions(world: CollisionWorld, x: number, z: number, r: number): { x: number; z: number } {
+/** Push a circle out of everything it overlaps. `feet`: things that end below this height are passed over. Returns a shared object; copy the values out. */
+export function resolveCollisions(world: CollisionWorld, x: number, z: number, r: number, feet = -Infinity): { x: number; z: number } {
   const b = world.bounds;
   for (let pass = 0; pass < 2; pass++) {
     for (const c of world.query(x, z, r)) {
@@ -73,7 +77,7 @@ export function resolveCollisions(world: CollisionWorld, x: number, z: number, r
         const dx = x - c.x, dz = z - c.z;
         const min = r + c.r;
         const d2 = dx * dx + dz * dz;
-        if (d2 >= min * min) continue;
+        if (d2 >= min * min || (feet !== -Infinity && world.height(c.x, c.z) + c.h <= feet)) continue;
         const d = Math.sqrt(d2);
         if (d < 1e-6) { x = c.x + min; continue; }
         x = c.x + (dx / d) * min;
@@ -87,7 +91,7 @@ export function resolveCollisions(world: CollisionWorld, x: number, z: number, r
         const qz = Math.max(-c.hz, Math.min(c.hz, lz));
         let nx = lx - qx, nz = lz - qz;
         const d2 = nx * nx + nz * nz;
-        if (d2 >= r * r) continue;
+        if (d2 >= r * r || (feet !== -Infinity && world.height(c.x, c.z) + c.h <= feet)) continue;
         let px: number, pz: number;
         if (d2 > 1e-9) {
           const d = Math.sqrt(d2);
