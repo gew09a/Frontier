@@ -1,6 +1,6 @@
 import {
   CARRY_SPEED, CLASSES, FLYING, ON_FOOT, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, emptyGear, enemyStats, playerStats, plainBuild, untaughtKnown, talentMods, visibleGear, xpToNext, NO_TALENTS, defaultBar,
-  type AuraMods, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type FindDef, type FixtureDef, type InteractableId, type InventoryState, type MobAffix,
+  type AuraMods, type Doing, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type FindDef, type FixtureDef, type InteractableId, type InventoryState, type MobAffix,
   type PlaceId, type Build, type ItemInstance, type Talents, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type WornGear, type ZoneId,
 } from '@frontier/shared';
 import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
@@ -211,6 +211,8 @@ export interface NpcEntity extends EntityBase {
   to: Journey | null;
   /** Waystones of the continent: which site this one stands at. */
   way: string | null;
+  /** What they are busy with while nobody talks to them (see shared/data/pastimes.ts). */
+  doing: Doing | null;
   /** Settlements: whose they are, and what they are there for (see world/settlements/people.ts). */
   town: TownRole | null;
   /** Holds of the Host: which one they belong to, and what they are there for (see world/war/life.ts). */
@@ -274,7 +276,7 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
 export function createNpc(id: number, role: NpcEntity['role'], name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'find' | 'to' | 'pack' | 'way' | 'fixture'>> & { body?: string } = {}): NpcEntity {
   const kind = role === 'person' || o.body !== undefined || role === 'elder' || role === 'merchant' || role === 'guard' || role === 'villager' ? 'npc' : 'object';
   return {
-    kind, role, node, pack: o.pack ?? null, person: o.person ?? null, thing: o.thing ?? null, find: o.find ?? null, fixture: o.fixture ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, town: null, hold: null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, radius: 0.5,
+    kind, role, node, pack: o.pack ?? null, person: o.person ?? null, thing: o.thing ?? null, find: o.find ?? null, fixture: o.fixture ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, doing: null, town: null, hold: null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, radius: 0.5,
     move: createMoveState(x, z, yaw, world), ...freshCombatState(), casting: null, wire: blankWire(id, kind, o.body ?? o.person?.look ?? o.thing?.id ?? (o.fixture ? `fixture_${o.fixture.kind}` : role)),
   };
 }
@@ -353,7 +355,7 @@ const tidy = (v: number): number => Math.round(v * 10_000) / 10_000;
 /** What only some have. Shared objects, because snapshots compare them by reference. */
 function metaOf(e: Entity): EntityFull['meta'] {
   const old = e.wire.meta;
-  if (e.kind === 'enemy') return e.affix !== null ? AFFIX_META[e.affix] : e.mild ? MILD_META : old ? NO_META : undefined;
+  if (e.kind === 'enemy') { const doing = e.state === 'idle' ? e.ai.doing : null; return e.affix !== null || doing !== null || e.mild ? enemyMeta(e.affix, doing, e.mild) : old ? NO_META : undefined; }
   if (e.kind === 'player') return e.mount !== null ? riding(e.mount) : e.carrying !== null ? CARRYING : old ? EMPTY_HANDED : undefined;
   return old;
 }
@@ -368,7 +370,13 @@ function riding(mount: string): { mount: string } {
   if (!m) RIDING.set(mount, m = { mount });
   return m;
 }
-/** The client draws their names in another colour. */
-const MILD_META = { mild: true } as const;
-const AFFIX_META: Readonly<Record<MobAffix, { affix: MobAffix }>> = { swift: { affix: 'swift' }, burning: { affix: 'burning' }, armored: { affix: 'armored' }, frenzied: { affix: 'frenzied' } };
+/** `mild`: the client draws their names in another colour. */
+interface EnemyMeta { affix?: MobAffix; doing?: Doing; mild?: boolean }
+const ENEMY_META = new Map<string, EnemyMeta>();
+function enemyMeta(affix: MobAffix | null, doing: Doing | null, mild: boolean): EnemyMeta {
+  const key = `${affix}:${doing}:${mild}`;
+  let m = ENEMY_META.get(key);
+  if (!m) ENEMY_META.set(key, m = { ...(affix ? { affix } : {}), ...(doing ? { doing } : {}), ...(mild ? { mild } : {}) });
+  return m;
+}
 const NO_META = {};

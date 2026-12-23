@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { AFFIX_LOOK } from '../materials/toon.ts';
-import type { MobAffix } from '@frontier/shared';
+import type { Doing, MobAffix } from '@frontier/shared';
 import { ENEMIES, hashString, PLAYER_RADIUS, type EnemyId, type School } from '@frontier/shared';
 import type { AnchorName, CharacterAction, CharacterDesc, CharacterView } from '../../contracts.ts';
 import { outlineMaterial, SCHOOL_GLOW, tone, toonCharacterMaterial, viewFocus } from '../materials/index.ts';
@@ -10,12 +10,14 @@ import { buildBody, type BuiltBody, type CharacterDefinition } from './body.ts';
 import { cancel, giveBack, order, rigOf, warmClassic, work, type Clothes, type Fitting } from './outfits/dress.ts';
 import type { Looks } from './outfits/types.ts';
 import { B, instantiateRig } from './rig.ts';
-import { tinted } from './tint.ts';
+import { aired, tinted } from './tint.ts';
 
 /** CharacterView plus what the base contract does not name. */
 export interface FrontierCharacter extends CharacterView {
   /** Dazed wobble for stuns; any play()/setCasting() still layers on top. */
   setStunned(on: boolean): void;
+  /** What it is busy with while nobody disturbs it: grazing, sleeping, chopping wood. */
+  setDoing(doing: Doing | null): void;
   /** Act so that the contact pose lands in `contactIn` seconds; `raised` = a cast already wound it up. See Animator. */
   strike(action: CharacterAction, contactIn: number, raised?: boolean): void;
   retime(contactIn: number): void;
@@ -52,7 +54,7 @@ export interface FrontierCharacter extends CharacterView {
 const built = new Map<CharacterDefinition, BuiltBody>();
 function bodyFor(def: CharacterDefinition): BuiltBody {
   let b = built.get(def);
-  if (!b) { b = buildBody(def); built.set(def, b); }
+  if (!b) { b = buildBody(def); aired(b.geometry); built.set(def, b); }
   return b;
 }
 
@@ -172,6 +174,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setCombat(on) { anim.combat(on); },
     setDead(on, instant = false) { anim.dead(on, instant); if (on) { casting = false; flash *= 0.5; } if (instant) view.update(0, motionIn); },
     setStunned(on) { anim.stun(on); },
+    setDoing(doing) { anim.busy(doing); },
     vanish(seconds) { gone = seconds; model.visible = false; },
     flash(strength = 1) { flash = Math.max(flash, Math.min(1, strength)); },
     setAffix(next, on = false) {

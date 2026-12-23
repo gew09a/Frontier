@@ -1,6 +1,7 @@
 import type { EnemyEntity, Entity } from '../entities.ts';
 import { nearbySafe } from '../safe.ts';
 import { girth, type Zone } from '../zone.ts';
+import { herdStep, stirs, takeUp } from './pastime.ts';
 import { isClear, steerToward } from './steering.ts';
 import { stopMoving, type AiState } from './types.ts';
 
@@ -37,10 +38,12 @@ export const idleState: AiState = {
     // Settle first, then look: turning on the same frame it stops reads as robotic.
     e.ai.lookYaw = e.move.yaw;
     e.ai.nextLookAt = zone.now + 400 + zone.rng() * 900;
+    takeUp(zone, e);
   },
   tick(zone, e) {
     // A fight on the way is over: back in line.
     if (e.march) return 'march';
+    if (e.ai.doing === 'buried') { stirs(zone, e); return null; }
     if (zone.now >= e.ai.nextLookAt) pickLook(zone, e);
     return e.roam > 0 && zone.now >= e.ai.until ? 'roam' : null;
   },
@@ -49,11 +52,11 @@ export const idleState: AiState = {
 function pickGoal(zone: Zone, e: EnemyEntity): boolean {
   // Prefer a walk worth taking, but accept short ones for enemies with a tiny patch.
   const minTravel = Math.min(1.2, e.roam * 0.6);
-  const safe = nearbySafe(zone, e.home.x, e.home.z, e.roam + 3);
+  const safe = nearbySafe(zone, e.home.x, e.home.z, e.roam + 3), herd = herdStep(zone, e), reach = herd ? e.roam * 0.55 : e.roam;
   for (let i = 0; i < 8; i++) {
     const a = zone.rng() * Math.PI * 2;
-    const d = Math.sqrt(zone.rng()) * e.roam;
-    const x = e.home.x + Math.sin(a) * d, z = e.home.z + Math.cos(a) * d;
+    const d = Math.sqrt(zone.rng()) * reach;
+    const x = e.home.x + (herd?.x ?? 0) + Math.sin(a) * d, z = e.home.z + (herd?.z ?? 0) + Math.cos(a) * d;
     if (Math.hypot(x - e.move.x, z - e.move.z) < minTravel) continue;
     if (!isClear(zone.collision, x, z, e.radius + 0.15, safe)) continue;
     e.ai.goalX = x;
