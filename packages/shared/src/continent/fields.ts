@@ -36,7 +36,7 @@ export function createFields(sites: readonly Site[]): FieldAt {
       const dx = x - f.x, dz = z - f.z, a = dx * f.c - dz * f.s, b = dx * f.s + dz * f.c;
       // Further along the road than away from it, and never round.
       const k = Math.hypot(a / 0.82, b / 1.22) / f.reach;
-      if (k < d * 1.25 && Math.hypot(dx, dz) > f.r * 1.15 + 6 && k < d) { d = k; best = f; u = a; v = b; }
+      if (k < d * 1.25 && Math.hypot(dx, dz) > f.r * (0.92 + 0.7 * patches(x, z, 46, 32)) + 5 && k < d) { d = k; best = f; u = a; v = b; }
     }
     if (!best || d > 0.62 + 0.5 * patches(x, z, 130, 31)) return null;
     // The rows bend with the land, as if somebody had walked behind a horse.

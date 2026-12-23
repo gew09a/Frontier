@@ -87,7 +87,7 @@ function foldsRound(land: GrowthLand, cx: number, cz: number): (x: number, z: nu
 /** What stands in a hedge, how near the line, and the odds of one per point of the lattice there and out in the field. */
 const HEDGEROW: readonly GrowthOdds[] = [['hawthorn', 0.6, 0.7, 1.15], ['fieldelm', 0.27, 0.8, 1.15], ['appletree', 0.13, 0.9, 1.1]];
 export const HEDGE_M = 3;
-const IN_HEDGE = 0.2, IN_FIELD = 0.004;
+const IN_HEDGE = 0.2, IN_FIELD = 0.0015;
 
 interface Seed { ix: number; iz: number; x: number; z: number; kind: ScatterKind; s: number; gap: number; dice: number; /** 0 undecided, 1 stays, 2 goes. */ state: 0 | 1 | 2 }
 
