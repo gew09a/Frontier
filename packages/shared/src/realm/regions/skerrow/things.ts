@@ -20,7 +20,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   light_grave: { name: 'Well-Kept Grave', verb: 'Lift one end', doing: 'Lifting. It comes up easily', look: 'restless_grave', area: 'salt_chapel', n: 3, ms: 2600 },
   cold_lamp: { name: 'Lamp, Gone Out', verb: 'Light it again', doing: 'Shielding the match', look: 'ember_brazier', area: 'blowhole', n: 3, ms: 2200 },
   // ── Cold Skerry ──
-  kale: { name: 'Mr Thole\'s Kale', verb: 'Cover it over', doing: 'Tucking it in', look: 'seed_sack', area: 'drowned_stair', n: 9, at: by('skerrow_landmark_2', 's', 60, { within: 70 }), apart: 9 },
+  kale: { name: 'Mr Thole\'s Kale', verb: 'Cover it over', doing: 'Tucking it in', look: 'seed_sack', area: 'drowned_stair', n: 9, at: by('skerrow_landmark_2', 'n', 30, { within: 55 }), apart: 8 },
   // ── The lights ──
   cape_lamp: { name: 'The Old Lamp', verb: 'Light it', doing: 'Trimming the wick', look: 'ember_brazier', area: 'cape', n: 1, at: by('skerrow_ruin_1', { within: 30 }), ms: 2600, back: 90 },
   sky_glass: { name: 'Finger of Sky Glass', verb: 'Snap it off', doing: 'Working it loose', look: 'wolf_snare', area: 'glass_sands', n: 3 },

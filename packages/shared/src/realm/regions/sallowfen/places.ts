@@ -82,7 +82,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   the_bar: {
     name: 'The Bar', blurb: 'A river ends here, and there is a beach, and on the beach there is nothing at all.', levels: [16, 17], at: by('sallowfen_landmark_1', 'nw', 200), r: 185,
-    packs: [{ who: ['late_passenger', 'settled'], share: 3 }, { who: ['driftjaw'], share: 2 }, { who: ['settled', 'settled'], share: 1 }, { who: ['cockle_crab', 'cockle_crab'], share: 2, want: 'shore' }], every: 41,
+    packs: [{ who: ['driftjaw'], share: 3 }, { who: ['late_passenger', 'settled'], share: 3 }, { who: ['settled', 'settled'], share: 1 }, { who: ['cockle_crab', 'cockle_crab'], share: 2, want: 'shore' }], every: 41,
   },
   hundred_mouths: {
     name: 'The Stopped Mouths', blurb: 'A hundred of them, and ninety-nine are full of hurdles. The water stands there and leans.', levels: [16, 18], at: by('sallowfen_founding_2', 'ne', 270), r: 195,
@@ -96,7 +96,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
 
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['bittern'], share: 3 }, { who: ['elver', 'elver', 'elver'], share: 2, want: 'shore' }, { who: ['long_eel'], share: 2, want: 'low' }, { who: ['kettle_toad'], share: 2 }, { who: ['driftjaw'], share: 2, want: 'shore' }, { who: ['marsh_light'], share: 1 }],
-  every: 58,
+  every: 64,
 };
 
 const chairs = (n: number, d: number): Piece[] => Array.from({ length: n }, (_, i): Piece => { const a = (i / n) * Math.PI * 2; return ['crates', Math.sin(a) * d, Math.cos(a) * d, a, 0.5]; });

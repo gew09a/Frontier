@@ -47,7 +47,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   salt_chapel: {
     name: 'The Salt Chapel', blurb: 'Four hundred graves, well kept, with fresh flowers. It would take one man to carry any of them.', levels: [18, 19], at: by('skerrow_ruin_3'), r: 165,
-    packs: [{ who: ['empty'], share: 3 }, { who: ['ballast'], share: 3 }, { who: ['keener'], share: 2 }, { who: ['empty', 'keener'], share: 2 }], every: 40,
+    packs: [{ who: ['empty'], share: 2 }, { who: ['ballast'], share: 2 }, { who: ['ballast', 'ballast'], share: 2 }, { who: ['keener'], share: 3 }, { who: ['empty', 'keener'], share: 3 }], every: 38,
   },
   deep_mouth: {
     name: 'The Crack', blurb: 'The cliff has a door in it, and the door has a draught, and the draught smells of tar.', levels: [18, 20], at: by('wreckers_deep', 'w', 40), r: 170,
@@ -70,7 +70,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['empty', 'empty'], share: 3 }, { who: ['pallbearer'], share: 3 }, { who: ['keener', 'empty'], share: 3 }], every: 41,
   },
   far_ness: {
-    name: 'The Far Ness', blurb: 'The last of it. On a clear day one can see nothing at all, for sixty miles.', levels: [21, 22], at: by('cold', 'n', 390, { want: ['flat', 'open'], within: 130 }), r: 175,
+    name: 'The Far Ness', blurb: 'The last of it. On a clear day one can see nothing at all, for sixty miles.', levels: [21, 22], at: by('cold', 'w', 330, { want: ['flat', 'open'], within: 130 }), r: 175,
     packs: [{ who: ['ness_roc'], share: 2 }, { who: ['squall', 'squall'], share: 3 }, { who: ['ness_stag'], share: 2 }], every: 37,
   },
   cape: {
