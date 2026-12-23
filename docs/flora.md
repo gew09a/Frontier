@@ -105,7 +105,7 @@ Radius and height at scale 1, `gap` to its own kind, metres.
 | vertebra | 0.95 | 1.7 | 3 | badlands |
 | tusk | 0.4 | 3.8 | 5 | tundra, dunes, saltflat |
 
-Sets (`SETS` in `growthCell.ts`): `dragon` (skull, spine and ribs one can walk under), `stonering`, `avenue`, `mammoths`, `rampart`.
+Sets (`GROWTH_SETS` in `growthCell.ts`): `dragon` (skull, spine and ribs one can walk under), `stonering`, `avenue`, `mammoths`, `rampart`.
 
 ## Places
 

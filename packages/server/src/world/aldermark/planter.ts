@@ -14,10 +14,16 @@ const PATIENCE_MS = 6000;
 /** Orders on the way at once: enough to keep it busy, few enough that the nearest is soon next. */
 const AT_ONCE = 4;
 
+/**
+ * How the thread reads our files. Node can do it by itself where it is new enough, and is quicker at it than a
+ * loader, but it only leaves out types: one enum anywhere in what the thread imports, and it does not start.
+ */
+const LOADERS: readonly string[][] = process.features.typescript ? [[], ['--import', 'tsx']] : [['--import', 'tsx']];
+
 interface Job { cx: number; cz: number; at: number }
 
 export function startPlanter(log: (line: string) => void): () => void {
-  let worker: Worker | null = null, broken = false, away = 0;
+  let worker: Worker | null = null, broken = false, away = 0, loader = 0, answered = false;
   const jobs = new Map<number, Job>(), waiting: Job[] = [];
 
   const giveUp = (why: string): void => {
@@ -29,14 +35,23 @@ export function startPlanter(log: (line: string) => void): () => void {
     worker = null;
   };
   const start = (): Worker => {
-    // Node can read these files by itself where it is new enough, and then runs them faster than through a loader.
-    const w = new Worker(new URL('./planterWorker.ts', import.meta.url), process.features.typescript ? { execArgv: [] } : {});
+    const w = new Worker(new URL('./planterWorker.ts', import.meta.url), { execArgv: LOADERS[loader]! });
     w.on('message', (planted: Planted) => {
+      answered = true;
       away--;
       for (const [cx, cz, ground] of planted) { offerCell(cx, cz, ground); jobs.delete(keyOf(cx, cz)); }
       send();
     });
-    w.on('error', (err) => giveUp(err instanceof Error ? err.message : String(err)));
+    w.on('error', (err) => {
+      if (worker !== w || broken) return;
+      if (answered || loader + 1 >= LOADERS.length) return giveUp(err instanceof Error ? err.message : String(err));
+      loader++;
+      // Whatever has been ordered so far is still wanted.
+      away = 0;
+      waiting.splice(0, waiting.length, ...jobs.values());
+      worker = start();
+      send();
+    });
     w.on('exit', (code) => { if (worker === w && !broken) giveUp(`exit code ${code}`); });
     // Last: listening to it counts as waiting for it, and nobody should be kept from stopping by a gardener.
     w.unref();
