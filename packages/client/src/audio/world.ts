@@ -72,6 +72,7 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
     }),
     bus.on('learned', () => { mix.play('learned'); }),
     bus.on('discovered', () => { mix.play('discovered'); }),
+    bus.on('found', (ev) => { if (ev.how !== 'done') mix.play('discovered'); }),
     // A settlement near by has grown: the first bell it has, or what comes before bells.
     bus.on('local:towns', (ev) => {
       const { me } = state;

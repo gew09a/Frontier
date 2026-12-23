@@ -8,7 +8,7 @@ import { tipText, tipTitle } from '../parts/tooltip.ts';
 /** Buttons in the corner, for people who have not learnt the keys yet. */
 export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): Part {
   const el = div('menu', ui.layers.dock);
-  const add = (id: string, glyph: string, name: string, key: string, what: string | (() => string), family: 'gl' | 'mk' = 'gl') => {
+  const add = (id: string, glyph: string, name: string, key: string, what: string | (() => string), family: 'gl' | 'mk' | 'fd' = 'gl') => {
     const b = h('button', 'menu__b', el, { type: 'button', tabindex: '-1', 'aria-label': name });
     keepFocusOut(b);
     div(`menu__art ${iconClass(family, glyph)}`, b);
@@ -21,6 +21,8 @@ export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): P
   map(false);
   const town = shownOf(add('town', 'town', 'Settlement', 'U', 'The place you are in, or whose country it is. On free ground: how to begin one', 'mk'));
   town(false);
+  const finds = shownOf(add('finds', 'view', 'Finds', 'J', 'What you have come across between the places, and what is still lying about', 'fd'));
+  finds(false);
   add('log', 'log', 'Quests', 'L', 'Everything you have promised, and what it was about');
   add('character', 'person', 'Character', 'C', 'Your gear and stats');
   add('bag', 'bag', 'Bag', 'B', 'What you carry, and what is in your purse');
@@ -34,7 +36,7 @@ export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): P
   return {
     update() {
       const { state } = ui.g;
-      town(state.zone === 'continent');
+      town(state.zone === 'continent'); finds(state.zone === 'continent');
       map(state.world !== null || state.zone === 'briarvale' || state.zone === 'continent');
       const b = state.build, lvl = state.me?.level ?? 1;
       if (!b || (b === seen && lvl === level)) return;

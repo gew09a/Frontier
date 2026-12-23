@@ -2,6 +2,7 @@ import { DUNGEON_IDS, ZONES, type ZoneDef, type ZoneId } from '@frontier/shared'
 import type { CreateModule, EnvironmentView } from '../contracts.ts';
 import { createEnvironment } from '../render/env/index.ts';
 import { structureFeed } from '../render/env/continent/feed.ts';
+import { findStore } from './findStore.ts';
 import type { SettlementScenery } from '../render/env/settlements/source.ts';
 import { loadSurfaces } from '../render/materials/index.ts';
 import { runSteps, type Steps } from '../steps.ts';
@@ -58,6 +59,7 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
   continent: async () => {
     const [land, towns] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts')]);
     showTowns(towns.createSettlementScenery());
+    findStore.watch((known, resting) => { for (const r of resting) land.findBook.hush(r.id, r.ms); land.findBook.set(known); });
     return land.loadContinent();
   },
 };

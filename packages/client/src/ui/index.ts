@@ -30,6 +30,7 @@ import './css/aldermark.css';
 import './css/landMap.css';
 import './css/cities.css';
 import './css/log.css';
+import './css/finds.css';
 import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
@@ -96,6 +97,8 @@ import { createTalkWindow } from './windows/talk.ts';
 import { createFolkWindow } from './windows/town/folk.ts';
 import { createTownWindow } from './windows/town/window.ts';
 import { createTrainerWindow } from './windows/trainer.ts';
+import { createFindsWindow } from './windows/finds/book.ts';
+import { createMeetWindow } from './windows/finds/meet.ts';
 import { createWaysWindow } from './windows/ways.ts';
 
 const NARROW_W = 1275;
@@ -143,7 +146,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const chat = createChat(ui);
   const death = createDeath(ui);
   const toaster = createToaster(ui), tracking = createTracking(ui), announcer = createAnnouncer(ui, column);
-  const offers = createOffersWindow(ui, tracking), talk = createTalkWindow(ui, tracking), drag = createDrag(ui), shop = createShopWindow(ui, drag), trainer = createTrainerWindow(ui), ways = createWaysWindow(ui), folk = createFolkWindow(ui), town = createTownWindow(ui);
+  const offers = createOffersWindow(ui, tracking), talk = createTalkWindow(ui, tracking), drag = createDrag(ui), shop = createShopWindow(ui, drag), trainer = createTrainerWindow(ui), ways = createWaysWindow(ui), meet = createMeetWindow(ui), folk = createFolkWindow(ui), town = createTownWindow(ui);
   /** M, and the button. Every country has its map; in the Proving Field there is nothing to draw. */
   const openMap = (): void => {
     if (g.state.world) ui.windows.toggle('map');
@@ -170,10 +173,10 @@ export const createHud: CreateModule = (g): GameModule => {
     interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id, sight), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, createXpBar(ui), createCastBar(ui),
     createPrompt(ui), announcer, compass, boss, siege, sign, townSign, createAreaSign(ui, signAt, stack, announcer, () => townSign.shown), createMinimap(ui, corner, tracking, openMap, sight), createHalls(ui, corner), createTracker(ui, questList, tracking), createTownWork(ui, questList, town.open), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, folk, town, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createMenu(ui, openMap, town.open),
+    createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createMenu(ui, openMap, town.open),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
-  off.push(installKeys(ui, { chat, death, dialogs: { offers, talk, shop, trainer, ways, folk }, map: openMap, town: town.open }));
+  off.push(installKeys(ui, { chat, death, dialogs: { offers, talk, shop, trainer, ways, folk, meet }, map: openMap, town: town.open }));
 
   const online = flagOf(root, 'is-offline'), calm = flagOf(root, 'is-calm'), deadFlag = flagOf(root, 'is-dead');
   return {

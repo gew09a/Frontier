@@ -29,7 +29,7 @@ export function taleTask(t: WireTale, d: TaleDef, c: ClassId): string {
 export const openLine = (t: WireTale, d: TaleDef): GoalLine => { const all = goalLines(d, t.parts); return all.find((l, i) => !l.done && !l.later && (!isLastWord(d.goals[i]!) || isErrand(d))) ?? all[0]!; };
 
 /** Where a goal is, for somebody who has not accepted yet. */
-export const goalPlace = (g: TaleGoal, d: TaleDef, c: ClassId): PlaceId => (g.t === 'talk' ? PEOPLE[g.who ?? enderOf(d, c)].area : g.t === 'escort' ? g.to : g.area);
+export const goalPlace = (g: TaleGoal, d: TaleDef, c: ClassId): PlaceId | null => (g.t === 'find' ? null : g.t === 'talk' ? PEOPLE[g.who ?? enderOf(d, c)].area : g.t === 'escort' ? g.to : g.area);
 
 /** Enemies that still count for this tale, and things that still do. */
 export function wantedBy(t: WireTale, d: TaleDef): { foes: ReadonlySet<string>; things: ReadonlySet<string> } {

@@ -26,7 +26,9 @@ export function playFind(h: Hands, id: FindId, pick?: number): string | null {
   if (!e) return `${id}: there is nothing to press F on`;
   if (f.link && f.kind === 'cache') { const no = (p.finds[f.link] ?? 0) >= 2 ? null : playFind(h, f.link); if (no) return no; h.go(at.x + Math.sin(f.yaw) * 1.8, at.z + Math.cos(f.yaw) * 1.8); h.run(3000); }
   clear(h, f.x, f.z, 24); h.run(200);
-  p.self.combat = false; p.hp = p.stats.maxHp;
+  // Nobody reads with teeth in their leg: wait until it is over.
+  for (let i = 0; i < 60 && p.self.combat; i++) { h.run(250); clear(h, f.x, f.z, 30); }
+  p.hp = p.stats.maxHp;
   const npc = [...zone.npcs.values()].find((o) => o.find?.id === id)!;
   h.say({ t: 'interact', id: npc.id }); h.run(k.ms + 400);
   if (choicesOf(f).length) {

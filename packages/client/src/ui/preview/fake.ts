@@ -105,7 +105,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     bus.emit({ e: 'local:inventory' });
   };
   const intents: Intents = {
-    service() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {}, way() {}, tool() {}, fly() {}, civic() {}, party() {}, targetMember(i) { state.targetId = state.party?.members[i]?.id ?? null; },
+    service() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {}, way() {}, tool() {}, fly() {}, civic() {}, find() {}, party() {}, targetMember(i) { state.targetId = state.party?.members[i]?.id ?? null; },
     useSlot(slot) { const x = state.bar[slot]; if (!x) return; if (x in ABILITIES) intents.castAbility(x); else bus.emit({ e: 'local:useGood', entry: x }); },
     setBar(bar) { state.self.bar = bar; (state as { bar: typeof bar }).bar = bar; bus.emit({ e: 'local:bar' }); },
     learnTalents(t) { setTimeout(() => { learn(t); bus.emit({ e: 'local:build' }); bus.emit({ e: 'local:bar' }); }, 60); },

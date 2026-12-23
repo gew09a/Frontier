@@ -5,7 +5,7 @@
  * unless something has come too close; so the ids in people's saved games stay true. `--fresh` begins from nothing.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { BOOKS, FIND_KINDS, FIND_KIND_IDS, HOLDS, REGION_IDS, SPOTS, biomeAt, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, hashString, planOf, regionAt, sitesOf, unevenness, walkFrom, waterAt, wildLevelAt, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
+import { BOOKS, FIND_KINDS, FIND_KIND_IDS, HOLDS, LORE, REGION_IDS, SPOTS, biomeAt, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, hashString, planOf, regionAt, sitesOf, unevenness, walkFrom, waterAt, wildLevelAt, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { counts, thereAlready, type Round } from './ground.ts';
 
@@ -49,7 +49,9 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   for (const o of thereAlready(region, true)) cover(o.x, o.z, o.r + REACH);
   for (const h of holds) if (h.region === region) cover(h.x, h.z, h.r + REACH);
   const km2 = points.length * ASK * ASK / 1e6, most = (k: FindKind): number => Math.max(k.least, Math.min(k.most, Math.round(k.per5 * Math.min(1.15, km2 / 5))));
-  const target = new Map(FIND_KIND_IDS.map((k) => [k, most(FIND_KINDS[k])]));
+  /** A set has as many parts as somebody has written for it, whatever the size of the country. */
+  const parts = (k: FindKindId): number | undefined => LORE[region]?.sets.find((s) => s.kind === k)?.parts.length;
+  const target = new Map(FIND_KIND_IDS.map((k) => [k, parts(k) ?? most(FIND_KINDS[k])])), least = (k: FindKindId): number => parts(k) ?? FIND_KINDS[k].least;
   const start = planOf(region)?.wakes[0] ?? sitesOf(region).find((s) => s.kind === 'waystone') ?? sitesOf(region)[0]!;
   const reach = walkFrom(region, start), shut = keepOut(region), rows: SpotRow[] = [];
   const far = (x: number, z: number, d: number, k?: FindKindId): boolean => rows.every((r) => (k !== undefined && r[0] !== k) || (r[2] - x) ** 2 + (r[3] - z) ** 2 > d * d);
@@ -64,7 +66,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     rows.push([k, num, Math.round(x * 10) / 10, Math.round(z * 10) / 10, yaw ?? frontOf(k, x, z), wildLevelAt(region, x, z)]);
     cover(x, z, REACH);
   };
-  for (const r of old) { const [k, n, x, z, yaw] = r; if (!shut(x, z) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && FIND_KINDS[k]) put(k, x, z, n, yaw); }
+  for (const r of old) { const [k, n, x, z, yaw] = r; if (!shut(x, z) && n <= (parts(k) ?? Infinity) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && FIND_KINDS[k]) put(k, x, z, n, yaw); }
 
   // ── Where one could put something ──
   const spots: Spot[] = [], bins = new Map<number, Spot[]>();
@@ -95,7 +97,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
       const g = best > 0 ? gainOf(s) / best : 1;
       if (g < 0.62) continue;
       for (const id of want) {
-        const goal = target.get(id)!, have = count(id), need = (goal - have) / goal + (have < FIND_KINDS[id].least ? 0.6 : 0), f = fit(FIND_KINDS[id], s) * need * g * g;
+        const goal = target.get(id)!, have = count(id), need = (goal - have) / goal + (have < least(id) ? 0.6 : 0), f = fit(FIND_KINDS[id], s) * need * g * g;
         if (f > top) { top = f; pick = s; of = id; }
       }
     }
@@ -129,7 +131,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   }
   // What every country has to have, wherever there is room left for it.
   target.set('cache', Math.max(count('cache'), count('chart'), FIND_KINDS.cache.least)); target.set('chart', target.get('cache')!);
-  for (const k of FIND_KIND_IDS) while (k !== 'raft' && count(k) < (k === 'cache' || k === 'chart' ? target.get(k)! : FIND_KINDS[k].least)) if (!place([k], spots, 0)) { if (FIND_KINDS[k].least > 0) console.log(`  ${region}: no room for ${k} ${count(k) + 1}`); break; }
+  for (const k of FIND_KIND_IDS) while (k !== 'raft' && count(k) < (k === 'cache' || k === 'chart' ? target.get(k)! : least(k))) if (!place([k], spots, 0)) { if (least(k) > 0) console.log(`  ${region}: no room for ${k} ${count(k) + 1}`); break; }
   link(rows);
   return { rows: rows.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1])), have: rows.length, covered, points: points.length };
 }

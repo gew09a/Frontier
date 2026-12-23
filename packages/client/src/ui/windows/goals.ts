@@ -1,4 +1,4 @@
-import { PLACES, type ClassId, type TaleDef } from '@frontier/shared';
+import { FINDS, PLACES, type ClassId, type TaleDef } from '@frontier/shared';
 import { div } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { areaBand, countText, goalLines, goalPlace } from '../logic/tales.ts';
@@ -12,7 +12,8 @@ export function drawGoals(into: HTMLElement, d: TaleDef, parts: readonly number[
     div(`offers__icon ${iconClass('mk', 'goal')}`, row);
     const t = div('talk__goal', row);
     div('', t, l.label);
-    div('talk__where', t, `${PLACES[at].name}, ${areaBand(at).toLowerCase()}`);
+    const g = d.goals[i]!;
+    div('talk__where', t, at ? `${PLACES[at].name}, ${areaBand(at).toLowerCase()}` : g.t === 'find' ? FINDS[g.id]?.name ?? '' : '');
     if (l.of > 1) div('talk__count', row, parts ? countText(l) : String(l.of));
     // Those are mostly about one enemy, so the place where others have their number is free.
     if (!d.hard && !d.group || i > 0) return;

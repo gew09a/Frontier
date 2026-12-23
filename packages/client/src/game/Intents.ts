@@ -1,6 +1,6 @@
 import {
-  DUNGEONS, THINGS, arrivalMs, chargeAt, goodOf, lineOfSightBlocked,
-  type Ability, type CastFailReason, type ClientMsg, type CollisionWorld,
+  DUNGEONS, FINDS, THINGS, arrivalMs, chargeAt, goodOf, lineOfSightBlocked,
+  type FindId, type Ability, type CastFailReason, type ClientMsg, type CollisionWorld,
 } from '@frontier/shared';
 import type { EventBus, Intents } from '../contracts.ts';
 import { bestTarget, createTabCycle, type TabCandidate, type TabView } from '../input/tabTarget.ts';
@@ -222,7 +222,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       d.local().engage(id, performance.now());
       // What it says is known on this side too; the server only has to know that it was read.
       if (e.def === 'fixture_book' && useOf(e, state) && reachTo(e, state.me!) < 4.5) { const f = state.dungeon ? DUNGEONS[state.dungeon.id].fixtures.find((x) => x.id === e.meta.fixture) : undefined; if (f?.text && !f.needs?.split('+').some((n) => !isDone(n))) bus.emit({ e: 'local:read', fixture: f.id }); }
-      const ms = Number(e.meta.ms ?? 0), abil = CHANNEL_OF[e.def];
+      const ms = Number(e.meta.ms ?? 0), spot = typeof e.meta.find === 'string' ? FINDS[e.meta.find as FindId] : undefined, abil = spot ? `use_find_${spot.kind}` : CHANNEL_OF[e.def];
       if (ms > 0 && abil && useOf(e, state)) channel.press(id, abil, ms); else send({ t: 'interact', id });
     },
     loot(id) { send({ t: 'loot', id }); },
@@ -249,6 +249,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       if (m) bus.emit({ e: 'local:notice', text: m.id === null ? `${m.name} is not here at the moment.` : `${m.name} is too far away.`, kind: 'error' });
     },
     way(to) { send({ t: 'way', to }); },
+    find(npc, pick) { d.flush(); send({ t: 'find', npc, pick }); },
     civic(act) { send({ t: 'civic', act }); },
     tool(tale, target) {
       d.local().engage(target, performance.now());

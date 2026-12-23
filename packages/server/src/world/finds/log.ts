@@ -26,7 +26,8 @@ export function mark(p: PlayerEntity, id: string, value: number): void {
   const before = stateOf(p.finds, id);
   p.finds = { ...p.finds, [id]: value };
   const now = stateOf(p.finds, id)!;
-  if (now !== before && !id.includes('#')) p.outbox.push({ t: 'finds', full: false, known: { [id]: now } });
+  // What grows again is said again, so that nobody sees it shine while it does.
+  if ((now !== before || value > DATES) && !id.includes('#')) p.outbox.push({ t: 'finds', full: false, known: { [id]: now } });
 }
 /** On joining. */
 export function tellFinds(p: PlayerEntity): Extract<PlayerEntity['outbox'][number], { t: 'finds' }> {
