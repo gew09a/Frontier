@@ -82,7 +82,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     bus.emit({ e: 'local:castEnd', abil: c.abil, completed });
   };
   const intents: Intents = {
-    service() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {}, way() {}, fly() {},
+    service() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {}, tool() {}, way() {}, fly() {},
     castSlot(slot) { const a = abilitiesForClass(state.classId!).find((d) => d.slot === slot); if (a) intents.castAbility(a.id); },
     castAbility(abil) {
       const def = ABILITIES[abil]!;

@@ -149,7 +149,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     win.el.classList.toggle('is-waiting', waiting !== null);
     if (open === null || !d || !s) { shownPage = ''; drawHall(); return; }
     // What the page depends on. Anything else must not swap a button under the mouse.
-    const mine = state.tales.log.find((t) => t.id === d.id), key = [d.id, s, waiting !== null, hallBehind, mine?.parts.join() ?? '', state.inv?.gear[d.rewards.gear?.slot ?? 'weapon']?.uid ?? ''].join('|');
+    const mine = state.tales.log.find((t) => t.id === d.id), key = [d.id, s, waiting !== null, hallBehind, mine?.parts.join() ?? '', d.rewards.gear ? Object.values(state.inv?.gear ?? {}).map((i) => i?.uid ?? '').join() : ''].join('|');
     if (key !== shownPage) { shownPage = key; drawPage(d, s); }
   };
   const back = (): boolean => {
