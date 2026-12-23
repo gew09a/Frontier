@@ -26,6 +26,8 @@ export interface Paper {
   lane(a: readonly [number, number], b: readonly [number, number], half: number): void;
   /** Somewhere one can stand near there; null if there is nothing within `slack`. */
   stand(right: number, ahead: number, slack?: number, out?: boolean): Spot | null;
+  /** The same on the land: the nearest free spot to this one. */
+  free(x: number, z: number, slack: number): Spot | null;
 }
 const GOLDEN = 2.399963;
 export function paper(at: Site2D, rng: Rng): Paper {
@@ -47,16 +49,17 @@ export function paper(at: Site2D, rng: Rng): Paper {
         if (depthAt(x, z) > 0.25 || (big > 1.5 && (depthAt(x + big * 0.8, z) > 0.5 || depthAt(x - big * 0.8, z) > 0.5 || depthAt(x, z + big * 0.8) > 0.5 || depthAt(x, z - big * 0.8) > 0.5))) continue;
         if (unevenness(x, z, Math.max(1.5, big)) > (o.steep ?? 1.1 + big * 0.42)) continue;
         if (!o.road && contRoadDistance(x, z) < Math.min(f.hx, f.hz) + 1.2) continue;
-        if (!flat && (boxes.some((q) => touch(q, b, o.gap ?? 0.9)) || (!o.road && lanes.some((q) => touch(q, b, 0.2))))) continue;
+        if (!flat && (boxes.some((q) => touch(q, b, o.gap ?? 1.35)) || (!o.road && lanes.some((q) => touch(q, b, 0.2))))) continue;
         return set(kind, x, z, yaw, k, !flat);
       }
       rng();
       return null;
     },
     lane(a, b, half) { const p = spot(...a), q = spot(...b), dx = q.x - p.x, dz = q.z - p.z; lanes.push({ x: (p.x + q.x) / 2, z: (p.z + q.z) / 2, yaw: Math.atan2(dx, dz), hx: half, hz: Math.hypot(dx, dz) / 2 }); },
+    free(x, z, slack) { for (let i = 0; i < 26; i++) { const d = slack * Math.sqrt(i / 26), a = i * GOLDEN, X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (walkable(X, Z) && depthAt(X, Z) < 0.5 && !boxes.some((q) => beyondBox(q, X, Z) < 0.75)) return { x: X, z: Z }; } return null; },
     stand(right, ahead, slack = 5, outside = false) {
       const base = spot(right, ahead), n = self.yard && !outside ? 120 : 40, far = self.yard && !outside ? slack * 3.2 : slack;
-      for (let i = 0; i < n; i++) { const d = far * Math.sqrt(i / n), a = i * GOLDEN, x = base.x + Math.sin(a) * d, z = base.z + Math.cos(a) * d; if (self.yard && inside(self.yard, x, z) === outside) continue; if (walkable(x, z) && depthAt(x, z) < 0.5 && !boxes.some((q) => beyondBox(q, x, z) < 0.9)) return { x, z }; }
+      for (let i = 0; i < n; i++) { const d = far * Math.sqrt(i / n), a = i * GOLDEN, x = base.x + Math.sin(a) * d, z = base.z + Math.cos(a) * d; if (self.yard && inside(self.yard, x, z) === outside) continue; if (walkable(x, z) && depthAt(x, z) < 0.5 && !boxes.some((q) => beyondBox(q, x, z) < 1.3)) return { x, z }; }
       return null;
     },
   };
@@ -76,6 +79,17 @@ const FORMS: readonly (readonly (readonly [number, number])[])[] = [
   [[1.1, 0.74], [1.12, -0.12], [0.36, -0.18], [0.34, -1.14], [-0.9, -1.06], [-0.96, 0.74]],
   [[0.9, 0.86], [1.06, 0.08], [0.56, -1.1], [-0.36, -1], [-1, -0.1], [-0.7, 0.92]],
 ];
+/** Metres one gets from here towards there before there is a river in the way. */
+function dryUpTo(from: Spot, to: Spot): number { const d = Math.hypot(to.x - from.x, to.z - from.z); for (let t = 4; t < d; t += 2) if (depthAt(from.x + ((to.x - from.x) * t) / d, from.z + ((to.z - from.z) * t) / d) > 0.5) return t; return Infinity; }
+/** Which way the gate looks: as asked, or the nearest direction to that in which somebody can walk up to it. */
+export function facing(x: number, z: number, yaw: number, r: number): number {
+  for (const turn of [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.5, -1.5, 2, -2, 2.6, -2.6, Math.PI]) {
+    const a = yaw + turn; let ok = true, h = contHeight(x, z);
+    for (let t = 6; t <= r + 18 && ok; t += 3) for (const side of [-3, 0, 3]) { const X = x + Math.sin(a) * t + Math.cos(a) * side, Z = z + Math.cos(a) * t - Math.sin(a) * side; if (depthAt(X, Z) > 0.6 || !walkable(X, Z)) ok = false; if (side === 0) { const n = contHeight(X, Z); if (Math.abs(n - h) > 2.4) ok = false; h = n; } }
+    if (ok) return a;
+  }
+  return yaw;
+}
 /** Corners of a wall: one of the forms, mirrored or not, each corner moved to where the ground is dry, level with the rest and not a road. */
 export function cornersOf(p: Paper, r: number): Spot[] {
   const h0 = contHeight(p.at.x, p.at.z), form = FORMS[Math.floor(p.rng() * FORMS.length)]!, mirror = p.rng() < 0.5, list = mirror ? [...form].reverse().map(([a, b]) => [-a, b] as const) : form;
@@ -83,6 +97,8 @@ export function cornersOf(p: Paper, r: number): Spot[] {
     const end = i === 0 || i === list.length - 1, R = (u + (p.rng() - 0.5) * (end ? 0.06 : 0.16)) * r, A = (v + (p.rng() - 0.5) * (end ? 0.05 : 0.16)) * r;
     let best = p.spot(R, A), cost = Infinity;
     for (const k of [1, 0.92, 1.08, 0.84, 1.15, 0.74]) { const q = p.spot(R * k, A * k), h = contHeight(q.x, q.z), c = Math.abs(h - h0) * 0.11 + (h < h0 ? (h0 - h) * 0.05 : 0) + Math.abs(k - 1) * 1.6 + (depthAt(q.x, q.z) > 0.2 ? 4 : 0) + (contRoadDistance(q.x, q.z) < 4 ? 1.5 : 0); if (c < cost) { cost = c; best = q; } }
+    // A wall stops at the bank, and a little before it.
+    const L = Math.hypot(best.x - p.at.x, best.z - p.at.z), wet = dryUpTo(p.at, best); if (wet < L) { const k = Math.max(0.5, (wet - 4) / L); best = { x: p.at.x + (best.x - p.at.x) * k, z: p.at.z + (best.z - p.at.z) * k }; }
     return best;
   });
 }

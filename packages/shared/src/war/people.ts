@@ -1,8 +1,8 @@
-import type { RegionId } from '../continent/api.ts';
 import type { EnemyAbilityDef } from '../data/types.ts';
 import type { EnemyDef, EnemyId } from '../data/enemies.ts';
 import type { AbilityDraft, EnemyDraft } from '../realm/draft.ts';
 import { enemyFrom } from '../realm/archetypes.ts';
+import type { HoldId, HoldKind } from './types.ts';
 import { HOST_ABILITY_DRAFTS, asAbility, cone, drop, line, rain, ring, round } from './hostAbilities.ts';
 
 /**
@@ -61,6 +61,10 @@ const CAPTAINS: Readonly<Record<string, EnemyDraft>> = {
 const OWN: Readonly<Record<string, AbilityDraft>> = {
   // Hobb Carrow counts: a wide sweep of the measuring chain, then the levy.
   h_chain: cone('Measuring Chain', 'physical', 8.5, 1.9, 1700, 1.7, { aura: 'hamstrung' }), h_short_weight: rain('Short Weight', 'physical', 3, 4, 1500, 1.4),
+  h_shears: line('Shears', 'physical', 13, 2.6, 1300, 1.7, { rush: 9, every: 9000 }), h_drive: cone('Drive Them In', 'physical', 9, 1.7, 1800, 1.7, { aura: 'shaken', cast: 'shout' }),
+  h_lasso: drop('Loop', 'physical', 2.8, 1300, 0.6, { aura: 'netted', every: 13_000 }), h_stampede: line('Stampede', 'physical', 22, 5.5, 1900, 2, { cast: 'shout' }), h_dust: ring('Dust', 'nature', 4, 12, 2000, 1.7, { aura: 'shaken' }),
+  h_snap: cone('Snap', 'physical', 6.5, 1.2, 1200, 1.8, { aura: 'bleeding' }), h_tail: round('Tail', 'physical', 7, 1600, 1.7), h_undertow: rain('Undertow', 'frost', 3, 5, 1500, 1.4),
+  h_course: line('Next Course', 'physical', 18, 4.4, 1800, 2, { cast: 'slam' }), h_sandglass: ring('Sandglass', 'holy', 4.5, 12, 2100, 1.9),
   // The Reedmaster floods the floor and stands in the dry middle, or the other way round.
   h_low_water: ring('Low Water', 'frost', 4.5, 12, 2100, 1.8, { aura: 'soaked' }), h_high_water: round('High Water', 'frost', 7, 1900, 1.9, { aura: 'soaked', cast: 'nova' }), h_silt: drop('Silt', 'nature', 3.4, 1500, 0.7, { aura: 'netted', every: 14_000 }),
   // Jory Split drops trees.
@@ -87,6 +91,10 @@ const lord = (name: string, title: string, level: number, body: string, scale: n
 /** Who holds a country's stronghold, first and (in the larger countries) second. All of them have a trade; war is what they do with it. */
 const LORDS: Readonly<Record<string, EnemyDraft>> = {
   carrow: lord('Hobb Carrow', 'Assessor of the Downs', 14, 'host_ganger', 1.5, 'brute', ['h_chain', 'h_short_weight', 'h_press', 'h_call_levies']),
+  cope: lord('Marrable Cope', 'Fleeces All Alike', 14, 'hedge_reeve', 1.5, 'fighter', ['h_shears', 'h_drive', 'e_sweep_round', 'h_call_hounds'], { tint: [ASH, 0.45] }),
+  anzhe: lord('Drover Anzhe', 'Herds on Two Legs', 30, 'veldt_singer', 1.45, 'caster', ['h_lasso', 'h_stampede', 'h_dust', 'h_call_hounds'], { tint: [ASH, 0.45] }),
+  mirewater: lord('Old Mirewater', 'Three Inspectors So Far', 32, 'mirejaw', 1.7, 'brute', ['h_snap', 'h_tail', 'h_undertow', 'e_trample'], { tint: [ASH, 0.35], hide: 'stone' }),
+  osh: lord('Kneader Osh', 'Bricks Without Straw', 36, 'tomb_guardian', 1.35, 'brute', ['h_press', 'h_course', 'h_sandglass', 'h_call_fired'], { tint: [CLAY, 0.4], hide: 'stone' }),
   reedmaster: lord('The Reedmaster', 'Every Channel, Every Boat', 18, 'fen_hag', 1.7, 'caster', ['h_low_water', 'h_high_water', 'h_silt', 'e_brine_bolt'], { tint: [ASH, 0.5], school: 'frost' }),
   jory: lord('Jory Split', 'Eleven Thousand Trunks', 20, 'ogre', 1.45, 'brute', ['h_timber', 'h_splinters', 'e_ground_slam', 'h_call_levies'], { tint: [ASH, 0.5] }),
   vane: lord('Orla Vane', 'Harbour Dues', 22, 'pirate_captain', 1.6, 'fighter', ['h_broadside', 'h_boarding', 'e_keg_rain', 'h_call_levies'], { tint: [ASH, 0.45] }),
@@ -109,10 +117,10 @@ const LORDS: Readonly<Record<string, EnemyDraft>> = {
   right_hand: lord('The Right Hand', 'Marshal of Everything Else', 49, 'host_levy', 1.9, 'fighter', ['h_press', 'h_open_door', 'h_shut_door', 'h_call_levies'], { tint: [SOOT, 0.45], tough: 0.8 }),
   potter: lord('The Potter', 'Whose Hand It Is', 50, 'the_potter', 1, 'brute', ['h_wheel', 'h_centre', 'h_thumb', 'h_wedge', 'h_kiln_day', 'h_call_fired'], { hide: 'stone', tough: 1.6, fierce: 1.1 }),
 };
-/** Which of them sit in which country. */
-export const WARLORDS: Readonly<Record<RegionId, readonly HostId[]>> = {
-  hollowdown: ['host:carrow'], sallowfen: ['host:reedmaster'], elderwood: ['host:jory'], skerrow: ['host:vane'], dawnreach: ['host:provost', 'host:dame_tully'], highmarch: ['host:grindstone'], amberveldt: ['host:khesh'], jadewater: ['host:greenglaze'],
-  sunscar: ['host:vizier'], frostmere: ['host:hrold'], gloamwood: ['host:wickless'], palewaste: ['host:purser'], cinderlands: ['host:asche', 'host:bellows'], stormcrown: ['host:rodman'], wyrmspine: ['host:vess'], riven: ['host:fourth'],
+/** Which of them sits where: the place came with the post, or was named after whoever has it. */
+export const WARLORDS: Readonly<Record<HoldId, HostId>> = {
+  tallow_keep: 'host:carrow', cold_shears: 'host:cope', mudwall: 'host:reedmaster', hewn_hall: 'host:jory', saltjaw: 'host:vane', ashhand_keep: 'host:provost', taxmans_hill: 'host:dame_tully', iron_byre: 'host:grindstone', wheelwreck: 'host:khesh', bitter_kraal: 'host:anzhe',
+  green_stockade: 'host:greenglaze', mouldering_keep: 'host:mirewater', sandlock: 'host:vizier', bleached_keep: 'host:osh', rimewall: 'host:hrold', blind_keep: 'host:wickless', court_of_shovels: 'host:purser', bellows: 'host:bellows', quench: 'host:asche', rodhouse: 'host:rodman', scalebreak: 'host:vess', splint: 'host:fourth',
 };
 export const KILN_LORDS: readonly HostId[] = ['host:left_hand', 'host:right_hand', 'host:potter'];
 
@@ -138,14 +146,13 @@ export function hostFor(role: HostRole, level: number, rng: () => number): Enemy
   return `host:${list[0]![0]}` as EnemyId;
 }
 const FORT_CAPTAINS: readonly (readonly [string, number, number])[] = [['pell', 0, 18], ['mag_sour', 0, 20], ['odger', 13, 27], ['tarn', 14, 30], ['brickbat', 19, 36], ['ilse_rake', 20, 40], ['gorm', 24, 38], ['vantry', 28, 44], ['smoulder', 32, 47], ['hask', 36, 50], ['runnel', 40, 50], ['sessaly', 43, 50]];
-export type HoldKindName = 'watch' | 'camp' | 'works' | 'toll' | 'fort' | 'stronghold' | 'kiln';
 /** Who has to be beaten there. `luck` is the hold's own, so that it is always the same one. */
-export function captainFor(kind: HoldKindName, region: RegionId, level: number, luck: number): EnemyId {
+export function captainFor(id: HoldId, kind: HoldKind, level: number, luck: number): EnemyId {
   const pick = <T>(l: readonly T[]): T => l[Math.floor(luck * 997) % l.length]!;
   switch (kind) {
     case 'watch': return 'host:keeper' as EnemyId; case 'toll': return 'host:toller' as EnemyId; case 'camp': return 'host:camp_sergeant' as EnemyId; case 'works': return 'host:overseer' as EnemyId;
     case 'fort': return `host:${pick(FORT_CAPTAINS.filter(([, a, b]) => level >= a && level <= b))[0]}` as EnemyId;
-    case 'stronghold': return pick(WARLORDS[region]) as EnemyId;
+    case 'stronghold': return (WARLORDS[id] ?? pick(Object.values(WARLORDS).filter((w) => Math.abs(HOST_ENEMIES[w]!.level - level) < 7))) as EnemyId;
     case 'kiln': return 'host:potter' as EnemyId;
   }
 }
