@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ABILITIES, GCD_MS, SLIDE_CAST_MS, hasted, type CastFailReason, type PlayerAbilityDef, type SelfState, type WireAura } from '@frontier/shared';
+import { ABILITIES, GCD_MS, SLIDE_CAST_MS, hasted, plainBuild, resolveAbility, type Ability, type CastFailReason, type ClassId, type SelfState, type WireAura } from '@frontier/shared';
 import type { ClientEvent } from '../src/contracts.ts';
 import { CastPredictor } from '../src/game/CastPredictor.ts';
 
-const ab = (id: string): PlayerAbilityDef => ABILITIES[id]!;
+const everything = Object.fromEntries(Object.keys(ABILITIES).map((id) => [id, 1]));
+const BUILDS = Object.fromEntries((['warrior', 'mage', 'ranger'] as ClassId[]).map((c) => [c, plainBuild(c, everything)]));
+const ab = (id: string, using?: string[]): Ability => resolveAbility(id, BUILDS[ABILITIES[id]!.classId]!, using)!;
 const OW = 60;
 
 function setup() {
@@ -11,9 +13,9 @@ function setup() {
     now: 10_000,
     moving: false, movingFor: 16, alive: true, released: [] as string[], level: 20,
     auras: [] as WireAura[],
-    self: { res: 100, mres: 100, gcdEnd: 0, cds: {} as Record<string, number>, stats: { power: 10, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, known: Object.fromEntries(Object.keys(ABILITIES).map((id) => [id, 1])) } as SelfState,
+    self: { res: 100, mres: 100, gcdEnd: 0, cds: {} as Record<string, number>, stats: { power: 10, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 }, known: everything } as SelfState,
     targetFail: null as CastFailReason | null,
-    sent: [] as { req: number; abil: string }[],
+    sent: [] as { req: number; abil: string; using: readonly string[] }[],
     events: [] as ClientEvent[],
     dashes: [] as string[],
   };
@@ -21,7 +23,7 @@ function setup() {
   const p = new CastPredictor({
     now: () => s.now, lead: () => OW, self: () => s.self, level: () => s.level, auras: () => s.auras, alive: () => s.alive, movingFor: () => (s.moving ? s.movingFor : 0),
     checkTarget: () => s.targetFail,
-    send(abil) { s.sent.push({ req: ++req, abil }); return req; },
+    send(abil, _target, using) { s.sent.push({ req: ++req, abil, using }); return req; },
     emit: (e) => { s.events.push(e); },
     startMovement(def) { if (def.id === 'disengage') s.dashes.push('start'); },
     cancelMovement() { s.dashes.push('cancel'); },

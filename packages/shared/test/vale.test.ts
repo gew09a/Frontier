@@ -161,7 +161,7 @@ describe('money, goods and lessons', () => {
     for (const c of CLASS_IDS) {
       expect(STARTING_ABILITIES[c]).toHaveLength(2);
       for (const level of [2, 3, 4, 5, 6, 7]) expect(LESSONS[c].filter((l) => l.level === level).length, `${c} at ${level}`).toBeGreaterThan(0);
-      for (const a of Object.values(ABILITIES).filter((x) => x.classId === c)) { const first = LESSONS[c].find((l) => l.abil === a.id && l.rank === 1); if (first) expect(first.level).toBeGreaterThanOrEqual(a.levelReq); else expect(STARTING_ABILITIES[c]).toContain(a.id); }
+      for (const a of Object.values(ABILITIES).filter((x) => x.classId === c && !x.talent)) { const first = LESSONS[c].find((l) => l.abil === a.id && l.rank === 1); if (first) expect(first.level).toBeGreaterThanOrEqual(a.levelReq); else expect(STARTING_ABILITIES[c]).toContain(a.id); }
     }
   });
   it('areas do not swallow each other', () => { for (const [i, a] of AREA_IDS.entries()) for (const b of AREA_IDS.slice(i + 1)) expect(Math.hypot(AREAS[a].x - AREAS[b].x, AREAS[a].z - AREAS[b].z), `${a}, ${b}`).toBeGreaterThan(Math.max(AREAS[a].r, AREAS[b].r)); });

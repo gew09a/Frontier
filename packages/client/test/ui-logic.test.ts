@@ -5,7 +5,7 @@ import { amount, auraText, castText, cooldownText, keyLabel } from '../src/ui/lo
 import { consider } from '../src/ui/logic/levels.ts';
 import { sweepOf, type Sweep } from '../src/ui/logic/slot.ts';
 import { aggroCue, threatView, type ThreatInput, type ThreatView } from '../src/ui/logic/threat.ts';
-import { describe as tip, facts, overTime } from '../src/ui/logic/tooltip.ts';
+import { describe as tip, facts, overTime } from '../src/ui/logic/abilityText.ts';
 import { stepGauge } from '../src/ui/parts/gauge.ts';
 import { hudScale, MIN_W } from '../src/ui/prefs.ts';
 

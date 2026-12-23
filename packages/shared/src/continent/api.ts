@@ -49,8 +49,30 @@ export interface Site {
   yaw: number;
   /** Metres of ground that can be built on around it, at least. */
   r: number;
+  /** What people call it. Missing or empty: nobody has named it yet. */
+  name?: string;
+  /** Bridges: how high the deck lies. The ground itself is raised to it, one strip as wide as the road. */
+  level?: number;
 }
-export interface RoadLine { /** Half the width of the trodden ground. */ half: number; paved: boolean; points: readonly { x: number; z: number }[] }
+/** `y`, where given: how high the road runs there; the ground is cut and banked to meet it. */
+export interface RoadLine { /** Half the width of the trodden ground. */ half: number; paved: boolean; points: readonly { x: number; z: number; y?: number }[] }
+/** A river from its spring to its end, always downhill: middle, height of the surface, half the width. A steep drop between two points is a fall. */
+export interface RiverLine { name: string; kind: 'river' | 'lava'; points: readonly { x: number; z: number; level: number; half: number }[] }
+export interface LakeInfo { name: string; kind: 'lake' | 'swamp' | 'lava'; level: number }
+
+/** Arrays for `sampleGrid`, n by n points, row by row to the south. What is left out is not worked out. */
+export interface GroundSamples {
+  height: Float32Array;
+  /** NaN where it is dry. */
+  waterLevel?: Float32Array;
+  /** Index in WATER_KINDS; 0 is dry. */
+  waterKind?: Uint8Array;
+  /** Two per point, m/s to the east and to the south. Only with one of the two above. */
+  flow?: Float32Array;
+  /** Three per point, indices in `biomeNames`, and their shares. Only together. */
+  biomeIds?: Uint8Array; biomeWeights?: Float32Array;
+  road?: Float32Array;
+}
 
 /** Up to three biomes share a point. `w` adds up to one. Reuse the object: it is filled, not made. */
 export interface BiomeMix { a: BiomeId; b: BiomeId; c: BiomeId; wa: number; wb: number; wc: number }
@@ -66,7 +88,14 @@ export interface Land {
   /** Metres to the edge of the nearest road, at most 40; negative on it. */
   road(x: number, z: number): number;
   roads: readonly RoadLine[];
+  /** For whoever draws water or maps. */
+  rivers: readonly RiverLine[];
+  lakes: readonly LakeInfo[];
   sites: readonly Site[];
   /** Trees and rocks of one cell. The same every time. */
   scatter(cx: number, cz: number): readonly ScatterProp[];
+  /** Many points at once, for meshes: the same numbers as one by one when `step` is 2 or 4 and the corner is on the grid; coarser steps leave out the finest detail. */
+  sampleGrid?(x0: number, z0: number, step: number, n: number, out: GroundSamples): void;
+  /** What `biomeIds` count in. */
+  biomeNames?: readonly BiomeId[];
 }

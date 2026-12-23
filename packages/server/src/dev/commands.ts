@@ -11,8 +11,10 @@ import { teleportPlayer } from '../sim/teleport.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { emitAt, type Zone } from '../sim/zone.ts';
 import { changePurse } from '../world/purse.ts';
+import { forgetTalents, takeTree } from '../world/talents.ts';
 import { setTale } from '../world/vale/tales.ts';
 import { learnAll } from '../world/vale/training.ts';
+import { goTo, hurry } from './placeCommands.ts';
 import { giveItem, giveSet } from './gearCommands.ts';
 import { enterScene, runWorldCommand } from './worldCommands.ts';
 
@@ -27,6 +29,10 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
       if (text.ok) restore(zoneOf(world, p), p);
       return note(p, text.message, text.ok ? 'info' : 'error');
     }
+    case 'goto': { const r = goTo(world, p, cmd.to); return note(p, r.text, r.ok ? 'info' : 'error'); }
+    case 'speed': return note(p, hurry(p, cmd.factor).text);
+    // Handled where it waits for its step: net/intents.ts.
+    case 'fly': return;
     case 'teleport':
       return teleportPlayer(zone, p, cmd.x, cmd.z);
     case 'heal':
@@ -51,6 +57,8 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
     case 'learnAll':
       learnAll(p, cmd.rank);
       return note(p, `Everything learned up to rank ${cmd.rank}.`);
+    case 'respec': forgetTalents(zone, p); return note(p, 'All talent points are back.');
+    case 'talentTree': { const why = takeTree(zone, p, cmd.tree, cmd.points); return note(p, why ?? 'Talents set.', why ? 'error' : 'info'); }
     case 'tale': return setTale(p, cmd.id, cmd.state) ? undefined : note(p, `Unknown tale "${cmd.id}".`, 'error');
     case 'kill': {
       const e = livingEnemy(zone, cmd.id);

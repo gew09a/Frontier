@@ -134,6 +134,11 @@ const CLOTHES: readonly StyleDef[] = [
     ['starfall', 'The best there is: a long split cloak that moves like smoke, its lower edge glowing.', LIT],
   ]),
 
+  // ── What one arrives in: the class at a glance, long before anything shines ──
+  special('recruit', 'mail', 'scrap', 0, 'A breastplate that has seen a father\'s war, sleeves in the colours of a house, a leather belt.', ['crimson', 'iron', 'steel']),
+  special('woodsman', 'leather', 'hide', 0, 'A plain jerkin over a linen shirt, a cloth tied round the hips, long boots.', ['moss', 'walnut', 'russet']),
+  special('novice', 'cloth', 'rags', 0, 'A straight robe with a light band down the front. The hem has been let out twice.', ['teal', 'undyed', 'slate']),
+
   // ── Special: the first six are wanted first ──
   special('barrow', 'mail', 'footman', 1, 'From the Hollow King\'s grave: green-black burial mail, strips of shroud, a broken iron crown for a helmet.', ['verdigris', 'blackiron']),
   special('redsash', 'leather', 'trapper', 1, 'A bandit captain\'s coat, too good for its owner. Always the wide red sash, whatever the colour of the rest.', ['wine', 'crimson', 'soot']),

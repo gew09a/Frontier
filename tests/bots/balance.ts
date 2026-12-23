@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
-import { STAT_IDS, addStats, emptyGear, fullSet, gearStats, hashString, mulberry32, type ClassId, type EnemyId, type GearRole, type ItemStats, type WornGear } from '@frontier/shared';
-import { setLevel } from '../../packages/server/src/sim/combat/progression.ts';
+import { STAT_IDS, TREES, addStats, emptyGear, fillTree, fullSet, gearStats, hashString, mulberry32, talentPoints, type ClassId, type EnemyId, type GearRole, type ItemStats, type WornGear } from '@frontier/shared';
+import { recalcStats, setLevel } from '../../packages/server/src/sim/combat/progression.ts';
+import { refreshBuild } from '../../packages/server/src/world/talents.ts';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import { createArena, emptyField, type Arena } from './arena.ts';
 import { CARELESS, GOOD, PLAY, type Role, type Skill } from './rotations.ts';
@@ -69,6 +70,18 @@ export function dress(p: PlayerEntity, level: number, role: GearRole = 'damage')
   p.inv = { ...p.inv, gear: { ...gear } };
 }
 
+/**
+ * What each class brings to a group: somebody who holds, somebody who mends, somebody who shoots.
+ * Mending is a talent. Below the level of the first one the healer is lent it, or there would be none.
+ */
+const GROUP_TREE: Record<ClassId, number> = { warrior: 0, mage: 2, ranger: 0 };
+export function fitForGroup(p: PlayerEntity): void {
+  const points = talentPoints(p.level);
+  p.talents = points > 0 ? fillTree(TREES[p.classId][GROUP_TREE[p.classId]]!, points) : p.classId === 'mage' ? { learn_mend: 1 } : p.talents;
+  p.build = { ...p.build, talents: p.talents, known: { ...p.build.known, ...(p.classId === 'mage' ? { arcane_mend: 1 } : {}) } };
+  if (points > 0) refreshBuild(p);
+}
+
 export interface Raid { wins: number; seconds: number; deaths: number }
 
 export interface RaidSetup {
@@ -87,7 +100,7 @@ export function raid(skill: Skill, runs = 30, { boss: id = 'champion', level, pa
     const a = createArena(emptyField([{ enemy: id, x: 0, z: 0, roam: 0, respawnMs: 1e9, ...(level ? { level } : {}) }]), seed);
     const boss = a.enemy(id);
     const party = classes.map((c, i) => a.join(c, i === 0 ? 0 : (i % 2 ? 1 : -1) * (3 + i), i === 0 ? 6 : 17));
-    if (level) for (const s of party) { dress(s.p, level); setLevel(a.zone, s.p, level); }
+    for (const s of party) { if (level) { dress(s.p, level); setLevel(a.zone, s.p, level); } fitForGroup(s.p); if (level) recalcStats(s.p); }
     // Adds first, then the boss. The tank stays on the boss.
     const add = () => [...a.zone.enemies.values()].find((e) => e.summoner === boss.id && e.state !== 'dead') ?? null;
     const bossUp = () => (boss.state === 'dead' ? null : boss);

@@ -79,6 +79,8 @@ export function installGameDebug(game: Game): GameDebug {
       return n ? { ...n, name: NODES[n.id].name } : null;
     },
     get world() { const w = state.world; return w ? { day: w.day, nodes: Object.fromEntries(w.nodes) } : null; },
+    get bar() { return state.bar; },
+    get talents() { return state.build?.talents ?? {}; },
     get quests() { return state.quests; },
     get vale() { return { log: state.tales.log, done: [...state.tales.done], known: state.self?.known ?? {}, seen: [...state.seen], area: state.area }; },
     get bank() { return state.bank?.items.map((i) => i.uid) ?? null; },
@@ -122,7 +124,8 @@ export function installGameDebug(game: Game): GameDebug {
     equip(uid) { intents.equip(uid); },
     respawn() { intents.respawn(); },
     look(yaw, pitch) { orbit.yaw = yaw; if (pitch !== undefined) orbit.pitch = pitch; },
-    setMove(dx, dz) { local.setOverride(dx, dz); },
+    setMove(dx, dz, up, fast) { local.setOverride(dx, dz, up, fast); },
+    fly(on) { intents.fly(on); },
     get frozen() { return game.frozen; },
     freezeOn(e, abil, afterMs = 0) { armed = e ? { e, abil, afterMs } : null; if (!e) game.freeze(false); },
     quality(q) { renderer.setQuality(q); },

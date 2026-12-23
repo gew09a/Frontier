@@ -22,11 +22,12 @@ Server: `sim/combat/gear.ts` (when one may change), `sim/combat/loot.ts`, `dev/g
 ## The budget
 A full uncommon set at item level L is worth what the first version's three pieces were: 3.1 points per level, times rarity (1, 1.35, 1.7, 2.1, 2.4). `SLOT_SHARE` divides that over the body and adds up to 1; armour comes on top, by armour class.
 
-Measured with the real simulation (twelve outfits each, levels 5, 20 and 50), the damage of a new set against the old three pieces is 0.94 to 1.03, with 0.79 to 1.15 of the health; the mage is the one with less health. That took two corrections, both worth knowing before changing anything:
+Measured with the real simulation (levels 5, 11, 20 and 50), a character in the average new set does 0.97 to 1.04 of the damage of one in the old three pieces, on 0.93 to 1.03 of the health; the mage is the one with less. That took three corrections, all worth knowing before changing anything:
 - Damage gear carries health by class (`BLOOD` in `profiles.ts`: how much of everything else is given up for it). Without it a warrior did 16 % more damage on 55 % of the health.
+- Fractions of a point are rounded by a die (`crumb` in `statsOf`). A ring of level 3 is worth a third of a point of power; always rounding the same way took most of the power off low-level gear and turned it into health.
 - A point of crit does 0.6 to 0.85 of a point of power, haste 0.7 to 1 for warrior and ranger, **0.4 for a mage** in a long fight, who runs out of mana. `npx tsx tests/bots/gearWorth.ts` prints the table. Run it, `balance.ts` and `valeBalance.ts` after touching prices, shares or class numbers.
 
-The labs dress people with `dress()` in `tests/bots/balance.ts`: average uncommon things, each purpose in turn, no dice. With dice a fight against a boss measured who had found the better outfit.
+The labs dress people with `dress()` in `tests/bots/balance.ts`: the average of forty outfits as they are found. One drawn outfit measures who was lucky, and one made with every die at a half rounds all small pieces the same way (a level 5 warrior had half as much offence again as real ones).
 
 Crit, haste, guard and spirit are ratings on the item and shares on the character; the same rating is worth less at a higher level. Haste shortens casts, swings and the global cooldown (`hasted`, used by the server and by `CastPredictor`). Guard takes a share off all damage. Spirit mends more and brings mana and focus back. Caps: `STAT_CAP`.
 
@@ -50,7 +51,7 @@ Weapon, armour and trinket became main hand, chest and first trinket, one to one
 
 ## Dev
 `{ k: 'giveItem', base, ilvl, rarity? }`, where `base` may be a unique's id, and `{ k: 'giveSet', ilvl, rarity, role?, armor?, set? }`, which puts a whole outfit on whatever the level.
-In the chat, once `slash.ts` calls `readGearSlash` (`client/src/game/gearSlash.ts`): `/gear 20 epic`, `/gear 12 rare tank`, `/gear barrow`, `/item greatsword 30 rare`, `/item nobodys_oath`.
+In the chat, where the server allows dev commands (`client/src/game/gearSlash.ts`, called by `slash.ts`): `/gear 20 epic`, `/gear 12 rare tank`, `/gear barrow`, `/item greatsword 30 rare`, `/item nobodys_oath`.
 Pictures: `/ui-preview.html?scene=gear&class=mage&level=34&rarity=rare&role=heal` (also `&set=barrow`), scenes `gift`, `armourer`, `gearloot`, `gearbank`, `uniques`; `?icons=it,sl`. Add `&hold=9000` on a slow machine, or the figure is not there yet.
 
 ## Not done
@@ -58,4 +59,3 @@ Pictures: `/ui-preview.html?scene=gear&class=mage&level=34&rarity=rare&role=heal
 - The arrows go by what is chosen under "I look for", not by talents.
 - Balance is measured to level 50 for damage; whole fights only to 20, because there are no enemies above that here yet.
 - Helmets cannot be hidden.
-- The figure is dressed by the wardrobe (`looks.ts` is the contract). Without that code the windows, numbers and saving work, but nobody's appearance changes.

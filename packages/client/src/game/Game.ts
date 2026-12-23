@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { SANDBOX, abilitiesForClass, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { BAR_ROW, BAR_SLOTS, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
+import { ensureLand } from '../net/land.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createCharacter } from '../render/characters/index.ts';
@@ -62,6 +63,8 @@ export function createGame(o: GameOptions) {
       get turn() { return input.turn; },
       get mouselook() { return input.mouselook; },
       get freeLook() { return input.freeLook; },
+      get rise() { return input.rise; },
+      get fast() { return input.fast; },
       consumeTaps: () => input.consumeTaps(),
     },
     beforeMove: (dt) => orbit.keyTurn(input.turn, input.pitch, dt),
@@ -74,6 +77,11 @@ export function createGame(o: GameOptions) {
       mountModules();
     },
     onNodes: (nodes) => env?.setNodes?.(nodes),
+    ready(next) {
+      if (next !== 'continent' || landInstalled()) return null;
+      if (state.me) o.onTravel(ZONES[next], 0);
+      return ensureLand();
+    },
     onRemove: (e) => actors.remove(e),
     onStatus(status, attempt) {
       if (status !== 'open') input.releaseAll();
@@ -98,10 +106,11 @@ export function createGame(o: GameOptions) {
     targetSelf: () => intents.setTarget(state.selfId),
     cancel: () => { intents.cancel(); },
     debugOverlay: () => o.onToggleDebug(),
+    fly: () => intents.fly(),
   };
-  for (let slot = 1; slot <= 6; slot++) {
-    runAction[`slot${slot}` as ActionId] = () => intents.castSlot(slot);
-    runAction[`self${slot}` as ActionId] = () => intents.castSlotOnSelf(slot);
+  for (let i = 0; i < BAR_SLOTS; i++) {
+    runAction[`slot${i + 1}` as ActionId] = () => intents.useSlot(i);
+    if (i < BAR_ROW) runAction[`self${i + 1}` as ActionId] = () => intents.useSlot(i, true);
   }
 
   const input = createInput(o.canvas, bindings, {
@@ -248,6 +257,7 @@ export function createGame(o: GameOptions) {
       spent('actors');
       focus.set(me.x, me.y, me.z);
       orbit.setGiant(giantNear(me));
+      orbit.setFlight(me.mode === FLYING, Math.hypot(me.vx, me.vy, me.vz));
       watchProps();
       orbit.update(dt, me.x, me.y, me.z);
       updateSeeThrough(camera, me.x, me.y, me.z, 1, orbit.blockers);

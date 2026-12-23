@@ -38,8 +38,10 @@ export function taleLogFrom(rows: readonly TaleRow[]): TaleLog {
 export const goodsFrom = (raw: unknown): Goods => Object.fromEntries(Object.entries((raw ?? {}) as Record<string, unknown>).filter((e): e is [string, number] => Object.hasOwn(GOODS, e[0]) && Number.isInteger(e[1]) && (e[1] as number) > 0));
 export const coinsFrom = (raw: number): number => Math.max(0, Math.min(MAX_COINS, Math.round(raw) || 0));
 export const seenFrom = (raw: readonly string[]): AreaId[] => AREA_IDS.filter((a) => raw.includes(a));
+/** A stone that is no longer on the map is kept: maps change back, and a journey there is refused anyway. */
+export const waysFrom = (raw: readonly string[] | null | undefined): string[] => [...new Set((raw ?? []).filter((w) => /^[a-z0-9_:-]{1,48}$/i.test(w)))];
 /** Lessons the trainers no longer give, and what whoever paid for them knows instead. */
-const TAUGHT_INSTEAD: Readonly<Record<string, string>> = { renewing_light: 'blink', group_mend: 'meteor' };
+const TAUGHT_INSTEAD: Readonly<Record<string, string>> = { renewing_light: 'blink', group_mend: 'meteor', /* Mending is a talent now. */ arcane_mend: 'arcane_blast' };
 export function skillsFrom(raw: unknown, classId: ClassId): Known | null {
   if (raw === null || raw === undefined) return null;
   const learned: Record<string, unknown> = { ...(raw as Record<string, unknown>) };

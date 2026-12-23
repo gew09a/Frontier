@@ -1,4 +1,4 @@
-import type { CollisionWorld, NodeId, WireNode, ZoneDef } from '@frontier/shared';
+import type { CollisionWorld, NodeId, WireNode, ZoneDef, ZoneId } from '@frontier/shared';
 import type { Input } from '../input/Input.ts';
 import { createClockSync } from '../net/ClockSync.ts';
 import type { ConnectionStatus } from '../net/Connection.ts';
@@ -9,6 +9,7 @@ import { createImpactClock } from './combat/ImpactClock.ts';
 import { createEventBus } from './EventBus.ts';
 import { createIntents } from './Intents.ts';
 import { findInteractable } from './interaction.ts';
+import { keepLandReady } from './landCollision.ts';
 import { createLocalPlayer } from './LocalPlayer.ts';
 import { placeEntities } from './placement.ts';
 import { createSession } from './Session.ts';
@@ -32,11 +33,13 @@ const STALE_STAMP_MS = 40;
 export interface CoreOptions {
   url: string;
   zone: ZoneDef;
-  input: Pick<Input, 'forward' | 'right' | 'turn' | 'mouselook' | 'freeLook' | 'consumeTaps'>;
-  camera: { readonly yaw: number };
+  input: Pick<Input, 'forward' | 'right' | 'turn' | 'mouselook' | 'freeLook' | 'consumeTaps'> & Partial<Pick<Input, 'rise' | 'fast'>>;
+  camera: { yaw: number; readonly pitch?: number };
   onWorld(world: CollisionWorld, yaw: number): void;
   /** See SessionDeps.onNodes. */
   onNodes?(nodes: ReadonlyMap<NodeId, WireNode>): void;
+  /** See SessionDeps.ready. */
+  ready?(zone: ZoneId): Promise<unknown> | null;
   onRemove(e: GameEntity): void;
   onStatus(status: ConnectionStatus, attempt: number): void;
   onRefused(message: string, code: string): void;
@@ -82,7 +85,7 @@ export function createCore(o: CoreOptions) {
   // First in line, so whoever hears about a hit already sees its effect on the health bar.
   bus.on('dmg', (ev) => state.showHealthChange(ev.dst, -ev.amt));
   bus.on('heal', (ev) => state.showHealthChange(ev.dst, ev.amt));
-  bus.on('local:rollback', (ev) => director.rollback(ev.abil));
+  bus.on('local:rollback', (ev) => { director.rollback(ev.abil); state.unspend(); });
 
   const local = createLocalPlayer({ prediction, input: o.input, camera: o.camera, state, bus, flush: () => session.flushInput() });
   // Attack what you are looking at: the body turns with the first frame of the ability.
@@ -98,6 +101,7 @@ export function createCore(o: CoreOptions) {
       o.onWorld(world, yaw);
     },
     onNodes: (nodes) => o.onNodes?.(nodes),
+    ready: (zone) => o.ready?.(zone) ?? null,
     onRemove: o.onRemove,
     onStatus(status, attempt) {
       if (status !== 'open') local.halt();
@@ -122,7 +126,8 @@ export function createCore(o: CoreOptions) {
       interp.update(dt * 1000);
       const renderTime = clock.at(now) - interp.delay;
       if (state.me) {
-        if (state.connected) {
+        if (state.connected && !session.waiting) {
+          if (state.zone === 'continent') keepLandReady(state.me.x, state.me.z, state.me.vx, state.me.vz);
           o.beforeMove?.(dt);
           local.update(dt, now);
           channel.update();

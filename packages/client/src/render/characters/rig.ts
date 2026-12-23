@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { layBeast, layCrawler, type BeastPlan, type CrawlerPlan } from './plans.ts';
+import { layMore, type MoreDrive, type MorePlan } from './plansMore.ts';
+import { layFlyer } from './wings/plan.ts';
 
 /**
  * Rest pose: standing straight, arms and legs hanging along -y, every bone axis-aligned. Limb
@@ -39,8 +41,14 @@ export type Drive =
   | { k: 'jaw' } | { k: 'string'; axis: 'y'; pull: number } 
   /** Shown by the `prop` channel. A hand can hold one of two things: `alt` appears for negative values. */
   | { k: 'prop'; alt?: boolean }
+  /** Does what another bone does, `lag` seconds late and `mul` times as much: second pairs of arms, borrowed ones. `add` is how it hangs meanwhile. */
+  | { k: 'echo'; of: BoneName; lag: number; mul: number; add?: readonly [number, number, number] }
+  /** Beats like a wing about the long axis of its owner: `side` -1 right, +1 left. For small things; real wings have a motor. */
+  | { k: 'flap'; side: -1 | 1; rate: number; amp: number; rise?: number }
   /** Scaled by the view with cast intensity. */
-  | { k: 'glow' } | { k: 'none' };
+  | { k: 'glow' } | { k: 'none' }
+  /** Tails, whirls, orbits, lightning: see plansMore.ts. */
+  | MoreDrive;
 
 export interface ExtraBone { name: string; parent: BoneName | string; /** Rest position in model space. */ pos: readonly [number, number, number]; drive: Drive }
 
@@ -53,7 +61,7 @@ export interface RigSpec {
   /** Knees bend this way: 1 forward (default), -1 digitigrade look handled by foot geometry. */
   extras?: readonly ExtraBone[];
   /** Four or eight legs: joints are laid out from this instead, and another motor drives them. See plans.ts. */
-  plan?: BeastPlan | CrawlerPlan;
+  plan?: BeastPlan | CrawlerPlan | MorePlan;
 }
 
 export interface Rig {
@@ -64,6 +72,15 @@ export interface Rig {
   /** Model-space rest positions, 3 per bone. */
   rest: Float32Array;
   extras: { bone: number; drive: Drive; slot: number }[];
+  /** Every bone after its parent. A long neck puts a base bone, the head, behind bones that came later. */
+  order: Int16Array;
+}
+
+function parentsFirst(parents: readonly number[]): Int16Array {
+  const out: number[] = [], done = new Uint8Array(parents.length);
+  const visit = (i: number): void => { if (done[i]) return; done[i] = 1; if (parents[i]! >= 0) visit(parents[i]!); out.push(i); };
+  for (let i = 0; i < parents.length; i++) visit(i);
+  return Int16Array.from(out);
 }
 
 export function createRig(spec: RigSpec): Rig {
@@ -71,7 +88,9 @@ export function createRig(spec: RigSpec): Rig {
   const at = (p: number, x: number, y: number, z: number) => { parents.push(p); rest.push(x, y, z); };
   const index: Record<string, number> = { ...B };
   const more = (name: string, p: number, x: number, y: number, z: number): number => { index[name] = names.length; names.push(name); at(p, x, y, z); return index[name]; };
-  if (spec.plan?.k === 'beast') layBeast(spec.plan, at, more); else if (spec.plan) layCrawler(spec.plan, at, more); else layBiped(spec, at);
+  if (spec.plan?.k === 'beast') { layBeast(spec.plan, at, more); if (spec.plan.flyer) layFlyer(spec.plan, spec.plan.flyer, more, (bone, p) => { parents[bone] = p; }); }
+  else if (spec.plan?.k === 'crawler') layCrawler(spec.plan, at, more);
+  else if (!spec.plan || !layMore(spec, spec.plan, at, more)) layBiped(spec, at);
 
   const extras: Rig['extras'] = [];
   for (const e of spec.extras ?? []) {
@@ -79,7 +98,7 @@ export function createRig(spec: RigSpec): Rig {
     if (p === undefined) throw new Error(`extra bone ${e.name}: unknown parent ${e.parent}`);
     extras.push({ bone: more(e.name, p, ...e.pos), drive: e.drive, slot: extras.length });
   }
-  return { spec, names, index, parent: Int16Array.from(parents), rest: Float32Array.from(rest), extras };
+  return { spec, names, index, parent: Int16Array.from(parents), rest: Float32Array.from(rest), extras, order: parentsFirst(parents) };
 }
 
 /** Pushes one base bone: parent, then its place in the rest pose. In the order of BONE_NAMES. */
@@ -141,11 +160,11 @@ class PoseSkeleton extends THREE.Skeleton {
 
 /** One live skeleton. Bone 0 is detached: its "matrix" carries shader state, not a transform. */
 export function instantiateRig(rig: Rig): SkeletonInstance {
-  const n = rig.names.length, bones: Joint[] = [], { parent, rest } = rig;
-  for (let i = 0; i < n; i++) {
+  const n = rig.names.length, bones: Joint[] = [], { parent, rest, order } = rig;
+  for (const i of order) {
     const p = parent[i]!, position = new THREE.Vector3();
     if (p >= 0) position.set(rest[i * 3]! - rest[p * 3]!, rest[i * 3 + 1]! - rest[p * 3 + 1]!, rest[i * 3 + 2]! - rest[p * 3 + 2]!);
-    bones.push({ name: rig.names[i]!, parent: p >= 0 ? bones[p]! : null, position, quaternion: new THREE.Quaternion(), scale: new THREE.Vector3(1, 1, 1) });
+    bones[i] = { name: rig.names[i]!, parent: p >= 0 ? bones[p]! : null, position, quaternion: new THREE.Quaternion(), scale: new THREE.Vector3(1, 1, 1) };
   }
   const skeleton = new PoseSkeleton(n), out = skeleton.boneMatrices as Float32Array;
   // Model-space joint origins; the rotation part is shared with `out`.
@@ -156,14 +175,16 @@ export function instantiateRig(rig: Rig): SkeletonInstance {
   return {
     skeleton, bones, root: bones[B.root]!, fx: out.subarray(0, 16),
     commit() {
-      for (let i = 1; i < n; i++) {
+      for (let k = 0; k < n; k++) {
+        const i = order[k]!;
+        if (i === 0) continue;
         const { position: t, quaternion: q, scale: s } = bones[i]!, o = i * 16, p = parent[i]!;
         const { x, y, z, w } = q, x2 = x + x, y2 = y + y, z2 = z + z, xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
         const a0 = (1 - yy - zz) * s.x, a1 = (xy + wz) * s.x, a2 = (xz - wy) * s.x, b0 = (xy - wz) * s.y, b1 = (1 - xx - zz) * s.y, b2 = (yz + wx) * s.y, c0 = (xz + wy) * s.z, c1 = (yz - wx) * s.z, c2 = (1 - xx - yy) * s.z;
         let tx = t.x, ty = t.y, tz = t.z;
         if (p < 0) { out[o] = a0; out[o + 1] = a1; out[o + 2] = a2; out[o + 4] = b0; out[o + 5] = b1; out[o + 6] = b2; out[o + 8] = c0; out[o + 9] = c1; out[o + 10] = c2; } else {
           // Parents come before their children, so their matrix is already this frame's.
-          const k = p * 16, m0 = out[k]!, m1 = out[k + 1]!, m2 = out[k + 2]!, m4 = out[k + 4]!, m5 = out[k + 5]!, m6 = out[k + 6]!, m8 = out[k + 8]!, m9 = out[k + 9]!, m10 = out[k + 10]!;
+          const j = p * 16, m0 = out[j]!, m1 = out[j + 1]!, m2 = out[j + 2]!, m4 = out[j + 4]!, m5 = out[j + 5]!, m6 = out[j + 6]!, m8 = out[j + 8]!, m9 = out[j + 9]!, m10 = out[j + 10]!;
           out[o] = m0 * a0 + m4 * a1 + m8 * a2; out[o + 1] = m1 * a0 + m5 * a1 + m9 * a2; out[o + 2] = m2 * a0 + m6 * a1 + m10 * a2;
           out[o + 4] = m0 * b0 + m4 * b1 + m8 * b2; out[o + 5] = m1 * b0 + m5 * b1 + m9 * b2; out[o + 6] = m2 * b0 + m6 * b1 + m10 * b2;
           out[o + 8] = m0 * c0 + m4 * c1 + m8 * c2; out[o + 9] = m1 * c0 + m5 * c1 + m9 * c2; out[o + 10] = m2 * c0 + m6 * c1 + m10 * c2;

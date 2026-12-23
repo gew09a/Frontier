@@ -84,14 +84,14 @@ describe('eating and drinking', () => {
 describe('at the trainer', () => {
   it('puts first what I can learn now, then what I cannot pay, and the rest by level', () => {
     const { now, later } = lessonRows('mage', startingKnown('mage'), 5, 50);
-    expect(now.map((r) => [r.lesson.abil, r.state])).toEqual([['arcane_blast', 'open'], ['frost_nova', 'open'], ['blink', 'open'], ['meteor', 'coins'], ['firebolt', 'coins']]);
+    expect(now.map((r) => [r.lesson.abil, r.state])).toEqual([['arcane_blast', 'open'], ['frost_nova', 'open'], ['hush', 'open'], ['meteor', 'coins'], ['firebolt', 'coins']]);
     expect(later.every((r) => r.state === 'level')).toBe(true);
     expect(later.map((r) => r.lesson.level)).toEqual(later.map((r) => r.lesson.level).sort((a, b) => a - b));
     // Every ability once: what comes after the next step does not matter yet.
     expect(new Set([...now, ...later].map((r) => r.lesson.abil)).size).toBe(now.length + later.length);
   });
   it('has nothing left for a master', () => {
-    const known = Object.fromEntries(LESSONS.warrior.map((l) => [l.abil, 4])), r = lessonRows('warrior', { ...startingKnown('warrior'), ...known }, 20, 0);
+    const known = Object.fromEntries(LESSONS.warrior.map((l) => [l.abil, 10])), r = lessonRows('warrior', { ...startingKnown('warrior'), ...known }, 50, 0);
     expect(r.now.length + r.later.length).toBe(0);
   });
   it('says what a rank changes in numbers that really change', () => {
@@ -113,7 +113,7 @@ describe('at the trainer', () => {
     expect(slotLesson('ranger', known, 'volley', 4)).toMatchObject({ t: 'now' });
     expect(slotLesson('ranger', known, 'quick_shot', 1)).toBeNull();
     expect(nextRank('ranger', known, 'quick_shot')?.rank).toBe(2);
-    expect(nextRank('ranger', { ...known, quick_shot: 4 }, 'quick_shot')).toBeNull();
+    expect(nextRank('ranger', { ...known, quick_shot: 10 }, 'quick_shot')).toBeNull();
     expect(failText('untrained', 'Volley', 'Focus', 1, slotLesson('ranger', known, 'volley', 2))).toBe('Your trainer teaches Volley from level 4');
     expect(failText('untrained', 'Volley', 'Focus', 1, slotLesson('ranger', known, 'volley', 6))).toBe('Your trainer can teach you Volley');
   });

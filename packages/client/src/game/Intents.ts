@@ -1,6 +1,6 @@
 import {
-  ABILITIES, THINGS, abilitiesForClass, lineOfSightBlocked,
-  type CastFailReason, type ClientMsg, type CollisionWorld, type PlayerAbilityDef,
+  THINGS, chargeAt, goodOf, lineOfSightBlocked,
+  type Ability, type CastFailReason, type ClientMsg, type CollisionWorld,
 } from '@frontier/shared';
 import type { EventBus, Intents } from '../contracts.ts';
 import { bestTarget, createTabCycle, type TabCandidate, type TabView } from '../input/tabTarget.ts';
@@ -11,14 +11,13 @@ import { WorldChannel } from './WorldChannel.ts';
 import type { EventDirector } from './combat/EventDirector.ts';
 import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
+import { readSlash } from './slash.ts';
 import type { GameEntity, GameState } from './State.ts';
 
 /** What the server calls the wait before a thing gives way. */
 const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard', ...Object.fromEntries(Object.keys(THINGS).map((t) => [t, `use_${t}`])) };
 
 export interface GameIntents extends Intents {
-  /** Shift+slot: use the ability on yourself where that makes sense. */
-  castSlotOnSelf(slot: number): void;
   targetPrevious(): void;
   /** F: whatever `state.interactId` points at. */
   interactNearest(): void;
@@ -53,7 +52,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
 
   const distanceTo = (e: GameEntity): number => (state.me ? reachTo(e, state.me) : Infinity);
 
-  const checkTarget = (def: PlayerAbilityDef, id: number | null): CastFailReason | null => {
+  const checkTarget = (def: Ability, id: number | null): CastFailReason | null => {
     if (def.target === 'self' || def.target === 'none') return null;
     const me = state.me;
     const t = id === null ? undefined : state.entities.get(id);
@@ -75,16 +74,22 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     movingFor: () => d.local().movingFor,
     busyUntil: () => channel.busyUntil,
     checkTarget,
-    send(abil, target) {
+    hasPet: () => state.truth?.pet != null,
+    send(abil, target, using) {
       const req = nextReq++;
       d.flush();
-      send({ t: 'cast', req, abil, target, seq: prediction.seq });
+      send({ t: 'cast', req, abil, target, seq: prediction.seq, ...(using.length > 0 ? { using: [...using] } : {}) });
       return req;
     },
     emit: (ev) => bus.emit(ev),
-    startMovement(def, req) {
+    startMovement(def, req, target) {
       for (const e of def.effects) {
         if (e.t !== 'dash') continue;
+        if (e.dir === 'target') {
+          const t = target === null ? undefined : state.entities.get(target);
+          if (t && state.me) { const c = chargeAt(prediction.state, t, state.me.radius + t.radius, e); prediction.dash(req, { ...c, hop: e.hop }); }
+          continue;
+        }
         // The heading of the newest command: the only one both sides are sure to agree on.
         const yaw = e.dir === 'heading' ? prediction.heading : prediction.state.yaw + (e.dir === 'back' ? Math.PI : 0);
         prediction.dash(req, { dx: Math.sin(yaw), dz: Math.cos(yaw), distance: e.distance, seconds: e.seconds, hop: e.hop });
@@ -95,6 +100,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     release(def, target) {
       const me = state.me;
       if (!me) return;
+      if (def.using.length > 0) state.spendBoons(def.using);
       const at = def.area.k === 'aroundTarget' ? state.entities.get(target ?? -1) ?? me : me;
       const t = state.entities.get(target ?? -1);
       const flight = def.projectileSpeed > 0 && t ? (Math.hypot(t.x - me.x, t.z - me.z) / def.projectileSpeed) * 1000 : def.impactDelayMs;
@@ -154,7 +160,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     send({ t: 'auto', on });
   };
 
-  const resolveTarget = (def: PlayerAbilityDef, override: number | null | undefined): number | null => {
+  const resolveTarget = (def: Ability, override: number | null | undefined): number | null => {
     if (override !== undefined && override !== null) return override;
     if (def.target === 'enemy') {
       acquire();
@@ -168,19 +174,23 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
   };
 
   const intents: GameIntents = {
-    castSlot(slot) {
-      if (!state.classId) return;
-      const def = abilitiesForClass(state.classId).find((a) => a.slot === slot);
-      if (def) intents.castAbility(def.id);
+    useSlot(slot, onSelf = false) {
+      const entry = state.bar[slot] ?? null;
+      if (entry === null) return;
+      const good = goodOf(entry);
+      // Draughts and food are not predicted; whether there is one, and why not, is for the bar to say (see ui/parts/hotbar.ts).
+      if (good !== null || entry.startsWith('quick:')) { bus.emit({ e: 'local:useGood', entry }); return; }
+      const def = state.ability(entry);
+      // On an attack, the extra key is just a finger in the wrong place.
+      if (def) intents.castAbility(entry, onSelf && def.target === 'ally' ? state.selfId : undefined);
     },
-    castSlotOnSelf(slot) {
-      const def = state.classId ? abilitiesForClass(state.classId).find((a) => a.slot === slot) : undefined;
-      // On an attack, Shift is just a finger in the wrong place.
-      if (def) intents.castAbility(def.id, def.target === 'ally' ? state.selfId : undefined);
-    },
+    setBar(bar) { state.layOut(bar); send({ t: 'bar', bar: [...bar] }); bus.emit({ e: 'local:bar' }); },
+    learnTalents(talents) { send({ t: 'talents', talents }); },
+    respec() { send({ t: 'respec' }); },
     castAbility(abil, targetOverride) {
-      const def = ABILITIES[abil];
-      if (!def || def.classId !== state.classId || !state.connected) return;
+      const def = state.ability(abil);
+      if (!def || !state.connected) return;
+      if (prediction.flying) { bus.emit({ e: 'local:castFail', abil, reason: 'mounted' }); return; }
       // A frontal cone should hit what I am fighting even while my feet are running elsewhere.
       if (def.area.k === 'frontCone' && isLiveEnemy(state.target) && distanceTo(state.target) < def.area.r) {
         const now = performance.now();
@@ -225,7 +235,23 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     train(abil) { send({ t: 'train', abil }); },
     useGood(id) { send({ t: 'useGood', id }); },
     respawn() { send({ t: 'respawn' }); },
-    chat(text) { const s = text.trim().slice(0, 200); if (s) send({ t: 'chat', text: s }); },
+    way(to) { send({ t: 'way', to }); },
+    fly(on = !prediction.flying) {
+      if (!state.dev || !state.connected || on === prediction.flying || !state.me || state.me.state === 'dead') return;
+      if (caster.stop() || channel.stop()) send({ t: 'stopCast' });
+      // Everything up to this step first: the server takes off on the very same one.
+      d.flush();
+      send({ t: 'dev', cmd: { k: 'fly', on, seq: prediction.ride(on) } });
+    },
+    chat(text) {
+      const s = text.trim().slice(0, 200), slash = readSlash(s);
+      if (!s) return;
+      if (!slash) return send({ t: 'chat', text: s });
+      if (!state.dev) bus.emit({ e: 'local:notice', text: 'This server takes no commands', kind: 'error' });
+      else if (slash.t === 'fly') intents.fly(slash.on ?? undefined);
+      else if (slash.t === 'dev') send({ t: 'dev', cmd: slash.cmd });
+      else bus.emit(slash.error ? { e: 'local:notice', text: slash.text, kind: 'error' } : { e: 'local:chat', from: '', text: slash.text, ch: 'system' });
+    },
     dev(cmd) { if (state.dev) send({ t: 'dev', cmd }); },
 
     interactNearest() {

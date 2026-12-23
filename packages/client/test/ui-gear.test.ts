@@ -3,6 +3,7 @@ import { clientMsgSchema } from '@frontier/shared/validation';
 import { describe, expect, it } from 'vitest';
 import { wearSound } from '../src/audio/gear.ts';
 import { readGearSlash } from '../src/game/gearSlash.ts';
+import { readSlash } from '../src/game/slash.ts';
 import { gearArt } from '../src/ui/icons/gearArt.ts';
 import { iconIds } from '../src/ui/icons/index.ts';
 import { amounts, averageLevel, comparison, diffsOf, kindName, lineOf, otherPlace, setOf, share, signed, spiritNote, verdictOf } from '../src/ui/logic/gear.ts';
@@ -95,5 +96,13 @@ describe('commands for trying gear out', () => {
     for (const line of ['gear nonsense', 'item', 'item laser', 'item constructor', 'gear __proto__']) expect(read(line), line).toMatchObject({ t: 'say', error: true });
     expect(read('gear')).toMatchObject({ t: 'say', error: false });
     expect(read('fly')).toBeNull();
+  });
+  it('are reached from the chat, beside the others', () => {
+    expect(readSlash('/Gear 20 epic')).toEqual({ t: 'dev', cmd: { k: 'giveSet', ilvl: 20, rarity: 'epic' } });
+    expect(readSlash('/item nobodys_oath')).toMatchObject({ t: 'dev', cmd: { k: 'giveItem', base: 'nobodys_oath' } });
+    expect(readSlash('/heal')).toEqual({ t: 'dev', cmd: { k: 'heal' } });
+    expect(readSlash('/nonsense')).toMatchObject({ t: 'say', error: true });
+    expect(readSlash('/help')).toMatchObject({ text: expect.stringContaining('/gear') });
+    expect(readSlash('I found gear')).toBeNull();
   });
 });

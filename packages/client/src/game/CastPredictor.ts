@@ -1,6 +1,6 @@
 import {
   AURAS, GCD_MS, SLIDE_CAST_MS, SPELL_QUEUE_MS, hasted,
-  type CastFailReason, type CastStopReason, type PlayerAbilityDef, type SelfState, type WireAura,
+  type Ability, type CastFailReason, type CastStopReason, type SelfState, type WireAura,
 } from '@frontier/shared';
 import type { ClientEvent, PredictedCast } from '../contracts.ts';
 
@@ -29,21 +29,23 @@ export interface CastEnv {
   /** Until when my hands are busy with something that is not an ability (lifting a crate); 0 = free. */
   busyUntil?(): number;
   /** Target-dependent rules: existence, faction, range, line of sight. */
-  checkTarget(def: PlayerAbilityDef, target: number | null): CastFailReason | null;
-  /** Put the cast on the wire. Returns the request id. */
-  send(abil: string, target: number | null): number;
+  checkTarget(def: Ability, target: number | null): CastFailReason | null;
+  /** Is there a companion to send? */
+  hasPet?(): boolean;
+  /** Put the cast on the wire. `using`: auras it counts on, which the server has to have as well. Returns the request id. */
+  send(abil: string, target: number | null, using: readonly string[]): number;
   emit(ev: ClientEvent): void;
-  /** Start predicted movement effects (Disengage). */
-  startMovement(def: PlayerAbilityDef, req: number): void;
+  /** Start predicted movement effects (Disengage, a rush at the target). */
+  startMovement(def: Ability, req: number, target: number | null): void;
   cancelMovement(req: number): void;
   confirmMovement(req: number): void;
   /** The ability goes off now, as far as the player can see: launch it. */
-  release(def: PlayerAbilityDef, target: number | null): void;
+  release(def: Ability, target: number | null): void;
 }
 
 interface Sweep { start: number; end: number }
-interface Queued { def: PlayerAbilityDef; target: number | null; /** null = still held locally. */ req: number | null; /** Held casts give up at this time. */ until: number; /** When it may be put on the wire. */ sendAt: number }
-interface Request { req: number; def: PlayerAbilityDef; at: number; executed: boolean; confirmed: boolean; gcd: Sweep | null; cd: Sweep | null; prevGcd: Sweep }
+interface Queued { def: Ability; target: number | null; /** null = still held locally. */ req: number | null; /** Held casts give up at this time. */ until: number; /** When it may be put on the wire. */ sendAt: number }
+interface Request { req: number; def: Ability; at: number; executed: boolean; confirmed: boolean; gcd: Sweep | null; cd: Sweep | null; prevGcd: Sweep }
 
 /** Letting go of W and pressing a cast key together should cast, whichever finger was faster. */
 const STILL_GRACE_MS = 180;
@@ -62,11 +64,11 @@ const UNTOLD_WAIT_MS = 250;
 const UNPAID_TTL_MS = 1500;
 /**
  * Refusals after our own checks passed that the player could not have avoided: lost timing races,
- * and targets that died while the key press was on its way.
+ * targets that died and boons that ran out while the key press was on its way.
  */
-const QUIET_REASONS: ReadonlySet<CastFailReason> = new Set(['gcd', 'cooldown', 'casting', 'badTarget', 'noTarget']);
+const QUIET_REASONS: ReadonlySet<CastFailReason> = new Set(['gcd', 'cooldown', 'casting', 'badTarget', 'noTarget', 'changed']);
 
-const isDash = (def: PlayerAbilityDef) => def.effects.some((e) => e.t === 'dash');
+const isDash = (def: Ability) => def.effects.some((e) => e.t === 'dash');
 
 export class CastPredictor {
   cast: PredictedCast | null = null;
@@ -80,7 +82,7 @@ export class CastPredictor {
   private lastStarted = -1;
   /** Spent here, not yet deducted by the server. */
   private unpaid: { abil: string; cost: number; at: number }[] = [];
-  private castDef: PlayerAbilityDef | null = null;
+  private castDef: Ability | null = null;
   private castTarget: number | null = null;
   private gcd: Sweep = { start: 0, end: 0 };
   private readonly cds = new Map<string, Sweep>();
@@ -130,12 +132,12 @@ export class CastPredictor {
   }
 
   /** Key-down on an ability. Everything the player sees about it happens before this returns. */
-  press(def: PlayerAbilityDef, target: number | null): void {
+  press(def: Ability, target: number | null): void {
     // Keys arrive between frames. After a slow one, the bar may be full or a queued spell due without
     // anyone having acted on it yet; that comes first, or this press would replace it here but not there.
-    const waiting = this.queue?.def;
+    const waiting = this.queue?.def.id;
     this.update();
-    if (waiting === def && !this.queue) return;
+    if (waiting === def.id && !this.queue) return;
 
     const fail = this.check(def, target);
     if (fail) { this.fail(def, fail); return; }
@@ -145,7 +147,7 @@ export class CastPredictor {
     if (now < at) {
       if (at - now > SPELL_QUEUE_MS) { this.fail(def, reason); return; }
       // Mashing: it is already lined up. Sending it again could only race with its own start.
-      if (this.queue?.def === def && this.queue.target === target) return;
+      if (this.queue?.def.id === def.id && this.queue.target === target) return;
       // Dashes stay here until ready: only then do we know which movement step they start on.
       const sendAt = isDash(def) ? Infinity : this.queuedStartAt + QUEUE_SETTLE_MS;
       this.queue = { def, target, req: now >= sendAt ? this.request(def, target) : null, until: at + STILL_GRACE_MS, sendAt };
@@ -269,7 +271,7 @@ export class CastPredictor {
   }
 
   /** Our timer had run out and the server's had not: believe the server, or every press would only be refused again. */
-  private waitForServer(def: PlayerAbilityDef, reason: 'cooldown' | 'gcd'): void {
+  private waitForServer(def: Ability, reason: 'cooldown' | 'gcd'): void {
     this.adoptTimers(def, 0);
     const now = this.env.now();
     // The numbers are on their way (they come with the snapshot, not with the refusal).
@@ -282,7 +284,7 @@ export class CastPredictor {
    * Snapshots that arrive while a request is unanswered are not allowed to touch its timers, and a
    * value is only sent once. So look again at what the server last said, once there is an answer.
    */
-  private adoptTimers(def: PlayerAbilityDef, tolerance: number): void {
+  private adoptTimers(def: Ability, tolerance: number): void {
     const self = this.env.self();
     if (!self) return;
     const now = this.env.now(), lead = this.env.lead();
@@ -351,11 +353,12 @@ export class CastPredictor {
     return this.requests.some((r) => r.def.id === abil && r.executed && !r.confirmed);
   }
 
-  private check(def: PlayerAbilityDef, target: number | null): CastFailReason | null {
+  private check(def: Ability, target: number | null): CastFailReason | null {
     if (!this.env.alive()) return 'dead';
     if (this.stunned()) return 'stunned';
-    if (this.env.level() < def.levelReq) return 'level';
+    if (!def.talent && this.env.level() < def.levelReq) return 'level';
     if (!this.env.self()?.known[def.id]) return 'untrained';
+    if (def.needsPet && this.env.hasPet?.() === false) return 'noPet';
     const t = this.env.checkTarget(def, target);
     if (t) return t;
     const self = this.env.self();
@@ -373,7 +376,7 @@ export class CastPredictor {
     return this.pendingCost + (this.castDef?.cost ?? 0);
   }
 
-  private readyAt(def: PlayerAbilityDef, now: number): { at: number; reason: CastFailReason } {
+  private readyAt(def: Ability, now: number): { at: number; reason: CastFailReason } {
     let at = Math.max(this.freeAt, this.env.busyUntil?.() ?? 0);
     let reason: CastFailReason = 'casting';
     if (def.gcd && this.gcd.end > at) { at = this.gcd.end; reason = 'gcd'; }
@@ -382,19 +385,19 @@ export class CastPredictor {
     if (this.cast && this.cast.end > at && this.cast.end > now) {
       at = this.cast.end; reason = 'casting';
       // The cast in hand will start this very cooldown.
-      if (this.castDef === def && def.cooldownMs > 0) { at += def.cooldownMs; reason = 'cooldown'; }
+      if (this.castDef?.id === def.id && def.cooldownMs > 0) { at += def.cooldownMs; reason = 'cooldown'; }
     }
     return { at, reason };
   }
 
-  private request(def: PlayerAbilityDef, target: number | null): number {
-    const req = this.env.send(def.id, target);
+  private request(def: Ability, target: number | null): number {
+    const req = this.env.send(def.id, target, def.agreed);
     if (def.castMs > 0) this.starts.push({ req, abil: def.id });
     this.requests.push({ req, def, at: this.env.now(), executed: false, confirmed: false, gcd: null, cd: null, prevGcd: this.gcd });
     return req;
   }
 
-  private execute(def: PlayerAbilityDef, target: number | null, req: number, start: number): void {
+  private execute(def: Ability, target: number | null, req: number, start: number): void {
     const r = this.requests.find((x) => x.req === req);
     const prevGcd = this.gcd;
     if (def.gcd) this.gcd = { start, end: start + this.quick(GCD_MS) };
@@ -410,17 +413,17 @@ export class CastPredictor {
     } else {
       if (def.cooldownMs > 0) { const cd = this.startCooldown(def, start); if (r) r.cd = cd; }
       this.spend(def, this.env.now());
-      this.env.startMovement(def, req);
+      this.env.startMovement(def, req, target);
     }
     this.env.emit({ e: 'local:cast', abil: def.id, target, instant: def.castMs === 0 });
     if (def.castMs === 0) this.env.release(def, target);
   }
 
-  private spend(def: PlayerAbilityDef, now: number): void {
+  private spend(def: Ability, now: number): void {
     if (def.cost > 0) this.unpaid.push({ abil: def.id, cost: def.cost, at: now });
   }
 
-  private startCooldown(def: PlayerAbilityDef, start: number): Sweep {
+  private startCooldown(def: Ability, start: number): Sweep {
     const cd = { start, end: start + def.cooldownMs };
     this.cds.set(def.id, cd);
     return cd;
@@ -436,7 +439,7 @@ export class CastPredictor {
     this.env.emit({ e: 'local:castEnd', abil, completed });
   }
 
-  private fail(def: PlayerAbilityDef, reason: CastFailReason): void {
+  private fail(def: Ability, reason: CastFailReason): void {
     this.env.emit({ e: 'local:castFail', abil: def.id, reason });
   }
 }

@@ -1,0 +1,32 @@
+import type { GrowthKind, ScatterKind } from '@frontier/shared';
+import type { Prop } from '../prop.ts';
+
+/** 0 near, 1 far (from about 45 m), 2 on the horizon (from about 150 m): an outline and a colour. */
+export type Level = 0 | 1 | 2;
+
+/** Lies or grows about and gets in nobody's way: no collider, and only the client knows of it. */
+export type DressKind =
+  // Bushes
+  | 'hazel' | 'gorse' | 'heatherbush' | 'dwarfpine' | 'berrybush' | 'snowbush' | 'sage' | 'drybush' | 'tumbleweed' | 'agave' | 'pricklypear' | 'laurel' | 'bigleaf' | 'fernclump' | 'thornbush' | 'cinderbush' | 'blightbush'
+  // Stones
+  | 'stones' | 'mossstones' | 'redstones' | 'blackstones' | 'emberstones' | 'icechips' | 'saltplates' | 'crystalbuds'
+  // What is left of things
+  | 'twigs' | 'driftwood' | 'bones' | 'skull'
+  // Fungi
+  | 'mushrooms' | 'gloomshrooms' | 'pustules'
+  // At the water
+  | 'lilypads' | 'papyrus' | 'knees' | 'breathers' | 'seaweed' | 'kelp' | 'shells'
+  // Fire
+  | 'firecrack';
+
+/** What covers the ground by the thousand, round the player. White: the country gives it its colour. */
+export type CoverId = 'grass' | 'turfgrass' | 'tallgrass' | 'plumes' | 'flowers' | 'bells' | 'spires' | 'fern' | 'heather' | 'reeds' | 'moss' | 'clover' | 'litter' | 'pebbles' | 'thornweed' | 'cinderweed' | 'seagrass' | 'glowcaps';
+
+export interface WildEntry {
+  /** How many looks a seed picks from: `seed % variants`. */
+  variants: number;
+  build(variant: number, level: Level): Prop;
+}
+/** Everything the continent is planted with, old kinds and new. */
+export type WildKind = ScatterKind | DressKind;
+export type { GrowthKind };

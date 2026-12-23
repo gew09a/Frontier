@@ -55,6 +55,9 @@ export interface GameDebug {
   readonly world: { day: number; nodes: Record<string, WireNode> } | null;
   /** Briarvale: its quests, what I have been taught, where I have been. */
   readonly vale: { log: readonly WireTale[]; done: readonly string[]; known: Known; seen: readonly string[]; area: string | null };
+  /** What lies where on the action bar, 24 places; and the points in my talents. */
+  readonly bar: readonly (string | null)[];
+  readonly talents: Readonly<Record<string, number>>;
   readonly quests: { log: readonly WireQuest[]; carrying: string | null };
   /** Item uids in the storehouse I have opened; null when none is open. */
   readonly bank: readonly string[] | null;
@@ -91,7 +94,9 @@ export interface GameDebug {
   respawn(): void;
   look(yaw: number, pitch?: number): void;
   /** World-space direction that replaces the keyboard; (0, 0) hands control back. */
-  setMove(dx: number, dz: number): void;
+  setMove(dx: number, dz: number, up?: number, fast?: boolean): void;
+  /** Up on the flying mount, or down from it. */
+  fly(on?: boolean): void;
   readonly frozen: boolean;
   /**
    * Hold the picture on the frame that shows the next event of this kind that involves me

@@ -12,6 +12,8 @@ import type { VendorId } from './data/vendors.ts';
 import type { AreaId } from './vale/terrain.ts';
 import type { Look, PersonId, Service } from './vale/people.ts';
 import type { ThingId } from './vale/things.ts';
+import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
+import type { TalentClientMsg, TalentDevCommand, TalentEvent, TalentSelf } from './protocol/talents.ts';
 
 /**
  * Wire protocol. JSON text frames, one message per frame.
@@ -21,15 +23,16 @@ import type { ThingId } from './vale/things.ts';
 
 // ── Client → server: intents only ───────────────────────────────────────────────
 
-/** [seq, mx, mz, yaw, flags]; flags bit 0 = jump. mx/mz world-space, |m| <= 1. */
-export type WireCommand = [number, number, number, number, number];
+/** [seq, mx, mz, yaw, flags, my]; flags bit 0 = jump, bit 1 = hurry (flying). mx/mz world-space, |m| <= 1. my: up and down, sent only while flying. */
+export type WireCommand = [number, number, number, number, number, number?];
 
 export type ClientMsg =
+  | WorldClientMsg
   | { t: 'join'; token?: string; characterId?: string; /** Ephemeral sandbox only. */ name?: string; classId?: ClassId }
   | { t: 'input'; c: WireCommand[] }
   | { t: 'target'; id: number | null }
   /** `seq` = last movement command issued before the key press, so dashes start on the same step on both sides. */
-  | { t: 'cast'; req: number; abil: string; target: number | null; seq: number }
+  | { t: 'cast'; req: number; abil: string; target: number | null; seq: number; /** Auras this cast counts on because they change its bar, price or cooldown (see Empowerment). */ using?: string[] }
   | { t: 'stopCast' }
   | { t: 'auto'; on: boolean }
   | { t: 'interact'; id: number }
@@ -53,11 +56,13 @@ export type ClientMsg =
   | { t: 'chat'; text: string }
   | { t: 'ping'; c: number }
   /** Refused unless the server runs with dev commands enabled. */
-  | { t: 'dev'; cmd: DevCommand };
+  | { t: 'dev'; cmd: DevCommand }
+  | TalentClientMsg;
 
 export type SceneId = 'briarvale' | 'combat_sandbox' | 'player_town' | 'frontier_skirmish' | 'active_siege' | 'ai_stronghold';
 
 export type DevCommand =
+  | WorldDevCommand
   | { k: 'scene'; id: SceneId }
   | { k: 'teleport'; x: number; z: number }
   | { k: 'level'; level: number }
@@ -85,13 +90,14 @@ export type DevCommand =
   | { k: 'siegeSet'; node: NodeId; meter?: number; day?: number }
   | { k: 'siegeEnd'; node: NodeId; outcome: SiegeOutcome }
   /** Game days per real hour, from now on and across restarts. */
-  | { k: 'clock'; scale: number };
+  | { k: 'clock'; scale: number }
+  | TalentDevCommand;
 
 // ── Server → client ─────────────────────────────────────────────────────────────
 
 export type EntityKind = 'player' | 'enemy' | 'npc' | 'object';
 
-export interface WireAura { id: string; src: number; end: number; /** Total duration, for the sweep. */ dur: number; n: number }
+export interface WireAura { id: string; src: number; end: number; /** Total duration, for the sweep. */ dur: number; n: number; /** Wards: how much more it can take. */ left?: number }
 export interface WireCast { abil: string; start: number; end: number; target: number | null; interruptible: boolean }
 
 /** Animation/behaviour state. */
@@ -108,6 +114,8 @@ export interface EntityFull {
   x: number; z: number;
   /** Height above ground (jumping, leaping). */
   h: number;
+  /** Height above the sea of whoever flies or swims: not carried by the ground, so not drawn by it either. Null: back on their feet. */
+  alt?: number | null;
   yaw: number;
   hp: number; mhp: number;
   st: EntityState;
@@ -126,9 +134,9 @@ export interface EntityFull {
 export type EntityDelta = { id: number } & Partial<Omit<EntityFull, 'id' | 'k' | 'd'>>;
 
 /** Authoritative movement for reconciliation, taken right after command `ack`. */
-export interface SelfMove { ack: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: boolean; dT: number; dx: number; dz: number; /** Speed right after command `ack`. */ spd: number; /** Announced change: from command [0] on the speed is [1]. See pace.ts. */ nx?: readonly [number, number] }
+export interface SelfMove { ack: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: boolean; dT: number; dx: number; dz: number; /** Speed right after command `ack`. */ spd: number; /** Announced change: from command [0] on the speed is [1]. See pace.ts. */ nx?: readonly [number, number]; /** Swimming or flying (see MoveMode). Left out: on foot. */ m?: 1 | 2 }
 
-export interface SelfState {
+export interface SelfState extends TalentSelf {
   res: number; mres: number;
   xp: number; xpNext: number;
   gcdEnd: number;
@@ -142,17 +150,19 @@ export interface SelfState {
   threat: number;
   /** Ability queued by the server's spell queue. */
   queued: string | null;
-  /** Abilities learned, and in which rank. What is missing cannot be used, whatever the level. */
+  /** Abilities learned or given by a talent, and in which rank. What is missing cannot be used, whatever the level. */
   known: Known;
 }
 
 export type CastFailReason =
-  | 'cooldown' | 'gcd' | 'range' | 'los' | 'resource' | 'noTarget' | 'badTarget' | 'dead' | 'stunned' | 'moving' | 'casting' | 'level' | 'untrained' | 'unknown';
+  | 'cooldown' | 'gcd' | 'range' | 'los' | 'resource' | 'noTarget' | 'badTarget' | 'dead' | 'stunned' | 'moving' | 'casting' | 'level' | 'untrained' | 'mounted' | 'unknown'
+  /** Something the cast counted on is gone (see `using`), or there is no companion. */
+  | 'changed' | 'noPet';
 export type CastStopReason = 'interrupted' | 'moved' | 'cancelled' | 'dead' | 'invalid' | 'stunned';
 
 /** Discrete things that happened this tick, in order. */
 export type GameEvent =
-  | { e: 'dmg'; src: number; dst: number; abil: string | null; amt: number; crit: boolean; school: School; kind: 'direct' | 'dot' | 'auto'; /** Hit for zero because of immunity/evade. */ immune?: boolean }
+  | { e: 'dmg'; src: number; dst: number; abil: string | null; amt: number; crit: boolean; school: School; kind: 'direct' | 'dot' | 'auto'; /** Hit for zero because of immunity/evade. */ immune?: boolean; /** Part of the blow that a ward swallowed; `amt` is what was left. */ absorbed?: number; /** Caught on a shield, or stepped out of. */ how?: 'block' | 'dodge' }
   | { e: 'heal'; src: number; dst: number; abil: string | null; amt: number; over: number; crit: boolean; kind: 'direct' | 'hot' }
   | { e: 'castStart'; src: number; abil: string; target: number | null; start: number; end: number }
   | { e: 'castStop'; src: number; abil: string; reason: CastStopReason; by?: number }
@@ -177,7 +187,8 @@ export type GameEvent =
   | { e: 'discovered'; area: AreaId }
   /** `leap`: a wind-up that ends in this leap. It lands when the warning does, so it starts before the `fire`. */
   | { e: 'dash'; id: number; leap?: { abil: string; x: number; z: number; yaw: number } }
-  | { e: 'say'; id: number; text: string };
+  | { e: 'say'; id: number; text: string }
+  | TalentEvent;
 
 export type { InventoryState } from './protocol/gear.ts';
 
@@ -299,6 +310,7 @@ export interface SnapMsg {
 }
 
 export type ServerMsg =
+  | WorldServerMsg
   | { t: 'welcome'; id: number; zone: ZoneId; time: number; tick: number; self: SelfState; you: EntityFull; inv: InventoryState; dev: boolean; ephemeral: boolean }
   /** Moved to another zone or teleported: drop all entities and prediction history. */
   | { t: 'zone'; zone: ZoneId; x: number; z: number; yaw: number }
@@ -329,3 +341,5 @@ export type ServerMsg =
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { t: 'error'; code: string; message: string };
+
+export * from './protocol/talents.ts';

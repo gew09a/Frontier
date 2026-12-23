@@ -1,7 +1,10 @@
 import { moveItem } from '../world/bank.ts';
+import { takeWay } from '../world/aldermark/ways.ts';
 import { interact } from '../world/interact.ts';
 import { questAction } from '../world/questGiver.ts';
 import { consumeGood } from '../world/purse.ts';
+import { dismount, mountUp } from '../world/riding.ts';
+import { learnTalents, respec, setBar } from '../world/talents.ts';
 import { serve, taleAction } from '../world/vale/talk.ts';
 import { sellJunk, trade } from '../world/vale/trade.ts';
 import { learn } from '../world/vale/training.ts';
@@ -25,7 +28,7 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
       // An unknown id is a race with something that just despawned, not an error.
       if (msg.id === null || zone.entities.has(msg.id)) p.target = msg.id;
       break;
-    case 'auto': p.self.auto = msg.on && p.state !== 'dead' && livingEnemy(zone, p.target) !== null; break;
+    case 'auto': p.self.auto = msg.on && p.mount === null && p.state !== 'dead' && livingEnemy(zone, p.target) !== null; break;
     case 'respawn': respawn(zone, p); break;
     case 'loot': lootCorpse(zone, p, msg.id); break;
     case 'equip': case 'unequip': case 'swapWorn': case 'destroyItem': case 'moveItem': case 'sortBag': gearAction(zone, p, msg); break;
@@ -36,6 +39,11 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'trade': trade(zone, p, msg.action, msg.id, msg.n ?? 1); break;
     case 'sellJunk': sellJunk(zone, p); break;
     case 'train': learn(zone, p, msg.abil); break;
+    case 'way': takeWay(zone, p, msg.to); break;
+    case 'fly': if (msg.on ?? p.mount === null) mountUp(zone, p); else dismount(zone, p); break;
     case 'useGood': consumeGood(zone, p, msg.id, at); break;
+    case 'talents': learnTalents(zone, p, msg.talents); break;
+    case 'respec': respec(zone, p); break;
+    case 'bar': setBar(p, msg.bar); break;
   }
 }

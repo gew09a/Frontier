@@ -1,7 +1,7 @@
 import type { Pose } from '../channels.ts';
 import type { GaitState } from '../locomotion.ts';
 
-export interface Ground { speed: number; moveAngle: number; grounded: boolean; vy: number; yaw: number }
+export interface Ground { speed: number; moveAngle: number; grounded: boolean; vy: number; yaw: number; /** On its wings, wherever the ground is. */ flying?: boolean }
 
 /**
  * What differs between two legs, four and eight. The animator owns time: clips, casts, blending,
@@ -21,5 +21,7 @@ export interface Motor {
   stun(p: Pose, weight: number, time: number): void;
   /** Landing and take-off spring, already scaled to the body. */
   spring(p: Pose, x: number): void;
+  /** Called instead of `walk` once it is dead: things that hang from it still have to fall. */
+  lie?(p: Pose, dt: number): void;
   solve(p: Pose): void;
 }

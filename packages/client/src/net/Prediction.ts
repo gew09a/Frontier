@@ -1,5 +1,5 @@
 import {
-  INPUT_DT, PLAYER_RADIUS, copyMoveState, createMoveState, createPace, headingOf, paceAt, resolveCollisions, startDash, stepMovement,
+  FLYING, INPUT_DT, ON_FOOT, PLAYER_RADIUS, copyMoveState, createMoveState, createPace, endFlight, headingOf, paceAt, resolveCollisions, startDash, startFlight, stepMovement,
   type CollisionWorld, type MoveCommand, type MoveState, type Pace, type SelfMove, type WireCommand,
 } from '@frontier/shared';
 
@@ -10,8 +10,8 @@ const ERROR_HALF_LIFE_S = 0.1;
 const SHOVE_HALF_LIFE_S = 0.16;
 /** For this many commands after buildings change, the server may still be moving us out of one. */
 const SHOVE_WINDOW = 60;
-/** Past this the correction is a teleport and must look like one. */
-const HARD_SNAP_M = 3;
+/** Past this the correction is a teleport and must look like one. Whoever races along in the air is allowed as much as they cover in this time. */
+const HARD_SNAP_M = 3, HARD_SNAP_S = 0.15;
 /** Below a centimetre a correction is invisible; do not count it as one. */
 const CORRECTION_M = 0.01;
 const ERROR_WINDOW = 100;
@@ -20,6 +20,8 @@ const quantize = (v: number) => Math.round(v * 1e4) / 1e4;
 
 export interface DashParams { dx: number; dz: number; distance: number; seconds: number; hop: number }
 interface PendingDash extends DashParams { req: number; seq: number; confirmed: boolean }
+/** Up on a mount, or down from it, right after this command. */
+interface PendingRide { seq: number; on: boolean }
 
 export interface ReconcileStats { last: number; avg: number; max: number }
 
@@ -33,8 +35,9 @@ export interface PredictedPose { x: number; y: number; z: number; vx: number; vy
 export class Prediction {
   readonly state: MoveState;
   private readonly before: MoveState;
-  private readonly ring: MoveCommand[] = Array.from({ length: RING }, () => ({ seq: 0, mx: 0, mz: 0, yaw: 0, jump: false }));
+  private readonly ring: MoveCommand[] = Array.from({ length: RING }, () => ({ seq: 0, mx: 0, mz: 0, yaw: 0, jump: false, my: 0, fast: false }));
   private readonly dashes: PendingDash[] = [];
+  private readonly rides: PendingRide[] = [];
   private seqValue = 0;
   private ackedSeq = 0;
   private batchFrom = 1;
@@ -65,6 +68,7 @@ export class Prediction {
   get pending(): number { return this.seqValue - this.ackedSeq; }
   get speed(): number { return paceAt(this.pace, this.seqValue + 1); }
   get dashing(): boolean { return this.state.dashT > 0; }
+  get flying(): boolean { return this.state.mode === FLYING; }
   /** Total visible corrections so far; the metrics layer turns it into a rate. */
   get correctionCount(): number { return this.corrections; }
 
@@ -73,6 +77,7 @@ export class Prediction {
     this.world = world;
     Object.assign(this.state, createMoveState(x, z, yaw, world));
     this.dashes.length = 0;
+    this.rides.length = 0;
     this.offX = this.offY = this.offZ = 0;
     this.shoveUntil = -1;
     if (restartSequence) { this.seqValue = 0; this.pace = createPace(); }
@@ -102,14 +107,16 @@ export class Prediction {
     this.offZ += oldZ - this.renderZ();
   }
 
-  /** Simulate one 1/60 s command now and remember it for sending and replay. */
-  step(mx: number, mz: number, yaw: number, jump: boolean): void {
+  /** Simulate one 1/60 s command now and remember it for sending and replay. `my` and `fast` count only in the air. */
+  step(mx: number, mz: number, yaw: number, jump: boolean, my = 0, fast = false): void {
     const cmd = this.ring[++this.seqValue % RING]!;
     cmd.seq = this.seqValue;
     cmd.mx = quantize(mx);
     cmd.mz = quantize(mz);
     cmd.yaw = quantize(yaw);
     cmd.jump = jump;
+    cmd.my = this.flying ? quantize(my) : 0;
+    cmd.fast = this.flying && fast;
     this.markPrev();
     stepMovement(this.state, cmd, paceAt(this.pace, cmd.seq), this.world);
     if (this.pending >= RING) this.ackedSeq = this.seqValue - RING + 1;
@@ -123,7 +130,8 @@ export class Prediction {
     const out: WireCommand[] = [];
     while (this.batchFrom <= this.seqValue && out.length < max) {
       const c = this.ring[this.batchFrom++ % RING]!;
-      out.push([c.seq, c.mx, c.mz, c.yaw, c.jump ? 1 : 0]);
+      const flags = (c.jump ? 1 : 0) | (c.fast ? 2 : 0);
+      out.push(c.my ? [c.seq, c.mx, c.mz, c.yaw, flags, c.my] : [c.seq, c.mx, c.mz, c.yaw, flags]);
     }
     return out;
   }
@@ -136,6 +144,14 @@ export class Prediction {
     this.dashes.push({ ...p, req, seq: this.seqValue, confirmed: false });
     startDash(this.state, p.dx, p.dz, p.distance, p.seconds, p.hop);
   }
+
+  /** Take off or get off right after the newest command, exactly where the server will. Returns that command. */
+  ride(on: boolean): number {
+    this.rides.push({ seq: this.seqValue, on });
+    this.applyRide(on);
+    return this.seqValue;
+  }
+  private applyRide(on: boolean): void { if (on) startFlight(this.state); else endFlight(this.state, this.world); }
 
   confirmDash(req: number): void {
     for (const d of this.dashes) if (d.req === req) d.confirmed = true;
@@ -160,6 +176,7 @@ export class Prediction {
     s.vx = m.vx; s.vy = m.vy; s.vz = m.vz;
     s.grounded = m.g;
     s.dashT = m.dT; s.dashVx = m.dx; s.dashVz = m.dz;
+    s.mode = m.m ?? ON_FOOT;
     this.markPrev();
 
     for (let i = this.dashes.length - 1; i >= 0; i--) {
@@ -170,15 +187,19 @@ export class Prediction {
       // The server has run past the key press without seeing the cast yet: it will start late.
       else startDash(s, d.dx, d.dz, d.distance, d.seconds, d.hop);
     }
+    // On the very command it was pressed at, the server's own word tells whether it has seen that yet.
+    while (this.rides.length > 0 && (this.rides[0]!.seq < m.ack || (this.rides[0]!.seq === m.ack && this.rides[0]!.on === this.flying))) this.rides.shift();
+    for (const r of this.rides) if (r.seq === m.ack) this.applyRide(r.on);
     for (let q = m.ack + 1; q <= this.seqValue; q++) {
       if (q === this.seqValue) this.markPrev();
       stepMovement(s, this.ring[q % RING]!, paceAt(this.pace, q), this.world);
       for (const d of this.dashes) if (d.seq === q) startDash(s, d.dx, d.dz, d.distance, d.seconds, d.hop);
+      for (const r of this.rides) if (r.seq === q) this.applyRide(r.on);
     }
     s.yaw = this.before.yaw;
 
     const err = Math.hypot(s.x - this.before.x, s.y - this.before.y, s.z - this.before.z);
-    if (err > HARD_SNAP_M && m.ack > this.shoveUntil) {
+    if (err > Math.max(HARD_SNAP_M, HARD_SNAP_S * Math.hypot(s.vx, s.vy, s.vz)) && m.ack > this.shoveUntil) {
       this.offX = this.offY = this.offZ = 0;
     } else if (err > 0) {
       // Keep drawing where we were; the difference melts away in sample().
