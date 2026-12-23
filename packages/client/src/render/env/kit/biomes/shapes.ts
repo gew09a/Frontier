@@ -124,6 +124,9 @@ export function leaves(c: Crown, leaf: Leaves, o: LeafPaint): Prop {
   return out;
 }
 
+/** A finished model somewhere else, or another size. What its paint works out from the height is worked out afresh, so leave out `fade` where that would be wrong. */
+export const moved = (p: Prop, by: V3, s = 1, fade = false): Prop => p.map((q) => part(xf(q.poly, { p: by, s }), { ...q.paint, ...(Array.isArray(q.paint.round) ? { round: add(by, q.paint.round as unknown as V3, s) } : {}), ...(fade ? {} : { fade: undefined }) }));
+
 /** Sway that begins at a height and grows with it. */
 export const above = (y0: number, k: number) => (_x: number, y: number): number => Math.max(0, y - y0) * k;
 /** The wind in what stands on the ground: grass, ferns, flowers. */
