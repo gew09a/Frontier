@@ -5,7 +5,11 @@ import { createEnemy } from './entities.ts';
 import { takeOut } from './faults.ts';
 import { addEntity, emitAt, removeEntity, type SpawnSlot, type Zone } from './zone.ts';
 
+/** A continent has thousands of slots, and nobody waits for a wolf to the twentieth of a second. */
+const LAND_EVERY_TICKS = 4;
+
 export function runSpawner(zone: Zone): void {
+  if (zone.life && zone.tick % LAND_EVERY_TICKS !== 0) return;
   for (const slot of zone.slots) {
     if (slot.entityId !== null || zone.now < slot.respawnAt || (zone.living && !mayAppear(zone, slot))) continue;
     try { fillSlot(zone, slot); } catch (err) {
@@ -32,4 +36,5 @@ export function resetEnemies(zone: Zone): void {
   zone.telegraphs = [];
   zone.impacts = [];
   for (const slot of zone.slots) { slot.entityId = null; slot.respawnAt = 0; }
+  zone.life?.graves.clear();
 }

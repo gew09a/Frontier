@@ -1,7 +1,8 @@
 import { NODES, STRONGHOLD_NAMES, TIER_NAMES } from '@frontier/shared';
 import type { GameDebug } from './types.ts';
 
-export interface DebugOverlay { toggle(): void }
+/** `toggle` says whether it is shown now. */
+export interface DebugOverlay { toggle(): boolean }
 
 const REFRESH_MS = 200;
 const cm = (m: number) => `${(m * 100).toFixed(2)} cm`;
@@ -52,9 +53,10 @@ export function createDebugOverlay(root: HTMLElement, debug: GameDebug): DebugOv
     toggle() {
       el.hidden = !el.hidden;
       clearInterval(timer);
-      if (el.hidden) return;
+      if (el.hidden) return false;
       refresh();
       timer = window.setInterval(refresh, REFRESH_MS);
+      return true;
     },
   };
 }

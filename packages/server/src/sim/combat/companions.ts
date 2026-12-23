@@ -98,8 +98,12 @@ const cmd: MoveCommand = { seq: 0, mx: 0, mz: 0, yaw: 0, jump: false };
 
 export function runCompanions(zone: Zone): void {
   // Came through a gate, or back into the world: the hound is right behind.
-  for (const p of zone.players.values()) if (p.hound && !houndOf(zone, p) && p.state !== 'dead') { p.self.pet = null; callHound(zone, p); }
-  if (zone.companions.size > 0) forEach(zone, zone.npcs, 'following', follow);
+  for (const p of zone.players.values()) if (p.hound && p.mount === null && !houndOf(zone, p) && p.state !== 'dead') { p.self.pet = null; callHound(zone, p); }
+  if (zone.companions.size === 0) return;
+  // Those few, not everybody who lives in a land.
+  const all = new Map<number, NpcEntity>();
+  for (const id of zone.companions) { const e = zone.npcs.get(id); if (e) all.set(id, e); }
+  forEach(zone, all, 'following', follow);
 }
 
 function follow(zone: Zone, e: NpcEntity): void {
@@ -107,6 +111,8 @@ function follow(zone: Zone, e: NpcEntity): void {
   if (!pack) return;
   const p = zone.players.get(pack.owner);
   if (!p || zone.now >= pack.until || (pack.until === Infinity && p.self.pet !== e.id)) { leave(zone, e.id); return; }
+  // No room for a dog in the saddle. It is there again when its owner has both feet on the ground.
+  if (p.mount !== null) { if (p.self.pet === e.id) p.self.pet = null; leave(zone, e.id); return; }
   e.level = p.level;
   const foe = prey(zone, p), m = e.move;
   e.state = foe ? 'combat' : 'idle';

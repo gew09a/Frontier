@@ -85,7 +85,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     get cast() { return cast; }, queued: null as string | null,
     build: null as Build | null, bar: [],
     ability(id: string) { return state.build && resolveAbility(id, state.build, empowering(id, state.me.auras.map((a) => a.id))); },
-    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], bank: null, currentNode: null, interactId: null, tales: { log: [], done: new Set() }, area: null, seen: new Set(), shop: null, trainer: null,
+    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], bank: null, currentNode: null, interactId: null, tales: { log: [], done: new Set() }, area: null, seen: new Set(), ways: new Set(), shop: null, trainer: null,
   } as unknown as Fake['state'];
 
   const finish = (completed: boolean) => {
@@ -105,7 +105,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     bus.emit({ e: 'local:inventory' });
   };
   const intents: Intents = {
-    service() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {},
+    service() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {}, way() {}, fly() {},
     useSlot(slot) { const x = state.bar[slot]; if (!x) return; if (x in ABILITIES) intents.castAbility(x); else bus.emit({ e: 'local:useGood', entry: x }); },
     setBar(bar) { state.self.bar = bar; (state as { bar: typeof bar }).bar = bar; bus.emit({ e: 'local:bar' }); },
     learnTalents(t) { setTimeout(() => { learn(t); bus.emit({ e: 'local:build' }); bus.emit({ e: 'local:bar' }); }, 60); },
