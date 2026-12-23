@@ -15,7 +15,7 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
     text: 'I followed the carriage. In my slippers, with a ladle. West over the river, up to the old priory, and there\'s forty carriages in the grass, and not one lit. Good families. I could\'ve told you who by their horses.\n\nThey go in with a lamp burning, and come out without it. I got as far as the wall. I didn\'t like how nice it smelled.\n\nYou go in. Stand in the garth, where the well was, and look about. There\'s lamps lying everywhere, and there\'s something tied on them. Read me three. Then take it to Noll Ember, he does the street lamps. If anyone knows about lamps, it\'s Noll.',
     wait: 'Don\'t let them give you anything to eat. That\'s not superstition. It\'s only that I know the caterer.',
     done: 'Let\'s see them. That\'s a good lamp. That\'s Fairlight\'s best, that is, there\'s weeks in that. You couldn\'t get tallow to hold so much as a headache. Who\'d put out a lamp with weeks in it?\n\nThere\'s writing. "The gate." "Her face when I told her." "Edmund."\n\nIt\'s not the lamp they\'re putting out, is it? They\'ve only used the lamp to hold it by.',
-    goals: [explore('cloister', 'The garth of the old priory', { at: by('cloister', 'se', 55, { want: 'flat', within: 40 }), r: 30 }), use('dead_lamp', 3, 'Tags read', 'cloister'), see('Take the tags to Noll Ember')], pay: { gear: ['neck', 'trinket'] },
+    goals: [[explore('cloister', 'The garth of the old priory', { at: by('cloister', 'se', 55, { want: 'flat', within: 40 }), r: 30 })], [use('dead_lamp', 3, 'Tags read', 'cloister'), see('Take the tags to Noll Ember')]], pay: { gear: ['neck', 'trinket'] },
   },
   tapers: {
     level: 21, name: 'Good Evening', giver: 'noll', after: ['three_nights'],
