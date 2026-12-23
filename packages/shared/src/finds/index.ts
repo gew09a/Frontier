@@ -1,10 +1,10 @@
 export * from './types.ts';
 export * from './kinds.ts';
 export * from './footprints.ts';
-export { SPOTS } from './spots.ts';
+export { NUMBERED, SPOTS } from './spots.ts';
 export * from './defs.ts';
 export * from './rules.ts';
 export * from './ground.ts';
-export { COMPANY, clearingOf, dressOf, findCell, outOf, piecesAt, standOf, type FindCell, seatOf } from './pieces.ts';
+export { COMPANY, clearingOf, dressOf, findCell, outOf, piecesAt, standOf, type FindCell, LOOSE, misfitOf, seatOf, sitsWell } from './pieces.ts';
 export { FIND_ENEMIES, RARE_MS } from './beasts.ts';
 export { LORE } from './lore/index.ts';
