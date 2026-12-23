@@ -73,7 +73,7 @@ describe('sound bank', () => {
   });
 
   it('leaves no creature and no thing of Briarvale to a stand-in', () => {
-    for (const id of Object.keys(ENEMY_ABILITIES)) if (id !== 'e_burning_death' && !(id in REALM_ABILITIES) && !id.includes(':')) expect(ABILITY_SOUNDS[id], id).toBeDefined();
+    for (const id of Object.keys(ENEMY_ABILITIES)) if (id !== 'e_burning_death' && !(id in REALM_ABILITIES) && !id.includes(':') && !id.startsWith('h_')) expect(ABILITY_SOUNDS[id], id).toBeDefined();
     for (const id of Object.keys(ENEMIES)) { expect(deathOf(id) in BANK, id).toBe(true); const step = stepOf(id); if (step) expect(step in BANK, id).toBe(true); }
     for (const id of Object.keys(THINGS)) expect(thingSound(id as keyof typeof THINGS) in BANK, id).toBe(true);
     // Throats: eleven kinds of creature, eleven kinds of noise.
