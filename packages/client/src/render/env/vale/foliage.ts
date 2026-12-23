@@ -77,21 +77,21 @@ const A = 'vec4 ca = texture2D( uCoverA, uv ), cb = texture2D( uCoverB, uv ), cc
 
 const KINDS: readonly CoverKind[] = [
   {
-    name: 'vale-grass', prop: grassTuft(3, 0.46, 4), count: 3600, tile: 62, scale: [0.75, 1.6],
+    name: 'vale-grass', prop: grassTuft(3, 0.46, 4), count: 4800, tile: 62, scale: [0.8, 1.8],
     live: `${A} alive = step( r, gc.a * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) ) );`,
     // Dead and pale among the graves, long and dark under the oaks.
-    tint: 'vec3 g = mix( gc.rgb * 1.28, vec3( 0.25, 0.225, 0.11 ), 0.30 * cb.a ); g = mix( g, vec3( 0.24, 0.23, 0.18 ), cb.r * 0.6 ); vColor.rgb = color.rgb * g * ( 0.9 + 0.32 * h1( b ) );',
+    tint: 'vec3 g = mix( gc.rgb * 1.36, vec3( 0.34, 0.38, 0.13 ), 0.30 * cb.a ); g = mix( g, vec3( 0.24, 0.23, 0.18 ), cb.r * 0.6 ); vColor.rgb = color.rgb * g * ( 0.9 + 0.32 * h1( b ) );',
   },
   {
     // Rank grass where nobody mows: between the fields, under the trees, along every wall.
-    name: 'tussock', prop: tussock(0.62, 0.85, 9, 0.32), count: 900, tile: 62, scale: [0.65, 1.7],
+    name: 'tussock', prop: tussock(0.62, 0.85, 9, 0.32), count: 1700, tile: 62, scale: [0.65, 1.75],
     live: `${A} alive = step( r * 0.7 + 0.12, gc.a * ( 0.25 + n1( b * 0.11 + 13.0 ) ) ) * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) );`,
-    tint: 'vec3 g = mix( gc.rgb * 1.45, vec3( 0.30, 0.255, 0.135 ), 0.25 + 0.5 * n1( b * 0.2 ) ); g = mix( g, vec3( 0.27, 0.255, 0.20 ), cb.r * 0.6 ); vColor.rgb = color.rgb * g * ( 0.85 + 0.35 * h1( b ) );',
+    tint: 'vec3 g = mix( gc.rgb * 1.5, vec3( 0.52, 0.47, 0.20 ), 0.10 + 0.5 * smoothstep( 0.45, 0.9, n1( b * 0.2 ) ) ); g = mix( g, vec3( 0.27, 0.255, 0.20 ), cb.r * 0.6 ); vColor.rgb = color.rgb * g * ( 0.85 + 0.35 * h1( b ) );',
   },
   {
-    name: 'vale-flower', prop: flower(9, '#ffffff'), count: 240, tile: 62, scale: [0.85, 1.45],
-    live: `${A} alive = step( 0.47, n1( b * 0.13 + 50.0 ) ) * step( r, cb.a ) * step( 0.25, gc.a );`,
-    tint: 'float q = n1( b * 0.06 + 9.0 ), s = h1( b + 3.0 ); vec3 pet = q < 0.5 ? vec3( 0.55, 0.53, 0.47 ) : q < 0.68 ? vec3( 0.42, 0.09, 0.07 ) : vec3( 0.27, 0.27, 0.42 ); pet = s > 0.86 ? vec3( 0.55, 0.53, 0.47 ) : pet; vColor.rgb = color.g > 0.8 ? color.rgb * pet : color.rgb;',
+    name: 'vale-flower', prop: flower(9, '#ffffff'), count: 900, tile: 62, scale: [0.95, 1.75],
+    live: `${A} alive = step( 0.44, n1( b * 0.10 + 50.0 ) ) * step( r, cb.a + 0.15 * ca.g ) * step( 0.25, gc.a );`,
+    tint: 'float q = n1( b * 0.06 + 9.0 ), s = h1( b + 3.0 ); vec3 pet = q < 0.32 ? vec3( 0.95, 0.93, 0.84 ) : q < 0.52 ? vec3( 0.98, 0.74, 0.14 ) : q < 0.66 ? vec3( 0.86, 0.14, 0.09 ) : vec3( 0.34, 0.40, 0.92 ); pet = s > 0.84 ? vec3( 0.95, 0.93, 0.84 ) : s < 0.08 ? vec3( 0.90, 0.48, 0.66 ) : pet; vColor.rgb = color.g > 0.8 ? color.rgb * pet : color.rgb;',
   },
   {
     name: 'vale-pebble', prop: pebble(5), count: 320, tile: 62, scale: [0.6, 2.4],
@@ -101,29 +101,29 @@ const KINDS: readonly CoverKind[] = [
   {
     name: 'wheat', prop: tussock(0.98, 0.95, 4, 0.5, 0.8), count: 2600, tile: 52, scale: [0.9, 1.3],
     live: `${A} alive = step( 0.3 + r * 0.3, ca.r );`,
-    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.45, 0.305, 0.105 ), vec3( 0.68, 0.49, 0.19 ), n1( b * 0.23 ) ) * ( 0.88 + 0.26 * h1( b ) );',
+    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.60, 0.42, 0.14 ), vec3( 0.86, 0.64, 0.25 ), n1( b * 0.23 ) ) * ( 0.88 + 0.26 * h1( b ) );',
   },
   {
     name: 'fern', prop: fern(), count: 620, tile: 62, scale: [0.7, 1.7],
     live: `${A} alive = step( 0.42 + r * 0.4, ca.g * ( 0.55 + 0.75 * n1( b * 0.15 ) ) );`,
-    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.062, 0.095, 0.040 ), vec3( 0.150, 0.150, 0.055 ), h1( b ) );',
+    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.120, 0.190, 0.062 ), vec3( 0.270, 0.300, 0.090 ), h1( b ) );',
   },
   {
     // Knee deep under the old trees, and rust red by now.
-    name: 'bracken', prop: bracken(), count: 420, tile: 62, scale: [0.7, 1.35],
+    name: 'bracken', prop: bracken(), count: 520, tile: 62, scale: [0.5, 1.05],
     live: `${A} alive = step( 0.5 + r * 0.35, max( ca.g, cc.r * 0.95 ) * ( 0.35 + 1.0 * n1( b * 0.09 + 60.0 ) ) );`,
-    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.085, 0.120, 0.045 ), vec3( 0.215, 0.130, 0.055 ), smoothstep( 0.35, 0.8, n1( b * 0.11 + 4.0 ) * 0.7 + h1( b ) * 0.4 ) );',
+    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.130, 0.230, 0.070 ), vec3( 0.430, 0.250, 0.080 ), smoothstep( 0.62, 0.95, n1( b * 0.11 + 4.0 ) * 0.75 + h1( b ) * 0.35 ) );',
   },
   {
     name: 'heather', prop: tussock(0.46, 0.8, 27, 0.12, 0.8), count: 1500, tile: 62, scale: [0.7, 1.5],
     live: `${A} alive = step( 0.35 + r * 0.45, cc.g * ( 0.35 + 0.95 * n1( b * 0.13 + 81.0 ) ) );`,
-    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.165, 0.095, 0.135 ), vec3( 0.330, 0.200, 0.275 ), h1( b ) * 0.6 + 0.4 * n1( b * 0.3 ) );',
+    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.270, 0.130, 0.220 ), vec3( 0.560, 0.300, 0.450 ), h1( b ) * 0.6 + 0.4 * n1( b * 0.3 ) );',
   },
   {
     // Bleached grass of the moor, long enough to lie down in the wind.
     name: 'moorgrass', prop: tussock(0.8, 0.9, 33, 0.5), count: 900, tile: 62, scale: [0.7, 1.5],
     live: `${A} alive = step( 0.4 + r * 0.4, cc.g * ( 1.15 - 0.8 * n1( b * 0.13 + 81.0 ) ) );`,
-    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.250, 0.205, 0.120 ), vec3( 0.420, 0.355, 0.215 ), h1( b ) );',
+    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.400, 0.330, 0.180 ), vec3( 0.640, 0.540, 0.310 ), h1( b ) );',
   },
   {
     name: 'mushroom', prop: mushrooms('#ffffff', 0), count: 150, tile: 62, scale: [0.9, 2.1],
@@ -133,7 +133,7 @@ const KINDS: readonly CoverKind[] = [
   {
     name: 'reeds', prop: reeds(), count: 1100, tile: 62, scale: [0.7, 1.35],
     live: `${A} float hy = hgt( b ); alive = step( 0.6, ca.a ) * step( -0.62, hy ) * step( hy, 0.42 ) * step( 0.42 + 0.2 * r, n1( b * 0.12 + 20.0 ) );`,
-    tint: 'if ( color.g > 0.35 ) vColor.rgb = color.rgb * mix( vec3( 0.125, 0.135, 0.062 ), vec3( 0.245, 0.215, 0.105 ), h1( b ) );',
+    tint: 'if ( color.g > 0.35 ) vColor.rgb = color.rgb * mix( vec3( 0.200, 0.250, 0.090 ), vec3( 0.400, 0.370, 0.160 ), h1( b ) );',
   },
   {
     name: 'glowcap', prop: mushrooms('#8aa6d8', 0.7), count: 170, tile: 62, scale: [0.9, 2.4],

@@ -49,7 +49,7 @@ function pinned(px0: number, pz0: number): Float64Array {
 
 /** Ground flattened for people to camp and fight on: middle, how far at least, how gently it runs out, how high. The town and the castle have outlines of their own. */
 const SITES: readonly (readonly [x: number, z: number, r: number, soft: number, y: number])[] = [
-  [AREAS.northwatch.x, AREAS.northwatch.z, 27, 13, 24], [-152, 186, 40, 30, 5], [116, 190, 18, 14, 13.4], [170, 72, 20, 14, 1.9], [168, 40, 13, 10, 2], [166, 18, 10, 10, 2.7], [182, 98, 11, 9, 2],
+  [AREAS.northwatch.x, AREAS.northwatch.z, 21, 13, 24], [-14, -99, 14, 12, 24.2], [44, -101, 13, 12, 24.4], [-152, 186, 40, 30, 5], [116, 190, 18, 14, 13.4], [170, 72, 20, 14, 1.9], [168, 40, 13, 10, 2], [166, 18, 10, 10, 2.7], [182, 98, 11, 9, 2],
   // The mill on its hill, and the oak on its own.
   [-112, 177, 9, 19, 11.6], [152, 238, 15, 16, 17.2], [198, 238, 13, 13, 20.8], [172, 266, 9, 9, 18.6], [240, 194, 20, 14, 22], [-98, 126, 9, 12, 6.4],
   // Where the north road's village was: a shelf on either side, a little above the road.
