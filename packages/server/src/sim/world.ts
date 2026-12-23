@@ -10,6 +10,7 @@ import { claimRewards } from '../world/siegeRewards.ts';
 import { canLeave } from '../world/reach.ts';
 import { linkAldermark, settleAldermark } from '../world/aldermark/settle.ts';
 import { addStones } from '../world/journeys.ts';
+import { settleTowns } from '../world/settlements/run.ts';
 import { settleVale } from '../world/vale/folk.ts';
 import { beginInVale, refreshKnown } from '../world/vale/training.ts';
 import type { WorldSnapshot, WorldStore } from '../world/types.ts';
@@ -35,6 +36,8 @@ export interface WorldOptions {
   dayMs?: number;
   store?: WorldStore;
   snapshot?: WorldSnapshot | null;
+  /** Settlements of the continent are raided from time to time. Off unless somebody wants it. */
+  raids?: boolean;
 }
 
 const DAY_MS = 3_600_000;
@@ -56,7 +59,10 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   const vale = zones.get('briarvale');
   if (vale) settleVale(vale);
   const land = zones.get('continent');
-  if (land) settleAldermark(land);
+  if (land) {
+    settleAldermark(land);
+    settleTowns(land, { store: o.store, snapshot: o.snapshot, living, raids: o.raids ?? false, zones: () => zones.values() });
+  }
   // Whoever starts on the training ground stays there: the bare sandbox is exactly that.
   if (startZone !== sandbox) { addStones(zones); linkAldermark(zones); }
   return { zones, tick: 0, now, startZone, living };

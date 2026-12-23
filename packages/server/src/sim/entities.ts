@@ -7,6 +7,7 @@ import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
 import { NEUTRAL_MODS, type ActiveAura, type EnemyCast, type PlayerCast, type QueuedCast } from './combat/model.ts';
 import { createPlayerControl, type PlayerControl } from './control.ts';
 import { EMPTY_QUESTS, type QuestLogState } from '../world/types.ts';
+import type { TownRole } from '../world/settlements/people.ts';
 import { NO_TALES, type TaleLog } from '../world/vale/tales.ts';
 import type { OpenShop } from '../world/vale/trade.ts';
 import { createTrail, type Trail } from './trail.ts';
@@ -174,6 +175,8 @@ export interface NpcEntity extends EntityBase {
   to: Journey | null;
   /** Waystones of the continent: which site this one stands at. */
   way: string | null;
+  /** Settlements: whose they are, and what they are there for (see world/settlements/people.ts). */
+  town: TownRole | null;
   casting: null;
 }
 
@@ -222,7 +225,7 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
 export function createNpc(id: number, role: InteractableId | SceneryId, name: string, node: NodeId | null, x: number, z: number, yaw: number, world: CollisionWorld, o: Partial<Pick<NpcEntity, 'person' | 'thing' | 'to' | 'way'>> & { body?: string } = {}): NpcEntity {
   const kind = role === 'person' || o.body !== undefined || role === 'elder' || role === 'merchant' || role === 'guard' || role === 'villager' ? 'npc' : 'object';
   return {
-    kind, role, node, person: o.person ?? null, thing: o.thing ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0 }, radius: 0.5,
+    kind, role, node, person: o.person ?? null, thing: o.thing ?? null, backAt: 0, to: o.to ?? null, way: o.way ?? null, town: null, id, name, level: 1, hp: 100, stats: { maxHp: 100, power: 0, armor: 0, crit: 0 }, radius: 0.5,
     move: createMoveState(x, z, yaw, world), ...freshCombatState(), casting: null, wire: blankWire(id, kind, o.body ?? o.person?.look ?? o.thing?.id ?? role),
   };
 }

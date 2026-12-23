@@ -135,8 +135,8 @@ export function boonsAt(zone: Zone, x: number, z: number): Boons {
   return boonsOf(t.s.policy);
 }
 /** Back from the dead: at home if there is one, else the nearest settlement with a stone, else what the land offers. Null: nothing of ours is near enough. */
-export function wakeUpAt(w: Towns, p: PlayerEntity, x: number, z: number, else_: number): { x: number; z: number; yaw: number } | null {
-  const home = folkOf(w, p).home, h = home === null ? undefined : w.all.get(home), REACH = 1_800;
+export function wakeUpAt(w: Towns, home: string | null, x: number, z: number, else_: number): { x: number; z: number; yaw: number } | null {
+  const h = home === null ? undefined : w.all.get(home), REACH = 1_800;
   let best: Town | null = h && h.s.stage >= 3 && Math.hypot(h.s.x - x, h.s.z - z) < REACH ? h : null, d = best ? 0 : else_;
   if (!best) for (const t of w.all.values()) { const q = Math.hypot(t.s.x - x, t.s.z - z); if (t.s.stage >= 3 && q < d) { d = q; best = t; } }
   return best ? { ...wakeOf(best), yaw: 0 } : null;

@@ -3,6 +3,7 @@ import type { Attacker } from '../sim/combat/model.ts';
 import type { Entity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
 import { cry, type LivingWorld } from './living.ts';
+import { boonsAt } from './settlements/counter.ts';
 import type { ModifierRecord } from './types.ts';
 
 /** Temporary effects on one node or on the whole frontier. They end by the game clock. */
@@ -34,6 +35,7 @@ export function nodeXpMult(w: LivingWorld, id: NodeId): number {
 
 /** What players' blows are worth against someone standing on enemy ground. Asked for every hit. */
 export function strikeMult(zone: Zone, by: Attacker, dst: Entity): number {
+  if (zone.towns && by.kind === 'player' && dst.kind === 'enemy') return boonsAt(zone, dst.move.x, dst.move.z).damage;
   const w = zone.living;
   if (!w || w.war.modifiers.length === 0 || by.kind !== 'player' || dst.kind !== 'enemy') return 1;
   const ground = nodeAt(dst.move.x, dst.move.z);

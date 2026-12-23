@@ -2,6 +2,8 @@ import { performance } from 'node:perf_hooks';
 import { randomUUID } from 'node:crypto';
 import { nodeAt, type NodeId, type NodeState } from '@frontier/shared';
 import type { ContributionRecord, HistoryRecord, ModifierRecord, RewardRecord, SiegeQuestRecord, SiegeRecord, WorldStore } from '../world/types.ts';
+import type { SettlementState } from '@frontier/shared/settlements';
+import type { DeedRecord, FolkRecord } from '../world/settlements/types.ts';
 import { DatabaseUnavailable, reason, type Database } from './database.ts';
 import type { DecisionRecord } from './directives.ts';
 import type { Saver } from './saver.ts';
@@ -75,15 +77,21 @@ interface Pending {
   history: Map<string, HistoryRecord>;
   audits: Map<string, AuditRecord>;
   decisions: Map<string, DecisionRecord>;
+  towns: Map<string, SettlementState>;
+  /** Settlements that are no more. */
+  gone: Set<string>;
+  deeds: Map<string, DeedRecord>;
+  folk: Map<string, FolkRecord>;
 }
 const nothing = (clock: Pick<Pending, 'day' | 'clockMs' | 'dayMs'>): Pending => ({
   day: clock.day, clockMs: clock.clockMs, dayMs: clock.dayMs, nodes: new Map(), sieges: new Map(), siegeQuests: new Map(), contributions: new Map(), modifiers: undefined, rewards: new Map(), history: new Map(), audits: new Map(), decisions: new Map(),
+  towns: new Map(), gone: new Set(), deeds: new Map(), folk: new Map(),
 });
 const newest = <K, V>(older: Map<K, V>, newer: Map<K, V>): Map<K, V> => new Map([...older, ...newer]);
 const merge = (older: Pending, newer: Pending): Pending => ({
   day: newer.day, clockMs: newer.clockMs, dayMs: newer.dayMs, nodes: newest(older.nodes, newer.nodes), sieges: newest(older.sieges, newer.sieges), siegeQuests: newest(older.siegeQuests, newer.siegeQuests),
   contributions: newest(older.contributions, newer.contributions), modifiers: newer.modifiers ?? older.modifiers, rewards: newest(older.rewards, newer.rewards), history: newest(older.history, newer.history), audits: newest(older.audits, newer.audits),
-  decisions: newest(older.decisions, newer.decisions),
+  decisions: newest(older.decisions, newer.decisions), towns: newest(older.towns, newer.towns), gone: new Set([...older.gone, ...newer.gone]), deeds: newest(older.deeds, newer.deeds), folk: newest(older.folk, newer.folk),
 });
 
 export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs = FLUSH_COUNTERS_MS }: WorldSaverOptions): WorldSaver {
@@ -177,7 +185,8 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
       const r = await rows.save({
         lease, version: ++version, day: change.day, clockMs: change.clockMs, dayMs: change.dayMs, nodes: [...change.nodes.values()], sieges: [...change.sieges.values()], siegeQuests: [...change.siegeQuests.values()],
         contributions: [...change.contributions.values()], modifiers: change.modifiers, rewards: [...change.rewards.values()], history: [...change.history.values()], audits: [...change.audits.values()],
-        decisions: [...change.decisions.values()], online: [...saver.players].length, characters: claim.saves,
+        decisions: [...change.decisions.values()], settlements: { gone: [...change.gone], towns: [...change.towns.values()].filter((s) => !change.gone.has(s.id)), deeds: [...change.deeds.values()].filter((d) => !change.gone.has(d.town)), folk: [...change.folk.values()] },
+        online: [...saver.players].length, characters: claim.saves,
       });
       if (!r.world) {
         loseWorld();
@@ -195,7 +204,7 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
       const newer = pending as Pending | null;
       pending = newer ? merge(change, newer) : change;
       const down = err instanceof DatabaseUnavailable;
-      if (!down) log(`refused world: ${JSON.stringify([...change.nodes.values(), ...change.sieges.values()])}`);
+      if (!down) log(`refused world: ${JSON.stringify([...change.nodes.values(), ...change.sieges.values(), ...change.towns.values()])}`);
       for (const w of waiters.splice(0)) w.reject(new DatabaseUnavailable('the world is waiting for the database'));
       claim.done({ failed: err as Error, then: down ? 'later' : 'alone' });
       fail(err, 'the world');
@@ -271,6 +280,17 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
       captured++;
       for (const e of expecting.splice(0)) waiters.push({ upTo: captured, ...e });
       for (const r of change.rewards ?? []) { now.rewards.set(r.id, r); owed.set(r.characterId, captured); }
+      pending = pending ? merge(pending, now) : now;
+      if (characters.length > 0) saver.link(characters);
+    },
+    saveTowns(change, characters = []) {
+      if (lost) return;
+      const now = nothing(clock);
+      for (const s of change.towns) now.towns.set(s.id, s);
+      for (const id of change.gone) now.gone.add(id);
+      for (const d of change.deeds) now.deeds.set(`${d.town}${SEP}${d.characterId}`, d);
+      for (const f of change.folk) now.folk.set(f.characterId, f);
+      captured++;
       pending = pending ? merge(pending, now) : now;
       if (characters.length > 0) saver.link(characters);
     },

@@ -3,6 +3,7 @@ import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import { teleportPlayer } from '../teleport.ts';
 import { onEnemyDied, onPlayerDied } from '../../world/events.ts';
 import { dismount } from '../../world/riding.ts';
+import { homeOf } from '../../world/settlements/towns.ts';
 import { respawnPoint } from '../spawnPoint.ts';
 import { emitAt, removeEntity, type Zone } from '../zone.ts';
 import { applyAura } from './auras.ts';
@@ -67,7 +68,7 @@ function enemyDied(zone: Zone, e: EnemyEntity): void {
 /** Player pressed "respawn": back at the nearest safe waystone, whole, briefly untouchable. Nothing is lost. */
 export function respawn(zone: Zone, p: PlayerEntity): void {
   if (p.state !== 'dead') return;
-  const at = respawnPoint(zone, p.move.x, p.move.z, p.id % 8, p.ways);
+  const at = respawnPoint(zone, p.move.x, p.move.z, p.id % 8, p.ways, homeOf(zone, p));
   p.state = 'idle';
   p.hp = p.stats.maxHp;
   p.target = null;

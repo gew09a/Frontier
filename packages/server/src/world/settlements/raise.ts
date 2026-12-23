@@ -1,7 +1,8 @@
 import { performance } from 'node:perf_hooks';
-import { layoutKey, layoutWithin, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
+import { fitBuildings, layoutKey, layoutWithin, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
 import { buildOn } from '../../sim/building.ts';
 import { setSafe, type SafeCircle } from '../../sim/safe.ts';
+import { touch } from './towns.ts';
 import type { Town, Towns } from './types.ts';
 
 /**
@@ -34,6 +35,10 @@ export function raiseNow(w: Towns, t: Town): void { if (t.builtKey !== layoutKey
 
 function raise(w: Towns, t: Town, layout: TownLayout): void {
   const { zone } = w, { s } = t;
+  // The plan may be a newer one than the one it was built by: what has lost its ground closes. Told with the next news.
+  const shut = s.built.filter((b) => b.shut).length;
+  if (t.layout === null && s.stage >= 3) fitBuildings(s);
+  if (s.built.filter((b) => b.shut).length !== shut) { touch(w, t); return; }
   t.layout = layout.stage > 0 ? layout : null;
   t.builtKey = layoutKey(s);
   const old = t.safe, r = s.stage < 2 ? 9 : Math.max(16, layout.radius + 6), safe: SafeCircle | null = s.stage < 1 ? null : { node: null, x: layout.plan.centre.x, z: layout.plan.centre.z, r, town: s.stage >= 3 };

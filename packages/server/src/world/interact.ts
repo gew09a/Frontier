@@ -7,6 +7,7 @@ import { addProgress, dropCrate, findQuest } from './questLog.ts';
 import { burnEngine } from './siegeArmy.ts';
 import { completeQuest, elderBusiness, inReach, sendOffers } from './questGiver.ts';
 import { askStone } from './aldermark/ways.ts';
+import { townMeta, townTalk } from './settlements/counter.ts';
 import type { QuestEntry } from './types.ts';
 import { canWorkOn, finishThing, servicesOf, talkTo, workOn } from './vale/talk.ts';
 import { taleMark } from './vale/tales.ts';
@@ -35,6 +36,7 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
   const e = zone.npcs.get(id);
   if (!e || p.state === 'dead') return;
   if (!inReach(p, e)) return refuse(p, 'Too far away.');
+  if (e.town) return townTalk(zone, p, e);
   const w = zone.living;
   switch (e.role) {
     case 'elder': if (w) sendOffers(w, p, e); return;
@@ -133,6 +135,7 @@ function intern(use: InteractMeta['use'], ms = 0, quest: InteractMeta['quest'] =
 const NOTHING = intern(null), TALK = intern('talk'), WAYSTONE = intern('travel', 0, null, { prompt: 'Lay a hand on the waystone' });
 
 export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> {
+  if (e.town) return townMeta(zone, p, e);
   switch (e.role) {
     case 'elder': return intern('talk', 0, zone.living && e.node ? elderBusiness(zone.living, p, e.node) : null);
     case 'supply_crate': return questForCrate(p, e) ? intern('take', WORLD_ABILITIES.use_crate.castMs) : intern(null);

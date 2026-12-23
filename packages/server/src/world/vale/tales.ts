@@ -5,6 +5,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import { grantXp } from '../../sim/combat/progression.ts';
+import { onActivity } from '../settlements/towns.ts';
 import type { EnemyEntity, PlayerEntity } from '../../sim/entities.ts';
 import { forEach } from '../../sim/faults.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
@@ -123,6 +124,7 @@ export function finishTale(zone: Zone, p: PlayerEntity, who: PersonId, id: strin
   emitAt(zone, { e: 'loot', items: item ? [item] : [], coins, ...(goods ? { goods } : {}), from: 'quest' }, p.move.x, p.move.z, p.id);
   sendInventory(p);
   grantXp(zone, p, xp, 'quest');
+  onActivity(zone, p, 'quest');
   return true;
 }
 

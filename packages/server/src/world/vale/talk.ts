@@ -7,6 +7,7 @@ import { emitAt, type Zone } from '../../sim/zone.ts';
 import { inReach } from '../questGiver.ts';
 import { personInReach } from './reach.ts';
 import { abandonTale, acceptTale, creditThing, findTale, finishTale, taleForThing, talesAt } from './tales.ts';
+import { restAura } from '../settlements/counter.ts';
 import { closeShop, openShop } from './trade.ts';
 
 /** Talking to somebody with a name, asking them for something, and working on things that tales need. */
@@ -51,7 +52,7 @@ export function serve(zone: Zone, p: PlayerEntity, npc: number, what: Service): 
     case 'train': p.trainerOpen = e.id; p.outbox.push({ t: 'trainer', npc: e.id, open: true }); return;
     case 'rest':
       if (p.self.combat) return refuse(p, 'Come back when nobody is chasing you.');
-      applyAura(zone, p, 'rested', snapshotAttacker(p), zone.now);
+      applyAura(zone, p, restAura(zone, p, e), snapshotAttacker(p), zone.now);
       p.hp = p.stats.maxHp;
       p.outbox.push({ t: 'notice', text: 'You sleep like a stone. Experience from kills is increased for a while.', kind: 'info' });
       return;

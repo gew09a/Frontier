@@ -1,5 +1,6 @@
 import { GEAR_SLOTS, MAX_LEVEL, applyXp, playerStats, xpForKill, xpToNext, type ItemStats } from '@frontier/shared';
 import type { EnemyEntity, PlayerEntity } from '../entities.ts';
+import { boonsAt } from '../../world/settlements/counter.ts';
 import { refreshKnown } from '../../world/vale/training.ts';
 import { emitAt, type Zone } from '../zone.ts';
 
@@ -37,8 +38,9 @@ export function setLevel(zone: Zone, p: PlayerEntity, level: number): void {
 }
 
 export function grantKillXp(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
+  const lore = earners.length > 0 ? boonsAt(zone, e.move.x, e.move.z).xp : 1;
   for (const p of earners) {
     const rested = p.activeAuras.reduce((k, a) => k * (a.def.xpMult ?? 1), 1);
-    grantXp(zone, p, Math.round(xpForKill(e.def.xp, e.level, p.level, earners.length) * rested), 'kill');
+    grantXp(zone, p, Math.round(xpForKill(e.def.xp, e.level, p.level, earners.length) * rested * lore), 'kill');
   }
 }

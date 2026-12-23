@@ -1,4 +1,5 @@
 import type { Country, Deed, Seat, SettlementState, Stage, TaskProgress, TownLayout } from '@frontier/shared/settlements';
+import type { PlayerEntity } from '../../sim/entities.ts';
 import type { SafeCircle } from '../../sim/safe.ts';
 import type { Zone } from '../../sim/zone.ts';
 
@@ -31,7 +32,7 @@ export interface Town {
   /** Runs while raiders are about. */
   raid: Raid | null;
 }
-export interface Raid { until: number; ids: Set<number>; from: { x: number; z: number }; level: number; size: number; left: number; nextAt: number }
+export interface Raid { until: number; /** Those that are still about. */ ids: Set<number>; path: readonly { x: number; z: number }[]; level: number; /** Per wave, and how many waves are still to come. */ size: number; left: number; nextAt: number; came: number; killed: number }
 
 export interface Towns {
   zone: Zone;
@@ -48,6 +49,10 @@ export interface Towns {
   save: (change: TownChange, characters: readonly string[]) => void;
   /** News for everybody, wherever they are. */
   cry: (text: string) => void;
+  /** Players of all zones: a steward who is away in the frontier is not absent. Null: only those here are known. */
+  everybody: (() => Iterable<PlayerEntity>) | null;
+  /** Who has been on which ground today, on foot. */
+  trodden: { day: number; by: Map<string, Set<number>> };
   /** Raids come by themselves. Off until somebody wants them. */
   raids: boolean;
   dirty: Set<string>;

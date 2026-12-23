@@ -15,6 +15,7 @@ import { changePurse } from '../world/purse.ts';
 import { setTale } from '../world/vale/tales.ts';
 import { learnAll } from '../world/vale/training.ts';
 import { goTo, hurry } from './placeCommands.ts';
+import { runTownCommand } from './townCommands.ts';
 import { enterScene, runWorldCommand } from './worldCommands.ts';
 
 const note = (p: PlayerEntity, text: string, kind: 'info' | 'error' = 'info'): void => { p.outbox.push({ t: 'notice', text, kind }); };
@@ -29,6 +30,7 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
       return note(p, text.message, text.ok ? 'info' : 'error');
     }
     case 'goto': { const r = goTo(world, p, cmd.to); return note(p, r.text, r.ok ? 'info' : 'error'); }
+    case 'town': { const r = runTownCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'speed': return note(p, hurry(p, cmd.factor).text);
     // Handled where it waits for its step: net/intents.ts.
     case 'fly': return;

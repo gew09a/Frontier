@@ -4,6 +4,7 @@ import {
   townNameLook, worthOf, BUILDINGS, WORK_PER_POINT_MS, ABSENT_DAYS, WARN_ABSENT_DAYS, SHUT_DAYS, TRACKS, isOpen,
   type ActivityKind, type Seat, type SettlementState, type Stage,
 } from '@frontier/shared/settlements';
+import { isActive } from '../../sim/activity.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { Zone } from '../../sim/zone.ts';
 import { EMPTY_FOLK, type DeedRecord, type FolkRecord, type Town, type TownChange, type TownSnapshot, type Towns } from './types.ts';
@@ -15,10 +16,10 @@ import { EMPTY_FOLK, type DeedRecord, type FolkRecord, type Town, type TownChang
 const blank = (s: SettlementState): Town => ({ s, deeds: new Map(), layout: null, builtKey: '', safe: null, told: '', heldAt: -Infinity, raid: null });
 const seatOf = (s: SettlementState): Seat => ({ id: s.id, x: s.x, z: s.z, stage: s.stage, ...(isOpen(s, 'spire') ? { far: true } : {}) });
 
-export interface TownsOptions { snapshot?: TownSnapshot | null; clock?: (() => number) | null; save?: Towns['save']; cry?: Towns['cry']; raids?: boolean }
+export interface TownsOptions { snapshot?: TownSnapshot | null; clock?: (() => number) | null; save?: Towns['save']; cry?: Towns['cry']; raids?: boolean; everybody?: Towns['everybody'] }
 export function createTowns(zone: Zone, o: TownsOptions = {}): Towns {
   const w: Towns = {
-    zone, all: new Map(), folk: new Map(), country: null, seats: new Map(), clockMs: o.snapshot?.clockMs ?? 0, clock: o.clock ?? null, save: o.save ?? (() => {}), cry: o.cry ?? (() => {}), raids: o.raids ?? false,
+    zone, all: new Map(), folk: new Map(), country: null, seats: new Map(), clockMs: o.snapshot?.clockMs ?? 0, clock: o.clock ?? null, save: o.save ?? (() => {}), cry: o.cry ?? (() => {}), raids: o.raids ?? false, everybody: o.everybody ?? null, trodden: { day: -1, by: new Map() },
     dirty: new Set(), gone: new Set(), dirtyDeeds: new Map(), dirtyFolk: new Set(), linked: new Set(), saveSoon: false, tellSoon: true,
     lastAt: zone.now, stepAt: 0, tellAt: 0, saveAt: 0, raidAt: zone.now + 60_000, readers: new Map(),
   };
@@ -33,7 +34,7 @@ export function createTowns(zone: Zone, o: TownsOptions = {}): Towns {
     names.add(name.toLowerCase());
     w.all.set(site.id, blank(newSettlement({ id: site.id, origin: 'site', x: site.x, z: site.z, yaw: site.yaw, region: site.region, name })));
   }
-  for (const t of w.all.values()) { w.seats.set(t.s.id, seatOf(t.s)); if (t.s.stage >= 3) fitBuildings(t.s); }
+  for (const t of w.all.values()) { w.seats.set(t.s.id, seatOf(t.s)); }
   zone.towns = w;
   return w;
 }
@@ -60,6 +61,7 @@ export function folkOf(w: Towns, p: PlayerEntity): FolkRecord {
   const id = idOf(p);
   return w.folk.get(id) ?? EMPTY_FOLK(id);
 }
+export const homeOf = (zone: Zone, p: PlayerEntity): string | null => (zone.towns ? folkOf(zone.towns, p).home : null);
 export function setFolk(w: Towns, f: FolkRecord): void { w.folk.set(f.characterId, f); w.dirtyFolk.add(f.characterId); w.saveSoon = true; }
 /** Characters of the sandbox have no id of their own; they are forgotten with the server anyway. */
 export const idOf = (p: PlayerEntity): string => p.characterId ?? `~${p.id}`;
@@ -85,6 +87,22 @@ export function townHere(w: Towns, x: number, z: number, margin = 10): Town | nu
 export function onActivity(zone: Zone, p: PlayerEntity, kind: ActivityKind, at: { x: number; z: number } = p.move, foe?: number): void {
   const w = zone.towns;
   if (w) giveActivity(w, p, townAt(w, at.x, at.z), worthOf(kind, { level: p.level, ...(foe === undefined ? {} : { foe }) }));
+}
+/** Squares of so many metres; ground somebody has not walked on today counts for whose country it is. */
+const SQUARE_M = 160, MOST_SQUARES = 60;
+/** Once a second: exploring, on foot. */
+export function onExplored(w: Towns): void {
+  const day = today(w);
+  if (w.trodden.day !== day) w.trodden = { day, by: new Map() };
+  for (const p of w.zone.players.values()) {
+    if (p.state === 'dead' || p.mount !== null || !isActive(w.zone, p)) continue;
+    const id = idOf(p), key = Math.floor(p.move.x / SQUARE_M) * 1000 + Math.floor(p.move.z / SQUARE_M);
+    let been = w.trodden.by.get(id);
+    if (!been) { w.trodden.by.set(id, new Set([key])); continue; }
+    if (been.has(key) || been.size >= MOST_SQUARES) continue;
+    been.add(key);
+    giveActivity(w, p, townAt(w, p.move.x, p.move.z), worthOf('explore'));
+  }
 }
 export function giveActivity(w: Towns, p: PlayerEntity, t: Town | null, points: number): void {
   if (!t || !(points > 0)) return;
