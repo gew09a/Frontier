@@ -55,7 +55,7 @@ alter table character_items
   add constraint character_items_worn check ((location = 'gear') = (gear_place is not null)),
   -- The place has to be one the thing can be worn in.
   add constraint character_items_worn_right check (gear_place is null or gear_place = any (case slot when 'finger' then array['finger1', 'finger2'] when 'trinket' then array['trinket1', 'trinket2'] when 'twohand' then array['mainhand'] else array[slot] end)),
-  add constraint character_items_fits check (bag_pos < case location when 'bank' then 80 else 1000 end);
+  add constraint character_items_fits check (bag_pos < case location when 'bank' then 64 else 1000 end);
 create unique index character_items_one_per_gear_place on character_items (character_id, gear_place) where location = 'gear';
 
 -- What had been put away as unreadable stays as it was written, in the old words. It is repaired by hand, if ever.

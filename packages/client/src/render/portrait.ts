@@ -37,7 +37,8 @@ export function createPortrait(canvas: HTMLCanvasElement): Portrait {
   stage.add(sun, sun.target, fire, fire.target, sky, camera);
   let view: Dressed | null = null, who = '', yaw = 0.35, since = 0, height = 2;
 
-  const aim = (): void => { camera.position.set(0, height * 0.56, height * 2.75); camera.lookAt(stage.position.x, height * 0.49, stage.position.z); };
+  /** Head to foot, with room under the feet for the weapons that hang in the frame there. */
+  const aim = (): void => { camera.position.set(0, height * 0.52, height * 2.95); camera.lookAt(stage.position.x, height * 0.45, stage.position.z); };
   return {
     dress(classId, seed, looks) {
       const id = `${classId}:${seed}`;
@@ -58,9 +59,8 @@ export function createPortrait(canvas: HTMLCanvasElement): Portrait {
       if (!view || since < FRAME_S) return;
       // Far from where the player stands, bodies are drawn without ink and buttons. So the stage goes where the player is.
       stage.position.set(viewFocus.x, 0, viewFocus.z);
-      camera.position.set(0, height * 0.56, height * 2.75);
-      stage.updateMatrixWorld(true);
       aim();
+      stage.updateMatrixWorld(true);
       view.object.rotation.y = yaw;
       view.object.position.set(0, 0, 0);
       view.update(Math.min(0.1, since), STILL);
