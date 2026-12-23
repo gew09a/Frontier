@@ -36,6 +36,8 @@
 .land__zone { fill: rgb(255 190 60 / .3); stroke: #8a4a08; stroke-width: 2.500px; } .land__zone.is-faint { fill: rgb(255 190 60 / .12); stroke-width: 1.500px; opacity: .8; }
 .land__layer > * { position: absolute; left: 0; top: 0; }
 .land__layer > .pin { left: -11px; top: -11px; } .land__layer > .pin.is-spot { left: -7px; top: -7px; }
-.land__layer > .who-pin { translate: none; left: -10px; top: -10px; width: 20px; height: 20px; } .land__layer > .land__asking { left: 6px; top: -20px; width: 22px; height: 22px; }
+/* Bigger by its size: `scale` would push it away from its place, which is set by `transform`. */
+.land__layer > .pin.is-followed { scale: none; width: 30px; height: 30px; left: -15px; top: -15px; } .land__layer > .pin.is-spot.is-followed { width: 18px; height: 18px; left: -9px; top: -9px; }
+.land__layer > .who-pin { translate: none; left: -10px; top: -10px; width: 20px; height: 20px; } .land__layer > .land__asking { left: -28px; top: -26px; width: 22px; height: 22px; }
 .land__place .land__site { left: 0; translate: -50% 0; text-align: center; font-size: 12.500px; font-style: italic; } .land__place .land__levels { position: absolute; left: 0; top: 6px; translate: -50% 0; white-space: nowrap; font-size: 11px; }
 .land__place.is-hub .land__art { width: 18px; height: 18px; margin: -9px; } .land__place.is-hub .land__site { left: 13px; translate: none; font-style: normal; font-size: 13px; }

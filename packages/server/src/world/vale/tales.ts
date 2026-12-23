@@ -1,5 +1,5 @@
 import {
-  ENEMIES, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, enderOf, goalCountOf, goalOpen, isLastWord, isTaleReady, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, zoneOfTale,
+  ENEMIES, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, goalOpen, isLastWord, isTaleReady, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonId, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -100,7 +100,7 @@ export function talesAt(p: PlayerEntity, who: PersonId): TaleOffer[] {
       else if (t.giver === who || enderOf(t, p.classId) === who) active.push({ id, status: 'active' });
       continue;
     }
-    if (t.giver !== who || (t.classId && t.classId !== p.classId) || p.tales.done.includes(id) || !t.after.every((a) => p.tales.done.includes(a))) continue;
+    if (t.giver !== who || (t.classId && t.classId !== p.classId) || p.tales.done.includes(id) || !t.after.every((a) => p.tales.done.includes(a)) || closedDungeon(t)) continue;
     const rest = t.repeat ? restsFor(p, id) : 0;
     if (rest > 0) later.push({ id, status: 'resting', waitSec: rest });
     else if (p.level >= t.minLevel) open.push({ id, status: full ? 'full' : 'available' });
