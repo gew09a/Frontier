@@ -7,7 +7,7 @@ import { SURFACES } from '../render/materials/surfaces.ts';
 import { createLightRig } from '../render/env/lights.ts';
 import { createSky } from '../render/env/sky.ts';
 import { propGeometry, stamp, type Prop } from '../render/env/kit/prop.ts';
-import { BIOME_COVER, HOME_FAR, dressCell, wildEntry, type Level, type WildKind } from '../render/env/kit/biomes/index.ts';
+import { BIOME_COVER, HOME_FAR, dressCell, levelsOf, wildEntry, type Level, type WildKind } from '../render/env/kit/biomes/index.ts';
 import { KIT, type KitId } from '../render/env/kit/structures.ts';
 import { updateSeeThrough } from '../render/seeThrough.ts';
 import type { EnvModeContext } from './env-mode.ts';
@@ -96,7 +96,9 @@ function waterMesh(look: WildLook): THREE.Mesh {
 }
 
 const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-export const LEVEL_AT = [48, 150] as const;
+
+/** Where to stand, and which way to look (0 south, 90 east), where the middle is no good. */
+const SPOT: Partial<Record<BiomeId, readonly [number, number, number]>> = { marsh: [-22, 10, 150], mangrove: [-16, -22, 215], beach: [-20, 0, 200], seacliff: [13, 0, 125], oasis: [22, 4, 235] };
 
 export function wildScene({ q, scene, camera, renderer }: EnvModeContext): void {
   const rig = createLightRig(34), sky = createSky({ zenith: '#5b8db8', mid: '#a5bfc8', horizon: '#c3c8b6', smoke: '#8d98a4', furnace: '#000000', cover: 0.35 }), show = new THREE.Group(), finish = createFinish(renderer);
@@ -124,7 +126,7 @@ export function wildScene({ q, scene, camera, renderer }: EnvModeContext): void 
       return { tris };
     }
 
-    const cam = s.get('cam') ?? 'game', land = wildLand(b, l), x = num('x', 0), z = num('z', 0), wide = cam === 'wide', yaw = (num('yaw', wide ? 200 : 180) * Math.PI) / 180, d = num('d', wide ? 62 : cam === 'low' ? 5 : 8), h = num('h', wide ? 34 : cam === 'low' ? 1.8 : 4.6), pitch = (num('pitch', wide ? -27 : cam === 'low' ? 5 : -11) * Math.PI) / 180, dx = Math.sin(yaw), dz = Math.cos(yaw), y = Math.max(land.height(x, z), l.water ?? -99);
+    const cam = s.get('cam') ?? 'game', land = wildLand(b, l), x = num('x', SPOT[b]?.[0] ?? 0), z = num('z', SPOT[b]?.[1] ?? 0), wide = cam === 'wide', yaw = (num('yaw', wide ? 200 : SPOT[b]?.[2] ?? 180) * Math.PI) / 180, d = num('d', wide ? 62 : cam === 'low' ? 5 : 8), h = num('h', wide ? 34 : cam === 'low' ? 1.8 : 4.6), pitch = (num('pitch', wide ? -27 : cam === 'low' ? 5 : -11) * Math.PI) / 180, dx = Math.sin(yaw), dz = Math.cos(yaw), y = Math.max(land.height(x, z), l.water ?? -99);
     camera.fov = num('fov', wide ? 46 : 58); camera.near = 0.1; camera.far = 1500;
     const cx = x - dx * d, cz = z - dz * d;
     camera.position.set(cx, Math.max(y + h, land.height(cx, cz) + 0.6), cz); camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch)); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -134,7 +136,7 @@ export function wildScene({ q, scene, camera, renderer }: EnvModeContext): void 
     const put = (p: { kind: WildKind; x: number; z: number; yaw: number; s: number; seed: number }, reach: number): void => {
       const far = Math.hypot(p.x - cx, p.z - cz);
       if (far > reach || Math.hypot(p.x - x, p.z - z) < 2.4) return;
-      const lv: Level = far < LEVEL_AT[0] + (wide ? 60 : 0) ? 0 : far < LEVEL_AT[1] ? 1 : 2, v = p.seed % (wildEntry(p.kind)?.variants ?? KIT[p.kind as KitId].variants);
+      const at = levelsOf(p.kind, p.s), lv: Level = far < at[0] + (wide ? 60 : 0) ? 0 : far < at[1] ? 1 : 2, v = p.seed % (wildEntry(p.kind)?.variants ?? KIT[p.kind as KitId].variants);
       spots.push({ key: `${p.kind}:${v}:${lv}`, k: p.kind, v, lv, x: p.x, y: land.height(p.x, p.z) - (isGrowth(p.kind) ? 0.05 : 0.02), z: p.z, yaw: p.yaw, s: p.s });
       count[p.kind] = (count[p.kind] ?? 0) + 1;
     };
@@ -155,7 +157,7 @@ export function wildScene({ q, scene, camera, renderer }: EnvModeContext): void 
     }
     if (s.get('cover') !== '0') {
       const fx = wide ? x : cx + dx * 20, fz = wide ? z : cz + dz * 20, blocked = spots.filter((p) => isGrowth(p.k) && p.lv === 0);
-      for (const m of coverMeshes(BIOME_COVER[b], fx, fz, land.height, (px, pz) => !land.water(px, pz) && !blocked.some((o) => Math.hypot(o.x - px, o.z - pz) < GROWTH[o.k as keyof typeof GROWTH].r * o.s * 0.9), l.base[2])) show.add(m);
+      for (const m of coverMeshes(BIOME_COVER[b], fx, fz, land.height, (px, pz, id) => (land.water(px, pz)?.depth ?? 0) < (id === 'reeds' ? 0.55 : id === 'seagrass' ? 0.4 : 0.02) && !blocked.some((o) => Math.hypot(o.x - px, o.z - pz) < GROWTH[o.k as keyof typeof GROWTH].r * o.s * 0.9), l.base[2])) show.add(m);
     }
     const hero = s.get('hero') ?? 'warrior';
     if (hero !== '0') { const man = spawnUnit(hero); simulate(man, hero, 'idle', 0.3); man.object.position.set(x, y, z); man.object.rotation.y = yaw; show.add(man.object); }

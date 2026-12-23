@@ -42,12 +42,12 @@ function cinderweed(): Prop {
   return [part(join(...stalks), { c: '#2c2628', sway, v: 0.1, surf: 'none' }), part(join(...coals), { c: '#ff6a24', glow: 0.8, sway, v: 0, surf: 'none' })];
 }
 /** A few caps on thin stalks. `glow` lights the cap from below. */
-export function caps(seed: number, n: number, h: number, w: number, cap: Paint['c'], stalk: string, glow: number, sides = 6): Prop {
+export function caps(seed: number, n: number, h: number, w: number, cap: Paint['c'], stalk: string, glow: number, sides = 6, plain = false): Prop {
   const r = mulberry32(seed), stems: Poly[] = [], tops: Poly[] = [];
   for (let i = 0; i < n; i++) {
     const k = i ? 0.45 + r() * 0.45 : 1, p = polar(i * 2.3 + r() * 0.8, i ? w * (0.9 + r() * 0.9) : 0), y = h * k, q = w * (0.55 + 0.45 * k), l: V3 = [p[0] + (r() - 0.5) * h * 0.3, 0, p[2] + (r() - 0.5) * h * 0.3];
     stems.push(tube([[p[0], -0.05, p[2]], [(p[0] + l[0]) / 2 + p[0] * 0.2, y * 0.55, (p[2] + l[2]) / 2 + p[2] * 0.2], [l[0], y, l[2]]], [q * 0.24, q * 0.15, q * 0.13], 4));
-    tops.push(xf(loft([{ y: -q * 0.10, r: q * 0.22 }, { y: -q * 0.24, r: q }, { y: q * 0.12, r: q * 0.78 }, { y: q * 0.44, r: q * 0.3 }, { y: q * 0.52, r: q * 0.05 }], { n: sides, phase: r(), capBot: true }), { p: [l[0], y, l[2]], r: [(r() - 0.5) * 0.4, 0, (r() - 0.5) * 0.4] }));
+    tops.push(xf(loft(plain ? [{ y: -q * 0.2, r: q }, { y: q * 0.2, r: q * 0.7 }, { y: q * 0.5, r: q * 0.05 }] : [{ y: -q * 0.10, r: q * 0.22 }, { y: -q * 0.24, r: q }, { y: q * 0.12, r: q * 0.78 }, { y: q * 0.44, r: q * 0.3 }, { y: q * 0.52, r: q * 0.05 }], { n: sides, phase: r(), capBot: true }), { p: [l[0], y, l[2]], r: [(r() - 0.5) * 0.4, 0, (r() - 0.5) * 0.4] }));
   }
   return [part(join(...stems), { c: stalk, v: 0.05, surf: 'none', ...(glow ? { glow: glow * 0.3 } : {}) }), part(join(...tops), { c: cap, v: 0.08, top: glow ? 0 : 0.2, surf: 'none', glow: glow ? (f) => (f.ny < -0.15 ? glow : glow * 0.55) : 0 })];
 }
@@ -59,9 +59,9 @@ export function coverProp(id: CoverId, bloom = '#e8e0d0'): Prop {
     case 'turfgrass': return grassTuft(5, 0.22, 5);
     case 'tallgrass': return stand('tussock', 0.85, 0.66, 3, 9, 0.32);
     case 'plumes': return stand('plume', 1.0, 1.05, 3, 21, 0.34, bloom);
-    case 'flowers': return stand('wildflower', 0.62, 0.62, 2, 23, 0.4, bloom);
-    case 'bells': return stand('bells', 0.55, 0.46, 2, 25, 0.4, bloom);
-    case 'spires': return stand('spire', 0.72, 1.0, 2, 27, 0.26, bloom);
+    case 'flowers': return stand('wildflower', 0.95, 0.66, 3, 23, 0.4, bloom);
+    case 'bells': return stand('bells', 0.85, 0.48, 3, 25, 0.4, bloom);
+    case 'spires': return stand('spire', 0.9, 1.0, 3, 27, 0.26, bloom);
     case 'fern': return fern();
     case 'heather': return stand('heather', 0.78, 0.46, 3, 29, 0.12, bloom);
     case 'reeds': return reeds();
@@ -72,6 +72,6 @@ export function coverProp(id: CoverId, bloom = '#e8e0d0'): Prop {
     case 'thornweed': return stand('thorn', 0.75, 0.62, 2, 35, 0.08);
     case 'cinderweed': return cinderweed();
     case 'seagrass': return stand('tussock', 0.7, 0.42, 3, 37, 0.5);
-    case 'glowcaps': return caps(39, 4, 0.2, 0.075, bloom, '#8f98a8', 0.75, 5);
+    case 'glowcaps': return caps(39, 3, 0.2, 0.08, bloom, '#8f98a8', 0.75, 4, true);
   }
 }

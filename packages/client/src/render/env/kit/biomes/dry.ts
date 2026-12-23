@@ -15,9 +15,9 @@ export const olive = (v: number, l: Level): Prop => leafy({
 
 /** Juniper of the red country: half of it dead a hundred years, twisted like rope, and the other half as green as ever. */
 export function juniper(v: number, l: Level): Prop {
-  const seed = 5100 + v * 19, o = { h: 7, girth: 0.42, from: 0.3, top: 0.66, limbs: 8, reach: 0.36, rise: [0.5, 1.2] as const, crook: 1.5, sub: 1, bare: 0.36, cone: 0.3, flare: 1.3 }, b = bones(o, seed), r = mulberry32(seed + 1), c = crown(), leaf: Leaves = ['#2b3a26', '#4c6136', '#7f8d4c'], round: V3 = [b.mid[0], b.mid[1] - 1, b.mid[2]];
+  const seed = 5100 + v * 19, o = { h: 7, girth: 0.42, from: 0.36, top: 0.7, limbs: 8, reach: 0.36, rise: [0.5, 1.2] as const, crook: 1.5, sub: 1, bare: 0.36, cone: 0.3, flare: 1.3 }, b = bones(o, seed), r = mulberry32(seed + 1), c = crown(), leaf: Leaves = ['#2b3a26', '#4c6136', '#7f8d4c'], round: V3 = [b.mid[0], b.mid[1] - 1, b.mid[2]];
   if (l === 2) { blot(c, r, 'bough', b.mid, b.half[0] + 0.7, b.half[1] + 0.6, 6); return [pole(4.4, 0.4, '#7e6654'), ...leaves(c, leaf, { round })]; }
-  for (const t of b.tips) if (!t.dead) puff(c, r, add(t.at, [0, 0.1, 0]), [1.0, 0.85, 1.0], { card: 'needles', n: l ? 5 : 24, size: l ? 1.7 : 1.05, lay: 'up', heart: 0.42, from: -1 });
+  for (const t of b.tips) if (!t.dead) puff(c, r, add(t.at, [0, 0.1, 0]), [1.0, 0.85, 1.0], { card: 'needles', n: l ? 4 : 24, size: l ? 1.8 : 1.05, lay: 'up', heart: 0.42, from: -1, few: l > 0 });
   return [part(join(...wood(b, l, ridges(mulberry32(seed), 5, 0.35))), { c: (f) => (f.g % 4 === 2 ? '#6b4a38' : '#a08a74'), v: 0.09, top: 0.1, surf: 'bark' }), ...leaves(c, leaf, { round, sway: above(2, 0.02) })];
 }
 
@@ -49,14 +49,14 @@ export function bottletree(v: number, l: Level): Prop {
     if (l !== 2) limbs.push(tube([s, k, e], [0.5, 0.26, 0.05], l ? 4 : 6));
     for (let j = 0; j < 3; j++) { const b = a + (j - 1) * 0.9 + r() * 0.3, z = 1.3 + r() * 1.1, q = j === 1 ? e : k, f = add(q, polar(b, z, z * (0.6 + r() * 0.4))); if (l === 0) limbs.push(tube([q, add(q, polar(b + 0.3, z * 0.55, z * 0.2)), f], [0.14, 0.08, 0.012], 4)); if (v !== 2 && (l !== 2 || j === 1)) puff(c, r, f, [0.95, 0.5, 0.95], { card: 'bough', n: l === 2 ? 1 : l ? 2 : 6, size: l === 2 ? 2.4 : l ? 1.9 : 1.15, deep: 0.1 }); }
   }
-  const skin: Paint = { c: (f) => (f.g % 5 === 1 ? '#8d7a6c' : f.y < 1.4 ? '#7d6656' : '#a08a7a'), v: 0.05, fade: [0, 3, 0.7], surf: 'bark' }, trunk = bole(rings, l === 2 ? evenly(6) : l ? evenly(9) : ridges(r, 8, 0.4), true);
+  const skin: Paint = { c: (f) => (f.g % 5 === 1 ? '#8d7a6c' : f.y < 1.4 ? '#7d6656' : '#a08a7a'), v: 0.05, fade: [0, 3, 0.7], surf: 'bark' }, trunk = bole(l === 2 ? rings.filter((_, i) => i % 2 === 0) : rings, l === 2 ? evenly(6) : l ? evenly(9) : ridges(r, 8, 0.4), true);
   if (l === 2) return [part(trunk, { ...skin, surf: 'none' }), ...(v === 2 ? [part(tube([[-3, h * 0.85, 0], [0, H, 0], [3, h * 0.9, 1]], [0.05, 0.6, 0.05], 3), { c: '#8d7a6c', surf: 'none' })] : leaves(c, leaf, { round }))];
   return [part(trunk, skin), part(join(...limbs), { ...skin, fade: undefined }), ...(v === 2 ? [] : leaves(c, leaf, { round, sway: above(9, 0.016) }))];
 }
 
 /** Thorn tree: grey sticks and white needles, and in one of them a shrike's larder. */
 export function drythorn(v: number, l: Level): Prop {
-  const seed = 5400 + v * 31, o = { h: 5.5, girth: 0.22, from: 0.4, top: 0.6, limbs: 9, reach: 0.46, rise: [0.45, 0.95] as const, crook: 1.3, sub: 1, cone: 0.1, lean: [0.06, 0] as const, bare: 0 }, b = bones(o, seed), r = mulberry32(seed + 2), c = crown(), leaf: Leaves = v === 1 ? ['#5c5a34', '#8c874c', '#b8ad6a'] : ['#57483a', '#85725a', '#ac9a7a'], round: V3 = [b.mid[0], b.mid[1] - 1.5, b.mid[2]];
+  const seed = 5400 + v * 31, o = { h: 5.5, girth: 0.22, from: 0.48, top: 0.66, limbs: 9, reach: 0.46, rise: [0.45, 0.95] as const, crook: 1.3, sub: 1, cone: 0.1, lean: [0.06, 0] as const, bare: 0 }, b = bones(o, seed), r = mulberry32(seed + 2), c = crown(), leaf: Leaves = v === 1 ? ['#5c5a34', '#8c874c', '#b8ad6a'] : ['#57483a', '#85725a', '#ac9a7a'], round: V3 = [b.mid[0], b.mid[1] - 1.5, b.mid[2]];
   if (l === 2) { blot(c, r, 'thorn', b.mid, b.half[0] + 0.4, b.half[1] + 0.5, 6); return [pole(3.4, 0.2, '#6a5a4a'), ...leaves(c, leaf, { round })]; }
   for (const t of b.tips) puff(c, r, add(t.at, [0, -0.1, 0]), [0.8, 0.38, 0.8], { card: 'thorn', n: l ? 2 : 7, size: l ? 1.9 : 1.15, deep: 0.05, ...(l ? {} : { lay: 'any' as const }) });
   return [part(join(...wood(b, l, undefined, 6)), { c: bark('#6b5a4a', '#8d7c68'), v: 0.08, surf: 'bark' }), ...leaves(c, leaf, { round, sway: above(1.5, 0.02) })];
@@ -73,7 +73,7 @@ const buds = (r: () => number, at: readonly V3[], c: string): Prop[number] => pa
 
 /** The tall one with arms. Every arm took seventy years, and is pointing at somebody. */
 export function saguaro(v: number, l: Level): Prop {
-  const r = mulberry32(5500 + v * 7), h = 7 - v * 0.5, n = l === 2 ? 3 : l ? 4 : 9, parts: Poly[] = [], tops: V3[] = [], column = (path: V3[], q: number): void => { const m = path.length, end = path[m - 1]!; parts.push(rib([...path, add(end, [0, q * 0.55, 0]), add(end, [0, q * 0.85, 0])], [...path.map((_, i) => (i === 0 ? q * 0.86 : q)), q * 0.76, q * 0.3], n)); tops.push(add(end, [0, q * 0.8, 0])); };
+  const r = mulberry32(5500 + v * 7), h = 7 - v * 0.5, n = l === 2 ? 3 : l ? 4 : 9, parts: Poly[] = [], tops: V3[] = [], column = (path: V3[], q: number): void => { if (l === 2) { parts.push(tube([path[0]!, path[path.length - 1]!], [q, q], 4)); return; } const m = path.length, end = path[m - 1]!; parts.push(rib([...path, add(end, [0, q * 0.55, 0]), add(end, [0, q * 0.85, 0])], [...path.map((_, i) => (i === 0 ? q * 0.86 : q)), q * 0.76, q * 0.3], n)); tops.push(add(end, [0, q * 0.8, 0])); };
   column([[0, -0.3, 0], [0, 0.8, 0], [0.05, h * 0.5, 0], [0.02, h - 0.4, 0]], 0.42);
   const arms = v === 2 ? 1 : 2 + v;
   for (let i = 0; i < arms; i++) { const a = 1.4 + i * 2.7 + r() * 0.5, y = h * (0.36 + i * 0.09), d = 0.95 + r() * 0.3, H = 1.5 + r() * 1.5, s = polar(a, 0.25, y); column(l === 2 ? [polar(a, d, y), polar(a, d, y + H)] : [s, polar(a, d * 0.62, y - 0.02), polar(a, d * 0.95, y + 0.2), polar(a, d, y + 0.62), polar(a, d * 0.98, y + H)], 0.27); }
@@ -85,17 +85,17 @@ export function saguaro(v: number, l: Level): Prop {
 /** The others: a stand of organ pipes, a family of barrels, and prickly pear as high as a rider. */
 export function cactus(v: number, l: Level): Prop {
   const r = mulberry32(5600 + v * 7), out: Poly[] = [], tops: V3[] = [];
-  if (v === 0) for (let i = 0; i < (l === 2 ? 4 : 11); i++) { const a = i * 2.39996, d = 0.2 + 0.72 * Math.sqrt(i / 11), H = 3.5 * (1 - 0.45 * d) * (0.72 + r() * 0.3), p = polar(a, d), t = add(polar(a, d * 1.25), [0, H, 0]); out.push(rib([add(p, [0, -0.2, 0]), polar(a, d * 1.1, H * 0.4), t, add(t, [0, 0.12, 0])], [0.15, 0.18, 0.165, 0.06], l ? 3 : 6)); tops.push(add(t, [0, 0.08, 0])); }
-  else if (v === 1) for (let i = 0; i < (l === 2 ? 2 : 6); i++) { const a = i * 1.35 + r(), d = i ? 0.68 + r() * 0.34 : 0.1, q = i ? 0.26 + r() * 0.24 : 0.72, p = polar(a, d), H = q * 1.7; out.push(rib([add(p, [0, -0.1, 0]), add(p, [0, H * 0.25, 0]), add(p, [0, H * 0.62, 0]), add(p, [0, H * 0.9, 0]), add(p, [0, H, 0])], [q * 0.72, q, q * 0.96, q * 0.6, q * 0.16], l ? 5 : 11)); for (let k = 0; k < 5; k++) tops.push(add(p, polar(k * 1.26, q * 0.3, H * 0.97))); }
+  if (v === 0) for (let i = 0; i < (l === 2 ? 4 : 11); i++) { const a = i * 2.39996, d = 0.2 + 0.72 * Math.sqrt(i / 11), H = 3.5 * (1 - 0.45 * d) * (0.72 + r() * 0.3), p = polar(a, d), t = add(polar(a, d * 1.25), [0, H, 0]); if (l === 2) { out.push(tube([p, t], [0.24, 0.2], 3)); continue; } out.push(rib([add(p, [0, -0.2, 0]), polar(a, d * 1.1, H * 0.4), t, add(t, [0, 0.12, 0])], [0.15, 0.18, 0.165, 0.06], l ? 3 : 6)); tops.push(add(t, [0, 0.08, 0])); }
+  else if (v === 1) for (let i = 0; i < (l === 2 ? 2 : 6); i++) { const a = i * 1.35 + r(), d = i ? 0.68 + r() * 0.34 : 0.1, q = i ? 0.26 + r() * 0.24 : 0.72, p = polar(a, d), H = q * 1.7; if (l === 2) { out.push(loft([{ y: 0, r: q * 0.8 }, { y: H * 0.5, r: q }, { y: H, r: q * 0.4 }], { n: 6 })); break; } out.push(rib([add(p, [0, -0.1, 0]), add(p, [0, H * 0.25, 0]), add(p, [0, H * 0.62, 0]), add(p, [0, H * 0.9, 0]), add(p, [0, H, 0])], [q * 0.72, q, q * 0.96, q * 0.6, q * 0.16], l ? 5 : 11)); for (let k = 0; k < 5; k++) tops.push(add(p, polar(k * 1.26, q * 0.3, H * 0.97))); }
   else {
     // Pads: flat, oval, each growing out of the rim of another.
     const pad = (p: V3, a: number, tilt: number, z: number, depth: number): void => {
-      out.push(xf(loft([{ y: 0, rx: 0.08 * z, rz: 0.05 * z }, { y: 0.32 * z, rx: 0.3 * z, rz: 0.075 * z }, { y: 0.66 * z, rx: 0.31 * z, rz: 0.07 * z }, { y: 0.92 * z, rx: 0.13 * z, rz: 0.04 * z }], { n: l ? 5 : 8 }), { r: [0, a, tilt], p }));
+      out.push(xf(loft([{ y: 0, rx: 0.08 * z, rz: 0.05 * z }, { y: 0.32 * z, rx: 0.3 * z, rz: 0.075 * z }, { y: 0.66 * z, rx: 0.31 * z, rz: 0.07 * z }, { y: 0.92 * z, rx: 0.13 * z, rz: 0.04 * z }], { n: l === 2 ? 4 : l ? 5 : 8 }), { r: [0, a, tilt], p }));
       const e: V3 = [p[0] - Math.sin(tilt) * Math.cos(a) * 0.86 * z, p[1] + Math.cos(tilt) * 0.86 * z, p[2] + Math.sin(tilt) * Math.sin(a) * 0.86 * z];
       if (!depth) { tops.push(e); return; }
       for (const s of l === 2 ? [1] : [-1, 1]) if (depth > 1 || r() < 0.8) pad(add(e, [0, -0.08 * z, 0]), a + s * (0.4 + r() * 0.5), tilt + s * (0.35 + r() * 0.35), z * (0.74 + r() * 0.18), depth - 1);
     };
-    for (let i = 0; i < (l ? 3 : 5); i++) pad(polar(i * 1.26 + r() * 0.5, 0.42, -0.08), i * 1.26 + r(), (r() - 0.5) * 0.5, 1.12, l === 2 ? 1 : 2);
+    for (let i = 0; i < (l === 2 ? 1 : l ? 2 : 5); i++) pad(polar(i * 1.26 + r() * 0.5, 0.42, -0.08), i * 1.26 + r(), (r() - 0.5) * 0.5, l === 2 ? 1.5 : 1.12, l === 2 ? 1 : 2);
   }
   const p: Prop = [part(join(...out), v === 2 ? { ...FLESH, c: (f) => (f.g % 3 ? '#80906a' : '#66785a') } : FLESH)];
   if (!l) p.push(buds(r, tops, ['#e8a8bc', '#f0c03a', '#c8285a'][v]!));

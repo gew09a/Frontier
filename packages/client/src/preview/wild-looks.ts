@@ -34,7 +34,7 @@ export const WILD_LOOKS: Readonly<Record<BiomeId, WildLook>> = {
   steppe: l('#dac69a', '#5c8fb2', '#ffd994', '#c4c8c4', '#a5834a', 3.5, 2.5, 1100, 0.94, '#efe6d4', ['turf', '#93803f', '#c7a252'], ['earth', '#80623a', '#a88650'], 0.14, 6),
   scrub: l('#d6c8a4', '#6394b4', '#ffe4b0', '#c4cccc', '#a08a5c', 3.5, 2.6, 900, 0.92, '#efe8d8', ['earth', '#927a4c', '#bfa673'], ['scree', '#a08c68', '#cbb890'], 0.3, 7),
   savanna: l('#e0c08c', '#6a94ac', '#ffd48c', '#ccc6b4', '#b07c46', 3.6, 2.5, 1000, 0.95, '#f2e6d2', ['earth', '#9c5e34', '#c4854a'], ['turf', '#a07c38', '#cca04e'], 0.5, 3),
-  dunes: l('#ead7b2', '#6aa2c6', '#fff0ca', '#cfd6da', '#cda06a', 4, 2.7, 1200, 0.95, '#f4ebdc', ['sand', '#c69b5e', '#eccb8e'], ['sand', '#b98a52', '#dab072'], 0.3, 13),
+  dunes: l('#ead7b2', '#6aa2c6', '#fff0ca', '#cfd6da', '#cda06a', 3, 2.1, 1200, 0.95, '#f4ebdc', ['sand', '#b88d54', '#d8b67a'], ['sand', '#a87c48', '#c69e64'], 0.3, 13),
   mesa: l('#e4c4a0', '#5f9ac6', '#ffe6bc', '#ccd2d6', '#c07a4e', 3.8, 2.6, 1100, 0.95, '#f4e8da', ['earth', '#9a5232', '#c4754a'], ['scree', '#a86444', '#cf8c62'], 0.3, 8),
   saltflat: l('#ece6da', '#7cb0cc', '#fff6e4', '#d8e0e6', '#d0c2ac', 3.9, 2.8, 1200, 0.92, '#f2eee8', ['salt', '#d6cbbb', '#f8f3ea'], ['mud', '#a88d78', '#cbb29c'], 0.22, 0.8),
   oasis: l('#dcd8b4', '#5fa2c6', '#fff0c6', '#c4dcd6', '#a89a5c', 3.7, 2.9, 700, 0.95, '#f0ecdc', ['turf', '#4e6d2e', '#75903f'], ['sand', '#c09a5e', '#e4c48a'], 0.38, 2.2, { water: -0.4, wet: '#1f7f80' }),

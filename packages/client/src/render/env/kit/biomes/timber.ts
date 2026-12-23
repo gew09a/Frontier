@@ -43,7 +43,7 @@ export interface Bones { trunk: Girth[]; limbs: Limb[]; tips: Tip[]; /** Middle 
 const FEET: readonly (readonly [number, number])[] = [[-0.02, 1.95], [0.012, 1.5], [0.05, 1.12], [0.12, 0.98], [0.28, 0.86], [0.5, 0.7], [0.75, 0.5], [1, 0.26]];
 export function bones(o: Build, seed: number): Bones {
   const r = mulberry32(seed), crook = o.crook ?? 0.4, H = o.h * o.top, lean = o.lean ?? [0, 0], bend = crook * o.h * 0.035, phase = r() * 6, trunk: Girth[] = FEET.map(([t, k], i) => {
-    const y = t * H, w = i < 2 ? 0 : bend * Math.sin(t * 4.2 + phase) * Math.min(1, t * 3), q = Math.max(0, t) ** 1.6;
+    const y = t * H, w = i < 2 ? 0 : bend * Math.sin(t * 4.2 + phase) * Math.min(1, t * 3), q = Math.max(0, t) ** 2.1;
     return { p: [lean[0] * o.h * q + w, y, lean[1] * o.h * q + bend * (i < 2 ? 0 : Math.cos(t * 3.6 + phase * 1.7) - 1) * Math.min(1, t * 2)], r: o.girth * (i < 3 ? 1 + (k - 1) * (o.flare ?? 1) : k), k: 0 };
   });
   const line = trunk.map((g) => g.p), limbs: Limb[] = [], tips: Tip[] = [], spin = r() * TAU, at = (y: number): { p: V3; r: number } => { let i = 0; while (i < trunk.length - 2 && line[i + 1]![1] < y) i++; const a = trunk[i]!, b = trunk[i + 1]!, k = Math.max(0, Math.min(1, (y - a.p[1]) / (b.p[1] - a.p[1]))); return { p: mixV(a.p, b.p, k), r: mix(a.r, b.r, k) }; };
@@ -103,7 +103,7 @@ export function leafy(o: Leafy, seed: number, l: Level): Prop {
 }
 /** Leaves on every living tip. */
 export function clothe(c: Crown, r: Rng, b: Bones, o: Pick<Leafy, 'card' | 'clump' | 'flat' | 'n' | 'size' | 'heart' | 'lay' | 'inner' | 'fill' | 'bloom'>, l: Level): void {
-  const n = l ? Math.max(3, Math.round(o.n * 0.22)) : o.n, size = o.size * (l ? 1.8 : 1), more: Pick<Puff, 'lay' | 'bloom'> = { ...(o.lay ? { lay: o.lay } : {}), ...(o.bloom ? { bloom: [o.bloom[2] ?? 'blossom', o.bloom[1]] } : {}) };
+  const n = l ? 3 : o.n, size = o.size * (l ? 1.95 : 1), more: Pick<Puff, 'lay' | 'bloom' | 'few'> = { few: l > 0, ...(o.lay ? { lay: o.lay } : {}), ...(o.bloom ? { bloom: [o.bloom[2] ?? 'blossom', o.bloom[1]] } : {}) };
   // A dome over the ends of the limbs, or one would look into the crown from every hill.
   for (let i = 0; i < (o.fill ?? 0); i++) { const y = 0.95 - (0.75 * (i + 0.5)) / o.fill!, q = Math.sqrt(1 - y * y), a = i * 2.4 + 1, k = o.clump * (0.9 + r() * 0.3); puff(c, r, [b.mid[0] + Math.sin(a) * q * b.half[0] * 0.62, b.mid[1] + y * (b.half[1] + o.clump * 0.45), b.mid[2] + Math.cos(a) * q * b.half[2] * 0.62], [k, k * o.flat, k], { card: o.card, n, size, heart: o.heart ?? 0, ...more }); }
   for (const [i, t] of b.tips.entries()) {
