@@ -3,7 +3,7 @@ import { ABILITIES, AREAS, ENEMIES, ENEMY_ABILITIES, PEOPLE, THINGS } from '@fro
 import { BEDS, bedsAt, type BedName } from '../src/audio/ambience.ts';
 import { BANK, renderTake, SOUND_NAMES, soundDef, type SoundName } from '../src/audio/bank.ts';
 import { measure, type Measure } from '../src/audio/dsp.ts';
-import { ABILITY_SOUNDS, THING_SOUNDS, autoSwing, barkOf, deathOf, material, soundsFor, stepOf } from '../src/audio/table.ts';
+import { ABILITY_SOUNDS, thingSound, autoSwing, barkOf, deathOf, material, soundsFor, stepOf } from '../src/audio/table.ts';
 
 const takes = new Map<SoundName, Float32Array>(), stats = new Map<SoundName, Measure>();
 const take = (n: SoundName) => { let d = takes.get(n); if (!d) { d = renderTake(n, 0); takes.set(n, d); } return d; };
@@ -74,7 +74,7 @@ describe('sound bank', () => {
   it('leaves no creature and no thing of Briarvale to a stand-in', () => {
     for (const id of Object.keys(ENEMY_ABILITIES)) if (id !== 'e_burning_death') expect(ABILITY_SOUNDS[id], id).toBeDefined();
     for (const id of Object.keys(ENEMIES)) { expect(deathOf(id) in BANK, id).toBe(true); const step = stepOf(id); if (step) expect(step in BANK, id).toBe(true); }
-    for (const id of Object.keys(THINGS)) expect(THING_SOUNDS[id as keyof typeof THING_SOUNDS] in BANK, id).toBe(true);
+    for (const id of Object.keys(THINGS)) expect(thingSound(id as keyof typeof THINGS) in BANK, id).toBe(true);
     // Throats: eleven kinds of creature, eleven kinds of noise.
     const barks = ['boar', 'wolf', 'bear', 'bogling', 'mudwallow', 'burrowkin', 'tallowick', 'spinner', 'silkmother', 'cutthroat', 'rusk', 'skeleton', 'wight', 'hollow_king'].map(barkOf);
     expect(new Set(barks).size).toBe(barks.length);
