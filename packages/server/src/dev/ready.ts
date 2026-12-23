@@ -20,13 +20,13 @@ export function countryFor(level: number): RegionId | null {
  * outfit as good as the country gives, money, food and draughts, and there. Whoever wants to judge level 30 does not have to play 29 levels first.
  */
 export function makeReady(world: World, p: PlayerEntity, level: number, tree?: string): string {
-  const zone = zoneOf(world, p), trees = TREES[p.classId], want = tree?.toLowerCase(), pick = (want && trees.find((t) => t.id.toLowerCase().includes(want) || t.name.toLowerCase().includes(want))) || trees[0]!;
+  const zone = zoneOf(world, p), trees = TREES[p.classId], want = tree?.toLowerCase(), pick = (want && trees.find((t) => t.id.toLowerCase().includes(want) || t.name.toLowerCase().includes(want))) || trees.find((t) => t.role === 'damage')!;
   p.skills = taughtBy(p.classId, level);
   setLevel(zone, p, level);
   p.self.xp = 0;
   refreshBuild(p);
   takeTree(zone, p, pick.id);
-  giveSet(p, zone.rng, { k: 'giveSet', ilvl: level, rarity: level < 10 ? 'uncommon' : 'rare' });
+  giveSet(p, zone.rng, { k: 'giveSet', ilvl: level, rarity: level < 10 ? 'uncommon' : 'rare', role: ({ tank: 'tank', healer: 'heal', damage: 'damage' } as const)[pick.role] });
   p.inv = changePurse(p.inv, 2_000 + level * 1_000, { potion: 10, stew: 10 });
   sendInventory(p);
   const at = countryFor(level), gone = at && world.zones.has('continent') ? goTo(world, p, at) : null;
