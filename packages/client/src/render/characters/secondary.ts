@@ -19,6 +19,8 @@ export interface SecondaryInput {
   cast: number;
   /** Per extra joint, by slot: 0 = nothing hangs from it, leave it alone. */
   used: Uint8Array | null;
+  /** In a saddle, legs apart. */
+  seated?: boolean;
 }
 
 const E = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3(), q = new THREE.Quaternion(), qs = new THREE.Quaternion(), d = new THREE.Vector3();
@@ -79,10 +81,12 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
       case 'skirt': {
         const flap = Math.sin(st.t * 6 + x.slot) * Math.min(0.06, i.fwd * 0.01) + Math.sin(st.t * 1.6 + x.slot * 2) * 0.02;
         let tx = 0, tz = 0;
+        // In the saddle the knees are wide apart: the sides go out as far as the thighs do, and the back falls over the cantle.
+        const wide = i.seated ? 1.05 : dr.amount, fore = i.seated ? 0.6 : 0.35;
         if (dr.face === 'F') tx = -Math.max(0, rz, lz) * dr.amount - flap;
-        else if (dr.face === 'B') tx = Math.max(0, -rz, -lz) * dr.amount + i.fwd * 0.018 + flap;
-        else if (dr.face === 'R') { tz = Math.min(0, rx) * dr.amount - Math.abs(flap); tx = -(rz) * 0.35; }
-        else { tz = Math.max(0, lx) * dr.amount + Math.abs(flap); tx = -(lz) * 0.35; }
+        else if (dr.face === 'B') tx = Math.max(0, -rz, -lz) * dr.amount + i.fwd * 0.018 + flap + (i.seated ? 0.3 : 0);
+        else if (dr.face === 'R') { tz = Math.min(0, rx) * wide - Math.abs(flap); tx = -(rz) * fore; }
+        else { tz = Math.max(0, lx) * wide + Math.abs(flap); tx = -(lz) * fore; }
         const s = 1 - Math.exp(-dt * 26);
         a[o] = a[o]! + (tx - a[o]!) * s; a[o + 2] = a[o + 2]! + (tz - a[o + 2]!) * s;
         b.quaternion.setFromEuler(E.set(a[o]!, 0, a[o + 2]!));

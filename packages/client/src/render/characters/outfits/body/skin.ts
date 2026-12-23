@@ -1,6 +1,6 @@
 import { PAL } from '../../../materials/palette.ts';
 import { boot, fist } from '../../parts.ts';
-import { bellyForm, block, chestForm, cuff, hipsForm, join, limbForm, loft, mulberry32, neckForm, rock, tube, warp, xf, type Paint, type V3 } from '../kit.ts';
+import { bellyForm, block, chestForm, cuff, hipsForm, join, limbForm, loft, mulberry32, neckForm, rock, tube, tuft, warp, xf, type Paint, type V3 } from '../kit.ts';
 import { mix } from '../palettes.ts';
 import type { Region, Tailor } from '../types.ts';
 import type { Person } from './person.ts';
@@ -53,9 +53,12 @@ export function crown(b: Tailor, p: Person): void {
       // Parted: falls to both sides of the forehead.
       for (const s of [-1, 1]) b.part('head', warp(loft([{ y: 0.2, rx: 0.088, rz: 0.15, x: s * 0.086, z: -0.018 }, { y: 0.3, rx: 0.084, rz: 0.166, x: s * 0.07, z: -0.01 }, { y: 0.368, rx: 0.052, rz: 0.12, x: s * 0.046, z: -0.02 }, { y: 0.392, rx: 0.018, rz: 0.06, x: s * 0.02, z: -0.03 }], { n: 7 }), (x, y, z) => [x, y + (z > 0.09 ? Math.max(0, 0.05 - Math.abs(x) * 0.42) * 1.1 : 0), z]), hair);
       return;
-    default:
-      b.part('head', warp(loft([{ y: 0.25, rx: 0.158, rz: 0.16, z: -0.014 }, { y: 0.32, rx: 0.142, rz: 0.156, z: -0.01 }, { y: 0.372, rx: 0.09, rz: 0.108, z: -0.012 }, { y: 0.388, rx: 0.03, rz: 0.04, z: -0.012 }], { n: 9 }), (x, y, z) => [x, y + (z > 0.08 ? 0.028 : 0), z]), hair);
-      b.part('head', xf(block(0.16, 0.05, 0.05, { tx: 0.8, bev: 0.012 }), { p: [0.02, 0.325, 0.135], r: [-0.5, 0.1, 0.06] }), hair);
+    default: {
+      // Short, and slept on.
+      const rng = mulberry32(9);
+      b.part('head', warp(loft([{ y: 0.24, rx: 0.156, rz: 0.158, z: -0.014 }, { y: 0.31, rx: 0.143, rz: 0.156, z: -0.01 }, { y: 0.362, rx: 0.095, rz: 0.112, z: -0.012 }, { y: 0.38, rx: 0.03, rz: 0.04, z: -0.012 }], { n: 9 }), (x, y, z) => [x, y + (z > 0.08 ? 0.034 : 0), z]), hair);
+      b.part('head', join(...[-1, 0, 1].flatMap((i) => [0.085, 0.0, -0.09].map((z, k) => { const x = i * (k === 0 ? 0.072 : 0.08) + (k % 2) * 0.03; return xf(tuft(0.105 + rng() * 0.025, 0.04, 0.15), { r: [1.02 - k * 0.5, i * 0.35 + (rng() - 0.5) * 0.5, -i * 0.16], p: [x, 0.352 - x * x * 5 - z * z * 2.4, z] }); }))), hair);
+    }
   }
 }
 
@@ -64,9 +67,11 @@ export function locks(b: Tailor, p: Person): void {
   const hair: Paint = { c: p.hair, v: 0.09 }, tie: Paint = { c: PAL.leather, line: 0.6 };
   if (p.cut === 'bald') return;
   const cap = (low: number, w = 0, back = 0): void => b.part('head', loft([{ y: low, rx: 0.1 + w * 0.7, rz: 0.055 + back * 0.6, z: -0.092 }, { y: Math.max(low + 0.04, 0.12), rx: 0.15 + w, rz: 0.1 + back, z: -0.068 }, { y: 0.27, rx: 0.159 + w * 0.7, rz: 0.136 + back, z: -0.04 }, { y: 0.335, rx: 0.13, rz: 0.13, z: -0.03 }], { n: 9 }), hair);
+  /** Cut round the ear, or combed behind it. */
+  const nape = (low: number, w = 0): void => b.part('head', loft([{ y: low, rx: 0.085 + w, rz: 0.04 + w, z: -0.1 }, { y: 0.13, rx: 0.13 + w, rz: 0.07 + w, z: -0.1 }, { y: 0.2, rx: 0.15 + w * 0.6, rz: 0.082 + w, z: -0.094 }, { y: 0.245, rx: 0.157, rz: 0.128, z: -0.046 }, { y: 0.335, rx: 0.13, rz: 0.13, z: -0.03 }], { n: 10 }), hair);
   const burns = (len: number, r = 1): void => { for (const s of [-1, 1]) b.part('head', xf(loft([{ y: -len, r: 0.012, z: 0.02 }, { y: -len * 0.35, rx: 0.026 * r, rz: 0.05 * r }, { y: 0.09, rx: 0.03 * r, rz: 0.06 * r }], { n: 5 }), { p: [s * 0.146, 0.2, 0.034] }), hair); };
   switch (p.cut) {
-    case 'crop': cap(0.07); burns(0.05); return;
+    case 'crop': nape(0.075); burns(0.05, 0.62); return;
     case 'curls': {
       cap(0.04, 0.006, 0.01);
       b.part('head', join(...Array.from({ length: 9 }, (_, i) => { const a = 1.5 + (i / 8) * 3.28; return xf(rock(mulberry32(i + 31), 0.058, { detail: 0, cuts: 0, rough: 0.08 }), { p: [Math.sin(a) * 0.15, 0.12 + (i % 2) * 0.08, Math.cos(a) * 0.145 - 0.012] }); })), hair);
@@ -76,17 +81,17 @@ export function locks(b: Tailor, p: Person): void {
       // Shaved at the sides: only a shadow of hair there.
       b.part('head', loft([{ y: 0.1, rx: 0.13, rz: 0.08, z: -0.072 }, { y: 0.28, rx: 0.151, rz: 0.12, z: -0.042 }], { n: 9 }), { c: mix(p.skin, p.hair, 0.45), v: 0.03, line: 0 });
       return;
-    case 'swept': cap(0.02, 0.004, 0.012); burns(0.09); return;
+    case 'swept': nape(-0.015, 0.012); burns(0.075, 0.7); return;
     case 'tail':
-      cap(0.07); burns(0.06);
+      nape(0.09); burns(0.055, 0.62);
       b.part('head', join(tube([[0, 0.25, -0.17], [0, 0.26, -0.25], [0.01, 0.1, -0.29], [0.015, -0.1, -0.26], [0.0, -0.22, -0.25]], [0.036, 0.058, 0.056, 0.038, 0.004], 6, 0.8)), hair);
       b.part('head', xf(loft([{ y: -0.016, r: 0.046 }, { y: 0.016, r: 0.046 }], { n: 6 }), { r: [1.2, 0, 0], p: [0, 0.257, -0.205] }), tie);
       return;
     case 'braid': {
-      cap(0.03, 0, 0.01); burns(0.07);
-      const path: V3[] = [[-0.06, 0.06, -0.15], [-0.15, -0.01, -0.1], [-0.17, -0.09, 0.02], [-0.155, -0.2, 0.1]];
-      b.part('head', join(...path.map((q, i) => xf(rock(mulberry32(i + 7), 0.05 - i * 0.004, { detail: 0, cuts: 0, squash: [1, 1.15, 0.85] }), { p: q })), xf(loft([{ y: -0.09, r: 0.004 }, { y: 0, r: 0.028 }], { n: 5 }), { p: [-0.152, -0.25, 0.115] })), hair);
-      b.part('head', xf(loft([{ y: -0.015, r: 0.032 }, { y: 0.015, r: 0.032 }], { n: 6 }), { p: [-0.153, -0.242, 0.112] }), tie);
+      nape(0.05, 0.006); burns(0.07, 0.7);
+      const path: V3[] = [[0, 0.1, -0.175], [0.004, 0.025, -0.225], [-0.004, -0.055, -0.255], [0.004, -0.135, -0.268], [0, -0.21, -0.27]];
+      b.part('head', join(...path.map((q, i) => xf(rock(mulberry32(i + 7), 0.056 - i * 0.005, { detail: 0, cuts: 0, squash: [1.05, 1.1, 0.8] }), { p: q })), xf(loft([{ y: -0.09, r: 0.004 }, { y: 0, r: 0.028 }], { n: 5 }), { p: [0, -0.265, -0.268] })), hair);
+      b.part('head', xf(loft([{ y: -0.015, r: 0.032 }, { y: 0.015, r: 0.032 }], { n: 6 }), { p: [0, -0.255, -0.268] }), tie);
       return;
     }
     case 'bob':
@@ -118,9 +123,13 @@ export const REGIONS: Readonly<Record<Region, (b: Tailor, p: Person) => void>> =
   torso(b, p) {
     const f = b.home, shirt = LINEN(p), h = f.rig.neckY - f.rig.chestY, [wx, wz] = f.waist;
     b.part('spine', bellyForm(f, 0.012), shirt);
-    // Open at the throat, laced further down.
-    b.part('chest', chestForm(f, 0.012), { ...shirt, c: (q) => (q.nz > 0.35 && q.y > h * 0.55 && Math.abs(q.x) < f.chest[0] * 0.36 ? p.skin : p.shirt) });
-    b.fine(() => b.part('chest', join(...[0.32, 0.44].map((k, i) => xf(block(0.075, 0.012, 0.01), { p: [0, h * k, f.chest[1] * 1.05 + 0.026], r: [0, 0, i ? 0.35 : -0.35] }))), { c: PAL.leatherDark, line: 0.4 }));
+    b.part('chest', chestForm(f, 0.012), shirt);
+    // Open at the throat, laced where the opening ends.
+    const cz = f.chest[1], front = (y: number): number => { const k = y / h; return (k < 0.75 ? cz * (1.04 - ((k - 0.44) / 0.31) * 0.12) + 0.014 * (1 - (k - 0.44) / 0.31) : cz * (0.92 - ((k - 0.75) / 0.25) * 0.26) - 0.008 * ((k - 0.75) / 0.25)) + 0.015; };
+    const rows = [0.98, 0.86, 0.74, 0.62, 0.5].map((k, i) => ({ y: h * k, w: 0.066 * (1 - i / 4) + 0.004, z: front(h * k) })), side = (s: number): V3[] => rows.map((r) => [s * r.w, r.y, r.z]);
+    b.part('chest', { p: rows.flatMap((r) => [-r.w, r.y, r.z, r.w, r.y, r.z]), f: rows.slice(1).flatMap((_, i) => [i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3]), g: rows.slice(1).flatMap((_, i) => [i, i]) }, { ...flesh(p.skin, 0.06), line: 0 });
+    b.part('chest', join(tube(side(-1), [0.013], 4), tube(side(1), [0.013], 4)), { ...shirt, c: mix(p.shirt, '#3b3226', 0.22), line: 0.5 });
+    b.fine(() => b.part('chest', join(...[1, 2].flatMap((i) => [-1, 1].map((s) => tube([[s * (rows[i]!.w + 0.008), rows[i]!.y, rows[i]!.z + 0.012], [-s * (rows[i + 1]!.w + 0.008), rows[i + 1]!.y, rows[i + 1]!.z + 0.014]], [0.0055], 4)))), { c: PAL.leatherDark, line: 0.3 }));
     // Shirt over the breeches, tied with a cord.
     b.part('hips', loft([{ y: -0.1, rx: f.hip[0] + 0.045, rz: f.hip[1] + 0.045 }, { y: 0.0, rx: f.hip[0] + 0.022, rz: f.hip[1] + 0.024 }, { y: 0.09, rx: wx + 0.012, rz: wz + 0.012 }], { n: 12, capTop: false, capBot: false }), shirt);
     b.part('hips', loft([{ y: 0.068, rx: wx + 0.022, rz: wz + 0.022 }, { y: 0.108, rx: wx + 0.022, rz: wz + 0.022 }], { n: 11 }), { c: PAL.leatherDark, line: 0.8 });

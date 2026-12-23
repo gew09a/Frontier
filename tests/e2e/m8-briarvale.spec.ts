@@ -104,6 +104,12 @@ test.describe.serial('M8 Briarvale', () => {
     await expect.poll(async () => Object.keys((await vale()).known).length).toBe(STARTING_ABILITIES.warrior.length + 1);
     await page.keyboard.press('Escape');
     await expect(win).toBeHidden();
+    // Closed, but still at their side: asking again opens it again.
+    await speak('ysolde');
+    await page.locator('.win--talk').getByRole('button', { name: /teach/i }).click();
+    await expect(win).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(win).toBeHidden();
   });
 
   test('the farm: found, on the map, and work to do', async () => {
