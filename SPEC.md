@@ -30,6 +30,11 @@ Browser-based, stylized 3D tab-target MMO. An AI Dungeon Master (DM) directs the
 - New characters know two abilities. Trainers teach the rest and ranks 2–4 (+7 % each) for coins. Characters older than M8 know everything of their level, as before.
 - Potions share a 45 s timer and work in combat; food works only out of combat. A rest at the inn: 25 % more experience from kills for 20 min.
 
+### The Aldermark (`continent`, M10)
+- 10,240 m square, sixteen countries by level, one land without loading between them. Plan and contracts: `docs/BIG_WORLD.md`. The land: `docs/worldgen.md`, `docs/worldserver.md`, `docs/worldview.md`. Writing a country: `docs/content.md`. Dungeons and parties: `docs/party.md`. Settlements: `docs/cities.md`.
+- No boss stands in the way of a country: only higher levels do.
+- Geography follows from uplift, rain and rivers. No place is a circle.
+
 ### Look
 - Characters: faceted, inked, hard light steps. The world around them: smooth, textured, softly lit, so that people and enemies stand out from it.
 - Tone: a touch grimdark. Overcast and cold, colours drained, fire the only warm light. Darkness comes from colour and contrast; telegraphs and enemies must stay readable everywhere.

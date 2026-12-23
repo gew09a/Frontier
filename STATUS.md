@@ -1,6 +1,6 @@
 # STATUS
 
-**M1 to M9 are done; the big world is being built (see PLAN.md).** Last full gate: `npm run verify` on 2026-12-22, 52 min on 2 CPU cores, with the new look and the starting zone in place. Eleven of sixteen parts were green at once. In the other five one check each failed:
+**M1 to M9 are done, M10 is playable with gaps (see PLAN.md).** Last full gate: `npm run verify` on 2026-12-22, 52 min on 2 CPU cores, with the new look and the starting zone in place. Eleven of sixteen parts were green at once. In the other five one check each failed:
 - a real one, fixed: an attack on a target running into cover was taken back at 200 ms round trip;
 - a drawing-speed limit missed by 1 % while something else ran on the machine;
 - three tests that did not know the new zone yet, or that the new look takes half a minute per picture without a graphics card.
@@ -17,9 +17,20 @@ All five parts' failures were run again on the final code and pass.
 | M6 Dungeon master | Hashes of every world table stay identical until a human approves. The enemy never builds by itself. |
 | M7 Scale | 30 players for 4 min over real sockets: 113 quests, 32 reconnects, 0 differences between client and server, worst correction 0.06 cm, tick p95 10 ms (budget 50), database equals memory. |
 | M8.1 Class kits | Time for a level 1 boar: warrior 5.7 s (was 6.9), mage 5.1, ranger 5.6. The mage has one heal, and Blink and Meteor instead of the other two; nobody blinks through a wall (server test). A guard in his stance no longer beats Morghul alone. Old characters get the new spell for the lesson they had paid for. |
+| M10 The Aldermark | 10 by 10 km; 100 % of the sites and 94 to 100 % of the dry ground of every country can be reached on foot from Briarvale's gate. 20 km walked over cliffs and through rivers at 0 to 200 ms: worst correction 0.03 mm. 100 people spread over the map: tick 8 ms at p95. Eleven countries played from their first quest to their last by scripted players. In the real client: out of Briarvale on foot, Wethercross, the map, flight at 120 m/s, four more countries, the abbey, a town founded, grown and claimed: no errors, no corrections. |
 | M9 Talents, bar, gear | Damage trees at 50 are worth +42 to 52 % and lie within 6 % of each other; the guard's tree lasts 37 % longer. A full uncommon outfit does 0.94 to 1.03 times the damage of the three pieces it replaces. A level 50 character with 16 pieces and 46 points comes back equal from the database; characters of the version before keep everything (migration tests on PostgreSQL). Every look of every item is built and tested. |
 | M8.2 Tall country | 69 m from the bed of the lake to the highest rim; 3400 trees and rocks, more than 1200 of them over 22 m high. On a one metre grid every road, person, enemy and quest object can be reached on foot, and no place one can get to has no way back. At the ordinary distance leaves or boughs cross 0.4 % of the lines from the camera to the ground around the character (16.7 % in the first draft); zoomed out and steep, where it would be 22 %, the crowns come off. Triangles per picture 1.4 to 2.2 times those of the version before, 5 more draw calls at most; loading takes about a second longer on this machine (3.3 s against 2.3). |
 | M8 Starting zone and look | 295 enemies of 20 kinds, 34 quests, 21 people, 9 kinds of things to find. All quests can be finished in order (server test). Balance bands for three classes with the gear and lessons they have at that point. A browser takes a quest, buys, sells, learns, fights, opens the map and hands in (`m8-briarvale.spec.ts`). Trades are checked on the server and saved in one transaction. |
+
+**The Aldermark (M10)** went out on 2026-12-23. Checked on a machine that did nothing else: 2,253 unit, server and shared tests, of which 15 failed after the merge and were repaired; then 171 persistence, restart, migration, tick-time and feel tests, all green; in the browser M2 and M3, all green. M8 was still running when this went out. Not run for it: the browser tests of M1 and M4 to M7, the 25-player load test.
+
+Known gaps in it:
+- Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
+- A lone mage loses to two of the abbey's bosses and a lone ranger to the last (scripted players).
+- Quests that lead into dungeons that are not built are hidden. In most countries that's a handful.
+- Perrock's walk home in Stormcrown is a talk instead of an escort: no way on foot was found for him after the land's last change.
+- Merchants and towns of all countries use much the same houses; the buildings of the seven cultures are only used here and there.
+- In the air the prompt "Talk to ..." can still show for somebody far below.
 
 **Class kits (M8.1).** Full gate on 2026-12-22, 57 min: 13 of 16 parts green at once. Two of the other three only had to be told about the new kits (a hard-coded health, a taunt that is now on 5) and pass. The third found a real one: over a slow line a dash could come out one step longer or shorter in the browser than on the server, 1.3 m for a blink, until the next message put it right. It's fixed and has a test. In the load test after that, one of 143,083 messages still moved somebody by 11 cm; see the long soak below.
 
@@ -44,8 +55,6 @@ Tests: 1821 (unit, server, persistence, restart), 14 load-test checks, all produ
 - The first quest is tight for someone who never dodges: a scripted beginner survived every time, but once with 1% health.
 - Time does not advance while the server is down; quest cooldowns pause too.
 - A crash can lose about 10 s of activity counters (telemetry only). A crash *during* a database outage loses what happened since the outage began; the server stops itself after 60 s without a database.
-- There is no party system yet.
-- Above level 9 there is nothing to fight in the starting zone yet: levels 10 to 50, their talents and gear can be seen with the shortcuts in README.md.
 - WebGPU: the renderer is created in one place, but about 15 files contain WebGL shader code that would have to be ported.
 - No password change or reset. The admin key is shared, so the audit log cannot tell game masters apart.
 - When many enemies stack up, name plates can still touch.

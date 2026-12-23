@@ -92,3 +92,14 @@ Milestones run strictly in order. A milestone is done only when its command has 
 - [x] Fights in Briarvale last as long as they did
 
 What follows is planned in `docs/BIG_WORLD.md`: a continent of 10 by 10 km to level 50, a second zone with the first dungeon, cities that grow and can be run by a player.
+
+## M10 — The Aldermark: continent, dungeon, parties, towns (owner's request, 2026-12-22 and 23)
+**Verify:** `npm run verify`
+- [x] A continent of 10 by 10 km from a simulation of uplift, erosion, rain and rivers; sixteen countries, biomes with transitions; drawn near and far; loaded and simulated only where people are
+- [x] Flying mount as a dev tool; waystones; coach and road out of Briarvale
+- [x] Eleven countries with towns, people, quests, enemies: Hollowdown, Sallowfen, Elderwood, Skerrow, Dawnreach, Highmarch, Jadewater, Sunscar, Gloam, Cinderlands, Stormcrown
+- [ ] Five to go: Amberveldt, Frostmere, Wyrmspine, Riven (drafts on branches), Pale Waste (nothing yet)
+- [x] Parties of up to five, private copies, the Drowned Abbey for one to five
+- [ ] The abbey's last two bosses for a lone mage, the last for a lone ranger; more dungeons (designed in the regions' NOTES.md)
+- [x] Settlements that grow with activity, can be founded, claimed and managed
+- [ ] The whole browser suite on this version; frame rate on a real graphics card

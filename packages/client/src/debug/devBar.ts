@@ -20,7 +20,7 @@ export function createDevBar(root: HTMLElement, game: Game): DevBar {
     el.append(b);
     return b;
   };
-  const fly = button('Fly (F4)', 'Forward goes where you look. Space up, X down, Shift faster.', () => game.intents.fly());
+  const fly = button('Fly (F9)', 'Forward goes where you look. Space up, X down, Shift faster.', () => game.intents.fly());
   const to = document.createElement('select');
   to.title = 'Go to a region of the continent';
   to.append(new Option('Go to…', ''), ...REGION_IDS.map((r) => new Option(`${REGIONS[r].name} (${REGIONS[r].levels.join(' to ')})`, r)));

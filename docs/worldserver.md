@@ -53,7 +53,7 @@ Numbers may have gaps, and one that is finished later is applied later, also to 
 Region plans are baked for one land (`packages/shared/assets/realm/*.json`). After anything that changes `land.bin` or `land.json`, run `npx tsx scripts/realm/bake.ts` and commit the result. Without it the browser works the plans out while it enters the continent: tens of seconds in which it does not answer, and the server gives up on it after 20.
 
 ## Dev tools
-`/fly` (or F4), `/goto <region or place>`, `/speed <times>`; as dev commands `fly`, `goto`, `speed`.
+`/fly` (or F9), `/goto <region or place>`, `/speed <times>`; as dev commands `fly`, `goto`, `speed`.
 
 While mounted the keys, the height and the speed stand above the bar (`client/src/ui/parts/flight.ts`).
 

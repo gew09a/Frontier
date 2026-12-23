@@ -71,10 +71,14 @@ That is a Windows setting about `npm`, not about the game. Use the Command Promp
 | P | Abilities: drag them onto the bar, from place to place, or off it |
 | N | Talents |
 | C, B, M | Character, bag, map |
+| L | All my quests |
+| U | The town I stand in: found, claim, manage |
+| F1 to F5 | Myself and the members of my party |
+| F9 | Mount the wyvern and fly (dev servers only) |
 | Enter | Chat |
 | R | Rise again after death |
 | Esc | Stop casting, drop the target, close a window, open settings |
-| F3 | Numbers: frame rate, ping, corrections, where you are |
+| F8 | Numbers: frame rate, ping, corrections, where you are |
 
 You can change most keys in the settings (Esc).
 
@@ -106,6 +110,41 @@ Briarvale is about 640 by 640 metres, for levels 1 to 8.
 - The **coach** at the eastern end of the road goes to Dawnhold, where the nine places and the sieges are, and back.
 
 The storehouse in Larkwell and in any settlement is your bank: 64 places, the same ones everywhere.
+
+## The Aldermark
+
+The continent beyond Briarvale: 10 by 10 km, sixteen countries, levels 8 to 50. Walk out at the eastern end of the Dawnhold Road, or take the coach.
+
+| Country | Levels | | Country | Levels |
+|---|---|---|---|---|
+| Hollowdown | 8 to 14 | | Jadewater | 26 to 32 |
+| The Sallowfen | 12 to 18 | | The Sunscar | 28 to 36 |
+| The Elderwood | 14 to 20 | | The Gloam | 35 to 41 |
+| Skerrow | 16 to 22 | | The Cinderlands | 40 to 46 |
+| Dawnreach | 18 to 24 | | Stormcrown | 42 to 47 |
+| The Highmarch | 20 to 26 | | | |
+
+Those eleven have towns, people and quests. The Amberveldt, Frostmere, the Pale Waste, the Wyrmspine and the Riven are there to be seen, with enemies roaming, but nobody lives in them yet.
+
+- **Waystones**: touch one, and you can travel to it from any other.
+- **The Drowned Abbey**, the first dungeon, levels 10 to 14, in Hollowdown. Alone or with up to five; the enemies go by how many are inside. A party gets a copy of its own.
+- **Parties**: right click on somebody, or `/invite name`.
+- **Towns that grow**: what people do around a founding site makes a camp of it, then a hamlet, a village, a town. Or found your own: **U** on free ground. A settlement can be claimed and run.
+
+### Trying it out quickly
+
+Type these into the chat (Enter). They work with `npm run dev` and `npm run sandbox`.
+
+| Command | What it does |
+|---|---|
+| `/fly`, or F9 | On the wyvern. W goes where you look, Space up, X down, Shift faster. Again: off |
+| `/goto cinderlands` | Any country or place: `hollowdown`, `dawnhold`, `sunscar`, `briarvale_gate`... |
+| `/speed 3` | Run faster |
+| `/dungeon drowned_abbey` | Into the abbey. `/reset` starts it afresh |
+| `/gear 14 rare` | A whole outfit |
+| `/town goto`, `/town stage 5`, `/town claim` | A founding site, a town on it, and it is yours. More in `docs/cities.md` |
+| `/coins 200000` | Money |
+| `/help` | All of them |
 
 ## The dungeon master
 
