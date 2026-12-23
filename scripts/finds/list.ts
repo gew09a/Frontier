@@ -6,6 +6,8 @@ import { FINDS, FIND_KINDS, REGIONS, findsOf, sitesOf, type FindDef, type Region
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 
 installRealLand();
+// `| head` hangs up early, and that is nobody's mistake.
+process.stdout.on('error', () => process.exit(0));
 const args = process.argv.slice(2), near = args.indexOf('--near'), at = near < 0 ? null : { x: Number(args[near + 1]), z: Number(args[near + 2]) };
 const [region, ...kinds] = (near < 0 ? args : args.slice(0, near)) as [RegionId, ...string[]];
 if (!REGIONS[region]) { console.log(`Which country? ${Object.keys(REGIONS).join(' ')}`); process.exit(1); }
