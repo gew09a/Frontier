@@ -17,6 +17,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=vale&at=town|farm|…, ?mode=valekit&list=inn:0   Briarvale; see vale-mode.ts
  *   ?mode=cells&cells=unit~anim~t~yaw~pitch~size;…  contact sheets and motion strips; see cells-mode.ts
  *   ?mode=wear&kind=mail, ?mode=wear&who=…        what players wear; see wear-mode.ts
+ *   ?mode=wild&b=jungle, ?mode=wild&list=redwood:0   what grows on the continent; see wild-mode.ts
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
  *   ?mode=kit[&set=ashen]                        the reusable prop kit on a line
  */
@@ -131,6 +132,8 @@ if (mode === 'unit') {
   studio();
   if (q.get('cam') !== 'game' && !q.has('crowd')) scene.children.filter((o) => o instanceof THREE.Mesh).forEach((o) => scene.remove(o));
   await (await import('./wear-mode.ts')).wearScene({ q, scene, camera, renderer });
+} else if (mode === 'wild') {
+  (await import('./wild-mode.ts')).wildScene({ q, scene, camera, renderer });
 } else if (mode === 'surfaces') {
   studio();
   (await import('./surface-mode.ts')).surfaceScene({ q, scene, camera, renderer });

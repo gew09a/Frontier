@@ -27,6 +27,8 @@ export interface Paint {
   flatUp?: boolean;
   /** World only: what it is made of. Picked from the colour if left out. */
   surf?: Surface;
+  /** World only, for foliage cards: colour of whatever is brightest in the picture (snow, petals, caps). `glow` then lights only that. */
+  bloom?: string;
   /** World only: normals point away from here (true: from the middle of the shape), so a clump of leaves shades as one. */
   round?: V3 | true;
   /** World only: degrees up to which neighbouring facets are shaded as one surface. 0: every facet by itself. */
