@@ -91,6 +91,8 @@ export interface Puff {
   from?: number; to?: number;
   /** Size of the dark inside that keeps the sky out, as a share of the clump. 0: none. */
   heart?: number;
+  /** From afar one dark spray does. */
+  few?: boolean;
   /** Where in the clump they begin, 0 middle .. 1 rim. */
   deep?: number;
   /** This share of the sprays is of another card, and wears the bloom colour. */
@@ -100,7 +102,7 @@ export interface Puff {
 export function puff(c: Crown, r: Rng, at: V3, rad: V3, o: Puff): void {
   const from = o.from ?? -0.8, to = o.to ?? 1, turn = r() * TAU, lay = o.lay ?? 'any', deep = o.deep ?? 0.45;
   // The dark inside: dense sprays that keep the sky from showing through, never a shape of their own.
-  if (o.heart) for (let i = 0; i < 3; i++) { const a = i * 1.05 + r(), w = (rad[0] + rad[2]) * 1.5 * o.heart, h = rad[1] * 3 * o.heart; card('canopy', [at[0], at[1] - h * 0.5, at[2]], [(r() - 0.5) * 0.7, 1, (r() - 0.5) * 0.7], [Math.sin(a), 0, Math.cos(a)], w, h, c.dark); }
+  if (o.heart) for (let i = 0; i < (o.few ? 1 : 3); i++) { const a = i * 1.05 + r(), w = (rad[0] + rad[2]) * 1.5 * o.heart, h = rad[1] * 3 * o.heart; card('canopy', [at[0], at[1] - h * 0.5, at[2]], [(r() - 0.5) * 0.7, 1, (r() - 0.5) * 0.7], [Math.sin(a), 0, Math.cos(a)], w, h, c.dark); }
   for (let i = 0; i < o.n; i++) {
     const y = mix(to, from, (i + 0.5) / o.n), q = Math.sqrt(Math.max(0, 1 - y * y)), a = turn + i * 2.39996 + r() * 0.7, k = deep + r() * (0.96 - deep), X = Math.sin(a) * q, Z = Math.cos(a) * q, s = o.size * (0.72 + r() * 0.56);
     const p: V3 = [at[0] + X * rad[0] * k, at[1] + y * rad[1] * k, at[2] + Z * rad[2] * k], light = y + (r() - 0.5) * 0.8, wears = o.bloom !== undefined && r() < o.bloom[1], kind = wears ? o.bloom![0] : o.card, into = wears ? c.bloom : light > 0.35 ? c.light : light > -0.4 ? c.mid : c.dark;
@@ -136,7 +138,7 @@ export const soft = (k = 0.62) => (_x: number, y: number): number => Math.max(0,
 export const pole = (h: number, r: number, c: Paint['c'], lean = 0): Prop[number] => part(tube([[0, -0.5, 0], [lean * 0.4, h * 0.5, 0], [lean, h, 0]], [r * 1.35, r, r * 0.35], 3), { c, v: 0.05, surf: 'none' });
 /** A crown on the horizon: a handful of big cards leaning out of the middle. */
 export function blot(c: Crown, r: Rng, kind: Card, at: V3, rx: number, ry: number, n: number, size = 1, bloom?: readonly [Card, number]): void {
-  for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), high = i >= n / 2, q = high ? 0.22 : 0.5, s = Math.max(rx, ry) * 1.35 * size, wears = bloom !== undefined && i % 4 < bloom[1] * 4; card(wears ? bloom[0] : kind, [at[0] + Math.sin(a) * rx * q, at[1] + ry * (high ? -0.25 : -0.95), at[2] + Math.cos(a) * rx * q], [Math.sin(a) * (high ? 0.25 : 0.6), 1, Math.cos(a) * (high ? 0.25 : 0.6)], [Math.cos(a) + r() - 0.5, 0.2, r() - 0.5 - Math.sin(a)], rx * 1.5 * size, s, wears ? c.bloom : high ? c.light : c.mid); }
+  for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), high = i >= n / 2, q = high ? 0.22 : 0.5, s = ry * (high ? 1.3 : 1.75) * size, wears = bloom !== undefined && i % 4 < bloom[1] * 4; card(wears ? bloom[0] : kind, [at[0] + Math.sin(a) * rx * q, at[1] + ry * (high ? -0.25 : -0.95), at[2] + Math.cos(a) * rx * q], [Math.sin(a) * (high ? 0.25 : 0.6), 1, Math.cos(a) * (high ? 0.25 : 0.6)], [Math.cos(a) + r() - 0.5, 0.2, r() - 0.5 - Math.sin(a)], rx * 1.5 * size, s, wears ? c.bloom : high ? c.light : c.mid); }
 }
 /** A stone, near or far, on the spot. `crease` 0 keeps every face flat. */
 export const stone = (r: Rng, at: V3, s: V3, o: { detail?: number; cuts?: number; rough?: number; depth?: number; yaw?: number; tilt?: number } = {}): Poly => xf(rock(r, 1, { detail: o.detail ?? 1, cuts: o.cuts ?? 7, rough: o.rough ?? 0.07, depth: o.depth ?? 0.62 }), { s, r: [o.tilt ?? 0, o.yaw ?? r() * 6, 0], p: at });

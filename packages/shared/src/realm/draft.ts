@@ -148,6 +148,8 @@ export interface EnemyDraft {
   hide?: 'bare' | 'leather' | 'mail' | 'stone';
   /** Its pockets: a spoils table, shared or the region's own. */
   carries: string;
+  /** What gear drops: a table of items/tables.ts. Left out, it follows from the rank, and animals have little. */
+  loot?: string;
   /** Where the kind does not fit, as factors. */
   tough?: number; fierce?: number;
   /** Walking and running, m/s. */

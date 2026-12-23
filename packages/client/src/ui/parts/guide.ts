@@ -52,7 +52,7 @@ export function createGuide(ui: Ui): Part {
   const keys: Readonly<Record<string, () => string[]>> = {
     walk: () => (['forward', 'strafeLeft', 'back', 'strafeRight'] as ActionId[]).map((a) => ui.key(a)),
     interact: () => [ui.key('interact')], targetNext: () => [ui.key('targetNext')],
-    slots: () => [ui.key('slot1'), ui.key('slot2')], map: () => ['M'], enter: () => ['Enter'],
+    slots: () => [ui.key('slot1'), ui.key('slot2')], book: () => ['P'], talents: () => ['N'], map: () => ['M'], enter: () => ['Enter'],
   };
   const write = (hint: { title: string; text: string }) => {
     title.textContent = hint.title;

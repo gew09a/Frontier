@@ -1,4 +1,4 @@
-import { ABILITIES, ENEMY_ABILITIES, type AbilityDef, type GameEvent, type School } from '@frontier/shared';
+import { ABILITIES, ENEMY_ABILITIES, isSteady, type AbilityDef, type GameEvent, type School } from '@frontier/shared';
 import type { EventBus, GameContext } from '../../contracts.ts';
 
 /**
@@ -28,15 +28,15 @@ const TELE_TIDY_MS = 90;
 
 export interface Flight { readonly fire: FireEvent; readonly def: AbilityDef | null; readonly start: number; landed: number; /** Drawn position, owned by the VFX. */ x: number; y: number; z: number; placed: boolean; trail: number; seed: number }
 export interface Warning { readonly ev: TeleEvent; readonly def: AbilityDef | null; readonly start: number; state: 'warn' | 'landed' | 'stopped'; /** Server time of landing or stopping. */ at: number }
-export interface Hit { ev: DamageEvent; def: AbilityDef | null; tier: Tier; /** The shot that carried it, if any. */ flight: Flight | null; /** Its shot already landed: add accents only. */ late: boolean }
+export interface Hit { ev: DamageEvent; def: AbilityDef | null; tier: Tier; /** The shot that carried it, if any. */ flight: Flight | null; /** Its shot already landed: add accents only. */ late: boolean; /** One of many that come from standing in something: no weight, no ceremony. */ steady: boolean }
 
 export interface BeatSink {
   /** My key-down. Same frame. */
   press?(abil: string, target: number | null, instant: boolean): void;
   /** Ability or auto-attack goes off (wind-up of a melee swing, loose of a shot). */
   release?(ev: FireEvent, def: AbilityDef | null): void;
-  /** Blade passes, SWING_LEAD_MS before contact. */
-  swing?(ev: FireEvent, def: AbilityDef | null): void;
+  /** Blade passes, SWING_LEAD_MS before contact. `n`: which one of several, from 0. */
+  swing?(ev: FireEvent, def: AbilityDef | null, n: number): void;
   /** Contact at the attacker: together with the first damage or healing of this attack, never without. */
   contact?(ev: FireEvent, def: AbilityDef | null): void;
   launch?(f: Flight): void;
@@ -62,16 +62,22 @@ export interface Director {
 
 export const abilityOf = (id: string | null): AbilityDef | null => (id === null ? null : ABILITIES[id] ?? ENEMY_ABILITIES[id] ?? null);
 
-interface Pending { fire: FireEvent; def: AbilityDef | null; swung: boolean; contacted: boolean }
+interface Pending { fire: FireEvent; def: AbilityDef | null; n: number; swung: boolean; contacted: boolean }
+/** The second and later blows of an ability that strikes several times. They follow the first one by the clock. */
+interface More { fire: FireEvent; def: AbilityDef; n: number; times: number; everyMs: number }
 
 /** Does this attack travel? Class auto-attacks are judged by who is firing. */
 export type HasFlight = (ev: FireEvent, def: AbilityDef | null) => boolean;
 
-export function createDirector(bus: EventBus, serverNow: () => number, selfId: () => number | null, hasFlight: HasFlight): Director {
+/** How often it strikes, in the hands of whoever does it. */
+export type TimesOf = (ev: FireEvent, def: AbilityDef) => number;
+
+export function createDirector(bus: EventBus, serverNow: () => number, selfId: () => number | null, hasFlight: HasFlight, timesOf: TimesOf = (_ev, def) => def.repeat?.times ?? 1): Director {
   const sinks: BeatSink[] = [];
   const flights: Flight[] = [];
   const warnings: Warning[] = [];
   const pending: Pending[] = [];
+  const more: More[] = [];
   /** In the air before their `fire`: what lets go of the ground has been shown. */
   const leapt = new Set<number>();
   let lastFrame = -1;
@@ -82,11 +88,15 @@ export function createDirector(bus: EventBus, serverNow: () => number, selfId: (
   const onFire = (ev: FireEvent) => {
     const def = abilityOf(ev.abil);
     if (!leapt.delete(ev.src) || ev.abil === null) each((s) => s.release?.(ev, def));
+    follow(ev, def, 0);
+    if (def?.repeat) { const times = timesOf(ev, def); if (times > 1) more.push({ fire: ev, def, n: 1, times, everyMs: def.repeat.everyMs }); }
+  };
+  const follow = (ev: FireEvent, def: AbilityDef | null, n: number) => {
     if (ev.target !== null && hasFlight(ev, def)) {
       const f: Flight = { fire: ev, def, start: serverNow(), landed: 0, x: 0, y: 0, z: 0, placed: false, trail: 0, seed: seed++ };
       flights.push(f);
       each((s) => s.launch?.(f));
-    } else pending.push({ fire: ev, def, swung: false, contacted: false });
+    } else pending.push({ fire: ev, def, n, swung: false, contacted: false });
   };
 
   /** The first effect of a melee swing, nova or prayer marks the moment of contact at its source. */
@@ -95,7 +105,7 @@ export function createDirector(bus: EventBus, serverNow: () => number, selfId: (
       if (p.contacted || p.fire.src !== src || p.fire.abil !== abil) continue;
       p.contacted = true;
       // Damage can beat the frame that would have started the trail; never show the spark without it.
-      if (!p.swung) { p.swung = true; each((s) => s.swing?.(p.fire, p.def)); }
+      if (!p.swung) { p.swung = true; each((s) => s.swing?.(p.fire, p.def, p.n)); }
       each((s) => s.contact?.(p.fire, p.def));
       return;
     }
@@ -103,12 +113,13 @@ export function createDirector(bus: EventBus, serverNow: () => number, selfId: (
 
   const onDamage = (ev: DamageEvent) => {
     const def = abilityOf(ev.abil);
-    const hit: Hit = { ev, def, tier: def?.fx.tier ?? 'small', flight: null, late: false };
+    const steady = isSteady(ev.abil), hit: Hit = { ev, def, tier: steady ? 'small' : def?.fx.tier ?? 'small', flight: null, late: false, steady };
     if (ev.kind !== 'dot') {
       const now = serverNow();
       // Oldest first: two quick shots in the air land in the order they were loosed.
+      const several = def?.repeat !== undefined && flights.some((f) => f.landed === 0 && f.fire.src === ev.src && f.fire.target === ev.dst && f.fire.abil === ev.abil);
       for (const f of flights) {
-        if (f.fire.src !== ev.src || f.fire.target !== ev.dst || f.fire.abil !== ev.abil) continue;
+        if (f.fire.src !== ev.src || f.fire.target !== ev.dst || f.fire.abil !== ev.abil || (several && f.landed > 0)) continue;
         if (f.landed > 0) { if (now - f.landed < LATE_MS) { hit.flight = f; hit.late = true; break; } continue; }
         hit.flight = f;
         f.landed = now;
@@ -133,6 +144,7 @@ export function createDirector(bus: EventBus, serverNow: () => number, selfId: (
     bus.on('heal', (ev) => { const def = abilityOf(ev.abil); if (ev.kind === 'direct') contact(ev.src, ev.abil); each((s) => s.heal?.(ev, def)); }),
     bus.on('local:rollback', (ev) => {
       const me = selfId();
+      for (let i = more.length - 1; i >= 0; i--) if (more[i]!.fire.src === me && more[i]!.fire.abil === ev.abil) more.splice(i, 1);
       for (let i = pending.length - 1; i >= 0; i--) {
         const p = pending[i]!;
         if (p.fire.src === me && p.fire.abil === ev.abil) { pending.splice(i, 1); each((s) => s.fizzle?.(null, p.fire)); }
@@ -155,7 +167,7 @@ export function createDirector(bus: EventBus, serverNow: () => number, selfId: (
       w.state = 'stopped'; w.at = now;
       each((s) => s.warnStop?.(w));
     }),
-    bus.on('local:zone', () => { flights.length = 0; warnings.length = 0; pending.length = 0; leapt.clear(); }),
+    bus.on('local:zone', () => { flights.length = 0; warnings.length = 0; pending.length = 0; more.length = 0; leapt.clear(); }),
   ];
 
   return {
@@ -168,9 +180,16 @@ export function createDirector(bus: EventBus, serverNow: () => number, selfId: (
       if (nowMs === lastFrame) return;
       lastFrame = nowMs;
       const now = serverNow();
+      for (let i = more.length - 1; i >= 0; i--) {
+        const m = more[i]!, late = m.n * m.everyMs;
+        // Same distance behind the first one, also when its landing has been moved since.
+        if (now < m.fire.at + late) continue;
+        follow({ ...m.fire, at: m.fire.at + late, hitAt: m.fire.hitAt + late }, m.def, m.n);
+        if (++m.n >= m.times) more.splice(i, 1);
+      }
       for (let i = pending.length - 1; i >= 0; i--) {
         const p = pending[i]!;
-        if (!p.swung && now >= p.fire.hitAt - SWING_LEAD_MS) { p.swung = true; each((s) => s.swing?.(p.fire, p.def)); }
+        if (!p.swung && now >= p.fire.hitAt - SWING_LEAD_MS) { p.swung = true; each((s) => s.swing?.(p.fire, p.def, p.n)); }
         if (now >= p.fire.hitAt + NO_HIT_MS) pending.splice(i, 1);
       }
       for (let i = flights.length - 1; i >= 0; i--) {
@@ -202,7 +221,7 @@ export function useDirector(ctx: GameContext): { director: Director; done(): voi
       const src = ctx.state.entities.get(ev.src);
       return src?.kind === 'player' && src.def !== 'warrior';
     };
-    s = { director: createDirector(ctx.bus, () => ctx.state.serverNow(), () => ctx.state.me?.id ?? null, hasFlight), users: 0 };
+    s = { director: createDirector(ctx.bus, () => ctx.state.serverNow(), () => ctx.state.me?.id ?? null, hasFlight, (ev, def) => (ev.src === ctx.state.me?.id ? ctx.state.ability?.(def.id)?.repeat?.times : undefined) ?? def.repeat?.times ?? 1), users: 0 };
     shared.set(ctx.bus, s);
   }
   s.users++;

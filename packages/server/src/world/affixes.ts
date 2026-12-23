@@ -19,7 +19,7 @@ export function giveAffix(e: EnemyEntity, affix: MobAffix | null): void {
   e.affix = affix;
   e.activeAuras = e.activeAuras.filter((a) => !a.def.innate);
   // Without an 'aura' event: this is what they are, not something that happens to them.
-  if (affix) e.activeAuras.push({ def: AURAS[AFFIXES[affix].aura]!, by: snapshotAttacker(e), stacks: 1, end: Infinity, nextTick: Infinity });
+  if (affix) e.activeAuras.push({ def: AURAS[AFFIXES[affix].aura]!, by: snapshotAttacker(e), stacks: 1, end: Infinity, nextTick: Infinity, left: 0 });
   refreshAuras(e);
 }
 

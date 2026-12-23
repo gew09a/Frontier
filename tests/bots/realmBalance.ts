@@ -1,9 +1,9 @@
 import { pathToFileURL } from 'node:url';
-import { ENEMIES, LESSONS, enemyFrom, gearFor, startingKnown, type ClassId, type EnemyDef, type EnemyDraft, type EnemyId } from '@frontier/shared';
+import { ENEMIES, TREES, enemyFrom, fillTree, talentPoints, taughtBy, type ClassId, type EnemyDef, type EnemyDraft, type EnemyId } from '@frontier/shared';
 import { setLevel } from '../../packages/server/src/sim/combat/progression.ts';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
-import { refreshKnown } from '../../packages/server/src/world/vale/training.ts';
 import { createArena, emptyField } from './arena.ts';
+import { dress as dressAs } from './balance.ts';
 import { CARELESS, GOOD, PLAY, type Skill } from './rotations.ts';
 
 /**
@@ -17,13 +17,12 @@ export const SAMPLES: Readonly<Record<string, Omit<EnemyDraft, 'level'>>> = {
   swarm: draft('swarm', []), elite: draft('brute', ['e_ground_slam', 'e_bone_cleave'], { rank: 'elite', hide: 'mail', scale: 1.4 }), champion: draft('fighter', ['e_sweeping_blade', 'e_ground_slam', 'e_dread_bolt'], { rank: 'champion', hide: 'mail', scale: 1.5 }),
 };
 
+/** Ordinary gear of that level, everything a trainer teaches by then, and the points of one tree: the first, which all three can fight alone with.
+ * `setLevel` has to follow: at level 1 nobody may have these talents. */
 export function dress(p: PlayerEntity, level: number): void {
-  const piece = (slot: 'weapon' | 'chest' | 'trinket') => gearFor({ slot, ilvl: level, rarity: 'uncommon' }, p.classId, `lab:${slot}`);
-  p.inv = { ...p.inv, gear: { weapon: piece('weapon'), armor: piece('chest'), trinket: piece('trinket') } };
-  const known: Record<string, number> = { ...startingKnown(p.classId) };
-  for (const l of LESSONS[p.classId]) if (l.level <= level) known[l.abil] = Math.max(known[l.abil] ?? 0, l.rank);
-  p.skills = known;
-  refreshKnown(p);
+  dressAs(p, level);
+  p.skills = taughtBy(p.classId, level);
+  p.talents = fillTree(TREES[p.classId][0]!, talentPoints(level));
 }
 
 export interface Outcome { wins: number; seconds: number; hpLeft: number }

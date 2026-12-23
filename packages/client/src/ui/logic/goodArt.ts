@@ -6,7 +6,7 @@ import { VENDORS } from '@frontier/shared';
  * they are called says well enough what they look like. The first word that fits wins.
  */
 const LOOKS: readonly (readonly [RegExp, string])[] = [
-  [/fish|perch|pike|trout|eel (?:on|pie)|smoked|crab in|cockle/i, 'trout'], [/pie|pasty|stew|broth|soup|porridge|leaves/i, 'stew'],
+  [/fish|perch|pike|trout|eel on|smoked|crab in|cockle/i, 'trout'], [/pie|pasty|stew|broth|soup|porridge|leaves/i, 'stew'],
   [/feather|quill|plume/i, 'feather'], [/letter|page|ticket|receipt|scrip|note|promise|slip|label|paper|map|writ|tag\b/i, 'paper'],
   [/button|bead|bangle|braid|pin\b|token|tally/i, 'button'], [/penny|coin/i, 'coinage'], [/horn|antler/i, 'horn'],
   [/wood|bark|oak\b|timber|splinter|pencil|resin|acorn|straw/i, 'wood'], [/rope|cord|weed|vine|grapple|grapnel|chain|collar/i, 'rope'],

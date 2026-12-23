@@ -44,12 +44,12 @@ export interface GrowthDef {
 const g = (r: number, h: number, gap: number, slope: number, more: Partial<GrowthDef> = {}): GrowthDef => ({ r, h, gap, slope, ...more });
 
 export const GROWTH: Readonly<Record<GrowthKind, GrowthDef>> = {
-  redwood: g(1.9, 56, 9, 0.8), mossoak: g(1.15, 24, 9, 0.8), chestnut: g(1, 24, 6.6, 0.8), fieldelm: g(0.7, 16, 8, 0.7), poplar: g(0.5, 24, 5, 0.6), hawthorn: g(0.45, 6.5, 6, 0.8, { wind: true }), appletree: g(0.4, 6.4, 6, 0.4), rowan: g(0.32, 8.5, 6, 0.9),
+  redwood: g(2.2, 56, 9, 0.8), mossoak: g(1.15, 24, 9, 0.8), chestnut: g(1, 24, 6.6, 0.8), fieldelm: g(0.7, 16, 8, 0.7), poplar: g(0.5, 24, 5, 0.6), hawthorn: g(0.45, 6.5, 6, 0.8, { wind: true }), appletree: g(0.4, 6.4, 6, 0.4), rowan: g(0.32, 8.5, 6, 0.9),
   mangrove: g(1.5, 11, 6.5, 0.5, { wet: [0, 1.1] }), bogcypress: g(1.4, 27, 7, 0.4, { wet: [0, 1.3] }), seapine: g(0.6, 12, 7, 0.9, { wind: true }),
   spruce: g(0.6, 30, 5.6, 1), larch: g(0.6, 25, 6.4, 1), snowfir: g(0.7, 27, 6.4, 0.9), tundrabirch: g(0.35, 5, 5, 0.7), stormpine: g(0.7, 19, 8, 1, { wind: true }),
   olive: g(0.8, 8, 7, 0.7), juniper: g(0.6, 7, 6.5, 1), umbrella: g(0.55, 11, 11, 0.5), bottletree: g(1.9, 16, 13, 0.4), drythorn: g(0.4, 5.5, 5.5, 0.8), saguaro: g(0.45, 7, 5.5, 0.7), cactus: g(1, 3.6, 4.5, 0.7), datepalm: g(0.4, 13, 4.6, 0.5),
   shorepalm: g(0.4, 12, 5, 0.6), junglegiant: g(2.3, 46, 10, 0.7), treefern: g(0.36, 6.5, 4.4, 0.9), bamboo: g(1.2, 13, 4.6, 0.8), figruin: g(2.7, 19, 11, 0.5),
-  gloamtree: g(1.25, 27, 8, 0.8), blighttree: g(0.9, 14, 8, 0.7), burnttree: g(0.6, 15, 6, 0.8), petrified: g(0.95, 7, 7, 0.7), giantcap: g(0.9, 9.5, 8, 0.6), glowcap: g(0.45, 5.2, 4, 0.8),
+  gloamtree: g(1.25, 27, 8, 0.8), blighttree: g(0.9, 14, 8, 0.7), burnttree: g(0.6, 15, 6, 0.8), petrified: g(1.4, 7, 7, 0.7), giantcap: g(1.2, 9.5, 8, 0.6), glowcap: g(0.45, 5.2, 4, 0.8),
   stump: g(1.7, 2.4, 6, 0.6), log: g(1.3, 1.4, 6, 0.45),
   crag: g(2, 5.5, 7, 1.3), tor: g(2.5, 5.4, 10, 0.7), menhir: g(0.75, 4.6, 6, 0.5), snowrock: g(1.6, 2.6, 6, 1.1), seastack: g(4.4, 21, 15, 2, { wet: [0.4, 14] }), basalt: g(2.3, 6.5, 6.5, 1), karst: g(3.8, 19, 13, 0.9, { wet: [0, 3] }),
   mesarock: g(2, 4, 7, 0.9), hoodoo: g(1.8, 10, 9, 0.8), termite: g(0.85, 3.6, 8, 0.5),
@@ -98,10 +98,10 @@ export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = {
   // ── High and cold ──
   alpine: b(10, 0.75, 70, [['larch', 0.44, 0.75, 1.15], ['crag', 0.2, 0.6, 1.3], ['rowan', 0.1, 0.7, 1], ['boulder', 0.26, 0.6, 1.8]]),
   conifer: b(62, 0.3, 60, [['spruce', 0.56, 0.8, 1.3], ['fir', 0.16, 0.85, 1.1], ['larch', 0.1, 0.9, 1.15], ['snag', 0.04, 0.8, 1.1], ['log', 0.04, 0.7, 1.1], ['boulder', 0.1, 0.9, 1.8]]),
-  taiga: b(40, 0.45, 60, [['snowfir', 0.72, 0.7, 1.25], ['spruce', 0.08, 0.7, 1], ['birch', 0.06, 0.7, 0.95], ['snowrock', 0.14, 0.7, 1.6]]),
+  taiga: b(40, 0.45, 60, [['snowfir', 0.72, 0.85, 1.3], ['spruce', 0.08, 0.85, 1.1], ['birch', 0.06, 0.7, 0.95], ['snowrock', 0.14, 0.7, 1.6]]),
   tundra: b(5, 0.6, 60, [['tundrabirch', 0.46, 0.8, 1.35], ['boulder', 0.3, 0.6, 1.6], ['crag', 0.1, 0.5, 0.9], ['tusk', 0.14, 0.8, 1.2]], [['mammoths', 0.14], ['stonering', 0.05]]),
   glacier: b(9, 0.7, 70, [['serac', 0.4, 0.6, 1.4], ['iceblock', 0.6, 0.6, 1.6]]),
-  scree: b(22, 0.45, 45, [['crag', 0.7, 0.5, 1.5], ['boulder', 0.26, 0.7, 1.7], ['stormpine', 0.04, 0.5, 0.7]]),
+  scree: b(22, 0.45, 45, [['crag', 0.7, 0.5, 1.5], ['boulder', 0.26, 0.7, 1.7], ['stormpine', 0.04, 0.75, 0.95]]),
   snowpeak: b(11, 0.6, 50, [['crag', 0.36, 0.7, 1.7], ['snowrock', 0.42, 0.8, 1.9], ['iceblock', 0.22, 0.7, 1.4]]),
   // ── Dry ──
   steppe: b(2.6, 0.9, 80, [['tor', 0.3, 0.5, 1], ['drythorn', 0.26, 0.9, 1.3], ['fieldelm', 0.12, 0.6, 0.85], ['menhir', 0.1, 0.6, 1], ['boulder', 0.22, 0.6, 1.4]], [['stonering', 0.08], ['avenue', 0.06]]),
@@ -117,7 +117,7 @@ export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = {
   blight: b(17, 0.5, 50, [['blighttree', 0.52, 0.75, 1.25], ['snag', 0.14, 0.5, 0.9], ['giantcap', 0.1, 0.5, 0.8], ['stump', 0.1, 0.4, 0.7], ['boulder', 0.14, 0.7, 1.3]]),
   ashland: b(22, 0.5, 50, [['burnttree', 0.62, 0.7, 1.3], ['lavarock', 0.14, 0.5, 1.1], ['stump', 0.08, 0.3, 0.6], ['basalt', 0.08, 0.5, 1], ['obsidian', 0.08, 0.7, 1.3]]),
   lavafield: b(18, 0.5, 45, [['lavarock', 0.5, 0.6, 1.7], ['basalt', 0.16, 0.6, 1.3], ['obsidian', 0.2, 0.8, 1.9], ['lavaspire', 0.14, 0.6, 1.3]]),
-  stormrock: b(20, 0.5, 45, [['crag', 0.3, 0.7, 1.6], ['basalt', 0.24, 0.7, 1.5], ['stormpine', 0.24, 0.7, 1.15], ['fulgurite', 0.14, 0.7, 1.5], ['crystal', 0.08, 0.5, 0.9]]),
+  stormrock: b(20, 0.5, 45, [['crag', 0.3, 0.7, 1.6], ['basalt', 0.24, 0.7, 1.5], ['stormpine', 0.24, 0.8, 1.15], ['fulgurite', 0.14, 0.7, 1.5], ['crystal', 0.08, 0.5, 0.9]]),
   badlands: b(9, 0.55, 60, [['hoodoo', 0.3, 0.6, 1.6], ['mesarock', 0.24, 0.6, 1.4], ['petrified', 0.18, 0.7, 1.3], ['dragonrib', 0.1, 0.6, 1.2], ['vertebra', 0.1, 0.8, 1.5], ['burnttree', 0.08, 0.6, 0.9]], [['dragon', 0.5]]),
   rift: b(19, 0.45, 50, [['riftrock', 0.32, 0.7, 1.5], ['crystal', 0.36, 0.6, 1.7], ['petrified', 0.08, 0.7, 1.2], ['fulgurite', 0.1, 0.8, 1.6], ['basalt', 0.14, 0.7, 1.3]], [['rampart', 0.2]]),
 };
