@@ -72,7 +72,8 @@ void slump(float *h, int nx, int nz, float cell, const float *talus, const uint8
     for (int z = 1; z < nz - 1; z++) for (int x = 1; x < nx - 1; x++) {
       int64_t i = (int64_t)z * nx + x; if (base && base[i]) continue; float over[8], sum = 0, most = 0, t = talus[i];
       for (int q = 0; q < 8; q++) { float e = h[i] - h[i + DZ8[q] * nx + DX8[q]] - t * cell * DL8[q]; over[q] = e > 0 ? e : 0; sum += over[q]; if (over[q] > most) most = over[q]; }
-      if (sum <= 0) continue; float move = most * rate; d[i] -= move;
+      if (sum <= 0) continue;
+      float move = most * rate; d[i] -= move;
       for (int q = 0; q < 8; q++) if (over[q] > 0) d[i + DZ8[q] * nx + DX8[q]] += move * over[q] / sum;
     }
     for (int64_t i = 0; i < n; i++) h[i] += d[i];
@@ -119,4 +120,14 @@ void stand(float *lev, int64_t k, const int32_t *order, const int32_t *recv, con
     int32_t i = order[c], r = recv[i]; if (r == i) continue;
     float want = lake[i] ? surface[i] : surface[i] - freeboard[i]; lev[i] = want > lev[r] ? want : lev[r];
   }
+}
+
+/* Which valley a cell drains into. A valley is what one stem gathers between two confluences that matter. */
+int basins(int32_t *lab, int64_t n, const int32_t *recv, const int32_t *order, int64_t k, const float *area, float least) {
+  int next = 0; for (int64_t i = 0; i < n; i++) lab[i] = 0;
+  for (int64_t c = 0; c < k; c++) {
+    int32_t i = order[c], r = recv[i];
+    if (r == i || (area[i] > least && area[i] < 0.62f * area[r]) || !lab[r]) lab[i] = ++next; else lab[i] = lab[r];
+  }
+  return next;
 }

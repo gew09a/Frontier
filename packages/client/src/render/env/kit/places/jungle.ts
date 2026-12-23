@@ -6,13 +6,13 @@ import { cards, moved, polar, soft } from '../biomes/shapes.ts';
 import type { Detail } from '../carpentry.ts';
 import { part, type Prop } from '../prop.ts';
 import type { KitEntry } from '../structures.ts';
-import { TAU, add, block, circle, drift, join, loft, rnd, rock, tube, xf, type Paint, type Poly, type Rng, type V3 } from './masonry.ts';
+import { TAU, add, block, circle, drift, join, lidLines, loft, rnd, rock, tube, visage, xf, type Paint, type Poly, type Rng, type V3 } from './masonry.ts';
 
 /**
  * The temples of Jadewater. Their builders counted the days very carefully, right up to the last one.
  * Pale stone gone green, cinnabar in the grooves, jade for eyes; the jungle is patient and has the roof already.
  */
-const CARVED: Paint = { c: (f) => (f.ny > 0.55 ? (f.g % 3 ? '#74804a' : '#9a987a') : f.g % 7 === 3 ? '#8b866f' : f.nx < -0.55 ? '#858670' : '#aea68b'), v: 0.07, top: 0.08, fade: [-0.3, 2.6, 0.62], surf: 'stone' };
+const CARVED: Paint = { c: (f) => (f.ny > 0.55 ? (f.g % 3 ? '#74804a' : '#9a987a') : f.g % 7 === 3 ? '#8b866f' : f.nx < -0.55 ? '#858670' : '#aea68b'), v: 0.07, top: 0.08, fade: [-0.3, 2.6, 0.62], surf: 'bone' };
 const COURSES: Paint = { ...CARVED, surf: 'brick' }, CINNABAR: Paint = { c: (f) => (f.g % 4 === 1 ? '#6d4233' : '#8c4c38'), v: 0.1, top: 0.05, surf: 'stone' }, JADE: Paint = { c: '#4fae86', v: 0.1, top: 0.25, surf: 'none' }, HOLE: Paint = { c: '#17140f', v: 0.02, top: 0, surf: 'none' }, VINE: Paint = { c: '#5d7a35', v: 0.18, top: 0 }, ROOT: Paint = { c: (f) => (f.ny > 0.5 ? '#6d7a45' : f.g % 5 === 2 ? '#8f836c' : '#766a55'), v: 0.07, top: 0.1, surf: 'bark' };
 const slab = (w: number, h: number, d: number, p: V3, o: { bev?: number; tx?: number; tz?: number; yaw?: number; tilt?: number } = {}): Poly => xf(block(w, h, d, { y0: 0, bev: o.bev ?? 0.05, ...(o.tx ? { tx: o.tx } : {}), ...(o.tz ? { tz: o.tz } : {}) }), { p, r: [0, o.yaw ?? 0, o.tilt ?? 0] });
 /** Creepers that hang over an edge from `a` to `b`, down to `len`, looking along `out`. */
@@ -43,7 +43,7 @@ function serpent(s: number, d: Detail): Prop {
 }
 /** A stone skull. The wall of them is a calendar too, in its way. */
 const skull = (p: V3, s: number, yaw: number): Poly[] => [xf(loft([{ y: -0.42, rx: 0.2, rz: 0.24, z: 0.06 }, { y: -0.12, rx: 0.3, rz: 0.3, z: 0.03 }, { y: 0.16, rx: 0.36, rz: 0.36 }, { y: 0.4, rx: 0.24, rz: 0.26 }], { n: 7 }), { p, s, r: [0, yaw, 0] })];
-const sockets = (p: V3, s: number, yaw: number): Poly[] => [...[-1, 1].map((q) => xf(xf(block(0.17, 0.17, 0.1), { p: [q * 0.14, 0.04, 0.32] }), { p, s, r: [0, yaw, 0] })), xf(xf(block(0.26, 0.05, 0.1), { p: [0, -0.28, 0.28] }), { p, s, r: [0, yaw, 0] })];
+const sockets = (p: V3, s: number, yaw: number): Poly[] => [...[-1, 1].map((q) => xf(xf(loft([{ y: 0, rx: 0.085, rz: 0.1 }, { y: 0.06, rx: 0.06, rz: 0.075 }], { n: 6 }), { r: [Math.PI / 2, 0, q * 0.25], p: [q * 0.14, 0.03, 0.31] }), { p, s, r: [0, yaw, 0] })), xf(xf(block(0.05, 0.09, 0.05, { tx: 0.3 }), { p: [0, -0.1, 0.33] }), { p, s, r: [0, yaw, 0] }), xf(xf(block(0.24, 0.025, 0.06), { p: [0, -0.27, 0.29] }), { p, s, r: [0, yaw, 0] })];
 
 /** Five tiers, one stair, and at the top a small room with a very good view and a drain in its floor. */
 function stair(v: number, d: Detail): Prop {
@@ -70,8 +70,8 @@ function stair(v: number, d: Detail): Prop {
   for (const [i, q] of half.entries()) { const y = (i + 1) * th; creep(r, [-q, y, q * 0.98], [-1.7, y, q * 0.98], 4 - (i >> 1), 1.5, [0, 0, 1], hang); creep(r, [1.7, y, q * 0.98], [q, y, q * 0.98], 4 - (i >> 1), 1.5, [0, 0, 1], hang); for (const s of [-1, 1]) creep(r, [s * q * 0.98, y, -q], [s * q * 0.98, y, q], 6 - i, 1.6, [s, 0, 0], hang); creep(r, [-q, y, -q * 0.98], [q, y, -q * 0.98], 5 - i, 1.6, [0, 0, -1], hang); }
   for (let i = 0; i < 9; i++) { const k = Math.floor(r() * 4), q = half[k]! - 0.25, s = r() < 0.5 ? -1 : 1, w = (r() - 0.5) * 2 * q; sprout(r, r() < 0.4 && Math.abs(w) > 1.8 ? [w, (k + 1) * th - 0.05, q] : [s * q, (k + 1) * th - 0.05, w], 0.9 + r() * 0.5, low, i % 3 ? 'bigleaf' : 'fan', 4); }
   out.push(...green(hang, [0, 1, 0], '#587433'), ...green(low, [0, 0, 0], '#6d8f3c'));
-  const tree = leafy({ h: 6.2, girth: 0.2, from: 0.42, top: 0.7, limbs: 5, reach: 0.42, rise: [0.5, 1.1], crook: 0.9, sub: 0, leaf: ['#2c4a22', '#4e7a30', '#8caa46'], bark: (f) => (f.g % 4 ? '#7d7260' : '#94886f'), card: 'bough', clump: 1.15, flat: 0.55, n: 8, size: 1.25, heart: 0.3 }, 611 + v * 5, 0);
-  out.push(...moved(tree, [side * 3.5, 2.9, -1.7]), part(join(...Array.from({ length: 7 }, (_, i) => { const a = i * 0.9 + r(), e = polar(a, 1.5 + r()); return tube([[side * 3.5, 3.4, -1.7], add([side * 3.5, 2.5, -1.7], polar(a, 0.7)), add([side * 3.6, 1.2 + r() * 0.8, -1.7], e), add([side * 3.6, 0.2 + r() * 0.5, -1.7], polar(a + 0.2, 1.5 + r() * 0.5))], [0.13, 0.1, 0.07, 0.02], 4); })), ROOT));
+  const tree = leafy({ h: 6.2, girth: 0.2, from: 0.42, top: 0.7, limbs: 5, reach: 0.42, rise: [0.5, 1.1], crook: 0.9, sub: 0, leaf: ['#2c4a22', '#4e7a30', '#8caa46'], bark: (f) => (f.g % 4 ? '#7d7260' : '#94886f'), card: 'bough', clump: 1.1, flat: 0.6, n: 15, size: 0.86, heart: 0.34, fill: 2 }, 611 + v * 5, 0);
+  out.push(...moved(tree, [side * 3.5, 2.9, -1.7]), part(join(...Array.from({ length: 7 }, (_, i) => { const a = i * 0.9 + r(), e = polar(a, 1.0 + r() * 0.6); return tube([[side * 3.5, 3.4, -1.7], add([side * 3.5, 2.5, -1.7], polar(a, 0.7)), add([side * 3.6, 1.2 + r() * 0.8, -1.7], e), add([side * 3.6, 0.2 + r() * 0.5, -1.7], polar(a + 0.2, 1.5 + r() * 0.5))], [0.13, 0.1, 0.07, 0.02], 4); })), ROOT));
   return out;
 }
 
@@ -90,7 +90,7 @@ function gate(v: number, d: Detail): Prop {
   for (let i = 0; i < 5; i++) sprout(r, [(r() - 0.5) * 6, 6.05, (r() - 0.5) * 1.2], 0.9, low, i % 2 ? 'fan' : 'bigleaf', 4);
   // A fig has sat down on one side of it and will not get up again.
   const grip = Array.from({ length: 8 }, (_, i) => { const z = -1.25 + (i / 7) * 2.5, f = Math.abs(z) > 1 ? 1 : 0; return tube([[s * 2.4, 6.4, z * 0.5], [s * 3.5, 5.95, z * 0.9], [s * (4.05 - f * 0.3), 5.0, z * 1.1], [s * (3.98 - f * 0.4), 3.2 + r(), z * 1.12 + (r() - 0.5) * 0.3], [s * (3.95 - f * 0.5), 1.4, z * 1.15 + (r() - 0.5) * 0.3], [s * (4.2 + r() * 0.3), -0.2, z * 1.5]], [0.2, 0.2, 0.15, 0.12, 0.13, 0.05], 5); });
-  const tree = leafy({ h: 7, girth: 0.32, from: 0.32, top: 0.62, limbs: 6, reach: 0.44, rise: [0.4, 1], crook: 0.9, sub: 1, leaf: ['#2c4a22', '#4e7a30', '#8caa46'], bark: (f) => (f.g % 4 ? '#7d7260' : '#94886f'), card: 'bough', clump: 1.35, flat: 0.55, n: 8, size: 1.4, heart: 0.3 }, 631 + v * 5, 0);
+  const tree = leafy({ h: 7, girth: 0.32, from: 0.32, top: 0.62, limbs: 6, reach: 0.44, rise: [0.4, 1], crook: 0.9, sub: 1, leaf: ['#2c4a22', '#4e7a30', '#8caa46'], bark: (f) => (f.g % 4 ? '#7d7260' : '#94886f'), card: 'bough', clump: 1.3, flat: 0.6, n: 14, size: 0.98, heart: 0.34, fill: 2 }, 631 + v * 5, 0);
   return [...out, part(join(...grip), ROOT), ...moved(tree, [s * 2.3, 6.0, 0]), ...green(hang, [0, 3, 0], '#587433'), ...green(low, [0, 5, 0])];
 }
 
@@ -99,25 +99,22 @@ function skullWall(v: number, d: Detail): Prop {
   const r = rnd(641 + v), out: Prop = [], top = v === 1 ? [3.4, 3.4, 2.5, 1.9, 1.9, 2.6] : v === 2 ? [2.6, 3.4, 3.4, 3.4, 3.4, 2.4] : [3.4, 3.4, 3.4, 3.4, 3.4, 3.4], heads: Poly[] = [], holes: Poly[] = [];
   out.push(part(join(...top.map((h, i) => slab(1.02, h + 0.3, 1.2, [-2.5 + i, -0.3, 0], { bev: d ? 0 : 0.03 }))), COURSES), part(join(slab(6.1, 0.55, 1.65, [0, -0.2, 0]), ...top.flatMap((h, i) => (h < 3 ? [] : [slab(1.02, 0.26, 1.55, [-2.5 + i, h - 0.02, 0], { bev: d ? 0 : 0.04 })])), slab(6.02, 0.14, 1.34, [0, 0.72, 0], { bev: 0 }), slab(6.02, 0.14, 1.34, [0, v === 1 ? 0.72 : 2.3, 0], { bev: 0 })), CARVED));
   if (d) return [...out, part(join(...[1, -1].flatMap((z) => (v === 1 ? [1.15] : [1.15, 1.85]).map((y) => slab(5.6, 0.5, 0.1, [0, y - 0.2, z * 0.62], { bev: 0 })))), { ...CARVED, c: '#86806a' })];
-  for (const z of [1, -1]) for (let row = 0; row < 2; row++) for (let i = 0; i < 9; i++) { const x = -2.6 + i * 0.65, y = 1.2 + row * 0.72; if (y + 0.4 > top[Math.min(5, Math.floor(x + 3))]! || r() < 0.1) continue; const s = 0.72 + r() * 0.12, yaw = (z > 0 ? 0 : Math.PI) + (r() - 0.5) * 0.3, p: V3 = [x, y, z * 0.62]; heads.push(...skull(p, s, yaw)); holes.push(...sockets(p, s, yaw)); }
+  for (const z of [1, -1]) for (let row = 0; row < 2; row++) for (let i = 0; i < 9; i++) { const x = -2.6 + i * 0.65, y = 1.2 + row * 0.72; if (y + 0.4 > top[Math.min(5, Math.floor(x + 3))]! || r() < 0.1) continue; const s = 0.8 + r() * 0.12, yaw = (z > 0 ? 0 : Math.PI) + (r() - 0.5) * 0.3, p: V3 = [x, y, z * 0.62]; heads.push(...skull(p, s, yaw)); holes.push(...sockets(p, s, yaw)); }
   const hang = cards(), low = cards(); for (const [i, h] of top.entries()) if (h > 3) { creep(r, [-3 + i, h + 0.2, 0.8], [-2 + i, h + 0.2, 0.8], 1, 2.4, [0, 0, 1], hang, 'hanging', 0.6); creep(r, [-3 + i, h + 0.2, -0.8], [-2 + i, h + 0.2, -0.8], 2, 3, [0, 0, -1], hang); } else sprout(r, [-2.5 + i, h, 0], 0.9, low, i % 2 ? 'fan' : 'bigleaf', 5);
   for (let i = 0; i < 4; i++) sprout(r, [(r() - 0.5) * 5.6, -0.05, (r() < 0.5 ? -1 : 1) * 1.0], 0.75, low, 'fan', 4);
-  const e = v === 2 ? 1 : -1; return [...out, part(join(...heads), { ...CARVED, c: (f) => (f.ny > 0.6 ? '#77804f' : f.g % 6 === 1 ? '#a89f83' : '#9a937b'), fade: undefined }), part(join(...holes), HOLE), part(join(...Array.from({ length: 5 }, (_, i) => { const z = -0.7 + i * 0.36; return tube([[e * 1.6, 3.7, z * 0.6], [e * 2.5, 3.75, z], [e * 3.08, 3.2, z * 1.1], [e * 3.08, 1.6, z * 1.2 + (r() - 0.5) * 0.3], [e * (3.3 + r() * 0.3), -0.2, z * 1.6]], [0.05, 0.13, 0.11, 0.09, 0.03], 5); })), ROOT), ...green(hang, [0, 1, 0], '#587433'), ...green(low, [0, -1, 0])];
+  const e = v === 2 ? 1 : -1; return [...out, part(join(...heads), { ...CARVED, c: (f) => (f.ny > 0.6 ? '#77804f' : f.g % 6 === 1 ? '#c4ba9a' : '#b3a98b'), fade: undefined }), part(join(...holes), HOLE), part(join(...Array.from({ length: 5 }, (_, i) => { const z = -0.7 + i * 0.36; return tube([[e * 1.6, 3.7, z * 0.6], [e * 2.5, 3.75, z], [e * 3.08, 3.2, z * 1.1], [e * 3.08, 1.6, z * 1.2 + (r() - 0.5) * 0.3], [e * (3.3 + r() * 0.3), -0.2, z * 1.6]], [0.05, 0.13, 0.11, 0.09, 0.03], 5); })), ROOT), ...green(hang, [0, 1, 0], '#587433'), ...green(low, [0, -1, 0])];
 }
 
 /** Somebody important, asleep. Nobody has tried very hard to wake him. */
 function face(v: number, d: Detail): Prop {
   const r = rnd(661 + v), n = d ? 9 : 22, tip: { p: V3; r: V3 } = v === 1 ? { p: [0, -0.7, 0], r: [-0.22, 0, 0.2] } : v === 2 ? { p: [0, -0.25, 0], r: [-0.08, 0, -0.09] } : { p: [0, 0, 0], r: [0, 0, 0] }, set = (p: Poly): Poly => xf(p, tip);
-  const rows: readonly (readonly [number, number, number, number, number])[] = [[-0.5, 1.5, 1.5, 0, 0.5], [0.35, 1.5, 1.55, 0.06, 0.45], [0.75, 1.62, 1.68, 0.08, 0.4], [1.6, 1.86, 1.72, 0, 0.3], [2.4, 1.92, 1.74, -0.04, 0.3], [3.05, 1.88, 1.74, -0.06, 0.3], [3.35, 1.86, 1.72, -0.06, 0.3]], head: Poly[] = [], out: Prop = [];
-  // Courses: every joint is a groove one can lay a finger into.
-  const rings = rows.flatMap(([y, x, z, off, sq], i) => (d || i === 0 || i === rows.length - 1 ? [{ y, rx: x, rz: z, z: off, sq }] : [{ y: y - 0.04, rx: x, rz: z, z: off, sq }, { y, rx: x - 0.06, rz: z - 0.06, z: off, sq }, { y: y + 0.04, rx: x, rz: z, z: off, sq }]));
-  head.push(loft(rings, { n }), loft([{ y: 3.3, rx: 2.04, rz: 1.9, sq: 0.35 }, { y: 3.72, rx: 2.04, rz: 1.9, sq: 0.35 }, { y: 3.8, rx: 1.86, rz: 1.72, sq: 0.35 }, { y: 4.5, rx: 1.5, rz: 1.4, sq: 0.3 }, { y: 4.85, rx: 0.8, rz: 0.76 }], { n }));
-  head.push(xf(loft([{ y: 0, rx: 0.46, rz: 0.3 }, { y: 0.2, rx: 0.5, rz: 0.34 }, { y: 0.55, rx: 0.26, rz: 0.22 }, { y: 1.25, rx: 0.16, rz: 0.12 }], { n: d ? 5 : 9 }), { p: [0, 1.62, 1.72], r: [-0.05, 0, 0] }), ...[-1, 1].map((s) => slab(0.34, 1.7, 0.62, [s * 1.92, 1.3, -0.1], { tx: 0.9 })));
-  if (d) return [part(join(...head.map(set)), CARVED), part(set(slab(1.7, 0.12, 0.2, [0, 1.06, 1.68])), CINNABAR), part(join(...[-1, 1].map((s) => set(xf(block(0.8, 0.1, 0.2), { p: [s * 0.78, 2.46, 1.52] })))), HOLE)];
-  const lip = (y: number, up: number, k: number): Poly => tube([-1, -0.6, -0.2, 0, 0.2, 0.6, 1].map((t): V3 => [t * 0.92, y + up * (1 - Math.abs(t)) + (Math.abs(t) < 0.1 ? -Math.sign(up) * 0.04 : 0) + t * t * 0.09, 1.86 - t * t * 0.42]), [0.05, 0.13 * k, 0.17 * k, 0.16 * k, 0.17 * k, 0.13 * k, 0.05], 7);
-  const lid = (s: number, low: number): Poly => tube([-1, -0.5, 0, 0.5, 1].map((t): V3 => [s * 0.8 + t * 0.46, 2.46 + low * (1 - t * t) * 0.16, 1.64 - (s * 0.8 + t * 0.46) ** 2 * 0.2]), [0.03, 0.1, 0.13, 0.1, 0.03], 6), browed = (s: number): Poly => tube([0.16, 0.5, 0.9, 1.3, 1.62].map((x, i): V3 => [s * x, 2.86 + [0, 0.13, 0.16, 0.06, -0.12][i]!, 1.8 - x * x * 0.3]), [0.07, 0.11, 0.11, 0.09, 0.04], 6);
-  head.push(lip(1.2, 0.1, 1), lip(0.96, -0.09, 1.1), ...[-1, 1].flatMap((s) => [lid(s, 1), lid(s, -1), browed(s), xf(loft([{ y: 0, r: 0.34 }, { y: 0.16, r: 0.34 }, { y: 0.2, r: 0.24 }], { n: 10 }), { r: [0, 0, (-s * Math.PI) / 2], p: [s * 2.0, 1.42, -0.1] })]), xf(loft([{ y: -0.1, rx: 0.5, rz: 0.2 }, { y: 0.26, rx: 0.56, rz: 0.24 }], { n: 9 }), { p: [0, 0.35, 1.6] }));
-  out.push(part(join(...head.map(set)), { ...CARVED, crease: 34 }), part(join(set(tube([-1, 0, 1].map((t): V3 => [t * 0.86, 1.09 + t * t * 0.08, 1.84 - t * t * 0.42]), [0.03], 4)), ...[-1, 1].map((s) => set(tube([-1, 0, 1].map((t): V3 => [s * 0.8 + t * 0.44, 2.46, 1.73 - (s * 0.8 + t * 0.44) ** 2 * 0.2]), [0.028], 4)))), HOLE));
+  const who = { w: 1.86, d: 1.68, h: 4.15, far: d > 0 }, head: Poly[] = [], out: Prop = [];
+  head.push(visage(who), loft([{ y: -0.6, rx: 1.5, rz: 1.3 }, { y: 0.5, rx: 1.35, rz: 1.2, z: -0.2 }], { n }), loft([{ y: 3.28, rx: 2.04, rz: 1.9, sq: 0.3 }, { y: 3.72, rx: 2.04, rz: 1.9, sq: 0.3 }, { y: 3.8, rx: 1.86, rz: 1.72, sq: 0.3 }, { y: 4.5, rx: 1.5, rz: 1.4, sq: 0.25 }, { y: 4.85, rx: 0.8, rz: 0.76 }], { n }));
+  head.push(...[-1, 1].map((s) => slab(0.3, 1.7, 0.62, [s * 1.9, 1.35, -0.1], { tx: 0.9 })));
+  const flesh: Paint = { ...CARVED, c: (f) => (f.ny > 0.78 ? '#77834c' : f.ny < -0.42 ? '#6f6a56' : f.nx < -0.7 ? '#8b8c72' : '#b0a88d'), fade: [-0.3, 1.8, 0.66] };
+  if (d) return [part(join(...head.map(set)), flesh), part(join(...lidLines(who, 0.05).map(set)), HOLE)];
+  head.push(...[-1, 1].map((s) => xf(loft([{ y: 0, r: 0.34 }, { y: 0.16, r: 0.34 }, { y: 0.2, r: 0.24 }], { n: 10 }), { r: [0, 0, (-s * Math.PI) / 2], p: [s * 1.98, 1.42, -0.1] })));
+  out.push(part(join(...head.map(set)), flesh), part(join(...lidLines(who, 0.028).map(set)), HOLE));
   // A band across the forehead, with jade in it that nobody has been able to reach. So far.
   const band = Array.from({ length: 9 }, (_, i) => { const a = -1.15 + (i / 8) * 2.3; return set(xf(block(0.34, 0.28, 0.12, { bev: 0.04 }), { r: [0, a, 0], p: [Math.sin(a) * 2.02, 3.52, Math.cos(a) * 1.92] })); }); out.push(part(join(...band.filter((_, i) => i % 2 === 1)), CINNABAR), part(join(...band.filter((_, i) => i % 2 === 0)), JADE));
   const low = cards(), hang = cards(), s = v === 2 ? -1 : 1, vine = Array.from({ length: 7 }, (_, i) => { const a = s * (0.75 + i * 0.32), q = (y: number, k: number): V3 => polar(a + (r() - 0.5) * 0.18, k, y); return set(tube([[0, 4.8, 0], q(4.5, 1.35), q(3.8, 1.98), q(2.6, 2.0), q(1.2, 1.92), q(-0.4, 2.3)], [0.18, 0.17, 0.13, 0.11, 0.09, 0.04], 5)); });
@@ -129,7 +126,7 @@ function face(v: number, d: Detail): Prop {
 /** It goes round three times and looks at the door. */
 function pillar(v: number, d: Detail): Prop {
   const r = rnd(681 + v), broken = v === 2, h = broken ? 3.3 : 5.3, col = loft([{ y: -0.4, r: 0.78 }, { y: 0.3, r: 0.78 }, { y: 0.36, r: 0.55 }, { y: h - (broken ? 0 : 0.35), r: 0.48, ...(broken ? { tz: 0.35, tx: 0.2 } : {}) }, ...(broken ? [] : [{ y: h - 0.3, r: 0.66 }, { y: h, r: 0.7 }])], { n: d ? 6 : 10 }), turns = broken ? 1.6 : 2.6, m = d ? 12 : 40, dir = v === 1 ? -1 : 1, end = broken ? h - 0.3 : h + 0.5, coil = Array.from({ length: m }, (_, i): V3 => { const t = i / (m - 1), a = dir * (t - 1) * turns * TAU, k = t > 0.9 ? 0.66 - (t - 0.9) * 4.6 : 0.66 + (t < 0.05 ? (0.05 - t) * 6 : 0); return [Math.sin(a) * k, 0.25 + t * (end - 0.25), Math.cos(a) * k]; });
-  const out: Prop = [part(join(col, slab(1.5, 0.35, 1.5, [0, -0.25, 0])), COURSES), part(tube(coil, coil.map((_, i) => 0.05 + 0.15 * Math.min(1, (i / m) * 5)), d ? 4 : 7), { ...CARVED, c: (f) => (f.ny > 0.6 ? '#6f7b48' : f.g % 14 < 3 ? '#8c4c38' : '#a0987e'), fade: undefined })];
+  const out: Prop = [part(join(col, slab(1.5, 0.35, 1.5, [0, -0.25, 0])), COURSES), part(tube(coil, coil.map((_, i) => 0.05 + 0.18 * Math.min(1, (i / m) * 5)), d ? 4 : 7), { ...CARVED, c: (f) => (f.ny > 0.6 ? '#6f7b48' : f.g % 14 < 3 ? '#8c4c38' : '#a0987e'), fade: undefined })];
   if (!broken) out.push(...serpent(0.92, d).map((p) => part(xf(p.poly, { p: [0, h + 0.55, 0.12], r: [0.16, 0, 0] }), { ...p.paint, fade: undefined }))); else out.push(...serpent(0.92, d).map((p) => part(xf(p.poly, { p: [0.45, 0.3, 0.3], r: [0.1, 0.9, 0.5] }), { ...p.paint, fade: undefined })));
   if (d) return out;
   const hang = cards(), low = cards(); for (let i = 0; i < 5; i++) { const a = r() * TAU; creep(r, polar(a, 0.6, h), polar(a, 0.6, h), 1, 2.6, polar(a, 1), hang); } for (let i = 0; i < 4; i++) sprout(r, polar(i * 1.6 + r(), 0.85, -0.05), 0.65, low, i % 2 ? 'fan' : 'bigleaf', 4);

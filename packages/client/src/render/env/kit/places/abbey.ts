@@ -11,7 +11,7 @@ import { TAU, add, apex, archStones, block, circle, drift, fallen, join, loft, p
  */
 const WET = 1.25;
 const ashlar = (h: number, wet = WET): Paint => ({ c: (f) => (f.y < wet && f.ny < 0.7 ? (f.g % 3 ? '#5d6448' : '#4b5340') : f.ny > 0.65 ? '#767e5a' : f.g % 5 === 1 ? '#a19f8e' : '#8a8a7a'), v: 0.06, top: 0.12, fade: [-0.3, h * 0.3, 0.68], surf: 'brick' });
-const cut = (h: number, wet = WET): Paint => ({ ...ashlar(h, wet), c: (f) => (f.y < wet ? '#626950' : f.ny > 0.65 ? '#8a9070' : f.g % 4 === 1 ? '#bab6a4' : '#a5a292'), surf: 'stone' });
+const cut = (h: number, wet = WET): Paint => ({ ...ashlar(h, wet), c: (f) => (f.y < wet ? '#626950' : f.ny > 0.65 ? '#8a9070' : f.g % 4 === 1 ? '#bab6a4' : '#a5a292'), surf: 'bone' });
 const lead = { c: '#4c5a58', v: 0.08, surf: 'metal' as const };
 const GLASS = ['#3f6f86', '#8a3a3a', '#b08a3c', '#4c7a5a'];
 
@@ -46,7 +46,7 @@ function front(v: number, d: Detail): Prop {
 /** One bay of the nave: a pier, a tall window, and as much of the wall as is left. */
 function bay(v: number, d: Detail): Prop {
   const r = rnd(61 + v), w = 1.9, sill = 2.1, spring = 4.4, H = [7.4, 6.6, 3.1][v]!, crumble = ragged(5 + v, [0.5, 2.4, 1.6][v]!), hi = (x: number): number => Math.max(sill * 0.7, H - (v ? Math.max(0, crumble(x) + (v === 1 ? Math.max(0, x) * 0.5 : 0)) : Math.max(0, crumble(x) * 0.4))), n = d ? 8 : 20, z = 0.42, out: Prop = [];
-  const parts = [wall(-3.02, 3.02, n, () => -0.4, (x) => Math.min(hi(x), Math.abs(x) < w / 2 ? sill : 99), -z, z)];
+  const parts = [...[-1, 1].map((s) => wall(Math.min(s * 3.02, (s * w) / 2), Math.max(s * 3.02, (s * w) / 2), n >> 1, () => -0.4, hi, -z, z)), wall(-w / 2, w / 2, 3, () => -0.4, (x) => Math.min(hi(x), sill), -z, z)];
   // Over the window the wall only stands where it still reaches that far up.
   if (v < 2) parts.push(wall(-w / 2 - 0.01, w / 2 + 0.01, d ? 4 : 10, (x) => spring + pointed(w, x), (x) => Math.max(spring + pointed(w, x) + 0.02, hi(x)), -z, z));
   out.push(part(join(...parts), ashlar(6)));
@@ -57,7 +57,7 @@ function bay(v: number, d: Detail): Prop {
   return out;
 }
 function freeArch(v: number, d: Detail): Prop {
-  const w = 3.8, spring = 3.5, r = rnd(71 + v), broken = v === 1, n = d ? 5 : 9, out: Prop = [part(join(...[-1, 1].flatMap((s) => shaft(broken && s > 0 ? 2.6 : spring, 0.72, d ? 0 : 4, d ? 6 : 9, { at: [s * (w / 2 + 0.52), 0, 0], head: !(broken && s > 0) }))), cut(4)), part(join(...archStones(w, spring, 0, 0.62, 0.85, n, (i, s) => broken && s > 0 && i < n * 0.6), ...(broken ? [] : [wall(-w / 2 - 0.6, w / 2 + 0.6, d ? 6 : 12, (x) => spring + (Math.abs(x) < w / 2 ? pointed(w, x) : 0) + 0.55, (x) => spring + apex(w) + 0.95 - ragged(v + 2, 0.7)(x), -0.3, 0.3)])), ashlar(6))];
+  const w = 3.8, spring = 3.5, r = rnd(71 + v), broken = v === 1, n = d ? 5 : 9, out: Prop = [part(join(...[-1, 1].flatMap((s) => shaft(broken && s > 0 ? 2.6 : spring, 0.72, d ? 0 : 4, d ? 6 : 9, { at: [s * (w / 2 + 0.52), 0, 0], head: !(broken && s > 0) }))), cut(4)), part(join(...archStones(w, spring, 0, 0.62, 0.85, n, (i, s) => broken && s > 0 && i < n * 0.6), ...(broken ? [] : [xf(block(0.42, 0.86, 0.92, { tx: 1.35, bev: d ? 0 : 0.04 }), { p: [0, spring + apex(w) + 0.36, 0] }), wall(-w / 2 - 0.6, w / 2 + 0.6, d ? 6 : 12, (x) => spring + (Math.abs(x) < w / 2 ? pointed(w, x) : 0) + 0.55, (x) => spring + apex(w) + 0.95 - ragged(v + 2, 0.7)(x), -0.3, 0.3)])), ashlar(6))];
   if (!d) out.push(part(join(...fallen(r, broken ? 8 : 3, [2.9, 1.7], 0.6, 0.8).filter((p) => Math.abs(p.p[0]!) > 1.9)), cut(1, 0.2)), ...ivy(27 + v, [[-1.9, 5.2, 0.35], [broken ? -2.4 : 1.7, 4.6, 0.35]], 2.4, d));
   return out;
 }
