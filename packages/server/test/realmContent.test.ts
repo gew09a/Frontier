@@ -57,10 +57,11 @@ describe.each(BOOKS.map((b) => [b.id, b] as const))('%s', (_id, book) => {
   it('pays things its class can wear', () => {
     for (const c of CLASS_IDS) { for (const t of book.tales) for (const g of taleGifts(t, c)) expect(canEquip(g, c), `${t.id} for a ${c}`).toBe(true); for (const v of Object.keys(book.vendors) as VendorId[]) { expect(VENDORS[v]).toBeDefined(); for (const g of vendorGear(v, c)) expect(canEquip(g, c)).toBe(true); } }
   });
+  // On the border a cell holds what belongs to the neighbour as well.
   it('gives the same place twice, cell by cell, and loses nothing on the way', () => {
     const plan = planOf(book.id)!, seen = { people: 0, things: 0, named: 0 };
     const cells = new Set([...plan.people.values(), ...plan.things, ...plan.spawns].map((p) => `${cellOf(p.x)},${cellOf(p.z)}`));
-    for (const k of cells) { const [x, z] = k.split(',').map(Number) as [number, number], c = realmCell(x, z); seen.people += c.people.length; seen.things += c.things.length; seen.named += c.spawns.filter((s) => s.named).length; }
+    for (const k of cells) { const [x, z] = k.split(',').map(Number) as [number, number], c = realmCell(x, z), own = (id: string): boolean => id.startsWith(`${book.id}:`); seen.people += c.people.filter(own).length; seen.things += c.things.filter((o) => own(o.id)).length; seen.named += c.spawns.filter((s) => s.named && own(s.enemy)).length; }
     expect(seen.people).toBe(plan.people.size); expect(seen.things).toBe(plan.things.length); expect(seen.named).toBe(plan.spawns.filter((s) => s.named).length);
     for (const p of plan.places.values()) expect(placeAt('continent', p.outline.x, p.outline.z), p.row.id).toBe(p.row.id);
     expect(contRoads().length).toBeGreaterThan(0);
