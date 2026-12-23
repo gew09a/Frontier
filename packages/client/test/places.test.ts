@@ -25,7 +25,8 @@ function reach(g: THREE.BufferGeometry, from = 0.5, to = 1.7): { x: number; z: n
 
 describe('the places of the continent', () => {
   it('build near and far, and the far ones cost little', () => {
-    expect(told(each((k, v) => { const near = tris(of(k, v, 0)), far = tris(of(k, v, 1)); return [!of(k, v, 0).getAttribute('position').array.every(Number.isFinite) && 'has a corner that is nowhere', near > 6500 && `near ${near}`, (far > 1300 || far > near) && `far ${near}/${far}`]; }))).toEqual([]);
+    // A tree house is a house and a tree.
+    expect(told(each((k, v) => { const near = tris(of(k, v, 0)), far = tris(of(k, v, 1)); return [!of(k, v, 0).getAttribute('position').array.every(Number.isFinite) && 'has a corner that is nowhere', near > (k === 'tree_house' ? 8500 : 6500) && `near ${near}`, (far > (k === 'tree_house' ? 1500 : 1300) || far > near) && `far ${near}/${far}`]; }))).toEqual([]);
   });
   it('stand where one bumps into them', () => {
     expect(told(each((k, v) => {

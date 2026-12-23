@@ -10,7 +10,7 @@ import { add, block, drift, fallen, join, loft, ragged, rnd, rock, tube, wall, x
  * mend it. It does. Their colours have gone everywhere but under the cornices. The villages are mud,
  * and younger by three thousand years.
  */
-const sandstone = (h: number, more: Partial<Paint> = {}): Paint => ({ c: (f) => (f.g % 6 === 1 ? '#c9a878' : f.ny > 0.6 ? '#d0b488' : f.g % 6 === 4 ? '#a98658' : '#ba9766'), v: 0.05, top: 0.12, fade: [-0.3, h * 0.25, 0.76], surf: 'stone', ...more });
+const sandstone = (h: number, more: Partial<Paint> = {}): Paint => ({ c: (f) => (f.g % 6 === 1 ? '#c9a878' : f.ny > 0.6 ? '#d0b488' : f.g % 6 === 4 ? '#a98658' : '#ba9766'), v: 0.05, top: 0.12, fade: [-0.3, h * 0.25, 0.76], surf: 'brick', ...more });
 const SAND: Paint = { c: '#cfa96c', v: 0.02, top: 0.04, surf: 'sand' };
 const mud = (h: number, c = '#b08a5e'): Paint => ({ c: (f) => (f.g % 7 === 2 ? '#9c7850' : c), v: 0.05, top: 0.1, fade: [0, h * 0.5, 0.74], surf: 'plaster' });
 const pole: Paint = { c: '#6e5238', v: 0.08, surf: 'timber' }, DYES = ['#8e3b2e', '#2f6a68', '#b98a3a'] as const;

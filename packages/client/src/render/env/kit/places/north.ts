@@ -27,10 +27,13 @@ function hall(v: number, d: Detail): Prop {
   out.push(part(block(W * 1.62, 2.4, L - 0.6, { y0: -0.3, tz: 0.99 }), { ...LOG, fade: [0, 1.6, 0.62] }));
   // Gables: planks, a door in the front one.
   const gable = (z: number): Poly => wall(-W * 0.72, W * 0.72, d ? 6 : 14, () => 0, (x) => Math.max(0.4, (8.2 + lift(z)) * (1 - (Math.asin(Math.min(1, Math.abs(x) / (W * bow(z)))) / (Math.PI / 2)) ** 1.7 * 0.86) - 0.15), -0.16, 0.16);
-  out.push(part(join(xf(gable(L / 2 - 0.3), { p: [0, 0, L / 2 - 0.3] }), xf(gable(L / 2 - 0.3), { p: [0, 0, -L / 2 + 0.3] })), { ...LOG, fade: [0, 3, 0.7] }));
+  out.push(part(join(xf(gable(L / 2 - 0.3), { p: [0, 0, L / 2 - 0.3] }), xf(gable(L / 2 - 0.3), { p: [0, 0, -L / 2 + 0.3] })), { ...LOG, c: (f) => (f.g % 8 < 4 ? '#7b5a3e' : '#694b34'), fade: [0, 3, 0.7] }));
   out.push(part(join(...[-1, 1].flatMap((s) => [xf(beast(d), { p: [0, 8.55 + 1.35, s * (L / 2 + 0.2)], r: [0, s > 0 ? 0 : Math.PI, 0], s: 1.15 })])), { ...LOG, c: '#7a4a34' }));
   if (d) return [...out, part(xf(block(1.7, 2.7, 0.2, { y0: 0 }), { p: [0, 0, L / 2] }), { c: '#2c211a', surf: 'timber' })];
   // Two boards crossed at each end, carved; ribs; the ridge; shields along the wall, and smoke from the middle.
+  // The front: a carved beam over the door, posts under it, a row of small windows where the smoke and the light come out.
+  const face = L / 2 - 0.08; out.push(part(join(xf(block(6.0, 0.42, 0.34, { bev: 0.05 }), { p: [0, 3.25, face] }), xf(block(4.3, 0.32, 0.3, { bev: 0.05 }), { p: [0, 5.35, face] }), ...[-2.75, -1.12, 1.12, 2.75].map((x) => xf(block(0.32, 3.4, 0.32, { y0: -0.2 }), { p: [x, 0, face] })), ...[-1.35, 0, 1.35].map((x) => xf(block(0.2, 1.8, 0.24, { y0: 0 }), { p: [x, 3.45, face] }))), { ...LOG, c: (f) => (f.g % 4 === 1 ? '#a8794c' : '#8f6440') }));
+  out.push(part(join(...[-0.68, 0.68].map((x) => xf(block(0.62, 0.8, 0.08), { p: [x, 4.4, face + 0.02] })), xf(loft([{ y: 0, r: 0.36 }, { y: 0.06, r: 0.36 }], { n: 8 }), { r: [Math.PI / 2, 0, 0], p: [0, 6.5, face] })), { c: '#ffc56a', glow: 0.8, v: 0.06, surf: 'none' }), part(join(...Array.from({ length: 11 }, (_, i) => xf(block(0.26, 0.26, 0.08), { p: [-2.6 + i * 0.52, 3.25, face + 0.18], r: [0, 0, 0.78] }))), { c: (f) => (f.x * 1.9 % 2 < 1 ? '#7a2f2a' : '#b08a48'), v: 0.08, surf: 'none' }));
   const boards: Poly[] = []; for (const s of [-1, 1]) for (const q of [-1, 1]) boards.push(vine([[q * W * 0.79, 1.15, s * (L / 2 + 0.28)], [q * W * 0.66, 5.3, s * (L / 2 + 0.34)], [q * W * 0.3, 8.7, s * (L / 2 + 0.38)], [-q * 0.42, 11.0, s * (L / 2 + 0.42)]], [0.17, 0.15, 0.14, 0.05], 5, 3));
   boards.push(vine([-1, -0.6, -0.2, 0.2, 0.6, 1].map((t): V3 => [0, 8.68 + lift((t * L) / 2), t * (L / 2 + 0.5)]), [0.2], 6, 2));
   out.push(part(join(...boards), { ...LOG, c: (f) => (f.g % 4 === 1 ? '#a8794c' : '#8a5a3c') }), ...door(1.7, 2.7, [0, 0.05, L / 2 - 0.12]));
@@ -41,7 +44,7 @@ function hall(v: number, d: Detail): Prop {
 }
 /** Where they put the old kings: a hill with a door in it. Whoever goes in stoops, and so greets them. */
 function barrow(v: number, d: Detail): Prop {
-  const r = rnd(301 + v), G = granite(3), out: Prop = [part(xf(loft([{ y: -0.5, rx: 3.9, rz: 3.2 }, { y: 1.2, rx: 3.55, rz: 2.9 }, { y: 2.9, rx: 2.4, rz: 2.0 }, { y: 3.9, rx: 0.9, rz: 0.8 }], { n: d ? 9 : 20 }), { p: [0, 0, -0.5] }), v === 2 ? SNOWY : TURF)];
+  const r = rnd(301 + v), G = granite(3), out: Prop = [part(xf(loft([{ y: -0.5, rx: 3.9, rz: 3.2 }, { y: 1.2, rx: 3.55, rz: 2.9 }, { y: 2.9, rx: 2.4, rz: 2.0 }, { y: 3.9, rx: 0.9, rz: 0.8 }], { n: d ? 9 : 20 }), { p: [0, 0, -0.5] }), v === 2 ? { ...TURF, c: (f) => (f.g % 4 ? '#6f6a42' : '#837648') } : TURF)];
   const slab = (w: number, h: number, dd: number, p: V3, t: V3 = [0, 0, 0]): Poly => xf(block(w, h, dd, { bev: d ? 0 : 0.09, tx: 0.9, y0: 0 }), { p, r: t });
   out.push(part(join(slab(0.75, 2.5, 0.9, [-1.15, -0.2, 2.1], [0, 0.1, 0.03]), slab(0.8, 2.4, 0.9, [1.15, -0.2, 2.1], [0, -0.1, -0.04]), slab(3.5, 0.62, 1.2, [0, 2.2, 2.05], [0, 0, 0.03]), slab(0.8, 1.5, 0.7, [-2.2, -0.2, 2.15], [0, 0.4, 0.05]), slab(0.8, 1.3, 0.7, [2.25, -0.2, 2.1], [0, -0.4, -0.05])), G));
   out.push(part(xf(block(1.7, 2.3, 0.12, { y0: 0 }), { p: [0, 0, 2.02] }), { c: '#0c0d0f', v: 0, surf: 'none' })); if (d) return out;

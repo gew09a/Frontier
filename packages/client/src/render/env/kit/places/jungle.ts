@@ -12,7 +12,7 @@ import { TAU, add, block, circle, drift, join, loft, rnd, rock, tube, xf, type P
  * The temples of Jadewater. Their builders counted the days very carefully, right up to the last one.
  * Pale stone gone green, cinnabar in the grooves, jade for eyes; the jungle is patient and has the roof already.
  */
-const CARVED: Paint = { c: (f) => (f.ny > 0.55 ? (f.g % 3 ? '#66743e' : '#7a8450') : f.g % 7 === 3 ? '#7a7763' : f.nx < -0.55 ? '#74775f' : '#989179'), v: 0.07, top: 0.08, fade: [-0.3, 2.6, 0.62], surf: 'stone' };
+const CARVED: Paint = { c: (f) => (f.ny > 0.55 ? (f.g % 3 ? '#74804a' : '#9a987a') : f.g % 7 === 3 ? '#8b866f' : f.nx < -0.55 ? '#858670' : '#aea68b'), v: 0.07, top: 0.08, fade: [-0.3, 2.6, 0.62], surf: 'stone' };
 const COURSES: Paint = { ...CARVED, surf: 'brick' }, CINNABAR: Paint = { c: (f) => (f.g % 4 === 1 ? '#6d4233' : '#8c4c38'), v: 0.1, top: 0.05, surf: 'stone' }, JADE: Paint = { c: '#4fae86', v: 0.1, top: 0.25, surf: 'none' }, HOLE: Paint = { c: '#17140f', v: 0.02, top: 0, surf: 'none' }, VINE: Paint = { c: '#5d7a35', v: 0.18, top: 0 }, ROOT: Paint = { c: (f) => (f.ny > 0.5 ? '#6d7a45' : f.g % 5 === 2 ? '#8f836c' : '#766a55'), v: 0.07, top: 0.1, surf: 'bark' };
 const slab = (w: number, h: number, d: number, p: V3, o: { bev?: number; tx?: number; tz?: number; yaw?: number; tilt?: number } = {}): Poly => xf(block(w, h, d, { y0: 0, bev: o.bev ?? 0.05, ...(o.tx ? { tx: o.tx } : {}), ...(o.tz ? { tz: o.tz } : {}) }), { p, r: [0, o.yaw ?? 0, o.tilt ?? 0] });
 /** Creepers that hang over an edge from `a` to `b`, down to `len`, looking along `out`. */
@@ -57,7 +57,7 @@ function stair(v: number, d: Detail): Prop {
   });
   const top = th * 5, run = (t: number): V3 => [0, t * top, 5.85 - t * 3.65], N = d ? 6 : 19, W = 1.15, steps = Array.from({ length: N }, (_, i) => { const a = run(i / N), b = run((i + 1) / N); return slab(W * 2, b[1] - a[1] + 0.02, a[2] - 1.5, [0, a[1], (a[2] + 1.5) / 2], { bev: 0 }); });
   const cheek = (q: number): Poly => { const x0 = q * W, x1 = q * (W + 0.42), a = run(-0.02), b = run(1); const lo = Math.min(x0, x1), hi = Math.max(x0, x1), up = 0.34; return { p: [lo, -0.3, a[2] + 0.2, hi, -0.3, a[2] + 0.2, hi, a[1] + up, a[2] + 0.2, lo, a[1] + up, a[2] + 0.2, lo, b[1] + up, b[2] + 0.1, hi, b[1] + up, b[2] + 0.1, hi, b[1] + up, 1.4, lo, b[1] + up, 1.4, lo, -0.3, 1.4, hi, -0.3, 1.4], f: [0, 1, 2, 0, 2, 3, 3, 2, 5, 3, 5, 4, 4, 5, 6, 4, 6, 7, 1, 9, 6, 1, 6, 5, 1, 5, 2, 0, 3, 4, 0, 4, 7, 0, 7, 8], g: [0, 0, 1, 1, 2, 2, 4, 4, 4, 6, 6, 6] }; };
-  out.push(part(join(...tiers), COURSES), part(join(...bands, ...dents, cheek(-1), cheek(1)), CARVED), part(join(...steps), { ...CARVED, c: (f) => (f.ny > 0.5 ? (f.g % 4 ? '#8c8a70' : '#6f7b48') : '#7d7863') }));
+  out.push(part(join(...tiers), COURSES), part(join(...bands, ...dents, cheek(-1), cheek(1)), CARVED), part(join(...steps), { ...CARVED, c: (f) => (f.ny > 0.5 ? (f.g % 4 ? '#a49d82' : '#7a844e') : '#8d866e') }));
   // The room on top, with a crest on its roof taller than itself.
   const Y = top - 0.02; out.push(part(join(...[-1, 1].map((q) => slab(0.95, 1.75, 2.2, [q * 0.98, Y, -0.35])), slab(2.9, 1.75, 0.5, [0, Y, -1.2]), slab(3.2, 0.3, 2.6, [0, Y + 1.72, -0.35]), slab(2.9, 0.62, 2.2, [0, Y + 2.0, -0.35], { tx: 0.74, tz: 0.6 })), CARVED), part(slab(1.02, 1.7, 0.1, [0, Y, -0.55], { bev: 0 }), HOLE));
   for (const [i, x] of (d ? [0] : [-0.8, -0.27, 0.27, 0.8]).entries()) if (i !== broken) out.push(part(slab(d ? 1.9 : 0.4, d ? 1.0 : 1.05 + (i % 3 ? 0.35 : 0), 0.34, [x, Y + 2.55, -0.35], { tx: 0.85 }), CARVED));
@@ -71,7 +71,7 @@ function stair(v: number, d: Detail): Prop {
   for (let i = 0; i < 9; i++) { const k = Math.floor(r() * 4), q = half[k]! - 0.25, s = r() < 0.5 ? -1 : 1, w = (r() - 0.5) * 2 * q; sprout(r, r() < 0.4 && Math.abs(w) > 1.8 ? [w, (k + 1) * th - 0.05, q] : [s * q, (k + 1) * th - 0.05, w], 0.9 + r() * 0.5, low, i % 3 ? 'bigleaf' : 'fan', 4); }
   out.push(...green(hang, [0, 1, 0], '#587433'), ...green(low, [0, 0, 0], '#6d8f3c'));
   const tree = leafy({ h: 6.2, girth: 0.2, from: 0.42, top: 0.7, limbs: 5, reach: 0.42, rise: [0.5, 1.1], crook: 0.9, sub: 0, leaf: ['#2c4a22', '#4e7a30', '#8caa46'], bark: (f) => (f.g % 4 ? '#7d7260' : '#94886f'), card: 'bough', clump: 1.15, flat: 0.55, n: 8, size: 1.25, heart: 0.3 }, 611 + v * 5, 0);
-  out.push(...moved(tree, [side * 3.5, 2.9, -1.7]), part(join(...Array.from({ length: 7 }, (_, i) => { const a = i * 0.9 + r(), e = polar(a, 1.5 + r()); return tube([[side * 3.5, 3.4, -1.7], add([side * 3.5, 2.5, -1.7], polar(a, 0.7)), add([side * 3.6, 1.2 + r() * 0.8, -1.7], e), add([side * 3.7, 0.2 + r() * 0.5, -1.7], polar(a + 0.2, 2.0 + r() * 0.6))], [0.13, 0.1, 0.07, 0.02], 4); })), ROOT));
+  out.push(...moved(tree, [side * 3.5, 2.9, -1.7]), part(join(...Array.from({ length: 7 }, (_, i) => { const a = i * 0.9 + r(), e = polar(a, 1.5 + r()); return tube([[side * 3.5, 3.4, -1.7], add([side * 3.5, 2.5, -1.7], polar(a, 0.7)), add([side * 3.6, 1.2 + r() * 0.8, -1.7], e), add([side * 3.6, 0.2 + r() * 0.5, -1.7], polar(a + 0.2, 1.5 + r() * 0.5))], [0.13, 0.1, 0.07, 0.02], 4); })), ROOT));
   return out;
 }
 
@@ -86,7 +86,7 @@ function gate(v: number, d: Detail): Prop {
   trim.push(slab(8.0, 0.3, 2.6, [0, 5.2, 0])); body.push(slab(7.6, 0.75, 2.3, [0, 5.48, 0], { tx: 0.86, tz: 0.7 })); if (v !== 2) trim.push(slab(4.6, 0.5, 0.7, [0, 6.2, 0], { tx: 0.8 }), ...(d ? [] : [-1.6, -0.8, 0, 0.8, 1.6].map((x, i) => slab(0.5, 0.55 + (i % 2) * 0.2, 0.5, [x, 6.6, 0], { tx: 0.6 }))));
   out.push(part(join(...body), COURSES), part(join(...trim), CARVED), ...mask([0, 4.05, 1.1], 1.0, 0, d)); if (d) return out;
   out.push(...mask([2.84, 0.7, 1.12], 0.86), ...mask([-2.84, 0.7, 1.12], 0.86), ...mask([0, 4.05, -1.1], 1.0, Math.PI), part(join(...[-1, 1].flatMap((s) => [1, -1].map((z) => slab(1.7, 0.14, 0.06, [s * 2.84, 2.5, z * 1.16])))), CINNABAR));
-  const hang = cards(), low = cards(), s = v === 1 ? 1 : -1; creep(r, [-3.9, 5.5, 1.3], [3.9, 5.5, 1.3], 11, 2.2, [0, 0, 1], hang, 'hanging', 3.3); creep(r, [-3.9, 5.5, -1.3], [3.9, 5.5, -1.3], 11, 2.2, [0, 0, -1], hang, 'hanging', 3.3); creep(r, [s * 3.95, 5.5, -1.2], [s * 3.95, 5.5, 1.2], 4, 5, [s, 0, 0], hang);
+  const hang = cards(), low = cards(), s = v === 1 ? 1 : -1; creep(r, [-3.9, 5.5, 1.3], [3.9, 5.5, 1.3], 7, 1.7, [0, 0, 1], hang, 'hanging', 3.3); creep(r, [-3.9, 5.5, -1.3], [3.9, 5.5, -1.3], 8, 2.0, [0, 0, -1], hang, 'hanging', 3.3); creep(r, [s * 3.95, 5.5, -1.2], [s * 3.95, 5.5, 1.2], 4, 5, [s, 0, 0], hang);
   for (let i = 0; i < 5; i++) sprout(r, [(r() - 0.5) * 6, 6.05, (r() - 0.5) * 1.2], 0.9, low, i % 2 ? 'fan' : 'bigleaf', 4);
   // A fig has sat down on one side of it and will not get up again.
   const grip = Array.from({ length: 8 }, (_, i) => { const z = -1.25 + (i / 7) * 2.5, f = Math.abs(z) > 1 ? 1 : 0; return tube([[s * 2.4, 6.4, z * 0.5], [s * 3.5, 5.95, z * 0.9], [s * (4.05 - f * 0.3), 5.0, z * 1.1], [s * (3.98 - f * 0.4), 3.2 + r(), z * 1.12 + (r() - 0.5) * 0.3], [s * (3.95 - f * 0.5), 1.4, z * 1.15 + (r() - 0.5) * 0.3], [s * (4.2 + r() * 0.3), -0.2, z * 1.5]], [0.2, 0.2, 0.15, 0.12, 0.13, 0.05], 5); });

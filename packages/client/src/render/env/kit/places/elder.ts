@@ -44,9 +44,9 @@ function roundDoor(w: number, h: number, p: V3, yaw: number, d: Detail): Prop {
 
 /** Twenty-six steps up, no rail for the first ten. Guests are thinned out that way. */
 function treeHouse(v: number, d: Detail): Prop {
-  const seed = 801 + v * 7, r = rnd(seed), deckY = 7.2, out: Prop = [], b = bones({ h: 31, girth: 1.5, from: 0.55, top: 0.8, limbs: 9, reach: 0.27, rise: [0.4, 1.1], crook: 0.35, sub: 1, cone: 0.25, flare: 0.75, droop: 0.05 }, seed), c = crown(), round: V3 = [b.mid[0], b.mid[1] - b.half[1] * 0.7, b.mid[2]];
+  const seed = 801 + v * 7, r = rnd(seed), deckY = 7.2, out: Prop = [], b = bones({ h: 31, girth: 1.5, from: 0.55, top: 0.8, limbs: 10, reach: 0.27, rise: [0.4, 1.1], crook: 0.45, sub: 2, cone: 0.25, flare: 0.75, droop: 0.05 }, seed), c = crown(), round: V3 = [b.mid[0], b.mid[1] - b.half[1] * 0.7, b.mid[2]];
   const mid = (y: number): V3 => { let i = 0; while (i < b.trunk.length - 2 && b.trunk[i + 1]!.p[1] < y) i++; const p = b.trunk[i]!, q = b.trunk[i + 1]!, t = Math.max(0, Math.min(1, (y - p.p[1]) / (q.p[1] - p.p[1]))); return [mix(p.p[0], q.p[0], t), y, mix(p.p[2], q.p[2], t)]; };
-  clothe(c, r, b, { card: 'bough', clump: 2.5, flat: 0.52, n: 9, size: 2.55, heart: d ? 0 : 0.3, fill: d ? 1 : 4 }, d);
+  clothe(c, r, b, { card: 'bough', clump: 2.4, flat: 0.55, n: 9, size: 1.95, heart: d ? 0 : 0.36, fill: d ? 1 : 5, inner: 0.5 }, d);
   out.push(part(join(...wood(b, d, d ? undefined : ridges(r, 6, 0.3)), ...(d ? [] : roots(r, 7, 1.45, 1.3, 0.34, 0.6))), { ...BARK, fade: [0, 7, 0.66], sway: above(16, 0.003) }), ...leaves(c, LEAF, { round, sway: above(16, 0.008) }));
   // The deck: boards like the spokes of a wheel, with a gap where the stairs come through.
   const at = mid(deckY), R0 = 1.15, R1 = 4.1, gapA = 0.6, n = d ? 9 : 34, planks: Poly[] = [], struts: Poly[] = [], open = 0.42, off = (a: number): number => Math.abs(((a - gapA + Math.PI * 3) % TAU) - Math.PI);
