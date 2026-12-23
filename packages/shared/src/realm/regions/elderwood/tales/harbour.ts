@@ -14,7 +14,7 @@ export const HARBOUR: Readonly<Record<string, TaleDraft>> = {
     level: 16, name: 'Oil From No Fish', giver: 'odger', after: ['follow_nose'],
     text: 'Fish oil. That\'s what\'s chalked on them. Three hundred barrels, out on the Spill.\n\nI made those barrels. Good oak, twenty gallon, tight as a drum. And last week I rolled one for them, as a favour, and it never slopped. Oil slops. And who\'s fishing? You\'ve seen the harbour. There\'s Sculley, and he does it to get out of the house.\n\nKnock the bung out of five and look. And then knock it back in, would you. That\'s nice work.',
     wait: 'Get your thumb over it if it comes quick. Then have a look at your thumb.',
-    done: 'What d\'you mean, light? It can\'t be light, I had it on my foot. Show me.\n\nOh, that\'s never. That\'s resin. That\'s old, that\'s not this year\'s, nor my grandfather\'s. You can see your own bones through it. I\'ve a lump the size of a pea that I was given for my wedding, and it\'s still going, on the shelf there, thirty-one years.\n\nAnd they\'ve got three hundred barrels. How big\'s the hole?',
+    done: 'Don\'t wipe it off! Give me your hand here. What d\'you mean, light?\n\nOh, that\'s never. That\'s resin. That\'s old, that\'s not this year\'s, nor my grandfather\'s. You can see your own bones through it. I\'ve a lump the size of a pea that I was given for my wedding, and it\'s still going, on the shelf there, thirty-one years.\n\nAnd they\'ve got three hundred barrels. How big\'s the hole?',
     goals: [use('oil_barrel', 5, 'Barrels looked into', 'spill')], pay: { gear: ['waist', 'hands'] },
   },
   clerk: {

@@ -22,7 +22,7 @@ export const SILK: Readonly<Record<string, TaleDraft>> = {
     level: 17, name: 'Lift a Corner', giver: 'cade', ender: 'wenna', after: ['bundles'],
     text: 'It isn\'t us they came for. We\'re only by the way. You go up the bank and look at the trees.\n\nDone up to the crown, all of them, and everybody says, see what those things have done to the wood. That\'s what I said. But I was lying there for five weeks with nothing to look at, and I saw one of them come and change it. Fresh on, old one off, folded.\n\nLift a corner. Do seven, so you\'re sure. Then go and tell Wenna, she\'s by the Rows with a bucket. She\'ll not want to hear it.',
     wait: 'Tuck it in again after. They do it like a bed.',
-    done: 'Tap holes. Packed, and the silk pulled tight over, and it\'s closing underneath. Under all of them.\n\nI\'ve been burning those webs. Three years. I went along behind the spiders with a torch, saving the wood from them, and I was proud of my damned self.\n\nRight. Right! How do you ask a spider for bandage?',
+    done: 'Hold this bucket. Say that again.\n\nTap holes, packed, and the silk pulled tight, and it\'s closing underneath.\n\nI\'ve been burning those webs. Three years. I went along behind the spiders with a torch, saving the wood from them, and I was proud of my damned self.\n\nRight. Right! How do you ask a spider for bandage?',
     goals: [use('dressing', 7, 'Dressings looked under', 'silk_water')], pay: { gear: ['wrists', 'feet'] },
   },
   bodkin: {

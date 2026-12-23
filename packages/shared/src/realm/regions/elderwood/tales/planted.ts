@@ -21,7 +21,7 @@ export const PLANTED: Readonly<Record<string, TaleDraft>> = {
     level: 17, name: 'You Only Get the One', giver: 'yarrow', after: ['family_taps'], weight: 1.3,
     text: 'There\'s a tree in there without a tin. He\'s the first who was ever planted, and he was old then. We say the Grandfather. The bargain was that if we were ever in real trouble, one of us could go and knock, and he\'d be bound to answer. But only the once.\n\nSo every reeve we\'ve had has said, is this it? Is this bad enough? And it never quite was. I don\'t believe Oda\'s even asked herself, and I don\'t care for that.\n\nKnock at the root. Then stand there. They\'ll come and tell you to move along.',
     wait: 'Don\'t say what you want. He\'ll know what. It\'s whether, that\'s the question.',
-    done: 'An acorn. On your head. And that\'s everything?\n\nTake what falls. Well, that\'s all he\'s ever been known to say. But it\'s a poor year. There\'s no mast on any oak between here and the sea, I\'ve been up and looked. So he\'s had that one put by. And it\'s warm, feel.\n\nI\'d call that being spoken to. I\'ll find it a pot.',
+    done: 'You\'ve a lump coming up, there. Was that them? That was him?\n\nAn acorn. Take what falls. Well, that\'s all he\'s ever been known to say. But it\'s a poor year. There\'s no mast on any oak between here and the sea, I\'ve been up and looked. So he\'s had that one put by. And it\'s warm, feel.\n\nI\'d call that being spoken to. I\'ll find it a pot.',
     goals: [defend('grandfather_root', [['tapper', 'tapper'], ['tapper', 'company_shot'], ['tapper', 'cooper']], 17, 'Stood there till he answered', 'named_wood')], pay: { gear: ['trinket', 'ring'] },
   },
   good_evening: {

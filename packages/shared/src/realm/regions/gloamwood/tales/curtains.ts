@@ -7,7 +7,7 @@ export const CURTAINS: Readonly<Record<string, TaleDraft>> = {
     level: 39, name: 'At Home on Thursdays', giver: 'dorrance', after: ['chinks'], minLevel: 38,
     text: 'Good afternoon. One says afternoon. The family is at home on Thursdays. Mr Fairlight had the curtains drawn in the autumn of the year that he began to dislike the view, and the guests were told it was a remarkably fine day, and to go on dancing. They have gone on dancing.\n\nI gave in my notice when the soup began to go through them.\n\nThey\'re very well-bred, they would never look for themselves. But if somebody were to draw the curtains back, I believe that they would see what time it is. Six pairs will do. Mr Fairlight\'s own rooms one leaves until he sends for one.',
     wait: 'One pulls from the left. They\'re lined.',
-    done: 'And they stopped? In the middle of the figure?\n\nI had wondered if they\'d scream. One hears that. But I was at the back door, and they came out past me by twos and threes, looking for their hats. Old Lady Tamworth said, "Goodness, is that the time?"\n\nNinety-one years. I said that it was, my lady, and I held the umbrella for her as far as the gate.',
+    done: 'One was at the back door. The music left off in the middle of a figure, and one thought, now they will scream. One hears of that.\n\nThey came out past me by twos and threes, looking for their hats. Old Lady Tamworth stopped, and she said, "Goodness, is that the time?"\n\nNinety-one years. I said that it was, my lady, and I held the umbrella for her as far as the gate.',
     goals: [use('curtain', 6, 'Curtains drawn back', 'curtains'), kill(['guest', 'footman'], 7, 'Guests seen out', 'curtains')], pay: { gear: ['chest', 'back'] },
   },
   host: {
@@ -28,7 +28,7 @@ export const CURTAINS: Readonly<Record<string, TaleDraft>> = {
     level: 40, name: 'Regrets', giver: 'dorrance', after: ['at_home'], weight: 0.9, minLevel: 38,
     text: 'There is a matter of etiquette. We had a card, in the last week, from a court in the far north. Rimewatch, or near it. The king was to come down for the Thursday, with a party of sixty. We\'d had the good beds aired.\n\nHe never came, and we never heard. One has always supposed that something came up. But nor did we ever write to say that it was off. I have it on my conscience. Would you go up as far as the gates, and say that the Fairlights regret? You needn\'t give a reason. One doesn\'t.',
     wait: 'Say it clearly, and step back three paces. Then you may turn round.',
-    done: 'And was there an answer?\n\nIce. All of it? To the windowsills. Then he\'ll have had his hat on, I expect, and been just about to leave.\n\nThank you. I shall cross it off. I\'ve sixty napkins here, folded. I\'d never liked to unfold them, in case.',
+    done: 'And was there an answer?\n\nIce. All of it? To the windowsills. Then he\'ll have had his hat on, I expect, and been just about to leave.\n\nThank you. I shall cross it off. That leaves the napkins. I have sixty, starched, with the crest on. You haven\'t by any chance got a cold?',
     goals: [{ t: 'explore', area: 'curtains', at: by('palewaste_town'), r: 90, label: 'Regrets conveyed in the far north' }], pay: { gear: ['feet', 'trinket'] },
   },
 };

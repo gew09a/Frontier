@@ -29,7 +29,7 @@ export const UNLIT: Readonly<Record<string, TaleDraft>> = {
     level: 39, name: 'Nine Faces, One Opinion', giver: 'sorley', after: ['heaps'], hard: true, weight: 1.7,
     text: 'You\'ll have heard singing over there. That\'s Evensong. There were nine of us in the first pew, and we used to hold hands. I had a sore throat that week.\n\nIt\'s all one gown now. They go about over the Heaps, and they sing to them, and I used to think that was the only decent thing we did. But listen to what it is. It\'s the word "hush".\n\nWhen the big mouth opens, stop it, if you can. And when they put the cold down in a ring, get in close. The one on the end\'s called Ned. He\'ll be flat.',
     wait: 'He was always flat. We used to nudge him.',
-    done: 'And they stopped one after the other, and he was the last? He would be. He never could tell when a thing was over.\n\nI\'ve been trying the tune. It\'s quite a nice tune. I\'ve put other words to it. They\'re about soup.',
+    done: 'You can hear most things from a fire. One of them went, and then the next, and right at the end there was somebody going on by himself for a bar and a half. That was Ned. He never could tell when a thing was over.\n\nI\'ve been trying the tune. It\'s quite a nice tune. I\'ve put other words to it. They\'re about soup.',
     goals: [kill('evensong', 1, 'Evensong ended', 'lantern_heaps')], pay: { gear: ['neck', 'legs', 'back'], rarity: 'rare' },
   },
   not_burnt: {
