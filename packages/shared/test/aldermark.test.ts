@@ -10,7 +10,7 @@ const land = (): LandCollision => collisionForZone(CONTINENT) as LandCollision;
 
 describe('a land by cells', () => {
   const bare = (cx: number, cz: number) => ({ scatter: cellScatter(cx, cz), colliders: [] as Collider[] });
-  // The land by itself, without the towns that stand on it.
+  // Whatever has been built meanwhile: here it is about the trees.
   beforeEach(() => setCellSource(bare));
   afterEach(() => setCellSource(bare));
 

@@ -26,6 +26,18 @@ describe('characters', () => {
     await api.create(token, "Mor'Dan Vex");
   });
 
+  it('are listed in what they wear', async () => {
+    const { api } = await boot(db);
+    const { token } = await api.register('Mirror'), { id } = await api.create(token, 'Vain Hilde', 'warrior');
+    const worn = async (): Promise<Record<string, string>> => (await api.call('GET', '/api/characters', undefined, token)).body.characters[0].gear;
+    expect(await worn()).toMatchObject({ chest: 'chest/recruit/crimson', mainhand: expect.stringMatching(/^mainhand\/sword/) });
+    await sql(db, 'update characters set last_played_at = now() where id = $1', [id]);
+    expect(await worn()).toEqual({});
+    const put = (slot: string, place: string | null, look: string, at: number | null = null) => sql(db, `insert into character_items (character_id, uid, base, name, slot, rarity, ilvl, req, stats, look, location, bag_pos, gear_place) values ($1, gen_random_uuid(), 'x', 'X', $2, 'rare', 5, 1, '{}', $3, $4, $5, $6)`, [id, slot, look, place ? 'gear' : 'bag', at, place]);
+    await put('head', 'head', 'head/footman/iron'); await put('twohand', 'mainhand', 'mainhand/maul_fine/iron'); await put('finger', 'finger1', 'finger/jewel/gold'); await put('chest', null, 'chest/rags/dun', 0);
+    expect(await worn()).toEqual({ head: 'head/footman/iron', mainhand: 'mainhand/maul_fine/iron' });
+  });
+
   it('have names that are unique whatever the case or alphabet', async () => {
     const { api } = await boot(db);
     const a = await api.register('NamerA'), b = await api.register('NamerB');

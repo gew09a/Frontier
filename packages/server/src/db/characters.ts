@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ClassId, ZoneId } from '@frontier/shared';
+import { LOOK_SLOTS, starterGear, visibleGear, type ClassId, type EntityFull, type ZoneId } from '@frontier/shared';
 import { MAX_CHARACTERS, characterIdSchema, nameKey } from '@frontier/shared/validation';
 import { ApiError } from '../http/errors.ts';
 import type { Database, Sql } from './database.ts';
@@ -10,7 +10,7 @@ import { coinsFrom, goodsFrom, seenFrom, skillsFrom, taleLogFrom, waysFrom, type
 import { belongingsFrom, hasGaps, type CharacterState, type ItemChanges, type ItemRow, type LoadedCharacter, type WaitingReward } from './state.ts';
 
 /** A character as the selection screen sees it. */
-export interface CharacterSummary { id: string; name: string; classId: ClassId; level: number; zone: string; createdAt: string; lastPlayedAt: string | null }
+export interface CharacterSummary { id: string; name: string; classId: ClassId; level: number; zone: string; createdAt: string; lastPlayedAt: string | null; /** What can be seen of what it wears: slot -> look, as in EntityFull. */ gear: NonNullable<EntityFull['gear']> }
 
 export interface CharacterSave {
   id: string;
@@ -89,9 +89,12 @@ export interface CharacterStore {
   remove(accountId: string, id: string): Promise<boolean>;
 }
 
-interface SummaryRow { id: string; name: string; class_id: ClassId; level: number; zone: string; created_at: Date; last_played_at: Date | null }
+interface SummaryRow { id: string; name: string; class_id: ClassId; level: number; zone: string; created_at: Date; last_played_at: Date | null; looks?: Readonly<Record<string, string>> | null }
 const SUMMARY = 'id, name, class_id, level, zone, created_at, last_played_at';
+/** Rings and trinkets are nobody's business. Who has never been in the world has nothing yet, and will find the starting clothes there. */
+const seenOn = (r: SummaryRow): Record<string, string> => (r.last_played_at ? Object.fromEntries(LOOK_SLOTS.flatMap((s) => (r.looks?.[s] ? [[s, r.looks[s]]] : []))) : visibleGear(starterGear(r.class_id, () => '')));
 const summary = (r: SummaryRow): CharacterSummary => ({
+  gear: seenOn(r),
   id: r.id, name: r.name, classId: r.class_id, level: r.level, zone: r.zone, createdAt: r.created_at.toISOString(), lastPlayedAt: r.last_played_at?.toISOString() ?? null,
 });
 
@@ -107,7 +110,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
 
   return {
     async list(accountId) {
-      const r = await db.query<SummaryRow>(`select ${SUMMARY} from characters where account_id = $1 and deleted_at is null order by created_at, id`, [accountId]);
+      const r = await db.query<SummaryRow>(`select ${SUMMARY}, (select jsonb_object_agg(i.gear_place, i.look) from character_items i where i.character_id = characters.id and i.location = 'gear') as looks from characters where account_id = $1 and deleted_at is null order by created_at, id`, [accountId]);
       return r.rows.map(summary);
     },
 

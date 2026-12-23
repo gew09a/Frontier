@@ -1,4 +1,5 @@
 import type { DevCommand } from '@frontier/shared';
+import { GEAR_HELP, readGearSlash } from './gearSlash.ts';
 
 /**
  * Lines in the chat that begin with a slash: tools for whoever builds the world. They only work where
@@ -6,7 +7,7 @@ import type { DevCommand } from '@frontier/shared';
  */
 export type Slash = { t: 'dev'; cmd: DevCommand } | { t: 'fly'; on: boolean | null } | { t: 'say'; text: string; error?: boolean };
 
-const HELP = '/fly (or F4): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off.';
+const HELP = '/fly (or F4): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. ' + GEAR_HELP;
 const bad = (text: string): Slash => ({ t: 'say', text, error: true });
 
 /** Null: not a command, just something to say. */
@@ -22,6 +23,6 @@ export function readSlash(line: string): Slash | null {
     case 'level': return Number.isInteger(n) && n >= 1 ? { t: 'dev', cmd: { k: 'level', level: n } } : bad('/level takes a whole number');
     case 'heal': return { t: 'dev', cmd: { k: 'heal' } };
     case 'god': return { t: 'dev', cmd: { k: 'god', on: rest !== 'off' } };
-    default: return bad(`There is no /${name}. /help lists what there is.`);
+    default: return readGearSlash(name.toLowerCase(), words) ?? bad(`There is no /${name}. /help lists what there is.`);
   }
 }

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { CELL_M, offerCell, type Land, type ScatterProp } from '@frontier/shared';
-import type { DressProp } from '../kit/biomes/index.ts';
+import { levelsOf, type DressProp } from '../kit/biomes/index.ts';
+import type { Finesse } from './detail.ts';
 import type { Labour } from './labour.ts';
 import type { Models, Thing } from './models.ts';
-import { cardFrom } from './planting.ts';
+import { cardFrom, heightFor } from './planting.ts';
 
 /**
  * Trees, rocks and the small things between them as real models, cell by cell, as far as one could
@@ -24,39 +25,40 @@ export interface Cells {
   /** Plant this cell again: something was built there. */
   stir(cx: number, cz: number): void;
   readonly count: number;
+  /** Whether trees within reach are still missing. */
+  readonly waiting: boolean;
   dispose(): void;
 }
 const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
 
-/** `trees`: what stands in a cell that is known already. `share`: how many of the small things. */
-export function createCells(models: Models, land: Pick<Land, 'height'>, labour: Labour, trees: (cx: number, cz: number) => readonly ScatterProp[], share: () => number): Cells {
+/** `trees`: what stands in a cell that is known already. `fine`: how much of it all to draw now. */
+export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleGrid'>, labour: Labour, trees: (cx: number, cz: number) => readonly ScatterProp[], fine: () => Finesse): Cells {
   const cells = new Map<number, Cell>(), queue: { c: Cell; dress: boolean; d: number }[] = [], eye = new THREE.Vector3(1e9, 0, 0);
   let under = 0;
 
   const reach = (cx: number, cz: number): number => {
     const dx = Math.max(cx * CELL_M - eye.x, 0, eye.x - (cx + 1) * CELL_M), dz = Math.max(cz * CELL_M - eye.z, 0, eye.z - (cz + 1) * CELL_M), flat = Math.sqrt(dx * dx + dz * dz);
     if (flat > TREES_M) return flat;
-    const dy = Math.max(0, eye.y - 45 - land.height((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M));
+    const dy = Math.max(0, eye.y - 45 - heightFor(land, (cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M));
     return Math.sqrt(flat * flat + dy * dy);
   };
   const clear = (list: Thing[] | null): null => { if (list) for (const t of list) models.remove(t); return null; };
   const plant = (c: Cell): void => {
-    const out: Thing[] = [];
+    const out: Thing[] = [], full = fine().near;
     for (const p of trees(c.cx, c.cz)) {
-      const from = cardFrom(p), big = p.h > 17;
-      // In a wood trees may turn into silhouettes sooner than one that stands alone; low things are few triangles anyway.
-      out.push(models.add(p.kind, p.seed, p.x, land.height(p.x, p.z) - 0.05, p.z, p.yaw, p.s, p.s, p.s, big ? 40 : 30, from || LOW_M, 0.88 + ((p.seed >> 8) % 48) / 200));
+      const from = cardFrom(p);
+      out.push(models.add(p.kind, p.seed, p.x, heightFor(land, p.x, p.z) - 0.05, p.z, p.yaw, p.s, p.s, p.s, levelsOf(p.kind, p.s)[0] * full, from || LOW_M, 0.88 + ((p.seed >> 8) % 48) / 200));
     }
     c.trees = out;
   };
   const strew = (c: Cell, list: readonly DressProp[]): void => {
-    const out: Thing[] = [], part = share();
-    for (const [i, p] of list.entries()) if ((i * 0.618) % 1 < part) out.push(models.add(p.kind, p.seed, p.x, land.height(p.x, p.z) - 0.03, p.z, p.yaw, p.s, p.s, p.s, 24, 60 + 30 * Math.min(1, p.s), 0.88 + (p.seed % 48) / 200));
+    const out: Thing[] = [], part = fine().dress;
+    for (const [i, p] of list.entries()) if ((i * 0.618) % 1 < part) out.push(models.add(p.kind, p.seed, p.x, heightFor(land, p.x, p.z) - 0.03, p.z, p.yaw, p.s, p.s, p.s, 24, 60 + 30 * Math.min(1, p.s), 0.88 + (p.seed % 48) / 200));
     c.dress = out;
   };
 
   return {
-    get count() { return cells.size; },
+    get count() { return cells.size; }, get waiting() { return queue.length > 0 || under > 0; },
     look(e) {
       eye.copy(e);
       const r = Math.ceil(TREES_M / CELL_M), cx = Math.floor(e.x / CELL_M), cz = Math.floor(e.z / CELL_M);

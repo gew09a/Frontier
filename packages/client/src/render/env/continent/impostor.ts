@@ -19,6 +19,12 @@ const TILE = 128, ACROSS = 16, SHEET = TILE * ACROSS;
 /** From how high each picture is taken, radians. */
 export const PITCHES = [0.06, 0.66, 1.30] as const;
 const VIEWS = PITCHES.length;
+/**
+ * Blank paper round every picture, as a share of its half, and how small a copy may be read: between
+ * them nothing of the picture next door is ever seen. (It was: as a dash hanging over every tree.)
+ */
+const RIM = 0.14;
+export const SMALLEST = 3;
 /** Portraits that fit on the sheet. */
 export const PORTRAITS = Math.floor((ACROSS * ACROSS) / VIEWS);
 
@@ -108,7 +114,8 @@ export function createPortraits(cardsFrom: number): Portraits {
       let q = r() * sum, k = kinds[0]!;
       for (const c of kinds) { if (q < c[1]) { k = c; break; } q -= c[1]; }
       const a = i * 2.39996 + r() * 0.6, d = GROVE_R * Math.sqrt((i + 0.3) / n) * 0.86;
-      stamp(mb, distant(k[0], Math.floor(r() * 3)), { p: [Math.sin(a) * d, -0.4, Math.cos(a) * d], yaw: r() * 6.283, scale: k[2] * (0.82 + r() * 0.36) });
+      // Old ones and young ones, or a row of groves would have the outline of a hedge.
+      stamp(mb, distant(k[0], Math.floor(r() * 3)), { p: [Math.sin(a) * d, -0.4, Math.cos(a) * d], yaw: r() * 6.283, scale: k[2] * (0.60 + 0.58 * r() ** 0.8) });
       yield 0;
     }
     return mb.build(false);
@@ -150,7 +157,7 @@ export function createPortraits(cardsFrom: number): Portraits {
       for (const { p, g } of some) {
         g.computeBoundingBox();
         const b = g.boundingBox!, wide = Math.max(b.max.x, -b.min.x, b.max.z, -b.min.z), tall = b.max.y;
-        p.mid = tall / 2; p.half = Math.hypot(wide * 0.82, tall / 2) * 1.02; p.half = Math.max(tall / 2, wide, p.half * 0.92) * 1.04;
+        p.mid = tall / 2; p.half = Math.hypot(wide * 0.82, tall / 2) * 1.02; p.half = Math.max(tall / 2, wide, p.half * 0.92) * (1 + RIM);
         const slot = place();
         if (slot < 0) { known.delete(p.key); g.dispose(); continue; }
         bySlot[slot] = p; made++;

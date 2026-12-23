@@ -10,9 +10,9 @@ export const MAGE_FX: Readonly<Record<string, AbilityFx>> = {
       { k: 'arc', style: 'ring', plane: 'wall', ramp: 'arcane', stage: [2.2, 0.4], ms: 260, r: [1.1, 0.25], width: [0.08, 0.2], slide: [0.05, 0.95], toTarget: true, hold: 0.6 },
     ],
     impact: [
-      { k: 'glyph', glyph: 'ring', ramp: 'arcane', stage: [1.6, 0.2], ms: 180, size: [3, 0.7], ease: 'in', hold: 1 },
-      { k: 'arc', at: 160, style: 'ring', plane: 'wall', ramp: 'arcane', stage: [0, 2], ms: 200, r: [0.4, 0.95], width: [0.3, 0.05], hold: 0.2 },
-      sparks('arcane', 8, { at: 160, gravity: 0, drag: 5 }),
+      { k: 'glyph', glyph: 'ring', ramp: 'arcane', stage: [1.6, 0.2], ms: 200, size: [5, 1], ease: 'in', hold: 1 },
+      { k: 'arc', at: 160, style: 'ring', plane: 'wall', ramp: 'arcane', stage: [0, 2], ms: 260, r: [0.5, 1.7], width: [0.42, 0.07], hold: 0.2 },
+      sparks('arcane', 14, { at: 160, gravity: 0, drag: 5 }),
     ],
   },
   rime_lance: {
@@ -31,7 +31,7 @@ export const MAGE_FX: Readonly<Record<string, AbilityFx>> = {
   },
   ember_brand: {
     release: [star('fire', 0.4, 1.1, 120), { k: 'line', glyph: 'streak', axis: 'to', ramp: 'fire', stage: [0, 1.8], ms: 170, len: [0.4, 1], toTarget: true, width: [0.3, 0.08], hold: 0.1, add: 0.6 }],
-    impact: [star('fire', 0.8, 1.9, 150), { k: 'burst', shape: 'flame', n: 9, ramp: 'fire', stage: [0.2, 3.4], glow: 1, life: [320, 620], size: [0.13, 0.28], long: 1.8, tipFirst: true, out: [0.4, 1.6], up: [1.4, 3.4], drag: 2 }, sparks('ember', 6)],
+    impact: [star('fire', 1.1, 2.5, 160), { k: 'burst', shape: 'flame', n: 14, ramp: 'fire', stage: [0.2, 3.4], glow: 1, life: [320, 620], size: [0.13, 0.28], long: 1.8, tipFirst: true, out: [0.4, 1.6], up: [1.4, 3.4], drag: 2 }, sparks('ember', 6)],
   },
   glass_ward: {
     release: [{ k: 'glyph', glyph: 'glint', ramp: 'arcane', ms: 220, size: [1, 2.4], hold: 0.4 }],
@@ -75,8 +75,8 @@ export const MAGE_FX: Readonly<Record<string, AbilityFx>> = {
   // ── Starless ──
   splinters: {
     release: [star('arcane', 0.5, 1.5, 130)],
-    bolt: { head: 'prism', ramp: 'arcane', size: 0.17, spin: 4, streak: [2.4, 0.2], halo: 0.5, lob: 0.05 },
-    impact: [star('arcane', 0.5, 1.3, 100), sparks('arcane', 6, { gravity: 4, drag: 4 })],
+    bolt: { head: 'prism', ramp: 'arcane', size: 0.26, spin: 4, streak: [3.4, 0.34], halo: 0.95, lob: 0.05 },
+    impact: [star('arcane', 0.8, 2, 120), sparks('arcane', 9, { gravity: 4, drag: 4, size: [0.07, 0.13] })],
   },
   stillness: {
     release: [star('frost', 0.6, 1.7, 140), { k: 'line', glyph: 'streak', axis: 'to', ramp: 'frost', stage: [0, 1.4], ms: 220, len: [0.4, 1], toTarget: true, width: [0.5, 0.12], hold: 0.15, add: 0.5 }],

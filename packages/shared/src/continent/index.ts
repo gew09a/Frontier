@@ -11,6 +11,7 @@ export * from './wild.ts';
 export * from './ways.ts';
 export * from './growth.ts';
 export * from './growthCell.ts';
+export * from './fields.ts';
 export * from './places.ts';
 export { STUB_LAND } from './stub.ts';
 export { createLand, GROUND_CELL, WATER_KINDS, type LandMeta, type LayerMeta, type Layers } from './land/index.ts';

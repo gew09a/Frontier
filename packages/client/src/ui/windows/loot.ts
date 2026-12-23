@@ -112,6 +112,8 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
     ui.windows.toggle('loot', true);
     closeAt = performance.now() + WINDOW_MS;
   });
+  // Refused, in a fight for example: the button may be tried again.
+  ui.on('local:notice', (ev) => { if (ev.kind === 'error') for (const r of rows) r.refresh(); });
   ui.on('local:inventory', () => {
     const inv = state.inv;
     if (!inv) return;

@@ -311,7 +311,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
 
       motor.solve(pose);
       secIn.dt = dt; secIn.fwd = ridePose ? Math.min(7, speed * 0.6) : speed * Math.cos(m.moveAngle) * (m.grounded ? gait.w : 1); secIn.side = speed * Math.sin(m.moveAngle) * gait.w;
-      secIn.vy = m.vy; secIn.yaw = m.yaw; secIn.dead = deadLevel; secIn.cast = castLevel;
+      secIn.vy = m.vy; secIn.yaw = m.yaw; secIn.dead = deadLevel; secIn.cast = castLevel; secIn.seated = ridePose !== null;
       updateSecondary(rig, inst, sec, pose, secIn);
     },
   };

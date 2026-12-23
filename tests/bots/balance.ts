@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { TREES, fillTree, fullSet, hashString, mulberry32, talentPoints, type ClassId, type EnemyId, type GearRole } from '@frontier/shared';
+import { STAT_IDS, TREES, addStats, emptyGear, fillTree, fullSet, gearStats, hashString, mulberry32, talentPoints, type ClassId, type EnemyId, type GearRole, type ItemStats, type WornGear } from '@frontier/shared';
 import { recalcStats, setLevel } from '../../packages/server/src/sim/combat/progression.ts';
 import { refreshBuild } from '../../packages/server/src/world/talents.ts';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
@@ -45,9 +45,29 @@ export function duel(classId: ClassId, enemy: EnemyId, skill: Skill, runs = 40, 
   return { kills: seconds.length / runs, seconds: mean(seconds), hpLeft: mean(hp.filter((h) => h > 0)), worstHp: Math.min(...hp) };
 }
 
-/** What someone of that level would typically wear: uncommon things of their own level in every place, picked without much of a plan. */
+/** So many outfits make an average one. */
+const DRAWS = 40;
+const averages = new Map<string, WornGear>();
+/**
+ * What someone of that level would typically wear: uncommon things of their own level in every place, the average of many
+ * outfits as they are found. Not one outfit: a lab that draws one measures who was lucky, and one made with every die at a
+ * half rounds all small pieces the same way. The whole sum sits on the chest, which nothing in a fight can tell.
+ */
 export function dress(p: PlayerEntity, level: number, role: GearRole = 'damage'): void {
-  p.inv = { ...p.inv, gear: fullSet(p.classId, level, 'uncommon', mulberry32(hashString(`${p.classId}:${level}:${role}`)), (place) => place, { role }) };
+  const key = `${p.classId}:${level}:${role}`;
+  let gear = averages.get(key);
+  if (!gear) {
+    const sum: ItemStats = {};
+    let worn = emptyGear();
+    for (let i = 0; i < DRAWS; i++) {
+      worn = fullSet(p.classId, level, 'uncommon', mulberry32(hashString(`${key}:${i}`)), (place) => place, { role });
+      addStats(sum, gearStats(Object.values(worn)));
+    }
+    for (const k of STAT_IDS) if (sum[k]) sum[k] = Math.round(sum[k]! / DRAWS);
+    for (const item of Object.values(worn)) if (item) item.stats = item.slot === 'chest' ? sum : {};
+    averages.set(key, gear = worn);
+  }
+  p.inv = { ...p.inv, gear: { ...gear } };
 }
 
 /**

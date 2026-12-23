@@ -19,8 +19,8 @@ const LEAST = VIEW_H / LAND_M, MOST = 0.62;
 
 /** Which marks appear from how close, and what they look like. */
 const MARKS: Readonly<Partial<Record<Site['kind'], readonly [from: number, icon: string, size: number]>>> = {
-  capital: [0, iconClass('nd', 'tier4'), 30], town: [0.085, iconClass('mk', 'town'), 21], harbour: [0.12, iconClass('mk', 'town'), 18], gate: [0.085, iconClass('mk', 'travel'), 19], village: [0.15, iconClass('nd', 'tier1'), 18], dungeon: [0.12, iconClass('nd', 'hold2'), 21],
-  camp: [0.24, iconClass('nd', 'wild'), 17], ruin: [0.24, iconClass('nd', 'ruin'), 17], waystone: [0.2, iconClass('mk', 'travel'), 14], founding: [0.3, iconClass('mk', 'grow'), 14], landmark: [0.3, 'land-dot', 7],
+  capital: [0, iconClass('nd', 'tier4'), 30], town: [0.085, iconClass('mk', 'town'), 21], harbour: [0.12, iconClass('mk', 'town'), 18], gate: [0.085, iconClass('mk', 'travel'), 19], village: [0.15, iconClass('nd', 'tier1'), 18], dungeon: [0.12, iconClass('nd', 'delve'), 20],
+  camp: [0.24, iconClass('nd', 'wild'), 17], ruin: [0.24, iconClass('nd', 'ruin'), 17], waystone: [0.2, iconClass('mk', 'travel'), 14], founding: [0.3, iconClass('mk', 'grow'), 14], landmark: [0.3, iconClass('nd', 'landmark'), 17],
 };
 /** Names stand beside marks from this much closer on. */
 const NAMED = 1.5;

@@ -1,4 +1,4 @@
-import type { BiomeId, BiomeMix } from '@frontier/shared';
+import type { BiomeId, BiomeMix, Crop } from '@frontier/shared';
 
 /**
  * What the ground of each country looks like. The land says which three countries share a point; the
@@ -41,21 +41,21 @@ export const GROUNDS: Readonly<Record<BiomeId, Ground>> = {
   glacier: g('#dce7ee', '#a9c8d8', '#8fb6ca', 0.7, { snow: 0.62, ice: 0.5 }, { snow: 0 }),
   scree: g('#8a867e', '#69665f', '#78746d', 0.55, { gravel: 1 }, { snow: 320 }),
   snowpeak: g('#e4ebf0', '#c2d1dc', '#6c6e74', 0.55, { snow: 1 }, { snow: 0 }),
-  steppe: g('#c7a252', '#93803f', '#94805e', 0.4, { turf: 1 }, { wood: 0.02, crown: '#7d7a3c' }),
+  steppe: g('#bda363', '#8c8048', '#94805e', 0.4, { turf: 1 }, { wood: 0.02, crown: '#7d7a3c' }),
   scrub: g('#aa945e', '#827a49', '#a08562', 0.5, { turf: 0.45, cracked: 0.25, gravel: 0.3 }, { wood: 0.14, crown: '#6c6e40' }),
   savanna: g('#c39a49', '#938a3e', '#a2764c', 0.45, { turf: 0.85, cracked: 0.15 }, { wood: 0.09, crown: '#6d7234' }),
-  dunes: g('#e0bc7e', '#c69b5e', '#b98350', 0.7, { sand: 1 }),
+  dunes: g('#dcc18f', '#c4a06c', '#b98350', 0.7, { sand: 1 }),
   mesa: g('#bd784f', '#9a5a3e', '#aa5733', 1, { cracked: 0.45, sand: 0.35, gravel: 0.2 }, { wood: 0.03, crown: '#7a7040' }),
   saltflat: g('#e2dccd', '#cdc3af', '#b09a80', 0.5, { cracked: 1 }),
   oasis: g('#75903f', '#4e6d2e', '#b98350', 0.6, { turf: 0.9, sand: 0.1 }, { wood: 0.75, crown: '#557233' }),
   jungle: g('#54702f', '#335023', '#5e6252', 0.3, { litter: 0.6, turf: 0.4 }, { wood: 1, crown: '#325f28' }),
-  gloam: g('#454d5a', '#272f3e', '#434856', 0.3, { litter: 0.8, turf: 0.2 }, { wood: 1, crown: '#263140' }),
+  gloam: g('#5a626c', '#39414e', '#565b66', 0.3, { litter: 0.8, turf: 0.2 }, { wood: 1, crown: '#263140' }),
   blight: g('#655d66', '#443e4a', '#4b4650', 0.3, { cracked: 0.5, litter: 0.5 }, { wood: 0.35, crown: '#4b4650' }),
   ashland: g('#605956', '#403a3b', '#3f393b', 0.35, { snow: 0.45, gravel: 0.35, crust: 0.2 }, { wood: 0.06, crown: '#383233', glow: 0.12 }),
   lavafield: g('#403839', '#282327', '#2e292b', 0.2, { crust: 1 }, { glow: 0.85 }),
   stormrock: g('#666d77', '#484f5a', '#4f5561', 0.6, { gravel: 0.75, turf: 0.25 }, { snow: 430 }),
   badlands: g('#a8917a', '#806d5e', '#92745a', 0.95, { cracked: 0.6, gravel: 0.4 }, { snow: 400 }),
-  rift: g('#6f647a', '#4a4057', '#51465d', 0.5, { cracked: 0.5, crust: 0.3, gravel: 0.2 }, { glow: 0.3 }),
+  rift: g('#7b6f78', '#51474f', '#5a4d5c', 0.5, { cracked: 0.5, crust: 0.3, gravel: 0.2 }, { glow: 0.3 }),
 };
 
 // ── The same as rows of numbers, for mixing ──
@@ -71,6 +71,16 @@ for (const [id, d] of Object.entries(GROUNDS) as [BiomeId, Ground][]) {
   linear(d.crown ?? d.deep, r, CROWN);
   rows.set(id, r);
 }
+/** What people have made of a field: pale and deep, and how much of that shows. Late summer, so the corn stands ripe. */
+const TILLED: Readonly<Record<Crop, readonly [string, string, number]>> = { grass: ['#86994c', '#5f7a38', 0.55], hay: ['#b3a95c', '#8f9148', 0.75], corn: ['#d0ad55', '#b18a3d', 0.88], plough: ['#83664a', '#634a35', 0.88] };
+const tilled = new Map(Object.entries(TILLED).map(([c, [pale, deep, k]]) => { const r = new Float32Array(6); linear(pale, r, 0); linear(deep, r, 3); return [c as Crop, { r, k }]; }));
+/** Turns the ground at `at` into a field. `dice`: no two of them in quite the same colour. */
+export function till(out: Float32Array, at: number, crop: Crop, dice: number): void {
+  const { r, k } = tilled.get(crop)!, tint = 0.9 + 0.2 * ((dice * 37) % 1);
+  for (let i = 0; i < 6; i++) out[at + PALE + i]! += (r[i]! * tint - out[at + PALE + i]!) * k;
+  out[at + WOOD]! *= 0.15;
+}
+
 /** The mixture at a point into `out`, from `at` on. */
 export function mixGround(m: BiomeMix, out: Float32Array, at: number): void {
   const a = rows.get(m.a)!, b = rows.get(m.b)!, d = rows.get(m.c)!, { wa, wb, wc } = m;
