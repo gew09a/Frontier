@@ -1,8 +1,8 @@
 import { siteById, siteName, waystoneAt, waystoneSites, type Site } from '@frontier/shared';
-import { AREAS, VALE_BOUNDS } from '@frontier/shared';
 import { createNpc, isAloft, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, setOut, type Zone } from '../../sim/zone.ts';
 import { inReach } from '../questGiver.ts';
+import { AREAS, VALE_BOUNDS } from '@frontier/shared';
 
 /** Waystones of the continent. Whoever has been to one can travel to it from any other, and wakes up at the nearest one when they die. */
 
