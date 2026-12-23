@@ -173,9 +173,15 @@ describe('a helper', () => {
   });
 });
 
+/** Hills and a few trees, and no question to it costs anything: what is measured here is the scenery, not the land. */
+const TOY: Land = {
+  ...STUB_LAND, height: (x, z) => 14 + 9 * Math.sin(x * 0.011) * Math.cos(z * 0.013), water: () => null, biome: () => 'meadow', biomes: (_x, _z, out) => Object.assign(out, { a: 'meadow', b: 'meadow', c: 'meadow', wa: 1, wb: 0, wc: 0 }), region: () => 'hollowdown', road: () => 40, roads: [], rivers: [], lakes: [], sites: [],
+  scatter: (cx, cz) => Array.from({ length: 7 }, (_, i) => ({ kind: i % 3 ? 'oak' as const : 'boulder' as const, x: cx * 64 + 5 + i * 8, z: cz * 64 + ((i * 23) % 60), yaw: i, s: 1, seed: i * 77 + cx, r: 0.8, h: i % 3 ? 26 : 2 })),
+};
+
 describe('the whole scenery', () => {
   it('follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind', () => {
-    const land = PRACTICE_LAND, h = helper(land), labour = createLabour(h.shop, () => h.worker as unknown as Worker);
+    const land = TOY, h = helper(land), labour = createLabour(h.shop, () => h.worker as unknown as Worker);
     const env = createContinent({ ...ZONES.continent, spawn: { x: -2200, z: 1300, yaw: 0 } }, { land, trees: (cx, cz) => land.scatter(cx, cz), labour }), cam = new THREE.PerspectiveCamera(), at = new THREE.Vector3(-2200, 0, 1300);
     h.worker.onmessage!({ data: { ready: true } });
     const frame = (i: number): number => { at.y = Math.max(0, land.height(at.x, at.z)) + 60; cam.position.set(at.x - 8, at.y + 3, at.z); const t = performance.now(); env.update(1 / 60, i / 60, at, cam); return performance.now() - t; };
@@ -191,7 +197,7 @@ describe('the whole scenery', () => {
     expect(env.arrived).toBe(1);
     env.setDetail!(0); frame(1); env.dispose();
     expect(env.models.items.size).toBe(0); expect(env.object.parent).toBeNull();
-  }, 240_000);
+  }, 120_000);
 });
 
 describe('woods as cards', () => {
