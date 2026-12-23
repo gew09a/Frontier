@@ -126,6 +126,9 @@ The continent beyond Briarvale: 10 by 10 km, sixteen countries, levels 8 to 50. 
 
 Those eleven have towns, people and quests. The Amberveldt, Frostmere, the Pale Waste, the Wyrmspine and the Riven are there to be seen, with enemies roaming, but nobody lives in them yet.
 
+- **The Host has all of it.** 182 camps, watch posts, toll gates, works, forts and strongholds are in its hands when the world begins; the orders come from **the Kiln**, a fortress in the crater of the Cinderlands. Any of them can be taken: thin out the garrison, bring down whoever commands it, put out the fire (**F**). Prisoners go home, local people move in. The Host sends a party to take it back, sooner and stronger the better the place is supplied; cut the places it is fed from and it gets later and weaker. **M** shows who has what and who is on the march.
+- **Patrols and wagons** use the roads between those places. A wagon without its escort has a pay chest in it.
+- **Finds** between the places, so far in Hollowdown, the Sallowfen and the Elderwood: wrecks, graves, hermits, shrines, maps to something buried. **J** opens the book of them.
 - **Waystones**: touch one, and you can travel to it from any other.
 - **The Drowned Abbey**, the first dungeon, levels 10 to 14, in Hollowdown. Alone or with up to five; the enemies go by how many are inside. A party gets a copy of its own.
 - **Parties**: right click on somebody, or `/invite name`.
@@ -139,6 +142,8 @@ Type these into the chat (Enter). They work with `npm run dev` and `npm run sand
 |---|---|
 | `/fly`, or F9 | On the wyvern. W goes where you look, Space up, X down, Shift faster. Again: off |
 | `/goto cinderlands` | Any country or place: `hollowdown`, `dawnhold`, `sunscar`, `briarvale_gate`... |
+| `/hold goto Pennygate` | Before a toll gate of the Host's. `/hold goto kiln` before the Kiln, `/hold goto` alone before the nearest place |
+| `/hold captain`, `/hold free Pennygate`, `/hold march Pennygate` | Its captain falls; it is free; a party sets out to take it back. More in `docs/war.md` |
 | `/speed 3` | Run faster |
 | `/dungeon drowned_abbey` | Into the abbey. `/reset` starts it afresh |
 | `/gear 14 rare` | A whole outfit |
