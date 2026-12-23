@@ -1,4 +1,4 @@
-import { cellGround, theLand } from '@frontier/shared';
+import { cellGround, hirePlanter, offerCell, theLand } from '@frontier/shared';
 import { createLabour, type Labour } from './labour.ts';
 import { createWorkshop } from './workshop.ts';
 
@@ -7,4 +7,19 @@ import { createWorkshop } from './workshop.ts';
  * hired when first wanted and stays; the scenery keeps it going where there is no worker.
  */
 let one: Labour | null = null;
-export const landLabour = (): Labour => (one ??= createLabour(createWorkshop(theLand(), (cx, cz) => cellGround(cx, cz).scatter), typeof Worker === 'undefined' ? null : () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'land' })));
+/** Cells ordered for people to run into, before the picture wants them. */
+const coming = new Set<string>(), AT_ONCE = 6;
+export function landLabour(): Labour {
+  if (one) return one;
+  const l = one = createLabour(createWorkshop(theLand(), (cx, cz) => cellGround(cx, cz).scatter), typeof Worker === 'undefined' ? null : () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'land' }));
+  // Walls and trees that prediction will need in a moment: on this side a wooded cell would cost a whole picture.
+  hirePlanter((cx, cz) => {
+    const key = `${cx} ${cz}`;
+    if (coming.has(key)) return true;
+    if (!l.helped || coming.size >= AT_ONCE) return false;
+    coming.add(key);
+    l.ask({ k: 'cell', cx, cz, dress: false }, (a) => { coming.delete(key); if (a.ground) offerCell(cx, cz, a.ground); });
+    return true;
+  });
+  return l;
+}

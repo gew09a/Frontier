@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Land } from '@frontier/shared';
 import { createWorldMaterial } from '../../materials/index.ts';
+import { landUniforms, SLIDE } from './ground.ts';
 import { SHEET_PX, TILE_GLSL, type Portrait, type Portraits } from './impostor.ts';
 import type { Labour } from './labour.ts';
 import { FAR_M, NEAR_M, newPlanted, type Planted } from './planting.ts';
@@ -31,6 +32,10 @@ varying vec2 vUvA;
 varying vec3 vR, vU, vF;
 varying float vShade;
 ${TILE_GLSL}
+${SLIDE}
+#ifdef GROVES
+attribute vec2 aFoot; // height there on squares of 32 and of 64 metres
+#endif
 `;
 const VERT = /* glsl */`
 {
@@ -38,6 +43,8 @@ const VERT = /* glsl */`
   vec3 c = aAt.xyz + vec3( 0.0, frame.y * aAt.w, 0.0 );
   float dice = aWhat.y / 255.0, d = distance( aAt.xyz, uWoodEye ), known = 1.0 - step( 250.0, aWhat.x );
   #ifdef GROVES
+    // They stand on the ground as it is drawn at that distance, and sink and rise with it.
+    c.y += mix( mix( aAt.y, aFoot.x, slide( aAt.xyz, 16.0 ) ), aFoot.y, slide( aAt.xyz, 32.0 ) ) - aAt.y;
     // Fewer and larger ones in the distance: the wood stays as dense and costs less.
     float thin = smoothstep( uWoodEnd.x * 1.6, uWoodEnd.y, d ), begin = uWoodEnd.x * ( 0.90 + 0.14 * dice );
     float alive = step( begin, d ) * step( d, uWoodEnd.y * ( 0.92 + 0.08 * dice ) ) * step( thin * 0.55, fract( dice * 7.0 ) );
@@ -45,6 +52,8 @@ const VERT = /* glsl */`
   #else
     float alive = step( aWhat.w * 4.0, d ) * step( d, uWoodEnd.x * ( 0.90 + 0.14 * dice ) );
     float size = aAt.w;
+    // The ground gets coarser with the distance, so the foot goes a little deeper into it.
+    c.y -= 0.55 * smoothstep( 170.0, 640.0, d );
   #endif
   vec3 f = normalize( cameraPosition - c ), r = normalize( vec3( f.z, 0.0, - f.x ) + vec3( 1e-5, 0.0, 0.0 ) ), u = cross( f, r );
   // The picture that was taken from nearest to this height; every tree turns to the next one a little earlier or later than its neighbour.
@@ -77,7 +86,7 @@ export interface Woods {
   readonly stats: { near: number; far: number; cards: number };
   dispose(): void;
 }
-interface Square { far: boolean; key: number; i: number; j: number; mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; at: THREE.InstancedBufferAttribute; what: THREE.InstancedBufferAttribute; owners: Portrait[]; /** Whose portrait each card shows, by its place in `owners`; 255 where the tree had to go. */ own: Uint8Array; count: number; stale: boolean; busy: boolean; gone: boolean }
+interface Square { far: boolean; key: number; i: number; j: number; mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; at: THREE.InstancedBufferAttribute; what: THREE.InstancedBufferAttribute; foot: THREE.InstancedBufferAttribute; owners: Portrait[]; /** Whose portrait each card shows, by its place in `owners`; 255 where the tree had to go. */ own: Uint8Array; count: number; stale: boolean; busy: boolean; gone: boolean }
 
 /** `free`: false where something has been built since we came, and the tree has made way. */
 export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portraits: Portraits, free: (x: number, z: number, r: number) => boolean): Woods {
@@ -88,7 +97,7 @@ export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portrait
     const m = createWorldMaterial({
       key: groves ? 'continent-groves' : 'continent-trees', surfaced: false,
       patch: (s) => {
-        Object.assign(s.uniforms, woodUniforms, portraits.uniforms);
+        Object.assign(s.uniforms, woodUniforms, portraits.uniforms, { uEye: landUniforms.uEye, uReach: landUniforms.uReach });
         s.vertexShader = (groves ? '#define GROVES\n' : '') + s.vertexShader.replace('attribute vec3 aFx;', VERT_PARS)
           .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = vF;`).replace('#include <begin_vertex>', '');
         s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D uSheet, uSheetN;\nvarying vec2 vUvA;\nvarying vec3 vR, vU, vF;\nvarying float vShade;\nvoid main() {')
@@ -102,14 +111,15 @@ export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portrait
   const mats = [material(false), material(true)] as const, quad = new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3), quadN = new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3), quadI = new THREE.BufferAttribute(new Uint16Array([0, 1, 2, 0, 2, 3]), 1);
 
   const make = (far: boolean): Square => {
-    const first = newPlanted(far), geo = new THREE.InstancedBufferGeometry(), at = new THREE.InstancedBufferAttribute(first.at, 4), what = new THREE.InstancedBufferAttribute(first.what, 4);
+    const first = newPlanted(far), geo = new THREE.InstancedBufferGeometry(), at = new THREE.InstancedBufferAttribute(first.at, 4), what = new THREE.InstancedBufferAttribute(first.what, 4), foot = new THREE.InstancedBufferAttribute(first.foot, 2);
+    foot.setUsage(THREE.DynamicDrawUsage); if (far) geo.setAttribute('aFoot', foot);
     at.setUsage(THREE.DynamicDrawUsage); what.setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute('position', quad); geo.setAttribute('normal', quadN); geo.setIndex(quadI); geo.setAttribute('aAt', at); geo.setAttribute('aWhat', what);
     geo.instanceCount = 0; geo.boundingSphere = new THREE.Sphere();
     const mesh = new THREE.Mesh(geo, mats[far ? 1 : 0]);
     mesh.name = far ? 'groves' : 'trees'; mesh.matrixAutoUpdate = false; mesh.visible = false; mesh.receiveShadow = false;
     object.add(mesh);
-    return { far, key: 0, i: 0, j: 0, mesh, geo, at, what, owners: [], own: new Uint8Array(first.what.length / 4), count: 0, stale: true, busy: false, gone: false };
+    return { far, key: 0, i: 0, j: 0, mesh, geo, at, what, foot, owners: [], own: new Uint8Array(first.what.length / 4), count: 0, stale: true, busy: false, gone: false };
   };
   const keyOf = (far: boolean, i: number, j: number): number => (far ? 1 : 0) + ((i + 64) * 256 + j + 64) * 2;
   /** Metres from the eye to a square, as the crow flies: from high up there are no single trees below. */
@@ -119,8 +129,8 @@ export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portrait
 
   /** A square has been planted: take over its buffers, find its portraits. */
   const take = (s: Square, a: Planted): void => {
-    const at = s.at.array as Float32Array, what = s.what.array as Uint8Array, size = s.far ? FAR_M : NEAR_M, n = a.count;
-    s.at.array = a.at; s.what.array = a.what; a.at = at; a.what = what;
+    const at = s.at.array as Float32Array, what = s.what.array as Uint8Array, foot = s.foot.array as Float32Array, size = s.far ? FAR_M : NEAR_M, n = a.count;
+    s.at.array = a.at; s.what.array = a.what; s.foot.array = a.foot; a.at = at; a.what = what; a.foot = foot;
     stats.cards += n - s.count; s.count = n; s.busy = false;
     for (const q of a.subjects) s.owners.push('grove' in q ? portraits.grove(q.grove) : portraits.tree(q.kind, q.variant));
     const p = s.at.array as Float32Array, w = s.what.array as Uint8Array;
@@ -128,6 +138,7 @@ export function createWoods(land: Pick<Land, 'height'>, labour: Labour, portrait
     if (!n) { s.mesh.visible = false; return; }
     s.geo.boundingSphere!.center.set((s.i + 0.5) * size, (a.lo + a.hi) / 2, (s.j + 0.5) * size); s.geo.boundingSphere!.radius = Math.hypot(size, size, a.hi - a.lo) / 2 + 20;
     s.at.clearUpdateRanges(); s.at.addUpdateRange(0, n * 4); s.at.needsUpdate = true;
+    if (s.far) { s.foot.clearUpdateRanges(); s.foot.addUpdateRange(0, n * 2); s.foot.needsUpdate = true; }
     settle(s);
   };
   /** Places on the sheet instead of the square's own numbers. What has not been painted yet is not seen. */
