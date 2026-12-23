@@ -22,7 +22,8 @@ one text for four hermits is not.
 People's saved games and quests name them. `lay.ts` keeps every row that still fits, with its number, and only fills the
 gaps. Run it after places, quest areas or holds have moved: `npx tsx scripts/finds/lay.ts [region ...]`; a second run must
 change nothing. A find that a quest names keeps its number whatever happens: if it cannot stay, it moves to the nearest
-ground that suits it, and the script says so; look whether the quest still tells the truth. A number that has gone is never
+ground that suits it (unnamed neighbours make way for it, except in countries people know), and the script says so. Then
+`npx tsx scripts/realm/bearings.ts` tells whether "northeast, by the road" is still true. A number that has gone is never
 given to another find (`NUMBERED` in `spots.ts`). When places have come to a country that had none, `--prune` takes away
 what has become superfluous, except in the countries people know already (`KNOWN`). `--fresh` throws everything away, never
 after a release. `--why` says why ground stays empty.

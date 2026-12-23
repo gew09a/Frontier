@@ -109,13 +109,39 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   }
   /** Those a quest sends people to: they keep their number whatever happens, and if they cannot stay, they move a little. */
   function errands(): Set<string> { const out = new Set<string>(), book = BOOKS.find((b) => b.id === region); for (const t of Object.values(book?.tales ?? {})) for (const g of t.goals) if (g.t === 'find') { const [, r, name] = g.id.split(':'); if (r === region && name) out.add(name); } return out; }
+  /** Those nobody is sent to make way for one that a quest names: at most two of them, and none that belongs to a set or a pair. */
+  function roomFor(k: FindKindId, n: number, was: SpotRow): Spot | undefined {
+    const stays = (r: SpotRow): boolean => r[0] === 'page' || r[0] === 'stone' || r[0] === 'rope' || r[0] === 'chart' || r[0] === 'cache' || wantedBy.has(`${r[0]}_${r[1]}`), inWay = (s: Spot): SpotRow[] => rows.filter((r) => (r[2] - s.x) ** 2 + (r[3] - s.z) ** 2 <= APART * APART);
+    for (const s of [...around(was[2], was[3], 260)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3]))) {
+      const off = inWay(s);
+      if (off.length > 2 || off.some(stays) || !(fit(FIND_KINDS[k], s, 0.3) > 0) || !sits(k, n, s.x, s.z, frontOf(k, s.x, s.z))) continue;
+      for (const r of off) rows.splice(rows.indexOf(r), 1);
+      recount();
+      console.log(`  ${region}: ${off.map((r) => `${r[0]}_${r[1]}`).join(' and ')} made way for ${k}_${n}`);
+      return s;
+    }
+    return undefined;
+  }
+  /** Who has a reason, counted anew. */
+  function recount(): void {
+    for (const q of points) q.done = false;
+    covered = 0;
+    for (const o of thereAlready(region, true)) cover(o.x, o.z, o.r + REACH);
+    for (const h of holds) if (h.region === region) cover(h.x, h.z, h.r + REACH);
+    for (const r of rows) cover(r[2], r[3], REACH);
+    for (const s of spots) s.stamp = -1;
+  }
   function rehouse(): void {
     for (const name of wantedBy) {
       const [k, n] = name.split('_') as [FindKindId, string], was = old.find((r) => r[0] === k && r[1] === Number(n));
       if (!FIND_KINDS[k] || rows.some((r) => r[0] === k && r[1] === Number(n))) continue;
       if (!was || k === 'raft' || k === 'rope') { console.log(`  ${region}: a quest names ${name}, and there is none`); continue; }
+      // Near where it was counts for more than how well it suits: the quest has said where to look.
       let to: Spot | undefined;
-      for (const [r, closer] of [[420, 1], [900, 0.6], [1600, 0.3]] as const) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s, closer) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
+      for (const [r, closer] of [[150, 1], [150, 0.3]] as const) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s, closer) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
+      if (!to && !KNOWN.has(region)) to = roomFor(k, Number(n), was);
+      for (const [r, closer] of [[420, 1], [420, 0.3], [900, 0.6], [1600, 0.3]] as const) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s, closer) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
+      if (args.includes('--why')) { const n0 = { spots: 0, near: 0, unfit: 0, hangs: 0 }; for (const s of around(was[2], was[3], 300)) { n0.spots++; if (!far(s.x, s.z, APART)) n0.near++; else if (!(fit(FIND_KINDS[k], s, 0.3) > 0)) n0.unfit++; else if (!sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z))) n0.hangs++; } console.log(`  ${name} within 300 m of ${was[2]} ${was[3]}: ${JSON.stringify(n0)}`); }
       if (to) { put(k, to.x, to.z, Number(n)); console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m, a quest names it`); } else console.log(`  ${region}: a quest names ${name}, and it has nowhere to go`);
     }
   }

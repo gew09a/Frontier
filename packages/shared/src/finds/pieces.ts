@@ -88,7 +88,7 @@ export const standOf = (f: FindDef): { x: number; z: number } => { const [x, z] 
 /** These are level inside, whatever the hill does: they are set into it, like every other house (built.ts). */
 const LEVEL: ReadonlySet<StructureKind> = new Set(['stilt_hut', 'root_house', 'yurt', 'hide_hut', 'reed_hut', 'ruin_house', 'longhouse', 'awning', 'f_nest', 'f_mound', 'f_raft']);
 /** How far those reach that nobody can bump into: half their width and half their length. */
-const REACH: Readonly<Partial<Record<StructureKind, number>>> = { f_spill: 0.9, f_cloak: 0.9, f_trapdoor: 0.8, f_dugout: 1, f_herb: 0.35, f_goat: 0.6, f_bones: 2.2, campfire: 0.7, bone_pile: 0.8, flower_bed: 1 };
+const REACH: Readonly<Partial<Record<StructureKind, number>>> = { f_spill: 0.9, f_cloak: 0.9, f_trapdoor: 0.8, f_dugout: 1, f_herb: 0.35, f_goat: 0.6, f_bones: 2.2, campfire: 0.7, bone_pile: 0.8, flower_bed: 1, /* a pole, whatever hangs on it */ war_banner: 0.3 };
 export interface Seat { y: number; /** Rise per metre along its own x and z. */ lean: number; tilt: number }
 /**
  * How it sits on the ground: a cart, a stone or somebody's coat lies the way the hill lies, with its uprights upright, so
