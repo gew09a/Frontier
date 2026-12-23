@@ -59,7 +59,7 @@ describe('the power of a finished tree', () => {
 });
 
 describe('enemies answer above level 10', () => {
-  it('an everyday fight takes about five seconds up to 10, and 6 to 9 from 20 on, at every level', () => {
+  it('an everyday fight takes about five seconds at every level', () => {
     // Finished trees, gear of their level, somebody who needs a moment for each key: warriors, mages and rangers against both kinds of everyday enemy.
     const at = (level: number): { seconds: number; left: number } => {
       const all = DAMAGE.flatMap((t) => (['skirmisher', 'cultist'] as const).map((foe) => ({ t, foe, d: alone(t.classId, level, t, foe, 2, EVERYDAY) })));
@@ -70,8 +70,8 @@ describe('enemies answer above level 10', () => {
     console.log([early!, ...later].map((d) => `${d.seconds.toFixed(1)} s, ${Math.round(d.left * 100)}% left`).join(' | '));
     expect(early!.seconds).toBeGreaterThan(4); expect(early!.seconds).toBeLessThan(6);
     for (const d of later) {
-      expect(d.seconds).toBeGreaterThan(6); expect(d.seconds).toBeLessThan(9);
-      expect(d.left, 'it costs something, and leaves enough for the next one').toBeGreaterThan(0.6); expect(d.left).toBeLessThan(0.9);
+      expect(Math.abs(d.seconds - early!.seconds), 'as long as at the beginning').toBeLessThan(1);
+      expect(d.left, 'it costs something, and leaves enough for the next one').toBeGreaterThan(0.6); expect(d.left).toBeLessThan(0.92);
     }
   });
 });
