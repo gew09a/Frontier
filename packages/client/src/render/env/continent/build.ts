@@ -258,7 +258,8 @@ function paint(out: ChunkArrays, v: number, f: Float32Array, x: number, z: numbe
   const o = v * 4, y = out.h[v * 2]!, nx = out.n[o]! / 32767, nz = out.n[o + 1]! / 32767, up = Math.sqrt(Math.max(0, 1 - nx * nx - nz * nz));
   const t = smoothstep(0.30, 0.70, d0 * 0.62 + d1 * 0.38), sun = 0.93 + 0.14 * d1;
   // Snow stays where it is high and not too steep, longer on the side that looks north, and in hollows nobody can see.
-  const line = f[SNOW]! + (d0 - 0.5) * 70 + (d1 - 0.5) * 60 - nz * -46, snow = smoothstep(-26, 34, y - line) * smoothstep(0.62, 0.78, up);
+  // The further north, the lower it stays: at the edge of the ice it lies down to the shore.
+  const line = f[SNOW]! - 175 * smoothstep(-2500, -4100, z) * (1 - f[GLOW]!) + (d0 - 0.5) * 70 + (d1 - 0.5) * 60 - nz * -46, snow = smoothstep(-26, 34, y - line) * smoothstep(0.62, 0.78, up);
   const wetAt = out.wet && out.flow[o + 3]! >= 0 ? smoothstep(1.1, 0.05, y - out.level[v * 2]!) : 0;
   for (let k = 0; k < 3; k++) {
     const soil = (f[DEEP + k]! + (f[PALE + k]! - f[DEEP + k]!) * t) * sun;

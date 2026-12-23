@@ -34,12 +34,18 @@ structureFeed.invalidateAround(x, z, r);         // the same for everything with
 | `cells.ts`, `models.ts` | trees, rocks and small things as models within 158 m; one batch per kind |
 | `planting.ts`, `woods.ts`, `impostor.ts` | beyond that: every tree a card to 760 m, groves to 3 km. The cards are photographed from the models at run time (three heights, colour and normals) |
 | `patch.ts`, `cover.ts` | grass, flowers, ferns and so on around the player, by biome, from `BIOME_COVER` |
-| `built.ts`, `feed.ts`, `bridges.ts` | buildings |
+| `built.ts`, `feed.ts`, `realm.ts`, `bridges.ts` | buildings: who has them, those of the regions' books, bridges |
 | `moods.ts`, `day.ts`, `atmosphere.ts`, `sky.ts`, `weather.ts` | light, hour, haze, sky, rain, snow, embers, sand, beams of sun |
+| `cloudsea.ts`, `lamps.ts` | the clouds round Stormcrown, at 312 m; what fires and lamps throw on the ground |
+| `detail.ts` | four amounts of all this. The renderer picks one (`setDetail`): 0 with `q=low` or a hopeless machine, 1 where the finish had to go, 2 as a rule, 3 with `q=high` |
 | `labour.ts`, `workshop.ts`, `worker.ts`, `shared-labour.ts` | who does the heavy work: the worker, or this side in slices when there is none |
 | `ui/map/land/` | the map (M) and the ground under the small round map |
 
 **No cracks, no pops.** Every vertex slides onto the coarser grid before its chunk is exchanged (`SLIDE` in `ground.ts`), by its distance from `uEye`, the very eye the chunks were chosen for. Skirts hide what is left.
+
+**Trees that stand.** Ground far away is drawn on squares of 16, 32, 64 m, and a hill loses its top. A grove knows its height on each of them and slides from one to the next with the ground.
+
+**Arrival.** Whoever is moved more than 320 m between two pictures (waystone, `/goto`, a saved place) finds `EnvironmentView.arrived` below 1 until the ground, trees and houses round them are there; `Game.ts` shows the travel cover for so long.
 
 **Haze.** `worldUniforms.uHaze` in `materials/toon.ts`: air one can look through for kilometres, thicker near the ground, shining towards the sun. All zero (everywhere else) means the old fog.
 
