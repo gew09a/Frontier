@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, ENEMIES, INVENTORY_SIZE, LESSONS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, areaAt, compare, goalOpen, lessonState, enderOf, taleGifts, valeRoadDistance, type AreaId, type ClassId, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleGoal, type WireTale,
+  ABILITIES, AREAS, BRIARVALE, ENEMIES, INVENTORY_SIZE, LESSONS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, areaAt, compare, goalOpen, lessonState, lineOfSightBlocked, enderOf, taleGifts, valeRoadDistance, type AreaId, type ClassId, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity } from '../../packages/server/src/sim/entities.ts';
@@ -142,6 +142,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (p.hp < p.stats.maxHp * 0.38 && (p.inv.goods.potion ?? 0) > 0 && a.now % 1000 < 50) s.do({ t: 'useGood', id: 'potion' });
       const at = foe;
       if (far(at) > REACH[classId] && !p.casting) { yield* approach(at, REACH[classId] - 1); if (p.state !== 'dead' && far(at) > REACH[classId] + 6) { foe = null; if (attackers().length === 0) break; } yield 'fight'; continue; }
+      // A tree between us, or the edge of a pit: nobody shoots at what they cannot see.
+      if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, at.move.x, at.move.z)) { yield* approach(at, Math.max(3, far(at) - 4)); yield 'fight'; continue; }
       PLAY[classId](a, s, { target: () => at }, PERSON);
       yield 'fight';
     }
