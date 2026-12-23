@@ -1,0 +1,15 @@
+/* The holds of the Host: on the map, beside it, and over one's head while one stands in one. */
+.hud .land__hold { pointer-events: auto; background: none; border: 0; padding: 0; cursor: pointer; }
+.land__hold:hover { z-index: 3; } .land__hold.is-kiln, .land__hold.is-stronghold { z-index: 1; }
+.land__hold .land__site { font-size: 12px; color: #3a2a26; } .land__hold.is-stronghold .land__site { font-size: 13.500px; } .land__hold.is-kiln .land__site { font-size: 17px; color: #7a1408; }
+.land__hold.is-free .land__site { color: #0f4a44; } .land__hold.is-weak .land__art { opacity: .72; }
+.hud .land__hold:hover .land__art { scale: 1.2; } .hud .land__hold:hover .land__site[hidden] { display: block; }
+.land__party { width: 24px; height: 24px; left: -8px; top: -20px; z-index: 2; pointer-events: auto; animation: war-march 1.6s ease-in-out infinite; }
+@keyframes war-march { 50% { translate: 0 -3px; } }
+.land__march { stroke: #a5231c; stroke-width: 2.200px; stroke-dasharray: 7 5; opacity: .85; }
+.land__feed { stroke: #4b4440; stroke-width: 2.400px; opacity: .8; } .land__feed.is-next { stroke-width: 1.500px; } .land__feed.is-cut { stroke-dasharray: 3 6; opacity: .5; }
+.war__grip, .war__held { position: relative; height: 9px; background: #2f9d96; border: 2px solid var(--ink); } .war__held { background: #3a302c; margin-top: 5px; height: 7px; }
+.war__fill { position: absolute; left: 0; top: 0; bottom: 0; background: #8b847c; box-shadow: inset 0 2px 0 #b8b1a7; } .war__held .war__fill { background: #e0692a; box-shadow: inset 0 2px 0 #ffb36b; }
+.war__word { font: 600 12.500px/1.35 var(--sans); margin: 4px 0 6px; } .war__level { display: inline-block; margin-left: 6px; font: 700 11.500px/1 var(--sans); }
+.war__row.is-free .mp__sub { color: #1d6a5e; } .war__march .mp__name { color: #8a1c14; }
+.hud .war__held[hidden] { display: none; } .sign--war .sign__text { min-width: 210px; }

@@ -16,6 +16,7 @@ import { TALENT_ICONS, TREE_CRESTS } from './talents.ts';
 import { AREA_ICONS, SERVICE_ICONS } from './vale.ts';
 import { VALE_EMBLEMS } from './valeFoes.ts';
 import { PARTY_VARS } from './party.ts';
+import { WAR_ICONS } from './war.ts';
 
 /**
  * Every icon becomes one CSS class with a data-URI background. Switching an icon is then a class
@@ -24,7 +25,7 @@ import { PARTY_VARS } from './party.ts';
 export type IconFamily = 'ab' | 'au' | 'cl' | 'en' | 'it' | 'gl' | 'sl' | 'nd' | 'mk' | /** Goods. */ 'gd' | /** Coins. */ 'cn' | /** Services and trades. */ 'sv' | /** Areas of Briarvale. */ 'ar' | /** Talents, and the crests of their trees. */ 'tl' | 'cr';
 
 const FAMILIES: Readonly<Record<IconFamily, Readonly<Record<string, string>>>> = {
-  ab: ABILITY_ICONS, au: { ...AURA_ICONS, ...VALE_AURAS, ...ABBEY_AURAS_ICONS }, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, ...VALE_EMBLEMS, ...ABBEY_EMBLEMS, ...REALM_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS },
+  ab: ABILITY_ICONS, au: { ...AURA_ICONS, ...VALE_AURAS, ...ABBEY_AURAS_ICONS }, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, ...VALE_EMBLEMS, ...ABBEY_EMBLEMS, ...REALM_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS, ...WAR_ICONS },
   gd: { ...GOOD_ICONS, ...REALM_GOOD_ICONS }, cn: COIN_ICONS, sv: SERVICE_ICONS, ar: AREA_ICONS, tl: TALENT_ICONS, cr: TREE_CRESTS,
 };
 const FALLBACK = ground('#5b4f66', '#7a6c88', '#3a3044');
