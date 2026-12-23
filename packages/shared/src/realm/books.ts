@@ -8,6 +8,7 @@ import { GLOAMWOOD } from './regions/gloamwood/index.ts';
 import { HIGHMARCH } from './regions/highmarch/index.ts';
 import { HOLLOWDOWN } from './regions/hollowdown/index.ts';
 import { JADEWATER } from './regions/jadewater/index.ts';
+import { PALEWASTE } from './regions/palewaste/index.ts';
 import { RIVEN } from './regions/riven/index.ts';
 import { SALLOWFEN } from './regions/sallowfen/index.ts';
 import { SKERROW } from './regions/skerrow/index.ts';
@@ -28,6 +29,7 @@ export const BOOKS: readonly RegionContent[] = [
   SUNSCAR,
   FROSTMERE,
   GLOAMWOOD,
+  PALEWASTE,
   CINDERLANDS,
   STORMCROWN,
   WYRMSPINE,

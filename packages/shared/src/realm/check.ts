@@ -1,5 +1,5 @@
 import { FINDS } from '../finds/defs.ts';
-import { regionAt, siteById, waystoneAt, waystoneSites } from '../continent/index.ts';
+import { contSlope, regionAt, siteById, waterAt, waystoneAt, waystoneSites } from '../continent/index.ts';
 import { AURAS } from '../data/auras.ts';
 import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { GOODS, SPOILS } from '../data/goods.ts';
@@ -15,7 +15,7 @@ import { cellOf, planOf, spotOf, type RealmSpawn } from './plan.ts';
 import { walkFrom } from './reach.ts';
 import { PEOPLE, PLACES, TALES, closedDungeon } from './tables.ts';
 import { goalCountOf, holdOfGoal, type PlaceId, type TaleDef } from './tale.ts';
-import { holdDef } from '../war/defs.ts';
+import { holdDef, holdsOf } from '../war/defs.ts';
 import { THINGS } from './things.ts';
 import { lengthOf, wayBetween } from './ways.ts';
 import { takenName, uglyIn } from './words.ts';
@@ -30,6 +30,8 @@ export interface Report { errors: string[]; hints: string[]; facts: Record<strin
 const MOST = { text: 640, wait: 170, done: 480, line: 170, name: 34, label: 34, blurb: 110, verb: 34 } as const;
 /** Metres one may be sent on foot: from the giver to the work, and back to whoever wants to hear of it. `ONWARD`: when that is somebody else, further on, and nobody has to come back. */
 const FAR = 950, TOO_FAR = 1600, ONWARD = 1900;
+/** A country is not a backdrop: so much of its ground should lie within `REASON_M` of something that a quest wants. Less than `POOR` will not do. */
+const REASON_M = 130, WANTED = 0.9, POOR = 0.8;
 export const FULL = { hubs: 3, areas: 10, tales: 30, enemies: 15, named: 6, tasks: 8, vendors: 4, group: 1, rares: 2 } as const;
 
 /** Every enemy there is in a region, cell by cell, exactly as the server will put them there. */
@@ -218,7 +220,29 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
     for (const p of Object.values(book.people)) if (p.board && !book.tales.some((t) => t.giver === p.id && t.repeat)) bad(`tale: nothing is posted on ${short(p.id)}`);
   }
 
+  /** Is there a reason to go everywhere? A named place that nobody is sent to, and a hold that nobody next door minds, might as well not be there. */
+  function reasons(): void {
+    const goals: (Spot & { r: number })[] = [], wanted = new Set<string>(), minded = new Set<string>();
+    for (const t of book.tales) for (const g of t.goals) {
+      const hold = holdDef(holdOfGoal(g) ?? ''), found = g.t === 'find' ? FINDS[g.id] : undefined, area = 'area' in g ? g.area : g.t === 'escort' ? g.to : null, place = area ? plan.places.get(area) : undefined;
+      const who = g.t === 'escort' ? plan.people.get(g.who) : g.t === 'talk' ? plan.people.get(g.who ?? (typeof t.ender === 'string' ? t.ender : t.giver)) : undefined;
+      if (hold) { minded.add(hold.id); goals.push(hold); }
+      if (found) goals.push({ x: found.x, z: found.z, r: 0 });
+      if (place) { wanted.add(place.row.id); goals.push({ x: place.outline.x, z: place.outline.z, r: place.outline.r }); }
+      if (who) goals.push({ x: who.x, z: who.z, r: 0 });
+    }
+    for (const p of plan.places.values()) if (!p.hub && !wanted.has(p.row.id)) bad(`reason: no quest sends anybody to ${short(p.row.id)}`);
+    for (const h of holdsOf(book.id)) if (!minded.has(h.id)) bad(`reason: nobody here wants ${h.name} gone`);
+    const s = surveyOf(book.id)!; let all = 0, near = 0;
+    for (let x = s.minX; x <= s.maxX; x += 80) for (let z = s.minZ; z <= s.maxZ; z += 80) {
+      if (regionAt(x, z) !== book.id || waterAt(x, z) || contSlope(x, z, 4) > 0.9) continue;
+      all++; if (goals.some((g) => (g.x - x) ** 2 + (g.z - z) ** 2 < (g.r + REASON_M) ** 2)) near++;
+    }
+    const share = all > 0 ? near / all : 1, said = `reason: ${Math.round(share * 100)} % of the ground lies within ${REASON_M} m of something a quest wants`;
+    if (share < POOR) bad(`${said}, at least ${POOR * 100} % must`); else if (share < WANTED) hint(`${said}, ${WANTED * 100} % would be good`);
+  }
   function finished(): void {
+    reasons();
     const have = { hubs: Object.keys(draft.hubs).length, areas: Object.keys(draft.areas).length, tales: Object.keys(draft.tales).length, enemies: Object.keys(draft.enemies).length, named: book.named.filter((n) => !n.places).length, tasks: Object.keys(draft.tasks ?? {}).length, vendors: Object.keys(draft.vendors ?? {}).length, group: book.tales.filter((t) => t.group).length, rares: book.named.filter((n) => n.places).length };
     for (const [k, n] of Object.entries(FULL)) if (have[k as keyof typeof have] < n) bad(`size: ${have[k as keyof typeof have]} ${k}, at least ${n} are wanted`);
     const kinds = new Set(book.tales.flatMap((t) => t.goals.map((g) => g.t)));

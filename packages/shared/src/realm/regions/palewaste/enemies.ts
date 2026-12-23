@@ -17,7 +17,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   lady_in_waiting: { name: 'Lady in Waiting', kind: 'caster', level: 38, body: 'shade', tint: [ICE, 0.55], abilities: ['e_shadow_bolt', 'e_dread'], hide: 'bare', carries: 'court' },
   gate_sentry: { name: 'Gate Sentry', kind: 'fighter', level: 37, body: 'revenant', scale: 0.92, tint: [COURT, 0.4], abilities: ['e_sweeping_blade', 'e_heavy_blow'], hide: 'mail', carries: 'court' },
   court_fiddle: { name: 'Court Fiddle', kind: 'caster', level: 39, body: 'bone_mage', tint: [COURT, 0.5], abilities: ['e_frost_shard', 'e_wail'], school: 'frost', hide: 'bare', carries: 'court' },
-  unseated: { name: 'Unseated Guest', kind: 'fighter', level: 38, body: 'frost_dead', tint: [GOLD, 0.35], abilities: ['e_heavy_blow', 'e_sweep_round'], hide: 'mail', carries: 'court' },
+  unseated: { name: 'Unseated Guest', kind: 'fighter', level: 37, body: 'frost_dead', tint: [GOLD, 0.35], abilities: ['e_heavy_blow', 'e_sweep_round'], hide: 'mail', carries: 'court' },
   // ── Deliveries ──
   small_delivery: { name: 'Small Delivery', kind: 'swarm', level: 38, body: 'frost_elemental', scale: 0.5, abilities: ['e_lunge'], school: 'frost', hide: 'bare', carries: 'snow' },
   late_delivery: { name: 'Late Delivery', kind: 'caster', level: 39, body: 'frost_elemental', scale: 0.95, tint: [SNOW, 0.35], abilities: ['e_frost_shard', 'e_frost_ring'], school: 'frost', hide: 'stone', carries: 'snow' },
