@@ -7,7 +7,7 @@ export const THURSDAY: Readonly<Record<string, TaleDraft>> = {
     level: 18, name: 'A Column for Soup', giver: 'quince', after: ['calendar'],
     text: 'I can\'t leave the soup alone. So I borrowed a telescope. They\'ve a kettle on that beach you could wash a horse in. And there are stores, under tarpaulins, and a whole row of boats, and it\'s far more boats than one would want for looting.\n\nI\'ve got a theory, and it\'s keeping me awake. Would you look under the tarpaulins for me? Five or so. If it\'s cutlasses, I shall be so relieved.',
     wait: 'Lift the corner, look, put it back. I was very well brought up.',
-    done: 'Blankets. Socks. Bricks, for warming the feet. A sling for somebody with a broken leg. And this was on a slate. "Swift, fourteen off, all dry, one cat."\n\nThey take them off! They row out into that, in the dark, in those little boats, and they fetch everybody off, and the cat, and only then do they let her go on the rocks. I\'ve been frightened of those people for two years.\n\nWhy is there dust on the blankets?',
+    done: 'Blankets. Socks. Bricks, for warming the feet. A sling for somebody with a broken leg. And this was on a slate. "Halcyon, fourteen off, all dry, one cat."\n\nThey take them off! They row out into that, in the dark, in those little boats, and they fetch everybody off, and the cat, and only then do they let her go on the rocks. I\'ve been frightened of those people for two years.\n\nWhy is there dust on the blankets?',
     goals: [use('dry_blanket', 5, 'Tarpaulins lifted', 'wreckers_beach')], pay: { gear: ['chest', 'back'] },
   },
   lusk: {
@@ -25,8 +25,8 @@ export const THURSDAY: Readonly<Record<string, TaleDraft>> = {
     goals: [use('tar_barrel', 5, 'Barrels rolled off', 'tarpot'), kill('tarling', 6, 'Spilt tar scraped up', 'tarpot')], pay: { gear: ['legs', 'waist'] },
   },
   did_not_fit: {
-    level: 19, name: 'The Ones Who Didn\'t Fit', giver: 'jonty',
-    text: 'I\'ll tell you where they are. I\'m not proud of it, I held the lantern. There\'s some place up north the crews used to get taken to, and it\'s full. I don\'t know where. They never told me, I\'ve got one of those faces. So the Captain said, well, there\'s work below.\n\nShe\'s got a harbour inside the cliff. There\'s men in there breaking up ships by candlelight, and they\'re chained at night. The bosuns have the keys, up by the Crack. Get four. And if anybody asks who told you, it was somebody taller.',
+    level: 19, name: 'Work Below', giver: 'jonty',
+    text: 'I\'ll tell you where they are. I\'m not proud of it, I held the lantern. The crews used to be fetched off, and given ten shillings and a different name, and sent home round the back. And that costs. So the Captain said, why send them anywhere? There\'s work below.\n\nShe\'s got a harbour inside the cliff. There\'s men in there breaking up ships by candlelight, and they\'re chained at night. The bosuns have the keys, up by the Crack. Get four. And if anybody asks who told you, it was somebody taller.',
     wait: 'They wear them on the belt. You can hear them coming. They think it\'s impressive.',
     done: 'Four. Right. I\'ll go and do it. No, I will. I\'ll go in round the back, at dinner time, and I\'ll undo whoever I can reach.\n\nI never wanted to hurt anybody. That\'s what they all say in there, did you notice? It\'s a whole cliff full of people who never wanted to. I thought, if I said it out loud to somebody, I\'d hear what was wrong with it.\n\nAnd I did. So that\'s annoying.',
     goals: [collect('pennant_bosun', 4, 'Bosuns\' keys', 'deep_mouth', 0.65)], pay: { gear: ['wrists', 'shoulders'] },

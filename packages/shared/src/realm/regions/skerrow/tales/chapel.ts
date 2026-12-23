@@ -49,7 +49,7 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     level: 21, name: 'Taken So Young', giver: 'sim', after: ['proof'], hard: true, weight: 1.7,
     text: 'It\'s got all our names. It\'s at the top of the Stair, with nine faces, and they take turns. It\'s all the crying that anybody\'s ever done about us, and it goes down the list. "Simeon Daw, taken so young." I was fourteen. I had spots.\n\nAnd you lie there, and you think, maybe I am. Four of the lads have got up in the night and gone along and lain down in front of it. They\'re not hurt. They just think that they ought to be. I\'d like to not be cried at for a bit. Would you mind?',
     wait: 'When it breathes in, that\'s the time. All nine do it at once.',
-    done: 'They got up! All four. They said they were starving.\n\nIt did my dad as well, did you hear? It had got him just right. Only he wasn\'t crying. He was saying, "I\'m sorry, Mrs Rowan. I\'m sorry, Mrs Rowan." There wasn\'t any more to it than that.\n\nWhat\'s he sorry to her for? It was Mr Rowan who fetched me. He put me in the boat, and went back up for his hat. He\'ll have got home all right. Won\'t he?',
+    done: 'They got up! All four. They said they were starving.\n\nIt did my dad as well, did you hear? It had got him just right. Only he wasn\'t crying. He was saying, "I\'m sorry, Mrs Rowan. I\'m sorry, Mrs Rowan." There wasn\'t any more to it than that.\n\nWhat\'s he sorry to her for? It was Mr Rowan who fetched me. He handed me down into the boat, and he said, sit still. He\'ll have got home all right. Won\'t he?',
     goals: [kill('chief_mourner', 1, 'The Chief Mourner hushed', 'drowned_stair')], pay: { gear: ['weapon', 'head', 'back'], rarity: 'rare' },
   },
 };

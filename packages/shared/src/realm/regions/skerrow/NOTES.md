@@ -3,15 +3,15 @@
 ## The question
 Hollowdown is about people who were not buried, the Sallowfen about people who are kept. Skerrow is about people who are mourned.
 
-Forty ships a year are lost on this coast. Gannet Haven is a town of widows: black ribbon, ropes over the roofs, a funeral on most Thursdays. **So where are the men?** Not one body in twenty years. The coffins are weighted with ballast, "so that they don't blow about", and everybody says so quite openly.
+Twelve ships a year are lost on this coast, one a month, on a Thursday. Gannet Haven is a town of widows: black ribbon, ropes over the roofs, a funeral on most Thursdays. **So where are the men?** Not one body in twenty years. The coffins are weighted with ballast, "so that they don't blow about", and everybody says so quite openly.
 
-At the beginning one thinks that the wreckers drown them. At the end: the men are alive. When the herring left, the town began to lose ships by appointment. Shipowners pay a penny a ton into the Widows' Box, the Box pays widows, so there had to be widows. The wreckers took each crew off first, with blankets and soup, and rowed them to Cold Skerry, where they sit to this day, sixty of them, officially deceased, unable to come home, because if one is alive then everybody hangs. It was meant to be for one winter.
+At the beginning one thinks that the wreckers drown them. At the end: the men are alive. When the herring left, the town began to lose ships by appointment. Shipowners pay a penny a ton into the Widows' Box, the Box pays widows, so there had to be widows. The wreckers took each crew off first, with blankets and soup, and sent the foreigners home by the back way with ten shillings and a new name. The Haven's own men went to Cold Skerry, where they sit to this day, sixty of them, officially deceased, unable to come home, because if one is alive then everybody hangs. It was meant to be for one winter.
 
-It has gone wrong in three places. Captain Thrice, whom the Box hires for the wrecking, has stopped bothering about the crews. An empty grave that is talked to every Sunday does not stay empty. And eight years ago the keeper of the Stormglass, who lets out a storm to order, let out the wrong one, and one man really drowned: Davin Rowan, who went back for the harbourmaster's boy.
+It has gone wrong in three places. Captain Thrice, whom the Box hires for the wrecking, has stopped bothering about the crews: those who live are put to work inside the cliff. An empty grave that is talked to every Sunday does not stay empty. And eight years ago the keeper of the Stormglass, who lets out a storm to order, let out the wrong one, and one man really drowned: Davin Rowan, who went back for the harbourmaster's boy.
 
 Nobody has ever dared to tell his widow. To tell Isa Rowan that hers is dead one would have to tell her that all the others are not. She has known for eight years. She sees them buy two chops.
 
-It ends with the storm let go, the old light lit, and one boat with sixty dead men in it. Isa keeps the light. She counts the sails out and she counts them in.
+It ends with the old light lit, and one boat with sixty dead men in it. Then Isa, whose man is not in it, goes to have a look at the storm. Isa keeps the light. She counts the sails out and she counts them in.
 
 ## How one can notice from the first minute
 - The widows slip in their tenses: "He likes, he liked, his eggs soft."
@@ -56,10 +56,10 @@ It ends with the storm let go, the old light lit, and one boat with sixty dead m
 
 Named: the Constant Heart (17), Mr Lusk (18), the Late Mr Thole (19), Mother Tongue (19), Uncle Hawser (20), the Chief Mourner (21), the Man From Next Door (21), the Wedding Gale (21), the Gannet (22). Rare: the Reverend, the Tuesday Conger, a Lamp With Nobody.
 Not led to: the organ of blowpipes on the Far Ness, the tea laid on the Drowned Men's Stair, the graveyard of figureheads at the Bone Yard, a ewe's worth of driftglass at the Cape.
-Out: a mast from `elderwood_town` (mast), a letter to the beach by `sallowfen_ruin_1` (yes), the report to `dawnhold` (nil_return). In: Quince at the southern bridge (forty); the bottle on Isa's windowsill.
+Out: a mast from `elderwood_town` (mast), a letter to the beach by `sallowfen_ruin_1` (yes), the report to `dawnhold` (nil_return). In: Quince at the southern bridge (twelve); the bottle on Isa's windowsill.
 
 ## Dungeon: `wreckers_deep`, Wreckers' Deep (18 to 20)
-A harbour inside the cliff. One goes in by a crack and comes out on a gallery, and below, in the dark, forty ships are moored side by side with their masts against the roof. The way leads over their decks, by planks and rope bridges, down into one hold and out of the next. Lanterns, tar, dripping, somebody always hammering: the crews that did not fit on Cold Skerry are taking the ships to pieces. Free them and they fight with mallets. The tide comes in twice during a visit and lifts everything by two metres: other planks reach, other ways open. Trap: loose guns that roll when the deck tilts.
+A harbour inside the cliff. One goes in by a crack and comes out on a gallery, and below, in the dark, forty ships are moored side by side with their masts against the roof. The way leads over their decks, by planks and rope bridges, down into one hold and out of the next. Lanterns, tar, dripping, somebody always hammering: the crews that were never sent home are taking the ships to pieces. Free them and they fight with mallets. The tide comes in twice during a visit and lifts everything by two metres: other planks reach, other ways open. Trap: loose guns that roll when the deck tilts.
 Bosses:
 1. **The Figurehead** (`figurehead`; `treant` 0.9, painted `#c04a3a` 0.4), on a deck that rolls. She was carved for the Constant Heart and went on without it. The deck tilts to one side, then the other, called by the creak; loose guns run down the slope in lanes. She sings: interrupt, or everybody walks to the rail.
 2. **The Press Gang** (`press_gang`; three `pirate_cutlass`): one hooks, one gags, one ties. Whoever is hooked is dragged to the capstan and must be cut loose within eight seconds, or they turn it, and a net of barrels comes down on the rest. They fall one at a time, and each takes over the job of the one who fell.

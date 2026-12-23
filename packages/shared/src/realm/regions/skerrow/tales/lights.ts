@@ -28,7 +28,7 @@ export const LIGHTS: Readonly<Record<string, TaleDraft>> = {
     level: 20, name: 'As Ordered', giver: 'merrin',
     text: 'Wind west, four. There\'s hail coming down out of a clear sky in a strip as wide as a cart. No sky did that.\n\nHe throws the empties out on to the sands. I used to collect them, when I was small, I\'d a whole shelf. Then I learnt to read. Go and look at the labels on seven of them, and tell me who they\'re made out to. I\'ve known it for years. I should like to have been told.',
     wait: 'Don\'t shake them. If one\'s still got the cork in, put it down and walk away from it slowly.',
-    done: '"North-west, seven, two hours. For Thursday. A. T." "Fog, thin, for the Swift." "Squall, small. As ordered."\n\nLook how careful he is. He\'s underlined "small". He was twenty years a lightkeeper, and all he wanted was to be some use to somebody. So they came to him with the one thing he can do, and a good reason.\n\nThis hasn\'t got an order on. It\'s only got a date, eight years ago. "Wind south-west, eleven. Mine."',
+    done: '"North-west, seven, two hours. For Thursday. A. T." "Fog, thin, for the Halcyon." "Squall, small. As ordered."\n\nLook how careful he is. He\'s underlined "small". He was twenty years a lightkeeper, and all he wanted was to be some use to somebody. So they came to him with the one thing he can do, and a good reason.\n\nThis hasn\'t got an order on. It\'s only got a date, eight years ago. "Wind south-west, eleven. Mine."',
     goals: [use('storm_bottle', 7, 'Labels read', 'glass_sands')], pay: { gear: ['ring', 'waist'] },
   },
   sky_glass: {
@@ -53,14 +53,14 @@ export const LIGHTS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('long_wednesday', 1, 'The Long Wednesday over', 'glass_sands', { inside: 'stormglass_light' })], pay: { gear: ['legs', 'chest', 'neck'], rarity: 'rare' },
   },
   rowan_night: {
-    level: 22, name: 'It\'s Only Wind', giver: 'isa', after: ['what_time', 'long_wednesday'], hard: true, group: 3, weight: 2.4,
-    text: 'That girl from Wrackstead came to see me. She\'d ironed her hat. She says they\'ve still got it. The one that did it. It\'s up there in a glass, and her father\'s held the lid down for eight years, so it can\'t hurt anybody else.\n\nI don\'t want it killed. It\'s weather. But I don\'t want it kept, either. I\'ve had enough of people keeping things from me, so as I shouldn\'t be upset. Go up there, with somebody sensible. Get the old man down to his dinner. Then let it out, and stand well back, and let it go.',
+    level: 22, name: 'It\'s Only Wind', giver: 'isa', after: ['last_boat', 'long_wednesday'], hard: true, group: 3, weight: 2.4,
+    text: 'It\'s quiet down here. They\'re all indoors, being told about the gate.\n\nThat girl from Wrackstead came. She\'d ironed her hat. She says they\'ve still got it. The one that did it. It\'s up there in a glass, and her father\'s held the lid down for eight years, so it can\'t hurt anybody else.\n\nI don\'t want it killed. It\'s weather. But I don\'t want it kept, either. I\'ve had enough of people keeping things from me, so as I shouldn\'t be upset. Go up there, with somebody sensible. Get the old man down to his dinner. Then let it out, and stand well back, and let it go.',
     wait: 'I\'ll be on the quay. I want to have a look at it.',
     done: 'It came right over. I had my hat on a string.\n\nIt\'s only wind. I don\'t know what I\'d thought. It was very big, and very loud, and it hadn\'t an idea in its head. It went out past the Needles, and then you could see the stars.\n\nI said good night to it. Well, you\'ve got to say something.\n\nSo that\'s me done waiting. What wants doing?',
     goals: [kill('rowan_night', 1, 'The Rowan Night let go', 'glass_sands', { inside: 'stormglass_light' })], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'epic', ilvl: 23 },
   },
   her_light: {
-    level: 22, name: 'Somebody to Count Them', giver: 'isa', ender: 'loy', after: ['last_boat', 'lit'], weight: 0.6,
+    level: 22, name: 'Somebody to Count Them', giver: 'isa', ender: 'loy', after: ['rowan_night', 'lit'], weight: 0.6,
     text: 'Ferris Loy wants somebody for the light. He\'s told me that it\'s cold, and there\'s nobody to talk to, and you\'ve to be up all night. I said, is that supposed to put me off?\n\nI\'ve shut up the house, and I\'ve had the rope down. Here\'s the stone off it. There\'s only the one, it\'s mine. Take it up to the Cape and leave it on the step. I\'ll be along. I\'m bringing the cat. The boy gave it to me. It\'s that cat. It\'s nineteen, and it\'s got a lot to answer for.',
     wait: 'By the door, on the left. So the wind knows I\'m in.',
     done: 'Is that all of it? One stone? Well, she\'s not a big woman. Put it there.\n\nShe\'s been up already, on Sunday. She\'s moved my chair. She stood out on the gallery, and there was a sail came round the point, and she said "One," and wrote it down. And then another. I said, you\'ve to count them out again as well, you know.\n\nShe looked at me. She said, "Mr Loy. I\'m very good at it."',
