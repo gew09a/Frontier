@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { layBeast, layCrawler, type BeastPlan, type CrawlerPlan } from './plans.ts';
-import { layFlyer } from './wings/plan.ts';
 import { layMore, type MoreDrive, type MorePlan } from './plansMore.ts';
+import { layFlyer } from './wings/plan.ts';
 
 /**
  * Rest pose: standing straight, arms and legs hanging along -y, every bone axis-aligned. Limb

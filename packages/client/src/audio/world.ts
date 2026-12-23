@@ -3,13 +3,15 @@ import type { GameContext } from '../contracts.ts';
 import { surfaceAt } from '../render/vfx/surface.ts';
 import { createAmbience } from './ambience.ts';
 import type { SoundName } from './bank.ts';
+import { createGearAudio } from './gear.ts';
 import type { Mixer } from './mixer.ts';
-import { thingSound, stepOf, wingOf } from './table.ts';
+import type { Playing } from './mixer.ts';
+import { FIELD_SOUNDS, thingSound, stepOf, wingOf } from './table.ts';
 
 /** Feet, rewards, meals, buttons and my own pulse. The weather has its own module. */
 export interface WorldAudio { update(dt: number): void; dispose(): void }
 
-const RANK: Readonly<Record<Rarity, number>> = { common: 0, uncommon: 1, rare: 2, epic: 3 };
+const RANK: Readonly<Record<Rarity, number>> = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 3 };
 const LOOT: readonly SoundName[] = ['loot_common', 'loot_uncommon', 'loot_rare', 'loot_epic'];
 const LOW_HP = 0.3;
 /** Only cooldowns worth waiting for announce themselves. */
@@ -19,11 +21,13 @@ const ERROR_GAP_MS = 260;
 export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
   const { state, bus } = ctx;
   const spot = { x: 0, y: 0, z: 0 };
-  const ambience = createAmbience(ctx, mix);
+  const ambience = createAmbience(ctx, mix), wearing = createGearAudio(ctx, mix);
   /** Things a tale asks for, whole or used up, as last seen. */
   const whole = new Map<number, boolean>();
   let beat = 0, lastError = -1e9;
   const cooling = new Map<string, number>();
+  /** What burns or hums on the ground, by its id. */
+  const lying = new Map<number, { end: number; field: string; x: number; y: number; z: number; voice: Playing | null }>();
 
   const offs = [
     bus.on('local:footstep', (ev) => {
@@ -67,7 +71,16 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
     }),
     bus.on('learned', () => { mix.play('learned'); }),
     bus.on('discovered', () => { mix.play('discovered'); }),
-    bus.on('local:zone', () => { whole.clear(); }),
+    bus.on('local:zone', () => { whole.clear(); for (const f of lying.values()) f.voice?.stop(0.05); lying.clear(); }),
+    bus.on('field', (ev) => {
+      const s = FIELD_SOUNDS[ev.field];
+      if (!s) return;
+      const y = ctx.groundHeight(ev.x, ev.z);
+      spot.x = ev.x; spot.y = y; spot.z = ev.z;
+      mix.play(s.on, { at: spot });
+      lying.set(ev.id, { end: ev.end, field: ev.field, x: ev.x, y, z: ev.z, voice: s.loop ? mix.play(s.loop, { at: spot, gain: 1.2 }) : null });
+    }),
+    bus.on('fieldStop', (ev) => { lying.get(ev.id)?.voice?.stop(0.2); lying.delete(ev.id); }),
     bus.on('local:target', (ev) => { if (ev.id !== null) mix.play('ui_target'); }),
     bus.on('local:castFail', () => { const now = performance.now(); if (now - lastError < ERROR_GAP_MS) return; lastError = now; mix.play('ui_error'); }),
   ];
@@ -110,13 +123,28 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
     }
   };
 
+  const grounds = (): void => {
+    if (lying.size === 0) return;
+    const now = state.serverNow();
+    for (const [id, f] of lying) {
+      if (now < f.end) continue;
+      f.voice?.stop(0.35);
+      lying.delete(id);
+      const off = FIELD_SOUNDS[f.field]!.off;
+      if (!off) continue;
+      spot.x = f.x; spot.y = f.y; spot.z = f.z;
+      mix.play(off, { at: spot });
+    }
+  };
+
   return {
     update(dt) {
       ambience.update(dt);
+      grounds();
       things();
       readyTicks();
       pulse(dt);
     },
-    dispose() { for (const off of offs) off(); ctx.uiRoot.removeEventListener('pointerdown', click, true); ambience.dispose(); },
+    dispose() { for (const off of offs) off(); ctx.uiRoot.removeEventListener('pointerdown', click, true); ambience.dispose(); wearing.dispose(); },
   };
 }

@@ -1,7 +1,8 @@
-import { AURAS, type WireAura } from '@frontier/shared';
+import { AURAS, resolveAura, type WireAura } from '@frontier/shared';
 import { div, flagOf, shownOf, styleOf, textOf, varOf, clamp01 } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
-import { auraText, seconds } from '../logic/format.ts';
+import { auraWords } from '../logic/abilityText.ts';
+import { amount, auraText, seconds } from '../logic/format.ts';
 import type { Ui } from '../ui.ts';
 import { tipText, tipTitle } from './tooltip.ts';
 
@@ -31,10 +32,12 @@ function cell(ui: Ui, parent: HTMLElement): Cell {
     left: varOf(sweep, '--p', 72), time: textOf(time), stacks: textOf(stacks),
   };
   ui.tips.attach(el, (into) => {
-    const def = c.aura && AURAS[c.aura.id];
-    if (!def || !c.aura) return false;
+    if (!c.aura || !AURAS[c.aura.id]) return false;
+    // What I put there has my talents in it.
+    const def = resolveAura(c.aura.id, c.aura.src === ui.g.state.me?.id ? ui.g.state.build : null);
     tipTitle(into, def.name);
-    tipText(into, def.desc);
+    tipText(into, auraWords(def, c.aura.n));
+    if (c.aura.left !== undefined) tipText(into, `${amount(c.aura.left)} more before it is gone`);
     if (c.aura.dur > 0) tipText(into, `${seconds(Math.max(0, Math.ceil((c.aura.end - ui.g.state.serverNow()) / 1000) * 1000))} left`, 'is-dim');
     return true;
   });

@@ -123,8 +123,8 @@ function firecrack(v: number, l: Level): Prop {
   mid.forEach((p, i) => { const w = 0.16 * Math.sin((i / n) * Math.PI) + 0.01; glow.p.push(p[0], p[1], p[2] - w, p[0], p[1], p[2] + w); if (i < n) { glow.f.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2); glow.g.push(i, i); } if (!l && i && i < n) for (const s of [-1, 1]) lips.push(stone(r, [p[0], 0.02, p[2] + s * (w + 0.12)], [0.24, 0.12 + r() * 0.08, 0.13], { detail: 0 })); if (!l && i % 2 === 1) tongues.push(xf(loft([{ y: 0, r: 0.07 }, { y: 0.16, r: 0.085 }, { y: 0.38, r: 0.045 }, { y: 0.62 + r() * 0.3, r: 0.004 }], { n: 5, capBot: false }), { p })); });
   return [part(glow, { c: (f) => (f.g % 2 ? '#ff9a3a' : '#ff6a1c'), glow: 0.95, v: 0.05, surf: 'none', flatUp: true }), ...(lips.length ? [part(join(...lips), { c: '#332c2c', v: 0.1, top: 0.14, surf: 'stone' as const })] : []), ...(tongues.length ? [part(join(...tongues), { c: (f) => (f.y > 0.3 ? '#ff8a2a' : '#ffc860'), glow: 0.9, v: 0.05, surf: 'none' as const, sway: (_x: number, y: number) => 10 + Math.max(0, y) * 0.11 })] : [])];
 }
-export const SMALL: Readonly<Partial<Record<DressKind, WildEntry>>> = {
+export const SMALL = {
   stones: three(stones), mossstones: three(mossstones), redstones: three(redstones), blackstones: three(blackstones), emberstones: three(emberstones), icechips: three(icechips), saltplates: three(saltplates), crystalbuds: three(crystalbuds),
   twigs: three(twigs), driftwood: three(driftwood), bones: three(bones), skull: three(skull), mushrooms: three(mushrooms), gloomshrooms: three(gloomshrooms), pustules: three(pustules),
   lilypads: three(lilypads), papyrus: three(papyrus), knees: three(knees), breathers: three(breathers), seaweed: three(seaweed), kelp: three(kelp), shells: three(shells), firecrack: three(firecrack),
-};
+} satisfies Partial<Record<DressKind, WildEntry>>;

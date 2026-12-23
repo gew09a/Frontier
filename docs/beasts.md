@@ -78,8 +78,9 @@ is all it takes: beats, glides, banks, climbs, dives, lands by themselves.
 
 `mountUp(riderView, riderDef, mountView)` in `mounted.ts` answers with one `FrontierCharacter`: its
 `object` is the mount's, casts and blows go to the rider. `dismount()` gives the rider back. Another
-mount needs a bone called `seat`; the numbers a saddle is built to are `SEAT` in `clips/ride.ts`. A new
-class needs one line in `RIDING` there: what the hand that does not hold the reins does.
+mount needs a bone called `seat`; the numbers a saddle is built to are `SEAT` in `clips/ride.ts`. How
+people sit follows from what is in their hands: `RIDING` there has one line per grip of
+`outfits/stance.ts`, and changing weapons in the saddle changes the seat.
 
 ## How it is built, for whoever adds one
 - `wings/plan.ts` neck, tail and wings on top of a beast plan; `wings/motor.ts` flight; `wings/spread.ts` one wing between folded and spread; `wings/chain.ts` necks and tails (a tail on the ground lies on it).
@@ -88,7 +89,7 @@ class needs one line in `RIDING` there: what the hand that does not hold the rei
 - `clips/dragon.ts`, `bird.ts`, `shamble.ts` (unarmed dead, slow and fast), `phantom.ts` (hovering, with nails).
 - `size` in a definition: written at the size of a horse, drawn that many times as big.
 - New drives: `echo` (does what another bone does, late: extra arms), `flap` (small wings).
-- Looking: `?mode=cells`, see `preview/cells-mode.ts`. `drake!3f7f8f!0.6!1.4` is tinted and scaled, `mage@mount_wyvern` rides. Ways to fly: `hover fly cruise climb dive bankL bankR sink takeoff land`.
+- Looking: `?mode=cells`, see `preview/cells-mode.ts`. `drake!3f7f8f!0.6!1.4` is tinted and scaled, `mage@mount_wyvern` rides, `warrior+mainhand/greatsword_fine/steel@mount_wyvern` does it with something else in his hands. Ways to fly: `hover fly cruise climb dive bankL bankR sink takeoff land`.
 
 ## Decided, and not done
 - Names are ours: the lich is the pale regent, the stitched one the charnel hulk, the griffon the marchwing.

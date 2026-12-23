@@ -6,8 +6,8 @@
 .hud .win__x:hover { filter: brightness(1.2); }
 .win__body { padding: 11px; color: var(--on-parch); background: var(--stain), var(--parch); border: 3px solid var(--ink); box-shadow: inset 0 3px 0 var(--parch-hi), inset 0 -3px 0 var(--parch-lo); font: 400 14px/1.4 var(--sans); }
 
-.win--character { left: 16px; top: 66px; width: 318px; }
-.win--bag { right: 16px; top: 66px; width: 336px; }
+.win--character { left: 16px; top: 66px; width: 626px; }
+.win--bag { right: 16px; top: 66px; width: 430px; }
 /* The first-steps card stands where the storehouse opens. */
 .hud:has(.win--bank:not([hidden])) .guide { visibility: hidden; }
 /* Two windows side by side at the left: the storehouse, and the bag that goes with it. */
@@ -15,10 +15,13 @@
 .hud__windows[data-open~=bank] .win--bag { left: 448px; right: auto; }
 .bank { display: grid; grid-template-columns: repeat(8, 45px); gap: 2.4px; justify-content: center; }
 .win.is-target .win__body { outline: 4px solid #ffd27a; outline-offset: -4px; }
+.hud .cell.is-target { outline: 3.5px solid #ffd27a; outline-offset: 0; z-index: 1; }
+.doll.is-target .doll__mid { box-shadow: inset 0 0 0 4px #ffd27a; }
+.is-dragging .tip { display: none; }
 .cell.is-away .cell__art { opacity: .3; }
 .dragged { position: absolute; left: 0; top: 0; pointer-events: none; }
 .win--loot { right: 74px; bottom: 176px; width: 330px; }
-.hud__windows[data-open~=bag] .win--loot { right: 366px; }
+.hud__windows[data-open~=bag] .win--loot { right: 460px; }
 .win--settings { left: 50%; top: 50%; width: 760px; max-height: calc(100% - 24px); translate: -50% -50%; display: flex; flex-direction: column; }
 .win--settings .win__body { overflow-y: auto; min-height: 0; }
 
@@ -26,7 +29,7 @@
 .hud .cell, .cell { position: relative; width: 45px; height: 45px; flex: none; background: linear-gradient(var(--cell-a) 0 50%, var(--cell-b) 50%); border: 2.5px solid var(--ink); box-shadow: inset 0 3px 0 rgb(47 27 16 / .28); }
 .hud .cell.has-item { background: linear-gradient(135deg, color-mix(in oklab, var(--r) 60%, #3d2c26) 0 50%, color-mix(in oklab, var(--r) 42%, #2c1f22) 50%); box-shadow: inset 0 0 0 2.5px var(--r); }
 /* --r glows on dark, --rd is the same rarity as ink on parchment. */
-[data-rarity=common] { --r: #a59d8e; --rd: #33261d; } [data-rarity=uncommon] { --r: #6fd35b; --rd: #1c5410; } [data-rarity=rare] { --r: #4fa3ff; --rd: #14457f; } [data-rarity=epic] { --r: #c46bff; --rd: #5f1f8c; }
+[data-rarity=common] { --r: #a59d8e; --rd: #33261d; } [data-rarity=uncommon] { --r: #6fd35b; --rd: #1c5410; } [data-rarity=rare] { --r: #4fa3ff; --rd: #14457f; } [data-rarity=epic] { --r: #c46bff; --rd: #5f1f8c; } [data-rarity=legendary] { --r: #ff9a2e; --rd: #8a3d00; }
 .cell__art { position: absolute; inset: 5px; }
 .cell__ghost { position: absolute; inset: 9px; opacity: .22; }
 .has-item .cell__ghost { display: none; }
@@ -34,9 +37,15 @@
 .hud .cell.has-item:hover { filter: brightness(1.18); }
 .hud .cell--big { width: 58px; height: 58px; }
 .cell.is-doomed { outline: 3.5px solid #d8321f; }
+/* Not for me, or not yet. */
+.cell.is-foreign .cell__art { opacity: .8; }
+.cell.is-foreign::after { content: ""; position: absolute; inset: 0; background: rgb(158 28 16 / .4); pointer-events: none; }
 
-.bag { display: grid; grid-template-columns: repeat(6, 45px); gap: 2.4px; justify-content: center; }
+.bag { display: grid; grid-template-columns: repeat(8, 45px); gap: 2.4px; justify-content: center; }
 .bag__foot { margin-top: 8px; color: var(--on-parch-dim); }
+.win--bag .bag__foot { display: flex; align-items: center; gap: 10px; }
+.win--bag .bag__foot .coins--purse { margin-left: auto; }
+.hud .bag__sort { padding: 1px 11px; font-size: 13px; }
 .bag__ask { margin-top: 9px; }
 .bag__q { font-weight: 700; }
 .bag__btns { display: flex; gap: 8px; margin-top: 7px; }
@@ -45,16 +54,35 @@
 .who__emblem { width: 52px; height: 52px; }
 .who__name { font: 700 22px/1.15 var(--serif); }
 .who__role { color: var(--on-parch-dim); }
-.gear { display: grid; gap: 7px; padding: 10px 0; border-bottom: 2px solid var(--parch-lo); }
-.gear__row { display: flex; align-items: center; gap: 11px; }
-.gear__name { font: 700 16px/1.25 var(--serif); color: var(--rd); }
-.gear__name.is-empty { color: var(--on-parch-dim); font-weight: 400; }
-.gear__sub { font-size: 13px; color: var(--on-parch-dim); }
-.stats { padding-top: 8px; display: grid; gap: 5px; }
-.stats__row { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; }
+.who__wish { margin-left: auto; font-size: 12.5px; line-height: 1.1; color: var(--on-parch-dim); }
+.who__ilvl { width: 74px; text-align: center; font-size: 12.5px; line-height: 1.1; color: var(--on-parch-dim); }
+.who__ilvln { font: 700 24px/1 var(--serif); color: var(--on-parch); }
+
+/* The sheet: a figure between two rows of what it wears, and beside it what that adds up to. */
+.sheet { display: grid; grid-template-columns: 1fr 184px; gap: 15px; padding-top: 9px; }
+.doll { display: grid; grid-template-columns: 46px 1fr 46px; gap: 7px; }
+.doll__col { display: grid; align-content: space-between; }
+.hud .cell--worn { width: 46px; height: 46px; }
+.cell--worn .cell__ghost { inset: 9px; opacity: .3; }
+.cell--worn.is-taken { opacity: .55; }
+.doll__mid { position: relative; height: 346px; overflow: hidden; border: 2.5px solid var(--ink); background: radial-gradient(ellipse at 50% 96%, rgb(255 170 90 / .3), transparent 58%), radial-gradient(ellipse at 34% 18%, #6b6273, #3a3140 62%, #241b29); box-shadow: inset 0 3px 0 rgb(255 243 216 / .12), inset 0 -26px 34px rgb(20 12 26 / .5); }
+.doll__figure { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.doll__figure:active { cursor: grabbing; }
+.doll__mid:not(.is-live) .doll__figure { visibility: hidden; }
+.doll__hands { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 9px; pointer-events: none; }
+.doll__hands .cell { pointer-events: auto; box-shadow: 0 0 0 2px rgb(20 12 26 / .5); }
+
+.stats { display: grid; align-content: start; }
+.stats__h { margin: 5px 0 1px; font: 700 14.5px/1.2 var(--serif); color: var(--on-parch); border-bottom: 2px solid var(--parch-lo); }
+.stats__h:first-child { margin-top: 0; }
+.stats__row { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; padding: 1.5px 0; }
+.stats__row:hover { background: rgb(255 243 216 / .3); }
 .stats__k { font-weight: 700; }
-.stats__v { font: 700 17px/1.2 var(--sans); }
-.stats__note { grid-column: 1 / 3; font-size: 12.5px; line-height: 1.3; color: var(--on-parch-dim); }
+.stats__v { font: 700 16px/1.15 var(--sans); text-align: right; }
+.stats__note { grid-column: 1 / 3; margin-top: -2px; font-size: 12px; line-height: 1.15; color: var(--on-parch-dim); }
+.stats__roles { display: flex; gap: 5px; margin-top: 4px; }
+.hud .pick { padding: 2px 9px; font-size: 13px; color: var(--on-parch); background: linear-gradient(var(--dip-hi) 0 45%, var(--dip) 45%); border: 2.5px solid var(--ink); }
+.hud .pick.is-on { background: var(--pick); }
 
 .loot { display: grid; gap: 7px; }
 .loot__row { display: grid; grid-template-columns: 45px 1fr auto; align-items: center; gap: 10px; }

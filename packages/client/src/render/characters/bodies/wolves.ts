@@ -9,7 +9,8 @@ import { beastLeg, bigHead, coat, ear, hideWeights, oldArrow, onHead, ribs, SCAR
 
 /** Southwood wolves: deep chest, no waist, a ruff like a collar of knives. All forward, even standing. */
 
-const H = 1.24, HEAD = [1.13, 0.66] as const;
+export const H = 1.24;
+const HEAD = [1.13, 0.66] as const;
 const PLAN: BeastPlan = {
   k: 'beast', hips: [0.88, -0.4], spine: [0.9, -0.06], neck: [0.93, 0.4], head: HEAD,
   hind: { x: 0.13, z: -0.43, a: 0.29, b: 0.3, c: 0.22, ball: 0.05, lean: 0.34 },

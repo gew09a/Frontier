@@ -5,11 +5,13 @@ import { questAction } from '../world/questGiver.ts';
 import { consumeGood } from '../world/purse.ts';
 import { dismount, mountUp } from '../world/riding.ts';
 import { useTool } from '../world/realm/tools.ts';
+import { learnTalents, respec, setBar } from '../world/talents.ts';
 import { serve, taleAction } from '../world/vale/talk.ts';
 import { sellJunk, trade } from '../world/vale/trade.ts';
 import { learn } from '../world/vale/training.ts';
 import { noteAction } from './activity.ts';
-import { equipItem, destroyItem, lootCorpse, unequipItem } from './combat/loot.ts';
+import { gearAction } from './combat/gear.ts';
+import { lootCorpse } from './combat/loot.ts';
 import { handleCast, handleStopCast } from './combat/playerCasts.ts';
 import { respawn } from './combat/death.ts';
 import { livingEnemy } from './combat/rules.ts';
@@ -30,9 +32,7 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'auto': p.self.auto = msg.on && p.mount === null && p.state !== 'dead' && livingEnemy(zone, p.target) !== null; break;
     case 'respawn': respawn(zone, p); break;
     case 'loot': lootCorpse(zone, p, msg.id); break;
-    case 'equip': equipItem(p, msg.uid); break;
-    case 'unequip': unequipItem(p, msg.slot); break;
-    case 'destroyItem': destroyItem(p, msg.uid); break;
+    case 'equip': case 'unequip': case 'swapWorn': case 'destroyItem': case 'moveItem': case 'sortBag': gearAction(zone, p, msg); break;
     case 'bank': moveItem(zone, p, msg.action, msg.uid); break;
     case 'interact': interact(zone, p, msg.id, at); break;
     case 'quest': msg.questId.startsWith('tale:') ? taleAction(zone, p, msg.action, msg.questId, msg.rewardChoice) : questAction(zone, p, msg.action, msg.questId); break;
@@ -44,5 +44,8 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'way': takeWay(zone, p, msg.to); break;
     case 'fly': if (msg.on ?? p.mount === null) mountUp(zone, p); else dismount(zone, p); break;
     case 'useGood': consumeGood(zone, p, msg.id, at); break;
+    case 'talents': learnTalents(zone, p, msg.talents); break;
+    case 'respec': respec(zone, p); break;
+    case 'bar': setBar(p, msg.bar); break;
   }
 }
