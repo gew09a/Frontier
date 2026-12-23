@@ -42,6 +42,8 @@ export function createChat(ui: Ui): Chat {
     if (s.k === 'party') intents.party(s.cmd);
     else if (s.k === 'dungeon' && state.dev && DUNGEON_IDS.includes(s.id as DungeonId)) intents.dev({ k: 'dungeon', id: s.id as DungeonId });
     else if (s.k === 'room' && state.dev && s.room) intents.dev({ k: 'dungeonAt', room: s.room, ...(s.clear ? { clear: true } : {}) });
+    // The tools for building the world (game/slash.ts) say themselves what they do not know.
+    else if (state.dev) { if (s.k === 'help') line(SLASH_HELP, 'system'); intents.chat(text); }
     else line(s.k === 'unknown' ? `Nobody understands /${s.word}. ${SLASH_HELP}` : SLASH_HELP, 'system');
   };
 

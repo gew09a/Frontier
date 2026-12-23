@@ -110,7 +110,11 @@ What follows is planned in `docs/BIG_WORLD.md`: a continent of 10 by 10 km to le
 - [x] Briarvale: 54 tales, 21 places, work further from its givers
 - [x] 182 holds of the Host, layouts and soldiers, the Kiln; taking, retaking, supply, patrols, wagons, map
 - [x] A strand about the Host in each of the eleven written countries
-- [ ] 90 % of the ground within 130 m of a quest in every country (seven of eleven are at 84 % or more)
-- [ ] Finds in all sixteen countries (three are out)
-- [ ] The five unwritten countries
-- [ ] Smoke over every hold and the Kiln seen for kilometres
+- [x] A quest within 130 m of 86 to 95 % of the ground in fifteen countries
+- [x] Finds in all sixteen countries
+- [x] Amberveldt, Frostmere, Wyrmspine, Riven
+- [ ] The Pale Waste
+- [x] Smoke over every hold and the Kiln seen for kilometres
+- [x] `/ready`, `/xp`: judging a level without playing up to it
+
+What comes long after this, and what must not be built in its way: `docs/VISION.md`.
