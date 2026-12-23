@@ -83,7 +83,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ['pane_sister'], share: 3 }, { who: ['glassback'], share: 2 }, { who: ['pane_sister', 'pane_sister'], share: 2, levels: [44, 44] }],
   },
   foundry_yard: {
-    name: 'The Foundry Yard', blurb: 'One gate, two whistles and a wall. Very well guarded, for a place nobody wants to go into.', levels: [44, 45], at: by('ash_foundry', 'ne', 105), r: 162, every: 38,
+    name: 'The Foundry Yard', blurb: 'One gate, two whistles and a wall. Very well guarded, for a place nobody wants to go into.', levels: [44, 45], at: by('ash_foundry', 'e', 115), r: 145, every: 38,
     packs: [{ who: ['sluiceman', 'sluice_archer'], share: 4 }, { who: ['sluiceman', 'sluiceman'], share: 2 }, { who: ['night_stoker'], share: 2 }],
   },
   low_kilns: {
