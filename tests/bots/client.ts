@@ -1,8 +1,9 @@
 import { performance } from 'node:perf_hooks';
 import { WebSocket } from 'ws';
+import { createDungeonCollision, type DungeonCollision } from '../../packages/client/src/game/party/dungeonCollision.ts';
 import { createDelayLine } from '../../packages/server/src/net/latency.ts';
 import {
-  ABILITIES, FLYING, INPUT_DT, ON_FOOT, collisionForZone, copyMoveState, createMoveState, createPace, endFlight, frontierColliders, headingOf, initialNodeStates, paceAt, startDash, startFlight, stepMovement, ZONES,
+  ABILITIES, FLYING, INPUT_DT, ON_FOOT, collisionForZone, copyMoveState, createMoveState, createPace, endFlight, frontierColliders, headingOf, initialNodeStates, isDungeon, paceAt, startDash, startFlight, stepMovement, ZONES,
   type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type GameEvent, type MoveCommand, type MoveState, type NodeId, type Pace, type NodeStates, type QuestOffer,
   type SelfMove, type SelfState, type ServerMsg, type SnapMsg, type WireCommand, type WireNode, type WireQuest, type ZoneDef,
 } from '@frontier/shared';
@@ -134,6 +135,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   let world: CollisionWorld | null = null, state: MoveState | null = null;
   let truth: SelfMove | null = null, lastSnap: SnapMsg | null = null;
   const nodes = new Map<NodeId, WireNode>();
+  let halls: DungeonCollision | null = null;
   let questLog: WireQuest[] = [], carrying: string | null = null, offers: QuestOffer[] = [], here = '';
   let pace: Pace = createPace();
   let closed: Bot['closed'] = null;
@@ -205,6 +207,8 @@ export function createBot(opts: BotOptions): Promise<Bot> {
 
   /** Buildings follow node state, exactly as in the browser. */
   const build = (zone: ZoneDef): CollisionWorld => {
+    halls = isDungeon(zone.id) ? createDungeonCollision(zone) : null;
+    if (halls) return halls.world;
     if (zone.id !== 'frontier') return collisionForZone(zone);
     const states: NodeStates = initialNodeStates();
     for (const n of nodes.values()) states[n.id] = { ...states[n.id], owner: n.owner, tier: n.tier, stronghold: n.stronghold, ruined: n.ruined };
@@ -301,6 +305,8 @@ export function createBot(opts: BotOptions): Promise<Bot> {
         if (rebuilt && here === 'frontier') { world = build(zoneDef(here)); excused('rebuilt'); }
         break;
       }
+      // Doors that moved: like the browser client, before the positions that go with it.
+      case 'dungeon': if (msg.state && halls?.apply(msg.state)) excused('rebuilt'); break;
       case 'quests': questLog = msg.log; carrying = msg.carrying; break;
       case 'offers': offers = msg.quests; break;
       case 'castResult': {

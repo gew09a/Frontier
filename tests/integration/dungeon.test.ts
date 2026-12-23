@@ -1,0 +1,55 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { DUNGEONS, SANDBOX, buildNav, groundOf, navField, wayPoint, type ServerMsg } from '@frontier/shared';
+import { startServer, type RunningServer } from '../../packages/server/src/server.ts';
+import { createBot, type Bot } from '../bots/client.ts';
+
+/** Two people over real lines: they find each other, go in together, walk as they see it, and come out where they went in. */
+let server: RunningServer | null = null, bots: Bot[] = [];
+afterEach(async () => { for (const b of bots) await b.close(); bots = []; await server?.close(); server = null; });
+const last = <T extends ServerMsg['t']>(b: Bot, t: T): Extract<ServerMsg, { t: T }> | undefined => b.messages.filter((m): m is Extract<ServerMsg, { t: T }> => m.t === t).at(-1);
+const sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
+
+const id = 'drowned_abbey', def = DUNGEONS[id];
+async function walk(b: Bot, x: number, z: number, near = 0.8, limitMs = 25_000): Promise<void> {
+  const nav = buildNav(b.world, groundOf(id).inside, 0.5, true), field = navField(nav, x, z, 700), t0 = performance.now();
+  while (Math.hypot(b.predicted.x - x, b.predicted.z - z) > near) {
+    if (performance.now() - t0 > limitMs) throw new Error(`never got to ${x}, ${z}: still at ${b.predicted.x.toFixed(1)}, ${b.predicted.z.toFixed(1)}`);
+    const w = wayPoint(field, b.predicted.x, b.predicted.z) ?? { x, z }, dx = w.x - b.predicted.x, dz = w.z - b.predicted.z, l = Math.hypot(dx, dz) || 1;
+    b.input.mx = dx / l; b.input.mz = dz / l; b.input.yaw = Math.atan2(dx, dz);
+    await sleep(25);
+  }
+  b.stop();
+}
+
+describe('a party in a dungeon', () => {
+  it('goes in together, walks as it sees itself walk, and comes out again', async () => {
+    server = await startServer({ ephemeral: true, zones: [{ ...SANDBOX, spawns: [] }], devCommands: true, log: () => {} });
+    const url = `ws://127.0.0.1:${server.port}/ws`, a = await createBot({ url, name: 'Anna', classId: 'warrior', latencyMs: 60 }), b = await createBot({ url, name: 'Bert', classId: 'mage', latencyMs: 60 });
+    bots = [a, b];
+    a.send({ t: 'party', cmd: { k: 'invite', name: 'bert' } });
+    await b.waitFor('an invitation', () => last(b, 'partyInvite')?.from === 'Anna');
+    b.send({ t: 'party', cmd: { k: 'accept' } });
+    await a.waitFor('company', () => last(a, 'party')?.party?.members.length === 2);
+    await a.waitFor('news of the other', () => (last(a, 'partyVitals')?.v.length ?? 0) > 0);
+    for (const x of [a, b]) x.send({ t: 'dev', cmd: { k: 'dungeon', id } });
+    for (const x of [a, b]) await x.waitFor('the abbey', () => last(x, 'zone')?.zone === id && last(x, 'dungeon')?.state?.id === id);
+    await a.waitFor('each other', () => a.entities.has(b.id) && b.entities.has(a.id));
+    const copies = [...server.world.zones.values()].filter((z) => z.def.id === id);
+    expect(copies).toHaveLength(1);
+    await sleep(700);
+    expect(last(a, 'dungeon')!.state!.size).toBe(2);
+    // Nobody bothers them on this walk: it is about corners, stairs and doorways.
+    for (const p of copies[0]!.players.values()) p.god = true;
+    a.resetStats();
+    await walk(a, 14, 62); await walk(a, 21.5, 50); await walk(a, 38.6, 30);
+    const s = a.reconcileStats();
+    expect(s.max).toBeLessThan(0.02);
+    expect(a.violations).toEqual([]);
+    expect(a.predicted.y).toBeCloseTo(groundOf(id).height(a.predicted.x, a.predicted.z), 1);
+    // Out by the porch: before the door there is none on this server, so back to where the coach was.
+    await walk(b, def.fixtures.find((f) => f.id === 'exit')!.x, 67.6, 1);
+    b.send({ t: 'interact', id: [...b.entities.values()].find((e) => e.d === 'fixture_exit')!.id });
+    await b.waitFor('daylight', () => last(b, 'zone')?.zone === 'sandbox', 4000);
+    await a.waitFor('to hear of it', () => last(a, 'party')?.party?.members.find((m) => m.name === 'Bert')?.here === false);
+  }, 90_000);
+});
