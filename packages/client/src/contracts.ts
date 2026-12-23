@@ -247,6 +247,8 @@ export interface EnvironmentView {
   setDungeon?(state: WireDungeon | null, now: () => number): void;
   /** Dungeons: how high the ceiling hangs over a place, for the camera. */
   ceiling?(x: number, z: number): number;
+  /** Dungeons: where the camera is, before every update. Walls it stands behind make way. */
+  eye?(at: THREE.Vector3): void;
   update(dt: number, timeSec: number, focus: THREE.Vector3): void;
   dispose(): void;
 }
