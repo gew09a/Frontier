@@ -6,6 +6,7 @@ import { hashString, mulberry32, type Rng } from '../rng.ts';
 import type { PersonId } from '../vale/people.ts';
 import type { ThingId } from '../vale/things.ts';
 import type { PlaceRow, RegionContent } from './author.ts';
+import { broughtPlan, packPlan, unpackPlan, written, type BakedPlan } from './bake.ts';
 import { bookOf } from './books.ts';
 import { piecesOf, roomOf } from './camps.ts';
 import type { At, CampLook, Want } from './draft.ts';
@@ -57,10 +58,14 @@ export function planOf(region: RegionId): RegionPlan | null {
   if (known) return known;
   const book = bookOf(region);
   if (!book) return null;
-  const plan = settle(book);
+  // Worked out here or brought along, it goes through the same hands and comes out the same to the millimetre.
+  const plan = broughtPlan(book) ?? freshPlan(book);
   plans.set(region, plan);
   return plan;
 }
+
+/** Worked out anew, whatever has been brought along. */
+export const freshPlan = (book: RegionContent): RegionPlan => unpackPlan(JSON.parse(written(packPlan(settle(book)))) as BakedPlan, book);
 
 /** Hostile groups keep this far from people and from where the dead wake up. */
 const PEACE = 21;
