@@ -59,8 +59,8 @@ vec3 outgoingLight;
   float bump = dot( normal, key ) - dot( nonPerturbedNormal, key );
   float k = max( HALL_FORM + bump * 0.85, 0.12 );
   #if NUM_DIR_LIGHT_SHADOWS > 0
-    float cast = receiveShadow ? getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, 1.0, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] ) : 1.0;
-    k *= mix( 0.42, 1.0, cast );
+    float shade = receiveShadow ? getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, 1.0, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] ) : 1.0;
+    k *= mix( 0.42, 1.0, shade );
   #endif
   outgoingLight = diffuseColor.rgb * k;
   vec3 eye = normalize( vViewPosition ), glint = vec3( 0.0 ), extra = vec3( 0.0 );

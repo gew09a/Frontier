@@ -5,7 +5,10 @@ import { boxOf } from './flat.ts';
 import type { Lamp } from './light.ts';
 import { roofOver, type Roof } from './roofs.ts';
 
-/** What hangs in the air: daylight in shafts, a halo round every flame, rain where the roof is gone, dust. */
+/**
+ * What hangs in the air: daylight in shafts, a halo round every flame, rain where the roof is gone, dust.
+ * All of it is added to a finished picture, so the colours here are as they appear, not light.
+ */
 const FOG_PARS = 'uniform float uFogNear, uFogFar;\nvarying float vDepth;\nfloat clear() { return 1.0 - smoothstep( uFogNear, uFogFar, vDepth ); }\n';
 
 const SHAFT_VERT = /* glsl */`
@@ -29,9 +32,8 @@ void main() {
   float side = abs( dot( normalize( n.xz + 1e-5 ), normalize( e.xz + 1e-5 ) ) );
   float body = pow( side, 2.6 );
   float dust = 0.72 + 0.28 * sin( vAt.x * 1.7 + vAt.y * 0.6 + uTime * 0.21 ) * sin( vAt.z * 1.9 - vAt.y * 0.4 + uTime * 0.17 );
-  float a = body * dust * smoothstep( 0.0, 0.10, vT ) * mix( 1.0, 0.62, vT ) * smoothstep( 0.6, 3.0, vDepth ) * clear();
+  float a = body * dust * smoothstep( 0.0, 0.10, vT ) * mix( 1.0, 0.62, vT ) * smoothstep( 1.0, 0.78, vT ) * smoothstep( 0.6, 3.0, vDepth ) * clear();
   gl_FragColor = vec4( vHue * a, 1.0 );
-  #include <colorspace_fragment>
 }`;
 const HALO_VERT = /* glsl */`
 attribute vec4 aAt;
@@ -56,7 +58,6 @@ ${FOG_PARS}
 void main() {
   float d = length( vUv ), a = pow( max( 1.0 - d, 0.0 ), 2.6 ) * smoothstep( 0.4, 1.6, vDepth ) * ( 0.35 + 0.65 * clear() );
   gl_FragColor = vec4( vHue * a, 1.0 );
-  #include <colorspace_fragment>
 }`;
 const RAIN_VERT = /* glsl */`
 attribute vec4 aAt;
@@ -76,7 +77,7 @@ const RAIN_FRAG = /* glsl */`
 uniform vec3 uHue;
 varying float vA;
 ${FOG_PARS}
-void main() { gl_FragColor = vec4( uHue * vA * smoothstep( 0.5, 2.0, vDepth ) * clear(), 1.0 ); #include <colorspace_fragment>
+void main() { gl_FragColor = vec4( uHue * vA * smoothstep( 0.5, 2.0, vDepth ) * clear(), 1.0 );
 }`;
 const DUST_VERT = /* glsl */`
 attribute vec4 aAt;
@@ -95,7 +96,7 @@ void main() {
 const DUST_FRAG = /* glsl */`
 uniform vec3 uHue;
 varying float vDepth, vA;
-void main() { float d = length( gl_PointCoord - 0.5 ) * 2.0; gl_FragColor = vec4( uHue * max( 1.0 - d, 0.0 ) * max( vA, 0.0 ) * smoothstep( 0.6, 2.0, vDepth ), 1.0 ); #include <colorspace_fragment>
+void main() { float d = length( gl_PointCoord - 0.5 ) * 2.0; gl_FragColor = vec4( uHue * max( 1.0 - d, 0.0 ) * max( vA, 0.0 ) * smoothstep( 0.6, 2.0, vDepth ), 1.0 );
 }`;
 
 export interface Air { readonly object: THREE.Group; refresh(rooms: ReadonlySet<string>): void; update(x: number, y: number, z: number, fog: THREE.Color, near: number, far: number, room: string): void; dispose(): void }
@@ -113,8 +114,8 @@ export function createAir(def: DungeonDef, g: DungeonGround, roofs: readonly Roo
     if (!room) continue;
     if (p.kind === 'ray') {
       const s = p.s ?? 1, y = g.height(p.x, p.z), high = Math.min(22, (roofOver(roofs, p.x, p.z)?.height(p.x, p.z) ?? def.rooms.find((r) => r.id === room)!.top) + 1.5), lean = (high - y) * 0.16;
-      shaft(a.set(p.x + Math.sin((p.yaw ?? 0) + 2) * lean, high, p.z + Math.cos((p.yaw ?? 0) + 2) * lean), b.set(p.x, y - 0.1, p.z), 1.25 * s, new THREE.Color(0.30, 0.38, 0.43).multiplyScalar(0.62), room);
-      shaft(a.clone().add(new THREE.Vector3(0.5 * s, 0, 0.3 * s)), b.clone().add(new THREE.Vector3(0.7 * s, 0, 0.2 * s)), 0.6 * s, new THREE.Color(0.34, 0.42, 0.46).multiplyScalar(0.5), room);
+      shaft(a.set(p.x + Math.sin((p.yaw ?? 0) + 2) * lean, high, p.z + Math.cos((p.yaw ?? 0) + 2) * lean), b.set(p.x, y - 0.1, p.z), 1.25 * s, new THREE.Color(0.30, 0.38, 0.43).multiplyScalar(0.55), room);
+      shaft(a.clone().add(new THREE.Vector3(0.5 * s, 0, 0.3 * s)), b.clone().add(new THREE.Vector3(0.7 * s, 0, 0.2 * s)), 0.6 * s, new THREE.Color(0.34, 0.42, 0.46).multiplyScalar(0.4), room);
     } else if (p.kind === 'window' || p.kind === 'rose_window') {
       const yaw = p.yaw ?? 0, y = g.height(p.x, p.z), h = y + (p.lift ?? 0), nx = Math.sin(yaw), nz = Math.cos(yaw), rose = p.kind === 'rose_window', far = Math.min((h - y) * 0.85, 9);
       shaft(a.set(p.x + nx * 0.1, h + (rose ? 0 : 0.5), p.z + nz * 0.1), b.set(p.x + nx * far, y, p.z + nz * far), rose ? 1.9 : 0.85, (rose ? new THREE.Color(0.34, 0.26, 0.38) : new THREE.Color(0.26, 0.34, 0.39)).multiplyScalar(rose ? 0.5 : 0.36), room);
