@@ -1,5 +1,5 @@
 import { fedBy, holdDef } from './defs.ts';
-import { HOLD_RULES, type OwnerOf } from './rules.ts';
+import { HOLD_RULES, startOf, type OwnerOf } from './rules.ts';
 import type { HoldDef, HoldId, HoldStrength } from './types.ts';
 
 /**
@@ -37,6 +37,8 @@ export function partySize(target: HoldDef, strength: number): number {
   const base = { watch: 3, toll: 4, camp: 5, works: 5, fort: 7, stronghold: 11, kiln: 14 }[target.kind];
   return Math.round(base * (0.6 + 0.2 * strength));
 }
+/** How hard the locals of a hold hit back, all of them together: 1 is a town guard who only buys time (server/src/world/townsfolk.ts). More of them share it, or a crowd would never lose. */
+export const defenceOf = (def: HoldDef, strength: number): number => (0.3 + 0.24 * strength) * (partySize(def, 2) / 4);
 /** What happens when they arrive and nobody is there to see it: 0 to 1, how likely the place is lost. */
 export function oddsOfLosing(partyLeft: number, target: HoldDef, defence: HoldStrength): number {
   const full = partySize(target, 3), force = (partyLeft / full) * 1.5;
@@ -44,6 +46,8 @@ export function oddsOfLosing(partyLeft: number, target: HoldDef, defence: HoldSt
 }
 
 /** Where strength goes when nobody disturbs it: up while there is bread, down when there is none. */
-export const strengthGoal = (def: HoldDef, owner: OwnerOf): HoldStrength => (owner(def.id) === 'free' ? 2 : isFed(def.id, owner) ? HOLD_RULES[def.kind].start : 1);
+export const strengthGoal = (def: HoldDef, owner: OwnerOf): HoldStrength => (owner(def.id) === 'free' ? (isFed(def.id, owner) ? 2 : 3) : isFed(def.id, owner) ? startOf(def) : 1);
 /** World clock for one step of it. */
 export const RECOVER_MS = 30 * MINUTE;
+/** People come faster to a place that is free than soldiers to one that is not: they live round the corner. */
+export const GATHER_MS = 12 * MINUTE;

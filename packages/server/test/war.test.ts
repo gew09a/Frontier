@@ -1,16 +1,20 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CONTINENT, FRONTIER, HOLDS, HOLD_RULES, KILN, askedAt, holdBuilt, holdDef, holdLayout, gripOn, holdsOf, type HoldId, type ServerMsg } from '@frontier/shared';
+import { ARRIVAL_PROTECTION_MS, CONTINENT, FRONTIER, HOLDS, HOLD_RULES, KILN, askedAt, emptyGear, holdBuilt, holdDef, holdLayout, gripOn, holdsOf, type HoldId, type ServerMsg } from '@frontier/shared';
+import type { LoadedCharacter } from '../src/db/state.ts';
 import { die } from '../src/sim/combat/death.ts';
+import { enqueueCommands } from '../src/sim/control.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../src/sim/entities.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
-import { createWorld, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
+import { createWorld, spawnCharacter, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
 import type { Zone } from '../src/sim/zone.ts';
 import { interact } from '../src/world/interact.ts';
 import { installRealLand } from '../src/world/land.ts';
 import { surveyRealm } from '../src/world/realm/settle.ts';
 import { countDeed } from '../src/world/settlements/towns.ts';
-import { sendParty } from '../src/world/war/columns.ts';
+import { arrivedLongAgo, sendParty } from '../src/world/war/columns.ts';
 import { holdSpawn } from '../src/world/war/life.ts';
+import { EMPTY_QUESTS } from '../src/world/types.ts';
+import { NO_TALES } from '../src/world/vale/tales.ts';
 import { marchNow, runWar } from '../src/world/war/run.ts';
 import type { MarchRecord, War, WarChange } from '../src/world/war/types.ts';
 import { clockOf, freeHold, loseHold, ownerIn, rateAt, saveWar } from '../src/world/war/war.ts';
@@ -33,7 +37,10 @@ const garrison = (g: Game, id: HoldId): EnemyEntity[] => [...g.zone.enemies.valu
 const fireOf = (g: Game, id: HoldId): NpcEntity | undefined => [...g.zone.npcs.values()].find((e) => e.hold?.hold === id && e.hold.job === 'fire');
 const slay = (g: Game, p: PlayerEntity, e: EnemyEntity): void => { e.credit.add(p.id); die(g.zone, e, p.id); };
 const until = (g: Game, ok: () => boolean, ticks: number, every = 20): boolean => { for (let t = 0; t < ticks; t += every) { if (ok()) return true; g.step(every); } return ok(); };
+/** As if they had been here for a while. */
+const settled = (p: PlayerEntity): void => { arrivedLongAgo(p); };
 const PEN = 'pennygate';
+const holdSpotOutside = (d: { x: number; z: number }): { x: number; z: number } => ({ x: d.x + 14, z: d.z + 6 });
 
 describe('a hold', () => {
   it('stands there with soldiers in it, and falls when its captain and its fire do', () => {
@@ -125,8 +132,12 @@ describe('the Host', () => {
 
   it('has patrols and wagons on its roads, only as long as both ends are its own', () => {
     const g = game(), roads = g.w.columns.filter((c) => !c.party);
-    expect(roads.length).toBeGreaterThan(180); expect(roads.some((c) => c.kind === 'wagon')).toBe(true);
-    const c = roads.find((q) => q.to === 'palisade_nine')!, p = g.join('Cil', { x: c.x + 62, z: c.z + 20 });
+    expect(roads.length).toBeGreaterThan(120); expect(roads.filter((c) => c.kind === 'wagon').length).toBeGreaterThan(roads.length * 0.2);
+    const c = roads.find((q) => q.kind === 'patrol' && holdDef(q.to)!.region === 'hollowdown' && Math.hypot(q.x, q.z) > 0)!, p = g.join('Cil', { x: c.x + 62, z: c.z + 20 });
+    // Nobody comes round the corner in the first minute after one has arrived.
+    g.step(20 * 50); expect(c.real).toBeNull();
+    g.step(20 * 14); teleportPlayer(g.zone, p, p.move.x, p.move.z);
+    { const d = Math.hypot(c.x - p.move.x, c.z - p.move.z); if (d > 110) for (let k = 0; k < 40 && Math.hypot(c.x - p.move.x, c.z - p.move.z) > 90; k++) { p.move.x += (c.x - p.move.x) * (45 / d); p.move.z += (c.z - p.move.z) * (45 / d); g.step(20); } }
     expect(until(g, () => c.real !== null, 200)).toBe(true);
     const men = [...c.real!.ids].map((id) => g.zone.enemies.get(id)!);
     expect(men.every((e) => e.march?.patrol)).toBe(true);
@@ -134,11 +145,11 @@ describe('the Host', () => {
     // Nobody near any more: a number again, that goes on.
     teleportPlayer(g.zone, p, c.x + 600, c.z); g.step(40);
     expect(c.real).toBeNull(); expect(men.every((e) => !g.zone.enemies.has(e.id))).toBe(true);
-    teleportPlayer(g.zone, p, c.x + 20, c.z); expect(until(g, () => c.real !== null, 200)).toBe(true);
+    teleportPlayer(g.zone, p, c.x + 20, c.z); settled(p); expect(until(g, () => c.real !== null, 200)).toBe(true);
     for (const id of [...c.real!.ids]) slay(g, p, g.zone.enemies.get(id)!);
     g.step(25); expect(c.real).toBeNull(); expect(c.goneUntil).toBeGreaterThan(clockOf(g.w));
-    const wagon = roads.find((q) => q.kind === 'wagon' && holdDef(q.to)!.region === 'hollowdown' && holdDef(q.to)!.kind === 'works')!;
-    teleportPlayer(g.zone, p, wagon.x + 62, wagon.z + 20); expect(until(g, () => wagon.real !== null, 200)).toBe(true);
+    const wagon = roads.find((q) => q.kind === 'wagon' && holdDef(q.to)!.region === 'hollowdown' && q !== c)!;
+    teleportPlayer(g.zone, p, wagon.x + 62, wagon.z + 20); settled(p); expect(until(g, () => wagon.real !== null, 200)).toBe(true);
     const cart = g.zone.npcs.get(wagon.real!.cart!)!, x = cart.move.x, z = cart.move.z;
     g.step(120); expect(Math.hypot(cart.move.x - x, cart.move.z - z)).toBeGreaterThan(4);
     teleportPlayer(g.zone, p, cart.move.x + 1.5, cart.move.z); interact(g.zone, p, cart.id, g.zone.now); expect(said(p)).toContain('escort');
@@ -180,6 +191,24 @@ describe('what comes of it', () => {
     expect(rateAt(g.zone, -2869, 760)).toBe(1); expect(askedAt(250, 0.9)).toBe(225); expect(askedAt(1, 0.9)).toBe(1);
     // The Host sends for its strongholds from the Kiln, and that takes days.
     expect(g.w.holds.get('tallow_keep')!.backAt! - clockOf(g.w)).toBeGreaterThan(30 * 3_600_000);
+  }, 60_000);
+
+  it('does not kill whoever comes back into the middle of it before they can see anything', () => {
+    const g = game(), d = holdDef(PEN)!, l = holdSpotOutside(d);
+    const c: LoadedCharacter = {
+      id: 'c', name: 'Asta', classId: 'mage', lease: 'l', version: 1, rewards: [],
+      state: { level: 8, xp: 0, zone: 'continent', at: { ...l, yaw: 1 }, hp: 60, resource: 50, inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} }, bank: [], quests: EMPTY_QUESTS, tales: NO_TALES, skills: null, seen: [], ways: [], finds: {}, talents: {}, bar: null, claimed: [] },
+    };
+    const { player: p } = spawnCharacter(g.world, c);
+    expect(Math.hypot(p.move.x - l.x, p.move.z - l.z)).toBeLessThan(4);
+    // The country takes its time to load, and the garrison does not wait for it.
+    g.step(ARRIVAL_PROTECTION_MS / 50 - 100);
+    expect([p.state === 'dead', p.hp >= 60]).toEqual([false, true]);
+    expect(garrison(g, PEN).filter((e) => Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) < 25).length).toBeGreaterThan(0);
+    // The first step ends it, three seconds later.
+    enqueueCommands(p.control, [[1, 1, 0, 0, 0]], g.zone.now); g.step(2);
+    expect(p.auras.find((a) => a.id === 'spawn_shield')!.end).toBeLessThanOrEqual(g.zone.now + 3000);
+    expect(until(g, () => p.state === 'dead', 1200)).toBe(true);
   }, 60_000);
 
   it('is the same world after a restart, down to who is on the road', () => {

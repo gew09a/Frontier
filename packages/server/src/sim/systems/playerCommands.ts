@@ -1,6 +1,7 @@
 import { FLYING, INPUT_DT, headingOf, paceAt, paceNotice, planPace, settlePace, stepMovement } from '@frontier/shared';
 import { runAction } from '../actions.ts';
 import { noteCommand } from '../activity.ts';
+import { endGuard } from '../combat/arrival.ts';
 import { onMoveWhileCasting } from '../combat/playerCasts.ts';
 import { consumeCommands, planCommands, takeReadyAction } from '../control.ts';
 import { getMoveSpeed, type PlayerEntity } from '../entities.ts';
@@ -35,6 +36,8 @@ function runCommands(zone: Zone, p: PlayerEntity): void {
     settlePace(c.pace, cmd.seq);
     c.moving = Math.abs(cmd.mx) + Math.abs(cmd.mz) > 0.01 || !p.move.grounded || p.move.dashT > 0;
     recordTrail(p.trail, cmd.at, p.move.x, p.move.z);
+    // Pressed a key, not merely set down on the ground.
+    if (p.activeAuras.length > 0 && (cmd.mx !== 0 || cmd.mz !== 0)) endGuard(zone, p);
     if (c.moving && p.casting) onMoveWhileCasting(zone, p, cmd.seq, cmd.at);
     if (c.actions.length > 0) runActions(zone, p);
   }
