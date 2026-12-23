@@ -25,6 +25,10 @@ def ten(a):
     return a[::2, ::2]
 
 
+def locked_places():
+    return list(json.load(open(LOCK)).values()) if os.path.exists(LOCK) and not AGAIN else []
+
+
 def at_ten(p):
     return int((p['z'] + HALF) / 10 + .5), int((p['x'] + HALF) / 10 + .5)
 
