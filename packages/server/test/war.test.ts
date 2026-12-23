@@ -204,7 +204,7 @@ describe('what comes of it', () => {
     // The country takes its time to load, and the garrison does not wait for it.
     g.step(ARRIVAL_PROTECTION_MS / 50 - 100);
     expect([p.state === 'dead', p.hp >= 60]).toEqual([false, true]);
-    expect([...g.zone.enemies.values()].some((e) => e.target === p.id)).toBe(true);
+    expect(garrison(g, PEN).filter((e) => Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) < 25).length).toBeGreaterThan(0);
     // The first step ends it, three seconds later.
     enqueueCommands(p.control, [[1, 1, 0, 0, 0]], g.zone.now); g.step(2);
     expect(p.auras.find((a) => a.id === 'spawn_shield')!.end).toBeLessThanOrEqual(g.zone.now + 3000);
