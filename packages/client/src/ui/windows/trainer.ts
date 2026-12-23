@@ -1,9 +1,9 @@
-import { CLASSES, PEOPLE, trainerOf, type Known } from '@frontier/shared';
+import { CLASSES, FIRST_TALENT_LEVEL, PEOPLE, trainerOf, type Known } from '@frontier/shared';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
-import { auraDamage } from '../logic/power.ts';
 import { gainsOf, lessonName, lessonRows, type LessonRow } from '../logic/lessons.ts';
-import { describe, overTime } from '../logic/tooltip.ts';
+import { describe, myView, overTime } from '../logic/abilityText.ts';
+import { pointsLeft } from '../logic/talentView.ts';
 import { coinRow } from '../parts/coins.ts';
 import type { Part, Ui } from '../ui.ts';
 import { ANSWER_MS, ECHO_MS, type Dialog } from './dialog.ts';
@@ -25,6 +25,10 @@ export function createTrainerWindow(ui: Ui): Part & Dialog {
   const foot = div('wares__foot', win.body);
   div('lessons__purse', foot, 'You have');
   const coins = coinRow(foot);
+  // The way to the talents: to spend what is there, or to be made to forget.
+  const talents = h('button', 'btn btn--plain lessons__talents', foot, { type: 'button', tabindex: '-1' });
+  keepFocusOut(talents);
+  talents.addEventListener('click', () => ui.windows.toggle('talents', true));
 
   const learn = (r: LessonRow) => {
     if (waiting) return;
@@ -40,7 +44,7 @@ export function createTrainerWindow(ui: Ui): Part & Dialog {
     el.dataset.abil = l.abil;
     div('keycap', el, String(i + 1));
     div(`lesson__art ${iconClass('ab', l.abil)}`, el);
-    const t = div('lesson__text', el), stats = { power: state.self?.stats.power ?? 0, done: auraDamage(state.me?.auras ?? []) };
+    const t = div('lesson__text', el), stats = myView(state);
     const head = div('lesson__name', t, lessonName(l));
     if (l.rank === 1) div('lesson__new', head, 'New');
     if (l.rank === 1) div('lesson__what', t, [describe(def, stats), overTime(def, stats)].filter(Boolean).join(' '));
@@ -66,6 +70,10 @@ export function createTrainerWindow(ui: Ui): Part & Dialog {
     now = view.now;
     chosen = Math.min(chosen, Math.max(0, now.length - 1));
     coins.set(state.inv?.coins ?? 0);
+    const free = pointsLeft(state.me?.level ?? 1, state.build?.talents ?? {});
+    talents.hidden = (state.me?.level ?? 1) < FIRST_TALENT_LEVEL;
+    talents.textContent = free > 0 ? `Talents: ${free} to spend` : 'Talents';
+    talents.classList.toggle('btn--plain', free <= 0);
     scroll.replaceChildren();
     if (now.length === 0) div('lessons__none', scroll, view.later.length ? 'Nothing more for you today. Go and use what you know.' : 'You know everything I can teach you.');
     now.forEach(card);
@@ -78,7 +86,7 @@ export function createTrainerWindow(ui: Ui): Part & Dialog {
       const t = div('', el);
       div('later__name', t, lessonName(r.lesson));
       div('later__level', t, `Level ${r.lesson.level}`);
-      ui.tips.attach(el, (into) => { const stats = { power: self.stats.power, done: 1, rank: r.lesson.rank }; div('tip__title', into, lessonName(r.lesson)); div('tip__text', into, describe(r.def, stats)); return true; }, 'right');
+      ui.tips.attach(el, (into) => { const stats = { ...myView(state), power: self.stats.power, rank: r.lesson.rank }; div('tip__title', into, lessonName(r.lesson)); div('tip__text', into, describe(r.def, stats)); return true; }, 'right');
     }
   };
 

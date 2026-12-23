@@ -1,5 +1,7 @@
 import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { AURAS } from '../data/auras.ts';
+import { GOODS } from '../data/goods.ts';
+import { LOOT_TABLES } from '../items/tables.ts';
 import { createCollisionWorld, resolveCollisions, type CollisionWorld } from '../world.ts';
 import { DUNGEON_CLIMB, DUNGEON_STOREY, gateColliderOf, groundOf } from './index.ts';
 import { buildNav, cellAt, navField, wayLength } from './nav.ts';
@@ -51,6 +53,7 @@ export function checkDungeon(def: DungeonDef): string[] {
     for (const p of b.phases) for (const a of p.abilities ?? []) if (!Object.hasOwn(ENEMY_ABILITIES, a)) say(`boss ${b.id}: unknown ability ${a}`);
     for (const m of b.crash?.at ?? []) if (!Object.hasOwn(def.marks, m)) say(`boss ${b.id}: unknown mark ${m}`);
   }
+  for (const [id, l] of Object.entries(def.loot)) { if (!Object.hasOwn(LOOT_TABLES, l.table)) say(`loot ${id}: unknown table ${l.table}`); for (const [g] of l.goods ?? []) if (!Object.hasOwn(GOODS, g)) say(`loot ${id}: unknown good ${g}`); }
   for (const f of def.fixtures) { if (!g.inside(f.x, f.z)) say(`fixture ${f.id} is outside of the building`); if (f.loot && !Object.hasOwn(def.loot, f.loot)) say(`fixture ${f.id}: unknown loot ${f.loot}`); if (f.aura && !Object.hasOwn(AURAS, f.aura)) say(`fixture ${f.id}: unknown aura ${f.aura}`); }
   for (const p of def.props) if (!p.soft && !g.inside(p.x, p.z)) say(`a ${p.kind} stands outside of the building (${p.x}, ${p.z})`);
 

@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AREA_IDS, AREAS, AURAS, enderOf, GOOD_IDS, GOODS, ITEM_BASES, itemPrice, LESSONS, PEOPLE, PERSON_IDS, rollItem, startingKnown, TALE_IDS, TALES, trainerOf, VENDORS, ABILITIES, ENEMIES, CLASS_IDS,
+  AREA_IDS, INVENTORY_SIZE, emptyGear, AREAS, AURAS, enderOf, GOOD_IDS, GOODS, ITEM_BASES, itemPrice, LESSONS, PEOPLE, PERSON_IDS, rollItem, startingKnown, TALE_IDS, TALES, trainerOf, VENDORS, ABILITIES, ENEMIES, CLASS_IDS,
   type InventoryState, type ItemInstance, type TaleOffer, type VendorId, type WireTale,
 } from '@frontier/shared';
 import { failText } from '../src/ui/logic/errors.ts';
 import { bestGood, goodLine, useRefusal } from '../src/ui/logic/goods.ts';
 import { nextValeStep, valeHint, type ValeStepId, type ValeView } from '../src/ui/logic/guideVale.ts';
 import { gainsOf, lessonName, lessonRows, newLessons, nextRank, slotLesson } from '../src/ui/logic/lessons.ts';
-import { buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, takes, waresOf } from '../src/ui/logic/money.ts';
+import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, takes, waresOf } from '../src/ui/logic/money.ts';
+import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
 import { areaBand, countText, goalLines, isErrand, markOver, nearestGoal, openLine, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
@@ -15,22 +16,24 @@ import { favourite, firstPage, goOn, paragraphs, talkRows, type TalkRow } from '
 import { iconClass, iconIds } from '../src/ui/icons/index.ts';
 
 const item = (base: string, ilvl: number, rarity: ItemInstance['rarity'] = 'common') => rollItem(base, ilvl, rarity, () => 0.5, `${base}${ilvl}${rarity}`);
-const pockets = (o: Partial<InventoryState> = {}): InventoryState => ({ bag: [], gear: { weapon: null, armor: null, trinket: null }, total: {}, coins: 0, goods: {}, ...o });
+const pockets = (o: Partial<InventoryState> = {}): InventoryState => ({ bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {}, ...o });
 const wire = (id: string, status: WireTale['status'] = 'active', parts: number[] = [0], goals: WireTale['goals'] = []): WireTale => ({ id: `tale:${id}`, status, parts, goals });
 const log = (list: WireTale[] = [], done: string[] = []): TaleLog => ({ log: list, done: new Set(done.map((d) => `tale:${d}`)) });
 const tale = (id: string) => TALES[`tale:${id}`]!;
 
 describe('at the counter', () => {
-  it('shows food and draughts first, then gear for my class only, the cheap before the dear', () => {
+  it('shows food and draughts first, then gear for my class only, by level, in pages', () => {
     for (const v of Object.keys(VENDORS) as VendorId[]) for (const c of CLASS_IDS) {
       const w = waresOf(v, c), kinds = w.map((x) => x.t);
       expect(kinds.lastIndexOf('good')).toBeLessThan(kinds.includes('gear') ? kinds.indexOf('gear') : 99);
       const gear = w.filter((x) => x.t === 'gear');
       for (const g of gear) { expect(ITEM_BASES[g.item.base]!.classes ?? [c]).toContain(c); expect(g.price).toBe(itemPrice(g.item)); }
-      expect(gear.map((g) => g.price)).toEqual(gear.map((g) => g.price).sort((a, b) => a - b));
-      // The number keys reach all of it.
-      expect(w.length).toBeLessThanOrEqual(9);
+      expect(gear.map((g) => g.item.ilvl)).toEqual(gear.map((g) => g.item.ilvl).sort((a, b) => a - b));
       expect(w.length).toBeGreaterThan(0);
+      // The number keys reach all of it, a page at a time, and nothing is on two pages or on none.
+      const pages = pagesOf(w);
+      for (const p of pages) { expect(p.wares.length, `${v} ${p.name}`).toBeLessThanOrEqual(9); expect(p.name).not.toMatch(/Infinity|NaN/); }
+      expect(pages.flatMap((p) => p.wares)).toEqual(w);
     }
   });
   const bread = waresOf('inn', 'mage')[0]!, blade = waresOf('weapons', 'warrior')[0]!;
@@ -40,15 +43,16 @@ describe('at the counter', () => {
     expect(buyRefusal(bread, pockets({ coins: 6 }))).toBeNull();
     expect(buyRefusal(bread, pockets({ coins: 4 }))).toBe('You need 2c more');
     expect(buyRefusal(bread, pockets({ coins: 400, goods: { bread: 99 } }))).toMatch(/more than 99/);
-    expect(buyRefusal(blade, pockets({ coins: 9999, bag: Array.from({ length: 24 }, (_, i) => item('charm', i)) }))).toBe('Your bag is full');
+    expect(buyRefusal(blade, pockets({ coins: 9999, bag: Array.from({ length: INVENTORY_SIZE }, (_, i) => item('charm', i)) }))).toBe('Your bag is full');
   });
   it('asks before I sell something better or rare, and never about the rest', () => {
-    const worn = item('sword', 3);
-    expect(sellQuestion(item('sword', 1), worn, 'warrior')).toBeNull();
-    expect(sellQuestion(item('sword', 8), worn, 'warrior')).toMatch(/better than what you wear/);
-    expect(sellQuestion(item('sword', 1, 'rare'), item('sword', 20), 'warrior')).toMatch(/It is rare/);
-    // What my class cannot use is never "better".
-    expect(sellQuestion(item('staff', 8), null, 'warrior')).toBeNull();
+    const worn = pockets({ gear: { ...emptyGear(), mainhand: item('sword', 3) } }), ask = (i: ItemInstance, level = 20): string | null => sellQuestion(i, verdictOf(i, worn, 'warrior', level));
+    expect(ask(item('sword', 1))).toBeNull();
+    expect(ask(item('sword', 8))).toMatch(/better than what you wear/);
+    expect(ask(item('sword', 1, 'rare'))).toMatch(/It is rare/);
+    // What my class cannot use is never "better", and neither is what I cannot wear yet.
+    expect(ask(item('staff', 8))).toBeNull();
+    expect(ask(item('sword', 18), 5)).toBeNull();
     expect(sellGoodQuestion(GOODS.tusk!, 5)).toBeNull();
     expect(sellGoodQuestion(GOODS.potion!, 2)).toMatch(/^Sell 2 of your Healing Draught for 16c\?/);
   });
@@ -80,14 +84,14 @@ describe('eating and drinking', () => {
 describe('at the trainer', () => {
   it('puts first what I can learn now, then what I cannot pay, and the rest by level', () => {
     const { now, later } = lessonRows('mage', startingKnown('mage'), 5, 50);
-    expect(now.map((r) => [r.lesson.abil, r.state])).toEqual([['arcane_blast', 'open'], ['frost_nova', 'open'], ['blink', 'open'], ['meteor', 'coins'], ['firebolt', 'coins']]);
+    expect(now.map((r) => [r.lesson.abil, r.state])).toEqual([['arcane_blast', 'open'], ['frost_nova', 'open'], ['hush', 'open'], ['meteor', 'coins'], ['firebolt', 'coins']]);
     expect(later.every((r) => r.state === 'level')).toBe(true);
     expect(later.map((r) => r.lesson.level)).toEqual(later.map((r) => r.lesson.level).sort((a, b) => a - b));
     // Every ability once: what comes after the next step does not matter yet.
     expect(new Set([...now, ...later].map((r) => r.lesson.abil)).size).toBe(now.length + later.length);
   });
   it('has nothing left for a master', () => {
-    const known = Object.fromEntries(LESSONS.warrior.map((l) => [l.abil, 4])), r = lessonRows('warrior', { ...startingKnown('warrior'), ...known }, 20, 0);
+    const known = Object.fromEntries(LESSONS.warrior.map((l) => [l.abil, 10])), r = lessonRows('warrior', { ...startingKnown('warrior'), ...known }, 50, 0);
     expect(r.now.length + r.later.length).toBe(0);
   });
   it('says what a rank changes in numbers that really change', () => {
@@ -109,7 +113,7 @@ describe('at the trainer', () => {
     expect(slotLesson('ranger', known, 'volley', 4)).toMatchObject({ t: 'now' });
     expect(slotLesson('ranger', known, 'quick_shot', 1)).toBeNull();
     expect(nextRank('ranger', known, 'quick_shot')?.rank).toBe(2);
-    expect(nextRank('ranger', { ...known, quick_shot: 4 }, 'quick_shot')).toBeNull();
+    expect(nextRank('ranger', { ...known, quick_shot: 10 }, 'quick_shot')).toBeNull();
     expect(failText('untrained', 'Volley', 'Focus', 1, slotLesson('ranger', known, 'volley', 2))).toBe('Your trainer teaches Volley from level 4');
     expect(failText('untrained', 'Volley', 'Focus', 1, slotLesson('ranger', known, 'volley', 6))).toBe('Your trainer can teach you Volley');
   });

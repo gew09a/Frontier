@@ -1,7 +1,7 @@
 import { ABILITIES, PLAYER_RADIUS, PLAYER_SPEED, insideShape, type GameEvent } from '@frontier/shared';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import type { Arena, SimPlayer } from './arena.ts';
-import type { Role, Skill } from './rotations.ts';
+import { mine, type Role, type Skill } from './rotations.ts';
 
 /**
  * Somebody who knows exactly how fast everything is: runs whenever the enemy comes close, stops
@@ -45,7 +45,7 @@ function flee(a: Arena, s: SimPlayer, e: EnemyEntity, skill: Skill): void {
   s.input.mz = bz;
 }
 
-const has = (a: Arena, s: SimPlayer, abil: string): boolean => !s.p.queued && (s.p.self.cds[abil] ?? 0) <= a.now && s.p.self.res >= ABILITIES[abil]!.cost && s.p.level >= ABILITIES[abil]!.levelReq;
+const has = (a: Arena, s: SimPlayer, abil: string): boolean => !s.p.queued && (s.p.self.cds[abil] ?? 0) <= a.now && mine(s, abil) !== null && s.p.self.res >= mine(s, abil)!.cost;
 const free = (a: Arena, s: SimPlayer): boolean => !s.p.queued && !s.p.casting && s.p.self.gcdEnd <= a.now + 100;
 const slowed = (a: Arena, e: EnemyEntity, ms: number): boolean => e.activeAuras.some((x) => x.def.speedMult && x.def.speedMult < 1 && x.end > a.now + ms);
 

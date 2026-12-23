@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import { createMeshBuilder, mirrorX, xf, type Paint, type Poly, type V3, type WeightFn, type Weights } from '../materials/geo/index.ts';
+import type { ClassId } from '@frontier/shared';
 import type { AnimSet } from './animator.ts';
 import { B, createRig, type BoneName, type Rig, type RigSpec } from './rig.ts';
 
@@ -8,6 +9,8 @@ export interface CharacterDefinition {
   rig: RigSpec;
   build(b: Body): void;
   anim: AnimSet;
+  /** Drawn this many times as big as it was written down. `height` and `radius` are before it. Great things are written at the size of a horse, so that clips and hides are shared with smaller kin. */
+  size?: number;
   /** Top of the head/helm at scale 1; crests and horns may go above. */
   height: number;
   /** How far it gets from its own middle, tail and wings included; for culling. Default: from the height. */
@@ -26,6 +29,8 @@ export interface CharacterDefinition {
   burns?: boolean;
   /** Bones that carry a cast glow (see castGlow). Default: both hands. */
   glows?: readonly string[];
+  /** Somebody who puts things on: the body comes from the wardrobe (outfits/), `build` is not asked. */
+  wears?: ClassId;
   /** Colour of that glow, where the school's own would tell the wrong story: the barrow dead burn cold. */
   castTint?: string;
 }

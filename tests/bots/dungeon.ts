@@ -1,14 +1,14 @@
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, DUNGEONS, LESSONS, SANDBOX, buildNav, cellAt, groundOf, hazardPose, hazardTouches, inConvex, insideShape, lineOfSightBlocked, mulberry32, navField, rollItem, startingKnown, wayPoint,
-  type ClassId, type DungeonId, type HazardPose, type NavField, type NavGrid,
+  ABILITIES, DUNGEONS, LESSONS, SANDBOX, buildNav, cellAt, fullSet, groundOf, hazardPose, hazardTouches, inConvex, insideShape, lineOfSightBlocked, mulberry32, navField, startingKnown, treeOf, wayPoint,
+  type ClassId, type DungeonId, type HazardPose, type NavField, type NavGrid, type TreeId,
 } from '@frontier/shared';
 import { setLevel, recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { removeEntity } from '../../packages/server/src/sim/zone.ts';
 import type { DungeonLife } from '../../packages/server/src/world/instances/life.ts';
 import { partyCommand } from '../../packages/server/src/world/party/parties.ts';
-import { refreshKnown } from '../../packages/server/src/world/vale/training.ts';
+import { refreshBuild, takeTree } from '../../packages/server/src/world/talents.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { PLAY, type Skill } from './rotations.ts';
 
@@ -28,14 +28,22 @@ export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
   drowned_abbey: ['pack:parlour_1', 'pack:parlour_2', 'pack:walk_south', 'pack:walk_round', 'pack:walk_east', '?pack:supper_1', '?pack:supper_2', '?pack:high_table', '?use:spit', '?pack:cellar_rats', '?boss:cellarer', 'boss:gudgeon', 'pack:stair_top', 'pack:copyists', 'pack:rubricators', 'boss:scrivener', 'pack:rim_east', 'pack:rim_south', '?pack:choir_guard', 'pack:aisle_west', 'pack:aisle_east', 'boss:precentor', 'use:great_bar', 'pack:ossuary_1', 'pack:ossuary_2', 'pack:wheel_guard', 'use:wheel_crypt', 'pack:rest_walk', 'pack:rest_west', 'pack:rest_guard', 'use:wheel_bell', 'boss:abbot'],
 };
 
-export function dress(s: SimPlayer, level: number, rarity: 'common' | 'uncommon' | 'rare', seed: number): void {
-  const { p } = s, rng = mulberry32(seed), kit: Record<ClassId, readonly [string, string, string]> = { warrior: ['sword', 'plate', 'charm'], mage: ['staff', 'robe', 'ember'], ranger: ['bow', 'leather', 'ember'] }, [w, a, t] = kit[p.classId], piece = (base: string) => rollItem(base, level, rarity, rng, `${base}${seed}`);
-  p.inv = { ...p.inv, gear: { weapon: piece(w), armor: piece(a), trinket: piece(t) }, goods: { potion: 8 } };
+/** What each of them made of themselves. Whoever goes first in a crew takes the blows, and its mage mends. */
+const SOLO_TREE: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
+const treeFor = (c: ClassId, place: number, crew: number): TreeId => (crew === 1 ? SOLO_TREE[c] : place === 0 && c === 'warrior' ? 'bulwark' : c === 'mage' && place === 1 ? 'hearthkeeper' : SOLO_TREE[c]);
+
+/** Gear of that level in every place, all lessons, all points. */
+export function dress(a: Arena, s: SimPlayer, level: number, rarity: 'common' | 'uncommon' | 'rare', seed: number, tree: TreeId = SOLO_TREE[s.p.classId]): void {
+  const { p } = s;
+  p.inv = { ...p.inv, gear: fullSet(p.classId, level, rarity, mulberry32(seed), (place) => `${place}${seed}`, { role: treeOf(tree).role === 'tank' ? 'tank' : 'damage' }), goods: { potion: 8 } };
   const known: Record<string, number> = { ...startingKnown(p.classId) };
   for (const l of LESSONS[p.classId]) if (l.level <= level) known[l.abil] = Math.max(known[l.abil] ?? 0, l.rank);
   p.skills = known;
-  refreshKnown(p);
+  setLevel(a.zone, p, level);
+  takeTree(a.zone, p, tree);
+  refreshBuild(p);
   recalcStats(p);
+  p.hp = p.stats.maxHp;
 }
 
 export interface Leg { goal: string; seconds: number; /** Lowest share of health anybody alive was at. */ low: number; deaths: number; tries: number }
@@ -46,7 +54,7 @@ const pose: HazardPose = { x: 0, z: 0, yaw: 0, r: 0 };
 
 export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { seed?: number; optional?: boolean; from?: string; only?: readonly string[]; /** Nobody there but the bosses. */ quiet?: boolean; /** Stop at the first death of everybody. */ once?: boolean; maxMinutes?: number; onTick?: (a: Arena) => void } = {}): Run {
   const seed = o.seed ?? 1, a = createArena({ ...SANDBOX, spawns: [] }, seed), rng = mulberry32(seed * 77 + 5), def = DUNGEONS[id], ground = groundOf(id);
-  const team = crew.classes.map((c, i) => { const s = a.join(c); dress(s, crew.level, crew.rarity ?? 'uncommon', seed * 10 + i); setLevel(a.zone, s.p, crew.level); return s; });
+  const team = crew.classes.map((c, i) => { const s = a.join(c); dress(a, s, crew.level, crew.rarity ?? 'uncommon', seed * 10 + i, treeFor(c, i, crew.classes.length)); return s; });
   for (const s of team.slice(1)) { partyCommand(a.world, team[0]!.p, { k: 'invite', id: s.p.id }); partyCommand(a.world, s.p, { k: 'accept' }); }
   a.enter(id);
   const life = a.zone.dungeon!, leader = team[0]!;

@@ -1,5 +1,4 @@
-import { randomUUID } from 'node:crypto';
-import { CLASSES, GOODS, INVENTORY_SIZE, ITEM_BASES, rollItem, type DevCommand, type Rarity } from '@frontier/shared';
+import { CLASSES, GOODS, type DevCommand } from '@frontier/shared';
 import { removeAuras } from '../sim/combat/auras.ts';
 import { die } from '../sim/combat/death.ts';
 import { sendInventory } from '../sim/combat/loot.ts';
@@ -12,10 +11,12 @@ import { teleportPlayer } from '../sim/teleport.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { emitAt, type Zone } from '../sim/zone.ts';
 import { changePurse } from '../world/purse.ts';
+import { forgetTalents, takeTree } from '../world/talents.ts';
 import { setTale } from '../world/vale/tales.ts';
 import { learnAll } from '../world/vale/training.ts';
 import { devDungeon, devDungeonAt } from '../world/instances/dev.ts';
 import { goTo, hurry } from './placeCommands.ts';
+import { giveItem, giveSet } from './gearCommands.ts';
 import { enterScene, runWorldCommand } from './worldCommands.ts';
 
 const note = (p: PlayerEntity, text: string, kind: 'info' | 'error' = 'info'): void => { p.outbox.push({ t: 'notice', text, kind }); };
@@ -47,7 +48,8 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
       setLevel(zone, p, cmd.level);
       p.self.xp = 0;
       return;
-    case 'giveItem': return giveItem(zone, p, cmd.base, cmd.ilvl);
+    case 'giveItem': return giveItem(zone, p, cmd);
+    case 'giveSet': return giveSet(p, zone.rng, cmd);
     case 'giveGood':
       if (!Object.hasOwn(GOODS, cmd.id)) return note(p, `Unknown good "${cmd.id}".`, 'error');
       p.inv = changePurse(p.inv, 0, { [cmd.id]: cmd.n });
@@ -58,6 +60,8 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
     case 'learnAll':
       learnAll(p, cmd.rank);
       return note(p, `Everything learned up to rank ${cmd.rank}.`);
+    case 'respec': forgetTalents(zone, p); return note(p, 'All talent points are back.');
+    case 'talentTree': { const why = takeTree(zone, p, cmd.tree, cmd.points); return note(p, why ?? 'Talents set.', why ? 'error' : 'info'); }
     case 'tale': return setTale(p, cmd.id, cmd.state) ? undefined : note(p, `Unknown tale "${cmd.id}".`, 'error');
     case 'kill': {
       const e = livingEnemy(zone, cmd.id);
@@ -74,16 +78,6 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
       if (!world.living) return note(p, 'There is no living world on this server.', 'error');
       return runWorldCommand(world.living, p, cmd);
   }
-}
-
-function giveItem(zone: Zone, p: PlayerEntity, base: string, ilvl: number): void {
-  if (!Object.hasOwn(ITEM_BASES, base)) return note(p, `Unknown item "${base}".`, 'error');
-  if (p.inv.bag.length >= INVENTORY_SIZE) return note(p, 'Your bag is full.', 'error');
-  const rarities: Rarity[] = ['common', 'uncommon', 'rare', 'epic'];
-  const item = rollItem(base, ilvl, rarities[Math.floor(zone.rng() * rarities.length)]!, zone.rng, randomUUID());
-  p.inv = { ...p.inv, bag: [...p.inv.bag, item] };
-  emitAt(zone, { e: 'loot', items: [item] }, p.move.x, p.move.z, p.id);
-  sendInventory(p);
 }
 
 /** Full health and resources, no cooldowns, no lingering effects, back among the living. */

@@ -1,9 +1,11 @@
-import type { EnemyId, GameEvent } from '@frontier/shared';
+import { emptyGear, type EnemyId, type GameEvent } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import type { Fake } from './fake.ts';
 import { FRONTIER_SCENES } from './frontierScenes.ts';
 import { PARTY_SCENES } from './partyScenes.ts';
+import { GEAR_SCENES } from './gearScenes.ts';
 import { SIEGE_SCENES } from './siegeScenes.ts';
+import { TALENT_SCENES } from './talentScenes.ts';
 import { VALE_SCENES } from './valeScenes.ts';
 
 /** `at` runs a step a while after mounting; `freeze` is when the picture should be taken. */
@@ -18,10 +20,7 @@ const chatter = (f: Fake) => {
   f.bus.emit({ e: 'local:chat', from: 'Brakka', text: 'pulling the cultist next, watch the bolt', ch: 'say' });
 };
 const gearUp = (f: Fake) => {
-  const { inv } = f.state;
-  inv.gear.weapon = f.item('sword', 'uncommon', 3); inv.gear.armor = f.item('plate', 'common', 2);
-  inv.bag = [f.item('sword', 'rare', 5), f.item('sword', 'common', 1), f.item('plate', 'uncommon', 4), f.item('charm', 'epic', 6), f.item('ember', 'uncommon', 3), f.item('plate', 'rare', 5), f.item('charm', 'common', 2)];
-  f.bus.emit({ e: 'local:inventory' });
+  f.dress([f.item('sword', 'rare', 5), f.item('sword', 'common', 1), f.item('plate', 'uncommon', 4), f.item('charm', 'epic', 6), f.item('ember', 'uncommon', 3), f.item('plate', 'rare', 5), f.item('charm', 'common', 2)], { ...emptyGear(), mainhand: f.item('sword', 'uncommon', 3), chest: f.item('plate', 'common', 2) });
 };
 
 export const SCENES: Record<string, Scene> = {
@@ -29,6 +28,8 @@ export const SCENES: Record<string, Scene> = {
   ...SIEGE_SCENES,
   ...VALE_SCENES,
   ...PARTY_SCENES,
+  ...TALENT_SCENES,
+  ...GEAR_SCENES,
   /** Nothing going on: how quiet is quiet? */
   idle: { freeze: 5200, run(f) {
     f.player('warrior', 1); f.state.self.combat = false; f.state.self.auto = false; f.state.self.res = 0;

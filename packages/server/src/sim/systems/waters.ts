@@ -1,4 +1,4 @@
-import type { Attacker } from '../combat/model.ts';
+import { nobody } from '../combat/model.ts';
 import { damage } from '../combat/damage.ts';
 import type { PlayerEntity } from '../entities.ts';
 import { forEach } from '../faults.ts';
@@ -19,7 +19,5 @@ function burn(zone: Zone, p: PlayerEntity): void {
   if (p.state === 'dead') return;
   const w = zone.collision.water!(p.move.x, p.move.z);
   if (!w || w.kind !== 'lava' || p.move.y > w.level + HEAT_M) return;
-  // Nobody's doing: id 0 belongs to no entity.
-  const by: Attacker = { id: 0, kind: 'enemy', level: p.level, power: 0, crit: 0, done: 1, threat: 0, skill: 1 };
-  damage(zone, by, p, { base: p.stats.maxHp * BURN_SHARE, coeff: 0, school: 'fire', abil: null, kind: 'dot' });
+  damage(zone, nobody(p.level), p, { base: p.stats.maxHp * BURN_SHARE, coeff: 0, school: 'fire', abil: null, kind: 'dot' });
 }

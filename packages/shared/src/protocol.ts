@@ -1,4 +1,6 @@
-import type { ItemInstance, GearSlot, ItemStats } from './data/items.ts';
+import type { ItemInstance } from './items/types.ts';
+import type { GearClientMsg, GearDevCommand, InventoryState } from './protocol/gear.ts';
+import type { CombatStats } from './combat.ts';
 import type { ClassId, School, TelegraphShape } from './data/types.ts';
 import type { NodeId, NodeOwner, NodeTier, StrongholdLevel } from './data/nodes.ts';
 import type { QuestDef } from './data/quests.ts';
@@ -12,6 +14,7 @@ import type { Look, PersonId, Service } from './vale/people.ts';
 import type { ThingId } from './vale/things.ts';
 import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
+import type { TalentClientMsg, TalentDevCommand, TalentEvent, TalentSelf } from './protocol/talents.ts';
 
 /**
  * Wire protocol. JSON text frames, one message per frame.
@@ -30,18 +33,16 @@ export type ClientMsg =
   | { t: 'input'; c: WireCommand[] }
   | { t: 'target'; id: number | null }
   /** `seq` = last movement command issued before the key press, so dashes start on the same step on both sides. */
-  | { t: 'cast'; req: number; abil: string; target: number | null; seq: number }
+  | { t: 'cast'; req: number; abil: string; target: number | null; seq: number; /** Auras this cast counts on because they change its bar, price or cooldown (see Empowerment). */ using?: string[] }
   | { t: 'stopCast' }
   | { t: 'auto'; on: boolean }
   | { t: 'interact'; id: number }
   | { t: 'loot'; id: number }
-  | { t: 'equip'; uid: string }
-  | { t: 'unequip'; slot: GearSlot }
-  | { t: 'destroyItem'; uid: string }
+  | GearClientMsg
   /** Only while standing at an open storehouse (see ServerMsg 'bank'). */
   | { t: 'bank'; action: 'deposit' | 'withdraw'; uid: string }
   /** Also for tales: their ids begin with 'tale:'. */
-  | { t: 'quest'; action: 'accept' | 'abandon' | 'turnin'; questId: string }
+  | { t: 'quest'; action: 'accept' | 'abandon' | 'turnin'; questId: string; /** Handing in: which of the things offered, from 0. Left out: the first. */ rewardChoice?: number }
   /** Something other than a quest from the person one is talking to (see ServerMsg 'talk'). */
   | { t: 'service'; npc: number; what: Service }
   /** Only while a merchant's shop is open (see ServerMsg 'shop'). `id`: a good, or the uid of a piece of gear on sale, in the bag, or sold a moment ago. */
@@ -57,7 +58,8 @@ export type ClientMsg =
   | PartyClientMsg
   | { t: 'ping'; c: number }
   /** Refused unless the server runs with dev commands enabled. */
-  | { t: 'dev'; cmd: DevCommand };
+  | { t: 'dev'; cmd: DevCommand }
+  | TalentClientMsg;
 
 export type SceneId = 'briarvale' | 'combat_sandbox' | 'player_town' | 'frontier_skirmish' | 'active_siege' | 'ai_stronghold';
 
@@ -70,7 +72,7 @@ export type DevCommand =
   | { k: 'heal' }
   | { k: 'resetZone' }
   | { k: 'god'; on: boolean }
-  | { k: 'giveItem'; base: string; ilvl: number }
+  | GearDevCommand
   | { k: 'giveGood'; id: string; n: number }
   | { k: 'coins'; amount: number }
   /** Every lesson of one's class up to this rank. */
@@ -91,13 +93,14 @@ export type DevCommand =
   | { k: 'siegeSet'; node: NodeId; meter?: number; day?: number }
   | { k: 'siegeEnd'; node: NodeId; outcome: SiegeOutcome }
   /** Game days per real hour, from now on and across restarts. */
-  | { k: 'clock'; scale: number };
+  | { k: 'clock'; scale: number }
+  | TalentDevCommand;
 
 // ── Server → client ─────────────────────────────────────────────────────────────
 
 export type EntityKind = 'player' | 'enemy' | 'npc' | 'object';
 
-export interface WireAura { id: string; src: number; end: number; /** Total duration, for the sweep. */ dur: number; n: number }
+export interface WireAura { id: string; src: number; end: number; /** Total duration, for the sweep. */ dur: number; n: number; /** Wards: how much more it can take. */ left?: number }
 export interface WireCast { abil: string; start: number; end: number; target: number | null; interruptible: boolean }
 
 /** Animation/behaviour state. */
@@ -136,7 +139,7 @@ export type EntityDelta = { id: number } & Partial<Omit<EntityFull, 'id' | 'k' |
 /** Authoritative movement for reconciliation, taken right after command `ack`. */
 export interface SelfMove { ack: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: boolean; dT: number; dx: number; dz: number; /** Speed right after command `ack`. */ spd: number; /** Announced change: from command [0] on the speed is [1]. See pace.ts. */ nx?: readonly [number, number]; /** Swimming or flying (see MoveMode). Left out: on foot. */ m?: 1 | 2 }
 
-export interface SelfState {
+export interface SelfState extends TalentSelf {
   res: number; mres: number;
   xp: number; xpNext: number;
   gcdEnd: number;
@@ -144,22 +147,25 @@ export interface SelfState {
   cds: Record<string, number>;
   auto: boolean;
   combat: boolean;
-  stats: { power: number; armor: number; crit: number };
+  /** Shares, not ratings: what gear, level and class come to (see CombatStats). */
+  stats: Omit<CombatStats, 'maxHp'>;
   /** Threat on the current target, 0–130 (see threatPercent). */
   threat: number;
   /** Ability queued by the server's spell queue. */
   queued: string | null;
-  /** Abilities learned, and in which rank. What is missing cannot be used, whatever the level. */
+  /** Abilities learned or given by a talent, and in which rank. What is missing cannot be used, whatever the level. */
   known: Known;
 }
 
 export type CastFailReason =
-  | 'cooldown' | 'gcd' | 'range' | 'los' | 'resource' | 'noTarget' | 'badTarget' | 'dead' | 'stunned' | 'moving' | 'casting' | 'level' | 'untrained' | 'mounted' | 'unknown';
+  | 'cooldown' | 'gcd' | 'range' | 'los' | 'resource' | 'noTarget' | 'badTarget' | 'dead' | 'stunned' | 'moving' | 'casting' | 'level' | 'untrained' | 'mounted' | 'unknown'
+  /** Something the cast counted on is gone (see `using`), or there is no companion. */
+  | 'changed' | 'noPet';
 export type CastStopReason = 'interrupted' | 'moved' | 'cancelled' | 'dead' | 'invalid' | 'stunned';
 
 /** Discrete things that happened this tick, in order. */
 export type GameEvent =
-  | { e: 'dmg'; src: number; dst: number; abil: string | null; amt: number; crit: boolean; school: School; kind: 'direct' | 'dot' | 'auto'; /** Hit for zero because of immunity/evade. */ immune?: boolean }
+  | { e: 'dmg'; src: number; dst: number; abil: string | null; amt: number; crit: boolean; school: School; kind: 'direct' | 'dot' | 'auto'; /** Hit for zero because of immunity/evade. */ immune?: boolean; /** Part of the blow that a ward swallowed; `amt` is what was left. */ absorbed?: number; /** Caught on a shield, or stepped out of. */ how?: 'block' | 'dodge' }
   | { e: 'heal'; src: number; dst: number; abil: string | null; amt: number; over: number; crit: boolean; kind: 'direct' | 'hot' }
   | { e: 'castStart'; src: number; abil: string; target: number | null; start: number; end: number }
   | { e: 'castStop'; src: number; abil: string; reason: CastStopReason; by?: number }
@@ -187,9 +193,10 @@ export type GameEvent =
   /** Something moves across a room (see HazardDef). Where it is follows from the time alone. */
   | { e: 'haz'; id: number; hazard: string; x: number; z: number; yaw: number; x2: number; z2: number; yaw2: number; /** When it is announced, when it sets off, when it is over. */ at: number; start: number; end: number }
   | { e: 'hazStop'; id: number }
-  | { e: 'say'; id: number; text: string };
+  | { e: 'say'; id: number; text: string }
+  | TalentEvent;
 
-export interface InventoryState { bag: ItemInstance[]; gear: Record<GearSlot, ItemInstance | null>; total: ItemStats; /** Copper. */ coins: number; /** Good → how many. Never zero. */ goods: Goods }
+export type { InventoryState } from './protocol/gear.ts';
 
 // ── World state (the living map) ────────────────────────────────────────────────
 
@@ -343,3 +350,5 @@ export type ServerMsg =
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { t: 'error'; code: string; message: string };
+
+export * from './protocol/talents.ts';

@@ -4,6 +4,9 @@ import type { Seq } from '../core/stage.ts';
 import { ABBEY_FX } from './abbey.ts';
 import { ENEMY_FX } from './enemy.ts';
 import { PLAYER_FX } from './player.ts';
+import { MAGE_FX } from './skills/mage.ts';
+import { RANGER_FX } from './skills/ranger.ts';
+import { WARRIOR_FX } from './skills/warrior.ts';
 import { VALE_FX } from './vale.ts';
 import type { AbilityFx, BoltStyle, CastFx } from './types.ts';
 
@@ -39,7 +42,7 @@ const cache = new Map<string, AbilityFx | undefined>();
 export function fxFor(abil: string): AbilityFx | undefined {
   if (cache.has(abil)) return cache.get(abil);
   const def = ABILITIES[abil] ?? ENEMY_ABILITIES[abil];
-  const fx = PLAYER_FX[abil] ?? ENEMY_FX[abil] ?? VALE_FX[abil] ?? ABBEY_FX[abil] ?? (def ? fallback(def) : undefined);
+  const fx = PLAYER_FX[abil] ?? WARRIOR_FX[abil] ?? MAGE_FX[abil] ?? RANGER_FX[abil] ?? ENEMY_FX[abil] ?? VALE_FX[abil] ?? ABBEY_FX[abil] ?? (def ? fallback(def) : undefined);
   cache.set(abil, fx);
   return fx;
 }

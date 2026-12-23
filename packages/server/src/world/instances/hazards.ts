@@ -1,7 +1,7 @@
 import { forPlayers, hazardPose, hazardScale, hazardTouches, insideShape, pathOf, startDash, trapPhase, type HazardDef, type HazardPath, type HazardPose, type HazardRun, type TrapDef } from '@frontier/shared';
 import { applyAura } from '../../sim/combat/auras.ts';
 import { damage } from '../../sim/combat/damage.ts';
-import type { Attacker } from '../../sim/combat/model.ts';
+import { nobody, type Attacker } from '../../sim/combat/model.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
 import { round2, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { emitAt } from '../../sim/zone.ts';
@@ -77,8 +77,6 @@ function runTrap(life: DungeonLife, t: TrapDef): void {
     if (mine.get(t.id) === round) continue;
     mine.set(t.id, round);
     caught.set(p, mine);
-    // Nobody's doing: id 0 belongs to no entity.
-    const by: Attacker = { id: 0, kind: 'enemy', level: p.level, power: 0, crit: 0, done: 1, threat: 0, skill: 1 };
-    damage(zone, by, p, { base: p.stats.maxHp * t.hurt * hazardScale(life.size), coeff: 0, school: t.kind === 'flame' ? 'fire' : t.kind === 'jet' ? 'frost' : 'physical', abil: `t_${t.kind}`, kind: 'direct' });
+    damage(zone, nobody(p.level), p, { base: p.stats.maxHp * t.hurt * hazardScale(life.size), coeff: 0, school: t.kind === 'flame' ? 'fire' : t.kind === 'jet' ? 'frost' : 'physical', abil: `t_${t.kind}`, kind: 'direct' });
   }
 }

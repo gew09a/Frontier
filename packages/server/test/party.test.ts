@@ -5,6 +5,7 @@ import { SANDBOX, type ClassId, type ServerMsg } from '@frontier/shared';
 import { captureState, type LoadedCharacter } from '../src/db/state.ts';
 import { damage } from '../src/sim/combat/damage.ts';
 import { die } from '../src/sim/combat/death.ts';
+import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import type { PlayerEntity } from '../src/sim/entities.ts';
 import { createWorld, despawnPlayer, leaveCopy, movePlayer, partWith, spawnCharacter, spawnPlayer, tickWorld, zoneOf, type World } from '../src/sim/world.ts';
 import { KEEP_COPY_MS, MAX_COPIES } from '../src/world/instances/copies.ts';
@@ -121,7 +122,7 @@ describe('parties', () => {
     run(50);
     const foe = [...world.startZone.enemies.values()][0]!;
     c.move.x = 200;
-    damage(world.startZone, { id: a.id, kind: 'player', level: 1, power: 1, crit: 0, done: 1, threat: 1, skill: 1 }, foe, { base: 1, coeff: 0, school: 'physical', abil: null, kind: 'direct' });
+    damage(world.startZone, { ...snapshotAttacker(a), power: 1, crit: 0 }, foe, { base: 1, coeff: 0, school: 'physical', abil: null, kind: 'direct' });
     die(world.startZone, foe, a.id);
     expect(a.self.xp).toBeGreaterThan(0);
     expect(b.self.xp).toBe(a.self.xp);

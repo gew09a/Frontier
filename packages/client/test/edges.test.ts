@@ -92,6 +92,7 @@ const MAGE: Scenario[] = [
     expect(p.count('local:rollback')).toBe(0);
   }],
   ['heals fall back to yourself with an enemy selected', async (p, rtt) => {
+    p.dev({ k: 'talentTree', tree: 'hearthkeeper' });
     await reset(p, rtt);
     p.dev({ k: 'god', on: false });
     p.core.intents.castAbility('arcane_mend');

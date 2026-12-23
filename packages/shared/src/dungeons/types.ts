@@ -227,13 +227,11 @@ export interface BossDef {
   crash?: { abil: string; at: readonly string[]; within: number; aura: string; say?: string };
 }
 
-export interface NamedItem { name: string; /** Item base. */ base: string; rarity: 'uncommon' | 'rare' | 'epic'; ilvl: number; classes?: readonly string[]; blurb?: string }
+/** What one player finds in a box or on a boss: a table of items/tables.ts, coins, and things for the purse. */
 export interface DungeonLoot {
-  /** Of these, one usable by the player. */
-  named: readonly NamedItem[];
-  chance: number;
-  /** Besides, a roll of an ordinary table. */
-  table?: string; tableLevel?: number;
+  table: string;
+  /** Item level the table works from. */
+  level: number;
   coins: readonly [number, number];
   goods?: readonly (readonly [string, number])[];
 }

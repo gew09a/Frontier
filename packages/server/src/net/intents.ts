@@ -38,10 +38,16 @@ const HANDLERS: Handlers = {
   loot: act,
   equip: act,
   unequip: act,
+  swapWorn: act,
   destroyItem: act,
+  moveItem: act,
+  sortBag: act,
   bank: act,
   respawn: act,
   way: act,
+  talents: act,
+  respec: act,
+  bar: act,
   chat: ({ world, player, broadcastChat }, msg) => {
     // Control, zero-width and bidi-override characters: invisible, and only good for spoofing.
     const text = msg.text.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').trim();

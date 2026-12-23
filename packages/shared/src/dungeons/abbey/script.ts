@@ -132,25 +132,14 @@ export const RULES: readonly Rule[] = [
   { on: 'pool:bell:low', do: [...PIT_WATER.map((id) => ({ t: 'gate' as const, id, open: true })), { t: 'gate', id: 'sluice', open: true }, { t: 'banner', text: 'The bell has come up for air' }] },
 ];
 
+/** What lies in the bodies and boxes. The tables, and everything in them that has a name, are in items/tables.ts and items/uniques/abbey.ts. */
 export const LOOT: DungeonDef['loot'] = {
-  gudgeon: { chance: 0.75, coins: [240, 420], goods: [['pearl', 0.8], ['potion', 0.6]], table: 'elite', tableLevel: 12, named: [
-    { name: 'Gaff of the Lower Ford', base: 'sword', rarity: 'uncommon', ilvl: 13 }, { name: 'Eelskin Bow', base: 'bow', rarity: 'uncommon', ilvl: 13 }, { name: 'Driftwood Crook', base: 'staff', rarity: 'uncommon', ilvl: 13 },
-    { name: 'Gudgeon-Scale Coat', base: 'plate', rarity: 'rare', ilvl: 12 }, { name: 'Wader\'s Leathers', base: 'leather', rarity: 'rare', ilvl: 12 }, { name: 'Habit That Never Dried', base: 'robe', rarity: 'rare', ilvl: 12 }] },
-  scrivener: { chance: 0.75, coins: [260, 440], goods: [['potion', 0.6]], table: 'elite', tableLevel: 13, named: [
-    { name: 'Letter Opener', base: 'sword', rarity: 'rare', ilvl: 13 }, { name: 'Brother Malachy\'s Quillstaff', base: 'staff', rarity: 'rare', ilvl: 13 }, { name: 'Bookbinder\'s Bow', base: 'bow', rarity: 'rare', ilvl: 13 },
-    { name: 'Inkwell on a Chain', base: 'charm', rarity: 'rare', ilvl: 13 }] },
-  precentor: { chance: 0.8, coins: [280, 460], goods: [['potion', 0.7]], table: 'elite', tableLevel: 13, named: [
-    { name: 'Choir Stall Breastplate', base: 'plate', rarity: 'rare', ilvl: 14 }, { name: 'Averil\'s Vestment', base: 'robe', rarity: 'rare', ilvl: 14 }, { name: 'Processional Leathers', base: 'leather', rarity: 'rare', ilvl: 14 },
-    { name: 'The Low Note', base: 'ember', rarity: 'rare', ilvl: 13 }] },
-  cellarer: { chance: 0.9, coins: [420, 700], goods: [['stew', 1], ['might', 0.6], ['bark', 0.6]], table: 'champion', tableLevel: 13, named: [
-    { name: 'Bung Hammer', base: 'sword', rarity: 'rare', ilvl: 15 }, { name: 'Tapster\'s Staff', base: 'staff', rarity: 'rare', ilvl: 15 }, { name: 'Barrel-Stave Bow', base: 'bow', rarity: 'rare', ilvl: 15 },
-    { name: 'Cellar Key, Never Returned', base: 'charm', rarity: 'rare', ilvl: 15 }] },
-  abbot: { chance: 1, coins: [600, 950], goods: [['coinage', 1], ['potion', 1]], table: 'champion', tableLevel: 14, named: [
-    { name: 'Corvane\'s Clapper', base: 'sword', rarity: 'epic', ilvl: 14 }, { name: 'Crozier of the Drowned Bell', base: 'staff', rarity: 'epic', ilvl: 14 }, { name: 'Bellringer\'s Longbow', base: 'bow', rarity: 'epic', ilvl: 14 },
-    { name: 'Ring of the Forty-One', base: 'ember', rarity: 'epic', ilvl: 14 }] },
-  chest: { chance: 0, coins: [120, 260], goods: [['potion', 0.7], ['trout', 0.6], ['trinket', 0.5]], table: 'champion', tableLevel: 11, named: [] },
-  hoard: { chance: 0.35, coins: [500, 900], goods: [['coinage', 1], ['trinket', 1]], table: 'champion', tableLevel: 14, named: [
-    { name: 'Orla\'s Second-Best Shoes', base: 'charm', rarity: 'epic', ilvl: 14 }] },
-  reliquary: { chance: 1, coins: [200, 300], goods: [['bark', 1], ['swift', 1]], named: [
-    { name: 'Pilgrim\'s Token of Saint Orla', base: 'charm', rarity: 'rare', ilvl: 14 }] },
+  gudgeon: { table: 'abbey_boss_1', level: 12, coins: [240, 420], goods: [['pearl', 0.8], ['potion', 0.6]] },
+  scrivener: { table: 'abbey_boss_2', level: 12, coins: [260, 440], goods: [['potion', 0.6]] },
+  precentor: { table: 'abbey_boss_3', level: 13, coins: [280, 460], goods: [['potion', 0.7]] },
+  cellarer: { table: 'abbey_cellar', level: 13, coins: [420, 700], goods: [['stew', 1], ['might', 0.6], ['bark', 0.6]] },
+  abbot: { table: 'abbey_last', level: 14, coins: [600, 950], goods: [['coinage', 1], ['potion', 1]] },
+  chest: { table: 'abbey_chest', level: 11, coins: [120, 260], goods: [['potion', 0.7], ['trout', 0.6], ['trinket', 0.5]] },
+  hoard: { table: 'abbey_hoard', level: 14, coins: [500, 900], goods: [['coinage', 1], ['trinket', 1]] },
+  reliquary: { table: 'abbey_reliquary', level: 14, coins: [200, 300], goods: [['bark', 1], ['swift', 1]] },
 };

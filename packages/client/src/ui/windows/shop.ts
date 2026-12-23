@@ -2,9 +2,10 @@ import { BUYBACK_SIZE, itemWorth, PEOPLE, VENDORS, type ClassId, type ItemInstan
 import type { ShopView } from '../../contracts.ts';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodLine } from '../logic/goods.ts';
-import { buyRefusal, junkOf, takes, waresOf, type Ware } from '../logic/money.ts';
+import { buyRefusal, junkOf, pagesOf, takes, waresOf, type Ware, type WarePage } from '../logic/money.ts';
 import { coinRow } from '../parts/coins.ts';
 import type { Part, Ui } from '../ui.ts';
+import type { Drag } from './drag.ts';
 import { ECHO_MS, type Dialog } from './dialog.ts';
 import { createGoodCell } from './goods.ts';
 import { createItemCell, drawDiff, type ItemCell } from './items.ts';
@@ -17,7 +18,7 @@ export interface Shop extends Part, Dialog { /** While a merchant serves me, a c
 interface Row { el: HTMLElement; ware: Ware; refresh(): void }
 
 /** A merchant's counter beside my bag: what they have, what it would change, and what I sold by mistake. */
-export function createShopWindow(ui: Ui): Shop {
+export function createShopWindow(ui: Ui, drag: Drag): Shop {
   const { state, intents } = ui.g;
   let seen: ShopView | null = null, mine = false, quiet = 0, asked = 0, stockOf = '', chosen = -1, dirty = false;
   const win = ui.windows.create({
@@ -26,7 +27,7 @@ export function createShopWindow(ui: Ui): Shop {
     onClose: () => { if (performance.now() - asked < ECHO_MS) quiet = performance.now() + ECHO_MS; if (mine) ui.windows.toggle('bag', false); mine = false; },
   });
   const by = textOf(div('offers__place', win.body));
-  const list = div('wares', win.body);
+  const tabs = div('shelves', win.body), list = div('wares', win.body);
   const again = div('regret', win.body);
   div('regret__h', again, 'Sold a moment ago');
   const shelf = div('regret__shelf', again);
@@ -36,6 +37,9 @@ export function createShopWindow(ui: Ui): Shop {
   const junkText = textOf(h('span', '', junk)), junkCoins = coinRow(junk);
   junk.addEventListener('click', () => { asked = performance.now(); intents.sellJunk(); });
   div('wares__hint', foot, 'Click something in your bag to sell it.');
+
+  // Dropped on the counter: the same question as a click in the bag.
+  drag.target({ el: win.el, takes: (_item, from) => win.open && from === 'bag', drop: (_item, _from, cell) => cell.el.click() });
 
   const refuse = (text: string) => ui.g.bus.emit({ e: 'local:notice', text, kind: 'error' });
   const say = () => { asked = performance.now(); ui.tips.hide(); };
@@ -82,11 +86,24 @@ export function createShopWindow(ui: Ui): Shop {
     r.refresh();
     return r;
   };
-  const stock = (v: VendorId, c: ClassId) => {
+  let pages: WarePage[] = [], page = 0;
+  const show = (n: number) => {
+    page = n;
     list.replaceChildren();
     rows.length = 0;
-    waresOf(v, c).forEach((w, i) => rows.push(row(w, i)));
+    pages[n]?.wares.forEach((w, i) => rows.push(row(w, i)));
+    list.scrollTop = 0;
     chosen = -1;
+    [...tabs.children].forEach((b, i) => { b.classList.toggle('is-on', i === n); b.setAttribute('aria-pressed', String(i === n)); });
+  };
+  /** Opens on the best I can wear already: that is what one goes to a smith for. */
+  const stock = (v: VendorId, c: ClassId) => {
+    pages = pagesOf(waresOf(v, c));
+    tabs.replaceChildren();
+    tabs.hidden = pages.length < 2;
+    if (pages.length > 1) pages.forEach((p, i) => { const b = h('button', 'pick', tabs, { type: 'button', tabindex: '-1', text: p.name }); keepFocusOut(b); b.addEventListener('click', () => { ui.tips.hide(); show(i); }); });
+    const level = state.me?.level ?? 1, wearable = pages.map((p) => p.wares.some((w) => w.t === 'gear' && w.item.req <= level && w.item.rarity === 'common'));
+    show(Math.max(0, wearable.lastIndexOf(true)));
   };
 
   const cells: ItemCell[] = Array.from({ length: BUYBACK_SIZE }, () => {
