@@ -17,8 +17,10 @@ export interface Doings {
   redraw(): void;
   /** The sheet has been pushed or looked at more closely. */
   place(k: number, toX: (x: number) => number, toY: (z: number) => number): void;
-  /** Beside the map: what I have to do in this country, and what I have seen of it. */
-  side(into: HTMLElement, region: RegionId): void;
+  /** Beside the map, first: what I have to do in this country. False when that is nothing. */
+  quests(into: HTMLElement, region: RegionId): boolean;
+  /** And last: what I have seen of it. */
+  places(into: HTMLElement, region: RegionId): void;
 }
 type TaleTask = Extract<Task, { kind: 'tale' }>;
 interface Pin { el: HTMLElement; x: number; z: number; from: number; to: number }
@@ -94,9 +96,8 @@ export function createDoings(ui: Ui, tracking: Tracking, sheet: HTMLElement, bef
         if (on) p.el.style.transform = `translate(${toX(p.x).toFixed(1)}px,${toY(p.z).toFixed(1)}px)`;
       }
     },
-    side(into, region) {
-      if (!visited(region)) return;
-      const mine = tracking.tasks.filter((t): t is TaleTask => t.kind === 'tale' && t.d.region === region), level = state.me?.level ?? 1;
+    quests(into, region) {
+      const mine = visited(region) ? tracking.tasks.filter((t): t is TaleTask => t.kind === 'tale' && t.d.region === region) : [];
       if (mine.length) h('h3', 'mp__h', into, { text: 'Your quests' });
       for (const t of mine) {
         const b = h('button', `mp__row land__row ${t === tracking.followed ? 'is-followed' : ''}`, into, { type: 'button' });
@@ -107,7 +108,10 @@ export function createDoings(ui: Ui, tracking: Tracking, sheet: HTMLElement, bef
         div('mp__sub', x, [taleTask(t.t, t.d, state.classId ?? 'warrior'), t.ready ? '' : countText(openLine(t.t, t.d))].filter(Boolean).join(' '));
         b.addEventListener('click', () => { tracking.follow(t.id); const g = t.t.goals[0]; if (g) look(g.x, g.z); });
       }
-      const seen = HERE.filter((id) => PLACES[id].region === region && state.seen.has(id) && !PLACES[id].hub), all = HERE.filter((id) => PLACES[id].region === region && !PLACES[id].hub).length;
+      return mine.length > 0;
+    },
+    places(into, region) {
+      const level = state.me?.level ?? 1, seen = HERE.filter((id) => PLACES[id].region === region && state.seen.has(id) && !PLACES[id].hub), all = HERE.filter((id) => PLACES[id].region === region && !PLACES[id].hub).length;
       if (!all) return;
       h('h3', 'mp__h', into, { text: `Places you have found, ${seen.length} of ${all}` });
       for (const id of seen) {

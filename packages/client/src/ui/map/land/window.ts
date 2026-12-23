@@ -50,7 +50,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   const title = div('land__title', side), band = div('land__band', side), blurb = div('mp__blurb', side), list = div('land__list', side);
 
   // ── The view: a point of the land in the middle, and how close one looks ──
-  let k = 0.11, cx = 0, cz = 0, moved = true, chart: Chart | null = null, asked = false, stale = true, shown = '', hovered: RegionId | null = null;
+  let k = 0.17, cx = 0, cz = 0, moved = true, chart: Chart | null = null, asked = false, stale = true, shown = '', hovered: RegionId | null = null;
   const marks: Mark[] = [], labels: Label[] = [];
   const clamp = (): void => { k = Math.max(LEAST, Math.min(MOST, k)); const w = VIEW_W / 2 / k, hh = VIEW_H / 2 / k, in_ = (v: number, half: number, lo: number, hi: number): number => (half * 2 >= hi - lo ? (lo + hi) / 2 : Math.max(lo + half, Math.min(hi - half, v))); cx = in_(cx, w, B.minX - 300, B.maxX + 300); cz = in_(cz, hh, B.minZ, B.maxZ); };
   const toX = (x: number): number => (x - cx) * k + VIEW_W / 2, toY = (z: number): number => (z - cz) * k + VIEW_H / 2;
@@ -140,13 +140,14 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     blurb.textContent = !r ? 'Nobody has charted it, and few who tried came back to say why.' : known ? r.blurb : 'You have not been there. The paper is blank, and whoever sold it to you was honest about that.';
     list.replaceChildren();
     if (!r || !known) return;
-    doings.side(list, id!);
-    for (const [kind, head] of [['capital', ''], ['town', ''], ['harbour', ''], ['village', 'Villages'], ['dungeon', 'Places people do not come back from'], ['landmark', 'Worth the walk']] as const) {
+    const busy = doings.quests(list, id!);
+    for (const [kind, head] of [['capital', busy ? 'Towns' : ''], ['town', busy && !contSites().some((s) => s.region === id && s.kind === 'capital') ? 'Towns' : ''], ['harbour', ''], ['village', 'Villages'], ['dungeon', 'Places people do not come back from'], ['landmark', 'Worth the walk']] as const) {
       const all = contSites().filter((s) => s.region === id && s.kind === kind);
       if (!all.length) continue;
       if (head) h('h3', 'mp__h', list, { text: head });
-      for (const s of all) { const b = h('button', 'mp__row land__row', list, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${MARKS[kind]![1]}`, b); div('mp__name', b, siteName(s)); b.addEventListener('click', () => { cx = s.x; cz = s.z; k = Math.max(k, 0.32); moved = true; }); }
+      for (const s of all) { const b = h('button', 'mp__row land__row', list, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${kind === 'landmark' ? iconClass('nd', 'wild') : MARKS[kind]![1]}`, b); div('mp__name', b, siteName(s)); b.addEventListener('click', () => { cx = s.x; cz = s.z; k = Math.max(k, 0.32); moved = true; }); }
     }
+    doings.places(list, id!);
   };
 
   for (const e of ['local:tales', 'local:places', 'local:ways', 'level'] as const) ui.on(e, () => { stale = true; });

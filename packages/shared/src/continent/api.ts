@@ -98,4 +98,6 @@ export interface Land {
   sampleGrid?(x0: number, z0: number, step: number, n: number, out: GroundSamples): void;
   /** What `biomeIds` count in. */
   biomeNames?: readonly BiomeId[];
+  /** Changes with every change to the land's files. Left out by lands that come from no file. */
+  readonly hash?: string;
 }
