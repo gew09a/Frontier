@@ -29,7 +29,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   kiln_door: { name: "Kiln Door", verb: "Shut it", doing: "Pushing it to", look: "supply_crate", area: "low_kilns", n: 10, apart: 24 },
   shift_box: { name: "Tally Box", verb: "Take the tags", doing: "Emptying the box", look: "storehouse_chest", area: "foundry_yard", n: 5, apart: 36 },
   shift_whistle: { name: "The Other Whistle", verb: "Sound knocking-off time", doing: "Hanging on the chain", look: "tally_post", area: "foundry_yard", n: 1, back: 120 },
-  gate_wheel: { name: "Gate Wheel", verb: "Wind it shut", doing: "Winding", look: "supply_crate", area: "red_seam", n: 2, at: by("red_seam", { want: "flat" }), apart: 9, ms: 4200 },
+  gate_wheel: { name: "Gate Wheel", verb: "Wind it shut", doing: "Winding", look: "supply_crate", area: "red_seam", n: 2, at: by("cinderlands_landmark_2", "s", 14, { want: "flat", within: 34 }), apart: 9, ms: 4200 },
   good_ash: { name: "Good Old Ash", verb: "Fill the sack", doing: "Shovelling", look: "seed_sack", area: "sweepings", n: 4, ms: 2200 },
   drift: { name: "Deep Drift", verb: "Push the stick in", doing: "Leaning on it", look: "tally_post", area: "far_ledge", n: 8, apart: 40, ms: 2400 },
   steam_pot: { name: "Pot on a Rope", verb: "Haul it up", doing: "Hauling", look: "fishing_net", area: "steaming_shore", n: 8, want: "shore", apart: 16 },

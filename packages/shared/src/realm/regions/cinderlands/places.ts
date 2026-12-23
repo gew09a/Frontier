@@ -41,7 +41,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ["slagjack"], share: 2 }, { who: ["slagjack", "slagjack_slinger"], share: 3 }, { who: ["cinder_hound", "cinder_hound"], share: 2 }, { who: ["clinker_beetle", "clinker_beetle", "clinker_beetle"], share: 1 }],
   },
   waiting_ground: {
-    name: "The Waiting Ground", blurb: "Two hundred people with a bowl each, looking up. It has been very fine weather.", levels: [41, 42], at: by("cinderwell", "se", 240), r: 118, every: 36,
+    name: "The Waiting Ground", blurb: "Two hundred people with a bowl each, looking up. It has been very fine weather.", levels: [41, 42], at: between("cinderwell", "cinderlands_landmark_3", 0.45, { aside: -110 }), r: 105, long: 1.3, turn: "n", every: 35,
     packs: [{ who: ["bowl_bearer"], share: 3 }, { who: ["bowl_bearer", "barefoot"], share: 3 }, { who: ["barefoot", "barefoot"], share: 2 }],
   },
   buried_bastion: {
@@ -83,7 +83,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     packs: [{ who: ["pane_sister"], share: 3 }, { who: ["glassback"], share: 2 }, { who: ["pane_sister", "pane_sister"], share: 2, levels: [44, 44] }],
   },
   foundry_yard: {
-    name: "The Foundry Yard", blurb: "One gate, two whistles and a wall. Very well guarded, for a place nobody wants to go into.", levels: [44, 45], at: by("ash_foundry"), r: 175, every: 38,
+    name: "The Foundry Yard", blurb: "One gate, two whistles and a wall. Very well guarded, for a place nobody wants to go into.", levels: [44, 45], at: by("ash_foundry", "ne", 105), r: 162, every: 38,
     packs: [{ who: ["sluiceman", "sluice_archer"], share: 4 }, { who: ["sluiceman", "sluiceman"], share: 2 }, { who: ["night_stoker"], share: 2 }],
   },
   low_kilns: {
@@ -110,9 +110,18 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     name: "The Steaming Shore", blurb: "Where the red meets the sea and neither gives way. Supper is done in a minute.", levels: [44, 45], at: by("cinderlands_gate_1", { want: "shore" }), r: 150, every: 42,
     packs: [{ who: ["stone_crab", "stone_crab"], share: 3 }, { who: ["stone_crab"], share: 2 }, { who: ["salamander"], share: 3 }],
   },
+  // ── Where nobody sends one ──
+  allotment: {
+    name: "An Allotment", blurb: "Beans, in rows, and a hat on a stick. It is signed: Please water. Back soon.", levels: [44, 45], at: by("cinderlands_founding_1", "ne", 270), r: 155, every: 46,
+    packs: [{ who: ["soot_ram", "soot_ram"], share: 3 }, { who: ["ash_devil"], share: 2 }, { who: ["cinder_hound", "cinder_hound", "cinder_hound"], share: 2 }],
+  },
+  waving_point: {
+    name: "Waving Point", blurb: "One can see a ship from here for an hour and ten minutes. People used to bring sandwiches.", levels: [43, 44], at: by("ember_quay", "e", 370), r: 150, every: 43,
+    packs: [{ who: ["ash_kite", "ash_kite", "ash_kite"], share: 3 }, { who: ["stone_crab"], share: 2, levels: [44, 44] }, { who: ["cinder_hound", "cinder_hound"], share: 2 }],
+  },
   // ── East ──
   left_tents: {
-    name: "The Tents of the Leaving", blurb: "Everybody here has a ticket for Thursday. Several of them have had it for years.", levels: [42, 43], at: by("cinderlands_camp_3"), r: 150, every: 38,
+    name: "The Tents of the Leaving", blurb: "Everybody here has a ticket for Thursday. Several of them have had it for years.", levels: [42, 43], at: by("cinderlands_camp_3", "sw", 85), r: 112, long: 1.6, turn: "e", every: 34,
     packs: [{ who: ["slagjack", "slagjack_slinger"], share: 4 }, { who: ["slagjack", "slagjack"], share: 2 }, { who: ["ash_kite", "ash_kite"], share: 2 }],
   },
 };
@@ -140,7 +149,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: "smelters_camp", look: "dig", n: 1, who: ["cinder_hound", "cinder_hound"] },
   { area: "waiting_ground", look: BOWLS, n: 4, who: ["bowl_bearer", "barefoot"], things: { waiting_bowl: 2 }, apart: 44 },
   { area: "buried_bastion", look: STREET, n: 5, who: ["casting", "casting"], things: { hollow: 2 }, apart: 46 },
-  { area: "black_forge", look: "ruin", n: 3, who: ["house_fire", "cinderwick"], things: { iron_ledger: 2 }, apart: 56 },
+  { area: "black_forge", look: "ruin", n: 3, who: ["house_fire", "cinderwick"], levels: [42, 42], things: { iron_ledger: 2 }, apart: 56 },
   { area: "throat_road", look: "watch", n: 1, who: ["sluiceman", "sluice_archer"], levels: [43, 43] },
   { area: "clinker_halt", look: STREET, n: 3, who: ["house_fire"], apart: 60 },
   { area: "yellow_vents", look: "dig", n: 3, who: ["vent_ooze", "sulphur_moth"], things: { vent_hole: 1 }, apart: 64 },
@@ -157,22 +166,24 @@ export const CAMPS: readonly CampDraft[] = [
   { area: "far_ledge", look: "stones", n: 2, who: ["obsidian_walker"] },
   { area: "sweepings", look: [["log_pile", 0, 0, 0.4], ["log_pile", 2, 2.2, 1.6], ["cart", -4, 0.6, 1], ["crates", 3.8, -2]], n: 4, who: ["ash_devil"], things: { good_ash: 2 }, apart: 48 },
   { area: "steaming_shore", look: "wreck", n: 2, who: ["stone_crab", "stone_crab"], at: by("steaming_shore", { want: "shore" }) },
-  { area: "left_tents", look: "tents", n: 3, apart: 46 },
-  { area: "left_tents", look: "bandits", n: 4, who: ["slagjack", "slagjack", "slagjack_slinger"], things: { lost_trunk: 2 }, apart: 50 },
+  { area: "allotment", look: [["field", 0, 0], ["field", 0, 9.4], ["scarecrow", 2, 1], ["tent", -8, -2, 1], ["barrels", -7, 3], ["fence", 7, 0, 1.57], ["fence", 7, 4.2, 1.57]], n: 1, at: by("allotment") },
+  { area: "waving_point", look: [["signpost", 0, 0], ["log_pile", -3, 1, 0.2], ["campfire", 2, 2.4]], n: 2 },
+  { area: "left_tents", look: "tents", n: 2, apart: 40 },
+  { area: "left_tents", look: "bandits", n: 4, who: ["slagjack", "slagjack", "slagjack_slinger"], things: { lost_trunk: 2 }, apart: 42 },
 ];
 
 export const NAMED: readonly NamedDraft[] = [
   { enemy: "old_harrow", level: 42, area: "long_acres", look: [["rubble", -4, 0], ["rubble", 4.4, 1.6], ["rubble", 0.6, -5]] },
   { enemy: "jonas_brim", level: 42, area: "waiting_ground", look: "tents", at: by("waiting_ground"), guards: ["barefoot"] },
   { enemy: "captain_dray", level: 42, area: "buried_bastion", look: "ruin", at: by("buried_bastion") },
-  { enemy: "cass_tongs", level: 43, area: "left_tents", look: "bandits", guards: ["slagjack_slinger"] },
+  { enemy: "cass_tongs", level: 43, area: "left_tents", look: "cart", at: by("left_tents", { want: "flat" }), guards: ["slagjack_slinger"] },
   { enemy: "granny_flue", level: 44, area: "low_kilns", look: "warrens", guards: ["cinderwick", "cinderwick"] },
   { enemy: "prioress_lucent", level: 44, area: "glass_chapel", look: "shrine", at: by("glass_chapel"), guards: ["pane_sister"] },
   { enemy: "smutch", level: 44, area: "cold_shoulder", look: "nest", at: by("cold_shoulder", { want: "flat" }) },
-  { enemy: "yardmaster_brandle", level: 45, area: "foundry_yard", look: "watch", guards: ["sluice_archer"] },
+  { enemy: "yardmaster_brandle", level: 45, area: "foundry_yard", look: "watch", at: by("foundry_yard", { want: "flat" }), guards: ["sluice_archer"] },
   { enemy: "roof_taker", level: 45, area: "sweepings", look: "bare", at: by("sweepings") },
-  { enemy: "his_warmth", level: 45, area: "red_seam", look: "horde", guards: ["hearth_fat"] },
-  { enemy: "emmet_quarrel", level: 46, area: "red_seam", look: GATE, at: by("red_seam", { want: "flat" }), guards: ["night_stoker", "sluiceman"] },
+  { enemy: "his_warmth", level: 45, area: "red_seam", look: [["ember_brazier", 0, -4], ["bone_totem", 4.4, -2], ["bone_pile", -4, -2.6], ["bone_pile", 3, 3]], at: by("cinderlands_landmark_2", "e", 85, { want: "flat", within: 60 }), guards: ["hearth_fat"] },
+  { enemy: "emmet_quarrel", level: 46, area: "red_seam", look: GATE, at: by("cinderlands_landmark_2", "s", 14, { want: "flat", within: 34 }), guards: ["night_stoker", "sluiceman"] },
   { enemy: "aunt_clinker", level: 41, area: "smelters_camp", places: 4 },
   { enemy: "toasting_fork", level: 44, area: "low_kilns", places: 3 },
   { enemy: "the_paperweight", level: 45, area: "far_ledge", places: 4 },
