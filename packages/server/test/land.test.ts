@@ -2,7 +2,7 @@ import { REGION_IDS, contSlope, installLand, type RegionId } from '@frontier/sha
 import { describe, expect, it } from 'vitest';
 import { checkLand } from '../../shared/test/checkLand.ts';
 import { readLand } from '../src/world/land.ts';
-import { SIDE, STEP, cellOf, walkFrom, type Walk } from './landWalk.ts';
+import { SIDE, STEP, cellOf, pits, walkFrom, type Walk } from './landWalk.ts';
 
 const land = readLand();
 const of = (kind: string, region?: RegionId) => land.sites.filter((s) => s.kind === kind && (!region || s.region === region));
@@ -57,6 +57,28 @@ describe('the real Aldermark', () => {
     const dry: Record<string, [number, number]> = {};
     for (let i = 0; i < SIDE * SIDE; i += 7) { if (w.deep[i]! > 0) continue; const r = land.region((i % SIDE) * STEP - 5120, Math.floor(i / SIDE) * STEP - 5120); if (!r) continue; const d = (dry[r] ??= [0, 0]); d[0]++; if (w.seen[i]) d[1]++; }
     for (const r of REGION_IDS) expect(dry[r]![1] / dry[r]![0], `share of ${r} one can reach`).toBeGreaterThan(0.6);
+  });
+
+  it('has no pit one falls into and never leaves', () => { const g = of('gate')[0]!; expect(pits(walkFrom(land, g.x, g.z, true))).toEqual([]); });
+
+  it('lets no desert lie beside ice, and no jungle beside dunes', () => {
+    const n = 256, step = 40, x0 = -5100, height = new Float32Array(n * n), biomeIds = new Uint8Array(3 * n * n), biomeWeights = new Float32Array(3 * n * n), names = land.biomeNames!;
+    land.sampleGrid!(x0, x0, step, n, { height, biomeIds, biomeWeights });
+    const at = (i: number) => names[biomeIds[3 * i]!]!, far = (a: string[], b: string[], metres: number): string[] => {
+      const k = Math.ceil(metres / step), out: string[] = [];
+      for (let i = 0; i < n * n; i++) { if (!a.includes(at(i)) || height[i]! < 0) continue; const c = i % n, r = (i - c) / n;
+        for (let dz = -k; dz <= k; dz++) for (let dx = -k; dx <= k; dx++) { const C = c + dx, R = r + dz; if (C < 0 || R < 0 || C >= n || R >= n || Math.hypot(dx, dz) * step > metres) continue; const j = R * n + C; if (height[j]! > 0 && b.includes(at(j))) out.push(`${at(i)} at ${x0 + c * step}, ${x0 + r * step} beside ${at(j)}`); } }
+      return out;
+    };
+    expect(far(['dunes', 'mesa', 'saltflat', 'jungle', 'mangrove', 'savanna'], ['glacier', 'snowpeak', 'taiga'], 400).slice(0, 5)).toEqual([]);
+    expect(far(['dunes', 'saltflat'], ['jungle', 'oldgrowth', 'broadleaf'], 300).slice(0, 5)).toEqual([]);
+    expect(far(['oldgrowth', 'meadow'], ['glacier', 'dunes'], 300).slice(0, 5)).toEqual([]);
+  });
+
+  it('has more than one kind of country in every region', () => {
+    const seen: Record<string, Record<string, number>> = {};
+    for (let x = -5000; x < 5000; x += 73) for (let z = -5000; z < 5000; z += 73) { const r = land.region(x, z); if (!r) continue; const b = land.biome(x, z), m = (seen[r] ??= {}); m[b] = (m[b] ?? 0) + 1; }
+    for (const r of REGION_IDS) { const m = Object.values(seen[r]!), sum = m.reduce((a, b) => a + b, 0); expect(m.filter((c) => c / sum > 0.03).length, `${r}: ${JSON.stringify(seen[r])}`).toBeGreaterThanOrEqual(3); }
   });
 
   it('gives content what it asked for', () => {
