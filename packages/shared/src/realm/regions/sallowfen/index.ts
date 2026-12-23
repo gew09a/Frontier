@@ -1,0 +1,22 @@
+import { region } from '../../author.ts';
+import { ABILITIES, ENEMIES } from './enemies.ts';
+import { PEOPLE } from './people.ts';
+import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { KEEP } from './tales/keep.ts';
+import { MUD } from './tales/mud.ts';
+import { PEAT } from './tales/peat.ts';
+import { ROWS } from './tales/rows.ts';
+import { STILTS } from './tales/stilts.ts';
+import { WAITING } from './tales/waiting.ts';
+import { TASKS } from './tasks.ts';
+import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
+
+/**
+ * The Sallowfen, levels 12 to 18: where everything arrives that the river brings down. The fen lives off it, by
+ * one law, and says that the river gives up here. It never did. Ninety years ago they hung hurdles in its hundred
+ * mouths, and since then somebody has had to hold them, and to keep what comes. NOTES.md has the whole of it.
+ */
+export const SALLOWFEN = region({
+  id: 'sallowfen', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  tales: { ...KEEP, ...ROWS, ...PEAT, ...MUD, ...STILTS, ...WAITING }, tasks: TASKS,
+});
