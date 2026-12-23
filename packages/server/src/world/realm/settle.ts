@@ -32,7 +32,7 @@ const REALM: LifeSource = {
   owns: (x, z) => { const r = regionAt(x, z); return r !== null && written.has(r); },
 };
 function spawnOf(s: RealmSpawn, i: number): CellSpawn {
-  return { key: `${s.camp} ${s.enemy} ${i}`, enemy: s.enemy, x: s.x, z: s.z, roam: s.roam, level: s.level, ...(s.respawnMs ? { respawnMs: s.respawnMs } : {}), ...(s.route ? { route: s.route } : {}), ...(s.haunts ? { haunts: s.haunts } : {}) };
+  return { key: `${s.camp} ${s.enemy} ${i}`, enemy: s.enemy, x: s.x, z: s.z, roam: s.roam, level: s.level, ...(s.mild ? { mild: true } : {}), ...(s.respawnMs ? { respawnMs: s.respawnMs } : {}), ...(s.route ? { route: s.route } : {}), ...(s.haunts ? { haunts: s.haunts } : {}) };
 }
 /** Coaches go wherever the stones go. The hub's own place is the one it does not offer. */
 function stableWay(area: PlaceId): string {

@@ -14,6 +14,7 @@ export { type Door } from './hubs.ts';
 export { edgeAt, reachIn, type Outline as PlaceOutline } from './outline.ts';
 export { cellKey, cellOf, freshPlan, planOf, spotOf, type PlacedThing, type Place, type RealmSpawn, type RegionPlan, type SafeSpot } from './plan.ts';
 export { realmCell, type RealmCell } from './cell.ts';
+export { OPEN_CAMPS } from './open.ts';
 export { settleRealm } from './install.ts';
 export * from './tables.ts';
 export * from './things.ts';
