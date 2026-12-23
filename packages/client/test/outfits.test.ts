@@ -85,8 +85,8 @@ describe('every look there is', () => {
         const shape = BODY.map((slot) => { const p = make(garment(slot, `${slot}/${s.id}/${s.palettes[0]}`, 'warrior'), 'warrior'), { lo, hi } = box(p); return [...lo, ...hi].map((v) => Math.round(v * 40)).join(',') + `:${triangles(p)}`; });
         return [s, shape] as const;
       });
-      // A special one may keep the boots of the family it grew out of, not its shoulders.
-      for (const [a, x] of outline) for (const [b, y] of outline) if (a.id < b.id) expect(x.filter((v, i) => v !== y[i]).length, `${a.id} and ${b.id}`).toBeGreaterThanOrEqual(a.like === b.id || b.like === a.id ? 3 : 5);
+      // What grew out of the same family may share the boots, not the shoulders.
+      for (const [a, x] of outline) for (const [b, y] of outline) if (a.id < b.id) expect(x.filter((v, i) => v !== y[i]).length, `${a.id} and ${b.id}`).toBeGreaterThanOrEqual((a.like ?? a.id) === (b.like ?? b.id) ? 3 : 5);
     }
   });
 });

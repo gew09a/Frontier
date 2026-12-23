@@ -72,7 +72,7 @@ async function dollScene(q: URLSearchParams): Promise<void> {
     const c = document.createElement('canvas');
     c.style.cssText = `position:fixed;top:4vh;height:88vh;width:${92 / people.length}vw;left:${4 + (92 / people.length) * i}vw;background:#241f2b;border:1px solid #6b5a43`;
     document.body.append(c);
-    return createDoll(c, { classId: p.cls, name: `${p.cls}${p.seed}`, looks: p.looks, ready: q.has('ready'), ...(q.has('yaw') ? { yaw: (Number(q.get('yaw')!.split(',')[i % q.get('yaw')!.split(',').length]) * Math.PI) / 180 } : {}) });
+    return createDoll(c, { classId: p.cls, seed: p.seed * 7919, looks: p.looks, ready: q.has('ready'), ...(q.has('yaw') ? { yaw: (Number(q.get('yaw')!.split(',')[i % q.get('yaw')!.split(',').length]) * Math.PI) / 180 } : {}) });
   });
   await new Promise((r) => { setTimeout(r, 2500); });
   Object.assign(window, { __extra: { drawn: dolls.map((d) => d.drawn) } });

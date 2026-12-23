@@ -36,7 +36,7 @@ const HEROES: Record<string, Omit<Palette, 'name'>> = {
 /** A palette named after a metal is one tone all over, and somebody dressed in one tone is a lump. Its second cloth is the one thing that is not. */
 const SPICE: Readonly<Record<string, Partial<Palette>>> = {
   rust: { main: '#7d5a41', alt: '#93886a', fur: '#8a7658' }, iron: { main: '#5b5a5c', alt: '#7b4a37' }, steel: { main: '#44597c', alt: '#b3a78d', metal: '#8b939d', metalDark: '#4d5460', trim: '#d5dbe0', trimDark: '#8d97a3' }, bronze: { main: '#7a4a32', alt: '#3d5f58' }, blackiron: { main: '#37343f', alt: '#7a2f36' },
-  silver: { main: '#48598a', alt: '#c9c0aa', metal: '#97a2b6', metalDark: '#555f75', trim: '#eef2f8', trimDark: '#a3aec2' }, gold: { main: '#7a2d38', alt: '#e4d3a8', metal: '#a87832', metalDark: '#61421f', trim: '#f3cf72', trimDark: '#b98a3a' }, verdigris: { alt: '#8a6a45' }, soot: { alt: '#74493a' }, walnut: { alt: '#8f8464' }, slate: { alt: '#7d5a45' },
+  silver: { main: '#48598a', alt: '#c9c0aa', metal: '#97a2b6', metalDark: '#555f75', trim: '#eef2f8', trimDark: '#a3aec2' }, gold: { main: '#7a2d38', alt: '#e4d3a8', metal: '#a87832', metalDark: '#61421f', trim: '#f3cf72', trimDark: '#b98a3a' }, verdigris: { alt: '#8a6a45' }, dawn: { alt: '#8b4650', metal: '#c2a870', metalDark: '#7b6442' }, soot: { alt: '#74493a' }, walnut: { alt: '#8f8464' }, slate: { alt: '#7d5a45' },
 };
 const cache = new Map<string, Palette>();
 /** The studio light is strong: anything much brighter than old steel burns out and loses its facets. */

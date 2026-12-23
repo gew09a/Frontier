@@ -64,6 +64,14 @@ export const drakescale: Family = but(dyedAll(wyrmhide, DRAKE), {
       b.both('pad', xf(w.bones, { p: [0.03, 0.07, -0.03] }), hide_(p.metal)); b.both('pad', xf(w.skin, { p: [0.03, 0.07, -0.03] }), { c: (f) => (f.g % 3 ? mix(p.main, '#d8542a', 0.3) : p.main), v: 0.08, glow: b.pal.lit ? 0.12 : 0 });
     },
   },
+  // Nobody has found out what else to do with the tail.
+  waist: plus(dyed(wyrmhide.waist!, DRAKE), (b) => {
+    if (b.with.cloak) return;
+    const p = { ...b.pal, ...DRAKE(b.pal) } as Palette, path: V3[] = [[0, 0.05, 0.0], [0, -0.03, -0.09], [0.015, -0.19, -0.15], [0.05, -0.37, -0.15], [0.11, -0.52, -0.1], [0.19, -0.6, -0.04], [0.27, -0.61, 0.0]];
+    b.part('skirtB', tube(path, [0.075, 0.074, 0.062, 0.049, 0.036, 0.024, 0.01], 7), hide_((f) => ((f.g * 5) % 7 < 3 ? p.dark : p.metal), { v: 0.09, top: 0.2 }));
+    b.part('skirtB', join(...[1, 2, 3, 4].map((i) => xf(spike(0.085 - i * 0.011, 0.022, 0, 4), { p: [path[i]![0], path[i]![1], path[i]![2] - 0.05 + i * 0.006], r: [-1.75 - i * 0.16, 0, 0] }))), ivory);
+    b.part('skirtB', xf(leaf(0.1, 0.13, 0.016, 0.7), { p: [0.25, -0.61, -0.01], r: [0, 0, 1.45] }), hide_(p.metal));
+  }, { asks: ['cloak'] }),
 });
 
 const cinder = (p: Palette): Partial<Palette> => ({ metal: '#3f393d', metalDark: '#221e22', trim: '#57494a', trimDark: '#2f272a', main: '#2f2427', dark: '#1a1416', gem: hot(p), lit: true, pale: '#ffd9a0' });
@@ -123,6 +131,23 @@ const hunter = (p: Palette): Partial<Palette> => ({ main: mix(p.main, '#4a4238',
 const skullOf = (k: number): { bone: Poly; dark: Poly } => ({ bone: xf(join(loft([{ y: 0.0, rx: 0.19, rz: 0.2, z: -0.02 }, { y: 0.09, rx: 0.2, rz: 0.24, z: 0.02 }, { y: 0.17, rx: 0.15, rz: 0.2, z: 0.0 }, { y: 0.21, rx: 0.06, rz: 0.09, z: -0.03 }], { n: 9 }), xf(loft([{ y: 0, rx: 0.15, rz: 0.07 }, { y: 0.12, rx: 0.12, rz: 0.06, z: 0.0 }, { y: 0.21, rx: 0.075, rz: 0.042, z: 0.006 }, { y: 0.25, rx: 0.04, rz: 0.02, z: 0.002 }], { n: 7 }), { r: [Math.PI / 2 + 0.12, 0, 0], p: [0, 0.075, 0.18] }), ...[-1, 1].flatMap((s) => [horn([[s * 0.12, 0.15, 0.0], [s * 0.19, 0.24, -0.1], [s * 0.2, 0.31, -0.24], [s * 0.15, 0.42, -0.34]], 0.045, 6), horn([[s * 0.17, 0.06, -0.02], [s * 0.25, 0.08, -0.1], [s * 0.27, 0.14, -0.19]], 0.03, 5), xf(tube([[0.17, 0.0, 0.06], [0.15, -0.02, 0.2], [0.09, 0.0, 0.34]], [0.022, 0.02, 0.01], 4), { s: [s, 1, 1] })]), ...[-1, 1].flatMap((s) => [0.24, 0.29, 0.34, 0.385].map((z, i) => xf(horn([[0, 0, 0], [0, -0.03, 0.004], [0, -0.06 + i * 0.006, -0.004]], 0.013, 4), { p: [s * (0.115 - i * 0.018), 0.045 - i * 0.004, z] })))), { s: k }), dark: xf(join(...[-1, 1].flatMap((s) => [xf(dome([[-0.03, -0.012], [0.035, -0.02], [0.03, 0.022], [-0.02, 0.026]], [{ s: 1, z: 0 }, { s: 0.7, z: 0.006 }], 0.004), { r: [0, s * 0.95, 0], p: [s * 0.142, 0.1, 0.17], s: [s, 1, 1] }), xf(block(0.016, 0.03, 0.02), { p: [s * 0.03, 0.088, 0.415], r: [0.4, 0, 0] })])), { s: k }) });
 export const wyrmstalker: Family = but(dyedAll(wyrmhide, hunter), {
   head: { home: 'ranger', hides: ['hair', 'crown', 'brows'], tells: ['hooded'], build(b) { const p = { ...b.pal, ...hunter(b.pal) } as Palette, sk = skullOf(0.96); b.part('head', xf(sk.bone, { p: [0, 0.215, -0.02] }), { c: (f) => ((f.g * 3) % 11 < 2 ? '#c6b78f' : IVORY), v: 0.07, top: 0.22 }); b.part('head', xf(sk.dark, { p: [0, 0.215, -0.02] }), b.pal.lit ? { c: b.pal.gem, glow: 0.9, line: 0 } : { c: '#2a2320', line: 0, v: 0 }); b.part('head', loft([{ y: -0.05, rx: 0.17, rz: 0.165, z: -0.03, open: 0.85 }, { y: 0.1, rx: 0.176, rz: 0.19, z: -0.012, open: 0.85 }, { y: 0.24, rx: 0.174, rz: 0.19, z: -0.01, open: 0.7 }], { n: 10, arc: [0.8, Math.PI * 2 - 0.8], thick: 0.02 }), hide_(p.main)); } },
+  // The feet of the last two, still holding on.
+  shoulders: {
+    home: 'ranger', tells: ['bulk'],
+    build(b) {
+      const p = { ...b.pal, ...hunter(b.pal) } as Palette, at = { p: [0.045, 0.02, 0] as V3, r: [0, 0, -0.26] as V3 };
+      b.both('pad', xf(loft([{ y: -0.13, rx: 0.135, rz: 0.165 }, { y: -0.02, rx: 0.148, rz: 0.178 }, { y: 0.07, rx: 0.11, rz: 0.13 }, { y: 0.1, rx: 0.045, rz: 0.055 }], { n: 9 }), at), hide_(p.main));
+      const toes = [-0.62, 0, 0.62], toe = (a: number): V3[] => [[a * 0.05, 0.1, -0.15], [a * 0.12, 0.17, -0.05], [a * 0.19, 0.155, 0.075], [a * 0.22, 0.09, 0.15]];
+      b.both('pad', xf(join(tube([[0, -0.04, -0.2], [0, 0.07, -0.17], [0, 0.13, -0.08]], [0.045, 0.06, 0.066], 7), ...toes.map((a) => tube(toe(a), [0.05, 0.045, 0.041, 0.032], 6))), at), { c: (f) => ((f.g * 5) % 7 < 3 ? p.dark : p.metal), v: 0.1, top: 0.24 });
+      b.both('pad', xf(join(...toes.map((a) => horn([[a * 0.22, 0.1, 0.145], [a * 0.235, 0.06, 0.215], [a * 0.21, -0.03, 0.24], [a * 0.17, -0.09, 0.215]], 0.034, 5)), horn([[0, -0.03, -0.2], [0, -0.1, -0.235], [0, -0.17, -0.2]], 0.03, 5)), at), ivory);
+      b.both('pad', xf(join(...toes.map((a) => xf(jewel(0.014, 1), { p: [a * 0.17, 0.2, 0.02] }))), at), gem_(b.pal, 0.9));
+    },
+  },
+  chest: plus(dyed(wyrmhide.chest!, hunter), (b) => {
+    const z = b.home.chest[1];
+    b.part('chest', tube([-1.25, -0.8, -0.4, 0, 0.4, 0.8, 1.25].map((a): V3 => [Math.sin(a) * 0.135, 0.255 - Math.cos(a) * 0.085, z + 0.012 + Math.cos(a) * 0.05]), [0.009], 4), hide_('#4a3524')); b.part('chest', join(...[-1.0, -0.62, -0.3, 0, 0.3, 0.62, 1.0].map((a, i) => xf(horn([[0, 0, 0], [0.004, -0.04 - (i % 2) * 0.02, 0.014], [0, -0.075 - (i % 2) * 0.03, 0.006]], 0.017, 4), { p: [Math.sin(a) * 0.135, 0.255 - Math.cos(a) * 0.085, z + 0.018 + Math.cos(a) * 0.05] }))), ivory);
+    if (!b.with.cloak) b.part('chest', join(...[-1, 1].flatMap((s) => [0.2, 0.09].map((y, i) => horn([[s * 0.05, y, -z], [s * 0.1, y + 0.05, -z - 0.09], [s * (0.13 - i * 0.02), y + 0.15 - i * 0.02, -z - 0.15 + i * 0.02]], 0.03, 5)))), ivory);
+  }),
   waist: plus(dyed(wyrmhide.waist!, hunter), (b) => { b.part('hips', join(...[-1.9, -1.2, 1.2, 1.9, 2.7, 3.6].map((a) => xf(horn([[0, 0.05, 0], [0.012, 0.0, 0.035], [0.0, -0.07, 0.03]], 0.02, 5), { r: [0, a, 0], p: [Math.sin(a) * 0.212, 0.09, Math.cos(a) * 0.182] }))), ivory); }),
 });
 
