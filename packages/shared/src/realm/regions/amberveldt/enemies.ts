@@ -30,7 +30,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   saddle_captain: { name: 'Captain of the Saddle', kind: 'brute', rank: 'elite', level: 27, body: 'champion', scale: 0.92, tint: [RED, 0.4], abilities: ['e_ground_slam', 'e_sweeping_blade', 'e_rally'], hide: 'mail', carries: 'saddle' },
   // ── The Standing Ground ──
   clay_ram: { name: 'Baked Wether', kind: 'brute', level: 28, body: 'ram', scale: 1.1, tint: [CLAY, 0.75], abilities: ['e_trample', 'e_ground_slam'], hide: 'stone', carries: 'clay' },
-  clay_drover: { name: 'Baked Drover', kind: 'fighter', level: 28, body: 'skeleton', scale: 1.1, tint: [CLAY, 0.7], abilities: ['e_bone_cleave', 'e_hook'], hide: 'stone', carries: 'clay' },
+  clay_drover: { name: 'Baked Drover', kind: 'fighter', level: 28, body: 'skeleton', scale: 1.1, tint: [CLAY, 0.7], abilities: ['e_bone_cleave', 'e_lunge'], hide: 'stone', carries: 'clay' },
   clay_bull: { name: 'Baked Bull', kind: 'brute', rank: 'elite', level: 28, body: 'mammoth', scale: 0.62, tint: [CLAY, 0.7], abilities: ['e_trample', 'e_sweep_round', 'e_ground_slam'], hide: 'stone', carries: 'clay' },
   // ── The edges ──
   loose_ground: { name: 'Loose Ground', kind: 'brute', level: 28, body: 'stone_elemental', scale: 0.85, tint: [CLAY, 0.4], abilities: ['e_rockfall', 'e_ground_slam'], hide: 'stone', carries: 'none' },

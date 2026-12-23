@@ -7,6 +7,7 @@ import { DOORS } from './tales/doors.ts';
 import { HOUSE } from './tales/house.ts';
 import { HUTS } from './tales/huts.ts';
 import { HYMN } from './tales/hymn.ts';
+import { LENT } from './tales/lent.ts';
 import { LESSONS } from './tales/lessons.ts';
 import { TRADE } from './tales/trade.ts';
 import { UNDER } from './tales/under.ts';
@@ -20,5 +21,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const FROSTMERE = region({
   id: 'frostmere', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...DOORS, ...TRADE, ...UNDER, ...HUTS, ...HYMN, ...AFTER, ...HOUSE, ...LESSONS }, tasks: TASKS,
+  tales: { ...DOORS, ...TRADE, ...UNDER, ...HUTS, ...HYMN, ...AFTER, ...HOUSE, ...LESSONS, ...LENT }, tasks: TASKS,
 });
