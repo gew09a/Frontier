@@ -51,7 +51,8 @@ uniform vec3 uLight, uShade, uSunDir, uSunCol, uFog;
 uniform float uVeil;
 ${HAZE_GLSL}
 ${NOISE}
-float fine( vec2 w, float far ) { vec2 p = drift( w ) + 14.0 * vec2( n2( w / 60.0 ), n2( w / 60.0 + 5.0 ) ); return lump( p / 62.0 + 2.1 ) * 9.0 + lump( p / 27.0 + 4.4 ) * 4.2 * far + lump( p / 11.0 ) * 1.6 * far * far; }
+// `far`: 1 near, 0 where small lumps would only flicker.
+float fine( vec2 w, float far ) { vec2 p = drift( w ) + 14.0 * vec2( n2( w / 60.0 ), n2( w / 60.0 + 5.0 ) ); return lump( p / 62.0 + 2.1 ) * 9.0 * ( 0.35 + 0.65 * far ) + lump( p / 27.0 + 4.4 ) * 4.2 * far + lump( p / 11.0 ) * 1.6 * far * far; }
 void main() {
   vec3 way = vAt - cameraPosition; float d = length( way );
   // Whoever is about to enter sees them give way, not end in a wall.
@@ -69,7 +70,7 @@ void main() {
     float rag = vHeap * 0.5 + f0 / 30.0, a = smoothstep( 0.10, 0.42, vRoom.x * 1.15 - 0.55 + rag ) * smoothstep( - 3.0, 26.0, vRoom.y + ( rag - 0.5 ) * 26.0 ) * near_;
     if ( a < 0.01 ) discard;
     float lit = clamp( dot( n, uSunDir ) * 0.72 + 0.28, 0.0, 1.0 ), deep = smoothstep( 0.05, 0.62, vHeap + f0 * 0.018 );
-    vec3 col = mix( uShade * 0.92, uLight, clamp( lit * 0.75 + 0.35, 0.0, 1.0 ) * mix( 0.42, 1.0, deep ) ) + uSunCol * 0.42 * lit * lit * deep;
+    vec3 col = mix( uShade * 0.92, uLight * 0.97, clamp( lit * 1.05 + 0.02, 0.0, 1.0 ) * mix( 0.45, 1.0, deep ) ) + uSunCol * 0.20 * lit * lit * deep;
     // The light comes through where they are thin and stand against it.
     col += uSunCol * 0.35 * pow( max( dot( way / d, uSunDir ), 0.0 ), 5.0 ) * ( 1.0 - deep * 0.5 );
     if ( ! gl_FrontFacing ) col = mix( uShade * 0.8, uShade * 1.25, deep );
