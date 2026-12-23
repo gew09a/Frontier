@@ -173,7 +173,7 @@ export const HUSBANDS: readonly (readonly [x: number, z: number])[] = [[-24, 268
   // The den: rock that slid off the hill, and a door in it for something large.
   some('cliff', [[163, 276, 0.7, 1.1], [168.6, 281.6, 0.3, 1.2], [176, 282.6, -0.2, 1.1], [182, 277.6, -0.9, 1.2], [184.4, 270, -1.5, 1.05], [159.4, 268.6, 1.3, 1]]); some('bone_pile', [[170, 262], [176, 272], [165.6, 270.4], [157, 248], [182, 229]]);
   // Woodcutters: gone since the new moon, and the axe still in the block.
-  const w = at(198, 238); w('worksite', -9, 6, 0.8); w('tent', 9, 8, facing(9, 8, 0, 0)); w('campfire', 2, 1); w('cart', -3, -9, 1.7); w('f_winch', 8, -6, 0.9); w('log_pile', -13, -4, 0.2); w('log_pile', -10, -8, 0.5); w('log_pile', 13, -1, 1.5); w('log_pile', 4, 13, 0.1); w('crates', 12, 4.6);
+  const w = at(198, 238); w('worksite', -11, -11, 0.8); w('tent', 9, 8, facing(9, 8, 0, 0)); w('campfire', 2, 1); w('cart', -3, -9, 1.7); w('f_winch', 8, -6, 0.9); w('log_pile', -12, 0, 0.2); w('log_pile', -17, -4.6, 0.5); w('log_pile', 13, -1, 1.5); w('log_pile', 4, 13, 0.1); w('crates', 12, 4.6);
   for (const [x, z] of [[-18, 4], [-16, -14], [-6, -17], [6, -14], [18, -10], [20, 10], [10, 20], [-4, 20]] as const) w('felled', x, z, rng() * 6);
   clear([116, 188, 15], [152, 238, 23], [172, 268, 14], [198, 238, 19], [182, 248, 8]);
 }
@@ -200,7 +200,7 @@ export const HUSBANDS: readonly (readonly [x: number, z: number])[] = [[-24, 268
   put('harbour_house', 160, 42, facing(160, 42, 171, 44)); put('stilt_house', 182.6, 43, WEST); put('stilt_house', 184, 30, WEST - 0.1); put('chapel', 158, 25, facing(158, 25, 172, 28)); put('warehouse', 149, 62, facing(149, 62, 162, 64)); put('cottage', 164, 10, facing(164, 10, 176, 14)); put('stilt_hut', 188, 16, WEST - 0.3);
   some('net_rack', [[177, 52, 1.5], [178, 36, 1.5], [180.6, 23, 1.7], [170, 20, 0.4]]); some('jetty', [[190, 37, EAST], [193, 24, EAST]]); some('rowboat', [[181, 50, 2.2], [178, 17, 0.6], [194, 42, 1.1]]); some('f_ribs', [[173.6, 5, 0.6]]); some('gravestone', [[150, 24, 0.1], [150.6, 27.6, 0], [150, 31, -0.1], [147, 25.6, 0.1], [147.4, 29.4, 0]]); some('fish_rack', [[166, 35, 0.2], [170.4, 36, 0.1]]); some('barrels', [[166, 48], [178, 28]]); some('lamp_post', [[175.6, 39], [180, 12]]);
   // South, to where the road comes round again.
-  put('stilt_house', 187, 94, WEST + 0.3); put('cottage', 172, 103, facing(172, 103, 184, 100)); put('stilt_hut', 199, 106, NORTH - 0.6); put('storehouse', 176, 116.6, facing(176, 116.6, 188, 106)); some('net_rack', [[182.6, 86, 0.9], [192, 100, 0.7]]); some('jetty', [[196, 92, EAST + 0.2]]); some('rowboat', [[191, 86, 1.9], [206, 113, 0.4]]); some('lamp_post', [[180, 99.6], [195.4, 111.6]]); some('garden', [[164, 110, 0.3], [152, 84, 0.2]]); some('crates', [[186.4, 110]]);
+  put('stilt_house', 187, 94, WEST + 0.3); put('cottage', 172, 103, facing(172, 103, 184, 100)); put('stilt_hut', 199, 106, NORTH - 0.6); put('storehouse', 173.4, 116, facing(173.4, 116, 188, 106)); some('net_rack', [[182.6, 86, 0.9], [192, 100, 0.7]]); some('jetty', [[196, 92, EAST + 0.2]]); some('rowboat', [[191, 86, 1.9], [206, 113, 0.4]]); some('lamp_post', [[180, 99.6], [195.4, 111.6]]); some('garden', [[164, 110, 0.3], [152, 84, 0.2]]); some('crates', [[186.4, 110]]);
   along('low_wall', [[142, 20], [143, 34], [153, 35]], [2]); along('fence', [[150, 73], [146, 92]], [2]);
   clear([172, 68, 24], [170, 42, 14], [174, 22, 14], [184, 100, 14], [153, 28, 9]);
 }
@@ -299,7 +299,7 @@ clear([288, 140, 17], [270, 138, 14]);
 {
   const l = at(AREAS.lookout.x, AREAS.lookout.z);
   l('host_beacon', 9.5, 7, 0.4, 1.15); l('host_tower', -14, 9, 2.4); l('host_tower', 24, -6, -1.4); l('host_pavilion', 13, -11, facing(13, -11, 0, 0)); l('campfire', -1, -9.6); l('host_banner', 3, 7.5); l('host_banner', -6, -2); l('host_dump', 20, 2.6, 0.4); l('log_pile', 3.4, 12, 1.3); l('log_pile', 0.4, 10.6, 1.6); l('host_rack', 4, -14.4, 0.2);
-  for (const [dx, dz, y] of [[-8, -11, 0.9], [-13, -5.6, 1.4], [-3, -18, 0.2], [22, -15, -1]] as const) l('host_tent', dx, dz, y);
+  for (const [dx, dz, y] of [[-8, -13, 0.9], [-14, -8.6, 1.4], [-3, -18, 0.2], [22, -15, -1]] as const) l('host_tent', dx, dz, y);
   for (const [dx, dz, y] of [[-20, 1, WEST], [-19, -8, WEST + 0.3], [-21, 14, -1], [12, 18, 0.2], [27, 8, 1.2]] as const) l('host_stakes', dx, dz, y);
   // What stood here before was built by people who expected to look at the lake.
   l('ruin_house', -28, -14, 0.8, 1.2); along('ruin_wall', [[-34, -6], [-36, 6], [-28, 14]], [2], 196, -90); l('statue', -30, 2, 1.4, 0.9); l('host_cage', 27, -20); l('host_cage', 30.4, -18.6); l('f_cairn', 14, 24); l('crow_tree', -34, -20);
