@@ -123,7 +123,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'cape', look: 'watch', n: 2, who: ['pennant_hand', 'pennant_gunner'], levels: [19, 20] },
   { area: 'cape', look: [['rubble', 0, 0], ['flower_bed', 2, 1], ['flower_bed', -2, 1.4]], n: 2 },
   { area: 'glass_sands', look: [['thorn_wall', 0, 0, 0, 0.7], ['thorn_wall', 3, 1.4, 1, 0.5], ['thorn_wall', -2.6, 2, 2, 0.6]], n: 6, who: ['fulgur', 'fulgur'], things: { sky_glass: 1 } },
-  { area: 'glass_sands', look: [['crates', 0, 0], ['crates', 2, 0.6], ['barrels', -2, 1], ['cart', 4.6, 1, 1]], n: 4, who: ['squall'], levels: [21, 22], things: { storm_bottle: 2 } },
+  { area: 'glass_sands', look: [['crates', 0, 0], ['crates', 2, 0.6], ['barrels', -2, 1], ['cart', 4.6, 1, 1]], n: 5, who: ['squall'], levels: [21, 22], things: { storm_bottle: 2 } },
 ];
 
 export const NAMED: readonly NamedDraft[] = [

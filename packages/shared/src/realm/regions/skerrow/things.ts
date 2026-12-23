@@ -17,7 +17,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   oil_keg: { name: 'Keg of Lamp Oil', verb: 'Shoulder it', doing: 'Getting under it', look: 'powder_keg', area: 'tarpot', n: 1, ms: 2000 },
   folded_things: { name: 'Sea Chest', verb: 'Lift the lid', doing: 'Looking, not touching', look: 'storehouse_chest', area: 'bone_yard', n: 3 },
   // ── The chapel, and next door ──
-  light_grave: { name: 'Well-Kept Grave', verb: 'Lift one end', doing: 'Lifting. It comes up easily', look: 'restless_grave', area: 'salt_chapel', ms: 2600 },
+  light_grave: { name: 'Well-Kept Grave', verb: 'Lift one end', doing: 'Lifting. It comes up easily', look: 'restless_grave', area: 'salt_chapel', n: 3, ms: 2600 },
   cold_lamp: { name: 'Lamp, Gone Out', verb: 'Light it again', doing: 'Shielding the match', look: 'ember_brazier', area: 'blowhole', n: 3, ms: 2200 },
   // ── Cold Skerry ──
   kale: { name: 'Mr Thole\'s Kale', verb: 'Cover it over', doing: 'Tucking it in', look: 'seed_sack', area: 'drowned_stair', n: 9, at: by('skerrow_landmark_2', 's', 60, { within: 70 }), apart: 9 },
