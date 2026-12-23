@@ -1,5 +1,5 @@
 import {
-  ENEMIES, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, goalOpen, isLastWord, isTaleReady, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
+  ENEMIES, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isTaleReady, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonId, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -82,6 +82,8 @@ export function creditTalk(p: PlayerEntity, who: PersonId): string | null {
 /** Zone system, a few times a second: whoever stands where a quest wanted them has been there. */
 export function creditPlaces(p: PlayerEntity): void {
   for (const { tale, i, goal } of openGoals(p, 'explore')) { const at = placeOfGoal(tale, goal); if (at && Math.hypot(at.x - p.move.x, at.z - p.move.z) <= at.r) advance(p, tale.id, i); }
+  // Anywhere on its ground, the edge included. Holds are the war's to count (world/war/goals.ts).
+  for (const { tale, i, goal } of openGoals(p, 'enter')) if ('area' in goal && placeReach(goal.area, p.move.x, p.move.z) <= 1) advance(p, tale.id, i);
 }
 
 // ── Offers ──────────────────────────────────────────────────────────────────────
@@ -195,6 +197,7 @@ function placeOfGoal(t: TaleDef, g: TaleGoal): Place | null {
     case 'explore': { const at = g.at && t.region ? spotOf(t.region, g.at) : PLACES[g.area]; return { x: Math.round(at.x), z: Math.round(at.z), r: g.r }; }
     case 'escort': { const e = PEOPLE[g.who]; return { x: e.x, z: e.z, r: 4 }; }
     case 'use': case 'defend': return null;
+    case 'hold': case 'enter': { const h = holdDef(holdOfGoal(g) ?? ''), a = 'area' in g ? PLACES[g.area] : null; return h ? { x: h.x, z: h.z, r: h.r } : a ? { x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) } : null; }
     default: {
       const site = 'inside' in g && g.inside ? siteById(g.inside) : undefined, foes = g.t === 'collect' ? g.from : g.enemies, a = PLACES[g.area];
       if (site) return { x: Math.round(site.x), z: Math.round(site.z), r: 10 };

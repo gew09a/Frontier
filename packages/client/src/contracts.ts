@@ -5,7 +5,7 @@
 import type * as THREE from 'three';
 import type { Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, PartyCommand, WireDungeon,
-  CivicAct, Fare, TownBook, TownService, WireTask, WireTown,
+  CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
 } from '@frontier/shared';
 import type { InviteView, PartyView } from './game/party/partyState.ts';
 
@@ -54,7 +54,7 @@ export interface TaleView { readonly log: readonly WireTale[]; readonly done: Re
 /** Something under way: one line about how it stands, and where. */
 export interface SceneView { readonly text: string; readonly at: { readonly x: number; readonly z: number; readonly r: number } | null }
 /** The counter I am standing at. Stock and prices are shared data. A new object after every change. */
-export interface ShopView { readonly npc: number; readonly vendor: VendorId; readonly buyback: readonly ItemInstance[] }
+export interface ShopView { readonly npc: number; readonly vendor: VendorId; readonly buyback: readonly ItemInstance[]; /** What they ask, against the usual. */ readonly rate: number }
 
 /** What lies in my storehouse. A new object after every change. */
 export interface BankView { readonly items: readonly ItemInstance[]; readonly size: number }
@@ -67,6 +67,10 @@ export interface TownsView {
   /** What I have taken off their notice boards. */
   readonly work: readonly WireTask[];
 }
+
+/** The Host's holds: all of them, as they are now, and the war parties on the road. */
+export interface HoldNow extends WireHold { /** Client ms at which `ago` was true. */ at: number }
+export interface WarView { readonly holds: ReadonlyMap<string, HoldNow>; readonly marches: readonly WireMarch[]; /** Client ms of the last word about them. */ readonly marchesAt: number }
 
 export interface ClientState {
   readonly connected: boolean;
@@ -112,6 +116,7 @@ export interface ClientState {
   /** Waystones of the continent I have touched, by site id. */
   readonly ways: ReadonlySet<string>;
   readonly towns: TownsView;
+  readonly war: WarView;
   /** Id of the settlement I am in: between its houses, not only in its country. Sticky at the edge. */
   readonly town: string | null;
   /** null while no merchant is serving me. */
@@ -244,6 +249,10 @@ export type ClientEvent =
   /** state.ways has been replaced. `open`: I am asking a waystone to take me somewhere. */
   /** state.towns has been replaced. `from`: the stage it had, null when I hear of it for the first time; `to` 0: it is gone. */
   | { e: 'local:towns'; changes: readonly { id: string; from: number | null; to: number }[] }
+  /** state.war.holds has been replaced. `from`: who had it before; the same as now if only its strength has changed. */
+  | { e: 'local:war'; changes: readonly { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] }
+  /** state.war.marches has been replaced. */
+  | { e: 'local:marches' }
   /** state.towns.book has been replaced. `page`: I have asked for it, so open it there. */
   | { e: 'local:townbook'; page: 'town' | 'work' | null }
   /** state.towns.work has been replaced. */

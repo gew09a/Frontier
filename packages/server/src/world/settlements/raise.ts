@@ -1,5 +1,6 @@
 import { performance } from 'node:perf_hooks';
 import { fitBuildings, isPlanned, layoutKey, layoutWithin, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
+import { holdOfSite } from '@frontier/shared';
 import { buildOn } from '../../sim/building.ts';
 import { stir } from '../../sim/regions.ts';
 import { setSafe, type SafeCircle } from '../../sim/safe.ts';
@@ -23,6 +24,8 @@ export function raiseTowns(w: Towns): void {
   const { zone } = w;
   let next: Town | null = null, best = Infinity, ahead: Town | null = null, bestAhead = Infinity;
   for (const t of w.all.values()) {
+    // Nobody puts up a post where the Host has a camp, or has just had one.
+    if (t.s.stage === 0 && t.layout === null && holdOfSite(t.s.id)) continue;
     if (t.builtKey === layoutKey(t.s)) { if (t.layout && t.folkKey !== folkKey(t)) { t.folkKey = folkKey(t); stir(zone, t.layout.plan.centre.x, t.layout.plan.centre.z, t.layout.radius + 20); } continue; }
     let d = Infinity;
     for (const p of zone.players.values()) d = Math.min(d, Math.hypot(p.move.x - t.s.x, p.move.z - t.s.z));

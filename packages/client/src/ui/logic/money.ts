@@ -1,5 +1,5 @@
 import {
-  coinText, GOODS, GOOD_IDS, GOOD_STACK, INVENTORY_SIZE, itemPrice, itemWorth, RARITIES, vendorGear, VENDORS,
+  askedAt, coinText, GOODS, GOOD_IDS, GOOD_STACK, INVENTORY_SIZE, itemPrice, itemWorth, RARITIES, vendorGear, VENDORS,
   type ClassId, type GoodDef, type Goods, type InventoryState, type ItemInstance, type VendorId,
 } from '@frontier/shared';
 import type { Verdict } from './gear.ts';
@@ -11,9 +11,9 @@ export type Ware =
 
 const tier = (i: ItemInstance): number => i.ilvl * 10 + RARITIES.indexOf(i.rarity);
 /** Food and draughts first, then gear by its level. */
-export function waresOf(v: VendorId, c: ClassId): Ware[] {
-  const goods = VENDORS[v].goods.flatMap((id): Ware[] => { const def = GOODS[id]; return def ? [{ t: 'good', id, price: def.price, def }] : []; });
-  const gear = vendorGear(v, c).map((item): Ware => ({ t: 'gear', id: item.uid, price: itemPrice(item), item }));
+export function waresOf(v: VendorId, c: ClassId, rate = 1): Ware[] {
+  const goods = VENDORS[v].goods.flatMap((id): Ware[] => { const def = GOODS[id]; return def ? [{ t: 'good', id, price: askedAt(def.price, rate), def }] : []; });
+  const gear = vendorGear(v, c).map((item): Ware => ({ t: 'gear', id: item.uid, price: askedAt(itemPrice(item), rate), item }));
   // By what they are for, and the cheap before the dear within that.
   return [...goods, ...gear.sort((a, b) => (a.t === 'gear' && b.t === 'gear' ? tier(a.item) - tier(b.item) : 0) || a.price - b.price)];
 }

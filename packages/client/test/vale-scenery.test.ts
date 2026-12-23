@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
   AREAS, BRIARVALE, FOOTPRINTS, LAKE, QUARRY, TOWN, VALE_FIELD, VALE_STRUCTURES, WATER_Y, lakeAt, valeHeight, valeRoadDistance, valeScatter, type ScatterKind, type StructureKind,
-  PLACE_FOOTPRINTS,
+  HOST_FOOTPRINTS, PLACE_FOOTPRINTS,
 } from '@frontier/shared';
 import { groundTypeIn } from '../src/render/env/frontier/ground.ts';
 import { kitSteps } from '../src/render/env/frontier/batch.ts';
@@ -49,7 +49,7 @@ describe('the building kit', () => {
     for (const k of VALE_ONLY) {
       const f = FOOTPRINTS[k];
       // The continent's places are measured in places.test.ts, where their rubble is.
-      if (f.k === 'none' || f.k === 'gate' || k in PLACE_FOOTPRINTS || k === 'crane') continue; // A crane's jib is four metres up.
+      if (f.k === 'none' || f.k === 'gate' || k in PLACE_FOOTPRINTS || k in HOST_FOOTPRINTS || k === 'crane') continue; // A crane's jib is four metres up.
       for (let v = 0; v < KIT[k].variants; v++) {
         const m = reach(propGeometry(KIT[k].build(v, 0))), name = `${k}:${v}`;
         if (f.k === 'box') {

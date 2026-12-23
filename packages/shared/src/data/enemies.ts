@@ -4,8 +4,9 @@ import { REALM_ABILITIES } from '../realm/abilities.ts';
 import { BOOKS } from '../realm/books.ts';
 import type { RealmId } from '../realm/ids.ts';
 import { VALE_ENEMIES, VALE_ENEMY_ABILITIES, type ValeEnemyId } from './valeEnemies.ts';
+import { HOST_ABILITIES, HOST_ENEMIES, type HostId } from '../war/people.ts';
 
-export type EnemyId = 'skirmisher' | 'cultist' | 'brute' | 'champion' | 'cinderling' | 'commander' | 'worldboss' | ValeEnemyId | AbbeyEnemyId | RealmId;
+export type EnemyId = 'skirmisher' | 'cultist' | 'brute' | 'champion' | 'cinderling' | 'commander' | 'worldboss' | ValeEnemyId | AbbeyEnemyId | RealmId | HostId;
 
 export interface EnemyDef {
   id: EnemyId;
@@ -98,6 +99,7 @@ const abilityList: EnemyAbilityDef[] = [
 
 export const ENEMY_ABILITIES: Readonly<Record<string, EnemyAbilityDef>> = Object.fromEntries([
   ...abilityList, ...VALE_ENEMY_ABILITIES, ...ABBEY_ABILITIES, ...Object.entries(REALM_ABILITIES).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' })), ...BOOKS.flatMap((b) => Object.values(b.abilities)),
+  ...HOST_ABILITIES,
 ].map((a) => [a.id, a]));
 
 export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
@@ -139,4 +141,5 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
   ...VALE_ENEMIES,
   ...ABBEY_ENEMIES,
   ...Object.assign({}, ...BOOKS.map((b) => b.enemies)) as Record<RealmId, EnemyDef>,
+  ...HOST_ENEMIES,
 };

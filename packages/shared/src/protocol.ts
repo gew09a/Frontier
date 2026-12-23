@@ -15,6 +15,7 @@ import type { Look, PersonId, Service } from './vale/people.ts';
 import type { ThingId } from './vale/things.ts';
 import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
 import type { CivicClientMsg, CivicDevCommand, CivicServerMsg } from './protocol/cities.ts';
+import type { WarDevCommand, WarServerMsg } from './protocol/war.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
 import type { TalentClientMsg, TalentDevCommand, TalentEvent, TalentSelf } from './protocol/talents.ts';
 
@@ -70,6 +71,7 @@ export type DevCommand =
   | PartyDevCommand
   | WorldDevCommand
   | CivicDevCommand
+  | WarDevCommand
   | { k: 'scene'; id: SceneId }
   | { k: 'teleport'; x: number; z: number }
   | { k: 'level'; level: number }
@@ -342,7 +344,7 @@ export type ServerMsg =
   /** Somebody with a name answers. The client closes the dialog by itself when one walks away. */
   | { t: 'talk'; npc: number; who: PersonId; text: string; tales: TaleOffer[]; services: Service[] }
   /** A merchant's counter. Stock and prices are shared data (VENDORS, vendorGear). null = closed (walked away). */
-  | { t: 'shop'; npc: number; vendor: VendorId | null; /** Sold a moment ago, newest first; costs what was paid for it. */ buyback: ItemInstance[] }
+  | { t: 'shop'; npc: number; vendor: VendorId | null; /** What they ask, against the usual; left out: the usual. Things sold a moment ago are not part of it. */ rate?: number; /** Sold a moment ago, newest first; costs what was paid for it. */ buyback: ItemInstance[] }
   /** Lessons are shared data (LESSONS), what is known is in `self`. */
   | { t: 'trainer'; npc: number; open: boolean }
   /** Places seen so far. On joining, and when one is added. */
@@ -352,6 +354,7 @@ export type ServerMsg =
   /** Answer to interacting with a quest giver. */
   | { t: 'offers'; npc: number; node: NodeId; quests: QuestOffer[] }
   | PartyServerMsg
+  | WarServerMsg
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { t: 'error'; code: string; message: string }

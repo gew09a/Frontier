@@ -18,6 +18,7 @@ import { siegesFor, wholeWar } from '../world/siegeWire.ts';
 import { forgetTold } from '../world/questLog.ts';
 import { forgetTales } from '../world/vale/tales.ts';
 import { forgetTowns } from '../world/settlements/run.ts';
+import { forgetWar } from '../world/war/run.ts';
 import { applyIntent } from './intents.ts';
 import { createDelayLine, type DelayLine } from './latency.ts';
 import { buildSnapshot, collectEvents, createView, primeView, resetView, type ClientView } from './snapshots.ts';
@@ -186,6 +187,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     forgetParty(player);
     zone.dungeon?.forget(player);
     forgetTowns(player);
+    forgetWar(player);
     send(s, {
       t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), tick: zone.tick,
       self: player.self, you: player.wire, inv: player.inv, dev: opts.devCommands, ephemeral: persistence === null,

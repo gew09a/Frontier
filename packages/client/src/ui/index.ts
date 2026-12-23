@@ -30,6 +30,7 @@ import './css/aldermark.css';
 import './css/landMap.css';
 import './css/cities.css';
 import './css/log.css';
+import './css/war.css';
 import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
@@ -73,6 +74,7 @@ import { createToaster } from './parts/toaster.ts';
 import { createTopStack } from './parts/topStack.ts';
 import { createTips } from './parts/tooltip.ts';
 import { createTownSign } from './parts/townSign.ts';
+import { createWarSign } from './windows/warSign.ts';
 import { createTownWork } from './parts/townWork.ts';
 import { createTracker } from './parts/tracker.ts';
 import { createXpBar } from './parts/xpBar.ts';
@@ -165,11 +167,11 @@ export const createHud: CreateModule = (g): GameModule => {
   const toBar = createBarDrag(layers.over, () => size.scale, (held, to) => { if (to !== null || held.from !== null) g.intents.setBar(moved(g.state.bar, held.entry, held.from ?? (g.state.bar.includes(held.entry) ? g.state.bar.indexOf(held.entry) : null), to)); }, tips.hide);
   const eating = createEating(ui), bar = div('hb', layers.dock), hotbar = createHotbar(ui, bar, interrupt, toBar, eating);
   const sight = createSight(g.state);
-  const townSign = createTownSign(ui, signAt, stack, announcer);
+  const townSign = createTownSign(ui, signAt, stack, announcer), warSign = createWarSign(ui, signAt, stack, announcer);
   const parts: Part[] = [
     interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id, sight), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, createXpBar(ui), createCastBar(ui),
-    createPrompt(ui), announcer, compass, boss, siege, sign, townSign, createAreaSign(ui, signAt, stack, announcer, () => townSign.shown), createMinimap(ui, corner, tracking, openMap, sight), createHalls(ui, corner), createTracker(ui, questList, tracking), createTownWork(ui, questList, town.open), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
+    createPrompt(ui), announcer, compass, boss, siege, sign, townSign, warSign, createAreaSign(ui, signAt, stack, announcer, () => townSign.shown || warSign.shown), createMinimap(ui, corner, tracking, openMap, sight), createHalls(ui, corner), createTracker(ui, questList, tracking), createTownWork(ui, questList, town.open), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
     createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, folk, town, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createMenu(ui, openMap, town.open),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
