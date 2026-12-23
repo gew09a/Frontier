@@ -45,18 +45,23 @@ function worth(a: Arena, s: SimPlayer, e: Entity, def: Ability, foes: number): n
 const isReady = (a: Arena, s: SimPlayer, def: Ability): boolean => (s.p.self.cds[def.id] ?? 0) <= a.now + 40 && s.p.self.res >= def.cost && (!def.needsPet || s.p.self.pet !== null) && !(def.cooldownMs > 0 && s.p.casting?.def.id === def.id);
 export const inHand = (s: SimPlayer, id: string): Ability | null => (s.p.build.known[id] ? resolveAbility(id, s.p.build, empowering(id, s.p.activeAuras.map((x) => x.def.id))) : null);
 
-/** One decision per tick. `foes`: how many stand close together. */
-export function playGreedy(a: Arena, s: SimPlayer, e: EnemyEntity, foes = 1): void {
+/** Nobody spends what they have once a minute on a boar, and nobody presses the next key in the very moment it opens. */
+export interface Habits { /** Longest cooldown they do not think twice about. */ spendMs: number; reactionMs: number }
+export const EVERYDAY: Habits = { spendMs: 30_000, reactionMs: 350 };
+
+/** One decision per tick. `foes`: how many stand close together. Without `habits`: flawless, and everything at once. */
+export function playGreedy(a: Arena, s: SimPlayer, e: EnemyEntity, foes = 1, habits?: Habits): void {
   if (s.p.state === 'dead') return;
   s.face(e.id);
   if (!s.p.self.auto || s.p.target !== e.id) s.attack(e.id);
   if (s.p.queued) return;
+  if (habits && Math.max(s.p.self.gcdEnd, s.p.casting?.end ?? 0) + habits.reactionMs > a.now) return;
   const near = gap(s, e), busy = s.p.casting !== null;
   let best: Ability | null = null, most = 0;
   for (const d of abilitiesForClass(s.p.classId)) {
     if (NOT_NOW.has(d.id) || (d.id === 'clear_mind' && s.p.self.res > s.p.self.mres * 0.45)) continue;
     const def = inHand(s, d.id);
-    if (!def || !isReady(a, s, def) || (def.range > 0 && near > def.range - 0.5) || (def.area.k === 'aroundSelf' && !def.allies && near > def.area.r - 0.3) || (def.area.k === 'frontCone' && near > def.area.r - 0.3)) continue;
+    if (!def || (habits && def.cooldownMs > habits.spendMs) || !isReady(a, s, def) || (def.range > 0 && near > def.range - 0.5) || (def.area.k === 'aroundSelf' && !def.allies && near > def.area.r - 0.3) || (def.area.k === 'frontCone' && near > def.area.r - 0.3)) continue;
     // Boons that would run out unused wait for what they are for.
     if (BOONS.has(def.id)) { if (busy || (def.gcd && !open(a, s)) || (def.id === 'mark_prey' && isIn(e, 'marked'))) continue; if (def.id === 'red_work' && s.p.self.res < 20) continue; press(s, def, e); return; }
     if (!def.gcd) { const w = worth(a, s, e, def, foes); if (w > 0 && !busy) { press(s, def, e); return; } continue; }

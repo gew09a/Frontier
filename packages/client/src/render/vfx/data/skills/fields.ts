@@ -38,7 +38,7 @@ export const FIELD_FX: Readonly<Record<string, FieldFx>> = {
   pyre: {
     ramp: 'fire', mark: { style: 'scorch', stage: 1.9, p1: 0, alpha: 0.95 }, edge: { ramp: 'fire', stage: 0.7 },
     stir: [
-      { rate: 58, spec: { shape: 'flame', n: 1, ramp: 'fire', stage: [0.2, 3.6], glow: 1, life: [420, 820], size: [0.26, 0.6], long: 2, tipFirst: true, from: { k: 'disc', r: 0.92, y: 0.05 }, out: [0, 0.3], up: [1.6, 4], drag: 0.8 } },
+      { rate: 74, spec: { shape: 'flame', n: 1, ramp: 'fire', stage: [0.2, 3.6], glow: 1, life: [460, 900], size: [0.34, 0.78], long: 2, tipFirst: true, from: { k: 'disc', r: 0.92, y: 0.05 }, out: [0, 0.3], up: [1.6, 4], drag: 0.8 } },
       { rate: 16, spec: { shape: 'shard', n: 1, ramp: 'ember', stage: [0, 3], glow: 1, life: [700, 1300], size: [0.04, 0.08], long: 2, from: { k: 'disc', r: 0.9, y: 0.3 }, out: [0.1, 0.7], up: [2, 5], gravity: -1, drag: 0.6 } },
       { rate: 6, spec: { shape: 'puff', n: 1, ramp: 'soot', stage: [1.4, 4], life: [900, 1500], size: [0.4, 0.8], curve: 'puff', from: { k: 'disc', r: 0.7, y: 1.4 }, out: [0.1, 0.4], up: [1.4, 2.6], drag: 0.5, align: 'tumble', spin: [0.4, 1.4] } },
     ],
