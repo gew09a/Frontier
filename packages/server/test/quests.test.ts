@@ -1,4 +1,4 @@
-import { CARRY_SPEED, FRONTIER, INVENTORY_SIZE, MAX_ACTIVE_QUESTS, NODES, PLAYER_SPEED, QUEST_COOLDOWN_MS, SANDBOX, nodePoints, rollItem, type NodeId, type QuestOffer, type ServerMsg, type WireQuest } from '@frontier/shared';
+import { CARRY_SPEED, FRONTIER, INVENTORY_SIZE, MAX_ACTIVE_QUESTS, NODES, PLAYER_SPEED, QUEST_COOLDOWN_MS, SANDBOX, canEquip, nodePoints, rollItem, type NodeId, type QuestOffer, type ServerMsg, type WireQuest } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { setNode } from '../src/dev/worldCommands.ts';
 import { damage } from '../src/sim/combat/damage.ts';
@@ -132,7 +132,7 @@ describe('taking and handing in', () => {
     a.run(50);
     expect(s.p.quests.active).toEqual([]);
     expect(s.p.inv.bag).toHaveLength(INVENTORY_SIZE);
-    expect(['sword', 'plate', 'charm', 'ember']).toContain(s.p.inv.bag.at(-1)!.base);
+    expect(canEquip(s.p.inv.bag.at(-1)!, s.p.classId)).toBe(true);
     expect(a.world.living!.states.dawnhold.xp).toBe(120);
   });
 });

@@ -27,7 +27,7 @@ export function duel(classId: ClassId, enemy: EnemyId, skill: Skill, runs = 40, 
     const e = a.enemy(enemy);
     const s = a.join(classId, 0, distance);
     if (level) {
-      dress(s.p, level);
+      dress(s.p, level, 'damage', seed);
       setLevel(a.zone, s.p, level);
     }
     const role: Role = { target: () => (e.state === 'dead' ? null : e) };
@@ -44,9 +44,9 @@ export function duel(classId: ClassId, enemy: EnemyId, skill: Skill, runs = 40, 
   return { kills: seconds.length / runs, seconds: mean(seconds), hpLeft: mean(hp.filter((h) => h > 0)), worstHp: Math.min(...hp) };
 }
 
-/** What someone of that level would typically wear: uncommon things of their own level in every place, picked without much of a plan. */
-export function dress(p: PlayerEntity, level: number, role: GearRole = 'damage'): void {
-  p.inv = { ...p.inv, gear: fullSet(p.classId, level, 'uncommon', mulberry32(hashString(`${p.classId}:${level}:${role}`)), (place) => place, { role }) };
+/** What someone of that level would typically wear: uncommon things of their own level in every place, picked without much of a plan. `draw`: another outfit of the same kind, so that a lab measures gear and not one lucky set. */
+export function dress(p: PlayerEntity, level: number, role: GearRole = 'damage', draw = 0): void {
+  p.inv = { ...p.inv, gear: fullSet(p.classId, level, 'uncommon', mulberry32(hashString(`${p.classId}:${level}:${role}:${draw}`)), (place) => place, { role }) };
 }
 
 export interface Raid { wins: number; seconds: number; deaths: number }
@@ -67,7 +67,7 @@ export function raid(skill: Skill, runs = 30, { boss: id = 'champion', level, pa
     const a = createArena(emptyField([{ enemy: id, x: 0, z: 0, roam: 0, respawnMs: 1e9, ...(level ? { level } : {}) }]), seed);
     const boss = a.enemy(id);
     const party = classes.map((c, i) => a.join(c, i === 0 ? 0 : (i % 2 ? 1 : -1) * (3 + i), i === 0 ? 6 : 17));
-    if (level) for (const s of party) { dress(s.p, level); setLevel(a.zone, s.p, level); }
+    if (level) for (const s of party) { dress(s.p, level, 'damage', seed); setLevel(a.zone, s.p, level); }
     // Adds first, then the boss. The tank stays on the boss.
     const add = () => [...a.zone.enemies.values()].find((e) => e.summoner === boss.id && e.state !== 'dead') ?? null;
     const bossUp = () => (boss.state === 'dead' ? null : boss);
