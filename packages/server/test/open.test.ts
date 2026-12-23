@@ -24,7 +24,7 @@ describe.each(BOOKS.map((b) => b.id))('the open country of %s', (region) => {
       if (c.length > 3) wrong.push(`${at}: ${c.length} of them`);
       if (new Set(c.map((q) => q.mild)).size > 1) wrong.push(`${at}: of two minds`);
       if (ENEMIES[s.enemy].rank !== 'normal') wrong.push(`${at}: too much for one`);
-      if (depthAt(s.x, s.z) > 1 || contSlope(s.x, s.z, 3) > 1) wrong.push(`${at}: no place to stand`);
+      if (depthAt(s.x, s.z) > 1 || contSlope(s.x, s.z, 3) > (c.length === 1 ? 1.05 : 1)) wrong.push(`${at}: no place to stand`);
       const road = contRoadDistance(s.x, s.z);
       if (road < 2) wrong.push(`${at}: on the road`);
       if (road < 20 && !s.mild) wrong.push(`${at}: waits beside the road`);

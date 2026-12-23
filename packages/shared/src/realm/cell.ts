@@ -10,7 +10,7 @@ import type { Pack } from './author.ts';
 import { BOOKS } from './books.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
 import type { Door } from './hubs.ts';
-import { openIn } from './open.ts';
+import { grazes, openIn } from './open.ts';
 import { reachIn } from './outline.ts';
 import { cellKey, cellOf, planOf, type Clearing, type Place, type PlacedThing, type RealmSpawn, type RegionPlan, type SafeSpot } from './plan.ts';
 
@@ -132,7 +132,7 @@ export function levelAt(plan: RegionPlan, area: Place | null, x: number, z: numb
   return band ? Math.min(band[1], band[0] + Math.floor(Math.max(0, Math.min(0.999, deep * 1.15 + (roll - 0.5) * 0.5)) * (band[1] - band[0] + 1))) : wildLevelOf(plan, x, z, roll);
 }
 
-interface Standing extends Spot { who: Pack; level: number; roam: number; area: Place | null; region: RegionId }
+interface Standing extends Spot { mild: boolean; who: Pack; level: number; roam: number; area: Place | null; region: RegionId }
 /** Whether anybody stands at this spot, and who. Asks only about the spot itself, so a neighbour can ask as well. */
 function whoAt(gx: number, gz: number): Standing | null {
   const p = at(gx, gz), region = regionAt(p.x, p.z), plan = region && planOf(region);
@@ -150,7 +150,9 @@ function whoAt(gx: number, gz: number): Standing | null {
   if (!who) return null;
   const level = levelAt(plan, area, p.x, p.z, luck(gx, gz, 5), who.levels);
   // Nobody is met before their time: a kind that begins at level nine is never eight.
-  return { ...p, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
+  // Whoever only wants to pass is chased by those who live off others, and by packs of them: hardly by a ram, and by every second loner.
+  const mild = luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : who.who.length === 1 ? 0.5 : 0.15);
+  return { ...p, mild, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
 /** Two groups closer than this would become one fight. */
 const APART = 17;
@@ -168,7 +170,7 @@ function wildIn(cx: number, cz: number): RealmSpawn[] {
     const camp = 100_000 + (hashString(`${gx} ${gz}`) % 1_000_000_000), turn = luck(gx, gz, 7) * Math.PI * 2, n = me.who.who.length;
     me.who.who.forEach((enemy, i) => {
       const a = turn + (i / n) * Math.PI * 2, full = n === 1 ? 0 : 1.7 + n * 0.25, d = full > 0 && !dry(me.x + Math.sin(a) * full, me.z + Math.cos(a) * full) ? full * 0.35 : full;
-      out.push({ enemy, x: me.x + Math.sin(a) * d, z: me.z + Math.cos(a) * d, level: me.level, roam: me.roam, camp, area: me.area?.row.id ?? null });
+      out.push({ enemy, x: me.x + Math.sin(a) * d, z: me.z + Math.cos(a) * d, level: me.level, roam: me.roam, camp, area: me.area?.row.id ?? null, ...(me.mild ? { mild: true } : {}) });
     });
   }
   return out;
