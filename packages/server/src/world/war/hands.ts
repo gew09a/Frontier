@@ -110,6 +110,6 @@ export function runHoldFolk(zone: Zone): void {
     if (!e.hold || (e.hold.job !== 'guard' && e.hold.job !== 'warden') || zone.now < e.nextSwingAt) continue;
     const s = w.holds.get(e.hold.hold)?.s.strength ?? 1;
     // They are farmers with crossbows. Two of them hold up a party; they do not beat it.
-    watch(zone, e, 6, 0.3 + 0.17 * s);
+    watch(zone, e, 6, 0.17 + 0.13 * s);
   }
 }

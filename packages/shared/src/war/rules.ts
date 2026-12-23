@@ -8,7 +8,7 @@ export interface KindRules {
   a: string;
   /** Its share in the grip on a country. */
   weight: number;
-  /** Kills in and around it until the fire can be put out. An elite counts twice, its captain three times. */
+  /** Kills in and around it until the fire can be put out. An elite and its captain count twice. */
   need: number;
   /** Minutes until somebody comes to take it back, if everything behind it is as it should be. */
   back: number;
@@ -32,7 +32,7 @@ export const LOADS: Readonly<Record<NonNullable<HoldDef['trade']>, string>> = { 
 
 export type OwnerOf = (id: HoldId) => HoldOwner;
 /** Kills against `held`: how far one of them brings it. */
-export const weaken = (kind: HoldKind, held: number, by: 'normal' | 'elite' | 'captain'): number => Math.min(1, held + (by === 'captain' ? 3 : by === 'elite' ? 2 : 1) / HOLD_RULES[kind].need);
+export const weaken = (kind: HoldKind, held: number, by: 'normal' | 'elite' | 'captain'): number => Math.min(1, held + (by === 'normal' ? 1 : 2) / HOLD_RULES[kind].need);
 /** From here on the fire can be put out, once its captain is down. Nobody has to hunt for the last sentry. */
 export const FIRE_FROM = 0.6;
 /** Left alone, they pull themselves together again: this much a minute, after so many minutes without a fight. */

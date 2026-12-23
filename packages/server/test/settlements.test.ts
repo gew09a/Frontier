@@ -29,6 +29,8 @@ interface Game { world: World; zone: Zone; w: Towns; saves: { change: TownChange
 function game(snapshot: Parameters<typeof createWorld>[3] = {}): Game {
   const saves: Game['saves'] = [], store = { load: () => Promise.resolve(null), save: () => {}, count: () => {}, saveTowns: (change: TownChange, characters: readonly string[] = []) => { saves.push({ change, characters }); } };
   const world = createWorld([FRONTIER, CONTINENT], 7, 0, { start: 'continent', store, ...snapshot }), zone = world.zones.get('continent')!;
+  // Every founding site has a camp of the Host on it (war.test.ts). Here they have left already, and are not coming back.
+  for (const h of zone.war!.holds.values()) if (h.def.site) { h.s = { owner: 'free', strength: 1, since: 0, held: 0 }; h.backAt = null; }
   let now = 0;
   return {
     world, zone, w: zone.towns!, saves,
