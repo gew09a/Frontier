@@ -1,36 +1,49 @@
 import type { ClassId } from '../data/types.ts';
 import type { VendorId } from '../data/vendors.ts';
+import type { RealmId, TaleId } from '../realm/ids.ts';
+import type { PlaceId } from '../realm/tale.ts';
 import { AREAS, TOWN, type AreaId } from './terrain.ts';
 
 /** Who lives in Briarvale. Quests refer to people by these ids (see data/tales.ts). */
-export type PersonId =
+export type ValePersonId =
   | 'alda' | 'hobb' | 'ysolde' | 'quillon' | 'tamsin' | 'borin' | 'greta' | 'posy' | 'nell' | 'wren' | 'pip'
   | 'odo' | 'marta' | 'jory' | 'hesk' | 'dunn' | 'elsbeth' | 'vane' | 'cassian' | 'silas' | 'bram';
+/** Everybody with a name, the people of the regions included (see realm/tables.ts). */
+export type PersonId = ValePersonId | RealmId;
 
-export type Service = 'trade' | 'train' | 'rest' | /** The coach to Dawnhold. */ 'travel' | /** Straight to a dungeon: only on servers that take dev commands. */ 'delve';
+export type Service = 'trade' | 'train' | 'rest' | /** The coach. */ 'travel' | /** Straight to a dungeon: only on servers that take dev commands. */ 'delve' | /** Somebody who has to be taken somewhere: go now. */ 'lead';
 /** Body to draw. The client knows these ids; see render/characters. */
 export type Look =
   | 'folk_reeve' | 'folk_sergeant' | 'folk_knight' | 'folk_magister' | 'folk_huntress' | 'folk_smith' | 'folk_armorer' | 'folk_innkeeper' | 'folk_grocer' | 'folk_priestess' | 'folk_child'
-  | 'folk_farmer' | 'folk_farmwife' | 'folk_trapper' | 'folk_fisher' | 'folk_miner' | 'folk_warden' | 'folk_corporal' | 'folk_monk' | 'folk_peddler' | 'folk_carter';
+  | 'folk_farmer' | 'folk_farmwife' | 'folk_trapper' | 'folk_fisher' | 'folk_miner' | 'folk_warden' | 'folk_corporal' | 'folk_monk' | 'folk_peddler' | 'folk_carter'
+  /** Whatever else the registry knows. */
+  | (string & {});
 
 export interface PersonDef {
   id: PersonId;
   name: string;
   title: string;
   look: Look;
-  area: AreaId;
-  x: number; z: number; yaw: number;
+  area: PlaceId;
+  /** Worked out from the land when it is first asked for, outside Briarvale. */
+  readonly x: number; readonly z: number; readonly yaw: number;
   vendor?: VendorId;
-  trainer?: ClassId;
+  trainer?: ClassId | 'all';
   inn?: boolean;
   coach?: boolean;
+  /** Coaches between all the stables one has been to. */
+  stable?: boolean;
+  /** Work is posted here; nobody talks. */
+  board?: boolean;
   /** Said when there is no quest to talk about; one of them each time. */
   lines: readonly string[];
+  /** What they say instead once a quest is done. The last of these that is done counts. */
+  after?: readonly { tale: TaleId; lines: readonly string[] }[];
 }
 
 const NORTH = Math.PI, EAST = Math.PI / 2, SOUTH = 0;
 const list: PersonDef[] = [];
-const person = (id: PersonId, name: string, title: string, look: Look, area: AreaId, dx: number, dz: number, yaw: number, extra: Pick<PersonDef, 'vendor' | 'trainer' | 'inn' | 'coach'>, ...lines: string[]): void => {
+const person = (id: ValePersonId, name: string, title: string, look: Look, area: AreaId, dx: number, dz: number, yaw: number, extra: Pick<PersonDef, 'vendor' | 'trainer' | 'inn' | 'coach'>, ...lines: string[]): void => {
   const c = area === 'larkwell' ? TOWN : AREAS[area];
   list.push({ id, name, title, look, area, x: c.x + dx, z: c.z + dz, yaw, ...extra, lines });
 };
@@ -60,9 +73,10 @@ person('cassian', 'Brother Cassian', 'Keeper of the Barrows', 'folk_monk', 'barr
 person('bram', 'Carter Bram', 'The Dawnhold Coach', 'folk_carter', 'dawnroad', 288 - AREAS.dawnroad.x + 3.4, 140 - AREAS.dawnroad.z + 3.4, -2.4, { coach: true }, 'Dawnhold and back, twice a week, if the road\'s still there. I don\'t take the horses past the third milestone after dark.');
 void SOUTH;
 
-export const PEOPLE: Readonly<Record<PersonId, PersonDef>> = Object.fromEntries(list.map((p) => [p.id, p])) as Record<PersonId, PersonDef>;
-export const PERSON_IDS = list.map((p) => p.id);
-export const trainerOf = (c: ClassId): PersonId => list.find((p) => p.trainer === c)!.id;
+export const VALE_PEOPLE: Readonly<Record<ValePersonId, PersonDef>> = Object.fromEntries(list.map((p) => [p.id, p])) as Record<ValePersonId, PersonDef>;
+export const VALE_PERSON_IDS = list.map((p) => p.id as ValePersonId);
+/** Who teaches this class in Larkwell. */
+export const trainerOf = (c: ClassId): ValePersonId => VALE_PERSON_IDS.find((id) => VALE_PEOPLE[id].trainer === c)!;
 
 /** Watchmen at the gates, looking out. They shoot whatever chases somebody home. */
 export const VALE_GUARDS: readonly { x: number; z: number; yaw: number }[] = [

@@ -3,13 +3,14 @@ import type { ClientEntity } from '../../contracts.ts';
 import type { Fake } from './fake.ts';
 import { FRONTIER_SCENES } from './frontierScenes.ts';
 import { PARTY_SCENES } from './partyScenes.ts';
+import { LAND_SCENES } from './landScenes.ts';
 import { GEAR_SCENES } from './gearScenes.ts';
 import { SIEGE_SCENES } from './siegeScenes.ts';
 import { TALENT_SCENES } from './talentScenes.ts';
 import { VALE_SCENES } from './valeScenes.ts';
 
 /** `at` runs a step a while after mounting; `freeze` is when the picture should be taken. */
-export interface Scene { ash?: number; freeze: number; run(f: Fake, at: (ms: number, fn: () => void) => void, open: (code: string) => void): void }
+export interface Scene { ash?: number; freeze: number; /** Wait for this before it begins, and with the picture until that is true. */ before?: () => Promise<unknown>; done?: () => boolean; run(f: Fake, at: (ms: number, fn: () => void) => void, open: (code: string) => void): void }
 
 const fight = (e: ClientEntity, on: ClientEntity, hp = 1) => { e.state = 'combat'; e.target = on.id; e.hp = Math.round(e.maxHp * hp); return e; };
 const hit = (f: Fake, dst: ClientEntity, amt: number, o: Partial<Extract<GameEvent, { e: 'dmg' }>> = {}, src = f.state.me) =>
@@ -25,6 +26,7 @@ const gearUp = (f: Fake) => {
 
 export const SCENES: Record<string, Scene> = {
   ...FRONTIER_SCENES,
+  ...LAND_SCENES,
   ...SIEGE_SCENES,
   ...VALE_SCENES,
   ...PARTY_SCENES,

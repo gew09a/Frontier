@@ -159,7 +159,7 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
     for (let i = 0; i < 10; i++) {
       const t = i * 0.6283 + 0.3 + e.id, sx = Math.sin(t), sz = Math.cos(t);
       dir.set(-sx * 0.75, 1, -sz * 0.75).normalize(); q.setFromUnitVectors(FWD, dir);
-      fx.solids.put('crystal', e.x + sx * 0.46 * s, e.y + 0.03, e.z + sz * 0.46 * s, q, 0.09 * s, 0.09 * s, 0.42 * s * g, STEEL, 1.4 + (i % 2) * 0.5, 0.05);
+      fx.solids.put('crystal', e.x + sx * 0.46 * s, e.y + 0.03, e.z + sz * 0.46 * s, q, 0.13 * s, 0.13 * s, 0.62 * s * g, STEEL, 1.4 + (i % 2) * 0.5, 0.05);
     }
     q.identity();
     fx.arcs.put(e.x, e.y + 0.07, e.z, q, 0.52 * s, 0.09 * s, 0, Math.PI * 2, STEEL, 2.4, 0, 0, ArcStyle.ring, 1);
@@ -178,7 +178,7 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
     for (let i = 0; i < 11; i++) {
       const t = i * 2.39996 + e.id, up = ((i * 7) % 11) / 11, r = (0.52 - 0.2 * up) * s;
       dir.set(Math.sin(t) * 0.4, 1, Math.cos(t) * 0.4).normalize(); q.setFromUnitVectors(FWD, dir);
-      fx.solids.put('crystal', e.x + Math.sin(t) * r, e.y - 0.05 + up * h * 0.55, e.z + Math.cos(t) * r, q, 0.26 * s, 0.26 * s, (0.62 + 0.3 * (i % 3)) * s * g, FROST, 0.2 + (i % 3) * 0.45, 0.2);
+      fx.solids.put('crystal', e.x + Math.sin(t) * r, e.y - 0.05 + up * h * 0.55, e.z + Math.cos(t) * r, q, 0.4 * s, 0.4 * s, (0.95 + 0.42 * (i % 3)) * s * g, FROST, 0.2 + (i % 3) * 0.45, 0.2);
     }
   };
 
@@ -187,7 +187,7 @@ export function createAuraLoops(ctx: GameContext, fx: Stage, place: Place, rng: 
     if (!place.anchor(e.id, 'head', head)) return;
     const s = Math.max(1, place.radius(e) * 1.3), g = grip(a, now);
     q.identity();
-    for (let i = 0; i < 3; i++) { const t = time * 0.9 + i * 2.0944; fx.arcs.put(head.x + Math.sin(t) * 0.42 * s, head.y + 0.45 * s + 0.06 * Math.sin(time * 1.6 + i), head.z + Math.cos(t) * 0.42 * s, q, 0.13 * s * g, 0.07 * s * g, t, t + 3.6, RAMP_ID.arcane, 0.4 + 0.5 * i, 0, 0, ArcStyle.crescent, i); }
+    for (let i = 0; i < 3; i++) { const t = time * 0.9 + i * 2.0944; fx.arcs.put(head.x + Math.sin(t) * 0.42 * s, head.y + 0.45 * s + 0.06 * Math.sin(time * 1.6 + i), head.z + Math.cos(t) * 0.42 * s, q, 0.24 * s * g, 0.12 * s * g, t, t + 3.6, RAMP_ID.arcane, 0.4 + 0.5 * i, 0, 0, ArcStyle.crescent, i); }
   };
 
   /** Steel going round so fast that there is only its track. */

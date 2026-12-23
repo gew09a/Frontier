@@ -1,4 +1,4 @@
-import { ENEMIES, type AbilityDef, type EnemyId, type School, type ThingId } from '@frontier/shared';
+import { ENEMIES, THINGS, type AbilityDef, type School, type ThingId } from '@frontier/shared';
 import { ABBEY_SOUNDS } from './abbey.ts';
 import type { SoundName } from './bank.ts';
 import { BEAST_VOICES, type Voice } from './beasts.ts';
@@ -105,7 +105,7 @@ export const schoolHit = (s: School): SoundName | null => SCHOOL_HIT[s];
 /** New abilities get a voice from their school and tier until someone gives them their own. */
 export function soundsFor(abil: string | null, def: AbilityDef | null): AbilitySound {
   if (abil === null || !def) return NONE;
-  const own = ABILITY_SOUNDS[abil];
+  const own = ABILITY_SOUNDS[abil] ?? ABILITY_SOUNDS[(def as { like?: string }).like ?? ''];
   if (own) return own;
   const magic = def.school !== 'physical', hit = schoolHit(def.school);
   if (!magic) return def.projectileSpeed > 0 ? ABILITY_SOUNDS.quick_shot! : GENERIC_SWING;
@@ -161,6 +161,9 @@ export const FIELD_SOUNDS: Readonly<Record<string, { on: SoundName; off?: SoundN
 };
 
 /** Something a tale asked for, done with. */
-export const THING_SOUNDS: Readonly<Record<ThingId, SoundName>> = {
+const THING_SOUNDS: Readonly<Record<string, SoundName>> = {
   seed_sack: 'goods_take', lost_hen: 'hen', wolf_snare: 'snare', fishing_net: 'splat', powder_keg: 'douse', moonpetal: 'petal', egg_sac: 'eggs_burn', stolen_crate: 'crate', restless_grave: 'grave_rest',
+  supply_crate: 'crate', sheep: 'goods_take', tally_post: 'crate', quest_board: 'goods_take',
 };
+/** By its own name, or by what it looks like. */
+export const thingSound = (id: ThingId): SoundName => THING_SOUNDS[id] ?? THING_SOUNDS[THINGS[id]?.look ?? ''] ?? 'goods_take';

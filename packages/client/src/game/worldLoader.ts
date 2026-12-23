@@ -43,6 +43,7 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
   frontier: async () => (await import('../render/env/frontier/index.ts')).frontierSteps,
   briarvale: async () => (await import('../render/env/vale/index.ts')).valeSteps,
   ...Object.fromEntries(DUNGEON_IDS.map((id) => [id, async () => (await import('../render/env/dungeon/index.ts')).dungeonSteps])),
+  continent: async () => (await import('../render/env/continent/index.ts')).loadContinent(),
 };
 
 export function createWorldLoader(d: WorldLoaderDeps): WorldLoader {

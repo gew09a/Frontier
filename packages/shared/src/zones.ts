@@ -19,6 +19,10 @@ export interface EnemySpawn {
   roam: number;
   level?: number;
   respawnMs?: number;
+  /** Back and forth along this, instead of round the spawn point. */
+  route?: readonly { x: number; z: number }[];
+  /** A rare one: each time at one of these. */
+  haunts?: readonly { x: number; z: number }[];
 }
 
 export interface ZoneDef {

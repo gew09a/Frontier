@@ -1,6 +1,5 @@
-import { ENEMIES, bandOf, describeLook, type EnemyId, type ItemInstance } from '@frontier/shared';
+import { ENEMIES, GOODS, bandOf, describeLook, type ItemInstance, type VendorId } from '@frontier/shared';
 import { ABBEY_AURAS_ICONS, ABBEY_EMBLEMS } from './abbey.ts';
-import { REALM_EMBLEMS, emblemOfBody } from './realmFoes.ts';
 import { ABILITY_ICONS, AURA_ICONS } from './abilities.ts';
 import { dataUri, ground, svg } from './draw.ts';
 import { VALE_AURAS } from './effects.ts';
@@ -9,6 +8,9 @@ import { frames } from './frames.ts';
 import { gearArt } from './gearArt.ts';
 import { COIN_ICONS, GOOD_ICONS } from './goods.ts';
 import { MARK_ICONS, NODE_ICONS } from './nodes.ts';
+import { REALM_GOOD_ICONS } from './realmGoods.ts';
+import { emblemOfBody, REALM_EMBLEMS } from './realmFoes.ts';
+import { artOfGood, signOfShop } from '../logic/goodArt.ts';
 import { SIEGE_ICONS } from './siege.ts';
 import { TALENT_ICONS, TREE_CRESTS } from './talents.ts';
 import { AREA_ICONS, SERVICE_ICONS } from './vale.ts';
@@ -23,16 +25,18 @@ export type IconFamily = 'ab' | 'au' | 'cl' | 'en' | 'it' | 'gl' | 'sl' | 'nd' |
 
 const FAMILIES: Readonly<Record<IconFamily, Readonly<Record<string, string>>>> = {
   ab: ABILITY_ICONS, au: { ...AURA_ICONS, ...VALE_AURAS, ...ABBEY_AURAS_ICONS }, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, ...VALE_EMBLEMS, ...ABBEY_EMBLEMS, ...REALM_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS },
-  gd: GOOD_ICONS, cn: COIN_ICONS, sv: SERVICE_ICONS, ar: AREA_ICONS, tl: TALENT_ICONS, cr: TREE_CRESTS,
+  gd: { ...GOOD_ICONS, ...REALM_GOOD_ICONS }, cn: COIN_ICONS, sv: SERVICE_ICONS, ar: AREA_ICONS, tl: TALENT_ICONS, cr: TREE_CRESTS,
 };
 const FALLBACK = ground('#5b4f66', '#7a6c88', '#3a3044');
 
-export function iconClass(family: IconFamily, id: string): string {
-  const known = FAMILIES[family];
-  // An enemy without an emblem of its own wears that of the body it has, or of bodies of its kind.
-  const body = id in known || family !== 'en' ? undefined : ENEMIES[id as EnemyId]?.body, own = body === undefined ? id : body in known ? body : emblemOfBody(body) ?? id;
-  return `ic ic-${family}-${own in known ? own : 'unknown'}`;
-}
+export const iconClass = (family: IconFamily, id: string): string => `ic ic-${family}-${id in FAMILIES[family] ? id : 'unknown'}`;
+
+/** The picture of a good, or of the kind of thing it is. */
+export const goodIcon = (id: string): string => { const d = GOODS[id]; return iconClass('gd', d ? artOfGood(d, (a) => a in FAMILIES.gd) : id); };
+/** The face of an enemy: its own, or that of the body it borrows. */
+export const foeIcon = (def: string): string => { const has = (id: string): boolean => id in FAMILIES.en, body = (ENEMIES as Readonly<Record<string, { body?: string }>>)[def]?.body; return iconClass('en', has(def) ? def : body && has(body) ? body : emblemOfBody(body ?? def) ?? 'unknown'); };
+/** The sign of a shop. */
+export const shopIcon = (v: VendorId): string => iconClass('sv', signOfShop(v, (a) => a in FAMILIES.sv));
 
 /** What there is of one kind. For the preview, and for tests that nothing is missing. */
 export const iconIds = (family: IconFamily): string[] => Object.keys(FAMILIES[family]);

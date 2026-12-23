@@ -12,6 +12,7 @@ import * as T from './recipes/throats.ts';
 import * as V from './recipes/vale.ts';
 import * as G from './recipes/wear.ts';
 import * as W from './recipes/world.ts';
+import { WEATHER_BANK } from './weather.ts';
 
 export type BusName = 'sfx' | 'ui' | 'ambience';
 export interface SoundDef {
@@ -98,6 +99,7 @@ export const BANK = {
   wind: def(W.windLoop, 9, -30, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), volcano: def(W.volcanoLoop, 11, -25, 1, { takes: 1, loop: 1.5, bus: 'ambience' }),
   ...BEAST_BANK,
   ...MONSTER_BANK,
+  ...WEATHER_BANK,
 } as const satisfies Record<string, SoundDef>;
 
 export type SoundName = keyof typeof BANK;

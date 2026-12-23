@@ -84,7 +84,8 @@ export function twoHandAnims(s: RigSpec): AnimSet {
   return {
     ...great,
     relax: poseOf(fitPose(f, { hipRy: -0.06, chRy: 0.06, hipX: 0.015, fRx: -0.05, fLx: 0.06, fRh: -0.26, fLh: 0.28, fLz: 0.05, hdRx: 0.03, hdRy: 0.04, ...shouldered, lx: 0.42, ly: -0.27, lz: 0.06, lh: 0.1, lp: 0.35, lr: 0, le: 0.12 })),
-    ready: poseOf(fitPose(f, { hipY: -0.1, hipRy: -0.34, spRx: 0.1, chRy: 0.1, hdRy: 0.22, hdRx: -0.06, fRx: -0.08, fLx: 0.06, fRz: -0.2, fLz: 0.2, fRh: -0.55, rx: -0.22, ry: -0.02, rz: 0.4, rh: -0.1, rp: -0.95, rr: 0.1, re: 0.5, lx: 0.2, ly: -0.05, lz: 0.34, lh: 0.2, lp: -0.3, lr: 0, le: 0.4, two: 1, twoAt: -0.24 })),
+    // Leaning out to the right: seen from behind, it must not stand in line with the head.
+    ready: poseOf(fitPose(f, { hipY: -0.1, hipRy: -0.34, spRx: 0.1, chRy: 0.1, hdRy: 0.22, hdRx: -0.06, fRx: -0.08, fLx: 0.06, fRz: -0.2, fLz: 0.2, fRh: -0.55, rx: -0.27, ry: -0.02, rz: 0.4, rh: -0.62, rp: -0.88, rr: 0.1, re: 0.5, lx: 0.2, ly: -0.05, lz: 0.34, lh: 0.2, lp: -0.3, lr: 0, le: 0.4, two: 1, twoAt: -0.24 })),
     run: fitPose(f, { ...shouldered, ry: 0.02, rz: 0.2, lx: 0.4, ly: -0.06, lz: 0.14, lh: 0, lp: 0, le: 0.4 }),
     gait: { ...base.gait, swingR: 0.05, swingL: 0.28, swingUp: 0.4, stride: 1.02, sway: 1.1 },
     clips: { ...c, attack: [paced(chop, 520), paced(back, 520)], cut: [paced(c.slam![0], 560)], swing: [paced(c.swing![0], 540)], slam: [paced(c.slam![0], 560)], bash: [paced(back, 360)], dash: [paced(chop, 460)], shout: [paced(c.shout![0], 620)], bless: [paced(c.shout![0], 620)], nova: [paced(c.slam![0], 580)], throw: [paced(c.throw![0], 460)], shoot: [paced(c.throw![0], 460)], loot: [lootClip(f)] },

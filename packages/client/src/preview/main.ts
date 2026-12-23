@@ -17,6 +17,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=hall&at=nave|crossing|…                         a dungeon from inside; see hall-mode.ts
  *   ?mode=vale&at=town|farm|…, ?mode=valekit&list=inn:0   Briarvale; see vale-mode.ts
  *   ?mode=cells&cells=unit~anim~t~yaw~pitch~size;…  contact sheets and motion strips; see cells-mode.ts
+ *   ?mode=continent&at=hollowdown[&h=300]        the big land; see continent-mode.ts
  *   ?mode=wear&kind=mail, ?mode=wear&who=…        what players wear; see wear-mode.ts
  *   ?mode=wild&b=jungle, ?mode=wild&list=redwood:0   what grows on the continent; see wild-mode.ts
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
@@ -131,6 +132,8 @@ if (mode === 'unit') {
 } else if (mode === 'vale' || mode === 'valekit') {
   const { valeKitScene, valeScene } = await import('./vale-mode.ts');
   (mode === 'vale' ? valeScene : valeKitScene)({ q, scene, camera, renderer });
+} else if (mode === 'continent') {
+  await (await import('./continent-mode.ts')).continentScene({ q, scene, camera, renderer });
 } else if (mode === 'wear') {
   studio();
   if (q.get('cam') !== 'game' && !q.has('crowd')) scene.children.filter((o) => o instanceof THREE.Mesh).forEach((o) => scene.remove(o));
@@ -150,7 +153,7 @@ if (!('__tiled' in window)) {
   renderer.info.reset();
   // As in the game; `&raw` shows what went in.
   if (q.has('raw') || q.has('sil')) renderer.render(scene, camera);
-  else { const f = createFinish(renderer); f.setSize(innerWidth, innerHeight); f.render(scene, camera); }
+  else { const f = createFinish(renderer); f.setSize(innerWidth, innerHeight); const draw = () => f.render(scene, camera); draw(); Object.assign(window, { __draw: draw }); }
 }
 const info = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs?.length ?? 0, geometries: renderer.info.memory.geometries, ...(window as { __extra?: object }).__extra };
 Object.assign(window, { __preview: info, __ready: true });

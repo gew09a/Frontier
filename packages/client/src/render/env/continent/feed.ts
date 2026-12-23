@@ -1,0 +1,42 @@
+import { CELL_M, type Structure } from '@frontier/shared';
+import type { KitId } from '../kit/structures.ts';
+import type { Yard } from './ways.ts';
+
+/**
+ * Who has built what, for the picture. Realm data, settlements and whoever comes after them each add
+ * a source; the scenery asks all of them, cell by cell, when somebody comes near, and again when a
+ * source says that something has changed. Works before the scenery exists and across leaving it.
+ */
+export interface Built extends Structure {
+  /** Another model than the one its kind has (see KitId). It must have the same footprint. */
+  look?: KitId;
+  /** Metres it stands above or below the ground there. Left out: on the lowest ground under it. */
+  lift?: number;
+}
+export interface StructureSource {
+  readonly id: string;
+  /**
+   * What stands in this cell now: everything whose middle lies in it. Called when the cell comes into
+   * view and after `invalidate`, never per frame. Things are told apart by kind, look and place, so what
+   * is in the list before and after stays untouched, what is new rises, what is gone sinks.
+   */
+  structures(cx: number, cz: number): readonly Built[];
+  /** Circles in which trees have to make way, for things that were built while the game runs. What cellGround() has cleared already need not be here. */
+  clears?(cx: number, cz: number): readonly { x: number; z: number; r: number }[];
+  /** Beaten or paved ground, all there is. */
+  yards?(): readonly Yard[];
+}
+export type FeedChange = { cx: number; cz: number } | null;
+
+const sources = new Map<string, StructureSource>(), watching = new Set<(c: FeedChange) => void>();
+export const structureFeed = {
+  /** Adding a source with a known id replaces it. */
+  add(s: StructureSource): void { sources.set(s.id, s); for (const w of watching) w(null); },
+  remove(id: string): void { if (sources.delete(id)) for (const w of watching) w(null); },
+  /** Something in this cell is different now. Cheap: call it once per cell that changed. Without a cell: everything may be. */
+  invalidate(cx?: number, cz?: number): void { const c = cx === undefined || cz === undefined ? null : { cx, cz }; for (const w of watching) w(c); },
+  /** The same, for a place in metres and everything within r. */
+  invalidateAround(x: number, z: number, r: number): void { for (let j = Math.floor((z - r) / CELL_M); j <= Math.floor((z + r) / CELL_M); j++) for (let i = Math.floor((x - r) / CELL_M); i <= Math.floor((x + r) / CELL_M); i++) structureFeed.invalidate(i, j); },
+  watch(fn: (c: FeedChange) => void): () => void { watching.add(fn); return () => { watching.delete(fn); }; },
+  all: (): Iterable<StructureSource> => sources.values(),
+};

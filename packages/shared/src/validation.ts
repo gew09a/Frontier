@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { MAX_LEVEL } from './constants.ts';
 import { NODE_IDS, type NodeId } from './data/nodes.ts';
 import { dmDirectiveSchema } from './dm.ts';
 import { isReservedName } from './names.ts';
 import type { ClientMsg } from './protocol.ts';
 import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
+import { contentMsgs } from './validation/content.ts';
 import { worldClientSchemas, worldDevSchemas } from './validation/worldserver.ts';
-import { MAX_LEVEL } from './constants.ts';
 import { gearDev, gearMsgs } from './validation/gear.ts';
 import { talentDevSchemas, talentMsgSchemas, usingSchema } from './validation/talents.ts';
 
@@ -69,7 +70,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   ...gearMsgs,
   z.strictObject({ t: z.literal('bank'), action: z.enum(['deposit', 'withdraw']), uid: key }),
   z.strictObject({ t: z.literal('quest'), action: z.enum(['accept', 'abandon', 'turnin']), questId: key, rewardChoice: z.number().int().min(0).max(9).optional() }),
-  z.strictObject({ t: z.literal('service'), npc: id, what: z.enum(['trade', 'train', 'rest', 'travel', 'delve']) }),
+  z.strictObject({ t: z.literal('service'), npc: id, what: z.enum(['trade', 'train', 'rest', 'travel', 'lead', 'delve']) }),
   z.strictObject({ t: z.literal('trade'), action: z.enum(['buy', 'sell', 'buyback']), id: key, n: z.number().int().min(1).max(99).optional() }),
   z.strictObject({ t: z.literal('sellJunk') }),
   z.strictObject({ t: z.literal('train'), abil: key }),
@@ -79,6 +80,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   z.strictObject({ t: z.literal('chat'), text: z.string().trim().min(1).max(200) }),
   z.strictObject({ t: z.literal('ping'), c: finite }),
   z.strictObject({ t: z.literal('dev'), cmd: dev }),
+  ...contentMsgs,
   ...talentMsgSchemas,
 ]);
 

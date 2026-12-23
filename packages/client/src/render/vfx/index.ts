@@ -8,7 +8,7 @@ import { createCasting } from './casting.ts';
 import { clamp01 } from './core/ease.ts';
 import { createStage, type PlayAt, type Seq } from './core/stage.ts';
 import { legs } from './core/glsl.ts';
-import { HEAVY_AUTO, autoSwingOf } from './data/enemy.ts';
+import { autoSwingOf, HEAVY_AUTO } from './data/enemy.ts';
 import { DEATH, LORD_FALL, RETURN, WOUND, WOUND_PLAYER, fleshOf, passingOf } from './data/flesh.ts';
 import { CRIT, CRIT_RING, DOT, HEAL_DIRECT, HITS, HOT, HURT, IMMUNE } from './data/hits.ts';
 import { boltFor, breakBits, fadeBits, fxFor, TIER_SCALE } from './data/index.ts';

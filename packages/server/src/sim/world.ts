@@ -14,6 +14,7 @@ import { addStones } from '../world/journeys.ts';
 import { createCopies, doorTo, isDungeon, isFrozen, placeInCopy, rememberPlace, tendCopies, wayOut, type Copies } from '../world/instances/copies.ts';
 import { addEntrances } from '../world/instances/entrances.ts';
 import { createParties, leaveWorldParty, rejoinParty, tendParties, type Parties } from '../world/party/parties.ts';
+import { moveIn, surveyRealm } from '../world/realm/settle.ts';
 import { settleVale } from '../world/vale/folk.ts';
 import { refreshBuild } from '../world/talents.ts';
 import { beginInVale } from '../world/vale/training.ts';
@@ -65,7 +66,8 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   const vale = zones.get('briarvale');
   if (vale) settleVale(vale);
   const land = zones.get('continent');
-  if (land) settleAldermark(land);
+  // The hubs say where their waystones stand before these are put up, and move in afterwards.
+  if (land) { surveyRealm(); settleAldermark(land); moveIn(land); }
   // Whoever starts on the training ground stays there: the bare sandbox is exactly that.
   if (startZone !== sandbox) { addStones(zones); linkAldermark(zones); }
   addEntrances(zones);

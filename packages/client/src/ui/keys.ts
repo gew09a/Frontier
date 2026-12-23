@@ -10,6 +10,7 @@ export const UI_KEYS: readonly { label: string; codes: readonly string[] }[] = [
   { label: 'Abilities', codes: ['KeyP'] },
   { label: 'Talents', codes: ['KeyN'] },
   { label: 'Map', codes: ['KeyM'] },
+  { label: 'Quests', codes: ['KeyL'] },
   { label: 'Chat', codes: ['Enter'] },
   { label: 'Rise again when dead', codes: ['KeyR', 'Enter'] },
   { label: 'Close window, open settings', codes: ['Escape'] },
@@ -19,7 +20,7 @@ const isTyping = (t: EventTarget | null): boolean =>
   t instanceof HTMLElement && (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t instanceof HTMLInputElement && t.type !== 'range' && t.type !== 'checkbox'));
 
 export interface KeyTargets {
-  chat: Chat; death: DeathOverlay; 
+  chat: Chat; death: DeathOverlay;
   /** By window id. While one is open, digits choose in it and Enter acts. */
   dialogs: Readonly<Record<string, Dialog>>;
   map(): void;
@@ -60,6 +61,7 @@ export function installKeys(ui: Ui, { chat, death, dialogs, map }: KeyTargets): 
       case 'KeyP': ui.windows.toggle('spellbook'); return true;
       case 'KeyN': ui.windows.toggle('talents'); return true;
       case 'KeyM': map(); return true;
+      case 'KeyL': ui.windows.toggle('log'); return true;
       default: return false;
     }
   };
@@ -67,7 +69,7 @@ export function installKeys(ui: Ui, { chat, death, dialogs, map }: KeyTargets): 
     if (!state.connected || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target)) return;
     // Enter on a focused button presses that button.
     if (e.code.endsWith('Enter') && e.target instanceof HTMLButtonElement) return;
-    if (e.repeat ? (['Escape', 'Enter', 'KeyC', 'KeyB', 'KeyI', 'KeyM', 'KeyP', 'KeyN'].includes(e.code) || (talking() && e.code.startsWith('Digit'))) : handle(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (e.repeat ? (['Escape', 'Enter', 'KeyC', 'KeyB', 'KeyI', 'KeyM', 'KeyL', 'KeyP', 'KeyN'].includes(e.code) || (talking() && e.code.startsWith('Digit'))) : handle(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
   };
   window.addEventListener('keydown', onKey, true);
   return () => window.removeEventListener('keydown', onKey, true);

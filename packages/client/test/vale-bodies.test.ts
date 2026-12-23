@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENEMIES, ENEMY_ABILITIES, PEOPLE, THINGS, VALE_GUARDS, type AbilityDef, type EnemyId, type School } from '@frontier/shared';
+import { ENEMIES, ENEMY_ABILITIES, PEOPLE, THINGS, VALE_GUARDS, VALE_PERSON_IDS, type AbilityDef, type EnemyId, type School } from '@frontier/shared';
 import * as THREE from 'three';
 import type { CharacterAction } from '../src/contracts.ts';
 import { createAnimator, type ActionKey } from '../src/render/characters/animator.ts';
@@ -7,7 +7,11 @@ import { createCharacter } from '../src/render/characters/index.ts';
 import { KNOWN_CHARACTERS, definitionFor } from '../src/render/characters/registry.ts';
 import { createRig, instantiateRig } from '../src/render/characters/rig.ts';
 
-const enemies = Object.keys(ENEMIES) as EnemyId[], looks = [...new Set(Object.values(PEOPLE).map((p) => p.look))], things = Object.keys(THINGS);
+const everybody = Object.keys(ENEMIES) as EnemyId[], regional = (id: string): boolean => id.includes(':');
+const enemies = everybody.filter((id) => !regional(id)), looks = [...new Set(VALE_PERSON_IDS.map((id) => PEOPLE[id].look))], things = Object.keys(THINGS).filter((id) => !regional(id));
+/** The regions borrow bodies. One enemy per body, the one that can do most, stands for all who wear it. */
+const borrowed = [...everybody.filter(regional).reduce((m, id) => { const b = bodyOf(id), was = m.get(b); if (!was || ENEMIES[was].abilities.length < ENEMIES[id].abilities.length) m.set(b, id); return m; }, new Map<string, EnemyId>()).values()];
+function bodyOf(id: EnemyId): string { return (ENEMIES[id] as { body?: string }).body ?? id; }
 const still = { speed: 0, moveAngle: 0, grounded: true, vy: 0 };
 type Kind = 'enemy' | 'npc' | 'object';
 const make = (def: string, kind: Kind, scale = 1) => createCharacter({ kind, def, seed: 5, scale, level: 1 });
@@ -19,8 +23,6 @@ const triangles = (o: THREE.Object3D): number => {
 };
 const finite = (o: THREE.Object3D): boolean => { let ok = true; o.updateMatrixWorld(true); o.traverse((b) => { if (!b.matrixWorld.elements.every(Number.isFinite)) ok = false; }); return ok; };
 
-const bodyOf = (id: EnemyId): string => ENEMIES[id].body ?? id;
-
 describe('everybody in Briarvale has a body of their own', () => {
   it('registers every enemy, look and thing by its exact id', () => {
     for (const id of [...enemies.map(bodyOf), ...looks, ...things]) expect(KNOWN_CHARACTERS, id).toContain(id);
@@ -31,6 +33,12 @@ describe('everybody in Briarvale has a body of their own', () => {
     expect(KNOWN_CHARACTERS).toContain('guard');
   });
 
+  it('has a body for whatever the regions send, by a name the register knows', () => {
+    for (const id of everybody.filter(regional)) expect(KNOWN_CHARACTERS, `${id} borrows ${bodyOf(id)}`).toContain(bodyOf(id));
+    for (const p of Object.values(PEOPLE)) expect(KNOWN_CHARACTERS, `${p.id} looks like ${p.look}`).toContain(p.look);
+    for (const t of Object.values(THINGS)) expect(KNOWN_CHARACTERS, `${t.id} looks like ${t.look}`).toContain(t.look ?? t.id);
+  });
+
   it('stays inside the triangle budget', () => {
     // Borrowed bodies have budgets of their own (beasts-bodies.test.ts, monsters.test.ts).
     for (const id of enemies) expect(triangles(make(id, 'enemy').object), id).toBeLessThanOrEqual(ENEMIES[id].rank !== 'normal' ? 9000 : bodyOf(id) === id ? 4600 : 7000);
@@ -38,7 +46,7 @@ describe('everybody in Briarvale has a body of their own', () => {
     for (const id of things) expect(triangles(make(id, 'object').object), id).toBeLessThanOrEqual(3600);
   });
 
-  it.each([...enemies.map((id) => [id, 'enemy'] as const), ...looks.map((id) => [id, 'npc'] as const), ...things.map((id) => [id, 'object'] as const)])('%s lives, fights and falls without a broken bone', (id, kind) => {
+  it.each([...enemies.map((id) => [id, 'enemy'] as const), ...borrowed.map((id) => [id, 'enemy'] as const), ...(['sheep', 'tally_post', 'quest_board'] as const).map((id) => [id, 'object'] as const), ...looks.map((id) => [id, 'npc'] as const), ...things.map((id) => [id, 'object'] as const)])('%s lives, fights and falls without a broken bone', (id, kind) => {
     const v = make(id, kind, kind === 'enemy' ? ENEMIES[id as EnemyId].scale : 1), run = (s: number, m = still) => { for (let i = 0; i < s * 30; i++) v.update(1 / 30, m); expect(finite(v.object), id).toBe(true); };
     run(6);
     v.setCombat(true);
@@ -61,16 +69,17 @@ describe('everybody in Briarvale has a body of their own', () => {
 });
 
 describe('casting', () => {
-  it('gives every ability of the vale a wind-up in the body that uses it', () => {
-    for (const id of enemies) {
+  // A borrowed body may have to make do with its general one (Animator.cast does the same). Nobody stands there with their arms down.
+  it('gives every ability a wind-up in the body that uses it', () => {
+    for (const id of everybody) {
       const { anim } = definitionFor(bodyOf(id), 'enemy');
       for (const a of ENEMIES[id].abilities) {
         const def: AbilityDef = ENEMY_ABILITIES[a]!;
         if (def.castMs === 0) continue;
         const key = def.fx.cast, casts = anim.casts as Partial<Record<string, unknown>>;
-        expect(casts[`${key}:${def.school}` satisfies `${string}:${School}`] ?? casts[key], `${id} ${a} cast`).toBeDefined();
+        expect(casts[`${key}:${def.school}` satisfies `${string}:${School}`] ?? casts[key] ?? (regional(id) ? casts.channel : undefined), `${id} ${a} cast`).toBeDefined();
         const strike = (key === 'channel' ? 'throw' : key) as ActionKey, clips = anim.clips as Partial<Record<string, unknown>>;
-        expect(clips[`${strike}:${def.school}`] ?? clips[strike], `${id} ${a} strike`).toBeDefined();
+        expect(clips[`${strike}:${def.school}`] ?? clips[strike] ?? (regional(id) ? clips.attack : undefined), `${id} ${a} strike`).toBeDefined();
       }
     }
   });

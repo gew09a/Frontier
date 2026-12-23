@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ABILITIES, AURAS, ENEMIES, ENEMY_ABILITIES, GOODS, THINGS, mulberry32, type EnemyAbilityDef, type EnemyId } from '@frontier/shared';
+import { ABILITIES, AURAS, ENEMIES, ENEMY_ABILITIES, GOODS, REALM_ABILITIES, THINGS, mulberry32, type EnemyAbilityDef, type EnemyId } from '@frontier/shared';
 import * as THREE from 'three';
 import { createParticles, type BurstSpec } from '../src/render/vfx/core/particles.ts';
 import { SHAPES, SHAPE_CAPACITY, shapeGeometry } from '../src/render/vfx/core/shapes.ts';
@@ -7,10 +7,10 @@ import type { Solids } from '../src/render/vfx/core/solids.ts';
 import type { ArcLayer, DecalLayer, Layer, Seq } from '../src/render/vfx/core/stage.ts';
 import { boltFor, fxFor } from '../src/render/vfx/data/index.ts';
 import { DRIPS } from '../src/render/vfx/data/auras.ts';
-import { autoSwingOf, ENEMY_FX } from '../src/render/vfx/data/enemy.ts';
-import { fleshOf } from '../src/render/vfx/data/flesh.ts';
-import { THING_DONE, consumeSeq } from '../src/render/vfx/data/moments.ts';
 import { ABBEY_FX } from '../src/render/vfx/data/abbey.ts';
+import { ENEMY_FX, autoSwingOf } from '../src/render/vfx/data/enemy.ts';
+import { fleshOf } from '../src/render/vfx/data/flesh.ts';
+import { consumeSeq, thingDone } from '../src/render/vfx/data/moments.ts';
 import { VALE_FX, VALE_SWING } from '../src/render/vfx/data/vale.ts';
 
 const find = <K extends Layer['k']>(seq: Seq | undefined, k: K, style: string) => (seq ?? []).find((l) => l.k === k && 'style' in l && l.style === style) as Extract<Layer, { k: K }> | undefined;
@@ -24,7 +24,7 @@ describe('effect table', () => {
       if (def.projectileSpeed > 0) expect(boltFor(def.id, null), `${def.id} bolt`).toBe(fx!.bolt);
       if ('telegraph' in def) expect(fx!.land, `${def.id} land`).toBeDefined();
     }
-    for (const id of Object.keys(ENEMIES)) expect(autoSwingOf(id), id).toBeDefined();
+    for (const id of Object.keys(ENEMIES)) expect(autoSwingOf(id).length, id).toBeGreaterThan(0);
     expect(fxFor('no_such_ability')).toBeUndefined();
   });
 
@@ -49,9 +49,9 @@ describe('Briarvale', () => {
   const vale = Object.values(ENEMY_ABILITIES).filter((d): d is EnemyAbilityDef => d.id in VALE_FX || d.id in ABBEY_FX);
 
   it('leaves no enemy ability and no attacker to a stand-in', () => {
-    for (const id of Object.keys(ENEMY_ABILITIES)) expect(ENEMY_FX[id] ?? VALE_FX[id] ?? ABBEY_FX[id], id).toBeDefined();
+    for (const id of Object.keys(ENEMY_ABILITIES)) if (!(id in REALM_ABILITIES) && !id.includes(':')) expect(ENEMY_FX[id] ?? VALE_FX[id] ?? ABBEY_FX[id], id).toBeDefined();
     for (const id of Object.keys(VALE_FX)) expect(ENEMY_ABILITIES[id], `${id} still exists`).toBeDefined();
-    for (const { id, body } of Object.values(ENEMIES)) if (!body) expect(id in VALE_SWING || ['skirmisher', 'cultist', 'brute', 'champion', 'commander', 'cinderling', 'worldboss'].includes(id), id).toBe(true);
+    for (const { id, body } of Object.values(ENEMIES)) if (!body && !id.includes(':')) expect(id in VALE_SWING || ['skirmisher', 'cultist', 'brute', 'champion', 'commander', 'cinderling', 'worldboss'].includes(id), id).toBe(true);
   });
 
   it('marks the ground exactly as far as the blow reaches', () => {
@@ -79,10 +79,10 @@ describe('Briarvale', () => {
     for (const id of ['webbed', 'soaked', 'hot_wax', 'spider_venom', 'bleeding', 'hamstrung', 'grasped', 'eating', 'swiftness', 'barkskin', 'might']) { expect(AURAS[id], id).toBeDefined(); expect(DRIPS[id]?.length, id).toBeGreaterThan(0); }
     for (const id of Object.keys(VALE_SWING) as EnemyId[]) expect(fleshOf(id), id).not.toBe('ember');
     expect(fleshOf('champion')).toBe('ember');
-    const potions = Object.values(GOODS).filter((g) => g.kind === 'potion').map((g) => consumeSeq(g.id));
+    const potions = Object.values(GOODS).filter((g) => g.kind === 'potion' && !g.id.includes(':')).map((g) => consumeSeq(g.id));
     expect(new Set(potions).size).toBe(potions.length);
     for (const g of Object.values(GOODS)) if (g.kind === 'food') expect(potions).not.toContain(consumeSeq(g.id));
-    for (const id of Object.keys(THINGS)) expect(THING_DONE[id as keyof typeof THING_DONE].length, id).toBeGreaterThan(0);
+    for (const id of Object.keys(THINGS)) expect(thingDone(id as keyof typeof THINGS).length, id).toBeGreaterThan(0);
   });
 
   it('keeps ten-minute tonics quieter than anything that hurts', () => {

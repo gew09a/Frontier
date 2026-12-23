@@ -1,7 +1,7 @@
-import { AFFIXES, AURAS, CLASSES, nodeAt, PEOPLE, type ClassId, type MobAffix, type NodeId, type PersonId } from '@frontier/shared';
+import { AFFIXES, AURAS, CLASSES, nodeAt, PEOPLE, VENDORS, type ClassId, type MobAffix, type NodeId, type PersonId, type VendorId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, numberOf, oneOf, placeOf, shownOf, styleOf, textOf } from '../dom.ts';
-import { iconClass } from '../icons/index.ts';
+import { iconClass, shopIcon } from '../icons/index.ts';
 import { hasCompany } from '../logic/contested.ts';
 import { amount } from '../logic/format.ts';
 import { affixOf, consider, rankOf } from '../logic/levels.ts';
@@ -111,7 +111,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
       kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'), con: oneOf(level, 'con-'),
       target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), slim: flagOf(el, 'is-slim'), over: flagOf(el, 'is-over'), bare: flagOf(el, 'is-bare'), mute: flagOf(el, 'is-mute'), loot: flagOf(el, 'is-loot'),
       sign(v) { if (v === signed) return; signed = v; sign.className = v ? `np__sign is-${v} ${iconClass('mk', v)}` : 'np__sign ic'; },
-      trade(v) { if (v === traded) return; traded = v; boardShown(v !== ''); if (v) wares.className = iconClass('sv', v); },
+      trade(v) { if (v === traded) return; traded = v; boardShown(v !== ''); if (v) wares.className = v in VENDORS ? shopIcon(v as VendorId) : iconClass('sv', v); },
       title(v) { titleText(v); titleShown(v !== ''); },
       want: shownOf(wantEl),
       affix(v) { if (v === affixed) return; affixed = v; affixEl.hidden = v === null; if (v) affixEl.className = `np__affix ${iconClass('au', AFFIXES[v].aura)}`; },

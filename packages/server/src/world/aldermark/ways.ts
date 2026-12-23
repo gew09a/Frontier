@@ -1,7 +1,8 @@
-import { siteById, siteName, waystoneAt, waystoneSites, type Site } from '@frontier/shared';
+import { siteById, siteName, wayById, waystoneAt, waystoneSites, type Site } from '@frontier/shared';
 import { createNpc, isAloft, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, setOut, type Zone } from '../../sim/zone.ts';
 import { inReach } from '../questGiver.ts';
+import { AREAS, VALE_BOUNDS } from '@frontier/shared';
 
 /** Waystones of the continent. Whoever has been to one can travel to it from any other, and wakes up at the nearest one when they die. */
 
@@ -45,8 +46,21 @@ function learn(p: PlayerEntity, id: string): boolean {
   return true;
 }
 
-/** Zone system: walking up to a stone is enough to be known by it. */
+/** The Dawnhold Road leaves Briarvale here: from this line on one is on the way, coach or no coach. */
+const ROAD_END = { x: VALE_BOUNDS.maxX - 5, z: AREAS.dawnroad.z, half: 11 };
+const LOOK_AT_ROAD_EVERY = 5;
+/** Whoever walks out of the vale comes out where the coach would have set them down. Not with wolves at their heels. */
+function runRoads(zone: Zone): void {
+  if (!zone.vale || !zone.coach || zone.tick % LOOK_AT_ROAD_EVERY !== 0) return;
+  for (const p of zone.players.values()) {
+    if (p.move.x < ROAD_END.x || Math.abs(p.move.z - ROAD_END.z) > ROAD_END.half || p.state === 'dead' || p.self.combat) continue;
+    setOut(zone, { player: p, to: zone.coach.zone, at: zone.coach.at });
+  }
+}
+
+/** Zone system: walking up to a stone is enough to be known by it, and following a road to its end enough to be gone. */
 export function runWays(zone: Zone): void {
+  runRoads(zone);
   if (!zone.life || zone.tick % LOOK_EVERY_TICKS !== 3 || zone.players.size === 0) return;
   for (const s of waystoneSites()) {
     const at = waystoneAt(s);
@@ -67,7 +81,7 @@ export function askStone(p: PlayerEntity, stone: NpcEntity): void {
 export function takeWay(zone: Zone, p: PlayerEntity, to: string): void {
   const refuse = (text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
   if (p.state === 'dead') return;
-  const here = [...zone.npcs.values()].find((e) => e.way !== null && inReach(p, e)), site = siteById(to);
+  const here = [...zone.npcs.values()].find((e) => e.way !== null && inReach(p, e)), site = wayById(to);
   if (!here) return refuse('You have to stand at a waystone.');
   if (p.self.combat) return refuse('The waystone stays silent while you are fighting.');
   if (!site || !p.ways.includes(to)) return refuse('You have never been there.');

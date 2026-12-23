@@ -1,5 +1,6 @@
 import type { InteractMeta } from '@frontier/shared';
 import type { GameEntity, GameState } from './State.ts';
+import { toolFor } from './tools.ts';
 
 /** How close you must stand to loot or talk. The server decides; this only picks what F means. */
 export const INTERACT_RANGE = 4.5;
@@ -41,10 +42,10 @@ export function findInteractable(state: GameState, facing: number): number | nul
   let best: number | null = null;
   let bestScore = Infinity;
   for (const e of state.entities.values()) {
-    if (e.isSelf || (!e.lootable && e.kind !== 'npc' && e.kind !== 'object')) continue;
-    const reach = reachTo(e, me);
-    if (reach > INTERACT_RANGE) continue;
-    const use = useOf(e, state);
+    if (e.isSelf || e.kind === 'player') continue;
+    const reach = reachTo(e, me), tool = e.kind === 'enemy' && !e.lootable ? toolFor(e, reach, state.tales) : null;
+    if (!tool && (reach > INTERACT_RANGE || (e.kind === 'enemy' && !e.lootable))) continue;
+    const use = tool ? 'tool' : useOf(e, state);
     if (!use || (use === 'travel' && reach > TRAVEL_RANGE)) continue;
     const dx = e.x - me.x, dz = e.z - me.z, len = Math.hypot(dx, dz) || 1;
     let score = reach - ((dx * fx + dz * fz) / len) * FACING_M * 0.5;

@@ -45,8 +45,8 @@ describe.each(DUNGEON_IDS)('the building of %s', (id) => {
     const pools: WireDungeon['pools'] = Object.fromEntries(def.pools.map((p) => { const y = p.levels[p.start]!; return [p.id, { from: y, to: y - 1, start: 1000, end: 2000 }]; }));
     let now = 0;
     env.setDungeon!({ id, size: 1, startedAt: 0, endedAt: null, open: def.gates.map((q) => q.id), used: [], bosses: {}, checkpoint: def.checkpoints[0]!.id, pools }, () => now);
-    env.eye!(focus);
-    for (now = 0; now < 2500; now += 50) env.update(0.05, now / 1000, focus);
+    const camera = new THREE.PerspectiveCamera(); camera.position.copy(focus);
+    for (now = 0; now < 2500; now += 50) env.update(0.05, now / 1000, focus, camera);
     for (const p of def.pools) { const m = env.object.getObjectByName(`water:${p.id}`)!; expect(m.position.y).toBeCloseTo(p.levels[p.start]! - 1, 3); }
     expect(env.ceiling!(focus.x, focus.z)).toBeGreaterThan(3);
     env.dispose();

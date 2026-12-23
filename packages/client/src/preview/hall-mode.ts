@@ -39,11 +39,10 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => { const px = x + dx * [6, 11, 17][i % 3]! + dz * (i % 3 - 1) * 3, pz = z + dz * [6, 11, 17][i % 3]! - dx * (i % 3 - 1) * 3; if (g.inside(px, pz)) put(u, px, pz, yaw + Math.PI); });
     focus.set(x, y, z);
-    env.eye?.(camera.position);
-    for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus);
+    for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.fog; renderer.toneMappingExposure = env.mood.exposure;
     const t1 = performance.now();
-    for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus);
+    for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
     return { createMs: created, updateMs: +((performance.now() - t1) / 60).toFixed(3) };
   };
   const again = (query: string): object => {

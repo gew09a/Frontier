@@ -55,4 +55,13 @@ describe('finding a resolution', () => {
     play(a, { fixed: 3, pixels: 5, shadows: 2 }, 60);
     expect(a.scale).toBe(1);
   });
+
+  it('without a graphics card begins where it would end up, and never builds the shaders anew', () => {
+    const a = createAdaptive(true);
+    for (let round = 0; round < 2; round++) {
+      expect([a.scale, a.shadows, a.finish]).toEqual([MIN_SCALE, false, false]);
+      for (let i = 0; i < 400; i++) { a.frame(180); expect(a.shadows).toBe(false); expect(a.finish).toBe(false); }
+      a.reset();
+    }
+  });
 });

@@ -1,48 +1,13 @@
-import { itemChoices, type ItemInstance, type RewardSpec } from '../items/index.ts';
-import type { AreaId } from '../vale/terrain.ts';
-import type { PersonId } from '../vale/people.ts';
-import type { ThingId } from '../vale/things.ts';
-import type { EnemyId } from './enemies.ts';
-import type { ClassId } from './types.ts';
+import type { TaleDef } from '../realm/tale.ts';
 
-/**
- * The quests of Briarvale. Each is done once in a character's life; `after` strings them together.
- * Texts are what the person says: `text` when they ask, `wait` while it is under way, `done` when it is.
- */
-export type TaleGoal =
-  | { t: 'kill'; enemies: readonly EnemyId[]; count: number; label: string; area: AreaId }
-  /** Something the slain have on them. Goes straight into the quest, not into the bag. */
-  | { t: 'collect'; from: readonly EnemyId[]; chance: number; count: number; label: string; area: AreaId }
-  | { t: 'use'; thing: ThingId; count: number; label: string; area: AreaId }
-  /** Go and see somebody. They finish the quest too. */
-  | { t: 'talk'; label: string };
-export interface TaleDef {
-  id: `tale:${string}`;
-  kind: 'tale';
-  name: string;
-  giver: PersonId;
-  /** Whoever wants to hear about it. By class: one's own trainer. */
-  ender: PersonId | Readonly<Record<ClassId, PersonId>>;
-  minLevel: number;
-  /** Meant for about this level. */
-  level: number;
-  after: readonly `tale:${string}`[];
-  text: string;
-  wait: string;
-  done: string;
-  goals: readonly TaleGoal[];
-  rewards: { xp: number; coins: number; goods?: Readonly<Record<string, number>>; /** One of up to three such things, to choose from (see taleGifts). */ gear?: RewardSpec };
-  /** Better not alone, or a level or two later. */
-  hard?: boolean;
-}
-
+/** The quests of Briarvale. What a quest is stands in realm/tale.ts; how other countries tell theirs, in docs/content.md. */
 const list: TaleDef[] = [];
-type Rest = Omit<TaleDef, 'id' | 'kind' | 'name' | 'giver' | 'ender' | 'level' | 'minLevel' | 'after' | 'rewards'> & { ender?: TaleDef['ender']; after?: string[]; minLevel?: number; pay?: Omit<TaleDef['rewards'], 'xp' | 'coins'>; weight?: number };
+type Rest = Omit<TaleDef, 'id' | 'kind' | 'name' | 'region' | 'giver' | 'ender' | 'level' | 'minLevel' | 'after' | 'rewards'> & { ender?: TaleDef['ender']; after?: string[]; minLevel?: number; pay?: Omit<TaleDef['rewards'], 'xp' | 'coins'>; weight?: number };
 /** Experience and coin follow from the level, so that thirty quests stay in proportion. */
-function tale(id: string, level: number, name: string, giver: PersonId, r: Rest): void {
+function tale(id: string, level: number, name: string, giver: TaleDef['giver'], r: Rest): void {
   const w = r.weight ?? 1;
   list.push({
-    id: `tale:${id}`, kind: 'tale', name, giver, ender: r.ender ?? giver, level, minLevel: r.minLevel ?? Math.max(1, level - 1), after: (r.after ?? []).map((a): `tale:${string}` => `tale:${a}`),
+    id: `tale:${id}`, kind: 'tale', name, region: null, giver, ender: r.ender ?? giver, level, minLevel: r.minLevel ?? Math.max(1, level - 1), after: (r.after ?? []).map((a): `tale:${string}` => `tale:${a}`),
     text: r.text, wait: r.wait, done: r.done, goals: r.goals, ...(r.hard ? { hard: true } : {}),
     rewards: { xp: Math.round(((45 + 50 * level) * w) / 5) * 5, coins: Math.round((9 + 11 * level + 1.6 * level * level) * w), ...r.pay },
   });
@@ -300,21 +265,4 @@ tale('road', 6, 'The Dawnhold Road', 'alda', {
   goals: [{ t: 'talk', label: 'Find Carter Bram on the Dawnhold Road' }], pay: { goods: { stew: 4, potion: 2 } },
 });
 
-export const TALES: Readonly<Record<string, TaleDef>> = Object.fromEntries(list.map((t) => [t.id, t]));
-export const TALE_IDS = list.map((t) => t.id);
-
-export const enderOf = (t: TaleDef, c: ClassId): PersonId => (typeof t.ender === 'string' ? t.ender : t.ender[c]);
-export const goalCountOf = (g: TaleGoal): number => (g.t === 'talk' ? 1 : g.count);
-/**
- * The gear a quest pays, for this class: up to three things to choose from, or none. Always the same, so they can be shown
- * before anybody says yes. The `uid` only says which it is; the real thing gets one of its own.
- */
-export function taleGifts(t: TaleDef, c: ClassId): readonly ItemInstance[] {
-  const key = `${t.id}:${c}`, g = t.rewards.gear;
-  let gifts = known.get(key);
-  if (!gifts) known.set(key, gifts = g ? itemChoices(g.slot, g.ilvl, g.rarity, c, t.id) : []);
-  return gifts;
-}
-const known = new Map<string, readonly ItemInstance[]>();
-/** The first of them. */
-export const taleGear = (t: TaleDef, c: ClassId): ItemInstance | null => taleGifts(t, c)[0] ?? null;
+export const VALE_TALES: readonly TaleDef[] = list;

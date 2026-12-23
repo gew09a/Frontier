@@ -58,6 +58,21 @@ export function paletteOf(name: string, fallback = 'undyed'): Palette {
   return p;
 }
 
+/** How far each colour of a piece leans toward the chest's. Trim and light stay what they are: by them one knows the piece. */
+const LEAN: Readonly<Partial<Record<keyof Palette, number>>> = { main: 0.36, dark: 0.36, alt: 0.3, altDark: 0.3, metal: 0.42, metalDark: 0.42, hide: 0.5, hideDark: 0.5, fur: 0.3, trim: 0.15, trimDark: 0.15 };
+/** Things found one by one never match. Worn together they are toned toward the biggest of them, so that somebody looks dressed and not like a flag. */
+export function beside(own: Palette, lead: Palette): Palette {
+  if (own.name === lead.name) return own;
+  const name = `${own.name}~${lead.name}`;
+  let p = cache.get(name);
+  if (!p) {
+    p = { ...own, name };
+    for (const [k, by] of Object.entries(LEAN) as [Exclude<keyof Palette, 'name' | 'lit'>, number][]) p[k] = mixTone(own[k], lead[k], by);
+    cache.set(name, p);
+  }
+  return p;
+}
+
 /** How each stuff takes the light. Colours vary per facet: cloth a little, hide more, polished plate hardly. */
 type More = Partial<Paint>;
 export const cloth_ = (c: Paint['c'], o: More = {}): Paint => ({ c, v: 0.055, ...o });

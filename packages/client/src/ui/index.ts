@@ -27,11 +27,14 @@ import './css/vale.css';
 import './css/valeMap.css';
 import './css/party.css';
 import './css/aldermark.css';
+import './css/landMap.css';
+import './css/log.css';
 import { createCalendar } from './calendar.ts';
 import { div, flagOf } from './dom.ts';
 import { installIcons } from './icons/index.ts';
 import { installKeys } from './keys.ts';
 import { keyLabel } from './logic/format.ts';
+import { createLandMap } from './map/land/window.ts';
 import { createMapWindow } from './map/window.ts';
 import { createHallMap } from './map/hallWindow.ts';
 import { createValeMap } from './map/valeWindow.ts';
@@ -77,6 +80,7 @@ import { createBagWindow } from './windows/bag.ts';
 import { createBankWindow } from './windows/bank.ts';
 import { createCharacterWindow } from './windows/character.ts';
 import { createDrag } from './windows/drag.ts';
+import { createLogWindow } from './windows/log.ts';
 import { createLoot } from './windows/loot.ts';
 import { createWindows } from './windows/manager.ts';
 import { createMenu } from './windows/menu.ts';
@@ -135,11 +139,12 @@ export const createHud: CreateModule = (g): GameModule => {
   const death = createDeath(ui);
   const toaster = createToaster(ui), tracking = createTracking(ui), announcer = createAnnouncer(ui, column);
   const offers = createOffersWindow(ui, tracking), talk = createTalkWindow(ui, tracking), drag = createDrag(ui), shop = createShopWindow(ui, drag), trainer = createTrainerWindow(ui), ways = createWaysWindow(ui);
-  /** M, and the button. Two countries, two maps; in the Proving Field there is nothing to draw. */
+  /** M, and the button. Every country has its map; in the Proving Field there is nothing to draw. */
   const openMap = (): void => {
     if (g.state.world) ui.windows.toggle('map');
     else if (g.state.zone === 'briarvale') ui.windows.toggle('vale');
     else if (g.state.dungeon) ui.windows.toggle('halls');
+    else if (g.state.zone === 'continent') ui.windows.toggle('land');
     else g.bus.emit({ e: 'local:notice', text: 'Nobody has drawn a map of the Proving Field. You can see all of it from here', kind: 'error' });
   };
   const calendar = createCalendar(ui), stack = createTopStack(root);
@@ -159,7 +164,7 @@ export const createHud: CreateModule = (g): GameModule => {
     interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id, sight), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, createXpBar(ui), createCastBar(ui),
     createPrompt(ui), announcer, compass, boss, siege, sign, createAreaSign(ui, signAt, stack, announcer), createMinimap(ui, corner, tracking, openMap, sight), createHalls(ui, corner), createTracker(ui, questList, tracking), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
-    createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createSpellbook(ui, toBar), createTalentWindow(ui), createMenu(ui, openMap),
+    createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createMenu(ui, openMap),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
   off.push(installKeys(ui, { chat, death, dialogs: { offers, talk, shop, trainer, ways }, map: openMap }));

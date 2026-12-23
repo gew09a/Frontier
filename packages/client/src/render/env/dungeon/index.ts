@@ -88,8 +88,8 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
       water.set(next?.pools ?? {});
       state = next; clock = now;
     },
-    eye(at) { eye.copy(at); hasEye = true; things.eye(at); },
-    update(dt, timeSec, focus) {
+    update(dt, timeSec, focus, camera) {
+      if (camera) { eye.copy(camera.position); hasEye = true; things.eye(eye); }
       const { x, y, z } = focus;
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.25;

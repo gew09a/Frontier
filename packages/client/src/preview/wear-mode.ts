@@ -16,6 +16,7 @@ import { simulate } from './simulate.ts';
  *   <slot>/<style>/<palette>     one piece ("-<slot>" takes one off again)
  * ?mode=wear&kind=cloth|leather|mail|cloak|sword|…[&special=1][&pal=…][&more=<garments>]   every style of a kind, plainest first
  * ?mode=wear&cam=game …          from behind, as far away as one plays
+ * ?mode=wear&who=...&bust       heads only, as large as they go
  * ?mode=wear&crowd=30            that many strangers, each dressed differently, made in slices as in the game; says what it cost
  * ?mode=wear&doll=<person>;…     the same people in windows of their own (outfits/doll.ts)
  */
@@ -67,6 +68,22 @@ function crowdScene({ q, scene, camera, renderer }: Ctx): void {
   Object.assign(window, { __extra: { people: n, orderMs: Number(ordered.toFixed(1)), pictures, sliceMs: mid(slices), worstSliceMs: Number(Math.max(...slices).toFixed(1)), poseMs: mid(posing), pieces: workshop.pieces, outfits: workshop.outfits, megabytes: Number((workshop.bytes() / 1e6).toFixed(1)), average: Math.round(views.reduce((s, v) => s + v.triangles, 0) / n), most: Math.max(...views.map((v) => v.triangles)), textures: t.memory.textures } });
 }
 
+/** Everybody's head from every side, each in a frame of its own. */
+function bustScene({ q, scene, camera, renderer }: Ctx): void {
+  const people = q.get('who')!.split(';').map((w) => (w.includes(':') ? readPerson(w) : { ...readPerson(w), looks: {} })), yaws = (q.get('yaw') ?? '20,-70,170').split(',').map(Number), w = innerWidth / people.length, h = innerHeight / yaws.length, at = new THREE.Vector3();
+  renderer.setScissorTest(true);
+  camera.fov = 20; camera.aspect = w / h; camera.updateProjectionMatrix();
+  people.forEach((p, i) => {
+    const v = createCharacter({ kind: 'player', def: p.cls, seed: p.seed * 7919, scale: 1, level: 1, gear: p.looks });
+    simulate(v, p.cls, 'idle', 0); scene.add(v.object); v.getAnchor('head', at);
+    const y = at.y - Number(q.get('low') ?? 0.1), d = Number(q.get('size') ?? 0.42) / Math.tan(Math.PI / 18) / Math.min(1, w / h);
+    camera.position.set(0, y + 0.12, d); camera.lookAt(0, y, 0);
+    yaws.forEach((a, r) => { v.object.rotation.y = (a * Math.PI) / 180; renderer.setViewport(i * w, innerHeight - (r + 1) * h, w, h); renderer.setScissor(i * w, innerHeight - (r + 1) * h, w, h); renderer.render(scene, camera); });
+    scene.remove(v.object);
+  });
+  Object.assign(window, { __tiled: true, __extra: { people: people.length } });
+}
+
 async function dollScene(q: URLSearchParams): Promise<void> {
   const people = q.get('doll')!.split(';').map(readPerson), dolls = people.map((p, i) => {
     const c = document.createElement('canvas');
@@ -79,7 +96,7 @@ async function dollScene(q: URLSearchParams): Promise<void> {
 }
 
 export async function wearScene(c: Ctx): Promise<void> {
-  if (c.q.has('crowd')) crowdScene(c); else if (c.q.has('doll')) await dollScene(c.q); else shelfScene(c);
+  if (c.q.has('crowd')) crowdScene(c); else if (c.q.has('bust')) bustScene(c); else if (c.q.has('doll')) await dollScene(c.q); else shelfScene(c);
 }
 
 function shelfScene({ q, scene, camera }: Ctx): void {
