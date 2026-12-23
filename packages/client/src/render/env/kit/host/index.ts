@@ -3,9 +3,12 @@ import { block, loft, xf } from '../../../materials/geo/index.ts';
 import type { Detail } from '../carpentry.ts';
 import { part, type Prop } from '../prop.ts';
 import type { KitEntry } from '../structures.ts';
+import { AFTER_KIT } from './after.ts';
+import { CAMP_KIT } from './camp.ts';
+import { TIMBER_KIT } from './timber.ts';
 
 /** What the Host builds, what it leaves behind, and what is put up in its place. */
-const MADE: Readonly<Partial<Record<HostStructureKind, KitEntry>>> = {};
+const MADE: Readonly<Partial<Record<HostStructureKind, KitEntry>>> = { ...TIMBER_KIT, ...CAMP_KIT, ...AFTER_KIT };
 
 /** Something of the right size where a model is still missing. */
 function plain(k: HostStructureKind): Prop {
