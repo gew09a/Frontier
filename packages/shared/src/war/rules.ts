@@ -27,6 +27,8 @@ export const HOLD_RULES: Readonly<Record<HoldKind, KindRules>> = {
   stronghold: { a: 'a stronghold', weight: 9, need: 24, back: 2880, start: 3, worth: 4, points: 140 },
   kiln: { a: 'the Kiln', weight: 14, need: 45, back: 5760, start: 3, worth: 10, points: 300 },
 };
+/** How many stand in it on the first day. Where people come who have only just left home, the Host has not sent its best, nor many. */
+export const startOf = (def: Pick<HoldDef, 'kind' | 'level'>): HoldStrength => (def.level <= 10 ? Math.min(1, HOLD_RULES[def.kind].start) as HoldStrength : HOLD_RULES[def.kind].start);
 /** What a wagon from a works carries. */
 export const LOADS: Readonly<Record<NonNullable<HoldDef['trade']>, string>> = { timber: 'timber', quarry: 'dressed stone', mine: 'ore', tannery: 'hides', salt: 'salt', peat: 'peat', ash: 'ash for the glaze', fishery: 'salt fish', resin: 'resin', bone: 'bone for the kilns' };
 

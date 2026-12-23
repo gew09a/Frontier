@@ -1,5 +1,5 @@
 import { fedBy, holdDef } from './defs.ts';
-import { HOLD_RULES, type OwnerOf } from './rules.ts';
+import { HOLD_RULES, startOf, type OwnerOf } from './rules.ts';
 import type { HoldDef, HoldId, HoldStrength } from './types.ts';
 
 /**
@@ -44,6 +44,6 @@ export function oddsOfLosing(partyLeft: number, target: HoldDef, defence: HoldSt
 }
 
 /** Where strength goes when nobody disturbs it: up while there is bread, down when there is none. */
-export const strengthGoal = (def: HoldDef, owner: OwnerOf): HoldStrength => (owner(def.id) === 'free' ? 2 : isFed(def.id, owner) ? HOLD_RULES[def.kind].start : 1);
+export const strengthGoal = (def: HoldDef, owner: OwnerOf): HoldStrength => (owner(def.id) === 'free' ? 2 : isFed(def.id, owner) ? startOf(def) : 1);
 /** World clock for one step of it. */
 export const RECOVER_MS = 30 * MINUTE;

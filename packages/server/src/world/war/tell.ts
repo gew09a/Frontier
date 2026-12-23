@@ -1,10 +1,10 @@
-import { HOLD_RULES, type WireHold, type WireMarch } from '@frontier/shared';
+import { startOf, type WireHold, type WireMarch } from '@frontier/shared';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { Hold, War } from './types.ts';
 import { captainDown, clockOf } from './war.ts';
 
 /** What clients are told: which holds are not as they were on the first day, and which war parties are on their way. */
-const asEver = (h: Hold): boolean => h.s.owner === 'host' && h.s.since === 0 && h.s.held === 0 && h.s.strength === HOLD_RULES[h.def.kind].start;
+const asEver = (h: Hold): boolean => h.s.owner === 'host' && h.s.since === 0 && h.s.held === 0 && h.s.strength === startOf(h.def);
 export function wireHold(w: War, h: Hold): WireHold {
   const held = Math.round(h.s.held * 20) / 20;
   return { id: h.def.id, owner: h.s.owner, strength: h.s.strength, ...(held > 0 ? { held } : {}), ...(captainDown(w, h) ? { down: true } : {}), ...(h.s.since > 0 ? { ago: Math.max(0, Math.round(clockOf(w) - h.s.since)) } : {}) };

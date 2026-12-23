@@ -1,5 +1,5 @@
 import {
-  HOLDS, HOLD_RULES, RALLY, RECOVER_MS, REGIONS, breathes, comeback, fedBy, gripOn, gripWord, hashString, oddsOfLosing, priceUnder, regionAt, strengthGoal, taleCoins, taleXp, weaken,
+  HOLDS, HOLD_RULES, RALLY, RECOVER_MS, REGIONS, breathes, comeback, fedBy, gripOn, gripWord, hashString, oddsOfLosing, priceUnder, regionAt, startOf, strengthGoal, taleCoins, taleXp, weaken,
   type HoldId, type HoldOwner, type HoldStrength, type RegionId,
 } from '@frontier/shared';
 import { grantXp } from '../../sim/combat/progression.ts';
@@ -24,7 +24,7 @@ export function createWar(zone: Zone, o: WarOptions = {}): War {
   for (const def of HOLDS) {
     const r = known.get(def.id);
     w.holds.set(def.id, {
-      def, s: r ? { owner: r.owner, strength: r.strength, since: r.since, held: r.held } : { owner: 'host', strength: HOLD_RULES[def.kind].start, since: 0, held: 0 },
+      def, s: r ? { owner: r.owner, strength: r.strength, since: r.since, held: r.held } : { owner: 'host', strength: startOf(def), since: 0, held: 0 },
       backAt: r?.backAt ?? null, tries: r?.tries ?? 0, grewAt: now, layout: null, built: '', downUntil: -Infinity, foughtAt: -Infinity, hands: new Map(), told: '',
     });
   }
