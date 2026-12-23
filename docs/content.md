@@ -1,0 +1,276 @@
+# How to write a region
+
+A region is data: a folder of plain TypeScript objects with short names. You write who lives there, what they
+want and what stands in the way. The framework (`packages/shared/src/realm/`) finds the ground for it, lays out
+the towns, works out the numbers, puts everything into cells for the server and the client, and tells you what
+is wrong. You never write a coordinate, a hit point or an amount of experience.
+
+The model to copy is Hollowdown: `packages/shared/src/realm/regions/hollowdown/`.
+
+## In short
+
+1. `npx tsx scripts/realm/sites.ts <region>`: what the land has there. `npx tsx scripts/realm/map.ts <region> /tmp/w-logs/<you>/map.png`: look at it (Read tool).
+2. Make `packages/shared/src/realm/regions/<region>/` with `index.ts`, `places.ts`, `enemies.ts`, `people.ts`, `things.ts`, `tasks.ts`, and `tales/*.ts` (one file per strand, each under 500 lines).
+3. Add your region to `packages/shared/src/realm/books.ts`: one import, one entry in `BOOKS`. That is the only line outside your folder you touch. (The test runs over all of `BOOKS`, so there is nothing to add there.)
+4. `npx tsx scripts/realm/check.ts <region> --draft` as often as you like; without `--draft` when you think you are done. Zero errors, and every hint read.
+5. Draw the map again, once as a whole and once for each hub: `map.ts <region> out.png <hub> 220`. Look at it hard.
+6. `npx tsx scripts/realm/bake.ts <region>` writes down where everything stands (`shared/assets/realm/<region>.json`; commit it). Again after every change to hubs, areas, camps, people, things or the land, not after changes to texts. A file that is out of date does no harm: the plan is then worked out at the start, which takes a second or two.
+7. `npx vitest run packages/server/test/realm.test.ts -t <region>`: somebody plays it from the first quest to the last, with the messages a client sends, going where the arrow points. What it says is wrong would be wrong for a player.
+
+Everything heavy goes through `/tmp/bin/heavy`. The check takes about three seconds. It judges your region alone; a written neighbour's enemies count only where they stand too close to your people and to where the dead wake up.
+
+Playing it yourself: `START_ZONE=continent npm run dev`, then `/goto <site or region>` in the chat. F talks, reads, works on things and uses what a quest gave one; L is the log, M the map.
+
+**What a finished region has:** 3 hubs or more, 10 areas or more, 30 tales, 15 kinds of enemies, 6 named foes, 2 rare ones, 8 tasks on boards, 4 merchants, a trainer, an inn, a stable, at least one tale for a group, and a tale for every level of its band. The check insists on this.
+
+## Names
+
+Inside your files things have short names: `wolf`, `mill`, `agnes`. The framework makes `hollowdown:wolf` out of them, and `tale:hollowdown:headcount`. A name you have not defined yourself means one from the shared books (an enemy ability `e_rend`, a good `potion`, spoils `wolf`). Short names are `small_letters_and_underscores`, at most 24 characters.
+
+Once your region is merged its ids are in people's saved games: do not rename tales after that.
+
+## The voice
+
+Read `tales/roads.ts` and `data/tales.ts` before you write a word. Then:
+
+- Somebody says it, to one person, standing somewhere. They talk about the thing in front of them, not about history. Two or three short paragraphs. Where to go comes last, in passing.
+- Short, concrete, dry, humane. The joke costs the speaker something. What hurts is said sideways, once, and left alone.
+- No lore, no prophecy, no "ancient evil", no "brave adventurer", no capitals for importance. Nobody explains what the player can see.
+- `text` is the asking, `wait` one or two sentences while it is under way, `done` is what they say when it is over, and it should turn something: a fact that changes what came before, a small kindness, a bill.
+- Every person wants something of their own, besides what they ask for.
+- `\n\n` between paragraphs. No long dashes, no three dots, no curly quotes, exclamation marks almost never. The check finds these, and names that belong to other games. Everything has to be yours.
+- A strand has an end that changes the beginning. A region has one question, and its strands answer it from different sides. Hollowdown's: what does the river bring down, and why.
+- People remember: give them `after` lines for the tales that would change them.
+
+At most: text 640 characters, wait 170, done 480, a line 170, names and labels 34, blurbs 110.
+
+## Places
+
+### Saying where: `At`
+
+`by('town')` by a site, a hub or an area. A site is named by its id (`drowned_abbey`) or by kind and number (`village#2`, `ruin#1`, `camp#3`, `landmark#2`); `sites.ts` lists them. Hubs and areas are named as you named them; the order does not matter, a circle is reported.
+
+    by('town')                                         there
+    by('mill', 'ne', 300)                              300 m north-east of it
+    by('mill', 'ne', 300, { want: 'shore' })           near there, at the water
+    between('town', 'abbey', 0.4)                      40 % of the way
+    between('town', 'abbey', 0.4, { aside: -120 })     and 120 m to the left of it
+    by('mill', { want: ['high', 'open'], within: 200 })   the best such spot within 200 m
+
+`want`: `shore` (dry, water close by), `shallows`, `road` (beside one), `offroad`, `wood`, `open`, `high`, `low`, `flat`, or the name of a biome. The first counts most, and near is better than far.
+
+If the land moves, everything moves with it. So: put your hubs on sites, your areas on landmarks, ruins and camps or relative to hubs, and keep neighbours 350 m apart or more.
+
+### Hubs
+
+    wethercross: {
+      name: 'Wethercross', blurb: 'Two roads, one stone sheep, and a market every day there is something left to sell.',
+      kind: 'town', at: by('hollowdown_town'), wall: 'palisade', guards: 6, villagers: 9,
+      build: ['well', 'statue', 'notice_board', 'market*3', 'guildhall', 'inn', 'store', 'smithy', 'cottage*9', 'field*4'],
+    }
+
+`kind`: `city` (about 100 m from the middle to the edge), `town` (60), `village` (40), `camp` (18). The generator builds along the road that passes, or along a lane of its own, the first in your list nearest to the middle. `cottage*5` is five of them. Lamps, barrels, log piles, signposts and flower beds come by themselves. `wall`: `palisade`, `stone_wall`, `fence`, `hedge`, with a gate wherever a road goes through.
+
+On the square: `well fountain statue notice_board market waystone campfire banner gibbet`. Along the streets: `inn store smithy armory chapel guildhall storehouse longhouse townhouse cottage lodge mage_tower tent keep watchtower round_tower mine_entrance weapon_rack training_dummy archery_butt cart barrels crates log_pile` and anything else in `FOOTPRINTS` (shared/src/frontier/layout.ts). Outside among the fields: `field barn windmill haystack scarecrow crypt gravestone burrow_hut`. At the water, if there is any: `dock rowboat fish_rack`. A `storehouse` is a bank.
+
+A `city` has streets of its own: small squares in the gaps the land's roads leave, some near and some far, crooked streets from one to the next, and alleys off those. The great square takes the first of each kind (and three markets); the next `market`, `well` or `banner` goes to the small ones, and so does the second smithy, store or inn. People can stand `by: 'quarter'`, `'quarter#2'`, `'quarter#3'`. Name what matters, 25 to 50 buildings; rows of houses fill the rest up to about ninety roofs by themselves, closer together than in a town.
+
+Walls (`walls.ts`) run from one back yard to the next: straight pieces and real corners, in where nobody lives, a little out where the ground is better, square across a road at its gate. Barns and fields come after the wall and stay outside. No place is a circle, and none grows the same way on every side. To see all hubs side by side: `scripts/realm/hubs.ts <file.png> [region,region]`.
+
+A hub that stands right on a site gives it its name. One that lies some way from it (`by('town', 's', 500)`) is a place of its own, with a waystone of its own.
+
+### Areas
+
+    osiers: {
+      name: 'The Osiers', blurb: 'Willow beds, cut every winter for baskets. This winter nobody went in.', levels: [10, 11],
+      at: by('staithe', 's', 410, { want: ['shore', 'low'] }), r: 170, every: 38,
+      packs: [{ who: ['bogling', 'croaker'], share: 3 }, { who: ['unclaimed'], share: 2, want: 'shore' }],
+    }
+
+`r` is metres from the middle to the edge, more or less: no area is a circle, each gets a ragged, stretched outline of its own (`long: 1.6, turn: 'ne'` to decide it yourself). 140 to 240 is right; Briarvale's are 60 to 80. A pack is one group that fights together; `share` is its odds against the others; `levels` are the area's unless you say otherwise, higher toward the middle. `every` is metres between groups: 38 is busy, 46 is roomy, below 34 is Briarvale. `levels: null` is an area without enemies.
+
+`wild` is what roams between the areas. Its level follows from the areas around.
+
+### Camps, named foes, rare ones, patrols
+
+    camps: [{ area: 'long_hedges', look: 'bandits', n: 4, who: ['tollman', 'tollman', 'archer'], things: { toll_chest: 2 } }]
+
+A camp is a set piece with somebody at home and things lying about. Without `who` it is only there. `at` gives the first one a place; its `want` holds for all of them. Looks:
+`bare fire tents bandits graves barrow ruin farm fold nest warrens dig wreck stones shrine jetty gallows cart watch horde`, or your own list of pieces `[kind, metres right, metres before, turn, size]`.
+
+    named: [{ enemy: 'grey_nan', level: 10, area: 'sheepwalks', look: 'nest', guards: ['wolf'] },
+            { enemy: 'tethera', level: 9, area: 'sheepwalks', places: 4 }]
+
+With `places` it is a rare one: it turns up at one of so many spots, 25 minutes apart, and no tale asks for it.
+
+    patrols: [{ who: ['walker', 'walker'], level: 13, from: 'abbey_water', to: 'old_bed' }]
+
+## Enemies
+
+    down_wolf: { name: 'Down Wolf', kind: 'swift', level: 8, body: 'wolf', tint: ['#d9d6c6', 0.22], abilities: ['e_hamstring'], carries: 'wolf' }
+
+You say how it fights; the numbers follow (`archetypes.ts`, measured with `tests/bots/realmBalance.ts`: one of them lasts 6 to 9 seconds for somebody of its level).
+
+| `kind` | |
+|---|---|
+| `fighter` | plain, in melee |
+| `swift` | quick and thin, comes with friends |
+| `brute` | slow, hits like a door |
+| `archer`, `caster` | keep their distance |
+| `swarm` | a third of anybody else; three or four of them to a pack |
+
+`rank`: nothing for ordinary ones, `elite` (a serious fight alone), `champion` (named foes: a friend, or two levels more). `boss` is for dungeons and the open world's worst. `level` is the lowest it appears at. `hide`: `bare leather mail stone`. `school`: what its blows are made of, physical if left out. `tough: 1.2` and `fierce: 0.9` bend health and damage; leave them alone unless you know why. `scale` 1 is the size of the body as made; champions 1.3 to 2.
+
+`body` is a name in the character registry. Today: `boar wolf greymaw bear bogling bogling_caller mudwallow burrowkin fusetosser tallowick spinner spiderling silkmother cutthroat poacher rusk skeleton wight barrow_guard hollow_king skirmisher cultist brute champion cinderling`. New ones: `docs/beasts.md` (the dead, dragons, birds) and `docs/monsters.md` (giants, elementals, lizardfolk, beasts of the desert and the cold). Use the name you want even if it is not there yet: until it is, something fitting stands in. Thirty kinds from ten bodies is fine, with `tint` and `scale`.
+
+### What they can do
+
+Two abilities for ordinary ones, three or four for champions. Every ability asks for one answer, and a kind should be recognisable by it.
+
+| Answer | Shared abilities |
+|---|---|
+| step out of the circle | `e_pounce e_dive e_ground_slam e_hurl_rock e_geyser e_grave_grasp e_drag_down e_rockfall e_sweep_round e_thunderclap e_net` |
+| step out of the cone or the line | `e_maul_swipe e_bone_cleave e_heavy_blow e_sweeping_blade e_venom_spray e_mudwave e_fire_breath e_rot_breath e_screech e_piercing_shot e_trample e_sabre_rush` |
+| keep moving, several circles | `e_cinderfall e_keg_rain e_eruption e_volley_fire e_dread` |
+| go in close, or far away (rings) | `e_kings_ring e_frost_ring` |
+| interrupt it | `e_ash_bolt e_dread_bolt e_brine_bolt e_grave_bolt e_web_shot e_firebolt e_frost_shard e_spark e_shadow_bolt e_mend e_wail e_screech` |
+| shrug it off, but notice | `e_lunge e_hamstring e_boar_charge e_bog_leap e_leap_at e_candle_flick e_venom_bite e_dirty_cut e_rend e_loose e_rock_toss e_hook` |
+| hurry up | `e_rally` (below half health), and calling for friends |
+
+Your own: `abilities` in the region, in the shape of `AbilityDraft` (see `realm/abilities.ts`, and `call(...)` in Hollowdown's `enemies.ts` for summoning). They get effects and sounds by their school and tier; one made out of a shared ability (`{ ...REALM_ABILITIES.e_rend, name: '...' }`) looks and sounds like that one.
+
+### What they carry
+
+`carries` names spoils: `none boar wolf bear bogling burrowkin spider bandit undead raider chief` or your own: `spoils: { flock: { coins: 'none', goods: [['wool', 0.6]] } }`, with `coins` `none some more many`. Champions carry `chief`. Gear drops by itself: people carry some, animals next to nothing, elites and champions something worth having (`loot: 'greymaw'` names another table of `shared/src/items/tables.ts`, for a foe with things of its own). Your own goods: `goods: { wool: { name: 'Greasy Wool', kind: 'junk', desc: 'It wants washing. So do you now.', worth: 26 } }`. Worth for junk: about 3 to 4 times the level. Food for your levels: copy `pasty` and `smoked_eel`.
+
+## People
+
+    joan: { name: 'Joan Keel', title: 'Ferrywoman', look: 'folk_fisher', at: 'staithe', by: 'dock',
+            lines: ['A penny over, a penny back. Some come only the one way now, and they don\'t pay.'],
+            after: { ferryman: ['I kept his pole. It\'s too long for me. I\'ll get used to it.'] } }
+
+`at` a hub or an area. In a hub `by` is the door they stand at (`inn`, `cottage#2`, `dock`), `square` or `gate`. Outside: `spot: by(...)` and `camp: 'jetty'` for what they have around them; nothing hostile comes near them, and one wakes up there after dying. Two or three `lines`, said when there is nothing to be done.
+
+What they are there for: `vendor: 'arms'`, `trainer: 'warrior' | 'mage' | 'ranger' | 'all'`, `inn: true`, `stable: true` (coaches between all stables one has been to), `board: true` (a board, not a person: look `quest_board`, `by: 'notice_board'`; it takes the place of the board in `build`).
+
+Looks: `folk_reeve folk_sergeant folk_knight folk_magister folk_huntress folk_smith folk_armorer folk_innkeeper folk_grocer folk_priestess folk_child folk_farmer folk_farmwife folk_trapper folk_fisher folk_miner folk_warden folk_corporal folk_monk folk_peddler folk_carter`, and the peoples in `docs/monsters.md`.
+
+Merchants: `vendors: { arms: { title: 'Cutler and Daughter', goods: ['potion'], racks: [{ slots: ['weapon', 'offhand'], ilvl: 10, rarity: 'uncommon' }] } }`. Every town sells food, draughts and gear for its levels, common ones every third level and a few uncommon ones at the top.
+
+## Things
+
+    mill_grate: { name: 'Choked Grate', verb: 'Clear the grate', doing: 'Pulling it free', look: 'fishing_net', area: 'millrace', n: 7, want: 'shore' }
+
+`n` of them lie in the area (fewer or none if camps have them: `things: { mill_grate: 2 }`). At least two more than a tale asks for. `verb` is on the key prompt, `doing` over the bar, `ms` how long (1600), `back` seconds until it is there again (25). Looks: `seed_sack lost_hen wolf_snare fishing_net powder_keg moonpetal egg_sac stolen_crate restless_grave supply_crate storehouse_chest sheep tally_post`.
+
+## Tales
+
+    grey_nan: {
+      level: 10, name: 'Grey Nan', giver: 'rosamund', after: ['dogs_wont'], hard: true, weight: 1.6,
+      text: '...', wait: '...', done: '...',
+      goals: [[use('mutton', 3, 'Mutton laid out', 'sheepwalks')], [kill('grey_nan', 1, 'Grey Nan slain', 'sheepwalks')]],
+      pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
+    }
+
+`ender` is whoever wants to hear of it, the giver if left out. `after`: what must be done first. `minLevel` is two below `level` unless you say otherwise. `hard`: better not alone. `group: 3`: meant for so many. `classId: 'mage'`: only for them.
+
+### Goals
+
+| | |
+|---|---|
+| `see('Speak with Joan')` | nothing but going to the `ender` |
+| `ask('tully', 'Ask Josse Tully', 'What he answers.')` | somebody on the way, who says something |
+| `kill(['wolf'], 8, 'Wolves slain', 'sheepwalks')` | 6 to 12; 1 for named, 1 to 4 for elites |
+| `collect('tollman', 6, 'Toll tokens', 'long_hedges', 0.5)` | off the dead; the last is the chance |
+| `use('mill_grate', 5, 'Grates cleared', 'millrace')` | things |
+| `explore('wether_tor', 'The top of the Tor', { at: by('wether_tor', { want: 'high' }), r: 26 })` | be there |
+| `useOn('Bag of Salt', 'Salting it', 'dead', ['ghoul'], 7, 'Ghouls salted', 'gallows_rise')` | a tool on an enemy that is `'dead'`, or `'weak'` (below a third of its health) |
+| `defend('ferry_bell', [['dead', 'dead'], ['dead', 'pilgrim']], 11, 'The landing held', 'osiers')` | working on the thing brings waves, and one has to stand there |
+| `escort('perkin', 'town', [['tollman'], ['tollman', 'archer']], 8, 'Perkin brought home', 'What he says when he is there.')` | somebody walks, and is set upon as often as there are waves |
+
+A list of goals counts all at once. A list of lists is stages: the second begins when the first is done. `kill('abbot', 1, 'The Abbot laid to rest', 'abbey_water', { inside: 'drowned_abbey' })` is about somebody in a dungeon; the area is where one goes in. As long as there is no zone of that name, the quest is not offered, nor anything that comes after it; the check says which ones that are. So let no more than a handful hang on a dungeon.
+
+Label: what stands in the log with a number behind it. "Wolves slain", not "Kill 8 wolves".
+
+### What makes a good set
+
+At most 15 in a hundred may be nothing but killing, and never two of those in a row; the check counts. Of thirty: about 4 kill, 5 or 6 collect, 9 things, 4 errands and visits, 2 or 3 useOn, 1 or 2 defend, 1 or 2 escort, 2 or 3 explore, 5 or 6 named foes at the ends of strands. Mix within a tale. Send people to one place for two or three tales at once. Nobody walks more than 950 m on foot in one go without a reason.
+
+### Pay
+
+Experience and coin follow from the level and `weight`: 1 for an ordinary tale, 0.4 for an errand, 1.6 to 1.8 for a named foe, 2.4 for the end of a region. Gear: `pay: { gear: 'chest' }` or a choice of two to four places, `rarity` `uncommon` unless you say otherwise, `rare` for `hard` ones, `epic` only for the last. Item level is the tale's, one more when hard. Places: `weapon offhand head neck shoulders back chest wrists hands waist legs feet ring trinket`; go round, so that a player who does everything is dressed once by the end. `goods: { potion: 2 }` instead or besides.
+
+### Tasks
+
+    t_bars: { board: 'market_board', level: 9, name: 'Wanted: Fewer Bars', text: '...', wait: '...', done: '...', goals: [use('toll_bar', 4, ...)], weight: 0.7 }
+
+Work that is posted again after 20 minutes (`every`). It never pays in gear. This is what keeps people about a place, and people about a place are what makes it grow, so give every hub a board with three or four, and hide some behind `after`. Nobody talks: the board does.
+
+## What the check says
+
+`name:` something is called that does not exist. `place:` no room, or no such ground: move it, make it smaller, ask for fewer. `ground:` out of reach on foot, areas on top of each other, enemies too close to people. `level:` outside the band. `tale:` more asked for than there is: raise `n`, `share` or the camps, or ask for less. `way:` too far on foot. `chain:` waits for itself, or two dull ones in a row. `pay:` too good. `text:` too long, a dash, a word that is taken. `size:` not finished.
+
+## A small one, complete
+
+```ts
+// packages/shared/src/realm/regions/skerrow/index.ts
+import { by, kill, region, use } from '../../author.ts';
+
+export const SKERROW = region({
+  id: 'skerrow',
+  hubs: {
+    haven: { name: 'Gannet Haven', blurb: 'Every roof has a rope over it, and every rope has a stone.', kind: 'town', at: by('skerrow_town'), build: ['well', 'notice_board', 'inn', 'store', 'cottage*8', 'dock*2', 'fish_rack*3'], guards: 2, villagers: 5 },
+  },
+  areas: {
+    wrack: { name: 'The Wrack Line', blurb: 'What the sea did not want either.', levels: [16, 17], at: by('haven', 'n', 420, { want: 'shore' }), r: 170, packs: [{ who: ['crab'], share: 3 }, { who: ['crab', 'crab'] }] },
+  },
+  wild: { packs: [{ who: ['crab'], want: 'shore' }] },
+  camps: [{ area: 'wrack', look: 'wreck', n: 4, who: ['crab', 'crab'], things: { rum: 2 } }],
+  people: {
+    isa: { name: 'Isa Rowan', title: 'Harbour Widow', look: 'folk_fisher', at: 'haven', by: 'dock', lines: ['I count the sails out and I count them in. It\'s not hard. It\'s two.'], after: { rum: ['He\'d have liked you. He liked anybody who came back.'] } },
+    board: { name: 'Net Shed', title: 'Work in Gannet Haven', look: 'quest_board', at: 'haven', by: 'notice_board', board: true, lines: ['Written on a door, because the paper kept leaving.'] },
+  },
+  things: { rum: { name: 'Stranded Keg', verb: 'Roll it out', doing: 'Rolling it out', look: 'powder_keg', area: 'wrack' } },
+  enemies: { crab: { name: 'Wrack Crab', kind: 'brute', level: 16, body: 'boat_crab', scale: 0.7, abilities: ['e_sweep_round'], hide: 'stone', carries: 'none' } },
+  tales: {
+    rum: {
+      level: 16, name: 'His Share', giver: 'isa',
+      text: 'My man\'s boat came in on the Wrack Line, in pieces, over about a week. He had six kegs aboard. Half were his.\n\nI don\'t drink. I\'d like them all the same. North, along the shingle.',
+      wait: 'They\'ve his mark on. A fish with a hat.',
+      done: 'That\'s them. I\'ll put them where he sat.\n\nThey\'re empty, you know. You could have said. Well, you carried them as if they weren\'t.',
+      goals: [use('rum', 5, 'Kegs brought in', 'wrack')], pay: { gear: ['hands', 'waist'] },
+    },
+  },
+  tasks: { t_crabs: { board: 'board', level: 16, name: 'Fewer Legs', text: 'They have found out about the drying racks. Eight fewer, please.', wait: 'Mind the big claw. Mind both.', done: 'Paid in coin, and one crab.', goals: [kill('crab', 8, 'Wrack crabs slain', 'wrack')], weight: 0.8 } },
+});
+```
+
+## What the player sees of it, without your doing anything
+
+- **Pictures.** Bodies come from the registry, tinted and scaled as you say. Goods get one of forty pictures by their name (`client/src/ui/logic/goodArt.ts`: "Eel Pie" a bowl, "Torn Letter" a letter), merchants a sign by what they sell, enemies a face by their body, places one by hub kind, camp or wood. If yours comes out silly, add a word there.
+- **Marks** over heads, on the round map and on the map of the land; from afar one for a whole town.
+- **The map** (M) draws an area with the outline its rules use once somebody has been there, and lights it up while a quest is about it.
+- **The log** (L) has every quest by country, with your text, and room for five at the edge of the screen. Later stages stay hidden until their turn.
+- **Escort and defend** say how they stand in the tracker. A `useOn` tool is offered on F when an enemy is ready for it.
+
+## How it works, for whoever extends it
+
+| File | |
+|---|---|
+| `draft.ts` | what an author may write; `author.ts` makes the game's tables of it |
+| `archetypes.ts`, `abilities.ts`, `rewards.ts` | numbers of enemies, shared abilities, the one door to gear |
+| `ground.ts`, `outline.ts`, `ways.ts` | questions to the land: sites, wishes, outlines, roads |
+| `hubs.ts`, `camps.ts` | layouts |
+| `plan.ts` | a region put on the land, once, always the same |
+| `bake.ts` | the same written down; believed only while land and draft still say what they said then. `PLAN_VERSION` goes up when a layout rule changes |
+| `cell.ts` | `realmCell(cx, cz)`: structures, trees, people, things, spawns of 64 m |
+| `tables.ts` | `PEOPLE TALES PLACES THINGS` of Briarvale and all regions; `placeAt`, `talesOf` |
+| `tale.ts` | what a tale is, stages, when it is ready |
+| `check.ts`, `words.ts`, `reach.ts` | the validator |
+
+Decisions:
+- Nothing about a position is stored. The plan is worked out from the land when it is first asked for, on both sides, and thrown away when another land is installed. Every single thing draws its luck from its own name, so adding one does not move the others.
+- What roams is worked out per cell from its own seed, on a grid of three by three spots, so groups cannot come closer than 14 m; what the author places comes from the plan.
+- The server keeps a region going in `server/src/world/realm/`: `settle.ts` (who lives in a cell, patrols, rare ones, discovery), `scenes.ts` (defend, escort), `tools.ts` (useOn), `activity.ts` (`onActivity`: every finished quest and piece of work, with where; settlements grow on it). What counts and what it pays is `world/vale/tales.ts`, for Briarvale and all regions alike.
+- Ids carry the region. Briarvale's older ids stay bare, and old characters load as they are.
+- Experience is a share of what the level costs (`xpToNext`), so it stays right when the curve is changed.

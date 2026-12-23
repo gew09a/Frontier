@@ -99,6 +99,8 @@ export interface PlayerAbilityDef extends AbilityDef {
 export interface EnemyAbilityDef extends AbilityDef {
   interruptible: boolean;
   /** Ground warning. Damage lands on whoever is inside when castMs elapses. */
+  /** Another ability it was made from: it looks and sounds like that one. */
+  like?: string;
   telegraph?: {
     shape: TelegraphShape;
     /** Where it is drawn: on the caster, under the target, or scattered around several players. */

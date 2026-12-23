@@ -1,0 +1,28 @@
+import { hashString } from '../rng.ts';
+import type { Compass } from './draft.ts';
+import type { Spot } from './ground.ts';
+
+/** North is -z. Angles are atan2(x, z): 0 is south, a quarter turn is east, as everywhere. */
+export const COMPASS: Readonly<Record<Compass, number>> = { s: 0, se: Math.PI / 4, e: Math.PI / 2, ne: 3 * Math.PI / 4, n: Math.PI, nw: -3 * Math.PI / 4, w: -Math.PI / 2, sw: -Math.PI / 4 };
+
+/**
+ * The natural outline of a place: longer than wide, turned some way, and ragged. Nobody draws a circle
+ * round a moor. What the author leaves open follows from the name, so two places never have the same shape.
+ */
+export interface Outline extends Spot { r: number; long: number; turn: number; ragged: number; seed: number }
+export function outlineOf(id: string, at: Spot, r: number, o: { long?: number; turn?: Compass; ragged?: number } = {}): Outline {
+  const h = hashString(id), f = (n: number): number => ((h >>> n) & 255) / 255;
+  return { x: at.x, z: at.z, r, long: o.long ?? 1.12 + f(0) * 0.4, turn: o.turn ? COMPASS[o.turn] : f(8) * Math.PI, ragged: o.ragged ?? 0.15 + f(16) * 0.11, seed: (h % 997) * 0.13 };
+}
+const lobes = (a: number, seed: number): number => 0.42 * Math.sin(a * 2 + seed) + 0.34 * Math.sin(a * 3 + seed * 2.3) + 0.24 * Math.sin(a * 5 - seed * 1.7);
+/** Metres from the middle to the edge in this direction. */
+export function edgeAt(o: Outline, angle: number): number {
+  const c = Math.cos(angle - o.turn), s = Math.sin(angle - o.turn), k = Math.sqrt(o.long);
+  return (o.r / Math.hypot(c / k, s * k)) * (1 + o.ragged * lobes(angle, o.seed));
+}
+/** 0 in the middle, 1 at the edge. */
+export function reachIn(o: Outline, x: number, z: number): number {
+  const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz);
+  // No outline goes further than this: most questions end here.
+  return d > o.r * 2 ? 2 : d / edgeAt(o, Math.atan2(dx, dz));
+}

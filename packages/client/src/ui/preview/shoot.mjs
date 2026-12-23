@@ -16,7 +16,7 @@ page.on('pageerror', (e) => console.log('[pageerror]', e.message, e.stack?.split
 for (let i = 0; i < rest.length; i += 2) {
   await page.goto(`http://127.0.0.1:${port}/ui-preview.html?${rest[i + 1]}`);
   const ok = await page.waitForFunction('window.__ready === true', null, { timeout: 30_000 }).then(() => true, () => false);
-  await page.screenshot({ path: `${dir}/${rest[i]}.png` });
+  await page.screenshot({ path: `${dir}/${rest[i]}.png`, timeout: 240_000 });
   console.log(rest[i], ok ? JSON.stringify(await page.evaluate('window.__preview')) : 'NOT READY');
 }
 await browser.close();

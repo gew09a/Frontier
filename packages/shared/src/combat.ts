@@ -4,6 +4,7 @@ import type { EnemyDef } from './data/enemies.ts';
 import type { AuraDef, ClassId, School } from './data/types.ts';
 import { capShare, gearStats, ratingsAt } from './items/stats.ts';
 import type { ItemInstance } from './items/types.ts';
+import { killScale, xpToNext } from './ladder.ts';
 import type { Rng } from './rng.ts';
 import { NO_TALENTS, talentMods } from './talents/mods.ts';
 import type { Talents } from './talents/types.ts';
@@ -42,10 +43,19 @@ export function playerStats(classId: ClassId, level: number, { gear, talents = N
 const ANSWER_FROM = 10;
 /** Per level above that: of health, and of power. Players hit harder, but get hurt for the same share of their health. */
 const ANSWER_HP = 0.03, ANSWER_POWER = 0.008;
-export const enemyAnswer = (level: number): { hp: number; power: number } => { const l = Math.max(0, level - ANSWER_FROM); return { hp: 1 + ANSWER_HP * l, power: 1 + ANSWER_POWER * l }; };
+/**
+ * Fights with ordinary enemies also grow a little on purpose: from five seconds at 10 to about seven from 20 on, because
+ * a bar with twelve things on it wants time to be used. Elites and bosses are long enough as they are.
+ */
+const LINGER = 0.36, LINGER_OVER = 10;
+export function enemyAnswer(level: number, rank: EnemyDef['rank'] = 'normal'): { hp: number; power: number } {
+  const l = Math.max(0, level - ANSWER_FROM), linger = rank === 'normal' ? LINGER * Math.min(1, l / LINGER_OVER) : 0;
+  // What takes longer to fall must not hurt longer as well: half of it is taken back from its blows.
+  return { hp: (1 + ANSWER_HP * l) * (1 + linger), power: (1 + ANSWER_POWER * l) / (1 + linger / 2) };
+}
 
 export function enemyStats(def: EnemyDef, level: number): CombatStats {
-  const l = Math.max(0, level - def.level), more = enemyAnswer(level);
+  const l = Math.max(0, level - def.level), more = enemyAnswer(level, def.rank);
   return { maxHp: Math.round((def.hp + def.hpPerLevel * l) * more.hp), power: (def.power + def.powerPerLevel * l) * more.power, armor: def.armor + 6 * l, crit: 0.04, haste: 0, guard: 0, spirit: 0 };
 }
 
@@ -120,25 +130,6 @@ export function chargeAt(from: { x: number; z: number }, to: { x: number; z: num
 }
 
 // ── Progression ─────────────────────────────────────────────────────────────────
-
-/** What a kill is worth grows this much per level of the enemy, compared to one of level 1. */
-const killScale = (level: number): number => 1 + 0.12 * (level - 1);
-const steep = (level: number): number => 200 + 280 * (level - 1) + 104 * (level - 1) ** 2;
-/** Up to here levels get longer quickly; afterwards a level takes about as long as the one before, and a little more. */
-const STEEP_UNTIL = 20, LONGER_PER_LEVEL = 0.014;
-
-/**
- * XP needed to go from `level` to `level + 1`. Tuned by playing it out (tests/bots/leveling.ts):
- * a solo player who only kills reaches level 20 in about 9 hours, the first level in one minute and
- * the 19th in about an hour. From there each takes that hour and slowly more, up to an hour and a
- * half: about 40 hours from 20 to 50 with nothing but killing. Quests come on top and halve that.
- */
-export function xpToNext(level: number): number {
-  if (level >= MAX_LEVEL) return 0;
-  if (level <= STEEP_UNTIL) return steep(level);
-  const hour = steep(STEEP_UNTIL) / killScale(STEEP_UNTIL);
-  return Math.round((hour * killScale(level) * (1 + LONGER_PER_LEVEL * (level - STEEP_UNTIL))) / 10) * 10;
-}
 
 export function xpForKill(baseXp: number, enemyLevel: number, playerLevel: number, groupSize: number): number {
   const gap = enemyLevel - playerLevel;

@@ -9,7 +9,8 @@ import type { ZoneId } from './zones.ts';
 import type { Goods } from './data/goods.ts';
 import type { Known } from './data/training.ts';
 import type { VendorId } from './data/vendors.ts';
-import type { AreaId } from './vale/terrain.ts';
+import type { ContentClientMsg, ContentServerMsg } from './protocol/content.ts';
+import type { PlaceId } from './realm/tale.ts';
 import type { Look, PersonId, Service } from './vale/people.ts';
 import type { ThingId } from './vale/things.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
@@ -57,7 +58,7 @@ export type ClientMsg =
   | { t: 'ping'; c: number }
   /** Refused unless the server runs with dev commands enabled. */
   | { t: 'dev'; cmd: DevCommand }
-  | TalentClientMsg;
+  | ContentClientMsg | TalentClientMsg;
 
 export type SceneId = 'briarvale' | 'combat_sandbox' | 'player_town' | 'frontier_skirmish' | 'active_siege' | 'ai_stronghold';
 
@@ -184,7 +185,7 @@ export type GameEvent =
   /** Learned from a trainer. For the one who learned it. */
   | { e: 'learned'; abil: string; rank: number }
   /** First time in a place. */
-  | { e: 'discovered'; area: AreaId }
+  | { e: 'discovered'; area: PlaceId }
   /** `leap`: a wind-up that ends in this leap. It lands when the warning does, so it starts before the `fire`. */
   | { e: 'dash'; id: number; leap?: { abil: string; x: number; z: number; yaw: number } }
   | { e: 'say'; id: number; text: string }
@@ -259,7 +260,7 @@ export interface WireTale {
   goals: readonly { x: number; z: number; r: number }[];
 }
 /** `full`: MAX_ACTIVE_TALES reached. Tales whose time has not come are not offered at all, except for want of a level. */
-export interface TaleOffer { id: string; status: 'available' | 'active' | 'ready' | 'level' | 'full' }
+export interface TaleOffer { id: string; status: 'available' | 'active' | 'ready' | 'level' | 'full' | /** Work from a board that has just been done. */ 'resting'; /** Seconds until it is posted again. */ waitSec?: number }
 
 /** Things the client can press F on. Sent as entities of kind 'npc' or 'object'; `d` is one of these. */
 export type InteractableId = 'elder' | 'merchant' | 'guard' | 'villager' | 'supply_crate' | 'storehouse_chest' | 'siege_engine' | 'war_standard'
@@ -333,13 +334,15 @@ export type ServerMsg =
   /** Lessons are shared data (LESSONS), what is known is in `self`. */
   | { t: 'trainer'; npc: number; open: boolean }
   /** Places seen so far. On joining, and when one is added. */
-  | { t: 'places'; seen: AreaId[] }
+  | { t: 'places'; seen: PlaceId[] }
   /** The whole log of tales whenever any part of it changes, and the ids of those that are done. */
-  | { t: 'tales'; log: WireTale[]; done: string[] }
+  | { t: 'tales'; log: WireTale[]; done: string[]; /** Work from boards done lately: seconds until it is posted again. */ resting?: Readonly<Record<string, number>> }
   /** Answer to interacting with a quest giver. */
   | { t: 'offers'; npc: number; node: NodeId; quests: QuestOffer[] }
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
-  | { t: 'error'; code: string; message: string };
+  | { t: 'error'; code: string; message: string }
+  | ContentServerMsg;
 
+export * from './protocol/content.ts';
 export * from './protocol/talents.ts';

@@ -1,6 +1,6 @@
 import { ABILITIES, BAR_ROW, BAR_SLOTS, CLASSES, GOOD_COOLDOWN, moved, type Ability, type BarEntry, type ClassId, type WireAura } from '@frontier/shared';
 import { animate, div, flagOf, h, keepFocusOut, textOf, varOf } from '../dom.ts';
-import { iconClass } from '../icons/index.ts';
+import { goodIcon, iconClass } from '../icons/index.ts';
 import { secondRowUsed, slotAction } from '../logic/barKeys.ts';
 import { liesThere, type Lies } from '../logic/entry.ts';
 import { cooldownText } from '../logic/format.ts';
@@ -51,7 +51,8 @@ export function createHotbar(ui: Ui, bar: HTMLElement, interrupt: InterruptWatch
   const { state, intents } = ui.g;
   const second = div('hb__row hb__row--2', bar), first = div('hb__row', bar);
   for (const [row, name] of [[first, 'Action bar'], [second, 'Second action bar']] as const) { row.setAttribute('role', 'toolbar'); row.setAttribute('aria-label', name); }
-  const open = flagOf(second, 'is-open'), arranging = flagOf(bar, 'is-arranging');
+  // What hangs above the bar makes room for the second row.
+  const open = flagOf(second, 'is-open'), taller = flagOf(bar.parentElement!, 'has-second-row'), arranging = flagOf(bar, 'is-arranging');
 
   const build = (i: number, row: HTMLElement, extra: string): Slot => {
     const el = h('button', `hb__slot ${extra}`, row, { type: 'button', tabindex: '-1' });
@@ -155,7 +156,7 @@ export function createHotbar(ui: Ui, bar: HTMLElement, interrupt: InterruptWatch
     if (lies.k === 'none') { s.el.setAttribute('aria-label', `Place ${s.i + 1}, empty`); return; }
     if (lies.k === 'ability') { s.art(iconClass('ab', lies.id)); s.many(''); s.el.setAttribute('aria-label', ABILITIES[lies.id]!.name); return; }
     const n = lies.def ? state.inv?.goods[lies.def.id] ?? 0 : 0;
-    s.art(lies.def ? iconClass('gd', lies.def.id) : entryIcon(s.entry!));
+    s.art(lies.def ? goodIcon(lies.def.id) : entryIcon(s.entry!));
     s.many(n > 0 ? String(n) : '');
     s.gone(n === 0);
     s.el.setAttribute('aria-label', lies.def?.name ?? EMPTY_GOOD[lies.quick ?? 'potion'][0]);
@@ -205,7 +206,8 @@ export function createHotbar(ui: Ui, bar: HTMLElement, interrupt: InterruptWatch
       if (fresh.length > 0) { for (const id of fresh) { const s = byAbility(id); if (s) wake(s); } fresh = []; }
       const t = state.target, busy = drag.held !== null || ui.windows.isOpen('spellbook') || (ui.windows.isOpen('talents') && !self.combat);
       arranging(busy);
-      open(busy || secondRowUsed(now));
+      const two = busy || secondRowUsed(now);
+      open(two); taller(two);
       const stopIt = interrupt.key !== '' && !interrupt.far && !!t?.cast?.interruptible && t.hostile && srv < t.cast.end;
       input.srv = srv; input.gcdStart = state.gcdStart; input.gcdEnd = state.gcdEnd;
       for (const s of slots) if (s.lies.k === 'ability') drawAbility(s, s.lies.id, stopIt); else if (s.lies.k === 'good') drawGood(s, s.lies);

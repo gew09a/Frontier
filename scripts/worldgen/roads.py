@@ -1,4 +1,6 @@
 """Roads as people make them: along the valleys, at an angle up the hills, over rivers where they are narrow."""
+import json
+
 import numpy as np
 
 from native import road
@@ -45,6 +47,16 @@ def lay(h10, extra, places, links):
             for q in range(k + 1):
                 used[int(round(z0 + (z1 - z0) * q / k)), int(round(x0 + (x1 - x0) * q / k))] = 1
     return paths
+
+
+def keep(path, paths):
+    with open(path, 'w') as f:
+        json.dump([dict(paved=p['paved'], ends=p['ends'], cells=p['cells'].ravel().tolist()) for p in paths], f, separators=(',', ':'))
+
+
+def kept(path):
+    with open(path) as f:
+        return [dict(p, ends=tuple(p['ends']), cells=np.array(p['cells'], np.int64).reshape(-1, 2)) for p in json.load(f)]
 
 
 def crossings(line, rivers):

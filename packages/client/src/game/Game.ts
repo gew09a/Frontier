@@ -267,12 +267,14 @@ export function createGame(o: GameOptions) {
       const t = state.target;
       ring.update(dt, t, t ? Math.max(0.75, (t.view?.radius ?? t.radius) * 1.25) : 1, t ? ringColor(t) : 0);
     } else { closeSeeThrough(); backdrop?.(dt, now / 1000); }
-    env?.update(dt, now / 1000, focus);
+    env?.update(dt, now / 1000, focus, camera);
     spent('env');
     modules.update(dt, now);
     spent('modules');
     renderer.render(elapsed);
     spent('render');
+    // Set down at the other end of a big land: the same cover as for a new one, until there is ground to stand on.
+    if (me && (env?.arrived ?? 1) < 1) { o.onTravel(zone, env!.arrived!); arriving = 2; }
     if (arriving > 0 && state.me && --arriving === 0) o.onEntered();
     if (freezeNext) { frozen = true; freezeNext = false; session.hold(true); }
   };

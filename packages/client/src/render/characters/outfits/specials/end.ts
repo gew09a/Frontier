@@ -26,7 +26,7 @@ export const emberweave: Family = but(dyedAll(astral, burnt), {
   head: {
     home: 'mage', hides: [],
     build(b) {
-      const p = b.pal; b.part('head', loft([{ y: 0.24, rx: 0.172, rz: 0.186, z: -0.008, tz: 0.1 }, { y: 0.3, rx: 0.182, rz: 0.196, z: -0.008, tz: 0.1 }], { n: 12 }), { c: CHAR, v: 0.12, top: 0.25 }); b.part('head', join(...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const a = i * 0.698; return xf(rock(mulberry32(i + 2), 0.036 + (i % 3) * 0.008, { detail: 0, cuts: 2 }), { p: [Math.sin(a) * 0.18, 0.3 + Math.cos(a) * 0.018, Math.cos(a) * 0.192 - 0.008] }); })), { c: CHAR, v: 0.14, top: 0.25 });
+      const p = b.pal; b.part('head', loft([{ y: 0.24, rx: 0.181, rz: 0.205, z: -0.026, tz: 0.1 }, { y: 0.3, rx: 0.19, rz: 0.214, z: -0.026, tz: 0.1 }], { n: 12 }), { c: CHAR, v: 0.12, top: 0.25 }); b.part('head', join(...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const a = i * 0.698; return xf(rock(mulberry32(i + 2), 0.036 + (i % 3) * 0.008, { detail: 0, cuts: 2 }), { p: [Math.sin(a) * 0.188, 0.3 + Math.cos(a) * 0.018, Math.cos(a) * 0.211 - 0.026] }); })), { c: CHAR, v: 0.14, top: 0.25 });
       // A crown that is on fire, and does not mind.
       b.part('head', tongues(ringOf(10, 0.172, 0.184, (a) => 0.3 + Math.cos(a) * 0.018), 0.23, 0.04, 5), ember_(p)); b.part('head', join(...[0, 1, 2, 3, 4, 5].map((i) => xf(jewel(0.012, 1.6), { p: [Math.sin(i * 2.2) * 0.2, 0.5 + i * 0.045, Math.cos(i * 2.2) * 0.17 - 0.05] }))), fire(p));
     },
@@ -113,7 +113,7 @@ export const cinderplate: Family = but(dyedAll(kingsguard, cinder), {
 const IVORY = '#e4d8b8', ivory: Paint = { c: (f) => (f.y > 0.35 ? '#f3ead0' : IVORY), v: 0.06, top: 0.2 }, bone: Paint = { c: IVORY, v: 0.07, top: 0.2 };
 const white = (p: Palette): Partial<Palette> => ({ main: mix(p.main, '#dfe3e6', 0.6), dark: mix(p.dark, '#8794a6', 0.55), pale: '#f6f3e6', alt: mix(p.alt, '#5d6c84', 0.4), trim: mix(p.trim, IVORY, 0.4), trimDark: '#9a8a68' });
 export const wyrmspeaker: Family = but(dyedAll(astral, white), {
-  head: { home: 'mage', hides: [], build(b) { b.part('head', loft([{ y: 0.245, rx: 0.174, rz: 0.188, z: -0.008, tz: 0.12 }, { y: 0.288, rx: 0.178, rz: 0.192, z: -0.008, tz: 0.12 }], { n: 13 }), bone); /* Teeth, largest in front. */ b.part('head', join(...Array.from({ length: 11 }, (_, i) => { const a = (i - 5) * 0.42, l = 0.24 - Math.abs(i - 5) * 0.026; return xf(horn([[0, 0, 0], [0, l * 0.5, 0.034], [0, l, 0.0]], 0.031, 5), { r: [-0.1, a, 0], p: [Math.sin(a) * 0.176, 0.27 + Math.cos(a) * 0.022, Math.cos(a) * 0.188 - 0.008] }); })), ivory); b.part('head', xf(jewel(0.032, 1.3), { p: [0, 0.282, 0.206] }), gem_(b.pal, 1)); } },
+  head: { home: 'mage', hides: [], build(b) { b.part('head', loft([{ y: 0.245, rx: 0.183, rz: 0.207, z: -0.026, tz: 0.1 }, { y: 0.288, rx: 0.187, rz: 0.211, z: -0.026, tz: 0.1 }], { n: 13 }), bone); /* Teeth, largest in front. */ b.part('head', join(...Array.from({ length: 11 }, (_, i) => { const a = (i - 5) * 0.42, l = 0.24 - Math.abs(i - 5) * 0.026; return xf(horn([[0, 0, 0], [0, l * 0.5, 0.034], [0, l, 0.0]], 0.031, 5), { r: [-0.1, a, 0], p: [Math.sin(a) * 0.184, 0.27 + Math.cos(a) * 0.022, Math.cos(a) * 0.207 - 0.026] }); })), ivory); b.part('head', xf(jewel(0.032, 1.3), { p: [0, 0.282, 0.206] }), gem_(b.pal, 1)); } },
   shoulders: {
     home: 'mage', tells: ['bulk'], asks: ['hooded'],
     build(b) {

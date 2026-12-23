@@ -1,6 +1,6 @@
 import type { ClientEntity } from '../../contracts.ts';
 import { animate, div, flagOf, numberOf, shownOf, textOf } from '../dom.ts';
-import { iconClass } from '../icons/index.ts';
+import { foeIcon, iconClass } from '../icons/index.ts';
 import { amount } from '../logic/format.ts';
 import { enemyDef, rankOf } from '../logic/levels.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -60,7 +60,7 @@ export function createBossFrame(ui: Ui, parent: HTMLElement, stack: TopStack, in
       const f = e.maxHp > 0 ? e.hp / e.maxHp : 0;
       if (e.id !== id) {
         id = e.id; last = e.hp;
-        art.className = `boss__art ${iconClass('en', e.def)}`;
+        art.className = `boss__art ${foeIcon(e.def)}`;
         hp.snap(f);
         if (!ui.calm) animate(el, [{ opacity: 0, scale: '.6 1' }, { opacity: 1, scale: '1.02 1', offset: 0.7 }, { scale: '1 1' }], 380);
       }

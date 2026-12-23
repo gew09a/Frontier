@@ -58,8 +58,8 @@ export const RANGER_FX: Readonly<Record<string, AbilityFx>> = {
     // The whole line at once. 30 m, as far as it goes.
     swing: [
       star('brass', 1, 3, 170),
-      { k: 'line', glyph: 'streak', axis: 'along', ramp: 'brass', stage: [0, 1.8], ms: 320, len: [26, 30], width: [1.5, 0.3], hold: 0.12, add: 0.5 },
-      { k: 'line', at: 30, glyph: 'streak', axis: 'along', ramp: 'wind', stage: [0.6, 2.6], ms: 460, len: [28, 30], width: [2.6, 1.6], hold: 0.1, alpha: 0.5 },
+      { k: 'line', glyph: 'streak', axis: 'back', ramp: 'brass', stage: [0, 1.8], ms: 320, len: [26, 30], width: [1.5, 0.3], hold: 0.12, add: 0.5 },
+      { k: 'line', at: 30, glyph: 'streak', axis: 'back', ramp: 'wind', stage: [0.6, 2.6], ms: 460, len: [28, 30], width: [2.6, 1.6], hold: 0.1, alpha: 0.5 },
       { k: 'burst', shape: 'arrow', n: 1, ramp: 'leaf', stage: [0.2, 0.2], life: [230, 240], size: [2.4, 2.4], curve: 'hold', along: [125, 125], cone: 0.001 },
       { k: 'arc', style: 'ring', plane: 'wall', ramp: 'brass', stage: [0, 2], ms: 300, r: [0.2, 1.7], width: [0.4, 0.08], hold: 0.25 },
       { k: 'arc', at: 50, style: 'ring', plane: 'wall', ramp: 'wind', stage: [0.4, 2.4], ms: 320, r: [0.2, 1.4], width: [0.3, 0.06], slide: [6, 9], hold: 0.25 },

@@ -1,4 +1,5 @@
-import { THINGS, type ThingId } from '../vale/things.ts';
+import { THINGS } from '../realm/things.ts';
+import type { ThingId } from '../vale/things.ts';
 import { MAGE } from './abilities/mage.ts';
 import { RANGER } from './abilities/ranger.ts';
 import { WARRIOR } from './abilities/warrior.ts';

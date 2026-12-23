@@ -71,23 +71,23 @@ export const SKILL_DRIPS: Readonly<Record<string, readonly Drip[]>> = {
 /** Hangs round whoever wears it until it is used up. `n`: as many as the aura has stacks when undefined. */
 export interface Orbiter { shape: ShapeName; ramp: RampName; stage: number; glow: number; size: number; long: number; r: number; y: number; n?: number; /** Turns a second. */ turn: number }
 export const ORBITERS: Readonly<Record<string, Orbiter>> = {
-  stoked: { shape: 'flame', ramp: 'fire', stage: 0.5, glow: 1, size: 0.2, long: 1.7, r: 0.78, y: 1.25, turn: 0.34 },
-  backdraft: { shape: 'flame', ramp: 'ember', stage: 0.6, glow: 1, size: 0.17, long: 1.8, r: 0.7, y: 0.75, n: 2, turn: -0.4 },
-  loose_thread: { shape: 'shard', ramp: 'arcane', stage: 0.4, glow: 1, size: 0.13, long: 2.6, r: 0.8, y: 1.3, n: 1, turn: 0.7 },
-  slipped: { shape: 'crystal', ramp: 'frost', stage: 0.4, glow: 0.6, size: 0.12, long: 2.4, r: 0.75, y: 1, n: 2, turn: 0.5 },
-  held_breath: { shape: 'shard', ramp: 'brass', stage: 0.2, glow: 1, size: 0.09, long: 3.2, r: 0.7, y: 1.35, n: 3, turn: 0.22 },
-  clear_line: { shape: 'shard', ramp: 'brass', stage: 0.6, glow: 1, size: 0.07, long: 3, r: 0.65, y: 1.35, n: 1, turn: 0.5 },
-  rhythm: { shape: 'shard', ramp: 'rage', stage: 0.4, glow: 1, size: 0.13, long: 2, r: 0.75, y: 0.95, n: 1, turn: 0.9 },
+  stoked: { shape: 'flame', ramp: 'fire', stage: 0.5, glow: 1, size: 0.3, long: 1.7, r: 0.82, y: 1.25, turn: 0.34 },
+  backdraft: { shape: 'flame', ramp: 'ember', stage: 0.6, glow: 1, size: 0.25, long: 1.8, r: 0.76, y: 0.75, n: 2, turn: -0.4 },
+  loose_thread: { shape: 'shard', ramp: 'arcane', stage: 0.4, glow: 1, size: 0.2, long: 2.6, r: 0.84, y: 1.3, n: 1, turn: 0.7 },
+  slipped: { shape: 'crystal', ramp: 'frost', stage: 0.4, glow: 0.6, size: 0.18, long: 2.4, r: 0.75, y: 1, n: 2, turn: 0.5 },
+  held_breath: { shape: 'shard', ramp: 'brass', stage: 0.2, glow: 1, size: 0.14, long: 3.2, r: 0.7, y: 1.35, n: 3, turn: 0.22 },
+  clear_line: { shape: 'shard', ramp: 'brass', stage: 0.6, glow: 1, size: 0.12, long: 3, r: 0.7, y: 1.35, n: 1, turn: 0.5 },
+  rhythm: { shape: 'shard', ramp: 'rage', stage: 0.4, glow: 1, size: 0.2, long: 2, r: 0.8, y: 0.95, n: 1, turn: 0.9 },
 };
 
 /** Plates in the air: how many, how wide and high, how far out, turns a second. */
 export interface Wall { n: number; w: number; h: number; r: number; turn: number; ramp: RampName; stage: number; glow: number }
 export const WALLS: Readonly<Record<string, Wall>> = {
   // A six-sided glass: thin, tall, and it turns with the light.
-  glass_ward: { n: 6, w: 0.42, h: 1.55, r: 0.92, turn: 0.1, ramp: 'arcane', stage: 0.7, glow: 0.75 },
+  glass_ward: { n: 6, w: 0.74, h: 1.7, r: 0.95, turn: 0.1, ramp: 'arcane', stage: 0.7, glow: 0.75 },
   // Four walls. They stand still.
-  hearthward: { n: 4, w: 0.72, h: 1.2, r: 0.95, turn: 0.03, ramp: 'gold', stage: 0.9, glow: 0.6 },
-  braced: { n: 2, w: 0.75, h: 1.05, r: 0.8, turn: 0.22, ramp: 'brass', stage: 0.7, glow: 0.35 },
-  nothing_wasted: { n: 3, w: 0.16, h: 0.34, r: 0.72, turn: 0.25, ramp: 'holy', stage: 0.8, glow: 0.7 },
-  last_stone: { n: 5, w: 0.62, h: 1.1, r: 1.05, turn: 0.06, ramp: 'slag', stage: 0.7, glow: 0 },
+  hearthward: { n: 4, w: 1.15, h: 1.5, r: 0.98, turn: 0.03, ramp: 'gold', stage: 0.9, glow: 0.6 },
+  braced: { n: 3, w: 1.0, h: 1.3, r: 0.86, turn: 0.18, ramp: 'brass', stage: 0.7, glow: 0.35 },
+  nothing_wasted: { n: 3, w: 0.28, h: 0.5, r: 0.72, turn: 0.25, ramp: 'holy', stage: 0.8, glow: 0.7 },
+  last_stone: { n: 5, w: 0.85, h: 1.3, r: 1.05, turn: 0.06, ramp: 'slag', stage: 0.7, glow: 0 },
 };
