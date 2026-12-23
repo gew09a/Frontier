@@ -89,9 +89,9 @@ export function locks(b: Tailor, p: Person): void {
       return;
     case 'braid': {
       nape(0.05, 0.006); burns(0.07, 0.7);
-      const path: V3[] = [[-0.06, 0.06, -0.15], [-0.15, -0.01, -0.1], [-0.17, -0.09, 0.02], [-0.155, -0.2, 0.1]];
-      b.part('head', join(...path.map((q, i) => xf(rock(mulberry32(i + 7), 0.05 - i * 0.004, { detail: 0, cuts: 0, squash: [1, 1.15, 0.85] }), { p: q })), xf(loft([{ y: -0.09, r: 0.004 }, { y: 0, r: 0.028 }], { n: 5 }), { p: [-0.152, -0.25, 0.115] })), hair);
-      b.part('head', xf(loft([{ y: -0.015, r: 0.032 }, { y: 0.015, r: 0.032 }], { n: 6 }), { p: [-0.153, -0.242, 0.112] }), tie);
+      const path: V3[] = [[0, 0.1, -0.175], [0.004, 0.025, -0.225], [-0.004, -0.055, -0.255], [0.004, -0.135, -0.268], [0, -0.21, -0.27]];
+      b.part('head', join(...path.map((q, i) => xf(rock(mulberry32(i + 7), 0.056 - i * 0.005, { detail: 0, cuts: 0, squash: [1.05, 1.1, 0.8] }), { p: q })), xf(loft([{ y: -0.09, r: 0.004 }, { y: 0, r: 0.028 }], { n: 5 }), { p: [0, -0.265, -0.268] })), hair);
+      b.part('head', xf(loft([{ y: -0.015, r: 0.032 }, { y: 0.015, r: 0.032 }], { n: 6 }), { p: [0, -0.255, -0.268] }), tie);
       return;
     }
     case 'bob':
