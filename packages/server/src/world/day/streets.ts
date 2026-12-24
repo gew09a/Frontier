@@ -1,0 +1,67 @@
+/**
+ * How one gets from anywhere in a town to a door: for every place somebody wants to go to, how far it is from each square
+ * metre of the town, worked out once and kept, because houses do not move. Whoever walks only looks which of the squares
+ * around him is nearer. So everybody takes the street everybody takes, and that is where they meet.
+ *
+ * `next` works a way out on the spot if it has to. Where that is too much for one tick (a city on the continent, where even
+ * asking whether a square is free costs something), `study` does it a slice at a time, and `knows` says when it is done.
+ */
+export interface Streets {
+  /** Where to put one's feet next on the way from here to there; null: there is no way. The same object every time. */
+  next(x: number, z: number, toX: number, toZ: number): { x: number; z: number } | null;
+  knows(x: number, z: number): boolean;
+  /** Work on the way to this place for so many squares. True when nothing is left to do for it. */
+  study(x: number, z: number, squares: number): boolean;
+}
+const NONE = 0xffff;
+const DX = [1, -1, 0, 0, 1, 1, -1, -1] as const, DZ = [0, 0, 1, -1, 1, -1, 1, -1] as const;
+
+interface Field { far: Uint16Array; rows: number[][]; d: number; i: number; done: boolean }
+
+export function createStreets(cx: number, cz: number, half: number, free: (x: number, z: number) => boolean): Streets {
+  const W = half * 2 + 1, open = new Int8Array(W * W), fields = new Map<number, Field>(), aim = { x: 0, z: 0 };
+  const cell = (x: number, z: number): number => { const u = Math.round(x - cx) + half, v = Math.round(z - cz) + half; return u < 0 || v < 0 || u >= W || v >= W ? -1 : v * W + u; };
+  /** Asked once for each square, when somebody first wants to know. */
+  const clear = (k: number): boolean => { if (open[k] === 0) open[k] = free(cx + (k % W) - half, cz + Math.floor(k / W) - half) ? 1 : 2; return open[k] === 1; };
+  /** The square one can stand on nearest to this point. */
+  const stand = (x: number, z: number): number => {
+    const k = cell(x, z);
+    if (k < 0 || clear(k)) return k;
+    let best = -1, near = Infinity;
+    for (let dv = -2; dv <= 2; dv++) for (let du = -2; du <= 2; du++) { const q = cell(x + du, z + dv), d = du * du + dv * dv; if (q >= 0 && d < near && clear(q)) { near = d; best = q; } }
+    return best;
+  };
+  /** Round a corner only where both sides of it are open. */
+  const step = (k: number, i: number): number => { const u = (k % W) + DX[i]!, v = Math.floor(k / W) + DZ[i]!; if (u < 0 || v < 0 || u >= W || v >= W) return -1; const q = v * W + u; return clear(q) && (i < 4 || (clear(k + DX[i]!) && clear(k + DZ[i]! * W))) ? q : -1; };
+  const begin = (goal: number): Field => { let f = fields.get(goal); if (!f) { f = { far: new Uint16Array(W * W).fill(NONE), rows: [[goal]], d: 0, i: 0, done: false }; f.far[goal] = 0; fields.set(goal, f); } return f; };
+  const work = (f: Field, squares: number): boolean => {
+    for (; f.d < f.rows.length; f.d++, f.i = 0) {
+      const row = f.rows[f.d];
+      if (!row) continue;
+      for (; f.i < row.length; f.i++) {
+        const k = row[f.i]!;
+        if (f.far[k] !== f.d) continue;
+        if (squares-- <= 0) return false;
+        for (let i = 0; i < 8; i++) { const q = step(k, i), to = f.d + (i < 4 ? 5 : 7); if (q >= 0 && to < f.far[q]!) { f.far[q] = to; (f.rows[to] ??= []).push(q); } }
+      }
+    }
+    f.done = true; f.rows = [];
+    return true;
+  };
+  return {
+    knows(x, z) { const k = stand(x, z); return k < 0 || fields.get(k)?.done === true; },
+    study(x, z, squares) { const k = stand(x, z); if (k < 0) return true; const f = begin(k); return f.done || work(f, squares); },
+    next(x, z, toX, toZ) {
+      const goal = stand(toX, toZ), here = stand(x, z);
+      if (goal < 0 || here < 0) return null;
+      const f = begin(goal); if (!f.done) work(f, Infinity);
+      const { far } = f;
+      if (far[here] === NONE) return null;
+      let k = here;
+      // Two squares ahead, so that nobody walks like a chess piece.
+      for (let n = 0; n < 2 && k !== goal; n++) { let best = k; for (let i = 0; i < 8; i++) { const q = step(k, i); if (q >= 0 && far[q]! < far[best]!) best = q; } k = best; }
+      if (k === goal) { aim.x = toX; aim.z = toZ; } else { aim.x = cx + (k % W) - half; aim.z = cz + Math.floor(k / W) - half; }
+      return aim;
+    },
+  };
+}
