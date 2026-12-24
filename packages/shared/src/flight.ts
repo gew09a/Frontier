@@ -46,7 +46,7 @@ export function startFlight(s: MoveState): void {
   s.mode = FLYING;
   s.vy = Math.max(s.vy, TAKE_OFF);
   s.dashT = 0;
-  s.grounded = false;
+  s.grounded = s.on = false;
 }
 
 /** Off its back, wherever that is. Falling harms nobody. */

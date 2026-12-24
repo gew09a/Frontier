@@ -148,7 +148,7 @@ export interface EntityFull {
 export type EntityDelta = { id: number } & Partial<Omit<EntityFull, 'id' | 'k' | 'd'>>;
 
 /** Authoritative movement for reconciliation, taken right after command `ack`. */
-export interface SelfMove { ack: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: boolean; dT: number; dx: number; dz: number; /** Speed right after command `ack`. */ spd: number; /** Announced change: from command [0] on the speed is [1]. See pace.ts. */ nx?: readonly [number, number]; /** Swimming or flying (see MoveMode). Left out: on foot. */ m?: 1 | 2 }
+export interface SelfMove { ack: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: boolean; dT: number; dx: number; dz: number; /** Speed right after command `ack`. */ spd: number; /** Announced change: from command [0] on the speed is [1]. See pace.ts. */ nx?: readonly [number, number]; /** Swimming or flying (see MoveMode). Left out: on foot. */ m?: 1 | 2; /** What the feet are up to (see packFeet). Left out: nothing. */ f?: number }
 
 export interface SelfState extends TalentSelf {
   res: number; mres: number;

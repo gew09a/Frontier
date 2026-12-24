@@ -1,4 +1,5 @@
-import type { EnemyId } from '../data/enemies.ts';
+import { aggroReach } from '../aggro.ts';
+import { ENEMIES, type EnemyId } from '../data/enemies.ts';
 import type { Doing } from '../data/pastimes.ts';
 import { VALE_RARES, type ValeRareId } from '../data/valeRares.ts';
 import { mulberry32, type Rng } from '../rng.ts';
@@ -144,20 +145,20 @@ const NAMED: readonly { enemy: EnemyId; area: AreaId; x: number; z: number; leve
 const RARES: readonly { enemy: ValeRareId; mild?: true; haunts: readonly (readonly [x: number, z: number])[] }[] = [
   // Those of the beginners' country start nothing.
   { enemy: 'pudding', mild: true, haunts: [[-196, 236], [-232, 288], [-104, 220], [-66, 176]] }, { enemy: 'harold', mild: true, haunts: [[-40, 274], [26, 272], [-62, 246], [64, 232]] },
-  { enemy: 'reeves_stag', mild: true, haunts: [[100, 270], [200, 216], [66, 196], [208, 290]] }, { enemy: 'long_tom', haunts: [[172, 6], [262, -22], [190, 100], [240, 124]] },
+  { enemy: 'reeves_stag', mild: true, haunts: [[100, 270], [200, 216], [66, 196], [208, 290]] }, { enemy: 'long_tom', haunts: [[172, 6], [262, -22], [286, 30], [272, 0]] },
   { enemy: 'second_shift', haunts: [[-262, -26], [-206, 106], [-140, 10], [-276, 100]] }, { enemy: 'widow_lace', haunts: [[-252, -96], [-140, -186], [-262, -226], [-112, -150]] },
   { enemy: 'magistrate', haunts: [[52, 6], [64, -200], [-90, -224], [272, -230]] }, { enemy: 'sergeant_nobody', haunts: [[190, -214], [288, -168], [28, -226], [226, -122]] },
 ];
 /** The nearest spot to where a hand has pointed that is dry, level, open and away from people. */
-function near(x: number, z: number): Spot {
-  for (let r = 0; r < 26; r += 1.5) for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + r, p = { x: x + Math.sin(a) * r, z: z + Math.cos(a) * r }; if (open(p.x, p.z) && valeSlope(p.x, p.z) < 0.42 && valeRoadDistance(p.x, p.z) > 8 && collisionOf().free(p.x, p.z, 1.9)) return p; }
+function near(x: number, z: number, ear = 0): Spot {
+  for (let r = 0; r < 44; r += 1.5) for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + r, p = { x: x + Math.sin(a) * r, z: z + Math.cos(a) * r }; if (open(p.x, p.z) && valeSlope(p.x, p.z) < 0.42 && valeRoadDistance(p.x, p.z) > 8 && (ear === 0 || roadRoom(p.x, p.z, ear) >= 0) && collisionOf().free(p.x, p.z, 1.9)) return p; }
   return { x, z };
 }
 /** Those who are on their way: along these points and back, two abreast. */
 const ROUNDS: readonly { who: readonly EnemyId[]; level: number; area: AreaId; way: readonly (readonly [x: number, z: number])[] }[] = [
-  // The Host walks its own road, from the Tithe Post to where the clerk has his table, and what it pays walks to be paid.
-  { who: ['levyman', 'levyman'], level: 4, area: 'tithepost', way: [[-88, -51], [-62, -51], [-40, -48]] },
-  { who: ['cutthroat'], level: 6, area: 'redsash', way: [[138, -158], [142, -180], [146, -210]] },
+  // The Host walks along the back of its post, and what it pays along the back of the Hold. The roads belong to whoever travels.
+  { who: ['levyman', 'levyman'], level: 4, area: 'tithepost', way: [[-118, -88], [-94, -94], [-68, -88]] },
+  { who: ['cutthroat'], level: 6, area: 'redsash', way: [[66, -206], [88, -214], [110, -206]] },
 ];
 
 /** Those who are at a place for a reason: what stands there means something to them. `ring`: singles all round it, so far off; without it, a pair side by side. */
@@ -181,6 +182,8 @@ const CHAMBER = { who: 'burrowkin', level: 4, at: [[-287, 16], [-284, 18]], to: 
  * Those who stand in twos keep this far from everybody else: a fight with two is what one can win at that level, and in the
  * scripted hour (tests/bots/valeHour.ts) not one death out of eighteen came from less than two groups at once. The pit is small.
  */
+/** So far from any road the rare ones lie about. */
+const RARE_ROOM_M = 20;
 const PAIRS_APART = 21, PAIRS_APART_PIT = 18;
 let spawns: readonly ValeSpawn[] | null = null;
 export function valeSpawns(): readonly ValeSpawn[] {
@@ -189,7 +192,7 @@ export function valeSpawns(): readonly ValeSpawn[] {
   let camp = 0;
   for (const n of NAMED) { const p = collisionOf().settle(n.x, n.z, 1.6); out.push({ enemy: n.enemy, x: p.x, z: p.z, roam: 1.5, level: n.level, area: n.area, camp: camp++ }); }
   for (const r of RARES) {
-    const haunts = r.haunts.map(([x, z]) => near(x, z)), at = haunts[0]!;
+    const haunts = r.haunts.map(([x, z]) => near(x, z, r.mild ? 0 : aggroReach(ENEMIES[r.enemy], VALE_RARES[r.enemy].level, VALE_RARES[r.enemy].level - BELOW) + 5)).filter((h, i, all) => r.mild || nearestOpenRoad(h.x, h.z) >= RARE_ROOM_M || all.every((o) => nearestOpenRoad(o.x, o.z) < RARE_ROOM_M)), at = haunts[0]!;
     for (const h of haunts) taken.push({ ...h, gap: 15 });
     out.push({ enemy: r.enemy, ...at, roam: 5, level: VALE_RARES[r.enemy].level, area: null, camp: camp++, haunts, ...(r.mild ? { mild: true } : {}) });
   }
@@ -217,12 +220,14 @@ export function valeSpawns(): readonly ValeSpawn[] {
     });
     camp++;
   }
+  const doors = new Set<number>();
   for (const p of WITHIN) for (const s of VALE_STRUCTURES) {
     if (s.kind !== p.kind || !roomOf(s)) continue;
     const at = (u: number, v: number): Spot => { const c = Math.cos(s.yaw), n = Math.sin(s.yaw); return { x: s.x + u * c + v * n, z: s.z - u * n + v * c }; }, spots = p.at.map(([u, v]) => at(u, v)), to = at(p.to[0], p.to[1]);
-    // Whoever happens to stand right behind the wall was there first.
-    if (areaAt(s.x, s.z) !== p.area || out.some((o) => spots.some((q) => Math.hypot(o.x - q.x, o.z - q.z) < 7))) continue;
+    // Whoever happens to stand right behind the wall was there first; but from a crypt one steps back (see stepBack).
+    if (areaAt(s.x, s.z) !== p.area || (p.kind !== 'crypt' && out.some((o) => spots.some((q) => Math.hypot(o.x - q.x, o.z - q.z) < 7)))) continue;
     for (const [i, q] of spots.entries()) { taken.push({ ...q, gap: 9 }); out.push({ enemy: p.who[i]!, ...collisionOf().settle(q.x, q.z, 0.5), roam: 0, level: p.level, area: p.area, camp, habit: { doing: p.doing, ...to } }); }
+    if (p.kind === 'crypt') doors.add(camp);
     camp++;
   }
   if (!out.some((o) => CHAMBER.at.some(([x, z]) => Math.hypot(o.x - x, o.z - z) < 7))) { for (const [x, z] of CHAMBER.at) { taken.push({ x, z, gap: 12 }); out.push({ enemy: CHAMBER.who, ...collisionOf().settle(x, z, 0.5), roam: 0, level: CHAMBER.level, area: 'candlepit', camp, habit: { doing: 'warm', ...CHAMBER.to } }); } camp++; }
@@ -244,11 +249,26 @@ export function valeSpawns(): readonly ValeSpawn[] {
     }
     gone += len;
   }
-  // After dark somebody walks the roads themselves, each his own stretch, up and down. Not where beginners are.
-  for (const road of VALE_ROADS) {
-    const pts = road.points.filter((p) => open(p.x, p.z, 0) && !GENTLE.some((id) => outside(id, p.x, p.z) < 14) && townDistance(p.x, p.z) > 30);
-    for (let i = 0; i + NIGHT_STRETCH < pts.length; i += NIGHT_STRETCH * 2) {
-      const route = pts.slice(i, i + NIGHT_STRETCH).filter((p, k, all) => (k % 3 === 0 || k === all.length - 1) && Math.hypot(p.x - pts[i]!.x, p.z - pts[i]!.z) < 90).map((p) => ({ x: p.x, z: p.z }));
+  // And nearer than that only who minds his own business: something to look at, on this side and on that.
+  for (const [r, road] of VALE_ROADS.entries()) for (let i = 9, side = r % 2 ? 1 : -1; i < road.points.length - 3; i += 9, side = -side) {
+    const p = road.points[i]!, q = road.points[i + 1]!, l = Math.hypot(q.x - p.x, q.z - p.z) || 1, off = road.half + 9 + rng() * 6;
+    for (const s of [side, -side]) {
+      const x = p.x - ((q.z - p.z) / l) * s * off, z = p.z + ((q.x - p.x) / l) * s * off;
+      if (!open(x, z) || taken.some((o) => Math.hypot(o.x - x, o.z - z) < 12)) continue;
+      const beasts = z > -60 ? ['boar', 'boar'] as const : ['bear'] as const, level = beasts[0] === 'bear' ? 4 : Math.min(2, wildLevel(x, z));
+      beasts.forEach((enemy, m) => { const w = collisionOf().settle(x + m * 2.4, z + m * 1.1, 0.8); out.push({ enemy, x: w.x, z: w.z, roam: 4, level, area: null, camp, mild: true }); });
+      taken.push({ x, z, gap: 12 }); camp++;
+      break;
+    }
+  }
+  // After dark somebody walks along the roads, out in the fields, each his own stretch, up and down: one sees a light go by. Not where beginners are.
+  for (const road of VALE_ROADS) for (const side of [-1, 1]) {
+    const pts = road.points.flatMap((p, i, all) => {
+      const q = all[Math.min(i + 1, all.length - 1)]!, o = all[Math.max(i - 1, 0)]!, l = Math.hypot(q.x - o.x, q.z - o.z) || 1, w = { x: p.x - ((q.z - o.z) / l) * side * WALKS_M, z: p.z + ((q.x - o.x) / l) * side * WALKS_M };
+      return open(w.x, w.z, 0.8) && roadRoom(w.x, w.z, 18) >= 0 && !GENTLE.some((id) => outside(id, w.x, w.z) < 14) && townDistance(w.x, w.z) > 30 ? [w] : [];
+    });
+    for (let i = side < 0 ? 0 : NIGHT_STRETCH; i + NIGHT_STRETCH < pts.length; i += NIGHT_STRETCH * 2) {
+      const route = pts.slice(i, i + NIGHT_STRETCH).filter((p, k, all) => (k % 3 === 0 || k === all.length - 1) && Math.hypot(p.x - pts[i]!.x, p.z - pts[i]!.z) < 90);
       if (route.length < 3) continue;
       // As strong as its stretch is where it is easiest.
       const level = Math.max(2, Math.min(...route.map((p) => (beyondBeginners(p.x, p.z, 3, 1) ? 2 : wildLevel(p.x, p.z)))));
@@ -263,13 +283,124 @@ export function valeSpawns(): readonly ValeSpawn[] {
     taken.push({ x, z, gap: 24 });
     out.push({ enemy: level <= 2 ? (pick < 0.6 ? 'boar' : 'wolf') : pick < 0.25 ? 'bear' : pick < 0.6 ? 'boar' : 'wolf', x, z, roam: 7, level, area: null, camp: camp++ });
   }
+  stepBack(out, doors);
+  thinOut(out, doors);
+  offTheRoads(out);
   return spawns = out;
+}
+/**
+ * Whoever comes out of a crypt is not to come out into somebody else's fight. A group that stands too near to one
+ * steps back, as far as it must. Last of all and without dice, so that nobody else moves because of it.
+ */
+const DOORSTEP_M = 15;
+function stepBack(out: ValeSpawn[], doors: ReadonlySet<number>): void {
+  const inside = out.filter((o) => doors.has(o.camp)), late = new Set([...new Set(out.map((o) => o.camp))].filter((c) => !doors.has(c) && out.some((o) => o.camp === c && !o.route && inside.some((d) => Math.hypot(o.x - d.x, o.z - d.z) < DOORSTEP_M))));
+  for (const c of late) {
+    const own = out.filter((o) => o.camp === c), rest = out.filter((o) => o.camp !== c);
+    const good = (dx: number, dz: number): boolean => own.every((o) => open(o.x + dx, o.z + dz) && areaAt(o.x + dx, o.z + dz) === o.area && rest.every((r) => Math.hypot(r.x - o.x - dx, r.z - o.z - dz) >= (doors.has(r.camp) ? DOORSTEP_M : 14)));
+    let to: Spot | null = null;
+    for (let r = 2; r < 26 && !to; r += 1.5) for (let k = 0; k < 20 && !to; k++) { const a = (k / 20) * Math.PI * 2, dx = Math.sin(a) * r, dz = Math.cos(a) * r; if (good(dx, dz)) to = { x: dx, z: dz }; }
+    if (to) for (const o of own) out[out.indexOf(o)] = { ...o, x: o.x + to.x, z: o.z + to.z };
+  }
+}
+/**
+ * The one place in the north where the next group stood within reach of nearly every fight: half of a mage's deaths in the
+ * first hour. Groups leave, those with the most neighbours first, until the next one is as far as it is elsewhere. And a
+ * guardian stays with the graves: one of them stood among people two levels below him, on the way from the Hold to the Lookout.
+ */
+const ROOM_M = 18, GRAVES_X = 190;
+function thinOut(out: ValeSpawn[], doors: ReadonlySet<number>): void {
+  const camps = new Map<number, ValeSpawn[]>(); for (const o of out) if (!o.route) camps.set(o.camp, [...(camps.get(o.camp) ?? []), o]);
+  const gone = new Set<number>(), near = (a: readonly ValeSpawn[], b: readonly ValeSpawn[]): boolean => a.some((m) => b.some((o) => Math.hypot(m.x - o.x, m.z - o.z) < ROOM_M));
+  for (const [c, g] of camps) if (g.some((o) => o.enemy === 'barrow_guard' && o.area === 'barrowfield' && o.x < GRAVES_X)) gone.add(c);
+  for (;;) {
+    let worst: number | null = null, most = 0.99;
+    for (const [c, g] of camps) if (!gone.has(c) && !doors.has(c) && g[0]!.area === 'barrowfield') {
+      let n = g.length > 1 ? 0.5 : 0; for (const [d, o] of camps) if (d !== c && !gone.has(d) && near(g, o)) n++;
+      if (n > most) { most = n; worst = c; }
+    }
+    if (worst === null) break;
+    gone.add(worst);
+  }
+  for (let i = out.length - 1; i >= 0; i--) if (gone.has(out[i]!.camp)) out.splice(i, 1);
+}
+// ── Roads are for travelling ────────────────────────────────────────────────────
+
+/**
+ * Asked for by the owner on 2026-12-24: whoever keeps to a road is left alone. Nobody hostile stands within so many metres
+ * of the middle of anything a cart can use, and nobody at all where he would notice somebody on a road or a path who is two
+ * levels below him. They do not become fewer: they stand behind that line, on both sides, where one sees them.
+ */
+const CART = 1.7, ROAD_ROOM_M = 28, BELOW = 2;
+/** The last stretch of a road belongs to whoever lives where it ends: how many metres of it. */
+const GATES: readonly { x: number; z: number; tail: number }[] = [
+  { x: -36, z: -243, tail: 60 }, { x: 98, z: -160, tail: 22 }, { x: 216, z: -172, tail: 24 }, { x: -88, z: -51, tail: 30 }, { x: 186, z: -91, tail: 30 },
+  { x: -214, z: -152, tail: 40 }, { x: -211, z: -241, tail: 30 }, { x: 44, z: -181, tail: 18 }, { x: 164, z: -311, tail: 84 }, { x: -198, z: 46, tail: 14 }, { x: -226, z: 253, tail: 26 },
+];
+interface Stretch { ax: number; az: number; dx: number; dz: number; l2: number; half: number }
+/** Every piece of every road that belongs to nobody. */
+export const OPEN_ROAD: readonly Stretch[] = VALE_ROADS.flatMap((r) => {
+  const end = r.points.at(-1)!, tail = GATES.find((g) => Math.hypot(g.x - end.x, g.z - end.z) < 4)?.tail ?? 0, out: Stretch[] = [];
+  for (let i = r.points.length - 1, left = tail; i > 0; i--) {
+    const a = r.points[i - 1]!, b = r.points[i]!, dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;
+    if (left > 0) { left -= Math.sqrt(l2); continue; }
+    out.push({ ax: a.x, az: a.z, dx, dz, l2, half: r.half });
+  }
+  return out;
+});
+/** Metres to spare, for somebody who notices what comes within `ear`. Below 0 he stands too near to a road. */
+export function roadRoom(x: number, z: number, ear: number): number {
+  let best = Infinity;
+  for (const s of OPEN_ROAD) {
+    const t = Math.max(0, Math.min(1, ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.l2)), need = Math.max(s.half >= CART ? ROAD_ROOM_M : 0, ear + s.half + 1), d = Math.hypot(x - s.ax - s.dx * t, z - s.az - s.dz * t) - need;
+    if (d < best) best = d;
+  }
+  return best;
+}
+/** How far off somebody is noticed who is a little too weak to be here, wherever this one happens to have wandered. */
+export const earOf = (o: Pick<ValeSpawn, 'enemy' | 'level' | 'roam' | 'ear'>): number => Math.min(o.ear ?? Infinity, aggroReach(ENEMIES[o.enemy], o.level!, o.level! - BELOW)) + o.roam;
+
+/** Last of all: whoever stands too near goes to the nearest free place behind the line, in his own country, by himself or with his friends. */
+function offTheRoads(out: ValeSpawn[]): void {
+  const camps = new Map<number, ValeSpawn[]>(); for (const o of out) if (!o.route) camps.set(o.camp, [...(camps.get(o.camp) ?? []), o]);
+  const put = (g: readonly ValeSpawn[], by: (o: ValeSpawn) => Partial<ValeSpawn>): void => { const next = g.map((o) => { const n = { ...o, ...by(o) }; out[out.indexOf(o)] = n; return n; }); camps.set(g[0]!.camp, next); };
+  for (const [c, was] of camps) {
+    let g = was;
+    if (g[0]!.mild || g.every((o) => roadRoom(o.x, o.z, earOf(o)) >= 0)) continue;
+    // Whoever has a place of his own keeps it, and is too busy there to hear a traveller.
+    if (g.some((o) => o.habit || o.haunts || NAMED.some((n) => n.enemy === o.enemy))) {
+      put(g, (o) => ({ ear: Math.max(5, Math.floor(nearestOpenRoad(o.x, o.z) - o.roam - 1)) }));
+      if (camps.get(c)!.every((o) => nearestOpenRoad(o.x, o.z) >= o.ear! + o.roam)) continue;
+      g = camps.get(c)!;
+    }
+    const lake = g.some((o) => lakeAt(o.x, o.z) < 1.42), rest = [...camps].filter(([d]) => d !== c).flatMap(([, x]) => x);
+    let to: Spot | null = null;
+    for (const gap of [15, 14, 12.5, 11]) {
+      for (let r = 3; r < 78 && !to; r += 2.5) for (let k = 0; k < 24 && !to; k++) {
+        const a = ((k + (c % 24)) / 24) * Math.PI * 2, dx = Math.sin(a) * r, dz = Math.cos(a) * r;
+        if (g.every((o) => { const x = o.x + dx, z = o.z + dz, at = areaAt(x, z); return (at === o.area || (r > 30 && at === null)) && open(x, z) && (!lake || lakeAt(x, z) < 1.5) && !beyondBeginners(x, z, o.level!, g.length) && roadRoom(x, z, earOf(o)) >= 0 && rest.every((q) => Math.hypot(q.x - x, q.z - z) >= gap); })) to = { x: dx, z: dz };
+      }
+      if (to) break;
+    }
+    if (to) { const { x, z } = to; put(g, (o) => ({ x: o.x + x, z: o.z + z })); continue; }
+    // No room behind the line: then he stays, as long as it is not by the wayside, and has something better to do than to listen.
+    if (g.every((o) => nearestOpenRoad(o.x, o.z) - o.roam >= 9)) { put(g, (o) => ({ ear: Math.floor(nearestOpenRoad(o.x, o.z) - o.roam - 1) })); continue; }
+    for (const o of g) out.splice(out.indexOf(o), 1); camps.delete(c); lost.push(g);
+  }
+}
+/** Those for whom there was no room (for the table in docs/vale-hour.md). */
+export const lost: ValeSpawn[][] = [];
+/** Metres to the edge of the nearest piece of road that belongs to nobody. */
+export function nearestOpenRoad(x: number, z: number): number {
+  let best = Infinity;
+  for (const s of OPEN_ROAD) { const t = Math.max(0, Math.min(1, ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.l2)); best = Math.min(best, Math.hypot(x - s.ax - s.dx * t, z - s.az - s.dz * t) - s.half); }
+  return best;
 }
 /** By the road these mind their own business until somebody else does not. */
 const GRAZES: ReadonlySet<EnemyId> = new Set<EnemyId>(['boar']);
 /** Every so many metres of road somebody, this far from its edge: out of earshot of whoever stays on it. */
 /** Points of a road (some two metres each) one of them has to himself. */
-const NIGHT_STRETCH = 13;
+const NIGHT_STRETCH = 9, WALKS_M = 32;
 const ROADSIDE = { every: 24, from: 8.5, to: 15, gap: 14 } as const;
 const open = (x: number, z: number, body = 1.4): boolean => x > VALE_BOUNDS.minX + 14 && x < VALE_BOUNDS.maxX - 14 && z > VALE_BOUNDS.minZ + 14 && z < VALE_BOUNDS.maxZ - 14 && peaceful(x, z) && lakeAt(x, z) > 1.12 && brookAt(x, z).d > 4 && quarryDistance(x, z) > QUARRY.rim + 5 && keepDistance(x, z) > 7 && (body === 0 || collisionOf().free(x, z, body));
 /** How strong something is that belongs to no place. */
