@@ -1,5 +1,5 @@
 import { PAL } from '../../../materials/palette.ts';
-import { boot, ear, fist, iris, nose } from '../../parts.ts';
+import { boot, ear, fist, gaze, nose } from '../../parts.ts';
 import { bellyForm, block, chestForm, cuff, hipsForm, join, limbForm, loft, mulberry32, neckForm, rock, tube, tuft, warp, xf, type Paint, type V3 } from '../kit.ts';
 import { mix } from '../palettes.ts';
 import type { Region, Tailor } from '../types.ts';
@@ -18,10 +18,10 @@ export function face(b: Tailor, p: Person): void {
   ], { n: 10 }), (x, y, z) => [x, y, z > 0.09 && y > 0.14 && y < 0.24 ? z - 0.012 : z]), skin);
   b.part('head', xf(nose(0.05, 0.09, 0.058), { p: [0, 0.158, 0.16] }), { ...skin, line: 0.5 });
   b.part('head', xf(block(0.062 * w, 0.016, 0.014, { tx: 0.8 }), { p: [0, 0.075, 0.154], r: [-0.12, 0, 0] }), { ...red, line: 0, v: 0 });
+  gaze(b, [0.064, 0.198, 0.143], 0.031, { c: p.eyes }, { lash: mix(p.hair, '#1d1416', 0.6), lid: flesh(mix(p.skin, '#6d3f34', 0.2), 0.14), h: 0.028 });
   for (const s of [-1, 1]) {
-    b.part('head', xf(iris(0.046, 0.038), { p: [s * 0.064, 0.192, 0.14], r: [0, s * 0.35, 0] }), { c: p.eyes, v: 0, line: 0, top: 0 });
     b.part('head', xf(ear(0.03, 0.074, 0.052), { p: [s * 0.152, 0.165, -0.008], r: [0, s * -0.3, s * -0.08] }), flesh(p.skin, 0.1));
-    b.fine(() => b.part('head', xf(block(0.018, 0.013, 0.004), { p: [s * 0.058, 0.2, 0.1565], r: [0, s * 0.35, 0] }), { c: PAL.cream, v: 0, line: 0, glow: 0.4 }));
+    b.fine(() => b.part('head', xf(block(0.007, 0.006, 0.004), { p: [s * 0.059, 0.197, 0.1575], r: [0, s * 0.35, 0] }), { c: PAL.cream, v: 0, line: 0, glow: 0.25 }));
   }
 }
 

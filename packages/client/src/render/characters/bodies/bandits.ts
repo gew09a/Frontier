@@ -43,7 +43,7 @@ export const cutthroat: CharacterDefinition = {
   anim: { ...dualBladeAnims(CUT_RIG, { sp: 0.24, ch: 0.14, hd: -0.32, crouch: 0.13 }), idle: { breath: 1.1, rate: 2.2, sway: 1.3 } },
   build(b) {
     const hide: Paint = { c: '#5b4636', v: 0.1 }, wool = '#5f5c58';
-    folk(b, { tunic: '#6a5a4a', trim: '#463a34', sleeve: '#7a6c5a', legs: '#473d3a', skin: '#b98a68', hair: '#2f2628', boots: '#4c382c', long: 0.24, bareHead: true });
+    folk(b, { tunic: '#6a5a4a', trim: '#463a34', sleeve: '#7a6c5a', legs: '#473d3a', skin: '#b98a68', hair: '#2f2628', boots: '#4c382c', long: 0.24, bareHead: true, white: '#80705f' });
     // Boiled leather over the tunic, laced where a sword once went in.
     b.part('chest', loft([{ y: -0.03, rx: 0.215, rz: 0.17 }, { y: 0.12, rx: 0.247, rz: 0.19, z: 0.01 }, { y: 0.24, rx: 0.215, rz: 0.158 }, { y: 0.29, rx: 0.14, rz: 0.125 }], { n: 10 }), hide);
     b.part('chest', join(...[0, 1, 2].map((i) => xf(block(0.06, 0.012, 0.012), { p: [-0.09, 0.0 + i * 0.035, 0.186 + i * 0.004], r: [0, -0.4, i % 2 ? 0.4 : -0.4] }))), { c: PAL.creamShade, line: 0 });
@@ -52,7 +52,6 @@ export const cutthroat: CharacterDefinition = {
     b.part('chest', cowl(0.1), { c: wool, v: 0.09 });
     // Red scarf over the lower half of the face; what shows above it has not slept.
     b.part('head', loft([{ y: -0.03, rx: 0.13, rz: 0.135, z: 0.01 }, { y: 0.05, rx: 0.14, rz: 0.17, z: 0.02 }, { y: 0.145, rx: 0.15, rz: 0.178, z: 0.018, tz: -0.12 }], { n: 9 }), RED);
-    for (const s of [-1, 1]) b.part('head', xf(block(0.032, 0.014, 0.01), { p: [s * 0.062, 0.19, 0.164], r: [0, s * 0.3, s * 0.2] }), { c: '#e9dcc0', v: 0, line: 0, glow: 0.35 });
     b.sides((s, n) => {
       knife(b, `hand${n}`, s < 0 ? 0.62 : 0.52);
       b.part(`fore${n}`, bandage(-0.25, -0.12, 0.068), LINEN);
