@@ -1,0 +1,116 @@
+/**
+ * What "Play Frontier.bat" starts in the version for friends: a database, the game server and the browser.
+ * Bundled into app/launch.mjs by scripts/pack.mjs. Nothing here is needed for development.
+ *
+ * The world is kept in the user's own folder and not next to the game, so a newer zip goes on with
+ * the characters of the old one. Everything listens on this computer only.
+ */
+import { spawn } from 'node:child_process';
+import { closeSync, openSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { startEmbedded, stopEmbedded } from '../embedded-postgres.mjs';
+import { freePortAfter, isFree, root, sleep } from '../run-lib.mjs';
+
+const WINDOWS = process.platform === 'win32';
+/** Not the ports of a developer's copy, which may be running on the same computer. */
+const GAME_PORT = 8790, DATABASE_PORT = 54340;
+/** The first start on a slow disk with a virus scanner takes its time. */
+const PATIENCE_S = 180;
+
+const home = process.env.FRONTIER_DATA || (WINDOWS ? join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'Frontier') : join(homedir(), '.frontier'));
+const running = join(home, 'running.json'), log = join(home, 'game.log');
+const say = (line) => console.log(`  ${line}`);
+const address = (port) => `http://127.0.0.1:${port}/`;
+const alive = async (port) => { try { return (await fetch(`${address(port)}api/health`, { signal: AbortSignal.timeout(2000) })).ok; } catch { return false; } };
+
+function openBrowser(url) {
+  if (process.env.FRONTIER_NO_BROWSER) return;
+  const [file, args] = WINDOWS ? ['rundll32.exe', ['url.dll,FileProtocolHandler', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+  spawn(file, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+}
+
+let server = null, stopping = false;
+
+/** Saves everybody, then stops the database. Also the database of a last time that was cut off. */
+async function stop(code) {
+  if (stopping) return;
+  stopping = true;
+  if (server && server.exitCode === null && server.signalCode === null) {
+    say('Saving the world...');
+    const gone = new Promise((done) => { server.once('exit', done); });
+    if (server.connected) server.send('shutdown', () => {}); else server.kill('SIGTERM');
+    await Promise.race([gone, sleep(20_000).then(() => server.kill('SIGKILL'))]);
+  }
+  await writeFile(running, '{}').catch(() => {});
+  try { await stopEmbedded(); } catch (err) { say(err.message); code ||= 1; }
+  if (code === 0) say('Everything is saved. Good night.');
+  process.exit(code);
+}
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) process.on(sig, () => void stop(0));
+
+async function trouble(what) {
+  console.error(`\n  The game could not start: ${what}\n\n  If you ask for help, send this file along:\n    ${log}\n`);
+  await stop(1);
+}
+
+async function main() {
+  console.log('\n  FRONTIER\n');
+  await mkdir(home, { recursive: true });
+
+  const last = await readFile(running, 'utf8').then(JSON.parse).catch(() => ({}));
+  if (last.port && await alive(last.port)) {
+    say('The game is already running in another window. Opening it in the browser.');
+    openBrowser(address(last.port));
+    await sleep(4000);
+    return process.exit(0);
+  }
+
+  say('Starting. The first time takes up to a minute...');
+  const port = await isFree(GAME_PORT) ? GAME_PORT : await freePortAfter(GAME_PORT);
+  const dbPort = await isFree(DATABASE_PORT) ? DATABASE_PORT : await freePortAfter(DATABASE_PORT);
+  if (!port || !dbPort) return trouble('no free port was found on this computer.');
+  process.env.EMBEDDED_PG_DIR = home;
+  process.env.EMBEDDED_PG_TOOL = join(root, 'postgres');
+  process.env.EMBEDDED_PG_PORT = String(dbPort);
+  const db = await startEmbedded(say);
+
+  // Into a file: a click into a Windows console stops everything that writes to it, and this must never stop.
+  const out = openSync(log, 'w');
+  server = spawn(process.execPath, ['server.mjs'], {
+    cwd: root, windowsHide: true, stdio: ['ignore', out, out, 'ipc'],
+    env: {
+      ...process.env, NODE_ENV: 'production', NODE_OPTIONS: '', HOST: '127.0.0.1', PORT: String(port), DATABASE_URL: db.url, AUTO_MIGRATE: '1',
+      // The world ages as it does in development: a day in an hour. And one person may register as often as he likes.
+      GAME_DAYS_PER_REAL_HOUR: '1', RATE_LIMIT_SCALE: '10', DM_EVERY_DAYS: '0',
+      // Whatever this computer has set for other programs is none of the game's business.
+      DEV_COMMANDS: '0', ADMIN_TOKEN: '', OPENAI_API_KEY: '', START_ZONE: '', TRUST_PROXY: '', SIM_LATENCY_MS: '', SIM_JITTER_MS: '', REQUIRE_PERSISTENCE: '1',
+    },
+  });
+  closeSync(out);
+  server.once('error', (err) => void trouble(err.message));
+  server.once('exit', async (code) => {
+    if (stopping) return;
+    const end = (await readFile(log, 'utf8').catch(() => '')).trim().split(/\r?\n/).slice(-6).join('\n    ');
+    void trouble(`the game server stopped (${code}).\n\n    ${end}`);
+  });
+
+  for (const until = Date.now() + PATIENCE_S * 1000; !stopping && !(await alive(port));) {
+    if (Date.now() > until) return trouble(`the game server did not answer within ${PATIENCE_S} seconds.`);
+    await sleep(300);
+  }
+  if (stopping) return;
+  await writeFile(running, JSON.stringify({ port }));
+  openBrowser(address(port));
+  console.log(`
+  The game is running. If no browser has opened, go to:
+
+    ${address(port)}
+
+  Leave this window open while you play. To stop, press Ctrl+C here,
+  or close the window. Your characters are saved in
+    ${home}
+`);
+}
+main().catch((err) => trouble(err?.message ?? String(err)));
