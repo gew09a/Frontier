@@ -8,7 +8,7 @@ type Rest = Omit<TaleDef, 'id' | 'kind' | 'name' | 'region' | 'giver' | 'ender' 
  * How much of what such work pays elsewhere it pays here. In the south one goes up quickly; from five on more than half of
  * all quests are still to come, and nobody is to be past a place before he gets there (measured with tests/bots/valeHour.ts).
  */
-const SHARE = [1, 1, 1, 0.9, 0.75, 0.66, 0.62, 0.64, 0.76, 0.5, 0.35] as const;
+const SHARE = [1, 1, 1, 0.9, 0.75, 0.66, 0.7, 0.72, 0.8, 0.58, 0.35] as const;
 /** What work for somebody of this level is worth in Briarvale; what happens by itself goes by it as well (server world/vale/pieces). */
 export const valeWork = (level: number): number => (110 + 115 * level) * SHARE[Math.min(level, SHARE.length - 1)]!;
 /** Experience and coin follow from the level, so that sixty quests stay in proportion. */
@@ -61,8 +61,8 @@ tale('farm', 1, 'Once Round: Goldmeadow', 'alda', {
   text: 'Everybody new walks the bounds: once round the vale, and at every door you ask who needs help. It\'s how we start heroes. The ones who started with a dragon are on another page.\n\nOdo first, at Goldmeadow.',
   calls: 'Get them to sign! Some of them can!',
   wait: 'West gate, first track on the left. And don\'t run it. My mother ran it, and she never could say afterwards where anything was.',
-  done: 'Walking the bounds, are you? Just the one of you. No, I\'m not complaining. Give it here, I\'ll do my O.',
-  cheers: 'Watch where you step, they\'ve opened half the field!',
+  done: 'Walking the bounds, are you? Just the one of you. No, I\'m not complaining.',
+  cheers: 'There\'s my O!\n\nWatch where you step, they\'ve opened half the field!',
   goals: [{ t: 'talk', label: 'Ask at Goldmeadow who needs help' }],
 });
 tale('boars', 2, 'Rooting Out Trouble', 'odo', {
@@ -70,7 +70,8 @@ tale('boars', 2, 'Rooting Out Trouble', 'odo', {
   text: 'They were in the family plot first. My father, my brother, turned up like turnips.\n\nThey sleep down in Sowhollow.',
   calls: 'Past the end of my track! They go home before it\'s light, like men coming off a shift!',
   wait: 'Down the track, past the last fence, until you hear snoring. I sleep with the shovel now. I can hear them come by through the wall.',
-  done: 'Quiet. Listen to that.\n\nTake this, it was my brother\'s, and I\'d sooner see it on somebody breathing.',
+  done: 'Take this, it was my brother\'s. I\'d sooner see it on somebody breathing.',
+  cheers: 'Quiet! Listen to that!',
   goals: [{ t: 'kill', enemies: ['boar'], count: 6, label: 'Briar Boars slain', area: 'sowhollow' }], pay: { gear: { slot: 'chest', ilvl: 2, rarity: 'common' } },
 });
 tale('seed', 2, 'Next Year\'s Bread', 'marta', {
@@ -96,8 +97,8 @@ tale('sacks', 3, 'Sixteen Sacks', 'marta', {
   text: 'Shut the door. I told the grey men twenty-four sacks. It was forty.\n\nThe rest are in Sowhollow, under the brambles. Are they dry?',
   calls: 'Not a word to Odo. He can\'t lie, it comes out of his ears.',
   wait: 'Put your hand right in. If something in there breathes, that\'s not one of mine.',
-  done: 'Dry. All five.\n\nThey hanged a man at Barrow Cross for nine. Sixteen sacks is forty people until June.',
-  cheers: 'I count them when I can\'t sleep. Not the sacks.',
+  done: 'Dry. They hanged a man at Barrow Cross for nine.',
+  cheers: 'Sixteen sacks is forty people until June.\n\nI count them when I can\'t sleep. Not the sacks.',
   goals: [{ t: 'use', thing: 'buried_sack', count: 5, label: 'Sacks found dry', area: 'sowhollow' }], pay: { gear: { slot: 'waist', ilvl: 3, rarity: 'uncommon' } },
 });
 
@@ -106,8 +107,8 @@ tale('wax', 3, 'They Have Been at the Wax', 'ambrose', {
   text: 'Lower, please.\n\nSomebody took the wax, and left the honey on the step, like washing. Small feet all round it, and a candle end.',
   calls: 'They\'re still about, in the long grass. Six lumps. Quietly.',
   wait: 'It\'s yellow, and it smells of June. Theirs smells of something else. You\'ll know which is which.',
-  done: 'Look. They\'re coming out to see. You can put your hand there, they won\'t mind it now.',
-  cheers: 'My wife used to do the telling. Then I had to come out here and tell them about her.',
+  done: 'Put your hand there. They won\'t mind it now.',
+  cheers: 'Look, they\'re coming out to see!\n\nMy wife used to do the telling. Then I had to come out here and tell them about her.',
   goals: [{ t: 'collect', from: ['burrowkin'], chance: 0.7, count: 5, label: 'Lumps of beeswax', area: 'hives' }], pay: { goods: { potion: 2, swift: 1 } },
 });
 
@@ -126,8 +127,8 @@ tale('windfalls', 3, 'Windfalls', 'dilys', {
   text: 'They\'ve been at the windfalls, and they\'re drunk, dear. They\'ve been through Edwin twice.\n\nEdwin never could stand singing.',
   calls: 'They lean! Hit the side they\'re leaning on!',
   wait: 'Up and down the rows. You\'ll hear them first. One of them\'s got a favourite.',
-  done: 'Quiet. That\'s Edwin settled.\n\nHave his hat, dear. He\'s not wearing it. There\'s a tree in the way.',
-  cheers: 'It suits you! It never suited Edwin!',
+  done: 'Have his hat, dear. He\'s not wearing it. There\'s a tree in the way.',
+  cheers: 'That\'s Edwin settled!\n\nIt suits you! It never suited Edwin!',
   goals: [{ t: 'kill', enemies: ['boar'], count: 6, label: 'Boars, none of them sober', area: 'orchard' }], pay: { gear: { slot: 'head', ilvl: 4, rarity: 'uncommon' } },
 });
 
@@ -173,8 +174,8 @@ tale('roll', 7, 'A Line in Their Book', 'alda', {
   text: 'He\'s dead in my book. He\'s still alive in theirs.\n\nOne line through him, and "fever".',
   calls: 'It\'s in the big tent! And blow on it!\n\nThere\'ll be people in the way who aren\'t clerks!',
   wait: 'Don\'t bring the book away with you. If the book goes, they\'ll come and count again.',
-  done: 'Was I in there? No, don\'t tell me. Only whether it was a high number or a low one.',
-  cheers: 'I\'ll send Bet Ashlock a loaf. No note.',
+  done: 'Was I in there? No, don\'t tell me.',
+  cheers: 'Only whether it was a high number or a low one!\n\nI\'ll send Bet Ashlock a loaf. No note.',
   goals: [{ t: 'use', thing: 'tithe_roll', count: 1, label: 'One line put through it', area: 'tithepost' }, { t: 'kill', enemies: ['levyman', 'levy_bow'], count: 6, label: 'Levymen out of the way', area: 'tithepost' }], pay: { gear: { slot: 'chest', ilvl: 7, rarity: 'uncommon' } },
 });
 
@@ -222,7 +223,7 @@ tale('pelts', 4, 'Measured Twice', 'jory', {
   text: 'Greta Ashhand wants wolf. Six hides, and the necks whole. I asked who it was for, and she went on measuring something very small.',
   calls: 'Mind the neck when you cut! It\'s the only piece that turns a blade!',
   wait: 'Six necks, with wolf on them. Then take them in to Greta, by the anvil.',
-  done: 'I\'m making them small. That\'s what you were going to ask. The big ones have all got something by now.',
+  done: 'I\'m making them small. The big ones have all got something by now.',
   cheers: 'So he\'s alive, is he? Good!\n\nThat one\'s worn a collar, poor thing.',
   goals: [{ t: 'collect', from: ['wolf'], chance: 0.6, count: 6, label: 'Wolf hides', area: 'southwood' }], pay: { gear: { slot: 'chest', ilvl: 5, rarity: 'uncommon' } },
 });
@@ -268,7 +269,7 @@ tale('nets', 5, 'Cut Loose', 'hesk', {
     { t: 'defend', thing: 'heavy_net', stage: 3, given: 'loose', waves: [['bogling'], ['bogling_caller'], ['bogling']], level: 5, label: 'Cut him out, whoever comes', area: 'farshore' },
   ],
   ends: {
-    loose: { done: 'It came up by the dock, and put down a boot.\n\nI greased that boot. So somebody was with him.', cheers: 'I\'d only ever thought of him down there by himself.\n\nIt\'s picked up a net! Not like THAT! Give it here!' },
+    loose: { done: 'It put down a boot by the dock. I greased that boot. So somebody was with him.', cheers: 'I\'d only ever thought of him down there by himself.\n\nIt\'s picked up a net! Not like THAT! Give it here!' },
     sack: { done: 'It won\'t give up his boot. Well. Hold that edge. We\'ll do it slowly.', cheers: 'I\'ve had a knife by the door for one of these.\n\nOff you go! Keep it! It never fitted him anyway.' },
   },
   pay: { gear: { slot: 'neck', ilvl: 6, rarity: 'uncommon' } },
@@ -334,7 +335,8 @@ tale('powder', 7, 'A Short Fuse', 'dunn', {
   text: 'They\'ve got our powder. Six kegs, and a hundred candles burning round them.\n\nTake my flask and soak the lot.',
   calls: 'Then I\'ll have only the other things to lie awake over!',
   wait: 'Water on the powder. Slowly, and nowhere near a flame.',
-  done: 'And you\'re still the right number of pieces. I think I\'ll just sit here a while.',
+  done: 'And you\'re still the right number of pieces.',
+  cheers: 'I think I\'ll just sit here a while!',
   goals: [{ t: 'use', thing: 'powder_keg', count: 6, label: 'Kegs soaked', area: 'candlepit' }], pay: { goods: { potion: 3 }, gear: { slot: 'wrists', ilvl: 7, rarity: 'uncommon' } },
 });
 tale('wicks', 7, 'What They Burn', 'dunn', {
@@ -380,7 +382,7 @@ tale('birds', 7, 'Once Round: Six Letters', 'elsbeth', {
   text: 'Six letters I sent to Alda, and the thread brought down every one.\n\nShe\'ll want her post.',
   calls: 'Six white bundles! Mind the ink, he cried on one! He\'s a pigeon, I don\'t know what about!',
   wait: 'South-east, as a bird would go. Look for white where there shouldn\'t be any.',
-  done: '"Alda, something\'s hung a deer up." And the last one. "Don\'t send anybody who\'s afraid of heights."',
+  done: '"Alda, something\'s hung a deer up." "Don\'t send anybody who\'s afraid of heights."',
   cheers: 'She crossed it out. She put, "Don\'t send anybody." And it never got here. So I did.',
   goals: [{ t: 'use', thing: 'fallen_bird', count: 6, label: 'Letters found on the way to Larkwell', area: 'crossways' }], pay: { gear: { slot: 'ring', ilvl: 8, rarity: 'uncommon' } },
 });
@@ -499,8 +501,8 @@ tale('levy', 9, 'Four-One-One', 'luddock', {
   text: 'I never did any harm. That\'s not true. When they empty a house, somebody\'s got to hold the lamp.\n\nI know where the wagons go.',
   calls: 'Would you go in front? I\'m used to there being somebody in front.',
   wait: 'Are we going now? Do I march, or do I just walk? I don\'t mind which. I\'d only like to know.',
-  done: 'My lads were going to hang him. Then he told them about the lamp, and somebody gave him a blanket.',
-  cheers: 'I don\'t suppose there\'s one of us who hasn\'t held a lamp.',
+  done: 'My lads were going to hang him. Then he told them about the lamp.',
+  cheers: 'Somebody gave him a blanket.\n\nI don\'t suppose there\'s one of us who hasn\'t held a lamp.',
   goals: [{ t: 'escort', who: 'luddock', to: 'northwatch', waves: [['levyman'], ['levyman', 'levy_bow'], ['levyman', 'levyman']], level: 8, label: 'Luddock brought to Northwatch', says: 'That\'s a real gate, with people inside. Luddock, Third Levy, sir. Formerly. I\'ve come to be shouted at.' }], pay: { gear: { slot: 'hands', ilvl: 10, rarity: 'uncommon' } },
 });
 tale('orders', 9, 'Somebody Pays Them', 'vane', {
