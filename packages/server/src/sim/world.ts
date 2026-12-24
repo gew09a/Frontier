@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CLASSES, MAX_LEVEL, NODES, applyXp, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { CLASSES, MAX_LEVEL, NODES, applyXp, isOverHead, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { LoadedCharacter } from '../db/state.ts';
 import { guardArrival } from './combat/arrival.ts';
 import { recalcStats } from './combat/progression.ts';
@@ -209,6 +209,8 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   const zone = kept?.zone ?? home ?? world.startZone;
   let at = kept ? kept.at : home && state.at ? respawnPoint(zone, state.at.x, state.at.z, zone.players.size, state.ways) : spawnPoint(zone, zone.players.size);
   if (!kept && home && state.at && state.hp !== 0) at = savedSpot(zone, state.at) ?? at;
+  // A country can have become stronger than he is while he was away: then he wakes up where he has a chance.
+  if (!kept && zone.vale && state.at && isOverHead(at.x, at.z, state.level)) at = respawnPoint(zone, at.x, at.z, zone.players.size, state.ways, null, state.level);
   // Settles experience earned under an older, steeper curve.
   const { level, xp } = applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
   const p = createPlayer(zone.nextId(), c.name, c.classId, level, at.x, at.z, at.yaw, zone.collision);

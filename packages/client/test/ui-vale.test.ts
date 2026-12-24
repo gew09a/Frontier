@@ -11,7 +11,7 @@ import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, t
 import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
-import { areaBand, countText, goalLines, isErrand, markOver, nearestGoal, nextAfter, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
+import { areaBand, countText, goalLines, isErrand, isOverMyHead, markOver, nearestGoal, nextAfter, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
 import { favourite, firstPage, goOn, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
@@ -271,6 +271,10 @@ describe('a conversation', () => {
     expect(openPage(done('welcome', 'lesson', 'farm', 'boars'), 2)).toBeNull(); expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed'), 2)?.giver).toBe('odo');
     // Somebody from before the book: on from where he has got to.
     expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'wolves', 'trapper', 'snares'), 5)?.id).toBe('tale:lake');
+    // He has a later page already and has outgrown this one: nobody calls him back to the orchard, on the ground or on the board.
+    expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'trapper'), 5)).toBeNull(); expect(markOver('odo', done('welcome', 'lesson', 'farm', 'boars', 'seed', 'trapper'), 5, 'mage')).not.toBe('offer'); expect(markOver('odo', done('welcome', 'lesson', 'farm', 'boars', 'seed'), 5, 'mage')).toBe('offer');
+    // Taken on when it was for level six, and for level eight by now: it waits in the log, and the arrow does not go there by itself.
+    expect(isOverMyHead({ d: TALES['tale:sashes']!, ready: false }, 6)).toBe(true); expect(isOverMyHead({ d: TALES['tale:sashes']!, ready: true }, 6)).toBe(false); expect(isOverMyHead({ d: TALES['tale:sashes']!, ready: false }, 7)).toBe(false);
     // From before there was a book, and past the orchard and the wood: not back there, but to the lake.
     expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'sacks', 'wolves'), 6)?.id).toBe('tale:lake'); expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'sacks', 'wolves'), 8)?.id).toBe('tale:quarry');
     const at = (id: string, x: number, ready = false) => ({ id, ready, goals: [{ x, z: 0, r: 10 }] });

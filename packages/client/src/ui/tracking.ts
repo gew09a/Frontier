@@ -2,7 +2,7 @@ import { countryOf, leavesHome, nodeAt, PEOPLE, TALES, zoneOfTale, type TaleDef,
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
-import { nearestGoal, nextAfter, openPage, wantedBy } from './logic/tales.ts';
+import { isOverMyHead, nearestGoal, nextAfter, openPage, wantedBy } from './logic/tales.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
 import type { Ui } from './ui.ts';
 
@@ -74,7 +74,7 @@ export function createTracking(ui: Ui): Tracking {
     tasks = [...all.filter(here), ...(page ? [was && was.id === `next:${page.id}` ? was : pageTask(page)] : [])];
     elsewhere = zone === 'sandbox' ? [] : all.filter((x) => !here(x));
     // Whoever just took a task wants to be shown the way.
-    const near = (): string | null => nextAfter(tasks.map((x) => ({ id: x.id, ready: x.ready, goals: x.kind === 'tale' ? x.t.goals : [goalOf(x.q)] })), state.me?.x ?? 0, state.me?.z ?? 0)?.id ?? null;
+    const can = tasks.filter((x) => x.kind !== 'tale' || !isOverMyHead(x, level)), near = (): string | null => nextAfter((can.length > 0 ? can : tasks).map((x) => ({ id: x.id, ready: x.ready, goals: x.kind === 'tale' ? x.t.goals : [goalOf(x.q)] })), state.me?.x ?? 0, state.me?.z ?? 0)?.id ?? null;
     // The next page can wait until what there is to do here has been done.
     const fresh = tasks.filter((x) => !known.has(x.id) && !(x.kind === 'tale' && x.asks)).at(-1);
     if (fresh && begun) id = fresh.kind === 'tale' && fresh.d.page ? near() : fresh.id;
