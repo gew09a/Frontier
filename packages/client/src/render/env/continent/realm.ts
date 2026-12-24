@@ -1,5 +1,6 @@
-import { BOOKS, cellKey, cellOf, contHeight, homeOf, planOf, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
+import { BOOKS, cellKey, cellOf, contHeight, homeOf, planOf, townPieces, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { structureFeed, type Built } from './feed.ts';
+import type { KitId } from '../kit/structures.ts';
 import type { Yard } from './ways.ts';
 
 /**
@@ -11,6 +12,8 @@ const none: readonly Built[] = [];
 /** These lie on a slope as it is. Everything else stands upright on the lowest ground under it. */
 const FOLLOWS: ReadonlySet<StructureKind> = new Set(['field', 'garden', 'fence', 'hedge', 'low_wall', 'iron_fence', 'spike_wall', 'thorn_wall', 'barricade']);
 const STEEPEST = 0.55;
+/** What this country has put in the middle of its towns. Where nobody has thought of anything it is the founder. */
+const MARKS: Readonly<Partial<Record<RegionId, KitId>>> = { hollowdown: 'mark_sheep' };
 /** As it is drawn: a field is standing grain, and it climbs the hill it was sown on. */
 function drawn(s: Structure): Built {
   if (!FOLLOWS.has(s.kind)) return s;
@@ -42,13 +45,13 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
-  const cells = new Map<number, Structure[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [];
+  const cells = new Map<number, Structure[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [], marks = new Map<Structure, KitId>();
   for (const b of BOOKS) {
     const p = planOf(b.id);
     if (!p) continue;
-    for (const s of p.structures) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k); if (l) l.push(s); else cells.set(k, [s]); }
+    for (const s of p.structures) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k); if (l) l.push(s); else cells.set(k, [s]); if (s.kind === 'statue' && MARKS[b.id]) marks.set(s, MARKS[b.id]!); }
     yards.push(...yardsOf(p));
   }
-  structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = cells.get(k)?.map(drawn) ?? none); return l; }, yards: () => yards });
+  structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) { const own = cells.get(k) ?? [], town = townPieces(cx, cz); ready.set(k, l = own.length + town.length ? [...own, ...town].map((s) => { const look = marks.get(s); return look ? { ...s, look } : drawn(s); }) : none); } return l; }, yards: () => yards });
   return () => { structureFeed.remove('realm'); };
 }

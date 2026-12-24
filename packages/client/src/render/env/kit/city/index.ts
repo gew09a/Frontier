@@ -7,21 +7,25 @@ import { bench, boat, bridge, crane, footing, FOOTED, garden, jetty, lowWall, qu
 import { restyle, STYLES } from './culture.ts';
 import * as mud from './foreign.ts';
 import { fineHouse, harbourHouse, stables, warehouse, watchHouse, worksite } from './houses.ts';
+import { alleyArch, stoneSheep, yardGate } from './street.ts';
 
 /** Everything a settlement is made of, in every culture. `structures.ts` takes it in with one line. */
 type Foreign = Exclude<CultureId, 'vale'>;
 /** What is built differently elsewhere. The rest looks the same everywhere. */
-const STYLED = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'market', 'well', 'keep', 'grand_spire', 'stone_wall', 'stone_gate', 'round_tower', 'palisade_gate', 'watchtower', 'footing', 'steps', 'low_wall', 'fence', 'quay', 'windmill', 'banner', 'tent',
+const STYLED = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'market', 'well', 'keep', 'grand_spire', 'stone_wall', 'stone_gate', 'round_tower', 'palisade_gate', 'watchtower', 'footing', 'steps', 'low_wall', 'fence', 'quay', 'windmill', 'banner', 'tent', 'store', 'lodge', 'mage_tower', 'alley_arch', 'yard_gate',
   // The same with the door open: whoever goes in finds the rooms of kit/vale.
-  'cottage_open', 'longhouse_open', 'townhouse_open', 'fine_house_open', 'inn_open', 'storehouse_open', 'smithy_open', 'chapel_open', 'armory_open', 'guildhall_open', 'stables_open', 'watch_house_open', 'warehouse_open', 'harbour_house_open'] as const;
+  'cottage_open', 'longhouse_open', 'townhouse_open', 'fine_house_open', 'inn_open', 'storehouse_open', 'smithy_open', 'chapel_open', 'armory_open', 'guildhall_open', 'stables_open', 'watch_house_open', 'warehouse_open', 'harbour_house_open', 'store_open', 'lodge_open'] as const;
 type Styled = (typeof STYLED)[number];
-export type CityKitId = CityStructureKind | 'footing' | `${Foreign}.${Styled}`;
+/** What stands in the middle of a town, in place of the founder that stands everywhere else. */
+export type MarkId = 'mark_sheep';
+export type CityKitId = CityStructureKind | 'footing' | MarkId | `${Foreign}.${Styled}`;
 
 const one = (build: (v: number, d: Detail) => Prop, plume?: Plume): KitEntry => ({ variants: 1, build, ...(plume ? { plume: () => plume } : {}) });
 const many = (variants: number, build: (v: number, d: Detail) => Prop, plume?: KitEntry['plume']): KitEntry => ({ variants, build, ...(plume ? { plume } : {}) });
 const smoke = (x: number, y: number, z: number, size = 0.55, soot = 0.25): Plume => ({ at: [x, y, z], size, soot });
 
-const HOME: Readonly<Record<CityStructureKind | 'footing', KitEntry>> = {
+const HOME: Readonly<Record<CityStructureKind | 'footing' | MarkId, KitEntry>> = {
+  alley_arch: many(3, alleyArch), yard_gate: many(2, yardGate), mark_sheep: one(stoneSheep),
   watch_house: one(watchHouse), stables: one(stables), warehouse: one(warehouse), harbour_house: one(harbourHouse, smoke(3.3, 8.8, -1.4)), fine_house: many(3, fineHouse, (v) => smoke(v === 1 ? -1.7 : 1.75, [11.1, 12, 10.7][v]!, -1.3)),
   quay: many(2, quay), jetty: many(2, jetty), bridge: many(2, bridge), steps: one(steps), worksite: one(worksite), garden: many(3, garden), crane: one(crane), boat: many(3, boat), bench: one(bench), low_wall: many(3, lowWall),
   footing: many(FOOTED.length, footing),
