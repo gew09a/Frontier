@@ -153,3 +153,13 @@ The land is beautiful and every place is the same place. From the way in nothing
 | The Prize Field | 5.5 | A fence in a ring | **8.0** | Two stands under striped cloth, rosettes as large as cartwheels |
 
 **How:** `shared/realm/wonders.ts` (what stands there, what the plan's pieces turn into, what is underfoot), `shared/realm/woods.ts` (what the wood is made of), `kit/downs.ts` (21 models), `continent/moods.ts` (`PLACE_MOODS`: the light). All of it is worked out when the land is there, on both sides alike; nothing is baked. A test (`server/test/wonders.test.ts`) walks from every gate to the middle and looks that nobody stands in anything.
+
+
+## The owner's list, 24 December 2026, morning
+1. Jump over fences, rocks and the like. **Done** (tops.ts, movement.ts).
+2. Levels: the zone runs quickly from 1 to 10, most quests for the higher levels; nobody of level 4 is sent after level 1.
+3. "Once Round" becomes the tradition at the start that leads from hub to hub.
+4. Roads relatively safe. **Briarvale done**, the continent follows.
+5. Common sense: nothing in roads, most houses shut, a shop sign only where there is a shop, nothing through anything, docks in the water, rivers into their lake.
+6. The look: palette, mood and feel stay. Grain, hard edges and empty ground go; things mesh together. Several directions to choose from.
+7. Towns: streets with kerbs and pavements, gardens, market places, stonework, trees; made by rules that let a town grow (`docs/TOWNS.md`).

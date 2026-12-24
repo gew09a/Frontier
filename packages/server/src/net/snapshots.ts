@@ -1,4 +1,4 @@
-import { AOI_ENTER, AOI_LEAVE, FLYING, ON_FOOT, type EntityFull, type SelfMove, type SelfState } from '@frontier/shared';
+import { AOI_ENTER, AOI_LEAVE, FLYING, ON_FOOT, packFeet, type EntityFull, type SelfMove, type SelfState } from '@frontier/shared';
 import { canLoot } from '../sim/combat/loot.ts';
 import { round2, type Entity, type NpcEntity, type PlayerEntity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
@@ -49,11 +49,11 @@ export function resetView(view: ClientView): void {
 const round5 = (v: number): number => Math.round(v * 1e5) / 1e5;
 
 export function selfMove(p: PlayerEntity): SelfMove {
-  const m = p.move;
+  const m = p.move, feet = packFeet(m);
   return {
     ack: p.control.ackSeq, x: round5(m.x), y: round5(m.y), z: round5(m.z), vx: round5(m.vx), vy: round5(m.vy), vz: round5(m.vz),
     g: m.grounded, dT: round5(m.dashT), dx: round5(m.dashVx), dz: round5(m.dashVz), spd: p.control.pace.spd,
-    ...(p.control.pace.next ? { nx: p.control.pace.next } : {}), ...(m.mode === ON_FOOT ? {} : { m: m.mode }),
+    ...(p.control.pace.next ? { nx: p.control.pace.next } : {}), ...(m.mode === ON_FOOT ? {} : { m: m.mode }), ...(feet === 0 ? {} : { f: feet }),
   };
 }
 

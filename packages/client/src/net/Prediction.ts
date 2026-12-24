@@ -1,5 +1,5 @@
 import {
-  FLYING, INPUT_DT, ON_FOOT, PLAYER_RADIUS, copyMoveState, createMoveState, createPace, endFlight, headingOf, paceAt, resolveCollisions, startDash, startFlight, stepMovement,
+  FLYING, INPUT_DT, ON_FOOT, PLAYER_RADIUS, STEP_UP, copyMoveState, createMoveState, createPace, endFlight, headingOf, paceAt, resolveCollisions, startDash, startFlight, stepMovement, unpackFeet,
   type CollisionWorld, type MoveCommand, type MoveState, type Pace, type SelfMove, type WireCommand,
 } from '@frontier/shared';
 
@@ -12,6 +12,8 @@ const SHOVE_HALF_LIFE_S = 0.16;
 const SHOVE_WINDOW = 60;
 /** Past this the correction is a teleport and must look like one. Whoever races along in the air is allowed as much as they cover in this time. */
 const HARD_SNAP_M = 3, HARD_SNAP_S = 0.15;
+/** A step up or down of more than this is drawn as one, and not as a jolt. */
+const STEP_SEEN_M = 0.05, /** Going over a rock is no step until it gets as steep as this. */ STEP_STEEP_M = 0.15;
 /** Below a centimetre a correction is invisible; do not count it as one. */
 const CORRECTION_M = 0.01;
 const ERROR_WINDOW = 100;
@@ -95,7 +97,7 @@ export class Prediction {
   collisionChanged(): void {
     this.shoveUntil = this.seqValue + SHOVE_WINDOW;
     const s = this.state;
-    const free = resolveCollisions(this.world, s.x, s.z, PLAYER_RADIUS);
+    const free = resolveCollisions(this.world, s.x, s.z, PLAYER_RADIUS, s.y, s.y + STEP_UP);
     if (Math.hypot(free.x - s.x, free.z - s.z) < 1e-6) return;
     const oldX = this.renderX(), oldY = this.renderY(), oldZ = this.renderZ();
     const lift = s.y - this.world.height(s.x, s.z);
@@ -118,7 +120,10 @@ export class Prediction {
     cmd.my = this.flying ? quantize(my) : 0;
     cmd.fast = this.flying && fast;
     this.markPrev();
-    stepMovement(this.state, cmd, paceAt(this.pace, cmd.seq), this.world);
+    const s = this.state, stood = s.grounded, was = s.on;
+    stepMovement(s, cmd, paceAt(this.pace, cmd.seq), this.world);
+    // Onto a stone or down from it in one step: the feet are there at once, the eye follows.
+    if (s.grounded && (s.on || was) && (stood || s.y > this.prevY)) { const up = s.y - this.prevY; if (Math.abs(up) > (s.on === was ? STEP_STEEP_M : STEP_SEEN_M)) { this.offY -= up; this.prevY = s.y; } }
     if (this.pending >= RING) this.ackedSeq = this.seqValue - RING + 1;
   }
 
@@ -177,6 +182,7 @@ export class Prediction {
     s.grounded = m.g;
     s.dashT = m.dT; s.dashVx = m.dx; s.dashVz = m.dz;
     s.mode = m.m ?? ON_FOOT;
+    unpackFeet(m.f ?? 0, s);
     this.markPrev();
 
     for (let i = this.dashes.length - 1; i >= 0; i--) {
