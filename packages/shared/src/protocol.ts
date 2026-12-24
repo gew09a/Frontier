@@ -88,7 +88,7 @@ export type DevCommand =
   /** Every lesson of one's class up to this rank. */
   | { k: 'learnAll'; rank: number }
   /** As if it had been handed in, with all that came before it. No rewards. */
-  | { k: 'tale'; id: string; state: 'done' | 'ready' | 'active' }
+  | { k: 'tale'; id: string; state: 'done' | 'ready' | 'active'; /** Under way: how far each goal has come. */ parts?: number[] }
   | { k: 'kill'; id: number }
   /** Reshape the living world. Impossible combinations are corrected; the Heartland never changes hands. */
   | { k: 'setNode'; node: NodeId; tier?: NodeTier; owner?: NodeOwner; stronghold?: StrongholdLevel; ruined?: boolean; xp?: number }

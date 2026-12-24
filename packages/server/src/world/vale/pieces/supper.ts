@@ -1,4 +1,4 @@
-import { VALE_PEOPLE } from '@frontier/shared';
+import { VALE_PEOPLE, resolveCollisions } from '@frontier/shared';
 import type { Zone } from '../../../sim/zone.ts';
 import { calls, extra, extrasOf, liesDown, next, says, stepTo, type Piece, type Run } from '../pieces.ts';
 
@@ -14,7 +14,7 @@ const SEATS: readonly (P & { from: P; name: string })[] = [
   [-6.4, 3.6, -26, 14, 'Aldous'], [-3.9, 4.1, -19, 23, 'Peter Tanner'], [-1.6, 3.7, -8, 27, 'Will Tanner'], [0.9, 4.4, 12, 25, 'Sam Hallam'], [3.6, 3.9, 24, 16, 'Joan Pike'],
   [-5.2, -3.8, -24, -15, 'Edric Marrin'], [-2.7, -4.3, -14, -24, 'Hob the Drummer'], [0.2, -3.6, 3, -28, 'Somebody\'s Uncle'], [2.8, -4.2, 17, -21, 'Nan, From the Mill'], [5.3, -3.5, 27, -9, 'Nobody Knows'],
 ].map(([x, z, fx, fz, name]) => ({ x: X + (x as number), z: Z + (z as number), from: { x: X + (fx as number), z: Z + (fz as number) }, name: name as string }));
-const PACE = 2.7, EATS_MS = 11_000, MOST_MS = 100_000;
+const PACE = 2.7, LATE_MS = 24_000, EATS_MS = 11_000, MOST_MS = 100_000;
 /** What he calls, and when after the pot. */
 const COOK_CALLS: readonly (readonly [number, string])[] = [[600, 'SUPPER! Boots OFF!'], [7000, 'One ladle each! ONE, Tanner!'], [13_000, 'There\'s no meat in it! There was never any meat in it!'], [19_500, 'Room at the end, Nan! Budge up, Captain!']];
 const AT_TABLE = ['Is it the barley?', 'It\'s the barley!', 'It\'s HOT.', 'Pass that down.', 'I had a lid. Who had my lid?'] as const;
@@ -32,7 +32,9 @@ export const SUPPER: Piece = {
     for (const [i, s] of SEATS.entries()) {
       const e = extrasOf(zone, run, `comes ${i}`)[0];
       if (!e || age < 900 + i * 420) continue;
-      if (stepTo(zone, e, s, PACE)) { e.spd = 0; e.move.yaw = Math.atan2(X - e.move.x, Z - e.move.z); run.part.set(e.id, `sits ${i}`); run.done++; if (i % 2 === 0) says(zone, e, AT_TABLE[i / 2]!); }
+      // A stone in the way of the bench, or a very long row: whoever is nearly there sits down where he is.
+      const seat = resolveCollisions(zone.collision, s.x, s.z, 0.5), near = Math.hypot(seat.x - e.move.x, seat.z - e.move.z) < 0.7;
+      if (near || age > LATE_MS || stepTo(zone, e, { x: seat.x, z: seat.z }, PACE)) { e.spd = 0; e.move.yaw = Math.atan2(X - e.move.x, Z - e.move.z); run.part.set(e.id, `sits ${i}`); run.done++; if (i % 2 === 0) says(zone, e, AT_TABLE[i / 2]!); }
     }
     const step = zone.now - run.stepAt;
     if (run.step === 0 && run.done >= SEATS.length) { next(zone, run, 'They are eating'); return null; }

@@ -183,14 +183,14 @@ export function finishTale(zone: Zone, p: PlayerEntity, who: PersonId, id: strin
 const stillResting = (log: TaleLog): Record<string, number> => Object.fromEntries(Object.entries(log.resting ?? {}).filter(([, at]) => at > Date.now()));
 
 /** Dev: put a tale where a test needs it, as if everything before it had happened. */
-export function setTale(p: PlayerEntity, id: string, state: 'done' | 'ready' | 'active'): boolean {
+export function setTale(p: PlayerEntity, id: string, state: 'done' | 'ready' | 'active', soFar: readonly number[] = []): boolean {
   const t = TALES[id];
   if (!t) return false;
   const before = new Set(p.tales.done), add = (x: TaleDef): void => { for (const a of x.after) if (!before.has(a)) { add(TALES[a]!); before.add(a); } };
   add(t);
   if (state === 'done') before.add(id); else before.delete(id);
   const rest = p.tales.active.filter((x) => x.id !== id && !before.has(x.id));
-  p.tales = { done: [...before], active: state === 'done' ? rest : [...rest, state === 'active' ? startOf(t) : { id, parts: t.goals.reduce<number[]>((parts, g, i) => { if (!isLastWord(g) && !goalClosed(t, parts, i)) parts[i] = goalCountOf(g); return parts; }, t.goals.map(() => 0)) }] };
+  p.tales = { done: [...before], active: state === 'done' ? rest : [...rest, state === 'active' ? { id, parts: t.goals.map((_, i) => soFar[i] ?? 0) } : { id, parts: t.goals.reduce<number[]>((parts, g, i) => { if (!isLastWord(g) && !goalClosed(t, parts, i)) parts[i] = goalCountOf(g); return parts; }, t.goals.map(() => 0)) }] };
   return true;
 }
 

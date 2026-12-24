@@ -2,6 +2,7 @@ import { BRIARVALE, PEOPLE, SANDBOX, TALES, TOWN, endOf, goalOpen, isTaleReady, 
 import { describe, expect, it } from 'vitest';
 import { createBot } from '../../../tests/bots/client.ts';
 import { diffTales, taleLogFrom } from '../src/db/tales.ts';
+import { die } from '../src/sim/combat/death.ts';
 import { runningPieces } from '../src/world/vale/pieces.ts';
 import { answersTo, hasMark, isThereFor, setTale } from '../src/world/vale/tales.ts';
 import { bootServer } from './helpers.ts';
@@ -93,7 +94,8 @@ describe('lie down again', () => {
     g.run(26_000);
     for (const e of diners(g)) expect(Math.hypot(e.move.x - PEOPLE.cook.x, e.move.z - PEOPLE.cook.z), e.name).toBeLessThan(8.5);
     g.run(14_000); expect(diners(g), 'nobody gets up while there is fighting').toHaveLength(3);
-    expect(g.fulfil('tale:bones', 0)).toBeNull();
+    for (let n = 0; n < 90 && g.wire(t.id)?.status !== 'ready'; n++) { for (const id of g.zone.realm!.scenes[0]?.foes ?? []) { const e = g.zone.enemies.get(id); if (e && e.state !== 'dead') { e.credit.add(g.p.id); die(g.zone, e, g.p.id); } } g.run(1000); }
+    expect(g.wire(t.id)?.status).toBe('ready');
     g.run(40_000); expect(runningPieces(g.zone).map((r) => r.piece.id)).not.toContain('piece:supper');
     g.meet('cassian'); g.handIn('tale:bones'); expect(hasMark(g.p, 'tale:bones#supper')).toBe(true); expect(isThereFor(g.p, PEOPLE.cook)).toBe(true);
   }, 120_000);
