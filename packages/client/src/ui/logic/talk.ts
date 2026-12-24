@@ -7,7 +7,7 @@ import type { TaleStatus } from './tales.ts';
  */
 export type TalkRow = { readonly t: 'tale'; readonly id: string; readonly status: TaleStatus } | { readonly t: 'service'; readonly what: Service } | /** Something to say to what they have just said. */ { readonly t: 'answer'; readonly tale: string; readonly goal: number; readonly say: string };
 
-const ORDER: readonly TaleStatus[] = ['ready', 'available', 'active', 'full', 'level', 'resting'];
+const ORDER: readonly TaleStatus[] = ['ready', 'available', 'active', 'full', 'past', 'level', 'resting'];
 /** Most urgent first; otherwise in the order they were told. */
 export function talkRows(offers: readonly { offer: TaleOffer; status: TaleStatus | null }[], services: readonly Service[], answers: readonly TaleAnswer[] = []): TalkRow[] {
   const tales = offers.flatMap(({ offer, status }): Extract<TalkRow, { t: 'tale' }>[] => (status ? [{ t: 'tale', id: offer.id, status }] : []));

@@ -1,4 +1,4 @@
-import { AREAS, ENEMIES } from '@frontier/shared';
+import { AREAS, ENEMIES, valeWork } from '@frontier/shared';
 import { requestState } from '../../../sim/ai/types.ts';
 import { applyAura } from '../../../sim/combat/auras.ts';
 import { snapshotAttacker } from '../../../sim/combat/rules.ts';
@@ -104,5 +104,5 @@ export const STAMPEDE: Piece = {
     return zone.now - run.began > MOST_MS ? 'bad' : null;
   },
   end: { good: 'The wheat is still standing.', bad: 'Half the wheat is flat. The other half is not.' },
-  pay: (p, how) => ({ xp: Math.round((110 + 115 * Math.min(p.level, 4)) * (how === 'good' ? 0.8 : 0.5) / 5) * 5, coins: how === 'good' ? 40 : 20, goods: { stew: how === 'good' ? 3 : 1 } }),
+  pay: (p, how) => ({ xp: Math.round(valeWork(Math.min(p.level, 4)) * (how === 'good' ? 0.8 : 0.5) / 5) * 5, coins: how === 'good' ? 40 : 20, goods: { stew: how === 'good' ? 3 : 1 } }),
 };

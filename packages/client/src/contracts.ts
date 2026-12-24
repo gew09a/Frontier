@@ -237,7 +237,7 @@ export type ClientEvent =
   /** A quest giver answered: open the dialog. */
   | { e: 'local:offers'; npc: number; node: NodeId; quests: readonly QuestOffer[] }
   /** Somebody with a name answered: open the dialog. */
-  | { e: 'local:talk'; npc: number; who: PersonId; text: string; tales: readonly TaleOffer[]; services: readonly Service[]; answers?: readonly TaleAnswer[] }
+  | { e: 'local:talk'; npc: number; who: PersonId; text: string; said?: true; tales: readonly TaleOffer[]; services: readonly Service[]; answers?: readonly TaleAnswer[] }
   /** state.tales has been replaced. */
   | { e: 'local:tales' }
   /** state.shop has been replaced: opened, changed, or closed. */

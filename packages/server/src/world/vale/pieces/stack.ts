@@ -1,4 +1,4 @@
-import { AREAS, ENEMIES, lineOfSightBlocked, resolveCollisions, valeSlope } from '@frontier/shared';
+import { AREAS, ENEMIES, lineOfSightBlocked, resolveCollisions, valeSlope, valeWork } from '@frontier/shared';
 import { createEnemy, type EnemyEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity, type Zone } from '../../../sim/zone.ts';
 import { calls, castOf, extra, next, type Piece, type Run } from '../pieces.ts';
@@ -69,5 +69,5 @@ export const STACK_FIRE: Piece = {
     return good ? 'good' : 'bad';
   },
   end: { good: 'It is asleep again. Sixteen days, and nobody has seen a flame.', bad: 'The heath is black as far as the brook. The charcoal is excellent.' },
-  pay: (p, how) => ({ xp: Math.round((110 + 115 * Math.min(p.level, 5)) * (how === 'good' ? 0.8 : 0.4) / 5) * 5, coins: how === 'good' ? 40 : 15, goods: { potion: how === 'good' ? 2 : 1, ...(how === 'good' ? { stew: 1 } : {}) } }),
+  pay: (p, how) => ({ xp: Math.round(valeWork(Math.min(p.level, 5)) * (how === 'good' ? 0.8 : 0.4) / 5) * 5, coins: how === 'good' ? 40 : 15, goods: { potion: how === 'good' ? 2 : 1, ...(how === 'good' ? { stew: 1 } : {}) } }),
 };

@@ -3,7 +3,7 @@ import { div, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
-import { countText, isErrand, openLine, taleStatus, type TaleStatus } from '../logic/tales.ts';
+import { countText, isErrand, openLine, taleStatus, type TaleStatus, TALE_PAGES } from '../logic/tales.ts';
 import { waitText } from '../logic/quests.ts';
 import { canAct, favourite, firstPage, goOn, hasHall, paragraphs, SERVICE_TEXT, talkRows, type TalkRow } from '../logic/talk.ts';
 import { coinRow } from '../parts/coins.ts';
@@ -19,6 +19,7 @@ import { createFigure } from './figure.ts';
 interface Line { row: ListRow; sub: (t: string) => void }
 
 /** Talking to somebody in Briarvale or on the continent, or reading what is nailed to a board: what they say, what they want done, and what they are there for. */
+const PAGES = TALE_PAGES.length;
 export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   const { state, intents } = ui.g;
   const win = ui.windows.create({
@@ -109,7 +110,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
       const d = TALES[r.id]!, mine = state.tales.log.find((t) => t.id === r.id), going = mine ? countText(openLine(mine, d)) : '';
       dressRow(l.row, `is-${r.status}`, markIcon(STATUS_MARK[r.status]!), i === chosen);
       l.row.name(d.name);
-      l.row.note(r.status === 'level' ? `Level ${d.minLevel}` : r.status === 'active' ? going || 'Under way' : r.status === 'ready' && !isErrand(d) ? 'Done' : r.status === 'resting' ? waitText(restsFor(r.id)) : '');
+      l.row.note(r.status === 'level' ? `Level ${d.minLevel}` : r.status === 'active' ? going || 'Under way' : r.status === 'ready' && !isErrand(d) ? 'Done' : r.status === 'resting' ? waitText(restsFor(r.id)) : r.status === 'past' ? `Level ${d.level}` : '');
       l.sub('');
     });
   };
@@ -118,6 +119,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   const drawPage = (d: TaleDef, s: TaleStatus) => {
     page.replaceChildren();
     const c = state.classId ?? 'warrior', mine = state.tales.log.find((t) => t.id === d.id), scroll = div('talk__scroll', page);
+    if (d.page) div('offers__label', scroll, `The book of the bounds, page ${d.page} of ${PAGES}`);
     div('offers__name', scroll, d.name);
     const story = div('offers__story', scroll);
     for (const t of paragraphs(s === 'ready' ? endOf(d, mine?.parts ?? []).done : s === 'active' ? d.wait : d.text)) div('', story, t);
@@ -166,7 +168,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     }
 
     const { button, say } = pageFoot(page, waiting !== null), count = mine ? countText(openLine(mine, d)) : '';
-    if (s === 'available') button('Accept', 'btn--big', 'Enter', () => send('accept', d.id));
+    if (s === 'available' || s === 'past') button('Accept', 'btn--big', 'Enter', () => send('accept', d.id));
     else if (s === 'ready') button(isErrand(d) ? 'I came as asked' : 'Hand it in', 'btn--big', 'Enter', () => send('turnin', d.id));
     else if (s === 'resting') say(`Posted again ${waitText(restsFor(d.id))}.`);
     else if (s === 'active') { say(count ? `Under way: ${count}.` : 'Under way.'); button('Give up', 'btn--plain', '', () => send('abandon', d.id)); } else if (s === 'level') say(`Come back at level ${d.minLevel}.`);
@@ -189,7 +191,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     win.el.classList.toggle('is-waiting', waiting !== null);
     if (open === null || !d || !s) { shownPage = ''; drawHall(); return; }
     // What the page depends on. Anything else must not swap a button under the mouse.
-    const mine = state.tales.log.find((t) => t.id === d.id), key = [d.id, s, waiting !== null, hallBehind, mine?.parts.join() ?? '', d.rewards.gear ? Object.values(state.inv?.gear ?? {}).map((i) => i?.uid ?? '').join() : ''].join('|');
+    const mine = state.tales.log.find((t) => t.id === d.id), key = [d.id, s, waiting !== null, hallBehind, mine?.parts.join() ?? '', d.rewards.gear || d.rewards.named ? Object.values(state.inv?.gear ?? {}).map((i) => i?.uid ?? '').join() : ''].join('|');
     if (key !== shownPage) { shownPage = key; drawPage(d, s); }
   };
   const back = (): boolean => {
@@ -227,10 +229,10 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     if (again && waiting) { answered(); return; }
     const all = rows();
     hallBehind = hasHall(all);
-    if (!again) { waiting = null; open = firstPage(all); shownPage = ''; chosen = favourite(all); ui.windows.toggle('talk', true); }
+    if (!again) { waiting = null; open = ev.said ? null : firstPage(all); shownPage = ''; chosen = favourite(all); ui.windows.toggle('talk', true); }
     draw();
   });
-  ui.on('local:tales', () => { if (state.tales.log.some((t) => t.status === 'ready' && (TALES[t.id]?.rewards.gear ?? TALES[t.id]?.rewards.choice))) figure.soon(); logIsNewer = true; if (waiting?.id) waiting.heard = true; else if (win.open) draw(); });
+  ui.on('local:tales', () => { if (state.tales.log.some((t) => t.status === 'ready' && Object.hasOwn(TALES, t.id) && taleGifts(TALES[t.id]!, state.classId ?? 'warrior').length > 0)) figure.soon(); logIsNewer = true; if (waiting?.id) waiting.heard = true; else if (win.open) draw(); });
   ui.on('local:inventory', () => { if (win.open && !waiting) draw(); });
   ui.on('aura', (ev) => { if (win.open && ev.on && ev.dst === state.me?.id && ev.aura === 'rested') answered(); });
   ui.on('local:notice', (ev) => { if (ev.kind === 'error' && waiting) { waiting = null; draw(); } });

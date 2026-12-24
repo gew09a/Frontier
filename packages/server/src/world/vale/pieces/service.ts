@@ -1,4 +1,4 @@
-import { ENEMIES, VALE_PEOPLE } from '@frontier/shared';
+import { ENEMIES, VALE_PEOPLE, valeWork } from '@frontier/shared';
 import { createEnemy, type NpcEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity, type Zone } from '../../../sim/zone.ts';
 import { calls, crewOf, extra, extrasOf, liesDown, next, runningPieces, says, type Piece, type Run } from '../pieces.ts';
@@ -78,5 +78,5 @@ export const SERVICE: Piece = {
     }
   },
   end: { good: 'They are lying down again, and this time somebody was there.', bad: 'Some of them will ask again tomorrow.' },
-  pay: (p, how) => ({ xp: Math.round((110 + 115 * Math.min(p.level, 8)) * (how === 'good' ? 0.8 : 0.4) / 5) * 5, coins: how === 'good' ? 60 : 20, goods: how === 'good' ? { potion: 2, stew: 2 } : { potion: 1, stew: 1 } }),
+  pay: (p, how) => ({ xp: Math.round(valeWork(Math.min(p.level, 10)) * (how === 'good' ? 0.8 : 0.4) / 5) * 5, coins: how === 'good' ? 60 : 20, goods: how === 'good' ? { potion: 2, stew: 2 } : { potion: 1, stew: 1 } }),
 };
