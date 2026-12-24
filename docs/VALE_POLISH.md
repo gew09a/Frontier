@@ -40,3 +40,35 @@ Order: **land** commits the new sizes and outlines of all places first (within 4
 - Cost: the client may draw at most a third more than today in the worst place; the server tick stays under 5 ms with 25 players in the vale.
 - Combat numbers of the classes stay as they are. Enemies up to 8 keep their strength; more of them may not mean more of them at once: packs of one to three, 14 m or more between packs that would come together.
 - Quest ids, person ids and find ids never change; saves hang on them.
+
+## Round one of the harsh look (2026-12-24, 02:00)
+
+Every place on `high` at eye level, at noon and in the evening, from the way a player comes: first sight, middle, view back (126 pictures, /tmp/host-art/v/c1a.jpg, c1b.jpg, c2a.jpg, c2b.jpg, c3a.jpg, c4a.jpg). Grades from 1 to 10 against a good MMO starting zone; 7 is what one would expect of a game one has paid for.
+
+| Place | First sight | Reason to stop | Near / middle / far | Edges | Ground | Silhouettes | Repetition | Mean | What is wrong |
+|---|---|---|---|---|---|---|---|---|---|
+| Fell's Hives | 3 | 3 | 4 | 4 | 5 | 3 | 5 | **3.9** | One arrives and asks where the hives are: a cart and a signpost |
+| Sowhollow | 3 | 4 | 4 | 4 | 5 | 4 | 4 | **4.0** | Not a hollow. A dark wood with stooks in front of it; the farm is lost behind trunks |
+| Highfold | 3 | 4 | 4 | 4 | 5 | 3 | 5 | **4.0** | Knee-high walls in the heather, no line against the sky, the folds are not readable |
+| Cobb's Orchard | 4 | 5 | 5 | 4 | 5 | 4 | 5 | **4.6** | No orchard to be seen: single blossom trees between big forest trees |
+| The Tithe Post | 5 | 5 | 5 | 4 | 4 | 5 | 5 | **4.7** | An empty lawn with a fence round it; nothing in it is about tithes |
+| The Paymaster's Camp | 5 | 5 | 5 | 4 | 4 | 5 | 5 | **4.7** | Everything stands at the rim, the middle is a lawn |
+| The Smoulder | 5 | 6 | 5 | 5 | 5 | 4 | 5 | **5.0** | Smoke that keeps low is not there; black kilns against black trunks |
+| Candlepit Quarry | 6 | 6 | 6 | 4 | 4 | 5 | 5 | **5.1** | Slopes like dough, single giant potatoes of rock, nothing cut or stepped at the way in |
+| The Webwood | 6 | 5 | 6 | 5 | 3 | 6 | 5 | **5.1** | The floor reads as snow; webs hardly to be seen against it |
+| The Far Shore | 6 | 5 | 6 | 3 | 4 | 6 | 6 | **5.1** | Squeezed between a smeared rock and the water |
+| The Lookout | 6 | 5 | 6 | 4 | 4 | 6 | 5 | **5.1** | No outlook from the lookout: trees all round |
+| Redsash Hold | 6 | 5 | 5 | 5 | 5 | 6 | 5 | **5.3** | Four tents on a lawn; behind the gate at first nothing |
+| The Barrowfield | 5 | 7 | 6 | 5 | 5 | 8 | 6 | **6.0** | First sight is a hut and two trees |
+| Northwatch Camp | 7 | 6 | 7 | 5 | 4 | 8 | 6 | **6.1** | A yard of sand with a fire in it |
+| Stillmere | 7 | 7 | 8 | 5 | 6 | 7 | 6 | **6.6** | The cliff behind the lake is one smooth curtain; hard white foam sheet at the shore |
+| Goldmeadow Farms | 8 | 7 | 7 | 6 | 6 | 7 | 6 | **6.7** | The big yard is one bare ochre plate |
+| Thornkeep | 6 | 8 | 7 | 7 | 5 | 9 | 7 | **7.0** | The first bend hides the castle behind a hill |
+| The Old North Road | 8 | 8 | 8 | 6 | 5 | 9 | 7 | **7.3** | Lawn between the ruins, no ash on the ground |
+| The Dawnhold Road | 8 | 7 | 8 | 6 | 6 | 9 | 7 | **7.3** | Pass and gate are good; the verge is thin |
+| The Southwood | 7 | 9 | 8 | 7 | 6 | 9 | 6 | **7.4** | The same fern everywhere |
+| Larkwell | 8 | 9 | 8 | 7 | 8 | 9 | 8 | **8.1** | Meadow before the north gate: two carts on a lawn |
+
+**In the whole zone:** (1) steep ground is dough: the ground picture is stretched down every slope of more than forty degrees, and nothing breaks the line of a cliff; (2) camps are lawns with things round the rim; (3) the same knee-high stone and the same fern lie on every ground at the same distance from each other; (4) the floor of the Webwood is white; (5) what people leave behind lies on grass, not on ground that has been used.
+
+**Order:** Fell's Hives, Sowhollow, Highfold, Cobb's Orchard, the Tithe Post; with them (1) and (4). Then the Paymaster's Camp, the Smoulder, Candlepit, the Webwood, the Far Shore. Then the Lookout, Redsash, the Barrowfield, Northwatch, Stillmere.

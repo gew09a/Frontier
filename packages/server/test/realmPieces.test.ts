@@ -17,8 +17,8 @@ function called(name: string, level = 8): { a: Arena; s: SimPlayer; run: Run } {
   // At level one nobody means them yet, and nothing begins by itself.
   s.p.god = true; teleportPlayer(a.zone, s.p, fold.x, fold.z + 4); a.run(1500);
   expect(runningPieces(a.zone)).toHaveLength(0);
-  expect(tryPiece(a.zone, s.p, name)).toMatch(/begins/);
   s.p.level = level;
+  expect(tryPiece(a.zone, s.p, name)).toMatch(/begins/);
   return { a, s, run: runningPieces(a.zone).find((r) => r.piece.id === `piece:${name}`)! };
 }
 const put = (s: SimPlayer, a: Arena, x: number, z: number): void => { s.p.move.x = x; s.p.move.z = z; s.p.move.y = a.zone.collision.height(x, z); a.zone.grid.update(s.p); };
@@ -29,7 +29,8 @@ describe('the fourth milestone', () => {
     const cart = () => extrasOf(a.zone, run, 'cart')[0]!, from = { x: cart().move.x, z: cart().move.z };
     a.run(9000);
     expect(Math.hypot(cart().move.x - from.x, cart().move.z - from.z), 'they draw it along').toBeGreaterThan(8);
-    expect(castOf(a.zone, run).length).toBeGreaterThanOrEqual(3);
+    // One player: two of them, and none of them stronger than the player.
+    expect(castOf(a.zone, run).map((e) => e.level)).toEqual([7, 7]);
     for (const e of castOf(a.zone, run)) die(a.zone, e, s.p.id);
     let second = 0;
     a.run(170_000, () => {
@@ -39,7 +40,7 @@ describe('the fourth milestone', () => {
       if (run.step === 2) for (const e of castOf(a.zone, run)) if (e.state !== 'dead' && Math.hypot(e.move.x - c.move.x, e.move.z - c.move.z) < 24) { second++; die(a.zone, e, s.p.id); }
       return false;
     });
-    expect(second).toBeGreaterThanOrEqual(3);
+    expect(second).toBe(2);
     expect(last(s)).toMatchObject({ title: 'The Fourth One', end: 'good' });
     expect(s.p.inv.coins).toBeGreaterThan(coins);
     expect(runningPieces(a.zone)).toHaveLength(0);

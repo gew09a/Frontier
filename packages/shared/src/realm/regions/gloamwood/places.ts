@@ -111,6 +111,9 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
 };
 
+/** The way newcomers take. */
+export const ENTRY: RegionDraft['entry'] = [{ from: 'dawnreach', to: 'candlecross' }];
+
 export const WILD: RegionDraft['wild'] = {
   packs: [
     { who: ['thin_traveller'], share: 4 }, { who: ['gloam_stalker'], share: 3 }, { who: ['gloam_stalker', 'gloam_stalker'], share: 1 }, { who: ['eyeless_boar'], share: 3, levels: [35, 38] }, { who: ['grey_hart'], share: 2 },

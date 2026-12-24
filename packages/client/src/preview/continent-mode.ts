@@ -15,7 +15,7 @@ import { simulate, spawnUnit } from './simulate.ts';
 
 /**
  * The continent, seen as in the game or from the air.
- *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…][&land=practice][&alone=1][&detail=112][&slow=1]
+ *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…][&land=practice][&alone=1][&detail=112][&slow=1][&low=1]
  * &city=<x>,<z>,<stage>: a settlement, and the view relative to its square; see city-mode.ts
  * &hold=<kind>[,free|host[,strength]]: a hold of the Host's at &at or &x=&z=, and the view relative to it; see hold-look.ts
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
@@ -58,6 +58,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     if (hold && s.get('men') !== '0') for (const m of hold.men()) put(m.unit, m.x, m.z, m.yaw);
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => put(u, x + dx * [8, 16, 25][i % 3]! + dz * (i % 3 - 1) * 3, z + dz * [8, 16, 25][i % 3]! - dx * (i % 3 - 1) * 3, yaw + Math.PI));
     focus.set(x, h > 20 ? camera.position.y - 2 : y, z);
+    env.setDetail?.(s.has('low') ? 0 : 2);
     const t1 = performance.now(), before = env.terrain.stats.built;
     await runSteps(env.settle(focus, camera.position), hurry, () => {});
     const settled = Math.round(performance.now() - t1), built = env.terrain.stats.built - before;

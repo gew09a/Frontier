@@ -1,7 +1,7 @@
 import { region } from '../../author.ts';
 import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
-import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, WILD } from './places.ts';
 import { COURT } from './tales/court.ts';
 import { HARBOUR } from './tales/harbour.ts';
 import { HEDGE } from './tales/hedge.ts';
@@ -21,6 +21,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  * given notice. Did anybody ask? NOTES.md has the whole of it, and what Silkfall and the Hollow Heart are.
  */
 export const ELDERWOOD = region({
-  id: 'elderwood', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  id: 'elderwood', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
   tales: { ...HEDGE, ...RENT, ...HARBOUR, ...SILK, ...PLANTED, ...WALKERS, ...NORTH, ...LESSONS, ...IDLE, ...COURT, ...LEAVES }, tasks: TASKS,
 });

@@ -112,6 +112,9 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
 };
 
+/** The way newcomers take. */
+export const ENTRY: RegionDraft['entry'] = [{ from: 'hollowdown', to: 'reedwick' }];
+
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['bittern'], share: 3 }, { who: ['elver', 'elver', 'elver'], share: 2, want: 'shore' }, { who: ['long_eel'], share: 2, want: 'low' }, { who: ['kettle_toad'], share: 2 }, { who: ['driftjaw'], share: 2, want: 'shore' }, { who: ['marsh_light'], share: 1 }],
   every: 64,

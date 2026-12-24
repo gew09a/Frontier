@@ -1,7 +1,7 @@
 import { region } from '../../author.ts';
 import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
-import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, WILD } from './places.ts';
 import { CURTAINS } from './tales/curtains.ts';
 import { LENT } from './tales/lent.ts';
 import { LESSONS } from './tales/lessons.ts';
@@ -21,6 +21,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  * it? NOTES.md has the whole of it, and what the Wake House and the Unlit Abbey are.
  */
 export const GLOAMWOOD = region({
-  id: 'gloamwood', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  id: 'gloamwood', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
   tales: { ...LENT, ...SHUTTERS, ...ROW, ...WAKE, ...ROPES, ...UNLIT, ...CURTAINS, ...WINDOWS, ...LESSONS, ...ROLL, ...OUT }, tasks: TASKS,
 });

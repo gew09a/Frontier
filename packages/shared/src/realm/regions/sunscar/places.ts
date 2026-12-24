@@ -112,6 +112,9 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
 };
 
+/** The way newcomers take. */
+export const ENTRY: RegionDraft['entry'] = [{ from: 'amberveldt', to: 'saltgate' }];
+
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['sand_scorpion'], share: 3, levels: [28, 32] }, { who: ['salt_dog', 'salt_dog'], share: 2, levels: [28, 33] }, { who: ['bailiff_bird'], share: 2 }, { who: ['rope_snake', 'rope_snake'], share: 2, levels: [28, 32] }, { who: ['night_scorpion'], share: 2, levels: [30, 35] }, { who: ['dust_devil'], share: 2, levels: [30, 35] }, { who: ['dune_worm'], share: 2, want: 'dunes', levels: [32, 35] }, { who: ['table_stone'], share: 2, want: 'mesa', levels: [34, 36] }],
   every: 60,

@@ -41,6 +41,8 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
     if (!p.hub) continue;
     const town = p.hub.r > 48;
     yield { ...p.hub.square, r: town ? 12 : 8, grade: town ? 0.7 : 0.34 };
+    // Flagstones round what stands in the middle.
+    if (town) for (const s of p.hub.structures) if (s.kind === 'statue' || s.kind === 'fountain') yield { x: s.x, z: s.z, r: s.kind === 'fountain' ? 5.6 : 4.2, grade: 1 };
     for (const l of p.hub.lanes) yield { ...l, grade: town ? 0.7 : 0.34 };
     for (const s of p.hub.structures) { const h = homeOf(s); if (h) yield* underRoof(s, h.room); }
     for (const d of p.hub.doors.values()) yield { x: d.x, z: d.z, r: 3.4, grade: town ? 0.5 : 0.34 };
@@ -49,7 +51,7 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
 }
 
 /** And round what stands between the houses: nobody grows daisies among the cabbages, and under an arch it is always bare. */
-const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gravestone: 1.6, alley_arch: 1.9, yard_gate: 2, bench: 1.4, tavern_table: 2, tree_ring: 3.4, cart: 1.8, crates: 1.4, barrels: 1.4, log_pile: 1.6 };
+const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gravestone: 1.6, alley_arch: 1.9, yard_gate: 2, bench: 1.4, tavern_table: 2, tree_ring: 3.4, statue: 4.2, cart: 1.8, crates: 1.4, barrels: 1.4, log_pile: 1.6, campfire: 2.6, haystack: 1.8, net_rack: 1.8, fish_rack: 1.8, pelt_rack: 1.7, horse_line: 2.6, training_dummy: 1.5, archery_butt: 1.6, weapon_rack: 1.7, awning: 2.6, rune_stone: 1.5, ore_cart: 1.9, candle_cluster: 1.5 };
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
@@ -62,7 +64,7 @@ export function showRealm(): () => void {
   }
   const build = (cx: number, cz: number): readonly Built[] => {
     const own = cells.get(cellKey(cx, cz)) ?? [], town = townPieces(cx, cz); if (own.length + town.length === 0) return none;
-    for (const s of town) { const r = TROD[s.kind]; if (!r) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: 0.34 }); }
+    for (const s of town) { const r = TROD[s.kind]; if (!r) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: s.kind === 'statue' ? 1 : 0.34 }); }
     const here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
     return [...own, ...town.map((s) => ({ s, region: here }))].map(({ s, region }) => { const mark = s.kind === 'statue' ? MARKS[region] : undefined; return mark ? { ...s, look: mark } : drawn(s, styleOf(region)); });
   };

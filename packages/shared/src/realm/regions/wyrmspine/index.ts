@@ -1,7 +1,7 @@
 import { region } from '../../author.ts';
 import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
-import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, WILD } from './places.ts';
 import { COUNT } from './tales/count.ts';
 import { EGGS } from './tales/eggs.ts';
 import { PAPER } from './tales/paper.ts';
@@ -18,6 +18,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  * ends with the Eldest at the Skull, a supper, and a name. See NOTES.md.
  */
 export const WYRMSPINE = region({
-  id: 'wyrmspine', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  id: 'wyrmspine', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
   tales: { ...POT, ...THRUST, ...EGGS, ...SHH, ...PAPER, ...WORTH, ...COUNT }, tasks: TASKS,
 });
