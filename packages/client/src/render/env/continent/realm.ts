@@ -1,6 +1,9 @@
-import { BOOKS, cellKey, cellOf, contHeight, figuresOnLand, homeOf, planOf, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
+import { BOOKS, CELL_M, cellKey, cellOf, contHeight, figuresOnLand, homeOf, planOf, regionAt, townPieces, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { structureFeed, type Built } from './feed.ts';
 import { FIGURE_MOST, landUniforms } from './ground.ts';
+import { styleOf, type StyleId } from '../kit/city/culture.ts';
+import { styledId } from '../kit/city/index.ts';
+import { KIT, OPENED, type KitId } from '../kit/structures.ts';
 import type { Yard } from './ways.ts';
 
 /**
@@ -12,12 +15,17 @@ const none: readonly Built[] = [];
 /** These lie on a slope as it is. Everything else stands upright on the lowest ground under it. */
 const FOLLOWS: ReadonlySet<StructureKind> = new Set(['field', 'garden', 'fence', 'hedge', 'low_wall', 'iron_fence', 'spike_wall', 'thorn_wall', 'barricade']);
 const STEEPEST = 0.55;
-/** As it is drawn: a field is standing grain, and it climbs the hill it was sown on. */
-function drawn(s: Structure): Built {
-  if (!FOLLOWS.has(s.kind)) return s;
-  const c = Math.cos(s.yaw), n = Math.sin(s.yaw), wide = s.kind === 'field' ? 4 * s.s : 1.6 * s.s, deep = s.kind === 'field' ? 3.4 * s.s : 0, h = (r: number, b: number): number => contHeight(s.x + r * c + b * n, s.z - r * n + b * c), cut = (v: number): number => Math.max(-STEEPEST, Math.min(STEEPEST, v));
-  const lean = cut((h(wide, 0) - h(-wide, 0)) / (2 * wide)), tilt = deep ? cut((h(0, deep) - h(0, -deep)) / (2 * deep)) : 0;
-  return { ...s, ...(s.kind === 'field' ? { look: 'grain' as const } : {}), y: h(0, 0) - 0.04, lean, tilt };
+/** What this country has put in the middle of its towns. Where nobody has thought of anything it is the founder. */
+const MARKS: Readonly<Partial<Record<RegionId, KitId>>> = { hollowdown: 'mark_sheep', sallowfen: 'mark_door', elderwood: 'mark_stump', skerrow: 'mark_gannet', dawnreach: 'mark_bell', highmarch: 'mark_step', amberveldt: 'mark_horse', jadewater: 'mark_carp', sunscar: 'mark_scales', frostmere: 'mark_hearth', gloamwood: 'mark_candle', palewaste: 'mark_ladle', cinderlands: 'mark_jug', stormcrown: 'mark_anvil', wyrmspine: 'mark_whelp', riven: 'mark_half' };
+/** As it is drawn: in the manner of the country, and a field is standing grain that climbs the hill it was sown on. */
+function drawn(s: Structure, style: StyleId): Built {
+  const h = homeOf(s), shell = h ? OPENED[s.kind]?.[0] : undefined, own = styledId((shell ?? s.kind) as StructureKind, style) as KitId, look = own in KIT ? own : shell;
+  if (h && look) return { ...s, look, home: h, style };
+  const as = look && look !== s.kind ? { ...s, look } : s;
+  if (!FOLLOWS.has(s.kind)) return as;
+  const c = Math.cos(s.yaw), n = Math.sin(s.yaw), wide = s.kind === 'field' ? 4 * s.s : 1.6 * s.s, deep = s.kind === 'field' ? 3.4 * s.s : 0, at = (r: number, b: number): number => contHeight(s.x + r * c + b * n, s.z - r * n + b * c), cut = (v: number): number => Math.max(-STEEPEST, Math.min(STEEPEST, v));
+  const lean = cut((at(wide, 0) - at(-wide, 0)) / (2 * wide)), tilt = deep ? cut((at(0, deep) - at(0, -deep)) / (2 * deep)) : 0;
+  return { ...as, ...(s.kind === 'field' ? { look: 'grain' as const } : {}), y: at(0, 0) - 0.04, lean, tilt };
 }
 
 /** Under a floor nothing grows, and round a house that people live in not much. */
@@ -44,18 +52,23 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
 
 /** Planted for a maze, not for a field: one row of hedge is as high as a boy, two are as high as a man on tiptoe. */
 const MAZE = 2.1;
-function tall(s: Structure): Built[] {
-  const b = drawn(s);
+function tall(s: Structure, style: StyleId): Built[] {
+  const b = drawn(s, style);
   return s.kind === 'hedge' && s.s >= MAZE ? [b, { ...b, seed: s.seed + 1, y: (b.y ?? 0) + 0.92 }] : [b];
 }
 
+/** And round what stands between the houses: nobody grows daisies among the cabbages, and under an arch it is always bare. */
+const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gravestone: 1.6, alley_arch: 1.9, yard_gate: 2, bench: 1.4, tavern_table: 2, tree_ring: 3.4, cart: 1.8, crates: 1.4, barrels: 1.4, log_pile: 1.6 };
+
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
-  const cells = new Map<number, Structure[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [];
+  const cells = new Map<number, { s: Structure; style: StyleId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [], marks = new Map<Structure, KitId>();
   for (const b of BOOKS) {
-    const p = planOf(b.id);
+    const p = planOf(b.id), style = styleOf(b.id), mark = MARKS[b.id];
     if (!p) continue;
-    for (const s of p.structures) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k); if (l) l.push(s); else cells.set(k, [s]); }
+    for (const s of p.structures) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, style }; if (l) l.push(one); else cells.set(k, [one]); }
+    // In its towns, that is: whoever stands in the middle of a maze is somebody else.
+    if (mark) for (const q of p.places.values()) for (const s of q.hub?.structures ?? []) if (s.kind === 'statue') marks.set(s, mark);
     yards.push(...yardsOf(p));
   }
   // One picture so far. Should there be two, the nearer one has to be chosen while one travels.
@@ -65,6 +78,12 @@ export function showRealm(): () => void {
     for (const s of strokes) for (let i = 1; i < s.length && n < FIGURE_MOST; i++) landUniforms.uFigure.value[n++]!.set(s[i - 1]!.x, s[i - 1]!.z, s[i]!.x, s[i]!.z);
     landUniforms.uFigureN.value = n; landUniforms.uFigureBox.value.set(box.x, box.z, box.hx, box.hz);
   }
-  structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = cells.get(k)?.flatMap(tall) ?? none); return l; }, yards: () => yards });
+  const build = (cx: number, cz: number): readonly Built[] => {
+    const own = cells.get(cellKey(cx, cz)) ?? [], town = townPieces(cx, cz); if (own.length + town.length === 0) return none;
+    for (const s of town) { const r = TROD[s.kind]; if (!r) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: 0.34 }); }
+    const region = regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M), here = own[0]?.style ?? (region ? styleOf(region) : 'down');
+    return [...own, ...town.map((s) => ({ s, style: here }))].flatMap(({ s, style }): Built[] => { const look = marks.get(s); return look ? [{ ...s, look }] : tall(s, style); });
+  };
+  structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = build(cx, cz)); return l; }, yards: () => yards });
   return () => { structureFeed.remove('realm'); landUniforms.uFigureN.value = 0; };
 }

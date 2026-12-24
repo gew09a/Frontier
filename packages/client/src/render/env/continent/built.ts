@@ -12,7 +12,7 @@ import type { Models, Thing } from './models.ts';
  * topple and sink; when one comes from afar everything simply stands there.
  */
 /** Gone from view long before the skyline is, and drawn in full only close by. */
-const SMALL: ReadonlySet<string> = new Set(['campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'war_banner', 'bone_totem', 'cage', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'steps', 'low_wall', 'boat', 'crane', 'worksite', 'f_wagon', 'f_ribs', 'f_raft', 'f_shrine', 'f_idol', 'f_asking', 'f_mound', 'f_bones', 'f_ribbons', 'f_hive', 'f_carved', 'f_cairn', 'f_bell', 'f_nest', 'f_notice']);
+const SMALL: ReadonlySet<string> = new Set(['campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'war_banner', 'bone_totem', 'cage', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'steps', 'low_wall', 'alley_arch', 'yard_gate', 'tree_ring', 'tavern_table', 'boat', 'crane', 'worksite', 'f_wagon', 'f_ribs', 'f_raft', 'f_shrine', 'f_idol', 'f_asking', 'f_mound', 'f_bones', 'f_ribbons', 'f_hive', 'f_carved', 'f_cairn', 'f_bell', 'f_nest', 'f_notice']);
 const TINY: ReadonlySet<string> = new Set(['training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'f_spill', 'f_cloak', 'f_trapdoor', 'f_strongbox', 'f_dugout', 'f_lookout', 'f_page', 'f_grave', 'f_bottle', 'f_basin', 'f_snare', 'f_herb', 'f_ore', 'f_fruit', 'f_rod', 'f_goat', 'f_dice']);
 /** Tall and thin: what it is there for is to be seen from afar. */
 const FLAGS: ReadonlySet<string> = new Set(['f_pennant']), FLAG_M = 420;
@@ -51,7 +51,7 @@ const nameOf = (b: Built): string => `${b.look ?? b.kind}:${b.seed}:${b.x.toFixe
 
 export function createBuiltView(models: Models, height: (x: number, z: number) => number, homes: HomesView | null = null): BuiltView {
   const cells = new Map<number, Cell>(), queue: number[] = [], anims: Anim[] = [], standing = new Set<Thing>(), scale = { x: 1, y: 1, z: 1 }, at = new THREE.Vector3(1e9, 0, 0);
-  let version = 0;
+  let version = 0, trodden = structureFeed.trodden;
 
   /** The lowest ground under it: on a slope nothing may hang in the air. */
   const footing = (b: Built, w: number): number => { let y = height(b.x, b.z); if (w > 1.5) for (let i = 0; i < 4; i++) y = Math.min(y, height(b.x + Math.sin(i * 1.571 + b.yaw) * w * 0.7, b.z + Math.cos(i * 1.571 + b.yaw) * w * 0.7) + 0.35); return y + (b.lift ?? 0); };
@@ -128,6 +128,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
         cells.set(k, c); refill(c, false);
         if (performance.now() > until) return queue.length > 0;
       }
+      if (trodden !== structureFeed.trodden) { trodden = structureFeed.trodden; self.onYards?.(); }
       return false;
     },
     update(dt) {

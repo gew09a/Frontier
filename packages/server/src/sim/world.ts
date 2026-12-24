@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CLASSES, MAX_LEVEL, NODES, applyXp, mulberry32, nodeAt, resolveCollisions, starterGear, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { CLASSES, MAX_LEVEL, NODES, applyXp, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { LoadedCharacter } from '../db/state.ts';
 import { guardArrival } from './combat/arrival.ts';
 import { recalcStats } from './combat/progression.ts';
@@ -75,6 +75,8 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   // The hubs say where their waystones stand before these are put up, and move in afterwards. Settlements come last: they keep clear of all of them.
   if (land) {
     surveyRealm();
+    // Every town is laid out once. Better now, while nobody is there, than in the tick in which somebody comes over the hill.
+    for (const [i, lay] of townsToLay().entries()) setTimeout(lay, 40 * i).unref();
     settleAldermark(land);
     moveIn(land);
     settleFinds(land);
