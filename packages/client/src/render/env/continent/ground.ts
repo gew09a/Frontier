@@ -147,6 +147,9 @@ const FRAG = /* glsl */`
     turfy = mix( turfy, p1 == GR_TURF ? 1.0 : 0.0, e ); crusty = mix( crusty, p1 == GR_CRUST ? 1.0 : 0.0, e );
   }
   vec3 col = vTone * ( 0.70 + 0.42 * wide + 0.20 * vast );
+  ${PAINTED ? `// Snow, by its colour: light, and of no colour. In the sun it stays below white, or nothing on it could be read.
+  float snowy_ = smoothstep( 0.34, 0.55, dot( vTone, vec3( 0.30, 0.56, 0.14 ) ) ) * smoothstep( 0.70, 0.84, min( vTone.r, min( vTone.g, vTone.b ) ) / max( vTone.r, max( vTone.g, max( vTone.b, 0.01 ) ) ) );
+  col *= 1.0 - 0.17 * snowy_;` : ''}
   ${PAINTED ? DRIFTS : ''}
   // Bare soil where the grass has given up.
   float worn_ = turfy * smoothstep( 0.92, 1.25, n + wide * 0.72 ) * mid_;
@@ -210,7 +213,9 @@ const FRAG = /* glsl */`
     float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 18.0, 60.0, dist ) );
     ${PAINTED ? `// Dust of the country, as light as its own soil: pale on the downs, black in the Gloam.
     float day = clamp( dot( vTone, vec3( 0.30, 0.56, 0.14 ) ) * 5.2, 0.30, 1.15 );
-    dirt = mix( vTone * vec3( 1.22, 0.98, 0.78 ), mix( vec3( 0.250, 0.182, 0.114 ), vec3( 0.440, 0.338, 0.220 ), clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ) ) * day, 0.58 * ( 1.0 - vMore.x * 0.7 ) );` : ''}
+    dirt = mix( vTone * vec3( 1.22, 0.98, 0.78 ), mix( vec3( 0.250, 0.182, 0.114 ), vec3( 0.440, 0.338, 0.220 ), clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ) ) * day, 0.58 * ( 1.0 - vMore.x * 0.7 ) );
+    // Over snow a road is trodden snow, grey, and only in the ruts a little of what lies below.
+    dirt = mix( dirt, vTone * mix( vec3( 0.62, 0.64, 0.68 ), vec3( 0.50, 0.46, 0.42 ), rut * 0.6 + 0.35 * n ), snowy_ );` : ''}
     dirt *= 1.0 - ${inLook('0.20', '0.34')} * rut;
     float t = surfEdge( s, soil, worn, ${inLook('0.34', '0.22')} ), wet = 0.5 + 0.3 * rut;
     Surf under = soil;

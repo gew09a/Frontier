@@ -24,7 +24,7 @@ export const sward = (seed: number, n = 7, h = 0.27, w = 0.014, reach = 0.24, be
 /** Long grass that has gone to seed: arching blades, and a few pale heads over them. */
 export function rank(seed: number, h = 0.62, ear = '#fff2cc', full = 1, n = 9, plain = 0): Prop {
   const r = mulberry32(seed + 5), ears: Poly[] = [];
-  for (let i = 0; i < 4; i++) { const a = i * 1.7 + r(), X = Math.sin(a), Z = Math.cos(a), y = h * (1 + r() * 0.3), b = 0.14 + r() * 0.12, w = 0.011 * full; ears.push({ p: [X * 0.05, 0, Z * 0.05, X * b - Z * w, y * 0.8, Z * b + X * w, X * b + Z * w, y * 0.8, Z * b - X * w, X * b * 1.35, y, Z * b * 1.35], f: [0, 1, 2, 1, 3, 2], g: [0, 0] }); }
+  for (let i = 0; i < 4; i++) { const a = i * 1.7 + r(), X = Math.sin(a), Z = Math.cos(a), y = h * (0.95 + r() * 0.3), b = (0.16 + r() * 0.16) * h / 0.62, w = 0.011 * full; ears.push({ p: [X * 0.04, 0, Z * 0.04, X * b * 0.62 - Z * w, y * 0.84, Z * b * 0.62 + X * w, X * b * 0.62 + Z * w, y * 0.84, Z * b * 0.62 - X * w, X * b * 1.55, y, Z * b * 1.55], f: [0, 1, 2, 1, 3, 2], g: [0, 0] }); }
   return [part(blades(n, h, 0.016 * (1 + (9 - n) * 0.12), 0.16, 0.7, seed, plain), { c: '#ffffff', v: 0, top: 0, flatUp: true, fade: [0, h * 0.9, 0.52], sway: sway(0.4), surf: 'none' }), part(join(...ears), { c: ear, v: 0, top: 0, flatUp: true, fade: [0, h, 0.6], sway: sway(0.45), surf: 'none' })];
 }
 
