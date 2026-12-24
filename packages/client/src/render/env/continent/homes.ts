@@ -5,6 +5,7 @@ import { ASIDE, KIT, OPENED, structureScale, type KitId } from '../kit/structure
 import { signOf } from '../kit/signs.ts';
 import { footingOf } from '../kit/city/index.ts';
 import type { Built } from './feed.ts';
+import { hangingsOf } from './festoon.ts';
 import type { Models, Thing } from './models.ts';
 
 /**
@@ -52,6 +53,7 @@ export function createHomes(models: Models, changed: () => void): HomesView {
       if (foot >= 0 && h.low < y - 0.3) more.push(models.add('footing', foot, b.x, y - 0.02, b.z, b.yaw, scale.x, 1, 1, lod, hide));
       if (h.drop > STEP_UP) { const u = h.room.door[0] * scale.x, v = h.front + 0.2; more.push(models.add('steps', 0, b.x + u * c + v * n, y + BOARDS, b.z - u * n + v * c, b.yaw, 1, 1, 1, 60, 260)); }
       const sign = signOf(b); if (sign) { const [sx, sz, which, size] = sign, u = sx * scale.x; more.push(models.add('shop_sign', which, b.x + u * c + sz * n, y, b.z - u * n + sz * c, b.yaw, size, size, size, 40, 130)); }
+      for (const g of hangingsOf(h)) more.push(models.add(g.kind, g.look, g.x, g.y, g.z, g.yaw, g.s, g.s, g.s, g.kind === 'ivy' ? 24 : 40, 150));
       kept.set(shell, { h, shell, look, more, inner: null, hidden: false }); askedX = Infinity;
       return shell;
     },
