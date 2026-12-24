@@ -63,6 +63,18 @@ export function nearestGoal(goals: readonly Goal[], x: number, z: number): Goal 
   return best;
 }
 
+/** What comes after what I have just done: whatever is nearest, so that nobody is sent across the country while there is work next door. */
+export function nextAfter<T extends { readonly ready: boolean; readonly goals: readonly Goal[] }>(tasks: readonly T[], x: number, z: number): T | null {
+  const far = (t: T): number => { const g = nearestGoal(t.goals, x, z); return g ? Math.max(0, Math.hypot(g.x - x, g.z - z) - g.r) * (t.ready ? 0.75 : 1) : 1e6; };
+  return tasks.reduce<T | null>((a, b) => (a === null || far(b) < far(a) ? b : a), null);
+}
+
+/** The page of the bounds that somebody has ready for me, and who that is. Null: I have it already, or there is work to be done first. */
+export function openPage(me: TaleLog, level: number): TaleDef | null {
+  return TALE_PAGES.find((d) => !me.done.has(d.id) && d.minLevel <= level && !me.log.some((t) => t.id === d.id) && isNext(d, (a) => me.done.has(a), level)) ?? null;
+}
+const TALE_PAGES = Object.values(TALES).filter((d) => d.page).sort((a, b) => a.page! - b.page!);
+
 export const rewardWords = (d: TaleDef): string[] => [`+${d.rewards.xp} experience`, coinText(d.rewards.coins), ...Object.entries(d.rewards.goods ?? {}).map(([id, n]) => `${n > 1 ? `${n} × ` : ''}${GOODS[id]?.name ?? id}`)];
 
 // ── What people have for me ─────────────────────────────────────────────────────

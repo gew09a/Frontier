@@ -16,7 +16,7 @@ type TaleTask = Extract<Task, { kind: 'tale' }>;
 
 const icon = (cls: string, into: HTMLElement) => div(`mp__icon ${cls}`, into);
 const heading = (text: string, into: HTMLElement) => h('h3', 'mp__h', into, { text });
-const talesOf = (tracking: Tracking): TaleTask[] => tracking.tasks.filter((t): t is TaleTask => t.kind === 'tale');
+const talesOf = (tracking: Tracking): TaleTask[] => tracking.tasks.filter((t): t is TaleTask => t.kind === 'tale' && !t.asks);
 const taleLine = (ui: Ui, t: TaleTask): string => [taleTask(t.t, t.d, ui.g.state.classId ?? 'warrior'), t.ready ? '' : countText(openLine(t.t, t.d))].filter(Boolean).join(' ');
 /** The area a tale sends me to now. */
 export const placeOfTale = (t: TaleTask, x: number, z: number): AreaId | null => { const g = nearestGoal(t.t.goals, x, z); return g ? areaAtGoal(g.x, g.z) : null; };

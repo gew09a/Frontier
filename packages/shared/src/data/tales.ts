@@ -281,7 +281,7 @@ tale('lamps', 5, 'For the Boats', 'moll', {
   text: 'There were seven lamps round this water. The boglings won\'t have a light, it shows them what they look like.\n\nLight me five of them. It\'s for the boats.',
   calls: 'I know there aren\'t any boats!',
   wait: 'It\'s for the boats.',
-  done: 'I saw. One, and then the next one, all the way round. She\'s put hers out, look, and lit it again. That\'s "goodnight".',
+  done: 'I saw. One, and then the next one, all along the shore. She\'s put hers out, look, and lit it again. That\'s "goodnight".',
   cheers: 'We never settled on that. She just started doing it.',
   goals: [{ t: 'use', thing: 'shore_lamp', count: 5, label: 'Lamps lit round the water', area: 'stillmere' }], pay: { goods: { trout: 5, bark: 1 } },
 });
@@ -329,7 +329,7 @@ tale('powder', 7, 'A Short Fuse', 'dunn', {
   done: 'All six? And you\'re still the right number of pieces. I think I\'ll just sit here a while.',
   goals: [{ t: 'use', thing: 'powder_keg', count: 6, label: 'Kegs soaked', area: 'candlepit' }], pay: { goods: { potion: 3 }, gear: { slot: 'wrists', ilvl: 7, rarity: 'uncommon' } },
 });
-tale('wicks', 8, 'What They Burn', 'dunn', {
+tale('wicks', 7, 'What They Burn', 'dunn', {
   after: ['burrowkin'], ender: 'elsbeth',
   text: 'I took one of their candles to bits. The wick\'s spider silk, and the Webwood\'s a long way on short legs.\n\nFive hanks. Elsbeth could tell whether it\'s been cut, or whether it\'s been given.',
   calls: 'Don\'t pull it off them! She\'ll want the ends!',
@@ -348,7 +348,7 @@ tale('tallowick', 8, 'Lord of Candles', 'dunn', {
 });
 
 // ── The Webwood ─────────────────────────────────────────────────────────────────
-tale('moonpetal', 8, 'Moonpetal', 'elsbeth', {
+tale('moonpetal', 7, 'Moonpetal', 'elsbeth', {
   after: ['warden'], ender: 'wren',
   text: 'Sister Wren\'s got nineteen on her chapel floor and bandage for six. Moonpetal closes a wound overnight, and it only grows under this lot.\n\nEight open ones. Take them in to her.',
   calls: 'Look up while you\'re picking!',
@@ -357,7 +357,7 @@ tale('moonpetal', 8, 'Moonpetal', 'elsbeth', {
   cheers: 'You\'ll be on my floor soon enough, going on like this.',
   goals: [{ t: 'use', thing: 'moonpetal', count: 8, label: 'Moonpetals gathered', area: 'webwood' }], pay: { goods: { potion: 4, bark: 1 } },
 });
-tale('warden', 8, 'Once Round: The Webwood', 'dunn', {
+tale('warden', 7, 'Once Round: The Webwood', 'dunn', {
   page: 7, weight: 0.8, after: ['burrowkin', 'powder'], ender: 'elsbeth',
   text: 'Elsbeth\'s next, up at the wood. She used to send a bird over of a morning, to say she was awake. The last one had a thread round its foot. I broke my pliers on it.',
   calls: 'Up the quarry track! See how much of her is left!',
@@ -365,7 +365,7 @@ tale('warden', 8, 'Once Round: The Webwood', 'dunn', {
   done: 'I wrote. I wrote six times. That\'s how many birds I had.\n\nGive me the book. Now keep low, and look at what they\'ve done to my wood.',
   goals: [{ t: 'talk', label: 'Find Warden Elsbeth at the Webwood' }],
 });
-tale('birds', 8, 'Once Round: Six Letters', 'elsbeth', {
+tale('birds', 7, 'Once Round: Six Letters', 'elsbeth', {
   page: 8, weight: 1.3, after: ['warden', 'spinners'], ender: 'alda',
   text: 'Six letters I sent to Alda, and the thread brought every one of them down, somewhere between here and her window.\n\nShe\'ll want her post. And she\'ll want to see how full the book is.',
   calls: 'Six white bundles! Mind the ink, he cried on one! He\'s a pigeon, I don\'t know what about!',
@@ -374,7 +374,7 @@ tale('birds', 8, 'Once Round: Six Letters', 'elsbeth', {
   cheers: 'She crossed it out. She put, "Don\'t send anybody." And it never got here. So I did.',
   goals: [{ t: 'use', thing: 'fallen_bird', count: 6, label: 'Letters found on the way to Larkwell', area: 'crossways' }], pay: { gear: { slot: 'ring', ilvl: 8, rarity: 'uncommon' } },
 });
-tale('spinners', 8, 'Eight Legs Too Many', 'elsbeth', {
+tale('spinners', 7, 'Eight Legs Too Many', 'elsbeth', {
   after: ['warden'],
   text: 'Twenty years I\'ve kept this wood and I know every spider in it. I don\'t know these. They hung my forester up alive.\n\nKill ten.',
   calls: 'They spit to slow you! Break the spit, and they have to come to you!',
@@ -392,7 +392,7 @@ tale('silkmother', 8, 'Heart of the Webwood', 'elsbeth', {
 });
 
 // ── Northwatch and the Red Sash ─────────────────────────────────────────────────
-tale('north', 9, 'Once Round: Northwatch', 'hobb', {
+tale('north', 8, 'Once Round: Northwatch', 'hobb', {
   page: 9, weight: 1, after: ['birds'], ender: 'vane',
   text: 'Northwatch is the next page, and after that they get thin. My corporal\'s got two dozen men. It was three dozen in autumn.\n\nI\'m sending him the best I have, which is a letter and you.',
   calls: 'Until somebody puts a spear to your throat! Then say my name!',
@@ -401,7 +401,7 @@ tale('north', 9, 'Once Round: Northwatch', 'hobb', {
   cheers: 'Step over him. He\'ll be moved when the ground\'s soft enough.',
   goals: [{ t: 'talk', label: 'Report to Corporal Vane at Northwatch' }], pay: { goods: { stew: 3 } },
 });
-tale('sashes', 9, 'Red Sashes', 'vane', {
+tale('sashes', 8, 'Red Sashes', 'vane', {
   after: ['north'],
   text: 'They were ours once. One of them\'s still got my shirt on. I was buried in it, they thought.\n\nThin them out. And if you meet my shirt, don\'t put a hole in it.',
   calls: 'When an archer draws a line on the ground, step off the line!',
@@ -421,7 +421,7 @@ tale('sashes', 9, 'Red Sashes', 'vane', {
   },
   pay: { gear: { slot: 'weapon', ilvl: 9, rarity: 'uncommon' } },
 });
-tale('signal', 9, 'One Puff for a Man', 'vane', {
+tale('signal', 8, 'One Puff for a Man', 'vane', {
   weight: 1.3, after: ['sashes'],
   text: 'See that smoke? East, over the lake. One puff when one of mine goes out for wood, and two for two. That\'s eleven I\'ve buried.\n\nGo and see who\'s so good at it.',
   calls: 'And mind the big fellow with the lantern! He\'s counted you already!',
@@ -431,7 +431,7 @@ tale('signal', 9, 'One Puff for a Man', 'vane', {
     { t: 'talk', who: 'nat', label: 'Find whoever makes the smoke', says: 'Look at that one. Round as a plate! Thirty years I did chimneys, and nobody ever looked up.\n\nOne for a man, two for two. I never asked what for. What IS it for?' },
     { t: 'talk', who: 'nat', stage: 1, or: 'nat', mark: 'out', label: 'Tell him, and put it out', say: 'It\'s for shooting them. Eleven, so far.', says: 'I did eleven. They were good ones, too.\n\nKick it out. They\'ll all come up to see why. I\'ll stand in the way, I\'m wide enough.' },
     { t: 'talk', who: 'nat', stage: 1, or: 'nat', mark: 'forty', label: 'Tell him, and ask for forty', say: 'It\'s for shooting them. Could you do me forty?', says: 'Shooting them.\n\nForty. That\'s never been done. I\'d want damp bracken, there\'s some down behind the rocks. And stand well back. It\'s going to be beautiful.' },
-    { t: 'defend', thing: 'signal_fire', stage: 2, given: 'out', waves: [['levyman', 'levy_bow'], ['levyman', 'levy_bow', 'levyman']], level: 9, label: 'The fire kept out', area: 'lookout' },
+    { t: 'defend', thing: 'signal_fire', stage: 2, given: 'out', waves: [['levyman', 'levy_bow'], ['levyman', 'levy_bow', 'levyman']], level: 8, label: 'The fire kept out', area: 'lookout' },
     { t: 'use', thing: 'damp_bracken', stage: 2, given: 'forty', count: 3, label: 'Damp bracken for the fire', area: 'lookout' },
   ],
   ends: {
@@ -449,7 +449,7 @@ tale('code', 7, 'Long, Short, Short, Long', 'quillon', {
   cheers: 'I haven\'t had anybody to play against since I lost the other tower.',
   goals: [{ t: 'collect', from: ['levyman', 'levy_bow'], chance: 0.5, count: 4, label: 'Leaves of the signal book', area: 'tithepost' }], pay: { goods: { might: 2, potion: 2 } },
 });
-tale('grole', 9, 'Good Eyes', 'vane', {
+tale('grole', 8, 'Good Eyes', 'vane', {
   weight: 1.5, hard: true, after: ['signal'],
   text: 'Somebody\'s been looking at us. Big fellow, up on that hill, with a lantern he doesn\'t need. He was counting, and I was in it.\n\nI\'d send the lads. He knows how many that is.',
   calls: 'He\'ll be so busy counting you that he\'ll forget to do anything!',
@@ -458,7 +458,7 @@ tale('grole', 9, 'Good Eyes', 'vane', {
   cheers: 'I looked up there last night. Nobody. I didn\'t like it as much as I\'d thought.',
   goals: [{ t: 'kill', enemies: ['grole'], count: 1, label: 'Lantern-Sergeant Grole slain', area: 'lookout' }], pay: { gear: { slot: 'weapon', ilvl: 9, rarity: 'uncommon' } },
 });
-tale('stolen', 10, 'Return to Sender', 'vane', {
+tale('stolen', 9, 'Return to Sender', 'vane', {
   after: ['orders'],
   text: 'Every cart that took this road since autumn has ended up over the rim, north of the Redsash, under grey flags, with our blankets in a heap.\n\nTake back six crates.',
   calls: 'There are children in Larkwell sleeping two to a sack! Look by the fires!',
@@ -467,7 +467,7 @@ tale('stolen', 10, 'Return to Sender', 'vane', {
   cheers: 'She\'ll want to know what happened to him.',
   goals: [{ t: 'use', thing: 'stolen_crate', count: 6, label: 'Crates recovered', area: 'wagonroad' }], pay: { goods: { potion: 3, might: 1 }, gear: { slot: 'ring', ilvl: 10, rarity: 'uncommon' } },
 });
-tale('deserter', 9, 'A Square Fire', 'vane', {
+tale('deserter', 8, 'A Square Fire', 'vane', {
   weight: 0.7, after: ['signal'], ender: 'luddock',
   text: 'There\'s a fire at Highfold. It\'s small, and it\'s square, and it goes out at ten. That\'s a soldier\'s fire, and he isn\'t one of ours.\n\nI\'ve seen my lads looking at the rope.',
   calls: 'Up the castle road, then west over the moor! Be quicker than my lads!',
@@ -476,7 +476,7 @@ tale('deserter', 9, 'A Square Fire', 'vane', {
   cheers: 'Eleven days without the whistle. I\'ve slept like a baby.',
   goals: [{ t: 'talk', label: 'Find whoever is at Highfold' }],
 });
-tale('eggs', 9, 'Before They Hatch', 'luddock', {
+tale('eggs', 8, 'Before They Hatch', 'luddock', {
   after: ['deserter'],
   text: 'I thought that they were barrels, in the wall. I was a cooper. I put my ear on one.\n\nIt ticks. There\'s seven. I\'d have burnt them, only then somebody sees the smoke, and it\'s me.',
   calls: 'Take a stick out of my fire! If one\'s open already, leave quickly!',
@@ -484,14 +484,14 @@ tale('eggs', 9, 'Before They Hatch', 'luddock', {
   done: 'I counted seven smokes. I heard them, too. I hadn\'t thought they\'d make a sound.\n\nI slept right in the middle of that.',
   goals: [{ t: 'use', thing: 'egg_sac', count: 7, label: 'Clutches burned', area: 'highfold' }], pay: { goods: { swift: 2, potion: 2 }, gear: { slot: 'feet', ilvl: 9, rarity: 'uncommon' } },
 });
-tale('levy', 9, 'Four-One-One', 'luddock', {
+tale('levy', 8, 'Four-One-One', 'luddock', {
   weight: 1.4, after: ['deserter', 'eggs'], ender: 'vane',
   text: 'I was a cooper. I never did any harm. That\'s not true. I held the lamp. When they empty a house, somebody\'s got to hold the lamp.\n\nI know where the wagons go.',
   calls: 'Would you go in front? I\'m used to there being somebody in front.',
   wait: 'Are we going now? Do I march, or do I just walk? I don\'t mind which. I\'d only like to know.',
   done: 'He saluted me. My lads were going to hang him, up until about supper. Then he told them how he\'d held the lamp, and after a bit somebody gave him a blanket.',
   cheers: 'I don\'t suppose there\'s one of us who hasn\'t held a lamp.',
-  goals: [{ t: 'escort', who: 'luddock', to: 'northwatch', waves: [['levyman', 'levyman'], ['levyman', 'levy_bow'], ['levyman', 'levyman', 'levy_bow']], level: 9, label: 'Luddock brought to Northwatch', says: 'That\'s a gate. That\'s a real gate, with people inside. Luddock, Third Levy, sir. Formerly. I\'ve come to be shouted at.' }], pay: { gear: { slot: 'hands', ilvl: 10, rarity: 'uncommon' } },
+  goals: [{ t: 'escort', who: 'luddock', to: 'northwatch', waves: [['levyman', 'levyman'], ['levyman', 'levy_bow'], ['levyman', 'levyman', 'levy_bow']], level: 8, label: 'Luddock brought to Northwatch', says: 'That\'s a gate. That\'s a real gate, with people inside. Luddock, Third Levy, sir. Formerly. I\'ve come to be shouted at.' }], pay: { gear: { slot: 'hands', ilvl: 10, rarity: 'uncommon' } },
 });
 tale('orders', 9, 'Somebody Pays Them', 'vane', {
   after: ['sashes'], ender: 'hobb',
@@ -520,7 +520,7 @@ tale('rusk', 9, 'The Captain\'s Price', 'hobb', {
   done: 'His sash. Leave it there on the table. No, leave it. He won it off me at dice. I don\'t want it in the house.',
   goals: [{ t: 'kill', enemies: ['rusk'], count: 1, label: 'Captain Rusk slain', area: 'redsash' }], pay: { gear: { slot: 'weapon', ilvl: 10, rarity: 'rare' } },
 });
-tale('receipts', 10, 'Never a Penny Out', 'vane', {
+tale('receipts', 9, 'Never a Penny Out', 'vane', {
   weight: 1.8, hard: true, after: ['levy', 'stolen', 'burrowkin'], ender: 'dunn',
   text: 'They pay by the head. There\'s a man in that camp called Dole who counts out the money and writes a receipt, and the wagons go over the rim with their tailgates nailed.\n\nI want the receipts.',
   calls: 'And I want him to stop!',
@@ -531,7 +531,7 @@ tale('receipts', 10, 'Never a Penny Out', 'vane', {
 });
 
 // ── The dead ────────────────────────────────────────────────────────────────────
-tale('barrows', 10, 'Once Round: The Barrowfield', 'vane', {
+tale('barrows', 9, 'Once Round: The Barrowfield', 'vane', {
   page: 10, weight: 1, after: ['sashes', 'signal'], ender: 'cassian',
   text: 'There\'s one name left in that book, and he\'s a monk. He says a prayer for the dead, out at the barrows, every night. My sentry likes it.\n\nLast night he heard the answer. From a great many people.',
   calls: 'East, past the Redsash! Bring me him, or whatever\'s wearing his robe!',
@@ -540,7 +540,7 @@ tale('barrows', 10, 'Once Round: The Barrowfield', 'vane', {
   cheers: 'Stand with your back to the fire a while, and tell me what\'s behind me.',
   goals: [{ t: 'talk', label: 'Find Brother Cassian at the Barrowfield' }],
 });
-tale('bones', 10, 'Lie Down Again', 'cassian', {
+tale('bones', 9, 'Lie Down Again', 'cassian', {
   after: ['barrows'], weight: 1.2,
   text: 'I say the words and they lie down, and an hour later they\'re up again, all together. Something calls them.\n\nLay five of them down, and then go and listen.',
   calls: 'If you can, be kind. They still flinch.',
@@ -551,7 +551,7 @@ tale('bones', 10, 'Lie Down Again', 'cassian', {
     { t: 'talk', who: 'cook', stage: 1, label: 'Find out what calls them', says: 'He\'s scraping round a pot with nothing in it.\n\n"Two hundred years I\'ve kept it warm," he says. "I hear them get up. And then nobody comes."' },
     { t: 'talk', who: 'cook', stage: 2, or: 'cook', mark: 'supper', label: 'Say that supper is ready', say: 'It\'s ready. Call them in.', says: 'He looks into the pot for a long time. "It is," he says.\n\n"You\'d better do the banging. And mind the captains, they never did let anybody eat."' },
     { t: 'talk', who: 'cook', stage: 2, or: 'cook', mark: 'ladle', label: 'Tell him that he can stop', say: 'You can put the ladle down. The harvest\'s in.', says: '"Nobody told the kitchen," he says.\n\nHe holds the ladle out to you, handle first. Then he looks for somewhere to lie down that isn\'t in anybody\'s way.' },
-    { t: 'defend', thing: 'supper_pot', stage: 3, given: 'supper', waves: [['wight'], ['skeleton', 'wight'], ['wight', 'wight']], level: 10, label: 'Bang on the pot, and keep the captains off', area: 'barrowfield' },
+    { t: 'defend', thing: 'supper_pot', stage: 3, given: 'supper', waves: [['wight'], ['skeleton', 'wight'], ['wight', 'wight']], level: 9, label: 'Bang on the pot, and keep the captains off', area: 'barrowfield' },
     { t: 'kill', stage: 3, given: 'ladle', enemies: ['skeleton', 'wight', 'barrow_guard'], count: 5, label: 'Those still waiting, laid down', area: 'barrowfield' },
   ],
   ends: {
@@ -560,7 +560,7 @@ tale('bones', 10, 'Lie Down Again', 'cassian', {
   },
   pay: { gear: { slot: 'head', ilvl: 10, rarity: 'uncommon' } },
 });
-tale('words', 10, 'The Words', 'cassian', {
+tale('words', 9, 'The Words', 'cassian', {
   after: ['barrows'],
   text: 'They\'re not all here. The rest fell outside the rows, and somebody put a stone on them and went home.\n\nSay it so they\'ll believe it. "Rest. The harvest is in."',
   calls: 'It wasn\'t. It rotted in the fields. Say it anyway.',
@@ -603,7 +603,7 @@ tale('road', 10, 'The Dawnhold Road', 'alda', {
   done: 'Larkwell pays, does it? That\'d be a first. Climb up whenever you\'re ready. I drive back as well, though I\'ve not had much call for it.',
   goals: [{ t: 'talk', label: 'Find Carter Bram on the Dawnhold Road' }], pay: { goods: { stew: 4, potion: 2 } },
 });
-tale('nineteen', 10, 'Nineteen Kitchens', 'dunn', {
+tale('nineteen', 9, 'Nineteen Kitchens', 'dunn', {
   minLevel: 9, after: ['receipts'], ender: 'hollowdown:garrod',
   text: 'I\'ve been round again. The same nineteen kitchens.\n\nIt\'s Hollowdown they were taken to, and there\'s a woman by the milestone there who writes down whatever comes by. Take her the list.',
   calls: 'Nineteen men, grey with stone! You can\'t hide a quarryman! They sing!',

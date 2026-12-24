@@ -11,7 +11,7 @@ import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, t
 import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
-import { areaBand, countText, goalLines, isErrand, markOver, nearestGoal, openLine, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
+import { areaBand, countText, goalLines, isErrand, markOver, nearestGoal, nextAfter, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
 import { favourite, firstPage, goOn, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
@@ -135,7 +135,7 @@ describe('tales in the log', () => {
   });
   it('knows whom and what it still needs', () => {
     expect([...wantedBy(wire('boglings', 'active', [2]), tale('boglings')).foes]).toEqual(['bogling', 'bogling_caller']);
-    expect([...wantedBy(wire('code', 'active', [0]), tale('code')).foes]).toEqual(['levyman', 'levy_bow', 'grole']);
+    expect([...wantedBy(wire('code', 'active', [0]), tale('code')).foes]).toEqual(['levyman', 'levy_bow']);
     expect([...wantedBy(wire('eggs', 'active', [0]), tale('eggs')).things]).toEqual(['egg_sac']);
     expect(wantedBy(wire('boglings', 'ready', [10]), tale('boglings')).foes.size).toBe(0);
   });
@@ -158,7 +158,7 @@ describe('tales in the log', () => {
     expect(taleNews(log(), log([], ['welcome']))).toEqual([]);
   });
   it('names the whole reward', () => { expect(rewardWords(tale('powder'))).toEqual([`+${tale('powder').rewards.xp} experience`, expect.stringMatching(/c$|s/), '3 × Healing Draught']); });
-  it('knows the ground by its levels', () => { expect([areaBand('larkwell'), areaBand('webwood')]).toEqual(['Safe ground', 'Levels 4 to 6']); });
+  it('knows the ground by its levels', () => { expect([areaBand('larkwell'), areaBand('webwood')]).toEqual(['Safe ground', 'Levels 7 to 8']); });
 });
 
 describe('what people want', () => {
@@ -247,11 +247,30 @@ describe('a conversation', () => {
     expect(goOn(at('alda'))).toBe('bye');
     expect(firstPage(at('hobb'))).toBe('tale:welcome');
     me = log([], ['welcome']);
-    expect(goOn(at('hobb'))).toEqual({ page: null });
+    expect(goOn(at('hobb'))).toEqual({ page: 'tale:lesson' });
     me = log([wire('lesson', 'ready')], ['welcome']);
-    expect(goOn(at('hobb'))).toEqual({ page: 'tale:farm' });
+    expect(goOn(at('hobb'))).toBe('bye');
     expect(firstPage(at('quillon'))).toBe('tale:lesson');
     expect(favourite(at('quillon'))).toBe(0);
+    // Taught, and back to Alda: the book.
+    me = log([], ['welcome', 'lesson']);
+    expect(firstPage(at('alda'))).toBe('tale:farm');
+  });
+  it('does not call after anybody what is two levels below him, and still has it for whoever asks', () => {
+    const t = TALES['tale:seed']!, me = log([], ['welcome', 'lesson', 'farm']);
+    expect(markOver('marta', me, t.level + 1, 'mage')).toBe('offer'); expect(markOver('marta', me, t.level + 2, 'mage')).toBe('');
+    // The next page is for whoever comes by, however tall.
+    expect(markOver('odo', me, t.level + 2, 'mage')).toBe('offer');
+    const past = rows([['a', 'past'], ['b', 'available']]);
+    expect(past.map((r) => (r.t === 'tale' ? r.id : ''))).toEqual(['b', 'a']); expect(goOn(rows([['a', 'past']]))).toBe('bye'); expect(firstPage(rows([['a', 'past']]))).toBe('a');
+  });
+  it('leads round the bounds: the nearest work first, then to whoever has the next page', () => {
+    const done = (...d: string[]) => log([], d);
+    expect(openPage(done('welcome'), 1)).toBeNull(); expect(openPage(done('welcome', 'lesson'), 1)?.id).toBe('tale:farm');
+    expect(openPage(log([wire('farm', 'ready')], ['welcome', 'lesson']), 1)).toBeNull();
+    expect(openPage(done('welcome', 'lesson', 'farm', 'boars'), 2)).toBeNull(); expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed'), 2)?.giver).toBe('odo');
+    const at = (id: string, x: number, ready = false) => ({ id, ready, goals: [{ x, z: 0, r: 10 }] });
+    expect(nextAfter([at('far, and done', 300, true), at('next door', 60)], 0, 0)?.id).toBe('next door'); expect(nextAfter([at('a', 100), at('b', 110, true)], 0, 0)?.id).toBe('b'); expect(nextAfter([], 0, 0)).toBeNull();
   });
   it('breaks a speech where its writer did', () => { expect(paragraphs('One.\n\nTwo. \n\n')).toEqual(['One.', 'Two.']); });
 });

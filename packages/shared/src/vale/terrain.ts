@@ -32,8 +32,8 @@ export const AREAS: Readonly<Record<AreaId, AreaDef>> = {
   candlepit: area('candlepit', 'Candlepit Quarry', -220, 42, 80, [6, 8], 'Forty men went down. There are lights in the tunnels, and they aren\'t miners.'),
   webwood: area('webwood', 'The Webwood', -184, -122, 96, [7, 8], 'Dark pines strung with silk, things hanging in it, and four houses that nobody lives in any more.'),
   northwatch: area('northwatch', 'Northwatch Camp', 14, -98, 40, null, 'What\'s left of the town watch holds the road here.'),
-  redsash: area('redsash', 'Redsash Hold', 94, -174, 78, [9, 9], 'Deserters in an old border fort, wearing what they took from the dead.'),
-  barrowfield: area('barrowfield', 'The Barrowfield', 234, -178, 88, [10, 10], 'The dead of three wars. Somebody is calling the roll.'),
+  redsash: area('redsash', 'Redsash Hold', 94, -174, 78, [8, 9], 'Deserters in an old border fort, wearing what they took from the dead.'),
+  barrowfield: area('barrowfield', 'The Barrowfield', 234, -178, 88, [9, 10], 'The dead of three wars. Somebody is calling the roll.'),
   thornkeep: area('thornkeep', 'Thornkeep', -34, -246, 76, [9, 10], 'A ruined castle. Its last lord never left his chair.'),
   dawnroad: area('dawnroad', 'The Dawnhold Road', 282, 140, 38, null, 'The last inn, and east out of the vale, to Dawnhold and the burning frontier.'),
 
@@ -43,9 +43,9 @@ export const AREAS: Readonly<Record<AreaId, AreaDef>> = {
   smoulder: area('smoulder', 'The Smoulder', 238, 196, 48, [4, 4], 'Smoke that keeps low, from a fire nobody will own to.'),
   farshore: area('farshore', 'The Far Shore', 276, 72, 34, [5, 6], 'A strip of shingle under the cliffs. The ferry stopped here, and so did the ferrywoman.'),
   tithepost: area('tithepost', 'The Tithe Post', -96, -52, 58, [6, 7], 'White handprints on grey cloth. They weigh what comes in, and write down who carried it.'),
-  lookout: area('lookout', 'The Lookout', 196, -90, 54, [8, 9], 'From up here one sees both roads, the lake, and who is on them. Somebody is being paid to.'),
-  highfold: area('highfold', 'Highfold', -212, -254, 58, [9, 9], 'A sheepfold with no sheep in it. Somebody has swept the hearth, and hung things in the walls.'),
-  wagonroad: area('wagonroad', 'The Paymaster\'s Camp', 150, -258, 56, [10, 10], 'Where the wagons stop on their way over the rim. There are cages, and a man with a cash box.'),
+  lookout: area('lookout', 'The Lookout', 196, -90, 54, [8, 8], 'From up here one sees both roads, the lake, and who is on them. Somebody is being paid to.'),
+  highfold: area('highfold', 'Highfold', -212, -254, 58, [8, 8], 'A sheepfold with no sheep in it. Somebody has swept the hearth, and hung things in the walls.'),
+  wagonroad: area('wagonroad', 'The Paymaster\'s Camp', 150, -258, 56, [9, 9], 'Where the wagons stop on their way over the rim. There are cages, and a man with a cash box.'),
 };
 export const AREA_IDS = Object.keys(AREAS) as AreaId[];
 

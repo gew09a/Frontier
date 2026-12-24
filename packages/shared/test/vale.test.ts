@@ -125,7 +125,7 @@ describe('who and what is where', () => {
     const list = valeSpawns();
     expect(list.length).toBeGreaterThan(200);
     for (const s of list) {
-      const name = `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`, [lo, hi] = s.area ? AREAS[s.area].levels! : isValeRare(s.enemy) ? [1, 8] : [1, 4];
+      const name = `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`, [lo, hi] = s.area ? AREAS[s.area].levels! : isValeRare(s.enemy) ? [1, 10] : [1, 9];
       expect(near(s.x, s.z, 3), name).toBe(true);
       expect(lakeAt(s.x, s.z), name).toBeGreaterThan(0.85);
       expect(s.level!, name).toBeGreaterThanOrEqual(lo);
@@ -178,7 +178,7 @@ describe('tales', () => {
       }
     }
   });
-  it('every place is wanted by somebody, and most work lies further off than the next hedge', () => {
+  it('every place is wanted by somebody, and work lies round whoever asks for it, further off than the next hedge', () => {
     const wanted = new Set<string>(), away: number[] = [];
     for (const id of TALE_IDS) {
       const t = TALES[id]!, from = PEOPLE[t.giver];
@@ -193,7 +193,7 @@ describe('tales', () => {
     }
     expect(AREA_IDS.filter((a) => !wanted.has(a))).toEqual([]);
     away.sort((a, b) => a - b);
-    expect(away[away.length >> 1]!).toBeGreaterThan(160);
+    expect(away[away.length >> 1]!).toBeGreaterThan(60); expect(away[away.length >> 1]!).toBeLessThan(170);
   });
   it('nothing waits for itself, and everything hangs together from the first quest on', () => {
     const done = new Set<string>();

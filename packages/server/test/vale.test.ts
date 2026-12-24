@@ -158,6 +158,11 @@ describe('tales', () => {
     expect(s.p.tales.done).toEqual(['tale:welcome']);
     expect(s.p.self.xp - before).toBe(TALES['tale:welcome']!.rewards.xp);
     expect(s.p.inv.coins).toBe(TALES['tale:welcome']!.rewards.coins);
+    expect(status(s, 'lesson')).toBe('available');
+    setTale(s.p, 'tale:lesson', 'done');
+    goTo(a, s, person(a, 'alda'));
+    s.do({ t: 'interact', id: person(a, 'alda').id });
+    a.run(50);
     expect(status(s, 'farm')).toBe('available');
     s.do({ t: 'quest', action: 'accept', questId: 'tale:farm' });
     a.run(50);
