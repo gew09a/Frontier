@@ -50,7 +50,7 @@ They come by themselves, the first time for whom they are meant, afterwards ever
 | `hue`: One Short | the road to High Fold | level 8 to 22, after "Up to High Fold" or the headcount | somebody runs this way | run after him, as fast as one likes, and knock their hands away |
 | `post`: Since Tuesday | the Sheepwalks | level 8 to 22, with two of the headcount or after it | a man on a post | stand in front of the post, and then do not |
 
-@@SEEN@@
+**Watched in the real client, from the first word to the last:** the first three events, the goose, One Short, the supper with everybody at the table, the dog's farewell, the bandits getting up and going home. **Still to be watched since their last change:** Cut Loose, One Puff for a Man and Somebody Pays Them (partly seen), the lanterns, the man on the post. **Only tested, never looked at in full:** the climb, off duty, the flock.
 
 ## Measured last, and what is wrong
 

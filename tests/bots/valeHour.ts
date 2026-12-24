@@ -397,7 +397,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         const after = [...sc.foes].map((id) => zone.enemies.get(id)).filter((e): e is EnemyEntity => !!e && e.state !== 'dead' && far(e) < 45).sort((x, y) => far(x) - far(y))[0];
         if (after) { yield* fight(after); yield 'fight'; continue; }
         const w = sc.walker && zone.npcs.get(sc.walker.npc);
-        if (w && far(w) > 7) { s.input.yaw = Math.atan2(w.move.x - p.move.x, w.move.z - p.move.z); s.walkTo(w.move.x, w.move.z); yield 'walk'; } else { s.halt(); yield w ? 'walk' : 'idle'; }
+        if (w && far(w) > 7) { // There may be a house between us: round it, and not against it.
+          const way = go(w.move, 5); for (let k = 0; k < 40; k++) { const n = way.next(); if (n.done) break; yield n.value; } yield 'walk'; } else { s.halt(); yield w ? 'walk' : 'idle'; }
       }
     };
     switch (g.t) {
