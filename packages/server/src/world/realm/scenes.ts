@@ -24,7 +24,7 @@ export interface Scene {
   nextAt: number;
   /** Last time anybody of the crew was near and on their feet. */
   heldAt: number;
-  walker: { npc: number; who: PersonId; /** Null while they are still thinking about the way. */ search: Search | null; path: readonly { x: number; z: number }[]; next: number; walked: number; length: number; stuckAt: number } | null;
+  walker: { npc: number; who: PersonId; /** Null while they are still thinking about the way. */ search: Search | null; path: readonly { x: number; z: number }[]; next: number; walked: number; length: number; stuckAt: number; /** Closest to the next step so far, and to which one. */ best: number; bestOf: number } | null;
   thing: number | null;
   /** Over and done: still there for a moment, so that one sees them arrive. */
   goneAt: number | null;
@@ -70,7 +70,7 @@ export function beginEscort(zone: Zone, p: PlayerEntity, who: PersonId): boolean
   removeEntity(zone, home.id);
   const npc = createNpc(zone.nextId(), 'person', d.name, null, home.move.x, home.move.z, home.move.yaw, zone.collision, { person: d });
   addEntity(zone, npc);
-  s.walker = { npc: npc.id, who, search: searchWay(zone.collision, { x: home.move.x, z: home.move.z }, { x: end.x, z: end.z }), path: [], next: 1, walked: 0, length: 0, stuckAt: zone.now };
+  s.walker = { npc: npc.id, who, search: searchWay(zone.collision, { x: home.move.x, z: home.move.z }, { x: end.x, z: end.z }), path: [], next: 1, walked: 0, length: 0, stuckAt: zone.now, best: Infinity, bestOf: 0 };
   realm.scenes.push(s);
   tell(zone, s, `Stay with ${d.name}`);
   return true;
@@ -124,7 +124,8 @@ function walk(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
   const w = s.walker!, e = zone.npcs.get(w.npc);
   if (!e) return true;
   s.at.x = e.move.x; s.at.z = e.move.z;
-  const stop = (): false => { e.spd = 0; return false; };
+  // Whoever waits is not stuck: otherwise they leave out a corner of the way after every fight, and that corner went round a wall.
+  const stop = (): false => { e.spd = 0; w.stuckAt = zone.now; return false; };
   if (w.search) {
     const path = w.search.advance(THINK_MS);
     if (!path) return stop();
@@ -142,9 +143,10 @@ function walk(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
     return succeed(zone, s);
   }
   const dx = to.x - e.move.x, dz = to.z - e.move.z, d = Math.hypot(dx, dz), step = Math.min(d, WALK_MS * 0.05);
+  // Getting closer is what counts, not moving: along a fence and back again is no way.
+  if (w.bestOf !== w.next || d < w.best - 0.25) { w.best = d; w.bestOf = w.next; w.stuckAt = zone.now; }
   if (d < 0.6 || zone.now - w.stuckAt > 2500) { w.next++; w.stuckAt = zone.now; return false; }
   const p = resolveCollisions(zone.collision, e.move.x + (dx / d) * step, e.move.z + (dz / d) * step, 0.45), gone = Math.hypot(p.x - e.move.x, p.z - e.move.z);
-  if (gone > step * 0.4) w.stuckAt = zone.now;
   // Round a tree rather than into it.
   const slide = gone < step * 0.4 ? resolveCollisions(zone.collision, e.move.x - (dz / d) * step, e.move.z + (dx / d) * step, 0.45) : p;
   e.move.yaw = Math.atan2(slide.x - e.move.x, slide.z - e.move.z);

@@ -10,6 +10,8 @@ export interface Search { /** Goes on looking for so many ms. Null: not there ye
 
 /** Metres between two steps of the search, and how much room somebody needs. */
 const GRID = 3, ROOM = 0.45;
+/** Metres from one look to the next: a fence with room on both sides of it is a little over one metre thick. */
+const LOOK = 0.95;
 /** Deeper than this is swimming: only where there is no other way within reason. */
 const WADE = 0.9, SWIMMING = 7, ROAD = 0.75;
 /** Out of the doorway they stand in they always get. */
@@ -23,7 +25,7 @@ export function searchWay(world: CollisionWorld, a: Spot, b: Spot): Search {
   const deep = (x: number, z: number): boolean => { const w = world.water?.(x, z); return w != null && w.level - world.height(x, z) > WADE; };
   /** From one point to another close by without climbing or walking into anything. */
   const open = (p: Spot, q: Spot, dry: boolean): boolean => {
-    const l = Math.hypot(q.x - p.x, q.z - p.z), n = Math.max(1, Math.ceil(l / 1.3));
+    const l = Math.hypot(q.x - p.x, q.z - p.z), n = Math.max(1, Math.ceil(l / LOOK));
     let h = world.height(p.x, p.z);
     for (let i = 1; i <= n; i++) {
       const x = p.x + ((q.x - p.x) * i) / n, z = p.z + ((q.z - p.z) * i) / n, y = world.height(x, z), wet = deep(x, z);

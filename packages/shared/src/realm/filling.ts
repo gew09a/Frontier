@@ -57,7 +57,7 @@ export function fill(o: Site): void {
   const grown = growPlaces(region, [...places].map(([id, p]) => ({ id, outline: p.outline, hub: p.hub ? { r: p.hub.r } : null })));
   const room = roomBook([...o.taken,
     // Finds were here first, those of the neighbours too, and so was everybody's round.
-    ...FIND_LIST.map((f) => ({ x: f.x, z: f.z, r: 32 })), ...spawns.flatMap((s) => (s.route ?? []).map((q) => ({ x: q.x, z: q.z, r: 2 })))]);
+    ...FIND_LIST.map((f) => ({ x: f.x, z: f.z, r: 32 })), ...spawns.flatMap((s) => (s.route ? evenly(s.route, 3) : []).map((q) => ({ x: q.x, z: q.z, r: 1.8 })))]);
   const groundOf = (l: Outline): number => { let sum = 0; for (let i = 0; i < 48; i++) sum += edgeAt(l, (i / 48) * Math.PI * 2) ** 2; return (sum / 48) * Math.PI; };
   const within = (l: Outline, rng: Rng, deep: number): Spot => { const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * deep * edgeAt(l, a); return { x: l.x + Math.sin(a) * d, z: l.z + Math.cos(a) * d }; };
   const cm = (v: number): number => Math.round(v * 20) / 20, hundredth = (v: number): number => Math.round(v * 100) / 100;
