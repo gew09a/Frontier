@@ -167,7 +167,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   let story = (): string => '';
   function* fight(first: EnemyEntity | null): Step {
     let foe = first;
-    const from = a.now, down = new Set<EnemyEntity>();
+    const from = a.now, down = new Set<EnemyEntity>(), tried = new Map<EnemyEntity, number>();
     // For whoever asks afterwards how it came to this: how fit one went in, and who joined when.
     const hp0 = Math.round((p.hp / p.stats.maxHp) * 100), met = new Map<EnemyEntity, number>(), potions = p.inv.goods.potion ?? 0; let most = 0;
     story = () => `began at ${hp0}%, ${((a.now - from) / 1000).toFixed(0)} s, most at once ${most}, potions ${potions}: ${[...met].map(([e, at]) => `${e.def.name} ${e.level} after ${((at - from) / 1000).toFixed(0)} s ${e.state === 'dead' ? 'dead' : `${Math.round((100 * e.hp) / e.stats.maxHp)}%`}`).join(', ')}`;
@@ -183,12 +183,13 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (a.now - from > 150_000) break;
       if (p.hp < p.stats.maxHp * 0.38 && (p.inv.goods.potion ?? 0) > 0 && a.now % 1000 < 50) s.do({ t: 'useGood', id: 'potion' });
       const at = foe;
+      // Somebody behind a wall or up on a rock, whom nobody has touched for a quarter of a minute, is left alone. It comes before anything that tries again.
+      if (a.now - (tried.get(at) ?? tried.set(at, a.now).get(at)!) > 15_000 && at.hp >= at.stats.maxHp && at.target !== p.id) { never.add(at); log(`${clock(now())}  nobody gets at ${at.def.name} at ${at.move.x.toFixed(0)}, ${at.move.z.toFixed(0)}`); foe = null; if (attackers().length === 0) break; continue; }
       if (far(at) > REACH[classId] && !p.casting) { yield* approach(at, REACH[classId] - 1); if ((p.state as string) !== 'dead' && far(at) > REACH[classId] + 6) { foe = null; if (attackers().length === 0) break; } yield 'fight'; continue; }
       // A tree between us, or the edge of a pit: nobody shoots at what they cannot see.
       if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, at.move.x, at.move.z)) { yield* approach(at, far(at) < 5 ? 0.9 : Math.max(3, far(at) - 4)); yield 'fight'; continue; }
       // Round the fence, not into it.
       if (classId === 'warrior' && far(at) > 3 && !p.casting && !ways.straight(p.move, at.move)) { yield* approach(at, 2.6); yield 'fight'; continue; }
-      if (a.now - from > 25_000 && at.hp >= at.stats.maxHp) { never.add(at); foe = null; if (attackers().length === 0) break; }
       PLAY[classId](a, s, { target: () => at }, PERSON);
       yield 'fight';
     }
@@ -203,10 +204,10 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     }
   }
   function* approach(e: EnemyEntity, reach: number): Step {
-    const from = a.now; let path = ways.find(p.move, e.move, reach), planned = a.now, was = { x: p.move.x, z: p.move.z }, wasAt = a.now;
+    const from = a.now; let path = ways.find(p.move, e.move, reach), planned = a.now, was = { x: p.move.x, z: p.move.z }, wasAt = a.now, against = 0;
     while (e.state !== 'dead' && far(e) > reach && a.now - from < 20_000 && p.state !== 'dead') {
       if (attackers().some((o) => o !== e)) return;
-      if (a.now - wasAt > 1000) { if (dist(was, p.move) < 1 && path?.[0]) { const n = path[0], d = dist(n, p.move) || 1; log(`${clock(now())}  something in the way at ${p.move.x.toFixed(1)}, ${p.move.z.toFixed(1)} towards ${n.x.toFixed(1)}, ${n.z.toFixed(1)}`); ways.shut({ x: p.move.x + ((n.x - p.move.x) / d) * 1.4, z: p.move.z + ((n.z - p.move.z) / d) * 1.4 }); planned = 0; } was = { x: p.move.x, z: p.move.z }; wasAt = a.now; }
+      if (a.now - wasAt > 1000) { if (dist(was, p.move) < 1 && path?.[0]) { const n = path[0], d = dist(n, p.move) || 1; log(`${clock(now())}  something in the way at ${p.move.x.toFixed(1)}, ${p.move.z.toFixed(1)} towards ${n.x.toFixed(1)}, ${n.z.toFixed(1)}`); ways.shut({ x: p.move.x + ((n.x - p.move.x) / d) * 1.4, z: p.move.z + ((n.z - p.move.z) / d) * 1.4 }); planned = 0; if (++against > 5) { never.add(e); s.halt(); return; } } was = { x: p.move.x, z: p.move.z }; wasAt = a.now; }
       if (a.now - planned > 1500) { path = ways.find(p.move, e.move, reach); planned = a.now; }
       if (!path) return;
       while (path.length > 1 && dist(path[0]!, p.move) < 0.8) path.shift();
