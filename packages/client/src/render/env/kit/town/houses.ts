@@ -47,9 +47,9 @@ export function byre(v: number, d: Detail): Prop {
 export function titheBarn(_v: number, d: Detail): Prop {
   const W = 14, D = 7.4, eave = 3.5, out: Prop = [part(block(W, eave + 0.5, D, { y0: -0.5 }), { ...RUBBLE, fade: [0, 2.2, 0.66] }), part(gableEnd(W - 0.1, D, eave, 4.5), RUBBLE), ...gableRoof({ len: W, span: D, eave, rise: 4.6, over: 0.6, ends: 0.35, kind: 'thatch', color: THATCH }, d)];
   out.push(part(join(...[-6.6, -3.4, 3.4, 6.6].flatMap((x) => [-1, 1].map((s) => xf(block(0.7, 3.1, 0.75, { y0: -0.4, tz: 0.5 }), { p: [x, 0, s * (D / 2 + 0.25)] })))), RUBBLE));
-  // The porch, high enough for a loaded wagon.
-  out.push(part(join(...[-1, 1].map((s) => xf(block(0.5, 4, 1.7, { y0: -0.4 }), { p: [s * 2.05, 0, D / 2 + 0.7] }))), RUBBLE), part(xf(block(3.4, 3.7, 0.1, { y0: 0 }), { p: [0, 0, D / 2 + 0.08] }), DARK), ...moved(gableRoof({ len: 2.6, span: 4.4, eave: 3.6, rise: 2.1, over: 0.4, ends: 0.25, kind: 'thatch', color: THATCH }, 1), { r: [0, Math.PI / 2, 0], p: [0, 0, D / 2 + 0.4] }), part(xf(gableEnd(2.3, 4.4, 3.6, 2.0), { r: [0, Math.PI / 2, 0], p: [0, 0, D / 2 + 0.4] }), { c: '#5d4a38', v: 0.08, surf: 'timber' }));
-  if (!d) out.push(part(join(...[-1, 1].map((s) => xf(block(1.7, 3.4, 0.12, { y0: 0.1 }), { p: [s * 1.9, 0, D / 2 + 1.7], r: [0, s * 0.95, 0] }))), plank), part(join(...[-5, 5].flatMap((x) => [-1, 1].map((s) => xf(block(0.16, 1.1, 0.08), { p: [x, 2.1, s * (D / 2 + 0.02)] })))), DARK));
+  // The porch, high enough for a loaded wagon, and no deeper than what one bumps into; its doors stand open against its walls.
+  out.push(part(join(...[-1, 1].map((s) => xf(block(0.5, 4, 1.15, { y0: -0.4 }), { p: [s * 2.05, 0, D / 2 + 0.56] }))), RUBBLE), part(xf(block(3.4, 3.7, 0.1, { y0: 0 }), { p: [0, 0, D / 2 + 0.08] }), DARK), ...moved(gableRoof({ len: 2.1, span: 4.4, eave: 3.6, rise: 2.1, over: 0.4, ends: 0.25, kind: 'thatch', color: THATCH }, 1), { r: [0, Math.PI / 2, 0], p: [0, 0, D / 2 + 0.12] }), part(xf(gableEnd(1.8, 4.4, 3.6, 2.0), { r: [0, Math.PI / 2, 0], p: [0, 0, D / 2 + 0.12] }), { c: '#5d4a38', v: 0.08, surf: 'timber' }));
+  if (!d) out.push(part(join(...[-1, 1].map((s) => xf(block(1.5, 3.4, 0.12, { y0: 0.1 }), { p: [s * 1.68, 0, D / 2 + 0.36], r: [0, s * 1.44, 0] }))), plank), part(join(...[-5, 5].flatMap((x) => [-1, 1].map((s) => xf(block(0.16, 1.1, 0.08), { p: [x, 2.1, s * (D / 2 + 0.02)] })))), DARK));
   return out;
 }
 
