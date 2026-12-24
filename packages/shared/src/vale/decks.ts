@@ -1,5 +1,6 @@
 import type { StructureKind } from '../frontier/layout.ts';
 import { VALE_STRUCTURES } from './built.ts';
+import { MAGE } from './rooms.ts';
 
 /**
  * Boards one can stand on. The land is one sheet; these lie over it: docks one walks out on, and a stair round a tower.
@@ -38,8 +39,15 @@ const oakStair = (u: number, v: number): number | null => {
   const o = OAK_STAIR, q = Math.hypot(u, v), a = (Math.atan2(u, v) + Math.PI * 2) % (Math.PI * 2); if (q < o.inner - 0.3 || q > o.outer || a < o.from || a > o.end) return null;
   return Math.min(1, (a - o.from) / (o.to - o.from)) * o.top;
 };
+/** Round Quillon's tower: he built it when he noticed that the one inside went to a different room every time. */
+export const MAGE_STAIR = { inner: 3.3, outer: 5, from: 0.55, to: 5.2, end: 6.05 } as const;
+const mageStair = (u: number, v: number): number | null => {
+  const o = MAGE_STAIR, q = Math.hypot(u, v), a = (Math.atan2(u, v) + Math.PI * 2) % (Math.PI * 2);
+  if (Math.hypot(u - MAGE.x, v - MAGE.z) < MAGE.r + 0.1 || (q <= o.inner && a > 5.25 && a < 6.0)) return MAGE.up;
+  return q < o.inner || q > o.outer || a < o.from || a > o.end ? null : Math.min(1, (a - o.from) / (o.to - o.from)) * MAGE.up;
+};
 const DECKS: Readonly<Partial<Record<StructureKind, { reach: number; /** Only one of this size has it. */ size?: number; at(u: number, v: number): number | null }>>> = {
-  oak_stair: { reach: 5.2, at: oakStair }, broken_tower: { reach: 5, size: RED, at: redStair }, stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) },
+  mage_tower: { reach: 5.1, at: mageStair }, oak_stair: { reach: 5.2, at: oakStair }, broken_tower: { reach: 5, size: RED, at: redStair }, stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) },
 };
 export interface Deck { x: number; z: number; reach: number; /** Height over its own base at a point of the map, null beside it. */ over(x: number, z: number): number | null; /** Metres to the edge of a dock; for other boards it is always far. */ away(x: number, z: number): number }
 let decks: Deck[] | null = null;

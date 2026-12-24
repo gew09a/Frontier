@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ABILITIES, AREAS, AREA_IDS, AURAS, BRIARVALE, CLASS_IDS, ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, GOODS, LAKE, LESSONS, LOOT_TABLES, PEOPLE, VALE_PERSON_IDS as PERSON_IDS, PLAYER_RADIUS, SPOILS, STARTING_ABILITIES, TALES, VALE_TALES, THINGS, TOWN, VALE_BOUNDS, VALE_CLIMB, VALE_GUARDS, VALE_RESPAWNS, VALE_ROADS,
-  QUARRY, GALLERY, OAK_STAIR, PLAYER_SPEED, STAIR, createMoveState, galleryDistance, isValeRare, onFloor, stepMovement, valeLand, roomOf, quarryDistance, VALE_ENEMIES, VALE_SPAWN, VALE_STRUCTURES, beyondBeginners, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, valeSpawns, valeThings, vendorGear, type VendorId,
+  QUARRY, GALLERY, MAGE, OAK_STAIR, PLAYER_SPEED, STAIR, createMoveState, galleryDistance, isValeRare, onFloor, stepMovement, valeLand, roomOf, quarryDistance, VALE_ENEMIES, VALE_SPAWN, VALE_STRUCTURES, beyondBeginners, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, valeSpawns, valeThings, vendorGear, type VendorId,
 } from '../src/index.ts';
 
 /** Those of Briarvale. The regions have their own tests. */
@@ -98,7 +98,7 @@ describe('who and what is where', () => {
   it('a house with an open door can be walked into, and out of again', () => {
     let rooms = 0;
     for (const s of VALE_STRUCTURES) {
-      const r = roomOf(s); if (!r) continue; rooms++;
+      const r = roomOf(s); if (!r || s.kind === 'mage_tower') continue; rooms++;
       const k = s.kind === 'windmill' ? 2 : s.kind === 'broken_tower' ? 1.4 : 1, c = Math.cos(s.yaw), n = Math.sin(s.yaw), out = Math.max(...r.floor.map((f) => f[3])) + 1.6, at = (v: number): [number, number] => [s.x + (r.door[0] * c + v * n) * k, s.z + (-r.door[0] * n + v * c) * k];
       // The way in, a hand's breadth at a time.
       let [x, z] = at(s.kind === 'inn' ? 4.8 : out);
@@ -113,6 +113,8 @@ describe('who and what is where', () => {
     expect(up.y - valeLand(t.x, t.z)).toBeCloseTo(STAIR.top, 1); expect(Math.hypot(up.x - t.x, up.z - t.z)).toBeLessThan(0.6);
     const o = VALE_STRUCTURES.find((s) => s.kind === 'oak_stair')!, round = (a: number, q: number): [number, number] => [o.x + Math.sin(a + o.yaw) * q, o.z + Math.cos(a + o.yaw) * q], top = walk(round(0.05, 4.2), Array.from({ length: 24 }, (_, i) => round(0.35 + i * 0.24, 4.1)));
     expect(top.y - valeLand(o.x, o.z)).toBeGreaterThan(OAK_STAIR.top - 0.8);
+    const q = VALE_STRUCTURES.find((s) => s.kind === 'mage_tower')!, turn = (a: number, r: number): [number, number] => [q.x + Math.sin(a + q.yaw) * r, q.z + Math.cos(a + q.yaw) * r], study = walk(turn(0.3, 4.4), [...Array.from({ length: 22 }, (_, i) => turn(0.6 + i * 0.23, 4.4)), turn(5.63, 3.6), turn(5.63, 1.9)]);
+    expect(onFloor(q, roomOf(q)!, study.x, study.z)).toBe(true); expect(study.y - valeLand(q.x, q.z)).toBeCloseTo(MAGE.up, 1);
     for (const d of VALE_STRUCTURES.filter((s) => s.kind === 'dock')) { const at = (v: number) => [d.x + Math.sin(d.yaw) * v, d.z + Math.cos(d.yaw) * v] as const, s = walk(at(-7), [at(6.6)]); expect(Math.hypot(s.x - at(6.6)[0], s.z - at(6.6)[1]), `dock at ${d.x.toFixed(0)}, ${d.z.toFixed(0)}`).toBeLessThan(0.6); expect(s.y).toBeGreaterThan(0.3); const on = walk(at(6.6), [at(20)]); expect(lakeAt(on.x, on.z), 'off the end one wades, and gets no further than from the shore').toBeGreaterThan(0.7); expect(on.y).toBeGreaterThan(-1.4); const side = (u: number, v: number) => [d.x + Math.cos(d.yaw) * u + Math.sin(d.yaw) * v, d.z - Math.sin(d.yaw) * u + Math.cos(d.yaw) * v] as const, back = [2.4, -2.4].map((u) => walk([on.x, on.z], [side(u, 7.6), side(u, 0), side(u, -6)])); expect(Math.max(...back.map((b) => b.y)), 'and back to land').toBeGreaterThan(0.1); const off = walk(at(6.6), [[at(6)[0] + 9 * Math.cos(d.yaw), at(6)[1] - 9 * Math.sin(d.yaw)]]); expect(lakeAt(off.x, off.z)).toBeGreaterThan(0.6); expect(off.y).toBeGreaterThan(-0.9); }
     const [mouth, ...rest] = GALLERY.way, deep = walk([mouth[0] + 4, mouth[1] + 3], [mouth, ...rest]); expect(galleryDistance(deep.x, deep.z)).toBeLessThan(-2); expect(deep.y).toBeCloseTo(valeHeight(QUARRY.x, QUARRY.z), 0);
   });

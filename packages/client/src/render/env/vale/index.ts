@@ -6,8 +6,9 @@ import { viewFocus, worldUniforms } from '../../materials/index.ts';
 import { kitSteps, worldBatchSteps, type Item } from '../frontier/batch.ts';
 import { groundMeshSteps } from '../frontier/groundMesh.ts';
 import { createPuffs } from '../frontier/puffs.ts';
-import { ASIDE, KIT, structureScale, type KitId } from '../kit/structures.ts';
+import { ASIDE, BASE_ASIDE, KIT, OPENED as OPEN, structureScale, type KitId } from '../kit/structures.ts';
 import { createLightRig } from '../lights.ts';
+import { createFader } from '../kit/fade.ts';
 import { dist } from '../noise.ts';
 import { createSky } from '../sky.ts';
 import { createAir } from './air.ts';
@@ -35,8 +36,6 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 const ROOM_M = 40;
 export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][] }
 
-/** Houses one can walk into: what is drawn for them, and what is in them. */
-const OPEN: Readonly<Partial<Record<StructureKind, readonly [shell: KitId, room?: KitId]>>> = { broken_tower: ['red_tower'], cottage: ['cottage_open', 'cottage_room'], inn: ['inn_open', 'inn_room'], barn: ['barn_open', 'barn_room'], windmill: ['mill', 'mill_room'], keep: ['thorn_hall', 'thorn_hall_in'], lodge: ['lodge_open', 'lodge_room'], crypt: ['crypt_open', 'crypt_room'], chapel: ['chapel_open', 'chapel_room'], longhouse: ['longhouse_open', 'longhouse_room'] };
 /** What stands for a structure here. */
 export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind === 'field' ? 'grain' : s.kind);
 const ROWS = /wall|fence|hedge|palisade|barricade|stakes/;
@@ -47,7 +46,7 @@ function footing(s: Structure): number {
   return Math.min(y, Math.min(a, b) + 0.2 * Math.abs(a - b));
 }
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
-export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? (OPEN[s.kind] as readonly KitId[]) : [drawnAs(s)])), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
+export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? [...(OPEN[s.kind] as readonly KitId[]), ...(s.kind === 'mage_tower' ? (['mage_base'] as const) : [])] : [drawnAs(s)])), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
 
 /** Briarvale, where every character begins. Built once, in pieces; nothing in it is ever rebuilt. */
 export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
@@ -75,6 +74,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     // On a slope a building stands on the lowest ground under it, so that nothing hangs in the air.
     const y = footing(s), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
     const kind = drawnAs(s), look = s.seed % KIT[kind].variants, room = roomOf(s), [ox, oz] = room?.core ?? [0, 0], shell = batch.add(kind, look, s.x + ox * Math.cos(s.yaw) + oz * Math.sin(s.yaw), y, s.z - ox * Math.sin(s.yaw) + oz * Math.cos(s.yaw), s.yaw, scale.x, scale.y, scale.z, lod, hide);
+    if (s.kind === 'mage_tower') batch.add('mage_base', 0, s.x + BASE_ASIDE * Math.cos(s.yaw), y, s.z - BASE_ASIDE * Math.sin(s.yaw), s.yaw, 1, 1, 1, lod, hide);
     // The hall of Thornkeep has no roof to take off.
     if (room && s.kind === 'keep') batch.add('thorn_hall_in', 0, s.x - Math.cos(s.yaw) * ASIDE, y, s.z + Math.sin(s.yaw) * ASIDE, s.yaw, 1, 1, 1, 60, 130);
     else if (room && OPEN[s.kind]![1]) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1]!, look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 30, ROOM_M), y });
@@ -102,7 +102,8 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
 
   const mood: EnvironmentView['mood'] = { sky: new THREE.Color('#8a969a'), fog: new THREE.Color('#8f9893'), fogNear: 26, fogFar: 330, exposure: 1 };
   const weather = createValeMood(sky, lights, mood, water.sky);
-  let lastX = Infinity, lastZ = Infinity, plain = false, home: (typeof houses)[number] | null = null, stood = 0;
+  let lastX = Infinity, lastZ = Infinity, plain = false, home: (typeof houses)[number] | null = null;
+  const fader = createFader(() => { lastX = Infinity; });
   /** Height of the floor of the mine, while one is in it; else nothing. */
   let below = 0;
 
@@ -117,15 +118,16 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     update(dt, timeSec, focus, camera) {
       const { x, z } = focus;
       // Whoever goes in takes the roof off for himself: the house gives way to its room, and comes back behind him.
-      if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { home.shell.hide = stood; home = null; lastX = Infinity; }
+      if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { fader.back(home.shell); home = null; }
       below = galleryDistance(x, z) < -0.8 && x < -260 ? valeHeight(x, z) : 0;
-      if (home === null) for (const h of houses) if (Math.abs(h.s.x - x) < 8 && Math.abs(h.s.z - z) < 8 && onFloor(h.s, h.room, x, z, -0.35)) { home = h; stood = h.shell.hide; h.shell.hide = -1; lastX = Infinity; break; }
+      if (home === null) for (const h of houses) if (Math.abs(h.s.x - x) < 8 && Math.abs(h.s.z - z) < 8 && onFloor(h.s, h.room, x, z, -0.35)) { home = h; fader.away(h.shell); break; }
       // A house between the camera and whoever stands behind it opens up (seeThrough.ts). Then its room has to go as well, or one would look at the wallpaper.
       if (camera) for (const h of houses) {
         const dx = h.s.x - x, dz = h.s.z - z; if (dx * dx + dz * dz > 900) continue;
         let between = false; if (h !== home) for (let i = 1; i <= 8 && !between; i++) { const t = i / 8; between = onFloor(h.s, h.room, x + (camera.position.x - x) * t, z + (camera.position.z - z) * t, 0.5); }
         if (between === (h.inner.hide === ROOM_M)) { h.inner.hide = between ? -1 : ROOM_M; lastX = Infinity; }
       }
+      fader.update(dt);
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.7 + 0.4 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
       worldUniforms.uFogLift.value = 0.8;
@@ -150,7 +152,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       air.update(x, z, weather.lamps, mood.fog, hours.night);
     },
     dispose() {
-      viewFocus.on = false; DIM.value = 0;
+      viewFocus.on = false; DIM.value = 0; fader.done();
       worldUniforms.uFogLift.value = 0;
       object.removeFromParent();
       terrain.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();

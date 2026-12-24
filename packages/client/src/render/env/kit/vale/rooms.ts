@@ -13,31 +13,31 @@ import { flames } from '../wreck.ts';
  * The sun does not come in here, so everything carries a little light of its own: the colour of the fire.
  */
 const TAU = Math.PI * 2;
-const quad = (a: V3, b: V3, c: V3, d: V3): Poly => ({ p: [...a, ...b, ...c, ...d], f: [0, 1, 2, 0, 2, 3], g: [0, 0] });
+export const quad = (a: V3, b: V3, c: V3, d: V3): Poly => ({ p: [...a, ...b, ...c, ...d], f: [0, 1, 2, 0, 2, 3], g: [0, 0] });
 /** Just under where the mesh builder takes something for a lamp and leaves its texture off. */
-const GLOW = 0.29;
-const plaster = (c: string, h: number, glow = GLOW): Paint => ({ c, v: 0.04, top: 0, fade: [0, h * 0.7, 0.72], glow, surf: 'plaster' });
-const boards: Paint = { c: (f) => (f.g % 3 === 1 ? '#7d6042' : f.g % 5 === 2 ? '#5f4831' : '#6f553a'), v: 0.07, top: 0, glow: GLOW, surf: 'timber' };
-const beam: Paint = { c: '#4d3a29', v: 0.07, top: 0.1, glow: 0.1, surf: 'timber' };
-const wood: Paint = { c: (f) => (f.g % 4 === 1 ? '#86664a' : '#75583c'), v: 0.08, top: 0.16, glow: 0.12, surf: 'timber' };
-const hay: Paint = { c: (f) => (f.g % 5 === 1 ? '#b08f4c' : '#c7a65e'), v: 0.1, top: 0.14, glow: 0.14, surf: 'thatch' };
-const dye = (c: string): Paint => ({ c, v: 0.06, top: 0.08, glow: 0.14, surf: 'cloth' });
-const at = (p: Poly, x: number, y: number, z: number, yaw = 0): Poly => xf(p, { p: [x, y, z], r: [0, yaw, 0] });
-const box = (x: number, y: number, z: number, w: number, h: number, d: number, yaw = 0): Poly => at(block(w, h, d, { y0: 0 }), x, y, z, yaw);
+export const GLOW = 0.29;
+export const plaster = (c: string, h: number, glow = GLOW): Paint => ({ c, v: 0.04, top: 0, fade: [0, h * 0.7, 0.72], glow, surf: 'plaster' });
+export const boards: Paint = { c: (f) => (f.g % 3 === 1 ? '#7d6042' : f.g % 5 === 2 ? '#5f4831' : '#6f553a'), v: 0.07, top: 0, glow: GLOW, surf: 'timber' };
+export const beam: Paint = { c: '#4d3a29', v: 0.07, top: 0.1, glow: 0.1, surf: 'timber' };
+export const wood: Paint = { c: (f) => (f.g % 4 === 1 ? '#86664a' : '#75583c'), v: 0.08, top: 0.16, glow: 0.12, surf: 'timber' };
+export const hay: Paint = { c: (f) => (f.g % 5 === 1 ? '#b08f4c' : '#c7a65e'), v: 0.1, top: 0.14, glow: 0.14, surf: 'thatch' };
+export const dye = (c: string): Paint => ({ c, v: 0.06, top: 0.08, glow: 0.14, surf: 'cloth' });
+export const at = (p: Poly, x: number, y: number, z: number, yaw = 0): Poly => xf(p, { p: [x, y, z], r: [0, yaw, 0] });
+export const box = (x: number, y: number, z: number, w: number, h: number, d: number, yaw = 0): Poly => at(block(w, h, d, { y0: 0 }), x, y, z, yaw);
 
 /** A floor of planks laid side by side. */
-function floor(x0: number, x1: number, z0: number, z1: number, y = 0.07): Poly {
+export function floor(x0: number, x1: number, z0: number, z1: number, y = 0.07): Poly {
   const n = Math.max(1, Math.round((z1 - z0) / 0.42)), out: Poly[] = [];
   for (let i = 0; i < n; i++) { const a = z0 + ((z1 - z0) * i) / n, b = z0 + ((z1 - z0) * (i + 1)) / n - 0.012, u = y + (i % 3) * 0.004; out.push(quad([x0, u, b], [x1, u, b], [x1, u, a], [x0, u, a])); }
   return join(quad([x0, y - 0.03, z1], [x1, y - 0.03, z1], [x1, y - 0.03, z0], [x0, y - 0.03, z0]), ...out);
 }
 /** One wall seen from the room only. Runs from a to b as one looks at it, left to right; `gap` leaves a door out of it. */
-function wall(a: readonly [number, number], b: readonly [number, number], h: number, gap?: readonly [from: number, to: number, top: number]): Poly {
+export function wall(a: readonly [number, number], b: readonly [number, number], h: number, gap?: readonly [from: number, to: number, top: number]): Poly {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]), p = (t: number, y: number): V3 => [a[0] + ((b[0] - a[0]) * t) / len, y, a[1] + ((b[1] - a[1]) * t) / len], sheet = (s: number, e: number, y0: number, y1: number): Poly => quad(p(s, y0), p(e, y0), p(e, y1), p(s, y1));
   return gap ? join(sheet(0, gap[0], 0, h), sheet(gap[1], len, 0, h), sheet(gap[0], gap[1], gap[2], h)) : sheet(0, len, 0, h);
 }
 /** Four of them, door in the front, and the timbers between. */
-function walls(x: number, z0: number, z1: number, h: number, door: readonly [x: number, w: number, h: number], paint: Paint): Prop {
+export function walls(x: number, z0: number, z1: number, h: number, door: readonly [x: number, w: number, h: number], paint: Paint): Prop {
   const posts = [[-x, z0], [x, z0], [-x, z1], [x, z1]].map(([px, pz]) => box(px! - Math.sign(px!) * 0.1, 0, pz! + (pz === z0 ? 0.1 : -0.1), 0.2, h, 0.2));
   return [
     part(join(wall([-x, z0], [x, z0], h), wall([-x, z1], [-x, z0], h), wall([x, z0], [x, z1], h), wall([x, z1], [-x, z1], h, [x - door[0] - door[1] / 2, x - door[0] + door[1] / 2, door[2]])), paint),
@@ -45,7 +45,7 @@ function walls(x: number, z0: number, z1: number, h: number, door: readonly [x: 
   ];
 }
 /** The underside of a gable roof whose ridge runs along x, and its rafters. */
-function roof(x: number, z0: number, z1: number, eave: number, rise: number, d: Detail, c = '#6a5236'): Prop {
+export function roof(x: number, z0: number, z1: number, eave: number, rise: number, d: Detail, c = '#6a5236'): Prop {
   const m = (z0 + z1) / 2, top = eave + rise, out: Prop = [part(join(quad([-x, eave, z0], [x, eave, z0], [x, top, m], [-x, top, m]), quad([x, eave, z1], [-x, eave, z1], [-x, top, m], [x, top, m])), { c, v: 0.05, top: 0, glow: 0.12, surf: 'thatch' }), part(join({ p: [-x, eave, z1, -x, eave, z0, -x, top, m], f: [0, 1, 2], g: [0] }, { p: [x, eave, z0, x, eave, z1, x, top, m], f: [0, 1, 2], g: [0] }), plaster('#8f8266', eave, 0.14))];
   if (d) return out;
   const n = Math.max(2, Math.round(x)), run = Math.hypot((z1 - z0) / 2, rise), tilt = Math.atan2(rise, (z1 - z0) / 2);
@@ -53,13 +53,15 @@ function roof(x: number, z0: number, z1: number, eave: number, rise: number, d: 
   return out;
 }
 /** Flat, upright, looking along +z: nothing to be seen of it from behind, or it would hang in the air when its wall is gone. */
-const sheet = (w: number, h: number): Poly => quad([-w / 2, -h / 2, 0.02], [w / 2, -h / 2, 0.02], [w / 2, h / 2, 0.02], [-w / 2, h / 2, 0.02]);
+export const sheet = (w: number, h: number): Poly => quad([-w / 2, -h / 2, 0.02], [w / 2, -h / 2, 0.02], [w / 2, h / 2, 0.02], [-w / 2, h / 2, 0.02]);
 /** The same, round. */
-const disc = (q: number, n = 16): Poly => ({ p: [0, 0, 0.05, ...Array.from({ length: n }, (_, i) => [Math.cos((i / n) * TAU) * q, Math.sin((i / n) * TAU) * q, 0.02]).flat()], f: Array.from({ length: n }, (_, i) => [0, i + 1, ((i + 1) % n) + 1]).flat(), g: Array.from({ length: n }, (_, i) => Math.floor(i / 4)) });
+export const disc = (q: number, n = 16): Poly => ({ p: [0, 0, 0.05, ...Array.from({ length: n }, (_, i) => [Math.cos((i / n) * TAU) * q, Math.sin((i / n) * TAU) * q, 0.02]).flat()], f: Array.from({ length: n }, (_, i) => [0, i + 1, ((i + 1) % n) + 1]).flat(), g: Array.from({ length: n }, (_, i) => Math.floor(i / 4)) });
+/** A board of a window's frame, seen from the room only: from outside it would hang in the air. */
+export const slat = (x: number, y: number, w: number, h: number): Poly => quad([x - w / 2, y - h / 2, 0.05], [x + w / 2, y - h / 2, 0.05], [x + w / 2, y + h / 2, 0.05], [x - w / 2, y + h / 2, 0.05]);
 /** A pane with the day behind it. `yaw`: which way it looks into the room. */
-const pane = (x: number, y: number, z: number, yaw: number, w = 0.72, h = 0.82): Prop => [part(at(sheet(w, h), x, y, z, yaw), { ...lit, c: '#ffe3a4', glow: 0.85 }), part(xf(join(block(0.06, h, 0.1), block(w, 0.06, 0.1), xf(block(w + 0.24, 0.12, 0.2), { p: [0, -h / 2 - 0.04, 0.03] }), xf(block(w + 0.2, 0.1, 0.14), { p: [0, h / 2 + 0.04, 0.02] })), { p: [x, y, z], r: [0, yaw, 0] }), beam)];
+export const pane = (x: number, y: number, z: number, yaw: number, w = 0.72, h = 0.82): Prop => [part(at(sheet(w, h), x, y, z, yaw), { ...lit, c: '#ffe3a4', glow: 0.85 }), part(xf(join(slat(0, 0, 0.06, h), slat(0, 0, w, 0.06), slat(0, -h / 2 - 0.04, w + 0.24, 0.12), slat(0, h / 2 + 0.04, w + 0.2, 0.1), slat(-w / 2 - 0.03, 0, 0.07, h), slat(w / 2 + 0.03, 0, 0.07, h)), { p: [x, y, z], r: [0, yaw, 0] }), beam)];
 /** A hearth against a wall, looking down +z before it is turned. */
-function hearth(x: number, z: number, yaw: number, w: number, h: number, d: Detail): Prop {
+export function hearth(x: number, z: number, yaw: number, w: number, h: number, d: Detail): Prop {
   const t = { p: [x, 0, z] as V3, r: [0, yaw, 0] as V3 }, S = { ...stone(h, '#857a68', '#5f574a'), glow: 0.08 }, out: Prop = [
     part(xf(join(box(-w / 2 + 0.16, 0, 0, 0.32, 1.2, 0.86), box(w / 2 - 0.16, 0, 0, 0.32, 1.2, 0.86), box(0, 1.2, 0, w, h - 1.2, 0.8), box(0, 0, 0.3, w + 0.24, 0.12, 1.1)), t), S),
     part(xf(quad([-w / 2, 0, -0.36], [w / 2, 0, -0.36], [w / 2, 1.2, -0.36], [-w / 2, 1.2, -0.36]), t), { c: '#e07a35', glow: 0.55, v: 0.1, surf: 'none' }), part(xf(box(0, 1.2, 0.18, w + 0.3, 0.14, 0.76), t), wood),
@@ -68,17 +70,19 @@ function hearth(x: number, z: number, yaw: number, w: number, h: number, d: Deta
   if (!d) out.push(part(xf(join(loft([{ y: 0.66, r: 0.12 }, { y: 0.74, r: 0.25 }, { y: 0.98, r: 0.24 }, { y: 1.02, r: 0.27 }], { n: 9 }), tube([[-0.25, 1.0, 0], [0, 1.24, 0], [0.25, 1.0, 0]], [0.015, 0.015, 0.015], 4)), { p: [x + n * 0.2, 0, z + c * 0.2] }), iron));
   return out;
 }
-const candle = (x: number, y: number, z: number, d: Detail): Prop => (d ? [] : [part(at(loft([{ y: 0, r: 0.1 }, { y: 0.03, r: 0.1 }, { y: 0.03, r: 0.032 }, { y: 0.18, r: 0.03 }], { n: 6 }), x, y, z), { c: '#d9cfae', v: 0.02, glow: 0.3, surf: 'none' }), part(at(loft([{ y: 0.18, r: 0.012 }, { y: 0.23, r: 0.028 }, { y: 0.33, r: 0.002 }], { n: 5 }), x, y, z), { c: '#ffd27a', glow: 1, surf: 'none' })]);
-const mug = (x: number, y: number, z: number): Poly => at(loft([{ y: 0, r: 0.06 }, { y: 0.15, r: 0.055 }], { n: 7 }), x, y, z);
-const keg = (x: number, y: number, z: number, k = 1, lying = false): Prop => { const g = loft([{ y: -0.42 * k, r: 0.27 * k }, { y: -0.18 * k, r: 0.335 * k }, { y: 0.18 * k, r: 0.335 * k }, { y: 0.42 * k, r: 0.27 * k }], { n: 11 }), t = { p: [x, y, z] as V3, r: [lying ? Math.PI / 2 : 0, 0, 0] as V3 }; return [part(xf(g, t), wood), part(xf(join(...[-0.24, 0.24].map((q) => loft([{ y: (q - 0.03) * k, r: 0.342 * k }, { y: (q + 0.03) * k, r: 0.342 * k }], { n: 11, capTop: false, capBot: false }))), t), iron)]; };
+export const candle = (x: number, y: number, z: number, d: Detail): Prop => (d ? [] : [part(at(loft([{ y: 0, r: 0.1 }, { y: 0.03, r: 0.1 }, { y: 0.03, r: 0.032 }, { y: 0.18, r: 0.03 }], { n: 6 }), x, y, z), { c: '#d9cfae', v: 0.02, glow: 0.3, surf: 'none' }), part(at(loft([{ y: 0.18, r: 0.012 }, { y: 0.23, r: 0.028 }, { y: 0.33, r: 0.002 }], { n: 5 }), x, y, z), { c: '#ffd27a', glow: 1, surf: 'none' })]);
+/** Tied at the top, and leaning. */
+export const sack = (x: number, y: number, z: number, k: number, yaw: number, lean: number): Poly => xf(loft([{ y: 0, rx: 0.24, rz: 0.2 }, { y: 0.14, rx: 0.33, rz: 0.27 }, { y: 0.42, rx: 0.31, rz: 0.25 }, { y: 0.62, rx: 0.2, rz: 0.17 }, { y: 0.7, rx: 0.07, rz: 0.06 }, { y: 0.82, rx: 0.13, rz: 0.09 }], { n: 9 }), { p: [x, y, z], r: [lean, yaw, lean * 0.6], s: k });
+export const mug = (x: number, y: number, z: number): Poly => at(loft([{ y: 0, r: 0.06 }, { y: 0.15, r: 0.055 }], { n: 7 }), x, y, z);
+export const keg = (x: number, y: number, z: number, k = 1, lying = false): Prop => { const g = loft([{ y: -0.42 * k, r: 0.27 * k }, { y: -0.18 * k, r: 0.335 * k }, { y: 0.18 * k, r: 0.335 * k }, { y: 0.42 * k, r: 0.27 * k }], { n: 11 }), t = { p: [x, y, z] as V3, r: [lying ? Math.PI / 2 : 0, 0, 0] as V3 }; return [part(xf(g, t), wood), part(xf(join(...[-0.24, 0.24].map((q) => loft([{ y: (q - 0.03) * k, r: 0.342 * k }, { y: (q + 0.03) * k, r: 0.342 * k }], { n: 11, capTop: false, capBot: false }))), t), iron)]; };
 /** Hangs from a beam. */
-const lamp = (x: number, y: number, z: number, d: Detail): Prop => [part(at(loft([{ y: -0.16, r: 0.1 }, { y: 0.12, r: 0.12 }], { n: 6 }), x, y, z), { c: '#ffbe6a', glow: 1, v: 0, surf: 'none' }), ...(d ? [] : [part(at(join(loft([{ y: -0.2, r: 0.13 }, { y: -0.15, r: 0.14 }], { n: 6 }), loft([{ y: 0.12, r: 0.17 }, { y: 0.28, r: 0.03 }], { n: 6 }), tube([[0, 0.26, 0], [0, 0.9, 0]], [0.014, 0.014], 4)), x, y, z), iron)])];
-const table = (x: number, z: number, w: number, dd: number, yaw = 0, h = 0.8): Poly => at(join(xf(block(w, 0.09, dd, { y0: h - 0.09 }), {}), ...[-1, 1].flatMap((s) => [-1, 1].map((q) => box(s * (w / 2 - 0.12), 0, q * (dd / 2 - 0.1), 0.1, h - 0.08, 0.1)))), x, 0.07, z, yaw);
-const round = (x: number, z: number, r: number, h = 0.8): Poly => at(join(loft([{ y: h - 0.08, r }, { y: h, r }], { n: 12 }), loft([{ y: 0, r: r * 0.55 }, { y: 0.08, r: r * 0.4 }, { y: 0.14, r: 0.09 }, { y: h - 0.08, r: 0.11 }], { n: 8 })), x, 0.07, z);
-const stool = (x: number, z: number): Poly => at(join(loft([{ y: 0.4, r: 0.2 }, { y: 0.47, r: 0.21 }], { n: 9 }), ...[0, 1, 2].map((i) => tube([[Math.sin(i * 2.1) * 0.08, 0.42, Math.cos(i * 2.1) * 0.08], [Math.sin(i * 2.1) * 0.2, 0, Math.cos(i * 2.1) * 0.2]], [0.03, 0.026], 4))), x, 0.07, z);
-const bench = (x: number, z: number, w: number, yaw = 0): Poly => at(join(box(0, 0.38, 0, w, 0.07, 0.3), box(-w / 2 + 0.2, 0, 0, 0.08, 0.4, 0.26), box(w / 2 - 0.2, 0, 0, 0.08, 0.4, 0.26)), x, 0.07, z, yaw);
+export const lamp = (x: number, y: number, z: number, d: Detail): Prop => [part(at(loft([{ y: -0.16, r: 0.1 }, { y: 0.12, r: 0.12 }], { n: 6 }), x, y, z), { c: '#ffbe6a', glow: 1, v: 0, surf: 'none' }), ...(d ? [] : [part(at(join(loft([{ y: -0.2, r: 0.13 }, { y: -0.15, r: 0.14 }], { n: 6 }), loft([{ y: 0.12, r: 0.17 }, { y: 0.28, r: 0.03 }], { n: 6 }), tube([[0, 0.26, 0], [0, 0.9, 0]], [0.014, 0.014], 4)), x, y, z), iron)])];
+export const table = (x: number, z: number, w: number, dd: number, yaw = 0, h = 0.8): Poly => at(join(xf(block(w, 0.09, dd, { y0: h - 0.09 }), {}), ...[-1, 1].flatMap((s) => [-1, 1].map((q) => box(s * (w / 2 - 0.12), 0, q * (dd / 2 - 0.1), 0.1, h - 0.08, 0.1)))), x, 0.07, z, yaw);
+export const round = (x: number, z: number, r: number, h = 0.8): Poly => at(join(loft([{ y: h - 0.08, r }, { y: h, r }], { n: 12 }), loft([{ y: 0, r: r * 0.55 }, { y: 0.08, r: r * 0.4 }, { y: 0.14, r: 0.09 }, { y: h - 0.08, r: 0.11 }], { n: 8 })), x, 0.07, z);
+export const stool = (x: number, z: number): Poly => at(join(loft([{ y: 0.4, r: 0.2 }, { y: 0.47, r: 0.21 }], { n: 9 }), ...[0, 1, 2].map((i) => tube([[Math.sin(i * 2.1) * 0.08, 0.42, Math.cos(i * 2.1) * 0.08], [Math.sin(i * 2.1) * 0.2, 0, Math.cos(i * 2.1) * 0.2]], [0.03, 0.026], 4))), x, 0.07, z);
+export const bench = (x: number, z: number, w: number, yaw = 0): Poly => at(join(box(0, 0.38, 0, w, 0.07, 0.3), box(-w / 2 + 0.2, 0, 0, 0.08, 0.4, 0.26), box(w / 2 - 0.2, 0, 0, 0.08, 0.4, 0.26)), x, 0.07, z, yaw);
 /** Bottles, jars and bread, in a row along x. */
-function shelfful(x0: number, x1: number, y: number, z: number, seed: number): Prop {
+export function shelfful(x0: number, x1: number, y: number, z: number, seed: number): Prop {
   const r = mulberry32(seed), jars: Poly[] = [], glass: Poly[] = [];
   for (let x = x0; x < x1; x += 0.17 + r() * 0.12) { const k = 0.8 + r() * 0.5; if (r() < 0.45) jars.push(at(loft([{ y: 0, r: 0.07 * k }, { y: 0.1 * k, r: 0.09 * k }, { y: 0.2 * k, r: 0.05 * k }, { y: 0.23 * k, r: 0.06 * k }], { n: 7 }), x, y, z)); else if (r() < 0.8) glass.push(at(loft([{ y: 0, r: 0.05 * k }, { y: 0.17 * k, r: 0.05 * k }, { y: 0.23 * k, r: 0.018 }, { y: 0.32 * k, r: 0.018 }], { n: 6 }), x, y, z)); }
   return [part(join(...jars), { c: (f) => (f.g % 4 ? '#9a6a48' : '#b98f62'), v: 0.12, glow: 0.15, surf: 'none' }), part(join(...glass), { c: (f) => (f.x * 7 % 3 < 1 ? '#4f7a55' : f.x * 5 % 2 < 1 ? '#7a4a34' : '#6d8a8c'), v: 0.1, top: 0.3, glow: 0.22, surf: 'none' })];
@@ -148,8 +152,8 @@ export function barnRoom(_v: number, d: Detail): Prop {
   out.push(part(join(stall(-1.6), stall(1.4), stall(4.4), box(-4.2, 0.4, -0.1, 0.5, 0.35, 2.2), box(-4.2, 0.4, 2.9, 0.5, 0.35, 2.2)), wood), part(join(heap(-4.2, 0.72, -0.1, 0.5, [0.5, 0.4, 2]), heap(-3.3, 0.08, 0.2, 0.8, [1.2, 0.16, 1.4]), heap(-3.2, 0.08, 2.9, 0.8, [1.2, 0.16, 1.4]), ...Array.from({ length: 14 }, () => heap((r() - 0.5) * 6, 0.09, (r() - 0.3) * 9, 0.16 + r() * 0.2, [1.6, 0.25, 1]))), hay));
   // The good cart, sacks with nothing written on them, a ladder, tools that hang where they always hung.
   out.push(part(join(box(3.5, 0.62, 1.2, 1.5, 0.12, 2.9), ...[-1, 1].map((s) => box(3.5 + s * 0.74, 0.72, 1.2, 0.08, 0.5, 2.9)), box(3.5, 0.72, -0.2, 1.5, 0.5, 0.08), tube([[3.1, 0.66, 2.6], [3.0, 0.2, 4.3]], [0.05, 0.05], 5), tube([[3.9, 0.66, 2.6], [4.0, 0.2, 4.3]], [0.05, 0.05], 5)), wood), part(join(...[-1, 1].flatMap((s) => [0.5, 1.9].map((z) => xf(loft([{ y: -0.05, r: 0.56 }, { y: 0.05, r: 0.56 }], { n: 14 }), { r: [0, 0, Math.PI / 2], p: [3.5 + s * 0.9, 0.58, z] })))), beam), part(heap(3.5, 1.0, 1.0, 0.9, [0.75, 0.55, 1.4]), hay));
-  const sack = (x: number, y: number, z: number): Poly => xf(rock(r, 0.4, { detail: 1, cuts: 0, rough: 0.05, squash: [0.9, 1.15, 0.75] }), { p: [x, y, z], r: [0, r() * 3, (r() - 0.5) * 0.3] });
-  out.push(part(join(sack(4.1, 0.45, 4.6), sack(3.5, 0.45, 4.9), sack(3.9, 0.45, 5.3), sack(4.0, 1.1, 4.9), sack(2.9, 0.45, 5.3)), dye('#a59067')), part(join(...[-0.24, 0.24].map((x) => tube([[1.7 + x, 0.05, -2.2], [1.7 + x, 4.6, -3.1]], [0.05, 0.045], 5)), ...Array.from({ length: 11 }, (_, i) => box(1.7, 0.35 + i * 0.4, -2.26 - i * 0.078, 0.5, 0.05, 0.05))), wood));
+  const bag = (x: number, y: number, z: number): Poly => sack(x, y - 0.38, z, 1.05, r() * 3, (r() - 0.5) * 0.2);
+  out.push(part(join(bag(4.1, 0.45, 4.6), bag(3.5, 0.45, 4.9), bag(3.9, 0.45, 5.3), bag(4.0, 1.1, 4.9), bag(2.9, 0.45, 5.3)), dye('#a59067')), part(join(...[-0.24, 0.24].map((x) => tube([[1.7 + x, 0.05, -2.2], [1.7 + x, 4.6, -3.1]], [0.05, 0.045], 5)), ...Array.from({ length: 11 }, (_, i) => box(1.7, 0.35 + i * 0.4, -2.26 - i * 0.078, 0.5, 0.05, 0.05))), wood));
   out.push(part(join(...[-1.6, -1.1, -0.6, 0.6].map((z, i) => join(tube([[X - 0.12, 0.8, z], [X - 0.12, 2.5, z]], [0.028, 0.026], 5), box(X - 0.14, 2.45, z, 0.05, 0.1, 0.34 + (i % 2) * 0.12)))), iron), ...lamp(0, 2.9, 0.34, d), ...lamp(0, 2.9, -3.2, d), ...pane(0, 5.6, Z - 0.02, Math.PI, 1.3, 1.3), ...keg(1.6, 0.49, -5.4), ...keg(0.9, 0.49, -5.5, 0.9));
   return out;
 }

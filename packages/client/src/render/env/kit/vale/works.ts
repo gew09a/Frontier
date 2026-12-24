@@ -95,17 +95,21 @@ export function cutStones(v: number, d: Detail): Prop {
   if (!d) prop.push(part(join(...Array.from({ length: 9 }, () => { const a = r() * TAU; return xf(rock(r, 0.12 + r() * 0.16, { detail: 0, cuts: 5 }), { p: [Math.sin(a) * 1.3, 0.03, Math.cos(a) * 1.2] }); })), CHALK), part(join(box(-0.4, 0.4, v === 1 ? 0.6 : 0.68, 0.06, 0.3, 0.02), box(-0.25, 0.4, v === 1 ? 0.6 : 0.68, 0.06, 0.3, 0.02)), { c: '#8c3a2c', surf: 'none' }));
   return prop;
 }
+/** Steps round something thick, a landing at the top of them, and a rail that somebody has mended. `deep`: how far in the boards go. */
+export function ringStair(o: { inner: number; outer: number; from: number; to: number; end: number; top: number; deep: number }, d: Detail): Prop {
+  const { inner: A, outer: B, from: F, to: T, end: E, top: H0, deep } = o, r = mulberry32(238), m = (deep + B) / 2, wide = B - deep, treads: Poly[] = [], posts: Poly[] = [], rails: Poly[] = [], n = d ? 9 : Math.round(H0 * 4.72), at = (a: number, q: number, y: number): V3 => [Math.sin(a) * q, y, Math.cos(a) * q];
+  for (let i = 0; i < n; i++) { const a = F + ((T - F) * (i + 0.5)) / n, y = (H0 * (i + 0.5)) / n; treads.push(xf(block(((T - F) / n) * B * 0.98, 0.12, wide + (i % 3) * 0.08), { p: at(a, m, y - 0.06), r: [0, a, (r() - 0.5) * 0.02] })); if (i % (d ? 4 : 5) === 2) posts.push(tube([at(a, B - 0.12, -0.5), at(a, B - 0.12, y + 1.0)], [0.1, 0.07], 5), tube([at(a, B - 0.2, y - 0.2), at(a, A - 0.2, y - 1.5)], [0.08, 0.09], 4)); }
+  const k = d ? 3 : 8; for (let i = 0; i < k; i++) { const a = T + ((E - T) * (i + 0.5)) / k; treads.push(xf(block(((E - T) / k) * B * 0.99, 0.12, wide), { p: at(a, m, H0 - 0.06), r: [0, a, 0] })); }
+  for (const a of [T + 0.05, (T + E) / 2, E - 0.05]) posts.push(tube([at(a, B - 0.12, H0 - 0.1), at(a, B - 0.12, H0 + 1.05)], [0.1, 0.07], 5), tube([at(a, B - 0.2, H0 - 0.2), at(a, A - 0.2, H0 - 1.9)], [0.12, 0.13], 5));
+  const line = (y: number, s: number): V3[] => Array.from({ length: s + 1 }, (_, i) => { const a = F + 0.12 + ((E - 0.05 - F - 0.12) * i) / s; return at(a, B - 0.12, Math.min(1, (a - F) / (T - F)) * H0 + y); }); rails.push(tube(line(0.95, d ? 9 : 26), Array.from({ length: (d ? 9 : 26) + 1 }, () => 0.045), 4)); if (!d) rails.push(tube(line(0.5, 26), Array.from({ length: 27 }, () => 0.025), 3)); rails.push(tube([at(E - 0.05, B - 0.12, H0 + 0.95), at(E - 0.05, A + 0.1, H0 + 0.95)], [0.045, 0.045], 4));
+  return [part(join(...treads), { ...plank, c: (f) => (f.g % 5 === 1 ? '#8a6c4c' : f.g % 7 === 3 ? '#6b5239' : '#785d42') }), part(join(...posts), { ...timber, surf: 'bark' }), part(join(...rails), { c: '#8c7150', v: 0.08, top: 0.14, surf: 'timber' })];
+}
 /**
  * The pilgrims' stair. Nobody has been asked whether the oak minds. At the top the bark has closed round a hollow, and in
  * the hollow is a face that was there before the carver: he only opened its eyes.
  */
 export function oakStair(_v: number, d: Detail): Prop {
-  const { inner: A, outer: B, from: F, to: T, end: E, top: H0 } = OAK_STAIR, r = mulberry32(238), out: Prop = [], deep = 2.35, m = (deep + B) / 2, wide = B - deep, bark = 2.62, treads: Poly[] = [], posts: Poly[] = [], rails: Poly[] = [], n = d ? 9 : 34, at = (a: number, q: number, y: number): V3 => [Math.sin(a) * q, y, Math.cos(a) * q];
-  for (let i = 0; i < n; i++) { const a = F + ((T - F) * (i + 0.5)) / n, y = (H0 * (i + 0.5)) / n; treads.push(xf(block(((T - F) / n) * B * 0.98, 0.12, wide + (i % 3) * 0.08), { p: at(a, m, y - 0.06), r: [0, a, (r() - 0.5) * 0.02] })); if (i % (d ? 4 : 5) === 2) posts.push(tube([at(a, B - 0.12, -0.5), at(a, B - 0.12, y + 1.0)], [0.1, 0.07], 5), tube([at(a, B - 0.2, y - 0.2), at(a, A - 0.2, y - 1.5)], [0.08, 0.09], 4)); }
-  const k = d ? 3 : 8; for (let i = 0; i < k; i++) { const a = T + ((E - T) * (i + 0.5)) / k; treads.push(xf(block(((E - T) / k) * B * 0.99, 0.12, wide), { p: at(a, m, H0 - 0.06), r: [0, a, 0] })); }
-  for (const a of [T + 0.05, (T + E) / 2, E - 0.05]) posts.push(tube([at(a, B - 0.12, H0 - 0.1), at(a, B - 0.12, H0 + 1.05)], [0.1, 0.07], 5), tube([at(a, B - 0.2, H0 - 0.2), at(a, A - 0.2, H0 - 1.9)], [0.12, 0.13], 5));
-  const line = (y: number, s: number): V3[] => Array.from({ length: s + 1 }, (_, i) => { const a = F + 0.12 + ((E - 0.05 - F - 0.12) * i) / s; return at(a, B - 0.12, Math.min(1, (a - F) / (T - F)) * H0 + y); }); rails.push(tube(line(0.95, d ? 9 : 26), Array.from({ length: (d ? 9 : 26) + 1 }, () => 0.045), 4)); if (!d) rails.push(tube(line(0.5, 26), Array.from({ length: 27 }, () => 0.025), 3)); rails.push(tube([at(E - 0.05, B - 0.12, H0 + 0.95), at(E - 0.05, A + 0.1, H0 + 0.95)], [0.045, 0.045], 4));
-  out.push(part(join(...treads), { ...plank, c: (f) => (f.g % 5 === 1 ? '#8a6c4c' : f.g % 7 === 3 ? '#6b5239' : '#785d42') }), part(join(...posts), { ...timber, surf: 'bark' }), part(join(...rails), { c: '#8c7150', v: 0.08, top: 0.14, surf: 'timber' }));
+  const { inner: A, outer: B, from: F, to: T, end: E, top: H0 } = OAK_STAIR, r = mulberry32(239), bark = 2.62, at = (a: number, q: number, y: number): V3 => [Math.sin(a) * q, y, Math.cos(a) * q], out: Prop = ringStair({ ...OAK_STAIR, deep: 2.35 }, d);
   if (d) return out;
   // The hollow: a ring of healed bark, dark inside, and the face.
   const h = (T + E) / 2, put = (p: Poly, y: number, q: number = bark): Poly => xf(p, { p: at(h, q, y), r: [0, h, 0] }), ring = Array.from({ length: 15 }, (_, i): V3 => { const a = (i / 14) * TAU; return [Math.sin(a) * 0.72, Math.cos(a) * 1.05, 0]; });
