@@ -1,4 +1,5 @@
 import { GALLERY, LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, plotAt, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
+import { signOf } from '../kit/signs.ts';
 import type { KitId } from '../kit/structures.ts';
 import { RIPE, SHARE, SHARES, STUBBLE, type ValeCover } from './land.ts';
 
@@ -17,6 +18,8 @@ function on(kind: KitId, x: number, z: number, across: number, look: number, s =
   return { kind, x: st.x + c * to + n * out, z: st.z - n * to + c * out, yaw: st.yaw, s, look };
 }
 const E = Math.PI / 2;
+/** Over every door in Larkwell behind which something is made or kept, and over every forge. */
+const signs = (): Dressing[] => VALE_STRUCTURES.flatMap((s): Dressing[] => { const q = signOf(s); if (!q || (s.kind !== 'smithy' && townDistance(s.x, s.z) > 0)) return []; const c = Math.cos(s.yaw), n = Math.sin(s.yaw); return [{ kind: 'shop_sign', x: s.x + q[0] * c + q[1] * n, z: s.z - q[0] * n + q[1] * c, yaw: s.yaw, s: q[3], look: q[2] }]; });
 export const DRESSING: readonly Dressing[] = [
   // Two rows of four outside the north gate, laid by tired people: nothing is quite in line. And there are others.
   ...graves(-14, 56, 8, 0.12), ...graves(-124, 134, 3, 0.7), ...graves(151, 34, 2, 0.1), ...graves(56, -76, 5, 0.2), ...graves(-140, 97, 3, 0.5),
@@ -35,11 +38,6 @@ export const DRESSING: readonly Dressing[] = [
   // Beside the drowned spire, where its church is.
   { kind: 'drowned_nave', x: 224, z: 20, yaw: 0.38, s: 1.25, look: 0 },
 ];
-/** Over every door behind which something is made or kept: what it is. The rooms inside keep the promise (kit/vale/shops.ts). */
-function signs(): Dressing[] {
-  const at: Readonly<Partial<Record<string, readonly [x: number, z: number, look: number, s: number]>>> = { 'townhouse:0': [0.1, 2.76, 2, 0.92], 'townhouse:1': [-0.1, 2.76, 1, 0.92], 'townhouse:2': [0.1, 2.76, 6, 0.86], smithy: [-3.0, 2.46, 4, 0.72], armory: [-0.55, 1.9, 5, 0.85], storehouse: [2.1, 2.74, 7, 0.88], guildhall: [2.6, 4.05, 9, 1], mage_tower: [0.62, 2.7, 8, 0.9] };
-  return VALE_STRUCTURES.flatMap((s): Dressing[] => { const q = at[`${s.kind}:${s.seed % 3}`] ?? at[s.kind]; if (!q || (s.kind !== 'smithy' && townDistance(s.x, s.z) > 0)) return []; const c = Math.cos(s.yaw), n = Math.sin(s.yaw); return [{ kind: 'shop_sign', x: s.x + q[0] * c + q[1] * n, z: s.z - q[0] * n + q[1] * c, yaw: s.yaw, s: q[3], look: q[2] }]; });
-}
 /** A frame every three paces, from daylight to the chamber, and down the drift as far as it goes. */
 function tunnel(): Dressing[] {
   const out: Dressing[] = [], { way, chamber: c, drift } = GALLERY;

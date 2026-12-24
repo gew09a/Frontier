@@ -45,7 +45,7 @@ export interface KitEntry {
 }
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
-export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | CityKitId;
+export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | PackId | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | CityKitId;
 export type OpenKitId = /** Hung up, never in anybody's way. */ 'bunting' | 'washing' | 'tree_lights' | 'shop_sign' | 'ivy' | 'planter' | 'rosette' | 'thorn_hall' | 'red_tower' | 'thorn_hall_in' | 'stook' | 'crop_row' | 'grain' | 'gallery_frame' | 'rails' | 'gallery_vault' | 'cottage_open' | 'cottage_room' | 'inn_open' | 'inn_room' | 'barn_open' | 'barn_room' | 'mill' | 'mill_room' | 'lodge_open' | 'lodge_room' | 'crypt_open' | 'crypt_room' | 'chapel_open' | 'chapel_room' | 'longhouse_open' | 'longhouse_room' | 'mage_base' | 'mage_top' | 'mage_room' | `${Shut}_open` | `${Shut}_room`;
 /** Houses of a town, which one can walk into wherever they stand. */
 type Shut = 'townhouse' | 'fine_house' | 'smithy' | 'store' | 'armory' | 'guildhall' | 'storehouse' | 'warehouse' | 'stables' | 'watch_house' | 'harbour_house';
@@ -89,13 +89,26 @@ const OPEN_KIT: Readonly<Record<OpenKitId, KitEntry>> = {
   mage_base: one((v, d) => mageTower(v, d, 'low').map((q) => part(xf(q.poly, { p: [-BASE_ASIDE, 0, 0] }), q.paint))), mage_top: one((v, d) => mageTower(v, d, 'high')), mage_room: one((v, d) => aside(mageRoom(v, d))),
   barn_open: one((v, d) => barn(v, d, true)), barn_room: one((v, d) => aside(barnRoom(v, d))), mill: one(mill), mill_room: one((v, d) => aside(millRoom(v, d))),
 };
+/**
+ * The same models under one name, for the continent, where every name is a draw call of its own: a street with a dozen
+ * trades in it would otherwise cost a dozen for its rooms and half a dozen for its flower tubs.
+ */
+export type PackId = 'home_rooms' | 'home_trim';
+const PACKED: Readonly<Record<PackId, readonly OpenKitId[]>> = {
+  home_rooms: ['cottage_room', 'longhouse_room', 'lodge_room', 'inn_room', 'barn_room', 'chapel_room', 'townhouse_room', 'fine_house_room', 'smithy_room', 'store_room', 'armory_room', 'guildhall_room', 'storehouse_room', 'warehouse_room', 'stables_room', 'watch_house_room', 'harbour_house_room'],
+  home_trim: ['planter', 'ivy', 'bunting', 'washing', 'shop_sign'],
+};
+/** Which look of the pack a model has become, or -1. */
+export function inPack(pack: PackId, id: OpenKitId, look: number): number { let n = 0; for (const k of PACKED[pack]) { if (k === id) return n + (look % OPEN_KIT[k].variants); n += OPEN_KIT[k].variants; } return -1; }
+const pack = (ids: readonly OpenKitId[]): KitEntry => { const all = ids.flatMap((k) => Array.from({ length: OPEN_KIT[k].variants }, (_, v) => [OPEN_KIT[k], v] as const)); return many(all.length, (v, d) => all[v]![0].build(all[v]![1], d)); };
+const PACK_KIT: Readonly<Record<PackId, KitEntry>> = { home_rooms: pack(PACKED.home_rooms), home_trim: pack(PACKED.home_trim) };
 /** Undergrowth: hazel, dogwood in autumn, juniper, heather, and thorns that have seen better years. */
 const BUSHES: readonly Leaves[] = [BEECH, RUSSET, HEMLOCK, ['#4c3a47', '#725868', '#93788a'], SICKLY];
 
 const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   // What grows on the continent, and the small things that lie about there.
   ...GROWTH_KIT, ...DRESS_KIT, ...PLACE_KIT, ...HOST_KIT, ...FIND_KIT,
-  ...VALE_KIT, ...OPEN_KIT, fresh_grave: many(3, freshGrave), boarded: many(2, boarded), hand_mark: many(3, handMark), shields: many(3, shields), drowned_nave: one(drownedNave),
+  ...VALE_KIT, ...OPEN_KIT, ...PACK_KIT, fresh_grave: many(3, freshGrave), boarded: many(2, boarded), hand_mark: many(3, handMark), shields: many(3, shields), drowned_nave: one(drownedNave),
   waystone: one(waystone), campfire: one(campfire, smoke(0, 1.5, 0, 0.13, 0.2)), tent: many(3, campTent),
   cottage: many(3, cottage, (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), longhouse: many(2, longhouse, () => smoke(2.2, 7.3, 0, 0.6)), storehouse: one(storehouse),
   well: one(well), field: many(2, field), windmill: one(windmill), smithy: one(smithy, smoke(1.7, 6.9, -0.9, 0.75, 0.75)), market: many(3, market), chapel: one(chapel),
@@ -120,7 +133,7 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
 export const KIT: Readonly<Record<KitId, KitEntry>> = { ...BASE, ...cityKit(BASE) };
 
 /** Kinds that never stand on the old frontier. */
-const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), ...(Object.keys(OPEN_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[])]);
+const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), ...(Object.keys(OPEN_KIT) as KitId[]), ...(Object.keys(PACK_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[])]);
 /** Everything the frontier may need, wrecks aside. Briarvale names its own kinds. */
 export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(BASE) as KitId[]).filter((k) => !VALE_ONLY.has(k) && !isGrowth(k));
 

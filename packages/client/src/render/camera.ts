@@ -143,16 +143,18 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     return length;
   };
 
+  /** The same thing in the way: this very piece, or another wall of the same house. */
+  const same = (a: Collider | null, c: Collider): boolean => a === c || (a !== null && a.whole !== undefined && c.whole !== undefined && a.whole[0] === c.whole[0] && a.whole[1] === c.whole[1]);
   /** Open this one, if there is a slot left. */
   const open = (c: Collider): void => {
     let slot: Slot | undefined;
-    for (const s of slots) { if (s.of === c) { s.seen = true; return; } if (s.of === null) slot ??= s; }
+    for (const s of slots) { if (same(s.of, c)) { s.seen = true; return; } if (s.of === null) slot ??= s; }
     if (!slot) return;
     slot.of = c; slot.seen = true; slot.w = 0;
-    slot.x = c.x; slot.z = c.z;
+    slot.x = c.whole ? c.whole[0] : c.x; slot.z = c.whole ? c.whole[1] : c.z;
     slot.r = c.tag?.endsWith('gate') ? GATE_REACH : 0.3;
   };
-  const isOpen = (c: Collider): boolean => { for (const s of slots) if (s.of === c) return true; return false; };
+  const isOpen = (c: Collider): boolean => { for (const s of slots) if (same(s.of, c)) return true; return false; };
 
   /** Find what stands between the character and the camera, and open it; let go of what no longer does. */
   const watchBlockers = (dt: number): void => {
@@ -169,9 +171,9 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
         const margin = isOpen(c) ? Math.max(BLOCK_NEAR, Math.min(BLOCK_FAR, i * PROBE_STEP)) : BLOCK_NEAR;
         if (y > world!.height(c.x, c.z) + c.h + margin || !touches(c, x, z, margin)) continue;
         open(c);
-        if (c.tag === undefined || !WALL.test(c.tag)) continue;
+        if (c.whole || c.tag === undefined || !WALL.test(c.tag)) continue;
         for (const n of world!.query(c.x, c.z, WALL_REACH)) {
-          if (n.tag !== undefined && WALL.test(n.tag) && (n.x - c.x) ** 2 + (n.z - c.z) ** 2 < WALL_REACH ** 2) open(n);
+          if (!n.whole && n.tag !== undefined && WALL.test(n.tag) && (n.x - c.x) ** 2 + (n.z - c.z) ** 2 < WALL_REACH ** 2) open(n);
         }
       }
     }
@@ -231,7 +233,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       pull += (pullTarget - pull) * damp(0.5, dt);
       // Back on the ground the neck finds its way back by itself.
       if (airTarget === 0) self.pitch += (Math.max(MIN_PITCH, Math.min(MAX_PITCH, self.pitch)) - self.pitch) * damp(0.12, dt);
-      const reach = Math.min(ceiling ? INDOOR_MOST : Infinity, zoomed + (wantedAir - zoomed) * air + pull + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed));
+      // A ceiling without end is the sky: only somebody under a roof has to stay close.
+      const reach = Math.min(ceiling && ceiling(pivot.x, pivot.z) < Infinity ? INDOOR_MOST : Infinity, zoomed + (wantedAir - zoomed) * air + pull + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed));
       const sy = Math.sin(self.yaw), cy = Math.cos(self.yaw);
       // Closing in, the pivot rises to the head and the view levels out over the shoulder.
       const near = 1 - Math.min(1, (zoomed - MIN_DISTANCE) / 6);

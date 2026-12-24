@@ -65,7 +65,7 @@ export function createAtmosphere(): Atmosphere {
       mix.update(dt, focus.x, focus.z, high);
       hourAt(dayClock.now(), hour);
       const m = mix.now, dusk = m.dusk, night = (1 - hour.day) * (1 - dusk * 0.6), glow = hour.glow * (1 - dusk) * (1 - m.cover * 0.45), gold = Math.min(1, hour.gold * m.gold) * (1 - dusk) * (1 - m.cover * 0.3) * (1 - night), wood = mix.wood * (1 - night * 0.5);
-      lightUniforms.uNight.value = night;
+      lightUniforms.uNight.value = night; worldUniforms.uDark.value = night;
       lightUniforms.uShimmer.value = Math.min(1, m.heat) * hour.strength * (1 - m.cover);
 
       // ── Sky ──
