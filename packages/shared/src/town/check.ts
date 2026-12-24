@@ -42,6 +42,6 @@ export function faultsOf(t: Town, land: TownLand): string[] {
   for (const g of t.gates) { const c = open(from(g, 0, -2)); if (c < 0 || !seen[c]) out.push(`no way from the market to the gate at ${at(g)}`); }
   // ── Every street comes out somewhere ──
   for (const s of t.streets) { const tips = [s.line.on(0), s.line.on(s.line.length)], loose = tips.filter((p, i) => !s.out[i as 0 | 1] && !t.streets.some((o) => o !== s && o.line.near(p).d < o.half + o.pave + 0.5) && !(t.market && toRim(t.market.rim, p) < 2)).length; if (loose > 1 || (loose && s.kind === 'main')) out.push(`${s.kind} street ${s.id} at ${at(mix(tips[0]!, tips[1]!, 0.5))} leads nowhere`); }
-  if (t.market) for (const q of t.market.rim) if (edge(q, false) < -1.2) out.push('the market place lies in the road');
+  if (t.market && edge(t.market, false) < 0) out.push('the middle of the market place lies in the road');
   return out;
 }

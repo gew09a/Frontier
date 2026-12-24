@@ -4,13 +4,14 @@ import { landUniforms } from './ground.ts';
 import { lightUniforms } from './light.ts';
 
 /**
- * What streets are paved with. Not a picture of stones laid over the ground but stones that lie the way they were laid: setts
- * on the carriageway with a gutter along the kerb, slabs in rows on the pavement, a pattern on the market place that knows
- * where its edge is. Calm on purpose: little contrast in the joints, one stone a shade warmer than the next, worn where carts
- * go. `aSort` says which, `aWay` what is known about the place:
- *   0 carriageway: metres to the kerb (negative)          3 market place: across, along, metres to its edge, 0
- *   1 kerb, edging: nothing                               4 trodden earth, 5 gravel, 6 dug soil, 7 cobbled yard: metres to its edge
- *   2 pavement: metres from the kerb, metres along it     8 rings of stone round a well: metres from the middle, metres round it
+ * What people walk on. Not a picture laid over the ground but stones that lie the way they were laid and earth that is worn
+ * where the wheels go. Calm on purpose: little contrast in the joints, one stone a shade warmer than the next. `aSort` says
+ * which, `aWay` what is known about the place:
+ *   0 carriageway with kerbs: metres to the kerb (negative)   3 market place of a city: across, along, metres to its edge, 0
+ *   1 kerb, edging: nothing                                   4 trodden path, 5 gravel, 6 dug soil, 7 cobbled yard: metres to its edge
+ *   2 footway: metres from the kerb, metres along it          8 rings of stone round a well: metres from the middle, metres round it
+ *   9 lane or yard of earth: to its edge, to the middle       11 the gutter: to its edge, metres along it
+ *   10 cobbles without a kerb: to their edge, to the middle   12 ploughed, 13 stubble, 14 mown: to the edge, along, across
  */
 const VERT = /* glsl */`
 attribute vec4 aWay;
@@ -89,6 +90,37 @@ const FRAG = /* glsl */`
       else { mat2 t = mod( i.x + i.y, 2.0 ) < 0.5 ? mat2( 0.707, 0.707, -0.707, 0.707 ) : mat2( 0.707, -0.707, 0.707, 0.707 ); Stone s = laid( t * f + i * 3.1, vec2( 0.30, 0.21 ) ); c = face( s, mix( vec3( 0.196, 0.178, 0.150 ), vec3( 0.234, 0.214, 0.180 ), n ), 0.011, fine, 0.26 ); }
     }
     c = mix( c, vec3( 0.165, 0.138, 0.100 ), smoothstep( 0.56, 0.86, m * 0.55 + wide * 0.55 ) * 0.30 );
+  } else if ( sort > 11.5 ) {
+    // The open field: furrows along the strip, and at its edge the grass that nobody ploughs because it is the boundary.
+    if ( vWay.x > - 0.34 * rag ) discard;
+    float w = vWay.z + 0.05 * ( m - 0.5 ), f = w * 11.4, ridge_ = sin( f );
+    if ( sort < 12.5 ) { c = mix( vec3( 0.094, 0.066, 0.043 ), vec3( 0.136, 0.099, 0.066 ), 0.5 * m + 0.5 * wide ); c *= mix( 1.0, 0.84 + 0.20 * ridge_, fine ); pTilt = vec3( 0.0, 0.0, 0.0 ); float clod = pNoise( wp * 5.0 ); c *= 0.92 + 0.16 * clod; gloss = 0.16; }
+    else if ( sort < 13.5 ) { c = mix( vec3( 0.250, 0.196, 0.104 ), vec3( 0.318, 0.254, 0.138 ), 0.5 * m + 0.5 * wide ); float stalk = smoothstep( 0.35, 0.95, ridge_ ) * smoothstep( 0.3, 0.7, pNoise( vec2( vWay.y * 9.0, w * 3.0 ) ) ); c = mix( c * 0.86, c * 1.16, mix( 0.5, stalk, fine ) ); gloss = 0.12; }
+    else { float swath = 0.5 + 0.5 * sin( w * 2.7 ); c = mix( vec3( 0.142, 0.158, 0.062 ), vec3( 0.196, 0.200, 0.088 ), swath * 0.7 + 0.3 * m ); gloss = 0.12; }
+    c *= mix( 0.86, 1.0, smoothstep( 0.0, 0.5, - vWay.x ) );
+  } else if ( sort > 10.5 ) {
+    // The gutter: long stones on edge, sunk, and always a little wet.
+    if ( vWay.x > 0.02 - 0.10 * rag ) discard;
+    c = face( laid( vec2( vWay.y, vWay.x * 2.0 ), vec2( 0.46, 0.31 ) ), vec3( 0.122, 0.112, 0.096 ), 0.013, fine, 0.26 ); gloss = 0.85;
+    float wet = smoothstep( 0.42, 0.7, pNoise( vec2( vWay.y * 0.5, 3.0 ) ) ); c *= 1.0 - 0.28 * wet;
+  } else if ( sort > 9.5 ) {
+    // Cobbles from wall to wall. Towards the houses there are fewer of them, and the last ones lie by themselves in the earth.
+    Stone s = cobble( wp + 0.07 * vec2( n, m ), 0.265 );
+    float inn = - vWay.x + ( rag - 0.5 ) * 0.7; if ( s.id > smoothstep( -0.28, 0.62, inn ) + 0.02 ) discard;
+    c = face( s, mix( vec3( 0.168, 0.150, 0.124 ), vec3( 0.224, 0.203, 0.170 ), 0.6 * n + 0.4 * wide ), 0.015, fine, 0.32 );
+    float track = 1.0 - smoothstep( 0.2, 0.6, abs( vWay.y - 0.95 - 0.35 * ( n - 0.5 ) ) ), dirt = smoothstep( 0.46, 0.84, m * 0.55 + wide * 0.6 ) * ( 1.0 - track * 0.7 );
+    // Polished where everybody goes; elsewhere earth, straw and moss fill the joints, and here and there a stone has been missing for years.
+    c = mix( c, c * 1.12 + 0.006, track * 0.6 ); c = mix( c, vec3( 0.142, 0.112, 0.077 ), dirt * 0.55 ); if ( s.id < 0.035 ) { c = vec3( 0.128, 0.100, 0.070 ); pTilt = vec3( 0.0 ); }
+    float moss = ( 1.0 - smoothstep( 0.1, 1.0, inn ) ) * smoothstep( 0.40, 0.72, m ) * ( 1.0 - smoothstep( 0.012, 0.06, s.d ) * 0.6 ); c = mix( c, vec3( 0.088, 0.102, 0.044 ), moss * 0.55 ); gloss = 0.32 + 0.4 * track;
+  } else if ( sort > 8.5 ) {
+    // Earth. Two ruts where wheels go, a little grass between them if few do, stones that work their way up every winter, and water in the hollows.
+    float e = - vWay.x; if ( e < 0.75 * rag - 0.12 ) discard;
+    float in_ = smoothstep( 0.0, 1.0, e - ( rag - 0.5 ) * 0.6 ), side = vWay.y - 0.74 - 0.3 * ( n - 0.5 ), rut = ( 1.0 - smoothstep( 0.10, 0.34, abs( side ) ) ) * step( vWay.y, 4.0 );
+    c = mix( vec3( 0.140, 0.104, 0.070 ), vec3( 0.206, 0.158, 0.108 ), 0.55 * n + 0.45 * m ); c *= mix( 0.80, 1.0, in_ ) * ( 1.0 - 0.26 * rut ) * ( 0.95 + 0.10 * pNoise( wp * 6.0 ) );
+    pTilt = vec3( 0.0 ); gloss = 0.2 + 0.25 * rut;
+    Stone s = cobble( wp, 0.36 ); float up_ = step( 0.80, s.id + 0.22 * ( n - 0.5 ) ) * smoothstep( 0.02, 0.06, s.d ); if ( up_ > 0.0 ) { vec3 k = face( s, vec3( 0.198, 0.178, 0.146 ), 0.03, fine, 0.3 ); c = mix( c, k, up_ * 0.85 * near_ ); pTilt *= up_; }
+    float green_ = smoothstep( 0.52, 0.74, m * 0.6 + n * 0.5 ) * ( 1.0 - smoothstep( 0.12, 0.42, vWay.y ) ) * step( vWay.y, 4.0 ) + ( 1.0 - in_ ) * 0.7 * smoothstep( 0.35, 0.65, m ); c = mix( c, vec3( 0.096, 0.112, 0.046 ), clamp( green_, 0.0, 1.0 ) * 0.62 );
+    float pool = smoothstep( 0.63, 0.69, pNoise( wp * 0.62 + 31.0 ) * 0.72 + 0.28 * max( rut, 0.45 * step( 4.0, vWay.y ) ) ) * in_; c = mix( c, vec3( 0.070, 0.072, 0.070 ), pool * 0.86 ); pTilt *= 1.0 - pool; gloss = mix( gloss, 1.25, pool );
   } else if ( sort > 7.5 ) {
     float r = vWay.x; c = face( laid( vec2( vWay.y, r ), vec2( 0.52, 0.42 ) ), mix( vec3( 0.246, 0.226, 0.190 ), vec3( 0.300, 0.278, 0.236 ), step( 0.5, fract( r / 0.84 ) ) ), 0.012, fine, 0.18 );
   } else {

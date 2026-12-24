@@ -151,7 +151,7 @@ function settle(book: RegionContent): RegionPlan {
     // In a town nothing grows but what was planted. In a village trees stand between the houses.
     if (plan.town) {
       // Trees make way for plots and streets, and stand where nobody has asked for the ground.
-      taken.push({ ...plan.square, r: plan.r + 12 }); for (const p of townOf(plan)!.plots) clearings.push({ x: (p.quad[0].x + p.quad[2].x) / 2, z: (p.quad[0].z + p.quad[2].z) / 2, r: Math.hypot(p.w, p.d) / 2 + 1 }); for (const l of plan.lanes) clearings.push({ x: l.x, z: l.z, r: l.r + 2 }); clearings.push({ ...plan.square, r: 20 });
+      taken.push({ ...plan.square, r: plan.r + 12 }); for (const p of townOf(plan)!.plots) clearings.push({ x: (p.quad[0].x + p.quad[2].x) / 2, z: (p.quad[0].z + p.quad[2].z) / 2, r: Math.hypot(p.w, p.d) / 2 + 1 }); for (const l of plan.lanes) clearings.push({ x: l.x, z: l.z, r: l.r + 2 }); clearings.push({ ...plan.square, r: 20 }); for (const q of townOf(plan)!.strips) for (const [i, p] of q.points.entries()) if (i % 2 === 0) { clearings.push({ x: p.x, z: p.z, r: q.half + 2.4 }); taken.push({ x: p.x, z: p.z, r: q.half + 1 }); }
     } else clear(plan.square.x, plan.square.z, h.kind === 'town' || h.kind === 'city' ? plan.r + 3 : 14, plan.r + 12);
     for (const s of plan.structures) { const f = sizeOf(s.kind, s.s); clearings.push({ x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 2 }); }
     if (plan.doors.size === 0) complain(`hub "${name}": nothing could be built there`);

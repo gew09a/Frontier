@@ -50,9 +50,9 @@ export function hubOfTown(id: string, h: HubDraft, site: Site, as: Partial<Pick<
   const guards: Door[] = [], villagers: Spot[] = [], rng = mulberry32(hashString(`${id} people`));
   // Beside the way, a few steps inside, looking out.
   for (const g of town.gates) for (const side of [-1, 1]) if (guards.length < (h.guards ?? 0)) guards.push({ x: g.x + Math.cos(g.yaw) * 4.1 * side - Math.sin(g.yaw) * 4, z: g.z - Math.sin(g.yaw) * 4.1 * side - Math.cos(g.yaw) * 4, yaw: g.yaw });
-  for (let i = 0; i < 300 && villagers.length < (h.villagers ?? 0); i++) { const s = town.streets[Math.floor(rng() * town.streets.length)]!, at = rng() * s.line.length, p = s.line.on(at), d = s.line.dir(at), side = rng() < 0.5 ? 1 : -1, off = s.half + Math.max(0.3, s.pave * 0.6), v = { x: p.x + d.uz * off * side, z: p.z - d.ux * off * side }; if (dry(v.x, v.z) && Math.hypot(v.x - square.x, v.z - square.z) < r * 0.8 && villagers.every((o) => Math.hypot(o.x - v.x, o.z - v.z) > 6)) villagers.push(v); }
-  const own = town.streets.flatMap((s) => s.line.points.filter((_, i) => i % 2 === 0).map((p) => ({ x: mm(p.x), z: mm(p.z), r: s.half + s.pave * 0.5 })));
-  return { structures: town.structures.map(({ kind, x, z, yaw, s, seed }) => ({ kind, x, z, yaw, s, seed })), open: town.structures.flatMap((s, i) => (s.open ? [i] : [])), town: input, doors: town.doors, square, gates: town.gates, guards, villagers, wake: town.wake, stone: town.stone, chest: town.chest, lanes: own, r };
+  for (let i = 0; i < 300 && villagers.length < (h.villagers ?? 0); i++) { const s = town.streets[Math.floor(rng() * town.streets.length)]!, at = rng() * s.line.length, p = s.line.on(at), d = s.line.dir(at), side = rng() < 0.5 ? 1 : -1, off = s.half + (s.pave ? s.pave * 0.6 : -0.7), v = { x: p.x + d.uz * off * side, z: p.z - d.ux * off * side }; if (dry(v.x, v.z) && Math.hypot(v.x - square.x, v.z - square.z) < r * 0.8 && villagers.every((o) => Math.hypot(o.x - v.x, o.z - v.z) > 6)) villagers.push(v); }
+  const own = town.streets.flatMap((s) => s.line.points.filter((_, i) => i % 2 === 0).map((p) => ({ x: mm(p.x), z: mm(p.z), r: s.half + s.more * 0.5 + s.pave * 0.5 })));
+  return { structures: town.structures.map(({ kind, x, z, yaw, s, seed }) => ({ kind, x, z, yaw, s, seed })), open: town.structures.flatMap((s, i) => (s.open ? [i] : [])), town: input, doors: town.doors, square, gates: town.gates, guards, villagers, wake: town.wake, stone: town.stone, chest: town.chest, lanes: own, r, far: Math.ceil(Math.max(r, ...town.strips.flatMap((q) => q.points.map((p) => Math.hypot(p.x - square.x, p.z - square.z))))) };
 }
 
 // ── What one walks on there ──
@@ -62,7 +62,7 @@ const CELL = 64, keyOf = (x: number, z: number): number => Math.floor(x / CELL) 
 /** Which towns have streets of their own to walk on. */
 export function openSurfaces(hubs: readonly HubPlan[]): void {
   near = new Map(); surfaces.clear();
-  for (const h of hubs) { if (!h.town) continue; const r = h.r + 24; for (let x = Math.floor((h.square.x - r) / CELL); x <= Math.floor((h.square.x + r) / CELL); x++) for (let z = Math.floor((h.square.z - r) / CELL); z <= Math.floor((h.square.z + r) / CELL); z++) { const k = x * 65536 + z, l = near.get(k); if (l) l.push(h); else near.set(k, [h]); } }
+  for (const h of hubs) { if (!h.town) continue; const r = (h.far ?? h.r) + 24; for (let x = Math.floor((h.square.x - r) / CELL); x <= Math.floor((h.square.x + r) / CELL); x++) for (let z = Math.floor((h.square.z - r) / CELL); z <= Math.floor((h.square.z + r) / CELL); z++) { const k = x * 65536 + z, l = near.get(k); if (l) l.push(h); else near.set(k, [h]); } }
 }
 export const surfaceIn = (hub: HubPlan): Surface | null => { const t = townOf(hub); if (!t) return null; const key = `${t.input.id} ${t.input.stage}`; let s = surfaces.get(key); if (!s) surfaces.set(key, s = surfaceOf(t)); return s; };
 /** Metres a street or a pavement lies above the land here; 0 where there is neither. */
@@ -71,7 +71,7 @@ export function liftAt(x: number, z: number): number { const l = near.get(keyOf(
 /** Does this belong to a street, the market place or somebody's plot? Nothing grows there by itself. */
 export function builtOver(x: number, z: number): boolean {
   const l = near.get(keyOf(x, z)); if (!l) return false;
-  for (const h of l) { const t = townOf(h)!; if (surfaceIn(h)!.beside(x, z) < 0.6 || t.streets.some((q) => q.pave === 0 && Math.abs(q.line.points[0]!.x - x) < 180 && q.line.near({ x, z }).d < q.half + 0.6) || (t.market && within(t.market.rim, x, z)) || t.plots.some((p) => Math.abs(p.x - x) < 40 && Math.abs(p.z - z) < 40 && within(p.quad, x, z))) return true; }
+  for (const h of l) { const t = townOf(h)!; if (surfaceIn(h)!.beside(x, z) < 0.6 || surfaceIn(h)!.worn(x, z) < 0.7 || surfaceIn(h)!.field(x, z) < 0.4 || (t.market && within(t.market.rim, x, z)) || t.plots.some((p) => Math.abs(p.x - x) < 40 && Math.abs(p.z - z) < 40 && within(p.quad, x, z))) return true; }
   return false;
 }
 

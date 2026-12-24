@@ -34,6 +34,8 @@ export interface HubPlan {
   r: number;
   /** Laid out by the rules of town/: what was asked for, so that everybody can work out the rest (builtTown.ts). And which of its houses stand open. */
   town?: TownInput; open?: readonly number[];
+  /** Metres from the square to the end of its last field, if it has any. */
+  far?: number;
 }
 
 /** Metres left between two buildings: room to walk, and for the camera. */

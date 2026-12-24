@@ -1,58 +1,97 @@
-# How a town is made
+# How a place is made
 
-Nobody draws a town. It follows from a few answers and from the ground it stands on, and the same answers always give the same town, stone by stone, on the server and on every screen. The code is `packages/shared/src/town/`; the numbers named here stand at the top of its files.
+One set of rules for every village and every town: those the realm begins with, and those that people found and that grow. Nobody
+draws a town by hand. Somebody says what is wanted (`TownInput`: a name, a spot, how large it is now and how large it may
+ever become, which buildings have to be there, whether there is a wall), the land says where roads and water are, and
+`packages/shared/src/town/` works out the rest: the same place, stone by stone, on the server and in every browser.
 
-**What is asked** (`TownInput`): where, how large it is now and how large it may ever become, which country it lies in (what people build with and put between their gardens), what has to stand there (an inn, a smith, a chapel, nine cottages), and whether it has a wall. **What is not asked:** where anything goes. That is what the rules are for.
+## What is this place for?
 
-## 1. Streets first (`streets.ts`)
-- The roads that come in run on through the town. The two that are most nearly one road become the main street; a third one ends at the market place. Where too few roads come in, people have trodden one themselves, the easiest way, in the widest gap.
-- Two gardens behind every main street another street runs along with it and bends where it bends. Side streets lead from one to the other like the rungs of a ladder, never one straight opposite the other. So every street comes out somewhere, and between them lie blocks a house can stand round. No chessboard, no ring road.
-- No street goes through water, up a slope a cart could not climb, or across somebody else's grave.
+That is the first question, because nobody ever settled anywhere for the view.
 
-| | carriageway | pavement on each side |
-|---|---|---|
-| main street | 6 m or a little more | 2 m |
-| side street | 4.6 m | 1.25 m |
-| lane | 2.9 m | none |
+- **There is a reason, and everything begins at it.** Two roads meet, a brook can be forded, boats can land, there is a mill, a
+  chapel, a mine, a lord's barn. The builder looks for the roads that pass and for the water. Where there is water, the first
+  lane keeps to the dry side of the bank, boats and stages lie where the bank is nearest to the green, and one lane goes
+  through the ford to the fields on the other side.
+- **Ways come from feet.** House to well, field to barn, everybody to church. So no way is straight, none is as wide here as it is
+  there, and where many ways meet the ground stays open.
+- **Things stand where the work is.** The smith a little apart, because of sparks. The inn where the carts stop. The church where there is
+  room for the dead. Stables and watch at the gate. The barn at the edge, next to the corn.
+- **What does not feed anybody is trodden earth.** There are no lawns, no front gardens and no flower beds along a pavement,
+  because there is no pavement.
 
-## 2. What a street is made of (`surface.ts`)
-A carriageway a hand higher in its middle than at its edge, a gutter of flat stones, a kerb of single stones, a raised pavement of slabs laid along the kerb. Where two streets meet, the kerbs go round the corner in one bow, a band of slabs leads across, and where a lane or a yard comes out the kerb is low enough for a cart. Feet and pictures ask the same function, so one walks on what one sees.
+If a picture looks like a suburb, one of these has been forgotten: even plots, houses set back behind something pretty, streets of
+one width, lamps at even distances.
 
-Nothing ever stands on a carriageway or in the way on a pavement. Lamps stand at the kerb, now on this side and now on the other, always the same way apart.
+## A village (stages 3 and 4)
 
-## 3. The market place (`market.ts`)
-Beside the main street, not in it: where that is straightest and the ground most level. It has a paving of its own (fields of small stones between bands of slabs, a border along the houses), and an order: what the town is proud of stands towards the street in a ring of stone; stalls stand back to back in rows with an aisle between them; trees grow out of stone rings in the corners with benches round them; the well is where the houses are. Posts keep the carts out. Hall, inn, store and storehouse have the plots round it.
+- **The green.** Open ground of no particular shape beside the main lane. On it lies what everybody needs and nobody owns: a
+  pond, a well or a fire, the bread oven, the stocks, the great tree with benches under it, the pinfold for whoever's cow has been
+  in the corn, a board for news. Paths cross it where it is shortest.
+- **Lanes** of earth, three to four and a half metres wide, with two ruts, stones that come up every winter and puddles in the
+  hollows. The one or two roads that pass, and up to four lanes that leave them for the fields and end there.
+- **Farms in clusters.** Two, three or four side by side where the first brothers settled, then a gap that belongs to everybody, then
+  the next ones. A farm is a *toft*: house, byre and what else there is round a yard of mud with a dung heap, a woodpile, a cart,
+  hens. It stands to the lane in one of three ways (gable to the lane; eaves to the lane; set back at an angle behind its yard),
+  never the same way as its neighbour. By the door a few cabbages and herbs behind a hurdle.
+- **The croft** behind it: long narrow strips from the yard to the end of the plot, beans, cabbages, corn, fruit trees, a pig.
+- **Hurdles, dry stone, thorn hedges** between them, with holes where nobody has got round to it.
+- **The open field.** Outside lie the furlongs, each of them five to eight strips, forty to sixty metres long, bent because an ox team
+  needs room to turn, ploughed up into ridges, and beside each other whatever does not ripen at the same time.
+- **The lord's farm**: a hall and a tithe barn inside a wall of their own, with a dovecote.
 
-## 4. Plots (`plots.ts`)
-- Along every side of every street the ground is cut into plots, front to the pavement, as deep as half the block; neighbours share one fence.
-- Those whose place matters choose first: the hall and the inn at the market, the smith on the way in, the stables and the watch by the gate, the chapel in a side street where there is room for the dead. Then houses, narrow ones on the main street, wide ones further out.
-- What is left over between two gardens goes to whoever can reach it. What nobody can reach grows trees and bushes. A plot in which nobody lives yet is an orchard, beds in rows, or hay.
+## A market town (stage 5)
 
-## 5. What stands on a plot (`furnish.ts`)
-- **On the main street** houses stand wall to wall, front parallel to the street, one step from the pavement; over the alley between two of them an arch, or a gate to the yard.
-- **Further out** a house stands back behind a wall or a hedge with a gate, a path of slabs to the door, flowers under the windows, sometimes a tree.
-- **Behind the house** comes the yard (rain barrel, wood, a bench), and behind the yard the garden, on both sides of a path: beds, beans, fruit trees, hens, a sty, a shed, washing, herbs, cold frames, pears along the wall. Every household has a different choice of them, first of all what feeds it.
-- **A trade** has a yard with what the trade is done with: the smith's anvil and coal, a paddock behind the stables, straw men behind the armoury, graves and yews round the chapel.
-- Every house stands on a foundation that takes up the slope, never lower than the pavement, with steps where the door ends up above the street.
-- A sign hangs only where somebody sells. Most doors are shut; open are the inn, the shops, whoever teaches something, and the places a tale leads to.
+- **The green has become the market**: not a square beside the street but the street itself, opening like a wedge, because the
+  houses have come as close as the carts would let them. At the wide end the hall on its stone piers with the scales under it, in the
+  middle the cross, where it is narrow the stalls in one row, so that everybody has to come past.
+- **The front is what costs money.** Plots are five to six metres wide and up to forty-five deep. Houses stand wall to wall with the
+  gable to the street, two or three storeys, each a little further out than the one below. No house stands beside one like it, none
+  stands quite in line, and every third or fourth has a covered passage to the yards.
+- **Behind the front**: a yard with a workshop, a byre, wood and whatever the trade leaves lying about; then the garden in strips;
+  then a wall, a gate, and the back lane, so that the dung need not go through the house. Beside the mouth of a side street plots
+  are short, or nobody could live in it.
+- **Streets** are three to six metres wide, crooked, cobbled from wall to wall, and fall towards one gutter in the middle. Towards
+  the houses the stones get fewer. The back lanes are earth, and along them stands only a cottage here and there.
+- **Light** is where strangers come after dark: at the inn, the hall, the church, the gate. Oil costs money.
+- **The wall** goes from back yard to back yard and is not much larger than the town. Inside it, along the edge, are orchards and
+  bushes; outside it the open field begins again.
 
-## 6. Wall and gates, and what lies outside
-The wall goes round whatever stands there at that time, straight from one back fence to the next, with a gate wherever a main street goes through, a signpost and the watch beside it. Beyond the gate the street is the road it was before. Outside lie the fields side by side, and the mill where the wind is.
+## A city (stages 6 and 7)
 
-## 7. How a town grows
-The plan is drawn once, for the largest the place may ever become, and says of every street and every plot from which stage on it is there. So a later stage always contains the earlier one: houses stay where they are and get better, tracks become streets, gaps fill up.
+The same rules with more behind them: a second and third row of streets, a larger market, a stone wall. Only here do the great
+streets have a kerb and a raised footway. (To do: several cores that have grown into one another, squares, a second wall.)
 
-| stage | streets | houses |
-|---|---|---|
-| 1, 2 camp | one track, a fire | tents |
-| 3 hamlet | one road, trodden | up to 9 cottages with large gardens |
-| 4 village | gravel on the main street, the first lanes, a green with a well | up to 24 |
-| 5 town | paving, kerbs, pavements, a market place, the first streets behind; a wall | up to 62, wall to wall on the main street |
-| 6 city | a second row of streets, lanes paved as well | up to 150 |
-| 7 metropolis | a third row | as many as there are plots |
+## Growing
 
-## 8. What has to be true (`check.ts`)
-Of a hundred towns nobody has ever seen, on made-up hills and lakes, and of every town in the game: nothing on carriageway or pavement but what belongs there; every door and every gate can be reached on foot from the market place; no house in another, no tree through a roof, nothing in a wall; no plot with nothing on it; no house on a cliff or in the water; no street that leads nowhere. `packages/shared/test/town.test.ts`.
+- Streets and plots are laid out once for the largest size a place may ever reach (`most`), and every plot and every street knows the
+  stage at which it comes (`from`). So a town of stage 5 contains the village it was: the lanes stay where they were, and nothing
+  that somebody has built is ever moved.
+- The nearest to the middle comes first. Ground nobody lives on yet, next to somebody's house, is an orchard or a piece of corn.
 
-## Changing something
-A rule changes all towns at once, and that is the point. After changing one: raise `TOWN_VERSION` in `realm/bake.ts`, run `npx tsx scripts/realm/bake.ts`, look at Wethercross and at one steep town, run the test. A new thing for gardens or streets needs a footprint in `town/kinds.ts`, a model in `client/src/render/env/kit/town/bits.ts`, and a line in `furnish.ts` that says who has one.
+## What must always be true
+
+`faultsOf(town, land)` in `check.ts` asks, and `test/town.test.ts` asks it over random land and over the towns of the realm:
+
+- Nothing stands or grows where people walk and drive.
+- From the market one comes on foot to every door and to every gate.
+- No house stands in another, in the water or on a cliff; nothing stands in a house.
+- No plot has been forgotten: something is done with every piece of ground.
+- Every street comes out somewhere: on another street, on the market, or in the fields.
+
+## Which house is open
+
+Inn, shops, smithy, hall, church and whatever a quest needs are open. The others are shut. A house carries a sign only if somebody
+sells something in it; the one kind with a counter let down into the street stands on the market and nowhere else.
+
+## Where to change what
+
+| What | Where |
+| --- | --- |
+| Roads that come in, lanes, green and market place | `streets.ts` |
+| How wide a plot is, how deep, who stands where | `plots.ts` (`TOWN`, `LAND`, `NEEDS`) |
+| What stands on a plot: farm, town house, lord's farm, churchyard, trades | `furnish.ts` |
+| What stands on the green and on the market | `market.ts` |
+| Landing place, lamps, open field, trees in the gaps | `town.ts` |
+| What the ground is made of and how high one stands on it | `surface.ts`; how it is drawn: `client/render/env/continent/paving.ts` |
+| Which hub of the realm is built this way | `realm/builtTown.ts` (`READY`); then raise `TOWN_VERSION` in `bake.ts` and bake the country |

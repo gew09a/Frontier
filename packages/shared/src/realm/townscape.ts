@@ -204,7 +204,7 @@ const byCell = new Map<number, Square[]>();
 /** Which towns reach into which squares. Laying one out waits until somebody comes near. */
 export function openTownscapes(): void {
   byCell.clear();
-  for (const b of BOOKS) { const plan = planOf(b.id); if (!plan) continue; for (const [id, place] of plan.places) { const { hub } = place; if (!hub) continue; const r = hub.r + 14; for (let x = Math.floor((hub.square.x - r) / CELL_M); x <= Math.floor((hub.square.x + r) / CELL_M); x++) for (let z = Math.floor((hub.square.z - r) / CELL_M); z <= Math.floor((hub.square.z + r) / CELL_M); z++) { const k = cellKey(x, z), l = byCell.get(k); if (l) l.push({ plan, id, place }); else byCell.set(k, [{ plan, id, place }]); } } }
+  for (const b of BOOKS) { const plan = planOf(b.id); if (!plan) continue; for (const [id, place] of plan.places) { const { hub } = place; if (!hub) continue; const r = (hub.far ?? hub.r) + 14; for (let x = Math.floor((hub.square.x - r) / CELL_M); x <= Math.floor((hub.square.x + r) / CELL_M); x++) for (let z = Math.floor((hub.square.z - r) / CELL_M); z <= Math.floor((hub.square.z + r) / CELL_M); z++) { const k = cellKey(x, z), l = byCell.get(k); if (l) l.push({ plan, id, place }); else byCell.set(k, [{ plan, id, place }]); } } }
 }
 /** One errand for each town, for whoever has a quiet moment before anybody comes: laying one out takes some hundredths of a second. */
 export const townsToLay = (): (() => void)[] => [...new Map([...byCell.values()].flat().map((t) => [t.id, t])).values()].map((t) => () => { townscapeOf(t.plan, t.id, t.place); });
