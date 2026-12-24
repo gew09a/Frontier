@@ -15,7 +15,7 @@ export function palisade(v: number, d: Detail): Prop {
   const r = mulberry32(v + 60), n = d ? 5 : 11, W = 5, out: Poly[] = [];
   for (let i = 0; i < n; i++) {
     const w = W / n, H = 3.1 + (r() - 0.5) * 0.55, k = (w / 2) * 1.12;
-    out.push(xf(loft([{ y: -0.4, r: k }, { y: H - 0.45, r: k * 0.94 }, { y: H, r: 0.02 }], { n: d ? 4 : 6 }), { p: [-W / 2 + (i + 0.5) * w, 0, (r() - 0.5) * 0.1], r: [(r() - 0.5) * 0.05, r() * 3, (r() - 0.5) * 0.05] }));
+    out.push(xf(loft([{ y: -0.4, r: k }, { y: H - 0.45, r: k * 0.94 }, { y: H, r: 0.02 }], { n: d ? 4 : 6, capBot: false, straight: true }), { p: [-W / 2 + (i + 0.5) * w, 0, (r() - 0.5) * 0.1], r: [(r() - 0.5) * 0.05, r() * 3, (r() - 0.5) * 0.05] }));
   }
   const prop: Prop = [part(join(...out), { ...plank, c: (f) => (f.y > 2.75 ? '#7e6546' : f.g % 5 ? PAL.wood : '#48372a'), fade: [0, 1.4, 0.72] })];
   if (!d) prop.push(part(join(...[0.9, 2.05].map((y) => xf(block(W, 0.19, 0.14), { p: [0, y, -0.28] })), xf(block(W, 0.16, 0.7, { bev: 0.03 }), { p: [0, 1.35, -0.6] }), ...[-1.6, 1.6].map((x) => xf(block(0.14, 1.5, 0.14), { p: [x, 0.6, -0.75], r: [-0.45, 0, 0] }))), timber));
@@ -25,10 +25,10 @@ export function palisade(v: number, d: Detail): Prop {
 /** Two log towers and a fighting deck over a 5.2 m opening. */
 export function palisadeGate(_v: number, d: Detail): Prop {
   const out: Prop = [], posts: Poly[] = [];
-  for (const s of [-1, 1]) for (const x of d ? [3.1] : [2.78, 3.4]) for (const z of [-0.42, 0.42]) posts.push(xf(loft([{ y: -0.4, r: 0.24 }, { y: 5.6, r: 0.2 }, { y: 6.1, r: 0.03 }], { n: 6 }), { p: [s * x, 0, z] }));
+  for (const s of [-1, 1]) for (const x of d ? [3.1] : [2.78, 3.4]) for (const z of [-0.42, 0.42]) posts.push(xf(loft([{ y: -0.4, r: 0.24 }, { y: 5.6, r: 0.2 }, { y: 6.1, r: 0.03 }], { n: 6, capBot: false, straight: true }), { p: [s * x, 0, z] }));
   posts.push(xf(block(7.4, 0.34, 0.34), { p: [0, 3.75, 0.42] }), xf(block(7.4, 0.34, 0.34), { p: [0, 3.75, -0.42] }));
   out.push(part(join(...posts), { ...timber, c: PAL.wood }));
-  out.push(part(xf(block(6.9, 0.2, 1.3), { p: [0, 4.0, 0] }), timber), part(join(...Array.from({ length: d ? 3 : 9 }, (_, i) => xf(loft([{ y: 0, r: 0.2 }, { y: 1.0, r: 0.17 }, { y: 1.3, r: 0.02 }], { n: 5 }), { p: [-2.4 + i * (4.8 / (d ? 2 : 8)), 4.05, 0.5] }))), plank));
+  out.push(part(xf(block(6.9, 0.2, 1.3), { p: [0, 4.0, 0] }), timber), part(join(...Array.from({ length: d ? 3 : 9 }, (_, i) => xf(loft([{ y: 0, r: 0.2 }, { y: 1.0, r: 0.17 }, { y: 1.3, r: 0.02 }], { n: 5, capBot: false, straight: true }), { p: [-2.4 + i * (4.8 / (d ? 2 : 8)), 4.05, 0.5] }))), plank));
   out.push(...pennant([-3.1, 5.4, 0], 2.6, 1.5, PAL.teal, d), ...pennant([3.1, 5.4, 0], 2.6, 1.5, PAL.crimson, d));
   if (d) return out;
   // Doors stand open against the posts, well clear of the road.
