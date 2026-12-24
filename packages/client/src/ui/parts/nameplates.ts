@@ -27,6 +27,9 @@ const MARKS = 3;
 interface Plate extends PlateBox {
   el: HTMLElement;
   owner: number;
+  /** Seconds since it was last looked at, and whether its speech was up then. */
+  debt: number;
+  speaking: boolean;
   seen: number;
   /** Displacement actually drawn; eases toward `lift` so stacks slide instead of snapping. */
   drawn: number;
@@ -112,7 +115,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     let traded = '';
     const cast = createEnemyCast(el, 'ec--plate');
     const p: Plate = {
-      el, owner: -1, seen: 0, drawn: 0, said: '', sells: '', isSmall: false, x: 0, y: 0, w: 0, h: 0, foot: 0, pinned: false, lift: 0,
+      el, owner: -1, seen: 0, debt: 0, speaking: false, drawn: 0, said: '', sells: '', isSmall: false, x: 0, y: 0, w: 0, h: 0, foot: 0, pinned: false, lift: 0,
       place: placeOf(el), alpha: styleOf(el, 'opacity'),
       name: textOf(name), level: numberOf(level, String), hpText: numberOf(hpText, amount), gauge, cast,
       kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'), con: oneOf(level, 'con-'),
@@ -132,7 +135,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
   const take = (e: ClientEntity): Plate => {
     const p = free.pop() ?? make();
     p.owner = e.id;
-    p.drawn = 0;
+    p.drawn = p.debt = 0;
     p.said = p.sells = '';
     p.speech.until = 0; p.speech.shown(false);
     p.gauge.snap(e.maxHp > 0 ? e.hp / e.maxHp : 0);
@@ -279,9 +282,14 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;
           const x = at.x / ui.scale, y = at.y / ui.scale;
           if (x < -90 || x > ui.w + 90 || y < -20 || y > ui.h + 60) continue;
-          const p = live.get(e.id) ?? take(e);
+          const known = live.get(e.id), p = known ?? take(e);
           p.seen = frame;
-          dress(p, e, dt, srv, now, dist, x > bulk.l && x < bulk.r && y > bulk.t && y < bulk.b || bulk.r > 0 && y < BAR_Y && Math.abs(x - ui.w / 2) < BAR_X);
+          // Where a plate is changes in every picture, what is on it hardly ever: whoever is not in the middle of something is looked at in every fourth.
+          p.debt += dt;
+          if (!known || isTarget || state.hoverId === e.id || e.state === 'combat' || e.cast || p.speech.until > now || p.speaking || (frame + e.id) % 4 === 0) {
+            dress(p, e, p.debt, srv, now, dist, x > bulk.l && x < bulk.r && y > bulk.t && y < bulk.b || bulk.r > 0 && y < BAR_Y && Math.abs(x - ui.w / 2) < BAR_X);
+            p.debt = 0; p.speaking = p.speech.until > now;
+          }
           p.x = x;
           // A target whose head is above the screen edge keeps its plate in view.
           p.y = Math.max(y, isTarget ? 74 : 40);

@@ -31,11 +31,36 @@ function stamp(m: Uint8Array, n: number, cell: number, x0: number, z0: number, s
   }
 }
 
+/** The rows of one yard. A function of its own: these are the million dots of the picture, and inside a generator every single number would be made anew for the garbage. */
+function tread(back: Uint8Array, y: Yard, x0: number, z0: number, c0: number, c1: number, r0: number, r1: number): void {
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    const x = x0 + (c + 0.5) * NEAR_CELL, z = z0 + (r + 0.5) * NEAR_CELL, dx = x - y.x, dz = z - y.z, d = Math.sqrt(dx * dx + dz * dz), i = (r * NEAR_N + c) * 4;
+    const rag = ((noise2(x * 0.14, z * 0.14) - 0.5) * 7 + (noise2(x * 0.45, z * 0.45) - 0.5) * 2) * Math.min(1, y.r / 10), on = smoothstep(2.5, -2.5, d - y.r + rag);
+    if (on * 255 > back[i + 1]!) back[i + 1] = on * 255;
+    if (on > 0.02) back[i + 2] = Math.max(back[i + 2]!, 255 * y.grade);
+  }
+}
+function shine(back: Uint8Array, l: Lamp, x0: number, z0: number): void {
+  const c0 = Math.max(0, Math.floor((l.x - l.r - x0) / NEAR_CELL)), c1 = Math.min(NEAR_N - 1, Math.ceil((l.x + l.r - x0) / NEAR_CELL)), r0 = Math.max(0, Math.floor((l.z - l.r - z0) / NEAR_CELL)), r1 = Math.min(NEAR_N - 1, Math.ceil((l.z + l.r - z0) / NEAR_CELL));
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const dx = x0 + (c + 0.5) * NEAR_CELL - l.x, dz = z0 + (r + 0.5) * NEAR_CELL - l.z, d = Math.sqrt(dx * dx + dz * dz) / l.r, i = (r * NEAR_N + c) * 4 + 3; if (d < 1) back[i] = Math.max(back[i]!, 255 * (1 - d) * (1 - d * 0.4)); }
+}
+/** Yards and lamps reach this much further than their radius. */
+const YARD_RAG = 9;
+const touches = (o: { x: number; z: number; r: number }, more: number, x0: number, z0: number): boolean => o.x + o.r + more >= x0 && o.x - o.r - more <= x0 + NEAR_M && o.z + o.r + more >= z0 && o.z - o.r - more <= z0 + NEAR_M;
+/**
+ * What of it shows in a picture with this corner. Whenever a house is finished somewhere, all the yards of the land are handed over
+ * again; as long as none of them is new HERE the picture stays as it is. Drawn anew every time, that went on for a minute after every arrival.
+ */
+export const showing = <T extends { x: number; z: number; r: number }>(all: readonly T[], more: number, x0: number, z0: number): T[] => all.filter((o) => touches(o, more, x0, z0));
+export const alike = (a: readonly { x: number; z: number; r: number }[], b: readonly { x: number; z: number; r: number }[]): boolean => a.length === b.length && a.every((q, i) => q === b[i] || (q.x === b[i]!.x && q.z === b[i]!.z && q.r === b[i]!.r && (q as Partial<Yard>).grade === (b[i] as Partial<Yard>).grade));
+/** New yards come one house at a time: wait until it has been quiet for so long, but never longer than that. */
+const QUIET_MS = 600, PATIENCE_MS = 4000;
+
 export interface Ways {
   /** Around the player. Cheap until he has gone far enough. */
   update(x: number, z: number): void;
   /** Work on the next near picture. True while there is something to do. */
-  work(until: number): boolean;
+  work(until: number, /** Somebody is waiting for it behind a loading screen. */ waiting?: boolean): boolean;
   /** Settled ground has changed: draw the near picture again. */
   setYards(yards: readonly Yard[]): void;
   setLamps(lamps: readonly Lamp[]): void;
@@ -53,9 +78,14 @@ export function createWays(roads: readonly RoadLine[]): Ways {
   const at = landUniforms.uNearAt.value;
   at.set(1e6, 1e6, NEAR_M, 1 / NEAR_M);
   let yards: readonly Yard[] = [], lamps: readonly Lamp[] = [], px = 1e6, pz = 1e6, job: Steps<{ x0: number; z0: number }> | null = null, stale = true;
+  /** Since when it is out of date, and since when nothing more has come. What the picture was made with, and where its corner is. */
+  let since = 0, last = 0, drawnYards: readonly Yard[] = [], drawnLamps: readonly Lamp[] = [];
+  const corner = { x: 1e6, z: 1e6 };
+  const outdated = (): void => { const now = performance.now(); if (!stale) since = now; stale = true; last = now; };
 
   function* draw(cx: number, cz: number): Steps<{ x0: number; z0: number }> {
     const x0 = Math.round((cx - NEAR_M / 2) / NEAR_CELL) * NEAR_CELL, z0 = Math.round((cz - NEAR_M / 2) / NEAR_CELL) * NEAR_CELL, x1 = x0 + NEAR_M, z1 = z0 + NEAR_M;
+    corner.x = x0; corner.z = z0; drawnYards = showing(yards, YARD_RAG, x0, z0); drawnLamps = showing(lamps, 0, x0, z0);
     back.fill(0);
     yield 0;
     let n = 0;
@@ -65,40 +95,33 @@ export function createWays(roads: readonly RoadLine[]): Ways {
       stamp(back, NEAR_N, NEAR_CELL, x0, z0, 4, a, b, r.half, r.paved);
       if (++n % 6 === 0) yield 0.4;
     }
-    for (const y of yards) {
-      const q = y.r + 9;
-      if (y.x + q < x0 || y.x - q > x1 || y.z + q < z0 || y.z - q > z1) continue;
-      const c0 = Math.max(0, Math.floor((y.x - q - x0) / NEAR_CELL)), c1 = Math.min(NEAR_N - 1, Math.ceil((y.x + q - x0) / NEAR_CELL)), r0 = Math.max(0, Math.floor((y.z - q - z0) / NEAR_CELL)), r1 = Math.min(NEAR_N - 1, Math.ceil((y.z + q - z0) / NEAR_CELL));
-      for (let r = r0; r <= r1; r++) {
-        for (let c = c0; c <= c1; c++) {
-          const x = x0 + (c + 0.5) * NEAR_CELL, z = z0 + (r + 0.5) * NEAR_CELL, dx = x - y.x, dz = z - y.z, d = Math.sqrt(dx * dx + dz * dz), i = (r * NEAR_N + c) * 4;
-          const rag = ((noise2(x * 0.14, z * 0.14) - 0.5) * 7 + (noise2(x * 0.45, z * 0.45) - 0.5) * 2) * Math.min(1, y.r / 10), on = smoothstep(2.5, -2.5, d - y.r + rag);
-          if (on * 255 > back[i + 1]!) back[i + 1] = on * 255;
-          if (on > 0.02) back[i + 2] = Math.max(back[i + 2]!, 255 * y.grade);
-        }
-        if (r % 24 === 0) yield 0.7;
-      }
+    for (const y of drawnYards) {
+      const q = y.r + YARD_RAG, c0 = Math.max(0, Math.floor((y.x - q - x0) / NEAR_CELL)), c1 = Math.min(NEAR_N - 1, Math.ceil((y.x + q - x0) / NEAR_CELL)), r0 = Math.max(0, Math.floor((y.z - q - z0) / NEAR_CELL)), r1 = Math.min(NEAR_N - 1, Math.ceil((y.z + q - z0) / NEAR_CELL));
+      for (let r = r0; r <= r1; r += 24) { tread(back, y, x0, z0, c0, c1, r, Math.min(r1, r + 23)); yield 0.7; }
     }
-    for (const l of lamps) {
-      if (l.x + l.r < x0 || l.x - l.r > x1 || l.z + l.r < z0 || l.z - l.r > z1) continue;
-      const c0 = Math.max(0, Math.floor((l.x - l.r - x0) / NEAR_CELL)), c1 = Math.min(NEAR_N - 1, Math.ceil((l.x + l.r - x0) / NEAR_CELL)), r0 = Math.max(0, Math.floor((l.z - l.r - z0) / NEAR_CELL)), r1 = Math.min(NEAR_N - 1, Math.ceil((l.z + l.r - z0) / NEAR_CELL));
-      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const dx = x0 + (c + 0.5) * NEAR_CELL - l.x, dz = z0 + (r + 0.5) * NEAR_CELL - l.z, d = Math.sqrt(dx * dx + dz * dz) / l.r, i = (r * NEAR_N + c) * 4 + 3; if (d < 1) back[i] = Math.max(back[i]!, 255 * (1 - d) * (1 - d * 0.4)); }
-    }
+    for (const l of drawnLamps) shine(back, l, x0, z0);
     return { x0, z0 };
   }
 
+  const begin = (): void => { job = draw(px, pz); stale = false; };
   return {
-    update(x, z) { px = x; pz = z; if (!job && (stale || Math.abs(at.x + NEAR_M / 2 - x) > SHIFT || Math.abs(at.y + NEAR_M / 2 - z) > SHIFT)) { job = draw(x, z); stale = false; } },
-    work(until) {
+    update(x, z) {
+      px = x; pz = z;
+      if (job) return;
+      const now = performance.now();
+      if (Math.abs(at.x + NEAR_M / 2 - x) > SHIFT || Math.abs(at.y + NEAR_M / 2 - z) > SHIFT || (stale && (now - last > QUIET_MS || now - since > PATIENCE_MS))) begin();
+    },
+    work(until, waiting = false) {
+      if (waiting && stale && !job && px < 1e5) begin();
       while (job) {
         const s = job.next();
-        if (s.done) { near.set(back); nearT.needsUpdate = true; at.set(s.value.x0, s.value.z0, NEAR_M, 1 / NEAR_M); job = null; this.update(px, pz); }
+        if (s.done) { near.set(back); nearT.needsUpdate = true; at.set(s.value.x0, s.value.z0, NEAR_M, 1 / NEAR_M); job = null; this.update(px, pz); if (waiting && stale && !job) begin(); }
         if (performance.now() > until) return true;
       }
       return false;
     },
-    setYards(y) { yards = y; stale = true; if (px < 1e5) this.update(px, pz); },
-    setLamps(l) { const same = l.length === lamps.length && l.every((q, i) => q.x === lamps[i]!.x && q.z === lamps[i]!.z); if (same) return; lamps = l; stale = true; if (px < 1e5) this.update(px, pz); },
+    setYards(y) { yards = y; if (!alike(drawnYards, showing(y, YARD_RAG, corner.x, corner.z))) outdated(); },
+    setLamps(l) { lamps = l; if (!alike(drawnLamps, showing(l, 0, corner.x, corner.z))) outdated(); },
     dispose() { farT.dispose(); nearT.dispose(); landUniforms.uFar.value = landUniforms.uNear.value = null; },
   };
 }

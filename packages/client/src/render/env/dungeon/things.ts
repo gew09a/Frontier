@@ -3,6 +3,7 @@ import type { DungeonDef, DungeonGround, PropDef } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { propGeometry } from '../kit/prop.ts';
 import type { LightAt } from './light.ts';
+import { QuickBatch } from '../quickBatch.ts';
 import { thingMaterial } from './material.ts';
 import type { Piece, Where } from './pieces/common.ts';
 import { PIECES } from './pieces/index.ts';
@@ -61,8 +62,8 @@ export function* thingSteps(def: DungeonDef, g: DungeonGround, roofs: readonly R
     if (piece.bake || !list.some((o) => o.key === key)) { verts += geo.getAttribute('position').count; index += geo.index!.count; }
     list.push({ q, piece, geo, key, m, room, h: geo.boundingBox!.max.y * s });
   }
-  const mesh = new THREE.BatchedMesh(list.length, verts, index, thingMaterial()), items: Item[] = [], shared = new Map<string, number>();
-  mesh.name = 'things'; mesh.sortObjects = false; mesh.frustumCulled = false; mesh.receiveShadow = true;
+  const mesh = new QuickBatch(list.length, verts, index, thingMaterial()), items: Item[] = [], shared = new Map<string, number>();
+  mesh.name = 'things'; mesh.receiveShadow = true;
   let work = 0;
   for (const [i, o] of list.entries()) {
     let gid: number;

@@ -4,6 +4,7 @@ import { structureDepthMaterial, toonBatchMaterial } from '../../materials/index
 import type { Item } from '../frontier/batch.ts';
 import { propGeometrySliced } from '../kit/prop.ts';
 import { KIT, type KitId } from '../kit/structures.ts';
+import { QuickBatch } from '../quickBatch.ts';
 
 /**
  * Everything one can walk up to: trees, rocks, houses, barrels. One batch per kind, made when the
@@ -82,8 +83,8 @@ export function createModels(): Models {
     let verts = 0, idx = 0;
     for (const g of [...near, ...far]) { verts += g.getAttribute('position').count; idx += g.index!.count; }
     b.room = Math.max(24, b.items.size + 16); b.vertices = verts;
-    const mesh = new THREE.BatchedMesh(b.room, verts, idx, toonBatchMaterial());
-    mesh.name = `things-${b.kind}`; mesh.customDepthMaterial = structureDepthMaterial(); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.sortObjects = false;
+    const mesh = new QuickBatch(b.room, verts, idx, toonBatchMaterial());
+    mesh.name = `things-${b.kind}`; mesh.customDepthMaterial = structureDepthMaterial(); mesh.castShadow = mesh.receiveShadow = true;
     yield 0;
     for (const g of near) { b.near.push(mesh.addGeometry(g)); g.dispose(); yield 0; }
     for (const g of far) { b.far.push(mesh.addGeometry(g)); g.dispose(); yield 0; }

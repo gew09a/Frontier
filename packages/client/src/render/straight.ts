@@ -1,0 +1,27 @@
+import * as THREE from 'three';
+
+/** What this needs of the renderer, and no more: a test can stand in for it. */
+export interface Card {
+  readonly properties: { get(o: object): unknown };
+  readonly state: { bindTexture(type: number, tex: WebGLTexture): void; pixelStorei(name: number, value: number | boolean): void };
+  getContext(): WebGL2RenderingContext | WebGLRenderingContext;
+}
+
+/**
+ * Numbers that change in every frame, straight into a texture the card already has: some rows of it, not all. The renderer's usual
+ * way looks up every property of a texture again, builds a key out of them, sets all of its parameters and sends the whole of it;
+ * for the bones of fifty people and the lists of a hundred batches that cost more than drawing them.
+ *
+ * False: the card does not have it, because it was never drawn before or because it has forgotten everything. Then it has to go the
+ * usual way (`needsUpdate`), with all the numbers there are by now.
+ */
+export function sendRows(card: Card, texture: THREE.DataTexture, first: number, rows: number): boolean {
+  const tex = (card.properties.get(texture) as { __webglTexture?: WebGLTexture }).__webglTexture;
+  if (!tex) return false;
+  const gl = card.getContext() as WebGL2RenderingContext, { state } = card, { width, data } = texture.image as unknown as { width: number; data: Float32Array | Uint32Array }, bones = texture.format === THREE.RGBAFormat;
+  state.bindTexture(gl.TEXTURE_2D, tex);
+  // The renderer remembers these, too, so asking for what is already set costs nothing.
+  state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); state.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); state.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, first, width, rows, bones ? gl.RGBA : gl.RED_INTEGER, bones ? gl.FLOAT : gl.UNSIGNED_INT, data, first * width * (bones ? 4 : 1));
+  return true;
+}

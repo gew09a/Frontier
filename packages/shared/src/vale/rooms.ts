@@ -104,10 +104,11 @@ export function within(s: Structure, x: number, z: number): [number, number] {
   const c = Math.cos(s.yaw), n = Math.sin(s.yaw), dx = x - s.x, dz = z - s.z, k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s;
   return [(dx * c - dz * n) / k / wide(s), (dx * n + dz * c) / k];
 }
-/** Is this on the floor of the room? `spare`: that much further out counts, too. */
+/** Is this on the floor of the room? `spare`: that much further out counts, too. Asked hundreds of times a frame, so nothing is made on the way. */
 export function onFloor(s: Structure, r: Room, x: number, z: number, spare = 0): boolean {
-  const [u, v] = within(s, x, z), k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s;
-  return r.floor.some(([x0, x1, z0, z1]) => u > x0 - spare / k && u < x1 + spare / k && v > z0 - spare / k && v < z1 + spare / k);
+  const box = FOOTPRINTS[s.kind].k === 'box', k = box ? 1 : s.s, c = Math.cos(s.yaw), n = Math.sin(s.yaw), dx = x - s.x, dz = z - s.z, u = (dx * c - dz * n) / k / (box ? s.s : 1), v = (dx * n + dz * c) / k, q = spare / k;
+  for (let i = 0; i < r.floor.length; i++) { const f = r.floor[i]!; if (u > f[0] - q && u < f[1] + q && v > f[2] - q && v < f[3] + q) return true; }
+  return false;
 }
 /** Walls and furniture. All of them know the house they belong to, so that whatever hides somebody opens as one. */
 export function roomColliders(s: Structure, r: Room): Collider[] {

@@ -140,12 +140,16 @@ export function createSkyline(height: (x: number, z: number) => number): Skyline
   g.setAttribute('aFoot', foot); g.setAttribute('aForm', form); g.setAttribute('aMore', more); g.instanceCount = 0;
   const uniforms = { uTime: worldUniforms.uTime, uHaze: worldUniforms.uHaze, uHazeSun: worldUniforms.uHazeSun, uHazeDir: worldUniforms.uHazeDir, uNight: lightUniforms.uNight, uSunDir: lightUniforms.uSunDir, uLight: { value: new THREE.Color() }, uShade: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uRidge: { value: new Float32Array(RAYS).fill(-1) }, uAim: { value: new THREE.Vector2(0, 0.5) } };
   /** How steep one has to look in one direction to look over the land. One of them in every picture; all when somebody was put somewhere. */
-  let ray = 0; const stood = new THREE.Vector3(1e9, 0, 0), aim = (i: number): number => uniforms.uAim.value.x + ((i / (RAYS - 1)) * 2 - 1) * uniforms.uAim.value.y;
+  let ray = 0, left = 0; const stood = new THREE.Vector3(1e9, 0, 0), looked = new THREE.Vector3(1e9, 0, 0), aim = (i: number): number => uniforms.uAim.value.x + ((i / (RAYS - 1)) * 2 - 1) * uniforms.uAim.value.y;
   const ridge = (i: number, eye: THREE.Vector3, far: number): void => { const a = aim(i), sx = Math.sin(a), sz = Math.cos(a); let m = -1; for (let d = 90; d < far; d += STEP_M) m = Math.max(m, (height(eye.x + sx * d, eye.z + sz * d) - eye.y) / d); uniforms.uRidge.value[i] = m; };
   const watch = (eye: THREE.Vector3, x: number, z: number): void => {
     const far = Math.hypot(x - eye.x, z - eye.z), jump = eye.distanceToSquared(stood) > 160 * 160, wide = Math.min(1.4, 2600 / Math.max(far, 1)), to = Math.atan2(x - eye.x, z - eye.z);
     // The directions themselves stay put while one walks: a ridge belongs to where it was looked for.
-    if (jump || Math.abs(Math.atan2(Math.sin(to - uniforms.uAim.value.x), Math.cos(to - uniforms.uAim.value.x))) > wide * 0.12) { uniforms.uAim.value.set(to, wide); for (let i = 0; i < RAYS; i++) ridge(i, eye, far - 120); stood.copy(eye); } else { ray = (ray + 1) % RAYS; ridge(ray, eye, far - 120); if (ray === 0) stood.copy(eye); }
+    if (jump || Math.abs(Math.atan2(Math.sin(to - uniforms.uAim.value.x), Math.cos(to - uniforms.uAim.value.x))) > wide * 0.12) { uniforms.uAim.value.set(to, wide); for (let i = 0; i < RAYS; i++) ridge(i, eye, far - 120); stood.copy(eye); left = 0; } else if (left > 0 || eye.distanceToSquared(looked) > 1.5) {
+      // Whoever stands still has seen in every direction after one round.
+      if (left === 0) { left = RAYS; looked.copy(eye); }
+      left--; ray = (ray + 1) % RAYS; ridge(ray, eye, far - 120); if (ray === 0) stood.copy(eye);
+    }
   };
   // Colours are already multiplied by how much of them there is: so smoke covers and light adds, in the same draw call.
   const material = new THREE.ShaderMaterial({ name: 'continent-skyline', vertexShader: VERT, fragmentShader: FRAG, uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
