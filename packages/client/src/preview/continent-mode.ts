@@ -12,11 +12,12 @@ import type { EnvModeContext } from './env-mode.ts';
 import { placeCity } from './city-mode.ts';
 import { placeHold } from './hold-look.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
+import { aroundUniforms } from '../render/materials/contact.ts';
 import { simulate, spawnUnit } from './simulate.ts';
 
 /**
  * The continent, seen as in the game or from the air.
- *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…[&off=8,16,25]][&land=practice][&alone=1][&detail=112][&slow=1][&low=1]
+ *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…[&off=8,16,25][&alike=1]][&land=practice][&alone=1][&detail=112][&slow=1][&low=1]
  * &city=<x>,<z>,<stage>: a settlement, and the view relative to its square; see city-mode.ts
  * &hold=<kind>[,free|host[,strength]]: a hold of the Host's at &at or &x=&z=, and the view relative to it; see hold-look.ts
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
@@ -71,6 +72,8 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.sky; renderer.toneMappingExposure = env.mood.exposure;
     const t2 = performance.now();
     for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
+    // As if nobody were told from the ground he stands on: to compare.
+    if (s.has('alike')) aroundUniforms.uAround.value.w = 0;
     return { x: Math.round(x), y: Math.round(y), z: Math.round(z), fetchMs: fetched, createMs: created, helped: env.labour.helped, settleMs: settled, built, updateMs: +((performance.now() - t2) / 60).toFixed(3), slots: env.terrain.stats.slots, ...env.models.stats, ...env.woods.stats, portraits: env.portraits.made, home: env.air.mix.home };
   };
   function spotIn(id: RegionId): readonly [number, number] {
