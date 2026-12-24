@@ -13,7 +13,7 @@ import { flames } from '../wreck.ts';
  * The sun does not come in here, so everything carries a little light of its own: the colour of the fire.
  */
 const quad = (a: V3, b: V3, c: V3, d: V3): Poly => ({ p: [...a, ...b, ...c, ...d], f: [0, 1, 2, 0, 2, 3], g: [0, 0] });
-const GLOW = 0.2;
+const GLOW = 0.3;
 const plaster = (c: string, h: number, glow = GLOW): Paint => ({ c, v: 0.04, top: 0, fade: [0, h * 0.7, 0.72], glow, surf: 'plaster' });
 const boards: Paint = { c: (f) => (f.g % 3 === 1 ? '#7d6042' : f.g % 5 === 2 ? '#5f4831' : '#6f553a'), v: 0.07, top: 0, glow: GLOW, surf: 'timber' };
 const beam: Paint = { c: '#4d3a29', v: 0.07, top: 0.1, glow: 0.1, surf: 'timber' };
@@ -80,7 +80,7 @@ function shelfful(x0: number, x1: number, y: number, z: number, seed: number): P
 
 /** A cottage from inside: a bed, a fire, a table with one chair too few. */
 export function cottageRoom(v: number, d: Detail): Prop {
-  const m = v === 1 ? -1 : 1, X = 2.78, Z = 2.28, out: Prop = [part(floor(-X, X, -Z, Z), boards), ...walls(X, -Z, Z, 2.72, [v === 1 ? 1.4 : -1.3, 1.4, 2.5], plaster(['#b3a585', '#a99a7c', '#b89a72'][v]!, 2.7)), ...roof(X, -Z, Z, 2.72, 1.95, d)];
+  const m = v === 1 ? -1 : 1, X = 2.78, Z = 2.28, out: Prop = [part(floor(-X, X, -Z, Z), boards), ...walls(X, -Z, Z, 2.72, [v === 1 ? 1.4 : -1.3, 1.4, 2.5], plaster(['#bfa878', '#b59d70', '#c49c68'][v]!, 2.7)), ...roof(X, -Z, Z, 2.72, 1.95, d)];
   out.push(...hearth(m * 2.42, -0.9, (-m * Math.PI) / 2, 1.5, 3.6, d));
   if (d) return out;
   const r = mulberry32(v + 31), blanket = [PAL.teal, '#7a3436', '#6d6a3a'][v]!;
@@ -97,14 +97,14 @@ export function cottageRoom(v: number, d: Detail): Prop {
 
 /** The Lark's Rest: a taproom that goes round two corners. */
 export function innRoom(_v: number, d: Detail): Prop {
-  const X0 = -5.86, X1 = 5.78, Z0 = -4.12, Z1 = 1.98, Zw = 3.96, Xw = -1.56, H = 4.5, P = plaster('#c2a878', H, 0.24), out: Prop = [];
+  const X0 = -5.86, X1 = 5.78, Z0 = -4.12, Z1 = 1.98, Zw = 3.96, Xw = -1.56, H = 4.5, P = plaster('#cfa96c', H, 0.36), out: Prop = [];
   out.push(part(join(floor(X0, X1, Z0, Z1), floor(X0, Xw, Z1, Zw)), boards));
   // Back, left all the way into the wing, wing front, wing side, front beside the wing with the door in it, right.
   out.push(part(join(wall([X0, Z0], [X1, Z0], H), wall([X0, Zw], [X0, Z0], H), wall([Xw, Zw], [X0, Zw], H), wall([Xw, Z1], [Xw, Zw], H), wall([X1, Z1], [Xw, Z1], H, [X1 - 2.4, X1 - 0.6, 2.62]), wall([X1, Z0], [X1, Z1], H)), P));
   const wain: Paint = { c: '#5a4430', v: 0.07, top: 0.1, glow: 0.12, surf: 'timber' };
   out.push(part(join(...([[[X0, Z0 + 0.03], [X1, Z0 + 0.03]], [[X0 + 0.03, Zw], [X0 + 0.03, Z0]], [[Xw, Zw - 0.03], [X0, Zw - 0.03]], [[X1 - 0.03, Z0], [X1 - 0.03, Z1]]] as const).map(([a, b]) => wall(a, b, 1.15))), wain));
   // Ceiling, and what holds it: seen from below only.
-  out.push(part(join(quad([X0, H, Z0], [X1, H, Z0], [X1, H, Z1], [X0, H, Z1]), quad([X0, H, Z1], [Xw, H, Z1], [Xw, H, Zw], [X0, H, Zw])), { c: '#7a6246', v: 0.05, top: 0, glow: 0.2, surf: 'timber' }));
+  out.push(part(join(quad([X0, H, Z0], [X1, H, Z0], [X1, H, Z1], [X0, H, Z1]), quad([X0, H, Z1], [Xw, H, Z1], [Xw, H, Zw], [X0, H, Zw])), { c: '#86643f', v: 0.05, top: 0, glow: 0.3, surf: 'timber' }));
   out.push(part(join(...[-4.4, -2.2, 2.2, 4.4].map((x) => box(x, H - 0.24, (Z0 + Z1) / 2, 0.2, 0.24, Z1 - Z0)), box(0, H - 0.4, (Z0 + Z1) / 2, 0.28, 0.4, Z1 - Z0), box((X0 + X1) / 2, H - 0.36, 0, X1 - X0, 0.28, 0.24), box((X0 + Xw) / 2, H - 0.36, Z1, Xw - X0, 0.36, 0.26), box(0, 0.05, 0, 0.34, H - 0.1, 0.34), ...[-1, 1].map((s) => xf(block(0.16, 1.3, 0.16), { p: [s * 0.44, H - 0.72, 0], r: [0, 0, s * -0.8] })), ...[[X0 + 0.1, Z0 + 0.1], [X1 - 0.1, Z0 + 0.1], [X1 - 0.1, Z1 - 0.1], [Xw - 0.1, Zw - 0.1], [X0 + 0.1, Zw - 0.1], [Xw, Z1]].map(([x, z]) => box(x!, 0, z!, 0.22, H, 0.22))), beam));
   out.push(...hearth(-5.42, -1.8, Math.PI / 2, 2.3, H - 0.1, d));
   // The bar, and everything Posy will not talk about on the wall behind it.

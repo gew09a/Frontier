@@ -82,7 +82,7 @@ const NORTH = Math.PI, EAST = Math.PI / 2, WEST = -Math.PI / 2, SOUTH = 0;
   // Cooper's Row, to the west: through the old gate, from when that was all of Larkwell; low houses, a hall for the bowmen, and the range behind it.
   house('stone_gate', -17.4, 0, EAST); house('longhouse', -33.4, -8.4, SOUTH); house('cottage', -33.4, 8.5, NORTH); house('cottage', -40.4, 8.2, NORTH);
   for (const z of [-20, -15.5, -11]) t('archery_butt', -42, z, EAST);
-  t('weapon_rack', -31, -22, SOUTH); t('pelt_rack', -37.4, -12.9, NORTH); t('barrels', -29.2, -4.6); t('crates', -37, 4.3); t('cart', -40.1, 4.5, EAST);
+  t('weapon_rack', -31, -22, SOUTH); t('pelt_rack', -37.4, -12.9, NORTH); t('barrels', -29.2, -4.6); t('crates', -37, 4.3); t('cart', -44.6, 14.6, 0.15);
   // Hammer Row, to the east: iron, horses, and people who hit things so that other things do not get hit.
   house('stables', 39.4, -13.7, SOUTH); t('cart', 36, -7.2, WEST); t('log_pile', 24.5, -20.5, 0.4); t('barrels', 25, -14.5); t('crates', 44.4, -8); t('haystack', 42, -19.4, 0, 0.8);
   for (const [x, z] of [[33, 9], [36.5, 11], [40, 9]] as const) t('training_dummy', x, z, NORTH);

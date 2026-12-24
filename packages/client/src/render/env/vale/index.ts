@@ -31,6 +31,8 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
   for (;;) { const s = steps.next(); if (s.done) return s.value; yield a + (b - a) * s.value; }
 }
 
+/** From how far one sees into a house through its door. */
+const ROOM_M = 40;
 export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][] }
 
 /** Houses one can walk into: what is drawn for them, and what is in them. */
@@ -59,14 +61,14 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length * 2 + trees.length + DRESSING.length + low.length + about.length, kinds));
   yield 0.95;
 
-  const houses: { s: Structure; room: Room; shell: Item; y: number }[] = [];
+  const houses: { s: Structure; room: Room; shell: Item; inner: Item; y: number }[] = [];
   const scale = { x: 1, y: 1, z: 1 }, share = new Float32Array(SHARES);
   for (const s of VALE_STRUCTURES) {
     structureScale(s, scale);
     // On a slope a building stands on the lowest ground under it, so that nothing hangs in the air.
     const y = valeHeight(s.x, s.z), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
     const kind = drawnAs(s), look = s.seed % KIT[kind].variants, shell = batch.add(kind, look, s.x, y, s.z, s.yaw, scale.x, scale.y, scale.z, lod, hide), room = roomOf(s);
-    if (room) { batch.add(OPEN[s.kind]![1], look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 30, 44); houses.push({ s, room, shell, y }); }
+    if (room) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1], look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 30, ROOM_M), y });
   }
   DRESSING.forEach((q, i) => { batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, 40, 140); });
   for (const q of about) batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z) - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78);
@@ -101,11 +103,17 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     setDetail(level) { plain = level === 0; DIM.value = plain ? 0.62 : 0; mood.exposure = plain ? 0.88 : 1; },
     // Under somebody's roof the camera stays in the room if it can. Outside there is no ceiling.
     ceiling: (x, z) => (home === null ? Infinity : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),
-    update(dt, timeSec, focus) {
+    update(dt, timeSec, focus, camera) {
       const { x, z } = focus;
       // Whoever goes in takes the roof off for himself: the house gives way to its room, and comes back behind him.
       if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { home.shell.hide = stood; home = null; lastX = Infinity; }
       if (home === null) for (const h of houses) if (Math.abs(h.s.x - x) < 8 && Math.abs(h.s.z - z) < 8 && onFloor(h.s, h.room, x, z, -0.35)) { home = h; stood = h.shell.hide; h.shell.hide = -1; lastX = Infinity; break; }
+      // A house between the camera and whoever stands behind it opens up (seeThrough.ts). Then its room has to go as well, or one would look at the wallpaper.
+      if (camera) for (const h of houses) {
+        const dx = h.s.x - x, dz = h.s.z - z; if (dx * dx + dz * dz > 900) continue;
+        let between = false; if (h !== home) for (let i = 1; i <= 8 && !between; i++) { const t = i / 8; between = onFloor(h.s, h.room, x + (camera.position.x - x) * t, z + (camera.position.z - z) * t, 0.5); }
+        if (between === (h.inner.hide === ROOM_M)) { h.inner.hide = between ? -1 : ROOM_M; lastX = Infinity; }
+      }
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.7 + 0.4 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
       worldUniforms.uFogLift.value = 0.8;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ABILITIES, AREAS, AREA_IDS, AURAS, BRIARVALE, CLASS_IDS, ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, GOODS, LAKE, LESSONS, LOOT_TABLES, PEOPLE, VALE_PERSON_IDS as PERSON_IDS, PLAYER_RADIUS, SPOILS, STARTING_ABILITIES, TALES, VALE_TALES, THINGS, TOWN, VALE_BOUNDS, VALE_CLIMB, VALE_GUARDS, VALE_RESPAWNS, VALE_ROADS,
-  QUARRY, isValeRare, quarryDistance, VALE_ENEMIES, VALE_SPAWN, VALE_STRUCTURES, beyondBeginners, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, valeSpawns, valeThings, vendorGear, type VendorId,
+  QUARRY, isValeRare, onFloor, roomOf, quarryDistance, VALE_ENEMIES, VALE_SPAWN, VALE_STRUCTURES, beyondBeginners, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, valeSpawns, valeThings, vendorGear, type VendorId,
 } from '../src/index.ts';
 
 /** Those of Briarvale. The regions have their own tests. */
@@ -94,6 +94,18 @@ describe('who and what is where', () => {
     }
     for (const g of [...VALE_GUARDS, ...VALE_VILLAGERS, ...VALE_RESPAWNS]) { const at = resolveCollisions(world, g.x, g.z, 0.5); expect(Math.hypot(at.x - g.x, at.z - g.z), `${g.x}, ${g.z}`).toBeLessThan(0.05); }
     for (const r of VALE_RESPAWNS) expect(near(r.x, r.z, 1)).toBe(true);
+  });
+  it('a house with an open door can be walked into, and out of again', () => {
+    let rooms = 0;
+    for (const s of VALE_STRUCTURES) {
+      const r = roomOf(s); if (!r) continue; rooms++;
+      const k = s.kind === 'windmill' ? 2 : 1, c = Math.cos(s.yaw), n = Math.sin(s.yaw), out = Math.max(...r.floor.map((f) => f[3])) + 1.6, at = (v: number): [number, number] => [s.x + (r.door[0] * c + v * n) * k, s.z + (-r.door[0] * n + v * c) * k];
+      // The way in, a hand's breadth at a time.
+      let [x, z] = at(s.kind === 'inn' ? 4.8 : out);
+      for (let i = 0; i < 60; i++) { const [tx, tz] = at(s.kind === 'windmill' ? 1.15 : 1.1), l = Math.hypot(tx - x, tz - z); if (l < 0.1) break; const q = resolveCollisions(world, x + ((tx - x) / l) * Math.min(l, 0.15), z + ((tz - z) / l) * Math.min(l, 0.15), 0.5); x = q.x; z = q.z; }
+      expect(onFloor(s, r, x, z), `${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(true);
+    }
+    expect(rooms).toBeGreaterThan(20);
   });
   it('people do not stand on each other', () => {
     for (const [i, a] of PERSON_IDS.entries()) for (const b of PERSON_IDS.slice(i + 1)) expect(Math.hypot(PEOPLE[a].x - PEOPLE[b].x, PEOPLE[a].z - PEOPLE[b].z), `${a}, ${b}`).toBeGreaterThan(3.5);
