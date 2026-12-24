@@ -65,7 +65,7 @@ function find(rng: Rng, w: Where, taken: readonly (Spot & { gap: number })[], bo
 
 /** A spawn with the area it belongs to, and which group it stands in. */
 export interface ValeSpawn extends EnemySpawn { /** Null: open country between the areas. */ area: AreaId | null; camp: number }
-interface Pack extends Where { who: readonly EnemyId[]; n: number; level: number; roam?: number }
+interface Pack extends Where { who: readonly EnemyId[]; n: number; level: number; roam?: number; /** Starts nothing. */ mild?: true }
 
 /** The water's edge, but not on Old Hesk's side of it. */
 const beyondWater = (x: number, z: number): boolean => shore(x, z) && (x > 244 || z < 6);
@@ -80,7 +80,8 @@ const PACKS: readonly Pack[] = [
   { area: 'orchard', from: 33, to: 93, who: ['boar'], n: 15, level: 1, roam: 5, gap: 15 },
   { area: 'southwood', from: 0, to: 64, who: ['wolf', 'wolf'], n: 9, level: 2, roam: 4, gap: 18 },
   { area: 'southwood', from: 31, to: 102, who: ['wolf'], n: 18, level: 1, roam: 5, gap: 16 },
-  { area: 'southwood', from: 24, to: 89, who: ['bear'], n: 5, level: 3, roam: 5, gap: 22 },
+  // Berries this time of year. Whoever is new here walks past them, and comes back when he has grown.
+  { area: 'southwood', from: 24, to: 89, who: ['bear'], n: 5, level: 3, roam: 5, gap: 22, mild: true },
   { area: 'smoulder', from: 25, to: 62, who: ['wolf', 'wolf'], n: 6, level: 3, roam: 4, gap: 18 },
   { area: 'smoulder', from: 30, to: 68, who: ['bear'], n: 4, level: 3, roam: 5, gap: 24 },
   { area: 'crossways', from: 11, to: 84, who: ['boar'], n: 5, level: 2, roam: 5, gap: 16 },
@@ -112,7 +113,7 @@ const PACKS: readonly Pack[] = [
   // One at a time all round outside the wall; those who stand in twos stand behind it.
   { area: 'redsash', from: 46, to: 92, who: ['cutthroat'], n: 11, level: 5, roam: 4, gap: 16 },
   { area: 'redsash', from: 46, to: 88, who: ['poacher'], n: 7, level: 5, roam: 3, gap: 16 },
-  { area: 'redsash', from: 8, to: 38, who: ['cutthroat', 'poacher'], n: 7, level: 6, roam: 2.5, gap: 14, road: 2 },
+  { area: 'redsash', from: 8, to: 38, who: ['cutthroat', 'poacher'], n: 7, level: 5, roam: 2.5, gap: 14, road: 2 },
   { area: 'redsash', from: 8, to: 38, who: ['cutthroat', 'cutthroat'], n: 4, level: 6, roam: 2.5, gap: 14, road: 2 },
   { area: 'wagonroad', from: 29, to: 61, who: ['levyman'], n: 9, level: 6, roam: 4, gap: 15 },
   { area: 'wagonroad', from: 7, to: 45, who: ['levyman', 'levy_bow'], n: 11, level: 6, roam: 2.5, gap: 14, road: 2 },
@@ -209,7 +210,7 @@ export function valeSpawns(): readonly ValeSpawn[] {
     const turn = rng() * Math.PI * 2;
     p.who.forEach((enemy, k) => {
       const a = turn + (k / p.who.length) * Math.PI * 2, d = p.who.length === 1 ? 0 : 1.9, s = collisionOf().settle(at.x + Math.sin(a) * d, at.z + Math.cos(a) * d, 0.8);
-      out.push({ enemy, x: s.x, z: s.z, roam: p.roam ?? 3, level: p.level, area: p.area, camp });
+      out.push({ enemy, x: s.x, z: s.z, roam: p.roam ?? 3, level: p.level, area: p.area, camp, ...(p.mild ? { mild: true } : {}) });
     });
     camp++;
   }

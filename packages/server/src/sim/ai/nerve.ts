@@ -6,12 +6,12 @@ import { steerToward } from './steering.ts';
 import { stopMoving, type AiState } from './types.ts';
 
 /**
- * People are not wolves. Whoever of them sees somebody first tells the others, at the top of his voice, and about one in
- * three has had enough when there is little left of him: he runs, without looking round, and comes back when nobody
+ * People are not wolves. Whoever of them sees somebody first tells the others, at the top of his voice, and about every
+ * other one has had enough when there is little left of him: he runs, without looking round, and comes back when nobody
  * has caught him. While he runs he hits nobody, so it costs a beginner a few steps and never his life. In Briarvale only, and
  * nobody is fetched: the shout is for those who would have come anyway.
  */
-const BREAKS_BELOW = 0.24, BREAKS_SHARE = 0.36, RUNS_MS = 3600;
+const BREAKS_BELOW = 0.28, BREAKS_SHARE = 0.5, RUNS_MS = 3600;
 /** Faster than he strolls, slower than somebody who means to catch him. */
 const RUN_RUSH = 0.4;
 /** One voice at a time in anybody's ears. */

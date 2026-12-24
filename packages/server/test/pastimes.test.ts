@@ -1,10 +1,11 @@
-import { BRIARVALE, ENEMIES, RARE_TRACES, SKY_DAY_MS, VALE_HAS_NIGHT, beyondBeginners, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns } from '@frontier/shared';
+import { BRIARVALE, ENEMIES, ERRANDS, TOWN, RARE_TRACES, SKY_DAY_MS, VALE_HAS_NIGHT, beyondBeginners, indoors, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { begin } from '../src/sim/ai/hunt.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
 import type { EnemyEntity, PlayerEntity } from '../src/sim/entities.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { createWorld, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
+import { nextStep } from '../src/world/vale/ways.ts';
 import { wallClock } from '../src/world/vale/night.ts';
 import type { Zone } from '../src/sim/zone.ts';
 
@@ -86,6 +87,41 @@ describe('the town', () => {
   });
 });
 
+describe('Larkwell from door to door', () => {
+  const { inn, homes } = indoors();
+  it('has seats at the inn and a place in every cottage', () => { expect(inn.length).toBeGreaterThan(5); expect(homes.length).toBeGreaterThan(10); });
+  it('has a way to every place people go to', () => {
+    for (const q of [...ERRANDS, ...inn, ...homes]) {
+      const to = q.via?.[0] ?? q; let x = TOWN.x + 3, z = TOWN.z + 5;
+      for (let i = 0; i < 3000 && Math.hypot(to.x - x, to.z - z) > 0.3; i++) { const s = nextStep(x, z, to.x, to.z); if (!s) break; const d = Math.hypot(s.x - x, s.z - z) || 1, k = Math.min(1, 0.08 / d); x += (s.x - x) * k; z += (s.z - z) * k; }
+      expect(Math.hypot(to.x - x, to.z - z), `${q.doing} at ${(q.x - TOWN.x).toFixed(0)}, ${(q.z - TOWN.z).toFixed(0)}`).toBeLessThan(0.5);
+    }
+  });
+});
+
+describe('the dog', () => {
+  it('comes to whoever stands still, and lies down there', () => {
+    const w = zone.vale!.day.walkers.find((q) => q.kind === 'dog')!; w.after = null; w.tired = 0; w.until = 0; w.to = null;
+    teleportPlayer(zone, p, w.e.move.x + 3.5, w.e.move.z); unseen(); let lay = false;
+    for (let i = 0; i < 400; i++) { step(1); lay ||= w.after === p.id && w.e.doing !== null && Math.hypot(w.e.move.x - p.move.x, w.e.move.z - p.move.z) < 3; }
+    expect(lay).toBe(true);
+  });
+});
+
+describe('nerve', () => {
+  it('breaks in some of them, for a moment, and they never run home for it', () => {
+    let ran = 0, asked = 0;
+    for (const s of valeSpawns().filter((q) => q.enemy === 'levyman' || q.enemy === 'cutthroat').slice(0, 24)) {
+      teleportPlayer(zone, p, s.x + 3, s.z); unseen(); step(6);
+      const e = calm(8).find((q) => q.def.id === s.enemy); if (!e) continue;
+      asked++; p.mods = { ...p.mods, taken: 1 }; addThreatTo(zone, e, p.id, 5); step(12); e.hp = e.stats.maxHp * 0.2; step(4);
+      if (e.ai.state === 'break') { ran++; const { x, z } = e.move; step(40); expect(Math.hypot(e.move.x - x, e.move.z - z), e.def.id).toBeGreaterThan(2); step(60); expect(['chase', 'attack', 'cast']).toContain(e.ai.state); expect(e.hp).toBeLessThan(e.stats.maxHp * 0.5); }
+      for (const o of zone.enemies.values()) if (o.threat.entries.size > 0) { o.threat.entries.clear(); } unseen(); step(4);
+    }
+    expect(asked).toBeGreaterThan(8); expect(ran).toBeGreaterThan(2); expect(ran).toBeLessThan(asked);
+  }, 30_000);
+});
+
 describe('the rare ones', () => {
   it('stand on dry ground at one of their haunts, and whoever comes near notices something first', () => {
     const rares = valeSpawns().filter((q) => isValeRare(q.enemy));
@@ -111,6 +147,8 @@ describe('after dark', () => {
     expect(walkers()).toEqual([]); expect(z.walkers.filter((w) => w.inside).length).toBe(0);
     wallClock.now = () => at(0.95); step(2400);
     expect(walkers().length).toBeGreaterThan(6); expect(z.walkers.filter((w) => w.inside).length).toBeGreaterThan(8);
+    // They really sit there: at the inn, and not in the street before it.
+    expect(z.walkers.filter((w) => w.inside && w.at?.via && !w.at.home && Math.hypot(w.e.move.x - w.at.x, w.e.move.z - w.at.z) < 0.5).length).toBeGreaterThan(3);
     for (const e of walkers()) if (e.level > 2) expect(beyondBeginners(e.move.x, e.move.z, e.level, 1)).toBe(false);
     teleportPlayer(zone, p, -200, 250); unseen(); step(500);
     const animals = calm(50).filter((e) => e.def.id === 'boar'); expect(animals.filter((e) => e.ai.doing === 'sleep').length).toBeGreaterThan(animals.length * 0.3);
