@@ -157,8 +157,8 @@ The land is beautiful and every place is the same place. From the way in nothing
 
 ## The owner's list, 24 December 2026, morning
 1. Jump over fences, rocks and the like. **Done** (tops.ts, movement.ts).
-2. Levels: the zone runs quickly from 1 to 10, most quests for the higher levels; nobody of level 4 is sent after level 1.
-3. "Once Round" becomes the tradition at the start that leads from hub to hub.
+2. **Done.** Levels: the zone runs quickly from 1 to 10, most quests for the higher levels; nobody of level 4 is sent after level 1.
+3. **Done.** "Once Round" is the tradition at the start that leads from hub to hub.
 4. Roads relatively safe. **Done**, in Briarvale and on the continent (`shared/realm/quiet.ts`).
 5. **Done in Briarvale** (`shared/src/sense/`), the continent follows. Common sense: nothing in roads, most houses shut, a shop sign only where there is a shop, nothing through anything, docks in the water, rivers into their lake.
 6. The look: palette, mood and feel stay. Grain, hard edges and empty ground go; things mesh together. Several directions to choose from. **Chosen at 9:02 and done in Briarvale:** Windswept's plants, Bold's colours, Weathered's buildings.

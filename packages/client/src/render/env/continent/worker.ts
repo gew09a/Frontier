@@ -1,7 +1,8 @@
 import { keepCells } from '@frontier/shared';
 import { ensureLand } from '../../../net/land.ts';
 import type { Steps } from '../../../steps.ts';
-import { RANK, doTask, goods, type Answers, type FromWorker, type ToWorker } from './labour.ts';
+import { paintSoil } from './grounds.ts';
+import { RANK, doTask, goods, type Answers, type Colours, type FromWorker, type ToWorker } from './labour.ts';
 import { createWorkshop } from './workshop.ts';
 
 /**
@@ -10,7 +11,7 @@ import { createWorkshop } from './workshop.ts';
  * must be imported in this file too, or trees will grow through houses. (The regions' books come with
  * '@frontier/shared' and call it themselves.)
  */
-const page = self as unknown as { postMessage(m: FromWorker, t?: Transferable[]): void; onmessage: ((e: MessageEvent<ToWorker>) => void) | null };
+const page = self as unknown as { postMessage(m: FromWorker, t?: Transferable[]): void; onmessage: ((e: MessageEvent<ToWorker | Colours>) => void) | null };
 interface Job { m: ToWorker; steps: Steps<Answers[keyof Answers]> | null }
 const jobs: Job[] = [];
 /** After this long a job lets others through that matter more. */
@@ -35,7 +36,7 @@ function turn(): void {
 }
 next.port1.onmessage = turn;
 const wake = (): void => { if (asleep && shop) { asleep = false; next.port2.postMessage(0); } };
-page.onmessage = (e) => { jobs.push({ m: e.data, steps: null }); wake(); };
+page.onmessage = (e) => { if ('bold' in e.data) { paintSoil(e.data.bold); return; } jobs.push({ m: e.data, steps: null }); wake(); };
 
 keepCells(1500);
 ensureLand().then((land) => { shop = createWorkshop(land); page.postMessage({ ready: true }); wake(); }, (err: unknown) => { page.postMessage({ n: 0, error: String(err) }); });
