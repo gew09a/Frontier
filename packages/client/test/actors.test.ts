@@ -48,11 +48,16 @@ describe('animating a crowd', () => {
     const [me, near, mid, far, behind] = counts();
     expect(me!.calls).toBe(120);
     expect(near!.calls).toBe(120);
-    expect(mid!.calls).toBe(60);
-    expect(far!.calls).toBe(40);
+    // Both of them only stand there: every third and every fourth picture.
+    expect(mid!.calls).toBe(40);
+    expect(far!.calls).toBe(30);
     expect(behind!.calls).toBeLessThan(12);
     for (const c of [me!, near!, mid!, far!]) expect(c.sec).toBeCloseTo(2, 1);
     for (const c of counts()) expect(c.longest).toBeLessThanOrEqual(0.151);
+    // In a fight one sees more of him.
+    state.entities.get(3)!.state = 'combat'; mid!.calls = 0;
+    for (let i = 0; i < 120; i++) actors.update(DT);
+    expect(mid!.calls).toBe(60);
     // Whoever I am fighting is worth every frame, however far.
     state.targetId = 4;
     far!.calls = 0;

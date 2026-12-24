@@ -3,7 +3,9 @@ import { ABILITIES, AURAS, ENEMY_ABILITIES, FLYING, WORLD_ABILITIES, hashString,
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { mountUp, type Mounted } from '../render/characters/mounted.ts';
+import { BEATS } from '../render/characters/clips/pastimes.ts';
 import { angleDelta } from '../input/steering.ts';
+import { UNSEEN_MIN_M, poseEvery, unseenDue } from './poseRate.ts';
 import type { GameEntity, GameState } from './State.ts';
 
 /** Building a character takes a few ms; spread a crowd over several frames. */
@@ -13,15 +15,6 @@ const FOOTSTEP_RANGE = 24;
 const WINGBEAT_RANGE = 45;
 /** A shove is over in a blink; longer and it reads as the server moving the body. */
 const KNOCK_HALF_LIFE_S = 0.055;
-/**
- * Posing a body is the most expensive thing a crowd does. Nobody can tell a stride posed 30 times a
- * second from one posed 60 times at this distance; positions are still updated every frame.
- */
-const FULL_DETAIL_M = 20;
-const HALF_DETAIL_M = 38;
-/** Behind the camera only the timers matter: shadows and sounds of whoever is close come from full updates. */
-const UNSEEN_EVERY_S = 0.2;
-const UNSEEN_MIN_M = 12;
 /** The longest step the springs of an animation take in one go. */
 const MAX_POSE_S = 0.15;
 
@@ -54,6 +47,8 @@ export function createActors(d: ActorsDeps): Actors {
   const toClip = new THREE.Matrix4();
   const bounds = new THREE.Sphere(new THREE.Vector3(), 2);
   let frameNo = 0;
+  /** Seconds a picture lasts, smoothed. */
+  let frameS = 1 / 60;
 
   /** Seconds of animation to run now, or 0 to leave the pose as it is for this frame. */
   const poseStep = (e: GameEntity, v: FrontierCharacter, dt: number, meX: number, meZ: number): number => {
@@ -63,9 +58,8 @@ export function createActors(d: ActorsDeps): Actors {
     if (!e.isSelf && e.id !== state.targetId) {
       bounds.center.set(e.x, e.y + v.height * 0.5, e.z);
       bounds.radius = v.height;
-      if (far2 > UNSEEN_MIN_M ** 2 && !frustum.intersectsSphere(bounds)) due = e.poseDebt >= UNSEEN_EVERY_S;
-      else if (far2 > HALF_DETAIL_M ** 2) due = (frameNo + e.id) % 3 === 0;
-      else if (far2 > FULL_DETAIL_M ** 2) due = (frameNo + e.id) % 2 === 0;
+      if (far2 > UNSEEN_MIN_M ** 2 && !frustum.intersectsSphere(bounds)) due = unseenDue(e.poseDebt, frameNo, e.id);
+      else due = (frameNo + e.id) % poseEvery(far2, e.state === 'idle' && e.speed < 0.2 && !e.cast && !(e.shownDoing && BEATS[e.shownDoing]), frameS) === 0;
     }
     if (!due) return 0;
     const step = Math.min(MAX_POSE_S, e.poseDebt);
@@ -168,6 +162,7 @@ export function createActors(d: ActorsDeps): Actors {
       const serverNow = state.serverNow();
       const meX = state.me?.x ?? 0, meZ = state.me?.z ?? 0;
       frameNo++;
+      frameS += (dt - frameS) * 0.05;
       frustum.setFromProjectionMatrix(toClip.multiplyMatrices(d.camera.projectionMatrix, d.camera.matrixWorldInverse));
       for (const e of state.entities.values()) {
         if (!e.view && !e.viewFailed && (e.isSelf || budget-- > 0)) e.view = build(e);

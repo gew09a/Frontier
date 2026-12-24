@@ -105,7 +105,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
   };
   ui.on('local:scene', (ev) => { for (const r of rows) if (r.id === ev.tale) r.of = null; });
 
-  let next = 0, fits = 2;
+  let next = 0, measure = 0, fits = 2;
   return {
     update(_dt, now) {
       const me = state.me, { carrying } = state.quests, { followed } = tracking;
@@ -114,7 +114,9 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       const slow = now >= next;
       choose();
       // As many as fit between the map in the corner and the news below it. The followed one is always among them.
-      if (slow) { next = now + 200; fits = Math.max(2, Math.floor((ui.h - parent.offsetTop - KEEP_PX - CARD_PX) / LINE_PX) + 1); }
+      if (slow) next = now + 200;
+      // Asking where it stands makes the browser lay out the page there and then: not five times a second.
+      if (now >= measure) { measure = now + 1500; fits = Math.max(2, Math.floor((ui.h - parent.offsetTop - KEEP_PX - CARD_PX) / LINE_PX) + 1); }
       const heading = headingOf(camera.matrixWorld.elements);
       let n = 0, left = tasks.length;
       for (let i = 0; i < tasks.length && n < rows.length; i++) {

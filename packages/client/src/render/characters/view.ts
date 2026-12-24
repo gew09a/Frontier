@@ -92,7 +92,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   model.add(mesh, ink);
   // The skeleton works in model space ('detached'), so a character that only moves needs no new matrices.
   const id = new THREE.Matrix4();
-  for (const m of [mesh, ink]) { m.bindMode = THREE.DetachedBindMode; m.bind(inst.skeleton, id); m.matrixAutoUpdate = false; }
+  const send = (gl: THREE.WebGLRenderer): void => inst.skeleton.send(gl);
+  for (const m of [mesh, ink]) { m.bindMode = THREE.DetachedBindMode; m.bind(inst.skeleton, id); m.matrixAutoUpdate = false; m.onBeforeRender = m.onBeforeShadow = send; }
   model.updateMatrix(); model.matrixAutoUpdate = false;
   mesh.castShadow = true; mesh.receiveShadow = true;
   // One generous sphere: exact skinned bounds would cost a full vertex pass per frame.
