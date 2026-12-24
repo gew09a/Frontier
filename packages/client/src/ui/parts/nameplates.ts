@@ -68,6 +68,8 @@ interface Plate extends PlateBox {
 /** Plates whose name would end up behind what hangs from the top while a boss is there. Measured at the plate's foot, 40 px below its name. */
 const BAR_Y = 268, BAR_X = 300;
 
+/** Those whose name says nothing about them: only on whoever one stands before. */
+const ANYBODY: ReadonlySet<string> = new Set(['Villager', 'Child', 'Town Guard']);
 /** `framed`: whoever has a bar of his own across the top, -1 for nobody. */
 export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tracking, framed: () => number, sight: (e: ClientEntity) => boolean = () => true): Part {
   const { state } = ui.g;
@@ -201,7 +203,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     p.trade(who && !sign ? tradeOf(p, e) : '');
     p.want(!dead && e.hostile && tracking.wants(e));
     // Names of bystanders would bury a town; the ones worth talking to are marked.
-    const mute = e.kind === 'npc' && !isTarget && !isHover && (e.def === 'elder' ? dist > 26 : who ? dist > 15 : e.meta.use === 'talk' ? e.id !== state.interactId : dist > 24) || e.kind === 'object' && dist > 14;
+    const mute = e.kind === 'npc' && !isTarget && !isHover && (e.def === 'elder' ? dist > 26 : who ? dist > 15 : e.meta.use === 'talk' || ANYBODY.has(e.name) ? e.id !== state.interactId : dist > 24) || e.kind === 'object' && dist > 14;
     p.mute(mute);
     if (!who && typeof e.meta.find === 'string') p.title(!mute && typeof e.meta.title === 'string' ? e.meta.title : ''); else p.title(who && !mute && !dead ? (typeof e.meta.title === 'string' ? e.meta.title : who.title) : '');
     p.speech.shown(p.speech.until > now);
