@@ -135,6 +135,7 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
     graze *= swamp ? 0.55 : 0.82;
     vec3 back = reflect( - eye, nor ); back.y = abs( back.y );
     vec3 sky = mix( uSkyLow, uSkyHigh, smoothstep( 0.0, 0.62, back.y ) );
+    ${PAINTED ? '// Water has a colour of its own even where it mirrors: grey sky does not make a grey lake.\n    if ( ! swamp ) sky *= mix( vec3( 0.62, 0.90, 0.98 ), vec3( 0.52, 0.92, 0.92 ), south );' : ''}
     float glint = pow( max( dot( back, uSunDir ), 0.0 ), mix( 60.0, 420.0, close ) );
     // Sparks where a small wave happens to stand right.
     float spark = smoothstep( 0.80, 0.98, w2.z * 0.6 + w1.z * 0.55 ) * pow( max( dot( back, uSunDir ), 0.0 ), 14.0 );
@@ -178,9 +179,9 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
       float aa = clamp( fwidth( lip ), 0.05, 1.5 ), torn = wNoise( p * 0.9 + uTime * 0.05 ) * 0.6 + wNoise( p * 2.7 - uTime * 0.07 ) * 0.4, lap = 0.5 + 0.5 * sin( uTime * 0.7 + wNoise( p * 0.07 ) * 9.0 ), much = sea ? 1.0 : 0.36;
       float brim = ( 0.45 + 0.8 * lap ) * much, line = lip + ( torn - 0.5 ) * 1.7 * much, next = brim + ( 1.7 + 1.5 * ( 1.0 - lap ) ) * much;
       float lace = max( 1.0 - smoothstep( brim - aa, brim + aa, line ), ( 1.0 - smoothstep( 0.0, aa + 0.05, abs( line - next ) - 0.16 * much ) ) * smoothstep( 0.40, 0.50, torn ) * ( 0.35 + 0.45 * lap ) );
-      foam = max( foam, lace * ( 1.0 - smoothstep( 90.0, 240.0, dist ) ) * ( 1.0 - fall ) );
+      foam = max( foam * ( sea ? 0.8 : 1.0 ), lace * ( 1.0 - smoothstep( 90.0, 240.0, dist ) ) * ( 1.0 - fall ) );
       float steps = murk * 3.5; murk = mix( murk, ( floor( steps ) + smoothstep( 0.30, 0.70, fract( steps ) ) ) / 3.5, 0.65 );
-      body = mix( shoal * 1.35, abyss, murk ) * ( 0.92 + 0.16 * w1.z );
+      body = mix( shoal * vec3( 1.15, 1.55, 1.40 ), abyss * vec3( 0.9, 1.25, 1.25 ), murk ) * ( 0.92 + 0.16 * w1.z );
       // Light on the small waves, in long dabs.
       body += uSkyLow * 0.16 * smoothstep( 0.60, 0.66, w2.z * 0.62 + w1.z * 0.46 + ( gust - 0.5 ) * 0.22 ) * close * ( 1.0 - foam );
     }` : ''}

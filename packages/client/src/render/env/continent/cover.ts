@@ -108,6 +108,7 @@ const PLACE = /* glsl */`
     // Shrink toward the edge of the tile, so nothing pops in.
     alive *= 1.0 - smoothstep( 23.0, 30.5, d );
   }
+  ${PAINTED ? '// Along water the stones are larger ones.\n  alive *= 1.0 + uStony * 1.9 * dice * dice * smoothstep( -0.75, -0.2, deep );' : ''}
   vSpot = vec3( b, alive );
   vPos = vec3( b.x, coverH( b ), b.y );
   float shade = cHash( floor( b * 3.0 ) + 4.5 );

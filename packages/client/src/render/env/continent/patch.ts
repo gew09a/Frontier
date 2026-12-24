@@ -119,7 +119,7 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
         const l = s.slot * PER * page + i * 4, had = K[l + 3]! / 255; if (much <= had) return;
         const part = 1 - had / much; blend(K, l, s.dark, part); blend(K, l + page, s.light, part); K[l + 3] = much * 255; K[l + page + 3] = K[l + page + 3]! + (80 - K[l + page + 3]!) * part; seen[s.slot] = Math.max(seen[s.slot]!, much);
       };
-      put(SHORE.stones, 0.35 + 0.45 * patches(x, z, 11, 71));
+      put(SHORE.stones, 0.5 + 0.5 * patches(x, z, 11, 71));
       if (fresh[near] && home && MILD.has(home)) put(SHORE.rushes, 0.7 * smoothstep(0.50, 0.70, patches(x, z, 17, 72)));
     }
     return { x0, z0 };

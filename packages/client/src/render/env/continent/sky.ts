@@ -29,7 +29,7 @@ float ring( vec2 p, float P ) { vec2 i = floor( p ), f = fract( p ); f = f * f *
 float ball( vec2 p, float P ) { float v = abs( ring( p, P ) * 2.0 - 1.0 ); return v * ( 2.0 - v ); }
 float swell( vec2 p, float P ) { return ring( p + vec2( 0.0, 31.0 ), P ) * 0.38 + ring( vec2( p.x * 0.5, p.y * 0.5 + 20.0 ), P * 0.5 ) * 0.62; }
 ${PAINTED ? `// Clouds are painted as the leaves are: three tones with an edge between them, and the edge is made of round dabs.
-float tones( float body, float dab ) { float b = body + dab * 0.20; return mix( body, ( smoothstep( 0.26, 0.33, b ) + smoothstep( 0.50, 0.57, b ) + smoothstep( 0.73, 0.80, b ) ) * 0.36, 0.66 ); }
+float tones( float body, float dab ) { float b = body + dab * 0.14; return mix( body, 0.16 + smoothstep( 0.36, 0.48, b ) * 0.42 + smoothstep( 0.66, 0.76, b ) * 0.40, 0.55 ); }
 ` : ''}void main() {
   vec3 d = normalize( vDir );
   float up = max( d.y, 0.0 );
