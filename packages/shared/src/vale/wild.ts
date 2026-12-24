@@ -69,7 +69,9 @@ interface Pack extends Where { who: readonly EnemyId[]; n: number; level: number
 
 /** The water's edge, but not on Old Hesk's side of it. */
 const beyondWater = (x: number, z: number): boolean => shore(x, z) && (x > 244 || z < 6);
-const hither = (x: number, z: number): boolean => shore(x, z) && !beyondWater(x, z);
+/** Nobody lies in wait where one can only stand in a row: on the docks one is shot at from the bank and cannot get there. */
+const byDock = (x: number, z: number): boolean => VALE_STRUCTURES.some((q) => (q.kind === 'dock' || q.kind === 'jetty' || q.kind === 'stilt_house') && Math.hypot(q.x - x, q.z - z) < 13);
+const hither = (x: number, z: number): boolean => shore(x, z) && !beyondWater(x, z) && !byDock(x, z);
 const strip = (x: number, z: number): boolean => { const l = lakeAt(x, z); return l > 0.94 && l < 1.3 && x > 236; };
 
 const PACKS: readonly Pack[] = [
@@ -166,8 +168,8 @@ const PLACES: readonly { who: EnemyId; n: number; level: number; area: AreaId | 
 ];
 /** And those behind a door, so that it is worth opening one. A place in the room as the house sees it, or in the open as the map does. */
 const WITHIN: readonly { kind: StructureKind; who: readonly EnemyId[]; level: number; area: AreaId; doing: Doing; at: readonly (readonly [u: number, v: number])[]; to: readonly [u: number, v: number] }[] = [
-  // Every crypt in the Barrowfield has somebody at home, beside his own box and not quite sure about it.
-  { kind: 'crypt', who: ['wight'], level: 6, area: 'barrowfield', doing: 'sway', at: [[-1.3, -1.4]], to: [0, 0] },
+  // Every crypt in the Barrowfield has somebody at home, beside his own box and not quite sure about it. With a sword: a wight would shoot out of the door.
+  { kind: 'crypt', who: ['skeleton'], level: 6, area: 'barrowfield', doing: 'sway', at: [[-1.3, -1.4]], to: [0, 0] },
   // The king's hall still has a court. It has been waiting for the first course for some time.
   { kind: 'keep', who: ['skeleton', 'skeleton'], level: 7, area: 'thornkeep', doing: 'sway', at: [[1.4, 3.2], [6.2, 3.4]], to: [0.2, 0] },
 ];
