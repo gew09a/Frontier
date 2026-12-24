@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FOOTPRINTS, TOWN, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, standsOn, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
+import { FOOTPRINTS, TOWN, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, leanAt, leanOf, SPREAD, standsOn, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Stand, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { viewFocus, worldUniforms } from '../../materials/index.ts';
@@ -25,6 +25,8 @@ import { createWater } from './water.ts';
 const REFRESH_M = 6;
 
 /** Gone from view long before the skyline is, and drawn in full only close by. */
+/** What of the dressing lies on the ground, and does not hang on something. */
+const LAID: ReadonlySet<KitId> = new Set<KitId>(['fresh_grave', 'rails', 'mossstones', 'stones', 'driftwood', 'papyrus']);
 const SMALL: ReadonlySet<StructureKind> = new Set(['campfire', 'tent', 'well', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'net_rack', 'boat', 'worksite', 'chimney_stack', 'tree_ring', 'low_wall', 'horse_line', 'cut_stones']);
 const TINY: ReadonlySet<StructureKind> = new Set(['training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'tavern_table', 'f_hive']);
 
@@ -40,13 +42,10 @@ export interface ValeEnvironment extends EnvironmentView { /** Triangles per mod
 
 /** What stands for a structure here. */
 export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind === 'field' ? 'grain' : s.kind);
-const ROWS = /wall|fence|hedge|palisade|barricade|stakes/;
-/** How high something stands. A piece of a wall that runs uphill goes down to its lower end, or that end would hang in the air. */
-function footing(s: Structure): number {
-  const y = standsOn(s), f = FOOTPRINTS[s.kind]; if (f.k !== 'box' || !ROWS.test(s.kind)) return y;
-  const hx = f.hx * s.s, a = valeLand(s.x + Math.cos(s.yaw) * hx, s.z - Math.sin(s.yaw) * hx), b = valeLand(s.x - Math.cos(s.yaw) * hx, s.z + Math.sin(s.yaw) * hx);
-  return Math.min(y, Math.min(a, b) + 0.2 * Math.abs(a - b));
-}
+/** How it stands: at the lake as high as the water says, elsewhere as the ground lies. */
+const footing = (s: Structure): Stand => { const y = standsOn(s); return y === valeLand(s.x, s.z) ? leanOf(s, valeLand) : { y, right: 0, front: 0 }; };
+/** The same for what only lies about: as wide as it is long. */
+const lying = (kind: string, x: number, z: number, yaw: number, s: number): Stand => { const r = (SPREAD[kind] ?? 0.8) * s * 0.7; return leanAt(x, z, yaw, -r, r, -r, r, 0.6, valeHeight); };
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
 export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? [...(OPEN[s.kind] as readonly KitId[]), ...(s.kind === 'mage_tower' ? (['mage_base'] as const) : [])] : [drawnAs(s)])), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
 
@@ -73,16 +72,17 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const scale = { x: 1, y: 1, z: 1 }, share = new Float32Array(SHARES);
   for (const s of valeStanding()) {
     structureScale(s, scale);
-    // On a slope a building stands on the lowest ground under it, so that nothing hangs in the air.
-    const y = footing(s), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
+    // What stands on a slope follows it, so that nothing hangs in the air; houses have had their yard levelled.
+    const seat = footing(s), y = seat.y, [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
     const kind = drawnAs(s), look = s.seed % KIT[kind].variants, room = roomOf(s), [ox, oz] = room?.core ?? [0, 0], shell = batch.add(kind, look, s.x + ox * Math.cos(s.yaw) + oz * Math.sin(s.yaw), y, s.z - ox * Math.sin(s.yaw) + oz * Math.cos(s.yaw), s.yaw, scale.x, scale.y, scale.z, lod, hide);
+    if (seat.right !== 0 || seat.front !== 0) batch.lean(shell, seat.right, seat.front);
     if (s.kind === 'mage_tower') batch.add('mage_base', 0, s.x + BASE_ASIDE * Math.cos(s.yaw), y, s.z - BASE_ASIDE * Math.sin(s.yaw), s.yaw, 1, 1, 1, lod, hide);
     // The hall of Thornkeep has no roof to take off.
     if (room && s.kind === 'keep') batch.add('thorn_hall_in', 0, s.x - Math.cos(s.yaw) * ASIDE, y, s.z + Math.sin(s.yaw) * ASIDE, s.yaw, 1, 1, 1, 60, 130);
     else if (room && OPEN[s.kind]![1]) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1]!, look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 15, ROOM_M), y });
   }
-  DRESSING.forEach((q, i) => { batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); });
-  for (const q of about) batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z) - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78);
+  DRESSING.forEach((q, i) => { const seat = LAID.has(q.kind) ? lying(q.kind, q.x, q.z, q.yaw, q.s) : null, it = batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, seat?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); if (seat) batch.lean(it, seat.right, seat.front); });
+  for (const q of about) { const seat = lying(q.kind, q.x, q.z, q.yaw, q.s); batch.lean(batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, seat.y - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78), seat.right, seat.front); }
   yield 0.96;
   for (const p of trees) {
     cover.shares(p.x, p.z, share);

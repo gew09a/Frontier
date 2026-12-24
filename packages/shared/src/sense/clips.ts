@@ -29,7 +29,7 @@ function placedOf(d: Drawn): Placed[] {
   let out = placed.get(d); if (out) return out;
   const c = Math.cos(d.yaw), s = Math.sin(d.yaw), put = (q: Piece): Placed => {
     const p = new Float32Array(q.p.length), n = new Float32Array(q.n.length), b = Float32Array.of(Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity);
-    for (let i = 0; i < p.length; i += 3) { const x = q.p[i]! * d.sx, z = q.p[i + 2]! * d.sz; p[i] = d.x + x * c + z * s; p[i + 1] = d.y + q.p[i + 1]! * d.sy; p[i + 2] = d.z - x * s + z * c; for (let k = 0; k < 3; k++) { b[k * 2] = Math.min(b[k * 2]!, p[i + k]!); b[k * 2 + 1] = Math.max(b[k * 2 + 1]!, p[i + k]!); } }
+    for (let i = 0; i < p.length; i += 3) { const x = q.p[i]! * d.sx, z = q.p[i + 2]! * d.sz; p[i] = d.x + x * c + z * s; p[i + 1] = d.y + q.p[i + 1]! * d.sy + x * (d.right ?? 0) + z * (d.front ?? 0); p[i + 2] = d.z - x * s + z * c; for (let k = 0; k < 3; k++) { b[k * 2] = Math.min(b[k * 2]!, p[i + k]!); b[k * 2 + 1] = Math.max(b[k * 2 + 1]!, p[i + k]!); } }
     for (let i = 0; i < n.length; i += 3) { const x = q.n[i]! / d.sx, y = q.n[i + 1]! / d.sy, z = q.n[i + 2]! / d.sz, l = Math.hypot(x, y, z); n[i] = (x * c + z * s) / l; n[i + 1] = y / l; n[i + 2] = (z * c - x * s) / l; }
     return { p, n, b };
   };
