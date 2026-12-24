@@ -94,6 +94,8 @@ varying vec4 vState;
 
 /** Looks a dungeon master can put on any enemy. They change the paint, not the mesh, so they cost nothing to draw. */
 export const AFFIX_LOOK = { swift: 1, burning: 2, armored: 3, frenzied: 4 } as const;
+/** Added to the rim strength of whoever can be fought; the strength itself never comes near it. Column 1, w, of the state bone. */
+export const FOE = 8;
 const SKIN_FRAG_COLOR = /* glsl */`
   float castMask = vFx.y, affixGlow = 0.0;
   int affix = int( floor( vState.w + 0.02 ) );
@@ -128,7 +130,9 @@ const SKIN_FRAG_COLOR = /* glsl */`
 const SKIN_FRAG_OUT = /* glsl */`
   // Two things happen with distance. Dark paint is lifted from early on: that is no edge and cannot fray. The lit rim grows broad
   // only beyond twenty metres: closer by one sees the body well enough, and a broad rim is a glowing fringe wherever pixels are large.
-  float eyeM = length( vViewPosition ), lifted = smoothstep( 7.0, 28.0, eyeM ), farOff = smoothstep( 20.0, 38.0, eyeM );
+  float eyeM = length( vViewPosition ), foe = step( 5.0, vRim.a ), rimK = vRim.a - 8.0 * foe;
+  // Only for whoever can be fought. People in a street are to look like people.
+  float lifted = foe * smoothstep( 7.0, 28.0, eyeM ), farOff = foe * smoothstep( 20.0, 38.0, eyeM );
   float glow = max( max( vFx.x, affixGlow ) * vState.y, castMask * vCast.a );
   {
     // Glowing facets still need form: hot toward the eye, saturated at the edge.
@@ -144,12 +148,14 @@ const SKIN_FRAG_OUT = /* glsl */`
     // Rim favours up-facing edges so it reads as sky light, not as a sticker border.
     float up = 0.55 + 0.45 * dot( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, sn );
     // Forty metres off a body is a few dark pixels in front of dark leaves. The further away, the broader and paler its lit edge.
-    float rim = smoothstep( 0.63 - 0.27 * farOff, 0.69 - 0.15 * farOff, f ) * up * ( 1.0 - clamp( glow, 0.0, 1.0 ) );
-    outgoingLight += vRim.rgb * rim * vRim.a * ( 0.22 + 0.16 * farOff + diffuseColor.rgb ) * ( 1.0 + 0.5 * farOff );
+    float rim = smoothstep( 0.63 - 0.16 * farOff, 0.69 - 0.09 * farOff, f ) * up * ( 1.0 - clamp( glow, 0.0, 1.0 ) );
+    outgoingLight += vRim.rgb * rim * rimK * ( 0.22 + 0.05 * farOff + diffuseColor.rgb );
     outgoingLight += diffuseColor.rgb * vState.z * 0.35;
   }
+  // Its own colour grows fuller with distance, away from the green and the grey behind it.
+  outgoingLight = max( vec3( 0.0 ), mix( vec3( dot( outgoingLight, vec3( 0.3, 0.55, 0.15 ) ) ), outgoingLight, 1.0 + 0.12 * lifted ) );
   // And what is dark on it is lifted, what is light stays: more of its own colour, never a glow. Close by nothing changes.
-  outgoingLight *= 1.0 + lifted * 0.85 * ( 1.0 - smoothstep( 0.04, 0.30, dot( outgoingLight, vec3( 0.3, 0.55, 0.15 ) ) ) );
+  outgoingLight *= 1.0 + lifted * 0.6 * ( 1.0 - smoothstep( 0.04, 0.30, dot( outgoingLight, vec3( 0.3, 0.55, 0.15 ) ) ) );
   if ( affix == 3 ) {
     // A hard highlight, one facet at a time: this is plate, not skin.
     vec3 H = normalize( normalize( vViewPosition ) + normalize( ( viewMatrix * vec4( -0.35, 0.80, 0.48, 0.0 ) ).xyz ) );

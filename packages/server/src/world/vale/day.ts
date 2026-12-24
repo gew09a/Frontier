@@ -2,6 +2,7 @@ import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, SMALL_TALK, TICK_MS, TOWN, TOWNSP
 import { steerToward } from '../../sim/ai/steering.ts';
 import { createNpc, type Entity, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
+import { isDark } from './night.ts';
 
 /**
  * The people of the vale have a day. Those with a name do what they do at their posts and look up when somebody
@@ -59,7 +60,7 @@ export function runDay(zone: Zone, day: ValeDay, wallMs: number): void {
     const p = whoIsBy(zone, q.e, LOOKS_UP_M), trade = TRADES[q.e.person!.id as ValePersonId]!;
     q.e.doing = p ? null : trade; turn(q.e, p ? Math.atan2(p.move.x - q.e.move.x, p.move.z - q.e.move.z) : q.yaw, 0.35);
   }
-  const night = partOfDay(dayShare(wallMs)) === 'night';
+  const night = isDark();
   for (const w of day.walkers) {
     if (w.inside) {
       // Out again in the morning, one after the other.
