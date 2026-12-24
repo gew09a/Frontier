@@ -39,7 +39,7 @@ function tell(g: Played, t: TaleDef, classId: ClassId): string | null {
 describe.each(CLASS_IDS)('briarvale, played by a %s', (classId) => {
   it('can be told from the first quest to the last, out to the people of the next country', () => {
     const g = play('briarvale', classId), order = inOrder('briarvale', classId), wrong: string[] = [];
-    expect(order.length).toBe(VALE_TALES.length);
+    expect(order.length).toBe(VALE_TALES.filter((t) => !t.classId || t.classId === classId).length);
     for (const t of order) {
       // The last one is heard at the milestone in Hollowdown: here it only has to be taken, and be ready.
       if (worldOf(enderOf(t, classId)) !== 'briarvale') { g.meet(t.giver); g.accept(t.id); if (g.wire(t.id)?.status !== 'ready') wrong.push(`${t.id}: is not ready to be carried out of the vale`); continue; }
