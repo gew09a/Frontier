@@ -78,7 +78,7 @@ export interface Patch extends Pt { hx: number; hz: number; yaw: number; of: 'ya
 /** One man's strip in the open field: long, narrow, and bent because eight oxen need room to turn. */
 export interface Strip { points: readonly Pt[]; half: number; crop: 'corn' | 'green' | 'plough' | 'stubble' | 'hay' }
 /** `y`: height of its floor, if it has one. `foot`: metres of foundation below that. */
-export interface Placed extends Structure { y?: number; foot?: number; /** One can go in. */ open?: true; /** Something is made or sold here: a sign hangs out. */ sign?: true; plot?: number }
+export interface Placed extends Structure { y?: number; foot?: number; /** One can go in. */ open?: true; plot?: number }
 export interface Town {
   input: TownInput; x: number; z: number;
   streets: readonly Street[]; market: Market | null; plots: readonly Plot[];
