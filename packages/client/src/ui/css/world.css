@@ -28,6 +28,7 @@
 
 /* My target: bigger, solid, framed in bone, with its health in numbers. */
 .np.is-target { z-index: 3; }
+.np.is-speaking { z-index: 4; }
 .is-target .np__bar { left: -76px; width: 152px; height: 19px; }
 .is-target .np__hp { outline: 2.5px solid #fff3d8; }
 .is-target .np__bar::before, .is-target .np__bar::after {
