@@ -120,7 +120,8 @@ describe('things by the wayside', () => {
       // Up and down the middle of the road, past all of it.
       for (const way of [1, -1]) for (let i = Math.max(0, spot.i - way * 6), k = 0; k < 12 && spot.points[i]; i += way, k++) { const p = spot.points[i]!; for (let t = 0; t < 40 && s.walkTo(p.x, p.z) > 2; t++) a.run(100); }
       expect(foesOf(a.zone, h).some((e) => e.threat.entries.has(s.p.id)), `${def.id} went for somebody who only passed`).toBe(false);
-      teleportPlayer(a.zone, s.p, spot.x + 400, spot.z + 10); a.run(9000); expect(happenings(a.zone)).toHaveLength(0);
+      // This one: on so much road the next may have begun by itself.
+      teleportPlayer(a.zone, s.p, spot.x + 400, spot.z + 10); a.run(9000); expect(happenings(a.zone)).not.toContain(h);
     }
   }, 60_000);
 
