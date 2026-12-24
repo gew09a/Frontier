@@ -352,9 +352,11 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         const e = [...zone.npcs.values()].find((o) => o.thing?.id === thing && o.state !== 'dead' && far(o) < 3);
         if (!e) { yield* wait(700, 'idle'); continue; }
         const n = wire(t.id)?.parts[i] ?? 0;
+        // Whoever still has one foot in the air is not let near it.
+        s.halt(); yield* wait(200, 'idle');
         s.do({ t: 'interact', id: e.id }); yield* wait(e.thing!.ms + 350, 'work'); listen();
         if (attackers().length) yield* fight(null);
-        if (more) { yield* more(); return; }
+        if (more) { if (open() && !zone.realm?.scenes.some((x) => x.thing === e.id)) { looked++; yield* wait(700, 'idle'); continue; } yield* more(); return; }
         if ((wire(t.id)?.parts[i] ?? 0) === n && open()) yield* wait(500, 'idle');
       }
     };
