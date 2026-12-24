@@ -55,7 +55,7 @@ interface Beast {
 const SEEN = 85;
 
 const solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind]; return { x: s.x, z: s.z, r: f.k === 'none' ? 0 : f.k === 'circle' ? f.r * s.s : Math.hypot(f.hx, f.hz) * s.s }; }).filter((s) => s.r > 0);
-const clear = (x: number, z: number, r: number): boolean => { for (const s of solid) if ((s.x - x) ** 2 + (s.z - z) ** 2 < (s.r + r) ** 2) return false; return true; };
+export const clear = (x: number, z: number, r: number): boolean => { for (const s of solid) if ((s.x - x) ** 2 + (s.z - z) ** 2 < (s.r + r) ** 2) return false; return true; };
 
 export interface Life { readonly mesh: THREE.BatchedMesh; update(dt: number, time: number, x: number, z: number): void; dispose(): void }
 
@@ -183,7 +183,7 @@ export function* lifeSteps(): Steps<Life> {
 }
 
 /** Who might be met on this ground, the likeliest first. Not where it is burnt, nor right among the graves' mourners. */
-function whoLives(x: number, z: number): readonly Species[] {
+export function whoLives(x: number, z: number): readonly Species[] {
   const g = valeGround(x, z), l = lakeAt(x, z);
   if (l < 1.0) return NOBODY;
   if (l < 1.3) return SHORE;
