@@ -21,7 +21,7 @@ const EYE = 3.1;
 const NEAR = 80, FAR = 430;
 
 /** Crowns by kind: how wide for their height, and where the leaves begin. */
-const CROWN: Readonly<Record<string, readonly [wide: number, from: number]>> = { oak: [0.40, 0.34], beech: [0.30, 0.36], fir: [0.17, 0.2], webtree: [0.17, 0.25], birch: [0.16, 0.36], willow: [0.42, 0.25], snag: [0.08, 0.4], chestnut: [0.30, 0.34], mossoak: [0.40, 0.34], fieldelm: [0.32, 0.36], poplar: [0.10, 0.12], spruce: [0.17, 0.16], larch: [0.18, 0.2], rowan: [0.3, 0.35], appletree: [0.45, 0.3], burnttree: [0.1, 0.4] };
+export const CROWN: Readonly<Record<string, readonly [wide: number, from: number]>> = { oak: [0.40, 0.34], beech: [0.30, 0.36], fir: [0.17, 0.2], webtree: [0.17, 0.25], birch: [0.16, 0.36], willow: [0.42, 0.25], snag: [0.08, 0.4], chestnut: [0.30, 0.34], mossoak: [0.40, 0.34], fieldelm: [0.32, 0.36], poplar: [0.10, 0.12], spruce: [0.17, 0.16], larch: [0.18, 0.2], rowan: [0.3, 0.35], appletree: [0.45, 0.3], burnttree: [0.1, 0.4] };
 export interface Sight { x: number; y: number; z: number; to: Landmark; far: number; /** Height one looks at. */ aim: number }
 /** Does the land itself let one see it from here? */
 export function overLand(x: number, z: number, m: Landmark): Sight | null {

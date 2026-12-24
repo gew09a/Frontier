@@ -31,3 +31,5 @@ export { lookouts, sees, tallIn, type Tall } from './landmarks.ts';
 export { checkRegion, censusOf, FULL, type Report } from './check.ts';
 export { takenName, uglyIn } from './words.ts';
 export * from './day.ts';
+export { QUIET_M, standOff, toRoad } from './quiet.ts';
+export { isQuiet } from './back.ts';

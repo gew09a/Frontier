@@ -16,6 +16,7 @@
     "sandbox": "node scripts/sandbox.mjs",
     "start": "node scripts/start.mjs",
     "doctor": "node scripts/doctor.mjs",
+    "pack:friend": "node scripts/pack.mjs",
     "db:up": "node scripts/db.mjs up",
     "db:down": "node scripts/db.mjs down",
     "db:reset": "node scripts/db.mjs reset",

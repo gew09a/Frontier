@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FOOTPRINTS, TOWN, VALE_CELL, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
+import { FOOTPRINTS, TOWN, VALE_CELL, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, leanAt, SPREAD, standsOn, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Stand, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { PAINTED, viewFocus, worldUniforms } from '../../materials/index.ts';
@@ -10,7 +10,7 @@ import { createPuffs } from '../frontier/puffs.ts';
 import { ASIDE, BASE_ASIDE, KIT, OPENED as OPEN, structureScale, type KitId } from '../kit/structures.ts';
 import { createLightRig } from '../lights.ts';
 import { createFader } from '../kit/fade.ts';
-import { footOf, leaning, lieOf, lieOfRow, lieOfThing, type Lie } from '../lie.ts';
+import { footOf, leaning, lieOf } from '../lie.ts';
 import { dist } from '../noise.ts';
 import { createSky } from '../sky.ts';
 import { styledWind } from '../styled.ts';
@@ -28,6 +28,7 @@ import { createWater } from './water.ts';
 const REFRESH_M = 6;
 
 /** Gone from view long before the skyline is, and drawn in full only close by. */
+/** What of the dressing lies on the ground, and does not hang on something. */
 const SMALL: ReadonlySet<StructureKind> = new Set(['campfire', 'tent', 'well', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'net_rack', 'boat', 'worksite', 'chimney_stack', 'tree_ring', 'low_wall', 'horse_line', 'cut_stones']);
 const TINY: ReadonlySet<StructureKind> = new Set(['training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'tavern_table', 'f_hive']);
 
@@ -39,20 +40,14 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 const ROOM_M = 30;
 /** How much sooner everything turns into its silhouette where the computer is slow; and how far small things are seen there. */
 const PLAIN_LOD = 0.44, PLAIN_HIDE = 0.7;
-export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][] }
+export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][]; /** Everything that stands in it, as it stands there: for whoever checks that it makes sense (shared/sense). */ readonly standing: ReadonlySet<Item> }
 
 /** What stands for a structure here. */
 export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind === 'field' ? 'grain' : s.kind);
-const ROWS = /wall|fence|hedge|palisade|barricade|stakes|shield_rail|wind_hurdle/;
-/** On walls, between them, or over one's head. */
-const HUNG: ReadonlySet<KitId> = new Set<KitId>(['ivy', 'bunting', 'washing', 'tree_lights', 'shop_sign', 'rosette', 'boarded', 'hand_mark', 'shields', 'gallery_frame', 'gallery_vault', 'rails', 'drowned_nave']);
-/** Where something stands and how the ground lies under it: a fence runs up a hill, a crate lies on it, a house stays level. */
-function standing(s: Structure): { y: number; lie: Lie | null } {
-  const f = FOOTPRINTS[s.kind];
-  if (f.k === 'box' && ROWS.test(s.kind)) { const lie = lieOfRow(valeLand, s.x, s.z, s.yaw, f.hx * s.s); return { y: lie.y - 0.03, lie }; }
-  const lie = roomOf(s) ? null : lieOfThing(valeLand, s.kind, s.x, s.z, s.s);
-  return { y: lie ? lie.y : valeLand(s.x, s.z), lie };
-}
+/** How it stands: at the lake as high as the water says, elsewhere as the ground lies. */
+const footing = (s: Structure): Stand => { const y = standsOn(s); return y === valeLand(s.x, s.z) ? leanOf(s, valeLand) : { y, right: 0, front: 0 }; };
+/** The same for what only lies about: as wide as it is long. */
+const lying = (kind: string, x: number, z: number, yaw: number, s: number): Stand => { const r = (SPREAD[kind] ?? 0.8) * s * 0.7; return leanAt(x, z, yaw, -r, r, -r, r, 0.6, valeHeight); };
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
 export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? [...(OPEN[s.kind] as readonly KitId[]), ...(s.kind === 'mage_tower' ? (['mage_base'] as const) : [])] : [drawnAs(s)])), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
 
@@ -80,26 +75,28 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const scale = { x: 1, y: 1, z: 1 }, share = new Float32Array(SHARES);
   for (const s of valeStanding()) {
     structureScale(s, scale);
-    // On a slope a building stands on the lowest ground under it, so that nothing hangs in the air.
-    const { y, lie } = standing(s), [lod, hide] = TINY.has(s.kind) ? [28, 110] : SMALL.has(s.kind) ? [40, 190] : [70, 620];
-    const kind = drawnAs(s), look = s.seed % KIT[kind].variants, room = roomOf(s), [ox, oz] = room?.core ?? [0, 0], shell = batch.add(kind, look, s.x + ox * Math.cos(s.yaw) + oz * Math.sin(s.yaw), y, s.z - ox * Math.sin(s.yaw) + oz * Math.cos(s.yaw), s.yaw, scale.x, scale.y, scale.z, lod, hide, lie);
+    // What stands on a slope follows it, so that nothing hangs in the air; houses have had their yard levelled.
+    const seat = footing(s), y = seat.y, [lod, hide] = TINY.has(s.kind) ? [28, 110] : SMALL.has(s.kind) ? [40, 190] : [70, 620];
+    const kind = drawnAs(s), look = s.seed % KIT[kind].variants, room = roomOf(s), [ox, oz] = room?.core ?? [0, 0], shell = batch.add(kind, look, s.x + ox * Math.cos(s.yaw) + oz * Math.sin(s.yaw), y, s.z - ox * Math.sin(s.yaw) + oz * Math.cos(s.yaw), s.yaw, scale.x, scale.y, scale.z, lod, hide);
+    if (seat.right !== 0 || seat.front !== 0) batch.lean(shell, seat.right, seat.front);
     if (s.kind === 'mage_tower') batch.add('mage_base', 0, s.x + BASE_ASIDE * Math.cos(s.yaw), y, s.z - BASE_ASIDE * Math.sin(s.yaw), s.yaw, 1, 1, 1, lod, hide);
     // The hall of Thornkeep has no roof to take off.
     if (room && s.kind === 'keep') batch.add('thorn_hall_in', 0, s.x - Math.cos(s.yaw) * ASIDE, y, s.z + Math.sin(s.yaw) * ASIDE, s.yaw, 1, 1, 1, 60, 130);
     else if (room && OPEN[s.kind]![1]) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1]!, look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 15, ROOM_M), y });
   }
-  DRESSING.forEach((q, i) => { const lie = HUNG.has(q.kind) ? null : lieOf(valeHeight, q.x, q.z, 0.7 * q.s, 0.5); batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, lie?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140, lie); });
-  for (const q of about) { const lie = lieOf(valeHeight, q.x, q.z, Math.max(0.35, 0.6 * q.s), 0.9); batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, lie.y - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78, lie); }
+  DRESSING.forEach((q, i) => { const seat = LAID.has(q.kind) ? lying(q.kind, q.x, q.z, q.yaw, q.s) : null, it = batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, seat?.y ?? valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, q.kind === 'ivy' ? 24 : 40, 140); if (seat) batch.lean(it, seat.right, seat.front); });
+  for (const q of about) { const seat = lying(q.kind, q.x, q.z, q.yaw, q.s); batch.lean(batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, seat.y - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78), seat.right, seat.front); }
   yield 0.96;
   for (const p of trees) {
     cover.shares(p.x, p.z, share);
     // A wood hides its own depths: trees in it may turn into silhouettes sooner than one that stands alone.
     const lod = Math.max(share[SHARE.forest]!, share[SHARE.pine]!, share[SHARE.web]!) > 0.5 ? 36 : 52;
     // Old trees are landmarks and stay as long as the hills do; what grows under them does not.
-    const lie = lieOf(valeHeight, p.x, p.z, footOf(p.kind, p.s));
+    // The bare land: the stair round the Old Oak is no hill.
+    const lie = lieOf(valeLand, p.x, p.z, footOf(p.kind, p.s));
     batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, lod, p.h > 10 ? 330 : 150, lie, leaning(lie, p.h > 5));
   }
-  for (const u of low) { const lie = lieOf(valeHeight, u.x, u.z, 0.9 * u.s); batch.add('bush', u.look, u.x, lie.y - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 95, lie); }
+  for (const u of low) { const lie = lieOf(valeLand, u.x, u.z, 0.9 * u.s); batch.add('bush', u.look, u.x, lie.y - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 95, lie); }
   yield 0.97;
   const life = yield* from(0.97, 0.99, lifeSteps());
 
@@ -120,7 +117,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   return {
     object, mood,
     sun: lights.sun,
-    kitStats: () => batch.stats(),
+    kitStats: () => batch.stats(), standing: batch.items,
     // Without real shadows the ground carries painted ones, and everything is a shade darker: light without shadow bleaches.
     setDetail(level) {
       if (plain !== (level === 0)) { for (const it of batch.items) { const o = full.get(it) ?? { lod: it.lod, hide: it.hide }; full.set(it, o); const small = o.hide < 200 && o.hide !== ROOM_M; it.lod = level === 0 ? o.lod * PLAIN_LOD : o.lod; if (small && it.hide > 0) it.hide = level === 0 ? o.hide * PLAIN_HIDE : o.hide; } lastX = Infinity; }

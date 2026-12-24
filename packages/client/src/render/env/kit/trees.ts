@@ -115,7 +115,7 @@ function growing(o: Growth, seed: number, d: Detail): Prop {
   }
   if (d) wood.push(tube([[0, -DEEP, 0], ...path.slice(1)], rad, 5));
   else {
-    const feet = Array.from({ length: 5 }, (_, i): readonly [number, number] => [i * 1.27 + r() * 0.6, o.trunk * (2 + r() * 1.1)]), low = path[1]!, foot: V3 = [low[0] * 0.2, h * 0.03, low[2] * 0.2];
+    const feet = Array.from({ length: 5 }, (_, i): readonly [number, number] => [i * 1.27 + r() * 0.6, o.trunk * (1.75 + r() * 0.85)]), low = path[1]!, foot: V3 = [low[0] * 0.2, h * 0.03, low[2] * 0.2];
     wood.push(footed([[0, -DEEP, 0], [low[0] * 0.05, 0, low[2] * 0.05], foot, ...path.slice(1)], [o.trunk * 1.5, o.trunk * 1.62, o.trunk * 1.3, ...rad.slice(1)], o.trunk, feet));
     out.push(...ground(o.trunk, feet, o.bark ?? BARK, o.leaf === NEEDLES));
     // Where the boughs leave it is counted from there.

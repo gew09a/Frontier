@@ -1,3 +1,4 @@
+import type { SignOf } from '../sense/doors.ts';
 import { NODES, NODE_IDS, type NodeId, type NodeState, type NodeStates } from '../data/nodes.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import type { Collider } from '../world.ts';
@@ -107,7 +108,7 @@ export const FOOTPRINTS: Readonly<Record<StructureKind, Footprint>> = {
   castle_wall: { k: 'box', hx: 3, hz: 0.9, h: 6 }, castle_tower: { k: 'circle', r: 2.8, h: 12 }, castle_gate: { k: 'gate', open: 3, hx: 4.8, hz: 1.4, h: 8 }, throne_ruin: { k: 'box', hx: 2.6, hz: 1, h: 5 }, thorn_wall: { k: 'circle', r: 1.6, h: 3 },
 };
 
-export interface Structure { kind: StructureKind; x: number; z: number; yaw: number; s: number; /** Stable per slot: pick colour/shape variants from it. */ seed: number }
+export interface Structure { kind: StructureKind; x: number; z: number; yaw: number; s: number; /** Stable per slot: pick colour/shape variants from it. */ seed: number; /** A house whose door is shut: somebody's home, and no way in. */ shut?: boolean; /** What hangs over the door, and can be bought or learnt behind it (sense/doors.ts). */ sign?: SignOf }
 
 /** Directions (radians, atan2(x, z)) in which roads leave a node. Gates go here; nothing else does. */
 export const roadExits: Readonly<Record<NodeId, number[]>> = Object.fromEntries(NODE_IDS.map((id) => {

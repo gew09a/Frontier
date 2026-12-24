@@ -42,11 +42,11 @@ export function treeRing(_v: number, d: Detail): Prop {
 }
 /**
  * What is done here, for those who cannot read: a boot, a loaf, shears, a fish; hammer and anvil, a helmet, mortar and leaf, a
- * key, a candle, a ledger with a seal. Hangs square to a wall, three metres up, and is cut out large enough to be read from
+ * key, a candle, a ledger with a seal, a tankard. Hangs square to a wall, three metres up, and is cut out large enough to be read from
  * across a street: pale shape, dark board.
  */
 export function shopSign(v: number, d: Detail): Prop {
-  const y = 3.3, z = 0.76, big = v > 3, k = big ? 1.18 : 1, out: Prop = [part(join(xf(block(0.07, 0.07, 1.35), { p: [0, y + 0.62 * k, 0.62] }), xf(block(0.05, 0.05, 0.86), { p: [0, y + 0.36 * k, 0.34], r: [0.72, 0, 0] }), ...(d ? [] : [-1, 1].map((s) => tube([[0, y + 0.42 * k, z + s * 0.26], [0, y + 0.6 * k, z + s * 0.26]], [0.02, 0.02], 3)))), iron), part(big ? xf(loft([{ y: -0.05, r: 0.56 }, { y: 0.05, r: 0.56 }], { n: d ? 9 : 18 }), { p: [0, y, z], r: [0, 0, Math.PI / 2] }) : xf(block(0.09, 0.84, 0.92, { bev: 0.03 }), { p: [0, y, z] }), { c: ['#5e2a27', '#33504c', '#4c3d25', '#2f3b50', '#3b2a22', '#33424e', '#2f4a35', '#4a3a26', '#3a2f45', '#4e2b2b'][v]!, v: 0.05, surf: 'timber' })];
+  const y = 3.3, z = 0.76, big = v > 3, k = big ? 1.18 : 1, out: Prop = [part(join(xf(block(0.07, 0.07, 1.35), { p: [0, y + 0.62 * k, 0.62] }), xf(block(0.05, 0.05, 0.86), { p: [0, y + 0.36 * k, 0.34], r: [0.72, 0, 0] }), ...(d ? [] : [-1, 1].map((s) => tube([[0, y + 0.42 * k, z + s * 0.26], [0, y + 0.6 * k, z + s * 0.26]], [0.02, 0.02], 3)))), iron), part(big ? xf(loft([{ y: -0.05, r: 0.56 }, { y: 0.05, r: 0.56 }], { n: d ? 9 : 18 }), { p: [0, y, z], r: [0, 0, Math.PI / 2] }) : xf(block(0.09, 0.84, 0.92, { bev: 0.03 }), { p: [0, y, z] }), { c: ['#5e2a27', '#33504c', '#4c3d25', '#2f3b50', '#3b2a22', '#33424e', '#2f4a35', '#4a3a26', '#3a2f45', '#4e2b2b', '#5a3d1f'][v]!, v: 0.05, surf: 'timber' })];
   if (d) return out;
   const b = (w: number, h: number, x = 0, yy = 0, r = 0, tx = 1): Poly => xf(block(w, h, 0.06, { tx }), { p: [x, yy, 0], r: [0, 0, r] }), disc = (rx: number, ry: number, x = 0, yy = 0): Poly => xf(loft([{ y: -0.03, rx, rz: ry }, { y: 0.03, rx, rz: ry }], { n: 12 }), { p: [x, yy, 0], r: [Math.PI / 2, 0, 0] });
   const shape: Poly[] = [
@@ -63,6 +63,8 @@ export function shopSign(v: number, d: Detail): Prop {
     [b(0.13, 0.4, 0, -0.16), b(0.36, 0.07, 0, -0.38), disc(0.085, 0.17, 0, 0.2), b(0.1, 0.12, 0, 0.4, 0, 0.05)],
     // The hall: a book, and a seal on it.
     [b(0.27, 0.42, -0.15, 0.03, 0.06), b(0.27, 0.42, 0.15, 0.03, -0.06), disc(0.1, 0.1, 0, -0.26), b(0.06, 0.16, -0.05, -0.38, 0.3), b(0.06, 0.16, 0.05, -0.38, -0.3)],
+    // The inn: a tankard with the froth running over.
+    [b(0.34, 0.46, -0.05, -0.08), b(0.4, 0.12, -0.05, 0.2), disc(0.09, 0.07, -0.18, 0.28), disc(0.1, 0.08, 0.0, 0.3), b(0.07, 0.3, 0.27, -0.06), b(0.14, 0.07, 0.2, 0.09), b(0.14, 0.07, 0.2, -0.2)],
   ][v]!;
   return [...out, ...[-1, 1].map((s) => part(xf(join(...shape), { p: [s * 0.075, y, z], r: [0, (s * Math.PI) / 2, 0], s: k }), { c: '#e3c57c', v: 0.04, glow: 0.24, surf: 'none' }))];
 }

@@ -154,9 +154,9 @@ const LUSH: CoverKind[] = [
   },
   {
     // On the edge of every way, where feet and wheels thin out the grass.
-    name: 'weed', prop: weed(4), count: 1300, tile: 44, scale: [0.7, 1.5], anywhere: true, thin: true,
-    live: `${A} ${SPOT} alive = step( r, 0.10 + 0.75 * smoothstep( 0.05, 0.3, worn ) * smoothstep( 0.85, 0.5, worn ) ) * step( 0.02, gc.a ) * step( 0.1, foot.x ) * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) );`,
-    tint: `${GREEN} vColor.rgb = color.rgb * g * vec3( 0.92, 1.08, 0.84 ) * ( 1.0 + 0.3 * h1( b ) );`,
+    name: 'weed', prop: weed(4), count: 1300, tile: 44, scale: [0.45, 0.95], anywhere: true, thin: true,
+    live: `${A} ${SPOT} alive = step( r, 0.10 + 0.75 * smoothstep( 0.05, 0.3, worn ) * smoothstep( 0.85, 0.5, worn ) ) * step( 0.02, gc.a ) * step( 0.1, foot.x ) * step( 1.7 + 0.8 * r, road ) * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) );`,
+    tint: `${GREEN} vColor.rgb = color.rgb * g * vec3( 0.94, 1.04, 0.86 ) * ( 0.92 + 0.22 * h1( b ) );`,
   },
   {
     // At the foot of every wall, rock and post.

@@ -115,7 +115,8 @@ export function crates(v: number, d: Detail): Prop {
     boxes.push(xf(block(0.78 * k, 0.72 * k, 0.78 * k, { y0: 0 }), { p, r: [0, yaw, 0] }));
     if (!d) frames.push(xf(join(...[-1, 1].flatMap((x) => [-1, 1].map((z) => xf(block(0.1 * k, 0.76 * k, 0.1 * k, { y0: -0.02 }), { p: [x * 0.36 * k, 0, z * 0.36 * k] }))), ...[0.04, 0.62].map((y) => block(0.84 * k, 0.1 * k, 0.84 * k, { y0: y * k }))), { p, r: [0, yaw, 0] }));
   };
-  box([-0.36, 0, -0.18], 1, 0.12); box([0.48, 0, 0.1], 0.86, -0.25); box([-0.28, 0.76, -0.14], 0.8, 0.5);
+  // They have stood there long enough to have sunk in a little.
+  box([-0.36, -0.05, -0.18], 1, 0.12); box([0.48, -0.05, 0.1], 0.86, -0.25); box([-0.28, 0.76, -0.14], 0.8, 0.5);
   const out: Prop = [part(join(...boxes), plank)];
   if (!d) out.push(part(join(...frames), timber));
   out.push(part(join(xf(rock(r, 0.3, { detail: 1, cuts: 0, rough: 0.05, squash: [1, 1.1, 0.9] }), { p: [-0.2, 0.27, 0.55] }), xf(rock(r, 0.24, { detail: 1, cuts: 0, rough: 0.05, squash: [1.1, 0.8, 0.9] }), { p: [0.45, 0.8, 0.12] })), sacking));

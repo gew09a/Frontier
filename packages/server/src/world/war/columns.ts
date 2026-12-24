@@ -1,9 +1,9 @@
-import { BOOKS, CELL_M, ENEMIES, HOLDS, breathes, contRoads, fedBy, hashString, holdDef, holdLayout, hostFor, mulberry32, partySize, planOf, regionAt, waterAt, wayBetween, waystoneAt, waystoneSites, type EnemyId, type HoldDef, type HoldId, type RegionId } from '@frontier/shared';
+import { BOOKS, CELL_M, ENEMIES, HOLDS, breathes, fedBy, hashString, holdDef, holdLayout, hostFor, isQuiet, mulberry32, partySize, planOf, regionAt, waterAt, wayBetween, waystoneAt, waystoneSites, type EnemyId, type HoldDef, type HoldId, type RegionId } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { createEnemy, createNpc, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, removeEntity, type Zone } from '../../sim/zone.ts';
 import type { Column, MarchRecord, War, Way } from './types.ts';
-import { alongAt, crowWay, marchWay, measure, pointAt, supplyWay } from './ways.ts';
+import { alongAt, besideWays, crowWay, marchWay, measure, pointAt, supplyWay } from './ways.ts';
 import { clockOf, ownerIn, repelled, settleUnseen, tellRegion, touch } from './war.ts';
 
 /**
@@ -35,6 +35,8 @@ export function musterParty(target: HoldDef, strength: number, rng: () => number
 /** A beat is so long: whoever goes ten minutes along a road comes through two or three of them, and meets whoever walks there. */
 const BEAT_M = 2600, LEAST_M = 420, SAMPLE_M = 24, SQUARE_M = 48;
 /** Nobody walks up and down past a stone people have just come out of, a hub, or somebody who has work to give. */
+/** So long a stretch near a road is still a crossing. */
+const CROSSING_M = 144;
 const OFF_STONE_M = 75, OFF_HUB_M = 45, OFF_PERSON_M = 38;
 function quietPlaces(): { x: number; z: number; r: number }[] {
   return [...waystoneSites().map((s) => ({ ...waystoneAt(s), r: OFF_STONE_M })), ...BOOKS.flatMap((b) => planOf(b.id)!.safe.map((s) => ({ x: s.x, z: s.z, r: s.r + (s.town ? OFF_HUB_M : OFF_PERSON_M) })))];
@@ -43,8 +45,11 @@ function quietPlaces(): { x: number; z: number; r: number }[] {
 function beats(w: Way, quiet: readonly { x: number; z: number; r: number }[], from = 0): Way[] {
   const near = quiet.filter((q) => w.pts.some((p) => Math.abs(p.x - q.x) < q.r + 400 && Math.abs(p.z - q.z) < q.r + 400)), runs: [number, number][] = [];
   let open: number | null = null;
-  for (let s = from; ; s += SAMPLE_M) {
-    const end = s >= w.length, p = pointAt(w, Math.min(s, w.length)), free = !end && !near.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r);
+  // On a road nobody of them walks, and beside it only where they cross it: that takes them less than a minute, and they look ahead (ai/senses.ts).
+  const on: boolean[] = []; for (let s = from; s < w.length; s += SAMPLE_M) { const p = pointAt(w, s); on.push(isQuiet(p.x, p.z)); }
+  for (let i = 0; i < on.length; i++) if (on[i]) { let k = i; while (on[k]) k++; if (i > 0 && k < on.length && (k - i) * SAMPLE_M <= CROSSING_M) on.fill(false, i, k); i = k; }
+  for (let s = from, n = 0; ; s += SAMPLE_M, n++) {
+    const end = s >= w.length, p = pointAt(w, Math.min(s, w.length)), free = !end && !on[n] && !near.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r);
     if (free) open ??= s; else if (open !== null) { runs.push([open, Math.min(s, w.length)]); open = null; }
     if (end) break;
   }
@@ -54,7 +59,7 @@ function beats(w: Way, quiet: readonly { x: number; z: number; r: number }[], fr
 }
 function piece(w: Way, lo: number, hi: number): Way { const a = pointAt(w, lo), b = pointAt(w, hi); return measure([{ x: a.x, z: a.z }, ...w.pts.filter((_, i) => w.cum[i]! > lo + 1 && w.cum[i]! < hi - 1), { x: b.x, z: b.z }]); }
 
-/** The regular traffic: every way between two holds and every road has somebody on it once, however many holds hang on it, and wagons go where something is made or eaten. */
+/** The regular traffic: every way between two holds has somebody on it once, and every road somebody beside it, however many holds hang on it, and wagons go where something is made or eaten. */
 export function layColumns(w: War): void {
   const quiet = quietPlaces(), taken = new Set<string>(), at = (p: { x: number; z: number }): string => `${Math.round(p.x / SQUARE_M)},${Math.round(p.z / SQUARE_M)}`;
   let n = 0;
@@ -68,10 +73,10 @@ export function layColumns(w: War): void {
     const kind = fixed ?? (n % 3 === 1 ? 'wagon' : 'patrol'), id = `road:${n++}`, rng = mulberry32(hashString(`${id}:${to}`)), s = way.length * (0.1 + rng() * 0.8), p = pointAt(way, s);
     w.columns.push({ id, kind, way, from, to, s, dir: rng() < 0.5 ? 1 : -1, i: p.i, x: p.x, z: p.z, men: [], restUntil: 0, goneUntil: 0, real: null, party: null });
   };
-  // Wagons from the works first: that road is theirs. Then from hold to hold, then down from the Kiln, then whatever roads are left.
+  // Wagons from the works first: that road is theirs. Then from hold to hold, then down from the Kiln, then beside whatever roads are left.
   const order = [...HOLDS].sort((a, b) => rank(a) - rank(b)), rest: { way: Way; hold: HoldDef }[] = [];
   for (const def of order) { const up = fedBy(def.id), way = supplyWay(def.id); if (!up || !way) continue; beats(way, quiet).forEach((b, k) => lay(b, up.id, def.id, def.kind === 'works' || (up.kind === 'kiln' && k % 2) ? 'wagon' : null)); }
-  for (const road of contRoads()) for (const b of beats(measure(road.points.filter((_, i) => i % 3 === 0 || i === road.points.length - 1).map((p) => ({ x: p.x, z: p.z }))), quiet)) { const m = pointAt(b, b.length / 2), region = regionAt(m.x, m.z), hold = region && nearestOf(region, m.x, m.z); if (hold) rest.push({ way: b, hold }); }
+  for (const way of besideWays()) for (const b of beats(way, quiet)) { const m = pointAt(b, b.length / 2), region = regionAt(m.x, m.z), hold = region && nearestOf(region, m.x, m.z); if (hold) rest.push({ way: b, hold }); }
   // Where people really walk, from one waystone to the two next ones: a country without roads is watched as well.
   const stones = waystoneSites().map((q) => ({ ...waystoneAt(q), region: q.region, id: q.id })), walked = new Set<string>();
   for (const q of stones) for (const o of stones.filter((x) => x.region === q.region && x.id !== q.id).sort((c, d) => Math.hypot(c.x - q.x, c.z - q.z) - Math.hypot(d.x - q.x, d.z - q.z)).slice(0, 2)) {

@@ -1,4 +1,4 @@
-import { BRIDGES, BROOK, brookAt, GALLERY, LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, plotAt, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
+import { BRIDGES, BROOK, brookAt, clearOf, GALLERY, LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, plotAt, quarryDistance, roundOf, SPREAD, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
 import { signOf } from '../kit/signs.ts';
 import type { KitId } from '../kit/structures.ts';
 import { RIPE, SHARE, SHARES, STUBBLE, type ValeCover } from './land.ts';
@@ -18,11 +18,11 @@ function on(kind: KitId, x: number, z: number, across: number, look: number, s =
   return { kind, x: st.x + c * to + n * out, z: st.z - n * to + c * out, yaw: st.yaw, s, look };
 }
 const E = Math.PI / 2;
-/** Over every door in Larkwell behind which something is made or kept, and over every forge. */
-const signs = (): Dressing[] => VALE_STRUCTURES.flatMap((s): Dressing[] => { const q = signOf(s); if (!q || (s.kind !== 'smithy' && townDistance(s.x, s.z) > 0)) return []; const c = Math.cos(s.yaw), n = Math.sin(s.yaw); return [{ kind: 'shop_sign', x: s.x + q[0] * c + q[1] * n, z: s.z - q[0] * n + q[1] * c, yaw: s.yaw, s: q[3], look: q[2] }]; });
+/** Over every door behind which one can buy or learn what the sign shows, and over no other. */
+const signs = (): Dressing[] => VALE_STRUCTURES.flatMap((s): Dressing[] => { const q = signOf(s); if (!q) return []; const c = Math.cos(s.yaw), n = Math.sin(s.yaw); return [{ kind: 'shop_sign', x: s.x + q[0] * c + q[1] * n, z: s.z - q[0] * n + q[1] * c, yaw: s.yaw, s: q[3], look: q[2] }]; });
 export const DRESSING: readonly Dressing[] = [
   // Two rows of four outside the north gate, laid by tired people: nothing is quite in line. And there are others.
-  ...graves(-14, 56, 8, 0.12), ...graves(-124, 134, 3, 0.7), ...graves(151, 34, 2, 0.1), ...graves(56, -76, 5, 0.2), ...graves(-140, 97, 3, 0.5),
+  ...graves(-14.4, 58, 8, 0.12), ...graves(-124, 134, 3, 0.7), ...graves(153.2, 32, 2, 0.1), ...graves(56, -76, 5, 0.2), ...graves(-140, 97, 3, 0.5),
   // Nailed up: one in every place where people still live. The hand is on the mill, where all of them have to go.
   on('boarded', -121, 141, 0, 0), on('boarded', 164, 10, 0, 1), on('boarded', -161, 44, 0, 0), on('boarded', 78, 129, 0, 1), on('hand_mark', -112, 178, 1.9, 2), on('hand_mark', -112.8, 128.4, 1.9, 0), on('hand_mark', 149, 62, 2.6, 2), on('hand_mark', -166, 94, 2.4, 1),
   // Northwatch keeps the shields of those who held the wall, in the order in which they did not.
@@ -30,9 +30,9 @@ export const DRESSING: readonly Dressing[] = [
   // Larkwell: lines across Gate Street and Cooper's Row, lanterns in the lime tree, signs and tubs along the fronts.
   ...line('washing', TOWN.x + 9.8, TOWN.z - 61.8, TOWN.x + 18.6, TOWN.z - 56.4, 1),
   ...hang('bunting', [[0, -24.6, 0, 0], [0, -31.4, 0, 1], [-34.4, 0.2, Math.PI / 2, 1], [-27.2, 0.2, Math.PI / 2, 0]]), ...line('bunting', LIME.x - 0.6, LIME.z + 0.8, TOWN.x + 4.6, TOWN.z + 24.2, 0), ...line('bunting', LIME.x, LIME.z + 0.8, TOWN.x + 14.5, TOWN.z + 18.4, 1), ...line('bunting', LIME.x - 0.8, LIME.z - 0.4, TOWN.x + 3.4, TOWN.z - 1.6, 1), ...hang('washing', [[0, -37.4, 0, 0], [-39, 0.2, Math.PI / 2, 1]]), { kind: 'rosette', x: TOWN.x, z: TOWN.z, yaw: 0, s: 1 }, { kind: 'tree_lights', x: LIME.x, z: LIME.z, yaw: 0, s: 1 },
-  ...hang('shop_sign', [[-31, 5.95, Math.PI, 3], [-29.6, -5.35, 0, 0]]), ...signs(),
+  ...signs(),
   ...hang('planter', [[-5.6, -23.9, 0, 0], [-5.6, -27, 1, 1], [5.65, -30, 2, 2], [5.65, -24.2, 0, 0], [-5.6, -35.7, 0, 2], [5.65, -33, 0, 1], [-3.9, 23.6, 0, 0], [3.9, 23.6, 0, 1], [-36.6, 5.4, 0, 1]]),
-  ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0], [-18.82, -3.9, -E, 0], [-18.82, 3.9, -E, 1], [-15.98, 3.9, E, 0], [28.6, 12.6, 0, 1]].slice(0, 8) as [number, number, number, number][]),
+  ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0], [-18.82, 4.9, -E, 1]].slice(0, 8) as [number, number, number, number][]),
   // The first gallery of the Candlepit, and what it leads to.
   ...tunnel(), ...track([[-150, 68.2], [-163, 60.8], [-175, 55], [-188.5, 49.7], [-202, 45.4], [-218, 41.6]]), ...track([[-256.6, 21], [-247, 27.6], [-236, 35.6], [-218, 41.6]]), ...track([[-236, 35.6], [-238, 22], [-240.6, 6], [-243, -9]]), { kind: 'gallery_vault', x: GALLERY.chamber.x, z: GALLERY.chamber.z, yaw: 0, s: 1 },
   ...alongTheLark(),
@@ -47,7 +47,7 @@ function alongTheLark(): Dressing[] {
     const p = BROOK[i]!, q = BROOK[i + 1]!, l = Math.hypot(q.x - p.x, q.z - p.z) || 1, slow = (p.y - q.y) / l < 0.035, side = r() < 0.5 ? -1 : 1; if (BRIDGES.some((b) => Math.hypot(b.x - p.x, b.z - p.z) < 6.5)) continue;
     for (let k = 0, n = 1 + Math.floor(r() * 3); k < n; k++) { const roll = r(), a = side * (roll < 0.3 ? r() * 1.4 : 1.9 + r() * 1.3), on = (r() - 0.5) * 3; out.push({ kind: roll < 0.3 ? 'mossstones' : roll < 0.62 ? (slow ? 'papyrus' : 'stones') : roll < 0.92 ? 'stones' : 'driftwood', x: p.x - ((q.z - p.z) / l) * a + ((q.x - p.x) / l) * on, z: p.z + ((q.x - p.x) / l) * a + ((q.z - p.z) / l) * on, yaw: r() * 6.283, s: 0.6 + r() * 0.7, look: Math.floor(r() * 97) }); }
   }
-  return out;
+  return out.filter((q) => clearOf(q.kind, q.s, valeRoadDistance(q.x, q.z)));
 }
 /** A frame every three paces, from daylight to the chamber, and down the drift as far as it goes. */
 function tunnel(): Dressing[] {
@@ -86,7 +86,7 @@ function drift(x: number, z: number): [number, number] {
 export function litter(cover: ValeCover): Dressing[] {
   const r = mulberry32(60607), out: Dressing[] = [], share = new Float32Array(SHARES), taken = new Set<number>(), key = (x: number, z: number): number => Math.floor((x - B.minX) / 4) * 1000 + Math.floor((z - B.minZ) / 4);
   for (const t of valeScatter()) taken.add(key(t.x, t.z));
-  const solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind]; return { x: s.x, z: s.z, r: (f.k === 'circle' ? f.r : f.k === 'none' ? 1.5 : Math.hypot(f.hx, f.hz)) * s.s + 1 }; });
+  const solid = VALE_STRUCTURES.map((s) => ({ x: s.x, z: s.z, r: roundOf(s) + 0.8 }));
   for (let z = B.minZ + 6; z < B.maxZ - 6; z += PACE) for (let x0 = B.minX + 6; x0 < B.maxX - 6; x0 += PACE) {
     const x = x0 + (r() - 0.5) * PACE * 0.9, zz = z + (r() - 0.5) * PACE * 0.9, roll = r(), size = r(), yaw = r() * 6.283, own = drift(x, zz), lone = r(), skip = lone + 0.34 * (own[1] - 0.5); let pick = r();
     // Not one of everything everywhere: here the ferns have it, there a field of stones, there nothing at all for twenty paces.
@@ -95,7 +95,7 @@ export function litter(cover: ValeCover): Dressing[] {
     if (skip < 0.22 || (g('farm') > 0.4 && valeSlope(x, zz) < 0.32) || valeRoadDistance(x, zz) < 1.4 || townDistance(x, zz) < 4 || valeSlope(x, zz) > 0.9 || lakeAt(x, zz) < 1 || brookAt(x, zz).d < 2.7 || (quarryDistance(x, zz) < 12 && roll < 0.5) || taken.has(key(x, zz)) || solid.some((s) => Math.abs(s.x - x) < s.r && Math.abs(s.z - zz) < s.r)) continue;
     const land = (['web', 'blight', 'grave', 'stone', 'shore', 'forest', 'pine', 'heath'] as const).reduce<keyof typeof HEAPS>((a, k) => (g(k) > (a === 'meadow' ? 0.34 : g(a as 'web')) ? k : a), 'meadow'), heap = HEAPS[land];
     let kind = heap[0]![0]; for (const [k, odds] of heap) { if (pick < odds) { kind = k; break; } pick -= odds; }
-    out.push({ kind, x, z: zz, yaw, s: 0.75 + size * 0.7, look: Math.floor(roll * 97) });
+    const wide = (SPREAD[kind] ?? 0.8) * (0.75 + size * 0.7); if (clearOf(kind, 0.75 + size * 0.7, valeRoadDistance(x, zz)) && !solid.some((s) => Math.hypot(s.x - x, s.z - zz) < s.r - 0.8 + wide * 0.9)) out.push({ kind, x, z: zz, yaw, s: 0.75 + size * 0.7, look: Math.floor(roll * 97) });
   }
   return out;
 }
