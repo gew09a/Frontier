@@ -37,7 +37,7 @@ export interface RealmSpawn extends Spot { enemy: EnemyId; level: number; roam: 
 export interface PlacedThing extends Door { id: ThingId }
 export interface Clearing extends Spot { r: number }
 export interface Planted extends Spot { kind: ScatterKind; s: number; seed: number }
-export interface SafeSpot extends Spot { r: number; town: boolean; /** Is there a way through here? Only for places that are no circle. */ through?(x: number, z: number): boolean }
+export interface SafeSpot extends Spot { r: number; town: boolean; /** Metres to the end of its fields. */ fields?: number; /** Is there a way through here? Only for places that are no circle. */ through?(x: number, z: number): boolean }
 export interface RegionPlan {
   region: RegionId; book: RegionContent;
   places: ReadonlyMap<string, Place>;
@@ -151,7 +151,7 @@ function settle(book: RegionContent): RegionPlan {
     if (exact.id === id && !milestone) sites.push({ id, kind: h.kind === 'camp' ? 'camp' : 'village', region, x: plan.square.x, z: plan.square.z, yaw: plan.stone.yaw, r: Math.round(plan.r), name: h.name });
     stones[milestone?.id ?? exact.id] = plan.stone;
     if (plan.chest) chests.push(plan.chest);
-    wakes.push(plan.wake); safe.push({ ...plan.square, r: plan.r + 7, town: true, ...(plan.town ? { through: throughOf(plan) } : {}) });
+    wakes.push(plan.wake); safe.push({ ...plan.square, r: plan.r + 7, town: true, ...(plan.town ? { through: throughOf(plan), fields: plan.far ?? 0 } : {}) });
     // In a town nothing grows but what was planted. In a village trees stand between the houses.
     if (plan.town) {
       // Trees make way for plots and streets, and stand where nobody has asked for the ground.

@@ -56,3 +56,17 @@ export function furtherBack(from: Spot, most: number, good: (x: number, z: numbe
   for (let r = 3; r <= most; r += 3) { const n = Math.max(10, Math.round(r * 0.9)); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + r, x = from.x + Math.sin(a) * r, z = from.z + Math.cos(a) * r; if (good(x, z)) return { x, z }; } }
   return null;
 }
+
+/**
+ * The same round a village or a town: from its last fence outwards nobody attacks for this many metres, and nobody stands in its
+ * corn. Asked for on the same day, after three wolves had been seen twenty-five metres behind somebody's garden.
+ */
+export const TOWN_QUIET_M = 40;
+/** What a plan says about where it is safe: `r` ends seven metres past the last fence, `fields` is as far as its strips reach. */
+export interface Peaceful extends Spot { r: number; town: boolean; fields?: number }
+/** Metres from the last fence of the nearest town, less than nothing inside; the end of its fields counts as thirty-six. */
+export function fromTowns(safe: readonly Peaceful[], x: number, z: number): number {
+  let d = Infinity; for (const s of safe) if (s.town) { const e = Math.hypot(s.x - x, s.z - z); d = Math.min(d, e - s.r + 7, e - (s.fields ?? 0) + TOWN_QUIET_M - 4); } return d;
+}
+/** So far from that fence a group has its place that attacks: whoever weeds the last bed is not noticed either. */
+export const standOffTown = (who: readonly EnemyId[], level: number, roam: number, wide?: number): number => Math.max(TOWN_QUIET_M, standOff(who, level, roam, wide));

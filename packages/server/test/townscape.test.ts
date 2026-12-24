@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BOOKS, CONTINENT, FOOTPRINTS, PLAYER_SPEED, besideTown, collisionForZone, contRoads, createMoveState, forBrowser, packPlan, planOf, settleRealm, stepMovement, townPieces, townscapeOf, type Structure } from '@frontier/shared';
+import { TOWN_FOOTPRINTS } from '@frontier/shared/town';
 import { unpackPlan } from '../../shared/src/realm/bake.ts';
 import { openHomes } from '../../shared/src/realm/homes.ts';
 import { installRealLand } from '../src/world/land.ts';
@@ -15,9 +16,14 @@ const room = (list: readonly Structure[], x: number, z: number): number => list.
 }, 9);
 
 describe('between the houses', () => {
-  // In a town out of the rules every hurdle and every cabbage bed is one of them, and all are drawn out of one box; what is laid by hand is large.
   it('every town and village has something of its own, and no more than it can carry', () => {
-    for (const t of towns()) { expect(t.scape.structures.length, t.id).toBeLessThan(t.hub.town ? 2000 : 200); if (t.hub.r > 40) expect(t.scape.structures.length, t.id).toBeGreaterThan(5); }
+    for (const t of towns()) {
+      const list = t.scape.structures; if (t.hub.r > 40) expect(list.length, t.id).toBeGreaterThan(5);
+      if (!t.hub.town) { expect(list.length, t.id).toBeLessThan(200); continue; }
+      // In a town out of the rules every hurdle and every cabbage bed is one of them. They cost little because they come out of batches: all that
+      // stands in gardens and yards out of one (`town_bits`), everything else out of one for its kind. So it is the batches that are counted here too.
+      expect(list.length, t.id).toBeLessThan(2000); expect(new Set(list.map((s) => (s.kind in TOWN_FOOTPRINTS ? 'town_bits' : s.kind))).size, `${t.id}, batches`).toBeLessThan(26);
+    }
   });
   it('is not where anybody lives, sells, guards or wakes up', () => {
     for (const { id, plan, hub, scape } of towns()) {

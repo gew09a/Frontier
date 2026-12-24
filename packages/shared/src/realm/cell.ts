@@ -14,7 +14,7 @@ import { neighbourly } from './borders.ts';
 import { LANE_CALM_M, LANE_CLEAR_M, laneDistance } from './lanes.ts';
 import { NEAR_M, OFF_ROAD_M, WIDE_M, askedFor, baseOf, weakest } from './entry.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
-import { furtherBack, standOff, toRoad } from './quiet.ts';
+import { fromTowns, furtherBack, standOff, standOffTown, toRoad } from './quiet.ts';
 import type { Door } from './hubs.ts';
 import { grazes, openIn } from './open.ts';
 import { farthest, reachIn } from './outline.ts';
@@ -176,16 +176,16 @@ function kept(m: Map<number, Standing | null>, gx: number, gz: number, make: () 
   if (known !== undefined) return known;
   const v = make(); if (m.size > 60_000) m.clear(); m.set(k, v); return v;
 }
-/** So far back somebody goes who has been thrown down beside a road. */
+/** So far back somebody goes who has been thrown down beside a road or a village. */
 const BACK_M = 48;
 /** Whether anybody has his place here, and who. Whoever would attack people on a road has it further back; and where there is no room he lets them pass. */
 function whoAt(gx: number, gz: number): Standing | null {
   return kept(moved, gx, gz, () => {
     const me = whoFell(gx, gz); if (!me || me.mild) return me;
-    const plan = planOf(me.region)!, need = standOff(me.who.who, me.level, me.roam); if (toRoad(plan.lanes, me.x, me.z) >= need) return me;
+    const plan = planOf(me.region)!, need = standOff(me.who.who, me.level, me.roam), off = standOffTown(me.who.who, me.level, me.roam); if (toRoad(plan.lanes, me.x, me.z) >= need && fromTowns(plan.safe, me.x, me.z) >= off) return me;
     const by: Standing[] = []; for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) if (i || k) { const o = whoFell(gx + i, gz + k); if (o) by.push(o); }
     const q = furtherBack(me, BACK_M, (x, z) => {
-      if (toRoad(plan.lanes, x, z) < need || !dry(x, z) || contSlope(x, z, 3) > 0.6 || regionAt(x, z) !== me.region || placeIn(plan, x, z) !== me.area) return false;
+      if (toRoad(plan.lanes, x, z) < need || fromTowns(plan.safe, x, z) < off || !dry(x, z) || contSlope(x, z, 3) > 0.6 || regionAt(x, z) !== me.region || placeIn(plan, x, z) !== me.area) return false;
       if (by.some((o) => Math.hypot(o.x - x, o.z - z) < (o.mild ? APART : ONE_FIGHT + 1.5)) || !roomFor(plan, x, z)) return false;
       const { cap, shut } = wayIn(plan, x, z); return !shut && me.level <= cap;
     });

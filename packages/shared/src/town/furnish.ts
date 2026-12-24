@@ -160,6 +160,7 @@ export function green(g: Ground, p: Plot, o: TownInput, r: Rng = mulberry32(p.se
 /** A trade needs its house, and beside or behind it a yard with what the trade is done with. */
 function trade(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   if (p.kind === 'tithe_barn') { manor(g, p, o, r); return; }
+  if (p.kind === 'tree_ring') { corner(g, p, r); return; }
   const kind = p.kind!, { hx, hz } = halvesOf(kind), at = (u: number, v: number): Pt => from(p, u, -v), yaw = p.yaw, seed = (): number => Math.floor(r() * 1e6), side = p.seed % 2 ? 1 : -1, spare = Math.max(0, p.w / 2 - hx - 0.25);
   const land = o.most <= 4, home = p.use === 'house', free = kind === 'chapel' ? 0 : home || kind === 'stables' || kind === 'smithy' || kind === 'inn' ? side * spare : 0, deep = kind === 'chapel' ? 4.4 : land ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5, look = seed(), h = [0, 1.4, 2.8, -1].reduce<Stood | null>((got, back) => got ?? house(g, p, kind, back < 0 ? 0 : free, deep + Math.max(0, back), { seed: look, sure: true, more: home ? {} : { open: true } }), null);
   if (!h) { green(g, p, o, r); return; }
@@ -196,6 +197,12 @@ function churchyard(g: Ground, p: Plot, o: TownInput, h: Stood, r: Rng): void {
   const b = at(h.hx + 1.2, p.d - 1.4), c = at(-h.hx - 1, 3.6); g.put('stone_bench', b.x, b.z, yaw + Math.PI, { any: false }); g.put('grave_light', c.x, c.z, yaw);
 }
 
+/** Every quarter of a city has its own small square, where a house has never been built again after the fire: a tree, a pump, a bench, and somebody who sells something. */
+function corner(g: Ground, p: Plot, r: Rng): void {
+  const y = yardOf(g, p, r), { at, put } = y, c = at(0, p.d * 0.56); g.patches.push({ ...at(0, p.d / 2), yaw: p.yaw, hx: p.w / 2 - 0.15, hz: p.d / 2, of: 'yard' });
+  g.put('tree_ring', c.x, c.z, p.yaw, { any: true, seed: p.seed }); g.trees.push({ ...c, on: 'square', roll: 0.5 }); const d = at(0, 1.5); g.door('quarter', { ...d, yaw: p.yaw }); g.keep(d.x, d.z, 1.5);
+  put('pump', -p.w / 2 + 1.6, 2.4); put('stone_bench', p.w / 2 - 1.4, p.d * 0.55, -Math.PI / 2); put('stone_bench', 0, p.d - 0.8); put('barrels', -p.w / 2 + 1.4, p.d - 1.6); const l = at(p.w / 2 - 0.9, 0.8); g.put('lamp_post', l.x, l.z, p.yaw, { large: true, gap: 0.05 });
+}
 /** The lord's own farm: a hall, a barn for the tenth of everything, doves that eat everybody's corn, and a wall round it. */
 function manor(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   const y = yardOf(g, p, r), { at, put } = y, w = p.w, side = r() < 0.5 ? -1 : 1, q = p.quad, b = stand(g, p, 'tithe_barn', side * (w / 2 - 5.2), Math.min(p.d - 8, 11), -side * Math.PI / 2, { seed: 1, gap: 0.1 }), h = stand(g, p, 'longhouse', -side * Math.max(0, w / 2 - 6.6), Math.min(p.d - 5, 15.5), side * 0.05, { seed: y.seed(), gap: 0.2 });

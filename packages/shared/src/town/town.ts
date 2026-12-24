@@ -48,7 +48,7 @@ export function* townSteps(o: TownInput, land: TownLand, look: { culture: Cultur
   yield;
   outskirts(g, o, wanted, rim ?? hullOf(o, r), missing, luck('fields'));
   yield;
-  if (o.stage >= 3) about(g, wanted, here, market, o, missing, luck('about'));
+  if (o.stage >= 3) about(g, wanted, here, market, rim, o, missing, luck('about'));
   yield;
   if (o.stage >= 3) landing(g, wanted, here, market ?? o, missing, luck('landing'));
   const strips = yield* furlongs(g, o, net, plots, rim, luck('furlongs'));
@@ -120,12 +120,12 @@ function lamps(g: Ground, o: TownInput): void {
 }
 
 /** Whatever else somebody has asked for by name and is too small for a plot: poles, racks, carts, awnings. At the edge of the green or the market, then along the streets near it, never in the way. */
-function about(g: Ground, wanted: readonly StructureKind[], here: readonly Street[], market: Market | null, o: TownInput, missing: string[], r: () => number): void {
+function about(g: Ground, wanted: readonly StructureKind[], here: readonly Street[], market: Market | null, rim: readonly Pt[] | null, o: TownInput, missing: string[], r: () => number): void {
   const rest = wanted.filter((k) => !isPlaced(k) && !HOMES.has(k) && !ELSEWHERE.has(k) && !ON_MARKET.has(k) && !OUT.has(k) && !AT_WATER.has(k) && k !== 'field'); if (rest.length === 0) return;
   const mid: Pt = market ?? o, spots: { p: Pt; yaw: number; d: number }[] = [], look = (p: Pt): number => Math.atan2(mid.x - p.x, mid.z - p.z);
   if (market) for (const side of market.sides) { const l = new Line(side); for (let at = 1.5; at < l.length - 1; at += 2.2) { const q = l.on(at), p = mix(q, mid, 1.7 / Math.max(2, far(q, mid))); spots.push({ p, yaw: look(p), d: far(p, mid) * 0.4 + r() * 6 }); } }
   for (const s of here) for (let at = 3; at < s.line.length - 2; at += 3.1) for (const side of [1, -1]) { const a = s.line.on(at), d = s.line.dir(at, 4), out = halfAt(s, at) + s.pave + 1.5, p = { x: a.x + d.uz * side * out, z: a.z - d.ux * side * out }; spots.push({ p, yaw: Math.atan2(-d.uz * side, d.ux * side), d: far(p, mid) + r() * 14 }); }
-  spots.splice(0, spots.length, ...spots.filter((q) => far(q.p, mid) < REACH[o.stage]!));
+  spots.splice(0, spots.length, ...spots.filter((q) => far(q.p, mid) < REACH[o.stage]! && (!rim || toRim(rim, q.p) < -2)));
   if (market) { const m = Math.ceil(market.hx / 2.4), n = Math.ceil(market.hz / 2.2); for (let i = -m; i <= m; i++) for (let k = -n; k <= n; k++) { const p = from(market, i * 2.4, k * 2.2); if (toRim(market.rim, p) < -1.8) spots.push({ p, yaw: look(p) + Math.PI, d: 26 + r() * 20 }); } }
   spots.sort((a, b) => a.d - b.d);
   for (const k of rest) { const h = halvesOf(k); let i = -1; const step = (q: (typeof spots)[number]): Pt => from({ ...q.p, yaw: q.yaw }, 0, h.hz + 1.1);
@@ -146,7 +146,7 @@ function landing(g: Ground, wanted: readonly StructureKind[], here: readonly Str
       const out = kind === 'dock' ? 0.9 : kind === 'rowboat' ? 2.4 : -2.6, turn = Math.atan2(b.ux, b.uz), c = { x: b.p.x + b.ux * out, z: b.p.z + b.uz * out, yaw: turn + Math.PI / 2 }, tips = [from(c, 0, room - 1.2), from(c, 0, 1.2 - room)], wet = tips.filter((t) => land.wet(t.x, t.z)).length;
       if (kind === 'fish_rack' ? wet > 0 || land.wet(c.x, c.z) : kind === 'rowboat' ? wet < 2 || !land.wet(c.x, c.z) : wet < 1) return false;
       if (!g.put(kind, c.x, c.z, kind === 'fish_rack' ? turn : c.yaw + (kind === 'rowboat' ? (r() - 0.5) * 0.24 : 0), { large: true, seed: Math.floor(r() * 1e6), gap: 0.1 })) return false;
-      taken.push({ p: b.p, r: room }); const step = { x: b.p.x - b.ux * 1.9, z: b.p.z - b.uz * 1.9 }; g.door(kind, { ...step, yaw: turn + Math.PI });
+      taken.push({ p: b.p, r: room }); const step = { x: b.p.x - b.ux * 1.9, z: b.p.z - b.uz * 1.9 }; if (kind !== 'rowboat' || g.room(step.x, step.z, 0.5)) g.door(kind, { ...step, yaw: turn + Math.PI });
       if (kind === 'dock') { g.paths.push({ points: [b.from, mix(b.from, step, 0.5), step], half: 0.8, laid: false }); g.patches.push({ ...step, yaw: turn, hx: 4.4, hz: 1.9, of: 'mud' }); for (const [k, u, v] of [['crates', -3.2, -0.6], ['barrels', 3, -0.4], ['sack_heap', -1.7, -1.4]] as const) { const t = from({ ...step, yaw: turn }, u, v); g.put(k, t.x, t.z, r() * 6, { seed: Math.floor(r() * 1e6), gap: 0.1 }); } }
       return true;
     }); if (!q) missing.push(kind);

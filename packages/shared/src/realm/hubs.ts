@@ -75,7 +75,7 @@ function streetsAt(site: Site, r: number, rng: Rng): Street[] {
 /** Metres from the middle to the edge, before the land has its say. */
 export const HUB_R: Readonly<Record<HubDraft['kind'], number>> = { city: 95, town: 60, village: 40, camp: 18 };
 export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
-  if (isBuilt(id)) return hubOfTown(id, h, site);
+  if (isBuilt(h)) return hubOfTown(id, h, site);
   const rng = mulberry32(hashString(`hub ${id}`)), size = HUB_R[h.kind], r = Math.max(size, Math.min(site.r, size * (h.kind === 'city' ? 1.12 : 1.4))), open = { city: 15, town: 11, village: 8, camp: 5 }[h.kind], alley = h.kind === 'city' ? 1.25 : ALLEY;
   const middle: Spot = { x: site.x, z: site.z }, streets = streetsAt(site, r, rng), city = h.kind === 'city' ? cityStreets(site, r, open, streets, rng) : null, quarters = city?.quarters ?? [], boxes: Box[] = [], kept: Box[] = [], structures: Structure[] = [], doors = new Map<string, Door>(), count: Record<string, number> = {};
   if (city) streets.push(...city.streets);

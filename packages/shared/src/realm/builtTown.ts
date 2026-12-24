@@ -19,11 +19,10 @@ import type { Door, HubPlan } from './hubs.ts';
  * for themselves from the few lines in `HubPlan.town`, when somebody comes near.
  */
 const STAGE: Readonly<Record<HubDraft['kind'], TownStage>> = { camp: 2, village: 4, town: 5, city: 6 };
-/** Not every town has moved in yet. */
-const READY: ReadonlySet<string> = new Set(['hollowdown:wethercross', 'hollowdown:staithe']);
-export const isBuilt = (id: string): boolean => READY.has(id);
+/** Camps are no towns: they stay as their authors have laid them. */
+export const isBuilt = (h: Pick<HubDraft, 'kind'>): boolean => h.kind !== 'camp';
 /** Every town of a size has these, whether an author has thought of them or not. */
-const USUAL: Readonly<Record<HubDraft['kind'], readonly string[]>> = { camp: [], village: ['chapel', 'smithy', 'tithe_barn'], town: ['stables', 'watch_house'], city: ['stables', 'watch_house', 'warehouse', 'fountain'] };
+const USUAL: Readonly<Record<HubDraft['kind'], readonly string[]>> = { camp: [], village: ['chapel', 'smithy', 'tithe_barn'], town: ['stables', 'watch_house'], city: ['tree_ring*3', 'stables', 'watch_house', 'warehouse', 'fountain'] };
 
 /** What does the work of something else in another country. */
 const STANDS_FOR: Readonly<Record<string, readonly string[]>> = { smithy: ['lava_forge'], chapel: ['mead_hall', 'altar_stone', 'temple_face', 'spirit_poles', 'tomb_gate'], tithe_barn: ['barn', 'mead_hall'] };
