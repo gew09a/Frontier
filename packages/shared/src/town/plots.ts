@@ -2,7 +2,7 @@ import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import type { Rng } from '../rng.ts';
 import { Grid, Line, clash, evenly, far, from, mix, toRim, type Pt, type Quad } from './shape.ts';
 import { REACH, halfAt, type Net, type Ways } from './streets.ts';
-import type { Address, Plot, Street, TownInput, TownStage, Use } from './types.ts';
+import type { Address, Plot, Steps, Street, TownInput, TownStage, Use } from './types.ts';
 
 /**
  * Whatever lies between the streets belongs to somebody. In a town the front is what costs money: plots are as narrow as a house
@@ -13,11 +13,13 @@ import type { Address, Plot, Street, TownInput, TownStage, Use } from './types.t
  */
 
 /** One side of a street or of the market place: where fronts may stand. */
-interface Side { line: Line; /** 1: to the left of the way it runs. */ turn: 1 | -1; address: Address; street: Street | null; from: TownStage; /** Stretches still to be had, metres along it. */ free: [number, number][]; /** Metre by metre: could anything stand here? */ ok: boolean[] }
+interface Side { line: Line; /** 1: to the left of the way it runs. */ turn: 1 | -1; address: Address; street: Street | null; from: TownStage; /** Stretches still to be had, metres along it. */ free: [number, number][]; /** Metre by metre: could anything stand here? And the ground that would take. */ ok: boolean[]; slab: Quad[] }
 /** Front at the least and at the most; depth at the most; the least depth that is still a plot; and the narrowest front. */
 interface Cloth { front: Readonly<Record<Address, readonly [number, number]>>; deep: Readonly<Record<Address, number>>; least: number; narrow: number }
 const TOWN: Cloth = { front: { market: [4.95, 6.1], main: [4.95, 6.3], side: [5.2, 8.6], lane: [9.5, 15] }, deep: { market: 45, main: 45, side: 17, lane: 21 }, least: 9.6, narrow: 4.75 };
 const LAND: Cloth = { front: { market: [12.5, 17], main: [12.5, 18.5], side: [13, 19], lane: [13, 20] }, deep: { market: 46, main: 46, side: 44, lane: 40 }, least: 15.5, narrow: 11.6 };
+/** Round houses, tents and huts on stilts do not stand wall to wall: a town of those has air between them. */
+const AIRY: Cloth = { front: { market: [9.2, 12.5], main: [9.2, 13], side: [9.4, 13.5], lane: [10.5, 16] }, deep: { market: 27, main: 29, side: 17, lane: 22 }, least: 11, narrow: 8.6 };
 /** Beside the mouth of a side street plots are short, or nobody could live in it. */
 const CORNER = 17.5;
 
@@ -27,14 +29,20 @@ const NEEDS: Readonly<Partial<Record<StructureKind, Need>>> = {
   guildhall: { w: 12, d: 15, at: ['market', 'main'], near: 0 }, inn: { land: [18.5, 22], w: 14, d: 17, at: ['market', 'main'], near: 0 }, store: { land: [12, 16], w: 9, d: 14, at: ['market', 'main'], near: 0 }, storehouse: { land: [11.5, 15], w: 7.6, d: 13, at: ['market', 'main', 'side'], near: 14 },
   smithy: { land: [15.5, 18], w: 12.5, d: 15, at: ['main', 'side', 'lane'], near: 52 }, armory: { w: 10.5, d: 15, at: ['main', 'side'], near: 44 }, chapel: { land: [20, 24], w: 19, d: 24, at: ['market', 'side', 'lane', 'main'], near: 26, use: 'yard' }, stables: { w: 21, d: 16, at: ['main', 'side'], near: 0, gate: true },
   mage_tower: { w: 11, d: 13, at: ['side', 'lane', 'main'], near: 55 }, watch_house: { w: 8.4, d: 9.5, at: ['main', 'side'], near: 0, gate: true }, warehouse: { w: 12.5, d: 13, at: ['side', 'main'], near: 48 }, harbour_house: { w: 12, d: 12, at: ['side', 'main', 'lane'], near: 60 },
-  longhouse: { w: 13.6, d: 15, at: ['side', 'lane', 'main'], near: 40, use: 'house' }, lodge: { w: 11, d: 14, at: ['lane', 'side', 'main'], near: 60, use: 'house' }, barn: { w: 14, d: 18, at: ['lane', 'side', 'main'], near: 75 }, keep: { w: 17, d: 20, at: ['side', 'main'], near: 50 }, grand_spire: { w: 18, d: 20, at: ['side', 'main'], near: 45 }, fine_house: { w: 6.2, d: 18, at: ['market', 'main'], near: 16, use: 'house' }, tithe_barn: { land: [28, 30], w: 24, d: 26, at: ['lane', 'main', 'market'], near: 44, use: 'yard' },
+  longhouse: { w: 13.6, d: 15, at: ['side', 'lane', 'main'], near: 40, use: 'house' }, lodge: { w: 11, d: 14, at: ['lane', 'side', 'main'], near: 60, use: 'house' }, barn: { w: 14, d: 18, at: ['lane', 'side', 'main'], near: 75 }, keep: { w: 17, d: 20, at: ['side', 'main'], near: 50 }, grand_spire: { w: 18, d: 20, at: ['side', 'main'], near: 45 }, fine_house: { w: 6.2, d: 18, at: ['market', 'main'], near: 16, use: 'house' }, mead_hall: { land: [17, 25], w: 12, d: 22, at: ['market', 'main'], near: 0 }, lava_forge: { land: [15.5, 18], w: 12.5, d: 15, at: ['main', 'side', 'lane'], near: 52 }, watchtower: { land: [8.6, 10], w: 6.4, d: 9.8, at: ['main', 'side', 'lane'], near: 0, gate: true }, round_tower: { land: [9.6, 11], w: 7.4, d: 10, at: ['main', 'side', 'lane'], near: 0, gate: true }, mine_entrance: { land: [13, 15], w: 11, d: 13, at: ['lane', 'side', 'main'], near: 70 }, tomb_gate: { land: [16, 14], w: 14, d: 12, at: ['market', 'main', 'side'], near: 20 }, tithe_barn: { land: [28, 30], w: 24, d: 26, at: ['lane', 'main', 'market'], near: 44, use: 'yard' },
 };
-export const isPlaced = (k: StructureKind): boolean => NEEDS[k] !== undefined;
+/** Whatever else is too large for a corner gets a plot with room round it. */
+const LARGE = 1.45;
+const needOf = (k: StructureKind): Need | undefined => { const own = NEEDS[k]; if (own || HOMES.has(k) || ELSEWHERE.has(k) || APART.has(k)) return own; const { hx, hz } = boxOf(k); return Math.max(hx, hz) >= LARGE && FOOTPRINTS[k].k !== 'none' ? { w: Math.max(6.2, hx * 2 + 2.6), d: Math.max(9.8, hz * 2 + 5), at: ['side', 'lane', 'main', 'market'], near: 34 } : undefined; };
+export const isPlaced = (k: StructureKind): boolean => needOf(k) !== undefined;
+/** Houses as they are built elsewhere (`TownInput.homes`); and what has its place on the market, at the water or outside the walls, whatever its size. */
+export const ELSEWHERE: ReadonlySet<StructureKind> = new Set<StructureKind>(['root_house', 'tree_house', 'yurt', 'rider_tent', 'wagon_house', 'stilt_house', 'stilt_hut', 'reed_hut', 'mud_house', 'hide_hut', 'ruin_house', 'tent']);
+const APART: ReadonlySet<StructureKind> = new Set<StructureKind>(['well', 'statue', 'fountain', 'market', 'waystone', 'market_cross', 'tolbooth', 'windmill', 'haystack', 'scarecrow', 'burrow_hut', 'crypt', 'field', 'dock', 'rowboat', 'fish_rack', 'campfire', 'cart', 'log_pile', 'horse_line', 'net_rack', 'fence', 'banner', 'gibbet', 'notice_board', 'cistern', 'altar_stone', 'awning']);
 /** Houses by the name an author gives them; any plot will do. */
 export const HOMES: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse']);
 
-/** What is wanted, one by one, and the stage from which on; 0: now. */
-export const askedFor = (o: TownInput): { kind: StructureKind; from: TownStage | 0 }[] => o.wanted.flatMap((w) => { const [what, at = '0'] = w.split('@'), [kind, n = '1'] = what!.split('*'); return Array.from({ length: Number(n) }, () => ({ kind: kind as StructureKind, from: Number(at) as TownStage | 0 })); });
+/** What is wanted, one by one, and the stage from which on; 0: now. `if`: only where there is room for people besides. */
+export const askedFor = (o: TownInput): { kind: StructureKind; from: TownStage | 0; if: boolean }[] => o.wanted.flatMap((w) => { const [what, at = '0'] = w.replace('?', '').split('@'), [kind, n = '1'] = what!.split('*'); return Array.from({ length: Number(n) }, () => ({ kind: kind as StructureKind, from: Number(at) as TownStage | 0, if: w.includes('?') })); });
 
 /**
  * A village that is going to be a town. Where a row of narrow houses will stand one day there is a farm now, as wide as two or three
@@ -53,24 +61,26 @@ export function undivided(plots: readonly Plot[]): Plot[] {
 
 export interface Cut { plots: Plot[]; missing: string[] }
 
-export function cutPlots(o: TownInput, ways: Ways, rng: Rng): Cut {
-  const { net, market } = ways, { land } = net, cloth = o.most <= 4 ? LAND : TOWN, { least: SHALLOW, narrow: NARROW } = cloth, lanes = net.streets.filter((q) => q.kind === 'lane'), across = net.streets.filter((q) => q.kind === 'side'), plots: Plot[] = [], missing: string[] = [], grid = new Grid<Plot>(16), mid: Pt = market ?? o;
+export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
+  const { net, market } = ways, { land } = net, cloth = o.most <= 4 ? LAND : o.homes?.length ? AIRY : TOWN, { least: SHALLOW, narrow: NARROW } = cloth, lanes = net.streets.filter((q) => q.kind === 'lane'), across = net.streets.filter((q) => q.kind === 'side'), plots: Plot[] = [], missing: string[] = [], grid = new Grid<Plot>(16), mid: Pt = market ?? o;
   const sides: Side[] = [];
-  if (market) for (const l of market.sides) sides.push({ line: new Line(evenly(l, 1)), turn: 1, address: 'market', street: null, from: 3, free: [], ok: [] });
+  if (market) for (const l of market.sides) sides.push({ line: new Line(evenly(l, 1)), turn: 1, address: 'market', street: null, from: 3, free: [], ok: [], slab: [] });
   // The outline may run either way round: outside is where the middle is not.
   for (const s of sides) { const m = s.line.on(s.line.length / 2), q = { x: m.x + m.uz, z: m.z - m.ux }; if (market && toRim(market.rim, q) < 0) s.turn = -1; }
-  for (const s of [...net.streets].sort((a, b) => a.from - b.from || rank(a) - rank(b) || a.id - b.id)) for (const turn of [1, -1] as const) sides.push({ line: s.line, turn, address: s.kind, street: s, from: s.from, free: [], ok: [] });
+  for (const s of [...net.streets].sort((a, b) => a.from - b.from || rank(a) - rank(b) || a.id - b.id)) for (const turn of [1, -1] as const) sides.push({ line: s.line, turn, address: s.kind, street: s, from: s.from, free: [], ok: [], slab: [] });
 
   /** The point `out` metres behind the front, `at` metres along the side. The normal is taken over many metres, or on a bend plots would cross. */
   const spot = (s: Side, at: number, back: number): Pt => { const p = s.line.on(at), d = s.line.dir(at, s.street ? (cloth === LAND ? 11 : 5) : cloth === LAND ? 7 : 2.5), w = (s.street ? halfAt(s.street, at) + s.street.pave : 0) + back; return { x: p.x + d.uz * s.turn * w, z: p.z - d.ux * s.turn * w }; };
   /** `set`: so far behind the edge of the street, because that bends and a front does not. */
   const quadAt = (s: Side, a: number, b: number, deep: number, set = 0): Quad => { const [l, r] = s.turn === 1 ? [a, b] : [b, a]; return [spot(s, l, set), spot(s, r, set), spot(s, r, deep), spot(s, l, deep)]; };
+  /** How far one would have to go into the market place; nobody asks who is not near it. */
+  const reachM = market ? Math.max(...market.rim.map((c) => far(c, market))) + 1 : 0, inMarket = (p: Pt): boolean => market !== null && (p.x - market.x) ** 2 + (p.z - market.z) ** 2 < reachM * reachM && toRim(market.rim, p) < -0.12;
   const clear = (s: Side, q: Quad): boolean => {
     const n = Math.max(2, Math.ceil(far(q[0], q[1]) / 3)), m = Math.max(2, Math.ceil(far(q[1], q[2]) / 3)), [a, b, c0, d] = q, p = { x: 0, z: 0 };
     // The far edge first: that is where most of them fail.
     for (let k = m; k >= 0; k--) for (let i = 0; i <= n; i++) {
       const u = i / n, v = k / m, w00 = (1 - u) * (1 - v), w10 = u * (1 - v), w11 = u * v, w01 = (1 - u) * v; p.x = a.x * w00 + b.x * w10 + c0.x * w11 + d.x * w01; p.z = a.z * w00 + b.z * w10 + c0.z * w11 + d.z * w01;
-      if (net.edge(p) < -0.12 || (market && toRim(market.rim, p) < -0.12) || land.wet(p.x, p.z) || land.taken?.(p.x, p.z)) return false;
+      if (net.edge(p) < -0.12 || inMarket(p) || land.wet(p.x, p.z) || land.taken?.(p.x, p.z)) return false;
     }
     // Neither folded nor so askew that no house would stand on it.
     if (far(q[3], q[2]) < far(q[0], q[1]) * 0.42) return false;
@@ -80,7 +90,7 @@ export function cutPlots(o: TownInput, ways: Ways, rng: Rng): Cut {
   };
   /** The same for a plot that is there already and wants to be larger. */
   const alone = (p: Plot, q: Quad): boolean => {
-    for (let i = 0; i < 4; i++) for (const t of [0, 0.34, 0.67]) { const o = mix(q[i]!, q[(i + 1) % 4]!, t); if (net.edge(o) < -0.12 || land.wet(o.x, o.z) || land.taken?.(o.x, o.z) || (market && toRim(market.rim, o) < -0.12)) return false; for (const u of grid.at(o.x, o.z)) if (u !== p && clash(u.quad, q, -0.14)) return false; }
+    for (let i = 0; i < 4; i++) for (const t of [0, 0.34, 0.67]) { const o = mix(q[i]!, q[(i + 1) % 4]!, t); if (net.edge(o) < -0.12 || land.wet(o.x, o.z) || land.taken?.(o.x, o.z) || inMarket(o)) return false; for (const u of grid.at(o.x, o.z)) if (u !== p && clash(u.quad, q, -0.14)) return false; }
     let lo = Infinity, hi = -Infinity; for (const c of q) { const h = land.height(c.x, c.z); lo = Math.min(lo, h); hi = Math.max(hi, h); } return hi - lo < 8;
   };
   /** How deep a plot may go here: to the lane behind it, or half way to the next street; and short beside a side street. */
@@ -100,22 +110,24 @@ export function cutPlots(o: TownInput, ways: Ways, rng: Rng): Cut {
     plots.push(p); const xs = q.map((c) => c.x), zs = q.map((c) => c.z); grid.add(p, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
     for (let i = Math.max(0, Math.floor(a + 0.05)); i < Math.min(s.ok.length, Math.ceil(b - 0.05)); i++) s.ok[i] = false;
     // Whatever faces another street and comes up against this one has a little less to choose from.
-    for (const t of sides) { let less = t === s; if (t !== s) for (let i = 0; i < t.ok.length; i++) if (t.ok[i]) { const o = spot(t, i + 0.5, 4); if (far(o, m) < 34 && clash(q, quadAt(t, i, i + 1, SHALLOW), -0.14)) { t.ok[i] = false; less = true; } } if (less) stretches(t); }
+    for (const t of sides) { let less = t === s; if (t !== s) for (let i = 0; i < t.ok.length; i++) if (t.ok[i]) { const u = t.slab[i]!; if (far(u[0], m) < 48 && clash(q, u, -0.14)) { t.ok[i] = false; less = true; } } if (less) stretches(t); }
     return p;
   };
   const stretches = (s: Side): void => { s.free = []; let begin = -1; for (let i = 0; i <= s.ok.length; i++) { const ok = i < s.ok.length && s.ok[i]!; if (ok && begin < 0) begin = i; if (!ok && begin >= 0) { if (i - begin > NARROW) s.free.push([begin, i]); begin = -1; } } };
   /** Where along a side anything could stand at all. */
-  const survey = (s: Side): void => { s.ok = Array.from({ length: Math.floor(s.line.length) }, (_, i) => clear(s, quadAt(s, i, i + 1, SHALLOW))); stretches(s); };
-  for (const s of sides) survey(s);
+  const survey = (s: Side): void => { s.slab = Array.from({ length: Math.floor(s.line.length) }, (_, i) => quadAt(s, i, i + 1, SHALLOW)); s.ok = s.slab.map((q) => clear(s, q)); stretches(s); };
+  for (const s of sides) { survey(s); yield; }
   // Along the road out of town there are fields, not fronts.
   for (const s of sides) if (s.street?.kind === 'main') { s.ok = s.ok.map((v, i) => v && far(spot(s, i + 0.5, 0), o) < REACH[o.most]! + 9); stretches(s); }
 
   // ── Those whose place matters ──
   const counts = new Map<string, number>();
-  for (const { kind, from: since } of askedFor(o)) {
+  for (const { kind, from: since, if: spare } of askedFor(o)) {
+    // Six families first, then a church.
+    if (spare && sides.reduce((n, q) => n + q.free.reduce((m, [x, y]) => m + y - x, 0), 0) < cloth.front.main[1] * 7) continue;
     // It gets its place now, even if it comes later: nobody will move for it.
-    const then = (since || o.stage) as TownStage;
-    const plain = NEEDS[kind]; if (!plain) continue; const need: Need = o.most <= 4 ? { ...plain, at: [...new Set([...plain.at, 'lane' as const])], w: plain.land?.[0] ?? plain.w + 4, d: plain.land?.[1] ?? plain.d + 5 } : plain;
+    const then = (since || o.stage) as TownStage; yield;
+    const plain = needOf(kind); if (!plain) continue; const need: Need = o.most <= 4 ? { ...plain, at: [...new Set([...plain.at, 'lane' as const])], w: plain.land?.[0] ?? plain.w + 4, d: plain.land?.[1] ?? plain.d + 5 } : plain;
     const nth = counts.get(kind) ?? 0; counts.set(kind, nth + 1);
     let best: { s: Side; a: number; q: Quad } | null = null, worst = Infinity;
     for (const s of sides) {
@@ -129,7 +141,7 @@ export function cutPlots(o: TownInput, ways: Ways, rng: Rng): Cut {
         const q = fit(s, a, a + need.w, need.d - (o.most <= 4 ? 5 : 2), need.d + 3); if (q) { best = { s, a, q }; worst = score; }
       }
     }
-    if (best) { const p = take(best.s, best.a, best.a + need.w, best.q, need.use ?? 'trade', kind); p.from = Math.max(p.from, since) as TownStage; } else if (then <= o.stage) missing.push(kind);
+    if (best) { const p = take(best.s, best.a, best.a + need.w, best.q, need.use ?? 'trade', kind); p.from = Math.max(p.from, since) as TownStage; } else if (then <= o.stage && !spare) missing.push(kind);
   }
 
   // ── And houses on what is left ──
@@ -137,6 +149,7 @@ export function cutPlots(o: TownInput, ways: Ways, rng: Rng): Cut {
   for (const s of sides) {
     const [lo, hi] = cloth.front[s.address];
     for (const [x, y] of [...s.free]) {
+      yield;
       if (o.most <= 4) {
         // Farm beside farm, and then a piece that belongs to everybody. From where the green is outwards.
         let left = 2 + Math.floor(rng() * 3), at = x + rng() * 3;
@@ -152,6 +165,7 @@ export function cutPlots(o: TownInput, ways: Ways, rng: Rng): Cut {
   }
   // ── Nothing between two gardens belongs to nobody: whoever has room behind him takes it ──
   for (let round = 0; round < 14; round++) for (const p of plots) {
+    if (p.id % 12 === 0) yield;
     if (o.most <= 4 ? p.kind === null && round < 2 : true) for (const [i, k] of round % 2 ? [[2, 3]] as const : [[2, 3], [1, 0]] as const) {
       const q = [...p.quad] as [Pt, Pt, Pt, Pt];
       if (i === 2) { const l = far(q[0], q[3]), m = far(q[1], q[2]); if (p.d > (p.kind === 'chapel' ? 26 : cloth.deep[p.address] - 1.4)) continue; q[2] = mix(q[1], q[2], (m + 1.4) / m); q[3] = mix(q[0], q[3], (l + 1.4) / l); } else {
@@ -175,7 +189,7 @@ function settle(plots: Plot[], mid: Pt, cloth: Cloth): void {
   const way = (p: Plot): number => far(p, mid) + { market: 0, main: 4, side: 12, lane: 16 }[p.address] + (p.seed % 9);
   let stage = 3 as TownStage, n = 0;
   for (const p of plots.filter((q) => q.kind === null).sort((a, b) => way(a) - way(b))) {
-    while (stage < 7 && (n >= (cloth === TOWN && stage < 5 ? HOUSES[stage]! * 2.4 : HOUSES[stage]!) || way(p) > REACH[stage]! + 26)) stage++;
+    while (stage < 7 && (n >= (cloth !== LAND && stage < 5 ? HOUSES[stage]! * 2.4 : HOUSES[stage]!) || way(p) > REACH[stage]! + 26)) stage++;
     p.from = Math.max(p.from, stage) as TownStage; n++;
   }
 }

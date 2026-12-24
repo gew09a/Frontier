@@ -12,7 +12,7 @@ import { piecesOf, roomOf } from './camps.ts';
 import type { At, CampLook, Want } from './draft.ts';
 import { dry, fits, landKey, seek, siteNamed, sitesOf, surveyOf, unevenness, wants, type Spot } from './ground.ts';
 import { sizeOf } from './boxes.ts';
-import { townOf } from './builtTown.ts';
+import { roomIn, townOf } from './builtTown.ts';
 import { seenFrom, toRim } from '../town/shape.ts';
 import { HUB_R, layOutHub, type Door, type HubPlan } from './hubs.ts';
 import type { RealmId } from './ids.ts';
@@ -159,7 +159,7 @@ function settle(book: RegionContent): RegionPlan {
     } else clear(plan.square.x, plan.square.z, h.kind === 'town' || h.kind === 'city' ? plan.r + 3 : 14, plan.r + 12);
     for (const s of plan.structures) { const f = sizeOf(s.kind, s.s); clearings.push({ x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 2 }); }
     if (plan.doors.size === 0) complain(`hub "${name}": nothing could be built there`);
-    if (plan.town) for (const k of townOf(plan)!.missing) complain(`hub "${name}": no room for ${k}`);
+    if (plan.town) for (const k of townOf(plan)!.missing) if (h.build.some((b) => b.split('*')[0] === k)) complain(`hub "${name}": no room for ${k}`);
     else for (const want of new Set(h.build)) { const [kind, n = '1'] = want.split('*'), have = plan.structures.filter((s) => s.kind === kind).length; if (have < Number(n)) complain(`hub "${name}": room for ${have} of ${n} ${kind}`); }
   }
   for (const [name, a] of Object.entries(draft.areas)) { const id: RealmId = `${region}:${name}`; places.set(id, { row: book.places[id]!, outline: outlineOf(id, find.find(a.at), a.r, a), hub: null }); }
@@ -206,7 +206,10 @@ function settle(book: RegionContent): RegionPlan {
     }
     clear(at.x, at.z, pieces.length ? Math.min(12, roomOf(pieces)) : 3, Math.max(keep, roomOf(pieces)));
   };
-  const freeOfWalls = (x: number, z: number, r = 0.8): boolean => { for (const s of Object.values(stones)) if (Math.hypot(s.x - x, s.z - z) < 1.6 + r) return false; for (const s of structures) { if (Math.abs(s.x - x) > 12 || Math.abs(s.z - z) > 12) continue; const f = sizeOf(s.kind, s.s); if (Math.hypot(s.x - x, s.z - z) < Math.max(f.hx, f.hz) + r) return false; } return true; };
+  const freeOfWalls = (x: number, z: number, r = 0.8): boolean => { for (const s of Object.values(stones)) if (Math.hypot(s.x - x, s.z - z) < 1.6 + r) return false; for (const s of structures) { if (Math.abs(s.x - x) > 12 || Math.abs(s.z - z) > 12) continue; const f = sizeOf(s.kind, s.s); if (Math.hypot(s.x - x, s.z - z) < Math.max(f.hx, f.hz) + r) return false; }
+    // Nor in what stands between the houses: a barrel, a hurdle, somebody's dung heap.
+    for (const p of places.values()) if (p.hub?.town && Math.hypot(p.hub.square.x - x, p.hub.square.z - z) < p.hub.r + 20 && roomIn(p.hub, x, z) < (r < 0.5 ? 0.68 : 0.98)) return false;
+    return true; };
   const beside = (at: Spot, rng: Rng, from: number, to: number, ok: (x: number, z: number) => boolean = steady): Spot => { for (let i = 0; i < 60; i++) { const a = rng() * Math.PI * 2, d = from + rng() * (to - from), x = at.x + Math.sin(a) * d, z = at.z + Math.cos(a) * d; if (ok(x, z) && freeOfWalls(x, z)) return { x, z }; } return at; };
 
   // ── People: before their doors, or out in the country with a fire of their own ──

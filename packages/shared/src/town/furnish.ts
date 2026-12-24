@@ -2,7 +2,7 @@ import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { mulberry32, type Rng } from '../rng.ts';
 import { LOW } from './kinds.ts';
 import { widthAt } from './plots.ts';
-import { Grid, alongYaw, clash, cornersOf, far, from, mix, seenFrom, type Pt, type Rect } from './shape.ts';
+import { Grid, alongYaw, areaOf, clash, cornersOf, far, from, mix, seenFrom, within, type Pt, type Rect } from './shape.ts';
 import type { Boundary, Door, Patch, Path, Placed, Plot, TownInput, TownLand } from './types.ts';
 import type { TreeSpot } from './trees.ts';
 
@@ -35,9 +35,10 @@ export class Ground {
   room(x: number, z: number, r: number): boolean { return this.free({ x, z, hx: r, hz: r, yaw: 0 }, 0); }
   block(r: Rect, flat = false): void { const q = cornersOf(r), xs = q.map((p) => p.x), zs = q.map((p) => p.z); this.boxes.add({ q, flat }, Math.min(...xs) - 2.5, Math.min(...zs) - 2.5, Math.max(...xs) + 2.5, Math.max(...zs) + 2.5); }
   /** Puts it there, if there is room. `any`: whatever stands there. */
-  put(kind: StructureKind, x: number, z: number, yaw: number, o: { s?: number; seed?: number; gap?: number; any?: boolean; large?: boolean; more?: Partial<Placed> } = {}): Placed | null {
+  put(kind: StructureKind, x: number, z: number, yaw: number, o: { s?: number; seed?: number; gap?: number; any?: boolean; /** Whatever small thing is in the way, but not another house. */ sure?: boolean; large?: boolean; more?: Partial<Placed> } = {}): Placed | null {
     const s = o.s ?? 1, box: Rect = { x, z, yaw, ...halvesOf(kind, s) }, flat = FOOTPRINTS[kind].k === 'none' && kind !== 'alley_arch';
-    if (!o.any && (!this.free(box, o.gap ?? 0.12, flat) || (!flat && cornersOf(box).some((p) => this.edge(p) < (o.s === undefined || o.gap === 0 ? -0.35 : -0.3))))) return null;
+    if (o.sure && this.structures.some((h) => h.plot !== undefined && far(h, box) < 24 && clash(cornersOf(box), cornersOf({ x: h.x, z: h.z, yaw: h.yaw, ...halvesOf(h.kind, h.s) }), -0.3))) return null;
+    if (!o.any && !o.sure && (!this.free(box, o.gap ?? 0.12, flat) || (!flat && cornersOf(box).some((p) => this.edge(p) < (o.s === undefined || o.gap === 0 ? -0.35 : -0.3))))) return null;
     const t: Placed = { kind, x, z, yaw, s, seed: o.seed ?? 0, ...o.more }; (o.large ? this.structures : this.small).push(t);
     if (FOOTPRINTS[kind].k !== 'gate') this.block(box, flat);
     return t;
@@ -58,7 +59,8 @@ export const doorAt = (kind: StructureKind, seed: number, s = 1): number => { co
 interface Stood { u: number; v: number; turn: number; hx: number; hz: number; /** The step before the door, and where it is on the plot. */ door: Pt; du: number; dv: number }
 /** Puts a house on its plot, its middle `v` behind the front, turned by so much, and says where its door is. */
 function stand(g: Ground, p: Plot, kind: StructureKind, u: number, v: number, turn: number, o: { s?: number; seed: number; gap?: number; name?: string; mute?: boolean; /** This is what the plot is for. */ sure?: boolean; more?: Partial<Placed> }): Stood | null {
-  const s = o.s ?? 1, { hx, hz } = halvesOf(kind, s), c = { ...from(p, u, -v), yaw: p.yaw + turn }, t = g.put(kind, c.x, c.z, c.yaw, { s, seed: o.seed, gap: o.gap ?? -0.12, large: true, any: o.sure === true, more: { plot: p.id, ...o.more } }); if (!t) return null;
+  const s = o.s ?? 1, { hx, hz } = halvesOf(kind, s), c = { ...from(p, u, -v), yaw: p.yaw + turn }; if (cornersOf({ ...c, hx, hz }).some((q) => g.land.wet(q.x, q.z))) return null;
+  const t = g.put(kind, c.x, c.z, c.yaw, { s, seed: o.seed, gap: o.gap ?? -0.12, large: true, sure: o.sure === true, more: { plot: p.id, ...o.more } }); if (!t) return null;
   const d = from(c, doorAt(kind, o.seed, s), hz + 1.05), [du, out] = seenFrom(p, d); if (!o.mute) { g.door(o.name ?? kind, { ...d, yaw: c.yaw }); g.keep(d.x, d.z, 1.05); }
   return { u, v, turn, hx, hz, door: d, du, dv: -out };
 }
@@ -68,7 +70,7 @@ const house = (g: Ground, p: Plot, kind: StructureKind, u: number, back: number,
 export interface Setting { input: TownInput; stage: number }
 export function furnish(g: Ground, p: Plot, { input: o }: Setting): void {
   const r = mulberry32(p.seed);
-  if (p.kind) trade(g, p, o, r); else if (o.most >= 5 && (p.address !== 'lane' || p.w < 9.4)) burgage(g, p, o, r); else farmstead(g, p, o, r);
+  if (p.kind) trade(g, p, o, r); else if (o.most >= 5 && !o.homes?.length && (p.address !== 'lane' || p.w < 9.4)) burgage(g, p, o, r); else farmstead(g, p, o, r);
 }
 type At = (u: number, v: number) => Pt;
 interface Yard { at: At; put(k: StructureKind, u: number, v: number, turn?: number, s?: number, gap?: number): boolean; /** Somewhere in there, where there is room. */ strew(k: StructureKind, box: readonly [u0: number, u1: number, v0: number, v1: number], turn?: number, s?: number): boolean; seed(): number }
@@ -79,7 +81,7 @@ function yardOf(g: Ground, p: Plot, r: Rng): Yard {
 
 /** House, byre and barn round a yard, and everything through that yard: the cows, the hens, the dung, the children. Three ways to stand to the lane, never the same one twice running. */
 function farmstead(g: Ground, p: Plot, o: TownInput, r: Rng): void {
-  const y = yardOf(g, p, r), { at } = y, w = p.w, side = r() < 0.5 ? -1 : 1, large = w > 15.5 && r() < 0.42 && o.stage <= 4, kind: StructureKind = large ? 'longhouse' : 'cottage', { hx, hz } = halvesOf(kind), seed = y.seed(), way = p.id % 3, lean = (r() - 0.5) * 0.16; let h: Stood | null = null, end = 0, entry = 0, byre: [number, number, number] | null = null;
+  const y = yardOf(g, p, r), { at } = y, w = p.w, side = r() < 0.5 ? -1 : 1, large = w > 15.5 && r() < 0.42 && o.stage <= 4, own = o.homes?.length ? o.homes[(p.id * 5 + 1) % o.homes.length]! : null, kind: StructureKind = own && Math.min(halvesOf(own).hx, halvesOf(own).hz) * 2 + 1.4 < w ? own : large && !own ? 'longhouse' : 'cottage', { hx, hz } = halvesOf(kind), seed = y.seed(), way = p.id % 3, lean = (r() - 0.5) * 0.16; let h: Stood | null = null, end = 0, entry = 0, byre: [number, number, number] | null = null;
   if (way === 0) { h = stand(g, p, kind, side * (w / 2 - hz - 0.5), hx + 0.5 + r() * 1.3, -side * Math.PI / 2 + lean, { seed }); end = hx * 2 + 4.6; entry = -side * (hz + 0.2); byre = [-side * (w / 2 - 3.5), end - 1.7, lean * 0.7]; }
   else if (way === 1) { h = stand(g, p, kind, side * (w / 2 - hx - 0.7), hz + 0.25 + r() * 0.8, lean, { seed }); end = hz * 2 + 8.6; entry = -side * (w / 2 - Math.max(1.6, (w - hx * 2 - 0.7) / 2)); byre = [-side * (w / 2 - 2.5), hz * 2 + 4.4, side * Math.PI / 2 - lean]; }
   else { const v = Math.min(p.d - hz - 2, 7.6 + r() * 2.2 + hz); h = stand(g, p, kind, side * Math.min(1.6, w / 2 - hx - 1.2), v, side * (0.16 + r() * 0.2), { seed }); end = v + hz + 1.6; entry = side * (w / 2 - 3.2); byre = [-side * (w / 2 - 2.4), 3.9, side * Math.PI / 2 + lean]; }
@@ -88,7 +90,7 @@ function farmstead(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   g.patches.push({ ...at(0, end / 2 - 0.2), yaw: p.yaw, hx: half, hz: end / 2 + 0.3, of: 'mud' });
   // From the lane to the door nobody puts anything.
   for (const t of [0, 0.25, 0.5, 0.75]) { const c = at(entry + (h.du - entry) * t, h.dv * t); g.keep(c.x, c.z, 0.75); }
-  const stock = byre && (!large || r() < 0.4) && w > 12 ? stand(g, p, 'byre', byre[0], byre[1], byre[2], { seed: y.seed(), gap: 0.25, mute: true }) : null, box = [-half + 1.4, half - 1.4, 1.6, end - 1.2] as const, near = stock ? [Math.min(stock.du, stock.u) - 2, Math.max(stock.du, stock.u) + 2, Math.min(stock.dv, stock.v) - 2, stock.dv + 2.5] as const : box;
+  const stock = byre && (!large || r() < 0.4) && w > 12 ? stand(g, p, own ? o.homes![(p.id * 3 + 2) % o.homes!.length]! : 'byre', byre[0], byre[1], byre[2], { seed: y.seed(), gap: 0.25, mute: true }) : null, box = [-half + 1.4, half - 1.4, 1.6, end - 1.2] as const, near = stock ? [Math.min(stock.du, stock.u) - 2, Math.max(stock.du, stock.u) + 2, Math.min(stock.dv, stock.v) - 2, stock.dv + 2.5] as const : box;
   // A few cabbages and something against coughs, right by the door.
   { const c = Math.cos(h.turn), q = Math.sin(h.turn), along = h.du < h.u + 0.01 ? 1 : -1; for (const k of [2.3, -2.4, 3.2]) { const u = h.du + c * k * along + q * -0.35, v = h.dv + q * k * along - c * -0.35; if (y.put('herb_patch', u, v, h.turn, 1, 0.05)) break; } }
   y.strew('dung_heap', near, undefined, 0.85 + r() * 0.3); y.strew('log_pile', box, h.turn + Math.PI / 2); if (r() < 0.62) y.strew(r() < 0.5 ? 'cart' : 'hand_cart', box); if (r() < 0.55) y.strew('haystack', box, 0, 0.72 + r() * 0.2); if (r() < 0.7) y.strew('hen_house', box); y.strew('chop_block', box); if (stock || r() < 0.4) y.strew('trough', near); if (r() < 0.5) y.strew('rain_barrel', box); if (r() < 0.35) y.strew('wash_line', box); if (r() < 0.3) y.strew('sack_heap', box);
@@ -159,7 +161,7 @@ export function green(g: Ground, p: Plot, o: TownInput, r: Rng = mulberry32(p.se
 function trade(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   if (p.kind === 'tithe_barn') { manor(g, p, o, r); return; }
   const kind = p.kind!, { hx, hz } = halvesOf(kind), at = (u: number, v: number): Pt => from(p, u, -v), yaw = p.yaw, seed = (): number => Math.floor(r() * 1e6), side = p.seed % 2 ? 1 : -1, spare = Math.max(0, p.w / 2 - hx - 0.25);
-  const land = o.most <= 4, home = p.use === 'house', free = kind === 'chapel' ? 0 : home || kind === 'stables' || kind === 'smithy' || kind === 'inn' ? side * spare : 0, deep = kind === 'chapel' ? 4.4 : land ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5, h = house(g, p, kind, free, deep, { seed: seed(), sure: true, more: home ? {} : { open: true } });
+  const land = o.most <= 4, home = p.use === 'house', free = kind === 'chapel' ? 0 : home || kind === 'stables' || kind === 'smithy' || kind === 'inn' ? side * spare : 0, deep = kind === 'chapel' ? 4.4 : land ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5, look = seed(), h = [0, 1.4, 2.8, -1].reduce<Stood | null>((got, back) => got ?? house(g, p, kind, back < 0 ? 0 : free, deep + Math.max(0, back), { seed: look, sure: true, more: home ? {} : { open: true } }), null);
   if (!h) { green(g, p, o, r); return; }
   if (kind === 'inn') { const b = at(h.du + 1.7, land ? 0.7 : -0.25); g.put('ale_pole', b.x, b.z, p.yaw, { seed: 1, gap: 0 }); }
   if (land) for (let i = 0; i < 9; i++) { const q = seenFrom(p, mix(mix(p.quad[0], p.quad[1], 0.06 + r() * 0.88), mix(p.quad[3], p.quad[2], 0.06 + r() * 0.88), 0.55 + r() * 0.4)), b = at(q[0], -q[1]); if (r() < 0.45) g.tree(b.x, b.z, 'about', r(), 1); else g.put('garden_bush', b.x, b.z, r() * 6, { seed: seed(), gap: 0.2 }); }
@@ -185,7 +187,9 @@ function trade(g: Ground, p: Plot, o: TownInput, r: Rng): void {
 }
 /** The dead lie round the chapel, with a wall about them and yews, and a path between the rows. */
 function churchyard(g: Ground, p: Plot, o: TownInput, h: Stood, r: Rng): void {
-  const at = (u: number, v: number): Pt => from(p, u, -v), yaw = p.yaw; g.patches.push({ ...at(0, p.d / 2), yaw, hx: p.w / 2 - 0.3, hz: p.d / 2 - 0.3, of: 'lawn' }); const lych = at(0, 0.3); for (const v of [-0.4, 1.2, 2.4, 3.6]) g.keep(at(0, v).x, at(0, v).z, 0.8); g.put('garden_gate', lych.x, lych.z, yaw, { any: true, seed: p.seed }); g.run('low_wall', at(-p.w / 2 + 0.1, 0.3), at(-0.85, 0.3), p.seed); g.run('low_wall', at(0.85, 0.3), at(p.w / 2 - 0.1, 0.3), p.seed + 3); void o;
+  const at = (u: number, v: number): Pt => from(p, u, -v), yaw = p.yaw; g.patches.push({ ...at(0, p.d / 2), yaw, hx: p.w / 2 - 0.3, hz: p.d / 2 - 0.3, of: 'lawn' }); for (const v of [-0.4, 1.2, 2.4, 3.6]) g.keep(at(0, v).x, at(0, v).z, 0.95); void o;
+  // A gap wide enough for six men and what they carry.
+  for (const k of [-1, 1]) { const b = at(k * 1.35, 0.3); g.put('gate_post', b.x, b.z, yaw, { any: true, seed: p.seed }); g.run('low_wall', at(k * 1.7, 0.3), at(k * (p.w / 2 - 0.1), 0.3), p.seed + k); }
   const q = p.quad; g.run('low_wall', q[0], q[3], p.seed + 21, -0.1); g.run('low_wall', q[1], q[2], p.seed + 22, -0.1); g.run('low_wall', q[3], q[2], p.seed + 23, -0.1);
   for (const s of [-1, 1]) { g.paths.push({ points: [at(0, 1.6), at(s * (h.hx + 1), 2.2), at(s * (h.hx + 1), p.d - 1.6)], half: 0.5, laid: false }); g.block({ ...at(s * (h.hx + 1), p.d / 2), yaw, hx: 0.45, hz: p.d / 2 - 2 }, true); for (let v = 4.4; v < p.d - 1.4; v += 2.5) for (let u = h.hx + 2.4; u < p.w / 2 - 0.6; u += 1.7) { const b = at(s * u + (r() - 0.5) * 0.3, v + (r() - 0.5) * 0.3); if (r() < 0.86) g.put('gravestone', b.x, b.z, yaw + (r() - 0.5) * 0.24, { seed: Math.floor(r() * 1e6), gap: 0.05 }); } }
   for (const [u, v] of [[-p.w / 2 + 1.6, 1.8], [p.w / 2 - 1.6, 1.8], [-p.w / 2 + 1.7, p.d - 1.7]] as const) { const b = at(u, v); g.tree(b.x, b.z, 'about', r(), 0.7); }
@@ -200,4 +204,10 @@ function manor(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   g.run('low_wall', at(-w / 2 + 0.1, 0.4), at(e - 1.7, 0.4), p.seed); g.run('low_wall', at(e + 1.7, 0.4), at(w / 2 - 0.1, 0.4), p.seed + 1); for (const s of [-1, 1]) put('gate_post', e + s * 1.75, 0.4, 0, 1, -0.2);
   g.run('low_wall', q[0], q[3], p.seed + 21, -0.1); g.run('low_wall', q[1], q[2], p.seed + 22, -0.1); g.run('low_wall', q[3], q[2], p.seed + 23, -0.1); g.keep(at(e, 2).x, at(e, 2).z, 1.6); g.keep(at(e, 5.5).x, at(e, 5.5).z, 1.4);
   put('dovecote', -side * (w / 2 - 3), 4.4, 0, 1.25); const box = [-w / 2 + 2, w / 2 - 2, 3, 19] as const; y.strew('cart', box); y.strew('haystack', box); y.strew('haystack', box, 0, 0.8); y.strew('dung_heap', box); y.strew('trough', box); y.strew('log_pile', box); y.strew('sack_heap', box); y.strew('barrels', box); croft(g, p, 21, p.d - 0.6, 0, r, y, false);
+}
+
+/** Ground on which nobody has put enough: what comes up by itself, and nobody minds. */
+export function overgrown(g: Ground, p: Plot, r: Rng): void {
+  const has = [...g.structures, ...g.small].filter((s) => far(s, p) < 45 && within(p.quad, s.x, s.z)).length + g.trees.filter((t) => within(p.quad, t.x, t.z)).length; let more = Math.ceil(areaOf(p.quad) / 60) - has;
+  for (let i = 0; i < 24 && more > 0; i++) { const u = 0.08 + r() * 0.84, v = 0.12 + r() * 0.8, q = mix(mix(p.quad[0], p.quad[1], u), mix(p.quad[3], p.quad[2], u), v); if (r() < 0.35 ? g.tree(q.x, q.z, 'about', r(), 1) : g.put('garden_bush', q.x, q.z, r() * 6, { seed: Math.floor(r() * 1e6), gap: 0.15 })) more--; }
 }

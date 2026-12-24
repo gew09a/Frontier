@@ -15,8 +15,9 @@ const room = (list: readonly Structure[], x: number, z: number): number => list.
 }, 9);
 
 describe('between the houses', () => {
+  // In a town out of the rules every hurdle and every cabbage bed is one of them, and all are drawn out of one box; what is laid by hand is large.
   it('every town and village has something of its own, and no more than it can carry', () => {
-    for (const t of towns()) { expect(t.scape.structures.length, t.id).toBeLessThan(200); if (t.hub.r > 40) expect(t.scape.structures.length, t.id).toBeGreaterThan(5); }
+    for (const t of towns()) { expect(t.scape.structures.length, t.id).toBeLessThan(t.hub.town ? 2000 : 200); if (t.hub.r > 40) expect(t.scape.structures.length, t.id).toBeGreaterThan(5); }
   });
   it('is not where anybody lives, sells, guards or wakes up', () => {
     for (const { id, plan, hub, scape } of towns()) {

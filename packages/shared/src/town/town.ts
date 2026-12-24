@@ -3,13 +3,13 @@ import type { RegionId } from '../continent/api.ts';
 import { enclose } from '../realm/walls.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import type { CultureId } from '../settlements/cultures.ts';
-import { Ground, fence, furnish, green, halvesOf } from './furnish.ts';
+import { Ground, fence, furnish, green, halvesOf, overgrown } from './furnish.ts';
 import { ON_MARKET, setCamp, setMarket, type MarketSpots } from './market.ts';
-import { HOMES, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
+import { ELSEWHERE, HOMES, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
 import { Line, clash, cornersOf, evenly, far, from, mix, offPiece, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
-import { halfAt, layWays, type Net } from './streets.ts';
+import { REACH, halfAt, layWays, type Net } from './streets.ts';
 import { plant } from './trees.ts';
-import type { Door, Market, Placed, Plot, Street, Strip, Town, TownInput, TownLand } from './types.ts';
+import type { Door, Market, Placed, Plot, Steps, Street, Strip, Town, TownInput, TownLand } from './types.ts';
 
 /**
  * How a place is made. Ways first, then the green or the market, then plots, then whatever stands on them, then the wall round all of
@@ -17,34 +17,44 @@ import type { Door, Market, Placed, Plot, Street, Strip, Town, TownInput, TownLa
  * the land; nothing is kept, nobody draws it, and whoever asks again gets the same town, stone by stone. In plain words:
  * docs/TOWNS.md.
  */
-export function buildTown(o: TownInput, land: TownLand, look: { culture: CultureId; region: RegionId | null }): Town {
-  const luck = (what: string) => mulberry32(hashString(`${o.id}:${what}`)), ways = layWays(o, land, luck('ways')), { net, market } = ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
-  const { plots: all, missing } = cutPlots(o, ways, luck('plots')), g = new Ground(land, (p) => net.edge(p)), here = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
+export function buildTown(o: TownInput, land: TownLand, look: { culture: CultureId; region: RegionId | null }): Town { for (const job = townSteps(o, land, look); ;) { const q = job.next(); if (q.done) return q.value; } }
+/** The same in small pieces, for whoever must not be kept waiting: a browser that has a picture to draw, a server with a tick to keep. */
+export function* townSteps(o: TownInput, land: TownLand, look: { culture: CultureId; region: RegionId | null }): Steps<Town> {
+  const luck = (what: string) => mulberry32(hashString(`${o.id}:${what}`)), ways = yield* layWays(o, land, luck('ways')), { net, market } = ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
+  yield; const { plots: all, missing } = yield* cutPlots(o, ways, luck('plots')), g = new Ground(land, (p) => net.edge(p)), here = net.streets.filter((s) => s.from <= Math.max(3, o.stage));
   for (const s of here) blockStreet(g, s);
   // Where a street comes out on the market place one has to get past.
   if (market) for (const s of here) for (const at of [0, s.line.length]) { const p = s.line.on(at); if (toRim(market.rim, p) < 3) g.keep(p.x, p.z, s.half + s.more + 0.4); }
   // What people live in: every plot somebody has moved into by now, and next to them the ones that are only used.
   const now = o.stage < 3 ? [] : all.filter((p) => p.from <= o.stage), lived = o.most >= 5 && o.stage <= 4 ? undivided(now) : now, close = (p: Plot): boolean => lived.some((q) => far(p, q) < 46), used = o.stage < 3 ? [] : all.filter((p) => p.from > o.stage && net.streets[p.street] !== undefined && net.streets[p.street]!.from <= o.stage && close(p)), plots = [...lived, ...used];
-  for (const p of lived) furnish(g, p, { input: o, stage: o.stage });
+  for (const p of lived) { furnish(g, p, { input: o, stage: o.stage }); yield; }
   for (const p of used) { p.use = 'orchard'; green(g, p, o); }
   // The market comes last: whoever sells there has to leave the doors free.
   const spots: MarketSpots = o.stage < 3 ? setCamp(g, o, luck('camp')) : market ? setMarket(g, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck('market')) : bare(o);
-  for (const p of plots) if (p.kind !== 'chapel') fence(g, p, o, o.most >= 5 && p.address !== 'lane' ? back(g, p) : 0.5, !plots.some((q) => q !== p && p.street === q.street && far(p.quad[1], q.quad[0]) < 0.6));
+  yield;
+  for (const p of plots) { yield; if (p.kind !== 'chapel') fence(g, p, o, o.most >= 5 && p.address !== 'lane' ? back(g, p) : 0.5, !plots.some((q) => q !== p && p.street === q.street && far(p.quad[1], q.quad[0]) < 0.6)); }
+  for (const p of plots) overgrown(g, p, mulberry32(p.seed + 77)); yield;
   if (o.stage >= 3) named(g, wanted, missing); else missing.length = 0;
   lamps(g, o);
+  yield;
   // ── Round it, and at the gates ──
   const mid: Pt = market ?? o, boxes: Rect[] = plots.map(boxOfPlot), open = market ? Math.hypot(market.hx, market.hz) : 8, gates: Door[] = []; let rim: readonly Pt[] | null = null, r = plots.reduce((m, p) => Math.max(m, ...p.quad.map((q) => far(q, o))), open + 4);
   if (o.wall && plots.length > 0) {
     const wall = enclose(o.wall, mid, boxes, here.map((s) => ({ points: s.line.points as Pt[], half: s.half + s.more + s.pave, inner: s.kind !== 'main' })), open, luck('wall'));
+    yield;
     for (const w of wall.pieces) { g.structures.push(w); g.block({ x: w.x, z: w.z, yaw: w.yaw, ...halvesOf(w.kind, w.s) }); } gates.push(...wall.gates); rim = wall.line; r = Math.max(r, ...wall.line.map((p) => far(p, o)));
   } else for (const s of here.filter((q) => q.kind === 'main')) for (const end of [0, 1] as const) if (s.out[end]) { const at = lastHouse(plots, s, end, o), p = s.line.on(at), d = s.line.dir(at), k = end ? 1 : -1; gates.push({ x: p.x, z: p.z, yaw: Math.atan2(d.ux * k, d.uz * k) }); }
   for (const q of gates) { g.keep(q.x, q.z, 4.5); const p = from(q, 4.8, 4.4); g.put('signpost', p.x, p.z, q.yaw, { large: true, seed: hashString(o.id) % 97 }); }
+  yield;
   outskirts(g, o, wanted, rim ?? hullOf(o, r), missing, luck('fields'));
+  yield;
+  if (o.stage >= 3) about(g, wanted, here, market, o, missing, luck('about'));
+  yield;
   if (o.stage >= 3) landing(g, wanted, here, market ?? o, missing, luck('landing'));
-  const strips = furlongs(g, o, net, plots, rim, luck('furlongs'));
+  const strips = yield* furlongs(g, o, net, plots, rim, luck('furlongs'));
   for (const [i, k] of wanted.filter((q) => q === 'field').entries()) { const q = strips[(i * 5 + 2) % Math.max(1, strips.length)]; if (q) g.door(k, { ...q.points[0]!, yaw: 0 }); else missing.push(k); }
-  fill(g, o, net, plots, rim, market, luck('green'));
-  tidy(g);
+  yield* fill(g, o, net, plots, rim, market, luck('green'));
+  yield; tidy(g); yield;
   const shown = here.map((s) => trimmed(s, here, plots, rim, o));
   return { input: o, x: o.x, z: o.z, streets: shown, market: o.stage >= 3 ? market : null, plots, structures: g.structures, small: g.small, trees: g.trees.map((t) => plant(look.culture, look.region, t)), paths: g.paths, patches: g.patches, strips, doors: g.doors, gates, ...{ wake: spots.wake, stone: spots.stone }, chest: chestOf(g, spots), r, out: Math.max(r, ...strips.flatMap((q) => q.points.map((p) => far(p, o)))), missing };
 }
@@ -52,7 +62,7 @@ export function buildTown(o: TownInput, land: TownLand, look: { culture: Culture
 /** The last look round, for what one plot has put into another or a wall into the street. */
 function tidy(g: Ground): void {
   const houses = g.structures.filter((s) => s.plot !== undefined).map((s) => ({ s, q: cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, -0.1) })), solid = (s: Placed): boolean => FOOTPRINTS[s.kind].k !== 'none' && FOOTPRINTS[s.kind].k !== 'gate';
-  const bad = (s: Placed): boolean => solid(s) && ((g.edge(s) < -0.4 || cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, -0.05).some((p) => g.edge(p) < -0.7)) && !STANDS_THERE.has(s.kind) || houses.some((h) => h.s !== s && Math.abs(h.s.x - s.x) < 12 && Math.abs(h.s.z - s.z) < 12 && clash(cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }), h.q, 0) && !WALLS.has(s.kind)));
+  const bad = (s: Placed): boolean => solid(s) && ((g.edge(s) < -0.26 || cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, -0.05).some((p) => g.edge(p) < -0.26)) && !STANDS_THERE.has(s.kind) || houses.some((h) => h.s !== s && Math.abs(h.s.x - s.x) < 12 && Math.abs(h.s.z - s.z) < 12 && clash(cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }), h.q, 0) && !WALLS.has(s.kind)));
   for (const l of [g.small, g.structures]) for (let i = l.length - 1; i >= 0; i--) if (l[i]!.plot === undefined && bad(l[i]!)) l.splice(i, 1);
 }
 /** What may stand on a street, and what may touch a house. */
@@ -77,8 +87,8 @@ function outskirts(g: Ground, o: TownInput, wanted: readonly StructureKind[], ri
     for (const q of spots) {
       const box: Rect = { ...q.p, yaw: q.yaw, hx: h.hx, hz: h.hz }, near = placed.length ? Math.min(...placed.map((c) => far(c, q.p))) : 0, up = kind === 'windmill' ? -(land.height(q.p.x, q.p.z) - land.height(o.x, o.z)) * 3 : 0, score = q.out * 0.5 + (kind === 'windmill' ? 0 : near * 0.8) + up + r() * 5;
       if (score >= worst || q.out < h.hz + 4) continue;
-      const hs = cornersOf(box).map((c) => (land.wet(c.x, c.z) || land.taken?.(c.x, c.z) || within(rim, c.x, c.z) ? 99 : land.height(c.x, c.z))), roll = Math.max(...hs) - Math.min(...hs);
-      if (Math.max(...hs) > 98 || roll > (kind === 'field' ? 3.2 : 2) || onRoad(q.p, Math.max(h.hx, h.hz) + 1.5) || !g.free(box, 0.5)) continue;
+      const hs = cornersOf(box).map((c) => (land.wet(c.x, c.z) || land.taken?.(c.x, c.z) || within(rim, c.x, c.z) ? Infinity : land.height(c.x, c.z))), roll = Math.max(...hs) - Math.min(...hs);
+      if (hs.includes(Infinity) || roll > (kind === 'field' ? 3.2 : 2) || onRoad(q.p, Math.max(h.hx, h.hz) + 1.5) || !g.free(box, 0.5)) continue;
       best = q; worst = score;
     }
     if (!best) { missing.push(kind); continue; }
@@ -97,16 +107,31 @@ function back(g: Ground, p: Plot): number { const own = g.structures.find((s) =>
 function blockStreet(g: Ground, s: Street): void { for (let i = 1; i < s.line.points.length; i += 2) { const a = s.line.points[i - 1]!, b = s.line.points[Math.min(i + 1, s.line.points.length - 1)]!, l = far(a, b); if (l > 0.1) g.block({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, yaw: Math.atan2(b.x - a.x, b.z - a.z), hx: halfAt(s, s.line.at[i]!) + s.pave - 0.1, hz: l / 2 + 0.1 }); } }
 function lastHouse(plots: readonly Plot[], s: Street, end: 0 | 1, o: TownInput): number { const mid = s.line.near(o).s, ats = plots.map((p) => s.line.near(p)).filter((n) => n.d < 9).map((n) => n.s); return end ? Math.min(s.line.length - 1, Math.max(mid + 12, ...ats) + 9) : Math.max(1, Math.min(mid - 12, ...ats) - 9); }
 
+const HOUSE_DOOR: ReadonlySet<string> = new Set<string>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'gable_house', ...ELSEWHERE]);
 /** The houses an author has asked for by no other name than "cottage": the nearest there are. */
 function named(g: Ground, wanted: readonly StructureKind[], missing: string[]): void {
-  for (const kind of HOMES) { const want = wanted.filter((k) => k === kind).length; for (let i = 0; i < want; i++) { const name = i === 0 ? kind : `${kind}#${i + 1}`; if (g.doors.has(name)) continue; const other = [...g.doors].filter(([n]) => ['cottage', 'townhouse', 'fine_house', 'longhouse'].includes(n.split('#')[0]!)), d = other[(i * 7 + 3) % Math.max(1, other.length)]; if (d) g.doors.set(name, d[1]); else missing.push(kind); } }
-  for (const k of wanted) if (!isPlaced(k) && !HOMES.has(k) && !ON_MARKET.has(k) && !OUT.has(k) && !AT_WATER.has(k) && k !== 'field' && !g.doors.has(k)) missing.push(k);
+  for (const kind of [...HOMES, ...ELSEWHERE]) { const want = wanted.filter((k) => k === kind).length; for (let i = 0; i < want; i++) { const name = i === 0 ? kind : `${kind}#${i + 1}`; if (g.doors.has(name)) continue; const other = [...g.doors].filter(([n]) => HOUSE_DOOR.has(n.split('#')[0]!)), d = other[(i * 7 + 3) % Math.max(1, other.length)]; if (d) g.doors.set(name, d[1]); else missing.push(kind); } }
 }
 
 /** Oil costs money. There is a light where strangers come after dark, at the inn and at the gate, and where somebody keeps watch. */
 function lamps(g: Ground, o: TownInput): void {
   if (o.stage < 3) return;
   for (const [name, d] of g.doors) { const k = name.split('#')[0]!, by = k === 'inn' || k === 'watch_house' || k === 'guildhall' || (k === 'chapel' && o.stage >= 5); if (by) for (const u of [-1.9, 2.1, -2.6]) { const p = from(d, u, -0.35); if (g.edge(p) > -0.7 && g.put('lamp_post', p.x, p.z, d.yaw, { large: true, gap: 0.05 })) break; } }
+}
+
+/** Whatever else somebody has asked for by name and is too small for a plot: poles, racks, carts, awnings. At the edge of the green or the market, then along the streets near it, never in the way. */
+function about(g: Ground, wanted: readonly StructureKind[], here: readonly Street[], market: Market | null, o: TownInput, missing: string[], r: () => number): void {
+  const rest = wanted.filter((k) => !isPlaced(k) && !HOMES.has(k) && !ELSEWHERE.has(k) && !ON_MARKET.has(k) && !OUT.has(k) && !AT_WATER.has(k) && k !== 'field'); if (rest.length === 0) return;
+  const mid: Pt = market ?? o, spots: { p: Pt; yaw: number; d: number }[] = [], look = (p: Pt): number => Math.atan2(mid.x - p.x, mid.z - p.z);
+  if (market) for (const side of market.sides) { const l = new Line(side); for (let at = 1.5; at < l.length - 1; at += 2.2) { const q = l.on(at), p = mix(q, mid, 1.7 / Math.max(2, far(q, mid))); spots.push({ p, yaw: look(p), d: far(p, mid) * 0.4 + r() * 6 }); } }
+  for (const s of here) for (let at = 3; at < s.line.length - 2; at += 3.1) for (const side of [1, -1]) { const a = s.line.on(at), d = s.line.dir(at, 4), out = halfAt(s, at) + s.pave + 1.5, p = { x: a.x + d.uz * side * out, z: a.z - d.ux * side * out }; spots.push({ p, yaw: Math.atan2(-d.uz * side, d.ux * side), d: far(p, mid) + r() * 14 }); }
+  spots.splice(0, spots.length, ...spots.filter((q) => far(q.p, mid) < REACH[o.stage]!));
+  if (market) { const m = Math.ceil(market.hx / 2.4), n = Math.ceil(market.hz / 2.2); for (let i = -m; i <= m; i++) for (let k = -n; k <= n; k++) { const p = from(market, i * 2.4, k * 2.2); if (toRim(market.rim, p) < -1.8) spots.push({ p, yaw: look(p) + Math.PI, d: 26 + r() * 20 }); } }
+  spots.sort((a, b) => a.d - b.d);
+  for (const k of rest) { const h = halvesOf(k); let i = -1; const step = (q: (typeof spots)[number]): Pt => from({ ...q.p, yaw: q.yaw }, 0, h.hz + 1.1);
+    for (const gap of [0.35, 0.05]) if (i < 0) i = spots.findIndex((q) => !g.land.wet(q.p.x, q.p.z) && g.room(step(q).x, step(q).z, gap + 0.1) && g.put(k, q.p.x, q.p.z, q.yaw, { large: true, seed: Math.floor(r() * 1e8), gap }) !== null);
+    // Wood and barrels stand in the yards as it is.
+    if (i < 0) { if (!g.small.some((q) => q.kind === k)) missing.push(k); continue; } const [q] = spots.splice(i, 1); g.door(k, { ...step(q!), yaw: q!.yaw }); g.keep(step(q!).x, step(q!).z, 0.7); }
 }
 
 /** Stages, boats and nets, where the water comes nearest to where people are. A boat lies in the water and a stage along the bank, or they are not there. */
@@ -134,13 +159,17 @@ const AT_WATER: ReadonlySet<StructureKind> = new Set<StructureKind>(['dock', 'ro
  * because an ox team does not like to turn and bent because it has to. Next to each other lies what does not ripen at the
  * same time, so that no hail takes everything.
  */
-function furlongs(g: Ground, o: TownInput, net: Net, plots: readonly Plot[], rim: readonly Pt[] | null, r: () => number): Strip[] {
+function* furlongs(g: Ground, o: TownInput, net: Net, plots: readonly Plot[], rim: readonly Pt[] | null, r: () => number): Steps<Strip[]> {
   if (o.stage < 3 || plots.length === 0) return [];
-  const { land } = g, want = [0, 0, 0, 3, 5, 4, 4, 5][o.stage]!, out: Strip[] = [], taken: Pt[] = [], quads = plots.map((p) => p.quad), roads = net.streets.filter((s) => s.kind === 'main' || s.from <= o.stage), crops = ['corn', 'plough', 'green', 'corn', 'stubble', 'corn', 'hay', 'green'] as const;
+  const { land } = g, like = o.fields ?? 'crops', want = like === 'none' ? 0 : Math.ceil([0, 0, 0, 3, 5, 4, 4, 5][o.stage]! * (like === 'paddocks' ? 0.5 : 1)), out: Strip[] = [], taken: Pt[] = [], quads = plots.map((p) => p.quad), roads = net.streets.filter((s) => s.kind === 'main' || s.from <= o.stage), crops = like === 'paddocks' ? (['hay', 'green', 'hay', 'plough', 'hay', 'green'] as const) : (['corn', 'plough', 'green', 'corn', 'stubble', 'corn', 'hay', 'green'] as const);
   const passing = land.roads.flatMap((w) => w.points.flatMap((b, i) => (i > 0 && Math.min(far(b, o), far(w.points[i - 1]!, o)) < 260 ? [{ a: w.points[i - 1]!, b, half: w.half }] : [])));
-  const clear = (p: Pt, room: number): boolean => ![[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, k]) => land.wet(p.x + i! * (room + 1.5), p.z + k! * (room + 1.5))) && !land.taken?.(p.x, p.z) && (!rim || toRim(rim, p) > 7 + room) && !roads.some((s) => s.line.near(p).d < s.half + s.more + room + 1.4) && !quads.some((q) => Math.abs(q[0].x - p.x) < 80 && Math.abs(q[0].z - p.z) < 80 && toRim(q, p) < room + 1.6) && !passing.some((w) => offPiece(p.x, p.z, w.a, w.b) < w.half + room + 1) && g.room(p.x, p.z, room) && !taken.some((q) => far(q, p) < room + 4.6);
+  // Round everything a circle first: most of the land has nothing to do with most of the town.
+  const yards = quads.map((q) => { const c = mix(q[0], q[2], 0.5); return { q, c, r: Math.max(...q.map((k) => far(k, c))) }; }), ways = roads.map((s) => { const c = s.line.on(s.line.length / 2); return { s, c, r: Math.max(...s.line.points.map((k) => far(k, c))) }; }), wide = rim ? { c: rim.reduce((a, b) => ({ x: a.x + b.x / rim.length, z: a.z + b.z / rim.length }), { x: 0, z: 0 }), r: 0 } : null; if (wide && rim) wide.r = Math.max(...rim.map((k) => far(k, wide.c)));
+  const clear = (p: Pt, room: number): boolean => !land.wet(p.x, p.z) && (!wide || far(wide.c, p) > wide.r + 8 + room || toRim(rim!, p) > 7 + room) && g.room(p.x, p.z, room) && !taken.some((q) => far(q, p) < room + 4.6) && !ways.some((w) => far(w.c, p) < w.r + w.s.half + w.s.more + room + 1.5 && w.s.line.near(p).d < w.s.half + w.s.more + room + 1.4) && !yards.some((w) => far(w.c, p) < w.r + room + 1.7 && toRim(w.q, p) < room + 1.6)
+    && !passing.some((w) => offPiece(p.x, p.z, w.a, w.b) < w.half + room + 1) && !land.taken?.(p.x, p.z) && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, k]) => land.wet(p.x + i! * (room + 1.5), p.z + k! * (room + 1.5)));
   const size = plots.reduce((m, p) => Math.max(m, ...p.quad.map((q) => far(q, o))), 20); let found = 0;
   for (let i = 0; i < 90 && found < want; i++) {
+    yield;
     const a = r() * 6.283, d = size * (0.55 + r() * 0.35) + i * 0.55, mid = { x: o.x + Math.sin(a) * d, z: o.z + Math.cos(a) * d }, turn = a + (r() < 0.5 ? 0 : Math.PI / 2) + (r() - 0.5) * 0.5, long = 40 + r() * 22, n = 5 + Math.floor(r() * 4), bend = (r() < 0.5 ? 1 : -1) * (2.5 + r() * 3), ux = Math.sin(turn), uz = Math.cos(turn), strips: Strip[] = []; let v = 0, k = Math.floor(r() * 8);
     for (let s = 0; s < n; s++) {
       const half = 1.9 + r() * 0.9, c = v + half, m = Math.ceil(long / 2.5), pts = Array.from({ length: m + 1 }, (_, j): Pt => { const t = j / m - 0.5, q = c + bend * Math.sin(t * Math.PI) * Math.abs(Math.sin(t * Math.PI)); return { x: mid.x + ux * t * long + uz * q, z: mid.z + uz * t * long - ux * q }; });
@@ -161,13 +190,13 @@ function furlongs(g: Ground, o: TownInput, net: Net, plots: readonly Plot[], rim
 }
 
 /** What is left between plots, streets and wall belongs to nobody, and so it grows: trees where there is room, bushes where there is less. */
-function fill(g: Ground, o: TownInput, net: Net, plots: readonly Plot[], rim: readonly Pt[] | null, market: Market | null, r: () => number): void {
+function* fill(g: Ground, o: TownInput, net: Net, plots: readonly Plot[], rim: readonly Pt[] | null, market: Market | null, r: () => number): Steps<void> {
   if (o.stage < 3) return;
-  const inside = (p: Pt): boolean => (rim ? within(rim, p.x, p.z) && toRim(rim, p) < -2 : plots.some((q) => far(boxOfPlot(q), p) < 16)), size = plots.reduce((m, p) => Math.max(m, far(p, o) + p.d), 20) + 8, step = 4.6;
-  for (let i = -Math.ceil(size / step); i <= size / step; i++) for (let k = -Math.ceil(size / step); k <= size / step; k++) {
+  const boxes = rim ? [] : plots.map(boxOfPlot), inside = (p: Pt): boolean => (rim ? within(rim, p.x, p.z) && toRim(rim, p) < -2 : boxes.some((q) => far(q, p) < 16)), size = plots.reduce((m, p) => Math.max(m, far(p, o) + p.d), 20) + 8, step = 4.6;
+  for (let i = -Math.ceil(size / step); i <= size / step; i++) { yield; for (let k = -Math.ceil(size / step); k <= size / step; k++) {
     const p = { x: o.x + (i + (k % 2) * 0.5) * step + (r() - 0.5) * 1.8, z: o.z + k * step + (r() - 0.5) * 1.8 }, roll = r();
     if (!inside(p) || net.edge(p) < 0.9 || (market && toRim(market.rim, p) < 1) || plots.some((q) => Math.abs(q.x - p.x) < 34 && Math.abs(q.z - p.z) < 34 && within(q.quad, p.x, p.z)) || g.land.wet(p.x, p.z)) continue;
     if (roll < 0.62 && g.room(p.x, p.z, 1.9)) { if (!g.tree(p.x, p.z, 'about', roll / 0.62, 1.4)) continue; } else if (g.room(p.x, p.z, 0.8)) g.put('garden_bush', p.x, p.z, roll * 40, { s: 0.8 + roll * 0.5, seed: Math.floor(roll * 1e6), gap: 0.05 });
-  }
+  } }
 }
 export { evenly };

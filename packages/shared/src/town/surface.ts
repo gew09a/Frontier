@@ -38,7 +38,7 @@ export interface Surface {
 /** Half the carriageway and the width of the pavement so far along a street. Through a gate goes one cart at a time: before it the pavement ends and the carriageway draws in. */
 export function widthsAt(s: Street, at: number, gated: boolean): { half: number; pave: number } {
   const half = halfAt(s, at), as = { half, pave: s.pave }; if (!gated) return as; const d = Math.min(s.out[0] ? at : 99, s.out[1] ? s.line.length - at : 99); if (d > 11) return as;
-  const k = Math.max(0, Math.min(1, (d - 1.5) / 8)), q = k * k * (3 - 2 * k); return { half: 2.2 + (half - 2.2) * q, pave: s.pave * Math.max(0, Math.min(1, (d - 2.5) / 5)) };
+  const k = Math.max(0, Math.min(1, (d - 1.5) / 8)), q = k * k * (3 - 2 * k); return { half: Math.min(half, 2.2 + (half - 2.2) * q), pave: s.pave * Math.max(0, Math.min(1, (d - 2.5) / 5)) };
 }
 const endOf = (s: Street, end: 0 | 1): NonNullable<Piece['stop']> => { const p = s.line.on(end ? s.line.length : 0), d = s.line.dir(end ? s.line.length : 0, 4), k = end ? 1 : -1; return { x: p.x, z: p.z, ux: d.ux * k, uz: d.uz * k }; };
 const smin = (a: number, b: number): number => { const h = Math.max(BOW - Math.abs(a - b), 0) / BOW; return Math.min(a, b) - h * h * BOW * 0.25; };

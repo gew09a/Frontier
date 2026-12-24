@@ -21,9 +21,13 @@ export interface TownInput {
   most: TownStage;
   /** What people put round their yards and between their gardens. */
   style: { front: Boundary; side: Boundary };
-  /** What has to stand here, the most important first: 'inn', 'townhouse*4', and what comes later with the stage at which it comes: 'smithy@4'. */
+  /** What has to stand here, the most important first: 'inn', 'townhouse*4', and what comes later with the stage at which it comes: 'smithy@4'; and with a question mark what is usual but may be missing: 'chapel?'. */
   wanted: readonly string[];
   wall: 'palisade' | 'stone_wall' | 'fence' | 'hedge' | null;
+  /** Houses of the country, if they are others than ours: tents of felt, huts on stilts. As often as somebody has asked for them. */
+  homes?: readonly StructureKind[];
+  /** What lies outside: corn in strips, meadows for the cattle, or nothing at all. Corn if nobody says. */
+  fields?: 'crops' | 'paddocks' | 'none';
 }
 export type Boundary = 'low_wall' | 'hedge' | 'fence' | 'wattle';
 
@@ -97,3 +101,6 @@ export interface Town {
   /** What found no room. */
   missing: readonly string[];
 }
+
+/** Work that can be put down after every piece. */
+export type Steps<T> = Generator<void, T, void>;

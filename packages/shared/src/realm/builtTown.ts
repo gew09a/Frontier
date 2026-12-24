@@ -2,10 +2,13 @@ import { contHeight, contRoads, contSites } from '../continent/index.ts';
 import type { RegionId, Site } from '../continent/api.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { cultureOf } from '../settlements/cultures.ts';
-import { buildTown } from '../town/town.ts';
-import { within } from '../town/shape.ts';
+import { buildTown, townSteps } from '../town/town.ts';
+import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
+import { halvesOf } from '../town/furnish.ts';
+import { ELSEWHERE } from '../town/plots.ts';
+import { Grid, beyond, within } from '../town/shape.ts';
 import { surfaceOf, type Surface } from '../town/surface.ts';
-import type { Boundary, Town, TownInput, TownLand, TownStage } from '../town/types.ts';
+import type { Boundary, Placed, Steps, Town, TownInput, TownLand, TownStage } from '../town/types.ts';
 import type { HubDraft } from './draft.ts';
 import { depthAt, dry, type Spot } from './ground.ts';
 import type { Door, HubPlan } from './hubs.ts';
@@ -22,6 +25,8 @@ export const isBuilt = (id: string): boolean => READY.has(id);
 /** Every town of a size has these, whether an author has thought of them or not. */
 const USUAL: Readonly<Record<HubDraft['kind'], readonly string[]>> = { camp: [], village: ['chapel', 'smithy', 'tithe_barn'], town: ['stables', 'watch_house'], city: ['stables', 'watch_house', 'warehouse', 'fountain'] };
 
+/** What does the work of something else in another country. */
+const STANDS_FOR: Readonly<Record<string, readonly string[]>> = { smithy: ['lava_forge'], chapel: ['mead_hall', 'altar_stone', 'temple_face', 'spirit_poles', 'tomb_gate'], tithe_barn: ['barn', 'mead_hall'] };
 /** Asked a hundred thousand times for one town, and water is slow to answer: every metre is asked once. */
 function realmLand(self: string): TownLand {
   const others = contSites().filter((s) => s.id !== self && ['ruin', 'dungeon', 'landmark'].includes(s.kind)), known = new Map<number, boolean>();
@@ -35,21 +40,36 @@ function styleOf(region: RegionId): TownInput['style'] { const { fence } = cultu
 
 const made = new Map<string, Town>();
 let madeFor: unknown = null;
+const keyOfTown = (o: TownInput): string => `${o.id} ${o.stage} ${o.most}`, lookOf = (o: TownInput): Parameters<typeof buildTown>[2] => { const region = regionIn(o.id); return { culture: cultureOf(region).id, region }; };
+function fresh(): void { if (madeFor !== contRoads()) { made.clear(); surfaces.clear(); madeFor = contRoads(); } }
 /** The town itself, worked out when somebody first asks. */
 export function townOf(hub: Pick<HubPlan, 'town'>): Town | null {
-  const { town: o } = hub; if (!o) return null;
-  if (madeFor !== contRoads()) { made.clear(); surfaces.clear(); madeFor = contRoads(); }
-  const key = `${o.id} ${o.stage} ${o.most}`; let t = made.get(key); if (!t) { const region = regionIn(o.id); made.set(key, t = buildTown(o, realmLand(o.id), { culture: cultureOf(region).id, region })); }
+  const { town: o } = hub; if (!o) return null; fresh();
+  const key = keyOfTown(o); let t = made.get(key); if (!t) made.set(key, t = buildTown(o, realmLand(o.id), lookOf(o)));
   return t;
 }
+/** Or before anybody asks, in pieces of some milliseconds; null if there is nothing to do. That is what one should do: all at once it takes a quarter of a second. */
+export function layTown(hub: Pick<HubPlan, 'town'>): Steps<void> | null {
+  const { town: o } = hub; if (!o) return null; fresh();
+  const key = keyOfTown(o); if (made.has(key)) return null;
+  return (function* () { const t = yield* townSteps(o, realmLand(o.id), lookOf(o)); if (!made.has(key)) made.set(key, t); })();
+}
+
+const solids = new WeakMap<Town, Grid<Placed>>();
+/** Metres from a point to the next thing between the houses that one would bump into; nine if there is none. For whoever puts people there. */
+function roomOf(t: Town, x: number, z: number): number {
+  let g = solids.get(t); if (!g) { solids.set(t, g = new Grid(6)); for (const s of t.small) { const f = FOOTPRINTS[s.kind]; if (f.k === 'box' || f.k === 'circle') { const { hx, hz } = halvesOf(s.kind, s.s); g.round(s, s, Math.hypot(hx, hz) + 2); } } }
+  let d = 9; for (const s of g.at(x, z)) d = Math.min(d, FOOTPRINTS[s.kind].k === 'circle' ? Math.hypot(s.x - x, s.z - z) - halvesOf(s.kind, s.s).hx : beyond({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, { x, z })); return d;
+}
+export const roomIn = (hub: Pick<HubPlan, 'town'>, x: number, z: number): number => { const t = townOf(hub); return t ? roomOf(t, x, z) : 9; };
 
 export function hubOfTown(id: string, h: HubDraft, site: Site, as: Partial<Pick<TownInput, 'stage' | 'most' | 'wanted' | 'wall'>> = {}): HubPlan {
-  const region = regionIn(id), wanted = [...h.build, ...USUAL[h.kind].filter((k) => !h.build.some((b) => b.split('*')[0] === k))];
-  const mm = (v: number): number => Math.round(v * 1000) / 1000, input: TownInput = { id, x: mm(site.x), z: mm(site.z), yaw: mm(site.yaw), stage: STAGE[h.kind], most: STAGE[h.kind], style: styleOf(region), wanted, wall: h.wall ?? null, ...as }, town = townOf({ town: input })!;
+  const region = regionIn(id), wanted = [...h.build, ...USUAL[h.kind].filter((k) => !h.build.some((b) => b.split('*')[0] === k) && !(STANDS_FOR[k] ?? []).some((q) => h.build.some((b) => b.split('*')[0] === q))).map((k) => `${k}?`)], homes = h.build.flatMap((w) => { const [k, n = '1'] = w.split('*') as [string, string?]; return ELSEWHERE.has(k as StructureKind) ? Array.from({ length: Number(n) }, () => k as StructureKind) : []; }), { fields } = cultureOf(region);
+  const mm = (v: number): number => Math.round(v * 1000) / 1000, input: TownInput = { id, x: mm(site.x), z: mm(site.z), yaw: mm(site.yaw), stage: STAGE[h.kind], most: STAGE[h.kind], style: styleOf(region), wanted, wall: h.wall ?? null, ...(homes.length ? { homes } : {}), ...(fields === 'crops' || h.build.some((b) => b.startsWith('field')) ? {} : { fields }), ...as }, town = townOf({ town: input })!;
   const square: Spot = town.market ? { x: town.market.x, z: town.market.z } : { x: site.x, z: site.z }, r = Math.max(...town.plots.flatMap((p) => p.quad.map((q) => Math.hypot(q.x - square.x, q.z - square.z))), ...town.gates.map((g) => Math.hypot(g.x - square.x, g.z - square.z)));
   const guards: Door[] = [], villagers: Spot[] = [], rng = mulberry32(hashString(`${id} people`));
   // Beside the way, a few steps inside, looking out.
-  for (const g of town.gates) for (const side of [-1, 1]) if (guards.length < (h.guards ?? 0)) guards.push({ x: g.x + Math.cos(g.yaw) * 4.1 * side - Math.sin(g.yaw) * 4, z: g.z - Math.sin(g.yaw) * 4.1 * side - Math.cos(g.yaw) * 4, yaw: g.yaw });
+  for (const g of town.gates) for (const side of [-1, 1]) if (guards.length < (h.guards ?? 0)) { const spots = [4.1, 3.3, 4.9, 2.6, 5.7].map((off) => ({ x: g.x + Math.cos(g.yaw) * off * side - Math.sin(g.yaw) * 4, z: g.z - Math.sin(g.yaw) * off * side - Math.cos(g.yaw) * 4, yaw: g.yaw })); guards.push(spots.find((q) => roomOf(town, q.x, q.z) > 0.55) ?? spots[0]!); }
   for (let i = 0; i < 300 && villagers.length < (h.villagers ?? 0); i++) { const s = town.streets[Math.floor(rng() * town.streets.length)]!, at = rng() * s.line.length, p = s.line.on(at), d = s.line.dir(at), side = rng() < 0.5 ? 1 : -1, off = s.half + (s.pave ? s.pave * 0.6 : -0.7), v = { x: p.x + d.uz * off * side, z: p.z - d.ux * off * side }; if (dry(v.x, v.z) && Math.hypot(v.x - square.x, v.z - square.z) < r * 0.8 && villagers.every((o) => Math.hypot(o.x - v.x, o.z - v.z) > 6)) villagers.push(v); }
   const own = town.streets.flatMap((s) => s.line.points.filter((_, i) => i % 2 === 0).map((p) => ({ x: mm(p.x), z: mm(p.z), r: s.half + s.more * 0.5 + s.pave * 0.5 })));
   return { structures: town.structures.map(({ kind, x, z, yaw, s, seed }) => ({ kind, x, z, yaw, s, seed })), open: town.structures.flatMap((s, i) => (s.open ? [i] : [])), town: input, doors: town.doors, square, gates: town.gates, guards, villagers, wake: town.wake, stone: town.stone, chest: town.chest, lanes: own, r, far: Math.ceil(Math.max(r, ...town.strips.flatMap((q) => q.points.map((p) => Math.hypot(p.x - square.x, p.z - square.z))))) };

@@ -11,7 +11,7 @@ export { CAMP_LOOKS } from './camps.ts';
 export { WADE, depthAt, dry, fits as groundFits, siteNamed, sitesOf, surveyOf, unevenness, walkable } from './ground.ts';
 export { walkFrom } from './reach.ts';
 export { type Door, type HubPlan } from './hubs.ts';
-export { builtOver, liftAt, surfaceIn, townOf } from './builtTown.ts';
+export { builtOver, layTown, liftAt, surfaceIn, townOf } from './builtTown.ts';
 export { edgeAt, farthest, heartOf, reachIn, type Outline as PlaceOutline } from './outline.ts';
 export { cellKey, cellOf, freshPlan, planOf, spotOf, type PlacedThing, type Place, type RealmSpawn, type RegionPlan, type SafeSpot } from './plan.ts';
 export { realmCell, type RealmCell } from './cell.ts';

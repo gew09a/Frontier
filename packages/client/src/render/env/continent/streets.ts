@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BOOKS, contHeight, planOf, surfaceIn, townOf, type HubPlan } from '@frontier/shared';
+import { BOOKS, contHeight, layTown, planOf, surfaceIn, townOf, type HubPlan } from '@frontier/shared';
 import { CROWN, KERB, KERB_W, PATH_UP, STONES_UP, fromSpot, halfAt, madeOf, roadAt, toRim, type Surface, type Town } from '@frontier/shared/town';
 import type { Steps } from '../../../steps.ts';
 import { createPavingMaterial } from './paving.ts';
@@ -11,7 +11,7 @@ import { createPavingMaterial } from './paving.ts';
  * shared surface (town/surface.ts), which feet ask as well. Made when somebody comes near, a little in every frame.
  */
 export interface StreetsView { readonly object: THREE.Group; look(eye: THREE.Vector3): void; work(until: number): boolean; dispose(): void }
-const NEAR_M = 330, GONE_M = 560;
+const NEAR_M = 330, GONE_M = 560, AHEAD_M = 2300;
 /** Side of the squares the paving is cut into, and of the pieces it is drawn in. */
 const G = 0.85, PIECE = 48;
 
@@ -191,7 +191,7 @@ void CROWN;
 export function streetsNow(t: Town, s: Surface): THREE.Group { for (const job = build(t, s); ;) { const q = job.next(); if (q.done) return q.value; } }
 
 export function createStreets(): StreetsView {
-  const object = new THREE.Group(), all: { hub: HubPlan; x: number; z: number; r: number; made: THREE.Group | null }[] = [], material = createPavingMaterial(); let job: { of: (typeof all)[number]; steps: Steps<THREE.Group> } | null = null;
+  const object = new THREE.Group(), all: { hub: HubPlan; x: number; z: number; r: number; made: THREE.Group | null; laid?: boolean }[] = [], material = createPavingMaterial(); let job: { of: (typeof all)[number]; steps: Steps<THREE.Group> } | null = null; let laying: { hub: HubPlan; steps: Generator<void, void, void> } | null = null;
   object.name = 'streets';
   for (const b of BOOKS) for (const p of planOf(b.id)?.places.values() ?? []) if (p.hub?.town) all.push({ hub: p.hub, x: p.hub.square.x, z: p.hub.square.z, r: p.hub.far ?? p.hub.r, made: null });
   const eye = new THREE.Vector3(1e9, 0, 0), far = (t: (typeof all)[number]): number => Math.hypot(t.x - eye.x, t.z - eye.z) - t.r;
@@ -201,6 +201,9 @@ export function createStreets(): StreetsView {
     look(at) { eye.copy(at); for (const t of all) if (t.made && far(t) > GONE_M) drop(t); },
     work(until) {
       do {
+        // Whoever comes near finds the town laid out: long before anything of it can be seen it is worked out, a little in every picture.
+        if (!job && !laying) { const t = all.filter((q) => !q.laid && far(q) < AHEAD_M).sort((a, b) => far(a) - far(b))[0]; if (t) { t.laid = true; const steps = layTown(t.hub); if (steps) laying = { hub: t.hub, steps }; } }
+        if (laying && !job) { if (laying.steps.next().done) laying = null; continue; }
         if (!job) { if (!all.length) return false; const t = all.filter((q) => !q.made && far(q) < NEAR_M).sort((a, b) => far(a) - far(b))[0]; if (!t) return false; job = { of: t, steps: build(townOf(t.hub)!, surfaceIn(t.hub)!) }; }
         const q = job.steps.next(); if (!q.done) continue;
         for (const m of q.value.children) (m as THREE.Mesh).material = material; job.of.made = q.value; object.add(q.value); job = null;

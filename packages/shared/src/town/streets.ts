@@ -1,6 +1,6 @@
 import type { Rng } from '../rng.ts';
 import { Grid, Line, evenly, far, mix, offPiece, rounded, seenFrom, toRim, turnOf, type Pt } from './shape.ts';
-import type { Market, Street, StreetKind, TownInput, TownLand, TownStage } from './types.ts';
+import type { Market, Steps, Street, StreetKind, TownInput, TownLand, TownStage } from './types.ts';
 
 /**
  * Streets first, but nobody has planned them. The roads that come in run on through the place the way feet have worn them, never
@@ -108,7 +108,7 @@ function leaving(points: Pt[], m: Market | null): Pt[] {
   return evenly([start, ...points.slice(last + 1).filter((p) => toRim(m.rim, p) > 1.5)], STEP);
 }
 
-export function layWays(asked: TownInput, land: TownLand, rng: Rng): Ways {
+export function* layWays(asked: TownInput, land: TownLand, rng: Rng): Steps<Ways> {
   const o: TownInput = land.roads.some((w) => w.points.some((p, i) => i > 0 && offPiece(asked.x, asked.z, w.points[i - 1]!, p) < 16)) ? asked : { ...asked, ...dryFoot(asked, land) };
   const reach = REACH[o.most]!, net = new Net(land, o.most), mid = { x: o.x, z: o.z }, all = arms(o, land, reach, rng), stray = o.most >= 5 ? 2.3 : 2.9;
   // The two that are most nearly one road are one street; the others end on it.
@@ -120,7 +120,7 @@ export function layWays(asked: TownInput, land: TownLand, rng: Rng): Ways {
     const [i, k] = pair as [number, number], a = all[i]!, b = all[k]!;
     mains.push(net.add('main', strayed(land, rounded([...[...a.points].reverse().filter((_, n) => n % 3 === 0), ...b.points.filter((_, n) => n % 3 === 1)], 2), stray, mid, reach, rng), 3, [true, true]));
   } else if (all[0]) mains.push(net.add('main', strayed(land, all[0].points, stray, mid, reach, rng), 3, [false, true]));
-  if (mains.length === 0) return { net, market: null, mains };
+  yield; if (mains.length === 0) return { net, market: null, mains };
   const high = mains[0]!, market = o.most >= 3 ? marketAt(o, land, high, all.filter((_, i) => !(pair as [number, number] | null)?.includes(i)).map((a) => lead(a.points)), rng) : null;
   for (const [i, a] of all.entries()) {
     if ((pair as [number, number] | null)?.includes(i) || (!pair && i === 0)) continue;
@@ -155,6 +155,7 @@ export function layWays(asked: TownInput, land: TownLand, rng: Rng): Ways {
       // Through the water it goes where that is not wide, once, and square across.
       const wetAt = pts.flatMap((r, i) => (land.wet(r.x, r.z) ? [i] : [])), ford = wetAt.length > 0 && !forded && wetAt.length <= 6 && wetAt.at(-1)! - wetAt[0]! < 6 && wetAt[0]! > 0 && pts.length - wetAt.at(-1)! > 9;
       if (first && !ford) continue;
+      yield;
       if (!(ford ? pts.every((r) => !land.taken?.(r.x, r.z)) : sound(pts)) || pts.some((r, i) => (market && toRim(market.rim, r) < 7) || (i > 7 && net.edge(r) < 8.9) || (i > 12 && net.streets.some((o) => o.line.near(r).d < LEAST)))) continue;
       if (ford) forded = true;
       net.add('lane', pts, want >= 3 || o.most === 3 ? 3 : 4, [false, true]); want--;
@@ -169,6 +170,7 @@ export function layWays(asked: TownInput, land: TownLand, rng: Rng): Ways {
     const bow = (rng() < 0.5 ? 1 : -1) * (2 + rng() * 4), nx = -(stop.z - start.z) / l, nz = (stop.x - start.x) / l, m = Math.ceil(l / STEP), pts = Array.from({ length: m + 1 }, (_, n) => { const p = mix(start, stop, n / m), w = Math.sin((n / m) * Math.PI) * bow; return { x: p.x + nx * w, z: p.z + nz * w }; });
     return sound(pts) && !net.streets.some((q) => q.kind !== 'main' && q.line.near(pts[m >> 1]!).d < LEAST) ? pts : null;
   };
+  yield;
   // Every main street from the middle outwards, in order round the town: between two of them lies a quarter.
   const rays = mains.flatMap((street, i): Ray[] => {
     const { line } = street, at = i === 0 ? line.near(mid).s : 0, pts = line.points, cut = line.at.findIndex((l) => l > at);
@@ -176,8 +178,8 @@ export function layWays(asked: TownInput, land: TownLand, rng: Rng): Ways {
     return [outward, ...(inward ? [inward] : [])].map((l) => { const p = l.on(Math.min(l.length, 34)); return { line: l, street, a: Math.atan2(p.x - mid.x, p.z - mid.z) }; });
   }).sort((a, b) => a.a - b.a);
   const toMains = (p: Pt): number => mains.reduce((d, m) => Math.min(d, m.line.near(p).d), Infinity);
-  rays.forEach((a, i) => {
-    const b = rays[(i + 1) % rays.length]!; if (a === b) return;
+  for (const [i, a] of rays.entries()) {
+    yield; const b = rays[(i + 1) % rays.length]!; if (a === b) continue;
     const wide = i + 1 < rays.length ? b.a - a.a : b.a - a.a + Math.PI * 2, mine = market !== null && (() => { const t = Math.atan2(market.x - mid.x, market.z - mid.z), k = turnOf(t - a.a); return (k < 0 ? k + Math.PI * 2 : k) < wide && toRim(market.rim, mid) < 30; })();
     /** Where one leaves a main street, by its distance from the middle: another one on the other side of it. */
     const stops = (shift: number): number[] => STOPS.map((d, k) => d + shift + (rng() - 0.5) * 4 + (k === 0 && mine ? 3 : 0)).filter((d, k) => o.most >= Math.max(4, k + 4) && d < reach + 2);
@@ -208,6 +210,7 @@ export function layWays(asked: TownInput, land: TownLand, rng: Rng): Ways {
           rungs.push({ pts, at: end.s, from: since }); break;
         }
       }
+      yield;
       // One alone would lead to a dead end: some way on the street comes back to where it started from, wherever that is nearest.
       if (rungs.length === 1) {
         let best: (typeof rungs)[number] | null = null, least = deep + 34;
@@ -231,7 +234,7 @@ export function layWays(asked: TownInput, land: TownLand, rng: Rng): Ways {
       if (laid.length === 0) break;
       before = laid;
     }
-  });
+  }
   return { net, market, mains };
 }
 interface Ray { line: Line; street: Street; a: number }

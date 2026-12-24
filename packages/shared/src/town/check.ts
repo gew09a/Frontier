@@ -30,7 +30,7 @@ export function faultsOf(t: Town, land: TownLand): string[] {
   // ── A house stands on all of its foundation ──
   for (const h of large) { const hs = box(h).map((p) => land.height(p.x, p.z)); if (Math.max(...hs) - Math.min(...hs) > 5.5) out.push(`${h.kind} at ${at(h)} stands on a cliff`); if (box(h).some((p) => land.wet(p.x, p.z))) out.push(`${h.kind} at ${at(h)} stands in the water`); }
   // ── From the market to every door ──
-  const mid: Pt = t.wake, G = 0.4, R = Math.ceil((t.r + 8) / G), W = 2 * R + 1, shut = new Uint8Array(W * W), body = 0.36, cx = t.x, cz = t.z;
+  const mid: Pt = t.wake, G = 0.4, R = Math.ceil((Math.max(t.r, ...[...t.doors.values()].map((d) => far(d, t))) + 8) / G), W = 2 * R + 1, shut = new Uint8Array(W * W), body = 0.36, cx = t.x, cz = t.z;
   for (const c of structureColliders(solid)) {
     const r = c.k === 'circle' ? c.r + body : Math.hypot(c.hx, c.hz) + body, i0 = Math.max(0, Math.floor((c.x - r - cx) / G) + R), i1 = Math.min(W - 1, Math.ceil((c.x + r - cx) / G) + R), k0 = Math.max(0, Math.floor((c.z - r - cz) / G) + R), k1 = Math.min(W - 1, Math.ceil((c.z + r - cz) / G) + R), cos = c.k === 'box' ? Math.cos(c.yaw) : 1, sin = c.k === 'box' ? Math.sin(c.yaw) : 0;
     for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) { const x = cx + (i - R) * G - c.x, z = cz + (k - R) * G - c.z; if (c.k === 'circle' ? x * x + z * z < r * r : Math.hypot(Math.max(0, Math.abs(x * cos - z * sin) - c.hx), Math.max(0, Math.abs(x * sin + z * cos) - c.hz)) < body) shut[k * W + i] = 1; }
