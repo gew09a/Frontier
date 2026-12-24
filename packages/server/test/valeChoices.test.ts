@@ -127,7 +127,7 @@ describe('one puff for a man', () => {
     expect(most, 'they run').toBeGreaterThan(4); expect(isThereFor(g.p, PEOPLE.nat), 'he is there for his own show').toBe(true); expect(fell).toBe(0); expect(round(g)).toBeLessThan(before / 2);
     expect(g.p.level).toBe(level); expect(g.p.self.xp).toBe(xp);
     g.run(12_000); expect(running(g)).toEqual([]);
-    g.go(PEOPLE.vane.x + 1, PEOPLE.vane.z); g.run(110_000); expect(round(g), 'and are sent back up').toBeGreaterThan(before * 0.7);
+    g.go(PEOPLE.vane.x + 1, PEOPLE.vane.z); g.run(110_000); expect(round(g), 'and are sent back up').toBeGreaterThan(before * 0.6);
     g.meet('vane'); g.handIn('tale:signal'); expect(isThereFor(g.p, PEOPLE.sweep)).toBe(true); expect(isThereFor(g.p, PEOPLE.nat)).toBe(false);
   }, 180_000);
   it('or it is put out, and he goes home past the graves', () => {

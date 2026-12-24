@@ -39,12 +39,12 @@ function closing(but: readonly string[]): () => void {
 function onRoad(p: Spot): Spot {
   let d = contRoadDistance(p.x, p.z), at = p;
   if (d > 7) return p;
-  for (let r = 6; r > 0.6; r *= 0.62) for (let i = 0; i < 12; i++) { const q = { x: at.x + Math.sin(i * 0.5236) * r, z: at.z + Math.cos(i * 0.5236) * r }, e = contRoadDistance(q.x, q.z); if (e < d - 0.02) { d = e; at = q; } }
-  return Math.hypot(at.x - p.x, at.z - p.z) < 9 ? at : p;
+  for (let r = 6; r > 0.6; r *= 0.62) for (let i = 0; i < 12; i++) { const q = { x: at.x + Math.sin(i * 0.5236) * r, z: at.z + Math.cos(i * 0.5236) * r }, e = contRoadDistance(q.x, q.z); if (e < d - 0.02 && Math.hypot(q.x - p.x, q.z - p.z) < 9) { d = e; at = q; } }
+  return at;
 }
 const wet = (x: number, z: number): boolean => { const w = waterAt(x, z); return w !== null && (w.kind === 'lava' || w.depth > 1.05) && contRoadDistance(x, z) > 0.5; };
 function open(g: Grid, a: Spot, b: Spot, but: readonly string[]): boolean {
-  const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(l / 4)), ends = Math.min(contRoadDistance(a.x, a.z), contRoadDistance(b.x, b.z)), road = Math.max(contRoadDistance(a.x, a.z), contRoadDistance(b.x, b.z)) < 1;
+  const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(l / 1.5)), ends = Math.min(contRoadDistance(a.x, a.z), contRoadDistance(b.x, b.z)), road = Math.max(contRoadDistance(a.x, a.z), contRoadDistance(b.x, b.z)) < 1;
   for (let i = 0; i <= n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (!Number.isFinite(g.cost[g.at(x, z)]!) || wet(x, z) || (road && contRoadDistance(x, z) > 1.5) || contRoadDistance(x, z) < Math.min(OFF_M, ends) - 3 || shut.some((c) => !(c.hold && but.includes(c.hold)) && Math.hypot(c.x - x, c.z - z) < c.r - 2)) return false; }
   return true;
 }
