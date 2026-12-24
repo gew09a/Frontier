@@ -102,12 +102,12 @@ const PACKS: readonly Pack[] = [
   { area: 'crossways', from: 11, to: 84, who: ['road_wolf'], n: 18, level: 6, roam: 5, gap: 15 },
   { area: 'crossways', from: 32, to: 96, who: ['road_wolf', 'road_wolf'], n: 3, level: 6, roam: 4, gap: 18, only: (_x, z) => z < 8 },
   // The hamlet has the shore between its docks, so they have what is left of it on either side: first those Hesk wants silenced.
-  { area: 'stillmere', from: 21, to: 100, who: ['bogling_caller'], n: 5, level: 5, roam: 3, gap: 12, road: 4, only: hither },
-  { area: 'stillmere', from: 21, to: 100, who: ['bogling', 'bogling_caller'], n: 3, level: 5, roam: 3, gap: 13, road: 4, only: hither },
-  { area: 'stillmere', from: 21, to: 100, who: ['bogling'], n: 6, level: 5, roam: 4, gap: 12, road: 4, only: hither },
   { area: 'farshore', from: 0, to: 84, who: ['bogling'], n: 3, level: 5, roam: 2.5, gap: 16, road: 3, only: beyondWater, snug: true },
   { area: 'farshore', from: 0, to: 84, who: ['bogling_caller'], n: 3, level: 5, roam: 2.5, gap: 16, road: 3, only: beyondWater, snug: true },
   { area: 'farshore', from: 0, to: 84, who: ['bogling'], n: 3, level: 5, roam: 2.5, gap: 16, road: 3, only: beyondWater, snug: true },
+  { area: 'stillmere', from: 21, to: 100, who: ['bogling_caller'], n: 6, level: 5, roam: 3, gap: 16, road: 4, only: hither },
+  { area: 'stillmere', from: 21, to: 100, who: ['bogling', 'bogling_caller'], n: 1, level: 5, roam: 3, gap: 16, road: 4, only: hither },
+  { area: 'stillmere', from: 21, to: 100, who: ['bogling'], n: 7, level: 5, roam: 3, gap: 16, road: 4, only: hither },
   { area: 'candlepit', from: 46, to: 98, who: ['burrowkin'], n: 11, level: 6, roam: 4, gap: 15, only: (x, z) => above(x, z) && z < 88 },
   // One at a time at the foot of the ramp; those who stand in twos stand at the back.
   { area: 'candlepit', from: 0, to: 60, who: ['fusetosser'], n: 6, level: 7, roam: 2.5, gap: 13, road: 0, only: back },

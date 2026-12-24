@@ -243,7 +243,11 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     }
     s.halt();
   }
-  function* die(): Step { out.deaths++; log(`        ${story()}`); { const by = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && far(e) < 14); log(`${clock(now())}  fell at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}, beside ${by.map((e) => `${e.def.id} ${e.level}${e.target === p.id ? '!' : ''}`).join(', ')}`); } news('event', 'died', false); s.halt(); yield* wait(6000, 'dead'); s.do({ t: 'respawn' }); yield* wait(1000, 'dead'); }
+  /** Lying there already: whoever stops looking for something because he has fallen is told so a second time. */
+  let lies = false;
+  function* die(): Step {
+    if (lies) { yield* wait(6000, 'dead'); s.do({ t: 'respawn' }); yield* wait(1000, 'dead'); lies = p.state === 'dead'; return; }
+    lies = true; out.deaths++; log(`        ${story()}`); { const by = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && far(e) < 14); log(`${clock(now())}  fell at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}, beside ${by.map((e) => `${e.def.id} ${e.level}${e.target === p.id ? '!' : ''}`).join(', ')}`); } news('event', 'died', false); s.halt(); yield* wait(6000, 'dead'); s.do({ t: 'respawn' }); yield* wait(1000, 'dead'); lies = p.state === 'dead'; }
   /** Whatever is better goes on; what the dead had on them is worth a look. */
   function* wear(): Step {
     for (const item of [...p.inv.bag]) if (compare(p.inv.gear, item, classId).verdict === 'better') { s.do({ t: 'equip', uid: item.uid }); yield* wait(1500, 'read'); if (Object.values(p.inv.gear).some((g) => g?.uid === item.uid)) news('gear', `${item.name} (${item.rarity} ${item.slot} ${item.ilvl})`, false); }
@@ -257,7 +261,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     s.halt();
   }
   function* go(to: Spot, reach: number, what: What = 'walk', fights = true): Step {
-    ways.keepOff = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.slot === null && !e.def.rank.startsWith('normal') && !e.mild && p.level < e.level + 2).map((e) => e.home);
+    ways.keepOff = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.def.rank !== 'normal' && !e.mild && p.level < e.level + 2).map((e) => e.home);
     let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0; const fell = out.deaths;
     if (!path) { log(`${clock(now())}  no way to ${to.x.toFixed(0)}, ${to.z.toFixed(0)}`); return; }
     while (dist(p.move, to) > reach) {
