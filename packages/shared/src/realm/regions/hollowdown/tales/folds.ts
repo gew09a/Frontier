@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Up on the grass: who takes sheep, who keeps them, and ten stones called the Nine Aunts. Levels 8 to 12. */
 export const FOLDS: Readonly<Record<string, TaleDraft>> = {
   to_the_fold: {
-    level: 8, name: 'Up to High Fold', giver: 'maud', ender: 'noakes', after: ['headcount'], weight: 0.4,
+    level: 8, name: 'Up to High Fold', giver: 'maud', ender: 'noakes', after: ['arrivals'], weight: 0.4,
     text: 'Gaffer Noakes has counted sheep at High Fold for fifty years. This summer the number he sent me was a word. It means "some".\n\nGo up and see him. Take him this tobacco.',
     calls: 'If he\'s talking to the fence, sit with him a bit!',
     wait: 'West along the road until it runs out of hedge. Keep to the road, the grass has teeth in it.',
@@ -37,7 +37,7 @@ export const FOLDS: Readonly<Record<string, TaleDraft>> = {
     goals: [[use('mutton', 3, 'Mutton laid out', 'sheepwalks')], [kill('grey_nan', 1, 'Grey Nan slain', 'sheepwalks')]], pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
   },
   man_with_tape: {
-    level: 8, name: 'The Man With the Tape', giver: 'rosamund', ender: 'frye', after: ['to_the_fold'], weight: 0.4,
+    level: 8, name: 'The Man With the Tape', giver: 'rosamund', ender: 'frye', after: ['dogs_wont'], weight: 0.4,
     text: 'There\'s a scholar camped by the White Ewe. He asked who cut her, and my father told him the weather, and he wrote it down.\n\nNobody\'s seen him since Sunday. He pays for his milk.',
     calls: 'West, till you smell the sea! If he\'s talking to himself, that\'s nothing!',
     wait: 'If he offers you a biscuit, it\'s from Dawnhold, and it\'s from last year.',

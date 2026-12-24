@@ -1,12 +1,13 @@
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, areaAt, compare, goalOpen, lessonState, lineOfSightBlocked, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleGoal, type WireTale,
+  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, areaAt, compare, goalOpen, lessonState, lineOfSightBlocked, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity } from '../../packages/server/src/sim/entities.ts';
 import { castOf, extrasOf, runningPieces } from '../../packages/server/src/world/vale/pieces.ts';
 import { makeReady } from '../../packages/server/src/dev/ready.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
+import { changePurse } from '../../packages/server/src/world/purse.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { freeHold } from '../../packages/server/src/world/war/war.ts';
 import { talesAt } from '../../packages/server/src/world/vale/tales.ts';
@@ -114,6 +115,8 @@ class Ways {
 // ── The player ──────────────────────────────────────────────────────────────────
 
 type Step = Generator<What, void, void>;
+/** What a draught costs, roughly. */
+const itemlessPrice = GOODS.potion!.price;
 const words = (t: string): number => t.split(/\s+/).length;
 
 export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: string) => void = () => {}, land: Country = VALE): Hour {
@@ -217,7 +220,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   function* wear(): Step {
     for (const item of [...p.inv.bag]) if (compare(p.inv.gear, item, classId).verdict === 'better') { s.do({ t: 'equip', uid: item.uid }); yield* wait(1500, 'read'); if (Object.values(p.inv.gear).some((g) => g?.uid === item.uid)) news('gear', `${item.name} (${item.rarity} ${item.slot} ${item.ilvl})`, false); }
   }
-  let lastWalk = 0;
+  let lastWalk = 0, bored = 0;
   function* go(to: Spot, reach: number, what: What = 'walk', fights = true): Step {
     let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0; const fell = out.deaths;
     if (!path) { log(`${clock(now())}  no way to ${to.x.toFixed(0)}, ${to.z.toFixed(0)}`); return; }
@@ -262,6 +265,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       }
     }
     if (e.person!.trainer === classId || e.person!.trainer === 'all') while (lessons().length > 0) { const l = lessons()[0]!; s.do({ t: 'service', npc: e.id, what: 'train' }); yield* wait(400, 'read'); s.do({ t: 'train', abil: l.abil }); yield* wait(4000, 'read'); if (lessons()[0] === l) break; }
+    if (land.level > 1 && (e.person!.vendor || e.person!.inn) && (p.inv.goods.potion ?? 0) < 6 && p.inv.coins > 1500) { const n = 8 - (p.inv.goods.potion ?? 0); p.inv = changePurse(p.inv, -n * itemlessPrice, { potion: n }); yield* wait(1500, 'read'); }
     if (e.person!.vendor) { s.do({ t: 'service', npc: e.id, what: 'trade' }); yield* wait(700, 'read'); s.do({ t: 'sellJunk' }); yield* wait(500, 'read'); }
     if (p.inv.bag.length > INVENTORY_SIZE - 6) p.inv = { ...p.inv, bag: p.inv.bag.slice(-6) };
   }
@@ -361,6 +365,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         if (p.state === 'dead') { yield* die(); return; }
         if (attackers().length > 0) { yield* fight(null); yield 'fight'; continue; }
         const sc = zone.realm?.scenes[0]; if (!sc) return;
+        // Whoever goes for the one I walk with is my business, too.
+        const after = [...sc.foes].map((id) => zone.enemies.get(id)).filter((e): e is EnemyEntity => !!e && e.state !== 'dead' && far(e) < 45).sort((x, y) => far(x) - far(y))[0];
+        if (after) { yield* fight(after); yield 'fight'; continue; }
         const w = sc.walker && zone.npcs.get(sc.walker.npc);
         if (w && far(w) > 7) { s.input.yaw = Math.atan2(w.move.x - p.move.x, w.move.z - p.move.z); s.walkTo(w.move.x, w.move.z); yield 'walk'; } else { s.halt(); yield w ? 'walk' : 'idle'; }
       }
@@ -393,8 +400,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         if (bird) { if (far(bird) > 1.2) { s.input.yaw = Math.atan2(bird.move.x - p.move.x, bird.move.z - p.move.z); s.walkTo(bird.move.x, bird.move.z); yield 'walk'; } else { s.halt(); yield 'work'; } continue; }
         const runner = extrasOf(zone, run, 'runs')[0];
         if (runner) { if (far(runner) > 3) { s.input.yaw = Math.atan2(runner.move.x - p.move.x, runner.move.z - p.move.z); s.walkTo(runner.move.x, runner.move.z); yield 'walk'; } else { s.halt(); yield 'walk'; } continue; }
-        const cart = extrasOf(zone, run, 'cart')[0], flock = extrasOf(zone, run, 'out'), stand = run.piece.stand!, m = { x: flock.reduce((n, e) => n + e.move.x, 0) / (flock.length || 1), z: flock.reduce((n, e) => n + e.move.z, 0) / (flock.length || 1) }, d = dist(m, stand) || 1;
-        const to = cart?.move ?? (flock.length ? { x: m.x + ((m.x - stand.x) / d) * 7, z: m.z + ((m.z - stand.z) / d) * 7 } : run.piece.at);
+        const cart = extrasOf(zone, run, 'cart')[0], flock = extrasOf(zone, run, 'out'), stand = { x: run.piece.stand!.x - 7, z: run.piece.stand!.z - 9 }, m = { x: flock.reduce((n, e) => n + e.move.x, 0) / (flock.length || 1), z: flock.reduce((n, e) => n + e.move.z, 0) / (flock.length || 1) }, d = dist(m, stand) || 1;
+        const to = cart?.move ?? (flock.length ? { x: m.x + ((m.x - stand.x) / d) * 6 + Math.sin(a.now / 1400) * 3 * ((m.z - stand.z) / d), z: m.z + ((m.z - stand.z) / d) * 6 - Math.sin(a.now / 1400) * 3 * ((m.x - stand.x) / d) } : run.piece.at);
         if (dist(p.move, to) > (cart ? 2.6 : 2)) { s.input.yaw = Math.atan2(to.x - p.move.x, to.z - p.move.z); s.walkTo(to.x, to.z); yield 'walk'; } else { s.halt(); yield 'work'; }
         continue;
       }
@@ -432,7 +439,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       const trainer = [...zone.npcs.values()].find((e) => e.person?.trainer === classId);
       if (trainer && lessons().length > 0) plans.push({ d: d(trainer.move) * (lessons().length > 1 ? 0.6 : 0.9), what: 'a lesson', run: () => visit(trainer) });
       const best = plans.sort((x, y) => x.d - y.d)[0];
-      if (!best) { const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.level <= p.level + 1 && e.def.rank === 'normal').sort((x, y) => far(x) - far(y))[0]; log(`${clock(now())}  L${p.level}          nothing to do, looking for a fight`); if (foe) yield* fight(foe); else yield* wait(3000, 'idle'); continue; }
+      if (!best) { const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.level <= p.level + 1 && e.def.rank === 'normal').sort((x, y) => far(x) - far(y))[0]; log(`${clock(now())}  L${p.level}          nothing to do, looking for a fight`); if (++bored > 12 && land.from) { bored = 0; hopeless.clear(); beaten.clear(); missed.clear(); yield* go(land.from, 6); } else if (foe) yield* fight(foe); else yield* wait(3000, 'idle'); continue; }
       log(`${clock(now())}  L${p.level}          -> ${best.what} (${Math.round(best.d)} m)`);
       yield* best.run();
     }
