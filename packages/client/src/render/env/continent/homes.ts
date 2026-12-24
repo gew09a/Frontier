@@ -19,6 +19,9 @@ const BOARDS = 0.06;
 /** More than this of daylight between sill and street, and there are steps. */
 const STEP_UP = 0.22;
 
+/** Nothing climbs a wall where it is this hot, this cold, or on fire. */
+const BARREN: ReadonlySet<string> = new Set(['desert', 'ash', 'ice', 'north', 'drake']);
+
 interface Kept { h: Home; shell: Thing; look: number; more: Thing[]; inner: Thing | null; hidden: boolean }
 export interface HomesView {
   /** The open shell and what it stands on, or null for a house that stays shut. */
@@ -53,7 +56,7 @@ export function createHomes(models: Models, changed: () => void): HomesView {
       if (foot >= 0 && h.low < y - 0.3) more.push(models.add(styledId('footing', b.style ?? 'vale') as KitId, foot, b.x, y - 0.02, b.z, b.yaw, scale.x, 1, 1, lod, hide));
       if (h.drop > STEP_UP) { const u = h.room.door[0] * scale.x, v = h.front + 0.2; more.push(models.add(styledId('steps', b.style ?? 'vale') as KitId, 0, b.x + u * c + v * n, y + BOARDS, b.z - u * n + v * c, b.yaw, 1, 1, 1, 60, 260)); }
       const sign = signOf(b); if (sign) { const [sx, sz, which, size] = sign, u = sx * scale.x; more.push(models.add('home_trim', inPack('home_trim', 'shop_sign', which), b.x + u * c + sz * n, y, b.z - u * n + sz * c, b.yaw, size, size, size, 40, 130)); }
-      if (!b.home || b.style) for (const g of hangingsOf(h)) more.push(models.add('home_trim', inPack('home_trim', g.kind, g.look), g.x, g.y, g.z, g.yaw, g.s, g.s, g.s, g.kind === 'ivy' ? 24 : 40, 150));
+      if (!b.home || b.style) for (const g of hangingsOf(h)) if (g.kind !== 'ivy' || !BARREN.has(b.style ?? '')) more.push(models.add('home_trim', inPack('home_trim', g.kind, g.look), g.x, g.y, g.z, g.yaw, g.s, g.s, g.s, g.kind === 'ivy' ? 24 : 40, 150));
       kept.set(shell, { h, shell, look, more, inner: null, hidden: false }); askedX = Infinity;
       return shell;
     },

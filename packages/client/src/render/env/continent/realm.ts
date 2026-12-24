@@ -53,18 +53,18 @@ const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gr
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
-  const cells = new Map<number, { s: Structure; style: StyleId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [], marks = new Map<Structure, KitId>();
-  for (const b of BOOKS) {
-    const p = planOf(b.id), style = styleOf(b.id), mark = MARKS[b.id];
+  const cells = new Map<number, { s: Structure; region: RegionId }[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [];
+  for (const { id: region } of BOOKS) {
+    const p = planOf(region);
     if (!p) continue;
-    for (const s of p.structures) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, style }; if (l) l.push(one); else cells.set(k, [one]); if (s.kind === 'statue' && mark) marks.set(s, mark); }
+    for (const s of p.structures) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, region }; if (l) l.push(one); else cells.set(k, [one]); }
     yards.push(...yardsOf(p));
   }
   const build = (cx: number, cz: number): readonly Built[] => {
     const own = cells.get(cellKey(cx, cz)) ?? [], town = townPieces(cx, cz); if (own.length + town.length === 0) return none;
     for (const s of town) { const r = TROD[s.kind]; if (!r) continue; structureFeed.trodden++; for (const u of s.kind === 'garden' ? [-1.4, 1.4] : [0]) yards.push({ x: s.x + Math.cos(s.yaw) * u, z: s.z - Math.sin(s.yaw) * u, r, grade: 0.34 }); }
-    const region = regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M), here = own[0]?.style ?? (region ? styleOf(region) : 'down');
-    return [...own, ...town.map((s) => ({ s, style: here }))].map(({ s, style }) => { const look = marks.get(s); return look ? { ...s, look } : drawn(s, style); });
+    const here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
+    return [...own, ...town.map((s) => ({ s, region: here }))].map(({ s, region }) => { const mark = s.kind === 'statue' ? MARKS[region] : undefined; return mark ? { ...s, look: mark } : drawn(s, styleOf(region)); });
   };
   structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = build(cx, cz)); return l; }, yards: () => yards });
   return () => { structureFeed.remove('realm'); };
