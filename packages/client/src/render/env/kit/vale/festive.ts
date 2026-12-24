@@ -69,7 +69,7 @@ export function shopSign(v: number, d: Detail): Prop {
 /** Up a wall and round a window: grows flat, faces +z. */
 export function ivy(v: number, d: Detail): Prop {
   const r = mulberry32(v * 7 + 90), out: Poly[] = [];
-  if (!d) return creeper(r, 74, (t) => [Math.sin(t * 4 + v) * 0.45, t * 4.7, 1.25 - t * 0.6 + 0.5 * Math.sin(t * 5 + v * 2)], ['#3d5230', '#52693a', '#6d7f45']);
+  if (!d) return creeper(r, 112, (t) => [Math.sin(t * 4 + v) * 0.45, t * 4.7, 1.25 - t * 0.6 + 0.5 * Math.sin(t * 5 + v * 2)], ['#3d5230', '#52693a', '#6d7f45']);
   for (let i = 0; i < 16; i++) { const t = r() ** 0.8, y = t * 4.6, w = 1.25 - t * 0.6 + 0.5 * Math.sin(t * 5 + v * 2); out.push(xf(rock(r, 0.42 + r() * 0.16, { detail: 0, cuts: 0, rough: 0.3, squash: [1.1, 1, 0.34] }), { p: [(r() - 0.5) * 2 * w + Math.sin(t * 4 + v) * 0.45, y, 0.03 + r() * 0.05], r: [0, 0, r() * 3] })); }
   return [part(join(...out), { c: (f) => (f.ny > 0.25 ? '#6d8246' : f.g % 6 === 2 ? '#8a7a3c' : '#4d6338'), v: 0.12, surf: 'leaf' })];
 }

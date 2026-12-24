@@ -17,7 +17,7 @@ import { gild, metroGate, metroHouse, metroTower, metroWall } from './metropolis
 import { ruinHouse, ruinWall, rubble } from './ruins.ts';
 import { shards } from './ashen.ts';
 import { fieldstone } from './biomes/rocks.ts';
-import { AUTUMN, BEECH, HEMLOCK, RUSSET, SICKLY, birch, bush, deadTree, beech, fir, oak, snag, pine, tree, webtree, willow, type Leaves } from './trees.ts';
+import { AUTUMN, BEECH, HEMLOCK, RUSSET, SICKLY, birch, bush, deadTree, beech, fir, oak, snag, pine, earth, tree, webtree, willow, type Leaves } from './trees.ts';
 import { part, type Prop } from './prop.ts';
 import { barn, dock, fishRack, haystack, lodge, logPile, peltRack, railFence, rowboat, scarecrow } from './vale/country.ts';
 import { bones, burrowHut, candleCluster, cliff, cocoon, mineEntrance, oreCart, scaffold, webWall } from './vale/hollows.ts';
@@ -158,9 +158,15 @@ function settled(id: string, v: number, p: Prop): Prop {
  */
 const rooted = (r: number): NonNullable<Paint['foot']> => (x, y, z) => { const h = Math.max(0, y) / r, out = Math.min(1.3, Math.max(0, Math.hypot(x, z) / r - 1)), t = Math.min(1, Math.max(0, (h - 0.2 - 0.9 * out) / 2.7)); return 1 - t * t * (3 - 2 * t) * 0.35 - t * 0.65; };
 const UPRIGHT = new Map<string, number>([...(['tree', 'pine', 'deadtree', 'obsidian', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree'] as const), ...GROWTH_KINDS].flatMap((k): [string, number][] => { const { r, h } = growthDef(k); return h > 3.2 ? [[k, r * 0.72]] : []; }));
-function planted(id: string, p: Prop): Prop { const r = UPRIGHT.get(id); if (!r) return p; const foot = rooted(r); return p.map((q) => part(q.poly, { ...q.paint, foot: q.paint.foot ?? foot })); }
+/** Trees of the continent whose foot stands in earth and grass, not in sand, snow or water; true: under needles. */
+const EARTHY: Readonly<Partial<Record<string, boolean>>> = { redwood: true, mossoak: false, chestnut: false, fieldelm: false, poplar: false, hawthorn: false, appletree: false, rowan: false, seapine: true, spruce: true, larch: true, stormpine: true, gloamtree: false, blighttree: false, burnttree: false };
+function planted(id: string, v: number, p: Prop, near: boolean): Prop {
+  const r = UPRIGHT.get(id); if (!r) return p;
+  const foot = rooted(r), up = p.map((q) => part(q.poly, { ...q.paint, foot: q.paint.foot ?? foot })), needles = EARTHY[id];
+  return near && needles !== undefined ? [...up, ...earth(r * 1.22, Array.from({ length: 6 }, (_, i): [number, number] => [i * 1.05 + ((v * 7 + i * 5) % 6) * 0.08, 1]), needles)] : up;
+}
 /** What is seen close by is built finely; its silhouette is not. */
-const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => planted(id, d === 0 && !plain ? settled(id, v, finely('near', () => e.build(v, d))) : e.build(v, d)) }])) as unknown as Record<KitId, KitEntry>;
+const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => planted(id, v, d === 0 && !plain ? settled(id, v, finely('near', () => e.build(v, d))) : e.build(v, d), d === 0 && !plain) }])) as unknown as Record<KitId, KitEntry>;
 export const KIT: Readonly<Record<KitId, KitEntry>> = twice({ ...BASE, ...cityKit(BASE) });
 
 /** Kinds that never stand on the old frontier. */

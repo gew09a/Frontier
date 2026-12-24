@@ -181,6 +181,7 @@ attribute vec3 aTex;
 attribute vec4 aTexN;
 varying vec3 vTex;
 varying vec4 vTexN;
+varying float vEarth;
 #endif
 varying float vGlow;
 varying float vFogLift;
@@ -216,7 +217,7 @@ const SLOPE = /* glsl */`#include <batching_vertex>
 #ifdef USE_BATCHING
 vec2 rise = vec2( batchingMatrix[0].w, batchingMatrix[2].w );
 batchingMatrix[0].w = batchingMatrix[2].w = 0.0;
-rise = vec2( dot( rise, batchingMatrix[0].xz ), dot( rise, batchingMatrix[2].xz ) ) / max( abs( batchingMatrix[1].y ), 0.001 ) * aFx.z;
+rise = vec2( dot( rise, batchingMatrix[0].xz ), dot( rise, batchingMatrix[2].xz ) ) / max( abs( batchingMatrix[1].y ), 0.001 ) * min( aFx.z, 1.0 );
 #else
 const vec2 rise = vec2( 0.0 );
 #endif`;
@@ -383,6 +384,10 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
   int l = int( vTexN.w - 0.5 );
   sPos = vTex;
   Surf f = surfRound( l, vTex, vTexN.xyz, 1.0 );
+  // Earth thrown up round a foot ends in clods, not in a line: the thinner it lies, the fewer of them are left.
+  #ifdef EARTHY
+  if ( vEarth > 0.0 && f.h * 0.85 + 0.1 > vEarth * 1.7 ) discard;
+  #endif
   diffuseColor.rgb *= f.tint * f.open;
   sSlope = f.slope; sGloss = SURF_GLOSS[ l ] * ( 0.35 + 0.65 * f.h );
   if ( l == SURF_LAVA ) {
@@ -437,16 +442,16 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uPall = worldUniforms.uPall;
     s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
     Object.assign(s.uniforms, surfaceUniforms);
-    const defines = `${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}`;
+    const defines = `${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.seeThrough ? '#define EARTHY\n' : ''}`;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
       .replace('#include <batching_vertex>', SLOPE)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nspin( objectNormal, 0.0 );\n${SLOPE_NORMAL}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN;\n#endif\n${SLOPE_BODY}\n${SWAY_BODY}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN; vEarth = aFx.z - 1.0;\n#endif\n${SLOPE_BODY}\n${SWAY_BODY}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${HAZE_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${HAZE_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)

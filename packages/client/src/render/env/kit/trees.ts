@@ -60,26 +60,29 @@ const DEEP = 1.7;
 /** Out of the foot of the trunk, along the ground, under it, up once more where a stone was in the way, and gone. */
 function root(trunk: number, a: number, k: number, i: number): Poly {
   const turn = (i % 2 ? 1 : -1) * (0.3 + 0.14 * (i % 3)), at = (q: number, y: number, t: number): V3 => { const w = a + turn * t * t; return [Math.sin(w) * q, y, Math.cos(w) * q]; }, w = trunk * (0.3 + 0.05 * (i % 3)), again = i % 3 === 1;
-  const line = [at(trunk * 0.8, trunk * 0.66, 0), at(trunk * 1.5, trunk * 0.24, 0.15), at(k * 0.85, trunk * 0.03, 0.4), at(k * 1.2, -trunk * 0.1, 0.62), at(k * 1.55, again ? trunk * 0.03 : -trunk * 0.26, 0.82), at(k * 1.9, -trunk * 0.3, 1)], thick = [w * 1.1, w * 0.95, w * 0.62, w * 0.42, w * 0.3, 0.02];
+  const line = [at(trunk * 0.5, trunk * 0.86, 0), at(trunk * 1.38, trunk * 0.3, 0.12), at(k * 0.85, trunk * 0.03, 0.4), at(k * 1.2, -trunk * 0.1, 0.62), at(k * 1.55, again ? trunk * 0.03 : -trunk * 0.26, 0.82), at(k * 1.9, -trunk * 0.3, 1)], thick = [w * 1.1, w * 0.95, w * 0.62, w * 0.42, w * 0.3, 0.02];
   return again ? tube(line, thick, 5, 0.85) : tube(line.slice(0, 5), [...thick.slice(0, 4), 0.02], 5, 0.85);
 }
 /**
- * Roots, and the earth that has gathered between them: a low mound, highest against the bark, that runs out under the grass in
- * tongues, with moss on it, a tuft or two and last year's leaves. All of it goes along with the ground (Paint.foot is 1 if nothing is said).
+ * The earth that has gathered round a trunk: a low mound, highest against the bark and where a root goes through it, that runs out
+ * in clods between the grass, with moss on it, a tuft or two and last year's leaves. It lies in the ground as it is, whatever the
+ * slope, and more than 1 of `foot` says that it is earth: towards its rim it breaks up (toon.ts), so that it never has an edge.
  */
-function ground(trunk: number, feet: readonly (readonly [number, number])[], bark: Paint['c'], needles: boolean): Prop {
-  const r = mulberry32(Math.round(trunk * 977 + feet[0]![0] * 100)), n = 15, wide = Array.from({ length: n }, () => 0.8 + r() * 0.45), tuft: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, dead: Poly = { p: [], f: [], g: [], uv: [], crease: 0 };
+export function earth(trunk: number, feet: readonly (readonly [number, number])[], needles: boolean): Prop {
+  const r = mulberry32(Math.round(trunk * 977 + feet[0]![0] * 100)), n = 16, wide = Array.from({ length: n }, () => 0.8 + r() * 0.45), tuft: Poly = { p: [], f: [], g: [], uv: [], crease: 0 }, dead: Poly = { p: [], f: [], g: [], uv: [], crease: 0 };
   const near = (a: number): number => { let m = 0; for (const [at] of feet) m = Math.max(m, Math.exp(-(((Math.abs(((a - at + Math.PI * 7) % TAU) - Math.PI)) / 0.36) ** 2))); return m; };
-  const mound = skin(n, 4, (i, j) => { const a = ((i % n) / n) * TAU, on = near(a), q = [0.9, 1.35, 1.95, 2.7, 3.5][j]! * (j > 1 ? wide[i % n]! * (0.88 + 0.3 * on) : 1), y = [0.44, 0.3, 0.12, 0.0, -0.2][j]! * (j < 3 ? 0.8 + 0.5 * on : 1); return [Math.sin(a) * trunk * q, trunk * y, Math.cos(a) * trunk * q]; }, 75);
-  for (let i = 0; i < 7; i++) { const a = i * 2.4 + r(), q = trunk * (1.35 + r() * 1.3), s = 0.3 + trunk * 0.35 + r() * 0.2, at: V3 = [Math.sin(a) * q, trunk * Math.max(0, 0.3 - 0.16 * (q / trunk - 1)) - 0.05, Math.cos(a) * q], yaw = r() * TAU; for (const k of i % 3 ? [0, 1.5] : [0]) card(i % 3 ? (needles ? 'tussock' : i % 2 ? 'tussock' : 'fan') : 'clover', at, [Math.sin(a) * 0.5, i % 3 ? 1 : 0.25, Math.cos(a) * 0.5], [Math.sin(yaw + k), i % 3 ? 0 : 2, Math.cos(yaw + k)], s * 1.3, s, tuft); }
-  for (let i = 0; i < 4; i++) { const a = i * 1.7 + r(), q = trunk * (1.4 + r() * 1.5); card('litter', [Math.sin(a) * q - 0.3, trunk * 0.16 - 0.05 * (q / trunk), Math.cos(a) * q], [r() - 0.5, 0.05, r() - 0.5], [0, 1, 0], 0.7 + trunk * 0.5, 0.7 + trunk * 0.5, dead); }
-  const wood = bark;
+  const OUT = [0.9, 1.35, 1.95, 2.8, 3.9], mound = skin(n, 4, (i, j) => { const a = ((i % n) / n) * TAU, on = near(a), q = OUT[j]! * (j > 1 ? wide[i % n]! * (0.88 + 0.3 * on) : 1), y = [0.46, 0.31, 0.15, 0.07, 0.035][j]! * (j < 3 ? 0.8 + 0.5 * on : 1); return [Math.sin(a) * trunk * q, trunk * y + 0.05, Math.cos(a) * trunk * q]; }, 75, true);
+  for (let i = 0; i < 8; i++) { const a = i * 2.4 + r(), q = trunk * (1.3 + r() * 1.5), s = 0.3 + trunk * 0.32 + r() * 0.2, at: V3 = [Math.sin(a) * q, trunk * Math.max(0.03, 0.3 - 0.14 * (q / trunk - 1)), Math.cos(a) * q], yaw = r() * TAU; for (const k of i % 3 ? [0, 1.5] : [0]) card(i % 3 ? 'tussock' : 'clover', at, [Math.sin(a) * 0.5, i % 3 ? 1 : 0.2, Math.cos(a) * 0.5], [Math.sin(yaw + k), i % 3 ? 0 : 2, Math.cos(yaw + k)], s * 1.3, s, tuft); }
+  for (let i = 0; i < 5; i++) { const a = i * 1.7 + r(), q = trunk * (1.3 + r() * 1.6), z = 0.6 + trunk * 0.45, yaw = r() * TAU; card('litter', [Math.sin(a) * q - Math.sin(yaw) * z * 0.5, trunk * Math.max(0.06, 0.34 - 0.13 * (q / trunk)) + 0.09, Math.cos(a) * q - Math.cos(yaw) * z * 0.5], [Math.sin(yaw), 0, Math.cos(yaw)], [0, 1, 0], z, z, dead); }
   return [
-    part(join(...feet.map(([a, k], i) => root(trunk, a, k, i))), { c: (f) => (f.ny > 0.55 && f.g % 4 ? '#5c6340' : typeof wood === 'string' ? wood : wood(f)), v: 0.05, top: 0.1, surf: 'bark' }),
-    part(mound, { c: (f) => (f.g % 5 === 1 || f.g % 7 === 3 ? '#5a6039' : needles ? '#574632' : '#54482f'), v: 0.05, top: 0.06, surf: needles ? 'earth' : 'moss' }),
-    part(tuft, { c: needles ? '#6a6c48' : '#66753f', v: 0.16, top: 0, flatUp: true, sway: (_x, y) => Math.max(0, y) * 0.12 }), part(dead, { c: needles ? '#6b5236' : '#7a5c34', v: 0.2, top: 0, flatUp: true }),
+    part(mound, { c: (f) => (f.g % 5 === 1 || f.g % 7 === 3 ? '#5a6039' : needles ? '#574632' : '#54482f'), v: 0.05, top: 0.06, surf: 'earth', foot: (x, _y, z) => 1.02 + 0.98 * Math.min(1, Math.max(0, (3.35 - Math.hypot(x, z) / trunk) / 1.75)) }),
+    part(tuft, { c: needles ? '#6a6c48' : '#66753f', v: 0.16, top: 0, flatUp: true, sway: (_x, y) => Math.max(0, y) * 0.12, foot: 1 }), part(dead, { c: needles ? '#6b5236' : '#7a5c34', v: 0.2, top: 0, flatUp: true, foot: 1 }),
   ];
 }
+const ground = (trunk: number, feet: readonly (readonly [number, number])[], bark: Paint['c'], needles: boolean): Prop => [
+  part(join(...feet.map(([a, k], i) => root(trunk, a, k, i))), { c: (f) => (f.ny > 0.55 && f.g % 4 && f.x * f.x + f.z * f.z > trunk * trunk * 3.6 ? '#5c6340' : typeof bark === 'string' ? bark : bark(f)), v: 0.05, top: 0.1, surf: 'bark', foot: 1 }),
+  ...earth(trunk, feet, needles),
+];
 
 export interface Growth {
   h: number; trunk: number; leaf: Leaves;

@@ -1,7 +1,7 @@
 // Contact sheets of characters without a browser; see sheet.ts for how a row is written.
 //   node src/preview/ink/ink.mjs out.png 260x260 "ogre: ready, ready/90, *ready, attack@0.2" "line: warrior, ogre"
 import { deflateSync } from 'node:zlib';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,6 +11,7 @@ const [out, size, ...rows] = process.argv.slice(2), [w, h] = size.split('x').map
 const dir = mkdtempSync(join(tmpdir(), 'ink-')), file = join(dir, 'sheet.mjs');
 await build({ entryPoints: [join(dirname(fileURLToPath(import.meta.url)), 'sheet.ts')], bundle: true, platform: 'node', format: 'esm', outfile: file, loader: { '.webp': 'empty' }, logLevel: 'error' });
 globalThis.location = { search: process.env.Q ?? '' };
+if (process.env.CARDS) globalThis.__cards = readFileSync(process.env.CARDS);
 const { sheet } = await import(pathToFileURL(file).href);
 const t0 = performance.now(), pic = sheet(rows, w, h);
 rmSync(dir, { recursive: true });
