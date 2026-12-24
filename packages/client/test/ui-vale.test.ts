@@ -13,7 +13,7 @@ import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
 import { areaBand, countText, goalLines, isErrand, isOverMyHead, markOver, nearestGoal, nextAfter, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
-import { favourite, firstPage, goOn, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
+import { favourite, firstPage, goOn, handInWords, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
 const item = (base: string, ilvl: number, rarity: ItemInstance['rarity'] = 'common') => rollItem(base, ilvl, rarity, () => 0.5, `${base}${ilvl}${rarity}`);
@@ -275,6 +275,10 @@ describe('a conversation', () => {
     clock += 60_000; state.tales = log([wire('short', 'ready'), wire('lake', 'active'), wire('sashes', 'active'), wire('words', 'active'), wire('nets', 'active')], ['welcome', 'lesson', 'farm']); heard['local:tales']!();
     expect(t.followed?.id).toBe('tale:nets');
     now.mockRestore();
+  });
+  it('puts a better thing on when it is handed over, says so, and leaves the plain way beside it', () => {
+    expect(handInWords(false, true)).toEqual({ main: 'Hand it in and put it on', wears: true, plain: 'Hand it in' });
+    expect(handInWords(false, false)).toEqual({ main: 'Hand it in', wears: false, plain: null }); expect(handInWords(true, false).main).toBe('I came as asked');
   });
   it('leads round the bounds: the nearest work first, then to whoever has the next page', () => {
     const done = (...d: string[]) => log([], d);

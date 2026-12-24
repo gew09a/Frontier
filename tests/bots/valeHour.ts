@@ -301,6 +301,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         const gifts = taleGifts(t, classId), best = Math.max(0, gifts.findIndex((g) => compare(p.inv.gear, g, classId).verdict === 'better'));
         s.do({ t: 'quest', action: 'turnin', questId: t.id, rewardChoice: best }); yield* stands(CLICK_MS, 'buttons');
         if (p.tales.done.includes(t.id)) { out.done.push(t.id); news('done', t.name); } else break;
+        // "Hand it in and put it on": one button.
+        const mine = gifts[best] && p.inv.bag.find((i) => i.name === gifts[best]!.name && i.base === gifts[best]!.base);
+        if (mine && !wearProblem(mine, classId, p.level) && compare(p.inv.gear, mine, classId).verdict === 'better') { s.do({ t: 'equip', uid: mine.uid }); news('gear', `${mine.name} (${mine.rarity} ${mine.slot} ${mine.ilvl})`, false); }
         yield* wear();
       } else {
         yield* reads('offers', t.text);
