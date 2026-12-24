@@ -28,6 +28,15 @@ export function learn(zone: Zone, p: PlayerEntity, abil: string): void {
   emitAt(zone, { e: 'learned', abil, rank: lesson.rank }, p.move.x, p.move.z, p.id);
 }
 
+/** The first of them, from one's own trainer, for nothing (TaleDef.rewards.lesson). Whoever has it already gets nothing twice. */
+export function teachFirst(zone: Zone, p: PlayerEntity): void {
+  const known = taughtTo(p), first = LESSONS[p.classId][0]!;
+  if (known[first.abil]) return;
+  p.skills = { ...known, [first.abil]: first.rank };
+  refreshBuild(p);
+  emitAt(zone, { e: 'learned', abil: first.abil, rank: first.rank }, p.move.x, p.move.z, p.id);
+}
+
 /** Dev: everything up to a rank, whatever the level. */
 export function learnAll(p: PlayerEntity, rank: number): void {
   p.skills = taughtBy(p.classId, MAX_LEVEL, rank);

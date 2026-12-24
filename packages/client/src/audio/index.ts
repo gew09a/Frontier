@@ -1,6 +1,7 @@
 import type { CreateModule, GameModule } from '../contracts.ts';
 import { useDirector } from '../render/vfx/director.ts';
 import { createCombatAudio } from './combat.ts';
+import { createDoingSounds } from './doings.ts';
 import { createGraph, type Graph } from './graph.ts';
 import { createEventSounds } from './events.ts';
 import { createLibrary } from './library.ts';
@@ -30,7 +31,7 @@ export const createAudio: CreateModule = (ctx) => {
   const mix = createMixer(graph, (name) => (context.state === 'running' ? library.take(name) : null));
   const { director, done } = useDirector(ctx);
   const combat = createCombatAudio(ctx, mix, graph, director);
-  const world = createWorldAudio(ctx, mix), events = createEventSounds(ctx, mix);
+  const world = createWorldAudio(ctx, mix), events = createEventSounds(ctx, mix), doings = createDoingSounds(ctx, mix);
 
   const wake = (): void => { if (context.state === 'suspended') void context.resume().catch(() => {}); };
   const gestures = ['pointerdown', 'keydown', 'touchend'] as const;
@@ -46,10 +47,11 @@ export const createAudio: CreateModule = (ctx) => {
       combat.update();
       world.update(dt);
       events.update(dt);
+      doings.update(dt);
     },
     dispose() {
       for (const g of gestures) window.removeEventListener(g, wake, { capture: true });
-      combat.dispose(); world.dispose(); done(); library.dispose();
+      combat.dispose(); world.dispose(); doings.dispose(); done(); library.dispose();
       void context.close().catch(() => {});
     },
   };

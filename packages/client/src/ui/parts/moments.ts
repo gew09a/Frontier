@@ -152,10 +152,6 @@ export function createMoments(ui: Ui, column: HTMLElement, toaster: Toaster, ann
     }
   });
   ui.on('aura', (ev) => { if (ev.on && ev.aura === 'rested' && ev.dst === state.me?.id) toaster.show((t) => { div(`toast__art ${iconClass('sv', 'rest')}`, t); const x = div('toast__text', t); div('toast__name', x, 'Well rested'); div('toast__sub', x, AURAS.rested!.desc); }, 'rested'); });
-  ui.on('learned', (ev) => {
-    if (ui.windows.isOpen('trainer')) return;
-    toaster.show((t) => { div(`toast__art ${iconClass('ab', ev.abil)}`, t); const x = div('toast__text', t); div('toast__name', x, lessonName(ev)); div('toast__sub', x, 'Learned'); }, `learned:${ev.abil}`);
-  });
 
   // Said once a day, at the moment it becomes true: from then on the numbers would look broken.
   let tired = state.sieges.some(isDayDone);

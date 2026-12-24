@@ -28,6 +28,8 @@ export const seeThroughUniforms = {
   uSeeUp: { value: new THREE.Vector4(0, 1, 0, 0) },
   /** Buildings in the way: x, z, radius around that, how far open. */
   uSeeCut: { value: Array.from({ length: BLOCKERS }, () => new THREE.Vector4()) },
+  /** One building that comes or goes as a whole, foundations and all: x, z, radius, how much of it is gone. Whoever fades a house writes it. */
+  uSeeFade: { value: new THREE.Vector4(0, 0, -1, 0) },
 };
 
 /** Radius of the small opening at the character, in metres, and its fully open part. */
@@ -52,17 +54,21 @@ const f = (v: number) => v.toFixed(3);
 
 const VERT_PARS = /* glsl */`
 uniform vec4 uSeeCut[${BLOCKERS}];
+uniform vec4 uSeeFade;
 varying float vSeeCut;
+varying float vSeeFade;
 `;
 const VERT_BODY = /* glsl */`
-vSeeCut = 0.0;
+vSeeCut = 0.0; vSeeFade = 0.0;
 #ifdef USE_BATCHING
+  if ( distance( batchingMatrix[3].xz, uSeeFade.xy ) < uSeeFade.z ) vSeeFade = uSeeFade.w;
   for ( int i = 0; i < ${BLOCKERS}; i ++ ) if ( distance( batchingMatrix[3].xz, uSeeCut[i].xy ) < uSeeCut[i].z ) vSeeCut = max( vSeeCut, uSeeCut[i].w );
 #endif
 `;
 
 const PARS = /* glsl */`
 varying float vSeeCut;
+varying float vSeeFade;
 uniform vec4 uSeeThrough;
 uniform vec4 uSeeUp;
 float seeThroughDither( vec2 p ) {
@@ -93,7 +99,7 @@ if ( uSeeThrough.w > 0.0 ) {
 #endif
     seeOpen = max( seeOpen, seeFront * smoothstep( ${f(NARROW)}, ${f(NARROW_CORE)}, length( seeOff ) / max( seeShare, 0.02 ) / seeWide ) );
   }
-  seeOpen = max( seeOpen, vSeeCut * seeStub );
+  seeOpen = max( max( seeOpen, vSeeCut * seeStub ), vSeeFade );
   if ( seeOpen * uSeeThrough.w > seeThroughDither( gl_FragCoord.xy ) ) discard;
 }
 `;

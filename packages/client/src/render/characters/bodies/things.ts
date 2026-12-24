@@ -184,3 +184,19 @@ export const lakeLantern: CharacterDefinition = {
     b.part('box', xf(block(0.4, 0.03, 0.4, { bev: 0.01 }), { p: [0, 0.54, 0] }), dark);
   },
 };
+
+/** What one learns on: a post, a sack, a head, and a shield somebody has nailed to him. The same man as stands about in drill yards (env/kit/vale/street.ts), but this one feels it. */
+export const practiceDummy: CharacterDefinition = {
+  ...still([bone('top', [0, 0, 0], { k: 'gone', after: 0.15, secs: 0.35 }), bone('sack', [0, 0.7, 0], { k: 'cloth', stiff: 9, lift: 0, back: 0, min: -0.2, max: 0.2, flutter: 1.1, wag: 0.03 }, 'top')]), height: 2, radius: 0.5,
+  build(b) {
+    const sacking: Paint = { c: (f) => (f.ny > 0.4 ? '#b59a6c' : '#97805a'), v: 0.1, top: 0.14 }, straw: Paint = { c: '#dcb55a', v: 0.12, line: 0 };
+    b.part('sack', xf(block(0.15, 1.1, 0.15, { y0: 0 }), { p: [0, 0.05, -0.05] }), dark);
+    b.part('root', join(xf(block(0.16, 0.86, 0.16, { y0: 0 }), { r: [0.03, 0, -0.03] }), block(0.76, 0.12, 0.16, { y0: 0 }), block(0.16, 0.12, 0.76, { y0: 0 })), dark);
+    b.part('sack', xf(loft([{ y: -0.72, r: 0.055 }, { y: 0.72, r: 0.05 }], { n: 6 }), { r: [0, 0, Math.PI / 2 + 0.05], p: [0, 0.7, 0] }), wood);
+    b.part('sack', join(loft([{ y: 0.02, r: 0.17 }, { y: 0.25, rx: 0.3, rz: 0.24 }, { y: 0.65, rx: 0.33, rz: 0.25 }, { y: 0.86, r: 0.14 }], { n: 11 }), xf(rock(mulberry32(3), 0.18, { detail: 1, cuts: 0, rough: 0.05 }), { p: [0.01, 1.06, 0.02] })), sacking);
+    // Two eyes and a mouth: some recruit had an afternoon off.
+    b.part('sack', join(...[[-0.07, 1.1], [0.07, 1.1]].map(([x, y]) => xf(block(0.035, 0.035, 0.02), { p: [x!, y!, 0.185] })), xf(block(0.11, 0.018, 0.02), { p: [0.005, 0.99, 0.18], r: [0, 0, 0.12] })), { c: '#3a2a22', v: 0, line: 0 });
+    b.part('sack', xf(dome(Array.from({ length: 14 }, (_, i) => { const a = (-i / 14) * Math.PI * 2; return [Math.sin(a) * 0.36, Math.cos(a) * 0.36] as const; }), [{ s: 1, z: 0 }, { s: 0.92, z: 0.05 }, { s: 0.25, z: 0.1 }], 0.03), { p: [-0.62, 0.62, 0.12], r: [0, -0.2, 0] }), { c: (f) => (Math.hypot(f.x + 0.62, f.y - 0.62) < 0.14 ? '#d8b25a' : '#8f3a2c'), v: 0.06 });
+    b.part('sack', join(...([[0.18, 0.3, 0.2, 0.5], [-0.12, 0.58, 0.22, -0.3], [0.62, 0.66, 0.03, 1.2], [0.1, 1.02, 0.14, 0.8]] as const).flatMap(([x, y, z, a]) => [0, 1, 2].map((i) => tube([[x, y, z], [x + Math.sin(a + i * 0.6) * 0.14, y - 0.05, z + 0.1]], [0.012, 0.006], 3)))), straw);
+  },
+};

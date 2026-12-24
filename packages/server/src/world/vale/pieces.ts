@@ -8,7 +8,9 @@ import { teleportPlayer } from '../../sim/teleport.ts';
 import { changePurse } from '../purse.ts';
 import { COUNT } from './pieces/count.ts';
 import { LANTERNS } from './pieces/lanterns.ts';
+import { SERVICE } from './pieces/service.ts';
 import { STAMPEDE } from './pieces/stampede.ts';
+import { CLIMB, OFF_DUTY } from './pieces/thornkeep.ts';
 import { REALM_PIECES } from '../realm/pieces/index.ts';
 
 /**
@@ -25,6 +27,10 @@ export interface Piece {
   stand?: { x: number; z: number };
   /** Whether it is meant for this player, now that they are here. */
   meant(p: PlayerEntity): boolean;
+  /** What lives round here holds its breath while it lasts: nobody within so many metres starts anything. */
+  hush?: number;
+  /** Follows on something else at once; no pause before it. */
+  atOnce?: true;
   /** For those who know it already: not sooner again than this. */
   everyMs: number;
   begin(zone: Zone, run: Run): void;
@@ -44,11 +50,13 @@ export interface Run {
   step: number; stepAt: number;
   /** What each of them is about: the piece's own. */
   readonly part: Map<number, string>;
+  /** Those who hold their breath, and will not afterwards. */
+  readonly hushed: Set<EnemyEntity>;
 }
 
 /** Pieces go on with every so many ticks. */
 const PIECE_TICKS = 2;
-const PIECES: readonly Piece[] = [STAMPEDE, COUNT, LANTERNS];
+const PIECES: readonly Piece[] = [STAMPEDE, COUNT, LANTERNS, SERVICE, CLIMB, OFF_DUTY];
 /** The vale has its own, and so has the big land (realm/pieces). */
 const piecesOf = (zone: Zone): readonly Piece[] => (zone.vale ? PIECES : zone.realm ? REALM_PIECES : []);
 /** For whoever wants to see one now: `/event stampede`. */
@@ -87,6 +95,14 @@ export function stepTo(zone: Zone, e: NpcEntity, to: { x: number; z: number }, p
   e.spd = pace; zone.grid.update(e);
   return false;
 }
+export const crewOf = (zone: Zone, run: Run): PlayerEntity[] => [...run.crew].map((id) => zone.players.get(id)).filter((p): p is PlayerEntity => !!p && p.state !== 'dead');
+/** Along with somebody: beside them on this side (metres, left is less than 0) and so far behind, faster when left behind. */
+export function keepBeside(zone: Zone, e: NpcEntity, p: PlayerEntity, side: number, behind: number): void {
+  const s = Math.sin(p.move.yaw), c = Math.cos(p.move.yaw), to = { x: p.move.x + c * side - s * behind, z: p.move.z - s * side - c * behind }, off = Math.hypot(to.x - e.move.x, to.z - e.move.z);
+  if (off > 0.8) stepTo(zone, e, to, off > 3 ? 7.4 : Math.max(2.4, Math.min(7, p.spd))); else { e.spd = 0; e.move.yaw = p.move.yaw; }
+}
+/** Falls apart where it stands. */
+export function liesDown(run: Run, e: NpcEntity): void { e.state = 'dead'; e.spd = 0; run.part.set(e.id, 'down'); }
 export const castOf = (zone: Zone, run: Run): EnemyEntity[] => [...run.cast].map((id) => zone.enemies.get(id)).filter((e): e is EnemyEntity => !!e);
 
 export function runPieces(zone: Zone): void {
@@ -95,14 +111,14 @@ export function runPieces(zone: Zone): void {
   if (zone.tick % 20 === 0 && zone.players.size > 0) for (const piece of piecesOf(zone)) {
     if (s.runs.some((r) => r.piece === piece)) continue;
     const by = [...zone.players.values()].filter((p) => here(piece, p, piece.r * 0.85) && piece.meant(p)), fresh = by.some((p) => !knows(s, p, piece.id));
-    if (by.length > 0 && (fresh ? zone.now >= s.quietUntil : zone.now >= (s.last.get(piece.id) ?? 0) + piece.everyMs)) startPiece(zone, piece);
+    if (by.length > 0 && (fresh ? piece.atOnce || zone.now >= s.quietUntil : zone.now >= (s.last.get(piece.id) ?? 0) + piece.everyMs)) startPiece(zone, piece);
   }
   for (const run of s.runs) step(zone, s, run);
   s.runs = s.runs.filter((r) => r.step >= 0);
 }
 
 export function startPiece(zone: Zone, piece: Piece): Run {
-  const run: Run = { piece, began: zone.now, crew: new Set(), cast: new Set(), text: '', done: 0, of: 0, step: 0, stepAt: zone.now, part: new Map() };
+  const run: Run = { piece, began: zone.now, crew: new Set(), cast: new Set(), text: '', done: 0, of: 0, step: 0, stepAt: zone.now, part: new Map(), hushed: new Set() };
   stageOf(zone).runs.push(run);
   piece.begin(zone, run);
   return run;
@@ -112,9 +128,11 @@ function step(zone: Zone, s: Stage, run: Run): void {
   const { piece } = run;
   for (const p of zone.players.values()) if (!run.crew.has(p.id) && here(piece, p)) { run.crew.add(p.id); s.told.delete(run); }
   const left = [...run.crew].some((id) => { const p = zone.players.get(id); return p && here(piece, p, piece.r * 1.5); });
+  if (piece.hush && zone.tick % 10 === 0) for (const e of zone.enemies.values()) if (!e.mild && e.slot && e.threat.entries.size === 0 && Math.hypot(e.move.x - piece.at.x, e.move.z - piece.at.z) < piece.hush) { e.mild = true; run.hushed.add(e); }
   const how = piece.tick(zone, run);
   if (how === null && left) { tell(zone, s, run); return; }
   for (const id of run.cast) removeEntity(zone, id);
+  for (const e of run.hushed) e.mild = false;
   if (how) for (const id of run.crew) { const p = zone.players.get(id); if (p) pay(zone, s, run, p, how); }
   else for (const id of run.crew) zone.players.get(id)?.outbox.push({ t: 'scene', tale: piece.id, text: null });
   s.last.set(piece.id, zone.now); s.quietUntil = zone.now + REST_MS;

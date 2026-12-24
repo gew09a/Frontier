@@ -21,7 +21,7 @@ export function createEventSounds(ctx: GameContext, mix: Mixer): { update(dt: nu
       const { scenes, me } = ctx.state;
       if (!me || scenes.size === 0) { wait = 0; return; }
       if ((wait -= dt) > 0) return;
-      const herd = scenes.get('piece:stampede'), count = scenes.get('piece:count'), lanterns = scenes.get('piece:lanterns');
+      const herd = scenes.get('piece:stampede'), count = scenes.get('piece:count'), lanterns = scenes.get('piece:lanterns') ?? scenes.get('piece:service');
       if (herd) {
         // The camera trembles as they go by.
         const near = nearest(me, (def, speed) => speed > GALLOP && (def === 'boar' || def === 'old_sow'));

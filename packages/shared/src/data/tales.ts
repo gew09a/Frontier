@@ -9,7 +9,7 @@ function tale(id: string, level: number, name: string, giver: TaleDef['giver'], 
   const w = r.weight ?? 1;
   list.push({
     id: `tale:${id}`, kind: 'tale', name, region: null, giver, ender: r.ender ?? giver, level, minLevel: r.minLevel ?? Math.max(1, level - 1), after: (r.after ?? []).map((a): `tale:${string}` => `tale:${a}`),
-    text: r.text, wait: r.wait, done: r.done, ...(r.calls ? { calls: r.calls } : {}), ...(r.cheers ? { cheers: r.cheers } : {}), goals: r.goals, ...(r.hard ? { hard: true } : {}),
+    text: r.text, wait: r.wait, done: r.done, ...(r.calls ? { calls: r.calls } : {}), ...(r.cheers ? { cheers: r.cheers } : {}), goals: r.goals, ...(r.classId ? { classId: r.classId } : {}), ...(r.hard ? { hard: true } : {}),
     rewards: { xp: Math.round(((110 + 115 * level) * w) / 5) * 5, coins: Math.round((9 + 11 * level + 1.6 * level * level) * w), ...r.pay },
   });
 }
@@ -29,8 +29,23 @@ tale('lesson', 1, 'Ask Somebody Who Knows', 'hobb', {
   calls: 'Dame Ysolde, by the east road! Quillon has the tower! Tamsin\'s behind the inn!',
   wait: 'Your trainer. I\'d rather bury you later than tomorrow.',
   done: 'So Hobb\'s still sending them to me first. You know two things and do both of them badly, which is more than most bring.',
-  goals: [{ t: 'talk', label: 'Speak with your class trainer' }], pay: { goods: { potion: 2, bread: 4 } },
+  goals: [{ t: 'talk', label: 'Speak with your class trainer' }], pay: { lesson: true, goods: { potion: 2, bread: 4 } },
 });
+// Each trainer has a straw man of their own (vale/straw.ts), and an opinion of him.
+const drill = (classId: ClassId, giver: TaleDef['giver'], name: string, label: string, text: string, calls: string, wait: string, done: string, cheers: string): void =>
+  tale(`drill_${classId}`, 1, name, giver, { classId, weight: 0.35, after: ['lesson'], text, calls, wait, done, cheers, goals: [{ t: 'kill', enemies: ['straw_man'], count: 1, label, area: 'larkwell' }], pay: { gear: { slot: 'weapon', ilvl: 3, rarity: 'uncommon' } } });
+drill('warrior', 'ysolde', 'He Does Not Hit Back', 'Knock the straw out of him',
+  'The first one\'s free. That\'s a shield, and it isn\'t for hiding behind.\n\nShow me, on him. He\'s stuffed with straw and he\'s still won more than you have.', 'Not so close to the rack! I\'ve got to put that back!',
+  'He\'s beside the weapon rack. He hasn\'t moved. He\'s very disciplined.',
+  'Better. You shut your eyes. Everybody does, the first time.\n\nTake a proper one. It was left here, and he won\'t be back for it.', 'And keep the elbow in!');
+drill('mage', 'quillon', 'He Has Never Complained', 'Set about the straw man',
+  'The first one\'s free. It\'s the second that people regret.\n\nThere\'s a straw man by the door. He\'s been on fire eleven times, and he has never once complained.', 'Mind the window! And the other window!',
+  'By the door. From a little further off than that, if you would.',
+  'Hm. He\'s lost the hat. That was a good hat.\n\nTake this, it belonged to somebody with ambitions.', 'Do come back! If you can!');
+drill('ranger', 'tamsin', 'Gerald', 'Put an arrow in Gerald, and then some more',
+  'First one\'s free. Dip it, don\'t lick it.\n\nThat\'s Gerald. Put one in him and count to six, and don\'t talk while you\'re counting.', 'You\'re breathing like a cow!',
+  'By the butts. The one with the face.',
+  'He\'d be dead by now, if he\'d ever been alive. Slowly, which is the point.\n\nTake this one, I\'ve got another.', 'Gerald says well done!');
 tale('farm', 1, 'Mud and Tusks', 'hobb', {
   weight: 0.4, after: ['welcome'], ender: 'odo',
   text: 'Something\'s digging up Goldmeadow by night, and that wheat is our winter. Odo Brannock has sent word twice.',
@@ -154,7 +169,7 @@ tale('roll', 4, 'A Line in Their Book', 'alda', {
 
 // ── The Southwood ───────────────────────────────────────────────────────────────
 tale('trapper', 2, 'Too Quiet', 'hobb', {
-  weight: 0.5, minLevel: 2, after: ['boars'], ender: 'jory',
+  weight: 0.5, minLevel: 2, after: ['wolves'], ender: 'jory',
   text: 'Jory Wick comes in from the Southwood every fourth day to tell me I\'m doing it wrong. It\'s been nine.',
   calls: 'East gate, then the track south! If you don\'t find him, bring his knife! His sister will want it!',
   wait: 'South off the east road. Look for his smoke. No smoke, then look for him.',
@@ -195,12 +210,12 @@ tale('lake', 3, 'No Fish on Friday', 'posy', {
   done: 'Posy wants her fish. I\'ve not had a line in the water since they took my nephew off the end of the dock. Boglings.',
   goals: [{ t: 'talk', label: 'Find Old Hesk at Stillmere' }],
 });
-tale('boglings', 3, 'What the Lake Dragged In', 'hesk', {
-  after: ['lake'],
-  text: 'You\'d see one a summer once, drunk on frogs. Now they sit along the far shore in rows, the way people wait in church.\n\nPut eight of them back in it.',
-  calls: 'Round by the south! They jump, so don\'t stand where you stood!',
-  wait: 'Eleven more this morning. I keep a tally on the boat. I\'m running out of boat.',
-  done: 'There\'s the shore again. Nothing grows where they\'ve been sitting. Take the fish, it was smoked before all this.',
+tale('boglings', 3, 'What the Lake Dragged In', 'moll', {
+  after: ['across'],
+  text: 'They sit along here in rows, looking over at his side, the way people wait in church. I can\'t so much as mend a rope.\n\nPut eight of them back in it.',
+  calls: 'They jump! Don\'t stand where you stood!',
+  wait: 'All along here. If you hear laughing, that\'s them, or it\'s me.',
+  done: 'There\'s the shore again. Nothing grows where they\'ve been sitting. Take the fish, he sent far too much of it.',
   goals: [{ t: 'kill', enemies: ['bogling', 'bogling_caller'], count: 8, label: 'Boglings slain', area: 'farshore' }], pay: { goods: { trout: 6 }, gear: { slot: 'waist', ilvl: 4, rarity: 'uncommon' } },
 });
 tale('nets', 3, 'Cut Loose', 'hesk', {
@@ -239,7 +254,7 @@ tale('well', 3, 'Lake in the Well', 'odo', {
   goals: [{ t: 'kill', enemies: ['bogling_caller'], count: 5, label: 'Tidecallers silenced', area: 'stillmere' }], pay: { goods: { bread: 6, potion: 2 } },
 });
 tale('mudwallow', 4, 'Drinker of the Lake', 'hesk', {
-  weight: 1.5, hard: true, after: ['boglings', 'nets'],
+  weight: 1.5, hard: true, after: ['nets', 'lamps'],
   text: 'I\'ll tell you what they\'re waiting for. North shore, the size of a barn. Every night they walk something out to him, and it\'s still kicking.',
   calls: 'When he fills his cheeks, get out from in front of him!',
   wait: 'North shore. You\'ll hear the breathing before you see the eyes.',
@@ -250,7 +265,7 @@ tale('mudwallow', 4, 'Drinker of the Lake', 'hesk', {
 
 // ── Candlepit Quarry ────────────────────────────────────────────────────────────
 tale('quarry', 3, 'Stone Unturned', 'borin', {
-  weight: 0.5, minLevel: 3, after: ['assessor'], ender: 'dunn',
+  weight: 0.5, minLevel: 3, after: ['assessor', 'north'], ender: 'dunn',
   text: 'NO COPPER. NO TIN. When I\'m out of door hinges we\'ll be throwing the doors.\n\nForty men went down the Candlepit for me a month ago.',
   calls: 'FIND FOREMAN DUNN! ASK HIM WHERE MY MEN ARE!',
   wait: 'WEST GATE. STAY ON THE ROAD. If you\'re falling, you\'ve found it.',
@@ -274,7 +289,7 @@ tale('powder', 4, 'A Short Fuse', 'dunn', {
   goals: [{ t: 'use', thing: 'powder_keg', count: 6, label: 'Kegs soaked', area: 'candlepit' }], pay: { goods: { potion: 3 }, gear: { slot: 'wrists', ilvl: 5, rarity: 'uncommon' } },
 });
 tale('wicks', 4, 'What They Burn', 'dunn', {
-  minLevel: 4, after: ['quarry'],
+  minLevel: 4, after: ['burrowkin'],
   text: 'I took one of their candles to bits. The wick\'s spider silk, and the Webwood\'s a long way on short legs.\n\nFive hanks, and I could tell you whether it\'s been cut or whether it\'s been given.',
   calls: 'Don\'t pull it off them! I want the ends!',
   wait: 'North up the track until the birds stop. Don\'t pull it off them. Unwind it. I want the ends.',
@@ -362,7 +377,7 @@ tale('sashes', 5, 'Red Sashes', 'vane', {
   goals: [{ t: 'kill', enemies: ['cutthroat', 'poacher'], count: 10, label: 'Redsash bandits slain', area: 'redsash' }], pay: { gear: { slot: 'weapon', ilvl: 7, rarity: 'uncommon' } },
 });
 tale('signal', 5, 'One Puff for a Man', 'vane', {
-  weight: 1.3, minLevel: 4, after: ['north'],
+  weight: 1.3, minLevel: 4, after: ['sashes'],
   text: 'See that smoke? East, over the lake. It goes up once when one of mine goes out for wood, and twice for two. That\'s eleven men I\'ve buried off a bonfire.\n\nKick it out.',
   calls: 'They\'ll all come to see why! Be standing there!',
   wait: 'Don\'t creep. He\'s already counted you. He had you before you were out of the gate.',
@@ -389,7 +404,7 @@ tale('grole', 5, 'Good Eyes', 'tamsin', {
   goals: [{ t: 'kill', enemies: ['grole'], count: 1, label: 'Lantern-Sergeant Grole slain', area: 'lookout' }], pay: { gear: { slot: 'weapon', ilvl: 7, rarity: 'uncommon' } },
 });
 tale('stolen', 6, 'Return to Sender', 'vane', {
-  after: ['sashes'],
+  after: ['orders'],
   text: 'Every cart that took this road since autumn has ended up over the rim, north of the Redsash, under grey flags, with our blankets in a heap.\n\nTake back six crates.',
   calls: 'There are children in Larkwell sleeping two to a sack! Look by the fires!',
   wait: 'East to the Redsash, and then follow the ruts. By the fires. They sit on the good ones.',
@@ -444,7 +459,7 @@ tale('receipts', 7, 'Never a Penny Out', 'vane', {
 
 // ── The dead ────────────────────────────────────────────────────────────────────
 tale('barrows', 6, 'An Evening Service', 'vane', {
-  weight: 0.6, after: ['sashes'], ender: 'cassian',
+  weight: 0.6, minLevel: 5, after: ['north'], ender: 'cassian',
   text: 'There\'s a monk who says a prayer for the dead out at the Barrowfield every night. My sentry likes it. Last night he heard the answer, from a great many people.',
   calls: 'East, past the Redsash! Bring me him, or whatever\'s wearing his robe!',
   wait: 'Follow the road east, past the bandits. Look for one small fire.',
@@ -488,7 +503,7 @@ tale('king', 8, 'The Hollow King', 'cassian', {
   goals: [{ t: 'kill', enemies: ['hollow_king'], count: 1, label: 'The Hollow King slain', area: 'thornkeep' }], pay: { gear: { slot: 'weapon', ilvl: 10, rarity: 'epic' } },
 });
 tale('road', 6, 'The Dawnhold Road', 'alda', {
-  weight: 0.8, minLevel: 5, after: ['north'], ender: 'bram',
+  weight: 0.8, minLevel: 5, after: ['north', 'warden'], ender: 'bram',
   text: 'You\'re going to outgrow us. I\'ve seen the look before.\n\nPast the east gate the road runs to Dawnhold, where whole towns are built in a season and burned in a night. They need you more than we do.',
   calls: 'Tell Bram that Larkwell pays! There\'s no hurry! I mean that!',
   wait: 'East gate, then keep walking until the walls. There\'s no hurry. I mean that.',

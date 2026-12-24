@@ -1,5 +1,5 @@
 import {
-  ENEMIES, FINDS, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isTaleReady, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
+  ENEMIES, FINDS, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isTaleReady, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonId, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -11,6 +11,7 @@ import { forEach } from '../../sim/faults.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
 import { changePurse } from '../purse.ts';
 import { hasWord } from '../finds/meet.ts';
+import { teachFirst } from './training.ts';
 import { reportActivity } from '../realm/activity.ts';
 
 /** The quests of Briarvale and of all regions: who offers what to whom, what counts, and what it pays. Every rule is checked here, whatever the client shows. */
@@ -156,6 +157,7 @@ export function finishTale(zone: Zone, p: PlayerEntity, who: PersonId, id: strin
   emitAt(zone, { e: 'loot', items: item ? [item] : [], coins, ...(goods ? { goods } : {}), from: 'quest' }, p.move.x, p.move.z, p.id);
   sendInventory(p);
   grantXp(zone, p, xp, 'quest');
+  if (t.rewards.lesson) teachFirst(zone, p);
   reportActivity(zone, p, t);
   return true;
 }
@@ -204,6 +206,7 @@ function placeOfGoal(t: TaleDef, g: TaleGoal): Place | null {
     default: {
       const site = 'inside' in g && g.inside ? siteById(g.inside) : undefined, foes = g.t === 'collect' ? g.from : g.enemies, a = PLACES[g.area];
       if (site) return { x: Math.round(site.x), z: Math.round(site.z), r: 10 };
+      if (ENEMIES[foes[0]!].still) { const s = VALE_STRAW.find((o) => o.classId === t.classId) ?? VALE_STRAW[0]!; return { x: Math.round(s.x), z: Math.round(s.z), r: 5 }; }
       const lair = g.t === 'kill' && g.count === 1 && ENEMIES[foes[0]!].rank !== 'normal' ? lairOf(t, foes[0]!) : undefined;
       return lair ? { x: Math.round(lair.x), z: Math.round(lair.z), r: 14 } : { x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) };
     }
