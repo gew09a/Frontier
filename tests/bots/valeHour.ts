@@ -284,7 +284,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       } else {
         yield* reads(t.text);
         s.do({ t: 'quest', action: 'accept', questId: t.id }); yield* wait(CLICK_MS, 'read');
-        news('quest', t.name);
+        news('quest', t.name); log(`        offered at level ${p.level}, meant for ${t.level}`);
       }
     }
     if (e.person!.trainer === classId || e.person!.trainer === 'all') while (lessons().length > 0) { const l = lessons()[0]!; s.do({ t: 'service', npc: e.id, what: 'train' }); yield* wait(400, 'read'); s.do({ t: 'train', abil: l.abil }); yield* wait(4000, 'read'); if (lessons()[0] === l) break; }

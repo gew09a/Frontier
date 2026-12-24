@@ -70,6 +70,8 @@ export interface TaleDef {
   rewards: { xp: number; coins: number; /** The first thing one's trainer teaches, for nothing. */ lesson?: true; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[] };
   /** Better not alone, or a level or two later. */
   hard?: boolean;
+  /** Which page this is of the book one carries round the bounds of Briarvale: from one place to the next. */
+  page?: number;
   /** Meant for so many together. */
   group?: number;
   /** Offered to this class only. */
@@ -81,6 +83,11 @@ export interface TaleDef {
 /** Using a quest's own tool: below this share of its health somebody holds still long enough, and from this far. Asked by the server, and by the client before it offers. */
 export const TOOL = { weak: 0.35, reachWeak: 9, reachDead: 5 } as const;
 
+/**
+ * Briarvale moves on quickly (asked for by the owner on 2026-12-24: "I was level 4 and still getting quests to kill lvl1
+ * creatures"). What is meant for somebody two levels below is still there for whoever asks; nobody calls it after him.
+ */
+export const isPast = (t: Pick<TaleDef, 'region' | 'page' | 'level'>, level: number): boolean => t.region === null && t.page === undefined && level >= t.level + 2;
 export const enderOf = (t: TaleDef, c: ClassId): PersonId => (typeof t.ender === 'string' ? t.ender : t.ender[c]);
 export const goalCountOf = (g: TaleGoal): number => ('count' in g ? g.count : 1);
 /** The one who finishes a quest is no goal to be counted: seeing them is handing it in. */

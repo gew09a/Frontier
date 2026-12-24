@@ -109,7 +109,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
       const d = TALES[r.id]!, mine = state.tales.log.find((t) => t.id === r.id), going = mine ? countText(openLine(mine, d)) : '';
       dressRow(l.row, `is-${r.status}`, markIcon(STATUS_MARK[r.status]!), i === chosen);
       l.row.name(d.name);
-      l.row.note(r.status === 'level' ? `Level ${d.minLevel}` : r.status === 'active' ? going || 'Under way' : r.status === 'ready' && !isErrand(d) ? 'Done' : r.status === 'resting' ? waitText(restsFor(r.id)) : '');
+      l.row.note(r.status === 'level' ? `Level ${d.minLevel}` : r.status === 'active' ? going || 'Under way' : r.status === 'ready' && !isErrand(d) ? 'Done' : r.status === 'resting' ? waitText(restsFor(r.id)) : r.status === 'past' ? `Level ${d.level}` : '');
       l.sub('');
     });
   };
@@ -166,7 +166,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     }
 
     const { button, say } = pageFoot(page, waiting !== null), count = mine ? countText(openLine(mine, d)) : '';
-    if (s === 'available') button('Accept', 'btn--big', 'Enter', () => send('accept', d.id));
+    if (s === 'available' || s === 'past') button('Accept', 'btn--big', 'Enter', () => send('accept', d.id));
     else if (s === 'ready') button(isErrand(d) ? 'I came as asked' : 'Hand it in', 'btn--big', 'Enter', () => send('turnin', d.id));
     else if (s === 'resting') say(`Posted again ${waitText(restsFor(d.id))}.`);
     else if (s === 'active') { say(count ? `Under way: ${count}.` : 'Under way.'); button('Give up', 'btn--plain', '', () => send('abandon', d.id)); } else if (s === 'level') say(`Come back at level ${d.minLevel}.`);

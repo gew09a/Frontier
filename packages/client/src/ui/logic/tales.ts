@@ -1,6 +1,6 @@
 import {
   closedDungeon,
-  coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isLastWord, PEOPLE, PLACES, stageOf, talesOf, TALES,
+  coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isLastWord, isNext, isPast, PEOPLE, PLACES, stageOf, talesOf, TALES,
   type ClassId, type PersonId, type PlaceId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
 import type { Goal } from './quests.ts';
@@ -93,7 +93,7 @@ export function markOver(who: PersonId, me: TaleLog, level: number, c: ClassId):
     if (d.giver === who || enderOf(d, c) === who) mark ||= 'active';
   }
   for (const d of talesOf(who)) {
-    if (d.giver === who && d.minLevel <= level && (!d.classId || d.classId === c) && !me.done.has(d.id) && me.resting?.[d.id] === undefined && !me.log.some((t) => t.id === d.id) && d.after.every((a) => me.done.has(a)) && !closedDungeon(d)) return 'offer';
+    if (d.giver === who && d.minLevel <= level && (!d.classId || d.classId === c) && !me.done.has(d.id) && me.resting?.[d.id] === undefined && !me.log.some((t) => t.id === d.id) && !isPast(d, level) && isNext(d, (a) => me.done.has(a), level) && !closedDungeon(d)) return 'offer';
   }
   return mark;
 }

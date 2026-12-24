@@ -14,7 +14,7 @@ function tale(id: string, level: number, name: string, giver: TaleDef['giver'], 
   const w = r.weight ?? 1;
   list.push({
     id: `tale:${id}`, kind: 'tale', name, region: null, giver, ender: r.ender ?? giver, level, minLevel: r.minLevel ?? Math.max(1, level - 1), after: (r.after ?? []).map((a): `tale:${string}` => `tale:${a}`),
-    text: r.text, wait: r.wait, done: r.done, ...(r.calls ? { calls: r.calls } : {}), ...(r.cheers ? { cheers: r.cheers } : {}), ...(r.ends ? { ends: r.ends } : {}), goals: r.goals, ...(r.classId ? { classId: r.classId } : {}), ...(r.hard ? { hard: true } : {}),
+    text: r.text, wait: r.wait, done: r.done, ...(r.calls ? { calls: r.calls } : {}), ...(r.cheers ? { cheers: r.cheers } : {}), ...(r.ends ? { ends: r.ends } : {}), goals: r.goals, ...(r.classId ? { classId: r.classId } : {}), ...(r.hard ? { hard: true } : {}), ...(r.page ? { page: r.page } : {}),
     rewards: { xp: Math.round(((110 + 115 * level) * w * SHARE[level]!) / 5) * 5, coins: Math.round((9 + 11 * level + 1.6 * level * level) * w), ...r.pay },
   });
 }
@@ -55,7 +55,7 @@ drill('ranger', 'tamsin', 'Gerald', 'Put an arrow in Gerald, and then some more'
 // The spine of the zone, page by page. Whoever is in charge of a place signs the book and has work of his own; when the most
 // of it is done, he turns the page and sends one on. Each page stands with the place it leads to.
 tale('farm', 1, 'Once Round: Goldmeadow', 'alda', {
-  weight: 0.4, after: ['lesson'], ender: 'odo',
+  page: 1, weight: 0.4, after: ['lesson'], ender: 'odo',
   text: 'Everybody new walks the bounds: once round the vale, and at every door you ask who needs help. It\'s how we start heroes. The ones who started with a dragon are on another page.\n\nOdo first, at Goldmeadow.',
   calls: 'Get them to sign! Some of them can!',
   wait: 'West gate, first track on the left. And don\'t run it. My mother ran it, and she never could say afterwards where anything was.',
@@ -110,7 +110,7 @@ tale('wax', 3, 'They Have Been at the Wax', 'ambrose', {
 
 // ── Cobb's Orchard ──────────────────────────────────────────────────────────────
 tale('bees', 3, 'Once Round: The Orchard', 'odo', {
-  minLevel: 2, after: ['boars', 'seed'], ender: 'dilys',
+  page: 2, minLevel: 2, after: ['boars', 'seed'], ender: 'dilys',
   text: 'Dilys Cobb\'s next in the book. Apples, and five husbands, all of them under the trees.\n\nNothing\'s setting, she says, for want of bees. So go round by Ambrose Fell, and carry her some.',
   calls: 'Over the hill, behind the hollow! Say it\'s for Harold! He did like Harold!',
   wait: 'They come in a basket with a cloth on. Walk, don\'t trot. They know a trot when they feel one.',
@@ -130,7 +130,7 @@ tale('windfalls', 3, 'Windfalls', 'dilys', {
 
 // ── The bounds, half way ────────────────────────────────────────────────────────
 tale('half', 5, 'Once Round: Half Way', 'hesk', {
-  weight: 0.8, minLevel: 4, after: ['nets', 'lamps'], ender: 'alda',
+  page: 5, weight: 0.8, minLevel: 4, after: ['nets', 'lamps'], ender: 'alda',
   text: 'That\'s my name, and hers is under it. Hers is bigger. That\'s this side of the vale done.\n\nTake the book home to Alda for a night. She likes to see who\'s still writing.',
   calls: 'And tell Posy it\'s smoked! She\'ll say that she wanted fresh!',
   wait: 'Back along the lake road, and in by the east gate. You\'ve earned a chair.',
@@ -138,7 +138,7 @@ tale('half', 5, 'Once Round: Half Way', 'hesk', {
   goals: [{ t: 'talk', label: 'Bring the book home to Alda' }], pay: { goods: { stew: 3 }, gear: { slot: 'shoulders', ilvl: 6, rarity: 'uncommon' } },
 });
 tale('assessor', 5, 'A Man With a Table', 'hobb', {
-  minLevel: 4, after: ['farm'],
+  minLevel: 4, after: ['half'],
   text: 'There\'s a man sits up by the north road with a table. It\'s got a cloth on it.\n\nAsk him what Larkwell owes. Be civil.',
   calls: 'The last town that put one in a sack got another one the week after! And four hundred men!',
   wait: 'Civil. Take your hat off, if you\'ve got one. And count how many pens he has.',
@@ -176,7 +176,7 @@ tale('roll', 6, 'A Line in Their Book', 'alda', {
 
 // ── The Southwood ───────────────────────────────────────────────────────────────
 tale('trapper', 3, 'Once Round: The Southwood', 'dilys', {
-  weight: 0.6, minLevel: 2, after: ['bees', 'windfalls'], ender: 'jory',
+  page: 3, weight: 0.6, minLevel: 2, after: ['bees', 'windfalls'], ender: 'jory',
   text: 'Jory Wick\'s next, dear. He comes by every fourth day for his cider, and it\'s been nine. He\'s missed two weddings, but he\'s never missed his cider.\n\nTake him a jug, and the book.',
   calls: 'Along the cart track, and into the trees! If you don\'t find him, drink it yourself!',
   wait: 'East along the track, into the wood. Look for his smoke. No smoke, then look for him.',
@@ -184,7 +184,7 @@ tale('trapper', 3, 'Once Round: The Southwood', 'dilys', {
   goals: [{ t: 'talk', label: 'Find Jory Wick in the Southwood' }],
 });
 tale('wolves', 5, 'Carts Stop Here', 'hobb', {
-  after: ['farm'], minLevel: 4, weight: 1.2,
+  after: ['half'], minLevel: 4, weight: 1.2,
   text: 'The wolves have the north road, because that\'s where the carts stop.\n\nBut there\'s one wagon they won\'t go near, and nor will my lads. Clear a few off, and have a look.',
   calls: 'Pull one and its friends come with it! Choose which one you wake!',
   wait: 'North gate, and on, until the wagon with its load all over the road. Don\'t ask my lads. They go red.',
@@ -231,7 +231,7 @@ tale('greymaw', 4, 'The One That Taught Them', 'jory', {
 
 // ── Stillmere ───────────────────────────────────────────────────────────────────
 tale('lake', 4, 'Once Round: Stillmere', 'jory', {
-  weight: 0.6, after: ['snares'], ender: 'hesk',
+  page: 4, weight: 0.6, after: ['snares'], ender: 'hesk',
   text: 'Old Hesk is next, down at the lake. He\'s two carts late with the fish, and he\'s never late. He\'s only rude.\n\nGo by the Smoulder. There\'s smoke in there that keeps low, and I\'d like to know whose.',
   calls: 'East through the trees! Follow your nose!',
   wait: 'East of here for the smoke. Then out to the road, and down to the water. Look at it from a distance first.',
@@ -304,7 +304,7 @@ tale('mudwallow', 6, 'Drinker of the Lake', 'hesk', {
 
 // ── Candlepit Quarry ────────────────────────────────────────────────────────────
 tale('quarry', 6, 'Once Round: The Candlepit', 'borin', {
-  weight: 0.8, minLevel: 5, after: ['half', 'wolves', 'assessor'], ender: 'dunn',
+  page: 6, weight: 0.8, minLevel: 5, after: ['half', 'wolves', 'assessor'], ender: 'dunn',
   text: 'NO COPPER. NO TIN. When I\'m out of door hinges we\'ll be throwing the doors.\n\nForty men went down the Candlepit for me a month ago. Alda says it\'s the next page anyhow.',
   calls: 'FIND FOREMAN DUNN! ASK HIM WHERE MY MEN ARE!',
   wait: 'WEST GATE. STAY ON THE ROAD. If you\'re falling, you\'ve found it.',
@@ -356,7 +356,7 @@ tale('moonpetal', 7, 'Moonpetal', 'elsbeth', {
   goals: [{ t: 'use', thing: 'moonpetal', count: 8, label: 'Moonpetals gathered', area: 'webwood' }], pay: { goods: { potion: 4, bark: 1 } },
 });
 tale('warden', 7, 'Once Round: The Webwood', 'dunn', {
-  weight: 0.8, minLevel: 6, after: ['burrowkin', 'powder'], ender: 'elsbeth',
+  page: 7, weight: 0.8, minLevel: 6, after: ['burrowkin', 'powder'], ender: 'elsbeth',
   text: 'Elsbeth\'s next, up at the wood. She used to send a bird over of a morning, to say she was awake. The last one had a thread round its foot. I broke my pliers on it.',
   calls: 'Up the quarry track! See how much of her is left!',
   wait: 'North, up the track, until the birds stop.',
@@ -364,7 +364,7 @@ tale('warden', 7, 'Once Round: The Webwood', 'dunn', {
   goals: [{ t: 'talk', label: 'Find Warden Elsbeth at the Webwood' }],
 });
 tale('birds', 7, 'Once Round: Six Letters', 'elsbeth', {
-  weight: 1.3, minLevel: 6, after: ['warden', 'spinners'], ender: 'alda',
+  page: 8, weight: 1.3, minLevel: 6, after: ['warden', 'spinners'], ender: 'alda',
   text: 'Six letters I sent to Alda, and the thread brought every one of them down, somewhere between here and her window.\n\nShe\'ll want her post. And she\'ll want to see how full the book is.',
   calls: 'Six white bundles! Mind the ink, he cried on one! He\'s a pigeon, I don\'t know what about!',
   wait: 'South-east, as a bird would go. Look for white where there shouldn\'t be any.',
@@ -391,7 +391,7 @@ tale('silkmother', 8, 'Heart of the Webwood', 'elsbeth', {
 
 // ── Northwatch and the Red Sash ─────────────────────────────────────────────────
 tale('north', 8, 'Once Round: Northwatch', 'hobb', {
-  weight: 1, minLevel: 6, after: ['birds'], ender: 'vane',
+  page: 9, weight: 1, minLevel: 6, after: ['birds'], ender: 'vane',
   text: 'Northwatch is the next page, and after that they get thin. My corporal\'s got two dozen men. It was three dozen in autumn.\n\nI\'m sending him the best I have, which is a letter and you.',
   calls: 'Until somebody puts a spear to your throat! Then say my name!',
   wait: 'North gate, straight on. Don\'t stop for the wolves, and don\'t stop for anyone who\'s lying in the road.',
@@ -530,7 +530,7 @@ tale('receipts', 9, 'Never a Penny Out', 'vane', {
 
 // ── The dead ────────────────────────────────────────────────────────────────────
 tale('barrows', 9, 'Once Round: The Barrowfield', 'vane', {
-  weight: 1, minLevel: 7, after: ['sashes', 'signal'], ender: 'cassian',
+  page: 10, weight: 1, minLevel: 7, after: ['sashes', 'signal'], ender: 'cassian',
   text: 'There\'s one name left in that book, and he\'s a monk. He says a prayer for the dead, out at the barrows, every night. My sentry likes it.\n\nLast night he heard the answer. From a great many people.',
   calls: 'East, past the Redsash! Bring me him, or whatever\'s wearing his robe!',
   wait: 'Follow the road east, past the bandits. Look for one small fire.',
@@ -585,7 +585,7 @@ tale('king', 10, 'The Hollow King', 'cassian', {
   goals: [{ t: 'kill', enemies: ['hollow_king'], count: 1, label: 'The Hollow King slain', area: 'thornkeep' }], pay: { gear: { slot: 'weapon', ilvl: 12, rarity: 'epic' } },
 });
 tale('book', 10, 'Once Round: The Last Page', 'alda', {
-  weight: 2.4, minLevel: 9, after: ['king'],
+  page: 11, weight: 2.4, minLevel: 9, after: ['king'],
   text: 'That\'s everybody in the vale, and they\'ve all signed. There\'s one page left over. There always is.\n\nIt isn\'t for signing. Show it to Pip.',
   calls: 'He can\'t read! That\'s all right! Neither can Odo!',
   wait: 'He\'ll be by the fountain, counting something.',

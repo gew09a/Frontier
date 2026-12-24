@@ -130,7 +130,7 @@ const PACKS: readonly Pack[] = [
   { area: 'barrowfield', from: 16, to: 93, who: ['skeleton'], n: 16, level: 9, roam: 4, gap: 14 },
   { area: 'barrowfield', from: 11, to: 83, who: ['skeleton', 'wight'], n: 11, level: 9, roam: 3, gap: 16 },
   { area: 'barrowfield', from: 29, to: 83, who: ['barrow_guard'], n: 6, level: 9, roam: 3, gap: 18 },
-  { area: 'thornkeep', from: 45, to: 94, who: ['skeleton', 'nailed_captain'], n: 12, level: 10, roam: 3, gap: 15, only: slope },
+  { area: 'thornkeep', from: 45, to: 94, who: ['skeleton', 'nailed_captain'], n: 12, level: 9, roam: 3, gap: 15, only: slope },
   { area: 'thornkeep', from: 45, to: 86, who: ['skeleton', 'wight'], n: 5, level: 10, roam: 3, gap: 16, only: slope },
   { area: 'thornkeep', from: 0, to: 34, who: ['barrow_guard'], n: 3, level: 10, roam: 2, gap: 13, road: 1, only: yard },
 ];
@@ -139,11 +139,11 @@ const NAMED: readonly { enemy: EnemyId; area: AreaId; x: number; z: number; leve
   { enemy: 'greymaw', area: 'southwood', x: 172, z: 268, level: 4 },
   { enemy: 'mudwallow', area: 'stillmere', x: 252, z: -14, level: 6 },
   { enemy: 'tallowick', area: 'candlepit', x: -238, z: 16, level: 7 },
-  { enemy: 'grole', area: 'lookout', x: 199, z: -94, level: 8 },
+  { enemy: 'grole', area: 'lookout', x: 199, z: -94, level: 7 },
   { enemy: 'dole', area: 'wagonroad', x: 141, z: -259, level: 9 },
   { enemy: 'silkmother', area: 'webwood', x: -224, z: -170, level: 8 },
   { enemy: 'rusk', area: 'redsash', x: 104, z: -183, level: 9 },
-  { enemy: 'hollow_king', area: 'thornkeep', x: -36, z: -275, level: 10 },
+  { enemy: 'hollow_king', area: 'thornkeep', x: -36, z: -275, level: 9 },
 ];
 
 /** The rare ones: at one of these places each time (data/valeRares.ts). Off the roads, near something one would walk up to. */

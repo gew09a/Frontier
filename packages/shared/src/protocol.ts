@@ -280,7 +280,7 @@ export interface WireTale {
   goals: readonly { x: number; z: number; r: number }[];
 }
 /** `full`: MAX_ACTIVE_TALES reached. Tales whose time has not come are not offered at all, except for want of a level. */
-export interface TaleOffer { id: string; status: 'available' | 'active' | 'ready' | 'level' | 'full' | /** Work from a board that has just been done. */ 'resting'; /** Seconds until it is posted again. */ waitSec?: number }
+export interface TaleOffer { id: string; status: 'available' | 'active' | 'ready' | 'level' | 'full' | /** There to be had, for somebody smaller than me. */ 'past' | /** Work from a board that has just been done. */ 'resting'; /** Seconds until it is posted again. */ waitSec?: number }
 
 /** Things the client can press F on. Sent as entities of kind 'npc' or 'object'; `d` is one of these. */
 export type InteractableId = /** A lever, a chest, a book or a way out in a dungeon: `meta.fixture` says which kind. `d` is `fixture_<kind>`. */ 'fixture' | 'elder' | 'merchant' | 'guard' | 'villager' | 'supply_crate' | 'storehouse_chest' | 'siege_engine' | 'war_standard'
