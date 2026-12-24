@@ -15,7 +15,7 @@ const none: readonly Built[] = [];
 const FOLLOWS: ReadonlySet<StructureKind> = new Set(['field', 'garden', 'fence', 'hedge', 'low_wall', 'iron_fence', 'spike_wall', 'thorn_wall', 'barricade']);
 const STEEPEST = 0.55;
 /** What this country has put in the middle of its towns. Where nobody has thought of anything it is the founder. */
-const MARKS: Readonly<Partial<Record<RegionId, KitId>>> = { hollowdown: 'mark_sheep' };
+const MARKS: Readonly<Partial<Record<RegionId, KitId>>> = { hollowdown: 'mark_sheep', sallowfen: 'mark_door', elderwood: 'mark_stump', skerrow: 'mark_gannet', dawnreach: 'mark_bell', highmarch: 'mark_step', amberveldt: 'mark_horse', jadewater: 'mark_carp', sunscar: 'mark_scales', frostmere: 'mark_hearth', gloamwood: 'mark_candle', palewaste: 'mark_ladle', cinderlands: 'mark_jug', stormcrown: 'mark_anvil', wyrmspine: 'mark_whelp', riven: 'mark_half' };
 /** As it is drawn: in the manner of the country, and a field is standing grain that climbs the hill it was sown on. */
 function drawn(s: Structure, style: StyleId): Built {
   const h = homeOf(s), shell = h ? OPENED[s.kind]?.[0] : undefined, own = styledId((shell ?? s.kind) as StructureKind, style) as KitId, look = own in KIT ? own : shell;

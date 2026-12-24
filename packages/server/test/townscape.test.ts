@@ -23,6 +23,7 @@ describe('between the houses', () => {
       const list = scape.structures;
       for (const [who, p] of plan.people) expect(room(list, p.x, p.z), `${id} ${who}`).toBeGreaterThan(0.6);
       for (const p of [hub.wake, hub.stone, ...hub.guards]) expect(room(list, p.x, p.z), id).toBeGreaterThan(0.45);
+      for (const p of plan.things) expect(room(list, p.x, p.z), `${id} ${p.id}`).toBeGreaterThan(0.9);
       // Of these the browser is not told, so they step aside.
       for (const p of hub.villagers) { const q = besideTown(p); expect(room(townPieces(Math.floor(q.x / 64), Math.floor(q.z / 64)), q.x, q.z), id).toBeGreaterThan(0.3); expect(Math.hypot(q.x - p.x, q.z - p.z), id).toBeLessThan(6.1); }
     }

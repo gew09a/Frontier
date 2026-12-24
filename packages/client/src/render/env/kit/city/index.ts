@@ -6,6 +6,7 @@ import type { KitEntry, OpenKitId, Plume } from '../structures.ts';
 import { bench, boat, bridge, crane, footing, FOOTED, garden, jetty, lowWall, quay, steps } from './bits.ts';
 import { restyle, STYLES, type StyleId } from './culture.ts';
 import * as mud from './foreign.ts';
+import * as mark from './marks.ts';
 import { fineHouse, harbourHouse, stables, warehouse, watchHouse, worksite } from './houses.ts';
 import { alleyArch, stoneSheep, yardGate } from './street.ts';
 
@@ -17,15 +18,19 @@ const STYLED = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'store
   'cottage_open', 'longhouse_open', 'townhouse_open', 'fine_house_open', 'inn_open', 'storehouse_open', 'smithy_open', 'chapel_open', 'armory_open', 'guildhall_open', 'stables_open', 'watch_house_open', 'warehouse_open', 'harbour_house_open', 'store_open', 'lodge_open', 'barn_open'] as const;
 type Styled = (typeof STYLED)[number];
 /** What stands in the middle of a town, in place of the founder that stands everywhere else. */
-export type MarkId = 'mark_sheep';
+export type MarkId = keyof typeof MARK_KIT;
 export type CityKitId = CityStructureKind | 'footing' | MarkId | `${Foreign}.${Styled}`;
 
 const one = (build: (v: number, d: Detail) => Prop, plume?: Plume): KitEntry => ({ variants: 1, build, ...(plume ? { plume: () => plume } : {}) });
 const many = (variants: number, build: (v: number, d: Detail) => Prop, plume?: KitEntry['plume']): KitEntry => ({ variants, build, ...(plume ? { plume } : {}) });
 const smoke = (x: number, y: number, z: number, size = 0.55, soot = 0.25): Plume => ({ at: [x, y, z], size, soot });
 
+const MARK_KIT = {
+  mark_sheep: one(stoneSheep), mark_door: one(mark.markDoor), mark_stump: one(mark.markStump), mark_gannet: one(mark.markGannet), mark_bell: one(mark.markBell), mark_step: one(mark.markStep), mark_horse: one(mark.markHorse), mark_carp: one(mark.markCarp), mark_scales: one(mark.markScales),
+  mark_hearth: one(mark.markHearth, smoke(0, 4.5, -0.5, 0.45, 0.3)), mark_candle: one(mark.markCandle), mark_ladle: one(mark.markLadle), mark_jug: one(mark.markJug, smoke(0, 3.7, 0, 0.3, 0.6)), mark_anvil: one(mark.markAnvil), mark_whelp: one(mark.markWhelp, smoke(0.4, 1.3, 0.6, 0.12, 0.1)), mark_half: one(mark.markHalf),
+} satisfies Record<string, KitEntry>;
 const HOME: Readonly<Record<CityStructureKind | 'footing' | MarkId, KitEntry>> = {
-  alley_arch: many(3, alleyArch), yard_gate: many(2, yardGate), mark_sheep: one(stoneSheep),
+  ...MARK_KIT, alley_arch: many(3, alleyArch), yard_gate: many(2, yardGate),
   watch_house: one(watchHouse), stables: one(stables), warehouse: one(warehouse), harbour_house: one(harbourHouse, smoke(3.3, 8.8, -1.4)), fine_house: many(3, fineHouse, (v) => smoke(v === 1 ? -1.7 : 1.75, [11.1, 12, 10.7][v]!, -1.3)),
   quay: many(2, quay), jetty: many(2, jetty), bridge: many(2, bridge), steps: one(steps), worksite: one(worksite), garden: many(3, garden), crane: one(crane), boat: many(3, boat), bench: one(bench), low_wall: many(3, lowWall),
   footing: many(FOOTED.length, footing),

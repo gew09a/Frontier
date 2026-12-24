@@ -4,6 +4,7 @@ import { gableRoof, iron, lit, moved, plank, PLASTER, brass, stone, timber, type
 import { PAL } from '../palette.ts';
 import { wall } from '../places/masonry.ts';
 import { part, type Prop } from '../prop.ts';
+import { carved, plinth } from './marks.ts';
 
 /** What joins one house to the next, so that a row of them becomes a street: what goes over an alley, and the way into a yard. */
 const leaf: Paint = { c: (f) => (f.g % 3 ? '#566436' : '#68743f'), v: 0.14, top: 0.24, surf: 'leaf' };
@@ -49,10 +50,6 @@ export function yardGate(v: number, d: Detail): Prop {
 }
 
 // ── In the middle ───────────────────────────────────────────────────────────────
-
-/** A foot for something people are proud of: two steps to sit on, a block, a plate. 2.6 metres across. */
-const carved = (c: string, dark: string): Paint => ({ v: 0.05, top: 0.22, c: (f) => (f.g % 4 === 0 ? dark : c), surf: 'stone' });
-const plinth = (h: number, d: Detail, c = '#a39a88', shade = '#857c6c'): Prop => [part(join(block(2.6, 0.56, 2.2, { y0: -0.3, bev: 0.06 }), block(2.2, 0.3, 1.8, { y0: 0.24, bev: 0.05 }), block(1.9, h - 0.5, 1.3, { y0: 0.5, tx: 0.95, tz: 0.95, bev: 0.05 }), block(2.1, 0.18, 1.5, { y0: h - 0.14, bev: 0.05 })), stone(4, c, shade)), ...(d ? [] : [part(xf(block(0.95, 0.42, 0.05), { p: [0, h * 0.6, 0.65] }), brass)])];
 
 /** The stone sheep of Wethercross. She has carried a bell for four hundred years, and every child in town has sat on her. */
 export function stoneSheep(_v: number, d: Detail): Prop {

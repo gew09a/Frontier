@@ -80,6 +80,8 @@ function lay(plan: RegionPlan, id: string, hub: HubPlan, small: boolean): Townsc
   for (const d of hub.doors.values()) keep.push({ x: d.x, z: d.z, r: 1.5 });
   for (const p of plan.people.values()) if (near(p.x, p.z, hub.r + 20)) keep.push({ x: p.x, z: p.z, r: 1.9 });
   for (const f of findsNear(square.x, square.z, hub.r + 20)) keep.push({ x: f.x, z: f.z, r: 5 });
+  // Of what lies about in a town the browser knows only that nothing is to grow there.
+  const own = new Set(there.map((s) => `${s.x.toFixed(2)} ${s.z.toFixed(2)}`)); for (const c of plan.clearings) if (c.r < 4 && near(c.x, c.z, hub.r + 6) && !own.has(`${c.x.toFixed(2)} ${c.z.toFixed(2)}`)) keep.push({ x: c.x, z: c.z, r: 2 });
   for (const l of hub.lanes) keep.push({ x: l.x, z: l.z, r: l.r + 0.3 });
   keep.push({ ...hub.wake, r: 2.6 }, { ...hub.stone, r: 3 }, ...(hub.chest ? [{ ...hub.chest, r: 1.8 }] : []));
   for (const k of keep) sort('keep', k, k.r);
@@ -189,7 +191,7 @@ export const townsToLay = (): (() => void)[] => [...new Map([...byCell.values()]
 const inCell = (cx: number, cz: number) => (p: Spot): boolean => Math.floor(p.x / CELL_M) === cx && Math.floor(p.z / CELL_M) === cz;
 export const townPieces = (cx: number, cz: number): readonly Structure[] => { const l = byCell.get(cellKey(cx, cz)); return l ? l.flatMap((t) => townscapeOf(t.plan, t.id, t.place).structures.filter(inCell(cx, cz))) : NOTHING.structures; };
 export const townTrees = (cx: number, cz: number): readonly ScatterProp[] => { const l = byCell.get(cellKey(cx, cz)); return l ? l.flatMap((t) => townscapeOf(t.plan, t.id, t.place).trees.filter(inCell(cx, cz))) : NOTHING.trees; };
-/** For villagers and for what lies about, of which the browser is not told: a step out of whatever has come to stand there. */
+/** For villagers, of whom the browser is not told: a step out of whatever has come to stand there. */
 export function besideTown(p: Spot, r = 0.6): Spot {
   const cx = Math.floor(p.x / CELL_M), cz = Math.floor(p.z / CELL_M), town = townPieces(cx, cz), clear = (list: readonly Structure[], q: Spot): boolean => { const o = outOf(list, q, r - 0.05); return o.x === q.x && o.z === q.z; };
   if (clear(town, p)) return p;

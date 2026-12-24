@@ -27,7 +27,7 @@ const REALM: LifeSource = {
       ...c.villagers.map((v) => besideTown(v)).map((v, i) => figure(`villager ${i}`, (z) => createNpc(z.nextId(), 'villager', 'Villager', null, v.x, v.z, z.rng() * Math.PI * 2, w))),
       ...c.guards.map((g, i) => figure(`guard ${i}`, (z) => createNpc(z.nextId(), 'guard', 'Town Guard', null, g.x, g.z, g.yaw, w))),
       ...c.chests.map((g, i) => figure(`chest ${i}`, (z) => createNpc(z.nextId(), 'storehouse_chest', 'Storehouse', null, g.x, g.z, g.yaw, w))),
-      ...c.things.map((t, i) => figure(`${t.id} ${i}`, (z) => { const at = besideTown(t, 1); return createNpc(z.nextId(), 'thing', THINGS[t.id].name, null, at.x, at.z, t.yaw, w, { thing: THINGS[t.id] }); })),
+      ...c.things.map((t, i) => figure(`${t.id} ${i}`, (z) => createNpc(z.nextId(), 'thing', THINGS[t.id].name, null, t.x, t.z, t.yaw, w, { thing: THINGS[t.id] }))),
     ];
     return { spawns, figures };
   },
