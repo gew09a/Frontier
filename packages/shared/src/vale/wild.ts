@@ -79,7 +79,7 @@ const hither = (x: number, z: number): boolean => shore(x, z) && !beyondWater(x,
 const strip = (x: number, z: number): boolean => { const l = lakeAt(x, z); return l > 0.94 && l < 1.3 && x > 236; };
 
 const PACKS: readonly Pack[] = [
-  // Every place has the level at which the bounds lead through it (data/tales.ts): the south from 1 to 5, the west from 5 to 7, the north from 8 to 10.
+  // Every place has the level at which the bounds lead through it (data/tales.ts): the south from 1 to 5, the west from 6 to 8, the north 9 and 10.
   // Few on the farm itself. They come from the hollow, and that is where they have to be stopped.
   { area: 'goldmeadow', from: 44, to: 84, who: ['boar'], n: 11, level: 1, roam: 5, gap: 18 },
   { area: 'sowhollow', from: 7, to: 55, who: ['boar'], n: 16, level: 2, roam: 5, gap: 13 },
@@ -88,59 +88,59 @@ const PACKS: readonly Pack[] = [
   { area: 'hives', from: 20, to: 64, who: ['burrowkin'], n: 9, level: 3, roam: 4, gap: 15 },
   { area: 'orchard', from: 24, to: 93, who: ['boar'], n: 15, level: 3, roam: 5, gap: 15 },
   { area: 'southwood', from: 0, to: 64, who: ['wolf', 'wolf'], n: 9, level: 4, roam: 4, gap: 18 },
-  { area: 'southwood', from: 31, to: 102, who: ['wolf'], n: 18, level: 3, roam: 5, gap: 16 },
+  { area: 'southwood', from: 31, to: 102, who: ['wolf'], n: 18, level: 4, roam: 5, gap: 16 },
   // Berries this time of year. Whoever is new here walks past them, and comes back when he has grown.
   { area: 'southwood', from: 24, to: 89, who: ['bear'], n: 5, level: 4, roam: 5, gap: 22, mild: true },
   { area: 'smoulder', from: 25, to: 62, who: ['wolf', 'wolf'], n: 6, level: 4, roam: 4, gap: 18 },
   { area: 'smoulder', from: 30, to: 68, who: ['bear'], n: 4, level: 4, roam: 5, gap: 24 },
-  { area: 'crossways', from: 11, to: 84, who: ['boar'], n: 5, level: 5, roam: 5, gap: 16 },
-  { area: 'crossways', from: 11, to: 84, who: ['road_wolf'], n: 13, level: 5, roam: 5, gap: 15 },
+  { area: 'crossways', from: 11, to: 84, who: ['boar'], n: 5, level: 6, roam: 5, gap: 16 },
+  { area: 'crossways', from: 11, to: 84, who: ['road_wolf'], n: 13, level: 6, roam: 5, gap: 15 },
   { area: 'crossways', from: 32, to: 96, who: ['road_wolf', 'road_wolf'], n: 6, level: 6, roam: 4, gap: 18, only: (_x, z) => z < 8 },
   // The callers first: there is a quest that asks for five of them on this side.
   { area: 'stillmere', from: 21, to: 97, who: ['bogling', 'bogling_caller'], n: 7, level: 5, roam: 3, gap: 14.5, only: hither },
   { area: 'stillmere', from: 21, to: 97, who: ['bogling_caller'], n: 3, level: 5, roam: 3, gap: 14.5, only: hither },
-  { area: 'stillmere', from: 21, to: 97, who: ['bogling'], n: 6, level: 4, roam: 4, gap: 15, only: hither },
+  { area: 'stillmere', from: 21, to: 97, who: ['bogling'], n: 6, level: 5, roam: 4, gap: 15, only: hither },
   { area: 'farshore', from: 0, to: 158, who: ['bogling_caller'], n: 5, level: 5, roam: 3, gap: 13, road: 3, only: beyondWater },
   // Pairs far enough apart that a net can lie between them, out of reach of both.
   { area: 'farshore', from: 0, to: 148, who: ['bogling', 'bogling'], n: 2, level: 6, roam: 2, gap: 44, road: 3, only: strip },
   { area: 'farshore', from: 0, to: 158, who: ['bogling'], n: 18, level: 5, roam: 3, gap: 12, road: 3, only: beyondWater },
   { area: 'candlepit', from: 46, to: 98, who: ['burrowkin'], n: 11, level: 6, roam: 4, gap: 15, only: above },
   // One at a time at the foot of the ramp; those who stand in twos stand at the back.
-  { area: 'candlepit', from: 0, to: 60, who: ['burrowkin'], n: 5, level: 6, roam: 2.5, gap: 12, road: 0, only: foot },
-  { area: 'candlepit', from: 0, to: 60, who: ['burrowkin', 'fusetosser'], n: 6, level: 6, roam: 2.5, gap: 16, road: 0, only: back },
+  { area: 'candlepit', from: 0, to: 60, who: ['burrowkin'], n: 5, level: 7, roam: 2.5, gap: 12, road: 0, only: foot },
+  { area: 'candlepit', from: 0, to: 60, who: ['burrowkin', 'fusetosser'], n: 6, level: 7, roam: 2.5, gap: 16, road: 0, only: back },
   { area: 'candlepit', from: 0, to: 60, who: ['burrowkin', 'burrowkin'], n: 4, level: 7, roam: 2.5, gap: 16, road: 0, only: back },
   { area: 'candlepit', from: 0, to: 60, who: ['fusetosser'], n: 4, level: 7, roam: 2.5, gap: 13, road: 0, only: back },
   { area: 'tithepost', from: 31, to: 61, who: ['levyman'], n: 9, level: 6, roam: 4, gap: 16 },
   { area: 'tithepost', from: 7, to: 40, who: ['levyman', 'levy_bow'], n: 9, level: 6, roam: 2, gap: 13, road: 2 },
   { area: 'tithepost', from: 5, to: 34, who: ['levyman', 'levyman'], n: 3, level: 7, roam: 2, gap: 13, road: 2 },
   { area: 'lookout', from: 16, to: 57, who: ['levyman'], n: 8, level: 8, roam: 4, gap: 16 },
-  { area: 'lookout', from: 9, to: 51, who: ['levyman', 'levy_bow'], n: 8, level: 8, roam: 2.5, gap: 15 },
+  { area: 'lookout', from: 9, to: 51, who: ['levyman', 'levy_bow'], n: 8, level: 9, roam: 2.5, gap: 15 },
   { area: 'webwood', from: 44, to: 101, who: ['spinner'], n: 16, level: 7, roam: 4, gap: 16 },
-  { area: 'webwood', from: 0, to: 70, who: ['spinner', 'spinner'], n: 11, level: 7, roam: 3, gap: 17 },
-  { area: 'highfold', from: 17, to: 64, who: ['spinner'], n: 13, level: 8, roam: 4, gap: 15 },
-  { area: 'highfold', from: 17, to: 61, who: ['spinner', 'spinner'], n: 6, level: 8, roam: 3, gap: 17 },
+  { area: 'webwood', from: 0, to: 70, who: ['spinner', 'spinner'], n: 11, level: 8, roam: 3, gap: 17 },
+  { area: 'highfold', from: 17, to: 64, who: ['spinner'], n: 13, level: 9, roam: 4, gap: 15 },
+  { area: 'highfold', from: 17, to: 61, who: ['spinner', 'spinner'], n: 6, level: 9, roam: 3, gap: 17 },
   // One at a time all round outside the wall; those who stand in twos stand behind it.
-  { area: 'redsash', from: 46, to: 92, who: ['cutthroat'], n: 11, level: 8, roam: 4, gap: 16 },
-  { area: 'redsash', from: 46, to: 88, who: ['poacher'], n: 7, level: 8, roam: 3, gap: 16 },
-  { area: 'redsash', from: 8, to: 38, who: ['cutthroat', 'poacher'], n: 7, level: 8, roam: 2.5, gap: 14, road: 2 },
+  { area: 'redsash', from: 46, to: 92, who: ['cutthroat'], n: 11, level: 9, roam: 4, gap: 16 },
+  { area: 'redsash', from: 46, to: 88, who: ['poacher'], n: 7, level: 9, roam: 3, gap: 16 },
+  { area: 'redsash', from: 8, to: 38, who: ['cutthroat', 'poacher'], n: 7, level: 9, roam: 2.5, gap: 14, road: 2 },
   { area: 'redsash', from: 8, to: 38, who: ['cutthroat', 'cutthroat'], n: 4, level: 9, roam: 2.5, gap: 14, road: 2 },
-  { area: 'wagonroad', from: 29, to: 61, who: ['levyman'], n: 9, level: 9, roam: 4, gap: 15 },
-  { area: 'wagonroad', from: 7, to: 45, who: ['levyman', 'levy_bow'], n: 11, level: 9, roam: 2.5, gap: 14, road: 2 },
-  { area: 'wagonroad', from: 7, to: 43, who: ['levyman', 'levyman'], n: 5, level: 9, roam: 2.5, gap: 14, road: 2 },
-  { area: 'barrowfield', from: 16, to: 93, who: ['skeleton'], n: 16, level: 9, roam: 4, gap: 14 },
-  { area: 'barrowfield', from: 11, to: 83, who: ['skeleton', 'wight'], n: 11, level: 9, roam: 3, gap: 16 },
-  { area: 'barrowfield', from: 29, to: 83, who: ['barrow_guard'], n: 6, level: 9, roam: 3, gap: 18 },
-  { area: 'thornkeep', from: 45, to: 94, who: ['skeleton', 'nailed_captain'], n: 12, level: 9, roam: 3, gap: 15, only: slope },
+  { area: 'wagonroad', from: 29, to: 61, who: ['levyman'], n: 9, level: 10, roam: 4, gap: 15 },
+  { area: 'wagonroad', from: 7, to: 45, who: ['levyman', 'levy_bow'], n: 11, level: 10, roam: 2.5, gap: 14, road: 2 },
+  { area: 'wagonroad', from: 7, to: 43, who: ['levyman', 'levyman'], n: 5, level: 10, roam: 2.5, gap: 14, road: 2 },
+  { area: 'barrowfield', from: 16, to: 93, who: ['skeleton'], n: 16, level: 10, roam: 4, gap: 14 },
+  { area: 'barrowfield', from: 11, to: 83, who: ['skeleton', 'wight'], n: 11, level: 10, roam: 3, gap: 16 },
+  { area: 'barrowfield', from: 29, to: 83, who: ['barrow_guard'], n: 6, level: 10, roam: 3, gap: 18 },
+  { area: 'thornkeep', from: 45, to: 94, who: ['skeleton', 'nailed_captain'], n: 12, level: 10, roam: 3, gap: 15, only: slope },
   { area: 'thornkeep', from: 45, to: 86, who: ['skeleton', 'wight'], n: 5, level: 10, roam: 3, gap: 16, only: slope },
   { area: 'thornkeep', from: 0, to: 34, who: ['barrow_guard'], n: 3, level: 10, roam: 2, gap: 13, road: 1, only: yard },
 ];
 /** Those with a name, each in their own place. */
 const NAMED: readonly { enemy: EnemyId; area: AreaId; x: number; z: number; level: number }[] = [
-  { enemy: 'greymaw', area: 'southwood', x: 172, z: 268, level: 4 },
+  { enemy: 'greymaw', area: 'southwood', x: 172, z: 268, level: 5 },
   { enemy: 'mudwallow', area: 'stillmere', x: 252, z: -14, level: 6 },
-  { enemy: 'tallowick', area: 'candlepit', x: -238, z: 16, level: 7 },
-  { enemy: 'grole', area: 'lookout', x: 199, z: -94, level: 7 },
-  { enemy: 'dole', area: 'wagonroad', x: 141, z: -259, level: 9 },
+  { enemy: 'tallowick', area: 'candlepit', x: -238, z: 16, level: 8 },
+  { enemy: 'grole', area: 'lookout', x: 199, z: -94, level: 8 },
+  { enemy: 'dole', area: 'wagonroad', x: 141, z: -259, level: 10 },
   { enemy: 'silkmother', area: 'webwood', x: -224, z: -170, level: 8 },
   { enemy: 'rusk', area: 'redsash', x: 104, z: -183, level: 9 },
   { enemy: 'hollow_king', area: 'thornkeep', x: -36, z: -275, level: 9 },
@@ -151,7 +151,7 @@ const RARES: readonly { enemy: ValeRareId; level: number; mild?: true; haunts: r
   // Those of the beginners' country start nothing.
   { enemy: 'pudding', level: 3, mild: true, haunts: [[-196, 236], [-232, 288], [-104, 220], [-66, 176]] }, { enemy: 'harold', level: 4, mild: true, haunts: [[-40, 274], [26, 272], [-62, 246], [64, 232]] },
   { enemy: 'reeves_stag', level: 5, mild: true, haunts: [[100, 270], [200, 216], [66, 196], [208, 290]] }, { enemy: 'long_tom', level: 6, haunts: [[172, 6], [262, -22], [286, 30], [272, 0]] },
-  { enemy: 'second_shift', level: 7, haunts: [[-262, -26], [-206, 106], [-140, 10], [-276, 100]] }, { enemy: 'widow_lace', level: 8, haunts: [[-252, -96], [-140, -186], [-262, -226], [-112, -150]] },
+  { enemy: 'second_shift', level: 8, haunts: [[-262, -26], [-206, 106], [-140, 10], [-276, 100]] }, { enemy: 'widow_lace', level: 8, haunts: [[-252, -96], [-140, -186], [-262, -226], [-112, -150]] },
   { enemy: 'magistrate', level: 9, haunts: [[52, 6], [64, -200], [-90, -224], [272, -230]] }, { enemy: 'sergeant_nobody', level: 10, haunts: [[190, -214], [288, -168], [28, -226], [226, -122]] },
 ];
 /** The nearest spot to where a hand has pointed that is dry, level, open and away from people. */
@@ -163,7 +163,7 @@ function near(x: number, z: number, ear = 0): Spot {
 const ROUNDS: readonly { who: readonly EnemyId[]; level: number; area: AreaId; way: readonly (readonly [x: number, z: number])[] }[] = [
   // The Host walks along the back of its post, and what it pays along the back of the Hold. The roads belong to whoever travels.
   { who: ['levyman', 'levyman'], level: 6, area: 'tithepost', way: [[-118, -88], [-94, -94], [-68, -88]] },
-  { who: ['cutthroat'], level: 8, area: 'redsash', way: [[66, -206], [88, -214], [110, -206]] },
+  { who: ['cutthroat'], level: 9, area: 'redsash', way: [[66, -206], [88, -214], [110, -206]] },
 ];
 
 /** Those who are at a place for a reason: what stands there means something to them. `ring`: singles all round it, so far off; without it, a pair side by side. */
@@ -176,7 +176,7 @@ const PLACES: readonly { who: EnemyId; n: number; level: number; area: AreaId | 
 /** And those behind a door, so that it is worth opening one. A place in the room as the house sees it, or in the open as the map does. */
 const WITHIN: readonly { kind: StructureKind; who: readonly EnemyId[]; level: number; area: AreaId; doing: Doing; at: readonly (readonly [u: number, v: number])[]; to: readonly [u: number, v: number] }[] = [
   // Every crypt in the Barrowfield has somebody at home, beside his own box and not quite sure about it. With a sword: a wight would shoot out of the door.
-  { kind: 'crypt', who: ['skeleton'], level: 9, area: 'barrowfield', doing: 'sway', at: [[-1.3, -1.4]], to: [0, 0] },
+  { kind: 'crypt', who: ['skeleton'], level: 10, area: 'barrowfield', doing: 'sway', at: [[-1.3, -1.4]], to: [0, 0] },
   // The king's hall still has a court. It has been waiting for the first course for some time.
   { kind: 'keep', who: ['skeleton', 'skeleton'], level: 10, area: 'thornkeep', doing: 'sway', at: [[1.4, 3.2], [6.2, 3.4]], to: [0.2, 0] },
 ];
@@ -411,7 +411,7 @@ const open = (x: number, z: number, body = 1.4): boolean => x > VALE_BOUNDS.minX
 /** How strong something is that belongs to no place. */
 const wildLevel = (x: number, z: number): number => (Math.hypot(x - TOWN.x, z - TOWN.z) < 100 ? 1
   // The way the bounds go: round the south from west to east, to the lake; then the west; then the north.
-  : z > 150 ? (x < -60 ? 2 : x < 60 ? 3 : 4) : x > 110 ? (z > -40 ? 5 : 8) : x < -90 ? (z > 90 ? 3 : z > -10 ? 6 : z > -150 ? 7 : 8) : z > -70 ? 5 : z > -190 ? 8 : 9);
+  : z > 150 ? (x < -60 ? 2 : x < 60 ? 3 : 4) : x > 110 ? (z > -40 ? 5 : 8) : x < -90 ? (z > 90 ? 3 : z > -10 ? 6 : z > -150 ? 7 : 9) : z > -70 ? 6 : z > -190 ? 8 : 9);
 /** Areas where nobody is meant to be fought do not count whoever strays there by the road as their own. */
 const placeWithEnemies = (x: number, z: number): AreaId | null => { const a = areaAt(x, z); return a && AREAS[a].levels ? a : null; };
 /** Who stands by the road there: the people of the place it leads through, at their weakest; elsewhere what lives in the open. */
