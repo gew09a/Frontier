@@ -6,6 +6,7 @@ import type { Collider } from '../world.ts';
 import type { RegionPlan } from './plan.ts';
 import { boardsAt } from './spans.ts';
 import { liftAt, openSurfaces } from './builtTown.ts';
+import { hangSigns } from './signs.ts';
 
 /**
  * Every house in a town of the continent can be entered. Which walls it has inside is written once for everybody
@@ -68,7 +69,7 @@ const HEART_M = 54;
 export function openHomes(plans: readonly RegionPlan[]): void {
   const spans = plans.flatMap((p) => p.spans);
   near = new Map(); all = []; const known = new Set<Structure>();
-  const hubs = plans.flatMap((p) => [...p.places.values()].flatMap((q) => (q.hub ? [q.hub] : []))), shut = new Set(hubs.flatMap((h) => (h.town ? h.structures.filter((_, i) => !h.open?.includes(i)) : []))); openSurfaces(hubs);
+  const hubs = plans.flatMap((p) => [...p.places.values()].flatMap((q) => (q.hub ? [q.hub] : []))), shut = new Set(hubs.flatMap((h) => (h.town ? h.structures.filter((_, i) => !h.open?.includes(i)) : []))); openSurfaces(hubs); hangSigns(plans);
   for (const p of plans) for (const s of [...[...p.places.values()].flatMap((q) => q.hub?.structures.filter((o) => !shut.has(o)) ?? []), ...p.structures.filter((o) => KINDS.has(o.kind) && p.hearts.some((h) => Math.hypot(h.x - o.x, h.z - o.z) < HEART_M))]) {
     const room = KINDS.has(s.kind) && !known.has(s) ? roomOf(s) : null; if (!room) continue;
     known.add(s);
