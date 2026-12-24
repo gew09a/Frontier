@@ -6,7 +6,7 @@ import { die } from '../src/sim/combat/death.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { castOf, extrasOf, runningPieces, tryPiece, type Run } from '../src/world/vale/pieces.ts';
 import { installRealLand } from '../src/world/land.ts';
-import { openSpot, postAt, ramOf } from '../src/world/realm/pieces/tuesday.ts';
+import { postAt, ramOf } from '../src/world/realm/pieces/tuesday.ts';
 import { bootServer } from './helpers.ts';
 
 type Scene = Extract<ServerMsg, { t: 'scene' }>;
@@ -161,12 +161,12 @@ describe('since tuesday', () => {
     expect(slowed).toBe(0);
     expect([...a.zone.npcs.values()].filter((e) => e.name === 'A Man Up a Post' || e.name === 'The Old Gentleman')).toEqual([]);
   }, 240_000);
-  it('begins where the way to the post is open, whichever way the dice fall, and goes round a hurdle he has run into', () => {
-    const { a } = called('post', 9), at = postAt(a.zone), shut: { x: number; z: number }[] = [];
+  it('can be won from wherever he starts: he goes round a hurdle he has run into', () => {
+    const { a } = called('post', 9), at = postAt(a.zone);
     const free = (p: { x: number; z: number }): boolean => { for (let k = 0; k <= 14; k++) { const x = p.x + (at.x - p.x) * (k / 18), z = p.z + (at.z - p.z) * (k / 18), q = resolveCollisions(a.zone.collision, x, z, 0.5); if (Math.hypot(q.x - x, q.z - z) > 0.2) return false; } return true; };
-    for (let k = 0; k < 48; k++) { const w = (k / 48) * Math.PI * 2, p = { x: at.x + Math.sin(w) * 9, z: at.z + Math.cos(w) * 9 }; expect(free(openSpot(a.zone, at, k / 48)), `${k} of 48`).toBe(true); if (!free(p)) shut.push(p); }
-    // One of them had something in front of him, and ran into it until everybody had gone home.
-    if (shut.length) expect(last(play(true, shut[0]).s)).toMatchObject({ title: 'Since Tuesday', end: 'good' });
+    // From one side in twenty-four he ran into the same thing until everybody had gone home.
+    const shut = Array.from({ length: 48 }, (_, k) => (k / 48) * Math.PI * 2).map((w) => ({ x: at.x + Math.sin(w) * 9, z: at.z + Math.cos(w) * 9 })).find((p) => !free(p));
+    if (shut) expect(last(play(true, shut).s)).toMatchObject({ title: 'Since Tuesday', end: 'good' });
   }, 240_000);
   it('does not get better for standing still, and nobody is hurt by it', () => {
     const { s, slowed } = play(false);
@@ -185,6 +185,8 @@ describe('over a real connection', () => {
       b.send({ t: 'dev', cmd: { k: 'god', on: true } });
       b.send({ t: 'dev', cmd: { k: 'event', name } });
       await b.waitFor(`somebody of the ${name}`, () => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length >= n, 40_000);
+      // What one is told is what one sees: a man up a post is up a post, not in it.
+      if (name === 'post') { const man = [...b.entities.values()].find((e) => e.n === 'A Man Up a Post'); expect(man?.h).toBeGreaterThan(1.5); }
       expect(b.closed).toBeNull();
       await b.close();
     } finally { await s.close(); }

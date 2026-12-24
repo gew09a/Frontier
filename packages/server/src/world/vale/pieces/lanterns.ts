@@ -1,7 +1,7 @@
 import { WATER_Y, lakeAt } from '@frontier/shared';
 import type { NpcEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
-import { calls, extra, extrasOf, next, personOf, says, stepTo, type Piece, type Run } from '../pieces.ts';
+import { calls, extra, extrasOf, lift, next, personOf, says, stepTo, type Piece, type Run } from '../pieces.ts';
 
 /**
  * Stillmere puts a lantern on the water for everybody the lake has kept, with the name on it. They are meant to
@@ -20,7 +20,8 @@ const caughtAt = (i: number): P => { const a = REEDS[i % REEDS.length]!, p = { x
 
 function float(zone: Zone, run: Run, e: NpcEntity): void {
   const [what, n] = run.part.get(e.id)!.split(':') as [string, string], i = Number(n), set = (w: string): void => { run.part.set(e.id, `${w}:${n}`); };
-  e.move.y = WATER_Y + 0.02 + Math.sin(zone.now / 640 + i) * 0.035;
+  // On the water, not on the bed of it. How it rocks is the business of its body.
+  lift(zone, e, WATER_Y + 0.02);
   if (what === 'out') { if (stepTo(zone, e, goesAlone(i) ? { x: 212, z: 60 + (i % 4) * 3 } : caughtAt(i), DRIFT, true)) set(goesAlone(i) ? 'over' : 'stuck'); }
   else if (what === 'stuck') { const p = [...run.crew].map((id) => zone.players.get(id)).find((q) => q && q.state !== 'dead' && Math.hypot(q.move.x - e.move.x, q.move.z - e.move.z) < REACH_M); if (p) set('over'); }
   else if (what === 'over' && stepTo(zone, e, { x: ACROSS.x + wander(i, 3) * 7, z: ACROSS.z + wander(i, 4) * 7 }, PUSHED, true)) { set('there'); run.done++; }

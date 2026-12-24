@@ -167,7 +167,7 @@ export const FIELD_SOUNDS: Readonly<Record<string, { on: SoundName; off?: SoundN
 
 /** Something a tale asked for, done with. */
 const THING_SOUNDS: Readonly<Record<string, SoundName>> = {
-  seed_sack: 'goods_take', carters_coat: 'crate', supper_pot: 'far_bell', lost_hen: 'hen', wolf_snare: 'snare', fishing_net: 'splat', powder_keg: 'douse', moonpetal: 'petal', egg_sac: 'eggs_burn', stolen_crate: 'crate', restless_grave: 'grave_rest',
+  seed_sack: 'goods_take', carters_coat: 'crate', supper_pot: 'far_bell', heavy_net: 'splat', damp_bracken: 'petal', pay_bag: 'goods_take', lost_hen: 'hen', wolf_snare: 'snare', fishing_net: 'splat', powder_keg: 'douse', moonpetal: 'petal', egg_sac: 'eggs_burn', stolen_crate: 'crate', restless_grave: 'grave_rest',
   supply_crate: 'crate', sheep: 'goods_take', tally_post: 'crate', quest_board: 'goods_take',
 };
 /** By its own name, or by what it looks like. */

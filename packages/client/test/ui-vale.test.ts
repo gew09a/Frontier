@@ -135,7 +135,7 @@ describe('tales in the log', () => {
   });
   it('knows whom and what it still needs', () => {
     expect([...wantedBy(wire('boglings', 'active', [2]), tale('boglings')).foes]).toEqual(['bogling', 'bogling_caller']);
-    expect([...wantedBy(wire('orders', 'active', [0]), tale('orders')).foes]).toEqual(['cutthroat', 'poacher']);
+    expect([...wantedBy(wire('code', 'active', [0]), tale('code')).foes]).toEqual(['levyman', 'levy_bow', 'grole']);
     expect([...wantedBy(wire('eggs', 'active', [0]), tale('eggs')).things]).toEqual(['egg_sac']);
     expect(wantedBy(wire('boglings', 'ready', [10]), tale('boglings')).foes.size).toBe(0);
   });
