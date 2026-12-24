@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BRIARVALE, PEOPLE, PERSON_IDS, VALE_GUARDS, valeHeight } from '@frontier/shared';
 import { smokeEye } from '../render/env/frontier/puffs.ts';
+import { dayClock } from '../render/env/continent/day.ts';
 import { createVale, type ValeEnvironment } from '../render/env/vale/index.ts';
 import { MODELS } from '../render/env/vale/life.ts';
 import { KIT, type KitId } from '../render/env/kit/structures.ts';
@@ -72,6 +73,8 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
     // Dark enemies at 8, 16 and 25 metres: do they stand out?
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => put(u, x + dx * [8, 16, 25][i % 3]! + dz * (i % 3 - 1) * 3, z + dz * [8, 16, 25][i % 3]! - dx * (i % 3 - 1) * 3, yaw + Math.PI));
     if (s.has('tele')) warn(x + dx * 5, z + dz * 5, yaw);
+    // &t=0.95: the hour, as a share of the day; noon if nobody says.
+    dayClock.fixed = num('t', 0.45);
     focus.set(x, y, z);
     // &low=1: as somebody without a proper card sees it; the picture is still drawn at full size.
     env.setDetail?.(s.has('low') ? 0 : 3); env.sun.castShadow = !s.has('low');

@@ -44,6 +44,8 @@ const lampAt = (x: number, z: number): number => { let best = 0; for (const l of
 
 /** How much of that shade is drawn: nothing where there are real shadows. */
 export const DIM = { value: 0 };
+/** What lamps and fires do for the ground: hardly anything by day. */
+export const LAMPLIGHT = { value: 0.5 };
 
 /** Chalk where the quarry was cut. */
 const SOIL = /* glsl */`
@@ -150,7 +152,7 @@ export function* landSteps(): Steps<ValeCover> {
     cols: [44, 40, 44, 44, 40, 44], rows: [44, 40, 44, 44, 40, 44],
     lods: [[1, 95], [2, 230], [4, Infinity]],
     // Dry earth, trodden pale down the middle; chalk by the quarry; and hardly a puddle: it has not rained here since the graves began.
-    paint: { key: 'vale', dry: 0.86, bite: 0.62, kind: 0.8, dim: { map: 'uCoverC', much: DIM }, soil: SOIL, dirt: 'dirt = mix( vec3( 0.290, 0.212, 0.132 ), vec3( 0.505, 0.392, 0.255 ), clamp( n * 0.9 + wide * 0.5 - 0.2, 0.0, 1.0 ) ); dirt = mix( dirt, mix( vec3( 0.330, 0.300, 0.250 ), vec3( 0.520, 0.480, 0.400 ), n ), smoothstep( 0.2, 0.6, vGround.y ) ); dirt *= 1.0 - 0.24 * smoothstep( 1.1, 2.2, road ) * ( 1.0 - settled ); dirt = mix( dirt, col * 0.96, ( 1.0 - smoothstep( 0.10, 0.44, road ) ) * smoothstep( 0.42, 0.62, n ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 0.45, 0.6, grade ) ) * 0.8 );', crag: CRAG, bed: [2.5, 1.35] },
+    paint: { key: 'vale', dry: 0.86, bite: 0.62, kind: 0.8, lamps: LAMPLIGHT, dim: { map: 'uCoverC', much: DIM }, soil: SOIL, dirt: 'dirt = mix( vec3( 0.290, 0.212, 0.132 ), vec3( 0.505, 0.392, 0.255 ), clamp( n * 0.9 + wide * 0.5 - 0.2, 0.0, 1.0 ) ); dirt = mix( dirt, mix( vec3( 0.330, 0.300, 0.250 ), vec3( 0.520, 0.480, 0.400 ), n ), smoothstep( 0.2, 0.6, vGround.y ) ); dirt *= 1.0 - 0.24 * smoothstep( 1.1, 2.2, road ) * ( 1.0 - settled ); dirt = mix( dirt, col * 0.96, ( 1.0 - smoothstep( 0.10, 0.44, road ) ) * smoothstep( 0.42, 0.62, n ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 0.45, 0.6, grade ) ) * 0.8 );', crag: CRAG, bed: [2.5, 1.35] },
   };
 
   // Colour and grass, per corner.

@@ -13,9 +13,9 @@ import { createSky } from '../sky.ts';
 import { createAir } from './air.ts';
 import { DRESSING, LITTER_KINDS, litter } from './dressing.ts';
 import { createValeFoliage } from './foliage.ts';
-import { DIM, landSteps, SHARE, SHARES } from './land.ts';
+import { DIM, LAMPLIGHT, landSteps, SHARE, SHARES } from './land.ts';
 import { lifeSteps } from './life.ts';
-import { createValeMood } from './mood.ts';
+import { createValeMood, hours } from './mood.ts';
 import { hillSteps } from './skyline.ts';
 import { bushes } from './undergrowth.ts';
 import { createWater } from './water.ts';
@@ -109,11 +109,14 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       // Inside the walls almost every tuft would fall on a street: do not submit them.
       foliage.update(x, z, 0.4 + 0.6 * Math.max(0, Math.min(1, (dist(TOWN.x - x, TOWN.z - z) - 14) / 26)));
       puffs.update();
+      // By night smoke is grey against the stars, not a white flag.
+      (puffs.mesh.material as THREE.MeshLambertMaterial).color.setScalar(1 - 0.62 * hours.night);
       life.update(dt, timeSec, x, z);
       sky.position.set(x, 0, z);
       lights.follow(focus);
       weather.update(dt, x, z);
-      air.update(x, z, weather.lamps, mood.fog);
+      LAMPLIGHT.value = 0.45 + 0.8 * hours.gold + 4.2 * hours.night;
+      air.update(x, z, weather.lamps, mood.fog, hours.night);
     },
     dispose() {
       viewFocus.on = false; DIM.value = 0;

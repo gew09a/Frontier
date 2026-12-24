@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { areaReach, quarryDistance, valeGround, type AreaId } from '@frontier/shared';
+import { nightAt, areaReach, quarryDistance, valeGround, type AreaId } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { worldUniforms } from '../../materials/index.ts';
+import { dayClock } from '../continent/day.ts';
 import type { LightRig } from '../lights.ts';
 import { smoothstep } from '../noise.ts';
 
@@ -54,6 +55,18 @@ export function moodShares(x: number, z: number, out: Float32Array): void {
 }
 export const MOOD_COUNT = COUNT;
 
+// ── The hour ────────────────────────────────────────────────────────────────────
+/** What the low sun and the moon make of a country's own colour: towards what, and how far. Something of the country always stays. */
+const HOURS: Readonly<Record<(typeof KEYS)[number], readonly [gold: string, much: number, night: string, all: number]>> = {
+  fog: ['#efbd8c', 0.62, '#36476e', 0.86], mid: ['#e6b296', 0.6, '#2a3a63', 0.92], zenith: ['#6f7dac', 0.55, '#101b3c', 0.95], smoke: ['#a8848c', 0.6, '#1f2a49', 0.92], cloud: ['#ffc690', 0.8, '#4a5885', 0.94], sun: ['#ffb266', 0.75, '#b4caff', 0.95], sky: ['#d3b2c0', 0.45, '#6f8ccc', 0.85], ground: ['#a07a5a', 0.4, '#3c4a62', 0.75],
+};
+const TINTS = Object.fromEntries(KEYS.map((k) => { const [g, a, n, z] = HOURS[k]; return [k, { gold: new THREE.Color(g), much: a, night: new THREE.Color(n), all: z }]; })) as Record<(typeof KEYS)[number], { gold: THREE.Color; much: number; night: THREE.Color; all: number }>;
+/** How low the sun stands, 0..1: a few golden minutes before dusk, and again after dawn. */
+const goldAt = (share: number): number => Math.max(Math.exp(-(((share - 0.795) / 0.05) ** 2)), 0.8 * Math.exp(-(((share - 0.215) / 0.045) ** 2)));
+export interface Hours { night: number; gold: number }
+/** What time it is for the eye. */
+export const hours: Hours = { night: 0, gold: 0 };
+
 export interface ValeMood {
   update(dt: number, x: number, z: number): void;
   /** 0..1, for whatever shines. */
@@ -66,7 +79,7 @@ export function createValeMood(sky: THREE.Mesh, lights: LightRig, mood: Environm
   const color = (key: (typeof KEYS)[number], out: THREE.Color): THREE.Color => {
     out.setRGB(0, 0, 0);
     for (let i = 0; i < COUNT; i++) { const c = live[i]![key], k = now[i]!; out.r += c.r * k; out.g += c.g * k; out.b += c.b * k; }
-    return out;
+    const t = TINTS[key]; return out.lerp(t.gold, hours.gold * (1 - hours.night) * t.much).lerp(t.night, hours.night * t.all);
   };
   const num = (key: (typeof NUMS)[number]): number => { let v = 0; for (let i = 0; i < COUNT; i++) v += live[i]![key] * now[i]!; return v; };
   return {
@@ -75,18 +88,19 @@ export function createValeMood(sky: THREE.Mesh, lights: LightRig, mood: Environm
       if (Math.abs(x - askedX) + Math.abs(z - askedZ) > 1.5) { askedX = x; askedZ = z; moodShares(x, z, want); }
       const k = started ? 1 - Math.exp(-dt * 1.1) : 1;
       started = true;
+      const share = dayClock.now(), dark = hours.night = nightAt(share); hours.gold = goldAt(share);
       for (let i = 0; i < COUNT; i++) now[i]! += (want[i]! - now[i]!) * k;
       color('fog', mood.fog); color('mid', mood.sky);
-      mood.fogNear = num('near'); mood.fogFar = num('far');
+      mood.fogNear = num('near') * (1 - 0.35 * dark); mood.fogFar = num('far') * (1 - 0.25 * dark);
       u.uHorizon!.value.copy(mood.fog); u.uMid!.value.copy(mood.sky); color('zenith', u.uZenith!.value); color('smoke', u.uSmoke!.value);
-      color('sun', lights.sun.color); lights.sun.intensity = num('sunI');
-      color('sky', lights.hemi.color); color('ground', lights.hemi.groundColor); lights.hemi.intensity = num('hemiI');
+      color('sun', lights.sun.color); lights.sun.intensity = num('sunI') * (1 - 0.12 * hours.gold) * (1 - 0.42 * dark);
+      color('sky', lights.hemi.color); color('ground', lights.hemi.groundColor); lights.hemi.intensity = num('hemiI') * (1 - 0.08 * hours.gold) * (1 - 0.44 * dark);
       // No enemy horizon here: that belongs to the frontier.
-      u.uFoe!.value = 0; u.uGloom!.value = num('gloom'); u.uCover!.value = num('cover'); color('cloud', u.uPale!.value); u.uFair!.value = 1;
+      u.uFoe!.value = 0; u.uGloom!.value = num('gloom'); u.uCover!.value = num('cover') * (1 - 0.45 * dark); color('cloud', u.uPale!.value); u.uFair!.value = 1; u.uNight!.value = dark;
       worldUniforms.uFogNorth.value.w = 0;
       // Water shows the sky higher up than one looks oneself, so it is bluer than the haze over it.
       mirror.copy(u.uZenith!.value as THREE.Color).lerp(mood.sky, 0.55);
-      lamps = num('lamps');
+      lamps = num('lamps') * (1 + 0.25 * hours.gold) * (1 - dark) + 1.7 * dark;
     },
   };
 }

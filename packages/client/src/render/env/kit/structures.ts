@@ -9,7 +9,7 @@ import { ashTower, boneTotem, cage, cinderCitadel, darkKeep, emberBrazier, lavaF
 import { gild, metroGate, metroHouse, metroTower, metroWall } from './metropolis.ts';
 import { ruinHouse, ruinWall, rubble } from './ruins.ts';
 import { shards } from './ashen.ts';
-import { boulder } from './nature.ts';
+import { fieldstone } from './biomes/rocks.ts';
 import { AUTUMN, BEECH, HEMLOCK, RUSSET, SICKLY, birch, bush, deadTree, beech, fir, oak, snag, pine, tree, webtree, willow, type Leaves } from './trees.ts';
 import { part, type Prop } from './prop.ts';
 import { barn, dock, fishRack, haystack, lodge, logPile, peltRack, railFence, rowboat, scarecrow } from './vale/country.ts';
@@ -77,7 +77,7 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   ash_tower: one(ashTower, smoke(0, 14.6, 0, 0.9, 0.95)),
   // Wild scatter, modelled at scale 1 with the collider sizes from worldScatter() and valeScatter().
   tree: many(3, (v, d) => tree(6.4, 40 + v * 7, v === 1 ? AUTUMN : undefined, 0.36, d)), pine: many(3, (v, d) => pine(7.6, 60 + v * 5, v === 2 ? SICKLY : undefined, d, v === 2 ? 0.35 : 0.12)),
-  deadtree: many(3, (v, d) => deadTree(5, 80 + v * 3, 0.34, d)), boulder: many(3, (v, d) => (d ? [part(xf(rock(mulberry32(v + 9), 1, { detail: 1, cuts: 7, rough: 0.08, depth: 0.6 }), { s: [1.35, 1.45, 1.35], p: [0, 0.9, 0] }), { c: (f) => (f.ny > 0.6 ? '#6a6a4c' : '#6f685a'), v: 0.05, top: 0.16, fade: [0, 1, 0.6] })] : boulder(1.2, 2.2, 90 + v * 11, 0))),
+  deadtree: many(3, (v, d) => deadTree(5, 80 + v * 3, 0.34, d)), boulder: many(3, (v, d) => fieldstone(v, d ? 1 : 0)),
   bush: many(5, (v, d) => bush(v === 3 ? 0.7 : 1.05, 300 + v * 11, BUSHES[v]!, d)), oak: many(3, oak), beech: many(3, beech), fir: many(3, fir), snag: many(3, snag), birch: many(3, birch), willow: many(3, willow), webtree: many(3, webtree),
   obsidian: many(3, (v, d) => (d ? [part(shard(mulberry32(v + 5), 3.3, 0.6, 4, 0.12), { c: PAL.obsidian, v: 0.1, top: 0.3 })] : shards(3.2, 70 + v * 9, 5, v !== 1))),
 };

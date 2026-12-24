@@ -173,13 +173,14 @@ def bark():
 
 def plaster():
     hand, fine = noise(51, 2, 18, 1.5), noise(52, 20, 220, 0.7)
-    crack = ss(0.955, 0.995, ridges(53, 2, 30, 1.5))
-    gone = ss(0.815, 0.845, noise(54, 2, 40, 1.25))
+    # Cracks run where the wall has moved, not everywhere; and what falls off falls off in one or two big pieces.
+    crack = ss(0.955, 0.995, ridges(53, 2, 30, 1.5)) * ss(0.56, 0.72, noise(56, 1, 5, 1.0))
+    gone = ss(0.850, 0.872, noise(54, 1, 30, 1.75))
     # Where it has fallen off, the wattle shows.
     lath = 0.5 + 0.5 * np.sin(2 * np.pi * (Y * 22 + 0.35 * np.sin(2 * np.pi * X * 4)))
     h = lift((0.72 + 0.3 * hand + 0.10 * fine - 0.35 * crack) * (1 - gone) + gone * (0.12 + 0.22 * lath))
     stain = ss(0.45, 0.85, noise(55, 1, 60, 1.0, 1.0, 5.0))
-    c = rgb(0.90 + 0.16 * hand + 0.10 * fine, 1.02, 1.0, 0.95) * (1 - 0.30 * stain[..., None] * np.array([0.8, 1.0, 1.25])) * (1 - 0.4 * crack[..., None])
+    c = rgb(0.90 + 0.16 * hand + 0.10 * fine, 1.02, 1.0, 0.95) * (1 - 0.20 * stain[..., None] * np.array([0.8, 1.0, 1.25])) * (1 - 0.32 * crack[..., None])
     return lerp(c, rgb(0.34 + 0.24 * lath + 0.1 * fine, 1.12, 0.96, 0.78), gone[..., None]), h
 
 
