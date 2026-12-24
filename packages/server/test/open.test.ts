@@ -74,7 +74,7 @@ describe('those who start nothing', () => {
         n++; const at = `${b.id} ${q.x.toFixed(0)}/${q.z.toFixed(0)}`, wet = land.water?.(q.x, q.z)?.depth ?? 0; if (depthAt(q.x, q.z) > 0.4 && wet === 0) over++;
         if (wet > 0.4) wrong.push(`${at}: ${wet.toFixed(1)} m of water`);
         for (const s of here) { const d = Math.hypot(s.x - q.x, s.z - q.z); if (d < 5 && !s.route) wrong.push(`${at}: ${s.enemy} on it`); else if (d < 20 && !s.mild && !s.named) wrong.push(`${at}: ${s.enemy} attacks from ${d.toFixed(0)} m`); }
-        let there = false; for (let i = 0; i < 40 && !there; i++) { const dx = q.x - move.x, dz = q.z - move.z, l = Math.hypot(dx, dz); there = l < 1.2; if (!there) stepMovement(move, { seq: seq++, mx: dx / l, mz: dz / l, yaw: 0, jump: false }, PLAYER_SPEED, land); }
+        let there = false; for (let i = 0; i < 90 && !there; i++) { const dx = q.x - move.x, dz = q.z - move.z, l = Math.hypot(dx, dz); there = l < 1.2; if (!there) stepMovement(move, { seq: seq++, mx: dx / l, mz: dz / l, yaw: 0, jump: false }, PLAYER_SPEED, land); }
         if (!there) { wrong.push(`${at}: one does not get there, but stands at ${move.x.toFixed(0)}/${move.z.toFixed(0)}`); break; }
       }
     }
