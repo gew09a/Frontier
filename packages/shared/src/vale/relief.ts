@@ -1,5 +1,6 @@
 import { createHeightfield } from '../heightfield.ts';
 import { FOOTPRINTS } from '../frontier/layout.ts';
+import { BROOK_DEEP, brookAt } from './brook.ts';
 import { VALE_STRUCTURES } from './built.ts';
 import { valeDecks } from './decks.ts';
 import { AREAS, BARROWS, QUARRY, VALE_BOUNDS, VALE_CELL, WATER_Y, barrowReach, galleryDistance, keepDistance, lakeAt, onRamp, quarryDistance, smooth, townDistance, valeRoadDistance, valeRoadLevel } from './terrain.ts';
@@ -56,7 +57,7 @@ const SITES: readonly (readonly [x: number, z: number, r: number, soft: number, 
   // Where the north road's village was: a shelf on either side, a little above the road.
   [-18, 26, 11, 12, 9], [18, 22, 11, 12, 9], [18, -10, 9, 10, 10.2], [-20, -8, 9, 10, 10.4], [34, -44, 8, 10, 14.6],
   [96, -170, 31, 18, 32], [106, -195, 9, 8, 35], [232, -178, 42, 28, 37], [-174, 60, 13, 12, 17], [-150, 72, 10, 12, 14.4], [-178, -55, 15, 11, 17.6], [284, 140, 18, 16, 16.2], [196, -150, 9, 10, 35.4], [-222, -168, 19, 10, 10], [-146, -118, 14, 14, 10.4], [43, -187, 11, 10, 32],
-  [AREAS.tithepost.x + 2, AREAS.tithepost.z, 29, 14, 23.4], [AREAS.lookout.x + 4, AREAS.lookout.z, 20, 11, 32.4], [168, -96, 8, 9, 31.4], [AREAS.wagonroad.x, AREAS.wagonroad.z, 27, 14, 45], [AREAS.highfold.x, AREAS.highfold.z, 20, 14, 25.6], [-56, -76, 8, 10, 26.4], [-238, 262, 20, 16, 6.4], [-256, 150, 14, 14, 14], [-8, 256, 20, 16, 12], [54, 270, 16, 18, 13.4], [4, -196, 8, 9, 40.4], [-42, -182, 9, 9, 34.6],
+  [AREAS.tithepost.x + 2, AREAS.tithepost.z, 29, 14, 23.4], [AREAS.lookout.x + 4, AREAS.lookout.z, 20, 11, 32.4], [168, -96, 8, 9, 31.4], [AREAS.wagonroad.x, AREAS.wagonroad.z, 27, 14, 45], [AREAS.highfold.x, AREAS.highfold.z, 20, 14, 25.6], [-56, -76, 8, 10, 26.4], [-238, 262, 21, 15, 3.1], [-256, 150, 14, 14, 14], [-8, 256, 20, 16, 12], [54, 270, 16, 18, 13.4], [4, -196, 8, 9, 40.4], [-42, -182, 9, 9, 34.6],
 ];
 /** How much further than its least a site reaches in one direction: up to half as far again, and no two alike. */
 const sprawl = (angle: number, seed: number): number => 1.22 + 0.13 * Math.sin(angle * 2 + seed * 1.9) + 0.09 * Math.sin(angle * 3 - seed * 2.7);
@@ -89,6 +90,9 @@ function padsOf(): Pad[] {
   return pads = out;
 }
 
+/** The far shore, bay after bay: how much further back the cliffs stand there, in shares of the lake. Between the bays they come down to the shingle. */
+const strip = (x: number, z: number): number => (x < 262 ? 0 : (0.02 + 0.17 * (0.5 + 0.5 * Math.sin(z * 0.157 - 1.563)) ** 0.8) * smooth(262, 274, x) * smooth(4, 16, z) * (1 - smooth(104, 114, z)));
+
 function rawHeight(x: number, z: number): number {
   const pin = pinned(x, z), crag = pin[2]!;
   let h = pin[0]! + hills(x, z) * pin[1]!;
@@ -103,6 +107,11 @@ function rawHeight(x: number, z: number): number {
     const r = least * sprawl(Math.atan2(dx, dz), i + 1);
     h = mix(s[4], h, smooth(r, r + soft, Math.sqrt(d2)));
   }
+  // Fell's terraces: three steps in the hillside, each with a wall before it (built.ts), and a slope one can walk up where the wall leaves off.
+  if (Math.abs(x + 260) < 42 && z > 146 && z < 208) {
+    const t = z - 146 + 0.0055 * (x + 260) ** 2, up = (edge: number): number => 1.5 * smooth(edge - 1.3, edge + 1.3, t);
+    h = mix(h, 14 + up(13) + up(25.8) + up(38), (1 - smooth(25, 40, Math.abs(x + 262))) * smooth(5, 11, t) * (1 - smooth(45, 60, t)));
+  }
   if (Math.abs(x) < 95 && Math.abs(z - 120) < 95) h = mix(8, h, smooth(6, 26, townDistance(x, z)));
 
   // The land rises all around: the vale is a vale. The east road leaves through a gap.
@@ -113,7 +122,7 @@ function rawHeight(x: number, z: number): number {
   const l = lakeAt(x, z);
   if (l < 1.75) {
     // The foot of the bluffs runs in and out: spurs that reach for the water, and gullies between them.
-    const tall = smooth(9, 18, h), foot = 1.12 + tall * (0.07 + 0.15 * Math.sin(x * 0.10 + 0.9) * Math.cos(z * 0.085 - 0.4) + 0.08 * Math.sin((x - z) * 0.19 + 1.6));
+    const tall = smooth(9, 18, h), foot = 1.12 + tall * (0.07 + 0.15 * Math.sin(x * 0.10 + 0.9) * Math.cos(z * 0.085 - 0.4) + 0.08 * Math.sin((x - z) * 0.19 + 1.6)) + strip(x, z);
     h = mix(WATER_Y + 0.55, h, smooth(foot - 0.04, foot + 0.38 - 0.13 * tall, l));
   }
   if (l > 1.1 && l < 2) {
@@ -150,6 +159,14 @@ function rawHeight(x: number, z: number): number {
     // The mound stops at the walls of the door that leads into it: in there one walks on the level.
     const s = Math.sin(b.turn), c = Math.cos(b.turn), dx = x - b.x - s * (b.long - 2), dz = z - b.z - c * (b.long - 2), beside = Math.max(Math.abs(dx * c - dz * s) - 4.4, Math.abs(dx * s + dz * c) - 5.2);
     h += 2.6 * (1 - smooth(0.3, 1.3, d)) * smooth(0, 2.4, beside); }
+  // Last of all the Lark, which has had longer than anybody to make its bed: level at the bottom, and banks that are gentle on one side and steep on the other.
+  const b = brookAt(x, z);
+  if (b.d < 24) {
+    // Where the land beside it lies lower than the water, it has built itself a bank, except in the lake.
+    const rim = b.y + 0.3; if (h < rim && b.d < 9 && l > 1.02) h = mix(h, mix(rim, h, smooth(4.8, 9, b.d)), smooth(1.02, 1.16, l));
+    const bed = b.y - BROOK_DEEP, cut = h - bed, wide = 2.2 + Math.max(3.4, cut * (1.25 + 0.4 * Math.sin(x * 0.11 + z * 0.05) + 0.2 * Math.sin(z * 0.23 - x * 0.07)));
+    if (cut > 0) h = mix(bed, h, smooth(1.7, wide, b.d)); else if (b.d < 7) h = mix(bed, h, smooth(1.7, 7, b.d));
+  }
   return h;
 }
 /** The floor of the quarry. */

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, roomOf, townDistance, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
+import { brookAt, FOOTPRINTS, KEEP, TOWN, VALE_BOUNDS as B, VALE_CELL, VALE_FIELD, VALE_ROADS, VALE_STRUCTURES, WATER_Y, lakeAt, plotAt, roomOf, townDistance, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, type ScatterKind, type StructureKind, type ValeGround } from '@frontier/shared';
 import { tone as hex } from '../../materials/index.ts';
 import type { Steps } from '../../../steps.ts';
 import type { GroundData } from '../frontier/ground.ts';
@@ -38,7 +38,10 @@ const CROWNS: Readonly<Partial<Record<ScatterKind, number>>> = { oak: 0.42, moss
 export const RIPE = 0.62, STUBBLE = 0.82;
 
 /** Fires and lamps that light the ground, and how far. */
-const GLOW: Readonly<Partial<Record<StructureKind, number>>> = { candle_cluster: 7.5, campfire: 7, ember_brazier: 6.5, lamp_post: 6.5, burrow_hut: 4 };
+const GLOW: Readonly<Partial<Record<StructureKind, number>>> = { clamp: 6, drawn_clamp: 4, pay_wagon: 7, pit_gate: 6, candle_boats: 5, watch_kettle: 5, carpet_roof: 6, candle_cluster: 7.5, campfire: 7, ember_brazier: 6.5, lamp_post: 6.5, burrow_hut: 4 };
+/** Where coal has been made, drawn, loaded and dropped: ground that will be black for a hundred years. */
+const SOOT: Readonly<Partial<Record<StructureKind, number>>> = { clamp: 13.5, drawn_clamp: 11, coal_sacks: 6, burnt_house: 11, burnt_frame: 9, burnt_barn: 13, chimney_stack: 6 };
+const COALED = VALE_STRUCTURES.filter((s) => s.kind in SOOT).map((s) => ({ x: s.x, z: s.z, r: SOOT[s.kind]! * s.s })).concat([{ x: 240, z: 188, r: 18 }, { x: 253, z: 201, r: 13 }]);
 const LAMPS = VALE_STRUCTURES.filter((s) => s.kind in GLOW).map((s) => ({ x: s.x, z: s.z, r: GLOW[s.kind]! }));
 const lampAt = (x: number, z: number): number => { let best = 0; for (const l of LAMPS) { const d = Math.hypot(x - l.x, z - l.z) / l.r; if (d < 1) best = Math.max(best, (1 - d) * (1 - d * 0.4)); } return best; };
 
@@ -51,7 +54,8 @@ export const LAMPLIGHT = { value: 0.5 };
 const SOIL = /* glsl */`
   float chalk = smoothstep( 0.30, 0.62, vGround.y + ( n - 0.5 ) * 0.5 );
   if ( chalk > 0.0 ) {
-    Surf cut = surfFlat( SURF_STONE, wp, 1.5 );
+    Surf cut;
+    if ( bank ) cut = surfRound( SURF_STONE, vWorld, side, 1.5 ); else cut = surfFlat( SURF_STONE, wp, 1.5 );
     float k = surfEdge( s, cut, chalk, 0.2 );
     col = mix( col, mix( vec3( 0.185, 0.170, 0.142 ), vec3( 0.330, 0.308, 0.262 ), wide ), k * 0.94 ); s = surfOver( s, cut, chalk, 0.2 ); gloss = mix( gloss, 0.3, k );
   }
@@ -62,11 +66,12 @@ const CRAG = /* glsl */`
     float lay = vWorld.y * 0.85 + vWorld.x * 0.030 - vWorld.z * 0.018 + ( n - 0.5 ) * 0.9 + wide * 1.6, bed = fract( lay ), dice = fract( sin( floor( lay ) * 43.7 ) * 917.3 );
     rock = mix( vec3( 0.215, 0.188, 0.158 ), vec3( 0.420, 0.368, 0.292 ), dice ) * ( 0.55 + 0.45 * smoothstep( 0.0, 0.22, bed ) ) * ( 0.8 + 0.45 * n );
     // Rain has run down it since before there were people: ribs standing out, and dark clefts between them.
-    vec2 face = vec2( ( wp.x + wp.y ) * 0.021 + ( wp.x - wp.y ) * 0.013, vWorld.y * 0.010 );
-    float rib = texture( uSurfTint, vec3( face, float( SURF_EARTH ) ) ).a * 0.6 + texture( uSurfTint, vec3( face * vec2( 3.1, 1.7 ) + 0.4, float( SURF_STONE ) ) ).a * 0.4;
-    rock *= mix( 1.0, 0.42 + 1.05 * smoothstep( 0.25, 0.75, rib ), smoothstep( 0.72, 0.45, vUp.y ) );
+    // Measured along the face, whichever way it looks, and without the finest lines: those would run down a slope like hair.
+    vec2 face = vec2( ( abs( side.x ) > abs( side.z ) ? vWorld.z + vWorld.x * 0.3 : vWorld.x + vWorld.z * 0.3 ) * 0.034, vWorld.y * 0.012 );
+    float rib = texture( uSurfTint, vec3( face, float( SURF_EARTH ) ), 1.6 ).a * 0.6 + texture( uSurfTint, vec3( face * vec2( 3.1, 1.7 ) + 0.4, float( SURF_STONE ) ), 1.6 ).a * 0.4;
+    rock *= mix( 1.0, 0.42 + 1.05 * smoothstep( 0.25, 0.75, rib ), smoothstep( 0.62, 0.35, vUp.y ) );
     // Close by it is broken stone, not a smear: chips and cracks at the size of a hand, seen from whichever side it faces.
-    vec2 chip = abs( vUp.x ) > abs( vUp.z ) ? vec2( vWorld.z, vWorld.y * 1.15 ) : vec2( vWorld.x, vWorld.y * 1.15 );
+    vec2 chip = abs( side.x ) > abs( side.z ) ? vec2( vWorld.z, vWorld.y * 1.15 ) : vec2( vWorld.x, vWorld.y * 1.15 );
     float grit = texture( uSurfTint, vec3( chip * 0.42, float( SURF_STONE ) ) ).a * 0.62 + texture( uSurfTint, vec3( chip * 1.3 + 0.31, float( SURF_EARTH ) ) ).a * 0.38;
     rock *= 0.55 + 0.9 * grit;
     // Moss on whatever leans back far enough to hold it.
@@ -134,23 +139,25 @@ export function* landSteps(): Steps<ValeCover> {
     }
     // Broken ground, each in a hand of three or four: what died, what grows on it, what lies over both. Drifts of ten to thirty paces, with edges.
     const m1 = noise2(x * 0.075 + 51, z * 0.075 - 17), m2 = noise2(x * 0.031 - 40, z * 0.031 + 63);
-    if (at[WEB]! > 0.01) out.lerp(hex(m1 > 0.7 ? (n2 > 0.5 ? '#a4a9b0' : '#93979f') : m2 > 0.60 ? (n2 > 0.5 ? '#6f7a58' : '#5d6a50') : m1 < 0.36 ? (n2 > 0.55 ? '#5a4a48' : '#4b4048') : n2 > 0.62 ? '#8c8078' : '#7b7c86'), smoothstep(0.15, 0.75, at[WEB]! + (n - 0.5) * 0.35) * 0.94);
+    if (at[WEB]! > 0.01) out.lerp(hex(m1 > 0.74 ? (n2 > 0.56 ? '#8f8d86' : '#6f6a62') : m2 > 0.60 ? (n2 > 0.5 ? '#5f6a42' : '#4d5a3a') : m1 < 0.36 ? (n2 > 0.55 ? '#4f3d34' : '#3f3330') : n2 > 0.62 ? '#6d5a48' : '#594c42'), smoothstep(0.15, 0.75, at[WEB]! + (n - 0.5) * 0.35) * 0.94);
     if (at[GRAVE]! > 0.01) out.lerp(hex(m1 > 0.66 ? '#7c654c' : m2 > 0.58 ? (n2 > 0.55 ? '#bba86c' : '#a99c64') : m1 < 0.36 ? '#66744a' : n > 0.55 ? '#98a07c' : n2 > 0.6 ? '#857a5e' : '#86906a'), smoothstep(0.15, 0.7, at[GRAVE]! + (n2 - 0.5) * 0.3) * 0.88);
     if (at[BLIGHT]! > 0.01) out.lerp(hex(m1 > 0.67 ? '#aea3a6' : m2 > 0.6 ? (n2 > 0.5 ? '#7d4f50' : '#6a4650') : m1 < 0.36 ? '#4a4152' : n > 0.52 ? '#8c8592' : '#706878'), smoothstep(0.1, 0.6, at[BLIGHT]! + (n - 0.5) * 0.4) * 0.92);
     if (at[STONE]! > 0.01) out.lerp(hex(n2 > 0.5 ? '#c8bea8' : '#aba08a'), smoothstep(0.2, 0.7, at[STONE]! + (n2 - 0.5) * 0.4) * 0.85);
     if (at[SHORE]! > 0.01) {
-      const y = valeHeight(x, z);
+      const lark = brookAt(x, z), y = valeHeight(x, z) - (lark.d < 9 ? lark.y : 0);
       tmp2.copy(hex(n2 > 0.5 ? '#b8ad8e' : '#a49876')).lerp(hex('#7a7058'), smoothstep(0.3, 0.02, y) * 0.75);
       if (y < WATER_Y) tmp2.lerp(hex('#4a5a50'), smoothstep(0, -0.7, y)).lerp(hex('#24383c'), smoothstep(-0.6, -2.6, y));
       out.lerp(tmp2, smoothstep(0.3, 0.75, at[SHORE]! + (n2 - 0.5) * 0.35));
     }
+    let soot = 0; for (const c of COALED) { const dx = x - c.x, dz = z - c.z; if (dx > -22 && dx < 22 && dz > -22 && dz < 22) soot = Math.max(soot, 1 - smoothstep(0.5, 1, (Math.hypot(dx, dz) + (n2 - 0.5) * 7) / c.r)); }
+    if (soot > 0) out.lerp(hex(n2 > 0.55 ? '#4a423c' : '#352f2c'), soot * 0.88);
     out.multiplyScalar(1 - 0.2 * roofAt(x, z));
   };
   const lamps = new Float32Array(COLS * ROWS);
   for (const l of LAMPS) for (let r = Math.floor((l.z - 8 - B.minZ) / VALE_CELL); r <= (l.z + 8 - B.minZ) / VALE_CELL; r++) for (let q = Math.floor((l.x - 8 - B.minX) / VALE_CELL); q <= (l.x + 8 - B.minX) / VALE_CELL; q++) lamps[r * COLS + q] = lampAt(B.minX + q * VALE_CELL, B.minZ + r * VALE_CELL);
   const land: Land = {
     field: VALE_FIELD, tone,
-    bare: (x, z, steep, out) => { look(x, z, at); out.lerp(hex(at[BLIGHT]! > 0.4 ? '#372d3a' : at[WEB]! > 0.4 ? '#30313f' : at[STONE]! > 0.2 ? '#968c79' : at[PINE]! + at[HEATH]! > 0.5 ? '#6b6a66' : '#7a6b54'), smoothstep(0.045, 0.16, steep) * 0.75); },
+    bare: (x, z, steep, out) => { look(x, z, at); out.lerp(hex(at[BLIGHT]! > 0.4 ? '#372d3a' : at[WEB]! > 0.4 ? '#3a3533' : at[STONE]! > 0.2 ? '#968c79' : at[PINE]! + at[HEATH]! > 0.5 ? '#6b6a66' : '#7a6b54'), smoothstep(0.045, 0.16, steep) * 0.75); },
     extra: (x, z, out, o) => {
       const i = Math.round((z - B.minZ) / VALE_CELL) * COLS + Math.round((x - B.minX) / VALE_CELL), k = i * N;
       out[o] = Math.max(share[k + BLIGHT]!, share[k + WEB]! * 0.8, share[k + GRAVE]! * 0.45); out[o + 1] = share[k + STONE]!; out[o + 2] = lamps[i]!;
@@ -158,14 +165,14 @@ export function* landSteps(): Steps<ValeCover> {
     cols: [44, 40, 44, 44, 40, 44], rows: [44, 40, 44, 44, 40, 44],
     lods: [[1, 95], [2, 230], [4, Infinity]],
     // Dry earth, trodden pale down the middle; chalk by the quarry; and hardly a puddle: it has not rained here since the graves began.
-    paint: { key: 'vale', dry: 0.86, bite: 0.62, kind: 0.8, lamps: LAMPLIGHT, dim: { map: 'uCoverC', much: DIM }, soil: SOIL, dirt: 'dirt = mix( vec3( 0.290, 0.212, 0.132 ), vec3( 0.505, 0.392, 0.255 ), clamp( n * 0.9 + wide * 0.5 - 0.2, 0.0, 1.0 ) ); dirt = mix( dirt, mix( vec3( 0.330, 0.300, 0.250 ), vec3( 0.520, 0.480, 0.400 ), n ), smoothstep( 0.2, 0.6, vGround.y ) ); dirt *= 1.0 - 0.24 * smoothstep( 1.1, 2.2, road ) * ( 1.0 - settled ); dirt = mix( dirt, col * 0.96, ( 1.0 - smoothstep( 0.10, 0.44, road ) ) * smoothstep( 0.42, 0.62, n ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 0.45, 0.6, grade ) ) * 0.8 );', crag: CRAG, bed: [2.5, 1.35] },
+    paint: { key: 'vale', dry: 0.86, bite: 0.62, kind: 0.8, lamps: LAMPLIGHT, dim: { map: 'uCoverC', much: DIM }, soil: SOIL, dirt: 'dirt = mix( vec3( 0.290, 0.212, 0.132 ), vec3( 0.505, 0.392, 0.255 ), clamp( n * 0.9 + wide * 0.5 - 0.2, 0.0, 1.0 ) ); dirt = mix( dirt, mix( vec3( 0.330, 0.300, 0.250 ), vec3( 0.520, 0.480, 0.400 ), n ), smoothstep( 0.2, 0.6, vGround.y ) ); dirt *= 1.0 - 0.24 * smoothstep( 1.1, 2.2, road ) * ( 1.0 - settled ); dirt = mix( dirt, col * 0.96, ( 1.0 - smoothstep( 0.10, 0.44, road ) ) * smoothstep( 0.42, 0.62, n ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 0.45, 0.6, grade ) ) * 0.8 ); dirt *= mix( 0.26, 1.0, smoothstep( 0.030, 0.085, dot( diffuseColor.rgb, vec3( 0.333 ) ) ) );', crag: CRAG, bed: [2.5, 1.35] },
   };
 
   // Colour and grass, per corner.
   const c = new THREE.Color(), rgba = new Uint8Array(COLS * ROWS * 4), coverA = new Uint8Array(COLS * ROWS * 4), coverB = new Uint8Array(COLS * ROWS * 4), coverC = new Uint8Array(COLS * ROWS * 4);
   for (let r = 0; r < ROWS; r++) {
     for (let q = 0; q < COLS; q++) {
-      const x = B.minX + q * VALE_CELL, z = B.minZ + r * VALE_CELL, i = (r * COLS + q) * 4, o = (r * COLS + q) * N, s = (k: number) => share[o + k]!, y = data[r * COLS + q]!, p = plotAt(x, z), holds = 1 - smoothstep(0.75, 1.05, valeSlope(x, z));
+      const x = B.minX + q * VALE_CELL, z = B.minZ + r * VALE_CELL, i = (r * COLS + q) * 4, o = (r * COLS + q) * N, s = (k: number) => share[o + k]!, y = data[r * COLS + q]!, p = plotAt(x, z), holds = brookAt(x, z).d < 3 ? 0 : 1 - smoothstep(0.75, 1.05, valeSlope(x, z));
       tone(x, z, c);
       c.convertLinearToSRGB();
       rgba[i] = c.r * 255; rgba[i + 1] = c.g * 255; rgba[i + 2] = c.b * 255;
@@ -217,7 +224,7 @@ function* maskSteps(): Steps<{ data: Uint8Array; w: number; h: number }> {
       // Nobody walks everywhere. Grass comes back where the ways do not go, and here and there somebody once laid stones.
       const way = valeRoadDistance(x, z), green = y.r < 8 ? 0 : smoothstep(0.50, 0.62, noise2(x * 0.17 + 11, z * 0.17 + 5) * 0.75 + noise2(x * 0.5, z * 0.5) * 0.25) * smoothstep(1.2, 3.6, way), laid = y.r < 8 ? 0 : smoothstep(0.55, 0.64, noise2(x * 0.13 - 23, z * 0.13 + 31) * 0.8 + noise2(x * 0.6, z * 0.6) * 0.2);
       m[i + 1] = Math.max(m[i + 1]!, 255 * smoothstep(3, -2.5, out + ragged(x, z) * Math.min(1, y.r / 11)) * (1 - 0.92 * green));
-      if (out < 4) m[i + 3] = Math.max(m[i + 3]!, 255 * (y.grade + (0.72 - y.grade) * laid * (y.grade < 0.72 ? 1 : 0)));
+      if (out < 4) m[i + 3] = Math.max(m[i + 3]!, 255 * (y.grade + (0.72 - y.grade) * laid * (y.grade < 0.72 && y.grade > 0.05 ? 1 : 0)));
     });
     yield 0.88;
   }

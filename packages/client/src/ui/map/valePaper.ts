@@ -4,7 +4,7 @@ import { drawBuildings } from './buildings.ts';
 import { smoothLoop } from './contour.ts';
 import { smooth } from './geometry.ts';
 import { GLYPHS, rose, scaleBar, tornSheet } from './paper.ts';
-import { isKeptFree, peaks, PLATES, toVale, VALE_H, VALE_W, valeRoads, washOf, type Wash } from './valeGeometry.ts';
+import { isKeptFree, peaks, PLATES, toVale, VALE_H, VALE_W, valeBrook, valeRoads, washOf, type Wash } from './valeGeometry.ts';
 
 const LAND = '#b5a474';
 const WASHES: readonly (readonly [Wash, string])[] = [['forest', '#8b8d5c'], ['pine', '#6f7a63'], ['heath', '#a2867f'], ['farm', '#bd9d56'], ['grave', '#918b78'], ['web', '#7c7180'], ['blight', '#75676a']];
@@ -42,6 +42,7 @@ function quarry(): string {
   return `<path d="${grown(10)}" fill="#93826a"/><path d="${grown(0)}" fill="#6d5d50"/><path fill="none" stroke="#3b2618" stroke-width="1.400" stroke-linecap="round" d="${ticks}"/>`;
 }
 
+const brook = (): string => { const d = smooth([...valeBrook]); return [[INK, 7.4, 1], ['#5e8389', 5, 1], ['#a8bdb4', 1, 0.6]].map(([c, w, o]) => `<path fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}" d="${d}"/>`).join(''); };
 const roads = (): string => valeRoads.map((r) => { const d = smooth(r.points); return `<path fill="none" stroke="#4a3022" stroke-width="${r.half * 2 + 1.600}" stroke-linecap="round" d="${d}"/><path fill="none" stroke="#cdb88a" stroke-width="${r.half * 2 - 1}" stroke-linecap="round" d="${d}"/>`; }).join('');
 
 const mountains = (): string => `<g stroke="#4d3a2c" stroke-width=".9" stroke-linejoin="round" opacity=".9">${peaks().map((p) => `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${p.s.toFixed(2)})"><path fill="#a3926f" d="M-15 5L-7 -7L-2 -14L3 5z"/><path fill="#77674f" d="M-2 -14L4 -8L14 5H3z"/><path fill="none" d="M2 -7L5 1M6 -4L9 3"/></g>`).join('')}</g>`;
@@ -77,7 +78,7 @@ export function valePaper(plain = false): string {
   const known = plain ? made.plain : made.full;
   if (known) return known;
   const open = `<svg xmlns="http://www.w3.org/2000/svg" width="${VALE_W}" height="${VALE_H}" viewBox="0 0 ${VALE_W} ${VALE_H}">`;
-  const land = `<path fill="${LAND}" d="M0 0H${VALE_W}V${VALE_H}H0z"/>${washes(plain)}${lake()}${quarry()}${roads()}`, built = drawBuildings(VALE_STRUCTURES, toVale);
+  const land = `<path fill="${LAND}" d="M0 0H${VALE_W}V${VALE_H}H0z"/>${washes(plain)}${brook()}${lake()}${quarry()}${roads()}`, built = drawBuildings(VALE_STRUCTURES, toVale);
   if (plain) return made.plain = dataUri(`${open}${land}${mounds()}${built}</svg>`);
   const s = tornSheet(VALE_W, VALE_H);
   return made.full = dataUri(`${open}<clipPath id="s"><path d="${s}"/></clipPath><g clip-path="url(#s)">${land}${mounds()}${mountains()}${trees()}${built}${plates()}${rose(PLATES[0].x, PLATES[0].y)}${scaleBar(PLATES[1].x - 50, PLATES[1].y + 4)}`

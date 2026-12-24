@@ -8,6 +8,7 @@ import { valeLand, valeSlope } from './relief.ts';
 import { valeDecks } from './decks.ts';
 import { roomColliders, roomOf } from './rooms.ts';
 import { openViews } from './views.ts';
+import { brookAt } from './brook.ts';
 import { AREAS, DEEP, LAKE, QUARRY, VALE_BOUNDS, VALE_ROADS, galleryDistance, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
 /** What grows in Briarvale between the things people have put there (built.ts), and what one bumps into. */
@@ -33,10 +34,10 @@ type Mix = readonly (readonly [ScatterKind, number])[];
 /** What grows where, as odds that add up to one. */
 const MIXES: Readonly<Record<'web' | 'grave' | 'blight' | 'shore' | 'stone' | 'forest' | 'pine' | 'heath' | 'farm' | 'meadow', Mix>> = {
   forest: [['beech', 0.37], ['oak', 0.23], ['chestnut', 0.11], ['mossoak', 0.09], ['birch', 0.08], ['tree', 0.04], ['log', 0.03], ['stump', 0.02], ['boulder', 0.03]],
-  pine: [['fir', 0.46], ['spruce', 0.19], ['larch', 0.12], ['pine', 0.05], ['birch', 0.04], ['snag', 0.03], ['stump', 0.02], ['log', 0.02], ['tor', 0.02], ['boulder', 0.05]],
-  heath: [['boulder', 0.26], ['tor', 0.14], ['menhir', 0.03], ['fir', 0.18], ['rowan', 0.17], ['birch', 0.13], ['snag', 0.06], ['pine', 0.03]], web: [['webtree', 0.62], ['fir', 0.12], ['snag', 0.14], ['deadtree', 0.03], ['log', 0.05], ['stump', 0.04]],
-  grave: [['snag', 0.46], ['deadtree', 0.16], ['tor', 0.08], ['menhir', 0.06], ['stump', 0.06], ['boulder', 0.18]], blight: [['snag', 0.42], ['burnttree', 0.22], ['deadtree', 0.14], ['tor', 0.08], ['boulder', 0.14]], shore: [['willow', 0.48], ['birch', 0.22], ['log', 0.1], ['boulder', 0.2]],
-  stone: [['boulder', 0.8], ['tor', 0.2]], farm: [['poplar', 0.55], ['oak', 0.25], ['fieldelm', 0.2]], meadow: [['oak', 0.2], ['fieldelm', 0.18], ['chestnut', 0.16], ['poplar', 0.12], ['beech', 0.08], ['birch', 0.12], ['log', 0.03], ['stump', 0.03], ['boulder', 0.08]],
+  pine: [['fir', 0.46], ['spruce', 0.19], ['larch', 0.12], ['pine', 0.05], ['birch', 0.04], ['snag', 0.03], ['stump', 0.02], ['log', 0.025], ['tor', 0.005], ['boulder', 0.06]],
+  heath: [['boulder', 0.2], ['tor', 0.05], ['menhir', 0.04], ['fir', 0.2], ['rowan', 0.2], ['birch', 0.18], ['snag', 0.08], ['pine', 0.05]], web: [['webtree', 0.62], ['fir', 0.12], ['snag', 0.14], ['deadtree', 0.03], ['log', 0.05], ['stump', 0.04]],
+  grave: [['snag', 0.46], ['deadtree', 0.2], ['tor', 0.04], ['menhir', 0.06], ['stump', 0.06], ['boulder', 0.18]], blight: [['snag', 0.42], ['burnttree', 0.22], ['deadtree', 0.18], ['tor', 0.04], ['boulder', 0.14]], shore: [['willow', 0.48], ['birch', 0.22], ['log', 0.1], ['boulder', 0.2]],
+  stone: [['boulder', 0.92], ['tor', 0.08]], farm: [['poplar', 0.55], ['oak', 0.25], ['fieldelm', 0.2]], meadow: [['oak', 0.2], ['fieldelm', 0.18], ['chestnut', 0.16], ['poplar', 0.12], ['beech', 0.08], ['birch', 0.12], ['log', 0.03], ['stump', 0.03], ['boulder', 0.08]],
 };
 function countryAt(g: ValeGround, lake: number): keyof typeof MIXES {
   if (g.web > 0.45) return 'web';
@@ -69,7 +70,7 @@ export function valeScatter(): readonly ScatterProp[] {
     const x = b.minX + 3 + r() * (b.maxX - b.minX - 6), z = b.minZ + 3 + r() * (b.maxZ - b.minZ - 6), roll = r(), size = r();
     let pick = r();
     const way = valeRoadDistance(x, z), lake = lakeAt(x, z);
-    if (way < 2.4 || lake < 1.04 || quarryDistance(x, z) < QUARRY.rim + 4 || galleryDistance(x, z) < 5 || keepDistance(x, z) < 2 || townDistance(x, z) < 6) continue;
+    if (way < 2.4 || lake < 1.04 || brookAt(x, z).d < 4.6 || quarryDistance(x, z) < QUARRY.rim + 4 || galleryDistance(x, z) < 5 || keepDistance(x, z) < 2 || townDistance(x, z) < 6) continue;
     const g = valeGround(x, z);
     // Woods stand dense, the moor and the meadows in clumps, fields and graves almost bare. A road through a wood keeps a verge.
     const clump = 0.5 + 0.5 * Math.sin(x * 0.047 + 2.2) * Math.cos(z * 0.043 - 0.7), hall = hallAt(x, z);

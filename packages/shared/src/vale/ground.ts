@@ -1,3 +1,4 @@
+import { brookAt } from './brook.ts';
 import { valeHeight } from './relief.ts';
 import { AREAS, VALE_BOUNDS, areaReach, galleryDistance, keepDistance, lakeAt, quarryDistance, smooth, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
@@ -31,6 +32,9 @@ function farmAt(x: number, z: number): number {
 /** Height at which the low country ends and the upland begins. In the far north nothing but firs would grow in a hollow either. */
 const TREELINE = [14.5, 21] as const;
 
+/** Sand and gravel lie where the Lark reaches in spring; the banks above that are bank. */
+function lark(x: number, z: number, wobble: number): number { const { d, y } = brookAt(x, z); return d > 7.5 ? 0 : (1 - smooth(3.6, 6.4, d + wobble * 0.08)) * (1 - smooth(0.7, 1.7, valeHeight(x, z) - y)); }
+
 export function valeGround(x: number, z: number): ValeGround {
   const wobble = Math.sin(x * 0.07 + 1.3) * 5 + Math.sin(z * 0.061 - x * 0.023) * 6;
   const within = (id: AreaId, soft: number) => { const { r } = AREAS[id]; return 1 - smooth(r - soft, r + soft * 0.5, areaReach(id, x, z) * r + wobble); };
@@ -42,7 +46,9 @@ export function valeGround(x: number, z: number): ValeGround {
   const free = (1 - web) * (1 - grave) * (1 - blight) * (1 - stone) * (1 - smooth(0.55, 0.95, farm));
   // Glades: rare in the old woods, wide on the upland, none along the edge of the world.
   const rim = 1 - smooth(18, 58, edge + wobble), deep = Math.max(rim, south);
-  const wood = Math.max(deep, 1 - smooth(0.66, 0.84, d)) * smooth(4, 15, town + wobble * 0.5), moor = smooth(0.40, 0.60, d) * (1 - rim);
+  // Bees and apples want the sun, and sheep want to see who is coming.
+  const sunny = Math.max(within('hives', 14), within('orchard', 18)), bare = within('highfold', 16);
+  const wood = Math.max(deep, 1 - smooth(0.66, 0.84, d)) * smooth(4, 15, town + wobble * 0.5) * (1 - 0.92 * sunny), moor = Math.max(smooth(0.40, 0.60, d) * (1 - rim), 0.9 * bare);
   return {
     town: 1 - smooth(-5, 1, town),
     road: 1 - smooth(-0.6, 1.4, way),
@@ -50,6 +56,6 @@ export function valeGround(x: number, z: number): ValeGround {
     forest: free * (1 - high) * wood,
     pine: free * high * (1 - moor),
     heath: free * high * moor,
-    shore: 1 - smooth(1.02, 1.32, lakeAt(x, z)),
+    shore: Math.max(1 - smooth(1.02, 1.32, lakeAt(x, z)), lark(x, z, wobble)),
   };
 }

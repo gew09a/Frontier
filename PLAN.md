@@ -121,7 +121,9 @@ What follows is planned in `docs/BIG_WORLD.md`: a continent of 10 by 10 km to le
 **Plan and measures:** `docs/VALE_POLISH.md`
 - [x] Enemies everywhere in all sixteen countries, on the roads too
 - [x] Briarvale: larger places, daylight, views, creatures that do something
-- [ ] Every place built out; day and evening; rare creatures; set pieces; the first hour at the right pace
-- [ ] Larger places in the other countries
+- [x] Day, evening and night; rare creatures; set pieces; a town one can enter, with people who live by the hour
+- [ ] Every place of Briarvale at 8 of 10 or better (lowest now 6.6); the first hour: level 8 by 55 minutes, 3 deaths, 12 % reading, for all three classes
+- [x] Towns of all countries: enterable, each with a look of its own, inhabited
+- [ ] Hollowdown as the second finished zone, then the other countries' places
 
 What comes long after this, and what must not be built in its way: `docs/VISION.md`.

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { LAKE, WATER_Y, lakeAt, mulberry32 } from '@frontier/shared';
+import { BROOK, LAKE, WATER_Y, lakeAt, mulberry32 } from '@frontier/shared';
 import { join, loft, xf, type Poly } from '../../materials/geo/index.ts';
 import { createWorldMaterial, toonWorldMaterial } from '../../materials/index.ts';
 import { part, propGeometry } from '../kit/prop.ts';
@@ -26,13 +26,27 @@ export function waterGeometry(): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry(), n = pos.length / 3, up = new Float32Array(n * 3), white = new Float32Array(n * 3).fill(1);
   for (let i = 0; i < n; i++) up[i * 3 + 1] = 1;
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3)); g.setAttribute('color', new THREE.BufferAttribute(white, 3)); g.setAttribute('aFx', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('aFlow', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   g.setIndex(idx);
   g.computeBoundingSphere();
   return g;
 }
+/** The Lark: a ribbon along its bed, wider than the water, so that the banks cut its edge and not a ruler. aFlow: metres along it, metres across, how steep it runs. */
+export function brookGeometry(): THREE.BufferGeometry {
+  const pos: number[] = [], flow: number[] = [], idx: number[] = [], cols = [-4.7, -2.4, 0, 2.4, 4.7]; let s = 0;
+  BROOK.forEach((p, i) => {
+    const a = BROOK[Math.max(0, i - 1)]!, b = BROOK[Math.min(BROOK.length - 1, i + 1)]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1, dx = (b.x - a.x) / l, dz = (b.z - a.z) / l; if (i) s += Math.hypot(p.x - BROOK[i - 1]!.x, p.z - BROOK[i - 1]!.z);
+    for (const c of cols) { pos.push(p.x - dz * c, p.y, p.z + dx * c); flow.push(s, c, 0.02 + Math.max(0, (a.y - b.y) / l)); }
+    if (i) for (let k = 0; k + 1 < cols.length; k++) { const q = (i - 1) * cols.length + k, e = q + cols.length; idx.push(q, q + 1, e, q + 1, e + 1, e); }
+  });
+  const g = new THREE.BufferGeometry(), n = pos.length / 3, up = new Float32Array(n * 3); for (let i = 0; i < n; i++) up[i * 3 + 1] = 1;
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(up, 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); g.setAttribute('aFx', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('aFlow', new THREE.Float32BufferAttribute(flow, 3));
+  g.setIndex(idx); g.computeBoundingSphere(); return g;
+}
 
 const PARS = /* glsl */`
 varying vec3 vWater;
+varying vec3 vFlow;
 uniform float uTime;
 uniform sampler2D uHeight;
 uniform vec4 uRect;
@@ -51,7 +65,7 @@ const PAINT = /* glsl */`
 #include <color_fragment>
 {
   vec2 p = vWater.xz;
-  float dist = vViewPosition.z, depth = -hgt( p );
+  float dist = vViewPosition.z, depth = vWater.y - hgt( p );
   // Bands follow the bottom, with an edge that wanders a little.
   float wob = sin( p.x * 0.55 + uTime * 0.35 ) * sin( p.y * 0.47 - uTime * 0.27 ) * 0.16, d = depth + wob;
   vec3 col = mix( vec3( 0.110, 0.150, 0.125 ), vec3( 0.050, 0.090, 0.090 ), smoothstep( 0.42, 0.52, d ) );
@@ -60,23 +74,36 @@ const PAINT = /* glsl */`
   float close = 1.0 - smoothstep( 30.0, 75.0, dist );
   // Wind on it: long low ripples, stretched across, sliding over one another.
   vec2 w1 = vec2( p.x * 0.55 + uTime * 0.16, p.y * 2.1 - uTime * 0.10 ), w2 = vec2( p.x * 0.9 - uTime * 0.12, p.y * 3.3 + uTime * 0.18 );
+  // The Lark runs: long streaks that go down it, faster where it is steep.
+  bool runs = vFlow.z > 0.0;
+  if ( runs ) { float pace = 0.55 + 9.0 * vFlow.z; w1 = vec2( vFlow.x * 0.95 - uTime * pace, vFlow.y * 2.2 ); w2 = vec2( vFlow.x * 2.1 - uTime * pace * 1.6, vFlow.y * 3.7 + 4.0 ); }
   float ripple = wave( w1 ) * 0.6 + wave( w2 ) * 0.4, gust = wave( p * 0.07 + uTime * 0.03 );
-  float crest = smoothstep( 0.60, 0.74, ripple ) * smoothstep( 0.35, 0.7, gust ) * close;
+  float crest = smoothstep( 0.60, 0.74, ripple ) * ( runs ? 0.7 : smoothstep( 0.35, 0.7, gust ) ) * close;
   col = mix( col, uSkyTint * 0.62, crest * 0.34 );
   // The sky lies on it the flatter one looks.
   vec3 toEye = normalize( vViewPosition );
   float graze = 1.0 - clamp( dot( toEye, normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ), 0.0, 1.0 );
-  float sky = smoothstep( 0.45, 0.95, graze + ( ripple - 0.5 ) * 0.16 ) * 0.8;
+  float sky = smoothstep( 0.45, 0.95, graze + ( ripple - 0.5 ) * 0.16 ) * ( runs ? 0.8 - 3.0 * min( vFlow.z, 0.12 ) : 0.8 );
   col = mix( col, uSkyTint, sky * 0.86 );
-  // Foam: a solid lip at the waterline and a second line that breathes out from it.
-  float lap = 0.5 + 0.5 * sin( uTime * 0.8 + p.x * 0.21 + p.y * 0.17 ), rag = ( wave( p * 2.4 ) - 0.5 ) * 0.09 + 0.03 * sin( p.x * 2.3 + p.y * 1.7 + uTime );
-  float lip = 1.0 - smoothstep( 0.075, 0.095, depth + rag - 0.03 * lap );
-  float out_ = 0.16 + 0.16 * lap, second = smoothstep( out_ - 0.035, out_ - 0.02, depth + rag ) * ( 1.0 - smoothstep( out_ + 0.01, out_ + 0.03, depth + rag ) ) * ( 1.0 - lap * 0.75 );
-  float foam = max( lip, second * close );
+  // Foam: how far it is to dry land, in metres, not how deep it is; on a flat shore an ankle's depth would be a white sheet.
+  float lap = 0.5 + 0.5 * sin( uTime * 0.8 + p.x * 0.21 + p.y * 0.17 ), shore = 9.0, foam = 0.0;
+  if ( depth < 0.8 ) {
+    vec2 rise = vec2( hgt( p + vec2( 1.25, 0.0 ) ) - hgt( p - vec2( 1.25, 0.0 ) ), hgt( p + vec2( 0.0, 1.25 ) ) - hgt( p - vec2( 0.0, 1.25 ) ) ) / 2.5;
+    shore = depth / max( length( rise ), 0.05 );
+    float lace = wave( p * 3.1 + uTime * 0.10 ) * 0.6 + wave( p * 7.3 - uTime * 0.13 ) * 0.4, run = 0.75 + 0.55 * lap;
+    // A thin lip that is torn, and a second line that comes in, thins out and is gone.
+    float lip = ( 1.0 - smoothstep( 0.05, 0.34 + 0.1 * lap, shore + ( lace - 0.5 ) * 0.5 ) ) * ( 0.45 + 0.55 * smoothstep( 0.34, 0.56, lace ) );
+    float second = ( 1.0 - smoothstep( 0.05, 0.17, abs( shore + ( lace - 0.5 ) * 0.7 - run ) ) ) * smoothstep( 0.40, 0.58, lace ) * ( 1.0 - lap * 0.7 ) * close;
+    foam = max( lip, second );
+  }
+  // White over the stones wherever it drops.
+  if ( runs ) foam = max( foam, 0.8 * smoothstep( 0.72 - 1.1 * vFlow.z, 0.84 - 0.8 * vFlow.z, ripple ) * smoothstep( 0.04, 0.12, vFlow.z ) );
   col = mix( col, vec3( 0.50, 0.53, 0.50 ), foam * 0.6 );
   diffuseColor.rgb = col;
-  diffuseColor.a = max( mix( mix( 0.62, 0.86, smoothstep( 0.3, 1.0, depth ) ), 0.97, smoothstep( 1.0, 2.2, depth ) ), foam );
-  diffuseColor.a = max( diffuseColor.a, sky );
+  // An ankle deep one sees the bottom, and hardly any sky.
+  float shallow = smoothstep( 0.0, 0.34, depth );
+  diffuseColor.a = max( mix( mix( 0.18, 0.62, shallow ), mix( 0.86, 0.97, smoothstep( 1.0, 2.2, depth ) ), smoothstep( 0.3, 1.0, depth ) ), foam * 0.85 );
+  diffuseColor.a = max( diffuseColor.a, sky * mix( 0.2, 1.0, shallow ) );
 }
 `;
 
@@ -89,7 +116,7 @@ export function createWater(cover: ValeCover): Water {
     key: 'water', surfaced: false,
     patch: (s) => {
       s.uniforms.uHeight = cover.uniforms.uHeight; s.uniforms.uRect = cover.uniforms.uRect; s.uniforms.uSkyTint = { value: sky };
-      s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vWater;\nvoid main() {').replace('#include <project_vertex>', 'transformed.y += 0.035 * sin( uTime * 0.7 + position.x * 0.16 ) * sin( uTime * 0.53 + position.z * 0.19 );\n#include <project_vertex>\nvWater = position;');
+      s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec3 aFlow;\nvarying vec3 vFlow;\nvarying vec3 vWater;\nvoid main() {').replace('#include <project_vertex>', 'transformed.y += 0.035 * sin( uTime * 0.7 + position.x * 0.16 ) * sin( uTime * 0.53 + position.z * 0.19 );\n#include <project_vertex>\nvWater = position; vFlow = aFlow;');
       s.fragmentShader = s.fragmentShader.replace('void main() {', `${PARS}\nvoid main() {`).replace('#include <color_fragment>', PAINT);
     },
   });
@@ -99,11 +126,12 @@ export function createWater(cover: ValeCover): Water {
   sheet.name = 'water'; sheet.receiveShadow = true; sheet.matrixAutoUpdate = false;
   // Before smoke and mist, which hang over it.
   sheet.renderOrder = -1;
-  object.add(sheet);
+  const lark = new THREE.Mesh(brookGeometry(), mat); lark.name = 'lark'; lark.receiveShadow = true; lark.matrixAutoUpdate = false; lark.renderOrder = -1;
+  object.add(sheet, lark);
 
   const pads = lilyPads();
   object.add(pads);
-  return { object, sky, dispose() { sheet.geometry.dispose(); mat.dispose(); pads.geometry.dispose(); pads.dispose(); } };
+  return { object, sky, dispose() { sheet.geometry.dispose(); lark.geometry.dispose(); mat.dispose(); pads.geometry.dispose(); pads.dispose(); } };
 }
 
 /** Rafts of lily pads in the shallows, one in four in flower. */

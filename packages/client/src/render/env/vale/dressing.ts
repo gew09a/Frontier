@@ -1,4 +1,4 @@
-import { GALLERY, LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, plotAt, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
+import { BRIDGES, BROOK, brookAt, GALLERY, LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, plotAt, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
 import { signOf } from '../kit/signs.ts';
 import type { KitId } from '../kit/structures.ts';
 import { RIPE, SHARE, SHARES, STUBBLE, type ValeCover } from './land.ts';
@@ -33,11 +33,21 @@ export const DRESSING: readonly Dressing[] = [
   ...hang('planter', [[-5.6, -23.9, 0, 0], [-5.6, -27, 1, 1], [5.65, -30, 2, 2], [5.65, -24.2, 0, 0], [-5.6, -35.7, 0, 2], [5.65, -33, 0, 1], [-3.9, 23.6, 0, 0], [3.9, 23.6, 0, 1], [-36.6, 5.4, 0, 1]]),
   ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0], [-18.82, -3.9, -E, 0], [-18.82, 3.9, -E, 1], [-15.98, 3.9, E, 0], [28.6, 12.6, 0, 1]].slice(0, 8) as [number, number, number, number][]),
   // The first gallery of the Candlepit, and what it leads to.
-  ...tunnel(), ...track([[-256.6, 21], [-247, 27.6], [-236, 35.6], [-218, 41.6]]), ...track([[-236, 35.6], [-238, 22], [-240.6, 6], [-243, -9]]), { kind: 'gallery_vault', x: GALLERY.chamber.x, z: GALLERY.chamber.z, yaw: 0, s: 1 },
+  ...tunnel(), ...track([[-150, 68.2], [-163, 60.8], [-175, 55], [-188.5, 49.7], [-202, 45.4], [-218, 41.6]]), ...track([[-256.6, 21], [-247, 27.6], [-236, 35.6], [-218, 41.6]]), ...track([[-236, 35.6], [-238, 22], [-240.6, 6], [-243, -9]]), { kind: 'gallery_vault', x: GALLERY.chamber.x, z: GALLERY.chamber.z, yaw: 0, s: 1 },
+  ...alongTheLark(),
   { kind: 'tree_lights', x: -141.6, z: 196, yaw: 1, s: 0.9 },
   // Beside the drowned spire, where its church is.
   { kind: 'drowned_nave', x: 224, z: 20, yaw: 0.38, s: 1.25, look: 0 },
 ];
+/** Stones in the water and at its edge, reeds where it is slow, a trunk that came down with it: in hands of three, never in a row, and none under a bridge. */
+function alongTheLark(): Dressing[] {
+  const r = mulberry32(5150), out: Dressing[] = [];
+  for (let i = 4; i < BROOK.length - 3; i += 3 + Math.floor(r() * 5)) {
+    const p = BROOK[i]!, q = BROOK[i + 1]!, l = Math.hypot(q.x - p.x, q.z - p.z) || 1, slow = (p.y - q.y) / l < 0.035, side = r() < 0.5 ? -1 : 1; if (BRIDGES.some((b) => Math.hypot(b.x - p.x, b.z - p.z) < 6.5)) continue;
+    for (let k = 0, n = 1 + Math.floor(r() * 3); k < n; k++) { const roll = r(), a = side * (roll < 0.3 ? r() * 1.4 : 1.9 + r() * 1.3), on = (r() - 0.5) * 3; out.push({ kind: roll < 0.3 ? 'mossstones' : roll < 0.62 ? (slow ? 'papyrus' : 'stones') : roll < 0.92 ? 'stones' : 'driftwood', x: p.x - ((q.z - p.z) / l) * a + ((q.x - p.x) / l) * on, z: p.z + ((q.x - p.x) / l) * a + ((q.z - p.z) / l) * on, yaw: r() * 6.283, s: 0.6 + r() * 0.7, look: Math.floor(r() * 97) }); }
+  }
+  return out;
+}
 /** A frame every three paces, from daylight to the chamber, and down the drift as far as it goes. */
 function tunnel(): Dressing[] {
   const out: Dressing[] = [], { way, chamber: c, drift } = GALLERY;
@@ -67,14 +77,21 @@ const HEAPS: Readonly<Record<'forest' | 'pine' | 'heath' | 'web' | 'grave' | 'bl
 };
 /** Paces from one thing to the next: no stretch of ground is only ground for longer than that. */
 const PACE = 9.5;
+/** Which hand a point lies in, twenty paces across and not square, and two dice that everybody in it shares: what grows there, and how thinly. */
+function drift(x: number, z: number): [number, number] {
+  const a = Math.floor((x + 8 * Math.sin(z * 0.11 + 1) + 4 * Math.sin(z * 0.31)) / 23), b = Math.floor((z + 8 * Math.sin(x * 0.09 - 2) + 4 * Math.sin(x * 0.27)) / 23), h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453, k = Math.sin(a * 269.5 + b * 183.3) * 24634.6345;
+  return [h - Math.floor(h), k - Math.floor(k)];
+}
 export function litter(cover: ValeCover): Dressing[] {
   const r = mulberry32(60607), out: Dressing[] = [], share = new Float32Array(SHARES), taken = new Set<number>(), key = (x: number, z: number): number => Math.floor((x - B.minX) / 4) * 1000 + Math.floor((z - B.minZ) / 4);
   for (const t of valeScatter()) taken.add(key(t.x, t.z));
   const solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind]; return { x: s.x, z: s.z, r: (f.k === 'circle' ? f.r : f.k === 'none' ? 1.5 : Math.hypot(f.hx, f.hz)) * s.s + 1 }; });
   for (let z = B.minZ + 6; z < B.maxZ - 6; z += PACE) for (let x0 = B.minX + 6; x0 < B.maxX - 6; x0 += PACE) {
-    const x = x0 + (r() - 0.5) * PACE * 0.9, zz = z + (r() - 0.5) * PACE * 0.9, roll = r(), size = r(), yaw = r() * 6.283, skip = r(); let pick = r();
+    const x = x0 + (r() - 0.5) * PACE * 0.9, zz = z + (r() - 0.5) * PACE * 0.9, roll = r(), size = r(), yaw = r() * 6.283, own = drift(x, zz), lone = r(), skip = lone + 0.34 * (own[1] - 0.5); let pick = r();
+    // Not one of everything everywhere: here the ferns have it, there a field of stones, there nothing at all for twenty paces.
+    if (pick > 0.22) pick = own[0]; else pick /= 0.22;
     cover.shares(x, zz, share); const g = (k: keyof typeof SHARE): number => share[SHARE[k]]!;
-    if (skip < 0.22 || (g('farm') > 0.4 && valeSlope(x, zz) < 0.32) || valeRoadDistance(x, zz) < 1.4 || townDistance(x, zz) < 4 || valeSlope(x, zz) > 0.9 || lakeAt(x, zz) < 1 || (quarryDistance(x, zz) < 12 && roll < 0.5) || taken.has(key(x, zz)) || solid.some((s) => Math.abs(s.x - x) < s.r && Math.abs(s.z - zz) < s.r)) continue;
+    if (skip < 0.22 || (g('farm') > 0.4 && valeSlope(x, zz) < 0.32) || valeRoadDistance(x, zz) < 1.4 || townDistance(x, zz) < 4 || valeSlope(x, zz) > 0.9 || lakeAt(x, zz) < 1 || brookAt(x, zz).d < 2.7 || (quarryDistance(x, zz) < 12 && roll < 0.5) || taken.has(key(x, zz)) || solid.some((s) => Math.abs(s.x - x) < s.r && Math.abs(s.z - zz) < s.r)) continue;
     const land = (['web', 'blight', 'grave', 'stone', 'shore', 'forest', 'pine', 'heath'] as const).reduce<keyof typeof HEAPS>((a, k) => (g(k) > (a === 'meadow' ? 0.34 : g(a as 'web')) ? k : a), 'meadow'), heap = HEAPS[land];
     let kind = heap[0]![0]; for (const [k, odds] of heap) { if (pick < odds) { kind = k; break; } pick -= odds; }
     out.push({ kind, x, z: zz, yaw, s: 0.75 + size * 0.7, look: Math.floor(roll * 97) });

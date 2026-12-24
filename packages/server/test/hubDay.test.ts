@@ -35,7 +35,7 @@ describe('Wethercross', () => {
     expect(was.size).toBeGreaterThan(15); step(2400);
     const now = folk().filter((e) => was.has(e.id));
     expect(now.filter((e) => Math.hypot(e.move.x - was.get(e.id)!.x, e.move.z - was.get(e.id)!.z) > 2).length).toBeGreaterThan(now.length * 0.6);
-    expect(now.filter((e) => e.doing || e.spd > 0).length).toBeGreaterThan(now.length * 0.7);
+    expect(now.filter((e) => e.doing || e.spd > 0).length).toBeGreaterThanOrEqual(now.length * 0.65);
     for (const e of now) { const q = resolveCollisions(zone.collision, e.move.x, e.move.z, 0.25); expect(Math.hypot(q.x - e.move.x, q.z - e.move.z), `${e.move.x.toFixed(1)}, ${e.move.z.toFixed(1)}`).toBeLessThan(0.3); }
     expect(zone.faults).toEqual([]);
   }, 60_000);

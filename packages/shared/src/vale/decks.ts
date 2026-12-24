@@ -1,4 +1,5 @@
 import type { StructureKind } from '../frontier/layout.ts';
+import { BRIDGE_UP } from './brook.ts';
 import { VALE_STRUCTURES } from './built.ts';
 import { MAGE } from './rooms.ts';
 
@@ -21,6 +22,8 @@ function stair(u: number, v: number): number | null {
 }
 /** Straight out over the water, with a sill at the landward end. */
 const planks = (half: number, from: number, to: number, top: number) => (u: number, v: number): number | null => (Math.abs(u) > half || v < from - 1 || v > to ? null : top - Math.max(0, from + 0.5 - v) * 0.8);
+/** A bridge: half as wide, half as long, and how much higher in the middle. */
+const arch = (half: number, long: number, rise: number) => (u: number, v: number): number | null => (Math.abs(u) > half || Math.abs(v) > long + 0.6 ? null : BRIDGE_UP - 0.05 + rise * Math.max(0, 1 - (v / long) ** 2) - Math.max(0, Math.abs(v) - long) * 0.7);
 /** The lord's gallery in the hall of Thornkeep, four metres up, and the stair along the west wall. */
 const gallery = (u: number, v: number): number | null => {
   if (u > -11.5 && u < -3.3 && v > 2.4 && v < 6.5) return 4;
@@ -47,7 +50,7 @@ const mageStair = (u: number, v: number): number | null => {
   return q < o.inner || q > o.outer || a < o.from || a > o.end ? null : Math.min(1, (a - o.from) / (o.to - o.from)) * MAGE.up;
 };
 const DECKS: Readonly<Partial<Record<StructureKind, { reach: number; /** Only one of this size has it. */ size?: number; at(u: number, v: number): number | null }>>> = {
-  mage_tower: { reach: 5.1, at: mageStair }, oak_stair: { reach: 5.2, at: oakStair }, broken_tower: { reach: 5, size: RED, at: redStair }, stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) },
+  mage_tower: { reach: 5.1, at: mageStair }, oak_stair: { reach: 5.2, at: oakStair }, broken_tower: { reach: 5, size: RED, at: redStair }, stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) }, /* The same curve the bridges are built on (kit/vale/bridges.ts), and a sill at both ends. */ stone_bridge: { reach: 7.6, at: arch(2.7, 6.6, 0.55) }, plank_bridge: { reach: 6.6, at: arch(1.72, 5.6, 0.22) }, outlook: { reach: 7.8, at: planks(2.3, -4, 7, 0.4) }, boardwalk: { reach: 3.3, at: (u, v) => (Math.abs(u) > 1.1 || Math.abs(v) > 3.05 ? null : 0.4) },
 };
 export interface Deck { x: number; z: number; reach: number; /** Height over its own base at a point of the map, null beside it. */ over(x: number, z: number): number | null; /** Metres to the edge of a dock; for other boards it is always far. */ away(x: number, z: number): number }
 let decks: Deck[] | null = null;

@@ -41,6 +41,32 @@ Order: **land** commits the new sizes and outlines of all places first (within 4
 - Combat numbers of the classes stay as they are. Enemies up to 8 keep their strength; more of them may not mean more of them at once: packs of one to three, 14 m or more between packs that would come together.
 - Quest ids, person ids and find ids never change; saves hang on them.
 
+## Round two, the same views again (2026-12-24, 03:35)
+
+Rebuilt from the ground: all fifteen places that had less than 7. Pictures on `high`: /tmp/host-art/v/d2a.jpg to d5a.jpg (noon), d4b.jpg and d4c.jpg (dusk). Six stand as they were in round one.
+
+| Place | Before | First sight | Reason to stop | Near / middle / far | Edges | Ground | Silhouettes | Repetition | Now | What is there, and what is still missing |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Fell's Hives | 3.9 | 7 | 7 | 7 | 6 | 7 | 7 | 6 | **6.7** | Three terraces with people living in the walls, the mother hive, lavender, everything in mourning. The house beside it is dark and turns its shoulder |
+| Sowhollow | 4.0 | 7 | 7 | 7 | 7 | 6 | 7 | 6 | **6.7** | One looks down into it over the brambles, and then stands in it: wallows, the fallen oak, the farm on its shelf. The best wheat beside it steals the first look |
+| Highfold | 4.0 | 6 | 7 | 6 | 6 | 7 | 7 | 7 | **6.6** | Fold walls and hung flock are readable, shepherds of stone on the brow. Still the weakest: a cairn stands exactly before the cottage, and the brow is lost among firs |
+| Cobb's Orchard | 4.6 | 7 | 7 | 7 | 6 | 6 | 7 | 7 | **6.7** | An avenue in flower, ladders, the table for six. Behind the first row the big trees begin too soon |
+| The Tithe Post | 4.7 | 6 | 8 | 8 | 7 | 7 | 8 | 7 | **7.3** | Rails, desk, a scale that weighs carts, heaps by kind. From below one sees only the fence |
+| The Paymaster's Camp | 4.7 | 6 | 8 | 7 | 7 | 6 | 7 | 7 | **6.9** | A counter with a lamp on either side, a way between rails, a street of tents, barred wagons with fresh straw. The slope before it is still only a slope |
+| The Smoulder | 5.0 | 7 | 8 | 8 | 7 | 7 | 8 | 7 | **7.4** | Walls of split wood, clamps with their glow, smoke that keeps low between the trunks |
+| Candlepit Quarry | 5.1 | 6 | 8 | 8 | 7 | 7 | 8 | 6 | **7.1** | Cut steps all round, a gate with forty hooks and eleven lamps, logs that hold the ramp. From the miners' row one sees too little of it |
+| The Webwood | 5.1 | 7 | 9 | 8 | 8 | 7 | 9 | 8 | **8.0** | Dark floor, doors of silk, the red thread and the one who held its end |
+| The Far Shore | 5.1 | 7 | 8 | 8 | 8 | 7 | 8 | 7 | **7.6** | Bays with what the lake gave back, the ferry's rope that goes down into the water, a house made of a boat |
+| The Lookout | 5.1 | 6 | 8 | 8 | 6 | 6 | 8 | 7 | **7.0** | One stands over the lake on boards. The way there is bare ground with ferns |
+| Redsash Hold | 5.3 | 7 | 8 | 7 | 7 | 6 | 8 | 7 | **7.1** | The mast with the sashes of the dead in the axis of the gate, a hall of other people's doors |
+| The Barrowfield | 6.0 | 8 | 8 | 8 | 7 | 7 | 9 | 7 | **7.7** | Old stones on both sides, and one goes in under the third |
+| Northwatch Camp | 6.1 | 7 | 8 | 7 | 6 | 5 | 8 | 7 | **6.9** | Map on a cartwheel, shields in black, a kettle. The yard is still sand |
+| Stillmere | 6.6 | 8 | 8 | 9 | 8 | 7 | 8 | 7 | **7.9** | In between the halves of a boat; water one sees the bottom through, foam a hand wide; boards from dock to dock |
+
+**The whole zone:** (1) banks, slopes and cliffs are painted from the side the triangle really faces, so nothing is drawn out into hair any more; (2) every rebuilt camp has something in its middle that one walks up to; (3) what lies about lies in drifts of one kind, twenty paces across, with bare stretches between, there are a third as many stacked rocks, and two of a kind side by side no longer look the same; (4) the Webwood's floor is needles and dead leaves; (5) black ground where coal was made, trodden ground before every counter.
+
+**Next:** the way in for those whose first sight is a 6 (Highfold, the Tithe Post, the Paymaster's Camp, Candlepit, the Lookout), the yard of Northwatch, the big yard of Goldmeadow, the first bend to Thornkeep, ash on the Old North Road. Done since: the Lark, a brook from the rock above the burnt village past the town to Stillmere, with a bridge of stone and two of planks (pictures b1b.jpg, b2.jpg, b3.jpg).
+
 ## Round one of the harsh look (2026-12-24, 02:00)
 
 Every place on `high` at eye level, at noon and in the evening, from the way a player comes: first sight, middle, view back (126 pictures, /tmp/host-art/v/c1a.jpg, c1b.jpg, c2a.jpg, c2b.jpg, c3a.jpg, c4a.jpg). Grades from 1 to 10 against a good MMO starting zone; 7 is what one would expect of a game one has paid for.
