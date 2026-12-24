@@ -9,7 +9,7 @@ import { PAINTED } from '../../materials/look.ts';
 import { SURFACES } from '../../materials/surfaces.ts';
 import { FEET_GLSL } from '../feet.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
-import { blossoms, clover, cobbles, fallen, fern as softFern, rank, sward, weed } from '../kit/sward.ts';
+import { blossoms, clover, cobbles, fallen, fern as softFern, rank, shrub, sward, weed } from '../kit/sward.ts';
 import { SHARE, SHARES, type ValeCover } from './land.ts';
 
 /** What grows underfoot, by area. Each kind only exists where its own country is; elsewhere it is not even submitted. */
@@ -102,6 +102,13 @@ vec3 turfOf( vec2 p, vec3 soil, float worn ) {
   return mix( g, g * vec3( 1.14, 1.04, 0.84 ), worn * 0.8 );
 }
 float shadeAt( float off ) { off = max( off, 0.0 ); return 1.0 - 0.34 * exp( - off * 4.2 ) - 0.18 * exp( - off * 1.1 ); }
+/** What grows round a trunk or a rock moves closer to it, up to so many metres off. Back comes how gladly it grows there: more below it than above, where roots show and rain runs. Nothing: there is no trunk. */
+float ring( inout vec2 p, float reach ) {
+  vec3 f = feetAt( p ); if ( f.y < 0.3 || f.x > 3.2 ) return 0.0;
+  vec2 g = vec2( feetAt( p + vec2( 0.5, 0.0 ) ).x - feetAt( p - vec2( 0.5, 0.0 ) ).x, feetAt( p + vec2( 0.0, 0.5 ) ).x - feetAt( p - vec2( 0.0, 0.5 ) ).x ); g /= max( length( g ), 0.05 );
+  p -= g * ( f.x - reach * ( 0.04 + 0.96 * clamp( f.x / 3.2, 0.0, 1.0 ) ) );
+  return 1.0 + clamp( ( hgt( p - g * 0.6 ) - hgt( p + g * 0.9 ) ) * 1.1, -0.45, 0.75 );
+}
 /** Whatever would stand within two paces of a wall or a trunk stands at its foot instead. */
 void gather( inout vec2 p, float near ) {
   float d = feetAt( p ).x; if ( d > 1.9 ) return;
@@ -156,6 +163,23 @@ const LUSH: CoverKind[] = [
     name: 'footgrass', prop: sward(23, 9, 0.40, 0.017, 0.17, 0.6, 3), count: 2000, tile: 46, scale: [0.6, 1.4], anywhere: true, thin: true, grass: true,
     live: `${A} gather( b, 0.06 + 0.26 * r * r ); ${SPOT} alive = step( abs( foot.x - 0.2 ), 0.24 ) * step( h1( b + 1.0 ), 0.95 - 0.55 * wayShare( road, n ) ) * step( foot.z, 0.3 ) * step( 0.36, n1( b * 0.45 + 5.0 ) + 0.25 * gc.a ) * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) ) * ( 0.7 + 0.5 * n1( b * 0.7 ) );`,
     tint: `${GREEN} vColor.rgb = color.rgb * mix( g, vec3( 0.150, 0.175, 0.070 ), 0.55 * smoothstep( 0.2, 0.7, worn ) ) * ( 1.10 + 0.3 * h1( b ) );`,
+  },
+  {
+    // Round every trunk, stump and rock, thicker below it than above: grass that nobody can mow there.
+    name: 'ringgrass', prop: rank(31, 0.52), count: 1700, tile: 44, scale: [0.6, 1.3], anywhere: true, thin: true, grass: true,
+    live: `${A} float glad = ring( b, 1.5 ); ${SPOT} alive = step( h1( b + 1.0 ), glad * ( 0.42 + 0.55 * n1( b * 0.30 + 15.0 ) ) ) * step( worn, 0.42 ) * step( 0.03, foot.x ) * step( 0.02, gc.a ) * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) ) * ( 0.65 + 0.4 * glad );`,
+    tint: `${GREEN} vColor.rgb = color.rgb * g * ( 1.06 + 0.30 * h1( b ) );`,
+  },
+  {
+    // Ferns in the shade of a wood, brambles and seedlings everywhere else.
+    name: 'ringfern', prop: softFern(23, 6, 0.55), count: 700, tile: 44, scale: [0.6, 1.25], anywhere: true, thin: true,
+    live: `${A} float glad = ring( b, 1.7 ); ${SPOT} alive = step( h1( b + 4.0 ), glad * max( ca.g, 0.8 * cc.r ) * ( 0.35 + 0.8 * n1( b * 0.22 + 35.0 ) ) ) * step( worn, 0.35 ) * step( 0.05, foot.x ) * ( 0.7 + 0.35 * glad );`,
+    tint: 'vColor.rgb = color.rgb * mix( vec3( 0.130, 0.205, 0.068 ), vec3( 0.265, 0.300, 0.095 ), h1( b ) ) * shadeAt( foot.x );',
+  },
+  {
+    name: 'ringbush', prop: shrub(3), count: 620, tile: 48, scale: [0.65, 1.7], anywhere: true, thin: true,
+    live: `${A} float glad = ring( b, 1.25 ); ${SPOT} alive = step( h1( b + 7.0 ), glad * 0.85 * smoothstep( 0.34, 0.62, n1( b * 0.27 + 55.0 ) ) * ( 1.0 - 0.8 * cc.g ) ) * step( worn, 0.30 ) * step( 0.08, foot.x ) * step( 0.02, gc.a ) * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) ) * ( 0.65 + 0.4 * glad );`,
+    tint: 'float q = n1( b * 0.15 + 3.0 ); vec3 bush = mix( vec3( 0.125, 0.180, 0.060 ), vec3( 0.250, 0.270, 0.085 ), h1( b ) ); bush = mix( bush, vec3( 0.330, 0.170, 0.060 ), 0.75 * step( 0.80, q ) ); vColor.rgb = color.r > 0.5 || color.g > color.r ? color.rgb * bush * 1.15 : color.r - color.b > 0.02 ? color.rgb : color.rgb * bush * 1.15;',
   },
   {
     name: 'footstone', prop: cobbles(5), count: 650, tile: 46, scale: [0.6, 1.5], anywhere: true,
@@ -280,7 +304,7 @@ const at = (name: string) => COVER_KINDS.findIndex((k) => k.name === name);
 const GRASS = at('vale-grass'), SWARD = at('sward'), FLOWER = at('vale-flower'), WHEAT = at('wheat'), FERN = at('fern'), MUSHROOM = at('mushroom'), REEDS = at('reeds'), GLOWCAP = at('glowcap'), COBWEB = at('cobweb'), BRAMBLE = at('bramble'), BRACKEN = at('bracken'), BLUEBELL = at('bluebell'), HEATHER = at('heather'), MOORGRASS = at('moorgrass');
 
 /** What the classic world has none of: the first to go where there is no proper card. */
-const EXTRAS = ['clover', 'weed', 'footgrass', 'footstone', 'fallen'].map(at).filter((i) => i >= 0);
+const EXTRAS = ['clover', 'weed', 'footgrass', 'ringgrass', 'ringfern', 'ringbush', 'footstone', 'fallen'].map(at).filter((i) => i >= 0);
 export interface ValeFoliage extends Foliage { /** Which kinds are worth drawing from here. Call after a few metres, not every frame. */ survey(x: number, z: number): void; /** Half as much of it, for a machine without a proper card. */ sparse(on: boolean): void }
 
 export function createValeFoliage(cover: ValeCover): ValeFoliage {

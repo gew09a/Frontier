@@ -64,6 +64,17 @@ export function fallen(seed: number): Prop {
   return [part(join(...out), { c: '#ffffff', v: 0.22, top: 0, flatUp: true, surf: 'none' })];
 }
 
+/** A low bush, knee high: leaves in a loose dome, dark within, on a few twigs. */
+export function shrub(seed: number, n = 34): Prop {
+  const r = mulberry32(seed), out: Poly[] = [], twigs: Poly[] = [];
+  for (let i = 0; i < n; i++) {
+    const v = (i + 0.5) / n, a = i * 2.39996 + r() * 0.5, up = 1 - v * 0.92, d = 0.36 * Math.sqrt(1 - up * up) * (0.8 + r() * 0.35), y = 0.10 + 0.40 * up * (0.82 + r() * 0.3), x = Math.sin(a) * d, z = Math.cos(a) * d, l = 0.13 + r() * 0.06, w = l * 0.36, o = a + (r() - 0.5) * 1.3, X = Math.sin(o), Z = Math.cos(o), lift = l * (0.55 * up - 0.12 + (r() - 0.5) * 0.4);
+    out.push({ p: [x - X * l * 0.4, y - lift * 0.4, z - Z * l * 0.4, x - Z * w, y + lift * 0.12, z + X * w, x + X * l * 0.6, y + lift * 0.6, z + Z * l * 0.6, x + Z * w, y + lift * 0.12, z - X * w], f: [0, 1, 2, 0, 2, 3], g: [0, 0] });
+  }
+  for (let i = 0; i < 4; i++) { const a = i * 1.6 + r(), X = Math.sin(a), Z = Math.cos(a); twigs.push({ p: [-Z * 0.008, -0.04, X * 0.008, Z * 0.008, -0.04, -X * 0.008, X * 0.2, 0.34, Z * 0.2], f: [0, 1, 2], g: [0] }); }
+  return [part(join(...out), { c: '#ffffff', v: 0.16, top: 0, flatUp: true, fade: [0.05, 0.42, 0.42], sway: sway(0.16), surf: 'none' }), part(join(...twigs), { c: '#4e4030', v: 0, flatUp: true, sway: sway(0.16), surf: 'none' })];
+}
+
 /** Plantain and dock: a rosette of broad leaves. */
 export function weed(seed: number): Prop {
   const r = mulberry32(seed), out: Poly[] = [];

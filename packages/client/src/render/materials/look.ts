@@ -36,7 +36,7 @@ const A: Style = {
 };
 /** Chosen by the owner: what grows from Windswept, colour and light from Bold, everything built from Weathered. */
 const F: Style = {
-  ...A, name: 'Frontier', paint: [1, 1.1, 0.12, 1.12], leaf: [0.6, 0.7], grass: [1.62, 1.2, 1.8, 0.42], bodies: [1.5, 0.6, 0.9, 0.80], air: [0.85, 0.92, '#cfdfe2', 0.22],
+  ...A, name: 'Frontier', paint: [1, 1.1, 0.12, 1.12], leaf: [0.6, 0.7], grass: [1.62, 1.2, 1.8, 0.26], bodies: [1.5, 0.6, 0.9, 0.80], air: [0.85, 0.92, '#cfdfe2', 0.22],
   light: [1.17, '#ffe2b4', 0.42, 0.97, '#b9cdea', 0.5], grade: [1.03, 0.28, 0.004], shadows: '#e8f0ff', lights: '#fffaf2', frame: 0.18, shade: 0.95, bloom: 0.5,
 };
 /** What the game looks like if nobody has chosen. */
