@@ -38,7 +38,7 @@ They come by themselves, the first time for whom they are meant, afterwards ever
 2. **Reading is still 15 to 17 %.** Offers are down to 29 words in the window, the rest is called after one. What is left is mostly the number of quests: 35 in 75 minutes.
 3. **No event of its own between minutes 40 and 75**, only the first three again. The night at the barrows, the climb to Thornkeep and the hall are missing.
 4. **The first five minutes are errands:** pick up hens, pick up seed. The first new ability comes at minute 7 to 8.
-5. **Around minute 20** the mage has three and a half minutes with nothing new, after Greymaw.
+5. **Around minute 20** the mage has three and a half minutes with nothing new, while hunting Greymaw.
 
 Settled since the first table: nothing happened by itself; half the experience it needed; nine people talking at once in Larkwell; enemies of level 4 on the farm (life); waking up among enemies one cannot fight.
 

@@ -131,7 +131,7 @@ tale('short', 4, 'One Short', 'hobb', {
   wait: 'Up the north road, and west at the table. From the edge. There\'s always one who\'s gone behind a tree.',
   done: 'We could hear them from the wall. Somebody counting, then somebody shouting, then from the beginning. Till four in the morning.',
   cheers: 'The lads brought chairs.',
-  goals: [{ t: 'kill', enemies: ['levyman', 'levy_bow'], count: 5, label: 'Gone missing from the count', area: 'tithepost' }], pay: { gear: { slot: 'shoulders', ilvl: 5, rarity: 'uncommon' } },
+  goals: [{ t: 'kill', enemies: ['levyman', 'levy_bow'], count: 5, label: 'Gone missing from the count', area: 'tithepost' }], pay: { goods: { might: 1, stew: 3 } },
 });
 tale('crossed_out', 3, 'Three Bowls', 'bet', {
   weight: 0.7, minLevel: 3, ender: 'alda',
