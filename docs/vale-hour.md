@@ -84,7 +84,8 @@ They come by themselves, the first time for whom they are meant, afterwards ever
 | `webbed`: A Long Night | the south of the Webwood | with work from Elsbeth, or after it | a man with a web over his head since Tuesday | he follows one's steps, and Elsbeth has a knife; or he follows another noise |
 | `firstday`: His First Day | the north road, near Larkwell | on the way to Northwatch, or after | a highwayman, since this morning | there is a gap on his card, and one is in it; or he starts again from the top |
 | `relief`: The Relief | the road to the Redsash | with work from Vane, or after it | a sentry of the Host, fourteen months at his post | one has the watch now; or one is like the last one |
-| `late`: Late Home | the road to the barrows | on the way to Cassian, or after | one of the forty rows, who said he would be back by supper | he sees it in one's face, and lies down; or he asks at the next house |
+| `boot`: Half Price | the lake road | after the quarry | somebody with one boot to sell | he can see one thinking about it; or it is a left one |
+| `late`: Late Home | the road to the barrows | on the track of the money, or of Cassian | one of the forty rows, who said he would be back by supper | he sees it in one's face, and lies down; or he asks at the next house |
 
 **On the way through Hollowdown** (the same rules):
 

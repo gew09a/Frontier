@@ -196,7 +196,7 @@ export const RELIEF: Piece = meeting({
 /** One of the forty rows, on his way back. He said that he would be there for supper. */
 export const LATE: Piece = meeting({
   id: 'late', title: 'Late Home', at: { x: 150, z: -140 }, r: 42, body: 'skeleton', name: 'Somebody Late Home', comes: 'Somebody is coming up behind you. He sounds dry',
-  meant: (p) => p.level >= 8 && has(p, 'barrows'),
+  meant: (p) => p.level >= 8 && (has(p, 'orders') || has(p, 'barrows')),
   tick(m) {
     const { zone, run, e, p, age } = m;
     switch (run.step) {
@@ -214,4 +214,26 @@ export const LATE: Piece = meeting({
   share: 0.4, coins: 0, goods: { potion: 1, stew: 1 },
 });
 
-export const MEETINGS: readonly Piece[] = [TOLL, WEBBED, FIRST_DAY, RELIEF, LATE];
+// ── One boot ────────────────────────────────────────────────────────────────────
+
+/** The other one is on its owner, who is running through Hollowdown with it (realm/pieces/hue.ts). */
+export const ONE_BOOT: Piece = meeting({
+  id: 'boot', title: 'Half Price', at: { x: 122, z: 105 }, r: 44, body: 'folk_peddler', name: 'A Man With a Boot', comes: 'Somebody is hurrying after you, holding something up',
+  meant: (p) => p.level >= 6 && p.tales.done.includes('tale:quarry'),
+  tick(m) {
+    const { zone, run, e, p, age } = m;
+    switch (run.step) {
+      case 1: look(e, p.move); if (speak(m, [['Buy a boot?', 2400], ['Just the one. The fellow left in a hurry.', 3200], ['Half price! You only get half!', 1500]])) return on(m, 2, 'Think about it, or walk on'); return null;
+      case 2:
+        look(e, p.move);
+        if (far(e, p) > 9) { says(zone, e, 'It\'s a LEFT one!'); run.last = 'He is still holding it up. It is a left one.'; return on(m, 4); }
+        return p.spd < 0.5 && age > 3200 ? on(m, 3, 'You are thinking about it') : null;
+      case 3: look(e, p.move); if (speak(m, [['You\'re thinking about it. I can see you thinking.', 3200], ['No? No. Nobody\'s got one leg when you need them to.', 3400], ['Tell you what. Have this, and tell people that I\'ve got a boot.', 2800]])) return on(m, 4); return null;
+      default: return leaves(m) ? 'good' : null;
+    }
+  },
+  end: { good: 'If you should meet a man with one boot: half price.', bad: 'Somebody was holding something up. It is gone round the bend.' },
+  share: 0.3, coins: 18, goods: { potion: 1 },
+});
+
+export const MEETINGS: readonly Piece[] = [TOLL, WEBBED, FIRST_DAY, RELIEF, ONE_BOOT, LATE];
