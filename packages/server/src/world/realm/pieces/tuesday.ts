@@ -14,7 +14,7 @@ type P = { x: number; z: number };
 const RAM = 'ram', POST = 'post', MAN = 'man';
 const LOOKS_MS = 1100, WARNS_MS = 1450, TURNS_MS = 900, SITS_MS = 2600, RUNS = 13.5, RUN_M = 19, WIDE = 1.9, TALL_M = 1.72, NEAR_M = 34, MOST_MS = 170_000;
 const BUTTS = 3, FOR_MORE = 3;
-interface Ram { does: 'looks' | 'warns' | 'runs' | 'turns' | 'sits'; since: number; yaw: number; ran: number; missed: number; butted: number }
+interface Ram { does: 'looks' | 'warns' | 'runs' | 'turns' | 'sits'; since: number; /** Where he is going round to, because something was in his way. */ round?: P | null; yaw: number; ran: number; missed: number; butted: number }
 const minds = new WeakMap<Run, Ram>();
 const dist = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -33,6 +33,19 @@ export function postAt(zone: Zone | null): P {
     if (free > most) { most = free; best = p; }
   }
   return post = { x: best.x, z: best.z };
+}
+
+const STARTS_M = 9;
+/** A spot from which nothing stands between him and the post: the first one from `share` of the way round it. Otherwise he would run into the same hurdle until everybody has gone home. */
+export function openSpot(zone: Zone, at: P, share: number): P {
+  let first: P | null = null;
+  for (let k = 0; k < 24; k++) {
+    const a = (share + (k % 2 ? -1 : 1) * Math.ceil(k / 2) / 24) * Math.PI * 2, p = { x: at.x + Math.sin(a) * STARTS_M, z: at.z + Math.cos(a) * STARTS_M }; let free = true;
+    for (let d = 2; d <= STARTS_M && free; d += 0.5) { const q = { x: at.x + Math.sin(a) * d, z: at.z + Math.cos(a) * d }; free = dist(resolveCollisions(zone.collision, q.x, q.z, 0.6), q) < 0.1; }
+    if (free) return p;
+    first ??= p;
+  }
+  return first!;
 }
 
 const needs = (run: Run): number => BUTTS + Math.min(FOR_MORE, Math.floor((run.crew.size - 1) / 2));
@@ -73,12 +86,14 @@ function charge(zone: Zone, run: Run, ram: NpcEntity, m: Ram, at: P, man: NpcEnt
       return;
     }
     // A hurdle will do as well as a post, as far as he is concerned. It does not count.
-    if (dist(free, { x, z }) > 0.25 || m.ran >= RUN_M) { ram.spd = 0; set(zone, m, 'turns'); if (m.missed++ % 3 === 1) says(zone, man, 'He wants something to run INTO! Stand in FRONT of me!'); return; }
+    if (dist(free, { x, z }) > 0.25 || m.ran >= RUN_M) { ram.spd = 0; set(zone, m, 'turns'); if (m.ran < 5) m.round = openSpot(zone, at, Math.atan2(ram.move.x - at.x, ram.move.z - at.z) / (Math.PI * 2)); if (m.missed++ % 3 === 1) says(zone, man, 'He wants something to run INTO! Stand in FRONT of me!'); return; }
     ram.move.x = x; ram.move.z = z; ram.move.y = zone.collision.height(x, z); zone.grid.update(ram);
     return;
   }
   ram.spd = 0;
   if (age < (m.does === 'sits' ? SITS_MS : TURNS_MS)) return;
+  // That was a hurdle, and he had hardly got going: round it.
+  if (m.round) { if (age < 9000 && !stepTo(zone, ram, m.round, 4.2)) return; m.round = null; }
   // Never too far from his post.
   if (dist(ram.move, at) > 15) { if (!stepTo(zone, ram, { x: at.x + ((ram.move.x - at.x) / dist(ram.move, at)) * 13, z: at.z + ((ram.move.z - at.z) / dist(ram.move, at)) * 13 }, 4.2)) return; }
   set(zone, m, 'looks');
@@ -89,10 +104,10 @@ export const TUESDAY: Piece = {
   // On the round of the folds, with the first one counted, and ever after.
   meant: (p) => p.level >= 8 && p.level <= 22 && (p.tales.done.includes('tale:hollowdown:headcount') || p.tales.active.some((o) => o.id === 'tale:hollowdown:headcount' && o.parts[0]! >= 2)),
   begin(zone, run) {
-    const at = postAt(zone), a = zone.rng() * 6.28;
+    const at = postAt(zone), from = openSpot(zone, at, zone.rng()), a = Math.atan2(from.x - at.x, from.z - at.z);
     extra(zone, run, 'tally_post', '', at.x, at.z, 0, POST);
     const man = extra(zone, run, 'folk_miner', 'A Man Up a Post', at.x, at.z, a, MAN); man.move.y = zone.collision.height(at.x, at.z) + TALL_M;
-    extra(zone, run, 'ram', 'The Old Gentleman', at.x + Math.sin(a) * 9, at.z + Math.cos(a) * 9, a + Math.PI, RAM);
+    extra(zone, run, 'ram', 'The Old Gentleman', from.x, from.z, a + Math.PI, RAM);
     minds.set(run, { does: 'turns', since: zone.now + 3000, yaw: 0, ran: 0, missed: 0, butted: 0 });
     run.text = 'Somebody is standing on a post'; run.aim = at;
     says(zone, man, 'Don\'t come any closer! No, DO! He only wants SOMEBODY!');

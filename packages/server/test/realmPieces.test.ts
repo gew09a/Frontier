@@ -1,4 +1,4 @@
-import { CONTINENT, SANDBOX, planOf, type ServerMsg } from '@frontier/shared';
+import { CONTINENT, SANDBOX, planOf, resolveCollisions, type ServerMsg } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { createBot } from '../../../tests/bots/client.ts';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
@@ -6,7 +6,7 @@ import { die } from '../src/sim/combat/death.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { castOf, extrasOf, runningPieces, tryPiece, type Run } from '../src/world/vale/pieces.ts';
 import { installRealLand } from '../src/world/land.ts';
-import { postAt, ramOf } from '../src/world/realm/pieces/tuesday.ts';
+import { openSpot, postAt, ramOf } from '../src/world/realm/pieces/tuesday.ts';
 import { bootServer } from './helpers.ts';
 
 type Scene = Extract<ServerMsg, { t: 'scene' }>;
@@ -140,8 +140,9 @@ describe('the man with one boot', () => {
 
 describe('since tuesday', () => {
   /** In front of the post, as he sees it; and out of the way as soon as he has made up his mind. */
-  const play = (steps: boolean): { s: SimPlayer; run: Run; a: Arena; slowed: number } => {
+  const play = (steps: boolean, from?: { x: number; z: number }): { s: SimPlayer; run: Run; a: Arena; slowed: number } => {
     const { a, s, run } = called('post', 9), at = postAt(a.zone); let slowed = 0;
+    if (from) { const ram = extrasOf(a.zone, run, 'ram')[0]!; ram.move.x = from.x; ram.move.z = from.z; }
     put(s, a, at.x + 6, at.z);
     a.run(185_000, () => {
       if (run.step < 0) return true;
@@ -159,6 +160,13 @@ describe('since tuesday', () => {
     expect(last(s)).toMatchObject({ title: 'Since Tuesday', end: 'good' });
     expect(slowed).toBe(0);
     expect([...a.zone.npcs.values()].filter((e) => e.name === 'A Man Up a Post' || e.name === 'The Old Gentleman')).toEqual([]);
+  }, 240_000);
+  it('begins where the way to the post is open, whichever way the dice fall, and goes round a hurdle he has run into', () => {
+    const { a } = called('post', 9), at = postAt(a.zone), shut: { x: number; z: number }[] = [];
+    const free = (p: { x: number; z: number }): boolean => { for (let k = 0; k <= 14; k++) { const x = p.x + (at.x - p.x) * (k / 18), z = p.z + (at.z - p.z) * (k / 18), q = resolveCollisions(a.zone.collision, x, z, 0.5); if (Math.hypot(q.x - x, q.z - z) > 0.2) return false; } return true; };
+    for (let k = 0; k < 48; k++) { const w = (k / 48) * Math.PI * 2, p = { x: at.x + Math.sin(w) * 9, z: at.z + Math.cos(w) * 9 }; expect(free(openSpot(a.zone, at, k / 48)), `${k} of 48`).toBe(true); if (!free(p)) shut.push(p); }
+    // One of them had something in front of him, and ran into it until everybody had gone home.
+    if (shut.length) expect(last(play(true, shut[0]).s)).toMatchObject({ title: 'Since Tuesday', end: 'good' });
   }, 240_000);
   it('does not get better for standing still, and nobody is hurt by it', () => {
     const { s, slowed } = play(false);
