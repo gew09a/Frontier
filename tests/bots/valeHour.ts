@@ -11,7 +11,7 @@ import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
 import { changePurse } from '../../packages/server/src/world/purse.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { freeHold } from '../../packages/server/src/world/war/war.ts';
-import { talesAt } from '../../packages/server/src/world/vale/tales.ts';
+import { isThereFor, talesAt } from '../../packages/server/src/world/vale/tales.ts';
 import { taughtTo } from '../../packages/server/src/world/talents.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { PLAY, type Skill } from './rotations.ts';
@@ -153,7 +153,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     heardAt = a.log.at(-1)?.t ?? heardAt;
     for (let i = a.log.length - 1; i >= 0; i--) if (a.now - a.log[i]!.t > 6000) { (a.log as unknown[]).splice(0, i + 1); break; }
     for (const e of zone.enemies.values()) if (e.state !== 'dead' && far(e) < 32) news('foe', e.def.name);
-    for (const e of zone.npcs.values()) if (e.person && far(e) < 14) news('person', e.person.name);
+    for (const e of zone.npcs.values()) if (e.person && far(e) < 14 && isThereFor(p, e.person)) news('person', e.person.name);
   };
 
   // ── Small things ──
@@ -279,7 +279,10 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   }
 
   // ── Errands ──
-  const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && far(e) < r && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
+  /** This script turns the clock. Whoever looks round for ever without a moment going by has a fault, and says so instead of standing still. */
+  let lookedAt = -1, looks = 0;
+  const looking = (): true => { if (a.now !== lookedAt) { lookedAt = a.now; looks = 0; } else if (++looks > 5000) throw new Error(`the player goes round in circles at ${clock(now())}, ${p.state}, ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}: ${(tales?.log ?? []).map((w) => w.id).join(', ')}`); return true; };
+  const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => looking() && [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && far(e) < r && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
   /** A find of the continent: stand before it, use it, and take what settles it. */
   function* discoverIt(id: keyof typeof FINDS): Step {
     const f = FINDS[id]!, spot = standOf(f), k = FIND_KINDS[f.kind], done = (): boolean => (p.finds[id] ?? 0) >= 2;
