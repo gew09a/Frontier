@@ -103,14 +103,17 @@ export function weed(seed: number): Prop {
   return [part(join(...out), { c: '#ffffff', v: 0.10, top: 0, flatUp: true, fade: [0, 0.14, 0.6], sway: sway(0.3), surf: 'none' })];
 }
 
-/** Small flowers by the handful: five petals in one, on stems one hardly sees, each head turned its own way. */
-export function blossoms(seed: number, n = 11, tall = 1, wide = 1, petal = '#ffffff'): Prop {
+/** Small flowers by the handful, on stems one hardly sees, each head turned its own way. `far`: a head is one plain disc. */
+export function blossoms(seed: number, n = 11, tall = 1, wide = 1, petal = '#ffffff', far = false): Prop {
   const r = mulberry32(seed), stems: Poly[] = [], heads: Poly[] = [];
   for (let i = 0; i < n; i++) {
     const a = i * 2.4 + r(), d = 0.34 * Math.sqrt((i + 0.4) / n), x = Math.sin(a) * d, z = Math.cos(a) * d, h = (0.13 + r() * 0.15) * tall, k = (0.026 + r() * 0.013) * wide, tx = (r() - 0.5) * 0.9, tz = (r() - 0.5) * 0.9, w = 0.005;
     stems.push({ p: [x * 0.8 - w, -0.02, z * 0.8, x * 0.8 + w, -0.02, z * 0.8, x, h, z], f: [0, 1, 2], g: [0] });
-    const ring: number[] = []; for (let j = 0; j < 5; j++) { const q = (j / 5) * TAU + r() * 0.3, X = Math.sin(q) * k, Z = Math.cos(q) * k; ring.push(x + X, h + 0.004 + X * tx + Z * tz, z + Z); }
-    heads.push({ p: ring, f: [0, 1, 2, 0, 2, 3, 0, 3, 4], g: [0, 0, 0] });
+    const turn = r() * TAU, at = (q: number, d: number): V3 => { const X = Math.sin(q) * d, Z = Math.cos(q) * d; return [x + X, h + 0.004 + X * tx + Z * tz + d * 0.35, z + Z]; };
+    if (far) { const ring: number[] = []; for (let j = 0; j < 5; j++) ring.push(...at(turn + (j / 5) * TAU, k)); heads.push({ p: ring, f: [0, 1, 2, 0, 2, 3, 0, 3, 4], g: [0, 0, 0] }); continue; }
+    // Close by one sees that they are petals: five, narrow at the heart, with light between them, in a shallow cup.
+    const p: number[] = [...at(0, 0)], f: number[] = []; for (let j = 0; j < 5; j++) { const q = turn + (j / 5) * TAU, l = k * (0.92 + r() * 0.2), o = 1 + j * 2; p.push(...at(q - 0.42, l), ...at(q + 0.42, l)); f.push(0, o, o + 1); }
+    heads.push({ p, f, g: [0, 0, 0, 0, 0] });
   }
   return [part(join(...stems), { c: '#5f7a3a', v: 0.05, flatUp: true, sway: sway(0.5), surf: 'none' }), part(join(...heads), { c: petal, v: 0.02, top: 0, flatUp: true, sway: sway(0.5), surf: 'none' })];
 }
