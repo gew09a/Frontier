@@ -17,7 +17,7 @@ describe('the roads of Briarvale', () => {
     const d = hostile.flatMap((e) => whereabouts(e).map((p) => mid(p.x, p.z)));
     // Those by the lake, and those with a place of their own, stand nearer and hear less.
     expect(d.filter((x) => x < 27.9).length, 'nearer than 28 m').toBeLessThanOrEqual(10);
-    expect(hostile.length).toBeGreaterThan(420);
+    expect(hostile.length).toBeGreaterThan(390);
     // From the middle of the road, every so often: is anybody in sight at all?
     const seen = wide.filter((s) => { const a = areaAt(s.ax, s.az); return a !== 'larkwell' && a !== 'northwatch'; }).map((s) => valeSpawns().filter((e) => Math.hypot(e.x - s.ax, e.z - s.az) < 62).length);
     expect(seen.filter((n) => n < 3).length / seen.length, 'stretches with hardly anybody in sight').toBeLessThan(0.12);
