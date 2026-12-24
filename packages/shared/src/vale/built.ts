@@ -210,9 +210,9 @@ export const HUSBANDS: readonly (readonly [x: number, z: number])[] = [[-24, 268
   put('stilt_house', 187, 94, WEST + 0.3); put('cottage', 172, 103, facing(172, 103, 184, 100)); put('stilt_hut', 199, 106, NORTH - 0.6); put('storehouse', 173.4, 116, facing(173.4, 116, 188, 106)); some('net_rack', [[182.6, 86, 0.9], [192, 100, 0.7]]); some('jetty', [[196, 92, EAST + 0.2]]); some('rowboat', [[191, 86, 1.9], [206, 113, 0.4]]); some('lamp_post', [[180, 99.6], [195.4, 111.6]]); some('garden', [[164, 110, 0.3], [152, 84, 0.2]]); some('crates', [[186.4, 110]]);
   along('low_wall', [[142, 20], [143, 34], [153, 35]], [2]); along('fence', [[150, 73], [146, 92]], [2]);
   // The square is where the work is: a stall, nets that need mending, a boat that needs more than that, and the bell for whoever is out too long.
-  h('market', -6.4, -4.2, facing(-6.4, -4.2, 0, -2)); h('bench', 7.6, 1.4, EAST); h('bench', -6.6, 3.4, 1.4); h('net_rack', 1.8, 12.8, 0.5); h('boat', -4.6, 14.4, 0.7); h('log_pile', -10.4, 14.8, 0.4); h('f_bell', 11.4, 1.4, EAST); h('barrels', 11, -4.2); h('crates', -12.6, -0.6); h('garden', -17.5, 1.5, 0.1); h('lamp_post', -6.8, -7.2);
+  h('market', -6.4, -4.2, facing(-6.4, -4.2, 0, -2)); h('bench', 7.6, 1.4, EAST); h('bench', -6.6, 3.4, 1.4); h('net_rack', 1.8, 12.8, 0.5); h('log_pile', -10.4, 14.8, 0.4); h('f_bell', 11.4, 1.4, EAST); h('barrels', 11, -4.2); h('crates', -12.6, -0.6); h('garden', -17.5, 1.5, 0.1); h('lamp_post', -6.8, -7.2);
   // Old Stillmere stood where the water is now. The tower was the tallest thing in it, and still is.
-  put('drowned_spire', 224, 20, 0.38);
+  put('drowned_spire', 224, 20, 0.38, 1.25); put('boat', 197.5, 71, 0.4);
   clear([172, 68, 24], [170, 42, 14], [174, 22, 14], [184, 100, 14], [153, 28, 9]);
 }
 
@@ -311,9 +311,9 @@ clear([288, 140, 17], [270, 138, 14]);
 {
   const { x, z } = AREAS.northwatch, n = at(x, z);
   enclosure(x, z, NORTHWATCH_WALL, 'palisade', 'palisade_gate', [[-3.6, 20.1, -0.054], [23.8, -19.05, 2.415], [-10.1, -20.13, -2.92]], 'watchtower', [0, 3, 5, 6, 8], [[0, 1], [0, 2], [1, 0], [1, 5], [2, 1], [2, 2], [2, 3]]);
-  n('longhouse', -30, 3, facing(-30, 3, 0, 2)); n('smithy', 17, 7, facing(17, 7, 0, 0)); n('storehouse', 4, -17, facing(4, -17, 0, 0)); n('watch_beacon', 27, 5, facing(27, 5, -14, 40), 1.15); n('stables', -18.6, 12.4, NORTH - 0.1);
+  n('longhouse', -30, 3, facing(-30, 3, 0, 2)); n('smithy', 17, 7, facing(17, 7, 0, 0)); n('storehouse', 4, -17, facing(4, -17, 0, 0)); n('watch_beacon', -15, 10, facing(-15, 10, -14, 40), 1.15); n('stables', 28, 5.4, NORTH + 0.25);
   n('tent', -19, -8, facing(-19, -8, -8, 0)); n('tent', -26, -9.6, 0.3); n('tent', -33, -8.6, 0.1); n('tent', 13, 15.4, NORTH + 0.3); n('campfire', 0.5, 0.5); n('campfire', -22, -1.6); n('banner', 4.6, 3.4); n('banner', -4.6, 4.2);
-  n('weapon_rack', 12.6, -5, -0.7); n('training_dummy', 33, -3); n('training_dummy', 35, 0.4); n('training_dummy', 36, 4); n('crates', 11.4, 2); n('barrels', -1.6, -18); n('barrels', 21.6, 11.6); n('crates', -10, 12.6); n('waystone', -2.4, 9, 0, 0.8); n('well', -13, 6.4); n('log_pile', -37, 7, 1.4); n('cart', 6.4, 12, 0.4); n('lamp_post', 1.4, 16.4); n('haystack', -25.6, 15); n('horse_line', -9.6, 8.4, 0.1);
+  n('weapon_rack', 12.6, -5, -0.7); n('training_dummy', 33, -3); n('training_dummy', 35, 0.4); n('training_dummy', 36, 4); n('crates', 11.4, 2); n('barrels', -1.6, -18); n('barrels', 21.6, 11.6); n('crates', -10, 12.6); n('waystone', -2.4, 9, 0, 0.8); n('well', 23, -3.4); n('log_pile', -37, 7, 1.4); n('cart', 6.4, 12, 0.4); n('lamp_post', 1.4, 16.4); n('haystack', -25.6, 15); n('horse_line', 20.6, 13.6, -0.35);
   // Outside: stakes against the north, and those who held it last.
   for (const [dx, dz, y] of [[26, -30, 0.8], [36.6, -21, 0.8], [-8, -28, 0.1], [-24, -24, 0.2], [4, -31, -0.2], [-40, -15, 0.2]] as const) n('barricade', dx, dz, y);
   for (let i = 0; i < 12; i++) n('gravestone', 31 + (i % 4) * 2.6, 20 + Math.floor(i / 4) * 3.2 + (i % 2) * 0.4, (rng() - 0.5) * 0.3, 0.95); n('f_shrine', 36, 32, NORTH); along('fence', [[28, 16], [42, 17], [43, 30]], [3], x, z);

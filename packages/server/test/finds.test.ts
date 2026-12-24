@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
-  AURAS, BOOKS, ENEMIES, FINDS, FIND_KINDS, FIND_LIST, FIND_REGIONS, FIND_SETS, GOODS, HOLDS, LOOSE, LORE, PEOPLE, REGIONS, SPOTS, WADE, cellGround, choicesOf, contSlope, depthAt, edgeAt, findCell, findGear, findsOf, givesGear, outOf, piecesAt, planOf, regionAt, misfitOf, standOf, takenName, uglyIn, waterAt,
+  AURAS, BOOKS, ENEMIES, FINDS, FIND_KINDS, FIND_LIST, FIND_REGIONS, FIND_SETS, GOODS, HOLDS, LOOSE, LORE, PEOPLE, REGIONS, SPOTS, WADE, cellGround, choicesOf, contSlope, depthAt, edgeAt, findCell, findGear, findsOf, givesGear, heartOf, outOf, piecesAt, planOf, regionAt, misfitOf, standOf, takenName, uglyIn, waterAt,
   type FindDef, type FindEffect, type FindText, type RegionId,
 } from '@frontier/shared';
 import { findsFrom } from '../src/db/tales.ts';
@@ -59,7 +59,7 @@ describe.each(FIND_REGIONS)('the finds of %s', (region) => {
   const list = (): readonly FindDef[] => findsOf(region);
   it('lie on dry ground one can walk to, and keep away from everybody else', () => {
     const reach = reachOf(region, SPOTS[region]!).any, wrong: string[] = [];
-    const places = BOOKS.flatMap((b) => [...planOf(b.id)!.places.values()].map((p) => p.outline)), plans = BOOKS.map((b) => planOf(b.id)!);
+    const places = BOOKS.flatMap((b) => [...planOf(b.id)!.places.values()].map((p) => heartOf(p.outline))), plans = BOOKS.map((b) => planOf(b.id)!);
     for (const f of list()) {
       const at = standOf(f), wet = depthAt(f.x, f.z);
       if (regionAt(f.x, f.z) !== region) wrong.push(`${f.id}: lies in ${regionAt(f.x, f.z)}`);

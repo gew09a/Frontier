@@ -175,7 +175,7 @@ export interface Air { readonly object: THREE.Group; /** Call every frame. */ up
 /** Where on a structure the light sits, and how big its bloom is. */
 /** Lights one steers by, day and night, from any distance: where, how high over the ground, how big, warm or cold. */
 const BEACONS: readonly (readonly [x: number, z: number, up: number, size: number, warm: number])[] = [
-  [265.4, 115, 11.6, 5, 1], [41, -93, 15.4, 7, 1], [28.8, -78, 9.4, 2.6, 1],
+  [265.4, 115, 11.6, 5, 1], [-1, -88, 15.4, 7, 1], [28.8, -78, 9.4, 2.6, 1],
   // In the highest window of Thornkeep. Nobody up there needs it to see by.
   [-14.6, -269.4, 24, 6.5, 0], [106, -194, 15, 4, 1],
 ];

@@ -59,7 +59,7 @@ export const marchState: AiState = {
     ai.side = dir.side;
     ai.wishX = dir.x;
     ai.wishZ = dir.z;
-    ai.wishPace = march.patrol ? PATROL_SPEED / e.def.speed : MARCH_PACE;
+    ai.wishPace = march.run ? march.run / e.def.speed : march.patrol ? PATROL_SPEED / e.def.speed : MARCH_PACE;
     if (dir.x !== 0 || dir.z !== 0) ai.lookYaw = Math.atan2(dir.x, dir.z);
     return null;
   },

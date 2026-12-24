@@ -31,80 +31,98 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   small_of_back: {
     name: 'The Last of Her', blurb: 'Seams of marrow as deep as a mine, in white bone. Each has a family\'s mark on it, and a padlock.', levels: [45, 46], at: between('drakewatch', 'ribgate', 0.36), r: 150, every: 35,
     packs: [{ who: ['marrow_man', 'marrow_man'], share: 3 }, { who: ['marrow_man', 'marrow_slinger'], share: 2 }, { who: ['bone_beetle', 'bone_beetle', 'bone_beetle'], share: 3 }, { who: ['marrow_worm'], share: 1 }],
+    grounds: ['diggings*4', 'bone_field', 'wood_yard'],
   },
   red_terraces: {
     name: 'The Red Terraces', blurb: 'Fields as neat as a drawer. The furrows are eleven feet wide, and end in the print of a chin.', levels: [45, 46], at: by('wyrmspine_landmark_3', 'sw', 35), r: 148, every: 37,
     packs: [{ who: ['terrace_ram', 'terrace_ram'], share: 3 }, { who: ['hoodoo'], share: 2, levels: [46, 46] }, { who: ['quill_cat'], share: 2 }, { who: ['bone_beetle', 'bone_beetle', 'bone_beetle'], share: 1 }],
+    grounds: ['wall_run*2', 'fields', 'tor'],
   },
   the_molt: {
     name: 'The Molt', blurb: 'They come here to get out of their old skins. It is polite to look the other way.', levels: [46, 47], at: by('wyrmspine_camp_3', 'nw', 55), r: 122, every: 36,
     packs: [{ who: ['tender_drakeling', 'tender_drakeling'], share: 3 }, { who: ['ridge_drake'], share: 4, levels: [47, 47] }, { who: ['marrow_man', 'marrow_slinger'], share: 1 }],
+    grounds: ['bone_field*3', 'den'],
   },
   marrow_run: {
     name: 'The Marrow Run', blurb: 'The river found her empty and moved in. Whatever the vats let go of ends up here, and sits.', levels: [45, 46], at: by('wyrmspine_bridge_1', 's', 55), r: 122, long: 1.5, turn: 'n', every: 36,
     packs: [{ who: ['tallow'], share: 4 }, { who: ['marrow_man', 'marrow_man'], share: 2 }, { who: ['marrow_worm'], share: 1 }],
+    grounds: ['boats', 'hurdles*2', 'bone_field', 'dead_wood'],
   },
   hatchery_yard: {
     name: 'The Hatchery Yard', blurb: 'Whitewash, geraniums, and a sign: Visitors Welcome on Sundays. There is no Sunday on the other side.', levels: [47, 48], at: by('red_hatchery', 'sw', 25), r: 106, every: 33,
     packs: [{ who: ['provident_man', 'provident_man'], share: 3 }, { who: ['provident_man', 'provident_nurse'], share: 3 }, { who: ['under_bearer'], share: 2 }],
+    grounds: ['waiting_rows'],
   },
   // ── Where nobody sends one ──
   rope_walk: {
     name: 'The Rope-Walk', blurb: 'Her sinews, hung up to dry, seventy-one years ago. They still go tight when it is about to rain.', levels: [45, 46], at: between('drakewatch', 'wyrmspine_camp_3', 0.44, { aside: 26 }), r: 118, every: 38,
     packs: [{ who: ['quill_cat'], share: 3 }, { who: ['carrion_judge', 'carrion_judge'], share: 3 }, { who: ['marrow_man', 'marrow_slinger'], share: 2 }, { who: ['terrace_ram'], share: 2 }],
+    grounds: ['withies*3', 'wood_yard', 'convoy'],
   },
   knobs: {
     name: 'The Knobs of Her Back', blurb: 'One can count them, if one starts at the town. Somebody has, in chalk. He got to thirty and sat down.', levels: [46, 47], at: by('wyrmspine_gate_1'), r: 150, every: 38,
     packs: [{ who: ['rib_bats', 'rib_bats'], share: 3 }, { who: ['terrace_ram', 'terrace_ram'], share: 3 }, { who: ['quill_cat'], share: 3 }, { who: ['hoodoo'], share: 1 }],
+    grounds: ['bone_field*3', 'tor*2', 'cairns'],
   },
   // ── East: ribs, hunters, and somebody who has lost five ──
   open_hand: {
     name: 'The Open Hand', blurb: 'Four fingers and a thumb, palm up, across the Cinderlands road. People leave pennies in it.', levels: [46, 47], at: by('wyrmspine_ruin_4', 'e', 45), r: 145, every: 37,
     packs: [{ who: ['quill_cat'], share: 5 }, { who: ['bone_beetle', 'bone_beetle', 'bone_beetle'], share: 2 }, { who: ['rib_giant'], share: 1 }],
+    grounds: ['waiting_rows', 'travellers', 'bone_field', 'cairns'],
   },
   the_ribs: {
     name: 'The Ribs', blurb: 'One can walk down the middle, as in a church. They have put their dead in there, there was room.', levels: [46, 47], at: by('wyrmspine_landmark_1', 'e', 38), r: 142, every: 36,
     packs: [{ who: ['rib_bats', 'rib_bats'], share: 3 }, { who: ['quill_cat'], share: 2 }, { who: ['rib_giant'], share: 1 }, { who: ['bone_beetle', 'bone_beetle', 'bone_beetle'], share: 2 }],
+    grounds: ['burial*2', 'paupers', 'bone_field*2', 'chapel_ruin'],
   },
   scorched_tents: {
     name: 'The Scorched Tents', blurb: 'There were thirty hunters. She came in low, on a Thursday, during the soup.', levels: [47, 47], at: by('wyrmspine_camp_2'), r: 128, every: 38,
     packs: [{ who: ['rattle_drake'], share: 2 }, { who: ['tender_drakeling', 'tender_drakeling'], share: 3 }, { who: ['carrion_judge', 'carrion_judge'], share: 3 }],
+    grounds: ['battle', 'bone_field*2', 'robbers', 'paupers'],
   },
   burnt_watch: {
     name: 'The Burnt Watch', blurb: 'A tower with its hat off. All round it stand cradles, in rows, and none of them is touched.', levels: [47, 48], at: by('wyrmspine_ruin_2'), r: 150, every: 38,
     packs: [{ who: ['rattle_drake'], share: 3 }, { who: ['red_bearer', 'red_bearer'], share: 3 }, { who: ['red_bearer', 'ember_reader'], share: 2 }],
+    grounds: ['broch', 'burnt_hamlet', 'battle', 'beacon', 'bone_field'],
   },
   slayers_tomb: {
     name: 'The Dragonslayer\'s Tomb', blurb: 'Fourpence. Children half price, squires free. Kindly do not sit on the sword.', levels: [46, 47], at: by('wyrmspine_ruin_1'), r: 140, every: 40,
     packs: [{ who: ['quill_cat'], share: 2 }, { who: ['carrion_judge', 'carrion_judge'], share: 3 }, { who: ['terrace_ram', 'terrace_ram'], share: 1 }, { who: ['marrow_man', 'marrow_slinger'], share: 2 }],
+    grounds: ['burial', 'travellers', 'waiting_rows', 'stone_row', 'chapel_ruin'],
   },
   // ── West: her head. The skull itself stands where nobody gets to ──
   long_jaw: {
     name: 'The Long Jaw', blurb: 'A row of teeth, each as high as a house. One has a lamp in it, and one has been polished.', levels: [48, 49], at: by('wyrmspine_landmark_4', 's', 52), r: 122, long: 1.5, turn: 's', every: 34,
     packs: [{ who: ['old_drake'], share: 2, levels: [49, 49] }, { who: ['hoodoo'], share: 4 }, { who: ['ridge_drake'], share: 2 }],
+    grounds: ['bone_field*2', 'tor*2', 'lamp_row'],
   },
   // ── North: over the shoulder ──
   counterpane: {
     name: 'The Counterpane', blurb: 'Low round hills, in rows, like a quilt. They go up. A while later they go down.', levels: [47, 48], at: by('scalers_rest', 'n', 300), r: 168, every: 40,
     packs: [{ who: ['night_borer', 'night_borer'], share: 3 }, { who: ['roc'], share: 1 }, { who: ['terrace_ram', 'terrace_ram'], share: 2 }, { who: ['ridge_drake'], share: 2 }],
+    grounds: ['wall_run*2', 'sheepfold', 'tor', 'fields'],
   },
   waiting_room: {
     name: 'The Waiting Room', blurb: 'Stones, in rows, for sitting on. Everybody here has been told that it won\'t be long.', levels: [49, 50], at: by('wyrmspine_ruin_3', 'ne', 268), r: 112, every: 35,
     packs: [{ who: ['pale_bearer', 'pale_reader'], share: 3 }, { who: ['old_drake'], share: 2 }, { who: ['pale_bearer'], share: 2 }],
+    grounds: ['waiting_rows*3', 'cairns'],
   },
   egg_vault: {
     name: 'The Egg Vault', blurb: 'Where one put the ones that did not. There is a hollow for each, and a small stone with nothing on it.', levels: [48, 49], at: by('wyrmspine_ruin_3', 'e', 26), r: 140, every: 39,
     packs: [{ who: ['marrow_worm', 'marrow_worm'], share: 2 }, { who: ['carrion_judge', 'carrion_judge', 'carrion_judge'], share: 3 }, { who: ['roc'], share: 1 }, { who: ['ridge_drake'], share: 2 }],
+    grounds: ['burial*2', 'bone_field*2', 'stone_row'],
   },
   the_table: {
     name: 'The Way to the Table', blurb: 'A valley worn smooth by people of a certain size, going to a funeral, and coming back slower.', levels: [49, 50], at: between('wyrmgrave', 'wyrmspine_landmark_2', 0.2), r: 152, every: 36,
     packs: [{ who: ['leftover'], share: 2 }, { who: ['pale_bearer', 'pale_reader'], share: 3 }, { who: ['pale_bearer', 'pale_bearer'], share: 2 }, { who: ['old_drake'], share: 1 }],
+    grounds: ['cairns*2', 'burial', 'stone_row*2', 'waiting_rows'],
   },
 };
 
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['terrace_ram'], share: 4, want: 'road' }, { who: ['terrace_ram'], share: 2, want: 'low' }, { who: ['quill_cat'], share: 3, want: 'road' }, { who: ['carrion_judge', 'carrion_judge'], share: 3, want: 'road' }, { who: ['bone_beetle', 'bone_beetle', 'bone_beetle'], share: 2, want: 'road' }, { who: ['ridge_drake'], share: 1, want: 'road' }],
   every: 50,
+  grounds: ['bone_field*9', 'tor*5', 'cairns*4', 'burnt_hamlet*2', 'burnt_farm*3', 'fields*3', 'battle*4', 'wall_run*4', 'diggings*3', 'convoy*2', 'travellers*2', 'toll'],
 };
 
 const SEAM = [['mine_entrance', 0, -5.5], ['ore_cart', 3.2, -0.5, 0.6], ['fence', -4.4, 1.4, 0.2], ['fence', 0, 3.4, 0], ['barrels', 4.4, 2.4]] as const;

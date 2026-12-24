@@ -9,7 +9,7 @@ import type { RegionContent } from './author.ts';
 import { realmCell } from './cell.ts';
 import { depthAt, surveyOf, WADE, type Spot } from './ground.ts';
 import { regionOf } from './ids.ts';
-import { reachIn } from './outline.ts';
+import { heartOf, reachIn } from './outline.ts';
 import { settleRealm } from './install.ts';
 import { cellOf, planOf, spotOf, type RealmSpawn } from './plan.ts';
 import { OPEN_CAMPS } from './open.ts';
@@ -162,7 +162,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
     // Those on an island are for whoever likes to swim. The second layer (open.ts) lives there as well, and is not counted.
     if (stuck > census.filter((s) => s.camp < OPEN_CAMPS).length * 0.04) bad(`ground: ${stuck} of ${census.length} enemies are out of reach`);
     const list = [...plan.places.values()];
-    list.forEach((a, i) => { for (const b of list.slice(i + 1)) { const d = Math.hypot(a.outline.x - b.outline.x, a.outline.z - b.outline.z), most = Math.max(a.outline.r, b.outline.r); if (d < most * 0.85) bad(`ground: ${short(a.row.id)} and ${short(b.row.id)} lie on top of each other, ${d.toFixed(0)} m apart`); else if (d < (a.outline.r + b.outline.r) * 0.75) hint(`ground: ${short(a.row.id)} and ${short(b.row.id)} run into each other`); } });
+    list.forEach((a, i) => { for (const b of list.slice(i + 1)) { const d = Math.hypot(a.outline.x - b.outline.x, a.outline.z - b.outline.z), most = Math.max(heartOf(a.outline).r, heartOf(b.outline).r); if (d < most * 0.85) bad(`ground: ${short(a.row.id)} and ${short(b.row.id)} lie on top of each other, ${d.toFixed(0)} m apart`); else if (d < (a.outline.r + b.outline.r) * 0.75) hint(`ground: ${short(a.row.id)} and ${short(b.row.id)} run into each other`); } });
     for (const p of list) if (p.row.packs.length > 0) { const n = inArea.get(p.row.id)?.length ?? 0, want = (Math.PI * p.outline.r ** 2) / p.row.every ** 2 * 0.35; if (n < want) hint(`ground: only ${n} enemies found room in ${short(p.row.id)}, about ${Math.round(want * 2)} were meant`); }
   }
 

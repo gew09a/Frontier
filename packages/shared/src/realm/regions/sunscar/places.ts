@@ -38,68 +38,84 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   dry_side: {
     name: 'The Dry Side', blurb: 'It has not rained here since anybody\'s grandfather. One can see it raining from here.', levels: [28, 29], at: by('shade', 'w', 300, { want: 'flat', within: 120 }), r: 170,
     packs: [{ who: ['sand_scorpion'], share: 3 }, { who: ['rope_snake', 'rope_snake'], share: 2 }, { who: ['bailiff_bird'], share: 2 }, { who: ['thirst_beetle', 'thirst_beetle', 'thirst_beetle'], share: 1 }], every: 40,
+    grounds: ['burnt_hamlet', 'fields*2', 'wall_run*2', 'hurdles', 'convoy'],
   },
   thorn_flats: {
     name: 'The Thorn Flats', blurb: 'Every bush has a scrap of cloth on it, and the cloth used to be going somewhere.', levels: [28, 30], at: by('shade', 'n', 480, { want: 'flat', within: 120 }), r: 200,
     packs: [{ who: ['salt_dog', 'salt_dog'], share: 3 }, { who: ['thirst_beetle', 'thirst_beetle', 'thirst_beetle'], share: 2 }, { who: ['sand_scorpion'], share: 2 }, { who: ['bailiff_bird', 'bailiff_bird'], share: 1 }], every: 41,
+    grounds: ['den*2', 'convoy*2', 'robbers', 'paupers', 'dead_wood'],
   },
   the_feet: {
     name: 'Colossus Feet', blurb: 'Two feet, eleven yards from heel to toe. Nobody has ever found where the rest was going.', levels: [29, 31], at: by('sunscar_ruin_2'), r: 185,
     packs: [{ who: ['short_seller'], share: 3 }, { who: ['short_seller', 'slinger'], share: 3 }, { who: ['slinger'], share: 1 }, { who: ['sand_scorpion'], share: 2, levels: [29, 30] }], every: 39,
+    grounds: ['tomb_row*2', 'tor*2', 'travellers', 'stone_row'],
   },
   red_bowl: {
     name: 'The Red Bowl', blurb: 'A mesa with the middle gone. It gets hot enough in there to bake, and people do.', levels: [30, 32], at: by('saltgate', 'w', 440, { want: 'flat', within: 150 }), r: 200,
     packs: [{ who: ['night_scorpion'], share: 3 }, { who: ['dust_devil'], share: 2 }, { who: ['night_scorpion', 'night_scorpion'], share: 1 }, { who: ['great_scorpion'], share: 1, levels: [31, 32] }, { who: ['bailiff_bird', 'bailiff_bird'], share: 1 }], every: 41,
+    grounds: ['tor*3', 'war_camp', 'diggings', 'foundry'],
   },
   ribbon: {
     name: 'The Ribbon', blurb: 'All the green there is, forty yards wide, with an officer behind every reed.', levels: [30, 31], at: between('saltgate', 'sunscar_landmark_3', 0.42, { aside: -190, want: 'flat', within: 140 }), r: 175,
     packs: [{ who: ['officer'], share: 3 }, { who: ['officer', 'crossbow'], share: 3 }, { who: ['crossbow'], share: 1 }, { who: ['rope_snake', 'rope_snake'], share: 2 }], every: 40, long: 1.7, turn: 's',
+    grounds: ['fields*4', 'hamlet', 'robbers', 'boats', 'withies'],
   },
   white_pan: {
     name: 'The White Pan', blurb: 'Where the river goes to die, and everybody else after it.', levels: [31, 33], at: by('sunscar_landmark_3'), r: 235,
     packs: [{ who: ['laid_out', 'laid_out'], share: 3 }, { who: ['laid_out', 'laid_mourner'], share: 3 }, { who: ['brine_heart'], share: 2 }, { who: ['salt_dog', 'salt_dog'], share: 1 }], every: 43,
+    grounds: ['bone_field*3', 'convoy*2', 'wreck_line', 'paupers', 'diggings'],
   },
   long_dunes: {
     name: 'The Long Dunes', blurb: 'They walk, a yard a year, all in one direction. One would like to know what they have heard.', levels: [32, 33], at: by('mirrors', 's', 330, { want: 'flat', within: 120 }), r: 200,
     packs: [{ who: ['dune_worm'], share: 3 }, { who: ['mirror_blade', 'mirror_bow'], share: 2 }, { who: ['dust_devil'], share: 2 }, { who: ['sand_wyrm'], share: 1 }], every: 43,
+    grounds: ['bone_field*2', 'convoy', 'tomb_row', 'stone_row', 'den'],
   },
   glass_field: {
     name: 'The Glass Field', blurb: 'Green glass, in branches, standing up out of the sand. Whatever it was, it came from above.', levels: [31, 32], at: by('glass_pit'), r: 185,
     packs: [{ who: ['mirror_blade'], share: 3 }, { who: ['mirror_blade', 'burning_glass'], share: 3 }, { who: ['mirror_bow'], share: 1 }, { who: ['dust_devil'], share: 2 }], every: 40,
+    grounds: ['tor*3', 'stone_row', 'den*2', 'tomb_row'],
   },
   needles_eye: {
     name: 'The Needle\'s Eye', blurb: 'A hole in a rock with the sea in it. The wind has been threading it for a very long time.', levels: [30, 32], at: by('sunscar_landmark_2'), r: 180,
     packs: [{ who: ['bailiff_bird', 'bailiff_bird'], share: 3 }, { who: ['night_scorpion'], share: 3 }, { who: ['dust_devil'], share: 2 }, { who: ['slinger', 'short_seller'], share: 1 }], every: 42,
+    grounds: ['tor*2', 'boats', 'wreck_line', 'robbers', 'hamlet'],
   },
   tomb_road: {
     name: 'The Tomb Road', blurb: 'Seven front doors in the rock, all painted blue. Somebody still sweeps the step of the third.', levels: [32, 34], at: by('forgotten_kings'), r: 210,
     packs: [{ who: ['servant', 'servant'], share: 3 }, { who: ['servant', 'embalmer'], share: 3 }, { who: ['buried_archer', 'servant'], share: 2 }, { who: ['doorman'], share: 1, levels: [33, 34] }], every: 41,
+    grounds: ['tomb_row*5', 'stone_row', 'convoy'],
   },
   dry_wells: {
     name: 'The Dry Wells', blurb: 'Nine of them in a row, each with a lid, a lock, and a very new notice.', levels: [33, 34], at: by('sunscar_camp_3'), r: 180,
     packs: [{ who: ['officer', 'crossbow'], share: 3 }, { who: ['officer', 'officer'], share: 2 }, { who: ['great_scorpion'], share: 1 }, { who: ['night_scorpion'], share: 2 }], every: 41,
+    grounds: ['burnt_hamlet*2', 'robbers', 'convoy', 'wall_run', 'paupers'],
   },
   hook_shore: {
     name: 'The Salt Shore', blurb: 'Reeds, lilies, dragonflies. Terribly salt.', levels: [33, 34], at: by('sunscar_harbour_1', { want: 'shore', within: 120 }), r: 165,
     packs: [{ who: ['frog'], share: 3 }, { who: ['frog', 'frog'], share: 1 }, { who: ['lake_jaw'], share: 4 }, { who: ['officer', 'crossbow'], share: 2 }], every: 37,
+    grounds: ['boats*3', 'withies', 'wreck_line', 'hamlet'],
   },
   half_buried: {
     name: 'The Half-Buried', blurb: 'Kings\' statues, up to the chin in sand. Some of them look as though they had been told to wait.', levels: [33, 35], at: by('sunscar_ruin_1'), r: 195,
     packs: [{ who: ['doorman'], share: 1 }, { who: ['buried_archer', 'buried_archer'], share: 3 }, { who: ['servant', 'embalmer'], share: 3 }, { who: ['dune_worm'], share: 2 }], every: 42,
+    grounds: ['tomb_row*3', 'stone_row*2', 'bone_field'],
   },
   broken_stair: {
     name: 'The Broken Stair', blurb: 'The way up to the Table, for kings. The Table has been shedding steps ever since.', levels: [34, 35], at: between('forgotten_kings', 'sunscar_landmark_4', 0.88, { want: 'flat', within: 140 }), r: 185,
     packs: [{ who: ['table_stone'], share: 3 }, { who: ['mirror_blade', 'mirror_blade'], share: 1 }, { who: ['doorman'], share: 1 }, { who: ['buried_archer', 'servant'], share: 2 }], every: 42,
+    grounds: ['tomb_row*2', 'tor*2', 'robbers', 'stone_row'],
   },
   kings_table: {
     name: 'The King\'s Table', blurb: 'Flat as a board, and laid for nobody. At the foot of it the rock is wet, about one cup\'s worth.', levels: [34, 36], at: by('sunscar_landmark_1', { want: 'flat', within: 140 }), r: 200,
     packs: [{ who: ['table_stone'], share: 3 }, { who: ['officer', 'officer', 'crossbow'], share: 2 }, { who: ['doorman'], share: 1 }, { who: ['embalmer', 'servant'], share: 2 }], every: 42,
+    grounds: ['tomb_row*3', 'waiting_rows', 'tor*2', 'bone_field'],
   },
 };
 
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['sand_scorpion'], share: 3, levels: [28, 32] }, { who: ['salt_dog', 'salt_dog'], share: 2, levels: [28, 33] }, { who: ['bailiff_bird'], share: 2 }, { who: ['rope_snake', 'rope_snake'], share: 2, levels: [28, 32] }, { who: ['night_scorpion'], share: 2, levels: [30, 35] }, { who: ['dust_devil'], share: 2, levels: [30, 35] }, { who: ['dune_worm'], share: 2, want: 'dunes', levels: [32, 35] }, { who: ['table_stone'], share: 2, want: 'mesa', levels: [34, 36] }],
   every: 60,
+  grounds: ['tomb_row*6', 'hamlet*2', 'burnt_hamlet*4', 'convoy*5', 'bone_field*4', 'tor*5', 'wall_run*4', 'robbers*3', 'battle*3', 'stone_row*3', 'toll*2', 'fields*2'],
 };
 
 export const CAMPS: readonly CampDraft[] = [

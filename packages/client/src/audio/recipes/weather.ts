@@ -78,3 +78,14 @@ export const iceCrack = (t: Track): void => {
   t.tone({ dur: 1.1, f: glide(1250, 310, 0.5), amp: (x) => 0.5 * perc(0.004, 0.9)(x) });
   t.tone({ at: 0.05, dur: 0.9, f: glide(820, 190, 0.45), amp: (x) => 0.35 * perc(0.004, 0.8)(x) });
 };
+/** A herd at full gallop: the ground first, then too many feet to count. */
+export const hooves = (t: Track): void => {
+  const d = 2.6;
+  t.noise({ dur: d, type: 'lp', f: 120, amp: bell(d, 0.45, 1.1) });
+  t.scatter(46, 0.08, d - 0.25, (at) => { const a = 0.35 + 0.65 * bell(d, 0.45, 1.3)(at); t.noise({ at, dur: 0.11, type: 'lp', f: t.vary(210, 0.35), amp: (x) => a * perc(0.004, 0.08)(x) }); });
+  t.filter('lp', 900);
+};
+/** The Host's drum on the march: one for each foot, and the second a little tired. */
+export const marchDrum = (t: Track): void => {
+  for (const [at, a, f] of [[0, 1, 92], [0.62, 0.72, 84]] as const) { t.tone({ at, dur: 0.42, f: glide(f * 1.5, f, 0.05), amp: (x) => a * perc(0.003, 0.3)(x) }); t.noise({ at, dur: 0.07, type: 'lp', f: 900, amp: (x) => 0.35 * a * perc(0.002, 0.04)(x) }); }
+};

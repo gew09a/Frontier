@@ -69,6 +69,8 @@ export interface March {
   /** Which siege (or patrol) it belongs to; null once that is over, and then it leaves. */
   siege: string | null;
   patrol: boolean;
+  /** m/s, for whoever is in a hurry and looks neither left nor right (see world/vale/pieces). */
+  run?: number;
   /** Radius of the safe ground this road ends at; 0 for patrols. */
   gate: number;
   /** Where to prowl after arriving, and when to move on to the next corner. */

@@ -24,60 +24,74 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   long_hedges: {
     name: 'The Long Hedges', blurb: 'Lanes so deep one sees only sky, and a man with a stick who wants a penny for it.', levels: [8, 9], at: between('high_fold', 'wethercross', 0.48, { aside: 40 }), r: 210,
     packs: [{ who: ['tollman'], share: 3 }, { who: ['tollman', 'toll_archer'], share: 2 }, { who: ['toll_archer'], share: 1 }, { who: ['hedge_boar'], share: 3 }], every: 37,
+    grounds: ['hedge_lane*5', 'farm', 'toll', 'fields*3', 'burnt_farm*2', 'burnt_hamlet', 'wall_run'],
   },
   sheepwalks: {
     name: 'The Sheepwalks', blurb: 'Eleven miles of grass with a sheep on it here and there. There used to be more here than there.', levels: [8, 10], at: by('high_fold', 's', 350), r: 250,
     packs: [{ who: ['down_wolf', 'down_wolf'], share: 3 }, { who: ['down_wolf'], share: 2 }, { who: ['hedge_boar'], share: 2, levels: [8, 9] }, { who: ['tor_ram'], share: 1, levels: [9, 10] }], every: 40,
+    grounds: ['sheepfold*4', 'wall_run*4', 'burnt_farm', 'den', 'burnt_hamlet', 'tor', 'fields'],
   },
   white_ewe: {
     name: 'The White Ewe', blurb: 'A sheep cut in the chalk, bigger than a church. Nobody will say who mows round her.', levels: [9, 10], at: by('hollowdown_landmark_1'), r: 170,
     packs: [{ who: ['tor_ram'], share: 3 }, { who: ['tor_ram', 'tor_ram'], share: 1 }, { who: ['down_wolf', 'down_wolf'], share: 1 }], every: 44,
+    grounds: ['wall_run*2', 'stone_row', 'sheepfold', 'tor*2'],
   },
   nine_aunts: {
     name: 'The Nine Aunts', blurb: 'Standing stones, by the names of women. Count them twice and go home.', levels: [10, 11], at: by('hollowdown_landmark_3', 'ne', 150, { want: ['high', 'open'] }), r: 180,
     packs: [{ who: ['harpy'], share: 3 }, { who: ['harpy', 'harpy_scold'], share: 2 }, { who: ['harpy_scold'], share: 1 }], every: 38,
+    grounds: ['stone_row*2', 'den*2', 'tor*2', 'chapel_ruin', 'wall_run*2', 'burial'],
   },
   wether_tor: {
     name: 'Wether Tor', blurb: 'Rock on top of rock, and the fattest sheep in the county. They are not ours any more.', levels: [11, 12], at: by('high_fold', 's', 840, { want: ['high', 'open'] }), r: 200,
     packs: [{ who: ['tor_ogre'], share: 3 }, { who: ['tor_ram', 'tor_ram'], share: 3 }], every: 46,
+    grounds: ['tor*4', 'sheepfold*2', 'den*2', 'wall_run*2', 'burnt_farm', 'stone_row'],
   },
   millrace: {
     name: 'The Millrace', blurb: 'Three mills and no flour. Something has got into the wheels.', levels: [9, 10], at: by('hollowdown_camp_2', { want: ['shore', 'flat'] }), r: 160,
     packs: [{ who: ['osier_bogling'], share: 3 }, { who: ['osier_bogling', 'osier_croaker'], share: 2 }, { who: ['hedge_boar'], share: 1 }], every: 38,
+    grounds: ['mill*3', 'boats', 'burnt_hamlet', 'fields*2', 'wall_run', 'withies', 'burnt_farm'],
   },
   osiers: {
     name: 'The Osiers', blurb: 'Willow beds, cut every winter for baskets. This winter nobody went in.', levels: [10, 11], at: by('staithe', 's', 400, { want: ['shore', 'low'] }), r: 180,
     packs: [{ who: ['osier_bogling', 'osier_croaker'], share: 3 }, { who: ['osier_bogling', 'osier_bogling'], share: 2 }, { who: ['unclaimed'], share: 3 }], every: 38,
+    grounds: ['withies*3', 'boats*2', 'burnt_farm', 'fields', 'hedge_lane', 'paupers'],
   },
   gallows_rise: {
     name: 'Gallows Rise', blurb: 'The best view in Hollowdown. Few who had it came back down to say so.', levels: [10, 11], at: between('wethercross', 'hollowdown_camp_4', 0.85, { aside: -40, want: ['high', 'open'] }), r: 170,
     packs: [{ who: ['ghoul', 'ghoul'], share: 3 }, { who: ['ghoul'], share: 3 }, { who: ['gorged_ghoul'], share: 1, levels: [11, 11] }], every: 38,
+    grounds: ['gallows_row', 'paupers*2', 'tor', 'battle*2', 'wall_run', 'chapel_ruin', 'burnt_farm'],
   },
   barge_graves: {
     name: 'The Barge Graves', blurb: 'A bend, a sandbank, and forty years of boats that trusted the wrong lamp.', levels: [11, 12], at: by('hollowdown_ruin_1', 'e', 190, { want: ['shore', 'flat'], within: 160 }), r: 180,
     packs: [{ who: ['low_water_man'], share: 3 }, { who: ['low_water_man', 'low_water_netter'], share: 3 }, { who: ['low_water_netter'], share: 1 }], every: 38,
+    grounds: ['boats*2', 'wreck_line*2', 'paupers', 'burnt_hamlet', 'withies', 'wall_run'],
   },
   pennyfield: {
     name: 'Pennyfield', blurb: 'Where the parish buries those who cannot pay. It has been very full for so many empty graves.', levels: [11, 12], at: by('staithe', 'sw', 500, { want: 'flat' }), r: 175,
     packs: [{ who: ['penny_shade'], share: 2 }, { who: ['ghoul', 'penny_shade'], share: 2 }, { who: ['unclaimed'], share: 2 }], every: 38,
+    grounds: ['burial*2', 'paupers*2', 'chapel_ruin', 'gallows_row', 'wall_run*2', 'den'],
   },
   old_bed: {
     name: 'The Old Bed', blurb: 'Where the Wend ran until two winters ago. The boats are still moored.', levels: [12, 13], at: by('hollowdown_ruin_2', 'n', 170, { want: 'low' }), r: 180,
     packs: [{ who: ['unclaimed', 'unclaimed'], share: 3 }, { who: ['bell_walker'], share: 3 }, { who: ['unclaimed', 'drowned_pilgrim'], share: 3 }], every: 38,
+    grounds: ['wreck_line*3', 'boats', 'withies*2', 'burnt_hamlet', 'paupers', 'burnt_farm'],
   },
   abbey_water: {
     name: 'The Abbey Water', blurb: 'Saint Orla\'s, up to the windows in river. At dusk one can hear the bell, from below.', levels: [13, 14], at: by('drowned_abbey'), r: 210,
     packs: [{ who: ['bell_walker', 'bell_walker'], share: 3 }, { who: ['lay_brother'], share: 3 }, { who: ['bell_walker', 'sister_of_the_hook'], share: 3 }], every: 39,
+    grounds: ['chapel_ruin*2', 'burial*2', 'burnt_hamlet', 'paupers', 'boats', 'wall_run*2', 'fields'],
   },
   home_farms: {
     name: 'The Home Farms', blurb: 'Six farms, all shut at noon. The people who come home to them have been dead since spring.', levels: [12, 13], at: by('oxcombe', 'n', 420, { want: ['open', 'flat'] }), r: 200,
     packs: [{ who: ['unclaimed'], share: 3 }, { who: ['bell_walker'], share: 2 }, { who: ['ghoul', 'ghoul'], share: 3 }, { who: ['gorged_ghoul'], share: 1 }], every: 42,
+    grounds: ['farm*2', 'burnt_farm*3', 'fields*4', 'hedge_lane*2', 'hamlet', 'mill'],
   },
 };
 
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['hedge_boar'], share: 3, want: 'open', levels: [8, 10] }, { who: ['down_wolf', 'down_wolf'], share: 2, want: 'open' }, { who: ['down_wolf'], share: 2 }, { who: ['tor_ram'], share: 2, want: 'high' }, { who: ['osier_bogling'], share: 2, want: 'shore' }],
   every: 58,
+  grounds: ['burnt_farm*4', 'wall_run*7', 'fields*4', 'burnt_hamlet*3', 'sheepfold*3', 'battle*3', 'paupers*2', 'toll*2', 'mill', 'farm', 'stone_row', 'chapel_ruin', 'den*2', 'gallows_row'],
 };
 
 export const CAMPS: readonly CampDraft[] = [

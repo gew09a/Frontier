@@ -7,7 +7,7 @@ import { GEAR_HELP, readGearSlash } from './gearSlash.ts';
  */
 export type Slash = { t: 'dev'; cmd: DevCommand } | { t: 'fly'; on: boolean | null } | { t: 'say'; text: string; error?: boolean };
 
-const HELP = '/ready <level> [talent tree]: somebody who has played that far, dressed, taught and in the right country. /xp <1 to 100>: that many times the experience. /fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /hold list|goto|free|lose|march|captain <name>. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
+const HELP = '/ready <level> [talent tree]: somebody who has played that far, dressed, taught and in the right country. /xp <1 to 100>: that many times the experience. /event <name>: a set piece of Briarvale, now (stampede, count, lanterns). /fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /hold list|goto|free|lose|march|captain <name>. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
 const bad = (text: string): Slash => ({ t: 'say', text, error: true });
 
 /** Null: not a command, just something to say. */
@@ -22,6 +22,7 @@ export function readSlash(line: string): Slash | null {
     case 'speed': return rest === '' ? { t: 'dev', cmd: { k: 'speed', factor: 1 } } : n >= 0.1 && n <= 10 ? { t: 'dev', cmd: { k: 'speed', factor: n } } : bad('/speed takes a number from 0.1 to 10');
     case 'level': return Number.isInteger(n) && n >= 1 ? { t: 'dev', cmd: { k: 'level', level: n } } : bad('/level takes a whole number');
     case 'ready': { const level = Number(words[0]), tree = words.slice(1).join(' ').slice(0, 30); return Number.isInteger(level) && level >= 1 && level <= 50 ? { t: 'dev', cmd: { k: 'ready', level, ...(tree ? { tree } : {}) } } : bad('/ready takes a level from 1 to 50, and a talent tree if you like: /ready 20'); }
+    case 'event': case 'events': return { t: 'dev', cmd: { k: 'event', ...(rest ? { name: rest.toLowerCase().replace(/[^a-z]/g, '').slice(0, 30) || 'none' } : {}) } };
     case 'xp': return n >= 1 && n <= 100 ? { t: 'dev', cmd: { k: 'xp', factor: n } } : bad('/xp takes a number from 1 to 100');
     case 'coins': return Number.isInteger(n) && n > 0 && n <= 1_000_000 ? { t: 'dev', cmd: { k: 'coins', amount: n } } : bad('/coins takes a whole number of copper, a million at most: 10000 is one gold');
     case 'heal': return { t: 'dev', cmd: { k: 'heal' } };

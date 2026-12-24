@@ -233,9 +233,9 @@ export function createSession(d: SessionDeps): Session {
         break;
       case 'scene': {
         const scenes = new Map(state.scenes);
-        if (m.text === null) scenes.delete(m.tale); else scenes.set(m.tale, { text: m.text, at: m.at ?? null });
+        if (m.text === null || m.end) scenes.delete(m.tale); else scenes.set(m.tale, { text: m.text, at: m.at ?? null, event: m.title ? { title: m.title, done: m.done ?? 0, of: m.of ?? 0 } : null });
         state.scenes = scenes;
-        bus.emit({ e: 'local:scene', tale: m.tale, text: m.text });
+        bus.emit({ e: 'local:scene', tale: m.tale, text: m.text, ...(m.end ? { end: { title: m.title ?? '', how: m.end } } : {}) });
         break;
       }
       case 'places': state.seen = new Set(m.seen); bus.emit({ e: 'local:places' }); break;

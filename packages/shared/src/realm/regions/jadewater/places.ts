@@ -34,72 +34,89 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   gardens: {
     name: 'The Drowned Gardens', blurb: 'Beans, melons and a small bandstand, all under two feet of water.', levels: [26, 27], at: by('verdance', 'w', 400, { want: ['low', 'flat'] }), r: 190,
     packs: [{ who: ['barker'], share: 3 }, { who: ['midges', 'midges', 'midges'], share: 2 }, { who: ['plank_spider', 'plank_spider'], share: 2 }, { who: ['mirejaw'], share: 1 }], every: 39,
+    grounds: ['fields*3', 'stilts', 'hurdles*2', 'temple_ruin', 'withies'],
   },
   landing: {
     name: 'The Old Landing', blurb: 'Nine steps down to the boats. Watch where you put your luggage.', levels: [26, 27], at: by('verdance', 's', 330, { want: 'shore', within: 130 }), r: 175, long: 1.5, turn: 'e',
     packs: [{ who: ['landing_crab'], share: 3 }, { who: ['mirejaw'], share: 3 }, { who: ['landing_crab', 'landing_crab'], share: 1 }, { who: ['midges', 'midges', 'midges'], share: 1 }], every: 39,
+    grounds: ['boats*3', 'stilts*2', 'wreck_line'],
   },
   stilt_roots: {
     name: 'The Stilt Roots', blurb: 'The trees stand on tiptoe here, so as not to touch what lives underneath.', levels: [26, 28], at: by('palms', 's', 440, { want: 'shore', within: 110 }), r: 180, long: 1.4, turn: 's',
     packs: [{ who: ['stilt_crab'], share: 3 }, { who: ['leech', 'leech', 'leech'], share: 2 }, { who: ['barker'], share: 2, levels: [26, 27] }, { who: ['mirejaw'], share: 1 }], every: 40,
+    grounds: ['stilts*2', 'dead_wood*2', 'boats', 'den'],
   },
   punctual_shore: {
     name: 'The Punctual Shore', blurb: 'One mast, one bell, and a good many crates with the same name on.', levels: [27, 28], at: by('palms', 'nw', 420, { want: 'shore', within: 200 }), r: 175,
     packs: [{ who: ['salvor'], share: 3 }, { who: ['salvor', 'salvor_gun'], share: 3 }, { who: ['stilt_crab'], share: 2 }, { who: ['salvor_gun'], share: 1 }], every: 39,
+    grounds: ['wreck_line*3', 'boats*2', 'robbers'],
   },
   courts: {
     name: 'The Sunken Courts', blurb: 'The builders\' summer house. On a still day one can see that the table is laid.', levels: [27, 29], at: by('serpent_stair', 'e', 470, { want: 'shore', within: 200 }), r: 185,
     packs: [{ who: ['court_ward'], share: 3 }, { who: ['stayer'], share: 2 }, { who: ['stayer', 'stayer_novice'], share: 3 }, { who: ['court_warden'], share: 1, levels: [28, 29] }], every: 40,
+    grounds: ['temple_ruin*3', 'stilts', 'grove', 'waiting_rows'],
   },
   knuckles: {
     name: 'The Knuckles', blurb: 'Rock standing up out of the trees like a fist. Something keeps time on it.', levels: [28, 29], at: between('palms', 'serpent_stair', 0.56, { aside: -60, want: 'flat' }), r: 200,
     packs: [{ who: ['knuckle_ape'], share: 3 }, { who: ['knuckle_ape', 'ape_thrower'], share: 3 }, { who: ['ape_thrower'], share: 1 }, { who: ['ape_uncle'], share: 1, levels: [29, 29] }], every: 42,
+    grounds: ['tor*3', 'temple_ruin', 'den', 'clan_camp'],
   },
   drowsing_wood: {
     name: 'The Drowsing Wood', blurb: 'Warm, quiet, and very comfortable to sit down in. Please do not.', levels: [28, 29], at: by('fever', 's', 400, { want: 'flat', within: 160 }), r: 190,
     packs: [{ who: ['fever_moth'], share: 3 }, { who: ['fever_moth', 'fever_moth'], share: 2 }, { who: ['strangler'], share: 3 }, { who: ['old_strangler'], share: 1, levels: [29, 29] }], every: 41,
+    grounds: ['grove*2', 'den*2', 'windfall', 'paupers', 'stilts'],
   },
   gutters: {
     name: 'The Nine Gutters', blurb: 'Stone channels as wide as a street, for more rain than anybody had seen. It was not enough.', levels: [29, 30], at: between('verdance', 'temple_of_rain', 0.52, { aside: -170, want: 'flat' }), r: 175,
     packs: [{ who: ['loose_water'], share: 3 }, { who: ['strangler'], share: 2 }, { who: ['loose_water', 'loose_water'], share: 1 }, { who: ['hooded', 'hooded'], share: 2 }], every: 40,
+    grounds: ['temple_ruin*2', 'hurdles*3', 'stilts', 'peat_cut'],
   },
   stair_mouth: {
     name: 'The Stair Mouth', blurb: 'A round hole with steps in it. Somebody has swept them.', levels: [29, 30], at: by('serpent_stair', 'w', 40), r: 180,
     packs: [{ who: ['hooded', 'hooded'], share: 3 }, { who: ['spitter'], share: 2 }, { who: ['hooded', 'spitter'], share: 2 }, { who: ['stair_coil'], share: 1 }], every: 40,
+    grounds: ['temple_ruin*2', 'robbers', 'stone_row', 'travellers'],
   },
   terraces: {
     name: 'The Upper Terraces', blurb: 'Rice, once. The lamps up here have been out since the last feast of oil.', levels: [28, 30], at: by('steps', 'nw', 420, { want: 'flat', within: 180 }), r: 185,
     packs: [{ who: ['lamp_beetle', 'lamp_beetle', 'lamp_beetle'], share: 2 }, { who: ['strangler'], share: 2 }, { who: ['hooded', 'hooded'], share: 2 }, { who: ['old_strangler'], share: 1, levels: [29, 30] }, { who: ['plank_spider', 'plank_spider'], share: 2 }], every: 40,
+    grounds: ['fields*4', 'wall_run*2', 'stilts', 'burnt_hamlet'],
   },
   sluices: {
     name: 'The Sluices', blurb: 'Company ground. A river taken to pieces, and every piece put through a sieve.', levels: [29, 30], at: by('fever', 'ne', 430, { want: ['shore', 'flat'], within: 180 }), r: 185,
     packs: [{ who: ['season_man'], share: 3 }, { who: ['season_man', 'season_shot'], share: 3 }, { who: ['season_shot'], share: 1 }, { who: ['season_man', 'season_man'], share: 1 }], every: 39,
+    grounds: ['hurdles*3', 'diggings*2', 'wood_yard', 'robbers'],
   },
   leaning_house: {
     name: 'The Leaning House', blurb: 'Seven storeys, all of them at an angle. The money is on the spring.', levels: [27, 28], at: by('jadewater_ruin_1'), r: 170,
     packs: [{ who: ['stayer'], share: 3 }, { who: ['stilt_crab'], share: 2 }, { who: ['plank_spider', 'plank_spider'], share: 2 }, { who: ['midges', 'midges', 'midges'], share: 1 }], every: 41,
+    grounds: ['broch', 'temple_ruin', 'stilts*2', 'burial'],
   },
   falls: {
     name: 'Hest Falls', blurb: 'She comes in here, and drops everything she is carrying.', levels: [30, 31], at: by('jadewater_landmark_2'), r: 175,
     packs: [{ who: ['loose_water'], share: 3 }, { who: ['knuckle_ape', 'ape_thrower'], share: 2, levels: [30, 31] }, { who: ['spitter'], share: 2 }, { who: ['stair_coil'], share: 1 }], every: 42,
+    grounds: ['tor*2', 'temple_ruin', 'boats', 'windfall'],
   },
   loud_house: {
     name: 'The Loud House', blurb: 'Where the tenth bell was cast. They are still pleased about it.', levels: [30, 31], at: by('temple_of_rain', 'n', 430, { want: 'flat', within: 160 }), r: 180,
     packs: [{ who: ['bell_spear'], share: 3 }, { who: ['bell_spear', 'bell_singer'], share: 3 }, { who: ['bell_singer'], share: 1 }, { who: ['bell_hauler'], share: 1 }], every: 40,
+    grounds: ['temple_ruin*2', 'foundry', 'waiting_rows', 'hamlet'],
   },
   temple_yard: {
     name: 'The Temple Yard', blurb: 'One sees the roof. The other eight floors are under it, waiting for the water to go down.', levels: [31, 32], at: by('temple_of_rain'), r: 190,
     packs: [{ who: ['bell_spear', 'bell_singer'], share: 3 }, { who: ['loose_water'], share: 2 }, { who: ['bell_hauler'], share: 1 }, { who: ['court_warden'], share: 1 }, { who: ['bell_spear', 'bell_spear'], share: 2 }], every: 40,
+    grounds: ['temple_ruin*4', 'stone_row', 'boats'],
   },
   last_wet_stone: {
     name: 'The Last Wet Stone', blurb: 'It rains up to here. One can stand with one boot on either side.', levels: [30, 32], at: between('fever', 'last_shade', 0.5, { want: ['road', 'flat'], within: 160 }), r: 185,
     packs: [{ who: ['loose_water'], share: 3 }, { who: ['loose_water', 'loose_water'], share: 2 }, { who: ['stair_coil'], share: 1 }, { who: ['spitter', 'hooded'], share: 2 }], every: 43,
+    grounds: ['stone_row*2', 'convoy', 'travellers', 'temple_ruin', 'burnt_hamlet'],
   },
 };
 
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['barker'], share: 3 }, { who: ['plank_spider', 'plank_spider'], share: 3 }, { who: ['midges', 'midges', 'midges'], share: 2 }, { who: ['mirejaw'], share: 2, want: 'shore' }, { who: ['strangler'], share: 2, levels: [28, 31] }, { who: ['hooded'], share: 2, levels: [28, 32] }, { who: ['knuckle_ape'], share: 1, want: 'high', levels: [28, 31] }],
   every: 58,
+  grounds: ['stilts*5', 'temple_ruin*6', 'fields*3', 'boats*4', 'hurdles*3', 'withies*3', 'den*3', 'windfall*3', 'burnt_hamlet*3', 'battle*2', 'grove*2', 'toll*2'],
 };
 
 export const CAMPS: readonly CampDraft[] = [
