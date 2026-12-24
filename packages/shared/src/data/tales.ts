@@ -8,7 +8,7 @@ type Rest = Omit<TaleDef, 'id' | 'kind' | 'name' | 'region' | 'giver' | 'ender' 
  * How much of what such work pays elsewhere it pays here. In the south one goes up quickly; from five on more than half of
  * all quests are still to come, and nobody is to be past a place before he gets there (measured with tests/bots/valeHour.ts).
  */
-const SHARE = [1, 1, 1, 0.9, 0.75, 0.66, 0.74, 0.76, 0.76, 0.5, 0.35] as const;
+const SHARE = [1, 1, 1, 0.9, 0.75, 0.66, 0.62, 0.64, 0.76, 0.5, 0.35] as const;
 /** What work for somebody of this level is worth in Briarvale; what happens by itself goes by it as well (server world/vale/pieces). */
 export const valeWork = (level: number): number => (110 + 115 * level) * SHARE[Math.min(level, SHARE.length - 1)]!;
 /** Experience and coin follow from the level, so that sixty quests stay in proportion. */
@@ -24,8 +24,8 @@ function tale(id: string, level: number, name: string, giver: TaleDef['giver'], 
 // ── First steps ─────────────────────────────────────────────────────────────────
 tale('welcome', 1, 'A New Name in the Ledger', 'alda', {
   weight: 0.25, ender: 'hobb',
-  text: 'Put your name there, under the others. The ones with a line through them won\'t be needing theirs.\n\nThen go and see Sergeant Hobb. When you\'ve learnt something, come back to me.',
-  calls: 'Up by the fountain! He needs somebody with both boots!',
+  text: 'Put your name there, under the others. The ones with a line through them won\'t be needing theirs.\n\nThen go and see Sergeant Hobb.',
+  calls: 'Up by the fountain! He needs somebody with both boots!\n\nWhen you\'ve learnt something, come back to me!',
   wait: 'Hobb\'s just north of the fountain. If he\'s asleep on his feet, wake him gently.',
   done: 'So Alda\'s still writing names. I\'d begun to think we\'d run out of ink before we ran out of trouble.',
   goals: [{ t: 'talk', label: 'Speak with Sergeant Hobb' }],
@@ -35,7 +35,7 @@ tale('lesson', 1, 'Ask Somebody Who Knows', 'hobb', {
   text: 'The last three I sent out had courage. We found two of them.\n\nSo you\'ll see your trainer first.',
   calls: 'Dame Ysolde, by the east road! Quillon has the tower! Tamsin\'s behind the inn!',
   wait: 'Your trainer. I\'d rather bury you later than tomorrow.',
-  done: 'So Hobb\'s still sending them to me first. You know two things and do both of them badly, which is more than most bring.',
+  done: 'You know two things and do both of them badly. That\'s more than most bring.',
   goals: [{ t: 'talk', label: 'Speak with your class trainer' }], pay: { lesson: true, goods: { potion: 2, bread: 4 } },
 });
 // Each trainer has a straw man of their own (vale/straw.ts), and an opinion of him.
@@ -44,7 +44,7 @@ const drill = (classId: ClassId, giver: TaleDef['giver'], name: string, label: s
 drill('warrior', 'ysolde', 'He Does Not Hit Back', 'Knock the straw out of him',
   'The first one\'s free. That\'s a shield, and it isn\'t for hiding behind.\n\nShow me, on him. He\'s stuffed with straw and he\'s still won more than you have.', 'Not so close to the rack! I\'ve got to put that back!',
   'He\'s beside the weapon rack. He hasn\'t moved. He\'s very disciplined.',
-  'Better. You shut your eyes. Everybody does, the first time.\n\nTake a proper one. It was left here, and he won\'t be back for it.', 'And keep the elbow in!');
+  'You shut your eyes. Everybody does, the first time.\n\nTake a proper one. He won\'t be back for it.', 'And keep the elbow in!');
 drill('mage', 'quillon', 'He Has Never Complained', 'Set about the straw man',
   'The first one\'s free. It\'s the second that people regret.\n\nThere\'s a straw man by the door. He\'s been on fire eleven times, and he has never once complained.', 'Mind the window! And the other window!',
   'By the door. From a little further off than that, if you would.',
@@ -67,7 +67,7 @@ tale('farm', 1, 'Once Round: Goldmeadow', 'alda', {
 });
 tale('boars', 2, 'Rooting Out Trouble', 'odo', {
   after: ['farm'], minLevel: 1,
-  text: 'They were in the family plot first. My father, my brother, turned up like turnips.\n\nKill six of them, down in Sowhollow, where they sleep.',
+  text: 'They were in the family plot first. My father, my brother, turned up like turnips.\n\nThey sleep down in Sowhollow.',
   calls: 'Past the end of my track! They go home before it\'s light, like men coming off a shift!',
   wait: 'Down the track, past the last fence, until you hear snoring. I sleep with the shovel now. I can hear them come by through the wall.',
   done: 'Quiet. Listen to that.\n\nTake this, it was my brother\'s, and I\'d sooner see it on somebody breathing.',
@@ -93,7 +93,7 @@ tale('hens', 1, 'What the Fox Left', 'pip', {
 });
 tale('sacks', 3, 'Sixteen Sacks', 'marta', {
   minLevel: 2, after: ['seed'],
-  text: 'Shut the door. I told the grey men twenty-four sacks. It was forty.\n\nThe other sixteen are in Sowhollow, under the brambles. Feel whether they\'ve kept dry.',
+  text: 'Shut the door. I told the grey men twenty-four sacks. It was forty.\n\nThe rest are in Sowhollow, under the brambles. Are they dry?',
   calls: 'Not a word to Odo. He can\'t lie, it comes out of his ears.',
   wait: 'Put your hand right in. If something in there breathes, that\'s not one of mine.',
   done: 'Dry. All five.\n\nThey hanged a man at Barrow Cross for nine. Sixteen sacks is forty people until June.',
@@ -103,7 +103,7 @@ tale('sacks', 3, 'Sixteen Sacks', 'marta', {
 
 tale('wax', 3, 'They Have Been at the Wax', 'ambrose', {
   minLevel: 2, after: ['farm'],
-  text: 'Lower, please.\n\nSomebody scraped out the wax and left the honey in a heap on the step, like washing. Small feet all round it, and a candle end.',
+  text: 'Lower, please.\n\nSomebody took the wax, and left the honey on the step, like washing. Small feet all round it, and a candle end.',
   calls: 'They\'re still about, in the long grass. Six lumps. Quietly.',
   wait: 'It\'s yellow, and it smells of June. Theirs smells of something else. You\'ll know which is which.',
   done: 'Look. They\'re coming out to see. You can put your hand there, they won\'t mind it now.',
@@ -123,7 +123,7 @@ tale('bees', 3, 'Once Round: The Orchard', 'odo', {
 });
 tale('windfalls', 3, 'Windfalls', 'dilys', {
   minLevel: 2, after: ['bees'],
-  text: 'They\'ve been at the windfalls, and they\'re drunk, dear. A drunk pig doesn\'t go round things. It\'s been through Edwin twice.\n\nSix of them. Edwin never could stand singing.',
+  text: 'They\'ve been at the windfalls, and they\'re drunk, dear. They\'ve been through Edwin twice.\n\nEdwin never could stand singing.',
   calls: 'They lean! Hit the side they\'re leaning on!',
   wait: 'Up and down the rows. You\'ll hear them first. One of them\'s got a favourite.',
   done: 'Quiet. That\'s Edwin settled.\n\nHave his hat, dear. He\'s not wearing it. There\'s a tree in the way.',
@@ -143,7 +143,7 @@ tale('half', 5, 'Once Round: Half Way', 'hesk', {
 });
 tale('assessor', 6, 'A Man With a Table', 'hobb', {
   after: ['half'],
-  text: 'There\'s a man by the north road with a table. It\'s got a cloth on it.\n\nAsk him what Larkwell owes. Be civil.',
+  text: 'There\'s a man by the north road with a table. It\'s got a cloth on it.\n\nBe civil.',
   calls: 'The last town that put one in a sack got another one the week after! And four hundred men!',
   wait: 'Civil. Take your hat off, if you\'ve got one. And count how many pens he has.',
   done: 'Deferred. He said "deferred".',
@@ -152,7 +152,7 @@ tale('assessor', 6, 'A Man With a Table', 'hobb', {
 });
 tale('short', 6, 'One Short', 'hobb', {
   minLevel: 5, after: ['assessor'],
-  text: 'They count themselves every evening at the Tithe Post, and nobody eats until it comes out right.\n\nMake it come out wrong. Five of them.',
+  text: 'They count themselves every evening, up at the Tithe Post, and nobody eats until it comes out right.\n\nMake it come out wrong.',
   calls: 'They\'ll be out there all night with a lantern! Starting again!',
   wait: 'Up the north road, and west at the table. From the edge. There\'s always one who\'s gone behind a tree.',
   done: 'We could hear them from the wall. Till four in the morning.',
@@ -161,7 +161,7 @@ tale('short', 6, 'One Short', 'hobb', {
 });
 tale('crossed_out', 4, 'Three Bowls', 'bet', {
   weight: 0.7, minLevel: 3, ender: 'alda',
-  text: 'All right, you saw three bowls. The grey ones take anybody over fifteen, and Ned\'s sixteen in May.\n\nThere\'s a woman in Larkwell who writes down who\'s dead.',
+  text: 'You saw three bowls. The grey ones take anybody over fifteen. Ned\'s sixteen in May.\n\nThere\'s a woman in Larkwell who writes down who\'s dead.',
   calls: 'Edmund Ashlock. Get her to put a line through it.',
   wait: 'She\'ll not like it. Ask her anyway. If she says no, ask her how old hers were.',
   done: 'Shut the door first.\n\nEdmund. Ashlock. There. "Of a fever."',
@@ -170,8 +170,8 @@ tale('crossed_out', 4, 'Three Bowls', 'bet', {
 });
 tale('roll', 7, 'A Line in Their Book', 'alda', {
   weight: 1.2, after: ['crossed_out', 'assessor'],
-  text: 'He\'s dead in my book. He\'s still alive in theirs.\n\nIt\'s in the big tent at the Tithe Post. One line through him, and "fever".',
-  calls: 'And blow on it! There\'ll be people in the way who aren\'t clerks!',
+  text: 'He\'s dead in my book. He\'s still alive in theirs.\n\nOne line through him, and "fever".',
+  calls: 'It\'s in the big tent! And blow on it!\n\nThere\'ll be people in the way who aren\'t clerks!',
   wait: 'Don\'t bring the book away with you. If the book goes, they\'ll come and count again.',
   done: 'Was I in there? No, don\'t tell me. Only whether it was a high number or a low one.',
   cheers: 'I\'ll send Bet Ashlock a loaf. No note.',
@@ -190,7 +190,7 @@ tale('trapper', 4, 'Once Round: The Southwood', 'dilys', {
 });
 tale('wolves', 6, 'Carts Stop Here', 'hobb', {
   after: ['half'], weight: 1.2,
-  text: 'There\'s one wagon on the north road the wolves won\'t go near, and nor will my lads.\n\nClear a few off, and have a look.',
+  text: 'There\'s one wagon on the north road the wolves won\'t go near, and nor will my lads.\n\nGo and have a look.',
   calls: 'Pull one and its friends come with it! Choose which one you wake!',
   wait: 'North gate, and on, until the wagon with its load all over the road. Don\'t ask my lads. They go red.',
   done: 'So that\'s what it was. My lads said it was a ghost. Then they said it was a big one.',
@@ -210,7 +210,7 @@ tale('wolves', 6, 'Carts Stop Here', 'hobb', {
 });
 tale('snares', 4, 'What the Snares Caught', 'jory', {
   after: ['trapper'], minLevel: 3,
-  text: 'Six of my snares have gone off with nothing in them. No fur, no blood. Something\'s been springing them with a stick, to see how they work.',
+  text: 'Six of my snares have gone off with nothing in them. Something\'s been springing them with a stick, to see how they work.',
   calls: 'Press until it clicks! If it doesn\'t click, let go!',
   wait: 'Until it clicks. You\'ll know the other sound when you hear it.',
   done: 'All six, and you can still count them on your own hands.',
@@ -248,7 +248,7 @@ tale('lake', 4, 'Once Round: Stillmere', 'jory', {
 });
 tale('boglings', 5, 'What the Lake Dragged In', 'moll', {
   after: ['across'],
-  text: 'They sit along here in rows, looking over at his side, the way people wait in church.\n\nPut eight of them back in.',
+  text: 'They sit along here in rows, looking over at his side, the way people wait in church.',
   calls: 'They jump! Don\'t stand where you stood!',
   wait: 'All along here. If you hear laughing, that\'s them, or it\'s me.',
   done: 'There\'s the shore again. Take the fish, he sent far too much of it.',
@@ -284,7 +284,7 @@ tale('across', 5, 'It Washed Up', 'hesk', {
 });
 tale('lamps', 5, 'For the Boats', 'moll', {
   minLevel: 4, after: ['across'], ender: 'hesk',
-  text: 'Light me five of the lamps round here. The boglings won\'t have a light, it shows them what they look like.\n\nIt\'s for the boats.',
+  text: 'The boglings won\'t have a light, it shows them what they look like.\n\nLight me five. It\'s for the boats.',
   calls: 'I know there aren\'t any boats!',
   wait: 'It\'s for the boats.',
   done: 'She\'s put hers out, look, and lit it again. That\'s "goodnight".',
@@ -293,7 +293,7 @@ tale('lamps', 5, 'For the Boats', 'moll', {
 });
 tale('well', 5, 'Lake in the Well', 'hesk', {
   after: ['nets'], ender: 'posy',
-  text: 'Taste that. No, spit it out, I should have said.\n\nThat\'s Larkwell\'s well. Five of the ones who talk to water have to go.',
+  text: 'Taste that. No, spit it out, I should have said.\n\nThat\'s Larkwell\'s well. It\'s the ones who talk to water.',
   calls: 'On Tuesday there was a frog in the butter!',
   wait: 'All along this bank, the ones with the sticks. If your boots fill up from the inside, you\'re close. Then tell Posy.',
   done: 'It\'s coming up clear.',
@@ -322,7 +322,7 @@ tale('quarry', 7, 'Once Round: The Candlepit', 'borin', {
 });
 tale('burrowkin', 7, 'Candles in the Dark', 'dunn', {
   after: ['quarry'],
-  text: 'Burrowkin. Up to your knee, and always one more than you counted. Their candles are tallow. I didn\'t ask what kind.\n\nPut out ten.',
+  text: 'Burrowkin. Up to your knee, and always one more than you counted. Their candles are tallow. I didn\'t ask what kind.',
   calls: 'The ones with kegs first, if you like your face!',
   wait: 'Down the ramp. You\'ll smell it. It smells like cooking.',
   done: 'Ten fewer lights. I count them every night, one for each of mine.',
@@ -339,7 +339,7 @@ tale('powder', 7, 'A Short Fuse', 'dunn', {
 });
 tale('wicks', 7, 'What They Burn', 'dunn', {
   after: ['burrowkin'], ender: 'elsbeth',
-  text: 'The wicks are spider silk, and the Webwood\'s a long way on short legs.\n\nFive hanks, for Elsbeth. Has it been cut, or given?',
+  text: 'The wicks are spider silk, and the Webwood\'s a long way on short legs.\n\nAsk Elsbeth. Has it been cut, or given?',
   calls: 'Don\'t pull it off them! She\'ll want the ends!',
   wait: 'North up the track until the birds stop. Don\'t pull it off them. Unwind it. Then show Elsbeth the ends.',
   done: 'That\'s not been cut. So they know each other, his lot and mine.',
@@ -359,7 +359,7 @@ tale('tallowick', 7, 'Lord of Candles', 'dunn', {
 // ── The Webwood ─────────────────────────────────────────────────────────────────
 tale('moonpetal', 8, 'Moonpetal', 'elsbeth', {
   after: ['warden'], ender: 'wren',
-  text: 'Sister Wren\'s got nineteen on her chapel floor and bandage for six. Moonpetal closes a wound overnight.\n\nTake her eight.',
+  text: 'Sister Wren\'s got nineteen on her chapel floor and bandage for six. Moonpetal closes a wound overnight.',
   calls: 'Look up while you\'re picking!',
   wait: 'White, with a blue heart. If it moves, it\'s not the flower.',
   done: 'Eight. That\'s two arms, a leg, and a boy who might see spring.',
@@ -377,7 +377,7 @@ tale('warden', 7, 'Once Round: The Webwood', 'dunn', {
 });
 tale('birds', 7, 'Once Round: Six Letters', 'elsbeth', {
   page: 8, weight: 1.3, after: ['warden', 'spinners'], ender: 'alda',
-  text: 'Six letters I sent to Alda, and the thread brought down every one.\n\nShe\'ll want her post. And she\'ll want to see the book.',
+  text: 'Six letters I sent to Alda, and the thread brought down every one.\n\nShe\'ll want her post.',
   calls: 'Six white bundles! Mind the ink, he cried on one! He\'s a pigeon, I don\'t know what about!',
   wait: 'South-east, as a bird would go. Look for white where there shouldn\'t be any.',
   done: '"Alda, something\'s hung a deer up." And the last one. "Don\'t send anybody who\'s afraid of heights."',
@@ -386,7 +386,7 @@ tale('birds', 7, 'Once Round: Six Letters', 'elsbeth', {
 });
 tale('spinners', 8, 'Eight Legs Too Many', 'elsbeth', {
   after: ['warden'],
-  text: 'I know every spider in this wood. I don\'t know these. They hung my forester up alive.\n\nKill ten.',
+  text: 'I know every spider in this wood. I don\'t know these. They hung my forester up alive.',
   calls: 'They spit to slow you! Break the spit, and they have to come to you!',
   wait: 'Don\'t run in a straight line. The straight lines are theirs.',
   done: 'I\'ve cut the others down. This was on a peg in his hut.',
@@ -413,7 +413,7 @@ tale('north', 8, 'Once Round: Northwatch', 'hobb', {
 });
 tale('sashes', 8, 'Red Sashes', 'vane', {
   after: ['north'],
-  text: 'They were ours once. They buried me, and one of them kept my shirt.\n\nThin them out. If you see the shirt, don\'t put a hole in it.',
+  text: 'They were ours once. They buried me, and one of them kept my shirt.\n\nThin them out. Don\'t put a hole in the shirt.',
   calls: 'When an archer draws a line on the ground, step off the line!',
   wait: 'East of here, round the broken tower. If a patrol waves at you, it isn\'t mine.',
   done: 'No carts burning this morning. The lads noticed.',
@@ -433,7 +433,7 @@ tale('sashes', 8, 'Red Sashes', 'vane', {
 });
 tale('signal', 9, 'One Puff for a Man', 'vane', {
   weight: 1.3, after: ['sashes'],
-  text: 'See that smoke? One puff when one of mine goes out, two for two. I\'ve buried eleven.\n\nGo and see who\'s so good at it.',
+  text: 'See that smoke? One puff for one of mine, two for two. I\'ve buried eleven.\n\nGo and see who\'s so good at it.',
   calls: 'And mind the big fellow with the lantern! He\'s counted you already!',
   wait: 'Don\'t creep. They had you before you were out of the gate.',
   done: 'It\'s been out since noon. I sent six for water, in a row, whistling.',
@@ -452,7 +452,7 @@ tale('signal', 9, 'One Puff for a Man', 'vane', {
 });
 tale('code', 7, 'Long, Short, Short, Long', 'quillon', {
   after: ['assessor'],
-  text: 'Don\'t touch that. Every evening at six somebody in the north says something in smoke.\n\nFour leaves of their signal book, please, from the Tithe Post.',
+  text: 'Don\'t touch that. Somebody in the north says something in smoke, every evening at six.\n\nFour leaves of their signal book, please.',
   calls: 'It\'s sewn into their collars! I dislike not knowing what\'s being said about me!',
   wait: 'I said "about me". I don\'t know why I said that. It\'s only a feeling.',
   done: '"Tower, south-west corner. One light. Still awake." Every evening. For a year.',
@@ -470,7 +470,7 @@ tale('grole', 9, 'Good Eyes', 'vane', {
 });
 tale('stolen', 9, 'Return to Sender', 'vane', {
   after: ['orders'],
-  text: 'Every cart we\'ve lost since autumn is over the rim, north of the Redsash, with our blankets in a heap.\n\nTake back six crates.',
+  text: 'Every cart we\'ve lost since autumn is over the rim, with our blankets in a heap.',
   calls: 'There are children in Larkwell sleeping two to a sack! Look by the fires!',
   wait: 'East to the Redsash, and then follow the ruts. By the fires. They sit on the good ones.',
   done: 'Blankets. Medicine. A dress, with a note pinned on. I\'ll take that one down myself.',
@@ -488,7 +488,7 @@ tale('deserter', 9, 'A Square Fire', 'vane', {
 });
 tale('eggs', 9, 'Before They Hatch', 'luddock', {
   after: ['deserter'],
-  text: 'I thought they were barrels. I was a cooper.\n\nThey tick. There\'s seven. I\'d burn them, only then somebody sees the smoke, and it\'s me.',
+  text: 'I thought they were barrels. I was a cooper.\n\nThey tick. I\'d burn them, only then somebody sees the smoke, and it\'s me.',
   calls: 'Take a stick out of my fire! If one\'s open already, leave quickly!',
   wait: 'Pale, round, all along the old walls. If one\'s split open already, don\'t look what\'s in it.',
   done: 'Seven smokes. I heard them, too.\n\nI slept right in the middle of that.',
@@ -505,7 +505,7 @@ tale('levy', 9, 'Four-One-One', 'luddock', {
 });
 tale('orders', 9, 'Somebody Pays Them', 'vane', {
   after: ['sashes'], ender: 'hobb',
-  text: 'A deserter doesn\'t buy new boots. Somebody\'s paying them.\n\nFind who carries it. If there\'s anything written, take it to Hobb.',
+  text: 'A deserter doesn\'t buy new boots. Somebody\'s paying them.\n\nIf there\'s anything written, take it to Hobb.',
   calls: 'Not to me! I\'d march up there, and then there\'d be nobody on this road at all!',
   wait: 'Past the hold, to the east, on the road to the barrows. He sits down there for his bread. Nobody\'s ever stopped him. He looks so harmless.',
   done: 'Give it here. "Hold the road until the King has risen. Let no priest pass north." There\'s been no king here in two hundred years.',
@@ -553,8 +553,8 @@ tale('barrows', 9, 'Once Round: The Barrowfield', 'vane', {
 });
 tale('bones', 10, 'Lie Down Again', 'cassian', {
   after: ['barrows'], weight: 1.2,
-  text: 'They lie down when I say the words. An hour later they\'re up again. Something calls them.\n\nLay five down, and then listen.',
-  calls: 'If you can, be kind. They still flinch.',
+  text: 'They lie down when I say the words. An hour later they\'re up again. Something calls them.',
+  calls: 'If you can, be kind. They still flinch.\n\nAnd when it\'s quiet, listen!',
   wait: 'When one lifts its blade over its head, step aside. And when it\'s quiet, listen. It\'s a sort of a scraping.',
   done: 'So that\'s who it was. We only ever had him down as Cook.',
   goals: [
@@ -573,7 +573,7 @@ tale('bones', 10, 'Lie Down Again', 'cassian', {
 });
 tale('words', 10, 'The Words', 'cassian', {
   after: ['barrows'],
-  text: 'Some fell outside the rows. Somebody put a stone on them and went home.\n\nSay it so they\'ll believe it. "Rest. The harvest is in."',
+  text: 'Some fell outside the rows. Somebody put a stone on them and went home.\n\nSay it. "Rest. The harvest is in."',
   calls: 'It wasn\'t. It rotted in the fields. Say it anyway.',
   wait: 'Rest. The harvest is in.',
   done: 'I felt it, every time. Like a door being closed in another part of the house.',
@@ -581,7 +581,7 @@ tale('words', 10, 'The Words', 'cassian', {
 });
 tale('crown', 10, 'A Crown in Pieces', 'cassian', {
   after: ['bones', 'words'], minLevel: 9,
-  text: 'They buried the king\'s crown with his captains, one piece each, nailed through the hand.\n\nThe captains have walked home. Bring me four pieces.',
+  text: 'They buried the king\'s crown with his captains, one piece each, nailed through the hand.\n\nThe captains have walked home.',
   calls: 'Without them he\'s only a voice. I\'ve grown almost used to the voice.',
   wait: 'It\'s cold, even through a glove. You\'ll know it. It\'ll know you.',
   done: 'All four. Listen. I\'ve had him in my ear since harvest and he\'s stopped.',
@@ -590,7 +590,7 @@ tale('crown', 10, 'A Crown in Pieces', 'cassian', {
 });
 tale('king', 10, 'The Hollow King', 'cassian', {
   weight: 2.4, hard: true, minLevel: 9, after: ['crown'], ender: 'alda',
-  text: 'He\'s in his chair up there, with a hole where they took his heart out, to be sure.\n\nWhen it\'s done, tell the Reeve. She keeps the book.',
+  text: 'He\'s in his chair up there, with a hole where they took his heart out, to be sure.\n\nWhen it\'s done, tell the Reeve.',
   calls: 'When he begins to speak, don\'t let him finish! When the thorns come, stand right beside him!',
   wait: 'He was a man once. Remember it on the way there, and forget it at the door.',
   done: '"Thornkeep, last lord of." My grandmother left that line open, and my mother, and I\'ve had the pen in my hand for forty years.\n\nThere.',

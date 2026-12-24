@@ -26,11 +26,13 @@ interface Talk { zone: Zone; run: Run; e: NpcEntity; p: PlayerEntity; mem: Memor
 interface Memory { line: number; due: number; since: number; tries: number; to: P | null }
 const memories = new WeakMap<Run, Memory>();
 
-const NEAR_M = 3, COMES = 5.2, FROM_M = 24, GIVES_UP_MS = 30_000, MOST_MS = 150_000, LEAVES = 4.2;
+const NEAR_M = 3, COMES = 6.4, FROM_M = 24, GIVES_UP_MS = 30_000, MOST_MS = 150_000, LEAVES = 4.2;
 const far = (a: { move: P }, b: { move: P }): number => Math.hypot(a.move.x - b.move.x, a.move.z - b.move.z);
 const look = (e: NpcEntity, at: P): void => { e.spd = 0; e.move.yaw = Math.atan2(at.x - e.move.x, at.z - e.move.z); };
 const nearest = (all: readonly PlayerEntity[], to: P): PlayerEntity | undefined => [...all].sort((a, b) => Math.hypot(a.move.x - to.x, a.move.z - to.z) - Math.hypot(b.move.x - to.x, b.move.z - to.z))[0];
 
+/** At one's side, however fast one goes: he has come to say something, and says it on the way. */
+function keepUp(zone: Zone, e: NpcEntity, p: PlayerEntity): boolean { if (far(e, p) <= NEAR_M) { look(e, p.move); return true; } stepTo(zone, e, p.move, Math.max(COMES, p.spd + 2.5)); return false; }
 /** The next thing he has to say, when the last one has been read. True when he has said it all. */
 function speak({ zone, e, mem }: Talk, lines: readonly Line[]): boolean {
   if (zone.now < mem.due) return false;
@@ -76,8 +78,8 @@ const meeting = (d: Meeting): Piece => ({
     // He waits until one has a hand free, at a distance.
     if (p.self.combat && e.state !== 'dead') { look(e, p.move); mem.due += 100; run.stepAt += 100; mem.since += 100; return null; }
     if (run.step === 0) {
-      if (far(e, p) > NEAR_M) { if (zone.now - run.stepAt > GIVES_UP_MS) return 'bad'; stepTo(zone, e, p.move, COMES); return null; }
-      look(e, p.move); on({ zone, run, e, p, mem, age: 0 }, 1, `${d.name} wants a word`);
+      if (!keepUp(zone, e, p)) return zone.now - run.stepAt > GIVES_UP_MS ? 'bad' : null;
+      on({ zone, run, e, p, mem, age: 0 }, 1, `${d.name} wants a word`);
     }
     return d.tick({ zone, run, e, p, mem, age: zone.now - run.stepAt });
   },
@@ -98,7 +100,7 @@ export const TOLL: Piece = meeting({
   tick(m) {
     const { zone, run, e, p, mem, age } = m;
     switch (run.step) {
-      case 1: look(e, p.move); if (speak(m, [['TOLL!', 2200], ['One candle. That\'s what it costs.', 1200]])) { mem.to = { x: p.move.x, z: p.move.z }; return on(m, 2, 'Stand still, or walk on'); } return null;
+      case 1: keepUp(zone, e, p); if (speak(m, [['TOLL!', 2200], ['One candle. That\'s what it costs.', 1200]])) { mem.to = { x: p.move.x, z: p.move.z }; return on(m, 2, 'Stand still, or walk on'); } return null;
       // One pays by stopping. That has not happened before.
       case 2: {
         look(e, p.move);
@@ -130,10 +132,10 @@ export const WEBBED: Piece = meeting({
   tick(m) {
     const { zone, run, e, p, age } = m;
     switch (run.step) {
-      case 1: look(e, p.move); if (speak(m, [['Is that a person? Is it morning yet?', 3200], ['I\'ve had this web on since Tuesday.', 2600]])) return on(m, 2, 'He follows your steps. Elsbeth could cut him out'); return null;
+      case 1: keepUp(zone, e, p); if (speak(m, [['Is that a person? Is it morning yet?', 3200], ['I\'ve had this web on since Tuesday.', 2600]])) return on(m, 2, 'He follows your steps. Elsbeth could cut him out'); return null;
       case 2: {
         // Behind him who leads, by ear: he is never quite straight.
-        if (far(e, p) > 2.6) stepTo(zone, e, { x: p.move.x + Math.sin(zone.now / 900) * 1.2, z: p.move.z + Math.cos(zone.now / 900) * 1.2 }, far(e, p) > 7 ? 7 : 4.6); else look(e, p.move);
+        if (far(e, p) > 2.6) stepTo(zone, e, { x: p.move.x + Math.sin(zone.now / 900) * 1.2, z: p.move.z + Math.cos(zone.now / 900) * 1.2 }, far(e, p) > 7 ? Math.max(7, p.spd + 1.5) : 4.6); else look(e, p.move);
         if (p.spd > 0.5) speak(m, ON_THE_WAY);
         run.aim = ELSBETH;
         if (Math.hypot(e.move.x - ELSBETH.x, e.move.z - ELSBETH.z) < 7) { calls(zone, 'elsbeth', 'Martin? You\'ve been gone since Tuesday.'); return on(m, 3, 'Elsbeth has a knife for that'); }
@@ -154,9 +156,9 @@ export const FIRST_DAY: Piece = meeting({
   id: 'firstday', title: 'His First Day', at: { x: -3, z: 4 }, r: 44, body: 'cutthroat', name: 'A Highwayman', comes: 'Somebody steps out from behind a tree',
   meant: (p) => p.level >= 6 && has(p, 'north'),
   tick(m) {
-    const { run, e, p, age } = m;
+    const { zone, run, e, p, age } = m;
     switch (run.step) {
-      case 1: look(e, p.move); if (speak(m, [['Stand and deliver!', 2600], ['Sorry. Was that too loud? It\'s my first day.', 3600], ['It\'s all on the card. "Your money or your life." Then there\'s a gap.', 4200], ['What do I do in the gap?', 1500]])) return on(m, 2, 'Stand before him, or walk on'); return null;
+      case 1: keepUp(zone, e, p); if (speak(m, [['Stand and deliver!', 2600], ['Sorry. Was that too loud? It\'s my first day.', 3600], ['It\'s all on the card. "Your money or your life." Then there\'s a gap.', 4200], ['What do I do in the gap?', 1500]])) return on(m, 2, 'Stand before him, or walk on'); return null;
       case 2:
         look(e, p.move);
         if (far(e, p) > 9) { run.last = 'Behind you somebody is reading the card again, from the top.'; return on(m, 4); }
@@ -178,7 +180,7 @@ export const RELIEF: Piece = meeting({
   tick(m) {
     const { zone, run, e, p, age } = m;
     switch (run.step) {
-      case 1: look(e, p.move); if (speak(m, [['HALT! Who goes... You\'re the relief!', 3000], ['You\'re late. Fourteen months.', 2800], ['One lantern, one horn, and don\'t feed the horse.', 3000], ['There isn\'t a horse. I didn\'t feed it.', 2600]])) return on(m, 2, 'Stand your watch, or walk on'); return null;
+      case 1: keepUp(zone, e, p); if (speak(m, [['HALT! Who goes... You\'re the relief!', 3000], ['You\'re late. Fourteen months.', 2800], ['One lantern, one horn, and don\'t feed the horse.', 3000], ['There isn\'t a horse. I didn\'t feed it.', 2600]])) return on(m, 2, 'Stand your watch, or walk on'); return null;
       case 2:
         look(e, p.move);
         if (far(e, p) > 9) { says(zone, e, 'That\'s what the LAST one did!'); run.last = 'He has gone back to his post. He is telling the horse about it.'; return on(m, 4); }
@@ -200,7 +202,7 @@ export const LATE: Piece = meeting({
   tick(m) {
     const { zone, run, e, p, age } = m;
     switch (run.step) {
-      case 1: look(e, p.move); if (speak(m, [['Excuse me. Which way\'s Larkwell?', 3400], ['Only I said that I\'d be back by supper.', 3400], ['Is there still a light on?', 1800]])) return on(m, 2, 'He is waiting for an answer'); return null;
+      case 1: keepUp(zone, e, p); if (speak(m, [['Excuse me. Which way\'s Larkwell?', 3400], ['Only I said that I\'d be back by supper.', 3400], ['Is there still a light on?', 1800]])) return on(m, 2, 'He is waiting for an answer'); return null;
       case 2:
         look(e, p.move);
         if (far(e, p) > 9) { says(zone, e, 'No. I\'ll ask at the next house.'); run.last = 'He has gone on, the wrong way, quite cheerfully.'; return on(m, 4); }
@@ -223,7 +225,7 @@ export const ONE_BOOT: Piece = meeting({
   tick(m) {
     const { zone, run, e, p, age } = m;
     switch (run.step) {
-      case 1: look(e, p.move); if (speak(m, [['Buy a boot?', 2400], ['Just the one. The fellow left in a hurry.', 3200], ['Half price! You only get half!', 1500]])) return on(m, 2, 'Think about it, or walk on'); return null;
+      case 1: keepUp(zone, e, p); if (speak(m, [['Buy a boot?', 2400], ['Just the one. The fellow left in a hurry.', 3200], ['Half price! You only get half!', 1500]])) return on(m, 2, 'Think about it, or walk on'); return null;
       case 2:
         look(e, p.move);
         if (far(e, p) > 9) { says(zone, e, 'It\'s a LEFT one!'); run.last = 'He is still holding it up. It is a left one.'; return on(m, 4); }
