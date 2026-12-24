@@ -8,6 +8,7 @@ import type { RegionContent } from './author.ts';
 import { landKey } from './ground.ts';
 import type { Door, HubPlan } from './hubs.ts';
 import type { Outline } from './outline.ts';
+import { spreads } from './grow.ts';
 import type { Clearing, Place, RegionPlan } from './plan.ts';
 
 /**
@@ -17,18 +18,20 @@ import type { Clearing, Place, RegionPlan } from './plan.ts';
  */
 
 /** One more whenever plan.ts, hubs.ts, camps.ts or ground.ts put things elsewhere than before. */
-const PLAN_VERSION = 7;
+const PLAN_VERSION = 8;
+/** The same for grow.ts, grounds.ts and remains.ts: it only counts where an author has said what the ground is made of. */
+const GROUNDS_VERSION = 1;
 
 export interface BakedPlan {
   region: RegionId; key: string;
   /** Of what stands in a hub only from where to where it stands in the list of all buildings. */
   places: readonly { id: string; outline: Outline; hub: (Omit<HubPlan, 'doors' | 'structures'> & { doors: readonly (readonly [string, Door])[]; from: number; n: number }) | null }[];
   people: readonly (readonly [PersonId, Door])[];
-  /** Thousands of them, so in whole numbers: which of the kinds, x, z, yaw, size (all four in thousandths) and seed. And circles: x, z, radius. */
-  kinds: readonly StructureKind[]; built: readonly number[]; clear: readonly number[];
+  /** Thousands of them, so in whole numbers and column by column, which packs best: which of the kinds, x, z, yaw, size (all four in thousandths) and seed. And circles: x, z, radius. */
+  kinds: readonly StructureKind[]; built: Columns; clear: Columns; worn: Columns;
   /** Buildings, by number, without the clearing round them that every other one has. */
   bare: readonly number[];
-  rest: Omit<RegionPlan, 'region' | 'book' | 'places' | 'people' | 'structures' | 'clearings'>;
+  rest: Omit<RegionPlan, 'region' | 'book' | 'places' | 'people' | 'structures' | 'clearings' | 'worn'>;
 }
 
 /** Millimetres are enough for anybody, and half the length. */
@@ -36,10 +39,15 @@ const short = (_key: string, v: unknown): unknown => (typeof v === 'number' && !
 export const written = (b: BakedPlan): string => JSON.stringify(b, short);
 
 const mm = (v: number): number => Math.round(v * 1000);
+/** Equally many numbers each. The first two are how far it is from the one before: neighbours stand close together. */
+type Columns = readonly (readonly number[])[];
+const columns = (rows: readonly (readonly number[])[], n: number): number[][] => Array.from({ length: n }, (_, c) => rows.map((r, i) => (c === 0 || c === 1 ? r[c]! - (rows[i - 1]?.[c] ?? 0) : r[c]!)));
+const rows = (c: Columns): number[][] => { let x = 0, z = 0; return (c[0] ?? []).map((_, i) => c.map((l, k) => (k === 0 ? (x += l[i]!) : k === 1 ? (z += l[i]!) : l[i]!))); };
+const circle = (r: readonly number[]): Clearing => ({ x: r[0]! / 1000, z: r[1]! / 1000, r: r[2]! / 1000 }), circled = (c: Clearing): number[] => [mm(c.x), mm(c.z), mm(c.r)];
 /** What makes way for a building. plan.ts clears the same. */
 const roundIt = (s: Structure): Clearing => { const f = sizeOf(s.kind, s.s); return { x: s.x, z: s.z, r: mm(Math.hypot(f.hx, f.hz) + 2) / 1000 }; };
 export function packPlan(p: RegionPlan): BakedPlan {
-  const { region, book: _book, places, people, structures, clearings, ...rest } = p, kinds = [...new Set(structures.map((s) => s.kind))];
+  const { region, book: _book, places, people, structures, clearings, worn, ...rest } = p, kinds = [...new Set(structures.map((s) => s.kind))];
   // Most circles lie round a building, and follow from it well enough: a hand's breadth more or less is nothing to a tree.
   const circles = new Map<string, Clearing[]>(), left = new Set(clearings), bare: number[] = [], at = (o: { x: number; z: number }): string => `${mm(o.x)} ${mm(o.z)}`;
   for (const c of clearings) { const l = circles.get(at(c)); if (l) l.push(c); else circles.set(at(c), [c]); }
@@ -47,16 +55,16 @@ export function packPlan(p: RegionPlan): BakedPlan {
   return {
     region, key: planKey(region), people: [...people], kinds, rest,
     places: [...places].map(([id, { outline, hub }]) => { if (!hub) return { id, outline, hub }; const { structures: own, doors, ...more } = hub; return { id, outline, hub: { ...more, doors: [...doors], from: Math.max(0, structures.indexOf(own[0]!)), n: own.length } }; }),
-    built: structures.flatMap((s) => [kinds.indexOf(s.kind), mm(s.x), mm(s.z), mm(s.yaw), mm(s.s), s.seed]), clear: [...left].flatMap((c) => [mm(c.x), mm(c.z), mm(c.r)]), bare,
+    built: columns(structures.map((s) => [mm(s.x), mm(s.z), kinds.indexOf(s.kind), mm(s.yaw), mm(s.s), s.seed]), 6), clear: columns([...left].map(circled), 3), worn: columns(worn.map(circled), 3), bare,
   };
 }
 export function unpackPlan(b: BakedPlan, book: RegionContent): RegionPlan {
-  const structures: Structure[] = [], clearings: Clearing[] = [], { built: v, clear: c } = b, bare = new Set(b.bare);
-  for (let i = 0; i < v.length; i += 6) structures.push({ kind: b.kinds[v[i]!]!, x: v[i + 1]! / 1000, z: v[i + 2]! / 1000, yaw: v[i + 3]! / 1000, s: v[i + 4]! / 1000, seed: v[i + 5]! });
+  const structures: Structure[] = [], clearings: Clearing[] = [], bare = new Set(b.bare);
+  for (const [x, z, kind, yaw, s, seed] of rows(b.built)) structures.push({ kind: b.kinds[kind!]!, x: x! / 1000, z: z! / 1000, yaw: yaw! / 1000, s: s! / 1000, seed: seed! });
   structures.forEach((s, i) => { if (!bare.has(i)) clearings.push(roundIt(s)); });
-  for (let i = 0; i < c.length; i += 3) clearings.push({ x: c[i]! / 1000, z: c[i + 1]! / 1000, r: c[i + 2]! / 1000 });
+  clearings.push(...rows(b.clear).map(circle));
   const places = new Map<string, Place>(b.places.map(({ id, outline, hub }) => { if (!hub) return [id, { row: book.places[id]!, outline, hub }]; const { from, n, doors, ...more } = hub; return [id, { row: book.places[id]!, outline, hub: { ...more, doors: new Map(doors), structures: structures.slice(from, from + n) } }]; }));
-  return { region: b.region, book, places, people: new Map(b.people), structures, clearings, ...b.rest };
+  return { region: b.region, book, places, people: new Map(b.people), structures, clearings, worn: rows(b.worn).map(circle), ...b.rest };
 }
 /**
  * What a browser needs of it: what is drawn, what one runs into, and what the map says. Who roams where, where guards
@@ -89,7 +97,7 @@ export function planKey(region: RegionId): string {
   // The land says itself which one it is. Asking it for heights would lay down half a country, only to find out that nothing has changed.
   const book = bookOf(region), land = theLand(), ground = land.hash ?? land.roads.map((r) => [r.points.length, r.points[0], r.points.at(-1)]);
   const levels = book && Object.values(book.enemies).map((e) => [e.id, e.level]);
-  const key = digest(JSON.stringify([PLAN_VERSION, contSites().filter((s) => s.region === region), ground, levels, book?.draft], (k, v: unknown) => (WORDS.has(k) ? undefined : v)));
+  const key = digest(JSON.stringify([PLAN_VERSION, contSites().filter((s) => s.region === region), ground, levels, book?.draft, ...(book && spreads(book) ? [GROUNDS_VERSION] : [])], (k, v: unknown) => (WORDS.has(k) ? undefined : v)));
   keys.set(region, key);
   return key;
 }

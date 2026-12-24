@@ -1,0 +1,238 @@
+import type { RegionId } from '../continent/api.ts';
+import { biomeAt, contRoadDistance, contRoads, regionAt } from '../continent/index.ts';
+import { ENEMIES, type EnemyId } from '../data/enemies.ts';
+import type { Structure, StructureKind } from '../frontier/layout.ts';
+import { findsOf } from '../finds/defs.ts';
+import { hashString, mulberry32, type Rng } from '../rng.ts';
+import { holdOn } from '../war/defs.ts';
+import type { RegionContent } from './author.ts';
+import { sizeOf } from './boxes.ts';
+import { roomOf } from './camps.ts';
+import type { Piece, Want } from './draft.ts';
+import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
+import { GROUNDS, homesOf, wished, type Ground, type GroundName } from './grounds.ts';
+import { growPlaces } from './grow.ts';
+import { edgeAt, reachIn, type Outline } from './outline.ts';
+import type { Clearing, Place, RealmSpawn } from './plan.ts';
+import { remainsFor } from './remains.ts';
+import type { PlaceId } from './tale.ts';
+import { evenly } from './ways.ts';
+
+/**
+ * What a place has grown by, and what fills it: the grounds its author has asked for (grounds.ts), trodden tracks from one to the
+ * next with what is left of a hedge or a wall beside them, and small remains in between. Then the same, thinner, for the open
+ * country. Runs last, and draws its luck from its own names: nothing the author has put somewhere moves for it.
+ */
+export interface Site { region: RegionId; book: RegionContent; places: Map<string, Place>; taken: Clearing[]; structures: Structure[]; clearings: Clearing[]; worn: Clearing[]; spawns: RealmSpawn[]; people: readonly Spot[]; complain(text: string): void;
+  steady(x: number, z: number): boolean; outOfTown(x: number, z: number, far: number): boolean; freeOfWalls(x: number, z: number, r?: number): boolean;
+  stand(who: readonly EnemyId[], at: Spot, level: number, area: PlaceId, rng: Rng): void; levelIn(area: string, o: readonly [number, number] | undefined, rng: Rng): number;
+  build(look: readonly Piece[], at: Spot, rng: Rng, keep: number): void; put(id: string, at: Spot, rng: Rng): void }
+
+/** In a place there is something to see on every so many square metres. */
+const SCENE_M2 = 85 * 85;
+/** Ground may differ by so much under a house, a field and a small scene. */
+const LEVEL = { house: 1.9, field: 1.7, scene: 2.6 };
+/** Goes over uneven ground piece by piece, and nobody builds on it. */
+const THIN: ReadonlySet<StructureKind> = new Set(['fence', 'hedge', 'low_wall', 'iron_fence', 'spike_wall', 'thorn_wall', 'barricade', 'abbey_wall', 'cliff', 'rubble', 'felled']);
+/** Metres a track is wide, from its middle. */
+const TRACK = 2.3;
+interface Laid extends Spot { name: GroundName; /** Where one comes in. */ gates: Spot[]; done: boolean }
+type Standing = { kind: StructureKind; x: number; z: number; yaw: number; s: number; r: number }[];
+type Frame = (right: number, before: number) => Spot & { yaw: number };
+
+/** Circles in boxes of 32 metres, for questions of up to 24 metres round a point. */
+function roomBook(first: readonly Clearing[]): { add(c: Clearing): void; free(x: number, z: number, r: number): boolean } {
+  const B = 32, MOST = 24, boxes = new Map<number, Clearing[]>(), key = (i: number, k: number): number => (i + 2048) * 8192 + k + 2048;
+  const add = (c: Clearing): void => { const q = c.r + MOST; for (let i = Math.floor((c.x - q) / B); i <= Math.floor((c.x + q) / B); i++) for (let k = Math.floor((c.z - q) / B); k <= Math.floor((c.z + q) / B); k++) { const l = boxes.get(key(i, k)); if (l) l.push(c); else boxes.set(key(i, k), [c]); } };
+  first.forEach(add);
+  return { add, free: (x, z, r) => (boxes.get(key(Math.floor(x / B), Math.floor(z / B))) ?? []).every((t) => (t.x - x) ** 2 + (t.z - z) ** 2 > (t.r + r) ** 2) };
+}
+
+/** Between two tracks in this kind of place there stood once … */
+const EDGE: Partial<Record<GroundName, 'hedge' | 'wall' | 'fence'>> = { farm: 'hedge', burnt_farm: 'hedge', hedge_lane: 'hedge', fields: 'hedge', hamlet: 'fence', mill: 'wall', sheepfold: 'wall', wall_run: 'wall', tor: 'wall', stone_row: 'wall', burial: 'wall', chapel_ruin: 'wall', paupers: 'wall', broch: 'wall', cairns: 'wall', beacon: 'wall', clan_camp: 'wall', diggings: 'wall', grove: 'hedge' };
+
+export function fill(o: Site): void {
+  const { region, book, places, spawns, steady, outOfTown } = o, homes = homesOf(region);
+  const grown = growPlaces(region, [...places].map(([id, p]) => ({ id, outline: p.outline, hub: p.hub ? { r: p.hub.r } : null })));
+  const room = roomBook([...o.taken,
+    // Finds were here first, and so was everybody's round.
+    ...findsOf(region).map((f) => ({ x: f.x, z: f.z, r: 32 })), ...spawns.flatMap((s) => (s.route ?? []).map((q) => ({ x: q.x, z: q.z, r: 2 })))]);
+  const groundOf = (l: Outline): number => { let sum = 0; for (let i = 0; i < 48; i++) sum += edgeAt(l, (i / 48) * Math.PI * 2) ** 2; return (sum / 48) * Math.PI; };
+  const within = (l: Outline, rng: Rng, deep: number): Spot => { const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * deep * edgeAt(l, a); return { x: l.x + Math.sin(a) * d, z: l.z + Math.cos(a) * d }; };
+  const cm = (v: number): number => Math.round(v * 20) / 20, hundredth = (v: number): number => Math.round(v * 100) / 100;
+
+  const firm = (kind: StructureKind, x: number, z: number, r: number): boolean => {
+    const thin = THIN.has(kind);
+    if (!steady(x, z) || contRoadDistance(x, z) < (thin ? 0.9 : Math.min(r, 3) * 0.7 + 0.9) || !room.free(x, z, r * 0.8) || !outOfTown(x, z, 4 + r) || holdOn(x, z, 20)) return false;
+    return thin || r <= 2.6 || unevenness(x, z, r * 0.8) <= (kind === 'field' ? LEVEL.field : LEVEL.house);
+  };
+  /** Puts one up for good. Half a decimetre and half a degree are exact enough, and shorter to write down. */
+  const raise = (kind: StructureKind, x: number, z: number, yaw: number, s: number, r: number, rng: Rng): void => {
+    const thin = THIN.has(kind), turn = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    o.structures.push({ kind, x: cm(x), z: cm(z), yaw: hundredth(turn), s: hundredth(s), seed: Math.floor(rng() * 256) });
+    o.clearings.push({ x: cm(x), z: cm(z), r: r + 2 });
+    room.add({ x, z, r: thin ? 2 : r * 0.8 + 1.4 });
+  };
+  const tread = (x: number, z: number, r: number): void => { o.worn.push({ x: cm(x), z: cm(z), r: cm(r) }); };
+
+  /** Pieces of road outside of towns that are `good`, four metres from point to point. */
+  const roadsIn = (good: (x: number, z: number) => boolean): Spot[][] => contRoads().flatMap((r) => {
+    const runs: Spot[][] = []; let run: Spot[] = [];
+    for (const q of evenly(r.points, 4)) { if (good(q.x, q.z) && outOfTown(q.x, q.z, 10)) run.push({ x: q.x, z: q.z }); else { if (run.length > 12) runs.push(run); run = []; } }
+    if (run.length > 12) runs.push(run);
+    return runs;
+  });
+
+  /** A ground stands where the most of it can: what cannot stand there is left out, and with more than a third left out it is no ground. */
+  const lay = (id: string, name: GroundName, no: number, roads: readonly Spot[][], others: readonly Spot[], somewhere: (rng: Rng) => Spot, area: string | null): Laid | null => {
+    const rng = mulberry32(hashString(`${id} ${name} ${no}`)), g: Ground = GROUNDS[name], pieces = g.pieces(rng, homes), weight = pieces.map(([k, , , , s = 1]) => { const f = sizeOf(k, s); return Math.sqrt(Math.hypot(f.hx, f.hz)); }), whole = weight.reduce((a, b) => a + b, 0);
+    const onRoad = g.along === 'road' && roads.length > 0;
+    let best: Standing | null = null, frame: Frame | null = null, middle: Spot = { x: 0, z: 0 }, score = 0;
+    for (let i = 0; i < 220 && score < 1.3; i++) {
+      let at: Frame, mid: Spot;
+      if (onRoad) {
+        const run = roads[Math.floor(rng() * roads.length)]!, from = Math.floor(rng() * run.length), flip = rng() < 0.5 ? 1 : -1;
+        mid = run[from]!;
+        at = (right, before) => {
+          // Metres along the road, whichever way it bends, and beyond its end straight on.
+          const u = from + (right * flip) / 4, k = Math.max(0, Math.min(run.length - 2, Math.floor(u))), p = run[k]!, q = run[k + 1]!, l = Math.hypot(q.x - p.x, q.z - p.z) || 1, tx = ((q.x - p.x) / l) * flip, tz = ((q.z - p.z) / l) * flip, w = (u - k) * l * flip;
+          return { x: p.x + tx * w - tz * before, z: p.z + tz * w + tx * before, yaw: Math.atan2(-tz, tx) };
+        };
+      } else {
+        const yaw = rng() * Math.PI * 2, bend = g.along ? (rng() - 0.5) * 0.014 || 0.001 : 0;
+        mid = somewhere(rng);
+        const { x: mx, z: mz } = mid;
+        at = (right, before) => {
+          if (!bend) return { x: mx + right * Math.cos(yaw) + before * Math.sin(yaw), z: mz - right * Math.sin(yaw) + before * Math.cos(yaw), yaw };
+          // On an arc: the track turns by `bend` with every metre.
+          const t = yaw + right * bend, ax = (Math.sin(t) - Math.sin(yaw)) / bend, az = (Math.cos(t) - Math.cos(yaw)) / bend;
+          return { x: mx + ax + before * Math.sin(t), z: mz + az + before * Math.cos(t), yaw: t };
+        };
+        if (!steady(mid.x, mid.z) || contRoadDistance(mid.x, mid.z) < (g.off ?? 0)) continue;
+      }
+      const wish = g.want?.length ? g.want.reduce((n, w, k) => n + fits(w, mid.x, mid.z) / (k + 1), 0) / g.want.reduce((n, _, k) => n + 1 / (k + 1), 0) : 1;
+      // The emptiest part of the place first.
+      const lonely = Math.min(1, others.reduce((m, q) => Math.min(m, Math.hypot(q.x - mid.x, q.z - mid.z)), 200) / 125), extra = wish * 0.16 + lonely * 0.3, most = whole * Math.min(0.36, 1 - score + extra);
+      if (most <= 0) continue;
+      let bad = 0; const set: Standing = [];
+      for (let k = 0; k < pieces.length && bad <= most; k++) { const [kind, dx, dz, turn = 0, s = 1] = pieces[k]!, p = at(dx, dz), f = sizeOf(kind, s), r = Math.hypot(f.hx, f.hz); if (firm(kind, p.x, p.z, r)) set.push({ kind, x: p.x, z: p.z, yaw: p.yaw + turn, s, r }); else bad += weight[k]!; }
+      const v = 1 - bad / whole + extra;
+      if (bad <= most && v > score) { score = v; best = set; frame = at; middle = mid; }
+    }
+    if (!best || !frame) return null;
+    const at = frame;
+    for (const q of best) raise(q.kind, q.x, q.z, q.yaw, q.s, q.r, rng);
+    if (!onRoad) for (const [x, z, r] of g.worn ?? []) { const p = at(x, z); if (dry(p.x, p.z)) tread(p.x, p.z, r); }
+    // Whoever lives off the place now is found in the yard, not behind the hill.
+    const packs = area ? places.get(area)!.row.packs : [], luck = packs.reduce((n, k) => n + k.share, 0);
+    for (const [right, before] of g.crew ?? []) {
+      const p = at(right, before);
+      if (!luck || rng() < 0.2 || !steady(p.x, p.z) || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || spawns.some((s) => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < 22 ** 2) || o.people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 28)) continue;
+      let roll = rng() * luck; const pack = packs.find((k) => (roll -= k.share) <= 0) ?? packs[0]!;
+      const who = pack.who.slice(0, 3);
+      o.stand(who, p, Math.max(o.levelIn(area!, pack.levels, rng), ...who.map((e) => ENEMIES[e]?.level ?? 0)), area as PlaceId, rng);
+      room.add({ x: p.x, z: p.z, r: 8 });
+    }
+    return { ...middle, name, gates: (g.gates ?? [[0, 0]]).map(([x, z]) => at(x, z)), done: onRoad };
+  };
+
+  /** A track from a to b, not quite straight, and beside it what has not been burnt. False if there is no way. */
+  const track = (a: Spot, b: Spot, edge: StructureKind, rng: Rng): boolean => {
+    const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(2, Math.round(l / 5)), first = (rng() < 0.5 ? 1 : -1) * (0.05 + rng() * 0.09);
+    for (const sag of [first, -first, first * 2.6, -first * 2.6]) {
+      const way = Array.from({ length: n + 1 }, (_, i): Spot => { const t = i / n, out = Math.sin(t * Math.PI) * sag * l + Math.sin(t * Math.PI * 3) * l * 0.018; return { x: a.x + (b.x - a.x) * t - ((b.z - a.z) / l) * out, z: a.z + (b.z - a.z) * t + ((b.x - a.x) / l) * out }; });
+      const bad = way.filter((q, i) => !dry(q.x, q.z) || holdOn(q.x, q.z, 12) !== null || !steady(q.x, q.z) || (i > 5 && i < n - 5 && !room.free(q.x, q.z, 0.5))).length;
+      if (bad > n * 0.14) continue;
+      for (const q of way) if (dry(q.x, q.z) && contRoadDistance(q.x, q.z) > 0.5) { tread(q.x + (rng() - 0.5) * 0.8, q.z + (rng() - 0.5) * 0.8, TRACK + rng() * 0.5); o.clearings.push({ x: cm(q.x), z: cm(q.z), r: TRACK + 0.8 }); }
+      // On the one side more than on the other, and in stretches: whoever pulls out a hedge does not take every second bush.
+      const hx = sizeOf(edge, 1).hx, long = edge === 'hedge' ? 1.7 : edge === 'fence' ? 1.25 : 1.45, step = hx * 2 * long;
+      for (const side of [1, -1]) {
+        let left = 0, up = false;
+        for (let d = 7; d < l - 7; d += step) {
+          if (left-- <= 0) { up = rng() < (side > 0 ? 0.62 : 0.3); left = 2 + Math.floor(rng() * 5); }
+          if (!up) continue;
+          const k = Math.min(n - 1, Math.floor((d / l) * n)), p = way[k]!, q = way[k + 1]!, m = Math.hypot(q.x - p.x, q.z - p.z) || 1, tx = (q.x - p.x) / m, tz = (q.z - p.z) / m, w = ((d / l) * n - k) * m, off = side * (TRACK + 1.7), x = p.x + tx * w - tz * off, z = p.z + tz * w + tx * off, r = hx * long;
+          if (firm(edge, x, z, r)) raise(edge, x, z, Math.atan2(-tz, tx) + (rng() - 0.5) * 0.07, long, r, rng);
+        }
+      }
+      for (const q of way) room.add({ ...q, r: TRACK + 0.3 });
+      return true;
+    }
+    return false;
+  };
+  /** Everything in a place hangs together: from the road to the nearest, from there to the next. */
+  const join = (id: string, all: Laid[], roads: readonly Spot[][], far: number): void => {
+    const rng = mulberry32(hashString(`${id} tracks`)), way = roads.flat(), tried = new Set<string>();
+    if (!way.length && all.length && !all.some((g) => g.done)) all[0]!.done = true;
+    for (let round = 0; round < all.length * 3; round++) {
+      let best: { g: Laid; a: Spot; b: Spot; to: Laid | null; d: number } | null = null;
+      for (const g of all) if (!g.done) for (const a of g.gates) {
+        const see = (b: Spot, to: Laid | null, d = Math.hypot(b.x - a.x, b.z - a.z)): void => { if (d < (best?.d ?? far) && !tried.has(`${a.x} ${a.z} ${b.x} ${b.z}`)) best = { g, a, b, to, d }; };
+        for (const b of way) see(b, null);
+        for (const to of all) if (to.done && to !== g) for (const b of to.gates) see(b, to);
+      }
+      if (!best) { const next = all.find((g) => !g.done); if (!next || far < 400) break; next.done = true; continue; }
+      const { g, a, b } = best as { g: Laid; a: Spot; b: Spot; d: number };
+      tried.add(`${a.x} ${a.z} ${b.x} ${b.z}`);
+      const kind = EDGE[g.name], edge: StructureKind = kind === 'hedge' ? homes.hedge : kind === 'wall' ? homes.wall : 'fence';
+      if ((best as { d: number }).d < 9 || track(b, a, edge, rng)) g.done = true;
+    }
+  };
+
+  for (const [id, p] of places) {
+    if (p.hub) continue;
+    const wide = grown.get(id)!, inside = (x: number, z: number): boolean => reachIn(wide, x, z) < 1, roads = roadsIn(inside), wishes = wished(book.draft.areas[id.slice(region.length + 1)]?.grounds ?? []);
+    const laid: Laid[] = [], others: Spot[] = [];
+    wishes.forEach((name, i) => { const g = lay(id, name, wishes.slice(0, i).filter((w) => w === name).length, roads, others, (rng) => within(wide, rng, 0.88), id); if (g) { laid.push(g); others.push(g); } });
+    if (laid.length < wishes.length * 0.7) o.complain(`${id}: room for ${laid.length} of ${wishes.length} grounds`);
+    join(id, laid, roads, 300);
+    // What stands about between them, each by itself.
+    const camps = book.camps.reduce((n, c) => n + (c.area === id ? c.n ?? 1 : 0), 0), more = Math.min(40, Math.round(groundOf(wide) / SCENE_M2)) - camps - laid.length * 2;
+    for (let i = 0; i < more; i++) {
+      const rng = mulberry32(hashString(`${id} scene ${i}`)), at = about(wide, rng, 12, rng() < 0.45 ? [2.5, 11] : [6, Infinity], []) ?? about(wide, rng, 13, [6, Infinity], []);
+      if (!at) continue;
+      const pieces = remainsFor(rng, biomeAt(at.x, at.z), contRoadDistance(at.x, at.z) < 12).pieces(rng), keep = Math.max(10, roomOf(pieces));
+      o.build(pieces, at, rng, keep);
+      room.add({ ...at, r: keep });
+    }
+  }
+
+  // ── The country between them ──
+  const outside = (x: number, z: number, far: number): boolean => { for (const [id, p] of places) { const l = grown.get(id) ?? p.outline; if (Math.hypot(l.x - x, l.z - z) < l.r * 2.2 && reachIn(l, x, z) < 1 + far / l.r) return false; } return true; };
+  const wild = wished(book.draft.wild.grounds ?? []), points = surveyOf(region)?.points ?? [];
+  if (wild.length && points.length) {
+    const roads = roadsIn((x, z) => regionAt(x, z) === region && outside(x, z, 30)), way = roads.flat(), laid: Laid[] = [], others: Spot[] = [];
+    const somewhere = (rng: Rng): Spot => {
+      for (let i = 0; i < 40; i++) {
+        // Most of it is seen from a road. The rest is for those who leave it.
+        const from = rng() < 0.68 && way.length ? way[Math.floor(rng() * way.length)]! : points[Math.floor(rng() * points.length)]!, a = rng() * Math.PI * 2, d = 30 + rng() * 80, x = from.x + Math.sin(a) * d, z = from.z + Math.cos(a) * d;
+        if (outside(x, z, 55)) return { x, z };
+      }
+      return { x: Infinity, z: Infinity };
+    };
+    wild.forEach((name, i) => { const g = lay(`${region} wild`, name, wild.slice(0, i).filter((w) => w === name).length, roads, others, somewhere, null); if (g) { laid.push(g); others.push(g); } });
+    if (laid.length < wild.length * 0.7) o.complain(`open country: room for ${laid.length} of ${wild.length} grounds`);
+    join(`${region} wild`, laid, roads, 190);
+  }
+
+  // ── More of what lies about, on more ground ──
+  function about(l: Outline, rng: Rng, r: number, [near, far]: readonly [number, number], wish: readonly Want[]): Spot | null {
+    let best: Spot | null = null, score = 0;
+    for (let i = 0; i < 260; i++) {
+      const { x, z } = within(l, rng, 0.95), road = contRoadDistance(x, z);
+      if (road < near || road > far || !steady(x, z) || !room.free(x, z, r) || !outOfTown(x, z, 5) || holdOn(x, z, 22) || unevenness(x, z, r * 0.8) > LEVEL.scene) continue;
+      const s = wish.length === 0 ? 1 : wish.reduce((sum, w, k) => sum + fits(w, x, z) / (k + 1), 0) + 0.01;
+      if (s > score) { score = s; best = { x, z }; }
+      if (score >= 1 || (i > 130 && best)) break;
+    }
+    return best;
+  }
+  for (const t of Object.values(book.things)) {
+    const d = t.draft, n = d.n ?? 0, wish = wants(d.want);
+    if (n < 3 || d.at || !d.area) continue;
+    const id = `${region}:${d.area}`, wide = grown.get(id), heart = places.get(id);
+    if (!wide || !heart || heart.hub) continue;
+    for (let i = 0, more = Math.round(n * (groundOf(wide) / groundOf(heart.outline) - 1) * 0.7); i < more; i++) { const rng = mulberry32(hashString(`${t.id} more ${i}`)), at = about(wide, rng, (d.apart ?? 14) / 2, [wish.includes('road') ? 1 : 3, Infinity], wish); if (at) { o.put(t.id, at, rng); room.add({ ...at, r: 2.4 }); } }
+  }
+  for (const [id, p] of places) if (!p.hub) places.set(id, { ...p, outline: grown.get(id)! });
+}

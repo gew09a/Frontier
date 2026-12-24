@@ -14,6 +14,8 @@ import { dry, fits, landKey, seek, siteNamed, sitesOf, surveyOf, unevenness, wan
 import { sizeOf } from './boxes.ts';
 import { HUB_R, layOutHub, type Door, type HubPlan } from './hubs.ts';
 import type { RealmId } from './ids.ts';
+import { fill } from './filling.ts';
+import { spreads } from './grow.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
 import type { PlaceId } from './tale.ts';
 import { evenly, wayBetween } from './ways.ts';
@@ -48,6 +50,8 @@ export interface RegionPlan {
   safe: readonly SafeSpot[];
   /** Nothing grows here. */
   clearings: readonly Clearing[];
+  /** Trodden by so many feet that the grass is gone: tracks and yards outside of the hubs. */
+  worn: readonly Clearing[];
   /** What could not be put anywhere. The validator reads this out. */
   complaints: readonly string[];
 }
@@ -109,7 +113,7 @@ export function createLocator(book: RegionContent, complain: (text: string) => v
 
 function settle(book: RegionContent): RegionPlan {
   const { id: region, draft } = book, complaints: string[] = [], complain = (t: string): void => { complaints.push(t); }, find = createLocator(book, complain);
-  const structures: Structure[] = [], clearings: Clearing[] = [], spawns: RealmSpawn[] = [], people = new Map<PersonId, Door>(), things: PlacedThing[] = [], wakes: Door[] = [], sites: Site[] = [], stones: Record<string, Door> = {}, safe: SafeSpot[] = [], guards: Door[] = [], villagers: Spot[] = [], chests: Door[] = [];
+  const structures: Structure[] = [], clearings: Clearing[] = [], worn: Clearing[] = [], spawns: RealmSpawn[] = [], people = new Map<PersonId, Door>(), things: PlacedThing[] = [], wakes: Door[] = [], sites: Site[] = [], stones: Record<string, Door> = {}, safe: SafeSpot[] = [], guards: Door[] = [], villagers: Spot[] = [], chests: Door[] = [];
   const places = new Map<string, Place>();
   /** What must not stand on top of each other, and how much room each wants. */
   const taken: Clearing[] = [];
@@ -254,7 +258,12 @@ function settle(book: RegionContent): RegionPlan {
     stand(p.who, way[0]!, p.level, null, rng, { route: way, roam: 0 });
     camp++;
   });
-  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, complaints };
+  if (spreads(book)) fill({
+    region, book, places, taken, structures, clearings, worn, spawns, people: [...people.values()], complain, steady, outOfTown, freeOfWalls, levelIn, build, put: (id, at, rng) => put(id as ThingId, at, rng),
+    stand: (who, at, level, area, rng) => { stand(who, at, level, area, rng); camp++; },
+  });
+  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, complaints };
+
 }
 
 /** Sorted into cells, for those who look at one at a time. */
