@@ -41,7 +41,7 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
   const onFeet = (s: Structure): boolean => { for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const p of feet.get(`${Math.floor(s.x / G) + i},${Math.floor(s.z / G) + k}`) ?? []) if (covers(s, p.x, p.z, 0.7)) return true; return false; };
   const boats: Structure[] = [];
   // Every piece keeps its number on the way, so that what belongs to it can go along.
-  const numbered = own.map((s, i): Structure & { no: number } => ({ ...s, no: i })), laid = tidy(numbered.filter((s) => s.kind === 'waystone' || !theirs(s.x, s.z, 0.6)).flatMap((s) => afloat(asMeant(s), o, boats)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region && !besideFind(x, z))), {
+  const numbered = own.map((s, i): Structure & { no: number } => ({ ...s, no: i })), laid = tidy(numbered.filter((s) => s.kind === 'waystone' || !theirs(s.x, s.z, 0.6)).flatMap((s) => afloat(asMeant(s), o, boats, others)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region && !besideFind(x, z))), {
     others,
     road: (x, z) => Math.min(contRoadDistance(x, z), lanes.length ? toLines(lanes, x, z, 14) - LANE_HALF_M : Infinity, ways.length ? toLines(ways, x, z, 12) - PATH_HALF_M : Infinity),
     stays: (s) => s.kind === 'waystone' || s.kind === 'spring_head' || (BOATS.has(s.kind) && !dry(s.x, s.z)),
@@ -117,10 +117,10 @@ function asMeant(s: Structure): Structure {
   if (s.kind === 'gravestone' && s.s >= TALL_STONE) return { ...s, kind: 'old_stone', s: Math.round(Math.min(1.3, 0.36 * s.s) * 100) / 100 };
   const as = DRY_LAND[s.kind]; return as && !damp(s.x, s.z) ? { ...s, kind: as } : s;
 }
-/** A boat is on the water, or it is a wreck, or somebody has put a cart there and not a boat. */
-function afloat(s: Structure, o: Pick<Told, 'region' | 'book' | 'places'>, boats: Structure[]): Structure[] {
+/** A boat is on the water and in nothing else, or it is a wreck, or somebody has put a cart there and not a boat. */
+function afloat(s: Structure, o: Pick<Told, 'region' | 'book' | 'places'>, boats: Structure[], others: readonly Structure[]): Structure[] {
   if (!BOATS.has(s.kind)) return [s];
-  const p = plateOf(s), hold = (x: number, z: number, yaw: number): boolean => { const c = Math.cos(yaw), n = Math.sin(yaw); for (const u of [-1, 0, 1]) for (const v of [-1, -0.5, 0, 0.5, 1]) { const w = waterAt(x + u * p.hx * c + v * p.hz * n, z - u * p.hx * n + v * p.hz * c); if (!w || w.kind === 'lava' || w.depth < (u || v ? 0.12 : 0.3)) return false; } return regionAt(x, z) === o.region && !boats.some((b) => Math.hypot(b.x - x, b.z - z) < 4.2 * Math.max(1, s.s)); };
+  const p = plateOf(s), by = others.filter((b) => Math.abs(b.x - s.x) < HAUL_M + 16 && Math.abs(b.z - s.z) < HAUL_M + 16 && !/dock|jetty|pier|boardwalk|quay/.test(b.kind)), hold = (x: number, z: number, yaw: number): boolean => { const c = Math.cos(yaw), n = Math.sin(yaw); for (const u of [-1, 0, 1]) for (const v of [-1, -0.5, 0, 0.5, 1]) { const w = waterAt(x + u * p.hx * c + v * p.hz * n, z - u * p.hx * n + v * p.hz * c); if (!w || w.kind === 'lava' || w.depth < (u || v ? 0.12 : 0.3)) return false; } return regionAt(x, z) === o.region && !boats.some((b) => Math.hypot(b.x - x, b.z - z) < 4.2 * Math.max(1, s.s)) && !by.some((b) => covers(b, x, z, 2.1 * s.s)); };
   for (let r = 0; r <= HAUL_M; r += 1.5) for (let k = 0; k < Math.max(1, r * 2); k++) { const a = (k / Math.max(1, r * 2)) * Math.PI * 2 + s.seed, x = s.x + Math.sin(a) * r, z = s.z + Math.cos(a) * r; if (!waterAt(x, z)) continue; for (const t of [0, 0.8, 1.6, 2.4]) if (hold(x, z, s.yaw + t)) { const b = { ...s, x, z, yaw: s.yaw + t }; boats.push(b); return [b]; } }
   if (stranded(o, s.x, s.z)) return [s];
   for (let k = 0; k < 24; k++) { const a = k * 0.2618, d = 12 + (k % 4) * (SHORE_M / 4); if (waterAt(s.x + Math.sin(a) * d, s.z + Math.cos(a) * d)) return [{ ...s, kind: 'f_ribs', s: Math.min(1.1, 0.75 * s.s) }]; }
