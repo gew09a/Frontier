@@ -167,7 +167,7 @@ describe('getting about', () => {
     use(land, 'briarvale'); expect(vale.players.has(p.id)).toBe(true); expect(Math.hypot(p.move.x - bram.move.x, p.move.z - bram.move.z)).toBeLessThan(12);
     runDevCommand(world, p, { k: 'goto', to: 'dawnhold' }); step(1); expect(land.players.has(p.id)).toBe(true);
     use(land, 'frontier'); expect(frontier.players.has(p.id)).toBe(true);
-    use(frontier, 'continent'); expect(land.players.has(p.id)).toBe(true); expect(Math.hypot(p.move.x - siteById('dawnhold')!.x, p.move.z - siteById('dawnhold')!.z)).toBeLessThan(8);
+    use(frontier, 'continent'); expect(land.players.has(p.id)).toBe(true); { const stone = waystoneAt(siteById('dawnhold')!); expect(Math.hypot(p.move.x - stone.x, p.move.z - stone.z)).toBeLessThan(8); }
   });
 
   it('goto finds regions and places by id, by name and by part of it', () => {
@@ -185,7 +185,8 @@ describe('getting about', () => {
   });
 
   it('whoever travels waits until the ground there is planted, though not for ever, and only once', () => {
-    const { world, zone, step } = start(), p = guest(zone), there = siteById('dawnhold')!, away = (): number => Math.hypot(p.move.x - there.x, p.move.z - there.z), ordered = new Set<string>();
+    // One is set down before the waystone, and that stands wherever the town has room for it: not where the map has its point.
+    const { world, zone, step } = start(), p = guest(zone), there = waystoneAt(siteById('dawnhold')!), away = (): number => Math.hypot(p.move.x - there.x, p.move.z - there.z), ordered = new Set<string>();
     // Ground nobody has asked for yet in this file.
     forgetCells();
     try {

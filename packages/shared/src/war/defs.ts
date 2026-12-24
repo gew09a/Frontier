@@ -189,7 +189,7 @@ const ROWS: readonly Row[] = [
   hold('stormcrown', 'camp', 'tied_down', 'Tied Down', 1360, -1960, 0.63, 26, 45, 'rodhouse', { site: 'stormcrown_founding_2' }),
   hold('stormcrown', 'stronghold', 'rodhouse', 'The Rodhouse', 1057, -188, -0.29, 50, 47, 'kiln'),
   hold('stormcrown', 'watch', 'cloud_foot_beacon', 'Cloud Foot Beacon', 647, -2261, 1.83, 16, 44, 'fort_mitten'),
-  hold('stormcrown', 'watch', 'first_step_beacon', 'First Step Beacon', 546, -35, -2.74, 16, 43, 'rodhouse'),
+  hold('stormcrown', 'watch', 'first_step_beacon', 'First Step Beacon', 545, -32, -2.74, 16, 43, 'rodhouse'),
   hold('stormcrown', 'works', 'chisel_meadow', 'Chisel Meadow', 1112, 466, -0.74, 34, 43, 'waterhole_fort', { trade: 'quarry' }),
   hold('stormcrown', 'works', 'windfall_yard', 'Windfall Yard', 1284, 594, 0.64, 34, 44, 'waterhole_fort', { trade: 'timber' }),
   // wyrmspine
@@ -205,7 +205,7 @@ const ROWS: readonly Row[] = [
   hold('riven', 'toll', 'gap_gate', 'The Gap Gate', 3354, 508, 0.44, 20, 49, 'fort_plumbline'),
   hold('riven', 'stronghold', 'splint', 'The Splint', 2945, -1717, 0.74, 62, 50, 'kiln'),
   hold('riven', 'fort', 'fort_plumbline', 'Fort Plumbline', 3732, 561, -1.13, 40, 50, 'wheelwreck'),
-  hold('riven', 'watch', 'tremor_beacon', 'Tremor Beacon', 3581, -205, 1, 16, 50, 'fort_plumbline'),
+  hold('riven', 'watch', 'tremor_beacon', 'Tremor Beacon', 3589, -189, 1, 16, 50, 'fort_plumbline'),
   hold('riven', 'watch', 'last_beacon', 'Last Beacon', 4035, 756, -0.33, 16, 50, 'fort_plumbline'),
   hold('riven', 'works', 'seam_below', 'The Seam Below', 3994, 433, 0.89, 34, 50, 'fort_plumbline', { trade: 'mine' }),
   hold('riven', 'camp', 'shifting_tents', 'Shifting Tents', 3505, -700, -2.22, 26, 50, 'fort_plumbline'),
