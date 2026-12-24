@@ -36,6 +36,16 @@ describe('getting round what stands in the way', () => {
     }
     expect(stuck).toEqual([]);
   }, 60_000);
+  it('and whoever comes out of one does not come out into a pair of others', () => {
+    const all = valeSpawns(), inside = all.filter((e) => e.area === 'barrowfield' && e.habit?.doing === 'sway'); expect(inside.length).toBeGreaterThanOrEqual(5);
+    for (const d of inside) for (const o of all) if (o.camp !== d.camp && !o.route) expect(Math.hypot(o.x - d.x, o.z - d.z), `${o.enemy} at ${o.x.toFixed(0)},${o.z.toFixed(0)}`).toBeGreaterThan(14.9);
+  });
+  it('a fight among the barrows has room, and the guardians stay with the graves', () => {
+    const all = valeSpawns().filter((e) => !e.route), camps = [...new Set(all.filter((e) => e.area === 'barrowfield').map((e) => e.camp))].map((c) => all.filter((e) => e.camp === c));
+    const crowded = camps.map((g) => new Set(all.filter((o) => o.camp !== g[0]!.camp && g.some((m) => Math.hypot(m.x - o.x, m.z - o.z) < 20)).map((o) => o.camp)).size);
+    expect(camps.length, 'and it is not empty either').toBeGreaterThan(16); expect(crowded.reduce((n, x) => n + x, 0) / camps.length).toBeLessThan(0.7);
+    expect(all.filter((e) => e.enemy === 'barrow_guard' && e.area === 'barrowfield').every((e) => e.x > 190)).toBe(true);
+  });
   it('one search costs little, found or not', () => {
     g.go(155, 268); let worst = 0;
     for (const to of [{ x: 163.4, z: 269.2 }, { x: 155, z: 283 }, { x: 400, z: 400 }]) { wayRound(zone, p.move, to, 0.6, 1.4); const t = performance.now(); for (let i = 0; i < 10; i++) wayRound(zone, p.move, to, 0.6, 1.4); worst = Math.max(worst, (performance.now() - t) / 10); }

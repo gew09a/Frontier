@@ -27,6 +27,9 @@ const BESIDE_PERSON_M = 9;
 const about: Entity[] = [];
 const besidePerson = (zone: Zone, p: PlayerEntity): boolean => zone.grid.query(p.move.x, p.move.z, BESIDE_PERSON_M, about).some((o) => (o.kind === 'npc' && o.person !== null) || (o.kind === 'object' && o.role === 'waystone'));
 
+/** This far beyond its own ground somebody is astray, and then notices only who steps in its way. */
+const ASTRAY_M = 5, ASTRAY_EAR = 2.5;
+
 /** Proximity pull: the closest visible player inside the aggro radius, which grows with what the enemy has over them. */
 export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   if (e.mild || zone.players.size === 0 || (zone.tick + e.id) % LOOK_EVERY_TICKS !== 0) return;
@@ -34,12 +37,14 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   const asPlaced = zone.dungeon !== null || zone.def.closePacks === true;
   const close = e.march?.yard ? Math.max(PLUNDER_AGGRO_M, e.def.aggroRadius) : e.def.aggroRadius, most = asPlaced ? close : Math.max(close, aggroReach(e.def, e.level, 1));
   if (e.nearest > most + NOBODY_NEAR_M) return;
+  // After a boar, or on the way home from it: it has other things in its head than whoever goes by on the road.
+  const ear = Math.min(e.slot?.spawn.ear ?? Infinity, !asPlaced && !e.march && Math.hypot(e.move.x - e.home.x, e.move.z - e.home.z) > e.roam + ASTRAY_M ? ASTRAY_EAR : Infinity);
   let best: PlayerEntity | null = null, bestD = Infinity;
   for (const o of zone.grid.query(e.move.x, e.move.z, most, near)) {
     // Freshly risen players are left alone until they start something.
     if (o.kind !== 'player' || o.state === 'dead' || o.mods.taken <= 0 || isAloft(o) || inTown(zone, o.move.x, o.move.z)) continue;
     const d = distance(e, o);
-    if (!asPlaced && !e.march?.yard && d > aggroReach(e.def, e.level, o.level)) continue;
+    if (!asPlaced && !e.march?.yard && d > Math.min(ear, aggroReach(e.def, e.level, o.level))) continue;
     if (d < bestD && canSee(zone, e, o) && (d <= e.def.aggroRadius || !besidePerson(zone, o))) { best = o; bestD = d; }
   }
   if (best) addThreatTo(zone, e, best.id, 1);
