@@ -1,4 +1,4 @@
-import { AREA_IDS, areaAt, AREAS, areaEdge, areaReach, keepDistance, lakeAt, PEOPLE, PERSON_IDS, quarryDistance, TOWN, townDistance, VALE_BOUNDS as B, VALE_ROADS, valeGround, valeRoadDistance, type AreaId, type PersonId, type ValeGround } from '@frontier/shared';
+import { AREA_IDS, areaAt, AREAS, areaEdge, areaReach, BROOK, keepDistance, lakeAt, PEOPLE, PERSON_IDS, quarryDistance, TOWN, townDistance, VALE_BOUNDS as B, VALE_ROADS, valeGround, valeRoadDistance, type AreaId, type PersonId, type ValeGround } from '@frontier/shared';
 import { areaOf, contours } from './contour.ts';
 import { shaky, type P } from './geometry.ts';
 
@@ -31,6 +31,8 @@ export function washOf(kind: Wash, level = kind === 'lake' ? 0 : 0.5): P[][] {
     .filter((l) => areaOf(l) > 12).map((l) => l.map((p) => { const q = { x: p.x * STEP, y: p.y * STEP }; return kind === 'lake' ? q : shaky(q); }));
 }
 
+/** The Lark, from its spring to the lake. */
+export const valeBrook: readonly P[] = BROOK.map((p) => toVale(p.x, p.z));
 export const valeRoads: readonly { half: number; points: P[] }[] = VALE_ROADS.map((r) => ({ half: r.half, points: r.points.map((p) => toVale(p.x, p.z)) }));
 
 /** The rose and the scale lie on land without a mark. */
