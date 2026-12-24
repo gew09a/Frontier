@@ -71,7 +71,7 @@ const BOLD_MOODS: Readonly<Partial<Record<RegionId, Partial<Mood>>>> = {
   jadewater: { keep: 0.8, tint: '#eef2e8', haze: '#aecfc0', mid: '#8ec2c0', high: '#3a90a8', sky: '#b4d6cc', soil: '#7c8a58' },
   sunscar: { keep: 0.78, tint: '#f8eee0', haze: '#ecd6ae', high: '#3f90cc', sunI: 3.8 },
   frostmere: { keep: 0.84, tint: '#e6eff8', haze: '#bacee0', mid: '#94b6d2', sunI: 3.1 },
-  gloamwood: { keep: 0.72, tint: '#dce3f4', haze: '#4a5c80', mid: '#46587e', high: '#1a2446', sunI: 2.5, hemiI: 3.9 },
+  gloamwood: { keep: 0.74, tint: '#e2e8ec', haze: '#48626e', mid: '#42596e', high: '#1a2640', sun: '#d2dae4', sky: '#a8b8c0', soil: '#6e6c70', sunI: 2.6, hemiI: 3.9 },
   palewaste: { keep: 0.86, tint: '#e6eefa', haze: '#c2d8ea', high: '#4c86c0', sunI: 2.3 },
   cinderlands: { keep: 0.88, tint: '#f8e4d6', haze: '#9a6048', mid: '#7c5450', high: '#40343f' },
   stormcrown: { keep: 0.84, tint: '#e4ecf6', haze: '#8092ae', mid: '#64789a', high: '#2e4060' },

@@ -149,7 +149,7 @@ const FRAG = /* glsl */`
   vec3 col = vTone * ( 0.70 + 0.42 * wide + 0.20 * vast );
   ${PAINTED ? `// Snow, by its colour: light, and of no colour. In the sun it stays below white, or nothing on it could be read.
   float snowy_ = smoothstep( 0.34, 0.55, dot( vTone, vec3( 0.30, 0.56, 0.14 ) ) ) * smoothstep( 0.70, 0.84, min( vTone.r, min( vTone.g, vTone.b ) ) / max( vTone.r, max( vTone.g, max( vTone.b, 0.01 ) ) ) );
-  col *= 1.0 - 0.17 * snowy_;` : ''}
+  col *= 1.0 - 0.11 * snowy_;` : ''}
   ${PAINTED ? DRIFTS : ''}
   // Bare soil where the grass has given up.
   float worn_ = turfy * smoothstep( 0.92, 1.25, n + wide * 0.72 ) * mid_;
