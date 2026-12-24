@@ -20,7 +20,7 @@ export type DressKind =
   | 'firecrack';
 
 /** What covers the ground by the thousand, round the player. White: the country gives it its colour. */
-export type CoverId = 'grass' | 'turfgrass' | 'tallgrass' | 'plumes' | 'flowers' | 'bells' | 'spires' | 'fern' | 'heather' | 'reeds' | 'moss' | 'clover' | 'litter' | 'pebbles' | 'thornweed' | 'cinderweed' | 'seagrass' | 'glowcaps';
+export type CoverId = 'lawn' | 'grass' | 'turfgrass' | 'tallgrass' | 'plumes' | 'flowers' | 'bells' | 'spires' | 'fern' | 'heather' | 'reeds' | 'moss' | 'clover' | 'litter' | 'pebbles' | 'thornweed' | 'cinderweed' | 'seagrass' | 'glowcaps';
 
 export interface WildEntry {
   /** How many looks a seed picks from: `seed % variants`. */

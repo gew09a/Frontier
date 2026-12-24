@@ -111,7 +111,7 @@ The third adds 120 ms of delay, to feel how the game plays on a bad connection.
 
 ## The starting zone
 
-Briarvale is about 640 by 640 metres, for levels 1 to 8.
+Briarvale is about 640 by 640 metres, for levels 1 to 10.
 
 - The land rises from the farms and the old wood in the south over fir woods and moor to a castle in the north. Rock faces can't be climbed: look for a road or a gentler flank. Going down is always possible.
 - **Larkwell**, the town in the middle: quests, a trainer for each class, smith, armourer, general goods, herbalist, inn, storehouse.

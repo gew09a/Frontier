@@ -1,4 +1,5 @@
 import type { BiomeId, BiomeMix, Crop } from '@frontier/shared';
+import { BOLD_SOIL } from '../kit/biomes/bold.ts';
 
 /**
  * What the ground of each country looks like. The land says which three countries share a point; the
@@ -65,14 +66,18 @@ export const PALE = 0, DEEP = 3, ROCK = 6, BEDS = 9, OF = 10, WOOD = 18, CROWN =
 const rows = new Map<string, Float32Array>();
 /** As the light adds up, not as the screen shows it. */
 const linear = (hex: string, into: Float32Array, at: number): void => { for (let i = 0; i < 3; i++) { const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255; into[at + i] = v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; } };
-for (const [id, d] of Object.entries(GROUNDS) as [BiomeId, Ground][]) {
-  const r = new Float32Array(FIELDS), sum = Object.values(d.of).reduce((a, b) => a + b, 0);
-  linear(d.pale, r, PALE); linear(d.deep, r, DEEP); linear(d.rock, r, ROCK);
-  r[BEDS] = d.beds; r[WOOD] = d.wood ?? 0; r[SNOW] = d.snow ?? 900; r[GLOW] = d.glow ?? 0; r[TORN] = d.torn ?? 0;
-  LAYERS.forEach((l, i) => { r[OF + i] = (d.of[l] ?? 0) / sum; });
-  linear(d.crown ?? d.deep, r, CROWN);
-  rows.set(id, r);
+/** In the clear colours of the present look, or in those of the first. A worker cannot see which one the page has, so it is told (labour.ts). */
+export function paintSoil(bold: boolean): void {
+  for (const [id, d] of Object.entries(GROUNDS) as [BiomeId, Ground][]) {
+    const r = new Float32Array(FIELDS), sum = Object.values(d.of).reduce((a, b) => a + b, 0), [pale, deep, rock] = (bold ? BOLD_SOIL[id] : undefined) ?? [d.pale, d.deep, d.rock];
+    linear(pale, r, PALE); linear(deep, r, DEEP); linear(rock ?? d.rock, r, ROCK);
+    r[BEDS] = d.beds; r[WOOD] = d.wood ?? 0; r[SNOW] = d.snow ?? 900; r[GLOW] = d.glow ?? 0; r[TORN] = d.torn ?? 0;
+    LAYERS.forEach((l, i) => { r[OF + i] = (d.of[l] ?? 0) / sum; });
+    linear(d.crown ?? deep, r, CROWN);
+    rows.set(id, r);
+  }
 }
+paintSoil(false);
 /** What people have made of a field: pale and deep, and how much of that shows. Late summer, so the corn stands ripe. */
 const TILLED: Readonly<Record<Crop, readonly [string, string, number]>> = { grass: ['#86994c', '#5f7a38', 0.55], hay: ['#b3a95c', '#8f9148', 0.75], corn: ['#d0ad55', '#b18a3d', 0.88], plough: ['#83664a', '#634a35', 0.88] };
 const tilled = new Map(Object.entries(TILLED).map(([c, [pale, deep, k]]) => { const r = new Float32Array(6); linear(pale, r, 0); linear(deep, r, 3); return [c as Crop, { r, k }]; }));

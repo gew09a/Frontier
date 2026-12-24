@@ -18,14 +18,16 @@ const DOORS = /house|cottage|store|lodge|barn|inn|smithy|chapel|stables|hall|arm
 /** Things that lie on the ground or hang over it and have no foot. */
 export function footOf(s: Pick<Structure, 'kind' | 'x' | 'z' | 'yaw' | 's'>): Foot[] {
   const f = FOOTPRINTS[s.kind], k = s.s, base = { yaw: s.yaw, wild: 0, door: 0 };
-  if (f.k === 'none') return [];
+  if (!f || f.k === 'none') return [];
   if (f.k === 'circle') return [{ ...base, x: s.x, z: s.z, hx: f.r * k * 0.94, hz: f.r * k * 0.94, round: true, door: DOORS.test(s.kind) ? 1.3 : 0 }];
   if (f.k === 'box') return [{ ...base, x: s.x, z: s.z, hx: f.hx * k, hz: f.hz * k, round: false, door: DOORS.test(s.kind) ? 1.4 : 0 }];
   // A gate is two posts with a way between them.
   const half = (f.hx - f.open) / 2, off = (f.open + half) * k, c = Math.cos(s.yaw), n = Math.sin(s.yaw);
   return [-1, 1].map((q) => ({ ...base, x: s.x + c * off * q, z: s.z - n * off * q, hx: half * k, hz: f.hz * k, round: false }));
 }
-export const trunkOf = (t: Pick<ScatterProp, 'kind' | 'x' | 'z' | 'r' | 'yaw'>): Foot => { const stone = t.kind === 'boulder' || t.kind === 'obsidian'; return { x: t.x, z: t.z, yaw: t.yaw, hx: t.r * (stone ? 0.92 : 0.78), hz: t.r * (stone ? 0.92 : 0.78), round: true, wild: stone ? 0.5 : 1, door: 0 }; };
+/** What the land grows that is no plant. */
+const STONES: ReadonlySet<string> = new Set(['boulder', 'obsidian', 'crag', 'tor', 'menhir', 'snowrock', 'seastack', 'basalt', 'karst', 'mesarock', 'hoodoo', 'termite', 'petrified', 'ribs', 'icespire', 'crystal', 'ventcone', 'saltstack', 'slag', 'floatrock', 'skullrock']);
+export const trunkOf = (t: Pick<ScatterProp, 'kind' | 'x' | 'z' | 'r' | 'yaw'>): Foot => { const stone = STONES.has(t.kind); return { x: t.x, z: t.z, yaw: t.yaw, hx: t.r * (stone ? 0.92 : 0.78), hz: t.r * (stone ? 0.92 : 0.78), round: true, wild: stone ? 0.5 : 1, door: 0 }; };
 
 /** Distance from a point to a foot, negative inside. */
 export function footDistance(f: Foot, x: number, z: number): number {

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PAINTED } from '../../materials/look.ts';
 import { REGION_IDS, biomeAt, placeIn, planOf, regionAt, type BiomeId, type RegionId } from '@frontier/shared';
 
 /**
@@ -35,7 +36,7 @@ const PLAIN: Mood = {
 };
 const m = (over: Partial<Mood>): Mood => ({ ...PLAIN, ...over });
 
-export const MOODS: Readonly<Record<RegionId | 'sea', Mood>> = {
+const PLAIN_MOODS: Readonly<Record<RegionId | 'sea', Mood>> = {
   sea: m({ haze: '#c0d2d8', mid: '#9cc0d4', high: '#4d82b4', sunI: 3.2, sight: 5200, motes: 0, wind: 1 }),
   // Late summer, a fair wind, and somewhere a sheep.
   hollowdown: m({ haze: '#c8d5d1', mid: '#a5c7db', high: '#4b86b8', cloud: '#fbf6ea', under: '#9aa6b2', sun: '#ffe6b4', sky: '#bcd4ea', soil: '#8d8a56', sunI: 3.85, cover: 0.42, sight: 5200, mist: 1900, mistTop: 26, keep: 0.96, tint: '#f3f0e4' }),
@@ -57,6 +58,27 @@ export const MOODS: Readonly<Record<RegionId | 'sea', Mood>> = {
   wyrmspine: m({ haze: '#cdb49c', mid: '#b2aaaa', high: '#5e7296', cloud: '#f2dabe', under: '#86787a', sun: '#ffd8a4', sky: '#c0bec8', soil: '#a28264', sunI: 3.7, hemiI: 2.6, cover: 0.48, sight: 4200, keep: 0.9, tint: '#f0e7dc', ember: 0.2, motes: 0, wind: 1.3 }),
   riven: m({ haze: '#9a8ab0', mid: '#8276aa', high: '#40387a', cloud: '#d4aace', under: '#544a78', sun: '#ffded2', sky: '#b6b0ca', soil: '#80707a', sunI: 3.2, hemiI: 2.6, cover: 0.56, sight: 3000, keep: 0.95, tint: '#ebe3f0', ember: 0.3, motes: 0.6, wild: 1, storm: 0.35, gold: 0.7, wind: 1.6 }),
 };
+
+/** What the present look changes in it: every country leans further towards the colour that leads in it, and keeps all of its own. */
+const BOLD_MOODS: Readonly<Partial<Record<RegionId, Partial<Mood>>>> = {
+  hollowdown: { keep: 0.86, tint: '#fbf5e6', sunI: 4.0 },
+  sallowfen: { keep: 0.8, tint: '#f4f1da', haze: '#c4c79e', mid: '#aebc9a', sun: '#ffe698', sunI: 3.8 },
+  elderwood: { keep: 0.88, tint: '#eaf4e2', haze: '#a0c292', mid: '#9cc6a8', sky: '#b0d8ae' },
+  skerrow: { keep: 0.82, tint: '#e4eef2', haze: '#b6cad3', high: '#4c7ea5', soil: '#788270' },
+  dawnreach: { keep: 0.88, tint: '#fcf4e0', haze: '#dadac2', sun: '#ffdf9e', sunI: 4.3 },
+  highmarch: { keep: 0.86, tint: '#ecf4f7', high: '#2f72b8', haze: '#bcd3e4' },
+  amberveldt: { keep: 0.8, tint: '#f6efdf', haze: '#d8d2b6', mid: '#aac8d2', high: '#4886b6', sun: '#ffe0aa', sunI: 3.8 },
+  jadewater: { keep: 0.8, tint: '#eef2e8', haze: '#aecfc0', mid: '#8ec2c0', high: '#3a90a8', sky: '#b4d6cc', soil: '#7c8a58' },
+  sunscar: { keep: 0.78, tint: '#f8eee0', haze: '#ecd6ae', high: '#3f90cc', sunI: 3.8 },
+  frostmere: { keep: 0.84, tint: '#e6eff8', haze: '#bacee0', mid: '#94b6d2', sunI: 3.1 },
+  gloamwood: { keep: 0.74, tint: '#e2e8ec', haze: '#48626e', mid: '#42596e', high: '#1a2640', sun: '#d2dae4', sky: '#a8b8c0', soil: '#6e6c70', sunI: 2.6, hemiI: 3.9 },
+  palewaste: { keep: 0.86, tint: '#e6eefa', haze: '#c2d8ea', high: '#4c86c0', sunI: 2.3 },
+  cinderlands: { keep: 0.88, tint: '#f8e4d6', haze: '#9a6048', mid: '#7c5450', high: '#40343f' },
+  stormcrown: { keep: 0.84, sunI: 2.3, tint: '#e4ecf6', haze: '#8092ae', mid: '#64789a', high: '#2e4060' },
+  wyrmspine: { keep: 0.84, tint: '#f4ede6', haze: '#cdb29c', mid: '#aeb0b8', sun: '#ffdcb2', sunI: 3.9 },
+  riven: { keep: 0.92, tint: '#f0e6f7', haze: '#9680b6', mid: '#7a6cac' },
+};
+export const MOODS: Readonly<Record<RegionId | 'sea', Mood>> = PAINTED ? Object.fromEntries(Object.entries(PLAIN_MOODS).map(([id, v]) => [id, { ...v, ...BOLD_MOODS[id as RegionId] }])) as unknown as typeof PLAIN_MOODS : PLAIN_MOODS;
 
 /** A place that has a light of its own within its country: `region:area`. The rest it has from the country. */
 const down = (over: Partial<Mood>): Mood => ({ ...MOODS.hollowdown, ...over }), fen = (over: Partial<Mood>): Mood => ({ ...MOODS.sallowfen, ...over });
