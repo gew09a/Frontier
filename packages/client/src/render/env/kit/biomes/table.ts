@@ -30,7 +30,8 @@ export interface CoverPart {
 
 const c = (id: CoverId, n: number, scale: readonly [number, number], tint: readonly [string, string], more: Omit<CoverPart, 'id' | 'n' | 'scale' | 'tint'> = {}): CoverPart => ({ id, n, scale, tint, ...more });
 
-export const BIOME_COVER: Readonly<Record<BiomeId, readonly CoverPart[]>> = {
+/** What covers the ground, as it looked at first. How it does now: bold.ts; which of them holds: covers.ts. */
+export const PLAIN_COVER: Readonly<Record<BiomeId, readonly CoverPart[]>> = {
   meadow: [c('grass', 3600, [0.8, 1.7], ['#4f6a2c', '#86a04a'], { ground: 0.4 }), c('tallgrass', 1500, [0.7, 1.6], ['#5e7434', '#a3ab5a'], { patch: 0.45, patchM: 12 }), c('flowers', 900, [0.8, 1.5], ['#4c6a30', '#6d8a40'], { bloom: ['#d8412f', '#f0e9d2', '#5b78c8', '#e8bd3c'], patch: 0.7, patchM: 11 })],
   downs: [c('turfgrass', 4200, [0.7, 1.3], ['#6d7a3c', '#a9ac62'], { ground: 0.5 }), c('tallgrass', 700, [0.5, 1.1], ['#8d8a4c', '#c2b876'], { patch: 0.7, patchM: 14 }), c('flowers', 520, [0.55, 1], ['#6d7a3c', '#8d9550'], { bloom: ['#f2ead0', '#e6c84a', '#a37bb8'], patch: 0.6, patchM: 7 })],
   broadleaf: [c('bells', 2200, [0.8, 1.5], ['#3f5c2c', '#5b7a3c'], { bloom: ['#5a5fc4', '#7a72d6'], patch: 0.55, patchM: 13 }), c('fern', 420, [0.7, 1.4], ['#3d5a24', '#7c9440'], { patch: 0.6, patchM: 8 }), c('grass', 900, [0.6, 1.2], ['#4c6428', '#7f9442'], { patch: 0.5, patchM: 11 }), c('litter', 700, [0.7, 1.4], ['#6b4a28', '#a07a42'], { patch: 0.2, patchM: 6 })],

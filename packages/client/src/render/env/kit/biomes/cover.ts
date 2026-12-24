@@ -57,6 +57,7 @@ export function caps(seed: number, n: number, h: number, w: number, cap: Paint['
 /** The same sorts of real blades and leaves, wherever there is one. The rest stays a card: thorns, glowing caps, embers. */
 function leafy(id: CoverId, bloom: string): Prop | null {
   switch (id) {
+    case 'lawn': return sward(3, 7, 0.32, 0.015, 0.25, 0.5, 3);
     case 'grass': return sward(3, 8, 0.44, 0.021, 0.34, 0.55, 5);
     case 'turfgrass': return sward(5, 8, 0.25, 0.018, 0.32, 0.5, 5);
     case 'tallgrass': return rank(9, 0.66);
@@ -78,7 +79,7 @@ function leafy(id: CoverId, bloom: string): Prop | null {
 export function coverProp(id: CoverId, bloom = '#e8e0d0'): Prop {
   const real = PAINTED ? leafy(id, bloom) : null; if (real) return real;
   switch (id) {
-    case 'grass': return grassTuft(3, 0.46, 4);
+    case 'lawn': case 'grass': return grassTuft(3, 0.46, 4);
     case 'turfgrass': return grassTuft(5, 0.22, 5);
     case 'tallgrass': return stand('tussock', 0.85, 0.66, 3, 9, 0.32);
     case 'plumes': return stand('plume', 1.0, 1.05, 3, 21, 0.34, bloom);

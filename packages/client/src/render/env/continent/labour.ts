@@ -43,7 +43,9 @@ export function goods(a: Answer): ArrayBuffer[] {
   return out;
 }
 
+/** Orders, and before the first of them in which colours the land is wanted. */
 export type ToWorker = { n: number; t: Task };
+export type Colours = { bold: boolean };
 export type FromWorker = { ready: true } | { n: number; a: Answer } | { n: number; error: string };
 
 export interface Labour {

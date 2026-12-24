@@ -30,16 +30,20 @@ export function rank(seed: number, h = 0.62, ear = '#fff2cc', full = 1): Prop {
 
 /** A fern: fronds that rise and bow over, each with its leaflets on both sides, shorter towards the tip. */
 export function fern(seed: number, n = 7, l = 0.62): Prop {
-  const r = mulberry32(seed), out: Poly[] = [];
+  const r = mulberry32(seed), sides: [Poly[], Poly[]] = [[], []], PAIRS = 7;
   for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU + r() * 0.6, X = Math.sin(a), Z = Math.cos(a), k = l * (0.75 + r() * 0.45), up = 0.62 + r() * 0.5, at = (t: number): V3 => [X * k * t, k * up * (1.55 * t - 1.05 * t * t), Z * k * t], p: number[] = [], f: number[] = [], g: number[] = [];
-    for (let j = 0; j < 5; j++) {
-      const t = 0.16 + (j / 5) * 0.84, c = at(t), e = at(Math.min(1, t + 0.14)), w = k * 0.30 * Math.sin(Math.PI * Math.min(1, 0.20 + t * 0.80)) ** 0.8 * (0.9 + r() * 0.2), lead = at(Math.min(1.08, t + 0.20));
-      for (const s of [-1, 1]) { const o = p.length / 3; p.push(...c, lead[0] - Z * w * s, lead[1] - 0.05 * k, lead[2] + X * w * s, ...e); f.push(...(s > 0 ? [o, o + 1, o + 2] : [o, o + 2, o + 1])); g.push(0); }
+    const a = (i / n) * TAU + r() * 0.6, X = Math.sin(a), Z = Math.cos(a), k = l * (0.75 + r() * 0.45), up = 0.62 + r() * 0.5, bend = (r() - 0.5) * 0.3, at = (t: number): V3 => [X * k * t - Z * bend * k * t * t, k * up * (1.55 * t - 1.05 * t * t), Z * k * t + X * bend * k * t * t];
+    for (const side of [0, 1] as const) {
+      const p: number[] = [], f: number[] = [], g: number[] = [], s = side ? 1 : -1;
+      for (let j = 0; j < PAIRS; j++) {
+        // Leaflets lie one behind the other, longest a third of the way up, the last ones close into a tip.
+        const t = 0.14 + (j / PAIRS) * 0.84, c = at(t), e = at(Math.min(1, t + 0.105)), w = k * 0.27 * Math.sin(Math.PI * Math.min(1, 0.24 + t * 0.76)) ** 0.75 * (0.92 + r() * 0.16), lead = at(Math.min(1.1, t + 0.16)), o = p.length / 3;
+        p.push(...c, lead[0] - Z * w * s, lead[1] - 0.07 * k * (w / (k * 0.27)), lead[2] + X * w * s, ...e); f.push(...(s > 0 ? [o, o + 1, o + 2] : [o, o + 2, o + 1])); g.push(0);
+      }
+      sides[side].push({ p, f, g });
     }
-    out.push({ p, f, g });
   }
-  return [part(join(...out), { c: '#ffffff', v: 0.05, top: 0, flatUp: true, fade: [0, l * 0.45, 0.5], sway: sway(0.35), surf: 'none' })];
+  return sides.map((q, i) => part(join(...q), { c: i ? '#ffffff' : '#dcdcdc', v: 0.04, top: 0, flatUp: true, fade: [0, l * 0.5, 0.52], sway: sway(0.35), surf: 'none' }));
 }
 
 /** Bells and spires: a stem with its flowers one over the other, broad below and pointed above. */

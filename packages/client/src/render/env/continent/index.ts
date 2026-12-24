@@ -25,6 +25,7 @@ import { createModels, type Models } from './models.ts';
 import { createPatch } from './patch.ts';
 import { PAINTED } from '../../materials/look.ts';
 import { createFeetNear } from './feetNear.ts';
+import { paintSoil } from './grounds.ts';
 import { heightFor } from './planting.ts';
 import { showRealm } from './realm.ts';
 import { showFinds } from './finds/index.ts';
@@ -73,6 +74,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const object = new THREE.Group(), { land } = source, last = new THREE.Vector3(1e9, 0, 0);
   let fine: Finesse = FINESSE[2]!, level: FinesseLevel = 2;
   object.name = `env:${zone.id}`;
+  paintSoil(PAINTED);
   const high = (x: number, z: number): number => heightFor(land, x, z);
   const labour = source.labour ?? createLabour(createWorkshop(land, source.trees), null), terrain = createTerrain(labour), rivers = createRivers(land.rivers), bridges = createBridges(land.sites, land.roads, high);
   yield 0.02;
