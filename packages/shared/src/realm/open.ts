@@ -7,7 +7,8 @@ import { hashString } from '../rng.ts';
 import { holdOn } from '../war/defs.ts';
 import type { Pack } from './author.ts';
 import { BOOKS } from './books.ts';
-import { levelAt, luck, placeIn, settledIn } from './cell.ts';
+import { levelAt, luck, placeIn, settledIn, wayIn } from './cell.ts';
+import { OFF_ROAD_M, baseOf } from './entry.ts';
 import { dry, fits, type Spot } from './ground.ts';
 import { cellOf, planOf, type Place, type RealmSpawn, type RegionPlan } from './plan.ts';
 
@@ -118,10 +119,13 @@ export function openIn(cx: number, cz: number, land: unknown): RealmSpawn[] {
 }
 
 function settle(n: Node, gx: number, gz: number): RealmSpawn[] {
-  const at = levelAt(n.plan, n.area, n.x, n.z, luck(gx, gz, 15)), beside = n.road < BESIDE || (n.area !== null && n.area.row.packs.length === 0);
+  const { cap, d: way, shut } = wayIn(n.plan, n.x, n.z), at = Math.min(cap, levelAt(n.plan, n.area, n.x, n.z, luck(gx, gz, 15))), beside = n.road < BESIDE || way < OFF_ROAD_M || (n.area !== null && n.area.row.packs.length === 0);
+  if (shut) return [];
   let from = whoFor(n, at);
+  // By the way in only those who are at home there from the first level on.
+  if (cap < Infinity) { const weak = from.filter((p) => baseOf(p.who) <= cap); from = weak.length > 0 ? weak : n.plan.book.wild.packs.filter((p) => ordinary(p) && baseOf(p.who) <= cap); }
   // By the road stand those who let people pass, if the country has any; and in the open there are more of them than of the others.
-  if (n.steep) { const sure = [...from, ...n.plan.book.wild.packs.filter(ordinary)].filter((p) => CLIMBS.has(bodyOf(p.who[0]!))); if (sure.length === 0) return []; from = sure; }
+  if (n.steep) { const sure = [...from, ...n.plan.book.wild.packs.filter((p) => ordinary(p) && baseOf(p.who) <= cap)].filter((p) => CLIMBS.has(bodyOf(p.who[0]!))); if (sure.length === 0) return []; from = sure; }
   const kind = from.filter((p) => grazes(p.who[0]!));
   if (kind.length > 0 && (beside || (n.area === null && luck(gx, gz, 20) < 0.4))) from = kind;
   let roll = luck(gx, gz, 16) * from.reduce((s, p) => s + p.share, 0);

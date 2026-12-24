@@ -9,6 +9,7 @@ import type { PersonId } from '../vale/people.ts';
 import type { Pack, RegionContent } from './author.ts';
 import { BOOKS } from './books.ts';
 import { outOf } from './boxes.ts';
+import { NEAR_M, OFF_ROAD_M, WIDE_M, askedFor, baseOf, weakest } from './entry.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
 import type { Door } from './hubs.ts';
 import { grazes, openIn } from './open.ts';
@@ -68,7 +69,8 @@ export function settledIn(cx: number, cz: number): readonly RealmSpawn[] {
   const key = cellKey(cx, cz);
   let l = settled.get(key);
   if (!l) {
-    l = [...plansNear(cx, cz).flatMap((p) => sorted(p).cells.get(key)?.spawns ?? []), ...wildIn(cx, cz)];
+    // Camps and patrols of a far stronger country keep away from where the newcomers of its neighbour come past.
+    l = [...plansNear(cx, cz).flatMap((p) => (sorted(p).cells.get(key)?.spawns ?? []).filter((s) => s.named || !wayIn(p, s.x, s.z).shut)), ...wildIn(cx, cz)];
     if (settled.size > 6000) settled.clear();
     settled.set(key, l);
   }
@@ -141,6 +143,9 @@ export function levelAt(plan: RegionPlan, area: Place | null, x: number, z: numb
   return band ? Math.min(band[1], band[0] + Math.floor(Math.max(0, Math.min(0.999, deep * 1.15 + (roll - 0.5) * 0.5)) * (band[1] - band[0] + 1))) : wildLevelOf(plan, x, z, roll);
 }
 
+const plansFor = new WeakMap<object, RegionPlan[]>();
+/** How strong one may be here because newcomers pass, and how far that way is. */
+export function wayIn(plan: RegionPlan, x: number, z: number): { cap: number; d: number; shut: boolean } { const key = landKey(); let all = plansFor.get(key); if (!all) plansFor.set(key, all = BOOKS.map((b) => planOf(b.id)!).filter(Boolean)); return weakest(plan.book, all, x, z); }
 /** A share of peaceful ones, and what a country adds to it. */
 export const calmer = (book: RegionContent, share: number): number => share + (1 - share) * ((book.draft.wild.calm ?? 0) / 100);
 interface Standing extends Spot { mild: boolean; who: Pack; level: number; roam: number; area: Place | null; region: RegionId }
@@ -155,14 +160,16 @@ function whoAt(gx: number, gz: number): Standing | null {
   for (const s of plan.spawns) if (Math.hypot(s.x - p.x, s.z - p.z) < 17) return null;
   // Whoever lives out here alone, prays or lies buried has peace, and what has its own guards needs nobody else's.
   for (const f of findsNear(p.x, p.z, 26)) { const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - p.x, f.z - p.z); if (d < (k.calm || k.guards || f.kind === 'beast' ? 25 : 9)) return null; }
-  const fit = packs.filter((k) => !k.want || fits(k.want, p.x, p.z) > 0.3);
+  const { cap, d: way, shut } = wayIn(plan, p.x, p.z);
+  if (shut) return null;
+  const fit = packs.filter((k) => (!k.want || fits(k.want, p.x, p.z) > 0.3) && (baseOf(k.who) <= cap || (way >= NEAR_M + WIDE_M && askedFor(plan.book, area?.row.id, k.who))));
   let roll = luck(gx, gz, 4) * fit.reduce((s, k) => s + k.share, 0);
   const who = fit.find((k) => (roll -= k.share) <= 0);
   if (!who) return null;
-  const level = levelAt(plan, area, p.x, p.z, luck(gx, gz, 5), who.levels);
+  const level = Math.min(cap, levelAt(plan, area, p.x, p.z, luck(gx, gz, 5), who.levels));
   // Nobody is met before their time: a kind that begins at level nine is never eight.
   // Whoever only wants to pass is chased by those who live off others, and by packs of them: hardly by a ram, and by every second loner.
-  const mild = luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
+  const mild = way < OFF_ROAD_M || baseOf(who.who) > cap || luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
   return { ...p, mild, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
 /** Two groups closer than this would become one fight. */

@@ -25,7 +25,8 @@ const FROM = 118, BAR = 34, HOME = 7, AWAY = 150;
 const DRAWN = 1.9, BACK = 2.3, PUSH = 1.35, MORE = 0.35, HANDS_M = 4.2, FOES_M = 13, MOST_MS = 270_000;
 interface Cart { s: number; to: number }
 const carts = new WeakMap<Run, Cart>();
-const level = (zone: Zone, run: Run): number => { const l = [...run.crew].map((id) => zone.players.get(id)?.level ?? 8); return Math.max(7, Math.min(10, Math.round(l.reduce((a, b) => a + b, 0) / Math.max(1, l.length)))); };
+/** A level below those who are there, as people who live off carts and not off fights. */
+const level = (zone: Zone, run: Run): number => { const l = present(zone, run).map((p) => p.level); return Math.max(6, Math.min(9, Math.round(l.reduce((a, b) => a + b, 0) / Math.max(1, l.length)) - 1)); };
 
 /** Somebody of theirs, on the road and on their way. */
 function send(zone: Zone, run: Run, id: EnemyId, s: number, k: number, to: number, pace: number): EnemyEntity {
@@ -38,7 +39,10 @@ function send(zone: Zone, run: Run, id: EnemyId, s: number, k: number, to: numbe
   return e;
 }
 const gang = (zone: Zone, run: Run): EnemyEntity[] => castOf(zone, run).filter((e) => e.state !== 'dead');
-const more = (run: Run): number => Math.max(0, Math.min(4, Math.floor((run.crew.size - 1) / 2)));
+/** Everybody who is there, also in the first moment, when nobody has been written down yet. */
+const present = (zone: Zone, run: Run) => [...zone.players.values()].filter((p) => p.state !== 'dead' && Math.hypot(p.move.x - run.piece.at.x, p.move.z - run.piece.at.z) <= run.piece.r);
+/** Two of them for one, three for two, and one more for every second one after that: whoever comes here first comes alone. */
+const gangOf = (zone: Zone, run: Run): number => { const n = present(zone, run).length; return n <= 1 ? 2 : Math.min(7, 3 + Math.floor((n - 2) / 2)); };
 
 export const FOURTH: Piece = {
   id: 'piece:fourth', title: 'The Fourth One', get at() { return at(46); }, r: 92, get stand() { return at(12); }, everyMs: 12 * 60_000,
@@ -48,7 +52,7 @@ export const FOURTH: Piece = {
     run.text = 'A cart on the road'; carts.set(run, { s: FROM, to: BAR });
     const c = at(FROM), n = at(FROM - 6);
     extra(zone, run, 'stone_cart', 'The Fourth Milestone', c.x, c.z, Math.atan2(n.x - c.x, n.z - c.z), 'cart');
-    for (let k = 0; k < 3 + more(run); k++) send(zone, run, k === 2 ? ARCHER : TOLLMAN, FROM - 2 - k, k, BAR, DRAWN);
+    for (let k = 0; k < gangOf(zone, run); k++) send(zone, run, k === 2 ? ARCHER : TOLLMAN, FROM - 2 - k, k, BAR, DRAWN);
     calls(zone, KEEPER, 'That\'s a cart. We\'re not expecting a cart.');
   },
   tick(zone, run) {
@@ -77,7 +81,7 @@ export const FOURTH: Piece = {
     run.done = Math.max(0, Math.min(10, Math.round((10 * (start - cart.s)) / Math.max(1, start - HOME))));
     if (run.step === 1) {
       if (cart.s < start - 9 || age > 30_000) {
-        for (let k = 0; k < 3 + more(run); k++) { const e = send(zone, run, k === 1 ? ARCHER : TOLLMAN, Math.min(AWAY, cart.s + 42 + k * 2), k, Math.max(HOME, cart.s), 3.6); if (k === 0) says(zone, e, 'Oi! That\'s our stone! We stole it!'); }
+        for (let k = 0; k < gangOf(zone, run); k++) { const e = send(zone, run, k === 2 ? ARCHER : TOLLMAN, Math.min(AWAY, cart.s + 42 + k * 2), k, Math.max(HOME, cart.s), 3.6); if (k === 0) says(zone, e, 'Oi! That\'s our stone! We stole it!'); }
         next(zone, run, 'Those are the rest of them');
       }
     } else if (run.step === 2) {

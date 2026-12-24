@@ -1,13 +1,14 @@
-import { NODES, NODE_IDS, VALE_RESPAWNS, nodePoints, planOf, regionAt, resolveCollisions } from '@frontier/shared';
+import { NODES, NODE_IDS, VALE_RESPAWNS, nodePoints, planOf, regionAt } from '@frontier/shared';
 import { beforeStone, nearestKnown } from '../world/aldermark/ways.ts';
 import { wakeUpAt } from '../world/settlements/counter.ts';
+import { openAir } from './openAir.ts';
 import type { Zone } from './zone.ts';
 
 const GOLDEN_ANGLE = 2.399963;
 
 function fanOut(zone: Zone, x: number, z: number, yaw: number, n: number): { x: number; z: number; yaw: number } {
   const a = n * GOLDEN_ANGLE, r = n === 0 ? 0 : 0.7 + 0.25 * (n % 4);
-  const p = resolveCollisions(zone.collision, x + Math.sin(a) * r, z + Math.cos(a) * r, 0.5);
+  const p = openAir(zone, x + Math.sin(a) * r, z + Math.cos(a) * r, 0.5);
   return { x: p.x, z: p.z, yaw };
 }
 

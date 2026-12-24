@@ -18,7 +18,7 @@ import type { Clearing, Place, RegionPlan } from './plan.ts';
  */
 
 /** One more whenever plan.ts, hubs.ts, camps.ts or ground.ts put things elsewhere than before. */
-const PLAN_VERSION = 8;
+const PLAN_VERSION = 12;
 /** The same for grow.ts, grounds.ts and remains.ts: it only counts where an author has said what the ground is made of. */
 const GROUNDS_VERSION = 7;
 
@@ -74,7 +74,7 @@ export function forBrowser(b: BakedPlan): BakedPlan {
   return {
     ...b,
     places: b.places.map((p) => (p.hub ? { ...p, hub: { ...p.hub, villagers: [], guards: [], gates: [], doors: p.hub.doors.map(([, d], i) => [String(i), { x: d.x, z: d.z, yaw: 0 }] as const) } } : p)),
-    rest: { ...b.rest, spawns: [], things: [], guards: [], villagers: [], chests: [], wakes: [], safe: [], complaints: [] },
+    rest: { ...b.rest, spawns: [], things: [], guards: [], villagers: [], chests: [], wakes: [], safe: [], entry: [], complaints: [] },
   };
 }
 

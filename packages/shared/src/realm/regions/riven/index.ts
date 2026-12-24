@@ -1,7 +1,7 @@
 import { region } from '../../author.ts';
 import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
-import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, WILD } from './places.ts';
 import { ACROSS } from './tales/across.ts';
 import { CLASSES } from './tales/classes.ts';
 import { CLEAR } from './tales/clear.ts';
@@ -21,6 +21,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  * somebody has the other end. NOTES.md has the whole of it, and the two dungeons below.
  */
 export const RIVEN = region({
-  id: 'riven', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  id: 'riven', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
   tales: { ...HOUSE, ...ROPES, ...WINDFALL, ...WEIGHT, ...CLEAR, ...RULING, ...CLASSES, ...LATCH, ...REPAIR, ...ACROSS }, tasks: TASKS,
 });
