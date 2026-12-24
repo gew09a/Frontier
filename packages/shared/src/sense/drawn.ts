@@ -5,7 +5,7 @@
  * the ground, how far the road and where the water is, can have his land checked (scripts/sense/check.ts for Briarvale).
  */
 export interface Model { /** Points, three numbers each, and triangles, three points each, in the model's own metres. */ readonly p: ArrayLike<number>; readonly f: ArrayLike<number> }
-export interface Drawn { readonly kind: string; readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly sx: number; readonly sy: number; readonly sz: number; readonly model: Model }
+export interface Drawn { readonly kind: string; readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly sx: number; readonly sy: number; readonly sz: number; readonly model: Model; /** A house: half its width, half its depth and the height of its walls, in the world's metres. */ readonly solid?: readonly [hx: number, hz: number, h: number] }
 export interface Ground {
   /** The land that is drawn. */
   height(x: number, z: number): number;
