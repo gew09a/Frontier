@@ -12,7 +12,7 @@ import { roomOf } from './camps.ts';
 import type { Piece, Want } from './draft.ts';
 import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
 import { GROUNDS, homesOf, wished, type Ground, type GroundName, type GroundWish } from './grounds.ts';
-import { groundOfFigure, strokesAt } from './figures.ts';
+import { beforeFigure, openGround, strokesAt } from './figures.ts';
 import { growPlaces } from './grow.ts';
 import { LANE_CLEAR_M, laneDistance } from './lanes.ts';
 import { HEARTS, type HeartName } from './hearts.ts';
@@ -43,6 +43,8 @@ const LEVEL = { house: 1.9, field: 1.7, scene: 2.6 };
 const THIN: ReadonlySet<StructureKind> = new Set(['fence', 'hedge', 'low_wall', 'iron_fence', 'spike_wall', 'thorn_wall', 'barricade', 'abbey_wall', 'cliff', 'rubble', 'felled']);
 /** Metres a track is wide, from its middle. */
 const TRACK = 2.3;
+/** Where there is a picture in the turf one leaves things where one stands and looks at it, a few paces more or less. */
+const j2 = (rng: Rng): number => (rng() - 0.5) * 36;
 /** How far the wood keeps away from a heart. */
 const OPEN_M = 11;
 interface Laid extends Spot { name: GroundName | HeartName; /** Where one comes in. */ gates: Spot[]; done: boolean }
@@ -85,6 +87,7 @@ export function fill(o: Site): void {
   /** Puts a tree into the ground if there is room for its trunk and nobody would run into it. */
   const plant = (kind: ScatterKind, x: number, z: number, s: number, rng: Rng, apart = 1.2): boolean => {
     const r = growthDef(kind).r * s;
+    if (bare.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < b.r * b.r)) return false;
     if (!dry(x, z) || !steady(x, z) || contRoadDistance(x, z) < r + 1.6 || !room.free(x, z, r + apart) || !outOfTown(x, z, 3) || holdOn(x, z, 16)) return false;
     o.planted.push({ kind, x: cm(x), z: cm(z), s: hundredth(s), seed: Math.floor(rng() * 4096) }); room.add({ x, z, r: r + 0.6 });
     return true;
@@ -99,12 +102,13 @@ export function fill(o: Site): void {
     return runs;
   });
 
+  /** Turf, and nothing that stands higher than a sheep. */
+  const bare: Clearing[] = [];
   // A picture in the turf: nothing is put on it and nothing grows on it, and its lines are mown.
   for (const [name, a] of Object.entries(book.draft.areas)) {
     const at = a.figure && places.get(`${region}:${name}`)?.outline;
     if (!at) continue;
-    const box = groundOfFigure(a.figure!, at);
-    for (let x = -box.hx + 8; x <= box.hx - 8; x += 14) for (let z = -box.hz + 8; z <= box.hz - 8; z += 14) { room.add({ x: box.x + x, z: box.z + z, r: 10 }); o.clearings.push({ x: cm(box.x + x), z: cm(box.z + z), r: 11 }); }
+    for (const q of openGround(a.figure!, at)) { if (q.own) room.add({ x: q.x, z: q.z, r: 12 }); bare.push(q); o.clearings.push({ x: cm(q.x), z: cm(q.z), r: q.r }); }
     for (const s of strokesAt(a.figure!, at)) for (const q of evenly(s, 1.6)) o.worn.push({ x: cm(q.x), z: cm(q.z), r: 1.2 });
   }
 
@@ -215,7 +219,7 @@ export function fill(o: Site): void {
     const wide = grown.get(id)!, inside = (x: number, z: number): boolean => reachIn(wide, x, z) < 1, roads = roadsIn(inside), wishes = wished(book.draft.areas[id.slice(region.length + 1)]?.grounds ?? []);
     const laid: Laid[] = [], others: Spot[] = [], draft = book.draft.areas[id.slice(region.length + 1)];
     // What it is known for comes first and lies near the middle. It is large: the next ones keep a little further away.
-    if (draft?.heart) { const g = lay(id, draft.heart, 0, roads, others, (rng) => within(heartOf(wide), rng, 0.62), id); if (g) { laid.push(g); others.push(g); } else o.complain(`${id}: no room for its heart, ${draft.heart}`); }
+    if (draft?.heart) { const g = lay(id, draft.heart, 0, roads, others, draft.figure ? (rng) => { const b = beforeFigure(draft.figure!, p.outline, 185 + rng() * 40); return { x: b.x + j2(rng), z: b.z + j2(rng) }; } : (rng) => within(heartOf(wide), rng, 0.62), id); if (g) { laid.push(g); others.push(g); } else o.complain(`${id}: no room for its heart, ${draft.heart}`); }
     wishes.forEach((name, i) => { const g = lay(id, name, wishes.slice(0, i).filter((w) => w === name).length, roads, others, (rng) => within(wide, rng, 0.88), id); if (g) { laid.push(g); others.push(g); } });
     if (laid.length < (wishes.length + (draft?.heart ? 1 : 0)) * 0.7) o.complain(`${id}: room for ${laid.length} of ${wishes.length} grounds`);
     join(id, laid, roads, 300, draft?.growth?.along);

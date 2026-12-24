@@ -51,7 +51,7 @@ export const FOLDS: Readonly<Record<string, TaleDraft>> = {
     wait: 'Nose, heart, tail. Do not walk across the eye. I can\'t defend that scientifically.',
     done: 'From the nose you cannot? He could. "The Wend very fine from the nose."\n\nThen either the hill has grown, or she has turned her head. I shall write that the hill has grown.',
     goals: [
-      { t: 'explore', area: 'white_ewe', at: by('white_ewe', 'e', 45), r: 18, label: 'The nose' }, { t: 'explore', area: 'white_ewe', r: 18, label: 'The heart' }, { t: 'explore', area: 'white_ewe', at: by('white_ewe', 'w', 45), r: 18, label: 'The tail' },
+      { t: 'explore', area: 'white_ewe', at: by('white_ewe', 's', 42), r: 18, label: 'The nose' }, { t: 'explore', area: 'white_ewe', r: 18, label: 'The heart' }, { t: 'explore', area: 'white_ewe', at: by('white_ewe', 'n', 42), r: 18, label: 'The tail' },
     ], pay: { gear: 'head' }, weight: 0.9,
   },
   nine_aunts: {
