@@ -3,7 +3,7 @@ import * as THREE from 'three';
 /** What this needs of the renderer, and no more: a test can stand in for it. */
 export interface Card {
   readonly properties: { get(o: object): unknown };
-  readonly state: { bindTexture(type: number, tex: WebGLTexture): void; pixelStorei(name: number, value: number | boolean): void };
+  readonly state: { bindTexture(type: number, tex: WebGLTexture, slot: number): void; pixelStorei(name: number, value: number | boolean): void };
   getContext(): WebGL2RenderingContext | WebGLRenderingContext;
 }
 
@@ -19,7 +19,9 @@ export function sendRows(card: Card, texture: THREE.DataTexture, first: number, 
   const tex = (card.properties.get(texture) as { __webglTexture?: WebGLTexture }).__webglTexture;
   if (!tex) return false;
   const gl = card.getContext() as WebGL2RenderingContext, { state } = card, { width, data } = texture.image as unknown as { width: number; data: Float32Array | Uint32Array }, bones = texture.format === THREE.RGBAFormat;
-  state.bindTexture(gl.TEXTURE_2D, tex);
+  // Into the first slot, which is set again for everything that brings bones or a list. In whatever slot was used last it could lie on a
+  // texture of the material, and that is bound once for all who wear it one after another: from there on none of them would be drawn.
+  state.bindTexture(gl.TEXTURE_2D, tex, gl.TEXTURE0);
   // The renderer remembers these, too, so asking for what is already set costs nothing.
   state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); state.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); state.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, first, width, rows, bones ? gl.RGBA : gl.RED_INTEGER, bones ? gl.FLOAT : gl.UNSIGNED_INT, data, first * width * (bones ? 4 : 1));

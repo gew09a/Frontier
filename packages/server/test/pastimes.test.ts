@@ -1,4 +1,4 @@
-import { BRIARVALE, ENEMIES, ERRANDS, TOWN, TOWNSPEOPLE, RARE_TRACES, SKY_DAY_MS, VALE_HAS_NIGHT, beyondBeginners, indoors, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns } from '@frontier/shared';
+import { BRIARVALE, ENEMIES, ERRANDS, TOWN, TOWNSPEOPLE, RARE_TRACES, SKY_DAY_MS, VALE_HAS_NIGHT, beyondBeginners, housefolk, indoors, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns, onFloor, roomOf, VALE_STRUCTURES } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { begin } from '../src/sim/ai/hunt.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
@@ -85,6 +85,17 @@ describe('the town', () => {
     const smith = day.posts.find((q) => q.e.person!.id === 'borin')!.e;
     expect(smith.doing).toBe('hammer'); teleportPlayer(zone, p, smith.move.x + 2, smith.move.z + 1); step(20); expect(smith.doing).toBeNull();
   });
+});
+
+describe('a house in a village', () => {
+  it('has somebody in it who goes from one thing to the next and never leaves the floor', () => {
+    const homes = zone.vale!.day.walkers.filter((w) => w.kind === 'home'); expect(homes.length).toBe(housefolk().length); expect(homes.length).toBeGreaterThan(9);
+    for (const w of homes) {
+      const s = VALE_STRUCTURES.find((q) => { const r = roomOf(q); return r && onFloor(q, r, w.e.move.x, w.e.move.z, 0.1); })!, r = roomOf(s)!, been = new Set<unknown>(); teleportPlayer(zone, p, w.e.move.x + 14, w.e.move.z); unseen();
+      for (let i = 0; i < 1600; i++) { step(1); if (!w.to && w.at) been.add(w.at); if (i % 20 === 0) expect(onFloor(s, r, w.e.move.x, w.e.move.z, 0.15), `${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(true); }
+      expect(been.size, `${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBeGreaterThan(Math.min(w.own.length, 2) - 1); expect(w.e.doing !== null || w.e.spd > 0).toBe(true);
+    }
+  }, 60_000);
 });
 
 describe('Larkwell from door to door', () => {

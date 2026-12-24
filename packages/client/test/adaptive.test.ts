@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { createAdaptive, MIN_SCALE } from '../src/render/adaptive.ts';
+import { BLADES, createAdaptive, MIN_SCALE } from '../src/render/adaptive.ts';
+import { bladeShare, bladeUniforms, broader, setBlades } from '../src/render/env/blades.ts';
 
-/** A machine: a fixed cost per picture, one that grows with the pixels, and one for shadows. */
-const play = (a: ReturnType<typeof createAdaptive>, cost: { fixed: number; pixels: number; shadows: number; finish?: number }, seconds: number): number => {
+/** A machine: a fixed cost per picture, one that grows with the pixels, one for shadows, and one for all of the grass. */
+const play = (a: ReturnType<typeof createAdaptive>, cost: { fixed: number; pixels: number; shadows: number; finish?: number; grass?: number }, seconds: number): number => {
   let t = 0, ms = 16.7;
   while (t < seconds * 1000) {
     // No screen shows more than its refresh rate.
-    ms = Math.max(16.7, cost.fixed + cost.pixels * a.scale ** 2 + (a.shadows ? cost.shadows : 0) + (a.finish ? (cost.finish ?? 0) * a.scale ** 2 : 0));
+    ms = Math.max(16.7, cost.fixed + cost.pixels * a.scale ** 2 + (a.shadows ? cost.shadows : 0) + (a.finish ? (cost.finish ?? 0) * a.scale ** 2 : 0) + (cost.grass ?? 0) * a.blades);
     a.frame(ms);
     t += ms;
   }
@@ -63,5 +64,35 @@ describe('finding a resolution', () => {
       for (let i = 0; i < 400; i++) { a.frame(180); expect(a.shadows).toBe(false); expect(a.finish).toBe(false); }
       a.reset();
     }
+  });
+
+  it('mows before it takes anything off the picture', () => {
+    const a = createAdaptive();
+    expect(play(a, { fixed: 4, pixels: 7, shadows: 2, finish: 2, grass: 9 }, 30)).toBeGreaterThan(50);
+    expect([a.scale, a.finish, a.shadows]).toEqual([1, true, true]); expect(a.blades).toBeLessThan(1);
+  });
+  it('goes on to a smaller picture when the grass alone is not enough', () => {
+    const a = createAdaptive();
+    expect(play(a, { fixed: 4, pixels: 22, shadows: 2, grass: 8 }, 40)).toBeGreaterThan(50);
+    expect(a.blades).toBe(BLADES.at(-1)); expect(a.scale).toBeLessThan(1);
+  });
+  it('lets it grow again where it was not to blame', () => {
+    const a = createAdaptive();
+    play(a, { fixed: 5, pixels: 24, shadows: 2, grass: 0.2 }, 40);
+    expect(a.blades).toBe(1);
+  });
+  it('gives it back step by step when there is room, and tries less and less often where there is none', () => {
+    const a = createAdaptive();
+    play(a, { fixed: 4, pixels: 7, shadows: 2, grass: 14 }, 20); expect(a.blades).toBeLessThan(1);
+    play(a, { fixed: 4, pixels: 5, shadows: 2, grass: 3 }, 60); expect(a.blades).toBe(1);
+    // Just fast enough without the last step, too slow with it: it must not go up and down for ever.
+    let turns = 0, was = a.blades; const cost = { fixed: 4, pixels: 7, shadows: 2, grass: 10 };
+    for (let i = 0; i < 300; i++) { play(a, cost, 1); if (a.blades !== was) { turns++; was = a.blades; } }
+    expect(turns).toBeLessThan(12);
+  });
+  it('makes up for missing blades by breadth, and changes nothing but numbers', () => {
+    expect(broader(1)).toBe(1); for (let i = 1; i < BLADES.length; i++) expect(broader(BLADES[i]!)).toBeGreaterThan(broader(BLADES[i - 1]!)); expect(broader(BLADES.at(-1)!)).toBeLessThan(1.5);
+    setBlades(0.35); expect(bladeShare()).toBe(0.35); expect(bladeUniforms.uBlades.value.y).toBeLessThan(1);
+    setBlades(1); expect(bladeUniforms.uBlades.value.toArray()).toEqual([1, 1]);
   });
 });
