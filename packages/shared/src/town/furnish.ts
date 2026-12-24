@@ -74,7 +74,7 @@ export function furnish(g: Ground, p: Plot, { input: o }: Setting): void {
   g.paths.push({ points: [at(gate, -0.2), at(gate, deep)], half: 0.6, laid: town || r() < 0.4 });
   g.block({ ...at(gate, deep / 2), yaw: p.yaw, hx: 0.62, hz: deep / 2 }, true);
   front(g, p, o, gate, r);
-  for (const w of [-1, 1]) for (let q = h.u + w * (h.hx - 1.1), n = 0; n < 3 && Math.abs(q) < p.w / 2 - 0.9; q += w * -2.5, n++) if (Math.abs(q - gate) > 2 && Math.abs(q - h.u) < h.hx) { const b = at(q, deep - 0.45); g.put(r() < 0.25 ? 'lavender' : 'flower_border', b.x, b.z, p.yaw, { seed: Math.floor(r() * 99) }); }
+  for (const w of [-1, 1]) for (let q = h.u + w * (h.hx - 1.1), n = 0; n < 3 && Math.abs(q) < p.w / 2 - 0.9; q += w * -2.5, n++) if (Math.abs(q - gate) > 2 && Math.abs(q - h.u) < h.hx) { const b = at(q, deep - 0.45); g.put('flower_border', b.x, b.z, p.yaw, { seed: Math.floor(r() * 99) }); }
   if (deep > 2.6) for (const w of [-1, 1]) { const b = at(w * (p.w / 2 - 1.5), 1.45); if (Math.abs(w * (p.w / 2 - 1.5) - gate) > 1.6) { if (p.w > 11.5 && w === -side && r() < 0.55) g.tree(b.x, b.z, 'about', r(), 0.8); else g.put('flower_border', b.x, b.z, p.yaw, { seed: Math.floor(r() * 99) }); } }
   if (r() < 0.6) { const b = at(h.u + (gate > h.u ? -1 : 1) * 1.6, deep - 0.42); g.put('bench', b.x, b.z, p.yaw); }
   behind(g, p, o, deep + hz * 2, u, hx, r);
@@ -129,7 +129,7 @@ function behind(g: Ground, p: Plot, o: TownInput, since: number, u0: number, hx:
     shed: [2.9, (q, cw, l) => { const b = q(cw > 4 ? -0.18 * cw : 0, l * 0.45), c = q(0.3 * cw, l * 0.5); g.put('shed', b.x, b.z, yaw + Math.PI, { seed: seed() }); if (cw > 4) g.put(r() < 0.5 ? 'compost' : 'hand_cart', c.x, c.z, yaw + Math.PI / 2, { seed: seed() }); }],
     sty: [3.6, (q, _cw, l) => { const b = q(0, l / 2); g.put('pig_sty', b.x, b.z, yaw + Math.PI, { seed: seed() }); }],
     shade: [4.4, (q, cw, l) => { const b = q(0, l * 0.52), c = q(-0.2 * cw, l * 0.2); g.tree(b.x, b.z, 'about', r(), 1); g.put('bench', c.x, c.z, yaw + 0.2, { gap: 0.05 }); }],
-    herbs: [2.8, (q, cw, l) => { for (const u of cw > 4 ? [-0.24, 0.24] : [0]) { const b = q(u * cw, l * 0.35), c = q(u * cw, l * 0.8); g.put('lavender', b.x, b.z, yaw, { seed: seed() }); g.put('flower_border', c.x, c.z, yaw, { seed: seed() }); } }],
+    herbs: [2.8, (q, cw, l) => { for (const u of cw > 4 ? [-0.24, 0.24] : [0]) { const b = q(u * cw, l * 0.35), c = q(u * cw, l * 0.8); g.put('flower_border', b.x, b.z, yaw, { seed: seed() }); g.put('flower_border', c.x, c.z, yaw, { seed: seed() }); } }],
     frames: [2.6, (q, cw, l) => { const b = q(-0.2 * cw, l * 0.5), c = q(0.28 * cw, l * 0.5); g.put('cold_frame', b.x, b.z, yaw + Math.PI, { seed: seed() }); g.put('compost', c.x, c.z, yaw + Math.PI, { seed: seed() }); }],
     doves: [3.2, (q, cw, l) => { const b = q(0, l * 0.5), c = q(-0.26 * cw, l * 0.75); g.put('dovecote', b.x, b.z, yaw, { seed: seed() }); g.put('flower_border', c.x, c.z, yaw, { seed: seed() }); }],
   };

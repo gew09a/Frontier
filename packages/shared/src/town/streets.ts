@@ -44,11 +44,11 @@ function arms(o: TownInput, land: TownLand, reach: number, rng: Rng): { points: 
   const mid = { x: o.x, z: o.z }, out: { points: Pt[]; half: number }[] = [], half = (h: number): number => Math.max(2.7, Math.min(3.4, h));
   let near: { p: Pt; d: number } | null = null;
   for (const road of land.roads) {
-    if (road.points.length < 2 || !road.points.some((p) => far(p, mid) < reach + 70)) continue;
+    if (road.points.length < 2 || !road.points.some((p) => far(p, mid) < reach + 80)) continue;
     const line = new Line(evenly(rounded(road.points, 1), 3)), at = line.near(mid);
     if (at.d > 16) { if (at.d < reach + 60 && (!near || at.d < near.d)) near = { p: line.on(at.s), d: at.d }; continue; }
     for (const way of [1, -1]) {
-      const pts: Pt[] = []; for (let s = at.s; s >= 0 && s <= line.length && far(line.on(s), mid) < reach + 26; s += 3 * way) { const p = line.on(s); pts.push({ x: p.x, z: p.z }); }
+      const pts: Pt[] = []; for (let s = at.s; s >= 0 && s <= line.length && far(line.on(s), mid) < reach + 75; s += 3 * way) { const p = line.on(s); pts.push({ x: p.x, z: p.z }); }
       if (pts.length > 5) out.push({ points: pts, half: half(road.half) });
     }
   }
@@ -66,12 +66,12 @@ function arms(o: TownInput, land: TownLand, reach: number, rng: Rng): { points: 
   };
   if (out.length === 0) {
     const a = near ? Math.atan2(near.p.x - mid.x, near.p.z - mid.z) : o.yaw;
-    for (const t of [a, a + Math.PI + (rng() - 0.5) * 0.5]) { const p = tread(t, reach + 24); if (p.length > 4) out.push({ points: p, half: 2.7 }); }
+    for (const t of [a, a + Math.PI + (rng() - 0.5) * 0.5]) { const p = tread(t, reach + 60); if (p.length > 4) out.push({ points: p, half: 2.7 }); }
   }
   for (let want = (o.most >= 5 ? 3 : 2) - out.length; want > 0; want--) {
     const s = out.map((a) => turnOf(angle(a))).sort((a, b) => a - b); let at = o.yaw, wide = 0;
     s.forEach((a, i) => { const gap = (i + 1 < s.length ? s[i + 1]! : s[0]! + Math.PI * 2) - a; if (gap > wide) { wide = gap; at = a + gap / 2; } });
-    const p = tread(at, reach + 24); if (p.length < 8) break;
+    const p = tread(at, reach + 60); if (p.length < 8) break;
     out.push({ points: p, half: 2.7 });
   }
   return out;

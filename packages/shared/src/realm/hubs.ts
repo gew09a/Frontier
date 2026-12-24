@@ -8,6 +8,8 @@ import type { HubDraft } from './draft.ts';
 import { depthAt, dry, unevenness, type Spot } from './ground.ts';
 import { enclose, within, type Wall } from './walls.ts';
 import { evenly } from './ways.ts';
+import { hubOfTown, isBuilt } from './builtTown.ts';
+import type { TownInput } from '../town/types.ts';
 
 /**
  * Lays out a town, village or camp where the land has a site for one: along the road that is there, or along
@@ -30,6 +32,8 @@ export interface HubPlan {
   lanes: readonly { x: number; z: number; r: number }[];
   /** Metres from the middle to the last house. */
   r: number;
+  /** Laid out by the rules of town/: what was asked for, so that everybody can work out the rest (builtTown.ts). And which of its houses stand open. */
+  town?: TownInput; open?: readonly number[];
 }
 
 /** Metres left between two buildings: room to walk, and for the camera. */
@@ -69,6 +73,7 @@ function streetsAt(site: Site, r: number, rng: Rng): Street[] {
 /** Metres from the middle to the edge, before the land has its say. */
 export const HUB_R: Readonly<Record<HubDraft['kind'], number>> = { city: 95, town: 60, village: 40, camp: 18 };
 export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
+  if (isBuilt(id)) return hubOfTown(id, h, site);
   const rng = mulberry32(hashString(`hub ${id}`)), size = HUB_R[h.kind], r = Math.max(size, Math.min(site.r, size * (h.kind === 'city' ? 1.12 : 1.4))), open = { city: 15, town: 11, village: 8, camp: 5 }[h.kind], alley = h.kind === 'city' ? 1.25 : ALLEY;
   const middle: Spot = { x: site.x, z: site.z }, streets = streetsAt(site, r, rng), city = h.kind === 'city' ? cityStreets(site, r, open, streets, rng) : null, quarters = city?.quarters ?? [], boxes: Box[] = [], kept: Box[] = [], structures: Structure[] = [], doors = new Map<string, Door>(), count: Record<string, number> = {};
   if (city) streets.push(...city.streets);

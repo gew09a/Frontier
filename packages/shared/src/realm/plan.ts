@@ -12,6 +12,7 @@ import { piecesOf, roomOf } from './camps.ts';
 import type { At, CampLook, Want } from './draft.ts';
 import { dry, fits, landKey, seek, siteNamed, sitesOf, surveyOf, unevenness, wants, type Spot } from './ground.ts';
 import { sizeOf } from './boxes.ts';
+import { townOf } from './builtTown.ts';
 import { HUB_R, layOutHub, type Door, type HubPlan } from './hubs.ts';
 import type { RealmId } from './ids.ts';
 import { bridged, type Span } from './spans.ts';
@@ -148,7 +149,10 @@ function settle(book: RegionContent): RegionPlan {
     if (plan.chest) chests.push(plan.chest);
     wakes.push(plan.wake); safe.push({ ...plan.square, r: plan.r + 7, town: true });
     // In a town nothing grows but what was planted. In a village trees stand between the houses.
-    clear(plan.square.x, plan.square.z, h.kind === 'town' || h.kind === 'city' ? plan.r + 3 : 14, plan.r + 12);
+    if (plan.town) {
+      // Trees make way for plots and streets, and stand where nobody has asked for the ground.
+      taken.push({ ...plan.square, r: plan.r + 12 }); for (const p of townOf(plan)!.plots) clearings.push({ x: (p.quad[0].x + p.quad[2].x) / 2, z: (p.quad[0].z + p.quad[2].z) / 2, r: Math.hypot(p.w, p.d) / 2 + 1 }); for (const l of plan.lanes) clearings.push({ x: l.x, z: l.z, r: l.r + 2 }); clearings.push({ ...plan.square, r: 20 });
+    } else clear(plan.square.x, plan.square.z, h.kind === 'town' || h.kind === 'city' ? plan.r + 3 : 14, plan.r + 12);
     for (const s of plan.structures) { const f = sizeOf(s.kind, s.s); clearings.push({ x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 2 }); }
     if (plan.doors.size === 0) complain(`hub "${name}": nothing could be built there`);
     for (const want of new Set(h.build)) { const [kind, n = '1'] = want.split('*'), have = plan.structures.filter((s) => s.kind === kind).length; if (have < Number(n)) complain(`hub "${name}": room for ${have} of ${n} ${kind}`); }

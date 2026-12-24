@@ -9,6 +9,7 @@ import type { RegionContent } from './author.ts';
 import { landKey } from './ground.ts';
 import type { Door, HubPlan } from './hubs.ts';
 import type { Outline } from './outline.ts';
+import { isBuilt } from './builtTown.ts';
 import { spreads } from './grow.ts';
 import type { Clearing, Place, RegionPlan } from './plan.ts';
 
@@ -19,9 +20,11 @@ import type { Clearing, Place, RegionPlan } from './plan.ts';
  */
 
 /** One more whenever plan.ts, hubs.ts, camps.ts or ground.ts put things elsewhere than before. */
-const PLAN_VERSION = 16;
+const PLAN_VERSION = 17;
 /** The same for grow.ts, grounds.ts and remains.ts: it only counts where an author has said what the ground is made of. */
 const GROUNDS_VERSION = 19;
+/** And for town/: only where a town is laid out by its rules. */
+const TOWN_VERSION = 2;
 
 export interface BakedPlan {
   region: RegionId; key: string;
@@ -103,7 +106,7 @@ export function planKey(region: RegionId): string {
   // The land says itself which one it is. Asking it for heights would lay down half a country, only to find out that nothing has changed.
   const book = bookOf(region), land = theLand(), ground = land.hash ?? land.roads.map((r) => [r.points.length, r.points[0], r.points.at(-1)]);
   const levels = book && Object.values(book.enemies).map((e) => [e.id, e.level]);
-  const key = digest(JSON.stringify([PLAN_VERSION, findsKey(), contSites().filter((s) => s.region === region), ground, levels, book?.draft, ...(book && spreads(book) ? [GROUNDS_VERSION] : [])], (k, v: unknown) => (WORDS.has(k) ? undefined : v)));
+  const key = digest(JSON.stringify([PLAN_VERSION, findsKey(), contSites().filter((s) => s.region === region), ground, levels, book?.draft, ...(book && spreads(book) ? [GROUNDS_VERSION] : []), ...(book && Object.keys(book.draft.hubs).some((n) => isBuilt(`${region}:${n}`)) ? [TOWN_VERSION] : [])], (k, v: unknown) => (WORDS.has(k) ? undefined : v)));
   keys.set(region, key);
   return key;
 }

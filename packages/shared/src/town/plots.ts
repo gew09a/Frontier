@@ -79,6 +79,8 @@ export function cutPlots(o: TownInput, ways: Ways, rng: Rng): Cut {
   /** Where along a side anything could stand at all. */
   const survey = (s: Side): void => { s.ok = Array.from({ length: Math.floor(s.line.length) }, (_, i) => clear(s, quadAt(s, i, i + 1, SHALLOW))); stretches(s); };
   for (const s of sides) survey(s);
+  // Along the road out of town there are fields, not fronts.
+  for (const s of sides) if (s.street?.kind === 'main') { s.ok = s.ok.map((v, i) => v && far(spot(s, i + 0.5, 0), o) < REACH[o.most]! + 9); stretches(s); }
 
   // ── Those whose place matters ──
   const counts = new Map<string, number>();
@@ -142,7 +144,7 @@ function settle(o: TownInput, plots: Plot[], mid: Pt): void {
   const way = (p: Plot): number => far(p, mid) + { market: 0, main: 4, side: 12, lane: 16 }[p.address] + (p.seed % 9);
   let stage = 3 as TownStage, n = 0;
   for (const p of plots.filter((q) => q.kind === null).sort((a, b) => way(a) - way(b))) {
-    while (stage < 7 && (n >= HOUSES[stage]! || way(p) > REACH[stage]! + 8)) stage++;
+    while (stage < 7 && (n >= HOUSES[stage]! || way(p) > REACH[stage]! + 26)) stage++;
     p.from = Math.max(p.from, stage) as TownStage; n++;
   }
   // Nobody lives beside a plot nobody has wanted: at the edge of town it stays a garden.

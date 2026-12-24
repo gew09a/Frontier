@@ -6,7 +6,7 @@ import type { CultureId } from '../settlements/cultures.ts';
 import { Ground, fence, furnish, green, halvesOf } from './furnish.ts';
 import { ON_MARKET, setMarket, type MarketSpots } from './market.ts';
 import { HOMES, cutPlots, isPlaced } from './plots.ts';
-import { evenly, far, from, mix, toRim, within, type Pt, type Rect } from './shape.ts';
+import { Line, cornersOf, evenly, far, from, mix, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
 import { layWays, type Net } from './streets.ts';
 import { plant } from './trees.ts';
 import type { Door, Plot, Street, Town, TownInput, TownLand } from './types.ts';
@@ -24,7 +24,7 @@ export function buildTown(o: TownInput, land: TownLand, look: { culture: Culture
   const spots: MarketSpots = market ? setMarket(g, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck('market')) : bare(o);
   if (market) for (const c of [0.2, 0.5, 0.8]) for (const k of [1, 2, 3] as const) { const a = market.rim[k]!, b = market.rim[(k + 1) % 4]!, p = mix(a, b, c); g.keep(p.x, p.z, 0.4); }
   // What people live in: every plot somebody has moved into by now, and next to them the ones that are only used.
-  const lived = all.filter((p) => p.from <= o.stage), close = (p: Plot): boolean => lived.some((q) => far(p, q) < 21), used = o.stage < 3 ? [] : all.filter((p) => p.from > o.stage && net.streets[p.street] !== undefined && net.streets[p.street]!.from <= o.stage && close(p)), plots = [...lived, ...used];
+  const lived = all.filter((p) => p.from <= o.stage), close = (p: Plot): boolean => lived.some((q) => far(p, q) < 46), used = o.stage < 3 ? [] : all.filter((p) => p.from > o.stage && net.streets[p.street] !== undefined && net.streets[p.street]!.from <= o.stage && close(p)), plots = [...lived, ...used];
   for (const p of lived) furnish(g, p, { input: o, stage: o.stage });
   for (const p of used) { p.use = 'orchard'; green(g, p, o); }
   for (const p of plots) if (p.kind !== 'chapel') fence(g, p, o, back(g, p), !plots.some((q) => q !== p && p.street === q.street && far(p.quad[1], q.quad[0]) < 0.6));
@@ -37,9 +37,41 @@ export function buildTown(o: TownInput, land: TownLand, look: { culture: Culture
     for (const w of wall.pieces) { g.structures.push(w); g.block({ x: w.x, z: w.z, yaw: w.yaw, ...halvesOf(w.kind, w.s) }); } gates.push(...wall.gates); rim = wall.line; r = Math.max(r, ...wall.line.map((p) => far(p, o)));
   } else for (const s of here.filter((q) => q.kind === 'main')) for (const end of [0, 1] as const) if (s.out[end]) { const at = lastHouse(plots, s, end, o), p = s.line.on(at), d = s.line.dir(at), k = end ? 1 : -1; gates.push({ x: p.x, z: p.z, yaw: Math.atan2(d.ux * k, d.uz * k) }); }
   for (const q of gates) { g.keep(q.x, q.z, 4.5); const p = from(q, 4.8, 4.4); g.put('signpost', p.x, p.z, q.yaw, { large: true, seed: hashString(o.id) % 97 }); }
+  outskirts(g, o, wanted, rim ?? hullOf(o, r), missing, luck('fields'));
   fill(g, o, net, plots, rim, luck('green'));
-  return { input: o, x: o.x, z: o.z, streets: here, market, plots, structures: g.structures, small: g.small, trees: g.trees.map((t) => plant(look.culture, look.region, t)), paths: g.paths, patches: g.patches, doors: g.doors, gates, ...{ wake: spots.wake, stone: spots.stone }, chest: chestOf(g, spots), r, missing };
+  const shown = here.map((s) => trimmed(s, plots, rim, o));
+  return { input: o, x: o.x, z: o.z, streets: shown, market, plots, structures: g.structures, small: g.small, trees: g.trees.map((t) => plant(look.culture, look.region, t)), paths: g.paths, patches: g.patches, doors: g.doors, gates, ...{ wake: spots.wake, stone: spots.stone }, chest: chestOf(g, spots), r, missing };
 }
+
+/** A main street is one as far as the town goes. Beyond its gate it is the road it was before. */
+function trimmed(s: Street, plots: readonly Plot[], rim: readonly Pt[] | null, o: TownInput): Street {
+  if (s.kind !== 'main') return s;
+  let lo = 0, hi = s.line.length; const mid = s.line.near(o).s;
+  if (s.out[0]) { if (rim) { for (let d = mid; d >= 0; d -= 1) { const p = s.line.on(d); if (!within(rim, p.x, p.z)) { lo = Math.max(0, d - 3); break; } } } else lo = lastHouse(plots, s, 0, o); }
+  if (s.out[1]) { if (rim) { for (let d = mid; d <= hi; d += 1) { const p = s.line.on(d); if (!within(rim, p.x, p.z)) { hi = Math.min(hi, d + 3); break; } } } else hi = lastHouse(plots, s, 1, o); }
+  const a = s.line.on(lo), b = s.line.on(hi); return { ...s, line: new Line([a, ...s.line.points.filter((_, i) => s.line.at[i]! > lo + 0.5 && s.line.at[i]! < hi - 0.5), b].map(({ x, z }) => ({ x, z }))) };
+}
+const hullOf = (o: TownInput, r: number): Pt[] => Array.from({ length: 16 }, (_, i) => ({ x: o.x + Math.sin((i / 16) * 6.283) * (r + 3), z: o.z + Math.cos((i / 16) * 6.283) * (r + 3) }));
+/** Fields side by side where the ground outside is level, a barn by them, and the mill where the wind is. */
+function outskirts(g: Ground, o: TownInput, wanted: readonly StructureKind[], rim: readonly Pt[], missing: string[], r: () => number): void {
+  const { land } = g, onRoad = (p: Pt, room: number): boolean => land.roads.some((q) => q.points.some((c, i) => i > 0 && Math.abs(c.x - p.x) < 60 && Math.abs(c.z - p.z) < 60 && toPiece(p, q.points[i - 1]!, c).d < q.half + room)), placed: Rect[] = [];
+  const spots: { p: Pt; yaw: number; out: number }[] = [];
+  for (let i = 0; i < rim.length; i++) { const a = rim[i]!, b = rim[(i + 1) % rim.length]!, l = far(a, b), n = Math.max(1, Math.floor(l / 4)); for (let k = 0; k < n; k++) for (const out of [8.5, 13, 19, 25, 33]) { const m = mix(a, b, (k + 0.5) / n); for (const s of [1, -1]) { const p = { x: m.x + ((b.z - a.z) / l) * out * s, z: m.z - ((b.x - a.x) / l) * out * s }; if (!within(rim, p.x, p.z)) spots.push({ p, yaw: Math.atan2(((b.z - a.z) / l) * s, (-(b.x - a.x) / l) * s), out }); } } }
+  for (const kind of wanted) {
+    if (!OUT.has(kind)) continue; const s = kind === 'field' ? 1.25 : 1, h = halvesOf(kind, s); let best: { p: Pt; yaw: number } | null = null, worst = Infinity;
+    for (const q of spots) {
+      const box: Rect = { ...q.p, yaw: q.yaw, hx: h.hx, hz: h.hz }, near = placed.length ? Math.min(...placed.map((c) => far(c, q.p))) : 0, up = kind === 'windmill' ? -(land.height(q.p.x, q.p.z) - land.height(o.x, o.z)) * 3 : 0, score = q.out * 0.5 + (kind === 'windmill' ? 0 : near * 0.8) + up + r() * 5;
+      if (score >= worst || q.out < h.hz + 4) continue;
+      const hs = cornersOf(box).map((c) => (land.wet(c.x, c.z) || land.taken?.(c.x, c.z) || within(rim, c.x, c.z) ? 99 : land.height(c.x, c.z))), roll = Math.max(...hs) - Math.min(...hs);
+      if (Math.max(...hs) > 98 || roll > (kind === 'field' ? 3.2 : 2) || onRoad(q.p, Math.max(h.hx, h.hz) + 1.5) || !g.free(box, 0.5)) continue;
+      best = q; worst = score;
+    }
+    if (!best) { missing.push(kind); continue; }
+    g.put(kind, best.p.x, best.p.z, best.yaw + (kind === 'field' ? 0 : Math.PI), { s, seed: Math.floor(r() * 1e8), large: true, any: true }); placed.push({ ...best.p, yaw: best.yaw, ...h }); g.door(kind, { ...from({ ...best.p, yaw: best.yaw + Math.PI }, 0, h.hz + 1.3), yaw: best.yaw + Math.PI });
+  }
+}
+/** What belongs outside, among the fields. */
+const OUT: ReadonlySet<StructureKind> = new Set<StructureKind>(['field', 'windmill', 'haystack', 'scarecrow', 'burrow_hut', 'crypt']);
 
 const bare = (o: TownInput): MarketSpots => ({ wake: { x: o.x + 3, z: o.z, yaw: o.yaw }, stone: { x: o.x, z: o.z + 5, yaw: o.yaw }, chest: { x: o.x - 4, z: o.z, yaw: o.yaw } });
 const chestOf = (g: Ground, s: MarketSpots): Door | null => { const d = g.doors.get('storehouse'); return d ? { ...from(d, 1.9, -0.2), yaw: d.yaw } : g.doors.has('market') ? s.chest : null; };
@@ -53,7 +85,7 @@ function lastHouse(plots: readonly Plot[], s: Street, end: 0 | 1, o: TownInput):
 /** The houses an author has asked for by no other name than "cottage": the nearest there are. */
 function named(g: Ground, wanted: readonly StructureKind[], missing: string[]): void {
   for (const kind of HOMES) { const want = wanted.filter((k) => k === kind).length; for (let i = 0; i < want; i++) { const name = i === 0 ? kind : `${kind}#${i + 1}`; if (g.doors.has(name)) continue; const other = [...g.doors].filter(([n]) => ['cottage', 'townhouse', 'fine_house', 'longhouse'].includes(n.split('#')[0]!)), d = other[(i * 7 + 3) % Math.max(1, other.length)]; if (d) g.doors.set(name, d[1]); else missing.push(kind); } }
-  for (const k of wanted) if (!isPlaced(k) && !HOMES.has(k) && !ON_MARKET.has(k) && !g.doors.has(k)) missing.push(k);
+  for (const k of wanted) if (!isPlaced(k) && !HOMES.has(k) && !ON_MARKET.has(k) && !OUT.has(k) && !g.doors.has(k)) missing.push(k);
 }
 
 /** Lamps along the pavement, now on this side and now on the other, always the same way apart; benches against garden walls, a sign at the corner. */
@@ -75,11 +107,11 @@ const inTown = (g: Ground, x: number, z: number, _o: TownInput): boolean => g.st
 /** What is left between plots, streets and wall belongs to nobody, and so it grows: trees where there is room, bushes where there is less. */
 function fill(g: Ground, o: TownInput, net: Net, plots: readonly Plot[], rim: readonly Pt[] | null, r: () => number): void {
   if (o.stage < 3) return;
-  const inside = (p: Pt): boolean => (rim ? within(rim, p.x, p.z) && toRim(rim, p) < -2 : plots.some((q) => far(boxOfPlot(q), p) < 16)), size = plots.reduce((m, p) => Math.max(m, far(p, o) + p.d), 20) + 8, step = 4.1;
+  const inside = (p: Pt): boolean => (rim ? within(rim, p.x, p.z) && toRim(rim, p) < -2 : plots.some((q) => far(boxOfPlot(q), p) < 16)), size = plots.reduce((m, p) => Math.max(m, far(p, o) + p.d), 20) + 8, step = 4.6;
   for (let i = -Math.ceil(size / step); i <= size / step; i++) for (let k = -Math.ceil(size / step); k <= size / step; k++) {
     const p = { x: o.x + (i + (k % 2) * 0.5) * step + (r() - 0.5) * 1.8, z: o.z + k * step + (r() - 0.5) * 1.8 }, roll = r();
     if (!inside(p) || net.edge(p) < 0.9 || plots.some((q) => Math.abs(q.x - p.x) < 34 && Math.abs(q.z - p.z) < 34 && within(q.quad, p.x, p.z)) || g.land.wet(p.x, p.z)) continue;
-    if (g.room(p.x, p.z, 1.9)) { if (!g.tree(p.x, p.z, 'about', roll, 1.4)) continue; } else if (g.room(p.x, p.z, 0.8)) g.put(roll < 0.4 ? 'hedge' : roll < 0.75 ? 'flower_border' : 'log_pile', p.x, p.z, roll * 40, { s: 0.6 + roll * 0.4, seed: Math.floor(roll * 1e6), gap: 0.05 });
+    if (roll < 0.62 && g.room(p.x, p.z, 1.9)) { if (!g.tree(p.x, p.z, 'about', roll / 0.62, 1.4)) continue; } else if (g.room(p.x, p.z, 0.8)) g.put('garden_bush', p.x, p.z, roll * 40, { s: 0.8 + roll * 0.5, seed: Math.floor(roll * 1e6), gap: 0.05 });
   }
 }
 export { evenly };
