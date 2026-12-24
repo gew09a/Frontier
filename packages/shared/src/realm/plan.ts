@@ -159,7 +159,8 @@ function settle(book: RegionContent): RegionPlan {
     } else clear(plan.square.x, plan.square.z, h.kind === 'town' || h.kind === 'city' ? plan.r + 3 : 14, plan.r + 12);
     for (const s of plan.structures) { const f = sizeOf(s.kind, s.s); clearings.push({ x: s.x, z: s.z, r: Math.hypot(f.hx, f.hz) + 2 }); }
     if (plan.doors.size === 0) complain(`hub "${name}": nothing could be built there`);
-    for (const want of new Set(h.build)) { const [kind, n = '1'] = want.split('*'), have = plan.structures.filter((s) => s.kind === kind).length; if (have < Number(n)) complain(`hub "${name}": room for ${have} of ${n} ${kind}`); }
+    if (plan.town) for (const k of townOf(plan)!.missing) complain(`hub "${name}": no room for ${k}`);
+    else for (const want of new Set(h.build)) { const [kind, n = '1'] = want.split('*'), have = plan.structures.filter((s) => s.kind === kind).length; if (have < Number(n)) complain(`hub "${name}": room for ${have} of ${n} ${kind}`); }
   }
   for (const [name, a] of Object.entries(draft.areas)) { const id: RealmId = `${region}:${name}`; places.set(id, { row: book.places[id]!, outline: outlineOf(id, find.find(a.at), a.r, a), hub: null }); }
 

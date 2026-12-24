@@ -10,7 +10,7 @@ import { dist } from '../noise.ts';
  * It asks its country three things (`CompanyLand`), so any land can have one. The models are the caller's: one
  * BatchedMesh with everything small in it, one draw call.
  */
-export type Species = 'rabbit' | 'squirrel' | 'frog' | 'deer' | 'sparrow' | 'jay' | 'crow' | 'pigeon' | 'gull' | 'hen';
+export type Species = 'rabbit' | 'squirrel' | 'frog' | 'deer' | 'sparrow' | 'jay' | 'crow' | 'pigeon' | 'gull' | 'hen' | 'goose' | 'cow';
 export interface CompanyLand {
   height(x: number, z: number): number;
   /** Who might be met here, the likeliest first; empty where nothing small dares to be. */
@@ -29,6 +29,9 @@ export const SPECIES: Readonly<Record<Species, Kind>> = {
   crow: { n: 5, still: 'crow', low: 'crow', moving: 'crowFly', size: 1.55, spread: 3, shy: 8, pace: 8.5, bound: 0, hop: 0, flies: true },
   pigeon: { n: 5, still: 'pigeon', low: 'pigeon', moving: 'pigeonFly', size: 1.5, spread: 2, shy: 5, pace: 8.5, bound: 0, hop: 0, flies: true },
   gull: { n: 4, still: 'gull', low: 'gull', moving: 'gullFly', size: 1.45, spread: 3, shy: 7, pace: 9, bound: 0, hop: 0, flies: true },
+  goose: { n: 5, still: 'goose', low: 'gooseGraze', moving: 'goose', size: 1.1, spread: 2.6, shy: 2.4, pace: 3.4, bound: 11, hop: 0.05 },
+  // She has seen people before, and goes on chewing.
+  cow: { n: 2, still: 'cow', low: 'cowGraze', moving: 'cow', size: 1, spread: 5, shy: 1.4, pace: 2.6, bound: 5, hop: 0.03 },
   hen: { n: 4, still: 'hen', low: 'henPeck', moving: 'hen', size: 1.25, spread: 2, shy: 2.2, pace: 3, bound: 12, hop: 0.06 },
 };
 /** Groups, and the most there are of one: six times six bodies to move, and seldom more than twenty of them there. */
