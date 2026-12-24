@@ -593,7 +593,7 @@ tale('book', 10, 'Once Round: The Last Page', 'alda', {
   wait: 'He\'ll be by the fountain, counting something.',
   done: 'Then I\'ll keep it for him, until he\'s bigger than the book.\n\nYou\'re on the other page now, with the ones who did dragons. You\'re the only one on it who walked.',
   cheers: 'They were my grandmother\'s! She went round twice! She\'d forgotten her hat!',
-  goals: [{ t: 'talk', who: 'pip', label: 'Show Pip the last page', says: 'He turns every one of them over. He does Odo\'s O in the air with his finger. He smells the thumb.\n\n"What\'s on this one?"\n\nNothing, yet.\n\n"Then that\'s mine," he says.' }, { t: 'talk', label: 'Bring the book back to Alda' }], pay: { gear: { slot: 'feet', ilvl: 12, rarity: 'epic' } },
+  goals: [{ t: 'talk', who: 'pip', label: 'Show Pip the last page', says: 'He turns every one of them over. He does Odo\'s O in the air with his finger. He smells the thumb.\n\n"What\'s on this one?"\n\nNothing, yet.\n\n"Then that\'s mine," he says.' }, { t: 'talk', label: 'Bring the book back to Alda' }], pay: { named: { warrior: 'twice_round_mail', mage: 'twice_round_cloth', ranger: 'twice_round_leather' } },
 });
 tale('road', 10, 'The Dawnhold Road', 'alda', {
   weight: 0.8, minLevel: 10, after: ['barrows'], ender: 'bram',

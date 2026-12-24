@@ -9,6 +9,7 @@ import type { FindId } from '../finds/types.ts';
 import type { At } from './draft.ts';
 import type { HoldId } from '../war/types.ts';
 import type { RealmId, TaleId } from './ids.ts';
+import { makeUnique } from '../items/index.ts';
 import { giftsFor, type GearPay } from './rewards.ts';
 
 /**
@@ -67,7 +68,7 @@ export interface TaleDef {
   ends?: Readonly<Record<string, { done: string; cheers?: string }>>;
   goals: readonly TaleGoal[];
   /** `gear`: one place on the body, `choice`: several. Either way one thing is chosen; see taleGifts. */
-  rewards: { xp: number; coins: number; /** The first thing one's trainer teaches, for nothing. */ lesson?: true; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[] };
+  rewards: { xp: number; coins: number; /** The first thing one's trainer teaches, for nothing. */ lesson?: true; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[]; /** Something there is only one of, by class (items/uniques): instead of the others. */ named?: Readonly<Record<ClassId, string>> };
   /** Better not alone, or a level or two later. */
   hard?: boolean;
   /** Which page this is of the book one carries round the bounds of Briarvale: from one place to the next. */
@@ -118,9 +119,9 @@ export const goalOpen = (t: TaleDef, parts: readonly number[], i: number): boole
  * before anybody says yes. The `uid` only says which it is; the real thing gets one of its own.
  */
 export function taleGifts(t: TaleDef, c: ClassId): readonly ItemInstance[] {
-  const key = `${t.id}:${c}`, { gear, choice } = t.rewards;
+  const key = `${t.id}:${c}`, { gear, choice, named } = t.rewards;
   let gifts = known.get(key);
-  if (!gifts) known.set(key, gifts = choice?.length ? giftsFor(choice, c, t.id) : gear ? giftsFor(gear, c, t.id) : []);
+  if (!gifts) known.set(key, gifts = named ? [makeUnique(named[c], t.id)] : choice?.length ? giftsFor(choice, c, t.id) : gear ? giftsFor(gear, c, t.id) : []);
   return gifts;
 }
 const known = new Map<string, readonly ItemInstance[]>();

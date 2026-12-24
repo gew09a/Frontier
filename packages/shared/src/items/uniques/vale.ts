@@ -1,6 +1,6 @@
 import { suit, unique } from './make.ts';
 
-/** Briarvale, levels 1 to 8: what people with names have on them. */
+/** Briarvale, levels 1 to 10: what people with names have on them. */
 export const VALE_SUITS = [
   suit({
     id: 'broodsilk', name: 'Broodsilk', armor: 'cloth', ilvl: 8, rarity: 'rare', profile: 'whetstone', look: 'broodsilk/bone', text: 'It weighs nothing and it does not tear. Nobody in Larkwell will hem it.',
@@ -67,4 +67,8 @@ export const VALE_UNIQUES = [
   unique('gravecloth', 'Gravecloth', 'cloak', 'rare', 10, 'vigil', 'Keep it out of the rain. It remembers earth.', 'mantled/bone'),
   unique('pallbearer', 'Pallbearer\'s Gloves', 'leather_hands', 'rare', 10, 'quarry', 'Black, and polished on the inside of the fingers.', 'scout/soot'),
   unique('mourner_mantle', 'Mourner\'s Mantle', 'cloth_shoulders', 'rare', 10, 'lantern', 'Hired by the hour. The last hour was a long one.', 'vestment/bone'),
+  // For whoever has been once round (data/tales.ts, the last page). They have, twice.
+  unique('twice_round_cloth', 'Twice Round', 'cloth_feet', 'epic', 12, 'whetstone', 'Somebody has written L and R in them. Both wrong.', 'wayfarer/moss'),
+  unique('twice_round_leather', 'Twice Round', 'leather_feet', 'epic', 12, 'westwind', 'Somebody has written L and R in them. Both wrong.', 'trapper/dun'),
+  unique('twice_round_mail', 'Twice Round', 'mail_feet', 'epic', 12, 'anvil', 'Somebody has written L and R in them. Both wrong.', 'footman/rust'),
 ];
