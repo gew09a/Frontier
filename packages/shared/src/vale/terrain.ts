@@ -29,7 +29,7 @@ export const AREAS: Readonly<Record<AreaId, AreaDef>> = {
   southwood: area('southwood', 'The Southwood', 148, 232, 94, [4, 5], 'Old oaks and no birdsong, and one tree older than the vale. Wolves hunt under them, bears further in.'),
   stillmere: area('stillmere', 'Stillmere', 204, 54, 72, [5, 6], 'A fishing village with its feet in a cold lake, and an empty dock. Boglings sit along the shore at dusk.'),
   crossways: area('crossways', 'The Old North Road', 2, -4, 66, [6, 6], 'There was a village here until the spring. Burnt houses on both sides, and wolves that have learned to wait.'),
-  candlepit: area('candlepit', 'Candlepit Quarry', -220, 42, 80, [6, 8], 'Forty men went down. There are lights in the tunnels, and they aren\'t miners.'),
+  candlepit: area('candlepit', 'Candlepit Quarry', -220, 42, 80, [6, 7], 'Forty men went down. There are lights in the tunnels, and they aren\'t miners.'),
   webwood: area('webwood', 'The Webwood', -184, -122, 96, [7, 8], 'Dark pines strung with silk, things hanging in it, and four houses that nobody lives in any more.'),
   northwatch: area('northwatch', 'Northwatch Camp', 14, -98, 40, null, 'What\'s left of the town watch holds the road here.'),
   redsash: area('redsash', 'Redsash Hold', 94, -174, 78, [8, 9], 'Deserters in an old border fort, wearing what they took from the dead.'),

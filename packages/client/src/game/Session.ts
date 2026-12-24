@@ -226,7 +226,7 @@ export function createSession(d: SessionDeps): Session {
       case 'world': onNodes(m); break;
       case 'quests': state.setQuests(m); bus.emit({ e: 'local:quests' }); break;
       case 'bank': state.bank = m.items ? { items: m.items, size: m.size } : null; bus.emit({ e: 'local:bank' }); break;
-      case 'talk': bus.emit({ e: 'local:talk', npc: m.npc, who: m.who, text: m.text, tales: m.tales, services: m.services, ...(m.answers ? { answers: m.answers } : {}) }); break;
+      case 'talk': bus.emit({ e: 'local:talk', npc: m.npc, who: m.who, text: m.text, ...(m.said ? { said: true as const } : {}), tales: m.tales, services: m.services, ...(m.answers ? { answers: m.answers } : {}) }); break;
       case 'tales':
         state.tales = { log: m.log, done: new Set(m.done), ...(m.resting ? { resting: Object.fromEntries(Object.entries(m.resting).map(([id, s]) => [id, performance.now() + s * 1000])) } : {}) };
         bus.emit({ e: 'local:tales' });

@@ -215,14 +215,19 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       while (p.hp < p.stats.maxHp * RESTED && (p.state as string) !== 'dead') { if (attackers().length > 0) { yield* fight(null); return; } yield 'rest'; }
     }
   }
+  /** Where he has stood for how long, in the middle of a fight. */
+  let stood: Spot = { x: 0, z: 0 }, stoodAt = 0;
   /** No way to him that one can see, and when that was. */
   const noWay = new WeakMap<EnemyEntity, number>();
   function* approach(e: EnemyEntity, reach: number): Step {
     // With somebody else on one's heels nobody works out a route, nor again and again where there is none: one step towards him, and look again.
-    if (attackers().some((o) => o !== e) || a.now - (noWay.get(e) ?? -Infinity) < 3000) { s.input.yaw = Math.atan2(e.move.x - p.move.x, e.move.z - p.move.z); s.walkTo(e.move.x, e.move.z); yield 'walk'; return; }
+    if (dist(p.move, stood) > 0.8) { stood = { x: p.move.x, z: p.move.z }; stoodAt = a.now; }
+    // Unless there is something between us: then he goes round it, whoever is shooting.
+    const blocked = a.now - stoodAt > 1200;
+    if ((!blocked && attackers().some((o) => o !== e)) || a.now - (noWay.get(e) ?? -Infinity) < 3000) { s.input.yaw = Math.atan2(e.move.x - p.move.x, e.move.z - p.move.z); s.walkTo(e.move.x, e.move.z); yield 'walk'; return; }
     const from = a.now; let path = ways.find(p.move, e.move, reach), planned = a.now, was = { x: p.move.x, z: p.move.z }, wasAt = a.now, against = 0;
     while (e.state !== 'dead' && far(e) > reach && a.now - from < 20_000 && p.state !== 'dead') {
-      if (attackers().some((o) => o !== e)) return;
+      if (!blocked && attackers().some((o) => o !== e)) return;
       if (a.now - wasAt > 1000) { if (dist(was, p.move) < 1 && path?.[0]) { const n = path[0], d = dist(n, p.move) || 1; log(`${clock(now())}  something in the way at ${p.move.x.toFixed(1)}, ${p.move.z.toFixed(1)} towards ${n.x.toFixed(1)}, ${n.z.toFixed(1)}`); ways.shut({ x: p.move.x + ((n.x - p.move.x) / d) * 1.4, z: p.move.z + ((n.z - p.move.z) / d) * 1.4 }); planned = 0; if (++against > 5) { never.add(e); s.halt(); return; } } was = { x: p.move.x, z: p.move.z }; wasAt = a.now; }
       if (a.now - planned > 1500) { path = ways.find(p.move, e.move, reach); planned = a.now; }
       if (!path) { noWay.set(e, a.now); return; }

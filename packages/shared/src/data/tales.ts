@@ -177,7 +177,7 @@ tale('roll', 7, 'A Line in Their Book', 'alda', {
 });
 
 // ── The Southwood ───────────────────────────────────────────────────────────────
-tale('trapper', 3, 'Once Round: The Southwood', 'dilys', {
+tale('trapper', 4, 'Once Round: The Southwood', 'dilys', {
   page: 3, weight: 0.6, minLevel: 2, after: ['bees', 'windfalls'], ender: 'jory',
   text: 'Jory Wick\'s next, dear. He comes by every fourth day for his cider, and it\'s been nine. He\'s missed two weddings, but he\'s never missed his cider.\n\nTake him a jug, and the book.',
   calls: 'Along the cart track, and into the trees! If you don\'t find him, drink it yourself!',
@@ -259,7 +259,7 @@ tale('nets', 5, 'Cut Loose', 'hesk', {
     { t: 'talk', who: 'boot', stage: 1, label: 'Look into the heavy one', says: 'It isn\'t him. It\'s one of them, a small one, holding on to a boot with both arms.\n\nIt looks at your knife, and then it shuts its eyes.' },
     { t: 'talk', who: 'boot', stage: 2, or: 'boot', mark: 'loose', label: 'Cut it loose', say: 'Hold still. This is the sharp side.', says: 'There are others coming along the shore. They can see the knife. They can\'t see what it\'s for.' },
     { t: 'talk', who: 'boot', stage: 2, or: 'boot', mark: 'sack', label: 'Take it to Hesk as it is', say: 'Hesk will want to see you.', says: 'It doesn\'t struggle. It only moves the boot round to the side where you aren\'t.' },
-    { t: 'defend', thing: 'heavy_net', stage: 3, given: 'loose', waves: [['bogling'], ['bogling', 'bogling_caller']], level: 5, label: 'Cut him out, whoever comes', area: 'farshore' },
+    { t: 'defend', thing: 'heavy_net', stage: 3, given: 'loose', waves: [['bogling'], ['bogling_caller'], ['bogling']], level: 5, label: 'Cut him out, whoever comes', area: 'farshore' },
   ],
   ends: {
     loose: { done: 'It came up by the dock, and put down a boot, and went and sat at the end.\n\nI greased that boot. So somebody was with him. I\'d only ever thought of him down there by himself.', cheers: 'It\'s picked up a net! Not like THAT! Give it here!' },
@@ -338,7 +338,7 @@ tale('wicks', 7, 'What They Burn', 'dunn', {
   cheers: 'I\'d thought it was bad luck, that\'s all.',
   goals: [{ t: 'collect', from: ['spinner'], chance: 0.55, count: 5, label: 'Hanks of silk', area: 'webwood' }], pay: { gear: { slot: 'neck', ilvl: 8, rarity: 'uncommon' } },
 });
-tale('tallowick', 8, 'Lord of Candles', 'dunn', {
+tale('tallowick', 7, 'Lord of Candles', 'dunn', {
   weight: 1.6, hard: true, after: ['burrowkin', 'powder'],
   text: 'They crowned one. Tallowick. He wears the candles on his head, lit, the wax run down over his eyes so long ago that he\'s stopped needing them.',
   calls: 'If one of my lads calls from behind him, it isn\'t one of my lads!',
@@ -431,7 +431,7 @@ tale('signal', 8, 'One Puff for a Man', 'vane', {
     { t: 'talk', who: 'nat', label: 'Find whoever makes the smoke', says: 'Look at that one. Round as a plate! Thirty years I did chimneys, and nobody ever looked up.\n\nOne for a man, two for two. I never asked what for. What IS it for?' },
     { t: 'talk', who: 'nat', stage: 1, or: 'nat', mark: 'out', label: 'Tell him, and put it out', say: 'It\'s for shooting them. Eleven, so far.', says: 'I did eleven. They were good ones, too.\n\nKick it out. They\'ll all come up to see why. I\'ll stand in the way, I\'m wide enough.' },
     { t: 'talk', who: 'nat', stage: 1, or: 'nat', mark: 'forty', label: 'Tell him, and ask for forty', say: 'It\'s for shooting them. Could you do me forty?', says: 'Shooting them.\n\nForty. That\'s never been done. I\'d want damp bracken, there\'s some down behind the rocks. And stand well back. It\'s going to be beautiful.' },
-    { t: 'defend', thing: 'signal_fire', stage: 2, given: 'out', waves: [['levyman', 'levy_bow'], ['levyman', 'levy_bow', 'levyman']], level: 8, label: 'The fire kept out', area: 'lookout' },
+    { t: 'defend', thing: 'signal_fire', stage: 2, given: 'out', waves: [['levyman'], ['levy_bow'], ['levyman']], level: 8, label: 'The fire kept out', area: 'lookout' },
     { t: 'use', thing: 'damp_bracken', stage: 2, given: 'forty', count: 3, label: 'Damp bracken for the fire', area: 'lookout' },
   ],
   ends: {
@@ -491,7 +491,7 @@ tale('levy', 8, 'Four-One-One', 'luddock', {
   wait: 'Are we going now? Do I march, or do I just walk? I don\'t mind which. I\'d only like to know.',
   done: 'He saluted me. My lads were going to hang him, up until about supper. Then he told them how he\'d held the lamp, and after a bit somebody gave him a blanket.',
   cheers: 'I don\'t suppose there\'s one of us who hasn\'t held a lamp.',
-  goals: [{ t: 'escort', who: 'luddock', to: 'northwatch', waves: [['levyman', 'levyman'], ['levyman', 'levy_bow'], ['levyman', 'levyman', 'levy_bow']], level: 8, label: 'Luddock brought to Northwatch', says: 'That\'s a gate. That\'s a real gate, with people inside. Luddock, Third Levy, sir. Formerly. I\'ve come to be shouted at.' }], pay: { gear: { slot: 'hands', ilvl: 10, rarity: 'uncommon' } },
+  goals: [{ t: 'escort', who: 'luddock', to: 'northwatch', waves: [['levyman'], ['levyman', 'levy_bow'], ['levyman', 'levyman']], level: 8, label: 'Luddock brought to Northwatch', says: 'That\'s a gate. That\'s a real gate, with people inside. Luddock, Third Levy, sir. Formerly. I\'ve come to be shouted at.' }], pay: { gear: { slot: 'hands', ilvl: 10, rarity: 'uncommon' } },
 });
 tale('orders', 9, 'Somebody Pays Them', 'vane', {
   after: ['sashes'], ender: 'hobb',
@@ -503,7 +503,7 @@ tale('orders', 9, 'Somebody Pays Them', 'vane', {
     { t: 'talk', who: 'wilf', label: 'Find who carries the money', says: 'Wilf Halfpenny! That\'s the bag, and that\'s the letter. I can\'t read. What\'s it say?\n\n"Let no priest pass north."\n\nOh. But Cassian comes by here of an evening. He gives me half his bread.' },
     { t: 'talk', who: 'wilf', stage: 1, or: 'wilf', mark: 'bag', label: 'Stop the money', say: 'Then this is as far as it goes. Sit on the bag.', says: 'I\'m good at sitting. Only they can see the road from up there. And it\'s pay day.' },
     { t: 'talk', who: 'wilf', stage: 1, or: 'wilf', mark: 'on', label: 'Send him on, to count them', say: 'Carry on, as if you\'d never met me. And count them for us.', says: 'I can count! Nobody\'s ever asked.\n\nOnly there\'s some up there who look at everybody twice. If they saw my lips move.' },
-    { t: 'defend', thing: 'pay_bag', stage: 2, given: 'bag', waves: [['poacher'], ['cutthroat', 'poacher']], level: 9, label: 'Nobody gets paid', area: 'redsash' },
+    { t: 'defend', thing: 'pay_bag', stage: 2, given: 'bag', waves: [['poacher'], ['cutthroat'], ['poacher']], level: 8, label: 'Nobody gets paid', area: 'redsash' },
     { t: 'kill', stage: 2, given: 'on', enemies: ['cutthroat', 'poacher'], count: 3, label: 'Those who look at everybody twice', area: 'redsash' },
   ],
   ends: {
@@ -551,7 +551,7 @@ tale('bones', 9, 'Lie Down Again', 'cassian', {
     { t: 'talk', who: 'cook', stage: 1, label: 'Find out what calls them', says: 'He\'s scraping round a pot with nothing in it.\n\n"Two hundred years I\'ve kept it warm," he says. "I hear them get up. And then nobody comes."' },
     { t: 'talk', who: 'cook', stage: 2, or: 'cook', mark: 'supper', label: 'Say that supper is ready', say: 'It\'s ready. Call them in.', says: 'He looks into the pot for a long time. "It is," he says.\n\n"You\'d better do the banging. And mind the captains, they never did let anybody eat."' },
     { t: 'talk', who: 'cook', stage: 2, or: 'cook', mark: 'ladle', label: 'Tell him that he can stop', say: 'You can put the ladle down. The harvest\'s in.', says: '"Nobody told the kitchen," he says.\n\nHe holds the ladle out to you, handle first. Then he looks for somewhere to lie down that isn\'t in anybody\'s way.' },
-    { t: 'defend', thing: 'supper_pot', stage: 3, given: 'supper', waves: [['wight'], ['skeleton', 'wight'], ['wight', 'wight']], level: 9, label: 'Bang on the pot, and keep the captains off', area: 'barrowfield' },
+    { t: 'defend', thing: 'supper_pot', stage: 3, given: 'supper', waves: [['wight'], ['skeleton'], ['wight'], ['skeleton']], level: 9, label: 'Bang on the pot, and keep the captains off', area: 'barrowfield' },
     { t: 'kill', stage: 3, given: 'ladle', enemies: ['skeleton', 'wight', 'barrow_guard'], count: 5, label: 'Those still waiting, laid down', area: 'barrowfield' },
   ],
   ends: {

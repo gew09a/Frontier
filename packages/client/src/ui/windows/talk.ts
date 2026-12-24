@@ -229,7 +229,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     if (again && waiting) { answered(); return; }
     const all = rows();
     hallBehind = hasHall(all);
-    if (!again) { waiting = null; open = firstPage(all); shownPage = ''; chosen = favourite(all); ui.windows.toggle('talk', true); }
+    if (!again) { waiting = null; open = ev.said ? null : firstPage(all); shownPage = ''; chosen = favourite(all); ui.windows.toggle('talk', true); }
     draw();
   });
   ui.on('local:tales', () => { if (state.tales.log.some((t) => t.status === 'ready' && (TALES[t.id]?.rewards.gear ?? TALES[t.id]?.rewards.choice))) figure.soon(); logIsNewer = true; if (waiting?.id) waiting.heard = true; else if (win.open) draw(); });

@@ -49,7 +49,7 @@ export function talkTo(zone: Zone, p: PlayerEntity, e: NpcEntity, reply?: string
   if (!d.board) e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z);
   const said = reply ?? creditTalk(p, d.id) ?? bringWord(zone, p, d.id), wrongTrainer = d.trainer && !teaches(d, p.classId), text = said ?? (wrongTrainer ? `I teach ${d.trainer}s, and you are none. But stay, if you like. ${d.lines[0]}` : smallTalk(p, d, zone.now));
   const answers = answersTo(p, d.id);
-  p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, tales: talesAt(p, d.id), services: servicesOf(zone, p, d), ...(answers.length ? { answers } : {}) });
+  p.outbox.push({ t: 'talk', npc: e.id, who: d.id, text, ...(said ? { said: true } : {}), tales: talesAt(p, d.id), services: servicesOf(zone, p, d), ...(answers.length ? { answers } : {}) });
 }
 
 export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'abandon' | 'turnin', id: string, rewardChoice = 0): void {
