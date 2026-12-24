@@ -44,7 +44,7 @@ export function cliff(v: number, d: Detail): Prop {
 export function mineEntrance(_v: number, d: Detail): Prop {
   const r = mulberry32(88), out: Prop = [];
   // The rock stands to both sides, and a lintel of it lies across.
-  const face: Poly[] = [bluff(r, [-2.55, 0, -0.75], 1.35, 1.4, 4.6, 2.5, d, 0.85), bluff(r, [2.55, 0, -0.7], 1.3, 1.35, 4.2, 2.5, d, 0.85), bluff(r, [0.1, 3.45, -0.95], 3.3, 1.25, 2.1, 0.25, d, 0.7)];
+  const face: Poly[] = [bluff(r, [-2.4, 0, -0.75], 1.12, 1.35, 4.6, 2.5, d, 0.85), bluff(r, [2.4, 0, -0.7], 1.1, 1.3, 4.2, 2.5, d, 0.85), bluff(r, [0.1, 3.45, -0.95], 3.3, 1.25, 2.1, 0.25, d, 0.7)];
   out.push(part(join(...face), chalk(5)), part(xf(block(3.2, 3.2, 0.5, { y0: -0.2 }), { p: [0, 0, 0.1] }), { c: '#0d0b0b', v: 0, top: 0, surf: 'none' }));
   out.push(part(join(...[-1, 1].map((s) => tube([[s * 1.75, -0.4, 0.95], [s * 1.62, 1.6, 0.9], [s * 1.5, 3.2, 0.82]], [0.23, 0.2, 0.19], d ? 5 : 8)), xf(loft([{ y: -2.15, r: 0.22 }, { y: 2.15, r: 0.2 }], { n: d ? 5 : 8 }), { r: [0, 0, Math.PI / 2 + 0.03], p: [0, 3.3, 0.85] }), ...[-1, 1].map((s) => tube([[s * 1.6, 2.35, 0.9], [s * 0.85, 3.2, 0.86]], [0.12, 0.11], 5))), { ...timber, surf: 'bark' }));
   if (d) return out;

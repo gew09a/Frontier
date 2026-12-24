@@ -79,7 +79,8 @@ describe('the building kit', () => {
     for (const [k, least] of [['oak', 5], ['beech', 5.5], ['fir', 5], ['birch', 6], ['snag', 5], ['willow', 3.5]] as const) for (let v = 0; v < KIT[k].variants; v++) {
       const g = propGeometry(KIT[k].build(v, 0)), p = g.getAttribute('position');
       let y = Infinity;
-      for (let i = 0; i < p.count; i++) if (Math.hypot(p.getX(i), p.getZ(i)) > 2.2 && p.getY(i) > 0.6) y = Math.min(y, p.getY(i) * low);
+      // What is lower than a man's chest is roots, earth and grass at its foot.
+      for (let i = 0; i < p.count; i++) if (Math.hypot(p.getX(i), p.getZ(i)) > 2.2 && p.getY(i) > 1.4) y = Math.min(y, p.getY(i) * low);
       expect(y, `${k}:${v}`).toBeGreaterThan(least);
     }
   });

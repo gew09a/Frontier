@@ -79,7 +79,7 @@ export function standing(g: THREE.BufferGeometry, lie?: { gx: number; gz: number
   const of = (n: string): Float32Array => g.getAttribute(n).array as Float32Array, pos = of('position'), nor = of('normal'), f3 = of('aFx'), n = pos.length / 3, fx = new Float32Array(n * 4), state = new Float32Array(16);
   for (let i = 0; i < n; i++) { fx[i * 4] = f3[i * 3]!; fx[i * 4 + 2] = 1; }
   state[13] = 1;
-  if (lie) for (let i = 0; i < n; i++) { const k = f3[i * 3 + 2]!, rise = (pos[i * 3]! * lie.gx + pos[i * 3 + 2]! * lie.gz) * k; pos[i * 3 + 1]! += rise; nor[i * 3]! -= lie.gx * k * nor[i * 3 + 1]!; nor[i * 3 + 2]! -= lie.gz * k * nor[i * 3 + 1]!; }
+  if (lie) for (let i = 0; i < n; i++) { const k = Math.min(1, f3[i * 3 + 2]!), rise = (pos[i * 3]! * lie.gx + pos[i * 3 + 2]! * lie.gz) * k; pos[i * 3 + 1]! += rise; nor[i * 3]! -= lie.gx * k * nor[i * 3 + 1]!; nor[i * 3 + 2]! -= lie.gz * k * nor[i * 3 + 1]!; }
   const what = g.getAttribute('aTexN').array, is = new Uint8Array(n); for (let i = 0; i < n; i++) is[i] = what[i * 4 + 3]! >= CARD_LAYER ? 1 : 0;
   return { card: { uv: of('aTex'), is }, pos, nor, smo: nor, col: of('color'), fx, idx: g.index!.array, state };
 }
