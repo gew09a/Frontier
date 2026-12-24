@@ -1,7 +1,7 @@
 import { region } from '../../author.ts';
 import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
-import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, TRACKS, WILD } from './places.ts';
 import { BURNING } from './tales/burning.ts';
 import { KEEP } from './tales/keep.ts';
 import { MUD } from './tales/mud.ts';
@@ -19,6 +19,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  * mouths, and since then somebody has had to hold them, and to keep what comes. NOTES.md has the whole of it.
  */
 export const SALLOWFEN = region({
-  id: 'sallowfen', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  id: 'sallowfen', hubs: HUBS, areas: AREAS, entry: ENTRY, lanes: TRACKS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
   tales: { ...KEEP, ...ROWS, ...PEAT, ...MUD, ...STILTS, ...WAITING, ...BURNING, ...TIDE }, tasks: TASKS,
 });

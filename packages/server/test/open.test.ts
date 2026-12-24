@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, CONTINENT, ENEMIES, ENTRY_NEAR_M, ENTRY_OFF_M, ENTRY_RING_M, FOOTPRINTS, OPEN_CAMPS, PEOPLE, TICK_MS, WADE, aggroReach, askedFor, collisionForZone, contRoadDistance, contSlope, depthAt, edgeAt, lengthOf, lowestOf, planOf, realmCell, resolveCollisions, toEntry, type RealmSpawn } from '@frontier/shared';
+import { BOOKS, CELL_M, CONTINENT, ENEMIES, ENTRY_NEAR_M, ENTRY_OFF_M, ENTRY_RING_M, FOOTPRINTS, OPEN_CAMPS, PEOPLE, PLAYER_SPEED, TICK_MS, aggroReach, askedFor, collisionForZone, contRoadDistance, contSlope, createMoveState, depthAt, edgeAt, lengthOf, lowestOf, planOf, realmCell, stepMovement, toEntry, type RealmSpawn } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { damage } from '../src/sim/combat/damage.ts';
@@ -63,22 +63,22 @@ describe('those who start nothing', () => {
     // Between two walls that touch there is sometimes no way out: that may happen once in a thousand.
     expect(stuck.length / n, stuck.slice(0, 5).join('; ')).toBeLessThan(0.001);
   });
-  it('stand neither on a cart track nor in wait beside it, and it is dry and free from one end to the other', () => {
-    const wrong: string[] = [], land = collisionForZone(CONTINENT); let n = 0;
+  it('stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other', () => {
+    const wrong: string[] = [], land = collisionForZone(CONTINENT); let n = 0, over = 0;
     for (const b of BOOKS) for (const lane of planOf(b.id)!.lanes) {
       expect(lengthOf(lane), b.id).toBeGreaterThan(100);
       const cells = new Set(lane.flatMap((q) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((k) => `${Math.floor(q.x / CELL_M) + i},${Math.floor(q.z / CELL_M) + k}`)))), here = [...cells].flatMap((c) => { const [cx, cz] = c.split(',').map(Number) as [number, number]; return realmCell(cx, cz).spawns; });
-      expect(lane.filter((q) => depthAt(q.x, q.z) > 0.1).length, `${b.id}: points under water`).toBeLessThan(4);
+      // Somebody walks it, with the feet of a player and nothing else.
+      const move = createMoveState(lane[0]!.x, lane[0]!.z, 0, land); let seq = 0;
       for (const q of lane) {
-        n++; const at = `${b.id} ${q.x.toFixed(0)}/${q.z.toFixed(0)}`, free = resolveCollisions(land, q.x, q.z, 0.4);
-        // A ford is part of a track, but one walks through it.
-        if (depthAt(q.x, q.z) > WADE * 0.8) wrong.push(`${at}: ${depthAt(q.x, q.z).toFixed(1)} m of water`);
-        if (contSlope(q.x, q.z, 3) > 0.75) wrong.push(`${at}: too steep`);
-        if (Math.hypot(free.x - q.x, free.z - q.z) > 0.3) wrong.push(`${at}: something stands on it`);
-        for (const s of here) { const d = Math.hypot(s.x - q.x, s.z - q.z); if (d < 5) wrong.push(`${at}: ${s.enemy} on it`); else if (d < 20 && !s.mild && !s.named) wrong.push(`${at}: ${s.enemy} attacks from ${d.toFixed(0)} m`); }
+        n++; const at = `${b.id} ${q.x.toFixed(0)}/${q.z.toFixed(0)}`, wet = land.water?.(q.x, q.z)?.depth ?? 0; if (depthAt(q.x, q.z) > 0.4 && wet === 0) over++;
+        if (wet > 0.4) wrong.push(`${at}: ${wet.toFixed(1)} m of water`);
+        for (const s of here) { const d = Math.hypot(s.x - q.x, s.z - q.z); if (d < 5 && !s.route) wrong.push(`${at}: ${s.enemy} on it`); else if (d < 20 && !s.mild && !s.named) wrong.push(`${at}: ${s.enemy} attacks from ${d.toFixed(0)} m`); }
+        let there = false; for (let i = 0; i < 90 && !there; i++) { const dx = q.x - move.x, dz = q.z - move.z, l = Math.hypot(dx, dz); there = l < 1.2; if (!there) stepMovement(move, { seq: seq++, mx: dx / l, mz: dz / l, yaw: 0, jump: false }, PLAYER_SPEED, land); }
+        if (!there) { wrong.push(`${at}: one does not get there, but stands at ${move.x.toFixed(0)}/${move.z.toFixed(0)}`); break; }
       }
     }
-    expect(n).toBeGreaterThan(50);
+    expect(n).toBeGreaterThan(50); expect(over, 'points on a bridge').toBeGreaterThan(2);
     expect(wrong).toEqual([]);
   }, 60_000);
   it('leave the places of a much weaker neighbour in peace', () => {

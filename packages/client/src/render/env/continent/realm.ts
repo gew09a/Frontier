@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, cellKey, cellOf, contHeight, figuresOnLand, homeOf, planOf, regionAt, townPieces, wonderFloors, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
+import { BOOKS, CELL_M, cellKey, cellOf, contHeight, figuresOnLand, homeOf, piecesOfSpan, planOf, regionAt, townPieces, wonderFloors, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { structureFeed, type Built } from './feed.ts';
 import { FIGURE_MOST, landUniforms } from './ground.ts';
 import { styleOf, type StyleId } from '../kit/city/culture.ts';
@@ -74,6 +74,7 @@ export function showRealm(): () => void {
     // A mark stands in a town: whoever stands in the middle of a maze is somebody else.
     for (const q of p.places.values()) for (const s of q.hub?.structures ?? []) if (s.kind === 'statue') marks.add(s);
     yards.push(...yardsOf(p), ...wonderFloors(p));
+    for (const s of p.spans.flatMap(piecesOfSpan)) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, region }; if (l) l.push(one); else cells.set(k, [one]); }
   }
   // One picture so far. Should there be two, the nearer one has to be chosen while one travels.
   const [picture] = figuresOnLand();
