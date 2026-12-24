@@ -41,6 +41,36 @@ Order: **land** commits the new sizes and outlines of all places first (within 4
 - Combat numbers of the classes stay as they are. Enemies up to 8 keep their strength; more of them may not mean more of them at once: packs of one to three, 14 m or more between packs that would come together.
 - Quest ids, person ids and find ids never change; saves hang on them.
 
+## Round three, all twenty-one again (2026-12-24, 05:45)
+
+Every place from the way in, from its middle and looking back, on `high` (63 pictures: /tmp/host-art/v/va.jpg to vf.jpg). Light 0.33 to 0.55 by day, brightest tenth 0.53 to 0.77, nothing under 0.18 by night (round two's pictures; the light has not been touched since).
+
+| Place | Round one | Two | Three | What has been done since, and what a harsh critic would still say |
+|---|---|---|---|---|
+| Fell's Hives | 3.9 | 6.7 | **8.2** | One comes in between beds of lavender and hives with black ribbons, the terraces straight ahead |
+| Sowhollow | 4.0 | 6.7 | **8.0** | The jaw of the old sow over the way in, the hollow behind it; the wheat ends before the gate. The burnt frame stands against a rock without much on it |
+| Highfold | 4.0 | 6.6 | **8.0** | Stone shepherds on either hand, the fold with its gate of rams' horns, mud where the flock went. Firs still take half the sky |
+| Cobb's Orchard | 4.6 | 6.7 | **8.0** | A real avenue, a ladder in the first tree, snow of petals. The yard behind the house is plain |
+| The Tithe Post | 4.7 | 7.3 | **8.1** | Board, hands on banners and three waiting carts before the fence; inside the best queue in the game |
+| The Paymaster's Camp | 4.7 | 6.9 | **8.0** | Stumps, a cut slope with revetments and banners; the counter between rails |
+| The Smoulder | 5.0 | 7.4 | **8.2** | The first clamp glows beside the way in |
+| Candlepit Quarry | 5.1 | 7.1 | **8.0** | Rails lead from the miners' row to the gate. On the ramp the ground is soft if one stands right on it |
+| The Webwood | 5.1 | 8.0 | **8.5** | Doors of silk one behind the other |
+| The Far Shore | 5.1 | 7.6 | **8.0** | The shore light shows the way; wrecks and boards under the cliff |
+| The Lookout | 5.1 | 7.0 | **8.0** | A felled wood with a statue in it, then the drill ground, the war table, the beacon with its wood |
+| Redsash Hold | 5.3 | 7.1 | **8.0** | The ground inside the gate is trodden, the mast stands in mud |
+| The Barrowfield | 6.0 | 7.7 | **8.5** | Old stones on both sides, mist between them, the angel behind |
+| Northwatch Camp | 6.1 | 6.9 | **8.1** | A cobbled yard with fire, kettle and map; banners on the slope below |
+| Stillmere | 6.6 | 7.9 | **8.4** | |
+| Goldmeadow Farms | 6.7 | 6.7 | **8.0** | A loaded harvest wagon and a hay roof give the big yard a size; earth between, not a plate |
+| Thornkeep | 7.0 | 7.0 | **8.2** | Broken stair, statues, braziers at the first bend; the inner yard is much cobble |
+| The Old North Road | 7.3 | 7.3 | **8.2** | Ash, a bridge, those who have come back to camp in what was theirs |
+| The Dawnhold Road | 7.3 | 7.3 | **8.3** | Poplars and a wall on the drop side, the gate at the end of the avenue |
+| The Southwood | 7.4 | 7.4 | **8.0** | Fern only where it is damp, bluebells and garlic, dead leaves elsewhere |
+| Larkwell | 8.1 | 8.1 | **8.3** | Those who fled have put up their tents before the north gate, beside their first graves |
+
+**What keeps the zone from a 9:** faces of rock are one kind of rock everywhere; the same three trees make the wood from Larkwell to the lake; nothing on the ground changes while one looks (tracks, puddles, leaves that blow).
+
 ## Round two, the same views again (2026-12-24, 03:35)
 
 Rebuilt from the ground: all fifteen places that had less than 7. Pictures on `high`: /tmp/host-art/v/d2a.jpg to d5a.jpg (noon), d4b.jpg and d4c.jpg (dusk). Six stand as they were in round one.
@@ -98,3 +128,28 @@ Every place on `high` at eye level, at noon and in the evening, from the way a p
 **In the whole zone:** (1) steep ground is dough: the ground picture is stretched down every slope of more than forty degrees, and nothing breaks the line of a cliff; (2) camps are lawns with things round the rim; (3) the same knee-high stone and the same fern lie on every ground at the same distance from each other; (4) the floor of the Webwood is white; (5) what people leave behind lies on grass, not on ground that has been used.
 
 **Order:** Fell's Hives, Sowhollow, Highfold, Cobb's Orchard, the Tithe Post; with them (1) and (4). Then the Paymaster's Camp, the Smoulder, Candlepit, the Webwood, the Far Shore. Then the Lookout, Redsash, the Barrowfield, Northwatch, Stillmere.
+
+# Hollowdown, looked at in the same way
+
+## Round one (2026-12-24, 05:00): fourteen places, 26 pictures
+
+The land is beautiful and every place is the same place. From the way in nothing says where one is: the same oaks and white thorns, the same lawn, and what a place is named after is as high as a knee or lies behind a hill. Grades as above, "now" after round two (05:35, wA.jpg, tA.jpg to tC.jpg).
+
+| Place | Before | What was wrong | Now | What stands there |
+|---|---|---|---|---|
+| The Long Hedges | 5.5 | Hedges a metre high, like worms on a field | **8.5** | A maze of clipped walls over four metres, an arch with a box for the penny, beasts of box along the way |
+| The Sheepwalks | 5.0 | A lawn with a few low walls | **7.6** | Open downs with single thorns, an arch of horns into the fold, straw ewes on poles, the hay roof one sees from everywhere |
+| The White Ewe | 5.0 | Nobody saw her (wilds has moved her) | **7.8** | An alley of straw ewes up to the altar, the ewe on the hill behind |
+| The Nine Aunts | 5.0 | Nine thin menhirs far off | **8.0** | Nine aunts of six to seven metres in shawls of lichen, three with a hat; an avenue and a gate of horns |
+| Wether Tor | 5.5 | Five loose boulders | **8.6** | Rock on rock to twenty metres, storm pines, a table for people of that size |
+| The Millrace | 6.5 | Mills, but no race | **8.2** | A wheel for every mill in the ditch between the walls, poplars |
+| The Osiers | 5.5 | Net racks and huts | **7.7** | Rods in shocks, baskets of every size, willows; a stack as high as a house |
+| Gallows Rise | 6.0 | A scaffold behind graves | **8.6** | Wheels on posts on either hand, the gallows for nine against a grey sky, benches |
+| The Barge Graves | 6.0 | Rowing boats, enlarged | **8.2** | Barges of thirteen metres: whole, broken, rolled over; treadwheel cranes; mist |
+| Pennyfield | 6.0 | Rows of graves | **8.2** | An avenue on cobbles to an open hand of stone, full of pennies |
+| The Old Bed | 5.5 | Battlements beside a ditch | **8.3** | A quay with rings, fenders and weed; ships lie on the grass between |
+| Abbey Water | 7.0 | Good, and dark | **8.7** | Tall beeches, beams of light through the rose, flagstones in the nave |
+| The Home Farms | 6.5 | Farmhouses like all others | **8.0** | Hay roofs, the last wagon with its wreath, a trodden yard |
+| The Prize Field | 5.5 | A fence in a ring | **8.0** | Two stands under striped cloth, rosettes as large as cartwheels |
+
+**How:** `shared/realm/wonders.ts` (what stands there, what the plan's pieces turn into, what is underfoot), `shared/realm/woods.ts` (what the wood is made of), `kit/downs.ts` (21 models), `continent/moods.ts` (`PLACE_MOODS`: the light). All of it is worked out when the land is there, on both sides alike; nothing is baked. A test (`server/test/wonders.test.ts`) walks from every gate to the middle and looks that nobody stands in anything.
