@@ -25,13 +25,20 @@ const gallery = (u: number, v: number): number | null => {
   if (u > -11.5 && u < -3.3 && v > 2.4 && v < 6.5) return 4;
   return u > -11.4 && u < -9.45 && v > -4.3 && v <= 2.4 ? Math.max(0, Math.min(4, ((v + 4.2) / 6.6) * 4)) : null;
 };
-const DECKS: Readonly<Partial<Record<StructureKind, { reach: number; at(u: number, v: number): number | null }>>> = {
-  stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) },
+/** The stair inside the Redsash's tower, in units of the model (the tower stands at 1.4): round the wall from beside the door, and a landing where the wall is gone. */
+export const RED_STAIR = { from: 0.75, to: 4.2, end: 5.5, top: 5.4 } as const;
+const RED = 1.4;
+const redStair = (u: number, v: number): number | null => {
+  const q = Math.hypot(u, v) / RED, a = (Math.atan2(u, v) + Math.PI * 2) % (Math.PI * 2), f = RED_STAIR; if (q < 1.88 || q > 3.5 || a < f.from || a > f.end) return null;
+  return Math.min(1, (a - f.from) / (f.to - f.from)) * f.top * RED;
+};
+const DECKS: Readonly<Partial<Record<StructureKind, { reach: number; /** Only one of this size has it. */ size?: number; at(u: number, v: number): number | null }>>> = {
+  broken_tower: { reach: 5, size: RED, at: redStair }, stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) },
 };
 export interface Deck { x: number; z: number; reach: number; /** Height over its own base at a point of the map, null beside it. */ over(x: number, z: number): number | null }
 let decks: Deck[] | null = null;
 export const valeDecks = (): readonly Deck[] => (decks ??= VALE_STRUCTURES.flatMap((s) => {
-  const d = DECKS[s.kind]; if (!d) return [];
+  const d = DECKS[s.kind]; if (!d || (d.size !== undefined && s.s !== d.size)) return [];
   const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
   return [{ x: s.x, z: s.z, reach: d.reach, over: (x: number, z: number) => { const dx = x - s.x, dz = z - s.z; return d.at(dx * c - dz * n, dx * n + dz * c); } }];
 }));

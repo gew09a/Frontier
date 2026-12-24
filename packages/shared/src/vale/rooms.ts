@@ -62,11 +62,13 @@ const long = (v: number): Room => ({
   floor: [[-5.05, 5.05, -2.65, 2.65]], door: [0, 2.0], walls: box(5.4, 3, 0, [0, 2.0]), top: 4.8,
   things: [[0, 0, 1.35, 0.55, 0.45], ...(v ? [[0, -2.1, 5, 0.48, 2], [-3.6, 1.7, 0.95, 0.4, 0.85], [4.4, 1.6, 0.45, 0.3, 0.8]] : [[-3.3, -1.6, 1.3, 0.72, 0.85], [3.3, -1.6, 1.3, 0.72, 0.85], [3.3, 1.6, 1.2, 0.55, 0.85], [-4.6, 1.4, 0.35, 0.8, 1.7]]) as Slab[]],
 });
-const ROOMS: Partial<Record<StructureKind, readonly Room[]>> = { cottage: [cottage(0), cottage(1), cottage(2)], barn: [barn], inn: [inn], windmill: [mill], keep: [hall], lodge: [lodge], crypt: [crypt], chapel: [chapel], longhouse: [long(0), long(1)] };
+/** The Redsash's tower at 1.4 times its model: a ring of wall, a door, a fire basket. The stair is in decks.ts. */
+const red: Room = { floor: [[-3, 3, -3, 3]], door: [0, 2.2], top: 40, walls: Array.from({ length: 28 }, (_, i) => (i / 28) * Math.PI * 2).filter((a) => a > 0.4 && a < Math.PI * 2 - 0.4).map((a): Slab => [Math.sin(a) * 3.76, Math.cos(a) * 3.76, 0.42, 0.42]), things: [[0, 0, 0.32, 0.32, 0.8]] };
+const ROOMS: Partial<Record<StructureKind, readonly Room[]>> = { cottage: [cottage(0), cottage(1), cottage(2)], barn: [barn], inn: [inn], windmill: [mill], keep: [hall], lodge: [lodge], crypt: [crypt], chapel: [chapel], broken_tower: [red], longhouse: [long(0), long(1)] };
 
 /** The room in a house, if it has one. A house that was stretched has none: its walls would be somewhere else than its colliders. */
 export function roomOf(s: Structure): Room | null {
-  const all = ROOMS[s.kind]; if (!all || (FOOTPRINTS[s.kind].k === 'box' ? s.s !== 1 : s.s !== 2)) return null;
+  const all = ROOMS[s.kind]; if (!all || s.s !== (s.kind === 'windmill' ? 2 : s.kind === 'broken_tower' ? 1.4 : 1)) return null;
   return all[s.seed % all.length]!;
 }
 /** A point as the house sees it. */

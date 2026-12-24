@@ -22,7 +22,7 @@ export function cliff(v: number, d: Detail): Prop {
   const r = mulberry32(v + 301), out: Poly[] = [], turn = r() * TAU;
   const mass = (x: number, y: number, z: number, w: number, h: number, dd: number, cuts: number): void => { out.push(xf(rock(r, 1, { detail: d ? 1 : 2, cuts: d ? 8 : cuts, rough: 0.05, depth: 0.52 }), { s: [w, h, dd], p: [x, y, z], r: [(r() - 0.5) * 0.24, r() * TAU, (r() - 0.5) * 0.24] })); };
   // Body and crown, shoulders, and roots for wherever the ground falls away under it.
-  mass(0, 2.6, 0, 3.7, 4.4, 3.4, 20); mass(Math.sin(turn + 2) * 0.7, 6.1, Math.cos(turn + 2) * 0.7, 2.7, 3.0 + r() * 0.8, 2.4, 16); mass(0, -3.6, 0, 3.9, 6.4, 3.7, 14);
+  mass(0, 2.6, 0, 3.7, 4.4, 3.4, 20); mass(Math.sin(turn + 2) * 0.8, 5.0, Math.cos(turn + 2) * 0.8, 3.3, 3.5 + r() * 0.8, 2.9, 18); mass(0, -3.6, 0, 3.9, 6.4, 3.7, 14);
   for (let i = 0; i < 3; i++) { const a = turn + i * 2.1 + r() * 0.5, q = 2.0; mass(Math.sin(a) * q, 1.2 + r() * 1.5, Math.cos(a) * q, 1.7 + r() * 0.5, 2.4 + r() * 1.9, 1.5 + r() * 0.4, 12); }
   const prop: Prop = [part(join(...out), { ...crag(v * 17), crease: 24 })];
   if (d) return prop;

@@ -99,7 +99,7 @@ describe('who and what is where', () => {
     let rooms = 0;
     for (const s of VALE_STRUCTURES) {
       const r = roomOf(s); if (!r) continue; rooms++;
-      const k = s.kind === 'windmill' ? 2 : 1, c = Math.cos(s.yaw), n = Math.sin(s.yaw), out = Math.max(...r.floor.map((f) => f[3])) + 1.6, at = (v: number): [number, number] => [s.x + (r.door[0] * c + v * n) * k, s.z + (-r.door[0] * n + v * c) * k];
+      const k = s.kind === 'windmill' ? 2 : s.kind === 'broken_tower' ? 1.4 : 1, c = Math.cos(s.yaw), n = Math.sin(s.yaw), out = Math.max(...r.floor.map((f) => f[3])) + 1.6, at = (v: number): [number, number] => [s.x + (r.door[0] * c + v * n) * k, s.z + (-r.door[0] * n + v * c) * k];
       // The way in, a hand's breadth at a time.
       let [x, z] = at(s.kind === 'inn' ? 4.8 : out);
       for (let i = 0; i < 60; i++) { const [tx, tz] = at(s.kind === 'windmill' ? 1.15 : 1.1), l = Math.hypot(tx - x, tz - z); if (l < 0.1) break; const q = resolveCollisions(world, x + ((tx - x) / l) * Math.min(l, 0.15), z + ((tz - z) / l) * Math.min(l, 0.15), 0.5); x = q.x; z = q.z; }

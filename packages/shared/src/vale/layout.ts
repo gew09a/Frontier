@@ -12,7 +12,7 @@ import { AREAS, DEEP, LAKE, QUARRY, VALE_BOUNDS, VALE_ROADS, galleryDistance, ke
 
 /** What grows in Briarvale between the things people have put there (built.ts), and what one bumps into. */
 export { HUSBANDS, LIME, VALE_STRUCTURES } from './built.ts';
-export { STAIR, valeDecks } from './decks.ts';
+export { RED_STAIR, STAIR, valeDecks } from './decks.ts';
 export { onFloor, roomOf, within, type Room } from './rooms.ts';
 
 // ── Trees and rocks ─────────────────────────────────────────────────────────────
