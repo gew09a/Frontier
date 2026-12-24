@@ -140,3 +140,17 @@ export function watchKettle(_v: number, d: Detail): Prop {
   if (!d) out.push(part(join(xf(block(1.5, 0.07, 0.42), { p: [1.75, 0.55, 0.3], r: [0, 0.9, 0] }), xf(block(0.3, 0.55, 0.3, { y0: 0 }), { p: [1.55, 0, 0.55] }), xf(block(0.3, 0.55, 0.3, { y0: 0 }), { p: [1.95, 0, 0.05] }), ...Array.from({ length: 5 }, (_, i) => xf(loft([{ y: 0, r: 0.07 }, { y: 0.08, r: 0.12 }], { n: 7 }), { p: [1.42 + i * 0.16, 0.59, 0.66 - i * 0.18 + r() * 0.04] })), tube([[0.25, 1.1, 0.1], [0.62, 1.72, 0.3]], [0.03, 0.025], 4)), plank));
   return out;
 }
+
+// ── Ways up ─────────────────────────────────────────────────────────────────────
+/** One step of a stair that was made for processions. Each lies on its own piece of hill, so the whole follows the ground and sags where that has gone. */
+export function broadStep(v: number, d: Detail): Prop {
+  const r = mulberry32(v * 7 + 3), slab: Paint = { c: (f) => (f.ny > 0.7 ? (f.g % 5 === 0 ? '#7f8064' : '#928b80') : '#6e685f'), v: 0.08, top: 0.12, surf: 'stone' }, b = d ? {} : { bev: 0.05 }, cut = [0.4, -0.9, 1.3][v]!, W = 2.7, parts: Poly[] = [];
+  if (v !== 2) parts.push(xf(block(W + cut, 0.62, 1.3, { y0: -0.42, ...b }), { p: [-(W - cut) / 2 - 0.03, 0, 0], r: [0, (r() - 0.5) * 0.05, (r() - 0.5) * 0.05] }));
+  parts.push(xf(block(W - cut, 0.62, 1.28, { y0: -0.42, ...b }), { p: [(W + cut) / 2 + 0.03, -0.03, (r() - 0.5) * 0.1], r: [(r() - 0.5) * 0.08, (r() - 0.5) * 0.12, (r() - 0.5) * 0.08] }));
+  if (v === 2) parts.push(...Array.from({ length: d ? 2 : 5 }, (_, i) => xf(block(0.4 + r() * 0.7, 0.35, 0.4 + r() * 0.5, b), { p: [-2.3 + i * 0.6, 0.02, (r() - 0.5) * 0.9], r: [(r() - 0.5) * 0.5, r() * 3, (r() - 0.5) * 0.5] })));
+  return [part(join(...parts), slab)];
+}
+/** A log across a footpath with stones behind it: how people who carry things up a hill every day make a hill shorter. */
+export function logStep(v: number, d: Detail): Prop {
+  const r = mulberry32(v + 41), w = 1.25; return [part(join(tube([[-w - 0.15, 0.04, 0], [w + 0.1, 0.06 + v * 0.02, 0.04]], [0.13, 0.115], d ? 4 : 7), ...[-w + 0.1, w - 0.15].map((x) => xf(block(0.09, 0.5, 0.09, { y0: -0.3 }), { p: [x, 0, 0.17] }))), { c: (f) => (Math.abs(f.nx) > 0.8 ? '#a07f55' : '#5d4b38'), v: 0.1, top: 0.12, surf: 'timber' }), ...(d ? [] : [part(join(...Array.from({ length: 7 }, (_, i) => xf(rock(r, 0.13 + r() * 0.08, { detail: 0, cuts: 3, squash: [1.3, 0.5, 1] }), { p: [-w + 0.2 + i * 0.36, 0.05, -0.22 - r() * 0.14] }))), { c: '#8d877a', v: 0.08, top: 0.14, surf: 'stone' } as Paint)])];
+}

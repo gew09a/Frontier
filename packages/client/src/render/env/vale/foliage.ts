@@ -64,6 +64,14 @@ function cobweb(): Prop {
   return [part(out, { c: '#8f949c', v: 0, top: 0, flatUp: true, glow: 0.12, surf: 'none' })];
 }
 
+/** Nine stems with a nodding head each, the cheapest flower there is: it only counts by the hundred. */
+function bells(): Prop {
+  const r = mulberry32(61), green: Poly = { p: [], f: [], g: [] }, heads: Poly = { p: [], f: [], g: [] };
+  const both = (o: Poly, pts: readonly number[]): void => { const i = o.p.length / 3, g = o.g.length, n = pts.length / 3; o.p.push(...pts, ...pts); for (let k = 1; k + 1 < n; k++) { o.f.push(i, i + k, i + k + 1, i + n, i + n + k + 1, i + n + k); o.g.push(g, g + 1); } };
+  for (let i = 0; i < 9; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 0.42, x = Math.sin(a) * d, z = Math.cos(a) * d, h = 0.26 + r() * 0.16, t = r() * 6.283, u = Math.sin(t), w = Math.cos(t), lean = 0.05 + r() * 0.05; both(green, [x - w * 0.013, -0.03, z + u * 0.013, x + w * 0.013, -0.03, z - u * 0.013, x + u * lean, h, z + w * lean]); if (i % 3 === 0) both(green, [x - w * 0.03, -0.03, z + u * 0.03, x + w * 0.03, -0.03, z - u * 0.03, x + u * 0.2, h * 0.62, z + w * 0.2]); const s = 0.036 + r() * 0.012, hx = x + u * (lean + 0.02), hz = z + w * (lean + 0.02); both(heads, [hx, h + 0.02, hz, hx - w * s, h - 0.045, hz + u * s, hx, h - 0.09, hz, hx + w * s, h - 0.045, hz - u * s]); }
+  return [part(green, { c: PAL.leaf, sway: soft, flatUp: true }), part(heads, { c: '#ffffff', v: 0.05, sway: soft, flatUp: true })];
+}
+
 function bramble(): Prop {
   const r = mulberry32(17), stems: Poly[] = [], twigs: Poly = { p: [], f: [], g: [], uv: [], crease: 0 };
   for (let i = 0; i < 3; i++) { const a = i * 2.2 + r(), X = Math.sin(a), Z = Math.cos(a), l = 0.5 + r() * 0.35; stems.push(vine([[0, -0.05, 0], [X * l * 0.3, 0.34 + r() * 0.16, Z * l * 0.3], [X * l * 0.85, 0.36, Z * l * 0.85], [X * l * 1.1, 0.08, Z * l * 1.1]], [0.026, 0.022, 0.016, 0.004], 4, 3)); }
@@ -105,14 +113,21 @@ const KINDS: CoverKind[] = [
   },
   {
     name: 'fern', prop: fern(), count: 620, tile: 62, scale: [0.7, 1.7],
-    live: `${A} alive = step( 0.42 + r * 0.4, ca.g * ( 0.55 + 0.75 * n1( b * 0.15 ) ) );`,
+    // Not everywhere: a wood has hollows full of it, and others that have none.
+    live: `${A} float P = n1( b * 0.028 + 17.0 ); alive = step( 0.42 + r * 0.4, ca.g * ( 0.55 + 0.75 * n1( b * 0.15 ) ) * smoothstep( 0.54, 0.42, P ) );`,
     tint: 'vColor.rgb = color.rgb * mix( vec3( 0.120, 0.190, 0.062 ), vec3( 0.270, 0.300, 0.090 ), h1( b ) );',
   },
   {
     // Knee deep under the old trees, and rust red by now.
     name: 'bracken', prop: bracken(), count: 520, tile: 62, scale: [0.5, 1.05],
-    live: `${A} alive = step( 0.5 + r * 0.35, max( ca.g, cc.r * 0.95 ) * ( 0.35 + 1.0 * n1( b * 0.09 + 60.0 ) ) );`,
+    live: `${A} float P = n1( b * 0.028 + 17.0 ); alive = step( 0.5 + r * 0.35, max( ca.g * smoothstep( 0.36, 0.48, P ) * smoothstep( 0.66, 0.56, P ), cc.r * 0.95 * smoothstep( 0.62, 0.5, n1( b * 0.031 + 44.0 ) ) ) * ( 0.35 + 1.0 * n1( b * 0.09 + 60.0 ) ) );`,
     tint: 'vColor.rgb = color.rgb * mix( vec3( 0.130, 0.230, 0.070 ), vec3( 0.430, 0.250, 0.080 ), smoothstep( 0.62, 0.95, n1( b * 0.11 + 4.0 ) * 0.75 + h1( b ) * 0.35 ) );',
+  },
+  {
+    // Under the old beeches, where the light comes down: bluebells in one hollow, white garlic in the next. One smells it before one sees it.
+    name: 'bluebell', prop: bells(), count: 1100, tile: 58, scale: [0.6, 1.05],
+    live: `${A} float P = n1( b * 0.028 + 17.0 ); alive = step( 0.45 + r * 0.4, ca.g * smoothstep( 0.52, 0.64, P ) * ( 0.6 + 0.6 * n1( b * 0.21 ) ) );`,
+    tint: 'float q = n1( b * 0.019 + 5.0 ); vec3 pet = q < 0.52 ? mix( vec3( 0.20, 0.22, 0.74 ), vec3( 0.42, 0.34, 0.86 ), h1( b + 3.0 ) ) : vec3( 0.90, 0.93, 0.86 ); vColor.rgb = color.r > 0.93 && color.b > 0.93 ? color.rgb * pet : color.rgb * mix( vec3( 1.0 ), vec3( 0.7, 1.0, 0.6 ), 0.5 );',
   },
   {
     name: 'heather', prop: tussock(0.46, 0.8, 27, 0.12, 0.8), count: 1500, tile: 62, scale: [0.7, 1.5],
@@ -166,7 +181,7 @@ const KINDS: CoverKind[] = [
 /** Where shade is laid down beforehand, plants stand in it as well. */
 for (const k of KINDS) k.tint += ' vColor.rgb *= 1.0 - uDim * 0.9 * cc.b;';
 const at = (name: string) => KINDS.findIndex((k) => k.name === name);
-const GRASS = at('vale-grass'), FLOWER = at('vale-flower'), WHEAT = at('wheat'), FERN = at('fern'), MUSHROOM = at('mushroom'), REEDS = at('reeds'), GLOWCAP = at('glowcap'), COBWEB = at('cobweb'), BRAMBLE = at('bramble'), BRACKEN = at('bracken'), HEATHER = at('heather'), MOORGRASS = at('moorgrass');
+const GRASS = at('vale-grass'), FLOWER = at('vale-flower'), WHEAT = at('wheat'), FERN = at('fern'), MUSHROOM = at('mushroom'), REEDS = at('reeds'), GLOWCAP = at('glowcap'), COBWEB = at('cobweb'), BRAMBLE = at('bramble'), BRACKEN = at('bracken'), BLUEBELL = at('bluebell'), HEATHER = at('heather'), MOORGRASS = at('moorgrass');
 
 export interface ValeFoliage extends Foliage { /** Which kinds are worth drawing from here. Call after a few metres, not every frame. */ survey(x: number, z: number): void }
 
@@ -183,7 +198,7 @@ export function createValeFoliage(cover: ValeCover): ValeFoliage {
       }
       const m = most, dark = Math.max(here[SHARE.web]!, here[SHARE.blight]!, here[SHARE.stone]!);
       f.share(GRASS, 1 - 0.7 * dark); f.share(FLOWER, dark > 0.8 ? 0 : 1);
-      f.share(WHEAT, on(m[SHARE.farm]!)); f.share(FERN, on(m[SHARE.forest]!)); f.share(MUSHROOM, on(m[SHARE.forest]!));
+      f.share(WHEAT, on(m[SHARE.farm]!)); f.share(FERN, on(m[SHARE.forest]!)); f.share(MUSHROOM, on(m[SHARE.forest]!)); f.share(BLUEBELL, on(m[SHARE.forest]!));
       f.share(REEDS, on(m[SHARE.shore]!)); f.share(GLOWCAP, on(m[SHARE.web]!)); f.share(COBWEB, on(m[SHARE.web]!)); f.share(BRAMBLE, on(m[SHARE.blight]!));
       f.share(BRACKEN, on(Math.max(m[SHARE.forest]!, m[SHARE.pine]!))); f.share(HEATHER, on(m[SHARE.heath]!)); f.share(MOORGRASS, on(m[SHARE.heath]!));
     },
