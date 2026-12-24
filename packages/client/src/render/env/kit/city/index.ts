@@ -4,6 +4,7 @@ import type { Detail } from '../carpentry.ts';
 import type { Prop } from '../prop.ts';
 import type { KitEntry, OpenKitId, Plume } from '../structures.ts';
 import { bench, boat, bridge, crane, footing, FOOTED, garden, jetty, lowWall, quay, steps } from './bits.ts';
+import { crest } from './crests.ts';
 import { restyle, STYLES, type StyleId } from './culture.ts';
 import * as mud from './foreign.ts';
 import * as mark from './marks.ts';
@@ -17,6 +18,8 @@ const STYLED = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'store
   // The same with the door open: whoever goes in finds the rooms of kit/vale.
   'cottage_open', 'longhouse_open', 'townhouse_open', 'fine_house_open', 'inn_open', 'storehouse_open', 'smithy_open', 'chapel_open', 'armory_open', 'guildhall_open', 'stables_open', 'watch_house_open', 'warehouse_open', 'harbour_house_open', 'store_open', 'lodge_open', 'barn_open'] as const;
 type Styled = (typeof STYLED)[number];
+/** Whose roofs one looks at. */
+const ROOFS: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'store', 'storehouse', 'smithy', 'armory', 'lodge', 'guildhall', 'stables', 'warehouse', 'harbour_house', 'barn'].flatMap((k) => [k, `${k}_open`]));
 /** What stands in the middle of a town, in place of the founder that stands everywhere else. */
 export type MarkId = keyof typeof MARK_KIT;
 export type CityKitId = CityStructureKind | 'footing' | MarkId | `${Foreign}.${Styled}`;
@@ -47,7 +50,7 @@ export function cityKit(base: Readonly<Partial<Record<StructureKind | OpenKitId,
   const out: Record<string, KitEntry> = { ...HOME };
   for (const [culture, style] of Object.entries(STYLES)) for (const kind of STYLED) {
     const own = culture === 'desert' ? MUD[kind] : culture === 'steppe' ? FELT[kind] : undefined, e = own ?? (HOME as Record<string, KitEntry>)[kind] ?? base[kind as StructureKind]!;
-    out[`${culture}.${kind}`] = own ?? { ...e, build: (v, d) => restyle(e.build(v, d), style) };
+    out[`${culture}.${kind}`] = own ?? { ...e, build: (v, d) => { const plain = e.build(v, d); return ROOFS.has(kind) ? [...restyle(plain, style), ...crest(culture as StyleId, plain, v, d)] : restyle(plain, style); } };
   }
   return out as Record<CityKitId, KitEntry>;
 }
