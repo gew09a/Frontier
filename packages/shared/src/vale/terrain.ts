@@ -235,6 +235,16 @@ const QUARRY_FLOOR: Outline = [[27, 3], [29, 22], [21, 33], [18, 49], [3, 56], [
 export const QUARRY = { x: -230, z: 34, floor: QUARRY_FLOOR, /** Metres from the edge of the floor to the top of the rim. */ rim: 10, /** Where the ramp comes in, and which way it goes up. */ mouth: [28, 12.5], up: [0.936, 0.351] } as const;
 /** Metres outside the quarry's floor; negative on it. */
 export const quarryDistance = (x: number, z: number): number => beyond(QUARRY_FLOOR, x - QUARRY.x, z - QUARRY.z);
+/** The first gallery: in through the west side of the pit, one bend, a chamber, and a drift that ends where the roof came down. */
+export const GALLERY = { way: [[-255.5, 21.6], [-270.4, 12.8], [-283, 13.4]] as const, chamber: { x: -285, z: 13.4, r: 7.4 }, drift: [[-285, 13.4], [-287.6, -1.5]] as const } as const;
+const besideLine = (a: readonly [number, number], b: readonly [number, number], x: number, z: number): number => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+/** Metres outside its floor; negative on it. Far off it only says that it is far. */
+export function galleryDistance(x: number, z: number): number {
+  const { way, chamber: c, drift } = GALLERY;
+  if (x < -300 || x > -245 || z < -14 || z > 32) return 20;
+  const a = Math.atan2(x - c.x, z - c.z);
+  return Math.min(besideLine(way[0], way[1], x, z) - 2.9, besideLine(way[1], way[2], x, z) - 2.9, Math.hypot(x - c.x, z - c.z) - c.r * (1 + 0.1 * Math.sin(a * 3 + 1)), besideLine(drift[0], drift[1], x, z) - 2.3);
+}
 /** The walls of Thornkeep, which took the shape of the rock they stand on. */
 const KEEP_WALL: Outline = [[-15, 34.3], [16.3, 34.9], [32.4, 22.8], [38.4, 1.2], [30, -22.8], [12, -37.2], [-13.2, -33.6], [-33.6, -25.2], [-36, 1.2], [-30, 21.6]];
 export const KEEP = { x: -36, z: -260, outline: KEEP_WALL, /** Where the gate is, from the middle. */ gate: [0.6, 34.62] } as const;

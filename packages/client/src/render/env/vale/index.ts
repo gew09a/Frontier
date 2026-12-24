@@ -1,17 +1,17 @@
 import * as THREE from 'three';
-import { TOWN, VALE_STRUCTURES, mulberry32, valeHeight, valeScatter, type StructureKind, type ZoneDef } from '@frontier/shared';
+import { FOOTPRINTS, TOWN, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { viewFocus, worldUniforms } from '../../materials/index.ts';
-import { kitSteps, worldBatchSteps } from '../frontier/batch.ts';
+import { kitSteps, worldBatchSteps, type Item } from '../frontier/batch.ts';
 import { groundMeshSteps } from '../frontier/groundMesh.ts';
 import { createPuffs } from '../frontier/puffs.ts';
-import { KIT, structureScale, type KitId } from '../kit/structures.ts';
+import { ASIDE, KIT, structureScale, type KitId } from '../kit/structures.ts';
 import { createLightRig } from '../lights.ts';
 import { dist } from '../noise.ts';
 import { createSky } from '../sky.ts';
 import { createAir } from './air.ts';
-import { DRESSING, LITTER_KINDS, litter } from './dressing.ts';
+import { DRESSING, LITTER_KINDS, crops, litter } from './dressing.ts';
 import { createValeFoliage } from './foliage.ts';
 import { DIM, LAMPLIGHT, landSteps, SHARE, SHARES } from './land.ts';
 import { lifeSteps } from './life.ts';
@@ -24,17 +24,30 @@ import { createWater } from './water.ts';
 const REFRESH_M = 6;
 
 /** Gone from view long before the skyline is, and drawn in full only close by. */
-const SMALL: ReadonlySet<StructureKind> = new Set(['campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost']);
+const SMALL: ReadonlySet<StructureKind> = new Set(['campfire', 'tent', 'well', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost']);
 const TINY: ReadonlySet<StructureKind> = new Set(['training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone']);
 
 function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
   for (;;) { const s = steps.next(); if (s.done) return s.value; yield a + (b - a) * s.value; }
 }
 
+/** From how far one sees into a house through its door. */
+const ROOM_M = 40;
 export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][] }
 
+/** Houses one can walk into: what is drawn for them, and what is in them. */
+const OPEN: Readonly<Partial<Record<StructureKind, readonly [shell: KitId, room?: KitId]>>> = { broken_tower: ['red_tower'], cottage: ['cottage_open', 'cottage_room'], inn: ['inn_open', 'inn_room'], barn: ['barn_open', 'barn_room'], windmill: ['mill', 'mill_room'], keep: ['thorn_hall', 'thorn_hall_in'], lodge: ['lodge_open', 'lodge_room'], crypt: ['crypt_open', 'crypt_room'], chapel: ['chapel_open', 'chapel_room'], longhouse: ['longhouse_open', 'longhouse_room'] };
+/** What stands for a structure here. */
+export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind === 'field' ? 'grain' : s.kind);
+const ROWS = /wall|fence|hedge|palisade|barricade|stakes/;
+/** How high something stands. A piece of a wall that runs uphill goes down to its lower end, or that end would hang in the air. */
+function footing(s: Structure): number {
+  const y = valeLand(s.x, s.z), f = FOOTPRINTS[s.kind]; if (f.k !== 'box' || !ROWS.test(s.kind)) return y;
+  const hx = f.hx * s.s, a = valeLand(s.x + Math.cos(s.yaw) * hx, s.z - Math.sin(s.yaw) * hx), b = valeLand(s.x - Math.cos(s.yaw) * hx, s.z + Math.sin(s.yaw) * hx);
+  return Math.min(y, Math.min(a, b) + 0.2 * Math.abs(a - b));
+}
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
-export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.map((s) => s.kind), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
+export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? (OPEN[s.kind] as readonly KitId[]) : [drawnAs(s)])), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
 
 /** Briarvale, where every character begins. Built once, in pieces; nothing in it is ever rebuilt. */
 export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
@@ -50,17 +63,21 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const water = createWater(cover);
   yield 0.82;
   const hills = yield* from(0.82, 0.92, hillSteps());
-  const low = bushes(cover), about = litter(cover);
+  const low = bushes(cover), about = [...litter(cover), ...crops(cover)];
   yield 0.925;
-  const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length + trees.length + DRESSING.length + low.length + about.length, kinds));
+  const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length * 2 + trees.length + DRESSING.length + low.length + about.length, kinds));
   yield 0.95;
 
+  const houses: { s: Structure; room: Room; shell: Item; inner: Item; y: number }[] = [];
   const scale = { x: 1, y: 1, z: 1 }, share = new Float32Array(SHARES);
-  for (const s of VALE_STRUCTURES) {
+  for (const s of valeStanding()) {
     structureScale(s, scale);
     // On a slope a building stands on the lowest ground under it, so that nothing hangs in the air.
-    const y = valeHeight(s.x, s.z), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
-    batch.add(s.kind, s.seed % KIT[s.kind].variants, s.x, y, s.z, s.yaw, scale.x, scale.y, scale.z, lod, hide);
+    const y = footing(s), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
+    const kind = drawnAs(s), look = s.seed % KIT[kind].variants, room = roomOf(s), [ox, oz] = room?.core ?? [0, 0], shell = batch.add(kind, look, s.x + ox * Math.cos(s.yaw) + oz * Math.sin(s.yaw), y, s.z - ox * Math.sin(s.yaw) + oz * Math.cos(s.yaw), s.yaw, scale.x, scale.y, scale.z, lod, hide);
+    // The hall of Thornkeep has no roof to take off.
+    if (room && s.kind === 'keep') batch.add('thorn_hall_in', 0, s.x - Math.cos(s.yaw) * ASIDE, y, s.z + Math.sin(s.yaw) * ASIDE, s.yaw, 1, 1, 1, 60, 130);
+    else if (room && OPEN[s.kind]![1]) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1]!, look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 30, ROOM_M), y });
   }
   DRESSING.forEach((q, i) => { batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, 40, 140); });
   for (const q of about) batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z) - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78);
@@ -85,7 +102,9 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
 
   const mood: EnvironmentView['mood'] = { sky: new THREE.Color('#8a969a'), fog: new THREE.Color('#8f9893'), fogNear: 26, fogFar: 330, exposure: 1 };
   const weather = createValeMood(sky, lights, mood, water.sky);
-  let lastX = Infinity, lastZ = Infinity, plain = false;
+  let lastX = Infinity, lastZ = Infinity, plain = false, home: (typeof houses)[number] | null = null, stood = 0;
+  /** Height of the floor of the mine, while one is in it; else nothing. */
+  let below = 0;
 
   return {
     object, mood,
@@ -93,8 +112,20 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     kitStats: () => batch.stats(),
     // Without real shadows the ground carries painted ones, and everything is a shade darker: light without shadow bleaches.
     setDetail(level) { plain = level === 0; DIM.value = plain ? 0.62 : 0; mood.exposure = plain ? 0.88 : 1; },
-    update(dt, timeSec, focus) {
+    // Under somebody's roof the camera stays in the room if it can. Outside there is no ceiling.
+    ceiling: (x, z) => (home === null ? (below ? (galleryDistance(x, z) < -0.2 ? below + 4.5 : -Infinity) : Infinity) : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),
+    update(dt, timeSec, focus, camera) {
       const { x, z } = focus;
+      // Whoever goes in takes the roof off for himself: the house gives way to its room, and comes back behind him.
+      if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { home.shell.hide = stood; home = null; lastX = Infinity; }
+      below = galleryDistance(x, z) < -0.8 && x < -260 ? valeHeight(x, z) : 0;
+      if (home === null) for (const h of houses) if (Math.abs(h.s.x - x) < 8 && Math.abs(h.s.z - z) < 8 && onFloor(h.s, h.room, x, z, -0.35)) { home = h; stood = h.shell.hide; h.shell.hide = -1; lastX = Infinity; break; }
+      // A house between the camera and whoever stands behind it opens up (seeThrough.ts). Then its room has to go as well, or one would look at the wallpaper.
+      if (camera) for (const h of houses) {
+        const dx = h.s.x - x, dz = h.s.z - z; if (dx * dx + dz * dz > 900) continue;
+        let between = false; if (h !== home) for (let i = 1; i <= 8 && !between; i++) { const t = i / 8; between = onFloor(h.s, h.room, x + (camera.position.x - x) * t, z + (camera.position.z - z) * t, 0.5); }
+        if (between === (h.inner.hide === ROOM_M)) { h.inner.hide = between ? -1 : ROOM_M; lastX = Infinity; }
+      }
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.7 + 0.4 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
       worldUniforms.uFogLift.value = 0.8;

@@ -183,7 +183,7 @@ const LIT: Readonly<Partial<Record<StructureKind, { at: readonly [number, number
   ...HOST_LIT,
   lamp_post: { at: [0, 2.95, 0], size: 0.85, warm: 1, k: 0.8 }, candle_cluster: { at: [0, 0.75, 0], size: 1.25, warm: 1, k: 1 }, campfire: { at: [0, 0.7, 0], size: 1.15, warm: 1, k: 0.9 }, ember_brazier: { at: [0, 1.7, 0], size: 1.1, warm: 1, k: 0.9 },
   mage_tower: { at: [0.35, 10.4, 3.2], size: 2.1, warm: 0, k: 0.9 }, waystone: { at: [0, 2.4, 0], size: 1.2, warm: 0, k: 0.45 }, mine_entrance: { at: [2.1, 3.0, 1.2], size: 0.7, warm: 1, k: 1 }, burrow_hut: { at: [0, 0.9, 1.5], size: 0.9, warm: 1, k: 0.8 },
-  crypt: { at: [0, 1.4, 3.5], size: 1.0, warm: 0, k: 0.7 }, throne_ruin: { at: [0, 3.9, 0.4], size: 1.6, warm: 0, k: 0.8 },
+  crypt: { at: [0, 1.4, 1.2], size: 1.0, warm: 0, k: 0.7 }, stair_tower: { at: [1.5, 9.4, 1.4], size: 2.2, warm: 1, k: 1 }, tree_ring: { at: [2.6, 4.6, 1.2], size: 1.1, warm: 1, k: 0.6 }, oak_stair: { at: [-2.7, 8.2, 2.2], size: 2.4, warm: 1, k: 0.9 }, throne_ruin: { at: [0, 3.9, 0.4], size: 1.6, warm: 0, k: 0.8 },
 };
 
 export function createAir(cover: ValeCover, rnd: Rng): Air {

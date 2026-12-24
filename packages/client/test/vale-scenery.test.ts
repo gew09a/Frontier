@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
-  AREAS, BRIARVALE, FOOTPRINTS, LAKE, QUARRY, TOWN, VALE_FIELD, VALE_STRUCTURES, WATER_Y, lakeAt, valeHeight, valeRoadDistance, valeScatter, type ScatterKind, type StructureKind,
+  AREAS, BRIARVALE, FOOTPRINTS, LAKE, QUARRY, TOWN, VALE_FIELD, VALE_STRUCTURES, WATER_Y, lakeAt, valeHeight, valeLand, valeRoadDistance, valeScatter, type ScatterKind, type StructureKind,
   FIND_FOOTPRINTS, HOST_FOOTPRINTS, PLACE_FOOTPRINTS,
 } from '@frontier/shared';
 import { groundTypeIn } from '../src/render/env/frontier/ground.ts';
@@ -9,7 +9,7 @@ import { kitSteps } from '../src/render/env/frontier/batch.ts';
 import { groundMeshSteps } from '../src/render/env/frontier/groundMesh.ts';
 import { propGeometry } from '../src/render/env/kit/prop.ts';
 import { FRONTIER_KINDS, KIT, structureScale, type KitId } from '../src/render/env/kit/structures.ts';
-import { valeKinds, valeSteps, type ValeEnvironment } from '../src/render/env/vale/index.ts';
+import { drawnAs, valeKinds, valeSteps, type ValeEnvironment } from '../src/render/env/vale/index.ts';
 import { landSteps } from '../src/render/env/vale/land.ts';
 import { MOOD_COUNT, moodShares } from '../src/render/env/vale/mood.ts';
 import { SHEET, waterGeometry } from '../src/render/env/vale/water.ts';
@@ -84,8 +84,8 @@ describe('the building kit', () => {
     const vale = valeKinds(), built = [...finish(kitSteps(['fence', 'oak'])).keys()];
     expect(new Set(built.map((k) => k.split(':')[0]))).toEqual(new Set(['fence', 'oak']));
     for (const k of ['cinder_citadel', 'dark_keep', 'metro_wall', 'grand_spire'] as const) { expect(vale).not.toContain(k); expect(FRONTIER_KINDS).toContain(k); }
-    for (const k of ['inn', 'mage_tower', 'castle_wall', 'webtree'] as const) { expect(vale).toContain(k); expect(FRONTIER_KINDS as readonly KitId[]).not.toContain(k); }
-    for (const s of VALE_STRUCTURES) expect(vale).toContain(s.kind);
+    for (const k of ['inn_open', 'mage_tower', 'castle_wall', 'webtree'] as const) { expect(vale).toContain(k); expect(FRONTIER_KINDS as readonly KitId[]).not.toContain(k); }
+    for (const s of VALE_STRUCTURES) expect(vale).toContain(drawnAs(s));
     for (const p of valeScatter()) expect(vale).toContain(p.kind);
   });
 
@@ -105,13 +105,13 @@ describe('the land of Briarvale', () => {
     for (const c of chunks) {
       const p = c.geometry.getAttribute('position'), idx = c.geometry.index!.array;
       // The rim hangs down on purpose; every other corner lies on the ground.
-      for (let i = 0; i < p.count; i++) { const h = valeHeight(p.getX(i), p.getZ(i)), d = h - p.getY(i); expect(Math.min(Math.abs(d), Math.abs(d - 2.2))).toBeLessThan(1e-3); checked++; }
+      for (let i = 0; i < p.count; i++) { const h = valeLand(p.getX(i), p.getZ(i)), d = h - p.getY(i); expect(Math.min(Math.abs(d), Math.abs(d - 2.2))).toBeLessThan(1e-3); checked++; }
       const fine = Math.abs(p.getX(idx[1]!) - p.getX(idx[0]!)) <= step + 1e-6;
       if (!fine) continue;
       // The finest level also has to agree in the middle of its triangles: same grid, same diagonal.
       for (let t = 0; t < idx.length; t += 3) {
         const [a, b, d] = [idx[t]!, idx[t + 1]!, idx[t + 2]!], x = (p.getX(a) + p.getX(b) + p.getX(d)) / 3, z = (p.getZ(a) + p.getZ(b) + p.getZ(d)) / 3;
-        if (Math.abs(valeHeight(x, z) - (p.getY(a) + p.getY(b) + p.getY(d)) / 3) > 1e-3) throw new Error(`feet would sink at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+        if (Math.abs(valeLand(x, z) - (p.getY(a) + p.getY(b) + p.getY(d)) / 3) > 1e-3) throw new Error(`feet would sink at ${x.toFixed(1)}, ${z.toFixed(1)}`);
         area += step * step * 0.5;
       }
     }

@@ -1,6 +1,6 @@
-import { VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
+import { GALLERY, LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, plotAt, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
 import type { KitId } from '../kit/structures.ts';
-import { SHARE, SHARES, type ValeCover } from './land.ts';
+import { RIPE, SHARE, SHARES, STUBBLE, type ValeCover } from './land.ts';
 
 /**
  * What the shared layout does not know about, because nobody can bump into it: fresh graves, nails in doors, a white hand
@@ -16,6 +16,7 @@ function on(kind: KitId, x: number, z: number, across: number, look: number, s =
   const to = st.kind === 'cottage' && across === 0 ? (st.seed % 3 === 1 ? 1.4 : -1.3) : across;
   return { kind, x: st.x + c * to + n * out, z: st.z - n * to + c * out, yaw: st.yaw, s, look };
 }
+const E = Math.PI / 2;
 export const DRESSING: readonly Dressing[] = [
   // Two rows of four outside the north gate, laid by tired people: nothing is quite in line. And there are others.
   ...graves(-14, 56, 8, 0.12), ...graves(-124, 134, 3, 0.7), ...graves(151, 34, 2, 0.1), ...graves(56, -76, 5, 0.2), ...graves(-140, 97, 3, 0.5),
@@ -23,9 +24,29 @@ export const DRESSING: readonly Dressing[] = [
   on('boarded', -121, 141, 0, 0), on('boarded', 164, 10, 0, 1), on('boarded', -161, 44, 0, 0), on('boarded', 78, 129, 0, 1), on('hand_mark', -112, 178, 1.9, 2), on('hand_mark', -112.8, 128.4, 1.9, 0), on('hand_mark', 149, 62, 2.6, 2), on('hand_mark', -166, 94, 2.4, 1),
   // Northwatch keeps the shields of those who held the wall, in the order in which they did not.
   ...([[2, -79.6], [-4, -79.8], [-15, -82], [21, -79.6], [-24, -90], [32, -84]] as const).map(([x, z], i) => hung('shields', x, z, i % 3)), on('shields', -16, -95, 2.6, 1),
+  // Larkwell: lines across Gate Street and Cooper's Row, lanterns in the lime tree, signs and tubs along the fronts.
+  ...hang('bunting', [[0, -24.6, 0, 0], [0, -31.4, 0, 1], [-34.4, 0.2, Math.PI / 2, 1], [-27.2, 0.2, Math.PI / 2, 0]]), ...line('bunting', LIME.x - 0.6, LIME.z + 0.8, TOWN.x + 4.6, TOWN.z + 24.2, 0), ...line('bunting', LIME.x, LIME.z + 0.8, TOWN.x + 14.5, TOWN.z + 18.4, 1), ...line('bunting', LIME.x - 0.8, LIME.z - 0.4, TOWN.x + 3.4, TOWN.z - 1.6, 1), ...hang('washing', [[0, -37.4, 0, 0], [-39, 0.2, Math.PI / 2, 1]]), { kind: 'rosette', x: TOWN.x, z: TOWN.z, yaw: 0, s: 1 }, { kind: 'tree_lights', x: LIME.x, z: LIME.z, yaw: 0, s: 1 },
+  ...hang('shop_sign', [[-6.0, -20.9, E, 0], [-6.0, -30.2, E, 1], [6.0, -26.6, -E, 2], [6.0, -35.9, -E, 3], [-31, 5.95, Math.PI, 1], [-29.6, -5.35, 0, 2]]),
+  ...hang('planter', [[-5.6, -23.9, 0, 0], [-5.6, -27, 1, 1], [5.65, -30, 2, 2], [5.65, -24.2, 0, 0], [-5.6, -35.7, 0, 2], [5.65, -33, 0, 1], [-3.9, 23.6, 0, 0], [3.9, 23.6, 0, 1], [-36.6, 5.4, 0, 1]]),
+  ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0], [-18.82, -3.9, -E, 0], [-18.82, 3.9, -E, 1], [-15.98, 3.9, E, 0], [28.6, 12.6, 0, 1]].slice(0, 8) as [number, number, number, number][]),
+  // The first gallery of the Candlepit, and what it leads to.
+  ...tunnel(), ...track([[-256.6, 21], [-247, 27.6], [-236, 35.6], [-218, 41.6]]), ...track([[-236, 35.6], [-238, 22], [-240.6, 6], [-243, -9]]), { kind: 'gallery_vault', x: GALLERY.chamber.x, z: GALLERY.chamber.z, yaw: 0, s: 1 },
+  { kind: 'tree_lights', x: -141.6, z: 196, yaw: 1, s: 0.9 },
   // Beside the drowned spire, where its church is.
   { kind: 'drowned_nave', x: 224, z: 20, yaw: 0.38, s: 1.25, look: 0 },
 ];
+/** A frame every three paces, from daylight to the chamber, and down the drift as far as it goes. */
+function tunnel(): Dressing[] {
+  const out: Dressing[] = [], { way, chamber: c, drift } = GALLERY;
+  for (const line of [way.slice(0, 2), way.slice(1), drift]) for (let i = 0; i + 1 < line.length; i++) { const [ax, az] = line[i]!, [bx, bz] = line[i + 1]!, len = Math.hypot(bx - ax, bz - az), n = Math.round(len / 2.9); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; if (Math.hypot(x - c.x, z - c.z) > c.r + 0.6) out.push({ kind: 'gallery_frame', x, z, yaw: Math.atan2(bx - ax, bz - az), s: line === drift ? 0.86 : 1, look: out.length }); } }
+  return out;
+}
+/** Rails, laid from point to point. */
+function track(way: readonly (readonly [number, number])[]): Dressing[] { return way.slice(1).flatMap(([bx, bz], i) => { const [ax, az] = way[i]!, len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 3)); return Array.from({ length: n }, (_, k): Dressing => ({ kind: 'rails', x: ax + ((bx - ax) * (k + 0.5)) / n, z: az + ((bz - az) * (k + 0.5)) / n, yaw: Math.atan2(bx - ax, bz - az), s: 1, look: k })); }); }
+/** A line from one point to another; it hangs as much higher as it is longer. */
+function line(kind: KitId, ax: number, az: number, bx: number, bz: number, look: number): Dressing[] { return [{ kind, x: (ax + bx) / 2, z: (az + bz) / 2, yaw: Math.atan2(-(bz - az), bx - ax), s: Math.hypot(bx - ax, bz - az) / 12.4, look }]; }
+/** Offsets from the fountain. */
+function hang(kind: KitId, spots: readonly (readonly [dx: number, dz: number, yaw: number, look: number])[]): Dressing[] { return spots.map(([dx, dz, yaw, look]) => ({ kind, x: TOWN.x + dx, z: TOWN.z + dz, yaw, s: 1, look })); }
 /** Hung on the inside of a wall: the piece nearest to a point, on the side of that point. */
 function hung(kind: KitId, x: number, z: number, look: number, s = 1): Dressing {
   const st = VALE_STRUCTURES.filter((q) => q.kind === 'palisade').reduce((a, q) => (Math.hypot(q.x - x, q.z - z) < Math.hypot(a.x - x, a.z - z) ? q : a)), n = Math.sin(st.yaw), c = Math.cos(st.yaw), side = (x - st.x) * n + (z - st.z) * c > 0 ? 1 : -1;
@@ -50,11 +71,24 @@ export function litter(cover: ValeCover): Dressing[] {
   for (let z = B.minZ + 6; z < B.maxZ - 6; z += PACE) for (let x0 = B.minX + 6; x0 < B.maxX - 6; x0 += PACE) {
     const x = x0 + (r() - 0.5) * PACE * 0.9, zz = z + (r() - 0.5) * PACE * 0.9, roll = r(), size = r(), yaw = r() * 6.283, skip = r(); let pick = r();
     cover.shares(x, zz, share); const g = (k: keyof typeof SHARE): number => share[SHARE[k]]!;
-    if (skip < 0.22 || g('farm') > 0.4 || valeRoadDistance(x, zz) < 1.4 || townDistance(x, zz) < 4 || valeSlope(x, zz) > 0.9 || lakeAt(x, zz) < 1 || (quarryDistance(x, zz) < 12 && roll < 0.5) || taken.has(key(x, zz)) || solid.some((s) => Math.abs(s.x - x) < s.r && Math.abs(s.z - zz) < s.r)) continue;
+    if (skip < 0.22 || (g('farm') > 0.4 && valeSlope(x, zz) < 0.32) || valeRoadDistance(x, zz) < 1.4 || townDistance(x, zz) < 4 || valeSlope(x, zz) > 0.9 || lakeAt(x, zz) < 1 || (quarryDistance(x, zz) < 12 && roll < 0.5) || taken.has(key(x, zz)) || solid.some((s) => Math.abs(s.x - x) < s.r && Math.abs(s.z - zz) < s.r)) continue;
     const land = (['web', 'blight', 'grave', 'stone', 'shore', 'forest', 'pine', 'heath'] as const).reduce<keyof typeof HEAPS>((a, k) => (g(k) > (a === 'meadow' ? 0.34 : g(a as 'web')) ? k : a), 'meadow'), heap = HEAPS[land];
     let kind = heap[0]![0]; for (const [k, odds] of heap) { if (pick < odds) { kind = k; break; } pick -= odds; }
     out.push({ kind, x, z: zz, yaw, s: 0.75 + size * 0.7, look: Math.floor(roll * 97) });
   }
   return out;
 }
-export const LITTER_KINDS: readonly KitId[] = [...new Set(Object.values(HEAPS).flatMap((h) => h.map(([k]) => k)))];
+/** What stands on a field that is not wheat: sheaves where it has been cut, and rows of whatever goes into a stew where it has been dug. */
+export function crops(cover: ValeCover): Dressing[] {
+  const out: Dressing[] = [], share = new Float32Array(SHARES), T = 0.35, c = Math.cos(T), n = Math.sin(T), solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind]; return { x: s.x, z: s.z, r: (f.k === 'circle' ? f.r : f.k === 'none' ? (s.kind === 'field' ? 7 : 2) : Math.hypot(f.hx, f.hz)) * s.s + 1.6 }; });
+  const free = (x: number, z: number): boolean => { cover.shares(x, z, share); return share[SHARE.farm]! > 0.55 && valeRoadDistance(x, z) > 2.2 && valeSlope(x, z) < 0.5 && !solid.some((s) => Math.abs(s.x - x) < s.r && Math.abs(s.z - z) < s.r); };
+  for (let v = -60; v < 260; v += 1.9) for (let u = -420; u < 60; u += 4.1) {
+    const x = u * c + v * n, z = v * c - u * n, p = plotAt(x, z); if (Math.abs(x + 152) > 128 || Math.abs(z - 186) > 128 || p.edge < 2.2 || p.id < RIPE) continue;
+    const row = Math.round((v + 60) / 1.9), i = Math.round((u + 420) / 4.1), dug = p.id >= STUBBLE;
+    if (!dug && (row % 3 || (i + row) % 2)) continue;
+    if (!free(x, z)) continue;
+    out.push(dug ? { kind: 'crop_row', x, z, yaw: T, s: 1, look: Math.floor(p.id * 971) % 3 } : { kind: 'stook', x: x + Math.sin(i * 7 + row) * 0.5, z: z + Math.cos(i * 5 + row) * 0.5, yaw: i + row, s: 0.95 + ((i * 7 + row) % 4) * 0.07, look: i + row });
+  }
+  return out;
+}
+export const LITTER_KINDS: readonly KitId[] = [...new Set<KitId>(['stook', 'crop_row', ...Object.values(HEAPS).flatMap((h) => h.map(([k]) => k))])];

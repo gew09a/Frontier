@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { nightAt, areaReach, quarryDistance, valeGround, type AreaId } from '@frontier/shared';
+import { nightAt, areaReach, galleryDistance, quarryDistance, valeGround, type AreaId } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { worldUniforms } from '../../materials/index.ts';
 import { dayClock } from '../continent/day.ts';
@@ -43,7 +43,7 @@ const bake = (m: Mood): Live => ({ ...Object.fromEntries(KEYS.map((k) => [k, new
 export function moodShares(x: number, z: number, out: Float32Array): void {
   let rest = 1;
   // The pit is a room of its own: its light ends at the rim.
-  const pit = 1 - smoothstep(-10, 14, quarryDistance(x, z));
+  const pit = Math.max(1 - smoothstep(-10, 14, quarryDistance(x, z)), 1 - smoothstep(-1, 5, galleryDistance(x, z)));
   out[PIT_AT] = pit; rest -= pit;
   for (let i = 0; i < PLACES.length; i++) {
     const p = PLACES[i]!, k = rest * (1 - smoothstep(p.full, p.gone, areaReach(p.area, x, z)));

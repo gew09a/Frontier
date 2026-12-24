@@ -122,6 +122,17 @@ export function windowAt(w: number, h: number, p: V3, yaw: number, d: Detail, sh
   return out;
 }
 
+/** Four walls round nothing, with a gap in the front to walk through. */
+export function hollow(w: number, dd: number, y0: number, y1: number, th: number, gap: readonly [x: number, w: number, h: number]): Poly {
+  const [x, g, top] = gap, z = dd / 2 - th / 2, l = x - g / 2, r = x + g / 2, wall = (cx: number, cz: number, ww: number, d2: number, a: number, b: number): Poly => xf(block(ww, b - a, d2, { y0: 0 }), { p: [cx, a, cz] });
+  return join(wall(0, -z, w, th, y0, y1), wall(-w / 2 + th / 2, 0, th, dd - th * 2, y0, y1), wall(w / 2 - th / 2, 0, th, dd - th * 2, y0, y1), wall((-w / 2 + l) / 2, z, l + w / 2, th, y0, y1), wall((r + w / 2) / 2, z, w / 2 - r, th, y0, y1), ...(top < y1 && y0 < top ? [wall(x, z, g, th, top, y1)] : []));
+}
+/** A door that stands open: the frame, the step, and the leaf against the wall. */
+export function openDoor(w: number, h: number, p: V3): Prop {
+  const [frame, leaf, bands, step] = door(w, h, [0, 0, 0]), swing = { r: [0, -2.25, 0] as V3, p: [p[0] - w / 2 - 0.02, p[1], p[2] + 0.06] as V3 };
+  return [part(xf(frame!.poly, { p }), frame!.paint), ...[leaf!, bands!].map((q) => part(xf(xf(q.poly, { p: [w / 2, 0, 0] }), swing), q.paint)), part(xf(step!.poly, { p }), step!.paint)];
+}
+
 export function chimney(p: V3, h: number, w = 0.62): Prop {
   return [part(xf(join(block(w, h, w, { y0: 0, tx: 0.86, tz: 0.86 }), block(w * 1.12, 0.18, w * 1.12, { bev: 0.04, y0: h - 0.05 })), { p }), stone(h))];
 }
@@ -140,16 +151,19 @@ export interface HouseSpec {
   windows: readonly (readonly [number, number])[];
   side?: readonly (readonly [number, number])[];
   chimney?: readonly [number, number, number];
+  /** One can go in: walls instead of a block, and the door stands open. What is inside is drawn by kit/vale/rooms.ts. */
+  open?: boolean;
 }
 
 /** Timber-framed building, door on +z, body inside w x d. */
 export function house(o: HouseSpec, d: Detail): Prop {
   const out: Prop = [], foot = o.footing ?? 0.55, plaster = o.plaster ?? PLASTER, jet = o.jetty ?? 0, floor = o.floor ?? o.wall;
   const W = o.w - 0.3, D = o.d - 0.3;
-  out.push(part(block(o.w, foot + 0.35, o.d, d ? { y0: -0.35 } : { bev: 0.07, y0: -0.35 }), stone(foot + 0.4)));
+  const gap = [o.doorX ?? 0, (o.doorW ?? 1.3) + 0.1, (o.doorH ?? 2.45) + 0.05] as const, open = o.open === true && !d && !o.noDoor;
+  out.push(part(open ? hollow(o.w, o.d, -0.35, foot, 0.34, [gap[0], gap[1] + 0.1, gap[2]]) : block(o.w, foot + 0.35, o.d, d ? { y0: -0.35 } : { bev: 0.07, y0: -0.35 }), stone(foot + 0.4)));
   // Splash and soot: the lower wall is always the darker one.
   const wallPaint: Paint = { c: plaster, v: 0.03, top: 0.05, fade: [foot, foot + 1.7, 0.6], surf: 'plaster' };
-  out.push(part(block(W, floor - foot, D, { y0: foot }), wallPaint));
+  out.push(part(open ? hollow(W, D, foot, floor, 0.2, gap) : block(W, floor - foot, D, { y0: foot }), wallPaint));
   const W2 = W + jet * 1.2, D2 = D + jet * 2;
   if (jet > 0 || floor < o.wall) out.push(part(block(W2, o.wall - floor, D2, { y0: floor }), { ...wallPaint, fade: [floor, floor + 0.8, 0.86] }));
   const ridgeX = !o.gableFront, len = ridgeX ? W2 : D2, span = ridgeX ? D2 : W2;
@@ -176,7 +190,7 @@ export function house(o: HouseSpec, d: Detail): Prop {
     out.push(part(join(...beams), timber));
   }
   const dh = o.doorH ?? 2.45, dw = o.doorW ?? 1.3, dx = o.doorX ?? 0;
-  if (o.noDoor) { /* Another part of the house has one. */ } else if (d) out.push(part(xf(block(dw, dh, 0.14, { y0: 0 }), { p: [dx, 0.05, zg] }), { c: PAL.leatherDark, surf: 'timber' })); else out.push(...door(dw, dh, [dx, 0.05, zg + 0.04]));
+  if (o.noDoor) { /* Another part of the house has one. */ } else if (d) out.push(part(xf(block(dw, dh, 0.14, { y0: 0 }), { p: [dx, 0.05, zg] }), { c: PAL.leatherDark, surf: 'timber' })); else out.push(...(open ? openDoor : door)(dw, dh, [dx, 0.05, zg + 0.04]));
   const sh = o.shutter === undefined ? PAL.teal : o.shutter;
   for (const [x, y] of o.windows) out.push(...windowAt(0.72, 0.82, [x, y, (y > floor ? zf : zg) + 0.03], 0, d, sh));
   for (const [z, y] of o.side ?? []) for (const s of [-1, 1]) if (!d || s > 0) out.push(...windowAt(0.7, 0.8, [s * ((y > floor ? W2 : W) / 2 + 0.03), y, z], (s * Math.PI) / 2, d, sh));

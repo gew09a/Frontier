@@ -26,7 +26,7 @@ export type StructureKind =
 /** What only stands in Briarvale (see vale/layout.ts). */
 export type ValeStructureKind =
   // the town
-  | 'fountain' | 'inn' | 'store' | 'armory' | 'mage_tower' | 'training_dummy' | 'archery_butt' | 'weapon_rack' | 'notice_board' | 'lamp_post' | 'signpost' | 'gibbet' | 'cart' | 'barrels' | 'crates' | 'flower_bed' | 'hedge'
+  | 'fountain' | 'inn' | 'store' | 'armory' | 'mage_tower' | 'training_dummy' | 'archery_butt' | 'weapon_rack' | 'notice_board' | 'lamp_post' | 'signpost' | 'gibbet' | 'cart' | 'barrels' | 'crates' | 'flower_bed' | 'hedge' | 'tavern_table' | 'tree_ring'
   // farm, wood and lake
   | 'barn' | 'haystack' | 'fence' | 'scarecrow' | 'lodge' | 'pelt_rack' | 'log_pile' | 'dock' | 'rowboat' | 'fish_rack'
   // quarry
@@ -38,7 +38,7 @@ export type ValeStructureKind =
   // the dead
   | 'crypt' | 'gravestone' | 'iron_fence' | 'angel_statue' | 'castle_wall' | 'castle_tower' | 'castle_gate' | 'throne_ruin' | 'thorn_wall'
   // one of each in the whole world
-  | 'straw_king' | 'drowned_spire' | 'faceless_lord' | 'watch_beacon' | 'thorn_arch';
+  | 'straw_king' | 'drowned_spire' | 'faceless_lord' | 'watch_beacon' | 'thorn_arch' | 'stair_tower' | 'oak_stair' | 'cut_stones';
 
 /** Footprint in metres at scale 1, before yaw. Boxes are half extents. h < 1.6 does not block sight. */
 export type Footprint = { k: 'circle'; r: number; h: number } | { k: 'box'; hx: number; hz: number; h: number } | { k: 'gate'; /** Clear opening half width. */ open: number; hx: number; hz: number; h: number } | { k: 'none' };
@@ -61,7 +61,7 @@ export const FOOTPRINTS: Readonly<Record<StructureKind, Footprint>> = {
   dark_keep: { k: 'box', hx: 6.5, hz: 6, h: 20 }, cinder_citadel: { k: 'circle', r: 10, h: 44 }, lava_forge: { k: 'box', hx: 3.6, hz: 3, h: 5 }, cage: { k: 'circle', r: 1.2, h: 2.6 },
   fountain: { k: 'circle', r: 2.4, h: 1.5 }, inn: { k: 'box', hx: 6.2, hz: 4.4, h: 9.5 }, store: { k: 'box', hx: 4.2, hz: 3, h: 6 }, armory: { k: 'box', hx: 3.6, hz: 3, h: 5.4 }, mage_tower: { k: 'circle', r: 3.2, h: 15 },
   training_dummy: { k: 'circle', r: 0.4, h: 1.5 }, gibbet: { k: 'circle', r: 0.5, h: 4.5 }, archery_butt: { k: 'circle', r: 0.6, h: 1.5 }, weapon_rack: { k: 'box', hx: 1.1, hz: 0.35, h: 1.4 }, notice_board: { k: 'box', hx: 1.1, hz: 0.25, h: 1.5 }, lamp_post: { k: 'circle', r: 0.22, h: 1.5 }, signpost: { k: 'circle', r: 0.22, h: 1.5 },
-  cart: { k: 'box', hx: 1.1, hz: 1.9, h: 1.5 }, barrels: { k: 'circle', r: 0.8, h: 1.2 }, crates: { k: 'circle', r: 0.9, h: 1.4 }, flower_bed: { k: 'none' }, hedge: { k: 'box', hx: 1.6, hz: 0.45, h: 1.1 },
+  cart: { k: 'box', hx: 1.1, hz: 1.9, h: 1.5 }, barrels: { k: 'circle', r: 0.8, h: 1.2 }, crates: { k: 'circle', r: 0.9, h: 1.4 }, flower_bed: { k: 'none' }, hedge: { k: 'box', hx: 1.6, hz: 0.45, h: 1.1 }, tavern_table: { k: 'box', hx: 1.1, hz: 0.85, h: 0.9 }, tree_ring: { k: 'circle', r: 2.4, h: 0.7 },
   barn: { k: 'box', hx: 5, hz: 6.5, h: 9 }, haystack: { k: 'circle', r: 1.3, h: 1.5 }, fence: { k: 'box', hx: 2, hz: 0.14, h: 1.1 }, scarecrow: { k: 'circle', r: 0.3, h: 1.5 }, lodge: { k: 'box', hx: 4, hz: 3, h: 6 }, pelt_rack: { k: 'box', hx: 1.2, hz: 0.3, h: 1.5 }, log_pile: { k: 'box', hx: 1.4, hz: 0.8, h: 1.2 },
   dock: { k: 'none' }, rowboat: { k: 'none' }, fish_rack: { k: 'box', hx: 1.5, hz: 0.35, h: 1.5 },
   mine_entrance: { k: 'box', hx: 3, hz: 1.4, h: 5 }, cliff: { k: 'circle', r: 3.4, h: 8 }, scaffold: { k: 'box', hx: 2, hz: 1.2, h: 1.5 }, ore_cart: { k: 'box', hx: 0.8, hz: 1.2, h: 1.2 }, candle_cluster: { k: 'none' }, burrow_hut: { k: 'circle', r: 1.9, h: 2.6 },
@@ -69,7 +69,7 @@ export const FOOTPRINTS: Readonly<Record<StructureKind, Footprint>> = {
   bandit_tent: { k: 'circle', r: 2, h: 2.8 }, barricade: { k: 'box', hx: 2, hz: 0.5, h: 1.5 }, broken_tower: { k: 'circle', r: 4.2, h: 13 }, loot_pile: { k: 'circle', r: 1.1, h: 1.1 },
   crypt: { k: 'box', hx: 2.6, hz: 3.4, h: 5 }, gravestone: { k: 'circle', r: 0.35, h: 1.1 }, iron_fence: { k: 'box', hx: 2, hz: 0.12, h: 1.4 }, angel_statue: { k: 'circle', r: 0.8, h: 3.6 },
   ...CITY_FOOTPRINTS,
-  straw_king: { k: 'circle', r: 2.5, h: 8 }, drowned_spire: { k: 'circle', r: 3.4, h: 20 }, faceless_lord: { k: 'circle', r: 3, h: 9 }, watch_beacon: { k: 'circle', r: 2.9, h: 13 }, thorn_arch: { k: 'gate', open: 3.4, hx: 5.8, hz: 1.4, h: 8 },
+  straw_king: { k: 'circle', r: 2.5, h: 8 }, drowned_spire: { k: 'circle', r: 3.4, h: 20 }, faceless_lord: { k: 'circle', r: 3, h: 9 }, watch_beacon: { k: 'circle', r: 2.9, h: 13 }, stair_tower: { k: 'none' }, oak_stair: { k: 'none' }, cut_stones: { k: 'circle', r: 1.35, h: 1.5 }, thorn_arch: { k: 'gate', open: 3.4, hx: 5.8, hz: 1.4, h: 8 },
   castle_wall: { k: 'box', hx: 3, hz: 0.9, h: 6 }, castle_tower: { k: 'circle', r: 2.8, h: 12 }, castle_gate: { k: 'gate', open: 3, hx: 4.8, hz: 1.4, h: 8 }, throne_ruin: { k: 'box', hx: 2.6, hz: 1, h: 5 }, thorn_wall: { k: 'circle', r: 1.6, h: 3 },
 };
 
