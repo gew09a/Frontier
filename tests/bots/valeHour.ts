@@ -49,7 +49,8 @@ export function countryOf(id: RegionId, level: number): Country {
   const book = bookOf(id)!, at = [...Object.keys(book.places).map((k) => PLACES[k as PlaceId]), ...Object.values(PEOPLE).filter((o) => o.id.startsWith(`${id}:`))], leads = (o: TaleDef): number => (o.after.length === 0 ? book.tales.filter((q) => q.after.includes(o.id)).length : -1), first = [...book.tales].sort((x, y) => leads(y) - leads(x))[0]!, who = PEOPLE[first.giver], m = 220;
   return { zone: CONTINENT, start: 'continent', cell: 1.6, road: contRoadDistance, level, from: { x: who.x + 2.2, z: who.z + 2.2 }, bounds: { minX: Math.min(...at.map((o) => o.x)) - m, maxX: Math.max(...at.map((o) => o.x)) + m, minZ: Math.min(...at.map((o) => o.z)) - m, maxZ: Math.max(...at.map((o) => o.z)) + m } };
 }
-/** Roads are what one follows when one can see them. */
+/** Roads are what one follows when one can see them; in Briarvale nobody lies in wait beside them. */
+const ROAD = 0.6;
 class Ways {
   private readonly W: number; private readonly CELL: number; private readonly size: number;
   private readonly free: Int8Array;
@@ -62,7 +63,7 @@ class Ways {
   private at(k: number): Spot { const { W, CELL, land: { bounds } } = this; return { x: bounds.minX + (k % W) * CELL, z: bounds.minZ + Math.floor(k / W) * CELL }; }
   private key(p: Spot): number { const { W, CELL, land: { bounds } } = this; return Math.round((p.x - bounds.minX) / CELL) + Math.round((p.z - bounds.minZ) / CELL) * W; }
   private open(k: number): boolean {
-    if (this.free[k] === 0) { const p = this.at(k); this.free[k] = isClear(this.world, p.x, p.z, PLAYER_RADIUS + 0.15) ? 1 : 2; this.cost[k] = this.land.road(p.x, p.z) < 2.5 ? 0.72 : 1; }
+    if (this.free[k] === 0) { const p = this.at(k); this.free[k] = isClear(this.world, p.x, p.z, PLAYER_RADIUS + 0.15) ? 1 : 2; this.cost[k] = this.land.road(p.x, p.z) < 2.5 ? ROAD : 1; }
     return this.free[k] === 1;
   }
   /** Somebody has tried, and could not get through here. */
@@ -107,7 +108,7 @@ class Ways {
         const cost = g.get(k)! + c * CELL * this.cost[n]!;
         if (cost >= (g.get(n) ?? Infinity)) continue;
         if (!this.climbs(p, this.at(n))) continue;
-        g.set(n, cost); via.set(n, k); push(cost + dist(this.at(n), to) * 0.72, n);
+        g.set(n, cost); via.set(n, k); push(cost + dist(this.at(n), to) * ROAD, n);
       }
     }
     return null;
@@ -307,7 +308,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   /** This script turns the clock. Whoever looks round for ever without a moment going by has a fault, and says so instead of standing still. */
   let lookedAt = -1, looks = 0;
   const looking = (): true => { if (a.now !== lookedAt) { lookedAt = a.now; looks = 0; } else if (++looks > 5000) throw new Error(`the player goes round in circles at ${clock(now())}, ${p.state}, ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}: ${(tales?.log ?? []).map((w) => w.id).join(', ')}`); return true; };
-  const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => looking() && [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && far(e) < r && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
+  const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => looking() && [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && far(e) < r && e.level < p.level + 4 && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
   /** A find of the continent: stand before it, use it, and take what settles it. */
   function* discoverIt(id: keyof typeof FINDS): Step {
     const f = FINDS[id]!, spot = standOf(f), k = FIND_KINDS[f.kind], done = (): boolean => (p.finds[id] ?? 0) >= 2;

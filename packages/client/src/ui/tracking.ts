@@ -8,6 +8,8 @@ import type { Ui } from './ui.ts';
 
 /** This close there is no need for an arrow. */
 const PREY_M = 12, THING_M = 4;
+/** The arrow leads nobody to somebody who is this many levels above him, even if he would count. */
+const TOO_STRONG = 4;
 /** Further off than this, somebody nearer may take over, but not more often than this. */
 const SURE_M = 24, LOOK_MS = 700;
 /** So long after joining the log is still coming in. */
@@ -118,7 +120,7 @@ export function createTracking(ui: Ui): Tracking {
     if (!was || !counts(task, best) || (now - was.at > LOOK_MS && Math.hypot(best.x - me.x, best.z - me.z) > SURE_M)) {
       best = undefined;
       let bd = Infinity;
-      for (const e of state.entities.values()) { if (!counts(task, e)) continue; const d = e.hostile ? preyDistance(e, me, state.entities.values()) : Math.hypot(e.x - me.x, e.z - me.z); if (d < bd) { bd = d; best = e; } }
+      for (const e of state.entities.values()) { if (!counts(task, e) || (e.hostile && e.level >= me.level + TOO_STRONG)) continue; const d = e.hostile ? preyDistance(e, me, state.entities.values()) : Math.hypot(e.x - me.x, e.z - me.z); if (d < bd) { bd = d; best = e; } }
       if (best) prey.set(task.id, { id: best.id, at: now });
     }
     if (!best) { prey.delete(task.id); return goal; }
