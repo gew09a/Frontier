@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { REGION_IDS, biomeAt, regionAt, type BiomeId, type RegionId } from '@frontier/shared';
+import { REGION_IDS, biomeAt, placeIn, planOf, regionAt, type BiomeId, type RegionId } from '@frontier/shared';
 
 /**
  * The light of every country, as it is at noon. What the hour does to it is worked out in day.ts.
@@ -58,12 +58,36 @@ export const MOODS: Readonly<Record<RegionId | 'sea', Mood>> = {
   riven: m({ haze: '#9a8ab0', mid: '#8276aa', high: '#40387a', cloud: '#d4aace', under: '#544a78', sun: '#ffded2', sky: '#b6b0ca', soil: '#80707a', sunI: 3.2, hemiI: 2.6, cover: 0.56, sight: 3000, keep: 0.95, tint: '#ebe3f0', ember: 0.3, motes: 0.6, wild: 1, storm: 0.35, gold: 0.7, wind: 1.6 }),
 };
 
+/** A place that has a light of its own within its country: `region:area`. The rest it has from the country. */
+const down = (over: Partial<Mood>): Mood => ({ ...MOODS.hollowdown, ...over });
+export const PLACE_MOODS: Readonly<Record<string, Mood>> = {
+  // No wind comes in between the hedges.
+  'hollowdown:long_hedges': down({ haze: '#bccfae', mid: '#a4c8c4', sky: '#bcd8c4', cover: 0.36, sight: 3400, motes: 0.85, wind: 0.35, tint: '#eef2de' }),
+  'hollowdown:sheepwalks': down({ mid: '#98c2de', high: '#3f7fba', cover: 0.3, sight: 6400, mist: 2600, motes: 0.15, wind: 1.3 }),
+  'hollowdown:white_ewe': down({ haze: '#d2dfdf', mid: '#a2c6dc', cover: 0.34, sight: 6400, motes: 0.1, wind: 1.5 }),
+  'hollowdown:nine_aunts': down({ haze: '#c3c6d2', mid: '#9fb2d2', high: '#4d73ac', under: '#8b90ac', cover: 0.56, sunI: 3.6, sight: 3800, keep: 0.94, tint: '#eeeaf2', wind: 1.4 }),
+  'hollowdown:wether_tor': down({ haze: '#b4c2ca', mid: '#93afc4', high: '#476f9a', under: '#7c8898', sun: '#fff0d4', cover: 0.66, sunI: 3.6, sight: 3600, mist: 1100, mistTop: 60, keep: 0.86, tint: '#e6e9ea', wind: 1.7 }),
+  'hollowdown:millrace': down({ cover: 0.5, wind: 1.6 }),
+  'hollowdown:osiers': down({ haze: '#cfd3ac', mid: '#b2cbbc', high: '#5c92ac', sun: '#ffe7a6', sky: '#c6d8bc', sight: 2800, mist: 480, mistTop: 9, motes: 0.75, wind: 0.6, tint: '#f2efd8' }),
+  // It was never a sunny business.
+  'hollowdown:gallows_rise': down({ haze: '#b0b2ac', mid: '#929ca4', high: '#5b7086', cloud: '#d6d2c6', under: '#747a80', sun: '#f6e2c2', sky: '#b2bcc4', cover: 0.78, sunI: 3.3, hemiI: 2.9, sight: 2300, mist: 900, mistTop: 40, keep: 0.72, tint: '#dcdcd6', motes: 0, gold: 0.7, wind: 1.3 }),
+  'hollowdown:barge_graves': down({ haze: '#c2ccc0', mid: '#a6bcbe', high: '#5f8aa2', cover: 0.6, sunI: 3.5, hemiI: 2.8, sight: 2100, mist: 300, mistTop: 8, keep: 0.84, tint: '#e6eae0', motes: 0.2, wind: 0.6 }),
+  'hollowdown:pennyfield': down({ haze: '#c0c6c0', mid: '#a0b6c4', cover: 0.58, sunI: 3.5, sight: 2600, mist: 460, mistTop: 7, keep: 0.8, tint: '#e6e6de', motes: 0.25, wind: 0.5 }),
+  // Where the river was, the ground still dries.
+  'hollowdown:old_bed': down({ haze: '#dccfa8', mid: '#bccac0', high: '#5a8cae', sun: '#ffdf9c', sky: '#cfd0bc', soil: '#a08c58', cover: 0.34, sight: 2900, motes: 0.6, heat: 0.12, tint: '#f7ecd2' }),
+  'hollowdown:abbey_water': down({ haze: '#b0c8a8', mid: '#a4c6b8', high: '#5590a0', sun: '#ffeaa8', sky: '#bcdcb8', sunI: 4, hemiI: 2.8, sight: 2400, mist: 600, mistTop: 24, motes: 1, beams: 1, wind: 0.5, tint: '#ecf0e0' }),
+  'hollowdown:home_farms': down({ haze: '#dcd6b2', mid: '#acc8d2', sun: '#ffe0a0', cover: 0.36, sunI: 3.95, sight: 4400, motes: 0.65, keep: 1, tint: '#f9f1da', wind: 0.6 }),
+  'hollowdown:prize_field': down({ mid: '#9cc6e0', high: '#4286c0', cloud: '#fffaee', cover: 0.26, sunI: 4, sight: 5600, keep: 1, tint: '#faf4e4', wind: 1 }),
+};
+/** The place whose light it is here, if it has one. */
+const placeHere = (region: RegionId, x: number, z: number): string | null => { const plan = region === 'hollowdown' ? planOf(region) : null, id = plan ? placeIn(plan, x, z)?.row.id : undefined; return id && id in PLACE_MOODS ? id : null; };
+
 const COLOURS = ['haze', 'mid', 'high', 'cloud', 'under', 'sun', 'sky', 'soil', 'tint'] as const satisfies readonly (keyof Mood)[];
 const NUMBERS = ['sunI', 'hemiI', 'cover', 'sight', 'mist', 'mistTop', 'keep', 'rain', 'snow', 'ember', 'sand', 'motes', 'beams', 'aurora', 'wild', 'storm', 'heat', 'dusk', 'gold', 'wind'] as const satisfies readonly (keyof Mood)[];
 export type MoodNow = { [K in (typeof COLOURS)[number]]: THREE.Color } & { [K in (typeof NUMBERS)[number]]: number };
 
-const IDS = ['sea', ...REGION_IDS] as const, COUNT = IDS.length;
-const live = IDS.map((id) => { const d = MOODS[id]; return { colours: COLOURS.map((k) => new THREE.Color(d[k])), numbers: NUMBERS.map((k) => (k === 'sight' || k === 'mist' ? (d[k] > 0 ? 1 / d[k] : 0) : d[k])) }; });
+const IDS: readonly string[] = ['sea', ...REGION_IDS, ...Object.keys(PLACE_MOODS)], COUNT = IDS.length, LANDS = 1 + REGION_IDS.length;
+const live = IDS.map((id) => { const d = PLACE_MOODS[id] ?? MOODS[id as RegionId]; return { colours: COLOURS.map((k) => new THREE.Color(d[k])), numbers: NUMBERS.map((k) => (k === 'sight' || k === 'mist' ? (d[k] > 0 ? 1 / d[k] : 0) : d[k])) }; });
 
 export interface MoodMix {
   /** What it looks like here now. `sight` and `mist` are per metre in here. */
@@ -76,9 +100,9 @@ export interface MoodMix {
 }
 
 /** Points of a small star around the player at which the country is asked. */
-const STAR = 13;
+const STAR = 13, NIGH = 7;
 const WOODS: ReadonlySet<BiomeId> = new Set(['broadleaf', 'oldgrowth', 'mangrove', 'conifer', 'taiga', 'jungle']);
-export function createMoodMix(region: (x: number, z: number) => RegionId | null = regionAt, biome: (x: number, z: number) => BiomeId = biomeAt): MoodMix {
+export function createMoodMix(region: (x: number, z: number) => RegionId | null = regionAt, biome: (x: number, z: number) => BiomeId = biomeAt, place: (region: RegionId, x: number, z: number) => string | null = placeHere): MoodMix {
   const want = new Float32Array(COUNT), have = new Float32Array(COUNT), now = {} as Record<string, THREE.Color | number>;
   for (const k of COLOURS) now[k] = new THREE.Color();
   for (const k of NUMBERS) now[k] = 0;
@@ -89,12 +113,14 @@ export function createMoodMix(region: (x: number, z: number) => RegionId | null 
     const reach = 130 + high * 1.2;
     let sum = 0, best = 0;
     for (let i = 0; i < STAR; i++) {
-      const a = i * 2.39996, d = reach * Math.sqrt(i / (STAR - 1)), w = 1 - 0.55 * (d / reach), r = region(x + Math.sin(a) * d, z + Math.cos(a) * d), k = r ? IDS.indexOf(r) : 0;
+      const a = i * 2.39996, d = reach * Math.sqrt(i / (STAR - 1)), w = 1 - 0.55 * (d / reach), px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d, r = region(px, pz), k = r ? IDS.indexOf(r) : 0;
       want[k]! += w; sum += w;
     }
     home = null;
-    for (let i = 0; i < COUNT; i++) { want[i]! /= sum; if (i > 0 && want[i]! > best) { best = want[i]!; home = IDS[i] as RegionId; } }
+    for (let i = 0; i < LANDS; i++) { want[i]! /= sum; if (i > 0 && want[i]! > best) { best = want[i]!; home = IDS[i] as RegionId; } }
     if (want[0]! > best) home = null;
+    // A place takes its share of what its country has here, and from closer by: one walks through it in two minutes.
+    if (home) { const own = IDS.indexOf(home), all = want[own]!; for (let i = 0; i < NIGH; i++) { const a = i * 2.39996, d = (60 + high * 0.4) * Math.sqrt(i / (NIGH - 1)), id = place(home, x + Math.sin(a) * d, z + Math.cos(a) * d); if (id) { want[IDS.indexOf(id)]! += all / NIGH; want[own]! -= all / NIGH; } } }
     // Trees count from close by: one step out of the wood is out of the wood.
     trees = 0;
     for (let i = 0; i < 8; i++) if (WOODS.has(biome(x + Math.sin(i * 2.4) * i * 6, z + Math.cos(i * 2.4) * i * 6))) trees += 1 / 8;

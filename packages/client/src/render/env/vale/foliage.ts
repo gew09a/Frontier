@@ -126,7 +126,7 @@ const KINDS: CoverKind[] = [
   {
     // Under the old beeches, where the light comes down: bluebells in one hollow, white garlic in the next. One smells it before one sees it.
     name: 'bluebell', prop: bells(), count: 1100, tile: 58, scale: [0.6, 1.05],
-    live: `${A} float P = n1( b * 0.028 + 17.0 ); alive = step( 0.45 + r * 0.4, ca.g * smoothstep( 0.52, 0.64, P ) * ( 0.6 + 0.6 * n1( b * 0.21 ) ) );`,
+    live: `${A} float P = n1( b * 0.028 + 17.0 ); alive = step( 0.3 + r * 0.4, ca.g * smoothstep( 0.44, 0.56, P ) * ( 0.6 + 0.6 * n1( b * 0.21 ) ) );`,
     tint: 'float q = n1( b * 0.019 + 5.0 ); vec3 pet = q < 0.52 ? mix( vec3( 0.20, 0.22, 0.74 ), vec3( 0.42, 0.34, 0.86 ), h1( b + 3.0 ) ) : vec3( 0.90, 0.93, 0.86 ); vColor.rgb = color.r > 0.93 && color.b > 0.93 ? color.rgb * pet : color.rgb * mix( vec3( 1.0 ), vec3( 0.7, 1.0, 0.6 ), 0.5 );',
   },
   {

@@ -129,7 +129,7 @@ dice(196);
   const f = at(-152, 186);
   // The Brannocks' yard.
   f('barn', -20, -9, EAST); f('longhouse', 8.4, -21.6, 0.35); f('cottage', -9, 13, facing(-9, 13, 0, 0)); f('stables', -30, 16, EAST + 0.2); f('storehouse', 17, 24, facing(17, 24, 0, 10));
-  f('well', -4, 1); f('cart', 3.5, -10, 0.8); f('barrels', 14.6, -13); f('crates', -9.5, -3.5); f('log_pile', -13.5, 17.6, 0.6); f('haystack', -29, 4); f('haystack', -26, 7.6); f('haystack', 14, 2, 1); f('garden', 22, 12, 0.3);
+  f('well', -4, 1); f('harvest_wagon', 4.4, -10.4, 0.9); f('barrels', 14.6, -13); f('crates', -9.5, -3.5); f('log_pile', -13.5, 17.6, 0.6); f('haystack', -29, 4); f('haystack', -26, 7.6); f('hay_cover', 15.6, 3.2, 0.3); f('garden', 22, 12, 0.3);
   along('fence', [[-36, -20], [-38, -2], [-39, 26], [-22, 27]], [4, 9], -152, 186); along('fence', [[-2, -28], [-14, -26], [-18, -20]], [1], -152, 186);
   // The mill, where the wind is, and where one sees it from the town wall.
   const m = at(-112, 178); m('windmill', 0, 0, 0.9, 2); m('cottage', -13, 7, facing(-13, 7, 0, -6)); m('storehouse', 12, 9, facing(12, 9, 0, 0)); m('cart', 5, -8.5, 2.1); m('crates', 7.6, 3); m('barrels', -8, 2.4); m('haystack', 14, -1.4);
