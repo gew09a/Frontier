@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   AREA_IDS, INVENTORY_SIZE, emptyGear, AREAS, AURAS, enderOf, GOOD_IDS, GOODS, ITEM_BASES, itemPrice, LESSONS, PEOPLE, PERSON_IDS, rollItem, startingKnown, TALE_IDS, TALES, trainerOf, VENDORS, ABILITIES, ENEMIES, CLASS_IDS,
   type InventoryState, type ItemInstance, type TaleOffer, type VendorId, type WireTale,
 } from '@frontier/shared';
+import { createTracking } from '../src/ui/tracking.ts';
 import { failText } from '../src/ui/logic/errors.ts';
 import { bestGood, goodLine, useRefusal } from '../src/ui/logic/goods.ts';
 import { nextValeStep, valeHint, type ValeStepId, type ValeView } from '../src/ui/logic/guideVale.ts';
@@ -263,6 +264,17 @@ describe('a conversation', () => {
     expect(markOver('odo', me, t.level + 2, 'mage')).toBe('offer');
     const past = rows([['a', 'past'], ['b', 'available']]);
     expect(past.map((r) => (r.t === 'tale' ? r.id : ''))).toEqual(['b', 'a']); expect(goOn(rows([['a', 'past']]))).toBe('bye'); expect(firstPage(rows([['a', 'past']]))).toBe('a');
+  });
+  it('points at work that is for one when one joins, however the log comes in, and afterwards at what one has just been given', () => {
+    let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock), heard: Record<string, () => void> = {};
+    const state = { quests: { log: [] }, tales: log([]), zone: 'briarvale', me: { name: 'Una', level: 6, x: 170, z: 71 }, entities: new Map() } as Record<string, unknown>;
+    const t = createTracking({ g: { state }, on: (e: string, f: () => void) => { heard[e] = f; } } as unknown as Parameters<typeof createTracking>[0]);
+    // The last piece of the log is for level nine or ten by now, and near.
+    clock += 300; state.tales = log([wire('short', 'ready'), wire('lake', 'active'), wire('sashes', 'active'), wire('words', 'active')], ['welcome', 'lesson', 'farm']); heard['local:tales']!();
+    expect(['tale:short', 'tale:lake']).toContain(t.followed?.id);
+    clock += 60_000; state.tales = log([wire('short', 'ready'), wire('lake', 'active'), wire('sashes', 'active'), wire('words', 'active'), wire('nets', 'active')], ['welcome', 'lesson', 'farm']); heard['local:tales']!();
+    expect(t.followed?.id).toBe('tale:nets');
+    now.mockRestore();
   });
   it('leads round the bounds: the nearest work first, then to whoever has the next page', () => {
     const done = (...d: string[]) => log([], d);

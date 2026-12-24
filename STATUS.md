@@ -62,6 +62,8 @@ Also in it, all sixteen countries in the chosen look: soil, grass, plants and li
 
 Checked: 1,208 client tests, all green; 1,815 of 1,818 of shared, server and interface, the other three (Briarvale told from the first quest to the last, by each class) asked for golden marks where there are none any more, and pass since they take what one has outgrown; M8 and M11 in the browser, 7 of 7; persistence and restarts on the state before (e167f9a3), 142 of 143, the one is the clock of a busy machine. Looked at in the real client: Larkwell, Wethercross, Saltgate. Not yet at the goal: reading is 18 % of the time (goal 12), and between minute 40 and 75 little happens that nobody ordered.
 
+**A character of the morning in the version of 15:00, 2026-12-24, 15:35.** Five characters of version 5e5c51eb (levels 4 to 8) written into PostgreSQL by its own server and read by today's: nothing is lost. Four things were wrong and are repaired: the arrow led to quests that are three levels higher now; one woke up among people two to four levels above one; pages of the book behind one kept their mark; whoever was level 10 before Red Sashes never got the page to the Barrowfield. `tests/integration/morning.test.ts`. 189 tests of the vale, its quests, saving and Briarvale told from the first quest to the last: green. Not looked at in the client.
+
 Known gaps in it:
 - Never drawn on a graphics card. Here, without one, it runs at 4 pictures a second.
 - A lone mage loses to two of the abbey's bosses and a lone ranger to the last (scripted players).
