@@ -93,10 +93,11 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     // A wood hides its own depths: trees in it may turn into silhouettes sooner than one that stands alone.
     const lod = Math.max(share[SHARE.forest]!, share[SHARE.pine]!, share[SHARE.web]!) > 0.5 ? 36 : 52;
     // Old trees are landmarks and stay as long as the hills do; what grows under them does not.
-    const lie = lieOf(valeHeight, p.x, p.z, footOf(p.kind, p.s));
+    // The bare land: the stair round the Old Oak is no hill.
+    const lie = lieOf(valeLand, p.x, p.z, footOf(p.kind, p.s));
     batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, lod, p.h > 10 ? 330 : 150, lie, leaning(lie, p.h > 5));
   }
-  for (const u of low) { const lie = lieOf(valeHeight, u.x, u.z, 0.9 * u.s); batch.add('bush', u.look, u.x, lie.y - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 95, lie); }
+  for (const u of low) { const lie = lieOf(valeLand, u.x, u.z, 0.9 * u.s); batch.add('bush', u.look, u.x, lie.y - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 95, lie); }
   yield 0.97;
   const life = yield* from(0.97, 0.99, lifeSteps());
 
