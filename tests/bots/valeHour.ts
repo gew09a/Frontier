@@ -7,6 +7,7 @@ import type { EnemyEntity, NpcEntity } from '../../packages/server/src/sim/entit
 import { castOf, extrasOf, runningPieces } from '../../packages/server/src/world/vale/pieces.ts';
 import { makeReady } from '../../packages/server/src/dev/ready.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
+import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { freeHold } from '../../packages/server/src/world/war/war.ts';
 import { talesAt } from '../../packages/server/src/world/vale/tales.ts';
 import { taughtTo } from '../../packages/server/src/world/talents.ts';
@@ -40,6 +41,8 @@ const dist = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.z - b.z);
 export interface Country { zone: ZoneDef; start: 'briarvale' | 'continent'; bounds: Bounds; cell: number; road(x: number, z: number): number; /** Who has got here. */ level: number; from?: Spot }
 const VALE: Country = { zone: BRIARVALE, start: 'briarvale', bounds: VALE_BOUNDS, cell: 1.6, road: valeRoadDistance, level: 1 };
 export function countryOf(id: RegionId, level: number): Country {
+  // Without it everything stands on the stand-in land of the tests, in other places than in the game.
+  installRealLand();
   const book = bookOf(id)!, at = [...Object.keys(book.places).map((k) => PLACES[k as PlaceId]), ...Object.values(PEOPLE).filter((o) => o.id.startsWith(`${id}:`))], leads = (o: TaleDef): number => (o.after.length === 0 ? book.tales.filter((q) => q.after.includes(o.id)).length : -1), first = [...book.tales].sort((x, y) => leads(y) - leads(x))[0]!, who = PEOPLE[first.giver], m = 220;
   return { zone: CONTINENT, start: 'continent', cell: 1.6, road: contRoadDistance, level, from: { x: who.x + 2.2, z: who.z + 2.2 }, bounds: { minX: Math.min(...at.map((o) => o.x)) - m, maxX: Math.max(...at.map((o) => o.x)) + m, minZ: Math.min(...at.map((o) => o.z)) - m, maxZ: Math.max(...at.map((o) => o.z)) + m } };
 }
