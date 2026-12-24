@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, CONTINENT, ENEMIES, ENTRY_NEAR_M, ENTRY_OFF_M, ENTRY_RING_M, FOOTPRINTS, OPEN_CAMPS, PEOPLE, TICK_MS, aggroReach, askedFor, collisionForZone, contRoadDistance, contSlope, depthAt, edgeAt, lengthOf, lowestOf, planOf, realmCell, resolveCollisions, toEntry, type RealmSpawn } from '@frontier/shared';
+import { BOOKS, CELL_M, CONTINENT, ENEMIES, ENTRY_NEAR_M, ENTRY_OFF_M, ENTRY_RING_M, FOOTPRINTS, OPEN_CAMPS, PEOPLE, TICK_MS, WADE, aggroReach, askedFor, collisionForZone, contRoadDistance, contSlope, depthAt, edgeAt, lengthOf, lowestOf, planOf, realmCell, resolveCollisions, toEntry, type RealmSpawn } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { damage } from '../src/sim/combat/damage.ts';
@@ -68,9 +68,11 @@ describe('those who start nothing', () => {
     for (const b of BOOKS) for (const lane of planOf(b.id)!.lanes) {
       expect(lengthOf(lane), b.id).toBeGreaterThan(100);
       const cells = new Set(lane.flatMap((q) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((k) => `${Math.floor(q.x / CELL_M) + i},${Math.floor(q.z / CELL_M) + k}`)))), here = [...cells].flatMap((c) => { const [cx, cz] = c.split(',').map(Number) as [number, number]; return realmCell(cx, cz).spawns; });
+      expect(lane.filter((q) => depthAt(q.x, q.z) > 0.1).length, `${b.id}: points under water`).toBeLessThan(4);
       for (const q of lane) {
         n++; const at = `${b.id} ${q.x.toFixed(0)}/${q.z.toFixed(0)}`, free = resolveCollisions(land, q.x, q.z, 0.4);
-        if (depthAt(q.x, q.z) > 0.6) wrong.push(`${at}: ${depthAt(q.x, q.z).toFixed(1)} m of water`);
+        // A ford is part of a track, but one walks through it.
+        if (depthAt(q.x, q.z) > WADE * 0.8) wrong.push(`${at}: ${depthAt(q.x, q.z).toFixed(1)} m of water`);
         if (contSlope(q.x, q.z, 3) > 0.75) wrong.push(`${at}: too steep`);
         if (Math.hypot(free.x - q.x, free.z - q.z) > 0.3) wrong.push(`${at}: something stands on it`);
         for (const s of here) { const d = Math.hypot(s.x - q.x, s.z - q.z); if (d < 5) wrong.push(`${at}: ${s.enemy} on it`); else if (d < 20 && !s.mild && !s.named) wrong.push(`${at}: ${s.enemy} attacks from ${d.toFixed(0)} m`); }

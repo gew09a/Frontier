@@ -25,7 +25,8 @@ change nothing. A find that a quest names keeps its number whatever happens: if 
 ground that suits it (unnamed neighbours make way for it, except in countries people know), and the script says so. Then
 `npx tsx scripts/realm/bearings.ts` tells whether "northeast, by the road" is still true. A number that has gone is never
 given to another find (`NUMBERED` in `spots.ts`). When places have come to a country that had none, `--prune` takes away
-what has become superfluous, except in the countries people know already (`KNOWN`). `--fresh` throws everything away, never
+what has become superfluous, except in the countries people know already (`KNOWN`, by now all of them). In those nothing goes at
+all: what has to make room moves to the nearest ground that suits it and keeps its number, a raft to the nearest still water. `--fresh` throws everything away, never
 after a release. `--why` says why ground stays empty.
 
 New texts for a kind go to the end of its list, and only where there are at least as many finds as texts: text n belongs to

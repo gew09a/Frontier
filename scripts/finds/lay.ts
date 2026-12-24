@@ -46,7 +46,7 @@ function keepOut(region: RegionId): (x: number, z: number) => boolean {
 }
 
 /** Countries people have already walked through: nothing is taken away there. */
-const KNOWN: ReadonlySet<RegionId> = new Set(['hollowdown', 'sallowfen', 'elderwood']);
+const KNOWN: ReadonlySet<RegionId> = new Set(REGION_IDS);
 const numbers: Partial<Record<RegionId, Partial<Record<FindKindId, number>>>> = { ...NUMBERED };
 interface Spot { x: number; z: number; gain: number; stamp: number; seen: Map<string, number>; road: number; biome: string }
 function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number; points: number } {
@@ -64,7 +64,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   const old = fresh ? [] : SPOTS[region] ?? [], next = new Map<FindKindId, number>(fresh ? [] : (Object.entries(NUMBERED[region] ?? {}) as [FindKindId, number][])), shut = keepOut(region), rows: SpotRow[] = [];
   const far = (x: number, z: number, d: number, k?: FindKindId): boolean => rows.every((r) => (k !== undefined && r[0] !== k) || (r[2] - x) ** 2 + (r[3] - z) ** 2 > d * d);
   const count = (k: FindKindId): number => rows.reduce((n, r) => n + (r[0] === k ? 1 : 0), 0);
-  for (const r of old) next.set(r[0], Math.max(next.get(r[0]) ?? 0, r[1]));
+  for (const r of old) if (r[0] !== 'heart') next.set(r[0], Math.max(next.get(r[0]) ?? 0, r[1]));
   /** Does it stand on the ground there, with all its corners? */
   const sits = (k: FindKindId, n: number, x: number, z: number, yaw: number): boolean => sitsWell({ id: `find:${region}:${k}_${n}`, kind: k, region, n, x, z, yaw, level: 1, name: '', text: { name: '' } } as FindDef);
   /** Which basket hangs on the line of which. One without its other end is only a basket, and what lay beyond it is out of reach. */
@@ -153,7 +153,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
       if (!to && !KNOWN.has(region)) to = roomFor(k, Number(n), was);
       for (const [r, closer] of [[420, 1], [420, 0.3], [900, 0.6], [1600, 0.3]] as const) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s, closer) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
       if (args.includes('--why')) { const n0 = { spots: 0, near: 0, unfit: 0, hangs: 0 }; for (const s of around(was[2], was[3], 300)) { n0.spots++; if (!far(s.x, s.z, APART)) n0.near++; else if (!(fit(FIND_KINDS[k], s, 0.3) > 0)) n0.unfit++; else if (!sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z))) n0.hangs++; } console.log(`  ${name} within 300 m of ${was[2]} ${was[3]}: ${JSON.stringify(n0)}`); }
-      if (to) { put(k, to.x, to.z, Number(n)); console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m, a quest names it`); } else console.log(`  ${region}: a quest names ${name}, and it has nowhere to go`);
+      if (to) { put(k, to.x, to.z, Number(n)); console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m${wantedBy.has(name) ? ', a quest names it' : ', to make room'}`); } else console.log(`  ${region}: a quest names ${name}, and it has nowhere to go`);
     }
   }
   /**

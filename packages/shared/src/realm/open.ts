@@ -8,7 +8,7 @@ import { holdOn } from '../war/defs.ts';
 import type { Pack } from './author.ts';
 import { BOOKS } from './books.ts';
 import { levelAt, luck, placeIn, settledIn, wayIn } from './cell.ts';
-import { laneDistance } from './lanes.ts';
+import { LANE_CLEAR_M, laneDistance } from './lanes.ts';
 import { OFF_ROAD_M, baseOf } from './entry.ts';
 import { dry, fits, type Spot } from './ground.ts';
 import { cellOf, planOf, type Place, type RealmSpawn, type RegionPlan } from './plan.ts';
@@ -68,7 +68,7 @@ function calmMap(): Map<number, Circle[]> {
 }
 const peaceful = (x: number, z: number): boolean => (calmMap().get(nodeKey(cellOf(x), cellOf(z))) ?? []).some((c) => (c.x - x) ** 2 + (c.z - z) ** 2 < c.r * c.r);
 function stands(x: number, z: number, steep: boolean): Node | null {
-  const region = regionAt(x, z), plan = region && planOf(region), road = Math.min(contRoadDistance(x, z), plan ? laneDistance(plan.lanes, x, z) : Infinity);
+  const region = regionAt(x, z), plan = region && planOf(region), road = Math.min(contRoadDistance(x, z), plan ? laneDistance(plan.lanes, x, z) - LANE_CLEAR_M + VERGE : Infinity);
   if (!plan || road < VERGE || !dry(x, z) || contSlope(x, z, 3) > (steep ? STEEP : LEVEL) || (!steep && contSlope(x, z, 5) > 0.9) || peaceful(x, z) || holdOn(x, z, PEACE)) return null;
   for (const f of findsNear(x, z, PEACE)) { const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - x, f.z - z); if (d < (k.calm || k.guards || f.kind === 'beast' ? PEACE : 9)) return null; }
   return { x, z, steep, region: region!, plan, area: placeIn(plan, x, z), road };

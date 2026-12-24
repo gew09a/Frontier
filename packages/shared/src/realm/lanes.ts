@@ -1,23 +1,28 @@
-import { contRoadDistance, contSlope } from '../continent/index.ts';
+import { contRoadDistance, contSlope, waterAt } from '../continent/index.ts';
 import { holdOn } from '../war/defs.ts';
 import { dry, type Spot } from './ground.ts';
 import { evenly } from './ways.ts';
 
 /**
  * Cart tracks a country keeps up by itself, where people go every day and no road of the land does: an author names both ends
- * (`lanes` in a draft), and the way is looked for here. It keeps out of the water, out of the enemy's holds and off steep
- * ground, and takes to a road where one goes the same way. On it the grass is gone, nobody lies in wait beside it, and it is on the map.
+ * (`lanes` in a draft), and the way is looked for here. It keeps out of the enemy's holds and off steep ground, goes
+ * through a brook only where it is shallowest, and takes to a road where one goes the same way. On it the grass is gone, nobody lies in wait beside it, and it is on the map.
  */
 const STEP = 8, /** Metres it may go round about, beyond the box both ends span. */ ROUND = 160;
-/** Metres from the middle of the track within which nobody stands, and within which nobody attacks. */
-export const LANE_CLEAR_M = 9, LANE_CALM_M = 24;
+/** Metres from the middle of the track within which no group has its middle (they stand four to each side of it), and within which nobody attacks. */
+export const LANE_CLEAR_M = 12, LANE_CALM_M = 24;
+
+/** How deep it is here or a few paces off: a brook is narrower than a step of the search. */
+const wet = (x: number, z: number): number => Math.max(...[[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].map(([dx, dz]) => waterAt(x + dx!, z + dz!)?.depth ?? 0));
+/** So deep a brook may be where the track goes through it. */
+const FORD = 0.65;
 
 /** From a to b, four metres from point to point; null if there is no way on foot. `free`: whether one may go there. */
 export function laneBetween(a: Spot, b: Spot, free: (x: number, z: number) => boolean): Spot[] | null {
   const x0 = Math.min(a.x, b.x) - ROUND, z0 = Math.min(a.z, b.z) - ROUND, w = Math.ceil((Math.abs(a.x - b.x) + 2 * ROUND) / STEP), h = Math.ceil((Math.abs(a.z - b.z) + 2 * ROUND) / STEP), n = w * h;
   const at = (i: number): Spot => ({ x: x0 + (i % w) * STEP, z: z0 + Math.floor(i / w) * STEP }), of = (p: Spot): number => Math.round((p.z - z0) / STEP) * w + Math.round((p.x - x0) / STEP);
   const cost = new Float64Array(n).fill(Infinity), back = new Int32Array(n).fill(-1), shut = new Int8Array(n), dear = new Float32Array(n), from = of(a), to = of(b), open = new Set<number>([from]);
-  const price = (i: number): number => { if (!dear[i]) { const p = at(i), ends = i === from || i === to || Math.hypot(p.x - a.x, p.z - a.z) < 14 || Math.hypot(p.x - b.x, p.z - b.z) < 14; dear[i] = ends || (dry(p.x, p.z) && free(p.x, p.z) && !holdOn(p.x, p.z, 26) && contSlope(p.x, p.z, 4) < 0.6) ? 1 + contSlope(p.x, p.z, 6) * 5 - (contRoadDistance(p.x, p.z) < 5 ? 0.35 : 0) : 1e6; } return dear[i]!; };
+  const price = (i: number): number => { if (!dear[i]) { const p = at(i), ends = i === from || i === to || Math.hypot(p.x - a.x, p.z - a.z) < 14 || Math.hypot(p.x - b.x, p.z - b.z) < 14; dear[i] = ends || (dry(p.x, p.z) && wet(p.x, p.z) < FORD && free(p.x, p.z) && !holdOn(p.x, p.z, 26) && contSlope(p.x, p.z, 4) < 0.6) ? 1 + contSlope(p.x, p.z, 6) * 5 + wet(p.x, p.z) * 25 - (contRoadDistance(p.x, p.z) < 5 ? 0.35 : 0) : 1e6; } return dear[i]!; };
   cost[from] = 0;
   while (open.size) {
     let i = -1, low = Infinity; const goal = at(to);
