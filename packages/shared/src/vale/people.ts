@@ -88,7 +88,7 @@ person('dog', 'Somebody\'s Dog', 'On Duty', 'hound', 'crossways', 6.6 - AREAS.cr
 person('nine', 'Nine', 'Town Watch', 'hound', 'larkwell', 6.6, -13.6, 0.2, { seen: { by: ['tale:wolves#home'] } }, 'She looks at your boots. She approves of your boots.', 'There\'s a tin tag on her with a number. Nine. It\'s how many days it was.', 'She has half of the sergeant\'s blanket. It began as a corner.');
 person('shirt', 'A Man in a Good Shirt', 'Not Fighting', 'folk_trapper', 'redsash', 50 - AREAS.redsash.x, -124 - AREAS.redsash.z, 2.4, { seen: { not: ['tale:sashes#in', 'tale:sashes#out'] } }, 'I\'m not here. If anybody asks, I was never here, and I had my hands up.', 'It isn\'t my shirt. I\'d tell you whose, but you\'d think badly of me.');
 person('dab', 'Dab Fenn', 'Northwatch, Again', 'folk_trapper', 'northwatch', -7, 12, 2.9, { seen: { by: ['tale:sashes#in', 'tale:sashes#out'] } }, 'Third blanket from the door. I\'d forgotten that I snore.');
-person('cook', 'The Cook', 'Forty Rows, and Seconds', 'skeleton', 'barrowfield', 236 - AREAS.barrowfield.x, -164 - AREAS.barrowfield.z, 1.9, { seen: { not: ['tale:bones#ladle'] } }, '"Wipe your feet," he says. There isn\'t a door.', 'He stirs. There is nothing in the pot, and he tastes it, and he puts in salt.');
+person('cook', 'The Cook', 'Forty Rows, and Seconds', 'barrow_cook', 'barrowfield', 236 - AREAS.barrowfield.x, -164 - AREAS.barrowfield.z, 1.9, { seen: { not: ['tale:bones#ladle'] } }, '"Wipe your feet," he says. There isn\'t a door.', 'He stirs. There is nothing in the pot, and he tastes it, and he puts in salt.');
 void SOUTH;
 
 /** What they say once something has happened. The last of these that is done counts. */

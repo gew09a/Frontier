@@ -1,7 +1,7 @@
 import type { EntityKind } from '@frontier/shared';
 import type { CharacterDefinition } from './body.ts';
 import { cinderling, worldboss } from './bodies/beasts.ts';
-import { barrowGuard, skeleton, wight } from './bodies/barrow.ts';
+import { barrowCook, barrowGuard, skeleton, wight } from './bodies/barrow.ts';
 import { cutthroat, poacher, rusk } from './bodies/bandits.ts';
 import { bear } from './bodies/bear.ts';
 import { boar } from './bodies/boar.ts';
@@ -32,7 +32,7 @@ const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   ...HEROES, skirmisher, cultist, brute, champion, cinderling, commander, worldboss, villager, guard, elder, merchant,
   boar, wolf, greymaw, bear, spinner, spiderling, silkmother, burrowkin, fusetosser, tallowick,
   bogling, bogling_caller: boglingCaller, mudwallow, cutthroat, poacher, rusk,
-  skeleton, wight, barrow_guard: barrowGuard, hollow_king: hollowKing,
+  skeleton, wight, barrow_guard: barrowGuard, barrow_cook: barrowCook, hollow_king: hollowKing,
   folk_reeve: Town.reeve, folk_sergeant: Town.sergeant, folk_knight: Town.knight, folk_magister: Town.magister, folk_huntress: Town.huntress, folk_smith: Town.smith, folk_armorer: Town.armorer, folk_innkeeper: Town.innkeeper, folk_grocer: Town.grocer, folk_priestess: Town.priestess, folk_child: Town.child,
   folk_farmer: Out.farmer, folk_farmwife: Out.farmwife, folk_trapper: Out.trapper, folk_fisher: Out.fisher, folk_miner: Out.miner, folk_warden: Out.warden, folk_corporal: Out.corporal, folk_monk: Out.monk, folk_peddler: Out.peddler, folk_carter: Out.carter,
   practice_dummy: practiceDummy, heath_fire: smallFire, heath_blaze: blaze, goose, lake_lantern: lakeLantern, lying_coat: lyingCoat, cook_pot: cookPot, seed_sack: seedSack, lost_hen: lostHen, wolf_snare: wolfSnare, fishing_net: fishingNet, powder_keg: powderKeg, moonpetal, egg_sac: eggSac, stolen_crate: stolenCrate, restless_grave: restlessGrave,
