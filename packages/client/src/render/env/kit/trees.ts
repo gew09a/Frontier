@@ -61,7 +61,7 @@ const DEEP = 1.7;
 function root(trunk: number, a: number, k: number, i: number): Poly {
   const turn = (i % 2 ? 1 : -1) * (0.3 + 0.14 * (i % 3)), at = (q: number, y: number, t: number): V3 => { const w = a + turn * t * t; return [Math.sin(w) * q, y, Math.cos(w) * q]; }, w = trunk * (0.3 + 0.05 * (i % 3)), again = i % 3 === 1;
   const line = [at(trunk * 0.5, trunk * 0.86, 0), at(trunk * 1.38, trunk * 0.3, 0.12), at(k * 0.85, trunk * 0.03, 0.4), at(k * 1.2, -trunk * 0.1, 0.62), at(k * 1.55, again ? trunk * 0.03 : -trunk * 0.26, 0.82), at(k * 1.9, -trunk * 0.3, 1)], thick = [w * 1.1, w * 0.95, w * 0.62, w * 0.42, w * 0.3, 0.02];
-  return again ? tube(line, thick, 5, 0.85) : tube(line.slice(0, 5), [...thick.slice(0, 4), 0.02], 5, 0.85);
+  return again ? tube(line, thick, 7, 0.85) : tube(line.slice(0, 5), [...thick.slice(0, 4), 0.02], 7, 0.85);
 }
 /**
  * The earth that has gathered round a trunk: a low mound, highest against the bark and where a root goes through it, that runs out
