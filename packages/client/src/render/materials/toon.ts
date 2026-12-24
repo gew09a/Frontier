@@ -126,7 +126,9 @@ const SKIN_FRAG_COLOR = /* glsl */`
 `;
 
 const SKIN_FRAG_OUT = /* glsl */`
-  float farOff = smoothstep( 7.0, 28.0, length( vViewPosition ) );
+  // Two things happen with distance. Dark paint is lifted from early on: that is no edge and cannot fray. The lit rim grows broad
+  // only beyond twenty metres: closer by one sees the body well enough, and a broad rim is a glowing fringe wherever pixels are large.
+  float eyeM = length( vViewPosition ), lifted = smoothstep( 7.0, 28.0, eyeM ), farOff = smoothstep( 20.0, 38.0, eyeM );
   float glow = max( max( vFx.x, affixGlow ) * vState.y, castMask * vCast.a );
   {
     // Glowing facets still need form: hot toward the eye, saturated at the edge.
@@ -147,7 +149,7 @@ const SKIN_FRAG_OUT = /* glsl */`
     outgoingLight += diffuseColor.rgb * vState.z * 0.35;
   }
   // And what is dark on it is lifted, what is light stays: more of its own colour, never a glow. Close by nothing changes.
-  outgoingLight *= 1.0 + farOff * 1.15 * ( 1.0 - smoothstep( 0.08, 0.52, dot( outgoingLight, vec3( 0.3, 0.55, 0.15 ) ) ) );
+  outgoingLight *= 1.0 + lifted * 1.15 * ( 1.0 - smoothstep( 0.08, 0.52, dot( outgoingLight, vec3( 0.3, 0.55, 0.15 ) ) ) );
   if ( affix == 3 ) {
     // A hard highlight, one facet at a time: this is plate, not skin.
     vec3 H = normalize( normalize( vViewPosition ) + normalize( ( viewMatrix * vec4( -0.35, 0.80, 0.48, 0.0 ) ).xyz ) );

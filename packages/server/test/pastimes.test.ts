@@ -41,7 +41,7 @@ describe('what they do while nobody disturbs them', () => {
 
   it('wolves hunt, and now and then they really catch something', () => {
     let began = 0, caught = 0, away = 0;
-    for (const [x, z] of [[118, 236], [70, 40], [-20, 6], [60, 0], [150, 230], [30, -20], [-60, 10], [90, 200]] as const) {
+    for (const [x, z] of [[118, 236], [70, 40], [-20, 6], [60, 0], [150, 230], [30, -20], [-60, 10], [90, 200], [170, 200], [40, 170], [-40, 60], [96, 60]] as const) {
       teleportPlayer(zone, p, x, z); unseen(); step(120);
       const prey = begin(zone, p);
       if (!prey) continue;
