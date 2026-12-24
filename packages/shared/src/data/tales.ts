@@ -9,7 +9,7 @@ function tale(id: string, level: number, name: string, giver: TaleDef['giver'], 
   const w = r.weight ?? 1;
   list.push({
     id: `tale:${id}`, kind: 'tale', name, region: null, giver, ender: r.ender ?? giver, level, minLevel: r.minLevel ?? Math.max(1, level - 1), after: (r.after ?? []).map((a): `tale:${string}` => `tale:${a}`),
-    text: r.text, wait: r.wait, done: r.done, ...(r.calls ? { calls: r.calls } : {}), ...(r.cheers ? { cheers: r.cheers } : {}), goals: r.goals, ...(r.hard ? { hard: true } : {}),
+    text: r.text, wait: r.wait, done: r.done, ...(r.calls ? { calls: r.calls } : {}), ...(r.cheers ? { cheers: r.cheers } : {}), goals: r.goals, ...(r.classId ? { classId: r.classId } : {}), ...(r.hard ? { hard: true } : {}),
     rewards: { xp: Math.round(((110 + 115 * level) * w) / 5) * 5, coins: Math.round((9 + 11 * level + 1.6 * level * level) * w), ...r.pay },
   });
 }
@@ -29,8 +29,23 @@ tale('lesson', 1, 'Ask Somebody Who Knows', 'hobb', {
   calls: 'Dame Ysolde, by the east road! Quillon has the tower! Tamsin\'s behind the inn!',
   wait: 'Your trainer. I\'d rather bury you later than tomorrow.',
   done: 'So Hobb\'s still sending them to me first. You know two things and do both of them badly, which is more than most bring.',
-  goals: [{ t: 'talk', label: 'Speak with your class trainer' }], pay: { goods: { potion: 2, bread: 4 } },
+  goals: [{ t: 'talk', label: 'Speak with your class trainer' }], pay: { lesson: true, goods: { potion: 2, bread: 4 } },
 });
+// Each trainer has a straw man of their own (vale/straw.ts), and an opinion of him.
+const drill = (classId: ClassId, giver: TaleDef['giver'], name: string, label: string, text: string, calls: string, wait: string, done: string, cheers: string): void =>
+  tale(`drill_${classId}`, 1, name, giver, { classId, weight: 0.35, after: ['lesson'], text, calls, wait, done, cheers, goals: [{ t: 'kill', enemies: ['straw_man'], count: 1, label, area: 'larkwell' }], pay: { gear: { slot: 'weapon', ilvl: 3, rarity: 'uncommon' } } });
+drill('warrior', 'ysolde', 'He Does Not Hit Back', 'Knock the straw out of him',
+  'The first one\'s free. That\'s a shield, and it isn\'t for hiding behind.\n\nShow me, on him. He\'s stuffed with straw and he\'s still won more than you have.', 'Not so close to the rack! I\'ve got to put that back!',
+  'He\'s beside the weapon rack. He hasn\'t moved. He\'s very disciplined.',
+  'Better. You shut your eyes. Everybody does, the first time.\n\nTake a proper one. It was left here, and he won\'t be back for it.', 'And keep the elbow in!');
+drill('mage', 'quillon', 'He Has Never Complained', 'Set about the straw man',
+  'The first one\'s free. It\'s the second that people regret.\n\nThere\'s a straw man by the door. He\'s been on fire eleven times, and he has never once complained.', 'Mind the window! And the other window!',
+  'By the door. From a little further off than that, if you would.',
+  'Hm. He\'s lost the hat. That was a good hat.\n\nTake this, it belonged to somebody with ambitions.', 'Do come back! If you can!');
+drill('ranger', 'tamsin', 'Gerald', 'Put an arrow in Gerald, and then some more',
+  'First one\'s free. Dip it, don\'t lick it.\n\nThat\'s Gerald. Put one in him and count to six, and don\'t talk while you\'re counting.', 'You\'re breathing like a cow!',
+  'By the butts. The one with the face.',
+  'He\'d be dead by now, if he\'d ever been alive. Slowly, which is the point.\n\nTake this one, I\'ve got another.', 'Gerald says well done!');
 tale('farm', 1, 'Mud and Tusks', 'hobb', {
   weight: 0.4, after: ['welcome'], ender: 'odo',
   text: 'Something\'s digging up Goldmeadow by night, and that wheat is our winter. Odo Brannock has sent word twice.',

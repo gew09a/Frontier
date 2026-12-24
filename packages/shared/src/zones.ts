@@ -7,6 +7,7 @@ import { valeColliders } from './vale/layout.ts';
 import { VALE_SPAWN } from './vale/people.ts';
 import { VALE_BOUNDS } from './vale/terrain.ts';
 import { VALE_CLIMB, valeHeight } from './vale/relief.ts';
+import { VALE_STRAW } from './vale/straw.ts';
 import { valeSpawns } from './vale/wild.ts';
 import { DUNGEONS, dungeonZone, type DungeonId } from './dungeons/index.ts';
 
@@ -109,7 +110,7 @@ export const BRIARVALE: ZoneDef = {
   bounds: VALE_BOUNDS,
   get colliders() { return valeColliders(); },
   spawn: VALE_SPAWN,
-  get spawns() { return [...valeSpawns()]; },
+  get spawns() { return [...valeSpawns(), ...VALE_STRAW]; },
   height: valeHeight,
   climb: VALE_CLIMB,
 };

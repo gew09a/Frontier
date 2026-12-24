@@ -46,6 +46,7 @@ export * from './vale/layout.ts';
 export * from './vale/views.ts';
 export * from './vale/day.ts';
 export * from './vale/people.ts';
+export * from './vale/straw.ts';
 export * from './vale/things.ts';
 export * from './vale/wild.ts';
 export * from './continent/index.ts';

@@ -8,7 +8,7 @@ import { VALE_RARES, VALE_RARE_ABILITIES, type ValeRareId } from './valeRares.ts
  * ask for all of it at once.
  */
 export type ValeEnemyId =
-  | 'boar' | 'old_sow' | 'wolf' | 'greymaw' | 'bear'
+  | 'straw_man' | 'boar' | 'old_sow' | 'wolf' | 'greymaw' | 'bear'
   | 'bogling' | 'bogling_caller' | 'mudwallow'
   | 'burrowkin' | 'fusetosser' | 'tallowick'
   | 'spinner' | 'spiderling' | 'silkmother'
@@ -100,6 +100,9 @@ export const VALE_ENEMIES: Readonly<Record<ValeEnemyId, EnemyDef>> = {
   // On the roads after dark, and only then. It was late when they set out, and it has not got any earlier.
   late_walker: enemy({ ...stay, id: 'late_walker', name: 'Late Walker', rank: 'normal', level: 2, body: 'shade', tint: ['#9fb4c8', 0.35], hp: 138, hpPerLevel: 41, power: 12.4, powerPerLevel: 3.7, armor: 6, speed: 3.4, chaseSpeed: 7.2, radius: 0.5, scale: 1.1,
     aggroRadius: 7, assistRadius: 0, preferredRange: 2, auto: { range: 2.7, intervalMs: 1900, base: 2, coeff: 0.6, school: 'shadow', impactDelayMs: 250 }, abilities: ['e_cold_hand'], abilityGapMs: [1600, 3000], xp: 34, loot: 'common', spoils: 'undead' }),
+  // Beside each trainer in Larkwell (vale/straw.ts): something that does not hit back.
+  straw_man: enemy({ ...stay, id: 'straw_man', name: 'Straw Man', title: 'Does Not Hit Back', rank: 'normal', level: 1, body: 'hedge_strawman', still: true, hp: 96, hpPerLevel: 0, power: 1, powerPerLevel: 0, armor: 0, speed: 0, chaseSpeed: 0, radius: 0.55, scale: 1.1,
+    aggroRadius: 0, assistRadius: 0, preferredRange: 2, auto: { range: 0, intervalMs: 60_000, base: 0, coeff: 0, school: 'physical', impactDelayMs: 0 }, abilities: [], abilityGapMs: [60_000, 60_000], xp: 10, loot: 'none', spoils: 'none', respawnMs: 6000 }),
   boar: enemy({ ...stay, id: 'boar', name: 'Briar Boar', rank: 'normal', level: 1, hp: 107, hpPerLevel: 31, power: 8.4, powerPerLevel: 2.8, armor: 10, speed: 3.2, chaseSpeed: 7.1, radius: 0.6, scale: 1.25,
     aggroRadius: 5.5, assistRadius: 0, preferredRange: 2, auto: { range: 2.7, intervalMs: 2000, base: 2, coeff: 0.7, school: 'physical', impactDelayMs: 240 }, abilities: ['e_boar_charge'], abilityGapMs: [1500, 2600], xp: 26, loot: 'scant', spoils: 'boar' }),
   // Only when the hollow comes up the track (server world/vale/pieces/stampede.ts).
