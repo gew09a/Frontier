@@ -23,6 +23,8 @@ export interface EnemySpawn {
   respawnMs?: number;
   /** Starts nothing: it fights when it is attacked, and alone. */
   mild?: boolean;
+  /** Notices nothing further off than this, whatever it is: busy, and close to a road. */
+  ear?: number;
   /** Briarvale: only about while it is dark (server world/vale/night.ts). */
   night?: true;
   /** Back and forth along this, instead of round the spawn point. */
