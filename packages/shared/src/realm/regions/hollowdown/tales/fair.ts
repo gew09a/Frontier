@@ -12,7 +12,7 @@ export const FAIR: Readonly<Record<string, TaleDraft>> = {
     goals: [use('show_pen', 5, 'Pens opened', 'prize_field'), kill(['prize_sow', 'prize_tup', 'prize_cockerel'], 6, 'Prize animals seen to', 'prize_field')], pay: { gear: ['waist', 'wrists'] },
   },
   best_in_show: {
-    level: 12, name: 'Best in Show', giver: 'coram', after: ['second_prize'], minLevel: 11, weight: 1.4,
+    level: 12, name: 'Best in Show', giver: 'coram', after: ['second_prize'], minLevel: 11, weight: 1.6, hard: true,
     text: 'I\'ll say one word about it.\n\nLady Marigold. She had the cup, the ribbon, and her picture done. She\'s eaten the picture. Next she\'ll want the village.\n\nBluebell would like the cup.',
     calls: 'Don\'t let her see that you\'re impressed!',
     wait: 'By the ring. Don\'t let her see that you\'re impressed.',
