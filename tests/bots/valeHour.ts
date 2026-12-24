@@ -60,7 +60,11 @@ class Ways {
     return this.free[k] === 1;
   }
   /** Somebody has tried, and could not get through here. */
-  shut(p: Spot): void { const { W } = this, k = this.key(p); for (const n of [k, k + 1, k - 1, k + W, k - W]) { this.open(n); this.free[n] = 2; } }
+  private readonly barred = new Set<number>();
+  shut(p: Spot): void { const { W } = this, k = this.key(p); for (const n of [k, k + 1, k - 1, k + W, k - W]) if (n >= 0 && n < this.size) { this.open(n); if (this.free[n] === 1) this.barred.add(n); this.free[n] = 2; } }
+  /** Whoever has barred every way out for himself was wrong about one of them. */
+  private unbar(): boolean { if (this.barred.size === 0) return false; for (const n of this.barred) this.free[n] = 1; this.barred.clear(); return true; }
+  find(from: Spot, to: Spot, reach: number): Spot[] | null { return this.search(from, to, reach) ?? (this.unbar() ? this.search(from, to, reach) : null); }
   /** Can one walk up there? Down always. */
   private climbs(a: Spot, b: Spot): boolean {
     const n = Math.ceil(dist(a, b) / 0.4), most = (this.world.climb ?? 9) * 0.92 * (dist(a, b) / n); let h = this.world.height(a.x, a.z);
@@ -73,7 +77,7 @@ class Ways {
     for (let i = 1; i <= n; i++) if (!isClear(this.world, a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, PLAYER_RADIUS + 0.1)) return false;
     return true;
   }
-  find(from: Spot, to: Spot, reach: number): Spot[] | null {
+  private search(from: Spot, to: Spot, reach: number): Spot[] | null {
     const { W, CELL, size } = this;
     if (dist(from, to) < 40 && this.straight(from, to)) return [to];
     const g = new Map<number, number>(), via = new Map<number, number>(), heap: [number, number][] = [];
@@ -224,9 +228,12 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   // ── People ──
   const has = (e: NpcEntity): boolean => talesAt(p, e.person!.id).some((o) => (o.status === 'ready' || o.status === 'available') && !(hopeless.get(o.id) ?? 0));
   const lessons = () => LESSONS[classId].filter((l) => lessonState(l, taughtTo(p), p.level, p.inv.coins) === 'open');
+  /** Those one has not got to, and how often. */
+  const missed = new Map<string, number>();
   function* visit(e: NpcEntity): Step {
     yield* go(e.move, 2.4);
-    if (far(e) > 4 || p.state === 'dead') return;
+    if (p.state === 'dead') return;
+    if (far(e) > 4) { missed.set(e.person!.id, (missed.get(e.person!.id) ?? 0) + 1); s.input.yaw = zone.rng() * 6.28; const from = a.now; while (a.now - from < 1500) { s.walkTo(p.move.x + Math.sin(s.input.yaw) * 4, p.move.z + Math.cos(s.input.yaw) * 4); yield 'walk'; } s.halt(); return; }
     s.do({ t: 'interact', id: e.id }); yield* wait(CLICK_MS, 'read');
     for (let n = 0; n < 12; n++) {
       listen();
@@ -315,9 +322,15 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       }
     };
     const work = function* (thing: string, more?: () => Step): Step {
-      const from = a.now;
-      const fell = out.deaths; while (open() && a.now - from < 420_000 && out.deaths === fell) {
-        const to = at(); if (!to) { yield* wait(1000, 'idle'); continue; }
+      const from = a.now; let looked = 0;
+      const fell = out.deaths; while (open() && a.now - from < 420_000 && out.deaths === fell && looked < 14) {
+        const to = at() as (Spot & { r?: number }) | undefined; if (!to) { yield* wait(1000, 'idle'); continue; }
+        // Only the place is known, not the thing: once round it with open eyes.
+        if ((to.r ?? 0) > 4) {
+          const q = Math.min(150, to.r! * 0.75) * (0.35 + 0.65 * zone.rng()), w = zone.rng() * 6.28, w2 = go({ x: to.x + Math.sin(w) * q, z: to.z + Math.cos(w) * q }, 5); looked++;
+          for (;;) { const n = w2.next(), now2 = at() as { r?: number } | undefined; listen(); if (n.done || !now2 || (now2.r ?? 0) <= 4) break; yield n.value; }
+          s.halt(); yield 'walk'; continue;
+        }
         // Whoever stands beside it has to go first.
         yield* go(to, 2.4);
         const near = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && far(e) < 9)[0];
@@ -402,7 +415,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         plans.push({ d: Math.max(0, d(to) - to.r) + 15 * Math.max(0, t.level - p.level) + tried * 120, what: `${t.name}: ${(t.goals[i] as TaleGoal).label ?? ''}`, run: function* () { const before = w.parts.join(), n = p.level, fell = out.deaths; yield* pursue(t, i); listen(); const w2 = wire(w.id); if (w2 && w2.status === 'active' && w2.parts.join() === before && p.level === n) hopeless.set(w.id, tried + 1); else if (out.deaths > fell) beaten.set(w.id, { level: p.level, n: (beaten.get(w.id)?.n ?? 0) + 1 }); } });
       }
       // Golden marks one can see from here, or has seen on the map.
-      for (const e of zone.npcs.values()) if (e.person && has(e)) plans.push({ d: d(e.move) + (d(e.move) < 50 ? 0 : 60), what: `a golden mark: ${e.person.name}`, run: () => visit(e) });
+      for (const e of zone.npcs.values()) if (e.person && has(e) && (missed.get(e.person.id) ?? 0) < 4) plans.push({ d: d(e.move) + (d(e.move) < 50 ? 0 : 60) + 80 * (missed.get(e.person.id) ?? 0), what: `a golden mark: ${e.person.name}`, run: () => visit(e) });
       const trainer = [...zone.npcs.values()].find((e) => e.person?.trainer === classId);
       if (trainer && lessons().length > 0) plans.push({ d: d(trainer.move) * (lessons().length > 1 ? 0.6 : 0.9), what: 'a lesson', run: () => visit(trainer) });
       const best = plans.sort((x, y) => x.d - y.d)[0];
