@@ -68,8 +68,19 @@ export function openHomes(plans: readonly RegionPlan[]): void {
     const seen = new Set<number>(); for (let dx = -12; dx <= 12; dx += 8) for (let dz = -12; dz <= 12; dz += 8) seen.add(keyOf(s.x + dx, s.z + dz));
     for (const k of seen) { const l = near.get(k); if (l) l.push(h); else near.set(k, [h]); }
   }
+  for (const p of plans) for (const place of p.places.values()) for (const s of place.hub?.structures ?? []) if (s.kind === 'lamp_post') outOfTheWay(s);
   setFloors(floorAt);
 }
+/** A lamp that came to stand before somebody's door, from the time when nobody went in there, steps a pace aside. */
+function outOfTheWay(lamp: Structure): void {
+  for (const h of near.get(keyOf(lamp.x, lamp.z)) ?? []) {
+    const { s, front } = h, [u, v] = within(s, lamp.x, lamp.z), off = u - h.room.door[0], c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+    if (Math.abs(off) > ASIDE || v < front || v > front + 2.6) continue;
+    const to = (h.room.door[0] + (off < 0 ? -ASIDE : ASIDE)) * s.s; lamp.x = s.x + to * c + v * n; lamp.z = s.z - to * n + v * c; return;
+  }
+}
+/** How far from the middle of a door that is. */
+const ASIDE = 1.7;
 export const homeOf = (s: Structure): Home | null => homes.get(s) ?? null;
 export const realmHomes = (): readonly Home[] => all;
 /** The house whose room this is in, with so much to spare. Whoever puts people or beasts somewhere asks here first. */

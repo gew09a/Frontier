@@ -16,6 +16,8 @@ const TAU = Math.PI * 2;
 export const quad = (a: V3, b: V3, c: V3, d: V3): Poly => ({ p: [...a, ...b, ...c, ...d], f: [0, 1, 2, 0, 2, 3], g: [0, 0] });
 /** Just under where the mesh builder takes something for a lamp and leaves its texture off. */
 export const GLOW = 0.29;
+/** Glass one looks out through: bright by day, dark by night (materials/toon.ts). */
+export const DAYLIGHT = 1.85;
 export const plaster = (c: string, h: number, glow = GLOW): Paint => ({ c, v: 0.04, top: 0, fade: [0, h * 0.7, 0.72], glow, surf: 'plaster' });
 export const boards: Paint = { c: (f) => (f.g % 3 === 1 ? '#7d6042' : f.g % 5 === 2 ? '#5f4831' : '#6f553a'), v: 0.07, top: 0, glow: GLOW, surf: 'timber' };
 export const beam: Paint = { c: '#4d3a29', v: 0.07, top: 0.1, glow: 0.1, surf: 'timber' };
@@ -59,7 +61,7 @@ export const disc = (q: number, n = 16): Poly => ({ p: [0, 0, 0.05, ...Array.fro
 /** A board of a window's frame, seen from the room only: from outside it would hang in the air. */
 export const slat = (x: number, y: number, w: number, h: number): Poly => quad([x - w / 2, y - h / 2, 0.05], [x + w / 2, y - h / 2, 0.05], [x + w / 2, y + h / 2, 0.05], [x - w / 2, y + h / 2, 0.05]);
 /** A pane with the day behind it. `yaw`: which way it looks into the room. */
-export const pane = (x: number, y: number, z: number, yaw: number, w = 0.72, h = 0.82): Prop => [part(at(sheet(w, h), x, y, z, yaw), { ...lit, c: '#ffe3a4', glow: 0.85 }), part(xf(join(slat(0, 0, 0.06, h), slat(0, 0, w, 0.06), slat(0, -h / 2 - 0.04, w + 0.24, 0.12), slat(0, h / 2 + 0.04, w + 0.2, 0.1), slat(-w / 2 - 0.03, 0, 0.07, h), slat(w / 2 + 0.03, 0, 0.07, h)), { p: [x, y, z], r: [0, yaw, 0] }), beam)];
+export const pane = (x: number, y: number, z: number, yaw: number, w = 0.72, h = 0.82): Prop => [part(at(sheet(w, h), x, y, z, yaw), { ...lit, c: '#ffe3a4', glow: DAYLIGHT }), part(xf(join(slat(0, 0, 0.06, h), slat(0, 0, w, 0.06), slat(0, -h / 2 - 0.04, w + 0.24, 0.12), slat(0, h / 2 + 0.04, w + 0.2, 0.1), slat(-w / 2 - 0.03, 0, 0.07, h), slat(w / 2 + 0.03, 0, 0.07, h)), { p: [x, y, z], r: [0, yaw, 0] }), beam)];
 /** A hearth against a wall, looking down +z before it is turned. */
 export function hearth(x: number, z: number, yaw: number, w: number, h: number, d: Detail): Prop {
   const t = { p: [x, 0, z] as V3, r: [0, yaw, 0] as V3 }, S = { ...stone(h, '#857a68', '#5f574a'), glow: 0.08 }, out: Prop = [
@@ -200,7 +202,7 @@ export function chapelRoom(_v: number, d: Detail): Prop {
   out.push(part(join(...(d ? [Z0 + 0.2, Z1 - 0.2] : [-4.3, -2.3, -0.4, 1.3]).flatMap((z) => [...[-1, 1].map((s) => xf(block(0.16, 3.95, 0.2), { p: [(s * X) / 2, (H + top) / 2 - 0.1, z], r: [0, 0, s * 0.68] })), box(0, H - 0.1, z, X * 2, 0.2, 0.2)])), beam));
   out.push(part(join(box(0, 0.05, -3.6, 3.0, 0.2, 1.7), box(0, 0.25, -3.75, 1.7, 0.86, 0.72), box(0, 1.1, -3.75, 1.9, 0.12, 0.86)), { ...S, surf: 'stone', c: '#b5aa92' }));
   if (d) return out;
-  const r = mulberry32(82), glass = (x: number, y: number, z: number, yaw: number, a: string, b: string): Prop => [part(at(join(...[-0.15, 0.15].flatMap((u) => [-0.68, -0.34, 0, 0.34, 0.68].map((k) => xf(sheet(0.3, 0.34), { p: [u, k, 0] })))), x, y, z, yaw), { c: (f) => ((f.g * 7) % 5 < 2 ? a : (f.g * 3) % 4 === 1 ? '#c9574c' : b), glow: 0.8, v: 0.1, surf: 'none' }), part(xf(join(block(0.06, 1.75, 0.09), ...[-0.5, 0, 0.5].map((k) => xf(block(0.62, 0.05, 0.09), { p: [0, k, 0] }))), { p: [x, y, z], r: [0, yaw, 0] }), iron)];
+  const r = mulberry32(82), glass = (x: number, y: number, z: number, yaw: number, a: string, b: string): Prop => [part(at(join(...[-0.15, 0.15].flatMap((u) => [-0.68, -0.34, 0, 0.34, 0.68].map((k) => xf(sheet(0.3, 0.34), { p: [u, k, 0] })))), x, y, z, yaw), { c: (f) => ((f.g * 7) % 5 < 2 ? a : (f.g * 3) % 4 === 1 ? '#c9574c' : b), glow: DAYLIGHT, v: 0.1, surf: 'none' }), part(xf(join(block(0.06, 1.75, 0.09), ...[-0.5, 0, 0.5].map((k) => xf(block(0.62, 0.05, 0.09), { p: [0, k, 0] }))), { p: [x, y, z], r: [0, yaw, 0] }), iron)];
   for (const z of [-3.2, -1.5, 0.2]) out.push(...glass(-X + 0.03, 2.1, z, Math.PI / 2, '#f0c777', '#8fc7bd'), ...glass(X - 0.03, 2.1, z, -Math.PI / 2, '#e8b26a', '#b98a9c'));
   // Pews, a cloth on the altar, a lark in gold on the wall behind it, and somebody who has been kneeling here for four hundred years.
   const pew = (x: number, z: number): Poly => join(box(x, 0.4, z, 1.5, 0.07, 0.36), box(x, 0.45, z + 0.2, 1.5, 0.55, 0.06), box(x - 0.68, 0, z + 0.04, 0.08, 0.95, 0.42), box(x + 0.68, 0, z + 0.04, 0.08, 0.95, 0.42));

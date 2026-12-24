@@ -19,6 +19,8 @@ export const worldUniforms = {
   uWind: { value: new THREE.Vector3(0.8, 0.35, 1) },
   /** 0 = plain distance fog. 1 = fog hugs the ground, so tall things stay readable across the map. */
   uFogLift: { value: 0 },
+  /** 0 by day, 1 by night: for windows one looks out of. The environment sets it. */
+  uDark: { value: 0 },
   /** Haze colour toward the enemy (north) and how much of it applies; matches the sky's own northern horizon. */
   uFogNorth: { value: new THREE.Vector4(0, 0, 0, 0) },
   /** The colours of the land, drained: a tint (rgb) and how much of its own colour everything keeps (w). Characters are not touched. */
@@ -348,6 +350,8 @@ const GLOW = /* glsl */`
 /** Paint, then what it is painted on, then the pall over the land. */
 const WEAR = /* glsl */`
 glowing = vGlow;
+// More than one: glass with the day behind it. When that has gone, it is a dark pane with a candle in it.
+if ( vGlow > 1.5 ) { glowing = vGlow - 1.0; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.030, 0.045, 0.095 ) + diffuseColor.rgb * 0.10, uDark ); }
 #ifdef SURFACED
 if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
   if ( vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} ) {
@@ -413,7 +417,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     // The same clock twice: fragment shaders of others already declare uTime for themselves.
     s.uniforms.uTime = s.uniforms.uPulse = worldUniforms.uTime;
     s.uniforms.uWind = worldUniforms.uWind;
-    s.uniforms.uFogLift = worldUniforms.uFogLift;
+    s.uniforms.uFogLift = worldUniforms.uFogLift; s.uniforms.uDark = worldUniforms.uDark;
     s.uniforms.uFogNorth = worldUniforms.uFogNorth;
     s.uniforms.uPall = worldUniforms.uPall;
     s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
@@ -426,7 +430,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${HAZE_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${HAZE_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)
