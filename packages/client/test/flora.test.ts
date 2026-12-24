@@ -43,6 +43,7 @@ const height = (g: THREE.BufferGeometry): number => { let y = 0; corners(g, (_x,
 describe('what grows on the continent', () => {
   it('builds at every level, each far cheaper than the one before', () => {
     expect(told(faults((k, v) => {
+      // From afar, too, a trunk goes a metre and a half into the hill: that is one more ring of it.
       const [near, far, out] = LEVELS.map((l) => tris(of(k, v, l))) as [number, number, number], all = `${near}/${far}/${out}`;
       return [LEVELS.some((l) => !of(k, v, l).getAttribute('position').array.every(Number.isFinite)) && 'has a corner that is nowhere', near > (GIANTS.has(k) ? 5400 : 3300) && `near ${all}`, (far > (GIANTS.has(k) ? 760 : 570) || far > near * 0.62) && `far ${all}`, (out > 110 || out < 6 || out > far) && `horizon ${all}`];
     }))).toEqual([]);
