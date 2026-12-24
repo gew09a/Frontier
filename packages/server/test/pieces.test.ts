@@ -1,9 +1,10 @@
 import { addThreatTo } from '../src/sim/combat/threat.ts';
-import { AREAS, BRIARVALE, SANDBOX, type ServerMsg } from '@frontier/shared';
+import { AREAS, BRIARVALE, PEOPLE, SANDBOX, type ServerMsg } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { createBot } from '../../../tests/bots/client.ts';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 import { PIECE_NAMES } from '../src/world/vale/pieces.ts';
+import { MEETINGS } from '../src/world/vale/pieces/meetings.ts';
 import { bootServer } from './helpers.ts';
 import { damage } from '../src/sim/combat/damage.ts';
 import { die } from '../src/sim/combat/death.ts';
@@ -11,6 +12,7 @@ import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { castOf, extrasOf, runningPieces, tryPiece } from '../src/world/vale/pieces.ts';
 import { setTale } from '../src/world/vale/tales.ts';
+import { setLevel } from '../src/sim/combat/progression.ts';
 
 type Scene = Extract<ServerMsg, { t: 'scene' }>;
 const scenes = (s: SimPlayer): Scene[] => s.messages.filter((m): m is Scene => m.t === 'scene');
@@ -256,6 +258,50 @@ describe('the stack at the Smoulder', () => {
   });
 });
 
+describe('those who come up and speak', () => {
+  /** Set down where one of them belongs, with the work behind him that leads there. */
+  function out(name: string, tale: string, level = 8): { a: Arena; s: SimPlayer; said: () => string[]; end: () => Scene | undefined; at: { x: number; z: number } } {
+    const piece = MEETINGS.find((m) => m.id === `piece:${name}`)!, a = createArena(BRIARVALE, 5, { start: 'briarvale' }), s = a.join('warrior'), lines: string[] = [];
+    setLevel(a.zone, s.p, level); s.p.god = true; setTale(s.p, `tale:${tale}`, 'done');
+    teleportPlayer(a.zone, s.p, piece.at.x, piece.at.z);
+    return { a, s, at: piece.at, end: () => scenes(s).filter((m) => m.tale === piece.id && m.end).at(-1), said: () => { for (const e of a.log) if (e.e === 'say' && !lines.includes(e.text)) lines.push(e.text); return lines; } };
+  }
+  const until = (o: ReturnType<typeof out>, done: () => boolean, ms = 60_000): void => { o.a.run(ms, () => { o.said(); return done(); }); expect(done()).toBe(true); };
+
+  it('come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once', () => {
+    for (const [name, tale, last] of [['toll', 'quarry', 'Go on, then. Go ON. Before it gets about.'], ['firstday', 'north', 'Here. That\'s what I took yesterday. It was mine, I was practising.'], ['relief', 'sashes', 'Oh, it\'s easy to WALK. I\'d forgotten.'], ['late', 'barrows', 'I\'ve still got the key, look. You have it. Somebody ought to be able to get in.']] as const) {
+      const o = out(name, tale), coins = o.s.p.inv.coins;
+      until(o, () => o.end() !== undefined, 90_000);
+      expect(o.said(), name).toContain(last); expect(o.end(), name).toMatchObject({ end: 'good' });
+      if (name !== 'late') expect(o.s.p.inv.coins, name).toBeGreaterThan(coins);
+      o.a.run(3000); expect(runningPieces(o.a.zone), name).toHaveLength(0); expect([...o.a.zone.npcs.values()].filter((e) => /^(Somebody (Small|Late Home)|A Highwayman|Host Sentry)$/.test(e.name)), name).toEqual([]);
+      // Not again at once.
+      o.a.run(100_000); expect(runningPieces(o.a.zone).filter((r) => r.piece.id === `piece:${name}`), name).toHaveLength(0);
+    }
+  }, 120_000);
+  it('let whoever walks on walk on, and have an answer to it', () => {
+    for (const [name, tale, words] of [['toll', 'quarry', 'Nobody ever STOPS!'], ['relief', 'sashes', 'That\'s what the LAST one did!'], ['late', 'barrows', 'No. I\'ll ask at the next house.']] as const) {
+      const o = out(name, tale), run = () => runningPieces(o.a.zone).find((r) => r.piece.id === `piece:${name}`), side = { n: 0 };
+      until(o, () => { const r = run(), e = r && extrasOf(o.a.zone, r)[0]; if (r?.step === 2 && e && Math.hypot(e.move.x - o.s.p.move.x, e.move.z - o.s.p.move.z) < 5) { side.n++; teleportPlayer(o.a.zone, o.s.p, o.at.x + (side.n % 2 ? 14 : 0), o.at.z); } return o.end() !== undefined; }, 90_000);
+      expect(o.said(), name).toContain(words); expect(o.end()!.text, name).not.toBe(MEETINGS.find((m) => m.id === `piece:${name}`)!.end.good);
+    }
+  }, 120_000);
+  it('has somebody in a web follow one\'s steps as far as Elsbeth', () => {
+    const o = out('webbed', 'spinners'), to = PEOPLE.elsbeth, p = o.s.p;
+    until(o, () => {
+      const r = runningPieces(o.a.zone).find((q) => q.piece.id === 'piece:webbed');
+      // As somebody walks, and not as somebody is set down.
+      if (r?.step === 2) { const d = Math.hypot(to.x - p.move.x, to.z - p.move.z); if (d > 3) o.s.walkTo(to.x + 1, to.z + 1); else o.s.halt(); }
+      return o.end() !== undefined;
+    }, 120_000);
+    expect(o.said()).toContain('WHICH Tuesday?'); expect(o.said()).toContain('Martin? You\'ve been gone since Tuesday.'); expect(o.end()).toMatchObject({ end: 'good' });
+  }, 60_000);
+  it('leave somebody alone who is fighting, or for whom they are not meant', () => {
+    const o = out('relief', 'farm'); o.a.run(5000); expect(runningPieces(o.a.zone)).toHaveLength(0);
+    const f = out('relief', 'sashes'); f.a.run(4000, () => { f.s.p.lastCombatAt = f.a.now; return false; }); expect(runningPieces(f.a.zone)).toHaveLength(0);
+  });
+});
+
 describe('over a real connection', () => {
   // The simulation alone does not show it: what comes along has to be told to somebody, too.
   it.each(PIECE_NAMES)('%s is seen by whoever is there, and throws nobody out', async (name) => {
@@ -265,8 +311,8 @@ describe('over a real connection', () => {
       const before = new Set(b.entities.keys());
       b.send({ t: 'dev', cmd: { k: 'god', on: true } });
       b.send({ t: 'dev', cmd: { k: 'event', name } });
-      const body = { stampede: 'boar', stack: 'heath_fire', count: 'host_levy', lanterns: 'lake_lantern', service: 'skeleton', supper: 'skeleton', climb: 'guard', offduty: 'skeleton' }[name]!, come = (): number => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length;
-      await b.waitFor(`somebody of the ${name}`, () => come() >= (name === 'climb' ? 2 : 3), 25_000);
+      const body = { stampede: 'boar', stack: 'heath_fire', count: 'host_levy', lanterns: 'lake_lantern', service: 'skeleton', supper: 'skeleton', climb: 'guard', offduty: 'skeleton', toll: 'burrowkin', webbed: 'folk_trapper', firstday: 'cutthroat', relief: 'host_levy', late: 'skeleton' }[name]!, come = (): number => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length;
+      await b.waitFor(`somebody of the ${name}`, () => come() >= (MEETINGS.some((m) => m.id === `piece:${name}`) ? 1 : name === 'climb' ? 2 : 3), 25_000);
       // On the water, as it is told to whoever looks, and not along the bottom of the lake.
       if (name === 'lanterns') { const deep = (e: { x: number; z: number }): number => -BRIARVALE.height(e.x, e.z), lit = () => [...b.entities.values()].filter((e) => e.d === body && deep(e) > 0.4); await b.waitFor('one over deep water', () => lit().length > 0, 25_000); for (const e of lit()) expect(e.h, `${e.n} over ${deep(e).toFixed(1)} m`).toBeGreaterThan(deep(e) - 0.2); }
       expect(b.closed).toBeNull();
