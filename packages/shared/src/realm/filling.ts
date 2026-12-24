@@ -14,6 +14,7 @@ import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
 import { GROUNDS, homesOf, wished, type Ground, type GroundName, type GroundWish } from './grounds.ts';
 import { groundOfFigure, strokesAt } from './figures.ts';
 import { growPlaces } from './grow.ts';
+import { LANE_CLEAR_M, laneDistance } from './lanes.ts';
 import { HEARTS, type HeartName } from './hearts.ts';
 import { calmer } from './cell.ts';
 import { grazes } from './open.ts';
@@ -155,7 +156,7 @@ export function fill(o: Site): void {
     const packs = area ? places.get(area)!.row.packs : [], luck = packs.reduce((n, k) => n + k.share, 0);
     for (const [right, before] of g.crew ?? []) {
       const p = at(right, before);
-      if (!luck || rng() < 0.2 || !steady(p.x, p.z) || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || findsNear(p.x, p.z, 34).some((f) => f.kind !== 'heart') || spawns.some((s) => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < 26 ** 2) || o.people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 28)) continue;
+      if (!luck || rng() < 0.2 || !steady(p.x, p.z) || laneDistance(o.lanes, p.x, p.z) < LANE_CLEAR_M || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || findsNear(p.x, p.z, 34).some((f) => f.kind !== 'heart') || spawns.some((s) => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < 26 ** 2) || o.people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 28)) continue;
       let roll = rng() * luck; const pack = packs.find((k) => (roll -= k.share) <= 0) ?? packs[0]!;
       const who = pack.who.slice(0, 3);
       o.stand(who, p, Math.max(o.levelIn(area!, pack.levels, rng), ...who.map((e) => ENEMIES[e]?.level ?? 0)), area as PlaceId, rng, rng() < (who.every(grazes) ? 0.85 : calmer(book, who.length === 1 ? 0.5 : 0.25)));
