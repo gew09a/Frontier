@@ -159,7 +159,7 @@ tale('short', 6, 'One Short', 'hobb', {
 });
 tale('crossed_out', 4, 'Three Bowls', 'bet', {
   weight: 0.7, minLevel: 3, ender: 'alda',
-  text: 'That\'s far enough. All right, you saw three bowls. The grey ones take anybody over fifteen, and Ned\'s sixteen in May.\n\nThere\'s a woman in Larkwell who writes down who\'s dead.',
+  text: 'All right, you saw three bowls. The grey ones take anybody over fifteen, and Ned\'s sixteen in May.\n\nThere\'s a woman in Larkwell who writes down who\'s dead.',
   calls: 'Edmund Ashlock. Get her to put a line through it.',
   wait: 'She\'ll not like it. Ask her anyway. If she says no, ask her how old hers were.',
   done: 'Say that again, and shut the door first.\n\nEdmund. Ashlock. There. "Of a fever." You couldn\'t tell it from the others, could you?',
@@ -596,7 +596,7 @@ tale('book', 10, 'Once Round: The Last Page', 'alda', {
   goals: [{ t: 'talk', who: 'pip', label: 'Show Pip the last page', says: 'He turns every one of them over. He does Odo\'s O in the air with his finger. He smells the thumb.\n\n"What\'s on this one?"\n\nNothing, yet.\n\n"Then that\'s mine," he says.' }, { t: 'talk', label: 'Bring the book back to Alda' }], pay: { gear: { slot: 'feet', ilvl: 12, rarity: 'epic' } },
 });
 tale('road', 10, 'The Dawnhold Road', 'alda', {
-  weight: 0.8, minLevel: 9, after: ['king'], ender: 'bram',
+  weight: 0.8, minLevel: 10, after: ['barrows'], ender: 'bram',
   text: 'You\'re going to outgrow us. I\'ve seen the look before.\n\nPast the east gate the road runs to Dawnhold, where whole towns are built in a season and burned in a night. They need you more than we do.',
   calls: 'Tell Bram that Larkwell pays! There\'s no hurry! I mean that!',
   wait: 'East gate, then keep walking until the walls. There\'s no hurry. I mean that.',

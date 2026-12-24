@@ -13,7 +13,7 @@ import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 import { interactMeta } from '../src/world/interact.ts';
 import { changePurse } from '../src/world/purse.ts';
 import { diffTales, taleLogFrom } from '../src/db/tales.ts';
-import { acceptTale, finishTale, setTale, talesAt } from '../src/world/vale/tales.ts';
+import { acceptTale, finishTale, setTale, taleMark, talesAt } from '../src/world/vale/tales.ts';
 import { createArena, emptyField, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 
 /** Those of Briarvale. The regions have their own tests. */
@@ -233,6 +233,16 @@ describe('tales', () => {
     a.zone.rng = () => 0.999;
     kill(a, s, g.from[0]!, 10);
     expect(s.p.tales.active[0]!.parts).toEqual([2]);
+  });
+
+  it('calls nobody back for what he has outgrown, still gives it to whoever asks, and lets him go on to the next page', () => {
+    const { a, s } = setup(), p = s.p, at = (who: 'marta' | 'odo'): string[] => talesAt(p, who).map((o) => `${o.id} ${o.status}`);
+    p.tales = { active: [], done: ['tale:welcome', 'tale:lesson', 'tale:drill_warrior', 'tale:farm'] };
+    p.level = 2; expect(at('marta')).toContain('tale:seed available'); expect(taleMark(p, 'marta')).toBe('available'); expect(at('odo')).toEqual(['tale:boars available']);
+    p.level = 5; expect(at('marta')).toContain('tale:seed past'); expect(taleMark(p, 'marta')).toBeNull();
+    expect(at('odo')).toEqual(['tale:bees available', 'tale:boars past']); expect(taleMark(p, 'odo')).toBe('available');
+    goTo(a, s, person(a, 'marta')); s.do({ t: 'quest', action: 'accept', questId: 'tale:seed' }); a.run(50);
+    expect(tale(s, 'seed')).toMatchObject({ status: 'active' });
   });
 
   it('can be put down and taken up again', () => {

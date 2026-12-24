@@ -62,7 +62,7 @@ export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'aban
   }
   if (p.state === 'dead') return;
   // Two people may stand close together: the one it concerns is meant.
-  const here = [...zone.npcs.values()].filter((e) => e.person && inReach(p, e) && isThereFor(p, e.person)), one = here.find((e) => talesAt(p, e.person!.id).some((o) => o.id === id && o.status === (action === 'accept' ? 'available' : 'ready'))) ?? here[0];
+  const here = [...zone.npcs.values()].filter((e) => e.person && inReach(p, e) && isThereFor(p, e.person)), one = here.find((e) => talesAt(p, e.person!.id).some((o) => o.id === id && (action === 'accept' ? o.status === 'available' || o.status === 'past' : o.status === 'ready'))) ?? here[0];
   if (!one) return refuse(p, 'There is no one here to talk to about that.');
   // How it ends hangs on what has been decided on the way, and is forgotten with it.
   const t = TALES[id], cheers = t && endOf(t, findTale(p, id)?.parts ?? []).cheers;
