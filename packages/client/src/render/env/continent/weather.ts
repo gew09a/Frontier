@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mulberry32 } from '@frontier/shared';
-import { worldUniforms } from '../../materials/index.ts';
+import { PAINTED, surfaceUniforms, worldUniforms } from '../../materials/index.ts';
 import { lightUniforms } from './light.ts';
 import type { MoodNow } from './moods.ts';
 import { COVERS, COARSE, FINE, patchUniforms } from './patch.ts';
@@ -34,7 +34,7 @@ void main() {
   p = wrapped( p, box ); p.y = mix( p.y, uAir.y - 2.6 + fract( aSeed.y + 0.5 ) * 3.4, sand );
   vec4 mv = viewMatrix * vec4( p, 1.0 );
   vec3 along = normalize( ( viewMatrix * vec4( v, 0.0 ) ).xyz );
-  float streak = rain * 0.55 + sand * 0.9, wide = rain * 0.006 + snow * ( 0.022 + 0.022 * r ) + ash * ( 0.020 + 0.03 * r ) + sand * 0.012, near = -mv.z;
+  float streak = rain * ${PAINTED ? '0.85' : '0.55'} + sand * 0.9, wide = rain * ${PAINTED ? '0.009' : '0.006'} + snow * ( 0.022 + 0.022 * r ) + ash * ( 0.020 + 0.03 * r ) + sand * 0.012, near = -mv.z;
   // To the right of where it falls: to the left, a streak would turn its back to the eye and never be drawn.
   vec2 dir = normalize( along.xy + 1e-4 ), side = vec2( dir.y, - dir.x );
   // Never thinner than a pixel, or it would flicker instead of falling.
@@ -151,6 +151,8 @@ export function createWeather(): Weather {
       // Falling things take turns: together they are never more than there are specks.
       const ash = m.ember * 0.4, sum = Math.max(1, m.rain + m.snow + ash + m.sand);
       (uF.uFall!.value as THREE.Vector4).set(m.rain / sum, m.snow / sum, ash / sum, (high < 14 ? m.sand * 0.5 : 0) / sum);
+      // Where it rains, stone and trodden earth shine.
+      if (PAINTED) surfaceUniforms.uWet.value = 0.6 + 0.9 * m.rain;
       uF.uLit!.value = 1 - 0.72 * lightUniforms.uNight.value;
       falling.visible = m.rain + m.snow + ash + m.sand > 0.02;
       (uG.uGlowMix!.value as THREE.Vector3).set(m.ember * 0.55, high < 14 ? m.motes * 0.42 : 0, 0);
@@ -158,6 +160,6 @@ export function createWeather(): Weather {
       uB.uBeams!.value = m.beams * sunlit * 0.30;
       beams.visible = m.beams * sunlit > 0.03 && high < 40;
     },
-    dispose() { object.removeFromParent(); for (const m of [falling, glowing, beams]) { m.geometry.dispose(); m.material.dispose(); } },
+    dispose() { if (PAINTED) surfaceUniforms.uWet.value = 0.6; object.removeFromParent(); for (const m of [falling, glowing, beams]) { m.geometry.dispose(); m.material.dispose(); } },
   };
 }
