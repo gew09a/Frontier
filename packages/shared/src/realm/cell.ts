@@ -8,6 +8,7 @@ import { hashString } from '../rng.ts';
 import type { PersonId } from '../vale/people.ts';
 import type { Pack, RegionContent } from './author.ts';
 import { BOOKS } from './books.ts';
+import { outOf } from './boxes.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
 import type { Door } from './hubs.ts';
 import { grazes, openIn } from './open.ts';
@@ -74,6 +75,14 @@ export function settledIn(cx: number, cz: number): readonly RealmSpawn[] {
   return l;
 }
 
+/** Nobody waits inside a wall, a rock or somebody's house: whoever would steps out of it. */
+function outside(cx: number, cz: number, list: readonly RealmSpawn[]): readonly RealmSpawn[] {
+  if (list.length === 0) return list;
+  const walls: Structure[] = [];
+  for (const plan of plansNear(cx, cz)) { const { cells } = sorted(plan); for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) walls.push(...cells.get(cellKey(cx + i, cz + k))?.structures ?? []); }
+  return walls.length === 0 ? list : list.map((s) => { const p = outOf(walls, s, 0.6); return p.x === s.x && p.z === s.z ? s : { ...s, ...p }; });
+}
+
 const cache = new Map<number, RealmCell>();
 let cachedFor: readonly Site[] | null = null;
 /** Enough for thirty people in thirty different corners. */
@@ -93,7 +102,7 @@ export function realmCell(cx: number, cz: number): RealmCell {
   let trees: readonly ScatterProp[] | null = null;
   const cell: RealmCell = { cx, cz, ...c,
     // Only the server asks who lives here.
-    get spawns() { return everybody ??= [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]; },
+    get spawns() { return everybody ??= outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]); },
     get scatter() { if (!trees) { trees = cellScatter(cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)); } return trees; } };
   if (cache.size >= KEEP) cache.delete(cache.keys().next().value!);
   cache.set(key, cell);

@@ -97,4 +97,26 @@ export const sheep: CharacterDefinition = {
     });
   },
 };
-export const REALM_THINGS: Readonly<Record<string, CharacterDefinition>> = { quest_board: questBoard, tally_post: tallyPost, sheep };
+/** A dray with a milestone on it, roped down by somebody who has done this before. It says IV. */
+export const stoneCart: CharacterDefinition = {
+  ...still([]), height: 2.1, radius: 1.5,
+  build(b) {
+    const plank: Paint = { c: PAL.wood, v: 0.14, top: 0.2 }, stone: Paint = { c: (f) => (f.ny > 0.5 ? '#c9c8bb' : '#a3a297'), v: 0.1, top: 0.12 }, cut: Paint = { c: '#4b4a45', v: 0, line: 0 }, rope: Paint = { c: '#c8ab72', v: 0.1 };
+    for (let i = 0; i < 5; i++) b.part('root', xf(block(0.15, 0.045, 1.35), { p: [-0.62 + i * 0.31, 0.78 + (i % 2) * 0.01, 0] }), { ...plank, c: i % 2 ? '#94693f' : '#a57a4c' });
+    b.part('root', join(...[-1, 1].map((s) => xf(block(0.05, 0.16, 1.4), { p: [s * 0.8, 0.9, 0] })), xf(block(0.8, 0.14, 0.05), { p: [0, 0.9, -1.38] })), dark);
+    b.part('root', join(...[-1, 1].map((s) => xf(block(0.045, 0.045, 0.95), { p: [s * 0.42, 0.72, 2.1], r: [0.05, 0, 0] })), xf(block(0.5, 0.045, 0.045), { p: [0, 0.68, 2.95] })), dark);
+    // Two wheels: rim, spokes, nave.
+    for (const s of [-1, 1]) {
+      const n = 12, rim = Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return xf(block(0.05, 0.062, 0.17), { p: [s * 0.94, 0.62 + Math.cos(a) * 0.58, 0.1 + Math.sin(a) * 0.58], r: [a, 0, 0] }); });
+      b.part('root', join(...rim), iron);
+      b.part('root', join(...[0, 1, 2, 3].map((i) => xf(block(0.03, 0.54, 0.035), { p: [s * 0.94, 0.62, 0.1], r: [(i / 4) * Math.PI, 0, 0] })), xf(block(0.1, 0.1, 0.1), { p: [s * 0.95, 0.62, 0.1], r: [0.78, 0, 0] })), wood);
+    }
+    // The stone lies on its back with its face up: whoever pushes can read it.
+    b.part('root', xf(loft([{ y: -1.05, r: 0.44 }, { y: 0.55, r: 0.42 }, { y: 0.86, r: 0.3 }, { y: 0.98, r: 0.1 }], { n: 10 }), { p: [0, 1.12, -0.08], r: [Math.PI / 2 - 0.06, 0, 0], s: [1, 1, 0.62] }), stone);
+    b.part('root', join(xf(block(0.03, 0.012, 0.2), { p: [-0.16, 1.41, 0.16] }), xf(block(0.026, 0.012, 0.2), { p: [0.02, 1.41, 0.16], r: [0, 0.28, 0] }), xf(block(0.026, 0.012, 0.2), { p: [0.13, 1.41, 0.16], r: [0, -0.28, 0] })), cut);
+    b.part('root', join(...([[-0.5], [0.52]] as const).map(([z]) => tube([[-0.8, 0.86, z], [-0.46, 1.3, z], [0, 1.44, z], [0.46, 1.3, z], [0.8, 0.86, z]], [0.028, 0.028, 0.028, 0.028, 0.028], 5))), rope);
+    b.part('root', join(...([[-0.45, -1.1, 0.13], [0.5, -1.0, 0.11], [0.42, 1.05, 0.1]] as const).map(([x, z, r], i) => xf(rock(mulberry32(31 + i), r, { detail: 0 }), { p: [x, 0.86, z] }))), stone);
+  },
+};
+
+export const REALM_THINGS: Readonly<Record<string, CharacterDefinition>> = { quest_board: questBoard, tally_post: tallyPost, sheep, stone_cart: stoneCart };

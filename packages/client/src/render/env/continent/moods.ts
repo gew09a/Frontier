@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { REGION_IDS, regionAt, type RegionId } from '@frontier/shared';
+import { REGION_IDS, biomeAt, regionAt, type BiomeId, type RegionId } from '@frontier/shared';
 
 /**
  * The light of every country, as it is at noon. What the hour does to it is worked out in day.ts.
@@ -24,40 +24,42 @@ export interface Mood {
   aurora: number; wild: number; storm: number; heat: number;
   /** 1: it never gets lighter here than dusk. */
   dusk: number;
+  /** How golden the evening is, 0..1. */
+  gold: number;
   /** Strength of the wind. */
   wind: number;
 }
 const PLAIN: Mood = {
   haze: '#b6c3c4', mid: '#9dbacb', high: '#5788b4', cloud: '#ece7da', under: '#8d98a4', sun: '#ffe9c6', sky: '#b6cade', soil: '#7d7752', sunI: 3.0, hemiI: 2.5, cover: 0.42, sight: 4600, mist: 0, mistTop: 30, keep: 0.82, tint: '#e2e4e6',
-  rain: 0, snow: 0, ember: 0, sand: 0, motes: 0.35, beams: 0, aurora: 0, wild: 0, storm: 0, heat: 0, dusk: 0, wind: 0.8,
+  rain: 0, snow: 0, ember: 0, sand: 0, motes: 0.35, beams: 0, aurora: 0, wild: 0, storm: 0, heat: 0, dusk: 0, gold: 1, wind: 0.8,
 };
 const m = (over: Partial<Mood>): Mood => ({ ...PLAIN, ...over });
 
 export const MOODS: Readonly<Record<RegionId | 'sea', Mood>> = {
-  sea: m({ haze: '#b2c4cc', mid: '#94b6ca', high: '#4f80ae', sunI: 2.8, sight: 5200, motes: 0, wind: 1 }),
+  sea: m({ haze: '#c0d2d8', mid: '#9cc0d4', high: '#4d82b4', sunI: 3.2, sight: 5200, motes: 0, wind: 1 }),
   // Late summer, a fair wind, and somewhere a sheep.
-  hollowdown: m({ haze: '#b9c7c9', mid: '#9cbccd', high: '#4f87b9', sun: '#ffe9c0', soil: '#878050', sunI: 3.7, cover: 0.44, sight: 5200, mist: 1900, mistTop: 26, keep: 0.94, tint: '#efece0' }),
-  sallowfen: m({ haze: '#a3a988', mid: '#9ba999', high: '#6c8587', cloud: '#cfcbb0', under: '#7c8374', sun: '#f2e4ae', sky: '#a9b8a2', soil: '#6c6a40', sunI: 2.3, hemiI: 2.6, cover: 0.72, sight: 1700, mist: 260, mistTop: 13, keep: 0.72, tint: '#dcdfc8', motes: 0.7, wind: 0.5 }),
-  elderwood: m({ haze: '#94ab8b', mid: '#97b1a4', high: '#588694', cloud: '#e4e6d2', sun: '#fff0b4', sky: '#aacda8', soil: '#748748', sunI: 3.3, hemiI: 3.2, cover: 0.5, sight: 2100, mist: 520, mistTop: 34, keep: 0.86, tint: '#e0e8da', motes: 1, beams: 1, wind: 0.6 }),
-  skerrow: m({ haze: '#aab8be', mid: '#8fa5b2', high: '#58788f', cloud: '#d8dcdc', under: '#6e7c88', sun: '#eceade', sky: '#a9bccc', soil: '#6c7060', sunI: 2.5, cover: 0.74, sight: 2900, mist: 900, mistTop: 40, keep: 0.72, tint: '#dce2e6', rain: 0.25, motes: 0, wind: 1.5 }),
-  dawnreach: m({ haze: '#bfcac6', mid: '#9ebfd0', high: '#4a84bb', sun: '#ffe9be', soil: '#8a804e', sunI: 3.7, cover: 0.34, sight: 5000, mist: 1700, mistTop: 24, keep: 0.9, tint: '#eae6da' }),
-  highmarch: m({ haze: '#b2c8d8', mid: '#86b2d2', high: '#3873b2', cloud: '#f4f2ec', sun: '#fff1d6', sky: '#b4d0ec', soil: '#768056', sunI: 3.4, cover: 0.38, sight: 7600, keep: 0.92, tint: '#e6e9ec', motes: 0.2, wind: 1.3 }),
-  amberveldt: m({ haze: '#d6c8a4', mid: '#b4c5c4', high: '#568eb8', cloud: '#fbf0d8', under: '#a49c92', sun: '#ffe2ae', sky: '#c2ccd4', soil: '#9c8456', sunI: 3.3, cover: 0.26, sight: 5200, keep: 0.92, tint: '#efe6d4', wind: 1.4, heat: 0.2 }),
-  jadewater: m({ haze: '#aac6b0', mid: '#8fc0c0', high: '#4590aa', cloud: '#eef0e0', sun: '#fff2c0', sky: '#a6d2c0', soil: '#6f8444', sunI: 3.1, hemiI: 3.0, cover: 0.56, sight: 2200, mist: 460, mistTop: 40, keep: 0.95, tint: '#e2ebde', motes: 0.9, beams: 0.7, rain: 0.15, wind: 0.5 }),
+  hollowdown: m({ haze: '#c8d5d1', mid: '#a5c7db', high: '#4b86b8', cloud: '#fbf6ea', under: '#9aa6b2', sun: '#ffe6b4', sky: '#bcd4ea', soil: '#8d8a56', sunI: 4.1, cover: 0.42, sight: 5200, mist: 1900, mistTop: 26, keep: 0.96, tint: '#f3f0e4' }),
+  sallowfen: m({ haze: '#c0c8a6', mid: '#adbfae', high: '#6b929c', cloud: '#e4e0c4', under: '#96a08e', sun: '#ffecb2', sky: '#c0d2b8', soil: '#7f7e4e', sunI: 3.6, hemiI: 3.0, cover: 0.6, sight: 1900, mist: 300, mistTop: 13, keep: 0.82, tint: '#e8ead4', motes: 0.7, wind: 0.5 }),
+  elderwood: m({ haze: '#abc79d', mid: '#a7caaf', high: '#548c8a', cloud: '#eff4d8', under: '#9aaa94', sun: '#ffeca2', sky: '#bcdfb0', soil: '#8a9c50', sunI: 4.0, hemiI: 2.8, cover: 0.46, sight: 2300, mist: 560, mistTop: 34, keep: 0.92, tint: '#e8eee0', motes: 1, beams: 1, wind: 0.6 }),
+  skerrow: m({ haze: '#bfcfd4', mid: '#9db8c8', high: '#5884a4', cloud: '#eceeec', under: '#8494a0', sun: '#fff2d8', sky: '#b6cddf', soil: '#7e8268', sunI: 3.5, hemiI: 2.8, cover: 0.62, sight: 3100, mist: 1000, mistTop: 40, keep: 0.82, tint: '#e4e9ea', rain: 0.25, motes: 0, gold: 0.8, wind: 1.5 }),
+  dawnreach: m({ haze: '#d2d9cb', mid: '#abccdb', high: '#4a86bc', cloud: '#fdf6e6', under: '#9ca6b0', sun: '#ffe5b0', sky: '#bdd6ea', soil: '#968a56', sunI: 4.1, cover: 0.34, sight: 5000, mist: 1700, mistTop: 24, keep: 0.94, tint: '#f0ebde' }),
+  highmarch: m({ haze: '#c4d7e4', mid: '#93bddb', high: '#3a78b8', cloud: '#fdfaf2', under: '#9fafbf', sun: '#ffefca', sky: '#bcd8f0', soil: '#828c60', sunI: 3.9, hemiI: 2.6, cover: 0.38, sight: 7600, keep: 0.95, tint: '#ebeef0', motes: 0.2, wind: 1.3 }),
+  amberveldt: m({ haze: '#dccfac', mid: '#b8cac8', high: '#568eb8', cloud: '#fbf0d8', under: '#a49c92', sun: '#ffdfa6', sky: '#c6d0d8', soil: '#9c8456', sunI: 3.5, cover: 0.26, sight: 5200, keep: 0.94, tint: '#f1e8d6', gold: 1.1, wind: 1.4, heat: 0.2 }),
+  jadewater: m({ haze: '#b9d3bc', mid: '#98c8c6', high: '#4896ae', cloud: '#f8f8e8', under: '#98aa9e', sun: '#fff0b8', sky: '#b2dcc8', soil: '#7e9450', sunI: 3.7, hemiI: 3.0, cover: 0.5, sight: 2400, mist: 520, mistTop: 40, keep: 0.98, tint: '#e8f0e2', motes: 0.9, beams: 0.7, rain: 0.15, wind: 0.5 }),
   // Nothing between here and the sun.
   sunscar: m({ haze: '#ead7b2', mid: '#cfd6ca', high: '#6aa2c6', cloud: '#fff6e2', sun: '#fff3da', sky: '#cfdae4', soil: '#c4a278', sunI: 3.7, hemiI: 2.9, cover: 0.08, sight: 3700, keep: 0.94, tint: '#f4ebdc', sand: 0.5, motes: 0, heat: 1, wind: 1 }),
-  frostmere: m({ haze: '#b9cad9', mid: '#92b1ca', high: '#547fa9', cloud: '#eef2f4', under: '#8494a6', sun: '#f3efe6', sky: '#b2cae6', soil: '#8794a2', sunI: 2.6, hemiI: 2.8, cover: 0.56, sight: 3300, keep: 0.76, tint: '#dde6ee', snow: 0.5, motes: 0, aurora: 0.8, wind: 1 }),
+  frostmere: m({ haze: '#c6d5e2', mid: '#9dbcd4', high: '#5386b4', cloud: '#f8fafa', under: '#93a3b4', sun: '#fff0da', sky: '#b8d0ea', soil: '#8f9ba6', sunI: 2.9, hemiI: 2.6, cover: 0.5, sight: 3500, keep: 0.82, tint: '#e2eaf0', snow: 0.5, motes: 0, aurora: 0.8, gold: 0.9, wind: 1 }),
   // Somebody put out the light.
-  gloamwood: m({ haze: '#3b4a68', mid: '#3e4a6e', high: '#1b2340', cloud: '#55608a', under: '#242b44', sun: '#b4c2e2', sky: '#95a4c2', soil: '#5c5b6c', sunI: 1.7, hemiI: 3.0, cover: 0.7, sight: 950, mist: 210, mistTop: 16, keep: 0.8, tint: '#d2dcf2', motes: 1, dusk: 1, wind: 0.35 }),
-  palewaste: m({ haze: '#d2dfe9', mid: '#a7c5dd', high: '#6493c0', cloud: '#fbfdff', under: '#97a9bc', sun: '#f6f3f4', sky: '#c4daf2', soil: '#a9b9c8', sunI: 2.8, hemiI: 2.6, cover: 0.45, sight: 2700, mist: 700, mistTop: 18, keep: 0.78, tint: '#e4ecf4', snow: 0.9, motes: 0, aurora: 1, wind: 1.6 }),
-  cinderlands: m({ haze: '#80594a', mid: '#6a4a44', high: '#38303a', cloud: '#9a6450', under: '#2f272a', sun: '#ffb084', sky: '#a58a8a', soil: '#92533c', sunI: 2.2, hemiI: 2.2, cover: 0.94, sight: 1900, mist: 900, mistTop: 60, keep: 0.86, tint: '#ecdcd4', ember: 1, motes: 0, heat: 0.8, wind: 0.9 }),
-  stormcrown: m({ haze: '#74839a', mid: '#5d6d86', high: '#2f3c54', cloud: '#93a2b8', under: '#39434f', sun: '#ccd8ee', sky: '#94a9ca', soil: '#5f6674', sunI: 2.0, hemiI: 2.5, cover: 0.95, sight: 3000, keep: 0.74, tint: '#dbe2ec', rain: 0.6, motes: 0, storm: 1, wind: 2 }),
-  wyrmspine: m({ haze: '#b99f8a', mid: '#a59b9c', high: '#5a6a8c', cloud: '#e8cfb4', under: '#75686c', sun: '#ffd4a4', sky: '#b4b2bc', soil: '#93745a', sunI: 3.0, cover: 0.55, sight: 4000, keep: 0.84, tint: '#ebe2d8', ember: 0.2, motes: 0, wind: 1.3 }),
-  riven: m({ haze: '#8b7aa2', mid: '#766a9e', high: '#372f68', cloud: '#c9a0c4', under: '#453c66', sun: '#ffdcd6', sky: '#aba4c0', soil: '#75666e', sunI: 2.9, cover: 0.6, sight: 2900, keep: 0.94, tint: '#e6deee', ember: 0.3, motes: 0.6, wild: 1, storm: 0.35, wind: 1.6 }),
+  gloamwood: m({ haze: '#46567a', mid: '#46547c', high: '#20294a', cloud: '#61709c', under: '#2b3350', sun: '#bccaea', sky: '#a4b4d4', soil: '#6a687c', sunI: 2.1, hemiI: 3.5, cover: 0.66, sight: 1050, mist: 230, mistTop: 16, keep: 0.86, tint: '#d8e0f4', motes: 1, dusk: 1, gold: 0, wind: 0.35 }),
+  palewaste: m({ haze: '#ccdce9', mid: '#a4c4de', high: '#5f92c4', cloud: '#fbfdff', under: '#97a9bc', sun: '#fff0e0', sky: '#b4cfee', soil: '#93a8bd', sunI: 2.1, hemiI: 1.75, cover: 0.45, sight: 2900, mist: 800, mistTop: 18, keep: 0.8, tint: '#e2eaf4', snow: 0.9, motes: 0, aurora: 1, gold: 0.9, wind: 1.6 }),
+  cinderlands: m({ haze: '#a07460', mid: '#86605a', high: '#483c48', cloud: '#b87a60', under: '#44383a', sun: '#ffbe90', sky: '#c4a29c', soil: '#a86248', sunI: 3.1, hemiI: 2.9, cover: 0.88, sight: 2100, mist: 1000, mistTop: 60, keep: 0.9, tint: '#f0e2d8', ember: 1, motes: 0, heat: 0.8, gold: 0.5, wind: 0.9 }),
+  stormcrown: m({ haze: '#8a9ab2', mid: '#6f829e', high: '#3a4a66', cloud: '#a8b6ca', under: '#4a5664', sun: '#dbe4f4', sky: '#a6bad8', soil: '#727a86', sunI: 2.8, hemiI: 3.1, cover: 0.9, sight: 3200, keep: 0.82, tint: '#e2e8f0', rain: 0.6, motes: 0, storm: 1, gold: 0.4, wind: 2 }),
+  wyrmspine: m({ haze: '#cdb49c', mid: '#b2aaaa', high: '#5e7296', cloud: '#f2dabe', under: '#86787a', sun: '#ffd8a4', sky: '#c0bec8', soil: '#a28264', sunI: 3.7, hemiI: 2.6, cover: 0.48, sight: 4200, keep: 0.9, tint: '#f0e7dc', ember: 0.2, motes: 0, wind: 1.3 }),
+  riven: m({ haze: '#9a8ab0', mid: '#8276aa', high: '#40387a', cloud: '#d4aace', under: '#544a78', sun: '#ffded2', sky: '#b6b0ca', soil: '#80707a', sunI: 3.2, hemiI: 2.6, cover: 0.56, sight: 3000, keep: 0.95, tint: '#ebe3f0', ember: 0.3, motes: 0.6, wild: 1, storm: 0.35, gold: 0.7, wind: 1.6 }),
 };
 
 const COLOURS = ['haze', 'mid', 'high', 'cloud', 'under', 'sun', 'sky', 'soil', 'tint'] as const satisfies readonly (keyof Mood)[];
-const NUMBERS = ['sunI', 'hemiI', 'cover', 'sight', 'mist', 'mistTop', 'keep', 'rain', 'snow', 'ember', 'sand', 'motes', 'beams', 'aurora', 'wild', 'storm', 'heat', 'dusk', 'wind'] as const satisfies readonly (keyof Mood)[];
+const NUMBERS = ['sunI', 'hemiI', 'cover', 'sight', 'mist', 'mistTop', 'keep', 'rain', 'snow', 'ember', 'sand', 'motes', 'beams', 'aurora', 'wild', 'storm', 'heat', 'dusk', 'gold', 'wind'] as const satisfies readonly (keyof Mood)[];
 export type MoodNow = { [K in (typeof COLOURS)[number]]: THREE.Color } & { [K in (typeof NUMBERS)[number]]: number };
 
 const IDS = ['sea', ...REGION_IDS] as const, COUNT = IDS.length;
@@ -68,16 +70,19 @@ export interface MoodMix {
   readonly now: MoodNow;
   /** The country that counts most around the player, or null at sea. */
   readonly home: RegionId | null;
+  /** 0..1: how much of the ground around stands under trees. */
+  readonly wood: number;
   update(dt: number, x: number, z: number, high: number): void;
 }
 
 /** Points of a small star around the player at which the country is asked. */
 const STAR = 13;
-export function createMoodMix(region: (x: number, z: number) => RegionId | null = regionAt): MoodMix {
+const WOODS: ReadonlySet<BiomeId> = new Set(['broadleaf', 'oldgrowth', 'mangrove', 'conifer', 'taiga', 'jungle']);
+export function createMoodMix(region: (x: number, z: number) => RegionId | null = regionAt, biome: (x: number, z: number) => BiomeId = biomeAt): MoodMix {
   const want = new Float32Array(COUNT), have = new Float32Array(COUNT), now = {} as Record<string, THREE.Color | number>;
   for (const k of COLOURS) now[k] = new THREE.Color();
   for (const k of NUMBERS) now[k] = 0;
-  let started = false, ax = Infinity, az = Infinity, home: RegionId | null = null;
+  let started = false, ax = Infinity, az = Infinity, home: RegionId | null = null, trees = 0, wood = 0;
   const survey = (x: number, z: number, high: number): void => {
     want.fill(0);
     // From high up one sees further, and the light is that of a wider land.
@@ -90,14 +95,18 @@ export function createMoodMix(region: (x: number, z: number) => RegionId | null 
     home = null;
     for (let i = 0; i < COUNT; i++) { want[i]! /= sum; if (i > 0 && want[i]! > best) { best = want[i]!; home = IDS[i] as RegionId; } }
     if (want[0]! > best) home = null;
+    // Trees count from close by: one step out of the wood is out of the wood.
+    trees = 0;
+    for (let i = 0; i < 8; i++) if (WOODS.has(biome(x + Math.sin(i * 2.4) * i * 6, z + Math.cos(i * 2.4) * i * 6))) trees += 1 / 8;
   };
   return {
     now: now as unknown as MoodNow,
     get home() { return home; },
+    get wood() { return wood; },
     update(dt, x, z, high) {
       if (Math.abs(x - ax) + Math.abs(z - az) > 12) { ax = x; az = z; survey(x, z, high); }
       const k = started ? 1 - Math.exp(-dt * 0.7) : 1;
-      started = true;
+      started = true; wood += (trees - wood) * k;
       for (let i = 0; i < COUNT; i++) have[i]! += (want[i]! - have[i]!) * k;
       COLOURS.forEach((key, c) => { const o = now[key] as THREE.Color; o.setRGB(0, 0, 0); for (let i = 0; i < COUNT; i++) if (have[i]! > 0.001) { const q = live[i]!.colours[c]!, w = have[i]!; o.r += q.r * w; o.g += q.g * w; o.b += q.b * w; } });
       NUMBERS.forEach((key, c) => { let v = 0; for (let i = 0; i < COUNT; i++) v += live[i]!.numbers[c]! * have[i]!; now[key] = v; });
