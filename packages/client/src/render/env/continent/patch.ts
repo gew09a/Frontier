@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { newBiomeMix, patches, type BiomeId, type Land } from '@frontier/shared';
+import { newBiomeMix, patches, regionAt, type BiomeId, type Land, type RegionId } from '@frontier/shared';
 import { PAINTED } from '../../materials/look.ts';
 import { noSoil, setSoil } from '../../materials/contact.ts';
 import type { Steps } from '../../../steps.ts';
 import { smoothstep } from '../noise.ts';
-import { BIOME_COVER, type CoverId, type CoverPart } from '../kit/biomes/index.ts';
+import { ACCENTS, BIOME_COVER, type CoverId, type CoverPart } from '../kit/biomes/index.ts';
 import { CELL, ORIGIN, QUADS, SIDE, nodeId, sizeOf } from './grid.ts';
 import type { Terrain } from './terrain.ts';
 
@@ -24,6 +24,9 @@ export const COVERS: readonly CoverId[] = [...new Set((Object.values(BIOME_COVER
 export const COVER_MOST: ReadonlyMap<CoverId, number> = new Map(COVERS.map((id) => [id, Math.max(...(Object.values(BIOME_COVER) as (readonly CoverPart[])[]).flatMap((l) => l.filter((p) => p.id === id).map((p) => p.n)))]));
 /** Layers per kind: dark colour and density; light colour and share of the ground's; petals and depth of water. */
 const PER = 3, LAYERS = COVERS.length * PER;
+
+/** Flowers have the colour of the country they stand in. */
+const PETALS = new Map((Object.entries(ACCENTS) as [RegionId, readonly string[]][]).map(([r, l]) => [r, l.map((c) => new THREE.Color(c))])), FLOWERS = PAINTED ? COVERS.indexOf('flowers') : -1;
 
 interface Part { slot: number; share: number; dark: THREE.Color; light: THREE.Color; bloom: THREE.Color[]; ground: number; patch: number; patchM: number; salt: number }
 const PARTS = new Map<BiomeId, Part[]>();
@@ -78,6 +81,7 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
       for (let q = 0; q < COARSE; q++) {
         const x = x0 + q * 4, z = z0 + r * 4, o = (r * COARSE + q) * 4, w = land.water(x, z), deep = w ? (w.kind === 'lava' ? 4 : w.depth) : -1;
         land.biomes(x, z, mix);
+        const home = PAINTED ? regionAt(x, z) : null, own = home ? PETALS.get(home) : undefined;
         for (let m = 0; m < 3; m++) {
           const weight = m === 0 ? mix.wa : m === 1 ? mix.wb : mix.wc, biome = m === 0 ? mix.a : m === 1 ? mix.b : mix.c;
           if (weight < 0.02) continue;
@@ -88,7 +92,8 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
             blend(K, l, p.dark, part); K[l + 3] = Math.min(255, sum * 255);
             blend(K, l2, p.light, part); K[l2 + 3] = K[l2 + 3]! + (p.ground * 255 - K[l2 + 3]!) * part;
             // Petals of one colour stand together.
-            if (part >= 0.5) blend(K, l3, p.bloom[Math.floor(patches(x, z, 9, p.salt + 3) * 1.6 * p.bloom.length) % p.bloom.length]!, 1);
+            const blooms = own && p.slot === FLOWERS ? own : p.bloom;
+            if (part >= 0.5) blend(K, l3, blooms[Math.floor(patches(x, z, 9, p.salt + 3) * 1.6 * blooms.length) % blooms.length]!, 1);
             seen[p.slot] = Math.max(seen[p.slot]!, thick);
           }
         }

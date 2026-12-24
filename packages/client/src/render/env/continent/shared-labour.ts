@@ -1,5 +1,6 @@
 import { cellGround, hirePlanter, offerCell, theLand } from '@frontier/shared';
-import { createLabour, type Labour } from './labour.ts';
+import { PAINTED } from '../../materials/look.ts';
+import { createLabour, type Colours, type Labour } from './labour.ts';
 import { createWorkshop } from './workshop.ts';
 
 /**
@@ -11,7 +12,12 @@ let one: Labour | null = null;
 const coming = new Set<string>(), AT_ONCE = 6;
 export function landLabour(): Labour {
   if (one) return one;
-  const l = one = createLabour(createWorkshop(theLand(), (cx, cz) => cellGround(cx, cz).scatter), typeof Worker === 'undefined' ? null : () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'land' }));
+  const l = one = createLabour(createWorkshop(theLand(), (cx, cz) => cellGround(cx, cz).scatter), typeof Worker === 'undefined' ? null : () => {
+    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'land' });
+    // It cannot see how this page wants its land painted.
+    w.postMessage({ bold: PAINTED } satisfies Colours);
+    return w;
+  });
   // Walls and trees that prediction will need in a moment: on this side a wooded cell would cost a whole picture.
   hirePlanter((cx, cz) => {
     const key = `${cx} ${cz}`;
