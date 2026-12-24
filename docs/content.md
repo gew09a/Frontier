@@ -99,11 +99,28 @@ A hub that stands right on a site gives it its name. One that lies some way from
 
 There are 48, in `grounds.ts`: `farm`, `burnt_farm`, `hamlet`, `burnt_hamlet`, `fields`, `hedge_lane`, `mill`, `sheepfold`, `wall_run`, `tor`, `stone_row`, `burial`, `paupers`, `gallows_row`, `chapel_ruin`, `boats`, `wreck_line`, `withies`, `toll`, `robbers`, `den`, `battle`, `stilts`, `posts`, `peat_cut`, `hurdles`, `dead_wood`, `wood_yard`, `windfall`, `charcoal`, `grove`, `broch`, `cairns`, `diggings`, `clan_camp`, `war_camp`, `convoy`, `travellers`, `parade`, `beacon`, `yurts`, `tomb_row`, `temple_ruin`, `ice_ruin`, `waiting_rows`, `lamp_row`, `foundry`, `bone_field`. Houses, walls and what stands in a yard follow the country (`HOMES` in the same file). Whoever lives in the area camps in about four of five of them.
 
+What makes one place different from the next is said by three more words of an area (see all of `hollowdown/places.ts`):
+
+    long_hedges: { …, heart: 'hedge_maze', growth: { along: 'hawthorn', about: [['fieldelm', 26]] } }
+    white_ewe: { …, heart: 'offerings', figure: 'ewe', growth: { about: [['menhir', 7, 'high'], ['hawthorn', 12, 'low']] } }
+
+- `heart`: the one thing the place is known for and nobody else has, eighty to a hundred metres of it, laid by hand in `hearts.ts` and put down first, near the middle. What the blurb promises stands here. The wood keeps eleven metres away from it, or as many as `open` says, so that one sees it from outside. A new one is written like a ground: pieces round a middle, `gates` where a track comes in, `crew` where the enemies stand, `trees` that somebody has planted, `spot` where one puts one's hand on what there is to do. That is a find of the kind `heart` (docs/finds.md) and wants a text in `finds/lore/<region>.ts` with `place`: every heart has one, finds.test.ts holds it.
+- `growth`: trees and stones. `along`: a row beside every track. `about`: so many of a kind, in groups of three to six, where that kind likes to stand (`high`, `low`, `shore`). They are planted in the plan, so everybody runs into the same tree.
+- `figure`: a picture cut into the turf of a slope (`figures.ts`, strokes in metres). Nothing grows or stands on it. One on the whole land so far; a second needs the client to choose the nearer one (`env/continent/realm.ts`).
+
+`npx tsx scripts/realm/views.ts <region> <kind@area:metres>` says where to stand to see one well.
+
 `wild` takes three more besides `packs`:
 
 - `grounds`: the same for the country between the areas, thinly, most of it in sight of a road.
 - `landmarks`: tall grounds (`mill`, `broch`, `beacon`, `chapel_ruin`), each put up where the longest piece of road sees nothing one could steer by. `npx tsx scripts/realm/landmarks.ts <region> --list` says from how many stops of the road one sees something tall; over 90 % is good.
 - `calm`: so many of a hundred packs that would attack let people pass instead, on top of those that do so everywhere. For countries where one is pulled more than four times a minute.
+
+`lanes` (beside `wild`) are cart tracks between two hubs that no road of the land joins: `[{ from: 'wethercross', to: 'staithe' }]`. The land itself is frozen; the way is looked for (`lanes.ts`) from gate to gate, round water, holds and steep ground, trodden, kept free, and drawn on the map. No group stands within 12 m of it, and nobody attacks who stands within 24 m.
+
+Two groups that attack keep 24 m apart where one of them is a camp or more than one: of two such neighbours the lesser becomes a single one who lets people pass (`ONE_FIGHT` in `cell.ts`). And whoever is five levels stronger than a neighbouring country's place lets people pass within 70 m of it (`borders.ts`).
+
+`entry` (beside `wild`) names the way newcomers take: `[{ from: 'milestone', to: 'wethercross' }]`, from a hub of your own or from the neighbour whose road comes in, to the first houses. Within 120 m of it nobody is stronger than the country begins, within 240 m one level more at most, and nobody attacks who stands within 24 m of the way itself. Camps whose people begin stronger than that are given to somebody weaker from the same area; who has a name keeps their strength. So does, from 120 m on, any kind that a tale sends people to this very area for, and it lets everybody pass. `npx tsx scripts/realm/entries.ts [region]` says who stands there; open.test.ts holds it for every country.
 
 ### Camps, named foes, rare ones, patrols
 

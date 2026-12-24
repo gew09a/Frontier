@@ -101,8 +101,8 @@ export const DROVE: Piece = {
     for (const e of wild) hunt(zone, run, e, flock);
     const lost = Number(run.part.get(-2) ?? 0);
     if (run.step === 0 && age > 4500) { calls(zone, ROSAMUND, 'They go away from you! So stand where they shouldn\'t go!'); next(zone, run, 'Drive the flock in at the lower gate'); }
-    else if (run.step === 1 && age > 16_000 && flock.length > 0) { wolves(zone, run, flock, 2 + Math.min(2, Math.floor(run.crew.size / 2))); calls(zone, ROSAMUND, 'Wolves! In the long grass! Behind them!'); next(zone, run, 'Keep the wolves off them'); }
-    else if (run.step === 2 && age > 45_000 && flock.length > 3) { wolves(zone, run, flock, 2 + Math.min(3, run.crew.size)); next(zone, run, 'There are more of them'); }
+    else if (run.step === 1 && age > 16_000 && flock.length > 0) { wolves(zone, run, flock, Math.min(4, 1 + run.crew.size)); calls(zone, ROSAMUND, 'Wolves! In the long grass! Behind them!'); next(zone, run, 'Keep the wolves off them'); }
+    else if (run.step === 2 && age > 45_000 && flock.length > 3) { wolves(zone, run, flock, Math.min(5, 1 + run.crew.size)); next(zone, run, 'There are more of them'); }
     else if (run.step >= 2 && wild.length === 0 && age > 6000) run.text = 'Drive the flock in at the lower gate';
     if (flock.length === 0 && run.step < 5) { next(zone, run, lost > 0 ? `${run.done} in, and ${lost} for the wolves` : 'Jiggit. All of them'); run.step = 5; calls(zone, GAFFER, run.done >= FLOCK ? 'Jiggit! That\'s a stone in the pocket. I\'ve not had a stone in the pocket since spring.' : 'That\'ll do. I\'ve had worse counts with better dogs.'); return null; }
     if (run.step < 5 && run.done >= ENOUGH && zone.now - (cameIn.get(run) ?? zone.now) > PATIENCE_MS) { next(zone, run, `${run.done} in, and the rest know the way`); run.step = 5; calls(zone, GAFFER, 'Shut the gate! Whoever\'s out is out. She\'ll be at the door by breakfast, pretending it was her idea.'); }

@@ -42,7 +42,7 @@ describe('numbers', () => {
   });
   it('offers can be read standing up', () => {
     const words = (t: string): number => t.split(/\s+/).length;
-    for (const region of ['hollowdown', 'sallowfen', 'elderwood', 'skerrow'] as const) {
+    for (const region of ['hollowdown', 'sallowfen', 'elderwood', 'skerrow', 'dawnreach'] as const) {
       const all = bookTales(region).filter((t) => !t.repeat);
       for (const t of all) { expect(words(t.text), t.id).toBeLessThanOrEqual(44); expect(words(t.done), t.id).toBeLessThanOrEqual(46); expect(t.calls?.length ?? 0, t.id).toBeGreaterThan(8); expect(t.calls!.length, t.id).toBeLessThan(95); }
       expect(all.reduce((n, t) => n + words(t.text), 0) / all.length, region).toBeLessThan(38);

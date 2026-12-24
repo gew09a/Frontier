@@ -1,6 +1,6 @@
 import {
-  ENEMIES, FINDS, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isTaleReady, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
-  type EnemyId, type InteractMeta, type PersonId, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
+  ENEMIES, FINDS, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
+  type EnemyId, type InteractMeta, type PersonDef, type PersonId, type TaleAnswer, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
 import { sendInventory } from '../../sim/combat/loot.ts';
@@ -77,8 +77,18 @@ export function taleForThing(p: PlayerEntity, thing: ThingId): { tale: TaleDef; 
 
 /** Somebody on the way has been spoken to. What they have to say, or null when it is not about any quest. */
 export function creditTalk(p: PlayerEntity, who: PersonId): string | null {
-  for (const { tale, i, goal } of openGoals(p, 'talk')) if (goal.who === who) { advance(p, tale.id, i); return goal.says ?? null; }
+  for (const { tale, i, goal } of openGoals(p, 'talk')) if (goal.who === who && !goal.say) { advance(p, tale.id, i); return goal.says ?? null; }
   return null;
+}
+
+/** What one can say to them, as far as quests are concerned. */
+export const answersTo = (p: PlayerEntity, who: PersonId): TaleAnswer[] => openGoals(p, 'talk').flatMap(({ tale, i, goal }) => (goal.who === who && goal.say ? [{ tale: tale.id, goal: i, say: goal.say }] : []));
+/** It has been said. What they say to that, or null when there was nothing of the kind to say. */
+export function sayTo(p: PlayerEntity, who: PersonId, id: string, i: number): string | null {
+  const said = openGoals(p, 'talk').find((o) => o.tale.id === id && o.i === i && o.goal.who === who && o.goal.say);
+  if (!said) return null;
+  advance(p, id, i);
+  return said.goal.says ?? '';
 }
 
 /** Zone system, a few times a second: whoever stands where a quest wanted them has been there. */
@@ -122,6 +132,15 @@ export function taleMark(p: PlayerEntity, who: PersonId): InteractMeta['quest'] 
   return s === 'active' ? s : null;
 }
 
+/** Whether this has been decided, handed in already or not: `tale:wolves#home`. */
+export function hasMark(p: PlayerEntity, mark: string): boolean {
+  if (p.tales.done.includes(mark)) return true;
+  const [id, m] = mark.split('#') as [string, string], mine = findTale(p, id);
+  return mine !== undefined && marksIn(TALES[id]!, mine.parts).includes(m);
+}
+/** Somebody who is only there for whom they concern (`PersonDef.seen`). */
+export const isThereFor = (p: PlayerEntity, d: PersonDef): boolean => !d.seen || (d.seen.by?.some((m) => hasMark(p, m)) ?? true) && !(d.seen.not?.some((m) => hasMark(p, m)) ?? false);
+
 const startOf = (t: TaleDef): TaleEntry => ({ id: t.id, parts: t.goals.map(() => 0) });
 
 /** Returns false if nothing came of it. */
@@ -151,7 +170,7 @@ export function finishTale(zone: Zone, p: PlayerEntity, who: PersonId, id: strin
   // Checked first: a reward that does not fit would be gone for good.
   if (gear && p.inv.bag.length >= INVENTORY_SIZE) { refuse(p, 'Your bag is full. Make room for the reward first.'); return false; }
   const active = p.tales.active.filter((x) => x.id !== id);
-  p.tales = t.repeat ? { ...p.tales, active, resting: { ...stillResting(p.tales), [id]: Date.now() + t.repeat * 60_000 } } : { ...p.tales, active, done: [...p.tales.done, id] };
+  p.tales = t.repeat ? { ...p.tales, active, resting: { ...stillResting(p.tales), [id]: Date.now() + t.repeat * 60_000 } } : { ...p.tales, active, done: [...p.tales.done, id, ...marksIn(t, mine.parts).map((m) => markOf(t.id, m))] };
   const { xp, coins, goods } = t.rewards, item = gear ? { ...gear, uid: randomUUID() } : null, inv = changePurse(p.inv, coins, goods);
   p.inv = item ? { ...inv, bag: [...inv.bag, item] } : inv;
   emitAt(zone, { e: 'loot', items: item ? [item] : [], coins, ...(goods ? { goods } : {}), from: 'quest' }, p.move.x, p.move.z, p.id);
@@ -164,14 +183,14 @@ export function finishTale(zone: Zone, p: PlayerEntity, who: PersonId, id: strin
 const stillResting = (log: TaleLog): Record<string, number> => Object.fromEntries(Object.entries(log.resting ?? {}).filter(([, at]) => at > Date.now()));
 
 /** Dev: put a tale where a test needs it, as if everything before it had happened. */
-export function setTale(p: PlayerEntity, id: string, state: 'done' | 'ready' | 'active'): boolean {
+export function setTale(p: PlayerEntity, id: string, state: 'done' | 'ready' | 'active', soFar: readonly number[] = []): boolean {
   const t = TALES[id];
   if (!t) return false;
   const before = new Set(p.tales.done), add = (x: TaleDef): void => { for (const a of x.after) if (!before.has(a)) { add(TALES[a]!); before.add(a); } };
   add(t);
   if (state === 'done') before.add(id); else before.delete(id);
   const rest = p.tales.active.filter((x) => x.id !== id && !before.has(x.id));
-  p.tales = { done: [...before], active: state === 'done' ? rest : [...rest, state === 'active' ? startOf(t) : { id, parts: t.goals.map((g) => (isLastWord(g) ? 0 : goalCountOf(g))) }] };
+  p.tales = { done: [...before], active: state === 'done' ? rest : [...rest, state === 'active' ? { id, parts: t.goals.map((_, i) => soFar[i] ?? 0) } : { id, parts: t.goals.reduce<number[]>((parts, g, i) => { if (!isLastWord(g) && !goalClosed(t, parts, i)) parts[i] = goalCountOf(g); return parts; }, t.goals.map(() => 0)) }] };
   return true;
 }
 

@@ -5,6 +5,7 @@ import {
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity } from '../../packages/server/src/sim/entities.ts';
 import { castOf, extrasOf, runningPieces } from '../../packages/server/src/world/vale/pieces.ts';
+import { ramOf } from '../../packages/server/src/world/realm/pieces/tuesday.ts';
 import { makeReady } from '../../packages/server/src/dev/ready.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
 import { changePurse } from '../../packages/server/src/world/purse.ts';
@@ -184,7 +185,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       const at = foe;
       if (far(at) > REACH[classId] && !p.casting) { yield* approach(at, REACH[classId] - 1); if ((p.state as string) !== 'dead' && far(at) > REACH[classId] + 6) { foe = null; if (attackers().length === 0) break; } yield 'fight'; continue; }
       // A tree between us, or the edge of a pit: nobody shoots at what they cannot see.
-      if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, at.move.x, at.move.z)) { yield* approach(at, Math.max(3, far(at) - 4)); yield 'fight'; continue; }
+      if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, at.move.x, at.move.z)) { yield* approach(at, far(at) < 5 ? 0.9 : Math.max(3, far(at) - 4)); yield 'fight'; continue; }
       // Round the fence, not into it.
       if (classId === 'warrior' && far(at) > 3 && !p.casting && !ways.straight(p.move, at.move)) { yield* approach(at, 2.6); yield 'fight'; continue; }
       if (a.now - from > 25_000 && at.hp >= at.stats.maxHp) { never.add(at); foe = null; if (attackers().length === 0) break; }
@@ -351,9 +352,11 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         const e = [...zone.npcs.values()].find((o) => o.thing?.id === thing && o.state !== 'dead' && far(o) < 3);
         if (!e) { yield* wait(700, 'idle'); continue; }
         const n = wire(t.id)?.parts[i] ?? 0;
+        // Whoever still has one foot in the air is not let near it.
+        s.halt(); yield* wait(200, 'idle');
         s.do({ t: 'interact', id: e.id }); yield* wait(e.thing!.ms + 350, 'work'); listen();
         if (attackers().length) yield* fight(null);
-        if (more) { yield* more(); return; }
+        if (more) { if (open() && !zone.realm?.scenes.some((x) => x.thing === e.id)) { looked++; yield* wait(700, 'idle'); continue; } yield* more(); return; }
         if ((wire(t.id)?.parts[i] ?? 0) === n && open()) yield* wait(500, 'idle');
       }
     };
@@ -373,13 +376,19 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       }
     };
     switch (g.t) {
-      case 'talk': { yield* call(g.who ?? enderOf(t, classId)); return; }
+      case 'talk': {
+        const who = g.who ?? enderOf(t, classId); yield* call(who);
+        // Whoever has to decide thinks about it for as long as it takes to read both; then the warrior takes the first, and the others the second.
+        const e = g.say ? person(who) : undefined, ways = t.goals.flatMap((o, k) => (o.or !== undefined && o.or === g.or ? [k] : [])), way = ways[classId === 'warrior' ? 0 : 1 % ways.length] ?? i;
+        if (e) { yield* wait(2500, 'read'); s.do({ t: 'answer', npc: e.id, tale: t.id, goal: way }); yield* wait(CLICK_MS, 'read'); }
+        return;
+      }
       case 'explore': { const to = at(); if (to) yield* go(to, Math.max(2, (to as unknown as { r: number }).r - 2)); yield* wait(500, 'walk'); return; }
       case 'kill': yield* hunt(g.enemies); return;
       case 'collect': yield* hunt(g.from); return;
       case 'use': yield* work(g.thing); return;
       case 'defend': yield* work(g.thing, stand); return;
-      case 'escort': { const e = person(g.who); if (!e) return; yield* go(e.move, 2.4); s.do({ t: 'interact', id: e.id }); yield* wait(CLICK_MS, 'read'); s.do({ t: 'service', npc: e.id, what: 'lead' }); yield* wait(500, 'idle'); yield* stand(); return; }
+      case 'escort': { const e = person(g.who); if (!e) return; if (e.spd > 0) { yield* stand(); return; } yield* go(e.move, 2.4); s.do({ t: 'interact', id: e.id }); yield* wait(CLICK_MS, 'read'); s.do({ t: 'service', npc: e.id, what: 'lead' }); yield* wait(500, 'idle'); yield* stand(); return; }
       case 'find': yield* discoverIt(g.id); return;
       case 'useOn': yield* hunt(g.enemies, g); return;
       case 'hold': yield* storm(g.id, open, at); return;
@@ -393,13 +402,20 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (attackers().length > 0) { yield* fight(null); yield 'fight'; continue; }
       const run = runningPieces(zone)[0];
       // The two of Hollowdown: first whoever is after it, then hands on the cart, or round behind the flock.
-      if (run && ['piece:fourth', 'piece:drove', 'piece:goose', 'piece:hue'].includes(run.piece.id)) {
+      if (run && ['piece:fourth', 'piece:drove', 'piece:goose', 'piece:hue', 'piece:post'].includes(run.piece.id)) {
         const foe = castOf(zone, run).filter((e) => e.state !== 'dead' && far(e) < 48).sort((x, y) => far(x) - far(y))[0];
         if (foe) { if (far(foe) > (classId === 'warrior' ? 2.8 : REACH[classId])) { s.input.yaw = Math.atan2(foe.move.x - p.move.x, foe.move.z - p.move.z); s.walkTo(foe.move.x, foe.move.z); yield 'walk'; } else { PLAY[classId](a, s, { target: () => foe }, PERSON); yield 'fight'; } continue; }
         const bird = extrasOf(zone, run).find((e) => e.name === 'The Prisoner');
         if (bird) { if (far(bird) > 1.2) { s.input.yaw = Math.atan2(bird.move.x - p.move.x, bird.move.z - p.move.z); s.walkTo(bird.move.x, bird.move.z); yield 'walk'; } else { s.halt(); yield 'work'; } continue; }
         const runner = extrasOf(zone, run, 'runs')[0];
         if (runner) { if (far(runner) > 3) { s.input.yaw = Math.atan2(runner.move.x - p.move.x, runner.move.z - p.move.z); s.walkTo(runner.move.x, runner.move.z); yield 'walk'; } else { s.halt(); yield 'walk'; } continue; }
+        const gentleman = extrasOf(zone, run, 'ram')[0], up = extrasOf(zone, run, 'post')[0], mind = ramOf(run);
+        if (gentleman && up && mind) {
+          // Between him and the post, and out of the way once he has made up his mind.
+          const dx = gentleman.move.x - up.move.x, dz = gentleman.move.z - up.move.z, d = Math.hypot(dx, dz) || 1, aside = mind.does === 'warns' || mind.does === 'runs' ? 3 : 0, spot = { x: up.move.x + (dx / d) * 2.6 - (dz / d) * aside, z: up.move.z + (dz / d) * 2.6 + (dx / d) * aside };
+          if (far({ move: spot }) > 0.5) { s.input.yaw = Math.atan2(spot.x - p.move.x, spot.z - p.move.z); s.walkTo(spot.x, spot.z); yield 'walk'; } else { s.halt(); yield 'work'; }
+          continue;
+        }
         const cart = extrasOf(zone, run, 'cart')[0], flock = extrasOf(zone, run, 'out'), gate = { x: run.piece.stand!.x - 7, z: run.piece.stand!.z - 9 };
         let to: { x: number; z: number } = cart?.move ?? run.piece.at;
         if (!cart && flock.length) {

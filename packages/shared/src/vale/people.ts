@@ -8,7 +8,8 @@ import { AREAS, TOWN, type AreaId } from './terrain.ts';
 export type ValePersonId =
   | 'alda' | 'hobb' | 'ysolde' | 'quillon' | 'tamsin' | 'borin' | 'greta' | 'posy' | 'nell' | 'wren' | 'pip'
   | 'odo' | 'marta' | 'jory' | 'hesk' | 'dunn' | 'elsbeth' | 'vane' | 'cassian' | 'silas' | 'bram'
-  | 'dilys' | 'ambrose' | 'bet' | 'moll' | 'pym' | 'luddock';
+  | 'dilys' | 'ambrose' | 'bet' | 'moll' | 'pym' | 'luddock'
+  | 'dog' | 'nine' | 'shirt' | 'dab' | 'cook';
 /** Everybody with a name, the people of the regions included (see realm/tables.ts). */
 export type PersonId = ValePersonId | RealmId;
 
@@ -39,12 +40,14 @@ export interface PersonDef {
   /** Said when there is no quest to talk about; one of them each time. */
   lines: readonly string[];
   /** What they say instead once a quest is done. The last of these that is done counts. */
-  after?: readonly { tale: TaleId; lines: readonly string[] }[];
+  after?: readonly { tale: string; lines: readonly string[] }[];
+  /** There only for whoever has decided on one of `by`, and on none of `not` (marks of quests, `tale:wolves#home`). Left out: for everybody. */
+  seen?: { by?: readonly string[]; not?: readonly string[] };
 }
 
 const NORTH = Math.PI, EAST = Math.PI / 2, SOUTH = 0;
 const list: PersonDef[] = [];
-const person = (id: ValePersonId, name: string, title: string, look: Look, area: AreaId, dx: number, dz: number, yaw: number, extra: Pick<PersonDef, 'vendor' | 'trainer' | 'inn' | 'coach'>, ...lines: string[]): void => {
+const person = (id: ValePersonId, name: string, title: string, look: Look, area: AreaId, dx: number, dz: number, yaw: number, extra: Pick<PersonDef, 'vendor' | 'trainer' | 'inn' | 'coach' | 'seen'>, ...lines: string[]): void => {
   const c = area === 'larkwell' ? TOWN : AREAS[area];
   list.push({ id, name, title, look, area, x: c.x + dx, z: c.z + dz, yaw, ...extra, lines });
 };
@@ -80,17 +83,27 @@ person('bet', 'Bet Ashlock', 'Charcoal', 'folk_farmwife', 'smoulder', -3.4, -1.6
 person('moll', 'Moll Harrow', 'Ferry, on the Wrong Side', 'folk_fisher', 'farshore', 270 - AREAS.farshore.x - 0.6, 100 - AREAS.farshore.z + 0.8, -1.8, {}, 'Can you see him? Little grey thing, by the fish racks. He\'s pretending to mend a net. He\'s had that net since Easter.', 'It\'s nice and quiet over here. I hate it.');
 person('pym', 'Under-Assessor Pym', 'Accounts, Western Edge', 'folk_magister', 'crossways', -15.2 - AREAS.crossways.x, -49.2 - AREAS.crossways.z, 0.5, {}, 'Do mind the ink. No, no, sit, there\'s no charge for sitting. Not in this quarter.', 'I\'m not with the army, you understand. I\'m with Accounts. We don\'t eat together.', 'Nobody has laid a hand on me in eleven years. There was a village that did. You won\'t have heard of it.');
 person('luddock', 'Sim Luddock', 'Third Levy, Formerly', 'folk_corporal', 'highfold', 4.2, 6.4, -2.2, {}, 'Luddock, Third Levy, number four-one-one! Sorry. It comes out by itself.', 'I still wake up for the whistle. There isn\'t one. I lie there and wait for it.');
+// Those whose life hangs on what somebody has decided. Each is there twice, and nobody sees both.
+person('dog', 'Somebody\'s Dog', 'On Duty', 'hound', 'crossways', 6.6 - AREAS.crossways.x, -8.6 - AREAS.crossways.z, -1.2, { seen: { not: ['tale:wolves#home'] } }, 'She looks up the road, and then down the road. All in order.', 'She lets you come near. She doesn\'t let you come between her and the wagon.');
+person('nine', 'Nine', 'Town Watch', 'hound', 'larkwell', 6.6, -13.6, 0.2, { seen: { by: ['tale:wolves#home'] } }, 'She looks at your boots. She approves of your boots.', 'There\'s a tin tag on her with a number. Nine. It\'s how many days it was.', 'She has half of the sergeant\'s blanket. It began as a corner.');
+person('shirt', 'A Man in a Good Shirt', 'Not Fighting', 'folk_trapper', 'redsash', 50 - AREAS.redsash.x, -124 - AREAS.redsash.z, 2.4, { seen: { not: ['tale:sashes#in', 'tale:sashes#out'] } }, 'I\'m not here. If anybody asks, I was never here, and I had my hands up.', 'It isn\'t my shirt. I\'d tell you whose, but you\'d think badly of me.');
+person('dab', 'Dab Fenn', 'Northwatch, Again', 'folk_trapper', 'northwatch', -7, 12, 2.9, { seen: { by: ['tale:sashes#in', 'tale:sashes#out'] } }, 'Third blanket from the door. I\'d forgotten that I snore.');
+person('cook', 'The Cook', 'Forty Rows, and Seconds', 'barrow_cook', 'barrowfield', 236 - AREAS.barrowfield.x, -164 - AREAS.barrowfield.z, 1.9, { seen: { not: ['tale:bones#ladle'] } }, '"Wipe your feet," he says. There isn\'t a door.', 'He stirs. There is nothing in the pot, and he tastes it, and he puts in salt.');
 void SOUTH;
 
 /** What they say once something has happened. The last of these that is done counts. */
 const AFTERWARDS: Readonly<Partial<Record<ValePersonId, PersonDef['after']>>> = {
+  cassian: [{ tale: 'tale:bones#ladle', lines: ['I say "Cook" last now, and I wait a little. I couldn\'t tell you what for.'] }, { tale: 'tale:bones#supper', lines: ['There\'s a smell of barley, about six. I never know whether to say grace.'] }],
   alda: [{ tale: 'tale:receipts', lines: ['Nineteen lines I\'ve had to take out. You can\'t, with ink. I\'ve been at them with a knife and a bit of bread, and you can still see where they were. I don\'t mind that they can be seen.'] }],
-  hobb: [{ tale: 'tale:assessor', lines: ['I went and looked at him, from the wall, with the glass. He was having his lunch. He\'d got a napkin.'] }],
+  hobb: [{ tale: 'tale:wolves#home', lines: ['She walks the wall with whoever\'s got the night. She doesn\'t care who. She counts them out, and she counts them in.'] }, { tale: 'tale:wolves#stays', lines: ['There\'s a cart got through on Tuesday. The carter said there was a dog sat by the road, and he took his hat off to her. He didn\'t know why.'] }, { tale: 'tale:assessor', lines: ['I went and looked at him, from the wall, with the glass. He was having his lunch. He\'d got a napkin.'] }],
   greta: [{ tale: 'tale:pelts', lines: ['Eight small ones on the rack, and I\'ve left the seams wide. You leave the seams wide when you hope that somebody\'s going to grow.'] }],
   marta: [{ tale: 'tale:sacks', lines: ['Hush. He\'s just there. Damp, wasn\'t it, that lot. Terrible damp.'] }],
   hesk: [{ tale: 'tale:lamps', lines: ['She was late with it last night. I\'d got one boot on. Then it went out and came on again, and I took the boot off.'] }],
   dunn: [{ tale: 'tale:receipts', lines: ['Pike, Hallam, both the Dowsetts, Little Arthur, who\'s six foot four. I say them on the way up and I say them on the way down.'] }],
-  vane: [{ tale: 'tale:levy', lines: ['He\'s got my lot folding their blankets. In thirds. I never asked for it, they just started doing it.'] }],
+  dog: [{ tale: 'tale:wolves#stays', lines: ['She knows you. Her tail goes once. She\'s working.', 'Somebody has left a bone. There\'s a tin tag on her now, with a nine on it.'] }],
+  cook: [{ tale: 'tale:bones#supper', lines: ['"Full house," he says. He is washing up. There are forty bowls, and there isn\'t any water.', '"They sent it all back," he says, "scraped." He is very pleased.'] }],
+  dab: [{ tale: 'tale:sashes#in', lines: ['There\'s five of us at the long table. Nobody\'s said anything about it. Somebody passed me the salt.', 'He says that the shirt suits me. It doesn\'t suit anybody.'] }, { tale: 'tale:sashes#out', lines: ['I look over there of an evening. You can see their fires. I know who does the cooking.'] }],
+  vane: [{ tale: 'tale:sashes#in', lines: ['I count them at night. I\'ve never once had it come out higher than I started.'] }, { tale: 'tale:levy', lines: ['He\'s got my lot folding their blankets. In thirds. I never asked for it, they just started doing it.'] }],
   tamsin: [{ tale: 'tale:grole', lines: ['You still walk like a cart. I\'ve decided it\'s a method.'] }],
   dilys: [{ tale: 'tale:bees', lines: ['That\'s Harold set, look at him, he\'s showing off. I\'ve told Edwin he could take an example.', 'I had a man here on Tuesday, asking what I\'d make from the cider. I said, friends.'] }],
   ambrose: [{ tale: 'tale:wax', lines: ['I\'ve told them all about you. They\'d like to know if you\'ve anybody at home.'] }],

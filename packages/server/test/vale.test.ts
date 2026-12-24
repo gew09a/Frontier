@@ -268,7 +268,7 @@ describe('tales', () => {
       expect(left.size, `stuck with ${[...left].join()}`).toBeLessThan(before);
     }
     expect(s.p.tales).toMatchObject({ active: [] });
-    expect(s.p.tales.done).toHaveLength(mine.length);
+    expect(s.p.tales.done.filter((id) => !id.includes('#'))).toHaveLength(mine.length);
   });
 
   it('is told in rows, and read back from them', () => {

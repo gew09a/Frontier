@@ -1,7 +1,7 @@
 import { region } from '../../author.ts';
 import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
-import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, WILD } from './places.ts';
 import { APES } from './tales/apes.ts';
 import { COMPANY } from './tales/company.ts';
 import { COURTS } from './tales/courts.ts';
@@ -21,6 +21,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  * a neighbour left here for one season. NOTES.md has the whole of it. It ends in the Temple of Rain.
  */
 export const JADEWATER = region({
-  id: 'jadewater', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  id: 'jadewater', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
   tales: { ...VERDANCE, ...PALMS, ...COURTS, ...APES, ...FEVER, ...COMPANY, ...LANTERNS, ...TEMPLE, ...CUSTODY, ...MINDING }, tasks: TASKS,
 });

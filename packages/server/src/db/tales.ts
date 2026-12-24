@@ -28,8 +28,9 @@ export function diffTales(stored: TaleLog | null, now: TaleLog): TaleChanges {
 export function taleLogFrom(rows: readonly TaleRow[]): TaleLog {
   const done: string[] = [], active: TaleLog['active'][number][] = [], resting: Record<string, number> = {};
   for (const r of rows) {
-    const def = Object.hasOwn(TALES, r.tale_id) ? TALES[r.tale_id] : undefined;
-    if (!def) continue;
+    // What somebody decided is a row of its own beside the quest, and goes when the quest no longer asks.
+    const [id, mark] = r.tale_id.split('#') as [string, string?], def = Object.hasOwn(TALES, id) ? TALES[id] : undefined;
+    if (!def || (mark !== undefined && (r.status !== 'done' || !def.goals.some((g) => g.mark === mark)))) continue;
     if (r.status === 'done') { done.push(r.tale_id); continue; }
     if (r.status === 'resting') { const at = new Date(r.again_at ?? 0).getTime(); if (at > Date.now()) resting[r.tale_id] = at; continue; }
     const parts = r.parts ?? [], fits = parts.length === def.goals.length && parts.every((n) => Number.isInteger(n) && n >= 0);

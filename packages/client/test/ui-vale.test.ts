@@ -220,7 +220,7 @@ describe('a conversation', () => {
     expect(firstPage(rows([]))).toBeNull();
   });
   it('lists what is urgent first, then what they are there for', () => {
-    expect(rows([['a', 'level'], ['b', 'active'], ['c', 'available'], ['d', 'ready']], ['trade', 'rest']).map((r) => (r.t === 'tale' ? r.id : r.what))).toEqual(['d', 'c', 'b', 'a', 'trade', 'rest']);
+    expect(rows([['a', 'level'], ['b', 'active'], ['c', 'available'], ['d', 'ready']], ['trade', 'rest']).map((r) => (r.t === 'tale' ? r.id : r.t === 'service' ? r.what : r.say))).toEqual(['d', 'c', 'b', 'a', 'trade', 'rest']);
   });
   it('lets Enter do the useful thing', () => {
     expect(favourite(rows([['a', 'available']], ['trade']))).toBe(0);

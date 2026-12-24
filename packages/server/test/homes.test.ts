@@ -1,5 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { BOOKS, CONTINENT, PLAYER_SPEED, collisionForZone, createMoveState, homeOf, insideHouse, onFloor, planOf, realmHomes, settleRealm, stepMovement, type CollisionWorld, type Home } from '@frontier/shared';
+import { BOOKS, CONTINENT, PLAYER_SPEED, collisionForZone, createMoveState, homeOf, insideHouse, onFloor, planOf, realmHomes, resolveCollisions, settleRealm, stepMovement, type CollisionWorld, type Home } from '@frontier/shared';
+import { openAir } from '../src/sim/openAir.ts';
+import { respawnPoint } from '../src/sim/spawnPoint.ts';
+import { createWorld } from '../src/sim/world.ts';
 import { installRealLand } from '../src/world/land.ts';
 
 /** The towns of the realm stand open, on the land as it is. */
@@ -31,8 +34,18 @@ describe('houses in the towns of the realm', () => {
       for (const place of p.places.values()) if (place.hub) for (const q of [place.hub.wake, place.hub.stone]) expect(insideHouse(q.x, q.z, 0.3)).toBeNull();
     }
   });
-  it('farms and hamlets keep their doors shut', () => {
+  it('whoever has to appear where a house stands appears in the street before it', () => {
+    const zone = createWorld([CONTINENT], 5, 0, { start: 'continent' }).zones.get('continent')!, bad: string[] = [];
+    for (const h of realmHomes()) for (const [x0, x1, z0, z1] of h.room.floor) {
+      const [x, z] = at(h, (x0 + x1) / 2, (z0 + z1) / 2), p = openAir(zone, x, z, 0.5), free = resolveCollisions(zone.collision, p.x, p.z, 0.5);
+      if (insideHouse(p.x, p.z, 0) || Math.hypot(free.x - p.x, free.z - p.z) > 0.1 || Math.hypot(p.x - x, p.z - z) > 22) bad.push(`${h.s.kind} at ${h.s.x.toFixed(0)}, ${h.s.z.toFixed(0)}`);
+    }
+    expect(bad, bad.slice(0, 12).join('; ')).toEqual([]);
+    // A whole party that has fallen: nobody of it wakes up in a parlour.
+    for (const b of BOOKS) for (const w of planOf(b.id)!.wakes) for (let n = 0; n < 40; n++) { const p = respawnPoint(zone, w.x, w.z, n); expect(insideHouse(p.x, p.z, 0), `${b.id} ${w.x.toFixed(0)}, ${w.z.toFixed(0)}`).toBeNull(); }
+  });
+  it('farms and hamlets keep their doors shut, but for those in the middle of a place', () => {
     const towns = new Set(BOOKS.flatMap((b) => [...planOf(b.id)!.places.values()].flatMap((p) => p.hub?.structures ?? [])));
-    for (const b of BOOKS) for (const s of planOf(b.id)!.structures) if (!towns.has(s)) expect(homeOf(s)).toBeNull();
+    for (const b of BOOKS) for (const s of planOf(b.id)!.structures) if (!towns.has(s) && !planOf(b.id)!.hearts.some((h) => Math.hypot(h.x - s.x, h.z - s.z) < 54)) expect(homeOf(s)).toBeNull();
   });
 });

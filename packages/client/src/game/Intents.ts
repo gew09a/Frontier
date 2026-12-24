@@ -235,6 +235,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     quest(action, questId, rewardChoice) { send({ t: 'quest', action, questId, ...(rewardChoice === undefined ? {} : { rewardChoice }) }); },
     bank(action, uid) { send({ t: 'bank', action, uid }); },
     service(npc, what) { send({ t: 'service', npc, what }); },
+    answer(npc, tale, goal) { send({ t: 'answer', npc, tale, goal }); },
     buy(id, n) { send({ t: 'trade', action: 'buy', id, ...(n ? { n } : {}) }); },
     sell(id, n) { send({ t: 'trade', action: 'sell', id, ...(n ? { n } : {}) }); },
     buyBack(uid) { send({ t: 'trade', action: 'buyback', id: uid }); },

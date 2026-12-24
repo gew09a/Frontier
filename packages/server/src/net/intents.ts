@@ -67,6 +67,7 @@ const HANDLERS: Handlers = {
   interact: act,
   quest: act,
   service: act,
+  answer: act,
   trade: act,
   sellJunk: act,
   train: act,

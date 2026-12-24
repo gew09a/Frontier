@@ -149,6 +149,9 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
 };
 
+/** The way newcomers take. */
+export const ENTRY: RegionDraft['entry'] = [{ from: 'wyrmspine', to: 'cinderwell' }];
+
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['soot_ram'], share: 3 }, { who: ['cinder_hound', 'cinder_hound'], share: 3 }, { who: ['cinder_hound'], share: 2 }, { who: ['cinderwick', 'cinderwick'], share: 2 }, { who: ['clinker_beetle', 'clinker_beetle', 'clinker_beetle'], share: 2 }, { who: ['furrow_worm'], share: 1 }],
   every: 56,

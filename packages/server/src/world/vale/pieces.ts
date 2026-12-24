@@ -11,6 +11,7 @@ import { LANTERNS } from './pieces/lanterns.ts';
 import { SERVICE } from './pieces/service.ts';
 import { STACK_FIRE } from './pieces/stack.ts';
 import { STAMPEDE } from './pieces/stampede.ts';
+import { SUPPER } from './pieces/supper.ts';
 import { CLIMB, OFF_DUTY } from './pieces/thornkeep.ts';
 import { REALM_PIECES } from '../realm/pieces/index.ts';
 
@@ -59,7 +60,7 @@ export interface Run {
 
 /** Pieces go on with every so many ticks. */
 const PIECE_TICKS = 2;
-const PIECES: readonly Piece[] = [STAMPEDE, COUNT, STACK_FIRE, LANTERNS, SERVICE, CLIMB, OFF_DUTY];
+const PIECES: readonly Piece[] = [STAMPEDE, COUNT, STACK_FIRE, LANTERNS, SERVICE, SUPPER, CLIMB, OFF_DUTY];
 /** The vale has its own, and so has the big land (realm/pieces). */
 const piecesOf = (zone: Zone): readonly Piece[] => (zone.vale ? PIECES : zone.realm ? REALM_PIECES : []);
 /** For whoever wants to see one now: `/event stampede`. */
@@ -114,7 +115,8 @@ export function runPieces(zone: Zone): void {
   if (zone.tick % PIECE_TICKS !== 0) return;
   const s = stageOf(zone);
   if (zone.tick % 20 === 0 && zone.players.size > 0) for (const piece of piecesOf(zone)) {
-    if (s.runs.some((r) => r.piece === piece)) continue;
+    // Not twice, and not in the middle of something else.
+    if (s.runs.some((r) => r.piece === piece || Math.hypot(r.piece.at.x - piece.at.x, r.piece.at.z - piece.at.z) < r.piece.r + piece.r * 0.5)) continue;
     const by = [...zone.players.values()].filter((p) => here(piece, p, piece.r * 0.85) && piece.meant(p)), fresh = by.some((p) => !knows(s, p, piece.id));
     if (by.length > 0 && (fresh ? piece.atOnce || zone.now >= s.quietUntil : zone.now >= (s.last.get(piece.id) ?? 0) + piece.everyMs)) startPiece(zone, piece);
   }

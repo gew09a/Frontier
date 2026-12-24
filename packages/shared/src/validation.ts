@@ -46,7 +46,7 @@ const dev = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('giveGood'), id: key, n: z.number().int().min(1).max(99) }),
   z.strictObject({ k: z.literal('coins'), amount: z.number().int().min(-1_000_000).max(1_000_000) }),
   z.strictObject({ k: z.literal('learnAll'), rank: z.number().int().min(0).max(10) }),
-  z.strictObject({ k: z.literal('tale'), id: key, state: z.enum(['done', 'ready', 'active']) }),
+  z.strictObject({ k: z.literal('tale'), id: key, state: z.enum(['done', 'ready', 'active']), parts: z.array(z.number().int().min(0).max(99)).max(16).optional() }),
   z.strictObject({ k: z.literal('kill'), id }),
   z.strictObject({
     k: z.literal('setNode'), node, tier: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(), owner: z.enum(['player', 'ai', 'neutral']).optional(),
@@ -77,6 +77,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   ...gearMsgs,
   z.strictObject({ t: z.literal('bank'), action: z.enum(['deposit', 'withdraw']), uid: key }),
   z.strictObject({ t: z.literal('quest'), action: z.enum(['accept', 'abandon', 'turnin']), questId: key, rewardChoice: z.number().int().min(0).max(9).optional() }),
+  z.strictObject({ t: z.literal('answer'), npc: id, tale: z.string().max(64), goal: z.number().int().min(0).max(15) }),
   z.strictObject({ t: z.literal('service'), npc: id, what: z.enum(['trade', 'train', 'rest', 'travel', 'lead', 'delve']) }),
   z.strictObject({ t: z.literal('trade'), action: z.enum(['buy', 'sell', 'buyback']), id: key, n: z.number().int().min(1).max(99).optional() }),
   z.strictObject({ t: z.literal('sellJunk') }),

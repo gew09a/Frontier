@@ -3,6 +3,7 @@ import { canLoot } from '../sim/combat/loot.ts';
 import { round2, type Entity, type NpcEntity, type PlayerEntity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
 import { interactMeta } from '../world/interact.ts';
+import { isThereFor } from '../world/vale/tales.ts';
 
 /**
  * Per-client snapshots, already encoded. A client that has seen the tick before needs exactly what
@@ -100,6 +101,8 @@ export function buildSnapshot(view: ClientView, zone: Zone, me: PlayerEntity): s
   for (const e of zone.life && zone.entities.size > CROWD ? zone.grid.query(mx, mz, AOI_LEAVE + far, around) : zone.roster ??= [...zone.entities.values()]) {
     const dx = e.move.x - mx, dz = e.move.z - mz, d2 = dx * dx + dz * dz;
     if (d2 > leave2 || (far > 0 && d2 > LEAVE_2 && !isBig(e))) continue;
+    // Somebody who is only there for others.
+    if (isNpc(e) && e.person?.seen && !isThereFor(me, e.person)) continue;
     const known = view.known.get(e.id);
     if (known) {
       met++;

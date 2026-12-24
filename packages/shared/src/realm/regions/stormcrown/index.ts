@@ -1,7 +1,7 @@
 import { region } from '../../author.ts';
 import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
-import { AREAS, CAMPS, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, WILD } from './places.ts';
 import { DRY } from './tales/dry.ts';
 import { EYRIE } from './tales/eyrie.ts';
 import { HIGH } from './tales/high.ts';
@@ -20,6 +20,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  * Who is it for? NOTES.md has the whole of it, and what the Cloud Vault and the Anvil of Storms are.
  */
 export const STORMCROWN = region({
-  id: 'stormcrown', hubs: HUBS, areas: AREAS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  id: 'stormcrown', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
   tales: { ...STRUCK, ...SCHOOL, ...QUEUE, ...HIGH, ...EYRIE, ...DRY, ...SALT, ...LESSONS, ...REPLY, ...OUT }, tasks: TASKS,
 });

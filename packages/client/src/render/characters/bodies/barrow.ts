@@ -25,6 +25,25 @@ const THIN: RigSpec = {
   ],
 };
 const bones = swordShieldAnims(THIN);
+/** What the barrows leave of everybody, whatever he did for a living. */
+function bareBones(b: Parameters<CharacterDefinition['build']>[0]): void {
+  b.part('hips', join(...[-1, 1].map((s) => xf(loft([{ y: -0.09, rx: 0.04, rz: 0.05 }, { y: 0.0, rx: 0.08, rz: 0.06 }, { y: 0.09, rx: 0.1, rz: 0.05, z: -0.02 }, { y: 0.13, rx: 0.06, rz: 0.03, z: -0.03 }], { n: 7 }), { p: [s * 0.085, 0, 0], r: [0, 0, s * -0.3] })), vertebrae(-0.04, 0.12, 0.04)), BONE);
+  b.part('spine', vertebrae(-0.02, 0.2, 0.036, 0), BONE);
+  b.part('chest', vertebrae(-0.02, 0.3, 0.036, -0.0), BONE);
+  ribCage(b, 0.19, 0.15, -0.06, 0.28, 5);
+  b.part('chest', vertebrae(0.28, 0.38, 0.03, 0), BONE);
+  // Something in there still keeps time.
+  b.part('chest', xf(rock(mulberry32(2), 0.05, { detail: 0, cuts: 0, rough: 0.1 }), { p: [0.02, 0.08, 0.02] }), { c: COLD_DEEP, glow: 0.8, v: 0, line: 0 });
+  skull(b, 1); jawBone(b, 1, [0, 0.0, 0.0]);
+  b.part('hips', loft([{ y: 0.06, rx: 0.15, rz: 0.115 }, { y: 0.12, rx: 0.15, rz: 0.115 }], { n: 9 }), { c: PAL.leatherDark, v: 0.12 });
+  b.sides((s, n) => {
+    b.part(`arm${n}`, longBone(0.31, 0.027), BONE);
+    b.part(`fore${n}`, join(xf(longBone(0.3, 0.019), { p: [0.02, 0, 0] }), xf(longBone(0.3, 0.016), { p: [-0.022, 0, 0.005] })), BONE);
+    boneHand(b, s, n, 0.115);
+    b.part(`leg${n}`, longBone(0.39, 0.034), BONE); b.part(`shin${n}`, join(longBone(0.37, 0.027), xf(longBone(0.35, 0.014), { p: [s * 0.035, 0, -0.012] })), BONE);
+    b.part(`foot${n}`, boneFoot(0.12, 0.24), BONE);
+  });
+}
 export const skeleton: CharacterDefinition = {
   rig: THIN, height: 1.94, rim: '#c4eee4', rimStrength: 0.85, headScale: 1.12, muzzle: { bone: 'handR', at: [0, 0, 0.8] }, glows: [],
   anim: {
@@ -33,14 +52,8 @@ export const skeleton: CharacterDefinition = {
     casts: { swing: cleaveCast(THIN, 1200), slam: cleaveCast(THIN, 1200) }, idle: { breath: 0.25, rate: 1.3, sway: 2 }, flinch: 1.5,
   },
   build(b) {
-    b.part('hips', join(...[-1, 1].map((s) => xf(loft([{ y: -0.09, rx: 0.04, rz: 0.05 }, { y: 0.0, rx: 0.08, rz: 0.06 }, { y: 0.09, rx: 0.1, rz: 0.05, z: -0.02 }, { y: 0.13, rx: 0.06, rz: 0.03, z: -0.03 }], { n: 7 }), { p: [s * 0.085, 0, 0], r: [0, 0, s * -0.3] })), vertebrae(-0.04, 0.12, 0.04)), BONE);
-    b.part('spine', vertebrae(-0.02, 0.2, 0.036, 0), BONE);
-    b.part('chest', vertebrae(-0.02, 0.3, 0.036, -0.0), BONE);
-    ribCage(b, 0.19, 0.15, -0.06, 0.28, 5);
-    b.part('chest', vertebrae(0.28, 0.38, 0.03, 0), BONE);
-    // Something in there still keeps time.
-    b.part('chest', xf(rock(mulberry32(2), 0.05, { detail: 0, cuts: 0, rough: 0.1 }), { p: [0.02, 0.08, 0.02] }), { c: COLD_DEEP, glow: 0.8, v: 0, line: 0 });
-    skull(b, 1); jawBone(b, 1, [0, 0.0, 0.0]);
+    bareBones(b);
+    b.sides((s, n) => { if (s < 0) b.part(`shin${n}`, loft([{ y: -0.3, rx: 0.062, rz: 0.066, z: 0.012 }, { y: -0.06, rx: 0.076, rz: 0.08, z: 0.012 }], { n: 7 }), RUST); });
     // Helmet, split where it mattered.
     b.part('head', warp(loft([{ y: 0.205, rx: 0.165, rz: 0.18 }, { y: 0.235, rx: 0.17, rz: 0.185 }, { y: 0.31, rx: 0.145, rz: 0.16 }, { y: 0.38, rx: 0.07, rz: 0.08, z: -0.02 }], { n: 9 }), (x, y, z) => [x, y + (x > 0.08 && z > 0 && y < 0.3 ? 0.07 : 0), z]), RUST);
     b.part('head', loft([{ y: 0.2, rx: 0.172, rz: 0.188, open: 0.55 }, { y: 0.225, rx: 0.176, rz: 0.192, open: 0.55 }], { n: 9, arc: [0.5, 5.8], thick: 0.014 }), { c: '#7c5a45', v: 0.1, top: 0.2 });
@@ -48,22 +61,27 @@ export const skeleton: CharacterDefinition = {
     b.part('chest', warp(loft([{ y: 0.06, rx: 0.215, rz: 0.17, open: 0.25 }, { y: 0.17, rx: 0.225, rz: 0.17, open: 0.3 }, { y: 0.29, rx: 0.16, rz: 0.13, open: 0.35 }], { n: 9, arc: [0.3, 3.4], thick: 0.02 }), (x, y, z) => [x, y - (y < 0.1 ? 0.05 * Math.sin(z * 40 + x * 30) : 0), z]), RUST);
     b.part('padL', xf(loft([{ y: -0.14, rx: 0.12, rz: 0.14, sq: 0.3 }, { y: -0.02, rx: 0.125, rz: 0.145, sq: 0.3 }, { y: 0.07, rx: 0.07, rz: 0.09 }], { n: 7 }), { p: [0.03, 0.02, 0], r: [0, 0, -0.4] }), RUST);
     b.part('rag0', xf(cloth({ w0: 0.3, w1: 0.4, len: 0.72, cols: 5, rows: 6, thick: 0.018, curl: 0.09, pleat: 0.02, hem: (u) => 0.2 * Math.sin(u * 9 + 1) }), { r: [0, Math.PI, 0] }), SHROUD, chain([b.bone('rag0'), b.bone('rag1')], [0.34, 0.36]));
-    b.part('hips', loft([{ y: 0.06, rx: 0.15, rz: 0.115 }, { y: 0.12, rx: 0.15, rz: 0.115 }], { n: 9 }), { c: PAL.leatherDark, v: 0.12 });
     b.part('skirtF', cloth({ w0: 0.2, w1: 0.17, len: 0.42, cols: 4, rows: 4, thick: 0.016, curl: 0.03, hem: (u) => 0.13 * Math.sin(u * 8) }), SHROUD); b.part('skirtB', xf(cloth({ w0: 0.22, w1: 0.2, len: 0.36, cols: 4, rows: 4, thick: 0.016, curl: 0.03, hem: (u) => 0.12 * Math.sin(u * 7 + 2) }), { r: [0, Math.PI, 0] }), SHROUD);
-    b.sides((s, n) => {
-      b.part(`arm${n}`, longBone(0.31, 0.027), BONE);
-      b.part(`fore${n}`, join(xf(longBone(0.3, 0.019), { p: [0.02, 0, 0] }), xf(longBone(0.3, 0.016), { p: [-0.022, 0, 0.005] })), BONE);
-      boneHand(b, s, n, 0.115);
-      b.part(`leg${n}`, longBone(0.39, 0.034), BONE); b.part(`shin${n}`, join(longBone(0.37, 0.027), xf(longBone(0.35, 0.014), { p: [s * 0.035, 0, -0.012] })), BONE);
-      b.part(`foot${n}`, boneFoot(0.12, 0.24), BONE);
-      if (s < 0) b.part(`shin${n}`, loft([{ y: -0.3, rx: 0.062, rz: 0.066, z: 0.012 }, { y: -0.06, rx: 0.076, rz: 0.08, z: 0.012 }], { n: 7 }), RUST);
-    });
     // Sword from a better century, and the half of a shield that came back up.
     b.part('handR', toGrip(blade([{ y: 0.08, l: 0.05, r: 0.05, t: 0.016 }, { y: 0.3, l: 0.054, r: 0.05, t: 0.016 }, { y: 0.36, l: 0.034, r: 0.05, t: 0.014 }, { y: 0.44, l: 0.052, r: 0.044, t: 0.014 }, { y: 0.66, l: 0.048, r: 0.03, t: 0.012 }, { y: 0.72, l: 0.046, r: 0.046, t: 0.012 }, { y: 0.9, l: 0.012, r: 0.03, t: 0.004 }])), { c: (f) => (isBladeEdge(f.g) ? '#a89a8a' : '#6e5c50'), v: 0.14, top: 0.1 });
     b.part('handR', toGrip(join(xf(block(0.24, 0.04, 0.05, { bev: 0.01 }), { p: [0, 0.075, 0] }), loft([{ y: -0.16, r: 0.036 }, { y: -0.11, r: 0.04 }, { y: -0.1, r: 0.02 }, { y: 0.06, r: 0.022 }], { n: 6 }))), RUST);
     const half: [number, number][] = [[-0.3, -0.05], [-0.22, -0.24], [-0.02, -0.33], [0.06, -0.2], [0.02, -0.08], [0.12, 0.03], [0.06, 0.16], [0.1, 0.3], [-0.12, 0.3], [-0.26, 0.18]];
     b.part('handL', xf(dome(half, [{ s: 0.98, z: -0.02 }, { s: 1, z: 0.015 }, { s: 0.86, z: 0.035 }], 0.015), { p: [0.04, 0, 0.085] }), { v: 0.14, c: (f) => (f.g < 20 ? '#7c5a45' : f.g % 3 ? '#5c5148' : '#4a5a58') });
     b.part('handL', xf(dome(OUTLINES.round(0.075, 8), [{ s: 1, z: 0 }, { s: 0.8, z: 0.04 }, { s: 0.3, z: 0.06 }], 0.01), { p: [-0.04, 0.0, 0.12] }), RUST);
+  },
+};
+
+/** He was never issued a sword. An apron, a cap, and a ladle that has outlasted three cooks. */
+export const barrowCook: CharacterDefinition = {
+  ...skeleton, muzzle: { bone: 'handR', at: [0, 0, 0.6] },
+  build(b) {
+    bareBones(b);
+    const linen: Paint = { c: (f) => (f.g % 7 === 3 ? '#a08f6d' : '#cfc3a4'), v: 0.1, fade: [-0.5, 0, 0.35] };
+    b.part('head', loft([{ y: 0.2, rx: 0.17, rz: 0.186 }, { y: 0.3, rx: 0.2, rz: 0.212 }, { y: 0.4, rx: 0.215, rz: 0.22, z: -0.03 }, { y: 0.47, rx: 0.12, rz: 0.13, z: -0.06 }], { n: 6 }), linen);
+    b.part('chest', xf(cloth({ w0: 0.22, w1: 0.36, len: 0.36, cols: 3, rows: 2, thick: 0.018, curl: 0.06 }), { p: [0, 0.27, 0.2] }), linen);
+    b.part('chest', join(...[-1, 1].map((s) => tube([[s * 0.1, 0.26, 0.19], [s * 0.1, 0.38, -0.04]], [0.014, 0.014], 3))), { c: '#a08f6d', v: 0.08 });
+    b.part('skirtF', cloth({ w0: 0.36, w1: 0.44, len: 0.56, cols: 3, rows: 3, thick: 0.018, curl: 0.07, pleat: 0.012, hem: (u) => 0.03 * Math.sin(u * 7) }), linen);
+    b.part('handR', toGrip(join(tube([[0, -0.14, 0], [0, 0.62, 0.02]], [0.017, 0.014], 4), xf(loft([{ y: -0.075, r: 0.035 }, { y: -0.045, r: 0.085 }, { y: 0.035, r: 0.11 }], { n: 7 }), { p: [0, 0.68, 0.09] }))), { c: '#8d8f92', v: 0.1, top: 0.2 });
   },
 };
 

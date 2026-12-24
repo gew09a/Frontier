@@ -3,7 +3,7 @@
  * its neighbours, so rendering, UI, audio and netcode can evolve independently.
  */
 import type * as THREE from 'three';
-import type { Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleOffer, VendorId, WireTale,
+import type { Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, PartyCommand, WireDungeon,
   FindServerMsg, FindState, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
 } from '@frontier/shared';
@@ -175,6 +175,8 @@ export interface Intents {
   bank(action: 'deposit' | 'withdraw', uid: string): void;
   /** Something other than a quest from the person I am talking to. Answers: state.shop, state.trainer, or an aura. */
   service(npc: number, what: Service): void;
+  /** What a quest gives me to say to them: `goal` is its place in the list. The answer is another word from them. */
+  answer(npc: number, tale: string, goal: number): void;
   /** A good, or the uid of a piece on sale. */
   buy(id: string, n?: number): void;
   /** A good, or the uid of something in the bag. */
@@ -235,7 +237,7 @@ export type ClientEvent =
   /** A quest giver answered: open the dialog. */
   | { e: 'local:offers'; npc: number; node: NodeId; quests: readonly QuestOffer[] }
   /** Somebody with a name answered: open the dialog. */
-  | { e: 'local:talk'; npc: number; who: PersonId; text: string; tales: readonly TaleOffer[]; services: readonly Service[] }
+  | { e: 'local:talk'; npc: number; who: PersonId; text: string; tales: readonly TaleOffer[]; services: readonly Service[]; answers?: readonly TaleAnswer[] }
   /** state.tales has been replaced. */
   | { e: 'local:tales' }
   /** state.shop has been replaced: opened, changed, or closed. */

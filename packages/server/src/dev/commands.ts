@@ -74,7 +74,7 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
       return note(p, `Everything learned up to rank ${cmd.rank}.`);
     case 'respec': forgetTalents(zone, p); return note(p, 'All talent points are back.');
     case 'talentTree': { const why = takeTree(zone, p, cmd.tree, cmd.points); return note(p, why ?? 'Talents set.', why ? 'error' : 'info'); }
-    case 'tale': return setTale(p, cmd.id, cmd.state) ? undefined : note(p, `Unknown tale "${cmd.id}".`, 'error');
+    case 'tale': return setTale(p, cmd.id, cmd.state, cmd.parts) ? undefined : note(p, `Unknown tale "${cmd.id}".`, 'error');
     case 'kill': {
       const e = livingEnemy(zone, cmd.id);
       if (!e) return note(p, 'No such living enemy.', 'error');

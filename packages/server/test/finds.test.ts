@@ -37,6 +37,13 @@ describe('what is written on finds', () => {
     expect(new Set(FIND_LIST.map((f) => f.id)).size).toBe(FIND_LIST.length);
     for (const f of FIND_LIST.filter((x) => x.kind === 'chart' || x.kind === 'cache')) { const to = f.link && FINDS[f.link]; expect(to && to.link, f.id).toBe(f.id); }
   });
+  it('every place with a heart has something to do in the middle of it, and stands where the place says', () => {
+    for (const b of BOOKS) {
+      const p = planOf(b.id)!, mine = findsOf(b.id).filter((f) => f.kind === 'heart'), hearts = Object.entries(b.draft.areas).filter(([, a]) => a.heart).map(([n]) => n);
+      expect(mine.map((f) => f.text.place!).sort(), b.id).toEqual([...hearts].sort());
+      for (const f of mine) { const h = p.hearts.find((o) => o.area === `${b.id}:${f.text.place}`)!; expect(Math.hypot(h.x - f.x, h.z - f.z), `${f.id}: run scripts/finds/lay.ts`).toBeLessThan(0.2); expect(f.text.choices!.length, f.id).toBeGreaterThan(1); }
+    }
+  });
   it('every basket hangs on a line with another at its end', () => {
     const ropes = FIND_LIST.filter((f) => f.kind === 'rope');
     expect(ropes.length).toBeGreaterThan(1);
@@ -68,6 +75,8 @@ describe.each(FIND_REGIONS)('the finds of %s', (region) => {
       if (f.kind !== 'raft' && !reach(f.x, f.z, 4)) wrong.push(`${f.id}: nobody can walk there`);
       if (f.kind !== 'raft' && contSlope(at.x, at.z, 2) > 0.8) wrong.push(`${f.id}: on a slope of ${contSlope(at.x, at.z, 2).toFixed(2)}`);
       for (const h of HOLDS) if (Math.hypot(h.x - f.x, h.z - f.z) < h.r + 59) wrong.push(`${f.id}: ${Math.round(Math.hypot(h.x - f.x, h.z - f.z) - h.r)} m from ${h.name}`);
+      // What there is to do in the middle of a place is not laid by luck, and stands among everything.
+      if (f.kind === 'heart') continue;
       for (const o of places) { const dx = f.x - o.x, dz = f.z - o.z, d = Math.hypot(dx, dz); if (d < o.r * 2 + 60 && d < edgeAt(o, Math.atan2(dx, dz)) + 58) wrong.push(`${f.id}: ${Math.round(d - edgeAt(o, Math.atan2(dx, dz)))} m from the edge of a place`); }
       for (const o of list()) if (o !== f && f.link !== o.id && Math.hypot(o.x - f.x, o.z - f.z) < 60) wrong.push(`${f.id}: on top of ${o.id}`);
       for (const p of plans) for (const s of p.structures) if (Math.abs(s.x - f.x) < 14 && Math.abs(s.z - f.z) < 14) wrong.push(`${f.id}: between somebody's ${s.kind}`);

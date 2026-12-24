@@ -1,6 +1,6 @@
 import {
   closedDungeon,
-  coinText, enderOf, FINDS, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isLastWord, PEOPLE, PLACES, stageOf, talesOf, TALES,
+  coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isLastWord, PEOPLE, PLACES, stageOf, talesOf, TALES,
   type ClassId, type PersonId, type PlaceId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
 import type { Goal } from './quests.ts';
@@ -14,10 +14,10 @@ export const isErrand = (d: TaleDef): boolean => d.goals.every(isLastWord);
 
 /** Whoever is sent to "the trainer" wants to know what the trainer is called. */
 export const labelFor = (d: TaleDef, label: string, c: ClassId): string => (isErrand(d) && typeof d.ender === 'object' ? `Speak with ${PEOPLE[enderOf(d, c)].name}` : label);
-export interface GoalLine { readonly label: string; readonly have: number; readonly of: number; readonly done: boolean; /** Its turn has not come yet, and nobody has spoken of it. */ readonly later: boolean }
+export interface GoalLine { readonly label: string; readonly have: number; readonly of: number; readonly done: boolean; /** Its turn has not come yet, and nobody has spoken of it. */ readonly later: boolean; /** Something else has been decided. */ readonly closed: boolean; /** One of several, and one is enough: the word they share. */ readonly or?: string }
 export function goalLines(d: TaleDef, parts: readonly number[] = []): GoalLine[] {
   const stage = stageOf(d, parts);
-  return d.goals.map((g, i) => { const of = goalCountOf(g), have = Math.min(of, parts[i] ?? 0); return { label: g.label, have, of, done: have >= of, later: (g.stage ?? 0) > stage }; });
+  return d.goals.map((g, i) => { const of = goalCountOf(g), have = Math.min(of, parts[i] ?? 0); return { label: g.label, have, of, done: have >= of, later: (g.stage ?? 0) > stage, closed: goalClosed(d, parts, i), ...(g.or ? { or: g.or } : {}) }; });
 }
 /** "3/8", or nothing where there is only one of it. */
 export const countText = (l: Pick<GoalLine, 'have' | 'of'>): string => (l.of > 1 ? `${l.have}/${l.of}` : '');
@@ -27,8 +27,13 @@ export function taleTask(t: WireTale, d: TaleDef, c: ClassId): string {
   if (t.status === 'ready') return isErrand(d) ? labelFor(d, d.goals[0]!.label, c) : `Return to ${PEOPLE[enderOf(d, c)].name}`;
   return openLine(t, d).label;
 }
-/** The part of a tale the tracker counts: the first that is not finished. */
-export const openLine = (t: WireTale, d: TaleDef): GoalLine => { const all = goalLines(d, t.parts); return all.find((l, i) => !l.done && !l.later && (!isLastWord(d.goals[i]!) || isErrand(d))) ?? all[0]!; };
+/** The part of a tale the tracker counts: the first that is not finished. Where one of several is enough, all of them, for whoever has to decide. */
+export function openLine(t: WireTale, d: TaleDef): GoalLine {
+  const all = goalLines(d, t.parts), open = all.filter((l, i) => !l.done && !l.later && !l.closed && (!isLastWord(d.goals[i]!) || isErrand(d))), first = open[0] ?? all[0]!, others = first.or ? open.filter((l) => l !== first && l.or === first.or) : [];
+  // Once something has come of one of them, that is what is going on.
+  const begun = first.or ? open.find((l) => l.or === first.or && l.have > 0) : undefined;
+  return begun ?? (others.length ? { ...first, label: [first, ...others].map((l, i) => (i ? `or ${l.label[0]!.toLowerCase()}${l.label.slice(1)}` : l.label)).join(', '), of: 1 } : first);
+}
 
 /** Where a goal is, for somebody who has not accepted yet: a name, and how dangerous it is there. */
 export function goalWhere(g: TaleGoal, d: TaleDef, c: ClassId): { name: string; band: string } {

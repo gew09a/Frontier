@@ -8,7 +8,7 @@ import { calls, crewOf, extra, extrasOf, liesDown, next, says, type Piece, type 
  * wait. Brother Cassian reads the names, and whoever goes and stands beside the one he has read lets him lie down again.
  * Somebody who is called and finds nobody there takes it badly.
  */
-const NAMES = ['Aldous', 'Peter Tanner', 'Will Tanner', 'Cook', 'Edric Marrin', 'Sam Hallam', 'Joan Pike', 'Hob the Drummer'] as const;
+const NAMES = ['Aldous', 'Peter Tanner', 'Will Tanner', 'Nan, From the Mill', 'Edric Marrin', 'Sam Hallam', 'Joan Pike', 'Hob the Drummer'] as const;
 /** He never had a name for this one. */
 const LAST = 'Nobody Knows', ASKED = 'And you. I\'m sorry. I never had your name.';
 const { x: X, z: Z } = VALE_PEOPLE.cassian;

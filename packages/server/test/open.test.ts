@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, CONTINENT, ENEMIES, OPEN_CAMPS, PEOPLE, TICK_MS, aggroReach, contRoadDistance, contSlope, depthAt, planOf, realmCell, type RealmSpawn, FOOTPRINTS } from '@frontier/shared';
+import { BOOKS, CELL_M, CONTINENT, ENEMIES, ENTRY_NEAR_M, ENTRY_OFF_M, ENTRY_RING_M, FOOTPRINTS, OPEN_CAMPS, PEOPLE, TICK_MS, WADE, aggroReach, askedFor, collisionForZone, contRoadDistance, contSlope, depthAt, edgeAt, lengthOf, lowestOf, planOf, realmCell, resolveCollisions, toEntry, type RealmSpawn } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { damage } from '../src/sim/combat/damage.ts';
@@ -63,4 +63,50 @@ describe('those who start nothing', () => {
     // Between two walls that touch there is sometimes no way out: that may happen once in a thousand.
     expect(stuck.length / n, stuck.slice(0, 5).join('; ')).toBeLessThan(0.001);
   });
+  it('stand neither on a cart track nor in wait beside it, and it is dry and free from one end to the other', () => {
+    const wrong: string[] = [], land = collisionForZone(CONTINENT); let n = 0;
+    for (const b of BOOKS) for (const lane of planOf(b.id)!.lanes) {
+      expect(lengthOf(lane), b.id).toBeGreaterThan(100);
+      const cells = new Set(lane.flatMap((q) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((k) => `${Math.floor(q.x / CELL_M) + i},${Math.floor(q.z / CELL_M) + k}`)))), here = [...cells].flatMap((c) => { const [cx, cz] = c.split(',').map(Number) as [number, number]; return realmCell(cx, cz).spawns; });
+      expect(lane.filter((q) => depthAt(q.x, q.z) > 0.1).length, `${b.id}: points under water`).toBeLessThan(4);
+      for (const q of lane) {
+        n++; const at = `${b.id} ${q.x.toFixed(0)}/${q.z.toFixed(0)}`, free = resolveCollisions(land, q.x, q.z, 0.4);
+        // A ford is part of a track, but one walks through it.
+        if (depthAt(q.x, q.z) > WADE * 0.8) wrong.push(`${at}: ${depthAt(q.x, q.z).toFixed(1)} m of water`);
+        if (contSlope(q.x, q.z, 3) > 0.75) wrong.push(`${at}: too steep`);
+        if (Math.hypot(free.x - q.x, free.z - q.z) > 0.3) wrong.push(`${at}: something stands on it`);
+        for (const s of here) { const d = Math.hypot(s.x - q.x, s.z - q.z); if (d < 5) wrong.push(`${at}: ${s.enemy} on it`); else if (d < 20 && !s.mild && !s.named) wrong.push(`${at}: ${s.enemy} attacks from ${d.toFixed(0)} m`); }
+      }
+    }
+    expect(n).toBeGreaterThan(50);
+    expect(wrong).toEqual([]);
+  }, 60_000);
+  it('leave the places of a much weaker neighbour in peace', () => {
+    const wrong: string[] = []; let seen = 0;
+    for (const b of BOOKS) for (const [id, q] of planOf(b.id)!.places) {
+      const top = q.row.levels ? q.row.levels[1] : q.hub ? b.def.levels[0] + 2 : Infinity, o = q.outline, R = Math.ceil((o.r * 1.3 + 60) / CELL_M);
+      for (let i = -R; i <= R; i++) for (let k = -R; k <= R; k++) for (const s of realmCell(Math.floor(o.x / CELL_M) + i, Math.floor(o.z / CELL_M) + k).spawns) {
+        if (s.named || s.enemy.startsWith(`${b.id}:`) || s.level < top + 5 || Math.hypot(s.x - o.x, s.z - o.z) > edgeAt(o, Math.atan2(s.x - o.x, s.z - o.z)) + 60) continue;
+        seen++; if (!s.mild) wrong.push(`${s.enemy} ${s.level} attacks beside ${id}`);
+      }
+    }
+    expect(seen).toBeGreaterThan(50);
+    expect(wrong).toEqual([]);
+  }, 120_000);
+  it.each(BOOKS.map((b) => b.id))('let newcomers into %s: nobody strong and nobody in wait along the way in', (id) => {
+    const plan = planOf(id)!, lo = lowestOf(plan.book), cells = new Set<string>(), wrong: string[] = []; let n = 0;
+    expect(plan.entry.length, 'a way in').toBeGreaterThan(4);
+    expect(lo).toBeLessThanOrEqual(plan.book.def.levels[0] + 1);
+    for (const q of plan.entry) for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) cells.add(`${Math.floor(q.x / CELL_M) + i},${Math.floor(q.z / CELL_M) + k}`);
+    for (const c of cells) { const [cx, cz] = c.split(',').map(Number) as [number, number]; const here = realmCell(cx, cz).spawns, wanted = new Set(here.filter((s) => s.mild && askedFor(plan.book, s.area, [s.enemy])).map((s) => s.camp)); for (const s of here) {
+      const d = toEntry(plan.entry, s.x, s.z), most = d < ENTRY_NEAR_M ? lo : d < ENTRY_RING_M ? lo + 1 : Infinity;
+      if (d < ENTRY_NEAR_M) n++;
+      if (d < ENTRY_OFF_M - 6 && !s.mild) wrong.push(`${s.enemy} attacks ${d.toFixed(0)} m from the road at ${s.x.toFixed(0)}/${s.z.toFixed(0)}`);
+      // Across the border live others, and whoever has a name keeps their strength. So does the group a tale sends one here for, if it lets people pass.
+      if (s.level > most && !s.named && !(s.mild && d >= ENTRY_NEAR_M && wanted.has(s.camp)) && (s.enemy.startsWith(`${id}:`) || (d < ENTRY_NEAR_M && s.level > most + 6))) wrong.push(`${s.enemy} is level ${s.level}, ${d.toFixed(0)} m from the road at ${s.x.toFixed(0)}/${s.z.toFixed(0)}, ${most} at most`);
+    } }
+    // Not empty either.
+    expect(n).toBeGreaterThan(15);
+    expect(wrong).toEqual([]);
+  }, 60_000);
 });

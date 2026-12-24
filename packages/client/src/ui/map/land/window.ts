@@ -1,4 +1,4 @@
-import { CONTINENT_BOUNDS as B, REGIONS, REGION_IDS, contRoads, contSites, holdOfSite, regionAt, siteName, theLand, waystoneAt, type HoldDef, type RegionId, type Site, type WireTown } from '@frontier/shared';
+import { CONTINENT_BOUNDS as B, REGIONS, REGION_IDS, contRoads, contSites, holdOfSite, planOf, regionAt, siteName, theLand, waystoneAt, type HoldDef, type RegionId, type Site, type WireTown } from '@frontier/shared';
 import { landLabour } from '../../../render/env/continent/shared-labour.ts';
 import { div, h, keepFocusOut } from '../../dom.ts';
 import { iconClass } from '../../icons/index.ts';
@@ -110,6 +110,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       for (let i = 0; i < p.length - 1; i += third) { const piece = p.slice(i, i + third + 1), w = Math.max(1.2, Math.min(4.6, (piece[Math.floor(piece.length / 2)]!.half * 2) / 11)); line(path(piece), 'land__bank', w + 1.6); line(path(piece), r.kind === 'lava' ? 'land__river is-fire' : 'land__river', w); }
     }
     for (const r of contRoads()) { line(path(r.points), 'land__verge', r.paved ? 3.6 : 2.6); line(path(r.points), r.paved ? 'land__road' : 'land__road is-dirt', r.paved ? 1.9 : 1.2); }
+    for (const id of REGION_IDS) for (const l of planOf(id)?.lanes ?? []) { line(path(l), 'land__verge', 2.2); line(path(l), 'land__road is-dirt', 1); }
     for (const id of REGION_IDS) {
       const el = h('button', 'land__region', names, { type: 'button', 'data-region': id });
       keepFocusOut(el);

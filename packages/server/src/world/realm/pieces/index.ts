@@ -3,6 +3,7 @@ import { DROVE } from './drove.ts';
 import { FOURTH } from './fourth.ts';
 import { GOOSE } from './goose.ts';
 import { HUE } from './hue.ts';
+import { TUESDAY } from './tuesday.ts';
 
 /** What happens to everybody who is there, out on the big land. Told and paid like the ones in the vale (vale/pieces.ts). */
-export const REALM_PIECES: readonly Piece[] = [FOURTH, GOOSE, HUE, DROVE];
+export const REALM_PIECES: readonly Piece[] = [FOURTH, GOOSE, HUE, DROVE, TUESDAY];
