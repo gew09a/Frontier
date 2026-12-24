@@ -6,6 +6,7 @@ import { cultureOf } from '../settlements/cultures.ts';
 import { buildTown, townSteps } from '../town/town.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { halvesOf } from '../town/furnish.ts';
+import { onFloor, roomOf as insideOf } from '../vale/rooms.ts';
 import { ELSEWHERE } from '../town/plots.ts';
 import { Grid, beyond, within } from '../town/shape.ts';
 import { surfaceOf, type Surface } from '../town/surface.ts';
@@ -56,9 +57,10 @@ export function layTown(hub: Pick<HubPlan, 'town'>): Steps<void> | null {
 }
 
 const solids = new WeakMap<Town, Grid<Placed>>();
-/** Metres from a point to the next thing between the houses that one would bump into; nine if there is none. For whoever puts people there. */
+/** Metres from a point to the next thing between the houses that one would bump into; nine if there is none, nothing if one is indoors there. For whoever puts people there. */
 function roomOf(t: Town, x: number, z: number): number {
   let g = solids.get(t); if (!g) { solids.set(t, g = new Grid(6)); for (const s of t.small) { const f = FOOTPRINTS[s.kind]; if (f.k === 'box' || f.k === 'circle') { const { hx, hz } = halvesOf(s.kind, s.s); g.round(s, s, Math.hypot(hx, hz) + 2); } } }
+  for (const s of t.structures) if (s.open && Math.abs(s.x - x) < 12 && Math.abs(s.z - z) < 12) { const room = insideOf(s); if (room && onFloor(s, room, x, z, 0.45)) return 0; }
   let d = 9; for (const s of g.at(x, z)) d = Math.min(d, FOOTPRINTS[s.kind].k === 'circle' ? Math.hypot(s.x - x, s.z - z) - halvesOf(s.kind, s.s).hx : beyond({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, { x, z })); return d;
 }
 export const roomIn = (hub: Pick<HubPlan, 'town'>, x: number, z: number): number => { const t = townOf(hub); return t ? roomOf(t, x, z) : 9; };

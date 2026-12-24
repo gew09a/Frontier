@@ -81,7 +81,7 @@ const ROWS: readonly Row[] = [
   hold('highmarch', 'camp', 'lower_picket', 'Lower Picket', -150, 2100, -0.23, 26, 23, 'fort_headcount', { site: 'highmarch_founding_3' }),
   hold('highmarch', 'toll', 'drovers_bar', 'The Drovers\' Bar', -425, 1666, 2.29, 20, 23, 'fort_headcount'),
   hold('highmarch', 'stronghold', 'iron_byre', 'Iron Byre', -157, -786, 0.34, 76, 26, 'kiln'),
-  hold('highmarch', 'fort', 'fort_headcount', 'Fort Headcount', -190, 670, -1.98, 40, 22, 'iron_byre'),
+  hold('highmarch', 'fort', 'fort_headcount', 'Fort Headcount', -181, 673, -1.98, 40, 22, 'iron_byre'),
   hold('highmarch', 'fort', 'bogside_fort', 'Bogside Fort', 30, 60, 2.86, 40, 23, 'iron_byre'),
   hold('highmarch', 'watch', 'marchgate_beacon', 'Marchgate Beacon', -677, 770, 3.13, 16, 21, 'fort_headcount'),
   hold('highmarch', 'watch', 'cold_ear', 'Cold Ear', -347, 1029, -0.78, 16, 21, 'fort_headcount'),
