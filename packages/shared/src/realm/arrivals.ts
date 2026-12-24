@@ -46,6 +46,13 @@ export function arrivalsIn(region: RegionId, towns: readonly { x: number; z: num
   return out.filter((a) => a.pts.length > 4);
 }
 
+/** The longest stretch of it on which nothing stands beside the road, in metres, and how far on it begins. */
+export function bareAlong(a: Arrival, things: readonly Spot[], beside = 22): { most: number; from: number } {
+  let bare = 0, most = 0, from = 0; const box = a.pts.reduce((b, q) => ({ x0: Math.min(b.x0, q.x), x1: Math.max(b.x1, q.x), z0: Math.min(b.z0, q.z), z1: Math.max(b.z1, q.z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity }), here = things.filter((t) => t.x > box.x0 - beside && t.x < box.x1 + beside && t.z > box.z0 - beside && t.z < box.z1 + beside);
+  a.pts.forEach((q, i) => { bare = here.some((t) => Math.hypot(t.x - q.x, t.z - q.z) < beside) ? 0 : bare + STEP_M; if (bare > most) { most = bare; from = i * STEP_M - bare + STEP_M; } });
+  return { most, from };
+}
+
 // ── What stands there ───────────────────────────────────────────────────────────
 
 /** Metres along the road and away from its edge; turned by nothing it looks at the road. `row`: so many pieces that follow the road, so far from its edge. */
@@ -92,6 +99,8 @@ const WAYSIDES = {
   glows: { wide: 14, deep: 2, row: { of: 'glow_post', n: 3, off: 1.1, every: 3 } },
 } satisfies Record<string, Wayside>;
 type WaysideName = keyof typeof WAYSIDES;
+
+const SMALL: Wayside = { wide: 1.4, deep: 2.2, pieces: (r) => [['f_cairn', 0, 1.4, any(r), 0.9]] }, LONE: Wayside = { wide: 2, deep: 4, trees: (r) => [[0, 3, 0.8 + r() * 0.4]], pieces: (r) => [['f_cairn', 1.6, 1.4, any(r), 0.5]] };
 
 /** `mark`: on both sides, just behind the border. `with`: beside the right one. `road`: what follows; what stands there twice is seen twice as often. `tree`: what is old enough to be a landmark. */
 interface Manner { mark: StructureKind; s?: number; with: readonly Piece[]; tree: readonly ScatterKind[]; road: readonly WaysideName[] }
@@ -162,6 +171,8 @@ export function arrive(o: Arriving): void {
       const q = a.pts[i]!; bare = near(q.x, q.z, BESIDE_M - 6) ? 0 : bare + STEP_M; if (bare < BARE_M / 2) continue;
       // Whatever comes next in this country, on whichever side has room for it.
       let ok = false; for (let t = 0; t < 7 && !ok; t++) { if (!bag.length) bag.push(...m.road); const k = Math.floor(rng() * bag.length), w = WAYSIDES[bag[k]!] as Wayside; ok = lay(a, i, side, w, rng) || lay(a, i, -side as 1 | -1, w, rng); if (ok) bag.splice(k, 1); }
+      // Where there is no room for any of them there is room for a heap of stones that everybody has added one to, or for a tree.
+      if (!ok && bare >= BARE_M) for (const t of [side, -side as 1 | -1]) { ok = lay(a, i, t, rng() < 0.5 ? SMALL : LONE, rng) || lay(a, i, t, SMALL, rng); if (ok) break; }
       if (ok) { bare = 0; side = -side as 1 | -1; }
     }
   }

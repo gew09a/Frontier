@@ -42,10 +42,10 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
 // ── Slopes ──────────────────────────────────────────────────────────────────────
 
 const ROWS = /wall|fence|hedge|stakes|barricade|_rail|palisade/, CLOTH = /tent|market|awning|yurt|hut|pavilion/, FRAME = /rack|frame|scaffold/, LIES = /cliff|rubble|bone|felled|fallen|field|web|cocoon|thorn/;
-/** How much higher the ground is under one end of it than under the other. */
+/** How much higher the ground is under one end of it than under the other. Nobody puts anything down right at an edge either: at least a pace of ground each way. */
 function steepUnder(s: Structure): number {
-  const p = plateOf(s); let lo = Infinity, hi = -Infinity;
-  for (const u of [-0.85, 0, 0.85]) for (const v of [-0.85, 0, 0.85]) { const h = contHeight(p.cx + u * p.hx * p.c + v * p.hz * p.n, p.cz - u * p.hx * p.n + v * p.hz * p.c); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+  const p = plateOf(s), least = ROWS.test(s.kind) ? 0 : 0.9, hx = Math.max(p.hx, least), hz = Math.max(p.hz, least); let lo = Infinity, hi = -Infinity;
+  for (const u of [-0.85, 0, 0.85]) for (const v of [-0.85, 0, 0.85]) { const h = contHeight(p.cx + u * hx * p.c + v * hz * p.n, p.cz - u * hx * p.n + v * hz * p.c); lo = Math.min(lo, h); hi = Math.max(hi, h); }
   return hi - lo;
 }
 /** How far the ground lies off the straight line between the two ends of a piece of wall: over that it would hang, or be buried. */

@@ -164,7 +164,8 @@ export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
     if (Math.hypot(x - middle.x, z - middle.z) < reach + 2) small('lamp_post', x, z);
   }
   for (const g of gates.slice(0, 3)) {
-    const at = [4.6, 5.3, 6, 6.8].map((r) => ({ x: g.x + Math.cos(g.yaw) * r + Math.sin(g.yaw) * 4, z: g.z - Math.sin(g.yaw) * r + Math.cos(g.yaw) * 4 })), p = at.find((q) => contRoadDistance(q.x, q.z) > 2.1) ?? at[3]!; small('signpost', p.x, p.z, g.yaw);
+    // Beside the road and not in it, on whichever side of the gate there is room.
+    const p = [4.6, 5.3, 6, 6.8, -4.6, -5.3, -6, -6.8].map((r) => ({ x: g.x + Math.cos(g.yaw) * r + Math.sin(g.yaw) * 4, z: g.z - Math.sin(g.yaw) * r + Math.cos(g.yaw) * 4 })).find((q) => contRoadDistance(q.x, q.z) > 2.1); if (p) small('signpost', p.x, p.z, g.yaw);
   }
 
   // ── People ──

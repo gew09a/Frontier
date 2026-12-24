@@ -31,6 +31,6 @@ export { checkRegion, censusOf, FULL, type Report } from './check.ts';
 export { takenName, uglyIn } from './words.ts';
 export * from './day.ts';
 export { QUIET_M, standOff, toLines, toRoad } from './quiet.ts';
-export { ARRIVE_M, MANNERS, arrivalsIn, type Arrival } from './arrivals.ts';
+export { ARRIVE_M, MANNERS, arrivalsIn, bareAlong, type Arrival } from './arrivals.ts';
 export { damp, stranded } from './sense.ts';
 export { isQuiet } from './back.ts';

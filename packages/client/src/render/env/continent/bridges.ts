@@ -65,9 +65,10 @@ export function createBridges(sites: readonly Site[], roads: readonly RoadLine[]
     const slice = propGeometrySliced(prop);
     let geo = slice();
     while (!geo) { yield 0.5; geo = slice(); }
-    // As the road goes on beyond the river, so does what is built along it.
-    const at = geo.getAttribute('position') as THREE.BufferAttribute, n = Math.ceil(s.r + 3), rise = Array.from({ length: n * 2 + 1 }, (_, i) => Math.max(-3, Math.min(3, height(s.x + Math.sin(s.yaw) * (i - n), s.z + Math.cos(s.yaw) * (i - n)) - y)));
-    for (let i = 0; i < at.count; i++) { const t = Math.max(0, Math.min(n * 2 - 0.001, at.getZ(i) + n)), k = Math.floor(t); at.setY(i, at.getY(i) + rise[k]! + (rise[k + 1]! - rise[k]!) * (t - k)); }
+    // As the road goes on beyond the river, so does what is built along it; and where the bank is higher beside it, the slabs lie on the bank.
+    const at = geo.getAttribute('position') as THREE.BufferAttribute, n = Math.ceil(s.r + 3), W = Math.ceil((half + 3.4) * 2), row = W * 2 + 1, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw), rise = new Float32Array((n * 2 + 1) * row);
+    for (let i = 0; i <= n * 2; i++) { const t = i - n, mid = Math.max(-3, Math.min(3, height(s.x + sn * t, s.z + cs * t) - y)); for (let k = 0; k < row; k++) { const u = (k - W) / 2, there = height(s.x + sn * t + cs * u, s.z + cs * t - sn * u) - y; rise[i * row + k] = Math.max(mid, Math.min(mid + 0.9, there)); } yield 0.05; }
+    for (let i = 0; i < at.count; i++) { const t = Math.max(0, Math.min(n * 2 - 0.001, at.getZ(i) + n)), u = Math.max(0, Math.min(row - 1.001, at.getX(i) * 2 + W)), a = Math.floor(t), b = Math.floor(u), f = t - a, g = u - b, o = a * row + b; at.setY(i, at.getY(i) + (rise[o]! * (1 - g) + rise[o + 1]! * g) * (1 - f) + (rise[o + row]! * (1 - g) + rise[o + row + 1]! * g) * f); }
     const m = new THREE.Mesh(geo, toonStructureMaterial());
     m.position.set(s.x, y, s.z); m.rotation.y = s.yaw; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'bridge';
     b.mesh = m; object.add(m);
