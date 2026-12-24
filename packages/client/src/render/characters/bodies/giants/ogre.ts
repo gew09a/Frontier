@@ -133,10 +133,10 @@ export const ogreShaman: CharacterDefinition = {
     // Handprints in red clay.
     b.part('gut', join(...[[-0.24, -0.1, 0.72], [0.26, -0.22, 0.72]].map(([x, y, z], j) => join(lump(3, 1, [0.075, 0.07, 0.02], [x!, y!, z!]), ...[0, 1, 2, 3].map((i) => tube([[x! + (i - 1.5) * 0.04, y! + 0.05, z! - 0.0], [x! + (i - 1.5) * 0.055, y! + 0.15 - Math.abs(i - 1.5) * 0.02 - j * 0.01, z! - 0.03]], [0.018, 0.016], 4))))), { c: '#a0402f', v: 0.06, line: 0 });
     // The drum: hoop, hide, and somebody's portrait in soot. It rides on the back of the left hand.
-    const hoop = xf(ring(0.62, 0.62, 0.055, 14, 5), { r: [Math.PI / 2, 0, 0], p: [0, 0.12, 0.2] });
+    const hoop = xf(ring(0.62, 0.62, 0.055, 13, 4), { r: [Math.PI / 2, 0, 0], p: [0, 0.12, 0.2] });
     b.part('handL', hoop, OLDWOOD);
-    b.part('handL', xf(dome(OUTLINES.round(0.6, 14), [{ s: 1, z: 0.02 }, { s: 0.97, z: 0.05 }], 0.05), { p: [0, 0.12, 0.2] }), { c: (f) => (f.g < 14 ? '#a5835c' : '#d9c096'), v: 0.05, top: 0.1 });
-    b.part('handL', join(xf(ring(0.26, 0.26, 0.018, 10, 4), { r: [Math.PI / 2, 0, 0], p: [0, 0.12, 0.262] }), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * 0.785; return tube([[Math.sin(a) * 0.31, 0.12 + Math.cos(a) * 0.31, 0.262], [Math.sin(a) * 0.46, 0.12 + Math.cos(a) * 0.46, 0.262]], [0.02, 0.012], 4); })), { c: '#4a2f2b', v: 0.05, line: 0 });
+    b.part('handL', xf(dome(OUTLINES.round(0.6, 13), [{ s: 1, z: 0.02 }, { s: 0.97, z: 0.05 }], 0.05), { p: [0, 0.12, 0.2] }), { c: (f) => (f.g < 13 ? '#a5835c' : '#d9c096'), v: 0.05, top: 0.1 });
+    b.part('handL', join(xf(ring(0.26, 0.26, 0.018, 10, 3), { r: [Math.PI / 2, 0, 0], p: [0, 0.12, 0.262] }), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * 0.785; return tube([[Math.sin(a) * 0.31, 0.12 + Math.cos(a) * 0.31, 0.262], [Math.sin(a) * 0.46, 0.12 + Math.cos(a) * 0.46, 0.262]], [0.02, 0.012], 3); })), { c: '#4a2f2b', v: 0.05, line: 0 });
     castGlow(b, 'glowD', 0.16);
     for (let i = 0; i < 3; i++) b.part(`bone${i}`, join(tube([[0, 0.02, 0], [0, -0.1, 0]], [0.012, 0.012], 4), i === 1 ? join(lump(2, 0.07, [0.9, 1, 1], [0, -0.18, 0]), lump(2, 0.045, [1, 0.8, 1], [0, -0.25, 0.03])) : tube([[0, -0.1, 0], [0.01, -0.2, 0], [0, -0.32, 0]], [0.035, 0.018, 0.034], 5)), bone);
     // Beater: a shinbone with the end wrapped.

@@ -59,7 +59,7 @@ export function crystal(v: number, l: Level): Prop {
 /** Ground that has not come down again since it was torn out. The pieces go round, slowly. */
 export function riftrock(v: number, l: Level): Prop {
   const r = mulberry32(9600 + v * 31), base: Poly[] = [], up: Poly[] = [], glow = ['#a47af0', '#54d8dc', '#f08a4a'][v]!, H = [11, 8.6, 12.4][v]!, orbit = (): number => SPIN_ORBIT, sod: Poly[] = [], light: Poly[] = [];
-  for (let i = 0; i < (l === 2 ? 1 : l ? 3 : 7); i++) { const a = i * 2.4 + v, h = i ? 1 + r() * 1.7 : 3.1; base.push(slab(r, polar(a, i ? 1.05 : 0, h * 0.36), [i ? 0.5 : 1.0, h * 0.62, i ? 0.42 : 0.85], [Math.cos(a) * 0.3 * (i ? 1 : 0.2), a, -Math.sin(a) * 0.3 * (i ? 1 : 0.2)], l === 2 ? 0 : 1)); }
+  for (let i = 0; i < (l === 2 ? 1 : l ? 3 : 7); i++) { const a = i * 2.4 + v, h = i ? 1 + r() * 1.7 : 3.1; base.push(slab(r, polar(a, i ? 1.05 : 0, h * 0.36), [i ? 0.5 : 1.0, h * 0.62, i ? 0.42 : 0.85], [Math.cos(a) * 0.3 * (i ? 1 : 0.2), a, -Math.sin(a) * 0.3 * (i ? 1 : 0.2)], l === 2 ? -1 : 1)); }
   // Each floating piece is a clod: flat on top with something still growing there, and a root of rock below.
   const n = l === 2 ? 2 : l ? 3 : 6;
   for (let i = 0; i < n; i++) {

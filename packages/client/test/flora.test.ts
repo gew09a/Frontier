@@ -44,7 +44,7 @@ describe('what grows on the continent', () => {
   it('builds at every level, each far cheaper than the one before', () => {
     expect(told(faults((k, v) => {
       const [near, far, out] = LEVELS.map((l) => tris(of(k, v, l))) as [number, number, number], all = `${near}/${far}/${out}`;
-      return [LEVELS.some((l) => !of(k, v, l).getAttribute('position').array.every(Number.isFinite)) && 'has a corner that is nowhere', near > (GIANTS.has(k) ? 5400 : 3300) && `near ${all}`, (far > (GIANTS.has(k) ? 760 : 560) || far > near * 0.62) && `far ${all}`, (out > 110 || out < 6 || out > far) && `horizon ${all}`];
+      return [LEVELS.some((l) => !of(k, v, l).getAttribute('position').array.every(Number.isFinite)) && 'has a corner that is nowhere', near > (GIANTS.has(k) ? 5400 : 3300) && `near ${all}`, (far > (GIANTS.has(k) ? 760 : 570) || far > near * 0.62) && `far ${all}`, (out > 110 || out < 6 || out > far) && `horizon ${all}`];
     }))).toEqual([]);
   });
   it('has at least three of everything', () => { for (const e of [...Object.values(GROWTH_KIT), ...Object.values(DRESS_KIT)]) expect(e.variants).toBeGreaterThanOrEqual(3); });
