@@ -49,20 +49,27 @@ const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
 const pop = (x: number): number => { const y = x - 1; return 1 + 2.9 * y * y * y + 1.9 * y * y; };
 const nameOf = (b: Built): string => `${b.look ?? b.kind}:${b.seed}:${b.x.toFixed(2)}:${b.z.toFixed(2)}`;
 
+/** How large it is, for whoever has to seat it: from the middle to its edge, and its height. */
+export const sizeOfBuilt = (b: Built): { w: number; h: number } => { const f = FOOTPRINTS[b.kind as StructureKind]; return !f || f.k === 'none' ? { w: 2.5, h: 1 } : { w: (f.k === 'circle' ? f.r : Math.max(f.hx, f.hz)) * b.s, h: f.h }; };
+/** The height it stands at: the lowest ground under it, for on a slope nothing may hang in the air. */
+export function footingOfBuilt(b: Built, height: (x: number, z: number) => number): number {
+  if (b.y !== undefined) return b.y;
+  const { w } = sizeOfBuilt(b); let y = height(b.x, b.z);
+  if (w > 1.5) for (let i = 0; i < 4; i++) y = Math.min(y, height(b.x + Math.sin(i * 1.571 + b.yaw) * w * 0.7, b.z + Math.cos(i * 1.571 + b.yaw) * w * 0.7) + 0.35);
+  return y + (b.lift ?? 0);
+}
+
 export function createBuiltView(models: Models, height: (x: number, z: number) => number, homes: HomesView | null = null): BuiltView {
   const cells = new Map<number, Cell>(), queue: number[] = [], anims: Anim[] = [], standing = new Set<Thing>(), scale = { x: 1, y: 1, z: 1 }, at = new THREE.Vector3(1e9, 0, 0);
   let version = 0, trodden = structureFeed.trodden;
 
-  /** The lowest ground under it: on a slope nothing may hang in the air. */
-  const footing = (b: Built, w: number): number => { let y = height(b.x, b.z); if (w > 1.5) for (let i = 0; i < 4; i++) y = Math.min(y, height(b.x + Math.sin(i * 1.571 + b.yaw) * w * 0.7, b.z + Math.cos(i * 1.571 + b.yaw) * w * 0.7) + 0.35); return y + (b.lift ?? 0); };
-  const size = (b: Built): { w: number; h: number } => { const f = FOOTPRINTS[b.kind as StructureKind]; return !f || f.k === 'none' ? { w: 2.5, h: 1 } : { w: (f.k === 'circle' ? f.r : Math.max(f.hx, f.hz)) * b.s, h: f.h }; };
   const put = (b: Built): Thing => {
-    const kind = (b.look ?? b.kind) as KitId, { w, h } = size(b);
+    const kind = (b.look ?? b.kind) as KitId, { h } = sizeOfBuilt(b);
     structureScale(b, scale);
     const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [34, TINY_M] : SMALL.has(b.kind) ? [50, SMALL_M] : [92, h > 8 ? BIG_M : PLAIN_M];
     const own = homes?.put(b, lod, hide);
     if (own) { standing.add(own); version++; return own; }
-    const t = models.add(kind, b.seed % KIT[kind].variants, b.x, b.y ?? footing(b, w), b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide);
+    const t = models.add(kind, b.seed % KIT[kind].variants, b.x, footingOfBuilt(b, height), b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide);
     if (b.lean || b.tilt) { t.lean = b.lean ?? 0; t.tilt = b.tilt ?? 0; models.pose(t, 1, 1, 0, 0); }
     standing.add(t); version++;
     return t;
@@ -78,13 +85,13 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       if (i >= 0) anims.splice(i, 1);
       homes?.drop(s.t);
       if (!seen) { models.remove(s.t); continue; }
-      const { w, h } = size(s.b);
+      const { w, h } = sizeOfBuilt(s.b);
       s.t.quiet = true;
       anims.push({ t: s.t, k: -((s.b.seed % 100) / 160), dur: 0.8 + Math.min(1.5, h * 0.05), up: false, dusted: false, w, h, tilt: ((s.b.seed % 7) - 3) * 0.06 });
     }
     for (const [k, b] of want) {
       if (c.things.has(k)) continue;
-      const t = put(b), { w, h } = size(b);
+      const t = put(b), { w, h } = sizeOfBuilt(b);
       c.things.set(k, { b, t });
       if (!seen) continue;
       // Shrunk to a point, not just flattened: a footprint-sized decal would lie there until its turn.
