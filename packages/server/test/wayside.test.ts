@@ -1,4 +1,4 @@
-import { BRIARVALE, CONTINENT, ENEMIES, VALE_ROADS, WAYSIDES, contRoads, type WaysideDef } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, ENEMIES, VALE_ROADS, WAYSIDES, contRoads, valeRoadDistance, type WaysideDef } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 import { worldDevSchemas } from '../../shared/src/validation/worldserver.ts';
@@ -11,7 +11,7 @@ import { foesOf, folkOf, type Happening } from '../src/world/wayside/plots.ts';
 import { fits, foesAt, idle, spotOn, type Spot } from '../src/world/wayside/spots.ts';
 
 type Land = 'briarvale' | 'hollowdown';
-const roads = (land: Land): readonly { points: readonly { x: number; z: number }[] }[] => (land === 'briarvale' ? VALE_ROADS : contRoads());
+const roads = (land: Land): readonly { points: readonly { x: number; z: number }[]; half?: number }[] => (land === 'briarvale' ? VALE_ROADS : contRoads());
 let lands: Record<Land, { a: Arena; s: SimPlayer }>;
 beforeAll(() => {
   installRealLand();
@@ -22,7 +22,7 @@ beforeAll(() => {
 /** The nth piece of road where this may happen, with whoever watches put down so far behind it: near enough for all of them to be awake (sim/systems/sleep.ts). */
 function by(land: Land, def: WaysideDef, n = 0, away = 30): { a: Arena; s: SimPlayer; spot: Spot } {
   const { a, s } = lands[land], { zone } = a, all: Spot[] = [];
-  for (const { points } of roads(land)) for (let i = 3; i < points.length - 3; i += 3) { const q = spotOn(zone, points, i, 1); if (q && q.land === land && foesAt(def, land, q.level) && fits(zone, q.x, q.z, [])) all.push(q); }
+  for (const { points, half } of roads(land)) for (let i = 3; i < points.length - 3; i += 3) { const q = spotOn(zone, points, i, 1, half); if (q && q.land === land && foesAt(def, land, q.level) && fits(zone, q.x, q.z, [])) all.push(q); }
   expect(all.length, `${def.id} in ${land}`).toBeGreaterThan(3);
   const spot = all[(n * 7) % all.length]!; teleportPlayer(zone, s.p, spot.x - Math.sin(spot.yaw) * away, spot.z - Math.cos(spot.yaw) * away); s.halt(); a.run(100);
   return { a, s, spot };
@@ -111,6 +111,17 @@ describe('things by the wayside', () => {
       expect(tryWayside(a.zone, s.p, name), name).toContain(d.id); const h = happenings(a.zone).find((q) => !ids.has(q))!; ids.add(h); expect(Math.hypot(h.spot.x - s.p.move.x, h.spot.z - s.p.move.z)).toBeLessThan(32);
     }
     expect(tryWayside(a.zone, s.p, 'nobodyknowsthis')).toBeNull(); teleportPlayer(a.zone, s.p, 0, 240); a.run(9000);
+  }, 60_000);
+
+  it.each(WAYSIDES.filter((d) => d.foes.briarvale).map((d) => [d.id, d] as const))('leave the road to whoever travels, and him alone: %s', (_id, def) => {
+    for (const n of [0, 2, 4]) {
+      const { a, s, spot } = by('briarvale', def, n, 40), h = startWayside(a.zone, def, spot)!; s.p.hp = s.p.stats.maxHp;
+      for (const id of everything(h)) { const e = a.zone.entities.get(id)!; expect(valeRoadDistance(e.move.x, e.move.z), `${def.id}: ${e.name}`).toBeGreaterThan(0.4); }
+      // Up and down the middle of the road, past all of it.
+      for (const way of [1, -1]) for (let i = Math.max(0, spot.i - way * 6), k = 0; k < 12 && spot.points[i]; i += way, k++) { const p = spot.points[i]!; for (let t = 0; t < 40 && s.walkTo(p.x, p.z) > 2; t++) a.run(100); }
+      expect(foesOf(a.zone, h).some((e) => e.threat.entries.has(s.p.id)), `${def.id} went for somebody who only passed`).toBe(false);
+      teleportPlayer(a.zone, s.p, spot.x + 400, spot.z + 10); a.run(9000); expect(happenings(a.zone)).toHaveLength(0);
+    }
   }, 60_000);
 
   it('stay away by themselves where nobody has watched them yet', () => {

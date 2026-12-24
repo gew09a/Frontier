@@ -123,7 +123,7 @@ const SIEGE: Plot = {
         a = b; d = far; break look;
       }
       taken.push(a);
-      const e = foe(zone, h, id, h.spot.x + Math.sin(a) * d, h.spot.z + Math.cos(a) * d, a + Math.PI);
+      const e = foe(zone, h, id, h.spot.x + Math.sin(a) * d, h.spot.z + Math.cos(a) * d, a + Math.PI); e.mild = true;
       h.swings.set(e.id, zone.now + 4000 + i * 1200); e.ai.errand = { doing: 'watch', until: zone.now + 5000, yaw: a + Math.PI };
     });
   },

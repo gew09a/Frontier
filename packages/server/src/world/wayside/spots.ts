@@ -5,20 +5,23 @@ import type { Zone } from '../../sim/zone.ts';
 import { runningPieces } from '../vale/pieces.ts';
 
 /** Where by the road something may happen: ahead of somebody, out of everybody's way, and never on top of anybody who is busy. */
-export interface Way { points: readonly { x: number; z: number }[]; /** Where on it. */ i: number; /** Which way they go. */ dir: 1 | -1 }
+export interface Way { points: readonly { x: number; z: number }[]; /** Where on it. */ i: number; /** Which way they go. */ dir: 1 | -1; /** Half as wide as the road is. */ half: number; /** So many metres beside the middle of it, to the left of whoever goes the way the points do; the road itself is for travellers. */ aside: number; /** Can one stand there? */ open(x: number, z: number): boolean }
 export interface Spot extends Way { x: number; z: number; yaw: number; land: WaysideLand; level: number }
 
 /** Further than anybody is shown (AOI_ENTER), so that nobody comes out of thin air: they are there when he gets there. */
 const NEAR_M = AOI_ENTER + 4, FAR_M = 104, /** Between any two of them. */ APART_M = 150, /** From gates and safe ground. */ GATE_M = 26, /** From anybody one talks to. */ PERSON_M = 34, /** From whoever lives there anyway. */ CAMP_M = 17;
 const CELL = 64, key = (x: number, z: number): number => (Math.floor(x / CELL) + 4096) * 8192 + Math.floor(z / CELL) + 4096;
 type Road = readonly { x: number; z: number }[];
-const maps = new WeakMap<object, Map<number, { road: Road; i: number }[]>>();
+/** So far from the edge of a road things happen, and those who walk along it. */
+const ASIDE_M = 5, BESIDE_M = 2.2;
+interface Step { road: Road; i: number; half: number }
+const maps = new WeakMap<object, Map<number, Step[]>>();
 /** Every step of every road, by squares: worked out when somebody first wants to know. */
-function roadsOf(zone: Zone): Map<number, { road: Road; i: number }[]> {
-  const roads: readonly { points: Road }[] = zone.vale ? VALE_ROADS : contRoads(), had = maps.get(roads);
+function roadsOf(zone: Zone): Map<number, Step[]> {
+  const roads: readonly { points: Road; half?: number }[] = zone.vale ? VALE_ROADS : contRoads(), had = maps.get(roads);
   if (had) return had;
-  const m = new Map<number, { road: Road; i: number }[]>();
-  for (const { points } of roads) points.forEach((p, i) => { const k = key(p.x, p.z), l = m.get(k); if (l) l.push({ road: points, i }); else m.set(k, [{ road: points, i }]); });
+  const m = new Map<number, Step[]>();
+  for (const { points, half = 2.5 } of roads) points.forEach((p, i) => { const k = key(p.x, p.z), l = m.get(k), q = { road: points, i, half }; if (l) l.push(q); else m.set(k, [q]); });
   maps.set(roads, m);
   return m;
 }
@@ -72,35 +75,47 @@ export function openWay(zone: Zone, ax: number, az: number, bx: number, bz: numb
 
 /** Ahead of him on a road, where he will come by and has not looked yet; null: not now. */
 export function spotFor(zone: Zone, p: PlayerEntity, others: readonly { x: number; z: number }[]): Spot | null {
-  const roads = roadsOf(zone), near: { road: Road; i: number; d: number }[] = [], { x: px, z: pz } = p.move, l = Math.hypot(p.move.vx, p.move.vz) || 1, vx = p.move.vx / l, vz = p.move.vz / l;
+  const roads = roadsOf(zone), near: (Step & { d: number })[] = [], { x: px, z: pz } = p.move, l = Math.hypot(p.move.vx, p.move.vz) || 1, vx = p.move.vx / l, vz = p.move.vz / l;
   for (let x = px - FAR_M; x < px + FAR_M + CELL; x += CELL) for (let z = pz - FAR_M; z < pz + FAR_M + CELL; z += CELL) for (const q of roads.get(key(x, z)) ?? []) {
     const o = q.road[q.i]!, dx = o.x - px, dz = o.z - pz, d = Math.hypot(dx, dz);
     if (d > NEAR_M && d < FAR_M && (dx * vx + dz * vz) / d > 0.35) near.push({ ...q, d });
   }
   for (let n = 0; n < 6 && near.length > 0; n++) {
-    const q = near[Math.floor(zone.rng() * near.length)]!, s = spotOn(zone, q.road, q.i, zone.rng() < 0.5 ? 1 : -1);
+    const q = near[Math.floor(zone.rng() * near.length)]!, s = spotOn(zone, q.road, q.i, zone.rng() < 0.5 ? 1 : -1, q.half, zone.rng() < 0.5 ? 1 : -1);
     if (s && fits(zone, s.x, s.z, others)) return s;
   }
   return null;
 }
 /** So much road before them at least, if there is as much on either side: nobody sets out for a dead end. */
 const ROOM_M = 90;
-const metres = (w: Way): number => { let m = 0; for (let i = w.i; i + w.dir >= 0 && i + w.dir < w.points.length && m < ROOM_M; i += w.dir) m += Math.hypot(w.points[i + w.dir]!.x - w.points[i]!.x, w.points[i + w.dir]!.z - w.points[i]!.z); return m; };
-export function spotOn(zone: Zone, road: Road, i: number, want: 1 | -1): Spot | null {
+const metres = (w: Pick<Way, 'points' | 'i' | 'dir'>): number => { let m = 0; for (let i = w.i; i + w.dir >= 0 && i + w.dir < w.points.length && m < ROOM_M; i += w.dir) m += Math.hypot(w.points[i + w.dir]!.x - w.points[i]!.x, w.points[i + w.dir]!.z - w.points[i]!.z); return m; };
+/** Which way a road goes at one of its points, the way its points do. */
+const along = (road: Road, i: number): { x: number; z: number } => { const a = road[Math.max(0, i - 1)]!, b = road[Math.min(road.length - 1, i + 1)]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return { x: (b.x - a.x) / l, z: (b.z - a.z) / l }; };
+const beside = (road: Road, i: number, aside: number): { x: number; z: number } => { const p = road[i]!, d = along(road, i); return { x: p.x + d.z * aside, z: p.z - d.x * aside }; };
+export function spotOn(zone: Zone, road: Road, i: number, want: 1 | -1, half = 2.5, hand: 1 | -1 = 1): Spot | null {
   const o = road[i]!, land = landAt(zone, o.x, o.z), back = want === 1 ? -1 : 1, there = metres({ points: road, i, dir: want }), dir = there < ROOM_M && metres({ points: road, i, dir: back }) > there ? back : want, to = road[i + dir];
   if (!to || !land) return null;
-  return { points: road, i, dir, x: o.x, z: o.z, yaw: Math.atan2(to.x - o.x, to.z - o.z), land, level: levelAt(zone, o.x, o.z) };
+  const open = (x: number, z: number): boolean => isClear(zone.collision, x, z, 0.8) && (zone.collision.water?.(x, z)?.depth ?? 0) < 0.3 && !(zone.vale && lakeAt(x, z) < 1.05);
+  // Beside the road and not on it: whoever travels goes past, and stops if he wants to.
+  for (const s of [hand, -hand]) {
+    const aside = s * (half + ASIDE_M), p = beside(road, i, aside), y = zone.collision.height(o.x, o.z);
+    if (!isClear(zone.collision, p.x, p.z, 2) || Math.abs(zone.collision.height(p.x, p.z) - y) > 2.2 || [-3, 3].some((m) => { const d = along(road, i); return !open(p.x + d.x * m, p.z + d.z * m); })) continue;
+    return { points: road, i, dir, half, aside, open, x: p.x, z: p.z, yaw: Math.atan2(to.x - o.x, to.z - o.z), land, level: levelAt(zone, o.x, o.z) };
+  }
+  return null;
 }
 /** The road nearest to here, for whoever wants something to happen right now. */
 export function nearestSpot(zone: Zone, x: number, z: number, away: number): Spot | null {
-  let best: { road: Road; i: number } | null = null, off = Infinity;
-  for (const list of roadsOf(zone).values()) for (const q of list) { const o = q.road[q.i]!, d = Math.abs(Math.hypot(o.x - x, o.z - z) - away); if (d < off) { off = d; best = q; } }
-  return best && spotOn(zone, best.road, best.i, 1);
+  const all: { q: Step; d: number }[] = [];
+  for (const list of roadsOf(zone).values()) for (const q of list) { const o = q.road[q.i]!, d = Math.abs(Math.hypot(o.x - x, o.z - z) - away); if (d < 60) all.push({ q, d }); }
+  for (const { q } of all.sort((m, n) => m.d - n.d)) { const s = spotOn(zone, q.road, q.i, 1, q.half); if (s) return s; }
+  return null;
 }
-/** The next `metres` of road from there, a point every few steps. */
+/** The next `metres` along the road from there, a point every few steps: beside it, and where there is no room for that, along its edge. */
 export function ahead(w: Way, metres: number): { x: number; z: number }[] {
-  const out = [w.points[w.i]!]; let gone = 0;
-  for (let i = w.i + w.dir; i >= 0 && i < w.points.length && gone < metres; i += w.dir) { const p = w.points[i]!, q = out.at(-1)!, d = Math.hypot(p.x - q.x, p.z - q.z); if (d < 5) continue; gone += d; out.push(p); }
+  const s = Math.sign(w.aside) || 1, at = (i: number): { x: number; z: number } => { for (const m of [w.half + BESIDE_M, w.half + 0.7, w.half - 0.7]) { const p = beside(w.points, i, s * m); if (w.open(p.x, p.z)) return p; } return w.points[i]!; };
+  const out = [beside(w.points, w.i, w.aside)]; let gone = 0;
+  for (let i = w.i + w.dir; i >= 0 && i < w.points.length && gone < metres; i += w.dir) { const p = at(i), q = out.at(-1)!, d = Math.hypot(p.x - q.x, p.z - q.z); if (d < 5) continue; gone += d; out.push(p); }
   return out.map((p) => ({ x: p.x, z: p.z }));
 }
 /** Whether this enemy may stand there at that level: nobody is ever weaker than his kind. */
