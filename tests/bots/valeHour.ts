@@ -293,7 +293,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (attackers().length > 0) { yield* fight(null); yield 'fight'; continue; }
       const run = runningPieces(zone)[0];
       if (run && run.piece.id !== 'piece:stampede') {
-        const stuck = run.piece.id === 'piece:lanterns' ? extrasOf(zone, run).filter((e) => run.part.get(e.id)!.startsWith('stuck')).sort((x, y) => far(x) - far(y))[0] : undefined, to = stuck?.move ?? run.piece.at;
+        const stuck = run.piece.id === 'piece:lanterns' ? extrasOf(zone, run).filter((e) => run.part.get(e.id)!.startsWith('stuck')).sort((x, y) => far(x) - far(y))[0] : undefined, called = run.piece.id === 'piece:service' ? extrasOf(zone, run).find((e) => e.state !== 'dead' && (run.text.endsWith(e.name) || (/no name/.test(run.text) && e.name === 'Nobody Knows'))) : undefined, to = stuck?.move ?? called?.move ?? (run.piece.id === 'piece:climb' ? { x: -35.4, z: -221 } : run.piece.id === 'piece:offduty' ? { x: -36, z: -273 } : run.piece.at);
         if (dist(p.move, to) > 1.2) { s.input.yaw = Math.atan2(to.x - p.move.x, to.z - p.move.z); const w = go(to, 1); for (let i = 0; i < 20; i++) { const n = w.next(); if (n.done) break; yield n.value; } } else { s.halt(); }
         yield 'idle'; continue;
       }
