@@ -62,7 +62,7 @@ export interface TaleDef {
   text: string;
   wait: string;
   done: string;
-  /** Called after somebody who has taken it on, or handed it in, while they walk away: one breath, and nothing one cannot do without. */
+  /** Called after somebody who has taken it on, or handed it in, while they walk away: a breath or two, with an empty line between them, and nothing one cannot do without. */
   calls?: string; cheers?: string;
   /** How it ends instead, for whoever has decided on this. */
   ends?: Readonly<Record<string, { done: string; cheers?: string }>>;
