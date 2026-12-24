@@ -4,8 +4,9 @@ import { doorsOf, hasDoor } from '../sense/doors.ts';
 import { Ground, doorAt, fence, halvesOf, homestead, overgrown, townYard } from '../town/furnish.ts';
 import { Grid, Line, cornersOf, evenly, far, from, mix, rounded, seenFrom, toRim, within, type Pt, type Quad } from '../town/shape.ts';
 import { surfaceOf, type Surface } from '../town/surface.ts';
+import { furlongs } from '../town/town.ts';
 import { plant } from '../town/trees.ts';
-import type { Market, Patch, Path, Placed, Plot, Street, Town, TownInput, TownLand } from '../town/types.ts';
+import type { Market, Patch, Path, Placed, Plot, Street, Strip, Town, TownInput, TownLand } from '../town/types.ts';
 import { brookAt } from './brook.ts';
 import { VALE_OPEN, VALE_STRUCTURES } from './built.ts';
 import { ERRANDS, WATCH_ROUNDS } from './day.ts';
@@ -32,8 +33,8 @@ export function squareDistance(x: number, z: number): number { const dx = x - TO
 const PLACES: readonly Place[] = [
   {
     id: 'larkwell', x: TOWN.x, z: TOWN.z, r: 92, stage: 5, well: { x: -12.4, z: 124.9, r: 3 },
-    // The Close, all the way round behind the guildhall; and on either side of Gate Street where one squeezes through to those who live behind it.
-    ways: [['lane', 1.25, [-11.6, 133], [-12.6, 141], [-13, 148], [-8, 154], [2, 155.4], [13, 154.4], [21, 152.6], [27.6, 154]], ['path', 0.7, [-9.2, 107.4], [-9.6, 103], [-12.5, 100], [-14.4, 93], [-19.6, 88.4], [-24, 90.4]], ['path', 0.7, [10, 107.6], [12.8, 102], [13.1, 96.4], [16.8, 94.4], [22.6, 92.8]]],
+    // The Close, all the way round behind the guildhall; and on either side of Gate Street where one squeezes through to those who live behind it; and the way the plough goes, round the wall to the open field.
+    ways: [['lane', 1.25, [-11.6, 133], [-12.6, 141], [-13, 148], [-8, 154], [2, 155.4], [13, 154.4], [21, 152.6], [27.6, 154]], ['path', 0.7, [-9.2, 107.4], [-9.6, 103], [-12.5, 100], [-14.4, 93], [-19.6, 88.4], [-24, 90.4]], ['path', 0.7, [10, 107.6], [12.8, 102], [13.1, 96.4], [16.8, 94.4], [22.6, 92.8]], ['path', 0.75, [53, 119.6], [52.6, 127], [53.4, 134], [57.4, 146], [57.6, 153], [51.4, 168], [41.6, 181]]],
   },
   { id: 'goldmeadow', stage: 4, x: -138, z: 168, r: 98, well: { x: -157, z: 188, r: 8 } },
   { id: 'stillmere', stage: 4, x: 170, z: 66, r: 66, well: { x: 170, z: 70, r: 5 } },
@@ -140,8 +141,20 @@ function dress(p: Place): Village {
   }).concat((p.ways ?? []).filter((w) => w[0] === 'lane').map(([, half, ...pts]): Street => ({ id: 0, kind: 'lane', line: new Line(lineOf(pts)), half: half - 0.15, more: 0.4, from: 3, out: [false, false] }))).map((q, id) => ({ ...q, id }));
   for (const [kind, half, ...pts] of p.ways ?? []) if (kind === 'path') trodden.push({ points: lineOf(pts), half, laid: false });
   const market: Market | null = p.stage < 5 ? null : (() => { const rim = Array.from({ length: 40 }, (_, i): Pt => { const a = (i / 40) * Math.PI * 2, at = SQUARE - 1.2 + 0.7 * Math.sin(a * 3 + 1) + 0.5 * Math.sin(a * 5 + 2.2); let d = at; for (let k = 0; k < 5; k++) d *= at / squareDistance(p.x + Math.sin(a) * d, p.z + Math.cos(a) * d); return { x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d }; }); return { rim, sides: [], corners: [], x: p.x, z: p.z, yaw: 0, hx: SQUARE, hz: SQUARE, wide: 1, wedge: false, green: false }; })();
+  // ── What the town eats ──
+  // Its people plough outside the wall, near enough to be back before the gate is shut; the villages have fields of their own.
+  const strips: Strip[] = [], corn: Placed[] = [];
+  if (p.stage >= 5) {
+    const others = PLACES.filter((o) => o !== p), out = new Ground({ ...LAND, roads: VALE_ROADS.map((w) => ({ half: w.half, paved: false, points: w.points })), taken: (x, z) => /* nobody ploughs beyond the brook, in the wood */ z < p.z || townDistance(x, z) < 7 || VALE_OPEN.some((o) => far(o, { x, z }) < o.r) || others.some((o) => far(o, { x, z }) < o.r * 0.8) || Math.max(...[[3, 0], [-3, 0], [0, 3], [0, -3]].map(([i, k]) => Math.abs(valeLand(x + i!, z + k!) - valeLand(x, z)))) > 1.1 }, () => 9);
+    for (const s of VALE_STRUCTURES) if (far(s, p) < 230 && far(s, p) > 30) out.block({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) });
+    for (const k of keptSpots()) if (far(k, p) < 230) out.keep(k.x, k.z, k.r + 1.5);
+    for (const [, half, ...pts] of p.ways ?? []) for (const q of lineOf(pts)) out.keep(q.x, q.z, half + 0.9);
+    const steps = furlongs(out, { ...input, stage: 4 }, [], plots.filter((q) => townDistance(q.x, q.z) < 0), null, mulberry32(hashString(`${p.id} furlongs`)));
+    for (let q = steps.next(); ; q = steps.next()) if (q.done) { strips.push(...q.value); break; }
+    corn.push(...out.structures, ...out.small);
+  }
   const none = { x: p.x, z: p.z, yaw: 0 };
-  return { gone, town: { input, x: p.x, z: p.z, streets, market, plots, structures: here.filter((q) => p.stage >= 5 && (q.kind === 'fountain' || q.kind === 'well') && far(q, p) < SQUARE), small: [...g.structures, ...g.small], trees: g.trees.map((t) => plant('vale', null, t)), paths: [...trodden, ...g.paths], patches: g.patches, strips: [], doors, gates: [], wake: none, stone: none, chest: null, r: p.r, out: p.r, missing: [] } };
+  return { gone, town: { input, x: p.x, z: p.z, streets, market, plots, structures: here.filter((q) => p.stage >= 5 && (q.kind === 'fountain' || q.kind === 'well') && far(q, p) < SQUARE), small: [...g.structures, ...g.small, ...corn], trees: g.trees.map((t) => plant('vale', null, t)), paths: [...trodden, ...g.paths], patches: g.patches, strips, doors, gates: [], wake: none, stone: none, chest: null, r: p.r, out: p.r, missing: [] } };
 }
 
 let made: readonly Village[] | null = null;
@@ -159,13 +172,15 @@ export function stonesUp(x: number, z: number): number {
 }
 
 /** How much the ground is trodden here, 0 to 1: yards, dug beds and paths. Nothing grows there by itself. */
-let worn: Grid<{ patch: Patch } | { path: Path }> | null = null;
+/** From the middle of a place to the end of its last field, at the most. */
+const REACH_M = 160;
+let worn: Grid<{ patch: Patch } | { path: { readonly points: readonly Pt[]; readonly half: number } }> | null = null;
 export function troddenAt(x: number, z: number): number {
-  if (!PLACES.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < (p.r + 12) ** 2)) return 0;
-  if (!worn) { worn = new Grid(8); for (const v of valeVillages()) { for (const patch of v.town.patches) worn.round({ patch }, patch, Math.hypot(patch.hx, patch.hz) + 1); for (const path of v.town.paths) for (const q of path.points) worn.round({ path }, q, 9); } }
+  if (!PLACES.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < REACH_M ** 2)) return 0;
+  if (!worn) { worn = new Grid(8); for (const v of valeVillages()) { for (const patch of v.town.patches) worn.round({ patch }, patch, Math.hypot(patch.hx, patch.hz) + 1); for (const path of [...v.town.paths, ...v.town.strips.filter((f) => f.crop !== 'hay')]) for (const q of path.points) worn.round({ path }, q, 9); } }
   let d = 9;
   for (const o of worn.at(x, z)) { if ('patch' in o) { const [u, w] = seenFrom(o.patch, { x, z }); d = Math.min(d, Math.max(Math.abs(u) - o.patch.hx, Math.abs(w) - o.patch.hz)); } else d = Math.min(d, new Line(o.path.points).near({ x, z }).d - o.path.half); }
   return d > 0.5 ? 0 : d < -0.4 ? 1 : (0.5 - d) / 0.9;
 }
-/** Inside somebody's fence nothing large has seeded itself. */
-export const inToft = (x: number, z: number): boolean => PLACES.some((p, i) => (p.x - x) ** 2 + (p.z - z) ** 2 < (p.r + 12) ** 2 && valeVillages()[i]!.town.plots.some((q) => within(q.quad, x, z)));
+/** Inside somebody's fence, and where the plough goes, nothing large has seeded itself. */
+export const inToft = (x: number, z: number): boolean => PLACES.some((p, i) => { if ((p.x - x) ** 2 + (p.z - z) ** 2 > REACH_M ** 2) return false; const t = valeVillages()[i]!.town; return t.plots.some((q) => within(q.quad, x, z)) || t.strips.some((f) => f.points.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < (f.half + 2.2) ** 2)); });
