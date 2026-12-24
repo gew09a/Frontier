@@ -3,6 +3,7 @@ import { styledId, footingOf } from '../kit/city/index.ts';
 import { KIT, OPENED, type KitId, type OpenKitId } from '../kit/structures.ts';
 import { BOARDS, roomBehind, townBuilt, type TownLayout } from '@frontier/shared/settlements';
 import { structureFeed, type Built, type StructureSource } from '../continent/feed.ts';
+import { underRoof } from '../continent/realm.ts';
 import type { Yard } from '../continent/ways.ts';
 
 interface Shown { cells: Map<string, Built[]>; clears: Map<string, { x: number; z: number; r: number }[]>; yards: Yard[] }
@@ -31,6 +32,7 @@ export function scenery(l: TownLayout): Shown {
     for (const p of rim) for (const t of l.stage >= 5 ? [0.85, 0.5, 0.15] : l.stage >= 3 ? [0.92] : []) yards.push({ x: x + (p.x - x) * t, z: z + (p.z - z) * t, r: l.stage >= 5 ? 3.4 : 1.8, grade: g });
     yards.push({ x: l.plan.greens.hearth.x, z: l.plan.greens.hearth.z, r: l.stage <= 1 ? 2.2 : 3.6, grade: g });
   }
+  for (const s of l.structures) { const room = roomBehind(s); if (room) yards.push(...underRoof(s, room)); }
   // Before a door the ground is always bare.
   for (const d of l.doors) yards.push({ x: d.x, z: d.z, r: 1.3, grade: l.stage >= 6 ? grade[2] : grade[0] });
   return { cells, clears, yards };
