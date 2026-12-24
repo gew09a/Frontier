@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { STYLES } from '../src/render/env/kit/city/culture.ts';
 import { hasEyes } from '../src/render/env/kit/eyes.ts';
 import { KIT, type KitId } from '../src/render/env/kit/structures.ts';
 
@@ -29,5 +30,15 @@ describe('the houses of a town', () => {
     }
     expect(seen).toBeGreaterThan(60);
     expect(blank).toEqual([]);
+  });
+  it('wear the colours of their country, walls and roof', () => {
+    const colours = (id: KitId, v: number, surf: string): Set<string> => new Set(KIT[id].build(v, 1).flatMap(({ paint }) => (paint.surf === surf && typeof paint.c === 'string' ? [paint.c] : []))), foreign: string[] = [];
+    // Those that have no carpenters of their own and only paint what everybody builds.
+    for (const [land, st] of Object.entries(STYLES)) if (land !== 'desert') for (const kind of ['gable_house', 'high_house', 'cottage', 'fine_house'] as const) for (let v = 0; v < KIT[kind].variants; v++) {
+      const id = `${land}.${kind}` as KitId; if (KIT[id].variants !== KIT[kind].variants) continue;
+      const own = new Set<string>([...st.wall, ...st.roof, ...st.thatch]), plain = new Set([...colours(kind, v, 'plaster'), ...colours(kind, v, 'slate')]), now = new Set([...colours(id, v, st.wallSurf), ...colours(id, v, st.roofSurf)]);
+      for (const c of now) if (plain.has(c) && !own.has(c)) foreign.push(`${id} ${v}: ${c}`);
+    }
+    expect([...new Set(foreign)]).toEqual([]);
   });
 });
