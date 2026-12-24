@@ -60,7 +60,7 @@ export function* hillSteps(): Steps<Hills> {
   const r = mulberry32(6021), sides: Record<'n' | 's' | 'w' | 'e', Placed[]> = { n: [], s: [], w: [], e: [] };
   for (let i = 0, tries = 0; i < 1000 && tries < 9000; tries++) {
     const x = (r() - 0.5) * 900, z = (r() - 0.5) * 900, d = outsideOf(B, x, z);
-    if (d < 3 || d > 125 || r() < d / 180 || gapAt(x, z) > 0.45) continue;
+    if (d < 3 || d > 125 || r() < d / 180 || gapAt(x, z) > 0.45 || (z < B.minZ && Math.abs(x + 44) < 105)) continue;
     const dead = z < -240 && Math.abs(x + 40) < 130, pick = r(), kind: Distant = dead ? (pick < 0.55 ? 'snag' : 'pine') : pick < 0.5 ? 'pine' : pick < 0.78 ? 'broad' : pick < 0.9 ? 'sickly' : pick < 0.95 ? 'autumn' : 'snag';
     sides[z < B.minZ ? 'n' : z > B.maxZ ? 's' : x < 0 ? 'w' : 'e'].push({ kind, look: i, x, y: height(x, z) - 0.5, z, yaw: r() * 6, scale: (kind === 'pine' ? 2.5 : 2.2) + r() * 1.1 });
     i++;
