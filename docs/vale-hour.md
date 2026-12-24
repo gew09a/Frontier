@@ -13,15 +13,15 @@ Goals for the scripted warrior, agreed with the coordinator: level 5 by minute 2
 | first reward | 2 min | 1:15 | 1:27 | 0:31 |
 | first new ability, and somebody to try it on | 5 min | 2 min | 7 to 8 min | 0:55, 0:56, 0:56 |
 | level 2, and the first good weapon | 4 min | 2:30 | 3:23 | 1:20, 1:19, 1:18 |
-| level 5 | 25 min | 20 min | 30 min (mage 40) | 17:25, 12:58, 15:54 |
-| level 8 | 60 to 70 min | 55 min | not in 75 min | 49:05, 50:59, 56:36 |
+| level 5 | 25 min | 20 min | 30 min (mage 40) | 16:42, 17:32, 17:02 |
+| level 8 | 60 to 70 min | 55 min | not in 75 min | 49:50, 56:31, 67:26 |
 | longest stretch without news, first 45 min | 3 min | 2 min | 4:20 | under 3, 3:05, under 3 |
 | something happens that nobody ordered | every 10 min | every 10 min | never | at about 5 to 7, 10 to 13, 32 and 40 to 53 min; **nothing between 14 and 31** |
-| reading | | under 12 % | 26 % | 15 %, 16 %, 14 % |
-| deaths | | 3, 6, 3 in 75 min | 9, 29, not measured | **10**, 5, **13** in 80 min |
+| reading | | under 12 % | 26 % | 14 %, 15 %, 13 % |
+| deaths | | 3, 6, 3 in 75 min | 9, 29, not measured | 4, **10**, 2 in 75 min |
 | first quest against the Host | | by 25 min | 65 min | taken at 11 to 13 min |
 
-One run each of 80 minutes, with one seed; another seed moves the deaths by some, and the levels by a minute or two. They were made before the last changes of round three (conversations that go on by themselves, half a minute of peace after an event, Larkwell's new streets), and have not been repeated since.
+**Two measurements stand side by side in the last column.** Level 5, level 8, reading and deaths are from 24 December, 75 minutes, before three quests were rebuilt (see "Measured last"). The other rows are older, from 23 December, 80 minutes, before the last changes of round three, and have not been repeated. Always one run per class with one seed; another seed moves the deaths by some, and the levels by a minute or two.
 
 ## Events
 
@@ -35,15 +35,45 @@ They come by themselves, the first time for whom they are meant, afterwards ever
 | `service`: The Evening Service | the barrows | for whoever has finished the quest of the same name | Cassian begins to read | the dead stand up when their names are read: stand beside the one he has just called | experience, coin, potions and stew |
 | `climb` | the road up to Thornkeep | when one sets out for the Hollow King | Hal and Long Meg get up | walk up with two of the watch, who shoot better than they talk | experience, coin, potions, and company as far as the gate |
 | `offduty` | the castle hall | after the king | his men ask who has the watch | stand before the chair and tell them they are off duty | the most experience of all, coin, stew, and an ending |
+| `stack`: It Is Breathing | the charcoal stacks on the heath | for whoever has or has done "Three Bowls" | the stack glows, Bet shouts | one blow puts a small fire out; one that is left alone catches | experience, coin, potions, stew |
+| `supper`: Supper | the pot on the Barrowfield | never by itself: when somebody has told the cook to call them in, and bangs on the pot | he calls the dead by name | they come in and sit down; keep the captains off them | experience, stew |
 
-Only the first three have been seen in the real client. The other three pass their tests, over a real connection too, but nobody has looked at them; and this player has not reached the last two within 80 minutes.
+**On the way through Hollowdown** (the same rules):
 
-## What is wrong now, worst first
+| `/event` | where | for whom | announced by | what one does |
+|---|---|---|---|---|
+| `fourth`: The Fourth One | the road to Briarvale's gate | level 6 to 20 | a cart with a stone on it | stop the cart, then push it to the one who always said that there were four |
+| `drove`: Four Dogs Short | the lower gate of the Sheepwalks | level 7 to 20 | somebody whistles | be a dog: sheep go away from people, and they know the gate when they are near it |
+| `goose`: At Large | the square of Wethercross | up to level 24, after the first work there | the cell is open, everybody runs | get hold of her three times; then she walks in front |
+| `hue`: One Short | the road to High Fold | level 8 to 22, after "Up to High Fold" or the headcount | somebody runs this way | run after him, as fast as one likes, and knock their hands away |
+| `post`: Since Tuesday | the Sheepwalks | level 8 to 22, with two of the headcount or after it | a man on a post | stand in front of the post, and then do not |
 
-1. **Warrior and ranger die 10 and 13 times.** In 13 of the 28 deaths of all three the ones beside the body were Redsash cutthroats and poachers of level 5 and 6, mostly within 60 m of (110, -145), up to seven of them, and the player was level 6 to 8. Four more are the levymen round (180, -87). Packs there want to be smaller or further apart.
-2. **Nothing of its own happens between minutes 14 and 31**, in the Southwood and on the way to the lake.
-3. **Reading is still 14 to 16 %.** Offers are short; what is left is the number of quests, 31 to 39 in 80 minutes. Nobody hands out more than two at once now.
-4. **The climb and the hall come too late** for the first evening: after minute 80 for this player, so two hours for a person.
+**Seen in the real client:** the first three, the goose, One Short, and the evening service up to the first names. **Only tested, never looked at in full:** the climb, off duty, the supper once they come in, the ram and the flock (both only through the arrival screen).
+
+## Measured last, and what is wrong
+
+One run each of 75 minutes on `big` 1bf35ecb, 24 December, with life's towns. **This is before the three quests below were rebuilt.** Mage and ranger are distorted from minute 33 on: the player shot at the wall of a walk-in crypt for 18 and 6 minutes.
+
+| | level 5 | level 8 | deaths | reading |
+|---|---|---|---|---|
+| warrior | 16:42 | 49:50 | 4 | 14 % |
+| mage | 17:32 | 56:31 | 10 | 15 % |
+| ranger | 17:02 | 67:26 | 2 | 13 % |
+
+1. **Dull:** minutes 55 to 59 on the Far Shore, 60 to 64 at the Lookout, 42 to 46 at Thornkeep and on the way home. No event at all between 26 and 52.
+2. **Longest walk with nothing happening:** 201 seconds from minute 55, "Cut Loose". All six nets can be reached and lie within 100 m, so it is not the shore; the cause is not found yet.
+3. **Reading** is above the 12 % we want, in every class.
+4. **Mage:** 10 deaths instead of 6.
+
+### Three quests that were the weakest, and what they are now
+
+| quest | was | is |
+|---|---|---|
+| Carts Stop Here | eight wolves | four wolves, who keep away from one wagon: a dog lies there beside her carter. One lays stones over him, and then takes her along to Larkwell, or leaves her to her road |
+| Red Sashes | ten bandits, where most people die | four, and a man who does not fight. Either one borrows Vane's shirt and shows it to four who are nearly beaten, and they walk home to Northwatch; or one finishes it with the sword |
+| Lie Down Again | ten dead, and then the graves in the same place | five, and the cook who wakes them. Either one tells him that he can stop, or one calls them all in to supper |
+
+**No valid table of these three exists yet.** Two attempts failed through faults of the scripted player: it gave up laying the stones, and it went round without letting time pass once it was dead. Both are repaired. Whether the hour is better now has to be shown by the next table.
 
 ## Every second of doubt, minutes 0 to 10
 
