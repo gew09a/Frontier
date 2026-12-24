@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BROOK, LAKE, WATER_Y, lakeAt, mulberry32 } from '@frontier/shared';
 import { join, loft, xf, type Poly } from '../../materials/geo/index.ts';
-import { createWorldMaterial, toonWorldMaterial } from '../../materials/index.ts';
+import { createWorldMaterial } from '../../materials/index.ts';
 import { part, propGeometry } from '../kit/prop.ts';
 import type { ValeCover } from './land.ts';
 
@@ -131,10 +131,10 @@ export function createWater(cover: ValeCover): Water {
 
   const pads = lilyPads();
   object.add(pads);
-  return { object, sky, dispose() { sheet.geometry.dispose(); lark.geometry.dispose(); mat.dispose(); pads.geometry.dispose(); pads.dispose(); } };
+  return { object, sky, dispose() { sheet.geometry.dispose(); lark.geometry.dispose(); mat.dispose(); pads.geometry.dispose(); (pads.material as THREE.Material).dispose(); pads.dispose(); } };
 }
 
-/** Rafts of lily pads in the shallows, one in four in flower. */
+/** Rafts of lily pads in the shallows, one in four in flower. The common material, but one of their own: shared with the hills it was made ready for many and for one by turns, in every frame. */
 function lilyPads(): THREE.InstancedMesh {
   const pad = (r: number, x: number, z: number, turn: number): Poly => {
     const n = 9, p: number[] = [x, 0.045, z], f: number[] = [], g: number[] = [];
@@ -145,7 +145,7 @@ function lilyPads(): THREE.InstancedMesh {
   };
   const petals = (n: number, r: number, h: number, w: number): Poly => join(...Array.from({ length: n }, (_, i) => xf(loft([{ y: 0, r: 0.02 }, { y: h * 0.5, rx: w, rz: 0.018 }, { y: h, r: 0.004 }], { n: 4, capTop: false, capBot: false }), { r: [r, (i / n) * 6.283, 0], p: [0, 0.07, 0] })));
   const prop = [part(join(pad(0.52, 0, 0, 0.4), pad(0.36, 0.72, 0.3, 2.6), pad(0.42, -0.25, 0.8, 4.4)), { c: (f) => (f.g % 3 ? '#3f5236' : '#55613c'), v: 0.07, top: 0.1 }), part(petals(6, 0.95, 0.27, 0.07), { c: '#c9b3b0', v: 0.04 }), part(petals(5, 0.45, 0.24, 0.06), { c: '#d8cfc4', v: 0.03 })];
-  const r = mulberry32(441), COUNT = 90, mesh = new THREE.InstancedMesh(propGeometry(prop), toonWorldMaterial(), COUNT), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), s = new THREE.Vector3();
+  const r = mulberry32(441), COUNT = 90, mesh = new THREE.InstancedMesh(propGeometry(prop), createWorldMaterial({ key: 'world' }), COUNT), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), s = new THREE.Vector3();
   let n = 0;
   for (let i = 0; i < 6000 && n < COUNT; i++) {
     const x = LAKE.x + (r() - 0.5) * 130, z = LAKE.z + (r() - 0.5) * 140, l = lakeAt(x, z), k = 0.75 + r() * 0.75;

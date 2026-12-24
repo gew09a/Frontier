@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BOOKS, planOf, type BiomeId, type Land, type ScatterProp } from '@frontier/shared';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { propGeometry } from '../kit/prop.ts';
+import { QuickBatch } from '../quickBatch.ts';
 import { COMPANY_SIZE, SPECIES, createCompany, type Species } from '../vale/company.ts';
 import { MODELS } from '../vale/life.ts';
 
@@ -36,8 +37,10 @@ const STEEP = 0.7, TREE = 0.5;
 export function createSmalls(land: Pick<Land, 'height' | 'biome' | 'road' | 'water'>, trees: (cx: number, cz: number) => readonly ScatterProp[], free: (x: number, z: number, r: number) => boolean): Smalls {
   const names = [...new Set(Object.values(SPECIES).flatMap((k) => [k.still, k.low, k.moving]))] as (keyof typeof MODELS)[], geos = names.map((n) => propGeometry(MODELS[n]())), ids: Record<string, number> = {};
   const mat = createWorldMaterial({ key: 'smalls', patch: (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `${LIMBS}\n#include <project_vertex>`); } });
-  const mesh = new THREE.BatchedMesh(COMPANY_SIZE, geos.reduce((n, g) => n + g.getAttribute('position').count, 0), geos.reduce((n, g) => n + g.index!.count, 0), mat);
-  mesh.name = 'smalls'; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.sortObjects = false;
+  const mesh = new QuickBatch(COMPANY_SIZE, geos.reduce((n, g) => n + g.getAttribute('position').count, 0), geos.reduce((n, g) => n + g.index!.count, 0), mat);
+  // A shadow material of its own: the one three.js lends to everybody is the people's, and would be made ready for the other kind twice in every frame.
+  mesh.customDepthMaterial = new THREE.MeshDepthMaterial();
+  mesh.name = 'smalls'; mesh.castShadow = mesh.receiveShadow = true;
   geos.forEach((g, i) => { ids[names[i]!] = mesh.addGeometry(g); g.dispose(); });
   let hubs: { x: number; z: number; r: number }[] | null = null;
   const inTown = (x: number, z: number): boolean => (hubs ??= BOOKS.flatMap((b) => [...(planOf(b.id)?.places.values() ?? [])].flatMap((p) => (p.hub ? [{ ...p.hub.square, r: p.hub.r }] : [])))).some((h) => (h.x - x) ** 2 + (h.z - z) ** 2 < h.r * h.r);

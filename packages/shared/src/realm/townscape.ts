@@ -12,6 +12,7 @@ import { homeOf } from './homes.ts';
 import type { HubPlan } from './hubs.ts';
 import { realmCell } from './cell.ts';
 import { cellKey, planOf, type Place, type RegionPlan } from './plan.ts';
+import { wonderPieces } from './wonders.ts';
 
 /**
  * What turns houses along a road into a town: an arch over the alley, a wall with a gate where two fronts leave a gap, benches
@@ -225,7 +226,8 @@ export function openTownscapes(): void {
 /** One errand for each town, for whoever has a quiet moment before anybody comes: laying one out takes some hundredths of a second. */
 export const townsToLay = (): (() => void)[] => [...new Map([...byCell.values()].flat().map((t) => [t.id, t])).values()].map((t) => () => { townscapeOf(t.plan, t.id, t.place); });
 const inCell = (cx: number, cz: number) => (p: Spot): boolean => Math.floor(p.x / CELL_M) === cx && Math.floor(p.z / CELL_M) === cz;
-export const townPieces = (cx: number, cz: number): readonly Structure[] => { const l = byCell.get(cellKey(cx, cz)); return l ? l.flatMap((t) => townscapeOf(t.plan, t.id, t.place).structures.filter(inCell(cx, cz))) : NOTHING.structures; };
+/** What is worked out here and nowhere baked: between the houses of a town, and in the middle of a place (wonders.ts). */
+export const townPieces = (cx: number, cz: number): readonly Structure[] => { const l = byCell.get(cellKey(cx, cz)), w = wonderPieces(cx, cz); return l ? [...l.flatMap((t) => townscapeOf(t.plan, t.id, t.place).structures.filter(inCell(cx, cz))), ...w] : w; };
 export const townTrees = (cx: number, cz: number): readonly ScatterProp[] => { const l = byCell.get(cellKey(cx, cz)); return l ? l.flatMap((t) => townscapeOf(t.plan, t.id, t.place).trees.filter(inCell(cx, cz))) : NOTHING.trees; };
 /** For villagers, of whom the browser is not told: a step out of whatever has come to stand there. */
 export function besideTown(p: Spot, r = 0.6): Spot {

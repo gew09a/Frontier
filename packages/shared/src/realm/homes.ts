@@ -1,7 +1,7 @@
 import { contHeight } from '../continent/index.ts';
 import { setFloors } from '../continent/collision.ts';
 import { FOOTPRINTS, structureColliders, type Structure, type StructureKind } from '../frontier/layout.ts';
-import { roomColliders, roomOf, within, type Room } from '../vale/rooms.ts';
+import { onFloor, roomColliders, roomOf, within, type Room } from '../vale/rooms.ts';
 import type { Collider } from '../world.ts';
 import type { RegionPlan } from './plan.ts';
 import { boardsAt } from './spans.ts';
@@ -48,14 +48,14 @@ function measure(s: Structure, room: Room): Home {
   return { s, room, front: hz, get y() { return look().y; }, get low() { return look().low; }, get drop() { return look().drop; } };
 }
 
-/** The floor here, or what leads up to it; minus infinity where there is only ground. */
+/** The floor here, or what leads up to it; minus infinity where there is only ground. Every step of the land asks: nothing is made on the way. */
 function floorAt(x: number, z: number): number {
   const list = near.get(keyOf(x, z)); if (!list) return -Infinity;
   let y = -Infinity;
-  for (const h of list) {
-    const [u, v] = within(h.s, x, z), { front } = h, [dx, w] = h.room.door;
-    if (h.room.floor.some(([x0, x1, z0, z1]) => u > x0 - 0.25 && u < x1 + 0.25 && v > z0 - 0.25 && v < z1 + 0.25) || (Math.abs(u - dx) < w / 2 + 0.1 && v > 0 && v < front + SILL)) y = Math.max(y, h.y);
-    else if (Math.abs(u - dx) < STEP_HALF && v >= front && h.drop > 0.05 && v < front + SILL + STEPS_LONG) y = Math.max(y, h.y - (v - front - SILL) * FALL);
+  for (let i = 0; i < list.length; i++) {
+    const h = list[i]!, { s, front, room } = h, box = FOOTPRINTS[s.kind].k === 'box', k = box ? 1 : s.s, c = Math.cos(s.yaw), n = Math.sin(s.yaw), px = x - s.x, pz = z - s.z, u = (px * c - pz * n) / k / (box ? s.s : 1), v = (px * n + pz * c) / k, off = Math.abs(u - room.door[0]);
+    if (onFloor(s, room, x, z, 0.25 * k) || (off < room.door[1] / 2 + 0.1 && v > 0 && v < front + SILL)) y = Math.max(y, h.y);
+    else if (off < STEP_HALF && v >= front && h.drop > 0.05 && v < front + SILL + STEPS_LONG) y = Math.max(y, h.y - (v - front - SILL) * FALL);
   }
   return y;
 }

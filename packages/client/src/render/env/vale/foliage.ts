@@ -64,11 +64,11 @@ function cobweb(): Prop {
   return [part(out, { c: '#8f949c', v: 0, top: 0, flatUp: true, glow: 0.12, surf: 'none' })];
 }
 
-/** Nine stems with a nodding head each, the cheapest flower there is: it only counts by the hundred. */
+/** Nine stems with a nodding head each, the cheapest flower there is: it only counts by the hundred, and only if one can see it from a horse. */
 function bells(): Prop {
   const r = mulberry32(61), green: Poly = { p: [], f: [], g: [] }, heads: Poly = { p: [], f: [], g: [] };
   const both = (o: Poly, pts: readonly number[]): void => { const i = o.p.length / 3, g = o.g.length, n = pts.length / 3; o.p.push(...pts, ...pts); for (let k = 1; k + 1 < n; k++) { o.f.push(i, i + k, i + k + 1, i + n, i + n + k + 1, i + n + k); o.g.push(g, g + 1); } };
-  for (let i = 0; i < 9; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 0.42, x = Math.sin(a) * d, z = Math.cos(a) * d, h = 0.26 + r() * 0.16, t = r() * 6.283, u = Math.sin(t), w = Math.cos(t), lean = 0.05 + r() * 0.05; both(green, [x - w * 0.013, -0.03, z + u * 0.013, x + w * 0.013, -0.03, z - u * 0.013, x + u * lean, h, z + w * lean]); if (i % 3 === 0) both(green, [x - w * 0.03, -0.03, z + u * 0.03, x + w * 0.03, -0.03, z - u * 0.03, x + u * 0.2, h * 0.62, z + w * 0.2]); const s = 0.036 + r() * 0.012, hx = x + u * (lean + 0.02), hz = z + w * (lean + 0.02); both(heads, [hx, h + 0.02, hz, hx - w * s, h - 0.045, hz + u * s, hx, h - 0.09, hz, hx + w * s, h - 0.045, hz - u * s]); }
+  for (let i = 0; i < 9; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 0.42, x = Math.sin(a) * d, z = Math.cos(a) * d, h = 0.26 + r() * 0.16, t = r() * 6.283, u = Math.sin(t), w = Math.cos(t), lean = 0.05 + r() * 0.05; both(green, [x - w * 0.013, -0.03, z + u * 0.013, x + w * 0.013, -0.03, z - u * 0.013, x + u * lean, h, z + w * lean]); if (i % 3 === 0) both(green, [x - w * 0.03, -0.03, z + u * 0.03, x + w * 0.03, -0.03, z - u * 0.03, x + u * 0.2, h * 0.62, z + w * 0.2]); const s = 0.085 + r() * 0.035, hx = x + u * (lean + 0.03), hz = z + w * (lean + 0.03); both(heads, [hx, h + 0.05, hz, hx - w * s, h - 0.05, hz + u * s, hx, h - 0.17, hz, hx + w * s, h - 0.05, hz - u * s]); }
   return [part(green, { c: PAL.leaf, sway: soft, flatUp: true }), part(heads, { c: '#ffffff', v: 0.05, sway: soft, flatUp: true })];
 }
 
@@ -125,8 +125,8 @@ const KINDS: CoverKind[] = [
   },
   {
     // Under the old beeches, where the light comes down: bluebells in one hollow, white garlic in the next. One smells it before one sees it.
-    name: 'bluebell', prop: bells(), count: 1100, tile: 58, scale: [0.6, 1.05],
-    live: `${A} float P = n1( b * 0.028 + 17.0 ); alive = step( 0.45 + r * 0.4, ca.g * smoothstep( 0.52, 0.64, P ) * ( 0.6 + 0.6 * n1( b * 0.21 ) ) );`,
+    name: 'bluebell', prop: bells(), count: 1500, tile: 50, scale: [0.8, 1.3],
+    live: `${A} float P = n1( b * 0.028 + 17.0 ); alive = step( 0.3 + r * 0.4, ca.g * smoothstep( 0.44, 0.56, P ) * ( 0.6 + 0.6 * n1( b * 0.21 ) ) );`,
     tint: 'float q = n1( b * 0.019 + 5.0 ); vec3 pet = q < 0.52 ? mix( vec3( 0.20, 0.22, 0.74 ), vec3( 0.42, 0.34, 0.86 ), h1( b + 3.0 ) ) : vec3( 0.90, 0.93, 0.86 ); vColor.rgb = color.r > 0.93 && color.b > 0.93 ? color.rgb * pet : color.rgb * mix( vec3( 1.0 ), vec3( 0.7, 1.0, 0.6 ), 0.5 );',
   },
   {

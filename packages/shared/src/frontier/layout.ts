@@ -50,7 +50,12 @@ export type ValeStructureKind =
   // the Lookout, Redsash Hold, the Barrowfield, Northwatch, Stillmere
   | 'outlook' | 'sash_mast' | 'door_wall' | 'carpet_roof' | 'old_stone' | 'barrow_door' | 'grave_light' | 'shield_rail' | 'war_table' | 'watch_kettle' | 'boardwalk' | 'lake_gate' | 'drying_sail'
   // over the Lark, and where it comes from
-  | 'stone_bridge' | 'plank_bridge' | 'spring_head' | 'broad_step' | 'log_step' | 'skull_gate';
+  | 'stone_bridge' | 'plank_bridge' | 'spring_head' | 'broad_step' | 'log_step' | 'skull_gate'
+  | DownsStructureKind;
+/** What only stands in Hollowdown: one large thing for every place there (realm/wonders.ts). */
+export type DownsStructureKind =
+  | 'high_hedge' | 'hedge_arch' | 'topiary' | 'barge' | 'mill_wheel' | 'grand_stand' | 'rosette_post' | 'basket_heap' | 'osier_rack' | 'horn_arch' | 'straw_ewe' | 'tor_stack' | 'ogre_table'
+  | 'quay_wall' | 'aunt_stone' | 'triple_tree' | 'wheel_post' | 'penny_hand' | 'hay_cover' | 'harvest_wagon' | 'tread_crane';
 
 /** Footprint in metres at scale 1, before yaw. Boxes are half extents. h < 1.6 does not block sight. */
 export type Footprint = { k: 'circle'; r: number; h: number } | { k: 'box'; hx: number; hz: number; h: number } | { k: 'gate'; /** Clear opening half width. */ open: number; hx: number; hz: number; h: number } | { k: 'none' };
@@ -90,6 +95,8 @@ export const FOOTPRINTS: Readonly<Record<StructureKind, Footprint>> = {
   web_veil: { k: 'box', hx: 4.9, hz: 0.3, h: 8 }, web_gate: { k: 'gate', open: 1.7, hx: 4.9, hz: 0.35, h: 8 }, silk_shroud: { k: 'circle', r: 1, h: 1.8 }, red_thread: { k: 'none' },
   ferry_post: { k: 'box', hx: 1.4, hz: 0.5, h: 5.6 }, hull_house: { k: 'box', hx: 1.9, hz: 3.2, h: 2.8 }, candle_boats: { k: 'box', hx: 1.9, hz: 0.4, h: 1.1 }, driftwood: { k: 'none' },
   outlook: { k: 'none' }, sash_mast: { k: 'circle', r: 0.9, h: 11 }, door_wall: { k: 'box', hx: 2, hz: 0.2, h: 2.3 }, carpet_roof: { k: 'none' }, old_stone: { k: 'circle', r: 0.8, h: 4 }, barrow_door: { k: 'gate', open: 2.1, hx: 4.2, hz: 0.9, h: 6.4 }, grave_light: { k: 'circle', r: 0.35, h: 4 }, shield_rail: { k: 'box', hx: 2, hz: 0.2, h: 1.6 }, war_table: { k: 'circle', r: 1.35, h: 1 }, watch_kettle: { k: 'circle', r: 1.45, h: 1.1 }, boardwalk: { k: 'none' }, lake_gate: { k: 'gate', open: 2.1, hx: 4.1, hz: 0.7, h: 5.4 }, drying_sail: { k: 'circle', r: 0.2, h: 6 }, stone_bridge: { k: 'none' }, plank_bridge: { k: 'none' }, spring_head: { k: 'none' }, broad_step: { k: 'none' }, log_step: { k: 'none' }, skull_gate: { k: 'gate', open: 2.1, hx: 2.8, hz: 0.3, h: 4.4 },
+  high_hedge: { k: 'box', hx: 3.55, hz: 0.7, h: 4.3 }, hedge_arch: { k: 'gate', open: 1.6, hx: 3.6, hz: 0.85, h: 5 }, topiary: { k: 'box', hx: 0.95, hz: 0.6, h: 3 }, barge: { k: 'box', hx: 2.1, hz: 6.3, h: 2.2 }, mill_wheel: { k: 'box', hx: 1.2, hz: 3.6, h: 6.2 }, grand_stand: { k: 'box', hx: 5.1, hz: 2.4, h: 5.6 }, rosette_post: { k: 'circle', r: 0.2, h: 4.7 }, basket_heap: { k: 'circle', r: 1.4, h: 1.4 }, osier_rack: { k: 'box', hx: 1.8, hz: 0.85, h: 3 }, horn_arch: { k: 'gate', open: 2.05, hx: 2.7, hz: 0.45, h: 4.6 }, straw_ewe: { k: 'circle', r: 0.25, h: 4 }, tor_stack: { k: 'circle', r: 6.2, h: 12 }, ogre_table: { k: 'box', hx: 2.8, hz: 1.5, h: 2.3 },
+  quay_wall: { k: 'box', hx: 2.5, hz: 0.8, h: 3.6 }, aunt_stone: { k: 'circle', r: 1.35, h: 5 }, triple_tree: { k: 'gate', open: 2.8, hx: 3.6, hz: 0.35, h: 9 }, wheel_post: { k: 'circle', r: 0.25, h: 6 }, penny_hand: { k: 'circle', r: 1.75, h: 5.6 }, hay_cover: { k: 'box', hx: 2.6, hz: 2.6, h: 7 }, harvest_wagon: { k: 'box', hx: 1.55, hz: 3, h: 4 }, tread_crane: { k: 'box', hx: 1.7, hz: 2.5, h: 8 },
   straw_king: { k: 'circle', r: 2.5, h: 8 }, drowned_spire: { k: 'circle', r: 3.4, h: 20 }, faceless_lord: { k: 'circle', r: 3, h: 9 }, watch_beacon: { k: 'circle', r: 2.9, h: 13 }, stair_tower: { k: 'none' }, oak_stair: { k: 'none' }, burnt_frame: { k: 'box', hx: 3.1, hz: 2.7, h: 7 }, chimney_stack: { k: 'circle', r: 0.95, h: 6 }, silk_tree: { k: 'circle', r: 2, h: 34 }, cut_stones: { k: 'circle', r: 1.35, h: 1.5 }, thorn_arch: { k: 'gate', open: 3.4, hx: 5.8, hz: 1.4, h: 8 },
   castle_wall: { k: 'box', hx: 3, hz: 0.9, h: 6 }, castle_tower: { k: 'circle', r: 2.8, h: 12 }, castle_gate: { k: 'gate', open: 3, hx: 4.8, hz: 1.4, h: 8 }, throne_ruin: { k: 'box', hx: 2.6, hz: 1, h: 5 }, thorn_wall: { k: 'circle', r: 1.6, h: 3 },
 };

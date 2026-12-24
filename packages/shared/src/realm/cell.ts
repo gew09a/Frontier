@@ -17,6 +17,8 @@ import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
 import type { Door } from './hubs.ts';
 import { grazes, openIn } from './open.ts';
 import { farthest, reachIn } from './outline.ts';
+import { WOODS, treeOf } from './woods.ts';
+import { wonderPieces } from './wonders.ts';
 import { cellKey, cellOf, planOf, type Clearing, type Place, type PlacedThing, type Planted, type RealmSpawn, type RegionPlan, type SafeSpot } from './plan.ts';
 
 /**
@@ -88,7 +90,16 @@ function outside(cx: number, cz: number, list: readonly RealmSpawn[]): readonly 
   if (list.length === 0) return list;
   const walls: Structure[] = [];
   for (const plan of plansNear(cx, cz)) { const { cells } = sorted(plan); for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) walls.push(...cells.get(cellKey(cx + i, cz + k))?.structures ?? []); }
+  for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) walls.push(...wonderPieces(cx + i, cz + k));
   return walls.length === 0 ? list : list.map((s) => { const p = outOf(walls, s, 0.6); return p.x === s.x && p.z === s.z ? s : { ...s, ...p }; });
+}
+
+/** The trees of the country, and those of a place where a place has its own (woods.ts). */
+function grown(list: readonly ScatterProp[], cx: number, cz: number): readonly ScatterProp[] {
+  const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M, here: Place[] = [];
+  for (const plan of plansNear(cx, cz)) for (const p of plan.places.values()) if (WOODS[p.row.id] && Math.hypot(p.outline.x - x, p.outline.z - z) < farthest(p.outline) * 1.15 + CELL_M) here.push(p);
+  if (here.length === 0) return list;
+  return list.flatMap((t) => { let best: Place | null = null, d = 1.12; for (const p of here) { const r = reachIn(p.outline, t.x, t.z); if (r < d) { d = r; best = p; } } if (!best) return [t]; const n = treeOf(t, best.row.id, best.outline); return n ? [n] : []; });
 }
 
 const asTree = ({ kind, x, z, s, seed }: Planted): ScatterProp => { const d = growthDef(kind); return { kind, x, z, r: d.r * s, h: d.h * s, s, yaw: (seed / 4096) * Math.PI * 2, seed }; };
@@ -113,7 +124,7 @@ export function realmCell(cx: number, cz: number): RealmCell {
   const cell: RealmCell = { cx, cz, ...c,
     // Only the server asks who lives here.
     get spawns() { return everybody ??= neighbourly(outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]), cx, cz, cachedFor); },
-    get scatter() { if (!trees) { trees = cellScatter(cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)); if (c.planted.length > 0) trees = [...trees, ...c.planted.map(asTree)]; } return trees; } };
+    get scatter() { if (!trees) { trees = grown(cellScatter(cx, cz), cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)); if (c.planted.length > 0) trees = [...trees, ...c.planted.map(asTree)]; } return trees; } };
   if (cache.size >= KEEP) cache.delete(cache.keys().next().value!);
   cache.set(key, cell);
   return cell;

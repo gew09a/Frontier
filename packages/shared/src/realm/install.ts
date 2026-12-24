@@ -4,6 +4,7 @@ import { BOOKS } from './books.ts';
 import { realmCell } from './cell.ts';
 import { openHomes, solidOf } from './homes.ts';
 import { planOf } from './plan.ts';
+import { clearOfWonders, openWonders } from './wonders.ts';
 import { openTownscapes, townPieces, townTrees } from './townscape.ts';
 
 /** What stands in a cell, for feet and for eyes. Loading this module is all it takes. */
@@ -12,6 +13,7 @@ setCellSource((cx, cz) => {
   let scatter = clearings.length ? c.scatter.filter((t) => !clearings.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)) : c.scatter;
   // What grew there by itself makes way for a bed, a bench or a tree that somebody has planted.
   if (town.length + planted.length > 0) scatter = [...scatter.filter((t) => ![...town, ...planted].some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (t.r + 2.4) ** 2)), ...planted];
+  scatter = clearOfWonders(scatter, cx, cz);
   return { scatter, colliders: solidOf(more ? [...c.structures, ...f.structures, ...town] : c.structures) };
 });
 // A hub's name is the name of the place it stands on. Half a mile south of a town is not that town.
@@ -24,6 +26,7 @@ export function settleRealm(): void {
   done = contSites();
   const plans = BOOKS.map((b) => planOf(b.id)!);
   raiseSites(plans.flatMap((p) => p.sites));
+  openWonders(plans);
   openHomes(plans);
   openTownscapes();
   for (const p of plans) for (const [site, at] of Object.entries(p.stones)) {

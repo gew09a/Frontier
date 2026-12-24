@@ -104,7 +104,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
    */
   const work = (until: number, waiting: boolean): boolean => {
     const ground = terrain.order(), near = cells.order(), wood = woods.order();
-    const here = ways.work(until) || patch.work(until) || models.work(until) || built.work(until) || bridges.work(until) || portraits.work(until) || skyline.work(until);
+    const here = ways.work(until, waiting) || patch.work(until) || models.work(until) || built.work(until) || bridges.work(until) || portraits.work(until) || skyline.work(until);
     return labour.work(until, waiting) || here || ground || near || wood;
   };
   const self: ContinentEnvironment = {
