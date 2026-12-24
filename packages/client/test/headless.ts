@@ -12,6 +12,30 @@ export async function startServer(simLatencyMs: number, simJitterMs = 0): Promis
   return mod.startServer({ ephemeral: true, port: 0, simLatencyMs, simJitterMs, seed: 7, devCommands: true, log: () => {} });
 }
 
+/**
+ * Servers for cases that play at the same time, all up before the first of them begins. They share one process with
+ * their players, and starting one keeps everybody waiting for most of a second: in the middle of somebody else's
+ * charge that is a blow that never came.
+ */
+export async function startServers<K extends string>(wanted: readonly { key: K; simLatencyMs: number; simJitterMs: number }[]): Promise<Map<K, TestServer>> {
+  const up = new Map<K, TestServer>();
+  for (const w of wanted) up.set(w.key, await startServer(w.simLatencyMs, w.simJitterMs));
+  return up;
+}
+
+/** Longer than this between two frames and the whole process stood still, server and all. Nobody could have done anything in that time, so it does not count. */
+const STOOD_STILL_MS = 120;
+/** Runs `frame` for `ms` of time that was there to be used, or until it says that will do. False: the time is up. */
+async function during(ms: number, pause: () => Promise<void>, frame: () => boolean): Promise<boolean> {
+  for (let left = ms, at = performance.now(); left > 0;) {
+    if (frame()) return true;
+    await pause();
+    const now = performance.now();
+    left -= Math.min(now - at, STOOD_STILL_MS); at = now;
+  }
+  return false;
+}
+
 const nap = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export interface Player {
@@ -58,17 +82,16 @@ export async function join(server: TestServer, classId: ClassId, name = 'Tester'
     count: (e) => events.filter((x) => x.ev.e === e).length,
     of: <E extends ClientEvent['e']>(e: E) => events.filter((x) => x.ev.e === e).map((x) => x.ev as ClientEventOf<E>),
     async run(ms, each) {
-      const end = performance.now() + ms;
-      while (performance.now() < end) { frame(each); await nap(frameMs); }
+      await during(ms, () => nap(frameMs), () => { frame(each); return false; });
     },
     async until(what, cond, timeoutMs = 5000, each) {
-      const end = performance.now() + timeoutMs;
-      while (!cond()) {
+      const come = await during(timeoutMs, () => nap(frameMs), () => {
+        if (cond()) return true;
         if (refused) throw new Error(`refused: ${refused}`);
-        if (performance.now() > end) throw new Error(`timed out waiting for ${what}`);
         frame(each);
-        await nap(frameMs);
-      }
+        return false;
+      });
+      if (!come && !cond()) throw new Error(`timed out waiting for ${what}`);
     },
     dev(cmd) { core.intents.dev(cmd); },
     close() { core.session.leave(); },
