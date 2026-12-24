@@ -25,7 +25,7 @@ const PLUNDER_AGGRO_M = 12;
 /** This close to somebody one talks to, or to a waystone (it carries nobody off who is fighting), enemies only notice what comes as near as they always did. */
 const BESIDE_PERSON_M = 9;
 /** Metres beyond the edge of a road one still counts as walking on it. */
-const ON_ROAD_M = 1.5;
+const ON_ROAD_M = 3;
 const about: Entity[] = [];
 const besidePerson = (zone: Zone, p: PlayerEntity): boolean => zone.grid.query(p.move.x, p.move.z, BESIDE_PERSON_M, about).some((o) => (o.kind === 'npc' && o.person !== null) || (o.kind === 'object' && o.role === 'waystone'));
 
@@ -36,8 +36,8 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   const asPlaced = zone.dungeon !== null || zone.def.closePacks === true;
   const close = e.march?.yard ? Math.max(PLUNDER_AGGRO_M, e.def.aggroRadius) : e.def.aggroRadius, most = asPlaced ? close : Math.max(close, aggroReach(e.def, e.level, 1));
   if (e.nearest > most + NOBODY_NEAR_M) return;
-  // A patrol that crosses a road looks ahead: whoever travels there is no business of theirs until he makes himself one.
-  if (e.march?.patrol && zone.realm && isQuiet(e.move.x, e.move.z)) return;
+  // On and beside a road (realm/quiet.ts) nobody looks for trouble who has not been sent: a patrol that crosses it looks ahead, and whoever has run after a boar as far as this has the boar in his head.
+  if (zone.realm && !asPlaced && (!e.march || e.march.patrol) && !(e.slot && 'hold' in e.slot.spawn) && isQuiet(e.move.x, e.move.z)) return;
   // Tollmen take money. Whoever stays on the road is let through a hold; whoever steps off it, or strikes, is not.
   const garrison = zone.realm !== null && e.slot !== null && 'hold' in e.slot.spawn;
   let best: PlayerEntity | null = null, bestD = Infinity;
