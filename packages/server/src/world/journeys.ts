@@ -1,4 +1,4 @@
-import { AREAS, NODES, TOWN, VALE_SPAWN, nodePoints, siteById, type ZoneId } from '@frontier/shared';
+import { AREAS, NODES, PEOPLE, TOWN, VALE_SPAWN, nodePoints, siteById, type ZoneId } from '@frontier/shared';
 import { createNpc, type Journey } from '../sim/entities.ts';
 import { addEntity, type Zone } from '../sim/zone.ts';
 import { beforeStone } from './aldermark/ways.ts';
@@ -7,7 +7,7 @@ import { beforeStone } from './aldermark/ways.ts';
 
 const YARD = 'Proving Field', VALE = 'Larkwell';
 /** Beside Carter Bram, where the coaches stop. */
-export const COACH_STOP = { x: AREAS.dawnroad.x - 9, z: AREAS.dawnroad.z + 1.5, yaw: -Math.PI / 2 };
+export const COACH_STOP = { x: PEOPLE.bram.x - 3, z: PEOPLE.bram.z - 2.5, yaw: -Math.PI / 2 };
 
 export function stone(zone: Zone, x: number, z: number, name: string, to: Journey, body?: string, yaw = 0.4): number {
   // Stands exactly on the waystone building, so it must not be pushed out of its collider.

@@ -141,7 +141,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (a.now - from > 150_000) break;
       if (p.hp < p.stats.maxHp * 0.38 && (p.inv.goods.potion ?? 0) > 0 && a.now % 1000 < 50) s.do({ t: 'useGood', id: 'potion' });
       const at = foe;
-      if (far(at) > REACH[classId] && !p.casting) { yield* approach(at, REACH[classId] - 1); if (p.state !== 'dead' && far(at) > REACH[classId] + 6) { foe = null; if (attackers().length === 0) break; } yield 'fight'; continue; }
+      if (far(at) > REACH[classId] && !p.casting) { yield* approach(at, REACH[classId] - 1); if ((p.state as string) !== 'dead' && far(at) > REACH[classId] + 6) { foe = null; if (attackers().length === 0) break; } yield 'fight'; continue; }
       // A tree between us, or the edge of a pit: nobody shoots at what they cannot see.
       if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, at.move.x, at.move.z)) { yield* approach(at, Math.max(3, far(at) - 4)); yield 'fight'; continue; }
       PLAY[classId](a, s, { target: () => at }, PERSON);
@@ -154,7 +154,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       const food = ['stew', 'bread'].find((g) => (p.inv.goods[g as 'bread'] ?? 0) > 0);
       if (food) s.do({ t: 'useGood', id: food });
       s.halt();
-      while (p.hp < p.stats.maxHp * RESTED && p.state !== 'dead') { if (attackers().length > 0) { yield* fight(null); return; } yield 'rest'; }
+      while (p.hp < p.stats.maxHp * RESTED && (p.state as string) !== 'dead') { if (attackers().length > 0) { yield* fight(null); return; } yield 'rest'; }
     }
   }
   function* approach(e: EnemyEntity, reach: number): Step {
