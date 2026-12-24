@@ -1,5 +1,5 @@
 import { PAL } from '../materials/palette.ts';
-import { block, dome, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../materials/geo/index.ts';
+import { block, dome, finely, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../materials/geo/index.ts';
 import { mulberry32 } from '@frontier/shared';
 import type { Body } from './body.ts';
 
@@ -35,8 +35,22 @@ export function boot(b: Body, n: 'R' | 'L', o: { ankle: number; w: number; len: 
   if (o.cuff) b.part(f, loft([{ y: a * 0.16, rx: w * 0.94, rz: hz * 0.52, sq: 0.2 }, { y: a * 0.62, rx: w * 1.08, rz: hz * 0.58, sq: 0.2 }], { n: 8 }), o.cuff);
 }
 
-/** Set flat on a face, looking to +z: an eye. */
-export const iris = (w: number, h: number, d = 0.014): Poly => xf(loft([{ y: 0, rx: w * 0.54, rz: h * 0.54 }, { y: d, rx: w * 0.46, rz: h * 0.46 }], { n: 9, capBot: false }), { r: [Math.PI / 2, 0, 0] });
+/** What the lid leaves of the round of an eye: all but the top third, seen from +z. */
+const BELOW_LID: readonly (readonly [number, number])[] = [14, -24, -58, -90, -122, -156, 166].map((d) => [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)]);
+/**
+ * Two eyes that have seen the day: small, close under the brow, never the whole round of them. The lid hangs over the top and
+ * its lash is the darkest line in a face; it falls a little to the outside. `at` is the left eye, `turn` how far the face bends away there.
+ */
+export function gaze(b: Body, at: V3, w: number, paint: Paint, o: { lash: string; lid: Paint; h?: number; turn?: number; white?: string }): void {
+  const r = w / 2, h = (o.h ?? w) / 2, still: Paint = { v: 0, line: 0, top: 0, c: o.lash }, cut = h * 0.24;
+  for (const s of [-1, 1]) {
+    const set = (poly: Poly, x: number, y: number, z: number, roll = 0): Poly => xf(xf(poly, { p: [s * x, y, z], r: [0, 0, s * roll] }), { p: [s * at[0], at[1], at[2]], r: [0, s * (o.turn ?? 0.35), 0] });
+    if (o.white) b.part('head', set(finely('plain', () => block(w * 1.5, h * 0.8, 0.006)), 0, -h * 0.3, -0.001, -0.06), { ...still, c: o.white });
+    b.part('head', set(finely('plain', () => dome(BELOW_LID.map(([x, y]) => [x * r, y * h] as const), [{ s: 1, z: 0 }, { s: 0.9, z: 0.012 }])), 0, 0, 0), { ...still, ...paint });
+    b.part('head', set(finely('plain', () => block(w * 1.7, w * 0.24, 0.02, { tx: 0.9 })), r * 0.12, cut + w * 0.1, 0.004, -0.09), still);
+    b.part('head', set(finely('plain', () => block(w * 1.75, w * 0.5, 0.018, { tx: 0.86 })), r * 0.06, cut + w * 0.45, 0.001, -0.07), { ...o.lid, line: 0, v: 0 });
+  }
+}
 /** Broad at the wings, narrow between the eyes. */
 export const nose = (w: number, h: number, d: number): Poly => loft([{ y: -h * 0.5, rx: w * 0.34, rz: d * 0.4, z: -d * 0.04 }, { y: -h * 0.3, rx: w * 0.5, rz: d * 0.56, z: d * 0.02 }, { y: h * 0.06, rx: w * 0.35, rz: d * 0.42, z: 0 }, { y: h * 0.5, rx: w * 0.24, rz: d * 0.24, z: -d * 0.12 }], { n: 8 });
 /** A shell of flesh, on the side of a head. */

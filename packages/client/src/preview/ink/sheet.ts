@@ -42,11 +42,13 @@ export function row(text: string, w: number, h: number): Tile[] {
     draw(pic, [m], { cam: look(at, h2 / Math.tan((FOV * rad) / 2), a, Number(pitch) * rad), at, fov: FOV, soft: true, lie });
     return { label: `${name} ${m.idx.length / 3}t`, pic };
   });
-  const [unit, zoom] = head.split('~') as [string, string | undefined];
+  const [unit, zoom, up] = head.split('~') as [string, string | undefined, string | undefined];
   const poses = rest.map(pose), got = poses.map((p) => { const v = spawnUnit(unit); simulate(v, unit, p.anim, p.t); return { m: posed(v), tri: v.triangles }; });
   // Framed on the first pose, so that one leap or one thrown arm does not make a dwarf of the rest.
   const all = box(got[0]!.m);
   const size = all.getSize(new THREE.Vector3()), at = all.getCenter(new THREE.Vector3()), t = Math.tan((FOV * rad) / 2), half = 1.12 * Math.max(size.y * 0.54, (Math.hypot(size.x, size.z) * 0.46) / (w / h)) / Number(zoom ?? 1);
+  // `villager~6~1.62`: six times as near, looking at that height; for faces.
+  if (up) { at.y = Number(up); at.x = at.z = 0; }
   return poses.map((p, i) => {
     const pic = picture(w * SS, h * SS);
     draw(pic, [got[i]!.m], { cam: look(at, half / t, p.yaw * rad, p.pitch * rad), at, fov: FOV, sil: p.sil });

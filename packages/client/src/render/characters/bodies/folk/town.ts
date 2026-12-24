@@ -2,7 +2,7 @@ import { blade, cloth, clothRow, dome, isBladeEdge, warp } from '../../../materi
 import { bowAnims } from '../../clips/bow.ts';
 import { swordShieldAnims } from '../../clips/swordshield.ts';
 import * as F from '../../clips/fidgets.ts';
-import { fist, horn, iris, limb, OUTLINES } from '../../parts.ts';
+import { ear, fist, gaze, horn, limb, nose, OUTLINES } from '../../parts.ts';
 import type { CharacterDefinition } from '../../body.ts';
 import type { RigSpec } from '../../rig.ts';
 import { tufts } from '../beast-kit.ts';
@@ -203,8 +203,8 @@ export const child: CharacterDefinition = {
     for (const [bone, r] of [['skirtF', 0], ['skirtB', Math.PI]] as const) b.part(bone, xf(cloth({ w0: 0.26, w1: 0.33, len: 0.3, cols: 4, rows: 3, thick: 0.02, curl: 0.07, flare: 0.04, hem: (u) => 0.03 * Math.sin(u * 8) }), { r: [0, r, 0] }), { ...coat, fade: [-0.34, 0, 0.75] });
     b.part('chest', loft([{ y: 0.15, rx: 0.125, rz: 0.12 }, { y: 0.24, rx: 0.115, rz: 0.11, tz: -0.2 }], { n: 8 }), { c: '#b5453c', v: 0.1 }); b.part('hips', loft([{ y: 0.04, rx: 0.15, rz: 0.13 }, { y: 0.08, rx: 0.15, rz: 0.13 }], { n: 9 }), { c: '#9c8a63', v: 0.1 });
     // Big head, bigger eyes, hair like a dropped nest, a smudge on the nose.
-    b.part('head', loft([{ y: -0.01, rx: 0.07, rz: 0.075 }, { y: 0.06, rx: 0.12, rz: 0.125, z: 0.015 }, { y: 0.15, rx: 0.145, rz: 0.15, z: 0.01 }, { y: 0.26, rx: 0.14, rz: 0.145 }, { y: 0.33, rx: 0.08, rz: 0.09 }], { n: 9 }), { ...skin, glow: 0.2 }); b.part('head', xf(block(0.04, 0.045, 0.04, { bev: 0.01 }), { p: [0, 0.13, 0.155] }), { ...skin, glow: 0.2 });
-    for (const s of [-1, 1]) { b.part('head', xf(iris(0.042, 0.052), { p: [s * 0.06, 0.165, 0.139], r: [0, s * 0.35, 0] }), { c: '#2b2027', v: 0, line: 0 }); b.part('head', xf(block(0.05, 0.014, 0.02), { p: [s * 0.06, 0.213, 0.144], r: [0, s * 0.35, -s * 0.12] }), { ...hair, line: 0 }); b.part('head', xf(block(0.03, 0.055, 0.04, { bev: 0.01 }), { p: [s * 0.146, 0.14, 0] }), skin); }
+    b.part('head', loft([{ y: -0.01, rx: 0.07, rz: 0.075 }, { y: 0.06, rx: 0.12, rz: 0.125, z: 0.015 }, { y: 0.15, rx: 0.145, rz: 0.15, z: 0.01 }, { y: 0.26, rx: 0.14, rz: 0.145 }, { y: 0.33, rx: 0.08, rz: 0.09 }], { n: 9 }), { ...skin, glow: 0.2 }); b.part('head', xf(nose(0.042, 0.052, 0.046), { p: [0, 0.13, 0.152] }), { ...skin, glow: 0.2 });
+    gaze(b, [0.06, 0.172, 0.141], 0.03, { c: '#2b2027' }, { lash: '#241a1c', lid: { ...skin, glow: 0.1, top: 0 }, h: 0.036 }); for (const s of [-1, 1]) { b.part('head', xf(block(0.05, 0.014, 0.02), { p: [s * 0.06, 0.213, 0.144], r: [0, s * 0.35, -s * 0.12] }), { ...hair, line: 0 }); b.part('head', xf(ear(0.03, 0.06, 0.044), { p: [s * 0.144, 0.14, 0] }), skin); }
     b.part('head', loft([{ y: 0.09, rx: 0.13, rz: 0.08, z: -0.075 }, { y: 0.2, rx: 0.155, rz: 0.13, z: -0.04 }, { y: 0.3, rx: 0.148, rz: 0.15, z: -0.01 }, { y: 0.365, rx: 0.07, rz: 0.08 }], { n: 8 }), hair); b.part('head', tufts([[[0.03, 0.33, 0.05], [0.06, 0.43, 0.09], 0.045], [[-0.05, 0.33, 0.02], [-0.1, 0.44, 0.03], 0.045], [[0.0, 0.34, -0.05], [0.03, 0.43, -0.12], 0.045], [[-0.04, 0.29, 0.12], [-0.07, 0.24, 0.18], 0.04], [[0.12, 0.27, -0.03], [0.2, 0.3, -0.07], 0.04]]), hair); b.part('head', xf(block(0.05, 0.02, 0.01), { p: [-0.05, 0.105, 0.138], r: [0, -0.4, 0.3] }), GRIME);
     b.sides((s, n) => {
       b.part(`arm${n}`, limb(0.18, 0.062, 0.058), coat); b.part(`fore${n}`, limb(0.17, 0.045, 0.036), skin); b.part(`fore${n}`, join(loft([{ y: -0.1, r: 0.07 }, { y: -0.02, r: 0.074 }], { n: 7 }), loft([{ y: -0.055, r: 0.076 }, { y: 0.02, r: 0.07 }], { n: 7 })), { c: '#857158', v: 0.1 }); fist(b, s, n, 0.095, skin);
