@@ -60,7 +60,7 @@ export interface TaleDef {
   calls?: string; cheers?: string;
   goals: readonly TaleGoal[];
   /** `gear`: one place on the body, `choice`: several. Either way one thing is chosen; see taleGifts. */
-  rewards: { xp: number; coins: number; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[] };
+  rewards: { xp: number; coins: number; /** The first thing one's trainer teaches, for nothing. */ lesson?: true; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[] };
   /** Better not alone, or a level or two later. */
   hard?: boolean;
   /** Meant for so many together. */

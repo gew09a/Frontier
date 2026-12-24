@@ -7,7 +7,7 @@ import { GEAR_HELP, readGearSlash } from './gearSlash.ts';
  */
 export type Slash = { t: 'dev'; cmd: DevCommand } | { t: 'fly'; on: boolean | null } | { t: 'say'; text: string; error?: boolean };
 
-const HELP = '/ready <level> [talent tree]: somebody who has played that far, dressed, taught and in the right country. /xp <1 to 100>: that many times the experience. /event <name>: a set piece of Briarvale, now (stampede, count, lanterns). /fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /hold list|goto|free|lose|march|captain <name>. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
+const HELP = '/ready <level> [talent tree]: somebody who has played that far, dressed, taught and in the right country. /xp <1 to 100>: that many times the experience. /event <name>: a set piece of Briarvale, now (stampede, count, lanterns, service, climb, offduty). /fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /hold list|goto|free|lose|march|captain <name>. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
 const bad = (text: string): Slash => ({ t: 'say', text, error: true });
 
 /** Null: not a command, just something to say. */

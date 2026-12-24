@@ -137,6 +137,57 @@ describe('lanterns on the lake', () => {
   });
 });
 
+describe('the evening service', () => {
+  it('lets everybody lie down again beside whom somebody stands', () => {
+    const { a, s } = called('service'), run = runningPieces(a.zone)[0]!;
+    a.run(200_000, () => {
+      if (runningPieces(a.zone).length === 0) return true;
+      const name = /calling (.+)$/.exec(run.text)?.[1] ?? (/no name/.test(run.text) ? 'Nobody Knows' : null), e = name && extrasOf(a.zone, run).find((o) => o.name === name && o.state !== 'dead');
+      if (e && a.now % 1000 < 50) teleportPlayer(a.zone, s.p, e.move.x + 1.2, e.move.z);
+      return false;
+    });
+    expect(run.done).toBe(9);
+    expect(said(a).filter((t) => t === 'Here.')).toHaveLength(8);
+    expect(scenes(s).at(-1)).toMatchObject({ end: 'good' });
+    expect([...a.zone.npcs.values()].some((e) => e.name === 'Aldous')).toBe(false);
+  });
+  it('has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts', () => {
+    const { a, s } = called('service'), run = runningPieces(a.zone)[0]!, wild = [...a.zone.enemies.values()].filter((e) => e.slot && !e.mild && Math.hypot(e.move.x - run.piece.at.x, e.move.z - run.piece.at.z) < 40);
+    expect(wild.length).toBeGreaterThan(2);
+    a.run(45_000);
+    expect(wild.every((e) => e.mild)).toBe(true);
+    expect(said(a)).toContain('I was here. I was HERE.');
+    a.run(200_000, () => runningPieces(a.zone).length === 0);
+    expect(scenes(s).at(-1)).toMatchObject({ end: 'bad' });
+    expect(wild.some((e) => e.mild)).toBe(false);
+  });
+});
+
+describe('Thornkeep', () => {
+  it('has two of the watch come along to the gate', () => {
+    const { a, s } = called('climb'), run = runningPieces(a.zone)[0]!, way = [[-23, -170], [-20, -179], [-6, -191], [-8, -199], [-20, -208], [-33, -218], [-35.4, -221]] as const;
+    let i = 0;
+    a.run(90_000, () => { const [x, z] = way[Math.min(i, way.length - 1)]!, d = s.walkTo(x, z); s.input.yaw = Math.atan2(x - s.p.move.x, z - s.p.move.z); if (d < 2 && i < way.length) i++; if (i >= way.length) { s.halt(); return true; } return runningPieces(a.zone).length === 0; });
+    s.halt();
+    const two = extrasOf(a.zone, run);
+    expect(two).toHaveLength(2);
+    for (const e of two) expect(Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z)).toBeLessThan(12);
+    a.run(60_000, () => runningPieces(a.zone).length === 0);
+    expect(said(a)).toContain('We might.');
+    expect(scenes(s).at(-1)).toMatchObject({ end: 'good' });
+  });
+  it('is relieved when somebody takes the watch', () => {
+    const { a, s } = called('offduty'), run = runningPieces(a.zone)[0]!;
+    a.run(90_000, () => run.step === 4);
+    expect(run.step).toBe(4);
+    teleportPlayer(a.zone, s.p, -36, -273);
+    a.run(60_000, () => runningPieces(a.zone).length === 0);
+    expect(a.events('say').find((e) => e.text === 'Stand down.')!.id).toBe(s.p.id);
+    expect(said(a)).toEqual(expect.arrayContaining(['Is he gone?', 'Then who has the watch?', 'Two hundred years. My feet.']));
+    expect(scenes(s).at(-1)).toMatchObject({ end: 'good' });
+  });
+});
+
 describe('over a real connection', () => {
   // The simulation alone does not show it: what comes along has to be told to somebody, too.
   it.each(PIECE_NAMES)('%s is seen by whoever is there, and throws nobody out', async (name) => {
@@ -146,8 +197,8 @@ describe('over a real connection', () => {
       const before = new Set(b.entities.keys());
       b.send({ t: 'dev', cmd: { k: 'god', on: true } });
       b.send({ t: 'dev', cmd: { k: 'event', name } });
-      const body = { stampede: 'boar', count: 'host_levy', lanterns: 'lake_lantern' }[name]!, come = (): number => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length;
-      await b.waitFor(`somebody of the ${name}`, () => come() >= 3, 25_000);
+      const body = { stampede: 'boar', count: 'host_levy', lanterns: 'lake_lantern', service: 'skeleton', climb: 'guard', offduty: 'skeleton' }[name]!, come = (): number => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length;
+      await b.waitFor(`somebody of the ${name}`, () => come() >= (name === 'climb' ? 2 : 3), 25_000);
       expect(b.closed).toBeNull();
       await b.close();
     } finally { await s.close(); }

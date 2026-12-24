@@ -44,6 +44,8 @@ export interface EnemyDef {
   stunImmune?: boolean;
   /** Meant for one as well as for five: everybody who joins in makes it this much tougher, as a share of what it is alone. */
   crowd?: number;
+  /** Stuffed with straw: stands where it stands, does nothing, and is whole again when left alone. */
+  still?: true;
   xp: number;
   loot: string;
   /** What it has in its pockets besides gear (see SPOILS in goods.ts). */
