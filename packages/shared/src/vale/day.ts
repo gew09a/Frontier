@@ -8,7 +8,7 @@ import { AREAS, TOWN } from './terrain.ts';
 /** At their posts, while nobody talks to them. Whoever is left out only stands there, and mostly has a reason. */
 export const TRADES: Readonly<Partial<Record<ValePersonId, Doing>>> = {
   borin: 'hammer', greta: 'hammer', posy: 'sweep', nell: 'sweep', quillon: 'talk', wren: 'sweep', pip: 'play', tamsin: 'watch', ysolde: 'drill',
-  odo: 'chop', marta: 'sweep', jory: 'watch', hesk: 'fish', dunn: 'chop', vane: 'watch', silas: 'talk', bram: 'hammer', dilys: 'chop', ambrose: 'talk', bet: 'chop', moll: 'fish',
+  odo: 'chop', marta: 'sweep', jory: 'watch', hesk: 'chop', dunn: 'chop', vane: 'watch', silas: 'talk', bram: 'hammer', dilys: 'chop', ambrose: 'talk', bet: 'chop', moll: 'fish',
 };
 
 export interface Errand { x: number; z: number; /** Which way one looks there. */ yaw: number; doing: Doing; /** When people like to be there: early, by day, late. */ early: number; day: number; late: number; /** After dark: only where there is a fire. */ night?: number; /** Through a door: a point before it, one behind it. */ via?: readonly { x: number; z: number }[]; /** Somebody lives here. */ home?: true }
