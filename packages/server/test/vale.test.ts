@@ -1,5 +1,5 @@
 import {
-  BRIARVALE, GOODS, INVENTORY_SIZE, LESSONS, PEOPLE, SANDBOX, STARTING_ABILITIES, TICK_MS, TALES, VALE_TALES, THINGS, TOWN, VALE_RESPAWNS, VENDORS, areaAt, itemPrice, itemWorth, resolveCollisions, rollItem, valeSpawns, vendorGear,
+  BRIARVALE, GOODS, INVENTORY_SIZE, LESSONS, PEOPLE, SANDBOX, STARTING_ABILITIES, TICK_MS, TALES, VALE_TALES, THINGS, TOWN, VALE_RESPAWNS, VENDORS, areaAt, itemPrice, itemWorth, resolveCollisions, rollItem, VALE_STRAW, valeSpawns, vendorGear,
   type EnemyId, type PersonId, type ServerMsg, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
@@ -255,7 +255,7 @@ describe('tales', () => {
         expect(acceptTale(s.p, t.giver, id)).toBe(true);
         for (const g of t.goals) {
           if (g.t === 'use') expect(things(a, g.thing).length, `${id}: ${g.thing}`).toBeGreaterThanOrEqual(g.count);
-          if (g.t === 'kill') expect(valeSpawns().filter((e) => g.enemies.includes(e.enemy)).length, id).toBeGreaterThanOrEqual(Math.min(g.count, 6));
+          if (g.t === 'kill') expect([...valeSpawns(), ...VALE_STRAW].filter((e) => g.enemies.includes(e.enemy)).length, id).toBeGreaterThanOrEqual(Math.min(g.count, 6));
           if (g.t === 'collect') expect(valeSpawns().some((e) => g.from.includes(e.enemy)), id).toBe(true);
         }
         setTale(s.p, id, 'ready');
