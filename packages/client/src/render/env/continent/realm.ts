@@ -51,7 +51,7 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
 }
 
 /** And round what stands between the houses: nobody grows daisies among the cabbages, and under an arch it is always bare. */
-const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gravestone: 1.6, alley_arch: 1.9, yard_gate: 2, bench: 1.4, tavern_table: 2, tree_ring: 3.4, statue: 4.2, cart: 1.8, crates: 1.4, barrels: 1.4, log_pile: 1.6 };
+const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gravestone: 1.6, alley_arch: 1.9, yard_gate: 2, bench: 1.4, tavern_table: 2, tree_ring: 3.4, statue: 4.2, cart: 1.8, crates: 1.4, barrels: 1.4, log_pile: 1.6, campfire: 2.6, haystack: 1.8, net_rack: 1.8, fish_rack: 1.8, pelt_rack: 1.7, horse_line: 2.6, training_dummy: 1.5, archery_butt: 1.6, weapon_rack: 1.7, awning: 2.6, rune_stone: 1.5, ore_cart: 1.9, candle_cluster: 1.5 };
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {

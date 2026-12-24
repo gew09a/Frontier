@@ -42,14 +42,47 @@ const USES = {
   carts: { r: 2.6, pieces: (_side, r) => [['cart', -0.8, 0, (r() - 0.5) * 0.5], ['crates', 1.4, -0.9, r() * 6], ['barrels', 1.3, 1]] },
   tree: { r: 1.25, pieces: () => [['t', 0, 0]] },
   wood: { r: 1.7, pieces: (_side, r) => [['log_pile', 0, 0, (r() - 0.5) * 0.3]] },
+  // Not everybody lives on beans.
+  timber: { r: 2.9, pieces: (_side, r) => [['log_pile', -0.4, -1.1, 0.05], ['log_pile', -0.2, 0.9, (r() - 0.5) * 0.3], ['crates', 2, 0, r() * 6]] },
+  hay: { r: 3.5, pieces: (_side, r) => [['haystack', -1.6, -1.2, r() * 6, 1.1], ['haystack', 1.4, -1.6, r() * 6, 0.9], ['haystack', -0.2, 1.7, r() * 6, 0.7], ['barrels', 2.4, 1]] },
+  racks: { r: 2.6, pieces: (_side, r) => [['net_rack', 0, -1.2], ['fish_rack', 0.1, 0.7, (r() - 0.5) * 0.2], ['barrels', 1.9, 1.7]] },
+  hides: { r: 2.4, pieces: (_side, r) => [['pelt_rack', -0.2, -1], ['pelt_rack', 0.2, 0.8, (r() - 0.5) * 0.4], ['barrels', 1.8, -0.2]] },
+  horses: { r: 3.4, pieces: (_side, r) => [['horse_line', 0, -1], ['haystack', 1.9, 1.5, r() * 6, 0.65], ['barrels', -1.9, 1.3]] },
+  drill: { r: 3.5, pieces: () => [['training_dummy', -1.9, -1.5], ['training_dummy', -0.4, -1.8], ['archery_butt', 1.9, -1.6], ['weapon_rack', -0.6, 1.8], ['bench', 2.1, 1.5]] },
+  /** Where one sits in the evening. */
+  fire: { r: 2.6, pieces: () => [['campfire', 0, 0], ['bench', 0, 1.8], ['bench', 1.8, -0.1, E], ['bench', -1.8, 0.1, E]] },
+  awning: { r: 2.9, pieces: (_side, r) => [['awning', 0, 0], ['bench', -0.2, -0.7], ['crates', 1.5, 0.5, r() * 6]] },
+  palms: { r: 2.8, pieces: () => [['t', -1.4, -1], ['t', 1.5, -0.6], ['t', -0.1, 1.5], ['bench', 0.1, 0]] },
+  poles: { r: 1.6, pieces: () => [['spirit_poles', 0, -0.2], ['bench', 0, 1.1]] },
+  post: { r: 1.9, pieces: () => [['carved_post', 0, -0.6], ['bench', 0, 0.9]] },
+  runes: { r: 2.7, pieces: () => [['rune_stone', 0, -1.4], ['rune_stone', 1.4, 0.8, 1.9], ['rune_stone', -1.4, 0.8, -1.9]] },
+  ore: { r: 2.4, pieces: (_side, r) => [['ore_cart', -0.7, 0, (r() - 0.5) * 0.4], ['crates', 1.4, -0.4, r() * 6], ['barrels', 1, 1.2]] },
+  candles: { r: 2, pieces: () => [['gravestone', 0, -1], ['candle_cluster', 0, 0], ['bench', 0, 1.4]] },
+  glow: { r: 1.6, pieces: () => [['glow_post', 0, -0.4], ['bench', 0, 0.9]] },
+  bones: { r: 2.3, pieces: (_side, r) => [['bone_pile', 0, -0.9, r() * 6], ['pelt_rack', 0, 0.9]] },
+  ruin: { r: 3, pieces: (_side, r) => [['ruin_wall', 0, -1.6], ['rubble', 1.3, 0.8, r() * 6, 0.8], ['t', -1.3, 0.9]] },
 } satisfies Record<string, Use>;
 type UseName = keyof typeof USES;
 /** What people in a country keep behind their houses, in the order in which they want it. */
 const WANTED: Readonly<Partial<Record<RegionId, readonly UseName[]>>> = {
   hollowdown: ['pen', 'orchard', 'beds', 'pen', 'garden', 'shade', 'garden', 'tree', 'wood', 'carts', 'garden', 'tree', 'shade', 'tree', 'garden', 'tree'],
+  sallowfen: ['racks', 'beds', 'timber', 'racks', 'garden', 'shade', 'fire', 'wood', 'tree', 'racks', 'wood', 'tree'],
+  elderwood: ['orchard', 'glow', 'beds', 'fire', 'shade', 'glow', 'timber', 'garden', 'tree', 'glow', 'tree', 'shade'],
+  skerrow: ['racks', 'beds', 'fire', 'timber', 'racks', 'garden', 'shade', 'wood', 'racks', 'tree', 'carts', 'wood'],
+  dawnreach: ['drill', 'orchard', 'beds', 'garden', 'shade', 'carts', 'garden', 'tree', 'shade', 'garden', 'tree', 'wood'],
+  highmarch: ['drill', 'pen', 'hides', 'timber', 'post', 'fire', 'garden', 'hides', 'wood', 'tree', 'post', 'wood'],
+  amberveldt: ['horses', 'hay', 'pen', 'poles', 'hay', 'garden', 'horses', 'carts', 'poles', 'tree', 'wood', 'tree'],
+  jadewater: ['racks', 'palms', 'beds', 'palms', 'racks', 'garden', 'fire', 'tree', 'palms', 'tree', 'garden', 'tree'],
+  sunscar: ['horses', 'palms', 'awning', 'palms', 'awning', 'carts', 'palms', 'awning', 'tree', 'carts', 'tree', 'tree'],
+  frostmere: ['pen', 'timber', 'hides', 'fire', 'post', 'timber', 'hides', 'wood', 'tree', 'carts', 'wood', 'tree'],
+  gloamwood: ['candles', 'timber', 'candles', 'garden', 'candles', 'shade', 'wood', 'fire', 'candles', 'wood', 'tree', 'tree'],
+  palewaste: ['timber', 'hides', 'fire', 'timber', 'carts', 'hides', 'wood', 'post', 'wood', 'carts', 'tree', 'wood'],
+  cinderlands: ['ore', 'fire', 'carts', 'ore', 'timber', 'tree', 'ore', 'wood', 'carts', 'tree', 'wood', 'ore'],
+  stormcrown: ['runes', 'drill', 'pen', 'timber', 'fire', 'post', 'hides', 'garden', 'wood', 'tree', 'carts', 'wood'],
+  wyrmspine: ['bones', 'fire', 'hides', 'carts', 'drill', 'bones', 'timber', 'wood', 'tree', 'hides', 'bones', 'wood'],
+  riven: ['ruin', 'beds', 'carts', 'ruin', 'fire', 'garden', 'ore', 'shade', 'ruin', 'wood', 'tree'],
 };
 const USUAL: readonly UseName[] = ['beds', 'orchard', 'garden', 'shade', 'carts', 'garden', 'tree', 'wood', 'garden', 'tree', 'shade', 'tree'];
-const BARE: readonly UseName[] = ['carts', 'wood', 'carts', 'wood', 'wood'];
 
 const made = new WeakMap<HubPlan, Townscape>();
 export function townscapeOf(plan: RegionPlan, id: string, { hub }: Place): Townscape {
@@ -141,7 +174,7 @@ function lay(plan: RegionPlan, id: string, hub: HubPlan, small: boolean): Townsc
   const inside = (x: number, z: number): boolean => { const d = Math.hypot(x - square.x, z - square.z); return d > 7 && d < hub.r * (walls.length ? 1.1 : 0.94) && !walls.some((w) => cross(x, z, square.x, square.z, w.ax, w.az) !== cross(x, z, square.x, square.z, w.bx, w.bz) && cross(w.ax, w.az, w.bx, w.bz, x, z) !== cross(w.ax, w.az, w.bx, w.bz, square.x, square.z)); };
   const free: { x: number; z: number; m: number }[] = [], STEP = 2.3;
   for (let i = -Math.ceil(hub.r / STEP); i <= hub.r / STEP; i++) for (let k = -Math.ceil(hub.r / STEP); k <= hub.r / STEP; k++) { const x = square.x + (i + (k % 2) * 0.5) * STEP, z = square.z + k * STEP; let m = room(x, z, 6, false); if (m > 1.3 && inside(x, z) && (m = Math.min(m, contRoadDistance(x, z) - 0.9)) > 1.3) free.push({ x, z, m }); }
-  const chapel = there.find((s) => s.kind === 'chapel'), list: UseName[] = [...(chapel ? ['graves' as const] : []), ...(culture.id === 'desert' || culture.id === 'ash' ? BARE : WANTED[plan.region] ?? USUAL)], rounds = small ? 1 : Math.max(1, Math.round((hub.r / 60) ** 2 * 1.6));
+  const chapel = there.find((s) => s.kind === 'chapel'), list: UseName[] = [...(chapel ? ['graves' as const] : []), ...(WANTED[plan.region] ?? USUAL)], rounds = small ? 1 : Math.max(1, Math.round((hub.r / 60) ** 2 * 1.6));
   for (let round = 0; round < rounds; round++) for (const name of list) {
     if (name === 'graves' && round > 0) continue;
     const use: Use = USES[name], gap = 0.75; let best: (typeof free)[number] | null = null, score = Infinity;
