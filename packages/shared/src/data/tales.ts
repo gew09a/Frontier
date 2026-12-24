@@ -354,7 +354,7 @@ tale('tallowick', 7, 'Lord of Candles', 'dunn', {
 });
 
 // ── The Webwood ─────────────────────────────────────────────────────────────────
-tale('moonpetal', 7, 'Moonpetal', 'elsbeth', {
+tale('moonpetal', 8, 'Moonpetal', 'elsbeth', {
   after: ['warden'], ender: 'wren',
   text: 'Sister Wren\'s got nineteen on her chapel floor and bandage for six. Moonpetal closes a wound overnight.\n\nTake her eight.',
   calls: 'Look up while you\'re picking!',
@@ -381,7 +381,7 @@ tale('birds', 7, 'Once Round: Six Letters', 'elsbeth', {
   cheers: 'She crossed it out. She put, "Don\'t send anybody." And it never got here. So I did.',
   goals: [{ t: 'use', thing: 'fallen_bird', count: 6, label: 'Letters found on the way to Larkwell', area: 'crossways' }], pay: { gear: { slot: 'ring', ilvl: 8, rarity: 'uncommon' } },
 });
-tale('spinners', 7, 'Eight Legs Too Many', 'elsbeth', {
+tale('spinners', 8, 'Eight Legs Too Many', 'elsbeth', {
   after: ['warden'],
   text: 'I know every spider in this wood. I don\'t know these. They hung my forester up alive.\n\nKill ten.',
   calls: 'They spit to slow you! Break the spit, and they have to come to you!',
@@ -456,7 +456,7 @@ tale('code', 7, 'Long, Short, Short, Long', 'quillon', {
   cheers: 'I haven\'t had anybody to play against since I lost the other tower.',
   goals: [{ t: 'collect', from: ['levyman', 'levy_bow'], chance: 0.5, count: 4, label: 'Leaves of the signal book', area: 'tithepost' }], pay: { goods: { might: 2, potion: 2 } },
 });
-tale('grole', 8, 'Good Eyes', 'vane', {
+tale('grole', 9, 'Good Eyes', 'vane', {
   weight: 1.5, hard: true, after: ['signal'],
   text: 'There\'s a big fellow up on that hill, with a lantern he doesn\'t need.\n\nI\'d send the lads. He knows how many that is.',
   calls: 'He\'ll be so busy counting you that he\'ll forget to do anything!',
@@ -474,7 +474,7 @@ tale('stolen', 9, 'Return to Sender', 'vane', {
   cheers: 'She\'ll want to know what happened to him.',
   goals: [{ t: 'use', thing: 'stolen_crate', count: 6, label: 'Crates recovered', area: 'wagonroad' }], pay: { goods: { potion: 3, might: 1 }, gear: { slot: 'ring', ilvl: 10, rarity: 'uncommon' } },
 });
-tale('deserter', 8, 'A Square Fire', 'vane', {
+tale('deserter', 9, 'A Square Fire', 'vane', {
   weight: 0.7, after: ['signal'], ender: 'luddock',
   text: 'There\'s a fire at Highfold. Small, square, and out at ten. That\'s a soldier\'s.\n\nI\'ve seen my lads looking at the rope.',
   calls: 'Up the castle road, then west over the moor! Be quicker than my lads!',
@@ -483,7 +483,7 @@ tale('deserter', 8, 'A Square Fire', 'vane', {
   cheers: 'Oh. You\'re not one of theirs.\n\nEleven days without the whistle. I\'ve slept like a baby.',
   goals: [{ t: 'talk', label: 'Find whoever is at Highfold' }],
 });
-tale('eggs', 8, 'Before They Hatch', 'luddock', {
+tale('eggs', 9, 'Before They Hatch', 'luddock', {
   after: ['deserter'],
   text: 'I thought they were barrels. I was a cooper.\n\nThey tick. There\'s seven. I\'d burn them, only then somebody sees the smoke, and it\'s me.',
   calls: 'Take a stick out of my fire! If one\'s open already, leave quickly!',
@@ -491,7 +491,7 @@ tale('eggs', 8, 'Before They Hatch', 'luddock', {
   done: 'Seven smokes. I heard them, too.\n\nI slept right in the middle of that.',
   goals: [{ t: 'use', thing: 'egg_sac', count: 7, label: 'Clutches burned', area: 'highfold' }], pay: { goods: { swift: 2, potion: 2 }, gear: { slot: 'feet', ilvl: 9, rarity: 'uncommon' } },
 });
-tale('levy', 8, 'Four-One-One', 'luddock', {
+tale('levy', 9, 'Four-One-One', 'luddock', {
   weight: 1.4, after: ['deserter', 'eggs'], ender: 'vane',
   text: 'I never did any harm. That\'s not true. When they empty a house, somebody\'s got to hold the lamp.\n\nI know where the wagons go.',
   calls: 'Would you go in front? I\'m used to there being somebody in front.',
@@ -548,7 +548,7 @@ tale('barrows', 9, 'Once Round: The Barrowfield', 'vane', {
   cheers: 'Leave? There are forty rows, and I\'m the last who knows the names.\n\nStand with your back to the fire a while, and tell me what\'s behind me.',
   goals: [{ t: 'talk', label: 'Find Brother Cassian at the Barrowfield' }],
 });
-tale('bones', 9, 'Lie Down Again', 'cassian', {
+tale('bones', 10, 'Lie Down Again', 'cassian', {
   after: ['barrows'], weight: 1.2,
   text: 'They lie down when I say the words. An hour later they\'re up again. Something calls them.\n\nLay five down, and then listen.',
   calls: 'If you can, be kind. They still flinch.',
@@ -568,7 +568,7 @@ tale('bones', 9, 'Lie Down Again', 'cassian', {
   },
   pay: { gear: { slot: 'head', ilvl: 10, rarity: 'uncommon' } },
 });
-tale('words', 9, 'The Words', 'cassian', {
+tale('words', 10, 'The Words', 'cassian', {
   after: ['barrows'],
   text: 'Some fell outside the rows. Somebody put a stone on them and went home.\n\nSay it so they\'ll believe it. "Rest. The harvest is in."',
   calls: 'It wasn\'t. It rotted in the fields. Say it anyway.',
@@ -612,7 +612,7 @@ tale('road', 10, 'The Dawnhold Road', 'alda', {
   cheers: 'I drive back as well! I\'ve not had much call for it!',
   goals: [{ t: 'talk', label: 'Find Carter Bram on the Dawnhold Road' }], pay: { goods: { stew: 4, potion: 2 } },
 });
-tale('nineteen', 9, 'Nineteen Kitchens', 'dunn', {
+tale('nineteen', 10, 'Nineteen Kitchens', 'dunn', {
   minLevel: 9, after: ['receipts'], ender: 'hollowdown:garrod',
   text: 'The same nineteen kitchens, again.\n\nIn Hollowdown there\'s a woman by the milestone who writes down whatever comes by. Take her the list.',
   calls: 'Nineteen men, grey with stone! You can\'t hide a quarryman! They sing!',
