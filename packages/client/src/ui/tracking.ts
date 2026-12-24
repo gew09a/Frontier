@@ -1,8 +1,8 @@
-import { countryOf, leavesHome, nodeAt, PEOPLE, TALES, zoneOfTale, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { countryOf, leavesHome, nodeAt, PEOPLE, regionAt, TALES, zoneOfTale, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
-import { isOverMyHead, nearestGoal, nextAfter, openPage, wantedBy } from './logic/tales.ts';
+import { isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
 import type { Ui } from './ui.ts';
 
@@ -56,6 +56,9 @@ const taleTask = (t: WireTale): Task[] => { const d = TALES[t.id]; return d ? [{
 /** The way to whoever has the next page: an errand that nobody has given me, so that the arrow does not stop where the work does. */
 const pageTask = (d: TaleDef): Task => { const who = PEOPLE[d.giver], id = `next:${d.id}` as TaleDef['id']; return { kind: 'tale', asks: true, id, name: d.name, ready: true, foes: NONE, things: NONE, t: { id, status: 'ready', parts: [0], goals: [{ x: who.x, z: who.z, r: 4 }] }, d: { ...d, id, ender: d.giver, goals: [{ t: 'talk', label: `See ${who.name}` }] } }; };
 
+/** Nobody asks for this either: the vale is done, and the coach stands there. */
+const COACH: TaleDef = { ...TALES['tale:road']!, id: 'tale:coach' as TaleDef['id'], name: 'The Coach to Hollowdown', giver: 'bram' };
+
 const browserStore = (): Storage | null => { try { return window.localStorage; } catch { return null; } };
 
 export function createTracking(ui: Ui): Tracking {
@@ -67,10 +70,19 @@ export function createTracking(ui: Ui): Tracking {
   let known = new Set<string>();
   const gaveUp = new Set<string>();
 
+  /** Who the arrow goes to when nobody has asked me for anything I could do: the next page, then whoever has something for me, and at the end of Briarvale the coach. */
+  const whoNext = (mine: readonly Task[]): TaleDef | null => {
+    const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
+    if (!me || (!vale && zone !== 'continent')) return null;
+    const page = vale ? openPage(tales, level) : null;
+    if (page || mine.some((x) => x.kind === 'tale' && !isOverMyHead(x, level))) return page;
+    return nextOffer(tales, level, c, vale ? null : regionAt(me.x, me.z), me.x, me.z) ?? (vale && tales.done.has('tale:road') ? COACH : null);
+  };
+
   const settle = () => {
     quests = state.quests; tales = state.tales; zone = state.zone; level = state.me?.level ?? 1;
     const q = quests.log.map(questTask), t = tales.log.flatMap(taleTask), all = [...q, ...t], here = (x: Task): boolean => (x.kind === 'quest' ? 'frontier' : zoneOfTale(x.d)) === zone || (x.kind === 'tale' && (zone === 'continent' || zone === 'briarvale') && leavesHome(x.d, x.ready, state.classId ?? 'warrior'));
-    const page = zone === 'briarvale' ? openPage(tales, level) : null, was = tasks.find((x) => x.kind === 'tale' && x.asks);
+    const page = whoNext(all.filter(here)), was = tasks.find((x) => x.kind === 'tale' && x.asks);
     tasks = [...all.filter(here), ...(page ? [was && was.id === `next:${page.id}` ? was : pageTask(page)] : [])];
     elsewhere = zone === 'sandbox' ? [] : all.filter((x) => !here(x));
     // Whoever just took a task wants to be shown the way.

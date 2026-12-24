@@ -1,7 +1,7 @@
 import {
   closedDungeon,
   coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, isPast, PEOPLE, PLACES, stageOf, talesOf, TALES,
-  type ClassId, type PersonId, type PlaceId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
+  type ClassId, type PersonId, type PlaceId, type RegionId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
 import type { Goal } from './quests.ts';
 
@@ -79,6 +79,21 @@ export function openPage(me: TaleLog, level: number): TaleDef | null {
   const on = open.filter((d) => d.page! > furthest);
   return on.find((d) => WORK.get(d.id)!.some((t) => !me.done.has(t.id) && !isPast(t, level))) ?? on[0] ?? open[0] ?? null;
 }
+/**
+ * With nothing left in my log that is for me: who in this country has something, the nearest of those whose work suits my level.
+ * The boards have work that never ends and are no reason to cross a country. `country`: null is Briarvale.
+ */
+export function nextOffer(me: TaleLog, level: number, c: ClassId, country: RegionId | null, x: number, z: number): TaleDef | null {
+  const has = (id: string): boolean => me.done.has(id); let best: TaleDef | null = null, least = Infinity;
+  for (const d of byCountry(country)) {
+    if (d.page || d.repeat || (d.classId && d.classId !== c) || d.minLevel > level || has(d.id) || me.log.some((t) => t.id === d.id) || isPast(d, level) || PEOPLE[d.giver].seen || !isNext(d, has, level) || closedDungeon(d)) continue;
+    const who = PEOPLE[d.giver], off = Math.abs(d.level - level), far = Math.hypot(who.x - x, who.z - z) + (off <= 1 ? 0 : off * 400);
+    if (far < least) { least = far; best = d; }
+  }
+  return best;
+}
+const countries = new Map<RegionId | null, readonly TaleDef[]>();
+const byCountry = (r: RegionId | null): readonly TaleDef[] => { let l = countries.get(r); if (!l) countries.set(r, l = Object.values(TALES).filter((t) => t.region === r)); return l; };
 /** Pages in the book of the bounds. */
 export const TALE_PAGES = Object.values(TALES).filter((d) => d.page).sort((a, b) => a.page! - b.page!);
 /** What each of them opens where it leads. */
