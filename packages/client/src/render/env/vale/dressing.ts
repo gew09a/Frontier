@@ -1,4 +1,4 @@
-import { VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
+import { LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
 import type { KitId } from '../kit/structures.ts';
 import { SHARE, SHARES, type ValeCover } from './land.ts';
 
@@ -16,6 +16,7 @@ function on(kind: KitId, x: number, z: number, across: number, look: number, s =
   const to = st.kind === 'cottage' && across === 0 ? (st.seed % 3 === 1 ? 1.4 : -1.3) : across;
   return { kind, x: st.x + c * to + n * out, z: st.z - n * to + c * out, yaw: st.yaw, s, look };
 }
+const E = Math.PI / 2;
 export const DRESSING: readonly Dressing[] = [
   // Two rows of four outside the north gate, laid by tired people: nothing is quite in line. And there are others.
   ...graves(-14, 56, 8, 0.12), ...graves(-124, 134, 3, 0.7), ...graves(151, 34, 2, 0.1), ...graves(56, -76, 5, 0.2), ...graves(-140, 97, 3, 0.5),
@@ -23,9 +24,16 @@ export const DRESSING: readonly Dressing[] = [
   on('boarded', -121, 141, 0, 0), on('boarded', 164, 10, 0, 1), on('boarded', -161, 44, 0, 0), on('boarded', 78, 129, 0, 1), on('hand_mark', -112, 178, 1.9, 2), on('hand_mark', -112.8, 128.4, 1.9, 0), on('hand_mark', 149, 62, 2.6, 2), on('hand_mark', -166, 94, 2.4, 1),
   // Northwatch keeps the shields of those who held the wall, in the order in which they did not.
   ...([[2, -79.6], [-4, -79.8], [-15, -82], [21, -79.6], [-24, -90], [32, -84]] as const).map(([x, z], i) => hung('shields', x, z, i % 3)), on('shields', -16, -95, 2.6, 1),
+  // Larkwell: lines across Gate Street and Cooper's Row, lanterns in the lime tree, signs and tubs along the fronts.
+  ...hang('bunting', [[0, -24.6, 0, 0], [0, -31.4, 0, 1], [-34.4, 0.2, Math.PI / 2, 1], [-27.2, 0.2, Math.PI / 2, 0]]), ...hang('washing', [[0, -37.4, 0, 0], [-39, 0.2, Math.PI / 2, 1]]), { kind: 'rosette', x: TOWN.x, z: TOWN.z, yaw: 0, s: 1 }, { kind: 'tree_lights', x: LIME.x, z: LIME.z, yaw: 0, s: 1 },
+  ...hang('shop_sign', [[-6.0, -20.9, E, 0], [-6.0, -30.2, E, 1], [6.0, -26.6, -E, 2], [6.0, -35.9, -E, 3], [-31, 5.95, Math.PI, 1], [-29.6, -5.35, 0, 2]]),
+  ...hang('planter', [[-5.6, -23.9, 0, 0], [-5.6, -27, 1, 1], [5.65, -30, 2, 2], [5.65, -24.2, 0, 0], [-5.6, -35.7, 0, 2], [5.65, -33, 0, 1], [-3.9, 23.6, 0, 0], [3.9, 23.6, 0, 1], [-36.6, 5.4, 0, 1]]),
+  ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0]]),
   // Beside the drowned spire, where its church is.
   { kind: 'drowned_nave', x: 224, z: 20, yaw: 0.38, s: 1.25, look: 0 },
 ];
+/** Offsets from the fountain. */
+function hang(kind: KitId, spots: readonly (readonly [dx: number, dz: number, yaw: number, look: number])[]): Dressing[] { return spots.map(([dx, dz, yaw, look]) => ({ kind, x: TOWN.x + dx, z: TOWN.z + dz, yaw, s: 1, look })); }
 /** Hung on the inside of a wall: the piece nearest to a point, on the side of that point. */
 function hung(kind: KitId, x: number, z: number, look: number, s = 1): Dressing {
   const st = VALE_STRUCTURES.filter((q) => q.kind === 'palisade').reduce((a, q) => (Math.hypot(q.x - x, q.z - z) < Math.hypot(a.x - x, a.z - z) ? q : a)), n = Math.sin(st.yaw), c = Math.cos(st.yaw), side = (x - st.x) * n + (z - st.z) * c > 0 ? 1 : -1;

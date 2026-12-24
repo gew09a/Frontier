@@ -1,6 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
 import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly } from '../../../materials/geo/index.ts';
-import { chimney, door, extrude, gableRoof, iron, plank, stone, timber, windowAt, type Detail } from '../carpentry.ts';
+import { chimney, door, extrude, gableRoof, hollow, iron, plank, stone, timber, windowAt, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
 import { bony, straw, wheel } from './street.ts';
@@ -12,12 +12,14 @@ const hide = (c: string): Paint => ({ c, v: 0.05, top: 0.1, surf: 'cloth' });
 const lying = (len: number, r: number, n: number): Poly => xf(loft([{ y: -len / 2, r }, { y: len / 2, r: r * 0.94 }], { n }), { r: [0, 0, Math.PI / 2] });
 
 /** The Brannocks' barn: a broken-backed roof in two pitches, doors that no longer meet, a hoist over the loft. */
-export function barn(_v: number, d: Detail): Prop {
+export function barn(_v: number, d: Detail, open = false): Prop {
   const red = '#5b3029', W = 9.6, D = 12.6, eave = 4.0, knee = 6.6, top = 8.8, out: Prop = [];
   const profile = [[-W / 2, -0.3], [W / 2, -0.3], [W / 2, eave], [W * 0.31, knee], [0, top], [-W * 0.31, knee], [-W / 2, eave]] as const;
   // extrude() runs along x; turned a quarter, the gable faces +z.
   const turn = (p: Poly): Poly => xf(p, { r: [0, Math.PI / 2, 0] });
-  out.push(part(turn(extrude(profile, -D / 2, D / 2)), { c: red, v: 0.05, top: 0.05, fade: [0, 2.4, 0.55], surf: 'timber' }), part(block(W + 0.2, 0.75, D + 0.2, { y0: -0.35 }), stone(0.6)));
+  // Walls of planks and nothing between them, for a barn one can walk into.
+  const gable = [[-W / 2, eave], [W / 2, eave], [W * 0.31, knee], [0, top], [-W * 0.31, knee]] as const;
+  out.push(part(open ? join(hollow(W, D, -0.3, eave, 0.22, [0, 3.5, 3.35]), turn(extrude(gable, -D / 2, -D / 2 + 0.22)), turn(extrude(gable, D / 2 - 0.22, D / 2))) : turn(extrude(profile, -D / 2, D / 2)), { c: red, v: 0.05, top: 0.05, fade: [0, 2.4, 0.55], surf: 'timber' }), part(open ? hollow(W + 0.2, D + 0.2, -0.35, 0.4, 0.34, [0, 3.5, 1]) : block(W + 0.2, 0.75, D + 0.2, { y0: -0.35 }), stone(0.6)));
   // Roof planes: laid over in strips, and sagging between the frames.
   const strips = d ? 1 : 7, planes: Poly[] = [];
   for (const s of [-1, 1]) for (const [z0, y0, z1, y1] of [[W / 2 + 0.42, eave - 0.42, W * 0.31, knee], [W * 0.31 + 0.12, knee - 0.02, 0, top]] as const) for (let k = 0; k < strips; k++) {
@@ -28,7 +30,9 @@ export function barn(_v: number, d: Detail): Prop {
   out.push(part(turn(sag(join(...planes))), { c: (f) => (f.ny < 0 ? PAL.leatherDark : '#4d463c'), v: 0.06, top: 0.14, surf: 'slate' }));
   // Doors, one of them off its upper hinge; the loft stands open over them.
   const boards = '#4a3a2c', cream = '#8a806a';
-  out.push(part(xf(block(1.75, 3.1, 0.16, { y0: 0 }), { p: [-0.92, 0.25, D / 2 + 0.1] }), { c: boards, v: 0.06, surf: 'timber' }), part(xf(block(1.75, 3.1, 0.16, { y0: 0 }), { p: [1.35, 0.2, D / 2 + 0.42], r: [0, -0.42, -0.03] }), { c: boards, v: 0.06, surf: 'timber' }), part(xf(block(3.4, 3.0, 0.1, { y0: 0 }), { p: [0.05, 0.25, D / 2 + 0.02] }), { c: '#15110f', v: 0.02, surf: 'none' }));
+  const leaves: readonly (readonly [x: number, y: number, z: number, turn: number])[] = open ? [[-2.55, 0.25, D / 2 + 0.55, 0.6], [2.5, 0.2, D / 2 + 0.7, -0.95]] : [[-0.92, 0.25, D / 2 + 0.1, 0], [1.35, 0.2, D / 2 + 0.42, -0.42]];
+  for (const [x, y, z, a] of leaves) out.push(part(xf(block(1.75, 3.1, 0.16, { y0: 0 }), { p: [x, y, z], r: [0, a, a ? -0.03 : 0] }), { c: boards, v: 0.06, surf: 'timber' }));
+  if (!open) out.push(part(xf(block(3.4, 3.0, 0.1, { y0: 0 }), { p: [0.05, 0.25, D / 2 + 0.02] }), { c: '#15110f', v: 0.02, surf: 'none' }));
   out.push(part(xf(block(1.5, 1.5, 0.12), { p: [0, 5.9, D / 2 + 0.03] }), { c: '#1a1512', surf: 'none' }), part(join(xf(block(0.22, 0.24, 2.0), { p: [0, 7.5, D / 2 + 0.6] }), xf(block(0.16, 0.9, 0.16), { p: [0, 7.2, D / 2 + 0.4], r: [0.8, 0, 0] })), timber));
   const frame: Poly[] = [];
   for (const s of [-1, 1]) frame.push(xf(block(0.24, 3.4, 0.2, { y0: 0 }), { p: [s * 1.95, 0.2, D / 2 + 0.06] }), xf(block(0.2, 1.7, 0.16), { p: [s * 0.86, 5.9, D / 2 + 0.06] }), xf(block(0.24, eave, 0.24, { y0: 0 }), { p: [s * (W / 2 - 0.1), 0.2, D / 2 + 0.02] }));
@@ -36,7 +40,7 @@ export function barn(_v: number, d: Detail): Prop {
   if (!d) for (const s of [-1, 1]) for (const z of [-4, 0, 4]) frame.push(xf(block(0.16, eave, 0.2, { y0: 0 }), { p: [s * (W / 2 + 0.02), 0.1, z] }));
   out.push(part(join(...frame), { c: cream, v: 0.1, top: 0.1, surf: 'timber' }));
   if (d) return out;
-  out.push(part(join(...[-0.92, 1.35].map((x, i) => xf(join(xf(block(0.16, 3.3, 0.06), { r: [0, 0, 0.52] }), xf(block(1.6, 0.18, 0.06), { p: [0, 1.35, 0] }), xf(block(1.6, 0.18, 0.06), { p: [0, -1.35, 0] })), { p: [x, 1.8, D / 2 + (i ? 0.52 : 0.2)], r: [0, i ? -0.42 : 0, 0] }))), { c: cream, v: 0.1, surf: 'timber' }));
+  out.push(part(join(...leaves.map(([x, , z, a]) => xf(join(xf(block(0.16, 3.3, 0.06), { r: [0, 0, 0.52] }), xf(block(1.6, 0.18, 0.06), { p: [0, 1.35, 0] }), xf(block(1.6, 0.18, 0.06), { p: [0, -1.35, 0] })), { p: [x + Math.sin(a) * 0.11, 1.8, z + Math.cos(a) * 0.11], r: [0, a, 0] }))), { c: cream, v: 0.1, surf: 'timber' }));
   // Hay hanging out of the loft, a ladder, a wheel that waits for its cart.
   const r = mulberry32(3);
   out.push(part(join(xf(rock(r, 0.7, { detail: 1, cuts: 0, rough: 0.2, squash: [1, 0.55, 0.5] }), { p: [0.1, 5.4, D / 2 + 0.05] }), xf(rock(r, 0.6, { detail: 1, cuts: 0, rough: 0.2, squash: [1.2, 0.5, 0.9] }), { p: [2.9, 0.15, D / 2 + 0.6] })), straw), part(xf(wheel(0.62, 0.1), { p: [-3.3, 0.6, D / 2 + 0.35], r: [0, Math.PI / 2, 0.25] }), timber));

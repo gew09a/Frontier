@@ -17,6 +17,9 @@ import { bones, burrowHut, candleCluster, cliff, cocoon, mineEntrance, oreCart, 
 import { angelStatue, banditTent, barricade, brokenTower, castleGate, castleTower, castleWall, crypt, freshGrave, gibbet, gravestone, ironFence, lootPile, throneRuin, thornWall } from './vale/ruin.ts';
 import { drownedNave, drownedSpire, facelessLord, shields, strawKing, thornArch, watchBeacon } from './vale/wonders.ts';
 import { archeryButt, barrels, cart, crates, flowerBed, hedge, lampPost, noticeBoard, signpost, trainingDummy, weaponRack } from './vale/street.ts';
+import { bunting, ivy, planter, rosette, shopSign, tavernTable, treeLights, treeRing, washing } from './vale/festive.ts';
+import { mill, millRoom } from './vale/mill.ts';
+import { barnRoom, cottageRoom, innRoom } from './vale/rooms.ts';
 import { armory, fountain, inn, mageTower, store } from './vale/town.ts';
 import { cityKit, type CityKitId } from './city/index.ts';
 import type { Harm } from './wreck.ts';
@@ -37,7 +40,8 @@ export interface KitEntry {
 }
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
-export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | CityKitId;
+export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | CityKitId;
+export type OpenKitId = /** Hung up, never in anybody's way. */ 'bunting' | 'washing' | 'tree_lights' | 'shop_sign' | 'ivy' | 'planter' | 'rosette' | 'cottage_open' | 'cottage_room' | 'inn_open' | 'inn_room' | 'barn_open' | 'barn_room' | 'mill' | 'mill_room';
 /** What a Metropolis builds where a City would build something plainer. Same footprints. */
 const METRO: Readonly<Partial<Record<StructureKind, KitId>>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', townhouse: 'metro_house', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel' };
 
@@ -47,7 +51,7 @@ const smoke = (x: number, y: number, z: number, size = 0.62, soot = 0.12): Plume
 
 const VALE_KIT: Readonly<Record<ValeStructureKind, KitEntry>> = {
   straw_king: one(strawKing), drowned_spire: one(drownedSpire), faceless_lord: one(facelessLord), watch_beacon: one(watchBeacon, smoke(0, 14.2, 0, 1.5, 0.5)), thorn_arch: many(2, thornArch),
-  inn: one(inn, smoke(4.6, 10.2, -2.05, 0.6, 0.3)), store: one(store, smoke(-3.1, 8.2, -1.3, 0.5, 0.25)), armory: one(armory, smoke(-2.6, 7.3, -1.4, 0.6, 0.7)), mage_tower: one(mageTower), fountain: one(fountain),
+  tavern_table: many(2, tavernTable), tree_ring: one(treeRing), inn: one(inn, smoke(4.6, 10.2, -2.05, 0.6, 0.3)), store: one(store, smoke(-3.1, 8.2, -1.3, 0.5, 0.25)), armory: one(armory, smoke(-2.6, 7.3, -1.4, 0.6, 0.7)), mage_tower: one(mageTower), fountain: one(fountain),
   training_dummy: one(trainingDummy), gibbet: one(gibbet), archery_butt: one(archeryButt), weapon_rack: one(weaponRack), notice_board: one(noticeBoard), lamp_post: one(lampPost), signpost: many(3, signpost),
   cart: many(2, cart), barrels: many(2, barrels), crates: many(2, crates), flower_bed: many(3, flowerBed), hedge: many(2, hedge),
   barn: one(barn), haystack: many(2, haystack), fence: many(3, railFence), scarecrow: one(scarecrow), lodge: one(lodge, smoke(2.4, 6.7, -1.5, 0.6, 0.3)), pelt_rack: many(2, peltRack), log_pile: one(logPile), dock: one(dock), rowboat: many(2, rowboat), fish_rack: one(fishRack),
@@ -56,13 +60,21 @@ const VALE_KIT: Readonly<Record<ValeStructureKind, KitEntry>> = {
   bandit_tent: many(3, banditTent), barricade: many(2, barricade), broken_tower: one(brokenTower), loot_pile: many(2, lootPile),
   crypt: one(crypt), gravestone: many(4, gravestone), iron_fence: many(2, ironFence), angel_statue: many(2, angelStatue), castle_wall: many(3, castleWall), castle_tower: many(3, castleTower), castle_gate: one(castleGate), throne_ruin: one(throneRuin), thorn_wall: many(3, thornWall),
 };
+/** Rooms have their origin a metre to the left of their house's: what opens a house is not to open its room (seeThrough.ts goes by the origin). */
+export const ASIDE = 1;
+const aside = (p: Prop): Prop => p.map((q) => part(xf(q.poly, { p: [ASIDE, 0, 0] }), q.paint));
+const OPEN_KIT: Readonly<Record<OpenKitId, KitEntry>> = {
+  cottage_open: many(3, (v, d) => cottage(v, d, true), (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), cottage_room: many(3, (v, d) => aside(cottageRoom(v, d))), inn_open: one((v, d) => inn(v, d, true), smoke(4.6, 10.2, -2.05, 0.6, 0.3)), inn_room: one((v, d) => aside(innRoom(v, d))),
+  bunting: many(2, bunting), washing: many(2, washing), tree_lights: one(treeLights), shop_sign: many(4, shopSign), ivy: many(2, ivy), planter: many(3, planter), rosette: one(rosette),
+  barn_open: one((v, d) => barn(v, d, true)), barn_room: one((v, d) => aside(barnRoom(v, d))), mill: one(mill), mill_room: one((v, d) => aside(millRoom(v, d))),
+};
 /** Undergrowth: hazel, dogwood in autumn, juniper, heather, and thorns that have seen better years. */
 const BUSHES: readonly Leaves[] = [BEECH, RUSSET, HEMLOCK, ['#4c3a47', '#725868', '#93788a'], SICKLY];
 
 const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   // What grows on the continent, and the small things that lie about there.
   ...GROWTH_KIT, ...DRESS_KIT, ...PLACE_KIT, ...HOST_KIT, ...FIND_KIT,
-  ...VALE_KIT, fresh_grave: many(3, freshGrave), boarded: many(2, boarded), hand_mark: many(3, handMark), shields: many(3, shields), drowned_nave: one(drownedNave),
+  ...VALE_KIT, ...OPEN_KIT, fresh_grave: many(3, freshGrave), boarded: many(2, boarded), hand_mark: many(3, handMark), shields: many(3, shields), drowned_nave: one(drownedNave),
   waystone: one(waystone), campfire: one(campfire, smoke(0, 1.5, 0, 0.13, 0.2)), tent: many(3, campTent),
   cottage: many(3, cottage, (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), longhouse: many(2, longhouse, () => smoke(2.2, 7.3, 0, 0.6)), storehouse: one(storehouse),
   well: one(well), field: many(2, field), windmill: one(windmill), smithy: one(smithy, smoke(1.7, 6.9, -0.9, 0.75, 0.75)), market: many(3, market), chapel: one(chapel),
@@ -87,7 +99,7 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
 export const KIT: Readonly<Record<KitId, KitEntry>> = { ...BASE, ...cityKit(BASE) };
 
 /** Kinds that never stand on the old frontier. */
-const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[])]);
+const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), ...(Object.keys(OPEN_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[])]);
 /** Everything the frontier may need, wrecks aside. Briarvale names its own kinds. */
 export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(BASE) as KitId[]).filter((k) => !VALE_ONLY.has(k) && !isGrowth(k));
 

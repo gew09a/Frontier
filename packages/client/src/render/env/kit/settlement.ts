@@ -8,11 +8,11 @@ import { part, type Prop } from './prop.ts';
 
 const ROOFS = ['#583a37', '#33474b', '#583f30'] as const;
 
-export function cottage(v: number, d: Detail): Prop {
+export function cottage(v: number, d: Detail, open = false): Prop {
   const roof = v === 1 ? ({ kind: 'shingle', color: '#583f30' } as const) : ({ kind: 'thatch', color: THATCH } as const);
   const out = house({
     w: 6, d: 5, wall: 2.75, rise: v === 2 ? 2.55 : 2.25, roof: { ...roof, over: 0.6, ends: 0.55 }, plaster: v === 2 ? PLASTER_WARM : PLASTER, shutter: [PAL.teal, PAL.crimson, PAL.moss][v]!,
-    doorX: v === 1 ? 1.4 : -1.3, windows: v === 1 ? [[-1.4, 1.75]] : [[1.35, 1.75]], side: [[0, 1.75]], chimney: [v === 1 ? -2.1 : 2.1, -0.9, 5.4],
+    doorX: v === 1 ? 1.4 : -1.3, windows: v === 1 ? [[-1.4, 1.75]] : [[1.35, 1.75]], side: [[0, 1.75]], chimney: [v === 1 ? -2.1 : 2.1, -0.9, 5.4], open,
   }, d);
   if (!d) {
     // Lean-to woodpile, flower box: signs of someone living here.

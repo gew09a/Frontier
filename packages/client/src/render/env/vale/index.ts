@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { TOWN, VALE_STRUCTURES, mulberry32, valeHeight, valeScatter, type StructureKind, type ZoneDef } from '@frontier/shared';
+import { TOWN, VALE_STRUCTURES, mulberry32, onFloor, roomOf, valeHeight, valeScatter, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { viewFocus, worldUniforms } from '../../materials/index.ts';
-import { kitSteps, worldBatchSteps } from '../frontier/batch.ts';
+import { kitSteps, worldBatchSteps, type Item } from '../frontier/batch.ts';
 import { groundMeshSteps } from '../frontier/groundMesh.ts';
 import { createPuffs } from '../frontier/puffs.ts';
-import { KIT, structureScale, type KitId } from '../kit/structures.ts';
+import { ASIDE, KIT, structureScale, type KitId } from '../kit/structures.ts';
 import { createLightRig } from '../lights.ts';
 import { dist } from '../noise.ts';
 import { createSky } from '../sky.ts';
@@ -33,8 +33,12 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 
 export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][] }
 
+/** Houses one can walk into: what is drawn for them, and what is in them. */
+const OPEN: Readonly<Partial<Record<StructureKind, readonly [shell: KitId, room: KitId]>>> = { cottage: ['cottage_open', 'cottage_room'], inn: ['inn_open', 'inn_room'], barn: ['barn_open', 'barn_room'], windmill: ['mill', 'mill_room'] };
+/** What stands for a structure here. */
+export const drawnAs = (s: Structure): KitId => (roomOf(s) ? OPEN[s.kind]![0] : s.kind);
 /** Everything Briarvale is built from, and nothing the frontier needs besides. */
-export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.map((s) => s.kind), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
+export const valeKinds = (): KitId[] => [...new Set<KitId>([...VALE_STRUCTURES.flatMap((s) => (roomOf(s) ? OPEN[s.kind]! : [s.kind])), ...valeScatter().map((p) => p.kind), ...DRESSING.map((q) => q.kind), ...LITTER_KINDS, 'bush'])];
 
 /** Briarvale, where every character begins. Built once, in pieces; nothing in it is ever rebuilt. */
 export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
@@ -52,15 +56,17 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const hills = yield* from(0.82, 0.92, hillSteps());
   const low = bushes(cover), about = litter(cover);
   yield 0.925;
-  const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length + trees.length + DRESSING.length + low.length + about.length, kinds));
+  const batch = yield* from(0.925, 0.95, worldBatchSteps(VALE_STRUCTURES.length * 2 + trees.length + DRESSING.length + low.length + about.length, kinds));
   yield 0.95;
 
+  const houses: { s: Structure; room: Room; shell: Item; y: number }[] = [];
   const scale = { x: 1, y: 1, z: 1 }, share = new Float32Array(SHARES);
   for (const s of VALE_STRUCTURES) {
     structureScale(s, scale);
     // On a slope a building stands on the lowest ground under it, so that nothing hangs in the air.
     const y = valeHeight(s.x, s.z), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
-    batch.add(s.kind, s.seed % KIT[s.kind].variants, s.x, y, s.z, s.yaw, scale.x, scale.y, scale.z, lod, hide);
+    const kind = drawnAs(s), look = s.seed % KIT[kind].variants, shell = batch.add(kind, look, s.x, y, s.z, s.yaw, scale.x, scale.y, scale.z, lod, hide), room = roomOf(s);
+    if (room) { batch.add(OPEN[s.kind]![1], look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 30, 44); houses.push({ s, room, shell, y }); }
   }
   DRESSING.forEach((q, i) => { batch.add(q.kind, (q.look ?? i) % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z), q.z, q.yaw, q.s, q.s, q.s, 40, 140); });
   for (const q of about) batch.add(q.kind, q.look! % KIT[q.kind].variants, q.x, valeHeight(q.x, q.z) - 0.04, q.z, q.yaw, q.s, q.s, q.s, 24, 78);
@@ -85,7 +91,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
 
   const mood: EnvironmentView['mood'] = { sky: new THREE.Color('#8a969a'), fog: new THREE.Color('#8f9893'), fogNear: 26, fogFar: 330, exposure: 1 };
   const weather = createValeMood(sky, lights, mood, water.sky);
-  let lastX = Infinity, lastZ = Infinity, plain = false;
+  let lastX = Infinity, lastZ = Infinity, plain = false, home: (typeof houses)[number] | null = null, stood = 0;
 
   return {
     object, mood,
@@ -93,8 +99,13 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     kitStats: () => batch.stats(),
     // Without real shadows the ground carries painted ones, and everything is a shade darker: light without shadow bleaches.
     setDetail(level) { plain = level === 0; DIM.value = plain ? 0.62 : 0; mood.exposure = plain ? 0.88 : 1; },
+    // Under somebody's roof the camera stays in the room if it can. Outside there is no ceiling.
+    ceiling: (x, z) => (home === null ? Infinity : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),
     update(dt, timeSec, focus) {
       const { x, z } = focus;
+      // Whoever goes in takes the roof off for himself: the house gives way to its room, and comes back behind him.
+      if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { home.shell.hide = stood; home = null; lastX = Infinity; }
+      if (home === null) for (const h of houses) if (Math.abs(h.s.x - x) < 8 && Math.abs(h.s.z - z) < 8 && onFloor(h.s, h.room, x, z, -0.35)) { home = h; stood = h.shell.hide; h.shell.hide = -1; lastX = Infinity; break; }
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.7 + 0.4 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
       worldUniforms.uFogLift.value = 0.8;

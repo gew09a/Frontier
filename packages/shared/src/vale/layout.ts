@@ -5,11 +5,13 @@ import type { Collider } from '../world.ts';
 import { VALE_OPEN, VALE_PLANTED, VALE_STRUCTURES } from './built.ts';
 import { valeGround, type ValeGround } from './ground.ts';
 import { valeSlope } from './relief.ts';
+import { roomColliders, roomOf } from './rooms.ts';
 import { openViews } from './views.ts';
 import { AREAS, DEEP, LAKE, QUARRY, VALE_BOUNDS, VALE_ROADS, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
 /** What grows in Briarvale between the things people have put there (built.ts), and what one bumps into. */
-export { HUSBANDS, VALE_STRUCTURES } from './built.ts';
+export { HUSBANDS, LIME, VALE_STRUCTURES } from './built.ts';
+export { onFloor, roomOf, within, type Room } from './rooms.ts';
 
 // ── Trees and rocks ─────────────────────────────────────────────────────────────
 
@@ -77,6 +79,8 @@ export function valeScatter(): readonly ScatterProp[] {
     // Young trees carry their leaves where the camera flies. They only grow where nobody fights: on slopes, and along the edge of the world.
     const steep = valeSlope(x, z);
     if ((kind === 'tree' || kind === 'pine') && steep < 0.55 && Math.min(x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z) > 30) continue;
+    // A castle has the sky behind it, not a wood.
+    if (z < -284 && Math.abs(x + 36) < 78 && !LOW.has(kind) && kind !== 'snag' && kind !== 'deadtree') continue;
     // Nor does anything whose branches begin at a rider's height hang over a road: the lens would sit in it.
     if (way < 6.5 && HANGING.has(kind)) continue;
     if (crowded(x, z, YOUNG.has(kind), 6.2 + 6.4 * hall) || VALE_OPEN.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + girth(kind).r + 1.2) || steep > (LOW.has(kind) ? 0.62 : 1)) continue;
@@ -104,7 +108,7 @@ function deepWater(): Collider[] {
 
 let colliders: Collider[] | null = null;
 export const valeColliders = (): Collider[] => (colliders ??= [
-  ...valeScatter().map((p): Collider => ({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind })), ...structureColliders(VALE_STRUCTURES), ...deepWater(),
+  ...valeScatter().map((p): Collider => ({ k: 'circle', x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind })), ...structureColliders(VALE_STRUCTURES.filter((s) => !roomOf(s))), ...VALE_STRUCTURES.flatMap((s) => { const r = roomOf(s); return r ? roomColliders(s, r) : []; }), ...deepWater(),
 ]);
 
 /** Middle of an area, for whoever wants to put something there. */

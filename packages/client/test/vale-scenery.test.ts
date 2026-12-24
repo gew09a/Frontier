@@ -9,7 +9,7 @@ import { kitSteps } from '../src/render/env/frontier/batch.ts';
 import { groundMeshSteps } from '../src/render/env/frontier/groundMesh.ts';
 import { propGeometry } from '../src/render/env/kit/prop.ts';
 import { FRONTIER_KINDS, KIT, structureScale, type KitId } from '../src/render/env/kit/structures.ts';
-import { valeKinds, valeSteps, type ValeEnvironment } from '../src/render/env/vale/index.ts';
+import { drawnAs, valeKinds, valeSteps, type ValeEnvironment } from '../src/render/env/vale/index.ts';
 import { landSteps } from '../src/render/env/vale/land.ts';
 import { MOOD_COUNT, moodShares } from '../src/render/env/vale/mood.ts';
 import { SHEET, waterGeometry } from '../src/render/env/vale/water.ts';
@@ -84,8 +84,8 @@ describe('the building kit', () => {
     const vale = valeKinds(), built = [...finish(kitSteps(['fence', 'oak'])).keys()];
     expect(new Set(built.map((k) => k.split(':')[0]))).toEqual(new Set(['fence', 'oak']));
     for (const k of ['cinder_citadel', 'dark_keep', 'metro_wall', 'grand_spire'] as const) { expect(vale).not.toContain(k); expect(FRONTIER_KINDS).toContain(k); }
-    for (const k of ['inn', 'mage_tower', 'castle_wall', 'webtree'] as const) { expect(vale).toContain(k); expect(FRONTIER_KINDS as readonly KitId[]).not.toContain(k); }
-    for (const s of VALE_STRUCTURES) expect(vale).toContain(s.kind);
+    for (const k of ['inn_open', 'mage_tower', 'castle_wall', 'webtree'] as const) { expect(vale).toContain(k); expect(FRONTIER_KINDS as readonly KitId[]).not.toContain(k); }
+    for (const s of VALE_STRUCTURES) expect(vale).toContain(drawnAs(s));
     for (const p of valeScatter()) expect(vale).toContain(p.kind);
   });
 
