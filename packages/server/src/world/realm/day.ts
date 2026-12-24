@@ -20,7 +20,8 @@ interface Folk extends Walker { who: HubPerson; home: Errand | null }
 interface Town extends Voices {
   hub: HubPlan; region: RegionId; streets: Streets; errands: readonly Errand[]; homes: readonly Errand[]; who: readonly HubPerson[]; lines: Lines;
   folk: Map<number, Folk>; /** Behind their doors until morning, by key. */ asleep: Set<string>;
-  /** Places nobody has found a way to. */ lost: Set<Errand>;
+  /** Places there is no way to from the middle of the town. */ lost: Set<Errand>;
+  /** A spot that belongs to most of the town: whatever has a way to it has a way to everywhere. Null: not found yet. */ heart: { x: number; z: number } | null; /** Which of them is being tried. */ trying: number;
   /** Those that have been moved off whatever stands there. */ clear: Set<Errand>;
   /** Which way is being learned just now. */ learning: number;
 }
@@ -45,7 +46,7 @@ function townOf(zone: Zone, h: { id: string; region: RegionId; hub: HubPlan }): 
   if (!t) {
     const { x, z } = h.hub.square, errands = hubErrands(h.hub).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
     t = {
-      ...newVoices(), hub: h.hub, region: h.region, errands, homes: errands.filter((q) => q.home), who: hubFolk(h.id, h.region, h.hub), folk: new Map(), asleep: new Set(), lost: new Set(), clear: new Set(), learning: 0,
+      ...newVoices(), hub: h.hub, region: h.region, errands, homes: errands.filter((q) => q.home), who: hubFolk(h.id, h.region, h.hub), folk: new Map(), asleep: new Set(), lost: new Set(), clear: new Set(), heart: null, trying: 0, learning: 0,
       streets: createStreets(Math.round(x), Math.round(z), Math.ceil(h.hub.r) + 8, (px, pz) => isClear(zone.collision, px, pz, BODY)),
       lines: { greetings: [...ROAD_GREETINGS, ...(COUNTRY_GREETINGS[h.region] ?? []), ...(COUNTRY_GREETINGS[h.region] ?? [])], talk: ROAD_TALK, noticed: ROAD_NOTICED, gossip: [] },
     };
@@ -107,12 +108,7 @@ function live(zone: Zone, t: Town): void {
   // They get to know their town one way after the other. Until somebody knows the way he stays where he is.
   // First the trees have to stand: to ask for a square in a cell nobody has planted yet plants all of it, and that takes a tick of its own.
   if (t.learning < t.errands.length && (zone.land?.warm(t.hub.square.x, t.hub.square.z, t.hub.r + 10, zone.tick % 10 === 0 ? 1 : 0) ?? 0) === 0) {
-    for (const end = performance.now() + STUDY_MS; t.learning < t.errands.length && performance.now() < end;) {
-      const q = t.errands[t.learning]!;
-      // The plan says where the door is, the ground what stands in front of it.
-      if (!t.clear.has(q)) { const at = resolveCollisions(zone.collision, q.x, q.z, 0.5); q.x = at.x; q.z = at.z; t.clear.add(q); }
-      if (t.streets.study(q.x, q.z, SQUARES)) t.learning++;
-    }
+    for (const end = performance.now() + STUDY_MS; t.learning < t.errands.length && performance.now() < end;) if (t.heart) learn(zone, t, t.heart); else findHeart(t);
   }
   if (!night && t.asleep.size > 0 && zone.tick % DOOR_TICKS === 0) {
     let n = 0; for (const key of t.asleep) { t.asleep.delete(key); if (++n >= DOORS) break; }
@@ -125,6 +121,24 @@ function live(zone: Zone, t: Town): void {
   if (zone.tick % 10 !== 0) return;
   meet(zone.now, [...t.folk.values()]);
   speak(zone, t, t.lines, zone.rng, about);
+}
+
+/** Where the waystone stands, where the dead wake up, before the first doors: one of them is on the square, and not in a corner of it. */
+function findHeart(t: Town): void {
+  const { stone, wake, square, doors } = t.hub, tries = [wake, { x: stone.x + Math.sin(stone.yaw) * 2, z: stone.z + Math.cos(stone.yaw) * 2 }, square, ...[...doors.values()].slice(0, 5)], q = tries[t.trying];
+  if (q) { if (t.streets.study(q.x, q.z, SQUARES)) t.trying++; return; }
+  t.heart = tries.reduce((a, b) => (t.streets.size(b.x, b.z) > t.streets.size(a.x, a.z) ? b : a));
+}
+/** One place more they know the way to. The plan says where the door is, the ground what stands in front of it, and whoever lies behind a garden wall is moved before it. */
+function learn(zone: Zone, t: Town, heart: { x: number; z: number }): void {
+  const q = t.errands[t.learning]!;
+  if (!t.clear.has(q)) {
+    const at = resolveCollisions(zone.collision, q.x, q.z, 0.5), out = t.streets.exit(at.x, at.z, heart.x, heart.z, 4);
+    q.x = out?.x ?? at.x; q.z = out?.z ?? at.z; t.clear.add(q);
+    // Nothing near it belongs to the town either.
+    if (!t.streets.next(q.x, q.z, heart.x, heart.z)) { t.lost.add(q); t.learning++; return; }
+  }
+  if (t.streets.study(q.x, q.z, SQUARES)) t.learning++;
 }
 
 function walk(zone: Zone, t: Town, w: Folk, night: boolean): void {
@@ -145,8 +159,11 @@ function walk(zone: Zone, t: Town, w: Folk, night: boolean): void {
   const how = stride(zone, w, t.streets);
   if (how === 'on') return;
   e.spd = 0; w.to = null; w.via = [];
-  if (how === 'stuck') { if (w.at) t.lost.add(w.at); w.at = null; w.until = zone.now + 500; return; }
+  // His own trouble, and nobody else's: the place stays on the list.
+  if (how === 'stuck') { w.at = null; w.until = zone.now + 2500; return; }
   // The door is shut behind him until morning.
   if (bed && w.at === bed) { t.asleep.add(w.who.key); t.folk.delete(e.id); removeEntity(zone, e.id); return; }
   w.until = zone.now + 9000 + zone.rng() * 18_000;
 }
+/** For tests and measuring. */
+export const townForTests = (zone: Zone, id: string): Town | undefined => towns.get(zone)?.get(id);

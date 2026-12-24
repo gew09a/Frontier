@@ -17,7 +17,7 @@ export interface Walker {
 }
 export const newWalker = (e: NpcEntity, pace: number, until = 0): Walker => ({ e, pace, to: null, via: [], at: null, until, best: Infinity, bestAt: 0, met: 0 });
 
-const STUCK_MS = 7500;
+const STUCK_MS = 7500, SQUEEZE_M = 7;
 /** Two who pass each other this close stop for so long, and not again for a while. */
 const MEETS_M = 2.1, MEETS_MS = 5200, MEETS_AGAIN_MS = 45_000;
 
@@ -45,7 +45,8 @@ export function stride(zone: Zone, w: Walker, streets: Streets): 'on' | 'there' 
   if (d < w.best - 0.1) { w.best = d; w.bestAt = zone.now; }
   if (d <= Math.max(step, 0.25)) { if (w.via.length === 0) return 'there'; w.via.shift(); w.best = Infinity; w.bestAt = zone.now; return 'on'; }
   if (zone.now - w.bestAt > STUCK_MS) return 'stuck';
-  const { x, z } = e.move, house = leaving(w) || (w.at?.via !== undefined && w.via.length < w.at.via.length), next = house ? to : streets.next(x, z, to.x, to.z), aim = next ?? to, l = Math.hypot(aim.x - x, aim.z - z) || 1;
+  const { x, z } = e.move, house = leaving(w) || (w.at?.via !== undefined && w.via.length < w.at.via.length), // Whoever got himself into a pocket squeezes out of it the shortest way, bench or no bench.
+    next = house ? to : streets.next(x, z, to.x, to.z) ?? streets.exit(x, z, to.x, to.z, SQUEEZE_M), aim = next ?? to, l = Math.hypot(aim.x - x, aim.z - z) || 1;
   if (!next) return 'stuck';
   advance(zone, w, (aim.x - x) / l, (aim.z - z) / l);
   return 'on';
