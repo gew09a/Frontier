@@ -223,7 +223,7 @@ function* maskSteps(): Steps<{ data: Uint8Array; w: number; h: number }> {
   const ragged = (x: number, z: number) => (noise2(x * 0.16, z * 0.16) - 0.5) * 5 + (noise2(x * 0.45, z * 0.45) - 0.5) * 2;
   for (const y of YARDS) {
     each(y.x, y.z, y.r * 1.3 + 14, (x, z, _d, i) => {
-      const out = yardDistance(y, x, z);
+      const out = yardDistance(y, x, z); if (lakeAt(x, z) < 0.94) return;
       // Nobody walks everywhere. Grass comes back where the ways do not go, and here and there somebody once laid stones.
       const way = valeRoadDistance(x, z), green = y.r < 8 ? 0 : smoothstep(0.50, 0.62, noise2(x * 0.17 + 11, z * 0.17 + 5) * 0.75 + noise2(x * 0.5, z * 0.5) * 0.25) * smoothstep(1.2, 3.6, way), laid = y.r < 8 ? 0 : smoothstep(0.55, 0.64, noise2(x * 0.13 - 23, z * 0.13 + 31) * 0.8 + noise2(x * 0.6, z * 0.6) * 0.2);
       m[i + 1] = Math.max(m[i + 1]!, 255 * smoothstep(3, -2.5, out + ragged(x, z) * Math.min(1, y.r / 11)) * (1 - 0.92 * green));

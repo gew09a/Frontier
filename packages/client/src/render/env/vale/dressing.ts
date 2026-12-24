@@ -32,7 +32,7 @@ export const DRESSING: readonly Dressing[] = [
   ...hang('bunting', [[0, -24.6, 0, 0], [0, -31.4, 0, 1], [-34.4, 0.2, Math.PI / 2, 1], [-27.2, 0.2, Math.PI / 2, 0]]), ...line('bunting', LIME.x - 0.6, LIME.z + 0.8, TOWN.x + 4.6, TOWN.z + 24.2, 0), ...line('bunting', LIME.x, LIME.z + 0.8, TOWN.x + 14.5, TOWN.z + 18.4, 1), ...line('bunting', LIME.x - 0.8, LIME.z - 0.4, TOWN.x + 3.4, TOWN.z - 1.6, 1), ...hang('washing', [[0, -37.4, 0, 0], [-39, 0.2, Math.PI / 2, 1]]), { kind: 'rosette', x: TOWN.x, z: TOWN.z, yaw: 0, s: 1 }, { kind: 'tree_lights', x: LIME.x, z: LIME.z, yaw: 0, s: 1 },
   ...signs(),
   ...hang('planter', [[-5.6, -23.9, 0, 0], [-5.6, -27, 1, 1], [5.65, -30, 2, 2], [5.65, -24.2, 0, 0], [-5.6, -35.7, 0, 2], [5.65, -33, 0, 1], [-3.9, 23.6, 0, 0], [3.9, 23.6, 0, 1], [-36.6, 5.4, 0, 1]]),
-  ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0], [-18.82, 4.9, -E, 1]].slice(0, 8) as [number, number, number, number][]),
+  ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0]].slice(0, 8) as [number, number, number, number][]),
   // The first gallery of the Candlepit, and what it leads to.
   ...tunnel(), ...track([[-150, 68.2], [-163, 60.8], [-175, 55], [-188.5, 49.7], [-202, 45.4], [-218, 41.6]]), ...track([[-256.6, 21], [-247, 27.6], [-236, 35.6], [-218, 41.6]]), ...track([[-236, 35.6], [-238, 22], [-240.6, 6], [-243, -9]]), { kind: 'gallery_vault', x: GALLERY.chamber.x, z: GALLERY.chamber.z, yaw: 0, s: 1 },
   ...alongTheLark(),
