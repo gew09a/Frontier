@@ -38,7 +38,10 @@ const CROWNS: Readonly<Partial<Record<ScatterKind, number>>> = { oak: 0.42, moss
 export const RIPE = 0.62, STUBBLE = 0.82;
 
 /** Fires and lamps that light the ground, and how far. */
-const GLOW: Readonly<Partial<Record<StructureKind, number>>> = { candle_cluster: 7.5, campfire: 7, ember_brazier: 6.5, lamp_post: 6.5, burrow_hut: 4 };
+const GLOW: Readonly<Partial<Record<StructureKind, number>>> = { clamp: 6, drawn_clamp: 4, pay_wagon: 7, pit_gate: 6, candle_boats: 5, watch_kettle: 5, carpet_roof: 6, candle_cluster: 7.5, campfire: 7, ember_brazier: 6.5, lamp_post: 6.5, burrow_hut: 4 };
+/** Where coal has been made, drawn, loaded and dropped: ground that will be black for a hundred years. */
+const SOOT: Readonly<Partial<Record<StructureKind, number>>> = { clamp: 8.5, drawn_clamp: 7, coal_sacks: 4.2 };
+const COALED = VALE_STRUCTURES.filter((s) => s.kind in SOOT).map((s) => ({ x: s.x, z: s.z, r: SOOT[s.kind]! * s.s }));
 const LAMPS = VALE_STRUCTURES.filter((s) => s.kind in GLOW).map((s) => ({ x: s.x, z: s.z, r: GLOW[s.kind]! }));
 const lampAt = (x: number, z: number): number => { let best = 0; for (const l of LAMPS) { const d = Math.hypot(x - l.x, z - l.z) / l.r; if (d < 1) best = Math.max(best, (1 - d) * (1 - d * 0.4)); } return best; };
 
@@ -51,7 +54,8 @@ export const LAMPLIGHT = { value: 0.5 };
 const SOIL = /* glsl */`
   float chalk = smoothstep( 0.30, 0.62, vGround.y + ( n - 0.5 ) * 0.5 );
   if ( chalk > 0.0 ) {
-    Surf cut = bank ? surfRound( SURF_STONE, vWorld, vUp, 1.5 ) : surfFlat( SURF_STONE, wp, 1.5 );
+    Surf cut;
+    if ( bank ) cut = surfRound( SURF_STONE, vWorld, vUp, 1.5 ); else cut = surfFlat( SURF_STONE, wp, 1.5 );
     float k = surfEdge( s, cut, chalk, 0.2 );
     col = mix( col, mix( vec3( 0.185, 0.170, 0.142 ), vec3( 0.330, 0.308, 0.262 ), wide ), k * 0.94 ); s = surfOver( s, cut, chalk, 0.2 ); gloss = mix( gloss, 0.3, k );
   }
@@ -144,6 +148,8 @@ export function* landSteps(): Steps<ValeCover> {
       if (y < WATER_Y) tmp2.lerp(hex('#4a5a50'), smoothstep(0, -0.7, y)).lerp(hex('#24383c'), smoothstep(-0.6, -2.6, y));
       out.lerp(tmp2, smoothstep(0.3, 0.75, at[SHORE]! + (n2 - 0.5) * 0.35));
     }
+    let soot = 0; for (const c of COALED) { const dx = x - c.x, dz = z - c.z; if (dx > -14 && dx < 14 && dz > -14 && dz < 14) soot = Math.max(soot, 1 - smoothstep(0.45, 1, (Math.hypot(dx, dz) + (n2 - 0.5) * 5) / c.r)); }
+    if (soot > 0) out.lerp(hex(n2 > 0.55 ? '#4a423c' : '#352f2c'), soot * 0.88);
     out.multiplyScalar(1 - 0.2 * roofAt(x, z));
   };
   const lamps = new Float32Array(COLS * ROWS);

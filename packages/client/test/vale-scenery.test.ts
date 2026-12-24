@@ -48,17 +48,19 @@ describe('the building kit', () => {
     const AIRY: ReadonlySet<StructureKind> = new Set(['signpost', 'scarecrow', 'cocoon']);
     // A fallen roof lies around its chimney, knee high; one steps over it.
     const STREWN: ReadonlySet<StructureKind> = new Set(['chimney_stack']);
+    // Shafts, ropes, awnings, branches and what lies about: one walks through, over or under them. The body itself is what stops one.
+    const TRAILING: ReadonlySet<StructureKind> = new Set(['long_table', 'bramble', 'dug_pit', 'fallen_oak', 'tithe_scale', 'tithe_desk', 'drawn_clamp', 'pay_wagon', 'cage_wagon', 'cut_face', 'stone_sled', 'web_veil', 'silk_shroud', 'ferry_post', 'hull_house', 'sash_mast', 'grave_light', 'war_table', 'drying_sail']);
     for (const k of VALE_ONLY) {
-      const f = FOOTPRINTS[k];
+      const f = FOOTPRINTS[k], loose = TRAILING.has(k) ? 12 : 0;
       // The continent's places are measured in places.test.ts, where their rubble is.
       if (f.k === 'none' || f.k === 'gate' || k in PLACE_FOOTPRINTS || k in HOST_FOOTPRINTS || k in FIND_FOOTPRINTS || k === 'crane' || k === 'silk_tree') continue; // A crane's jib is four metres up; a silk tree's threads are pegged out all round it.
       for (let v = 0; v < KIT[k].variants; v++) {
         const m = reach(propGeometry(KIT[k].build(v, 0))), name = `${k}:${v}`;
         if (f.k === 'box') {
-          expect(m.x, `${name} too wide`).toBeLessThan(f.hx + 0.75); expect(m.z, `${name} too deep`).toBeLessThan(f.hz + 0.95);
+          expect(m.x, `${name} too wide`).toBeLessThan(f.hx + 0.75 + loose); expect(m.z, `${name} too deep`).toBeLessThan(f.hz + 0.95 + loose);
           expect(m.x, `${name} too narrow`).toBeGreaterThan(f.hx * 0.72 - 0.15); expect(m.z, `${name} too shallow`).toBeGreaterThan(f.hz * 0.6 - 0.15);
         } else {
-          expect(m.r, `${name} too wide`).toBeLessThan(f.r * 1.35 + (STREWN.has(k) ? 1.8 : AIRY.has(k) ? 1.1 : 0.5)); expect(m.r, `${name} too narrow`).toBeGreaterThan(f.r * 0.55 - 0.1);
+          expect(m.r, `${name} too wide`).toBeLessThan(f.r * 1.35 + (STREWN.has(k) ? 1.8 : AIRY.has(k) ? 1.1 : 0.5) + loose); expect(m.r, `${name} too narrow`).toBeGreaterThan(f.r * 0.55 - 0.1);
         }
       }
     }

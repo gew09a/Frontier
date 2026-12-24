@@ -89,6 +89,9 @@ function padsOf(): Pad[] {
   return pads = out;
 }
 
+/** The far shore, bay after bay: how much further back the cliffs stand there, in shares of the lake. Between the bays they come down to the shingle. */
+const strip = (x: number, z: number): number => (x < 262 ? 0 : (0.02 + 0.17 * (0.5 + 0.5 * Math.sin(z * 0.157 - 1.563)) ** 0.8) * smooth(262, 274, x) * smooth(4, 16, z) * (1 - smooth(104, 114, z)));
+
 function rawHeight(x: number, z: number): number {
   const pin = pinned(x, z), crag = pin[2]!;
   let h = pin[0]! + hills(x, z) * pin[1]!;
@@ -118,7 +121,7 @@ function rawHeight(x: number, z: number): number {
   const l = lakeAt(x, z);
   if (l < 1.75) {
     // The foot of the bluffs runs in and out: spurs that reach for the water, and gullies between them.
-    const tall = smooth(9, 18, h), foot = 1.12 + tall * (0.07 + 0.15 * Math.sin(x * 0.10 + 0.9) * Math.cos(z * 0.085 - 0.4) + 0.08 * Math.sin((x - z) * 0.19 + 1.6));
+    const tall = smooth(9, 18, h), foot = 1.12 + tall * (0.07 + 0.15 * Math.sin(x * 0.10 + 0.9) * Math.cos(z * 0.085 - 0.4) + 0.08 * Math.sin((x - z) * 0.19 + 1.6)) + strip(x, z);
     h = mix(WATER_Y + 0.55, h, smooth(foot - 0.04, foot + 0.38 - 0.13 * tall, l));
   }
   if (l > 1.1 && l < 2) {

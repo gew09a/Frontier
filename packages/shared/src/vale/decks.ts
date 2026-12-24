@@ -47,7 +47,7 @@ const mageStair = (u: number, v: number): number | null => {
   return q < o.inner || q > o.outer || a < o.from || a > o.end ? null : Math.min(1, (a - o.from) / (o.to - o.from)) * MAGE.up;
 };
 const DECKS: Readonly<Partial<Record<StructureKind, { reach: number; /** Only one of this size has it. */ size?: number; at(u: number, v: number): number | null }>>> = {
-  mage_tower: { reach: 5.1, at: mageStair }, oak_stair: { reach: 5.2, at: oakStair }, broken_tower: { reach: 5, size: RED, at: redStair }, stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) },
+  mage_tower: { reach: 5.1, at: mageStair }, oak_stair: { reach: 5.2, at: oakStair }, broken_tower: { reach: 5, size: RED, at: redStair }, stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) }, outlook: { reach: 7.8, at: planks(2.3, -4, 7, 0.4) }, boardwalk: { reach: 3.3, at: (u, v) => (Math.abs(u) > 1.1 || Math.abs(v) > 3.05 ? null : 0.4) },
 };
 export interface Deck { x: number; z: number; reach: number; /** Height over its own base at a point of the map, null beside it. */ over(x: number, z: number): number | null; /** Metres to the edge of a dock; for other boards it is always far. */ away(x: number, z: number): number }
 let decks: Deck[] | null = null;

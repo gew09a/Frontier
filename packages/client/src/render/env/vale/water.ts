@@ -68,15 +68,23 @@ const PAINT = /* glsl */`
   float graze = 1.0 - clamp( dot( toEye, normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ), 0.0, 1.0 );
   float sky = smoothstep( 0.45, 0.95, graze + ( ripple - 0.5 ) * 0.16 ) * 0.8;
   col = mix( col, uSkyTint, sky * 0.86 );
-  // Foam: a solid lip at the waterline and a second line that breathes out from it.
-  float lap = 0.5 + 0.5 * sin( uTime * 0.8 + p.x * 0.21 + p.y * 0.17 ), rag = ( wave( p * 2.4 ) - 0.5 ) * 0.09 + 0.03 * sin( p.x * 2.3 + p.y * 1.7 + uTime );
-  float lip = 1.0 - smoothstep( 0.075, 0.095, depth + rag - 0.03 * lap );
-  float out_ = 0.16 + 0.16 * lap, second = smoothstep( out_ - 0.035, out_ - 0.02, depth + rag ) * ( 1.0 - smoothstep( out_ + 0.01, out_ + 0.03, depth + rag ) ) * ( 1.0 - lap * 0.75 );
-  float foam = max( lip, second * close );
+  // Foam: how far it is to dry land, in metres, not how deep it is; on a flat shore an ankle's depth would be a white sheet.
+  float lap = 0.5 + 0.5 * sin( uTime * 0.8 + p.x * 0.21 + p.y * 0.17 ), shore = 9.0, foam = 0.0;
+  if ( depth < 0.8 ) {
+    vec2 rise = vec2( hgt( p + vec2( 1.25, 0.0 ) ) - hgt( p - vec2( 1.25, 0.0 ) ), hgt( p + vec2( 0.0, 1.25 ) ) - hgt( p - vec2( 0.0, 1.25 ) ) ) / 2.5;
+    shore = depth / max( length( rise ), 0.05 );
+    float lace = wave( p * 3.1 + uTime * 0.10 ) * 0.6 + wave( p * 7.3 - uTime * 0.13 ) * 0.4, run = 0.75 + 0.55 * lap;
+    // A thin lip that is torn, and a second line that comes in, thins out and is gone.
+    float lip = ( 1.0 - smoothstep( 0.05, 0.34 + 0.1 * lap, shore + ( lace - 0.5 ) * 0.5 ) ) * ( 0.45 + 0.55 * smoothstep( 0.34, 0.56, lace ) );
+    float second = ( 1.0 - smoothstep( 0.05, 0.17, abs( shore + ( lace - 0.5 ) * 0.7 - run ) ) ) * smoothstep( 0.40, 0.58, lace ) * ( 1.0 - lap * 0.7 ) * close;
+    foam = max( lip, second );
+  }
   col = mix( col, vec3( 0.50, 0.53, 0.50 ), foam * 0.6 );
   diffuseColor.rgb = col;
-  diffuseColor.a = max( mix( mix( 0.62, 0.86, smoothstep( 0.3, 1.0, depth ) ), 0.97, smoothstep( 1.0, 2.2, depth ) ), foam );
-  diffuseColor.a = max( diffuseColor.a, sky );
+  // An ankle deep one sees the bottom, and hardly any sky.
+  float shallow = smoothstep( 0.0, 0.34, depth );
+  diffuseColor.a = max( mix( mix( 0.18, 0.62, shallow ), mix( 0.86, 0.97, smoothstep( 1.0, 2.2, depth ) ), smoothstep( 0.3, 1.0, depth ) ), foam * 0.85 );
+  diffuseColor.a = max( diffuseColor.a, sky * mix( 0.2, 1.0, shallow ) );
 }
 `;
 

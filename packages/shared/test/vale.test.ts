@@ -78,7 +78,7 @@ describe('the lie of the land', () => {
     for (const p of valeScatter()) if (p.kind === 'tree' || p.kind === 'pine') expect(valeSlope(p.x, p.z) >= 0.55 || Math.min(320 - Math.abs(p.x), 320 - Math.abs(p.z)) <= 30, `${p.kind} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).toBe(true);
   });
   it('no two buildings stand in each other, and none on a road', () => {
-    const solid = VALE_STRUCTURES.filter((s) => { const f = FOOTPRINTS[s.kind]; return f.k === 'box' && f.hx > 2.4 && f.hz > 1.3 || (f.k === 'circle' && f.r > 1.8 && s.kind !== 'cliff'); });
+    const solid = VALE_STRUCTURES.filter((s) => { if (s.kind === 'cut_face') return false; /* rock, step upon step, like cliffs */ const f = FOOTPRINTS[s.kind]; return f.k === 'box' && f.hx > 2.4 && f.hz > 1.3 || (f.k === 'circle' && f.r > 1.8 && s.kind !== 'cliff'); });
     const r = (s: (typeof solid)[number]) => { const f = FOOTPRINTS[s.kind]; return f.k === 'circle' ? f.r * s.s : f.k === 'box' ? Math.min(f.hx * s.s, f.hz) : 0; };
     for (const [i, a] of solid.entries()) for (const b of solid.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.z - b.z), `${a.kind} and ${b.kind} at ${a.x.toFixed(0)}, ${a.z.toFixed(0)}`).toBeGreaterThan(r(a) + r(b) + 0.4);
     for (const s of solid) if (!['mine_entrance'].includes(s.kind)) expect(valeRoadDistance(s.x, s.z), `${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBeGreaterThan(r(s) - 0.2);

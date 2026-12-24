@@ -180,6 +180,9 @@ const BEACONS: readonly (readonly [x: number, z: number, up: number, size: numbe
   [-14.6, -269.4, 24, 6.5, 0], [106, -194, 15, 4, 1],
 ];
 const LIT: Readonly<Partial<Record<StructureKind, { at: readonly [number, number, number]; size: number; warm: number; k: number }>>> = {
+  clamp: { at: [0, 0.7, 0], size: 3.2, warm: 1, k: 0.5 }, drawn_clamp: { at: [-0.5, 0.8, 0.4], size: 1.5, warm: 1, k: 0.7 }, pay_wagon: { at: [0, 2.7, 1.4], size: 2.2, warm: 1, k: 0.8 }, name_wall: { at: [2.4, 2.5, 0.2], size: 0.9, warm: 1, k: 0.8 }, pit_gate: { at: [0, 4.2, 0.2], size: 2.4, warm: 1, k: 0.7 },
+  candle_boats: { at: [0, 1.0, 0], size: 1.8, warm: 1, k: 0.8 }, hull_house: { at: [0.75, 1.35, 3.2], size: 1.1, warm: 1, k: 0.8 }, barrow_door: { at: [0, 3.9, 0], size: 1.5, warm: 0, k: 0.9 }, grave_light: { at: [0.86, 3.6, 0], size: 1.2, warm: 0, k: 0.8 }, carpet_roof: { at: [0, 2.35, 3.2], size: 2.2, warm: 1, k: 0.6 },
+  lake_gate: { at: [-2.1, 2.5, 0.35], size: 1.0, warm: 1, k: 0.8 }, outlook: { at: [-2.3, 1.75, -3.4], size: 0.9, warm: 1, k: 0.8 }, war_table: { at: [0.7, 1.2, -0.6], size: 0.9, warm: 1, k: 0.8 }, watch_kettle: { at: [0, 0.4, 0], size: 1.2, warm: 1, k: 0.8 },
   ...HOST_LIT,
   lamp_post: { at: [0, 2.95, 0], size: 0.85, warm: 1, k: 0.8 }, candle_cluster: { at: [0, 0.75, 0], size: 1.25, warm: 1, k: 1 }, campfire: { at: [0, 0.7, 0], size: 1.15, warm: 1, k: 0.9 }, ember_brazier: { at: [0, 1.7, 0], size: 1.1, warm: 1, k: 0.9 },
   mage_tower: { at: [0.35, 10.4, 3.2], size: 2.1, warm: 0, k: 0.9 }, waystone: { at: [0, 2.4, 0], size: 1.2, warm: 0, k: 0.45 }, mine_entrance: { at: [2.1, 3.0, 1.2], size: 0.7, warm: 1, k: 1 }, burrow_hut: { at: [0, 0.9, 1.5], size: 0.9, warm: 1, k: 0.8 },
@@ -208,6 +211,8 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
   const banks: number[] = [], seeds: number[] = [], heights: number[] = [], r = mulberry32(97);
   for (let i = 0; i < 400 && seeds.length < 34; i++) { const x = LAKE.x + (r() - 0.5) * 100, z = LAKE.z + (r() - 0.5) * 120; if (lakeAt(x, z) > 0.82) continue; banks.push(x, z, 13 + r() * 12); heights.push(WATER_Y); seeds.push(r()); }
   for (let i = 0; i < 30; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * AREAS.barrowfield.r, x = AREAS.barrowfield.x + Math.sin(a) * d, z = AREAS.barrowfield.z + Math.cos(a) * d; banks.push(x, z, 10 + r() * 10); heights.push(valeHeight(x, z) - 0.2); seeds.push(r()); }
+  // The Smoulder: smoke that keeps low, at noon too. It lies between the trunks at the height of a man and goes where the ground goes down.
+  for (let i = 0; i < 26; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 44, x = AREAS.smoulder.x + 6 + Math.sin(a) * d, z = AREAS.smoulder.z - 8 + Math.cos(a) * d * 0.9; banks.push(x, z, 8 + r() * 9); heights.push(valeHeight(x, z) + 0.3 + r() * 1.1); seeds.push(r()); }
   const mg = new THREE.InstancedBufferGeometry();
   mg.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); mg.setIndex([0, 1, 2, 0, 2, 3]);
   mg.setAttribute('aAt', new THREE.InstancedBufferAttribute(new Float32Array(banks), 3)); mg.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(seeds), 1)); mg.setAttribute('instanceY', new THREE.InstancedBufferAttribute(new Float32Array(heights), 1));
@@ -246,8 +251,8 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
       // Shares of the motes. They add up to less than one; the rest is pollen.
       mix.value.set(Math.min(0.5, here[SHARE.forest]! * (0.1 + 0.4 * night) + 0.22 * night * (1 - here[SHARE.blight]! - here[SHARE.web]!)), here[SHARE.web]! * 0.34, here[SHARE.blight]! * 0.6, here[SHARE.stone]! * 0.5);
       lampU.value = k; farU.value = night; beamU.value = 1 - 0.85 * night;
-      const lake = (x - LAKE.x) ** 2 + (z - LAKE.z) ** 2 < 190 ** 2, graves = (x - AREAS.barrowfield.x) ** 2 + (z - AREAS.barrowfield.z) ** 2 < 200 ** 2;
-      mist.visible = lake || graves;
+      const lake = (x - LAKE.x) ** 2 + (z - LAKE.z) ** 2 < 190 ** 2, graves = (x - AREAS.barrowfield.x) ** 2 + (z - AREAS.barrowfield.z) ** 2 < 200 ** 2, coal = (x - AREAS.smoulder.x) ** 2 + (z - AREAS.smoulder.z) ** 2 < 150 ** 2;
+      mist.visible = lake || graves || coal;
       // The lake smokes in the evening, at night and in the first hour. At noon it is water.
       lakeU.value = 0.16 + 0.84 * Math.max(night, hours.gold);
       tint.value.copy(fog).lerp(WHITE, 0.12);
