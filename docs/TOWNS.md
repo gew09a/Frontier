@@ -74,6 +74,11 @@ The same rules where ground is dearest of all, so that even the air over the str
   street is half roofed over (`high_house`). Below, work is done and sold: a workshop open to the street with a board let down, an arcade
   one walks under, steps up to a door with a hatch for barrels beside them. No passages between them: one goes through the house.
 - **Rooms over the lanes** (`lane_arch`): where a lane leaves a street, somebody has built from his house to the one across.
+- **One sees the city from afar** (`views.ts`). Its landmark, the tallest thing the author has asked for (mage tower, keep, church, hall),
+  chooses its plot before everybody: where the high street leads straight to it, close to the market. The fountain stands on the market where most of
+  that street has it straight ahead. And the last stretch before a gate does not wander, so that the gate with its towers closes the street.
+- **Whoever has a corner turns to both streets.** A side wall at a street gets a front of its own: a counter let down, a door with steps and a small
+  roof, the wide door of a store, or stairs outside to whoever lives above (`corner_front`, `outer_stair`). Where a room goes over the lane, that is front enough.
 - No grass along the streets, and what has no house on it lies behind a wall. (To do: several cores that have grown into one another, a second wall.)
 
 ## Growing

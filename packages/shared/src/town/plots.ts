@@ -35,7 +35,9 @@ const NEEDS: Readonly<Partial<Record<StructureKind, Need>>> = {
   longhouse: { w: 13.6, d: 15, at: ['side', 'lane', 'main'], near: 40, use: 'house' }, lodge: { w: 11, d: 14, at: ['lane', 'side', 'main'], near: 60, use: 'house' }, barn: { w: 14, d: 18, at: ['lane', 'side', 'main'], near: 75 }, keep: { w: 17, d: 20, at: ['side', 'main'], near: 50 }, grand_spire: { w: 18, d: 20, at: ['side', 'main'], near: 45 }, fine_house: { w: 6.2, d: 18, at: ['market', 'main'], near: 16, use: 'house' }, tree_ring: { w: 11.5, d: 10.5, at: ['side', 'main', 'lane'], near: 62, use: 'yard' }, mead_hall: { land: [17, 25], w: 12, d: 22, at: ['market', 'main'], near: 0 }, lava_forge: { land: [15.5, 18], w: 12.5, d: 15, at: ['main', 'side', 'lane'], near: 52 }, watchtower: { land: [8.6, 10], w: 6.4, d: 9.8, at: ['main', 'side', 'lane'], near: 0, gate: true }, round_tower: { land: [9.6, 11], w: 7.4, d: 10, at: ['main', 'side', 'lane'], near: 0, gate: true }, mine_entrance: { land: [13, 15], w: 11, d: 13, at: ['lane', 'side', 'main'], near: 70 }, tomb_gate: { land: [16, 14], w: 14, d: 12, at: ['market', 'main', 'side'], near: 20 }, tithe_barn: { land: [28, 30], w: 24, d: 26, at: ['lane', 'main', 'market'], near: 44, use: 'yard' },
 };
 /** What can be seen over the roofs, the tallest first. */
-const LANDMARKS: readonly StructureKind[] = ['mage_tower', 'keep', 'chapel', 'guildhall'];
+export const LANDMARKS: readonly StructureKind[] = ['mage_tower', 'keep', 'chapel', 'guildhall'];
+/** Houses that have a side wall worth something when they stand on a corner. */
+export const CORNERED: ReadonlySet<StructureKind> = new Set<StructureKind>(['high_house', 'gable_house', 'townhouse', 'fine_house']);
 /** Whatever else is too large for a corner gets a plot with room round it. */
 const LARGE = 1.45;
 const needOf = (k: StructureKind): Need | undefined => { const own = NEEDS[k]; if (own || HOMES.has(k) || ELSEWHERE.has(k) || APART.has(k)) return own; const { hx, hz } = boxOf(k); return Math.max(hx, hz) >= LARGE && FOOTPRINTS[k].k !== 'none' ? { w: Math.max(6.2, hx * 2 + 2.6), d: Math.max(9.8, hz * 2 + 5), at: ['side', 'lane', 'main', 'market'], near: 34 } : undefined; };

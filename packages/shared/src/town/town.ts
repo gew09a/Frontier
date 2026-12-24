@@ -5,7 +5,7 @@ import { hashString, mulberry32 } from '../rng.ts';
 import type { CultureId } from '../settlements/cultures.ts';
 import { Ground, fence, furnish, green, halvesOf, overgrown } from './furnish.ts';
 import { ON_MARKET, setCamp, setMarket, type MarketSpots } from './market.ts';
-import { ELSEWHERE, HOMES, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
+import { CORNERED, ELSEWHERE, HOMES, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
 import { Line, clash, cornersOf, evenly, far, from, mix, offPiece, seenFrom, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
 import { REACH, halfAt, layWays, rooted, type Net } from './streets.ts';
 import { plant } from './trees.ts';
@@ -156,8 +156,6 @@ function corners(g: Ground, o: TownInput): void {
     if (free(0.3, 0.22) && g.put('corner_front', p.x, p.z, yaw, { seed: Math.floor(roll * 1e6), any: true, more })) g.keep(at(0.8, v).x, at(0.8, v).z, 0.9);
   }
 }
-/** Houses that have a side wall worth something. */
-const CORNERED: ReadonlySet<StructureKind> = new Set<StructureKind>(['high_house', 'gable_house', 'townhouse', 'fine_house']);
 
 /** Oil costs money. There is a light where strangers come after dark, at the inn and at the gate, and where somebody keeps watch. */
 function lamps(g: Ground, o: TownInput): void {
