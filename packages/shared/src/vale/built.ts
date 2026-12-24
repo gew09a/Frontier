@@ -198,7 +198,7 @@ dice(624);
   l('cottage', -13, 9, facing(-13, 9, 0, 2)); l('storehouse', 13, -14, facing(13, -14, 2, -2)); l('pelt_rack', -9, 16.6, 2.9); l('pelt_rack', 16, 13, -1.2); l('f_lookout', -18, -3); l('cart', 6.6, -9, 0.4); l('fish_rack', 19.6, -8, 1.2); l('horse_line', -11.6, -1, 1.4);
   along('fence', [[-20, 4], [-22, 18], [-8, 23], [8, 22]], [3, 8], 116, 188); along('fence', [[20, -20], [24, -8]], [], 116, 188);
   // The Old Oak. It was old when the vale had no name; there are ribbons on it from people whose grandchildren are dead.
-  plant('oak', 152, 238, 2.35);
+  plant('oak', 152, 238, 2.35); put('oak_stair', 152, 238, -1.45);
   some('f_ribbons', [[146.6, 233.6], [158, 233], [157.4, 243.6]]); some('bench', [[144.6, 241, EAST + 0.2], [152.6, 229, 0]]); some('f_shrine', [[138.4, 233.4, 1.2]]); some('f_carved', [[162, 240, 2]]); some('candle_cluster', [[148, 232], [155.6, 246], [144.4, 236.6]]); some('low_wall', [[139, 246, 0.9], [166, 232, 2.2]]); some('gravestone', [[164.6, 246, 0.3], [166.8, 244.4, 0.5]]);
   // The den: rock that slid off the hill, and a door in it for something large.
   some('cliff', [[163, 276, 0.7, 1.1], [168.6, 281.6, 0.3, 1.2], [176, 282.6, -0.2, 1.1], [182, 277.6, -0.9, 1.2], [184.4, 270, -1.5, 1.05], [159.4, 268.6, 1.3, 1]]); some('bone_pile', [[170, 262], [176, 272], [165.6, 270.4], [157, 248], [182, 229]]);

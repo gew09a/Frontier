@@ -1,4 +1,4 @@
-import { STAIR, mulberry32 } from '@frontier/shared';
+import { OAK_STAIR, STAIR, mulberry32 } from '@frontier/shared';
 import { block, cloth, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { iron, plank, stone, timber, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
@@ -94,4 +94,27 @@ export function cutStones(v: number, d: Detail): Prop {
   const prop: Prop = [part(join(...out), { c: (f) => (f.ny > 0.7 ? '#c4b99f' : f.g % 4 === 1 ? '#a4987f' : '#b5a98f'), v: 0.05, top: 0.12, fade: [0, 0.8, 0.74], surf: 'stone' })];
   if (!d) prop.push(part(join(...Array.from({ length: 9 }, () => { const a = r() * TAU; return xf(rock(r, 0.12 + r() * 0.16, { detail: 0, cuts: 5 }), { p: [Math.sin(a) * 1.3, 0.03, Math.cos(a) * 1.2] }); })), CHALK), part(join(box(-0.4, 0.4, v === 1 ? 0.6 : 0.68, 0.06, 0.3, 0.02), box(-0.25, 0.4, v === 1 ? 0.6 : 0.68, 0.06, 0.3, 0.02)), { c: '#8c3a2c', surf: 'none' }));
   return prop;
+}
+/**
+ * The pilgrims' stair. Nobody has been asked whether the oak minds. At the top the bark has closed round a hollow, and in
+ * the hollow is a face that was there before the carver: he only opened its eyes.
+ */
+export function oakStair(_v: number, d: Detail): Prop {
+  const { inner: A, outer: B, from: F, to: T, end: E, top: H0 } = OAK_STAIR, r = mulberry32(238), out: Prop = [], deep = 2.35, m = (deep + B) / 2, wide = B - deep, bark = 2.62, treads: Poly[] = [], posts: Poly[] = [], rails: Poly[] = [], n = d ? 9 : 34, at = (a: number, q: number, y: number): V3 => [Math.sin(a) * q, y, Math.cos(a) * q];
+  for (let i = 0; i < n; i++) { const a = F + ((T - F) * (i + 0.5)) / n, y = (H0 * (i + 0.5)) / n; treads.push(xf(block(((T - F) / n) * B * 0.98, 0.12, wide + (i % 3) * 0.08), { p: at(a, m, y - 0.06), r: [0, a, (r() - 0.5) * 0.02] })); if (i % (d ? 4 : 5) === 2) posts.push(tube([at(a, B - 0.12, -0.5), at(a, B - 0.12, y + 1.0)], [0.1, 0.07], 5), tube([at(a, B - 0.2, y - 0.2), at(a, A - 0.2, y - 1.5)], [0.08, 0.09], 4)); }
+  const k = d ? 3 : 8; for (let i = 0; i < k; i++) { const a = T + ((E - T) * (i + 0.5)) / k; treads.push(xf(block(((E - T) / k) * B * 0.99, 0.12, wide), { p: at(a, m, H0 - 0.06), r: [0, a, 0] })); }
+  for (const a of [T + 0.05, (T + E) / 2, E - 0.05]) posts.push(tube([at(a, B - 0.12, H0 - 0.1), at(a, B - 0.12, H0 + 1.05)], [0.1, 0.07], 5), tube([at(a, B - 0.2, H0 - 0.2), at(a, A - 0.2, H0 - 1.9)], [0.12, 0.13], 5));
+  const line = (y: number, s: number): V3[] => Array.from({ length: s + 1 }, (_, i) => { const a = F + 0.12 + ((E - 0.05 - F - 0.12) * i) / s; return at(a, B - 0.12, Math.min(1, (a - F) / (T - F)) * H0 + y); }); rails.push(tube(line(0.95, d ? 9 : 26), Array.from({ length: (d ? 9 : 26) + 1 }, () => 0.045), 4)); if (!d) rails.push(tube(line(0.5, 26), Array.from({ length: 27 }, () => 0.025), 3)); rails.push(tube([at(E - 0.05, B - 0.12, H0 + 0.95), at(E - 0.05, A + 0.1, H0 + 0.95)], [0.045, 0.045], 4));
+  out.push(part(join(...treads), { ...plank, c: (f) => (f.g % 5 === 1 ? '#8a6c4c' : f.g % 7 === 3 ? '#6b5239' : '#785d42') }), part(join(...posts), { ...timber, surf: 'bark' }), part(join(...rails), { c: '#8c7150', v: 0.08, top: 0.14, surf: 'timber' }));
+  if (d) return out;
+  // The hollow: a ring of healed bark, dark inside, and the face.
+  const h = (T + E) / 2, put = (p: Poly, y: number, q: number = bark): Poly => xf(p, { p: at(h, q, y), r: [0, h, 0] }), ring = Array.from({ length: 15 }, (_, i): V3 => { const a = (i / 14) * TAU; return [Math.sin(a) * 0.72, Math.cos(a) * 1.05, 0]; });
+  out.push(part(put(tube(ring, ring.map((_, i) => 0.25 + (i % 3) * 0.03), 6), H0 + 1.45), { c: '#6d543a', v: 0.08, top: 0.12, surf: 'bark' }), part(put(xf(loft([{ y: 0, rx: 0.7, rz: 1.02 }, { y: 0.06, rx: 0.68, rz: 1.0 }], { n: 14 }), { r: [Math.PI / 2, 0, 0] }), H0 + 1.45, bark + 0.05), { c: '#1d1712', v: 0, top: 0, surf: 'none' }));
+  out.push(part(join(put(rock(r, 0.42, { detail: 2, cuts: 6, rough: 0.05, squash: [0.85, 1.25, 0.6] }), H0 + 1.45, bark + 0.12), put(xf(block(0.13, 0.42, 0.2, { tx: 0.6 }), { r: [-0.16, 0, 0] }), H0 + 1.42, bark + 0.42), put(block(0.5, 0.07, 0.12), H0 + 1.66, bark + 0.38), put(block(0.24, 0.05, 0.1), H0 + 1.1, bark + 0.36)), { c: '#a68455', v: 0.05, top: 0.16, surf: 'timber' }), part(join(...[-1, 1].map((s) => put(xf(loft([{ y: 0, r: 0.065 }, { y: 0.03, r: 0.05 }], { n: 8 }), { r: [Math.PI / 2, 0, 0], p: [s * 0.15, 0, 0] }), H0 + 1.56, bark + 0.37))), { c: '#ffd98a', glow: 1, v: 0, surf: 'none' }));
+  // What people leave: candles, a shoe, bread, small coins nobody has ever taken.
+  const wax: Poly[] = [], fl: Poly[] = []; for (let i = 0; i < 15; i++) { const a = h + (r() - 0.5) * 0.95, q = A + 0.1 + r() * 0.4, t = 0.12 + r() * 0.26; wax.push(xf(loft([{ y: 0, r: 0.05 }, { y: t, r: 0.035 }], { n: 5 }), { p: at(a, q, H0) })); fl.push(xf(loft([{ y: t, r: 0.012 }, { y: t + 0.06, r: 0.03 }, { y: t + 0.17, r: 0.002 }], { n: 4 }), { p: at(a, q, H0) })); }
+  out.push(part(join(...wax), { c: '#ddd0a8', glow: 0.2, surf: 'none' }), part(join(...fl), { c: '#ffcf78', glow: 1, v: 0, surf: 'none' }), part(join(...Array.from({ length: 9 }, () => xf(loft([{ y: 0, r: 0.045 }, { y: 0.015, r: 0.045 }], { n: 6 }), { p: at(h + (r() - 0.5) * 0.7, A + 0.6 + r() * 0.3, H0 + 0.005) }))), { c: '#c9a14c', glow: 0.12, surf: 'metal' }), part(xf(block(1.3, 0.08, 0.34), { p: at(E - 0.28, (A + B) / 2 + 0.25, H0 + 0.42), r: [0, E - 0.28 + 1.4, 0] }), plank));
+  // Ribbons down the rail, a colour to a wish.
+  const dye = ['#a8423a', '#3f6f8c', '#d1a548', '#6d8a4a', '#c9c0a4']; for (let i = 0; i < 22; i++) { const a = F + 0.4 + ((E - F - 0.6) * i) / 22, y = Math.min(1, (a - F) / (T - F)) * H0 + 0.95; out.push(part(xf(cloth({ w0: 0.09, w1: 0.07, len: 0.5 + r() * 0.5, cols: 1, rows: 3, thick: 0.012 }), { p: at(a, B - 0.07, y), r: [0, a, 0] }), { c: dye[i % 5]!, v: 0.05, surf: 'cloth', sway: (_x, q) => Math.max(0, y - q) * 0.35 })); }
+  return out;
 }

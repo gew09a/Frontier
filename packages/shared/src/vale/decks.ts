@@ -32,8 +32,14 @@ const redStair = (u: number, v: number): number | null => {
   const q = Math.hypot(u, v) / RED, a = (Math.atan2(u, v) + Math.PI * 2) % (Math.PI * 2), f = RED_STAIR; if (q < 1.88 || q > 3.5 || a < f.from || a > f.end) return null;
   return Math.min(1, (a - f.from) / (f.to - f.from)) * f.top * RED;
 };
+/** Round the Old Oak: steps let into the bark, and a landing at a hollow seven metres up, where people leave things. */
+export const OAK_STAIR = { inner: 3.1, outer: 5.1, from: 0.35, to: 4.75, end: 6.05, top: 7.2 } as const;
+const oakStair = (u: number, v: number): number | null => {
+  const o = OAK_STAIR, q = Math.hypot(u, v), a = (Math.atan2(u, v) + Math.PI * 2) % (Math.PI * 2); if (q < o.inner - 0.3 || q > o.outer || a < o.from || a > o.end) return null;
+  return Math.min(1, (a - o.from) / (o.to - o.from)) * o.top;
+};
 const DECKS: Readonly<Partial<Record<StructureKind, { reach: number; /** Only one of this size has it. */ size?: number; at(u: number, v: number): number | null }>>> = {
-  broken_tower: { reach: 5, size: RED, at: redStair }, stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) },
+  oak_stair: { reach: 5.2, at: oakStair }, broken_tower: { reach: 5, size: RED, at: redStair }, stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) },
 };
 export interface Deck { x: number; z: number; reach: number; /** Height over its own base at a point of the map, null beside it. */ over(x: number, z: number): number | null; /** Metres to the edge of a dock; for other boards it is always far. */ away(x: number, z: number): number }
 let decks: Deck[] | null = null;

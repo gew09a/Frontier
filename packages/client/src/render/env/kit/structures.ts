@@ -19,7 +19,7 @@ import { drownedNave, drownedSpire, facelessLord, shields, strawKing, thornArch,
 import { archeryButt, barrels, cart, crates, flowerBed, hedge, lampPost, noticeBoard, signpost, trainingDummy, weaponRack } from './vale/street.ts';
 import { bunting, ivy, planter, rosette, shopSign, tavernTable, treeLights, treeRing, washing } from './vale/festive.ts';
 import { cropRow, grain, stook, thornHall, thornHallIn } from './vale/hall.ts';
-import { cutStones, galleryFrame, galleryVault, rails, stairTower } from './vale/works.ts';
+import { cutStones, galleryFrame, galleryVault, oakStair, rails, stairTower } from './vale/works.ts';
 import { mill, millRoom } from './vale/mill.ts';
 import { barnRoom, chapelRoom, cottageRoom, cryptRoom, innRoom, lodgeRoom, longRoom } from './vale/rooms.ts';
 import { armory, fountain, inn, mageTower, store } from './vale/town.ts';
@@ -53,7 +53,7 @@ const smoke = (x: number, y: number, z: number, size = 0.62, soot = 0.12): Plume
 
 const VALE_KIT: Readonly<Record<ValeStructureKind, KitEntry>> = {
   straw_king: one(strawKing), drowned_spire: one(drownedSpire), faceless_lord: one(facelessLord), watch_beacon: one(watchBeacon, smoke(0, 14.2, 0, 1.5, 0.5)), thorn_arch: many(2, thornArch),
-  tavern_table: many(2, tavernTable), tree_ring: one(treeRing), stair_tower: one(stairTower), cut_stones: many(3, cutStones), inn: one(inn, smoke(4.6, 10.2, -2.05, 0.6, 0.3)), store: one(store, smoke(-3.1, 8.2, -1.3, 0.5, 0.25)), armory: one(armory, smoke(-2.6, 7.3, -1.4, 0.6, 0.7)), mage_tower: one(mageTower), fountain: one(fountain),
+  tavern_table: many(2, tavernTable), tree_ring: one(treeRing), stair_tower: one(stairTower), oak_stair: one(oakStair), cut_stones: many(3, cutStones), inn: one(inn, smoke(4.6, 10.2, -2.05, 0.6, 0.3)), store: one(store, smoke(-3.1, 8.2, -1.3, 0.5, 0.25)), armory: one(armory, smoke(-2.6, 7.3, -1.4, 0.6, 0.7)), mage_tower: one(mageTower), fountain: one(fountain),
   training_dummy: one(trainingDummy), gibbet: one(gibbet), archery_butt: one(archeryButt), weapon_rack: one(weaponRack), notice_board: one(noticeBoard), lamp_post: one(lampPost), signpost: many(3, signpost),
   cart: many(2, cart), barrels: many(2, barrels), crates: many(2, crates), flower_bed: many(3, flowerBed), hedge: many(2, hedge),
   barn: one(barn), haystack: many(2, haystack), fence: many(3, railFence), scarecrow: one(scarecrow), lodge: one(lodge, smoke(2.4, 6.7, -1.5, 0.6, 0.3)), pelt_rack: many(2, peltRack), log_pile: one(logPile), dock: one(dock), rowboat: many(2, rowboat), fish_rack: one(fishRack),
