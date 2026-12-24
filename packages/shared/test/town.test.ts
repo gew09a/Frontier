@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { growing } from '../src/realm/builtTown.ts';
 import { mulberry32 } from '../src/rng.ts';
 import { buildTown, faultsOf, type Town, type TownInput, type TownLand, type TownStage } from '../src/town/index.ts';
 
@@ -19,6 +20,16 @@ describe('towns out of rules', () => {
     const bad: string[] = [];
     for (let seed = 1; seed <= (stage === 6 ? 14 : 28); seed++) { const land = someLand(seed * 7 + stage), t = town(seed, stage, land), f = faultsOf(t, land); if (f.length) bad.push(`${seed}: ${f.length} (${t.plots.length} plots): ${f.slice(0, 3).join('; ')}`); }
     expect(bad).toEqual([]);
+  }, 240_000);
+  it('keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town', () => {
+    for (let seed = 1; seed <= 4; seed++) {
+      const land = someLand(seed * 7 + 5), at = (stage: TownStage): Town => buildTown({ id: `growing ${seed}`, x: 0, z: 0, yaw: seed, stage, most: 6, style: { front: 'low_wall', side: 'hedge' }, wanted: growing(6), wall: null }, land, { culture: 'vale', region: null }), [four, five, six] = [at(4), at(5), at(6)];
+      const spot = (s: { kind: string; x: number; z: number }): string => `${s.kind} ${s.x.toFixed(1)} ${s.z.toFixed(1)}`, all = (t: Town): Set<string> => new Set(t.structures.map(spot)), lost = (a: Town, b: Town, which: (kind: string) => boolean): string[] => { const has = all(b); return a.structures.filter((s) => which(s.kind)).map(spot).filter((s) => !has.has(s)); };
+      for (const [a, b] of [[four, five], [five, six]] as const) for (const s of a.streets) expect(b.streets.some((o) => o.id === s.id), `street ${s.id} of ${seed}`).toBe(true);
+      expect(lost(four, five, (k) => ['inn', 'smithy', 'chapel', 'store', 'tithe_barn'].includes(k)), `${seed}, 4 to 5`).toEqual([]);
+      expect(lost(five, six, (k) => ['gable_house', 'townhouse', 'cottage', 'inn', 'smithy', 'chapel', 'guildhall'].includes(k)).length, `${seed}, 5 to 6`).toBeLessThan(3);
+      expect(four.structures.length).toBeLessThan(five.structures.length); expect(five.structures.length).toBeLessThan(six.structures.length);
+    }
   }, 240_000);
   it('comes out the same whoever asks', () => { const land = someLand(5); expect(JSON.stringify(town(5, 5, land).structures)).toBe(JSON.stringify(town(5, 5, someLand(5)).structures)); }, 60_000);
 });

@@ -125,7 +125,7 @@ export function layWays(asked: TownInput, land: TownLand, rng: Rng): Ways {
         const q = market.corners.reduce((m, p) => (Math.sin(t) * (p.x - m.x) + Math.cos(t) * (p.z - m.z) > 0 ? p : m)), l = far(q, market) || 1;
         start = mix(q, market, wide / l); const away = { x: q.x + s * 11, z: q.z + c * 11 };
         while (skip < pts.length && far(pts[skip]!, mid) < Math.max(far(away, mid) + 8, 20)) skip++;
-        mains.push(net.add('main', strayed(land, rounded([start, { x: q.x + s, z: q.z + c }, away, ...pts.slice(skip)], 2), stray, mid, reach, rng), o.most >= 5 ? 5 : 4, [false, true])); continue;
+        mains.push(net.add('main', strayed(land, rounded([start, { x: q.x + s, z: q.z + c }, away, ...pts.slice(skip)], 2), stray, mid, reach, rng), 4, [false, true])); continue;
       }
     }
     mains.push(net.add('main', strayed(land, rounded([start, ...pts.slice(skip + 1)], 2), stray, mid, reach, rng), 4, [false, true]));
