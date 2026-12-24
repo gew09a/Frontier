@@ -533,7 +533,7 @@ tale('rusk', 9, 'The Captain\'s Price', 'hobb', {
   cheers: 'I don\'t want it in the house.',
   goals: [{ t: 'kill', enemies: ['rusk'], count: 1, label: 'Captain Rusk slain', area: 'redsash' }], pay: { gear: { slot: 'weapon', ilvl: 10, rarity: 'rare' } },
 });
-tale('receipts', 9, 'Never a Penny Out', 'vane', {
+tale('receipts', 10, 'Never a Penny Out', 'vane', {
   weight: 1.8, hard: true, after: ['levy', 'stolen', 'burrowkin'], ender: 'dunn',
   text: 'There\'s a man in that camp called Dole who pays by the head, and writes a receipt.\n\nI want the receipts.',
   calls: 'The wagons go over the rim nailed shut!\n\nAnd I want him to stop!',
