@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { FOOTPRINTS, TOWN, VALE_CELL, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
-import { PAINTED, style, viewFocus, worldUniforms } from '../../materials/index.ts';
+import { PAINTED, viewFocus, worldUniforms } from '../../materials/index.ts';
 import { noSoil, setSoil } from '../../materials/contact.ts';
 import { kitSteps, worldBatchSteps, type Item } from '../frontier/batch.ts';
 import { groundMeshSteps } from '../frontier/groundMesh.ts';
@@ -12,6 +12,7 @@ import { createLightRig } from '../lights.ts';
 import { createFader } from '../kit/fade.ts';
 import { dist } from '../noise.ts';
 import { createSky } from '../sky.ts';
+import { styledWind } from '../styled.ts';
 import { createAir } from './air.ts';
 import { DRESSING, LITTER_KINDS, crops, litter } from './dressing.ts';
 import { createValeFoliage } from './foliage.ts';
@@ -118,6 +119,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     // Without real shadows the ground carries painted ones, and everything is a shade darker: light without shadow bleaches.
     setDetail(level) {
       if (plain !== (level === 0)) { for (const it of batch.items) { const o = full.get(it) ?? { lod: it.lod, hide: it.hide }; full.set(it, o); const small = o.hide < 200 && o.hide !== ROOM_M; it.lod = level === 0 ? o.lod * PLAIN_LOD : o.lod; if (small && it.hide > 0) it.hide = level === 0 ? o.hide * PLAIN_HIDE : o.hide; } lastX = Infinity; }
+      if (plain !== (level === 0)) { foliage.sparse(level === 0); lastX = Infinity; }
       plain = level === 0; DIM.value = plain ? 0.62 : 0; mood.exposure = plain ? 0.88 : 1; },
     // Under somebody's roof the camera stays in the room if it can. Outside there is no ceiling.
     ceiling: (x, z) => (home === null ? (below ? (galleryDistance(x, z) < -0.2 ? below + 4.5 : -Infinity) : Infinity) : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),
@@ -136,7 +138,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       fader.update(dt);
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.7 + 0.4 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
-      if (PAINTED) worldUniforms.uWind.value.z *= style.grass[2];
+      if (PAINTED) styledWind();
       worldUniforms.uFogLift.value = 0.8;
       viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
       if (dist(x - lastX, z - lastZ) > REFRESH_M) {

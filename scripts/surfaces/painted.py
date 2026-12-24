@@ -74,10 +74,21 @@ def blocks(seed, rows, across, gap=5.0, round_=16.0, wild=0.35, shift=0.5):
     return dist, label, u_, v_, n
 
 
+# Which grained pictures a painted one takes its colours and its lightness from: name -> file, number of the layer. The continent's own grounds have a set of their own.
+GROUNDS = ['turf', 'litter', 'sand', 'snow', 'gravel', 'crust', 'cracked', 'ice']
+GROUND_DIR = os.path.join(OUT, '..', '..', 'env', 'continent', 'grounds')
+AS_GROUND = False
+
+
+def old(name, kind):
+    if AS_GROUND: f, k = os.path.join(GROUND_DIR, kind), GROUNDS.index(name)
+    else: i = ORDER.index(name); f, k = (os.path.join(OUT, kind), i) if i < 14 else (os.path.join(OUT, kind + '-wild'), i - 14)
+    return cv2.imread(f + '.webp')[k * N:(k + 1) * N, :, ::-1] / 255.0
+
+
 def drift(name, soft=22, much=1.0):
     """What the grained picture of the same surface looks like from far away: moss here, soot there, one stone redder than the next. Its colours are the colours of this land."""
-    i = ORDER.index(name); f, k = ('colour', i) if i < 14 else ('colour-wild', i - 14)
-    c = cv2.imread(os.path.join(OUT, f + '.webp'))[k * N:(k + 1) * N, :, ::-1] / 255.0
+    c = old(name, 'colour')
     c = np.stack([blur(c[..., j], soft) for j in range(3)], 2)
     return 1 + (c / c.reshape(-1, 3).mean(0) - 1) * much
 
@@ -294,13 +305,40 @@ POWER = dict(stone=1.1, brick=1.15, timber=1.15, bark=1.1, plaster=1.0, thatch=1
              snow=0.8, ice=1.1, sand=0.5, lava=1.15, moss=1.0, redrock=1.0, salt=1.0, scree=1.05, mud=1.05)
 
 
+# The same of the continent's grounds (groundPictures.ts).
+GROUND_POWER = dict(turf=0.95, litter=0.95, sand=1.0, snow=0.9, gravel=0.8, crust=0.95, cracked=0.85, ice=1.0)
+
+
+def litter():
+    # Leaves of many years, one over the other and half gone to earth, moss where nobody walks.
+    v, h = petals(301, 620, 17, 8, 1.8); broad = noise(302, 1, 7, 1.1); bare = ss(0.50, 0.72, noise(303, 1, 9, 1.0))
+    c = lerp(tint(0.82 + 0.28 * v + 0.12 * (broad - 0.5), 0.3 + 0.7 * v), tint(0.90 + 0.14 * (broad - 0.5), broad), (bare * 0.8)[..., None])
+    return c * drift('litter', 20, 0.6), lift(blur(h, 2) * (1 - 0.7 * bare) + 0.4 * broad)
+
+
+def gravel():
+    on, up, i = pebbles(311, 900, 0.008, 0.026); r = rng(312); tone, hue = r.uniform(0.88, 1.12, 900)[i], r.random(900)[i]; broad = noise(313, 1, 7)
+    bed = tint(0.90 + 0.14 * (broad - 0.5), broad) * (1 - 0.12 * blur(on, 4))[..., None]
+    return lerp(bed, tint(tone * (1 - 0.10 * up), hue), (on * 0.8)[..., None]) * drift('gravel', 26, 0.45), blur(lift(broad) * 0.5 + on * (0.5 - 0.3 * np.abs(up)), 1.4)
+
+
+def crust():
+    pts = grid_points(321, 7, 7, 0.9); d1, d2, i = cells(pts); wx, wy = (noise(322, 1, 6) - 0.5) * 0.07, (noise(323, 1, 6) - 0.5) * 0.07
+    edge = bend(d2 - d1, wx, wy); dome = ss(0.004, 0.050, edge); broad = noise(324, 1, 6)
+    return tint(0.78 + 0.26 * dome + 0.16 * (broad - 0.5) + 0.06 * np.clip(rim(blur(dome, 2), 4), -0.5, 0.8), broad) * drift('crust', 26, 0.4), blur(dome * (0.8 + 0.2 * broad), 1.5)
+
+
+def cracked():
+    pts = grid_points(331, 7, 7, 0.75); d1, d2, i = cells(pts); wx, wy = (noise(332, 1, 7) - 0.5) * 0.03, (noise(333, 1, 7) - 0.5) * 0.03
+    edge = bend(d2 - d1, wx, wy); on = ss(0.002, 0.020, edge); broad = noise(334, 1, 6); tone = blur(rng(335).uniform(0.94, 1.06, len(pts))[i], 2)
+    return tint((0.80 + 0.20 * on) * tone * (1 + 0.12 * (broad - 0.5)), broad) * drift('cracked', 26, 0.4), blur(on * (0.75 + 0.25 * broad), 1.6)
+
+
 def level(name, c, h):
     """As light and of the same colour as the grained picture is on average, so that no wall and no field changes its value."""
-    i = ORDER.index(name); f, k = ('', i) if i < 14 else ('-wild', i - 14)
-    old = [cv2.imread(os.path.join(OUT, w + f + '.webp'))[k * N:(k + 1) * N, :, ::-1] / 255.0 for w in ('colour', 'height')]
-    want = lit(old[0], old[1][..., 0], POWER[name], 70 / 255, 420 / 255)
+    power = (GROUND_POWER if AS_GROUND else POWER)[name]; want = lit(old(name, 'colour'), old(name, 'height')[..., 0], power, 70 / 255, 420 / 255)
     c = np.clip(c / c.reshape(-1, 3).mean(0) * 0.5, 0, 1)
-    for _ in range(4): c = np.clip(c * (want / lit(c, h, POWER[name], 205 / 255, 130 / 255)) ** (1 / (POWER[name] * 1.25)), 0, 1)
+    for _ in range(4): c = np.clip(c * (want / lit(c, h, power, 205 / 255, 130 / 255)) ** (1 / (power * 1.25)), 0, 1)
     return c
 
 
@@ -313,6 +351,14 @@ def main():
     os.makedirs(HERE, exist_ok=True)
     cv2.imwrite(os.path.join(HERE, 'colour.webp'), np.vstack(colour)[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 90])
     cv2.imwrite(os.path.join(HERE, 'height.webp'), np.vstack(height), [cv2.IMWRITE_WEBP_QUALITY, 92])
+    global AS_GROUND
+    AS_GROUND, far = True, []
+    for name in GROUNDS:
+        c, h = globals()[name](); h = np.clip(h, 0, 1); far.append((level(name, np.clip(c, 0, None), h), h)); print('ground', name, 'spread %.3f' % (far[-1][0].mean(2).std() * 2))
+    os.makedirs(os.path.join(GROUND_DIR, 'painted'), exist_ok=True)
+    cv2.imwrite(os.path.join(GROUND_DIR, 'painted', 'colour.webp'), np.vstack([(c * 255 + 0.5).astype(np.uint8) for c, _ in far])[..., ::-1], [cv2.IMWRITE_WEBP_QUALITY, 90])
+    cv2.imwrite(os.path.join(GROUND_DIR, 'painted', 'height.webp'), np.vstack([(h * 255 + 0.5).astype(np.uint8) for _, h in far]), [cv2.IMWRITE_WEBP_QUALITY, 92])
+    if os.environ.get('GROUNDS'): cv2.imwrite(os.environ['GROUNDS'], cv2.resize(np.vstack([np.hstack([np.vstack([old(n, 'colour')[..., ::-1], c[..., ::-1]]) for n, (c, _) in list(zip(GROUNDS, far))[i:i + 4]]) for i in (0, 4)]) * 255, None, fx=0.45, fy=0.45, interpolation=cv2.INTER_AREA))
     if os.environ.get('SHEET'):
         tiles = [np.vstack([a[..., ::-1], np.repeat(b[..., None], 3, 2)]) for a, b in zip(colour, height)]
         while len(tiles) % 8: tiles.append(np.zeros_like(tiles[0]))

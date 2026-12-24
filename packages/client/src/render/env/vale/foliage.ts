@@ -119,29 +119,29 @@ const GREEN = 'vec3 g = turfOf( b, gc.rgb, worn ) * shadeAt( foot.x ); g = mix( 
 /** Ground without gaps: what grows, lies and gathers between everything else. In place of the kinds of the same name, or besides them. */
 const LUSH: CoverKind[] = [
   {
-    name: 'sward', prop: sward(3, 7, 0.36, 0.015, 0.25, 0.5), count: 7800, tile: 30, scale: [0.72, 1.35], anywhere: true, thin: true, grass: true,
+    name: 'sward', prop: sward(3, 7, 0.36, 0.015, 0.25, 0.5, 3), count: 7600, tile: 30, scale: [0.72, 1.35], anywhere: true, thin: true, grass: true,
     live: `${A} ${SPOT} ${TALLNESS} alive = step( 0.05, gc.a ) * step( r, gc.a * 2.6 ) * step( r * 0.80 + 0.10, 1.0 - worn ) * step( 0.06, foot.x ) * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) ) * ( 0.70 + 0.85 * smoothstep( 0.32, 0.78, tall ) ) * ( 1.0 - 0.45 * worn );`,
     tint: `${GREEN} vColor.rgb = color.rgb * g * ( 1.24 + 0.34 * h1( b ) );`,
   },
   {
     // Further off the same, fewer and larger, until one sees only the colour.
-    name: 'vale-grass', prop: sward(11, 8, 0.42, 0.022, 0.38, 0.55), count: 6200, tile: 66, scale: [0.95, 1.8], anywhere: true, thin: true, grass: true,
+    name: 'vale-grass', prop: sward(11, 8, 0.42, 0.022, 0.38, 0.55, 5), count: 5600, tile: 66, scale: [0.95, 1.8], anywhere: true, thin: true, grass: true,
     live: `${A} ${SPOT} ${TALLNESS} alive = step( 0.05, gc.a ) * step( r, gc.a * 2.2 ) * step( r * 0.80 + 0.14, 1.0 - worn ) * step( 0.10, foot.x ) * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) ) * ( 0.70 + 0.85 * smoothstep( 0.32, 0.78, tall ) ) * smoothstep( 7.0, 13.0, length( b - uFocus ) );`,
     tint: `${GREEN} vColor.rgb = color.rgb * g * ( 1.22 + 0.30 * h1( b ) );`,
   },
   {
     // Rank grass where nobody mows: islands of it in the open, and all along the ways.
-    name: 'tussock', prop: rank(9), count: 1500, tile: 62, scale: [0.6, 1.25], anywhere: true, thin: true, grass: true,
+    name: 'tussock', prop: rank(9), count: 1300, tile: 62, scale: [0.6, 1.25], anywhere: true, thin: true, grass: true,
     live: `${A} ${SPOT} float isle = smoothstep( 0.56, 0.66, n1( b * 0.13 + 13.0 ) * 0.7 + n1( b * 0.5 ) * 0.3 ) + 0.55 * smoothstep( 2.8, 3.6, road ) * ( 1.0 - smoothstep( 4.4, 6.2, road ) ); alive = step( r, gc.a * 1.6 ) * step( h1( b + 2.0 ), isle ) * step( worn, 0.35 ) * step( 0.2, foot.x ) * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) );`,
     tint: `${GREEN} g = mix( g, g * vec3( 1.30, 1.12, 0.72 ), 0.55 * smoothstep( 0.4, 0.8, n1( b * 0.2 ) ) ); vColor.rgb = color.rgb * g * ( 1.12 + 0.28 * h1( b ) );`,
   },
   {
-    name: 'vale-flower', prop: blossoms(9), count: 1500, tile: 58, scale: [0.85, 1.35], anywhere: true, thin: true,
+    name: 'vale-flower', prop: blossoms(9, 9), count: 1300, tile: 58, scale: [0.85, 1.35], anywhere: true, thin: true,
     live: `${A} ${SPOT} alive = smoothstep( 0.0, 0.2, step( 0.60, n1( b * 0.085 + 50.0 ) * 0.72 + n1( b * 0.4 ) * 0.28 ) ) * step( r, cb.a * 0.9 + 0.12 * ca.g ) * step( 0.2, gc.a ) * step( worn, 0.4 ) * step( 0.2, foot.x );`,
     tint: 'float q = n1( b * 0.045 + 9.0 ), s = h1( b + 3.0 ); vec3 pet = q < 0.36 ? vec3( 0.80, 0.78, 0.68 ) : q < 0.56 ? vec3( 0.78, 0.58, 0.14 ) : q < 0.64 ? vec3( 0.66, 0.15, 0.10 ) : vec3( 0.33, 0.36, 0.72 ); pet = s > 0.86 ? vec3( 0.80, 0.78, 0.68 ) : pet; vColor.rgb = color.r > 0.9 && color.b > 0.9 ? color.rgb * pet : color.r < 0.2 ? turfOf( b, gc.rgb, 0.0 ) : color.rgb;',
   },
   {
-    name: 'clover', prop: clover(5), count: 1700, tile: 44, scale: [0.8, 1.6], anywhere: true, thin: true,
+    name: 'clover', prop: clover(5), count: 1400, tile: 44, scale: [0.8, 1.6], anywhere: true, thin: true,
     live: `${A} ${SPOT} alive = step( 0.55, n1( b * 0.16 + 71.0 ) * 0.7 + n1( b * 0.6 ) * 0.3 ) * step( r, gc.a * 1.5 + 0.25 * smoothstep( 0.1, 0.4, worn ) ) * step( 0.04, gc.a ) * step( worn, 0.72 ) * step( 0.1, foot.x );`,
     tint: `${GREEN} vColor.rgb = color.rgb * g * vec3( 0.86, 1.10, 0.86 ) * ( 0.98 + 0.24 * h1( b ) );`,
   },
@@ -153,23 +153,23 @@ const LUSH: CoverKind[] = [
   },
   {
     // At the foot of every wall, rock and post.
-    name: 'footgrass', prop: sward(23, 9, 0.40, 0.017, 0.17, 0.6), count: 2600, tile: 46, scale: [0.6, 1.4], anywhere: true, thin: true, grass: true,
+    name: 'footgrass', prop: sward(23, 9, 0.40, 0.017, 0.17, 0.6, 3), count: 2000, tile: 46, scale: [0.6, 1.4], anywhere: true, thin: true, grass: true,
     live: `${A} gather( b, 0.06 + 0.26 * r * r ); ${SPOT} alive = step( abs( foot.x - 0.2 ), 0.24 ) * step( h1( b + 1.0 ), 0.95 - 0.55 * wayShare( road, n ) ) * step( foot.z, 0.3 ) * step( 0.36, n1( b * 0.45 + 5.0 ) + 0.25 * gc.a ) * ( 1.0 - smoothstep( 0.25, 0.4, m.b ) ) * ( 0.7 + 0.5 * n1( b * 0.7 ) );`,
     tint: `${GREEN} vColor.rgb = color.rgb * mix( g, vec3( 0.150, 0.175, 0.070 ), 0.55 * smoothstep( 0.2, 0.7, worn ) ) * ( 1.10 + 0.3 * h1( b ) );`,
   },
   {
-    name: 'footstone', prop: cobbles(5), count: 850, tile: 46, scale: [0.6, 1.5], anywhere: true,
+    name: 'footstone', prop: cobbles(5), count: 650, tile: 46, scale: [0.6, 1.5], anywhere: true,
     live: `${A} gather( b, 0.08 + 0.45 * r ); ${SPOT} alive = step( abs( foot.x - 0.3 ), 0.34 ) * step( foot.z, 0.3 ) * step( 0.42, n1( b * 0.5 + 25.0 ) );`,
     tint: 'vColor.rgb = color.rgb * mix( vec3( 0.95, 0.92, 0.88 ), gc.rgb * 1.7, 0.5 ) * ( 0.75 + 0.35 * h1( b ) );',
   },
   {
     // Under every tree, and thick on the floor of a wood.
-    name: 'fallen', prop: fallen(7), count: 1900, tile: 44, scale: [0.75, 1.35], anywhere: true, thin: true,
+    name: 'fallen', prop: fallen(7), count: 1500, tile: 44, scale: [0.75, 1.35], anywhere: true, thin: true,
     live: `${A} ${SPOT} float crown = foot.y * ( 1.0 - smoothstep( 0.6, 3.3, foot.x ) ); alive = step( r, max( crown * 0.95, 0.42 * ca.g + 0.30 * cc.r ) * ( 0.4 + 0.9 * n1( b * 0.33 + 8.0 ) ) ) * step( 0.05, foot.x ) * step( wayShare( road, n ), 0.8 );`,
     tint: 'float q = h1( b + 6.0 ), k = n1( b * 0.08 + 33.0 ); vec3 leaf = mix( vec3( 0.250, 0.145, 0.062 ), vec3( 0.360, 0.235, 0.085 ), q ); leaf = mix( leaf, vec3( 0.300, 0.110, 0.050 ), 0.7 * step( 0.72, k ) ); vColor.rgb = color.rgb * mix( leaf, gc.rgb, 0.18 ) * ( 0.8 + 0.4 * q ) * shadeAt( foot.x );',
   },
   {
-    name: 'vale-pebble', prop: cobbles(8), count: 420, tile: 62, scale: [0.5, 1.5], anywhere: true,
+    name: 'vale-pebble', prop: cobbles(8), count: 300, tile: 62, scale: [0.5, 1.5], anywhere: true,
     live: `${A} ${SPOT} alive = step( r, 0.10 + 0.55 * cb.b + 0.2 * ca.a + 0.55 * smoothstep( 0.15, 0.5, worn ) * smoothstep( 1.0, 0.6, worn ) ) * step( 0.1, foot.x );`,
     tint: 'vColor.rgb = color.rgb * mix( vec3( 0.95, 0.92, 0.88 ), gc.rgb * 1.6, 0.5 ) * ( 0.78 + 0.35 * h1( b ) );',
   },
@@ -272,19 +272,23 @@ const CLASSIC: CoverKind[] = [
   },
 ];
 /** Ferns are fronds, not swords. */
-const softer = (k: CoverKind): CoverKind => (k.name === 'fern' ? { ...k, prop: softFern(6), count: 620, scale: [0.6, 1.25], thin: true } : k.name === 'bluebell' ? { ...k, prop: blossoms(61, 13, 1.3, 1.12), count: 1900, scale: [0.85, 1.35], thin: true } : k.name === 'bracken' ? { ...k, prop: softFern(14, 8, 0.8), scale: [0.55, 1.2], thin: true } : k);
-const KINDS: CoverKind[] = PAINTED ? [...CLASSIC.filter((k) => !GONE.has(k.name) && !LUSH.some((l) => l.name === k.name)).map(softer), ...LUSH] : CLASSIC;
+const softer = (k: CoverKind): CoverKind => (k.name === 'fern' ? { ...k, prop: softFern(6, 6), count: 520, scale: [0.6, 1.25], thin: true } : k.name === 'bluebell' ? { ...k, prop: blossoms(61, 10, 1.3, 1.15), count: 1600, scale: [0.85, 1.35], thin: true } : k.name === 'bracken' ? { ...k, prop: softFern(14, 7, 0.8), count: 420, scale: [0.55, 1.2], thin: true } : k);
+export const COVER_KINDS: CoverKind[] = PAINTED ? [...CLASSIC.filter((k) => !GONE.has(k.name) && !LUSH.some((l) => l.name === k.name)).map(softer), ...LUSH] : CLASSIC;
 /** Where shade is laid down beforehand, plants stand in it as well. */
-for (const k of KINDS) k.tint += ' vColor.rgb *= 1.0 - uDim * 0.9 * cc.b;';
-const at = (name: string) => KINDS.findIndex((k) => k.name === name);
+for (const k of COVER_KINDS) k.tint += ' vColor.rgb *= 1.0 - uDim * 0.9 * cc.b;';
+const at = (name: string) => COVER_KINDS.findIndex((k) => k.name === name);
 const GRASS = at('vale-grass'), SWARD = at('sward'), FLOWER = at('vale-flower'), WHEAT = at('wheat'), FERN = at('fern'), MUSHROOM = at('mushroom'), REEDS = at('reeds'), GLOWCAP = at('glowcap'), COBWEB = at('cobweb'), BRAMBLE = at('bramble'), BRACKEN = at('bracken'), BLUEBELL = at('bluebell'), HEATHER = at('heather'), MOORGRASS = at('moorgrass');
 
-export interface ValeFoliage extends Foliage { /** Which kinds are worth drawing from here. Call after a few metres, not every frame. */ survey(x: number, z: number): void }
+/** What the classic world has none of: the first to go where there is no proper card. */
+const EXTRAS = ['clover', 'weed', 'footgrass', 'footstone', 'fallen'].map(at).filter((i) => i >= 0);
+export interface ValeFoliage extends Foliage { /** Which kinds are worth drawing from here. Call after a few metres, not every frame. */ survey(x: number, z: number): void; /** Half as much of it, for a machine without a proper card. */ sparse(on: boolean): void }
 
 export function createValeFoliage(cover: ValeCover): ValeFoliage {
-  const f = createCover(cover.uniforms, KINDS, OWN), here = new Float32Array(SHARES), most = new Float32Array(SHARES), on = (v: number) => (v > 0.05 ? 1 : 0);
+  const f = createCover(cover.uniforms, COVER_KINDS, OWN), here = new Float32Array(SHARES), most = new Float32Array(SHARES), on = (v: number) => (v > 0.05 ? 1 : 0);
+  let half = false;
   return {
     ...f,
+    sparse(v) { half = v; },
     survey(x, z) {
       most.fill(0);
       for (let i = 0; i < 9; i++) {
@@ -293,7 +297,7 @@ export function createValeFoliage(cover: ValeCover): ValeFoliage {
         for (let k = 0; k < SHARES; k++) if (here[k]! > most[k]!) most[k] = here[k]!;
       }
       const m = most, dark = Math.max(here[SHARE.web]!, here[SHARE.blight]!, here[SHARE.stone]!);
-      f.share(GRASS, 1 - 0.7 * dark); if (SWARD >= 0) f.share(SWARD, 1 - 0.7 * dark); f.share(FLOWER, dark > 0.8 ? 0 : 1);
+      f.share(GRASS, 1 - 0.7 * dark); if (PAINTED) { const k = half ? 0.45 : 1; f.share(SWARD, half ? 0 : 1 - 0.7 * dark); f.share(GRASS, k * (1 - 0.7 * dark)); for (const i of EXTRAS) f.share(i, k); } f.share(FLOWER, dark > 0.8 ? 0 : 1);
       f.share(WHEAT, on(m[SHARE.farm]!)); f.share(FERN, on(m[SHARE.forest]!)); f.share(MUSHROOM, on(m[SHARE.forest]!)); f.share(BLUEBELL, on(m[SHARE.forest]!));
       f.share(REEDS, on(m[SHARE.shore]!)); f.share(GLOWCAP, on(m[SHARE.web]!)); f.share(COBWEB, on(m[SHARE.web]!)); f.share(BRAMBLE, on(m[SHARE.blight]!));
       f.share(BRACKEN, on(Math.max(m[SHARE.forest]!, m[SHARE.pine]!))); f.share(HEATHER, on(m[SHARE.heath]!)); f.share(MOORGRASS, on(m[SHARE.heath]!));

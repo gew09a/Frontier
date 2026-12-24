@@ -4,6 +4,7 @@ import type { EnvironmentView } from '../../../contracts.ts';
 import { PAINTED, style, worldUniforms } from '../../materials/index.ts';
 import { dayClock } from '../continent/day.ts';
 import type { LightRig } from '../lights.ts';
+import { styled } from '../styled.ts';
 import { smoothstep } from '../noise.ts';
 
 /**
@@ -54,7 +55,6 @@ export function moodShares(x: number, z: number, out: Float32Array): void {
   out[0] = rest - out[PIT_AT + 1]! - out[PIT_AT + 2]! - out[PIT_AT + 3]!;
 }
 export const MOOD_COUNT = COUNT;
-const tmp = new THREE.Color();
 
 // ── The hour ────────────────────────────────────────────────────────────────────
 /** What the low sun and the moon make of a country's own colour: towards what, and how far. Something of the country always stays. */
@@ -97,10 +97,8 @@ export function createValeMood(sky: THREE.Mesh, lights: LightRig, mood: Environm
       color('sun', lights.sun.color); lights.sun.intensity = num('sunI') * (1 - 0.12 * hours.gold) * (1 - 0.42 * dark);
       color('sky', lights.hemi.color); color('ground', lights.hemi.groundColor); lights.hemi.intensity = num('hemiI') * (1 - 0.08 * hours.gold) * (1 - 0.44 * dark);
       if (PAINTED) {
-        const s = style, day = 1 - 0.75 * dark, to = (c: THREE.Color, hex: string, k: number): void => { c.lerp(tmp.set(hex), k * day); };
-        to(mood.fog, s.air[2], s.air[3]); to(mood.sky, s.air[2], s.air[3] * 0.45); mood.fogNear *= s.air[0]; mood.fogFar *= s.air[1];
-        (u.uHorizon!.value as THREE.Color).copy(mood.fog); (u.uMid!.value as THREE.Color).copy(mood.sky); to(u.uZenith!.value as THREE.Color, s.air[2], s.air[3] * 0.22);
-        lights.sun.intensity *= s.light[0]; to(lights.sun.color, s.light[1], s.light[2]); lights.hemi.intensity *= s.light[3]; to(lights.hemi.color, s.light[4], s.light[5]);
+        styled({ fog: mood.fog, mid: mood.sky, high: u.uZenith!.value as THREE.Color }, lights.sun, lights.hemi, dark);
+        mood.fogNear *= style.air[0]; mood.fogFar *= style.air[1]; (u.uHorizon!.value as THREE.Color).copy(mood.fog); (u.uMid!.value as THREE.Color).copy(mood.sky);
       }
       // No enemy horizon here: that belongs to the frontier.
       u.uFoe!.value = 0; u.uGloom!.value = Math.min(1, num('gloom') + (PAINTED ? style.gloom * 0.6 : 0)); u.uCover!.value = Math.min(1, num('cover') + (PAINTED ? style.gloom * 0.5 : 0)) * (1 - 0.45 * dark); color('cloud', u.uPale!.value); u.uFair!.value = 1; u.uNight!.value = dark;
