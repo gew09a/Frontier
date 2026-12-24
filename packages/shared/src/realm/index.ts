@@ -17,6 +17,8 @@ export { realmCell, type RealmCell } from './cell.ts';
 export { OPEN_CAMPS } from './open.ts';
 export { settleRealm } from './install.ts';
 export { homeOf, insideHouse, realmHomes, type Home } from './homes.ts';
+export { clearOfWonders, wonderFloors, wonderPieces, wondersOf } from './wonders.ts';
+export { placeIn } from './cell.ts';
 export { besideTown, townPieces, townsToLay, townTrees, townscapeOf, type Townscape } from './townscape.ts';
 export * from './tables.ts';
 export * from './things.ts';
