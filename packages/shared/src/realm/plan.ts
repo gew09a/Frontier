@@ -306,7 +306,7 @@ function settle(book: RegionContent): RegionPlan {
     const own = s.area ? places.get(s.area)?.row.packs ?? [] : [], weak = baseOf([s.enemy]) <= cap ? null : [...own, ...book.wild.packs].filter((k) => k.who.length === 1 && baseOf(k.who) <= cap)[0]?.who[0] ?? null, enemy = weak ?? s.enemy;
     spawns[i] = { ...s, enemy, level: Math.max(baseOf([enemy]), Math.min(s.level, cap)), ...(d < OFF_ROAD_M ? { mild: true } : {}) };
   });
-  const heads = headsOf(region); structures.push(...heads.springs); for (const s of heads.springs) clearings.push({ x: s.x, z: s.z, r: 6 * s.s });
+  const heads = headsOf(region, [...people.values(), ...wakes, ...things, ...structures.filter((q) => q.kind === 'waystone'), ...sitesOf(region).filter((q) => q.kind === 'waystone' || q.kind === 'bridge')]); structures.push(...heads.springs); for (const s of heads.springs) clearings.push({ x: s.x, z: s.z, r: 6 * s.s });
   for (const s of heads.stones) { planted.push({ kind: 'boulder', x: s.x, z: s.z, s: Math.round(s.s * 100) / 100, seed: Math.abs(Math.round(s.x * 7 + s.z)) % 4096 }); clearings.push({ x: s.x, z: s.z, r: 2.5 }); }
   const laid = sensible({ region, book, places, structures, people, things, wakes, guards, chests, hearts, lanes, stones }, ways);
   const all = [...laid.town, ...laid.own];

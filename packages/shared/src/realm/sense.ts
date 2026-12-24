@@ -35,7 +35,7 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
     others,
     road: (x, z) => Math.min(contRoadDistance(x, z), lanes.length ? toLines(lanes, x, z, 14) - LANE_HALF_M : Infinity, ways.length ? toLines(ways, x, z, 12) - PATH_HALF_M : Infinity),
     stays: (s) => s.kind === 'waystone' || s.kind === 'spring_head' || (BOATS.has(s.kind) && !dry(s.x, s.z)),
-    room: (s) => (BOATS.has(s.kind) || dry(s.x, s.z)) && regionAt(s.x, s.z) === region && contSlope(s.x, s.z, 3) < 0.7 && steepUnder(s) <= mostUnder(s) && !onFeet(s),
+    room: (s) => (BOATS.has(s.kind) || dry(s.x, s.z)) && regionAt(s.x, s.z) === region && contSlope(s.x, s.z, 3) < 0.7 && steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M && !onFeet(s),
   }) };
 }
 
@@ -48,6 +48,12 @@ function steepUnder(s: Structure): number {
   for (const u of [-0.85, 0, 0.85]) for (const v of [-0.85, 0, 0.85]) { const h = contHeight(p.cx + u * p.hx * p.c + v * p.hz * p.n, p.cz - u * p.hx * p.n + v * p.hz * p.c); lo = Math.min(lo, h); hi = Math.max(hi, h); }
   return hi - lo;
 }
+/** How far the ground lies off the straight line between the two ends of a piece of wall: over that it would hang, or be buried. */
+function bumpUnder(s: Structure): number {
+  if (!ROWS.test(s.kind)) return 0; const p = plateOf(s), at = (t: number): number => contHeight(p.cx + t * p.hx * p.c, p.cz - t * p.hx * p.n), a = at(-0.9), b = at(0.9);
+  return Math.max(...[-0.45, 0, 0.45].map((t) => Math.abs(at(t) - (a + ((b - a) * (t + 0.9)) / 1.8))));
+}
+const BUMP_M = 0.22;
 /** And how much of that it bears: a fence follows a bank, a tent leans, a house has a footing, a statue stands or falls. */
 function mostUnder(s: Structure): number {
   if (LIES.test(s.kind)) return Infinity; const p = plateOf(s), long = Math.max(p.hx, p.hz) * 1.7;
@@ -55,7 +61,7 @@ function mostUnder(s: Structure): number {
 }
 /** Where the hill is too steep for it, a few paces aside; and where it is steep all round, nobody has put it up. */
 function flatter(s: Structure, ok: (x: number, z: number) => boolean): Structure[] {
-  if (s.kind === 'waystone' || s.kind === 'spring_head' || BOATS.has(s.kind) || steepUnder(s) <= mostUnder(s)) return [s];
+  if (s.kind === 'waystone' || s.kind === 'spring_head' || BOATS.has(s.kind) || (steepUnder(s) <= mostUnder(s) && bumpUnder(s) <= BUMP_M)) return [s];
   if (!ROWS.test(s.kind)) for (let r = 1; r <= 5; r += 1) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + r, t = { ...s, x: s.x + Math.sin(a) * r, z: s.z + Math.cos(a) * r }; if (ok(t.x, t.z) && steepUnder(t) <= mostUnder(t)) return [t]; }
   return isHouse(s.kind) ? [s] : [];
 }
@@ -63,11 +69,11 @@ function flatter(s: Structure, ok: (x: number, z: number) => boolean): Structure
 // ── Rivers ──────────────────────────────────────────────────────────────────────
 
 /** Every river comes out of something: a cleft in a rock where the map only has a beginning. And where one dwindles away on dry land it goes in between stones. */
-export function headsOf(region: RegionId): { springs: Structure[]; stones: (Spot & { s: number })[] } {
+export function headsOf(region: RegionId, taken: readonly Spot[]): { springs: Structure[]; stones: (Spot & { s: number })[] } {
   const springs: Structure[] = [], stones: (Spot & { s: number })[] = [], rivers = theLand().rivers.filter((r) => r.kind === 'river' && r.points.length > 3);
   for (const r of rivers) {
     const a = r.points[0]!, b = r.points[3]!, l = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = (b.x - a.x) / l, uz = (b.z - a.z) / l;
-    if (regionAt(a.x, a.z) === region && ![3, 6, 10, 16].some((d) => waterAt(a.x - ux * d, a.z - uz * d))) springs.push({ kind: 'spring_head', x: a.x - ux * 0.6, z: a.z - uz * 0.6, yaw: Math.atan2(ux, uz), s: Math.max(0.85, Math.min(1.3, a.half / 1.7)), seed: 1 });
+    if (regionAt(a.x, a.z) === region && ![3, 6, 10, 16].some((d) => waterAt(a.x - ux * d, a.z - uz * d)) && !taken.some((w) => Math.hypot(w.x - a.x, w.z - a.z) < 8)) springs.push({ kind: 'spring_head', x: a.x - ux * 0.6, z: a.z - uz * 0.6, yaw: Math.atan2(ux, uz), s: Math.max(0.85, Math.min(1.3, a.half / 1.7)), seed: 1 });
     const e = r.points.at(-1)!, f = r.points.at(-4)!, k = Math.hypot(e.x - f.x, e.z - f.z) || 1, vx = (e.x - f.x) / k, vz = (e.z - f.z) / k; if (regionAt(e.x, e.z) !== region) continue;
     if (rivers.some((o) => o !== r && o.points.some((p) => Math.hypot(p.x - e.x, p.z - e.z) < p.half + e.half + 3)) || [6, 12, 20, 30, 40].some((d) => Array.from({ length: 12 }, (_, i) => waterAt(e.x + Math.sin(i * 0.524) * d, e.z + Math.cos(i * 0.524) * d)).some((w) => w && w.kind !== 'river'))) continue;
     for (const [u, v, s] of [[0, 1.6, 1.3], [-1.3, 0.7, 1], [1.25, 0.9, 0.9], [-0.6, 3, 0.75], [1.1, 2.6, 1.05]] as const) stones.push({ x: e.x + (vx * v - vz * u) * e.half * 0.9, z: e.z + (vz * v + vx * u) * e.half * 0.9, s: s * Math.max(0.6, e.half / 3) });
