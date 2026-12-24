@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PAINTED, styleUniforms } from './look.ts';
-import { patchContact } from './contact.ts';
+import { aroundUniforms, patchContact } from './contact.ts';
 import { patchSeeThrough } from '../seeThrough.ts';
 import { BLOOM_LAYER, CARD_LAYER, SURFACE_GLSL, surfaceUniforms } from './surfaces.ts';
 
@@ -139,7 +139,14 @@ const SKIN_FRAG_COLOR = /* glsl */`
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.80, 0.02, 0.02 ), vec3( 1.0, 0.09, 0.05 ), affixK ), step( 0.3, vFx.x ) );
     }
   }
-  ${PAINTED ? '{ float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ); diffuseColor.rgb = mix( mix( vec3( grey ), diffuseColor.rgb, uBodies.w ) * vec3( 0.97, 0.965, 0.95 ) * ( 1.0 - 0.34 * smoothstep( 0.30, 0.85, grey ) ), diffuseColor.rgb, min( vFx.x, 1.0 ) ); }' : ''}
+  ${PAINTED ? `{ float grey = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ); diffuseColor.rgb = mix( mix( vec3( grey ), diffuseColor.rgb, uBodies.w ) * vec3( 0.97, 0.965, 0.95 ) * ( 1.0 - 0.34 * smoothstep( 0.30, 0.85, grey ) ), diffuseColor.rgb, min( vFx.x, 1.0 ) ); }
+  // Whoever can be fought is told from the ground: what is nearly as light as the earth under him turns darker on pale land and paler on
+  // dark, and away from its hue. More of it the further off he is; at arm's length he has his own colours.
+  if ( uAround.w > 0.0 && vRim.a > 5.0 ) {
+    float lies = dot( uAround.rgb, vec3( 0.30, 0.56, 0.14 ) ) + 0.004, own = dot( diffuseColor.rgb, vec3( 0.30, 0.56, 0.14 ) ) + 0.004, much = mix( 0.3, 1.0, smoothstep( 5.0, 20.0, length( vViewPosition ) ) ) * ( 1.0 - min( vFx.x, 1.0 ) );
+    float alike = 1.0 - smoothstep( 0.8, 2.2, abs( log2( own / lies ) ) );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), clamp( 1.0 - 0.36 * ( uAround.rgb / lies - 1.0 ), 0.62, 1.34 ) * mix( 1.0, mix( 1.8, 0.54, smoothstep( 0.085, 0.105, lies ) ), alike ), much );
+  }` : ''}
   diffuseColor.rgb = mix( diffuseColor.rgb, vCast.rgb, castMask );
 `;
 
@@ -352,12 +359,12 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
   m.name = 'toon-character';
   m.onBeforeCompile = (s) => {
-    if (PAINTED) s.uniforms.uBodies = styleUniforms.uBodies;
+    if (PAINTED) { s.uniforms.uBodies = styleUniforms.uBodies; s.uniforms.uAround = aroundUniforms.uAround; }
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${SKIN_PARS}\nvoid main() {`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>\n${SKIN_BODY}`);
     s.fragmentShader = patchRamp(s.fragmentShader, false)
-      .replace('void main() {', `${SKIN_FRAG_PARS}\nvoid main() {`)
+      .replace('void main() {', `${SKIN_FRAG_PARS}${PAINTED ? 'uniform vec4 uAround;\n' : ''}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${SKIN_FRAG_COLOR}`)
       .replace('#include <opaque_fragment>', `${SKIN_FRAG_OUT}\n#include <opaque_fragment>`)
       .replace('#include <normal_fragment_maps>', PAINTED ? '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, normalize( vSmooth ), 0.72 - 0.35 * uBodies.y ) );' : '#include <normal_fragment_maps>')
