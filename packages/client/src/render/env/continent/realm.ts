@@ -1,5 +1,6 @@
-import { BOOKS, cellKey, cellOf, contHeight, homeOf, planOf, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
+import { BOOKS, cellKey, cellOf, contHeight, figuresOnLand, homeOf, planOf, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { structureFeed, type Built } from './feed.ts';
+import { FIGURE_MOST, landUniforms } from './ground.ts';
 import type { Yard } from './ways.ts';
 
 /**
@@ -40,6 +41,13 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
   for (const w of plan.worn) yield { ...w, grade: 0.34 };
 }
 
+/** Planted for a maze, not for a field: one row of hedge is as high as a boy, two are as high as a man on tiptoe. */
+const MAZE = 2.1;
+function tall(s: Structure): Built[] {
+  const b = drawn(s);
+  return s.kind === 'hedge' && s.s >= MAZE ? [b, { ...b, seed: s.seed + 1, y: (b.y ?? 0) + 0.92 }] : [b];
+}
+
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
   const cells = new Map<number, Structure[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [];
@@ -49,6 +57,13 @@ export function showRealm(): () => void {
     for (const s of p.structures) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k); if (l) l.push(s); else cells.set(k, [s]); }
     yards.push(...yardsOf(p));
   }
-  structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = cells.get(k)?.map(drawn) ?? none); return l; }, yards: () => yards });
-  return () => { structureFeed.remove('realm'); };
+  // One picture so far. Should there be two, the nearer one has to be chosen while one travels.
+  const [picture] = figuresOnLand();
+  if (picture) {
+    const { box, strokes } = picture; let n = 0;
+    for (const s of strokes) for (let i = 1; i < s.length && n < FIGURE_MOST; i++) landUniforms.uFigure.value[n++]!.set(s[i - 1]!.x, s[i - 1]!.z, s[i]!.x, s[i]!.z);
+    landUniforms.uFigureN.value = n; landUniforms.uFigureBox.value.set(box.x, box.z, box.hx, box.hz);
+  }
+  structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = cells.get(k)?.flatMap(tall) ?? none); return l; }, yards: () => yards });
+  return () => { structureFeed.remove('realm'); landUniforms.uFigureN.value = 0; };
 }

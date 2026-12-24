@@ -1,5 +1,5 @@
 import type { RegionId } from '../continent/api.ts';
-import type { StructureKind } from '../frontier/layout.ts';
+import type { ScatterKind, StructureKind } from '../frontier/layout.ts';
 import type { Rng } from '../rng.ts';
 import { sizeOf } from './boxes.ts';
 import type { Piece, Want } from './draft.ts';
@@ -17,6 +17,8 @@ export interface Ground {
   crew?: readonly (readonly [number, number])[];
   /** Beaten earth, and where a track comes in. Along a road the road is enough. */
   worn?: readonly (readonly [x: number, z: number, r: number])[]; gates?: readonly (readonly [number, number])[];
+  /** Planted there by somebody: kind, place, size. What does not find room is left out. */
+  trees?(r: Rng): readonly (readonly [kind: ScatterKind, x: number, z: number, s: number])[];
   pieces(r: Rng, h: Homes): readonly Piece[];
 }
 /** What people build with in a country. */
@@ -95,6 +97,9 @@ const bivouac = (r: Rng, tent: StructureKind, fence: StructureKind, more: readon
   ['campfire', -6, 0], ['campfire', 8, 1.5], ['weapon_rack', 1, -4.4, S], ['crates', -12, -2.8, any(r)], ['barrels', 14, -3.2], ['log_pile', -1.6, 3.6, any(r)], ['cart', 19, -13, any(r)],
   ...line(fence, -24, 12, -6, 15, r, 0.12), ...line(fence, 3, 15, 22, 11.5, r, 0.12), ...line(fence, -24, 12, -26, -6, r, 0.3), ...more,
 ];
+
+/** For whoever lays other grounds with the same hands (hearts.ts). */
+export const TOOLS = { E, W, N, S, j, any, one, line, round, some, graves, plot, path };
 
 export const GROUNDS = {
   // ── Where people live, or did ──
