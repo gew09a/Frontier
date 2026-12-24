@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, CONTINENT, ENEMIES, OPEN_CAMPS, PEOPLE, TICK_MS, aggroReach, contRoadDistance, contSlope, depthAt, planOf, realmCell, type RealmSpawn, FOOTPRINTS, ENTRY_NEAR_M, ENTRY_OFF_M, ENTRY_RING_M, lowestOf, toEntry } from '@frontier/shared';
+import { BOOKS, CELL_M, CONTINENT, ENEMIES, ENTRY_NEAR_M, ENTRY_OFF_M, ENTRY_RING_M, FOOTPRINTS, OPEN_CAMPS, PEOPLE, TICK_MS, aggroReach, askedFor, contRoadDistance, contSlope, depthAt, lowestOf, planOf, realmCell, toEntry, type RealmSpawn } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { damage } from '../src/sim/combat/damage.ts';
@@ -73,7 +73,7 @@ describe('those who start nothing', () => {
       if (d < ENTRY_NEAR_M) n++;
       if (d < ENTRY_OFF_M - 6 && !s.mild) wrong.push(`${s.enemy} attacks ${d.toFixed(0)} m from the road at ${s.x.toFixed(0)}/${s.z.toFixed(0)}`);
       // Across the border live others, and whoever has a name keeps their strength. So do those a tale sends one here for, if they let people pass.
-      if (s.level > most && !s.named && !(s.mild && d >= ENTRY_NEAR_M && s.level <= most + 1) && (s.enemy.startsWith(`${id}:`) || (d < ENTRY_NEAR_M && s.level > most + 6))) wrong.push(`${s.enemy} is level ${s.level}, ${d.toFixed(0)} m from the road at ${s.x.toFixed(0)}/${s.z.toFixed(0)}, ${most} at most`);
+      if (s.level > most && !s.named && !(s.mild && d >= ENTRY_NEAR_M && askedFor(plan.book, s.area, [s.enemy])) && (s.enemy.startsWith(`${id}:`) || (d < ENTRY_NEAR_M && s.level > most + 6))) wrong.push(`${s.enemy} is level ${s.level}, ${d.toFixed(0)} m from the road at ${s.x.toFixed(0)}/${s.z.toFixed(0)}, ${most} at most`);
     } }
     // Not empty either.
     expect(n).toBeGreaterThan(15);
