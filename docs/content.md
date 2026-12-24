@@ -295,7 +295,7 @@ export const SKERROW = region({
 | `grow.ts`, `grounds.ts`, `filling.ts`, `remains.ts`, `landmarks.ts` | larger places: how far an area spreads, what it is made of, how that is laid and joined by tracks, small remains, what is tall and from where one sees it |
 | `open.ts` | the second layer of enemies: an even grid of 38 m over all ground, for every spot that has nobody within 21 m. Its camps are numbered from `OPEN_CAMPS` on |
 | `plan.ts` | a region put on the land, once, always the same |
-| `bake.ts` | the same written down; believed only while land and draft still say what they said then. `PLAN_VERSION` goes up when a layout rule changes, `GROUNDS_VERSION` when growing, grounds, tracks or landmarks do. After it: `scripts/finds/lay.ts` twice (the second run must change nothing, and no find may be lost), `scripts/war/ways.ts` |
+| `bake.ts` | the same written down; believed only while land and draft still say what they said then. `PLAN_VERSION` goes up when a layout rule changes, `GROUNDS_VERSION` when growing, grounds, tracks or landmarks do. The finds are part of the key: bake and `scripts/finds/lay.ts` take turns until neither changes anything, usually twice (the second run must change nothing, and no find may be lost), `scripts/war/ways.ts` |
 | `cell.ts` | `realmCell(cx, cz)`: structures, trees, people, things, spawns of 64 m |
 | `tables.ts` | `PEOPLE TALES PLACES THINGS` of Briarvale and all regions; `placeAt`, `talesOf` |
 | `tale.ts` | what a tale is, stages, when it is ready |
