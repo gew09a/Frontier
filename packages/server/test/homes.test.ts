@@ -12,7 +12,7 @@ const at = ({ s }: Home, u: number, v: number): [number, number] => { const c = 
 
 describe('houses in the towns of the realm', () => {
   it('nearly all of them can be walked into from the street, and out of again', () => {
-    const homes = realmHomes(), shut: string[] = []; expect(homes.length).toBeGreaterThan(600);
+    const homes = realmHomes(), shut: string[] = []; /* Whoever sells, serves or is asked for by a tale has an open door; everybody else is at home behind a shut one. */ expect(homes.length).toBeGreaterThan(300);
     for (const h of homes) {
       const { room, front, s } = h, door = room.door[0], street = at(h, door, front + 1.4), move = createMoveState(...street, 0, world); let n = 0;
       const go = ([x, z]: [number, number]): boolean => { for (let i = 0; i < 260; i++, n++) { const dx = x - move.x, dz = z - move.z, l = Math.hypot(dx, dz); if (l < 0.3) return true; stepMovement(move, { seq: n, mx: dx / l, mz: dz / l, yaw: 0, jump: false }, PLAYER_SPEED, world); } return false; };

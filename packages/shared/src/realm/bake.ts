@@ -21,7 +21,7 @@ import type { Clearing, Place, RegionPlan } from './plan.ts';
  */
 
 /** One more whenever plan.ts, hubs.ts, camps.ts, ground.ts or back.ts put things elsewhere than before. */
-const PLAN_VERSION = 17;
+const PLAN_VERSION = 18;
 /** The same for grow.ts, grounds.ts and remains.ts: it only counts where an author has said what the ground is made of. */
 const GROUNDS_VERSION = 19;
 /** And for town/: only where a town is laid out by its rules. */

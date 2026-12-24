@@ -9,6 +9,7 @@ import type { PlaceRow, RegionContent } from './author.ts';
 import { broughtPlan, packPlan, unpackPlan, written, type BakedPlan } from './bake.ts';
 import { bookOf } from './books.ts';
 import { piecesOf, roomOf } from './camps.ts';
+import { onFloor, roomOf as insideOf } from '../vale/rooms.ts';
 import type { At, CampLook, Want } from './draft.ts';
 import { dry, fits, landKey, seek, siteNamed, sitesOf, surveyOf, unevenness, wants, type Spot } from './ground.ts';
 import { sizeOf } from './boxes.ts';
@@ -207,7 +208,7 @@ function settle(book: RegionContent): RegionPlan {
     }
     clear(at.x, at.z, pieces.length ? Math.min(12, roomOf(pieces)) : 3, Math.max(keep, roomOf(pieces)));
   };
-  const freeOfWalls = (x: number, z: number, r = 0.8): boolean => { for (const s of Object.values(stones)) if (Math.hypot(s.x - x, s.z - z) < 1.6 + r) return false; for (const s of structures) { if (Math.abs(s.x - x) > 12 || Math.abs(s.z - z) > 12) continue; const f = sizeOf(s.kind, s.s); if (Math.hypot(s.x - x, s.z - z) < Math.max(f.hx, f.hz) + r) return false; }
+  const freeOfWalls = (x: number, z: number, r = 0.8): boolean => { for (const s of Object.values(stones)) if (Math.hypot(s.x - x, s.z - z) < 1.6 + r) return false; for (const s of structures) { if (Math.abs(s.x - x) > 12 || Math.abs(s.z - z) > 12) continue; const f = sizeOf(s.kind, s.s); if (Math.hypot(s.x - x, s.z - z) < Math.max(f.hx, f.hz) + r) return false; /* A smithy's floor goes on under its eaves, and there one is indoors. */ const room = insideOf(s); if (room && onFloor(s, room, x, z, 0.45)) return false; }
     // Nor in what stands between the houses: a barrel, a hurdle, somebody's dung heap.
     for (const p of places.values()) if (p.hub?.town && Math.hypot(p.hub.square.x - x, p.hub.square.z - z) < p.hub.r + 20 && roomIn(p.hub, x, z) < (r < 0.5 ? 0.68 : 0.98)) return false;
     return true; };
