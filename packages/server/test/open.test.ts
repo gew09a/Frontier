@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, CONTINENT, ENEMIES, ENTRY_NEAR_M, ENTRY_OFF_M, ENTRY_RING_M, FOOTPRINTS, OPEN_CAMPS, PEOPLE, TICK_MS, aggroReach, askedFor, contRoadDistance, contSlope, depthAt, lowestOf, planOf, realmCell, toEntry, type RealmSpawn } from '@frontier/shared';
+import { BOOKS, CELL_M, CONTINENT, ENEMIES, ENTRY_NEAR_M, ENTRY_OFF_M, ENTRY_RING_M, FOOTPRINTS, OPEN_CAMPS, PEOPLE, TICK_MS, aggroReach, askedFor, contRoadDistance, contSlope, depthAt, edgeAt, lowestOf, planOf, realmCell, toEntry, type RealmSpawn } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { damage } from '../src/sim/combat/damage.ts';
@@ -63,6 +63,18 @@ describe('those who start nothing', () => {
     // Between two walls that touch there is sometimes no way out: that may happen once in a thousand.
     expect(stuck.length / n, stuck.slice(0, 5).join('; ')).toBeLessThan(0.001);
   });
+  it('leave the places of a much weaker neighbour in peace', () => {
+    const wrong: string[] = []; let seen = 0;
+    for (const b of BOOKS) for (const [id, q] of planOf(b.id)!.places) {
+      const top = q.row.levels ? q.row.levels[1] : q.hub ? b.def.levels[0] + 2 : Infinity, o = q.outline, R = Math.ceil((o.r * 1.3 + 60) / CELL_M);
+      for (let i = -R; i <= R; i++) for (let k = -R; k <= R; k++) for (const s of realmCell(Math.floor(o.x / CELL_M) + i, Math.floor(o.z / CELL_M) + k).spawns) {
+        if (s.named || s.enemy.startsWith(`${b.id}:`) || s.level < top + 5 || Math.hypot(s.x - o.x, s.z - o.z) > edgeAt(o, Math.atan2(s.x - o.x, s.z - o.z)) + 60) continue;
+        seen++; if (!s.mild) wrong.push(`${s.enemy} ${s.level} attacks beside ${id}`);
+      }
+    }
+    expect(seen).toBeGreaterThan(50);
+    expect(wrong).toEqual([]);
+  }, 120_000);
   it.each(BOOKS.map((b) => b.id))('let newcomers into %s: nobody strong and nobody in wait along the way in', (id) => {
     const plan = planOf(id)!, lo = lowestOf(plan.book), cells = new Set<string>(), wrong: string[] = []; let n = 0;
     expect(plan.entry.length, 'a way in').toBeGreaterThan(4);

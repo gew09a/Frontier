@@ -10,6 +10,7 @@ import type { PersonId } from '../vale/people.ts';
 import type { Pack, RegionContent } from './author.ts';
 import { BOOKS } from './books.ts';
 import { outOf } from './boxes.ts';
+import { neighbourly } from './borders.ts';
 import { LANE_CALM_M, LANE_CLEAR_M, laneDistance } from './lanes.ts';
 import { NEAR_M, OFF_ROAD_M, WIDE_M, askedFor, baseOf, weakest } from './entry.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
@@ -111,7 +112,7 @@ export function realmCell(cx: number, cz: number): RealmCell {
   let trees: readonly ScatterProp[] | null = null;
   const cell: RealmCell = { cx, cz, ...c,
     // Only the server asks who lives here.
-    get spawns() { return everybody ??= outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]); },
+    get spawns() { return everybody ??= neighbourly(outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]), cx, cz, cachedFor); },
     get scatter() { if (!trees) { trees = cellScatter(cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => (n.x - t.x) ** 2 + (n.z - t.z) ** 2 < (n.r + t.r) ** 2)); if (c.planted.length > 0) trees = [...trees, ...c.planted.map(asTree)]; } return trees; } };
   if (cache.size >= KEEP) cache.delete(cache.keys().next().value!);
   cache.set(key, cell);
