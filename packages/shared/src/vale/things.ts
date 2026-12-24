@@ -2,7 +2,7 @@ import type { RealmId } from '../realm/ids.ts';
 
 /** What tales send people to pick up, burn, or talk to. Where they are: valeThings() in wild.ts. */
 export type ValeThingId = 'seed_sack' | 'lost_hen' | 'wolf_snare' | 'fishing_net' | 'powder_keg' | 'moonpetal' | 'egg_sac' | 'stolen_crate' | 'restless_grave'
-  | 'buried_sack' | 'shore_lamp' | 'tithe_roll' | 'signal_fire' | 'strongbox' | 'fallen_bird' | 'carters_coat' | 'supper_pot';
+  | 'buried_sack' | 'shore_lamp' | 'tithe_roll' | 'signal_fire' | 'strongbox' | 'fallen_bird' | 'carters_coat' | 'supper_pot' | 'heavy_net' | 'damp_bracken' | 'pay_bag';
 /** Those of the regions included (see realm/tables.ts). */
 export type ThingId = ValeThingId | RealmId;
 export interface ThingDef {
@@ -28,5 +28,8 @@ export const VALE_THINGS: Readonly<Record<ValeThingId, ThingDef>> = {
   fallen_bird: thing('fallen_bird', 'Small White Bundle', 'Cut the thread', 'Cutting it open, gently', 2000, 20_000, 'egg_sac'),
   carters_coat: thing('carters_coat', 'A Coat, With Somebody Under It', 'Lay stones over him', 'Carrying stones', 3000, 12_000, 'lying_coat'),
   supper_pot: thing('supper_pot', 'The Cook\'s Pot', 'Bang on it', 'Banging on the pot', 2200, 12_000, 'cook_pot'),
+  heavy_net: thing('heavy_net', 'A Heavy Net', 'Cut it open', 'Cutting, away from the eyes', 3000, 12_000, 'fishing_net'),
+  damp_bracken: thing('damp_bracken', 'Damp Bracken', 'Take an armful', 'Picking the wet ones', 1600, 20_000),
+  pay_bag: thing('pay_bag', 'The Pay', 'Help him sit on it', 'Making room on the bag', 2400, 12_000, 'seed_sack'),
   strongbox: thing('strongbox', 'The Paymaster\'s Box', 'Take the receipts', 'Going through the papers', 2600, 12_000, 'storehouse_chest'),
 };

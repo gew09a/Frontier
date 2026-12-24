@@ -5,6 +5,7 @@ import { KIT, type KitId, type Plume } from '../kit/structures.ts';
 import { propGeometry, propGeometrySliced } from '../kit/prop.ts';
 import { wreckSlices, type Harm } from '../kit/wreck.ts';
 import { dist } from '../noise.ts';
+import { QuickBatch } from '../quickBatch.ts';
 
 /**
  * Every building, wall, tree and rock of the world in ONE draw call. BatchedMesh culls per instance
@@ -116,13 +117,10 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
   const kit = yield* kitSteps(kinds);
   let verts = 0, idx = 0;
   for (const m of kit.values()) for (const g of [m.near, m.far]) { verts += g.getAttribute('position').count; idx += g.index!.count; }
-  const mesh = new THREE.BatchedMesh(capacity, Math.ceil(verts * (1 + spare)), Math.ceil(idx * (1 + spare)), toonBatchMaterial());
+  const mesh = new QuickBatch(capacity, Math.ceil(verts * (1 + spare)), Math.ceil(idx * (1 + spare)), toonBatchMaterial());
   mesh.name = 'world';
   mesh.customDepthMaterial = structureDepthMaterial();
   mesh.castShadow = mesh.receiveShadow = true;
-  // Per-instance culling does the work; the whole-mesh test would only ever say yes.
-  mesh.frustumCulled = false;
-  mesh.sortObjects = false;
   const ids = new Map<string, { near: number; far: number; plume: Plume | null }>();
   for (const [key, m] of kit) { ids.set(key, { near: mesh.addGeometry(m.near), far: mesh.addGeometry(m.far), plume: m.plume }); if (ids.size % 12 === 0) yield ids.size / kit.size; }
 

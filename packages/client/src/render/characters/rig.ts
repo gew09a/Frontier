@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { layBeast, layCrawler, type BeastPlan, type CrawlerPlan } from './plans.ts';
 import { layMore, type MoreDrive, type MorePlan } from './plansMore.ts';
 import { layFlyer } from './wings/plan.ts';
+import { sendRows, type Card } from '../straight.ts';
 
 /**
  * Rest pose: standing straight, arms and legs hanging along -y, every bone axis-aligned. Limb
@@ -38,6 +39,8 @@ export type Drive =
   | { k: 'fire'; after?: number; lasts?: number; /** Goes out with its owner: candles. */ dies?: boolean }
   /** Puff of smoke climbing `h` in a loop, once dead. */
   | { k: 'smoke'; h: number; phase: number }
+  /** Let go once, so long after it is first seen: comes up out of nothing, climbs, swells, and is gone at the top. */
+  | { k: 'puff'; at: number; secs: number; h: number; size: number }
   | { k: 'jaw' } | { k: 'string'; axis: 'y'; pull: number } 
   /** Shown by the `prop` channel. A hand can hold one of two things: `alt` appears for negative values. */
   | { k: 'prop'; alt?: boolean }
@@ -141,20 +144,25 @@ export interface SkeletonInstance {
   carry(bone: number, x: number, y: number, z: number, out: THREE.Vector3): THREE.Vector3;
 }
 
-/** What the renderer needs of a skeleton: a texture of matrices. It is only sent again when a pose changed. */
+/** What the renderer needs of a skeleton: a texture of matrices. It is only sent again when a pose changed, and then straight. */
 class PoseSkeleton extends THREE.Skeleton {
   dirty = true;
+  private readonly rows: number;
   constructor(count: number) {
     super([], []);
     const size = Math.max(4, Math.ceil(Math.sqrt(count * 4) / 4) * 4);
+    this.rows = Math.ceil((count * 4) / size);
     this.boneMatrices = new Float32Array(size * size * 4);
     this.boneTexture = new THREE.DataTexture(this.boneMatrices, size, size, THREE.RGBAFormat, THREE.FloatType);
     this.boneTexture.needsUpdate = true;
   }
-  override update(): void {
+  /** The renderer asks before every frame; `send` does it, when it is really drawn. */
+  override update(): void {}
+  /** Just before one of its meshes is drawn. */
+  send(card: Card): void {
     if (!this.dirty || !this.boneTexture) return;
     this.dirty = false;
-    this.boneTexture.needsUpdate = true;
+    if (!sendRows(card, this.boneTexture, 0, this.rows)) this.boneTexture.needsUpdate = true;
   }
 }
 

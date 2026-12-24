@@ -3,6 +3,7 @@ import { PAL } from '../../materials/palette.ts';
 import { block, cloth, join, loft, rock, tube, xf, type Facet, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { toGrip, type Body, type CharacterDefinition } from '../body.ts';
 import { titanAnims } from '../clips/beast.ts';
+import { withPosture } from '../clips/folk.ts';
 import { boglingAnims, callerAnims, gaping } from '../clips/frog.ts';
 import { castGlow, fist, horn, limb } from '../parts.ts';
 import type { ExtraBone, RigSpec } from '../rig.ts';
@@ -168,5 +169,45 @@ export const mudwallow: CharacterDefinition = {
       b.part(`foot${n}`, join(...[-0.13, 0, 0.13].map((x) => tube([[x * 0.6, -0.06, 0.16], [x * 1.2, -0.07, 0.32], [x * 1.5, -0.1, 0.42]], [0.06, 0.05, 0.02], 5))), { c: '#7d7a55', v: 0.1 });
     });
     for (const [q, d] of [[[-0.3, 0.3, -0.25], [-0.45, 0.7, -0.5]], [[0.44, 0.1, 0.1], [0.85, 0.4, 0.2]]] as const) { const o = oldArrow(q, d, 0.26); b.part('chest', o.shaft, { c: PAL.woodDark }); b.part('chest', o.feathers, { c: '#857868', v: 0.1 }); }
+  },
+};
+
+/** A lad's boots, greased. They come up to where his knees would like to be. */
+function boots(b: Body, both: boolean): void {
+  const hide: Paint = { c: (f) => (f.ny > 0.6 ? '#7c5b3f' : '#5f4430'), v: 0.08, top: 0.12 };
+  b.sides((s, n) => {
+    if (!both && s > 0) return;
+    b.part(`shin${n}`, join(loft([{ y: -0.31, rx: 0.075, rz: 0.085 }, { y: -0.16, rx: 0.08, rz: 0.085 }, { y: -0.03, rx: 0.1, rz: 0.105 }], { n: 7 }), loft([{ y: -0.05, rx: 0.108, rz: 0.113 }, { y: -0.01, rx: 0.108, rz: 0.113 }], { n: 7 })), hide);
+    b.part(`foot${n}`, join(xf(loft([{ y: -0.13, rx: 0.07, rz: 0.08 }, { y: 0.02, rx: 0.085, rz: 0.075 }, { y: 0.17, rx: 0.06, rz: 0.05 }], { n: 7 }), { p: [0, -0.03, 0.07], r: [Math.PI / 2, 0, 0] }), xf(block(0.16, 0.035, 0.34, { bev: 0.012 }), { p: [0, -0.085, 0.08] })), hide);
+  });
+}
+/** Hemp and cork: a net that has seen a good deal of use, drawn over whatever is in it. */
+function netOver(b: Body, bone: 'spine' | 'handR', r: number, up: number, n: number, rows: number): void {
+  const at = (i: number, k: number): V3 => { const a = (i / n) * Math.PI * 2 + (k % 2) * (Math.PI / n), t = k / rows, w = r * Math.sin(Math.PI * (0.28 + 0.66 * t)); return [Math.sin(a) * w, up * (1 - t) - 0.08, Math.cos(a) * w + 0.05]; };
+  const cords: Poly[] = [];
+  for (let k = 0; k < rows; k++) for (let i = 0; i < n; i++) { cords.push(tube([at(i, k), at(i, k + 1)], [0.011, 0.011], 3)); cords.push(tube([at(i, k), at((i + (k % 2 ? 1 : n - 1)) % n, k + 1)], [0.011, 0.011], 3)); }
+  b.part(bone, join(...cords), { c: '#a3926a', v: 0.1, line: 0.4 });
+  b.part(bone, join(...[0, 2, 5].map((i) => xf(loft([{ y: -0.05, r: 0.04 }, { y: 0, r: 0.055 }, { y: 0.05, r: 0.04 }], { n: 6 }), { p: at(i % n, rows - 1), r: [0.4, i, 0.9] }))), { c: '#9b4038', v: 0.08 });
+}
+const SMALL: Frog = { skin: '#869066', belly: '#c4b98f', eye: '#e9b45a' };
+
+/** Small, and not enjoying itself. What it has in its arms it had before the net had it. */
+export const boglingNetted: CharacterDefinition = {
+  ...bogling, height: 1.2,
+  anim: { ...withPosture(FROG, boglingAnims(FROG), { hipY: -0.24, spRx: 0.42, chRx: 0.16, hdRx: 0.05, rx: -0.9, ry: 0.5, rh: 0.9, lx: -0.9, ly: -0.5, lh: 0.9 }), idle: { breath: 1.7, rate: 3.2, sway: 0.2 } },
+  build(b) {
+    frog(b, SMALL);
+    b.part('chest', xf(join(loft([{ y: -0.2, rx: 0.07, rz: 0.075 }, { y: 0.14, rx: 0.1, rz: 0.1 }], { n: 7 }), xf(loft([{ y: -0.05, rx: 0.07, rz: 0.075 }, { y: 0.2, rx: 0.06, rz: 0.05 }], { n: 7 }), { p: [0, -0.2, 0.04], r: [Math.PI / 2, 0, 0] })), { p: [0.03, -0.06, 0.3], r: [0.25, 0.5, 0.3] }), { c: (f) => (f.ny > 0.6 ? '#7c5b3f' : '#5f4430'), v: 0.08, top: 0.12 });
+    netOver(b, 'spine', 0.52, 0.72, 9, 5);
+  },
+};
+/** The same one, later, on the dock. He mends nets. They are not better for it. */
+export const boglingBoots: CharacterDefinition = {
+  ...bogling, height: 1.45, anim: { ...boglingAnims(FROG), idle: { breath: 0.8, rate: 1.4, sway: 1.2 } },
+  build(b) {
+    frog(b, SMALL); boots(b, true);
+    // Somebody's scarf, and a piece of net with a hole in it.
+    b.part('chest', tube([[-0.17, 0.2, 0.03], [0, 0.17, 0.17], [0.17, 0.2, 0.03], [0, 0.24, -0.13], [-0.17, 0.2, 0.03]], [0.04, 0.045, 0.04, 0.04, 0.04], 5), { c: '#8a4a3c', v: 0.1 });
+    netOver(b, 'handR', 0.2, 0.1, 6, 3);
   },
 };
