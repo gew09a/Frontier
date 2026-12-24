@@ -303,7 +303,7 @@ const PLACED: readonly (Where & { id: ValeThingId; n: number })[] = [
 /** Those there is one of, or that stand in a row: put where they are by hand. */
 const SET: readonly (readonly [id: ValeThingId, x: number, z: number, yaw: number])[] = [
   ['tithe_roll', -94, -58.4, 0], ['signal_fire', 194, -84.5, 0], ['strongbox', 142.4, -253.6, 1.2], ['carters_coat', 5.2, -12.6, 0.7], ['supper_pot', 239.6, -163, 0],
-  ['heavy_net', 262.9, 104.9, 0.6], ['pay_bag', 138.2, -188.2, 0.4], ['damp_bracken', 186, -75, 0.3], ['damp_bracken', 183, -78, 1.9], ['damp_bracken', 189.5, -73, 4], ['damp_bracken', 185.5, -86, 2.6],
+  ['heavy_net', 262.9, 104.9, 0.6], ['pay_bag', 184.3, -149.1, 0.4], ['damp_bracken', 186, -75, 0.3], ['damp_bracken', 183, -78, 1.9], ['damp_bracken', 189.5, -73, 4], ['damp_bracken', 185.5, -86, 2.6],
   // Elsbeth's six: wherever the thread got too heavy, on the way from the Webwood to a window in Larkwell, and well past it.
   ['fallen_bird', -106, 34, 0], ['fallen_bird', -78, 92, 1], ['fallen_bird', 106, 26, 2], ['fallen_bird', 76, 286, 3], ['fallen_bird', 268, 262, 4], ['fallen_bird', -290, 214, 5],
   // Around the water: from the hamlet by the south shore to the landing, and by the north shore back.

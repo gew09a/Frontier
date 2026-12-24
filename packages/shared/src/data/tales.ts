@@ -479,7 +479,7 @@ tale('orders', 6, 'Somebody Pays Them', 'vane', {
   after: ['sashes'], ender: 'hobb',
   text: 'A deserter doesn\'t buy new boots. Somebody\'s paying them.\n\nIt comes down the road from the rim. Find who carries it, and if there\'s anything written, take it to Hobb.',
   calls: 'Not to me! I\'d march up there, and then there\'d be nobody on this road at all!',
-  wait: 'Past the hold, to the east, where the road turns up to the rim. He sits down there for his bread. Nobody\'s ever stopped him. He looks so harmless.',
+  wait: 'Past the hold, to the east, on the road to the barrows. He sits down there for his bread. Nobody\'s ever stopped him. He looks so harmless.',
   done: 'Give it here. "Hold the road until the King has risen. Let no priest pass north." There\'s been no king here in two hundred years.',
   goals: [
     { t: 'talk', who: 'wilf', label: 'Find who carries the money', says: 'Wilf Halfpenny! That\'s the bag, and that\'s the letter. I can\'t read. What\'s it say?\n\n"Let no priest pass north."\n\nOh. But Cassian comes by here of an evening. He gives me half his bread.' },
