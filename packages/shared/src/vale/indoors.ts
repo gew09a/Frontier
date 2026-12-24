@@ -43,15 +43,24 @@ function places(s: Structure, r: Room, n: number): Errand[] {
   });
 }
 
-let known: { inn: readonly Errand[]; homes: readonly Errand[] } | null = null;
-export function indoors(): { /** Seats at the inn. */ inn: readonly Errand[]; /** One place in every house of the town that has a door. */ homes: readonly Errand[] } {
+/** Who is at work indoors, by house: what they do there and when. */
+const AT_WORK: Readonly<Partial<Record<Structure['kind'], Pick<Errand, 'doing' | 'early' | 'day' | 'late' | 'night'> & { n: number }>>> = {
+  smithy: { n: 1, doing: 'hammer', early: 3, day: 5, late: 2 }, armory: { n: 1, doing: 'hammer', early: 2, day: 4, late: 1 }, store: { n: 2, doing: 'talk', early: 2, day: 4, late: 1 }, stables: { n: 1, doing: 'sweep', early: 5, day: 3, late: 2 },
+  storehouse: { n: 1, doing: 'sweep', early: 2, day: 3, late: 1 }, guildhall: { n: 4, doing: 'talk', early: 0.5, day: 2.5, late: 3 }, chapel: { n: 2, doing: 'watch', early: 2, day: 1.5, late: 3, night: 0.6 }, watch_house: { n: 2, doing: 'warm', early: 2, day: 1, late: 3, night: 4 },
+};
+const HOMES: ReadonlySet<Structure['kind']> = new Set(['cottage', 'longhouse', 'townhouse', 'fine_house'] as const);
+
+let known: { inn: readonly Errand[]; work: readonly Errand[]; homes: readonly Errand[] } | null = null;
+export function indoors(): { /** Seats at the inn. */ inn: readonly Errand[]; /** At the anvil, between the shelves, on the guild's chairs. */ work: readonly Errand[]; /** Places in every house people live in: first one in each of them, then the second. */ homes: readonly Errand[] } {
   if (known) return known;
-  const inn: Errand[] = [], homes: Errand[] = [];
+  const inn: Errand[] = [], work: Errand[] = [], homes: Errand[][] = [[], [], []];
   for (const s of VALE_STRUCTURES) {
     const r = Math.hypot(s.x - TOWN.x, s.z - TOWN.z) < 52 ? roomOf(s) : null;
     if (!r) continue;
+    const job = AT_WORK[s.kind];
     if (s.kind === 'inn') inn.push(...places(s, r, 9).map((q, i): Errand => ({ ...q, doing: i % 4 === 3 ? 'warm' : 'talk', day: 0.6, late: 5, night: 9 })));
-    else if (s.kind === 'cottage' || s.kind === 'longhouse') homes.push(...places(s, r, s.kind === 'cottage' ? 2 : 3).map((q, i): Errand => ({ ...q, doing: i ? 'talk' : 'sweep', early: 0.8, day: 0.35, late: 0.5, home: true })));
+    else if (job) { const { n, ...when } = job; work.push(...places(s, r, n).map((q): Errand => ({ ...q, ...when }))); }
+    else if (HOMES.has(s.kind)) places(s, r, s.kind === 'longhouse' ? 3 : 2).forEach((q, i) => homes[i]!.push({ ...q, doing: i ? 'talk' : 'sweep', early: 0.8, day: 0.35, late: 0.5, home: true }));
   }
-  return known = { inn, homes };
+  return known = { inn, work, homes: homes.flat() };
 }

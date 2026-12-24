@@ -33,7 +33,7 @@ const LINES: Lines = { greetings: GREETINGS, talk: SMALL_TALK, noticed: NOTICED,
 export function settleDay(zone: Zone): ValeDay {
   const rng = mulberry32(8127), walkers: Walker[] = [], posts: ValeDay['posts'] = [];
   // Written down by hand, a step from the door; nobody starts with a shoulder in the wall.
-  const { inn, homes } = indoors(), errands = [...ERRANDS.map((q) => { const at = resolveCollisions(zone.collision, q.x, q.z, 0.6); return { ...q, x: at.x, z: at.z }; }), ...inn, ...homes];
+  const { inn, work, homes } = indoors(), errands = [...ERRANDS.map((q) => { const at = resolveCollisions(zone.collision, q.x, q.z, 0.6); return { ...q, x: at.x, z: at.z }; }), ...inn, ...work, ...homes];
   const walker = (body: string, role: 'villager' | 'guard', x: number, z: number, o: Partial<Walker>): void => {
     const at = resolveCollisions(zone.collision, x, z, 0.5), e = createNpc(zone.nextId(), role, body === 'folk_child' ? 'Child' : body === 'hound' ? 'Turnip' : role === 'guard' ? 'Town Guard' : 'Villager', null, at.x, at.z, rng() * 6.283, zone.collision, { body });
     addEntity(zone, e);
@@ -71,7 +71,7 @@ export function runDay(zone: Zone, day: ValeDay, wallMs: number): void {
   }
   if (zone.tick % 10 === 0) {
     meet(zone.now, day.walkers.filter((w) => w.kind === 'errand'));
-    speak(zone, day, LINES, day.rng, zone.players.values(), (e) => (day.walkers.some((w) => w.e === e && w.at?.via && !w.at.home && !w.to) ? INN_TALK : SMALL_TALK));
+    speak(zone, day, LINES, day.rng, zone.players.values(), (e) => (day.walkers.some((w) => w.e === e && !w.to && w.at && indoors().inn.includes(w.at)) ? INN_TALK : SMALL_TALK));
   }
 }
 

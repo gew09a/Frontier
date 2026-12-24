@@ -5,6 +5,7 @@ import { teleportPlayer } from '../src/sim/teleport.ts';
 import { createWorld, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
 import type { Zone } from '../src/sim/zone.ts';
 import { installRealLand } from '../src/world/land.ts';
+import { townForTests } from '../src/world/realm/day.ts';
 import { wallClock } from '../src/world/vale/night.ts';
 
 let world: World, zone: Zone, p: PlayerEntity, share = 0.5;
@@ -38,6 +39,12 @@ describe('Wethercross', () => {
     for (const e of now) { const q = resolveCollisions(zone.collision, e.move.x, e.move.z, 0.25); expect(Math.hypot(q.x - e.move.x, q.z - e.move.z), `${e.move.x.toFixed(1)}, ${e.move.z.toFixed(1)}`).toBeLessThan(0.3); }
     expect(zone.faults).toEqual([]);
   }, 60_000);
+  it('has a way from everybody to every place, whatever has been built between the houses', () => {
+    // One man behind a bench once struck every door in town off the list, one after the other.
+    const t = townForTests(zone, 'hollowdown:wethercross')!;
+    expect(t.learning).toBe(t.errands.length); expect(t.lost.size).toBeLessThan(t.errands.length * 0.1);
+    for (const w of t.folk.values()) if (w.home && !w.to) expect(t.streets.next(w.e.move.x, w.e.move.z, w.home.x, w.home.z) ?? t.streets.exit(w.e.move.x, w.e.move.z, w.home.x, w.home.z, 3), `${w.who.key} at ${w.e.move.x.toFixed(1)}, ${w.e.move.z.toFixed(1)}`).not.toBeNull();
+  });
   it('has its smith at work, until somebody comes', () => {
     const smith = [...zone.npcs.values()].find((e) => e.person?.look === 'folk_smith' && Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) < 60)!;
     expect(smith, Object.values(PEOPLE).filter((q) => q.id.startsWith('hollowdown') && q.look === 'folk_smith').map((q) => q.area).join()).toBeDefined(); expect(smith.doing).toBe('hammer');
