@@ -25,7 +25,7 @@ const PLAN_VERSION = 17;
 /** The same for grow.ts, grounds.ts and remains.ts: it only counts where an author has said what the ground is made of. */
 const GROUNDS_VERSION = 19;
 /** And for town/: only where a town is laid out by its rules. */
-const TOWN_VERSION = 9;
+const TOWN_VERSION = 10;
 
 export interface BakedPlan {
   region: RegionId; key: string;

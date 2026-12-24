@@ -48,7 +48,7 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   } else for (const s of here.filter((q) => q.kind === 'main')) for (const end of [0, 1] as const) if (s.out[end]) { const at = lastHouse(plots, s, end, o), p = s.line.on(at), d = s.line.dir(at), k = end ? 1 : -1; gates.push({ x: p.x, z: p.z, yaw: Math.atan2(d.ux * k, d.uz * k) }); }
   for (const q of gates) { g.keep(q.x, q.z, 4.5); const p = from(q, 4.8, 4.4); g.put('signpost', p.x, p.z, q.yaw, { large: true, seed: hashString(o.id) % 97 }); }
   yield;
-  outskirts(g, o, wanted, rim ?? hullOf(o, r), missing, luck('fields'));
+  outskirts(g, o, wanted, rim ?? hullOf(o, r), here, missing, luck('fields'));
   yield;
   if (o.stage >= 3) about(g, wanted, here, market, rim, o, missing, luck('about'));
   yield;
@@ -80,15 +80,17 @@ function trimmed(s: Street, here: readonly Street[], plots: readonly Plot[], rim
 }
 const hullOf = (o: TownInput, r: number): Pt[] => Array.from({ length: 16 }, (_, i) => ({ x: o.x + Math.sin((i / 16) * 6.283) * (r + 3), z: o.z + Math.cos((i / 16) * 6.283) * (r + 3) }));
 /** Fields side by side where the ground outside is level, a barn by them, and the mill where the wind is. */
-function outskirts(g: Ground, o: TownInput, wanted: readonly StructureKind[], rim: readonly Pt[], missing: string[], r: () => number): void {
+function outskirts(g: Ground, o: TownInput, wanted: readonly StructureKind[], rim: readonly Pt[], here: readonly Street[], missing: string[], r: () => number): void {
+  /** Somebody has to carry the sacks there: neither through a ravine nor up a cliff. */
+  const afoot = (p: Pt): boolean => { const q = here.map((s) => { const n = s.line.near(p); return { ...s.line.on(n.s), d: n.d }; }).sort((a, b) => a.d - b.d)[0]; if (!q) return true; const n = Math.max(2, Math.ceil(q.d / 2)); let h = land.height(p.x, p.z); for (let i = 1; i <= n; i++) { const c = mix(p, q, i / n), k = land.height(c.x, c.z); if (Math.abs(k - h) > (q.d / n) * 0.8 || land.wet(c.x, c.z)) return false; h = k; } return true; };
   const { land } = g, onRoad = (p: Pt, room: number): boolean => land.roads.some((q) => q.points.some((c, i) => i > 0 && Math.abs(c.x - p.x) < 60 && Math.abs(c.z - p.z) < 60 && toPiece(p, q.points[i - 1]!, c).d < q.half + room)), placed: Rect[] = [];
   const spots: { p: Pt; yaw: number; out: number }[] = [];
   for (let i = 0; i < rim.length; i++) { const a = rim[i]!, b = rim[(i + 1) % rim.length]!, l = far(a, b), n = Math.max(1, Math.floor(l / 4)); for (let k = 0; k < n; k++) for (const out of [8.5, 13, 19, 25, 33]) { const m = mix(a, b, (k + 0.5) / n); for (const s of [1, -1]) { const p = { x: m.x + ((b.z - a.z) / l) * out * s, z: m.z - ((b.x - a.x) / l) * out * s }; if (!within(rim, p.x, p.z)) spots.push({ p, yaw: Math.atan2(((b.z - a.z) / l) * s, (-(b.x - a.x) / l) * s), out }); } } }
   for (const kind of wanted) {
     if (!OUT.has(kind)) continue; const s = kind === 'field' ? 1.25 : 1, h = halvesOf(kind, s); let best: { p: Pt; yaw: number } | null = null, worst = Infinity;
     for (const q of spots) {
-      const box: Rect = { ...q.p, yaw: q.yaw, hx: h.hx, hz: h.hz }, near = placed.length ? Math.min(...placed.map((c) => far(c, q.p))) : 0, up = kind === 'windmill' ? -(land.height(q.p.x, q.p.z) - land.height(o.x, o.z)) * 3 : 0, score = q.out * 0.5 + (kind === 'windmill' ? 0 : near * 0.8) + up + r() * 5;
-      if (score >= worst || q.out < h.hz + 4) continue;
+      const box: Rect = { ...q.p, yaw: q.yaw, hx: h.hx, hz: h.hz }, near = placed.length ? Math.min(...placed.map((c) => far(c, q.p))) : 0, up = kind === 'windmill' ? -(land.height(q.p.x, q.p.z) - land.height(o.x, o.z)) * 3 : 0, plain = q.out * 0.5 + (kind === 'windmill' ? 0 : near * 0.8) + up + r() * 5; if (plain >= worst || q.out < h.hz + 4) continue; const score = plain + (afoot(q.p) ? 0 : 200);
+      if (score >= worst) continue;
       const hs = cornersOf(box).map((c) => (land.wet(c.x, c.z) || land.taken?.(c.x, c.z) || within(rim, c.x, c.z) ? Infinity : land.height(c.x, c.z))), roll = Math.max(...hs) - Math.min(...hs);
       if (hs.includes(Infinity) || roll > (kind === 'field' ? 3.2 : 2) || onRoad(q.p, Math.max(h.hx, h.hz) + 1.5) || !g.free(box, 0.5)) continue;
       best = q; worst = score;

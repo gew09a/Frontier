@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BOOKS, contHeight, layTown, planOf, surfaceIn, townOf, type HubPlan } from '@frontier/shared';
-import { CROWN, KERB, KERB_W, PATH_UP, STONES_UP, fromSpot, halfAt, madeOf, roadAt, toRim, type Surface, type Town } from '@frontier/shared/town';
+import { CROWN, KERB, KERB_W, PATH_UP, STONES_UP, fromSpot, halfAt, madeOf, roadAt, surfaceOf, toRim, type Surface, type Town } from '@frontier/shared/town';
 import type { Steps } from '../../../steps.ts';
 import { createPavingMaterial } from './paving.ts';
 
@@ -35,9 +35,9 @@ function cut(poly: readonly P[], f: (p: P) => number): P[] {
 /** The kerb as a string of points, smooth, 0.94 metres apart. */
 interface Kerb { pts: { x: number; z: number }[]; at: number[]; closed: boolean }
 
-function* build(t: Town, s: Surface): Steps<THREE.Group> {
+function* build(t: Town, s: Surface, high: (x: number, z: number) => number = contHeight): Steps<THREE.Group> {
   const group = new THREE.Group(), sheets = new Map<string, Sheet>(), sheet = (x: number, z: number): Sheet => { const i = Math.floor(x / PIECE), k = Math.floor(z / PIECE), key = `${i},${k}`; let q = sheets.get(key); if (!q) sheets.set(key, q = new Sheet((i + 0.5) * PIECE, (k + 0.5) * PIECE)); return q; };
-  const { stage } = t.input, high = contHeight, tilt = (x: number, z: number): [number, number, number] => { const a = high(x + 0.8, z) - high(x - 0.8, z), b = high(x, z + 0.8) - high(x, z - 0.8), l = Math.hypot(a, b, 1.6); return [-a / l, 1.6 / l, -b / l]; };
+  const { stage } = t.input, tilt = (x: number, z: number): [number, number, number] => { const a = high(x + 0.8, z) - high(x - 0.8, z), b = high(x, z + 0.8) - high(x, z - 0.8), l = Math.hypot(a, b, 1.6); return [-a / l, 1.6 / l, -b / l]; };
   const n = Math.ceil((s.reach * 2) / G), x0 = s.x - s.reach, z0 = s.z - s.reach, W = n + 1;
   const E = new Float32Array(W * W), O = new Float32Array(W * W), M = new Float32Array(W * W).fill(9), { market } = s;
   // ── How far it is to the kerb, corner by corner ──
@@ -188,6 +188,12 @@ function* build(t: Town, s: Surface): Steps<THREE.Group> {
 void CROWN;
 
 /** For whoever wants to see it without a browser. */
+/** The same for villages that stand somewhere else: Briarvale has a land of its own. */
+export function* villageSteps(all: readonly Town[], high: (x: number, z: number) => number): Steps<{ object: THREE.Group; dispose(): void }> {
+  const object = new THREE.Group(), material = createPavingMaterial(); object.name = 'village ground';
+  for (const t of all) { const group = yield* build(t, surfaceOf(t), high); for (const m of group.children) (m as THREE.Mesh).material = material; object.add(group); }
+  return { object, dispose() { for (const g of object.children) for (const m of g.children) (m as THREE.Mesh).geometry.dispose(); material.dispose(); } };
+}
 export function streetsNow(t: Town, s: Surface): THREE.Group { for (const job = build(t, s); ;) { const q = job.next(); if (q.done) return q.value; } }
 
 export function createStreets(): StreetsView {

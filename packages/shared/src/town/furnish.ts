@@ -89,7 +89,7 @@ function farmstead(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   yardRound(g, p, o, r, y, h, Math.min(p.d - 1, Math.max(end, 9)), entry, byre, large, own !== null);
 }
 /** The same round a house that stands there already, wherever on its plot that is: `end` is where the yard stops and the garden begins, `entry` where one comes in from the lane. */
-export function homestead(g: Ground, p: Plot, o: TownInput, h: Stood, end: number, entry: number): void { const r = mulberry32(p.seed); yardRound(g, p, o, r, yardOf(g, p, r), h, end, entry, null, false, false); }
+export function homestead(g: Ground, p: Plot, o: TownInput, h: Stood, end: number, entry: number, byre: [u: number, v: number, turn: number] | null = null): void { const r = mulberry32(p.seed); yardRound(g, p, o, r, yardOf(g, p, r), h, end, entry, byre, false, false); }
 
 function yardRound(g: Ground, p: Plot, o: TownInput, r: Rng, y: Yard, h: Stood, end: number, entry: number, byre: [number, number, number] | null, large: boolean, foreign: boolean): void {
   const { at } = y, w = p.w, half = w / 2 - 0.2;
@@ -134,10 +134,16 @@ function burgage(g: Ground, p: Plot, o: TownInput, r: Rng): void {
   // Whoever has money builds higher, and nobody builds what his neighbour has.
   const kind: StructureKind = eaves ? 'cottage' : hw > 5 && r() < (p.address === 'market' ? 0.2 : 0.12) ? (r() < 0.5 ? 'fine_house' : 'townhouse') : 'gable_house', own = halvesOf(kind).hx * 2, s = Math.max(0.9, Math.min(1.16, hw / own)); let look = (p.id * 3 + (p.seed % 2)) % 8; if (look === 5 && p.address !== 'market') look = 6; if (low && look % 3 === 1) look = 3;
   const u = side * (pass / 2), h = house(g, p, kind, u, back, { s, seed: Math.floor(r() * 1e6) * 8 + look }) ?? house(g, p, 'gable_house', u, back, { s: 0.9, seed: look }); if (!h) { green(g, p, o, r); return; }
-  const rear = back + h.hz * 2, end = p.d - 0.45, half = w / 2 - 0.2;
+  const rear = back + h.hz * 2, end = p.d - 0.45;
   if (pass) { const mu = -side * (w / 2 - pass / 2), a = at(mu, back + 0.6); g.put('alley_arch', a.x, a.z, p.yaw, { s: Math.max(0.74, pass / 2.4), seed: 3 * y.seed() + (r() < 0.5 ? 2 : 1), any: true }); g.paths.push({ points: [at(mu, -0.1), at(mu, rear + 1.5)], half: Math.min(0.85, pass / 2 - 0.12), laid: true }); g.block({ ...at(mu, rear / 2), yaw: p.yaw, hx: pass / 2 - 0.2, hz: rear / 2 }, true); }
   // By the door there is a bench, a barrel, somebody's work: the street belongs to those who live in it.
   if (r() < 0.4) put(r() < 0.5 ? 'rain_barrel' : 'sack_heap', h.du > h.u ? h.u - 1.7 : h.u + 1.7, -0.28, 0, 0.8, 0); 
+  rearYard(g, p, r, y, rear, end);
+}
+/** Behind a house in a town: a yard with whatever the trade leaves lying about, and then the garden in strips. The same round a house that stands there already. */
+export function townYard(g: Ground, p: Plot, rear: number): void { const r = mulberry32(p.seed); rearYard(g, p, r, yardOf(g, p, r), rear, p.d - 0.45); }
+function rearYard(g: Ground, p: Plot, r: Rng, y: Yard, rear: number, end: number): void {
+  const { at, put } = y, w = p.w, half = w / 2 - 0.2;
   if (end - rear < 2) return;
   const yard = Math.min(end, rear + (end - rear > 16 ? 8.6 : end - rear > 9 ? 6.2 : end - rear)), wing = yard - rear > 5.8 && w > 4.9;
   g.patches.push({ ...at(0, (rear + yard) / 2), yaw: p.yaw, hx: half, hz: (yard - rear) / 2 + 0.1, of: r() < 0.6 ? 'yard' : 'mud' });

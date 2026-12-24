@@ -1,6 +1,6 @@
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
 import { contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
-import type { EnemyId } from '../data/enemies.ts';
+import { ENEMIES, type EnemyId } from '../data/enemies.ts';
 import type { ScatterKind, Structure } from '../frontier/layout.ts';
 import { hashString, mulberry32, type Rng } from '../rng.ts';
 import type { PersonId } from '../vale/people.ts';
@@ -271,7 +271,7 @@ function settle(book: RegionContent): RegionPlan {
       const at = c.at && i === 0 ? find.find(c.at, (x, z) => steady(x, z) && roomy(x, z, room * 0.7) && (!hostile || outOfTown(x, z, 14))) : somewhere(c.area, rng, Math.max(room, apart), { peace: hostile, flat: true, want: wants(c.at?.want) }) ?? somewhere(c.area, rng, room, { peace: hostile, want: wants(c.at?.want) });
       if (!at) { complain(`no room for camp ${i + 1} (${typeof c.look === 'string' ? c.look : 'own layout'}) in ${c.area}`); continue; }
       build(c.look, at, rng, hostile ? Math.max(room, 15) : room);
-      if (hostile) { stand(c.who, beside(at, rng, 1.5, 3.5), levelIn(c.area, c.levels, rng), c.area, rng); camp++; }
+      if (hostile) { /* nobody younger than his kind begins */ stand(c.who, beside(at, rng, 1.5, 3.5), Math.max(levelIn(c.area, c.levels, rng), ...c.who.map((w) => ENEMIES[w]?.level ?? 1)), c.area, rng); camp++; }
       for (const [t, n] of Object.entries(c.things)) for (let j = 0; j < n; j++) put(t as ThingId, beside(at, rng, 2.5, room, (x, z) => steady(x, z) && things.every((o) => Math.hypot(o.x - x, o.z - z) > 1.8)), rng);
     }
   });
