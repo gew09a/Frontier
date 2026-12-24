@@ -18,8 +18,8 @@ function on(kind: KitId, x: number, z: number, across: number, look: number, s =
   return { kind, x: st.x + c * to + n * out, z: st.z - n * to + c * out, yaw: st.yaw, s, look };
 }
 const E = Math.PI / 2;
-/** Over every door in Larkwell behind which something is made or kept, and over every forge. */
-const signs = (): Dressing[] => VALE_STRUCTURES.flatMap((s): Dressing[] => { const q = signOf(s); if (!q || (s.kind !== 'smithy' && townDistance(s.x, s.z) > 0)) return []; const c = Math.cos(s.yaw), n = Math.sin(s.yaw); return [{ kind: 'shop_sign', x: s.x + q[0] * c + q[1] * n, z: s.z - q[0] * n + q[1] * c, yaw: s.yaw, s: q[3], look: q[2] }]; });
+/** Over every door behind which one can buy or learn what the sign shows, and over no other. */
+const signs = (): Dressing[] => VALE_STRUCTURES.flatMap((s): Dressing[] => { const q = signOf(s); if (!q) return []; const c = Math.cos(s.yaw), n = Math.sin(s.yaw); return [{ kind: 'shop_sign', x: s.x + q[0] * c + q[1] * n, z: s.z - q[0] * n + q[1] * c, yaw: s.yaw, s: q[3], look: q[2] }]; });
 export const DRESSING: readonly Dressing[] = [
   // Two rows of four outside the north gate, laid by tired people: nothing is quite in line. And there are others.
   ...graves(-14.4, 58, 8, 0.12), ...graves(-124, 134, 3, 0.7), ...graves(153.2, 32, 2, 0.1), ...graves(56, -76, 5, 0.2), ...graves(-140, 97, 3, 0.5),
@@ -30,7 +30,7 @@ export const DRESSING: readonly Dressing[] = [
   // Larkwell: lines across Gate Street and Cooper's Row, lanterns in the lime tree, signs and tubs along the fronts.
   ...line('washing', TOWN.x + 9.8, TOWN.z - 61.8, TOWN.x + 18.6, TOWN.z - 56.4, 1),
   ...hang('bunting', [[0, -24.6, 0, 0], [0, -31.4, 0, 1], [-34.4, 0.2, Math.PI / 2, 1], [-27.2, 0.2, Math.PI / 2, 0]]), ...line('bunting', LIME.x - 0.6, LIME.z + 0.8, TOWN.x + 4.6, TOWN.z + 24.2, 0), ...line('bunting', LIME.x, LIME.z + 0.8, TOWN.x + 14.5, TOWN.z + 18.4, 1), ...line('bunting', LIME.x - 0.8, LIME.z - 0.4, TOWN.x + 3.4, TOWN.z - 1.6, 1), ...hang('washing', [[0, -37.4, 0, 0], [-39, 0.2, Math.PI / 2, 1]]), { kind: 'rosette', x: TOWN.x, z: TOWN.z, yaw: 0, s: 1 }, { kind: 'tree_lights', x: LIME.x, z: LIME.z, yaw: 0, s: 1 },
-  ...hang('shop_sign', [[-31, 5.95, Math.PI, 3], [-29.6, -5.35, 0, 0]]), ...signs(),
+  ...signs(),
   ...hang('planter', [[-5.6, -23.9, 0, 0], [-5.6, -27, 1, 1], [5.65, -30, 2, 2], [5.65, -24.2, 0, 0], [-5.6, -35.7, 0, 2], [5.65, -33, 0, 1], [-3.9, 23.6, 0, 0], [3.9, 23.6, 0, 1], [-36.6, 5.4, 0, 1]]),
   ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0], [-18.82, 4.9, -E, 1]].slice(0, 8) as [number, number, number, number][]),
   // The first gallery of the Candlepit, and what it leads to.

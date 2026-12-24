@@ -1,6 +1,7 @@
 import type { ClassId } from '../data/types.ts';
 import type { VendorId } from '../data/vendors.ts';
 import type { RealmId, TaleId } from '../realm/ids.ts';
+import type { Keeper, SignOf } from '../sense/doors.ts';
 import type { PlaceId } from '../realm/tale.ts';
 import { AREAS, TOWN, type AreaId } from './terrain.ts';
 
@@ -63,13 +64,13 @@ person('greta', 'Greta Ashhand', 'Armourer', 'folk_armorer', 'larkwell', 23, -6.
 // Behind her bar. Whoever moves the inn (built.ts) moves her with it.
 person('posy', 'Posy Larkin', 'Innkeeper', 'folk_innkeeper', 'larkwell', -21.05, -21.55, 0.89, { vendor: 'inn', inn: true }, 'Boots off, blades down, bowls up. If you\'re bleeding, bleed near the fire where I can see it.', 'The stew\'s been going since spring. Don\'t ask, just be glad it\'s hot.');
 person('nell', 'Nell Barrowby', 'General Goods', 'folk_grocer', 'larkwell', -20.2, 7.2, EAST, { vendor: 'general' }, 'I take coin, tusks and teeth. Not your own, love, not yet.', 'Half this stock belonged to somebody. They\'d want it used.');
-person('wren', 'Sister Wren', 'Herbalist', 'folk_priestess', 'larkwell', 20.4, 14.2, -2.4, { vendor: 'herbs' }, 'Drink all of it. The part that burns is the part that works.', 'The chapel\'s always open. The roof saw to that when it came down.');
+person('wren', 'Sister Wren', 'Herbalist', 'folk_priestess', 'larkwell', 17.4, 15, -2.6, { vendor: 'herbs' }, 'Drink all of it. The part that burns is the part that works.', 'The chapel\'s always open. The roof saw to that when it came down.');
 person('pip', 'Pip', 'Nobody\'s Apprentice', 'folk_child', 'larkwell', -4.2, 6.2, 1.1, {}, 'When I\'m big I\'m going to be a bear. Nobody digs up a bear.', 'I counted the cobbles. I counted the people too. The cobbles are winning.');
 // Outside the walls.
 person('odo', 'Odo Brannock', 'Farmer', 'folk_farmer', 'goldmeadow', 4.5, -3, 2.4, {}, 'The wheat doesn\'t care who\'s buried under it. I keep telling myself that.');
 person('marta', 'Marta Brannock', 'Farmer', 'folk_farmwife', 'goldmeadow', -4.2, 8.5, 2.2, {}, 'He talks to the scarecrow. Lately he waits for it to finish.');
 person('jory', 'Jory Wick', 'Trapper', 'folk_trapper', 'southwood', 116 - AREAS.southwood.x + 2.6, 188 - AREAS.southwood.z - 1.6, 3.6, {}, 'Quiet. Hear that? No. Not a bird, not since the new moon.');
-person('hesk', 'Old Hesk', 'Fisher', 'folk_fisher', 'stillmere', 172 - AREAS.stillmere.x + 2, 68 - AREAS.stillmere.z - 1.8, -2.2, { vendor: 'fish' }, 'Sixty years I\'ve taken from this lake. I suppose it was keeping count.');
+person('hesk', 'Old Hesk', 'Fisher', 'folk_fisher', 'stillmere', 169 - AREAS.stillmere.x, 65.6 - AREAS.stillmere.z, 1.2, { vendor: 'fish' }, 'Sixty years I\'ve taken from this lake. I suppose it was keeping count.');
 person('dunn', 'Foreman Dunn', 'Candlepit Quarry', 'folk_miner', 'candlepit', -176 - AREAS.candlepit.x - 0.5, 56 - AREAS.candlepit.z + 2, 0.4, {}, 'Good stone down there. Good men in it.');
 person('elsbeth', 'Warden Elsbeth', 'Keeper of the Wood', 'folk_warden', 'webwood', -180 - AREAS.webwood.x + 1.6, -56 - AREAS.webwood.z + 1.4, -0.5, {}, 'I knew every tree in there. Something\'s hung things on them.');
 person('vane', 'Corporal Vane', 'Northwatch', 'folk_corporal', 'northwatch', 3.6, -2.4, -0.6, {}, 'Two dozen men, one road. We stopped digging single graves in October.');
@@ -141,3 +142,9 @@ export const VALE_RESPAWNS: readonly { x: number; z: number; yaw: number; from: 
   { x: -254, z: 141, yaw: 2, from: 3 }, { x: 239, z: 193, yaw: 2, from: 3 }, { x: 170, z: 71, yaw: 1.2, from: 3 }, { x: 272, z: 104, yaw: -EAST, from: 3 }, { x: -173, z: 58, yaw: -1.6, from: 3 },
   { x: AREAS.northwatch.x - 2.4, z: AREAS.northwatch.z + 6, yaw: NORTH, from: 4 }, { x: -178, z: -52.5, yaw: NORTH, from: 4 }, { x: -203, z: -252, yaw: 0.6, from: 5 }, { x: 193, z: -149, yaw: 1.8, from: 6 },
 ];
+
+/** Who lives where he stands, or right behind it: his door is open. */
+const AT_HOME: readonly ValePersonId[] = ['odo', 'marta', 'jory', 'dunn', 'elsbeth', 'dilys', 'ambrose', 'bet', 'cassian', 'luddock', 'tamsin', 'vane', 'bram'];
+const SOLD: Readonly<Partial<Record<VendorId, SignOf>>> = { weapons: 'weapons', armor: 'armor', general: 'general', herbs: 'herbs', fish: 'fish', inn: 'inn' };
+/** For the rule about doors (sense/doors.ts): where one buys, learns, or finds somebody in. Silas has a cart, and no door to hang anything over. */
+export const VALE_KEEPERS: readonly Keeper[] = VALE_PERSON_IDS.map((id) => VALE_PEOPLE[id]).flatMap((p): Keeper[] => { const sign = p.vendor ? SOLD[p.vendor] : p.trainer === 'mage' ? 'magic' : undefined; return sign ? [{ x: p.x, z: p.z, sign }] : AT_HOME.includes(p.id as ValePersonId) ? [{ x: p.x, z: p.z, sign: null }] : []; });

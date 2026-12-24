@@ -80,7 +80,7 @@ function stepped(h: number, storey = STOREY): number {
  * So a place may lie on a slope, one house above the other, and nothing floats and nothing is buried.
  */
 interface Pad { x: number; z: number; r: number; y: number }
-const HOUSES: ReadonlySet<string> = new Set(['burnt_frame', 'cottage', 'longhouse', 'storehouse', 'townhouse', 'chapel', 'barn', 'windmill', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'worksite', 'burnt_house', 'burnt_barn', 'ruin_house', 'broken_tower', 'tent', 'war_tent', 'bandit_tent', 'host_tent', 'host_pavilion', 'host_hall', 'host_forge', 'host_dump', 'host_tower', 'host_beacon', 'host_engine', 'round_tower', 'burrow_hut', 'crane', 'watch_beacon', 'straw_king', 'faceless_lord', 'stair_tower', 'market', 'statue', 'stone_shepherd', 'sod_hut', 'hay_cover', 'watchtower', 'carpet_roof', 'hull_house']);
+const HOUSES: ReadonlySet<string> = new Set(['burnt_frame', 'cottage', 'longhouse', 'storehouse', 'townhouse', 'chapel', 'barn', 'windmill', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'worksite', 'burnt_house', 'burnt_barn', 'ruin_house', 'broken_tower', 'tent', 'war_tent', 'bandit_tent', 'host_tent', 'host_pavilion', 'host_hall', 'host_forge', 'host_dump', 'host_tower', 'host_beacon', 'host_engine', 'round_tower', 'burrow_hut', 'crane', 'watch_beacon', 'straw_king', 'faceless_lord', 'stair_tower', 'market', 'statue', 'stone_shepherd', 'sod_hut', 'hay_cover', 'watchtower', 'carpet_roof', 'hull_house', 'crypt', 'scaffold', 'waiting_sail', 'host_scaffold', 'abbey_arch', 'abbey_wall', 'clamp']);
 const SOFT = 6.5;
 let pads: Pad[] | null = null;
 function padsOf(): Pad[] {
@@ -133,7 +133,9 @@ function rawHeight(x: number, z: number): number {
 
   // Roads are cut into the hillside and banked up over hollows.
   const level = valeRoadLevel(x, z);
-  if (level !== null && way < 15) h = mix(level, h, smooth(1.2, 15, way)) - 0.18 * (1 - smooth(-1, 2.5, way));
+  // Along the lake they have less room for that: the shore is where the water is, and not where the road would like it.
+  const bank = 15 - 9.5 * (1 - smooth(0.93, 1.04, l));
+  if (level !== null && way < bank) h = mix(level, h, smooth(1.2, bank, way)) - 0.18 * (1 - smooth(-1, 2.5, way)) * smooth(-6, 0, townDistance(x, z));
 
   // The quarry: a rim of spoil, a sharp edge, a floor; the ramp cuts through all of it.
   if (Math.abs(x - QUARRY.x) < 75 && Math.abs(z - QUARRY.z) < 95) {
@@ -151,9 +153,10 @@ function rawHeight(x: number, z: number): number {
     const k = keepDistance(x, z), ledge = 4.5 + 3 * Math.sin(x * 0.11 + 0.5) * Math.cos(z * 0.09);
     h = mix(54, h, mix(smooth(ledge, ledge + 10, k), smooth(0, 27, k), 1 - smooth(8, 20, way)));
   }
+  // Within its own yard a house has its own way; between two of them the ground goes from one to the other.
   // The yards come last, whatever the road or the shore has done to the ground; only the road itself stays as it is.
   let sum = 0, weight = 0, most = 0; const yards = padsOf();
-  for (let i = 0; i < yards.length; i++) { const p = yards[i]!, dx = x - p.x, dz = z - p.z, far = p.r + SOFT; if (dx > far || dx < -far || dz > far || dz < -far) continue; const w = 1 - smooth(p.r, far, Math.sqrt(dx * dx + dz * dz)); sum += p.y * w; weight += w; most = Math.max(most, w); }
+  for (let i = 0; i < yards.length; i++) { const p = yards[i]!, dx = x - p.x, dz = z - p.z, far = p.r + SOFT; if (dx > far || dx < -far || dz > far || dz < -far) continue; const w = 1 - smooth(p.r, far, Math.sqrt(dx * dx + dz * dz)); if (w <= 0) continue; const own = w / (1.002 - w); sum += p.y * own; weight += own; most = Math.max(most, w); }
   if (weight > 0) h = mix(h, sum / weight, most * smooth(-0.4, 2.2, way));
   if (x > 180 && z < -120) for (const b of BARROWS) { const d = barrowReach(b, x, z); if (d > 1.3) continue;
     // The mound stops at the walls of the door that leads into it: in there one walks on the level.
