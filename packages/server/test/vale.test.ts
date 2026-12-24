@@ -286,6 +286,9 @@ describe('tales', () => {
     const d = diffTales(log, next);
     expect(d.remove).toEqual([]);
     expect(d.put.map((r) => [r.tale_id, r.status])).toEqual([['tale:boars', 'done'], ['tale:seed', 'active']]);
+    // Somebody who was half way round before the way was laid anew: what no longer exists goes, what asks for something else now starts over, and what he has done he has done.
+    const old = taleLogFrom([...['welcome', 'lesson', 'farm', 'boars', 'wolves', 'trapper'].map((id) => ({ tale_id: `tale:${id}`, status: 'done' as const, parts: null })), { tale_id: 'tale:wolves#home', status: 'done', parts: null }, { tale_id: 'tale:bounds', status: 'active', parts: [1, 0, 0, 1, 0] }, { tale_id: 'tale:lake', status: 'active', parts: [0] }, { tale_id: 'tale:snares', status: 'active', parts: [4] }]);
+    expect(old.done).toContain('tale:wolves#home'); expect(old.active).toEqual([{ id: 'tale:lake', parts: [0, 0] }, { id: 'tale:snares', parts: [4] }]);
     // From an older or a newer version of the game.
     expect(taleLogFrom([{ tale_id: 'tale:gone', status: 'done', parts: null }, { tale_id: 'tale:boars', status: 'active', parts: [3, 4] }, { tale_id: 'tale:seed', status: 'active', parts: [900] }])).toEqual({ done: [], active: [{ id: 'tale:boars', parts: [0] }, { id: 'tale:seed', parts: [6] }] });
   });

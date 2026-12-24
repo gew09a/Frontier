@@ -71,7 +71,9 @@ export function nextAfter<T extends { readonly ready: boolean; readonly goals: r
 
 /** The page of the bounds that somebody has ready for me, and who that is. Null: I have it already, or there is work to be done first. */
 export function openPage(me: TaleLog, level: number): TaleDef | null {
-  return TALE_PAGES.find((d) => !me.done.has(d.id) && d.minLevel <= level && !me.log.some((t) => t.id === d.id) && isNext(d, (a) => me.done.has(a), level)) ?? null;
+  // Whoever began before there was a book has some of it behind him already: on from the furthest, and then what he has left out.
+  const furthest = Math.max(0, ...TALE_PAGES.filter((d) => me.done.has(d.id)).map((d) => d.page!)), open = TALE_PAGES.filter((d) => !me.done.has(d.id) && d.minLevel <= level && !me.log.some((t) => t.id === d.id) && isNext(d, (a) => me.done.has(a), level));
+  return open.find((d) => d.page! > furthest) ?? open[0] ?? null;
 }
 /** Pages in the book of the bounds. */
 export const TALE_PAGES = Object.values(TALES).filter((d) => d.page).sort((a, b) => a.page! - b.page!);

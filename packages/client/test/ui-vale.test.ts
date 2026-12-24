@@ -269,6 +269,8 @@ describe('a conversation', () => {
     expect(openPage(done('welcome'), 1)).toBeNull(); expect(openPage(done('welcome', 'lesson'), 1)?.id).toBe('tale:farm');
     expect(openPage(log([wire('farm', 'ready')], ['welcome', 'lesson']), 1)).toBeNull();
     expect(openPage(done('welcome', 'lesson', 'farm', 'boars'), 2)).toBeNull(); expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed'), 2)?.giver).toBe('odo');
+    // Somebody from before the book: on from where he has got to.
+    expect(openPage(done('welcome', 'lesson', 'farm', 'boars', 'seed', 'wolves', 'trapper', 'snares'), 5)?.id).toBe('tale:lake');
     const at = (id: string, x: number, ready = false) => ({ id, ready, goals: [{ x, z: 0, r: 10 }] });
     expect(nextAfter([at('far, and done', 300, true), at('next door', 60)], 0, 0)?.id).toBe('next door'); expect(nextAfter([at('a', 100), at('b', 110, true)], 0, 0)?.id).toBe('b'); expect(nextAfter([], 0, 0)).toBeNull();
   });
