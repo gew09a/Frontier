@@ -64,6 +64,8 @@ function arms(o: TownInput, land: TownLand, reach: number, rng: Rng): { points: 
     }
     return pts;
   };
+  // Two that come in side by side are one long before they are here.
+  for (let i = out.length - 1; i > 0; i--) if (out.slice(0, i).some((a) => Math.abs(turnOf(angle(a) - angle(out[i]!))) < 0.62)) out.splice(i, 1);
   if (out.length === 0) {
     const a = near ? Math.atan2(near.p.x - mid.x, near.p.z - mid.z) : o.yaw;
     for (const t of [a, a + Math.PI + (rng() - 0.5) * 0.5]) { const p = tread(t, reach + 60); if (p.length > 4) out.push({ points: p, half: 2.7 }); }
@@ -96,7 +98,7 @@ export function layWays(o: TownInput, land: TownLand, rng: Rng): Ways {
     const t = lead(a.points), pts = a.points.filter((_, n) => n % 3 === 0); let start: Pt = high.line.on(high.line.near(mid).s), skip = 1;
     if (market) {
       const back = [market.rim[2], market.rim[3]], c = Math.cos(market.yaw + Math.PI), s = Math.sin(market.yaw + Math.PI);
-      if (Math.sin(t) * s + Math.cos(t) * c > 0.25) {
+      const over = Array.from({ length: 12 }, (_, i) => mix(start, pts[Math.min(pts.length - 1, 4)]!, i / 11)).some((p) => toRim(market.rim, p) < a.half + 3); if (Math.sin(t) * s + Math.cos(t) * c > 0.25 || over) {
         const q = back.reduce((m, p) => (Math.sin(t) * (p.x - market.x) + Math.cos(t) * (p.z - market.z) > Math.sin(t) * (m.x - market.x) + Math.cos(t) * (m.z - market.z) ? p : m)), other = q === back[0] ? back[1]! : back[0]!, w = WIDTH.main[1] + a.half + 0.4;
         start = mix(q, other, w / far(q, other)); const inside = { x: start.x - s * 1.2, z: start.z - c * 1.2 }, away = { x: start.x + s * 12, z: start.z + c * 12 };
         while (skip < pts.length && far(pts[skip]!, mid) < Math.max(far(away, mid) + 8, 20)) skip++;

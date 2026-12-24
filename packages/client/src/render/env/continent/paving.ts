@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { createWorldMaterial } from '../../materials/index.ts';
+import { landUniforms } from './ground.ts';
+import { lightUniforms } from './light.ts';
 
 /**
  * What streets are paved with. Not a picture of stones laid over the ground but stones that lie the way they were laid: setts
@@ -21,6 +23,9 @@ const PARS = /* glsl */`
 varying vec4 vWay;
 varying float vSort;
 varying vec3 vGround;
+uniform sampler2D uNear;
+uniform vec4 uNearAt;
+uniform float uNight;
 float pHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 vec2 pHash2( vec2 p ) { return vec2( pHash( p ), pHash( p + 17.3 ) ); }
 float pNoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( pHash( i ), pHash( i + vec2( 1, 0 ) ), f.x ), mix( pHash( i + vec2( 0, 1 ) ), pHash( i + vec2( 1, 1 ) ), f.x ), f.y ); }
@@ -46,7 +51,7 @@ vec3 face( Stone s, vec3 c, float w, float fine, float vary ) {
   pTilt = vec3( s.to.x, 0.0, s.to.y ) * edge * 0.55 * fine;
   c *= 1.0 + ( s.id - 0.5 ) * vary * ( 0.35 + 0.65 * fine );
   c = mix( c, c * vec3( 1.05, 1.0, 0.92 ), step( 0.72, s.id ) * 0.7 );
-  return c * mix( 0.93, mix( 0.56, 1.0, in_ ), fine );
+  return c * mix( 0.93, mix( 0.62, 1.0, in_ ), fine );
 }
 `;
 const FRAG = /* glsl */`
@@ -60,8 +65,8 @@ const FRAG = /* glsl */`
     // Along the kerb a gutter of flat stones, darker where the water stands.
     if ( e < 0.42 ) { c = face( laid( vec2( vWay.y, e ), vec2( 0.62, 0.42 ) ), vec3( 0.150, 0.138, 0.118 ), 0.014, fine, 0.22 ); gloss = 0.7; c *= 0.86 + 0.14 * smoothstep( 0.0, 0.3, e ); }
     else {
-      Stone s = cobble( wp + 0.05 * vec2( n, m ), 0.31 );
-      c = face( s, mix( vec3( 0.176, 0.158, 0.132 ), vec3( 0.226, 0.206, 0.174 ), 0.65 * n + 0.35 * wide ), 0.016, fine, 0.30 );
+      Stone s = cobble( wp + 0.05 * vec2( n, m ), 0.245 );
+      c = face( s, mix( vec3( 0.176, 0.158, 0.132 ), vec3( 0.226, 0.206, 0.174 ), 0.65 * n + 0.35 * wide ), 0.012, fine, 0.24 );
       // Where the wheels go stones are polished; in between and at the edges earth and a little moss lie in the joints.
       float track = 1.0 - smoothstep( 0.18, 0.62, abs( e - 1.55 - 0.35 * ( n - 0.5 ) ) ), dirt = smoothstep( 0.50, 0.86, m * 0.6 + wide * 0.55 ) * ( 1.0 - track * 0.8 );
       c = mix( c, c * 1.10 + 0.006, track * 0.6 ); c = mix( c, vec3( 0.150, 0.120, 0.084 ), dirt * 0.46 ); gloss = 0.35 + 0.35 * track;
@@ -96,7 +101,10 @@ const FRAG = /* glsl */`
     else if ( sort > 5.5 && sort < 6.5 ) { c = mix( vec3( 0.066, 0.048, 0.033 ), vec3( 0.094, 0.070, 0.047 ), m ); c *= mix( 1.0, 0.86 + 0.14 * sin( wp.x * 9.0 + n * 3.0 ), fine * 0.5 ); }
     else if ( sort > 6.5 ) { Stone s = cobble( wp, 0.42 ); float there = smoothstep( 0.30, 0.52, 0.55 * n + 0.45 * wide + 0.25 * ( s.id - 0.5 ) ) * in_; vec3 k = pTilt; c = mix( earth, face( s, vec3( 0.206, 0.186, 0.154 ), 0.022, fine, 0.26 ), there ); pTilt = mix( k, pTilt, there ); }
   }
-  diffuseColor.rgb = c * ( 0.90 + 0.20 * wide );
+  c *= vec3( 1.13, 1.09, 1.03 ) * ( 0.90 + 0.20 * wide );
+  // What lamps and fires throw on it, as on the ground beside it (ground.ts).
+  vec2 q = ( wp - uNearAt.xy ) * uNearAt.w; if ( max( abs( q.x - 0.5 ), abs( q.y - 0.5 ) ) < 0.49 ) { float a = texture2D( uNear, q ).a; c += ( c + 0.012 ) * vec3( 2.6, 1.15, 0.24 ) * a * a * ( 0.7 + 3.4 * uNight ); }
+  diffuseColor.rgb = c;
   sPos = vGround; sSlope = pTilt * near_; sGloss = gloss * 0.7;
 }
 `;
@@ -104,6 +112,7 @@ export function createPavingMaterial(): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
     key: 'town-paving', surfaced: false,
     patch: (s) => {
+      Object.assign(s.uniforms, { uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uNight: lightUniforms.uNight });
       s.vertexShader = s.vertexShader.replace('void main() {', `${VERT}\nvoid main() {`)
         // From far off the land is drawn in larger squares: a street lies a little higher there, or a hill would come up through it.
         .replace('#include <project_vertex>', 'vWay = aWay; vSort = aSort; vGround = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\ntransformed.y += 0.42 * smoothstep( 90.0, 340.0, distance( vGround, cameraPosition ) );\n#include <project_vertex>');

@@ -1,6 +1,7 @@
 import { FOOTPRINTS, structureColliders, type StructureKind } from '../frontier/layout.ts';
 import { halvesOf } from './furnish.ts';
 import { areaOf, clash, cornersOf, far, from, mix, offPiece, toRim, within, type Pt } from './shape.ts';
+import { widthsAt } from './surface.ts';
 import type { Placed, Town, TownLand } from './types.ts';
 
 /**
@@ -15,7 +16,7 @@ const HOUSE: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'to
 export function faultsOf(t: Town, land: TownLand): string[] {
   const out: string[] = [], solid = [...t.structures, ...t.small].filter((s) => FOOTPRINTS[s.kind].k !== 'none'), at = (p: Pt): string => `${p.x.toFixed(1)}, ${p.z.toFixed(1)}`;
   const box = (s: Placed, more = 0): readonly Pt[] => cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, more);
-  const edge = (p: Pt, pave: boolean): number => { let d = 9; for (const s of t.streets) { const l = s.line.points; if (Math.abs(l[0]!.x - p.x) > 400) continue; for (let i = 1; i < l.length; i++) { if (Math.abs(l[i]!.x - p.x) > 14 || Math.abs(l[i]!.z - p.z) > 14) continue; d = Math.min(d, offPiece(p.x, p.z, l[i - 1]!, l[i]!) - s.half - (pave ? s.pave : 0)); } } return d; };
+  const edge = (p: Pt, pave: boolean): number => { let d = 9; for (const s of t.streets) { const l = s.line.points; if (Math.abs(l[0]!.x - p.x) > 400) continue; for (let i = 1; i < l.length; i++) { if (Math.abs(l[i]!.x - p.x) > 14 || Math.abs(l[i]!.z - p.z) > 14) continue; const w = widthsAt(s, (s.line.at[i - 1]! + s.line.at[i]!) / 2, t.input.wall !== null); d = Math.min(d, offPiece(p.x, p.z, l[i - 1]!, l[i]!) - w.half - (pave ? w.pave : 0)); } } return d; };
   // ── The street is for walking and driving ──
   for (const s of solid) { const f = FOOTPRINTS[s.kind], free = MAY_STAND_ON_PAVEMENT.has(s.kind); if (f.k === 'gate' && s.kind !== 'yard_gate') continue; for (const p of f.k === 'circle' ? [s] : [s, ...box(s, -0.05)]) { const d = edge(p, !free) - (f.k === 'circle' ? f.r * s.s : 0); if (d < (free ? -0.05 : -0.3)) { out.push(`${s.kind} at ${at(s)} stands ${free ? 'on the carriageway' : 'in the street'} (${d.toFixed(2)})`); break; } } }
   for (const q of t.trees) if (edge(q, true) < 0.1) out.push(`a ${q.kind} grows in the street at ${at(q)}`);

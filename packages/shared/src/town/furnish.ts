@@ -19,8 +19,10 @@ export class Ground {
   readonly structures: Placed[] = []; readonly small: Placed[] = []; readonly trees: TreeSpot[] = []; readonly paths: Path[] = []; readonly patches: Patch[] = [];
   readonly doors = new Map<string, Door>();
   private readonly boxes = new Grid<{ q: readonly Pt[]; flat: boolean }>(10); private readonly kept = new Grid<{ x: number; z: number; r: number }>(10); private readonly counts = new Map<string, number>();
-  readonly land: TownLand;
-  constructor(land: TownLand) { this.land = land; }
+  readonly land: TownLand; /** Metres to the edge of the nearest street, pavement and all. */ readonly edge: (p: Pt) => number;
+  constructor(land: TownLand, edge: (p: Pt) => number = () => 9) { this.land = land; this.edge = edge; }
+  /** The same point, moved off the street if it is not so far from it. */
+  private off(p: Pt, want: number): Pt { let { x, z } = p; for (let i = 0; i < 3; i++) { const e = this.edge({ x, z }); if (e >= want) break; const gx = this.edge({ x: x + 0.3, z }) - this.edge({ x: x - 0.3, z }), gz = this.edge({ x, z: z + 0.3 }) - this.edge({ x, z: z - 0.3 }), l = Math.hypot(gx, gz); if (l < 0.01) break; x += (gx / l) * (want - e); z += (gz / l) * (want - e); } return { x, z }; }
   /** Nobody puts anything here: before a door, round a stone, where the dead wake up. */
   keep(x: number, z: number, r: number): void { this.kept.round({ x, z, r }, { x, z }, r + 1); }
   free(r: Rect, gap = 0.12, flat = false): boolean {
@@ -42,8 +44,8 @@ export class Ground {
   tree(x: number, z: number, on: TreeSpot['on'], roll: number, r = 0.7): boolean { if (!this.room(x, z, r)) return false; this.trees.push({ x, z, on, roll }); this.block({ x, z, hx: 0.45, hz: 0.45, yaw: 0 }); return true; }
   door(kind: string, d: Door): string { const n = (this.counts.get(kind) ?? 0) + 1, name = n === 1 ? kind : `${kind}#${n}`; this.counts.set(kind, n); this.doors.set(name, d); return name; }
   /** Wall, hedge or rails from here to there, in pieces of about their usual length. */
-  run(kind: Boundary, a: Pt, b: Pt, seed: number, gap = 0.02): void {
-    const l = far(a, b), f = FOOTPRINTS[kind], long = f.k === 'box' ? f.hx * 2 : 4, n = Math.max(1, Math.round(l / long)); if (l < 0.7) return;
+  run(kind: Boundary, a0: Pt, b0: Pt, seed: number, gap = 0.02): void {
+    const thick = halvesOf(kind).hz + 0.06, a = this.off(a0, thick), b = this.off(b0, thick), l = far(a, b), f = FOOTPRINTS[kind], long = f.k === 'box' ? f.hx * 2 : 4, n = Math.max(1, Math.round(l / long)); if (l < 0.7) return;
     for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; if (this.free({ x, z, yaw: alongYaw(a, b), hx: l / n / 2 - 0.12, hz: 0.12 }, gap)) this.put(kind, x, z, alongYaw(a, b), { s: l / n / long, seed: seed + i * 7, any: true }); }
   }
 }

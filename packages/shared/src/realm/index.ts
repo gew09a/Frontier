@@ -16,7 +16,7 @@ export { edgeAt, farthest, heartOf, reachIn, type Outline as PlaceOutline } from
 export { cellKey, cellOf, freshPlan, planOf, spotOf, type PlacedThing, type Place, type RealmSpawn, type RegionPlan, type SafeSpot } from './plan.ts';
 export { realmCell, type RealmCell } from './cell.ts';
 export { OPEN_CAMPS } from './open.ts';
-export { settleRealm } from './install.ts';
+export { settleRealm, showStage } from './install.ts';
 export { homeOf, insideHouse, realmHomes, type Home } from './homes.ts';
 export { clearOfWonders, wonderFloors, wonderPieces, wondersOf } from './wonders.ts';
 export { placeIn } from './cell.ts';

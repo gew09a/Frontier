@@ -47,3 +47,17 @@ export function setMarket(g: Ground, m: Market, o: TownInput, wanted: readonly S
   if (big) { for (const u of [-hx + 1, hx - 1]) for (const v of [-hz + 1.2, hz - 1.1]) put('lamp_post', u, v, 0, { large: true, gap: 0.1 }); for (let u = -hx + 1.6; u < hx - 1; u += 2.35) if (Math.abs(u) > 2.4) put('bollard', u, hz - 0.35, 0, { gap: 0 }); }
   return spots;
 }
+
+/** Before there are streets: a fire, tents round it with their backs to the wind, what people have brought with them, and one track that goes past. */
+export function setCamp(g: Ground, o: TownInput, r: Rng): MarketSpots {
+  const mid = { x: o.x, z: o.z, yaw: o.yaw }, at = (a: number, d: number): Pt => ({ x: o.x + Math.sin(a) * d, z: o.z + Math.cos(a) * d }), seed = (): number => Math.floor(r() * 1e8), tents = o.stage === 1 ? 2 : 6, wind = r() * 6.28;
+  // Beside the track, not on it.
+  let from0 = mid; for (let i = 0; i < 40; i++) { const p = at(i * 2.4, 3 + i * 0.35); if (g.edge(p) > 5.5) { from0 = { ...p, yaw: o.yaw }; break; } }
+  const on = (a: number, d: number): Pt => ({ x: from0.x + Math.sin(a) * d, z: from0.z + Math.cos(a) * d });
+  g.put('campfire', from0.x, from0.z, 0, { large: true, any: true }); g.door('campfire', { ...on(wind, 1.8), yaw: wind + Math.PI }); g.keep(from0.x, from0.z, 1.6); g.patches.push({ x: from0.x, z: from0.z, yaw: wind, hx: o.stage === 1 ? 2.4 : 3.8, hz: o.stage === 1 ? 2.2 : 3.6, of: 'yard' });
+  for (let i = 0, k = 0; k < tents && i < 30; i++) { const a = wind + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (o.stage === 1 ? 0.8 : 0.62) + (r() - 0.5) * 0.2, p = on(a, (o.stage === 1 ? 4.6 : 6.4) + r() * 1.6); if (g.put('tent', p.x, p.z, a + Math.PI + (r() - 0.5) * 0.4, { large: true, seed: seed(), gap: 0.5 })) { g.door('tent', { ...on(a, 3.4), yaw: a + Math.PI }); k++; } }
+  const lay = (k: StructureKind, a: number, d: number, turn = 0): void => { const p = on(wind + a, d); g.put(k, p.x, p.z, wind + a + turn, { seed: seed(), gap: 0.2 }); };
+  lay('log_pile', 2.7, 3.2, 1.2); lay('bench', 0.5, 2.3, Math.PI); lay('bench', -0.7, 2.4, Math.PI); lay('chop_block', 2.2, 3.4);
+  if (o.stage > 1) { lay('cart', 3.1, 6.6, 0.5); lay('barrels', 2.4, 5.4); lay('crates', 2.1, 6.2); lay('wash_line', -2.5, 8.2, 0.3); lay('horse_line', 3.7, 9.2); lay('sack_heap', 2.7, 5); const b = on(wind + 3.4, 4.6); if (g.put('notice_board', b.x, b.z, wind + 3.4 + Math.PI, { large: true, gap: 0.2 })) g.door('notice_board', { ...on(wind + 3.4, 2.9), yaw: wind + 3.4 }); }
+  return { stone: { ...on(wind + 4.2, 5), yaw: wind + 4.2 + Math.PI }, wake: { ...on(wind + 1.2, 2.6), yaw: wind }, chest: { ...on(wind + 3, 4), yaw: wind } };
+}

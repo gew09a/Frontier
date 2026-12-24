@@ -32,13 +32,13 @@ let madeFor: unknown = null;
 export function townOf(hub: Pick<HubPlan, 'town'>): Town | null {
   const { town: o } = hub; if (!o) return null;
   if (madeFor !== contRoads()) { made.clear(); surfaces.clear(); madeFor = contRoads(); }
-  let t = made.get(o.id); if (!t) { const region = regionIn(o.id); made.set(o.id, t = buildTown(o, realmLand(o.id), { culture: cultureOf(region).id, region })); }
+  const key = `${o.id} ${o.stage} ${o.most}`; let t = made.get(key); if (!t) { const region = regionIn(o.id); made.set(key, t = buildTown(o, realmLand(o.id), { culture: cultureOf(region).id, region })); }
   return t;
 }
 
-export function hubOfTown(id: string, h: HubDraft, site: Site): HubPlan {
+export function hubOfTown(id: string, h: HubDraft, site: Site, as: Partial<Pick<TownInput, 'stage' | 'most' | 'wanted' | 'wall'>> = {}): HubPlan {
   const region = regionIn(id), wanted = [...h.build, ...USUAL[h.kind].filter((k) => !h.build.some((b) => b.split('*')[0] === k))];
-  const mm = (v: number): number => Math.round(v * 1000) / 1000, input: TownInput = { id, x: mm(site.x), z: mm(site.z), yaw: mm(site.yaw), stage: STAGE[h.kind], most: STAGE[h.kind], style: styleOf(region), wanted, wall: h.wall ?? null }, town = townOf({ town: input })!;
+  const mm = (v: number): number => Math.round(v * 1000) / 1000, input: TownInput = { id, x: mm(site.x), z: mm(site.z), yaw: mm(site.yaw), stage: STAGE[h.kind], most: STAGE[h.kind], style: styleOf(region), wanted, wall: h.wall ?? null, ...as }, town = townOf({ town: input })!;
   const square: Spot = town.market ? { x: town.market.x, z: town.market.z } : { x: site.x, z: site.z }, r = Math.max(...town.plots.flatMap((p) => p.quad.map((q) => Math.hypot(q.x - square.x, q.z - square.z))), ...town.gates.map((g) => Math.hypot(g.x - square.x, g.z - square.z)));
   const guards: Door[] = [], villagers: Spot[] = [], rng = mulberry32(hashString(`${id} people`));
   // Beside the way, a few steps inside, looking out.
@@ -57,7 +57,7 @@ export function openSurfaces(hubs: readonly HubPlan[]): void {
   near = new Map(); surfaces.clear();
   for (const h of hubs) { if (!h.town) continue; const r = h.r + 24; for (let x = Math.floor((h.square.x - r) / CELL); x <= Math.floor((h.square.x + r) / CELL); x++) for (let z = Math.floor((h.square.z - r) / CELL); z <= Math.floor((h.square.z + r) / CELL); z++) { const k = x * 65536 + z, l = near.get(k); if (l) l.push(h); else near.set(k, [h]); } }
 }
-export const surfaceIn = (hub: HubPlan): Surface | null => { const t = townOf(hub); if (!t) return null; let s = surfaces.get(t.input.id); if (!s) surfaces.set(t.input.id, s = surfaceOf(t)); return s; };
+export const surfaceIn = (hub: HubPlan): Surface | null => { const t = townOf(hub); if (!t) return null; const key = `${t.input.id} ${t.input.stage}`; let s = surfaces.get(key); if (!s) surfaces.set(key, s = surfaceOf(t)); return s; };
 /** Metres a street or a pavement lies above the land here; 0 where there is neither. */
 export function liftAt(x: number, z: number): number { const l = near.get(keyOf(x, z)); let up = 0; if (l) for (const h of l) up = Math.max(up, surfaceIn(h)!.lift(x, z)); return up; }
 
@@ -67,3 +67,9 @@ export function builtOver(x: number, z: number): boolean {
   for (const h of l) { const t = townOf(h)!; if (surfaceIn(h)!.beside(x, z) < 0.6 || t.streets.some((q) => q.pave === 0 && Math.abs(q.line.points[0]!.x - x) < 180 && q.line.near({ x, z }).d < q.half + 0.6) || (t.market && within(t.market.rim, x, z)) || t.plots.some((p) => Math.abs(p.x - x) < 40 && Math.abs(p.z - z) < 40 && within(p.quad, x, z))) return true; }
   return false;
 }
+
+/** What people put up first, by stage, where nobody has said anything else. */
+export const GROWS: Readonly<Record<TownStage, readonly string[]>> = {
+  1: ['campfire'], 2: ['campfire', 'notice_board'], 3: ['campfire', 'notice_board'], 4: ['well', 'notice_board', 'inn', 'smithy', 'store', 'chapel'], 5: ['well', 'statue', 'notice_board', 'market*4', 'guildhall', 'inn', 'store', 'smithy', 'armory', 'chapel', 'storehouse', 'mage_tower', 'stables', 'watch_house', 'barn'],
+  6: ['fountain', 'statue', 'well', 'notice_board', 'market*7', 'guildhall', 'inn*2', 'store*2', 'smithy*2', 'armory', 'chapel*2', 'storehouse', 'warehouse', 'mage_tower', 'stables', 'watch_house*2', 'keep'], 7: ['fountain', 'statue', 'notice_board', 'market*11', 'guildhall', 'inn*3', 'store*3', 'smithy*2', 'armory*2', 'chapel*3', 'storehouse', 'warehouse*2', 'mage_tower', 'stables*2', 'watch_house*3', 'keep', 'grand_spire'],
+};

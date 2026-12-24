@@ -137,6 +137,5 @@ export function hedge(v: number, d: Detail): Prop {
   const r = mulberry32(v + 51), out: Poly[] = [], n = d ? 4 : 9;
   for (let i = 0; i < n; i++) out.push(xf(rock(r, 0.52, { detail: d ? 0 : 1, cuts: 0, rough: 0.24, squash: [d ? 1.25 : 1.05, 0.96 + r() * 0.16, 0.88] }), { p: [-1.2 + (i * 2.4) / (n - 1), 0.5 + r() * 0.06, (r() - 0.5) * 0.08], r: [0, r() * 6, 0] }));
   const prop: Prop = [part(join(...out), { c: (f) => (f.ny > 0.4 ? '#728249' : f.ny > -0.2 ? '#54683a' : '#38472a'), v: 0.14, top: 0.1, sway: (_x, y) => Math.max(0, y - 0.3) * 0.03, surf: 'leaf' })];
-  if (!d) prop.push(part(join(...Array.from({ length: 14 }, (_, i) => { const x = -1.5 + (i * 3) / 13, s = i % 2 ? 1 : -1; return tube([[x, 0.4, s * 0.3], [x + (r() - 0.5) * 0.3, 0.8 + r() * 0.4, s * (0.38 + r() * 0.06)]], [0.02, 0.004], 3); })), { c: '#3a2f27', surf: 'bark' }));
   return prop;
 }
