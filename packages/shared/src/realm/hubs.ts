@@ -1,5 +1,5 @@
 import type { Site } from '../continent/api.ts';
-import { contRoads } from '../continent/index.ts';
+import { contRoadDistance, contRoads } from '../continent/index.ts';
 import type { Structure, StructureKind } from '../frontier/layout.ts';
 import { hashString, mulberry32, type Rng } from '../rng.ts';
 import { beside, beyondBox, sizeOf, touch, type Box, type Street } from './boxes.ts';
@@ -163,7 +163,9 @@ export function layOutHub(id: string, h: HubDraft, site: Site): HubPlan {
     const p = s.points[i]!, q = s.points[i + 1]!, l = Math.hypot(q.x - p.x, q.z - p.z) || 1, off = (s.half + 0.9) * (k % 2 ? 1 : -1), x = p.x - ((q.z - p.z) / l) * off, z = p.z + ((q.x - p.x) / l) * off;
     if (Math.hypot(x - middle.x, z - middle.z) < reach + 2) small('lamp_post', x, z);
   }
-  for (const g of gates.slice(0, 3)) small('signpost', g.x + Math.cos(g.yaw) * 4.6 + Math.sin(g.yaw) * 4, g.z - Math.sin(g.yaw) * 4.6 + Math.cos(g.yaw) * 4, g.yaw);
+  for (const g of gates.slice(0, 3)) {
+    const at = [4.6, 5.3, 6, 6.8].map((r) => ({ x: g.x + Math.cos(g.yaw) * r + Math.sin(g.yaw) * 4, z: g.z - Math.sin(g.yaw) * r + Math.cos(g.yaw) * 4 })), p = at.find((q) => contRoadDistance(q.x, q.z) > 1.8) ?? at[3]!; small('signpost', p.x, p.z, g.yaw);
+  }
 
   // ── People ──
   const roomFor = (x: number, z: number, gap = 0.9): boolean => dry(x, z) && !boxes.some((b) => beyondBox(b, x, z) < gap) && !kept.some((b) => beyondBox(b, x, z) < gap + 0.8);
