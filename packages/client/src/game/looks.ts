@@ -16,7 +16,7 @@ export const lookNow = (): Look => now;
 export function lookCalled(word: string): Look | null {
   const w = word.trim().toLowerCase(); if (!w) return null;
   if (['1', 'today', 'before', 'as before', 'classic', 'old', 'off'].includes(w)) return 'classic';
-  return LOOKS.find((l) => l.id === w || l.name.toLowerCase().slice(4).startsWith(w))?.id ?? null;
+  return LOOKS.find((l) => l.id === w)?.id ?? LOOKS.find((l) => l.id !== 'classic' && STYLES[l.id].name.toLowerCase().startsWith(w))?.id ?? null;
 }
 
 const BACK = 'frontier.back';

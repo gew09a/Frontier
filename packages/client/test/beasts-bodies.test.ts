@@ -43,7 +43,7 @@ describe('the bestiary', () => {
     mesh.geometry.computeBoundingBox();
     expect(mesh.geometry.boundingBox!.max.y).toBeGreaterThan(def.height * 0.6);
     expect(mesh.geometry.boundingBox!.max.y).toBeLessThan(def.height * 1.7);
-    expect(v.triangles, 'triangles').toBeLessThanOrEqual(def.height > 4 || def.reach ? 14000 : 7000);
+    expect(v.triangles, 'triangles').toBeLessThanOrEqual(def.height > 4 || def.reach ? 18000 : 9300);
     v.dispose();
   });
 

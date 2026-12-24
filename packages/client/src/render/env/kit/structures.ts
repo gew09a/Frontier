@@ -7,9 +7,9 @@ import { blindLight, drownedWheel, facePost, greatBell, lanternTree, openShelf, 
 import { appleHeap, appleLadder, beeBole, ciderPress, hiveGate, husbandPost, lavender, longTable, motherHive, skep } from './vale/folkways.ts';
 import { bramble, duckboard, dugPit, fallenOak, foldWall, hungFlock, queueRail, skullGate, sowNest, stoneShepherd, titheDesk, titheHeap, titheScale, wallow } from './vale/leftovers.ts';
 import { boarded, handMark } from './marks.ts';
-import { FOOTPRINTS, isGrowth, mulberry32, type ScatterKind, type Structure, type StructureKind, type ValeStructureKind } from '@frontier/shared';
+import { FOOTPRINTS, GROWTH_KINDS, growthDef, isGrowth, mulberry32, type ScatterKind, type Structure, type StructureKind, type ValeStructureKind } from '@frontier/shared';
 import { PAL } from './palette.ts';
-import { rock, shard, xf, type V3 } from '../../materials/geo/index.ts';
+import { finely, rock, shard, warp, xf, type Paint, type V3 } from '../../materials/geo/index.ts';
 import type { Detail } from './carpentry.ts';
 import { campfire, campTent, chapel, cottage, field, guildhall, longhouse, market, smithy, statue, storehouse, townhouse, waystone, well, windmill } from './settlement.ts';
 import { grandSpire, keep, palisade, palisadeGate, roundTower, stoneGate, stoneWall, townBanner, watchtower } from './fortress.ts';
@@ -18,7 +18,7 @@ import { gild, metroGate, metroHouse, metroTower, metroWall } from './metropolis
 import { ruinHouse, ruinWall, rubble } from './ruins.ts';
 import { shards } from './ashen.ts';
 import { fieldstone } from './biomes/rocks.ts';
-import { AUTUMN, BEECH, HEMLOCK, RUSSET, SICKLY, birch, bush, deadTree, beech, fir, oak, snag, pine, tree, webtree, willow, type Leaves } from './trees.ts';
+import { AUTUMN, BEECH, HEMLOCK, RUSSET, SICKLY, birch, bush, deadTree, beech, fir, oak, snag, pine, earth, tree, webtree, willow, type Leaves } from './trees.ts';
 import { part, type Prop } from './prop.ts';
 import { barn, dock, fishRack, haystack, lodge, logPile, peltRack, railFence, rowboat, scarecrow } from './vale/country.ts';
 import { bones, burrowHut, candleCluster, cliff, cocoon, mineEntrance, oreCart, scaffold, webWall } from './vale/hollows.ts';
@@ -50,7 +50,7 @@ export interface Plume { at: V3; size: number; soot: number; /** Column height f
 export interface KitEntry {
   /** How many looks the seed picks from. */
   variants: number;
-  build(variant: number, detail: Detail): Prop;
+  build(variant: number, detail: Detail, /** Plain shapes even close by: for what is going to be cut to pieces. */ plain?: boolean): Prop;
   plume?: (variant: number) => Plume | null;
 }
 
@@ -150,7 +150,30 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   obsidian: many(3, (v, d) => (d ? [part(shard(mulberry32(v + 5), 3.3, 0.6, 4, 0.12), { c: PAL.obsidian, v: 0.1, top: 0.3 })] : shards(3.2, 70 + v * 9, 5, v !== 1))),
 };
 
-export const KIT: Readonly<Record<KitId, KitEntry>> = { ...BASE, ...cityKit(BASE) };
+/** Built by eye, settled since: what has a frame of timber leans a little, and its walls belly. All of a house goes along, so nothing comes apart. Centimetres to the metre. */
+const SETTLED: Readonly<Partial<Record<string, number>>> = { cottage: 1.7, townhouse: 1.5, fine_house: 1.0, inn: 1.1, store: 1.4, longhouse: 1.2, lodge: 1.3, barn: 0.8, storehouse: 1.1, smithy: 0.9, stables: 1.3, warehouse: 0.9, harbour_house: 1.2, watch_house: 0.8 };
+function settled(id: string, v: number, p: Prop): Prop {
+  const k = (SETTLED[id.replace(/_open$/, '')] ?? 0) / 100;
+  if (!k) return p;
+  const a = v * 2.4 + id.length, x1 = Math.sin(a) * k, z1 = Math.cos(a) * k * 0.7;
+  return p.map((q) => part(warp(q.poly, (x, y, z) => { const h = Math.max(0, y); return [x + x1 * h + 0.022 * Math.sin(h * 1.1), y, z + z1 * h + 0.016 * Math.sin(h * 0.9 + a)]; }), q.paint));
+}
+/**
+ * What grows tall stands in the slope with its foot alone: round the trunk everything goes along with the ground, the more it lies
+ * out from it the higher up, and at the height of a man the trunk is upright. `r` is half its thickness.
+ */
+const rooted = (r: number): NonNullable<Paint['foot']> => (x, y, z) => { const h = Math.max(0, y) / r, out = Math.min(1.3, Math.max(0, Math.hypot(x, z) / r - 1)), t = Math.min(1, Math.max(0, (h - 0.2 - 0.9 * out) / 2.7)); return 1 - t * t * (3 - 2 * t) * 0.35 - t * 0.65; };
+const UPRIGHT = new Map<string, number>([...(['tree', 'pine', 'deadtree', 'obsidian', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree'] as const), ...GROWTH_KINDS].flatMap((k): [string, number][] => { const { r, h } = growthDef(k); return h > 3.2 ? [[k, r * 0.72]] : []; }));
+/** Trees of the continent whose foot stands in earth and grass, not in sand, snow or water; true: under needles. */
+const EARTHY: Readonly<Partial<Record<string, boolean>>> = { redwood: true, mossoak: false, chestnut: false, fieldelm: false, poplar: false, hawthorn: false, appletree: false, rowan: false, seapine: true, spruce: true, larch: true, stormpine: true, gloamtree: false, blighttree: false, burnttree: false };
+function planted(id: string, v: number, p: Prop, near: boolean): Prop {
+  const r = UPRIGHT.get(id); if (!r) return p;
+  const foot = rooted(r), up = p.map((q) => part(q.poly, { ...q.paint, foot: q.paint.foot ?? foot })), needles = EARTHY[id];
+  return near && needles !== undefined ? [...up, ...earth(r * 1.05, Array.from({ length: 6 }, (_, i): [number, number] => [i * 1.05 + ((v * 7 + i * 5) % 6) * 0.08, 1]), needles, 0.6)] : up;
+}
+/** What is seen close by is built finely; its silhouette is not. */
+const twice = (kit: Readonly<Record<KitId, KitEntry>>): Readonly<Record<KitId, KitEntry>> => Object.fromEntries(Object.entries(kit).map(([id, e]) => [id, { ...e, build: (v: number, d: Detail, plain = false) => planted(id, v, d === 0 && !plain ? settled(id, v, finely('near', () => e.build(v, d))) : e.build(v, d), d === 0 && !plain) }])) as unknown as Record<KitId, KitEntry>;
+export const KIT: Readonly<Record<KitId, KitEntry>> = twice({ ...BASE, ...cityKit(BASE) });
 
 /** Kinds that never stand on the old frontier. */
 const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), ...(Object.keys(OPEN_KIT) as KitId[]), ...(Object.keys(PACK_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[]), ...(Object.keys(BITS) as KitId[]), 'town_bits', 'gable_house', 'byre', 'tithe_barn', 'tolbooth']);
