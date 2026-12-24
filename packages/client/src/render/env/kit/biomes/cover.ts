@@ -66,7 +66,7 @@ function leafy(id: CoverId, bloom: string, far: boolean): Prop | null {
     case 'bells': return far ? spikes(25, 5, 0.42, 0.050, bloom, true) : spikes(25, 6, 0.42, 0.040, bloom);
     case 'spires': return far ? spikes(27, 5, 0.86, 0.044, bloom, true) : spikes(27, 6, 0.86, 0.042, bloom);
     case 'fern': return far ? softFern(8, 5, 0.86, 4) : softFern(8, 7, 0.82);
-    case 'heather': return [...sward(29, far ? 5 : 9, 0.24, 0.02, 0.26, 0.6, far ? 4 : 5), ...spikes(33, far ? 4 : 7, 0.34, 0.028, bloom, true).slice(1)];
+    case 'heather': return [...sward(29, far ? 4 : 7, 0.24, 0.02, 0.26, 0.6, far ? 4 : 5), ...spikes(33, far ? 7 : 14, 0.37, far ? 0.052 : 0.034, bloom, true).slice(1)];
     case 'reeds': return far ? [...sward(12, 7, 1.35, 0.022, 0.26, 0.3, 4), ...rank(13, 1.45, '#8a6248', 2.2, 2, 2).slice(1)] : null;
     case 'moss': return [part(join(...[0, 1].map((i) => xf(loft([{ y: -0.03, r: 0.27 - i * 0.07 }, { y: 0.045, r: 0.21 - i * 0.05 }, { y: 0.065, r: 0.10 - i * 0.02 }], { n: 7, phase: i }), { p: [i * 0.27, 0, i * 0.1] }))), { c: WHITE, v: 0.06, top: 0.06, fade: [0, 0.08, 0.66], surf: 'moss' })];
     case 'clover': return clover(31);
