@@ -156,7 +156,7 @@ describe('who and what is where', () => {
 describe('tales', () => {
   it('there are about thirty, and each can be finished', () => {
     expect(TALE_IDS.length).toBeGreaterThanOrEqual(28);
-    const spawns = [...valeSpawns(), ...VALE_STRAW.map((s) => ({ ...s, area: 'larkwell' as const }))], things = valeThings();
+    const spawns = [...valeSpawns(), ...VALE_STRAW.map((s) => ({ ...s, area: 'larkwell' }))], things = valeThings();
     for (const id of TALE_IDS) {
       const t = TALES[id]!;
       for (const a of t.after) expect(TALES[a], `${id} after ${a}`).toBeDefined();
