@@ -10,6 +10,8 @@ export interface Placed extends Structure {
   foot: number;
   /** Rise per metre along its own x and z: walls, fences and fields lie on the ground as it is. */
   lean: number; tilt: number;
+  /** One can go in (open.ts). */
+  open?: true;
   /** Stays the same as long as this very thing stands there. */
   key: string;
 }
@@ -28,7 +30,9 @@ export class Layer {
   readonly out: Placed[] = [];
   readonly doors: Door[] = [];
   private readonly id: string;
-  constructor(id: string) { this.id = id; }
+  /** Which houses stand open here. They need a floor no ground looks through; the others may sit a little into the hill. */
+  private readonly opens: (kind: StructureKind) => boolean;
+  constructor(id: string, opens: (kind: StructureKind) => boolean = () => false) { this.id = id; this.opens = opens; }
   /** On the ground as it is at that spot. The seed follows from the name, so a thing looks the same at every stage. */
   put(kind: StructureKind, key: string, x: number, z: number, yaw = 0, s = 1, more: Partial<Placed> = {}): void {
     this.out.push({ kind, x, z, yaw, s, seed: hashString(`${this.id}:${key}`) % 1_000_000_007, y: more.y ?? contHeight(x, z), foot: 0, lean: 0, tilt: 0, key: `${kind}:${key}`, ...more });
@@ -42,8 +46,8 @@ export class Layer {
   }
   /** A house with a door: a level floor, a footing down to the lowest ground, steps where the door ends up above the street. */
   house(kind: StructureKind, key: string, x: number, z: number, yaw: number, door = true): Pt {
-    const box = { x, z, yaw, ...halfOf(kind) }, g = groundUnder(box), floor = Math.max(g.door, g.hi - 0.85) + 0.04, front = corner(box, 0, 1), s = Math.sin(yaw), c = Math.cos(yaw), up = floor - contHeight(front.x + s * 0.9, front.z + c * 0.9);
-    this.put(kind, key, x, z, yaw, 1, { y: floor, foot: Math.max(0, floor - g.lo + 0.35) });
+    const box = { x, z, yaw, ...halfOf(kind) }, g = groundUnder(box), open = door && this.opens(kind), floor = Math.max(g.door, open ? g.hi : g.hi - 0.85) + 0.04, front = corner(box, 0, 1), s = Math.sin(yaw), c = Math.cos(yaw), up = floor - contHeight(front.x + s * 0.9, front.z + c * 0.9);
+    this.put(kind, key, x, z, yaw, 1, { y: floor, foot: Math.max(0, floor - g.lo + 0.35), ...(open ? { open: true as const } : {}) });
     if (door) {
       this.doors.push({ x: front.x + s * 0.95, z: front.z + c * 0.95, key: `${kind}:${key}` });
       if (up > 0.3) this.put('steps', key, front.x, front.z, yaw, 1, { y: floor, foot: up });

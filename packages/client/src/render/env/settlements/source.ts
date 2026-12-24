@@ -1,7 +1,7 @@
-import { CELL_M } from '@frontier/shared';
+import { CELL_M, FOOTPRINTS } from '@frontier/shared';
 import { styledId, footingOf } from '../kit/city/index.ts';
-import { KIT, type KitId } from '../kit/structures.ts';
-import { townBuilt, type TownLayout } from '@frontier/shared/settlements';
+import { KIT, OPENED, type KitId, type OpenKitId } from '../kit/structures.ts';
+import { BOARDS, roomBehind, townBuilt, type TownLayout } from '@frontier/shared/settlements';
 import { structureFeed, type Built, type StructureSource } from '../continent/feed.ts';
 import type { Yard } from '../continent/ways.ts';
 
@@ -15,8 +15,10 @@ const push = <T>(m: Map<string, T[]>, k: string, v: T): void => { const l = m.ge
 export function scenery(l: TownLayout): Shown {
   const cells = new Map<string, Built[]>(), clears = new Map<string, { x: number; z: number; r: number }[]>(), yards: Yard[] = [];
   for (const s of l.structures) {
+    const room = roomBehind(s), shell = room ? OPENED[s.kind]?.[0] : undefined;
+    if (room && shell) { const f = FOOTPRINTS[s.kind]; push(cells, at(s.x, s.z), { kind: s.kind, look: styledId(shell as OpenKitId, l.culture.id) as KitId, x: s.x, z: s.z, yaw: s.yaw, s: s.s, seed: s.seed, home: { s, room, front: f.k === 'box' ? f.hz : 3, y: s.y + BOARDS, low: s.y, drop: 0 } }); }
     const look = (l.stage >= 7 && l.culture.id === 'vale' ? GILDED[s.kind] : undefined) ?? (styledId(s.kind, l.culture.id) as KitId), k = at(s.x, s.z);
-    push(cells, k, { kind: s.kind, x: s.x, z: s.z, yaw: s.yaw, s: s.s, seed: s.seed, y: s.y, ...(look !== s.kind && look in KIT ? { look } : {}), ...(s.lean || s.tilt ? { lean: s.lean, tilt: s.tilt } : {}) });
+    if (!(room && shell)) push(cells, k, { kind: s.kind, x: s.x, z: s.z, yaw: s.yaw, s: s.s, seed: s.seed, y: s.y, ...(look !== s.kind && look in KIT ? { look } : {}), ...(s.lean || s.tilt ? { lean: s.lean, tilt: s.tilt } : {}) });
     const v = s.foot > 0.35 && s.kind !== 'steps' ? footingOf(s.kind) : -1;
     if (v >= 0) push(cells, k, { kind: s.kind, look: styledId('footing', l.culture.id) as KitId, x: s.x, z: s.z, yaw: s.yaw, s: 1, seed: v, y: s.y - 0.02 });
   }

@@ -32,7 +32,7 @@ export interface HomesView {
 }
 
 /** What is drawn for this house, if one can go in. */
-export const shellOf = (b: Built): KitId | null => (homeOf(b) && !b.look ? OPENED[b.kind]?.[0] ?? null : null);
+export const shellOf = (b: Built): KitId | null => (b.home ? b.look ?? OPENED[b.kind]?.[0] ?? null : homeOf(b) && !b.look ? OPENED[b.kind]?.[0] ?? null : null);
 
 export function createHomes(models: Models, changed: () => void): HomesView {
   const kept = new Map<Thing, Kept>(), scale = { x: 1, y: 1, z: 1 }, fader = createFader(changed);
@@ -46,14 +46,14 @@ export function createHomes(models: Models, changed: () => void): HomesView {
   const clear = (k: Kept): void => { if (k.inner) { models.remove(k.inner); k.inner = null; } };
   const self: HomesView = {
     put(b, lod, hide) {
-      const h = homeOf(b), kind = shellOf(b); if (!h || !kind) return null;
+      const h = b.home ?? homeOf(b), kind = shellOf(b); if (!h || !kind) return null;
       structureScale(b, scale);
       const look = b.seed % KIT[kind].variants, c = Math.cos(b.yaw), n = Math.sin(b.yaw), [ox, oz] = h.room.core ?? [0, 0], y = h.y - BOARDS, more: Thing[] = [], foot = footingOf(b.kind);
       const shell = models.add(kind, look, b.x + ox * scale.x * c + oz * n, y, b.z - ox * scale.x * n + oz * c, b.yaw, scale.x, scale.y, scale.z, lod, hide);
       if (foot >= 0 && h.low < y - 0.3) more.push(models.add('footing', foot, b.x, y - 0.02, b.z, b.yaw, scale.x, 1, 1, lod, hide));
       if (h.drop > STEP_UP) { const u = h.room.door[0] * scale.x, v = h.front + 0.2; more.push(models.add('steps', 0, b.x + u * c + v * n, y + BOARDS, b.z - u * n + v * c, b.yaw, 1, 1, 1, 60, 260)); }
       const sign = signOf(b); if (sign) { const [sx, sz, which, size] = sign, u = sx * scale.x; more.push(models.add('home_trim', inPack('home_trim', 'shop_sign', which), b.x + u * c + sz * n, y, b.z - u * n + sz * c, b.yaw, size, size, size, 40, 130)); }
-      for (const g of hangingsOf(h)) more.push(models.add('home_trim', inPack('home_trim', g.kind, g.look), g.x, g.y, g.z, g.yaw, g.s, g.s, g.s, g.kind === 'ivy' ? 24 : 40, 150));
+      if (!b.home) for (const g of hangingsOf(h)) more.push(models.add('home_trim', inPack('home_trim', g.kind, g.look), g.x, g.y, g.z, g.yaw, g.s, g.s, g.s, g.kind === 'ivy' ? 24 : 40, 150));
       kept.set(shell, { h, shell, look, more, inner: null, hidden: false }); askedX = Infinity;
       return shell;
     },

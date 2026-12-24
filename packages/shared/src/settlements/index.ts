@@ -8,6 +8,7 @@ export * from './influence.ts';
 export * from './cultures.ts';
 export * from './kinds.ts';
 export * from './decks.ts';
+export { BOARDS, roomBehind } from './open.ts';
 export { halfOf, inLot, type Door, type Placed } from './layer.ts';
 export * from './layout.ts';
 export { isPlanned, planOf, planWithin, forgetPlans, type TownPlan } from './plan/plan.ts';
