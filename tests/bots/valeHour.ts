@@ -225,6 +225,13 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     for (const item of [...p.inv.bag]) if (compare(p.inv.gear, item, classId).verdict === 'better') { s.do({ t: 'equip', uid: item.uid }); yield* wait(1500, 'read'); if (Object.values(p.inv.gear).some((g) => g?.uid === item.uid)) news('gear', `${item.name} (${item.rarity} ${item.slot} ${item.ilvl})`, false); }
   }
   let lastWalk = 0, bored = 0;
+  /** Out of a room with a narrow door: along one of the longest lines on which nothing stands. Whoever has eyes sees the door; this one feels for it. */
+  function* getOut(): Step {
+    const lines = Array.from({ length: 32 }, (_, k) => { const w = (k * Math.PI) / 16; let d = 0; while (d < 26 && isClear(zone.collision, p.move.x + Math.sin(w) * (d + 0.4), p.move.z + Math.cos(w) * (d + 0.4), PLAYER_RADIUS)) d += 0.4; return { w, d }; }).sort((x, y) => y.d - x.d).slice(0, 4);
+    const { w, d } = lines[Math.floor(zone.rng() * lines.length)]!, from = a.now, to = { x: p.move.x + Math.sin(w) * d, z: p.move.z + Math.cos(w) * d };
+    while (a.now - from < 5000 && dist(p.move, to) > 0.6 && p.state !== 'dead' && attackers().length === 0) { s.input.yaw = w; s.walkTo(to.x, to.z); yield 'walk'; }
+    s.halt();
+  }
   function* go(to: Spot, reach: number, what: What = 'walk', fights = true): Step {
     let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0; const fell = out.deaths;
     if (!path) { log(`${clock(now())}  no way to ${to.x.toFixed(0)}, ${to.z.toFixed(0)}`); return; }
@@ -233,7 +240,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (fights && attackers().length > 0) { yield* fight(null); if (out.deaths > fell) return; path = ways.find(p.move, to, reach) ?? [to]; best = Infinity; bestAt = a.now; continue; }
       while (path.length > 1 && dist(path[0]!, p.move) < 0.9) { path.shift(); best = Infinity; }
       const next = path[0]!, d = dist(next, p.move);
-      if (d < best - 0.2) { best = d; bestAt = a.now; } else if (a.now - bestAt > 1200) { ways.shut({ x: p.move.x + ((next.x - p.move.x) / (d || 1)) * 1.4, z: p.move.z + ((next.z - p.move.z) / (d || 1)) * 1.4 }); if (++tries > 6) { log(`${clock(now())}  stuck at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}`); return; } path = ways.find(p.move, to, reach) ?? [to]; best = Infinity; bestAt = a.now; s.input.jump = true; }
+      if (d < best - 0.2) { best = d; bestAt = a.now; } else if (a.now - bestAt > 1200) { ways.shut({ x: p.move.x + ((next.x - p.move.x) / (d || 1)) * 1.4, z: p.move.z + ((next.z - p.move.z) / (d || 1)) * 1.4 }); if (++tries > 6) { log(`${clock(now())}  stuck at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}`); yield* getOut(); return; } path = ways.find(p.move, to, reach) ?? [to]; best = Infinity; bestAt = a.now; s.input.jump = true; }
       s.input.yaw = Math.atan2(next.x - p.move.x, next.z - p.move.z); s.walkTo(next.x, next.z);
       lastWalk = a.now;
       yield what;
