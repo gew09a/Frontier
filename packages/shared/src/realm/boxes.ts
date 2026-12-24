@@ -28,3 +28,24 @@ export function beyondBox(b: Box, x: number, z: number): number {
 }
 /** A point given in the box's own terms: `right` of its middle, `before` its middle. */
 export const beside = (b: Box, right: number, before: number): Spot => ({ x: b.x + Math.cos(b.yaw) * right + Math.sin(b.yaw) * before, z: b.z - Math.sin(b.yaw) * right + Math.cos(b.yaw) * before });
+
+/** Out of whatever stands there, by the shortest way, with room for somebody of radius `r`; the same spot if nothing does. By the footprint, so it also holds for a house one can walk into. */
+export function outOf(list: readonly { kind: StructureKind; x: number; z: number; yaw: number; s: number }[], at: Spot, r: number): Spot {
+  let { x, z } = at;
+  // Out of one thing may be into the next.
+  for (let round = 0; round < 4; round++) {
+    let hit = false;
+    for (const o of list) {
+      const f = FOOTPRINTS[o.kind];
+      if (f.k !== 'box' && f.k !== 'circle') continue;
+      const dx = x - o.x, dz = z - o.z;
+      if (f.k === 'circle') { const d = Math.hypot(dx, dz), want = f.r * o.s + r; if (d < want) { const k = d < 0.05 ? 0 : want / d; x = o.x + (k ? dx * k : want); z = o.z + (k ? dz * k : 0); hit = true; } continue; }
+      const c = Math.cos(o.yaw), n = Math.sin(o.yaw), right = dx * c - dz * n, before = dx * n + dz * c, hx = f.hx * o.s + r, hz = f.hz + r;
+      if (Math.abs(right) >= hx || Math.abs(before) >= hz) continue;
+      const side = hx - Math.abs(right) < hz - Math.abs(before), a = side ? (right < 0 ? -hx : hx) : right, b = side ? before : before < 0 ? -hz : hz;
+      x = o.x + a * c + b * n; z = o.z - a * n + b * c; hit = true;
+    }
+    if (!hit) break;
+  }
+  return { x, z };
+}

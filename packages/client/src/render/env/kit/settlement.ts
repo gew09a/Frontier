@@ -33,8 +33,8 @@ export function longhouse(v: number, d: Detail, open = false): Prop {
   return out;
 }
 
-export function storehouse(_v: number, d: Detail): Prop {
-  const out = house({ w: 6.8, d: 5.6, wall: 3.0, rise: 2.5, gableFront: true, roof: { kind: 'shingle', color: '#583f30', over: 0.45, ends: 0.7 }, plaster: '#715d46', doorW: 2.3, doorH: 2.7, windows: [], side: [[0.6, 2.0]], shutter: null }, d);
+export function storehouse(_v: number, d: Detail, open = false): Prop {
+  const out = house({ w: 6.8, d: 5.6, wall: 3.0, rise: 2.5, gableFront: true, roof: { kind: 'shingle', color: '#583f30', over: 0.45, ends: 0.7 }, plaster: '#715d46', doorW: 2.3, doorH: 2.7, windows: [], side: [[0.6, 2.0]], shutter: null, open }, d);
   // Loading beam over the doors with a hanging sack: a warehouse by silhouette.
   out.push(part(join(xf(block(0.22, 0.24, 1.9), { p: [0, 4.7, 3.4] }), xf(block(0.16, 0.9, 0.16), { p: [0, 4.4, 3.0], r: [0.7, 0, 0] })), timber));
   if (d) return out;
@@ -44,33 +44,33 @@ export function storehouse(_v: number, d: Detail): Prop {
   return out;
 }
 
-export function smithy(_v: number, d: Detail): Prop {
-  const out: Prop = [];
+export function smithy(_v: number, d: Detail, open = false): Prop {
+  const out: Prop = [], way = open && !d;
   // Closed back room, open forge porch in front.
-  out.push(part(block(6.8, 0.4, 5.4, { y0: -0.25 }), stone(0.5)), part(xf(block(6.4, 3, 2.7, { y0: 0 }), { p: [0, 0.1, -1.2] }), stone(3)));
+  out.push(part(block(6.8, 0.4, 5.4, { y0: way ? -0.35 : -0.25 }), stone(0.5)), part(way ? join(xf(block(6.4, 3, 0.32, { y0: 0 }), { p: [0, 0.05, -2.42] }), ...[-1, 1].map((s) => xf(block(0.3, 3, 2.7, { y0: 0 }), { p: [s * 3.05, 0.05, -1.2] }))) : xf(block(6.4, 3, 2.7, { y0: 0 }), { p: [0, 0.1, -1.2] }), stone(3)));
   out.push(part(xf(gableEnd(6.3, 5, 3.05, 1.7), {}), { c: '#655745', v: 0.05 }), ...gableRoof({ len: 6.4, span: 5.2, eave: 3.05, rise: 1.75, kind: 'slate', color: '#3e4146', over: 0.35 }, d));
   out.push(part(join(...[-1, 1].map((s) => xf(block(0.3, 3, 0.3, { y0: 0 }), { p: [s * 3, 0.1, 2.3] })), xf(block(6.4, 0.24, 0.26), { p: [0, 3.0, 2.3] })), timber));
   out.push(...chimney([1.7, 0, -0.9], 6.6, 1.15));
   out.push(part(xf(block(1.7, 1.3, 1.2, { bev: 0.08, y0: 0 }), { p: [1.7, 0.15, 0.5] }), stone(1.4)), part(xf(block(1.2, 0.3, 0.75), { p: [1.7, 1.45, 0.55] }), { c: PAL.ember, glow: 1, v: 0.1 }));
-  if (d) return out;
+  if (d || way) return [...out, ...(d ? [] : [part(xf(dome([[-0.3, -0.42], [0.3, -0.42], [0.42, 0.2], [0, 0.45], [-0.42, 0.2]], [{ s: 1, z: 0 }, { s: 0.85, z: 0.08 }], 0.02), { p: [0, 3.7, 2.62], r: [-0.1, 0, 0] }), brass)])];
   out.push(part(xf(join(block(0.5, 0.5, 0.45, { y0: 0 }), xf(block(0.95, 0.26, 0.36, { bev: 0.05, tx: 1.15 }), { p: [0.05, 0.63, 0] })), { p: [-0.7, 0.15, 1.3] }), iron));
   out.push(part(xf(loft([{ y: 0, r: 0.34 }, { y: 0.55, r: 0.4 }], { n: 8 }), { p: [-2.3, 0.15, 1.6] }), plank), part(xf(dome([[-0.3, -0.42], [0.3, -0.42], [0.42, 0.2], [0, 0.45], [-0.42, 0.2]], [{ s: 1, z: 0 }, { s: 0.85, z: 0.08 }], 0.02), { p: [0, 3.7, 2.62], r: [-0.1, 0, 0] }), brass));
   return out;
 }
 
-export function townhouse(v: number, d: Detail): Prop {
+export function townhouse(v: number, d: Detail, open = false): Prop {
   const three = v === 2, wall = three ? 6.4 : 5.5;
   return house({
     w: 5.2, d: 5.2, wall, rise: three ? 2.7 : 3.1, floor: 2.95, jetty: 0.22, gableFront: v !== 1, footing: 0.7, plaster: [PLASTER, PLASTER_WARM, '#90926f'][v]!, shutter: [PAL.crimson, PAL.teal, PAL.brassDark][v]!,
     roof: { kind: 'shingle', color: [ROOFS[1], ROOFS[0], '#593933'][v]!, over: 0.3, ends: 0.35 },
-    doorX: v === 1 ? 1.1 : -0.95, windows: [[v === 1 ? -1.1 : 1.15, 1.85], [-1.2, 4.2], [1.2, 4.2], ...(three ? ([[0, 5.7]] as const) : [])], side: [[0, 4.2], [-1.2, 1.9]], chimney: [v === 1 ? -1.6 : 1.7, -1.4, wall + 3],
+    doorX: v === 1 ? 1.1 : -0.95, windows: [[v === 1 ? -1.1 : 1.15, 1.85], [-1.2, 4.2], [1.2, 4.2], ...(three ? ([[0, 5.7]] as const) : [])], side: [[0, 4.2], [-1.2, 1.9]], chimney: [v === 1 ? -1.6 : 1.7, -1.4, wall + 3], open,
   }, d);
 }
 
-export function guildhall(v: number, d: Detail): Prop {
+export function guildhall(v: number, d: Detail, open = false): Prop {
   const out = house({
     w: 10, d: 8, wall: 5.6, rise: 4, floor: 3.2, jetty: 0.2, footing: 1, roof: { kind: 'shingle', color: v ? '#583a37' : '#33474b', over: 0.45, ends: 0.5 }, plaster: PLASTER, shutter: v ? PAL.teal : PAL.crimson,
-    doorW: 2, doorH: 2.7, windows: [[-3.4, 1.95], [3.4, 1.95], [-3.4, 4.4], [-1.2, 4.4], [1.2, 4.4], [3.4, 4.4]], side: [[-2, 4.4], [2, 4.4]], chimney: [-3.6, -1.6, 10.2],
+    doorW: 2, doorH: 2.7, windows: [[-3.4, 1.95], [3.4, 1.95], [-3.4, 4.4], [-1.2, 4.4], [1.2, 4.4], [3.4, 4.4]], side: [[-2, 4.4], [2, 4.4]], chimney: [-3.6, -1.6, 10.2], open,
   }, d);
   // Clock-less bell turret and a banner porch mark civic buildings.
   out.push(part(xf(block(1.7, 2.6, 1.7, { y0: 0 }), { p: [0, 9.0, 0] }), { c: PLASTER, v: 0.04 }), part(xf(loft([{ y: 0, r: 1.5 }, { y: 0.35, r: 1.3 }, { y: 2.6, r: 0.04 }], { n: 4 }), { p: [0, 11.5, 0] }), { c: v ? PAL.crimson : '#33474b', v: 0.07, top: 0.18, surf: 'slate' }));

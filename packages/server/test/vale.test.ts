@@ -1,5 +1,5 @@
 import {
-  BRIARVALE, GOODS, INVENTORY_SIZE, LESSONS, PEOPLE, SANDBOX, STARTING_ABILITIES, TICK_MS, TALES, VALE_TALES, THINGS, TOWN, VALE_RESPAWNS, VENDORS, areaAt, itemPrice, itemWorth, resolveCollisions, rollItem, valeSpawns, vendorGear,
+  BRIARVALE, GOODS, INVENTORY_SIZE, LESSONS, PEOPLE, SANDBOX, STARTING_ABILITIES, TICK_MS, TALES, VALE_TALES, THINGS, TOWN, VALE_RESPAWNS, VENDORS, areaAt, itemPrice, itemWorth, resolveCollisions, rollItem, VALE_STRAW, valeSpawns, vendorGear,
   type EnemyId, type PersonId, type ServerMsg, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
@@ -245,7 +245,8 @@ describe('tales', () => {
 
   it('can all be done, in some order, with nothing but the map and the people in it', () => {
     const { a, s } = setup();
-    const left = new Set<string>(TALE_IDS);
+    // What a trainer asks, he asks of his own.
+    const mine = TALE_IDS.filter((id) => [undefined, 'warrior'].includes(TALES[id]!.classId)), left = new Set<string>(mine);
     for (let round = 0; left.size > 0 && round < 60; round++) {
       const before = left.size;
       for (const id of [...left]) {
@@ -255,7 +256,7 @@ describe('tales', () => {
         expect(acceptTale(s.p, t.giver, id)).toBe(true);
         for (const g of t.goals) {
           if (g.t === 'use') expect(things(a, g.thing).length, `${id}: ${g.thing}`).toBeGreaterThanOrEqual(g.count);
-          if (g.t === 'kill') expect(valeSpawns().filter((e) => g.enemies.includes(e.enemy)).length, id).toBeGreaterThanOrEqual(Math.min(g.count, 6));
+          if (g.t === 'kill') expect([...valeSpawns(), ...VALE_STRAW].filter((e) => g.enemies.includes(e.enemy)).length, id).toBeGreaterThanOrEqual(Math.min(g.count, 6));
           if (g.t === 'collect') expect(valeSpawns().some((e) => g.from.includes(e.enemy)), id).toBe(true);
         }
         setTale(s.p, id, 'ready');
@@ -267,7 +268,7 @@ describe('tales', () => {
       expect(left.size, `stuck with ${[...left].join()}`).toBeLessThan(before);
     }
     expect(s.p.tales).toMatchObject({ active: [] });
-    expect(s.p.tales.done).toHaveLength(TALE_IDS.length);
+    expect(s.p.tales.done).toHaveLength(mine.length);
   });
 
   it('is told in rows, and read back from them', () => {

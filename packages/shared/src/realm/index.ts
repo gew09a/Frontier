@@ -19,5 +19,6 @@ export { settleRealm } from './install.ts';
 export * from './tables.ts';
 export * from './things.ts';
 export { lengthOf, wayBetween } from './ways.ts';
+export { lookouts, sees, tallIn, type Tall } from './landmarks.ts';
 export { checkRegion, censusOf, FULL, type Report } from './check.ts';
 export { takenName, uglyIn } from './words.ts';

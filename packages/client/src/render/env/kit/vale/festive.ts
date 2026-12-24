@@ -39,13 +39,31 @@ export function treeRing(_v: number, d: Detail): Prop {
   const kerb = loft([{ y: -0.2, r: 2.95 }, { y: 0.12, r: 2.9 }, { y: 0.14, r: 2.6 }, { y: 0.05, r: 2.55 }], { n: 20, capTop: false });
   return [part(kerb, stone(0.4)), part(loft([{ y: 0.02, r: 2.6 }, { y: 0.09, r: 2.5 }], { n: 16 }), { c: '#6d6a3c', v: 0.1, surf: 'turf' }), part(join(...seat), plank), ...(d ? [] : [part(join(...legs), timber)])];
 }
-/** What is sold here, for those who cannot read: a boot, a loaf, a pair of shears, a fish. Hangs square to a wall, three metres up. */
+/**
+ * What is done here, for those who cannot read: a boot, a loaf, shears, a fish; hammer and anvil, a helmet, mortar and leaf, a
+ * key, a candle, a ledger with a seal. Hangs square to a wall, three metres up, and is cut out large enough to be read from
+ * across a street: pale shape, dark board.
+ */
 export function shopSign(v: number, d: Detail): Prop {
-  const y = 3.35, out: Prop = [part(join(xf(block(0.07, 0.07, 1.15), { p: [0, y + 0.52, 0.55] }), xf(block(0.05, 0.05, 0.8), { p: [0, y + 0.28, 0.32], r: [0.72, 0, 0] })), iron), part(xf(block(0.09, 0.78, 0.86, { bev: 0.03 }), { p: [0, y, 0.68] }), { c: ['#6d2f2c', '#3d5a56', '#5c4a2c', '#38465e'][v]!, v: 0.05, surf: 'timber' })];
+  const y = 3.3, z = 0.76, big = v > 3, k = big ? 1.18 : 1, out: Prop = [part(join(xf(block(0.07, 0.07, 1.35), { p: [0, y + 0.62 * k, 0.62] }), xf(block(0.05, 0.05, 0.86), { p: [0, y + 0.36 * k, 0.34], r: [0.72, 0, 0] }), ...(d ? [] : [-1, 1].map((s) => tube([[0, y + 0.42 * k, z + s * 0.26], [0, y + 0.6 * k, z + s * 0.26]], [0.02, 0.02], 3)))), iron), part(big ? xf(loft([{ y: -0.05, r: 0.56 }, { y: 0.05, r: 0.56 }], { n: d ? 9 : 18 }), { p: [0, y, z], r: [0, 0, Math.PI / 2] }) : xf(block(0.09, 0.84, 0.92, { bev: 0.03 }), { p: [0, y, z] }), { c: ['#5e2a27', '#33504c', '#4c3d25', '#2f3b50', '#3b2a22', '#33424e', '#2f4a35', '#4a3a26', '#3a2f45', '#4e2b2b'][v]!, v: 0.05, surf: 'timber' })];
   if (d) return out;
-  const flat = (p: Poly): Prop[number][] => [-1, 1].map((s) => part(xf(p, { p: [s * 0.06, y, 0.68], r: [0, (s * Math.PI) / 2, 0] }), { c: '#d2ae62', v: 0.05, glow: 0.1, surf: 'none' }));
-  const shape = [join(xf(block(0.2, 0.42, 0.05), { p: [-0.06, 0.06, 0] }), xf(block(0.42, 0.17, 0.05), { p: [0.05, -0.18, 0] })), xf(rock(mulberry32(3), 0.2, { detail: 1, cuts: 0, squash: [1.35, 0.75, 0.2] }), {}), join(xf(block(0.07, 0.6, 0.05), { r: [0, 0, 0.35] }), xf(block(0.07, 0.6, 0.05), { r: [0, 0, -0.35] })), join(xf(loft([{ y: -0.26, r: 0.02 }, { y: 0, rx: 0.13, rz: 0.03 }, { y: 0.2, rx: 0.03, rz: 0.02 }, { y: 0.32, rx: 0.13, rz: 0.02 }], { n: 6 }), { r: [0, 0, Math.PI / 2] }))][v]!;
-  return [...out, ...flat(shape)];
+  const b = (w: number, h: number, x = 0, yy = 0, r = 0, tx = 1): Poly => xf(block(w, h, 0.06, { tx }), { p: [x, yy, 0], r: [0, 0, r] }), disc = (rx: number, ry: number, x = 0, yy = 0): Poly => xf(loft([{ y: -0.03, rx, rz: ry }, { y: 0.03, rx, rz: ry }], { n: 12 }), { p: [x, yy, 0], r: [Math.PI / 2, 0, 0] });
+  const shape: Poly[] = [
+    [b(0.2, 0.46, -0.08, 0.08), b(0.46, 0.17, 0.06, -0.2), b(0.24, 0.06, -0.08, 0.32)], [disc(0.31, 0.17), b(0.03, 0.24, -0.12, 0.02, 0.3), b(0.03, 0.26, 0, 0.02, 0.3), b(0.03, 0.24, 0.12, 0.02, 0.3)], [b(0.07, 0.6, 0, 0.06, 0.3), b(0.07, 0.6, 0, 0.06, -0.3), disc(0.09, 0.11, 0.12, -0.27), disc(0.09, 0.11, -0.12, -0.27)], [disc(0.3, 0.13, -0.04), b(0.2, 0.26, 0.29, 0, Math.PI / 2, 0.3)],
+    // The smith: an anvil, and the hammer over it.
+    [b(0.62, 0.15, 0.02, 0.0), b(0.2, 0.16, 0.36, 0.01, -Math.PI / 2, 0.25), b(0.2, 0.18, 0, -0.16), b(0.42, 0.1, 0, -0.29), b(0.05, 0.36, -0.12, 0.28, 0.75), b(0.24, 0.13, 0.03, 0.37, 0.75)],
+    // The armourer: a helmet with its slit left out.
+    [b(0.44, 0.2, 0, 0.2, 0, 0.5), b(0.44, 0.1, 0, 0.05), b(0.17, 0.09, -0.135, -0.05), b(0.17, 0.09, 0.135, -0.05), b(0.44, 0.24, 0, -0.22, Math.PI, 0.8), b(0.05, 0.16, 0, 0.36)],
+    // Herbs: a mortar, its pestle, and a leaf.
+    [b(0.42, 0.28, 0, -0.18, Math.PI, 0.66), b(0.5, 0.07, 0, 0.0), b(0.3, 0.07, 0, -0.35), b(0.07, 0.4, 0.15, 0.16, -0.5), disc(0.08, 0.17, -0.12, 0.2)],
+    // The storehouse: a key.
+    [disc(0.17, 0.17, 0, 0.24), b(0.08, 0.5, 0, -0.1), b(0.2, 0.08, 0.1, -0.31), b(0.15, 0.08, 0.08, -0.17)],
+    // The chandler, and whoever lights things that are not candles: a flame on a stick.
+    [b(0.13, 0.4, 0, -0.16), b(0.36, 0.07, 0, -0.38), disc(0.085, 0.17, 0, 0.2), b(0.1, 0.12, 0, 0.4, 0, 0.05)],
+    // The hall: a book, and a seal on it.
+    [b(0.27, 0.42, -0.15, 0.03, 0.06), b(0.27, 0.42, 0.15, 0.03, -0.06), disc(0.1, 0.1, 0, -0.26), b(0.06, 0.16, -0.05, -0.38, 0.3), b(0.06, 0.16, 0.05, -0.38, -0.3)],
+  ][v]!;
+  return [...out, ...[-1, 1].map((s) => part(xf(join(...shape), { p: [s * 0.075, y, z], r: [0, (s * Math.PI) / 2, 0], s: k }), { c: '#e3c57c', v: 0.04, glow: 0.24, surf: 'none' }))];
 }
 /** Up a wall and round a window: grows flat, faces +z. */
 export function ivy(v: number, d: Detail): Prop {

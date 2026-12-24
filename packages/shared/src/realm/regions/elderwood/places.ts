@@ -127,6 +127,7 @@ export const WILD: RegionDraft['wild'] = {
     { who: ['rain_toad'], share: 2, want: 'shore' }, { who: ['deathwatch', 'deathwatch'], share: 1 }, { who: ['small_change', 'small_change', 'small_change'], share: 1 },
   ],
   every: 58,
+  landmarks: ['broch', 'beacon', 'chapel_ruin', 'broch', 'beacon', 'broch', 'chapel_ruin', 'beacon', 'broch', 'beacon'],
   grounds: ['wood_yard*5', 'windfall*6', 'hamlet*2', 'burnt_hamlet*3', 'charcoal*3', 'grove*4', 'den*3', 'robbers*2', 'battle*2', 'burnt_farm*2', 'chapel_ruin', 'toll*2'],
 };
 

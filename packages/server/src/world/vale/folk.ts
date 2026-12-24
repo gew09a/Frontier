@@ -10,6 +10,7 @@ import { watch } from '../townsfolk.ts';
 import { runCalls } from './calls.ts';
 import { runDay, settleDay, type ValeDay } from './day.ts';
 import { runPieces } from './pieces.ts';
+import { runPip } from './pip.ts';
 import { runNight, wallClock } from './night.ts';
 import { leaveTraces } from './rare.ts';
 import { creditPlaces } from './tales.ts';
@@ -53,6 +54,7 @@ export function runVale(zone: Zone): void {
   runScenes(zone);
   runPieces(zone);
   runCalls(zone);
+  runPip(zone);
   runDay(zone, vale.day, wallClock.now());
 }
 

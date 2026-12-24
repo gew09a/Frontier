@@ -142,9 +142,10 @@ describe('snapshots', () => {
         expect(Math.hypot(e.x - zone.def.spawn.x, e.z - zone.def.spawn.z)).toBeGreaterThan(3.99);
       }
     };
-    await sleep(8000);
-    // The longest pause is 5 s, so by now everyone has gone somewhere.
-    expect([...seen.values()].filter((v) => v.far > 0.25).length).toBe(7);
+    // Some stop to scratch themselves first, or to look about: in the end everyone has gone somewhere.
+    const gone = (): number => [...seen.values()].filter((v) => v.far > 0.25).length;
+    for (let i = 0; i < 40 && gone() < 7; i++) await sleep(1000);
+    expect(gone()).toBe(7);
   });
 
   it('applies interest range with hysteresis and drops players who disconnect', async () => {

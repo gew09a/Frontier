@@ -159,7 +159,7 @@ const ROUNDS: readonly { who: readonly EnemyId[]; level: number; area: AreaId; w
 
 /** Those who are at a place for a reason: what stands there means something to them. `ring`: singles all round it, so far off; without it, a pair side by side. */
 const PLACES: readonly { who: EnemyId; n: number; level: number; area: AreaId | null; x: number; z: number; ring?: number; /** They have no time for anybody. */ mild?: true; roam: number; doing: Doing; to?: readonly [x: number, z: number] }[] = [
-  { who: 'straw_man', n: 5, level: 2, area: 'goldmeadow', x: -85, z: 209, ring: 14, roam: 0, doing: 'sway' },
+  { who: 'scarecrow', n: 5, level: 2, area: 'goldmeadow', x: -85, z: 209, ring: 14, roam: 0, doing: 'sway' },
   { who: 'burrowkin', n: 4, level: 3, mild: true, area: null, x: -153, z: 101, ring: 11, roam: 1.5, doing: 'warm' },
   { who: 'skeleton', n: 2, level: 7, area: 'thornkeep', x: -23.6, z: -166, roam: 0, doing: 'watch', to: [-23, -130] },
   { who: 'skeleton', n: 2, level: 7, area: 'thornkeep', x: -25.2, z: -206.6, roam: 0, doing: 'watch', to: [-24, -180] },

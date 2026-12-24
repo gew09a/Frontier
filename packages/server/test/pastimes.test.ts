@@ -157,3 +157,9 @@ describe('after dark', () => {
     wallClock.now = () => Date.now(); wallClock.hasNight = VALE_HAS_NIGHT;
   }, 60_000);
 });
+
+it('the day of the town passes once a tick, not twice', async () => {
+  // It came back with two merges: everybody ran at double pace.
+  const source = await (await import('node:fs/promises')).readFile(new URL('../src/world/vale/folk.ts', import.meta.url), 'utf8');
+  expect(source.match(/\brunDay\(/g)).toHaveLength(1);
+});

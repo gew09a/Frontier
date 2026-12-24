@@ -31,6 +31,12 @@ export const VALE_SCENES: Record<string, Scene> = {
   vfirst: { freeze: 6500, run(f) { f.player(as('warrior'), 1); f.vale(TOWN.x, TOWN.z + 17.5, { coins: 10 }); f.state.self.res = 0; const s = serveVale(f); for (const id of ['alda', 'pip', 'hobb', 'wren', 'quillon', 'nell', 'borin', 'greta', 'posy'] as const) s.put(id); } },
   vfound: { freeze: 2500, run(f, at) { f.player(as('warrior'), 2); f.vale(AREAS.southwood.x - 20, AREAS.southwood.z - 34, { seen: ['larkwell', 'goldmeadow'] }); f.state.area = null; serveVale(f).log([['wolves', 'active', 3]], ['welcome']); at(900, () => { f.state.area = 'southwood'; f.bus.emit({ e: 'discovered', area: 'southwood' }); f.bus.emit({ e: 'xp', amt: 60, reason: 'discovery' }); }); } },
   vsign: { freeze: 3200, run(f) { f.player(as('warrior'), 3); const a = AREAS[(q.get('area') as AreaId | null) ?? 'barrowfield']; f.vale(a.x, a.z, { seen: [...AREA_IDS] }); serveVale(f); } },
+  /** A new ability, beside the straw man; &rank=2 a better one; &done=1 just pressed. */
+  vlearn: { freeze: 1600, run(f, at) {
+    const c = as('warrior'), abil = q.get('abil') ?? { warrior: 'shield_bash', mage: 'arcane_blast', ranger: 'poison_arrow' }[c], rank = Number(q.get('rank') ?? 1);
+    f.player(c, lvl(1)); f.vale(TOWN.x + 36, TOWN.z + 9, { coins: 20, known: { ...untaughtKnown(c, 1), [abil]: rank } }); const s = serveVale(f); s.put('ysolde'); s.log([['drill_warrior', 'active', 0]], ['welcome', 'lesson']);
+    at(200, () => { f.enemy('straw_man', TOWN.x + 38.4, TOWN.z + 6.4, { level: 1 }); f.bus.emit({ e: 'learned', abil, rank }); }); if (q.get('done')) at(900, () => f.bus.emit({ e: 'local:cast', abil, target: null, instant: true }));
+  } },
   /** Something is going on: ?text=...&done=5&of=12, and with &end=good how it came out. */
   vevent: { freeze: 1500, run(f, at) {
     f.player(as('warrior'), lvl(3)); const a = AREAS.goldmeadow; f.vale(a.x + 3, a.z + 8, { coins: 40 }); const s = serveVale(f); s.put('odo'); s.put('marta'); s.log([['sacks', 'active', 2], ['assessor', 'active', 0]], ['welcome', 'lesson', 'farm', 'boars', 'seed']);
