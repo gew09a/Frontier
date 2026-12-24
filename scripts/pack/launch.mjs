@@ -8,8 +8,8 @@
 import { spawn } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { arch, cpus, homedir, release, totalmem, version } from 'node:os';
+import { dirname, join } from 'node:path';
 import { startEmbedded, stopEmbedded } from '../embedded-postgres.mjs';
 import { freePortAfter, isFree, root, sleep } from '../run-lib.mjs';
 
@@ -50,8 +50,21 @@ async function stop(code) {
 }
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) process.on(sig, () => void stop(0));
 
+/** What went wrong and on what kind of computer, in one file beside the game that a friend can send back. Nothing personal is in it but the name of his folder. */
+async function report(what) {
+  const tail = async (file) => (await readFile(file, 'utf8').catch(() => '(none)')).split(/\r?\n/).slice(-60).join('\n');
+  const text = `Frontier did not start.\n\n${what}\n\nGame: ${(await readFile(join(root, 'version.txt'), 'utf8').catch(() => 'unknown')).trim()}\nSystem: ${version()} ${release()} ${arch()} (${process.env.PROCESSOR_ARCHITEW6432 || process.env.PROCESSOR_ARCHITECTURE || ''}), Node ${process.version}, ${Math.round(totalmem() / 2 ** 30)} GB, ${cpus()[0]?.model ?? ''}\nFolder: ${root}\nWorld: ${home}\n\n--- game.log\n${await tail(log)}\n\n--- postgres.log\n${await tail(join(home, 'postgres.log'))}\n`;
+  // Beside "Play Frontier"; where the game may not write there, beside the world.
+  for (const dir of [dirname(root.replace(/[\\/]$/, '')), home]) { const file = join(dir, 'problem.txt'); if (await writeFile(file, text.replace(/\r?\n/g, WINDOWS ? '\r\n' : '\n')).then(() => true, () => false)) return file; }
+  return log;
+}
+
+let troubled = false;
 async function trouble(what) {
-  console.error(`\n  The game could not start: ${what}\n\n  If you ask for help, send this file along:\n    ${log}\n`);
+  if (troubled || stopping) return;
+  troubled = true;
+  const file = await report(what);
+  console.error(`\n  The game could not start:\n\n    ${what.split('\n').join('\n    ')}\n\n  Please send this file to whoever gave you the game:\n\n    ${file}\n`);
   await stop(1);
 }
 
