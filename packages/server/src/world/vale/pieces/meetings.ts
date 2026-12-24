@@ -127,7 +127,7 @@ const ELSBETH: P = VALE_PEOPLE.elsbeth;
 const ON_THE_WAY: readonly Line[] = [['Walk on. I\'ll follow the noise.', 5200], ['I\'ve been saying goodnight to a tree. It seemed rude to stop.', 6500], ['There\'s one on me, isn\'t there. Is it big? No. Don\'t tell me.', 6500], ['It\'s got its foot in my ear. It\'s listening.', 7000]];
 /** He has a web over his head, and thinks that it is night. One leads him home by being heard. */
 export const WEBBED: Piece = meeting({
-  id: 'webbed', title: 'A Long Night', at: { x: -192, z: -104 }, r: 46, body: 'folk_trapper', name: 'Somebody in a Web', comes: 'Somebody is feeling his way towards you',
+  id: 'webbed', title: 'A Long Night', at: { x: -192, z: -104 }, r: 46, body: 'folk_webbed', name: 'Somebody in a Web', comes: 'Somebody is feeling his way towards you',
   meant: (p) => has(p, 'spinners') || has(p, 'moonpetal'),
   tick(m) {
     const { zone, run, e, p, age } = m;

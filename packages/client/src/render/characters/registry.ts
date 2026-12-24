@@ -34,7 +34,7 @@ const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   bogling, bogling_caller: boglingCaller, bogling_netted: boglingNetted, bogling_boots: boglingBoots, mudwallow, cutthroat, poacher, rusk,
   skeleton, wight, barrow_guard: barrowGuard, barrow_cook: barrowCook, hollow_king: hollowKing,
   folk_reeve: Town.reeve, folk_sergeant: Town.sergeant, folk_knight: Town.knight, folk_magister: Town.magister, folk_huntress: Town.huntress, folk_smith: Town.smith, folk_armorer: Town.armorer, folk_innkeeper: Town.innkeeper, folk_grocer: Town.grocer, folk_priestess: Town.priestess, folk_child: Town.child,
-  folk_farmer: Out.farmer, folk_farmwife: Out.farmwife, folk_trapper: Out.trapper, folk_fisher: Out.fisher, folk_miner: Out.miner, folk_warden: Out.warden, folk_corporal: Out.corporal, folk_monk: Out.monk, folk_peddler: Out.peddler, folk_carter: Out.carter,
+  folk_farmer: Out.farmer, folk_farmwife: Out.farmwife, folk_trapper: Out.trapper, folk_webbed: Out.webbed, folk_fisher: Out.fisher, folk_miner: Out.miner, folk_warden: Out.warden, folk_corporal: Out.corporal, folk_monk: Out.monk, folk_peddler: Out.peddler, folk_carter: Out.carter,
   practice_dummy: practiceDummy, heath_fire: smallFire, heath_blaze: blaze, goose, lake_lantern: lakeLantern, lying_coat: lyingCoat, cook_pot: cookPot, damp_bracken: dampBracken, forty_puffs: fortyPuffs, seed_sack: seedSack, lost_hen: lostHen, wolf_snare: wolfSnare, fishing_net: fishingNet, powder_keg: powderKeg, moonpetal, egg_sac: eggSac, stolen_crate: stolenCrate, restless_grave: restlessGrave,
   /** Finds: what one sees is a building of the land; this is only there to be pressed F on. */
   find: moonpetal,
