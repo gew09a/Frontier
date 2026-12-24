@@ -12,6 +12,8 @@ export function playFind(h: Hands, id: FindId, pick?: number): string | null {
   const f = FINDS[id], { zone, p } = h;
   if (!f) return `there is no find called ${id}`;
   const at = standOf(f), k = FIND_KINDS[f.kind], done = (): boolean => (p.finds[id] ?? 0) >= 2, side = f.kind === 'fishing' ? -1.8 : 1.8;
+  // Nobody gets out of a fight by being somewhere else all at once: whoever is after him runs after him for a minute, and so long he reads nothing.
+  for (const e of [...zone.enemies.values()]) if (e.state !== 'dead' && e.target === p.id) slayAt(h, e);
   h.go(at.x + Math.sin(f.yaw) * side, at.z + Math.cos(f.yaw) * side);
   for (let i = 0; i < 24 && ![...zone.npcs.values()].some((e) => e.find?.id === id) && f.kind !== 'beast'; i++) h.run(250);
   h.run(600);
