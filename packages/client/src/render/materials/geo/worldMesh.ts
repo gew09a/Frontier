@@ -98,7 +98,7 @@ export function createWorldMeshBuilder(): MeshBuilder {
 
   const add = (poly: Poly, paint: Paint, at: V3, t: Xform | null): void => {
     const { p, f, g } = poly, ids = poly.h ?? g, seed = ++parts * 17.13, k0 = (t?.s as number | undefined) ?? 1, turn = t?.r ? turning(t.r) : null, o = t?.p ?? at, verts = p.length / 3, tris = f.length / 3;
-    const flatly = paint.crease === 0 || (paint.crease === undefined && !poly.k && poly.crease === 0), one = foldOf(paint.crease ?? poly.crease ?? CREASE), each = paint.crease === undefined ? poly.k : undefined;
+    const set = paint.crease ?? poly.crease, flatly = set === 0, one = foldOf(set ?? CREASE), each = set === undefined ? poly.k : undefined;
     if (root.length < verts + 1) { root = room(verts + 1, root); start = room(verts + 1, start); fill = room(verts + 1, fill); made = room(verts + 1, made); last = room(verts + 1, last); lastOut = room(verts + 1, lastOut); framed = room(verts + 1, framed); }
     facetOf = room(tris, facetOf); meets = room(f.length, meets);
     if (paintOf.length < tris) { paintOf = room(tris, paintOf); pieceOf = room(tris, pieceOf); frameOf = room(tris, frameOf); count = room(tris, count); }

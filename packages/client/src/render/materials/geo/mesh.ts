@@ -84,7 +84,7 @@ function createCharacterMeshBuilder(): MeshBuilder {
     place(poly, paint, t) { placing = t; builder.add(poly, paint); placing = null; },
     add(poly, paint, at = [0, 0, 0], weights = [[0, 1]]) {
       const { p, f, g } = poly, ids = poly.h ?? g, tris = f.length / 3, verts = p.length / 3, seed = ++parts * 17.13;
-      const fold = foldOf(paint.crease ?? poly.crease ?? FOLD), each = paint.crease === undefined ? poly.k : undefined;
+      const fold = foldOf(paint.crease ?? poly.crease ?? FOLD), each = paint.crease === undefined && poly.crease === undefined ? poly.k : undefined;
 
       // Facets: normal, middle, colour. And welded normals for the outline hull and the rim light.
       const facets: Skin[] = [], byId = new Map<number, Skin>(), of: (Skin | null)[] = new Array<Skin | null>(tris), weld = new Map<number, [number, number, number]>(), welded: ([number, number, number] | undefined)[] = new Array<[number, number, number] | undefined>(verts);

@@ -14,7 +14,7 @@ export interface Poly {
   h?: number[];
   /** Degrees between facets that still count as one round surface. */
   crease?: number;
-  /** The same per triangle, where shapes of different kinds have been joined. */
+  /** The same per triangle, where shapes of different kinds have been joined and nobody has said otherwise for all of them. */
   k?: number[];
   /** Foliage cards: u, v and card number per vertex. */
   uv?: number[];
