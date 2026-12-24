@@ -32,9 +32,12 @@ describe('common sense', () => {
     expect(rules(onWater([thing('dock', planks, 0, 0), thing('rowboat', boat, 5, 0)], land))).toEqual(['dry']); expect(rules(onWater([thing('cottage', box(3, 4, 3, -2), 30, 0, 0, -1.5)], land))).toEqual(['wet']);
   });
   it('lets a brook run from its spring into the lake, downhill and between its banks', () => {
-    const points = (...l: [number, number][]) => l.map(([x, y]) => ({ x, z: 0, y })), o = { spring: (x: number) => x < 1, still: (x: number) => (x > 20 ? -0.2 : null), edge: () => false }, bed: Ground = { ...land, height: (_x, z) => (Math.abs(z) < 2 ? -9 : 9) };
+    const points = (...l: [number, number][]) => l.map(([x, y]) => ({ x, z: 0, y })), o = { spring: (x: number) => x < 1, still: (x: number) => (x > 20 ? -0.2 : null), edge: () => false, into: { x: 60, z: 0 } }, bed: Ground = { ...land, height: (_x, z) => (Math.abs(z) < 2 ? -9 : 9) };
     expect(courses([{ name: 'b', half: 2, points: points([0, 3], [10, 1], [21, -0.2]) }], bed, o)).toEqual([]);
     for (const way of [points([0, 3], [10, 1]), points([5, 3], [21, -0.2]), points([0, 1], [10, 2], [21, -0.2])]) expect(rules(courses([{ name: 'b', half: 2, points: way }], bed, o))).toEqual(['river']);
+    // A pool at its end that the lake does not reach.
+    const pool: Ground = { ...bed, height: (x, z) => (x > 23 && x < 30 ? 1 : bed.height(x, z) > 0 ? 9 : -0.7), water: (x) => (x > 23 && x < 30 ? null : land.water(x, 0)) };
+    expect(rules(courses([{ name: 'b', half: 2, points: points([0, 3], [10, 1], [21, -0.2]) }], pool, o))).toEqual(['river']);
   });
   it('lets nothing run into anything, hang in the air or sink in', () => {
     const crate = box(0.5, 1, 0.5);
