@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { growing } from '../src/realm/builtTown.ts';
 import { mulberry32 } from '../src/rng.ts';
-import { buildTown, faultsOf, type Town, type TownInput, type TownLand, type TownStage } from '../src/town/index.ts';
+import { buildTown, faultsOf, type Placed, type Town, type TownInput, type TownLand, type TownStage } from '../src/town/index.ts';
 
 /** A land nobody has ever seen: hills, one to four roads that come from somewhere, now and then a lake. */
 function someLand(seed: number): TownLand {
@@ -24,10 +24,13 @@ describe('towns out of rules', () => {
   it('keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town', () => {
     for (let seed = 1; seed <= 4; seed++) {
       const land = someLand(seed * 7 + 5), at = (stage: TownStage): Town => buildTown({ id: `growing ${seed}`, x: 0, z: 0, yaw: seed, stage, most: 6, style: { front: 'low_wall', side: 'hedge' }, wanted: growing(6), wall: null }, land, { culture: 'vale', region: null }), [four, five, six] = [at(4), at(5), at(6)];
-      const spot = (s: { kind: string; x: number; z: number }): string => `${s.kind} ${s.x.toFixed(1)} ${s.z.toFixed(1)}`, all = (t: Town): Set<string> => new Set(t.structures.map(spot)), lost = (a: Town, b: Town, which: (kind: string) => boolean): string[] => { const has = all(b); return a.structures.filter((s) => which(s.kind)).map(spot).filter((s) => !has.has(s)); };
+      const spot = (s: { kind: string; x: number; z: number }): string => `${s.kind} ${s.x.toFixed(1)} ${s.z.toFixed(1)}`, all = (t: Town): Set<string> => new Set(t.structures.map(spot));
+      // A city has put a higher house where the old one was: the same plot, the same front, only deeper than some.
+      const higher = (s: Placed, t: Town): boolean => s.plot !== undefined && t.structures.some((o) => o.kind === 'high_house' && o.plot === s.plot && Math.hypot(o.x - s.x, o.z - s.z) < 2), lost = (a: Town, b: Town, which: (kind: string) => boolean): string[] => { const has = all(b); return a.structures.filter((s) => which(s.kind) && !has.has(spot(s)) && !higher(s, b)).map(spot); };
       for (const [a, b] of [[four, five], [five, six]] as const) for (const s of a.streets) expect(b.streets.some((o) => o.id === s.id), `street ${s.id} of ${seed}`).toBe(true);
       expect(lost(four, five, (k) => ['inn', 'smithy', 'chapel', 'store', 'tithe_barn'].includes(k)), `${seed}, 4 to 5`).toEqual([]);
       expect(lost(five, six, (k) => ['gable_house', 'townhouse', 'cottage', 'inn', 'smithy', 'chapel', 'guildhall'].includes(k)).length, `${seed}, 5 to 6`).toBeLessThan(3);
+      expect(six.structures.filter((s) => s.kind === 'high_house').length, `${seed}: a city is higher than a town`).toBeGreaterThan(20);
       expect(four.structures.length).toBeLessThan(five.structures.length); expect(five.structures.length).toBeLessThan(six.structures.length);
     }
   }, 240_000);
