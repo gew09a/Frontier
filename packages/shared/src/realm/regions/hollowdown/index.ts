@@ -1,7 +1,7 @@
 import { region } from '../../author.ts';
 import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
-import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, WILD } from './places.ts';
+import { AREAS, CAMPS, ENTRY, HUBS, TRACKS, NAMED, PATROLS, WILD } from './places.ts';
 import { COUNT } from './tales/count.ts';
 import { DEAD } from './tales/dead.ts';
 import { FOLDS } from './tales/folds.ts';
@@ -17,6 +17,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  * back. Two winters ago the river came to return them. It ends in the Drowned Abbey (shared/src/dungeons/abbey).
  */
 export const HOLLOWDOWN = region({
-  id: 'hollowdown', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  id: 'hollowdown', hubs: HUBS, areas: AREAS, entry: ENTRY, lanes: TRACKS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
   tales: { ...ROADS, ...FOLDS, ...RIVER, ...DEAD, ...COUNT, ...LANES }, tasks: TASKS,
 });

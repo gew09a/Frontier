@@ -14,6 +14,7 @@ import { dry, fits, landKey, seek, siteNamed, sitesOf, surveyOf, unevenness, wan
 import { sizeOf } from './boxes.ts';
 import { HUB_R, layOutHub, type Door, type HubPlan } from './hubs.ts';
 import type { RealmId } from './ids.ts';
+import { LANE_CALM_M, laneBetween, laneDistance } from './lanes.ts';
 import { NEAR_M, OFF_ROAD_M, RING_M, askedFor, capAt, baseOf, entryOf, toEntry } from './entry.ts';
 import { fill } from './filling.ts';
 import { spreads } from './grow.ts';
@@ -59,6 +60,8 @@ export interface RegionPlan {
   planted: readonly Planted[];
   /** Where in a place there is something to do that is done nowhere else: scripts/finds/lay.ts puts the finds of the kind `heart` there. */
   hearts: readonly Heart[];
+  /** Cart tracks between hubs, four metres from point to point (lanes.ts). */
+  lanes: readonly (readonly Spot[])[];
   /** Trodden by so many feet that the grass is gone: tracks and yards outside of the hubs. */
   worn: readonly Clearing[];
   /** What could not be put anywhere. The validator reads this out. */
@@ -150,6 +153,15 @@ function settle(book: RegionContent): RegionPlan {
   for (const [name, a] of Object.entries(draft.areas)) { const id: RealmId = `${region}:${name}`; places.set(id, { row: book.places[id]!, outline: outlineOf(id, find.find(a.at), a.r, a), hub: null }); }
 
   const entry = entryOf(book, (name) => places.get(`${region}:${name}`)?.hub?.square, complain);
+  // ── The tracks people use every day: from gate to gate, whichever two are nearest on foot. First come, so that everything else keeps off them ──
+  const lanes = (draft.lanes ?? []).flatMap(({ from, to }): Spot[][] => {
+    const out = (name: string, far: Spot): Spot[] => { const h = places.get(`${region}:${name}`)?.hub; if (!h) return []; const l = h.gates.map((g) => ({ x: g.x + Math.sin(g.yaw) * 4, z: g.z + Math.cos(g.yaw) * 4 })); if (l.length) return l; const d = Math.hypot(far.x - h.square.x, far.z - h.square.z) || 1; return [{ x: h.square.x + ((far.x - h.square.x) / d) * h.r, z: h.square.z + ((far.z - h.square.z) / d) * h.r }]; };
+    const a = places.get(`${region}:${from}`)?.hub?.square, b = places.get(`${region}:${to}`)?.hub?.square, free = (x: number, z: number): boolean => regionAt(x, z) === region && safe.every((s) => !s.town || Math.hypot(s.x - x, s.z - z) > s.r + 1);
+    const best = a && b ? out(from, b).flatMap((p) => out(to, a).flatMap((q) => { const l = laneBetween(p, q, free); return l ? [l] : []; })).sort((p, q) => p.length - q.length)[0] : undefined;
+    if (!best) { complain(`lanes: no way on foot from "${from}" to "${to}"`); return []; }
+    for (const q of evenly(best, 3)) { worn.push({ x: q.x, z: q.z, r: 2.1 }); taken.push({ x: q.x, z: q.z, r: 3 }); clearings.push({ x: q.x, z: q.z, r: 3 }); }
+    return [best];
+  });
   // Ground that belongs to somebody else: where towns may be founded, waystones, bridges, doors of dungeons.
   for (const o of sitesOf(region)) { const r = { founding: o.r + 6, waystone: 7, bridge: o.r + 4, dungeon: 14, gate: 12 }[o.kind as 'gate']; if (r && roomy(o.x, o.z, 0)) taken.push({ x: o.x, z: o.z, r }); }
 
@@ -269,9 +281,11 @@ function settle(book: RegionContent): RegionPlan {
     camp++;
   });
   if (spreads(book)) fill({
-    region, book, places, taken, structures, clearings, worn, planted, hearts, spawns, people: [...people.values()], complain, steady, outOfTown, freeOfWalls, levelIn, build, put: (id, at, rng) => put(id as ThingId, at, rng),
+    region, book, places, taken, structures, clearings, worn, planted, hearts, lanes, spawns, people: [...people.values()], complain, steady, outOfTown, freeOfWalls, levelIn, build, put: (id, at, rng) => put(id as ThingId, at, rng),
     stand: (who, at, level, area, rng, mild) => { stand(who, at, level, area, rng, mild ? { mild: true } : {}); camp++; },
   });
+  // Whoever stands beside a cart track lets people pass.
+  if (lanes.length) spawns.forEach((s, i) => { if (!s.named && [s, ...(s.route ?? [])].some((q) => laneDistance(lanes, q.x, q.z) < LANE_CALM_M)) spawns[i] = { ...s, mild: true }; });
   // Along the way in nobody is stronger than the country begins, and nobody jumps at people on the road itself.
   if (entry.length) spawns.forEach((s, i) => {
     const d = Math.min(...[s, ...(s.route ?? [])].map((q) => toEntry(entry, q.x, q.z)));
@@ -285,7 +299,7 @@ function settle(book: RegionContent): RegionPlan {
     const own = s.area ? places.get(s.area)?.row.packs ?? [] : [], weak = baseOf([s.enemy]) <= cap ? null : [...own, ...book.wild.packs].filter((k) => k.who.length === 1 && baseOf(k.who) <= cap)[0]?.who[0] ?? null, enemy = weak ?? s.enemy;
     spawns[i] = { ...s, enemy, level: Math.max(baseOf([enemy]), Math.min(s.level, cap)), ...(d < OFF_ROAD_M ? { mild: true } : {}) };
   });
-  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, entry, complaints };
+  return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, entry, complaints };
 
 }
 

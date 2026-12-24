@@ -10,6 +10,7 @@ import type { PersonId } from '../vale/people.ts';
 import type { Pack, RegionContent } from './author.ts';
 import { BOOKS } from './books.ts';
 import { outOf } from './boxes.ts';
+import { LANE_CALM_M, LANE_CLEAR_M, laneDistance } from './lanes.ts';
 import { NEAR_M, OFF_ROAD_M, WIDE_M, askedFor, baseOf, weakest } from './entry.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
 import type { Door } from './hubs.ts';
@@ -162,6 +163,8 @@ function whoAt(gx: number, gz: number): Standing | null {
   const area = placeIn(plan, p.x, p.z), every = area ? area.row.every : plan.book.wild.every, packs = area ? area.row.packs : plan.book.wild.packs;
   if (packs.length === 0 || luck(gx, gz, 3) > (GRID / every) ** 2) return null;
   if (!dry(p.x, p.z) || contSlope(p.x, p.z, 3) > 0.6 || contRoadDistance(p.x, p.z) < (area ? 7 : 11)) return null;
+  const track = plan.lanes.length ? laneDistance(plan.lanes, p.x, p.z) : Infinity;
+  if (track < LANE_CLEAR_M) return null;
   for (const s of plan.safe) if (Math.hypot(s.x - p.x, s.z - p.z) < s.r + (s.town ? 16 : 13)) return null;
   for (const s of plan.spawns) if (Math.hypot(s.x - p.x, s.z - p.z) < 17) return null;
   // Whoever lives out here alone, prays or lies buried has peace, and what has its own guards needs nobody else's.
@@ -175,11 +178,31 @@ function whoAt(gx: number, gz: number): Standing | null {
   const level = Math.min(cap, levelAt(plan, area, p.x, p.z, luck(gx, gz, 5), who.levels));
   // Nobody is met before their time: a kind that begins at level nine is never eight.
   // Whoever only wants to pass is chased by those who live off others, and by packs of them: hardly by a ram, and by every second loner.
-  const mild = way < OFF_ROAD_M || baseOf(who.who) > cap || luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
+  const mild = way < OFF_ROAD_M || track < LANE_CALM_M || baseOf(who.who) > cap || luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, who.who.length === 1 ? 0.55 : 0.27));
   return { ...p, mild, who, level: Math.max(level, ...who.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
 /** Two groups closer than this would become one fight. */
 const APART = 17;
+/**
+ * And where one of them is more than one, even this far: an archer sees ten metres, a call for help carries as far again, and whoever
+ * fights takes steps. Of two such neighbours the lesser is a single one who lets people pass: the land is no emptier for it.
+ */
+const ONE_FIGHT = 24;
+/** Whether there is a camp of the author's, or a pair that attacks, so near that whoever stands here would come along. */
+function joins(me: Standing, plan: RegionPlan, gx: number, gz: number): boolean {
+  if (me.mild) return false;
+  const many = me.who.who.length > 1;
+  for (const s of plan.spawns) if (!s.mild && Math.hypot(s.x - me.x, s.z - me.z) < ONE_FIGHT + 1.5) return true;
+  const mine = luck(gx, gz, 6);
+  for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) {
+    if (i === 0 && k === 0) continue;
+    const p = at(gx + i, gz + k); if (Math.hypot(p.x - me.x, p.z - me.z) >= ONE_FIGHT + 1.5) continue;
+    const o = whoAt(gx + i, gz + k); if (!o || o.mild || !(many || o.who.who.length > 1)) continue;
+    // The larger one stays what it is; of two alike, the one with more luck.
+    if (o.who.who.length > me.who.who.length || (o.who.who.length === me.who.who.length && luck(gx + i, gz + k, 6) > mine)) return true;
+  }
+  return false;
+}
 
 function wildIn(cx: number, cz: number): RealmSpawn[] {
   const out: RealmSpawn[] = [];
@@ -191,10 +214,10 @@ function wildIn(cx: number, cz: number): RealmSpawn[] {
     for (let i = -1; i <= 1 && !crowded; i++) for (let k = -1; k <= 1 && !crowded; k++) { if (i === 0 && k === 0) continue; const p = at(gx + i, gz + k); crowded = Math.hypot(p.x - me.x, p.z - me.z) < APART && luck(gx + i, gz + k, 6) > mine && whoAt(gx + i, gz + k) !== null; }
     if (crowded) continue;
     // Camps of the author are numbered from one; these get a number nobody else is likely to have.
-    const camp = 100_000 + (hashString(`${gx} ${gz}`) % 1_000_000_000), turn = luck(gx, gz, 7) * Math.PI * 2, n = me.who.who.length;
-    me.who.who.forEach((enemy, i) => {
+    const camp = 100_000 + (hashString(`${gx} ${gz}`) % 1_000_000_000), turn = luck(gx, gz, 7) * Math.PI * 2, plan = planOf(me.region)!, alone = joins(me, plan, gx, gz), who = alone ? [me.who.who[0]!] : me.who.who, mild = me.mild || alone, n = who.length;
+    who.forEach((enemy, i) => {
       const a = turn + (i / n) * Math.PI * 2, full = n === 1 ? 0 : 1.7 + n * 0.25, d = full > 0 && !dry(me.x + Math.sin(a) * full, me.z + Math.cos(a) * full) ? full * 0.35 : full;
-      out.push({ enemy, x: me.x + Math.sin(a) * d, z: me.z + Math.cos(a) * d, level: me.level, roam: me.roam, camp, area: me.area?.row.id ?? null, ...(me.mild ? { mild: true } : {}) });
+      out.push({ enemy, x: me.x + Math.sin(a) * d, z: me.z + Math.cos(a) * d, level: me.level, roam: me.roam, camp, area: me.area?.row.id ?? null, ...(mild ? { mild: true } : {}) });
     });
   }
   return out;

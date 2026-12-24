@@ -57,7 +57,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['tor*4', 'sheepfold*2', 'den*2', 'wall_run*2', 'burnt_farm', 'stone_row'],
   },
   millrace: {
-    name: 'The Millrace', blurb: 'Three mills and no flour. Something has got into the wheels.', levels: [9, 10], at: by('hollowdown_camp_2', { want: ['shore', 'flat'] }), r: 160,
+    name: 'The Millrace', blurb: 'Three mills and no flour. Something has got into the wheels.', levels: [9, 10], at: by('hollowdown_ruin_3', 'e', 50, { want: ['shore', 'flat'], within: 80 }), r: 150,
     packs: [{ who: ['osier_bogling'], share: 3 }, { who: ['osier_bogling', 'osier_croaker'], share: 2 }, { who: ['hedge_boar'], share: 1 }], every: 38,
     heart: 'three_mills',
     growth: { along: 'poplar', about: [['willow', 26, 'shore'], ['fieldelm', 10]] },
@@ -71,7 +71,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['withies*3', 'boats*2', 'burnt_farm', 'fields', 'hedge_lane', 'paupers'],
   },
   gallows_rise: {
-    name: 'Gallows Rise', blurb: 'The best view in Hollowdown. Few who had it came back down to say so.', levels: [10, 11], at: between('wethercross', 'hollowdown_camp_4', 0.85, { aside: -40, want: ['high', 'open'] }), r: 170,
+    name: 'Gallows Rise', blurb: 'The best view in Hollowdown. Few who had it came back down to say so.', levels: [10, 11], at: by('waystone_1', 'e', 110, { want: ['high', 'open'], within: 90 }), r: 150,
     packs: [{ who: ['ghoul', 'ghoul'], share: 3 }, { who: ['ghoul'], share: 3 }, { who: ['gorged_ghoul'], share: 1, levels: [11, 11] }], every: 38,
     heart: 'great_gallows',
     growth: { along: 'deadtree', about: [['deadtree', 30], ['snag', 14]] },
@@ -116,6 +116,8 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
 
 /** The way newcomers take. */
 export const ENTRY: RegionDraft['entry'] = [{ from: 'milestone', to: 'wethercross' }];
+/** "Down the road, to the river," everybody says. This is the road. */
+export const TRACKS: RegionDraft['lanes'] = [{ from: 'wethercross', to: 'staithe' }];
 
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['hedge_boar'], share: 3, want: 'open', levels: [8, 10] }, { who: ['down_wolf', 'down_wolf'], share: 2, want: 'open' }, { who: ['down_wolf'], share: 2 }, { who: ['tor_ram'], share: 2, want: 'high' }, { who: ['osier_bogling'], share: 2, want: 'shore' }],

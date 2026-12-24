@@ -29,7 +29,7 @@ import { evenly } from './ways.ts';
  * next with what is left of a hedge or a wall beside them, and small remains in between. Then the same, thinner, for the open
  * country. Runs last, and draws its luck from its own names: nothing the author has put somewhere moves for it.
  */
-export interface Site { region: RegionId; book: RegionContent; places: Map<string, Place>; taken: Clearing[]; structures: Structure[]; clearings: Clearing[]; worn: Clearing[]; planted: Planted[]; hearts: Heart[]; spawns: RealmSpawn[]; people: readonly Spot[]; complain(text: string): void;
+export interface Site { region: RegionId; book: RegionContent; places: Map<string, Place>; taken: Clearing[]; structures: Structure[]; clearings: Clearing[]; worn: Clearing[]; planted: Planted[]; hearts: Heart[]; lanes: readonly (readonly Spot[])[]; spawns: RealmSpawn[]; people: readonly Spot[]; complain(text: string): void;
   steady(x: number, z: number): boolean; outOfTown(x: number, z: number, far: number): boolean; freeOfWalls(x: number, z: number, r?: number): boolean;
   stand(who: readonly EnemyId[], at: Spot, level: number, area: PlaceId, rng: Rng, mild: boolean): void; levelIn(area: string, o: readonly [number, number] | undefined, rng: Rng): number;
   build(look: readonly Piece[], at: Spot, rng: Rng, keep: number): void; put(id: string, at: Spot, rng: Rng): void }
@@ -91,7 +91,7 @@ export function fill(o: Site): void {
   const tread = (x: number, z: number, r: number): void => { o.worn.push({ x: cm(x), z: cm(z), r: cm(r) }); };
 
   /** Pieces of road outside of towns that are `good`, four metres from point to point. */
-  const roadsIn = (good: (x: number, z: number) => boolean): Spot[][] => contRoads().flatMap((r) => {
+  const roadsIn = (good: (x: number, z: number) => boolean): Spot[][] => [...contRoads(), ...o.lanes.map((points) => ({ points }))].flatMap((r) => {
     const runs: Spot[][] = []; let run: Spot[] = [];
     for (const q of evenly(r.points, 4)) { if (good(q.x, q.z) && outOfTown(q.x, q.z, 10)) run.push({ x: q.x, z: q.z }); else { if (run.length > 12) runs.push(run); run = []; } }
     if (run.length > 12) runs.push(run);
@@ -155,7 +155,7 @@ export function fill(o: Site): void {
     const packs = area ? places.get(area)!.row.packs : [], luck = packs.reduce((n, k) => n + k.share, 0);
     for (const [right, before] of g.crew ?? []) {
       const p = at(right, before);
-      if (!luck || rng() < 0.2 || !steady(p.x, p.z) || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || findsNear(p.x, p.z, 34).some((f) => f.kind !== 'heart') || spawns.some((s) => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < 22 ** 2) || o.people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 28)) continue;
+      if (!luck || rng() < 0.2 || !steady(p.x, p.z) || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || findsNear(p.x, p.z, 34).some((f) => f.kind !== 'heart') || spawns.some((s) => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < 26 ** 2) || o.people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 28)) continue;
       let roll = rng() * luck; const pack = packs.find((k) => (roll -= k.share) <= 0) ?? packs[0]!;
       const who = pack.who.slice(0, 3);
       o.stand(who, p, Math.max(o.levelIn(area!, pack.levels, rng), ...who.map((e) => ENEMIES[e]?.level ?? 0)), area as PlaceId, rng, rng() < (who.every(grazes) ? 0.85 : calmer(book, who.length === 1 ? 0.5 : 0.25)));
