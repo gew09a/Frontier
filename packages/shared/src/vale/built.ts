@@ -113,7 +113,7 @@ const NORTH = Math.PI, EAST = Math.PI / 2, WEST = -Math.PI / 2, SOUTH = 0;
   // North and east of the street, where the sun does not come before noon.
   house('cottage', 18.6, -29.6, SOUTH); house('townhouse', 26, -32); house('cottage', -29, -33); house('cottage', -20.4, -36, SOUTH);
   // They came over the bridge with what they could carry, on the night when their village burnt, and got as far as the gate. The town feeds them; it has not let them in yet.
-  t('tent', 9.6, -59, 2.6); t('tent', 16.4, -54.6, -2.4); t('campfire', 10.8, -53); t('cart', 4.6, -62.4, 1.2); t('crates', 12.8, -56.6); t('bench', 7.6, -53.4, 1.1); t('barrels', 20.4, -51.8); t('log_pile', 13.4, -49.6, 0.2); t('watch_kettle', 6.4, -56.8, 0.4, 0.8);
+  t('tent', 9.6, -59, 2.6); t('tent', 16.4, -54.6, -2.4); t('campfire', 10.8, -53); t('cart', 4.6, -62.4, 1.2); t('crates', 12.8, -56.6); t('bench', 7.6, -53.4, 1.1); t('barrels', 20.4, -51.8); t('log_pile', 14, -50.3, 0.2); t('watch_kettle', 6.4, -56.8, 0.4, 0.8);
   // And on the other side of the road lie those who did not get as far as that.
   t('grave_light', -11.6, -61.4, 0.6); t('grave_light', -21.4, -66.4, 2.2); along('fence', [[-9.4, -56], [-9.6, -66]], [2], TOWN.x, TOWN.z); t('f_shrine', -23, -61.4, 1.2); t('bench', -12.4, -58.6, 0.2);
   // Before the gates: what is meant to stop a charge, and what is meant to stop a thief.
@@ -398,7 +398,7 @@ dice(1039);
   // Beside the rails, from the row to the gate, what was sold and never fetched. Each has a buyer's mark, and most of the marks are Thornkeep's.
   some('cut_stones', [[-171.6, 62.8, 0.4], [-157, 57.2, 1.3], [-160.6, 67.8, 0.3], [-166.8, 66.4, 2], [-168, 50.6, 0.9]]); some('stone_sled', [[-158.4, 73, 1.9]]); some('ore_cart', [[-151.8, 67.4, 1.09], [-170.4, 57.2, 1.13]]);
   // The first gallery: carts that were left where the lights went out, and the lights.
-  some('ore_cart', [[-263.4, 15.4, -1.05], [-280.6, 9.4, 0.5], [-286.6, 2.6, 0.1]]); some('rubble', [[-287.4, -1.6, 1, 1.3], [-280.8, 17.2, 0.4]]); some('candle_cluster', [[-260.8, 21.2], [-268.4, 12.2], [-273.6, 14.8], [-279.6, 10.2], [-288.6, 9.6], [-287.4, 18.6], [-281.6, 19], [-285.4, 2.6], [-290.4, 16.4]]); some('crates', [[-282.4, 7.4]]); some('f_ore', [[-290, 11, 0.4]]); some('burrow_hut', [[-283.6, 19.4, 3, 0.8]]);
+  some('ore_cart', [[-263.4, 15.4, -1.05], [-280.6, 9.4, 0.5], [-286.6, 2.6, 0.1]]); some('rubble', [[-287.4, -1.6, 1, 1.3], [-280.8, 17.2, 0.4]]); some('candle_cluster', [[-260.8, 21.2], [-268.4, 12.2], [-273.6, 14.8], [-279.6, 10.2], [-288.6, 9.6], [-287.4, 18.6], [-281.6, 19], [-285.4, 2.6], [-290.4, 16.4]]); some('crates', [[-282.4, 8.7]]); some('f_ore', [[-290, 11, 0.4]]); some('burrow_hut', [[-283.6, 19.4, 3, 0.8]]);
   // Where the watch keeps an eye on it, at the top of the ramp.
   const c = at(-176, 56); c('tent', -4, 8.5, 2.6); c('campfire', -1, 5.2); c('barricade', -8.5, -10.4, 1.25); c('crates', -8.4, 5); c('signpost', 4, 10.4);
   // Miners' row. Lamps in four windows out of nine.
@@ -622,7 +622,7 @@ dice(2272);
   for (const [x, z, s] of [[-13.4, 41.4, 0.9], [-17, 46, 0.8], [-12.6, 51.4, 1.1], [-21, 38, 0.9], [9, 44, 1], [14, 50, 0.8], [7.6, 55, 0.9], [19, 41, 1.1], [-14.6, 58, 0.8], [23, 47, 0.7]] as const) plant('stump', X + x, Z + z, s);
   w('felled', -18, 40.6, 0.6); w('felled', 17, 45.6, 2.1); w('log_pile', -10.6, 36.4, 0.2); w('log_pile', 5.6, 36.8, 1.4); w('host_banner', -5.6, 40); w('host_banner', 3.6, 45); w('host_banner', -7.4, 53.4); clear([X, Z + 44, 24]);
   // By the road down to it: a wagon that did not make the hill.
-  put('f_wagon', 154.5, -214, 1.3); put('f_spill', 157.8, -211.4); put('signpost', 113, -134.5); put('lamp_post', 137.2, -190); put('host_banner', 131, -148); put('crow_tree', 131.4, -196.6);
+  put('f_wagon', 154.7, -214.1, 1.3); put('f_spill', 157.8, -211.4); put('signpost', 113, -134.5); put('lamp_post', 137.2, -190); put('host_banner', 131, -148); put('crow_tree', 131.4, -196.6);
   clear([X, Z, 25], [X, Z + 34, 9]);
 }
 put('signpost', -161.4, 66);

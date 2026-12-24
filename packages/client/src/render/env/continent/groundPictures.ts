@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PAINTED } from '../../materials/look.ts';
 import { surfaceArrays } from '../../materials/surfaces.ts';
 import { LAYERS, type Layer } from './grounds.ts';
 
@@ -9,7 +10,7 @@ const LOOK: Readonly<Record<Layer, readonly [tile: number, depth: number, colour
 };
 
 const numbers = (i: 0 | 1 | 2 | 3): string => LAYERS.map((l) => LOOK[l][i].toFixed(4)).join(', ');
-const steep = LAYERS.map((l) => ((LOOK[l][1] * 512 * 0.35) / LOOK[l][0]).toFixed(4)).join(', ');
+const steep = LAYERS.map((l) => ((LOOK[l][1] * (PAINTED ? 0.5 : 1) * 512 * 0.35) / LOOK[l][0]).toFixed(4)).join(', ');
 const N = LAYERS.length;
 
 /** Plain until the pictures are here. */
@@ -19,7 +20,7 @@ function flat(r: number, gr: number, b: number, a: number): THREE.DataArrayTextu
 let loading: Promise<boolean> | null = null;
 /** Once per page. Never throws: without them the land is drawn plain. */
 export function loadGrounds(): Promise<boolean> {
-  return (loading ??= surfaceArrays(new URL('./grounds/colour.webp', import.meta.url).href, new URL('./grounds/height.webp', import.meta.url).href, N).then(({ tint, bump }) => {
+  return (loading ??= (PAINTED ? surfaceArrays(new URL('./grounds/painted/colour.webp', import.meta.url).href, new URL('./grounds/painted/height.webp', import.meta.url).href, N) : surfaceArrays(new URL('./grounds/colour.webp', import.meta.url).href, new URL('./grounds/height.webp', import.meta.url).href, N)).then(({ tint, bump }) => {
     groundUniforms.uGrounds.value.dispose(); groundUniforms.uGroundsBump.value.dispose();
     groundUniforms.uGrounds.value = tint; groundUniforms.uGroundsBump.value = bump;
     return true;
@@ -33,7 +34,7 @@ uniform sampler2DArray uGroundsBump;
 const float GR_TILE[${N}] = float[]( ${numbers(0)} );
 const float GR_STEEP[${N}] = float[]( ${steep} );
 const float GR_COLOUR[${N}] = float[]( ${numbers(2)} );
-const float GR_GLOSS[${N}] = float[]( ${numbers(3)} );
+const float GR_GLOSS[${N}] = float[]( ${LAYERS.map((l) => (LOOK[l][3] * (PAINTED ? 0.35 : 1)).toFixed(4)).join(', ')} );
 ${LAYERS.map((l, i) => `#define GR_${l.toUpperCase()} ${i}`).join('\n')}
 Surf groundFlat( int l, vec2 p ) {
   vec2 uv = p / GR_TILE[ l ];

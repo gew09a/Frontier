@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Steps } from '../../../steps.ts';
 import { structureDepthMaterial, toonBatchMaterial } from '../../materials/index.ts';
 import type { Item } from '../frontier/batch.ts';
+import type { Lie } from '../lie.ts';
 import { propGeometrySliced } from '../kit/prop.ts';
 import { KIT, type KitId } from '../kit/structures.ts';
 import { QuickBatch } from '../quickBatch.ts';
@@ -11,13 +12,13 @@ import { QuickBatch } from '../quickBatch.ts';
  * first of its kind comes near and given up when nobody has needed it for a while: the whole land
  * has far more kinds than would fit on a card at once, any one place has a dozen.
  */
-export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; mesh: THREE.BatchedMesh | null; /** Built, not grown: what has no brightness of its own. */ readonly made: boolean }
+export interface Thing extends Item { readonly kind: KitId; readonly variant: number; /** Brightness, so that no two trees are twins. */ readonly shade: number; /** Rise per metre along its own x and z. Change them, then `pose`. */ lean: number; tilt: number; mesh: QuickBatch | null; /** Built, not grown: what has no brightness of its own. */ readonly made: boolean }
 export interface Models {
   readonly object: THREE.Group;
   /** Whether a kind that stands somewhere has no model yet. */
   readonly waiting: boolean;
   /** Stand something somewhere. It is seen as soon as its model is there. */
-  add(kind: KitId, variant: number, x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number, lod: number, hide: number, shade?: number): Thing;
+  add(kind: KitId, variant: number, x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number, lod: number, hide: number, shade?: number, lie?: Pick<Lie, 'gx' | 'gz'> | null, leans?: readonly [number, number]): Thing;
   remove(t: Thing): void;
   /** Temporary pose while something rises or falls: vertical stretch, spread, sinking, tilt. */
   pose(t: Thing, stretch: number, spread: number, sink: number, tilt: number): void;
@@ -32,7 +33,7 @@ export interface Models {
   dispose(): void;
 }
 
-interface Batch { kind: KitId; mesh: THREE.BatchedMesh | null; near: number[]; far: number[]; room: number; items: Set<Thing>; /** When it was last needed, in refreshes. */ used: number; vertices: number }
+interface Batch { kind: KitId; mesh: QuickBatch | null; near: number[]; far: number[]; room: number; items: Set<Thing>; /** When it was last needed, in refreshes. */ used: number; vertices: number }
 /** Batches nobody needs are kept until there are more than this many of them, or more vertices than that. */
 const IDLE = 10, MOST_VERTICES = 2_600_000;
 /** Whatever is gone from view this near is a small thing: a bench, a barrel, a string of flags. */
@@ -67,7 +68,8 @@ export function createModels(): Models {
     if (!t.mesh) return;
     M.compose(P.set(t.x, t.y - sink, t.z), Q.setFromEuler(E.set(tilt, t.yaw, tilt * 0.6)), S.set(t.sx * spread, Math.max(0.001, t.sy * stretch), t.sz * spread));
     if (t.lean || t.tilt) { M.elements[1] += t.lean * t.sx * spread; M.elements[9] += t.tilt * t.sz * spread; }
-    t.mesh.setMatrixAt(t.id, M);
+    if (t.lx || t.lz) { M.elements[4]! += t.lx * t.sy; M.elements[6]! += t.lz * t.sy; }
+    t.mesh.setMatrixAt(t.id, M, t);
   };
   const stand = (b: Batch, t: Thing): void => {
     const mesh = b.mesh!;
@@ -105,10 +107,10 @@ export function createModels(): Models {
 
   return {
     object, items, pose, stats, get waiting() { return job !== null || queue.length > 0; },
-    add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1) {
+    add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1, lie, leans) {
       let b = batches.get(kind);
       if (!b) { b = { kind, mesh: null, near: [], far: [], room: 0, items: new Set(), used: clock, vertices: 0 }; batches.set(kind, b); queue.push(b); }
-      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, lod, hide, shown: 0, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, made: shade === 1 && kind !== 'home_rooms' };
+      const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: leans?.[0] ?? 0, lz: leans?.[1] ?? 0, lod, hide, shown: 0, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, made: shade === 1 && kind !== 'home_rooms' };
       b.items.add(t); items.add(t); stats.items = items.size;
       if (b.mesh) stand(b, t);
       return t;

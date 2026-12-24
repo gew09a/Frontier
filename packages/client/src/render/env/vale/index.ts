@@ -1,16 +1,19 @@
 import * as THREE from 'three';
-import { FOOTPRINTS, TOWN, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, leanAt, leanOf, SPREAD, standsOn, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Stand, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
+import { FOOTPRINTS, TOWN, VALE_CELL, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, leanAt, SPREAD, standsOn, valeHeight, valeLand, valeScatter, valeStanding, type Room, type Stand, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
-import { viewFocus, worldUniforms } from '../../materials/index.ts';
+import { PAINTED, viewFocus, worldUniforms } from '../../materials/index.ts';
+import { noSoil, setSoil } from '../../materials/contact.ts';
 import { kitSteps, worldBatchSteps, type Item } from '../frontier/batch.ts';
 import { groundMeshSteps } from '../frontier/groundMesh.ts';
 import { createPuffs } from '../frontier/puffs.ts';
 import { ASIDE, BASE_ASIDE, KIT, OPENED as OPEN, structureScale, type KitId } from '../kit/structures.ts';
 import { createLightRig } from '../lights.ts';
 import { createFader } from '../kit/fade.ts';
+import { footOf, leaning, lieOf } from '../lie.ts';
 import { dist } from '../noise.ts';
 import { createSky } from '../sky.ts';
+import { styledWind } from '../styled.ts';
 import { createAir } from './air.ts';
 import { DRESSING, LITTER_KINDS, crops, litter } from './dressing.ts';
 import { createValeFoliage } from './foliage.ts';
@@ -26,7 +29,6 @@ const REFRESH_M = 6;
 
 /** Gone from view long before the skyline is, and drawn in full only close by. */
 /** What of the dressing lies on the ground, and does not hang on something. */
-const LAID: ReadonlySet<KitId> = new Set<KitId>(['fresh_grave', 'rails', 'mossstones', 'stones', 'driftwood', 'papyrus']);
 const SMALL: ReadonlySet<StructureKind> = new Set(['campfire', 'tent', 'well', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'net_rack', 'boat', 'worksite', 'chimney_stack', 'tree_ring', 'low_wall', 'horse_line', 'cut_stones']);
 const TINY: ReadonlySet<StructureKind> = new Set(['training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'tavern_table', 'f_hive']);
 
@@ -37,7 +39,7 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> {
 /** From how far one sees into a house through its door. */
 const ROOM_M = 30;
 /** How much sooner everything turns into its silhouette where the computer is slow; and how far small things are seen there. */
-const PLAIN_LOD = 0.62, PLAIN_HIDE = 0.7;
+const PLAIN_LOD = 0.44, PLAIN_HIDE = 0.7;
 export interface ValeEnvironment extends EnvironmentView { /** Triangles per model: [id:variant, near, far]. For budgets. */ kitStats(): [string, number, number][]; /** Everything that stands in it, as it stands there: for whoever checks that it makes sense (shared/sense). */ readonly standing: ReadonlySet<Item> }
 
 /** What stands for a structure here. */
@@ -59,6 +61,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   object.name = `env:${zone.id}`;
   const terrain = yield* from(0.55, 0.78, groundMeshSteps(cover, cover.land));
   const foliage = createValeFoliage(cover);
+  { const u = cover.uniforms, r = u.uRect.value; if (PAINTED) setSoil(u.uHeight.value, u.uGroundColor.value, new THREE.Vector4(r.x, r.y, 1 / r.z, 1 / r.w), VALE_CELL, false); }
   yield 0.8;
   const water = createWater(cover);
   yield 0.82;
@@ -73,7 +76,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   for (const s of valeStanding()) {
     structureScale(s, scale);
     // What stands on a slope follows it, so that nothing hangs in the air; houses have had their yard levelled.
-    const seat = footing(s), y = seat.y, [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
+    const seat = footing(s), y = seat.y, [lod, hide] = TINY.has(s.kind) ? [28, 110] : SMALL.has(s.kind) ? [40, 190] : [70, 620];
     const kind = drawnAs(s), look = s.seed % KIT[kind].variants, room = roomOf(s), [ox, oz] = room?.core ?? [0, 0], shell = batch.add(kind, look, s.x + ox * Math.cos(s.yaw) + oz * Math.sin(s.yaw), y, s.z - ox * Math.sin(s.yaw) + oz * Math.cos(s.yaw), s.yaw, scale.x, scale.y, scale.z, lod, hide);
     if (seat.right !== 0 || seat.front !== 0) batch.lean(shell, seat.right, seat.front);
     if (s.kind === 'mage_tower') batch.add('mage_base', 0, s.x + BASE_ASIDE * Math.cos(s.yaw), y, s.z - BASE_ASIDE * Math.sin(s.yaw), s.yaw, 1, 1, 1, lod, hide);
@@ -89,9 +92,11 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     // A wood hides its own depths: trees in it may turn into silhouettes sooner than one that stands alone.
     const lod = Math.max(share[SHARE.forest]!, share[SHARE.pine]!, share[SHARE.web]!) > 0.5 ? 36 : 52;
     // Old trees are landmarks and stay as long as the hills do; what grows under them does not.
-    batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, valeHeight(p.x, p.z) - 0.05, p.z, p.yaw, p.s, p.s, p.s, lod, p.h > 10 ? 330 : 150);
+    // The bare land: the stair round the Old Oak is no hill.
+    const lie = lieOf(valeLand, p.x, p.z, footOf(p.kind, p.s));
+    batch.add(p.kind, p.seed % KIT[p.kind].variants, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, lod, p.h > 10 ? 330 : 150, lie, leaning(lie, p.h > 5));
   }
-  for (const u of low) batch.add('bush', u.look, u.x, valeHeight(u.x, u.z) - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 95);
+  for (const u of low) { const lie = lieOf(valeLand, u.x, u.z, 0.9 * u.s); batch.add('bush', u.look, u.x, lie.y - 0.08, u.z, u.yaw, u.s, u.s, u.s, 26, 95, lie); }
   yield 0.97;
   const life = yield* from(0.97, 0.99, lifeSteps());
 
@@ -116,6 +121,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     // Without real shadows the ground carries painted ones, and everything is a shade darker: light without shadow bleaches.
     setDetail(level) {
       if (plain !== (level === 0)) { for (const it of batch.items) { const o = full.get(it) ?? { lod: it.lod, hide: it.hide }; full.set(it, o); const small = o.hide < 200 && o.hide !== ROOM_M; it.lod = level === 0 ? o.lod * PLAIN_LOD : o.lod; if (small && it.hide > 0) it.hide = level === 0 ? o.hide * PLAIN_HIDE : o.hide; } lastX = Infinity; }
+      if (plain !== (level === 0)) { foliage.sparse(level === 0); lastX = Infinity; }
       plain = level === 0; DIM.value = plain ? 0.62 : 0; mood.exposure = plain ? 0.88 : 1; },
     // Under somebody's roof the camera stays in the room if it can. Outside there is no ceiling.
     ceiling: (x, z) => (home === null ? (below ? (galleryDistance(x, z) < -0.2 ? below + 4.5 : -Infinity) : Infinity) : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),
@@ -134,6 +140,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       fader.update(dt);
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.7 + 0.4 * Math.sin(timeSec * 0.31) + 0.2 * Math.sin(timeSec * 0.83);
+      if (PAINTED) styledWind();
       worldUniforms.uFogLift.value = 0.8;
       viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
       if (dist(x - lastX, z - lastZ) > REFRESH_M) {
@@ -156,7 +163,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
       air.update(x, z, weather.lamps, mood.fog, hours.night);
     },
     dispose() {
-      viewFocus.on = false; DIM.value = 0; fader.done();
+      viewFocus.on = false; DIM.value = 0; noSoil(); fader.done();
       worldUniforms.uFogLift.value = 0;
       object.removeFromParent();
       terrain.dispose(); foliage.dispose(); water.dispose(); hills.dispose(); batch.dispose(); life.dispose(); puffs.dispose(); air.dispose(); cover.dispose(); lights.dispose();

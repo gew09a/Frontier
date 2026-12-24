@@ -1,4 +1,4 @@
-import { tube, type Facet, type Paint, type Poly, type V3, type WeightFn, type Weights } from '../../../materials/geo/index.ts';
+import { finely, tube, type Facet, type Paint, type Poly, type V3, type WeightFn, type Weights } from '../../../materials/geo/index.ts';
 import type { Body } from '../../body.ts';
 
 /** Long bodies and wing skins: one hide from the tip of the tail to the skull, one sheet from wrist to flank. */
@@ -96,7 +96,7 @@ export class Sheet {
 
 /** Tapering spar along points with a weight for each: fingers of a wing, tail fins. */
 export function spar(s: Sheet, path: readonly V3[], radii: readonly number[], w: readonly (readonly (readonly [number, number])[])[], n = 5): void {
-  const t = tube(path, radii, n), base = s.poly.p.length / 3;
+  const t = finely('plain', () => tube(path, radii, n)), base = s.poly.p.length / 3;
   for (let i = 0; i < t.p.length / 3; i++) s.corner([t.p[i * 3]!, t.p[i * 3 + 1]!, t.p[i * 3 + 2]!], w[Math.min(w.length - 1, Math.floor(i / n))]!);
   let last = -1;
   for (let i = 0; i < t.f.length; i += 3) {

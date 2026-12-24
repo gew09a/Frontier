@@ -1,6 +1,6 @@
 import { mulberry32, type Rng } from '@frontier/shared';
 import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
-import { iron, plank, timber, type Detail } from '../carpentry.ts';
+import { iron, plank, skin, timber, type Detail } from '../carpentry.ts';
 import { part, type Prop } from '../prop.ts';
 import { bony, sacking, wheel } from './street.ts';
 
@@ -13,28 +13,39 @@ const wax: Paint = { c: '#c4b48c', v: 0.05, top: 0.1, glow: 0.12, surf: 'none' }
 const flame: Paint = { c: (f) => (f.ny > 0.3 ? '#ffd78a' : '#ffab46'), glow: 1, v: 0, surf: 'none' };
 
 /** Split rock: pale where it broke last, ochre where water has sat in it, dark under every overhang, and green on whatever is flat enough. */
-const crag = (seed: number): Paint => ({ c: (f) => { if (f.ny > 0.6) return f.g % 3 ? '#6f7448' : '#858050'; if (f.ny < -0.35) return '#544c3f'; const k = Math.sin((f.g + seed) * 12.9898) * 43758.5453, b = k - Math.floor(k), band = Math.sin(f.y * 1.7 + f.x * 0.25 + seed) > 0.55; return band ? '#ab9668' : b < 0.25 ? '#857a68' : b < 0.6 ? '#a0947d' : '#b3a88f'; }, v: 0.06, top: 0.12, fade: [-1, 4, 0.66], surf: 'stone' });
+const crag = (seed: number): Paint => ({ c: (f) => { if (f.ny > 0.6) return f.g % 3 ? '#6f7448' : '#858050'; if (f.ny < -0.35) return '#544c3f'; const k = Math.sin((f.g + seed) * 12.9898) * 43758.5453, b = k - Math.floor(k), band = Math.sin(f.y * 1.7 + f.x * 0.25 + seed) > 0.55; return band ? '#a59776' : b < 0.25 ? '#857a68' : b < 0.6 ? '#a0947d' : '#b3a88f'; }, v: 0.06, top: 0.12, fade: [-1, 4, 0.66], surf: 'stone' });
 /**
- * A rock face: big blocks that split off the hill along its own cracks and leaned on each other. The foot stays inside
- * what one bumps into; the shoulders reach over to the next one, so that several of them are one cliff.
+ * Rock that stands: a few broad faces from its foot to its head, crossed by the beds it was laid down in. Every bed
+ * stands out a little or falls back a little, and where one ends there is a ledge. `r` how wide at the foot, `top` its height.
  */
+export function bluff(r: Rng, at: V3, wide: number, deep: number, top: number, down: number, d: Detail, draw = 0.72): Poly {
+  const n = d ? 9 : Math.round(13 + wide * 2.4), faces = Array.from({ length: 5 }, (_, i) => ({ a: ((i + (r() - 0.5) * 0.7) / 5) * TAU, d: 0.62 + r() * 0.42 })), lean = [(r() - 0.5) * 0.5, (r() - 0.5) * 0.5], dip = 0.05 + r() * 0.05, way = r() * TAU, rows: { y: number; k: number; x: number; z: number; w: number }[] = [], row = (y: number, k: number, o: readonly number[]): void => { rows.push({ y, k, x: o[0]!, z: o[1]!, w: o[2]! }); };
+  const from = -Math.min(0.8, down * 0.3), beds = Math.max(2, Math.round((top - from) / (d ? 2.6 : 1.35)));
+  // Every bed has slid a little on the one below it.
+  const slid = (): number[] => [(r() - 0.5) * 0.2, (r() - 0.5) * 0.2, (r() - 0.5) * 0.55];
+  let y = from, k = 1, o = [0, 0, 0];
+  row(-down, 1.06, o);
+  for (let i = 0; i < beds; i++) { const h = ((top - from) / beds) * (0.7 + r() * 0.6), t = Math.min(1, (y - from) / (top - from)), s = (1 + (draw - 1) * t ** 1.5) * (0.965 + r() * 0.09); const was = o; if (i) { o = slid(); row(y + 0.03, Math.min(k * 0.97, s * 0.97), was); } row(y + 0.12, s, o); row(y + h * 0.92, s * 0.985, o); k = s; y += h; }
+  row(y + 0.1, k * 0.88, o); row(y + 0.26, k * 0.5, o); row(y + 0.3, 0.02, o);
+  const round = Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU; let sum = 0; for (const f of faces) { const c = Math.cos(a - f.a) / f.d; if (c > 0.2) sum += c ** 26; } return Math.min(1.14, 1 / Math.max(0.03, sum) ** (1 / 26)); });
+  return skin(n, rows.length - 1, (i, j) => { const a = ((i % n) / n) * TAU, q = rows[j]!, w = round[i % n]! * q.k * (1 + 0.018 * Math.sin(i * 2.3 + j * 1.7)), up = Math.max(0, q.y) / top, tilt = q.y > from ? Math.cos(a - way) * dip * wide * q.k : 0; return [at[0] + (Math.sin(a + q.w) * w + q.x) * wide + lean[0]! * up, at[1] + q.y + tilt, at[2] + (Math.cos(a + q.w) * w + q.z) * deep + lean[1]! * up]; }, 48);
+}
+/** A rock face. The foot stays inside what one bumps into; the shoulders reach over to the next one, so that several of them are one cliff. */
 export function cliff(v: number, d: Detail): Prop {
-  const r = mulberry32(v + 301), out: Poly[] = [], turn = r() * TAU;
-  const mass = (x: number, y: number, z: number, w: number, h: number, dd: number, cuts: number): void => { out.push(xf(rock(r, 1, { detail: d ? 1 : 2, cuts: d ? 8 : cuts, rough: 0.05, depth: 0.52 }), { s: [w, h, dd], p: [x, y, z], r: [(r() - 0.5) * 0.24, r() * TAU, (r() - 0.5) * 0.24] })); };
-  // Body and crown, shoulders, and roots for wherever the ground falls away under it.
-  mass(0, 2.6, 0, 3.7, 4.4, 3.4, 20); mass(Math.sin(turn + 2) * 0.8, 5.0, Math.cos(turn + 2) * 0.8, 3.3, 3.5 + r() * 0.8, 2.9, 18); mass(0, -3.6, 0, 3.9, 6.4, 3.7, 14);
-  for (let i = 0; i < 3; i++) { const a = turn + i * 2.1 + r() * 0.5, q = 2.0; mass(Math.sin(a) * q, 1.2 + r() * 1.5, Math.cos(a) * q, 1.7 + r() * 0.5, 2.4 + r() * 1.9, 1.5 + r() * 0.4, 12); }
-  const prop: Prop = [part(join(...out), { ...crag(v * 17), crease: 24 })];
+  const r = mulberry32(v + 301), turn = r() * TAU, out: Poly[] = [bluff(r, [0, 0, 0], 3.5, 3.2, 7.6 + v * 0.35, 9, d)];
+  for (let i = 0; i < (d ? 2 : 3); i++) { const a = turn + i * 2.1 + r() * 0.5; out.push(bluff(r, [Math.sin(a) * 1.9, 0, Math.cos(a) * 1.9], 1.75 + r() * 0.4, 1.6 + r() * 0.4, 3.0 + r() * 2.6, 5, d, 0.8)); }
+  const prop: Prop = [part(join(...out), crag(v * 17))];
   if (d) return prop;
-  prop.push(part(join(...Array.from({ length: 7 }, () => { const a = r() * TAU, q = 2.9 + r() * 0.8; return xf(rock(r, 0.32 + r() * 0.42, { detail: 1, cuts: 9, depth: 0.55 }), { p: [Math.sin(a) * q, -0.1, Math.cos(a) * q], r: [0, r() * 6, 0] }); })), crag(v)));
+  prop.push(part(join(...Array.from({ length: 7 }, () => { const a = r() * TAU, q = 3.0 + r() * 0.8; return xf(rock(r, 0.32 + r() * 0.42, { detail: 1, cuts: 9, depth: 0.55 }), { p: [Math.sin(a) * q, -0.08, Math.cos(a) * q], r: [0, r() * 6, 0] }); })), crag(v)));
   return prop;
 }
 
 /** An adit under a rock face: props, a black hole, rails that come out of it, and a lantern somebody keeps filled. */
 export function mineEntrance(_v: number, d: Detail): Prop {
   const r = mulberry32(88), out: Prop = [];
-  const face: Poly[] = [[-2.35, 1.6, -0.5, 1.45, 2.6], [2.35, 1.5, -0.4, 1.4, 2.5], [0, 4.5, -0.6, 3.3, 1.5], [-1.9, 3.9, -0.9, 1.7, 1.6], [2.0, 4.1, -0.8, 1.7, 1.5]].map(([x, y, z, w, h]) => xf(rock(r, 1, { detail: d ? 1 : 2, cuts: 18, rough: 0.03, depth: 0.5 }), { s: [w! * 1.1, h! * 1.1, 1.35], r: [0, 0, (r() - 0.5) * 0.3], p: [x!, y!, z!] }));
-  out.push(part(join(...face), { ...chalk(5), crease: 26 }), part(xf(block(3.2, 3.2, 0.5, { y0: -0.2 }), { p: [0, 0, 0.1] }), { c: '#0d0b0b', v: 0, top: 0, surf: 'none' }));
+  // The rock stands to both sides, and a lintel of it lies across.
+  const face: Poly[] = [bluff(r, [-2.4, 0, -0.75], 1.12, 1.35, 4.6, 2.5, d, 0.85), bluff(r, [2.4, 0, -0.7], 1.1, 1.3, 4.2, 2.5, d, 0.85), bluff(r, [0.1, 3.45, -0.95], 3.3, 1.25, 2.1, 0.25, d, 0.7)];
+  out.push(part(join(...face), chalk(5)), part(xf(block(3.2, 3.2, 0.5, { y0: -0.2 }), { p: [0, 0, 0.1] }), { c: '#0d0b0b', v: 0, top: 0, surf: 'none' }));
   out.push(part(join(...[-1, 1].map((s) => tube([[s * 1.75, -0.4, 0.95], [s * 1.62, 1.6, 0.9], [s * 1.5, 3.2, 0.82]], [0.23, 0.2, 0.19], d ? 5 : 8)), xf(loft([{ y: -2.15, r: 0.22 }, { y: 2.15, r: 0.2 }], { n: d ? 5 : 8 }), { r: [0, 0, Math.PI / 2 + 0.03], p: [0, 3.3, 0.85] }), ...[-1, 1].map((s) => tube([[s * 1.6, 2.35, 0.9], [s * 0.85, 3.2, 0.86]], [0.12, 0.11], 5))), { ...timber, surf: 'bark' }));
   if (d) return out;
   out.push(part(join(...[-1.1, -0.55, 0, 0.55, 1.1].map((x) => xf(block(0.5, 0.09, 1.5), { p: [x, 3.55 + (x === 0.55 ? 0.05 : 0), 0.9], r: [0.1, 0, (r() - 0.5) * 0.06] })), ...[1.1, 1.75, 2.4].map((z) => xf(block(1.3, 0.1, 0.18), { p: [0, 0.02, z], r: [0, (r() - 0.5) * 0.14, 0] }))), plank), part(join(...[-0.42, 0.42].map((x) => xf(block(0.07, 0.09, 2.3), { p: [x, 0.11, 1.55] }))), iron));

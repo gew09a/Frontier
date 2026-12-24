@@ -1,11 +1,15 @@
 import * as THREE from 'three';
 import { simulate, spawnUnit } from '../simulate.ts';
-import { draw, picture, posed, type Picture, type Posed } from './raster.ts';
+import { propGeometry } from '../../render/env/kit/prop.ts';
+import { KIT, type KitId } from '../../render/env/kit/structures.ts';
+import { draw, picture, posed, standing, type Picture, type Posed } from './raster.ts';
 
 /**
  * One contact sheet out of rows. A row is `unit: pose, pose, …`; a pose is `anim@seconds/yaw/pitch`
  * with everything but the name optional. Two rows are special: `line: a, b, c` stands units side by
- * side at their true size, `far: a, b, c` shows them as they are seen in the game at 22 m.
+ * side at their true size, `far: a, b, c` shows them as they are seen in the game at 22 m. And
+ * `kit: well:0/yaw/pitch/half/up/side, …` are models of the kit: half the height of the picture in metres,
+ * the height it looks at, how far beside the middle, and the steepness of the ground in degrees; a + after the number is the far version.
  */
 export interface Tile { label: string; pic: Picture }
 const SS = 2, FOV = 24, rad = Math.PI / 180;
@@ -32,11 +36,19 @@ export function row(text: string, w: number, h: number): Tile[] {
     else draw(pic, list, { cam: look(at, d, 0, 5 * rad), at, fov: FOV });
     return [{ label: `${head}: ${rest.map((u) => u.split('|')[0]).join('  ')}`, pic }];
   }
-  const [unit, zoom] = head.split('~') as [string, string | undefined];
+  if (head === 'kit') return rest.map((q) => {
+    const [name = '', yaw = '35', pitch = '14', half, up, side = '0', hill] = q.split('/'), lie = hill ? { gx: 0, gz: -Math.tan(Number(hill) * rad) } : undefined, far = name.endsWith('+'), [kind, v] = (far ? name.slice(0, -1) : name).split(':'), m = standing(propGeometry(KIT[kind as KitId].build(Number(v ?? 0), far ? 1 : 0)), lie);
+    const b = box(m), a = Number(yaw) * rad, h2 = half ? Number(half) : Math.max(b.max.y * 0.58, Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) * 0.42), at = new THREE.Vector3(Math.cos(a) * Number(side), up ? Number(up) : b.max.y * 0.48, -Math.sin(a) * Number(side)), pic = picture(w * SS, h * SS);
+    draw(pic, [m], { cam: look(at, h2 / Math.tan((FOV * rad) / 2), a, Number(pitch) * rad), at, fov: FOV, soft: true, lie });
+    return { label: `${name} ${m.idx.length / 3}t`, pic };
+  });
+  const [unit, zoom, up] = head.split('~') as [string, string | undefined, string | undefined];
   const poses = rest.map(pose), got = poses.map((p) => { const v = spawnUnit(unit); simulate(v, unit, p.anim, p.t); return { m: posed(v), tri: v.triangles }; });
   // Framed on the first pose, so that one leap or one thrown arm does not make a dwarf of the rest.
   const all = box(got[0]!.m);
   const size = all.getSize(new THREE.Vector3()), at = all.getCenter(new THREE.Vector3()), t = Math.tan((FOV * rad) / 2), half = 1.12 * Math.max(size.y * 0.54, (Math.hypot(size.x, size.z) * 0.46) / (w / h)) / Number(zoom ?? 1);
+  // `villager~6~1.62`: six times as near, looking at that height; for faces.
+  if (up) { at.y = Number(up); at.x = at.z = 0; }
   return poses.map((p, i) => {
     const pic = picture(w * SS, h * SS);
     draw(pic, [got[i]!.m], { cam: look(at, half / t, p.yaw * rad, p.pitch * rad), at, fov: FOV, sil: p.sil });

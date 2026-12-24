@@ -3,7 +3,7 @@ import { PAL } from '../../materials/palette.ts';
 import { block, cloth, clothRow, dome, join, loft, rock, tube, warp, xf, type Paint, type V3 } from '../../materials/geo/index.ts';
 import { chain, toGrip, type Body, type CharacterDefinition } from '../body.ts';
 import { folkAnims, stillAnims } from '../clips/folk.ts';
-import { belt, boot, castGlow, fist, limb, OUTLINES } from '../parts.ts';
+import { belt, boot, castGlow, ear, fist, gaze, limb, nose, OUTLINES } from '../parts.ts';
 import type { RigSpec } from '../rig.ts';
 import { HERO_RIG } from './warrior.ts';
 
@@ -17,7 +17,7 @@ export const FOLK_RIG: RigSpec = { ...HERO_RIG, shoulderX: 0.25, hipW: 0.13, ext
   { name: 'lamp', parent: 'handR', pos: [-0.25, 0.86, 0.86], drive: { k: 'hang', stiff: 30, swing: 0.3 } },
 ] };
 
-export interface FolkLook { tunic: string; trim: string; sleeve: string; legs: string; skin: string; hair: string; boots?: string; belly?: number; beard?: string; long?: number; bareHead?: boolean }
+export interface FolkLook { tunic: string; trim: string; sleeve: string; legs: string; skin: string; hair: string; boots?: string; belly?: number; beard?: string; long?: number; bareHead?: boolean; /** Of the eye, where it shows. */ white?: string }
 
 export function folk(b: Body, o: FolkLook): void {
   const fat = o.belly ?? 0, tunic: Paint = { c: o.tunic, v: 0.06 }, skin: Paint = { c: o.skin, v: 0.03 }, face: Paint = { ...skin, glow: 0.2 }, hair: Paint = { c: o.hair, v: 0.08 };
@@ -31,11 +31,11 @@ export function folk(b: Body, o: FolkLook): void {
   b.part('skirtB', xf(cloth({ w0: 0.34 + fat * 1.6, w1: 0.42 + fat * 1.6, len: len + 0.03, cols: 5, rows, curl: 0.09, flare: 0.05 }), { r: [0, Math.PI, 0], p: [0, 0, -fat * 0.8] }), { c, v: 0.06 });
 
   b.part('head', loft([{ y: -0.02, rx: 0.075, rz: 0.08 }, { y: 0.05, rx: 0.115, rz: 0.125, z: 0.02 }, { y: 0.14, rx: 0.15, rz: 0.155, z: 0.012 }, { y: 0.26, rx: 0.145, rz: 0.15 }, { y: 0.34, rx: 0.09, rz: 0.1 }], { n: 9 }), face);
-  b.part('head', xf(block(0.055, 0.075, 0.065, { bev: 0.012, tx: 0.6, tz: 0.5 }), { p: [0, 0.15, 0.165] }), face);
+  b.part('head', xf(nose(0.055, 0.082, 0.062), { p: [0, 0.152, 0.162] }), face);
+  gaze(b, [0.062, 0.192, 0.148], 0.026, { c: '#2b2027' }, { lash: '#241a1c', lid: { c: o.skin, glow: 0.1, top: 0 }, white: o.white });
   for (const s of [-1, 1]) {
-    b.part('head', xf(block(0.034, 0.036, 0.014), { p: [s * 0.062, 0.19, 0.153], r: [0, s * 0.35, 0] }), { c: '#2b2027', v: 0, line: 0 });
     b.part('head', xf(block(0.068, 0.02, 0.024), { p: [s * 0.064, 0.23, 0.15], r: [0, s * 0.35, s * 0.1] }), { ...hair, line: 0 });
-    b.part('head', xf(block(0.03, 0.06, 0.045, { bev: 0.01 }), { p: [s * 0.152, 0.16, 0.0] }), skin);
+    b.part('head', xf(ear(0.034, 0.072, 0.052), { p: [s * 0.152, 0.162, 0.0] }), skin);
   }
   if (!o.bareHead) b.part('head', loft([{ y: 0.03, rx: 0.12, rz: 0.07, z: -0.09 }, { y: 0.16, rx: 0.158, rz: 0.12, z: -0.055 }, { y: 0.3, rx: 0.152, rz: 0.15, z: -0.02 }, { y: 0.375, rx: 0.08, rz: 0.09, z: -0.02 }], { n: 8 }), hair);
   if (o.beard) b.part('head', loft([{ y: -0.17, rx: 0.025, rz: 0.02, z: 0.15 }, { y: -0.05, rx: 0.095, rz: 0.06, z: 0.12 }, { y: 0.08, rx: 0.135, rz: 0.085, z: 0.085 }, { y: 0.12, rx: 0.12, rz: 0.07, z: 0.095 }], { n: 7 }), { c: o.beard, v: 0.07 });

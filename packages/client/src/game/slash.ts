@@ -1,13 +1,15 @@
 import type { DevCommand } from '@frontier/shared';
+import type { Look } from '../render/materials/look.ts';
 import { GEAR_HELP, readGearSlash } from './gearSlash.ts';
+import { lookCalled } from './looks.ts';
 
 /**
  * Lines in the chat that begin with a slash: tools for whoever builds the world. They only work where
- * the server allows dev commands.
+ * the server allows dev commands; `/look` is a matter of taste and works everywhere.
  */
-export type Slash = { t: 'dev'; cmd: DevCommand } | { t: 'fly'; on: boolean | null } | { t: 'say'; text: string; error?: boolean };
+export type Slash = { t: 'dev'; cmd: DevCommand } | { t: 'fly'; on: boolean | null } | { t: 'look'; to: Look } | { t: 'say'; text: string; error?: boolean };
 
-const HELP = '/ready <level> [talent tree]: somebody who has played that far, dressed, taught and in the right country. /xp <1 to 100>: that many times the experience. /event <name>: a set piece of Briarvale, now (stampede, count, lanterns, service, climb, offduty). /fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /hold list|goto|free|lose|march|captain <name>. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
+const HELP = '/look f|before|a|b|c|d|e: how the game looks. /ready <level> [talent tree]: somebody who has played that far, dressed, taught and in the right country. /xp <1 to 100>: that many times the experience. /event <name>: a set piece of Briarvale, now (stampede, count, lanterns, service, climb, offduty). /fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /hold list|goto|free|lose|march|captain <name>. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
 const bad = (text: string): Slash => ({ t: 'say', text, error: true });
 
 /** Null: not a command, just something to say. */
@@ -17,6 +19,7 @@ export function readSlash(line: string): Slash | null {
   const [name = '', ...words] = text.slice(1).split(/\s+/), rest = words.join(' '), n = Number(rest);
   switch (name.toLowerCase()) {
     case 'help': case 'dev': return { t: 'say', text: HELP };
+    case 'look': { const to = lookCalled(rest); return to ? { t: 'look', to } : bad('/look takes f (the usual one), before, a (weathered), b (windswept), c (bold), d (dark painting) or e (ink and wash)'); }
     case 'fly': case 'mount': return { t: 'fly', on: rest === 'on' ? true : rest === 'off' ? false : null };
     case 'goto': case 'go': return rest ? { t: 'dev', cmd: { k: 'goto', to: rest.slice(0, 60) } } : bad('Where to? A region or a place: /goto sunscar');
     case 'speed': return rest === '' ? { t: 'dev', cmd: { k: 'speed', factor: 1 } } : n >= 0.1 && n <= 10 ? { t: 'dev', cmd: { k: 'speed', factor: n } } : bad('/speed takes a number from 0.1 to 10');

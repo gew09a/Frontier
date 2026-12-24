@@ -12,7 +12,7 @@ export function boulder(r: number, h: number, seed: number, burn = 0): Prop {
   const paint: Paint = { v: 0.05, top: 0.16, c: (f) => (burn < 0.5 && f.ny > 0.66 && f.y > h * 0.3 ? '#5c6240' : f.ny > 0.35 ? light : stone), fade: [0, h * 0.45, 0.58] };
   const main = xf(rock(rnd, 1, { detail: 2, cuts: 9, rough: 0.05, depth: 0.6 }), { s: [r * 1.2, h * 0.68, r * 1.2], p: [0, h * 0.44, 0] });
   const a = rnd() * TAU, b = a + 1.9 + rnd();
-  const side = (ang: number, k: number): Poly => xf(rock(rnd, 1, { detail: 1, cuts: 7, rough: 0.08, depth: 0.6 }), { s: [r * k, h * k * 0.52, r * k], r: [0, rnd() * 6, 0], p: [Math.sin(ang) * r * 0.72, h * k * 0.3, Math.cos(ang) * r * 0.72] });
+  const side = (ang: number, k: number): Poly => xf(rock(rnd, 1, { detail: 1, cuts: 7, rough: 0.08, depth: 0.6, size: r * k }), { s: [r * k, h * k * 0.52, r * k], r: [0, rnd() * 6, 0], p: [Math.sin(ang) * r * 0.72, h * k * 0.3, Math.cos(ang) * r * 0.72] });
   return [part(main, paint), part(side(a, 0.52), paint), part(side(b, 0.36), paint)];
 }
 

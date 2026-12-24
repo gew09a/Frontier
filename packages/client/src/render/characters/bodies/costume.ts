@@ -1,4 +1,4 @@
-import { cloth, join, loft, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
+import { cloth, finely, join, loft, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import type { Body } from '../body.ts';
 
 /** Pieces of clothing more than one person in Briarvale wears. All on the chest, hips or head bone of a person-sized body. */
@@ -7,7 +7,7 @@ import type { Body } from '../body.ts';
 export function band(y: number, tilt: number, rx: number, rz: number, w: number, turn = 0.6, z = 0, taper = 0): Poly {
   const flat = 0.34, n = 12, path = Array.from({ length: n + 1 }, (_, i): V3 => { const a = (i / n) * Math.PI * 2, up = Math.sin(a + turn), k = 1 - taper * Math.max(0, up); return [Math.sin(a) * rx * k, y + tilt * up, Math.cos(a) * rz * k + z]; });
   // The tube's flat side has to face outward: flatten each section toward the axis of the body.
-  const t = tube(path, path.map(() => w), 6);
+  const t = finely('plain', () => tube(path, path.map(() => w), 6));
   const p: number[] = [];
   for (let i = 0; i < t.p.length; i += 3) {
     const k = Math.floor(i / 3 / 6), c = path[k]!, dx = t.p[i]! - c[0], dy = t.p[i + 1]! - c[1], dz = t.p[i + 2]! - c[2], l = Math.hypot(c[0], c[2] - z) || 1, nx = c[0] / l, nz = (c[2] - z) / l, out = dx * nx + dz * nz;
