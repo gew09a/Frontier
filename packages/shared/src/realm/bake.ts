@@ -1,6 +1,7 @@
 import type { RegionId } from '../continent/api.ts';
 import { contSites, theLand } from '../continent/index.ts';
 import type { ScatterKind, Structure, StructureKind } from '../frontier/layout.ts';
+import { SPOTS } from '../finds/spots.ts';
 import type { PersonId } from '../vale/people.ts';
 import { bookOf } from './books.ts';
 import { sizeOf } from './boxes.ts';
@@ -18,9 +19,9 @@ import type { Clearing, Place, RegionPlan } from './plan.ts';
  */
 
 /** One more whenever plan.ts, hubs.ts, camps.ts or ground.ts put things elsewhere than before. */
-const PLAN_VERSION = 14;
+const PLAN_VERSION = 15;
 /** The same for grow.ts, grounds.ts and remains.ts: it only counts where an author has said what the ground is made of. */
-const GROUNDS_VERSION = 17;
+const GROUNDS_VERSION = 18;
 
 export interface BakedPlan {
   region: RegionId; key: string;
@@ -92,6 +93,9 @@ function digest(text: string): string {
 const WORDS: ReadonlySet<string> = new Set(['tales', 'tasks', 'vendors', 'goods', 'spoils', 'abilities', 'enemies', 'title', 'blurb', 'lines', 'after', 'verb', 'doing']);
 const keys = new Map<RegionId, string>();
 let keysFor: unknown = null;
+/** Nothing is built beside a find, so a plan is out of date when one has moved: scripts/finds/lay.ts and this take turns until both agree. */
+let laid: string | null = null;
+const findsKey = (): string => (laid ??= digest(JSON.stringify(Object.values(SPOTS).map((l) => l!.flatMap((r) => (r[0] === 'heart' ? [] : [r[2], r[3]]))))));
 export function planKey(region: RegionId): string {
   if (keysFor !== landKey()) { keys.clear(); keysFor = landKey(); }
   const known = keys.get(region);
@@ -99,7 +103,7 @@ export function planKey(region: RegionId): string {
   // The land says itself which one it is. Asking it for heights would lay down half a country, only to find out that nothing has changed.
   const book = bookOf(region), land = theLand(), ground = land.hash ?? land.roads.map((r) => [r.points.length, r.points[0], r.points.at(-1)]);
   const levels = book && Object.values(book.enemies).map((e) => [e.id, e.level]);
-  const key = digest(JSON.stringify([PLAN_VERSION, contSites().filter((s) => s.region === region), ground, levels, book?.draft, ...(book && spreads(book) ? [GROUNDS_VERSION] : [])], (k, v: unknown) => (WORDS.has(k) ? undefined : v)));
+  const key = digest(JSON.stringify([PLAN_VERSION, findsKey(), contSites().filter((s) => s.region === region), ground, levels, book?.draft, ...(book && spreads(book) ? [GROUNDS_VERSION] : [])], (k, v: unknown) => (WORDS.has(k) ? undefined : v)));
   keys.set(region, key);
   return key;
 }

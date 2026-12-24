@@ -4,6 +4,7 @@ import type { GoodDef } from '../data/goods.ts';
 import type { Rarity } from '../data/items.ts';
 import type { ClassId, EnemyAbilityDef, School } from '../data/types.ts';
 import type { GroundWish } from './grounds.ts';
+import type { FigureDraft } from './figures.ts';
 import type { HeartName } from './hearts.ts';
 import type { RewardSlot } from './rewards.ts';
 
@@ -77,7 +78,7 @@ export interface AreaDraft {
   /** Trees and stones that make it look like nowhere else: a row along its tracks, and so many of a kind in loose groups, where that kind likes to stand. */
   growth?: { along?: ScatterKind; about?: readonly (readonly [kind: ScatterKind, n: number, want?: Want])[] };
   /** A picture cut into the turf of a hillside here, to be seen from far away (figures.ts). */
-  figure?: 'ewe';
+  figure?: FigureDraft;
 }
 export interface CampDraft {
   area: string;

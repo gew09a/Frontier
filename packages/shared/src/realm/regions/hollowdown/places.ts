@@ -36,9 +36,9 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['sheepfold*4', 'wall_run*4', 'burnt_farm', 'den', 'burnt_hamlet', 'tor', 'fields'],
   },
   white_ewe: {
-    name: 'The White Ewe', blurb: 'A sheep cut in the chalk, bigger than a church. Nobody will say who mows round her.', levels: [9, 10], at: by('hollowdown_landmark_1'), r: 170,
+    name: 'The White Ewe', blurb: 'A sheep cut in the chalk, bigger than a church. Nobody will say who mows round her.', levels: [9, 10], at: by('hollowdown_landmark_1', 'e', 170), r: 170,
     packs: [{ who: ['tor_ram'], share: 3 }, { who: ['tor_ram', 'tor_ram'], share: 1 }, { who: ['down_wolf', 'down_wolf'], share: 1 }], every: 44,
-    heart: 'offerings', figure: 'ewe',
+    heart: 'offerings', figure: { of: 'ewe', top: 'w', size: 1, drawn: 2.4 },
     growth: { about: [['menhir', 7, 'high'], ['hawthorn', 12, 'low']] },
     grounds: ['wall_run*2', 'stone_row', 'sheepfold', 'tor*2'],
   },

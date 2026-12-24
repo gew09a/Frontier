@@ -54,6 +54,8 @@ export interface Run {
   readonly part: Map<number, string>;
   /** The one spot that matters just now, for the arrow on the board. Left out: the middle of it all. */
   aim?: { x: number; z: number } | null;
+  /** When it ended in a way of its own: read instead of what the piece says otherwise. */
+  last?: string;
   /** Those who hold their breath, and will not afterwards. */
   readonly hushed: Set<EnemyEntity>;
 }
@@ -159,7 +161,7 @@ function pay(zone: Zone, s: Stage, run: Run, p: PlayerEntity, how: 'good' | 'bad
   const { piece } = run, again = knows(s, p, piece.id), k = again ? AGAIN : 1, { xp, coins, goods } = piece.pay(p, how), purse = Math.round(coins * k), things = again ? undefined : goods;
   let seen = s.seen.get(p.name); if (!seen) s.seen.set(p.name, seen = new Set());
   seen.add(piece.id);
-  p.outbox.push({ t: 'scene', tale: piece.id, title: piece.title, text: piece.end[how], end: how });
+  p.outbox.push({ t: 'scene', tale: piece.id, title: piece.title, text: run.last ?? piece.end[how], end: how });
   p.inv = changePurse(p.inv, purse, things);
   emitAt(zone, { e: 'loot', items: [], coins: purse, ...(things ? { goods: things } : {}), from: 'quest' }, p.move.x, p.move.z, p.id);
   sendInventory(p);

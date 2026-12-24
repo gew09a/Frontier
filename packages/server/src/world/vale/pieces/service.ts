@@ -1,7 +1,7 @@
 import { ENEMIES, VALE_PEOPLE } from '@frontier/shared';
 import { createEnemy, type NpcEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity, type Zone } from '../../../sim/zone.ts';
-import { calls, crewOf, extra, extrasOf, liesDown, next, says, type Piece, type Run } from '../pieces.ts';
+import { calls, crewOf, extra, extrasOf, liesDown, next, runningPieces, says, type Piece, type Run } from '../pieces.ts';
 
 /**
  * The evening service at the Barrowfield. The dead of the nearest rows get up and stand, each over his own stone, and
@@ -20,6 +20,9 @@ const order = (n: number): number => [4, 0, 7, 2, 5, 1, 6, 3, 8][n]!;
 const nameOf = (i: number): string => NAMES[i] ?? LAST;
 const dead = (zone: Zone, run: Run, i: number): NpcEntity | undefined => extrasOf(zone, run).find((e) => e.name === nameOf(i) && e.state !== 'dead');
 
+/** He has shut the book. */
+const EATING = 9;
+
 export const SERVICE: Piece = {
   id: 'piece:service', title: 'The Evening Service', at: { x: 211, z: -157 }, r: 36, hush: 46, everyMs: 12 * 60_000,
   meant: (p) => p.tales.done.includes('tale:barrows'),
@@ -28,7 +31,15 @@ export const SERVICE: Piece = {
     const age = zone.now - run.stepAt, n = Number(run.part.get(0) ?? 0);
     for (const e of extrasOf(zone, run, 'down')) if (zone.now > Number(run.part.get(-e.id) ?? Infinity)) { run.cast.delete(e.id); removeEntity(zone, e.id); }
     const lay = (e: NpcEntity): void => { liesDown(run, e); run.part.set(-e.id, String(zone.now + 4000)); };
+    // Somebody has banged on the pot, a stone's throw from here. Two calls at once is one too many, and he knows which of them he would follow.
+    if (run.step !== EATING && runningPieces(zone).some((r) => r.piece.id === 'piece:supper')) {
+      for (const e of extrasOf(zone, run)) if (e.state !== 'dead') lay(e);
+      calls(zone, 'cassian', 'Is that supper? Go on, then. I\'ll do the names at the table.');
+      run.aim = null; run.last = 'They have gone in to supper. The names can wait until the plates are down.';
+      next(zone, run, 'They can smell it'); run.step = EATING; return null;
+    }
     switch (run.step) {
+      case EATING: return age > 4500 ? 'good' : null;
       // One after the other, each over his own stone, looking at the fire.
       case 0: {
         const up = extrasOf(zone, run).length;
