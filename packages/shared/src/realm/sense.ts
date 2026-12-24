@@ -57,7 +57,7 @@ const BUMP_M = 0.22;
 /** And how much of that it bears: a fence follows a bank, a tent leans, a house has a footing, a statue stands or falls. */
 function mostUnder(s: Structure): number {
   if (LIES.test(s.kind)) return Infinity; const p = plateOf(s), long = Math.max(p.hx, p.hz) * 1.7;
-  if (ROWS.test(s.kind)) return 0.2 + long * 0.45; if (isHouse(s.kind)) return 2.6; if (CLOTH.test(s.kind)) return 0.3 + long * 0.2; if (FRAME.test(s.kind)) return 0.18 + long * 0.15; return isLevel(s.kind) ? 0.55 : 0.25 + long * 0.38;
+  if (ROWS.test(s.kind)) return 0.2 + long * 0.45; if (isHouse(s.kind)) return 2.6; if (CLOTH.test(s.kind)) return 0.3 + long * 0.2; if (FRAME.test(s.kind)) return 0.12 + long * 0.08; return isLevel(s.kind) ? 0.55 : 0.25 + long * 0.38;
 }
 /** Where the hill is too steep for it, a few paces aside; and where it is steep all round, nobody has put it up. */
 function flatter(s: Structure, ok: (x: number, z: number) => boolean): Structure[] {
