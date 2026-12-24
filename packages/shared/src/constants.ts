@@ -35,8 +35,6 @@ export const JUMP_SPEED = 11, JUMP_GRAVITY = 29, FALL_GRAVITY = 36;
 export const JUMP_EARLY = 8, JUMP_LATE = 6;
 /** Things up to this height are stepped onto in passing; in the air one still gets a foot onto what is this much too high. */
 export const STEP_UP = 0.45, STEP_AIR = 0.25;
-/** Enemies on foot reach nobody who stands higher above the ground than this. */
-export const REACH_UP = 1.6;
 export const GROUND_ACCEL = 85;
 export const GROUND_DECEL = 95;
 /** In the air one steers nearly as on the ground, and without a key held one flies on. */

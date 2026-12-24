@@ -134,7 +134,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
     prediction.step(dir.x, dir.z, facing, jump, up, fast);
     const moves = dir.x !== 0 || dir.z !== 0 || up !== 0 || !s.grounded || prediction.dashing;
     if (!moves) movingSeq = -1; else if (movingSeq < 0) movingSeq = prediction.seq;
-    if (!flying && s.vy > fall + KICK) bus.emit({ e: 'local:jump' });
+    if (!flying && s.vy > KICK && s.vy > fall + KICK) bus.emit({ e: 'local:jump' });
     else if (!grounded && s.grounded) bus.emit({ e: 'local:land', speed: Math.abs(fall) });
   };
 
