@@ -241,7 +241,7 @@ describe('over a real connection', () => {
       const before = new Set(b.entities.keys());
       b.send({ t: 'dev', cmd: { k: 'god', on: true } });
       b.send({ t: 'dev', cmd: { k: 'event', name } });
-      const body = { stampede: 'boar', stack: 'heath_fire', count: 'host_levy', lanterns: 'lake_lantern', service: 'skeleton', climb: 'guard', offduty: 'skeleton' }[name]!, come = (): number => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length;
+      const body = { stampede: 'boar', stack: 'heath_fire', count: 'host_levy', lanterns: 'lake_lantern', service: 'skeleton', supper: 'skeleton', climb: 'guard', offduty: 'skeleton' }[name]!, come = (): number => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length;
       await b.waitFor(`somebody of the ${name}`, () => come() >= (name === 'climb' ? 2 : 3), 25_000);
       expect(b.closed).toBeNull();
       await b.close();
