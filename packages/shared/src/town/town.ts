@@ -6,7 +6,7 @@ import type { CultureId } from '../settlements/cultures.ts';
 import { Ground, fence, furnish, green, halvesOf, overgrown } from './furnish.ts';
 import { ON_MARKET, setCamp, setMarket, type MarketSpots } from './market.ts';
 import { ELSEWHERE, HOMES, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
-import { Line, clash, cornersOf, evenly, far, from, mix, offPiece, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
+import { Line, clash, cornersOf, evenly, far, from, mix, offPiece, seenFrom, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
 import { REACH, halfAt, layWays, rooted, type Net } from './streets.ts';
 import { plant } from './trees.ts';
 import type { Door, Market, Placed, Plot, Steps, Street, Strip, Town, TownInput, TownLand } from './types.ts';
@@ -120,13 +120,13 @@ function named(g: Ground, wanted: readonly StructureKind[], missing: string[]): 
 
 /** Where a lane leaves a street somebody has built a room over it, from his house to the one across: it costs no ground, and the lane is dry there. */
 function arches(g: Ground, here: readonly Street[], o: TownInput): void {
-  const r = mulberry32(hashString(`${o.id}:arches`)), houses = g.structures.filter((s) => s.plot !== undefined).map((s) => ({ s, q: cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }) }));
+  const r = mulberry32(hashString(`${o.id}:arches`)), steps = [...g.doors.values()], houses = g.structures.filter((s) => s.plot !== undefined).map((s) => ({ s, q: cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }) }));
   for (const s of here) if (s.kind !== 'main') for (const end of [0, 1] as const) {
-    const roll = r(); if (s.out[end] || s.line.length < 14) continue; const tip = s.line.on(end ? s.line.length : 0), met = here.find((q) => q !== s && q.line.near(tip).d < 0.6); if (!met || roll > (met.kind === 'main' ? 0.85 : 0.4)) continue;
+    const roll = r(); if (s.out[end] || s.line.length < 14) continue; const tip = s.line.on(end ? s.line.length : 0), met = here.find((q) => q !== s && q.line.near(tip).d < 0.6); if (!met || roll > (met.kind === 'main' ? 0.94 : 0.55)) continue;
     // As far in as the first houses that stand to both sides of it.
-    for (let d = met.half + met.more + 1.9; d < met.half + 9; d += 0.8) {
-      const at = end ? s.line.length - d : d, c = s.line.on(at), w = s.line.dir(at, 3), half = Math.max(halfAt(s, at - 1.4), halfAt(s, at + 1.4)), yaw = Math.atan2(w.ux, w.uz), by = (k: number): boolean => houses.some((h) => [-0.9, 0.9].every((v) => within(h.q, c.x + w.uz * k * (half + 1) + w.ux * v, c.z - w.ux * k * (half + 1) + w.uz * v)));
-      if (!by(1) || !by(-1)) continue;
+    for (let d = met.half + met.more + 1.9; d < Math.min(met.half + 17, s.line.length * 0.6); d += 0.8) {
+      const at = end ? s.line.length - d : d, c = s.line.on(at), w = s.line.dir(at, 3), half = Math.max(halfAt(s, at - 1.4), halfAt(s, at + 1.4)), yaw = Math.atan2(w.ux, w.uz), by = (k: number): boolean => houses.some((h) => [-0.9, 0.9].every((v) => within(h.q, c.x + w.uz * k * (half + 1.3) + w.ux * v, c.z - w.ux * k * (half + 1.3) + w.uz * v)));
+      if (!by(1) || !by(-1) || steps.some((q) => { const [u, v] = seenFrom({ x: c.x, z: c.z, yaw }, q); return Math.abs(v) < 2.1 && Math.abs(u) < half + 1; })) continue;
       if (g.put('lane_arch', c.x, c.z, yaw, { s: (half + 0.08) / 1.9, seed: Math.floor(roll * 1e6), large: true, any: true })) break;
     }
   }
