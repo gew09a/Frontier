@@ -23,12 +23,22 @@ export function crag(v: number, l: Level): Prop {
   return [part(join(...list, ...rubble), { c: weather('#66686c', '#85868a', '#7d7d5c', 0.8), v: 0.09, top: 0.18, fade: [0, 1.4, 0.68], surf: 'stone' })];
 }
 
+/** What a field throws up: a block the frost has split, most of it still down there, and the pieces that came off it. */
+export function fieldstone(v: number, l: Level): Prop {
+  const r = mulberry32(8060 + v * 13), out: Poly[] = [], d = l ? 0 : 1;
+  if (v === 0) { out.push(slab(r, [0, 0.55, 0], [1.3, 1.0, 0.92], [0.16, 0.4, -0.34], d)); if (l < 2) out.push(slab(r, [1.0, 0.18, 0.62], [0.62, 0.42, 0.5], [-0.3, 1.3, 0.5], d)); }
+  else if (v === 1) out.push(slab(r, [-0.58, 0.72, 0.05], [0.56, 1.12, 0.98], [0.06, 0.16, 0.24], d), slab(r, [0.62, 0.42, -0.08], [0.5, 0.8, 0.86], [-0.05, -0.1, -0.42], d));
+  else { out.push(slab(r, [0, 0.22, 0], [1.35, 0.52, 1.05], [0.05, 0.7, 0.07], d)); out.push(slab(r, [-0.22, 0.86, 0.1], [0.92, 0.36, 0.76], [-0.12, 1.5, 0.16], d)); }
+  if (!l) for (let i = 0; i < 4; i++) { const z = 0.16 + r() * 0.24; out.push(slab(r, polar(r() * 6.28, 1.25 + r() * 0.55, z * 0.25), [z, z * 0.5, z * 0.8], [r() * 0.6, r() * 6, r() * 0.6], 0)); }
+  return [part(join(...out), { c: weather('#6d6a62', '#8f8b7f', '#6c7242', 0.8), v: 0.08, top: 0.18, fade: [0, 0.9, 0.62], surf: 'stone' })];
+}
+
 /** Granite pillows, stacked by nobody. */
 export function tor(v: number, l: Level): Prop {
   const r = mulberry32(8100 + v * 19), out: Poly[] = [], stacks = l === 2 ? 1 : 2 + (v === 1 ? 1 : 0);
   for (let k = 0; k < stacks; k++) {
     const p = k ? polar(k * 2.6 + v, 1.45) : [0, 0, 0] as V3, m = k ? 2 : l === 2 ? 2 : 4 - (v === 2 ? 1 : 0), fat = l === 2 ? 1.75 : 1; let y = -0.25;
-    for (let i = 0; i < m; i++) { const w = (k ? 1.2 : 2.15) * (1 - i * 0.2) * (0.85 + r() * 0.3), h = (k ? 0.62 : 0.76) * fat * (0.8 + r() * 0.4); out.push(xf(loft([{ y: 0, rx: w * 0.72, rz: w * 0.6, sq: 0.3 }, { y: h * 0.35, rx: w, rz: w * 0.84, sq: 0.34 }, { y: h * 1.1, rx: w * 1.02, rz: w * 0.86, sq: 0.34 }, { y: h * 1.6, rx: w * 0.8, rz: w * 0.66, sq: 0.25 }, { y: h * 1.76, rx: w * 0.4, rz: w * 0.34 }], { n: l === 2 ? 5 : l ? 7 : 14 }), { p: [p[0] + (r() - 0.5) * 0.9 * Math.min(1, i), y, p[2] + (r() - 0.5) * 0.9 * Math.min(1, i)], r: [(r() - 0.5) * 0.26, r() * 6, (r() - 0.5) * 0.26] })); y += h * 1.62; }
+    for (let i = 0; i < m; i++) { const w = (k ? 1.2 : 2.15) * (1 - i * 0.2) * (0.85 + r() * 0.3), h = (k ? 0.62 : 0.76) * fat * (0.8 + r() * 0.4); out.push(xf(loft([{ y: 0, rx: w * 0.72, rz: w * 0.6, sq: 0.3 }, { y: h * 0.35, rx: w, rz: w * 0.84, sq: 0.34 }, { y: h * 1.1, rx: w * 1.02, rz: w * 0.86, sq: 0.34 }, { y: h * 1.6, rx: w * 0.8, rz: w * 0.66, sq: 0.25 }, { y: h * 1.76, rx: w * 0.4, rz: w * 0.34 }], { n: l === 2 ? 6 : l ? 9 : 14 }), { p: [p[0] + (r() - 0.5) * 0.9 * Math.min(1, i), y, p[2] + (r() - 0.5) * 0.9 * Math.min(1, i)], r: [(r() - 0.5) * 0.26, r() * 6, (r() - 0.5) * 0.26] })); y += h * 1.62; }
   }
   if (!l) for (let i = 0; i < 4; i++) { const z = 0.3 + r() * 0.35; out.push(stone(r, polar(i * 1.7 + r(), 2.0 + r() * 0.5, z * 0.3), [z, z * 0.7, z * 0.9])); }
   return [part(join(...out), { c: weather('#7e7970', '#9c968a', '#8a8a56', 0.86), v: 0.08, top: 0.18, fade: [0, 1.6, 0.66], surf: 'stone' })];

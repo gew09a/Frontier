@@ -7,7 +7,7 @@ import { SHARE, SHARES, type ValeCover } from './land.ts';
  * space between the trunks, and give the moor and the meadows something that is neither tree nor grass.
  */
 export interface Bush { x: number; z: number; yaw: number; s: number; look: number }
-const MOST = 2100;
+const MOST = 1500;
 
 export function bushes(cover: ValeCover): Bush[] {
   const r = mulberry32(40419), out: Bush[] = [], share = new Float32Array(SHARES), cell = 6, taken = new Set<number>(), key = (x: number, z: number) => Math.floor((x - B.minX) / cell) * 1000 + Math.floor((z - B.minZ) / cell);

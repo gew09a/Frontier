@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AFFIX_LOOK } from '../materials/toon.ts';
+import { AFFIX_LOOK, FOE } from '../materials/toon.ts';
 import type { Doing, MobAffix } from '@frontier/shared';
 import { ENEMIES, hashString, PLAYER_RADIUS, type EnemyId, type School } from '@frontier/shared';
 import type { AnchorName, CharacterAction, CharacterDesc, CharacterView } from '../../contracts.ts';
@@ -98,9 +98,10 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   mesh.boundingSphere = bounds; ink.boundingSphere = bounds;
 
   const anim = createAnimator(rig, inst, def.anim, scale, seed);
-  const fx = inst.fx, rim = tone(def.rim), rimBase = def.rimStrength ?? 0.7;
+  // Whoever can be fought says so to the shaders: see FOE in toon.ts.
+  const fx = inst.fx, rim = tone(def.rim), rimBase = def.rimStrength ?? 0.7, foe = desc.kind === 'enemy' ? FOE : 0;
   // Shader state layout: see toon.ts.
-  fx[4] = rim.r; fx[5] = rim.g; fx[6] = rim.b; fx[7] = rimBase; fx[13] = 1;
+  fx[4] = rim.r; fx[5] = rim.g; fx[6] = rim.b; fx[7] = rimBase + foe; fx[13] = 1;
   let gone = 0, flash = 0, highlight = 0, highlightTarget = 0, casting = false, glowShown = false, disposed = false;
 
   let reach: Pick<CharacterDefinition, 'muzzle' | 'castMuzzle' | 'glows'> = def;
@@ -211,7 +212,8 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       if (viewFocus.on && !desc.close) {
         // Past ~35 m the ink line is thinner than a pixel, and the sun's shadow map ends at 20 m. What a body stands on may have been moved instead.
         const at = object.parent?.position, d = Math.sqrt((object.position.x + (at?.x ?? 0) - viewFocus.x) ** 2 + (object.position.z + (at?.z ?? 0) - viewFocus.z) ** 2) - def.height * scale;
-        ink.visible = d < (ink.visible ? 36 : 33) && mesh.visible;
+        // An enemy keeps its line much longer: in front of bright grass it is what one sees of him.
+        ink.visible = d < (foe ? 58 : 33) + (ink.visible ? 3 : 0) && mesh.visible;
         mesh.castShadow = d < 26;
         if (clothes) { const g = d < (mesh.geometry === clothes.near ? FINE_M + 2 : FINE_M) ? clothes.near : clothes.far; if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
       }
@@ -223,7 +225,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
         carry.scale.setScalar(Math.max(0.0001, carryOn ? carryT * (1 + 0.5 * Math.sin(carryT * Math.PI) * (1 - carryT)) : carryT));
       }
       const lvl = anim.castLevel, dead = anim.deadLevel;
-      fx[3] = 0.5 + lvl; fx[7] = rimBase * (1 - dead * 0.6); fx[12] = flash;
+      fx[3] = 0.5 + lvl; fx[7] = rimBase * (1 - dead * 0.6) + (dead > 0.5 ? 0 : foe); fx[12] = flash;
       // Embers flare while winding up and die with their owner.
       fx[13] = (1 + lvl * 0.9) * (def.burns ? 1 : 1 - dead * 0.8); fx[14] = highlight * (1 - dead);
       if (affix) {
@@ -236,7 +238,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
         else if (affix === 'burning') { fuse = dead > 0 ? fuse + dt : 0; k = (clock * 0.45 + fuse * fuse * 2.2 + seed * 0.13) % 1; fx[13] = fuse > FUSE_S ? 0.12 : 1 + lvl * 0.9 + fuse * 0.5; }
         else if (affix === 'frenzied') k = rouse * (0.72 + 0.28 * Math.sin(clock * 11));
         fx[15] = AFFIX_LOOK[affix] + k * 0.9;
-        fx[7] = (affix === 'frenzied' ? 0.95 + 2.1 * k : 1.25) * (1 - dead * 0.6);
+        fx[7] = (affix === 'frenzied' ? 0.95 + 2.1 * k : 1.25) * (1 - dead * 0.6) + (dead > 0.5 ? 0 : foe);
       }
       const g = glowShown ? Math.max(0.0001, lvl * (casting ? 1 : 0.9)) : 0.0001;
       for (let i = 0; i < glows.length; i++) glows[i]!.scale.setScalar(g);

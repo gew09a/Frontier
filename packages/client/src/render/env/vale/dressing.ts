@@ -1,14 +1,60 @@
+import { VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
 import type { KitId } from '../kit/structures.ts';
+import { SHARE, SHARES, type ValeCover } from './land.ts';
 
 /**
- * What the shared layout does not know about, because nobody can bump into it: the graves the town
- * has dug this winter, outside the north gate where everyone walks past them. Only flat, harmless
- * things belong here; whatever could stop an arrow or a foot has to be a structure.
+ * What the shared layout does not know about, because nobody can bump into it: fresh graves, nails in doors, a white hand
+ * on a wall, and what lies about on the ground. Only flat, harmless things belong here; whatever could stop an arrow or
+ * a foot has to be a structure.
  */
-export interface Dressing { kind: KitId; x: number; z: number; yaw: number; s: number }
-export const DRESSING: readonly Dressing[] = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({
-  // Two rows of four, laid by tired people: nothing is quite in line.
-  kind: 'fresh_grave' as const, x: -14 - (i % 4) * 1.9 + Math.sin(i * 7.3) * 0.18, z: 56 - Math.floor(i / 4) * 3.3 + Math.cos(i * 5.1) * 0.2, yaw: 0.12 + Math.sin(i * 3.7) * 0.12, s: 0.92 + (i % 3) * 0.07,
-}));
+export interface Dressing { kind: KitId; x: number; z: number; yaw: number; s: number; /** Which of its looks. Left out: one after the other. */ look?: number }
+const graves = (x: number, z: number, n: number, yaw: number): Dressing[] => Array.from({ length: n }, (_, i) => ({ kind: 'fresh_grave' as const, x: x - (i % 4) * 1.9 * Math.cos(yaw) + Math.sin(i * 7.3) * 0.18, z: z - Math.floor(i / 4) * 3.3 + (i % 4) * 1.9 * Math.sin(yaw) + Math.cos(i * 5.1) * 0.2, yaw: yaw + Math.sin(i * 3.7) * 0.12, s: 0.92 + (i % 3) * 0.07 }));
+/** Flat against the front of the building that stands nearest to a point: `across` metres to the right of its middle, `out` before it. */
+function on(kind: KitId, x: number, z: number, across: number, look: number, s = 1): Dressing {
+  const st = VALE_STRUCTURES.filter((q) => ['cottage', 'storehouse', 'windmill', 'longhouse', 'chapel', 'barn', 'warehouse'].includes(q.kind)).reduce((a, q) => (Math.hypot(q.x - x, q.z - z) < Math.hypot(a.x - x, a.z - z) ? q : a)), f = FOOTPRINTS[st.kind], out = (f.k === 'box' ? f.hz : f.k === 'circle' ? f.r * 0.98 : 1) * st.s + 0.06, c = Math.cos(st.yaw), n = Math.sin(st.yaw);
+  // A cottage has its door left or right of the middle, by the look it has.
+  const to = st.kind === 'cottage' && across === 0 ? (st.seed % 3 === 1 ? 1.4 : -1.3) : across;
+  return { kind, x: st.x + c * to + n * out, z: st.z - n * to + c * out, yaw: st.yaw, s, look };
+}
+export const DRESSING: readonly Dressing[] = [
+  // Two rows of four outside the north gate, laid by tired people: nothing is quite in line. And there are others.
+  ...graves(-14, 56, 8, 0.12), ...graves(-124, 134, 3, 0.7), ...graves(151, 34, 2, 0.1), ...graves(56, -76, 5, 0.2), ...graves(-140, 97, 3, 0.5),
+  // Nailed up: one in every place where people still live. The hand is on the mill, where all of them have to go.
+  on('boarded', -121, 141, 0, 0), on('boarded', 164, 10, 0, 1), on('boarded', -161, 44, 0, 0), on('boarded', 78, 129, 0, 1), on('hand_mark', -112, 178, 1.9, 2), on('hand_mark', -112.8, 128.4, 1.9, 0), on('hand_mark', 149, 62, 2.6, 2), on('hand_mark', -166, 94, 2.4, 1),
+  // Northwatch keeps the shields of those who held the wall, in the order in which they did not.
+  ...([[2, -79.6], [-4, -79.8], [-15, -82], [21, -79.6], [-24, -90], [32, -84]] as const).map(([x, z], i) => hung('shields', x, z, i % 3)), on('shields', -16, -95, 2.6, 1),
+  // Beside the drowned spire, where its church is.
+  { kind: 'drowned_nave', x: 224, z: 20, yaw: 0.38, s: 1.25, look: 0 },
+];
+/** Hung on the inside of a wall: the piece nearest to a point, on the side of that point. */
+function hung(kind: KitId, x: number, z: number, look: number, s = 1): Dressing {
+  const st = VALE_STRUCTURES.filter((q) => q.kind === 'palisade').reduce((a, q) => (Math.hypot(q.x - x, q.z - z) < Math.hypot(a.x - x, a.z - z) ? q : a)), n = Math.sin(st.yaw), c = Math.cos(st.yaw), side = (x - st.x) * n + (z - st.z) * c > 0 ? 1 : -1;
+  return { kind, x: st.x + n * 0.42 * side, z: st.z + c * 0.42 * side, yaw: st.yaw + (side > 0 ? 0 : Math.PI), s, look };
+}
 /** Where the crows wait. */
 export const CROWS = { x: -16.8, z: 53.6 } as const;
+
+type Heap = readonly (readonly [KitId, number])[];
+/** What lies about, by country, as odds that add up to one. */
+const HEAPS: Readonly<Record<'forest' | 'pine' | 'heath' | 'web' | 'grave' | 'blight' | 'stone' | 'shore' | 'meadow', Heap>> = {
+  forest: [['fernclump', 0.36], ['mossstones', 0.2], ['twigs', 0.14], ['mushrooms', 0.12], ['hazel', 0.1], ['berrybush', 0.08]], pine: [['fernclump', 0.22], ['mossstones', 0.26], ['twigs', 0.24], ['mushrooms', 0.1], ['berrybush', 0.18]],
+  heath: [['heatherbush', 0.4], ['gorse', 0.22], ['stones', 0.26], ['thornbush', 0.08], ['twigs', 0.04]], web: [['gloomshrooms', 0.2], ['bones', 0.16], ['twigs', 0.26], ['blightbush', 0.16], ['blackstones', 0.22]], grave: [['stones', 0.34], ['thornbush', 0.26], ['twigs', 0.2], ['bones', 0.14], ['skull', 0.06]],
+  blight: [['blightbush', 0.28], ['blackstones', 0.34], ['bones', 0.14], ['thornbush', 0.24]], stone: [['stones', 0.8], ['twigs', 0.2]], shore: [['driftwood', 0.3], ['shells', 0.14], ['stones', 0.36], ['papyrus', 0.2]], meadow: [['stones', 0.26], ['hazel', 0.2], ['gorse', 0.14], ['berrybush', 0.16], ['fernclump', 0.12], ['twigs', 0.12]],
+};
+/** Paces from one thing to the next: no stretch of ground is only ground for longer than that. */
+const PACE = 9.5;
+export function litter(cover: ValeCover): Dressing[] {
+  const r = mulberry32(60607), out: Dressing[] = [], share = new Float32Array(SHARES), taken = new Set<number>(), key = (x: number, z: number): number => Math.floor((x - B.minX) / 4) * 1000 + Math.floor((z - B.minZ) / 4);
+  for (const t of valeScatter()) taken.add(key(t.x, t.z));
+  const solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind]; return { x: s.x, z: s.z, r: (f.k === 'circle' ? f.r : f.k === 'none' ? 1.5 : Math.hypot(f.hx, f.hz)) * s.s + 1 }; });
+  for (let z = B.minZ + 6; z < B.maxZ - 6; z += PACE) for (let x0 = B.minX + 6; x0 < B.maxX - 6; x0 += PACE) {
+    const x = x0 + (r() - 0.5) * PACE * 0.9, zz = z + (r() - 0.5) * PACE * 0.9, roll = r(), size = r(), yaw = r() * 6.283, skip = r(); let pick = r();
+    cover.shares(x, zz, share); const g = (k: keyof typeof SHARE): number => share[SHARE[k]]!;
+    if (skip < 0.22 || g('farm') > 0.4 || valeRoadDistance(x, zz) < 1.4 || townDistance(x, zz) < 4 || valeSlope(x, zz) > 0.9 || lakeAt(x, zz) < 1 || (quarryDistance(x, zz) < 12 && roll < 0.5) || taken.has(key(x, zz)) || solid.some((s) => Math.abs(s.x - x) < s.r && Math.abs(s.z - zz) < s.r)) continue;
+    const land = (['web', 'blight', 'grave', 'stone', 'shore', 'forest', 'pine', 'heath'] as const).reduce<keyof typeof HEAPS>((a, k) => (g(k) > (a === 'meadow' ? 0.34 : g(a as 'web')) ? k : a), 'meadow'), heap = HEAPS[land];
+    let kind = heap[0]![0]; for (const [k, odds] of heap) { if (pick < odds) { kind = k; break; } pick -= odds; }
+    out.push({ kind, x, z: zz, yaw, s: 0.75 + size * 0.7, look: Math.floor(roll * 97) });
+  }
+  return out;
+}
+export const LITTER_KINDS: readonly KitId[] = [...new Set(Object.values(HEAPS).flatMap((h) => h.map(([k]) => k)))];

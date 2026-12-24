@@ -69,6 +69,19 @@ export function gableRoof(r: RoofSpec, d: Detail): Prop {
   const spans = d ? 1 : 6, rail = (h: number, make: (len: number) => Poly): Poly => ridge(join(...Array.from({ length: spans }, (_, k) => xf(make((x1 * 2) / spans), { p: [-x1 + ((k + 0.5) * 2 * x1) / spans, h, 0] }))));
   if (thatch) out.push(part(rail(top - 0.12, (len) => xf(loft([{ y: -len / 2, rx: 0.19, rz: 0.26 }, { y: len / 2, rx: 0.19, rz: 0.26 }], { n: 7 }), { r: [0, 0, Math.PI / 2] })), { c: THATCH_DARK, v: 0.08, surf: 'thatch' }));
   else out.push(part(rail(top - 0.05, (len) => block(len, 0.16, 0.3)), { c: '#3f3a36', v: 0.05, top: 0.15, surf: 'slate' }));
+  // Boards up both gables, paler than the roof and darker than the wall, so that a roof ends somewhere. Country carpenters let them cross over the ridge.
+  const boards: Poly[] = [], cross = r.kind === 'slate' ? 0 : 0.34 / D, tails: Poly[] = [];
+  for (const e of [-1, 1]) for (const s of [-1, 1]) {
+    const [z0, y0] = at(-0.02), [z1, y1] = at(1 + cross), a = e * (x1 + (s > 0 ? 0 : 0.045)), b = a + e * 0.1;
+    boards.push(extrude([[s * z0, y0 - 0.12], [s * z0, y0 + th + 0.13], [s * z1, y1 + th + 0.13], [s * z1, y1 - 0.02]], Math.min(a, b), Math.max(a, b)));
+  }
+  out.push(part(sag(join(...boards)), { c: thatch ? '#7d6748' : '#8a7354', v: 0.08, top: 0.16, surf: d ? undefined : 'timber' }));
+  // The ends of the rafters look out under the eaves.
+  if (!d) {
+    const count = Math.max(3, Math.round((x1 * 2) / 0.95)), [z0, y0] = at(0);
+    for (const s of [-1, 1]) for (let k = 0; k < count; k++) tails.push(xf(block(0.12, 0.13, 0.62), { r: [s * Math.atan(slope), 0, 0], p: [-x1 + ((k + 0.5) * 2 * x1) / count, y0 - 0.02 + 0.2 * slope, s * (z0 - 0.2)] }));
+    out.push(part(sag(join(...tails)), { c: '#5a4632', v: 0.08 }));
+  }
   return out;
 }
 

@@ -31,6 +31,12 @@ export const VALE_SCENES: Record<string, Scene> = {
   vfirst: { freeze: 6500, run(f) { f.player(as('warrior'), 1); f.vale(TOWN.x, TOWN.z + 17.5, { coins: 10 }); f.state.self.res = 0; const s = serveVale(f); for (const id of ['alda', 'pip', 'hobb', 'wren', 'quillon', 'nell', 'borin', 'greta', 'posy'] as const) s.put(id); } },
   vfound: { freeze: 2500, run(f, at) { f.player(as('warrior'), 2); f.vale(AREAS.southwood.x - 20, AREAS.southwood.z - 34, { seen: ['larkwell', 'goldmeadow'] }); f.state.area = null; serveVale(f).log([['wolves', 'active', 3]], ['welcome']); at(900, () => { f.state.area = 'southwood'; f.bus.emit({ e: 'discovered', area: 'southwood' }); f.bus.emit({ e: 'xp', amt: 60, reason: 'discovery' }); }); } },
   vsign: { freeze: 3200, run(f) { f.player(as('warrior'), 3); const a = AREAS[(q.get('area') as AreaId | null) ?? 'barrowfield']; f.vale(a.x, a.z, { seen: [...AREA_IDS] }); serveVale(f); } },
+  /** Something is going on: ?text=...&done=5&of=12, and with &end=good how it came out. */
+  vevent: { freeze: 1500, run(f, at) {
+    f.player(as('warrior'), lvl(3)); const a = AREAS.goldmeadow; f.vale(a.x + 3, a.z + 8, { coins: 40 }); const s = serveVale(f); s.put('odo'); s.put('marta'); s.log([['sacks', 'active', 2], ['assessor', 'active', 0]], ['welcome', 'lesson', 'farm', 'boars', 'seed']);
+    const show = (end: boolean): void => { const text = q.get('text') ?? 'One blow turns a boar round', title = 'Out of Sowhollow', id = 'piece:stampede'; f.state.scenes = end ? new Map() : new Map([[id, { text, at: null, event: { title, done: Number(q.get('done') ?? 5), of: Number(q.get('of') ?? 12) } }]]); f.bus.emit({ e: 'local:scene', tale: id, text: end ? 'The wheat is still standing.' : text, ...(end ? { end: { title, how: 'good' as const } } : {}) }); };
+    at(100, () => show(false)); if (q.get('end')) at(700, () => show(true));
+  } },
   /** A tale's page: ?tale=king&state=ready */
   vtale: { freeze: 700, run(f, at, open) {
     const id = `tale:${q.get('tale') ?? 'king'}`, d = TALES[id]!, st = q.get('state') ?? 'available';

@@ -20,7 +20,7 @@ export interface Land {
   /** Cells per triangle pair, and up to which distance from the player. Nearest first, the last one reaches everywhere. */
   readonly lods: readonly (readonly [step: number, within: number])[];
   /** GLSL of the zone's own: `soil` changes `col` before roads are laid over it, `dirt` the colour of trodden earth, `crag` that of bare `rock`. `bed`: how large its stones are, and how much wider than high. */
-  readonly paint?: { key: string; soil: string; dirt: string; crag?: string; bed?: readonly [tile: number, flat: number]; /** 0 as wet as the frontier, 1 no puddle anywhere. */ dry?: number };
+  readonly paint?: { key: string; soil: string; dirt: string; crag?: string; bed?: readonly [tile: number, flat: number]; /** 0 as wet as the frontier, 1 no puddle anywhere. */ dry?: number; /** How much of the pictures' own light and dark shows close by, 0..1. */ bite?: number; /** How little bare earth stands out from what grows round it, 0..1. */ kind?: number; /** Shade laid down beforehand, in the blue of one of the zone's own maps, and how much of it to show. */ dim?: { map: string; much: { value: number } }; /** How much lamps do for the ground round them. */ lamps?: { value: number } };
 }
 
 /**
@@ -49,7 +49,7 @@ const FRAG = /* glsl */`
   // Every border wanders a little: nobody ever laid one with a ruler.
   vec4 m = maskAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 2.2 );
   Surf turf = surfFlat( SURF_TURF, wp, 1.0 ), soil = surfFlat( SURF_EARTH, wp, 1.2 ), s;
-  vec3 col = diffuseColor.rgb * ( 0.72 + 0.56 * wide ), mud = mix( vec3( 0.108, 0.082, 0.060 ), col * 0.62, 0.45 );
+  vec3 col = diffuseColor.rgb * ( 0.72 + 0.56 * wide ), mud = mix( vec3( 0.108, 0.082, 0.060 ), col * 0.62, 0.45 ) ; mud = mix( mud, col * vec3( 0.86, 0.80, 0.74 ), KIND );
   float gloss = 0.08, bare = smoothstep( 0.86, 1.22, n + wide * 0.75 );
   bare = surfEdge( turf, soil, bare, 0.16 ); s = surfOver( turf, soil, smoothstep( 0.86, 1.22, n + wide * 0.75 ), 0.16 );
   col = mix( col, mud, bare ); gloss = mix( gloss, 0.45, bare );
@@ -109,10 +109,11 @@ const FRAG = /* glsl */`
     col = mix( col, mix( rock, col, dye ), k ); s = surfOver( s, crag, steep, 0.2 ); gloss = mix( gloss, 0.4, k );
   }
   // Lamps, candles and fires: vGround.z says how near the closest one is.
-  col += col * vec3( 2.6, 1.15, 0.24 ) * vGround.z * vGround.z * 1.5;
+  col += col * vec3( 2.6, 1.15, 0.24 ) * vGround.z * vGround.z * LAMPS;
+  // LAMPWARM
   // Pictures blur into their average far away; the bumps would only shimmer.
   float near_ = 1.0 - smoothstep( 40.0, 110.0, dist );
-  diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint * s.open, 0.45 + 0.55 * near_ );
+  diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint * s.open, ( 0.45 + 0.55 * near_ ) * BITE );
   sPos = vWorld; sSlope = s.slope * near_; sGloss = gloss;
 }
 `;
@@ -121,11 +122,13 @@ export function createGroundMaterial(g: Pick<GroundData, 'uniforms'>, paint?: La
   return createWorldMaterial({
     key: paint ? `ground-${paint.key}` : 'ground',
     patch: (s) => {
+      if (paint?.dim) { s.uniforms.uDimMap = (g.uniforms as unknown as Record<string, THREE.IUniform>)[paint.dim.map]!; s.uniforms.uDim = paint.dim.much; }
       s.uniforms.uMask = g.uniforms.uMask; s.uniforms.uRect = g.uniforms.uRect;
       // aFx.y carries ash here, not sway: read it, then blank the wind code's input.
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', 'attribute vec3 aGround;\nvarying vec3 vWorld;\nvarying vec3 vUp;\nvarying float vAsh;\nvarying vec3 vGround;\nconst vec3 aFx = vec3( 0.0 );').replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = position; vUp = normal; vAsh = aGround.x; vGround = aGround;');
-      const frag = FRAG.replace('WETNESS', (1 - (paint?.dry ?? 0)).toFixed(2)).replace('// SOIL', paint?.soil ?? '').replace('// DIRT', paint?.dirt ?? '').replace('// CRAG', paint?.crag ?? '').replace('CRAG_AS', `vec3( 1.0, ${(paint?.bed?.[1] ?? 1).toFixed(2)}, 1.0 )`).replace('CRAG_TILE', (paint?.bed?.[0] ?? 1.6).toFixed(2));
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\nvoid main() {`).replace('#include <color_fragment>', frag);
+      if (paint?.lamps) s.uniforms.uLampK = paint.lamps;
+      const frag = FRAG.replace('// LAMPWARM', paint?.lamps ? 'col.gb *= 1.0 - vec2( 0.10, 0.80 ) * clamp( vGround.z * uLampK * 0.55, 0.0, 1.0 );' : '').replace('LAMPS', paint?.lamps ? 'uLampK' : '1.5').replace('KIND', (paint?.kind ?? 0).toFixed(2)).replace('BITE', (paint?.bite ?? 1).toFixed(2)).replace('WETNESS', (1 - (paint?.dry ?? 0)).toFixed(2)).replace('// SOIL', paint?.soil ?? '').replace('// DIRT', paint?.dirt ?? '').replace('// CRAG', paint?.crag ?? '').replace('CRAG_AS', `vec3( 1.0, ${(paint?.bed?.[1] ?? 1).toFixed(2)}, 1.0 )`).replace('CRAG_TILE', (paint?.bed?.[0] ?? 1.6).toFixed(2));
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_PARS}\n${paint?.dim ? 'uniform sampler2D uDimMap;\nuniform float uDim;' : ''}${paint?.lamps ? '\nuniform float uLampK;' : ''}\nvoid main() {`).replace('#include <color_fragment>', paint?.dim ? frag.replace('  sPos = vWorld;', '  if ( uDim > 0.0 ) diffuseColor.rgb *= 1.0 - uDim * texture2D( uDimMap, ( wp - uRect.xy ) / uRect.zw ).b * vec3( 1.0, 0.92, 0.78 );\n  sPos = vWorld;') : frag);
     },
   });
 }

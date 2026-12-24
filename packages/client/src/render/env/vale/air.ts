@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { AREAS, LAKE, VALE_BOUNDS as B, VALE_STRUCTURES, WATER_Y, lakeAt, mulberry32, valeHeight, type Rng, type StructureKind } from '@frontier/shared';
 import { worldUniforms } from '../../materials/index.ts';
+import { HOST_LIT } from '../kit/host/lit.ts';
 import { SUN_DIR } from '../lights.ts';
+import { hours } from './mood.ts';
 import { SHARE, SHARES, type ValeCover } from './land.ts';
 
 /**
@@ -67,7 +69,7 @@ void main() {
 const MIST_VERT = /* glsl */`
 attribute vec3 aAt; // x, z of the bank, size
 attribute float aSeed;
-uniform float uTime;
+uniform float uTime, uLake;
 varying vec2 vP;
 varying float vA;
 varying float vSeed;
@@ -79,7 +81,7 @@ void main() {
   mv.xy += vec2( position.x * aAt.z, ( position.y + 0.55 ) * aAt.z * 0.2 );
   gl_Position = projectionMatrix * mv;
   float d = -mv.z;
-  vA = smoothstep( 5.0, 17.0, d ) * ( 1.0 - smoothstep( 90.0, 190.0, d ) );
+  vA = smoothstep( 5.0, 17.0, d ) * ( 1.0 - smoothstep( 90.0, 190.0, d ) ) * ( instanceY < 0.01 ? uLake : 1.0 );
   vSeed = aSeed;
 }`;
 const MIST_FRAG = /* glsl */`
@@ -101,15 +103,15 @@ void main() {
 }`;
 
 const LAMP_VERT = /* glsl */`
-attribute vec4 aLamp; // size, flicker phase, warm 1 .. cold 0, strength
-uniform float uTime, uLamps;
+attribute vec4 aLamp; // size, flicker phase (10 more: seen from anywhere), warm 1 .. cold 0, strength
+uniform float uTime, uLamps, uFar;
 varying vec4 vGlow;
 void main() {
   vec4 mv = viewMatrix * vec4( position, 1.0 );
   gl_Position = projectionMatrix * mv;
-  float d = -mv.z, flick = 0.9 + 0.1 * sin( uTime * 7.0 + aLamp.y * 30.0 ) * sin( uTime * 4.3 + aLamp.y * 11.0 );
+  float d = -mv.z, all = step( 10.0, aLamp.y ), far = max( uFar, all * 1.6 ), flick = 0.9 + 0.1 * sin( uTime * 7.0 + aLamp.y * 30.0 ) * sin( uTime * 4.3 + aLamp.y * 11.0 );
   gl_PointSize = clamp( aLamp.x * flick * projectionMatrix[1][1] * 420.0 / max( 0.5, d ), 1.0, 220.0 );
-  vGlow = vec4( mix( vec3( 0.42, 0.55, 1.0 ), vec3( 1.0, 0.60, 0.20 ), aLamp.z ), aLamp.w * uLamps * smoothstep( 1.5, 6.0, d ) * ( 1.0 - smoothstep( 90.0, 170.0, d ) ) );
+  vGlow = vec4( mix( vec3( 0.42, 0.55, 1.0 ), vec3( 1.0, 0.60, 0.20 ), aLamp.z ), aLamp.w * uLamps * smoothstep( 1.5, 6.0, d ) * ( 1.0 - smoothstep( 90.0 + 160.0 * far, 170.0 + 330.0 * far, d ) ) );
 }`;
 const LAMP_FRAG = /* glsl */`
 varying vec4 vGlow;
@@ -127,7 +129,7 @@ const SHAFT_VERT = /* glsl */`
 attribute vec4 aAt; // where it meets the ground, and how long it is
 attribute vec3 aLook; // width, phase, strength
 uniform vec3 uSunDir;
-uniform float uTime;
+uniform float uTime, uBeams;
 varying vec2 vP;
 varying float vA;
 void main() {
@@ -136,7 +138,7 @@ void main() {
   vec4 mv = viewMatrix * vec4( foot + side * position.x * aLook.x, 1.0 );
   gl_Position = projectionMatrix * mv;
   float d = distance( cameraPosition.xz, aAt.xz );
-  vA = aLook.z * smoothstep( 5.0, 16.0, d ) * ( 1.0 - smoothstep( 62.0, 105.0, d ) ) * ( 0.72 + 0.28 * sin( uTime * 0.23 + aLook.y * 6.283 ) );
+  vA = aLook.z * uBeams * smoothstep( 5.0, 16.0, d ) * ( 1.0 - smoothstep( 62.0, 105.0, d ) ) * ( 0.72 + 0.28 * sin( uTime * 0.23 + aLook.y * 6.283 ) );
 }`;
 const SHAFT_FRAG = /* glsl */`
 uniform vec3 uTint;
@@ -168,10 +170,17 @@ function sunbeams(cover: ValeCover): THREE.InstancedBufferGeometry {
   return g;
 }
 
-export interface Air { readonly object: THREE.Group; /** Call every frame. */ update(x: number, z: number, lamps: number, tint: THREE.Color): void; dispose(): void }
+export interface Air { readonly object: THREE.Group; /** Call every frame. */ update(x: number, z: number, lamps: number, tint: THREE.Color, night: number): void; dispose(): void }
 
 /** Where on a structure the light sits, and how big its bloom is. */
+/** Lights one steers by, day and night, from any distance: where, how high over the ground, how big, warm or cold. */
+const BEACONS: readonly (readonly [x: number, z: number, up: number, size: number, warm: number])[] = [
+  [265.4, 115, 11.6, 5, 1], [-1, -88, 15.4, 7, 1], [28.8, -78, 9.4, 2.6, 1],
+  // In the highest window of Thornkeep. Nobody up there needs it to see by.
+  [-14.6, -269.4, 24, 6.5, 0], [106, -194, 15, 4, 1],
+];
 const LIT: Readonly<Partial<Record<StructureKind, { at: readonly [number, number, number]; size: number; warm: number; k: number }>>> = {
+  ...HOST_LIT,
   lamp_post: { at: [0, 2.95, 0], size: 0.85, warm: 1, k: 0.8 }, candle_cluster: { at: [0, 0.75, 0], size: 1.25, warm: 1, k: 1 }, campfire: { at: [0, 0.7, 0], size: 1.15, warm: 1, k: 0.9 }, ember_brazier: { at: [0, 1.7, 0], size: 1.1, warm: 1, k: 0.9 },
   mage_tower: { at: [0.35, 10.4, 3.2], size: 2.1, warm: 0, k: 0.9 }, waystone: { at: [0, 2.4, 0], size: 1.2, warm: 0, k: 0.45 }, mine_entrance: { at: [2.1, 3.0, 1.2], size: 0.7, warm: 1, k: 1 }, burrow_hut: { at: [0, 0.9, 1.5], size: 0.9, warm: 1, k: 0.8 },
   crypt: { at: [0, 1.4, 3.5], size: 1.0, warm: 0, k: 0.7 }, throne_ruin: { at: [0, 3.9, 0.4], size: 1.6, warm: 0, k: 0.8 },
@@ -191,14 +200,14 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
 
   // Mist: banks laid out once, over the water and among the graves.
   const banks: number[] = [], seeds: number[] = [], heights: number[] = [], r = mulberry32(97);
-  for (let i = 0; i < 400 && seeds.length < 34; i++) { const x = LAKE.x + (r() - 0.5) * 100, z = LAKE.z + (r() - 0.5) * 120; if (lakeAt(x, z) > 0.95) continue; banks.push(x, z, 13 + r() * 12); heights.push(WATER_Y); seeds.push(r()); }
+  for (let i = 0; i < 400 && seeds.length < 34; i++) { const x = LAKE.x + (r() - 0.5) * 100, z = LAKE.z + (r() - 0.5) * 120; if (lakeAt(x, z) > 0.82) continue; banks.push(x, z, 13 + r() * 12); heights.push(WATER_Y); seeds.push(r()); }
   for (let i = 0; i < 30; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * AREAS.barrowfield.r, x = AREAS.barrowfield.x + Math.sin(a) * d, z = AREAS.barrowfield.z + Math.cos(a) * d; banks.push(x, z, 10 + r() * 10); heights.push(valeHeight(x, z) - 0.2); seeds.push(r()); }
   const mg = new THREE.InstancedBufferGeometry();
   mg.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); mg.setIndex([0, 1, 2, 0, 2, 3]);
   mg.setAttribute('aAt', new THREE.InstancedBufferAttribute(new Float32Array(banks), 3)); mg.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(seeds), 1)); mg.setAttribute('instanceY', new THREE.InstancedBufferAttribute(new Float32Array(heights), 1));
   mg.instanceCount = seeds.length;
-  const tint = { value: new THREE.Color() };
-  const mist = new THREE.Mesh(mg, new THREE.ShaderMaterial({ name: 'vale-mist', vertexShader: `attribute float instanceY;\n${MIST_VERT}`, fragmentShader: MIST_FRAG, transparent: true, depthWrite: false, uniforms: { uTime: worldUniforms.uTime, uTint: tint } }));
+  const tint = { value: new THREE.Color() }, lakeU = { value: 1 };
+  const mist = new THREE.Mesh(mg, new THREE.ShaderMaterial({ name: 'vale-mist', vertexShader: `attribute float instanceY;\n${MIST_VERT}`, fragmentShader: MIST_FRAG, transparent: true, depthWrite: false, uniforms: { uTime: worldUniforms.uTime, uTint: tint, uLake: lakeU } }));
 
   const lp: number[] = [], ld: number[] = [];
   for (const s of VALE_STRUCTURES) {
@@ -208,25 +217,28 @@ export function createAir(cover: ValeCover, rnd: Rng): Air {
     lp.push(s.x + l.at[0] * c + l.at[2] * n, valeHeight(s.x, s.z) + l.at[1], s.z - l.at[0] * n + l.at[2] * c);
     ld.push(l.size, (s.seed % 100) / 100, l.warm, l.k);
   }
-  const lg = new THREE.BufferGeometry(), lampU = { value: 0 };
+  for (const [x, z, up, size, warm] of BEACONS) { lp.push(x, valeHeight(x, z) + up, z); ld.push(size, 10 + ((x * 0.37) % 1 + 1) % 1, warm, 1.3); }
+  const lg = new THREE.BufferGeometry(), lampU = { value: 0 }, farU = { value: 0 };
   lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('aLamp', new THREE.Float32BufferAttribute(ld, 4));
-  const lamps = new THREE.Points(lg, new THREE.ShaderMaterial({ name: 'vale-lamps', vertexShader: LAMP_VERT, fragmentShader: LAMP_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uLamps: lampU } }));
+  const lamps = new THREE.Points(lg, new THREE.ShaderMaterial({ name: 'vale-lamps', vertexShader: LAMP_VERT, fragmentShader: LAMP_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uLamps: lampU, uFar: farU } }));
 
-  const beam = { value: new THREE.Color('#ffe9a8') };
-  const beams = new THREE.Mesh(sunbeams(cover), new THREE.ShaderMaterial({ name: 'vale-beams', vertexShader: SHAFT_VERT, fragmentShader: SHAFT_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uSunDir: { value: SUN_DIR }, uTint: beam } }));
+  const beam = { value: new THREE.Color('#ffe9a8') }, beamU = { value: 1 };
+  const beams = new THREE.Mesh(sunbeams(cover), new THREE.ShaderMaterial({ name: 'vale-beams', vertexShader: SHAFT_VERT, fragmentShader: SHAFT_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: worldUniforms.uTime, uBeams: beamU, uSunDir: { value: SUN_DIR }, uTint: beam } }));
 
   for (const [i, m] of [mist, lamps, motes, beams].entries()) { m.frustumCulled = false; m.renderOrder = 9 + i; m.matrixAutoUpdate = false; object.add(m); }
   mist.renderOrder = 8;
   return {
     object,
-    update(x, z, k, fog) {
+    update(x, z, k, fog, night) {
       cover.shares(x, z, here);
       focus.value.set(x, Math.max(WATER_Y, valeHeight(x, z)), z);
       // Shares of the motes. They add up to less than one; the rest is pollen.
-      mix.value.set(here[SHARE.forest]! * 0.22, here[SHARE.web]! * 0.34, here[SHARE.blight]! * 0.6, here[SHARE.stone]! * 0.5);
-      lampU.value = k;
+      mix.value.set(Math.min(0.5, here[SHARE.forest]! * (0.1 + 0.4 * night) + 0.22 * night * (1 - here[SHARE.blight]! - here[SHARE.web]!)), here[SHARE.web]! * 0.34, here[SHARE.blight]! * 0.6, here[SHARE.stone]! * 0.5);
+      lampU.value = k; farU.value = night; beamU.value = 1 - 0.85 * night;
       const lake = (x - LAKE.x) ** 2 + (z - LAKE.z) ** 2 < 190 ** 2, graves = (x - AREAS.barrowfield.x) ** 2 + (z - AREAS.barrowfield.z) ** 2 < 200 ** 2;
       mist.visible = lake || graves;
+      // The lake smokes in the evening, at night and in the first hour. At noon it is water.
+      lakeU.value = 0.16 + 0.84 * Math.max(night, hours.gold);
       tint.value.copy(fog).lerp(WHITE, 0.12);
     },
     dispose() { for (const m of [mist, lamps, motes, beams]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } },

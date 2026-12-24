@@ -18,8 +18,9 @@ const BODY = /* glsl */`
   vec3 n = normalize( normalMatrix * ( skinMatrix * vec4( aSmooth, 0.0 ) ).xyz );
   float depth = max( -mvPosition.z, 0.1 );
   float perScreen = depth / projectionMatrix[1][1];
-  float fade = mix( 1.0, 0.45, smoothstep( 12.0, 45.0, depth ) );
-  float w = min( perScreen * 0.0052 * fade, 0.045 ) * ( 1.0 + hl * 0.9 ) * aFx.z;
+  // Whoever can be fought (FOE in toon.ts) keeps a line one can see from far off; everybody else's grows thin.
+  float foe = step( 5.0, st[1].w ), fade = mix( 1.0, mix( 0.45, 0.8, foe ), smoothstep( 12.0, 45.0, depth ) );
+  float w = min( perScreen * 0.0052 * fade, 0.045 + foe * 0.0020 * max( 0.0, depth - 12.0 ) ) * ( 1.0 + hl * 0.9 ) * aFx.z;
   mvPosition.xyz += n * w;
   // Nudge the hull away from the eye: keeps ink on the silhouette and out of shallow creases.
   mvPosition.z -= w * 0.9;

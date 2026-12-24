@@ -73,7 +73,7 @@ function enemyDied(zone: Zone, e: EnemyEntity): void {
 /** Player pressed "respawn": back at the nearest safe waystone, whole, briefly untouchable. Nothing is lost. */
 export function respawn(zone: Zone, p: PlayerEntity): void {
   if (p.state !== 'dead') return;
-  const at = respawnPoint(zone, p.move.x, p.move.z, p.id % 8, p.ways, homeOf(zone, p));
+  const at = respawnPoint(zone, p.move.x, p.move.z, p.id % 8, p.ways, homeOf(zone, p), p.level);
   p.state = 'idle';
   p.hp = p.stats.maxHp;
   p.target = null;

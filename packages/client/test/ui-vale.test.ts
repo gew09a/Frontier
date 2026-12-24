@@ -129,9 +129,9 @@ describe('tales in the log', () => {
     expect(taleTask(wire('orders', 'ready', [4]), tale('orders'), 'mage')).toBe(`Return to ${PEOPLE.hobb.name}`);
   });
   it('counts, and leaves out the count of one', () => {
-    expect(countText(openLine(wire('boars', 'active', [3]), tale('boars')))).toBe('3/8');
+    expect(countText(openLine(wire('boglings', 'active', [3]), tale('boglings')))).toBe('3/8');
     expect(countText(goalLines(tale('greymaw'))[0]!)).toBe('');
-    expect(goalLines(tale('boars'), [11])[0]).toMatchObject({ have: 8, done: true });
+    expect(goalLines(tale('boglings'), [11])[0]).toMatchObject({ have: 8, done: true });
   });
   it('knows whom and what it still needs', () => {
     expect([...wantedBy(wire('boglings', 'active', [2]), tale('boglings')).foes]).toEqual(['bogling', 'bogling_caller']);
@@ -148,7 +148,7 @@ describe('tales in the log', () => {
   it('turns changes of the log into news, once each', () => {
     const a = log([wire('boars', 'active', [2]), wire('welcome', 'ready')]);
     expect(taleNews(a, a)).toEqual([]);
-    expect(taleNews(a, log([wire('boars', 'active', [3]), wire('welcome', 'ready')]))).toMatchObject([{ t: 'progress', line: { have: 3, of: 8 } }]);
+    expect(taleNews(a, log([wire('boars', 'active', [3]), wire('welcome', 'ready')]))).toMatchObject([{ t: 'progress', line: { have: 3, of: goalLines(tale('boars'))[0]!.of } }]);
     expect(taleNews(a, log([wire('boars', 'ready', [8]), wire('welcome', 'ready')])).map((n) => n.t)).toEqual(['ready']);
     expect(taleNews(a, log([wire('boars', 'active', [2])], ['welcome'])).map((n) => n.t)).toEqual(['done']);
     // Given up: gone, but not done. Nobody says well done.

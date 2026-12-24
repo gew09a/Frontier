@@ -1,4 +1,4 @@
-import { BRIARVALE, ENEMIES, RARE_TRACES, SKY_DAY_MS, beyondBeginners, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns } from '@frontier/shared';
+import { BRIARVALE, ENEMIES, RARE_TRACES, SKY_DAY_MS, VALE_HAS_NIGHT, beyondBeginners, isValeRare, lakeAt, pastimesOf, resolveCollisions, valeSlope, valeSpawns } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { begin } from '../src/sim/ai/hunt.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
@@ -13,7 +13,8 @@ const step = (n: number): void => { for (let i = 0; i < n; i++) tickWorld(world,
 const calm = (m: number): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state === 'idle' && Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) < m);
 /** Nobody notices them, so nobody stops what he is doing. */
 const unseen = (): void => { p.god = true; p.mods = { ...p.mods, taken: 0 }; };
-beforeAll(() => { world = createWorld([BRIARVALE], 3, 0, { start: 'briarvale' }); zone = [...world.zones.values()][0]!; p = spawnPlayer(zone, 'Una', 'ranger'); });
+// Always noon: at night they are at home.
+beforeAll(() => { wallClock.now = () => 0.5 * SKY_DAY_MS; world = createWorld([BRIARVALE], 3, 0, { start: 'briarvale' }); zone = [...world.zones.values()][0]!; p = spawnPlayer(zone, 'Una', 'ranger'); });
 
 describe('what they do while nobody disturbs them', () => {
   it('is something for four out of five of them, everywhere in the vale', () => {
@@ -48,10 +49,11 @@ describe('what they do while nobody disturbs them', () => {
       if (!prey) continue;
       began++;
       const hunters = [...zone.enemies.values()].filter((e) => e.ai.state === 'hunt' && Math.hypot(e.move.x - prey.move.x, e.move.z - prey.move.z) < 45), from = { ...prey.move };
-      step(230);
+      // Remembered while it happens: who has eaten may be after the next one by the time anybody asks.
+      let fed = false; for (let i = 0; i < 230; i++) { step(1); fed ||= hunters.some((e) => e.ai.doing === 'feed'); }
       const now = prey.state as string;
       if (now !== 'dead') expect(Math.hypot(prey.move.x - from.x, prey.move.z - from.z)).toBeGreaterThan(4);
-      if (now === 'dead') { caught++; expect(hunters.some((e) => e.ai.doing === 'feed')).toBe(true); } else away++;
+      if (now === 'dead') { caught++; expect(fed).toBe(true); } else away++;
       // Afterwards everybody goes back to what he was about, until the next one, which may be soon.
       let over = false;
       for (let i = 0; i < 200 && !over; i++) { step(1); over = [prey, ...hunters].every((e) => (e.state as string) !== 'idle' || (e.ai.state !== 'hunt' && e.ai.state !== 'flee') || Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) > 45); }
@@ -103,6 +105,8 @@ describe('after dark', () => {
   const at = (share: number): number => share * SKY_DAY_MS;
   it('people go home, animals sleep, and somebody walks the roads; in the morning it is as it was', () => {
     const z = zone.vale!.day, walkers = (): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.def.id === 'late_walker' && e.ai.doing !== 'buried');
+    // Not before the light does it too: until then it is always day.
+    wallClock.hasNight = false; wallClock.now = () => at(0.95); step(200); expect(walkers()).toEqual([]); wallClock.hasNight = true;
     wallClock.now = () => at(0.5); teleportPlayer(zone, p, 4, 116); unseen(); step(200);
     expect(walkers()).toEqual([]); expect(z.walkers.filter((w) => w.inside).length).toBe(0);
     wallClock.now = () => at(0.95); step(2400);
@@ -112,6 +116,6 @@ describe('after dark', () => {
     const animals = calm(50).filter((e) => e.def.id === 'boar'); expect(animals.filter((e) => e.ai.doing === 'sleep').length).toBeGreaterThan(animals.length * 0.3);
     wallClock.now = () => at(0.3); teleportPlayer(zone, p, 4, 116); unseen(); step(900);
     expect(walkers()).toEqual([]); expect(z.walkers.filter((w) => w.inside).length).toBeLessThan(5);
-    wallClock.now = () => Date.now();
+    wallClock.now = () => Date.now(); wallClock.hasNight = VALE_HAS_NIGHT;
   }, 60_000);
 });
