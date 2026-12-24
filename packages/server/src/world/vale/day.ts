@@ -110,7 +110,8 @@ function walk(zone: Zone, day: ValeDay, w: Walker, wallMs: number): void {
     const p = w.kind === 'child' || w.kind === 'dog' ? null : whoIsBy(zone, e, 2.6);
     if (p) { turn(e, Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z), 0.12); e.doing = null; w.until = Math.max(w.until, zone.now + 1200); } else if (w.at && zone.now >= w.met) { turn(e, w.at.yaw, 0.12); settled(w, w.inside); }
     if (zone.now < w.until || w.inside) return;
-    choose(zone, day, w, wallMs); w.best = Infinity; w.bestAt = zone.now; e.doing = null;
+    // Before choosing: the dog may choose to lie down right here.
+    e.doing = null; choose(zone, day, w, wallMs); w.best = Infinity; w.bestAt = zone.now;
     if (!w.to) return;
   }
   if (e.doing) e.doing = null;
