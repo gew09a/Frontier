@@ -23,6 +23,9 @@ type Told = Pick<RegionPlan, 'region' | 'book' | 'places' | 'structures' | 'peop
 /** Half a cart track, and half a path between two farms: grass grows at its edges, and hedges may come nearer. */
 const LANE_HALF_M = 2.1, PATH_HALF_M = 1.5, AROUND_M = 120;
 
+/** Two, three, four, five, six and eight go into it, so everything keeps the look it had; and it takes a tenth of a plan less to write down than a number out of a billion. */
+const LOOKS = 240;
+
 /** `others`: what stands there besides and is not the country's own: holds, finds, the large things of places. */
 export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: Structure[]; own: Structure[]; others: Structure[]; /** Where each of the country's own stood before, and where it stands now, if anywhere. */ went: { from: Structure; to: Structure | null }[] } {
   const { region, places, lanes } = o, all = asTheyWillStand(o as RegionPlan), ofTown = new Set([...places.values()].flatMap((p) => p.hub?.structures ?? [])), town = all.filter((s) => ofTown.has(s)), own = all.filter((s) => !ofTown.has(s));
@@ -44,7 +47,7 @@ export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: S
   const left = new Set(laid.map((s) => (s as Structure & { no: number }).no)), exact = (v: number): number => Math.round(v * 20) / 20, went: { from: Structure; to: Structure | null }[] = [];
   own.forEach((from, i) => { if (!left.has(i)) went.push({ from, to: null }); });
   // Half a decimetre is exact enough for what has stepped aside, and shorter to write down.
-  return { town, others, went, own: laid.map((q) => { const { no, ...s } = q as Structure & { no: number }, from = own[no]!; if (s.x === from.x && s.z === from.z) return s; const to = { ...s, x: exact(s.x), z: exact(s.z), yaw: Math.round(s.yaw * 100) / 100 }; went.push({ from, to }); return to; }) };
+  return { town, others, went, own: laid.map((q) => { const { no, seed, ...o } = q as Structure & { no: number }, s: Structure = { ...o, seed: seed % LOOKS }, from = own[no]!; if (s.x === from.x && s.z === from.z) return s; const to = { ...s, x: exact(s.x), z: exact(s.z), yaw: Math.round(s.yaw * 100) / 100 }; went.push({ from, to }); return to; }) };
 }
 
 // ── Slopes ──────────────────────────────────────────────────────────────────────
