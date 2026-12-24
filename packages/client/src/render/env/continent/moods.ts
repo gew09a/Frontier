@@ -96,7 +96,7 @@ export const PLACE_MOODS: Readonly<Record<string, Mood>> = {
   'sallowfen:keeping': fen({ haze: '#d0c094', mid: '#b8bea0', high: '#6e929a', sun: '#ffd88c', sky: '#ccc8a4', cover: 0.46, sunI: 3.8, sight: 1700, mist: 500, keep: 0.92, tint: '#f4ead0', motes: 1, beams: 0.5, wind: 0.1 }),
   'sallowfen:the_bar': fen({ haze: '#d6e0de', mid: '#a8c8d4', high: '#5a94b8', cloud: '#fdfaf0', sun: '#fff4d8', sky: '#c0d8e2', cover: 0.3, sunI: 3.9, sight: 5200, mist: 2400, keep: 0.94, tint: '#f6f4ea', motes: 0, wind: 1.6 }),
   'sallowfen:hundred_mouths': fen({ haze: '#a8b2ac', mid: '#94a6aa', high: '#4e6c7c', cloud: '#d2d2c6', under: '#6c7678', cover: 0.8, sunI: 3.2, sight: 1700, mist: 480, keep: 0.76, tint: '#dfe3dc', motes: 0, wind: 1.4 }),
-  'sallowfen:swallow': fen({ haze: '#7e9490', mid: '#708a90', high: '#39555f', cloud: '#b4bcb0', under: '#4f5f62', sun: '#e6e8c8', sky: '#8eaaa6', cover: 0.86, sunI: 2.9, hemiI: 2.6, sight: 1000, mist: 170, mistTop: 12, keep: 0.68, tint: '#d2ddd6', motes: 0.2, dusk: 0.24, wind: 0.8 }),
+  'sallowfen:swallow': fen({ haze: '#7e9490', mid: '#708a90', high: '#39555f', cloud: '#b4bcb0', under: '#4f5f62', sun: '#e6e8c8', sky: '#8eaaa6', cover: 0.72, sunI: 3.3, hemiI: 2.6, sight: 1300, mist: 170, mistTop: 12, keep: 0.68, tint: '#d2ddd6', motes: 0.2, dusk: 0.1, wind: 0.8 }),
 };
 /** Countries whose places have their own. */
 const LIT_APART: ReadonlySet<string> = new Set(Object.keys(PLACE_MOODS).map((id) => id.slice(0, id.indexOf(':'))));
