@@ -107,7 +107,8 @@ describe('cut loose', () => {
     const g = ready('tale:nets', 5);
     expect(isThereFor(g.p, PEOPLE.boot)).toBe(true); expect(isThereFor(g.p, PEOPLE.boots)).toBe(false);
     expect(g.fulfil('tale:nets', way)).toBeNull();
-    // Let go, he is off to the lake at once, for everybody to see; and not in the net any more.
+    // Taken along, he has his say first: whoever is gone has nobody's window open. Let go, he is off to the lake at once, for everybody to see.
+    if (mark === 'sack') { expect(g.last('talk')!.text).toContain('moves the boot round'); expect(isThereFor(g.p, PEOPLE.boot), 'while one reads it').toBe(true); g.run(8000); }
     expect(isThereFor(g.p, PEOPLE.boot)).toBe(false);
     if (mark === 'loose') { const e = [...g.zone.npcs.values()].find((x) => x.wire?.d === 'bogling_boots' && !x.person); expect(e, 'he runs').toBeDefined(); }
     g.meet('hesk'); g.handIn('tale:nets'); expect(hasMark(g.p, `tale:nets#${mark}`)).toBe(true);

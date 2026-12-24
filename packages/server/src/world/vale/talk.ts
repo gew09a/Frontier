@@ -14,7 +14,7 @@ import { callAfter } from './calls.ts';
 import { runningPieces, startPiece } from './pieces.ts';
 import { SUPPER } from './pieces/supper.ts';
 import { doForty } from './forty.ts';
-import { abandonTale, acceptTale, advance, answersTo, creditTalk, findTale, finishTale, hasMark, isThereFor, openGoals, sayTo, taleForThing, talesAt } from './tales.ts';
+import { abandonTale, acceptTale, advance, answersTo, creditTalk, findTale, finishTale, hasHisSay, hasMark, isThereFor, openGoals, sayTo, taleForThing, talesAt } from './tales.ts';
 import { closeShop, openShop } from './trade.ts';
 
 /** Talking to somebody with a name, asking them for something, and working on things that tales need. */
@@ -36,6 +36,7 @@ function smallTalk(p: PlayerEntity, d: PersonDef, now: number): string {
 export function answer(zone: Zone, p: PlayerEntity, npc: number, tale: string, goal: number): void {
   const e = personInReach(zone, p, npc), says = e?.person && p.state !== 'dead' ? sayTo(p, e.person.id, tale, goal) : null;
   if (!e || says === null) return refuse(p, 'They have already gone on to something else.');
+  if (says && !isThereFor(p, e.person!)) hasHisSay(p, e.person!.id, says, zone.now);
   // Whoever has just been asked along does not want to be asked twice.
   if (!p.self.combat && openGoals(p, 'escort').some((o) => o.goal.who === e.person!.id)) beginEscort(zone, p, e.person!.id, true);
   talkTo(zone, p, e, says || undefined);

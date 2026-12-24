@@ -16,7 +16,7 @@ import { runPieces } from './pieces.ts';
 import { runPip } from './pip.ts';
 import { runNight, wallClock } from './night.ts';
 import { leaveTraces } from './rare.ts';
-import { creditPlaces } from './tales.ts';
+import { creditPlaces, endSay } from './tales.ts';
 
 /** Fills Briarvale with people and things, and keeps it going. */
 export interface ValeLife { guards: readonly NpcEntity[]; things: readonly NpcEntity[]; /** Where one gets wet feet. */ wet(x: number, z: number): boolean; /** No water within a stone's throw. */ dry(x: number, z: number): boolean; day: ValeDay }
@@ -53,7 +53,7 @@ export function runVale(zone: Zone): void {
   for (const t of vale.things) if (t.state === 'dead' && zone.now >= t.backAt) t.state = 'idle';
   if (zone.tick % 40 === 13) leaveTraces(zone);
   if (zone.tick % 40 === 27) runNight(zone);
-  if (zone.tick % 10 === 0) for (const p of zone.players.values()) { discover(zone, p); lookInside(zone, p); if (p.state !== 'dead') creditPlaces(p); }
+  if (zone.tick % 10 === 0) for (const p of zone.players.values()) { endSay(p, zone.now); discover(zone, p); lookInside(zone, p); if (p.state !== 'dead') creditPlaces(p); }
   runScenes(zone);
   runForty(zone);
   runLeavers(zone);

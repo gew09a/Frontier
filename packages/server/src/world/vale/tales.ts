@@ -91,6 +91,11 @@ export function sayTo(p: PlayerEntity, who: PersonId, id: string, i: number): st
   advance(p, id, i);
   return said.goal.says ?? '';
 }
+/** Whoever is sent off by what one tells him has his say before he goes: a conversation ends when there is nobody left to have it with. */
+const saying = new WeakMap<PlayerEntity, { who: PersonId; until: number }>();
+export function hasHisSay(p: PlayerEntity, who: PersonId, text: string, now: number): void { saying.set(p, { who, until: now + 2500 + text.split(/\s+/).length * 330 }); }
+/** Zone system. */
+export function endSay(p: PlayerEntity, now: number): void { if ((saying.get(p)?.until ?? Infinity) <= now) saying.delete(p); }
 
 /** Zone system, a few times a second: whoever stands where a quest wanted them has been there. */
 export function creditPlaces(p: PlayerEntity): void {
@@ -146,7 +151,7 @@ function isSettled(p: PlayerEntity, mark: string): boolean {
   return t !== undefined && mine !== undefined && isTaleReady(t, mine.parts) && marksIn(t, mine.parts).includes(m);
 }
 /** Somebody who is only there for whom they concern (`PersonDef.seen`). Goes by what is settled, not by what has just been said; and nobody goes before one has handed it in, unless he went with somebody. */
-export const isThereFor = (p: PlayerEntity, d: PersonDef): boolean => !d.seen || (d.seen.by?.some((m) => isSettled(p, m)) ?? true) && !(d.seen.not?.some((m) => (d.seen!.atOnce ? isSettled(p, m) : p.tales.done.includes(m))) ?? false);
+export const isThereFor = (p: PlayerEntity, d: PersonDef): boolean => !d.seen || saying.get(p)?.who === d.id || (d.seen.by?.some((m) => isSettled(p, m)) ?? true) && !(d.seen.not?.some((m) => (d.seen!.atOnce ? isSettled(p, m) : p.tales.done.includes(m))) ?? false);
 
 /** Those with a name of their own whom each has slain since he came in. */
 const slain = new WeakMap<PlayerEntity, Set<EnemyId>>();
