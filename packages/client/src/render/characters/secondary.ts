@@ -117,6 +117,15 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
         b.quaternion.copy(q.invert()).multiply(qs.setFromEuler(E.set(a[o]!, 0, a[o + 2]!)));
         break;
       }
+      case 'puff': {
+        a[o] = a[o]! + dt;
+        const t = (a[o]! - dr.at) / dr.secs, k = THREE.MathUtils.clamp(t, 0, 1);
+        // Quick out of the fire, then slower and slower, leaning with what wind there is.
+        const up = 1 - (1 - k) ** 1.6;
+        b.scale.setScalar(Math.max(0.0001, t <= 0 || t >= 1 ? 0 : dr.size * Math.min(1, k * 9) * (0.5 + k * 1.1) * Math.min(1, (1 - k) * 5)));
+        b.position.set(px + k * k * 3.4, py + up * dr.h, pz + k * k * 1.6);
+        break;
+      }
       case 'topple': case 'fire': case 'smoke': case 'gone': case 'left': {
         // Seconds since death; someone who arrives later sees the end of it, not a replay.
         a[o] = i.dead <= 0 ? 0 : a[o] === 0 && i.dead > 0.99 ? 99 : a[o]! + dt;

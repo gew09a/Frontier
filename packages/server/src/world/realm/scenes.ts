@@ -1,3 +1,4 @@
+import { letsGo } from './leavers.ts';
 import { ENEMIES, PEOPLE, PLACES, TALES, addThreat, planOf, regionOf, lengthOf, resolveCollisions, type EnemyId, type PersonId, type TaleDef, type TaleGoal } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { createEnemy, createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
@@ -166,6 +167,8 @@ function succeed(zone: Zone, s: Scene): boolean {
   for (const p of near(zone, s, HOLD_M * 1.4)) advance(p, s.tale.id, s.i);
   // Whoever has just fallen beside it has done their part as well.
   for (const id of s.crew) { const p = zone.players.get(id); if (p?.state === 'dead' && Math.hypot(p.move.x - s.at.x, p.move.z - s.at.z) < HOLD_M) advance(p, s.tale.id, s.i); }
+  // What was in the net is out of it, and does not wait to be thanked.
+  if (s.goal.t === 'defend' && s.goal.thing === 'heavy_net') letsGo(zone, 'bogling_boots', '', PEOPLE.boot, { x: PEOPLE.boot.x - 9, z: PEOPLE.boot.z - 16 }, 'Hrrp!', 5200, 4.6);
   s.goneAt = zone.now + (s.walker ? 7000 : 0);
   return false;
 }

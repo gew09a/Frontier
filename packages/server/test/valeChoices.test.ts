@@ -51,7 +51,7 @@ describe('carts stop here', () => {
     const e = g.meet('dog');
     expect(g.last('talk')!.answers?.map((a) => a.say)).toEqual([t.goals[home]!, t.goals[home + 1]!].map((x) => (x.t === 'talk' ? x.say : '')));
     g.say({ t: 'answer', npc: e.id, tale: t.id, goal: home });
-    expect(g.last('talk')!.text).toContain('She gets up'); expect(answersTo(g.p, 'dog')).toEqual([]);
+    expect(g.last('talk')!.text).toContain('round the stones'); expect(answersTo(g.p, 'dog')).toEqual([]);
     expect(g.zone.realm!.scenes).toHaveLength(1);
     // She is there for whoever she walks with, and not in two places.
     expect(isThereFor(g.p, PEOPLE.dog), 'on the way').toBe(true); expect(isThereFor(g.p, PEOPLE.nine), 'not there yet').toBe(false);
@@ -62,11 +62,13 @@ describe('carts stop here', () => {
 });
 
 describe('red sashes', () => {
-  it.each([['tale:sashes', 'shirt', 'in'], ['tale:sashes', 'shirt', 'out'], ['tale:bones', 'cook', 'ladle']] as const)('%s: the %s does not vanish at the word "%s", only when it is seen through', (id, who, mark) => {
+  it.each([['tale:sashes', 'shirt', 'in'], ['tale:sashes', 'shirt', 'out'], ['tale:bones', 'cook', 'ladle'], ['tale:signal', 'nat', 'forty'], ['tale:signal', 'nat', 'out'], ['tale:orders', 'wilf', 'bag']] as const)('%s: the %s does not vanish at the word "%s", nor at the last blow, only when it is handed in', (id, who, mark) => {
     const g = ready(id, 8), x = TALES[id]!, k = x.goals.findIndex((o) => o.mark === mark), said = x.goals.map((o, i) => (i === k ? 1 : (o.stage ?? 0) < (x.goals[k]!.stage ?? 0) ? ('count' in o ? o.count : 1) : 0));
     g.p.tales = { ...g.p.tales, active: [{ id, parts: said }] };
     expect(hasMark(g.p, `${id}#${mark}`)).toBe(true); expect(isThereFor(g.p, PEOPLE[who])).toBe(true);
     g.p.tales = { ...g.p.tales, active: [{ id, parts: x.goals.map((o, i) => (said[i]! > 0 ? said[i]! : 'given' in o && o.given === mark ? ('count' in o ? o.count : 1) : 0)) }] };
+    expect(isThereFor(g.p, PEOPLE[who]), 'he is there for what he does').toBe(true);
+    g.p.tales = { active: [], done: [...g.p.tales.done, id, `${id}#${mark}`] };
     expect(isThereFor(g.p, PEOPLE[who])).toBe(false);
   });
   it('those who are shown the shirt get up and walk home, and leave behind what they had', () => {
@@ -105,6 +107,9 @@ describe('cut loose', () => {
     const g = ready('tale:nets', 5);
     expect(isThereFor(g.p, PEOPLE.boot)).toBe(true); expect(isThereFor(g.p, PEOPLE.boots)).toBe(false);
     expect(g.fulfil('tale:nets', way)).toBeNull();
+    // Let go, he is off to the lake at once, for everybody to see; and not in the net any more.
+    expect(isThereFor(g.p, PEOPLE.boot)).toBe(false);
+    if (mark === 'loose') { const e = [...g.zone.npcs.values()].find((x) => x.wire?.d === 'bogling_boots' && !x.person); expect(e, 'he runs').toBeDefined(); }
     g.meet('hesk'); g.handIn('tale:nets'); expect(hasMark(g.p, `tale:nets#${mark}`)).toBe(true);
     expect(isThereFor(g.p, PEOPLE.boots)).toBe(mark === 'loose'); expect(isThereFor(g.p, PEOPLE.boot)).toBe(false);
   }, 120_000);
@@ -118,7 +123,7 @@ describe('one puff for a man', () => {
     // It has begun with the last armful. Nobody dies of it.
     const xp = g.p.self.xp, level = g.p.level, lay = new Set([...g.zone.enemies.values()].filter((e) => e.state === 'dead').map((e) => e.id)); let most = 0, fell = 0;
     for (let k = 0; k < 40; k++) { g.run(250); most = Math.max(most, running(g).length); fell += [...g.zone.enemies.values()].filter((e) => e.state === 'dead' && !lay.has(e.id)).length; }
-    expect(most, 'they run').toBeGreaterThan(4); expect(fell).toBe(0); expect(round(g)).toBeLessThan(before / 2);
+    expect(most, 'they run').toBeGreaterThan(4); expect(isThereFor(g.p, PEOPLE.nat), 'he is there for his own show').toBe(true); expect(fell).toBe(0); expect(round(g)).toBeLessThan(before / 2);
     expect(g.p.level).toBe(level); expect(g.p.self.xp).toBe(xp);
     g.run(12_000); expect(running(g)).toEqual([]);
     g.go(PEOPLE.vane.x + 1, PEOPLE.vane.z); g.run(110_000); expect(round(g), 'and are sent back up').toBeGreaterThan(before * 0.7);

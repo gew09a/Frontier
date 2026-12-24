@@ -206,6 +206,14 @@ const G = 1.5, GOOSE: RigSpec = {
   ...HEN, ...Object.fromEntries((['hipY', 'hipW', 'thigh', 'shin', 'ankle', 'toe', 'heel', 'spineY', 'chestY', 'neckY', 'neckZ', 'shoulderX', 'shoulderY', 'upperArm', 'foreArm'] as const).map((k) => [k, (HEN[k] as number) * G])),
   extras: (HEN.extras ?? []).filter((e) => e.name !== 'comb').map((e): ExtraBone => ({ ...e, pos: e.name === 'jaw' ? [0, 1.46, 0.5] : [e.pos[0] * G, e.pos[1] * G, e.pos[2] * G] })),
 };
+/** Forty, in a row, round as plates. The last one is his own idea. */
+const PUFFS = 40, PUFF_EVERY = 0.13;
+export const fortyPuffs: CharacterDefinition = {
+  ...still(Array.from({ length: PUFFS }, (_, i) => bone(`puff${i}`, [0, 1.5, 0], { k: 'puff', at: 0.5 + i * PUFF_EVERY + (i === PUFFS - 1 ? 0.5 : 0), secs: 9, h: 34, size: i === PUFFS - 1 ? 2.3 : 1 }))), height: 30, radius: 0.5, rim: '#fff4e2', rimStrength: 0.5,
+  build(b) {
+    for (let i = 0; i < PUFFS; i++) b.part(`puff${i}`, rock(mulberry32(300 + (i % 5)), 0.62, { detail: 1, cuts: 0, rough: 0.09, squash: [1.12, 0.66, 1.12] }), { c: (f) => (f.ny > 0.2 ? '#f3ede2' : '#cfc6bb'), v: 0.05, line: 0.3 });
+  },
+};
 /** Fern, wet through, in a hollow behind the rocks where the sun does not get to it. */
 export const dampBracken: CharacterDefinition = {
   ...still([bone('sack', [0, 0, 0], { k: 'gone', after: 0, secs: 0.18 })]), height: 0.75, radius: 0.55,

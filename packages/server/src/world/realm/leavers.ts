@@ -17,6 +17,15 @@ export function sendsHome(zone: Zone, e: EnemyEntity, to: PersonId, text: string
   going.set(zone, list);
 }
 
+/** Somebody who has been let go, for everybody to see: off he runs, and that was him. */
+export function letsGo(zone: Zone, body: string, name: string, from: { x: number; z: number }, to: { x: number; z: number }, text: string, forMs: number, pace: number): void {
+  const npc = createNpc(zone.nextId(), 'thing', name, null, from.x, from.z, Math.atan2(to.x - from.x, to.z - from.z), zone.collision, { body });
+  addEntity(zone, npc);
+  const list = going.get(zone) ?? [];
+  list.push({ id: npc.id, to, until: zone.now + forMs, saysAt: zone.now + 300, text, pace });
+  going.set(zone, list);
+}
+
 /** Zone system. */
 export function runLeavers(zone: Zone): void {
   const list = going.get(zone);

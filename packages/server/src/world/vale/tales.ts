@@ -145,8 +145,8 @@ function isSettled(p: PlayerEntity, mark: string): boolean {
   const [id, m] = mark.split('#') as [string, string], t = TALES[id], mine = findTale(p, id);
   return t !== undefined && mine !== undefined && isTaleReady(t, mine.parts) && marksIn(t, mine.parts).includes(m);
 }
-/** Somebody who is only there for whom they concern (`PersonDef.seen`). Goes by what is settled, not by what has just been said. */
-export const isThereFor = (p: PlayerEntity, d: PersonDef): boolean => !d.seen || (d.seen.by?.some((m) => isSettled(p, m)) ?? true) && !(d.seen.not?.some((m) => isSettled(p, m)) ?? false);
+/** Somebody who is only there for whom they concern (`PersonDef.seen`). Goes by what is settled, not by what has just been said; and nobody goes before one has handed it in, unless he went with somebody. */
+export const isThereFor = (p: PlayerEntity, d: PersonDef): boolean => !d.seen || (d.seen.by?.some((m) => isSettled(p, m)) ?? true) && !(d.seen.not?.some((m) => (d.seen!.atOnce ? isSettled(p, m) : p.tales.done.includes(m))) ?? false);
 
 /** Those with a name of their own whom each has slain since he came in. */
 const slain = new WeakMap<PlayerEntity, Set<EnemyId>>();
