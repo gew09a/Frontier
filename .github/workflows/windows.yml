@@ -1,0 +1,28 @@
+name: Windows
+on:
+  push:
+    paths: ['builds/windows/**', 'check/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put it where a friend would, with a space in the way
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/My Games" | Out-Null
+          Copy-Item -Recurse builds/windows "$env:RUNNER_TEMP/My Games/Frontier"
+      - run: npm install --no-save --no-audit --no-fund playwright-core@1.66.1
+      - run: node check/windows.mjs "%RUNNER_TEMP%\My Games\Frontier" "%RUNNER_TEMP%\pictures"
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: what-was-seen
+          path: |
+            ${{ runner.temp }}/pictures
+            ${{ runner.temp }}/My Games/Frontier/problem.txt

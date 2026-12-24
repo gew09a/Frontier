@@ -1,0 +1,1 @@
+var e=288e4,t=t=>(t%e+e)%e/e,n=(e,t,n)=>{let r=Math.min(1,Math.max(0,(n-e)/(t-e)));return r*r*(3-2*r)},r=e=>Math.max(1-n(.115,.19,e),n(.81,.885,e)),i=e=>e<.13||e>=.87?`night`:e<.36?`early`:e<.66?`day`:`late`;export{r as n,i as r,t};
