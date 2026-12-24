@@ -392,8 +392,8 @@ function offTheRoads(out: ValeSpawn[]): void {
   for (const [c, was] of camps) {
     let g = was;
     if (g[0]!.mild || g.every((o) => roadRoom(o.x, o.z, earOf(o)) >= 0)) continue;
-    // Whoever has a place of his own keeps it, and is too busy there to hear a traveller.
-    if (g.some((o) => o.habit || o.haunts || NAMED.some((n) => n.enemy === o.enemy))) {
+    // Whoever has a place of his own keeps it, and is too busy there to hear a traveller; so is whoever stands down in the pit.
+    if (g.some((o) => o.habit || o.haunts || NAMED.some((n) => n.enemy === o.enemy) || quarryDistance(o.x, o.z) < -4)) {
       put(g, (o) => ({ ear: Math.max(5, Math.floor(nearestOpenRoad(o.x, o.z) - o.roam - 1)) }));
       if (camps.get(c)!.every((o) => nearestOpenRoad(o.x, o.z) >= o.ear! + o.roam)) continue;
       g = camps.get(c)!;

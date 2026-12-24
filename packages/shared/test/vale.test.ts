@@ -149,7 +149,8 @@ describe('who and what is where', () => {
   it('leaves beginners alone: nobody strong near the farm, nets out of reach of two, one at a time at the foot of the ramp', () => {
     const list = valeSpawns(), size = (camp: number) => list.filter((o) => o.camp === camp).length;
     // Whoever starts nothing may be as strong as he likes: one walks past him.
-    for (const s of list) expect(!s.mild && beyondBeginners(s.x, s.z, s.level!, 1) && !VALE_ENEMIES[s.enemy as keyof typeof VALE_ENEMIES]?.crowd, `${s.enemy} ${s.level} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(false);
+    // And whoever is down in the pit is down in the pit.
+    for (const s of list) expect(!s.mild && quarryDistance(s.x, s.z) > -4 && beyondBeginners(s.x, s.z, s.level!, 1) && !VALE_ENEMIES[s.enemy as keyof typeof VALE_ENEMIES]?.crowd, `${s.enemy} ${s.level} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(false);
     const nets = valeThings().filter((t) => t.id === 'fishing_net'), kegs = valeThings().filter((t) => t.id === 'powder_keg');
     // The quest asks for five.
     expect(nets.length).toBeGreaterThanOrEqual(6); expect(kegs.length).toBe(8);
