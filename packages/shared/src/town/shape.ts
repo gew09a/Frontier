@@ -72,6 +72,8 @@ export class Line {
   }
   /** Its direction over a couple of metres: no corner in it. */
   dir(s: number, over = 3): { ux: number; uz: number } { const a = this.on(Math.max(0, s - over)), b = this.on(Math.min(this.length, s + over)), l = far(a, b) || 1; return { ux: (b.x - a.x) / l, uz: (b.z - a.z) / l }; }
+  /** Is it nearer than so many metres? For whoever does not want to know where. */
+  closer(p: Pt, than: number): boolean { const { points: l } = this; for (let i = 1; i < l.length; i++) { const a = l[i - 1]!, b = l[i]!; if ((a.x < b.x ? a.x : b.x) - than > p.x || (a.x > b.x ? a.x : b.x) + than < p.x || (a.z < b.z ? a.z : b.z) - than > p.z || (a.z > b.z ? a.z : b.z) + than < p.z) continue; if (offPiece(p.x, p.z, a, b) < than) return true; } return false; }
   /** Where on it somebody is who stands at p, and how far off. */
   near(p: Pt): { s: number; d: number } {
     const { points, at } = this; let d = Infinity, k = 1;

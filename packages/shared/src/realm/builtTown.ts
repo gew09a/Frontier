@@ -7,9 +7,10 @@ import { buildTown, townSteps } from '../town/town.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { halvesOf } from '../town/furnish.ts';
 import { onFloor, roomOf as insideOf } from '../vale/rooms.ts';
+import { onSteps, sillSpots, type Sill } from './sills.ts';
 import { ELSEWHERE } from '../town/plots.ts';
 import { Grid, beyond, toRim, within } from '../town/shape.ts';
-import { surfaceOf, type Surface } from '../town/surface.ts';
+import { madeOf, surfaceOf, type Surface } from '../town/surface.ts';
 import type { Boundary, Placed, Steps, Town, TownInput, TownLand, TownStage } from '../town/types.ts';
 import type { HubDraft } from './draft.ts';
 import { depthAt, dry, type Spot } from './ground.ts';
@@ -28,12 +29,14 @@ const USUAL: Readonly<Record<HubDraft['kind'], readonly string[]>> = { camp: [],
 
 /** What does the work of something else in another country. */
 const STANDS_FOR: Readonly<Record<string, readonly string[]>> = { smithy: ['lava_forge'], chapel: ['mead_hall', 'altar_stone', 'temple_face', 'spirit_poles', 'tomb_gate'], tithe_barn: ['barn', 'mead_hall'] };
-/** Asked a hundred thousand times for one town, and water is slow to answer: every metre is asked once. */
-function realmLand(self: string): TownLand {
-  const others = contSites().filter((s) => s.id !== self && ['ruin', 'dungeon', 'landmark'].includes(s.kind)), finds = SPOTS[regionIn(self)] ?? [], known = new Map<number, boolean>();
+/** Asked a hundred thousand times for one town, and water is slow to answer: every metre is asked once. What lies further off than a town reaches is not asked at all. */
+const SHEET = 1024, OFF_SHEET = 700;
+function realmLand(self: string, x0: number, z0: number): TownLand {
+  const near = (x: number, z: number): boolean => Math.abs(x - x0) < OFF_SHEET && Math.abs(z - z0) < OFF_SHEET, others = contSites().filter((s) => s.id !== self && ['ruin', 'dungeon', 'landmark'].includes(s.kind)).map((s) => ({ x: s.x, z: s.z, rr: (Math.min(s.r, 30) + 5) ** 2 })), finds = SPOTS[regionIn(self)] ?? [];
+  const hers = others.filter((s) => near(s.x, s.z)), kept = finds.filter((f) => near(f[2], f[3])), sheet = new Uint8Array(SHEET * SHEET), i0 = Math.round(x0) - SHEET / 2, k0 = Math.round(z0) - SHEET / 2, inside = (x: number, z: number): boolean => Math.abs(x - x0) < SHEET / 2 && Math.abs(z - z0) < SHEET / 2;
   return {
-    height: contHeight, roads: contRoads(), taken: (x, z) => others.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < (Math.min(s.r, 30) + 5) ** 2), kept: (x, z) => finds.some((f) => (f[2] - x) ** 2 + (f[3] - z) ** 2 < 64),
-    wet(x, z) { const i = Math.round(x), k = Math.round(z), key = (i + 65536) * 262144 + k + 65536; let w = known.get(key); if (w === undefined) known.set(key, w = depthAt(i, k) > 0.08); return w; },
+    height: contHeight, roads: contRoads(), taken: (x, z) => { for (const s of inside(x, z) ? hers : others) { const dx = s.x - x, dz = s.z - z; if (dx * dx + dz * dz < s.rr) return true; } return false; }, kept: (x, z) => (inside(x, z) ? kept : finds).some((f) => (f[2] - x) ** 2 + (f[3] - z) ** 2 < 64),
+    wet(x, z) { const i = Math.round(x), k = Math.round(z), u = i - i0, v = k - k0; if (u < 0 || v < 0 || u >= SHEET || v >= SHEET) return depthAt(i, k) > 0.08; const at = v * SHEET + u; return (sheet[at] ||= depthAt(i, k) > 0.08 ? 2 : 1) === 2; },
   };
 }
 const regionIn = (id: string): RegionId => id.split(':')[0] as RegionId;
@@ -43,17 +46,19 @@ const made = new Map<string, Town>();
 let madeFor: unknown = null;
 const keyOfTown = (o: TownInput): string => `${o.id} ${o.stage} ${o.most}`, lookOf = (o: TownInput): Parameters<typeof buildTown>[2] => { const region = regionIn(o.id); return { culture: cultureOf(region).id, region }; };
 function fresh(): void { if (madeFor !== contRoads()) { made.clear(); surfaces.clear(); madeFor = contRoads(); } }
+/** For whoever wants to see them worked out once more: a test, a clock. */
+export const forgetTowns = (): void => { made.clear(); surfaces.clear(); };
 /** The town itself, worked out when somebody first asks. */
 export function townOf(hub: Pick<HubPlan, 'town'>): Town | null {
   const { town: o } = hub; if (!o) return null; fresh();
-  const key = keyOfTown(o); let t = made.get(key); if (!t) made.set(key, t = buildTown(o, realmLand(o.id), lookOf(o)));
+  const key = keyOfTown(o); let t = made.get(key); if (!t) made.set(key, t = buildTown(o, realmLand(o.id, o.x, o.z), lookOf(o)));
   return t;
 }
 /** Or before anybody asks, in pieces of some milliseconds; null if there is nothing to do. That is what one should do: all at once it takes a quarter of a second. */
 export function layTown(hub: Pick<HubPlan, 'town'>): Steps<void> | null {
   const { town: o } = hub; if (!o) return null; fresh();
   const key = keyOfTown(o); if (made.has(key)) return null;
-  return (function* () { const t = yield* townSteps(o, realmLand(o.id), lookOf(o)); if (!made.has(key)) made.set(key, t); })();
+  return (function* () { const t = yield* townSteps(o, realmLand(o.id, o.x, o.z), lookOf(o)); if (!made.has(key)) made.set(key, t); })();
 }
 
 const solids = new WeakMap<Town, Grid<Placed>>();
@@ -65,6 +70,21 @@ function roomOf(t: Town, x: number, z: number): number {
 }
 export const roomIn = (hub: Pick<HubPlan, 'town'>, x: number, z: number): number => { const t = townOf(hub); return t ? roomOf(t, x, z) : 9; };
 
+/** Where whoever waits for travellers stands, from the stone: so far to its right as it looks, and so far behind it. */
+export const BESIDE = { right: 4.5, back: 0.5 } as const;
+/** What everybody wants to know of a town before anybody comes there (HubPlan). */
+export function firstMorning(t: Town, square: Spot): Pick<HubPlan, 'ups' | 'paved' | 'sills'> {
+  const { lift } = surfaceOf(t), { stone, input: { stage } } = t; let paved = 0; const reach = (p: Spot, r: number): void => { paved = Math.max(paved, Math.hypot(p.x - square.x, p.z - square.z) + r); };
+  for (const s of t.streets) if (madeOf(s.kind, stage) === 'stones') for (const p of s.line.points) reach(p, s.half + s.more);
+  for (const p of t.paths) if (p.laid) for (const q of p.points) reach(q, p.half);
+  if (t.market && !t.market.green && stage >= 5) for (const q of t.market.rim) reach(q, 0);
+  const sills = t.structures.flatMap((s, i): [number, Sill][] => { const room = s.open && Math.hypot(s.x - stone.x, s.z - stone.z) < 14 ? insideOf(s) : null; if (!room || !onSteps(s, room, stone.x, stone.z)) return []; const [a, b, c, d] = sillSpots(s, room).map((q) => lift(q.x, q.z)); return [[i, [a!, b!, c!, d!]]]; });
+  // Where two streets meet the stones swell a little beyond both.
+  const to = paved > 0 ? Math.ceil(paved) + 4 : 0, c = Math.cos(stone.yaw), n = Math.sin(stone.yaw), mm = (v: number): number => Math.round(v * 1000) / 1000;
+  const spots = [stone, { x: stone.x - c * BESIDE.right - n * BESIDE.back, z: stone.z + n * BESIDE.right - c * BESIDE.back }, ...contSites().filter((s) => s.kind === 'waystone' && Math.hypot(s.x - square.x, s.z - square.z) < to)];
+  return { ups: spots.map((p) => [mm(p.x - stone.x), mm(p.z - stone.z), lift(p.x, p.z)] as const), paved: to, ...(sills.length ? { sills } : {}) };
+}
+
 export function hubOfTown(id: string, h: HubDraft, site: Site, as: Partial<Pick<TownInput, 'stage' | 'most' | 'wanted' | 'wall' | 'beside'>> = {}): HubPlan {
   const region = regionIn(id), wanted = [...h.build, ...USUAL[h.kind].filter((k) => !h.build.some((b) => b.split('*')[0] === k) && !(STANDS_FOR[k] ?? []).some((q) => h.build.some((b) => b.split('*')[0] === q))).map((k) => `${k}?`)], homes = h.build.flatMap((w) => { const [k, n = '1'] = w.split('*') as [string, string?]; return ELSEWHERE.has(k as StructureKind) ? Array.from({ length: Number(n) }, () => k as StructureKind) : []; }), { fields } = cultureOf(region);
   const mm = (v: number): number => Math.round(v * 1000) / 1000, input: TownInput = { id, x: mm(site.x), z: mm(site.z), yaw: mm(site.yaw), stage: STAGE[h.kind], most: STAGE[h.kind], style: styleOf(region), wanted, wall: h.wall ?? null, ...(homes.length ? { homes } : {}), ...(fields === 'crops' || h.build.some((b) => b.startsWith('field')) ? {} : { fields }), ...as }, town = townOf({ town: input })!;
@@ -75,7 +95,8 @@ export function hubOfTown(id: string, h: HubDraft, site: Site, as: Partial<Pick<
   // On land where no way leads anywhere there is nobody in the street either.
   for (let i = 0; i < 300 && town.streets.length > 0 && villagers.length < (h.villagers ?? 0); i++) { const s = town.streets[Math.floor(rng() * town.streets.length)]!, at = rng() * s.line.length, p = s.line.on(at), d = s.line.dir(at), side = rng() < 0.5 ? 1 : -1, off = s.half - 0.7, v = { x: p.x + d.uz * off * side, z: p.z - d.ux * off * side }; if (dry(v.x, v.z) && Math.hypot(v.x - square.x, v.z - square.z) < r * 0.8 && villagers.every((o) => Math.hypot(o.x - v.x, o.z - v.z) > 6)) villagers.push(v); }
   const own = town.streets.flatMap((s) => s.line.points.filter((_, i) => i % 2 === 0).map((p) => ({ x: mm(p.x), z: mm(p.z), r: s.half + s.more * 0.5 })));
-  return { structures: town.structures.map(({ kind, x, z, yaw, s, seed }) => ({ kind, x, z, yaw, s, seed })), open: town.structures.flatMap((s, i) => (s.open ? [i] : [])), town: input, doors: town.doors, square, gates: town.gates, guards, villagers, wake: town.wake, stone: town.stone, chest: town.chest, lanes: own, r, far: Math.ceil(Math.max(r, ...town.strips.flatMap((q) => q.points.map((p) => Math.hypot(p.x - square.x, p.z - square.z))))) };
+  const more = firstMorning(town, square);
+  return { structures: town.structures.map(({ kind, x, z, yaw, s, seed }) => ({ kind, x, z, yaw, s, seed })), open: town.structures.flatMap((s, i) => (s.open ? [i] : [])), town: input, doors: town.doors, square, gates: town.gates, guards, villagers, wake: town.wake, stone: town.stone, chest: town.chest, lanes: own, r, far: Math.ceil(Math.max(r, ...town.strips.flatMap((q) => q.points.map((p) => Math.hypot(p.x - square.x, p.z - square.z))))), ...more };
 }
 
 // ── What one walks on there ──
@@ -89,7 +110,8 @@ export function openSurfaces(hubs: readonly HubPlan[]): void {
 }
 export const surfaceIn = (hub: HubPlan): Surface | null => { const t = townOf(hub); if (!t) return null; const key = `${t.input.id} ${t.input.stage}`; let s = surfaces.get(key); if (!s) surfaces.set(key, s = surfaceOf(t)); return s; };
 /** Metres a street or a pavement lies above the land here; 0 where there is neither. */
-export function liftAt(x: number, z: number): number { const l = near.get(keyOf(x, z)); let up = 0; if (l) for (const h of l) up = Math.max(up, surfaceIn(h)!.lift(x, z)); return up; }
+export function liftAt(x: number, z: number): number { const l = near.get(keyOf(x, z)); let up = 0; if (l) for (const h of l) { if (h.paved !== undefined && (x - h.square.x) ** 2 + (z - h.square.z) ** 2 > h.paved * h.paved) continue; up = Math.max(up, writtenAt(h, x, z) ?? surfaceIn(h)!.lift(x, z)); } return up; }
+function writtenAt(h: HubPlan, x: number, z: number): number | undefined { if (!h.ups) return undefined; const dx = x - h.stone.x, dz = z - h.stone.z; for (const [a, b, up] of h.ups) if (Math.abs(a - dx) < 0.004 && Math.abs(b - dz) < 0.004) return up; return undefined; }
 
 /** Does this belong to a street, the market place or somebody's plot? Nothing grows there by itself. */
 export function builtOver(x: number, z: number): boolean {

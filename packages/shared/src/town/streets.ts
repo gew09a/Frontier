@@ -23,6 +23,8 @@ const MARKET: readonly (readonly [number, number])[] = [[0, 0], [14, 12], [16, 1
 const STEP = 2;
 
 interface Piece { a: Pt; b: Pt; street: Street; half: number }
+/** Must divide the ten metres of the coarse grid, or a square would lie in two of its cells. */
+const FINE = 2.5;
 /** All the streets there are so far, and how far it is to them. */
 export class Net {
   readonly streets: Street[] = [];
@@ -36,12 +38,31 @@ export class Net {
   }
   add(kind: StreetKind, points: readonly Pt[], from: TownStage, out: [boolean, boolean] = [false, false]): Street {
     const [half, more] = WIDTH(kind, this.most), s: Street = { id: this.streets.length, kind, line: new Line(points), half, more, from, out };
-    this.streets.push(s); const p = s.line.points, r = half + more + 9;
+    this.streets.push(s); this.close.clear(); const p = s.line.points, r = half + more + 9;
     for (let i = 1; i < p.length; i++) { const a = p[i - 1]!, b = p[i]!; this.grid.add({ a, b, street: s, half: halfAt(s, (s.line.at[i - 1]! + s.line.at[i]!) / 2) }, Math.min(a.x, b.x) - r, Math.min(a.z, b.z) - r, Math.max(a.x, b.x) + r, Math.max(a.z, b.z) + r); }
     return s;
   }
+  /** Squares of two and a half metres, and in each only what can be the nearest somewhere in it: everything else has been compared once and for all. */
+  private readonly close = new Map<number, Float64Array>();
+  private nearby(i: number, k: number): Float64Array {
+    const x = (i + 0.5) * FINE, z = (k + 0.5) * FINE, R = FINE * 0.7072, all: { a: Pt; b: Pt; half: number; e: number }[] = []; let least = 9;
+    for (const q of this.grid.at(x, z)) { const e = offPiece(x, z, q.a, q.b) - q.half; all.push({ a: q.a, b: q.b, half: q.half, e }); if (e + R < least) least = e + R; }
+    for (const [a, c] of this.roads.at(x, z)) { const e = offPiece(x, z, a, c) - 1; all.push({ a, b: c, half: 1, e }); if (e + R < least) least = e + R; }
+    const keep = all.filter((q) => q.e - R <= least + 1e-6), out = new Float64Array(keep.length * 6);
+    keep.forEach((q, n) => { const dx = q.b.x - q.a.x, dz = q.b.z - q.a.z; out.set([q.a.x, q.a.z, dx, dz, dx * dx + dz * dz, q.half], n * 6); });
+    this.close.set((i + 32768) * 65536 + k + 32768, out); return out;
+  }
   /** Metres to where the nearest street ends: negative on it. More than nine is far enough. */
-  edge(p: Pt, but?: Street): number { let d = 9; const l = this.grid.at(p.x, p.z); for (let i = 0; i < l.length; i++) { const q = l[i]!; if (q.street === but) continue; const e = offPiece(p.x, p.z, q.a, q.b) - q.half; if (e < d) d = e; } if (!but) for (const [a, b] of this.roads.at(p.x, p.z)) { const e = offPiece(p.x, p.z, a, b) - 1; if (e < d) d = e; } return d; }
+  edge(p: Pt, but?: Street): number {
+    const { x, z } = p; let d = 9;
+    if (but) { const l = this.grid.at(x, z); for (let i = 0; i < l.length; i++) { const q = l[i]!; if (q.street === but) continue; const e = offPiece(x, z, q.a, q.b) - q.half; if (e < d) d = e; } return d; }
+    const i = Math.floor(x / FINE), k = Math.floor(z / FINE), l = this.close.get((i + 32768) * 65536 + k + 32768) ?? this.nearby(i, k);
+    for (let n = 0; n < l.length; n += 6) {
+      const px = x - l[n]!, pz = z - l[n + 1]!, dx = l[n + 2]!, dz = l[n + 3]!, ll = l[n + 4]!; let t = ll > 0 ? (px * dx + pz * dz) / ll : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = px - dx * t, ez = pz - dz * t, e = Math.sqrt(ex * ex + ez * ez) - l[n + 5]!; if (e < d) d = e;
+    }
+    return d;
+  }
 }
 
 export interface Ways { net: Net; market: Market | null; /** The two or three that everybody comes in on. */ mains: readonly Street[] }

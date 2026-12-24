@@ -72,7 +72,14 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
   for (const s of [...net.streets].sort((a, b) => a.from - b.from || rank(a) - rank(b) || a.id - b.id)) for (const turn of [1, -1] as const) sides.push({ line: s.line, turn, address: s.kind, street: s, from: s.from, free: [], ok: [], slab: [] });
 
   /** The point `out` metres behind the front, `at` metres along the side. The normal is taken over many metres, or on a bend plots would cross. */
-  const spot = (s: Side, at: number, back: number): Pt => { const p = s.line.on(at), d = s.line.dir(at, s.street ? (cloth === LAND ? 11 : 5) : cloth === LAND ? 7 : 2.5), w = (s.street ? halfAt(s.street, at) : 0) + back; return { x: p.x + d.uz * s.turn * w, z: p.z - d.ux * s.turn * w }; };
+  /** Where on the side one stands, and which way its front looks: a plot asks that for the same two ends again and again, deeper each time. */
+  interface Stand { x: number; z: number; nx: number; nz: number; w: number }
+  const stands = new Map<Side, Map<number, Stand>>();
+  const stand = (s: Side, at: number): Stand => {
+    let m = stands.get(s); if (!m) stands.set(s, m = new Map()); let q = m.get(at); if (q) return q;
+    const p = s.line.on(at), d = s.line.dir(at, s.street ? (cloth === LAND ? 11 : 5) : cloth === LAND ? 7 : 2.5); m.set(at, q = { x: p.x, z: p.z, nx: d.uz * s.turn, nz: d.ux * s.turn, w: s.street ? halfAt(s.street, at) : 0 }); return q;
+  };
+  const spot = (s: Side, at: number, back: number): Pt => { const q = stand(s, at), w = q.w + back; return { x: q.x + q.nx * w, z: q.z - q.nz * w }; };
   /** `set`: so far behind the edge of the street, because that bends and a front does not. */
   const quadAt = (s: Side, a: number, b: number, deep: number, set = 0): Quad => { const [l, r] = s.turn === 1 ? [a, b] : [b, a]; return [spot(s, l, set), spot(s, r, set), spot(s, r, deep), spot(s, l, deep)]; };
   /** How far one would have to go into the market place; nobody asks who is not near it. */
@@ -99,20 +106,20 @@ export function* cutPlots(o: TownInput, ways: Ways, rng: Rng): Steps<Cut> {
   const most = (s: Side, a: number, b: number): number => {
     let deep = cloth.deep[s.address];
     for (const t of [0.12, 0.5, 0.88]) {
-      const at = a + (b - a) * t; if (o.most >= 5 && s.address !== 'side' && across.some((q) => q !== s.street && q.line.near(spot(s, at, 9)).d < CORNER + 2)) deep = Math.min(deep, CORNER);
-      for (let k = 8; k < cloth.deep[s.address] * 2 + 4; k += 1.2) { const p = spot(s, at, k); if (net.edge(p) < 0) { deep = Math.min(deep, o.most >= 5 && lanes.some((q) => q.line.near(p).d < 2.4) ? k - 1.4 : k / 2); break; } }
+      const at = a + (b - a) * t; if (o.most >= 5 && s.address !== 'side' && across.some((q) => q !== s.street && q.line.closer(spot(s, at, 9), CORNER + 2))) deep = Math.min(deep, CORNER);
+      for (let k = 8; k < cloth.deep[s.address] * 2 + 4; k += 1.2) { const p = spot(s, at, k); if (net.edge(p) < 0) { deep = Math.min(deep, o.most >= 5 && lanes.some((q) => q.line.closer(p, 2.4)) ? k - 1.4 : k / 2); break; } }
     }
     return deep;
   };
   const bends = (s: Side, a: number, b: number): number => { const l = spot(s, a, 0), r = spot(s, b, 0), w = far(l, r) || 1; let most = 0; for (const t of [0.25, 0.5, 0.75]) { const p = spot(s, a + (b - a) * t, 0), q = spot(s, a + (b - a) * t, 1), m = mix(l, r, t); most = Math.max(most, (p.x - m.x) * (q.x - p.x) + (p.z - m.z) * (q.z - p.z)); } return w > 3 ? most : 0; };
-  const fit = (s: Side, a: number, b: number, least: number, want = 99): Quad | null => { const set = bends(s, a, b); if (set > 4) return null; for (const more of [0.02, 0.5]) for (let d = Math.min(want, Math.max(least, most(s, a, b))); d >= least - 0.01; d -= 2) { const q = quadAt(s, a, b, d + set, set + more); if (clear(s, q)) return q; } return null; };
+  const fit = (s: Side, a: number, b: number, least: number, want = 99): Quad | null => { const set = bends(s, a, b); if (set > 4) return null; const deepest = Math.min(want, Math.max(least, most(s, a, b))); for (const more of [0.02, 0.5]) for (let d = deepest; d >= least - 0.01; d -= 2) { const q = quadAt(s, a, b, d + set, set + more); if (clear(s, q)) return q; } return null; };
   const take = (s: Side, a: number, b: number, q: Quad, use: Use, kind: StructureKind | null): Plot => {
     const m = mix(q[0], q[1], 0.5), w = far(q[0], q[1]), back = mix(q[3], q[2], 0.5), yaw = Math.atan2(-(q[1].z - q[0].z), q[1].x - q[0].x);
     const p: Plot = { id: plots.length, quad: q, address: s.address, x: m.x, z: m.z, yaw, w, d: far(m, back), from: s.from, seed: Math.floor(rng() * 1e9), use, kind, street: s.street?.id ?? -1 };
     plots.push(p); const xs = q.map((c) => c.x), zs = q.map((c) => c.z); grid.add(p, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
     for (let i = Math.max(0, Math.floor(a + 0.05)); i < Math.min(s.ok.length, Math.ceil(b - 0.05)); i++) s.ok[i] = false;
     // Whatever faces another street and comes up against this one has a little less to choose from.
-    for (const t of sides) { let less = t === s; if (t !== s) for (let i = 0; i < t.ok.length; i++) if (t.ok[i]) { const u = t.slab[i]!; if (far(u[0], m) < 48 && clash(q, u, -0.14)) { t.ok[i] = false; less = true; } } if (less) stretches(t); }
+    for (const t of sides) { let less = t === s; if (t !== s) for (let i = 0; i < t.ok.length; i++) if (t.ok[i]) { const u = t.slab[i]!; if (Math.abs(u[0].x - m.x) < 48 && Math.abs(u[0].z - m.z) < 48 && far(u[0], m) < 48 && clash(q, u, -0.14)) { t.ok[i] = false; less = true; } } if (less) stretches(t); }
     return p;
   };
   const stretches = (s: Side): void => { s.free = []; let begin = -1; for (let i = 0; i <= s.ok.length; i++) { const ok = i < s.ok.length && s.ok[i]!; if (ok && begin < 0) begin = i; if (!ok && begin >= 0) { if (i - begin > NARROW) s.free.push([begin, i]); begin = -1; } } };

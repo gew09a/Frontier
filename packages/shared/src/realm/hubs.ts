@@ -10,6 +10,7 @@ import { enclose, within, type Wall } from './walls.ts';
 import { evenly } from './ways.ts';
 import { hubOfTown, isBuilt } from './builtTown.ts';
 import type { TownInput } from '../town/types.ts';
+import type { Sill } from './sills.ts';
 
 /**
  * Lays out a town, village or camp where the land has a site for one: along the road that is there, or along
@@ -36,6 +37,13 @@ export interface HubPlan {
   town?: TownInput; open?: readonly number[];
   /** Metres from the square to the end of its last field, if it has any. */
   far?: number;
+  /**
+   * What the first morning asks of every town, long before anybody comes to one of them, and for which alone nobody works out a town: how high the
+   * street lies above the land where somebody stands from the beginning, in metres from its stone (`ups`: the stone itself, whoever waits beside it,
+   * a stone by the road within the town); how many metres from its square there are stones on the ground at all (`paved`); and the same height before
+   * the doors of those houses, by their place in the list, on whose steps the stone almost stands (`sills`).
+   */
+  ups?: readonly (readonly [dx: number, dz: number, up: number])[]; paved?: number; sills?: readonly (readonly [i: number, heights: Sill])[];
 }
 
 /** Metres left between two buildings: room to walk, and for the camera. */
