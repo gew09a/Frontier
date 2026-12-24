@@ -10,9 +10,9 @@ import { part, type Prop } from '../prop.ts';
  */
 const RUBBLE: Paint = { ...stone(2.6, '#7f786a', '#686153'), surf: 'brick' };
 const DARK: Paint = { c: '#17130f', v: 0.02, surf: 'none' };
-/** Eight of them, so that no two stand beside each other alike: two storeys or three, daub or stone below, a counter let down into the street or a plain door. 4.8 by 8.6. */
+/** Eight of them, so that no two stand beside each other alike: two storeys or three, daub or stone below, a plain door, and one of them with a counter let down into the street, for the market place. 4.8 by 8.6. */
 export function gableHouse(v: number, d: Detail): Prop {
-  const r = mulberry32(v * 31 + 5), three = v % 3 === 1, wall = (three ? 7.1 : 4.7) + (v % 2) * 0.35, right = v % 2 ? 1 : -1, shop = v % 4 !== 3, below = v % 3 !== 0, roof = v % 5 === 2 ? { kind: 'thatch', color: THATCH } as const : { kind: v % 4 === 1 ? 'slate' : 'shingle', color: ['#4f3a2e', '#4a4540', '#5a4030', '#463a33'][v % 4]! } as const;
+  const r = mulberry32(v * 31 + 5), three = v % 3 === 1, wall = (three ? 7.1 : 4.7) + (v % 2) * 0.35, right = v % 2 ? 1 : -1, shop = v === 5, below = v % 3 !== 0, roof = v % 5 === 2 ? { kind: 'thatch', color: THATCH } as const : { kind: v % 4 === 1 ? 'slate' : 'shingle', color: ['#4f3a2e', '#4a4540', '#5a4030', '#463a33'][v % 4]! } as const;
   const out = house({
     w: 4.8, d: 8.6, wall, rise: 3.1 + (v % 3) * 0.35, floor: 2.7, jetty: 0.34, gableFront: true, footing: 0.4, plaster: ['#978c74', '#877a62', '#a0957d', '#7c725e'][v % 4]!, shutter: v % 3 === 2 ? null : [PAL.crimson, PAL.moss, PAL.leatherDark][v % 3]!,
     roof: { ...roof, over: 0.32, ends: 0.42 }, doorX: right * 1.45, doorW: 1.05, doorH: 2.1, windows: [...(shop ? [] : [[-right * 0.9, 1.6]] as const), [-1.15, 3.9], [0.95, 3.9], ...(three ? ([[-0.55, 6.2], [0.75, 6.2]] as const) : [])], side: [[-1.8, 3.9], [1.6, 3.9]], chimney: [-right * 1.5, -2.2, wall + 3.6],
@@ -88,12 +88,12 @@ export function wattle(v: number, d: Detail): Prop {
   if (d) bands.push(xf(block(3.02, 0.9, 0.07, { y0: 0.08 }), {})); else for (let k = 0; k < 5; k++) bands.push(xf(tube(Array.from({ length: n + 1 }, (_, i): V3 => [-1.52 + (3.04 * i) / n, 0.18 + k * 0.185 + (r() - 0.5) * 0.03, ((i + k) % 2 ? 1 : -1) * 0.045]), Array.from({ length: n + 1 }, () => 0.062), 4), {}));
   return [part(join(...stakes), timber), part(join(...bands), { c: (f) => (f.g % 5 ? '#6f5b40' : '#5c4a34'), v: 0.13, surf: 'timber' })];
 }
-/** A pond of an irregular shape, four metres either way: mud, stones, reeds at one end. */
+/** A pond of an irregular shape, four metres either way. On the low side a bank holds the water, as somebody's grandfather has thrown it up. */
 export function pond(v: number, d: Detail): Prop {
   const r = mulberry32(v + 14), n = 22, ring = (k: number, y: number): V3[] => Array.from({ length: n }, (_, i): V3 => { const a = (i / n) * Math.PI * 2, q = k * (3.9 + 0.75 * Math.sin(a * 2 + v) + 0.4 * Math.sin(a * 3 + 1.3)); return [Math.sin(a) * q * 1.12, y, Math.cos(a) * q * 0.86]; });
   const disc = (l: readonly V3[], m: V3): Poly => { const p: number[] = [...m], f: number[] = [], g: number[] = []; for (const q of l) p.push(...q); for (let i = 0; i < n; i++) { f.push(0, 1 + i, 1 + ((i + 1) % n)); g.push(0); } return { p, f, g }; };
   const band = (a: readonly V3[], b: readonly V3[]): Poly => { const p: number[] = [], f: number[] = [], g: number[] = []; for (const q of [...a, ...b]) p.push(...q); for (let i = 0; i < n; i++) { const k = (i + 1) % n; f.push(i, n + i, n + k, i, n + k, k); g.push(i, i); } return { p, f, g }; };
-  const out: Prop = [part(disc(ring(0.86, 0.075), [0, 0.075, 0]), { c: '#3b4a45', v: 0, surf: 'ice' }), part(band(ring(0.84, 0.085), ring(1.02, 0.11)), { c: '#4a3c2e', v: 0.08, surf: 'mud' }), part(band(ring(1.02, 0.11), ring(1.18, -0.06)), { c: '#5b4b38', v: 0.08, surf: 'earth' })];
+  const out: Prop = [part(disc(ring(0.86, 0.075), [0, 0.075, 0]), { c: '#3b4a45', v: 0, surf: 'ice' }), part(band(ring(0.84, 0.085), ring(1.02, 0.11)), { c: '#4a3c2e', v: 0.08, surf: 'mud' }), part(join(band(ring(1.02, 0.11), ring(1.14, 0.05)), band(ring(1.14, 0.05), ring(1.42, -0.95))), { c: '#5d5038', v: 0.08, top: 0.1, surf: 'grass' })];
   out.push(part(join(...Array.from({ length: d ? 6 : 15 }, (_, i) => { const a = r() * 6.28, q = 3.95 + 0.75 * Math.sin(a * 2 + v) + 0.4 * Math.sin(a * 3 + 1.3), s = 0.16 + r() * 0.24; return xf(rock(r, s, { detail: 1, cuts: 3, squash: [1.3, 0.6, 1] }), { p: [Math.sin(a) * q * 1.1, 0.06, Math.cos(a) * q * 0.86], r: [0, i, 0] }); })), { ...stone(9, '#7f7869', '#696253'), fade: [-9, -8, 1], surf: 'stone' }));
   return out;
 }

@@ -124,7 +124,7 @@ export function showRealm(): () => void {
     return [...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftAt(s.x, s.z) }];
       const bit = bitOf(s.kind, s.seed), up = liftAt(s.x, s.z), style = styleOf(region);
       // Everything small in one box of models; what stands on a pavement stands as high as the pavement.
-      if (s.kind === 'pond') return [{ ...s, look: 'town_bits', seed: bit, y: Math.max(contHeight(s.x, s.z) - 0.1, Math.min(...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => contHeight(s.x + Math.sin(i * 0.785) * 3.6 * s.s, s.z + Math.cos(i * 0.785) * 3.2 * s.s)))) }];
+      if (s.kind === 'pond') return [{ ...s, look: 'town_bits', seed: bit, y: Math.max(contHeight(s.x, s.z), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => contHeight(s.x + Math.sin(i * 0.785) * 3.6 * s.s, s.z + Math.cos(i * 0.785) * 3.2 * s.s) - 0.06)) }];
       if (bit >= 0) return [{ ...s, look: 'town_bits', seed: bit, ...(up ? { lift: up } : {}), ...(LONG.has(s.kind) ? sloped(s) : {}) }];
       if (builder.has(s) && !homeOf(s) && SHUT.has(s.kind)) return shutHouse(s, style);
       const list = tall(s, style); return up > 0 ? list.map((b) => (b.home || b.y !== undefined ? b : { ...b, lift: up })) : list; });

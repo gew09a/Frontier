@@ -13,6 +13,7 @@ import type { At, CampLook, Want } from './draft.ts';
 import { dry, fits, landKey, seek, siteNamed, sitesOf, surveyOf, unevenness, wants, type Spot } from './ground.ts';
 import { sizeOf } from './boxes.ts';
 import { townOf } from './builtTown.ts';
+import { seenFrom, toRim } from '../town/shape.ts';
 import { HUB_R, layOutHub, type Door, type HubPlan } from './hubs.ts';
 import type { RealmId } from './ids.ts';
 import { bridged, type Span } from './spans.ts';
@@ -36,7 +37,7 @@ export interface RealmSpawn extends Spot { enemy: EnemyId; level: number; roam: 
 export interface PlacedThing extends Door { id: ThingId }
 export interface Clearing extends Spot { r: number }
 export interface Planted extends Spot { kind: ScatterKind; s: number; seed: number }
-export interface SafeSpot extends Spot { r: number; town: boolean }
+export interface SafeSpot extends Spot { r: number; town: boolean; /** Is there a way through here? Only for places that are no circle. */ through?(x: number, z: number): boolean }
 export interface RegionPlan {
   region: RegionId; book: RegionContent;
   places: ReadonlyMap<string, Place>;
@@ -127,6 +128,9 @@ export function createLocator(book: RegionContent, complain: (text: string) => v
   return { site: (name) => (!itself(name) && (draft.hubs[name] || draft.areas[name]) ? undefined : siteNamed(id, name)), find };
 }
 
+/** Outside its last hedge a village is open country: whoever comes from the next one walks up to the first house. */
+function throughOf(hub: HubPlan): (x: number, z: number) => boolean { const t = townOf(hub)!; return (x, z) => !t.plots.some((p) => toRim(p.quad, { x, z }) < 2.5) && !t.strips.some((q) => q.points.some((p) => Math.hypot(p.x - x, p.z - z) < q.half + 2)) && (!t.input.wall || t.gates.some((g) => { const [u, v] = seenFrom(g, { x, z }); return v > 2.5 && v < 60 && Math.abs(u) < v * 1.2 + 3; })); }
+
 function settle(book: RegionContent): RegionPlan {
   const { id: region, draft } = book, complaints: string[] = [], complain = (t: string): void => { complaints.push(t); }, find = createLocator(book, complain);
   const structures: Structure[] = [], clearings: Clearing[] = [], worn: Clearing[] = [], planted: Planted[] = [], hearts: Heart[] = [], spawns: RealmSpawn[] = [], people = new Map<PersonId, Door>(), things: PlacedThing[] = [], wakes: Door[] = [], sites: Site[] = [], stones: Record<string, Door> = {}, safe: SafeSpot[] = [], guards: Door[] = [], villagers: Spot[] = [], chests: Door[] = [];
@@ -147,7 +151,7 @@ function settle(book: RegionContent): RegionPlan {
     if (exact.id === id && !milestone) sites.push({ id, kind: h.kind === 'camp' ? 'camp' : 'village', region, x: plan.square.x, z: plan.square.z, yaw: plan.stone.yaw, r: Math.round(plan.r), name: h.name });
     stones[milestone?.id ?? exact.id] = plan.stone;
     if (plan.chest) chests.push(plan.chest);
-    wakes.push(plan.wake); safe.push({ ...plan.square, r: plan.r + 7, town: true });
+    wakes.push(plan.wake); safe.push({ ...plan.square, r: plan.r + 7, town: true, ...(plan.town ? { through: throughOf(plan) } : {}) });
     // In a town nothing grows but what was planted. In a village trees stand between the houses.
     if (plan.town) {
       // Trees make way for plots and streets, and stand where nobody has asked for the ground.
@@ -163,7 +167,7 @@ function settle(book: RegionContent): RegionPlan {
   // ── The tracks people use every day: from gate to gate, whichever two are nearest on foot. First come, so that everything else keeps off them ──
   const spans: Span[] = [], lanes = (draft.lanes ?? []).flatMap(({ from, to }): Spot[][] => {
     const out = (name: string, far: Spot): Spot[] => { const h = places.get(`${region}:${name}`)?.hub; if (!h) return []; const l = h.gates.map((g) => ({ x: g.x + Math.sin(g.yaw) * 4, z: g.z + Math.cos(g.yaw) * 4 })); if (l.length) return l; const d = Math.hypot(far.x - h.square.x, far.z - h.square.z) || 1; return [{ x: h.square.x + ((far.x - h.square.x) / d) * h.r, z: h.square.z + ((far.z - h.square.z) / d) * h.r }]; };
-    const a = places.get(`${region}:${from}`)?.hub?.square, ends = to === 'road' && a ? roadEnds(a, 900) : [], b = ends[0] ?? places.get(`${region}:${to}`)?.hub?.square, free = (x: number, z: number): boolean => regionAt(x, z) === region && safe.every((s) => !s.town || Math.hypot(s.x - x, s.z - z) > s.r + 1);
+    const a = places.get(`${region}:${from}`)?.hub?.square, ends = to === 'road' && a ? roadEnds(a, 900) : [], b = ends[0] ?? places.get(`${region}:${to}`)?.hub?.square, free = (x: number, z: number): boolean => regionAt(x, z) === region && safe.every((s) => !s.town || Math.hypot(s.x - x, s.z - z) > s.r + 1 || s.through?.(x, z));
     const best = a && b ? out(from, b).flatMap((p) => (ends.length ? ends : out(to, a)).flatMap((q) => { const l = laneBetween(p, q, free), w = l && bridged(l); return w ? [w] : []; })).sort((p, q) => p.lane.length + p.spans.length * 25 - q.lane.length - q.spans.length * 25)[0] : undefined;
     if (!best) { complain(`lanes: no way on foot from "${from}" to "${to}"`); return []; }
     spans.push(...best.spans);

@@ -3,11 +3,12 @@ import { findCell } from '../finds/pieces.ts';
 import { BOOKS } from './books.ts';
 import { realmCell } from './cell.ts';
 import { openHomes, solidOf } from './homes.ts';
-import { planOf } from './plan.ts';
+import { createLocator, planOf } from './plan.ts';
 import type { RegionId } from '../continent/api.ts';
 import type { Structure } from '../frontier/layout.ts';
 import type { TownStage } from '../town/types.ts';
 import { GROWS, hubOfTown, townOf } from './builtTown.ts';
+import { hashString } from '../rng.ts';
 import type { HubPlan } from './hubs.ts';
 import { clearOfWonders, openWonders } from './wonders.ts';
 import { openTownscapes, townPieces, townTrees } from './townscape.ts';
@@ -43,8 +44,9 @@ export function settleRealm(): void {
 
 /** The same town at another stage of its life, for pictures: `most` is what it may become. Not for a running game. */
 export function showStage(id: string, stage: TownStage, most: TownStage): HubPlan {
-  const region = id.split(':')[0]!, plan = planOf(region as RegionId)!, place = plan.places.get(id)! as { hub: HubPlan }, h = plan.book.draft.hubs[id.slice(region.length + 1)]!, old = new Set(place.hub.structures), { town } = place.hub, site = { ...contSites().find((s) => s.id === h.at.by)!, x: town!.x, z: town!.z, yaw: town!.yaw };
-  const hub = hubOfTown(id, h, site, { stage, most, wanted: GROWS[stage], wall: stage >= 6 ? 'stone_wall' : stage === 5 ? 'palisade' : null }), open = plan as { structures: readonly Structure[]; clearings: readonly { x: number; z: number; r: number }[] };
-  open.structures = [...plan.structures.filter((s) => !old.has(s)), ...hub.structures]; open.clearings = [...plan.clearings, ...hub.lanes.map((l) => ({ x: l.x, z: l.z, r: l.r + 2 })), ...townOf(hub)!.plots.map((p) => ({ x: (p.quad[0].x + p.quad[2].x) / 2, z: (p.quad[0].z + p.quad[2].z) / 2, r: Math.hypot(p.w, p.d) / 2 + 1 }))]; place.hub = hub;
+  const region = id.split(':')[0]!, plan = planOf(region as RegionId)!, place = plan.places.get(id)! as { hub: HubPlan }, h = plan.book.draft.hubs[id.slice(region.length + 1)]!, old = new Set(place.hub.structures), at = place.hub.town ?? createLocator(plan.book, () => {}).find(h.at), site = { ...contSites()[0]!, id, x: at.x, z: at.z, yaw: place.hub.town?.yaw ?? (hashString(id) % 628) / 100 };
+  // At the stage it has, with everything its author has asked for.
+  const own = { camp: 2, village: 4, town: 5, city: 6 }[h.kind] === stage && most === stage, hub = hubOfTown(id, h, site, own ? {} : { stage, most, wanted: GROWS[stage], wall: stage >= 6 ? 'stone_wall' : stage === 5 ? 'palisade' : null }), open = plan as { structures: readonly Structure[]; clearings: readonly { x: number; z: number; r: number }[] };
+  open.structures = [...plan.structures.filter((s) => !old.has(s)), ...hub.structures]; open.clearings = [...plan.clearings, ...hub.lanes.map((l) => ({ x: l.x, z: l.z, r: l.r + 2 })), ...townOf(hub)!.strips.flatMap((q) => q.points.map((p) => ({ x: p.x, z: p.z, r: q.half + 2.4 }))), ...townOf(hub)!.plots.map((p) => ({ x: (p.quad[0].x + p.quad[2].x) / 2, z: (p.quad[0].z + p.quad[2].z) / 2, r: Math.hypot(p.w, p.d) / 2 + 1 }))]; place.hub = hub;
   const plans = BOOKS.map((b) => planOf(b.id)!); openHomes(plans); openTownscapes(); forgetCells(); return hub;
 }
