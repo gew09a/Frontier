@@ -101,6 +101,13 @@ function strayed(land: TownLand, points: readonly Pt[], by: number, mid: Pt | nu
   return bent.map((p, i) => (soaked(land, p, 3) && !soaked(land, line.points[i]!, 0) ? line.points[i]! : p));
 }
 
+/** A road that crosses the market place on its way out begins behind it instead, at the back, where it leaves for the last time. */
+function leaving(points: Pt[], m: Market | null): Pt[] {
+  if (!m) return points; let last = -1; points.forEach((p, i) => { if (toRim(m.rim, p) < -3) last = i; }); if (last < 0 || last > points.length - 6) return points;
+  const next = points[last + 1]!, from0 = m.sides.flat().reduce((a, b) => (far(b, next) < far(a, next) ? b : a)), start = mix(from0, m, 2.6 / Math.max(3, far(from0, m)));
+  return evenly([start, ...points.slice(last + 1).filter((p) => toRim(m.rim, p) > 1.5)], STEP);
+}
+
 export function layWays(asked: TownInput, land: TownLand, rng: Rng): Ways {
   const o: TownInput = land.roads.some((w) => w.points.some((p, i) => i > 0 && offPiece(asked.x, asked.z, w.points[i - 1]!, p) < 16)) ? asked : { ...asked, ...dryFoot(asked, land) };
   const reach = REACH[o.most]!, net = new Net(land, o.most), mid = { x: o.x, z: o.z }, all = arms(o, land, reach, rng), stray = o.most >= 5 ? 2.3 : 2.9;
@@ -120,15 +127,17 @@ export function layWays(asked: TownInput, land: TownLand, rng: Rng): Ways {
     // It leaves from the back of the market place, if that lies on its side, or straight from the main street.
     const t = lead(a.points), pts = a.points.filter((_, n) => n % 3 === 0), wide = WIDTH('main', o.most)[0] + 1.5; let start: Pt = high.line.on(high.line.near(mid).s), skip = 1;
     if (market) {
-      const c = Math.cos(market.yaw + Math.PI), s = Math.sin(market.yaw + Math.PI), over = Array.from({ length: 12 }, (_, i) => mix(start, pts[Math.min(pts.length - 1, 4)]!, i / 11)).some((p) => toRim(market.rim, p) < wide + 1);
-      if (Math.sin(t) * s + Math.cos(t) * c > 0.25 || over) {
+      const c = Math.cos(market.yaw + Math.PI), s = Math.sin(market.yaw + Math.PI);
+      if (Math.sin(t) * s + Math.cos(t) * c > 0.1) {
         const q = market.corners.reduce((m, p) => (Math.sin(t) * (p.x - m.x) + Math.cos(t) * (p.z - m.z) > 0 ? p : m)), l = far(q, market) || 1;
         start = mix(q, market, wide / l); const away = { x: q.x + s * 11, z: q.z + c * 11 };
         while (skip < pts.length && far(pts[skip]!, mid) < Math.max(far(away, mid) + 8, 20)) skip++;
-        mains.push(net.add('main', strayed(land, rounded([start, { x: q.x + s, z: q.z + c }, away, ...pts.slice(skip)], 2), stray, mid, reach, rng), 4, [false, true])); continue;
+        mains.push(net.add('main', leaving(strayed(land, rounded([start, { x: q.x + s, z: q.z + c }, away, ...pts.slice(skip)], 2), stray, mid, reach, rng), market), 4, [false, true])); continue;
       }
     }
-    mains.push(net.add('main', strayed(land, rounded([start, ...pts.slice(skip + 1)], 2), stray, mid, reach, rng), 4, [false, true]));
+    // Or from wherever on the street it has not far to go, on the side where there is no market.
+    if (market) { const to = pts[Math.min(pts.length - 1, 5)]!, n = high.line.near(to); if (Math.abs(n.s - high.line.near(mid).s) < 45) start = high.line.on(n.s); while (skip < pts.length - 6 && (far(pts[skip + 1]!, to) > far(start, to) || toRim(market.rim, pts[skip + 1]!) < 6)) skip++; }
+    mains.push(net.add('main', leaving(strayed(land, rounded([start, ...pts.slice(skip + 1)], 2), stray, mid, reach, rng), market), 4, [false, true]));
   }
   const bad = (p: Pt): boolean => land.wet(p.x, p.z) || !!land.taken?.(p.x, p.z), steep = (p: Pt, q: Pt): boolean => Math.abs(land.height(p.x, p.z) - land.height(q.x, q.z)) / Math.max(0.5, far(p, q)) > 0.42;
   const sound = (l: readonly Pt[]): boolean => l.every((p, i) => !bad(p) && (i === 0 || !steep(p, l[i - 1]!)));
@@ -242,7 +251,7 @@ function marketAt(o: TownInput, land: TownLand, high: Street, others: readonly n
     const at = (t: number, v: number): Pt => { const s = s0 + w * t, p = line.on(s), q = line.dir(s, 7), off = halfAt(high, s) + high.pave + v; return { x: p.x + q.uz * side * off, z: p.z - q.ux * side * off }; };
     const deep = (t: number): number => (green ? d * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(t, 0.82))), 0.62) * (1 + 0.09 * Math.sin(t * 9 + b1)) : d0 + (d - d0) * Math.pow(open > 0 ? t : 1 - t, 0.9) + 0.6 * Math.sin(t * 7 + b1) * Math.sin(Math.PI * t));
     let lo = Infinity, hi = -Infinity, wet = 0; for (let i = 0; i <= 6; i++) for (const v of [0, 0.5, 1]) { const p = at(i / 6, deep(i / 6) * v), h = land.height(p.x, p.z); lo = Math.min(lo, h); hi = Math.max(hi, h); if (land.wet(p.x, p.z) || land.taken?.(p.x, p.z)) wet++; }
-    const c = at(0.5 + (green ? 0 : open * 0.17), d * 0.42), p0 = line.on(line.near(c).s), facing = Math.atan2(c.x - p0.x, c.z - p0.z), score = (hi - lo) * 1.2 + Math.abs(m) * 0.12 + wet * 20 - others.reduce((q, t) => q + Math.max(0, Math.cos(t - facing)) * 4, 0) + rng() * 0.4;
+    const c = at(0.5 + (green ? 0 : open * 0.17), d * 0.42), p0 = line.on(line.near(c).s), facing = Math.atan2(c.x - p0.x, c.z - p0.z), score = (hi - lo) * 1.2 + Math.abs(m) * 0.12 + wet * 20 + (line.near(c).d < d * 0.3 || line.near(at(0.8, d * 0.6)).d < d * 0.3 || line.near(at(0.2, d * 0.6)).d < d * 0.3 ? 30 : 0) - others.reduce((q, t) => q + Math.max(0, Math.cos(t - facing)) * 4, 0) + rng() * 0.4;
     if (score >= worst) continue; worst = score;
     const front = Array.from({ length: n + 1 }, (_, i) => at(i / n, 0)), back = Array.from({ length: n + 1 }, (_, i) => at(1 - i / n, deep(1 - i / n))), rim = green ? [...front, ...back.slice(1, -1)] : [...front, ...back];
     const last = open > 0 ? back[0]! : back[n]!, wide = seenFrom({ ...c, yaw: facing + Math.PI }, last)[0] > 0 ? 1 : -1, tip = open > 0 ? front[n]! : front[0]!;

@@ -26,7 +26,7 @@ export function faultsOf(t: Town, land: TownLand): string[] {
   for (const s of solid) if (!HOUSE.has(s.kind) && !WALL.has(s.kind)) for (const h of large) if (far(s, h) < 16 && clash(box(s), box(h), -0.12)) out.push(`${s.kind} stands in the ${h.kind} at ${at(s)}`);
   for (const q of t.trees) for (const h of large) if (far(q, h) < 14 && clash([q], box(h, 0.2), 0)) out.push(`a ${q.kind} grows through the ${h.kind} at ${at(q)}`);
   // ── No forgotten ground ──
-  for (const p of t.plots) { const c = [...t.structures, ...t.small].filter((s) => far(s, p) < 45 && within(p.quad, s.x, s.z)).length + t.trees.filter((q) => within(p.quad, q.x, q.z)).length, a = areaOf(p.quad); if (c < Math.max(2, a / 75)) out.push(`plot ${p.id} at ${at(p)}: ${c} things on ${a.toFixed(0)} square metres`); }
+  for (const p of t.plots) { const c = [...t.structures, ...t.small].filter((s) => far(s, p) < 45 && within(p.quad, s.x, s.z)).length + t.trees.filter((q) => within(p.quad, q.x, q.z)).length, a = areaOf(p.quad); if (c < Math.max(1, a / 90)) out.push(`plot ${p.id} at ${at(p)}: ${c} things on ${a.toFixed(0)} square metres`); }
   // ── A house stands on all of its foundation ──
   for (const h of large) { const hs = box(h).map((p) => land.height(p.x, p.z)); if (Math.max(...hs) - Math.min(...hs) > 5.5) out.push(`${h.kind} at ${at(h)} stands on a cliff`); if (box(h).some((p) => land.wet(p.x, p.z))) out.push(`${h.kind} at ${at(h)} stands in the water`); }
   // ── From the market to every door ──

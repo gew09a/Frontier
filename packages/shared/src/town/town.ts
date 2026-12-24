@@ -1,4 +1,4 @@
-import type { StructureKind } from '../frontier/layout.ts';
+import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import type { RegionId } from '../continent/api.ts';
 import { enclose } from '../realm/walls.ts';
 import { hashString, mulberry32 } from '../rng.ts';
@@ -6,10 +6,10 @@ import type { CultureId } from '../settlements/cultures.ts';
 import { Ground, fence, furnish, green, halvesOf } from './furnish.ts';
 import { ON_MARKET, setCamp, setMarket, type MarketSpots } from './market.ts';
 import { HOMES, askedFor, cutPlots, isPlaced, undivided } from './plots.ts';
-import { Line, cornersOf, evenly, far, from, mix, offPiece, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
+import { Line, clash, cornersOf, evenly, far, from, mix, offPiece, toPiece, toRim, within, type Pt, type Rect } from './shape.ts';
 import { halfAt, layWays, type Net } from './streets.ts';
 import { plant } from './trees.ts';
-import type { Door, Market, Plot, Street, Strip, Town, TownInput, TownLand } from './types.ts';
+import type { Door, Market, Placed, Plot, Street, Strip, Town, TownInput, TownLand } from './types.ts';
 
 /**
  * How a place is made. Ways first, then the green or the market, then plots, then whatever stands on them, then the wall round all of
@@ -23,11 +23,12 @@ export function buildTown(o: TownInput, land: TownLand, look: { culture: Culture
   for (const s of here) blockStreet(g, s);
   // Where a street comes out on the market place one has to get past.
   if (market) for (const s of here) for (const at of [0, s.line.length]) { const p = s.line.on(at); if (toRim(market.rim, p) < 3) g.keep(p.x, p.z, s.half + s.more + 0.4); }
-  const spots: MarketSpots = o.stage < 3 ? setCamp(g, o, luck('camp')) : market ? setMarket(g, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck('market')) : bare(o);
   // What people live in: every plot somebody has moved into by now, and next to them the ones that are only used.
   const now = o.stage < 3 ? [] : all.filter((p) => p.from <= o.stage), lived = o.most >= 5 && o.stage <= 4 ? undivided(now) : now, close = (p: Plot): boolean => lived.some((q) => far(p, q) < 46), used = o.stage < 3 ? [] : all.filter((p) => p.from > o.stage && net.streets[p.street] !== undefined && net.streets[p.street]!.from <= o.stage && close(p)), plots = [...lived, ...used];
   for (const p of lived) furnish(g, p, { input: o, stage: o.stage });
   for (const p of used) { p.use = 'orchard'; green(g, p, o); }
+  // The market comes last: whoever sells there has to leave the doors free.
+  const spots: MarketSpots = o.stage < 3 ? setCamp(g, o, luck('camp')) : market ? setMarket(g, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck('market')) : bare(o);
   for (const p of plots) if (p.kind !== 'chapel') fence(g, p, o, o.most >= 5 && p.address !== 'lane' ? back(g, p) : 0.5, !plots.some((q) => q !== p && p.street === q.street && far(p.quad[1], q.quad[0]) < 0.6));
   if (o.stage >= 3) named(g, wanted, missing); else missing.length = 0;
   lamps(g, o);
@@ -43,9 +44,19 @@ export function buildTown(o: TownInput, land: TownLand, look: { culture: Culture
   const strips = furlongs(g, o, net, plots, rim, luck('furlongs'));
   for (const [i, k] of wanted.filter((q) => q === 'field').entries()) { const q = strips[(i * 5 + 2) % Math.max(1, strips.length)]; if (q) g.door(k, { ...q.points[0]!, yaw: 0 }); else missing.push(k); }
   fill(g, o, net, plots, rim, market, luck('green'));
+  tidy(g);
   const shown = here.map((s) => trimmed(s, here, plots, rim, o));
   return { input: o, x: o.x, z: o.z, streets: shown, market: o.stage >= 3 ? market : null, plots, structures: g.structures, small: g.small, trees: g.trees.map((t) => plant(look.culture, look.region, t)), paths: g.paths, patches: g.patches, strips, doors: g.doors, gates, ...{ wake: spots.wake, stone: spots.stone }, chest: chestOf(g, spots), r, out: Math.max(r, ...strips.flatMap((q) => q.points.map((p) => far(p, o)))), missing };
 }
+
+/** The last look round, for what one plot has put into another or a wall into the street. */
+function tidy(g: Ground): void {
+  const houses = g.structures.filter((s) => s.plot !== undefined).map((s) => ({ s, q: cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, -0.1) })), solid = (s: Placed): boolean => FOOTPRINTS[s.kind].k !== 'none' && FOOTPRINTS[s.kind].k !== 'gate';
+  const bad = (s: Placed): boolean => solid(s) && ((g.edge(s) < -0.4 || cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, -0.05).some((p) => g.edge(p) < -0.7)) && !STANDS_THERE.has(s.kind) || houses.some((h) => h.s !== s && Math.abs(h.s.x - s.x) < 12 && Math.abs(h.s.z - s.z) < 12 && clash(cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }), h.q, 0) && !WALLS.has(s.kind)));
+  for (const l of [g.small, g.structures]) for (let i = l.length - 1; i >= 0; i--) if (l[i]!.plot === undefined && bad(l[i]!)) l.splice(i, 1);
+}
+/** What may stand on a street, and what may touch a house. */
+const STANDS_THERE: ReadonlySet<StructureKind> = new Set<StructureKind>(['lamp_post', 'signpost', 'rain_barrel', 'sack_heap', 'ale_pole', 'bollard']), WALLS: ReadonlySet<StructureKind> = new Set<StructureKind>(['low_wall', 'wattle', 'hedge', 'fence', 'palisade', 'stone_wall', 'ale_pole']);
 
 /** A main street is one as far as the town goes. Beyond its gate it is the road it was before. */
 function trimmed(s: Street, here: readonly Street[], plots: readonly Plot[], rim: readonly Pt[] | null, o: TownInput): Street {
