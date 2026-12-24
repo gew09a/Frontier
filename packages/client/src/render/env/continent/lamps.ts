@@ -5,7 +5,7 @@ import { lightUniforms } from './light.ts';
 import type { Thing } from './models.ts';
 import type { Lamp } from './ways.ts';
 
-/** The bloom around everything that shines, and the light it throws on the ground. By day faint, at night what one walks by. */
+/** The bloom around everything that shines, and the light it throws on the ground. A house one can go into shines like the one it was.  By day faint, at night what one walks by. */
 const LIT: Readonly<Record<string, { at: readonly [number, number, number]; size: number; warm: number; k: number; /** Metres of ground it lights. */ reach: number }>> = {
   lamp_post: { at: [0, 2.95, 0], size: 0.95, warm: 1, k: 0.9, reach: 8 }, candle_cluster: { at: [0, 0.75, 0], size: 1.25, warm: 1, k: 1, reach: 7.5 }, campfire: { at: [0, 0.7, 0], size: 1.3, warm: 1, k: 1, reach: 9 }, ember_brazier: { at: [0, 1.7, 0], size: 1.1, warm: 1, k: 0.9, reach: 8 },
   mage_tower: { at: [0.35, 10.4, 3.2], size: 2.1, warm: 0, k: 0.9, reach: 0 }, waystone: { at: [0, 2.4, 0], size: 1.4, warm: 0, k: 0.6, reach: 7 }, mine_entrance: { at: [2.1, 3, 1.2], size: 0.7, warm: 1, k: 1, reach: 6 }, burrow_hut: { at: [0, 0.9, 1.5], size: 0.9, warm: 1, k: 0.8, reach: 5 },
@@ -50,7 +50,7 @@ export function createLamps(): Lamps {
       const out: Lamp[] = [];
       let n = 0;
       for (const t of things) {
-        const l = LIT[t.kind];
+        const l = LIT[t.kind] ?? (t.kind.endsWith('_open') ? LIT[t.kind.slice(0, -5)] : undefined);
         if (!l || t.quiet || n >= ROOM) continue;
         const c = Math.cos(t.yaw), s = Math.sin(t.yaw), x = t.x + l.at[0] * c + l.at[2] * s, z = t.z - l.at[0] * s + l.at[2] * c;
         pos.set([x, t.y + l.at[1], z], n * 3); lamp.set([l.size, ((t.x * 7.3 + t.z * 3.1) % 100) / 100, l.warm, l.k], n * 4); n++;
