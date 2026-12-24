@@ -1,4 +1,4 @@
-import { BOOKS, ENEMIES, PEOPLE, PLACES, THINGS, placeAt, planOf, realmCell, regionAt, settleRealm, taleXp, type PlaceId, type RealmSpawn } from '@frontier/shared';
+import { BOOKS, besideTown, ENEMIES, PEOPLE, PLACES, THINGS, placeAt, planOf, realmCell, regionAt, settleRealm, taleXp, type PlaceId, type RealmSpawn } from '@frontier/shared';
 import { grantXp } from '../../sim/combat/progression.ts';
 import { createNpc, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { openAir } from '../../sim/openAir.ts';
@@ -25,7 +25,7 @@ const REALM: LifeSource = {
     const away = zone.realm?.away, spawns = c.spawns.map((s, i): CellSpawn => spawnOf(s, i)), w = zone.collision;
     const figures: CellFigure[] = [
       ...c.people.filter((id) => !away?.has(id)).map((id) => figure(id, (z) => { const d = PEOPLE[id]; return createNpc(z.nextId(), 'person', d.name, null, d.x, d.z, d.yaw, w, { person: d, ...(d.stable ? { way: stableWay(d.area) } : {}) }); })),
-      ...c.villagers.map((v, i) => figure(`villager ${i}`, (z) => createNpc(z.nextId(), 'villager', 'Villager', null, v.x, v.z, z.rng() * Math.PI * 2, w))),
+      ...c.villagers.map((v) => besideTown(v)).map((v, i) => figure(`villager ${i}`, (z) => createNpc(z.nextId(), 'villager', 'Villager', null, v.x, v.z, z.rng() * Math.PI * 2, w))),
       ...c.guards.map((g, i) => figure(`guard ${i}`, (z) => createNpc(z.nextId(), 'guard', 'Town Guard', null, g.x, g.z, g.yaw, w))),
       ...c.chests.map((g, i) => figure(`chest ${i}`, (z) => createNpc(z.nextId(), 'storehouse_chest', 'Storehouse', null, g.x, g.z, g.yaw, w))),
       ...c.things.map((t, i) => figure(`${t.id} ${i}`, (z) => createNpc(z.nextId(), 'thing', THINGS[t.id].name, null, t.x, t.z, t.yaw, w, { thing: THINGS[t.id] }))),
