@@ -36,7 +36,7 @@ export const STYLES: Readonly<Record<Mood, Style>> = {
   a: A,
   b: { ...A, name: 'Windswept', paint: [0.55, 0.7, 0.85, 0.96], grass: [1.75, 1.2, 1.9, 0.75], bodies: [2.4, 0.85, 0.35, 0.7], air: [0.35, 0.62, '#cfe3ea', 0.55], light: [1.06, '#fff4de', 0.45, 1.12, '#cbe2f6', 0.55], grade: [0.98, 0.04, 0.04], shadows: '#eaf4ff', lights: '#fdfeff', frame: 0.08, shade: 0.55, bloom: 0.7 },
   c: { ...A, name: 'Bold', paint: [0.28, 2.1, 0.35, 1.14], grass: [0.62, 1, 0.7, 0.1], bodies: [1.3, 0.7, 1.35, 0.82], air: [1.3, 1.2, '#cfdcd8', 0.1], light: [1.2, '#ffe2b4', 0.45, 0.95, '#b9cdea', 0.55], grade: [1.05, 0.30, 0], shadows: '#e6efff', lights: '#fffaf0', frame: 0.18, shade: 1.1, bloom: 0.45 },
-  d: { ...A, name: 'Dark painting', paint: [1.15, 0.8, 0, 0.8], grass: [1.1, 1, 1, 0.35], bodies: [1.5, 0.1, 0.5, 0.58], air: [0.12, 0.36, '#8d9698', 0.66], light: [0.92, '#ffd7a0', 0.55, 0.68, '#8396ae', 0.6], grade: [0.80, 0.42, 0.012], shadows: '#d7e6f2', lights: '#fff2d6', brush: 5.5, frame: 0.46, shade: 1.0, bloom: 1.5, gloom: 0.7 },
+  d: { ...A, name: 'Dark painting', paint: [1.15, 0.8, 0, 0.8], grass: [1.1, 1, 1, 0.35], bodies: [1.5, 0.1, 0.5, 0.58], air: [0.08, 0.34, '#98a0a3', 0.7], light: [1.08, '#f6dfbe', 0.5, 0.92, '#93a3b8', 0.6], grade: [0.76, 0.38, 0.012], shadows: '#d7e6f2', lights: '#fbf2e4', brush: 7.5, frame: 0.4, shade: 1.0, bloom: 1.5, gloom: 0.7 },
   e: { ...A, name: 'Ink and wash', paint: [0.30, 0.3, 0.5, 0.78], grass: [0.95, 0.75, 0.8, 0.45], bodies: [0.4, 0.5, 0.45, 0.6], air: [0.5, 0.6, '#ece6d6', 0.85], light: [0.96, '#fff6e2', 0.7, 1.3, '#efe9dc', 0.6], grade: [0.78, 0, 0.11], shadows: '#eef0f4', lights: '#fffaf0', brush: 2.2, ink: 1, wash: 1, frame: 0, shade: 0.45, bloom: 0.2 },
 };
 
@@ -57,11 +57,11 @@ export function chooseLook(v: Look): boolean { try { localStorage.setItem(KEY, v
 
 /** The mood of the moment, for shaders and for whoever mixes light and air. */
 export const style: Style = { ...STYLES[LOOK === 'classic' ? 'a' : LOOK] };
-export const styleUniforms = { uPaint: { value: new THREE.Vector4() }, uGrass: { value: new THREE.Vector4() }, uBodies: { value: new THREE.Vector4() } };
+export const styleUniforms = { uPaint: { value: new THREE.Vector4() }, uGrass: { value: new THREE.Vector4() }, uBodies: { value: new THREE.Vector4() }, /** How much of a line leaves and grass get where the picture is drawn in ink; kept in its alpha, which nobody else needs. */ uInkless: { value: 0 } };
 /** At once, without a new page. Does nothing in the classic world. */
 export function setStyle(v: Look): void {
   if (!PAINTED || v === 'classic') return;
   Object.assign(style, STYLES[v]);
-  styleUniforms.uPaint.value.set(...style.paint); styleUniforms.uGrass.value.set(...style.grass); styleUniforms.uBodies.value.set(...style.bodies);
+  styleUniforms.uPaint.value.set(...style.paint); styleUniforms.uGrass.value.set(...style.grass); styleUniforms.uBodies.value.set(...style.bodies); styleUniforms.uInkless.value = style.ink;
 }
 setStyle(LOOK);

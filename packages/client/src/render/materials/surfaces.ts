@@ -118,6 +118,9 @@ async function pixels(url: string, width: number, height: number): Promise<Uint8
 /** Slopes between neighbouring pixels, up to this many eighths of the full height per pixel. */
 export const SLOPE_RANGE = 0.35;
 
+/** Over how many pixels a slope is measured. Soft heights kept in bytes go down in steps, and one would see each of them as a line. */
+const WIDE = PAINTED ? 3 : 1;
+
 /** Two pictures of layers, one below the other. The second may be missing. */
 async function pair(a: string, na: number, b: string, nb: number, width: number): Promise<Uint8ClampedArray> {
   const [p, q] = await Promise.all([pixels(a, width, SIZE * na), nb > 0 ? pixels(b, width, SIZE * nb) : null]);
@@ -134,7 +137,7 @@ export async function surfaceArrays(colourUrl: string, heightUrl: string, layers
   for (let l = 0; l < layers; l++) {
     const base = l * SIZE * SIZE, at = (x: number, y: number): number => height[(base + (y & M) * SIZE + (x & M)) * 4]! / 255;
     for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
-      const i = (base + y * SIZE + x) * 4, h = at(x, y), dx = (at(x + 1, y) - at(x - 1, y)) / 2, dy = (at(x, y + 1) - at(x, y - 1)) / 2;
+      const i = (base + y * SIZE + x) * 4, h = at(x, y), dx = (at(x + WIDE, y) - at(x - WIDE, y)) / (2 * WIDE), dy = (at(x, y + WIDE) - at(x, y - WIDE)) / (2 * WIDE);
       tint[i + 3] = h * 255;
       bump[i] = Math.max(0, Math.min(255, 128 + (dx / SLOPE_RANGE) * 127)); bump[i + 1] = Math.max(0, Math.min(255, 128 + (dy / SLOPE_RANGE) * 127));
       // Lower than what is around it: less sky gets in.

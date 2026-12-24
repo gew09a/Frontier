@@ -74,7 +74,7 @@ const FRAG = /* glsl */`
   // Seen from above a picture of grass is right for a meadow. Down a bank it would run like paint, so there it is laid on from the side.
   // From which side: that is for the triangle to say. The rounded normal of a cliff two cells wide looks somewhere else, and the picture would be drawn out into hair.
   vec3 side = normalize( cross( dFdx( vWorld ), dFdy( vWorld ) ) ); side = side.y < 0.0 ? -side : side;
-  bool bank = min( vUp.y, side.y ) < 0.86;
+  bool bank = min( vUp.y, side.y ) < ${inLook('0.76', '0.86')};
   Surf turf, soil, s;
   if ( bank ) { turf = surfRound( SURF_TURF, vWorld, side, 1.0 ); soil = surfRound( SURF_EARTH, vWorld, side, 1.2 ); }
   else { turf = surfFlat( SURF_TURF, wp, 1.0 ); soil = surfFlat( SURF_EARTH, wp, 1.2 ); }

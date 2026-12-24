@@ -158,13 +158,13 @@ const LUSH: CoverKind[] = [
     tint: `${GREEN} vColor.rgb = color.rgb * mix( g, vec3( 0.150, 0.175, 0.070 ), 0.55 * smoothstep( 0.2, 0.7, worn ) ) * ( 1.10 + 0.3 * h1( b ) );`,
   },
   {
-    name: 'footstone', prop: cobbles(5), count: 1100, tile: 46, scale: [0.6, 1.5], anywhere: true,
+    name: 'footstone', prop: cobbles(5), count: 850, tile: 46, scale: [0.6, 1.5], anywhere: true,
     live: `${A} gather( b, 0.08 + 0.45 * r ); ${SPOT} alive = step( abs( foot.x - 0.3 ), 0.34 ) * step( foot.z, 0.3 ) * step( 0.42, n1( b * 0.5 + 25.0 ) );`,
     tint: 'vColor.rgb = color.rgb * mix( vec3( 0.95, 0.92, 0.88 ), gc.rgb * 1.7, 0.5 ) * ( 0.75 + 0.35 * h1( b ) );',
   },
   {
     // Under every tree, and thick on the floor of a wood.
-    name: 'fallen', prop: fallen(7), count: 2100, tile: 44, scale: [0.75, 1.35], anywhere: true, thin: true,
+    name: 'fallen', prop: fallen(7), count: 1900, tile: 44, scale: [0.75, 1.35], anywhere: true, thin: true,
     live: `${A} ${SPOT} float crown = foot.y * ( 1.0 - smoothstep( 0.6, 3.3, foot.x ) ); alive = step( r, max( crown * 0.95, 0.42 * ca.g + 0.30 * cc.r ) * ( 0.4 + 0.9 * n1( b * 0.33 + 8.0 ) ) ) * step( 0.05, foot.x ) * step( wayShare( road, n ), 0.8 );`,
     tint: 'float q = h1( b + 6.0 ), k = n1( b * 0.08 + 33.0 ); vec3 leaf = mix( vec3( 0.250, 0.145, 0.062 ), vec3( 0.360, 0.235, 0.085 ), q ); leaf = mix( leaf, vec3( 0.300, 0.110, 0.050 ), 0.7 * step( 0.72, k ) ); vColor.rgb = color.rgb * mix( leaf, gc.rgb, 0.18 ) * ( 0.8 + 0.4 * q ) * shadeAt( foot.x );',
   },
@@ -272,7 +272,7 @@ const CLASSIC: CoverKind[] = [
   },
 ];
 /** Ferns are fronds, not swords. */
-const softer = (k: CoverKind): CoverKind => (k.name === 'fern' ? { ...k, prop: softFern(6), count: 620, scale: [0.6, 1.25], thin: true } : k.name === 'bluebell' ? { ...k, prop: blossoms(61, 13, 1.25, 0.86), count: 1900, scale: [0.8, 1.25], thin: true } : k.name === 'bracken' ? { ...k, prop: softFern(14, 8, 0.8), scale: [0.55, 1.2], thin: true } : k);
+const softer = (k: CoverKind): CoverKind => (k.name === 'fern' ? { ...k, prop: softFern(6), count: 620, scale: [0.6, 1.25], thin: true } : k.name === 'bluebell' ? { ...k, prop: blossoms(61, 13, 1.3, 1.12), count: 1900, scale: [0.85, 1.35], thin: true } : k.name === 'bracken' ? { ...k, prop: softFern(14, 8, 0.8), scale: [0.55, 1.2], thin: true } : k);
 const KINDS: CoverKind[] = PAINTED ? [...CLASSIC.filter((k) => !GONE.has(k.name) && !LUSH.some((l) => l.name === k.name)).map(softer), ...LUSH] : CLASSIC;
 /** Where shade is laid down beforehand, plants stand in it as well. */
 for (const k of KINDS) k.tint += ' vColor.rgb *= 1.0 - uDim * 0.9 * cc.b;';

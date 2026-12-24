@@ -107,6 +107,7 @@ uniform float uAspect;
 uniform float uGrain;
 ${PAINTED ? `
 uniform highp sampler2D tDepth;
+uniform sampler2D tScene;
 uniform vec2 uTexel, uNearFar;
 /** Fullness, contrast, lifted darks; ink, wash. */
 uniform vec3 uGrade; uniform vec2 uInk; uniform vec3 uShadows, uLights;
@@ -146,7 +147,7 @@ ${PAINTED ? `
     g = mix( g, paper * clamp( wash * 1.10 + 0.05, 0.0, 1.0 ), uInk.y );
   }
   if ( uInk.x > 0.0 ) {
-    float hand = soft2( vUv * vec2( uAspect, 1.0 ) * 9.0 ), line = max( inkAt( vUv, 0.75 + 0.9 * hand ), 0.55 * inkAt( vUv, 1.7 ) );
+    float hand = soft2( vUv * vec2( uAspect, 1.0 ) * 9.0 ), leafless = min( texture2D( tScene, vUv ).a, min( texture2D( tScene, vUv + uTexel * 1.5 ).a, texture2D( tScene, vUv - uTexel * 1.5 ).a ) ), line = max( inkAt( vUv, 0.75 + 0.9 * hand ), 0.55 * inkAt( vUv, 1.7 ) ) * mix( 0.10, 1.0, leafless );
     g = mix( g, vec3( 0.115, 0.098, 0.090 ), line * uInk.x * ( 0.45 + 0.5 * hand ) );
   }` : `  vec3 g = mix( vec3( lum ), c, 0.94 );
   // Cold in the dark, a breath of warmth in the light, and a little more between them.
@@ -206,7 +207,7 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
   const pass = (fragmentShader: string, uniforms: Record<string, unknown>): THREE.ShaderMaterial => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, value]) => [k, { value }])), depthTest: false, depthWrite: false, toneMapped: false });
   const mShade = pass(SHADE, { tDepth: picture.depthTexture, uInverse: new THREE.Matrix4(), uTexel: new THREE.Vector2(), uScale: 1 }), mSmooth = pass(SMOOTH, { tShade: null, uStep: new THREE.Vector2() });
   const mBright = pass(BRIGHT, { tMap: picture.texture, uTexel: new THREE.Vector2() }), mDown = pass(DOWN, { tMap: null, uTexel: new THREE.Vector2() }), mUp = pass(UP, { tMap: null, tOver: null, uTexel: new THREE.Vector2() });
-  const mCompose = pass(COMPOSE, { tMap: picture.texture, tShade: shade[0]!.texture, tBloom: up[0]!.texture, uLook: new THREE.Vector4(), uAspect: 1, uGrain: 0, ...(PAINTED ? { tDepth: picture.depthTexture, uTexel: new THREE.Vector2(), uNearFar: new THREE.Vector2(), uGrade: new THREE.Vector3(), uInk: new THREE.Vector2(), uShadows: new THREE.Color(), uLights: new THREE.Color() } : {}) });
+  const mCompose = pass(COMPOSE, { tMap: picture.texture, tShade: shade[0]!.texture, tBloom: up[0]!.texture, uLook: new THREE.Vector4(), uAspect: 1, uGrain: 0, ...(PAINTED ? { tDepth: picture.depthTexture, tScene: picture.texture, uTexel: new THREE.Vector2(), uNearFar: new THREE.Vector2(), uGrade: new THREE.Vector3(), uInk: new THREE.Vector2(), uShadows: new THREE.Color(), uLights: new THREE.Color() } : {}) });
   const mBrush = stroke ? pass(BRUSH, { tMap: picture.texture, tDepth: picture.depthTexture, uTexel: new THREE.Vector2(), uSize: 1, uNearFar: new THREE.Vector2() }) : null;
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mCompose), stage = new THREE.Scene(), eye = new THREE.Camera();
   sheet.frustumCulled = false;

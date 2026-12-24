@@ -53,7 +53,15 @@ function leaves(n: number, l: number, w: number, reach: number, y: readonly [num
 /** Clover and what else keeps low. */
 export const clover = (seed: number): Prop => [part(leaves(26, 0.062, 0.05, 0.3, [0.025, 0.085], 0.5, seed), { c: '#ffffff', v: 0.10, top: 0, flatUp: true, fade: [0, 0.09, 0.7], surf: 'none' })];
 /** What came down from the trees last week, and the year before. */
-export const fallen = (seed: number): Prop => [part(leaves(13, 0.105, 0.062, 0.42, [0.012, 0.035], 0.55, seed), { c: '#ffffff', v: 0.22, top: 0, flatUp: true, surf: 'none' })];
+export function fallen(seed: number): Prop {
+  const r = mulberry32(seed), out: Poly[] = [], n = 10;
+  for (let i = 0; i < n; i++) {
+    const a = r() * TAU, d = 0.44 * Math.sqrt((i + 0.5) / n), x = Math.sin(a) * d, z = Math.cos(a) * d, o = r() * TAU, X = Math.sin(o), Z = Math.cos(o), l = 0.07 + r() * 0.045, w = l * (0.26 + r() * 0.12), y = 0.012 + r() * 0.02, curl = (r() - 0.2) * 0.03, p: number[] = [];
+    for (const [u, v] of [[-1, 0], [-0.35, 1], [0.35, 0.8], [1, 0], [0.35, -0.8], [-0.35, -1]] as const) p.push(x + X * u * l * 0.5 - Z * v * w, y + Math.abs(u) * curl + Math.abs(v) * 0.006, z + Z * u * l * 0.5 + X * v * w);
+    out.push({ p, f: [0, 1, 5, 1, 2, 5, 2, 4, 5, 2, 3, 4], g: [0, 0, 0, 0] });
+  }
+  return [part(join(...out), { c: '#ffffff', v: 0.22, top: 0, flatUp: true, surf: 'none' })];
+}
 
 /** Plantain and dock: a rosette of broad leaves. */
 export function weed(seed: number): Prop {
@@ -78,6 +86,6 @@ export function blossoms(seed: number, n = 11, tall = 1, wide = 1): Prop {
 /** Three or four stones that water or feet have rounded, half sunk. */
 export function cobbles(seed: number): Prop {
   const r = mulberry32(seed), out: Poly[] = [];
-  for (let i = 0; i < 4; i++) { const a = i * 1.9 + r(), d = i ? 0.10 + r() * 0.12 : 0, k = (i ? 0.45 + r() * 0.4 : 1) * 0.11, p: V3 = [Math.sin(a) * d, 0, Math.cos(a) * d], wide = 0.8 + r() * 0.5; const q = loft([{ y: -0.4 * k, r: k * 0.9 }, { y: 0.12 * k, r: k }, { y: 0.52 * k, r: k * 0.72 }, { y: 0.68 * k, r: k * 0.2 }], { n: 7, capBot: false, phase: r() }); for (let v = 0; v < q.p.length; v += 3) q.p[v]! *= wide; out.push(xf(q, { p, r: [0, r() * 6, 0] })); }
+  for (let i = 0; i < 3; i++) { const a = i * 1.9 + r(), d = i ? 0.10 + r() * 0.12 : 0, k = (i ? 0.45 + r() * 0.4 : 1) * 0.11, p: V3 = [Math.sin(a) * d, 0, Math.cos(a) * d], wide = 0.8 + r() * 0.5; const q = loft([{ y: -0.3 * k, r: k * 0.96 }, { y: 0.34 * k, r: k * 0.90 }, { y: 0.66 * k, r: k * 0.36 }], { n: 7, capBot: false, phase: r() }); for (let v = 0; v < q.p.length; v += 3) q.p[v]! *= wide; out.push(xf(q, { p, r: [0, r() * 6, 0] })); }
   return [part(join(...out), { c: '#8a8272', v: 0.14, top: 0.15, crease: 70, surf: 'none' })];
 }

@@ -119,7 +119,7 @@ export function createCover(uniforms: GroundData['uniforms'], kinds: readonly Co
   const rnd = mulberry32(31337), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
   for (const k of kinds) {
     const mat = createWorldMaterial({
-      key: `cover-${k.name}`,
+      key: `cover-${k.name}`, leafy: true,
       patch: (sh) => {
         Object.assign(sh.uniforms, uniforms, { uFocus: focus }, PAINTED ? { uGrass: styleUniforms.uGrass } : {});
         sh.vertexShader = sh.vertexShader
