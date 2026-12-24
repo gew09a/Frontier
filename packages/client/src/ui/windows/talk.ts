@@ -14,6 +14,7 @@ import { drawGoals } from './goals.ts';
 import { createGoodCell } from './goods.ts';
 import { createItemCell, drawDiff, verdictFor } from './items.ts';
 import { comparison, roleOf } from '../logic/gear.ts';
+import { createFigure } from './figure.ts';
 
 interface Line { row: ListRow; sub: (t: string) => void }
 
@@ -22,7 +23,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   const { state, intents } = ui.g;
   const win = ui.windows.create({
     id: 'talk', title: 'Somebody', group: 'left',
-    onClose: () => { if (waiting?.id) quietUntil = performance.now() + ECHO_MS; npc = -1; waiting = null; },
+    onClose: () => { figure.leave(); if (waiting?.id) quietUntil = performance.now() + ECHO_MS; npc = -1; waiting = null; },
   });
   const title = textOf(div('offers__place', win.body));
   const hall = div('talk__hall', win.body);
@@ -43,6 +44,8 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   let lastNpc = -1, quietUntil = 0, shownPage = '';
   /** Which of the things offered I want, and for which tale. */
   let gift = 0, giftOf = '';
+  /** Me, wearing what I am about to choose. */
+  const figure = createFigure(ui);
   const lines: Line[] = [];
 
   const rows = (): TalkRow[] => talkRows(offers.map((offer) => ({ offer, status: taleStatus(offer, state.tales, logIsNewer) })), services);
@@ -126,7 +129,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     if (offered.length || goods.length) {
       if (offered.length > 1) div('talk__choose', scroll, s === 'ready' ? 'Choose one' : 'One of these, when it is done');
       const gifts = div('talk__gifts', scroll), boxes: HTMLElement[] = [];
-      const choose = (n: number): void => { gift = n; boxes.forEach((b, i) => { b.classList.toggle('is-chosen', i === n); b.setAttribute('aria-checked', String(i === n)); }); };
+      const choose = (n: number): void => { gift = n; figure.wear(offered[n] ?? null); boxes.forEach((b, i) => { b.classList.toggle('is-chosen', i === n); b.setAttribute('aria-checked', String(i === n)); }); };
       offered.forEach((gear, n) => {
         const pick = s === 'ready' && offered.length > 1, box = div(`talk__gear ${pick ? 'talk__gear--pick' : ''}`, gifts);
         box.dataset.rarity = gear.rarity;
@@ -141,6 +144,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
         box.addEventListener('click', () => choose(n));
       });
       if (s === 'ready' && offered.length > 1) { gifts.setAttribute('role', 'radiogroup'); choose(gift); }
+      if (offered.length) { figure.wear(offered[gift] ?? offered[0]!); gifts.before(figure.el); gifts.classList.add('has-figure'); }
       for (const [id, n] of goods) if (GOODS[id]) createGoodCell(ui, gifts, 'right', () => '').set(GOODS[id], n);
     }
 
