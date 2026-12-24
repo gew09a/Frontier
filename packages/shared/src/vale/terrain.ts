@@ -41,7 +41,7 @@ export const AREAS: Readonly<Record<AreaId, AreaDef>> = {
   orchard: area('orchard', 'Cobb\'s Orchard', -12, 258, 64, [3, 3], 'Rows of apple trees, and five old ones, each with a name on it, and a widow who talks to them.'),
   hives: area('hives', 'Fell\'s Hives', -258, 146, 46, [3, 3], 'Straw hives on sunny terraces. Keep your voice down. They have had news.'),
   smoulder: area('smoulder', 'The Smoulder', 238, 196, 48, [4, 4], 'Smoke that keeps low, from a fire nobody will own to.'),
-  farshore: area('farshore', 'The Far Shore', 276, 72, 34, [5, 6], 'A strip of shingle under the cliffs. The ferry stopped here, and so did the ferrywoman.'),
+  farshore: area('farshore', 'The Far Shore', 276, 72, 34, [5, 5], 'A strip of shingle under the cliffs. The ferry stopped here, and so did the ferrywoman.'),
   tithepost: area('tithepost', 'The Tithe Post', -96, -52, 58, [6, 7], 'White handprints on grey cloth. They weigh what comes in, and write down who carried it.'),
   lookout: area('lookout', 'The Lookout', 196, -90, 54, [8, 8], 'From up here one sees both roads, the lake, and who is on them. Somebody is being paid to.'),
   highfold: area('highfold', 'Highfold', -212, -254, 58, [8, 8], 'A sheepfold with no sheep in it. Somebody has swept the hearth, and hung things in the walls.'),
