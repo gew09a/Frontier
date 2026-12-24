@@ -1,12 +1,23 @@
-import { BOOKS, cellKey, cellOf, planOf, type RegionPlan, type Structure } from '@frontier/shared';
-import { structureFeed } from './feed.ts';
+import { BOOKS, cellKey, cellOf, contHeight, planOf, type RegionPlan, type Structure, type StructureKind } from '@frontier/shared';
+import { structureFeed, type Built } from './feed.ts';
 import type { Yard } from './ways.ts';
 
 /**
  * What the authors of the regions have built, for the picture: towns, camps, fences, graves. Where all
  * of it stands is known as soon as the land is there (net/land.ts brings the plans along).
  */
-const none: readonly Structure[] = [];
+const none: readonly Built[] = [];
+
+/** These lie on a slope as it is. Everything else stands upright on the lowest ground under it. */
+const FOLLOWS: ReadonlySet<StructureKind> = new Set(['field', 'garden', 'fence', 'hedge', 'low_wall', 'iron_fence', 'spike_wall', 'thorn_wall', 'barricade']);
+const STEEPEST = 0.55;
+/** As it is drawn: a field is standing grain, and it climbs the hill it was sown on. */
+function drawn(s: Structure): Built {
+  if (!FOLLOWS.has(s.kind)) return s;
+  const c = Math.cos(s.yaw), n = Math.sin(s.yaw), wide = s.kind === 'field' ? 4 * s.s : 1.6 * s.s, deep = s.kind === 'field' ? 3.4 * s.s : 0, h = (r: number, b: number): number => contHeight(s.x + r * c + b * n, s.z - r * n + b * c), cut = (v: number): number => Math.max(-STEEPEST, Math.min(STEEPEST, v));
+  const lean = cut((h(wide, 0) - h(-wide, 0)) / (2 * wide)), tilt = deep ? cut((h(0, deep) - h(0, -deep)) / (2 * deep)) : 0;
+  return { ...s, ...(s.kind === 'field' ? { look: 'grain' as const } : {}), y: h(0, 0) - 0.04, lean, tilt };
+}
 
 /** Beaten ground: the square and before every door. The streets are the land's roads. */
 export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
@@ -22,13 +33,13 @@ export function* yardsOf(plan: RegionPlan): Iterable<Yard> {
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {
-  const cells = new Map<number, Structure[]>(), yards: Yard[] = [];
+  const cells = new Map<number, Structure[]>(), ready = new Map<number, readonly Built[]>(), yards: Yard[] = [];
   for (const b of BOOKS) {
     const p = planOf(b.id);
     if (!p) continue;
     for (const s of p.structures) { const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k); if (l) l.push(s); else cells.set(k, [s]); }
     yards.push(...yardsOf(p));
   }
-  structureFeed.add({ id: 'realm', structures: (cx, cz) => cells.get(cellKey(cx, cz)) ?? none, yards: () => yards });
+  structureFeed.add({ id: 'realm', structures: (cx, cz) => { const k = cellKey(cx, cz); let l = ready.get(k); if (!l) ready.set(k, l = cells.get(k)?.map(drawn) ?? none); return l; }, yards: () => yards });
   return () => { structureFeed.remove('realm'); };
 }
