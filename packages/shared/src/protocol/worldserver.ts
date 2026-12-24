@@ -17,5 +17,7 @@ export type WorldDevCommand =
   | { k: 'ready'; level: number; tree?: string }
   /** So many times the experience, until one leaves. */
   | { k: 'xp'; factor: number }
+  /** A set piece of Briarvale, now, and me beside it. Without a name: which ones there are. */
+  | { k: 'event'; name?: string }
   /** Walking and flying this many times as fast. */
   | { k: 'speed'; factor: number };

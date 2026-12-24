@@ -85,3 +85,7 @@ export const hooves = (t: Track): void => {
   t.scatter(46, 0.08, d - 0.25, (at) => { const a = 0.35 + 0.65 * bell(d, 0.45, 1.3)(at); t.noise({ at, dur: 0.11, type: 'lp', f: t.vary(210, 0.35), amp: (x) => a * perc(0.004, 0.08)(x) }); });
   t.filter('lp', 900);
 };
+/** The Host's drum on the march: one for each foot, and the second a little tired. */
+export const marchDrum = (t: Track): void => {
+  for (const [at, a, f] of [[0, 1, 92], [0.62, 0.72, 84]] as const) { t.tone({ at, dur: 0.42, f: glide(f * 1.5, f, 0.05), amp: (x) => a * perc(0.003, 0.3)(x) }); t.noise({ at, dur: 0.07, type: 'lp', f: 900, amp: (x) => 0.35 * a * perc(0.002, 0.04)(x) }); }
+};

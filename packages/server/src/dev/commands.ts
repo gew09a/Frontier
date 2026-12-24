@@ -13,6 +13,7 @@ import { zoneOf, type World } from '../sim/world.ts';
 import { emitAt, setOut, type Zone } from '../sim/zone.ts';
 import { changePurse } from '../world/purse.ts';
 import { forgetTalents, takeTree } from '../world/talents.ts';
+import { tryPiece } from '../world/vale/pieces.ts';
 import { setTale } from '../world/vale/tales.ts';
 import { learnAll } from '../world/vale/training.ts';
 import { devDungeon, devDungeonAt } from '../world/instances/dev.ts';
@@ -39,6 +40,7 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
     case 'town': { const r = runTownCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'hold': { const r = runWarCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'ready': { const text = makeReady(world, p, cmd.level, cmd.tree); restore(zoneOf(world, p), p); return note(p, text); }
+    case 'event': return note(p, tryPiece(zoneOf(world, p), p, cmd.name));
     case 'xp': setXpRate(p, cmd.factor); return note(p, `${cmd.factor} times the experience, until you leave.`);
     case 'speed': return note(p, hurry(p, cmd.factor).text);
     // Handled where it waits for its step: net/intents.ts.

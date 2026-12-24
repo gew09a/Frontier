@@ -1,9 +1,13 @@
-import type { Goods, ServerMsg } from '@frontier/shared';
+import { TICK_MS, type Goods, type ServerMsg } from '@frontier/shared';
+import { steerToward } from '../../sim/ai/steering.ts';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import { grantXp } from '../../sim/combat/progression.ts';
-import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
-import { emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
+import { createNpc, type EnemyEntity, type Entity, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
+import { addEntity, emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
+import { teleportPlayer } from '../../sim/teleport.ts';
 import { changePurse } from '../purse.ts';
+import { COUNT } from './pieces/count.ts';
+import { LANTERNS } from './pieces/lanterns.ts';
 import { STAMPEDE } from './pieces/stampede.ts';
 
 /**
@@ -39,7 +43,12 @@ export interface Run {
   readonly part: Map<number, string>;
 }
 
-const PIECES: readonly Piece[] = [STAMPEDE];
+/** Pieces go on with every so many ticks. */
+const PIECE_TICKS = 2;
+const PIECES: readonly Piece[] = [STAMPEDE, COUNT, LANTERNS];
+/** For whoever wants to see one now: `/event stampede`. */
+export const pieceNamed = (name: string): Piece | undefined => PIECES.find((p) => p.id === `piece:${name}`);
+export const PIECE_NAMES: readonly string[] = PIECES.map((p) => p.id.slice(6));
 /** Between any two: one wants to breathe. And whoever has seen it gets this share of what it pays. */
 const REST_MS = 90_000, AGAIN = 0.35;
 
@@ -55,10 +64,28 @@ export function next(zone: Zone, run: Run, text?: string): void { run.step++; ru
 export const personOf = (zone: Zone, id: string): NpcEntity | undefined => [...zone.npcs.values()].find((e) => e.person?.id === id);
 /** Out loud, over their head. */
 export function calls(zone: Zone, id: string, text: string): void { const e = personOf(zone, id); if (e) emitAt(zone, { e: 'say', id: e.id, text }, e.move.x, e.move.z); }
+export const says = (zone: Zone, e: Entity, text: string): void => emitAt(zone, { e: 'say', id: e.id, text }, e.move.x, e.move.z);
+/** Somebody for the occasion, or something that floats: drawn with this body, and nobody one could hit. */
+export function extra(zone: Zone, run: Run, body: string, name: string, x: number, z: number, yaw: number, part: string): NpcEntity {
+  const e = createNpc(zone.nextId(), 'person', name, null, x, z, yaw, zone.collision, { body });
+  addEntity(zone, e); run.cast.add(e.id); run.part.set(e.id, part);
+  return e;
+}
+export const extrasOf = (zone: Zone, run: Run, part?: string): NpcEntity[] => [...run.cast].map((id) => zone.npcs.get(id)).filter((e): e is NpcEntity => !!e && (part === undefined || run.part.get(e.id) === part));
+/** One step on, round what is in the way. True when there. Called with every tick of a piece, so for two ticks at once. */
+export function stepTo(zone: Zone, e: NpcEntity, to: { x: number; z: number }, pace: number, floats = false): boolean {
+  const dx = to.x - e.move.x, dz = to.z - e.move.z, d = Math.hypot(dx, dz), step = (pace * TICK_MS * PIECE_TICKS) / 1000;
+  if (d <= Math.max(step, 0.12)) { e.spd = 0; return true; }
+  const dir = floats ? { x: dx / d, z: dz / d } : steerToward(zone.collision, e.move.x, e.move.z, to.x, to.z, 0.35, 0);
+  if (dir.x === 0 && dir.z === 0) { e.move.x += (dx / d) * step; e.move.z += (dz / d) * step; } else { e.move.x += dir.x * step; e.move.z += dir.z * step; }
+  if (!floats) { e.move.y = zone.collision.height(e.move.x, e.move.z); e.move.yaw = Math.atan2(dx, dz); }
+  e.spd = pace; zone.grid.update(e);
+  return false;
+}
 export const castOf = (zone: Zone, run: Run): EnemyEntity[] => [...run.cast].map((id) => zone.enemies.get(id)).filter((e): e is EnemyEntity => !!e);
 
 export function runPieces(zone: Zone): void {
-  if (zone.tick % 2 !== 0) return;
+  if (zone.tick % PIECE_TICKS !== 0) return;
   const s = stageOf(zone);
   if (zone.tick % 20 === 0) for (const piece of PIECES) {
     if (s.runs.some((r) => r.piece === piece)) continue;
@@ -106,4 +133,19 @@ function pay(zone: Zone, s: Stage, run: Run, p: PlayerEntity, how: 'good' | 'bad
   emitAt(zone, { e: 'loot', items: [], coins: purse, ...(things ? { goods: things } : {}), from: 'quest' }, p.move.x, p.move.z, p.id);
   sendInventory(p);
   grantXp(zone, p, Math.round(xp * k), 'objective');
+}
+
+/** Dev: this one now, whoever it is meant for, and as if they had never seen it. */
+export function tryPiece(zone: Zone, p: PlayerEntity, name?: string): string {
+  const all = `Events: ${PIECE_NAMES.join(', ')}. Say /event ${PIECE_NAMES[0]}`;
+  if (!name) return all;
+  if (!zone.vale) return 'The events are all in Briarvale.';
+  const piece = pieceNamed(name);
+  if (!piece) return `There is no event "${name}". ${all}`;
+  const s = stageOf(zone);
+  if (!here(piece, p, piece.r * 0.6)) teleportPlayer(zone, p, piece.at.x, piece.at.z + 3);
+  if (s.runs.some((r) => r.piece === piece)) return `${piece.title}: already going on.`;
+  s.seen.get(p.name)?.delete(piece.id);
+  startPiece(zone, piece);
+  return `${piece.title}: it begins.`;
 }
