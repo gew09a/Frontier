@@ -57,7 +57,7 @@ export const hostLevy: CharacterDefinition = {
 // ── Pike: a pot on his head and a banner on his back ──
 const PIKE = personRig([{ name: 'flag', parent: 'chest', pos: [0.12, 2.5, -0.22], drive: { k: 'cloth', stiff: 9, lift: 0.14, back: 0.5, min: -0.2, max: 1.3, side: 0, flutter: 2.2 } }]);
 export const hostPike: CharacterDefinition = {
-  ...FOE, rig: PIKE, height: 2.14, radius: 0.5, muzzle: { bone: 'handR', at: [0, 0, 1.5] }, anim: withPosture(PIKE, spearAnims(PIKE, { hunch: 0.12, crouch: 0.06 }), { spRx: 0.05, hdRx: 0 }, { spRx: 0.18, hdRx: -0.16, hipY: -0.08 }),
+  ...FOE, rig: PIKE, height: 2.2, radius: 0.5, muzzle: { bone: 'handR', at: [0, 0, 1.5] }, anim: withPosture(PIKE, spearAnims(PIKE, { hunch: 0.12, crouch: 0.06 }), { spRx: 0.05, hdRx: 0 }, { spRx: 0.18, hdRx: -0.16, hipY: -0.08 }),
   build(b) {
     coat(b, { long: 0.34, tab: '#96918a' }); face(b, [0, 0.11, 0.125], 0.62); b.part('head', potHelm(1.08), CLAY); b.part('head', tube([[-0.19, 0.24, 0.02], [-0.14, 0.02, 0.09], [0, -0.07, 0.12], [0.14, 0.02, 0.09], [0.19, 0.24, 0.02]], [0.012], 4), { c: TAR }); b.part('chest', cowl(0.05, 1.02), DARKCLOTH);
     b.sides((s, n) => { b.part(`pad${n}`, b.mir(s, xf(cloth({ w0: 0.2, w1: 0.26, len: 0.24, cols: 3, rows: 3, thick: 0.02, curl: 0.08 }), { p: [0.09, 0.08, 0], r: [0.1, Math.PI / 2, 0] })), { c: (f) => (f.g % 2 ? '#74706a' : '#625e58'), v: 0.08 }); b.part(`fore${n}`, loft([{ y: -0.24, rx: 0.07, rz: 0.07 }, { y: -0.04, rx: 0.088, rz: 0.088 }], { n: 7 }), CLAY); }); greaves(b, CLAY);

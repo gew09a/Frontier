@@ -4,12 +4,18 @@ import { KIT, type KitId } from '../kit/structures.ts';
 import { propGeometry } from '../kit/prop.ts';
 import { valeSteps } from './index.ts';
 
+/** What stands on roots. */
+const TREE = /^(tree|pine|deadtree|oak|beech|fir|snag|birch|willow|webtree|spruce|larch|chestnut|mossoak|fieldelm|poplar|rowan|appletree|burnttree|stump)$/;
 const models = new Map<string, Model>();
 /** The near model of a kind, as plain numbers. */
 export function modelOf(key: string): Model {
   let m = models.get(key); if (m) return m;
   const i = key.lastIndexOf(':'), g = propGeometry(KIT[key.slice(0, i) as KitId].build(Number(key.slice(i + 1)), 0));
-  models.set(key, m = { p: g.getAttribute('position').array, f: g.index!.array }); return m;
+  // Earth that has gathered round a trunk is ground, not a thing (Paint.foot above 1); and up to the hip a tree is roots, which go round and under whatever is there.
+  const kind = key.slice(0, i), tree = TREE.test(kind), all = g.index!.array, fx = g.getAttribute('aFx'), at = g.getAttribute('position'), f: number[] = [];
+  for (let t = 0; t < all.length; t += 3) { const v = [all[t]!, all[t + 1]!, all[t + 2]!]; if (v.every((q) => fx.getZ(q) > 1.001) || (tree && v.every((q) => at.getY(q) < 1))) continue; f.push(...v); }
+  const used = new Set(f), from = at.array, p: number[] = [], to = new Map<number, number>(); for (const i of used) { to.set(i, p.length / 3); p.push(from[i * 3]!, from[i * 3 + 1]!, from[i * 3 + 2]!); }
+  models.set(key, m = { p, f: f.map((i) => to.get(i)!) }); return m;
 }
 /** Everything one sees in Briarvale that is not land, grass, water or alive. */
 export function valeDrawn(): Drawn[] {

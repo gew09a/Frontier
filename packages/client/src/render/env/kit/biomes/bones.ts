@@ -67,8 +67,8 @@ export function stump(v: number, l: Level): Prop {
   if (l) return out;
   // Something has always started over, on top.
   const green = cards(); for (let i = 0; i < 9; i++) { const a = i * 0.7, d = i < 5 ? 0.6 + r() * 0.5 : 1.75, y = i < 5 ? H + 0.05 : 0.05; card('frond', polar(a, d, y), [Math.sin(a) * 0.8, 0.75, Math.cos(a) * 0.8], [-Math.sin(a) * 0.7, 0.8, -Math.cos(a) * 0.7], 0.55, 1.05, green); }
-  out.push(part(green, { c: '#4c7030', v: 0.18, top: 0, round: [0, 0, 0], sway: (_x, y) => Math.max(0, y) * 0.02, foot }), part(join(...ROOTS.map((a, i) => { const k = 1.7 + 0.3 * ((i * 5) % 3), b = a + (i % 2 ? 0.3 : -0.34); return vine([polar(a, 0.9, 0.62), polar(a, 1.62, 0.3), polar((a * 2 + b) / 3, 1.62 + k * 0.4, 0.06), polar((a + b * 2) / 3, 1.6 + k * 0.75, i % 3 ? -0.1 : 0.08), polar(b, 1.6 + k * 1.1, -0.34)], [0.4, 0.33, 0.21, 0.14, 0.03], 7, 2); })), { c: (f) => (f.ny > 0.5 && f.g % 4 ? '#5c6340' : '#4a372a'), v: 0.06, top: 0.1, surf: 'bark' }),
-    ...earth(1.12, ROOTS.map((a) => [a, 1] as const), false, 0.7));
+  out.push(part(green, { c: '#4c7030', v: 0.18, top: 0, round: [0, 0, 0], sway: (_x, y) => Math.max(0, y) * 0.02, foot }), part(join(...ROOTS.map((a, i) => { const k = 1.0 + 0.2 * ((i * 5) % 3), b = a + (i % 2 ? 0.3 : -0.34); return vine([polar(a, 0.9, 0.62), polar(a, 1.62, 0.3), polar((a * 2 + b) / 3, 1.7 + k * 0.4, 0.08), polar((a + b * 2) / 3, 1.6 + k * 0.75, i % 3 ? -0.1 : 0.08), polar(b, 1.6 + k * 1.1, -0.34)], [0.4, 0.33, 0.21, 0.14, 0.03], 7, 2); })), { c: (f) => (f.ny > 0.5 && f.g % 4 ? '#5c6340' : '#4a372a'), v: 0.06, top: 0.1, surf: 'bark' }),
+    ...earth(0.9, ROOTS.map((a) => [a, 1] as const), false, 0.7));
   return out;
 }
 /** A length of trunk lying across the way, with moss on its back. */
