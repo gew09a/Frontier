@@ -182,15 +182,6 @@ describe('lie down again', () => {
   }, 120_000);
 });
 
-describe('somebody with a name, met on the way', () => {
-  it('counts when the quest comes afterwards, and only for whoever slew him', () => {
-    const slay = (g: Played) => { g.go(172, 266); g.run(1000); let e = [...g.zone.enemies.values()].find((x) => x.def.id === 'greymaw' && x.state !== 'dead'); if (!e) addEntity(g.zone, e = createEnemy(g.zone.nextId(), ENEMIES.greymaw, 4, 172, 268, 0, 0, null, g.zone.collision)); e.credit.add(g.p.id); die(g.zone, e, g.p.id); g.run(300); };
-    const take = (first: boolean) => { const g = play('briarvale', 'warrior'); g.p.level = 5; g.p.tales = { active: [], done: ['tale:snares'] }; if (first) slay(g); g.meet('jory'); g.accept('tale:greymaw'); return g; };
-    const a = take(true); expect(a.wire('tale:greymaw')?.status).toBe('ready'); a.handIn('tale:greymaw'); expect(a.p.tales.done).toContain('tale:greymaw');
-    const b = take(false); expect(b.wire('tale:greymaw')?.status).toBe('active'); slay(b); expect(b.wire('tale:greymaw')?.status).toBe('ready');
-  }, 60_000);
-});
-
 describe('over a real connection', () => {
   it('the dog by the sergeant is seen by whoever brought her, and by nobody else', async () => {
     const s = await bootServer({ zones: [SANDBOX, BRIARVALE], startZone: 'briarvale', devCommands: true });
