@@ -1,3 +1,4 @@
+import { standBack } from './back.ts';
 import type { RegionId } from '../continent/api.ts';
 import { contSites, theLand } from '../continent/index.ts';
 import type { ScatterKind, Structure, StructureKind } from '../frontier/layout.ts';
@@ -18,8 +19,8 @@ import type { Clearing, Place, RegionPlan } from './plan.ts';
  * and author still say what they said then; otherwise the plan is worked out on the spot, and comes out the same.
  */
 
-/** One more whenever plan.ts, hubs.ts, camps.ts or ground.ts put things elsewhere than before. */
-const PLAN_VERSION = 16;
+/** One more whenever plan.ts, hubs.ts, camps.ts, ground.ts or back.ts put things elsewhere than before. */
+const PLAN_VERSION = 17;
 /** The same for grow.ts, grounds.ts and remains.ts: it only counts where an author has said what the ground is made of. */
 const GROUNDS_VERSION = 19;
 
@@ -67,7 +68,9 @@ export function unpackPlan(b: BakedPlan, book: RegionContent): RegionPlan {
   structures.forEach((s, i) => { if (!bare.has(i)) clearings.push(roundIt(s)); });
   clearings.push(...rows(b.clear).map(circle));
   const places = new Map<string, Place>(b.places.map(({ id, outline, hub }) => { if (!hub) return [id, { row: book.places[id]!, outline, hub }]; const { from, n, doors, ...more } = hub; return [id, { row: book.places[id]!, outline, hub: { ...more, doors: new Map(doors), structures: structures.slice(from, from + n) } }]; }));
-  return { region: b.region, book, places, people: new Map(b.people), structures, clearings, worn: rows(b.worn).map(circle), planted: rows(b.planted).map(([x, z, k, s, seed]) => ({ x: x! / 1000, z: z! / 1000, kind: b.trees[k!]!, s: s! / 1000, seed: seed! })), ...b.rest };
+  const plan: RegionPlan = { region: b.region, book, places, people: new Map(b.people), structures, clearings, worn: rows(b.worn).map(circle), planted: rows(b.planted).map(([x, z, k, s, seed]) => ({ x: x! / 1000, z: z! / 1000, kind: b.trees[k!]!, s: s! / 1000, seed: seed! })), ...b.rest };
+  // A browser has nobody in its plans: it hears from the server who stands where.
+  return plan.spawns.length ? { ...plan, spawns: standBack(plan) } : plan;
 }
 /**
  * What a browser needs of it: what is drawn, what one runs into, and what the map says. Who roams where, where guards
