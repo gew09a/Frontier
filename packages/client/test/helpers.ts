@@ -1,5 +1,5 @@
 import {
-  INPUT_DT, ON_FOOT, SANDBOX, collisionForZone, createMoveState, createPace, endFlight, paceAt, planPace, settlePace, startDash, startFlight, stepMovement,
+  INPUT_DT, ON_FOOT, SANDBOX, packFeet, collisionForZone, createMoveState, createPace, endFlight, paceAt, planPace, settlePace, startDash, startFlight, stepMovement,
   type CollisionWorld, type MoveState, type SelfMove, type WireCommand,
 } from '@frontier/shared';
 import type { DashParams, Prediction } from '../src/net/Prediction.ts';
@@ -46,7 +46,7 @@ export class FakeServer {
 
   move(): SelfMove {
     const s = this.state, r = this.round;
-    return { ack: this.ack, x: r(s.x), y: r(s.y), z: r(s.z), vx: r(s.vx), vy: r(s.vy), vz: r(s.vz), g: s.grounded, dT: s.dashT, dx: s.dashVx, dz: s.dashVz, spd: this.pace.spd, ...(this.pace.next ? { nx: this.pace.next } : {}), ...(s.mode === ON_FOOT ? {} : { m: s.mode }) };
+    return { ack: this.ack, x: r(s.x), y: r(s.y), z: r(s.z), vx: r(s.vx), vy: r(s.vy), vz: r(s.vz), g: s.grounded, dT: s.dashT, dx: s.dashVx, dz: s.dashVz, spd: this.pace.spd, ...(this.pace.next ? { nx: this.pace.next } : {}), ...(s.mode === ON_FOOT ? {} : { m: s.mode }), ...(packFeet(s) ? { f: packFeet(s) } : {}) };
   }
 }
 
