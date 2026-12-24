@@ -111,6 +111,8 @@ export interface LoftOpts {
   thick?: number;
   /** Cut, not turned: a crystal, a post of six sides. It keeps the corners it was given. */
   cut?: boolean;
+  /** Straight from ring to ring, only rounder: poles and stakes, of which there are hundreds. */
+  straight?: boolean;
 }
 
 const superR = (a: number, sq: number): number => {
@@ -140,7 +142,7 @@ export function loft(rings: readonly Ring[], o: LoftOpts = {}): Poly {
     // What is nearly a box has its points at the corners: they may be divided, never moved.
     n = rings.some((k) => (k.sq ?? 0) > 0.15) ? n0 * Math.max(1, Math.round(want / n0)) : want;
     if (n !== n0 && o.phase === undefined && n % n0 !== 0) phase = Math.PI / n;
-    const r = roundRings(rings, bot, top);
+    const r = o.straight ? { rings: [...rings], band: rings.slice(1).map((_, i) => i) } : roundRings(rings, bot, top);
     if (r.rings.length !== R0 || n !== n0) { stack = r.rings; band = r.band; }
   }
   // Meant to be round, whatever the number of sides: only what is as good as a corner stays one.
