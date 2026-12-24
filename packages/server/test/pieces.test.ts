@@ -1,5 +1,5 @@
 import { addThreatTo } from '../src/sim/combat/threat.ts';
-import { AREAS, BRIARVALE, PEOPLE, SANDBOX, type ServerMsg } from '@frontier/shared';
+import { AREAS, BRIARVALE, PEOPLE, SANDBOX, resolveCollisions, type ServerMsg } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { createBot } from '../../../tests/bots/client.ts';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
@@ -10,7 +10,7 @@ import { damage } from '../src/sim/combat/damage.ts';
 import { die } from '../src/sim/combat/death.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
-import { castOf, extrasOf, runningPieces, tryPiece } from '../src/world/vale/pieces.ts';
+import { castOf, extrasOf, runningPieces, startPiece, tryPiece } from '../src/world/vale/pieces.ts';
 import { setTale } from '../src/world/vale/tales.ts';
 import { setLevel } from '../src/sim/combat/progression.ts';
 
@@ -296,6 +296,20 @@ describe('those who come up and speak', () => {
     }, 120_000);
     expect(o.said()).toContain('WHICH Tuesday?'); expect(o.said()).toContain('Martin? You\'ve been gone since Tuesday.'); expect(o.end()).toMatchObject({ end: 'good' });
   }, 60_000);
+  it('get to where one is, wherever on the way that is, and do not take long to work out from where', () => {
+    for (const m of MEETINGS) {
+      const o = out(m.id.slice(6), 'farm'); let slow = 0, late = 0;
+      for (let k = 0; k < 10; k++) {
+        const a = k * 2.4, r = (k / 10) * m.r * 0.8, p = resolveCollisions(o.a.zone.collision, m.at.x + Math.sin(a) * r, m.at.z + Math.cos(a) * r, 0.5);
+        teleportPlayer(o.a.zone, o.s.p, p.x, p.z); o.a.run(200);
+        const from = performance.now(), run = startPiece(o.a.zone, m); slow = Math.max(slow, performance.now() - from);
+        for (let i = 0; i < 80 && run.step === 0; i++) o.a.run(200);
+        if (run.step !== 1 && run.step !== 2) late++;
+        o.a.run(160_000, () => run.step < 0);
+      }
+      expect(late, `${m.id}: did not get there`).toBeLessThanOrEqual(1); expect(slow, `${m.id}: ms`).toBeLessThan(25);
+    }
+  }, 180_000);
   it('leave somebody alone who is fighting, or for whom they are not meant', () => {
     const o = out('relief', 'farm'); o.a.run(5000); expect(runningPieces(o.a.zone)).toHaveLength(0);
     const f = out('relief', 'sashes'); f.a.run(4000, () => { f.s.p.lastCombatAt = f.a.now; return false; }); expect(runningPieces(f.a.zone)).toHaveLength(0);

@@ -1,4 +1,5 @@
-import { VALE_PEOPLE, lineOfSightBlocked, resolveCollisions, valeSlope, valeWork } from '@frontier/shared';
+import { VALE_PEOPLE, lakeAt, lineOfSightBlocked, resolveCollisions, valeSlope, valeWork } from '@frontier/shared';
+import { steerToward } from '../../../sim/ai/steering.ts';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { calls, crewOf, extra, extrasOf, liesDown, next, says, stepTo, type Piece, type Run } from '../pieces.ts';
@@ -48,16 +49,27 @@ function leaves({ zone, e, p, mem }: Talk, to?: P): boolean {
   if (!mem.to) { const dx = e.move.x - p.move.x, dz = e.move.z - p.move.z, d = Math.hypot(dx, dz) || 1; mem.to = to ?? { x: e.move.x + (dx / d) * 30, z: e.move.z + (dz / d) * 30 }; }
   return stepTo(zone, e, mem.to, LEAVES) || far(e, p) > 22 || zone.now - mem.since > 9000;
 }
-/** Somewhere he can come from: out of sight if there is such a place, and never out of a wall. */
-function whence(zone: Zone, p: PlayerEntity): P {
-  let open: P | null = null;
-  for (let i = 0; i < 48; i++) {
-    const a = zone.rng() * Math.PI * 2, x = p.move.x + Math.sin(a) * FROM_M, z = p.move.z + Math.cos(a) * FROM_M, free = resolveCollisions(zone.collision, x, z, 0.6);
-    if (Math.hypot(free.x - x, free.z - z) > 0.05 || valeSlope(x, z) > 0.5 || Math.abs(zone.collision.height(x, z) - p.move.y) > 5) continue;
-    if (lineOfSightBlocked(zone.collision, p.move.x, p.move.z, x, z)) return { x, z };
-    open ??= { x, z };
+/** Whether he gets there on foot, walking as he will walk: round a tree, but not through a garden wall. */
+function gets(zone: Zone, from: P, to: P): boolean {
+  let { x, z } = from;
+  for (let i = 0; i < 90; i++) {
+    if (Math.hypot(to.x - x, to.z - z) < NEAR_M) return true;
+    const d = steerToward(zone.collision, x, z, to.x, to.z, 0.35, 0);
+    if (d.x === 0 && d.z === 0) return false;
+    const free = resolveCollisions(zone.collision, x + d.x * 0.5, z + d.z * 0.5, 0.35);
+    x = free.x; z = free.z;
   }
-  return open ?? { x: p.move.x + 3, z: p.move.z + 3 };
+  return false;
+}
+/** Somewhere he can come from: out of sight if there is such a place, and never from behind a wall. */
+function whence(zone: Zone, p: PlayerEntity): P {
+  const spots: { x: number; z: number; hidden: boolean }[] = [];
+  for (let i = 0; i < 40; i++) {
+    const a = zone.rng() * Math.PI * 2, x = p.move.x + Math.sin(a) * FROM_M, z = p.move.z + Math.cos(a) * FROM_M, free = resolveCollisions(zone.collision, x, z, 0.6);
+    if (Math.hypot(free.x - x, free.z - z) > 0.05 || valeSlope(x, z) > 0.5 || lakeAt(x, z) < 1 || Math.abs(zone.collision.height(x, z) - p.move.y) > 5) continue;
+    spots.push({ x, z, hidden: lineOfSightBlocked(zone.collision, p.move.x, p.move.z, x, z) });
+  }
+  return spots.sort((a, b) => Number(b.hidden) - Number(a.hidden)).find((q) => gets(zone, q, p.move)) ?? { x: p.move.x - Math.sin(p.move.yaw) * 4, z: p.move.z - Math.cos(p.move.yaw) * 4 };
 }
 
 const meeting = (d: Meeting): Piece => ({
