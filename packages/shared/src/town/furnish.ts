@@ -59,7 +59,7 @@ export const doorAt = (kind: StructureKind, seed: number, s = 1): number => { co
 interface Stood { u: number; v: number; turn: number; hx: number; hz: number; /** The step before the door, and where it is on the plot. */ door: Pt; du: number; dv: number }
 /** Puts a house on its plot, its middle `v` behind the front, turned by so much, and says where its door is. */
 function stand(g: Ground, p: Plot, kind: StructureKind, u: number, v: number, turn: number, o: { s?: number; seed: number; gap?: number; name?: string; mute?: boolean; /** This is what the plot is for. */ sure?: boolean; more?: Partial<Placed> }): Stood | null {
-  const s = o.s ?? 1, { hx, hz } = halvesOf(kind, s), c = { ...from(p, u, -v), yaw: p.yaw + turn }; if (cornersOf({ ...c, hx, hz }).some((q) => g.land.wet(q.x, q.z))) return null;
+  const s = o.s ?? 1, { hx, hz } = halvesOf(kind, s), c = { ...from(p, u, -v), yaw: p.yaw + turn }; { const q = cornersOf({ ...c, hx, hz }), hs = q.map((k) => g.land.height(k.x, k.z)); if (q.some((k) => g.land.wet(k.x, k.z)) || Math.max(...hs) - Math.min(...hs) > 5.2) return null; }
   const t = g.put(kind, c.x, c.z, c.yaw, { s, seed: o.seed, gap: o.gap ?? -0.12, large: true, sure: o.sure === true, more: { plot: p.id, ...o.more } }); if (!t) return null;
   const d = from(c, doorAt(kind, o.seed, s), hz + 1.05), [du, out] = seenFrom(p, d); if (!o.mute) { g.door(o.name ?? kind, { ...d, yaw: c.yaw }); g.keep(d.x, d.z, 1.05); }
   return { u, v, turn, hx, hz, door: d, du, dv: -out };
