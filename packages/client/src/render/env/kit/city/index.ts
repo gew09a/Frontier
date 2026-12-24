@@ -14,12 +14,12 @@ import { alleyArch, stoneSheep, yardGate } from './street.ts';
 /** Everything a settlement is made of, in every culture. `structures.ts` takes it in with one line. */
 type Foreign = StyleId;
 /** What is built differently elsewhere. The rest looks the same everywhere. */
-const STYLED = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'market', 'well', 'keep', 'grand_spire', 'stone_wall', 'stone_gate', 'round_tower', 'palisade_gate', 'watchtower', 'footing', 'steps', 'low_wall', 'fence', 'quay', 'windmill', 'banner', 'tent', 'store', 'lodge', 'mage_tower', 'mead_hall', 'palisade', 'barn', 'alley_arch', 'yard_gate',
+const STYLED = ['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'storehouse', 'smithy', 'chapel', 'armory', 'guildhall', 'stables', 'watch_house', 'warehouse', 'harbour_house', 'market', 'well', 'keep', 'grand_spire', 'stone_wall', 'stone_gate', 'round_tower', 'palisade_gate', 'watchtower', 'footing', 'steps', 'low_wall', 'fence', 'quay', 'windmill', 'banner', 'tent', 'store', 'lodge', 'mage_tower', 'mead_hall', 'palisade', 'barn', 'alley_arch', 'yard_gate', 'gable_house', 'byre', 'tithe_barn', 'tolbooth',
   // The same with the door open: whoever goes in finds the rooms of kit/vale.
   'cottage_open', 'longhouse_open', 'townhouse_open', 'fine_house_open', 'inn_open', 'storehouse_open', 'smithy_open', 'chapel_open', 'armory_open', 'guildhall_open', 'stables_open', 'watch_house_open', 'warehouse_open', 'harbour_house_open', 'store_open', 'lodge_open', 'barn_open'] as const;
 type Styled = (typeof STYLED)[number];
 /** Whose roofs one looks at. */
-const ROOFS: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'store', 'storehouse', 'smithy', 'armory', 'lodge', 'guildhall', 'stables', 'warehouse', 'harbour_house', 'barn'].flatMap((k) => [k, `${k}_open`]));
+const ROOFS: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'townhouse', 'fine_house', 'inn', 'store', 'storehouse', 'smithy', 'armory', 'lodge', 'guildhall', 'stables', 'warehouse', 'harbour_house', 'barn', 'gable_house'].flatMap((k) => [k, `${k}_open`]));
 /** What stands in the middle of a town, in place of the founder that stands everywhere else. */
 export type MarkId = keyof typeof MARK_KIT;
 export type CityKitId = CityStructureKind | 'footing' | MarkId | `${Foreign}.${Styled}`;

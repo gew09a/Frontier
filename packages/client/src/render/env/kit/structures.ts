@@ -41,6 +41,7 @@ import type { DressKind } from './biomes/types.ts';
 import { FIND_KIT } from '../continent/finds/models/index.ts';
 import { PLACE_KIT } from './places/index.ts';
 import { HOST_KIT } from './host/index.ts';
+import { byre, gableHouse, titheBarn, tolbooth } from './town/houses.ts';
 import { BITS, BIT_LOOKS, townBit, type BitKind } from './town/bits.ts';
 
 /** Column of smoke or steam a structure gives off: local position, puff size, how dark. */
@@ -126,6 +127,7 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
   // What grows on the continent, and the small things that lie about there.
   ...GROWTH_KIT, ...DRESS_KIT, ...PLACE_KIT, ...HOST_KIT, ...FIND_KIT,
   ...(Object.fromEntries((Object.keys(BITS) as BitKind[]).map((k) => [k, many(BITS[k][0], BITS[k][1])])) as Record<BitKind, KitEntry>), town_bits: many(BIT_LOOKS, townBit),
+  gable_house: many(8, gableHouse, (v) => smoke(v % 2 ? -1.5 : 1.5, (v % 3 === 1 ? 7.1 : 4.7) + 3.7, -2.2, 0.5, 0.25)), byre: many(3, byre), tithe_barn: one(titheBarn), tolbooth: one(tolbooth),
   ...VALE_KIT, ...OPEN_KIT, ...PACK_KIT, fresh_grave: many(3, freshGrave), boarded: many(2, boarded), hand_mark: many(3, handMark), shields: many(3, shields), drowned_nave: one(drownedNave),
   waystone: one(waystone), campfire: one(campfire, smoke(0, 1.5, 0, 0.13, 0.2)), tent: many(3, campTent),
   cottage: many(3, cottage, (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), longhouse: many(2, longhouse, () => smoke(2.2, 7.3, 0, 0.6)), storehouse: one(storehouse),
@@ -151,7 +153,7 @@ const BASE: Readonly<Record<Exclude<KitId, CityKitId>, KitEntry>> = {
 export const KIT: Readonly<Record<KitId, KitEntry>> = { ...BASE, ...cityKit(BASE) };
 
 /** Kinds that never stand on the old frontier. */
-const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), ...(Object.keys(OPEN_KIT) as KitId[]), ...(Object.keys(PACK_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[]), ...(Object.keys(BITS) as KitId[]), 'town_bits']);
+const VALE_ONLY: ReadonlySet<string> = new Set<KitId>([...(Object.keys(VALE_KIT) as KitId[]), ...(Object.keys(OPEN_KIT) as KitId[]), ...(Object.keys(PACK_KIT) as KitId[]), 'fresh_grave', 'shields', 'drowned_nave', 'gibbet', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', ...(Object.keys(DRESS_KIT) as KitId[]), ...(Object.keys(PLACE_KIT) as KitId[]), ...(Object.keys(HOST_KIT) as KitId[]), ...(Object.keys(FIND_KIT) as KitId[]), ...(Object.keys(BITS) as KitId[]), 'town_bits', 'gable_house', 'byre', 'tithe_barn', 'tolbooth']);
 /** Everything the frontier may need, wrecks aside. Briarvale names its own kinds. */
 export const FRONTIER_KINDS: readonly KitId[] = (Object.keys(BASE) as KitId[]).filter((k) => !VALE_ONLY.has(k) && !isGrowth(k));
 

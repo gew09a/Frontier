@@ -5,6 +5,7 @@ import { iron, plank, stone, timber, type Detail } from '../carpentry.ts';
 import { card, cards, crown, leaves, polar, puff, soft } from '../biomes/shapes.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
+import { alePole, breadOven, dungHeap, marketCross, pond, stocks, wattle } from './houses.ts';
 
 /**
  * What stands in gardens, yards and streets. Many small things that every town has by the hundred: they are all one box of
@@ -120,10 +121,14 @@ function terraceStep(_v: number, d: Detail): Prop { return [part(join(...[0, 1, 
 /** What grows where nobody has asked for the ground. */
 function bush(v: number, d: Detail): Prop { const c = crown(), r = mulberry32(v * 5 + 40), h = 0.8 + (v % 3) * 0.28; for (let i = 0; i < (d ? 1 : 3); i++) puff(c, r, polar(i * 2.2 + v, i ? 0.5 : 0, h * 0.48), [0.72, h * 0.58, 0.72], { card: 'bough', n: d ? 7 : i ? 9 : 16, size: d ? 1.1 : 0.62, from: -0.5, heart: 0.34, ...(v % 2 ? { bloom: [v % 4 === 1 ? 'blossom' : 'berries', 0.22] as const } : {}) }); return leaves(c, ([['#33482a', '#4f6838', '#7b8f4c'], ['#3b5230', '#5c7541', '#8a9a55'], ['#40502c', '#66783c', '#98a052'], ['#2f4430', '#4a6340', '#748857']] as const)[v % 4]!, { round: [0, 0.1, 0], bloom: v % 4 === 1 ? '#cfc4ac' : '#9c4038', sway: soft(0.04) }); }
 
+/** Standing corn, in a piece four metres long and two and a half wide: a strip of a field is so many of them. */
+function corn(v: number, d: Detail): Prop { const at: V3[] = []; for (let i = 0; i < (d ? 4 : 9); i++) for (let k = 0; k < (d ? 2 : 4); k++) at.push([-1.8 + (3.6 * i) / (d ? 3 : 8), 0, -0.95 + (1.9 * k) / (d ? 1 : 3)]); return growth(v === 2 ? 'tussock' : 'plume', v + 60, at, d ? 1.4 : 0.8, v === 2 ? 0.5 : 0.95, v === 2 ? ['#5f7440', '#768a4c'] : ['#9a8146', '#b39a58'], { n: 1, sway: 0.16, ...(v === 2 ? {} : { bloom: '#bfa25c' }) }); }
+/** Leeks, sage, something against coughs, with a hurdle round it against the hens. 2.4 by 1.5. */
+function herbPatch(v: number, d: Detail): Prop { const w = 1.2, z = 0.75; return [part(xf(block(2.3, 0.12, 1.4, { y0: -0.06 }), {}), SOIL), ...growth('bigleaf', v, [...row(4, 1.9, -0.35, 0.05), ...row(4, 1.9, 0.02, 0.05)], 0.38, 0.32, ['#546f3c', '#6e8649'], { n: d ? 1 : 2 }), ...growth(v % 2 ? 'spire' : 'tussock', v + 3, row(5, 1.9, 0.38, 0.05), 0.32, 0.5, ['#66794c', '#7d8d5a'], { n: d ? 1 : 2, ...(v % 2 ? { bloom: '#7f6fa6' } : {}) }), part(join(...(d ? [xf(block(2.4, 0.4, 0.05, { y0: 0 }), { p: [0, 0, z] })] : [...[-1, 1].flatMap((s) => [0.1, 0.22, 0.34].map((y) => xf(block(2.4, 0.09, 0.05), { p: [0, y, s * z] }))), ...[0.1, 0.22, 0.34].map((y) => xf(block(0.05, 0.09, 1.5), { p: [w, y, 0] })), ...[-1.2, -0.4, 0.4, 1.2].flatMap((x) => [-1, 1].map((s) => rail([x, -0.1, s * z], [x, 0.56, s * z], 0.024, 4)))])), WICKER)]; }
 type Entry = readonly [variants: number, build: (v: number, d: Detail) => Prop];
 export const BITS = {
   garden_gate: [2, gardenGate], rose_arch: [3, roseArch], veg_bed: [6, vegBed], bean_row: [2, beanRow], flower_border: [6, flowerBorder], hen_house: [2, henHouse], shed: [2, shed], compost: [2, compost], wash_line: [2, washLine], rain_barrel: [1, rainBarrel], hand_cart: [2, handCart], planter_box: [3, planterBox], bollard: [1, bollard], pump: [1, pump], trough: [1, trough],
-  produce: [3, produce], dovecote: [1, dovecote], pig_sty: [2, pigSty], chop_block: [1, chopBlock], street_sign: [3, streetSign], stone_bench: [1, stoneBench], cold_frame: [2, coldFrame], fruit_wall: [2, fruitWall], tool_rack: [1, toolRack], anvil_block: [1, anvilBlock], grind_stone: [1, grindStone], sack_heap: [2, sackHeap], gate_post: [1, gatePost], terrace_step: [1, terraceStep], garden_bush: [4, bush],
+  produce: [3, produce], dovecote: [1, dovecote], pig_sty: [2, pigSty], chop_block: [1, chopBlock], street_sign: [3, streetSign], stone_bench: [1, stoneBench], cold_frame: [2, coldFrame], fruit_wall: [2, fruitWall], tool_rack: [1, toolRack], anvil_block: [1, anvilBlock], grind_stone: [1, grindStone], sack_heap: [2, sackHeap], gate_post: [1, gatePost], terrace_step: [1, terraceStep], garden_bush: [4, bush], corn: [3, corn], herb_patch: [3, herbPatch], market_cross: [1, marketCross], stocks: [1, stocks], bread_oven: [1, breadOven], ale_pole: [1, alePole], dung_heap: [2, dungHeap], wattle: [2, wattle], pond: [2, pond],
 } satisfies Partial<Record<StructureKind, Entry>>;
 export type BitKind = keyof typeof BITS;
 const LIST = (Object.keys(BITS) as BitKind[]).flatMap((k) => Array.from({ length: BITS[k][0] }, (_, v) => [k, v] as const));
