@@ -137,7 +137,7 @@ tale('assessor', 3, 'A Man With a Table', 'hobb', {
   wait: 'Civil. Take your hat off, if you\'ve got one. And count how many pens he has.',
   done: 'Deferred. He said "deferred".\n\nI\'ve stood on that wall for four years waiting for them to come over it.',
   cheers: 'They\'ve been here the whole time. They\'ve got a TABLE.',
-  goals: [{ t: 'talk', who: 'pym', label: 'Ask the man at the table what Larkwell owes', says: 'Larkwell. Larkwell. Here we are. Two hundred and fourteen, of whom able, ninety-six. One tenth of grain, rendered. One tenth of hands, deferred, you have been so very short of hands. It falls due in the spring. Do tell your sergeant there\'s no need to come himself. He\'s down as one of the ninety-six.' }, { t: 'talk', label: 'Tell Hobb what he said' }], pay: { gear: { slot: 'wrists', ilvl: 4, rarity: 'uncommon' } },
+  goals: [{ t: 'talk', who: 'pym', label: 'Ask the man at the table what Larkwell owes', says: 'Larkwell. Two hundred and fourteen. One tenth of grain, rendered. One tenth of hands, deferred, you have been so very short of hands. It falls due in the spring.\n\nDo tell your sergeant. He is one of the hands.' }, { t: 'talk', label: 'Tell Hobb what he said' }], pay: { gear: { slot: 'wrists', ilvl: 4, rarity: 'uncommon' } },
 });
 tale('short', 4, 'One Short', 'hobb', {
   minLevel: 3, after: ['assessor'],
@@ -178,21 +178,21 @@ tale('trapper', 2, 'Too Quiet', 'hobb', {
 });
 tale('wolves', 2, 'Carts Stop Here', 'hobb', {
   after: ['boars'], minLevel: 2, weight: 1.2,
-  text: 'Carts stop on the north road because of all the burnt carts. The wolves had that worked out before we did.\n\nBut there\'s one wagon they won\'t go near, and nor will my lads. Clear a few off, and have a look.',
+  text: 'The wolves have the north road, because that\'s where the carts stop.\n\nBut there\'s one wagon they won\'t go near, and nor will my lads. Clear a few off, and have a look.',
   calls: 'Pull one and its friends come with it! Choose which one you wake!',
   wait: 'North gate, and on, until the wagon with its load all over the road. Don\'t ask my lads. They go red.',
   done: 'So that\'s what it was. My lads said it was a ghost. Then they said it was a big one.',
   goals: [
     { t: 'kill', enemies: ['road_wolf'], count: 4, label: 'Road Wolves slain', area: 'crossways' },
-    { t: 'talk', who: 'dog', stage: 1, label: 'See what is at the wagon', says: 'She doesn\'t bark. She\'s lying beside a coat, and there\'s a carter in it.\n\nNine days, by the look of him, and not a wolf has been near. She looks at you, and at the stones by the road, and at you.' },
+    { t: 'talk', who: 'dog', stage: 1, label: 'See what is at the wagon', says: 'There\'s a carter in the coat. Nine days, by the look of him, and not a wolf has been near.\n\nShe looks at you, and at the stones by the road, and at you.' },
     { t: 'defend', thing: 'carters_coat', stage: 2, waves: [['road_wolf'], ['road_wolf', 'road_wolf']], level: 2, label: 'Lay stones over the carter', area: 'crossways' },
-    { t: 'talk', who: 'dog', stage: 3, or: 'dog', mark: 'home', label: 'Take her home to Larkwell', say: 'Come on, then. There\'s a sergeant who could do with you.', says: 'She gets up, and goes round the stones once. Then she looks at you as if it was you who\'d been keeping everybody waiting.' },
-    { t: 'talk', who: 'dog', stage: 3, or: 'dog', mark: 'stays', label: 'Leave her on her road', say: 'Leave her your supper. It\'s her road.', says: 'She eats it with her back to you, and one eye on the bend.\n\nThen she lies down again, on the side where the carts come from.' },
+    { t: 'talk', who: 'dog', stage: 3, or: 'dog', mark: 'home', label: 'Take her home to Larkwell', say: 'Come on, then. There\'s a sergeant who could do with you.', says: 'She goes round the stones once. Then she looks at you, as if it was you who\'d been keeping everybody waiting.' },
+    { t: 'talk', who: 'dog', stage: 3, or: 'dog', mark: 'stays', label: 'Leave her on her road', say: 'Leave her your supper. It\'s her road.', says: 'She eats it with one eye on the bend. Then she lies down again, on the side where the carts come from.' },
     { t: 'escort', who: 'dog', to: 'larkwell', stage: 4, given: 'home', waves: [['road_wolf', 'road_wolf']], level: 2, label: 'Walk her to Larkwell', says: 'Wuff.' },
   ],
   ends: {
-    home: { done: 'Whose is that? No, don\'t tell me. Sit.\n\nShe\'s sat. That\'s better than I get from the lads. Nine days, did you say? Then that\'s her number.', cheers: 'What does she EAT?' },
-    stays: { done: 'And you left her there. No. You were right. That road\'s had nobody on it all year who wasn\'t leaving.\n\nI\'ll send a bone up with the watch. She can have a number, same as the rest of them.', cheers: 'She\'s the only post I\'ve got that never asked to be relieved!' },
+    home: { done: 'Sit.\n\nShe\'s sat. That\'s better than I get from the lads. Nine days, did you say? Then that\'s her number.', cheers: 'What does she EAT?' },
+    stays: { done: 'You were right. That road\'s had nobody on it all year who wasn\'t leaving.\n\nI\'ll send a bone up with the watch.', cheers: 'She\'s the only post I\'ve got that never asked to be relieved!' },
   },
   pay: { gear: { slot: 'weapon', ilvl: 3, rarity: 'uncommon' } },
 });
@@ -232,11 +232,22 @@ tale('boglings', 3, 'What the Lake Dragged In', 'moll', {
 });
 tale('nets', 3, 'Cut Loose', 'hesk', {
   after: ['lake'],
-  text: 'Five nets, gone over to the far side. It isn\'t the nets. My nephew was hauling them in when he went under, and I\'d like to know he\'s not still in one.',
+  text: 'Four nets, gone over to the far side. My nephew was hauling them in when he went under, and I\'d like to know he\'s not still in one.',
   calls: 'Wade out. It\'s not deep. That\'s what I told him.',
-  wait: 'Look for the floats. If one\'s heavy, call me before you lift it.',
-  done: 'Weed and mud and a boot. It\'s not his boot. Well. Thank you for looking.',
-  goals: [{ t: 'use', thing: 'fishing_net', count: 5, label: 'Nets hauled in', area: 'farshore' }], pay: { gear: { slot: 'neck', ilvl: 4, rarity: 'uncommon' } },
+  wait: 'Look for the floats. If one\'s heavy, look before you lift it.',
+  done: 'It was here before you were. It came up by the dock, and put down a boot, and went and sat at the end.',
+  goals: [
+    { t: 'use', thing: 'fishing_net', count: 3, label: 'Nets hauled in', area: 'farshore' },
+    { t: 'talk', who: 'boot', stage: 1, label: 'Look into the heavy one', says: 'It isn\'t him. It\'s one of them, a small one, holding on to a boot with both arms.\n\nIt looks at your knife, and then it shuts its eyes.' },
+    { t: 'talk', who: 'boot', stage: 2, or: 'boot', mark: 'loose', label: 'Cut it loose', say: 'Hold still. This is the sharp side.', says: 'There are others coming along the shore. They can see the knife. They can\'t see what it\'s for.' },
+    { t: 'talk', who: 'boot', stage: 2, or: 'boot', mark: 'sack', label: 'Take it to Hesk as it is', say: 'Hesk will want to see you.', says: 'It doesn\'t struggle. It only moves the boot round to the side where you aren\'t.' },
+    { t: 'defend', thing: 'heavy_net', stage: 3, given: 'loose', waves: [['bogling'], ['bogling', 'bogling_caller']], level: 4, label: 'Cut him out, whoever comes', area: 'farshore' },
+  ],
+  ends: {
+    loose: { done: 'It came up by the dock, and put down a boot, and went and sat at the end.\n\nI greased that boot. So somebody was with him. I\'d only ever thought of him down there by himself.', cheers: 'It\'s picked up a net! Not like THAT! Give it here!' },
+    sack: { done: 'I\'ve had a knife by the door for one of these, since the day.\n\nAnd it\'s got his boot, and it won\'t give it up. Well. Hold that edge. We\'ll do it slowly.', cheers: 'There. Off you go! Keep it! It never fitted him anyway.' },
+  },
+  pay: { gear: { slot: 'neck', ilvl: 4, rarity: 'uncommon' } },
 });
 tale('across', 3, 'It Washed Up', 'hesk', {
   weight: 0.7, after: ['lake'], ender: 'moll',
@@ -382,32 +393,42 @@ tale('north', 5, 'Word to Northwatch', 'hobb', {
 });
 tale('sashes', 5, 'Red Sashes', 'vane', {
   after: ['north'],
-  text: 'They were ours once. Deserters, then hungry, then the Redsash. One of them\'s got my shirt on. I know it, I was buried in it, they thought.\n\nThin them out. And if you meet my shirt, don\'t put a hole in it.',
+  text: 'They were ours once. One of them\'s still got my shirt on. I was buried in it, they thought.\n\nThin them out. And if you meet my shirt, don\'t put a hole in it.',
   calls: 'When an archer draws a line on the ground, step off the line!',
   wait: 'East of here, round the broken tower. If a patrol waves at you, it isn\'t mine.',
   done: 'No carts burning this morning. The lads noticed.',
   goals: [
     { t: 'kill', enemies: ['cutthroat', 'poacher'], count: 4, label: 'Redsash bandits slain', area: 'redsash' },
-    { t: 'talk', who: 'shirt', stage: 1, label: 'Find the man in the shirt', says: 'I\'ve got my hands up! Did he get home? I\'m the one who dug him out. He was breathing. I only had the shirt off him because it was wet, and then there was never a good moment.\n\nThere\'s more of us who\'d go back tonight. They don\'t believe that anybody would have them.' },
-    { t: 'talk', who: 'shirt', stage: 2, or: 'shirt', mark: 'in', label: 'Send them home', say: 'Give me the shirt. I\'ll show it to them.', says: 'They don\'t listen until they\'re on their knees. Then hold it up. They all know whose it is.\n\nAnd say there\'s stew. Is there stew?' },
-    { t: 'talk', who: 'shirt', stage: 2, or: 'shirt', mark: 'out', label: 'Send him home, and finish it', say: 'You go home. The others have burnt too many carts.', says: 'They have. I held the horses.\n\nThen I\'ll take it back to him. I\'ll iron it first.' },
+    { t: 'talk', who: 'shirt', stage: 1, label: 'Find the man in the shirt', says: 'I\'ve got my hands up! I\'m the one who dug him out. I only had it off him because it was wet, and then there was never a good moment.\n\nThere\'s more of us who\'d go back.' },
+    { t: 'talk', who: 'shirt', stage: 2, or: 'shirt', mark: 'in', label: 'Send them home', say: 'Give me the shirt. I\'ll show it to them.', says: 'They won\'t listen until they\'re on their knees. Then hold it up.\n\nAnd say there\'s stew. Is there stew?' },
+    { t: 'talk', who: 'shirt', stage: 2, or: 'shirt', mark: 'out', label: 'Send him home, and finish it', say: 'You go home. The others have burnt too many carts.', says: 'They have. I held the horses.\n\nI\'ll take it back to him. I\'ll iron it first.' },
     { t: 'useOn', stage: 3, given: 'in', tool: 'Vane\'s Shirt', doing: 'Holding up the shirt', enemies: ['cutthroat', 'poacher'], when: 'weak', count: 4, label: 'Shown the shirt', area: 'redsash', leaves: { to: 'vane', says: ['Is that HIS?', 'Is there really stew?', 'I never liked the sash.', 'He\'s ALIVE?', 'Which way\'s home from here?'] } },
     { t: 'kill', stage: 3, given: 'out', enemies: ['cutthroat', 'poacher'], count: 6, label: 'Redsash bandits slain', area: 'redsash' },
   ],
   ends: {
-    in: { done: 'Four of them, up the road in a row, with their hands on their heads. They asked if it was true about the stew.\n\nMy lads didn\'t say a word. Then one of them moved up on the bench.', cheers: 'I let him keep the shirt! It\'s a terrible shirt!' },
-    out: { done: 'No carts burning this morning. The lads noticed.\n\nHe came in by himself, with my shirt over his arm. Ironed. I said, "Where\'s the rest of you?" and he sat down, and did up all the buttons.', cheers: 'He did it with a hot stone! There isn\'t a crease in it!' },
+    in: { done: 'Four of them, up the road in a row. They asked if it was true about the stew.\n\nMy lads didn\'t say a word. Then one of them moved up on the bench.', cheers: 'I let him keep the shirt! It\'s a terrible shirt!' },
+    out: { done: 'No carts burning this morning.\n\nHe came in by himself, with my shirt over his arm. I said, "Where\'s the rest of you?" and he did up all the buttons.', cheers: 'He did it with a hot stone! There isn\'t a crease in it!' },
   },
   pay: { gear: { slot: 'weapon', ilvl: 7, rarity: 'uncommon' } },
 });
 tale('signal', 5, 'One Puff for a Man', 'vane', {
   weight: 1.3, minLevel: 4, after: ['sashes'],
-  text: 'See that smoke? East, over the lake. It goes up once when one of mine goes out for wood, and twice for two. That\'s eleven men I\'ve buried off a bonfire.\n\nKick it out.',
-  calls: 'They\'ll all come to see why! Be standing there!',
-  wait: 'Don\'t creep. He\'s already counted you. He had you before you were out of the gate.',
+  text: 'See that smoke? East, over the lake. One puff when one of mine goes out for wood, and two for two. That\'s eleven I\'ve buried.\n\nGo and see who\'s so good at it.',
+  calls: 'And mind the big fellow with the lantern! He\'s counted you already!',
+  wait: 'Don\'t creep. They had you before you were out of the gate.',
   done: 'It\'s been out since noon. I sent six for water, in a row, whistling.',
-  cheers: 'I\'d got used to it. Letters take a month. That fellow counted us every day.',
-  goals: [{ t: 'defend', thing: 'signal_fire', waves: [['levyman', 'levy_bow'], ['levyman', 'levyman'], ['levyman', 'levy_bow', 'levyman']], level: 5, label: 'The fire kept out', area: 'lookout' }], pay: { gear: { slot: 'shoulders', ilvl: 6, rarity: 'uncommon' } },
+  goals: [
+    { t: 'talk', who: 'nat', label: 'Find whoever makes the smoke', says: 'Look at that one. Round as a plate! Thirty years I did chimneys, and nobody ever looked up.\n\nOne for a man, two for two. I never asked what for. What IS it for?' },
+    { t: 'talk', who: 'nat', stage: 1, or: 'nat', mark: 'out', label: 'Tell him, and put it out', say: 'It\'s for shooting them. Eleven, so far.', says: 'I did eleven. They were good ones, too.\n\nKick it out. They\'ll all come up to see why. I\'ll stand in the way, I\'m wide enough.' },
+    { t: 'talk', who: 'nat', stage: 1, or: 'nat', mark: 'forty', label: 'Tell him, and ask for forty', say: 'It\'s for shooting them. Could you do me forty?', says: 'Shooting them.\n\nForty. That\'s never been done. I\'d want damp bracken, there\'s some down behind the rocks. And stand well back. It\'s going to be beautiful.' },
+    { t: 'defend', thing: 'signal_fire', stage: 2, given: 'out', waves: [['levyman', 'levy_bow'], ['levyman', 'levy_bow', 'levyman']], level: 5, label: 'The fire kept out', area: 'lookout' },
+    { t: 'use', thing: 'damp_bracken', stage: 2, given: 'forty', count: 3, label: 'Damp bracken for the fire', area: 'lookout' },
+  ],
+  ends: {
+    out: { done: 'I sent six for water, in a row, whistling.\n\nA wide sort of man came by, with soot on him. He stopped at the graves, and he counted them. He left his hat.', cheers: 'It\'s a good hat! I don\'t know what to do with it!' },
+    forty: { done: 'Forty! I watched that whole hill run. I\'ve got twenty-three. I went and counted them again, in case.\n\nHe\'s in the yard. He wants to know who does our chimney.', cheers: 'Soup\'s on! Look at that! He\'s done a SPOON!' },
+  },
+  pay: { gear: { slot: 'shoulders', ilvl: 6, rarity: 'uncommon' } },
 });
 tale('code', 5, 'Long, Short, Short, Long', 'quillon', {
   minLevel: 5, after: ['assessor', 'north'],
@@ -456,12 +477,22 @@ tale('levy', 6, 'Four-One-One', 'luddock', {
 });
 tale('orders', 6, 'Somebody Pays Them', 'vane', {
   after: ['sashes'], ender: 'hobb',
-  text: 'A deserter doesn\'t buy new boots. Somebody\'s paying them, and whoever pays gives orders along with the coin.\n\nFour pages, out of their pockets, and take them to Hobb.',
+  text: 'A deserter doesn\'t buy new boots. Somebody\'s paying them.\n\nIt comes down the road from the rim. Find who carries it, and if there\'s anything written, take it to Hobb.',
   calls: 'Not to me! I\'d march up there, and then there\'d be nobody on this road at all!',
-  wait: 'Any of them could have a page. None of them can read it.',
+  wait: 'Past the hold, to the east, on the road to the barrows. He sits down there for his bread. Nobody\'s ever stopped him. He looks so harmless.',
   done: 'Give it here. "Hold the road until the King has risen. Let no priest pass north." There\'s been no king here in two hundred years.',
-  cheers: 'I walked past his castle as a boy. The door was warm.',
-  goals: [{ t: 'collect', from: ['cutthroat', 'poacher'], chance: 0.4, count: 4, label: 'Pages of the orders', area: 'redsash' }], pay: { gear: { slot: 'chest', ilvl: 7, rarity: 'uncommon' } },
+  goals: [
+    { t: 'talk', who: 'wilf', label: 'Find who carries the money', says: 'Wilf Halfpenny! That\'s the bag, and that\'s the letter. I can\'t read. What\'s it say?\n\n"Let no priest pass north."\n\nOh. But Cassian comes by here of an evening. He gives me half his bread.' },
+    { t: 'talk', who: 'wilf', stage: 1, or: 'wilf', mark: 'bag', label: 'Stop the money', say: 'Then this is as far as it goes. Sit on the bag.', says: 'I\'m good at sitting. Only they can see the road from up there. And it\'s pay day.' },
+    { t: 'talk', who: 'wilf', stage: 1, or: 'wilf', mark: 'on', label: 'Send him on, to count them', say: 'Carry on, as if you\'d never met me. And count them for us.', says: 'I can count! Nobody\'s ever asked.\n\nOnly there\'s some up there who look at everybody twice. If they saw my lips move.' },
+    { t: 'defend', thing: 'pay_bag', stage: 2, given: 'bag', waves: [['poacher'], ['cutthroat', 'poacher']], level: 6, label: 'Nobody gets paid', area: 'redsash' },
+    { t: 'kill', stage: 2, given: 'on', enemies: ['cutthroat', 'poacher'], count: 3, label: 'Those who look at everybody twice', area: 'redsash' },
+  ],
+  ends: {
+    bag: { done: '"Hold the road until the King has risen." There\'s been no king here in two hundred years.\n\nAnd Vane writes that his lads have been paid. By the enemy, up to Michaelmas.', cheers: 'I walked past that castle as a boy. The door was warm.' },
+    on: { done: '"Hold the road until the King has risen." There\'s been no king here in two hundred years.\n\nAnd what\'s this? Knots, in a bit of string. Thirty-one, and one with a bow on. That\'ll be Rusk.', cheers: 'I walked past that castle as a boy. The door was warm.' },
+  },
+  pay: { gear: { slot: 'chest', ilvl: 7, rarity: 'uncommon' } },
 });
 tale('rusk', 7, 'The Captain\'s Price', 'hobb', {
   weight: 1.7, hard: true, after: ['orders', 'stolen'],
@@ -493,21 +524,21 @@ tale('barrows', 6, 'An Evening Service', 'vane', {
 });
 tale('bones', 6, 'Lie Down Again', 'cassian', {
   after: ['barrows'], weight: 1.2,
-  text: 'They weren\'t wicked. Farmers, most of them. I say the words and they lie down, and an hour later they\'re up again, every one, all together.\n\nSomething calls them. Lay five of them down, and then go and listen.',
+  text: 'I say the words and they lie down, and an hour later they\'re up again, all together. Something calls them.\n\nLay five of them down, and then go and listen.',
   calls: 'If you can, be kind. They still flinch.',
   wait: 'When one lifts its blade over its head, step aside. And when it\'s quiet, listen. It\'s a sort of a scraping.',
   done: 'So that\'s who it was. We only ever had him down as Cook.',
   goals: [
     { t: 'kill', enemies: ['skeleton', 'wight', 'barrow_guard'], count: 5, label: 'Restless dead laid down', area: 'barrowfield' },
-    { t: 'talk', who: 'cook', stage: 1, label: 'Find out what calls them', says: 'He has a ladle, and an apron, and not much else. He\'s scraping round a pot with nothing in it.\n\n"Two hundred years I\'ve kept it warm," he says. "Forty rows, and not one of them\'s been in. They get up. I hear them get up. And then nobody comes."' },
-    { t: 'talk', who: 'cook', stage: 2, or: 'cook', mark: 'supper', label: 'Say that supper is ready', say: 'It\'s ready. Call them in.', says: '"Is it?" He looks into the pot for a long time. "It is," he says.\n\nHe straightens his apron. "You\'d better do the banging. I haven\'t the wrists. And mind the captains, they never did let anybody eat."' },
-    { t: 'talk', who: 'cook', stage: 2, or: 'cook', mark: 'ladle', label: 'Tell him that he can stop', say: 'You can put the ladle down. The harvest\'s in.', says: '"Is it?" he says. "Nobody told the kitchen."\n\nHe holds the ladle out to you, handle first. Then he looks about for somewhere to lie down that isn\'t in anybody\'s way.' },
+    { t: 'talk', who: 'cook', stage: 1, label: 'Find out what calls them', says: 'He\'s scraping round a pot with nothing in it.\n\n"Two hundred years I\'ve kept it warm," he says. "I hear them get up. And then nobody comes."' },
+    { t: 'talk', who: 'cook', stage: 2, or: 'cook', mark: 'supper', label: 'Say that supper is ready', say: 'It\'s ready. Call them in.', says: 'He looks into the pot for a long time. "It is," he says.\n\n"You\'d better do the banging. And mind the captains, they never did let anybody eat."' },
+    { t: 'talk', who: 'cook', stage: 2, or: 'cook', mark: 'ladle', label: 'Tell him that he can stop', say: 'You can put the ladle down. The harvest\'s in.', says: '"Nobody told the kitchen," he says.\n\nHe holds the ladle out to you, handle first. Then he looks for somewhere to lie down that isn\'t in anybody\'s way.' },
     { t: 'defend', thing: 'supper_pot', stage: 3, given: 'supper', waves: [['wight'], ['skeleton', 'wight'], ['wight', 'wight']], level: 6, label: 'Bang on the pot, and keep the captains off', area: 'barrowfield' },
     { t: 'kill', stage: 3, given: 'ladle', enemies: ['skeleton', 'wight', 'barrow_guard'], count: 5, label: 'Those still waiting, laid down', area: 'barrowfield' },
   ],
   ends: {
-    supper: { done: 'I was in the middle of a line, and every one of them got up and walked out on me.\n\nAll this time I\'ve been forgiving them. They didn\'t want to be forgiven. They wanted their supper.', cheers: 'What was in it? No. Don\'t tell me.' },
-    ladle: { done: 'His ladle. We only ever had him down as Cook. I looked for his name once, for a whole winter.\n\nI\'ll put it in with him. The others lay down by themselves, did they? They\'ll have stopped smelling it.', cheers: 'I\'ve written "Cook" again. I\'ve written it larger.' },
+    supper: { done: 'Every one of them got up and walked out on me.\n\nAll this time I\'ve been forgiving them. They didn\'t want to be forgiven. They wanted their supper.', cheers: 'What was in it? No. Don\'t tell me.' },
+    ladle: { done: 'His ladle. We only ever had him down as Cook. I looked for his name once, for a whole winter.\n\nI\'ll put it in with him.', cheers: 'I\'ve written "Cook" again. I\'ve written it larger.' },
   },
   pay: { gear: { slot: 'head', ilvl: 8, rarity: 'uncommon' } },
 });

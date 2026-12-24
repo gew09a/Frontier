@@ -38,6 +38,8 @@ export type Drive =
   | { k: 'fire'; after?: number; lasts?: number; /** Goes out with its owner: candles. */ dies?: boolean }
   /** Puff of smoke climbing `h` in a loop, once dead. */
   | { k: 'smoke'; h: number; phase: number }
+  /** Let go once, so long after it is first seen: comes up out of nothing, climbs, swells, and is gone at the top. */
+  | { k: 'puff'; at: number; secs: number; h: number; size: number }
   | { k: 'jaw' } | { k: 'string'; axis: 'y'; pull: number } 
   /** Shown by the `prop` channel. A hand can hold one of two things: `alt` appears for negative values. */
   | { k: 'prop'; alt?: boolean }

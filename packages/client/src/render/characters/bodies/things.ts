@@ -206,6 +206,25 @@ const G = 1.5, GOOSE: RigSpec = {
   ...HEN, ...Object.fromEntries((['hipY', 'hipW', 'thigh', 'shin', 'ankle', 'toe', 'heel', 'spineY', 'chestY', 'neckY', 'neckZ', 'shoulderX', 'shoulderY', 'upperArm', 'foreArm'] as const).map((k) => [k, (HEN[k] as number) * G])),
   extras: (HEN.extras ?? []).filter((e) => e.name !== 'comb').map((e): ExtraBone => ({ ...e, pos: e.name === 'jaw' ? [0, 1.46, 0.5] : [e.pos[0] * G, e.pos[1] * G, e.pos[2] * G] })),
 };
+/** Forty, in a row, round as plates. The last one is his own idea. */
+const PUFFS = 40, PUFF_EVERY = 0.13;
+export const fortyPuffs: CharacterDefinition = {
+  ...still(Array.from({ length: PUFFS }, (_, i) => bone(`puff${i}`, [0, 1.5, 0], { k: 'puff', at: 0.5 + i * PUFF_EVERY + (i === PUFFS - 1 ? 0.5 : 0), secs: 9, h: 40, size: i === PUFFS - 1 ? 2.3 : 1 }))), height: 30, radius: 0.5, rim: '#fff4e2', rimStrength: 0.5,
+  build(b) {
+    for (let i = 0; i < PUFFS; i++) b.part(`puff${i}`, rock(mulberry32(300 + (i % 5)), 0.62, { detail: i === PUFFS - 1 ? 2 : 1, cuts: 0, rough: 0.03, squash: [1.12, i === PUFFS - 1 ? 0.95 : 0.7, 1.12] }), { c: (f) => (f.ny > -0.2 ? '#f6f1e8' : '#ddd5ca'), v: 0.03, line: 0.15 });
+  },
+};
+/** Fern, wet through, in a hollow behind the rocks where the sun does not get to it. */
+export const dampBracken: CharacterDefinition = {
+  ...still([bone('sack', [0, 0, 0], { k: 'gone', after: 0, secs: 0.18 })]), height: 0.75, radius: 0.55,
+  build(b) {
+    const frond = (a: number, len: number, up: number): Poly => { const at = (t: number): V3 => [Math.sin(a) * len * t, up * Math.sin(Math.PI * Math.min(1, t * 0.72)), Math.cos(a) * len * t]; return join(tube([at(0), at(0.35), at(0.7), at(1)], [0.02, 0.016, 0.011, 0.003], 3), ...[0.3, 0.45, 0.6, 0.75, 0.9].map((t) => { const p = at(t), w = 0.19 * (1.12 - t); return xf(block(w * 2, 0.012, 0.075), { p, r: [0.25 - t * 0.7, a, 0] }); })); };
+    const rows = [0, 1, 2, 3, 4, 5, 6].map((i) => frond(i * 0.9 + 0.2, 0.62 + (i % 3) * 0.09, 0.42 + (i % 2) * 0.12)), low = [0, 1, 2, 3].map((i) => frond(i * 1.6 + 0.7, 0.5, 0.2));
+    b.part('sack', join(...rows), { c: (f) => (f.ny > 0.3 ? '#6f8a45' : '#4c6534'), v: 0.16, top: 0.2 });
+    b.part('sack', join(...low), { c: '#8a7a3e', v: 0.14 });
+    b.part('root', stones([[0.3, 0.2, 0.05], [-0.24, 0.26, 0.06], [0.04, -0.32, 0.055]], 63), { c: '#6b6964', v: 0.1 });
+  },
+};
 /** A coat on the ground, and a hat where a hat would be. What is laid on him stays on him. */
 export const lyingCoat: CharacterDefinition = {
   ...still([bone('stones', [0, 0, 0], { k: 'left', after: 0.05, secs: 0.5 })]), height: 0.6, radius: 0.9,

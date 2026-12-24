@@ -117,6 +117,17 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
         b.quaternion.copy(q.invert()).multiply(qs.setFromEuler(E.set(a[o]!, 0, a[o + 2]!)));
         break;
       }
+      case 'puff': {
+        // By the clock on the wall: somebody counts them aloud, and he does not wait for a slow picture.
+        const now = performance.now() / 1000;
+        a[o] = a[o]! + Math.max(i.dt, a[o + 1]! > 0 ? now - a[o + 1]! : 0); a[o + 1] = now;
+        const t = (a[o]! - dr.at) / dr.secs, k = THREE.MathUtils.clamp(t, 0, 1);
+        // Quick out of the fire, then a little slower, leaning with what wind there is. They widen like rings and hardly grow taller, so that there is sky between one and the next and one can count them.
+        const up = 1 - (1 - k) ** 1.25, wide = Math.max(0.0001, t <= 0 || t >= 1 ? 0 : dr.size * Math.min(1, k * 9) * (0.5 + k * 0.8) * Math.min(1, (1 - k) * 5));
+        b.scale.set(wide, wide * 0.55, wide);
+        b.position.set(px + k * k * 3.4, py + up * dr.h, pz + k * k * 1.6);
+        break;
+      }
       case 'topple': case 'fire': case 'smoke': case 'gone': case 'left': {
         // Seconds since death; someone who arrives later sees the end of it, not a replay.
         a[o] = i.dead <= 0 ? 0 : a[o] === 0 && i.dead > 0.99 ? 99 : a[o]! + dt;

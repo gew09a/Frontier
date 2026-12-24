@@ -72,6 +72,8 @@ export interface StateSources {
 /** Somebody's companion: it follows, bites, and is never in the way of a click. */
 export const isHound = (def: string): boolean => def === 'hound' || def === 'hound_pale';
 const HOUND_SCALE = 0.86;
+/** One of the lake's, and not a big one. */
+const isSmall = (def: string): boolean => def === 'bogling_netted' || def === 'bogling_boots', SMALL_SCALE = 0.72;
 
 /** The world begins with every hold in the Host's hands. */
 const PEACE: WarView = { holds: new Map(HOLDS.map((h) => [h.id, { id: h.id, owner: 'host', strength: startOf(h), at: 0 }])), marches: [], marchesAt: 0 };
@@ -307,7 +309,7 @@ export class GameState implements ClientState {
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null, seatedOn: null,
-      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
+      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : isSmall(full.d) ? SMALL_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0,
     };
     e.y = full.alt ?? (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;

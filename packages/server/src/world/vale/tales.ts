@@ -58,6 +58,7 @@ const unlucky = new WeakMap<PlayerEntity, Map<string, number>>();
 
 /** Called for everybody with a share in the kill, their party included. */
 export function creditTales(zone: Zone, p: PlayerEntity, e: EnemyEntity): void {
+  if (isNamed(e.def.id)) { const all = slain.get(p) ?? new Set<EnemyId>(); slain.set(p, all.add(e.def.id)); }
   for (const { tale, i, goal } of openGoals(p, 'kill')) if (goal.enemies.includes(e.def.id)) advance(p, tale.id, i);
   for (const { tale, i, goal } of openGoals(p, 'collect')) {
     if (!goal.from.includes(e.def.id)) continue;
@@ -90,6 +91,11 @@ export function sayTo(p: PlayerEntity, who: PersonId, id: string, i: number): st
   advance(p, id, i);
   return said.goal.says ?? '';
 }
+/** Whoever is sent off by what one tells him has his say before he goes: a conversation ends when there is nobody left to have it with. */
+const saying = new WeakMap<PlayerEntity, { who: PersonId; until: number }>();
+export function hasHisSay(p: PlayerEntity, who: PersonId, text: string, now: number): void { saying.set(p, { who, until: now + 2500 + text.split(/\s+/).length * 330 }); }
+/** Zone system. */
+export function endSay(p: PlayerEntity, now: number): void { if ((saying.get(p)?.until ?? Infinity) <= now) saying.delete(p); }
 
 /** Zone system, a few times a second: whoever stands where a quest wanted them has been there. */
 export function creditPlaces(p: PlayerEntity): void {
@@ -144,10 +150,15 @@ function isSettled(p: PlayerEntity, mark: string): boolean {
   const [id, m] = mark.split('#') as [string, string], t = TALES[id], mine = findTale(p, id);
   return t !== undefined && mine !== undefined && isTaleReady(t, mine.parts) && marksIn(t, mine.parts).includes(m);
 }
-/** Somebody who is only there for whom they concern (`PersonDef.seen`). Goes by what is settled, not by what has just been said. */
-export const isThereFor = (p: PlayerEntity, d: PersonDef): boolean => !d.seen || (d.seen.by?.some((m) => isSettled(p, m)) ?? true) && !(d.seen.not?.some((m) => isSettled(p, m)) ?? false);
+/** Somebody who is only there for whom they concern (`PersonDef.seen`). Goes by what is settled, not by what has just been said; and nobody goes before one has handed it in, unless he went with somebody. */
+export const isThereFor = (p: PlayerEntity, d: PersonDef): boolean => !d.seen || saying.get(p)?.who === d.id || (d.seen.by?.some((m) => isSettled(p, m)) ?? true) && !(d.seen.not?.some((m) => (d.seen!.atOnce ? isSettled(p, m) : p.tales.done.includes(m))) ?? false);
 
-const startOf = (t: TaleDef): TaleEntry => ({ id: t.id, parts: t.goals.map(() => 0) });
+/** Those with a name of their own whom each has slain since he came in. */
+const slain = new WeakMap<PlayerEntity, Set<EnemyId>>();
+const isNamed = (id: EnemyId): boolean => ENEMIES[id].rank !== 'normal';
+/** Whoever has met him on the way does not stand before an empty lair until the next one comes: it counts from the start. */
+const isSeenTo = (p: PlayerEntity, t: TaleDef, g: TaleGoal): boolean => g.t === 'kill' && g.count === 1 && !t.repeat && !g.stage && g.enemies.some((id) => isNamed(id) && (slain.get(p)?.has(id) ?? false));
+const startOf = (p: PlayerEntity, t: TaleDef): TaleEntry => ({ id: t.id, parts: t.goals.map((g) => (isSeenTo(p, t, g) ? 1 : 0)) });
 
 /** Returns false if nothing came of it. */
 export function acceptTale(p: PlayerEntity, who: PersonId, id: string): boolean {
@@ -157,7 +168,8 @@ export function acceptTale(p: PlayerEntity, who: PersonId, id: string): boolean 
     refuse(p, offer.status === 'full' ? `You cannot follow more than ${MAX_ACTIVE_TALES} quests at once.` : offer.status === 'level' ? 'You are not experienced enough for that yet.' : offer.status === 'resting' ? 'That has only just been done. Come back later.' : 'You are already on that quest.');
     return false;
   }
-  p.tales = { ...p.tales, active: [...p.tales.active, startOf(TALES[id]!)] };
+  p.tales = { ...p.tales, active: [...p.tales.active, startOf(p, TALES[id]!)] };
+  for (const g of TALES[id]!.goals) if (g.t === 'kill' && isSeenTo(p, TALES[id]!, g)) p.outbox.push({ t: 'notice', text: `${ENEMIES[g.enemies[0]!].name}: you have seen to that already.`, kind: 'info' });
   return true;
 }
 

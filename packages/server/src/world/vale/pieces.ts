@@ -93,13 +93,15 @@ export function extra(zone: Zone, run: Run, body: string, name: string, x: numbe
   return e;
 }
 export const extrasOf = (zone: Zone, run: Run, part?: string): NpcEntity[] => [...run.cast].map((id) => zone.npcs.get(id)).filter((e): e is NpcEntity => !!e && (part === undefined || run.part.get(e.id) === part));
+/** Up there, for everybody to see: whoever counts as standing on the ground is sent without a height, however high he is. */
+export function lift(zone: Zone, e: NpcEntity, y: number): void { e.move.y = y; e.move.grounded = y <= zone.collision.height(e.move.x, e.move.z) + 0.01; }
 /** One step on, round what is in the way. True when there. Called with every tick of a piece, so for two ticks at once. */
 export function stepTo(zone: Zone, e: NpcEntity, to: { x: number; z: number }, pace: number, floats = false): boolean {
   const dx = to.x - e.move.x, dz = to.z - e.move.z, d = Math.hypot(dx, dz), step = (pace * TICK_MS * PIECE_TICKS) / 1000;
   if (d <= Math.max(step, 0.12)) { e.spd = 0; return true; }
   const dir = floats ? { x: dx / d, z: dz / d } : steerToward(zone.collision, e.move.x, e.move.z, to.x, to.z, 0.35, 0);
   if (dir.x === 0 && dir.z === 0) { e.move.x += (dx / d) * step; e.move.z += (dz / d) * step; } else { e.move.x += dir.x * step; e.move.z += dir.z * step; }
-  if (!floats) { e.move.y = zone.collision.height(e.move.x, e.move.z); e.move.yaw = Math.atan2(dx, dz); }
+  if (!floats) { lift(zone, e, zone.collision.height(e.move.x, e.move.z)); e.move.yaw = Math.atan2(dx, dz); }
   e.spd = pace; zone.grid.update(e);
   return false;
 }
