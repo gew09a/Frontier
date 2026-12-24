@@ -19,6 +19,8 @@ export interface Ground {
   worn?: readonly (readonly [x: number, z: number, r: number])[]; gates?: readonly (readonly [number, number])[];
   /** Where the hand has to reach for what there is to do here (the find of the kind `heart`), if the place has one. */
   spot?: readonly [number, number];
+  /** Metres the wood keeps away from it, where that is not enough: a mill wants wind, and a gallows wants to be seen. */
+  open?: number;
   /** Planted there by somebody: kind, place, size. What does not find room is left out. */
   trees?(r: Rng): readonly (readonly [kind: ScatterKind, x: number, z: number, s: number])[];
   pieces(r: Rng, h: Homes): readonly Piece[];
