@@ -158,6 +158,14 @@
 .con-safe { color: #a9c3c6; }
 .sign--area .sign__line { font-weight: 400; color: #c3c8ca; }
 .sign--area.is-full .sign__band { font-size: 14px; }
+/* What is going on here, for everybody. */
+.sign--event .sign__board { width: 330px; gap: 11px; padding: 1px 6px; }
+.sign--event .sign__art { width: 44px; height: 44px; margin: -2px 0; }
+.sign--event .sign__text { flex: 1; min-width: 0; display: block; }
+.sign--event .sign__name { flex: 1; font-size: 18px; color: #ffe3a3; }
+.sign--event .sign__count { font: 700 15px/1 var(--sans); color: var(--bone); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sign--event .sign__line { display: block; margin-top: 3px; font: 600 13px/1.2 var(--sans); color: #e9d3a6; }
+.sign--event .sign__bar { width: auto; height: 9px; margin-top: 5px; --c: #ffc94d; }
 .zone[data-kind=found] .zone__name { color: #ffe3a3; }
 .zone[data-kind=found] .zone__sub { color: #ffdc7e; }
 

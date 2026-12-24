@@ -105,9 +105,10 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   const person = (id: PersonId): NpcEntity | undefined => [...zone.npcs.values()].find((e) => e.person?.id === id);
 
   // ── What one hears of the server ──
-  let heard = 0, heardAt = 0;
+  /** Something is going on here, for everybody. */
+  let piece: { x: number; z: number; r: number } | null = null, heard = 0, heardAt = 0;
   const listen = (): void => {
-    for (; heard < s.messages.length; heard++) { const m = s.messages[heard]!; if (m.t === 'tales') tales = m; else if (m.t === 'scene' && m.text) news('event', `${TALES[m.tale]?.name}: ${m.text}`); }
+    for (; heard < s.messages.length; heard++) { const m = s.messages[heard]!; if (m.t === 'tales') tales = m; else if (m.t === 'scene') { if (m.title) { piece = m.text === null || m.end ? null : { x: m.at!.x, z: m.at!.z, r: m.at!.r }; if (m.end) news('event', `${m.title}: ${m.text} (${m.end})`, false); else news('event', m.title); } else if (m.text) news('event', `${TALES[m.tale]?.name}: ${m.text}`); } }
     s.messages.length = heard = 0;
     for (const e of a.log) {
       if (e.t <= heardAt) continue;
@@ -174,7 +175,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   function* die(): Step { out.deaths++; news('event', 'died', false); s.halt(); yield* wait(6000, 'dead'); s.do({ t: 'respawn' }); yield* wait(1000, 'dead'); }
   /** Whatever is better goes on; what the dead had on them is worth a look. */
   function* wear(): Step {
-    for (const item of [...p.inv.bag]) if (compare(p.inv.gear, item, classId).verdict === 'better') { s.do({ t: 'equip', uid: item.uid }); yield* wait(1500, 'read'); if (p.inv.gear[item.slot]?.uid === item.uid) news('gear', `${item.name} (${item.rarity} ${item.slot} ${item.ilvl})`, false); }
+    for (const item of [...p.inv.bag]) if (compare(p.inv.gear, item, classId).verdict === 'better') { s.do({ t: 'equip', uid: item.uid }); yield* wait(1500, 'read'); if (Object.values(p.inv.gear).some((g) => g?.uid === item.uid)) news('gear', `${item.name} (${item.rarity} ${item.slot} ${item.ilvl})`, false); }
   }
   let lastWalk = 0;
   function* go(to: Spot, reach: number, what: What = 'walk', fights = true): Step {
@@ -279,8 +280,19 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     }
   }
 
+  /** Into the thick of it: whoever runs past gets a blow, whoever fights gets a fight. */
+  function* join(): Step {
+    while (piece && p.state !== 'dead') {
+      if (attackers().length > 0) { yield* fight(null); yield 'fight'; continue; }
+      const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.slot === null && e.hp >= e.stats.maxHp && far(e) < 34 && (e.march?.run ?? 0) < 8.5).sort((x, y) => far(x) - far(y))[0], at = piece;
+      if (!foe) { if (dist(p.move, at) > 12) { s.input.yaw = Math.atan2(at.x - p.move.x, at.z - p.move.z); const w = go(at, 8); for (let i = 0; i < 20; i++) { const n = w.next(); if (n.done) break; yield n.value; } } else { s.halt(); yield 'idle'; } continue; }
+      if (far(foe) > (classId === 'warrior' ? 2.8 : REACH[classId])) { s.input.yaw = Math.atan2(foe.move.x - p.move.x, foe.move.z - p.move.z); s.walkTo(foe.move.x + (foe.march ? Math.sin(foe.move.yaw) * 3 : 0), foe.move.z + (foe.march ? Math.cos(foe.move.yaw) * 3 : 0)); yield 'walk'; } else { PLAY[classId](a, s, { target: () => foe }, PERSON); yield 'fight'; }
+    }
+  }
   function* live(): Step {
     for (;;) {
+      listen();
+      if (piece && p.state !== 'dead') { yield* join(); continue; }
       if (p.state === 'dead') { yield* die(); continue; }
       if (attackers().length) { yield* fight(null); yield 'fight'; continue; }
       yield* wait(THINK_MS, 'idle');

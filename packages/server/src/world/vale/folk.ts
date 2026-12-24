@@ -8,6 +8,7 @@ import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
 import { runScenes } from '../realm/scenes.ts';
 import { watch } from '../townsfolk.ts';
 import { runDay, settleDay, type ValeDay } from './day.ts';
+import { runPieces } from './pieces.ts';
 import { creditPlaces } from './tales.ts';
 
 /** Fills Briarvale with people and things, and keeps it going. */
@@ -43,6 +44,7 @@ export function runVale(zone: Zone): void {
   for (const t of vale.things) if (t.state === 'dead' && zone.now >= t.backAt) t.state = 'idle';
   if (zone.tick % 10 === 0) for (const p of zone.players.values()) { discover(zone, p); if (p.state !== 'dead') creditPlaces(p); }
   runScenes(zone);
+  runPieces(zone);
   runDay(zone, vale.day, Date.now());
 }
 

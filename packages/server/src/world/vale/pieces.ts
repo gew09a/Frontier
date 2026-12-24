@@ -1,0 +1,109 @@
+import type { Goods, ServerMsg } from '@frontier/shared';
+import { sendInventory } from '../../sim/combat/loot.ts';
+import { grantXp } from '../../sim/combat/progression.ts';
+import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
+import { emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
+import { changePurse } from '../purse.ts';
+import { STAMPEDE } from './pieces/stampede.ts';
+
+/**
+ * Set pieces: things that happen in the vale, out in the open, to everybody who is there. Nobody accepts
+ * them and nothing has to be clicked. Each begins the first time somebody comes by for whom it is meant,
+ * and after that every so often for whoever is there. What happens is told by the piece itself; who is part
+ * of it, what they read and what they get is told here.
+ */
+export interface Piece {
+  id: string; title: string;
+  /** Its middle, and how near one has to be to be part of it. */
+  at: { x: number; z: number }; r: number;
+  /** Whether it is meant for this player, now that they are here. */
+  meant(p: PlayerEntity): boolean;
+  /** For those who know it already: not sooner again than this. */
+  everyMs: number;
+  begin(zone: Zone, run: Run): void;
+  /** Ten times a second. How it came out, or null while it goes on. */
+  tick(zone: Zone, run: Run): 'good' | 'bad' | null;
+  /** What everybody reads at the end, and what they get. */
+  end: Readonly<Record<'good' | 'bad', string>>;
+  pay(p: PlayerEntity, how: 'good' | 'bad'): { xp: number; coins: number; goods?: Goods };
+}
+export interface Run {
+  readonly piece: Piece; readonly began: number;
+  readonly crew: Set<number>;
+  /** Everybody it has brought along; they go when it is over. */
+  readonly cast: Set<number>;
+  text: string; done: number; of: number;
+  /** Where the story is, and since when: the piece's own. */
+  step: number; stepAt: number;
+  /** What each of them is about: the piece's own. */
+  readonly part: Map<number, string>;
+}
+
+const PIECES: readonly Piece[] = [STAMPEDE];
+/** Between any two: one wants to breathe. And whoever has seen it gets this share of what it pays. */
+const REST_MS = 90_000, AGAIN = 0.35;
+
+interface Stage { runs: Run[]; last: Map<string, number>; seen: Map<string, Set<string>>; quietUntil: number; told: WeakMap<Run, string> }
+const stages = new WeakMap<Zone, Stage>();
+const stageOf = (zone: Zone): Stage => { let s = stages.get(zone); if (!s) stages.set(zone, s = { runs: [], last: new Map(), seen: new Map(), quietUntil: 0, told: new WeakMap() }); return s; };
+export const runningPieces = (zone: Zone): readonly Run[] => stages.get(zone)?.runs ?? [];
+
+const knows = (s: Stage, p: PlayerEntity, id: string): boolean => s.seen.get(p.name)?.has(id) ?? false;
+const here = (piece: Piece, p: PlayerEntity, r = piece.r): boolean => p.state !== 'dead' && Math.hypot(p.move.x - piece.at.x, p.move.z - piece.at.z) <= r;
+
+export function next(zone: Zone, run: Run, text?: string): void { run.step++; run.stepAt = zone.now; if (text !== undefined) run.text = text; }
+export const personOf = (zone: Zone, id: string): NpcEntity | undefined => [...zone.npcs.values()].find((e) => e.person?.id === id);
+/** Out loud, over their head. */
+export function calls(zone: Zone, id: string, text: string): void { const e = personOf(zone, id); if (e) emitAt(zone, { e: 'say', id: e.id, text }, e.move.x, e.move.z); }
+export const castOf = (zone: Zone, run: Run): EnemyEntity[] => [...run.cast].map((id) => zone.enemies.get(id)).filter((e): e is EnemyEntity => !!e);
+
+export function runPieces(zone: Zone): void {
+  if (zone.tick % 2 !== 0) return;
+  const s = stageOf(zone);
+  if (zone.tick % 20 === 0) for (const piece of PIECES) {
+    if (s.runs.some((r) => r.piece === piece)) continue;
+    const by = [...zone.players.values()].filter((p) => here(piece, p, piece.r * 0.7) && piece.meant(p)), fresh = by.some((p) => !knows(s, p, piece.id));
+    if (by.length > 0 && (fresh ? zone.now >= s.quietUntil : zone.now >= (s.last.get(piece.id) ?? 0) + piece.everyMs)) startPiece(zone, piece);
+  }
+  for (const run of s.runs) step(zone, s, run);
+  s.runs = s.runs.filter((r) => r.step >= 0);
+}
+
+export function startPiece(zone: Zone, piece: Piece): Run {
+  const run: Run = { piece, began: zone.now, crew: new Set(), cast: new Set(), text: '', done: 0, of: 0, step: 0, stepAt: zone.now, part: new Map() };
+  stageOf(zone).runs.push(run);
+  piece.begin(zone, run);
+  return run;
+}
+
+function step(zone: Zone, s: Stage, run: Run): void {
+  const { piece } = run;
+  for (const p of zone.players.values()) if (!run.crew.has(p.id) && here(piece, p)) { run.crew.add(p.id); s.told.delete(run); }
+  const left = [...run.crew].some((id) => { const p = zone.players.get(id); return p && here(piece, p, piece.r * 1.5); });
+  const how = piece.tick(zone, run);
+  if (how === null && left) { tell(zone, s, run); return; }
+  for (const id of run.cast) removeEntity(zone, id);
+  if (how) for (const id of run.crew) { const p = zone.players.get(id); if (p) pay(zone, s, run, p, how); }
+  else for (const id of run.crew) zone.players.get(id)?.outbox.push({ t: 'scene', tale: piece.id, text: null });
+  s.last.set(piece.id, zone.now); s.quietUntil = zone.now + REST_MS;
+  run.step = -1;
+}
+
+const message = (run: Run): ServerMsg => ({ t: 'scene', tale: run.piece.id, title: run.piece.title, text: run.text, ...(run.of ? { done: run.done, of: run.of } : {}), at: { ...run.piece.at, r: run.piece.r } });
+function tell(zone: Zone, s: Stage, run: Run): void {
+  const now = `${run.text}|${run.done}/${run.of}`;
+  if (s.told.get(run) === now) return;
+  s.told.set(run, now);
+  for (const id of run.crew) zone.players.get(id)?.outbox.push(message(run));
+}
+
+function pay(zone: Zone, s: Stage, run: Run, p: PlayerEntity, how: 'good' | 'bad'): void {
+  const { piece } = run, again = knows(s, p, piece.id), k = again ? AGAIN : 1, { xp, coins, goods } = piece.pay(p, how), purse = Math.round(coins * k), things = again ? undefined : goods;
+  let seen = s.seen.get(p.name); if (!seen) s.seen.set(p.name, seen = new Set());
+  seen.add(piece.id);
+  p.outbox.push({ t: 'scene', tale: piece.id, title: piece.title, text: piece.end[how], end: how });
+  p.inv = changePurse(p.inv, purse, things);
+  emitAt(zone, { e: 'loot', items: [], coins: purse, ...(things ? { goods: things } : {}), from: 'quest' }, p.move.x, p.move.z, p.id);
+  sendInventory(p);
+  grantXp(zone, p, Math.round(xp * k), 'objective');
+}

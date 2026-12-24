@@ -7,7 +7,7 @@ import type { EnemyAbilityDef } from './types.ts';
  * ask for all of it at once.
  */
 export type ValeEnemyId =
-  | 'boar' | 'wolf' | 'greymaw' | 'bear'
+  | 'boar' | 'old_sow' | 'wolf' | 'greymaw' | 'bear'
   | 'bogling' | 'bogling_caller' | 'mudwallow'
   | 'burrowkin' | 'fusetosser' | 'tallowick'
   | 'spinner' | 'spiderling' | 'silkmother'
@@ -93,6 +93,9 @@ const enemy = (d: EnemyDef): EnemyDef => d;
 export const VALE_ENEMIES: Readonly<Record<ValeEnemyId, EnemyDef>> = {
   boar: enemy({ ...stay, id: 'boar', name: 'Briar Boar', rank: 'normal', level: 1, hp: 107, hpPerLevel: 31, power: 8.4, powerPerLevel: 2.8, armor: 10, speed: 3.2, chaseSpeed: 7.1, radius: 0.6, scale: 1.25,
     aggroRadius: 5.5, assistRadius: 0, preferredRange: 2, auto: { range: 2.7, intervalMs: 2000, base: 2, coeff: 0.7, school: 'physical', impactDelayMs: 240 }, abilities: ['e_boar_charge'], abilityGapMs: [1500, 2600], xp: 26, loot: 'scant', spoils: 'boar' }),
+  // Only when the hollow comes up the track (server world/vale/pieces/stampede.ts).
+  old_sow: enemy({ ...stay, id: 'old_sow', name: 'Agnes', title: 'The Old Sow of Sowhollow', rank: 'normal', level: 2, body: 'boar', hp: 260, hpPerLevel: 60, power: 8.4, powerPerLevel: 2.6, armor: 14, speed: 3.6, chaseSpeed: 7.1, radius: 0.95, scale: 2,
+    aggroRadius: 12, assistRadius: 0, preferredRange: 2.4, auto: { range: 3.3, intervalMs: 2200, base: 3, coeff: 0.7, school: 'physical', impactDelayMs: 280 }, abilities: ['e_boar_charge', 'e_maul_swipe'], abilityGapMs: [1800, 3000], xp: 70, loot: 'elite', spoils: 'boar' }),
   wolf: enemy({ ...stay, id: 'wolf', name: 'Southwood Wolf', rank: 'normal', level: 1, hp: 107, hpPerLevel: 33, power: 9.6, powerPerLevel: 3.4, armor: 6, speed: 5, chaseSpeed: 7.8, radius: 0.5, scale: 1.2,
     aggroRadius: 7.5, assistRadius: 8, preferredRange: 1.9, auto: { range: 2.6, intervalMs: 1500, base: 1.5, coeff: 0.6, school: 'physical', impactDelayMs: 200 }, abilities: ['e_hamstring'], abilityGapMs: [2000, 3500], xp: 28, loot: 'scant', spoils: 'wolf' }),
   greymaw: enemy({ ...stay, id: 'greymaw', name: 'Greymaw', title: 'Terror of the Southwood', rank: 'elite', level: 3, crowd: 1, leashRadius: 42, hp: 446, hpPerLevel: 94, power: 11.9, powerPerLevel: 3.4, armor: 14, speed: 5, chaseSpeed: 7.8, radius: 0.85, scale: 1.7,

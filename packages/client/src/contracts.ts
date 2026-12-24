@@ -52,7 +52,11 @@ export interface QuestView { readonly log: readonly WireQuest[]; /** Quest whose
 /** Tales in my log, and those already told. A new object after every change. */
 export interface TaleView { readonly log: readonly WireTale[]; readonly done: ReadonlySet<string>; /** Work from a board I have just done: when it is posted again, in performance.now(). */ readonly resting?: Readonly<Record<string, number>> }
 /** Something under way: one line about how it stands, and where. */
-export interface SceneView { readonly text: string; readonly at: { readonly x: number; readonly z: number; readonly r: number } | null }
+export interface SceneView {
+  readonly text: string; readonly at: { readonly x: number; readonly z: number; readonly r: number } | null;
+  /** Something that happens to everybody here and is no quest: what it is called, and how far along (`of` 0: there is nothing to count). */
+  readonly event: { readonly title: string; readonly done: number; readonly of: number } | null;
+}
 /** The counter I am standing at. Stock and prices are shared data. A new object after every change. */
 export interface ShopView { readonly npc: number; readonly vendor: VendorId; readonly buyback: readonly ItemInstance[]; /** What they ask, against the usual. */ readonly rate: number }
 
@@ -249,7 +253,7 @@ export type ClientEvent =
   /** Right click on a player: what can be done with them. */
   | { e: 'local:person'; id: number }
   /** state.scenes has been replaced; `text` is the news, null when it is over. */
-  | { e: 'local:scene'; tale: string; text: string | null }
+  | { e: 'local:scene'; tale: string; text: string | null; /** An event is over, and this is how it came out. */ end?: { title: string; how: 'good' | 'bad' } }
   /** state.ways has been replaced. `open`: I am asking a waystone to take me somewhere. */
   /** state.towns has been replaced. `from`: the stage it had, null when I hear of it for the first time; `to` 0: it is gone. */
   | { e: 'local:towns'; changes: readonly { id: string; from: number | null; to: number }[] }
