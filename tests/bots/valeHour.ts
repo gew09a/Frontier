@@ -4,7 +4,7 @@ import {
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity } from '../../packages/server/src/sim/entities.ts';
-import { extrasOf, runningPieces } from '../../packages/server/src/world/vale/pieces.ts';
+import { castOf, extrasOf, runningPieces } from '../../packages/server/src/world/vale/pieces.ts';
 import { makeReady } from '../../packages/server/src/dev/ready.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
 import { freeHold } from '../../packages/server/src/world/war/war.ts';
@@ -250,6 +250,13 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     if (p.inv.bag.length > INVENTORY_SIZE - 6) p.inv = { ...p.inv, bag: p.inv.bag.slice(-6) };
   }
 
+  /** To somebody the arrow points at, whether they can be seen from here or not. */
+  function* call(who: PersonId): Step {
+    if (!person(who)) yield* go(PEOPLE[who], 12);
+    for (let i = 0; i < 40 && !person(who); i++) yield* wait(200, 'idle');
+    const e = person(who); if (e) yield* visit(e);
+  }
+
   // ── Errands ──
   const alive = (foes: readonly EnemyId[], r: number): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && foes.includes(e.def.id) && far(e) < r && (e.def.rank !== 'normal' || !boss(e.home))).sort((x, y) => far(x) - far(y));
   /** A find of the continent: stand before it, use it, and take what settles it. */
@@ -337,7 +344,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       }
     };
     switch (g.t) {
-      case 'talk': { const who = g.who ?? enderOf(t, classId), e = person(who); if (e) yield* visit(e); else yield* go(PEOPLE[who], 3); return; }
+      case 'talk': { yield* call(g.who ?? enderOf(t, classId)); return; }
       case 'explore': { const to = at(); if (to) yield* go(to, Math.max(2, (to as unknown as { r: number }).r - 2)); yield* wait(500, 'walk'); return; }
       case 'kill': yield* hunt(g.enemies); return;
       case 'collect': yield* hunt(g.from); return;
@@ -356,6 +363,15 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     while (piece && p.state !== 'dead') {
       if (attackers().length > 0) { yield* fight(null); yield 'fight'; continue; }
       const run = runningPieces(zone)[0];
+      // The two of Hollowdown: first whoever is after it, then hands on the cart, or round behind the flock.
+      if (run && (run.piece.id === 'piece:fourth' || run.piece.id === 'piece:drove')) {
+        const foe = castOf(zone, run).filter((e) => e.state !== 'dead' && far(e) < 48).sort((x, y) => far(x) - far(y))[0];
+        if (foe) { if (far(foe) > (classId === 'warrior' ? 2.8 : REACH[classId])) { s.input.yaw = Math.atan2(foe.move.x - p.move.x, foe.move.z - p.move.z); s.walkTo(foe.move.x, foe.move.z); yield 'walk'; } else { PLAY[classId](a, s, { target: () => foe }, PERSON); yield 'fight'; } continue; }
+        const cart = extrasOf(zone, run, 'cart')[0], flock = extrasOf(zone, run, 'out'), stand = run.piece.stand!, m = { x: flock.reduce((n, e) => n + e.move.x, 0) / (flock.length || 1), z: flock.reduce((n, e) => n + e.move.z, 0) / (flock.length || 1) }, d = dist(m, stand) || 1;
+        const to = cart?.move ?? (flock.length ? { x: m.x + ((m.x - stand.x) / d) * 7, z: m.z + ((m.z - stand.z) / d) * 7 } : run.piece.at);
+        if (dist(p.move, to) > (cart ? 2.6 : 2)) { s.input.yaw = Math.atan2(to.x - p.move.x, to.z - p.move.z); s.walkTo(to.x, to.z); yield 'walk'; } else { s.halt(); yield 'work'; }
+        continue;
+      }
       if (run && run.piece.id !== 'piece:stampede' && run.piece.id !== 'piece:stack') {
         const stuck = run.piece.id === 'piece:lanterns' ? extrasOf(zone, run).filter((e) => run.part.get(e.id)!.startsWith('stuck')).sort((x, y) => far(x) - far(y))[0] : undefined, called = run.piece.id === 'piece:service' ? extrasOf(zone, run).find((e) => e.state !== 'dead' && (run.text.endsWith(e.name) || (/no name/.test(run.text) && e.name === 'Nobody Knows'))) : undefined, to = stuck?.move ?? called?.move ?? (run.piece.id === 'piece:climb' ? { x: -35.4, z: -221 } : run.piece.id === 'piece:offduty' ? { x: -36, z: -273 } : run.piece.at);
         if (dist(p.move, to) > 1.2) { s.input.yaw = Math.atan2(to.x - p.move.x, to.z - p.move.z); const w = go(to, 1); for (let i = 0; i < 20; i++) { const n = w.next(); if (n.done) break; yield n.value; } } else { s.halt(); }
@@ -378,7 +394,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       const plans: Plan[] = [], d = (to: Spot): number => dist(p.move, to);
       for (const w of tales?.log ?? []) {
         const t = TALES[w.id]!, tried = hopeless.get(w.id) ?? 0;
-        if (w.status === 'ready') { const who = enderOf(t, classId), e = person(who); if (e && tried < 3) plans.push({ d: d(e.move) * 0.75, what: `to ${PEOPLE[who].name} with ${t.name}`, run: () => visit(e) }); continue; }
+        if (w.status === 'ready') { const who = enderOf(t, classId), n = p.tales.done.length; if (tried < 3) plans.push({ d: d(person(who)?.move ?? PEOPLE[who]) * 0.75, what: `to ${PEOPLE[who].name} with ${t.name}`, run: function* () { yield* call(who); if (p.tales.done.length === n) hopeless.set(w.id, tried + 1); } }); continue; }
         const i = t.goals.findIndex((_, k) => goalOpen(t, w.parts, k)); const lost = beaten.get(w.id); if (i < 0 || tried >= 2 || (lost && lost.n >= 2 && lost.level >= p.level)) continue;
         // What is over one's head can wait, and somebody with a skull beside his name needs friends or two more levels.
         if (t.level > p.level + 1 || (t.hard && p.level < t.level + 1)) continue;
