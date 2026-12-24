@@ -3,6 +3,7 @@ import { BRIARVALE, PEOPLE, PERSON_IDS, VALE_GUARDS, valeHeight } from '@frontie
 import { smokeEye } from '../render/env/frontier/puffs.ts';
 import { dayClock } from '../render/env/continent/day.ts';
 import { createVale, type ValeEnvironment } from '../render/env/vale/index.ts';
+import { setBlades } from '../render/env/blades.ts';
 import { MODELS } from '../render/env/vale/life.ts';
 import { KIT, type KitId } from '../render/env/kit/structures.ts';
 import { stamp } from '../render/env/kit/index.ts';
@@ -57,6 +58,8 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
   const look = (s: URLSearchParams): object => {
     // Another mood of the same page, without building anything again.
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
+    // &blades=0.35: as much of the grass as a slow machine draws.
+    setBlades(Number(s.get('blades') ?? 1));
     const num = (k: string, d: number) => Number(s.get(k) ?? d), v = VIEWS[s.get('at') ?? 'town'] ?? VIEWS.town!;
     const x = num('x', v[0]), z = num('z', v[1]), yaw = (num('yaw', v[2]) * Math.PI) / 180, d = num('d', v[3] ?? 7.5), h = num('h', v[4] ?? 3.3), pitch = (num('pitch', v[5] ?? -9) * Math.PI) / 180, y = Math.max(-0.8, valeHeight(x, z)), dx = Math.sin(yaw), dz = Math.cos(yaw);
     camera.fov = num('fov', 58); camera.near = 0.1; camera.far = 900;
