@@ -9,3 +9,4 @@ playwright-report/
 *.tsbuildinfo
 tests/e2e/screenshots/
 __pycache__/
+.pack/

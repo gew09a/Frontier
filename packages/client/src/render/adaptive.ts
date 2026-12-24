@@ -7,6 +7,8 @@
  * pictures a second for good.
  */
 export interface Adaptive {
+  /** Share of the blades of grass to draw: the first thing to give way, because nobody misses the third blade. See render/env/blades.ts. */
+  readonly blades: number;
   /** Share of the full resolution to draw at. */
   readonly scale: number;
   /** Even the smallest picture is too slow with shadows. Decided once: switching rebuilds every shader. */
@@ -28,6 +30,8 @@ const WINDOW_MS = 1500, WINDOW_FRAMES = 4;
 const SETTLE_FRAMES = 2;
 /** Quick to go down, patient about going up again. */
 const FAST_WINDOWS = 5;
+/** Shares of the blades, step by step. */
+export const BLADES = [1, 0.75, 0.52, 0.35] as const;
 
 /**
  * `hopeless`: there is no graphics card, the processor paints. It then begins where it would end up anyway:
@@ -35,7 +39,9 @@ const FAST_WINDOWS = 5;
  */
 export function createAdaptive(hopeless = false): Adaptive {
   let scale = hopeless ? MIN_SCALE : 1, shadows = !hopeless, finish = !hopeless;
-  let sum = 0, frames = 0, skip = 0, hitches = 0, fast = 0;
+  let thin = hopeless ? BLADES.length - 1 : 0, sum = 0, frames = 0, skip = 0, hitches = 0, fast = 0;
+  /** Frame time with all of the grass, while it is being thinned; whether that was any use; and how long a machine has to be fast before it gets some back: longer each time it could not keep it up. */
+  let lush = 0, mows = true, wait = FAST_WINDOWS, regrown = false;
   /** Frame time before the last step down; 0 when there is nothing to compare with. */
   let before = 0;
   /** After a smaller picture did not help, stop trying: the processor is the limit, not the pixels. */
@@ -44,6 +50,7 @@ export function createAdaptive(hopeless = false): Adaptive {
   const changed = (): true => { sum = 0; frames = 0; skip = SETTLE_FRAMES; fast = 0; return true; };
 
   return {
+    get blades() { return BLADES[thin]!; },
     get scale() { return scale; },
     get shadows() { return shadows; },
     get finish() { return finish; },
@@ -56,6 +63,16 @@ export function createAdaptive(hopeless = false): Adaptive {
       if (sum < WINDOW_MS || frames < WINDOW_FRAMES) return false;
       const mean = sum / frames, fps = 1000 / mean;
       sum = 0; frames = 0;
+      if (fps < SLOW_FPS && mows && thin < BLADES.length - 1) {
+        if (regrown) { wait = Math.min(wait * 3, 200); regrown = false; }
+        if (thin === 0 || lush === 0) lush = mean;
+        // Three times too slow does not get better blade by blade.
+        thin = fps < SLOW_FPS / 3 ? BLADES.length - 1 : thin + 1;
+        return changed();
+      }
+      // All of it mown and nothing gained: the grass was not what it was about, and may grow again.
+      if (fps < SLOW_FPS && fps > SLOW_FPS / 3 && mows && lush > 0 && mean > lush * 0.95) { mows = false; thin = 0; lush = 0; return changed(); }
+      if (fps < SLOW_FPS) lush = 0;
       // It costs by the pixel, like everything else, but nobody loses a fight for want of it.
       if (fps < SLOW_FPS && finish && (scale < 0.75 || fps < SLOW_FPS / 3)) { finish = false; before = 0; return changed(); }
       if (fps < SLOW_FPS && helps && scale > MIN_SCALE) {
@@ -73,8 +90,10 @@ export function createAdaptive(hopeless = false): Adaptive {
       }
       fast = fps > FAST_FPS ? fast + 1 : 0;
       if (fast >= FAST_WINDOWS && scale < 1) { scale = Math.min(1, scale / STEP); before = 0; return changed(); }
+      // The picture is whole again and there is still room: the grass comes back, one step at a time.
+      if (fast >= wait && scale === 1 && thin > 0) { thin--; lush = 0; regrown = true; return changed(); }
       return false;
     },
-    reset() { scale = hopeless ? MIN_SCALE : 1; before = 0; helps = true; finish = !hopeless; changed(); },
+    reset() { thin = hopeless ? BLADES.length - 1 : 0; lush = 0; mows = true; wait = FAST_WINDOWS; regrown = false; scale = hopeless ? MIN_SCALE : 1; before = 0; helps = true; finish = !hopeless; changed(); },
   };
 }

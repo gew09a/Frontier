@@ -41,14 +41,13 @@ describe('affix looks', () => {
 });
 
 describe('skeleton', () => {
-  it('sends its matrices only after a new pose', () => {
-    const v = spawn('skirmisher'), { skeleton } = skin(v), version = () => skeleton.boneTexture!.version;
-    skeleton.update();
-    const before = version();
-    v.object.position.x += 3;
-    skeleton.update();
-    expect(version()).toBe(before);
-    v.update(0.016, STILL); skeleton.update();
-    expect(version()).toBe(before + 1);
+  it('has new matrices to send only after a new pose', () => {
+    // What sending them means is in skeleton-upload.test.ts.
+    const v = spawn('skirmisher'), skeleton = skin(v).skeleton as unknown as { dirty: boolean };
+    skeleton.dirty = false;
+    v.object.position.x += 3; skin(v).skeleton.update();
+    expect(skeleton.dirty).toBe(false);
+    v.update(0.016, STILL);
+    expect(skeleton.dirty).toBe(true);
   });
 });

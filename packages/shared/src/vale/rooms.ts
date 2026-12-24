@@ -92,8 +92,9 @@ const ROOMS: Partial<Record<StructureKind, readonly Room[]>> = {
   townhouse: [town(-0.95, 1.4), town(1.1, 1.4), town(-0.95, 1.4)], fine_house: [town(-0.95, 1.55), town(1.05, 1.55), town(-0.95, 1.55)], smithy: [forge], store: [shop], armory: [armoury], guildhall: [guild], storehouse: [stored], warehouse: [depot], stables: [stalls], watch_house: [watch], harbour_house: [harbour], mage_tower: [study], burnt_frame: [bones(0), bones(1), bones(2)],
   cottage: [cottage(0), cottage(1), cottage(2)], barn: [barn], inn: [inn], windmill: [mill], keep: [hall], lodge: [lodge], crypt: [crypt], chapel: [chapel], broken_tower: [red], longhouse: [long(0), long(1)] };
 
-/** The room in a house, if it has one. A house that was stretched has none: its walls would be somewhere else than its colliders. */
+/** The room in a house, if it has one and its door is not shut. A house that was stretched has none: its walls would be somewhere else than its colliders. */
 export function roomOf(s: Structure): Room | null {
+  if (s.shut) return null;
   const all = ROOMS[s.kind], box = FOOTPRINTS[s.kind].k === 'box'; if (!all || (box ? Math.abs(s.s - 1) > 0.08 : s.s !== (s.kind === 'windmill' ? 2 : s.kind === 'broken_tower' ? 1.4 : 1))) return null;
   return all[s.seed % all.length]!;
 }

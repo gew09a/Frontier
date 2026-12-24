@@ -52,10 +52,10 @@ const mageStair = (u: number, v: number): number | null => {
 const DECKS: Readonly<Partial<Record<StructureKind, { reach: number; /** Only one of this size has it. */ size?: number; at(u: number, v: number): number | null }>>> = {
   mage_tower: { reach: 5.1, at: mageStair }, oak_stair: { reach: 5.2, at: oakStair }, broken_tower: { reach: 5, size: RED, at: redStair }, stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) }, /* The same curve the bridges are built on (kit/vale/bridges.ts), and a sill at both ends. */ stone_bridge: { reach: 7.6, at: arch(2.7, 6.6, 0.55) }, plank_bridge: { reach: 6.6, at: arch(1.72, 5.6, 0.22) }, outlook: { reach: 7.8, at: planks(2.3, -4, 7, 0.4) }, boardwalk: { reach: 3.3, at: (u, v) => (Math.abs(u) > 1.1 || Math.abs(v) > 3.05 ? null : 0.4) },
 };
-export interface Deck { x: number; z: number; reach: number; /** Height over its own base at a point of the map, null beside it. */ over(x: number, z: number): number | null; /** Metres to the edge of a dock; for other boards it is always far. */ away(x: number, z: number): number }
+export interface Deck { kind: StructureKind; x: number; z: number; reach: number; /** Height over its own base at a point of the map, null beside it. */ over(x: number, z: number): number | null; /** Metres to the edge of a dock; for other boards it is always far. */ away(x: number, z: number): number }
 let decks: Deck[] | null = null;
 export const valeDecks = (): readonly Deck[] => (decks ??= VALE_STRUCTURES.flatMap((s) => {
   const d = DECKS[s.kind]; if (!d || (d.size !== undefined && s.s !== d.size)) return [];
   const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
-  return [{ x: s.x, z: s.z, reach: d.reach, over: (x: number, z: number) => { const dx = x - s.x, dz = z - s.z; return d.at(dx * c - dz * n, dx * n + dz * c); }, away: (x: number, z: number) => { if (s.kind !== 'dock') return 99; const dx = x - s.x, dz = z - s.z; return Math.hypot(Math.max(0, Math.abs(dx * c - dz * n) - 1.12), Math.max(0, -3.9 - dx * n - dz * c, dx * n + dz * c - 7.05)); } }];
+  return [{ kind: s.kind, x: s.x, z: s.z, reach: d.reach, over: (x: number, z: number) => { const dx = x - s.x, dz = z - s.z; return d.at(dx * c - dz * n, dx * n + dz * c); }, away: (x: number, z: number) => { if (s.kind !== 'dock') return 99; const dx = x - s.x, dz = z - s.z; return Math.hypot(Math.max(0, Math.abs(dx * c - dz * n) - 1.12), Math.max(0, -3.9 - dx * n - dz * c, dx * n + dz * c - 7.05)); } }];
 }));
