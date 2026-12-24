@@ -18,10 +18,12 @@ export const canAct = (s: TaleStatus): boolean => s === 'available' || s === 're
 const talesOf = (rows: readonly TalkRow[]) => rows.filter((r) => r.t === 'tale');
 const hasService = (rows: readonly TalkRow[]): boolean => rows.some((r) => r.t === 'service');
 
-/** The tale whose page to open at once: when it is all there is to talk about. Null: the hall. */
+/** There is a hall worth going back to. Where one tale is all there is, there is none. */
+export const hasHall = (rows: readonly TalkRow[]): boolean => rows.length > 1 || hasService(rows);
+/** The tale whose page to open at once: when it is all there is to talk about, or when it is what I came for. Null: the hall. */
 export function firstPage(rows: readonly TalkRow[]): string | null {
-  const tales = talesOf(rows);
-  return tales.length === 1 && !hasService(rows) ? tales[0]!.id : null;
+  const tales = talesOf(rows), done = tales.filter((r) => r.status === 'ready');
+  return !hasHall(rows) && tales[0] ? tales[0].id : done.length === 1 ? done[0]!.id : null;
 }
 /** Which row Enter chooses in the hall: something to say yes to, else what they are there for, else whatever comes first. */
 export function favourite(rows: readonly TalkRow[]): number {
@@ -29,11 +31,11 @@ export function favourite(rows: readonly TalkRow[]): number {
   if (act >= 0) return act;
   return Math.max(0, rows.findIndex((r) => r.t === 'service'));
 }
-/** After I have accepted or handed in something: the next page, the hall (null), or nothing left to say. */
+/** After I have accepted or handed in something: the next page, the hall (null), or nothing left to say. Whoever wants to buy something as well says so by asking again. */
 export function goOn(rows: readonly TalkRow[]): { page: string | null } | 'bye' {
   const act = talesOf(rows).filter((r) => canAct(r.status));
-  if (act.length === 0 && !hasService(rows)) return 'bye';
-  return { page: act.length === 1 && !hasService(rows) ? act[0]!.id : null };
+  if (act.length === 0) return 'bye';
+  return { page: act.length === 1 ? act[0]!.id : null };
 }
 
 const { xpMult = 1, durationMs } = AURAS.rested!;

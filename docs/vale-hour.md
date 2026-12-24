@@ -10,116 +10,142 @@ Goals for the scripted warrior, agreed with the coordinator: level 5 by minute 2
 
 | | target (a person) | target (this player) | before | now: warrior, mage, ranger |
 |---|---|---|---|---|
-| first reward | 2 min | 1:15 | 1:27 | 0:57 |
-| level 2 | 4 min | 2:30 | 3:23 | 1:35, 1:29, 1:31 |
-| level 5 | 25 min | 20 min | 30 min (mage 40) | 16:45, 16:14, 16:04 |
-| level 8 | 60 to 70 min | 55 min | not in 75 min | 51:35, 54:12, 54:16 |
-| longest stretch without news, first 45 min | 3 min | 2 min | 4:20 | under 3, 3:30, 3:10 |
-| something happens that nobody ordered | every 10 min | every 10 min | never | at about 6, 10 and 22 to 37 min |
-| reading | | under 12 % | 26 % | 15 %, 17 %, 15 % |
-| deaths in 75 min | | 3, 6, 3 | 9, 29, not measured | **13**, 5, 4 |
-| first quest against the Host | | by 25 min | 65 min | taken at 11:30, 13:06, 12:22 |
+| first reward | 2 min | 1:15 | 1:27 | 0:31 |
+| first new ability, and somebody to try it on | 5 min | 2 min | 7 to 8 min | 0:55, 0:56, 0:56 |
+| level 2, and the first good weapon | 4 min | 2:30 | 3:23 | 1:20, 1:19, 1:18 |
+| level 5 | 25 min | 20 min | 30 min (mage 40) | 17:25, 12:58, 15:54 |
+| level 8 | 60 to 70 min | 55 min | not in 75 min | 49:05, 50:59, 56:36 |
+| longest stretch without news, first 45 min | 3 min | 2 min | 4:20 | under 3, 3:05, under 3 |
+| something happens that nobody ordered | every 10 min | every 10 min | never | at about 5 to 7, 10 to 13, 32 and 40 to 53 min; **nothing between 14 and 31** |
+| reading | | under 12 % | 26 % | 15 %, 16 %, 14 % |
+| deaths | | 3, 6, 3 in 75 min | 9, 29, not measured | **10**, 5, **13** in 80 min |
+| first quest against the Host | | by 25 min | 65 min | taken at 11 to 13 min |
 
-One run each, with one seed; another seed moves the deaths by some, and the levels by a minute or two.
+One run each of 80 minutes, with one seed; another seed moves the deaths by some, and the levels by a minute or two. They were made before the last changes of round three (conversations that go on by themselves, half a minute of peace after an event, Larkwell's new streets), and have not been repeated since.
 
 ## Events
 
-They come by themselves, the first time for whom they are meant, afterwards every eleven to thirteen minutes for whoever is there. `/event stampede`, `/event count`, `/event lanterns` start one now and take one there.
+They come by themselves, the first time for whom they are meant, afterwards every eleven to thirteen minutes for whoever is there. `/event <name>` starts one now and takes one there.
 
-| | where | begins | announced by | what one does | what one gets |
+| `/event` | where | begins | announced by | what one does | what one gets |
 |---|---|---|---|---|---|
-| Out of Sowhollow | Goldmeadow | when the boars are handed in | the ground shakes, Odo | one blow turns a boar round; then Agnes | experience, coin, stew |
-| The Count | Pym's table | when one comes to ask what Larkwell owes | a drum on the western road | stand in the fifth place of the row and be number five | experience, a day's pay |
-| For the Ones It Kept | Stillmere | after the first work for Hesk | a bell, Hesk | wade in and send the lanterns on that the reeds have caught | experience, trout |
+| `stampede`: Out of Sowhollow | Goldmeadow | when the boars are handed in | the ground shakes, Odo | one blow turns a boar round; then Agnes | experience, coin, stew |
+| `count`: The Count | Pym's table | when one comes to ask what Larkwell owes | a drum on the western road | stand in the fifth place of the row and be number five | experience, a day's pay |
+| `lanterns`: For the Ones It Kept | Stillmere | after the first work for Hesk | a bell, Hesk | wade in and send the lanterns on that the reeds have caught | experience, trout |
+| `service`: The Evening Service | the barrows | for whoever has finished the quest of the same name | Cassian begins to read | the dead stand up when their names are read: stand beside the one he has just called | experience, coin, potions and stew |
+| `climb` | the road up to Thornkeep | when one sets out for the Hollow King | Hal and Long Meg get up | walk up with two of the watch, who shoot better than they talk | experience, coin, potions, and company as far as the gate |
+| `offduty` | the castle hall | after the king | his men ask who has the watch | stand before the chair and tell them they are off duty | the most experience of all, coin, stew, and an ending |
+
+Only the first three have been seen in the real client. The other three pass their tests, over a real connection too, but nobody has looked at them; and this player has not reached the last two within 80 minutes.
 
 ## What is wrong now, worst first
 
-1. **A warrior dies 13 times**, eleven of them from minute 30 on, six round Redsash Hold, the Lookout and the Barrowfield: two or three of level 6 come at once, and one is sent there at level 6 or 7.
-2. **Reading is still 15 to 17 %.** Offers are down to 29 words in the window, the rest is called after one. What is left is mostly the number of quests: 35 in 75 minutes.
-3. **No event of its own between minutes 40 and 75**, only the first three again. The night at the barrows, the climb to Thornkeep and the hall are missing.
-4. **The first five minutes are errands:** pick up hens, pick up seed. The first new ability comes at minute 7 to 8.
-5. **Around minute 20** the mage has three and a half minutes with nothing new, while hunting Greymaw.
+1. **Warrior and ranger die 10 and 13 times.** In 13 of the 28 deaths of all three the ones beside the body were Redsash cutthroats and poachers of level 5 and 6, mostly within 60 m of (110, -145), up to seven of them, and the player was level 6 to 8. Four more are the levymen round (180, -87). Packs there want to be smaller or further apart.
+2. **Nothing of its own happens between minutes 14 and 31**, in the Southwood and on the way to the lake.
+3. **Reading is still 14 to 16 %.** Offers are short; what is left is the number of quests, 31 to 39 in 80 minutes. Nobody hands out more than two at once now.
+4. **The climb and the hall come too late** for the first evening: after minute 80 for this player, so two hours for a person.
 
-Settled since the first table: nothing happened by itself; half the experience it needed; nine people talking at once in Larkwell; enemies of level 4 on the farm (life); waking up among enemies one cannot fight.
+## Every second of doubt, minutes 0 to 10
 
-## Minute by minute, mage, 23 December, 19:05
+Played as a stranger, picture by picture, on a small window (1280 x 720).
+
+| where | the doubt | |
+|---|---|---|
+| Hobb's window | "Speak with your class trainer": who is that? | the name stands there now |
+| the trainer | after the lesson back to a list, and one more click for the next thing | the conversation goes on by itself |
+| the trainer | nothing more to say, but the window stays and offers lessons one cannot have yet | it closes; whoever wants more asks again |
+| the reward | three weapons one below the other: the third, already chosen for me, lay hidden under the button | three pictures side by side, below them oneself with it on |
+| first blow | the frame of what I hit lay behind the buttons at the edge | they step up in a small window |
+| the square | "Villager", "Villager", "Child": which of them matters? | only those have a name who have one, and whoever stands right in front of me |
+| the square | "Straw Man" above the roofs, from the other end of town | only close by |
+| beside Hobb | F offered to talk to a villager | whoever has a name comes first |
+| straw men | the ones that stood there could not be hit | they can |
+| the hints | since the first lesson is a present, nobody was told that there are others, and what they cost | said at the first lesson one can pay for |
+| the first card | does one read it before one has pressed the key? | not tried with a person |
+
+## Minute by minute, warrior, 23 December, before the last changes of round three
 
 Seconds of each minute walking / fighting / reading / resting.
 
 | min | w/f/r/s | where | new |
 |---|---|---|---|
-| 0 | 11/0/40/0 | Larkwell | meets Reeve Alda Marrin; meets Pip; offered: A New Name in the Ledger; offered: What the Fox Left; meets Sergeant Hobb; meets Borin Ashhand; handed in: A New Name in the Ledger; offered: Ask Somebody Who Knows; offered: Mud and Tusks; meets Nell Barrowby; meets Magister Quillon; handed in: Ask Somebody Who Knows |
-| 1 | 32/0/21/0 | Larkwell, Goldmeadow Farms | first Briar Boar; **Goldmeadow Farms**; meets Odo Brannock; **level 2**; handed in: Mud and Tusks; offered: Rooting Out Trouble; meets Marta Brannock; offered: Next Year's Bread |
-| 2 | 28/9/0/0 | Goldmeadow Farms | first Southwood Wolf |
-| 3 | 26/11/5/0 | Goldmeadow Farms | nothing |
-| 4 | 14/22/12/0 | Goldmeadow Farms | handed in: Next Year's Bread; wears Homespun Handwraps (common hands); offered: Sixteen Sacks; wears Clouded Globe of the Kiln (uncommon offhand) |
-| 5 | 16/23/0/0 | Goldmeadow Farms, Sowhollow | **Sowhollow** |
-| 6 | 19/8/16/0 | Goldmeadow Farms | **level 3**; handed in: Sixteen Sacks; wears Homespun Sash of Hail (uncommon waist); **Out of Sowhollow**; handed in: Rooting Out Trouble; wears Homespun Vestment (common chest); first Agnes |
-| 7 | 38/20/0/0 | Goldmeadow Farms, Sowhollow | **Out of Sowhollow: Half the wheat is flat. The other half is not. (bad)** |
-| 8 | 18/0/37/0 | Larkwell | learns Arcane Blast 1; learns Frost Nova 1; handed in: What the Fox Left; offered: A Man With a Table; offered: Too Quiet; offered: Carts Stop Here |
-| 9 | 26/19/10/0 | Larkwell, The Old North Road | meets Greta Ashhand; offered: Measured Twice; first Road Wolf; **The Old North Road**; wears Tin Brazier Stone of the Bell Rope (uncommon trinket); **level 4** |
-| 10 | 9/31/0/17 | The Old North Road | first Host Levyman; first Host Bowman |
-| 11 | 15/3/1/6 | The Old North Road | **The Count**; meets Under-Assessor Pym |
-| 12 | 23/4/16/0 | The Old North Road, Larkwell | **The Count: You are down as number five. A day's pay, less deductions. (good)**; handed in: A Man With a Table; wears Homespun Cuffs of the Quarry (uncommon wrists); handed in: Carts Stop Here; wears Notched Athame of the West Wind (uncommon mainhand) |
-| 13 | 25/0/29/0 | Larkwell | offered: One Short; offered: Word to Northwatch; offered: Stone Unturned; meets Posy Larkin; learns Hush 1; meets Sister Wren; meets Dame Ysolde Kerr |
-| 14 | 23/17/16/0 | The Southwood | **The Southwood**; meets Jory Wick; first Old Oak Bear; handed in: Too Quiet; offered: What the Snares Caught; wears Homespun Hood of the Bell Rope (uncommon head) |
-| 15 | 20/33/2/2 | The Southwood | wears Threadbare Drape of the Whetstone (uncommon back) |
-| 16 | 13/21/9/12 | The Southwood, The Smoulder | **The Smoulder**; **level 5**; wears Homespun Leggings (common legs); meets Bet Ashlock |
-| 17 | 18/28/5/0 | The Smoulder, The Southwood | offered: Three Bowls; wears Tin Talisman of the Vigil (uncommon trinket); first The Reeve's Stag |
-| 18 | 19/22/2/0 | The Southwood | wears The Eleventh Arrow (rare trinket); wears Homespun Shoes of the Quarry (uncommon feet); first Greymaw |
-| 19 | 26/20/1/0 | The Southwood | nothing |
-| 20 | 43/0/16/0 | The Southwood | wears Tin Signet (common finger); handed in: What the Snares Caught; wears Threadbare Cloak of the Long Road (uncommon back); offered: The One That Taught Them |
-| 21 | 60/0/0/0 | The Southwood | nothing |
-| 22 | 55/5/0/0 | The Southwood | nothing |
-| 23 | 16/17/9/11 | The Southwood | handed in: The One That Taught Them; wears Homespun Trousers of the Quarry (uncommon legs) |
-| 24 | 29/0/29/0 | The Southwood, Larkwell | learns Meteor 1; learns Firebolt 2; handed in: Three Bowls; offered: Once Round |
-| 25 | 35/0/20/0 | Larkwell | offered: A Line in Their Book; handed in: Measured Twice; offered: No Fish on Friday; first Pudding |
-| 26 | 40/3/14/0 | Larkwell, Stillmere | first Bogling Tidecaller; first Stillmere Bogling; **Stillmere**; meets Old Hesk; handed in: No Fish on Friday |
-| 27 | 6/24/19/7 | Stillmere | offered: What the Lake Dragged In; offered: Cut Loose; offered: It Washed Up |
-| 28 | 17/24/9/0 | The Southwood, The Smoulder, The Dawnhold Road, The Far Shore | **died**; **The Dawnhold Road**; meets Moll Harrow; **The Far Shore**; **level 6**; handed in: It Washed Up |
-| 29 | 17/20/11/0 | The Far Shore | offered: For the Boats; wears Homespun Shawl (common shoulders) |
-| 30 | 25/19/4/0 | The Far Shore, Stillmere | wears Homespun Gown of the Quarry (uncommon chest) |
-| 31 | 16/11/20/0 | Stillmere | **For the Ones It Kept**; handed in: What the Lake Dragged In; wears Homespun Sash of Hail (uncommon waist); handed in: For the Boats |
-| 32 | 24/7/3/0 | Stillmere | nothing |
-| 33 | 21/11/3/0 | Stillmere, The Far Shore | **For the Ones It Kept: Across the water somebody has lit a lamp, and put it out, and lit it again. (good)** |
-| 34 | 29/11/6/0 | The Far Shore, Stillmere | nothing |
-| 35 | 17/20/20/0 | Stillmere | handed in: Cut Loose; wears Tin Pendant of the West Wind (uncommon neck); offered: Drinker of the Lake; wears Clouded Globe (common offhand); first Long Tom |
-| 36 | 12/33/0/12 | Stillmere | first Old Mudwallow |
-| 37 | 21/8/13/12 | Stillmere | handed in: Drinker of the Lake; wears Crooked Crook of the Kiln (uncommon twohand); **level 7** |
-| 38 | 36/17/3/0 | Stillmere, Northwatch Camp | **Northwatch Camp**; meets Corporal Vane; meets Silas Quick |
-| 39 | 8/29/19/0 | Northwatch Camp | handed in: Word to Northwatch; offered: Red Sashes; offered: One Puff for a Man; first Redsash Cutthroat; first Nailed Captain; first Barrow Skeleton |
-| 40 | 6/18/2/33 | Redsash Hold | **Redsash Hold**; wears Tin Talisman (common trinket); first Redsash Poacher |
-| 41 | 16/32/0/2 | Redsash Hold, Northwatch Camp | **died** |
-| 42 | 12/11/12/23 | Redsash Hold, Northwatch Camp | handed in: Red Sashes |
-| 43 | 13/17/20/7 | Northwatch Camp, Redsash Hold | offered: Return to Sender; offered: Somebody Pays Them; offered: An Evening Service |
-| 44 | 20/22/0/1 | Redsash Hold, Northwatch Camp | first Captain Rusk; **died**; **died** |
-| 45 | 14/26/6/9 | Northwatch Camp, The Old North Road, The Tithe Post | **The Tithe Post**; wears Homespun Handwraps (common hands) |
-| 46 | 17/31/3/5 | The Tithe Post, The Old North Road | **The Count: They will be at it until dark. (bad)**; first The Magistrate |
-| 47 | 36/17/2/4 | The Old North Road, The Tithe Post | nothing |
-| 48 | 20/16/6/0 | The Tithe Post, The Webwood, Candlepit Quarry | **died**; **The Webwood**; first Webwood Spinner; meets Warden Elsbeth; first Burrowkin Digger; wears Tin Band (common finger); **Candlepit Quarry** |
-| 49 | 12/9/36/0 | Candlepit Quarry | meets Foreman Dunn; handed in: Stone Unturned; offered: Candles in the Dark; offered: A Short Fuse; offered: What They Burn; first Burrowkin Fusetosser |
-| 50 | 13/30/4/10 | Candlepit Quarry | nothing |
-| 51 | 13/15/3/3 | Candlepit Quarry | first Tallowick |
-| 52 | 11/7/27/0 | Candlepit Quarry | handed in: Candles in the Dark; handed in: A Short Fuse; wears Homespun Cuffs of the Kiln (uncommon wrists) |
-| 53 | 15/29/7/3 | Candlepit Quarry | offered: Lord of Candles; wears Wickstaff (rare twohand); wears Furnaceman's Drape (rare back) |
-| 54 | 30/10/16/0 | Candlepit Quarry, The Webwood | **level 8**; handed in: Lord of Candles |
-| 55 | 18/23/6/8 | The Webwood | wears Tin Signet (common finger) |
-| 56 | 43/1/13/0 | Candlepit Quarry, Larkwell | handed in: What They Burn; wears Tin Choker of the Whetstone (uncommon neck) |
-| 57 | 3/0/55/0 | Larkwell | offered: Long, Short, Short, Long; learns Arcane Blast 2; learns Rime Lance 1; learns Frost Nova 2; learns Hush 2; handed in: A Line in Their Book; wears Homespun Gown of the Quarry (uncommon chest); offered: The Warden Hasn't Written |
-| 58 | 31/2/21/0 | Larkwell, Candlepit Quarry | offered: The Dawnhold Road; offered: Moonpetal; handed in: One Short; wears Homespun Shawl of the West Wind (uncommon shoulders); meets Tamsin Vale |
-| 59 | 24/6/27/0 | Candlepit Quarry, The Webwood | handed in: The Warden Hasn't Written; offered: Eight Legs Too Many; offered: Before They Hatch |
-| 60 | 13/28/9/5 | The Webwood | wears Homespun Cowl (common head) |
-| 61 | 16/18/6/8 | The Webwood | nothing |
-| 62 | 18/13/4/12 | The Webwood | nothing |
-| 63 | 29/5/10/0 | The Webwood | nothing |
-| 64 | 31/7/10/0 | The Webwood, Highfold | handed in: Eight Legs Too Many; wears Homespun Gloves of the West Wind (uncommon hands); **Highfold** |
-| 65 | 24/17/0/0 | Highfold | nothing |
-| 66 | 6/11/2/27 | Highfold | wears Homespun Sash (common waist) |
-| 67 | 21/27/2/10 | Highfold, The Webwood | first The Silkmother; first Spiderling; wears Homespun Robe of the Quarry (uncommon chest) |
-| 68 | 28/15/13/0 | The Webwood | handed in: Before They Hatch; offered: Heart of the Webwood |
-| 69 | 55/4/0/0 | The Webwood | nothing |
-| 70 | 60/0/0/0 | The Webwood | nothing |
-| 71 | 60/0/0/0 | The Webwood | nothing |
-| 72 | 60/0/0/0 | The Webwood | nothing |
-| 73 | 15/31/2/9 | The Webwood | wears Broodsilk Slippers (rare feet) |
-| 74 | 35/4/8/9 | The Webwood, Candlepit Quarry | **level 9**; handed in: Heart of the Webwood; wears Brandished Lodestone (rare trinket) |
+| 0 | 10/0/43/0 | Larkwell | first Straw Man; meets Reeve Alda Marrin; meets Pip; offered: A New Name in the Ledger; offered: What the Fox Left; meets Sergeant Hobb; meets Borin Ashhand; handed in: A New Name in the Ledger; offered: Ask Somebody Who Knows; offered: Mud and Tusks; meets Greta Ashhand; meets Dame Ysolde Kerr; meets Sister Wren; learns Shield Bash 1; handed in: Ask Somebody Who Knows |
+| 1 | 32/5/18/0 | Larkwell, Goldmeadow Farms | offered: He Does Not Hit Back; **level 2**; handed in: He Does Not Hit Back; wears Crude Warhammer of the Kiln (uncommon twohand); meets Nell Barrowby; first Briar Boar; **Goldmeadow Farms**; meets Odo Brannock |
+| 2 | 19/0/17/0 | Goldmeadow Farms, Fell's Hives | handed in: Mud and Tusks; offered: Rooting Out Trouble; meets Marta Brannock; offered: Next Year's Bread; **Fell's Hives** |
+| 3 | 34/3/0/0 | Fell's Hives, Goldmeadow Farms, Candlepit Quarry | first Southwood Wolf; **Candlepit Quarry** |
+| 4 | 19/21/15/0 | Goldmeadow Farms | handed in: Next Year's Bread; wears Scrap Handguards (common hands); offered: Sixteen Sacks; **level 3**; first Pudding |
+| 5 | 40/1/13/0 | Goldmeadow Farms, Larkwell | handed in: What the Fox Left; meets Posy Larkin; learns Shield Slam 1 |
+| 6 | 38/9/8/0 | Goldmeadow Farms, Sowhollow | **Out of Sowhollow**; handed in: Rooting Out Trouble; wears Scrap Cuirass (common chest); first Agnes; **Sowhollow** |
+| 7 | 0/0/0/0 | Goldmeadow Farms | nothing |
+| 8 | 4/0/0/0 | Goldmeadow Farms | **Out of Sowhollow: Half the wheat is flat. The other half is not. (bad)** |
+| 9 | 22/17/0/0 | Goldmeadow Farms, Sowhollow | nothing |
+| 10 | 40/0/16/0 | Sowhollow, Goldmeadow Farms, Cobb's Orchard | handed in: Sixteen Sacks; wears Scrap Warbelt of the Whetstone (uncommon waist); **Cobb's Orchard**; **level 4**; meets Dilys Cobb; offered: No Bees for Harold |
+| 11 | 35/0/22/0 | Cobb's Orchard, Larkwell | learns Taunt 1; offered: Measured Twice |
+| 12 | 20/23/6/6 | Larkwell, The Old North Road | offered: A Man With a Table; offered: Carts Stop Here; first Road Wolf; **The Old North Road**; first The Magistrate |
+| 13 | 22/21/0/5 | The Old North Road | **The Count**; meets Under-Assessor Pym |
+| 14 | 25/0/14/0 | The Old North Road, Larkwell | first Host Levyman; **The Count: You are down as number five. A day's pay, less deductions. (good)**; handed in: A Man With a Table; wears Scrap Armguards of the Whetstone (uncommon wrists) |
+| 15 | 25/2/31/0 | Larkwell, The Southwood | handed in: Carts Stop Here; offered: One Short; offered: Too Quiet; offered: Word to Northwatch; **The Southwood**; meets Jory Wick; handed in: Too Quiet |
+| 16 | 13/25/5/12 | The Southwood | offered: What the Snares Caught; first Old Oak Bear |
+| 17 | 20/23/0/0 | The Southwood | first The Reeve's Stag; first Greymaw; **level 5** |
+| 18 | 24/15/2/0 | The Southwood | wears Scrap Chausses of the Long Road (uncommon legs) |
+| 19 | 26/3/28/0 | The Southwood, Larkwell | handed in: What the Snares Caught; wears Threadbare Cloak of the Anvil (uncommon back); offered: The One That Taught Them; learns Defensive Stance 1; learns Savage Strike 2 |
+| 20 | 30/0/25/0 | Larkwell | handed in: Measured Twice; wears Scrap Helm (common head); offered: Once Round; offered: No Fish on Friday; meets Magister Quillon |
+| 21 | 54/4/0/0 | Larkwell, Goldmeadow Farms, Cobb's Orchard, Sowhollow | nothing |
+| 22 | 40/13/1/0 | Sowhollow, Goldmeadow Farms, Fell's Hives | **Out of Sowhollow: Half the wheat is flat. The other half is not. (bad)**; meets Ambrose Fell |
+| 23 | 51/2/5/0 | Fell's Hives, Goldmeadow Farms, Cobb's Orchard, The Southwood | handed in: No Bees for Harold; first Harold |
+| 24 | 16/30/1/11 | The Southwood | wears Scrap Pauldrons (common shoulders) |
+| 25 | 32/9/12/0 | The Southwood, The Smoulder | wears Greymaw's Pelt (rare back); wears Tin Band of the Anvil (uncommon finger); handed in: The One That Taught Them; wears Scrap Legguards of the Threshold (uncommon legs); **The Smoulder**; meets Bet Ashlock |
+| 26 | 18/26/11/0 | The Smoulder, The Dawnhold Road, Stillmere | offered: Three Bowls; first Stillmere Bogling; **The Dawnhold Road**; first Bogling Tidecaller; **Stillmere**; wears Tin Pendant of the Anvil (uncommon neck) |
+| 27 | 14/31/1/10 | Stillmere | wears Tin Charm of the Cairn (uncommon trinket); **level 6** |
+| 28 | 18/7/30/0 | Stillmere, The Far Shore | wears Rawhide Gloves (common hands); meets Old Hesk; handed in: No Fish on Friday; offered: Cut Loose; offered: It Washed Up; meets Moll Harrow; **The Far Shore** |
+| 29 | 22/13/20/0 | The Far Shore, Stillmere, The Dawnhold Road | handed in: It Washed Up; offered: What the Lake Dragged In; offered: For the Boats; wears Tin Charm of the Cairn (uncommon trinket) |
+| 30 | 33/19/3/0 | The Dawnhold Road, The Far Shore, Stillmere | meets Carter Bram; wears Scrap Girdle (common waist); wears Tin Band (common finger) |
+| 31 | 18/4/7/0 | Stillmere, The Far Shore | handed in: What the Lake Dragged In |
+| 32 | 20/16/3/0 | Stillmere | **For the Ones It Kept**; wears Scrap Helm of the Whetstone (uncommon head); wears Homespun Shoes of the Bell Rope (uncommon feet) |
+| 33 | 28/0/0/0 | Stillmere, The Far Shore | **For the Ones It Kept: Across the water somebody has lit a lamp, and put it out, and lit it again. (good)** |
+| 34 | 13/18/23/0 | Stillmere | handed in: Cut Loose; wears Tin Amulet of the Quarry (uncommon neck); handed in: For the Boats; offered: Drinker of the Lake; wears Coalwalker's Armguards (rare wrists); first Long Tom |
+| 35 | 13/40/2/0 | Stillmere | first Old Mudwallow; wears Gravedigger's Pauldrons (rare shoulders) |
+| 36 | 38/0/19/0 | Stillmere, Larkwell | **level 7**; handed in: Drinker of the Lake; learns Cleave 2; learns Shield Bash 2 |
+| 37 | 35/0/23/0 | Larkwell, The Old North Road | handed in: Once Round; wears Scrap Warboots of the Anvil (uncommon feet); handed in: Three Bowls; offered: A Line in Their Book |
+| 38 | 5/22/22/0 | The Old North Road, The Tithe Post, Northwatch Camp | **The Tithe Post**; first Host Bowman; **died**; meets Corporal Vane; meets Silas Quick; **Northwatch Camp**; handed in: Word to Northwatch; offered: Red Sashes; offered: An Evening Service |
+| 39 | 15/28/0/13 | Northwatch Camp, Redsash Hold | first Redsash Poacher; first Redsash Cutthroat; **Redsash Hold**; **died** |
+| 40 | 18/8/23/0 | Redsash Hold, The Barrowfield | first Barrow Skeleton; first Barrow Wight; meets Brother Cassian; **The Barrowfield**; **The Evening Service**; handed in: An Evening Service; offered: Lie Down Again; offered: The Words |
+| 41 | 11/38/0/0 | The Barrowfield | **The Evening Service: They are lying down again, and this time somebody was there. (good)**; first Barrow Guardian |
+| 42 | 14/35/0/0 | The Barrowfield | **died** |
+| 43 | 6/30/2/18 | The Barrowfield | wears Woollen Cape of the Long Road (uncommon back) |
+| 44 | 25/18/0/3 | The Barrowfield | nothing |
+| 45 | 13/26/2/12 | The Barrowfield, The Lookout | first Lantern-Sergeant Grole; **The Lookout**; wears Notched Slab of the Kiln (uncommon twohand) |
+| 46 | 17/19/0/10 | The Barrowfield | nothing |
+| 47 | 19/19/0/13 | The Barrowfield, The Lookout | nothing |
+| 48 | 27/14/8/0 | The Lookout, The Barrowfield | nothing |
+| 49 | 11/20/23/2 | The Barrowfield, Redsash Hold | **level 8**; handed in: Lie Down Again; wears Ringed Helm of the Whetstone (uncommon head); handed in: The Words; wears Copper Ring of the Anvil (uncommon finger); offered: A Crown in Pieces |
+| 50 | 3/26/0/24 | Redsash Hold | first Captain Rusk; **died** |
+| 51 | 22/32/0/0 | The Barrowfield, Redsash Hold, The Lookout | nothing |
+| 52 | 12/9/27/0 | Redsash Hold, Northwatch Camp | **died**; handed in: Red Sashes; wears Scrap Sabatons (common feet); offered: One Puff for a Man; offered: Somebody Pays Them |
+| 53 | 16/27/2/0 | Redsash Hold, The Lookout, The Barrowfield | wears Scrap Cuirass of the Cairn (uncommon chest); **died** |
+| 54 | 25/18/2/0 | The Barrowfield | **The Evening Service: They are lying down again, and this time somebody was there. (good)**; wears Scrap Chausses of the Anvil (uncommon legs) |
+| 55 | 8/25/1/21 | The Barrowfield, Redsash Hold | wears Scrap Cuirass of Hail (uncommon chest) |
+| 56 | 15/33/0/5 | Redsash Hold, The Lookout | **died** |
+| 57 | 8/44/0/0 | The Lookout, The Barrowfield | nothing |
+| 58 | 11/33/0/0 | The Lookout, The Barrowfield, Redsash Hold | **died**; **died** |
+| 59 | 42/14/0/0 | Redsash Hold, The Barrowfield, Northwatch Camp, The Old North Road | nothing |
+| 60 | 26/0/30/0 | The Old North Road, Larkwell | handed in: One Short; handed in: Somebody Pays Them; wears Scrap Cuirass of the Kiln (uncommon chest); offered: Stone Unturned; learns Shield Slam 2 |
+| 61 | 36/0/21/0 | Larkwell, Candlepit Quarry | offered: Long, Short, Short, Long; first Burrowkin Digger; meets Foreman Dunn; handed in: Stone Unturned |
+| 62 | 21/19/11/2 | Candlepit Quarry | offered: Candles in the Dark; offered: A Short Fuse; first Burrowkin Fusetosser; first Tallowick |
+| 63 | 13/14/0/14 | Candlepit Quarry | nothing |
+| 64 | 4/22/17/0 | Candlepit Quarry | **died**; handed in: Candles in the Dark; wears Scrap Warboots of the Quarry (uncommon feet) |
+| 65 | 23/4/16/0 | Candlepit Quarry | offered: What They Burn; handed in: A Short Fuse; offered: Lord of Candles |
+| 66 | 25/19/11/0 | Candlepit Quarry | **level 9**; wears Oxblood Hauberk (rare chest); handed in: Lord of Candles; wears Oxblood Claymore (rare twohand); first Webwood Spinner |
+| 67 | 12/28/0/17 | The Webwood | **The Webwood** |
+| 68 | 3/18/2/35 | The Webwood | wears Stonebreaker's Legguards (rare legs); first The Silkmother |
+| 69 | 18/23/0/15 | The Webwood, The Tithe Post | nothing |
+| 70 | 14/32/0/0 | The Tithe Post | nothing |
+| 71 | 35/2/18/0 | Candlepit Quarry, Larkwell | handed in: What They Burn |
+| 72 | 17/0/36/0 | Larkwell | handed in: Long, Short, Short, Long; handed in: A Line in Their Book; offered: The Warden Hasn't Written; offered: Moonpetal; learns Headlong Rush 1 |
+| 73 | 41/2/16/0 | Larkwell, Candlepit Quarry, The Webwood | meets Tamsin Vale; meets Warden Elsbeth; handed in: The Warden Hasn't Written; offered: Eight Legs Too Many |
+| 74 | 11/24/6/13 | The Webwood | offered: Before They Hatch |
+| 75 | 17/13/0/18 | The Webwood | first Widow Lace |
+| 76 | 15/31/2/0 | The Webwood, The Tithe Post | wears Lace Cuffs (rare wrists) |
+| 77 | 31/4/0/0 | The Tithe Post, The Webwood | nothing |
+| 78 | 24/17/10/5 | The Webwood | handed in: Eight Legs Too Many; wears Scrap Handguards of the Anvil (uncommon hands) |
+| 79 | 13/14/0/12 | The Webwood, Highfold | **Highfold** |

@@ -15,7 +15,7 @@ export interface ValeView {
   told: number;
   kills: number;
   foeNear: boolean; lootNear: boolean; looted: boolean;
-  /** Lessons I could pay for right now, and whether I have ever taken one. */
+  /** Lessons I could pay for right now, and whether I have ever paid for one. */
   lessons: number; learned: boolean;
   /** Odds and ends in the bag, and whether I have ever stood at a counter. */
   junk: number; traded: boolean;
@@ -23,7 +23,7 @@ export interface ValeView {
 
 const over = (s: ValeStepId, v: ValeView): boolean => {
   switch (s) {
-    case 'walk': return v.walked > 5;
+    case 'walk': return v.walked > 5 || v.told > 0;
     case 'talk': return v.talked || v.tales > 0 || v.told > 0;
     case 'accept': return v.tales > 0 || v.told > 0;
     case 'follow': return v.told > 0;

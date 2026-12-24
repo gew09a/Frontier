@@ -151,7 +151,7 @@ describe('the evening service', () => {
     expect(scenes(s).at(-1)).toMatchObject({ end: 'good' });
     expect([...a.zone.npcs.values()].some((e) => e.name === 'Aldous')).toBe(false);
   });
-  it('has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts', () => {
+  it('has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer', () => {
     const { a, s } = called('service'), run = runningPieces(a.zone)[0]!, wild = [...a.zone.enemies.values()].filter((e) => e.slot && !e.mild && Math.hypot(e.move.x - run.piece.at.x, e.move.z - run.piece.at.z) < 40);
     expect(wild.length).toBeGreaterThan(2);
     a.run(45_000);
@@ -159,6 +159,9 @@ describe('the evening service', () => {
     expect(said(a)).toContain('I was here. I was HERE.');
     a.run(200_000, () => runningPieces(a.zone).length === 0);
     expect(scenes(s).at(-1)).toMatchObject({ end: 'bad' });
+    // Time to walk away, and then they are themselves again.
+    expect(wild.every((e) => e.mild)).toBe(true);
+    a.run(27_000);
     expect(wild.some((e) => e.mild)).toBe(false);
   });
 });
