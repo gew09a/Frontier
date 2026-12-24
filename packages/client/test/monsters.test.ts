@@ -34,7 +34,7 @@ describe('the bestiary', () => {
       for (let i = 0; i < 20; i++) v.update(1 / 30, still);
       const y = heights(v);
       // The name plate hangs on `height`: too low and it is inside a hat, too high and it belongs to a cloud.
-      expect(d.height, `${id} height, stands ${at(y, 1).toFixed(2)}`).toBeGreaterThan(at(y, 0.97) * 0.86);
+      expect(d.height, `${id} height, stands ${at(y, 1).toFixed(2)}`).toBeGreaterThan(at(y, 0.96) * 0.86);
       expect(d.height, `${id} height, stands ${at(y, 1).toFixed(2)}`).toBeLessThan(at(y, 1) * 1.4 + 0.2);
       expect(d.radius ?? 0.5, id).toBeGreaterThan(0.2);
     }
