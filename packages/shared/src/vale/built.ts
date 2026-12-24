@@ -341,10 +341,10 @@ dice(1039);
   const doors = [11, 4, 13].map((side) => { const [ax, az] = floor[side]!, [bx, bz] = floor[(side + 1) % floor.length]!; return [cx + (ax + bx) / 2, cz + (az + bz) / 2] as const; });
   floor.forEach(([ax, az], side) => {
     const [bx, bz] = floor[(side + 1) % floor.length]!, len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len, nz = (bx - ax) / len, out = quarryDistance(cx + (ax + bx) / 2 + nx, cz + (az + bz) / 2 + nz) > 0 ? 1 : -1;
-    for (const [step, off, room] of [[0, 1.9, 0], [1, 3.7, 1.4]] as const) for (let k = 0, n = Math.max(1, Math.round((len + room) / 7.2)); k < n; k++) {
+    for (const [step, off, room] of [[0, 1.9, 0], [1, 3.7, 1.4]] as const) for (let k = 0, n = Math.max(1, Math.round((len + room) / (step ? 5.4 : 7.2))); k < n; k++) {
       const t = (k + 0.5) / n, x = cx + ax + (bx - ax) * t + nx * off * out, z = cz + az + (bz - az) * t + nz * off * out;
       if (onRamp(x, z) > 0.02 || galleryDistance(x, z) < 5.2 || (step === 0 && doors.some(([mx, mz]) => Math.hypot(x - mx, z - mz) < 6.4))) continue;
-      put1('cut_face', (side + k + step) % 3, x, z, Math.atan2(-nx * out, -nz * out), Math.max(0.8, len / n / 7.2) * (step ? 0.92 : 1));
+      put1('cut_face', (side + k + step) % 3, x, z, Math.atan2(-nx * out, -nz * out), step ? Math.max(0.68, (len / n / 7.2) * 1.08) : Math.max(0.8, len / n / 7.2));
     }
   });
   // And one across every corner, or somebody who comes down from above would sit there between two steps for good.
