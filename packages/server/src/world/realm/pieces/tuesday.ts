@@ -3,7 +3,7 @@ import { applyAura } from '../../../sim/combat/auras.ts';
 import { snapshotAttacker } from '../../../sim/combat/rules.ts';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { emitAt, type Zone } from '../../../sim/zone.ts';
-import { crewOf, extra, extrasOf, next, says, stepTo, type Piece, type Run } from '../../vale/pieces.ts';
+import { crewOf, extra, extrasOf, lift, next, says, stepTo, type Piece, type Run } from '../../vale/pieces.ts';
 
 /**
  * Out on the Sheepwalks a man is standing on a post, and a ram is standing in front of it. He runs at whoever he is looking
@@ -14,7 +14,7 @@ type P = { x: number; z: number };
 const RAM = 'ram', POST = 'post', MAN = 'man';
 const LOOKS_MS = 1100, WARNS_MS = 1450, TURNS_MS = 900, SITS_MS = 2600, RUNS = 13.5, RUN_M = 19, WIDE = 1.9, TALL_M = 1.72, NEAR_M = 34, MOST_MS = 170_000;
 const BUTTS = 3, FOR_MORE = 3;
-interface Ram { does: 'looks' | 'warns' | 'runs' | 'turns' | 'sits'; since: number; yaw: number; ran: number; missed: number; butted: number }
+interface Ram { does: 'looks' | 'warns' | 'runs' | 'turns' | 'sits'; since: number; yaw: number; ran: number; missed: number; butted: number; /** Where he goes first, because something was in the way from here. */ to: P | null }
 const minds = new WeakMap<Run, Ram>();
 const dist = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -33,6 +33,18 @@ export function postAt(zone: Zone | null): P {
     if (free > most) { most = free; best = p; }
   }
   return post = { x: best.x, z: best.z };
+}
+
+const STARTS_M = 9, LANES = 24;
+/** Is there anything between so far out, on this side, and the post? */
+function isFree(zone: Zone, at: P, a: number): boolean {
+  for (let d = 1.6; d <= STARTS_M + 4; d += 0.6) { const p = { x: at.x + Math.sin(a) * d, z: at.z + Math.cos(a) * d }; if (dist(resolveCollisions(zone.collision, p.x, p.z, 0.5), p) > 0.2) return false; }
+  return true;
+}
+/** The side nearest to this one from which he has a clear run. Where there is none he takes what he gets. */
+function laneFrom(zone: Zone, at: P, a: number, skip = 0): P {
+  for (let k = skip; k <= LANES / 2; k++) for (const sign of k === 0 ? [1] : [1, -1]) { const b = a + (sign * k * Math.PI * 2) / LANES; if (isFree(zone, at, b)) return { x: at.x + Math.sin(b) * STARTS_M, z: at.z + Math.cos(b) * STARTS_M }; }
+  return { x: at.x + Math.sin(a) * STARTS_M, z: at.z + Math.cos(a) * STARTS_M };
 }
 
 const needs = (run: Run): number => BUTTS + Math.min(FOR_MORE, Math.floor((run.crew.size - 1) / 2));
@@ -73,12 +85,14 @@ function charge(zone: Zone, run: Run, ram: NpcEntity, m: Ram, at: P, man: NpcEnt
       return;
     }
     // A hurdle will do as well as a post, as far as he is concerned. It does not count.
-    if (dist(free, { x, z }) > 0.25 || m.ran >= RUN_M) { ram.spd = 0; set(zone, m, 'turns'); if (m.missed++ % 3 === 1) says(zone, man, 'He wants something to run INTO! Stand in FRONT of me!'); return; }
+    if (dist(free, { x, z }) > 0.25 || m.ran >= RUN_M) { ram.spd = 0; if (dist(free, { x, z }) > 0.25) m.to = laneFrom(zone, at, Math.atan2(ram.move.x - at.x, ram.move.z - at.z), 1); set(zone, m, 'turns'); if (m.missed++ % 3 === 1) says(zone, man, 'He wants something to run INTO! Stand in FRONT of me!'); return; }
     ram.move.x = x; ram.move.z = z; ram.move.y = zone.collision.height(x, z); zone.grid.update(ram);
     return;
   }
   ram.spd = 0;
   if (age < (m.does === 'sits' ? SITS_MS : TURNS_MS)) return;
+  // Something stood in his way. He will not do corners, but he does walk round to where there is none.
+  if (m.to) { if (!stepTo(zone, ram, m.to, 4.2) && age < 7000) return; m.to = null; }
   // Never too far from his post.
   if (dist(ram.move, at) > 15) { if (!stepTo(zone, ram, { x: at.x + ((ram.move.x - at.x) / dist(ram.move, at)) * 13, z: at.z + ((ram.move.z - at.z) / dist(ram.move, at)) * 13 }, 4.2)) return; }
   set(zone, m, 'looks');
@@ -91,9 +105,10 @@ export const TUESDAY: Piece = {
   begin(zone, run) {
     const at = postAt(zone), a = zone.rng() * 6.28;
     extra(zone, run, 'tally_post', '', at.x, at.z, 0, POST);
-    const man = extra(zone, run, 'folk_miner', 'A Man Up a Post', at.x, at.z, a, MAN); man.move.y = zone.collision.height(at.x, at.z) + TALL_M;
-    extra(zone, run, 'ram', 'The Old Gentleman', at.x + Math.sin(a) * 9, at.z + Math.cos(a) * 9, a + Math.PI, RAM);
-    minds.set(run, { does: 'turns', since: zone.now + 3000, yaw: 0, ran: 0, missed: 0, butted: 0 });
+    const man = extra(zone, run, 'folk_miner', 'A Man Up a Post', at.x, at.z, a, MAN); lift(zone, man, zone.collision.height(at.x, at.z) + TALL_M);
+    const from = laneFrom(zone, at, a);
+    extra(zone, run, 'ram', 'The Old Gentleman', from.x, from.z, Math.atan2(at.x - from.x, at.z - from.z), RAM);
+    minds.set(run, { does: 'turns', since: zone.now + 3000, yaw: 0, ran: 0, missed: 0, butted: 0, to: null });
     run.text = 'Somebody is standing on a post'; run.aim = at;
     says(zone, man, 'Don\'t come any closer! No, DO! He only wants SOMEBODY!');
   },
@@ -108,7 +123,7 @@ export const TUESDAY: Piece = {
       return zone.now - run.began > MOST_MS ? 'bad' : null;
     }
     // Down he gets, and goes home the long way round.
-    if (age > 2600) { const y = zone.collision.height(man.move.x, man.move.z); if (man.move.y > y + 0.1 && dist(man.move, at) < 0.5) man.move.y = Math.max(y, man.move.y - 0.35); else stepTo(zone, man, { x: at.x + (at.x - ram.move.x) * 4, z: at.z + (at.z - ram.move.z) * 4 }, 3.4); zone.grid.update(man); }
+    if (age > 2600) { const y = zone.collision.height(man.move.x, man.move.z); if (man.move.y > y + 0.1 && dist(man.move, at) < 0.5) lift(zone, man, Math.max(y, man.move.y - 0.35)); else stepTo(zone, man, { x: at.x + (at.x - ram.move.x) * 4, z: at.z + (at.z - ram.move.z) * 4 }, 3.4); zone.grid.update(man); }
     return age > 8000 ? 'good' : null;
   },
   end: { good: 'He has a lie down, as if he had been meaning to. The man goes home the long way round.', bad: 'Nobody has given way. He has all day, and so has the post.' },
