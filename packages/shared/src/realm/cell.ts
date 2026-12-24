@@ -14,6 +14,7 @@ import { neighbourly } from './borders.ts';
 import { LANE_CALM_M, LANE_CLEAR_M, laneDistance } from './lanes.ts';
 import { NEAR_M, OFF_ROAD_M, WIDE_M, askedFor, baseOf, weakest } from './entry.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
+import { furtherBack, standOff, toRoad } from './quiet.ts';
 import type { Door } from './hubs.ts';
 import { grazes, openIn } from './open.ts';
 import { farthest, reachIn } from './outline.ts';
@@ -73,7 +74,7 @@ function plansNear(cx: number, cz: number): RegionPlan[] {
 /** Who stands in this square because an author has said so: by name, or by what roams there. What is left over is for open.ts. */
 const settled = new Map<number, readonly RealmSpawn[]>();
 export function settledIn(cx: number, cz: number): readonly RealmSpawn[] {
-  if (cachedFor !== landKey()) { cache.clear(); settled.clear(); cachedFor = landKey(); }
+  if (cachedFor !== landKey()) { cache.clear(); settled.clear(); thrown.clear(); moved.clear(); cachedFor = landKey(); }
   const key = cellKey(cx, cz);
   let l = settled.get(key);
   if (!l) {
@@ -109,7 +110,7 @@ let cachedFor: readonly Site[] | null = null;
 /** Enough for thirty people in thirty different corners. */
 const KEEP = 900;
 export function realmCell(cx: number, cz: number): RealmCell {
-  if (cachedFor !== landKey()) { cache.clear(); settled.clear(); cachedFor = landKey(); }
+  if (cachedFor !== landKey()) { cache.clear(); settled.clear(); thrown.clear(); moved.clear(); cachedFor = landKey(); }
   const key = cellKey(cx, cz), known = cache.get(key);
   if (known) return known;
   const c = empty(), near: Clearing[] = [];
@@ -168,8 +169,39 @@ export function wayIn(plan: RegionPlan, x: number, z: number): { cap: number; d:
 /** A share of peaceful ones, and what a country adds to it. */
 export const calmer = (book: RegionContent, share: number): number => share + (1 - share) * ((book.draft.wild.calm ?? 0) / 100);
 interface Standing extends Spot { mild: boolean; who: Pack; level: number; roam: number; area: Place | null; region: RegionId }
-/** Whether anybody stands at this spot, and who. Asks only about the spot itself, so a neighbour can ask as well. */
+const thrown = new Map<number, Standing | null>(), moved = new Map<number, Standing | null>();
+const spotKey = (gx: number, gz: number): number => (gx + 32768) * 65536 + gz + 32768;
+function kept(m: Map<number, Standing | null>, gx: number, gz: number, make: () => Standing | null): Standing | null {
+  const k = spotKey(gx, gz), known = m.get(k);
+  if (known !== undefined) return known;
+  const v = make(); if (m.size > 60_000) m.clear(); m.set(k, v); return v;
+}
+/** So far back somebody goes who has been thrown down beside a road. */
+const BACK_M = 48;
+/** Whether anybody has his place here, and who. Whoever would attack people on a road has it further back; and where there is no room he lets them pass. */
 function whoAt(gx: number, gz: number): Standing | null {
+  return kept(moved, gx, gz, () => {
+    const me = whoFell(gx, gz); if (!me || me.mild) return me;
+    const plan = planOf(me.region)!, need = standOff(me.who.who, me.level, me.roam); if (toRoad(plan.lanes, me.x, me.z) >= need) return me;
+    const by: Standing[] = []; for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) if (i || k) { const o = whoFell(gx + i, gz + k); if (o) by.push(o); }
+    const q = furtherBack(me, BACK_M, (x, z) => {
+      if (toRoad(plan.lanes, x, z) < need || !dry(x, z) || contSlope(x, z, 3) > 0.6 || regionAt(x, z) !== me.region || placeIn(plan, x, z) !== me.area) return false;
+      if (by.some((o) => Math.hypot(o.x - x, o.z - z) < (o.mild ? APART : ONE_FIGHT + 1.5)) || !roomFor(plan, x, z)) return false;
+      const { cap, shut } = wayIn(plan, x, z); return !shut && me.level <= cap;
+    });
+    return q ? { ...me, ...q } : { ...me, mild: true };
+  });
+}
+/** Neither beside people, nor beside a camp of the author's, nor beside somebody who lives out here alone and has peace. */
+function roomFor(plan: RegionPlan, x: number, z: number): boolean {
+  for (const s of plan.safe) if (Math.hypot(s.x - x, s.z - z) < s.r + (s.town ? 16 : 13)) return false;
+  for (const s of plan.spawns) if (Math.hypot(s.x - x, s.z - z) < 17) return false;
+  for (const f of findsNear(x, z, 26)) { const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - x, f.z - z); if (d < (k.calm || k.guards || f.kind === 'beast' ? 25 : 9)) return false; }
+  return true;
+}
+/** Where the dice have thrown whom. Asks only about the spot itself, so a neighbour can ask as well. */
+const whoFell = (gx: number, gz: number): Standing | null => kept(thrown, gx, gz, () => fell(gx, gz));
+function fell(gx: number, gz: number): Standing | null {
   const p = at(gx, gz), region = regionAt(p.x, p.z), plan = region && planOf(region);
   if (!plan) return null;
   const area = placeIn(plan, p.x, p.z), every = area ? area.row.every : plan.book.wild.every, packs = area ? area.row.packs : plan.book.wild.packs;
@@ -177,10 +209,7 @@ function whoAt(gx: number, gz: number): Standing | null {
   if (!dry(p.x, p.z) || contSlope(p.x, p.z, 3) > 0.6 || contRoadDistance(p.x, p.z) < (area ? 7 : 11)) return null;
   const track = plan.lanes.length ? laneDistance(plan.lanes, p.x, p.z) : Infinity;
   if (track < LANE_CLEAR_M) return null;
-  for (const s of plan.safe) if (Math.hypot(s.x - p.x, s.z - p.z) < s.r + (s.town ? 16 : 13)) return null;
-  for (const s of plan.spawns) if (Math.hypot(s.x - p.x, s.z - p.z) < 17) return null;
-  // Whoever lives out here alone, prays or lies buried has peace, and what has its own guards needs nobody else's.
-  for (const f of findsNear(p.x, p.z, 26)) { const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - p.x, f.z - p.z); if (d < (k.calm || k.guards || f.kind === 'beast' ? 25 : 9)) return null; }
+  if (!roomFor(plan, p.x, p.z)) return null;
   const { cap, d: way, shut } = wayIn(plan, p.x, p.z);
   if (shut) return null;
   const fit = packs.filter((k) => (!k.want || fits(k.want, p.x, p.z) > 0.3) && (baseOf(k.who) <= cap || (way >= NEAR_M + WIDE_M && askedFor(plan.book, area?.row.id, k.who))));
@@ -206,10 +235,9 @@ function joins(me: Standing, plan: RegionPlan, gx: number, gz: number): boolean 
   const many = me.who.who.length > 1;
   for (const s of plan.spawns) if (!s.mild && Math.hypot(s.x - me.x, s.z - me.z) < ONE_FIGHT + 1.5) return true;
   const mine = luck(gx, gz, 6);
-  for (let i = -2; i <= 2; i++) for (let k = -2; k <= 2; k++) {
+  for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) {
     if (i === 0 && k === 0) continue;
-    const p = at(gx + i, gz + k); if (Math.hypot(p.x - me.x, p.z - me.z) >= ONE_FIGHT + 1.5) continue;
-    const o = whoAt(gx + i, gz + k); if (!o || o.mild || !(many || o.who.who.length > 1)) continue;
+    const o = whoAt(gx + i, gz + k); if (!o || Math.hypot(o.x - me.x, o.z - me.z) >= ONE_FIGHT + 1.5 || o.mild || !(many || o.who.who.length > 1)) continue;
     // The larger one stays what it is; of two alike, the one with more luck.
     if (o.who.who.length > me.who.who.length || (o.who.who.length === me.who.who.length && luck(gx + i, gz + k, 6) > mine)) return true;
   }
@@ -218,12 +246,13 @@ function joins(me: Standing, plan: RegionPlan, gx: number, gz: number): boolean 
 
 function wildIn(cx: number, cz: number): RealmSpawn[] {
   const out: RealmSpawn[] = [];
-  for (let gx = cx * 3; gx < cx * 3 + 3; gx++) for (let gz = cz * 3; gz < cz * 3 + 3; gz++) {
+  // Somebody who has gone back from a road may have come over from the next square.
+  for (let gx = cx * 3 - 3; gx < cx * 3 + 6; gx++) for (let gz = cz * 3 - 3; gz < cz * 3 + 6; gz++) {
     const me = whoAt(gx, gz);
-    if (!me) continue;
+    if (!me || cellOf(me.x) !== cx || cellOf(me.z) !== cz) continue;
     const mine = luck(gx, gz, 6);
     let crowded = false;
-    for (let i = -1; i <= 1 && !crowded; i++) for (let k = -1; k <= 1 && !crowded; k++) { if (i === 0 && k === 0) continue; const p = at(gx + i, gz + k); crowded = Math.hypot(p.x - me.x, p.z - me.z) < APART && luck(gx + i, gz + k, 6) > mine && whoAt(gx + i, gz + k) !== null; }
+    for (let i = -4; i <= 4 && !crowded; i++) for (let k = -4; k <= 4 && !crowded; k++) { if (i === 0 && k === 0) continue; const o = whoAt(gx + i, gz + k); crowded = o !== null && Math.hypot(o.x - me.x, o.z - me.z) < APART && luck(gx + i, gz + k, 6) > mine; }
     if (crowded) continue;
     // Camps of the author are numbered from one; these get a number nobody else is likely to have.
     const camp = 100_000 + (hashString(`${gx} ${gz}`) % 1_000_000_000), turn = luck(gx, gz, 7) * Math.PI * 2, plan = planOf(me.region)!, alone = joins(me, plan, gx, gz), who = alone ? [me.who.who[0]!] : me.who.who, mild = me.mild || alone, n = who.length;
