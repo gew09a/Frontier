@@ -297,7 +297,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         if (dist(p.move, to) > 1.2) { s.input.yaw = Math.atan2(to.x - p.move.x, to.z - p.move.z); const w = go(to, 1); for (let i = 0; i < 20; i++) { const n = w.next(); if (n.done) break; yield n.value; } } else { s.halt(); }
         yield 'idle'; continue;
       }
-      const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.slot === null && e.hp >= e.stats.maxHp && far(e) < 34 && (e.march?.run ?? 0) < 8.5).sort((x, y) => far(x) - far(y))[0], at = piece;
+      const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.slot === null && (e.def.id === 'old_sow' || e.hp >= e.stats.maxHp) && far(e) < 34 && (e.march?.run ?? 0) < 8.5).sort((x, y) => far(x) - far(y))[0], at = piece;
       if (!foe) { if (dist(p.move, at) > 12) { s.input.yaw = Math.atan2(at.x - p.move.x, at.z - p.move.z); const w = go(at, 8); for (let i = 0; i < 20; i++) { const n = w.next(); if (n.done) break; yield n.value; } } else { s.halt(); yield 'idle'; } continue; }
       if (far(foe) > (classId === 'warrior' ? 2.8 : REACH[classId])) { s.input.yaw = Math.atan2(foe.move.x - p.move.x, foe.move.z - p.move.z); s.walkTo(foe.move.x + (foe.march ? Math.sin(foe.move.yaw) * 3 : 0), foe.move.z + (foe.march ? Math.cos(foe.move.yaw) * 3 : 0)); yield 'walk'; } else { PLAY[classId](a, s, { target: () => foe }, PERSON); yield 'fight'; }
     }

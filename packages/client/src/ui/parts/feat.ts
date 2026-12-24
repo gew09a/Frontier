@@ -59,7 +59,7 @@ export function createFeats(ui: Ui, top: HTMLElement): Part {
     if (now_!.rank > 1) return key ? `Still on {${key}}` : 'Press {P} to find it';
     if (!key) return 'Press {P} and drag it onto your bar';
     const straw = [...state.entities.values()].some((e) => e.def === 'straw_man' && e.state !== 'dead' && Math.hypot(e.x - me.x, e.z - me.z) < STRAW_M);
-    return straw ? `It lies on {${key}}. Try it on the Straw Man: {${ui.key('targetNext')}} picks him` : `It lies on {${key}}`;
+    return straw ? `{${ui.key('targetNext')}} picks the Straw Man, {${key}} does the rest` : `It lies on {${key}}`;
   };
 
   let look = 0;
