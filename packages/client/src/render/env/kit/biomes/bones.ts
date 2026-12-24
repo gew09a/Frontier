@@ -1,5 +1,7 @@
 import { mulberry32 } from '@frontier/shared';
+import { skin } from '../carpentry.ts';
 import { vine } from '../curve.ts';
+import { earth } from '../trees.ts';
 import { bole, card, cards, evenly, join, loft, mix, part, polar, stone, tube, xf, type Paint, type Poly, type Prop, type V3 } from './shapes.ts';
 import type { Level, WildEntry } from './types.ts';
 
@@ -47,15 +49,26 @@ export function tusk(v: number, l: Level): Prop {
   return [part(join(...out), { c: (f) => (f.y < 0.5 ? '#80694a' : f.g % 9 === 3 ? '#a89470' : '#dccfae'), v: 0.05, top: 0.12, fade: [0, 1.6, 0.68], surf: 'bone' })];
 }
 
+/** Where the roots of a stump leave it: six, none of them where one would draw it. */
+const ROOTS = [0.1, 1.02, 2.2, 3.05, 4.3, 5.35] as const;
 /** What a storm or an axe has left of a giant. Wide enough to fight on. */
 export function stump(v: number, l: Level): Prop {
-  const r = mulberry32(9850 + v * 17), H = [1.5, 2.3, 1.1][v]!, n = l === 2 ? 6 : l ? 8 : 16, wave = Array.from({ length: n }, (_, i) => (v === 1 ? 0.25 + Math.max(0, Math.sin(i * 1.3 + v)) * 0.9 : 0.04) * (0.6 + r() * 0.8)), body = bole([{ p: [0, -0.5, 0], r: 2.0, k: 0.12 }, { p: [0, 0.2, 0], r: 1.72, k: 0.1 }, { p: [0, H * 0.55, 0], r: 1.46, k: 0.05 }, { p: [0, H, 0], r: 1.4 }], { a: evenly(n).a, k: Array.from({ length: n }, (_, i) => (i % 2 ? -1 : 1)) });
-  for (let i = 0; i < n; i++) body.p[(3 * n + i) * 3 + 1]! += wave[i]!;
-  const heart = xf(loft([{ y: -0.4, r: 1.42 }, { y: v === 1 ? -0.1 : 0.02, r: 1.34 }, { y: v === 1 ? 0.35 : 0.06, r: 0.5 }], { n, capBot: false }), { p: [0, H - 0.04, 0] }), out: Prop = [part(body, { c: (f) => (f.y < 0.8 && f.g % 3 ? '#5c6c34' : f.g % 5 === 1 ? '#5a4332' : '#4a372a'), v: 0.08, fade: [0, 1.2, 0.68], surf: 'bark' }), part(heart, { c: (f) => (f.g % 4 === 1 ? '#8a6844' : f.ny > 0.6 && f.g % 3 === 0 ? '#6c7a3c' : '#765838'), v: 0.1, surf: 'timber' })];
+  const r = mulberry32(9850 + v * 17), H = [1.5, 2.3, 1.1][v]!, n = l === 2 ? 6 : l ? 8 : 26, torn = v === 1, whole = Math.PI * 2;
+  // Sawn off level, or torn: then it stands higher on the side it did not fall to, in splinters.
+  const rim = Array.from({ length: n }, (_, i) => (torn ? 0.2 + 0.75 * Math.max(0, Math.sin((i / n) * whole + 0.6)) + (i % 2 ? 0.34 : 0) * r() : 0.03 * r()));
+  const swell = (a: number, y: number): number => { const low = Math.max(0, 1 - Math.max(0, y) / 1.15); let k = 1 + 0.035 * Math.sin(a * 2 + 0.7) + 0.02 * Math.sin(a * 5); for (const at of ROOTS) { const o = Math.abs(((a - at + Math.PI * 7) % whole) - Math.PI); k += low * low * (0.36 * Math.exp(-((o / 0.3) ** 2)) - 0.07); } return k; };
+  const rows = l ? [[-0.6, 1.95], [0.1, 1.66], [H, 1.4]] as const : [[-1.1, 1.9], [0, 1.78], [0.3, 1.62], [0.75, 1.5], [H * 0.8, 1.43], [H - 0.05, 1.41], [H, 1.37], [H - 0.03, 1.29]] as const;
+  const body = skin(n, rows.length - 1, (i, j) => { const a = ((i % n) / n) * whole, [y, q] = rows[j]!, k = q * swell(a, y), up = j > rows.length - (l ? 2 : 4) ? rim[i % n]! : 0; return [Math.sin(a) * k, y + up, Math.cos(a) * k]; }, 60);
+  // It was cut level, whatever the hill does.
+  const foot = (_x: number, y: number): number => { const t = Math.min(1, Math.max(0, y / (H * 0.85))); return 1 - t * t * (3 - 2 * t); };
+  // The wood: rings one can count, a crack that runs from the heart outwards, and rot where the rain stands.
+  const heart = skin(n, l ? 2 : 6, (i, j) => { const a = ((i % n) / n) * whole, t = 1 - j / (l ? 2 : 6), q = 1.33 * t * (1 + 0.03 * Math.sin(a * 2 + 0.7)); return [Math.sin(a) * q, H - 0.05 + (torn ? rim[i % n]! * t * t * 0.9 - 0.3 * (1 - t) : -0.05 * (1 - t)) + (l ? 0 : (j % 2) * 0.012), Math.cos(a) * q]; }, 40);
+  const out: Prop = [part(body, { c: (f) => (f.ny > 0.25 || (f.y < 0.7 && f.g % 3) ? '#5c6c34' : f.g % 5 === 1 ? '#5a4332' : '#4a372a'), v: 0.08, fade: [0, 1.2, 0.68], surf: 'bark', foot }), part(heart, { c: (f) => (f.x * f.x + f.z * f.z < 0.12 ? '#5a4128' : f.g % (l ? 2 : 6) % 2 ? '#8a6844' : f.g % 11 === 3 ? '#6c7a3c' : '#765838'), v: 0.1, surf: 'timber', foot: 0 })];
   if (l) return out;
   // Something has always started over, on top.
   const green = cards(); for (let i = 0; i < 9; i++) { const a = i * 0.7, d = i < 5 ? 0.6 + r() * 0.5 : 1.75, y = i < 5 ? H + 0.05 : 0.05; card('frond', polar(a, d, y), [Math.sin(a) * 0.8, 0.75, Math.cos(a) * 0.8], [-Math.sin(a) * 0.7, 0.8, -Math.cos(a) * 0.7], 0.55, 1.05, green); }
-  out.push(part(green, { c: '#4c7030', v: 0.18, top: 0, round: [0, 0, 0], sway: (_x, y) => Math.max(0, y) * 0.02 }), part(join(...Array.from({ length: 6 }, (_, i) => { const a = i * 1.05 + r() * 0.4, k = 1.0 + r() * 0.7; return tube([polar(a, 1.3, 0.55), polar(a, 1.95, 0.24), polar(a + 0.15, 1.8 + k * 0.6, -0.15)], [0.34, 0.22, 0.05], 5); })), { c: (f) => (f.ny > 0.4 ? '#5f7036' : '#4a372a'), v: 0.08, surf: 'bark' }));
+  out.push(part(green, { c: '#4c7030', v: 0.18, top: 0, round: [0, 0, 0], sway: (_x, y) => Math.max(0, y) * 0.02, foot }), part(join(...ROOTS.map((a, i) => { const k = 1.0 + 0.2 * ((i * 5) % 3), b = a + (i % 2 ? 0.3 : -0.34); return vine([polar(a, 0.9, 0.62), polar(a, 1.62, 0.3), polar((a * 2 + b) / 3, 1.7 + k * 0.4, 0.08), polar((a + b * 2) / 3, 1.6 + k * 0.75, i % 3 ? -0.1 : 0.08), polar(b, 1.6 + k * 1.1, -0.34)], [0.4, 0.33, 0.21, 0.14, 0.03], 7, 2); })), { c: (f) => (f.ny > 0.5 && f.g % 4 ? '#5c6340' : '#4a372a'), v: 0.06, top: 0.1, surf: 'bark' }),
+    ...earth(0.9, ROOTS.map((a) => [a, 1] as const), false, 0.7));
   return out;
 }
 /** A length of trunk lying across the way, with moss on its back. */

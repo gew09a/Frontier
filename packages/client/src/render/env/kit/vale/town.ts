@@ -1,7 +1,7 @@
 import { MAGE, MAGE_STAIR, mulberry32 } from '@frontier/shared';
 import { SPIN_ORBIT } from '../../../materials/index.ts';
 import { block, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
-import { brass, chimney, door, gableEnd, gableRoof, hollow, house, iron, lit, moved, openDoor, plank, PLASTER, PLASTER_WARM, rope, stone, timber, type Detail } from '../carpentry.ts';
+import { brass, cask, chimney, door, gableEnd, gableRoof, hollow, house, iron, lit, moved, openDoor, plank, PLASTER, PLASTER_WARM, rope, stone, timber, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
 import { ringStair } from './works.ts';
@@ -30,7 +30,7 @@ export function lark(k = 1): Poly[] {
   return [flat([[-0.34, -0.2], [-0.02, -0.16], [0.24, 0.02], [0.34, 0.16], [0.26, 0.25], [0.08, 0.16], [-0.2, -0.06]]), flat([[-0.02, 0.06], [0.1, 0.12], [0.02, 0.32], [-0.3, 0.5], [-0.2, 0.26]]), flat([[-0.3, -0.18], [-0.24, -0.06], [-0.52, -0.2], [-0.62, -0.3]]), flat([[0.32, 0.16], [0.46, 0.2], [0.3, 0.22]])].map((p) => xf(p, { s: k }));
 }
 
-const barrel = (p: V3, k = 1): Prop => [part(xf(loft([{ y: 0, r: 0.27 * k }, { y: 0.22 * k, r: 0.335 * k }, { y: 0.62 * k, r: 0.335 * k }, { y: 0.84 * k, r: 0.27 * k }], { n: 12 }), { p }), plank), part(xf(join(...[0.16, 0.66].map((y) => loft([{ y: y * k, r: 0.335 * k }, { y: (y + 0.07) * k, r: 0.342 * k }], { n: 12, capTop: false, capBot: false }))), { p }), iron)];
+const barrel = (p: V3, k = 1): Prop => { const { wood, hoops } = cask(0.84 * k, 0.27 * k, 0.338 * k, 0); return [part(xf(wood, { p }), plank), part(xf(hoops, { p }), iron)]; };
 const lantern = (p: V3): Prop => [part(xf(join(loft([{ y: -0.2, r: 0.11 }, { y: -0.16, r: 0.12 }], { n: 6 }), loft([{ y: 0.12, r: 0.15 }, { y: 0.28, r: 0.03 }], { n: 6 })), { p }), iron), part(xf(loft([{ y: -0.16, r: 0.085 }, { y: 0.12, r: 0.1 }], { n: 6 }), { p }), { c: '#ffb765', glow: 1, v: 0, surf: 'none' })];
 
 /** The Lark's Rest. A long house with a second one shoved through its front, and a porch that never empties. */

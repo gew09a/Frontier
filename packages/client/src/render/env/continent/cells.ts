@@ -4,6 +4,7 @@ import { levelsOf, type DressProp } from '../kit/biomes/index.ts';
 import type { Finesse } from './detail.ts';
 import type { Labour } from './labour.ts';
 import type { Models, Thing } from './models.ts';
+import { footOf, leaning, lieOf } from '../lie.ts';
 import { cardFrom, heightFor } from './planting.ts';
 
 /**
@@ -35,6 +36,7 @@ const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
 export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleGrid'>, labour: Labour, trees: (cx: number, cz: number) => readonly ScatterProp[], fine: () => Finesse): Cells {
   const cells = new Map<number, Cell>(), queue: { c: Cell; dress: boolean; d: number }[] = [], eye = new THREE.Vector3(1e9, 0, 0);
   let under = 0;
+  const ground = (x: number, z: number): number => heightFor(land, x, z);
 
   const reach = (cx: number, cz: number): number => {
     const dx = Math.max(cx * CELL_M - eye.x, 0, eye.x - (cx + 1) * CELL_M), dz = Math.max(cz * CELL_M - eye.z, 0, eye.z - (cz + 1) * CELL_M), flat = Math.sqrt(dx * dx + dz * dz);
@@ -46,14 +48,14 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
   const plant = (c: Cell): void => {
     const out: Thing[] = [], full = fine().near;
     for (const p of trees(c.cx, c.cz)) {
-      const from = cardFrom(p);
-      out.push(models.add(p.kind, p.seed, p.x, heightFor(land, p.x, p.z) - 0.05, p.z, p.yaw, p.s, p.s, p.s, levelsOf(p.kind, p.s)[0] * full, from || LOW_M, 0.88 + ((p.seed >> 8) % 48) / 200));
+      const from = cardFrom(p), lie = lieOf(ground, p.x, p.z, footOf(p.kind, p.s));
+      out.push(models.add(p.kind, p.seed, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, levelsOf(p.kind, p.s)[0] * full, from || LOW_M, 0.88 + ((p.seed >> 8) % 48) / 200, lie, leaning(lie, p.h > 5)));
     }
     c.trees = out;
   };
   const strew = (c: Cell, list: readonly DressProp[]): void => {
     const out: Thing[] = [], part = fine().dress;
-    for (const [i, p] of list.entries()) if ((i * 0.618) % 1 < part) out.push(models.add(p.kind, p.seed, p.x, heightFor(land, p.x, p.z) - 0.03, p.z, p.yaw, p.s, p.s, p.s, 24, 60 + 30 * Math.min(1, p.s), 0.88 + (p.seed % 48) / 200));
+    for (const [i, p] of list.entries()) if ((i * 0.618) % 1 < part) { const lie = lieOf(ground, p.x, p.z, Math.max(0.4, 0.7 * p.s)); out.push(models.add(p.kind, p.seed, p.x, lie.y - 0.03, p.z, p.yaw, p.s, p.s, p.s, 24, 60 + 30 * Math.min(1, p.s), 0.88 + (p.seed % 48) / 200, lie)); }
     c.dress = out;
   };
 

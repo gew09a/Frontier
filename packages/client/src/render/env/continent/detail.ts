@@ -18,8 +18,8 @@ export interface Finesse {
 }
 export type FinesseLevel = 0 | 1 | 2 | 3;
 export const FINESSE: readonly Finesse[] = [
-  { reach: 64, cover: 0.35, dress: 0.35, green: 90_000, near: 0.5, cards: 430, groves: 1700, things: [0.42, 0.55] },
-  { reach: 74, cover: 0.65, dress: 0.65, green: 200_000, near: 0.65, cards: 590, groves: 2300, things: [0.65, 0.75] },
+  { reach: 64, cover: 0.35, dress: 0.35, green: 90_000, near: 0.5, cards: 430, groves: 1700, things: [0.36, 0.55] },
+  { reach: 74, cover: 0.65, dress: 0.65, green: 200_000, near: 0.65, cards: 590, groves: 2300, things: [0.62, 0.75] },
   { reach: 88, cover: 1, dress: 1, green: 300_000, near: 0.8, cards: 760, groves: 3000, things: [1, 1] },
   { reach: 104, cover: 1, dress: 1, green: 620_000, near: 1, cards: 900, groves: 3800, things: [1.2, 1] },
 ];

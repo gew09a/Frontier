@@ -6,7 +6,7 @@ import { VALE_OPEN, VALE_PLANTED, VALE_STRUCTURES } from './built.ts';
 import { valeGround, type ValeGround } from './ground.ts';
 import { valeLand, valeSlope } from './relief.ts';
 import { valeDecks } from './decks.ts';
-import { clearOf, reachOf } from '../sense/clear.ts';
+import { clearOf, lonePieces, reachOf } from '../sense/clear.ts';
 import { roomColliders, roomOf } from './rooms.ts';
 import { CROWN, openViews } from './views.ts';
 import { brookAt } from './brook.ts';
@@ -96,8 +96,8 @@ export function valeScatter(): readonly ScatterProp[] {
     const cell = near.get(key(x, z)); if (cell) cell.push(p); else near.set(key(x, z), [p]);
   }
   // Whose crown would grow through a roof or a tower does not stand there.
-  const high = VALE_STRUCTURES.flatMap((s) => { const f = FOOTPRINTS[s.kind], q = reachOf(s.kind); return (f.k === 'none' ? 0 : f.h * (f.k === 'circle' ? s.s : 1)) < 4 || /cliff|cut_face|wall|fence/.test(s.kind) ? [] : [{ x: s.x, z: s.z, r: Math.min(q[1] - q[0], q[3] - q[2]) * 0.5 * s.s }]; });
-  return scattered = openViews(out.filter((p, i) => i < VALE_PLANTED.length || !high.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + (CROWN[p.kind]?.[0] ?? 0) * p.h)), VALE_PLANTED.length);
+  const high = VALE_STRUCTURES.flatMap((s) => { const f = FOOTPRINTS[s.kind], q = reachOf(s.kind); return (f.k === 'none' ? 0 : f.h * (f.k === 'circle' ? s.s : 1)) < 4 || /cliff|cut_face|(?<!castle_|stone_)wall|fence/.test(s.kind) ? [] : [{ x: s.x, z: s.z, r: Math.min(q[1] - q[0], q[3] - q[2]) * 0.5 * s.s + 1.8 }]; });
+  return scattered = openViews(out.filter((p, i) => i < VALE_PLANTED.length || !high.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + (CROWN[p.kind]?.[0] ?? 0) * p.h * 1.35)), VALE_PLANTED.length);
 }
 
 /**
@@ -122,12 +122,16 @@ function deepWater(): Collider[] {
 }
 
 let standing: Structure[] | null = null;
-/** Everything that was laid out, less the pieces of walls and fences that would have to climb a bank: nobody builds them there, and they would hang in the air. */
-export const valeStanding = (): readonly Structure[] => (standing ??= VALE_STRUCTURES.filter((s) => {
-  const f = FOOTPRINTS[s.kind]; if (f.k !== 'box' || !/wall|fence|hedge/.test(s.kind) || s.kind === 'castle_wall') return true;
-  const hx = f.hx * s.s, dx = Math.cos(s.yaw) * hx, dz = Math.sin(s.yaw) * hx;
-  return Math.abs(valeLand(s.x + dx, s.z - dz) - valeLand(s.x - dx, s.z + dz)) < hx * 0.96;
-}));
+/** Everything that was laid out, less the pieces of walls and fences that would have to climb a bank, because nobody builds them there; and less whatever is left of a row when it is a single piece, which fences nothing. */
+export const valeStanding = (): readonly Structure[] => {
+  if (standing) return standing;
+  const list = VALE_STRUCTURES.filter((s) => {
+    const f = FOOTPRINTS[s.kind]; if (f.k !== 'box' || !/wall|fence|hedge/.test(s.kind) || s.kind === 'castle_wall') return true;
+    const hx = f.hx * s.s, dx = Math.cos(s.yaw) * hx, dz = Math.sin(s.yaw) * hx;
+    return Math.abs(valeLand(s.x + dx, s.z - dz) - valeLand(s.x - dx, s.z + dz)) < hx * 0.96;
+  }), alone = new Set(lonePieces(list));
+  return standing = list.filter((s) => !alone.has(s));
+};
 
 let colliders: Collider[] | null = null;
 export const valeColliders = (): Collider[] => (colliders ??= [

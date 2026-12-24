@@ -6,6 +6,7 @@ import { smokeEye } from '../render/env/frontier/puffs.ts';
 import { dayClock } from '../render/env/continent/day.ts';
 import { loadGrounds } from '../render/env/continent/groundPictures.ts';
 import { continentSteps } from '../render/env/continent/index.ts';
+import { setStyle, STYLES, type Look } from '../render/materials/index.ts';
 import { updateSeeThrough } from '../render/seeThrough.ts';
 import type { EnvModeContext } from './env-mode.ts';
 import { placeCity } from './city-mode.ts';
@@ -42,6 +43,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     return { x: Number(s.get('x') ?? site?.x ?? r?.[0] ?? -2200), z: Number(s.get('z') ?? site?.z ?? r?.[1] ?? 1300), yaw: (Number(s.get('yaw') ?? 0) * Math.PI) / 180 };
   }
   const look = async (s: URLSearchParams): Promise<object> => {
+    if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
     hold = placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
     const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, y = contHeight(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);

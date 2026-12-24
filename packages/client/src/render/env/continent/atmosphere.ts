@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { EnvironmentView } from '../../../contracts.ts';
-import { worldUniforms } from '../../materials/index.ts';
+import { PAINTED, style, worldUniforms } from '../../materials/index.ts';
+import { styled, styledWind } from '../styled.ts';
 import { dayClock, hourAt, newHour, type Hour } from './day.ts';
 import { lightUniforms } from './light.ts';
 import { createMoodMix, type MoodMix } from './moods.ts';
@@ -91,6 +92,10 @@ export function createAtmosphere(): Atmosphere {
       sun.intensity = m.sunI * (dusk + (1 - dusk) * hour.strength) * (1 + GLADE.sun * wood);
       hemi.color.copy(m.sky).lerp(GOLD.sky, gold * 0.42).lerp(DAWN_HAZE, glow * 0.16).lerp(NIGHT.sky, night * 0.9); hemi.groundColor.copy(m.soil).lerp(NIGHT.soil, night * 0.85);
       hemi.intensity = m.hemiI * (1 - 0.18 * night) * (1 - 0.1 * glow) * (1 + GLADE.hemi * wood) + beat * m.storm * 2.6;
+      if (PAINTED) {
+        styled({ fog: haze, mid: u.uMid!.value as THREE.Color, high: u.uHigh!.value as THREE.Color }, sun, hemi, night);
+        (u.uHorizon!.value as THREE.Color).copy(haze); u.uCover!.value = Math.min(1, m.cover + style.gloom * 0.4 * (1 - night));
+      }
       follow(focus);
       lightUniforms.uSunDir.value.copy(moonlit ? hour.moon : hour.sun); lightUniforms.uSunCol.value.copy(sun.color).multiplyScalar(0.36 * sun.intensity * (1 - m.cover * 0.55));
       lightUniforms.uSkyLow.value.copy(haze); lightUniforms.uSkyHigh.value.copy(u.uHigh!.value as THREE.Color).lerp(u.uCloud!.value as THREE.Color, m.cover * 0.5);
@@ -100,18 +105,19 @@ export function createAtmosphere(): Atmosphere {
       worldUniforms.uShade.value.set(0.50 * hour.strength * (1 - dusk) * (moonlit ? 0 : 1) * smoothstep(0.06, 0.24, m.cover) * (1 - smoothstep(0.72, 0.92, m.cover)), m.cover, drift, drift * 0.38);
 
       // ── Air ──
-      const h = worldUniforms.uHaze.value;
+      const h = worldUniforms.uHaze.value, thick = PAINTED ? style.air[1] ** -0.7 : 1;
       // From above one looks through less of what lies in the valleys, and further.
-      h.set(m.sight / (1 + high / 700), m.mist, 1 / Math.max(4, m.mistTop), Math.max(0, base) + 1);
+      h.set((m.sight / (1 + high / 700)) * thick, m.mist * thick, 1 / Math.max(4, m.mistTop), Math.max(0, base) + 1);
       c.copy(haze).lerp(sun.color, 0.55).multiplyScalar(1.05).convertLinearToSRGB();
       worldUniforms.uHazeSun.value.set(Math.min(1, c.r), Math.min(1, c.g), Math.min(1, c.b), (0.34 + 0.4 * glow) * (1 - m.cover * 0.6) * (1 - night * 0.7) * (1 - dusk));
       worldUniforms.uHazeDir.value.copy(moonlit ? hour.moon : hour.sun);
       worldUniforms.uPall.value.set(m.tint.r, m.tint.g, m.tint.b, m.keep);
       worldUniforms.uWind.value.z = m.wind * (0.7 + 0.4 * Math.sin(worldUniforms.uTime.value * 0.31) + 0.2 * Math.sin(worldUniforms.uTime.value * 0.83));
+      if (PAINTED) styledWind();
       worldUniforms.uFogLift.value = 0; worldUniforms.uFogNorth.value.w = 0;
       // People and effects still fade in the plain fog: put it where it comes out alike.
       mood.fog.copy(haze); mood.sky.copy(haze);
-      const total = m.sight + m.mist * 0.8; mood.fogNear = 0.05 / total; mood.fogFar = 2.1 / total;
+      const total = (m.sight + m.mist * 0.8) * thick; mood.fogNear = 0.05 / total; mood.fogFar = 2.1 / total;
     },
     dispose() { sky.dispose(); sun.shadow.map?.dispose(); sun.dispose(); hemi.dispose(); object.removeFromParent(); },
   };

@@ -32,6 +32,8 @@ export interface AccountFlowDeps {
   /** Who stands in the scene behind the panel. */
   cast(who: Cast): void;
   enter(who: { token: string; characterId: string }, zone: ZoneId): void;
+  /** The page was only loaded again for another look: straight back into the world with whoever was there. */
+  back?(): boolean;
   /** Give up on a connection that did not come about. */
   abort(): void;
 }
@@ -124,21 +126,23 @@ export function createAccountFlow(d: AccountFlowDeps): Front {
     const selected = preselect(roster.characters, wanted);
     if (!selected) { create(false); return; }
     const s = front();
+    const play = (c: Character): void => {
+      store.rememberCharacter(c.id);
+      entering = screen;
+      screen.busy(true);
+      d.enter({ token: session!.token, characterId: String(c.id) }, c.zone);
+    };
     const screen = createRosterScreen({
       roster, selected, note, username: session!.username,
       onSelect: (c) => d.cast(c),
-      onPlay(c) {
-        store.rememberCharacter(c.id);
-        entering = screen;
-        screen.busy(true);
-        d.enter({ token: session!.token, characterId: String(c.id) }, c.zone);
-      },
+      onPlay: play,
       onCreate: () => create(true),
       onDelete: remove,
       onLogout: logout,
     });
     d.cast(selected);
     s.show(screen);
+    if (note === null && d.back?.()) play(selected);
   };
 
   const create = (canGoBack: boolean): void => {

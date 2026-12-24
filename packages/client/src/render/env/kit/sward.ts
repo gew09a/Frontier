@@ -1,0 +1,102 @@
+import { mulberry32 } from '@frontier/shared';
+import { join, loft, xf, type Poly, type V3 } from '../../materials/geo/index.ts';
+import { part, type Prop } from './prop.ts';
+
+/**
+ * What covers the ground between things, one handful at a time: grass, low leaves, small flowers, fallen leaves, rounded stones.
+ * Every blade is a real one, bent and pointed, lit from above like the ground it stands on, so that a meadow is one surface
+ * and not a crowd. Seen from both sides, so a cover draws them double-sided. White is painted by whoever plants it.
+ */
+const TAU = Math.PI * 2;
+const sway = (much: number) => (_x: number, y: number): number => Math.max(0, y) ** 1.4 * much;
+
+/** Blades out of one root. `reach` how far their roots stand apart, `bend` how far the tips lean out, as a share of their height. The last `plain` of them are straight ones, a third of the price: nobody sees which. */
+function blades(n: number, h: number, w: number, reach: number, bend: number, seed: number, plain = 0): Poly {
+  const r = mulberry32(seed), out: Poly[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU + r() * 1.2, d = reach * Math.sqrt(r()), x = Math.sin(a) * d, z = Math.cos(a) * d, l = h * (0.6 + r() * 0.55), o = a + (r() - 0.5) * 1.6, X = Math.sin(o), Z = Math.cos(o), t = o + 1.57 + (r() - 0.5) * 0.9, sx = Math.sin(t) * w * (0.8 + r() * 0.4), sz = Math.cos(t) * w * (0.8 + r() * 0.4), b = l * bend * (0.6 + r() * 0.8);
+    if (i >= n - plain) { out.push({ p: [x - sx, -0.04, z - sz, x + sx, -0.04, z + sz, x + X * b * 0.8, l * 0.9, z + Z * b * 0.8], f: [0, 1, 2], g: [0] }); continue; }
+    out.push({ p: [x - sx, -0.04, z - sz, x + sx, -0.04, z + sz, x + X * b * 0.32 - sx * 0.85, l * 0.58, z + Z * b * 0.32 - sz * 0.85, x + X * b * 0.32 + sx * 0.85, l * 0.58, z + Z * b * 0.32 + sz * 0.85, x + X * b, l, z + Z * b], f: [0, 1, 3, 0, 3, 2, 2, 3, 4], g: [0, 0, 0] });
+  }
+  return join(...out);
+}
+export const sward = (seed: number, n = 7, h = 0.27, w = 0.014, reach = 0.24, bend = 0.55, plain = 0): Prop => [part(blades(n, h, w, reach, bend, seed, plain), { c: '#ffffff', v: 0, top: 0, flatUp: true, fade: [0, h, 0.58], sway: sway(0.62), surf: 'none' })];
+/** Long grass that has gone to seed: arching blades, and a few pale heads over them. */
+export function rank(seed: number, h = 0.62): Prop {
+  const r = mulberry32(seed + 5), ears: Poly[] = [];
+  for (let i = 0; i < 4; i++) { const a = i * 1.7 + r(), X = Math.sin(a), Z = Math.cos(a), y = h * (1 + r() * 0.3), b = 0.14 + r() * 0.12, w = 0.011; ears.push({ p: [X * 0.05, 0, Z * 0.05, X * b - Z * w, y * 0.8, Z * b + X * w, X * b + Z * w, y * 0.8, Z * b - X * w, X * b * 1.35, y, Z * b * 1.35], f: [0, 1, 2, 1, 3, 2], g: [0, 0] }); }
+  return [part(blades(9, h, 0.016, 0.16, 0.7, seed), { c: '#ffffff', v: 0, top: 0, flatUp: true, fade: [0, h * 0.9, 0.52], sway: sway(0.4), surf: 'none' }), part(join(...ears), { c: '#fff2cc', v: 0, top: 0, flatUp: true, fade: [0, h, 0.6], sway: sway(0.45), surf: 'none' })];
+}
+
+/** A fern: fronds that rise and bow over, each with its leaflets on both sides, shorter towards the tip. */
+export function fern(seed: number, n = 7, l = 0.62): Prop {
+  const r = mulberry32(seed), out: Poly[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU + r() * 0.6, X = Math.sin(a), Z = Math.cos(a), k = l * (0.75 + r() * 0.45), up = 0.62 + r() * 0.5, at = (t: number): V3 => [X * k * t, k * up * (1.55 * t - 1.05 * t * t), Z * k * t], p: number[] = [], f: number[] = [], g: number[] = [];
+    for (let j = 0; j < 5; j++) {
+      const t = 0.16 + (j / 5) * 0.84, c = at(t), e = at(Math.min(1, t + 0.14)), w = k * 0.30 * Math.sin(Math.PI * Math.min(1, 0.20 + t * 0.80)) ** 0.8 * (0.9 + r() * 0.2), lead = at(Math.min(1.08, t + 0.20));
+      for (const s of [-1, 1]) { const o = p.length / 3; p.push(...c, lead[0] - Z * w * s, lead[1] - 0.05 * k, lead[2] + X * w * s, ...e); f.push(...(s > 0 ? [o, o + 1, o + 2] : [o, o + 2, o + 1])); g.push(0); }
+    }
+    out.push({ p, f, g });
+  }
+  return [part(join(...out), { c: '#ffffff', v: 0.05, top: 0, flatUp: true, fade: [0, l * 0.45, 0.5], sway: sway(0.35), surf: 'none' })];
+}
+
+/** Leaves lying flat or nearly so: four corners each. */
+function leaves(n: number, l: number, w: number, reach: number, y: readonly [number, number], tilt: number, seed: number): Poly {
+  const r = mulberry32(seed), out: Poly[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = r() * TAU, d = reach * Math.sqrt((i + 0.5) / n), x = Math.sin(a) * d, z = Math.cos(a) * d, o = r() * TAU, k = l * (0.7 + r() * 0.6), X = Math.sin(o) * k, Z = Math.cos(o) * k, u = y[0] + r() * (y[1] - y[0]), up = (r() - 0.3) * tilt * l, s = (r() - 0.5) * tilt * w, q = w / l;
+    out.push({ p: [x - X * 0.5, u, z - Z * 0.5, x - Z * q * 0.5, u + s + up * 0.4, z + X * q * 0.5, x + X * 0.5, u + up, z + Z * 0.5, x + Z * q * 0.5, u - s + up * 0.4, z - X * q * 0.5], f: [0, 1, 2, 0, 2, 3], g: [0, 0] });
+  }
+  return join(...out);
+}
+/** Clover and what else keeps low. */
+export const clover = (seed: number): Prop => [part(leaves(16, 0.074, 0.060, 0.28, [0.025, 0.085], 0.5, seed), { c: '#ffffff', v: 0.10, top: 0, flatUp: true, fade: [0, 0.09, 0.7], surf: 'none' })];
+/** What came down from the trees last week, and the year before. */
+export function fallen(seed: number): Prop {
+  const r = mulberry32(seed), out: Poly[] = [], n = 8;
+  for (let i = 0; i < n; i++) {
+    const a = r() * TAU, d = 0.42 * Math.sqrt((i + 0.5) / n), x = Math.sin(a) * d, z = Math.cos(a) * d, o = r() * TAU, X = Math.sin(o), Z = Math.cos(o), l = 0.07 + r() * 0.045, w = l * (0.26 + r() * 0.12), y = 0.012 + r() * 0.02, curl = (r() - 0.2) * 0.03, p: number[] = [];
+    for (const [u, v] of [[-1, 0], [-0.35, 1], [0.35, 0.8], [1, 0], [0.35, -0.8], [-0.35, -1]] as const) p.push(x + X * u * l * 0.5 - Z * v * w, y + Math.abs(u) * curl + Math.abs(v) * 0.006, z + Z * u * l * 0.5 + X * v * w);
+    out.push({ p, f: [0, 1, 5, 1, 2, 5, 2, 4, 5, 2, 3, 4], g: [0, 0, 0, 0] });
+  }
+  return [part(join(...out), { c: '#ffffff', v: 0.22, top: 0, flatUp: true, surf: 'none' })];
+}
+
+/** A low bush, knee high: leaves in a loose dome, dark within, on a few twigs. */
+export function shrub(seed: number, n = 34): Prop {
+  const r = mulberry32(seed), out: Poly[] = [], twigs: Poly[] = [];
+  for (let i = 0; i < n; i++) {
+    const v = (i + 0.5) / n, a = i * 2.39996 + r() * 0.5, up = 1 - v * 0.92, d = 0.36 * Math.sqrt(1 - up * up) * (0.8 + r() * 0.35), y = 0.10 + 0.40 * up * (0.82 + r() * 0.3), x = Math.sin(a) * d, z = Math.cos(a) * d, l = 0.13 + r() * 0.06, w = l * 0.36, o = a + (r() - 0.5) * 1.3, X = Math.sin(o), Z = Math.cos(o), lift = l * (0.55 * up - 0.12 + (r() - 0.5) * 0.4);
+    out.push({ p: [x - X * l * 0.4, y - lift * 0.4, z - Z * l * 0.4, x - Z * w, y + lift * 0.12, z + X * w, x + X * l * 0.6, y + lift * 0.6, z + Z * l * 0.6, x + Z * w, y + lift * 0.12, z - X * w], f: [0, 1, 2, 0, 2, 3], g: [0, 0] });
+  }
+  for (let i = 0; i < 4; i++) { const a = i * 1.6 + r(), X = Math.sin(a), Z = Math.cos(a); twigs.push({ p: [-Z * 0.008, -0.04, X * 0.008, Z * 0.008, -0.04, -X * 0.008, X * 0.2, 0.34, Z * 0.2], f: [0, 1, 2], g: [0] }); }
+  return [part(join(...out), { c: '#ffffff', v: 0.16, top: 0, flatUp: true, fade: [0.05, 0.42, 0.42], sway: sway(0.16), surf: 'none' }), part(join(...twigs), { c: '#4e4030', v: 0, flatUp: true, sway: sway(0.16), surf: 'none' })];
+}
+
+/** Plantain and dock: a rosette of broad leaves. */
+export function weed(seed: number): Prop {
+  const r = mulberry32(seed), out: Poly[] = [];
+  for (let i = 0; i < 7; i++) { const a = i * 0.9 + r() * 0.5, X = Math.sin(a), Z = Math.cos(a), l = 0.20 + r() * 0.12, w = 0.040 + r() * 0.014, up = 0.10 + r() * 0.10; out.push({ p: [X * 0.02, 0, Z * 0.02, X * l * 0.55 - Z * w, up, Z * l * 0.55 + X * w, X * l * 0.55 + Z * w, up, Z * l * 0.55 - X * w, X * l, up * 0.75, Z * l], f: [0, 2, 1, 1, 2, 3], g: [0, 0] }); }
+  return [part(join(...out), { c: '#ffffff', v: 0.10, top: 0, flatUp: true, fade: [0, 0.14, 0.6], sway: sway(0.3), surf: 'none' })];
+}
+
+/** Small flowers by the handful: five petals in one, on stems one hardly sees, each head turned its own way. */
+export function blossoms(seed: number, n = 11, tall = 1, wide = 1): Prop {
+  const r = mulberry32(seed), stems: Poly[] = [], heads: Poly[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.4 + r(), d = 0.34 * Math.sqrt((i + 0.4) / n), x = Math.sin(a) * d, z = Math.cos(a) * d, h = (0.13 + r() * 0.15) * tall, k = (0.026 + r() * 0.013) * wide, tx = (r() - 0.5) * 0.9, tz = (r() - 0.5) * 0.9, w = 0.005;
+    stems.push({ p: [x * 0.8 - w, -0.02, z * 0.8, x * 0.8 + w, -0.02, z * 0.8, x, h, z], f: [0, 1, 2], g: [0] });
+    const ring: number[] = []; for (let j = 0; j < 5; j++) { const q = (j / 5) * TAU + r() * 0.3, X = Math.sin(q) * k, Z = Math.cos(q) * k; ring.push(x + X, h + 0.004 + X * tx + Z * tz, z + Z); }
+    heads.push({ p: ring, f: [0, 1, 2, 0, 2, 3, 0, 3, 4], g: [0, 0, 0] });
+  }
+  return [part(join(...stems), { c: '#5f7a3a', v: 0.05, flatUp: true, sway: sway(0.5), surf: 'none' }), part(join(...heads), { c: '#ffffff', v: 0.02, top: 0, flatUp: true, sway: sway(0.5), surf: 'none' })];
+}
+
+/** Two stones that water or feet have rounded, half sunk. */
+export function cobbles(seed: number): Prop {
+  const r = mulberry32(seed), out: Poly[] = [];
+  for (let i = 0; i < 2; i++) { const a = i * 1.9 + r(), d = i ? 0.10 + r() * 0.12 : 0, k = (i ? 0.45 + r() * 0.4 : 1) * 0.11, p: V3 = [Math.sin(a) * d, 0, Math.cos(a) * d], wide = 0.8 + r() * 0.5; const q = loft([{ y: -0.3 * k, r: k * 0.96 }, { y: 0.34 * k, r: k * 0.90 }, { y: 0.66 * k, r: k * 0.36 }], { n: 6, capBot: false, phase: r() }); for (let v = 0; v < q.p.length; v += 3) q.p[v]! *= wide; out.push(xf(q, { p, r: [0, r() * 6, 0] })); }
+  return [part(join(...out), { c: '#8a8272', v: 0.14, top: 0.15, crease: 70, surf: 'none' })];
+}

@@ -248,7 +248,7 @@ export function lakeAt(x: number, z: number): number {
   return Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) / inBay(a, wobble);
 }
 /** Beyond this it is too deep to wade. Closed off by colliders tagged 'deepwater', which show as nothing but water. */
-export const DEEP = 0.8;
+export const DEEP = 0.76;
 
 // ── Shapes other parts of the vale are cut to ───────────────────────────────────
 

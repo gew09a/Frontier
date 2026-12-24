@@ -46,12 +46,14 @@ export function onWater(list: readonly Drawn[], g: Ground, aground: (d: Drawn) =
 /** A river or a brook: its middle from the spring to the end, with the height of its water, and half its width. */
 export interface Course { readonly name: string; readonly points: readonly { readonly x: number; readonly z: number; readonly y: number }[]; readonly half: number }
 /** It comes from a spring or from beyond the edge, runs downhill between its banks without a gap, and ends in a lake, the sea, or beyond the edge. */
-export function courses(list: readonly Course[], g: Ground, o: { spring(x: number, z: number): boolean; /** Height of standing water there, null where there is none. */ still(x: number, z: number): number | null; edge(x: number, z: number): boolean }): Trouble[] {
+export function courses(list: readonly Course[], g: Ground, o: { spring(x: number, z: number): boolean; /** Height of standing water there, null where there is none. */ still(x: number, z: number): number | null; edge(x: number, z: number): boolean; /** The middle of the water it runs into. */ readonly into: { readonly x: number; readonly z: number } }): Trouble[] {
   const out: Trouble[] = [], say = (c: Course, x: number, z: number, much: number, text: string): void => { out.push({ rule: 'river', what: c.name, x, z, much, say: text }); };
   for (const c of list) {
     const a = c.points[0]!, b = c.points[c.points.length - 1]!, still = o.still(b.x, b.z);
     if (!o.spring(a.x, a.z) && !o.edge(a.x, a.z)) say(c, a.x, a.z, 1, 'comes from nowhere');
     if (!o.edge(b.x, b.z) && (still === null || Math.abs(still - b.y) > 0.12)) say(c, b.x, b.z, 1, still === null ? 'ends on dry land' : `ends ${(b.y - still).toFixed(1)} m over the lake`);
+    // A pool at the end of it is not the lake: from there it has to go on over water until it is deeper than a brook.
+    if (!o.edge(b.x, b.z)) for (let far = 1, l = Math.hypot(o.into.x - b.x, o.into.z - b.z); far < l; far++) { const x = b.x + ((o.into.x - b.x) * far) / l, z = b.z + ((o.into.z - b.z) * far) / l, w = g.water(x, z); if (w === null) { say(c, x, z, 1, `is cut off from the lake by land ${far} m after its end`); break; } if (w - g.height(x, z) > 1.2) break; }
     for (let i = 0; i < c.points.length; i++) {
       const p = c.points[i]!, q = c.points[Math.min(i + 1, c.points.length - 1)]!, r = c.points[Math.max(0, i - 1)]!, l = Math.hypot(q.x - r.x, q.z - r.z) || 1, nx = -(q.z - r.z) / l, nz = (q.x - r.x) / l, lake = o.still(p.x, p.z);
       if (q.y > p.y + 0.01) say(c, p.x, p.z, q.y - p.y, `runs uphill by ${(q.y - p.y).toFixed(2)} m`);

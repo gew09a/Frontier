@@ -11,6 +11,7 @@ import { WorldChannel } from './WorldChannel.ts';
 import type { EventDirector } from './combat/EventDirector.ts';
 import type { ImpactClock } from './combat/ImpactClock.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
+import { LOOKS, switchLook } from './looks.ts';
 import { readSlash } from './slash.ts';
 import type { GameEntity, GameState } from './State.ts';
 import { toolFor, usedToolOn } from './tools.ts';
@@ -267,7 +268,8 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       const s = text.trim().slice(0, 200), slash = readSlash(s);
       if (!s) return;
       if (!slash) return send({ t: 'chat', text: s });
-      if (!state.dev) bus.emit({ e: 'local:notice', text: 'This server takes no commands', kind: 'error' });
+      if (slash.t === 'look') { if (switchLook(slash.to, true)) bus.emit({ e: 'local:chat', from: '', text: `Look: ${LOOKS.find((l) => l.id === slash.to)!.name}`, ch: 'system' }); }
+      else if (!state.dev) bus.emit({ e: 'local:notice', text: 'This server takes no commands', kind: 'error' });
       else if (slash.t === 'fly') intents.fly(slash.on ?? undefined);
       else if (slash.t === 'dev') send({ t: 'dev', cmd: slash.cmd });
       else bus.emit(slash.error ? { e: 'local:notice', text: slash.text, kind: 'error' } : { e: 'local:chat', from: '', text: slash.text, ch: 'system' });

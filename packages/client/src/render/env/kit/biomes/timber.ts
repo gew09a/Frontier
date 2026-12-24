@@ -1,4 +1,5 @@
 import { mulberry32, type Rng } from '@frontier/shared';
+import { finely, isFine } from '../../../materials/geo/index.ts';
 import type { Card } from '../../../materials/surfaces.ts';
 import type { Leaves } from '../trees.ts';
 import {
@@ -64,8 +65,11 @@ export function bones(o: Build, seed: number): Bones {
 }
 
 /** Trunk and limbs. From afar the crown hides the lesser ones, so only what is bare or thick stays. */
-export function wood(b: Bones, l: Level, ridge?: Ridges, sides = 9): Poly[] {
-  const out = [bole(l ? b.trunk.filter((_, i) => i !== 1 && i !== 3 && i !== 5) : b.trunk, l ? evenly(6) : ridge ?? evenly(sides))];
+export const wood = (b: Bones, l: Level, ridge?: Ridges, sides = 9): Poly[] => { const n = isFine() ? Math.round(sides * 1.5) : sides; return finely('plain', () => hewn(b, l, ridge, n)); };
+function hewn(b: Bones, l: Level, ridge: Ridges | undefined, sides: number): Poly[] {
+  // It goes on downwards, for where the ground falls away under one side of it.
+  const foot = b.trunk[0]!, deep: Girth = { ...foot, p: [foot.p[0], foot.p[1] - 1.6, foot.p[2]], r: foot.r * 0.92 }, trunk = [deep, ...(l ? b.trunk.filter((_, i) => i !== 1 && i !== 3 && i !== 5) : b.trunk)];
+  const out = [bole(trunk, l ? evenly(6) : ridge ?? evenly(sides))];
   b.limbs.forEach((q, i) => {
     if (l && !q.dead && (q.side || i % 2)) return;
     out.push(l ? tube(q.side ? [q.p[0]!, q.p[2]!] : [q.p[0]!, q.p[2]!, q.p[4]!], q.side ? [q.w[0]!, 0.02] : [q.w[0]!, q.w[2]!, 0.03], 3) : tube(q.p, q.w, q.side ? 4 : 6));
