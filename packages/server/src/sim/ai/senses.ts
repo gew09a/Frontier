@@ -1,4 +1,4 @@
-import { LOSES_INTEREST_MS, aggroReach, leashOf, selectTarget } from '@frontier/shared';
+import { LOSES_INTEREST_MS, aggroReach, contRoadDistance, isQuiet, leashOf, selectTarget } from '@frontier/shared';
 import { addThreatTo } from '../combat/threat.ts';
 import { canSee, distance, edgeDistance, livingPlayer } from '../combat/rules.ts';
 import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
@@ -24,6 +24,8 @@ const PLUNDER_AGGRO_M = 12;
 
 /** This close to somebody one talks to, or to a waystone (it carries nobody off who is fighting), enemies only notice what comes as near as they always did. */
 const BESIDE_PERSON_M = 9;
+/** Metres beyond the edge of a road one still counts as walking on it. */
+const ON_ROAD_M = 1.5;
 const about: Entity[] = [];
 const besidePerson = (zone: Zone, p: PlayerEntity): boolean => zone.grid.query(p.move.x, p.move.z, BESIDE_PERSON_M, about).some((o) => (o.kind === 'npc' && o.person !== null) || (o.kind === 'object' && o.role === 'waystone'));
 
@@ -34,10 +36,15 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   const asPlaced = zone.dungeon !== null || zone.def.closePacks === true;
   const close = e.march?.yard ? Math.max(PLUNDER_AGGRO_M, e.def.aggroRadius) : e.def.aggroRadius, most = asPlaced ? close : Math.max(close, aggroReach(e.def, e.level, 1));
   if (e.nearest > most + NOBODY_NEAR_M) return;
+  // A patrol that crosses a road looks ahead: whoever travels there is no business of theirs until he makes himself one.
+  if (e.march?.patrol && zone.realm && isQuiet(e.move.x, e.move.z)) return;
+  // Tollmen take money. Whoever stays on the road is let through a hold; whoever steps off it, or strikes, is not.
+  const garrison = zone.realm !== null && e.slot !== null && 'hold' in e.slot.spawn;
   let best: PlayerEntity | null = null, bestD = Infinity;
   for (const o of zone.grid.query(e.move.x, e.move.z, most, near)) {
     // Freshly risen players are left alone until they start something.
     if (o.kind !== 'player' || o.state === 'dead' || o.mods.taken <= 0 || isAloft(o) || inTown(zone, o.move.x, o.move.z)) continue;
+    if (garrison && contRoadDistance(o.move.x, o.move.z) < ON_ROAD_M) continue;
     const d = distance(e, o);
     if (!asPlaced && !e.march?.yard && d > aggroReach(e.def, e.level, o.level)) continue;
     if (d < bestD && canSee(zone, e, o) && (d <= e.def.aggroRadius || !besidePerson(zone, o))) { best = o; bestD = d; }
