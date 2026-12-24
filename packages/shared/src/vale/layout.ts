@@ -6,7 +6,6 @@ import { VALE_OPEN, VALE_PLANTED, VALE_STRUCTURES } from './built.ts';
 import { valeGround, type ValeGround } from './ground.ts';
 import { valeLand, valeSlope } from './relief.ts';
 import { valeDecks } from './decks.ts';
-import { hasYielded, inToft, valeSmall, valeVillages } from './dress.ts';
 import { clearOf, lonePieces, reachOf } from '../sense/clear.ts';
 import { roomColliders, roomOf } from './rooms.ts';
 import { CROWN, openViews } from './views.ts';
@@ -89,7 +88,7 @@ export function valeScatter(): readonly ScatterProp[] {
     if (z < -284 && Math.abs(x + 36) < 78 && !LOW.has(kind) && kind !== 'snag' && kind !== 'deadtree') continue;
     // Nor does anything whose branches begin at a rider's height hang over a road: the lens would sit in it.
     if (way < 6.5 && HANGING.has(kind)) continue;
-    if (crowded(x, z, YOUNG.has(kind), 6.2 + 6.4 * hall) || inToft(x, z) || VALE_OPEN.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + girth(kind).r + 1.2) || steep > (LOW.has(kind) ? 0.62 : 1)) continue;
+    if (crowded(x, z, YOUNG.has(kind), 6.2 + 6.4 * hall) || VALE_OPEN.some((c) => Math.hypot(c.x - x, c.z - z) < c.r) || solid.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + girth(kind).r + 1.2) || steep > (LOW.has(kind) ? 0.62 : 1)) continue;
     const s = kind === 'tor' || kind === 'log' || kind === 'stump' ? 0.55 + size * 0.4 : YOUNG.has(kind) ? 0.8 + size * 0.5 : 0.92 + size * 0.36, base = girth(kind);
     const p: ScatterProp = { kind, x, z, r: base.r * s, h: base.h * s, s, yaw, seed };
     if (!clearOf(kind, s, way)) continue;
@@ -98,8 +97,7 @@ export function valeScatter(): readonly ScatterProp[] {
   }
   // Whose crown would grow through a roof or a tower does not stand there.
   const high = VALE_STRUCTURES.flatMap((s) => { const f = FOOTPRINTS[s.kind], q = reachOf(s.kind); return (f.k === 'none' ? 0 : f.h * (f.k === 'circle' ? s.s : 1)) < 4 || /cliff|cut_face|(?<!castle_|stone_)wall|fence/.test(s.kind) ? [] : [{ x: s.x, z: s.z, r: Math.min(q[1] - q[0], q[3] - q[2]) * 0.5 * s.s + 1.8 }]; });
-  // Fruit trees in the crofts have been planted by somebody, wherever the wind had its turn.
-  return scattered = [...openViews(out.filter((p, i) => i < VALE_PLANTED.length || !high.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + (CROWN[p.kind]?.[0] ?? 0) * p.h * 1.35)), VALE_PLANTED.length), ...valeVillages().flatMap((v) => v.town.trees)];
+  return scattered = openViews(out.filter((p, i) => i < VALE_PLANTED.length || !high.some((s) => Math.hypot(s.x - p.x, s.z - p.z) < s.r + (CROWN[p.kind]?.[0] ?? 0) * p.h * 1.35)), VALE_PLANTED.length);
 }
 
 /**
@@ -124,16 +122,15 @@ function deepWater(): Collider[] {
 }
 
 let standing: Structure[] | null = null;
-/** Everything that was laid out and whatever has grown round the houses since (dress.ts), less the pieces of walls and fences that would have to climb a bank, because nobody builds them there; and less whatever is left of a row when it is a single piece, which fences nothing. */
+/** Everything that was laid out, less the pieces of walls and fences that would have to climb a bank, because nobody builds them there; and less whatever is left of a row when it is a single piece, which fences nothing. */
 export const valeStanding = (): readonly Structure[] => {
   if (standing) return standing;
   const list = VALE_STRUCTURES.filter((s) => {
-    if (hasYielded(s)) return false;
     const f = FOOTPRINTS[s.kind]; if (f.k !== 'box' || !/wall|fence|hedge/.test(s.kind) || s.kind === 'castle_wall') return true;
     const hx = f.hx * s.s, dx = Math.cos(s.yaw) * hx, dz = Math.sin(s.yaw) * hx;
     return Math.abs(valeLand(s.x + dx, s.z - dz) - valeLand(s.x - dx, s.z + dz)) < hx * 0.96;
   }), alone = new Set(lonePieces(list));
-  return standing = [...list.filter((s) => !alone.has(s)), ...valeSmall()];
+  return standing = list.filter((s) => !alone.has(s));
 };
 
 let colliders: Collider[] | null = null;

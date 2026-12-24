@@ -83,19 +83,6 @@ The same rules where ground is dearest of all, so that even the air over the str
   that somebody has built is ever moved.
 - The nearest to the middle comes first. Ground nobody lives on yet, next to somebody's house, is an orchard or a piece of corn.
 
-## Round houses that stand already
-
-Larkwell, Goldmeadow and Stillmere were built by hand before there were rules, and everybody knows where to find whom. There the rules
-work the other way round (`vale/dress.ts`): the houses are given, and what belongs to a house grows round it.
-
-- Every house takes as much ground as there is, a step at a time and all of them in turn, until it meets a road, water, a wall or its
-  neighbour. Before it lies the yard, behind it the croft; a town house has slabs before its door and strips behind it.
-- Fences and flower beds laid by hand make way inside such a plot. Nothing else is moved or taken away.
-- From every door a path leads to the lane, in a village another one to the well.
-- `keptSpots()` lists where people stand, walk, sit, wake up, practise and find things. Nothing is put there, and
-  `test/vale-villages.test.ts` asks that nobody has less room than he had.
-- The square of Larkwell stays a square with its fountain. The three streets run into it, cobbled, a little crooked, with one gutter.
-
 ## What must always be true
 
 `faultsOf(town, land)` in `check.ts` asks, and `test/town.test.ts` asks it over random land and over the towns of the realm:
@@ -125,5 +112,4 @@ sells something in it; the one kind with a counter let down into the street stan
 | What stands on the green and on the market | `market.ts` |
 | Landing place, lamps, open field, trees in the gaps | `town.ts` |
 | What the ground is made of and how high one stands on it | `surface.ts`; how it is drawn: `client/render/env/continent/paving.ts` |
-| Houses that stand already (Briarvale) | `vale/dress.ts` |
 | Which hub of the realm is built this way | `realm/builtTown.ts` (`isBuilt`); then raise `TOWN_VERSION` in `bake.ts` and bake the country |
