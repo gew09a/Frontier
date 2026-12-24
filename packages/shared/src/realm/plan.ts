@@ -260,7 +260,7 @@ function settle(book: RegionContent): RegionPlan {
   });
   if (spreads(book)) fill({
     region, book, places, taken, structures, clearings, worn, spawns, people: [...people.values()], complain, steady, outOfTown, freeOfWalls, levelIn, build, put: (id, at, rng) => put(id as ThingId, at, rng),
-    stand: (who, at, level, area, rng) => { stand(who, at, level, area, rng); camp++; },
+    stand: (who, at, level, area, rng, mild) => { stand(who, at, level, area, rng, mild ? { mild: true } : {}); camp++; },
   });
   return { region, book, places, structures, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, complaints };
 

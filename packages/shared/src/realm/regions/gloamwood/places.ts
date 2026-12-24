@@ -27,70 +27,87 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   noon_slope: {
     name: 'The Noon Slope', blurb: 'Benches, in rows, facing a hillside. At midday one can make out one\'s own knees.', levels: [35, 36], at: by('lastlight', 'e', 300, { want: 'flat', within: 70 }), r: 175, every: 39,
     packs: [{ who: ['soot_moth'], share: 3 }, { who: ['soot_moth', 'soot_moth'], share: 2 }, { who: ['eyeless_boar'], share: 3 }, { who: ['gloam_stalker'], share: 1 }],
+    grounds: ['waiting_rows*4', 'lamp_row', 'hamlet', 'wall_run'],
   },
   the_round: {
     name: 'The Round', blurb: 'The south road, forty lamp posts long. It is the gaps one notices.', levels: [35, 36], at: between('last_lantern', 'lastlight', 0.44, { want: 'road', within: 90 }), r: 170, long: 1.6, turn: 'e', every: 38,
     packs: [{ who: ['thin_traveller'], share: 3 }, { who: ['snuffer', 'snuffer'], share: 2, levels: [36, 36] }, { who: ['old_watch'], share: 2, levels: [36, 36] }, { who: ['eyeless_boar'], share: 1 }, { who: ['lantern_eater'], share: 1, levels: [36, 36] }],
+    grounds: ['lamp_row*4', 'burnt_hamlet', 'travellers', 'posts'],
   },
   high_numbers: {
     name: 'The High Numbers', blurb: 'A hundred and eighty to two hundred and eleven. The town never got as far as putting a wall round them.', levels: [36, 37], at: by('candlecross', 'e', 340, { want: 'flat' }), r: 155, every: 37,
     packs: [{ who: ['thin_traveller', 'thin_traveller'], share: 3 }, { who: ['thin_traveller'], share: 2 }, { who: ['knocker'], share: 3 }, { who: ['knocker', 'dead_spark', 'dead_spark'], share: 2, levels: [37, 37] }],
+    grounds: ['burnt_hamlet*3', 'burnt_farm', 'lamp_row', 'fields'],
   },
   ashgarden: {
     name: 'Ashgarden', blurb: 'Whatever was left over was burnt here. It has been raked into beds since, and planted. It comes up grey.', levels: [36, 37], at: by('ruin#2', 'nw', 100, { want: 'flat', within: 50 }), r: 175, every: 39,
     packs: [{ who: ['undertaker', 'undertaker'], share: 3 }, { who: ['undertaker'], share: 2 }, { who: ['snuffed_wick', 'snuffed_wick', 'snuffed_wick', 'snuffed_wick'], share: 3 }, { who: ['eyeless_boar'], share: 1 }],
+    grounds: ['fields*3', 'charcoal*3', 'burial', 'burnt_farm'],
   },
   mourners_row: {
     name: 'Mourners\' Row', blurb: 'They stand in line and look south. One can walk along the front of them. They do not mind.', levels: [36, 37], at: by('landmark#2', { want: 'flat', within: 70 }), r: 185, long: 1.7, turn: 'e', every: 38,
     packs: [{ who: ['thin_traveller'], share: 4 }, { who: ['thin_traveller', 'thin_traveller'], share: 3 }, { who: ['gloam_stalker'], share: 2 }, { who: ['grey_hart'], share: 1 }],
+    grounds: ['burial*2', 'paupers*2', 'stone_row*2', 'chapel_ruin'],
   },
   black_tents: {
     name: 'The Black Tents', blurb: 'No fires. Low voices. Somebody has put out a chair for you.', levels: [37, 38], at: by('camp#3'), r: 170, every: 37,
     packs: [{ who: ['snuffer', 'snuffer'], share: 3 }, { who: ['snuffer', 'wickcutter'], share: 3 }, { who: ['evening_voice'], share: 2 }, { who: ['lampblack'], share: 1 }],
+    grounds: ['robbers*2', 'war_camp', 'travellers', 'posts'],
   },
   blind_church: {
     name: 'The Blind Church', blurb: 'Eleven windows, bricked up. From the inside, and with great care.', levels: [37, 38], at: by('ruin#1'), r: 155, every: 38,
     packs: [{ who: ['grave_light'], share: 3 }, { who: ['snuffer', 'evening_voice'], share: 3 }, { who: ['wickcutter'], share: 2 }, { who: ['white_bats'], share: 2 }],
+    grounds: ['chapel_ruin*2', 'burial*2', 'wall_run'],
   },
   sleeping_firs: {
     name: 'The Sleeping Firs', blurb: 'They have not dropped a needle in ninety years, or put one out. Do not lean on them.', levels: [37, 38], at: by('rent_office', 'se', 345, { want: 'flat', within: 50 }), r: 150, every: 42,
     packs: [{ who: ['grey_hart', 'grey_hart'], share: 2 }, { who: ['gloam_stalker', 'gloam_stalker'], share: 3 }, { who: ['burnt_out'], share: 2, levels: [38, 38] }, { who: ['blind_adder'], share: 3 }],
+    grounds: ['windfall*2', 'wood_yard', 'grove', 'dead_wood'],
   },
   wake_garden: {
     name: 'The Wake Garden', blurb: 'Raked paths, clipped yew, a lamp in the window. It is the only house here that leaves one there.', levels: [38, 39], at: by('wake_house'), r: 150, every: 37,
     packs: [{ who: ['trimmer'], share: 3 }, { who: ['trimmer', 'sitter'], share: 3 }, { who: ['sitter'], share: 2 }, { who: ['thin_traveller', 'thin_traveller'], share: 1 }],
+    grounds: ['hedge_lane*3', 'farm', 'burial', 'lamp_row'],
   },
   blackwater: {
     name: 'The Blackwater', blurb: 'Quite still. There are lights in it, a long way down, in no pattern anybody knows from the sky.', levels: [38, 39], at: by('candlecross', 'n', 345, { want: 'shore', within: 110 }), r: 155, every: 34,
     packs: [{ who: ['lampblack'], share: 2 }, { who: ['knocker', 'knocker'], share: 1 }, { who: ['white_bats'], share: 8 }, { who: ['blind_adder'], share: 1 }],
+    grounds: ['boats*2', 'dead_wood*2', 'wreck_line', 'posts'],
   },
   roperies: {
     name: 'The Long Ropes', blurb: 'Every path has a line along it at the height of the hand, and a knot where one should turn.', levels: [38, 39], at: by('landmark#4', { want: 'flat', within: 80 }), r: 200, every: 40,
     packs: [{ who: ['gloam_stalker', 'gloam_stalker'], share: 3 }, { who: ['white_bats', 'white_bats'], share: 2 }, { who: ['blind_adder'], share: 2 }, { who: ['burnt_out'], share: 2 }],
+    grounds: ['withies*4', 'burnt_hamlet', 'lamp_row', 'wood_yard'],
   },
   lantern_heaps: {
     name: 'The Lantern Heaps', blurb: 'Tin and glass, as high as a house, sorted by year. Somebody has kept the paths between them clear.', levels: [39, 40], at: by('camp#4'), r: 190, every: 38,
     packs: [{ who: ['snuffer', 'masked'], share: 3 }, { who: ['wickcutter', 'wickcutter'], share: 2 }, { who: ['lantern_eater'], share: 3 }, { who: ['lampblack', 'lampblack'], share: 1 }],
+    grounds: ['diggings*3', 'lamp_row*2', 'foundry'],
   },
   still_pool: {
     name: 'The Still Pool', blurb: 'It has not heard. Look in, and it is about eleven in the morning.', levels: [39, 40], at: by('founding#1', 'w', 130, { want: 'flat', within: 80 }), r: 160, every: 42,
     packs: [{ who: ['grey_hart', 'grey_hart'], share: 3 }, { who: ['grave_light', 'grave_light'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['burnt_out'], share: 1 }],
+    grounds: ['grove*2', 'waiting_rows', 'dead_wood', 'boats'],
   },
   curtains: {
     name: 'The House of Curtains', blurb: 'There is music. All the curtains are drawn, and every guest will tell you what a fine afternoon it is.', levels: [39, 40], at: by('ruin#3', 's', 60, { want: 'flat', within: 50 }), r: 180, every: 38,
     packs: [{ who: ['guest', 'guest'], share: 3 }, { who: ['guest', 'footman'], share: 3 }, { who: ['footman'], share: 2 }, { who: ['small_orchestra'], share: 1, levels: [40, 40] }],
+    grounds: ['farm*2', 'hedge_lane*2', 'burial', 'waiting_rows', 'lamp_row'],
   },
   abbey_ground: {
     name: 'The Works', blurb: 'A long hall, a tower with a hoist, and bricks where the windows were. One note, held.', levels: [40, 41], at: by('unlit_abbey'), r: 185, every: 38,
     packs: [{ who: ['masked', 'snuffer'], share: 3 }, { who: ['masked', 'wickcutter'], share: 3 }, { who: ['evening_voice', 'evening_voice'], share: 2 }, { who: ['lantern_eater'], share: 1 }],
+    grounds: ['chapel_ruin*3', 'burial*2', 'wall_run'],
   },
   unlit_tree: {
     name: 'The Unlit Tree', blurb: 'It is so much larger than anything near it that one takes it for the hill.', levels: [40, 41], at: by('landmark#1', { want: 'flat', within: 60 }), r: 160, every: 40,
     packs: [{ who: ['burnt_out'], share: 2 }, { who: ['masked', 'evening_voice'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['trimmer', 'trimmer'], share: 2 }],
+    grounds: ['dead_wood*3', 'grove', 'stone_row', 'den'],
   },
   rent_office: {
     name: 'The Rent Office', blurb: 'A brass plate, polished. Behind the door something has been piling up since the door was last opened.', levels: [40, 41], at: by('ruin#4', 'se', 80, { want: 'flat', within: 60 }), r: 175, every: 40,
     packs: [{ who: ['old_clerk'], share: 3 }, { who: ['old_clerk', 'grave_light'], share: 3 }, { who: ['knocker', 'knocker', 'knocker'], share: 2 }, { who: ['old_watch', 'old_watch'], share: 1 }],
+    grounds: ['burnt_hamlet*2', 'lamp_row', 'posts', 'farm'],
   },
 };
 
@@ -100,6 +117,7 @@ export const WILD: RegionDraft['wild'] = {
     { who: ['soot_moth'], share: 2, levels: [35, 38] }, { who: ['blind_adder'], share: 2, levels: [37, 41] }, { who: ['white_bats'], share: 1, levels: [37, 41] }, { who: ['burnt_out'], share: 1, levels: [38, 41] }, { who: ['snuffer', 'snuffer'], share: 1 },
   ],
   every: 60,
+  grounds: ['lamp_row*5', 'burnt_hamlet*4', 'burnt_farm*3', 'dead_wood*4', 'chapel_ruin*2', 'burial*3', 'paupers*2', 'posts*2', 'battle*3', 'wall_run*4', 'waiting_rows*2', 'windfall*2', 'hamlet'],
 };
 
 const HOUSE: CampDraft['look'] = [['cottage', 0, -3.4], ['lamp_post', 4.6, 1.2], ['fence', -4.4, 2, 0.1], ['log_pile', 4.4, -3.6, 1.5]];

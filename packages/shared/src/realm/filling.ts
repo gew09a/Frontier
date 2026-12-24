@@ -2,7 +2,7 @@ import type { RegionId } from '../continent/api.ts';
 import { biomeAt, contRoadDistance, contRoads, regionAt } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
 import type { Structure, StructureKind } from '../frontier/layout.ts';
-import { findsOf } from '../finds/defs.ts';
+import { FIND_LIST, findsNear } from '../finds/defs.ts';
 import { hashString, mulberry32, type Rng } from '../rng.ts';
 import { holdOn } from '../war/defs.ts';
 import type { RegionContent } from './author.ts';
@@ -12,6 +12,7 @@ import type { Piece, Want } from './draft.ts';
 import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
 import { GROUNDS, homesOf, wished, type Ground, type GroundName } from './grounds.ts';
 import { growPlaces } from './grow.ts';
+import { grazes } from './open.ts';
 import { edgeAt, reachIn, type Outline } from './outline.ts';
 import type { Clearing, Place, RealmSpawn } from './plan.ts';
 import { remainsFor } from './remains.ts';
@@ -25,7 +26,7 @@ import { evenly } from './ways.ts';
  */
 export interface Site { region: RegionId; book: RegionContent; places: Map<string, Place>; taken: Clearing[]; structures: Structure[]; clearings: Clearing[]; worn: Clearing[]; spawns: RealmSpawn[]; people: readonly Spot[]; complain(text: string): void;
   steady(x: number, z: number): boolean; outOfTown(x: number, z: number, far: number): boolean; freeOfWalls(x: number, z: number, r?: number): boolean;
-  stand(who: readonly EnemyId[], at: Spot, level: number, area: PlaceId, rng: Rng): void; levelIn(area: string, o: readonly [number, number] | undefined, rng: Rng): number;
+  stand(who: readonly EnemyId[], at: Spot, level: number, area: PlaceId, rng: Rng, mild: boolean): void; levelIn(area: string, o: readonly [number, number] | undefined, rng: Rng): number;
   build(look: readonly Piece[], at: Spot, rng: Rng, keep: number): void; put(id: string, at: Spot, rng: Rng): void }
 
 /** In a place there is something to see on every so many square metres. */
@@ -55,8 +56,8 @@ export function fill(o: Site): void {
   const { region, book, places, spawns, steady, outOfTown } = o, homes = homesOf(region);
   const grown = growPlaces(region, [...places].map(([id, p]) => ({ id, outline: p.outline, hub: p.hub ? { r: p.hub.r } : null })));
   const room = roomBook([...o.taken,
-    // Finds were here first, and so was everybody's round.
-    ...findsOf(region).map((f) => ({ x: f.x, z: f.z, r: 32 })), ...spawns.flatMap((s) => (s.route ?? []).map((q) => ({ x: q.x, z: q.z, r: 2 })))]);
+    // Finds were here first, those of the neighbours too, and so was everybody's round.
+    ...FIND_LIST.map((f) => ({ x: f.x, z: f.z, r: 32 })), ...spawns.flatMap((s) => (s.route ?? []).map((q) => ({ x: q.x, z: q.z, r: 2 })))]);
   const groundOf = (l: Outline): number => { let sum = 0; for (let i = 0; i < 48; i++) sum += edgeAt(l, (i / 48) * Math.PI * 2) ** 2; return (sum / 48) * Math.PI; };
   const within = (l: Outline, rng: Rng, deep: number): Spot => { const a = rng() * Math.PI * 2, d = Math.sqrt(rng()) * deep * edgeAt(l, a); return { x: l.x + Math.sin(a) * d, z: l.z + Math.cos(a) * d }; };
   const cm = (v: number): number => Math.round(v * 20) / 20, hundredth = (v: number): number => Math.round(v * 100) / 100;
@@ -83,7 +84,7 @@ export function fill(o: Site): void {
     return runs;
   });
 
-  /** A ground stands where the most of it can: what cannot stand there is left out, and with more than a third left out it is no ground. */
+  /** A ground stands where the most of it can: what cannot stand there is left out. With more than a third left out it is hardly a ground, but better than nothing on a steep slope. */
   const lay = (id: string, name: GroundName, no: number, roads: readonly Spot[][], others: readonly Spot[], somewhere: (rng: Rng) => Spot, area: string | null): Laid | null => {
     const rng = mulberry32(hashString(`${id} ${name} ${no}`)), g: Ground = GROUNDS[name], pieces = g.pieces(rng, homes), weight = pieces.map(([k, , , , s = 1]) => { const f = sizeOf(k, s); return Math.sqrt(Math.hypot(f.hx, f.hz)); }), whole = weight.reduce((a, b) => a + b, 0);
     const onRoad = g.along === 'road' && roads.length > 0;
@@ -112,7 +113,7 @@ export function fill(o: Site): void {
       }
       const wish = g.want?.length ? g.want.reduce((n, w, k) => n + fits(w, mid.x, mid.z) / (k + 1), 0) / g.want.reduce((n, _, k) => n + 1 / (k + 1), 0) : 1;
       // The emptiest part of the place first.
-      const lonely = Math.min(1, others.reduce((m, q) => Math.min(m, Math.hypot(q.x - mid.x, q.z - mid.z)), 200) / 125), extra = wish * 0.16 + lonely * 0.3, most = whole * Math.min(0.36, 1 - score + extra);
+      const lonely = Math.min(1, others.reduce((m, q) => Math.min(m, Math.hypot(q.x - mid.x, q.z - mid.z)), 200) / 125), extra = wish * 0.16 + lonely * 0.3, most = whole * Math.min(best || i < 140 ? 0.36 : 0.52, 1 - score + extra);
       if (most <= 0) continue;
       let bad = 0; const set: Standing = [];
       for (let k = 0; k < pieces.length && bad <= most; k++) { const [kind, dx, dz, turn = 0, s = 1] = pieces[k]!, p = at(dx, dz), f = sizeOf(kind, s), r = Math.hypot(f.hx, f.hz); if (firm(kind, p.x, p.z, r)) set.push({ kind, x: p.x, z: p.z, yaw: p.yaw + turn, s, r }); else bad += weight[k]!; }
@@ -127,10 +128,10 @@ export function fill(o: Site): void {
     const packs = area ? places.get(area)!.row.packs : [], luck = packs.reduce((n, k) => n + k.share, 0);
     for (const [right, before] of g.crew ?? []) {
       const p = at(right, before);
-      if (!luck || rng() < 0.2 || !steady(p.x, p.z) || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || spawns.some((s) => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < 22 ** 2) || o.people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 28)) continue;
+      if (!luck || rng() < 0.2 || !steady(p.x, p.z) || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || findsNear(p.x, p.z, 34).length > 0 || spawns.some((s) => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < 22 ** 2) || o.people.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 28)) continue;
       let roll = rng() * luck; const pack = packs.find((k) => (roll -= k.share) <= 0) ?? packs[0]!;
       const who = pack.who.slice(0, 3);
-      o.stand(who, p, Math.max(o.levelIn(area!, pack.levels, rng), ...who.map((e) => ENEMIES[e]?.level ?? 0)), area as PlaceId, rng);
+      o.stand(who, p, Math.max(o.levelIn(area!, pack.levels, rng), ...who.map((e) => ENEMIES[e]?.level ?? 0)), area as PlaceId, rng, rng() < (who.every(grazes) ? 0.85 : who.length === 1 ? 0.5 : 0.25));
       room.add({ x: p.x, z: p.z, r: 8 });
     }
     return { ...middle, name, gates: (g.gates ?? [[0, 0]]).map(([x, z]) => at(x, z)), done: onRoad };
@@ -211,7 +212,7 @@ export function fill(o: Site): void {
       return { x: Infinity, z: Infinity };
     };
     wild.forEach((name, i) => { const g = lay(`${region} wild`, name, wild.slice(0, i).filter((w) => w === name).length, roads, others, somewhere, null); if (g) { laid.push(g); others.push(g); } });
-    if (laid.length < wild.length * 0.7) o.complain(`open country: room for ${laid.length} of ${wild.length} grounds`);
+    if (laid.length < wild.length * 0.5) o.complain(`open country: room for ${laid.length} of ${wild.length} grounds`);
     join(`${region} wild`, laid, roads, 190);
   }
 
@@ -232,7 +233,7 @@ export function fill(o: Site): void {
     if (n < 3 || d.at || !d.area) continue;
     const id = `${region}:${d.area}`, wide = grown.get(id), heart = places.get(id);
     if (!wide || !heart || heart.hub) continue;
-    for (let i = 0, more = Math.round(n * (groundOf(wide) / groundOf(heart.outline) - 1) * 0.7); i < more; i++) { const rng = mulberry32(hashString(`${t.id} more ${i}`)), at = about(wide, rng, (d.apart ?? 14) / 2, [wish.includes('road') ? 1 : 3, Infinity], wish); if (at) { o.put(t.id, at, rng); room.add({ ...at, r: 2.4 }); } }
+    for (let i = 0, more = Math.round(n * (groundOf(wide) / groundOf(heart.outline) - 1) * 0.7); i < more; i++) { const rng = mulberry32(hashString(`${t.id} more ${i}`)), at = about(wide, rng, Math.max(3, (d.apart ?? 14) / 2), [wish.includes('road') ? 1 : 3, Infinity], wish); if (at) { o.put(t.id, at, rng); room.add({ ...at, r: 2.4 }); } }
   }
   for (const [id, p] of places) if (!p.hub) places.set(id, { ...p, outline: grown.get(id)! });
 }

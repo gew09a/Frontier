@@ -25,7 +25,8 @@ describe('the plans of all regions', () => {
       for (const [id, p] of here.places) { const o = there.places.get(id)!; expect(o.outline).toEqual(p.outline); expect(o.hub?.structures.length).toBe(p.hub?.structures.length); expect(o.hub?.doors.size).toBe(p.hub?.doors.size); expect(o.hub?.lanes).toEqual(p.hub?.lanes); }
       expect(there.spawns).toEqual([]);
     }
-    expect(bytes / BOOKS.length).toBeLessThan(26_000);
+    // Six to twelve thousand pieces a country where its places are laid out in full (grounds.ts): eight to ten bytes each.
+    expect(bytes / BOOKS.length).toBeLessThan(100_000);
   });
   it('have one waystone to a place', () => {
     settleRealm();

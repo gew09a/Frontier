@@ -31,104 +31,128 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   long_acres: {
     name: 'The Long Acres', blurb: 'The best soil on the continent, and none of it younger than eleven years.', levels: [40, 41], at: between('cinderwell', 'cinderlands_founding_2', 0.62), r: 195, every: 39,
     packs: [{ who: ['clinker_beetle', 'clinker_beetle', 'clinker_beetle'], share: 4 }, { who: ['soot_ram'], share: 2 }, { who: ['cinderwick', 'cinderwick'], share: 3 }, { who: ['furrow_worm'], share: 1, levels: [41, 41] }],
+    grounds: ['fields*5', 'farm*2', 'burnt_farm', 'mill', 'hedge_lane'],
   },
   pumice_fields: {
     name: 'The Pumice Fields', blurb: 'Boulders one can carry under one arm. The children here grow up with odd ideas of themselves.', levels: [40, 41], at: by('cinderlands_landmark_3'), r: 175, every: 40,
     packs: [{ who: ['ash_kite', 'ash_kite'], share: 3 }, { who: ['ash_kite'], share: 2 }, { who: ['cinder_hound', 'cinder_hound'], share: 3 }, { who: ['soot_ram'], share: 1 }],
+    grounds: ['tor*4', 'fields*2', 'diggings', 'wall_run'],
   },
   smelters_camp: {
     name: 'The Clinker Heaps', blurb: 'What a foundry spits out. Some of it is still warm, and some of it has found its feet.', levels: [40, 41], at: by('cinderlands_camp_1'), r: 165, every: 38,
     packs: [{ who: ['slagjack'], share: 2 }, { who: ['slagjack', 'slagjack_slinger'], share: 3 }, { who: ['cinder_hound', 'cinder_hound'], share: 2 }, { who: ['clinker_beetle', 'clinker_beetle', 'clinker_beetle'], share: 1 }],
+    grounds: ['foundry*3', 'diggings', 'war_camp'],
   },
   waiting_ground: {
     name: 'The Waiting Ground', blurb: 'Two hundred people with a bowl each, looking up. It has been very fine weather.', levels: [41, 42], at: between('cinderwell', 'cinderlands_landmark_3', 0.45, { aside: -110 }), r: 105, long: 1.3, turn: 'n', every: 35,
     packs: [{ who: ['bowl_bearer'], share: 3 }, { who: ['bowl_bearer', 'barefoot'], share: 3 }, { who: ['barefoot', 'barefoot'], share: 2 }],
+    grounds: ['waiting_rows*2', 'travellers'],
   },
   buried_bastion: {
     name: 'The Buried Bastion', blurb: 'Three hundred and twelve, and a garrison. Only the top of the wall shows, and the man on it.', levels: [41, 42], at: by('cinderlands_ruin_3'), r: 160, every: 38,
     packs: [{ who: ['casting'], share: 4 }, { who: ['casting', 'casting'], share: 2 }, { who: ['wall_casting'], share: 1, levels: [42, 42] }],
+    grounds: ['battle*2', 'burnt_hamlet', 'diggings', 'paupers'],
   },
   black_forge: {
     name: 'The Black Forge', blurb: 'Where they cast the first gate, in iron. She drank it the same afternoon.', levels: [41, 42], at: by('cinderlands_ruin_1'), r: 160, every: 40,
     packs: [{ who: ['house_fire'], share: 3, levels: [42, 42] }, { who: ['cinder_hound', 'cinder_hound'], share: 2 }, { who: ['cinderwick', 'cinderwick', 'cinderwick'], share: 3 }],
+    grounds: ['foundry*3', 'broch', 'battle'],
   },
   throat_road: {
     name: 'Her Throat', blurb: 'The sweeps cut a stair here, to go down and listen to her. There is a door on it now.', levels: [42, 43], at: by('old_mothers_throat', 'ne', 135), r: 145, every: 40,
     packs: [{ who: ['sluiceman', 'sluice_archer'], share: 2, levels: [43, 43] }, { who: ['cinderwick', 'cinderwick', 'cinderwick'], share: 3 }, { who: ['house_fire'], share: 3 }],
+    grounds: ['toll', 'tor*2', 'diggings', 'waiting_rows'],
   },
   // ── The road north ──
   clinker_halt: {
     name: 'The Sinking Road', blurb: 'They have mended it eleven times. There is a good deal of road under the road by now.', levels: [42, 43], at: by('cinderlands_camp_2'), r: 170, every: 39,
     packs: [{ who: ['cinder_hound', 'cinder_hound'], share: 3 }, { who: ['house_fire'], share: 3 }, { who: ['vent_ooze'], share: 2 }, { who: ['furrow_worm'], share: 1 }],
+    grounds: ['burnt_hamlet', 'convoy', 'foundry', 'travellers', 'wall_run'],
   },
   yellow_vents: {
     name: 'The Yellow Vents', blurb: 'Sulphur, by the sackful. One gets used to the smell, and then one ought to leave.', levels: [42, 43], at: by('slagholm', 'sw', 430), r: 170, every: 38,
     packs: [{ who: ['vent_ooze'], share: 3 }, { who: ['sulphur_moth'], share: 3 }, { who: ['sulphur_moth', 'vent_ooze'], share: 2 }],
+    grounds: ['diggings*3', 'tor*2', 'robbers'],
   },
   looking_glass: {
     name: 'The Looking-Glass', blurb: 'A flow ran out over a beach of sand here once. One can see what it ran over.', levels: [43, 44], at: by('slagholm', 'e', 440), r: 170, every: 42,
     packs: [{ who: ['glassback', 'glassback'], share: 3 }, { who: ['glassback'], share: 3 }, { who: ['ash_devil'], share: 2, levels: [44, 44] }, { who: ['obsidian_walker'], share: 1, levels: [44, 44] }],
+    grounds: ['tor*3', 'stone_row', 'bone_field'],
   },
   cold_shoulder: {
     name: 'The Cold Shoulder', blurb: 'The side of her that faces the sea. Drakes sit there in a row and look at people\'s chimneys.', levels: [43, 44], at: by('cinderlands_landmark_1'), r: 190, every: 43,
     packs: [{ who: ['shivering_drakeling', 'shivering_drakeling'], share: 3 }, { who: ['shivering_drakeling'], share: 2 }, { who: ['gutter_drake'], share: 2, levels: [44, 44] }],
+    grounds: ['tor*3', 'bone_field*2', 'beacon', 'cairns'],
   },
   old_mother: {
     name: 'Old Mother', blurb: 'Nobody here points at her. They tip their hat, or they look at the ground.', levels: [45, 46], at: between('cinderlands_camp_2', 'cinderlands_ruin_2', 0.3), r: 185, every: 41,
     packs: [{ who: ['homeless_hearth'], share: 5 }, { who: ['homeless_hearth', 'cinderwick', 'cinderwick'], share: 3 }, { who: ['salamander', 'salamander'], share: 2 }, { who: ['slag_brute'], share: 1 }],
+    grounds: ['tor*3', 'cairns*2', 'waiting_rows', 'stone_row'],
   },
   // ── North-east: the river, the Works, and those who live from her otherwise ──
   glass_chapel: {
     name: 'The Glass Chapel', blurb: 'The sisters kept the sick warm here, two hundred years ago. They are still standing about.', levels: [43, 44], at: by('cinderlands_ruin_2'), r: 170, every: 40,
     packs: [{ who: ['pane_sister'], share: 3 }, { who: ['glassback'], share: 2 }, { who: ['pane_sister', 'pane_sister'], share: 2, levels: [44, 44] }],
+    grounds: ['chapel_ruin*2', 'burial', 'paupers*2'],
   },
   foundry_yard: {
     name: 'The Foundry Yard', blurb: 'One gate, two whistles and a wall. Very well guarded, for a place nobody wants to go into.', levels: [44, 45], at: by('ash_foundry', 'e', 115), r: 145, every: 38,
     packs: [{ who: ['sluiceman', 'sluice_archer'], share: 4 }, { who: ['sluiceman', 'sluiceman'], share: 2 }, { who: ['night_stoker'], share: 2 }],
+    grounds: ['foundry*3', 'war_camp'],
   },
   low_kilns: {
     name: 'The Low Kilns', blurb: 'Forty little ovens, all lit. Nobody has stoked them since the spring.', levels: [43, 44], at: between('ash_foundry', 'cinderlands_ruin_4', 0.62), r: 165, every: 38,
     packs: [{ who: ['cinderwick', 'cinderwick', 'cinderwick'], share: 4 }, { who: ['house_fire'], share: 3 }, { who: ['salamander'], share: 1 }],
+    grounds: ['charcoal*2', 'foundry*3', 'burnt_farm'],
   },
   red_seam: {
     name: 'The Red Seam', blurb: 'Here he cut her, and hung a gate in it, so that she would run and never fill.', levels: [45, 46], at: by('cinderlands_landmark_2', 'ne', 135), r: 165, every: 40,
     packs: [{ who: ['salamander', 'salamander'], share: 3 }, { who: ['sluiceman', 'sluice_archer', 'night_stoker'], share: 3 }, { who: ['hearth_fat'], share: 1 }, { who: ['slag_brute'], share: 2 }],
+    grounds: ['foundry', 'tor*2', 'diggings', 'battle'],
   },
   last_farm: {
     name: 'Nobody\'s Village', blurb: 'Eleven houses, swept and locked, with the keys under the pots. They meant to be back by spring.', levels: [44, 45], at: by('cinderlands_ruin_4'), r: 175, every: 42,
     packs: [{ who: ['ash_devil'], share: 3 }, { who: ['house_fire', 'house_fire'], share: 2 }, { who: ['furrow_worm'], share: 1 }, { who: ['ash_kite', 'ash_kite', 'ash_kite'], share: 2 }],
+    grounds: ['farm*2', 'hamlet', 'fields*2', 'burnt_farm'],
   },
   far_ledge: {
     name: 'The Far Ledge', blurb: 'All the ash that ever blew east lies here, and nothing has ever been sown in it.', levels: [45, 46], at: by('cinderlands_landmark_4'), r: 190, every: 45,
     packs: [{ who: ['obsidian_walker'], share: 2 }, { who: ['ash_devil', 'ash_devil'], share: 3 }, { who: ['gutter_drake'], share: 1 }, { who: ['slag_brute'], share: 2 }],
+    grounds: ['tor*2', 'bone_field*2', 'burnt_hamlet', 'dead_wood'],
   },
   sweepings: {
     name: 'The Sweepings', blurb: 'Everything that ever came off a roof in Slagholm, tipped in one place for four hundred years.', levels: [44, 45], at: by('nine_brooms', 'n', 330), r: 160, every: 41,
     packs: [{ who: ['ash_devil'], share: 4 }, { who: ['ash_devil', 'ash_devil'], share: 1 }, { who: ['slag_brute'], share: 2 }],
+    grounds: ['diggings*3', 'foundry*2', 'wood_yard'],
   },
   steaming_shore: {
     name: 'The Steaming Shore', blurb: 'Where the red meets the sea and neither gives way. Supper is done in a minute.', levels: [44, 45], at: by('cinderlands_gate_1', { want: 'shore' }), r: 150, every: 42,
     packs: [{ who: ['stone_crab', 'stone_crab'], share: 3 }, { who: ['stone_crab'], share: 2 }, { who: ['salamander'], share: 3 }],
+    grounds: ['boats*2', 'wreck_line', 'tor', 'war_camp'],
   },
   // ── Where nobody sends one ──
   allotment: {
     name: 'An Allotment', blurb: 'Beans, in rows, and a hat on a stick. It is signed: Please water. Back soon.', levels: [44, 45], at: by('cinderlands_founding_1', 'ne', 270), r: 155, every: 46,
     packs: [{ who: ['soot_ram', 'soot_ram'], share: 3 }, { who: ['ash_devil'], share: 2 }, { who: ['cinder_hound', 'cinder_hound', 'cinder_hound'], share: 2 }],
+    grounds: ['fields*3', 'farm', 'burnt_farm', 'hedge_lane'],
   },
   waving_point: {
     name: 'Waving Point', blurb: 'One can see a ship from here for an hour and ten minutes. People used to bring sandwiches.', levels: [43, 44], at: by('ember_quay', 'e', 370), r: 150, every: 43,
     packs: [{ who: ['ash_kite', 'ash_kite', 'ash_kite'], share: 3 }, { who: ['stone_crab'], share: 2, levels: [44, 44] }, { who: ['cinder_hound', 'cinder_hound'], share: 2 }],
+    grounds: ['beacon', 'boats', 'waiting_rows', 'burnt_hamlet'],
   },
   // ── East ──
   left_tents: {
     name: 'The Tents of the Leaving', blurb: 'Everybody here has a ticket for Thursday. Several of them have had it for years.', levels: [42, 43], at: by('cinderlands_camp_3', 'sw', 85), r: 112, long: 1.6, turn: 'e', every: 34,
     packs: [{ who: ['slagjack', 'slagjack_slinger'], share: 4 }, { who: ['slagjack', 'slagjack'], share: 2 }, { who: ['ash_kite', 'ash_kite'], share: 2 }],
+    grounds: ['travellers*2', 'parade', 'convoy'],
   },
 };
 
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['soot_ram'], share: 3 }, { who: ['cinder_hound', 'cinder_hound'], share: 3 }, { who: ['cinder_hound'], share: 2 }, { who: ['cinderwick', 'cinderwick'], share: 2 }, { who: ['clinker_beetle', 'clinker_beetle', 'clinker_beetle'], share: 2 }, { who: ['furrow_worm'], share: 1 }],
   every: 56,
+  grounds: ['burnt_farm*5', 'burnt_hamlet*3', 'foundry*5', 'fields*4', 'tor*5', 'battle*5', 'war_camp*3', 'diggings*3', 'dead_wood*3', 'bone_field*2', 'convoy*2', 'wall_run*3', 'toll*2'],
 };
 
 /** The last of a street: chimneys stick out longest. */

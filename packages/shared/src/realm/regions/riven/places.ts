@@ -33,77 +33,95 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   hawsers: {
     name: 'The Hawsers', blurb: 'Nine cables as thick as a cow tie the Riven to the rest of the world. There were twelve.', levels: [47, 48], at: by('first_knot', 'n', 210), r: 125, long: 1.6, turn: 'n',
     packs: [{ who: ['line_cutter', 'cutter_bow'], share: 3 }, { who: ['line_cutter'], share: 3 }, { who: ['ledge_goat'], share: 2 }], every: 37,
+    grounds: ['wood_yard', 'tor', 'convoy', 'wall_run'],
   },
   last_fire: {
     name: 'The Last Fire', blurb: 'Where they sat up the first winter. It was never put out, in case somebody was late.', levels: [47, 48], at: by('riven_camp_3', 'n', 20), r: 125,
     packs: [{ who: ['line_cutter'], share: 3 }, { who: ['line_cutter', 'cutter_bow'], share: 3 }, { who: ['spark', 'spark', 'spark'], share: 2 }], every: 37,
+    grounds: ['travellers*2', 'burnt_hamlet', 'paupers'],
   },
   arches: {
     name: 'The Arches', blurb: 'A street on nine arches goes out and stops. The tenth is across.', levels: [47, 48], at: by('riven_town', 'e', 235), r: 120, long: 1.4, turn: 'n',
     packs: [{ who: ['line_vulture', 'line_vulture'], share: 3 }, { who: ['hauled_dead'], share: 3 }, { who: ['hauled_dead', 'hauled_dead'], share: 1 }], every: 33,
+    grounds: ['burnt_hamlet*2', 'chapel_ruin', 'wall_run'],
   },
   sundering: {
     name: 'The Sundering', blurb: 'Half a street hangs down the wall of it, house under house. Somebody\'s curtains are still drawn.', levels: [49, 50], at: by('the_sundering', 'w', 190, { want: 'low' }), r: 125, long: 1.7, turn: 'n',
     packs: [{ who: ['sleeper'], share: 3 }, { who: ['seam_eel'], share: 3 }, { who: ['hauled_dead', 'hauled_dead'], share: 2 }], every: 39,
+    grounds: ['burnt_hamlet', 'tor', 'wall_run'],
   },
   // ── North ──
   catch: {
     name: 'The Catch', blurb: 'Stones that have been falling for twenty-six years. What blows over gets stuck between them.', levels: [48, 49], at: by('fourwinds', 'ne', 320), r: 150,
     packs: [{ who: ['squall'], share: 4 }, { who: ['squall', 'line_vulture'], share: 2 }, { who: ['line_vulture', 'line_vulture'], share: 2 }], every: 38,
+    grounds: ['tor*3', 'wreck_line', 'burnt_farm'],
   },
   faultworks: {
     name: 'The Faultworks', blurb: 'Number One is worked out, Two is wet, Three is shut. Four is very quiet.', levels: [48, 48], at: by('riven_camp_2', 'n', 90), r: 180,
     packs: [{ who: ['glass_beetle'], share: 3 }, { who: ['glass_beetle', 'glass_beetle'], share: 1 }, { who: ['lamp_moth', 'lamp_moth'], share: 2 }, { who: ['settled_fire'], share: 2 }], every: 41,
+    grounds: ['diggings*5', 'wood_yard', 'burnt_hamlet'],
   },
   hall_of_four: {
     name: 'The Hall of Four', blurb: 'A courtroom with four doors and a draught from each. The case is still open.', levels: [48, 49], at: by('riven_ruin_3', 's', 30), r: 130, long: 1.6, turn: 'n',
     packs: [{ who: ['juror', 'juror'], share: 3 }, { who: ['usher'], share: 2 }, { who: ['usher', 'pleader'], share: 2 }], every: 37,
+    grounds: ['chapel_ruin', 'waiting_rows*2', 'stone_row'],
   },
   lean: {
     name: 'The Lean', blurb: 'Grass to the belt, all of it leaning one way, and no wind.', levels: [48, 49], at: by('riven_founding_2', 'ne', 130), r: 200,
     packs: [{ who: ['ledge_goat', 'ledge_goat'], share: 2 }, { who: ['lamp_moth', 'lamp_moth'], share: 3 }, { who: ['rift_drake'], share: 2, levels: [49, 49] }, { who: ['glass_beetle'], share: 2 }], every: 43,
+    grounds: ['sheepfold*2', 'wall_run*3', 'fields*2', 'burnt_farm*2'],
   },
   // ── South ──
   split_temple: {
     name: 'The Split Temple', blurb: 'The left half of a temple. The sermon is said to have been better on the right.', levels: [48, 49], at: by('riven_ruin_1', 'e', 70), r: 125,
     packs: [{ who: ['sleeper'], share: 4 }, { who: ['sleeper', 'sleeper'], share: 2 }, { who: ['lamp_moth', 'lamp_moth'], share: 1 }], every: 36,
+    grounds: ['chapel_ruin*2', 'burial', 'waiting_rows'],
   },
   loose_ground: {
     name: 'The Loose Ground', blurb: 'The field walls walk at night. In the morning everybody\'s farm is another size.', levels: [48, 49], at: by('riven_ruin_1', 'n', 200), r: 130, long: 1.4, turn: 'e',
     packs: [{ who: ['walking_wall'], share: 4 }, { who: ['walking_wall', 'walking_wall'], share: 1 }, { who: ['walking_cairn'], share: 1 }, { who: ['ledge_goat', 'ledge_goat'], share: 1, levels: [48, 48] }], every: 37,
+    grounds: ['wall_run*4', 'fields*2', 'farm'],
   },
   slant: {
     name: 'The Slant', blurb: 'A hillside that has tilted since breakfast. Nobody here owns a ball.', levels: [47, 48], at: by('embertide', 'nw', 215), r: 140,
     packs: [{ who: ['ledge_goat'], share: 4 }, { who: ['ledge_goat', 'ledge_goat'], share: 1 }, { who: ['line_vulture', 'line_vulture'], share: 2 }, { who: ['walking_wall'], share: 1, levels: [48, 48] }], every: 38,
+    grounds: ['wall_run*2', 'sheepfold', 'burnt_farm', 'tor'],
   },
   scald: {
     name: 'The Scald', blurb: 'Hot water that never agreed to be hot, and says so.', levels: [47, 48], at: by('embertide', 'n', 170), r: 130, long: 1.4, turn: 'n',
     packs: [{ who: ['scaldling'], share: 3 }, { who: ['hearthless'], share: 4 }, { who: ['hearthless', 'spark', 'spark'], share: 1 }], every: 35,
+    grounds: ['boats', 'hurdles*2', 'dead_wood', 'withies'],
   },
   tideline: {
     name: 'The High Tideline', blurb: 'Boats, weed and crabs, a long way up, all waiting for it to come back.', levels: [48, 49], at: by('waystone_32', 'n', 60), r: 145, long: 1.4, turn: 'n',
     packs: [{ who: ['tide_crab'], share: 5 }, { who: ['undertow'], share: 4 }, { who: ['dredger', 'dredger_gun'], share: 2 }], every: 31,
+    grounds: ['boats*2', 'wreck_line*3', 'hamlet'],
   },
   // ── Where it went ──
   gate_field: {
     name: 'The Gate Field', blurb: 'A gate with no wall to either side of it. It is locked all the same.', levels: [49, 50], at: by('fourfold_gate', 'ne', 30), r: 125,
     packs: [{ who: ['settled_water'], share: 2 }, { who: ['usher', 'usher'], share: 1 }, { who: ['lamp_moth', 'lamp_moth', 'lamp_moth'], share: 4 }], every: 38,
+    grounds: ['stone_row*2', 'wall_run', 'posts', 'fields'],
   },
   causeway: {
     name: 'The Broken Causeway', blurb: 'Fire on one side, sea on the other, and forty feet of steam where they meet to discuss it.', levels: [49, 50], at: by('riven_ruin_2'), r: 135,
     packs: [{ who: ['underfire'], share: 3 }, { who: ['undertow'], share: 2 }, { who: ['underfire', 'spark', 'spark'], share: 2 }, { who: ['seam_eel', 'seam_eel'], share: 2 }], every: 38,
+    grounds: ['battle*2', 'tor*2', 'foundry'],
   },
   hush: {
     name: 'The Hush', blurb: 'No wind, no birds, no echo. One\'s own boots are an embarrassment.', levels: [49, 50], at: by('riven_gate_1', 's', 10), r: 120,
     packs: [{ who: ['settled_fire'], share: 3 }, { who: ['settled_water'], share: 3 }, { who: ['settled_fire', 'settled_water'], share: 2 }, { who: ['usher', 'pleader'], share: 1, levels: [49, 49] }], every: 37,
+    grounds: ['paupers', 'stone_row', 'grove', 'dead_wood'],
   },
   worlds_edge: {
     name: 'World\'s Edge', blurb: 'Forty ropes go out over the sea and into the cloud. All forty are tight.', levels: [49, 50], at: by('riven_landmark_3', 'n', 80), r: 135, long: 1.4, turn: 'n',
     packs: [{ who: ['rift_drake'], share: 2 }, { who: ['line_vulture', 'line_vulture', 'line_vulture'], share: 2 }, { who: ['squall'], share: 3 }, { who: ['cutter_bow', 'line_cutter'], share: 2 }], every: 39,
+    grounds: ['tor*2', 'convoy', 'beacon', 'cairns'],
   },
   quarrel_down: {
     name: 'Quarrel Down', blurb: 'All four of them, in one field, for twenty-six years. The grass has taken sides.', levels: [50, 50], at: by('riven_landmark_2', 'n', 70), r: 150,
     packs: [{ who: ['underfire'], share: 2 }, { who: ['undertow', 'undertow'], share: 2 }, { who: ['walking_cairn'], share: 2 }, { who: ['squall', 'squall'], share: 2 }, { who: ['hearthless', 'hearthless'], share: 2 }], every: 39,
+    grounds: ['battle*3', 'war_camp', 'stone_row', 'bone_field'],
   },
 };
 
@@ -111,6 +129,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['ledge_goat'], share: 3, want: 'ashland', levels: [47, 49] }, { who: ['line_vulture', 'line_vulture'], share: 2, want: 'ashland' }, { who: ['lamp_moth'], share: 2, want: 'ashland', levels: [48, 50] }, { who: ['glass_beetle'], share: 2, want: 'road', levels: [48, 50] }, { who: ['ledge_goat'], share: 2, want: 'road', levels: [47, 49] }],
   every: 54,
+  grounds: ['tor*6', 'burnt_hamlet*4', 'burnt_farm*4', 'wall_run*5', 'battle*4', 'chapel_ruin*2', 'fields*2', 'diggings*2', 'wreck_line*2', 'dead_wood*3', 'cairns*3', 'travellers*2', 'toll'],
 };
 
 export const CAMPS: readonly CampDraft[] = [

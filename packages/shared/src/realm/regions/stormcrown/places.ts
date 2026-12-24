@@ -27,78 +27,97 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   iron_gate: {
     name: 'The Iron Gate', blurb: 'A mile of spikes, each with a wire on it. If your hair stands up, sit down.', levels: [42, 43], at: by('gate#1', 'se', 150, { want: 'flat', within: 50 }), r: 150, every: 32,
     packs: [{ who: ['stray_squall'], share: 5 }, { who: ['storm_crow', 'storm_crow'], share: 2 }, { who: ['summit_wolf', 'summit_wolf'], share: 1 }, { who: ['scree_walker'], share: 1 }],
+    grounds: ['posts*3', 'battle', 'tor'],
   },
   school: {
     name: 'The Lightning School', blurb: 'Four walls, forty desks, no roof. There was never any point in the roof.', levels: [42, 43], at: by('ruin#1', { want: 'flat', within: 60 }), r: 170, every: 38,
     packs: [{ who: ['spark', 'spark', 'spark'], share: 3 }, { who: ['spark', 'spark', 'spark', 'spark'], share: 2 }, { who: ['stray_squall'], share: 2 }, { who: ['prefect'], share: 1, levels: [43, 43] }],
+    grounds: ['waiting_rows*3', 'burnt_hamlet', 'wall_run'],
   },
   observatory: {
     name: 'The Fallen Observatory', blurb: 'It was built to look at the stars. The clouds kept getting in the way, and were noted as a nuisance.', levels: [42, 43], at: by('ruin#2', 'n', 50, { want: 'flat', within: 60 }), r: 165, every: 39,
     packs: [{ who: ['scree_walker'], share: 3 }, { who: ['cloud_moth', 'cloud_moth'], share: 3 }, { who: ['storm_crow', 'storm_crow'], share: 2 }, { who: ['crown_ram'], share: 1 }],
+    grounds: ['broch*2', 'chapel_ruin', 'wall_run', 'beacon'],
   },
   rod_ridge: {
     name: 'The Rod Line', blurb: 'A row of people on a ridge in the rain, holding up iron. They wave.', levels: [42, 43], at: by('rod_camp', 'ne', 165, { want: 'flat', within: 50 }), r: 160, every: 38,
     packs: [{ who: ['stray_squall', 'spark', 'spark'], share: 3 }, { who: ['stray_squall'], share: 3 }, { who: ['snow_yearling'], share: 2, levels: [43, 43] }, { who: ['crown_ram'], share: 1 }],
+    grounds: ['posts*3', 'cairns', 'beacon'],
   },
   cloud_camp: {
     name: 'The Foot of It', blurb: 'Where people stop, look up, and remember something at home.', levels: [42, 43], at: by('camp#1', { want: 'flat', within: 60 }), r: 170, every: 42,
     packs: [{ who: ['crown_ram', 'crown_ram'], share: 2 }, { who: ['summit_wolf', 'summit_wolf'], share: 3 }, { who: ['rain_thief'], share: 2, levels: [43, 43] }, { who: ['cloud_moth'], share: 1 }],
+    grounds: ['travellers*2', 'clan_camp', 'cairns'],
   },
   dry_camp: {
     name: 'The Dry Camp', blurb: 'Nets, jars, and a great many empty barrels. They wash the plates with sand, from habit.', levels: [43, 44], at: by('ruin#4', { want: 'flat', within: 70 }), r: 170, every: 37,
     packs: [{ who: ['rain_thief', 'cloud_netter'], share: 4 }, { who: ['rain_thief', 'rain_thief'], share: 3 }, { who: ['well_singer', 'rain_thief'], share: 2, levels: [44, 44] }],
+    grounds: ['robbers*2', 'wood_yard', 'clan_camp'],
   },
   widow_tarn: {
     name: 'Widow Tarn', blurb: 'Suds. A very long line, and something on it that is still dripping.', levels: [43, 44], at: by('landmark#2', 'nw', 100, { want: 'flat', within: 60 }), r: 160, every: 40,
     packs: [{ who: ['cloud_moth', 'cloud_moth'], share: 4 }, { who: ['snow_yearling'], share: 2 }, { who: ['gale_harpy'], share: 2 }, { who: ['unmilked'], share: 1, levels: [44, 44] }],
+    grounds: ['withies*3', 'boats', 'burnt_farm'],
   },
   drying_ground: {
     name: 'The Drying Ground', blurb: 'Pegs as long as an arm. Whatever hung here has been taken in, or has left.', levels: [43, 44], at: by('town', 'se', 190, { want: 'flat', within: 40 }), r: 160, every: 32,
     packs: [{ who: ['gale_harpy', 'gale_harpy'], share: 3 }, { who: ['cloud_moth', 'cloud_moth'], share: 2 }, { who: ['roc_chick', 'roc_chick'], share: 3 }, { who: ['fold_wall'], share: 1 }],
+    grounds: ['withies*4', 'clan_camp'],
   },
   hanging_floors: {
     name: 'The Hanging Floors', blurb: 'Ledge above ledge, and on each of them somebody has hung up weather, and labelled it.', levels: [44, 45], at: by('cloud_vault'), r: 165, every: 38,
     packs: [{ who: ['mutter', 'mutter'], share: 3 }, { who: ['mutter'], share: 2 }, { who: ['unmilked'], share: 3 }, { who: ['hail_ewe'], share: 2 }],
+    grounds: ['tor*3', 'diggings', 'withies'],
   },
   folds: {
     name: 'The Folds', blurb: 'Dry stone walls, in rings. Seventy years ago they stayed where they were put.', levels: [44, 45], at: by('landmark#4', { want: 'flat', within: 60 }), r: 165, every: 39,
     packs: [{ who: ['fold_wall'], share: 4 }, { who: ['fold_wall', 'fold_wall'], share: 1 }, { who: ['stray_squall', 'stray_squall'], share: 2 }, { who: ['hail_ewe'], share: 2 }],
+    grounds: ['sheepfold*5', 'wall_run*2'],
   },
   stone_choir: {
     name: 'The Stone Choir', blurb: 'They are always about to begin.', levels: [44, 45], at: by('ruin#3', 'w', 20, { want: 'flat', within: 50 }), r: 165, every: 42,
     packs: [{ who: ['choir_stone'], share: 3 }, { who: ['gale_harpy', 'gale_harpy'], share: 3 }, { who: ['fold_wall'], share: 2 }, { who: ['snow_yearling', 'snow_yearling'], share: 1 }],
+    grounds: ['stone_row*4', 'cairns'],
   },
   near_cloud: {
     name: 'The Near Cloud', blurb: 'Pasture. It gives a little under the foot. Mind where you tread, they are lying down.', levels: [44, 45], at: by('eyrie', 's', 230, { want: 'flat', within: 50 }), r: 150, every: 30,
     packs: [{ who: ['stray_squall', 'stray_squall'], share: 4 }, { who: ['unmilked'], share: 3 }, { who: ['snow_yearling', 'snow_yearling'], share: 2 }, { who: ['hail_ewe'], share: 1 }],
+    grounds: ['sheepfold*3', 'wall_run', 'clan_camp'],
   },
   long_drive: {
     name: 'The Long Drive', blurb: 'The way down, forty paces wide, worn into the rock by something that never touched it.', levels: [44, 45], at: by('waystone#1', 'se', 120, { want: 'flat', within: 20 }), r: 175, every: 42,
     packs: [{ who: ['unmilked'], share: 3 }, { who: ['rain_thief', 'cloud_netter'], share: 2 }, { who: ['hail_ewe', 'hail_ewe'], share: 2 }, { who: ['weather_drake'], share: 1, levels: [45, 45] }],
+    grounds: ['cairns*2', 'tor*2', 'posts', 'convoy'],
   },
   last_pitch: {
     name: 'The Last Pitch', blurb: 'Rope, a glove, a tin of biscuits, and a small flag, in case that was as far as one got.', levels: [44, 45], at: by('climbers_rest', 'sw', 165, { want: 'flat', within: 50 }), r: 155, every: 32,
     packs: [{ who: ['nearly_there', 'nearly_there'], share: 3 }, { who: ['summit_wolf', 'summit_wolf', 'summit_wolf'], share: 2 }, { who: ['roc_chick', 'roc_chick'], share: 2 }, { who: ['nearly_there'], share: 1 }],
+    grounds: ['travellers', 'cairns*2', 'paupers', 'tor'],
   },
   ledges: {
     name: 'Her Ledges', blurb: 'Ribs, bells, half a cart. She likes to eat with a view.', levels: [45, 46], at: by('founding#2', { want: 'flat', within: 70 }), r: 175, every: 36,
     packs: [{ who: ['roc_chick', 'roc_chick'], share: 3 }, { who: ['roc'], share: 3 }, { who: ['weather_drake'], share: 2 }],
+    grounds: ['bone_field*2', 'tor*2', 'den'],
   },
   overdue: {
     name: 'The Overdue', blurb: 'They should have been down in the valleys years ago. They know it. They are very tight.', levels: [45, 46], at: by('founding#1', 'se', 60, { want: 'flat', within: 25 }), r: 160, every: 40,
     packs: [{ who: ['unmilked', 'unmilked'], share: 3 }, { who: ['thunderhead'], share: 3 }, { who: ['hail_ewe', 'hail_ewe'], share: 2 }],
+    grounds: ['tor*3', 'cairns', 'windfall'],
   },
   hammerhead: {
     name: 'Hammerhead', blurb: 'The last shoulder before the valleys. From here one sees where it rained, and where it did not.', levels: [45, 46], at: by('landmark#3', 's', 80, { want: 'flat', within: 60 }), r: 170, every: 42,
     packs: [{ who: ['weather_drake'], share: 3 }, { who: ['mountain_giant'], share: 2 }, { who: ['rain_thief', 'cloud_netter', 'well_singer'], share: 2 }],
+    grounds: ['tor*2', 'beacon', 'battle*2', 'wall_run'],
   },
   crown: {
     name: 'The Top', blurb: 'The highest ground that one can walk to. There is a chair.', levels: [46, 47], at: by('founding#1', 'w', 125, { want: 'flat', within: 25 }), r: 155, every: 34,
     packs: [{ who: ['thunderhead'], share: 3 }, { who: ['mountain_giant'], share: 2 }, { who: ['unmilked', 'unmilked'], share: 2 }],
+    grounds: ['cairns', 'tor'],
   },
   anvil_ground: {
     name: 'The Ring and the Rope', blurb: 'A rope as thick as a leg goes straight up into a red cloud. It is humming.', levels: [46, 47], at: by('anvil_of_storms', { want: 'flat', within: 60 }), r: 160, every: 34,
     packs: [{ who: ['thunderhead'], share: 3 }, { who: ['thunderhead', 'spark', 'spark', 'spark'], share: 1 }, { who: ['unmilked', 'unmilked'], share: 3 }],
+    grounds: ['war_camp', 'foundry', 'tor', 'battle'],
   },
 };
 
@@ -108,6 +127,7 @@ export const WILD: RegionDraft['wild'] = {
     { who: ['roc_chick'], share: 1, levels: [43, 47] }, { who: ['unmilked'], share: 1, levels: [43, 47] },
   ],
   every: 62,
+  grounds: ['tor*7', 'cairns*6', 'wall_run*5', 'sheepfold*4', 'clan_camp*4', 'posts*3', 'broch*2', 'burnt_farm*2', 'battle*3', 'bone_field*2', 'travellers*2', 'beacon*2', 'toll'],
 };
 
 export const CAMPS: readonly CampDraft[] = [
