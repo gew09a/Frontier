@@ -18,9 +18,10 @@ import { angelStatue, banditTent, barricade, brokenTower, castleGate, castleTowe
 import { drownedNave, drownedSpire, facelessLord, shields, strawKing, thornArch, watchBeacon } from './vale/wonders.ts';
 import { archeryButt, barrels, cart, crates, flowerBed, hedge, lampPost, noticeBoard, signpost, trainingDummy, weaponRack } from './vale/street.ts';
 import { bunting, ivy, planter, rosette, shopSign, tavernTable, treeLights, treeRing, washing } from './vale/festive.ts';
+import { cropRow, stook, thornHall, thornHallIn } from './vale/hall.ts';
 import { galleryFrame, galleryVault, stairTower } from './vale/works.ts';
 import { mill, millRoom } from './vale/mill.ts';
-import { barnRoom, cottageRoom, innRoom } from './vale/rooms.ts';
+import { barnRoom, cottageRoom, cryptRoom, innRoom, lodgeRoom } from './vale/rooms.ts';
 import { armory, fountain, inn, mageTower, store } from './vale/town.ts';
 import { cityKit, type CityKitId } from './city/index.ts';
 import type { Harm } from './wreck.ts';
@@ -42,7 +43,7 @@ export interface KitEntry {
 
 /** Things only the client distinguishes: a watchtower held by the enemy is not the same tower. */
 export type KitId = StructureKind | 'fresh_grave' | /** On doors and walls, laid flat against them. */ 'boarded' | 'hand_mark' | 'shields' | 'drowned_nave' | /** Houses one can walk into, and what is in them (vale/rooms.ts). */ OpenKitId | 'ash_tower' | 'bush' | ScatterKind | DressKind | 'metro_wall' | 'metro_gate' | 'metro_tower' | 'metro_house' | 'metro_keep' | 'metro_guildhall' | 'metro_chapel' | CityKitId;
-export type OpenKitId = /** Hung up, never in anybody's way. */ 'bunting' | 'washing' | 'tree_lights' | 'shop_sign' | 'ivy' | 'planter' | 'rosette' | 'gallery_frame' | 'gallery_vault' | 'cottage_open' | 'cottage_room' | 'inn_open' | 'inn_room' | 'barn_open' | 'barn_room' | 'mill' | 'mill_room';
+export type OpenKitId = /** Hung up, never in anybody's way. */ 'bunting' | 'washing' | 'tree_lights' | 'shop_sign' | 'ivy' | 'planter' | 'rosette' | 'thorn_hall' | 'thorn_hall_in' | 'stook' | 'crop_row' | 'gallery_frame' | 'gallery_vault' | 'cottage_open' | 'cottage_room' | 'inn_open' | 'inn_room' | 'barn_open' | 'barn_room' | 'mill' | 'mill_room' | 'lodge_open' | 'lodge_room' | 'crypt_open' | 'crypt_room';
 /** What a Metropolis builds where a City would build something plainer. Same footprints. */
 const METRO: Readonly<Partial<Record<StructureKind, KitId>>> = { stone_wall: 'metro_wall', stone_gate: 'metro_gate', round_tower: 'metro_tower', townhouse: 'metro_house', keep: 'metro_keep', guildhall: 'metro_guildhall', chapel: 'metro_chapel' };
 
@@ -66,7 +67,8 @@ export const ASIDE = 1;
 const aside = (p: Prop): Prop => p.map((q) => part(xf(q.poly, { p: [ASIDE, 0, 0] }), q.paint));
 const OPEN_KIT: Readonly<Record<OpenKitId, KitEntry>> = {
   cottage_open: many(3, (v, d) => cottage(v, d, true), (v) => smoke(v === 1 ? -2.1 : 2.1, 5.6, -0.9)), cottage_room: many(3, (v, d) => aside(cottageRoom(v, d))), inn_open: one((v, d) => inn(v, d, true), smoke(4.6, 10.2, -2.05, 0.6, 0.3)), inn_room: one((v, d) => aside(innRoom(v, d))),
-  bunting: many(2, bunting), washing: many(2, washing), tree_lights: one(treeLights), shop_sign: many(4, shopSign), ivy: many(2, ivy), planter: many(3, planter), rosette: one(rosette), gallery_frame: many(3, galleryFrame), gallery_vault: one(galleryVault),
+  bunting: many(2, bunting), washing: many(2, washing), tree_lights: one(treeLights), shop_sign: many(4, shopSign), ivy: many(2, ivy), planter: many(3, planter), rosette: one(rosette), thorn_hall: one(thornHall), thorn_hall_in: one((v, d) => aside(thornHallIn(v, d))), stook: many(3, stook), crop_row: many(3, cropRow), gallery_frame: many(3, galleryFrame), gallery_vault: one(galleryVault),
+  lodge_open: one((v, d) => lodge(v, d, true), smoke(2.4, 6.7, -1.5, 0.6, 0.3)), lodge_room: one((v, d) => aside(lodgeRoom(v, d))), crypt_open: one((v, d) => crypt(v, d, true)), crypt_room: one((v, d) => aside(cryptRoom(v, d))),
   barn_open: one((v, d) => barn(v, d, true)), barn_room: one((v, d) => aside(barnRoom(v, d))), mill: one(mill), mill_room: one((v, d) => aside(millRoom(v, d))),
 };
 /** Undergrowth: hazel, dogwood in autumn, juniper, heather, and thorns that have seen better years. */

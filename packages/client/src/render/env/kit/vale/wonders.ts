@@ -81,7 +81,7 @@ export function drownedNave(_v: number, d: Detail): Prop {
   return d ? out.slice(0, 1) : out;
 }
 
-const PALE: Paint = { c: (f) => (f.g % 6 === 1 ? '#a9a18e' : f.g % 9 === 4 ? '#c4bca6' : '#b8af9a'), v: 0.06, top: 0.18, surf: 'stone' };
+const PALE: Paint = { c: (f) => (f.g % 6 === 1 ? '#c4bba4' : f.g % 9 === 4 ? '#ded6c0' : '#d2c9b2'), v: 0.06, top: 0.18, surf: 'stone' };
 /**
  * Lord Candle, or most of him. He ordered himself nine metres tall for the market square, and paid as far as the chin.
  * The masons put down their chisels in the middle of a word.

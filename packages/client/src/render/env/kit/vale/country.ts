@@ -1,6 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
 import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly } from '../../../materials/geo/index.ts';
-import { chimney, door, extrude, gableRoof, hollow, iron, plank, stone, timber, windowAt, type Detail } from '../carpentry.ts';
+import { chimney, door, extrude, gableRoof, hollow, iron, openDoor, plank, stone, timber, windowAt, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
 import { bony, straw, wheel } from './street.ts';
@@ -84,16 +84,16 @@ export function scarecrow(_v: number, d: Detail): Prop {
 }
 
 /** Jory's lodge: whole logs, a turf-heavy roof, antlers over the door. */
-export function lodge(_v: number, d: Detail): Prop {
-  const out: Prop = [part(block(7.7, 0.7, 5.7, { y0: -0.35 }), stone(0.6))], rows = d ? 4 : 9, n = d ? 5 : 9, logs: Poly[] = [], h = 2.75;
+export function lodge(_v: number, d: Detail, open = false): Prop {
+  const way = open && !d, out: Prop = [part(way ? hollow(7.7, 5.7, -0.35, 0.35, 0.5, [-0.9, 1.5, 1]) : block(7.7, 0.7, 5.7, { y0: -0.35 }), stone(0.6))], rows = d ? 4 : 9, n = d ? 5 : 9, logs: Poly[] = [], h = 2.75;
   for (let i = 0; i < rows; i++) {
     const y = 0.45 + ((i + 0.5) * h) / rows, r = (h / rows) * 0.54;
-    for (const s of [-1, 1]) logs.push(xf(lying(7.6, r, n), { p: [0, y, s * 2.45] }), xf(lying(5.9, r, n), { r: [0, Math.PI / 2, 0], p: [s * 3.45, y + (d ? 0 : h / rows / 2), 0] }));
+    for (const s of [-1, 1]) logs.push(...(way && s > 0 && y < 2.55 ? [xf(lying(2.15, r, n), { p: [-2.72, y, 2.45] }), xf(lying(3.95, r, n), { p: [1.82, y, 2.45] })] : [xf(lying(7.6, r, n), { p: [0, y, s * 2.45] })]), xf(lying(5.9, r, n), { r: [0, Math.PI / 2, 0], p: [s * 3.45, y + (d ? 0 : h / rows / 2), 0] }));
   }
-  out.push(part(join(...logs), log), part(xf(block(6.6, h + 0.2, 4.6, { y0: 0.3 }), {}), { c: '#241c17', surf: 'none' }));
+  out.push(part(join(...logs), log), part(way ? hollow(6.7, 4.7, 0.3, h + 0.5, 0.08, [-0.9, 1.5, 2.5]) : xf(block(6.6, h + 0.2, 4.6, { y0: 0.3 }), {}), { c: '#241c17', surf: 'none' }));
   out.push(...gableRoof({ len: 7.2, span: 5.2, eave: 3.15, rise: 2.35, kind: 'thatch', color: '#5a5a3c', over: 0.75, ends: 0.55 }, d));
   out.push(part(join(...[-1, 1].map((s) => xf(extrude([[-2.5, 3.1], [2.5, 3.1], [0, 5.35]], -0.12, 0.12), { p: [s * 3.4, 0, 0] }))), { c: '#4b3a2b', v: 0.05, surf: 'timber' }), ...chimney([2.4, 0, -1.5], 6.4, 1.05));
-  out.push(...(d ? [part(xf(block(1.3, 2.3, 0.2, { y0: 0.2 }), { p: [-0.9, 0.1, 2.82] }), { c: PAL.leatherDark, surf: 'timber' as const })] : door(1.25, 2.25, [-0.9, 0.38, 2.66])), ...windowAt(0.8, 0.7, [1.6, 1.85, d ? 2.86 : 2.7], 0, d, null));
+  out.push(...(d ? [part(xf(block(1.3, 2.3, 0.2, { y0: 0.2 }), { p: [-0.9, 0.1, 2.82] }), { c: PAL.leatherDark, surf: 'timber' as const })] : way ? openDoor(1.3, 2.4, [-0.9, 0.05, 2.7]) : door(1.25, 2.25, [-0.9, 0.38, 2.66])), ...windowAt(0.8, 0.7, [1.6, 1.85, d ? 2.86 : 2.7], 0, d, null));
   if (d) return out;
   // Antlers over the door, a bearskin drying on the wall.
   out.push(part(join(...[-1, 1].flatMap((s) => [tube([[-0.9, 3.05, 2.75], [-0.9 + s * 0.42, 3.3, 2.95], [-0.9 + s * 0.62, 3.85, 2.9]], [0.045, 0.036, 0.008], 6), tube([[-0.9 + s * 0.3, 3.22, 2.9], [-0.9 + s * 0.34, 3.62, 3.05]], [0.03, 0.006], 5), tube([[-0.9 + s * 0.48, 3.44, 2.94], [-0.9 + s * 0.82, 3.66, 3.02]], [0.026, 0.006], 5)]), xf(rock(mulberry32(2), 0.15, { detail: 1, cuts: 0, squash: [0.8, 1.2, 0.8] }), { p: [-0.9, 3.0, 2.78] })), bony));

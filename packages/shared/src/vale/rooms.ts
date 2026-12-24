@@ -40,7 +40,16 @@ const mill: Room = {
   walls: Array.from({ length: 12 }, (_, i) => i).filter((i) => i !== 0).map((i): Slab => { const a = (i / 12) * Math.PI * 2; return [Math.sin(a) * 2.18, Math.cos(a) * 2.18, 0.34, 0.34]; }).concat([[-0.75, 2.06, 0.26, 0.2], [0.75, 2.06, 0.26, 0.2]]),
   things: [[0, 0, 0.62, 0.62, 0.7], [-1.35, 0.55, 0.3, 0.3, 0.6], [1.2, -0.95, 0.4, 0.4, 0.6]],
 };
-const ROOMS: Partial<Record<StructureKind, readonly Room[]>> = { cottage: [cottage(0), cottage(1), cottage(2)], barn: [barn], inn: [inn], windmill: [mill] };
+/** The hall of Thornkeep: no roof, a door, and a gallery (decks.ts) whose side one cannot walk through. */
+const hall: Room = {
+  floor: [[-11.4, 11.4, -6.4, 6.4]], door: [3, 3], top: 40,
+  walls: [[0, -7, 12.4, 0.6], [-12, 0, 0.6, 7], [12, 0, 0.6, 7], [-5.3, 7, 6.8, 0.6], [8.3, 7, 3.8, 0.6], [-12, -7, 1.9, 1.9], [12, -7, 1.9, 1.9], [-12, 7, 1.9, 1.9], [12, 7, 1.9, 1.9]],
+  things: [[0.2, 0, 0.6, 0.9, 1], [3.4, 0, 2.2, 0.9, 1], [-2.4, 0, 0.9, 0.9, 1], [-4.1, 0, 0.5, 0.5, 2], [-4, -3.2, 0.5, 0.5, 6], [1.2, -3.2, 0.5, 0.5, 3], [6.4, -3.2, 0.5, 0.5, 5], [6.4, 2.6, 0.5, 0.5, 1.4], [9.6, 0.8, 1.6, 0.5, 0.9]],
+};
+const lodge: Room = { floor: [[-3.25, 3.25, -2.25, 2.25]], door: [-0.9, 1.5], walls: box(3.8, 2.75, 0, [-0.9, 1.5], 0.22), top: 4.4, things: [[0, 0, 0.48, 0.48, 0.85], [2.4, -1.86, 0.85, 0.4, 4], [-2.55, -1.35, 0.66, 0.92, 1.7], [3, 1.4, 0.26, 0.7, 1]] };
+/** What the doors in the barrows open on. */
+const crypt: Room = { floor: [[-2.05, 2.05, -2.65, 2.65]], door: [0, 1.8], walls: [...box(2.5, 3.1, 0, [0, 1.8], 0.22), [-1.36, 3.12, 0.3, 0.3], [1.36, 3.12, 0.3, 0.3]], top: 3.0, things: [[0.05, 0, 0.55, 1.12, 0.95]] };
+const ROOMS: Partial<Record<StructureKind, readonly Room[]>> = { cottage: [cottage(0), cottage(1), cottage(2)], barn: [barn], inn: [inn], windmill: [mill], keep: [hall], lodge: [lodge], crypt: [crypt] };
 
 /** The room in a house, if it has one. A house that was stretched has none: its walls would be somewhere else than its colliders. */
 export function roomOf(s: Structure): Room | null {

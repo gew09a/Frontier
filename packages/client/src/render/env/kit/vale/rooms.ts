@@ -147,3 +147,34 @@ export function barnRoom(_v: number, d: Detail): Prop {
   out.push(part(join(...[-1.6, -1.1, -0.6, 0.6].map((z, i) => join(tube([[X - 0.12, 0.8, z], [X - 0.12, 2.5, z]], [0.028, 0.026], 5), box(X - 0.14, 2.45, z, 0.05, 0.1, 0.34 + (i % 2) * 0.12)))), iron), ...lamp(0, 2.9, 0.34, d), ...lamp(0, 2.9, -3.2, d), ...pane(0, 5.6, Z - 0.02, Math.PI, 1.3, 1.3), ...keg(1.6, 0.49, -5.4), ...keg(0.9, 0.49, -5.5, 0.9));
   return out;
 }
+
+/** A trapper's one room: bunk, stove, and everything he ever caught looking at you. */
+export function lodgeRoom(_v: number, d: Detail): Prop {
+  const X = 3.3, Z = 2.3, H = 3.0, logs: Paint = { c: (f) => (f.g % 3 ? '#8a6a46' : '#775a3b'), v: 0.07, top: 0, fade: [0, 2, 0.75], glow: 0.26, surf: 'timber' }, out: Prop = [part(floor(-X, X, -Z, Z), boards), ...walls(X, -Z, Z, H, [-0.9, 1.4, 2.5], logs), ...roof(X, -Z, Z, H, 2.0, d, '#5f5238')];
+  out.push(...hearth(2.4, -1.86, 0, 1.6, 4.2, d));
+  if (d) return out;
+  const r = mulberry32(66);
+  out.push(...pane(1.6, 1.85, Z - 0.02, Math.PI), ...pane(-X + 0.02, 1.8, -0.2, Math.PI / 2));
+  const fur = (x: number, z: number, w: number, l: number, yaw: number, c: string): Prop => [part(xf(join(loft([{ y: 0, rx: w, rz: l }, { y: 0.04, rx: w * 0.94, rz: l * 0.95 }], { n: 11 }), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, q]) => xf(loft([{ y: 0, rx: 0.16, rz: 0.4 }, { y: 0.035, rx: 0.13, rz: 0.36 }], { n: 7 }), { p: [a! * w * 0.86, 0, q! * l * 0.72], r: [0, a! * q! * 0.8, 0] }))), { p: [x, 0.09, z], r: [0, yaw, 0] }), { c, v: 0.12, glow: 0.16, surf: 'cloth' })];
+  out.push(...fur(0.2, 0.5, 0.85, 1.15, 0.6, '#5b4432'), ...fur(-2.0, 0.9, 0.6, 0.85, -0.3, '#7d7468'));
+  out.push(part(join(box(-2.55, 0.07, -1.35, 1.3, 0.4, 1.8), box(-2.55, 1.5, -1.35, 1.3, 0.1, 1.8), box(-1.96, 0.07, -0.5, 0.1, 2.3, 0.1), box(-1.96, 0.07, -2.2, 0.1, 2.3, 0.1), round(0, 0, 0.5), stool(0.7, 0.5), stool(-0.72, -0.2), box(3.0, 0.07, 1.4, 0.5, 0.9, 1.4)), wood), part(join(at(block(1.2, 0.18, 1.6, { y0: 0, bev: 0.06 }), -2.55, 0.46, -1.35), at(block(1.2, 0.14, 1.5, { y0: 0, bev: 0.05 }), -2.55, 1.6, -1.35)), dye('#6d5138')));
+  // Heads on the wall, and pelts between them. The bear was the hard one.
+  const head = (x: number, y: number, k: number, c: string): Prop => [part(join(xf(rock(r, 0.3 * k, { detail: 1, cuts: 0, rough: 0.06, squash: [0.9, 1, 1.1] }), { p: [x, y, -Z + 0.34] }), xf(rock(r, 0.17 * k, { detail: 1, cuts: 0, squash: [0.9, 0.8, 1.3] }), { p: [x, y - 0.1 * k, -Z + 0.62] }), ...[-1, 1].map((s) => xf(rock(r, 0.1 * k, { detail: 0, cuts: 0 }), { p: [x + s * 0.2 * k, y + 0.24 * k, -Z + 0.3] }))), { c, v: 0.07, glow: 0.16, surf: 'none' }), part(at(loft([{ y: -0.05, r: 0.4 * k }, { y: 0.02, r: 0.36 * k }], { n: 9 }), x, y, -Z + 0.06), wood)];
+  out.push(...head(-0.1, 2.15, 1.25, '#4d3a2b'), ...head(-1.2, 2.3, 0.8, '#7d766c'), ...head(1.0, 2.35, 0.7, '#8a5a34'), part(join(tube([[-1.35, 2.5, -Z + 0.3], [-1.75, 2.8, -Z + 0.4], [-1.8, 3.1, -Z + 0.4]], [0.035, 0.028, 0.01], 5), tube([[-1.05, 2.5, -Z + 0.3], [-0.65, 2.8, -Z + 0.4], [-0.6, 3.1, -Z + 0.4]], [0.035, 0.028, 0.01], 5)), { c: '#cdbf9c', glow: 0.14, surf: 'bone' }));
+  out.push(part(join(...[0, 1, 2].map((i) => xf(loft([{ y: -0.03, r: 0.24 }, { y: 0.03, r: 0.24 }], { n: 12, capTop: false, capBot: false, arc: [0.3, 5.9], thick: 0.03 }), { r: [Math.PI / 2, 0, i], p: [-X + 0.1 + 0.0, 1.5, 0.9 + i * 0.42] }))), iron), part(join(...[0, 1, 2, 3].map((i) => xf(rock(r, 0.1, { detail: 0, cuts: 0, squash: [0.6, 1.8, 0.6] }), { p: [-0.8 + i * 0.42, 2.7, 0.5] }))), { c: '#8a5a3c', v: 0.1, glow: 0.14 }), ...candle(0.1, 0.87, 0.1, d), ...lamp(1.2, 2.75, 0.9, d), part(join(mug(-0.2, 0.87, 0.12), mug(0.26, 0.87, -0.2)), { c: '#8d6a48', v: 0.1, glow: 0.14 }));
+  return out;
+}
+/** Inside a barrow door: one stone bed in the middle, and the others in the walls, two deep. Somebody has been reading out names. */
+export function cryptRoom(_v: number, d: Detail): Prop {
+  const X = 2.1, Z = 2.7, H = 2.95, S: Paint = { c: (f) => (f.g % 5 === 1 ? '#7d8078' : '#6b6e68'), v: 0.06, top: 0, fade: [0, 2.4, 0.62], glow: 0.14, surf: 'brick' }, slab: Paint = { c: '#8d8f84', v: 0.06, top: 0.16, glow: 0.1, surf: 'stone' }, dark: Paint = { c: '#1d2022', v: 0, top: 0, surf: 'none' }, bone: Paint = { c: (f) => (f.g % 4 ? '#c9c0a4' : '#a99f84'), v: 0.08, top: 0.12, glow: 0.12, surf: 'bone' };
+  const out: Prop = [part(quad([-X, 0.06, Z], [X, 0.06, Z], [X, 0.06, -Z], [-X, 0.06, -Z]), { c: '#5d605a', v: 0.05, top: 0, glow: 0.1, surf: 'brick' }), part(join(wall([-X, -Z], [X, -Z], H), wall([-X, Z], [-X, -Z], H), wall([X, -Z], [X, Z], H), wall([X, Z], [-X, Z], H, [X - 0.85, X + 0.85, 2.65]), quad([-X, H, -Z], [X, H, -Z], [X, H, Z], [-X, H, Z])), S)];
+  out.push(part(join(box(0, 0, 0, 1.15, 0.2, 2.3), box(0, 0.2, 0, 0.95, 0.6, 2.05), at(block(1.1, 0.16, 2.2, { y0: 0, bev: 0.03 }), 0.22, 0.8, -0.1, 0.14)), slab));
+  if (d) return out;
+  const r = mulberry32(404), skulls: Poly[] = [], long: Poly[] = [];
+  for (const s of [-1, 1]) for (const y of [0.55, 1.55]) for (const z of [-1.55, 0.35]) { out.push(part(xf(quad([-0.82, 0, 0], [0.82, 0, 0], [0.82, 0.72, 0], [-0.82, 0.72, 0]), { p: [s * (X - 0.01), y, z], r: [0, -s * Math.PI / 2, 0] }), dark), part(at(block(1.8, 0.09, 0.3), s * (X - 0.08), y - 0.02, z, -s * Math.PI / 2), slab)); if (r() < 0.25) continue; skulls.push(xf(rock(r, 0.13, { detail: 1, cuts: 0, squash: [0.85, 1, 1.05] }), { p: [s * (X - 0.14), y + 0.16, z - 0.55] })); for (let i = 0; i < 4; i++) long.push(tube([[s * (X - 0.12), y + 0.07 + (i % 2) * 0.05, z - 0.3 + i * 0.14], [s * (X - 0.14), y + 0.09, z + 0.12 + i * 0.12]], [0.03, 0.026], 5)); }
+  out.push(part(join(...skulls, ...long, ...[0, 1, 2].map((i) => xf(rock(r, 0.12, { detail: 1, cuts: 0 }), { p: [1.4 - i * 0.3, 0.16, -2.3 + i * 0.12] }))), bone));
+  const wax: Poly[] = [], fl: Poly[] = []; for (const [x, z, y] of [[-0.62, 0.95, 0.06], [-0.72, 1.12, 0.06], [0.66, 1.05, 0.06], [-1.5, -2.35, 0.06], [-1.32, -2.2, 0.06], [1.75, 2.2, 0.06], [-0.24, -0.75, 0.96], [-0.1, -0.84, 0.96]] as const) { const h = 0.12 + r() * 0.2; wax.push(at(loft([{ y: 0, r: 0.055 }, { y: h, r: 0.04 }], { n: 6 }), x, y, z)); fl.push(at(loft([{ y: h, r: 0.012 }, { y: h + 0.06, r: 0.03 }, { y: h + 0.17, r: 0.002 }], { n: 4 }), x, y, z)); }
+  out.push(part(join(...wax), { c: '#c8c3ab', glow: 0.16, surf: 'none' }), part(join(...fl), { c: '#a8d8b0', glow: 1, v: 0, surf: 'none' }), part(at(block(0.62, 0.05, 0.44), 0.3, 0.99, 0.35, 0.3), { c: '#5e3f32', v: 0.05, glow: 0.1 }), part(join(at(block(0.27, 0.03, 0.4), 0.16, 1.03, 0.31, 0.3), at(block(0.27, 0.03, 0.4), 0.44, 1.03, 0.39, 0.3)), { c: '#cfc6a6', v: 0.03, glow: 0.2, surf: 'none' }));
+  out.push(part(join(...Array.from({ length: 6 }, (_, i) => tube([[-1.9 + i * 0.7, H, -2.4 + r() * 3], [-1.9 + i * 0.7 + (r() - 0.5) * 0.3, H - 0.5 - r() * 0.5, -2.3 + r() * 3]], [0.04, 0.006], 4))), { c: '#4a4036', surf: 'bark' }));
+  return out;
+}

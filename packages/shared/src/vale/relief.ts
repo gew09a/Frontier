@@ -146,7 +146,10 @@ function rawHeight(x: number, z: number): number {
   let sum = 0, weight = 0, most = 0; const yards = padsOf();
   for (let i = 0; i < yards.length; i++) { const p = yards[i]!, dx = x - p.x, dz = z - p.z, far = p.r + SOFT; if (dx > far || dx < -far || dz > far || dz < -far) continue; const w = 1 - smooth(p.r, far, Math.sqrt(dx * dx + dz * dz)); sum += p.y * w; weight += w; most = Math.max(most, w); }
   if (weight > 0) h = mix(h, sum / weight, most * smooth(-0.4, 2.2, way));
-  if (x > 180 && z < -120) for (const b of BARROWS) { const d = barrowReach(b, x, z); if (d < 1.3) h += 2.6 * (1 - smooth(0.3, 1.3, d)); }
+  if (x > 180 && z < -120) for (const b of BARROWS) { const d = barrowReach(b, x, z); if (d > 1.3) continue;
+    // The mound stops at the walls of the door that leads into it: in there one walks on the level.
+    const s = Math.sin(b.turn), c = Math.cos(b.turn), dx = x - b.x - s * (b.long - 2), dz = z - b.z - c * (b.long - 2), beside = Math.max(Math.abs(dx * c - dz * s) - 4.4, Math.abs(dx * s + dz * c) - 5.2);
+    h += 2.6 * (1 - smooth(0.3, 1.3, d)) * smooth(0, 2.4, beside); }
   return h;
 }
 /** The floor of the quarry. */

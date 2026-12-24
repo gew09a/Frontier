@@ -139,7 +139,11 @@ dice(196);
   // King's Knoll: they build him every harvest and burn him on the last night. This year nobody wants to be the one with the torch.
   const k = at(-85, 209); k('straw_king', 0, 0, facing(-85, 209, -100, 150)); some('bench', [[-10, -4.6, 1.15], [-7.6, -8.4, 0.75], [-2.6, -10.8, 0.25], [3.4, -10.4, -0.3]].map(([x, z, y]) => [x!, z!, y!] as const), -85, 209);
   k('market', 9.4, -6.6, facing(9.4, -6.6, 0, 0)); k('barrels', 6.6, -9.4); k('barrels', 11.8, -3.4); k('cart', -12.4, 2.6, 0.5); k('haystack', -8, 7.4); k('haystack', -5, 9.4, 0, 1.2); k('haystack', 7.6, 6.6, 0, 0.9); k('lamp_post', -5.4, -6.4); k('lamp_post', 6, -4.6); k('f_ribbons', -13.4, -2.4); k('f_ribbons', 11.4, 1.6);
-  clear([-152, 186, 15], [-112, 178, 17], [-98, 124, 12], [-85, 207, 15]);
+  // The chestnut in the yard, and tables for the harvest supper. They were laid in good time, and then the harvest was not finished.
+  plant('chestnut', -141.6, 196, 0.86); f('tree_ring', 10.4, 10); f('tavern_table', 4.4, 11.6, 0.5); f('tavern_table', 12.4, 15.4, -0.3); f('tavern_table', 15.6, 7.4, 1.3); f('lamp_post', 6.4, 5.4); f('barrels', 2.4, 15); f('horse_line', -19.6, 1.6, 0); f('bench', -5.8, 9, 0.75);
+  // Where the lane comes into the farm: a wall on either hand, two poplars, and a board that says whose it is.
+  along('low_wall', [[-131, 171], [-134.6, 176.6], [-141.6, 181]], [], 0, 0); plant('poplar', -130.4, 168.4, 0.9); plant('poplar', -139, 158.6, 0.95); put('signpost', -134, 162.4);
+  clear([-152, 186, 15], [-141.6, 196, 10], [-112, 178, 17], [-98, 124, 12], [-85, 207, 15]);
 }
 
 // ── Cobb's Orchard: a cottage, a press, and five husbands ───────────────────────
@@ -232,6 +236,8 @@ dice(763);
   along('low_wall', [[142, 20], [143, 34], [153, 35]], [2]); along('fence', [[150, 73], [146, 92]], [2]);
   // The square is where the work is: a stall, nets that need mending, a boat that needs more than that, and the bell for whoever is out too long.
   h('market', -6.4, -4.2, facing(-6.4, -4.2, 0, -2)); h('bench', 7.6, 1.4, EAST); h('bench', -6.6, 3.4, 1.4); h('net_rack', 1.8, 12.8, 0.5); h('log_pile', -10.4, 14.8, 0.4); h('f_bell', 11.4, 1.4, EAST); h('barrels', 11, -4.2); h('crates', -12.6, -0.6); h('garden', -17.5, 1.5, 0.1); h('lamp_post', -6.8, -7.2);
+  // Supper on the square, whatever came out of the water; and above the path a row of cottages with their backs to the wood.
+  h('tavern_table', -2.4, 6.6, 0.5); h('tavern_table', 3.2, 9.4, -0.6); put('cottage', 160.6, 96.4, facing(160.6, 96.4, 178, 92)); put('garden', 155, 104, 0.4); put('lamp_post', 169.6, 93.6); along('low_wall', [[166, 90.6], [168.6, 97.6], [167.4, 107]], [2], 0, 0); put('boat', 200, 98, 2.3); put('net_rack', 176, 107.6, 0.3); put('net_rack', 180.4, 109.4, 0.5); put('crates', 192.6, 95.4); put('bench', 189.4, 98.4, 1.3); plant('willow', 158.6, 82, 0.86);
   // Old Stillmere stood where the water is now. The tower was the tallest thing in it, and still is.
   put('drowned_spire', 224, 20, 0.38, 1.25); put('boat', 197.5, 71, 0.4);
   clear([172, 68, 24], [170, 42, 14], [174, 22, 14], [184, 100, 14], [153, 28, 9]);
@@ -310,7 +316,7 @@ dice(1039);
   for (const [x, z] of [[-1.5, -4], [7, 14.5], [-12, 8], [12, -20], [0, -40], [-9, 34]] as const) q('rubble', x, z, rng() * 6);
   q('crates', -9, -14.5); q('barrels', 17, 2.5); q('crates', 1.5, 50); q('barrels', -21, -30); q('host_crane', -12, 26, 0.6);
   // The first gallery: carts that were left where the lights went out, and the lights.
-  some('ore_cart', [[-263.4, 15.4, -1.05], [-280.6, 9.4, 0.5], [-286.6, 2.6, 0.1]]); some('rubble', [[-287.4, -1.6, 1, 1.3], [-279, 18.8, 0.4]]); some('candle_cluster', [[-260.8, 21.2], [-268, 10.6], [-273.6, 15.2], [-279.6, 10.2], [-288.6, 9.6], [-287.4, 18.6], [-281.6, 19], [-285.4, 2.6], [-290.4, 16.4]]); some('crates', [[-280.4, 5.8]]); some('f_ore', [[-291.2, 9.4, 0.4]]); some('burrow_hut', [[-282.4, 6.4, 0.6, 0.8]]);
+  some('ore_cart', [[-263.4, 15.4, -1.05], [-280.6, 9.4, 0.5], [-286.6, 2.6, 0.1]]); some('rubble', [[-287.4, -1.6, 1, 1.3], [-279, 18.8, 0.4]]); some('candle_cluster', [[-260.8, 21.2], [-268, 10.6], [-273.6, 15.2], [-279.6, 10.2], [-288.6, 9.6], [-287.4, 18.6], [-281.6, 19], [-285.4, 2.6], [-290.4, 16.4]]); some('crates', [[-278.8, 7.4]]); some('f_ore', [[-291.2, 9.4, 0.4]]); some('burrow_hut', [[-282.4, 6.4, 0.6, 0.8]]);
   // Where the watch keeps an eye on it, at the top of the ramp.
   const c = at(-176, 56); c('tent', -4, 8.5, 2.6); c('campfire', -1, 5.2); c('barricade', -8.5, -10.4, 1.25); c('crates', -8.4, 5); c('signpost', 5.4, 8.6);
   // Miners' row. Lamps in four windows out of nine.
@@ -319,7 +325,7 @@ dice(1039);
   // The stone yard: what goes up by crane comes down in somebody's wall.
   put('crane', -190, 66, 0.9, 1.7); put('crane', -187, 24, 2.2, 1.6); put('worksite', -178, 79, 2.4); put('warehouse', -166, 94, facing(-166, 94, -176, 84)); some('rubble', [[-184, 74, 1, 1.2], [-188, 32], [-172, 71, 2], [-196, 78, 0, 1.3]]); some('ore_cart', [[-183, 63.6, 2], [-181, 43, 1.2]]); some('crates', [[-172, 85], [-160, 87]]); some('low_wall', [[-184, 86, 0.8], [-181, 89.4, 0.8]]); put('f_winch', -186, 40, 1.2); put('scaffold', -170, 38, 0.4); some('statue', [[-174, 90, 0.6, 0.8]]);
   // Lord Candle ordered himself nine metres tall and paid as far as the chin. Miners leave a light at his feet; it is cheaper than a chapel.
-  const l = at(-153, 101); l('faceless_lord', 0, 0, facing(-153, 101, -124, 74), 1.1); some('candle_cluster', [[3.4, -3.6], [1.2, -4.9], [5.2, -1.6], [2.6, -5.8]], -153, 101); some('rubble', [[-5.4, 1.2, 1, 1.3], [-4.6, -4.2, 2], [3.4, 5.4, 0.4, 1.2]], -153, 101); l('low_wall', -6.6, 6.2, 0.5); l('low_wall', -2.6, 7.4, 0.2); l('ore_cart', 7.6, 2.6, 0.7); l('crane', 9.8, 8.4, 0.6, 1.3); l('bench', 7.6, -5.4, -2.4);
+  const l = at(-153, 101); l('faceless_lord', 0, 0, facing(-153, 101, -124, 74), 1.35); some('candle_cluster', [[3.4, -3.6], [1.2, -4.9], [5.2, -1.6], [2.6, -5.8]], -153, 101); some('rubble', [[-7, 1.4, 1, 1.3], [-4.6, -4.2, 2], [3.4, 5.4, 0.4, 1.2]], -153, 101); l('low_wall', -6.6, 6.2, 0.5); l('low_wall', -2.6, 7.4, 0.2); l('ore_cart', 7.6, 2.6, 0.7); l('crane', 9.8, 8.4, 0.6, 1.3); l('bench', 7.6, -5.4, -2.4);
   clear([-174, 60, 13], [-178, 80, 12], [-148, 72, 13], [-186, 34, 9], [-150, 97, 13], [-139, 92, 11], [-130, 86, 7]);
 }
 
@@ -399,7 +405,7 @@ dice(1504);
   camp(-21, 6, 3, 2.9); camp(18, 8, 3, 4.6); camp(-19, -22, 2, 3.4, 6.2); camp(21, -9, 1, 1.5, 6);
   for (const [x, z, y] of [[-6.6, 31, 0.2], [7.6, 31.6, -0.3], [-4, -8, 0.7], [15, -4, -0.8]] as const) b('barricade', x, z, y);
   for (const [x, z] of [[2, -13.5], [15.5, -27], [-30, 10], [27, 5]] as const) b('loot_pile', x, z, rng() * 6);
-  b('crates', -14, 12.6); b('barrels', 12.5, 12); b('cart', -11, 20.5, 1.1); b('banner', 3.6, -12.8); b('banner', 12.8, -12); b('f_dice', -17, 3); b('weapon_rack', 8, 3, 0.3); b('stables', -6, 6.6, EAST + 0.3); b('gibbet', 7.4, 38.6);
+  b('crates', -14, 12.6); b('barrels', 12.5, 12); b('cart', -11, 20.5, 1.1); b('banner', 3.6, -12.8); b('banner', 12.8, -12); b('f_dice', -17, 3); b('weapon_rack', 8, 3, 0.3); b('stables', -7.4, 8.4, 0.25); b('gibbet', 7.4, 38.6);
   // The poachers do not sleep where the others can hear them.
   const o = at(43, -187); o('campfire', 0, 0); o('bandit_tent', -6, 4, facing(-6, 4, 0, 0)); o('bandit_tent', 7.6, 3, facing(7.6, 3, 0, 0)); o('bandit_tent', -6, -5, facing(-6, -5, 0, 0)); o('pelt_rack', -10, 0, 1.6); o('pelt_rack', 5, 9, -2.6); o('f_snare', -11, 9); o('bone_pile', 9, 11); o('log_pile', -9.6, 7, 0.2);
   clear([98, -172, 27], [43, -187, 11], [96, -138, 8]);
@@ -448,11 +454,13 @@ dice(2148);
   enclosure(KEEP.x, KEEP.z, KEEP.outline, 'castle_wall', 'castle_gate', [[gx, gz, 0.02]], 'castle_tower', [0, 1, 3, 5, 7, 8], [[2, 1], [2, 2], [6, 1], [8, 2]]);
   k('throne_ruin', 0, -19, SOUTH); k('statue', -7.5, -15, 0.4); k('statue', 7.5, -15, -0.4); k('ember_brazier', -4.2, -13.5); k('ember_brazier', 4.2, -13.5);
   // What one sees from Larkwell: a keep with its roof gone, a tower that is taller than it was meant to be, and a gap where the third stood.
-  k('keep', -20.5, -7, 0.1, 2); k('abbey_tower', 21.4, -13, -0.2, 2.5); k('broken_tower', 26, 12, 1.2, 1.35);
+  k('keep', -20.4, -7.4, 0.06); k('abbey_tower', 21.4, -13, -0.2, 2.5); k('broken_tower', 26, 12, 1.2, 1.35);
   row('ruin_wall', KEEP.x - 14, KEEP.z + 3, KEEP.x - 6, KEEP.z + 3); row('ruin_wall', KEEP.x + 6, KEEP.z + 3, KEEP.x + 14, KEEP.z + 3, [0]); along('ruin_wall', [[-12, -27], [12, -28]], [2], KEEP.x, KEEP.z); k('stables', -20, 18, EAST); k('well', 9, 17);
   for (const [x, z] of [[-2, -4], [10, 1], [12, 24], [-8, 27], [16, 5], [2, 8]] as const) k('rubble', x, z, rng() * 6);
   for (const [x, z] of [[-33.6, 12], [9, -30], [-15, -26], [4, -30], [-12, 28], [19, 26], [-6, 14]] as const) k('thorn_wall', x, z, rng() * 6);
   for (const [x, z] of [[-10, 45], [13, 46], [-24, 43], [27, 41], [34, 34], [-34, 36]] as const) k('thorn_wall', x, z, rng() * 6);
+  // Before the gate: what is left of the last people who came with a plan.
+  k('host_engine_burnt', 31, 47.6, 0.5); k('bone_pile', 4.4, 49.6); k('bone_pile', -12.4, 46.6); k('banner', -5.4, 53.4); k('crow_tree', 19, 50.4); k('rubble', -7.4, 41.4, 1, 1.2); k('rubble', 8.6, 40.6, 2, 1.1); k('gibbet', -13.4, 55.6, 0.8); k('cart', 15.6, 56, 1.1);
   // The lower ward: where the road turns, people lived who thought that the walls were for them.
   put('ruin_house', 12, -186, -1.2, 1.2); put('ruin_house', 16, -204, -1.9, 1.15); put('ruin_house', -40, -190, 1.1, 1.2); put('ruin_house', -46, -176, 1.6, 1.1); along('castle_wall', [[-2, -174], [8, -172]], []); along('castle_wall', [[-34, -164], [-46, -162]], [1]); put('castle_tower', -29, -163.4, 0, 0.9); put('rubble', 4, -180); put('rubble', -36, -182); put('crow_tree', 8, -212); put('crow_tree', -52, -196); some('thorn_wall', [[20, -194], [-54, -188], [2, -166]]); put('gibbet', -14, -166); put('cart', -36, -174, 2);
   // The thorns came up on both sides of the road in one night and met over it. Since then it is a gate, and one goes in under it.

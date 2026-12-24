@@ -20,8 +20,13 @@ function stair(u: number, v: number): number | null {
 }
 /** Straight out over the water, with a sill at the landward end. */
 const planks = (half: number, from: number, to: number, top: number) => (u: number, v: number): number | null => (Math.abs(u) > half || v < from - 1 || v > to ? null : top - Math.max(0, from + 0.5 - v) * 0.8);
+/** The lord's gallery in the hall of Thornkeep, four metres up, and the stair along the west wall. */
+const gallery = (u: number, v: number): number | null => {
+  if (u > -11.5 && u < -3.3 && v > 2.4 && v < 6.5) return 4;
+  return u > -11.4 && u < -9.45 && v > -4.3 && v <= 2.4 ? Math.max(0, Math.min(4, ((v + 4.2) / 6.6) * 4)) : null;
+};
 const DECKS: Readonly<Partial<Record<StructureKind, { reach: number; at(u: number, v: number): number | null }>>> = {
-  stair_tower: { reach: 6.6, at: stair }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) },
+  stair_tower: { reach: 6.6, at: stair }, keep: { reach: 14, at: gallery }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) },
 };
 export interface Deck { x: number; z: number; reach: number; /** Height over its own base at a point of the map, null beside it. */ over(x: number, z: number): number | null }
 let decks: Deck[] | null = null;

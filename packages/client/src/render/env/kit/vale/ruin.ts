@@ -1,6 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
 import { block, card, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
-import { crownTeeth, extrude, iron, merlons, plank, stone, timber, type Detail } from '../carpentry.ts';
+import { crownTeeth, extrude, iron, merlons, plank, stone, timber, type Detail, hollow } from '../carpentry.ts';
 import { vine } from '../curve.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
@@ -84,11 +84,13 @@ export function lootPile(v: number, d: Detail): Prop {
 // ── The Barrowfield ─────────────────────────────────────────────────────────────
 
 /** A house for the dead, half in its mound. The door stands open a hand's breadth, and there is light in the gap. */
-export function crypt(_v: number, d: Detail): Prop {
+export function crypt(_v: number, d: Detail, open = false): Prop {
   const n = d ? 6 : 12, S = stone(4, '#6d6b64', '#504e4a'), out: Prop = [];
-  out.push(part(join(block(5.0, 3.4, 6.2, { y0: -0.4, tx: 0.97, tz: 0.98 }), xf(block(5.3, 0.5, 6.7, { y0: -0.35 }), {})), S), part(xf(extrude([[-2.75, 3.0], [2.75, 3.0], [2.75, 3.3], [0, 4.75], [-2.75, 3.3]], -3.35, 3.35), { r: [0, Math.PI / 2, 0] }), { ...S, c: (f) => (f.ny > 0.4 ? '#56584a' : '#6d6b64') }));
-  out.push(part(join(...[-1, 1].flatMap((s) => [1.05, 2.15].map((x) => xf(loft([{ y: 0.1, r: 0.33 }, { y: 0.3, r: 0.26 }, { y: 2.6, r: 0.22 }, { y: 2.8, r: 0.32 }, { y: 2.98, r: 0.34 }], { n }), { p: [s * x, 0, 3.12] }))), ...[0, 1].map((i) => xf(block(4.6 - i * 0.5, 0.18, 0.7 - i * 0.24, { y0: 0 }), { p: [0, i * 0.17, 3.45] }))), { ...S, surf: 'stone' }));
-  out.push(part(xf(block(1.5, 2.45, 0.16, { y0: 0.2 }), { p: [0, 0, 3.02] }), { c: '#7fb08a', glow: 0.75, v: 0.05, surf: 'none' }), part(join(xf(block(0.72, 2.45, 0.14, { y0: 0.2 }), { p: [-0.38, 0, 3.12] }), xf(block(0.72, 2.45, 0.14, { y0: 0.2 }), { p: [0.52, 0, 3.24], r: [0, -0.32, 0.02] })), { ...iron, c: '#3d4340' }));
+  out.push(part(open && !d ? join(hollow(5.0, 6.2, -0.4, 3.0, 0.38, [0, 1.8, 2.7]), hollow(5.3, 6.7, -0.35, 0.15, 0.5, [0, 1.8, 1])) : join(block(5.0, 3.4, 6.2, { y0: -0.4, tx: 0.97, tz: 0.98 }), xf(block(5.3, 0.5, 6.7, { y0: -0.35 }), {})), S), part(xf(extrude([[-2.75, 3.0], [2.75, 3.0], [2.75, 3.3], [0, 4.75], [-2.75, 3.3]], -3.35, 3.35), { r: [0, Math.PI / 2, 0] }), { ...S, c: (f) => (f.ny > 0.4 ? '#56584a' : '#6d6b64') }));
+  out.push(part(join(...[-1, 1].flatMap((s) => (open ? [1.36, 2.24] : [1.05, 2.15]).map((x) => xf(loft([{ y: 0.1, r: 0.33 }, { y: 0.3, r: 0.26 }, { y: 2.6, r: 0.22 }, { y: 2.8, r: 0.32 }, { y: 2.98, r: 0.34 }], { n }), { p: [s * x, 0, 3.12] }))), ...(open ? [] : [0, 1].map((i) => xf(block(4.6 - i * 0.5, 0.18, 0.7 - i * 0.24, { y0: 0 }), { p: [0, i * 0.17, 3.45] })))), { ...S, surf: 'stone' }));
+  // One leaf stands against the wall, the other has come off and lies where it fell.
+  if (open && !d) out.push(part(join(xf(block(0.86, 2.5, 0.12, { y0: 0.05 }), { p: [-1.16, 0, 3.56], r: [0, -1.25, 0.03] }), xf(block(0.86, 2.4, 0.12, { y0: 0 }), { p: [1.9, 0.12, 5.6], r: [Math.PI / 2 - 0.03, 0.4, 0] })), { ...iron, c: '#4a504c' }));
+  else out.push(part(xf(block(1.5, 2.45, 0.16, { y0: 0.2 }), { p: [0, 0, 3.02] }), { c: '#7fb08a', glow: 0.75, v: 0.05, surf: 'none' }), part(join(xf(block(0.72, 2.45, 0.14, { y0: 0.2 }), { p: [-0.38, 0, 3.12] }), xf(block(0.72, 2.45, 0.14, { y0: 0.2 }), { p: [0.52, 0, 3.24], r: [0, -0.32, 0.02] })), { ...iron, c: '#3d4340' }));
   out.push(part(join(xf(block(0.7, 0.86, 0.12), { p: [0, 3.72, 3.36] })), { c: '#3c3b39', surf: 'none' }), part(xf(rock(mulberry32(8), 0.24, { detail: 1, cuts: 1, squash: [0.85, 1, 0.7] }), { p: [0, 3.78, 3.42] }), bony));
   if (d) return out;
   const r = mulberry32(31);
