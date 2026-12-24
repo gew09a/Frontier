@@ -154,7 +154,7 @@ export function fill(o: Site): void {
     // What a place is known for is meant to be seen: the wood stands back from it.
     if (name in HEARTS) for (const q of best) if (!THIN.has(q.kind)) o.clearings.push({ x: cm(q.x), z: cm(q.z), r: hundredth(q.r + (g.open ?? OPEN_M)) });
     if (g.spot && area) { const p = at(...g.spot); o.hearts.push({ area, x: cm(p.x), z: cm(p.z), yaw: hundredth(p.yaw) }); room.add({ x: p.x, z: p.z, r: 1.6 }); o.clearings.push({ x: cm(p.x), z: cm(p.z), r: 3 }); }
-    if (!onRoad) for (const [x, z, r] of g.worn ?? []) { const p = at(x, z); if (dry(p.x, p.z)) tread(p.x, p.z, r); }
+    for (const [x, z, r] of g.worn ?? []) { if (onRoad && Math.abs(z) < 5) continue; const p = at(x, z); if (dry(p.x, p.z)) tread(p.x, p.z, r); }
     for (const [kind, x, z, s] of g.trees?.(rng) ?? []) { const p = at(x, z); plant(kind, p.x, p.z, s, rng, 0.5); }
     // Whoever lives off the place now is found in the yard, not behind the hill.
     const packs = area ? places.get(area)!.row.packs : [], luck = packs.reduce((n, k) => n + k.share, 0);

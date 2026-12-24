@@ -20,9 +20,9 @@ import type { Clearing, Place, RegionPlan } from './plan.ts';
  */
 
 /** One more whenever plan.ts, hubs.ts, camps.ts or ground.ts put things elsewhere than before. */
-const PLAN_VERSION = 18;
+const PLAN_VERSION = 19;
 /** The same for grow.ts, grounds.ts, remains.ts and homestead.ts: it only counts where an author has said what the ground is made of. */
-const GROUNDS_VERSION = 20;
+const GROUNDS_VERSION = 21;
 
 export interface BakedPlan {
   region: RegionId; key: string;

@@ -68,7 +68,7 @@ export function tidy(list: readonly Structure[], o: Tidying): Structure[] {
   list.forEach((s, i) => { if (o.stays(s)) add(plateOf(s)); else order.push(i); });
   const ranks = new Map(order.map((i) => [i, rank(list[i]!)])); order.sort((a, b) => ranks.get(b)! - ranks.get(a)! || a - b);
   for (const i of order) {
-    let s = list[i]!, p = plateOf(s), ok = false; const from = s, row = ROWS.test(s.kind), most = isHouse(s.kind) ? HOUSE_FAR_M : row ? 1.2 : FAR_M;
+    let s = list[i]!, p = plateOf(s), ok = false; const from = s, row = ROWS.test(s.kind), most = isHouse(s.kind) ? HOUSE_FAR_M : row ? 1.2 : s.kind === 'field' ? 9 : FAR_M;
     for (let t = 0; t < 12; t++) {
       const w = inWay(p) ?? inside(p); if (!w) { ok = true; break; }
       const by = Math.min(w.deep + 0.04, 1.6); s = { ...s, x: s.x + w.x * by, z: s.z + w.z * by }; p = plateOf(s);

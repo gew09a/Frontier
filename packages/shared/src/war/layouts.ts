@@ -155,7 +155,7 @@ export function holdLayout(place: HoldPlace, owner: 'host' | 'free', strength: n
   return out;
 }
 /** What nobody has nailed down in a hold: it steps out of the road and out of what it was thrown against (sense/tidy.ts). Walls, towers, gates and halls stay. */
-const LOOSE = /^(felled|haystack|log_pile|crates|barrels|host_(pots|dump|wagon|rack|tent|stakes|pavilion|scaffold|slag|crane|cage|kiln|barracks|forge)|bone_pile|gravestone|cart|rubble|ore_cart|pelt_rack|fish_rack|weapon_rack|barricade|scaffold|burnt_house)$/;
+const LOOSE = /^(felled|haystack|log_pile|crates|barrels|host_(pots|dump|wagon|rack|tent|stakes|pavilion|scaffold|slag|crane|cage|kiln|barracks|forge|pit)|bone_pile|gravestone|cart|rubble|ore_cart|pelt_rack|fish_rack|weapon_rack|barricade|scaffold|burnt_house)$/;
 function orderly(s: Sheet): Structure[] {
   const feet = [...s.spawns, ...s.things, ...s.prisoners, ...s.hands];
   return tidy(s.p.out, { others: [], road: contRoadDistance, stays: (q) => !LOOSE.test(q.kind), room: (q) => depthAt(q.x, q.z) < 0.4 && !feet.some((f) => Math.abs(f.x - q.x) < 9 && Math.abs(f.z - q.z) < 9 && covers(q, f.x, f.z, 0.6)) && !s.p.lanes.some((l) => beyondBox(l, q.x, q.z) < 0.4) });
