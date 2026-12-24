@@ -76,14 +76,14 @@ const PAINT = /* glsl */`
   vec2 w1 = vec2( p.x * 0.55 + uTime * 0.16, p.y * 2.1 - uTime * 0.10 ), w2 = vec2( p.x * 0.9 - uTime * 0.12, p.y * 3.3 + uTime * 0.18 );
   // The Lark runs: long streaks that go down it, faster where it is steep.
   bool runs = vFlow.z > 0.0;
-  if ( runs ) { float pace = 0.55 + 9.0 * vFlow.z; w1 = vec2( vFlow.x * 0.62 - uTime * pace, vFlow.y * 2.2 ); w2 = vec2( vFlow.x * 1.1 - uTime * pace * 1.5, vFlow.y * 3.7 + 4.0 ); }
+  if ( runs ) { float pace = 0.55 + 9.0 * vFlow.z; w1 = vec2( vFlow.x * 0.95 - uTime * pace, vFlow.y * 2.2 ); w2 = vec2( vFlow.x * 2.1 - uTime * pace * 1.6, vFlow.y * 3.7 + 4.0 ); }
   float ripple = wave( w1 ) * 0.6 + wave( w2 ) * 0.4, gust = wave( p * 0.07 + uTime * 0.03 );
-  float crest = smoothstep( 0.60, 0.74, ripple ) * ( runs ? 0.9 : smoothstep( 0.35, 0.7, gust ) ) * close;
+  float crest = smoothstep( 0.60, 0.74, ripple ) * ( runs ? 0.7 : smoothstep( 0.35, 0.7, gust ) ) * close;
   col = mix( col, uSkyTint * 0.62, crest * 0.34 );
   // The sky lies on it the flatter one looks.
   vec3 toEye = normalize( vViewPosition );
   float graze = 1.0 - clamp( dot( toEye, normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ), 0.0, 1.0 );
-  float sky = smoothstep( 0.45, 0.95, graze + ( ripple - 0.5 ) * 0.16 ) * 0.8;
+  float sky = smoothstep( 0.45, 0.95, graze + ( ripple - 0.5 ) * 0.16 ) * ( runs ? 0.8 - 3.0 * min( vFlow.z, 0.12 ) : 0.8 );
   col = mix( col, uSkyTint, sky * 0.86 );
   // Foam: how far it is to dry land, in metres, not how deep it is; on a flat shore an ankle's depth would be a white sheet.
   float lap = 0.5 + 0.5 * sin( uTime * 0.8 + p.x * 0.21 + p.y * 0.17 ), shore = 9.0, foam = 0.0;
@@ -97,7 +97,7 @@ const PAINT = /* glsl */`
     foam = max( lip, second );
   }
   // White over the stones wherever it drops.
-  if ( runs ) foam = max( foam, smoothstep( 0.70 - 3.2 * vFlow.z, 0.82 - 2.0 * vFlow.z, ripple ) * smoothstep( 0.03, 0.10, vFlow.z ) );
+  if ( runs ) foam = max( foam, 0.8 * smoothstep( 0.72 - 1.1 * vFlow.z, 0.84 - 0.8 * vFlow.z, ripple ) * smoothstep( 0.04, 0.12, vFlow.z ) );
   col = mix( col, vec3( 0.50, 0.53, 0.50 ), foam * 0.6 );
   diffuseColor.rgb = col;
   // An ankle deep one sees the bottom, and hardly any sky.

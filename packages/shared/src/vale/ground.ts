@@ -32,6 +32,9 @@ function farmAt(x: number, z: number): number {
 /** Height at which the low country ends and the upland begins. In the far north nothing but firs would grow in a hollow either. */
 const TREELINE = [14.5, 21] as const;
 
+/** Sand and gravel lie where the Lark reaches in spring; the banks above that are bank. */
+function lark(x: number, z: number, wobble: number): number { const { d, y } = brookAt(x, z); return d > 7.5 ? 0 : (1 - smooth(3.6, 6.4, d + wobble * 0.08)) * (1 - smooth(0.7, 1.7, valeHeight(x, z) - y)); }
+
 export function valeGround(x: number, z: number): ValeGround {
   const wobble = Math.sin(x * 0.07 + 1.3) * 5 + Math.sin(z * 0.061 - x * 0.023) * 6;
   const within = (id: AreaId, soft: number) => { const { r } = AREAS[id]; return 1 - smooth(r - soft, r + soft * 0.5, areaReach(id, x, z) * r + wobble); };
@@ -53,6 +56,6 @@ export function valeGround(x: number, z: number): ValeGround {
     forest: free * (1 - high) * wood,
     pine: free * high * (1 - moor),
     heath: free * high * moor,
-    shore: Math.max(1 - smooth(1.02, 1.32, lakeAt(x, z)), 1 - smooth(3.6, 6.4, brookAt(x, z).d + wobble * 0.08)),
+    shore: Math.max(1 - smooth(1.02, 1.32, lakeAt(x, z)), lark(x, z, wobble)),
   };
 }

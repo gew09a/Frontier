@@ -1,4 +1,4 @@
-import { brookAt, GALLERY, LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, plotAt, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
+import { BRIDGES, BROOK, brookAt, GALLERY, LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, plotAt, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
 import { signOf } from '../kit/signs.ts';
 import type { KitId } from '../kit/structures.ts';
 import { RIPE, SHARE, SHARES, STUBBLE, type ValeCover } from './land.ts';
@@ -34,10 +34,20 @@ export const DRESSING: readonly Dressing[] = [
   ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0], [-18.82, -3.9, -E, 0], [-18.82, 3.9, -E, 1], [-15.98, 3.9, E, 0], [28.6, 12.6, 0, 1]].slice(0, 8) as [number, number, number, number][]),
   // The first gallery of the Candlepit, and what it leads to.
   ...tunnel(), ...track([[-256.6, 21], [-247, 27.6], [-236, 35.6], [-218, 41.6]]), ...track([[-236, 35.6], [-238, 22], [-240.6, 6], [-243, -9]]), { kind: 'gallery_vault', x: GALLERY.chamber.x, z: GALLERY.chamber.z, yaw: 0, s: 1 },
+  ...alongTheLark(),
   { kind: 'tree_lights', x: -141.6, z: 196, yaw: 1, s: 0.9 },
   // Beside the drowned spire, where its church is.
   { kind: 'drowned_nave', x: 224, z: 20, yaw: 0.38, s: 1.25, look: 0 },
 ];
+/** Stones in the water and at its edge, reeds where it is slow, a trunk that came down with it: in hands of three, never in a row, and none under a bridge. */
+function alongTheLark(): Dressing[] {
+  const r = mulberry32(5150), out: Dressing[] = [];
+  for (let i = 4; i < BROOK.length - 3; i += 3 + Math.floor(r() * 5)) {
+    const p = BROOK[i]!, q = BROOK[i + 1]!, l = Math.hypot(q.x - p.x, q.z - p.z) || 1, slow = (p.y - q.y) / l < 0.035, side = r() < 0.5 ? -1 : 1; if (BRIDGES.some((b) => Math.hypot(b.x - p.x, b.z - p.z) < 6.5)) continue;
+    for (let k = 0, n = 1 + Math.floor(r() * 3); k < n; k++) { const roll = r(), a = side * (roll < 0.3 ? r() * 1.4 : 1.9 + r() * 1.3), on = (r() - 0.5) * 3; out.push({ kind: roll < 0.3 ? 'mossstones' : roll < 0.62 ? (slow ? 'papyrus' : 'stones') : roll < 0.92 ? 'stones' : 'driftwood', x: p.x - ((q.z - p.z) / l) * a + ((q.x - p.x) / l) * on, z: p.z + ((q.x - p.x) / l) * a + ((q.z - p.z) / l) * on, yaw: r() * 6.283, s: 0.6 + r() * 0.7, look: Math.floor(r() * 97) }); }
+  }
+  return out;
+}
 /** A frame every three paces, from daylight to the chamber, and down the drift as far as it goes. */
 function tunnel(): Dressing[] {
   const out: Dressing[] = [], { way, chamber: c, drift } = GALLERY;

@@ -172,12 +172,12 @@ export function* landSteps(): Steps<ValeCover> {
   const c = new THREE.Color(), rgba = new Uint8Array(COLS * ROWS * 4), coverA = new Uint8Array(COLS * ROWS * 4), coverB = new Uint8Array(COLS * ROWS * 4), coverC = new Uint8Array(COLS * ROWS * 4);
   for (let r = 0; r < ROWS; r++) {
     for (let q = 0; q < COLS; q++) {
-      const x = B.minX + q * VALE_CELL, z = B.minZ + r * VALE_CELL, i = (r * COLS + q) * 4, o = (r * COLS + q) * N, s = (k: number) => share[o + k]!, y = data[r * COLS + q]!, p = plotAt(x, z), holds = 1 - smoothstep(0.75, 1.05, valeSlope(x, z));
+      const x = B.minX + q * VALE_CELL, z = B.minZ + r * VALE_CELL, i = (r * COLS + q) * 4, o = (r * COLS + q) * N, s = (k: number) => share[o + k]!, y = data[r * COLS + q]!, p = plotAt(x, z), holds = brookAt(x, z).d < 3 ? 0 : 1 - smoothstep(0.75, 1.05, valeSlope(x, z));
       tone(x, z, c);
       c.convertLinearToSRGB();
       rgba[i] = c.r * 255; rgba[i + 1] = c.g * 255; rgba[i + 2] = c.b * 255;
       const drift = 0.3 + 0.9 * smoothstep(0.36, 0.62, fbm(x * 0.12 + 5, z * 0.12)), wheat = s(FARM) > 0.35 && p.id < RIPE ? smoothstep(1.2, 3.2, p.edge) * smoothstep(0.35, 0.6, s(FARM)) : 0;
-      rgba[i + 3] = 255 * holds * Math.min(1, drift * (1 - 0.12 * s(FOREST)) * (1 - 0.62 * s(PINE)) * (1 - 0.8 * s(WEB)) * (1 - s(STONE)) * (1 - 0.85 * smoothstep(0.45, 0.9, s(SHORE))) * (1 - 0.35 * s(GRAVE)) * (1 - 0.85 * s(BLIGHT)) * (1 - wheat * 0.9)) * (y < WATER_Y + 0.12 || brookAt(x, z).d < 3 ? 0 : 1);
+      rgba[i + 3] = 255 * holds * Math.min(1, drift * (1 - 0.12 * s(FOREST)) * (1 - 0.62 * s(PINE)) * (1 - 0.8 * s(WEB)) * (1 - s(STONE)) * (1 - 0.85 * smoothstep(0.45, 0.9, s(SHORE))) * (1 - 0.35 * s(GRAVE)) * (1 - 0.85 * s(BLIGHT)) * (1 - wheat * 0.9)) * (y < WATER_Y + 0.12 ? 0 : 1);
       coverA[i] = 255 * wheat; coverA[i + 1] = 255 * s(FOREST) * holds; coverA[i + 2] = 255 * s(WEB); coverA[i + 3] = 255 * s(SHORE);
       coverB[i] = 255 * s(GRAVE); coverB[i + 1] = 255 * s(BLIGHT); coverB[i + 2] = 255 * s(STONE);
       coverC[i] = 255 * s(PINE) * holds; coverC[i + 1] = 255 * s(HEATH) * holds; coverC[i + 2] = 255 * shade[r * COLS + q]!;

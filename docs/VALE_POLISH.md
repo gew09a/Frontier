@@ -65,7 +65,7 @@ Rebuilt from the ground: all fifteen places that had less than 7. Pictures on `h
 
 **The whole zone:** (1) banks, slopes and cliffs are painted from the side the triangle really faces, so nothing is drawn out into hair any more; (2) every rebuilt camp has something in its middle that one walks up to; (3) what lies about lies in drifts of one kind, twenty paces across, with bare stretches between, there are a third as many stacked rocks, and two of a kind side by side no longer look the same; (4) the Webwood's floor is needles and dead leaves; (5) black ground where coal was made, trodden ground before every counter.
 
-**Next:** the way in for those whose first sight is a 6 (Highfold, the Tithe Post, the Paymaster's Camp, Candlepit, the Lookout), the yard of Northwatch, the big yard of Goldmeadow, the first bend to Thornkeep, ash on the Old North Road; the Lark, a brook with three bridges from the burnt village to Stillmere (branch land-lark, to be looked at).
+**Next:** the way in for those whose first sight is a 6 (Highfold, the Tithe Post, the Paymaster's Camp, Candlepit, the Lookout), the yard of Northwatch, the big yard of Goldmeadow, the first bend to Thornkeep, ash on the Old North Road. Done since: the Lark, a brook from the rock above the burnt village past the town to Stillmere, with a bridge of stone and two of planks (pictures b1b.jpg, b2.jpg, b3.jpg).
 
 ## Round one of the harsh look (2026-12-24, 02:00)
 
