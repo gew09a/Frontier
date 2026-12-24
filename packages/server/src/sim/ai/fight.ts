@@ -8,6 +8,7 @@ import { continueCast, tryAbility } from './abilities.ts';
 import { losesNerve, noticed } from './nerve.ts';
 import { currentFoe } from './senses.ts';
 import { steerToward } from './steering.ts';
+import { roundabout } from './wayRound.ts';
 import { stopMoving, type AiState, type AiStateId } from './types.ts';
 
 /** Distances beyond this make an enemy a ranged fighter. */
@@ -151,7 +152,10 @@ export const chaseState: AiState = {
     workUp(zone, e, foe, reached);
     if (reached) return 'attack';
     const { ai } = e;
-    if (isRanged(e)) walkTo(zone, e, foe.move.x, foe.move.z, 1);
+    const corner = roundabout(zone, e, foe);
+    // Straight to the corner: that way has been looked at already, and it may be a narrow one.
+    if (corner) { const cx = corner.x - e.move.x, cz = corner.z - e.move.z, n = Math.hypot(cx, cz) || 1; ai.side = 0; ai.wishX = cx / n; ai.wishZ = cz / n; ai.wishPace = 1; }
+    else if (isRanged(e)) walkTo(zone, e, foe.move.x, foe.move.z, 1);
     else {
       // Far away run straight at the target; pick a place on the ring only when it matters.
       const ring = e.def.preferredRange;
