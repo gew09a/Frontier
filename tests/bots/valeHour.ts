@@ -1,9 +1,12 @@
+import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
+  ABILITIES, AREAS, BRIARVALE, CONTINENT, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
-import type { EnemyEntity, NpcEntity } from '../../packages/server/src/sim/entities.ts';
+import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
+import { recalcStats, setLevel } from '../../packages/server/src/sim/combat/progression.ts';
+import { beforeStone } from '../../packages/server/src/world/aldermark/ways.ts';
 import { castOf, extrasOf, runningPieces } from '../../packages/server/src/world/vale/pieces.ts';
 import { ramOf } from '../../packages/server/src/world/realm/pieces/tuesday.ts';
 import { makeReady } from '../../packages/server/src/dev/ready.ts';
@@ -12,7 +15,7 @@ import { changePurse } from '../../packages/server/src/world/purse.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { freeHold } from '../../packages/server/src/world/war/war.ts';
 import { isThereFor, talesAt } from '../../packages/server/src/world/vale/tales.ts';
-import { taughtTo } from '../../packages/server/src/world/talents.ts';
+import { refreshBuild, taughtTo } from '../../packages/server/src/world/talents.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { PLAY, type Skill } from './rotations.ts';
 
@@ -20,6 +23,7 @@ import { PLAY, type Skill } from './rotations.ts';
  * The first hour in Briarvale, played through by somebody who walks, reads, fights, loots, rests and learns
  * in real time, and does whatever errand is nearest. Prints what each minute was spent on, what was new in
  * it, and where nothing was. Run: npx tsx tests/bots/valeHour.ts [class] [minutes] [--gaps] [--deaths] [--seed=1]
+ * An evening that goes on elsewhere: --save=<file> writes down what he is at the end, and --land=hollowdown --as=<file> gets off the coach with it.
  * Only one place: --at=206,-158 --level=6 --done=barrows,north sets him down there, dressed for his level, with those quests behind him
  */
 const WORDS_A_SECOND = 4.5, /** Finding the button, closing the window. */ CLICK_MS = 1200, /** Looking up where to go next. */ THINK_MS = 1800;
@@ -43,7 +47,9 @@ const dist = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.z - b.z);
 // ── The way ─────────────────────────────────────────────────────────────────────
 
 /** Where the hour is played: the vale from its first minute, or a country of the continent from the level at which one comes to it. */
-export interface Country { zone: ZoneDef; start: 'briarvale' | 'continent'; bounds: Bounds; cell: number; road(x: number, z: number): number; /** Who has got here. */ level: number; from?: Spot; /** Quests behind him already. */ done?: readonly TaleId[] }
+export interface Country { zone: ZoneDef; start: 'briarvale' | 'continent'; bounds: Bounds; cell: number; road(x: number, z: number): number; /** Who has got here. */ level: number; from?: Spot; /** Quests behind him already. */ done?: readonly TaleId[]; /** Somebody who has played an evening somewhere else, just as he was at the end of it. */ as?: Saved }
+/** What one takes along from one country into the next. */
+export interface Saved { level: number; xp: number; tales: PlayerEntity['tales']; inv: PlayerEntity['inv']; skills: PlayerEntity['skills']; finds: PlayerEntity['finds'] }
 const VALE: Country = { zone: BRIARVALE, start: 'briarvale', bounds: VALE_BOUNDS, cell: 1.6, road: valeRoadDistance, level: 1 };
 export function countryOf(id: RegionId, level: number): Country {
   // Without it everything stands on the stand-in land of the tests, in other places than in the game.
@@ -129,11 +135,12 @@ type Step = Generator<What, void, void>;
 const itemlessPrice = GOODS.potion!.price;
 const words = (t: string): number => t.split(/\s+/).length;
 
-export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: string) => void = () => {}, land: Country = VALE): Hour {
+export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: string) => void = () => {}, land: Country = VALE, atTheEnd?: (o: Saved) => void): Hour {
   const a: Arena = createArena(land.zone, seed, { start: land.start }), s: SimPlayer = a.join(classId), { p } = s, zone = a.zone, ways = new Ways(zone.collision, land);
   // Getting ready sends one off to one's country; from there to the person with whom it begins.
   if (land.level > 1) { makeReady(a.world, p, land.level); a.run(5000); }
   if (land.done) p.tales = { active: [], done: [...land.done] };
+  if (land.as) { const o = land.as; setLevel(zone, p, o.level); Object.assign(p, { tales: o.tales, inv: o.inv, skills: o.skills, finds: o.finds }); p.self.xp = o.xp; refreshBuild(p); recalcStats(p); }
   if (land.from) { teleportPlayer(zone, p, land.from.x, land.from.z); a.run(3000); }
   const began = a.now;
   const now = (): number => a.now - began;
@@ -551,6 +558,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   if (tracking) log(`track ${track.join(' ')}`);
   void lastWalk; void PLAYER_SPEED; void ENEMIES;
   out.coins = p.inv.coins;
+  atTheEnd?.({ level: p.level, xp: p.self.xp, tales: p.tales, inv: p.inv, skills: p.skills, finds: p.finds });
   return out;
 }
 
@@ -563,9 +571,9 @@ export function gaps(h: Hour, minutes: number, over = 3): { from: number; to: nu
 }
 
 function main(): void {
-  const [cls = 'warrior', mins = '60'] = process.argv.slice(2).filter((x) => !x.startsWith('--')), quiet = process.argv.includes('--gaps'), given = (k: string): string | undefined => process.argv.find((x) => x.startsWith(`--${k}=`))?.slice(k.length + 3), seed = Number(given('seed') ?? 1), minutes = Number(mins), land = given('land') ? countryOf(given('land') as RegionId, Number(given('level') ?? 8)) : given('at') ? { ...VALE, level: Number(given('level') ?? 6), from: { x: Number(given('at')!.split(',')[0]), z: Number(given('at')!.split(',')[1]) }, done: (given('done') ?? '').split(',').filter(Boolean).map((x) => `tale:${x}` as TaleId) } : VALE;
+  const [cls = 'warrior', mins = '60'] = process.argv.slice(2).filter((x) => !x.startsWith('--')), quiet = process.argv.includes('--gaps'), given = (k: string): string | undefined => process.argv.find((x) => x.startsWith(`--${k}=`))?.slice(k.length + 3), seed = Number(given('seed') ?? 1), minutes = Number(mins), as = given('as') ? (JSON.parse(readFileSync(given('as')!, 'utf8')) as Saved) : undefined, land = given('land') ? { ...countryOf(given('land') as RegionId, as?.level ?? Number(given('level') ?? 8)), ...(as ? { as, from: beforeStone(siteById('briarvale_gate')!) } : {}) } : given('at') ? { ...VALE, level: Number(given('level') ?? 6), from: { x: Number(given('at')!.split(',')[0]), z: Number(given('at')!.split(',')[1]) }, done: (given('done') ?? '').split(',').filter(Boolean).map((x) => `tale:${x}` as TaleId) } : VALE;
   for (const c of cls === 'all' ? (['warrior', 'mage', 'ranger'] as const) : [cls as ClassId]) {
-    const h = playHour(c, minutes, seed, quiet ? undefined : (t) => console.log(t), land);
+    const h = playHour(c, minutes, seed, quiet ? undefined : (t) => console.log(t), land, given('save') ? (o) => writeFileSync(given('save')!, JSON.stringify(o)) : undefined);
     console.log(`\n${c}: level ${h.levels.at(-1)!.level} after ${minutes} min, ${h.deaths} deaths, ${h.kills} kills, ${h.done.length} quests, ${h.coins} coins; xp ${Object.entries(h.xp).map(([k, v]) => `${k} ${v}`).join(', ')}`);
     console.log(`levels: ${h.levels.map((l) => `${l.level} at ${clock(l.at)}`).join('  ')}`);
     console.log(`more than 3 min without news: ${gaps(h, minutes).map((g) => `${clock(g.from)}-${clock(g.to)} after ${g.before}`).join('; ') || 'none'}`);
