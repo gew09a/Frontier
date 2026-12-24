@@ -29,7 +29,7 @@ export function hen(russet: boolean, peck: boolean): Prop {
 
 /** `fly`: wings out and beating; else folded, standing. */
 export function bird(kind: 'pigeon' | 'crow' | 'gull' | 'sparrow' | 'jay', fly: boolean): Prop {
-  const c = { pigeon: '#8b97a1', crow: '#26232e', gull: '#ece8dc', sparrow: '#b08a5c', jay: '#c79a86' }[kind], wing = { pigeon: '#6d7884', crow: '#1c1a24', gull: '#b9bcc0', sparrow: '#7a5638', jay: '#4f86c0' }[kind], k = kind === 'pigeon' ? 1 : kind === 'sparrow' ? 0.72 : kind === 'jay' ? 1.05 : 1.35;
+  const c = { pigeon: '#8b97a1', crow: '#26232e', gull: '#ece8dc', sparrow: '#d2b083', jay: '#c79a86' }[kind], wing = { pigeon: '#6d7884', crow: '#1c1a24', gull: '#b9bcc0', sparrow: '#7a5638', jay: '#4f86c0' }[kind], k = kind === 'pigeon' ? 1 : kind === 'sparrow' ? 0.72 : kind === 'jay' ? 1.05 : 1.35;
   const out: Prop = [
     part(join(egg(0.13, 0.06, 0.062, 0.12, 0, fly ? 0 : -0.35), egg(fly ? 0.15 : 0.215, 0.04, 0.042, 0.045, fly ? 0.13 : 0.085), xf(block(0.07, 0.014, 0.12, { tx: 1.5 }), { p: [0, fly ? 0.13 : 0.08, -0.15], r: [fly ? 0 : -0.3, 0, 0] })), { c, v: 0.06, top: 0.16 }),
     part(xf(loft([{ y: 0, r: 0.016 }, { y: 0.06, r: 0.002 }], { n: 4 }), { r: [1.6, 0, 0], p: [0, fly ? 0.145 : 0.21, fly ? 0.165 : 0.12] }), { c: kind === 'crow' ? '#4a4350' : '#e0a03c' }),
@@ -48,7 +48,7 @@ function legs(run: boolean, x: number, front: number, back: number, hip: number,
 }
 
 export function rabbit(run: boolean): Prop {
-  const c = '#a3835c';
+  const c = '#cbb086';
   return [
     part(join(egg(0.13, 0.075, 0.09, 0.15, -0.02, run ? 0.1 : -0.25), egg(run ? 0.2 : 0.24, 0.055, 0.055, 0.07, 0.13), ...[-1, 1].map((s) => xf(loft([{ y: 0, r: 0.012 }, { y: 0.08, rx: 0.024, rz: 0.012 }, { y: 0.17, r: 0.004 }], { n: 4 }), { p: [s * 0.025, run ? 0.23 : 0.28, 0.1], r: [run ? -1.1 : -0.25, 0, -s * 0.15] }))), { c, v: 0.07, top: 0.14 }),
     part(xf(rock(mulberry32(5), 0.04, { detail: 0, cuts: 0 }), { p: [0, 0.14, -0.17] }), { c: '#f0e6d2' }),
@@ -57,7 +57,7 @@ export function rabbit(run: boolean): Prop {
 }
 
 export function deer(run: boolean, stag: boolean): Prop {
-  const c = '#7c563a', head: V3 = run ? [0, 1.42, 0.86] : [0, 1.52, 0.72];
+  const c = '#a06f46', head: V3 = run ? [0, 1.42, 0.86] : [0, 1.52, 0.72];
   const out: Prop = [
     part(join(egg(0.88, 0.19, 0.22, 0.5, 0), tube([[0, 0.96, 0.38], [0, 1.22, 0.56], head], [0.15, 0.09, 0.075], 6), xf(loft([{ y: 0, r: 0.075 }, { y: 0.13, r: 0.06 }, { y: 0.26, r: 0.03 }], { n: 6 }), { p: head, r: [1.85, 0, 0] }), ...[-1, 1].map((s) => xf(loft([{ y: 0, r: 0.012 }, { y: 0.08, rx: 0.04, rz: 0.015 }, { y: 0.18, r: 0.004 }], { n: 4 }), { p: [s * 0.05, head[1] + 0.04, head[2] - 0.03], r: [-0.2, 0, -s * 1.0] }))), { c: (f) => (f.ny < -0.45 ? '#dcc7a0' : c), v: 0.06, top: 0.14 }),
     part(egg(0.96, 0.045, 0.09, 0.05, -0.5), { c: '#f2e8d2' }), ...legs(run, 0.12, 0.34, -0.34, 0.78, 0.036, '#5f4230'),
@@ -91,7 +91,7 @@ export function butterfly(c: string): Prop {
 
 /** Sits like a stone with eyes; `leap`: stretched out, legs behind. */
 export function frog(leap: boolean): Prop {
-  const c = '#7f9a4e', pale = '#cfd3a0';
+  const c = '#93bd42', pale = '#e2e6b0';
   return [
     part(join(xf(egg(0, 0.075, 0.055, 0.1), { p: [0, leap ? 0.09 : 0.07, 0], r: [leap ? -0.35 : -0.5, 0, 0] })), { c: (f) => (f.ny < -0.3 ? pale : c), v: 0.08, top: 0.2 }),
     part(join(...[-1, 1].map((s) => egg(0, 0.022, 0.024, 0.024)).map((e, i) => xf(e, { p: [i ? 0.04 : -0.04, leap ? 0.155 : 0.145, 0.06] }))), { c: '#e6b83c', glow: 0.15 }),
@@ -102,7 +102,7 @@ export function frog(leap: boolean): Prop {
 
 /** Tail as long as the rest of it. `eat`: up on its haunches with something in its paws. */
 export function squirrel(run: boolean, eat = false): Prop {
-  const c = '#b0602c', up = eat ? 0.1 : 0;
+  const c = '#cf6a28', up = eat ? 0.1 : 0;
   return [
     part(join(xf(egg(0, 0.05, 0.06, 0.1), { p: [0, 0.09 + up * 0.5, -0.01], r: [eat ? -1.0 : run ? 0.05 : -0.35, 0, 0] }), egg(run ? 0.13 : 0.17 + up, 0.038, 0.038, 0.05, run ? 0.12 : 0.07), ...[-1, 1].map((s) => xf(block(0.018, 0.045, 0.012, { tx: 0.3, y0: 0 }), { p: [s * 0.022, (run ? 0.155 : 0.195) + up, run ? 0.1 : 0.055] }))), { c: (f) => (f.nz > 0.5 && f.y < 0.2 + up ? '#f0dcc0' : c), v: 0.07 }),
     part(run ? tube([[0, 0.1, -0.08], [0, 0.13, -0.2], [0, 0.12, -0.34]], [0.03, 0.055, 0.015], 5) : tube([[0, 0.05, -0.1], [0, 0.14, -0.17], [0, 0.27, -0.13], [0, 0.32, -0.2]], [0.03, 0.055, 0.05, 0.012], 5), { c: '#c9743a', v: 0.09 }),
