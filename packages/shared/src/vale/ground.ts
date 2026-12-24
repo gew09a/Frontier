@@ -1,4 +1,5 @@
 import { brookAt } from './brook.ts';
+import { troddenAt } from './dress.ts';
 import { valeHeight } from './relief.ts';
 import { AREAS, VALE_BOUNDS, areaReach, galleryDistance, keepDistance, lakeAt, quarryDistance, smooth, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
@@ -51,7 +52,7 @@ export function valeGround(x: number, z: number): ValeGround {
   const wood = Math.max(deep, 1 - smooth(0.66, 0.84, d)) * smooth(4, 15, town + wobble * 0.5) * (1 - 0.92 * sunny), moor = Math.max(smooth(0.40, 0.60, d) * (1 - rim), 0.9 * bare);
   return {
     town: 1 - smooth(-5, 1, town),
-    road: 1 - smooth(-0.6, 1.4, way),
+    road: Math.max(1 - smooth(-0.6, 1.4, way), troddenAt(x, z)),
     farm, web, stone, grave, blight,
     forest: free * (1 - high) * wood,
     pine: free * high * (1 - moor),

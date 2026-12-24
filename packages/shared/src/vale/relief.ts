@@ -2,6 +2,7 @@ import { createHeightfield } from '../heightfield.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { BROOK_DEEP, brookAt } from './brook.ts';
 import { VALE_STRUCTURES } from './built.ts';
+import { stonesUp } from './dress.ts';
 import { valeDecks } from './decks.ts';
 import { AREAS, BARROWS, QUARRY, VALE_BOUNDS, VALE_CELL, WATER_Y, barrowReach, galleryDistance, keepDistance, lakeAt, onRamp, quarryDistance, smooth, townDistance, valeRoadDistance, valeRoadLevel } from './terrain.ts';
 
@@ -186,7 +187,7 @@ export const standsOn = (s: { readonly kind: StructureKind; readonly x: number; 
 let boards: { x: number; z: number; reach: number; base: number; over(x: number, z: number): number | null }[] | null = null;
 /** What carries somebody at a point: the land, or whatever has been laid over it. */
 export function valeHeight(x: number, z: number): number {
-  const land = valeLand(x, z);
+  const land = valeLand(x, z) + stonesUp(x, z);
   if (!boards) { boards = []; boards = valeDecks().map((d) => ({ ...d, base: standsOn(d) })); }
   for (let i = 0; i < boards.length; i++) { const d = boards[i]!; if (x - d.x > d.reach || d.x - x > d.reach || z - d.z > d.reach || d.z - z > d.reach) continue; const up = d.over(x, z); if (up !== null && d.base + up > land) return d.base + up; }
   return land;
