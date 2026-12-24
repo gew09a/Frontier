@@ -3,6 +3,7 @@ import { CELL_M, FOOTPRINTS, type StructureKind } from '@frontier/shared';
 import { smoothstep } from '../noise.ts';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
 import { structureFeed, type Built } from './feed.ts';
+import type { HomesView } from './homes.ts';
 import type { Models, Thing } from './models.ts';
 
 /**
@@ -48,7 +49,7 @@ const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
 const pop = (x: number): number => { const y = x - 1; return 1 + 2.9 * y * y * y + 1.9 * y * y; };
 const nameOf = (b: Built): string => `${b.look ?? b.kind}:${b.seed}:${b.x.toFixed(2)}:${b.z.toFixed(2)}`;
 
-export function createBuiltView(models: Models, height: (x: number, z: number) => number): BuiltView {
+export function createBuiltView(models: Models, height: (x: number, z: number) => number, homes: HomesView | null = null): BuiltView {
   const cells = new Map<number, Cell>(), queue: number[] = [], anims: Anim[] = [], standing = new Set<Thing>(), scale = { x: 1, y: 1, z: 1 }, at = new THREE.Vector3(1e9, 0, 0);
   let version = 0;
 
@@ -59,6 +60,8 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
     const kind = (b.look ?? b.kind) as KitId, { w, h } = size(b);
     structureScale(b, scale);
     const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [34, TINY_M] : SMALL.has(b.kind) ? [50, SMALL_M] : [92, h > 8 ? BIG_M : PLAIN_M];
+    const own = homes?.put(b, lod, hide);
+    if (own) { standing.add(own); version++; return own; }
     const t = models.add(kind, b.seed % KIT[kind].variants, b.x, b.y ?? footing(b, w), b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide);
     if (b.lean || b.tilt) { t.lean = b.lean ?? 0; t.tilt = b.tilt ?? 0; models.pose(t, 1, 1, 0, 0); }
     standing.add(t); version++;
@@ -73,6 +76,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       c.things.delete(k); standing.delete(s.t); version++;
       const i = anims.findIndex((a) => a.t === s.t);
       if (i >= 0) anims.splice(i, 1);
+      homes?.drop(s.t);
       if (!seen) { models.remove(s.t); continue; }
       const { w, h } = size(s.b);
       s.t.quiet = true;
@@ -88,7 +92,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
       anims.push({ t, k: -(0.2 + (b.seed % 100) / 90), dur: 0.6 + Math.min(1.4, h * 0.05), up: true, dusted: false, w, h, tilt: 0 });
     }
   };
-  const drop = (c: Cell): void => { for (const s of c.things.values()) { standing.delete(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); version++; };
+  const drop = (c: Cell): void => { for (const s of c.things.values()) { standing.delete(s.t); homes?.drop(s.t); models.remove(s.t); const i = anims.findIndex((a) => a.t === s.t); if (i >= 0) anims.splice(i, 1); } c.things.clear(); cells.delete(keyOf(c.cx, c.cz)); version++; };
 
   const stop = structureFeed.watch((change) => {
     if (!change) { for (const c of cells.values()) refill(c, false); self.onYards?.(); return; }

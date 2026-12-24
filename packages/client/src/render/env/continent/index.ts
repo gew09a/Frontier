@@ -8,6 +8,7 @@ import { createPuffs } from '../frontier/puffs.ts';
 import { createAtmosphere, type Atmosphere } from './atmosphere.ts';
 import { createBridges } from './bridges.ts';
 import { createBuiltView } from './built.ts';
+import { createHomes } from './homes.ts';
 import { createCells } from './cells.ts';
 import { createCloudSea } from './cloudsea.ts';
 import { FINESSE, type Finesse, type FinesseLevel } from './detail.ts';
@@ -67,7 +68,7 @@ export interface ContinentSource { land: Land; trees(cx: number, cz: number): re
 const installed = (): ContinentSource => ({ land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter, labour: landLabour() });
 
 export function* continentSteps(zone: ZoneDef, source: ContinentSource = installed()): Steps<ContinentEnvironment> {
-  const object = new THREE.Group(), { land } = source;
+  const object = new THREE.Group(), { land } = source, last = new THREE.Vector3(1e9, 0, 0);
   let fine: Finesse = FINESSE[2]!, level: FinesseLevel = 2;
   object.name = `env:${zone.id}`;
   const high = (x: number, z: number): number => heightFor(land, x, z);
@@ -75,7 +76,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   yield 0.02;
   const ways = createWays(land.roads);
   yield 0.05;
-  const air = createAtmosphere(), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), built = createBuiltView(models, high), puffs = createPuffs();
+  const air = createAtmosphere(), models = createModels(), portraits = createPortraits(CARD_LAYER - 0.5), homes = createHomes(models, () => { last.set(1e9, 0, 0); }), built = createBuiltView(models, high, homes), puffs = createPuffs();
   const trees = (cx: number, cz: number): readonly ScatterProp[] => { const all = source.trees(cx, cz); return all.some((p) => !built.free(p.x, p.z, p.r)) ? all.filter((p) => built.free(p.x, p.z, p.r)) : all; };
   const cells = createCells(models, land, labour, trees, () => fine), woods = createWoods(land, labour, portraits, built.free), patch = createPatch(land, terrain), cover = createGroundCover(patch), weather = createWeather(), clouds = createCloudSea(land), lamps = createLamps(), dropRealm = land === theLand() ? showRealm() : null, dropFinds = land === theLand() ? showFinds() : null, signs = createFindSigns(high), skyline = createSkyline(high);
   object.add(terrain.object, rivers.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, air.object, weather.object, clouds.object, lamps.object, signs.object, skyline.object);
@@ -94,7 +95,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   built.onDust = (x, y, z, size) => puffs.dust(x, y, z, size, 0.2);
   built.onClear = (cx, cz) => { cells.stir(cx, cz); woods.stir((cx + 0.5) * 64, (cz + 0.5) * 64); };
 
-  const eye = new THREE.Vector3(), last = new THREE.Vector3(1e9, 0, 0), stood = new THREE.Vector3();
+  const eye = new THREE.Vector3(), stood = new THREE.Vector3();
   let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
   const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye); bridges.look(eye); cells.look(eye); woods.look(eye); models.refresh(eye); signs.look(eye); puffs.assign(built.standing, eye.x, eye.z); if (smoke !== built.version) ways.setLamps(lamps.light(built.standing)); smoke = built.version; };
   /**
@@ -109,6 +110,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   const self: ContinentEnvironment = {
     object, terrain, air, models, woods, portraits, labour, sun: air.sun, mood: air.mood,
     get arrived() { return arrived; },
+    ceiling: homes.ceiling,
     setDetail(l) {
       if (l === level) return;
       level = l; fine = FINESSE[l]!;
@@ -137,7 +139,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
         if (s.done) { coming = null; arrived = 1; break; }
         arrived = Math.min(0.99, s.value);
       }
-      built.update(dt); puffs.update();
+      built.update(dt); homes.update(dt, focus, camera ? camera.position : null); puffs.update();
       const ground = Math.max(0, land.height(focus.x, focus.z));
       air.update(dt, focus, eye, ground);
       weather.update(eye, air.mix.now, ground, air.hour.strength * (1 - air.mix.now.cover * 0.5));
@@ -169,7 +171,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       object.removeFromParent();
       if (!source.labour) labour.dispose();
       coming = null; self.setDetail!(2);
-      dropRealm?.(); dropFinds?.(); smalls.dispose(); signs.dispose(); speck.dispose(); cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); skyline.dispose(); rivers.dispose(); bridges.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
+      dropRealm?.(); dropFinds?.(); smalls.dispose(); signs.dispose(); speck.dispose(); cover.dispose(); patch.dispose(); weather.dispose(); clouds.dispose(); lamps.dispose(); skyline.dispose(); rivers.dispose(); bridges.dispose(); homes.dispose(); built.dispose(); cells.dispose(); woods.dispose(); models.dispose(); portraits.dispose(); terrain.dispose(); ways.dispose(); puffs.dispose(); air.dispose();
     },
   };
   const spawn = new THREE.Vector3(zone.spawn.x, land.height(zone.spawn.x, zone.spawn.z), zone.spawn.z), first = self.settle(spawn, spawn.clone().setY(spawn.y + 4), ROUND_M);

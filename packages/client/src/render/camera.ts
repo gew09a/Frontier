@@ -231,7 +231,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       pull += (pullTarget - pull) * damp(0.5, dt);
       // Back on the ground the neck finds its way back by itself.
       if (airTarget === 0) self.pitch += (Math.max(MIN_PITCH, Math.min(MAX_PITCH, self.pitch)) - self.pitch) * damp(0.12, dt);
-      const reach = Math.min(ceiling ? INDOOR_MOST : Infinity, zoomed + (wantedAir - zoomed) * air + pull + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed));
+      // A ceiling without end is the sky: only somebody under a roof has to stay close.
+      const reach = Math.min(ceiling && ceiling(pivot.x, pivot.z) < Infinity ? INDOOR_MOST : Infinity, zoomed + (wantedAir - zoomed) * air + pull + giant * GIANT_BACK + mourning * Math.max(0, MOURNING_DISTANCE - zoomed));
       const sy = Math.sin(self.yaw), cy = Math.cos(self.yaw);
       // Closing in, the pivot rises to the head and the view levels out over the shoulder.
       const near = 1 - Math.min(1, (zoomed - MIN_DISTANCE) / 6);
