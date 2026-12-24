@@ -16,8 +16,8 @@ const GREETS_M = 4.8, GREETS_AGAIN_MS = 150_000, SOMEBODY_SPEAKS_MS = 9000, HEAR
 const near: Entity[] = [];
 const far = (a: Entity, b: Entity): number => Math.hypot(a.move.x - b.move.x, a.move.z - b.move.z);
 const say = (zone: Zone, e: NpcEntity, text: string): void => emitAt(zone, { e: 'say', id: e.id, text, aside: true }, e.move.x, e.move.z);
-/** Children and dogs have better things to do. */
-const speaks = (o: Entity): o is NpcEntity => o.kind === 'npc' && (o.role === 'villager' || o.role === 'guard') && o.wire.d !== 'folk_child' && o.wire.d !== 'hound';
+/** Children and dogs have better things to do, and so has a guard who is fighting for his life by the road (world/wayside). */
+const speaks = (o: Entity): o is NpcEntity => o.kind === 'npc' && o.nextSwingAt !== Infinity && (o.role === 'villager' || o.role === 'guard') && o.wire.d !== 'folk_child' && o.wire.d !== 'hound';
 
 /** `players`: whoever may be spoken to here. `talkOf`: what these two talk about, if not about the usual. */
 export function speak(zone: Zone, v: Voices, lines: Lines, dice: () => number, players: Iterable<PlayerEntity>, talkOf: (e: NpcEntity) => Lines['talk'] = () => lines.talk): void {

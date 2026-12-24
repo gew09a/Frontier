@@ -1,5 +1,5 @@
 import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, INN_TALK, NOTICED, SMALL_TALK, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, dayShare, indoors, mulberry32, partOfDay, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
-import { steerToward } from '../../sim/ai/steering.ts';
+import { isClear, steerToward } from '../../sim/ai/steering.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, type Zone } from '../../sim/zone.ts';
 import { newVoices, speak, type Lines, type Voices } from '../day/voices.ts';
@@ -116,6 +116,11 @@ function hero(zone: Zone, w: Walker, m: number): PlayerEntity | null {
   w.after = p.id; w.tired = zone.now + FOLLOWS_MS;
   return p;
 }
+/** At somebody's heel, on the side one comes from, or as near to that side as there is room: with the fountain in between that place was in the water, and the dog went round and round it. */
+function heel(zone: Zone, by: { x: number; z: number }, from: number): { x: number; z: number } {
+  for (const off of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, Math.PI]) { const x = by.x + Math.sin(from + off) * 1.7, z = by.z + Math.cos(from + off) * 1.7; if (isClear(zone.collision, x, z, BODY_R)) return { x, z }; }
+  return { x: by.x, z: by.z };
+}
 function choose(zone: Zone, day: ValeDay, w: Walker, wallMs: number): void {
   if (w.round) { w.at = null; const [x, z] = w.round[w.i]!; w.to = { x: x + (w.e.id % 2) * 0.9, z }; return; }
   if (w.kind === 'dog') {
@@ -124,7 +129,7 @@ function choose(zone: Zone, day: ValeDay, w: Walker, wallMs: number): void {
     if (!lead) { w.at = null; if (inn && Math.hypot(inn.x - w.e.move.x, inn.z - w.e.move.z) > 2.5) w.to = { x: inn.x + 1.4, z: inn.z + 0.6 }; else { w.e.doing = 'sleep'; w.until = zone.now + 20_000; } return; }
     const d = Math.hypot(lead.move.x - w.e.move.x, lead.move.z - w.e.move.z);
     if (d < 2.4) { w.e.doing = lead.spd > 0.3 ? null : day.rng() < 0.4 ? 'watch' : 'sleep'; w.until = zone.now + 700; turnTo(w.e, Math.atan2(lead.move.x - w.e.move.x, lead.move.z - w.e.move.z), 0.5); return; }
-    w.pace = d > 6 ? 5.2 : 3.4; w.to = { x: lead.move.x - ((lead.move.x - w.e.move.x) / d) * 1.7, z: lead.move.z - ((lead.move.z - w.e.move.z) / d) * 1.7 };
+    w.pace = d > 6 ? 5.2 : 3.4; w.to = heel(zone, lead.move, Math.atan2(w.e.move.x - lead.move.x, w.e.move.z - lead.move.z));
     return;
   }
   if (w.kind === 'child') {

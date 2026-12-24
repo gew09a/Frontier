@@ -1,0 +1,125 @@
+import { BRIARVALE, CONTINENT, ENEMIES, VALE_ROADS, WAYSIDES, contRoads, type WaysideDef } from '@frontier/shared';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
+import { worldDevSchemas } from '../../shared/src/validation/worldserver.ts';
+import { damage } from '../src/sim/combat/damage.ts';
+import { snapshotAttacker } from '../src/sim/combat/rules.ts';
+import { teleportPlayer } from '../src/sim/teleport.ts';
+import { installRealLand } from '../src/world/land.ts';
+import { happenings, startWayside, tryWayside } from '../src/world/wayside/index.ts';
+import { foesOf, folkOf, type Happening } from '../src/world/wayside/plots.ts';
+import { fits, foesAt, idle, spotOn, type Spot } from '../src/world/wayside/spots.ts';
+
+type Land = 'briarvale' | 'hollowdown';
+const roads = (land: Land): readonly { points: readonly { x: number; z: number }[] }[] => (land === 'briarvale' ? VALE_ROADS : contRoads());
+let lands: Record<Land, { a: Arena; s: SimPlayer }>;
+beforeAll(() => {
+  installRealLand();
+  const make = (land: Land): { a: Arena; s: SimPlayer } => { const a = createArena(land === 'briarvale' ? BRIARVALE : CONTINENT, 7, { start: land === 'briarvale' ? 'briarvale' : 'continent' }), s = a.join('warrior'); s.p.god = true; s.p.level = 30; return { a, s }; };
+  lands = { briarvale: make('briarvale'), hollowdown: make('hollowdown') };
+}, 120_000);
+
+/** The nth piece of road where this may happen, with whoever watches put down so far behind it: near enough for all of them to be awake (sim/systems/sleep.ts). */
+function by(land: Land, def: WaysideDef, n = 0, away = 30): { a: Arena; s: SimPlayer; spot: Spot } {
+  const { a, s } = lands[land], { zone } = a, all: Spot[] = [];
+  for (const { points } of roads(land)) for (let i = 3; i < points.length - 3; i += 3) { const q = spotOn(zone, points, i, 1); if (q && q.land === land && foesAt(def, land, q.level) && fits(zone, q.x, q.z, [])) all.push(q); }
+  expect(all.length, `${def.id} in ${land}`).toBeGreaterThan(3);
+  const spot = all[(n * 7) % all.length]!; teleportPlayer(zone, s.p, spot.x - Math.sin(spot.yaw) * away, spot.z - Math.cos(spot.yaw) * away); s.halt(); a.run(100);
+  return { a, s, spot };
+}
+const everything = (h: Happening): number[] => [...h.folk, ...h.foes, ...(h.prop === null ? [] : [h.prop]), ...h.beasts];
+const each: [Land, WaysideDef][] = (['briarvale', 'hollowdown'] as const).flatMap((l) => WAYSIDES.filter((d) => d.foes[l]).map((d): [Land, WaysideDef] => [l, d]));
+
+describe('things by the wayside', () => {
+  it('are made of enemies that exist, and of words', () => {
+    for (const d of WAYSIDES) {
+      for (const rows of Object.values(d.foes)) for (const r of rows!) for (const id of r.who) expect(ENEMIES, id).toHaveProperty(id);
+      if (d.folk.length) expect(Math.min(d.says.on.length, d.says.helped.length, d.says.badly.length)).toBeGreaterThan(1);
+      for (const t of [...d.says.on, ...d.says.helped, ...d.says.well, ...d.says.badly, ...d.foesSay ?? []]) { expect(t.length, t).toBeLessThan(90); expect(t).not.toMatch(/[\u2013\u2014]/); }
+    }
+  });
+
+  it.each(each.map(([l, d]) => [l, d.id, d] as const))('in %s end by themselves, one way or the other: %s', (land, _id, def) => {
+    for (const n of def.plot === 'drive' || def.plot === 'haul' ? [1, 2, 3, 4, 5] : [1, 2]) {
+      const lucky = n === 1, { a, spot } = by(land, def, n), h = startWayside(a.zone, def, spot)!; h.lucky = lucky;
+      expect(foesOf(a.zone, h).length).toBeGreaterThan(0);
+      const was = everything(h).map((id) => ({ ...a.zone.entities.get(id)!.move })); let far = 0, apart = 0;
+      a.run((def.lasts + 45) * 1000, () => { far = Math.max(far, ...everything(h).map((id, i) => { const e = a.zone.entities.get(id); return e ? Math.hypot(e.move.x - was[i]!.x, e.move.z - was[i]!.z) : 0; })); if ((def.plot === 'drive' || def.plot === 'haul') && a.world.now - h.began > 6000) { const lead = foesOf(a.zone, h)[0]!, m = def.plot === 'drive' ? folkOf(a.zone, h)[0]! : a.zone.npcs.get(h.prop!)!; apart = Math.max(apart, Math.hypot(lead.move.x - m.move.x, lead.move.z - m.move.z)); } return h.how !== 'on'; });
+      // Nobody rescues whoever is led away, and nobody stops a thief, but somebody who was passing.
+      expect(h.how, `${def.id} ${lucky} at ${spot.x.toFixed(0)}, ${spot.z.toFixed(0)}`).toBe(lucky && ['stand', 'siege', 'stop'].includes(def.plot) ? 'well' : 'badly');
+      if (def.plot !== 'stand' && def.plot !== 'stop') expect(far, 'something has moved').toBeGreaterThan(8);
+      // Nobody is lost on the way: a farmer once stuck at a gatepost while those who led him away walked on.
+      expect(apart, `${def.id} at ${spot.x.toFixed(0)}, ${spot.z.toFixed(0)}`).toBeLessThan(6.5);
+      expect(h.helpers.size).toBe(0);
+      // Left alone it is as if it had never been.
+      teleportPlayer(a.zone, lands[land].s.p, spot.x + 400, spot.z + 10); a.run(12_000);
+      expect(happenings(a.zone)).toHaveLength(0); for (const id of everything(h)) expect(a.zone.entities.get(id)?.state ?? 'dead').toBe('dead');
+    }
+  }, 60_000);
+
+  it.each(each.map(([l, d]) => [l, d.id, d] as const))('in %s thank whoever has helped, once and a little: %s', (land, _id, def) => {
+    const { a, s, spot } = by(land, def, 3, 16), h = startWayside(a.zone, def, spot)!, coins = s.p.inv.coins; const said = a.events('say').length;
+    a.run(3000);
+    for (const e of foesOf(a.zone, h)) damage(a.zone, snapshotAttacker(s.p), e, { base: 1e6, coeff: 0, school: 'physical', abil: null, kind: 'direct' });
+    a.run(1500);
+    expect(h.how).toBe('helped'); expect(s.p.inv.coins).toBeGreaterThan(coins);
+    const paid = s.p.inv.coins; if (folkOf(a.zone, h).length) expect(a.events('say').slice(said).some((e) => def.says.helped.some((t) => e.text === t.replaceAll('$', s.p.name)))).toBe(true);
+    // They go their way, and once nobody is near they are gone.
+    const stood = folkOf(a.zone, h).map((e) => ({ x: e.move.x, z: e.move.z })); a.run(14_000);
+    folkOf(a.zone, h).forEach((e, i) => expect(Math.hypot(e.move.x - stood[i]!.x, e.move.z - stood[i]!.z), e.name).toBeGreaterThan(6));
+    // Whoever was led away goes back the way he came, not on along it.
+    for (const id of h.beasts) expect(a.zone.npcs.get(id)?.spd ?? 1, 'the beasts go on, too').toBeGreaterThan(0);
+    if (def.plot === 'drive') { const m = folkOf(a.zone, h)[0]!; expect((m.move.x - stood[0]!.x) * Math.sin(spot.yaw) + (m.move.z - stood[0]!.z) * Math.cos(spot.yaw)).toBeLessThan(0); }
+    expect(s.p.inv.coins).toBe(paid);
+    teleportPlayer(a.zone, s.p, spot.x + 400, spot.z + 10); a.run(9000); expect(happenings(a.zone)).toHaveLength(0);
+  }, 60_000);
+
+  it.each(['briarvale'] as const)('meet whoever walks the roads of %s: some, never two together, never in anybody\'s way', (land) => {
+    const { a, s, spot } = by(land, WAYSIDES[0]!, 0, 0), { points } = spot, met: { def: string; t: number }[] = []; let i = spot.i, dir = 1; const known = new Set<Happening>();
+    a.run(15 * 60_000, () => {
+      // Whoever is chased is not disturbed on top of it, so he defends himself, as anybody would.
+      if (s.p.self.combat && a.world.now % 1000 === 0) for (const e of a.zone.enemies.values()) if (e.threat.entries.has(s.p.id)) damage(a.zone, snapshotAttacker(s.p), e, { base: 1e6, coeff: 0, school: 'physical', abil: null, kind: 'direct' });
+      const to = points[i]!; if (s.walkTo(to.x, to.z) < 3) { if (!points[i + dir] || !points[i + dir * 6]) dir = -dir; i += dir; }
+      for (const h of happenings(a.zone)) if (!known.has(h)) {
+        known.add(h); met.push({ def: h.def.id, t: a.now });
+        expect(idle(a.zone, s.p)).toBe(true);
+        for (const o of happenings(a.zone)) if (o !== h) expect(Math.hypot(o.at.x - h.at.x, o.at.z - h.at.z)).toBeGreaterThan(149);
+        const d = Math.hypot(h.spot.x - s.p.move.x, h.spot.z - s.p.move.z); expect(d).toBeGreaterThan(62); expect(d).toBeLessThan(106);
+        // Nobody comes out of thin air, no wolf either.
+        for (const id of everything(h)) { const e = a.zone.entities.get(id)!; expect(Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z), `${h.def.id}: ${e.name}`).toBeGreaterThan(h.def.plot === 'siege' ? 45 : 58); }
+      }
+    });
+    expect(met.length, JSON.stringify(met)).toBeGreaterThanOrEqual(2); expect(met.length).toBeLessThanOrEqual(6);
+    for (let n = 1; n < met.length; n++) expect(met[n]!.t - met[n - 1]!.t).toBeGreaterThan(150_000);
+  }, 120_000);
+
+  it.each(['briarvale', 'hollowdown'] as const)('do not stop at the end of the road in %s, however long somebody follows them', (land) => {
+    for (const id of ['taken_along', 'carried_home', 'the_ram_will_not']) for (const n of [2, 5]) {
+      const def = WAYSIDES.find((d) => d.id === id)!, { a, s, spot } = by(land, def, n), h = startWayside(a.zone, def, spot)!; h.lucky = false; let stood = 0, lead = foesOf(a.zone, h)[0]!;
+      if (def.plot === 'siege') a.run((def.lasts + 2) * 1000);
+      for (let t = 0; t < 18; t++) { lead = foesOf(a.zone, h)[0]!; expect(lead, `${id} is still there`).toBeDefined(); const { x, z } = lead.move; teleportPlayer(a.zone, s.p, x + 18, z); a.run(10_000); if (Math.hypot(lead.move.x - x, lead.move.z - z) < 7) stood++; expect(lead.state, `${id} after ${t * 10} s at ${lead.move.x.toFixed(0)}, ${lead.move.z.toFixed(0)}`).toBe('idle'); }
+      // A wolf may come to the edge of the vale, and rests there.
+      if (def.plot !== 'siege') expect(stood, `${id} at ${spot.x.toFixed(0)}, ${spot.z.toFixed(0)}`).toBeLessThan(3); if (def.plot === 'drive') expect(Math.hypot(folkOf(a.zone, h)[0]!.move.x - lead.move.x, folkOf(a.zone, h)[0]!.move.z - lead.move.z)).toBeLessThan(6.5);
+      teleportPlayer(a.zone, s.p, spot.x + 500, spot.z + 10); a.run(9000);
+    }
+  }, 80_000);
+
+  it('come when they are called, as the chat sends their names, and near enough to be seen', () => {
+    const { a, s } = by('briarvale', WAYSIDES[2]!, 1, 8), ids = new Set(happenings(a.zone));
+    for (const d of WAYSIDES.filter((q) => q.foes.briarvale)) {
+      const name = d.id.replace(/[^a-z]/g, ''); expect(worldDevSchemas.some((q) => q.safeParse({ k: 'event', name }).success), name).toBe(true);
+      expect(tryWayside(a.zone, s.p, name), name).toContain(d.id); const h = happenings(a.zone).find((q) => !ids.has(q))!; ids.add(h); expect(Math.hypot(h.spot.x - s.p.move.x, h.spot.z - s.p.move.z)).toBeLessThan(32);
+    }
+    expect(tryWayside(a.zone, s.p, 'nobodyknowsthis')).toBeNull(); teleportPlayer(a.zone, s.p, 0, 240); a.run(9000);
+  }, 60_000);
+
+  it('stay away by themselves where nobody has watched them yet', () => {
+    const { a, s, spot } = by('hollowdown', WAYSIDES[0]!, 0, 0), { points } = spot; let i = spot.i, dir = 1;
+    a.run(6 * 60_000, () => { const to = points[i]!; if (s.walkTo(to.x, to.z) < 3) { if (!points[i + dir] || !points[i + dir * 6]) dir = -dir; i += dir; } });
+    expect(happenings(a.zone)).toHaveLength(0);
+  }, 60_000);
+
+  it('leave somebody alone who stands about', () => {
+    const { a } = by('briarvale', WAYSIDES[0]!, 4, 5); a.run(5 * 60_000); expect(happenings(a.zone)).toHaveLength(0);
+  }, 60_000);
+});

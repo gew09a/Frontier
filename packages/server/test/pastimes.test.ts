@@ -108,6 +108,18 @@ describe('the dog', () => {
     for (let i = 0; i < 400; i++) { step(1); lay ||= w.after === p.id && w.e.doing !== null && Math.hypot(w.e.move.x - p.move.x, w.e.move.z - p.move.z) < 3; }
     expect(lay).toBe(true);
   });
+  it('gets round the fountain to whoever stands right behind it, from every side', () => {
+    const w = zone.vale!.day.walkers.find((q) => q.kind === 'dog')!;
+    for (const a of [0.3, 1.9, 3.4, 5]) {
+      // Both of them at the rim, he on this side and I on that.
+      const at = (q: number, r: number): { x: number; z: number } => ({ ...resolveCollisions(zone.collision, TOWN.x + Math.sin(q) * r, TOWN.z + Math.cos(q) * r, 0.5) }), me = at(a + Math.PI, 0.6), his = at(a, 0.6);
+      Object.assign(w.e.move, his); zone.grid.update(w.e); teleportPlayer(zone, p, me.x, me.z); w.until = 0; w.to = null;
+      // At my heels already, when the fountain comes between us: further off than he would notice a stranger.
+      w.after = p.id; w.tired = zone.now + 40_000; unseen(); let near = false;
+      for (let i = 0; i < 300 && !near; i++) { step(1); near = w.after === p.id && w.e.doing !== null && Math.hypot(w.e.move.x - p.move.x, w.e.move.z - p.move.z) < 2.5; }
+      expect(near, `from ${a}`).toBe(true);
+    }
+  });
 });
 
 describe('nerve', () => {
