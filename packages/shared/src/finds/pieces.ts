@@ -3,6 +3,7 @@ import { contHeight, contRoadDistance, waterAt } from '../continent/index.ts';
 import type { Structure, StructureKind } from '../frontier/layout.ts';
 import { dry } from '../realm/ground.ts';
 import { sizeOf } from '../realm/boxes.ts';
+import { plateOf } from '../sense/tidy.ts';
 import { findsIn, luckOf } from './defs.ts';
 import { FIND_KINDS } from './kinds.ts';
 import type { FindDef, FindKindId } from './types.ts';
@@ -129,12 +130,24 @@ export function piecesAt(f: FindDef): readonly Structure[] {
   const r = luckOf(f, 'pieces'), h = contHeight(f.x, f.z), wet = f.kind === 'raft' || f.kind === 'fishing';
   list = BUILD[f.kind](r, DRESS[f.region], f).flatMap(([kind, x, z, yaw = 0, s = 1, look], i): Structure[] => {
     const at = outOf(f, x, z), seed = look ?? Math.floor(r() * 1e9);
+    if (kind === 'f_raft' || kind === 'rowboat') { const b = afloat({ kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed }, i > 0 ? 14 : 4); return b ? [b] : i > 0 ? [] : [{ kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed }]; }
     if (i > 0 && !wet && (!dry(at.x, at.z) || Math.abs(contHeight(at.x, at.z) - h) > DROP || contRoadDistance(at.x, at.z) < 1.4)) return [];
     const piece: Structure = { kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed };
-    return i > 0 && !wet && misfitOf(piece) > LOOSE ? [] : [piece];
+    return i > 0 && !wet && misfitOf(piece) > LOOSE ? [] : [kind === 'f_bones' ? clearOfRoad(piece) : piece];
   });
   known.set(f, list);
   return list;
+}
+/** What floats lies in the water with its whole length: turned, or pushed off, until it does. */
+function afloat(s: Structure, far: number): Structure | null {
+  const p = plateOf(s), hold = (x: number, z: number, yaw: number): boolean => { const c = Math.cos(yaw), n = Math.sin(yaw); return [-1, 0, 1].every((u) => [-1, -0.5, 0, 0.5, 1].every((v) => { const w = waterAt(x + u * p.hx * c + v * p.hz * n, z - u * p.hx * n + v * p.hz * c); return w !== null && w.kind !== 'lava' && w.depth > (u || v ? 0.05 : 0.2); })); };
+  for (let d = 0; d <= far; d += 0.8) for (let k = 0; k < Math.max(1, d * 4); k++) { const a = (k / Math.max(1, d * 4)) * Math.PI * 2, x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d; for (const t of [0, 0.8, 1.6, 2.4]) if (hold(x, z, s.yaw + t)) return { ...s, x, z, yaw: s.yaw + t }; }
+  return null;
+}
+/** Long bones lie along a road and not across it. */
+function clearOfRoad(s: Structure): Structure {
+  if (contRoadDistance(s.x, s.z) > 6) return s; const free = (t: Structure): number => { const p = plateOf(t); return Math.min(...[-1, 0, 1].flatMap((u) => [-1, 0, 1].map((v) => contRoadDistance(p.cx + u * p.hx * p.c + v * p.hz * p.n, p.cz - u * p.hx * p.n + v * p.hz * p.c)))); };
+  return Array.from({ length: 12 }, (_, i) => ({ ...s, yaw: s.yaw + i * 0.5236 })).reduce((best, t) => (free(best) < 0.6 && free(t) > free(best) ? t : best));
 }
 /** How far from the middle no tree may stand. */
 export const clearingOf = (f: FindDef): number => Math.max(1.6, ...BUILD[f.kind](luckOf(f, 'pieces'), DRESS[f.region], f).map(([kind, x, z, , s = 1]) => { const b = sizeOf(kind, s); return Math.min(9, Math.hypot(x, z) + Math.hypot(b.hx, b.hz) * 0.7 + 0.8); }), FIND_KINDS[f.kind].room > 4 ? 4.5 : 0);

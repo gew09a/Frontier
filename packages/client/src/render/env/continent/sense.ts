@@ -44,8 +44,8 @@ const landGround: Ground = {
   height: contHeight, walk: contHeight, road: contRoadDistance,
   water: (x, z) => { const w = waterAt(x, z); return w && w.kind !== 'lava' && w.depth > 0 ? w.level : null; },
 };
-/** A bar across a road is the toll itself, and somebody's wagon may stand at its edge, and boards on piles are the bridge. A wall and its posts may stand in water as deep as a man's knee. */
-const fine = (t: Trouble): boolean => (t.rule === 'road' && (/^host_(tollbar|gate|board)$/.test(t.what) || (/^f_/.test(t.what) && t.much < 0.3))) || t.what === 'long_pier' || (t.rule === 'wet' && /wall|palisade|post|stakes|fence/.test(t.what) && t.much < 1.2);
+/** A bar across a road is the toll itself, and somebody's wagon may stand at its edge, and boards on piles are the bridge. A wall, its towers and its posts may stand in a ditch as deep as a man's hip. */
+const fine = (t: Trouble): boolean => (t.rule === 'road' && (/^host_(tollbar|gate|board)$/.test(t.what) || (/^(f_|cart$)/.test(t.what) && t.much < 0.3))) || t.what === 'long_pier' || (t.rule === 'wet' && /wall|palisade|post|stakes|fence|bastion|tower/.test(t.what) && t.much < 1.2);
 /** How far a model reaches from its middle, at size one. */
 const wide = new WeakMap<object, number>();
 const reachOfModel = (d: Drawn): number => { let r = wide.get(d.model); if (r === undefined) { r = 0; const { p } = d.model; for (let i = 0; i < p.length; i += 3) r = Math.max(r, Math.hypot(p[i]!, p[i + 2]!)); wide.set(d.model, r); } return r * Math.max(d.sx, d.sz); };

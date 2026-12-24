@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { BOOKS, settleRealm, type RegionId, type Trouble } from '@frontier/shared';
+import { BOOKS, COVER, settleRealm, type RegionId, type Trouble } from '@frontier/shared';
+import { coverKinds, coverOf } from '../../packages/client/src/render/env/continent/footroom.ts';
 import { landDrawn, landTroubles } from '../../packages/client/src/render/env/continent/sense.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 
@@ -19,3 +20,8 @@ describe.each(['hollowdown', 'sallowfen'] as const)('%s, thing by thing', (id) =
     expect(all.filter((t) => t.much > 0.45).map(say)).toEqual([]); expect(all.length, all.map(say).join('\n')).toBeLessThan(9);
   }, 240_000);
 });
+/** Whoever changes a model changes how much room it takes: `npx tsx scripts/sense/cover.ts` measures it again. */
+it('knows how much ground every kind of thing covers', () => {
+  const off = coverKinds().flatMap((k) => { const is = coverOf(k), said = COVER[k] ?? [0, 0, 0, 0], by = Math.max(...is.map((v, i) => Math.abs(v) - Math.abs(said[i]!))); return by > 0.2 ? [`${k} reaches ${by.toFixed(2)} m farther than sense/cover.ts says`] : []; });
+  expect(off).toEqual([]);
+}, 120_000);
