@@ -71,12 +71,15 @@ export function nextAfter<T extends { readonly ready: boolean; readonly goals: r
 
 /** The page of the bounds that somebody has ready for me, and who that is. Null: I have it already, or there is work to be done first. */
 export function openPage(me: TaleLog, level: number): TaleDef | null {
-  // Whoever began before there was a book has some of it behind him already: on from the furthest, and then what he has left out.
+  // Whoever began before there was a book has some of it behind him already: on from the furthest, to a place where there still is work for somebody like him if there is one, and only then what he has left out.
   const furthest = Math.max(0, ...TALE_PAGES.filter((d) => me.done.has(d.id)).map((d) => d.page!)), open = TALE_PAGES.filter((d) => !me.done.has(d.id) && d.minLevel <= level && !me.log.some((t) => t.id === d.id) && isNext(d, (a) => me.done.has(a), level));
-  return open.find((d) => d.page! > furthest) ?? open[0] ?? null;
+  const on = open.filter((d) => d.page! > furthest);
+  return on.find((d) => WORK.get(d.id)!.some((t) => !me.done.has(t.id) && !isPast(t, level))) ?? on[0] ?? open[0] ?? null;
 }
 /** Pages in the book of the bounds. */
 export const TALE_PAGES = Object.values(TALES).filter((d) => d.page).sort((a, b) => a.page! - b.page!);
+/** What each of them opens where it leads. */
+const WORK: ReadonlyMap<string, readonly TaleDef[]> = new Map(TALE_PAGES.map((d) => [d.id, Object.values(TALES).filter((t) => t.page === undefined && t.after.includes(d.id))]));
 
 export const rewardWords = (d: TaleDef): string[] => [`+${d.rewards.xp} experience`, coinText(d.rewards.coins), ...Object.entries(d.rewards.goods ?? {}).map(([id, n]) => `${n > 1 ? `${n} × ` : ''}${GOODS[id]?.name ?? id}`)];
 
