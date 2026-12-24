@@ -68,7 +68,7 @@ export const VALE_UNIQUES = [
   unique('pallbearer', 'Pallbearer\'s Gloves', 'leather_hands', 'rare', 10, 'quarry', 'Black, and polished on the inside of the fingers.', 'scout/soot'),
   unique('mourner_mantle', 'Mourner\'s Mantle', 'cloth_shoulders', 'rare', 10, 'lantern', 'Hired by the hour. The last hour was a long one.', 'vestment/bone'),
   // For whoever has been once round (data/tales.ts, the last page). They have, twice.
-  unique('twice_round_cloth', 'Twice Round', 'cloth_feet', 'epic', 12, 'whetstone', 'Somebody has written L and R in them. Both wrong.', 'wayfarer/moss'),
+  unique('twice_round_cloth', 'Twice Round, in Slippers', 'cloth_feet', 'epic', 12, 'whetstone', 'Somebody has written L and R in them. Both wrong.', 'wayfarer/moss'),
   unique('twice_round_leather', 'Twice Round', 'leather_feet', 'epic', 12, 'westwind', 'Somebody has written L and R in them. Both wrong.', 'trapper/dun'),
-  unique('twice_round_mail', 'Twice Round', 'mail_feet', 'epic', 12, 'anvil', 'Somebody has written L and R in them. Both wrong.', 'footman/rust'),
+  unique('twice_round_mail', 'Twice Round, Nailed', 'mail_feet', 'epic', 12, 'anvil', 'Somebody has written L and R in them. Both wrong.', 'footman/rust'),
 ];

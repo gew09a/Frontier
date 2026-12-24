@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ARMOR_SLOTS, BAND_FROM, BASE_LIST, BUDGET_PER_LEVEL, COUNTRY_COLOURS, CLASS_IDS, CLASS_ROLES, ENEMIES, GEAR_SLOTS, INVENTORY_SIZE, ITEM_BASES, LOOK_SLOTS, LOOT_TABLES, PALETTES, PLACE_SHARE, PROFILES, PROFILE_IDS, RARITIES, RARITY_MULT, REWARD_SLOTS, SETS, STAT_IDS, STYLES, SUIT_ARMOR, SUIT_SHARE,
-  UNIQUES, UNIQUE_IDS, VENDORS, bandOf, canEquip, compare, describeLook, emptyGear, equip, familiesOf, fullSet, gearStats, itemChoices, itemFor, itemPrice, itemWorth, levelNeeded, madeFor, makeUnique, moveInBag, mulberry32, placesOf, playerStats, ratingShare, regionStock, rollItem, rollReward, rollTable,
+  TALES, UNIQUES, UNIQUE_IDS, VENDORS, bandOf, canEquip, compare, describeLook, emptyGear, equip, familiesOf, fullSet, gearStats, itemChoices, itemFor, itemPrice, itemWorth, levelNeeded, madeFor, makeUnique, moveInBag, mulberry32, placesOf, playerStats, ratingShare, regionStock, rollItem, rollReward, rollTable,
   sortBag, starterGear, statPoints, swapFor, swapPlaces, unequip, usableBy, vendorGear, visibleGear, wearProblem,
   type ClassId, type GearSlot, type ItemInstance, type ItemStats, type Rarity, type VendorId,
 } from '../src/index.ts';
@@ -183,7 +183,7 @@ describe('what enemies drop', () => {
     // And nothing made by hand is out of reach: somebody has every table with names in it, or it waits for a dungeon.
     const used = new Set(Object.values(ENEMIES).map((e) => e.loot)), later = /^(abbey|sunscar|gloam|palewaste|cinder|wyrm)_/;
     for (const [id, t] of Object.entries(LOOT_TABLES)) if (t.some((r) => r.named)) expect(used.has(id) || later.test(id), id).toBe(true);
-    const reachable = new Set(Object.values(LOOT_TABLES).flatMap((t) => t.flatMap((r) => r.named ?? [])));
+    const reachable = new Set([...Object.values(LOOT_TABLES).flatMap((t) => t.flatMap((r) => r.named ?? [])), ...Object.values(TALES).flatMap((t) => Object.values(t.rewards.named ?? {}))]);
     for (const id of UNIQUE_IDS) expect(reachable.has(id), id).toBe(true);
     expect(() => roll('nothing_like_that', 'mage', 1)).toThrow(/unknown loot table/);
     expect(() => roll('constructor', 'mage', 1)).toThrow(/unknown loot table/);

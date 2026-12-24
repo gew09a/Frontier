@@ -8,7 +8,7 @@ const says = (t: TaleDef): string[] => [t.text, t.done, ...Object.values(t.ends 
 describe('once round the bounds', () => {
   it('goes page by page, each begun where the one before has ended or in Larkwell, and ends where it began', () => {
     expect(pages.map((t) => t.page)).toEqual(pages.map((_, i) => i + 1)); expect(pages.length).toBeGreaterThan(9);
-    expect(pages[0]!.giver).toBe('alda'); expect(enderOf(pages.at(-1)!, 'mage')).toBe('alda'); for (const c of CLASS_IDS) { const boots = taleGear(pages.at(-1)!, c)!; expect(boots).toMatchObject({ name: 'Twice Round', rarity: 'epic', slot: 'feet' }); expect(canEquip(boots, c)).toBe(true); }
+    expect(pages[0]!.giver).toBe('alda'); expect(enderOf(pages.at(-1)!, 'mage')).toBe('alda'); for (const c of CLASS_IDS) { const boots = taleGear(pages.at(-1)!, c)!; expect(boots).toMatchObject({ name: expect.stringMatching(/^Twice Round/), rarity: 'epic', slot: 'feet' }); expect(canEquip(boots, c)).toBe(true); }
     for (const [i, t] of pages.entries()) {
       if (i === 0) continue;
       const from = PEOPLE[t.giver], was = PEOPLE[enderOf(pages[i - 1]!, 'mage')];
