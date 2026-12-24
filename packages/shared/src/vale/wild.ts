@@ -10,6 +10,7 @@ import { VALE_STRUCTURES } from './layout.ts';
 import { valeSlope } from './relief.ts';
 import { roomOf } from './rooms.ts';
 import type { StructureKind } from '../frontier/layout.ts';
+import { brookAt } from './brook.ts';
 import { AREAS, NORTHWATCH_SAFE, QUARRY, TOWN, VALE_BOUNDS, VALE_ROADS, areaAt, areaEdge, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
 /** What roams Briarvale, and the things quests send people to. Seeded: the same on every start. */
@@ -53,7 +54,7 @@ function find(rng: Rng, w: Where, taken: readonly (Spot & { gap: number })[], bo
   for (let i = 0; i < 400; i++) {
     const t = rng() * Math.PI * 2, d = Math.sqrt(w.from ** 2 + rng() * (w.to ** 2 - w.from ** 2)) * (w.only ? 1 : areaEdge(w.area, t) / a.r), x = a.x + Math.sin(t) * d, z = a.z + Math.cos(t) * d;
     if (x < b.minX + 14 || x > b.maxX - 14 || z < b.minZ + 14 || z > b.maxZ - 14) continue;
-    if (w.only ? !w.only(x, z) : lakeAt(x, z) < 1.12 || quarryDistance(x, z) < QUARRY.rim + 5) continue;
+    if (brookAt(x, z).d < 4 || (w.only ? !w.only(x, z) : lakeAt(x, z) < 1.12 || quarryDistance(x, z) < QUARRY.rim + 5)) continue;
     if (valeRoadDistance(x, z) < (w.road ?? 5) || (calm && !peaceful(x, z)) || taken.some((o) => Math.hypot(o.x - x, o.z - z) < Math.max(o.gap, w.gap ?? 15))) continue;
     if (!fits(x, z) || !collisionOf().free(x, z, body)) continue;
     return { x, z };
@@ -257,7 +258,7 @@ export function valeSpawns(): readonly ValeSpawn[] {
   // Open country: something to meet on the way, one at a time, and tougher the further north.
   for (let i = 0; i < 5000 && taken.length < WILD_UNTIL; i++) {
     const b = VALE_BOUNDS, x = b.minX + 40 + rng() * (b.maxX - b.minX - 80), z = b.minZ + 40 + rng() * (b.maxZ - b.minZ - 80), pick = rng();
-    if (areaAt(x, z) || !peaceful(x, z) || valeRoadDistance(x, z) < 9 || lakeAt(x, z) < 1.5 || quarryDistance(x, z) < 26 || taken.some((o) => Math.hypot(o.x - x, o.z - z) < 24) || !collisionOf().free(x, z, 1.4)) continue;
+    if (areaAt(x, z) || !peaceful(x, z) || valeRoadDistance(x, z) < 9 || lakeAt(x, z) < 1.5 || brookAt(x, z).d < 6 || quarryDistance(x, z) < 26 || taken.some((o) => Math.hypot(o.x - x, o.z - z) < 24) || !collisionOf().free(x, z, 1.4)) continue;
     const level = beyondBeginners(x, z, wildLevel(x, z), 1) ? 2 : wildLevel(x, z);
     taken.push({ x, z, gap: 24 });
     out.push({ enemy: level <= 2 ? (pick < 0.6 ? 'boar' : 'wolf') : pick < 0.25 ? 'bear' : pick < 0.6 ? 'boar' : 'wolf', x, z, roam: 7, level, area: null, camp: camp++ });
@@ -270,7 +271,7 @@ const GRAZES: ReadonlySet<EnemyId> = new Set<EnemyId>(['boar']);
 /** Points of a road (some two metres each) one of them has to himself. */
 const NIGHT_STRETCH = 13;
 const ROADSIDE = { every: 24, from: 8.5, to: 15, gap: 14 } as const;
-const open = (x: number, z: number, body = 1.4): boolean => x > VALE_BOUNDS.minX + 14 && x < VALE_BOUNDS.maxX - 14 && z > VALE_BOUNDS.minZ + 14 && z < VALE_BOUNDS.maxZ - 14 && peaceful(x, z) && lakeAt(x, z) > 1.12 && quarryDistance(x, z) > QUARRY.rim + 5 && keepDistance(x, z) > 7 && (body === 0 || collisionOf().free(x, z, body));
+const open = (x: number, z: number, body = 1.4): boolean => x > VALE_BOUNDS.minX + 14 && x < VALE_BOUNDS.maxX - 14 && z > VALE_BOUNDS.minZ + 14 && z < VALE_BOUNDS.maxZ - 14 && peaceful(x, z) && lakeAt(x, z) > 1.12 && brookAt(x, z).d > 4 && quarryDistance(x, z) > QUARRY.rim + 5 && keepDistance(x, z) > 7 && (body === 0 || collisionOf().free(x, z, body));
 /** How strong something is that belongs to no place. */
 const wildLevel = (x: number, z: number): number => (Math.hypot(x - TOWN.x, z - TOWN.z) < 100 ? 1 : z > 30 ? 2 : z > -70 ? 3 : 4);
 /** Areas where nobody is meant to be fought do not count whoever strays there by the road as their own. */

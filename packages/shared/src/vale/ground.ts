@@ -1,3 +1,4 @@
+import { brookAt } from './brook.ts';
 import { valeHeight } from './relief.ts';
 import { AREAS, VALE_BOUNDS, areaReach, galleryDistance, keepDistance, lakeAt, quarryDistance, smooth, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
@@ -52,6 +53,6 @@ export function valeGround(x: number, z: number): ValeGround {
     forest: free * (1 - high) * wood,
     pine: free * high * (1 - moor),
     heath: free * high * moor,
-    shore: 1 - smooth(1.02, 1.32, lakeAt(x, z)),
+    shore: Math.max(1 - smooth(1.02, 1.32, lakeAt(x, z)), 1 - smooth(3.6, 6.4, brookAt(x, z).d + wobble * 0.08)),
   };
 }

@@ -1,5 +1,6 @@
 import { createHeightfield } from '../heightfield.ts';
 import { FOOTPRINTS } from '../frontier/layout.ts';
+import { BROOK_DEEP, brookAt } from './brook.ts';
 import { VALE_STRUCTURES } from './built.ts';
 import { valeDecks } from './decks.ts';
 import { AREAS, BARROWS, QUARRY, VALE_BOUNDS, VALE_CELL, WATER_Y, barrowReach, galleryDistance, keepDistance, lakeAt, onRamp, quarryDistance, smooth, townDistance, valeRoadDistance, valeRoadLevel } from './terrain.ts';
@@ -158,6 +159,14 @@ function rawHeight(x: number, z: number): number {
     // The mound stops at the walls of the door that leads into it: in there one walks on the level.
     const s = Math.sin(b.turn), c = Math.cos(b.turn), dx = x - b.x - s * (b.long - 2), dz = z - b.z - c * (b.long - 2), beside = Math.max(Math.abs(dx * c - dz * s) - 4.4, Math.abs(dx * s + dz * c) - 5.2);
     h += 2.6 * (1 - smooth(0.3, 1.3, d)) * smooth(0, 2.4, beside); }
+  // Last of all the Lark, which has had longer than anybody to make its bed: level at the bottom, and banks that are gentle on one side and steep on the other.
+  const b = brookAt(x, z);
+  if (b.d < 24) {
+    // Where the land beside it lies lower than the water, it has built itself a bank, except in the lake.
+    const rim = b.y + 0.3; if (h < rim && b.d < 9 && l > 1.02) h = mix(h, mix(rim, h, smooth(4.8, 9, b.d)), smooth(1.02, 1.16, l));
+    const bed = b.y - BROOK_DEEP, cut = h - bed, wide = 2.2 + Math.max(3.4, cut * (1.25 + 0.4 * Math.sin(x * 0.11 + z * 0.05) + 0.2 * Math.sin(z * 0.23 - x * 0.07)));
+    if (cut > 0) h = mix(bed, h, smooth(1.7, wide, b.d)); else if (b.d < 7) h = mix(bed, h, smooth(1.7, 7, b.d));
+  }
   return h;
 }
 /** The floor of the quarry. */
