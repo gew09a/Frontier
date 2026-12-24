@@ -118,6 +118,7 @@ const AFTERWARDS: Readonly<Partial<Record<ValePersonId, PersonDef['after']>>> = 
   ambrose: [{ tale: 'tale:wax', lines: ['I\'ve told them all about you. They\'d like to know if you\'ve anybody at home.'] }],
   bet: [{ tale: 'tale:roll', lines: ['He\'s dead, then. He\'s round the back, splitting logs. I made him a cake. I don\'t know what for. It felt like you ought to have a cake.', 'A loaf came. No note. I cried all over it, and then we ate it with salt already in.'] }],
   moll: [{ tale: 'tale:lamps', lines: ['I could go round. It\'s only an hour, by the reeds. I\'ve thought about it. Then who\'d do the lamp?'] }],
+  pip: [{ tale: 'tale:book', lines: ['I\'ve got a page. There\'s nothing on it yet. I go and look most days, in case.'] }],
   pym: [{ tale: 'tale:assessor', lines: ['Ah. The sergeant\'s friend. You are number two hundred and fifteen. I put you in myself. I gave you a very good seven.'] }, { tale: 'tale:receipts', lines: ['There has been an irregularity at the Pay Office. There will be another Paymaster by the first of the month, there always is. I do hope that they send his pens on. One gets so attached.'] }],
   luddock: [{ tale: 'tale:levy', lines: ['Corporal\'s got me up here days, keeping the fire in. If there\'s anybody else come up short on the count, they\'ll want something to walk towards.', 'I made a barrel. It\'s not a good barrel. I\'ve not made one in three years. I sat and looked at it all evening.'] }],
 };
@@ -139,8 +140,8 @@ export const VALE_SPAWN = { x: TOWN.x, z: TOWN.z + 11, yaw: NORTH } as const;
 /** Where the dead wake up: the nearest of these they are strong enough for. `from`: the level at which one can walk away from there again. */
 export const VALE_RESPAWNS: readonly { x: number; z: number; yaw: number; from: number }[] = [
   { ...VALE_SPAWN, from: 1 }, { x: AREAS.goldmeadow.x + 1, z: AREAS.goldmeadow.z - 2, yaw: 0, from: 1 }, { x: 113, z: 186, yaw: 0.6, from: 1 }, { x: -4, z: 253, yaw: 0, from: 1 }, { x: 288, z: 141, yaw: -EAST, from: 1 },
-  { x: -254, z: 141, yaw: 2, from: 3 }, { x: 239, z: 193, yaw: 2, from: 3 }, { x: 170, z: 71, yaw: 1.2, from: 3 }, { x: 272, z: 104, yaw: -EAST, from: 3 }, { x: -173, z: 58, yaw: -1.6, from: 3 },
-  { x: AREAS.northwatch.x - 2.4, z: AREAS.northwatch.z + 6, yaw: NORTH, from: 4 }, { x: -178, z: -52.5, yaw: NORTH, from: 4 }, { x: -203, z: -252, yaw: 0.6, from: 5 }, { x: 193, z: -149, yaw: 1.8, from: 6 },
+  { x: -254, z: 141, yaw: 2, from: 3 }, { x: 239, z: 193, yaw: 2, from: 4 }, { x: 170, z: 71, yaw: 1.2, from: 4 }, { x: 272, z: 104, yaw: -EAST, from: 4 }, { x: -173, z: 58, yaw: -1.6, from: 5 },
+  { x: AREAS.northwatch.x - 2.4, z: AREAS.northwatch.z + 6, yaw: NORTH, from: 6 }, { x: -178, z: -52.5, yaw: NORTH, from: 6 }, { x: -203, z: -252, yaw: 0.6, from: 7 }, { x: 193, z: -149, yaw: 1.8, from: 8 },
 ];
 
 /** Who lives where he stands, or right behind it: his door is open. */

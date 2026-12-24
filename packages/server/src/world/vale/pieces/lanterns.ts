@@ -1,4 +1,4 @@
-import { WATER_Y, lakeAt } from '@frontier/shared';
+import { WATER_Y, lakeAt, valeWork } from '@frontier/shared';
 import type { NpcEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { calls, extra, extrasOf, lift, next, personOf, says, stepTo, type Piece, type Run } from '../pieces.ts';
@@ -47,5 +47,5 @@ export const LANTERNS: Piece = {
     return zone.now - run.began > MOST_MS ? (run.done >= NAMES.length / 2 ? 'good' : 'bad') : null;
   },
   end: { good: 'Across the water somebody has lit a lamp, and put it out, and lit it again.', bad: 'Some of them went out in the reeds. Hesk will fetch them in the morning.' },
-  pay: (p, how) => ({ xp: Math.round((110 + 115 * Math.min(p.level, 6)) * (how === 'good' ? 0.8 : 0.4) / 5) * 5, coins: how === 'good' ? 30 : 10, goods: how === 'good' ? { trout: 3 } : { trout: 1 } }),
+  pay: (p, how) => ({ xp: Math.round(valeWork(Math.min(p.level, 6)) * (how === 'good' ? 0.8 : 0.4) / 5) * 5, coins: how === 'good' ? 30 : 10, goods: how === 'good' ? { trout: 3 } : { trout: 1 } }),
 };

@@ -280,7 +280,7 @@ export interface WireTale {
   goals: readonly { x: number; z: number; r: number }[];
 }
 /** `full`: MAX_ACTIVE_TALES reached. Tales whose time has not come are not offered at all, except for want of a level. */
-export interface TaleOffer { id: string; status: 'available' | 'active' | 'ready' | 'level' | 'full' | /** Work from a board that has just been done. */ 'resting'; /** Seconds until it is posted again. */ waitSec?: number }
+export interface TaleOffer { id: string; status: 'available' | 'active' | 'ready' | 'level' | 'full' | /** There to be had, for somebody smaller than me. */ 'past' | /** Work from a board that has just been done. */ 'resting'; /** Seconds until it is posted again. */ waitSec?: number }
 
 /** Things the client can press F on. Sent as entities of kind 'npc' or 'object'; `d` is one of these. */
 export type InteractableId = /** A lever, a chest, a book or a way out in a dungeon: `meta.fixture` says which kind. `d` is `fixture_<kind>`. */ 'fixture' | 'elder' | 'merchant' | 'guard' | 'villager' | 'supply_crate' | 'storehouse_chest' | 'siege_engine' | 'war_standard'
@@ -355,7 +355,7 @@ export type ServerMsg =
   /** The whole quest log whenever any part of it changes. */
   | { t: 'quests'; log: WireQuest[]; /** Carrying a supply crate for this quest: slower, dropped on death. */ carrying: string | null }
   /** Somebody with a name answers. The client closes the dialog by itself when one walks away. */
-  | { t: 'talk'; npc: number; who: PersonId; text: string; tales: TaleOffer[]; services: Service[]; /** What one can say to that. */ answers?: TaleAnswer[] }
+  | { t: 'talk'; npc: number; who: PersonId; text: string; /** It is an answer, or about what I have come for, and not small talk: to be read before anything else. */ said?: true; tales: TaleOffer[]; services: Service[]; /** What one can say to that. */ answers?: TaleAnswer[] }
   /** A merchant's counter. Stock and prices are shared data (VENDORS, vendorGear). null = closed (walked away). */
   | { t: 'shop'; npc: number; vendor: VendorId | null; /** What they ask, against the usual; left out: the usual. Things sold a moment ago are not part of it. */ rate?: number; /** Sold a moment ago, newest first; costs what was paid for it. */ buyback: ItemInstance[] }
   /** Lessons are shared data (LESSONS), what is known is in `self`. */

@@ -73,5 +73,7 @@ export const GOSSIP: readonly (readonly [tale: TaleId, line: string])[] = [
   ['tale:boglings', 'You can hear yourself think at the lake again. $ did that.'], ['tale:mudwallow', 'The lake\'s up a foot. $ killed what was drinking it.'], ['tale:burrowkin', '$ went down the quarry and came up again. In that order.'],
   ['tale:tallowick', 'Dunn\'s men are back at work. Look at $, not a hair singed. Some hair singed.'], ['tale:spinners', 'I found a cobweb this morning and I thought of $. Kindly.'], ['tale:silkmother', '$ burned the heart out of the Webwood. Walk softly near that one.'],
   ['tale:sashes', 'There\'s $. The Red Sash has a price on that head. I\'d never. It\'s not a good price.'], ['tale:rusk', 'Rusk\'s dead. $ did it. Hobb smiled, I saw it, it was horrible.'], ['tale:bones', 'My uncle\'s stopped walking about, thanks to $. He\'s been dead nine years.'],
+  ['tale:half', '$\'s half way round the bounds. On foot! With the book!'],
   ['tale:king', '$ killed a king. Up at Thornkeep, on a weekday. Get out of the way and let them drink.'],
+  ['tale:book', '$ went once round. All of it. My grandfather got as far as the orchard, and stayed for the cider.'],
 ];

@@ -10,7 +10,7 @@ import { requestState, stopMoving, type AiState } from './types.ts';
 /**
  * Wolves live off something, and it is not players. Now and then a pack that has nothing better to do goes for a
  * boar or a ram, within sight of somebody: without anyone to see it nothing of the kind happens. The prey runs,
- * and about every other time it gets away. Whoever steps in between has both of them on his hands.
+ * and about every other time it gets away. None of them has eyes for whoever looks on.
  */
 const EVERY_MS = 50_000, SEEN_FROM = 24, SEEN_TO = 52, PREY_FROM = 6, PREY_TO = 31;
 /** The prey keeps up this share of its best pace, the hunters all of theirs. */

@@ -11,7 +11,7 @@ import { placeIn } from './cell.ts';
 import { regionOf } from './ids.ts';
 import { reachIn } from './outline.ts';
 import { planOf, type Place } from './plan.ts';
-import type { PlaceId, TaleDef } from './tale.ts';
+import { isPast, type PlaceId, type TaleDef } from './tale.ts';
 
 /** Briarvale and all regions in one book each: who there is, what they tell, and what the places are called. */
 
@@ -41,6 +41,8 @@ export function closedDungeon(t: Pick<TaleDef, 'goals'>): string | null {
   for (const g of t.goals) if ('inside' in g && g.inside && !Object.hasOwn(ZONES, g.inside)) return g.inside;
   return null;
 }
+/** What comes before it is behind him. The bounds go on also for whoever has outgrown the work of a place, and nobody who has is sent back for a page. */
+export const isNext = (t: TaleDef, done: (id: string) => boolean, level: number): boolean => t.after.every((a) => done(a) || ((t.page ?? TALES[a]!.page) !== undefined && isPast({ region: t.region, level: TALES[a]!.level }, level)));
 /** Everything this person has a part in, in the order it is told. */
 export const talesOf = (who: PersonId): readonly TaleDef[] => byPerson.get(who) ?? [];
 
