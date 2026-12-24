@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { BOOKS, COVER, MANNERS, arrivalsIn, bareAlong, holdOn, planOf, settleRealm, wondersOf, type RegionId, type Trouble } from '@frontier/shared';
+import { BOOKS, COVER, MANNERS, arrivalsIn, bareAlong, holdOn, planOf, settleRealm, tilledIn, wondersOf, type RegionId, type Trouble } from '@frontier/shared';
 import { coverKinds, coverOf } from '../../packages/client/src/render/env/continent/footroom.ts';
 import { landDrawn, landTroubles } from '../../packages/client/src/render/env/continent/sense.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
@@ -27,13 +27,13 @@ it('knows how much ground every kind of thing covers', () => {
 }, 120_000);
 /** The first two hundred metres of a country and of the open country before a town: `npx tsx scripts/sense/arrivals.ts --list`. */
 it('says at every border whose land this is, and has something to see along the roads from there', () => {
-  const unmarked: string[] = [], bare: string[] = []; let ways = 0;
+  const unmarked: string[] = [], bare: string[] = [], towns = BOOKS.flatMap((b) => [...planOf(b.id)!.places.values()].flatMap((p) => (p.hub ? [{ x: p.hub.square.x, z: p.hub.square.z, r: p.hub.r }] : []))), tilled = tilledIn(BOOKS.flatMap((b) => [...planOf(b.id)!.places.values()].flatMap((p) => (p.hub ? [p.hub] : [])))); let ways = 0;
   for (const { id } of BOOKS) {
     const plan = planOf(id)!, things = [...plan.structures, ...plan.planted, ...plan.people.values(), ...wondersOf(plan).flatMap((w) => w.pieces)], marks = plan.structures.filter((s) => s.kind === MANNERS[id].mark);
     for (const a of arrivalsIn(id, [...plan.places.values()].flatMap((p) => (p.hub ? [{ x: p.hub.square.x, z: p.hub.square.z, r: p.hub.r }] : [])))) {
-      ways++; const at = a.pts[0]!, name = `${a.from ? `${a.from} > ${id}` : `${id}, out of town`} at ${at.x.toFixed(0)}/${at.z.toFixed(0)}`, { most, from } = bareAlong(a, things);
+      ways++; const at = a.pts[0]!, name = `${a.from ? `${a.from} > ${id}` : `${id}, out of town`} at ${at.x.toFixed(0)}/${at.z.toFixed(0)}`, { most, from } = bareAlong(a, [...things, ...a.pts.filter((q) => tilled(q.x, q.z, 20))]);
       // Right before a town its gate says so, and the Host lets nobody put anything up before its walls.
-      if (a.from && a.pts.length > 25 && !a.pts.slice(0, 10).some((q) => holdOn(q.x, q.z, 24)) && !marks.some((s) => a.pts.slice(0, 11).some((q) => Math.hypot(s.x - q.x, s.z - q.z) < 12))) unmarked.push(name);
+      if (a.from && a.pts.length > 25 && !a.pts.slice(0, 10).some((q) => holdOn(q.x, q.z, 24)) && !towns.some((t) => Math.hypot(t.x - at.x, t.z - at.z) < t.r + 76) && !marks.some((s) => a.pts.slice(0, 11).some((q) => Math.hypot(s.x - q.x, s.z - q.z) < 12))) unmarked.push(name);
       if (most > 60) bare.push(`${name}: ${most} m from ${from}`);
     }
   }

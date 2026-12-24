@@ -10,6 +10,7 @@ import { sizeOf } from './boxes.ts';
 import { tilledIn } from './builtTown.ts';
 import { dry, unevenness, type Spot } from './ground.ts';
 import { homesOf, type Homes } from './grounds.ts';
+import type { HubPlan } from './hubs.ts';
 import type { Clearing, Place, Planted, RealmSpawn } from './plan.ts';
 import { toLines } from './quiet.ts';
 import { bears } from './sense.ts';
@@ -21,7 +22,7 @@ import { bears } from './sense.ts';
  * Asked for by the owner on 2026-12-24: "The biggest problem was the empty ground between assets."
  */
 export interface Between {
-  region: RegionId; places: ReadonlyMap<string, Place>;
+  region: RegionId; places: ReadonlyMap<string, Place>; /** All that lie here or reach over a border into it. */ towns: readonly HubPlan[];
   /** Everything that stands, with what belongs to others. */ standing: readonly Structure[]; /** The houses of the open country. */ own: readonly Structure[];
   planted: Planted[]; clearings: Clearing[]; worn: Clearing[];
   lanes: readonly (readonly Spot[])[]; ways: readonly (readonly Spot[])[]; /** Turf with a picture in it. */ bare: readonly Clearing[];
@@ -112,7 +113,7 @@ function roomFor(o: Between): Book {
   const add = (s: Structure): void => { const p = plateOf(s); into(plates, p.cx, p.cz, p.r + 5, p); }, disc = (x: number, z: number, r: number): void => { into(discs, x, z, r + 6, { x, z, r }); };
   o.standing.forEach(add); for (const t of o.planted) disc(t.x, t.z, growthDef(t.kind).r * t.s + 0.3); for (const f of o.feet) disc(f.x, f.z, 1.3); for (const h of o.hearts) disc(h.x, h.z, 7); for (const s of o.spawns) for (const q of s.route ?? [s]) disc(q.x, q.z, 1.6);
   const hubs = [...o.places.values()].flatMap((p) => (p.hub ? [{ ...p.hub.square, r: p.hub.r + 9 }] : []));
-  const tilled = tilledIn([...o.places.values()].flatMap((p) => (p.hub ? [p.hub] : [])));
+  const tilled = tilledIn(o.towns);
   let row: StructureKind | null = null;
   const inside = (x: number, z: number, spare: number, over?: Structure): boolean => (plates.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((p) => { if (p.s === over || p.s.kind === row) return false; const dx = x - p.cx, dz = z - p.cz; return Math.abs(dx * p.c - dz * p.n) < p.hx + spare && Math.abs(dx * p.n + dz * p.c) < p.hz + spare; });
   const open = (x: number, z: number, r: number, road: number, over?: Structure): boolean => !inside(x, z, r, over) && !(discs.get(key(Math.floor(x / G), Math.floor(z / G))) ?? []).some((d) => (d.x - x) ** 2 + (d.z - z) ** 2 < (d.r + r) ** 2) && contRoadDistance(x, z) >= road && toLines(o.ways, x, z, 8) >= r * 0.5 + 1.7 && toLines(o.lanes, x, z, 8) >= r * 0.5 + 2.6

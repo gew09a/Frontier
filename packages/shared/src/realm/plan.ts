@@ -7,7 +7,7 @@ import type { PersonId } from '../vale/people.ts';
 import type { ThingId } from '../vale/things.ts';
 import type { PlaceRow, RegionContent } from './author.ts';
 import { broughtPlan, packPlan, unpackPlan, written, type BakedPlan } from './bake.ts';
-import { bookOf } from './books.ts';
+import { BOOKS, bookOf } from './books.ts';
 import { piecesOf, roomOf } from './camps.ts';
 import { onFloor, roomOf as insideOf } from '../vale/rooms.ts';
 import type { At, CampLook, Want } from './draft.ts';
@@ -135,6 +135,25 @@ export function createLocator(book: RegionContent, complain: (text: string) => v
 /** Outside its last hedge a village is open country: whoever comes from the next one walks up to the first house. */
 function throughOf(hub: HubPlan): (x: number, z: number) => boolean { const t = townOf(hub)!; return (x, z) => !t.plots.some((p) => toRim(p.quad, { x, z }) < 2.5) && !t.strips.some((q) => q.points.some((p) => Math.hypot(p.x - x, p.z - z) < q.half + 2)) && (!t.input.wall || t.gates.some((g) => { const [u, v] = seenFrom(g, { x, z }); return v > 2.5 && v < 60 && Math.abs(u) < v * 1.2 + 3; })); }
 
+type Locator = ReturnType<typeof createLocator>;
+interface HubSpot { name: string; h: RegionContent['draft']['hubs'][string]; spot: Spot }
+const hubsIn = ({ draft }: RegionContent, find: Locator): HubSpot[] => Object.entries(draft.hubs).map(([name, h]) => ({ name, h, spot: find.find(h.at) }));
+/** One of them laid out: at the land's own site if it has one there, or else on open ground. */
+function hubAt({ id: region }: RegionContent, find: Locator, { name, h, spot }: HubSpot, hubs: readonly HubSpot[]): { id: RealmId; site: Site | undefined; exact: Site; plan: HubPlan } {
+  const id: RealmId = `${region}:${name}`, site = find.site(h.at.by), exact = site && Math.hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: HUB_R[h.kind] };
+  return { id, site, exact, plan: layOutHub(id, h, exact, hubs.filter((o) => o.name !== name).map((o) => ({ ...o.spot, kind: o.h.kind }))) };
+}
+/** So far from its middle a town may have its last field. */
+const TOWN_REACH_M = 230;
+/** Towns of the neighbours that lie at the border of this country: their gardens and their corn do not end there. */
+export function townsOver(region: RegionId): HubPlan[] {
+  return BOOKS.flatMap((book) => {
+    if (book.id === region) return [];
+    const find = createLocator(book, () => {}), hubs = hubsIn(book, find);
+    return hubs.filter(({ h, spot }) => h.kind !== 'camp' && Array.from({ length: 32 }, (_, i) => { const d = i % 2 ? TOWN_REACH_M : TOWN_REACH_M / 2; return regionAt(spot.x + Math.sin(i * 0.196) * d, spot.z + Math.cos(i * 0.196) * d); }).includes(region)).map((o) => hubAt(book, find, o, hubs).plan);
+  });
+}
+
 function settle(book: RegionContent): RegionPlan {
   const { id: region, draft } = book, complaints: string[] = [], complain = (t: string): void => { complaints.push(t); }, find = createLocator(book, complain);
   const structures: Structure[] = [], clearings: Clearing[] = [], worn: Clearing[] = [], planted: Planted[] = [], hearts: Heart[] = [], spawns: RealmSpawn[] = [], people = new Map<PersonId, Door>(), things: PlacedThing[] = [], wakes: Door[] = [], sites: Site[] = [], stones: Record<string, Door> = {}, safe: SafeSpot[] = [], guards: Door[] = [], villagers: Spot[] = [], chests: Door[] = [];
@@ -146,9 +165,9 @@ function settle(book: RegionContent): RegionPlan {
   const place = (name: string): Place => places.get(name.includes(':') ? name : `${region}:${name}`)!;
 
   // ── Hubs, then areas: an area may lie by a hub, and a hub by an area ──
-  const hubs = Object.entries(draft.hubs).map(([name, h]) => ({ name, h, spot: find.find(h.at) }));
-  for (const { name, h, spot } of hubs) {
-    const id: RealmId = `${region}:${name}`, site = find.site(h.at.by), exact = site && Math.hypot(site.x - spot.x, site.z - spot.z) < 1 ? site : { id, kind: 'camp' as const, region, ...spot, yaw: (hashString(id) % 628) / 100, r: HUB_R[h.kind] }, plan = layOutHub(id, h, exact, hubs.filter((o) => o.name !== name).map((o) => ({ ...o.spot, kind: o.h.kind })));
+  const hubs = hubsIn(book, find);
+  for (const o of hubs) {
+    const { name, h } = o, { id, site, exact, plan } = hubAt(book, find, o, hubs);
     places.set(id, { row: book.places[id]!, outline: { ...outlineOf(id, plan.square, plan.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan });
     structures.push(...plan.structures); guards.push(...plan.guards); villagers.push(...plan.villagers);
     // Beside a roadside stone nobody puts up a second one: that one moves in with them, and gets their name.
@@ -321,19 +340,20 @@ function settle(book: RegionContent): RegionPlan {
     const own = s.area ? places.get(s.area)?.row.packs ?? [] : [], weak = baseOf([s.enemy]) <= cap ? null : [...own, ...book.wild.packs].filter((k) => k.who.length === 1 && baseOf(k.who) <= cap)[0]?.who[0] ?? null, enemy = weak ?? s.enemy;
     spawns[i] = { ...s, enemy, level: Math.max(baseOf([enemy]), Math.min(s.level, cap)), ...(d < OFF_ROAD_M ? { mild: true } : {}) };
   });
+  const towns = [...[...places.values()].flatMap((p) => (p.hub ? [p.hub] : [])), ...townsOver(region)];
   if (spreads(book)) arrive({
-    region, tilled: tilledIn([...places.values()].flatMap((p) => (p.hub ? [p.hub] : []))), towns: [...places.values()].flatMap((p) => (p.hub ? [{ x: p.hub.square.x, z: p.hub.square.z, r: p.hub.r }] : [])), structures, planted, clearings, lanes, ways, bare,
+    region, tilled: tilledIn(towns), towns: towns.map((t) => ({ x: t.square.x, z: t.square.z, r: t.r })), structures, planted, clearings, lanes, ways, bare,
     feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests, ...hearts, ...Object.values(stones), ...sitesOf(region), ...spawns, ...spawns.flatMap((s) => (s.route ? evenly(s.route, 3) : []))],
   });
   const heads = headsOf(region, [...people.values(), ...wakes, ...things, ...structures.filter((q) => q.kind === 'waystone'), ...sitesOf(region).filter((q) => q.kind === 'waystone' || q.kind === 'bridge')]); structures.push(...heads.springs); for (const s of heads.springs) clearings.push({ x: s.x, z: s.z, r: 6 * s.s });
   for (const s of heads.stones) { planted.push({ kind: 'boulder', x: s.x, z: s.z, s: Math.round(s.s * 100) / 100, seed: Math.abs(Math.round(s.x * 7 + s.z)) % 4096 }); clearings.push({ x: s.x, z: s.z, r: 2.5 }); }
-  const laid = sensible({ region, book, places, structures, people, things, wakes, guards, chests, hearts, lanes, stones }, ways);
+  const laid = sensible({ region, book, places, structures, people, things, wakes, guards, chests, hearts, lanes, stones, towns }, ways);
   const all = [...laid.town, ...laid.own];
   // The clearing round a building goes with it, and grows over where nothing has been built after all.
   const went = new Map(laid.went.map((w) => [`${Math.round(w.from.x * 1000)} ${Math.round(w.from.z * 1000)}`, w]));
   for (let i = clearings.length - 1; i >= 0; i--) { const c = clearings[i]!, w = went.get(`${Math.round(c.x * 1000)} ${Math.round(c.z * 1000)}`); if (!w) continue; const f = sizeOf(w.from.kind, w.from.s); if (Math.abs(c.r - Math.hypot(f.hx, f.hz) - 2) > 0.25) continue; if (w.to) clearings[i] = { x: w.to.x, z: w.to.z, r: c.r }; else clearings.splice(i, 1); }
   // Then what lies between the things: only where somebody has thought about what the places are made of.
-  if (spreads(book)) all.push(...between({ region, places, standing: [...all, ...laid.others], own: laid.own, planted, clearings, worn, lanes, ways, bare, spawns, feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests], hearts }));
+  if (spreads(book)) all.push(...between({ region, places, towns, standing: [...all, ...laid.others], own: laid.own, planted, clearings, worn, lanes, ways, bare, spawns, feet: [...people.values(), ...things, ...wakes, ...guards, ...villagers, ...chests], hearts }));
   return { region, book, places, structures: all, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints };
 
 }

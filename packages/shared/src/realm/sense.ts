@@ -11,6 +11,7 @@ import { holdLayout } from '../war/layouts.ts';
 import { tilledIn, townOf } from './builtTown.ts';
 import { dry, type Spot } from './ground.ts';
 import type { HeartName } from './hearts.ts';
+import type { HubPlan } from './hubs.ts';
 import type { RegionPlan } from './plan.ts';
 import { toLines } from './quiet.ts';
 import { asTheyWillStand, wondersOf } from './wonders.ts';
@@ -19,7 +20,9 @@ import { asTheyWillStand, wondersOf } from './wonders.ts';
  * Common sense for a country, last of all, when every place has been filled (sense/tidy.ts does the work): nothing in a road, on a
  * cart track or on a trodden path, nothing in anything else, boats on water. `ways`: the paths that filling.ts has trodden.
  */
-type Told = Pick<RegionPlan, 'region' | 'book' | 'places' | 'structures' | 'people' | 'things' | 'wakes' | 'guards' | 'chests' | 'hearts' | 'lanes' | 'stones'>;
+type Laid = Pick<RegionPlan, 'region' | 'book' | 'places' | 'structures' | 'people' | 'things' | 'wakes' | 'guards' | 'chests' | 'hearts' | 'lanes' | 'stones'>;
+/** `towns`: all that lie here or reach over a border into it. */
+type Told = Laid & { readonly towns: readonly HubPlan[] };
 /** Half a cart track, and half a path between two farms: grass grows at its edges, and hedges may come nearer. */
 const LANE_HALF_M = 2.1, PATH_HALF_M = 1.5, AROUND_M = 120;
 
@@ -28,17 +31,17 @@ const LOOKS = 240;
 
 /** `others`: what stands there besides and is not the country's own: holds, finds, the large things of places. */
 export function sensible(o: Told, ways: readonly (readonly Spot[])[]): { town: Structure[]; own: Structure[]; others: Structure[]; /** Where each of the country's own stood before, and where it stands now, if anywhere. */ went: { from: Structure; to: Structure | null }[] } {
-  const { region, places, lanes } = o, all = asTheyWillStand(o as RegionPlan), ofTown = new Set([...places.values()].flatMap((p) => p.hub?.structures ?? [])), town = all.filter((s) => ofTown.has(s)), own = all.filter((s) => !ofTown.has(s));
+  const { region, places, lanes } = o, all = asTheyWillStand(o as Laid as RegionPlan), ofTown = new Set([...places.values()].flatMap((p) => p.hub?.structures ?? [])), town = all.filter((s) => ofTown.has(s)), own = all.filter((s) => !ofTown.has(s));
   const box = own.reduce((b, s) => ({ x0: Math.min(b.x0, s.x), x1: Math.max(b.x1, s.x), z0: Math.min(b.z0, s.z), z1: Math.max(b.z1, s.z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
   const near = (p: Spot): boolean => p.x > box.x0 - AROUND_M && p.x < box.x1 + AROUND_M && p.z > box.z0 - AROUND_M && p.z < box.z1 + AROUND_M;
   // A town is full of what is in nobody's plan, because both sides work it out: barrels, hurdles, lamps. It is there all the same.
-  const hubs = [...places.values()].flatMap((p) => (p.hub ? [p.hub] : [])), tilled = tilledIn(hubs);
-  const others = [...town, ...hubs.flatMap((h) => townOf(h)?.small ?? []), ...HOLDS.filter(near).flatMap((h) => holdLayout(h, 'host', 3).structures), ...FIND_LIST.filter((f) => f.kind !== 'heart' && near(f)).flatMap((f) => piecesAt(f)), ...wondersOf(o as RegionPlan).flatMap((w) => w.pieces)];
+  const here = new Set([...places.values()].map((p) => p.hub)), over = o.towns.filter((h) => !here.has(h)), tilled = tilledIn(o.towns), theirs = tilledIn(over);
+  const others = [...town, ...over.flatMap((h) => h.structures), ...o.towns.flatMap((h) => townOf(h)?.small ?? []), ...HOLDS.filter(near).flatMap((h) => holdLayout(h, 'host', 3).structures), ...FIND_LIST.filter((f) => f.kind !== 'heart' && near(f)).flatMap((f) => piecesAt(f)), ...wondersOf(o as Laid as RegionPlan).flatMap((w) => w.pieces)];
   const feet = new Map<string, Spot[]>(), G = 16; for (const p of [...o.people.values(), ...o.things, ...o.wakes, ...o.guards, ...o.chests, ...o.hearts, ...Object.values(o.stones)]) { const k = `${Math.floor(p.x / G)},${Math.floor(p.z / G)}`, l = feet.get(k); if (l) l.push(p); else feet.set(k, [p]); }
   const onFeet = (s: Structure): boolean => { for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const p of feet.get(`${Math.floor(s.x / G) + i},${Math.floor(s.z / G) + k}`) ?? []) if (covers(s, p.x, p.z, 0.7)) return true; return false; };
   const boats: Structure[] = [];
   // Every piece keeps its number on the way, so that what belongs to it can go along.
-  const numbered = own.map((s, i): Structure & { no: number } => ({ ...s, no: i })), laid = tidy(numbered.flatMap((s) => afloat(asMeant(s), o, boats)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region && !besideFind(x, z))), {
+  const numbered = own.map((s, i): Structure & { no: number } => ({ ...s, no: i })), laid = tidy(numbered.filter((s) => s.kind === 'waystone' || !theirs(s.x, s.z, 0.6)).flatMap((s) => afloat(asMeant(s), o, boats)).flatMap((s) => flatter(s, (x, z) => dry(x, z) && regionAt(x, z) === region && !besideFind(x, z))), {
     others,
     road: (x, z) => Math.min(contRoadDistance(x, z), lanes.length ? toLines(lanes, x, z, 14) - LANE_HALF_M : Infinity, ways.length ? toLines(ways, x, z, 12) - PATH_HALF_M : Infinity),
     stays: (s) => s.kind === 'waystone' || s.kind === 'spring_head' || (BOATS.has(s.kind) && !dry(s.x, s.z)),
