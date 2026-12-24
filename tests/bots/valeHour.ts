@@ -497,7 +497,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         if (w.status === 'ready') { const who = enderOf(t, classId), n = p.tales.done.length; if (tried < 3) plans.push({ d: d(person(who)?.move ?? PEOPLE[who]) * 0.75, what: `to ${PEOPLE[who].name} with ${t.name}`, run: function* () { yield* call(who); if (p.tales.done.length === n) hopeless.set(w.id, tried + 1); } }); continue; }
         const i = t.goals.findIndex((_, k) => goalOpen(t, w.parts, k)); const lost = beaten.get(w.id); if (i < 0 || tried >= 2 || (lost && lost.n >= 2 && lost.level >= p.level && now() - lost.at < AGAIN_MS)) continue;
         // What is over one's head can wait, and somebody with a skull beside his name needs friends or two more levels.
-        if (t.level > p.level + 1 || (t.hard && p.level < t.level + 1)) continue;
+        if (t.level > p.level + 1 || (t.hard && p.level < Math.min(10, t.level + 1))) continue;
         const to = w.goals[0]; if (!to) continue;
         plans.push({ d: Math.max(0, d(to) - to.r) + 15 * Math.max(0, t.level - p.level) + tried * 120, what: `${t.name}: ${(t.goals[i] as TaleGoal).label ?? ''}`, run: function* () { const before = w.parts.join(), n = p.level, fell = out.deaths; yield* pursue(t, i); listen(); const w2 = wire(w.id); if (w2 && w2.status === 'active' && w2.parts.join() === before && p.level === n) hopeless.set(w.id, tried + 1); else if (out.deaths > fell) beaten.set(w.id, { level: p.level, n: (beaten.get(w.id)?.n ?? 0) + 1, at: now() }); } });
       }

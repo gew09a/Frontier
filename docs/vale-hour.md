@@ -6,7 +6,7 @@ What somebody new sees, does, gets and reads, minute by minute, and what is wron
 
 ## Where we want to be
 
-Goals for the scripted warrior, agreed with the coordinator: level 5 by minute 20, level 8 by 55, reading under 12 %, the first quest against the Host by minute 25, one event at least every ten minutes, at most 3 deaths in 75 minutes (ranger 3, mage 6).
+Goals for the scripted player since 24 December: level 5 by minute 20, level 10 by 90 to 100, reading under 12 %, one event at least every ten minutes, at most 3 deaths in 75 minutes (ranger 3, mage 6). Briarvale runs from level 1 to 10; until then it ran to 8, and most of its quests were for less than 5.
 
 | | target (a person) | target (this player) | before | now: warrior, mage, ranger |
 |---|---|---|---|---|
@@ -24,6 +24,35 @@ Goals for the scripted warrior, agreed with the coordinator: level 5 by minute 2
 **Two measurements stand side by side in the last column.** Level 5, level 8, reading and deaths are from 24 December, 75 minutes, with the six rebuilt quests (see "Measured last"). The other rows are older, from 23 December, and have not been repeated. One run per class with one seed. Another seed moves the levels by up to five minutes and the deaths by up to seven, so one run says nothing about deaths.
 
 **The yardstick changed on 24 December.** Until then the player did not count what people say to one's face as reading, and never bought a potion in Briarvale. Reading before that day is therefore too low by about 5 %.
+
+## The way: once round
+
+Asked for by the owner on 24 December: levels go up quickly, most quests are for the higher ones, nobody of level 4 is sent after things of level 1, and the walk round the vale comes at the beginning, one place at a time.
+
+**The tradition.** Everybody new walks the bounds. Alda gives one the book as soon as the trainer is done with one; whoever is in charge of a place signs it, has work of his own, and turns the page when the most of it is done. `page` on a quest (data/tales.ts) makes it one of these; the talk window says which page it is.
+
+| page | from, to | level | what there is to do | who lives there |
+|---|---|---|---|---|
+| | Larkwell | 1 | A New Name in the Ledger, Ask Somebody Who Knows, one's own straw man, What the Fox Left | straw |
+| 1 | Alda to **Odo**, Goldmeadow and Sowhollow | 1 to 3 | Rooting Out Trouble, Next Year's Bread, Sixteen Sacks, They Have Been at the Wax (Ambrose Fell) | boars 1 to 3, diggers 3 |
+| 2 | Odo, by Ambrose's hives, to **Dilys**, the orchard | 3 | Windfalls | boars 3 |
+| 3 | Dilys to **Jory**, the Southwood | 4 to 5 | What the Snares Caught, Measured Twice, The One That Taught Them | wolves 4, Greymaw 5 |
+| 4 | Jory, by Bet's fire in the Smoulder, to **Hesk**, Stillmere | 4 to 6 | Three Bowls, Cut Loose, It Washed Up, What the Lake Dragged In, For the Boats, Lake in the Well, Drinker of the Lake | boglings 5, Mudwallow 6 |
+| 5 | Hesk home to **Alda**, half way | 5 to 7 | Carts Stop Here, A Man With a Table, One Short, A Line in Their Book, Long Short Short Long | road wolves 6, levymen 6 |
+| 6 | Borin to **Dunn**, the Candlepit | 6 to 8 | Candles in the Dark, A Short Fuse, What They Burn, Lord of Candles | diggers 6 and 7, Tallowick 8 |
+| 7 | Dunn to **Elsbeth**, the Webwood | 7 to 8 | Eight Legs Too Many, Moonpetal, Heart of the Webwood | spinners 7, the Silkmother 8 |
+| 8 | Elsbeth home to **Alda**, six letters on the way | 7 | | |
+| 9 | Hobb to **Vane**, Northwatch, with Redsash, the Lookout, Highfold, the Paymaster | 8 to 9 | Red Sashes, One Puff for a Man, Good Eyes, A Square Fire, Before They Hatch, Four-One-One, Somebody Pays Them, Return to Sender, The Captain's Price, Never a Penny Out | bandits and levymen 8 and 9 |
+| 10 | Vane to **Cassian**, the Barrowfield and Thornkeep | 9 to 10 | Lie Down Again, The Words, A Crown in Pieces, The Hollow King | the dead 9 and 10 |
+| 11 | Alda, Pip, Alda | 10 | the last page | |
+
+**Rules.**
+- Seven quests for the first two levels, 41 of 58 for level 5 and above.
+- No enemy of a quest stands more than one level below what the quest is meant for (shared/test/bounds.test.ts).
+- What is two levels below somebody has no golden mark any more and is not brought up; it is still in the list of whoever asks (`isPast`). Pages of the bounds never grow old, and what they wait for falls away two levels later (`isNext`), so nobody is sent back.
+- The arrow goes to the nearest work first, and when there is none to whoever has the next page.
+- What a quest pays is a share of what the same work pays elsewhere, from level 5 on about half (`SHARE` in data/tales.ts): there are more than forty of them, and nobody is to be past a place before he gets there. What happens by itself pays by the same measure.
+- Somebody from before there was a book goes on from the furthest page he has done.
 
 ## Events
 

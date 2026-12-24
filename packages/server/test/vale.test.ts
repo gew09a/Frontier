@@ -266,6 +266,8 @@ describe('tales', () => {
       const before = left.size;
       for (const id of [...left]) {
         const t = TALES[id]!;
+        // Whoever has outgrown a place goes on without its work, and setTale below fills in what lies behind.
+        if (s.p.tales.done.includes(id)) { left.delete(id); continue; }
         if (s.p.level < t.minLevel) setLevel(a.zone, s.p, t.minLevel);
         if (!talesAt(s.p, t.giver).some((o) => o.id === id && (o.status === 'available' || o.status === 'past'))) continue;
         expect(acceptTale(s.p, t.giver, id)).toBe(true);
