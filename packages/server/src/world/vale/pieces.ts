@@ -87,8 +87,9 @@ export const personOf = (zone: Zone, id: string): NpcEntity | undefined => [...z
 export function calls(zone: Zone, id: string, text: string): void { const e = personOf(zone, id); if (e) emitAt(zone, { e: 'say', id: e.id, text }, e.move.x, e.move.z); }
 export const says = (zone: Zone, e: Entity, text: string): void => emitAt(zone, { e: 'say', id: e.id, text }, e.move.x, e.move.z);
 /** Somebody for the occasion, or something that floats: drawn with this body, and nobody one could hit. */
-export function extra(zone: Zone, run: Run, body: string, name: string, x: number, z: number, yaw: number, part: string): NpcEntity {
+export function extra(zone: Zone, run: Run, body: string, name: string, x: number, z: number, yaw: number, part: string, /** Not on the ground: this high from the first moment. */ y?: number): NpcEntity {
   const e = createNpc(zone.nextId(), 'thing', name, null, x, z, yaw, zone.collision, { body });
+  if (y !== undefined) lift(zone, e, y);
   addEntity(zone, e); run.cast.add(e.id); run.part.set(e.id, part);
   return e;
 }
