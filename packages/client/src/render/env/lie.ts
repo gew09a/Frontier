@@ -9,17 +9,21 @@ export interface Lie { y: number; gx: number; gz: number }
 type Height = (x: number, z: number) => number;
 
 const STEPS = 6, SIN = Array.from({ length: STEPS }, (_, i) => Math.sin((i / STEPS) * Math.PI * 2)), COS = Array.from({ length: STEPS }, (_, i) => Math.cos((i / STEPS) * Math.PI * 2));
+const RING = new Float64Array(STEPS);
 /** Taken round the whole foot, not at one point: a stone beside it, or the edge of a road, would throw it over. `most`: steeper than this nothing goes along, it sinks in instead. */
 export function lieOf(height: Height, x: number, z: number, r: number, most = 1.3): Lie {
   const c = height(x, z); let gx = 0, gz = 0, mean = 0;
-  for (let i = 0; i < STEPS; i++) { const y = height(x + SIN[i]! * r, z + COS[i]! * r); gx += SIN[i]! * y; gz += COS[i]! * y; mean += y; }
+  for (let i = 0; i < STEPS; i++) { const y = (RING[i] = height(x + SIN[i]! * r, z + COS[i]! * r)); gx += SIN[i]! * y; gz += COS[i]! * y; mean += y; }
   gx /= (STEPS / 2) * r; gz /= (STEPS / 2) * r; mean /= STEPS;
   const g = Math.hypot(gx, gz), k = g > most ? most / g : 1;
   // Over a bump or in a dip: between its middle and what is round it, and never above either by much.
-  return { y: Math.min(c + 0.06, (c + mean) / 2) - (g - g * k) * r * 0.6, gx: gx * k, gz: gz * k };
+  const y = Math.min(c + 0.06, (c + mean) / 2) - (g - g * k) * r * 0.6;
+  // Where the hill falls away faster below than it rises above, that side of the foot would hang in the air: then all of it goes deeper.
+  let hang = 0; for (let i = 0; i < STEPS; i++) { const o = y + (SIN[i]! * gx + COS[i]! * gz) * k * r - RING[i]!; if (o > hang) hang = o; }
+  return { y: y - Math.min(0.32 * r, Math.max(0, hang - 0.05 * r) * 0.8), gx: gx * k, gz: gz * k };
 }
 /** Breadth of the root plate, or of a stone. */
-export const footOf = (kind: ScatterKind, s: number): number => Math.min(3.4, Math.max(0.6, growthDef(kind).r * s * (growthDef(kind).h > 5 ? 2.1 : 1)));
+export const footOf = (kind: ScatterKind, s: number): number => Math.min(3.4, Math.max(0.6, growthDef(kind).r * s * (growthDef(kind).h > 5 ? 2.3 : 1)));
 /** Old trees on a steep hill lean into it a little: metres sideways per metre up. Up to 35 degrees they stand straight. */
 export function leaning(l: Lie, tall: boolean): readonly [number, number] {
   const g = Math.hypot(l.gx, l.gz); if (!tall || g < 0.62) return [0, 0];
