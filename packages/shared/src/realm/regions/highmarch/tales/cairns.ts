@@ -13,7 +13,7 @@ export const CAIRNS: Readonly<Record<string, TaleDraft>> = {
   },
   eleven_years: {
     level: 23, name: 'Eleven Good Years', giver: 'tobber', after: ['fourth_man'], minLevel: 22,
-    text: 'I went at the ford, that\'s sixty years back. Old Marrick on my left was the first of us. \n\nI can\'t see the dates from in here. Read me six?',
+    text: 'I went at the ford, that\'s sixty years back. Old Marrick on my left was the first of us.\n\nI can\'t see the dates from in here. Read me six?',
     calls: 'They\'re under the lichen! Marrick\'s ticklish, take no notice!',
     wait: 'Under the lichen. Just rub it. Marrick\'s ticklish, take no notice.',
     done: 'The first one\'s eleven years after the wedding? So for eleven years they were just cross. At each other, over a hedge. That\'s not a feud, that\'s a parish.\n\nAnd then the song came out. Same spring. I had eleven hives.',
