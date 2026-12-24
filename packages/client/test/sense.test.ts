@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { VALE_KEEPERS, VALE_STRUCTURES, besideRoads, clips, courses, doorsOf, doorsToRoads, gatesInWalls, hasDoor, inRoads, onGround, onWater, roomOf, valeRoadDistance, type Drawn, type Ground, type Model, type Structure } from '@frontier/shared';
+import { VALE_KEEPERS, VALE_STRUCTURES, besideRoads, clips, courses, doorsOf, doorsToRoads, gatesInWalls, hasDoor, inRoads, lonePieces, onGround, onWater, roomOf, valeRoadDistance, type Drawn, type Ground, type Model, type Structure } from '@frontier/shared';
 import { valeDrawn, valeTroubles } from '../src/render/env/vale/sense.ts';
 
 /** A box standing on the ground: half as wide, as high, half as deep. */
-const box = (hx: number, h: number, hz: number, y0 = 0): Model => { const p: number[] = []; for (const y of [y0, h]) for (const [x, z] of [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]] as const) p.push(x, y, z); return { p, f: [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7] }; };
+const box = (hx: number, h: number, hz: number, y0 = 0): Model => { const p: number[] = []; for (const y of [y0, h]) for (const [x, z] of [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]] as const) p.push(x, y, z); return { p, f: [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7] }; };
 const thing = (kind: string, model: Model, x: number, z: number, yaw = 0, y = 0): Drawn => ({ kind, x, y, z, yaw, sx: 1, sy: 1, sz: 1, model });
 /** Level land, a road four metres wide along x = 0, a lake beyond x = 20. */
 const land: Ground = { height: (x) => (x > 20 ? -1.5 : 0), walk: (x) => (x > 20 ? -1.5 : 0), road: (x) => Math.abs(x) - 2, water: (x) => (x > 20 ? -0.2 : null) };
@@ -40,6 +40,10 @@ describe('common sense', () => {
     const crate = box(0.5, 1, 0.5);
     expect(rules(clips([thing('crates', crate, 0, 0), thing('barrels', crate, 0.6, 0)]))).toEqual(['clip']); expect(clips([thing('crates', crate, 0, 0), thing('barrels', crate, 0.8, 0), thing('palisade', crate, 5, 0), thing('palisade_gate', crate, 5.2, 0)])).toEqual([]);
     expect(onGround([thing('crates', crate, 0, 0)], land)).toEqual([]); expect(rules(onGround([thing('crates', crate, 0, 0, 0, 0.3)], land))).toEqual(['floats']); expect(rules(onGround([thing('crates', crate, 0, 0, 0, -0.5)], land))).toEqual(['sunk']);
+  });
+  it('has no fence of a single piece', () => {
+    const piece = (x: number): Structure => ({ kind: 'fence', x, z: 0, yaw: 0, s: 1, seed: 1 });
+    expect(lonePieces([piece(0), piece(4), piece(30)]).map((s) => s.x)).toEqual([30]);
   });
   it('opens a door for somebody behind it, and hangs a sign only where one can buy', () => {
     const at = (kind: Structure['kind'], x: number): Structure => ({ kind, x, z: 0, yaw: 0, s: 1, seed: 1 }), town = [at('smithy', 0), at('cottage', 20), at('cottage', 40), at('cottage', 60), at('cottage', 80), at('cottage', 100), at('inn', 130)];

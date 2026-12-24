@@ -36,3 +36,15 @@ export const clearOf = (kind: string, s: number, road: number): boolean => road 
 /** A circle round a structure that nothing of it leaves by much: for whoever scatters things between. */
 export const roundOf = (s: Structure): number => { const b = reachOf(s.kind), f = FOOTPRINTS[s.kind], k = f.k === 'box' ? 1 : s.s; return Math.max(f.k === 'none' ? 1.5 : 0, Math.hypot(Math.max(-b[0], b[1]) * s.s, Math.max(-b[2], b[3]) * k) * 0.92); };
 export const reachOf = (kind: StructureKind): readonly [number, number, number, number] => REACH[kind] ?? [-0.5, 0.5, -0.5, 0.5];
+
+/** What only makes sense in a row. */
+const FENCES = /^(fence|iron_fence|low_wall|fold_wall|palisade|spike_wall|stone_wall|castle_wall|host_palisade|obsidian_wall|host_wall)$/;
+/** Metres from a point to the outline of a structure. */
+const offIt = (s: Structure, x: number, z: number): number => { const b = reachOf(s.kind), k = FOOTPRINTS[s.kind].k === 'box' ? 1 : s.s, c = Math.cos(s.yaw), n = Math.sin(s.yaw), dx = x - s.x, dz = z - s.z, u = dx * c - dz * n, v = dx * n + dz * c; return Math.hypot(Math.max(b[0] * s.s - u, 0, u - b[1] * s.s), Math.max(b[2] * k - v, 0, v - b[3] * k)); };
+/** Pieces of fences and walls that stand all by themselves, with nothing at either end: they fence nothing, so nobody has put them there. */
+export function lonePieces(list: readonly Structure[]): Structure[] {
+  return list.filter((s) => {
+    if (!FENCES.test(s.kind)) return false; const b = reachOf(s.kind), c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+    return !list.some((o) => o !== s && Math.abs(o.x - s.x) < 14 && Math.abs(o.z - s.z) < 14 && [b[0], b[1]].some((u) => offIt(o, s.x + u * s.s * c, s.z - u * s.s * n) < 1.2));
+  });
+}
