@@ -1,4 +1,4 @@
-import type { EnemyId } from '@frontier/shared';
+import { VALE_RARES, type EnemyId } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { CLASSES3, meet } from '../../../tests/bots/valeBalance.ts';
 import { CARELESS, GOOD } from '../../../tests/bots/rotations.ts';
@@ -29,6 +29,12 @@ describe('Briarvale is a fair fight', () => {
     expect(three.wins).toBe(1);
     expect(three.seconds).toBeGreaterThan(9);
   });
+  it.each(Object.values(VALE_RARES).map((d) => [d.id as EnemyId, d.level] as const))('%s, rare, falls to one careful player a level above it, and not in passing', (e, level) => {
+    for (const c of CLASSES3) {
+      const late = meet([c], [e], level + 1, level, GOOD, 8, true);
+      expect(late.wins, `${c} ${level + 1}`).toBeGreaterThanOrEqual(0.75); expect(late.seconds, c).toBeGreaterThan(10);
+    }
+  }, 60_000);
   it('the Hollow King falls to two who know what they are doing', () => {
     for (const other of ['mage', 'ranger'] as const) expect(meet(['warrior', other], ['hollow_king'], 8, 8, GOOD, 6, true).wins, other).toBe(1);
   });

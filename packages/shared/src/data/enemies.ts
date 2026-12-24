@@ -5,6 +5,7 @@ import { REALM_ABILITIES } from '../realm/abilities.ts';
 import { BOOKS } from '../realm/books.ts';
 import type { RealmId } from '../realm/ids.ts';
 import { VALE_ENEMIES, VALE_ENEMY_ABILITIES, type ValeEnemyId } from './valeEnemies.ts';
+export { VALE_ENEMIES };
 import { HOST_ABILITIES, HOST_ENEMIES, type HostId } from '../war/people.ts';
 
 export type EnemyId = 'skirmisher' | 'cultist' | 'brute' | 'champion' | 'cinderling' | 'commander' | 'worldboss' | ValeEnemyId | AbbeyEnemyId | RealmId | HostId;

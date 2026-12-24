@@ -1,7 +1,7 @@
-import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, SMALL_TALK, TICK_MS, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, mulberry32, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
+import { CHILDREN, ERRANDS, GOSSIP, GREETINGS, SMALL_TALK, TICK_MS, TOWN, TOWNSPEOPLE, TRADES, VALE_ROADS, WATCH_ROUNDS, dayShare, mulberry32, partOfDay, resolveCollisions, type Errand, type ValePersonId } from '@frontier/shared';
 import { steerToward } from '../../sim/ai/steering.ts';
 import { createNpc, type Entity, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
-import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
+import { addEntity, emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
 
 /**
  * The people of the vale have a day. Those with a name do what they do at their posts and look up when somebody
@@ -14,16 +14,14 @@ interface Walker {
   to: { x: number; z: number } | null; at: Errand | null; until: number; side: number;
   best: number; bestAt: number;
   round: readonly (readonly [x: number, z: number])[] | null; i: number; dir: 1 | -1;
+  /** The door they go home to after dark; null for whoever has nobody waiting. And whether they are behind it. */
+  door: Errand | null; inside: boolean;
 }
 export interface ValeDay { errands: readonly Errand[]; walkers: Walker[]; posts: { e: NpcEntity; yaw: number }[]; rng: () => number; talkAt: number; told: WeakMap<PlayerEntity, { at: number; tale: string | null; greeted: Map<number, number> }>; answer: { e: NpcEntity; text: string; at: number } | null }
 
 const BODY_R = 0.42, STUCK_MS = 2500;
 /** Whoever comes this close is looked at, and somewhat closer greeted. */
 const LOOKS_UP_M = 4.2, GREETS_M = 4.8, GREETS_AGAIN_MS = 150_000, SOMEBODY_SPEAKS_MS = 11_000, HEARD_M = 16;
-/** One day, on the clock on the wall like the sky over the continent (client env/continent/day.ts). */
-const DAY_MS = 48 * 60_000;
-export type Part = 'early' | 'day' | 'late';
-export const partOfDay = (wallMs: number): Part => { const t = (wallMs % DAY_MS) / DAY_MS; return t < 0.36 ? 'early' : t < 0.66 ? 'day' : 'late'; };
 
 export function settleDay(zone: Zone): ValeDay {
   const rng = mulberry32(8127), walkers: Walker[] = [], posts: ValeDay['posts'] = [];
@@ -32,13 +30,16 @@ export function settleDay(zone: Zone): ValeDay {
   const walker = (body: string, role: 'villager' | 'guard', x: number, z: number, o: Partial<Walker>): void => {
     const at = resolveCollisions(zone.collision, x, z, 0.5), e = createNpc(zone.nextId(), role, body === 'folk_child' ? 'Child' : role === 'guard' ? 'Town Guard' : 'Villager', null, at.x, at.z, rng() * 6.283, zone.collision, { body });
     addEntity(zone, e);
-    walkers.push({ e, kind: 'errand', pace: 1.15 + rng() * 0.5, to: null, at: null, until: 0, side: 0, best: Infinity, bestAt: 0, round: null, i: 0, dir: 1, ...o });
+    walkers.push({ e, kind: 'errand', pace: 1.15 + rng() * 0.5, to: null, at: null, until: 0, side: 0, best: Infinity, bestAt: 0, round: null, i: 0, dir: 1, door: null, inside: false, ...o });
   };
-  for (const body of TOWNSPEOPLE) { const at = errands[Math.floor(rng() * errands.length)]!; walker(body, 'villager', at.x, at.z, { until: rng() * 9000 }); }
-  for (let i = 0; i < CHILDREN; i++) walker('folk_child', 'villager', TOWN.x + 3 + i * 1.3, TOWN.z + 5, { kind: 'child', pace: 3.3 - i * 0.12 });
+  // Two of three go home at night. The rest go to the inn, and one hears about it.
+  const doors = errands.filter((q) => q.doing === 'sweep' || q.doing === 'chop');
+  for (const [i, body] of TOWNSPEOPLE.entries()) { const at = errands[Math.floor(rng() * errands.length)]!; walker(body, 'villager', at.x, at.z, { until: rng() * 9000, door: i % 3 ? doors[i % doors.length]! : null }); }
+  for (let i = 0; i < CHILDREN; i++) walker('folk_child', 'villager', TOWN.x + 3 + i * 1.3, TOWN.z + 5, { kind: 'child', pace: 3.3 - i * 0.12, door: doors[i % doors.length]! });
   for (const [k, round] of WATCH_ROUNDS.entries()) for (let i = 0; i < 2; i++) walker('guard', 'guard', round[0]![0] + i * 1.1, round[0]![1], { kind: 'round', pace: 1.45, round, i: 1, until: i * 900 + k });
   // From the west gate to the east one and back, with whatever he carries.
-  const road = [...VALE_ROADS[4]!.points].slice(0, 26).reverse().concat([...VALE_ROADS[7]!.points].slice(0, 26)).filter((_, i) => i % 3 === 0).map((p) => [p.x, p.z] as const);
+  const from = (x: number) => VALE_ROADS.find((r) => Math.hypot(r.points[0]!.x - TOWN.x - x, r.points[0]!.z - TOWN.z) < 3)?.points ?? [];
+  const road = from(-12).slice(0, 26).reverse().concat(from(12).slice(0, 26)).filter((_, i) => i % 3 === 0).map((p) => [p.x, p.z] as const);
   walker('folk_carter', 'villager', road[0]![0], road[0]![1], { kind: 'round', pace: 1.9, round: road, i: 1 });
   for (const e of zone.npcs.values()) if (e.role === 'person' && e.person && TRADES[e.person.id as ValePersonId]) { e.doing = TRADES[e.person.id as ValePersonId]!; posts.push({ e, yaw: e.move.yaw }); }
   return { errands, walkers, posts, rng, talkAt: 0, told: new WeakMap(), answer: null };
@@ -58,7 +59,16 @@ export function runDay(zone: Zone, day: ValeDay, wallMs: number): void {
     const p = whoIsBy(zone, q.e, LOOKS_UP_M), trade = TRADES[q.e.person!.id as ValePersonId]!;
     q.e.doing = p ? null : trade; turn(q.e, p ? Math.atan2(p.move.x - q.e.move.x, p.move.z - q.e.move.z) : q.yaw, 0.35);
   }
-  for (const w of day.walkers) if (whoIsBy(zone, w.e, 95)) walk(zone, day, w, wallMs);
+  const night = partOfDay(dayShare(wallMs)) === 'night';
+  for (const w of day.walkers) {
+    if (w.inside) {
+      // Out again in the morning, one after the other.
+      if (!night && zone.tick % 20 === 0 && day.rng() < 0.12) { w.inside = false; w.until = zone.now; w.to = null; addEntity(zone, w.e); }
+      continue;
+    }
+    if (night && w.door && w.to !== w.door && (zone.tick + w.e.id) % 40 === 0 && day.rng() < 0.2) { w.at = null; w.to = w.door; w.best = Infinity; w.bestAt = zone.now; w.e.doing = null; }
+    if (whoIsBy(zone, w.e, 95)) walk(zone, day, w, wallMs); else if (night && w.to === w.door && w.door) goIn(zone, w);
+  }
   if (zone.tick % 10 === 0) speak(zone, day);
 }
 
@@ -91,14 +101,18 @@ function choose(day: ValeDay, w: Walker, wallMs: number): void {
     w.to = lead === w ? { x: TOWN.x + Math.sin(a) * r, z: TOWN.z + Math.cos(a) * r } : { x: lead.e.move.x + (day.rng() - 0.5) * 2, z: lead.e.move.z + (day.rng() - 0.5) * 2 };
     return;
   }
-  const part = partOfDay(wallMs), taken = new Set(day.walkers.map((o) => o.at)); let sum = 0;
+  const hour = partOfDay(dayShare(wallMs)), part = hour === 'night' ? 'late' : hour, taken = new Set(day.walkers.map((o) => o.at)); let sum = 0;
   for (const q of day.errands) if (!taken.has(q)) sum += q[part];
   let roll = day.rng() * sum;
   for (const q of day.errands) if (!taken.has(q) && (roll -= q[part]) <= 0) { w.at = q; break; }
   w.at ??= day.errands[0]!; w.to = { x: w.at.x, z: w.at.z };
 }
 
+/** The door is shut behind them; nobody misses what he cannot see. */
+function goIn(zone: Zone, w: Walker): void { w.to = null; w.at = null; w.e.spd = 0; w.inside = true; removeEntity(zone, w.e.id); }
+
 function arrive(zone: Zone, day: ValeDay, w: Walker, there: boolean): void {
+  if (w.door && w.to === w.door) { goIn(zone, w); return; }
   w.to = null; w.e.spd = 0;
   if (w.round) { if (w.round.length > 14) { if (w.i + w.dir < 0 || w.i + w.dir >= w.round.length) { w.dir = w.dir === 1 ? -1 : 1; w.until = zone.now + 15_000; } w.i += w.dir; } else { w.i = (w.i + 1) % w.round.length; w.until = zone.now + (w.i % 3 === 0 ? 4000 : 0); w.e.doing = w.i % 3 === 0 ? 'watch' : null; } return; }
   if (w.kind === 'child') { w.until = zone.now + (day.rng() < 0.75 ? 0 : 2500); w.e.doing = w.until > zone.now ? 'play' : null; return; }
@@ -106,7 +120,7 @@ function arrive(zone: Zone, day: ValeDay, w: Walker, there: boolean): void {
   w.until = zone.now + (there ? 8000 + day.rng() * 16_000 : 300);
 }
 
-const say = (zone: Zone, e: NpcEntity, text: string): void => emitAt(zone, { e: 'say', id: e.id, text }, e.move.x, e.move.z);
+const say = (zone: Zone, e: NpcEntity, text: string): void => emitAt(zone, { e: 'say', id: e.id, text, aside: true }, e.move.x, e.move.z);
 
 /** One voice at a time: a greeting, a word about what somebody has done, or two of them among themselves. */
 function speak(zone: Zone, day: ValeDay): void {
@@ -116,7 +130,7 @@ function speak(zone: Zone, day: ValeDay): void {
     if (p.state === 'dead' || p.self.combat) continue;
     let mind = day.told.get(p); if (!mind) day.told.set(p, mind = { at: zone.now + 6000, tale: null, greeted: new Map() });
     if (zone.now < mind.at) continue;
-    const by = zone.grid.query(p.move.x, p.move.z, HEARD_M, near).filter((o): o is NpcEntity => o.kind === 'npc' && (o.role === 'villager' || o.role === 'guard')).sort((a, b) => far(a, p) - far(b, p));
+    const by = zone.grid.query(p.move.x, p.move.z, HEARD_M, near).filter((o): o is NpcEntity => o.kind === 'npc' && (o.role === 'villager' || o.role === 'guard') && o.wire.d !== 'folk_child').sort((a, b) => far(a, p) - far(b, p));
     const first = by[0]; if (!first) continue;
     let deed: string | null = null, line = ''; for (const [tale, text] of GOSSIP) if (p.tales.done.includes(tale)) { deed = tale; line = text; }
     if (deed && deed !== mind.tale && by.length > 1) { mind.tale = deed; say(zone, first, line.replace('$', p.name)); }

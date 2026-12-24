@@ -8,10 +8,12 @@ import { addEntity, emitAt, type Zone } from '../../sim/zone.ts';
 import { runScenes } from '../realm/scenes.ts';
 import { watch } from '../townsfolk.ts';
 import { runDay, settleDay, type ValeDay } from './day.ts';
+import { runNight, wallClock } from './night.ts';
+import { leaveTraces } from './rare.ts';
 import { creditPlaces } from './tales.ts';
 
 /** Fills Briarvale with people and things, and keeps it going. */
-export interface ValeLife { guards: readonly NpcEntity[]; things: readonly NpcEntity[]; /** Where one gets wet feet. */ wet(x: number, z: number): boolean; day: ValeDay }
+export interface ValeLife { guards: readonly NpcEntity[]; things: readonly NpcEntity[]; /** Where one gets wet feet. */ wet(x: number, z: number): boolean; /** No water within a stone's throw. */ dry(x: number, z: number): boolean; day: ValeDay }
 
 /** Around places where the dead wake up outside of town: enemies stop at the edge. */
 const CAMP_SAFE = 9;
@@ -30,7 +32,9 @@ export function settleVale(zone: Zone): void {
   // The chest stands before the storehouse door.
   add(createNpc(zone.nextId(), 'storehouse_chest', 'Storehouse', null, TOWN.x + 13.4, TOWN.z + 16.6, Math.PI, collision));
   const things = valeThings().map((t) => add(createNpc(zone.nextId(), 'thing', THINGS[t.id].name, null, t.x, t.z, t.yaw, collision, { thing: THINGS[t.id] })));
-  zone.vale = { guards, things, wet: (x, z) => lakeAt(x, z) < 0.97, day: settleDay(zone) };
+  // It may be broad daylight: those of the night wait for it.
+  for (const s of zone.slots) if (s.spawn.night) s.respawnAt = Infinity;
+  zone.vale = { guards, things, wet: (x, z) => lakeAt(x, z) < 0.97, dry: (x, z) => lakeAt(x, z) > 1.35, day: settleDay(zone) };
   // What tales set going: a place to hold, somebody to walk with, a patrol on its round.
   zone.realm = { away: new Set(), scenes: [] };
 }
@@ -41,9 +45,11 @@ export function runVale(zone: Zone): void {
   if (!vale || zone.players.size === 0) return;
   for (const g of vale.guards) if (zone.now >= g.nextSwingAt) watch(zone, g);
   for (const t of vale.things) if (t.state === 'dead' && zone.now >= t.backAt) t.state = 'idle';
+  if (zone.tick % 40 === 13) leaveTraces(zone);
+  if (zone.tick % 40 === 27) runNight(zone);
   if (zone.tick % 10 === 0) for (const p of zone.players.values()) { discover(zone, p); if (p.state !== 'dead') creditPlaces(p); }
   runScenes(zone);
-  runDay(zone, vale.day, Date.now());
+  runDay(zone, vale.day, wallClock.now());
 }
 
 /** What a first visit is worth: a little, and more where it takes courage. */

@@ -68,7 +68,7 @@ export function createChat(ui: Ui): Chat {
   ui.on('say', (ev) => {
     const e = state.entities.get(ev.id);
     // Players' words also arrive as chat; what enemies and townsfolk shout only comes this way.
-    if (e && e.kind !== 'player') line(ev.text, 'say', e.name);
+    if (e && e.kind !== 'player' && !ev.aside) line(ev.text, 'say', e.name);
   });
   ui.on('local:notice', (ev) => { if (ev.kind !== 'error' && ev.kind !== 'zone') line(ev.text, 'system'); });
 

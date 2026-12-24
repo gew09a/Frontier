@@ -16,6 +16,23 @@ export const VALE_SUITS = [
   }),
 ];
 export const VALE_UNIQUES = [
+  // The rare ones (data/valeRares.ts)
+  unique('pudding_ring', 'Pudding\'s Nose Ring', 'ring', 'rare', 4, 'quarry', 'Wash it. No, again.'),
+  unique('second_prize', 'Second Prize', 'cloak', 'rare', 4, 'longroad', 'A sash, very large. FIRST has been bitten out of somebody else\'s.', 'mantled/bone'),
+  unique('harolds_reach', 'Harold\'s Reach', 'staff', 'rare', 5, 'lantern', 'It leans towards the orchard when you put it down.'),
+  unique('russet', 'Russet, One Bite Gone', 'charm', 'rare', 5, 'vigil', 'It has not gone brown. Dilys says he never could take a hint.'),
+  unique('eleventh_arrow', 'The Eleventh Arrow', 'charm', 'rare', 5, 'hail', 'It hit. They all hit. It is in the minutes.'),
+  unique('white_hide', 'Unofficial Hide', 'leather', 'rare', 5, 'westwind', 'The hunt was closed as a success in the spring.', 'trapper/dun'),
+  unique('ferry_bell', 'The Ferry Bell', 'amulet', 'rare', 6, 'bellrope', 'Ring twice for the far shore. Do not ring it near frogs.'),
+  unique('toms_waders', 'Toad-Hide Waders', 'leather_feet', 'rare', 6, 'longroad', 'Up to the hip, on him.', 'trapper/moss'),
+  unique('shift_lamp', 'Second Lamp', 'ember', 'rare', 7, 'kiln', 'The first one went out with everybody else.'),
+  unique('overtime', 'Overtime', 'maul', 'rare', 7, 'cairn', 'One notch for every hour. There is no handle left to notch.', 'maul_tallow/ochre'),
+  unique('widow_veil', 'Widow\'s Best Veil', 'cloth_head', 'rare', 7, 'lantern', 'Worn six times. She keeps it nice.', 'vestment/bone'),
+  unique('lace_cuffs', 'Lace Cuffs', 'cloth_wrists', 'rare', 7, 'whetstone', 'Every knot in them was somebody\'s last idea.', 'vestment/bone'),
+  unique('small_fine', 'A Small Fine', 'ring', 'rare', 8, 'westwind', 'One silver, for looking. He was paid in advance.'),
+  unique('black_cap', 'The Black Cap', 'leather_head', 'rare', 8, 'hail', 'Put it on and people stop talking.', 'scout/soot'),
+  unique('nobodys_whistle', 'Nobody\'s Whistle', 'amulet', 'rare', 9, 'threshold', 'Blow it, and somebody you cannot see stands up straight.'),
+  unique('number_three', 'Number Three', 'sword', 'rare', 9, 'quarry', 'One and two are in the ground beside him.'),
   // Greymaw
   unique('greymaw_pelt', 'Greymaw\'s Pelt', 'cloak', 'rare', 5, 'longroad', 'There are nine arrowheads in the lining. He never noticed.', 'furred/soot'),
   unique('greymaw_fang', 'Fang on a Bootlace', 'amulet', 'rare', 5, 'whetstone', 'Long as a finger, and not a short finger.'),

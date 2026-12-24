@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ABILITIES, AREAS, AREA_IDS, AURAS, BRIARVALE, CLASS_IDS, ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, GOODS, LAKE, LESSONS, LOOT_TABLES, PEOPLE, VALE_PERSON_IDS as PERSON_IDS, PLAYER_RADIUS, SPOILS, STARTING_ABILITIES, TALES, VALE_TALES, THINGS, TOWN, VALE_BOUNDS, VALE_CLIMB, VALE_GUARDS, VALE_RESPAWNS, VALE_ROADS,
-  VALE_SPAWN, VALE_STRUCTURES, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, valeSpawns, valeThings, vendorGear, type VendorId,
+  QUARRY, isValeRare, quarryDistance, VALE_ENEMIES, VALE_SPAWN, VALE_STRUCTURES, beyondBeginners, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, valeSpawns, valeThings, vendorGear, type VendorId,
 } from '../src/index.ts';
 
 /** Those of Briarvale. The regions have their own tests. */
@@ -102,7 +102,7 @@ describe('who and what is where', () => {
     const list = valeSpawns();
     expect(list.length).toBeGreaterThan(200);
     for (const s of list) {
-      const name = `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`, [lo, hi] = s.area ? AREAS[s.area].levels! : [1, 4];
+      const name = `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`, [lo, hi] = s.area ? AREAS[s.area].levels! : isValeRare(s.enemy) ? [1, 8] : [1, 4];
       expect(near(s.x, s.z, 3), name).toBe(true);
       expect(lakeAt(s.x, s.z), name).toBeGreaterThan(0.85);
       expect(s.level!, name).toBeGreaterThanOrEqual(lo);
@@ -111,11 +111,20 @@ describe('who and what is where', () => {
       expect(Math.hypot(s.x - TOWN.x, s.z - TOWN.z), name).toBeGreaterThan(TOWN.safe + 10);
       for (const id of PERSON_IDS) expect(Math.hypot(s.x - PEOPLE[id].x, s.z - PEOPLE[id].z), `${name} and ${id}`).toBeGreaterThan(ENEMIES[s.enemy].aggroRadius + (s.roam ?? 0) + 2);
     }
-    // One fight at a time: groups are further apart than anybody hears.
-    for (const [i, a] of list.entries()) for (const b of list.slice(i + 1)) if (a.camp !== b.camp) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(6.5);
+    // One fight at a time: groups are further apart than anybody hears. Those of the night walk past all of them.
+    for (const [i, a] of list.entries()) for (const b of list.slice(i + 1)) if (a.camp !== b.camp && !a.night && !b.night) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(6.5);
   });
   it('the first enemies on every road out of town are for beginners', () => {
     for (const s of valeSpawns()) if (Math.hypot(s.x - TOWN.x, s.z - TOWN.z) < 95) expect(s.level, `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBeLessThanOrEqual(2);
+  });
+  it('leaves beginners alone: nobody strong near the farm, nets out of reach of two, one at a time at the foot of the ramp', () => {
+    const list = valeSpawns(), size = (camp: number) => list.filter((o) => o.camp === camp).length;
+    for (const s of list) expect(beyondBeginners(s.x, s.z, s.level!, 1) && !VALE_ENEMIES[s.enemy as keyof typeof VALE_ENEMIES]?.crowd, `${s.enemy} ${s.level} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(false);
+    const nets = valeThings().filter((t) => t.id === 'fishing_net'), kegs = valeThings().filter((t) => t.id === 'powder_keg');
+    // The quest asks for five.
+    expect(nets.length).toBeGreaterThanOrEqual(6); expect(kegs.length).toBe(8);
+    for (const t of nets) for (const s of list) { const d = Math.hypot(t.x - s.x, t.z - s.z); if (s.enemy === 'mudwallow') expect(d).toBeGreaterThan(29); else if (size(s.camp) > 1) expect(d, `net at ${t.x.toFixed(0)}, ${t.z.toFixed(0)}`).toBeGreaterThan(12.5); }
+    for (const s of list) if (quarryDistance(s.x, s.z) < -4 && Math.hypot(s.x - QUARRY.x - QUARRY.mouth[0], s.z - QUARRY.z - QUARRY.mouth[1]) < 28) expect(size(s.camp), `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(1);
   });
   it('things for quests can be reached', () => { for (const t of valeThings()) expect(near(t.x, t.z, 2), `${t.id} at ${t.x.toFixed(0)}, ${t.z.toFixed(0)}`).toBe(true); });
 });
