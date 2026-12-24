@@ -341,10 +341,10 @@ dice(1039);
   const doors = [11, 4, 13].map((side) => { const [ax, az] = floor[side]!, [bx, bz] = floor[(side + 1) % floor.length]!; return [cx + (ax + bx) / 2, cz + (az + bz) / 2] as const; });
   floor.forEach(([ax, az], side) => {
     const [bx, bz] = floor[(side + 1) % floor.length]!, len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len, nz = (bx - ax) / len, out = quarryDistance(cx + (ax + bx) / 2 + nx, cz + (az + bz) / 2 + nz) > 0 ? 1 : -1;
-    for (const [step, off, room] of [[0, 1.9, 0], [1, 3.7, 1.4]] as const) for (let k = 0, n = Math.max(1, Math.round((len + room) / 7.2)); k < n; k++) {
+    for (const [step, off, room] of [[0, 1.9, 0], [1, 3.7, 1.4]] as const) for (let k = 0, n = Math.max(1, Math.round((len + room) / (step ? 5.4 : 7.2))); k < n; k++) {
       const t = (k + 0.5) / n, x = cx + ax + (bx - ax) * t + nx * off * out, z = cz + az + (bz - az) * t + nz * off * out;
       if (onRamp(x, z) > 0.02 || galleryDistance(x, z) < 5.2 || (step === 0 && doors.some(([mx, mz]) => Math.hypot(x - mx, z - mz) < 6.4))) continue;
-      put1('cut_face', (side + k + step) % 3, x, z, Math.atan2(-nx * out, -nz * out), Math.max(0.8, len / n / 7.2) * (step ? 0.92 : 1));
+      put1('cut_face', (side + k + step) % 3, x, z, Math.atan2(-nx * out, -nz * out), step ? Math.max(0.68, (len / n / 7.2) * 1.08) : Math.max(0.8, len / n / 7.2));
     }
   });
   // And one across every corner, or somebody who comes down from above would sit there between two steps for good.
@@ -357,7 +357,7 @@ dice(1039);
   // The ramp was cut too: rock on both hands at the bottom, and further up, where the ground is only ground, logs that hold it back.
   const { mouth: [rx, rz], up: [ux, uz] } = QUARRY, ramp = (kind: StructureKind, along: number, side: number, off: number, s = 1): void => put(kind, cx + rx + ux * along + uz * side * off, cz + rz + uz * along - ux * side * off, Math.atan2(-uz * side, ux * side), s);
   for (const side of [-1, 1]) { for (const a of [-7.6, -0.6]) ramp('cut_face', a, side, 5.8, 0.98); for (const a of [5.2, 9.4, 13.6]) ramp('crib_wall', a, side, 5.4); }
-  put('pit_gate', cx + rx + ux * 19.6, cz + rz + uz * 19.6, Math.atan2(ux, uz)); put('stone_sled', cx + rx + ux * 25.4 + uz * 5.6, cz + rz + uz * 25.4 - ux * 5.6, Math.atan2(-uz, ux) + 0.3); q('stone_sled', 12, 8, 0.4); q('stone_sled', -10, -16, 2);
+  put('pit_gate', cx + rx + ux * 20.4, cz + rz + uz * 20.4, Math.atan2(ux, uz), 1.34); put('stone_sled', cx + rx + ux * 25.4 + uz * 5.6, cz + rz + uz * 25.4 - ux * 5.6, Math.atan2(-uz, ux) + 0.3); q('stone_sled', 12, 8, 0.4); q('stone_sled', -10, -16, 2);
   // Tunnels, each in the middle of a side of the pit, looking across it.
   const tunnel = (side: number) => { const [ax, az] = floor[side]!, [bx, bz] = floor[(side + 1) % floor.length]!, len = Math.hypot(bx - ax, bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2, sx = -(bz - az) / len, sz = (bx - ax) / len, k = quarryDistance(cx + mx + sx, cz + mz + sz) < 0 ? 1 : -1; q('mine_entrance', mx + sx * k * 1.6, mz + sz * k * 1.6, Math.atan2(sx * k, sz * k)); };
   tunnel(11); tunnel(4); tunnel(13);
@@ -370,6 +370,8 @@ dice(1039);
   // Blocks that were paid for. Each has a number on it, and the numbers stop.
   for (const [x, z, y] of [[20, 26, 0.3], [23.6, 24, 1.2], [18.4, 29.4, 2], [-9.6, 21.4, 0.8], [-13.6, 19.6, 1.9], [4, 44, 0.4], [8.6, 47.6, 1.4], [-25.6, -14, 0.2], [-9.6, -28, 1], [0.6, -26.6, 2.2], [-15.4, -44.4, 0.5]] as const) q('cut_stones', x, z, y);
   some('cut_stones', [[-168.4, 78.4, 0.7]]);
+  // Beside the rails, from the row to the gate, what was sold and never fetched. Each has a buyer's mark, and most of the marks are Thornkeep's.
+  some('cut_stones', [[-171.6, 62.8, 0.4], [-157, 57.2, 1.3], [-160.6, 67.8, 0.3], [-166.8, 66.4, 2], [-168, 50.6, 0.9]]); some('stone_sled', [[-158.4, 73, 1.9]]);
   // The first gallery: carts that were left where the lights went out, and the lights.
   some('ore_cart', [[-263.4, 15.4, -1.05], [-280.6, 9.4, 0.5], [-286.6, 2.6, 0.1]]); some('rubble', [[-287.4, -1.6, 1, 1.3], [-280.8, 17.2, 0.4]]); some('candle_cluster', [[-260.8, 21.2], [-268.4, 12.2], [-273.6, 14.8], [-279.6, 10.2], [-288.6, 9.6], [-287.4, 18.6], [-281.6, 19], [-285.4, 2.6], [-290.4, 16.4]]); some('crates', [[-282.4, 7.4]]); some('f_ore', [[-290, 11, 0.4]]); some('burrow_hut', [[-283.6, 19.4, 3, 0.8]]);
   // Where the watch keeps an eye on it, at the top of the ramp.
@@ -397,6 +399,8 @@ dice(1198);
   for (const [i, [dx, dz, y]] of ([[-9.6, 9.4, 2.6], [-2.6, 11.4, 3], [4.4, 10.4, -2.8], [11, 9.2, -2.4], [3.6, -11.6, 0.4], [-9.4, -8, 0.8], [13, -11.6, -0.5]] as const).entries()) put1('tithe_heap', i % 4, x + dx, z + dz, y);
   p('host_dump', 13.6, 14.4, 0.3); p('host_dump', -13, 14, 1.2); p('host_wagon', 9.4, -7.4, 0.4); p('host_wagon', 28, -7, 1.4); p('host_wagon', 30, 9.6, 1.9); p('host_cage', -11, -21); p('host_cage', -14.6, -19.4); p('host_rack', -13, 1.4, EAST); p('host_banner', 25, -4.6); p('host_banner', 25, 6.4); p('host_banner', 1, -8.4); p('host_scaffold', 36, -9.6, WEST); p('barrels', 8.4, 13.6); p('crates', 0.6, -21);
   for (const [dx, dz, y] of [[33, 5, EAST + 0.2], [33, -4.4, EAST - 0.3], [40, 12, EAST + 0.4], [-42, -2, WEST], [-41, 6, WEST - 0.2]] as const) p('host_stakes', dx, dz, y);
+  // Outside they wait in the order in which they came, on the side of the road where the ground is wet: three carts, and what somebody has already unloaded because he was told to.
+  put('cart', -44.4, -53, EAST + 0.12); put('f_wagon', -50.4, -54.2, EAST - 0.05); put('cart', -56.6, -55, EAST + 0.3); put1('tithe_heap', 1, -41.2, -43.6, 0.6, 0.8); put1('tithe_heap', 3, -47.4, -44.6, 2, 0.7); put('host_board', -37.6, -43, EAST - 0.4); put('host_banner', -36.4, -52.4); put('host_banner', -52.6, -45); put('bench', -45.6, -57, 0.2); put('campfire', -50, -59.4);
   // Whose fields these were is in the ledger, crossed out.
   put('burnt_house', -58, -70, 0.4); put('burnt_barn', -46, -80, 1.6); put('crow_tree', -66, -78); along('fence', [[-68, -66], [-62, -84], [-44, -92]], [2, 5, 8]); put('cart', -52, -62.6, 1.2);
   clear([x, z, 21], [x + 34, z + 1, 9], [-56, -74, 10]);
@@ -426,6 +430,8 @@ dice(1375);
   l('host_beacon', 9.5, 7, 0.4, 1.15); l('host_tower', -14, 9, 2.4); l('host_tower', 24, -6, -1.4); l('host_pavilion', 13, -11, facing(13, -11, 0, 0)); l('campfire', -1, -9.6); l('host_banner', 3, 7.5); l('host_banner', -6, -2); l('host_dump', 20, 2.6, 0.4); l('log_pile', 16.4, 11, 1.3); l('log_pile', 15.4, 5.4, 1.6); l('host_rack', 4, -14.4, 0.2);
   for (const [dx, dz, y] of [[-8, -13, 0.9], [-14, -8.6, 1.4], [-3, -18, 0.2], [22, -15, -1]] as const) l('host_tent', dx, dz, y);
   for (const [dx, dz, y] of [[-20, 1, WEST], [-19, -8, WEST + 0.3], [-21, 14, -1], [21, 14, 0.6], [27, 8, 1.2]] as const) l('host_stakes', dx, dz, y);
+  // Half-way up one goes through what is left of a gate. Somebody in stone points at the water; the Host has hung its hand on him.
+  for (const [x, z] of [[156.9, -99], [155.1, -95.2], [161.1, -108], [163, -111.8]] as const) put('ruin_wall', x, z, -2.03); put('statue', 153.4, -101.6, facing(153.4, -101.6, 190, -40), 1.5); put('host_banner', 164.4, -105.6); put('rubble', 160.4, -97.4); put('rubble', 157, -111.6, 1, 0.8);
   // What stood here before was built by people who expected to look at the lake.
   // They had a floor out over the edge then. The Host has laid a new one on the old beams, and a glass at the end of it, and whoever has the watch looks at Stillmere until Stillmere puts its lamps out.
   l('outlook', 4.6, 21.8, 0.06); l('lamp_post', 0.6, 15.6); l('barrels', 9.2, 15.4); l('bench', -3.4, 18, 0.2);
@@ -527,8 +533,10 @@ dice(2074);
   h('ruin_house', 32, -12, facing(32, -12, 10, 0), 1.1); along('fold_wall', [[26, -20], [38, -24], [44, -12]], [2], X, Z);
   // They stand along the brow, one for every shepherd. From below one takes them for people, and waves.
   for (const [i, [x, z, y, s]] of ([[27.6, 14.6, 1.2, 1.1], [18, -33, 0.3, 1.5], [2, -44, 0, 1.8], [-34, -38, -0.5, 1.6], [-49, -18, -1.1, 1.9], [-50, 6, -1.6, 1.6], [37, -31, 0.7, 1.3]] as const).entries()) put1('stone_shepherd', i % 3, X + x, Z + z, y, s);
-  some('f_cairn', [[42, 5, 0, 1.2], [-44, -29, 0, 1.3], [38, 19, 0, 1.1]], X, Z); some('rune_stone', [[-36, 27, 1.3, 1.1]], X, Z); h('crow_tree', 5, 31);
-  clear([X, Z, 23], [X + 26, Z - 4, 15], [X - 30, Z + 4, 14], [X - 12, Z - 27, 13], [X + 30, Z + 14, 13], [X + 10, Z - 38, 12], [X - 40, Z - 28, 11], [X + 2, Z + 24, 9]);
+  // Two of them stand at the way in, one on either hand, and one goes in between.
+  put1('stone_shepherd', 1, X + 50.6, Z + 3.4, 1.35, 1.5); put1('stone_shepherd', 2, X + 46.4, Z + 16.6, 1.75, 1.4); along('fold_wall', [[58, -4], [52.4, 0.4]], [], X, Z); along('fold_wall', [[47, 19.6], [50.4, 24], [57, 26]], [], X, Z);
+  some('f_cairn', [[-44, -29, 0, 1.3]], X, Z); some('rune_stone', [[-36, 27, 1.3, 1.1]], X, Z); h('crow_tree', 5, 31);
+  clear([X, Z, 23], [X + 26, Z - 4, 15], [X - 30, Z + 4, 14], [X - 12, Z - 27, 13], [X + 30, Z + 14, 13], [X + 10, Z - 38, 12], [X - 40, Z - 28, 11], [X + 2, Z + 24, 9], [X + 49, Z + 10, 10], [X - 50, Z - 18, 12], [X - 51, Z + 5, 12], [X + 2, Z - 46, 11]);
 }
 
 // ── Thornkeep ───────────────────────────────────────────────────────────────────
@@ -574,6 +582,10 @@ dice(2272);
   w('host_wagon', 15.4, 14.6, 0.35); w('host_wagon', 19.4, 13.4, 0.3); w('host_wagon', -7, 20.4, 2.9); w('host_dump', 21.6, 8.6, 0.3); w('host_dump', -22, -13.2, 1.1);
   w('cage_wagon', 25.6, 5.6, -1.2); w('cage_wagon', 27.4, 0.6, -1.36); w('cage_wagon', 27.8, -4.4, -1.62); w('cage_wagon', 14.8, -36.6, 1.3); w('host_scaffold', 9, 33, 0.2);
   for (const [x, z, y] of [[-7, 33, 0.2], [14, 37, -0.2], [-34, 4, WEST], [38, -10, EAST]] as const) w('host_stakes', x, z, y);
+  // They have cut the wood on the slope, so that nobody comes up unseen, and held the bank with what they cut.
+  for (const [x, z, y] of [[-13.6, 31.6, 0.12], [-17.9, 31, 0.16], [15.8, 29.6, -0.3], [19.8, 28, -0.42]] as const) w('crib_wall', x, z, y);
+  for (const [x, z, s] of [[-12, 40, 1], [-17, 46, 0.8], [-9.6, 51, 1.1], [-21, 38, 0.9], [9, 44, 1], [14, 50, 0.8], [7.6, 55, 0.9], [19, 41, 1.1], [-14.6, 58, 0.8], [23, 47, 0.7]] as const) plant('stump', X + x, Z + z, s);
+  w('felled', -23, 45, 0.6); w('felled', 17, 45.6, 2.1); w('log_pile', -10.6, 36.4, 0.2); w('log_pile', 10.8, 40, 1.4); w('host_banner', -5.6, 40); w('host_banner', 3.6, 45); w('host_banner', -8.4, 52.6); clear([X, Z + 44, 24]);
   // By the road down to it: a wagon that did not make the hill.
   put('f_wagon', 154.5, -214, 1.3); put('f_spill', 157.8, -211.4); put('signpost', 113, -134.5); put('lamp_post', 137.2, -190); put('host_banner', 131, -148); put('crow_tree', 134, -199);
   clear([X, Z, 25], [X, Z + 34, 9]);

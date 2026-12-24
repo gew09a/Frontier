@@ -1,4 +1,4 @@
-import { AREAS, KEEP, NORTHWATCH_WALL, TOWN, WATER_Y, beyond, keepDistance, townDistance, valeGround, valeHeight, valeRoadDistance } from '@frontier/shared';
+import { AREAS, KEEP, TOWN, WATER_Y, keepDistance, townDistance, valeGround, valeHeight, valeRoadDistance } from '@frontier/shared';
 import type { GroundType } from '../frontier/ground.ts';
 
 /**
@@ -23,7 +23,7 @@ export function squareDistance(x: number, z: number): number {
 }
 
 export const YARDS: readonly Yard[] = [
-  { x: AREAS.northwatch.x, z: AREAS.northwatch.z, r: 20, grade: 0.34, out: (x, z) => beyond(NORTHWATCH_WALL, x - AREAS.northwatch.x, z - AREAS.northwatch.z) + 1.5 },
+  { x: AREAS.northwatch.x, z: AREAS.northwatch.z, r: 7, grade: 0.34 }, { x: AREAS.northwatch.x + 14, z: AREAS.northwatch.z + 4, r: 7, grade: 0.4 }, { x: AREAS.northwatch.x - 24, z: AREAS.northwatch.z + 1, r: 7.5, grade: 0.2 }, { x: AREAS.northwatch.x + 4, z: AREAS.northwatch.z - 12, r: 6, grade: 0.2 }, { x: AREAS.northwatch.x - 14, z: AREAS.northwatch.z + 13, r: 6, grade: 0.34 },
   { x: -150, z: 184, r: 17, grade: 0.34 }, { x: -167, z: 178, r: 11, grade: 0.34 },
   { x: 117, z: 189, r: 8.5, grade: 0.2 }, { x: 173, z: 69, r: 12, grade: 0.34 }, { x: -87, z: 204, r: 9, grade: 0.2 }, { x: -150, z: 97, r: 9, grade: 0.34 }, { x: 173, z: 40, r: 9, grade: 0.2 }, { x: -177, z: 58, r: 8, grade: 0.2 }, { x: -181, z: -53, r: 6.5, grade: 0.1 }, { x: 193, z: -149, r: 5.5, grade: 0.1 }, { x: 288, z: 143, r: 9, grade: 0.34 },
   // The bottom of Sowhollow, the way between the rails at the Tithe Post, and what the press has made of its yard.

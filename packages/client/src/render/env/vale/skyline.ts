@@ -29,6 +29,17 @@ function height(x: number, z: number): number {
   return base * (1 - gap * smoothstep(0, 60, d) * 0.8) + (shoulder + rise * ridge * (74 + 58 * north) * (1 - pass(x, z))) * (1 - gap * 0.97);
 }
 
+/** Two metres of earth hanging from the inner edge of the hills, all the way round. */
+function hem(): THREE.BufferGeometry {
+  const pos: number[] = [], nor: number[] = [], col: number[] = [], idx: number[] = [], c = new THREE.Color(), step = VALE_CELL * 2;
+  const side = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number): void => {
+    const n = Math.round(Math.hypot(bx - ax, bz - az) / step), from = pos.length / 3;
+    for (let i = 0; i <= n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, y = valeHeight(x, z); c.copy(hex(noise2(x * 0.1, z * 0.1) > 0.5 ? '#525238' : '#46432f')); for (const d of [0, 2.4]) { pos.push(x, y - d, z); nor.push(nx, 0.5, nz); col.push(c.r, c.g, c.b); } if (i) { const k = from + i * 2; idx.push(k - 2, k - 1, k, k, k - 1, k + 1, k - 2, k, k - 1, k, k + 1, k - 1); } }
+  };
+  side(B.minX, B.minZ, B.maxX, B.minZ, 0, 1); side(B.minX, B.maxZ, B.maxX, B.maxZ, 0, -1); side(B.minX, B.minZ, B.minX, B.maxZ, 1, 0); side(B.maxX, B.minZ, B.maxX, B.maxZ, -1, 0);
+  const g = new THREE.BufferGeometry(), v = pos.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aFx', new THREE.BufferAttribute(new Float32Array(v * 3), 3)); g.setIndex(idx); g.computeBoundingSphere(); return g;
+}
+
 export interface Hills { readonly object: THREE.Group; dispose(): void }
 
 export function* hillSteps(): Steps<Hills> {
@@ -56,6 +67,8 @@ export function* hillSteps(): Steps<Hills> {
     break;
   }
 
+  // Between two corners of the sheet the ground of the vale goes its own way, a hand lower or a foot; a hem hangs down there, or one would see the sky under the hills.
+  add(hem(), 'range-hem');
   // The forest goes on beyond the border, cut into sides so that most of it is culled.
   const r = mulberry32(6021), sides: Record<'n' | 's' | 'w' | 'e', Placed[]> = { n: [], s: [], w: [], e: [] };
   for (let i = 0, tries = 0; i < 1000 && tries < 9000; tries++) {
@@ -66,6 +79,9 @@ export function* hillSteps(): Steps<Hills> {
     i++;
     if (i % 60 === 0) yield 0.5 + (0.3 * i) / 1000;
   }
+  // The road down to Dawnhold has trees on both sides, as a road has that somebody still pays for; and on the slopes of the gap stands what holds on there.
+  for (let k = 0; k < 15; k++) for (const s of [-1, 1]) { if (r() < 0.14) continue; const x = B.maxX + 7 + k * 12.5 + r() * 3, z = GAP_Z + (x - B.maxX) * 0.03 + s * (8 + r() * 1.6 + k * 0.95); sides.e.push({ kind: r() < 0.7 ? 'broad' : 'autumn', look: k, x, y: height(x, z) - 0.4, z, yaw: r() * 6, scale: 1.5 + r() * 0.5 }); }
+  for (let k = 0; k < 90; k++) { const x = B.maxX + 4 + r() * 130, s = r() < 0.5 ? -1 : 1, z = GAP_Z + s * (17 + r() * 34); sides.e.push({ kind: r() < 0.62 ? 'pine' : r() < 0.6 ? 'broad' : 'autumn', look: k, x, y: height(x, z) - 0.6, z, yaw: r() * 6, scale: 1.5 + r() * 1.3 }); }
   for (const [side, trees] of Object.entries(sides)) { add(forest(trees), `slope-woods-${side}`); yield 0.88; }
 
   // Dawnhold, at the end of the road: where all this leads.
