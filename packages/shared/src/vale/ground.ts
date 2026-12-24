@@ -1,5 +1,5 @@
 import { valeHeight } from './relief.ts';
-import { AREAS, VALE_BOUNDS, areaReach, keepDistance, lakeAt, quarryDistance, smooth, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
+import { AREAS, VALE_BOUNDS, areaReach, galleryDistance, keepDistance, lakeAt, quarryDistance, smooth, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
 /**
  * What the ground is made of: shares from 0 to 1. They overlap; what is left over is meadow.
@@ -36,7 +36,7 @@ export function valeGround(x: number, z: number): ValeGround {
   const within = (id: AreaId, soft: number) => { const { r } = AREAS[id]; return 1 - smooth(r - soft, r + soft * 0.5, areaReach(id, x, z) * r + wobble); };
   const edge = Math.min(x - VALE_BOUNDS.minX, VALE_BOUNDS.maxX - x, z - VALE_BOUNDS.minZ, VALE_BOUNDS.maxZ - z), way = valeRoadDistance(x, z);
   const web = within('webwood', 26), town = townDistance(x, z);
-  const farm = farmAt(x, z), grave = within('barrowfield', 24), blight = 1 - smooth(5, 42, keepDistance(x, z) + wobble * 1.6), stone = 1 - smooth(12, 25, quarryDistance(x, z) + wobble * 0.7);
+  const farm = farmAt(x, z), grave = within('barrowfield', 24), blight = 1 - smooth(5, 42, keepDistance(x, z) + wobble * 1.6), stone = Math.max(1 - smooth(12, 25, quarryDistance(x, z) + wobble * 0.7), 1 - smooth(3, 8, galleryDistance(x, z)));
   const south = within('southwood', 24), high = Math.max(smooth(TREELINE[0], TREELINE[1], valeHeight(x, z) + wobble * 0.22), 1 - smooth(-125, -85, z + wobble)) * (1 - south), d = drift(x, z);
   // What claims the ground for itself: no wood and no moor grows over it.
   const free = (1 - web) * (1 - grave) * (1 - blight) * (1 - stone) * (1 - smooth(0.55, 0.95, farm));

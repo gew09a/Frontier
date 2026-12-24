@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TOWN, VALE_STRUCTURES, mulberry32, onFloor, roomOf, valeHeight, valeScatter, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
+import { TOWN, VALE_STRUCTURES, galleryDistance, mulberry32, onFloor, roomOf, valeHeight, valeLand, valeScatter, type Room, type Structure, type StructureKind, type ZoneDef } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { viewFocus, worldUniforms } from '../../materials/index.ts';
@@ -66,7 +66,7 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   for (const s of VALE_STRUCTURES) {
     structureScale(s, scale);
     // On a slope a building stands on the lowest ground under it, so that nothing hangs in the air.
-    const y = valeHeight(s.x, s.z), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
+    const y = valeLand(s.x, s.z), [lod, hide] = TINY.has(s.kind) ? [34, 110] : SMALL.has(s.kind) ? [50, 190] : [92, 620];
     const kind = drawnAs(s), look = s.seed % KIT[kind].variants, shell = batch.add(kind, look, s.x, y, s.z, s.yaw, scale.x, scale.y, scale.z, lod, hide), room = roomOf(s);
     if (room) houses.push({ s, room, shell, inner: batch.add(OPEN[s.kind]![1], look, s.x - Math.cos(s.yaw) * ASIDE * scale.z, y, s.z + Math.sin(s.yaw) * ASIDE * scale.z, s.yaw, scale.x, scale.y, scale.z, 30, ROOM_M), y });
   }
@@ -94,6 +94,8 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
   const mood: EnvironmentView['mood'] = { sky: new THREE.Color('#8a969a'), fog: new THREE.Color('#8f9893'), fogNear: 26, fogFar: 330, exposure: 1 };
   const weather = createValeMood(sky, lights, mood, water.sky);
   let lastX = Infinity, lastZ = Infinity, plain = false, home: (typeof houses)[number] | null = null, stood = 0;
+  /** Height of the floor of the mine, while one is in it; else nothing. */
+  let below = 0;
 
   return {
     object, mood,
@@ -102,11 +104,12 @@ export function* valeSteps(zone: ZoneDef): Steps<ValeEnvironment> {
     // Without real shadows the ground carries painted ones, and everything is a shade darker: light without shadow bleaches.
     setDetail(level) { plain = level === 0; DIM.value = plain ? 0.62 : 0; mood.exposure = plain ? 0.88 : 1; },
     // Under somebody's roof the camera stays in the room if it can. Outside there is no ceiling.
-    ceiling: (x, z) => (home === null ? Infinity : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),
+    ceiling: (x, z) => (home === null ? (below ? (galleryDistance(x, z) < -0.2 ? below + 4.5 : -Infinity) : Infinity) : onFloor(home.s, home.room, x, z, 0.1) ? home.y + home.room.top * (home.s.kind === 'windmill' ? 2 : 1) : -Infinity),
     update(dt, timeSec, focus, camera) {
       const { x, z } = focus;
       // Whoever goes in takes the roof off for himself: the house gives way to its room, and comes back behind him.
       if (home !== null && !onFloor(home.s, home.room, x, z, 0.25)) { home.shell.hide = stood; home = null; lastX = Infinity; }
+      below = galleryDistance(x, z) < -0.8 && x < -260 ? valeHeight(x, z) : 0;
       if (home === null) for (const h of houses) if (Math.abs(h.s.x - x) < 8 && Math.abs(h.s.z - z) < 8 && onFloor(h.s, h.room, x, z, -0.35)) { home = h; stood = h.shell.hide; h.shell.hide = -1; lastX = Infinity; break; }
       // A house between the camera and whoever stands behind it opens up (seeThrough.ts). Then its room has to go as well, or one would look at the wallpaper.
       if (camera) for (const h of houses) {

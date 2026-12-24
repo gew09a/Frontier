@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ABILITIES, AREAS, AREA_IDS, AURAS, BRIARVALE, CLASS_IDS, ENEMIES, ENEMY_ABILITIES, FOOTPRINTS, GOODS, LAKE, LESSONS, LOOT_TABLES, PEOPLE, VALE_PERSON_IDS as PERSON_IDS, PLAYER_RADIUS, SPOILS, STARTING_ABILITIES, TALES, VALE_TALES, THINGS, TOWN, VALE_BOUNDS, VALE_CLIMB, VALE_GUARDS, VALE_RESPAWNS, VALE_ROADS,
-  QUARRY, isValeRare, onFloor, roomOf, quarryDistance, VALE_ENEMIES, VALE_SPAWN, VALE_STRUCTURES, beyondBeginners, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, valeSpawns, valeThings, vendorGear, type VendorId,
+  QUARRY, GALLERY, PLAYER_SPEED, STAIR, createMoveState, galleryDistance, isValeRare, onFloor, stepMovement, valeLand, roomOf, quarryDistance, VALE_ENEMIES, VALE_SPAWN, VALE_STRUCTURES, beyondBeginners, VALE_VILLAGERS, VENDORS, canEquip, collisionForZone, enderOf, goalCountOf, itemPrice, itemWorth, lakeAt, rollSpoils, mulberry32, resolveCollisions, taleGear, valeGround, valeHeight, valeRoadDistance, valeScatter, valeSlope, valeSpawns, valeThings, vendorGear, type VendorId,
 } from '../src/index.ts';
 
 /** Those of Briarvale. The regions have their own tests. */
@@ -106,6 +106,13 @@ describe('who and what is where', () => {
       expect(onFloor(s, r, x, z), `${s.kind} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBe(true);
     }
     expect(rooms).toBeGreaterThan(20);
+  });
+  it('the watch stair is climbed on foot, the docks carry somebody out over the lake, and the first gallery goes into the hill', () => {
+    const walk = (from: readonly [number, number], to: readonly (readonly [number, number])[]) => { const s = createMoveState(from[0], from[1], 0, world); let n = 0; for (const [x, z] of to) for (; n < 3000; n++) { const dx = x - s.x, dz = z - s.z, l = Math.hypot(dx, dz); if (l < 0.35) break; stepMovement(s, { seq: n, mx: dx / l, mz: dz / l, yaw: 0, jump: false }, PLAYER_SPEED, world); } return s; };
+    const t = VALE_STRUCTURES.find((s) => s.kind === 'stair_tower')!, m = (STAIR.core + STAIR.out) / 2, up = walk([t.x - 7, t.z + m], [[t.x + m, t.z + m], [t.x + m, t.z - m], [t.x - m, t.z - m], [t.x - m, t.z + 1.7], [t.x, t.z]]);
+    expect(up.y - valeLand(t.x, t.z)).toBeCloseTo(STAIR.top, 1); expect(Math.hypot(up.x - t.x, up.z - t.z)).toBeLessThan(0.6);
+    for (const d of VALE_STRUCTURES.filter((s) => s.kind === 'dock')) { const at = (v: number) => [d.x + Math.sin(d.yaw) * v, d.z + Math.cos(d.yaw) * v] as const, s = walk(at(-7), [at(6.6)]); expect(Math.hypot(s.x - at(6.6)[0], s.z - at(6.6)[1]), `dock at ${d.x.toFixed(0)}, ${d.z.toFixed(0)}`).toBeLessThan(0.6); expect(s.y).toBeGreaterThan(0.3); }
+    const [mouth, ...rest] = GALLERY.way, deep = walk([mouth[0] + 4, mouth[1] + 3], [mouth, ...rest]); expect(galleryDistance(deep.x, deep.z)).toBeLessThan(-2); expect(deep.y).toBeCloseTo(valeHeight(QUARRY.x, QUARRY.z), 0);
   });
   it('people do not stand on each other', () => {
     for (const [i, a] of PERSON_IDS.entries()) for (const b of PERSON_IDS.slice(i + 1)) expect(Math.hypot(PEOPLE[a].x - PEOPLE[b].x, PEOPLE[a].z - PEOPLE[b].z), `${a}, ${b}`).toBeGreaterThan(3.5);

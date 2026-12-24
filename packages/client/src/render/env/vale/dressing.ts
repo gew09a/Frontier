@@ -1,4 +1,4 @@
-import { LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
+import { GALLERY, LIME, TOWN, VALE_BOUNDS as B, VALE_STRUCTURES, FOOTPRINTS, lakeAt, mulberry32, quarryDistance, townDistance, valeRoadDistance, valeScatter, valeSlope } from '@frontier/shared';
 import type { KitId } from '../kit/structures.ts';
 import { SHARE, SHARES, type ValeCover } from './land.ts';
 
@@ -29,9 +29,17 @@ export const DRESSING: readonly Dressing[] = [
   ...hang('shop_sign', [[-6.0, -20.9, E, 0], [-6.0, -30.2, E, 1], [6.0, -26.6, -E, 2], [6.0, -35.9, -E, 3], [-31, 5.95, Math.PI, 1], [-29.6, -5.35, 0, 2]]),
   ...hang('planter', [[-5.6, -23.9, 0, 0], [-5.6, -27, 1, 1], [5.65, -30, 2, 2], [5.65, -24.2, 0, 0], [-5.6, -35.7, 0, 2], [5.65, -33, 0, 1], [-3.9, 23.6, 0, 0], [3.9, 23.6, 0, 1], [-36.6, 5.4, 0, 1]]),
   ...hang('ivy', [[-4.1, 23.94, Math.PI, 0], [4.2, 23.94, Math.PI, 1], [-6.02, -33, E, 1], [6.02, -29.9, -E, 0], [-36.4, -5.36, 0, 0]]),
+  // The first gallery of the Candlepit, and what it leads to.
+  ...tunnel(), { kind: 'gallery_vault', x: GALLERY.chamber.x, z: GALLERY.chamber.z, yaw: 0, s: 1 },
   // Beside the drowned spire, where its church is.
   { kind: 'drowned_nave', x: 224, z: 20, yaw: 0.38, s: 1.25, look: 0 },
 ];
+/** A frame every three paces, from daylight to the chamber, and down the drift as far as it goes. */
+function tunnel(): Dressing[] {
+  const out: Dressing[] = [], { way, chamber: c, drift } = GALLERY;
+  for (const line of [way.slice(0, 2), way.slice(1), drift]) for (let i = 0; i + 1 < line.length; i++) { const [ax, az] = line[i]!, [bx, bz] = line[i + 1]!, len = Math.hypot(bx - ax, bz - az), n = Math.round(len / 2.9); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; if (Math.hypot(x - c.x, z - c.z) > c.r + 0.6) out.push({ kind: 'gallery_frame', x, z, yaw: Math.atan2(bx - ax, bz - az), s: line === drift ? 0.86 : 1, look: out.length }); } }
+  return out;
+}
 /** Offsets from the fountain. */
 function hang(kind: KitId, spots: readonly (readonly [dx: number, dz: number, yaw: number, look: number])[]): Dressing[] { return spots.map(([dx, dz, yaw, look]) => ({ kind, x: TOWN.x + dx, z: TOWN.z + dz, yaw, s: 1, look })); }
 /** Hung on the inside of a wall: the piece nearest to a point, on the side of that point. */

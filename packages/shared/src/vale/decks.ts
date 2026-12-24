@@ -1,0 +1,32 @@
+import type { StructureKind } from '../frontier/layout.ts';
+import { VALE_STRUCTURES } from './built.ts';
+
+/**
+ * Boards one can stand on. The land is one sheet; these lie over it: docks one walks out on, and a stair round a tower.
+ * Feet, eyes and arrows know them because valeHeight() does; the ground that is drawn does not. A step up is never
+ * higher than a foot lifts, or one could not get on; the edges are edges.
+ */
+const RISE = 0.3774;
+/** The watch stair: a stone core five metres square, and four flights round it that never pass over each other. */
+export const STAIR = { core: 2.6, out: 4.6, top: 8, h1: 7.2 * RISE, h2: 12.4 * RISE, h3: 17.6 * RISE } as const;
+function stair(u: number, v: number): number | null {
+  const { core: C, out: O, top, h1, h2, h3 } = STAIR;
+  if (Math.abs(u) > O || Math.abs(v) > O) return null;
+  if (Math.abs(u) <= C && Math.abs(v) <= C) return top;
+  if (v > C) return u >= C ? h1 : ((u + O) / (C + O)) * h1;
+  if (u > C) return v < -C ? h2 : h1 + ((C - v) / (2 * C)) * (h2 - h1);
+  if (v < -C) return u < -C ? h3 : h2 + ((C - u) / (2 * C)) * (h3 - h2);
+  return Math.min(top, h3 + ((v + C) / 3.6) * (top - h3));
+}
+/** Straight out over the water, with a sill at the landward end. */
+const planks = (half: number, from: number, to: number, top: number) => (u: number, v: number): number | null => (Math.abs(u) > half || v < from - 1 || v > to ? null : top - Math.max(0, from + 0.5 - v) * 0.8);
+const DECKS: Readonly<Partial<Record<StructureKind, { reach: number; at(u: number, v: number): number | null }>>> = {
+  stair_tower: { reach: 6.6, at: stair }, dock: { reach: 7.4, at: planks(1.12, -3.9, 7.05, 0.4) },
+};
+export interface Deck { x: number; z: number; reach: number; /** Height over its own base at a point of the map, null beside it. */ over(x: number, z: number): number | null }
+let decks: Deck[] | null = null;
+export const valeDecks = (): readonly Deck[] => (decks ??= VALE_STRUCTURES.flatMap((s) => {
+  const d = DECKS[s.kind]; if (!d) return [];
+  const c = Math.cos(s.yaw), n = Math.sin(s.yaw);
+  return [{ x: s.x, z: s.z, reach: d.reach, over: (x: number, z: number) => { const dx = x - s.x, dz = z - s.z; return d.at(dx * c - dz * n, dx * n + dz * c); } }];
+}));

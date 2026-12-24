@@ -1,7 +1,8 @@
 import { createHeightfield } from '../heightfield.ts';
 import { FOOTPRINTS } from '../frontier/layout.ts';
 import { VALE_STRUCTURES } from './built.ts';
-import { AREAS, BARROWS, QUARRY, VALE_BOUNDS, VALE_CELL, WATER_Y, barrowReach, keepDistance, lakeAt, onRamp, quarryDistance, smooth, townDistance, valeRoadDistance, valeRoadLevel } from './terrain.ts';
+import { valeDecks } from './decks.ts';
+import { AREAS, BARROWS, QUARRY, VALE_BOUNDS, VALE_CELL, WATER_Y, barrowReach, galleryDistance, keepDistance, lakeAt, onRamp, quarryDistance, smooth, townDistance, valeRoadDistance, valeRoadLevel } from './terrain.ts';
 
 /**
  * The lie of the land. The vale climbs from the farms in the south-west to the castle in the north:
@@ -78,13 +79,13 @@ function stepped(h: number, storey = STOREY): number {
  * So a place may lie on a slope, one house above the other, and nothing floats and nothing is buried.
  */
 interface Pad { x: number; z: number; r: number; y: number }
-const HOUSES: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'storehouse', 'townhouse', 'chapel', 'barn', 'windmill', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'worksite', 'burnt_house', 'burnt_barn', 'ruin_house', 'broken_tower', 'tent', 'war_tent', 'bandit_tent', 'host_tent', 'host_pavilion', 'host_hall', 'host_forge', 'host_dump', 'host_tower', 'host_beacon', 'host_engine', 'round_tower', 'burrow_hut', 'crane', 'watch_beacon', 'straw_king', 'faceless_lord']);
+const HOUSES: ReadonlySet<string> = new Set(['cottage', 'longhouse', 'storehouse', 'townhouse', 'chapel', 'barn', 'windmill', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'worksite', 'burnt_house', 'burnt_barn', 'ruin_house', 'broken_tower', 'tent', 'war_tent', 'bandit_tent', 'host_tent', 'host_pavilion', 'host_hall', 'host_forge', 'host_dump', 'host_tower', 'host_beacon', 'host_engine', 'round_tower', 'burrow_hut', 'crane', 'watch_beacon', 'straw_king', 'faceless_lord', 'stair_tower']);
 const SOFT = 6.5;
 let pads: Pad[] | null = null;
 function padsOf(): Pad[] {
   if (pads) return pads;
   pads = []; const out: Pad[] = [];
-  for (const s of VALE_STRUCTURES) { if (!HOUSES.has(s.kind)) continue; const f = FOOTPRINTS[s.kind], r = (f.k === 'circle' ? f.r : f.k === 'none' ? 1.5 : Math.hypot(f.hx, f.hz)) * s.s + 0.5; out.push({ x: s.x, z: s.z, r, y: rawHeight(s.x, s.z) }); }
+  for (const s of VALE_STRUCTURES) { if (!HOUSES.has(s.kind)) continue; const f = FOOTPRINTS[s.kind], r = (f.k === 'circle' ? f.r : f.k === 'none' ? (s.kind === 'stair_tower' ? 5.8 : 1.5) : Math.hypot(f.hx, f.hz)) * s.s + 0.5; out.push({ x: s.x, z: s.z, r, y: rawHeight(s.x, s.z) }); }
   return pads = out;
 }
 
@@ -132,6 +133,9 @@ function rawHeight(x: number, z: number): number {
       const top = mix(17.4 + 1.1 * Math.sin(x * 0.13 + z * 0.07), h, smooth(QUARRY.rim, 32, q)), cut = mix(PIT_Y, top, smooth(0, 5, q)), ramp = mix(PIT_Y, h, smooth(-16, 27, q));
       h = mix(cut, ramp, onRamp(x, z));
     }
+    // The first gallery goes into the hill at the level of the floor. What it is roofed with is timber and hope.
+    const g = galleryDistance(x, z);
+    if (g < 2.8) h = mix(PIT_Y, h, smooth(-0.2, 2.8, g));
   }
   // The castle's crag: broken off all around, a few paces from the foot of its walls. More of it has fallen in some places than in others.
   if (Math.abs(x + 36) < 90 && Math.abs(z + 260) < 90) {
@@ -150,7 +154,16 @@ const PIT_Y = 7;
 
 
 export const VALE_FIELD = createHeightfield(VALE_BOUNDS, VALE_CELL, rawHeight);
-export const valeHeight = VALE_FIELD.height;
+/** The land alone, without the boards that lie over it: what a building stands on. */
+export const valeLand = VALE_FIELD.height;
+let boards: { x: number; z: number; reach: number; base: number; over(x: number, z: number): number | null }[] | null = null;
+/** What carries somebody at a point: the land, or whatever has been laid over it. */
+export function valeHeight(x: number, z: number): number {
+  const land = valeLand(x, z);
+  if (!boards) { boards = []; boards = valeDecks().map((d) => ({ ...d, base: valeLand(d.x, d.z) })); }
+  for (let i = 0; i < boards.length; i++) { const d = boards[i]!; if (x - d.x > d.reach || d.x - x > d.reach || z - d.z > d.reach || d.z - z > d.reach) continue; const up = d.over(x, z); if (up !== null && d.base + up > land) return d.base + up; }
+  return land;
+}
 
 /** What feet hold on: a little under 48 degrees, which is also where the ground shader lays bare rock. */
 export const VALE_CLIMB = 1.1;

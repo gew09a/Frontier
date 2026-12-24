@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
-  AREAS, BRIARVALE, FOOTPRINTS, LAKE, QUARRY, TOWN, VALE_FIELD, VALE_STRUCTURES, WATER_Y, lakeAt, valeHeight, valeRoadDistance, valeScatter, type ScatterKind, type StructureKind,
+  AREAS, BRIARVALE, FOOTPRINTS, LAKE, QUARRY, TOWN, VALE_FIELD, VALE_STRUCTURES, WATER_Y, lakeAt, valeHeight, valeLand, valeRoadDistance, valeScatter, type ScatterKind, type StructureKind,
   FIND_FOOTPRINTS, HOST_FOOTPRINTS, PLACE_FOOTPRINTS,
 } from '@frontier/shared';
 import { groundTypeIn } from '../src/render/env/frontier/ground.ts';
@@ -105,13 +105,13 @@ describe('the land of Briarvale', () => {
     for (const c of chunks) {
       const p = c.geometry.getAttribute('position'), idx = c.geometry.index!.array;
       // The rim hangs down on purpose; every other corner lies on the ground.
-      for (let i = 0; i < p.count; i++) { const h = valeHeight(p.getX(i), p.getZ(i)), d = h - p.getY(i); expect(Math.min(Math.abs(d), Math.abs(d - 2.2))).toBeLessThan(1e-3); checked++; }
+      for (let i = 0; i < p.count; i++) { const h = valeLand(p.getX(i), p.getZ(i)), d = h - p.getY(i); expect(Math.min(Math.abs(d), Math.abs(d - 2.2))).toBeLessThan(1e-3); checked++; }
       const fine = Math.abs(p.getX(idx[1]!) - p.getX(idx[0]!)) <= step + 1e-6;
       if (!fine) continue;
       // The finest level also has to agree in the middle of its triangles: same grid, same diagonal.
       for (let t = 0; t < idx.length; t += 3) {
         const [a, b, d] = [idx[t]!, idx[t + 1]!, idx[t + 2]!], x = (p.getX(a) + p.getX(b) + p.getX(d)) / 3, z = (p.getZ(a) + p.getZ(b) + p.getZ(d)) / 3;
-        if (Math.abs(valeHeight(x, z) - (p.getY(a) + p.getY(b) + p.getY(d)) / 3) > 1e-3) throw new Error(`feet would sink at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+        if (Math.abs(valeLand(x, z) - (p.getY(a) + p.getY(b) + p.getY(d)) / 3) > 1e-3) throw new Error(`feet would sink at ${x.toFixed(1)}, ${z.toFixed(1)}`);
         area += step * step * 0.5;
       }
     }

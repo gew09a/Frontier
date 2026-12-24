@@ -1,6 +1,6 @@
 import { FOOTPRINTS, type ScatterKind, type Structure, type StructureKind } from '../frontier/layout.ts';
 import { hashString, mulberry32 } from '../rng.ts';
-import { AREAS, BARROWS, KEEP, NORTHWATCH_WALL, QUARRY, TOWN, onRamp, quarryDistance, type Outline } from './terrain.ts';
+import { AREAS, BARROWS, KEEP, NORTHWATCH_WALL, QUARRY, TOWN, onRamp, galleryDistance, quarryDistance, type Outline } from './terrain.ts';
 
 /**
  * Everything that stands in Briarvale, laid by hand. Nothing here ever changes while the game runs.
@@ -82,7 +82,7 @@ const NORTH = Math.PI, EAST = Math.PI / 2, WEST = -Math.PI / 2, SOUTH = 0;
   // Cooper's Row, to the west: through the old gate, from when that was all of Larkwell; low houses, a hall for the bowmen, and the range behind it.
   house('stone_gate', -17.4, 0, EAST); house('longhouse', -33.4, -8.4, SOUTH); house('cottage', -33.4, 8.5, NORTH); house('cottage', -40.4, 8.2, NORTH);
   for (const z of [-20, -15.5, -11]) t('archery_butt', -42, z, EAST);
-  t('weapon_rack', -31, -22, SOUTH); t('pelt_rack', -37.4, -12.9, NORTH); t('barrels', -29.2, -4.6); t('crates', -37, 4.3); t('cart', -44.6, 14.6, 0.15);
+  t('weapon_rack', -31, -22, SOUTH); t('pelt_rack', -37.4, -12.9, NORTH); t('barrels', -29.2, -4.6); t('crates', -37, 4.6); t('cart', -44.6, 14.6, 0.15);
   // Hammer Row, to the east: iron, horses, and people who hit things so that other things do not get hit.
   house('stables', 39.4, -13.7, SOUTH); t('cart', 36, -7.2, WEST); t('log_pile', 24.5, -20.5, 0.4); t('barrels', 25, -14.5); t('crates', 44.4, -8); t('haystack', 42, -19.4, 0, 0.8);
   for (const [x, z] of [[33, 9], [36.5, 11], [40, 9]] as const) t('training_dummy', x, z, NORTH);
@@ -117,7 +117,7 @@ dice(196);
 {
   const f = at(-152, 186);
   // The Brannocks' yard.
-  f('barn', -20, -9, EAST, 1.12); f('longhouse', 8.4, -21.6, 0.35); f('cottage', -9, 13, facing(-9, 13, 0, 0)); f('stables', -30, 16, EAST + 0.2); f('storehouse', 17, 24, facing(17, 24, 0, 10));
+  f('barn', -20, -9, EAST); f('longhouse', 8.4, -21.6, 0.35); f('cottage', -9, 13, facing(-9, 13, 0, 0)); f('stables', -30, 16, EAST + 0.2); f('storehouse', 17, 24, facing(17, 24, 0, 10));
   f('well', -4, 1); f('cart', 3.5, -10, 0.8); f('barrels', 14.6, -13); f('crates', -9.5, -3.5); f('log_pile', -13.5, 17.6, 0.6); f('haystack', -29, 4); f('haystack', -26, 7.6); f('haystack', 14, 2, 1); f('garden', 22, 12, 0.3);
   along('fence', [[-36, -20], [-38, -2], [-39, 26], [-22, 27]], [4, 9], -152, 186); along('fence', [[-2, -28], [-14, -26], [-18, -20]], [1], -152, 186);
   // The mill, where the wind is, and where one sees it from the town wall.
@@ -285,7 +285,7 @@ dice(918);
 // ── The west road, between the lane and the miners ──────────────────────────────
 dice(1025);
 {
-  along('low_wall', [[-92, 98], [-106, 89.6], [-118, 80]], [2, 5], 0, 0); along('fence', [[-112, 100], [-124, 92.6], [-134, 86]], [3], 0, 0); put('f_cairn', -121, 75.6, 0, 1.1); put('cart', -104, 101.6, 1.9); plant('chestnut', -96, 92, 1); plant('fieldelm', -126, 97, 1);
+  along('low_wall', [[-92, 98], [-106, 89.6], [-118, 80]], [2, 5], 0, 0); along('fence', [[-112, 100], [-124, 92.6], [-134, 86]], [3], 0, 0); put('f_cairn', -121, 75.6, 0, 1.1); put('cart', -104, 101.6, 1.9); plant('chestnut', -96, 92, 1); plant('fieldelm', -112, 108, 1);
 }
 
 // ── Candlepit Quarry: the miners' row, the stone yard, and the hole itself ──────
@@ -297,28 +297,30 @@ dice(1039);
     const [bx, bz] = floor[(side + 1) % floor.length]!, len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len, nz = (bx - ax) / len, out = quarryDistance(cx + (ax + bx) / 2 + nx, cz + (az + bz) / 2 + nz) > 0 ? 1 : -1;
     for (let k = 0, n = Math.max(1, Math.round(len / 7)); k < n; k++) {
       const t = (k + 0.5) / n, off = (5.2 + ((side * 3 + k) % 3) * 0.8) * out, x = cx + ax + (bx - ax) * t + nx * off, z = cz + az + (bz - az) * t + nz * off;
-      if (onRamp(x, z) < 0.05) put('cliff', x, z, Math.atan2(nx * out, nz * out), 1.1 + ((side + k) % 4) * 0.09);
+      if (onRamp(x, z) < 0.05 && galleryDistance(x, z) > 4.8) put('cliff', x, z, Math.atan2(nx * out, nz * out), 1.1 + ((side + k) % 4) * 0.09);
     }
   });
   // Tunnels, each in the middle of a side of the pit, looking across it.
   const mouth = (side: number) => { const [ax, az] = floor[side]!, [bx, bz] = floor[(side + 1) % floor.length]!, len = Math.hypot(bx - ax, bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2, sx = -(bz - az) / len, sz = (bx - ax) / len, k = quarryDistance(cx + mx + sx, cz + mz + sz) < 0 ? 1 : -1; q('mine_entrance', mx + sx * k * 1.6, mz + sz * k * 1.6, Math.atan2(sx * k, sz * k)); };
-  mouth(11); mouth(8); mouth(4); mouth(13);
+  mouth(11); mouth(4); mouth(13);
   for (const [x, z, y] of [[-6, -20, 0.3], [14, -14, 1.2], [-18, 12, 2.2], [-19, -39, 0.9], [9, 40, 2.6]] as const) q('scaffold', x, z, y);
   for (const [x, z, y] of [[-3, -8, 0.4], [9, 9, 1.8], [-14, -12, 2.5], [-19, 1, 0.1], [-6, -33, 1.1], [-1, 33, 0.7]] as const) q('ore_cart', x, z, y);
   for (const [x, z] of [[-10, -3], [2, 14], [15, -3], [-22, -8], [-8, 18], [5, -22], [-9, -42], [-6, 42]] as const) q('burrow_hut', x, z, facing(x, z, 0, 0));
   for (const [x, z] of [[-6.5, -4.5], [4.5, 10.5], [11.5, -5], [-17.5, -9.5], [-5, 15], [2, -19], [0, 0], [-22, 8], [18, 6], [-12, -34], [-3, 47], [6, 29], [-16, -28]] as const) q('candle_cluster', x, z, rng() * 6);
   for (const [x, z] of [[-1.5, -4], [7, 14.5], [-12, 8], [12, -20], [0, -40], [-9, 34]] as const) q('rubble', x, z, rng() * 6);
   q('crates', -9, -14.5); q('barrels', 17, 2.5); q('crates', 1.5, 50); q('barrels', -21, -30); q('host_crane', -12, 26, 0.6);
+  // The first gallery: carts that were left where the lights went out, and the lights.
+  some('ore_cart', [[-263.4, 15.4, -1.05], [-280.6, 9.4, 0.5], [-286.6, 2.6, 0.1]]); some('rubble', [[-287.4, -1.6, 1, 1.3], [-279, 18.8, 0.4]]); some('candle_cluster', [[-260.8, 21.2], [-268, 10.6], [-273.6, 15.2], [-279.6, 10.2], [-288.6, 9.6], [-287.4, 18.6], [-281.6, 19], [-285.4, 2.6], [-290.4, 16.4]]); some('crates', [[-280.4, 5.8]]); some('f_ore', [[-291.2, 9.4, 0.4]]); some('burrow_hut', [[-282.4, 6.4, 0.6, 0.8]]);
   // Where the watch keeps an eye on it, at the top of the ramp.
   const c = at(-176, 56); c('tent', -4, 8.5, 2.6); c('campfire', -1, 5.2); c('barricade', -8.5, -10.4, 1.25); c('crates', -8.4, 5); c('signpost', 5.4, 8.6);
   // Miners' row. Lamps in four windows out of nine.
-  for (const [x, z] of [[-133, 66], [-147, 57.4], [-161, 44], [-141, 88], [-155, 79]] as const) put('cottage', x, z, facing(x, z, x - 4 + (z > 74 ? 9 : 2), z > 74 ? z - 12 : z + 12));
-  some('garden', [[-127, 58, 0.5], [-134, 95, 0.5]]); some('well', [[-150.6, 74.6]]); some('bench', [[-157.6, 71.6, -2.6]]); some('lamp_post', [[-139, 71], [-164, 49.6]]);
+  for (const [x, z] of [[-133, 66], [-147, 57.4], [-161, 44], [-137.6, 104.4], [-155, 79]] as const) put('cottage', x, z, facing(x, z, x - 4 + (z > 74 ? 9 : 2), z > 74 ? z - 12 : z + 12));
+  some('garden', [[-127, 58, 0.5], [-128.6, 108, 0.5]]); some('well', [[-150.6, 74.6]]); some('bench', [[-157.6, 71.6, -2.6]]); some('lamp_post', [[-139, 71], [-164, 49.6]]);
   // The stone yard: what goes up by crane comes down in somebody's wall.
   put('crane', -190, 66, 0.9, 1.7); put('crane', -187, 24, 2.2, 1.6); put('worksite', -178, 79, 2.4); put('warehouse', -166, 94, facing(-166, 94, -176, 84)); some('rubble', [[-184, 74, 1, 1.2], [-188, 32], [-172, 71, 2], [-196, 78, 0, 1.3]]); some('ore_cart', [[-183, 63.6, 2], [-181, 43, 1.2]]); some('crates', [[-172, 85], [-160, 87]]); some('low_wall', [[-184, 86, 0.8], [-181, 89.4, 0.8]]); put('f_winch', -186, 40, 1.2); put('scaffold', -170, 38, 0.4); some('statue', [[-174, 90, 0.6, 0.8]]);
   // Lord Candle ordered himself nine metres tall and paid as far as the chin. Miners leave a light at his feet; it is cheaper than a chapel.
   const l = at(-153, 101); l('faceless_lord', 0, 0, facing(-153, 101, -124, 74), 1.1); some('candle_cluster', [[3.4, -3.6], [1.2, -4.9], [5.2, -1.6], [2.6, -5.8]], -153, 101); some('rubble', [[-5.4, 1.2, 1, 1.3], [-4.6, -4.2, 2], [3.4, 5.4, 0.4, 1.2]], -153, 101); l('low_wall', -6.6, 6.2, 0.5); l('low_wall', -2.6, 7.4, 0.2); l('ore_cart', 7.6, 2.6, 0.7); l('crane', 9.8, 8.4, 0.6, 1.3); l('bench', 7.6, -5.4, -2.4);
-  clear([-174, 60, 13], [-178, 80, 12], [-148, 72, 13], [-186, 34, 9], [-150, 97, 13]);
+  clear([-174, 60, 13], [-178, 80, 12], [-148, 72, 13], [-186, 34, 9], [-150, 97, 13], [-139, 92, 11], [-130, 86, 7]);
 }
 
 // ── The Tithe Post: what the Host takes, it takes in writing ────────────────────
@@ -342,7 +344,7 @@ dice(1270);
   enclosure(x, z, NORTHWATCH_WALL, 'palisade', 'palisade_gate', [[-3.6, 20.1, -0.054], [23.8, -19.05, 2.415], [-10.1, -20.13, -2.92]], 'watchtower', [0, 3, 5, 6, 8], [[0, 1], [0, 2], [1, 0], [1, 5], [2, 1], [2, 2], [2, 3]]);
   n('longhouse', -30, 3, facing(-30, 3, 0, 2)); n('smithy', 17, 7, facing(17, 7, 0, 0)); n('storehouse', 4, -17, facing(4, -17, 0, 0)); n('watch_beacon', -15, 10, facing(-15, 10, -14, 40), 1.15); n('stables', 28, 5.4, NORTH + 0.25);
   n('tent', -19, -8, facing(-19, -8, -8, 0)); n('tent', -26, -9.6, 0.3); n('tent', -33, -8.6, 0.1); n('tent', 13, 15.4, NORTH + 0.3); n('campfire', 0.5, 0.5); n('campfire', -22, -1.6); n('banner', 4.6, 3.4); n('banner', -4.6, 4.2);
-  n('weapon_rack', 12.6, -5, -0.7); n('training_dummy', 33, -3); n('training_dummy', 35, 0.4); n('training_dummy', 36, 4); n('crates', 11.4, 2); n('barrels', -1.6, -18); n('barrels', 21.6, 11.6); n('crates', -10, 12.6); n('waystone', -2.4, 9, 0, 0.8); n('well', 23, -3.4); n('log_pile', -37, 7, 1.4); n('cart', 6.4, 12, 0.4); n('lamp_post', 1.4, 16.4); n('haystack', -25.6, 15); n('horse_line', 20.6, 13.6, -0.35);
+  n('weapon_rack', 12.6, -5, -0.7); n('training_dummy', 39.4, -1.4); n('training_dummy', 40, 2); n('training_dummy', 37.4, 5.6); n('stair_tower', 29.6, -4, 0); n('crates', 11.4, 2); n('barrels', -1.6, -18); n('barrels', 21.6, 11.6); n('crates', -10, 12.6); n('waystone', -2.4, 9, 0, 0.8); n('well', 23, -3.4); n('log_pile', -37, 7, 1.4); n('cart', 6.4, 12, 0.4); n('lamp_post', 1.4, 16.4); n('haystack', -25.6, 15); n('horse_line', 20.6, 13.6, -0.35);
   // Outside: stakes against the north, and those who held it last.
   for (const [dx, dz, y] of [[26, -30, 0.8], [36.6, -21, 0.8], [-8, -28, 0.1], [-24, -24, 0.2], [4, -31, -0.2], [-40, -15, 0.2]] as const) n('barricade', dx, dz, y);
   for (let i = 0; i < 12; i++) n('gravestone', 31 + (i % 4) * 2.6, 20 + Math.floor(i / 4) * 3.2 + (i % 2) * 0.4, (rng() - 0.5) * 0.3, 0.95); n('f_shrine', 36, 32, NORTH); along('fence', [[28, 16], [42, 17], [43, 30]], [3], x, z);

@@ -76,12 +76,12 @@ function fernclump(v: number, l: Level): Prop {
   const paint = (c: string): Paint => ({ c, v: 0.12, top: 0, round: [0, -0.5, 0], fade: [0, 0.6, 0.5], sway: soft(0.08) });
   return [part(dark, paint(['#3c6428', '#4a7030', '#355a2c'][v]!)), part(light, paint(['#6e9438', '#8aa040', '#5c8434'][v]!))];
 }
-/** Stems as thick as a wrist, thorns as long as a finger; it grows over whatever stops moving. */
+/** Stems as thick as a wrist, thorns as long as a finger; it grows over whatever stops moving. From afar a low brown tangle with some leaves left, never a spider. */
 function thornbush(v: number, l: Level): Prop {
-  const r = mulberry32(11_300 + v), stems: Poly[] = [], spikes: Poly[] = [], twigs = cards(), n = l === 2 ? 2 : l ? 4 : 7;
-  for (let i = 0; i < n; i++) { const a = i * 0.9 + r() * 0.4, L = 0.7 + r() * 0.6, h = 0.6 + r() * 0.55, p: V3[] = [polar(a, 0.05, -0.1), polar(a, L * 0.35, h), polar(a + 0.3, L * 0.95, h * 0.85), polar(a + 0.45, L * 1.25, 0.02)]; stems.push(l ? tube(p, [0.05, 0.04, 0.03, 0.01], 3) : vine(p, [0.06, 0.05, 0.036, 0.008], 4, 3)); if (!l) for (let k = 0; k < 4; k++) { const t = 0.15 + k * 0.2, j = Math.min(2, Math.floor(t * 3)), u = t * 3 - j, q: V3 = [p[j]![0] + (p[j + 1]![0] - p[j]![0]) * u, p[j]![1] + (p[j + 1]![1] - p[j]![1]) * u + 0.03, p[j]![2] + (p[j + 1]![2] - p[j]![2]) * u], b = r() * 6.28; spikes.push(tube([q, add(q, [Math.sin(b) * 0.1, 0.09, Math.cos(b) * 0.1])], [0.017, 0.001], 3)); } }
-  for (let i = 0; i < (l ? 1 : 3); i++) card('thorn', polar(i * 2, 0.15, -0.05), [(r() - 0.5) * 0.4, 1, (r() - 0.5) * 0.4], polar(i * 1.05, 1), 1.3, 1.0, twigs);
-  return [part(join(...stems), { c: '#2f2a34', v: 0.1, top: 0.24, surf: l === 2 ? 'none' : 'bark' }), ...(spikes.length ? [part(join(...spikes), { c: '#8a8092', v: 0.08, surf: 'none' as const })] : []), part(twigs, { c: '#453c4c', v: 0.12, top: 0, round: [0, -0.3, 0] })];
+  const r = mulberry32(11_300 + v), stems: Poly[] = [], spikes: Poly[] = [], tangle = mound({ r: 0.95, h: 0.8, leaf: pick<Leaves>([['#4a4034', '#766748', '#97895c'], ['#4c3a38', '#7a5c4a', '#a07a56'], ['#454434', '#6c6c48', '#90905e']], v), card: 'twigs', n: 15, size: 0.74, seed: 11_310 + v }, l);
+  if (l) return tangle;
+  for (let i = 0; i < 6; i++) { const a = i * 1.05 + r() * 0.4, L = 0.55 + r() * 0.45, h = 0.5 + r() * 0.4, p: V3[] = [polar(a, 0.05, -0.1), polar(a, L * 0.35, h), polar(a + 0.3, L * 0.95, h * 0.85), polar(a + 0.45, L * 1.25, 0.02)]; stems.push(vine(p, [0.045, 0.038, 0.028, 0.008], 4, 3)); for (let k = 0; k < 4; k++) { const t = 0.15 + k * 0.2, j = Math.min(2, Math.floor(t * 3)), u = t * 3 - j, q: V3 = [p[j]![0] + (p[j + 1]![0] - p[j]![0]) * u, p[j]![1] + (p[j + 1]![1] - p[j]![1]) * u + 0.03, p[j]![2] + (p[j + 1]![2] - p[j]![2]) * u], b = r() * 6.28; spikes.push(tube([q, add(q, [Math.sin(b) * 0.1, 0.09, Math.cos(b) * 0.1])], [0.017, 0.001], 3)); } }
+  return [part(join(...stems), { c: '#5a4a40', v: 0.1, top: 0.2, surf: 'bark' }), part(join(...spikes), { c: '#a3937c', v: 0.08, surf: 'none' }), ...tangle];
 }
 /** A bush after the fire: the shape is still there. */
 function cinderbush(v: number, l: Level): Prop {

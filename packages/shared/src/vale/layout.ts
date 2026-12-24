@@ -5,12 +5,14 @@ import type { Collider } from '../world.ts';
 import { VALE_OPEN, VALE_PLANTED, VALE_STRUCTURES } from './built.ts';
 import { valeGround, type ValeGround } from './ground.ts';
 import { valeSlope } from './relief.ts';
+import { valeDecks } from './decks.ts';
 import { roomColliders, roomOf } from './rooms.ts';
 import { openViews } from './views.ts';
-import { AREAS, DEEP, LAKE, QUARRY, VALE_BOUNDS, VALE_ROADS, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
+import { AREAS, DEEP, LAKE, QUARRY, VALE_BOUNDS, VALE_ROADS, galleryDistance, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
 /** What grows in Briarvale between the things people have put there (built.ts), and what one bumps into. */
 export { HUSBANDS, LIME, VALE_STRUCTURES } from './built.ts';
+export { STAIR, valeDecks } from './decks.ts';
 export { onFloor, roomOf, within, type Room } from './rooms.ts';
 
 // ── Trees and rocks ─────────────────────────────────────────────────────────────
@@ -67,7 +69,7 @@ export function valeScatter(): readonly ScatterProp[] {
     const x = b.minX + 3 + r() * (b.maxX - b.minX - 6), z = b.minZ + 3 + r() * (b.maxZ - b.minZ - 6), roll = r(), size = r();
     let pick = r();
     const way = valeRoadDistance(x, z), lake = lakeAt(x, z);
-    if (way < 2.4 || lake < 1.04 || quarryDistance(x, z) < QUARRY.rim + 4 || keepDistance(x, z) < 2 || townDistance(x, z) < 6) continue;
+    if (way < 2.4 || lake < 1.04 || quarryDistance(x, z) < QUARRY.rim + 4 || galleryDistance(x, z) < 5 || keepDistance(x, z) < 2 || townDistance(x, z) < 6) continue;
     const g = valeGround(x, z);
     // Woods stand dense, the moor and the meadows in clumps, fields and graves almost bare. A road through a wood keeps a verge.
     const clump = 0.5 + 0.5 * Math.sin(x * 0.047 + 2.2) * Math.cos(z * 0.043 - 0.7), hall = hallAt(x, z);
@@ -97,7 +99,10 @@ function deepWater(): Collider[] {
   const out: Collider[] = [];
   for (let x = LAKE.x - LAKE.rx - 8; x <= LAKE.x + LAKE.rx + 8; x += 6) for (let z = LAKE.z - LAKE.rz - 8; z <= LAKE.z + LAKE.rz + 8; z += 6) {
     // A circle stays inside the deep part when its whole rim does.
-    for (const r of [7, 5, 3.4]) {
+    // Beside a dock the circles are smaller: one walks out over the water, not into a wall.
+    const near = valeDecks().reduce((m, d) => { let q = m; for (let a = 0; a < 6.28; a += 0.262) for (const k of [0, 1.2, 2.4, 3.6, 5, 7, 9.5, 12]) if (k < m && d.over(x + Math.sin(a) * k, z + Math.cos(a) * k) !== null) q = Math.min(q, k); return q; }, 99);
+    for (const r of [7, 5, 3.4, 2, 1]) {
+      if (near < 14 ? r + 1 > near : r < 3) continue;
       if (![0, 1, 2, 3, 4, 5, 6, 7].every((k) => lakeAt(x + Math.sin(k * 0.785) * r, z + Math.cos(k * 0.785) * r) < DEEP)) continue;
       out.push({ k: 'circle', x, z, r, h: 0.2, tag: 'deepwater' });
       break;

@@ -128,9 +128,11 @@ export function* landSteps(): Steps<ValeCover> {
       const field = p.edge < 1.6 ? '#93954f' : p.id < RIPE ? (p.id < 0.3 ? '#caa24e' : '#ddb85c') : p.id < STUBBLE ? '#b59c62' : '#8d7150';
       out.lerp(hex(field), k * 0.92);
     }
-    if (at[WEB]! > 0.01) out.lerp(hex(n > 0.55 ? '#9aa2a2' : n2 > 0.6 ? '#8f949a' : '#868f98'), smoothstep(0.15, 0.75, at[WEB]! + (n - 0.5) * 0.35) * 0.94);
-    if (at[GRAVE]! > 0.01) out.lerp(hex(n > 0.55 ? '#9ea28c' : n2 > 0.6 ? '#878069' : '#8e967c'), smoothstep(0.15, 0.7, at[GRAVE]! + (n2 - 0.5) * 0.3) * 0.88);
-    if (at[BLIGHT]! > 0.01) out.lerp(hex(n > 0.52 ? '#8c8592' : '#706878'), smoothstep(0.1, 0.6, at[BLIGHT]! + (n - 0.5) * 0.4) * 0.92);
+    // Broken ground, each in a hand of three or four: what died, what grows on it, what lies over both. Drifts of ten to thirty paces, with edges.
+    const m1 = noise2(x * 0.075 + 51, z * 0.075 - 17), m2 = noise2(x * 0.031 - 40, z * 0.031 + 63);
+    if (at[WEB]! > 0.01) out.lerp(hex(m1 > 0.7 ? (n2 > 0.5 ? '#a4a9b0' : '#93979f') : m2 > 0.60 ? (n2 > 0.5 ? '#6f7a58' : '#5d6a50') : m1 < 0.36 ? (n2 > 0.55 ? '#5a4a48' : '#4b4048') : n2 > 0.62 ? '#8c8078' : '#7b7c86'), smoothstep(0.15, 0.75, at[WEB]! + (n - 0.5) * 0.35) * 0.94);
+    if (at[GRAVE]! > 0.01) out.lerp(hex(m1 > 0.66 ? '#7c654c' : m2 > 0.58 ? (n2 > 0.55 ? '#bba86c' : '#a99c64') : m1 < 0.36 ? '#66744a' : n > 0.55 ? '#98a07c' : n2 > 0.6 ? '#857a5e' : '#86906a'), smoothstep(0.15, 0.7, at[GRAVE]! + (n2 - 0.5) * 0.3) * 0.88);
+    if (at[BLIGHT]! > 0.01) out.lerp(hex(m1 > 0.67 ? '#aea3a6' : m2 > 0.6 ? (n2 > 0.5 ? '#7d4f50' : '#6a4650') : m1 < 0.36 ? '#4a4152' : n > 0.52 ? '#8c8592' : '#706878'), smoothstep(0.1, 0.6, at[BLIGHT]! + (n - 0.5) * 0.4) * 0.92);
     if (at[STONE]! > 0.01) out.lerp(hex(n2 > 0.5 ? '#c8bea8' : '#aba08a'), smoothstep(0.2, 0.7, at[STONE]! + (n2 - 0.5) * 0.4) * 0.85);
     if (at[SHORE]! > 0.01) {
       const y = valeHeight(x, z);
@@ -178,7 +180,7 @@ export function* landSteps(): Steps<ValeCover> {
     const f = FOOTPRINTS[st.kind], rad = (f.k === 'circle' ? f.r : f.k === 'none' ? (st.kind === 'field' ? 4.6 : 0) : Math.hypot(f.hx, f.hz)) * st.s + 1.5;
     if (rad < 1.6) continue;
     for (let r = Math.floor((st.z - rad - B.minZ) / VALE_CELL); r <= (st.z + rad - B.minZ) / VALE_CELL; r++) for (let q = Math.floor((st.x - rad - B.minX) / VALE_CELL); q <= (st.x + rad - B.minX) / VALE_CELL; q++) {
-      if (q >= 0 && r >= 0 && q < COLS && r < ROWS && Math.hypot(B.minX + q * VALE_CELL - st.x, B.minZ + r * VALE_CELL - st.z) < rad) coverA[(r * COLS + q) * 4] = 0;
+      if (q >= 0 && r >= 0 && q < COLS && r < ROWS && Math.hypot(B.minX + q * VALE_CELL - st.x, B.minZ + r * VALE_CELL - st.z) < rad) { coverA[(r * COLS + q) * 4] = 0; if (HOMES.has(st.kind)) rgba[(r * COLS + q) * 4 + 3] = 0; }
     }
   }
   yield 0.82;
@@ -193,7 +195,8 @@ export function* landSteps(): Steps<ValeCover> {
 }
 const tmp2 = new THREE.Color();
 
-const HOMES: ReadonlySet<StructureKind> = new Set(['cottage', 'longhouse', 'storehouse', 'chapel', 'barn', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'townhouse', 'inn']);
+/** Houses people live in, or did. */
+const HOMES: ReadonlySet<StructureKind> = new Set(['cottage', 'longhouse', 'storehouse', 'chapel', 'barn', 'lodge', 'stables', 'warehouse', 'watch_house', 'harbour_house', 'smithy', 'townhouse', 'inn', 'windmill', 'fine_house']);
 /** Roads, yards and blight for the ground shader: red road, green settled, blue rot, alpha how finished the surface is. */
 function* maskSteps(): Steps<{ data: Uint8Array; w: number; h: number }> {
   const w = Math.round((B.maxX - B.minX) / MASK_CELL), h = Math.round((B.maxZ - B.minZ) / MASK_CELL), m = new Uint8Array(w * h * 4);
