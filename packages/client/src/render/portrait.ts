@@ -12,11 +12,12 @@ export interface Portrait {
   dispose(): void;
 }
 
-export function createPortrait(canvas: HTMLCanvasElement): Portrait {
+/** `onDrawn`: called once, when he can be seen. */
+export function createPortrait(canvas: HTMLCanvasElement, onDrawn?: () => void): Portrait {
   let doll: Doll | null = null;
   return {
     dress(classId, seed, looks) {
-      if (!doll) { doll = createDoll(canvas, { classId, seed, looks, drag: false, floor: 0.14 }); if (!doll.drawn) throw new Error('no graphics context for the figure'); return; }
+      if (!doll) { doll = createDoll(canvas, { classId, seed, looks, drag: false, floor: 0.14, ...(onDrawn ? { onDrawn } : {}) }); if (!doll.drawn) throw new Error('no graphics context for the figure'); return; }
       doll.setWho(classId, seed, looks);
     },
     turn(by) { doll?.turn(by); },

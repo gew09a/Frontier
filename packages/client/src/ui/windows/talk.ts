@@ -224,7 +224,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     if (!again) { waiting = null; open = firstPage(all); shownPage = ''; chosen = favourite(all); ui.windows.toggle('talk', true); }
     draw();
   });
-  ui.on('local:tales', () => { logIsNewer = true; if (waiting?.id) waiting.heard = true; else if (win.open) draw(); });
+  ui.on('local:tales', () => { if (state.tales.log.some((t) => t.status === 'ready' && (TALES[t.id]?.rewards.gear ?? TALES[t.id]?.rewards.choice))) figure.soon(); logIsNewer = true; if (waiting?.id) waiting.heard = true; else if (win.open) draw(); });
   ui.on('local:inventory', () => { if (win.open && !waiting) draw(); });
   ui.on('aura', (ev) => { if (win.open && ev.on && ev.dst === state.me?.id && ev.aura === 'rested') answered(); });
   ui.on('local:notice', (ev) => { if (ev.kind === 'error' && waiting) { waiting = null; draw(); } });

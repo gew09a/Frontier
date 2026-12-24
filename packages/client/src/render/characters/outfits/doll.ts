@@ -23,6 +23,8 @@ export interface DollOptions {
   drag?: boolean;
   /** Share of the picture that stays empty under the feet. */
   floor?: number;
+  /** He can be seen: called once, with the first picture. */
+  onDrawn?(): void;
 }
 export interface Doll {
   /** Slot → look, as `visibleGear()` gives it. Null: the class as everybody knows it. */
@@ -72,6 +74,15 @@ export function createDoll(canvas: HTMLCanvasElement, o: DollOptions): Doll {
     camera.position.set(0, mid + d * 0.09, d); camera.lookAt(0, mid, 0); camera.updateProjectionMatrix();
     since = FRAME_S;
   };
+  let seen = false;
+  const draw = (dt: number): void => {
+    if (!view || w < 2 || gone) return;
+    view.object.rotation.y = yaw;
+    view.update(Math.min(0.1, dt), STILL);
+    since = 0;
+    gl.render(scene, camera);
+    if (!seen) { seen = true; o.onDrawn?.(); }
+  };
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000);
@@ -80,11 +91,7 @@ export function createDoll(canvas: HTMLCanvasElement, o: DollOptions): Doll {
     if (document.hidden || canvas.getClientRects().length === 0) return;
     resize();
     if (held === null && Math.abs(spin) > 0.01) { yaw += spin * dt; spin *= Math.exp(-dt * 5); }
-    if ((since += dt) < FRAME_S || !view || w < 2 || gone) return;
-    view.object.rotation.y = yaw;
-    view.update(Math.min(0.1, since), STILL);
-    since = 0;
-    gl.render(scene, camera);
+    if ((since += dt) >= FRAME_S) draw(since);
   };
   const down = (e: PointerEvent): void => { held = e.clientX; spin = 0; canvas.setPointerCapture(e.pointerId); };
   const move = (e: PointerEvent): void => { if (held === null) return; const by = (e.clientX - held) * 0.011; held = e.clientX; yaw += by; spin = by * 24; };
@@ -98,6 +105,8 @@ export function createDoll(canvas: HTMLCanvasElement, o: DollOptions): Doll {
 
   stand();
   resize();
+  // At once, not with the next picture: on a slow machine that is a long look at an empty frame.
+  draw(FRAME_S);
   raf = requestAnimationFrame((t) => { last = t; frame(t); });
   return {
     drawn: true, resize,
