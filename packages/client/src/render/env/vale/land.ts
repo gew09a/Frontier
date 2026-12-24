@@ -66,9 +66,10 @@ const CRAG = /* glsl */`
     float lay = vWorld.y * 0.85 + vWorld.x * 0.030 - vWorld.z * 0.018 + ( n - 0.5 ) * 0.9 + wide * 1.6, bed = fract( lay ), dice = fract( sin( floor( lay ) * 43.7 ) * 917.3 );
     rock = mix( vec3( 0.215, 0.188, 0.158 ), vec3( 0.420, 0.368, 0.292 ), dice ) * ( 0.55 + 0.45 * smoothstep( 0.0, 0.22, bed ) ) * ( 0.8 + 0.45 * n );
     // Rain has run down it since before there were people: ribs standing out, and dark clefts between them.
-    vec2 face = vec2( ( wp.x + wp.y ) * 0.021 + ( wp.x - wp.y ) * 0.013, vWorld.y * 0.010 );
-    float rib = texture( uSurfTint, vec3( face, float( SURF_EARTH ) ) ).a * 0.6 + texture( uSurfTint, vec3( face * vec2( 3.1, 1.7 ) + 0.4, float( SURF_STONE ) ) ).a * 0.4;
-    rock *= mix( 1.0, 0.42 + 1.05 * smoothstep( 0.25, 0.75, rib ), smoothstep( 0.72, 0.45, vUp.y ) );
+    // Measured along the face, whichever way it looks, and without the finest lines: those would run down a slope like hair.
+    vec2 face = vec2( ( abs( vUp.x ) > abs( vUp.z ) ? vWorld.z + vWorld.x * 0.3 : vWorld.x + vWorld.z * 0.3 ) * 0.034, vWorld.y * 0.012 );
+    float rib = texture( uSurfTint, vec3( face, float( SURF_EARTH ) ), 1.6 ).a * 0.6 + texture( uSurfTint, vec3( face * vec2( 3.1, 1.7 ) + 0.4, float( SURF_STONE ) ), 1.6 ).a * 0.4;
+    rock *= mix( 1.0, 0.42 + 1.05 * smoothstep( 0.25, 0.75, rib ), smoothstep( 0.62, 0.35, vUp.y ) );
     // Close by it is broken stone, not a smear: chips and cracks at the size of a hand, seen from whichever side it faces.
     vec2 chip = abs( vUp.x ) > abs( vUp.z ) ? vec2( vWorld.z, vWorld.y * 1.15 ) : vec2( vWorld.x, vWorld.y * 1.15 );
     float grit = texture( uSurfTint, vec3( chip * 0.42, float( SURF_STONE ) ) ).a * 0.62 + texture( uSurfTint, vec3( chip * 1.3 + 0.31, float( SURF_EARTH ) ) ).a * 0.38;
@@ -164,7 +165,7 @@ export function* landSteps(): Steps<ValeCover> {
     cols: [44, 40, 44, 44, 40, 44], rows: [44, 40, 44, 44, 40, 44],
     lods: [[1, 95], [2, 230], [4, Infinity]],
     // Dry earth, trodden pale down the middle; chalk by the quarry; and hardly a puddle: it has not rained here since the graves began.
-    paint: { key: 'vale', dry: 0.86, bite: 0.62, kind: 0.8, lamps: LAMPLIGHT, dim: { map: 'uCoverC', much: DIM }, soil: SOIL, dirt: 'dirt = mix( vec3( 0.290, 0.212, 0.132 ), vec3( 0.505, 0.392, 0.255 ), clamp( n * 0.9 + wide * 0.5 - 0.2, 0.0, 1.0 ) ); dirt = mix( dirt, mix( vec3( 0.330, 0.300, 0.250 ), vec3( 0.520, 0.480, 0.400 ), n ), smoothstep( 0.2, 0.6, vGround.y ) ); dirt *= 1.0 - 0.24 * smoothstep( 1.1, 2.2, road ) * ( 1.0 - settled ); dirt = mix( dirt, col * 0.96, ( 1.0 - smoothstep( 0.10, 0.44, road ) ) * smoothstep( 0.42, 0.62, n ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 0.45, 0.6, grade ) ) * 0.8 );', crag: CRAG, bed: [2.5, 1.35] },
+    paint: { key: 'vale', dry: 0.86, bite: 0.62, kind: 0.8, lamps: LAMPLIGHT, dim: { map: 'uCoverC', much: DIM }, soil: SOIL, dirt: 'dirt = mix( vec3( 0.290, 0.212, 0.132 ), vec3( 0.505, 0.392, 0.255 ), clamp( n * 0.9 + wide * 0.5 - 0.2, 0.0, 1.0 ) ); dirt = mix( dirt, mix( vec3( 0.330, 0.300, 0.250 ), vec3( 0.520, 0.480, 0.400 ), n ), smoothstep( 0.2, 0.6, vGround.y ) ); dirt *= 1.0 - 0.24 * smoothstep( 1.1, 2.2, road ) * ( 1.0 - settled ); dirt = mix( dirt, col * 0.96, ( 1.0 - smoothstep( 0.10, 0.44, road ) ) * smoothstep( 0.42, 0.62, n ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 0.45, 0.6, grade ) ) * 0.8 ); dirt *= mix( 0.26, 1.0, smoothstep( 0.030, 0.085, dot( diffuseColor.rgb, vec3( 0.333 ) ) ) );', crag: CRAG, bed: [2.5, 1.35] },
   };
 
   // Colour and grass, per corner.
@@ -223,7 +224,7 @@ function* maskSteps(): Steps<{ data: Uint8Array; w: number; h: number }> {
       // Nobody walks everywhere. Grass comes back where the ways do not go, and here and there somebody once laid stones.
       const way = valeRoadDistance(x, z), green = y.r < 8 ? 0 : smoothstep(0.50, 0.62, noise2(x * 0.17 + 11, z * 0.17 + 5) * 0.75 + noise2(x * 0.5, z * 0.5) * 0.25) * smoothstep(1.2, 3.6, way), laid = y.r < 8 ? 0 : smoothstep(0.55, 0.64, noise2(x * 0.13 - 23, z * 0.13 + 31) * 0.8 + noise2(x * 0.6, z * 0.6) * 0.2);
       m[i + 1] = Math.max(m[i + 1]!, 255 * smoothstep(3, -2.5, out + ragged(x, z) * Math.min(1, y.r / 11)) * (1 - 0.92 * green));
-      if (out < 4) m[i + 3] = Math.max(m[i + 3]!, 255 * (y.grade + (0.72 - y.grade) * laid * (y.grade < 0.72 ? 1 : 0)));
+      if (out < 4) m[i + 3] = Math.max(m[i + 3]!, 255 * (y.grade + (0.72 - y.grade) * laid * (y.grade < 0.72 && y.grade > 0.05 ? 1 : 0)));
     });
     yield 0.88;
   }

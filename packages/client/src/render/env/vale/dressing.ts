@@ -67,12 +67,19 @@ const HEAPS: Readonly<Record<'forest' | 'pine' | 'heath' | 'web' | 'grave' | 'bl
 };
 /** Paces from one thing to the next: no stretch of ground is only ground for longer than that. */
 const PACE = 9.5;
+/** Which hand a point lies in, twenty paces across and not square, and two dice that everybody in it shares: what grows there, and how thinly. */
+function drift(x: number, z: number): [number, number] {
+  const a = Math.floor((x + 8 * Math.sin(z * 0.11 + 1) + 4 * Math.sin(z * 0.31)) / 23), b = Math.floor((z + 8 * Math.sin(x * 0.09 - 2) + 4 * Math.sin(x * 0.27)) / 23), h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453, k = Math.sin(a * 269.5 + b * 183.3) * 24634.6345;
+  return [h - Math.floor(h), k - Math.floor(k)];
+}
 export function litter(cover: ValeCover): Dressing[] {
   const r = mulberry32(60607), out: Dressing[] = [], share = new Float32Array(SHARES), taken = new Set<number>(), key = (x: number, z: number): number => Math.floor((x - B.minX) / 4) * 1000 + Math.floor((z - B.minZ) / 4);
   for (const t of valeScatter()) taken.add(key(t.x, t.z));
   const solid = VALE_STRUCTURES.map((s) => { const f = FOOTPRINTS[s.kind]; return { x: s.x, z: s.z, r: (f.k === 'circle' ? f.r : f.k === 'none' ? 1.5 : Math.hypot(f.hx, f.hz)) * s.s + 1 }; });
   for (let z = B.minZ + 6; z < B.maxZ - 6; z += PACE) for (let x0 = B.minX + 6; x0 < B.maxX - 6; x0 += PACE) {
-    const x = x0 + (r() - 0.5) * PACE * 0.9, zz = z + (r() - 0.5) * PACE * 0.9, roll = r(), size = r(), yaw = r() * 6.283, skip = r(); let pick = r();
+    const x = x0 + (r() - 0.5) * PACE * 0.9, zz = z + (r() - 0.5) * PACE * 0.9, roll = r(), size = r(), yaw = r() * 6.283, own = drift(x, zz), lone = r(), skip = lone + 0.34 * (own[1] - 0.5); let pick = r();
+    // Not one of everything everywhere: here the ferns have it, there a field of stones, there nothing at all for twenty paces.
+    if (pick > 0.22) pick = own[0]; else pick /= 0.22;
     cover.shares(x, zz, share); const g = (k: keyof typeof SHARE): number => share[SHARE[k]]!;
     if (skip < 0.22 || (g('farm') > 0.4 && valeSlope(x, zz) < 0.32) || valeRoadDistance(x, zz) < 1.4 || townDistance(x, zz) < 4 || valeSlope(x, zz) > 0.9 || lakeAt(x, zz) < 1 || (quarryDistance(x, zz) < 12 && roll < 0.5) || taken.has(key(x, zz)) || solid.some((s) => Math.abs(s.x - x) < s.r && Math.abs(s.z - zz) < s.r)) continue;
     const land = (['web', 'blight', 'grave', 'stone', 'shore', 'forest', 'pine', 'heath'] as const).reduce<keyof typeof HEAPS>((a, k) => (g(k) > (a === 'meadow' ? 0.34 : g(a as 'web')) ? k : a), 'meadow'), heap = HEAPS[land];

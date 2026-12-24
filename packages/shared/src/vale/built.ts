@@ -259,7 +259,7 @@ dice(763);
   // The square is where the work is: a stall, nets that need mending, a boat that needs more than that, and the bell for whoever is out too long.
   h('market', -6.4, -4.2, facing(-6.4, -4.2, 0, -2)); h('bench', 7.6, 1.4, EAST); h('bench', -6.6, 3.4, 1.4); h('net_rack', 1.8, 12.8, 0.5); h('log_pile', -10.4, 14.8, 0.4); h('f_bell', 11.4, 1.4, EAST); h('barrels', 11, -4.2); h('crates', -12.6, -0.6); h('garden', -17.5, 1.5, 0.1); h('lamp_post', -6.8, -7.2);
   // Supper on the square, whatever came out of the water; and above the path a row of cottages with their backs to the wood.
-  h('tavern_table', -2.4, 6.6, 0.5); h('tavern_table', -5.4, 10.2, -0.6); put('cottage', 155.4, 112, facing(155.4, 112, 157, 102)); put('garden', 147, 110, 0.1); put('lamp_post', 169.6, 93.6); along('low_wall', [[166, 90.6], [168.6, 97.6], [167.4, 107]], [2], 0, 0); put('boat', 200, 98, 2.3); put('net_rack', 176, 107.6, 0.3); put('net_rack', 180.4, 109.4, 0.5); put('crates', 192.6, 95.4); put('bench', 189.4, 98.4, 1.3); plant('willow', 158.6, 82, 0.86);
+  h('tavern_table', -2.4, 6.6, 0.5); h('tavern_table', -6.2, 14.6, -0.6); put('cottage', 155.4, 112, facing(155.4, 112, 157, 102)); put('garden', 147, 110, 0.1); put('lamp_post', 169.6, 93.6); along('low_wall', [[166, 90.6], [168.6, 97.6], [167.4, 107]], [2], 0, 0); put('boat', 200, 98, 2.3); put('net_rack', 176, 107.6, 0.3); put('net_rack', 180.4, 109.4, 0.5); put('crates', 192.6, 95.4); put('bench', 189.4, 98.4, 1.3); plant('willow', 158.6, 82, 0.86);
   // One comes in between the halves of a boat, under a net with glass in it, and has the whole lake before him.
   put('lake_gate', 153.8, 97.4, facing(153.8, 97.4, 149, 103)); put('lamp_post', 159.4, 96); put('rowboat', 148.6, 96.4, 0.5); put('fish_rack', 162.4, 96, -0.5);
   // Boards along the water from one dock to the other: old women sit there with their feet in it, and children are told not to.
@@ -345,6 +345,12 @@ dice(1039);
       if (onRamp(x, z) > 0.02 || galleryDistance(x, z) < 5.2 || (step === 0 && doors.some(([mx, mz]) => Math.hypot(x - mx, z - mz) < 6.4))) continue;
       put1('cut_face', (side + k + step) % 3, x, z, Math.atan2(-nx * out, -nz * out), Math.max(0.8, len / n / 7.2));
     }
+  });
+  // And one across every corner, or somebody who comes down from above would sit there between two steps for good.
+  floor.forEach(([ax, az], i) => {
+    const [px, pz] = floor[(i + floor.length - 1) % floor.length]!, [nx, nz] = floor[(i + 1) % floor.length]!, a = Math.hypot(ax - px, az - pz), b = Math.hypot(ax - nx, az - nz), bx = (ax - px) / a + (ax - nx) / b, bz = (az - pz) / a + (az - nz) / b, l = Math.hypot(bx, bz) || 1;
+    if (quarryDistance(cx + ax + bx / l, cz + az + bz / l) <= 0) return;
+    for (const [off, s] of [[2.5, 0.6], [5, 0.8]] as const) { const x = cx + ax + (bx / l) * off, z = cz + az + (bz / l) * off; if (onRamp(x, z) < 0.02 && galleryDistance(x, z) > 5.2 && !doors.some(([mx, mz]) => Math.hypot(x - mx, z - mz) < 5)) put1('cut_face', i % 3, x, z, Math.atan2(-bx, -bz), s); }
   });
   // The ramp was cut too: rock on both hands at the bottom, and further up, where the ground is only ground, logs that hold it back.
   const { mouth: [rx, rz], up: [ux, uz] } = QUARRY, ramp = (kind: StructureKind, along: number, side: number, off: number, s = 1): void => put(kind, cx + rx + ux * along + uz * side * off, cz + rz + uz * along - ux * side * off, Math.atan2(-uz * side, ux * side), s);
@@ -518,7 +524,7 @@ dice(2074);
   h('web_wall', -17, 8.6, 0.1); h('web_wall', -4.6, -13.4, 2.1); h('web_wall', -37, -3, 1.4); h('web_wall', -20, -28, 0.3); h('bone_pile', -9, -2); h('bone_pile', -20, -23);
   h('ruin_house', 32, -12, facing(32, -12, 10, 0), 1.1); along('fold_wall', [[26, -20], [38, -24], [44, -12]], [2], X, Z);
   // They stand along the brow, one for every shepherd. From below one takes them for people, and waves.
-  for (const [i, [x, z, y, s]] of ([[27.6, 13.6, 1.2, 1], [18, -33, 0.3, 1.1], [2, -44, 0, 1.15], [-34, -38, -0.5, 1.1], [-49, -18, -1.1, 1.05], [-50, 6, -1.6, 1], [37, -31, 0.7, 1.15]] as const).entries()) put1('stone_shepherd', i % 3, X + x, Z + z, y, s);
+  for (const [i, [x, z, y, s]] of ([[27.6, 14.6, 1.2, 1.1], [18, -33, 0.3, 1.5], [2, -44, 0, 1.8], [-34, -38, -0.5, 1.6], [-49, -18, -1.1, 1.9], [-50, 6, -1.6, 1.6], [37, -31, 0.7, 1.3]] as const).entries()) put1('stone_shepherd', i % 3, X + x, Z + z, y, s);
   some('f_cairn', [[42, 5, 0, 1.2], [-44, -29, 0, 1.3], [38, 19, 0, 1.1]], X, Z); some('rune_stone', [[-36, 27, 1.3, 1.1]], X, Z); h('crow_tree', 5, 31);
   clear([X, Z, 23], [X + 26, Z - 4, 15], [X - 30, Z + 4, 14], [X - 12, Z - 27, 13], [X + 30, Z + 14, 13], [X + 10, Z - 38, 12], [X - 40, Z - 28, 11], [X + 2, Z + 24, 9]);
 }
