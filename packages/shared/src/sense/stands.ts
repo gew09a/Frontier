@@ -6,7 +6,7 @@ const HANGS = /^(ivy|planter|shop_sign|boarded|hand_mark|bunting|washing|tree_li
 /** In or over the water: that is the water rule's business. */
 const AT_WATER = /dock|boardwalk|jetty|bridge|boat|raft|stilt|drowned|quay|candle_boats|ferry_post|spring_head/;
 /** Rock, rubble and what has fallen lies as it lies; a tree goes in as deep as it likes. */
-const LIES = /cliff|cut_face|rubble|stones|rock|boulder|^tor$|menhir|wallow|mound|pit$|dug_|nest|bone|driftwood|fallen|felled|log$|stump|step|root|crib_wall|clamp|field|grain|crop_row|garden|grave|bramble|thorn/;
+const LIES = /cliff|cut_face|peat_bank|corn|_bed$|rubble|stones|rock|boulder|^tor$|menhir|wallow|mound|pit$|dug_|nest|bone|driftwood|fallen|felled|log$|stump|step|root|crib_wall|clamp|field|grain|crop_row|garden|grave|bramble|thorn/;
 const GROWS = /^(tree|oak|fir|pine|birch|beech|willow|poplar|spruce|larch|chestnut|fieldelm|mossoak|snag|rowan|appletree|webtree|\w*bush|fernclump|hazel|gorse|\w*shrooms|twigs|papyrus|skull|shells|stook|lavender|\w*tree)$/;
 const HANG = 0.15, SUNK = 0.3;
 /** Every foot of a thing is on the ground, and nothing has sunk in so far that its door, its seat or its board is under the earth. */

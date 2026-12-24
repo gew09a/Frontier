@@ -1,4 +1,4 @@
-import { FOOTPRINTS, HOLDS, cellKey, cellOf, clips, contHeight, contRoadDistance, contRoads, damp, doorsToRoads, gatesInWalls, homeOf, inRoads, isHouse, onGround, onWater, planOf, regionAt, stranded, toLines, waterAt, type Drawn, type Ground, type RegionId, type Trouble } from '@frontier/shared';
+import { BOOKS, FOOTPRINTS, HOLDS, cellKey, cellOf, clips, contHeight, contRoadDistance, contRoads, damp, doorsToRoads, gatesInWalls, homeOf, inRoads, isHouse, onGround, onWater, planOf, regionAt, stranded, toLines, waterAt, type Drawn, type Ground, type RegionId, type Trouble } from '@frontier/shared';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
 import { modelOf } from '../vale/sense.ts';
 import { FOOT_M, seatOfBuilt } from './built.ts';
@@ -16,7 +16,7 @@ let shown = false;
 /** Everything of one country that is not land, grass, trees or alive. `towns`: also what stands inside a town. */
 export function landDrawn(region: RegionId, towns = false): OnLand[] {
   if (!shown) { shown = true; showRealm(); showHolds(HOLDS, () => ({ owner: 'host', strength: 3 })); showFinds(); }
-  const plan = planOf(region)!, squares = [...plan.places.values()].flatMap((p) => (p.hub ? [{ ...p.hub.square, r: p.hub.r + 6 }] : [])), cells = new Set<number>(), out: OnLand[] = [];
+  const plan = planOf(region)!, squares = BOOKS.flatMap((b) => [...planOf(b.id)!.places.values()].flatMap((p) => (p.hub ? [{ ...p.hub.square, r: p.hub.r + 6 }] : []))), cells = new Set<number>(), out: OnLand[] = [];
   const reach = plan.structures.reduce((b, s) => ({ x0: Math.min(b.x0, s.x), x1: Math.max(b.x1, s.x), z0: Math.min(b.z0, s.z), z1: Math.max(b.z1, s.z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
   for (let cx = cellOf(reach.x0) - 1; cx <= cellOf(reach.x1) + 1; cx++) for (let cz = cellOf(reach.z0) - 1; cz <= cellOf(reach.z1) + 1; cz++) {
     if (cells.has(cellKey(cx, cz))) continue; cells.add(cellKey(cx, cz));
