@@ -6,7 +6,10 @@ import { collisionOf } from './collision.ts';
 import type { EnemySpawn } from '../zones.ts';
 import { VALE_PEOPLE, VALE_PERSON_IDS, VALE_RESPAWNS } from './people.ts';
 import type { ValeThingId } from './things.ts';
+import { VALE_STRUCTURES } from './layout.ts';
 import { valeSlope } from './relief.ts';
+import { roomOf } from './rooms.ts';
+import type { StructureKind } from '../frontier/layout.ts';
 import { AREAS, NORTHWATCH_SAFE, QUARRY, TOWN, VALE_BOUNDS, VALE_ROADS, areaAt, areaEdge, keepDistance, lakeAt, quarryDistance, townDistance, valeRoadDistance, type AreaId } from './terrain.ts';
 
 /** What roams Briarvale, and the things quests send people to. Seeded: the same on every start. */
@@ -85,6 +88,7 @@ const PACKS: readonly Pack[] = [
   { area: 'crossways', from: 32, to: 96, who: ['road_wolf', 'road_wolf'], n: 6, level: 3, roam: 4, gap: 18, only: (_x, z) => z < 8 },
   // The callers first: there is a quest that asks for five of them on this side.
   { area: 'stillmere', from: 21, to: 97, who: ['bogling', 'bogling_caller'], n: 7, level: 3, roam: 3, gap: 14.5, only: hither },
+  { area: 'stillmere', from: 21, to: 97, who: ['bogling_caller'], n: 3, level: 3, roam: 3, gap: 14.5, only: hither },
   { area: 'stillmere', from: 21, to: 97, who: ['bogling'], n: 6, level: 3, roam: 4, gap: 15, only: hither },
   { area: 'farshore', from: 0, to: 158, who: ['bogling_caller'], n: 5, level: 3, roam: 3, gap: 13, road: 3, only: beyondWater },
   // Pairs far enough apart that a net can lie between them, out of reach of both.
@@ -159,6 +163,16 @@ const PLACES: readonly { who: EnemyId; n: number; level: number; area: AreaId | 
   { who: 'skeleton', n: 2, level: 7, area: 'thornkeep', x: -23.6, z: -166, roam: 0, doing: 'watch', to: [-23, -130] },
   { who: 'skeleton', n: 2, level: 7, area: 'thornkeep', x: -25.2, z: -206.6, roam: 0, doing: 'watch', to: [-24, -180] },
 ];
+/** And those behind a door, so that it is worth opening one. A place in the room as the house sees it, or in the open as the map does. */
+const WITHIN: readonly { kind: StructureKind; who: readonly EnemyId[]; level: number; area: AreaId; doing: Doing; at: readonly (readonly [u: number, v: number])[]; to: readonly [u: number, v: number] }[] = [
+  // Every crypt in the Barrowfield has somebody at home, beside his own box and not quite sure about it.
+  { kind: 'crypt', who: ['wight'], level: 6, area: 'barrowfield', doing: 'sway', at: [[-1.3, -1.4]], to: [0, 0] },
+  // The king's hall still has a court. It has been waiting for the first course for some time.
+  { kind: 'keep', who: ['skeleton', 'skeleton'], level: 7, area: 'thornkeep', doing: 'sway', at: [[1.4, 3.2], [6.2, 3.4]], to: [0.2, 0] },
+];
+/** The Wax Mother's chamber: the only two in the pit who are not shouting. */
+const CHAMBER = { who: 'burrowkin', level: 4, at: [[-287, 16], [-284, 18]], to: { x: -285, z: 12 } } as const;
+
 /**
  * Those who stand in twos keep this far from everybody else: a fight with two is what one can win at that level, and in the
  * scripted hour (tests/bots/valeHour.ts) not one death out of eighteen came from less than two groups at once. The pit is small.
@@ -199,6 +213,15 @@ export function valeSpawns(): readonly ValeSpawn[] {
     });
     camp++;
   }
+  for (const p of WITHIN) for (const s of VALE_STRUCTURES) {
+    if (s.kind !== p.kind || !roomOf(s)) continue;
+    const at = (u: number, v: number): Spot => { const c = Math.cos(s.yaw), n = Math.sin(s.yaw); return { x: s.x + u * c + v * n, z: s.z - u * n + v * c }; }, spots = p.at.map(([u, v]) => at(u, v)), to = at(p.to[0], p.to[1]);
+    // Whoever happens to stand right behind the wall was there first.
+    if (areaAt(s.x, s.z) !== p.area || out.some((o) => spots.some((q) => Math.hypot(o.x - q.x, o.z - q.z) < 7))) continue;
+    for (const [i, q] of spots.entries()) { taken.push({ ...q, gap: 9 }); out.push({ enemy: p.who[i]!, ...collisionOf().settle(q.x, q.z, 0.5), roam: 0, level: p.level, area: p.area, camp, habit: { doing: p.doing, ...to } }); }
+    camp++;
+  }
+  if (!out.some((o) => CHAMBER.at.some(([x, z]) => Math.hypot(o.x - x, o.z - z) < 7))) { for (const [x, z] of CHAMBER.at) { taken.push({ x, z, gap: 12 }); out.push({ enemy: CHAMBER.who, ...collisionOf().settle(x, z, 0.5), roam: 0, level: CHAMBER.level, area: 'candlepit', camp, habit: { doing: 'warm', ...CHAMBER.to } }); } camp++; }
   // Along the roads: nobody walks far without somebody to fight, and one sees them before they see him. Now on this side, now on that.
   for (const [r, road] of VALE_ROADS.entries()) for (let i = 1, gone = 0, next = ROADSIDE.every * 0.5, side = r % 2 ? 1 : -1; i < road.points.length; i++) {
     const a = road.points[i - 1]!, b = road.points[i]!, len = Math.hypot(b.x - a.x, b.z - a.z);

@@ -11,18 +11,24 @@ export const TRADES: Readonly<Partial<Record<ValePersonId, Doing>>> = {
   odo: 'chop', marta: 'sweep', jory: 'watch', hesk: 'fish', dunn: 'chop', vane: 'watch', silas: 'talk', bram: 'hammer', dilys: 'chop', ambrose: 'talk', bet: 'chop', moll: 'fish',
 };
 
-export interface Errand { x: number; z: number; /** Which way one looks there. */ yaw: number; doing: Doing; /** When people like to be there: early, by day, late. */ early: number; day: number; late: number }
+export interface Errand { x: number; z: number; /** Which way one looks there. */ yaw: number; doing: Doing; /** When people like to be there: early, by day, late. */ early: number; day: number; late: number; /** After dark: only where there is a fire. */ night?: number; /** Through a door: a point before it, one behind it. */ via?: readonly { x: number; z: number }[]; /** Somebody lives here. */ home?: true }
 const t = (dx: number, dz: number, yaw: number, doing: Doing, early: number, day: number, late: number): Errand => ({ x: TOWN.x + dx, z: TOWN.z + dz, yaw, doing, early, day, late });
 /** Doors, stalls and corners of Larkwell. */
 export const ERRANDS: readonly Errand[] = [
-  // In twos and threes round the fountain: that is where one sees everybody.
-  t(3.4, 3.2, -2.3, 'talk', 2, 5, 5), t(1.9, 4.4, 2.0, 'talk', 2, 5, 5), t(-3.6, 2.6, 1.2, 'talk', 2, 5, 5), t(-4.8, 1.2, 0.6, 'talk', 2, 4, 4), t(2.8, -3.4, -0.7, 'sit', 2, 3, 4), t(-3, -3.2, 0.8, 'sit', 2, 3, 4), t(7.4, -7, 2.4, 'talk', 3, 4, 3), t(8.8, -6.2, -1.9, 'talk', 3, 4, 3), t(-8.4, -4.2, -2.3, 'watch', 1, 3, 3),
-  t(-17.5, 9.4, -1.6, 'talk', 3, 3, 0), t(-18, 12.4, -1.8, 'watch', 3, 2, 0), t(-13.6, -11.4, -2.4, 'talk', 0, 2, 5), t(-17, -8.8, -2.6, 'talk', 0, 1, 5), t(13.4, -9.4, 2.6, 'watch', 2, 3, 0),
-  t(20.6, -3, 2.4, 'talk', 2, 2, 1), t(18.6, 17.4, 0.9, 'watch', 2, 1, 2), t(4.4, 19.4, 0.4, 'talk', 1, 2, 1), t(12, 13.8, 0, 'watch', 2, 2, 1), t(-32.5, 12.4, -1.4, 'sweep', 3, 1, 1),
-  t(-9, 34, 2.6, 'sweep', 3, 1, 1), t(9.4, 34.4, -2.6, 'sweep', 3, 1, 1), t(4.6, -29, 1.6, 'talk', 2, 1, 2), t(-5.6, -33.4, -1.6, 'sweep', 2, 1, 1), t(27, 25, 2.4, 'chop', 2, 2, 1), t(-24, -29, 0.6, 'chop', 2, 2, 1),
+  // In twos and threes round the fountain and under the lime tree: that is where one sees everybody.
+  t(3.4, 3.2, -2.3, 'talk', 2, 6, 5), t(1.9, 4.4, 2.0, 'talk', 2, 6, 5), t(-3.6, 2.6, 1.2, 'talk', 2, 6, 5), t(-4.8, 1.2, 0.6, 'talk', 2, 5, 4), t(3.2, -3.6, -0.7, 'talk', 2, 5, 4), t(4.6, -2.6, -2.4, 'talk', 2, 5, 4),
+  t(12.2, 7.2, 0.8, 'sit', 1, 5, 6), t(17.2, 8, -1.1, 'sit', 1, 5, 6), t(13.4, 12.2, 2.8, 'sit', 1, 4, 6), t(17.4, 11.4, -2.2, 'sit', 1, 4, 5),
+  // Market: whoever sells, and whoever says it is too dear.
+  t(7.4, -7, 2.4, 'talk', 3, 6, 3), t(8.6, -5.6, 2.8, 'talk', 3, 6, 3), t(16.4, -2.8, 3.1, 'talk', 3, 6, 2), t(18.6, -3, -2.8, 'watch', 3, 5, 2), t(-7.4, 7, -0.8, 'talk', 3, 6, 2), t(-6.4, 9.2, -1.7, 'talk', 3, 5, 2), t(-18.2, 9.4, -1.6, 'talk', 3, 4, 0), t(4.2, -7.6, 2.6, 'watch', 4, 4, 2),
+  // The tables before the inn.
+  t(-19, -6.4, -2.4, 'talk', 0, 4, 7), t(-22.2, -5.8, 2.4, 'talk', 0, 3, 7), t(-12.8, -14.4, 2.4, 'talk', 0, 3, 7), t(-10, -14.6, -2.5, 'talk', 0, 3, 7),
+  // Gate Street, Hammer Row, Cooper's Row, the Close.
+  t(4.6, -29, 1.6, 'talk', 2, 3, 2), t(-4.6, -25, -1.6, 'sweep', 4, 2, 1), t(4.4, -38, 1.6, 'sweep', 3, 2, 1), t(-4.6, -33, -1.6, 'talk', 2, 3, 1), t(27.4, -4.4, 0.4, 'watch', 2, 3, 1), t(27, -18.6, 2.4, 'chop', 2, 4, 1), t(37, 5, 0, 'watch', 1, 4, 1),
+  t(-28, 3.6, 1.4, 'talk', 3, 3, 1), t(-37.4, 1.4, 0.2, 'sweep', 3, 2, 1), t(-26.5, 14, -1.4, 'sweep', 4, 2, 1), t(-9, 34, 2.6, 'sweep', 3, 1, 1), t(8.4, 35, -2.6, 'sweep', 3, 2, 1), t(28, 34, 2.4, 'chop', 2, 3, 1), t(-16.4, 12.4, 0.4, 'watch', 3, 3, 1),
+  t(-12.4, 7, 3.1, 'dig', 4, 2, 2),
 ];
 /** Who goes about in town, by body; and those who only run. */
-export const TOWNSPEOPLE: readonly string[] = ['folk_priestess', 'folk_peddler', 'villager', 'folk_farmer', 'folk_farmwife', 'folk_monk', 'folk_farmwife', 'villager', 'folk_carter', 'folk_grocer', 'folk_farmer', 'villager', 'folk_fisher', 'folk_farmwife', 'folk_miner', 'villager', 'folk_trapper', 'folk_farmwife'];
+export const TOWNSPEOPLE: readonly string[] = ['folk_priestess', 'folk_peddler', 'villager', 'folk_farmer', 'folk_farmwife', 'folk_monk', 'folk_farmwife', 'villager', 'folk_carter', 'folk_grocer', 'folk_farmer', 'villager', 'folk_fisher', 'folk_farmwife', 'folk_miner', 'villager', 'folk_trapper', 'folk_farmwife', 'villager', 'folk_grocer', 'folk_farmer', 'folk_miner', 'folk_peddler', 'folk_farmwife'];
 export const CHILDREN = 3;
 /** The watch goes its rounds: inside the palisade, and from the north gate to where the ridges begin. */
 export const WATCH_ROUNDS: readonly (readonly (readonly [x: number, z: number])[])[] = [
@@ -38,10 +44,26 @@ export const GREETINGS: readonly string[] = [
   'If you\'re going out, shut the gate. If you\'re coming in, shut it faster.', 'You\'ve got mud on you. The good sort.', 'Eyes on the road, hand on the purse.', 'We don\'t get many who come back twice.',
   'Buying, selling or bleeding?', 'My mother said never talk to anybody with a sword. She\'s fine. She\'s inside.', 'The stew\'s safe today. I asked.', 'Quiet, isn\'t it. I hate that.', 'Don\'t feed the crows. They remember.',
 ];
+/** To somebody one takes a good look at: said when it is true, once a visit. `weapon`, `whole`: in rare things or better, in one hand or all over. */
+export type Notice = 'hurt' | 'bare' | 'weapon' | 'whole' | 'far' | 'night' | 'mounted';
+export const NOTICED: Readonly<Record<Notice, readonly string[]>> = {
+  hurt: ['You\'re bleeding on the cobbles. Wren\'s by the chapel.', 'Sit down before you fall down.', 'Is that yours? The blood?'],
+  bare: ['Greta has a coat with only one hole in it. Just saying.', 'You\'ll catch your death. Something will catch it for you.'],
+  weapon: ['Mind where you point that. It\'s worth more than the inn.', 'Where does one get a thing like that? No, don\'t tell me.', 'Borin cried when he saw that. He\'ll say it was the smoke.'],
+  whole: ['Look at the state of you. Lovely. You\'ll frighten the hens.', 'Somebody\'s done well. Somebody\'s buying, then.', 'My lord. My lady. Whichever pays.'],
+  far: ['You\'ve been over the hills. It\'s in how you stand.', 'They say you\'ve seen the sea. Is it as wet as they say?'],
+  night: ['Late to be out. The inn\'s that way, follow the singing.', 'You didn\'t hear footsteps behind you? No? Good. Good.', 'If it isn\'t carrying a lamp, don\'t say good evening to it.'],
+  mounted: ['That thing eats? What does it eat?', 'Tie it up away from the washing.'],
+};
+/** At the inn after dark, to nobody in particular. */
+export const INN_TALK: readonly (readonly [string, string])[] = [
+  ['To the ones who aren\'t here.', 'That\'s most of them.'], ['Who\'s singing flat?', 'That\'s the tune.'], ['One more and I\'m going home.', 'You live here.'], ['Is that the wind?', 'It is if nobody looks.'],
+  ['I had a farm once.', 'We know, Tam. We know about the farm.'], ['What\'s in the stew?', 'Spring, mostly.'],
+];
 /** Among themselves, by the fountain. The first half says it, somebody else answers. */
 export const SMALL_TALK: readonly (readonly [string, string])[] = [
   ['They\'ve put the tithe up again.', 'They can put it up all they like. There\'s nothing under it.'], ['I heard digging last night.', 'Up or down?'], ['Did you sleep?', 'I lay there. Does that count?'],
-  ['My turnips are gone.', 'Boar?', ], ['He\'s mended the roof.', 'Which half?'], ['Somebody\'s been at the wax.', 'Somebody small, going by the prints.'], ['You\'re up early.', 'I\'m up late.'],
+  ['My turnips are gone.', 'Boar?'], ['He\'s mended the roof.', 'Which half?'], ['Somebody\'s been at the wax.', 'Somebody small, going by the prints.'], ['You\'re up early.', 'I\'m up late.'],
   ['They say the old king walks.', 'He might bring the rent down.'], ['Fish on Friday?', 'If one volunteers.'], ['Cold for the season.', 'It\'s been this season for a while.'],
 ];
 /** What the town says about somebody who has done this; `$` is their name. The latest thing one has done is what one hears about. */
