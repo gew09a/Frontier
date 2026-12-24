@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { BRIARVALE, CONTINENT, FRONTIER, REGION_IDS, SANDBOX, bookOf, contHeight, contSites, siteById } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, FRONTIER, REGION_IDS, SANDBOX, contHeight, contSites, planOf, regionAt } from '@frontier/shared';
 import { runDevCommand } from '../../packages/server/src/dev/commands.ts';
 import type { PlayerEntity } from '../../packages/server/src/sim/entities.ts';
 import type { StartOptions } from '../../packages/server/src/server.ts';
@@ -43,14 +43,14 @@ describe('a character on the continent', () => {
     expect(q.mount).toBeNull(); expect(q.move.grounded).toBe(true); expect(Math.abs(q.move.y - contHeight(q.move.x, q.move.z))).toBeLessThan(1.5);
   });
 
-  it('a character from before there was a continent knows no stones, and wakes up at the gate if they die there', async () => {
-    // Somewhere without a village: where there is one, people wake up by its fire.
-    const s = await boot(db, ALL), hero = await createHero(s.api), nowhere = contSites().find((o) => o.kind === 'landmark' && !bookOf(o.region))!;
+  it('a character from before there was a continent knows no stones, and wakes up by the nearest fire if they die there', async () => {
+    const s = await boot(db, ALL), hero = await createHero(s.api), nowhere = contSites().find((o) => o.kind === 'landmark')!;
     await sql(db, "update characters set zone = 'continent', x = $2, z = $3, yaw = 0, hp = 0 where id = $1", [hero.character.id, nowhere.x, nowhere.z]);
     expect((await row(hero)).ways).toEqual([]);
     await play(s.url, hero);
-    const p = entity(s, hero), gate = siteById('briarvale_gate')!;
-    expect(Math.hypot(p.move.x - gate.x, p.move.z - gate.z)).toBeLessThan(12);
+    const p = entity(s, hero), land = s.world.zones.get('continent')!, fires = [...planOf(regionAt(nowhere.x, nowhere.z)!)!.wakes, ...[...land.towns!.all.values()].map((t) => t.s)];
+    expect(p.zoneId).toBe('continent'); expect(p.hp).toBeGreaterThan(0);
+    expect(Math.min(...fires.map((f) => Math.hypot(p.move.x - f.x, p.move.z - f.z)))).toBeLessThan(14);
     await expect(sql(db, "update characters set ways = array['a', null] where id = $1", [hero.character.id])).rejects.toThrow(/check/);
   });
 });

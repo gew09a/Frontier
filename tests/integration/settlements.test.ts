@@ -1,5 +1,6 @@
 import type { CivicAct, CivicDevCommand, TownBook, WireTown } from '@frontier/shared';
 import { CHARTER_COST, STAGE_DEFS, canFound, foundingSites, type Stage } from '@frontier/shared/settlements';
+import { charterByHold } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { TownChange } from '../../packages/server/src/world/settlements/types.ts';
 import { surveyRealm } from '../../packages/server/src/world/realm/settle.ts';
@@ -18,7 +19,7 @@ const town = (b: Bot, what: CivicDevCommand['do'], n?: number, id = HOLLOW): voi
 const ask = (b: Bot, act: CivicAct): void => b.send({ t: 'civic', act });
 const row = async (db: string, id = HOLLOW): Promise<any> => (await sql(db, 'select * from settlements where id = $1', [id]))[0];
 /** Somewhere the land allows a charter. */
-function freeGround(): { x: number; z: number } { installRealLand(); surveyRealm(); for (let x = -3600; x < 3600; x += 90) for (let z = -3600; z < 3600; z += 90) if (canFound(x, z, foundingSites().map((s) => ({ id: s.id, x: s.x, z: s.z, stage: 3 as Stage, name: s.id }))).ok && !heldByRegion(x, z)) return { x, z }; throw new Error('no room anywhere'); }
+function freeGround(): { x: number; z: number } { installRealLand(); surveyRealm(); for (let x = -3600; x < 3600; x += 90) for (let z = -3600; z < 3600; z += 90) if (canFound(x, z, foundingSites().map((s) => ({ id: s.id, x: s.x, z: s.z, stage: 3 as Stage, name: s.id }))).ok && !heldByRegion(x, z) && !charterByHold(x, z, () => 'host')) return { x, z }; throw new Error('no room anywhere'); }
 const coinsInDb = async (db: string, h: Hero): Promise<number> => Number((await sql(db, 'select coins from characters where id = $1', [h.character.id]))[0]!.coins);
 
 /** What a server would start with. */
@@ -85,7 +86,7 @@ describe('settlements in the database', () => {
 
   it('a charter and what it cost are one thing, and a damaged row does not stop the world', async () => {
     const db = await createDatabase('charter'), s = await start(db, ENV), hero = await createHero(s.api), b = await play(s.url, hero);
-    dev(b, { k: 'coins', amount: CHARTER_COST + 7 }); dev(b, { k: 'teleport', ...ground });
+    dev(b, { k: 'coins', amount: CHARTER_COST + 7 }); dev(b, { k: 'god', on: true }); dev(b, { k: 'teleport', ...ground });
     await b.waitFor('the coins', () => inventory(b).coins === CHARTER_COST + 7, 40_000); await sleep(400);
     // On the way there the ground is planted first; a charter for somewhere else is refused, and costs nothing.
     for (let i = 0; i < 12 && ![...towns(b).values()].some((t) => t.name === 'New Haven'); i++) { ask(b, { k: 'found', name: 'New Haven' }); await sleep(2000); }
