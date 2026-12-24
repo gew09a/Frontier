@@ -1,6 +1,7 @@
-import { ENEMIES, FINDS, addThreat, foeFor, resolveCollisions, type FindDef, type FindEffect, type FindId } from '@frontier/shared';
+import { ENEMIES, FINDS, addThreat, foeFor, type FindDef, type FindEffect, type FindId } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { createEnemy, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
+import { openAir } from '../../sim/openAir.ts';
 import { addEntity, removeEntity, type Zone } from '../../sim/zone.ts';
 
 /** Whoever comes because of something one did at a find. Beaten, they leave what they had; outrun, they go home. */
@@ -16,7 +17,7 @@ export function sendFoes(zone: Zone, p: PlayerEntity, f: FindDef, e: Extract<Fin
   // Whoever is in the same party and stands by has part in it.
   for (const o of zone.players.values()) if (o !== p && o.party && o.party === p.party && Math.hypot(o.move.x - f.x, o.move.z - f.z) < HOLD_M) fight.crew.add(o.id);
   e.who.forEach((pick, k) => {
-    const id = foeFor(f, pick, k), def = ENEMIES[id], a = from + (k - (e.who.length - 1) / 2) * 0.55, d = 11 + zone.rng() * 3, at = resolveCollisions(zone.collision, f.x + Math.sin(a) * d, f.z + Math.cos(a) * d, def.radius);
+    const id = foeFor(f, pick, k), def = ENEMIES[id], a = from + (k - (e.who.length - 1) / 2) * 0.55, d = 11 + zone.rng() * 3, at = openAir(zone, f.x + Math.sin(a) * d, f.z + Math.cos(a) * d, def.radius);
     const foe = createEnemy(zone.nextId(), def, f.level, at.x, at.z, a + Math.PI, 0, null, zone.collision);
     foe.home.x = f.x; foe.home.z = f.z;
     for (const c of fight.crew) { addThreat(foe.threat, c, 1 + zone.rng()); foe.credit.add(c); }

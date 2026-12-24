@@ -1,6 +1,7 @@
-import { BOOKS, ENEMIES, PEOPLE, PLACES, THINGS, placeAt, planOf, realmCell, regionAt, resolveCollisions, settleRealm, taleXp, type PlaceId, type RealmSpawn } from '@frontier/shared';
+import { BOOKS, ENEMIES, PEOPLE, PLACES, THINGS, placeAt, planOf, realmCell, regionAt, settleRealm, taleXp, type PlaceId, type RealmSpawn } from '@frontier/shared';
 import { grantXp } from '../../sim/combat/progression.ts';
 import { createNpc, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
+import { openAir } from '../../sim/openAir.ts';
 import { addLife, type CellFigure, type CellSpawn, type LifeSource } from '../../sim/regions.ts';
 import type { SafeCircle } from '../../sim/safe.ts';
 import { emitAt, type SpawnSlot, type Zone } from '../../sim/zone.ts';
@@ -57,7 +58,7 @@ export const surveyRealm = settleRealm;
 export function onArrival(zone: Zone, e: EnemyEntity, slot: SpawnSlot): void {
   const { haunts, route } = slot.spawn;
   if (haunts && haunts.length > 1) {
-    const at = haunts[Math.floor(zone.rng() * haunts.length)]!, p = resolveCollisions(zone.collision, at.x, at.z, ENEMIES[e.def.id].radius);
+    const at = haunts[Math.floor(zone.rng() * haunts.length)]!, p = openAir(zone, at.x, at.z, ENEMIES[e.def.id].radius);
     e.home.x = e.move.x = p.x; e.home.z = e.move.z = p.z; e.move.y = zone.collision.height(p.x, p.z);
     zone.grid.update(e);
   }

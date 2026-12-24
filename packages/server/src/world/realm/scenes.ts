@@ -1,6 +1,7 @@
 import { ENEMIES, PEOPLE, PLACES, TALES, addThreat, planOf, regionOf, lengthOf, resolveCollisions, type EnemyId, type PersonId, type TaleDef, type TaleGoal } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { createEnemy, createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
+import { openAir } from '../../sim/openAir.ts';
 import { stir } from '../../sim/regions.ts';
 import { addEntity, emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
 import { advance, openGoals } from '../vale/tales.ts';
@@ -81,7 +82,7 @@ function sendWave(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): void {
   s.waves++;
   s.nextAt = zone.now + WAVE_MS;
   wave.forEach((id: EnemyId, k) => {
-    const def = ENEMIES[id], a = from + (k - (wave.length - 1) / 2) * 0.28, d = 17 + zone.rng() * 3, p = resolveCollisions(zone.collision, s.at.x + Math.sin(a) * d, s.at.z + Math.cos(a) * d, def.radius);
+    const def = ENEMIES[id], a = from + (k - (wave.length - 1) / 2) * 0.28, d = 17 + zone.rng() * 3, p = openAir(zone, s.at.x + Math.sin(a) * d, s.at.z + Math.cos(a) * d, def.radius);
     const e = createEnemy(zone.nextId(), def, s.goal.level, p.x, p.z, a + Math.PI, 0, null, zone.collision);
     // They came for whoever is here, and they do not go home.
     e.home.x = s.at.x; e.home.z = s.at.z;
