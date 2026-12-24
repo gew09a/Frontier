@@ -54,19 +54,21 @@ export function caps(seed: number, n: number, h: number, w: number, cap: Paint['
   return [part(join(...stems), { c: stalk, v: 0.05, surf: 'none', ...(glow ? { glow: glow * 0.3 } : {}) }), part(join(...tops), { c: cap, v: 0.08, top: glow ? 0 : 0.2, surf: 'none', glow: glow ? (f) => (f.ny < -0.15 ? glow : glow * 0.55) : 0 })];
 }
 
-/** The same sorts of real blades and leaves, wherever there is one. The rest stays a card: thorns, glowing caps, embers. */
-function leafy(id: CoverId, bloom: string): Prop | null {
+/** The same sorts of real blades and leaves, wherever there is one. The rest stays a card: thorns, glowing caps, embers. `far`: for the crop that begins twenty paces off, a third of the price. */
+function leafy(id: CoverId, bloom: string, far: boolean): Prop | null {
   switch (id) {
-    case 'lawn': return sward(3, 7, 0.32, 0.015, 0.25, 0.5, 3);
+    case 'lawn': return far ? sward(11, 8, 0.40, 0.022, 0.38, 0.55, 5) : sward(3, 7, 0.32, 0.015, 0.25, 0.5, 3);
     case 'grass': return sward(3, 8, 0.44, 0.021, 0.34, 0.55, 5);
     case 'turfgrass': return sward(5, 8, 0.25, 0.018, 0.32, 0.5, 5);
-    case 'tallgrass': return rank(9, 0.66);
-    case 'plumes': return rank(21, 0.92, bloom, 3.4);
-    case 'flowers': return blossoms(23, 9, 1.5, 1.35, bloom);
-    case 'bells': return spikes(25, 6, 0.40, 0.030, bloom);
-    case 'spires': return spikes(27, 6, 0.86, 0.042, bloom);
-    case 'fern': return softFern(8, 7, 0.82);
-    case 'heather': return [...shrub(29, 20, WHITE), ...spikes(33, 7, 0.36, 0.030, bloom).slice(1)];
+    case 'tallgrass': return far ? rank(9, 0.66, '#fff2cc', 1.4, 5, 5) : rank(9, 0.66);
+    case 'plumes': return far ? rank(21, 0.92, bloom, 3.8, 5, 5) : rank(21, 0.92, bloom, 3.4);
+    case 'flowers': return far ? blossoms(23, 6, 1.5, 1.7, bloom) : blossoms(23, 9, 1.5, 1.35, bloom);
+    case 'bells': return far ? spikes(25, 5, 0.40, 0.034, bloom, true) : spikes(25, 6, 0.40, 0.030, bloom);
+    case 'spires': return far ? spikes(27, 5, 0.86, 0.044, bloom, true) : spikes(27, 6, 0.86, 0.042, bloom);
+    case 'fern': return far ? softFern(8, 5, 0.86, 4) : softFern(8, 7, 0.82);
+    case 'heather': return [...shrub(29, far ? 8 : 15, WHITE), ...spikes(33, far ? 4 : 6, 0.36, 0.032, bloom, true).slice(1)];
+    case 'reeds': return far ? [...sward(12, 7, 1.35, 0.022, 0.26, 0.3, 4), ...rank(13, 1.45, '#8a6248', 2.2, 2, 2).slice(1)] : null;
+    case 'moss': return [part(join(...[0, 1].map((i) => xf(loft([{ y: -0.03, r: 0.27 - i * 0.07 }, { y: 0.045, r: 0.21 - i * 0.05 }, { y: 0.065, r: 0.10 - i * 0.02 }], { n: 7, phase: i }), { p: [i * 0.27, 0, i * 0.1] }))), { c: WHITE, v: 0.06, top: 0.06, fade: [0, 0.08, 0.66], surf: 'moss' })];
     case 'clover': return clover(31);
     case 'litter': return fallen(33);
     case 'pebbles': return cobbles(5, WHITE);
@@ -76,8 +78,8 @@ function leafy(id: CoverId, bloom: string): Prop | null {
 }
 
 /** The model of one sort. `bloom` as in CoverPart; a sort without petals ignores it. */
-export function coverProp(id: CoverId, bloom = '#e8e0d0'): Prop {
-  const real = PAINTED ? leafy(id, bloom) : null; if (real) return real;
+export function coverProp(id: CoverId, bloom = '#e8e0d0', far = false): Prop {
+  const real = PAINTED ? leafy(id, bloom, far) : null; if (real) return real;
   switch (id) {
     case 'lawn': case 'grass': return grassTuft(3, 0.46, 4);
     case 'turfgrass': return grassTuft(5, 0.22, 5);

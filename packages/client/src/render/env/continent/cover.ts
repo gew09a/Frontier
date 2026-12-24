@@ -4,7 +4,6 @@ import { createWorldMaterial, PAINTED, styleUniforms } from '../../materials/ind
 import { BLOOM_LAYER, SURFACES } from '../../materials/surfaces.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
 import { bladeShare, bladeUniforms } from '../blades.ts';
-import { sward } from '../kit/sward.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { coverProp, LAWN_MOST, type CoverId } from '../kit/biomes/index.ts';
 import { propGeometry } from '../kit/prop.ts';
@@ -131,9 +130,9 @@ export interface Cover {
 }
 
 export function createGroundCover(patch: Patch): Cover {
-  const object = new THREE.Group(), made: { mesh: THREE.InstancedMesh; mat: THREE.Material; n: number; slot: number; keep: THREE.Vector2; tris: number; blades: boolean }[] = [], missing: { slot: number; wide: Crop }[] = [];
+  const object = new THREE.Group(), made: { mesh: THREE.InstancedMesh; mat: THREE.Material; n: number; slot: number; keep: THREE.Vector2; tris: number; blades: boolean; /** What keeps the soil covered gives way last. */ lawn: boolean }[] = [], missing: { slot: number; wide: Crop }[] = [];
   object.name = 'foliage';
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), geos = new Map<CoverId | 'yard', THREE.BufferGeometry>();
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), geos = new Map<string, THREE.BufferGeometry>();
   COVERS.forEach((id, slot) => { for (const wide of (id === 'lawn' ? ['lawn', 'yard'] : TALL.has(id) ? ['full', 'wide'] : ['full']) as Crop[]) missing.push({ slot, wide }); });
 
   let thin = 1, settled = false;
@@ -159,13 +158,13 @@ export function createGroundCover(patch: Patch): Cover {
       },
     });
     if (PAINTED) mat.side = THREE.DoubleSide;
-    const model = wide === 'yard' ? 'yard' : id; let g = geos.get(model);
-    if (!g) { g = propGeometry(wide === 'yard' ? sward(11, 8, 0.40, 0.022, 0.38, 0.55, 5) : coverProp(id, MARK)); geos.set(model, g); }
+    const far = PAINTED && (wide === 'yard' || wide === 'wide'), model = `${id}${far ? ':far' : ''}`; let g = geos.get(model);
+    if (!g) { g = propGeometry(coverProp(id, MARK, far)); geos.set(model, g); }
     const mesh = new THREE.InstancedMesh(g, mat, n);
     for (let i = 0; i < n; i++) mesh.setMatrixAt(i, m.compose(p.set((rnd() - 0.5) * tile, 0, (rnd() - 0.5) * tile), q.setFromAxisAngle(up, rnd() * 6.283), s.setScalar(lo + (hi - lo) * rnd() ** 1.5)));
     mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = `cover-${id}`; mesh.matrixAutoUpdate = false;
     object.add(mesh);
-    made.push({ mesh, mat, n, slot, keep, tris: (g.index?.count ?? g.getAttribute('position').count) / 3, blades: PAINTED && !STONY.has(id) });
+    made.push({ mesh, mat, n, slot, keep, tris: (g.index?.count ?? g.getAttribute('position').count) / 3, blades: PAINTED && !STONY.has(id), lawn: id === 'lawn' });
   };
 
   return {
@@ -176,14 +175,14 @@ export function createGroundCover(patch: Patch): Cover {
       if (!object.visible) return;
       for (let i = 0; i < missing.length; i++) if (patch.there[missing[i]!.slot]! > 0.02) { const w = missing.splice(i, 1)[0]!; make(w.slot, w.wide); break; }
       // Nobody submits what cannot stand here: of a kind that is rare in this country only the first few are looked at. Round trunks more grows than elsewhere.
-      let sum = 0;
+      let sum = 0, bed = 0;
       const part = (f: (typeof made)[number]): number => { const t = patch.there[f.slot]!; return t <= 0.02 ? 0 : PAINTED ? Math.min(1, t * 1.9) : 1; };
-      for (const f of made) sum += f.n * f.tris * part(f);
+      for (const f of made) if (f.lawn) bed += f.n * f.tris * part(f); else sum += f.n * f.tris * part(f);
       // Slowly, so that nobody sees a meadow blink when one more kind comes into reach.
-      const want = Math.min(1, most / Math.max(1, sum));
+      const want = Math.min(1, Math.max(most * 0.3, most - bed) / Math.max(1, sum));
       if (!settled) { thin = want; settled = true; } else thin += (want - thin) * (thin > want ? 0.08 : 0.02);
       // Tufts are in random order, so drawing fewer thins evenly.
-      for (const f of made) { const k = share * thin * (f.blades ? bladeShare() : 1); f.keep.y = PAINTED ? k : 1; f.mesh.count = Math.round(f.n * part(f) * k); f.mesh.visible = f.mesh.count > 0; }
+      for (const f of made) { const k = share * (f.lawn ? Math.min(1, (most * 0.7) / Math.max(1, bed)) : thin) * (f.blades ? bladeShare() : 1); f.keep.y = PAINTED ? k : 1; f.mesh.count = Math.round(f.n * part(f) * k); f.mesh.visible = f.mesh.count > 0; }
     },
     ripen() {
       for (let i = missing.length - 1; i >= 0; i--) if (patch.there[missing[i]!.slot]! > 0.02) { const w = missing.splice(i, 1)[0]!; make(w.slot, w.wide); }
