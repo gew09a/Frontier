@@ -1,16 +1,17 @@
 import { mulberry32, type Rng } from '@frontier/shared';
+import { crate, isFine, weathered, type Cut } from '../../../materials/geo/index.ts';
 import { TAU, add, bole, card, cards, evenly, join, loft, mix, part, polar, rock, smooth, stone, tube, unit, xf, type Girth, type Paint, type Poly, type Prop, type V3 } from './shapes.ts';
 import type { Level, WildEntry } from './types.ts';
 
 /** Stone of every country. Frost splits it, wind rounds it, water eats its foot; none of it is a ball. */
 const three = (build: WildEntry['build']): WildEntry => ({ variants: 3, build });
 
-/** A slab standing or lying: a box whose corners have been knocked off, each by another blow. */
+const SKINS = [crate([-1, 0, 1]), crate([-1, -0.55, 0.55, 1]), crate([-1, -0.72, 0, 0.72, 1]), crate([-1, 1])], SIDES: readonly Cut[] = ([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as V3[]).map((n) => ({ n, d: 1 }));
+/** A slab standing or lying: a box whose corners have been knocked off, each by another blow, and a thousand winters over all of it. */
 export function slab(r: Rng, at: V3, s: V3, tilt: V3, detail = 1): Poly {
-  // Cut from a block, so that its broad faces stay flat and its edges stay sharp.
-  const p = xf(rock(r, 1, { detail, cuts: 0, rough: 0.02 }), { s: 1.35 }), out: number[] = [], cut = Array.from({ length: 5 }, () => ({ n: unit([r() * 2 - 1, r() * 1.6 - 0.5, r() * 2 - 1]), d: 0.86 + r() * 0.3 }));
-  for (let i = 0; i < p.p.length; i += 3) { let v: [number, number, number] = [Math.max(-1, Math.min(1, p.p[i]! * 1.25)), Math.max(-1, Math.min(1, p.p[i + 1]! * 1.25)), Math.max(-1, Math.min(1, p.p[i + 2]! * 1.25))]; for (const c of cut) { const o = v[0] * c.n[0] + v[1] * c.n[1] + v[2] * c.n[2] - c.d; if (o > 0) v = [v[0] - c.n[0] * o, v[1] - c.n[1] * o, v[2] - c.n[2] * o]; } out.push(...v); }
-  return xf({ ...p, p: out, crease: 26 }, { s, r: tilt, p: at });
+  let seed = 0; for (let i = 10 * 4 ** detail + 2; i > 0; i--) seed = (seed * 0.37 + r()) % 1;
+  const cut = Array.from({ length: 5 }, (): Cut => ({ n: unit([r() * 2 - 1, r() * 1.6 - 0.5, r() * 2 - 1]), d: 0.86 + r() * 0.3 }));
+  return xf(weathered(SKINS[isFine() ? (Math.max(...s) > 0.3 ? 2 : 1) : detail < 0 ? 3 : detail]!, [...SIDES, ...cut], 0, 0.028, () => (seed = (seed * 9301.7 + 0.4929) % 1)), { s, r: tilt, p: at });
 }
 /** Wet and dark at the foot, pale where the sky falls on it, lichen in between. */
 const weather = (dark: string, light: string, moss: string | null, mossFrom = 0.72): Paint['c'] => (f) => (moss && f.ny > mossFrom && f.g % 3 ? moss : f.ny > 0.3 || f.g % 7 === 2 ? light : dark);
@@ -18,7 +19,7 @@ const weather = (dark: string, light: string, moss: string | null, mossFrom = 0.
 /** Shattered by frost: plates standing on edge, all leaning the way the mountain pushed them. */
 export function crag(v: number, l: Level): Prop {
   const r = mulberry32(8000 + v * 17), n = l ? 3 : 7, tall = mulberry32(v + 77), lean = 0.2 + v * 0.12, yaw = v * 1.1, list: Poly[] = [], rubble: Poly[] = [];
-  for (let i = 0; i < n; i++) { const t = i / Math.max(1, n - 1) - 0.5, H = [5.4, 4.6, 3.9][v]! * (1 - Math.abs(t) * 1.05) * (Math.abs(t) < 0.01 ? 1 : 0.7 + tall() * 0.35), w = 1.25 * (1 - Math.abs(t) * 0.5); list.push(slab(r, [Math.cos(yaw) * t * 2.5, H * 0.42, -Math.sin(yaw) * t * 2.5], [l === 2 ? 0.9 : 0.42 + r() * 0.2, H * 0.55, w], [0, yaw + (r() - 0.5) * 0.24, -lean + (r() - 0.5) * 0.14], l === 2 ? 0 : 1)); }
+  for (let i = 0; i < n; i++) { const t = i / Math.max(1, n - 1) - 0.5, H = [5.4, 4.6, 3.9][v]! * (1 - Math.abs(t) * 1.05) * (Math.abs(t) < 0.01 ? 1 : 0.7 + tall() * 0.35), w = 1.25 * (1 - Math.abs(t) * 0.5); list.push(slab(r, [Math.cos(yaw) * t * 2.5, H * 0.42, -Math.sin(yaw) * t * 2.5], [l === 2 ? 0.9 : 0.42 + r() * 0.2, H * 0.55, w], [0, yaw + (r() - 0.5) * 0.24, -lean + (r() - 0.5) * 0.14], l === 2 ? -1 : 1)); }
   if (!l) for (let i = 0; i < 6; i++) { const a = r() * 6.28, z = 0.22 + r() * 0.4; rubble.push(slab(r, polar(a, 1.4 + r() * 0.75, z * 0.3), [z, z * 0.5, z * 0.8], [r() * 0.5, r() * 6, r() * 0.5], 0)); }
   return [part(join(...list, ...rubble), { c: weather('#66686c', '#85868a', '#7d7d5c', 0.8), v: 0.09, top: 0.18, fade: [0, 1.4, 0.68], surf: 'stone' })];
 }

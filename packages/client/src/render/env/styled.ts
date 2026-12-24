@@ -1,0 +1,15 @@
+import * as THREE from 'three';
+import { style, worldUniforms } from '../materials/index.ts';
+
+const c = new THREE.Color();
+/**
+ * What the chosen look (materials/look.ts) makes of the light and the air a country has worked out for this moment. By night it
+ * holds back: a night is dark in every look. Colours are changed where they are.
+ */
+export function styled(air: { fog: THREE.Color; mid: THREE.Color; high: THREE.Color }, sun: THREE.DirectionalLight, hemi: THREE.HemisphereLight, night: number): void {
+  const day = 1 - 0.75 * night, to = (a: THREE.Color, hex: string, k: number): void => { a.lerp(c.set(hex), k * day); }, [, , pale, much] = style.air, [sunI, sunTo, sunK, skyI, skyTo, skyK] = style.light;
+  to(air.fog, pale, much); to(air.mid, pale, much * 0.45); to(air.high, pale, much * 0.22);
+  sun.intensity *= sunI; to(sun.color, sunTo, sunK); hemi.intensity *= skyI; to(hemi.color, skyTo, skyK);
+}
+/** Wind is part of it. Call after the country has set its own. */
+export function styledWind(): void { worldUniforms.uWind.value.z *= style.grass[2]; }

@@ -74,8 +74,9 @@ export function bole(rings: readonly Girth[], o: Ridges, cap = false): Poly {
 /** Roots that leave a trunk, run over the ground and go into it. */
 export function roots(r: Rng, n: number, trunk: number, reach: number, thick: number, rise: number, sides = 5): Poly[] {
   return Array.from({ length: n }, (_, i) => {
-    const a = (i / n) * TAU + (r() - 0.5) * 0.7, k = reach * (0.65 + r() * 0.6), b = a + (r() - 0.5) * 0.7, w = thick * (0.7 + r() * 0.5);
-    return tube([polar(a, trunk * 0.6, rise), polar(a, trunk * 1.12, rise * 0.42), add(polar(a, trunk + k * 0.32), [0, w * 0.55, 0]), add(polar((a + b) / 2, trunk + k * 0.66), [0, w * 0.3, 0]), polar(b, trunk + k, -w)], [w, w * 0.95, w * 0.78, w * 0.5, 0.02], sides);
+    const a = (i / n) * TAU + (r() - 0.5) * 0.7, k = reach * (0.65 + r() * 0.6), b = a + (r() - 0.5) * 0.7, w = thick * (0.7 + r() * 0.5), far = k * 1.35;
+    // Half sunk, thinner all the way, now and then under the ground and out of it again.
+    return tube([polar(a, trunk * 0.5, rise), polar(a, trunk * 1.08, rise * 0.45), add(polar(a, trunk + far * 0.28), [0, w * 0.32, 0]), add(polar((a + b) / 2, trunk + far * 0.6), [0, i % 3 === 1 ? -w * 0.42 : w * 0.02, 0]), add(polar(b, trunk + far * 0.84), [0, i % 3 === 1 ? 0 : -w * 0.35, 0]), polar(b, trunk + far * 1.05, -w)], [w, w * 0.92, w * 0.66, w * 0.44, w * 0.28, 0.02], sides);
   });
 }
 
@@ -141,6 +142,6 @@ export function blot(c: Crown, r: Rng, kind: Card, at: V3, rx: number, ry: numbe
   for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), high = i >= n / 2, q = high ? 0.22 : 0.5, s = ry * (high ? 1.3 : 1.75) * size, wears = bloom !== undefined && i % 4 < bloom[1] * 4; card(wears ? bloom[0] : kind, [at[0] + Math.sin(a) * rx * q, at[1] + ry * (high ? -0.25 : -0.95), at[2] + Math.cos(a) * rx * q], [Math.sin(a) * (high ? 0.25 : 0.6), 1, Math.cos(a) * (high ? 0.25 : 0.6)], [Math.cos(a) + r() - 0.5, 0.2, r() - 0.5 - Math.sin(a)], rx * 1.5 * size, s, wears ? c.bloom : high ? c.light : c.mid); }
 }
 /** A stone, near or far, on the spot. `crease` 0 keeps every face flat. */
-export const stone = (r: Rng, at: V3, s: V3, o: { detail?: number; cuts?: number; rough?: number; depth?: number; yaw?: number; tilt?: number } = {}): Poly => xf(rock(r, 1, { detail: o.detail ?? 1, cuts: o.cuts ?? 7, rough: o.rough ?? 0.07, depth: o.depth ?? 0.62 }), { s, r: [o.tilt ?? 0, o.yaw ?? r() * 6, 0], p: at });
+export const stone = (r: Rng, at: V3, s: V3, o: { detail?: number; cuts?: number; rough?: number; depth?: number; yaw?: number; tilt?: number } = {}): Poly => xf(rock(r, 1, { detail: o.detail ?? 1, cuts: o.cuts ?? 7, rough: o.rough ?? 0.07, depth: o.depth ?? 0.62, size: Math.max(s[0], s[1], s[2]) }), { s, r: [o.tilt ?? 0, o.yaw ?? r() * 6, 0], p: at });
 export { card, join, loft, part, rock, tube, xf };
 export type { Paint, Poly, Prop, V3 };

@@ -31,7 +31,7 @@ export const brick = (h: number, o: { soot?: number; base?: string } = {}): Pain
 export function trunk(r: Rng, at: V3, h: number, w: number, o: { lean?: readonly [number, number]; tip?: 'point' | 'flat'; deep?: number; n?: number } = {}): Poly {
   const deep = o.deep ?? 2.4, [lx, lz] = o.lean ?? [0, 0], bow = (r() - 0.5) * 0.16, n = o.n ?? 7, point = (o.tip ?? 'point') === 'point', y = (t: number): number => -deep + (h + deep) * t;
   const ring = (t: number, k: number): { y: number; r: number; x: number; z: number } => ({ y: y(t), r: w * k, x: lx * (y(t) / h) + Math.sin(t * 3.1) * bow, z: lz * (y(t) / h) });
-  return xf(loft([ring(0, 1.12), ring((deep + 0.1) / (h + deep), 1.08), ring(0.62, 0.99), ...(point ? [ring(1 - 0.62 / (h + deep), 0.93), ring(1, 0.12)] : [ring(1, 0.9)])], { n, phase: r() * 3 }), { p: at });
+  return xf(loft([ring(0, 1.12), ring((deep + 0.1) / (h + deep), 1.08), ring(0.62, 0.99), ...(point ? [ring(1 - 0.62 / (h + deep), 0.93), ring(1, 0.12)] : [ring(1, 0.9)])], { n, phase: r() * 3, capBot: deep < 0.5, straight: point }), { p: at });
 }
 /** The hand: palm and five fingers, flat, looking along +z, its heel on y = 0. `s` is its height in metres. */
 export function hand(s: number, spread = 1): Poly {

@@ -20,7 +20,7 @@ function crest(len: number, y: number, z: number, d: Detail, k: number): Prop {
   for (let i = 0; i < p.length; i += 3) p[i + 1] = y + k * 1.0 + (p[i + 1]! / (k * 1.05)) * 0.2;
   // A cap is the merlon again, flat and a little wider.
   for (let i = 2; i < p.length; i += 3) p[i] = z + p[i]! * 1.18;
-  return [part(merlons(len, y, z, d, k), wall(30)), part({ p, f: caps.f, g: caps.g }, gold)];
+  return [part(merlons(len, y, z, d, k), wall(30)), part({ ...caps, p }, gold)];
 }
 
 /** Long cloth with gold at both ends, hanging free from a bar at the top. */

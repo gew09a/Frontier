@@ -4,6 +4,7 @@ import { structureDepthMaterial, toonBatchMaterial } from '../../materials/index
 import { KIT, type KitId, type Plume } from '../kit/structures.ts';
 import { propGeometry, propGeometrySliced } from '../kit/prop.ts';
 import { wreckSlices, type Harm } from '../kit/wreck.ts';
+import type { Lie } from '../lie.ts';
 import { dist } from '../noise.ts';
 import { QuickBatch } from '../quickBatch.ts';
 
@@ -20,6 +21,8 @@ export interface Item {
   /** By how much it rises per metre to its right and to its front: whatever stands on a slope follows it (shared/sense/lean.ts). */
   right?: number; front?: number;
   sx: number; sy: number; sz: number;
+  /** How the ground rises under it, per metre towards +x and +z, and how it leans, metres sideways per metre up. */
+  gx: number; gz: number; lx: number; lz: number;
   /** Beyond this distance the silhouette version is drawn. */
   lod: number;
   /** Beyond this it is not drawn at all. */
@@ -41,7 +44,7 @@ const wrecks = new Map<string, Model>();
 /** Builds one in steps of well under a millisecond or two. */
 function* wreckSteps(key: string, harm: Harm): Generator<undefined, Model> {
   const [id, v] = key.split(':') as [KitId, string], e = KIT[id], seed = Number(v) + 3;
-  const whole = e.build(Number(v), 0);
+  const whole = e.build(Number(v), 0, true);
   yield;
   const near = yield* wreckSlices(whole, id, harm, seed, 0), plain = e.build(Number(v), 1);
   yield;
@@ -94,7 +97,7 @@ export function* kitSteps(ids: readonly KitId[]): Steps<ReadonlyMap<string, Mode
 export interface WorldBatch {
   readonly mesh: THREE.BatchedMesh;
   readonly items: ReadonlySet<Item>;
-  add(id: KitId, variant: number, x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number, lod: number, hide: number): Item;
+  add(id: KitId, variant: number, x: number, y: number, z: number, yaw: number, sx: number, sy: number, sz: number, lod: number, hide: number, lie?: Pick<Lie, 'gx' | 'gz'> | null, lean?: readonly [number, number]): Item;
   remove(item: Item): void;
   /** Let it follow the ground. */
   lean(item: Item, right: number, front: number): void;
@@ -152,8 +155,8 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
   const pose: WorldBatch['pose'] = (it, stretch, spread, sink, tilt) => {
     if (it.id < 0) return;
     M.compose(P.set(it.x, it.y - sink, it.z), Q.setFromEuler(E.set(tilt, it.yaw, tilt * 0.6)), S.set(it.sx * spread, Math.max(0.001, it.sy * stretch), it.sz * spread));
-    if (it.right || it.front) { M.elements[1]! += (it.right ?? 0) * it.sx * spread; M.elements[9]! += (it.front ?? 0) * it.sz * spread; }
-    mesh.setMatrixAt(it.id, M);
+    if (it.lx || it.lz) { M.elements[4]! += it.lx * it.sy; M.elements[6]! += it.lz * it.sy; }
+    mesh.setMatrixAt(it.id, M, it);
   };
 
   return {
@@ -167,15 +170,15 @@ export function* worldBatchSteps(capacity: number, kinds: readonly KitId[], spar
       it.near = g.near; it.far = g.far; it.plume = g.plume; it.harm = harm;
       if (it.shown) mesh.setGeometryIdAt(it.id, it.shown === 1 ? it.near : it.far);
     },
-    add(id, variant, x, y, z, yaw, sx, sy, sz, lod, hide) {
+    add(id, variant, x, y, z, yaw, sx, sy, sz, lod, hide, lie, lean) {
       const key = `${id}:${variant}`, g = ids.get(key)!;
-      const it: Item = { id: mesh.addInstance(g.far), near: g.near, far: g.far, x, y, z, yaw, sx, sy, sz, lod, hide, shown: 2, plume: g.plume, key, harm: 0, quiet: false };
+      const it: Item = { id: mesh.addInstance(g.far), near: g.near, far: g.far, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: lean?.[0] ?? 0, lz: lean?.[1] ?? 0, lod, hide, shown: 2, plume: g.plume, key, harm: 0, quiet: false };
       items.add(it);
       pose(it, 1, 1, 0, 0);
       pick(it);
       return it;
     },
-    lean(it, right, front) { it.right = right; it.front = front; pose(it, 1, 1, 0, 0); },
+    lean(it, right, front) { it.right = right; it.front = front; const c = Math.cos(it.yaw), n = Math.sin(it.yaw); it.gx = right * c + front * n; it.gz = front * c - right * n; pose(it, 1, 1, 0, 0); },
     remove(it) {
       if (it.id < 0) return;
       mesh.deleteInstance(it.id);

@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { newBiomeMix, patches, type BiomeId, type Land } from '@frontier/shared';
+import { PAINTED } from '../../materials/look.ts';
+import { noSoil, setSoil } from '../../materials/contact.ts';
 import type { Steps } from '../../../steps.ts';
 import { smoothstep } from '../noise.ts';
 import { BIOME_COVER, type CoverId, type CoverPart } from '../kit/biomes/index.ts';
@@ -111,6 +113,7 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
         if (s.done) {
           hData.set(H); cData.set(C); kData.set(K); h.needsUpdate = c.needsUpdate = k.needsUpdate = true;
           there.set(seen); at.set(s.value.x0, s.value.z0, PATCH_M, 1 / PATCH_M); version++; job = null;
+          if (PAINTED) setSoil(h, c, new THREE.Vector4(at.x, at.y, at.w, at.w), CELL, true);
           self.update(px, pz);
         }
         if (performance.now() > until) return true;
@@ -118,7 +121,7 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
       return false;
     },
     stale() { old = true; },
-    dispose() { h.dispose(); c.dispose(); k.dispose(); patchUniforms.uPatchH.value = patchUniforms.uPatchC.value = patchUniforms.uPatchK.value = null; },
+    dispose() { noSoil(); h.dispose(); c.dispose(); k.dispose(); patchUniforms.uPatchH.value = patchUniforms.uPatchC.value = patchUniforms.uPatchK.value = null; },
   };
   return self;
 }

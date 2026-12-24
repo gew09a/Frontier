@@ -6,6 +6,7 @@ import { viewFocus, worldUniforms } from '../../materials/index.ts';
 import { FRONTIER_KINDS, KIT } from '../kit/structures.ts';
 import { createLightRig } from '../lights.ts';
 import { createSky } from '../sky.ts';
+import { footOf, leaning, lieOf } from '../lie.ts';
 import { createWorldBatch, kitSteps, WRECK_ROOM } from './batch.ts';
 import { createFoliage } from './foliage.ts';
 import { createGround, FRONTIER_LAND } from './ground.ts';
@@ -67,7 +68,8 @@ export function* frontierSteps(zone: ZoneDef): Steps<FrontierEnvironment> {
 
   for (const p of worldScatter()) {
     const e = KIT[p.kind];
-    batch.add(p.kind, p.seed % e.variants, p.x, frontierHeight(p.x, p.z) - 0.05, p.z, p.yaw, p.s, p.s, p.s, p.kind === 'pine' || p.kind === 'boulder' ? 80 : 58, 250);
+    const lie = lieOf(frontierHeight, p.x, p.z, footOf(p.kind, p.s));
+    batch.add(p.kind, p.seed % e.variants, p.x, lie.y - 0.05, p.z, p.yaw, p.s, p.s, p.s, p.kind === 'pine' || p.kind === 'boulder' ? 80 : 58, 250, lie, leaning(lie, p.h > 5));
   }
 
   const mood: EnvironmentView['mood'] = { sky: new THREE.Color('#a8c4c2'), fog: new THREE.Color('#dcc094'), fogNear: 70, fogFar: 345, exposure: 1 };

@@ -7,7 +7,7 @@ import { MODELS } from '../render/env/vale/life.ts';
 import { KIT, type KitId } from '../render/env/kit/structures.ts';
 import { stamp } from '../render/env/kit/index.ts';
 import { createMeshBuilder } from '../render/materials/geo/index.ts';
-import { toonBatchMaterial } from '../render/materials/index.ts';
+import { setStyle, STYLES, toonBatchMaterial, type Look } from '../render/materials/index.ts';
 import { createLightRig } from '../render/env/lights.ts';
 import { updateSeeThrough } from '../render/seeThrough.ts';
 import { createVfx } from '../render/vfx/index.ts';
@@ -55,6 +55,8 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
   };
 
   const look = (s: URLSearchParams): object => {
+    // Another mood of the same page, without building anything again.
+    if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
     const num = (k: string, d: number) => Number(s.get(k) ?? d), v = VIEWS[s.get('at') ?? 'town'] ?? VIEWS.town!;
     const x = num('x', v[0]), z = num('z', v[1]), yaw = (num('yaw', v[2]) * Math.PI) / 180, d = num('d', v[3] ?? 7.5), h = num('h', v[4] ?? 3.3), pitch = (num('pitch', v[5] ?? -9) * Math.PI) / 180, y = Math.max(-0.8, valeHeight(x, z)), dx = Math.sin(yaw), dz = Math.cos(yaw);
     camera.fov = num('fov', 58); camera.near = 0.1; camera.far = 900;
@@ -88,7 +90,10 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
   const again = (query: string): object => {
     const extra = look(new URLSearchParams(query));
     renderer.info.reset(); renderer.render(scene, camera);
-    return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ...extra };
+    const { calls, triangles } = renderer.info.render;
+    // The picture itself with everything that comes after the scene.
+    (window as unknown as { __draw?: () => void }).__draw?.();
+    return { calls, triangles, ...extra };
   };
   Object.assign(window, { __extra: look(q), __again: again });
 }
