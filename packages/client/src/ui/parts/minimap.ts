@@ -10,6 +10,7 @@ import { toVale, VALE_H, VALE_W } from '../map/valeGeometry.ts';
 import { valePaper } from '../map/valePaper.ts';
 import { markOf } from '../logic/quests.ts';
 import { emblemOf } from '../logic/world.ts';
+import { temperOf } from '../logic/levels.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
 
@@ -97,7 +98,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
         if (d >= DOTS || dist > FOE_M || (!mate && !sight(e))) continue;
         const at = s.to(e.x, e.z), dot = dots[d++]!;
         if (mate) dot.tint(CLASSES[e.def as ClassId]?.color ?? '');
-        dot.look(mate ? 'mini__dot is-mate' : e.hostile ? (tracking.wants(e) ? 'mini__dot is-foe is-wanted' : 'mini__dot is-foe') : 'mini__dot');
+        dot.look(mate ? 'mini__dot is-mate' : e.hostile ? `mini__dot is-${temperOf(e, me.level)}${tracking.wants(e) ? ' is-wanted' : ''}` : 'mini__dot');
         dot.at(at.x * K, at.y * K); dot.shown(true);
         continue;
       }

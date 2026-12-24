@@ -67,6 +67,8 @@ export function tickZone(zone: Zone, now: number, lateMs = 0): void {
 function publish(zone: Zone): void { forEach(zone, zone.lively, 'publishing', publishOne); }
 function publishOne(zone: Zone, e: Entity): void {
   if (e.kind === 'enemy' && isAsleep(zone, e)) return;
+  // Signs, sacks and people who only stand there: news of them can wait a fifth of a second.
+  if (zone.vale && (e.kind === 'npc' || e.kind === 'object') && e.spd === 0 && e.wire.spd === 0 && e.wire.st === e.state && (zone.tick + e.id) % 4 !== 0) return;
   zone.grid.update(e);
   refreshWire(e, zone.collision, zone.tick);
 }

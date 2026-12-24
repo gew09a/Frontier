@@ -39,7 +39,7 @@ export function runHunts(zone: Zone): void {
     const due = next.get(p);
     if (due === undefined) { next.set(p, zone.now + 12_000 + (p.id % 7) * 1500); continue; }
     if (zone.now < due) continue;
-    next.set(p, zone.now + (begin(zone, p) ? EVERY_MS + (p.id % 5) * 4000 : 5000));
+    next.set(p, zone.now + (begin(zone, p) ? EVERY_MS + (p.id % 5) * 4000 : 9000));
   }
   const all = hunts.get(zone);
   if (all) for (const [id, h] of all) if (zone.now > h.until + FEED_MS + 10_000) all.delete(id);
@@ -47,9 +47,12 @@ export function runHunts(zone: Zone): void {
 
 /** The prey, or null: nobody hungry within sight of them, or nothing to eat. */
 export function begin(zone: Zone, p: PlayerEntity): EnemyEntity | null {
+  let asked = 0;
   for (const e of zone.grid.query(p.move.x, p.move.z, SEEN_TO, near)) {
     if (!free(e, 'hunter')) continue;
     const d = apart(e, p); if (d < SEEN_FROM || d > SEEN_TO) continue;
+    // Three packs may look for something to eat; who is still hungry then asks again later.
+    if (++asked > 3) break;
     let prey: EnemyEntity | null = null, best = PREY_TO;
     for (const o of zone.grid.query(e.move.x, e.move.z, PREY_TO, [])) if (free(o, 'prey') && o.level <= e.level + 2 && apart(o, e) > PREY_FROM && apart(o, e) < best && apart(o, p) > SEEN_FROM * 0.7) { prey = o; best = apart(o, e); }
     if (!prey) continue;
