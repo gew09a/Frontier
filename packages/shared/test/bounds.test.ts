@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AREAS, CLASS_IDS, ENEMIES, PEOPLE, TALES, applyXp, canEquip, enderOf, goalClosed, goalCountOf, isNext, isPast, taleGear, valeSpawns, xpForKill, type AreaId, type ClassId, type EnemyId, type TaleDef } from '../src/index.ts';
+import { AREAS, CLASS_IDS, ENEMIES, PEOPLE, TALES, applyXp, canEquip, enderOf, goalClosed, goalCountOf, isBehind, isNext, isPast, taleGear, valeSpawns, xpForKill, type AreaId, type ClassId, type EnemyId, type TaleDef } from '../src/index.ts';
 
 /** "Level scaling needs to be adjusted … the majority of the quests being for higher levels … it should work you through several levels of questing hubs" (the owner, 24 December). */
 const vale = Object.values(TALES).filter((t) => t.region === null), pages = vale.filter((t) => t.page).sort((a, b) => a.page! - b.page!), of = (area: string): number[] => valeSpawns().filter((s) => s.area === area && !s.mild).map((s) => s.level!);
@@ -60,5 +60,8 @@ describe('once round the bounds', () => {
     const quarry = TALES['tale:quarry']!, none = (): boolean => false;
     expect(isNext(quarry, none, quarry.level - 1)).toBe(false); expect(isNext(quarry, none, 9)).toBe(true);
     expect(isNext(TALES['tale:tallowick']!, none, 10), 'only the bounds, not the work').toBe(false);
+    // Red Sashes is behind somebody of level ten, and so is what only comes after it: the way goes on all the same. For level nine it does not.
+    expect(isNext(TALES['tale:barrows']!, none, 10)).toBe(true); expect(isNext(TALES['tale:barrows']!, none, 9)).toBe(false); expect(isNext(TALES['tale:birds']!, none, 7), 'and nobody gets ahead of a page that is still to come').toBe(false);
+    expect(isBehind(TALES['tale:bees']!, (id) => id === 'tale:trapper', 5)).toBe(true); expect(isBehind(TALES['tale:bees']!, (id) => id === 'tale:trapper', 4)).toBe(false); expect(isBehind(TALES['tale:bees']!, none, 9)).toBe(false);
   });
 });
