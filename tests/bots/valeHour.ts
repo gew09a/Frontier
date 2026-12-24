@@ -19,7 +19,7 @@ import { PLAY, type Skill } from './rotations.ts';
 /**
  * The first hour in Briarvale, played through by somebody who walks, reads, fights, loots, rests and learns
  * in real time, and does whatever errand is nearest. Prints what each minute was spent on, what was new in
- * it, and where nothing was. Run: npx tsx tests/bots/valeHour.ts [class] [minutes] [--gaps] [--seed=1]
+ * it, and where nothing was. Run: npx tsx tests/bots/valeHour.ts [class] [minutes] [--gaps] [--deaths] [--seed=1]
  */
 const WORDS_A_SECOND = 4.5, /** Finding the button, closing the window. */ CLICK_MS = 1200, /** Looking up where to go next. */ THINK_MS = 1800;
 /** Not a master: sees things a moment late, and does get out of most of them. */
@@ -189,7 +189,12 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       if (a.now - (tried.get(at) ?? tried.set(at, a.now).get(at)!) > 15_000 && at.hp >= at.stats.maxHp && at.target !== p.id) { never.add(at); log(`${clock(now())}  nobody gets at ${at.def.name} at ${at.move.x.toFixed(0)}, ${at.move.z.toFixed(0)}`); foe = null; if (attackers().length === 0) break; continue; }
       if (far(at) > REACH[classId] && !p.casting) { yield* approach(at, REACH[classId] - 1); if ((p.state as string) !== 'dead' && far(at) > REACH[classId] + 6) { foe = null; if (attackers().length === 0) break; } yield 'fight'; continue; }
       // A tree between us, or the edge of a pit: nobody shoots at what they cannot see.
-      if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, at.move.x, at.move.z)) { yield* approach(at, far(at) < 5 ? 0.9 : Math.max(3, far(at) - 4)); yield 'fight'; continue; }
+      if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, at.move.x, at.move.z)) {
+        // Whoever does stand in sight is hit meanwhile.
+        const seen = near.filter((o) => far(o) <= REACH[classId] && !lineOfSightBlocked(zone.collision, p.move.x, p.move.z, o.move.x, o.move.z)).sort((x, y) => x.hp - y.hp)[0];
+        if (seen) { foe = seen; continue; }
+        if (near.some((o) => o !== at)) { s.input.yaw = Math.atan2(at.move.x - p.move.x, at.move.z - p.move.z); s.walkTo(at.move.x, at.move.z); yield 'walk'; continue; }
+        yield* approach(at, far(at) < 5 ? 0.9 : Math.max(3, far(at) - 4)); yield 'fight'; continue; }
       // Round the fence, not into it.
       if (classId === 'warrior' && far(at) > 3 && !p.casting && !ways.straight(p.move, at.move)) { yield* approach(at, 2.6); yield 'fight'; continue; }
       PLAY[classId](a, s, { target: () => at }, PERSON);
@@ -494,11 +499,15 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     }
   }
 
+  // With --deaths: the last forty seconds before every fall, to see who joined and when.
+  const telling = process.argv.includes('--deaths'), tape: string[] = [];
   const life = live(), blank = (): Record<What, number> => ({ walk: 0, fight: 0, read: 0, rest: 0, work: 0, idle: 0, dead: 0 });
   a.run(minutes * 60_000, () => {
     const m = Math.floor(now() / 60_000);
     while (out.spent.length <= m) { out.spent.push(blank()); out.empty.push(0); out.where.push(''); }
     listen();
+    if (telling && Math.round(now() / 50) % 40 === 0 && p.state !== 'dead') { tape.push(`   ${clock(now())} ${Math.round((p.hp / p.stats.maxHp) * 100)}% life ${Math.round((p.self.res / p.self.mres) * 100)}% to spend, at ${Math.round(p.move.x)},${Math.round(p.move.z)}: ${attackers().map((e) => `${e.def.id}${e.level} ${Math.round(far(e))} m ${Math.round((e.hp / e.stats.maxHp) * 100)}%${lineOfSightBlocked(zone.collision, p.move.x, p.move.z, e.move.x, e.move.z) ? ` hidden at ${e.move.x.toFixed(1)},${e.move.z.toFixed(1)}` : ''}`).join(', ') || 'nobody'}`); if (tape.length > 22) tape.shift(); }
+    if (telling && p.state === 'dead' && tape.length) { log(tape.join('\n')); tape.length = 0; }
     const w = life.next().value ?? 'idle';
     out.spent[m]![w] += 0.05;
     if (w === 'walk' && ![...zone.enemies.values()].some((e) => e.state !== 'dead' && far(e) < 34) && ![...zone.npcs.values()].some((e) => far(e) < 22 && (e.person || e.thing))) out.empty[m]! += 0.05;

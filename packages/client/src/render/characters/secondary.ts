@@ -118,7 +118,9 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
         break;
       }
       case 'puff': {
-        a[o] = a[o]! + dt;
+        // By the clock on the wall: somebody counts them aloud, and he does not wait for a slow picture.
+        const now = performance.now() / 1000;
+        a[o] = a[o]! + Math.max(i.dt, a[o + 1]! > 0 ? now - a[o + 1]! : 0); a[o + 1] = now;
         const t = (a[o]! - dr.at) / dr.secs, k = THREE.MathUtils.clamp(t, 0, 1);
         // Quick out of the fire, then slower and slower, leaning with what wind there is.
         const up = 1 - (1 - k) ** 1.6;
