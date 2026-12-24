@@ -1,4 +1,4 @@
-import { copyMoveState, createMoveState, resolveCollisions, type Built } from '@frontier/shared';
+import { STEP_UP, copyMoveState, createMoveState, resolveCollisions, type Built } from '@frontier/shared';
 import type { Entity } from './entities.ts';
 import { stir } from './regions.ts';
 import type { Zone } from './zone.ts';
@@ -22,7 +22,7 @@ export function buildOn(zone: Zone, key: string, built: Built | null): void {
 }
 
 function stepAside(zone: Zone, e: Entity): void {
-  const free = resolveCollisions(zone.collision, e.move.x, e.move.z, e.radius, e.move.y);
+  const free = resolveCollisions(zone.collision, e.move.x, e.move.z, e.radius, e.move.y, e.move.y + STEP_UP);
   if (Math.hypot(free.x - e.move.x, free.z - e.move.z) < 1e-6) return;
   const { mode, grounded, y } = e.move;
   copyMoveState(createMoveState(free.x, free.z, e.move.yaw, zone.collision), e.move);

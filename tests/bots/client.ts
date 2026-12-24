@@ -3,7 +3,7 @@ import { WebSocket } from 'ws';
 import { createDungeonCollision, type DungeonCollision } from '../../packages/client/src/game/party/dungeonCollision.ts';
 import { createDelayLine } from '../../packages/server/src/net/latency.ts';
 import {
-  ABILITIES, FLYING, INPUT_DT, ON_FOOT, collisionForZone, copyMoveState, createMoveState, createPace, endFlight, frontierColliders, headingOf, initialNodeStates, isDungeon, paceAt, startDash, startFlight, stepMovement, ZONES,
+  ABILITIES, FLYING, INPUT_DT, ON_FOOT, collisionForZone, copyMoveState, createMoveState, createPace, endFlight, frontierColliders, headingOf, initialNodeStates, isDungeon, paceAt, startDash, startFlight, stepMovement, unpackFeet, ZONES,
   type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type GameEvent, type MoveCommand, type MoveState, type NodeId, type Pace, type NodeStates, type QuestOffer,
   type SelfMove, type SelfState, type ServerMsg, type SnapMsg, type WireCommand, type WireNode, type WireQuest, type ZoneDef,
 } from '@frontier/shared';
@@ -241,7 +241,8 @@ export function createBot(opts: BotOptions): Promise<Bot> {
     while (drop < pending.length && pending[drop]!.seq <= m.ack) drop++;
     pending.splice(0, drop);
     const x = state.x, y = state.y, z = state.z;
-    copyMoveState({ x: m.x, y: m.y, z: m.z, vx: m.vx, vy: m.vy, vz: m.vz, yaw: state.yaw, grounded: m.g, dashT: m.dT, dashVx: m.dx, dashVz: m.dz, mode: m.m ?? ON_FOOT }, state);
+    unpackFeet(m.f ?? 0, state);
+    copyMoveState({ ...state, x: m.x, y: m.y, z: m.z, vx: m.vx, vy: m.vy, vz: m.vz, yaw: state.yaw, grounded: m.g, dashT: m.dT, dashVx: m.dx, dashVz: m.dz, mode: m.m ?? ON_FOOT }, state);
     while (dashes.length > 0 && dashes[0]!.seq <= m.ack) dashes.shift();
     // Pressed on the very command the server stands at: whether it has seen that yet, its own word tells.
     while (mounts.length > 0 && (mounts[0]!.seq < m.ack || (mounts[0]!.seq === m.ack && mounts[0]!.on === (m.m === FLYING)))) mounts.shift();

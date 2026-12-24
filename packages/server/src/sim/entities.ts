@@ -310,7 +310,7 @@ export function wrapAngle(a: number): number {
  */
 export function refreshWire(e: Entity, world: CollisionWorld, tick: number): void {
   const w = e.wire, m = e.move;
-  const x = round3(m.x), z = round3(m.z), yaw = round3(m.yaw >= -Math.PI && m.yaw <= Math.PI ? m.yaw : wrapAngle(m.yaw)), h = m.grounded ? 0 : round2(Math.max(0, m.y - world.height(m.x, m.z))), alt = m.mode === ON_FOOT ? null : round2(m.y);
+  const x = round3(m.x), z = round3(m.z), yaw = round3(m.yaw >= -Math.PI && m.yaw <= Math.PI ? m.yaw : wrapAngle(m.yaw)), h = m.grounded && !m.on ? 0 : round2(Math.max(0, m.y - world.height(m.x, m.z))), alt = m.mode === ON_FOOT ? null : round2(m.y);
   // Alive must never look like zero.
   const hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp)), mhp = Math.round(e.stats.maxHp), spd = Math.round(e.spd * 10) / 10, meta = metaOf(e), gear = e.kind === 'player' ? looksOf(e.inv.gear) : undefined;
   // Most of the world stands still.

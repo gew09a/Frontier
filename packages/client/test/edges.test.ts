@@ -144,7 +144,7 @@ const RANGER: Scenario[] = [
       // jumps, and a press as soon as the GCD allows.
       p.keys.forward = t % 40 < 20 ? 1 : -1;
       p.keys.right = t % 80 < 40 ? 1 : -1;
-      if (t % 45 === 0) p.core.local.jump(performance.now());
+      if (t % 45 === 0) p.core.local.jump();
       const s = p.core.state;
       if (!s.queued && s.gcdEnd - s.serverNow() < 200) p.core.intents.castAbility('quick_shot');
     });

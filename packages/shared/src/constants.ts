@@ -24,11 +24,23 @@ export const MELEE_RANGE = 3.2;
 /** Slack on range checks: covers latency between what the player saw and what the server has. */
 export const RANGE_TOLERANCE = 0.75;
 
+/** What pulls whoever was thrown or leaps by an ability. */
 export const GRAVITY = 22;
-export const JUMP_SPEED = 7.4;
+/**
+ * A jump: two metres high, quick on the way up and heavier on the way down, seven tenths of a second in all.
+ * That clears a fence, a hedge and most rocks with something to spare, and no palisade.
+ */
+export const JUMP_SPEED = 11, JUMP_GRAVITY = 29, FALL_GRAVITY = 36;
+/** In commands: so long before touching down a jump may be asked for, and so long after running off an edge. */
+export const JUMP_EARLY = 8, JUMP_LATE = 6;
+/** Things up to this height are stepped onto in passing; in the air one still gets a foot onto what is this much too high. */
+export const STEP_UP = 0.45, STEP_AIR = 0.25;
+/** Enemies on foot reach nobody who stands higher above the ground than this. */
+export const REACH_UP = 1.6;
 export const GROUND_ACCEL = 85;
 export const GROUND_DECEL = 95;
-export const AIR_ACCEL = 24;
+/** In the air one steers nearly as on the ground, and without a key held one flies on. */
+export const AIR_ACCEL = 60, AIR_DECEL = 24;
 
 export const OUT_OF_COMBAT_MS = 5000;
 export const CORPSE_MS = 25_000;

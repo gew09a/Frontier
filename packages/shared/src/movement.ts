@@ -1,6 +1,6 @@
-import { AIR_ACCEL, GRAVITY, GROUND_ACCEL, GROUND_DECEL, INPUT_DT, JUMP_SPEED, PLAYER_RADIUS } from './constants.ts';
+import { AIR_ACCEL, AIR_DECEL, FALL_GRAVITY, GRAVITY, GROUND_ACCEL, GROUND_DECEL, INPUT_DT, JUMP_EARLY, JUMP_GRAVITY, JUMP_LATE, JUMP_SPEED, PLAYER_RADIUS, STEP_AIR, STEP_UP } from './constants.ts';
 import { stepFlight } from './flight.ts';
-import { resolveCollisions, type CollisionWorld } from './world.ts';
+import { resolveCollisions, standOn, wentOver, type CollisionWorld, type Under } from './world.ts';
 
 /** How somebody gets about. Swimming follows from the water one is in; flying is begun and ended (see flight.ts). */
 export const ON_FOOT = 0, SWIMMING = 1, FLYING = 2;
@@ -20,7 +20,14 @@ export interface MoveState {
   /** Seconds of forced dash movement left (Disengage, knockback). Input is ignored meanwhile. */
   dashT: number; dashVx: number; dashVz: number;
   mode: MoveMode;
+  /** Stands on a thing and not on the ground: a crate, a rock, a wall. */
+  on: boolean;
+  /** Commands in which a jump that was asked for in the air still counts, and in which one may still jump off the edge one has just run over. */
+  want: number; late: number;
 }
+/** The last three in one number, for the wire: 0 for nearly everybody, nearly always. */
+export const packFeet = (s: MoveState): number => (s.on ? 1 : 0) | (s.want << 1) | (s.late << 5);
+export function unpackFeet(n: number, s: MoveState): void { s.on = (n & 1) === 1; s.want = (n >> 1) & 15; s.late = (n >> 5) & 15; }
 
 /** One 1/60 s command. mx/mz are a WORLD-space direction, already rotated by the camera. */
 export interface MoveCommand {
@@ -65,7 +72,7 @@ function carry(world: CollisionWorld, x: number, z: number): number {
 
 export function createMoveState(x: number, z: number, yaw: number, world: CollisionWorld): MoveState {
   const y = carry(world, x, z);
-  return { x, y, z, vx: 0, vy: 0, vz: 0, yaw, grounded: true, dashT: 0, dashVx: 0, dashVz: 0, mode: afloat ? SWIMMING : ON_FOOT };
+  return { x, y, z, vx: 0, vy: 0, vz: 0, yaw, grounded: true, dashT: 0, dashVx: 0, dashVz: 0, mode: afloat ? SWIMMING : ON_FOOT, on: false, want: 0, late: 0 };
 }
 
 export function copyMoveState(from: MoveState, to: MoveState): MoveState {
@@ -95,23 +102,29 @@ function tooSteep(s: MoveState, world: CollisionWorld, climb: number, ledge: num
   footing = to; onWater = afloat;
   return false;
 }
-/** One small step that respects cliffs: straight on, or else along the foot of the cliff, or else not at all. `ledge`: a swimmer gets out onto anything up to here. */
-function step(s: MoveState, dx: number, dz: number, world: CollisionWorld, climb: number, ledge: number, radius: number): void {
-  let p = resolveCollisions(world, s.x + dx, s.z + dz, radius), x = p.x, z = p.z;
+/** One small step that respects cliffs: straight on, or else along the foot of the cliff, or else not at all. `ledge`: a swimmer gets out onto anything up to here. `hold`: things that end below this are stepped onto.
+ * Answers whether there may be such a thing under the feet now. */
+function step(s: MoveState, dx: number, dz: number, world: CollisionWorld, climb: number, ledge: number, radius: number, hold: number): boolean {
+  let p = resolveCollisions(world, s.x + dx, s.z + dz, radius, -Infinity, hold), x = p.x, z = p.z;
   if (tooSteep(s, world, climb, ledge, x, z)) {
     const g = slopeAt(world, s.x + dx, s.z + dz), up = (dx * g.x + dz * g.z) / (g.x * g.x + g.z * g.z + 1e-9);
-    if (up <= 0) return;
-    p = resolveCollisions(world, s.x + dx - g.x * up, s.z + dz - g.z * up, radius); x = p.x; z = p.z;
-    if (tooSteep(s, world, climb, ledge, x, z)) return;
+    if (up <= 0) return true;
+    p = resolveCollisions(world, s.x + dx - g.x * up, s.z + dz - g.z * up, radius, -Infinity, hold); x = p.x; z = p.z;
+    if (tooSteep(s, world, climb, ledge, x, z)) return true;
   }
   s.x = x; s.z = z;
+  return wentOver();
 }
+
+/** Whoever comes to rest on a rail or on the rim of a crate slips off it, this fast, m/s. */
+const SLIP = 3.5;
 
 /** Mutates `s` by exactly one INPUT_DT. `speed` is the current max speed after snares (0 = rooted/dead/stunned). */
 export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, world: CollisionWorld, radius = PLAYER_RADIUS): void {
   const dt = INPUT_DT;
   s.yaw = cmd.yaw;
-  if (s.mode === FLYING) { stepFlight(s, cmd, speed, world); return; }
+  if (s.mode === FLYING) { s.on = false; s.want = s.late = 0; stepFlight(s, cmd, speed, world); return; }
+  if (cmd.jump) s.want = JUMP_EARLY; else if (s.want > 0) s.want--;
 
   // Copied out at once: whoever answers may use the same object for the next answer.
   const w = world.water ? world.water(s.x, s.z) : null, level = w ? w.level : -Infinity;
@@ -131,35 +144,53 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
     const m = Math.hypot(mx, mz);
     if (m > 1) { mx /= m; mz /= m; }
     const tx = mx * speed, tz = mz * speed;
-    const accel = !s.grounded ? AIR_ACCEL : m > 0.01 ? GROUND_ACCEL : GROUND_DECEL;
+    const accel = m > 0.01 ? (s.grounded ? GROUND_ACCEL : AIR_ACCEL) : s.grounded ? GROUND_DECEL : AIR_DECEL;
     const dvx = tx - s.vx, dvz = tz - s.vz;
     const dv = Math.hypot(dvx, dvz);
     const max = accel * dt;
     if (dv <= max) { s.vx = tx; s.vz = tz; }
     else { s.vx += (dvx / dv) * max; s.vz += (dvz / dv) * max; }
-    if (cmd.jump && s.grounded && speed > 0 && (swims || sureFooted(s, world))) { s.vy = swims ? SWIM_HOP : JUMP_SPEED; s.grounded = false; }
+    if (s.want > 0 && speed > 0 && (s.grounded ? swims || s.on || sureFooted(world, s.x, s.z) : s.late > 0)) {
+      s.vy = swims ? SWIM_HOP : JUMP_SPEED;
+      s.grounded = s.on = false; s.want = s.late = 0;
+    }
   }
+  if (s.late > 0) s.late--;
 
   if (world.climb !== undefined) {
     // Whoever stands somewhere stands on what carries them there.
     if (s.grounded) { footing = s.y; onWater = s.mode === SWIMMING; } else { footing = carry(world, s.x, s.z); onWater = afloat; }
   }
   const hops = Math.max(1, Math.ceil((Math.hypot(s.vx, s.vz) * dt) / DASH_STEP_M)), { climb } = world, wasX = s.x, wasZ = s.z;
+  // Up to here a thing with a top is a step, and no wall.
+  const hold = s.y + (s.grounded ? STEP_UP : STEP_AIR);
+  let over = s.on;
   for (let i = 0; i < hops; i++) {
     const dx = (s.vx * dt + pushX) / hops, dz = (s.vz * dt + pushZ) / hops;
-    if (climb !== undefined) { step(s, dx, dz, world, climb, swims ? level + LEDGE : -Infinity, radius); continue; }
-    const p = resolveCollisions(world, s.x + dx, s.z + dz, radius);
+    if (climb !== undefined) { over = step(s, dx, dz, world, climb, swims ? level + LEDGE : -Infinity, radius, hold) || over; continue; }
+    const p = resolveCollisions(world, s.x + dx, s.z + dz, radius, -Infinity, hold);
     s.x = p.x;
     s.z = p.z;
+    over = wentOver() || over;
   }
 
-  let ground = footing;
-  if (climb === undefined) ground = carry(world, s.x, s.z); else afloat = onWater;
-  if (climb !== undefined && s.grounded && s.y - ground > climb * DROP * Math.hypot(s.x - wasX, s.z - wasZ) + 0.02) { s.grounded = false; s.vy = 0; }
+  let land = footing;
+  if (climb === undefined) land = carry(world, s.x, s.z); else afloat = onWater;
+  // What stands about may be higher than the ground it stands on. `on`: it is what carries us.
+  const top = over ? standOn(world, s.x, s.z, radius, hold) : null, on = top !== null && top.y > land - 1e-3, ground = on ? top.y : land;
+  if (s.grounded) {
+    const down = s.y - ground;
+    // Off a thing one steps down as far as one steps up. Off a cliff one falls, and so one does off a thing.
+    if (s.on ? down > STEP_UP : climb !== undefined && down > climb * DROP * Math.hypot(s.x - wasX, s.z - wasZ) + 0.02) {
+      const v = Math.hypot(s.vx, s.vz) || 1;
+      s.late = s.on || sureFooted(world, wasX - (s.vx / v) * BEHIND, wasZ - (s.vz / v) * BEHIND) ? JUMP_LATE : 0;
+      s.grounded = false; s.vy = 0;
+    }
+  }
   if (s.grounded) {
     s.y = ground;
     s.vy = 0;
-  } else if (afloat && s.y < ground - SKIN) {
+  } else if (afloat && !on && s.y < ground - SKIN) {
     // Under water: it slows whoever fell in, and carries them up again.
     s.vy += ((ground - s.y) * BUOYANCY - s.vy * WATER_DRAG) * dt;
     s.y += s.vy * dt;
@@ -167,19 +198,32 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
     if (s.y < bed) { s.y = bed; s.vy = Math.max(0, s.vy); }
     if (s.y >= ground || (ground - s.y < 0.03 && Math.abs(s.vy) < 0.4)) { s.y = ground; s.vy = 0; s.grounded = true; }
   } else {
-    s.vy = Math.max(-FALL_MAX, s.vy - GRAVITY * dt);
+    s.vy = Math.max(-FALL_MAX, s.vy - (s.dashT > 0 ? GRAVITY : s.vy > 0 ? JUMP_GRAVITY : FALL_GRAVITY) * dt);
     s.y += s.vy * dt;
-    if (s.y <= ground) {
-      if (afloat && s.vy < -DIVE_FROM) s.vy *= 0.5; else { s.y = ground; s.vy = 0; s.grounded = true; }
+    // On the way up one passes the edge of a crate; only coming down does one land on it.
+    if (s.y <= land || (s.vy <= 0 && s.y <= ground)) {
+      if (afloat && !on && s.vy < -DIVE_FROM) s.vy *= 0.5; else { s.y = ground; s.vy = 0; s.grounded = true; }
     }
   }
-  s.mode = afloat && s.y <= ground ? SWIMMING : ON_FOOT;
+  s.on = on && s.grounded;
+  if (s.on && !top!.firm && ground - land > STEP_UP && s.dashT <= 0) slip(s, top!);
+  s.mode = afloat && s.y <= land ? SWIMMING : ON_FOOT;
+}
+
+/** So far behind an edge one looks whether there was firm ground: at the edge itself it is steep by nature. */
+const BEHIND = 0.7;
+
+/** Along a rail one may run. Whoever stops there slides off it, the way they were going. */
+function slip(s: MoveState, edge: Under): void {
+  if (Math.hypot(s.vx, s.vz) >= SLIP) return;
+  const across = s.vx * edge.offX + s.vz * edge.offZ, way = edge.thin && across < -0.3 ? -1 : 1;
+  s.vx = edge.offX * way * SLIP; s.vz = edge.offZ * way * SLIP;
 }
 
 /** Nobody jumps up a cliff hop by hop: the ground has to hold one's feet first. */
-function sureFooted(s: MoveState, world: CollisionWorld): boolean {
+function sureFooted(world: CollisionWorld, x: number, z: number): boolean {
   if (world.climb === undefined) return true;
-  const g = slopeAt(world, s.x, s.z);
+  const g = slopeAt(world, x, z);
   return Math.hypot(g.x, g.z) <= world.climb * 1.1;
 }
 
@@ -196,5 +240,5 @@ export function startDash(s: MoveState, dx: number, dz: number, distance: number
   s.dashVx = (dx / m) * v;
   s.dashVz = (dz / m) * v;
   s.dashT = (steps + 0.5) * INPUT_DT;
-  if (hop > 0) { s.vy = hop; s.grounded = false; }
+  if (hop > 0) { s.vy = hop; s.grounded = s.on = false; }
 }
