@@ -7,6 +7,7 @@ import { emitAt, type SpawnSlot, type Zone } from '../../sim/zone.ts';
 import { watch } from '../townsfolk.ts';
 import { creditPlaces } from '../vale/tales.ts';
 import { runCalls } from '../vale/calls.ts';
+import { folkIn, runHubs } from './day.ts';
 import { runScenes } from './scenes.ts';
 import { runPieces } from '../vale/pieces.ts';
 
@@ -20,11 +21,13 @@ const REALM: LifeSource = {
   id: 'realm',
   cell(cx, cz, zone) {
     const c = realmCell(cx, cz);
-    if (c.spawns.length + c.people.length + c.things.length + c.villagers.length + c.guards.length + c.chests.length === 0) return null;
+    // Whoever only lives there: they have a day of their own (day.ts).
+    const folk = folkIn(cx, cz, zone);
+    if (c.spawns.length + c.people.length + c.things.length + folk.length + c.guards.length + c.chests.length === 0) return null;
     const away = zone.realm?.away, spawns = c.spawns.map((s, i): CellSpawn => spawnOf(s, i)), w = zone.collision;
     const figures: CellFigure[] = [
       ...c.people.filter((id) => !away?.has(id)).map((id) => figure(id, (z) => { const d = PEOPLE[id]; return createNpc(z.nextId(), 'person', d.name, null, d.x, d.z, d.yaw, w, { person: d, ...(d.stable ? { way: stableWay(d.area) } : {}) }); })),
-      ...c.villagers.map((v, i) => figure(`villager ${i}`, (z) => createNpc(z.nextId(), 'villager', 'Villager', null, v.x, v.z, z.rng() * Math.PI * 2, w))),
+      ...folk,
       ...c.guards.map((g, i) => figure(`guard ${i}`, (z) => createNpc(z.nextId(), 'guard', 'Town Guard', null, g.x, g.z, g.yaw, w))),
       ...c.chests.map((g, i) => figure(`chest ${i}`, (z) => createNpc(z.nextId(), 'storehouse_chest', 'Storehouse', null, g.x, g.z, g.yaw, w))),
       ...c.things.map((t, i) => figure(`${t.id} ${i}`, (z) => createNpc(z.nextId(), 'thing', THINGS[t.id].name, null, t.x, t.z, t.yaw, w, { thing: THINGS[t.id] }))),
@@ -79,6 +82,7 @@ export function runRealm(zone: Zone): void {
   runScenes(zone);
   runPieces(zone);
   runCalls(zone);
+  runHubs(zone);
 }
 
 /** What a first visit is worth: more where it takes courage. */
