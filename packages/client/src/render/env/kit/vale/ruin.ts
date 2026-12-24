@@ -180,7 +180,7 @@ export function angelStatue(v: number, d: Detail): Prop {
 /** Six metres of curtain wall, crumbling from the top down. */
 export function castleWall(v: number, d: Detail): Prop {
   const n = d ? 5 : 12, W = 6.02, cols: Poly[] = [], out: Prop = [];
-  for (let i = 0; i < n; i++) { const w = W / n, x = -W / 2 + (i + 0.5) * w, bite = v === 1 ? 2.6 * Math.exp(-((x - 0.8) ** 2) / 1.6) : v === 2 ? 1.0 : 0, h = 5.4 - bite - Math.abs(crumble(v + 1, x, v === 0 ? 0.35 : 0.8)); cols.push(xf(block(w + 0.02, h + 0.5, 1.72, { y0: -0.5, tz: 0.88 }), { p: [x, 0, 0] })); }
+  for (let i = 0; i < n; i++) { const w = W / n, x = -W / 2 + (i + 0.5) * w, bite = v === 1 ? 2.6 * Math.exp(-((x - 0.8) ** 2) / 1.6) : v === 2 ? 1.0 : 0, h = 5.4 - bite - Math.abs(crumble(v + 1, x, v === 0 ? 0.35 : 0.8)); cols.push(xf(block(w + 0.02, h + 0.5, 1.72, { y0: -0.5, tz: 0.88, bev: 0 }), { p: [x, 0, 0] })); }
   out.push(part(join(...cols), dark(5)));
   // Merlons that are left.
   if (v !== 1) out.push(part(join(...[-2.35, -0.8, 0.75, 2.3].filter((_, i) => v === 0 ? i !== 2 : i === 0).map((x) => xf(block(0.85, 0.95, 0.6, { y0: 5.0 }), { p: [x, v === 2 ? -0.8 : 0, 0.42] }))), dark(20)));

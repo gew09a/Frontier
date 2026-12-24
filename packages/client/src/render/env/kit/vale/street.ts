@@ -1,6 +1,7 @@
 import { mulberry32 } from '@frontier/shared';
 import { blade, block, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { brass, cask, iron, plank, stone, timber, type Detail } from '../carpentry.ts';
+import { hedgerow, planted } from '../greens.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
 
@@ -125,7 +126,11 @@ export function crates(v: number, d: Detail): Prop {
 export function flowerBed(v: number, d: Detail): Prop {
   const r = mulberry32(v + 31), out: Prop = [part(loft([{ y: -0.1, r: 1.12 }, { y: 0.16, r: 1.05 }], { n: 12 }), { c: '#3b2f26', v: 0.05, surf: 'earth' })], kerb: Poly[] = [], green: Poly[] = [], heads: Poly[] = [], m = d ? 7 : 14;
   for (let i = 0; i < m; i++) { const a = (i / m) * TAU; kerb.push(xf(rock(r, d ? 0.3 : 0.19, { detail: 0, cuts: 2, squash: [1.2, 0.8, 0.8] }), { p: [Math.sin(a) * 1.1, 0.1, Math.cos(a) * 1.1], r: [0, a, 0] })); }
-  for (let i = 0; i < (d ? 5 : 20); i++) { const a = r() * TAU, q = Math.sqrt(r()) * 0.9, h = 0.2 + r() * 0.3, x = Math.sin(a) * q, z = Math.cos(a) * q; green.push(xf(loft([{ y: 0, r: d ? 0.2 : 0.1 }, { y: h * 0.7, r: d ? 0.3 : 0.15 }, { y: h, r: 0.01 }], { n: 5 }), { p: [x, 0.12, z], r: [(r() - 0.5) * 0.4, 0, (r() - 0.5) * 0.4] })); if (r() < 0.6) heads.push(xf(rock(r, 0.055, { detail: 0, cuts: 0 }), { p: [x, 0.16 + h, z] })); }
+  if (!d) {
+    const spots = Array.from({ length: 22 }, (_, i): V3 => { const a = i * 2.39996, q = 0.92 * Math.sqrt((i + 0.6) / 22); return [Math.sin(a) * q, 0.1 + 0.1 * (1 - q), Math.cos(a) * q]; });
+    return [part(loft([{ y: -0.1, r: 1.12 }, { y: 0.12, r: 1.04 }, { y: 0.19, r: 0.6 }, { y: 0.21, r: 0.1 }], { n: 12 }), out[0]!.paint), part(join(...kerb), { ...stone(0.4), surf: 'stone' }), ...planted(r, spots, (['heather', 'wildflower', 'spire'] as const)[v % 3]!, 0.52, ['#35442a', '#4c6034', '#64753f'], ['#8d86a8', '#a9a08a', '#93433c'][v % 3]!)];
+  }
+  for (let i = 0; i < 5; i++) { const a = r() * TAU, q = Math.sqrt(r()) * 0.9, h = 0.2 + r() * 0.3, x = Math.sin(a) * q, z = Math.cos(a) * q; green.push(xf(loft([{ y: 0, r: 0.2 }, { y: h * 0.7, r: 0.3 }, { y: h, r: 0.01 }], { n: 5 }), { p: [x, 0.12, z], r: [(r() - 0.5) * 0.4, 0, (r() - 0.5) * 0.4] })); if (r() < 0.6) heads.push(xf(rock(r, 0.055, { detail: 0, cuts: 0 }), { p: [x, 0.16 + h, z] })); }
   const sway = (_x: number, y: number) => Math.max(0, y - 0.15) * 0.25;
   out.push(part(join(...kerb), { ...stone(0.4), surf: 'stone' }), part(join(...green), { c: (f) => (f.ny > 0.1 ? '#5a5f3e' : '#414c33'), v: 0.12, sway, surf: 'leaf' }));
   if (heads.length) out.push(part(join(...heads), { c: ['#8d86a8', '#a39a86', '#7e3b36'][v % 3]!, v: 0.08, sway, surf: 'none' }));
@@ -133,9 +138,8 @@ export function flowerBed(v: number, d: Detail): Prop {
 }
 
 export function hedge(v: number, d: Detail): Prop {
-  const r = mulberry32(v + 51), out: Poly[] = [], n = d ? 4 : 9;
-  for (let i = 0; i < n; i++) out.push(xf(rock(r, 0.52, { detail: d ? 0 : 1, cuts: 0, rough: 0.24, squash: [d ? 1.25 : 1.05, 0.96 + r() * 0.16, 0.88] }), { p: [-1.2 + (i * 2.4) / (n - 1), 0.5 + r() * 0.06, (r() - 0.5) * 0.08], r: [0, r() * 6, 0] }));
-  const prop: Prop = [part(join(...out), { c: (f) => (f.ny > 0.4 ? '#728249' : f.ny > -0.2 ? '#54683a' : '#38472a'), v: 0.14, top: 0.1, sway: (_x, y) => Math.max(0, y - 0.3) * 0.03, surf: 'leaf' })];
-  if (!d) prop.push(part(join(...Array.from({ length: 14 }, (_, i) => { const x = -1.5 + (i * 3) / 13, s = i % 2 ? 1 : -1; return tube([[x, 0.4, s * 0.3], [x + (r() - 0.5) * 0.3, 0.8 + r() * 0.4, s * (0.38 + r() * 0.06)]], [0.02, 0.004], 3); })), { c: '#3a2f27', surf: 'bark' }));
-  return prop;
+  const r = mulberry32(v + 51), out: Poly[] = [], n = 4;
+  if (!d) return hedgerow(r, 1.55, 1.02, 0.46, ['#36462a', '#536838', '#708148']);
+  for (let i = 0; i < n; i++) out.push(xf(rock(r, 0.52, { detail: 0, cuts: 0, rough: 0.24, squash: [1.25, 0.96 + r() * 0.16, 0.88] }), { p: [-1.2 + (i * 2.4) / (n - 1), 0.5 + r() * 0.06, (r() - 0.5) * 0.08], r: [0, r() * 6, 0] }));
+  return [part(join(...out), { c: (f) => (f.ny > 0.4 ? '#728249' : f.ny > -0.2 ? '#54683a' : '#38472a'), v: 0.14, top: 0.1, sway: (_x, y) => Math.max(0, y - 0.3) * 0.03, surf: 'leaf' })];
 }

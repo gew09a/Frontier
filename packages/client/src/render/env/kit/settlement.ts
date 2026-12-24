@@ -110,10 +110,11 @@ export function market(v: number, d: Detail): Prop {
   // Striped awning, higher at the back.
   const strips = d ? 1 : 6;
   for (let i = 0; i < strips; i++) { const w = 4 / strips, x = -2 + (i + 0.5) * w; out.push(part(xf(warp(block(w, 0.09, 2.9), (a, b, c) => [a, b - 0.09 * Math.cos(c * 1.2), c]), { p: [x, 2.75, 0.12], r: [0.24, 0, 0] }), { c: i % 2 ? PAL.cream : awn, v: 0.04, surf: 'cloth' })); }
-  out.push(part(xf(block(3.5, 0.95, 1.1, { y0: 0 }), { p: [0, 0, 0.35] }), plank));
-  if (d) return out;
+  if (d) { out.push(part(xf(block(3.5, 0.95, 1.1, { y0: 0 }), { p: [0, 0, 0.35] }), plank)); return out; }
+  // A counter of boards on a frame, a cloth over the end of it, and room underneath for what is not for sale.
+  out.push(part(join(...[-0.36, 0, 0.36].map((z, i) => xf(block(3.6, 0.07, 0.35, { bev: 0.018 }), { p: [(i - 1) * 0.03, 0.93 + (i % 2) * 0.006, 0.35 + z] })), ...[0.74, 0.5, 0.26].map((y, i) => xf(block(3.42, 0.21, 0.05, { bev: 0.014 }), { p: [0, y, 0.88], r: [0, 0, (i - 1) * 0.004] })), ...[-1, 1].flatMap((s) => [0.7, 0.4].map((y) => xf(block(0.05, 0.27, 1.0, { bev: 0.014 }), { p: [s * 1.7, y, 0.36] })))), plank), part(join(...[-1.66, 0, 1.66].flatMap((x) => [-0.12, 0.82].map((z) => xf(block(0.1, 0.9, 0.1, { y0: 0 }), { p: [x, 0, z] })))), timber), part(xf(block(3.3, 0.66, 0.04, { y0: 0, bev: 0 }), { p: [0, 0.16, 0.8] }), { c: '#17110d', surf: 'none' }));
   const r = mulberry32(v + 40), goods: Poly[] = [];
-  for (let i = 0; i < 9; i++) goods.push(xf(rock(r, 0.14, { detail: 0, cuts: 0 }), { p: [-1.4 + (i % 5) * 0.3, 1.08 + (i > 4 ? 0.16 : 0), 0.4 + r() * 0.3] }));
+  for (let i = 0; i < 9; i++) goods.push(xf(rock(r, 0.14, { detail: 1, cuts: 0, rough: 0.05 }), { p: [-1.4 + (i % 5) * 0.3, 1.08 + (i > 4 ? 0.16 : 0), 0.4 + r() * 0.3] }));
   out.push(part(join(...goods), { c: v === 0 ? '#d9723c' : v === 1 ? '#633135' : '#595e3c', v: 0.12 }), part(join(xf(block(0.6, 0.5, 0.5, { bev: 0.04 }), { p: [0.8, 1.2, 0.35] }), xf(loft([{ y: 0, r: 0.22 }, { y: 0.4, r: 0.26 }], { n: 7 }), { p: [1.4, 0.95, 0.4] })), { c: PAL.creamShade, v: 0.08 }));
   return out;
 }
