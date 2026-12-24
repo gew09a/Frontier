@@ -62,13 +62,13 @@ const PLAIN_MOODS: Readonly<Record<RegionId | 'sea', Mood>> = {
 /** What the present look changes in it: every country leans further towards the colour that leads in it, and keeps all of its own. */
 const BOLD_MOODS: Readonly<Partial<Record<RegionId, Partial<Mood>>>> = {
   hollowdown: { keep: 0.86, tint: '#fbf5e6', sunI: 4.0 },
-  sallowfen: { keep: 0.84, tint: '#f4f1d2', haze: '#c4c596', mid: '#aebc9a', sun: '#ffe698', sunI: 3.8 },
+  sallowfen: { keep: 0.8, tint: '#f4f1da', haze: '#c4c79e', mid: '#aebc9a', sun: '#ffe698', sunI: 3.8 },
   elderwood: { keep: 0.88, tint: '#eaf4e2', haze: '#a0c292', mid: '#9cc6a8', sky: '#b0d8ae' },
   skerrow: { keep: 0.82, tint: '#e4eef2', haze: '#b6cad3', high: '#4c7ea5', soil: '#788270' },
   dawnreach: { keep: 0.88, tint: '#fcf4e0', haze: '#dadac2', sun: '#ffdf9e', sunI: 4.3 },
   highmarch: { keep: 0.86, tint: '#ecf4f7', high: '#2f72b8', haze: '#bcd3e4' },
-  amberveldt: { keep: 0.88, tint: '#fceed2', haze: '#e4cd9a', mid: '#bccabe', sun: '#ffd894', sunI: 3.8 },
-  jadewater: { keep: 0.9, tint: '#e2f4e8', haze: '#a6cfba', mid: '#88c4bf', high: '#3490a8', sky: '#a6dac2' },
+  amberveldt: { keep: 0.8, tint: '#f6efdf', haze: '#dfcfa8', mid: '#b6c9c6', sun: '#ffe0aa', sunI: 3.8 },
+  jadewater: { keep: 0.8, tint: '#eef2e8', haze: '#aecfc0', mid: '#8ec2c0', high: '#3a90a8', sky: '#b4d6cc', soil: '#7c8a58' },
   sunscar: { keep: 0.88, tint: '#fcecd6', haze: '#f0d3a2', high: '#3f90cc', sunI: 3.8 },
   frostmere: { keep: 0.84, tint: '#e6eff8', haze: '#bacee0', mid: '#94b6d2', sunI: 3.1 },
   gloamwood: { keep: 0.92, tint: '#d2ddf8', haze: '#3c4e78', high: '#1a2446' },
