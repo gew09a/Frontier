@@ -69,7 +69,7 @@ export function calls(zone: Zone, id: string, text: string): void { const e = pe
 export const says = (zone: Zone, e: Entity, text: string): void => emitAt(zone, { e: 'say', id: e.id, text }, e.move.x, e.move.z);
 /** Somebody for the occasion, or something that floats: drawn with this body, and nobody one could hit. */
 export function extra(zone: Zone, run: Run, body: string, name: string, x: number, z: number, yaw: number, part: string): NpcEntity {
-  const e = createNpc(zone.nextId(), 'person', name, null, x, z, yaw, zone.collision, { body });
+  const e = createNpc(zone.nextId(), 'thing', name, null, x, z, yaw, zone.collision, { body });
   addEntity(zone, e); run.cast.add(e.id); run.part.set(e.id, part);
   return e;
 }

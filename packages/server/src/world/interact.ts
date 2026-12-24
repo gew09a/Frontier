@@ -165,7 +165,8 @@ function metaFor(zone: Zone, p: PlayerEntity, e: NpcEntity): Meta {
     case 'siege_engine': return questForEngine(p, e) ? intern('burn', WORLD_ABILITIES.use_engine.castMs) : intern(null);
     case 'merchant': case 'villager': return TALK;
     case 'waystone': return e.to ? intern('travel', 0, null, { prompt: e.to.prompt }) : e.way !== null ? WAYSTONE : NOTHING;
-    case 'person': { const d = e.person!; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(zone, p, d).join(), ...(d.board ? { prompt: 'Read what is posted' } : {}) }); }
+    // Somebody for the occasion, whom nobody has written anything for: one can look at them.
+    case 'person': { const d = e.person; if (!d) return NOTHING; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(zone, p, d).join(), ...(d.board ? { prompt: 'Read what is posted' } : {}) }); }
     case 'thing': return canWorkOn(p, e) ? intern('work', e.thing!.ms, null, { prompt: e.thing!.verb }) : NOTHING;
     case 'find': return findMeta(zone, p, e);
     case 'fixture': return zone.dungeon?.meta(p, e) ?? NOTHING;

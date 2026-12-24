@@ -1,6 +1,9 @@
-import { AREAS, BRIARVALE, type ServerMsg } from '@frontier/shared';
+import { AREAS, BRIARVALE, SANDBOX, type ServerMsg } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
+import { createBot } from '../../../tests/bots/client.ts';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
+import { PIECE_NAMES } from '../src/world/vale/pieces.ts';
+import { bootServer } from './helpers.ts';
 import { die } from '../src/sim/combat/death.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { castOf, extrasOf, runningPieces, tryPiece } from '../src/world/vale/pieces.ts';
@@ -132,4 +135,21 @@ describe('lanterns on the lake', () => {
     expect(scenes(s).at(-1)).toMatchObject({ end: 'good' });
     expect([...a.zone.npcs.values()].some((e) => e.name === 'Tam')).toBe(false);
   });
+});
+
+describe('over a real connection', () => {
+  // The simulation alone does not show it: what comes along has to be told to somebody, too.
+  it.each(PIECE_NAMES)('%s is seen by whoever is there, and throws nobody out', async (name) => {
+    const s = await bootServer({ zones: [SANDBOX, BRIARVALE], startZone: 'briarvale', devCommands: true });
+    try {
+      const b = await createBot({ url: s.url, joinTimeoutMs: 30_000 });
+      const before = new Set(b.entities.keys());
+      b.send({ t: 'dev', cmd: { k: 'god', on: true } });
+      b.send({ t: 'dev', cmd: { k: 'event', name } });
+      const body = { stampede: 'boar', count: 'host_levy', lanterns: 'lake_lantern' }[name]!, come = (): number => [...b.entities.values()].filter((e) => !before.has(e.id) && e.d === body).length;
+      await b.waitFor(`somebody of the ${name}`, () => come() >= 3, 25_000);
+      expect(b.closed).toBeNull();
+      await b.close();
+    } finally { await s.close(); }
+  }, 60_000);
 });
