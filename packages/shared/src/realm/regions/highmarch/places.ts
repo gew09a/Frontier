@@ -126,7 +126,8 @@ export const WILD: RegionDraft['wild'] = {
     { who: ['hill_ram'], share: 4, levels: [20, 24] }, { who: ['scree_wolf', 'scree_wolf'], share: 3 }, { who: ['roof_crow'], share: 2, levels: [21, 25] }, { who: ['royal_stag'], share: 3, levels: [21, 26] }, { who: ['shaggy_bull'], share: 2, levels: [21, 26] },
     { who: ['hill_bear'], share: 2, levels: [22, 26], want: 'wood' }, { who: ['crag_harpy'], share: 1, levels: [22, 26], want: 'high' }, { who: ['tolm_raider', 'tolm_raider'], share: 1, levels: [20, 23] }, { who: ['varrick_raider', 'varrick_raider'], share: 1, levels: [21, 24] },
   ],
-  every: 60,
+  every: 60, calm: 15,
+  landmarks: ['broch', 'beacon', 'broch', 'chapel_ruin', 'beacon', 'broch', 'beacon', 'broch'],
   grounds: ['wall_run*7', 'sheepfold*4', 'clan_camp*4', 'cairns*5', 'burnt_farm*3', 'broch*3', 'tor*5', 'battle*3', 'burnt_hamlet*2', 'diggings*2', 'toll*2', 'posts', 'convoy', 'beacon*2'],
 };
 

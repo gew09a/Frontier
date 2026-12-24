@@ -128,7 +128,8 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
 /** Only where one can also walk to: the ash pieces and along the roads. The pieces in the north-east belong to whoever has wings. */
 export const WILD: RegionDraft['wild'] = {
   packs: [{ who: ['ledge_goat'], share: 3, want: 'ashland', levels: [47, 49] }, { who: ['line_vulture', 'line_vulture'], share: 2, want: 'ashland' }, { who: ['lamp_moth'], share: 2, want: 'ashland', levels: [48, 50] }, { who: ['glass_beetle'], share: 2, want: 'road', levels: [48, 50] }, { who: ['ledge_goat'], share: 2, want: 'road', levels: [47, 49] }],
-  every: 54,
+  every: 54, calm: 10,
+  landmarks: ['chapel_ruin', 'broch', 'beacon', 'chapel_ruin', 'broch', 'beacon'],
   grounds: ['tor*6', 'burnt_hamlet*4', 'burnt_farm*4', 'wall_run*5', 'battle*4', 'chapel_ruin*2', 'fields*2', 'diggings*2', 'wreck_line*2', 'dead_wood*3', 'cairns*3', 'travellers*2', 'toll'],
 };
 

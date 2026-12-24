@@ -10,7 +10,7 @@ import { COUNT } from './pieces/count.ts';
 import { LANTERNS } from './pieces/lanterns.ts';
 import { SERVICE } from './pieces/service.ts';
 import { STAMPEDE } from './pieces/stampede.ts';
-import { CLIMB, OFF_DUTY } from './pieces/thornkeep.ts';
+import { CLIMB, OFF_DUTY } from './pieces/thornkeep.ts';REALM_PIECES } from '../realm/pieces/index.ts';
 
 /**
  * Set pieces: things that happen in the vale, out in the open, to everybody who is there. Nobody accepts
@@ -56,8 +56,10 @@ export interface Run {
 /** Pieces go on with every so many ticks. */
 const PIECE_TICKS = 2;
 const PIECES: readonly Piece[] = [STAMPEDE, COUNT, LANTERNS, SERVICE, CLIMB, OFF_DUTY];
+/** The vale has its own, and so has the big land (realm/pieces). */
+const piecesOf = (zone: Zone): readonly Piece[] => (zone.vale ? PIECES : zone.realm ? REALM_PIECES : []);
 /** For whoever wants to see one now: `/event stampede`. */
-export const pieceNamed = (name: string): Piece | undefined => PIECES.find((p) => p.id === `piece:${name}`);
+export const pieceNamed = (name: string, zone?: Zone): Piece | undefined => (zone ? piecesOf(zone) : PIECES).find((p) => p.id === `piece:${name}`);
 export const PIECE_NAMES: readonly string[] = PIECES.map((p) => p.id.slice(6));
 /** Between any two: one wants to breathe. And whoever has seen it gets this share of what it pays. */
 const REST_MS = 90_000, AGAIN = 0.35;
@@ -105,7 +107,7 @@ export const castOf = (zone: Zone, run: Run): EnemyEntity[] => [...run.cast].map
 export function runPieces(zone: Zone): void {
   if (zone.tick % PIECE_TICKS !== 0) return;
   const s = stageOf(zone);
-  if (zone.tick % 20 === 0) for (const piece of PIECES) {
+  if (zone.tick % 20 === 0 && zone.players.size > 0) for (const piece of piecesOf(zone)) {
     if (s.runs.some((r) => r.piece === piece)) continue;
     const by = [...zone.players.values()].filter((p) => here(piece, p, piece.r * 0.85) && piece.meant(p)), fresh = by.some((p) => !knows(s, p, piece.id));
     if (by.length > 0 && (fresh ? piece.atOnce || zone.now >= s.quietUntil : zone.now >= (s.last.get(piece.id) ?? 0) + piece.everyMs)) startPiece(zone, piece);
@@ -157,10 +159,10 @@ function pay(zone: Zone, s: Stage, run: Run, p: PlayerEntity, how: 'good' | 'bad
 
 /** Dev: this one now, whoever it is meant for, and as if they had never seen it. */
 export function tryPiece(zone: Zone, p: PlayerEntity, name?: string): string {
-  const all = `Events: ${PIECE_NAMES.join(', ')}. Say /event ${PIECE_NAMES[0]}`;
+  const names = piecesOf(zone).map((q) => q.id.slice(6)), all = `Events here: ${names.join(', ')}. Say /event ${names[0]}`;
+  if (names.length === 0) return 'There are no events here.';
   if (!name) return all;
-  if (!zone.vale) return 'The events are all in Briarvale.';
-  const piece = pieceNamed(name);
+  const piece = pieceNamed(name, zone);
   if (!piece) return `There is no event "${name}". ${all}`;
   const s = stageOf(zone);
   if (Math.hypot(p.move.x - (piece.stand ?? piece.at).x, p.move.z - (piece.stand ?? piece.at).z) > 30) { const at = piece.stand ?? { x: piece.at.x, z: piece.at.z + 3 }; teleportPlayer(zone, p, at.x, at.z); }
