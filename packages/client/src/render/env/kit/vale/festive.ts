@@ -2,6 +2,7 @@ import { mulberry32 } from '@frontier/shared';
 import { block, cloth, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { iron, plank, stone, timber, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
+import { creeper, planted } from '../greens.ts';
 import { part, type Prop } from '../prop.ts';
 
 /** What people hang up, put out and grow against a wall when they mean to stay: lines across a street, lanterns in a tree, a sign. */
@@ -68,13 +69,16 @@ export function shopSign(v: number, d: Detail): Prop {
 /** Up a wall and round a window: grows flat, faces +z. */
 export function ivy(v: number, d: Detail): Prop {
   const r = mulberry32(v * 7 + 90), out: Poly[] = [];
-  for (let i = 0; i < (d ? 16 : 64); i++) { const t = r() ** 0.8, y = t * 4.6, w = 1.25 - t * 0.6 + 0.5 * Math.sin(t * 5 + v * 2); out.push(xf(rock(r, (d ? 0.42 : 0.22) + r() * 0.16, { detail: 0, cuts: 0, rough: 0.3, squash: [1.1, 1, 0.34] }), { p: [(r() - 0.5) * 2 * w + Math.sin(t * 4 + v) * 0.45, y, 0.03 + r() * 0.05], r: [0, 0, r() * 3] })); }
+  if (!d) return creeper(r, 112, (t) => [Math.sin(t * 4 + v) * 0.45, t * 4.7, 1.25 - t * 0.6 + 0.5 * Math.sin(t * 5 + v * 2)], ['#3d5230', '#52693a', '#6d7f45']);
+  for (let i = 0; i < 16; i++) { const t = r() ** 0.8, y = t * 4.6, w = 1.25 - t * 0.6 + 0.5 * Math.sin(t * 5 + v * 2); out.push(xf(rock(r, 0.42 + r() * 0.16, { detail: 0, cuts: 0, rough: 0.3, squash: [1.1, 1, 0.34] }), { p: [(r() - 0.5) * 2 * w + Math.sin(t * 4 + v) * 0.45, y, 0.03 + r() * 0.05], r: [0, 0, r() * 3] })); }
   return [part(join(...out), { c: (f) => (f.ny > 0.25 ? '#6d8246' : f.g % 6 === 2 ? '#8a7a3c' : '#4d6338'), v: 0.12, surf: 'leaf' })];
 }
 /** A tub with something in it that has been watered. */
 export function planter(v: number, d: Detail): Prop {
-  const r = mulberry32(v + 17), out: Prop = [part(loft([{ y: 0, r: 0.3 }, { y: 0.42, r: 0.38 }, { y: 0.42, r: 0.33 }, { y: 0.36, r: 0.32 }], { n: 10 }), plank), part(join(...Array.from({ length: d ? 3 : 9 }, (_, i) => xf(rock(r, 0.17 + r() * 0.1, { detail: d ? 0 : 1, cuts: 0, rough: 0.25 }), { p: [Math.sin(i * 2.4) * 0.2, 0.5 + (i % 3) * 0.11, Math.cos(i * 2.4) * 0.2] }))), { c: (f) => (f.ny > 0.2 ? '#6f8a46' : '#4d6636'), v: 0.12, surf: 'leaf' })];
-  if (!d) out.push(part(join(...Array.from({ length: 11 }, (_, i) => xf(rock(r, 0.065, { detail: 0, cuts: 0 }), { p: [Math.sin(i * 2.1) * (0.12 + r() * 0.24), 0.62 + r() * 0.24, Math.cos(i * 2.1) * (0.12 + r() * 0.24)] }))), { c: ['#d8696a', '#e0b85a', '#c9b7e0'][v]!, v: 0.1, glow: 0.12, surf: 'none' }));
+  const r = mulberry32(v + 17), out: Prop = [part(loft([{ y: 0, r: 0.3 }, { y: 0.42, r: 0.38 }, { y: 0.42, r: 0.33 }, { y: 0.36, r: 0.32 }], { n: 10 }), plank)];
+  if (d) return [...out, part(join(...Array.from({ length: 3 }, (_, i) => xf(rock(r, 0.17 + r() * 0.1, { detail: 0, cuts: 0, rough: 0.25 }), { p: [Math.sin(i * 2.4) * 0.2, 0.5 + (i % 3) * 0.11, Math.cos(i * 2.4) * 0.2] }))), { c: (f) => (f.ny > 0.2 ? '#6f8a46' : '#4d6636'), v: 0.12, surf: 'leaf' })];
+  const spots = Array.from({ length: 11 }, (_, i): V3 => { const a = i * 2.39996, q = 0.27 * Math.sqrt((i + 0.5) / 11); return [Math.sin(a) * q, 0.36, Math.cos(a) * q]; });
+  out.push(...planted(r, spots, (['wildflower', 'blossom', 'bells'] as const)[v % 3]!, 0.52, ['#3f5530', '#54703a', '#6f8a46'], ['#d8696a', '#e0b85a', '#c9b7e0'][v % 3]!));
   return out;
 }
 /** A table in front of an inn, two benches, and what the last ones left on it. Stays inside 1.1 by 0.85. */

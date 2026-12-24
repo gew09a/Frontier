@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { SUN_DIR } from '../../render/env/lights.ts';
+import { CARD_LAYER } from '../../render/materials/surfaces.ts';
 import type { FrontierCharacter } from '../../render/characters/index.ts';
 
 /**
@@ -10,7 +11,9 @@ import type { FrontierCharacter } from '../../render/characters/index.ts';
 export interface Picture { w: number; h: number; rgb: Float32Array; z: Float32Array }
 export const picture = (w: number, h: number): Picture => ({ w, h, rgb: new Float32Array(w * h * 3), z: new Float32Array(w * h).fill(Infinity) });
 
-export interface Posed { pos: Float32Array; nor: Float32Array; smo: Float32Array; col: Float32Array; fx: Float32Array; idx: ArrayLike<number>; state: Float32Array }
+export interface Posed { pos: Float32Array; nor: Float32Array; smo: Float32Array; col: Float32Array; fx: Float32Array; idx: ArrayLike<number>; state: Float32Array; /** Foliage: u, v and picture per corner, and whether it is a card at all. */ card?: { uv: Float32Array; is: Uint8Array } }
+/** Cover and brightness of the foliage pictures, 128 pixels wide, one below the other: ink.mjs reads them from the file named in CARDS. Without it cards are left out. */
+const sheet = (): Uint8Array | undefined => (globalThis as { __cards?: Uint8Array }).__cards;
 
 /** Skins the body on the CPU, in world space. */
 export function posed(v: FrontierCharacter): Posed {
@@ -18,8 +21,9 @@ export function posed(v: FrontierCharacter): Posed {
   let mesh: THREE.SkinnedMesh | null = null;
   v.object.traverse((o) => { if (!mesh && o instanceof THREE.SkinnedMesh) mesh = o; });
   const m = mesh! as THREE.SkinnedMesh, g = m.geometry, B = m.skeleton.boneMatrices as Float32Array, W = m.parent!.matrixWorld.elements;
-  const p = g.getAttribute('position').array as Float32Array, n = g.getAttribute('normal').array as Float32Array, s = g.getAttribute('aSmooth').array as Float32Array;
-  const si = g.getAttribute('skinIndex').array, sw = g.getAttribute('skinWeight').array, N = p.length / 3;
+  // What people wear is packed small; here everything is a plain number again.
+  const open = (name: string, k: number): Float32Array => { const a = g.getAttribute(name) as THREE.BufferAttribute; if (a.array instanceof Float32Array && a.itemSize === k) return a.array; const o = new Float32Array(a.count * k); for (let i = 0; i < a.count; i++) for (let e = 0; e < k; e++) o[i * k + e] = a.getComponent(i, e); return o; };
+  const p = open('position', 3), n = open('normal', 3), s = open('aSmooth', 3), si = open('skinIndex', 4), sw = open('skinWeight', 4), N = p.length / 3;
   const pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), smo = new Float32Array(N * 3), k = new Float32Array(12);
   for (let i = 0; i < N; i++) {
     k.fill(0);
@@ -33,7 +37,7 @@ export function posed(v: FrontierCharacter): Posed {
     };
     put(p, pos, 1); put(n, nor, 0); put(s, smo, 0);
   }
-  return { pos, nor, smo, col: g.getAttribute('color').array as Float32Array, fx: g.getAttribute('aFx').array as Float32Array, idx: g.index!.array, state: B.slice(0, 16) };
+  return { pos, nor, smo, col: open('color', 3), fx: open('aFx', 4), idx: g.index!.array, state: B.slice(0, 16) };
 }
 
 const lin = (hex: string): [number, number, number] => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
@@ -70,7 +74,17 @@ function fill(q: readonly number[], w: number, h: number, put: (px: number, a: n
   }
 }
 
-export interface View { cam: THREE.Vector3; at: THREE.Vector3; fov: number; /** Flat dark figure on a pale ground. */ sil?: boolean; /** Picture height the ink is measured against: 1 = this picture is the whole screen. */ part?: number }
+/** A model of the kit as it stands, for the same eye. */
+export function standing(g: THREE.BufferGeometry, lie?: { gx: number; gz: number }): Posed {
+  const of = (n: string): Float32Array => g.getAttribute(n).array as Float32Array, pos = of('position'), nor = of('normal'), f3 = of('aFx'), n = pos.length / 3, fx = new Float32Array(n * 4), state = new Float32Array(16);
+  for (let i = 0; i < n; i++) { fx[i * 4] = f3[i * 3]!; fx[i * 4 + 2] = 1; }
+  state[13] = 1;
+  if (lie) for (let i = 0; i < n; i++) { const k = Math.min(1, f3[i * 3 + 2]!), rise = (pos[i * 3]! * lie.gx + pos[i * 3 + 2]! * lie.gz) * k; pos[i * 3 + 1]! += rise; nor[i * 3]! -= lie.gx * k * nor[i * 3 + 1]!; nor[i * 3 + 2]! -= lie.gz * k * nor[i * 3 + 1]!; }
+  const what = g.getAttribute('aTexN').array, is = new Uint8Array(n); for (let i = 0; i < n; i++) is[i] = what[i * 4 + 3]! >= CARD_LAYER ? 1 : 0;
+  return { card: { uv: of('aTex'), is }, pos, nor, smo: nor, col: of('color'), fx, idx: g.index!.array, state };
+}
+
+export interface View { cam: THREE.Vector3; at: THREE.Vector3; fov: number; /** Things, not people: light rolls round them, and there is no ink. */ soft?: boolean; /** How the ground rises towards +x and +z. */ lie?: { gx: number; gz: number }; /** Flat dark figure on a pale ground. */ sil?: boolean; /** Picture height the ink is measured against: 1 = this picture is the whole screen. */ part?: number }
 
 export function draw(pic: Picture, list: readonly Posed[], view: View): void {
   const { w, h, rgb, z: zb } = pic, cam = new THREE.PerspectiveCamera(view.fov, w / h, 0.1, 500);
@@ -87,8 +101,9 @@ export function draw(pic: Picture, list: readonly Posed[], view: View): void {
     let c = bg;
     if (!view.sil) {
       dir.set((((x + 0.5) / w) * 2 - 1) * asp / f, (1 - ((y + 0.5) / h) * 2) / f, -1).transformDirection(cam.matrixWorld);
-      if (dir.y < -1e-3) {
-        const t = -cam.position.y / dir.y, gx = cam.position.x + dir.x * t, gz = cam.position.z + dir.z * t, s = step(0.3, 0.62, lit(sh, gx, 0, gz)), up = SUN_DIR.y, r = (0.6 + 0.34 + 0.1 * up) * (0.15 + 0.85 * s);
+      const gx0 = view.lie?.gx ?? 0, gz0 = view.lie?.gz ?? 0, down = dir.y - gx0 * dir.x - gz0 * dir.z;
+      if (down < -1e-3) {
+        const t = -(cam.position.y - gx0 * cam.position.x - gz0 * cam.position.z) / down, gx = cam.position.x + dir.x * t, gz = cam.position.z + dir.z * t, s = step(0.3, 0.62, lit(sh, gx, gx0 * gx + gz0 * gz, gz)), up = SUN_DIR.y, r = (0.6 + 0.34 + 0.1 * up) * (0.15 + 0.85 * s);
         c = [0, 1, 2].map((k) => ground[k]! * (r * SUN[k]! + SKY[k]!)) as [number, number, number];
         zb[y * w + x] = t * -(V[2]! * dir.x + V[6]! * dir.y + V[10]! * dir.z);
       }
@@ -109,26 +124,28 @@ export function draw(pic: Picture, list: readonly Posed[], view: View): void {
     }
     const q = [0, 0, 0, 0, 0, 0, 0, 0, 0];
     const each = (sx: Float32Array, sy: Float32Array, sz: Float32Array, front: boolean, paint: (px: number, i: number, j: number, k: number, a: number, b: number, c: number, z: number) => void) => {
+      const leaf = sheet();
       for (let t = 0; t < m.idx.length; t += 3) {
         const i = m.idx[t]!, j = m.idx[t + 1]!, k = m.idx[t + 2]!;
         if (sz[i]! < 0.1 || sz[j]! < 0.1 || sz[k]! < 0.1) continue;
         q[0] = sx[i]!; q[1] = sy[i]!; q[3] = sx[j]!; q[4] = sy[j]!; q[6] = sx[k]!; q[7] = sy[k]!;
         const area = (q[3]! - q[0]!) * (q[7]! - q[1]!) - (q[4]! - q[1]!) * (q[6]! - q[0]!);
         if (front ? area >= 0 : area <= 0) continue;
+        const card = m.card?.is[i] === 1; if (card && !leaf) continue;
         const iz = 1 / sz[i]!, jz = 1 / sz[j]!, kz = 1 / sz[k]!;
-        fill(q, w, h, (px, a, b, c) => { const zi = a * iz + b * jz + c * kz, z = 1 / zi; if (z < zb[px]!) { zb[px] = z; paint(px, i, j, k, (a * iz) * z, (b * jz) * z, (c * kz) * z, z); } });
+        fill(q, w, h, (px, a, b, c) => { const zi = a * iz + b * jz + c * kz, z = 1 / zi; if (z < zb[px]!) { if (card) { const u = m.card!.uv, A = a * iz * z, B = b * jz * z, C = c * kz * z, x = Math.min(127, Math.max(0, Math.floor((u[i * 3]! * A + u[j * 3]! * B + u[k * 3]! * C) * 128))), y = Math.min(127, Math.max(0, Math.floor((u[i * 3 + 1]! * A + u[j * 3 + 1]! * B + u[k * 3 + 1]! * C) * 128))); if (leaf![((u[i * 3 + 2]! * 128 + y) * 128 + x) * 2]! < 110) return; } zb[px] = z; paint(px, i, j, k, (a * iz) * z, (b * jz) * z, (c * kz) * z, z); } });
       }
     };
     each(X, Y, Z, true, (px, i, j, k, a, b, c) => {
       const o = px * 3;
       if (view.sil) { rgb[o] = 0.007; rgb[o + 1] = 0.006; rgb[o + 2] = 0.011; return; }
-      const nx = m.nor[i * 3]!, ny = m.nor[i * 3 + 1]!, nz = m.nor[i * 3 + 2]!;
       const mix = (s: Float32Array, n: number, e: number) => a * s[i * n + e]! + b * s[j * n + e]! + c * s[k * n + e]!;
+      let nx = mix(m.nor, 3, 0), ny = mix(m.nor, 3, 1), nz = mix(m.nor, 3, 2); const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
       const wx = mix(m.pos, 3, 0), wy = mix(m.pos, 3, 1), wz = mix(m.pos, 3, 2);
       let ex = cam.position.x - wx, ey = cam.position.y - wy, ez = cam.position.z - wz; const el = Math.hypot(ex, ey, ez); ex /= el; ey /= el; ez /= el;
       const cast = m.fx[i * 4 + 1]!, col = [0, 1, 2].map((e) => { const p = mix(m.col, 3, e); return p + (st[e]! - p) * cast; });
-      const t = nx * SUN_DIR.x + ny * SUN_DIR.y + nz * SUN_DIR.z, ramp = Math.max(0, step(-0.06, 0.02, t) * 0.6 + step(0.48, 0.56, t) * 0.34 + 0.1 * Math.max(-0.4, Math.min(1, t)));
-      const s = 1 - step(0.1, 0.4, t) * (1 - step(0.3, 0.62, lit(sh, wx, wy, wz))) * 0.85, hemi = ny * 0.5 + 0.5;
+      const t = nx * SUN_DIR.x + ny * SUN_DIR.y + nz * SUN_DIR.z, ramp = view.soft ? Math.max(t, 0) * 0.45 + step(-0.18, 0.95, t) * 0.55 : Math.max(0, step(-0.06, 0.02, t) * 0.6 + step(0.48, 0.56, t) * 0.34 + 0.1 * Math.max(-0.4, Math.min(1, t)));
+      const s = 1 - step(0.1, 0.4, t) * (1 - (view.soft ? lit(sh, wx, wy, wz) : step(0.3, 0.62, lit(sh, wx, wy, wz)))) * 0.85, hemi = ny * 0.5 + 0.5;
       const glow = clamp(Math.max(m.fx[i * 4]! * st[13]!, cast * st[3]!)), face = Math.max(0, nx * ex + ny * ey + nz * ez);
       let sx = mix(m.smo, 3, 0), sy = mix(m.smo, 3, 1), sz2 = mix(m.smo, 3, 2); const sl = Math.hypot(sx, sy, sz2) || 1; sx /= sl; sy /= sl; sz2 /= sl;
       const rimF = step(0.63, 0.69, 1 - Math.abs(sx * ex + sy * ey + sz2 * ez)) * (0.55 + 0.45 * sy) * (1 - glow) * st[7]!;
@@ -139,6 +156,6 @@ export function draw(pic: Picture, list: readonly Posed[], view: View): void {
         rgb[o + e] = v;
       }
     });
-    if (!view.sil) each(IX, IY, IZ, false, (px, i) => { const o = px * 3; rgb[o] = 0.018 + m.col[i * 3]! * 0.1; rgb[o + 1] = 0.012 + m.col[i * 3 + 1]! * 0.1; rgb[o + 2] = 0.028 + m.col[i * 3 + 2]! * 0.1; });
+    if (!view.sil && !view.soft) each(IX, IY, IZ, false, (px, i) => { const o = px * 3; rgb[o] = 0.018 + m.col[i * 3]! * 0.1; rgb[o + 1] = 0.012 + m.col[i * 3 + 1]! * 0.1; rgb[o + 2] = 0.028 + m.col[i * 3 + 2]! * 0.1; });
   }
 }

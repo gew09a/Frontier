@@ -195,6 +195,7 @@ attribute vec3 aTex;
 attribute vec4 aTexN;
 varying vec3 vTex;
 varying vec4 vTexN;
+varying float vEarth;
 ${PAINTED ? 'attribute vec4 aEdge;\nvarying vec4 vEdge;' : ''}
 #endif
 varying float vGlow;
@@ -221,6 +222,21 @@ void spin( inout vec3 p, float hub ) {
   else { p.y -= hub; p.xy = mat2( c, s, -s, c ) * p.xy; p.y += hub; }
 }
 `;
+
+/**
+ * On a slope the foot of a thing follows the ground and its body stays upright. By how much the ground rises comes with every
+ * instance of a batch, in two places of its matrix that hold nothing else (QuickBatch.setMatrixAt); how much of a model goes
+ * along is written into the model (`aFx.z`, Paint.foot). The shadow does the same, or it would lie beside its tree.
+ */
+const SLOPE = /* glsl */`#include <batching_vertex>
+#ifdef USE_BATCHING
+vec2 rise = vec2( batchingMatrix[0].w, batchingMatrix[2].w );
+batchingMatrix[0].w = batchingMatrix[2].w = 0.0;
+rise = vec2( dot( rise, batchingMatrix[0].xz ), dot( rise, batchingMatrix[2].xz ) ) / max( abs( batchingMatrix[1].y ), 0.001 ) * min( aFx.z, 1.0 );
+#else
+const vec2 rise = vec2( 0.0 );
+#endif`;
+const SLOPE_NORMAL = 'objectNormal.xz -= rise * objectNormal.y;', SLOPE_BODY = 'transformed.y += dot( rise, transformed.xz );';
 
 /** Sway in world space so a field of tufts bends the same way whatever yaw each instance has. */
 const SWAY_BODY = /* glsl */`
@@ -388,6 +404,10 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
   ${PAINTED ? 'if ( l == SURF_LEAF || l == SURF_MOSS ) grown = 1.0;' : ''}
   sPos = vTex;
   Surf f = surfRound( l, vTex, vTexN.xyz, 1.0 );
+  // Earth thrown up round a foot ends in clods, not in a line: the thinner it lies, the fewer of them are left.
+  #ifdef EARTHY
+  if ( vEarth > 0.0 && f.h * 0.85 + 0.1 > vEarth * 1.7 ) discard;
+  #endif
   diffuseColor.rgb *= f.tint * f.open;
   sSlope = f.slope; sGloss = SURF_GLOSS[ l ] * ( 0.35 + 0.65 * f.h );
 #ifdef PAINTED
@@ -398,6 +418,10 @@ if ( vTexN.w > 0.5 && dot( vTexN.xyz, vTexN.xyz ) > 100.0 ) {
     float t = 1.0 - clamp( e / wide, 0.0, 1.0 ), worn = smoothstep( 0.30, 0.78, t + ( f.h - 0.5 ) * 0.5 ) * seen * min( SURF_RIM[ l ] * uPaint.y, 1.0 );
     diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.50, 1.46, 1.38 ) + vec3( 0.010, 0.009, 0.007 ), worn );
     sFall = vec2( dFdx( e ), dFdy( e ) ) * t * seen * 0.85 * min( 1.0, SURF_RIM[ l ] * 2.2 );
+  } else {
+    // An edge that is broken in the model is round already and wants only the light: it lies where the face turns away within a few centimetres.
+    float px = max( length( fwidth( vTex ) ), 1e-5 ), turns = length( fwidth( normalize( vTexN.xyz ) ) ) / px, worn = smoothstep( 13.0, 34.0, turns + ( f.h - 0.5 ) * 14.0 ) * clamp( 0.030 / px - 0.35, 0.0, 1.0 ) * min( SURF_RIM[ l ] * uPaint.y, 1.0 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.42, 1.39, 1.32 ) + vec3( 0.010, 0.009, 0.007 ), worn );
   }
 #endif
   if ( l == SURF_LAVA ) {
@@ -457,15 +481,16 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uPall = worldUniforms.uPall;
     s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
     Object.assign(s.uniforms, surfaceUniforms); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
-    const defines = `${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}`;
+    const defines = `${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.seeThrough ? '#define EARTHY\n' : ''}`;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nspin( objectNormal, 0.0 );')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN;\n${PAINTED ? 'vEdge = aEdge * 0.001;' : ''}\n#endif\n${SWAY_BODY}`)
+      .replace('#include <batching_vertex>', SLOPE)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nspin( objectNormal, 0.0 );\n${SLOPE_NORMAL}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN; vEarth = aFx.z - 1.0;\n${PAINTED ? 'vEdge = aEdge * 0.001;' : ''}\n#endif\n${SLOPE_BODY}\n${SWAY_BODY}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\n${PAINTED ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)
@@ -516,7 +541,8 @@ export function structureDepthMaterial(): THREE.MeshDepthMaterial {
     s.uniforms.uCards = surfaceUniforms.uCards;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `attribute vec3 aFx;\nattribute vec3 aTex;\nattribute vec4 aTexN;\nvarying vec4 vCard;\nuniform float uTime;\nuniform vec3 uWind;\n${SPIN_FN}\nvoid main() {\nvCard = vec4( aTex, aTexN.w );`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${SWAY_BODY}`);
+      .replace('#include <batching_vertex>', SLOPE)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${SLOPE_BODY}\n${SWAY_BODY}`);
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vCard;\nuniform sampler2DArray uCards;\nvoid main() {\nif ( vCard.w > ${(CARD_LAYER - 0.5).toFixed(1)} && texture( uCards, vCard.xyz ).g < 0.42 ) discard;`);
   };
   m.customProgramCacheKey = () => 'frontier-structure-depth';

@@ -1,5 +1,5 @@
 import { type BoneName, type Rig } from '../rig.ts';
-import { createMeshBuilder, mirrorX, xf, type Facet, type Paint, type Poly, type V3, type WeightFn, type Weights } from '../../materials/geo/index.ts';
+import { createMeshBuilder, finely, mirrorX, xf, type Facet, type Paint, type Poly, type V3, type WeightFn, type Weights } from '../../materials/geo/index.ts';
 import { fitOf, type Frame } from './frames.ts';
 import { pack, type Pack } from './pack.ts';
 import type { Palette } from './palettes.ts';
@@ -46,7 +46,7 @@ export function* stitches(o: Order, build: (b: Tailor) => void): Generator<void,
     own(fn) { const was = fitted; fitted = false; try { fn(); } finally { fitted = was; } },
     both(name, poly, paint) { part(`${name}L`, poly, paint); part(`${name}R`, mirrorX(poly), paint); },
   };
-  build(b);
+  finely('body', () => build(b));
   for (const sewOn of waiting) { yield; sewOn(); }
   yield;
   if (main.triangles === 0) return NOTHING;

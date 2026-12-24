@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import { createMeshBuilder, mirrorX, xf, type Paint, type Poly, type V3, type WeightFn, type Weights } from '../materials/geo/index.ts';
+import { createMeshBuilder, finely, mirrorX, xf, type Paint, type Poly, type V3, type WeightFn, type Weights } from '../materials/geo/index.ts';
 import type { ClassId } from '@frontier/shared';
 import type { AnimSet } from './animator.ts';
 import { B, createRig, type BoneName, type Rig, type RigSpec } from './rig.ts';
@@ -69,7 +69,7 @@ export function buildBody(def: CharacterDefinition): BuiltBody {
     sides(fn) { fn(-1, 'R'); fn(1, 'L'); },
     mir: (s, p) => (s < 0 ? mirrorX(p) : p),
   };
-  def.build(body);
+  finely('body', () => def.build(body));
   return { rig, geometry: mb.build(true), triangles: mb.triangles };
 }
 

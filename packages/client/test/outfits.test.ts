@@ -18,7 +18,7 @@ const ALONE: Company = { skirt: false, bulk: false, cloak: false, hooded: false 
 const make = (g: Garment, c: ClassId, company = ALONE): Pack => sew({ rig: rigOf(c), home: FRAMES[g.piece.home], frame: FRAMES[c], pal: g.pal, with: company }, g.piece.build);
 const triangles = (p: Pack) => (p.idx.length + p.fine.length) / 3;
 /** Most triangles a garment may have. An outfit is eleven of them. */
-const MOST: Readonly<Record<Slot, number>> = { head: 1100, shoulders: 1400, back: 1300, chest: 2200, wrists: 800, hands: 600, waist: 1300, legs: 1300, feet: 1400, mainhand: 1400, offhand: 1200 };
+const MOST: Readonly<Record<Slot, number>> = { head: 1450, shoulders: 1850, back: 1700, chest: 2900, wrists: 1050, hands: 800, waist: 1700, legs: 1700, feet: 1850, mainhand: 1850, offhand: 1600 };
 
 function box(p: Pack): { lo: number[]; hi: number[] } {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
@@ -110,7 +110,7 @@ describe('an outfit', () => {
     for (const s of Object.values(STYLES)) {
       if (s.kind !== 'cloth' && s.kind !== 'leather' && s.kind !== 'mail') continue;
       const f = order('warrior', 3, suit(s.id, s.palettes[0]!, { back: `back/${s.band > 3 ? 'starfall/ember' : 'mantled/wine'}`, mainhand: 'mainhand/staff_exalted/frost' }), { now: true }), c = f.clothes!;
-      expect(c.triangles, s.id).toBeLessThanOrEqual(10_500);
+      expect(c.triangles, s.id).toBeLessThanOrEqual(13_800);
       expect(c.farTriangles, s.id).toBeLessThanOrEqual(c.triangles);
       expect(c.farTriangles, s.id).toBeGreaterThan(c.triangles * 0.4);
       expect(c.near.getAttribute('position')).toBe(c.far.getAttribute('position'));

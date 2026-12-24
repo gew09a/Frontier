@@ -1,6 +1,7 @@
 import { FOOTPRINTS, mulberry32, type StructureKind } from '@frontier/shared';
 import { block, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { iron, plank, rope, stone, timber, type Detail } from '../carpentry.ts';
+import { vegetables } from '../greens.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
 
@@ -31,13 +32,15 @@ export function steps(_v: number, d: Detail): Prop {
 /** Beds with something to eat in them. Lies on the ground, 5.2 by 3. */
 export function garden(v: number, d: Detail): Prop {
   const out: Prop = [part(block(5.3, 0.14, 3.1, { y0: -0.1 }), { c: '#4c3e30', v: 0.06, surf: 'earth' })], r = mulberry32(v * 13 + 5);
-  const rows = 3, leaves: Poly[] = [], tall: Poly[] = [];
+  const rows = 3, leaves: Poly[] = [], tall: Poly[] = [], low: V3[] = [], high: V3[] = [];
   for (let i = 0; i < rows; i++) {
     const z = -1 + i;
     out.push(part(xf(block(4.9, 0.18, 0.62, { y0: 0, tz: 0.7 }), { p: [0, 0.02, z] }), { c: '#574735', v: 0.08, surf: 'earth' }));
-    for (let k = 0; k < (d ? 5 : 11); k++) { const x = -2.2 + (k * 4.4) / (d ? 4 : 10), s = (0.14 + r() * 0.09) * (d ? 1.7 : 1); (i === v % 3 ? tall : leaves).push(xf(rock(r, 1, { detail: d ? 0 : 1, cuts: 0, rough: 0.18 }), { s: [s, s * (i === v % 3 ? 2.6 : 0.85), s], p: [x, 0.24 + s * 0.4, z + (r() - 0.5) * 0.12] })); }
+    if (!d) { for (let k = 0; k < 10; k++) (i === v % 3 ? high : low).push([-2.2 + (k * 4.4) / 9 + (r() - 0.5) * 0.12, 0.18, z + (r() - 0.5) * 0.12]); continue; }
+    for (let k = 0; k < 5; k++) { const x = -2.2 + (k * 4.4) / 4, s = (0.14 + r() * 0.09) * 1.7; (i === v % 3 ? tall : leaves).push(xf(rock(r, 1, { detail: 0, cuts: 0, rough: 0.18 }), { s: [s, s * (i === v % 3 ? 2.6 : 0.85), s], p: [x, 0.24 + s * 0.4, z + (r() - 0.5) * 0.12] })); }
   }
-  out.push(part(join(...leaves), { c: (f) => (f.g % 3 ? '#5a6a38' : '#6d7a42'), v: 0.12, top: 0.2, surf: 'leaf' }), part(join(...tall), { c: (f) => (f.g % 4 ? '#4d5f34' : ['#8b5f3a', '#8a3f38', '#9a8a48'][v % 3]!), v: 0.12, top: 0.2, surf: 'leaf' }));
+  if (!d) out.push(...vegetables(r, low, high, (['spire', 'bough', 'umbrella'] as const)[v % 3]!, ['#4a5c30', '#5f7340', '#6f7c44']));
+  else out.push(part(join(...leaves), { c: (f) => (f.g % 3 ? '#5a6a38' : '#6d7a42'), v: 0.12, top: 0.2, surf: 'leaf' }), part(join(...tall), { c: (f) => (f.g % 4 ? '#4d5f34' : ['#8b5f3a', '#8a3f38', '#9a8a48'][v % 3]!), v: 0.12, top: 0.2, surf: 'leaf' }));
   if (!d) out.push(part(join(...[-1, 1].flatMap((s) => [xf(block(5.4, 0.2, 0.09, { y0: 0 }), { p: [0, 0, s * 1.55] }), xf(block(0.09, 0.2, 3.1, { y0: 0 }), { p: [s * 2.68, 0, 0] })])), plank));
   return out;
 }
