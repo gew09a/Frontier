@@ -503,7 +503,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       // Nothing left to drink, and money in the purse: on the way past, or when it is not far.
       if ((p.inv.goods.potion ?? 0) === 0 && p.level >= 4 && p.inv.coins > itemlessPrice * 5) { const shop = [...zone.npcs.values()].filter(sells).sort((x, y) => far(x) - far(y))[0]; if (shop) plans.push({ d: d(shop.move) * 0.8, what: `something to drink from ${shop.person!.name}`, run: () => visit(shop) }); }
       const best = plans.sort((x, y) => x.d - y.d)[0];
-      if (!best) { const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.level <= p.level + 1 && e.def.rank === 'normal').sort((x, y) => far(x) - far(y))[0]; log(`${clock(now())}  L${p.level}          nothing to do, looking for a fight`); if (++bored > 12 && land.from) { bored = 0; hopeless.clear(); beaten.clear(); missed.clear(); yield* go(land.from, 6); } else if (foe) yield* fight(foe); else yield* wait(3000, 'idle'); continue; }
+      if (!best) { const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.level <= p.level + 1 && e.def.rank === 'normal').sort((x, y) => far(x) - far(y))[0]; log(`${clock(now())}  L${p.level}          nothing to do, looking for a fight`); if (++bored > 12) { bored = 0; hopeless.clear(); beaten.clear(); missed.clear(); if (land.from) yield* go(land.from, 6); } else if (foe) yield* fight(foe); else yield* wait(3000, 'idle'); continue; }
       log(`${clock(now())}  L${p.level}          -> ${best.what} (${Math.round(best.d)} m)`);
       yield* best.run();
     }

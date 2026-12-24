@@ -196,7 +196,7 @@ const PAIRS_APART = 21, PAIRS_APART_PIT = 18, /** Where one meets them at one's 
 let spawns: readonly ValeSpawn[] | null = null;
 export function valeSpawns(): readonly ValeSpawn[] {
   if (spawns) return spawns;
-  const rng = mulberry32(5150), out: ValeSpawn[] = [], taken = NAMED.map((n) => ({ x: n.x, z: n.z, gap: 17 }));
+  const rng = mulberry32(5150), out: ValeSpawn[] = [], taken = NAMED.map((n) => ({ x: n.x, z: n.z, gap: n.level >= NORTH_FROM && n.area !== 'candlepit' ? PAIRS_APART_NORTH : 17 }));
   let camp = 0;
   for (const n of NAMED) { const p = collisionOf().settle(n.x, n.z, 1.6); out.push({ enemy: n.enemy, x: p.x, z: p.z, roam: 1.5, level: n.level, area: n.area, camp: camp++ }); }
   for (const r of RARES) {
