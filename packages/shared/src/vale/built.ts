@@ -496,7 +496,7 @@ dice(1577);
   for (let i = 0; i < 3; i++) for (const k of [-1, 1]) put('rune_stone', 213.6 + i * 6.2 - k * 1.9, -171.6 - i * 2.6 + k * 4.4, 0.3 * k + i, 0.8 + 0.1 * ((i + k + 3) % 3));
   // Long before one sees a grave one comes in between the old stones, and under the third one, which lies across. Cassian lights the lanterns; he says it is for the late ones.
   put('barrow_door', 170.4, -147.6, facing(170.4, -147.6, 157, -140), 1.05);
-  for (const [i, [x, z]] of ([[152.4, -144.2], [158.4, -133.6], [160.6, -148.8], [167.4, -138.8], [177.8, -155.6], [181.6, -145.6], [188.4, -160.4], [193, -166.6]] as const).entries()) put1('menhir', (i * 3 + 1) % 4, x, z, i * 1.3, 0.9 + (i % 3) * 0.12);
+  for (const [i, [x, z]] of ([[152.4, -144.2], [158.4, -133.6], [160.6, -148.8], [167.4, -138.8], [177.8, -155.6], [181.6, -145.6], [188.4, -160.4], [193, -166.6]] as const).entries()) put1('old_stone', (i * 3 + 1) % 4, x, z, i * 1.3, 0.9 + (i % 3) * 0.12);
   some('grave_light', [[164.4, -149.4, 0.6], [174.6, -143.2, 2.4], [185.4, -153.4, 2.6], [203.4, -160.4, 2.4], [221.6, -166.4, 2.2], [214.6, -181.4, 0.4], [238, -160, 1.2], [250.6, -176, 2.8]]); some('gravestone', [[163, -154, 0.6], [166.4, -156.6, 0.5], [173, -159.4, 0.7], [160, -127.6, 2.2], [156, -130, 2.4]]);
   // Rows of graves, older and more broken the further north.
   for (let r = 0; r < 7; r++) for (let c = 0; c < 9; c++) { const x = -26 + c * 5.2 + (rng() - 0.5) * 1.5, z = 27 - r * 6.4 + (rng() - 0.5) * 1.3; if (rng() < 0.24 || Math.hypot(x - 6, z + 4) < 7.4 || Math.hypot(x + 21, z - 7.4) < 7 || (x < 4 && Math.abs(z - 4 + (x + 21) * 0.42) < 4)) continue; g('gravestone', x, z, (rng() - 0.5) * 0.5, 0.9 + rng() * 0.3); }
@@ -577,6 +577,18 @@ dice(2272);
   clear([X, Z, 25], [X, Z + 34, 9]);
 }
 put('signpost', -161.4, 66);
+
+/**
+ * Two of a kind side by side should not have the same look. Everything here was given its dice one by one; now each looks round, and turns
+ * a little further until it is unlike its neighbours. Houses stay as they are: people know their doors. So does whatever got its look by hand.
+ */
+const SET: ReadonlySet<StructureKind> = new Set(['cottage', 'townhouse', 'barn', 'chapel', 'longhouse', 'lodge', 'inn', 'tent', 'crypt', 'gravestone', 'palisade', 'castle_wall', 'spike_wall', 'host_palisade', 'fold_wall', 'fence', 'low_wall', 'red_thread', 'cut_face']);
+list.forEach((s, i) => {
+  if (SET.has(s.kind) || s.seed < 12) return;
+  const near = list.filter((o, k) => k < i && o.kind === s.kind && Math.hypot(o.x - s.x, o.z - s.z) < 16); if (!near.length) return;
+  let best = 0, least = Infinity; for (let turn = 0; turn < 12; turn++) { let same = 0; for (const o of near) { const k = 1 / (1 + Math.hypot(o.x - s.x, o.z - s.z)); for (const looks of [2, 3, 4]) if (o.seed % looks === (s.seed + turn) % looks) same += k; } if (same < least - 1e-9) { least = same; best = turn; } }
+  list[i] = { ...s, seed: s.seed + best };
+});
 
 export const VALE_STRUCTURES: readonly Structure[] = list;
 export const VALE_PLANTED: readonly Planted[] = planted;
