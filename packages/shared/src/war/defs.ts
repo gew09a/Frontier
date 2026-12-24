@@ -205,7 +205,7 @@ const ROWS: readonly Row[] = [
   hold('riven', 'toll', 'gap_gate', 'The Gap Gate', 3354, 508, 0.44, 20, 49, 'fort_plumbline'),
   hold('riven', 'stronghold', 'splint', 'The Splint', 2945, -1717, 0.74, 62, 50, 'kiln'),
   hold('riven', 'fort', 'fort_plumbline', 'Fort Plumbline', 3732, 561, -1.13, 40, 50, 'wheelwreck'),
-  hold('riven', 'watch', 'tremor_beacon', 'Tremor Beacon', 3584, -187, 1, 16, 50, 'fort_plumbline'),
+  hold('riven', 'watch', 'tremor_beacon', 'Tremor Beacon', 3589, -189, 1, 16, 50, 'fort_plumbline'),
   hold('riven', 'watch', 'last_beacon', 'Last Beacon', 4035, 756, -0.33, 16, 50, 'fort_plumbline'),
   hold('riven', 'works', 'seam_below', 'The Seam Below', 3994, 433, 0.89, 34, 50, 'fort_plumbline', { trade: 'mine' }),
   hold('riven', 'camp', 'shifting_tents', 'Shifting Tents', 3505, -700, -2.22, 26, 50, 'fort_plumbline'),
