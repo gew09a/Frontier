@@ -48,7 +48,9 @@ const FRAG = /* glsl */`
   float n = drift.a, wide = texture( uSurfTint, vec3( wp.yx / 87.0 + 0.37, float( SURF_STONE ) ) ).a;
   // Every border wanders a little: nobody ever laid one with a ruler.
   vec4 m = maskAt( wp + ( vec2( n, drift.g ) - 0.5 ) * 2.2 );
-  Surf turf = surfFlat( SURF_TURF, wp, 1.0 ), soil = surfFlat( SURF_EARTH, wp, 1.2 ), s;
+  // Seen from above a picture of grass is right for a meadow. Down a bank it would run like paint, so there it is laid on from the side.
+  bool bank = vUp.y < 0.86;
+  Surf turf = bank ? surfRound( SURF_TURF, vWorld, vUp, 1.0 ) : surfFlat( SURF_TURF, wp, 1.0 ), soil = bank ? surfRound( SURF_EARTH, vWorld, vUp, 1.2 ) : surfFlat( SURF_EARTH, wp, 1.2 ), s;
   vec3 col = diffuseColor.rgb * ( 0.72 + 0.56 * wide ), mud = mix( vec3( 0.108, 0.082, 0.060 ), col * 0.62, 0.45 ) ; mud = mix( mud, col * vec3( 0.86, 0.80, 0.74 ), KIND );
   float gloss = 0.08, bare = smoothstep( 0.86, 1.22, n + wide * 0.75 );
   bare = surfEdge( turf, soil, bare, 0.16 ); s = surfOver( turf, soil, smoothstep( 0.86, 1.22, n + wide * 0.75 ), 0.16 );

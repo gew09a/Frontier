@@ -51,7 +51,7 @@ export const LAMPLIGHT = { value: 0.5 };
 const SOIL = /* glsl */`
   float chalk = smoothstep( 0.30, 0.62, vGround.y + ( n - 0.5 ) * 0.5 );
   if ( chalk > 0.0 ) {
-    Surf cut = surfFlat( SURF_STONE, wp, 1.5 );
+    Surf cut = bank ? surfRound( SURF_STONE, vWorld, vUp, 1.5 ) : surfFlat( SURF_STONE, wp, 1.5 );
     float k = surfEdge( s, cut, chalk, 0.2 );
     col = mix( col, mix( vec3( 0.185, 0.170, 0.142 ), vec3( 0.330, 0.308, 0.262 ), wide ), k * 0.94 ); s = surfOver( s, cut, chalk, 0.2 ); gloss = mix( gloss, 0.3, k );
   }
@@ -134,7 +134,7 @@ export function* landSteps(): Steps<ValeCover> {
     }
     // Broken ground, each in a hand of three or four: what died, what grows on it, what lies over both. Drifts of ten to thirty paces, with edges.
     const m1 = noise2(x * 0.075 + 51, z * 0.075 - 17), m2 = noise2(x * 0.031 - 40, z * 0.031 + 63);
-    if (at[WEB]! > 0.01) out.lerp(hex(m1 > 0.7 ? (n2 > 0.5 ? '#a4a9b0' : '#93979f') : m2 > 0.60 ? (n2 > 0.5 ? '#6f7a58' : '#5d6a50') : m1 < 0.36 ? (n2 > 0.55 ? '#5a4a48' : '#4b4048') : n2 > 0.62 ? '#8c8078' : '#7b7c86'), smoothstep(0.15, 0.75, at[WEB]! + (n - 0.5) * 0.35) * 0.94);
+    if (at[WEB]! > 0.01) out.lerp(hex(m1 > 0.74 ? (n2 > 0.56 ? '#8f8d86' : '#6f6a62') : m2 > 0.60 ? (n2 > 0.5 ? '#5f6a42' : '#4d5a3a') : m1 < 0.36 ? (n2 > 0.55 ? '#4f3d34' : '#3f3330') : n2 > 0.62 ? '#6d5a48' : '#594c42'), smoothstep(0.15, 0.75, at[WEB]! + (n - 0.5) * 0.35) * 0.94);
     if (at[GRAVE]! > 0.01) out.lerp(hex(m1 > 0.66 ? '#7c654c' : m2 > 0.58 ? (n2 > 0.55 ? '#bba86c' : '#a99c64') : m1 < 0.36 ? '#66744a' : n > 0.55 ? '#98a07c' : n2 > 0.6 ? '#857a5e' : '#86906a'), smoothstep(0.15, 0.7, at[GRAVE]! + (n2 - 0.5) * 0.3) * 0.88);
     if (at[BLIGHT]! > 0.01) out.lerp(hex(m1 > 0.67 ? '#aea3a6' : m2 > 0.6 ? (n2 > 0.5 ? '#7d4f50' : '#6a4650') : m1 < 0.36 ? '#4a4152' : n > 0.52 ? '#8c8592' : '#706878'), smoothstep(0.1, 0.6, at[BLIGHT]! + (n - 0.5) * 0.4) * 0.92);
     if (at[STONE]! > 0.01) out.lerp(hex(n2 > 0.5 ? '#c8bea8' : '#aba08a'), smoothstep(0.2, 0.7, at[STONE]! + (n2 - 0.5) * 0.4) * 0.85);
@@ -150,7 +150,7 @@ export function* landSteps(): Steps<ValeCover> {
   for (const l of LAMPS) for (let r = Math.floor((l.z - 8 - B.minZ) / VALE_CELL); r <= (l.z + 8 - B.minZ) / VALE_CELL; r++) for (let q = Math.floor((l.x - 8 - B.minX) / VALE_CELL); q <= (l.x + 8 - B.minX) / VALE_CELL; q++) lamps[r * COLS + q] = lampAt(B.minX + q * VALE_CELL, B.minZ + r * VALE_CELL);
   const land: Land = {
     field: VALE_FIELD, tone,
-    bare: (x, z, steep, out) => { look(x, z, at); out.lerp(hex(at[BLIGHT]! > 0.4 ? '#372d3a' : at[WEB]! > 0.4 ? '#30313f' : at[STONE]! > 0.2 ? '#968c79' : at[PINE]! + at[HEATH]! > 0.5 ? '#6b6a66' : '#7a6b54'), smoothstep(0.045, 0.16, steep) * 0.75); },
+    bare: (x, z, steep, out) => { look(x, z, at); out.lerp(hex(at[BLIGHT]! > 0.4 ? '#372d3a' : at[WEB]! > 0.4 ? '#3a3533' : at[STONE]! > 0.2 ? '#968c79' : at[PINE]! + at[HEATH]! > 0.5 ? '#6b6a66' : '#7a6b54'), smoothstep(0.045, 0.16, steep) * 0.75); },
     extra: (x, z, out, o) => {
       const i = Math.round((z - B.minZ) / VALE_CELL) * COLS + Math.round((x - B.minX) / VALE_CELL), k = i * N;
       out[o] = Math.max(share[k + BLIGHT]!, share[k + WEB]! * 0.8, share[k + GRAVE]! * 0.45); out[o + 1] = share[k + STONE]!; out[o + 2] = lamps[i]!;

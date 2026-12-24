@@ -56,7 +56,7 @@ const SITES: readonly (readonly [x: number, z: number, r: number, soft: number, 
   // Where the north road's village was: a shelf on either side, a little above the road.
   [-18, 26, 11, 12, 9], [18, 22, 11, 12, 9], [18, -10, 9, 10, 10.2], [-20, -8, 9, 10, 10.4], [34, -44, 8, 10, 14.6],
   [96, -170, 31, 18, 32], [106, -195, 9, 8, 35], [232, -178, 42, 28, 37], [-174, 60, 13, 12, 17], [-150, 72, 10, 12, 14.4], [-178, -55, 15, 11, 17.6], [284, 140, 18, 16, 16.2], [196, -150, 9, 10, 35.4], [-222, -168, 19, 10, 10], [-146, -118, 14, 14, 10.4], [43, -187, 11, 10, 32],
-  [AREAS.tithepost.x + 2, AREAS.tithepost.z, 29, 14, 23.4], [AREAS.lookout.x + 4, AREAS.lookout.z, 20, 11, 32.4], [168, -96, 8, 9, 31.4], [AREAS.wagonroad.x, AREAS.wagonroad.z, 27, 14, 45], [AREAS.highfold.x, AREAS.highfold.z, 20, 14, 25.6], [-56, -76, 8, 10, 26.4], [-238, 262, 20, 16, 6.4], [-256, 150, 14, 14, 14], [-8, 256, 20, 16, 12], [54, 270, 16, 18, 13.4], [4, -196, 8, 9, 40.4], [-42, -182, 9, 9, 34.6],
+  [AREAS.tithepost.x + 2, AREAS.tithepost.z, 29, 14, 23.4], [AREAS.lookout.x + 4, AREAS.lookout.z, 20, 11, 32.4], [168, -96, 8, 9, 31.4], [AREAS.wagonroad.x, AREAS.wagonroad.z, 27, 14, 45], [AREAS.highfold.x, AREAS.highfold.z, 20, 14, 25.6], [-56, -76, 8, 10, 26.4], [-238, 262, 21, 15, 3.1], [-256, 150, 14, 14, 14], [-8, 256, 20, 16, 12], [54, 270, 16, 18, 13.4], [4, -196, 8, 9, 40.4], [-42, -182, 9, 9, 34.6],
 ];
 /** How much further than its least a site reaches in one direction: up to half as far again, and no two alike. */
 const sprawl = (angle: number, seed: number): number => 1.22 + 0.13 * Math.sin(angle * 2 + seed * 1.9) + 0.09 * Math.sin(angle * 3 - seed * 2.7);
@@ -102,6 +102,11 @@ function rawHeight(x: number, z: number): number {
     if (d2 > far * far) continue;
     const r = least * sprawl(Math.atan2(dx, dz), i + 1);
     h = mix(s[4], h, smooth(r, r + soft, Math.sqrt(d2)));
+  }
+  // Fell's terraces: three steps in the hillside, each with a wall before it (built.ts), and a slope one can walk up where the wall leaves off.
+  if (Math.abs(x + 260) < 42 && z > 146 && z < 208) {
+    const t = z - 146 + 0.0055 * (x + 260) ** 2, up = (edge: number): number => 1.5 * smooth(edge - 1.3, edge + 1.3, t);
+    h = mix(h, 14 + up(13) + up(25.8) + up(38), (1 - smooth(25, 40, Math.abs(x + 262))) * smooth(5, 11, t) * (1 - smooth(45, 60, t)));
   }
   if (Math.abs(x) < 95 && Math.abs(z - 120) < 95) h = mix(8, h, smooth(6, 26, townDistance(x, z)));
 

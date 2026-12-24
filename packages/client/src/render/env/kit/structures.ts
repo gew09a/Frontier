@@ -1,3 +1,5 @@
+import { appleHeap, appleLadder, beeBole, ciderPress, hiveGate, husbandPost, lavender, longTable, motherHive, skep } from './vale/folkways.ts';
+import { bramble, duckboard, dugPit, fallenOak, foldWall, hungFlock, queueRail, sowNest, stoneShepherd, titheDesk, titheHeap, titheScale, wallow } from './vale/leftovers.ts';
 import { boarded, handMark } from './marks.ts';
 import { FOOTPRINTS, isGrowth, mulberry32, type ScatterKind, type Structure, type StructureKind, type ValeStructureKind } from '@frontier/shared';
 import { PAL } from './palette.ts';
@@ -63,6 +65,8 @@ const many = (variants: number, build: (v: number, d: Detail) => Prop, plume?: K
 const smoke = (x: number, y: number, z: number, size = 0.62, soot = 0.12): Plume => ({ at: [x, y, z], size, soot });
 
 const VALE_KIT: Readonly<Record<ValeStructureKind, KitEntry>> = {
+  skep: many(3, skep), bee_bole: many(2, beeBole), mother_hive: one(motherHive), lavender: many(2, lavender), hive_gate: one(hiveGate), apple_ladder: many(2, appleLadder), long_table: one(longTable), cider_press: one(ciderPress), husband_post: many(5, husbandPost), apple_heap: many(2, appleHeap),
+  wallow: many(3, wallow), bramble: many(3, bramble), sow_nest: one(sowNest), dug_pit: one(dugPit), fallen_oak: one(fallenOak), fold_wall: many(3, foldWall), stone_shepherd: many(3, stoneShepherd), hung_flock: many(2, hungFlock), tithe_scale: one(titheScale), tithe_heap: many(4, titheHeap), tithe_desk: one(titheDesk), queue_rail: one(queueRail), duckboard: many(2, duckboard),
   straw_king: one(strawKing), drowned_spire: one(drownedSpire), faceless_lord: one(facelessLord), watch_beacon: one(watchBeacon, smoke(0, 14.2, 0, 1.5, 0.5)), thorn_arch: many(2, thornArch),
   tavern_table: many(2, tavernTable), tree_ring: one(treeRing), stair_tower: one(stairTower), oak_stair: one(oakStair), cut_stones: many(3, cutStones), burnt_frame: many(3, burntFrame), chimney_stack: many(3, chimneyStack), silk_tree: one(silkTree), inn: one(inn, smoke(4.6, 10.2, -2.05, 0.6, 0.3)), store: one(store, smoke(-3.1, 8.2, -1.3, 0.5, 0.25)), armory: one(armory, smoke(-2.6, 7.3, -1.4, 0.6, 0.7)), mage_tower: one(mageTower), fountain: one(fountain),
   training_dummy: one(trainingDummy), gibbet: one(gibbet), archery_butt: one(archeryButt), weapon_rack: one(weaponRack), notice_board: one(noticeBoard), lamp_post: one(lampPost), signpost: many(3, signpost),

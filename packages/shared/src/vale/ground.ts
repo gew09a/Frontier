@@ -42,7 +42,9 @@ export function valeGround(x: number, z: number): ValeGround {
   const free = (1 - web) * (1 - grave) * (1 - blight) * (1 - stone) * (1 - smooth(0.55, 0.95, farm));
   // Glades: rare in the old woods, wide on the upland, none along the edge of the world.
   const rim = 1 - smooth(18, 58, edge + wobble), deep = Math.max(rim, south);
-  const wood = Math.max(deep, 1 - smooth(0.66, 0.84, d)) * smooth(4, 15, town + wobble * 0.5), moor = smooth(0.40, 0.60, d) * (1 - rim);
+  // Bees and apples want the sun, and sheep want to see who is coming.
+  const sunny = Math.max(within('hives', 14), within('orchard', 18)), bare = within('highfold', 16);
+  const wood = Math.max(deep, 1 - smooth(0.66, 0.84, d)) * smooth(4, 15, town + wobble * 0.5) * (1 - 0.92 * sunny), moor = Math.max(smooth(0.40, 0.60, d) * (1 - rim), 0.9 * bare);
   return {
     town: 1 - smooth(-5, 1, town),
     road: 1 - smooth(-0.6, 1.4, way),
