@@ -108,6 +108,12 @@ const AT_FEET = /* glsl */`
     }
   }
 `;
+/** A hillside is never one colour: broad patches of its own, darker and cooler where it stays damp, paler where the sun has been, with soft edges and nothing smaller than a pace. */
+const DRIFTS = /* glsl */`{
+    float a = smoothstep( 0.40, 0.60, n * 0.62 + drift.g * 0.38 ), b = smoothstep( 0.52, 0.70, texture( uSurfTint, vec3( wp / 13.0 + 0.61, float( SURF_EARTH ) ) ).a * 0.6 + wide * 0.4 ), live = turfy * mid_;
+    col = mix( col, mix( col * vec3( 0.80, 0.88, 0.86 ), col * vec3( 1.13, 1.07, 0.93 ), a ), live * 0.85 );
+    col = mix( col, col * vec3( 1.20, 1.08, 0.82 ), b * live * 0.45 );
+  }`;
 /** Tired grass and dust for a pace or two along every way. */
 const DUSTY = /* glsl */`{
     float tired = ( smoothstep( 4.6, 2.2, road + ( n - 0.5 ) * 2.0 ) + smoothstep( 0.02, 0.45, way.g ) ) * 0.5 * near_ * ( 1.0 - 0.8 * vMore.x );
@@ -141,6 +147,7 @@ const FRAG = /* glsl */`
     turfy = mix( turfy, p1 == GR_TURF ? 1.0 : 0.0, e ); crusty = mix( crusty, p1 == GR_CRUST ? 1.0 : 0.0, e );
   }
   vec3 col = vTone * ( 0.70 + 0.42 * wide + 0.20 * vast );
+  ${PAINTED ? DRIFTS : ''}
   // Bare soil where the grass has given up.
   float worn_ = turfy * smoothstep( 0.92, 1.25, n + wide * 0.72 ) * mid_;
   col = mix( col, col * vec3( 0.92, 0.72, 0.56 ), worn_ * 0.75 );
@@ -201,6 +208,9 @@ const FRAG = /* glsl */`
     // Trodden earth has the colour of the country, darker, and a brown of its own.
     vec3 dirt = mix( vTone * vec3( 0.80, 0.70, 0.60 ), mix( vec3( 0.150, 0.108, 0.074 ), vec3( 0.262, 0.196, 0.138 ), clamp( n * 0.8 + wide * 0.4 - 0.1, 0.0, 1.0 ) ), 0.62 * ( 1.0 - vMore.x * 0.7 ) );
     float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 18.0, 60.0, dist ) );
+    ${PAINTED ? `// Dust of the country, as light as its own soil: pale on the downs, black in the Gloam.
+    float day = clamp( dot( vTone, vec3( 0.30, 0.56, 0.14 ) ) * 5.2, 0.30, 1.15 );
+    dirt = mix( vTone * vec3( 1.22, 0.98, 0.78 ), mix( vec3( 0.250, 0.182, 0.114 ), vec3( 0.440, 0.338, 0.220 ), clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ) ) * day, 0.58 * ( 1.0 - vMore.x * 0.7 ) );` : ''}
     dirt *= 1.0 - ${inLook('0.20', '0.34')} * rut;
     float t = surfEdge( s, soil, worn, ${inLook('0.34', '0.22')} ), wet = 0.5 + 0.3 * rut;
     Surf under = soil;

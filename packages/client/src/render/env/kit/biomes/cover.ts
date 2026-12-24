@@ -62,7 +62,7 @@ function leafy(id: CoverId, bloom: string): Prop | null {
     case 'turfgrass': return sward(5, 8, 0.25, 0.018, 0.32, 0.5, 5);
     case 'tallgrass': return rank(9, 0.66);
     case 'plumes': return rank(21, 0.92, bloom, 3.4);
-    case 'flowers': return blossoms(23, 9, 1.5, 1.05, bloom);
+    case 'flowers': return blossoms(23, 9, 1.5, 1.35, bloom);
     case 'bells': return spikes(25, 6, 0.40, 0.030, bloom);
     case 'spires': return spikes(27, 6, 0.86, 0.042, bloom);
     case 'fern': return softFern(8, 7, 0.82);
