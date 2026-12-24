@@ -140,6 +140,12 @@ describe('who and what is where', () => {
   it('the first enemies on every road out of town are for beginners', () => {
     for (const s of valeSpawns()) if (Math.hypot(s.x - TOWN.x, s.z - TOWN.z) < 95) expect(s.level, `${s.enemy} at ${s.x.toFixed(0)}, ${s.z.toFixed(0)}`).toBeLessThanOrEqual(2);
   });
+  it('those who stand in twos have room round them: two groups at once is what kills people', () => {
+    const list = valeSpawns().filter((s) => !s.night && !s.habit && !s.route && !s.haunts), size = new Map<number, number>(); for (const s of list) size.set(s.camp, (size.get(s.camp) ?? 0) + 1);
+    const pairs = list.filter((s) => size.get(s.camp)! > 1); let close = 0;
+    for (const a of pairs) if (pairs.some((b) => b.camp !== a.camp && Math.hypot(a.x - b.x, a.z - b.z) < 15)) close++;
+    expect(pairs.length).toBeGreaterThan(80); expect(close / pairs.length).toBeLessThan(0.05);
+  });
   it('leaves beginners alone: nobody strong near the farm, nets out of reach of two, one at a time at the foot of the ramp', () => {
     const list = valeSpawns(), size = (camp: number) => list.filter((o) => o.camp === camp).length;
     // Whoever starts nothing may be as strong as he likes: one walks past him.
