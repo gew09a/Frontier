@@ -4,6 +4,7 @@ import {
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity } from '../../packages/server/src/sim/entities.ts';
+import { extrasOf, runningPieces } from '../../packages/server/src/world/vale/pieces.ts';
 import { talesAt } from '../../packages/server/src/world/vale/tales.ts';
 import { taughtTo } from '../../packages/server/src/world/talents.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
@@ -109,7 +110,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   /** Something is going on here, for everybody. */
   let piece: { x: number; z: number; r: number } | null = null, heard = 0, heardAt = 0;
   const listen = (): void => {
-    for (; heard < s.messages.length; heard++) { const m = s.messages[heard]!; if (m.t === 'tales') tales = m; else if (m.t === 'scene') { if (m.title) { piece = m.text === null || m.end ? null : { x: m.at!.x, z: m.at!.z, r: m.at!.r }; if (m.end) news('event', `${m.title}: ${m.text} (${m.end})`, false); else news('event', m.title); } else if (m.text) news('event', `${TALES[m.tale]?.name}: ${m.text}`); } }
+    for (; heard < s.messages.length; heard++) { const m = s.messages[heard]!; if (m.t === 'tales') tales = m; else if (m.t === 'scene') { if (m.text === null && m.tale.startsWith('piece:')) piece = null; else if (m.title) { piece = m.text === null || m.end ? null : { x: m.at!.x, z: m.at!.z, r: m.at!.r }; if (m.end) news('event', `${m.title}: ${m.text} (${m.end})`, false); else news('event', m.title); } else if (m.text) news('event', `${TALES[m.tale]?.name}: ${m.text}`); } }
     s.messages.length = heard = 0;
     for (const e of a.log) {
       if (e.t <= heardAt) continue;
@@ -285,6 +286,12 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   function* join(): Step {
     while (piece && p.state !== 'dead') {
       if (attackers().length > 0) { yield* fight(null); yield 'fight'; continue; }
+      const run = runningPieces(zone)[0];
+      if (run && run.piece.id !== 'piece:stampede') {
+        const stuck = run.piece.id === 'piece:lanterns' ? extrasOf(zone, run).filter((e) => run.part.get(e.id)!.startsWith('stuck')).sort((x, y) => far(x) - far(y))[0] : undefined, to = stuck?.move ?? run.piece.at;
+        if (dist(p.move, to) > 1.2) { s.input.yaw = Math.atan2(to.x - p.move.x, to.z - p.move.z); const w = go(to, 1); for (let i = 0; i < 20; i++) { const n = w.next(); if (n.done) break; yield n.value; } } else { s.halt(); }
+        yield 'idle'; continue;
+      }
       const foe = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.slot === null && e.hp >= e.stats.maxHp && far(e) < 34 && (e.march?.run ?? 0) < 8.5).sort((x, y) => far(x) - far(y))[0], at = piece;
       if (!foe) { if (dist(p.move, at) > 12) { s.input.yaw = Math.atan2(at.x - p.move.x, at.z - p.move.z); const w = go(at, 8); for (let i = 0; i < 20; i++) { const n = w.next(); if (n.done) break; yield n.value; } } else { s.halt(); yield 'idle'; } continue; }
       if (far(foe) > (classId === 'warrior' ? 2.8 : REACH[classId])) { s.input.yaw = Math.atan2(foe.move.x - p.move.x, foe.move.z - p.move.z); s.walkTo(foe.move.x + (foe.march ? Math.sin(foe.move.yaw) * 3 : 0), foe.move.z + (foe.march ? Math.cos(foe.move.yaw) * 3 : 0)); yield 'walk'; } else { PLAY[classId](a, s, { target: () => foe }, PERSON); yield 'fight'; }

@@ -1,4 +1,4 @@
-import { WORLD_ABILITIES, teaches, type PersonDef, type Service } from '@frontier/shared';
+import { TALES, WORLD_ABILITIES, teaches, type PersonDef, type Service } from '@frontier/shared';
 import { applyAura } from '../../sim/combat/auras.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
@@ -10,6 +10,7 @@ import { restAura } from '../settlements/counter.ts';
 import { beginDefence, beginEscort } from '../realm/scenes.ts';
 import { bringWord } from '../finds/meet.ts';
 import { askStone } from '../aldermark/ways.ts';
+import { callAfter } from './calls.ts';
 import { abandonTale, acceptTale, advance, creditTalk, findTale, finishTale, openGoals, taleForThing, talesAt } from './tales.ts';
 import { closeShop, openShop } from './trade.ts';
 
@@ -49,7 +50,7 @@ export function taleAction(zone: Zone, p: PlayerEntity, action: 'accept' | 'aban
   // Two people may stand close together: the one it concerns is meant.
   const here = [...zone.npcs.values()].filter((e) => e.person && inReach(p, e)), one = here.find((e) => talesAt(p, e.person!.id).some((o) => o.id === id && o.status === (action === 'accept' ? 'available' : 'ready'))) ?? here[0];
   if (!one) return refuse(p, 'There is no one here to talk to about that.');
-  if (action === 'accept') acceptTale(p, one.person!.id, id); else finishTale(zone, p, one.person!.id, id, rewardChoice);
+  if (action === 'accept' ? acceptTale(p, one.person!.id, id) : finishTale(zone, p, one.person!.id, id, rewardChoice)) callAfter(zone, p, one.person!.id, TALES[id]!, action === 'accept' ? 'calls' : 'cheers');
   // The dialog is still open: show what is on offer now.
   talkTo(zone, p, one);
 }

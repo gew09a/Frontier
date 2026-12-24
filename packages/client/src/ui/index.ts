@@ -78,6 +78,7 @@ import { createTips } from './parts/tooltip.ts';
 import { createTownSign } from './parts/townSign.ts';
 import { createWarSign } from './windows/warSign.ts';
 import { createTownWork } from './parts/townWork.ts';
+import { createVoice } from './parts/voice.ts';
 import { createTracker } from './parts/tracker.ts';
 import { createXpBar } from './parts/xpBar.ts';
 import { hudScale, loadPrefs } from './prefs.ts';
@@ -175,7 +176,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const parts: Part[] = [
     interrupt, createScreenEdge(ui), createNameplates(ui, interrupt, tracking, () => boss.id, createPlateSight(g.state, sight)), createCombatText(ui),
     player, createBoons(ui, player.el, calendar), createTargetFrame(ui, interrupt, () => boss.id), hotbar, createXpBar(ui), createCastBar(ui),
-    createPrompt(ui), announcer, compass, boss, siege, sign, townSign, warSign, eventSign, createAreaSign(ui, signAt, stack, announcer, () => townSign.shown || warSign.shown || eventSign.shown), createMinimap(ui, corner, tracking, openMap, sight), createHalls(ui, corner), createTracker(ui, questList, tracking), createTownWork(ui, questList, town.open), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
+    createPrompt(ui), createVoice(ui), announcer, compass, boss, siege, sign, townSign, warSign, eventSign, createAreaSign(ui, signAt, stack, announcer, () => townSign.shown || warSign.shown || eventSign.shown), createMinimap(ui, corner, tracking, openMap, sight), createHalls(ui, corner), createTracker(ui, questList, tracking), createTownWork(ui, questList, town.open), moments, chat, createGuide(ui), createPartyFrames(ui), createPartyMenu(ui), createPageWindow(ui), createRumors(ui), createPerf(ui), death,
     createCharacterWindow(ui, drag), /* These two open the bag, and it must not stand there empty for a frame. */ bank, shop, createBagWindow(ui, bank, shop, eating, drag, toBar), createLoot(ui, toaster), toaster, offers, talk, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createMenu(ui, openMap, town.open),
   ];
   createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });

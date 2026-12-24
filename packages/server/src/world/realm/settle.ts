@@ -6,6 +6,7 @@ import type { SafeCircle } from '../../sim/safe.ts';
 import { emitAt, type SpawnSlot, type Zone } from '../../sim/zone.ts';
 import { watch } from '../townsfolk.ts';
 import { creditPlaces } from '../vale/tales.ts';
+import { runCalls } from '../vale/calls.ts';
 import { runScenes } from './scenes.ts';
 
 /** Fills the regions of the continent with the people, things and enemies their books speak of, cell by cell, and keeps them going. */
@@ -75,6 +76,7 @@ export function runRealm(zone: Zone): void {
   }
   if (zone.tick % 10 === 0) for (const p of zone.players.values()) if (p.state !== 'dead') { discover(zone, p); creditPlaces(p); }
   runScenes(zone);
+  runCalls(zone);
 }
 
 /** What a first visit is worth: more where it takes courage. */

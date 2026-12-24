@@ -158,6 +158,10 @@
 .con-safe { color: #a9c3c6; }
 .sign--area .sign__line { font-weight: 400; color: #c3c8ca; }
 .sign--area.is-full .sign__band { font-size: 14px; }
+/* Called after me while I walk away. */
+.voice { position: absolute; left: 50%; bottom: 196px; translate: -50% 0; max-width: 560px; padding: 7px 16px 8px; text-align: center; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(18 14 20 / .66) 14%, rgb(18 14 20 / .66) 86%, transparent); }
+.voice__who { font: 700 13px/1.1 var(--sans); color: #ffd98a; }
+.voice__text { margin-top: 2px; font: 600 17px/1.25 var(--serif); color: var(--bone); text-shadow: 0 1px 2px #000, 0 0 6px #000; }
 /* What is going on here, for everybody. */
 .sign--event .sign__board { width: 330px; gap: 11px; padding: 1px 6px; }
 .sign--event .sign__art { width: 44px; height: 44px; margin: -2px 0; }

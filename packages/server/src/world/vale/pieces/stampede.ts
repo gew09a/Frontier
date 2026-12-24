@@ -19,8 +19,8 @@ const THROUGH = 7;
 const HERDS = 3, HERD = 4, EVERY_MS = 6000, HEAD_START_MS = 5500;
 const GALLOP = 7.4, HOME = 9, SPREAD_M = 2.1, TRAMPLES_M = 1.5;
 const MOST_MS = 150_000;
-/** So many turned round, and the wheat is standing. */
-const ENOUGH = 6;
+/** So many turned round, and the wheat is standing: more of them the more people there are to do it. */
+const enough = (run: Run): number => Math.min(10, 3 + run.crew.size);
 
 function send(zone: Zone, run: Run, id: 'boar' | 'old_sow', k: number, level: number): EnemyEntity {
   const from = WAY[0]!, aside = (k - (HERD - 1) / 2) * SPREAD_M, e = createEnemy(zone.nextId(), ENEMIES[id], level, from.x + aside * 0.7, from.z + aside * 0.7 + (k % 2) * 2.5, 2.2, 0, null, zone.collision);
@@ -76,7 +76,7 @@ export const STAMPEDE: Piece = {
     // Agnes stops in the yard, or wherever somebody stops her.
     else if (run.step === HERDS + 2) {
       const sow = all.find((e) => run.part.get(e.id) === 'agnes');
-      if (!sow || sow.state === 'dead') return run.done >= ENOUGH ? 'good' : 'bad';
+      if (!sow || sow.state === 'dead') return run.done >= enough(run) ? 'good' : 'bad';
       if (sow.march && (sow.march.next >= 5 || sow.threat.entries.size > 0)) { sow.march = null; sow.mild = false; sow.home.x = sow.move.x; sow.home.z = sow.move.z; if (sow.threat.entries.size === 0) requestState(sow, 'idle'); calls(zone, 'odo', 'That\'s Agnes! My father\'s sow! Mind her head!'); }
       if (!running) run.text = 'Agnes is in the yard';
     }
