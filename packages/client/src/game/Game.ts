@@ -100,7 +100,7 @@ export function createGame(o: GameOptions) {
   const picker = createPicker(state, camera);
 
   const runAction: Partial<Record<ActionId, () => void>> = {
-    jump: () => local.jump(performance.now()),
+    jump: () => local.jump(),
     toggleAuto: () => intents.toggleAuto(),
     interact: () => intents.interactNearest(),
     targetNext: () => intents.targetNearest(),

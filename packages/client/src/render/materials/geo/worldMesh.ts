@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PAINTED } from '../look.ts';
 import { tone } from '../palette.ts';
 import { BLOOM_LAYER, CARD_LAYER, COURSED, GRAINED, surfaceId, surfaceOfPaint, type Surface } from '../surfaces.ts';
 import type { Facet, MeshBuilder, Paint } from './mesh.ts';
@@ -55,10 +56,30 @@ function courseAxes(n: V3): readonly [V3, V3, V3] {
   return [cross(y, n), y, n];
 }
 
+/**
+ * Painted look: every flat four-cornered face that ends in corners on all sides knows how far it is to its own edges, so that the
+ * shader can round them off and let them catch the light. Across and up from its middle, -1 … 1, and half its size in metres.
+ */
+function rims(f: readonly number[], facetOf: Int32Array, facets: readonly Lit[], p: readonly number[], start: Int32Array, meets: Int32Array, fold: number): Map<number, readonly [corner: Map<number, readonly [number, number]>, hw: number, hh: number]> {
+  const out = new Map<number, readonly [Map<number, readonly [number, number]>, number, number]>(), tris = new Map<number, number[]>();
+  for (let t = 0; t < facetOf.length; t++) { const l = facetOf[t]!; if (l >= 0) { const q = tris.get(l); if (q) q.push(t); else tris.set(l, [t]); } }
+  for (const [l, ts] of tris) {
+    if (ts.length !== 2) continue;
+    const a = f.slice(ts[0]! * 3, ts[0]! * 3 + 3), b = f.slice(ts[1]! * 3, ts[1]! * 3 + 3), lone = a.findIndex((v) => !b.includes(v)), far = b.find((v) => !a.includes(v));
+    if (lone < 0 || far === undefined) continue;
+    // Round the face: the corner only the first triangle has, a shared one, the far one, the other shared one.
+    const ring = [a[lone]!, a[(lone + 1) % 3]!, far, a[(lone + 2) % 3]!], me = facets[l]!;
+    if (new Set(ring).size !== 4 || ring.some((v) => { for (let i = start[v]!; i < start[v + 1]!; i++) { const m = facets[meets[i]!]!; if (m !== me && m.nx * me.nx + m.ny * me.ny + m.nz * me.nz >= fold) return true; } return false; })) continue;
+    const side = (i: number, j: number): number => Math.hypot(p[ring[i]! * 3]! - p[ring[j]! * 3]!, p[ring[i]! * 3 + 1]! - p[ring[j]! * 3 + 1]!, p[ring[i]! * 3 + 2]! - p[ring[j]! * 3 + 2]!);
+    out.set(l, [new Map([[ring[0]!, [-1, -1]], [ring[1]!, [1, -1]], [ring[2]!, [1, 1]], [ring[3]!, [-1, 1]]]), (side(0, 1) + side(2, 3)) / 4, (side(1, 2) + side(3, 0)) / 4]);
+  }
+  return out;
+}
+
 interface Lit extends Facet { id: number; area: number; r: number; gr: number; b: number; glow: number; frame: number }
 
 export function createWorldMeshBuilder(): MeshBuilder {
-  const pos: number[] = [], nor: number[] = [], col: number[] = [], fx: number[] = [], tex: number[] = [], texN: number[] = [], idx: number[] = [];
+  const pos: number[] = [], nor: number[] = [], col: number[] = [], fx: number[] = [], tex: number[] = [], texN: number[] = [], idx: number[] = [], edge: number[] = [], solid: boolean[] = [];
   let parts = 0;
   const c = new THREE.Color(), hsl = { h: 0, s: 0, l: 0 };
 
@@ -126,6 +147,11 @@ export function createWorldMeshBuilder(): MeshBuilder {
     const meets = new Int32Array(start[count]!), fill = start.slice(0, count);
     for (let q = 0; q < f.length; q++) { const l = facetOf[(q / 3) | 0]!; if (l >= 0) meets[fill[f[q]!]!++] = l; }
 
+    const rimmed = PAINTED && surf !== 'none' && !cards && !paint.flatUp ? rims(f, facetOf, facets, p, start, meets, fold) : null;
+    // Painted look: each piece is a shade lighter at its upper end.
+    const span = PAINTED && !cards && !paint.flatUp ? new Map<number, [number, number]>() : null, high = (i: number): number => (turn ? rotate([p[i * 3]!, p[i * 3 + 1]!, p[i * 3 + 2]!], turn)[1] : p[i * 3 + 1]!);
+    if (span) for (let i = 0; i < count; i++) { const h = high(i), q = span.get(of[i]!); if (!q) span.set(of[i]!, [h, h]); else { if (h < q[0]) q[0] = h; if (h > q[1]) q[1] = h; } }
+
     let mid: V3 | null = null;
     if (paint.round === true) { let x = 0, y = 0, z = 0; for (let i = 0; i < p.length; i += 3) { x += p[i]!; y += p[i + 1]!; z += p[i + 2]!; } mid = [x / count, y / count, z / count]; } else if (paint.round) mid = paint.round;
 
@@ -158,8 +184,10 @@ export function createWorldMeshBuilder(): MeshBuilder {
         pos.push(w[0]! + o[0], w[1]! + o[1], w[2]! + o[2]);
         nor.push(n[0]!, n[1]!, n[2]!);
         let m = 1 / sum;
-        if (paint.fade) { const [y0, y1, k] = paint.fade; m *= k + (1 - k) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); }
+        if (paint.fade) { const [y0, y1, deep] = paint.fade, k = PAINTED && !cards && deep < 1 ? 0.45 + 0.55 * deep : deep; m *= k + (1 - k) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))); }
+        if (span) { const [y0, y1] = span.get(of[vi]!)!; if (y1 - y0 > 0.02 && l.glow < 0.3) m *= 0.95 + 0.09 * ((high(vi) - y0) / (y1 - y0)); }
         col.push(r * m, gr * m, b * m);
+        if (PAINTED) { const rim = rimmed?.get(li), at = rim?.[0].get(vi), mm = (v: number): number => Math.min(32000, Math.round(v * k0 * 1000)); if (rim && at) edge.push(at[0] * 1000, at[1] * 1000, mm(rim[1]), mm(rim[2])); else edge.push(0, 0, 0, 0); solid.push(!cards && !paint.flatUp && !paint.sway && l.glow < 0.3); }
         fx.push(l.glow, paint.sway ? paint.sway(x, y, z) : paint.cast ?? 0, 1);
         const fr = layer > 0 ? frames[l.frame]! : null;
         if (cards) { tex.push(cards[vi * 3]!, cards[vi * 3 + 1]!, cards[vi * 3 + 2]!); if (petal) texN.push(petal[0]!, petal[1]!, petal[2]!, BLOOM_LAYER); else texN.push(0, 127, 0, CARD_LAYER); } else if (!fr || l.glow >= 0.3) { tex.push(0, 0, 0); texN.push(0, 0, 0, 0); } else {
@@ -178,6 +206,12 @@ export function createWorldMeshBuilder(): MeshBuilder {
     add(poly, paint, at = [0, 0, 0]) { add(poly, paint, at, null); },
     build() {
       const geo = new THREE.BufferGeometry(), n = pos.length / 3;
+      if (PAINTED) {
+        // Whatever stands on the ground is darker and cooler where it stands: up to a man's height, or half its own.
+        let top = 0; for (let i = 0; i < n; i++) if (solid[i] && pos[i * 3 + 1]! > top) top = pos[i * 3 + 1]!;
+        if (top > 0.7) { const up = Math.min(2.1, top * 0.55); for (let i = 0; i < n; i++) if (solid[i]) { const t = Math.min(1, Math.max(0, (pos[i * 3 + 1]! + 0.15) / up)), k = t * t * (3 - 2 * t); col[i * 3]! *= 0.74 + 0.26 * k; col[i * 3 + 1]! *= 0.75 + 0.25 * k; col[i * 3 + 2]! *= 0.82 + 0.18 * k; } }
+        geo.setAttribute('aEdge', new THREE.Int16BufferAttribute(edge, 4));
+      }
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
       geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));

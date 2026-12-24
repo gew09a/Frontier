@@ -177,3 +177,12 @@ wilds laid the hearts, the decisions and the people; the large things, the woods
 | The Stopped Mouths | Seven gates seven metres high in one line | 7.9 |
 | The Swallow | What went round has stopped, and stayed up | 7.6 |
 
+
+## The owner's list, 24 December 2026, morning
+1. Jump over fences, rocks and the like. **Done** (tops.ts, movement.ts).
+2. Levels: the zone runs quickly from 1 to 10, most quests for the higher levels; nobody of level 4 is sent after level 1.
+3. "Once Round" becomes the tradition at the start that leads from hub to hub.
+4. Roads relatively safe. **Briarvale done**, the continent follows.
+5. Common sense: nothing in roads, most houses shut, a shop sign only where there is a shop, nothing through anything, docks in the water, rivers into their lake.
+6. The look: palette, mood and feel stay. Grain, hard edges and empty ground go; things mesh together. Several directions to choose from.
+7. Towns: streets with kerbs and pavements, gardens, market places, stonework, trees; made by rules that let a town grow (`docs/TOWNS.md`).

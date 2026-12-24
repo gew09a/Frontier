@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { nightAt, areaReach, galleryDistance, quarryDistance, valeGround, type AreaId } from '@frontier/shared';
 import type { EnvironmentView } from '../../../contracts.ts';
-import { worldUniforms } from '../../materials/index.ts';
+import { PAINTED, style, worldUniforms } from '../../materials/index.ts';
 import { dayClock } from '../continent/day.ts';
 import type { LightRig } from '../lights.ts';
+import { styled } from '../styled.ts';
 import { smoothstep } from '../noise.ts';
 
 /**
@@ -95,8 +96,12 @@ export function createValeMood(sky: THREE.Mesh, lights: LightRig, mood: Environm
       u.uHorizon!.value.copy(mood.fog); u.uMid!.value.copy(mood.sky); color('zenith', u.uZenith!.value); color('smoke', u.uSmoke!.value);
       color('sun', lights.sun.color); lights.sun.intensity = num('sunI') * (1 - 0.12 * hours.gold) * (1 - 0.42 * dark);
       color('sky', lights.hemi.color); color('ground', lights.hemi.groundColor); lights.hemi.intensity = num('hemiI') * (1 - 0.08 * hours.gold) * (1 - 0.44 * dark);
+      if (PAINTED) {
+        styled({ fog: mood.fog, mid: mood.sky, high: u.uZenith!.value as THREE.Color }, lights.sun, lights.hemi, dark);
+        mood.fogNear *= style.air[0]; mood.fogFar *= style.air[1]; (u.uHorizon!.value as THREE.Color).copy(mood.fog); (u.uMid!.value as THREE.Color).copy(mood.sky);
+      }
       // No enemy horizon here: that belongs to the frontier.
-      u.uFoe!.value = 0; u.uGloom!.value = num('gloom'); u.uCover!.value = num('cover') * (1 - 0.45 * dark); color('cloud', u.uPale!.value); u.uFair!.value = 1; u.uNight!.value = dark;
+      u.uFoe!.value = 0; u.uGloom!.value = Math.min(1, num('gloom') + (PAINTED ? style.gloom * 0.6 : 0)); u.uCover!.value = Math.min(1, num('cover') + (PAINTED ? style.gloom * 0.5 : 0)) * (1 - 0.45 * dark); color('cloud', u.uPale!.value); u.uFair!.value = 1; u.uNight!.value = dark;
       worldUniforms.uFogNorth.value.w = 0; worldUniforms.uDark.value = dark;
       // Water shows the sky higher up than one looks oneself, so it is bluer than the haze over it.
       mirror.copy(u.uZenith!.value as THREE.Color).lerp(mood.sky, 0.55);

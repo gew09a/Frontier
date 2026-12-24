@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PAINTED, style } from './materials/look.ts';
 
 /**
  * What happens to a picture after it is drawn: shade gathers where things meet, light bleeds from
@@ -104,6 +105,23 @@ uniform sampler2D tBloom;
 uniform vec4 uLook;
 uniform float uAspect;
 uniform float uGrain;
+${PAINTED ? `
+uniform highp sampler2D tDepth;
+uniform sampler2D tScene;
+uniform vec2 uTexel, uNearFar;
+/** Fullness, contrast, lifted darks; ink, wash. */
+uniform vec3 uGrade; uniform vec2 uInk; uniform vec3 uShadows, uLights;
+float farAt( vec2 uv ) { return uNearFar.x * uNearFar.y / ( uNearFar.y - texture2D( tDepth, uv ).r * ( uNearFar.y - uNearFar.x ) ); }
+float hash2( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
+float soft2( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hash2( i ), hash2( i + vec2( 1, 0 ) ), f.x ), mix( hash2( i + vec2( 0, 1 ) ), hash2( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+/** How sharply the ground falls away behind a point: outlines strong, creases faint, and leaves none at all. */
+float inkAt( vec2 uv, float wide ) {
+  float d = farAt( uv ); vec2 e = uTexel * wide;
+  float l = farAt( uv - vec2( e.x, 0.0 ) ), r = farAt( uv + vec2( e.x, 0.0 ) ), b = farAt( uv - vec2( 0.0, e.y ) ), t = farAt( uv + vec2( 0.0, e.y ) );
+  float bend = max( abs( l + r - 2.0 * d ), abs( b + t - 2.0 * d ) ) / d;
+  return smoothstep( 0.012 + d * 0.0010, 0.075 + d * 0.0045, bend ) * ( 1.0 - smoothstep( 45.0, 150.0, d ) );
+}
+` : ''}
 void main() {
   vec3 c = texture2D( tMap, vUv ).rgb;
   float light = max( c.r, max( c.g, c.b ) );
@@ -112,17 +130,64 @@ void main() {
   c *= mix( vec3( shade ), vec3( 1.0 ), vec3( 0.0, 0.03, 0.10 ) * ( 1.0 - shade ) );
   c += texture2D( tBloom, vUv ).rgb * uLook.y * ( 1.0 - c * 0.55 );
   float lum = dot( c, vec3( 0.30, 0.56, 0.14 ) );
-  vec3 g = mix( vec3( lum ), c, 0.94 );
+${PAINTED ? `
+  // What burns keeps its colour, however grey the day.
+  vec3 g = mix( vec3( lum ), c, mix( uGrade.x, max( uGrade.x, 1.0 ), smoothstep( 0.45, 0.8, lum ) * clamp( ( c.r - c.b ) * 2.2, 0.0, 1.0 ) ) );
+  g *= mix( vec3( 0.90, 0.97, 1.08 ) * uShadows, vec3( 1.03, 1.00, 0.955 ) * uLights, smoothstep( 0.05, 0.75, lum ) );
+  vec3 s = clamp( g, 0.0, 1.0 );
+  g = mix( g, s * s * ( 3.0 - 2.0 * s ), uGrade.y );
+  g = uGrade.z + g * ( 1.0 - uGrade.z );
+  if ( uInk.y > 0.0 ) {
+    // Colour thinned with water: tones run together in three or four steps, pigment gathers where they end, and what is light is paper.
+    vec2 px = vUv / uTexel / 1080.0 * vec2( 1.0 ); float v = dot( g, vec3( 0.30, 0.56, 0.14 ) ), run = soft2( px * 7.0 ) * 0.6 + soft2( px * 19.0 ) * 0.4;
+    float q = v * 4.5 + ( run - 0.5 ) * 0.7, k = floor( q ), f = q - k, step4 = ( k + smoothstep( 0.30, 0.70, f ) ) / 4.5, pool = smoothstep( 0.22, 0.34, f ) * smoothstep( 0.50, 0.36, f );
+    vec3 paper = vec3( 0.955, 0.930, 0.870 ) * ( 0.985 + 0.03 * soft2( px * 420.0 ) );
+    vec3 wash = g * ( mix( v, step4, 0.55 ) / max( v, 0.02 ) ) * ( 1.0 - 0.10 * pool );
+    wash = 1.0 - ( 1.0 - wash ) * ( 0.80 + 0.24 * run );
+    g = mix( g, paper * clamp( wash * 1.10 + 0.05, 0.0, 1.0 ), uInk.y );
+  }
+  if ( uInk.x > 0.0 ) {
+    float hand = soft2( vUv * vec2( uAspect, 1.0 ) * 9.0 ), leafless = min( texture2D( tScene, vUv ).a, min( texture2D( tScene, vUv + uTexel * 1.5 ).a, texture2D( tScene, vUv - uTexel * 1.5 ).a ) ), line = max( inkAt( vUv, 0.75 + 0.9 * hand ), 0.55 * inkAt( vUv, 1.7 ) ) * mix( 0.10, 1.0, leafless );
+    g = mix( g, vec3( 0.115, 0.098, 0.090 ), line * uInk.x * ( 0.45 + 0.5 * hand ) );
+  }` : `  vec3 g = mix( vec3( lum ), c, 0.94 );
   // Cold in the dark, a breath of warmth in the light, and a little more between them.
   g *= mix( vec3( 0.90, 0.97, 1.08 ), vec3( 1.03, 1.00, 0.955 ), smoothstep( 0.05, 0.75, lum ) );
   vec3 s = clamp( g, 0.0, 1.0 );
-  g = mix( g, s * s * ( 3.0 - 2.0 * s ), 0.2 );
+  g = mix( g, s * s * ( 3.0 - 2.0 * s ), 0.2 );`}
   c = mix( c, g, uLook.z );
   vec2 q = ( vUv - vec2( 0.5, 0.52 ) ) * vec2( mix( uAspect, 1.0, 0.45 ), 1.0 );
   c *= 1.0 - uLook.w * smoothstep( 0.28, 1.05, length( q ) * 1.25 );
   // Breaks up the bands a dark sky would show in eight bits.
   c += ( fract( 52.9829189 * fract( dot( gl_FragCoord.xy + uGrain, vec2( 0.06711056, 0.00583715 ) ) ) ) - 0.5 ) / 160.0;
   gl_FragColor = vec4( c, 1.0 );
+}`;
+
+/**
+ * Broad strokes: every point takes the colour of the calmest of eight directions around it, so that small things melt together and
+ * edges stay. Smaller far away, as a painter would do it.
+ */
+const BRUSH = /* glsl */`
+varying vec2 vUv;
+uniform sampler2D tMap;
+uniform highp sampler2D tDepth;
+uniform vec2 uTexel;
+uniform float uSize;
+uniform vec2 uNearFar;
+void main() {
+  float z = texture2D( tDepth, vUv ).r, d = uNearFar.x * uNearFar.y / ( uNearFar.y - z * ( uNearFar.y - uNearFar.x ) ), size = uSize * mix( 1.0, 0.62, smoothstep( 15.0, 90.0, d ) ) * mix( 0.55, 1.0, smoothstep( 1.0, 7.0, d ) );
+  vec4 sum = vec4( 0.0 );
+  for ( int k = 0; k < 8; k ++ ) {
+    float a = float( k ) * 0.785398 + 0.26; vec2 u = vec2( cos( a ), sin( a ) ), v = vec2( - u.y, u.x );
+    vec3 m = vec3( 0.0 ), q = vec3( 0.0 ); float w = 0.0;
+    for ( int i = 0; i < 6; i ++ ) {
+      float r = i == 0 ? 0.0 : i < 3 ? 0.45 : 0.95, side = i == 0 ? 0.0 : i < 3 ? ( i == 1 ? -0.22 : 0.22 ) : float( i - 4 ) * 0.42, g = i == 0 ? 0.7 : i < 3 ? 1.0 : 0.65;
+      vec3 c = texture2D( tMap, vUv + ( u * r + v * side ) * size * uTexel ).rgb; m += c * g; q += c * c * g; w += g;
+    }
+    m /= w; q = max( q / w - m * m, vec3( 0.0 ) );
+    float calm = 1.0 / pow( 1.0 + 22.0 * sqrt( q.r + q.g + q.b ), 7.0 );
+    sum += vec4( m, 1.0 ) * calm;
+  }
+  gl_FragColor = vec4( sum.rgb / sum.a, 1.0 );
 }`;
 
 const LEVELS = 5;
@@ -137,11 +202,13 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
   // three.js writes display colours only to the screen, and to a headset's screens. This is one, for its purposes.
   (picture as THREE.WebGLRenderTarget & { isXRRenderTarget?: boolean }).isXRRenderTarget = true;
 
+  const stroke = PAINTED ? new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }) : null;
   const shade = [small(), small()], down = Array.from({ length: LEVELS }, () => small(THREE.HalfFloatType)), up = Array.from({ length: LEVELS - 1 }, () => small(THREE.HalfFloatType));
   const pass = (fragmentShader: string, uniforms: Record<string, unknown>): THREE.ShaderMaterial => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, value]) => [k, { value }])), depthTest: false, depthWrite: false, toneMapped: false });
   const mShade = pass(SHADE, { tDepth: picture.depthTexture, uInverse: new THREE.Matrix4(), uTexel: new THREE.Vector2(), uScale: 1 }), mSmooth = pass(SMOOTH, { tShade: null, uStep: new THREE.Vector2() });
   const mBright = pass(BRIGHT, { tMap: picture.texture, uTexel: new THREE.Vector2() }), mDown = pass(DOWN, { tMap: null, uTexel: new THREE.Vector2() }), mUp = pass(UP, { tMap: null, tOver: null, uTexel: new THREE.Vector2() });
-  const mCompose = pass(COMPOSE, { tMap: picture.texture, tShade: shade[0]!.texture, tBloom: up[0]!.texture, uLook: new THREE.Vector4(), uAspect: 1, uGrain: 0 });
+  const mCompose = pass(COMPOSE, { tMap: picture.texture, tShade: shade[0]!.texture, tBloom: up[0]!.texture, uLook: new THREE.Vector4(), uAspect: 1, uGrain: 0, ...(PAINTED ? { tDepth: picture.depthTexture, tScene: picture.texture, uTexel: new THREE.Vector2(), uNearFar: new THREE.Vector2(), uGrade: new THREE.Vector3(), uInk: new THREE.Vector2(), uShadows: new THREE.Color(), uLights: new THREE.Color() } : {}) });
+  const mBrush = stroke ? pass(BRUSH, { tMap: picture.texture, tDepth: picture.depthTexture, uTexel: new THREE.Vector2(), uSize: 1, uNearFar: new THREE.Vector2() }) : null;
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mCompose), stage = new THREE.Scene(), eye = new THREE.Camera();
   sheet.frustumCulled = false;
   stage.add(sheet);
@@ -152,7 +219,7 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
   return {
     look,
     setSize(w, h) {
-      picture.setSize(w, h);
+      picture.setSize(w, h); stroke?.setSize(w, h);
       for (const t of shade) t.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
       down.forEach((t, i) => t.setSize(Math.max(1, w >> (i + 1)), Math.max(1, h >> (i + 1))));
       up.forEach((t, i) => t.setSize(Math.max(1, w >> (i + 1)), Math.max(1, h >> (i + 1))));
@@ -183,6 +250,15 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
         for (let i = LEVELS - 2; i >= 0; i--) { const from = i === LEVELS - 2 ? down[LEVELS - 1]! : up[i + 1]!; mUp.uniforms.tMap!.value = from.texture; mUp.uniforms.tOver!.value = down[i]!.texture; (mUp.uniforms.uTexel!.value as THREE.Vector2).set(1 / from.width, 1 / from.height); draw(mUp, up[i]!); }
       }
       (mCompose.uniforms.uLook!.value as THREE.Vector4).set(look.shade, look.bloom / LEVELS, look.grade, look.edges);
+      if (stroke && mBrush) {
+        const u = mCompose.uniforms, H = picture.height, c = camera as THREE.PerspectiveCamera;
+        (u.uLook!.value as THREE.Vector4).set(Math.min(1.2, look.shade * style.shade / 0.72), (look.bloom * style.bloom) / 0.55 / LEVELS, look.grade, look.edges * style.frame / 0.3);
+        (u.uTexel!.value as THREE.Vector2).set(1 / picture.width, 1 / H).multiplyScalar(Math.max(1, H / 1080)); (u.uNearFar!.value as THREE.Vector2).set(c.near, c.far); (u.uGrade!.value as THREE.Vector3).set(...style.grade); (u.uInk!.value as THREE.Vector2).set(style.ink, style.wash);
+        // As they stand: these are factors for a picture in display colours, not colours of light.
+        (u.uShadows!.value as THREE.Color).setStyle(style.shadows, THREE.LinearSRGBColorSpace); (u.uLights!.value as THREE.Color).setStyle(style.lights, THREE.LinearSRGBColorSpace);
+        u.tMap!.value = style.brush > 0 ? stroke.texture : picture.texture;
+        if (style.brush > 0) { const b = mBrush.uniforms; (b.uTexel!.value as THREE.Vector2).set(1 / picture.width, 1 / H); (b.uNearFar!.value as THREE.Vector2).set(c.near, c.far); b.uSize!.value = Math.max(1.6, (style.brush * H) / 1080 * 2); draw(mBrush, stroke); }
+      }
       mCompose.uniforms.uGrain!.value = (frame = (frame + 7) % 64);
       draw(mCompose, null);
       gl.shadowMap.autoUpdate = shadows; gl.autoClear = clear;
@@ -190,6 +266,7 @@ export function createFinish(gl: THREE.WebGLRenderer): Finish {
     dispose() {
       picture.depthTexture?.dispose();
       for (const t of [picture, ...shade, ...down, ...up]) t.dispose();
+      stroke?.dispose(); mBrush?.dispose();
       for (const m of [mShade, mSmooth, mBright, mDown, mUp, mCompose]) m.dispose();
       sheet.geometry.dispose();
     },

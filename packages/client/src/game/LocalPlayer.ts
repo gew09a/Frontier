@@ -7,8 +7,8 @@ import type { GameState } from './State.ts';
 
 /** Longest stretch simulated in one frame. Longer stalls are dropped: the server would not pay for them either. */
 const MAX_STEPS = 15;
-/** A jump pressed this long before touching down still counts. */
-const JUMP_BUFFER_MS = 130;
+/** Nothing but a jump makes one this much faster upwards from one command to the next, m/s. */
+const KICK = 3;
 const TURN_RATE = 14;
 /** Acting on something snaps the body round: half a turn in a tenth of a second. */
 const ACT_TURN_RATE = 30;
@@ -29,7 +29,7 @@ export interface LocalPlayer {
   readonly pose: PredictedPose;
   /** On foot, swimming or flying. */
   readonly mode: MoveMode;
-  jump(nowMs: number): void;
+  jump(): void;
   /** Turn to a target because we are attacking it. `holdMs` 0 = until release(). */
   engage(targetId: number, nowMs: number, holdMs?: number): void;
   release(nowMs: number): void;
@@ -79,7 +79,8 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
   let acc = 0;
   let facing = 0;
   let visualYaw = 0;
-  let jumpUntil = -1;
+  /** Space was pressed: goes out with the next command. How long it holds, both sides know (shared/movement.ts). */
+  let pressed = false;
   let engagedId = -1;
   let engagedUntil = 0;
   let lastX = 0, lastZ = 0;
@@ -125,15 +126,15 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
     facing = desiredFacing(facingIn);
   };
 
-  const step = (nowMs: number) => {
+  const step = () => {
     const s = prediction.state;
     const grounded = s.grounded, fall = s.vy, flying = s.mode === FLYING;
-    const jump = grounded && !flying && nowMs < jumpUntil && !prediction.dashing;
-    if (jump) jumpUntil = -1;
+    const jump = pressed && !flying;
+    pressed = false;
     prediction.step(dir.x, dir.z, facing, jump, up, fast);
     const moves = dir.x !== 0 || dir.z !== 0 || up !== 0 || !s.grounded || prediction.dashing;
     if (!moves) movingSeq = -1; else if (movingSeq < 0) movingSeq = prediction.seq;
-    if (jump && !s.grounded) bus.emit({ e: 'local:jump' });
+    if (!flying && s.vy > KICK && s.vy > fall + KICK) bus.emit({ e: 'local:jump' });
     else if (!grounded && s.grounded) bus.emit({ e: 'local:land', speed: Math.abs(fall) });
   };
 
@@ -144,7 +145,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
     get visualYaw() { return visualYaw; },
     pose,
     get mode() { return prediction.state.mode; },
-    jump(nowMs) { jumpUntil = nowMs + JUMP_BUFFER_MS; },
+    jump() { pressed = true; },
     engage(id, nowMs, holdMs = ENGAGE_MS) {
       engagedId = id;
       engagedUntil = holdMs === 0 ? Infinity : nowMs + holdMs;
@@ -154,7 +155,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
       if (acc <= -INPUT_DT * 0.5) return;
       readInput();
       steer(nowMs);
-      step(nowMs);
+      step();
       acc -= INPUT_DT;
     },
     update(dt, nowMs) {
@@ -169,7 +170,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
       readInput();
       steer(nowMs);
       const turned = dir.x !== lastX || dir.z !== lastZ;
-      for (let i = 0; i < steps; i++) step(nowMs);
+      for (let i = 0; i < steps; i++) step();
       if (steps > 0) {
         input.consumeTaps();
         // Two commands per message, except when intent changes: that should reach the server first.
@@ -193,7 +194,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
       course.reset();
       acc = 0;
       resuming = true;
-      jumpUntil = -1;
+      pressed = false;
       engagedId = -1; engagedUntil = 0;
       prediction.sample(1, 0, pose);
     },
