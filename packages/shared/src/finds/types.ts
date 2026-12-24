@@ -21,6 +21,8 @@ export type FindKindId =
   | 'hermit' | 'tinker' | 'deserter' | 'dicer' | 'drover' | 'runaway' | 'rope'
   // Something to decide or to risk
   | 'idol' | 'well' | 'riddle' | 'bell' | 'snare' | 'quarrel' | 'mired' | 'hunt'
+  // What there is to do in the middle of a place, and nowhere else
+  | 'heart'
   // Something that bites
   | 'beast' | 'den' | 'bait' | 'mound' | 'eyrie' | 'captive'
   // Something that grows again
@@ -117,6 +119,8 @@ export interface FindText {
   who?: { name: string; title: string; look: string };
   /** Said when there is nothing left to do. */
   after?: string;
+  /** Hearts: in which area of the country it stands, and what one puts one's hand on there. Never change their order: the number is part of the id. */
+  place?: string; thing?: StructureKind;
   /** Something of its own that comes with it. */
   gives?: readonly FindEffect[];
   /** Graves: who would want to know. `word` is what they say when one tells them. */

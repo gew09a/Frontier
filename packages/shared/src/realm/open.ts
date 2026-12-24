@@ -8,6 +8,7 @@ import { holdOn } from '../war/defs.ts';
 import type { Pack } from './author.ts';
 import { BOOKS } from './books.ts';
 import { levelAt, luck, placeIn, settledIn, wayIn } from './cell.ts';
+import { LANE_CLEAR_M, laneDistance } from './lanes.ts';
 import { OFF_ROAD_M, baseOf } from './entry.ts';
 import { dry, fits, type Spot } from './ground.ts';
 import { cellOf, planOf, type Place, type RealmSpawn, type RegionPlan } from './plan.ts';
@@ -67,7 +68,7 @@ function calmMap(): Map<number, Circle[]> {
 }
 const peaceful = (x: number, z: number): boolean => (calmMap().get(nodeKey(cellOf(x), cellOf(z))) ?? []).some((c) => (c.x - x) ** 2 + (c.z - z) ** 2 < c.r * c.r);
 function stands(x: number, z: number, steep: boolean): Node | null {
-  const region = regionAt(x, z), plan = region && planOf(region), road = contRoadDistance(x, z);
+  const region = regionAt(x, z), plan = region && planOf(region), road = Math.min(contRoadDistance(x, z), plan ? laneDistance(plan.lanes, x, z) - LANE_CLEAR_M + VERGE : Infinity);
   if (!plan || road < VERGE || !dry(x, z) || contSlope(x, z, 3) > (steep ? STEEP : LEVEL) || (!steep && contSlope(x, z, 5) > 0.9) || peaceful(x, z) || holdOn(x, z, PEACE)) return null;
   for (const f of findsNear(x, z, PEACE)) { const k = FIND_KINDS[f.kind], d = Math.hypot(f.x - x, f.z - z); if (d < (k.calm || k.guards || f.kind === 'beast' ? PEACE : 9)) return null; }
   return { x, z, steep, region: region!, plan, area: placeIn(plan, x, z), road };
@@ -87,6 +88,12 @@ function nodeAt(gx: number, gz: number): Node | null {
 /** Somebody of the first layer is at home here. */
 function taken(n: Spot): boolean {
   for (let i = cellOf(n.x - CLEAR); i <= cellOf(n.x + CLEAR); i++) for (let k = cellOf(n.z - CLEAR); k <= cellOf(n.z + CLEAR); k++) for (const s of settledIn(i, k)) if ((s.x - n.x) ** 2 + (s.z - n.z) ** 2 < CLEAR * CLEAR) return true;
+  return false;
+}
+
+/** Somebody who attacks stands so near that both would come at once (ONE_FIGHT in cell.ts). */
+function fightNear(n: Spot): boolean {
+  for (let i = cellOf(n.x - 26); i <= cellOf(n.x + 26); i++) for (let k = cellOf(n.z - 26); k <= cellOf(n.z + 26); k++) for (const s of settledIn(i, k)) if (!s.mild && (s.x - n.x) ** 2 + (s.z - n.z) ** 2 < 26 * 26) return true;
   return false;
 }
 
@@ -131,7 +138,7 @@ function settle(n: Node, gx: number, gz: number): RealmSpawn[] {
   let roll = luck(gx, gz, 16) * from.reduce((s, p) => s + p.share, 0);
   const pack = from.find((p) => (roll -= p.share) <= 0) ?? from[0];
   if (!pack) return [];
-  const first = pack.who[0]!, calm = grazes(first), mild = beside || n.steep || calm || luck(gx, gz, 17) < 0.8;
+  const first = pack.who[0]!, calm = grazes(first), mild = beside || n.steep || calm || luck(gx, gz, 17) < 0.8 || fightNear(n);
   // A herd of one kind, or the pack as its author wrote it, but never more than three.
   const who = n.steep ? [first] : mild ? Array.from({ length: 1 + Math.floor(luck(gx, gz, 18) * (calm ? 2.7 : 1.6)) }, () => first) : pack.who.slice(0, 3);
   const level = Math.max(at, ...who.map((id) => ENEMIES[id].level)), turn = luck(gx, gz, 19) * Math.PI * 2, wide = who.length === 1 ? 0 : mild ? 2.6 + who.length * 0.5 : 1.7 + who.length * 0.25;

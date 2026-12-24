@@ -6,7 +6,7 @@ export type Known = ReadonlyMap<string, FindState>;
 
 const LOOK: Readonly<Record<string, string>> = {
   wagon: 'take', wreck: 'take', courier: 'take', hollow: 'take', cellar: 'take', cache: 'take', perch: 'take', raft: 'take', bones: 'take', page: 'read', stone: 'read', grave: 'read', chart: 'read', notice: 'read', shrine: 'bless', spring: 'bless', ribbons: 'bless', view: 'view',
-  hermit: 'folk', tinker: 'folk', deserter: 'folk', dicer: 'folk', drover: 'folk', runaway: 'folk', rope: 'view', idol: 'choose', well: 'choose', riddle: 'choose', bell: 'choose', snare: 'choose', quarrel: 'choose', mired: 'choose', hunt: 'choose', beast: 'fight', den: 'fight', bait: 'fight', mound: 'fight', eyrie: 'fight', captive: 'fight', herb: 'grow', ore: 'grow', fishing: 'grow', bees: 'grow', fruit: 'grow',
+  hermit: 'folk', tinker: 'folk', deserter: 'folk', dicer: 'folk', drover: 'folk', runaway: 'folk', rope: 'view', idol: 'choose', well: 'choose', riddle: 'choose', bell: 'choose', snare: 'choose', quarrel: 'choose', mired: 'choose', hunt: 'choose', heart: 'choose', beast: 'fight', den: 'fight', bait: 'fight', mound: 'fight', eyrie: 'fight', captive: 'fight', herb: 'grow', ore: 'grow', fishing: 'grow', bees: 'grow', fruit: 'grow',
 };
 export const findIcon = (k: FindKindId): string => iconClass('fd', LOOK[k] ?? 'take');
 export const isFound = (known: Known, id: string): boolean => (known.get(id) ?? 0) >= 1;

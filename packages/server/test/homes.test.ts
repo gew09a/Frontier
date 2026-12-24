@@ -44,8 +44,8 @@ describe('houses in the towns of the realm', () => {
     // A whole party that has fallen: nobody of it wakes up in a parlour.
     for (const b of BOOKS) for (const w of planOf(b.id)!.wakes) for (let n = 0; n < 40; n++) { const p = respawnPoint(zone, w.x, w.z, n); expect(insideHouse(p.x, p.z, 0), `${b.id} ${w.x.toFixed(0)}, ${w.z.toFixed(0)}`).toBeNull(); }
   });
-  it('farms and hamlets keep their doors shut', () => {
+  it('farms and hamlets keep their doors shut, but for those in the middle of a place', () => {
     const towns = new Set(BOOKS.flatMap((b) => [...planOf(b.id)!.places.values()].flatMap((p) => p.hub?.structures ?? [])));
-    for (const b of BOOKS) for (const s of planOf(b.id)!.structures) if (!towns.has(s)) expect(homeOf(s)).toBeNull();
+    for (const b of BOOKS) for (const s of planOf(b.id)!.structures) if (!towns.has(s) && !planOf(b.id)!.hearts.some((h) => Math.hypot(h.x - s.x, h.z - s.z) < 54)) expect(homeOf(s)).toBeNull();
   });
 });

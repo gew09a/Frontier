@@ -47,6 +47,8 @@ const list: readonly FindKind[] = [
   kind('quarrel', 'Quarrel', 'Quarrels', { sign: 'smoke', road: [3, 40], want: ['flat'], per5: 1, least: 1, most: 1, apart: 1400, room: 5, near: 14, verb: 'Ask what it is about', doing: '', ms: 0, calm: true }),
   kind('mired', 'Wagon in the mud', 'Wagons in the mud', { sign: 'pennant', road: [1, 7], per5: 1.2, least: 1, most: 2, apart: 1000, room: 4, near: 13, verb: 'Put a shoulder to it', doing: 'Pushing', ms: 5200, calm: true }),
   kind('hunt', 'Hunt', 'Hunts', { sign: 'thin_smoke', want: ['offroad', 'flat'], per5: 1, least: 1, most: 1, apart: 1400, room: 5, near: 13, verb: 'Talk', doing: '', ms: 0, calm: true }),
+  /** One in every place that has a heart (realm/hearts.ts), where the author of the ground has said. Not laid by luck. */
+  kind('heart', 'Middle of a place', 'Middles of places', { sign: 'light', per5: 0, least: 0, most: 0, apart: 0, room: 0, near: 13, verb: 'Look closer', doing: '', ms: 0 }),
   // ── Something that bites ──
   kind('beast', 'Rare beast', 'Rare beasts', { sign: 'tracks', want: ['offroad', 'flat'], per5: 2, least: 1, most: 3, apart: 700, room: 5, near: 16, verb: '', doing: '', ms: 0 }),
   kind('den', 'Den', 'Dens', { sign: 'birds', want: ['offroad'], per5: 2.4, least: 1, most: 4, apart: 560, room: 5, near: 15, verb: 'Search the heap', doing: 'Searching', ms: 2600, guards: ['@beast', '@beast'] }),

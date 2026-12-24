@@ -1,9 +1,10 @@
 import type { BiomeId, RegionId } from '../continent/api.ts';
-import type { StructureKind } from '../frontier/layout.ts';
+import type { ScatterKind, StructureKind } from '../frontier/layout.ts';
 import type { GoodDef } from '../data/goods.ts';
 import type { Rarity } from '../data/items.ts';
 import type { ClassId, EnemyAbilityDef, School } from '../data/types.ts';
 import type { GroundWish } from './grounds.ts';
+import type { HeartName } from './hearts.ts';
 import type { RewardSlot } from './rewards.ts';
 
 /**
@@ -71,6 +72,12 @@ export interface AreaDraft {
   every?: number;
   /** What the place is made of besides its camps (grounds.ts), most important first: `['farm*3', 'hedge_lane']`. */
   grounds?: readonly GroundWish[];
+  /** The one thing it is known for (hearts.ts), near the middle, laid before everything else. */
+  heart?: HeartName;
+  /** Trees and stones that make it look like nowhere else: a row along its tracks, and so many of a kind in loose groups, where that kind likes to stand. */
+  growth?: { along?: ScatterKind; about?: readonly (readonly [kind: ScatterKind, n: number, want?: Want])[] };
+  /** A picture cut into the turf of a hillside here, to be seen from far away (figures.ts). */
+  figure?: 'ewe';
 }
 export interface CampDraft {
   area: string;
@@ -221,6 +228,8 @@ export interface RegionDraft {
   /** Between the areas. Level and number follow from what lies near. */
   /** How newcomers get here: from a hub of its own, or from the neighbour whose road they take, to the first houses. Along it nobody is stronger than the country begins (entry.ts). */
   entry?: readonly { from: string; to: string }[];
+  /** Cart tracks between two hubs that no road of the land joins (lanes.ts). */
+  lanes?: readonly { from: string; to: string }[];
   wild: { packs: readonly PackDraft[]; every?: number; /** So many of a hundred packs that would attack let people pass instead, on top of those that do so everywhere. */ calm?: number; /** What stands between the places, thinly: most of it in sight of a road. */ grounds?: readonly GroundWish[]; /** Tall grounds, each of them put up where the longest piece of road sees nothing one could steer by. */ landmarks?: readonly GroundWish[] };
   camps?: readonly CampDraft[];
   named?: readonly NamedDraft[];

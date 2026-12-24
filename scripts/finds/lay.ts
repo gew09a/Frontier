@@ -46,7 +46,7 @@ function keepOut(region: RegionId): (x: number, z: number) => boolean {
 }
 
 /** Countries people have already walked through: nothing is taken away there. */
-const KNOWN: ReadonlySet<RegionId> = new Set(['hollowdown', 'sallowfen', 'elderwood']);
+const KNOWN: ReadonlySet<RegionId> = new Set(REGION_IDS);
 const numbers: Partial<Record<RegionId, Partial<Record<FindKindId, number>>>> = { ...NUMBERED };
 interface Spot { x: number; z: number; gain: number; stamp: number; seen: Map<string, number>; road: number; biome: string }
 function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number; points: number } {
@@ -64,7 +64,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   const old = fresh ? [] : SPOTS[region] ?? [], next = new Map<FindKindId, number>(fresh ? [] : (Object.entries(NUMBERED[region] ?? {}) as [FindKindId, number][])), shut = keepOut(region), rows: SpotRow[] = [];
   const far = (x: number, z: number, d: number, k?: FindKindId): boolean => rows.every((r) => (k !== undefined && r[0] !== k) || (r[2] - x) ** 2 + (r[3] - z) ** 2 > d * d);
   const count = (k: FindKindId): number => rows.reduce((n, r) => n + (r[0] === k ? 1 : 0), 0);
-  for (const r of old) next.set(r[0], Math.max(next.get(r[0]) ?? 0, r[1]));
+  for (const r of old) if (r[0] !== 'heart') next.set(r[0], Math.max(next.get(r[0]) ?? 0, r[1]));
   /** Does it stand on the ground there, with all its corners? */
   const sits = (k: FindKindId, n: number, x: number, z: number, yaw: number): boolean => sitsWell({ id: `find:${region}:${k}_${n}`, kind: k, region, n, x, z, yaw, level: 1, name: '', text: { name: '' } } as FindDef);
   /** Which basket hangs on the line of which. One without its other end is only a basket, and what lay beyond it is out of reach. */
@@ -94,8 +94,10 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     cover(x, z, REACH);
     return true;
   };
+  // What there is to do in the middle of a place stands where the place has it, and keeps the number it has in the book.
+  const deeds = (LORE[region]?.texts.heart ?? []).flatMap((t, i): SpotRow[] => { const h = planOf(region)?.hearts.find((o) => o.area === `${region}:${t.place}`); if (!h) { console.log(`  ${region}: nothing to put "${t.name}" on in ${t.place}`); return []; } return [['heart', i + 1, h.x, h.z, h.yaw, planOf(region)!.places.get(h.area)!.row.levels?.[0] ?? wildLevelAt(region, h.x, h.z)]]; });
   // Named ones first: whoever stands on top of another gives way.
-  for (const [k, n, x, z, yaw] of [...old].sort((a, b) => Number(wantedBy.has(`${b[0]}_${b[1]}`)) - Number(wantedBy.has(`${a[0]}_${a[1]}`)))) if (FIND_KINDS[k] && (k !== 'rope' || tied.has(n)) && !shut(x, z) && (k === 'rope' || far(x, z, 60)) && n <= (parts(k) ?? Infinity) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && sits(k, n, x, z, yaw)) put(k, x, z, n, yaw);
+  for (const [k, n, x, z, yaw] of [...old.filter((r) => r[0] !== 'heart')].sort((a, b) => Number(wantedBy.has(`${b[0]}_${b[1]}`)) - Number(wantedBy.has(`${a[0]}_${a[1]}`)))) if (FIND_KINDS[k] && (k !== 'rope' || tied.has(n)) && !shut(x, z) && (k === 'rope' || far(x, z, 60)) && n <= (parts(k) ?? Infinity) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && sits(k, n, x, z, yaw)) put(k, x, z, n, yaw);
 
   prune();
   lines();
@@ -132,10 +134,18 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     for (const r of rows) cover(r[2], r[3], REACH);
     for (const s of spots) s.stamp = -1;
   }
+  /** Still water one can stand in, nearest to where the raft lay. */
+  function afloat(x0: number, z0: number): { x: number; z: number } | null {
+    for (let d = 0; d < 1800; d += 9) for (let i = 0, m = Math.max(1, Math.round(d / 6)); i < m; i++) { const x = tenth(x0 + Math.sin((i / m) * Math.PI * 2) * d), z = tenth(z0 + Math.cos((i / m) * Math.PI * 2) * d), w = waterAt(x, z); if (w && w.kind !== 'lava' && w.depth > 0.35 && w.depth < 0.95 && Math.hypot(w.flowX, w.flowZ) < 1.2 && regionAt(x, z) === region && !shut(x, z) && far(x, z, APART) && reach(x, z, 20)) return { x, z }; }
+    return null;
+  }
   function rehouse(): void {
-    for (const name of wantedBy) {
+    // Where people have been already nothing goes at all: what has to make room moves aside and keeps its number.
+    const known = KNOWN.has(region) ? old.filter((r) => r[0] !== 'rope' && r[0] !== 'heart').map((r) => `${r[0]}_${r[1]}`) : [];
+    for (const name of new Set([...wantedBy, ...known])) {
       const [k, n] = name.split('_') as [FindKindId, string], was = old.find((r) => r[0] === k && r[1] === Number(n));
       if (!FIND_KINDS[k] || rows.some((r) => r[0] === k && r[1] === Number(n))) continue;
+      if (was && k === 'raft') { const p = afloat(was[2], was[3]); if (p) { put('raft', p.x, p.z, Number(n)); console.log(`  ${region}: ${name} drifted ${Math.round(Math.hypot(p.x - was[2], p.z - was[3]))} m`); } else console.log(`  ${region}: no water for ${name}`); continue; }
       if (!was || k === 'raft' || k === 'rope') { console.log(`  ${region}: a quest names ${name}, and there is none`); continue; }
       // Near where it was counts for more than how well it suits: the quest has said where to look.
       let to: Spot | undefined;
@@ -143,7 +153,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
       if (!to && !KNOWN.has(region)) to = roomFor(k, Number(n), was);
       for (const [r, closer] of [[420, 1], [420, 0.3], [900, 0.6], [1600, 0.3]] as const) if (!to) to = [...around(was[2], was[3], r)].sort((a, b) => Math.hypot(a.x - was[2], a.z - was[3]) - Math.hypot(b.x - was[2], b.z - was[3])).find((s) => far(s.x, s.z, APART) && fit(FIND_KINDS[k], s, closer) > 0 && sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z)));
       if (args.includes('--why')) { const n0 = { spots: 0, near: 0, unfit: 0, hangs: 0 }; for (const s of around(was[2], was[3], 300)) { n0.spots++; if (!far(s.x, s.z, APART)) n0.near++; else if (!(fit(FIND_KINDS[k], s, 0.3) > 0)) n0.unfit++; else if (!sits(k, Number(n), s.x, s.z, frontOf(k, s.x, s.z))) n0.hangs++; } console.log(`  ${name} within 300 m of ${was[2]} ${was[3]}: ${JSON.stringify(n0)}`); }
-      if (to) { put(k, to.x, to.z, Number(n)); console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m, a quest names it`); } else console.log(`  ${region}: a quest names ${name}, and it has nowhere to go`);
+      if (to) { put(k, to.x, to.z, Number(n)); console.log(`  ${region}: ${name} moved ${Math.round(Math.hypot(to.x - was[2], to.z - was[3]))} m${wantedBy.has(name) ? ', a quest names it' : ', to make room'}`); } else console.log(`  ${region}: a quest names ${name}, and it has nowhere to go`);
     }
   }
   /**
@@ -255,6 +265,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   target.set('cache', Math.max(count('cache'), count('chart'), FIND_KINDS.cache.least)); target.set('chart', target.get('cache')!);
   for (const k of FIND_KIND_IDS) while (k !== 'raft' && k !== 'rope' && count(k) < (k === 'cache' || k === 'chart' ? target.get(k)! : least(k))) if (!place([k], spots, 0)) { if (least(k) > 0) console.log(`  ${region}: no room for ${k} ${count(k) + 1}`); break; }
   link(rows);
+  rows.push(...deeds);
   for (const [i, r] of rows.entries()) if (r[0] === 'rope') rows[i] = [r[0], r[1], r[2], r[3], r[4], r[5], tied.get(r[1])!];
   numbers[region] = Object.fromEntries([...next].filter(([k]) => k !== 'page' && k !== 'stone').sort(([a], [b]) => (a < b ? -1 : 1)));
   return { rows: rows.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1])), have: rows.length, covered, points: points.length };
@@ -285,7 +296,7 @@ for (const region of todo) {
   out[region] = r.rows;
   const kinds = new Map<string, number>();
   for (const [k] of r.rows) kinds.set(k, (kinds.get(k) ?? 0) + 1);
-  console.log(`${region.padEnd(12)} ${String(r.have).padStart(3)} finds, ${(100 * r.covered / r.points).toFixed(1)} % within ${REACH} m, ${Math.round(performance.now() - from)} ms  ${FIND_KIND_IDS.filter((k) => !kinds.has(k)).length ? `without ${FIND_KIND_IDS.filter((k) => !kinds.has(k)).join(', ')}` : ''}`);
+  console.log(`${region.padEnd(12)} ${String(r.have).padStart(3)} finds, ${(100 * r.covered / r.points).toFixed(1)} % within ${REACH} m, ${Math.round(performance.now() - from)} ms  ${FIND_KIND_IDS.filter((k) => !kinds.has(k) && k !== 'heart').length ? `without ${FIND_KIND_IDS.filter((k) => !kinds.has(k)).join(', ')}` : ''}`);
 }
 const file = new URL('../../packages/shared/src/finds/spots.ts', import.meta.url), head = readFileSync(file, 'utf8').split('export const SPOTS')[0]!;
 writeFileSync(file, `${head}export const SPOTS: Partial<Record<RegionId, readonly SpotRow[]>> = {\n${REGION_IDS.filter((id) => out[id]?.length).map((id) => `  ${id}: [\n${chunks(out[id]!.map((r) => JSON.stringify(r).replaceAll('"', "'")), 6).map((l) => `    ${l.join(', ')},`).join('\n')}\n  ],`).join('\n')}\n};\n/** The highest number each kind has ever had in a country. A find that has gone never gives its number to another: somebody may have been there. */\nexport const NUMBERED: Partial<Record<RegionId, Partial<Record<FindKindId, number>>>> = {\n${REGION_IDS.filter((id) => numbers[id]).map((id) => `  ${id}: { ${Object.entries(numbers[id]!).map(([k, n]) => `${k}: ${n}`).join(', ')} },`).join('\n')}\n};\n`);

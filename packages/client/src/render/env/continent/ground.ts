@@ -9,6 +9,7 @@ import { NEAR_M } from './planting.ts';
  * How the land is painted. One material for every chunk: the paint travels in the vertices, the
  * pictures come from one array, and what is far away slides onto the coarser grid by itself.
  */
+export const FIGURE_MOST = 72;
 export const landUniforms = {
   /** The eye the chunks were chosen for. Not the camera's: both have to agree on who is far. */
   uEye: { value: new THREE.Vector3() },
@@ -22,6 +23,8 @@ export const landUniforms = {
   uFar: { value: null as THREE.Texture | null },
   /** What lies in the shade of trees: squares of 256 m, eight by eight of them, each in the layer its place says (woods.ts). How far out it holds. */
   uUnder: { value: null as THREE.DataArrayTexture | null }, uUnderEnd: { value: 700 },
+  /** A picture cut into the turf (shared/realm/figures.ts): its strokes as x, z from and to, and the box they lie in as middle and halves. */
+  uFigure: { value: Array.from({ length: FIGURE_MOST }, () => new THREE.Vector4()) }, uFigureN: { value: 0 }, uFigureBox: { value: new THREE.Vector4(1e6, 1e6, 1, 1) },
   /** 0..1: how hot the cracks are just now. */
   uHeat: { value: 1 },
 };
@@ -70,7 +73,9 @@ varying vec3 vTone, vRock, vCrown;
 varying vec4 vA, vB, vMore;
 varying float vWood, vTorn;
 uniform sampler2D uNear, uFar;
-uniform vec4 uNearAt;
+uniform vec4 uNearAt, uFigureBox;
+uniform vec4 uFigure[ ${FIGURE_MOST} ];
+uniform int uFigureN;
 uniform float uHeat, uUnderEnd;
 uniform mediump sampler2DArray uUnder;
 uniform float uTime, uNight, uShimmer;
@@ -178,6 +183,15 @@ const FRAG = /* glsl */`
       dirt = mix( dirt * 0.8, st, up ); under = surfOver( soil, stones, 0.30 + 0.62 * laid, 0.10 ); wet = mix( wet, 0.5, up );
     }
     col = mix( col, dirt, t ); s = surfOver( s, under, worn, 0.22 ); gloss = mix( gloss, wet, t ); landGlow *= 1.0 - t;
+  }
+  // Chalk, where somebody has cut a picture into the hill. Asked only inside its box, so it costs nobody else anything.
+  vec2 fig = abs( wp - uFigureBox.xy );
+  if ( uFigureN > 0 && fig.x < uFigureBox.z && fig.y < uFigureBox.w ) {
+    float best = 1e6;
+    for ( int i = 0; i < uFigureN; i ++ ) { vec4 g = uFigure[ i ]; vec2 ba = g.zw - g.xy, pa = wp - g.xy, q = pa - ba * clamp( dot( pa, ba ) / max( dot( ba, ba ), 0.001 ), 0.0, 1.0 ); best = min( best, dot( q, q ) ); }
+    // Two paces wide, ragged where the turf leans over it; from afar the edge is as soft as one point of the picture.
+    float soft = max( 0.16, fwidth( wp.x ) + fwidth( wp.y ) ), k = 1.0 - smoothstep( 1.25 - soft * 0.5, 1.25 + soft, sqrt( best ) + ( n - 0.5 ) * 0.7 * near_ );
+    col = mix( col, vec3( 0.80, 0.78, 0.70 ) * ( 0.86 + 0.2 * n ), k * 0.94 ); gloss *= 1.0 - k; landGlow *= 1.0 - k; s.tint = mix( s.tint, vec3( 1.0 ), k * 0.6 ); s.open = mix( s.open, 1.0, k * 0.5 );
   }
   // The shore: dark and shining where water has just been.
   float damp_ = smoothstep( 0.15, 0.8, vMore.z + ( n - 0.5 ) * 0.25 );
